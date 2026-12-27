@@ -1,17 +1,17 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
   captureProviderApiKey,
   normalizeOptionalSecretInput,
-  type AurotroneConfig,
+  type MaxConfig,
   persistProviderApiKey,
-} from "aurotrone/plugin-sdk/provider-auth-api-key";
+} from "max/plugin-sdk/provider-auth-api-key";
 import {
   applyAgentDefaultMediaModel,
   type ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-onboard";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-onboard";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_PIXVERSE_REGION,
   normalizePixVerseRegion,
@@ -25,17 +25,17 @@ import { buildPixVerseVideoGenerationProvider } from "./video-generation-provide
 const PROFILE_ID = `${PIXVERSE_PROVIDER_ID}:default`;
 
 function applyPixVerseConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   region: PixVerseApiRegion,
   resetBaseUrl: boolean,
-): AurotroneConfig {
+): MaxConfig {
   const existingProvider: Partial<ModelProviderConfig> =
     cfg.models?.providers?.[PIXVERSE_PROVIDER_ID] ?? {};
   const selectedBaseUrl = PIXVERSE_BASE_URL_BY_REGION[region];
   const baseUrl = resetBaseUrl
     ? selectedBaseUrl
     : (normalizeOptionalString(existingProvider.baseUrl) ?? selectedBaseUrl);
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...cfg,
     models: {
       ...cfg.models,

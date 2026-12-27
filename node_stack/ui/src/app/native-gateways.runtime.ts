@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { registerListener } from "../../../src/shared/listeners.js";
 import { listen } from "../lib/reactive/listener.ts";
 import { webKitHostWindow, type WebKitHostMessages } from "./native-webkit-bridge.ts";
@@ -15,10 +15,10 @@ export type NativeGateway = {
 
 export type NativeGatewaysSnapshot = { gateways: NativeGateway[]; currentId: string };
 type NativeGatewaysWindow = Window & {
-  __AUROTRONE_NATIVE_GATEWAYS__?: unknown;
+  __MAX_NATIVE_GATEWAYS__?: unknown;
 };
 
-const NATIVE_GATEWAYS_CHANGED_EVENT = "aurotrone:native-gateways-changed";
+const NATIVE_GATEWAYS_CHANGED_EVENT = "max:native-gateways-changed";
 
 export type NativeGatewaysCapability = {
   readonly snapshot: NativeGatewaysSnapshot | null;
@@ -47,15 +47,15 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
   const nativeWindow = window as NativeGatewaysWindow;
   const parent = window.parent;
   const embedded = isRemoteControlUiIngress() && parent !== window;
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneGateways;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.maxGateways;
   const post = embedded
-    ? (message: WebKitHostMessages["aurotroneGateways"]) =>
-        parent.postMessage({ ...message, type: `aurotrone.embedder.${message.type}` }, "*")
+    ? (message: WebKitHostMessages["maxGateways"]) =>
+        parent.postMessage({ ...message, type: `max.embedder.${message.type}` }, "*")
     : handler?.postMessage.bind(handler);
   if (!post) {
     return null;
   }
-  let snapshot = embedded ? null : snapshotFrom(nativeWindow["__AUROTRONE_NATIVE_GATEWAYS__"]);
+  let snapshot = embedded ? null : snapshotFrom(nativeWindow["__MAX_NATIVE_GATEWAYS__"]);
   const listeners = new Set<(snapshot: NativeGatewaysSnapshot) => void>();
   listen(window, embedded ? "message" : NATIVE_GATEWAYS_CHANGED_EVENT, (event: Event) => {
     let next: NativeGatewaysSnapshot | null;
@@ -68,7 +68,7 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
       const value = message.data;
       if (
         !isRecord(value) ||
-        value.type !== "aurotrone.embedder.gateways" ||
+        value.type !== "max.embedder.gateways" ||
         value.version !== 1 ||
         !isRecord(value.snapshot)
       ) {
@@ -95,7 +95,7 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
     }
     snapshot = next;
     if (embedded) {
-      nativeWindow["__AUROTRONE_NATIVE_GATEWAYS__"] = next;
+      nativeWindow["__MAX_NATIVE_GATEWAYS__"] = next;
     }
     listeners.forEach((listener) => listener(next));
     if (embedded) {
@@ -103,7 +103,7 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
     }
   });
   if (embedded) {
-    parent.postMessage({ type: "aurotrone.embedder.hello", version: 1 }, "*");
+    parent.postMessage({ type: "max.embedder.hello", version: 1 }, "*");
   }
   return {
     select: (id) => post({ type: "select", id }),

@@ -46,7 +46,7 @@ export async function cleanupCompletedUpdateRecovery(
       )?.detail;
       return {
         name: AUTOMATIC_RECOVERY_CLEANUP_STEP,
-        command: "aurotrone update cleanup",
+        command: "max update cleanup",
         cwd: "",
         durationMs: 0,
         exitCode: 0,
@@ -106,7 +106,7 @@ export async function cleanupCompletedUpdateRecovery(
     }
     return {
       name: AUTOMATIC_RECOVERY_CLEANUP_STEP,
-      command: "aurotrone update cleanup",
+      command: "max update cleanup",
       cwd: "",
       durationMs: Math.max(0, Date.now() - startedAt),
       exitCode: 0,

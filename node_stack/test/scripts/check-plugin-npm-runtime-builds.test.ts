@@ -18,10 +18,10 @@ function writePackage(
 ) {
   const packageDir = join(repoRoot, "extensions", pluginId);
   writeJsonFile(join(packageDir, "package.json"), {
-    name: `@aurotrone/${pluginId}`,
+    name: `@max/${pluginId}`,
     version: "2026.6.2",
     type: "module",
-    aurotrone: {
+    max: {
       compat: { pluginApi: ">=2026.4.30" },
       extensions,
       release,
@@ -31,7 +31,7 @@ function writePackage(
 }
 
 function fixture() {
-  const repoRoot = tempDirs.make("aurotrone-plugin-runtime-check-");
+  const repoRoot = tempDirs.make("max-plugin-runtime-check-");
   return {
     repoRoot,
     check: (id: string) =>

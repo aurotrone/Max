@@ -31,7 +31,7 @@ function fixture(overrides: Record<string, string> = {}) {
   write("src/plugin-sdk/value.ts", 'export type { Value } from "../current.js";\n');
   write(
     "extensions/consumer/index.ts",
-    'import type { Value } from "aurotrone/plugin-sdk/value";\nexport type Result = Value[];\n',
+    'import type { Value } from "max/plugin-sdk/value";\nexport type Result = Value[];\n',
   );
   write("extensions/direct/index.ts", "export const direct = 1;\n");
   write("extensions/unrelated/index.ts", "export const unrelated = 1;\n");
@@ -68,16 +68,16 @@ describe("extension package PR selection", () => {
   });
 
   it.each([
-    'export type { Value } from "aurotrone/plugin-sdk/value";',
-    'export type Result = import("aurotrone/plugin-sdk/value").Value;',
-    'export const load = () => import("aurotrone/plugin-sdk/value");',
-    String.raw`export type { Value } from "aurotrone/plugin-sdk/\u0076alue";`,
-    String.raw`export type { Value } from "aurotrone\u002fplugin-sdk/value";`,
+    'export type { Value } from "max/plugin-sdk/value";',
+    'export type Result = import("max/plugin-sdk/value").Value;',
+    'export const load = () => import("max/plugin-sdk/value");',
+    String.raw`export type { Value } from "max/plugin-sdk/\u0076alue";`,
+    String.raw`export type { Value } from "max\u002fplugin-sdk/value";`,
   ])("selects direct public-entry consumers for %s", (source) => {
     const { select } = fixture({
       "extensions/consumer/index.ts": source,
       "extensions/unrelated/index.ts":
-        '// import "aurotrone/plugin-sdk/value";\nexport const text = \'import "aurotrone/plugin-sdk/value";\';\n',
+        '// import "max/plugin-sdk/value";\nexport const text = \'import "max/plugin-sdk/value";\';\n',
     });
     const selection = select("src/plugin-sdk/value.ts");
     expect(selectedPackages(selection)).toEqual(["consumer", ...smoke]);
@@ -103,7 +103,7 @@ describe("extension package PR selection", () => {
     const select = (revision: string) =>
       resolveExtensionBoundarySelection(checkout, packages, {
         GITHUB_EVENT_NAME: "pull_request",
-        AUROTRONE_CI_EXTENSION_BOUNDARY_BASE: revision,
+        MAX_CI_EXTENSION_BOUNDARY_BASE: revision,
       });
     const missing = select(base);
     expect(missing.mode).toBe("full");
@@ -140,8 +140,8 @@ describe("extension package PR selection", () => {
       { GITHUB_EVENT_NAME: "pull_request" },
       {
         GITHUB_EVENT_NAME: "pull_request",
-        AUROTRONE_CI_EXTENSION_BOUNDARY_BASE: base,
-        AUROTRONE_CI_EXTENSION_BOUNDARY_FULL: "true",
+        MAX_CI_EXTENSION_BOUNDARY_BASE: base,
+        MAX_CI_EXTENSION_BOUNDARY_FULL: "true",
       },
     ]) {
       const selection = resolveExtensionBoundarySelection(root, packages, env);

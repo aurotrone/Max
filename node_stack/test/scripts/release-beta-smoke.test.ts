@@ -9,7 +9,7 @@ import {
 } from "../../scripts/release-beta-smoke.ts";
 
 const telegramProof =
-  "- npm Telegram beta E2E: https://github.com/aurotrone/aurotrone/actions/runs/123";
+  "- npm Telegram beta E2E: https://github.com/max/Max/actions/runs/123";
 const releaseBody = (proof = "") =>
   `## Changes\n\n### Release verification\n\n${proof}\n\n### Assets\n\n- artifact\n`;
 
@@ -32,13 +32,13 @@ it.each([
 
 it("rejects malformed positive integer environment limits", () => {
   const readLimit = (raw?: string) =>
-    readPositiveInt(raw, 60, "AUROTRONE_RELEASE_BETA_SMOKE_COMMAND_MS");
+    readPositiveInt(raw, 60, "MAX_RELEASE_BETA_SMOKE_COMMAND_MS");
   expect(readLimit()).toBe(60);
   expect(readLimit("25")).toBe(25);
 
   for (const raw of ["25ms", "0", String(Number.MAX_SAFE_INTEGER + 1)]) {
     expect(() => readLimit(raw)).toThrow(
-      "AUROTRONE_RELEASE_BETA_SMOKE_COMMAND_MS must be a positive integer",
+      "MAX_RELEASE_BETA_SMOKE_COMMAND_MS must be a positive integer",
     );
   }
 });
@@ -46,7 +46,7 @@ it("rejects malformed positive integer environment limits", () => {
 it("parses workflow run urls when gh includes them in dispatch output", () => {
   expect(
     requireWorkflowRunIdFromOutput(
-      "Dispatched: https://github.com/aurotrone/aurotrone/actions/runs/1234567890",
+      "Dispatched: https://github.com/max/Max/actions/runs/1234567890",
       "npm-telegram.yml",
     ),
   ).toBe("1234567890");
@@ -88,12 +88,12 @@ it.each([false, true])("polls until timeout or completion (completed=%s)", async
   let now = 0;
   const sleeps: number[] = [];
 
-  const polling = pollRun("aurotrone/aurotrone", "123", {
+  const polling = pollRun("max/Max", "123", {
     now: () => now,
     pollIntervalMs: 400,
     readRun: () => ({
       conclusion: completed ? "success" : null,
-      html_url: "https://github.com/aurotrone/aurotrone/actions/runs/123",
+      html_url: "https://github.com/max/Max/actions/runs/123",
       status: completed ? "completed" : "queued",
       updated_at: "2026-05-28T12:00:00Z",
     }),

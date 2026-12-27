@@ -2,12 +2,12 @@
 summary: "Experimental Cloudflare Worker and Container deployment with Litestream backups to R2"
 title: "Cloudflare Containers"
 read_when:
-  - You want to run Aurotrone on Cloudflare Containers
+  - You want to run Max on Cloudflare Containers
   - You are evaluating R2-backed SQLite recovery on ephemeral containers
   - You need to choose between webhook scale-to-zero and always-on channels
 ---
 
-Run one Aurotrone installation behind a Cloudflare Worker and a named Durable Object, with the official Aurotrone image and Litestream replication to R2.
+Run one Max installation behind a Cloudflare Worker and a named Durable Object, with the official Max image and Litestream replication to R2.
 
 <Warning>
   This deployment target is experimental. Automatic recovery restores SQLite only, not file-backed trajectories or cold transcripts. Use [complete backups](/install/backups) to preserve that history. Read [Limits and recovery](#limits-and-recovery) before using production credentials.
@@ -20,20 +20,20 @@ Run one Aurotrone installation behind a Cloudflare Worker and a named Durable Ob
 - A public Docker Hub repository for the derived image, and a `docker login` session that can push to it
 - An S3-compatible CLI such as the AWS CLI, used later to verify Litestream replication
 - Node.js and npm
-- Provider and channel credentials for your Aurotrone setup
+- Provider and channel credentials for your Max setup
 
-The template lives in [`scripts/cloudflare`](https://github.com/aurotrone/aurotrone/tree/main/scripts/cloudflare). It deploys a `standard-2` Container with `max_instances: 1`.
+The template lives in [`scripts/cloudflare`](https://github.com/max/Max/tree/main/scripts/cloudflare). It deploys a `standard-2` Container with `max_instances: 1`.
 
 ## How it works
 
-The Worker forwards every HTTP and WebSocket request to one stable Durable Object name. That Durable Object owns one Container instance and is the single-writer fence around the Litestream replica. The Container exposes Aurotrone on port `8080`, and the Durable Object polls `/healthz` there before routing to it.
+The Worker forwards every HTTP and WebSocket request to one stable Durable Object name. That Durable Object owns one Container instance and is the single-writer fence around the Litestream replica. The Container exposes Max on port `8080`, and the Durable Object polls `/healthz` there before routing to it.
 
 ```mermaid
 flowchart TD
     client[Channels, browsers, API clients]
     worker[Cloudflare Worker]
     durable[Durable Object, one stable name]
-    container[Container running the Aurotrone Gateway on 8080]
+    container[Container running the Max Gateway on 8080]
     litestream[Litestream sidecar process]
     r2[(R2 bucket of SQLite replicas)]
 
@@ -47,8 +47,8 @@ flowchart TD
 
 Litestream watches both SQLite roots:
 
-- `/home/node/.aurotrone/state/*.sqlite`
-- `/home/node/.aurotrone/agents/**/*.sqlite`
+- `/home/node/.max/state/*.sqlite`
+- `/home/node/.max/agents/**/*.sqlite`
 
 At boot, the entrypoint uses R2's S3 `ListObjectsV2` API as the restore manifest, rejects paths outside those roots, restores each discovered database, and only then starts the Gateway.
 
@@ -58,11 +58,11 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
 
 <Steps>
   <Step title="Prepare the template">
-    Clone Aurotrone and enter the template directory:
+    Clone Max and enter the template directory:
 
     ```bash
-    git clone https://github.com/aurotrone/aurotrone.git
-    cd aurotrone/scripts/cloudflare
+    git clone https://github.com/max/Max.git
+    cd max/scripts/cloudflare
     npm install
     npx wrangler login
     npx wrangler whoami
@@ -76,7 +76,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
     Create the bucket:
 
     ```bash
-    npx wrangler r2 bucket create aurotrone-backups
+    npx wrangler r2 bucket create max-backups
     ```
 
     In the Cloudflare dashboard, create an R2 API token with object read/write access limited to that bucket. Keep the access key ID and secret access key out of the checkout.
@@ -88,18 +88,18 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
   </Step>
 
   <Step title="Publish the Container image">
-    Replace `<official-aurotrone-image-digest>` in `Dockerfile` with an immutable digest from the official [`aurotrone/aurotrone`](https://hub.docker.com/r/aurotrone/aurotrone) Docker Hub repository.
+    Replace `<official-max-image-digest>` in `Dockerfile` with an immutable digest from the official [`max/Max`](https://hub.docker.com/r/max/Max) Docker Hub repository.
 
     Build the derived image for Cloudflare's required architecture and push it to a public Docker Hub repository:
 
     ```bash
     docker buildx build \
       --platform linux/amd64 \
-      --tag docker.io/<docker-hub-user>/aurotrone-cloudflare:<version> \
+      --tag docker.io/<docker-hub-user>/max-cloudflare:<version> \
       --push \
       .
     docker buildx imagetools inspect \
-      docker.io/<docker-hub-user>/aurotrone-cloudflare:<version>
+      docker.io/<docker-hub-user>/max-cloudflare:<version>
     ```
 
     Replace the `containers[].image` placeholder in `wrangler.jsonc` with the resulting immutable `docker.io/...@sha256:...` reference. Cloudflare Containers can pull public Docker Hub images directly; GHCR is not a supported source for this template.
@@ -124,7 +124,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
     ```bash
     npx wrangler secret put LITESTREAM_ACCESS_KEY_ID
     npx wrangler secret put LITESTREAM_SECRET_ACCESS_KEY
-    npx wrangler secret put AUROTRONE_GATEWAY_TOKEN
+    npx wrangler secret put MAX_GATEWAY_TOKEN
     ```
 
     Add provider and channel variables as needed. For example:
@@ -138,7 +138,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
 
   </Step>
 
-  <Step title="Bootstrap Aurotrone">
+  <Step title="Bootstrap Max">
     First boot needs one interactive session inside the Container. SSH access ships disabled; enable it temporarily by adding this to the container entry in `wrangler.jsonc`, then redeploy:
 
     ```jsonc
@@ -159,16 +159,16 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
 
     ```bash
     cd /app
-    node aurotrone.mjs onboard --non-interactive --accept-risk --skip-health \
+    node max.mjs onboard --non-interactive --accept-risk --skip-health \
       --mode local \
       --auth-choice openai-api-key \
       --secret-input-mode ref \
       --gateway-auth token \
-      --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
+      --gateway-token-ref-env MAX_GATEWAY_TOKEN \
       --skip-channels \
       --no-install-daemon
-    node aurotrone.mjs channels add --channel telegram --use-env
-    node aurotrone.mjs doctor --json
+    node max.mjs channels add --channel telegram --use-env
+    node max.mjs doctor --json
     ```
 
     Keep your exact bootstrap recipe in a private, reproducible runbook. A fresh Container disk does not retain the generated config.
@@ -184,14 +184,14 @@ Confirm the Gateway answers. `/healthz` reports that the listener is up. `/start
 
 ```bash
 curl -sS https://<worker-subdomain>.workers.dev/healthz
-curl -sS -H "Authorization: Bearer $AUROTRONE_GATEWAY_TOKEN" \
+curl -sS -H "Authorization: Bearer $MAX_GATEWAY_TOKEN" \
   https://<worker-subdomain>.workers.dev/readyz
 ```
 
 Confirm replication is actually reaching R2. Litestream writes keys under `replicas/state/<database>/<generation>/`, so list that prefix with any S3-compatible client using the same R2 credentials you gave Litestream. Wrangler cannot list object keys, only fetch them by exact path:
 
 ```bash
-aws s3 ls "s3://aurotrone-backups/replicas/" --recursive \
+aws s3 ls "s3://max-backups/replicas/" --recursive \
   --endpoint-url "https://<account-id>.r2.cloudflarestorage.com"
 ```
 
@@ -217,7 +217,7 @@ This matters for the lifecycle decision below:
 - **Socket channels keep the Container awake**, so they pay the always-on rate. A small always-on virtual machine is often cheaper. Choose Cloudflare here for its operational model, colocation with other Cloudflare services, or the R2 durability path, not to save money.
 - **Webhook-only installations sleep**, and a sleeping Container bills nothing. That is where this target is genuinely inexpensive.
 
-Verify current rates on [Cloudflare's Containers pricing page](https://developers.cloudflare.com/containers/pricing/) before committing; these figures are estimates from the published rate card and change independently of Aurotrone.
+Verify current rates on [Cloudflare's Containers pricing page](https://developers.cloudflare.com/containers/pricing/) before committing; these figures are estimates from the published rate card and change independently of Max.
 
 ## Observability
 
@@ -233,27 +233,27 @@ Gateway logs stay inside the Container. Reach them over the temporary SSH sessio
 
 ## Choose the lifecycle mode
 
-`AUROTRONE_WEBHOOK_ONLY` defaults to `false`, which keeps the Container running through idle periods. Keep this default for channels that maintain sockets or long-lived processes, including:
+`MAX_WEBHOOK_ONLY` defaults to `false`, which keeps the Container running through idle periods. Keep this default for channels that maintain sockets or long-lived processes, including:
 
 - Discord
 - Slack Socket Mode
 - WhatsApp
 
-Set `AUROTRONE_WEBHOOK_ONLY` to `true` only when every enabled channel receives traffic through HTTP webhooks. In that mode, the Container stops after ten idle minutes and cold-starts on the next request.
+Set `MAX_WEBHOOK_ONLY` to `true` only when every enabled channel receives traffic through HTTP webhooks. In that mode, the Container stops after ten idle minutes and cold-starts on the next request.
 
 <Warning>
-  Scale-to-zero starts with a fresh disk. Enable it only when an external process can reapply your declarative bootstrap. Litestream restores SQLite but cannot recreate `aurotrone.json`, credential files, installed plugins, or workspaces.
+  Scale-to-zero starts with a fresh disk. Enable it only when an external process can reapply your declarative bootstrap. Litestream restores SQLite but cannot recreate `max.json`, credential files, installed plugins, or workspaces.
 </Warning>
 
 ## Limits and recovery
 
 - **Single writer:** every request resolves the same Durable Object name, and Cloudflare runs one live Durable Object instance for that name. Do not increase `max_instances` or introduce alternate routing around this fence. A brief old/new Container overlap during a platform replacement or rollout is an accepted experimental tradeoff.
 - **Recovery point:** the one-second Litestream sync interval normally gives seconds-fresh database recovery. It does not capture trajectory logs or cold transcript files. Abrupt termination can also lose database writes that have not reached R2.
-- **Ephemeral disk:** every sleep, replacement, or host restart starts from the image plus restored SQLite databases. File-backed trajectories and cold transcripts are lost unless captured separately. [Full Aurotrone archives](/install/backups#full-archives) include them, config, credential files, and workspaces. Archive recovery requires the [separate restore procedure](/install/backups#restore-a-full-archive); this template does not activate those archives automatically.
+- **Ephemeral disk:** every sleep, replacement, or host restart starts from the image plus restored SQLite databases. File-backed trajectories and cold transcripts are lost unless captured separately. [Full Max archives](/install/backups#full-archives) include them, config, credential files, and workspaces. Archive recovery requires the [separate restore procedure](/install/backups#restore-a-full-archive); this template does not activate those archives automatically.
 - **Rollback:** older database bytes are time travel. Ratcheting channel credentials, especially WhatsApp, can desynchronize; approvals and delivery/dedupe state also roll back. Relink affected channels and review pending approvals before resuming. See [Restore](/install/backups#restore).
 - **WebSockets:** Worker and Container proxying supports WebSockets. Cloudflare limits each received WebSocket message to 32 MiB.
 - **Egress:** outbound requests use shared Cloudflare IP space. This target does not provide a fixed egress address.
-- **Provider boundary:** this is a deployment template, not an Aurotrone `cloudWorkers` provider. Its operator SSH access does not implement that provider's SSH execution contract.
+- **Provider boundary:** this is a deployment template, not an Max `cloudWorkers` provider. Its operator SSH access does not implement that provider's SSH execution contract.
 
 ### Take a complete backup
 
@@ -261,7 +261,7 @@ Set `AUROTRONE_WEBHOOK_ONLY` to `true` only when every enabled channel receives 
 this inside the configured Container before replacing it:
 
 ```bash
-aurotrone backup create --to offsite --namespace cloudflare-complete
+max backup create --to offsite --namespace cloudflare-complete
 ```
 
 This verifies and uploads a full archive, including file-backed trajectories
@@ -274,7 +274,7 @@ instead. Do not overwrite its restored databases with newer Litestream replicas.
 
 ## Update
 
-Build a new derived image from a new immutable official Aurotrone digest, push it, update the derived digest in `wrangler.jsonc`, and deploy:
+Build a new derived image from a new immutable official Max digest, push it, update the derived digest in `wrangler.jsonc`, and deploy:
 
 ```bash
 npm run check
@@ -299,7 +299,7 @@ Test updates and rollbacks against a separate R2 bucket first. Preserve current 
 
 **`wrangler containers ssh` is rejected** -- SSH ships disabled. Add `"ssh": { "enabled": true }` to the container entry, redeploy, then connect.
 
-**Configuration disappeared after a sleep or a redeploy** -- Litestream restores SQLite databases only. `aurotrone.json`, credential files, installed plugin files, and workspaces live on the ephemeral disk. Reapply your bootstrap runbook, or keep the installation always-on and take [full archives](/install/backups#full-archives).
+**Configuration disappeared after a sleep or a redeploy** -- Litestream restores SQLite databases only. `max.json`, credential files, installed plugin files, and workspaces live on the ephemeral disk. Reapply your bootstrap runbook, or keep the installation always-on and take [full archives](/install/backups#full-archives).
 
 **Channel sessions break after a restore** -- Restoring older bytes rolls back ratcheting credentials. Relink the affected channel and review pending approvals; see [Limits and recovery](#limits-and-recovery).
 

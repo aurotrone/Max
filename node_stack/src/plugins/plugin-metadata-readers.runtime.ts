@@ -1,6 +1,6 @@
 export { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 export { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
-export { listAurotronePluginManifestMetadata } from "./manifest-metadata-scan.js";
+export { listMaxPluginManifestMetadata } from "./manifest-metadata-scan.js";
 export {
   loadPluginMetadataSnapshot,
   resolvePluginMetadataSnapshot,

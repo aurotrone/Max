@@ -1,20 +1,20 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../infra/kysely-sync.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../../state/aurotrone-agent-db.generated.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../../state/max-agent-db.generated.js";
 import {
-  type AurotroneAgentDatabaseOptions,
-  runAurotroneAgentWriteTransaction,
-} from "../../../state/aurotrone-agent-db.js";
+  type MaxAgentDatabaseOptions,
+  runMaxAgentWriteTransaction,
+} from "../../../state/max-agent-db.js";
 
-type AcpParentStreamDatabase = Pick<AurotroneAgentKyselyDatabase, "acp_parent_stream_events">;
+type AcpParentStreamDatabase = Pick<MaxAgentKyselyDatabase, "acp_parent_stream_events">;
 
 export async function recordAcpParentStreamEventsForTest(
-  options: AurotroneAgentDatabaseOptions & {
+  options: MaxAgentDatabaseOptions & {
     sessionId: string;
     runId: string;
     events: Array<{ event: Record<string, unknown>; createdAt: number }>;
   },
 ): Promise<void> {
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     const db = getNodeSqliteKysely<AcpParentStreamDatabase>(database.db);
     executeSqliteQuerySync(
       database.db,

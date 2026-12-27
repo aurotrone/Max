@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as state from "../state/aurotrone-state-db.js";
+import * as state from "../state/max-state-db.js";
 import * as ledger from "./update-run-ledger.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.useRealTimers();
-  await state.closeAurotroneStateDatabaseAsync();
-  state.closeAurotroneStateDatabaseForTest();
+  await state.closeMaxStateDatabaseAsync();
+  state.closeMaxStateDatabaseForTest();
 });
 
 function privateLedger() {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-owed-") } };
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("max-update-owed-") } };
   const start = () => ledger.createUpdateRun({ trigger: "cli" }, options).runId;
   const finish = (runId: string, status: "succeeded" | "failed" | "skipped" = "succeeded") =>
     ledger.finishUpdateRun(runId, { status }, options);
@@ -120,7 +120,7 @@ describe("update run owed steps", () => {
     for (let index = 0; index < 200; index += 1) {
       record(`${index < 160 ? "warning" : "finalize"}:noise:${index}`, "🦞".repeat(250));
     }
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
 
     expect(ledger.readOwedUpdateSteps(options)).toEqual([
       { id: "service-definition", runId, reason },

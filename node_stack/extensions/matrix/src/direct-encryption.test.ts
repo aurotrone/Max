@@ -1,8 +1,8 @@
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { Command } from "commander";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixPlugin } from "./channel.js";
 import { registerMatrixCli } from "./cli.js";
@@ -21,7 +21,7 @@ vi.mock("./matrix/client/create-client.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
     vi.unstubAllEnvs();
@@ -116,7 +116,7 @@ beforeEach(() => {
 
 async function seed(cfg: CoreConfig) {
   const stateDir = tempDirs.make("matrix-direct-encryption-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   installMatrixTestRuntime({ cfg, stateDir });
   await saveMatrixCredentials(
     {

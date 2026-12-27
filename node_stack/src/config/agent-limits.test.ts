@@ -1,5 +1,5 @@
 import os from "node:os";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 async function importFreshAgentLimits(scope: string): Promise<typeof import("./agent-limits.js")> {

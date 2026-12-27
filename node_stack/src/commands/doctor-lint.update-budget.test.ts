@@ -1,7 +1,7 @@
 import { syncBuiltinESMExports } from "node:module";
 import os from "node:os";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDoctorUpdateBudget } from "../flows/doctor-update-budget.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
 import type { DoctorHealthCheck } from "../flows/health-check-runner-types.js";
@@ -14,8 +14,8 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { DoctorLintCliOptions } from "./doctor-lint-options.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { externalDoctorEnv } from "./doctor-update.test-support.js";
@@ -41,7 +41,7 @@ vi.mock("../flows/bundled-health-checks.js", async (importOriginal) => {
   const { registerHealthCheck } = await import("../flows/health-check-registry.js");
   return {
     ...actual,
-    registerBundledHealthChecks({ cfg }: { cfg: AurotroneConfig }) {
+    registerBundledHealthChecks({ cfg }: { cfg: MaxConfig }) {
       observed.now += Object.keys(cfg.agents?.entries ?? {}).length * 1_000;
       registerHealthCheck({
         id: "fixture/fleet-inspection",
@@ -70,8 +70,8 @@ async function runLintFixture(
   { snapshotReceipt = false, validationElapsedMs = 20_000 } = {},
 ) {
   const processTempDir = os.tmpdir();
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(
@@ -85,10 +85,10 @@ async function runLintFixture(
       ...state.env,
       ...buildUpdateRehearsalPathEnv(state.stateDir),
       ...externalDoctorEnv(),
-      AUROTRONE_UPDATE_IN_PROGRESS: "0",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
-      AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
+      MAX_UPDATE_IN_PROGRESS: "0",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
     };
     vi.spyOn(Date, "now").mockImplementation(() => observed.now);
     const startedAt = Date.now();
@@ -104,7 +104,7 @@ async function runLintFixture(
         { env },
       );
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.spyOn(os, "tmpdir").mockReturnValue(processTempDir);
     syncBuiltinESMExports();
     for (const [key, value] of Object.entries(env)) {
@@ -172,7 +172,7 @@ it.each([3, 480])(
         : warning("core/doctor/lint-inspection", {
             errorCode: "update-inspection-deferred",
             requirement: "update-validation-budget",
-            fixHint: expect.stringContaining("aurotrone doctor"),
+            fixHint: expect.stringContaining("max doctor"),
           }),
     ]);
   },

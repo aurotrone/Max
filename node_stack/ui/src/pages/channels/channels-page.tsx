@@ -1,4 +1,4 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
 import { action, createMemo, createOptimisticStore, createSignal, onSettled } from "solid-js";
 import type { ChannelsPairingListResult, ChannelsPairingRequest } from "../../api/types.ts";
 import { openAgentMainChat, openDefaultAgentMainChat } from "../../app/agent-main-chat.ts";
@@ -54,7 +54,7 @@ import { createChannelSetup } from "./wizard-setup.ts";
 registerRouteSubtitlesEnglish();
 
 const CHANNEL_PAIRING_POLL_INTERVAL_MS = 30_000;
-const CHANNELS_DOCS_URL = "https://docs.aurotrone.ai/channels";
+const CHANNELS_DOCS_URL = "https://docs.max.ai/channels";
 
 export function ChannelsPage() {
   const context = useApplication();
@@ -746,7 +746,7 @@ export function ChannelsPage() {
   });
   const presentedProps = createMemo(viewProps);
   return (
-    <aurotrone-channels-page>
+    <max-channels-page>
       <SettingsPageHeader
         title={t("tabs.channels")}
         subtitle={<LearnMoreLink url={CHANNELS_DOCS_URL} />}
@@ -754,7 +754,7 @@ export function ChannelsPage() {
       <SettingsWorkspace>
         <ChannelsView {...presentedProps()} mutationBusy={presentation().busy} />
       </SettingsWorkspace>
-    </aurotrone-channels-page>
+    </max-channels-page>
   );
 }
 

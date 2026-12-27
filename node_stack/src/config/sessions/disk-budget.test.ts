@@ -6,10 +6,10 @@ import { describe, expect, it as baseIt, vi } from "vitest";
 import { saveLegacySessionStore as saveSessionStore } from "../../infra/state-migrations.legacy-session-store.js";
 import { createFixtureSkillEntry } from "../../skills/test-support/test-helpers.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { formatSessionArchiveTimestamp } from "./artifacts.js";
 import { removeFileIfExists } from "./disk-budget-files.js";
@@ -67,7 +67,7 @@ const commitStore = (storePath: string, store: Record<string, SessionEntry>) => 
 });
 type DiskFixture = { dir: string; storePath: string };
 const it = baseIt.extend<DiskFixture>({
-  dir: async ({ task: _task }, use) => withTestDir({ prefix: "aurotrone-disk-budget-" }, use),
+  dir: async ({ task: _task }, use) => withTestDir({ prefix: "max-disk-budget-" }, use),
   storePath: async ({ dir }, use) => use(path.join(dir, "sessions.json")),
 });
 async function ageFile(filePath: string, ageMs = 30 * 60_000) {
@@ -162,16 +162,16 @@ describe("enforceSessionDiskBudget", () => {
 
   it("counts durable fixed-store agent partitions and their WAL files", async ({ dir }) => {
     const stateDir = path.join(dir, "state");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const storePath = path.join(dir, "shared.json");
     const partitionPath = resolveSqliteTargetFromSessionStorePath(storePath, {
       agentId: "ops",
       defaultAgentId: "main",
       env,
     }).path;
-    const database = openAurotroneAgentDatabase({ agentId: "ops", env, path: partitionPath });
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    const database = openMaxAgentDatabase({ agentId: "ops", env, path: partitionPath });
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     await fs.writeFile(`${partitionPath}-wal`, Buffer.alloc(77));
     const partitionBytes = (await fs.stat(database.path)).size;
 
@@ -409,7 +409,7 @@ describe("pruneUnreferencedSessionArtifacts", () => {
   it("prunes SQLite-selector stale orphans, not live files", async ({ dir }) => {
     const agentDir = path.join(dir, "agents", "main");
     const sessionsDir = path.join(agentDir, "sessions");
-    const databasePath = path.join(agentDir, "agent", "aurotrone-agent.sqlite");
+    const databasePath = path.join(agentDir, "agent", "max-agent.sqlite");
     await writeArtifact(databasePath, "database fixture");
     const retainedPath = path.join(sessionsDir, "keep.jsonl");
     const orphanPath = path.join(sessionsDir, "orphan.jsonl");
@@ -460,7 +460,7 @@ it.each([
 ])(
   "counts an empty $kind once without freeing bytes (dryRun=$dryRun)",
   async ({ name, dryRun }) => {
-    await withTestDir({ prefix: "aurotrone-zero-byte-" }, async (dir) => {
+    await withTestDir({ prefix: "max-zero-byte-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
       const artifact = await writeOldFile(dir, name);
       await fs.writeFile(path.join(dir, "filler.bin"), Buffer.alloc(128));

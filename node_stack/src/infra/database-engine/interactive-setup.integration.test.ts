@@ -21,7 +21,7 @@ import {
   inspectPostgresCliStore,
 } from "./cli-storage.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 const nodeExecutable = resolveTestNodeExecPath();
@@ -59,8 +59,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
         label,
         async () => {
           const root = roots.make(`interactive-${entry}-${engine}-`);
-          const stateDir = path.join(root, ".aurotrone");
-          const configPath = path.join(stateDir, "aurotrone.json");
+          const stateDir = path.join(root, ".max");
+          const configPath = path.join(stateDir, "max.json");
           const workspace = path.join(stateDir, "workspace");
           const prefix = `interactive_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
           const port = await acquireTestPortBlock({ offsets: [0] });
@@ -73,14 +73,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
             TMPDIR: root,
             TMP: root,
             TEMP: root,
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_TEST_INTERACTIVE_DSN: connection,
-            AUROTRONE_GATEWAY_PORT: String(port.port),
-            AUROTRONE_NO_RESPAWN: "1",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+            MAX_HOME: root,
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
+            MAX_TEST_INTERACTIVE_DSN: connection,
+            MAX_GATEWAY_PORT: String(port.port),
+            MAX_NO_RESPAWN: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SERVICE_REPAIR_POLICY: "external",
             NO_COLOR: "1",
           };
           await fs.mkdir(stateDir);
@@ -93,7 +93,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                       connection: {
                         source: "env",
                         provider: "default",
-                        id: "AUROTRONE_TEST_INTERACTIVE_DSN",
+                        id: "MAX_TEST_INTERACTIVE_DSN",
                       },
                       schemaPrefix: prefix,
                     },
@@ -149,7 +149,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               return;
             }
             if (recoverConfig) {
-              await setup.waitForOutput('Run "aurotrone doctor --fix" now?');
+              await setup.waitForOutput('Run "max doctor --fix" now?');
               await assertUnrepaired();
               await setup.write("\r");
               await setup.waitForOutput("Removed non-JSON prefix");
@@ -190,12 +190,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
               const relative = path.relative(stateDir, database);
               if (engine === "postgres") {
                 const schema = inspectPostgresCliStore(database, stateDir, entry);
-                if (relative === path.join("state", "aurotrone.sqlite")) {
+                if (relative === path.join("state", "max.sqlite")) {
                   stateSchema = schema;
                 }
               } else if (
                 entry !== "crestodian" &&
-                relative === path.join("state", "aurotrone.sqlite")
+                relative === path.join("state", "max.sqlite")
               ) {
                 using local = openNodeSqliteDatabase(database, { readOnly: true });
                 onboardingState = local

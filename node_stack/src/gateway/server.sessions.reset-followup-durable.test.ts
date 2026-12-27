@@ -57,7 +57,7 @@ it.each([false, true])(
       entries: { [sessionKey]: sessionStoreEntry(sessionId, { lifecycleRevision }) },
     });
     const cfg = (await getGatewayConfigModule()).getRuntimeConfig();
-    const stateDir = process.env.AUROTRONE_STATE_DIR;
+    const stateDir = process.env.MAX_STATE_DIR;
     assert(stateDir, "Gateway test state directory is required");
     let offline = true;
     const visible: string[] = [];

@@ -29,7 +29,7 @@ import {
   gatewayOriginScope,
 } from "../packages/gateway-client/src/gateway-origin-scope.ts";
 import type { TranscriptEvent } from "../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { CONTROL_UI_TOKEN_SESSION_KEY_PREFIX } from "../src/shared/control-ui-storage.ts";
 import { getControlUiContextHandle } from "../ui/src/test-helpers/control-ui-e2e-context.ts";
 import { resolvePlaywrightChromiumExecutablePath } from "../ui/src/test-helpers/playwright-chromium.ts";
@@ -101,7 +101,7 @@ const networkProfile =
       : { roundTripMs: 100, megabitsPerSecond: 10, latencyMs: 50 };
 const SYNTHETIC_GATEWAY_TOKEN = "synthetic-wire-benchmark-gateway-token";
 const sessionKeys = ["agent:main:wire-fixture-a", "agent:main:wire-fixture-b"];
-const workerMessagePrefix = "AUROTRONE_WIRE_WORKER ";
+const workerMessagePrefix = "MAX_WIRE_WORKER ";
 type WireFrame = {
   direction: "sent" | "received";
   connection: number;
@@ -501,7 +501,7 @@ function installReadiness(richHistory = false) {
   let kind: ReadinessKind = "chat";
   const sample = () => {
     const snapshot =
-      kind === "chat" || kind === "new-session" ? undefined : window.aurotroneControlUi?.snapshot();
+      kind === "chat" || kind === "new-session" ? undefined : window.maxControlUi?.snapshot();
     const recovered =
       kind !== "reconnect" || (snapshot?.gatewayPhase === "connected" && snapshot.rosterReady);
     const pane = visible(".chat-pane-cache__pane--active");
@@ -565,7 +565,7 @@ function installReadiness(richHistory = false) {
         kind === "board"
           ? visible('.board-session-surface .board-view[aria-busy="false"] .board-empty')
           : kind === "usage"
-            ? visible('aurotrone-usage-page button[aria-label="Refresh"]:not(:disabled)')
+            ? visible('max-usage-page button[aria-label="Refresh"]:not(:disabled)')
             : kind === "settings"
               ? visible(".settings-theme-grid [data-theme-id]:not(:disabled)")
               : null;
@@ -604,13 +604,13 @@ async function runWorker() {
   for (const name of ["home", "workspace", "tmp"]) {
     await mkdir(path.join(stateRoot, name));
   }
-  process.env.AUROTRONE_STATE_DIR = stateRoot;
-  process.env.AUROTRONE_HOME = path.join(stateRoot, "home");
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateRoot, "aurotrone.json");
-  process.env.AUROTRONE_SKIP_CHANNELS = "1";
-  process.env.AUROTRONE_SKIP_CRON = "1";
-  process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
-  process.env.AUROTRONE_NO_RESPAWN = "1";
+  process.env.MAX_STATE_DIR = stateRoot;
+  process.env.MAX_HOME = path.join(stateRoot, "home");
+  process.env.MAX_CONFIG_PATH = path.join(stateRoot, "max.json");
+  process.env.MAX_SKIP_CHANNELS = "1";
+  process.env.MAX_SKIP_CRON = "1";
+  process.env.MAX_SKIP_GMAIL_WATCHER = "1";
+  process.env.MAX_NO_RESPAWN = "1";
   process.env.NODE_DISABLE_COMPILE_CACHE = "1";
   process.env.TSX_TSCONFIG_PATH = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -622,13 +622,13 @@ async function runWorker() {
   process.env = Object.fromEntries(
     Object.entries(process.env).filter(([name]) =>
       [
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_HOME",
-        "AUROTRONE_CONFIG_PATH",
-        "AUROTRONE_SKIP_CHANNELS",
-        "AUROTRONE_SKIP_CRON",
-        "AUROTRONE_SKIP_GMAIL_WATCHER",
-        "AUROTRONE_NO_RESPAWN",
+        "MAX_STATE_DIR",
+        "MAX_HOME",
+        "MAX_CONFIG_PATH",
+        "MAX_SKIP_CHANNELS",
+        "MAX_SKIP_CRON",
+        "MAX_SKIP_GMAIL_WATCHER",
+        "MAX_NO_RESPAWN",
         "PATH",
         "NODE_DISABLE_COMPILE_CACHE",
         "TSX_TSCONFIG_PATH",
@@ -649,7 +649,7 @@ async function runWorker() {
   process.env.HOME = path.join(stateRoot, "home");
   const { getFreePort } = await import("./lib/gateway-bench-probes.ts");
   const proxyPort = Number(values.port ?? (await getFreePort()));
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     browser: { enabled: false },
     update: { checkOnStart: false },
     discovery: { mdns: { mode: "off" } },
@@ -696,18 +696,18 @@ async function runWorker() {
     plugins: { enabled: false },
     logging: { file: path.join(output, "gateway.log") },
   };
-  await writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+  await writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
   const [
-    { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
+    { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync },
     { writeSessionEntry },
     { appendTranscriptEventsInTransaction },
   ] = await Promise.all([
-    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/max-agent-db.js"),
     import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
   ]);
   const fixtureNow = Date.now();
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (const [index, sessionKey] of sessionKeys.entries()) {
         const sessionId = `synthetic-wire-${index}`;
@@ -735,7 +735,7 @@ async function runWorker() {
               timestamp: fixtureNow + row,
               ...(row % 2
                 ? {
-                    aurotroneResponsesInputReplay: {
+                    maxResponsesInputReplay: {
                       afterResponseId: `synthetic-response-${row}`,
                       before: Array.from({ length: 8 }, (_, fingerprintIndex) =>
                         createHash("sha256")
@@ -768,7 +768,7 @@ async function runWorker() {
     },
     { agentId: "main" },
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const [{ startGatewayServer }, { controlUiSessionPath, controlUiSessionUrl }] = await Promise.all(
     [
       import("../src/gateway/server.js"),
@@ -791,8 +791,8 @@ async function runWorker() {
   );
   const gatewayPort = await getFreePort();
   const gatewayTimeline: Array<Record<string, unknown> & { atMs: number }> = [];
-  const rpcChannel = channel("aurotrone.gateway.rpc");
-  const stageChannel = channel("aurotrone.gateway.request.stages");
+  const rpcChannel = channel("max.gateway.rpc");
+  const stageChannel = channel("max.gateway.request.stages");
   const observeGateway = (event: unknown) => {
     gatewayTimeline.push({ ...(event as Record<string, unknown>), atMs: performance.now() });
   };
@@ -822,9 +822,9 @@ async function runWorker() {
       const tokenStorageKey = `${CONTROL_UI_TOKEN_SESSION_KEY_PREFIX}${gatewayOriginScope(gatewayUrl.href)}`;
       const bootRecordStorageKey =
         values.auth === "token"
-          ? `aurotrone.control.bootRecord.v1:${gatewayCredentialScope(gatewayUrl.href)}`
+          ? `max.control.bootRecord.v1:${gatewayCredentialScope(gatewayUrl.href)}`
           : undefined;
-      const seed = createHash("sha256").update("aurotrone-wire-benchmark-synthetic-device").digest();
+      const seed = createHash("sha256").update("max-wire-benchmark-synthetic-device").digest();
       const privateKey = createPrivateKey({
         key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]),
         format: "der",
@@ -916,7 +916,7 @@ async function runWorker() {
           }
           await context.addInitScript(
             ({ deviceIdentity, tokenKey, token }) => {
-              localStorage.setItem("aurotrone-device-identity-v1", JSON.stringify(deviceIdentity));
+              localStorage.setItem("max-device-identity-v1", JSON.stringify(deviceIdentity));
               if (token && sessionStorage.getItem(tokenKey) === null) {
                 sessionStorage.setItem(tokenKey, token);
               }
@@ -1609,11 +1609,11 @@ async function runWorker() {
                     return false;
                   }
                   const databases = await indexedDB.databases();
-                  if (!databases.some((entry) => entry.name === "aurotrone-chat-snapshots")) {
+                  if (!databases.some((entry) => entry.name === "max-chat-snapshots")) {
                     return false;
                   }
                   const database = await new Promise<IDBDatabase>((resolve, reject) => {
-                    const request = indexedDB.open("aurotrone-chat-snapshots");
+                    const request = indexedDB.open("max-chat-snapshots");
                     request.addEventListener("success", () => resolve(request.result), {
                       once: true,
                     });
@@ -1674,19 +1674,19 @@ async function runWorker() {
             await capture("warm-chat", () =>
               page.goto(entryUrl, { waitUntil: "domcontentloaded" }),
             );
-            await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
+            await page.waitForFunction(() => window.maxControlUi !== undefined);
             await capture(
               "new-session",
               async () => {
                 await page.evaluate(() => {
                   Reflect.get(window, "__wireReadiness").reset();
-                  window.aurotroneControlUi?.navigate("new-session");
+                  window.maxControlUi?.navigate("new-session");
                 });
               },
               "new-session",
             );
             await page.evaluate(
-              (pathname) => window.aurotroneControlUi?.navigate("chat", { pathname }),
+              (pathname) => window.maxControlUi?.navigate("chat", { pathname }),
               controlUiSessionPath(sessionKeys[0]!),
             );
             await page
@@ -1697,7 +1697,7 @@ async function runWorker() {
               await page.evaluate(
                 ({ key, pathname }) => {
                   Reflect.get(window, "__wireReadiness").reset(key);
-                  window.aurotroneControlUi?.navigate("chat", { pathname });
+                  window.maxControlUi?.navigate("chat", { pathname });
                 },
                 { key: sessionKeys[1]!, pathname: controlUiSessionPath(sessionKeys[1]!) },
               );
@@ -1709,7 +1709,7 @@ async function runWorker() {
                   await page.evaluate(
                     (pathname) => {
                       Reflect.get(window, "__wireReadiness").reset(undefined, "board");
-                      window.aurotroneControlUi?.navigate("dashboard", { pathname });
+                      window.maxControlUi?.navigate("dashboard", { pathname });
                     },
                     new URL(controlUiSessionUrl(proxy.url, sessionKeys[1]!, "dashboard")).pathname,
                   );
@@ -1721,7 +1721,7 @@ async function runWorker() {
                 async () => {
                   await page.evaluate(() => {
                     Reflect.get(window, "__wireReadiness").reset(undefined, "usage");
-                    window.aurotroneControlUi?.navigate("usage");
+                    window.maxControlUi?.navigate("usage");
                   });
                 },
                 "usage",
@@ -1731,14 +1731,14 @@ async function runWorker() {
                 async () => {
                   await page.evaluate(() => {
                     Reflect.get(window, "__wireReadiness").reset(undefined, "settings");
-                    window.aurotroneControlUi?.navigate("appearance");
+                    window.maxControlUi?.navigate("appearance");
                   });
                 },
                 "settings",
               );
               await page.evaluate((pathname) => {
                 Reflect.get(window, "__wireReadiness").reset("agent:main:wire-fixture-b");
-                window.aurotroneControlUi?.navigate("chat", { pathname });
+                window.maxControlUi?.navigate("chat", { pathname });
               }, controlUiSessionPath(sessionKeys[1]!));
               await page.waitForFunction(() => {
                 const state = Reflect.get(window, "__wireReadiness").state;
@@ -1802,7 +1802,7 @@ async function runWorker() {
                   );
                 }
                 await page.waitForFunction(
-                  () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
+                  () => window.maxControlUi?.snapshot().gatewayPhase === "reconnecting",
                   undefined,
                   {
                     timeout: 30_000,
@@ -1971,7 +1971,7 @@ async function runWorker() {
 }
 
 if (values.worker) {
-  const cacheRoot = await mkdtemp(path.join(tmpdir(), "aurotrone-wire-cache-"));
+  const cacheRoot = await mkdtemp(path.join(tmpdir(), "max-wire-cache-"));
   process.env.XDG_CACHE_HOME = cacheRoot;
   try {
     await runWorker();

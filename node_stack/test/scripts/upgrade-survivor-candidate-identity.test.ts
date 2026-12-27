@@ -65,8 +65,8 @@ it.skipIf(process.platform === "win32").each<IdentityCase>([
   mkdirSync(path.join(candidate, "dist"), { recursive: true });
   mkdirSync(artifacts);
   mkdirSync(path.join(root, "runtime"));
-  writeJson(path.join(candidate, "package.json"), { name: "aurotrone", version });
-  writeFileSync(path.join(candidate, "aurotrone.mjs"), "export {};\n");
+  writeJson(path.join(candidate, "package.json"), { name: "max", version });
+  writeFileSync(path.join(candidate, "max.mjs"), "export {};\n");
   writeJson(path.join(candidate, "dist/build-info.json"), { version, commit: selectedSha });
   writeFileSync(path.join(candidate, "dist/entry.mjs"), "export const payload = 'candidate';\n");
   cpSync(candidate, installed, { recursive: true });
@@ -111,14 +111,14 @@ baseline_version="$UNIT_BASELINE_VERSION"
 UPDATE_RESTART_MODE=manual
 native_assignment_enabled=0
 plugin_registry_pid=0
-export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
-export AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT="$UNIT_ROOT/runtime"
+export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
+export MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT="$UNIT_ROOT/runtime"
 node() { "$UNIT_NODE" "$@"; }
 ${section("prepare_worker_cell_package() {\n", "\nassert_worker_cell_update() {")}
 package_root() { printf '%s\\n' "$UNIT_ROOT/installed"; }
 companion_survivor_scenario() { return 1; }
 run_plugin_fixture_phase() { :; }
-aurotrone_e2e_stop_process() { :; }
+max_e2e_stop_process() { :; }
 run_missing_load_path_fixture() {
   [ "$1" != post-update ] || printf 'following-phase\\n'
 }
@@ -129,7 +129,7 @@ update_candidate_for_install_mode() {
   case "$UNIT_CHANGE" in
     tarball-changed) printf '\\n' >> "$CANDIDATE_SPEC" ;;
     tarball-missing) rm "$CANDIDATE_SPEC" ;;
-    entrypoint-missing) rm "$UNIT_ROOT/installed/aurotrone.mjs" ;;
+    entrypoint-missing) rm "$UNIT_ROOT/installed/max.mjs" ;;
   esac
 }
 phase() {
@@ -159,7 +159,7 @@ ${section(startMarker, following)}${audited ? "" : following}
       UNIT_SCENARIO: scenario,
       UNIT_CHANGE: change,
       UNIT_BASELINE_VERSION: change === "deferred-doctor" ? "2026.9.2" : version,
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: change === "wrong-source" ? "b".repeat(40) : selectedSha,
+      MAX_DOCKER_E2E_SELECTED_SHA: change === "wrong-source" ? "b".repeat(40) : selectedSha,
     },
     10_000,
   );

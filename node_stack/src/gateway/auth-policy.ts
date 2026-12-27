@@ -1,8 +1,8 @@
-import { omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { omitUndefinedFields } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readRuntimeConfig as getRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sha256Base64Url } from "../infra/crypto-digest.js";
 import { roleScopesAllow } from "../shared/operator-scope-compat.js";
 import type { GatewayAuthPolicy, GatewayCredentialAuthPolicy } from "./auth-policy.types.js";
@@ -16,7 +16,7 @@ import { checkGatewayWsBrowserOrigin } from "./origin-check.js";
 import { isGatewayDelegationCurrent } from "./trusted-proxy-delegation.js";
 
 const policies = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   {
     global: string;
     identities: Map<string, GatewayAuthPolicy>;
@@ -25,7 +25,7 @@ const policies = new WeakMap<
 >();
 
 export function resolveGatewayAuthPolicyGrant(
-  config: AurotroneConfig,
+  config: MaxConfig,
   principal: Parameters<typeof captureGatewayAuthPolicy>[1],
 ) {
   const verifiedIdentity = normalizeOptionalString(principal?.verifiedIdentity);
@@ -84,7 +84,7 @@ export function resolveGatewayAuthPolicyGrant(
 }
 
 export function captureGatewayAuthPolicy(
-  config: AurotroneConfig,
+  config: MaxConfig,
   principal: Pick<
     GatewayAuthPolicy,
     "role" | "verifiedIdentity" | "authMethod" | "authModeOverride" | "browserOrigin" | "delegation"
@@ -209,14 +209,14 @@ export function captureGatewayCredentialAuthPolicy(
         requestHost: browserOrigin.requestHost,
         origin: browserOrigin.origin,
         isLocalClient: browserOrigin.isLocalClient,
-        aurotroneIdTunnel: browserOrigin.aurotroneIdTunnel,
+        maxIdTunnel: browserOrigin.maxIdTunnel,
       }),
   });
 }
 
 export function isGatewayAuthPolicyCurrent(
   policy: GatewayAuthPolicy | undefined,
-  config?: AurotroneConfig | null,
+  config?: MaxConfig | null,
 ): boolean {
   if (!policy) {
     return true;
@@ -237,7 +237,7 @@ export function isGatewayAuthPolicyCurrent(
 
 export function isGatewayAuthGrantCurrent(
   policy: GatewayAuthPolicy | undefined,
-  config?: AurotroneConfig | null,
+  config?: MaxConfig | null,
 ): boolean {
   if (!policy) {
     return true;

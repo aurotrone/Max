@@ -23,7 +23,7 @@ export async function createNativeRunFixture(prefix = "") {
       vi.stubEnv(name, value);
     }
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, `${prefix}state`));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, `${prefix}state`));
 
   const startClient: CodexAppServerClientFactory = async (options) => {
     const startOptions = options?.startOptions;

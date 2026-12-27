@@ -2,13 +2,13 @@
 doc-schema-version: 1
 summary: "Overview of automation mechanisms: automations, hooks, standing orders, and workflows"
 read_when:
-  - Deciding how to automate work with Aurotrone
+  - Deciding how to automate work with Max
   - Choosing between automations, hooks, and standing orders
   - Looking for the right automation entry point
 title: "Automation"
 ---
 
-Aurotrone runs work in the background through native runtimes, scheduled jobs, event hooks,
+Max runs work in the background through native runtimes, scheduled jobs, event hooks,
 and standing instructions. Use this page to pick the right mechanism.
 
 ## Quick decision guide
@@ -57,7 +57,7 @@ Existing heartbeat monitors migrate through [Doctor](/gateway/heartbeat).
 
 ### Automations
 
-Automations are Aurotrone's built-in scheduler for all recurring and one-shot
+Automations are Max's built-in scheduler for all recurring and one-shot
 work, including periodic monitors. The scheduler persists jobs, wakes the agent
 at the right time, and can deliver output to a chat channel or webhook endpoint.
 It supports one-shot reminders, recurring intervals and cron expressions, and
@@ -87,7 +87,7 @@ See [Standing Orders](/automation/standing-orders).
 Internal hooks are event-driven scripts triggered by agent lifecycle events
 (`/new`, `/reset`, `/stop`), session compaction, gateway startup, and message
 flow. They are discovered from hook directories and managed with
-`aurotrone hooks`. For in-process tool-call interception, use
+`max hooks`. For in-process tool-call interception, use
 [Plugin hooks](/plugins/hooks).
 
 See [Hooks](/automation/hooks).
@@ -107,9 +107,9 @@ to turn it on. Later reloads and restarts leave job edits and deletions alone.
 
 ## Retired inferred commitments
 
-The inferred commitments experiment was removed in v2026.8.1: Aurotrone no longer
+The inferred commitments experiment was removed in v2026.8.1: Max no longer
 extracts follow-ups from conversations or delivers them through heartbeat.
-The `aurotrone commitments` maintenance CLI is also gone. The database migration
+The `max commitments` maintenance CLI is also gone. The database migration
 discards the old commitment rows and removes their table and indexes.
 
 For reminders or scheduled work, create an explicit

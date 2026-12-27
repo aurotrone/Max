@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import type { CommandLaneSnapshot } from "../../../process/command-queue.types.js";
@@ -24,7 +24,7 @@ import {
   successfulYields,
 } from "./subagent-challenges.live.test-support.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_STRESS);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_STRESS);
 const describeLive = enabled ? describe : describe.skip;
 
 describeLive("OpenAI subagent yield and operator resume stress", () => {
@@ -213,8 +213,8 @@ describeLive("OpenAI subagent yield and operator resume stress", () => {
             const source = [
               'import { spawnSync } from "node:child_process";',
               'import { writeFileSync } from "node:fs";',
-              `const result = spawnSync(${JSON.stringify(argv[0])}, ${JSON.stringify(argv.slice(1))}, { cwd: ${JSON.stringify(repoDir)}, env: { ...process.env, AUROTRONE_TEST_RUNTIME_LOG: "1" }, encoding: "utf8", timeout: 240000 });`,
-              `writeFileSync(${JSON.stringify(resultFile)}, JSON.stringify({ status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr, marker: process.env.AUROTRONE_SUBAGENT_EXEC ?? null }));`,
+              `const result = spawnSync(${JSON.stringify(argv[0])}, ${JSON.stringify(argv.slice(1))}, { cwd: ${JSON.stringify(repoDir)}, env: { ...process.env, MAX_TEST_RUNTIME_LOG: "1" }, encoding: "utf8", timeout: 240000 });`,
+              `writeFileSync(${JSON.stringify(resultFile)}, JSON.stringify({ status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr, marker: process.env.MAX_SUBAGENT_EXEC ?? null }));`,
               'process.stdout.write(result.stdout ?? "");',
               'process.stderr.write(result.stderr ?? "");',
               "process.exitCode = result.status ?? 1;",
@@ -316,7 +316,7 @@ describeLive("OpenAI subagent yield and operator resume stress", () => {
             {
               cwd: repoDir,
               signal: context.signal,
-              env: { ...state.env, AUROTRONE_TEST_RUNTIME_LOG: "1" },
+              env: { ...state.env, MAX_TEST_RUNTIME_LOG: "1" },
               timeoutMs: 300000,
               maxOutputBytes: 64000,
             },
@@ -349,8 +349,8 @@ describeLive("OpenAI subagent yield and operator resume stress", () => {
   it(
     "settles concurrent children and preserves a resumed worker's lineage and parent batch",
     async (context) => {
-      const batches = boundedCount("AUROTRONE_LIVE_SUBAGENT_STRESS_BATCHES", 2, 5);
-      const childrenPerBatch = boundedCount("AUROTRONE_LIVE_SUBAGENT_STRESS_CHILDREN", 3, 6);
+      const batches = boundedCount("MAX_LIVE_SUBAGENT_STRESS_BATCHES", 2, 5);
+      const childrenPerBatch = boundedCount("MAX_LIVE_SUBAGENT_STRESS_CHILDREN", 3, 6);
       await runWithLiveSubagentGateway(
         context,
         { children: childrenPerBatch },

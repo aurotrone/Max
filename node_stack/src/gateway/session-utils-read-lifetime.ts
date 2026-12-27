@@ -10,17 +10,17 @@ import {
   isSessionStoreReadCandidateCurrent,
 } from "../config/sessions/session-store-read-candidates.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import { captureSessionMutationRouting } from "./session-sharing-preparation.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 import { omitInternalSessionEffectsEntries } from "./session-utils-store-selection.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-worker.js";
 
 function captureMemoryRead(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   key: string;
   agentId?: string;
   env?: NodeJS.ProcessEnv;
@@ -83,7 +83,7 @@ function captureMemoryRead(params: {
 
 export async function withGatewaySessionEntryReadOnly<T>(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     key: string;
     agentId?: string;
     env?: NodeJS.ProcessEnv;
@@ -129,7 +129,7 @@ export async function retainGatewaySessionEntryReadOnly(
   sessionKey: string,
   agentId: string | undefined,
   allowMetadataChanges?: (previous: SessionEntry, current: SessionEntry) => boolean,
-  cfg: AurotroneConfig = getRuntimeConfig(),
+  cfg: MaxConfig = getRuntimeConfig(),
   options: {
     exactRead?: true;
     preserveQualifiedAddress?: true;
@@ -228,7 +228,7 @@ export async function retainGatewaySessionEntryReadOnly(
         matches,
         projection: options.projection ?? "list",
       });
-      unregister = registerAurotroneAgentDatabaseAsyncResource({
+      unregister = registerMaxAgentDatabaseAsyncResource({
         agentId: source.agentId,
         path: source.path,
         revoke: release,

@@ -345,7 +345,7 @@ export async function loadBackground({
       query: vi.fn(async (): Promise<Array<{ id: number; windowId: number }>> => []),
       get: vi.fn(async (groupId: number) => ({
         id: groupId,
-        title: groupId === 7 ? "Aurotrone" : "Other",
+        title: groupId === 7 ? "Max" : "Other",
         windowId: 1,
       })),
       update: vi.fn(async (id: number, properties: { title: string; color?: string }) => {
@@ -506,7 +506,7 @@ export async function loadBackground({
     releaseTabAccessInitialization,
     releaseRetiredStatePreparation,
     get relaySockets() {
-      return sockets.filter((socket) => socket.protocols.includes("aurotrone-extension-relay.v2"));
+      return sockets.filter((socket) => socket.protocols.includes("max-extension-relay.v2"));
     },
     authenticate: async (socket: FakeWebSocket) => {
       if (socket.readyState !== FakeWebSocket.OPEN) {

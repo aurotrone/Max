@@ -1,7 +1,7 @@
 ---
 summary: "X / Twitter mentions, allowlisted public replies, thread context, and event modes"
 read_when:
-  - Connecting an X bot account to an Aurotrone agent
+  - Connecting an X bot account to an Max agent
   - Managing who can trigger public replies on X
   - Troubleshooting X activity streaming or mention polling
 title: "X / Twitter"
@@ -17,11 +17,11 @@ original posts, likes, and follows are not supported.
 
 ## Setup
 
-From the root of an Aurotrone checkout that includes `extensions/x`, install the
+From the root of an Max checkout that includes `extensions/x`, install the
 bundled X plugin by ID:
 
 ```bash
-pnpm aurotrone plugins install x
+pnpm max plugins install x
 ```
 
 Create an X confidential OAuth2 application and authorize the bot account with
@@ -60,7 +60,7 @@ Make the referenced environment variables available to the Gateway. Omit
 `bearerToken` to poll without the Activity API. The secret fields also
 accept plaintext or other [SecretRef inputs](/gateway/secrets).
 
-Run `aurotrone config validate` and `aurotrone channels status`, then mention the
+Run `max config validate` and `max channels status`, then mention the
 bot from an allowlisted account. [Channel bindings](/channels/channel-routing)
 choose the agent and session.
 
@@ -180,7 +180,7 @@ This is **off by default**.
   channels: {
     x: {
       verifiedFromGitHub: {
-        repo: "aurotrone/aurotrone",
+        repo: "max/Max",
         minPermission: "push",
         refreshMinutes: 60,
         token: { source: "env", provider: "default", id: "X_GITHUB_TOKEN" },
@@ -231,7 +231,7 @@ by default. First configure the agent as described in
 switch on **X replies** (`x.guests.set`, administrator-only) or run:
 
 ```bash
-aurotrone config set channels.x.guests.enabled true
+max config set channels.x.guests.enabled true
 ```
 
 Changes apply without a Gateway restart. The switch writes the account override
@@ -257,8 +257,8 @@ disable skills and sandbox mode (both can expose files outside the clone):
 
 ```json5 validate=false
 {
-  workspace: "/srv/aurotrone",
-  cwd: "/srv/aurotrone",
+  workspace: "/srv/max",
+  cwd: "/srv/max",
   skills: [],
   sandbox: { mode: "off" },
   tools: { fs: { workspaceOnly: true } },
@@ -340,7 +340,7 @@ For direct replies through the message tool or CLI, target the post ID with an
 `x:` prefix or its full X status URL:
 
 ```bash
-aurotrone message send --channel x --target x:1234567890123456789 --message "Reply text"
+max message send --channel x --target x:1234567890123456789 --message "Reply text"
 ```
 
 The target's author must have mentioned or quoted the bot account.
@@ -431,7 +431,7 @@ Accounts inherit root fields and can override each one.
 - **Token refresh fails:** check the client ID, client secret, refresh token, and
   granted OAuth2 scopes.
 - **Reply rejected:** confirm the author mentioned or quoted the bot account and
-  the app has `tweet.write`. Aurotrone does not resend a reply whose outcome is
+  the app has `tweet.write`. Max does not resend a reply whose outcome is
   uncertain; check X before retrying.
 
 ## Related

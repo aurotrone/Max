@@ -1,8 +1,8 @@
 import type {
   PluginStateOperationCommand,
   PluginStateOperationTransaction,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { ReviewApproval, ReviewRequest } from "../protocol/pipeline.js";
 import {
   parseReefIdentityBinding,

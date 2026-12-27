@@ -1,11 +1,11 @@
 # External outputs
 
-`@aurotrone/fs-safe/output` covers the case where another library insists on
+`@max/fs-safe/output` covers the case where another library insists on
 writing to an absolute path you give it. Browser downloads, renderers, media
 tools, and native libraries often have this shape:
 
 ```ts
-import { writeExternalFileWithinRoot } from "@aurotrone/fs-safe/output";
+import { writeExternalFileWithinRoot } from "@max/fs-safe/output";
 
 await writeExternalFileWithinRoot({
   rootDir: "/srv/workspace/downloads",

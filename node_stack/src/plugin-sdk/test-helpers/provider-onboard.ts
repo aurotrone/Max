@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
@@ -12,7 +12,7 @@ import {
 } from "./onboard-config.js";
 
 export function expectProviderOnboardAllowlistAlias(params: {
-  applyProviderConfig: (config: AurotroneConfig) => AurotroneConfig;
+  applyProviderConfig: (config: MaxConfig) => MaxConfig;
   modelRef: string;
   alias: string;
 }) {
@@ -32,7 +32,7 @@ export function expectProviderOnboardAllowlistAlias(params: {
 }
 
 export function expectProviderOnboardPrimaryAndFallbacks(params: {
-  applyConfig: (config: AurotroneConfig) => AurotroneConfig;
+  applyConfig: (config: MaxConfig) => MaxConfig;
   modelRef: string;
 }) {
   expectProviderOnboardPrimaryModel(params);
@@ -44,7 +44,7 @@ export function expectProviderOnboardPrimaryAndFallbacks(params: {
 }
 
 export function expectProviderOnboardPrimaryModel(params: {
-  applyConfig: (config: AurotroneConfig) => AurotroneConfig;
+  applyConfig: (config: MaxConfig) => MaxConfig;
   modelRef: string;
 }) {
   const cfg = params.applyConfig({});
@@ -52,7 +52,7 @@ export function expectProviderOnboardPrimaryModel(params: {
 }
 
 export function expectProviderOnboardPreservesPrimary(params: {
-  applyProviderConfig: (config: AurotroneConfig) => AurotroneConfig;
+  applyProviderConfig: (config: MaxConfig) => MaxConfig;
   primaryModelRef: string;
 }) {
   const cfg = params.applyProviderConfig({
@@ -62,7 +62,7 @@ export function expectProviderOnboardPreservesPrimary(params: {
 }
 
 export function expectProviderOnboardMergedLegacyConfig(params: {
-  applyProviderConfig: (config: AurotroneConfig) => AurotroneConfig;
+  applyProviderConfig: (config: MaxConfig) => MaxConfig;
   providerId: string;
   providerApi: ModelApi;
   baseUrl: string;

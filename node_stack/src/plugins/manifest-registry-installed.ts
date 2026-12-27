@@ -1,15 +1,15 @@
 import path from "node:path";
-import { isRecord, omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, omitUndefinedFields } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   resolveChannelSetupFieldCliAttributeName,
   type ChannelSetupFieldMetadata,
 } from "../channels/plugins/setup-contract.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
 import { listBundledSourceOverlayDirs } from "./bundled-source-overlays.js";
@@ -38,7 +38,7 @@ import {
   DEFAULT_PLUGIN_ENTRY_CANDIDATES,
   getPackageManifestMetadata,
   normalizeManifestChannelCommandDefaults,
-  type AurotronePackageManifest,
+  type MaxPackageManifest,
   type PluginPackageChannel,
   type PluginPackageChannelCliOption,
 } from "./manifest.js";
@@ -55,7 +55,7 @@ import type { PluginDependencySpecMap } from "./status-dependencies.types.js";
 
 type InstalledPackageMetadata = {
   packageDescription?: string;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
   packageDependencies?: PluginDependencySpecMap;
   packageOptionalDependencies?: PluginDependencySpecMap;
 };
@@ -504,7 +504,7 @@ export function selectInstalledPluginManifestRecords(
 }
 
 export function prepareInstalledPluginCandidateResolver(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): (plugin: InstalledPluginIndexRecord) => PluginCandidate {
@@ -552,7 +552,7 @@ export function loadPluginManifestRegistryForInstalledIndex(params: {
   registryPath?: string;
   index: InstalledPluginIndex;
   manifestRegistry?: PluginManifestRegistry;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];

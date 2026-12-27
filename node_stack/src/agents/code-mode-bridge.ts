@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { getInternalToolResultContentSource } from "../../packages/agent-core/src/internal-hooks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { NODE_FS_LIST_DIR_COMMAND } from "../infra/node-commands.js";
@@ -51,7 +51,7 @@ const loadSwarmHandlers = createLazyRuntimeNamedExport(
 const CODE_MODE_INSTRUCTIONS_HINT =
   "Call handle.describe() before invocation to load the complete server instructions.";
 
-export const CODE_MODE_NODES_TOOL_ID = "aurotrone:core:nodes";
+export const CODE_MODE_NODES_TOOL_ID = "max:core:nodes";
 
 function projectCodeModeNode(node: NodeListNode) {
   return {
@@ -166,7 +166,7 @@ export function isCodeModeSwarmAvailable(
   return (
     resolveSwarmConfig(ctx.runtimeConfig ?? ctx.config, ctx.agentId).enabled &&
     (!ctx.toolExecutionAllow || isToolExecutionAllowed(ctx.toolExecutionAllow, "sessions_spawn")) &&
-    catalog?.some((entry) => entry.source === "aurotrone" && entry.name === "sessions_spawn") ===
+    catalog?.some((entry) => entry.source === "max" && entry.name === "sessions_spawn") ===
       true &&
     ctx.catalogRef?.current?.entries.some(
       (entry) => entry.name === "sessions_spawn" && isCollectorSpawnTool(entry.tool),
@@ -197,16 +197,16 @@ export function requiresCodeModeCompletion(
       return false;
     }
     const id = catalogProjection.byCallableName.get(request.args[0])?.id;
-    if (id === "aurotrone:core:ask_user") {
+    if (id === "max:core:ask_user") {
       return true;
     }
     const input = isRecord(request.args[1]) ? request.args[1] : undefined;
-    if (id === "aurotrone:core:secrets") {
+    if (id === "max:core:secrets") {
       return input?.action === "request";
     }
     return (
       input?.awaitResults === true &&
-      (id === "aurotrone:core:exec" || id === "aurotrone:core:agents_wait")
+      (id === "max:core:exec" || id === "max:core:agents_wait")
     );
   });
 }
@@ -381,14 +381,14 @@ export async function runBridgeRequest(params: {
         calledName = binding.callableName;
         let input = values[1] ?? {};
         if (
-          binding.id === "aurotrone:core:exec" &&
+          binding.id === "max:core:exec" &&
           isRecord(input) &&
           input.background !== true &&
           params.completionRequired
         ) {
           input = { ...input, awaitResults: true };
         } else if (
-          binding.source === "aurotrone" &&
+          binding.source === "max" &&
           binding.name === "exec" &&
           binding.input?.includes("yieldMs") === true &&
           isRecord(input) &&
@@ -401,7 +401,7 @@ export async function runBridgeRequest(params: {
           };
         }
         if (
-          binding.id === "aurotrone:core:agents_wait" &&
+          binding.id === "max:core:agents_wait" &&
           params.completionRequired &&
           isRecord(input) &&
           input.timeoutSeconds === undefined
@@ -469,7 +469,7 @@ export async function runBridgeRequest(params: {
       }
       case "skillsList": {
         const skillsSearch = params.ctx.catalogRef?.current?.entries.find(
-          (entry) => entry.source === "aurotrone" && entry.name === "skills_search",
+          (entry) => entry.source === "max" && entry.name === "skills_search",
         );
         if (
           !skillsSearch ||
@@ -505,7 +505,7 @@ export async function runBridgeRequest(params: {
       case "skillsRead": {
         const toolName = params.request.method === "skillsRead" ? "skills_read" : "skills_search";
         const binding = catalogProjection.bindings.find(
-          (entry) => entry.source === "aurotrone" && entry.name === toolName,
+          (entry) => entry.source === "max" && entry.name === toolName,
         );
         if (!binding) {
           throw new ToolInputError(`${toolName} is not available in this run.`);

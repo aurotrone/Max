@@ -52,7 +52,7 @@ export async function runDoctorStartupReadinessSteps(params: {
   if (!readiness.schemaPublicationDeferred) {
     sqliteReclamationAgents = databaseTargets;
     params.resumeCapture?.();
-    if (isTruthyEnvValue(process.env.AUROTRONE_DEBUG_PROXY_ENABLED)) {
+    if (isTruthyEnvValue(process.env.MAX_DEBUG_PROXY_ENABLED)) {
       const { initializeDebugProxyCaptureAsync } = await import("../proxy-capture/runtime.js");
       await initializeDebugProxyCaptureAsync("cli");
     }
@@ -61,13 +61,13 @@ export async function runDoctorStartupReadinessSteps(params: {
     countRepairableGatewayMaintenanceStartupFailures,
     repairGatewayMaintenanceStartupFailures,
   } = await import("../infra/gateway-boot-lifecycle.js");
-  const [{ decideDoctorPendingFromLiveStores }, { resolveAurotroneStateSqlitePath }] =
+  const [{ decideDoctorPendingFromLiveStores }, { resolveMaxStateSqlitePath }] =
     await Promise.all([
       import("../commands/doctor-live-store-pending.js"),
-      import("../state/aurotrone-state-db.paths.js"),
+      import("../state/max-state-db.paths.js"),
     ]);
   await traceDoctorMaintenancePending("boot-lifecycle", () =>
-    decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath()], async () =>
+    decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath()], async () =>
       (await countRepairableGatewayMaintenanceStartupFailures()) > 0 ? "work" : "none",
     ),
   );

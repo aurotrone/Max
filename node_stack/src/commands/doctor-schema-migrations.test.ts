@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as sqlite from "../infra/node-sqlite.js";
 import { readSqliteDatabaseIntegrityVerification } from "../infra/sqlite-database-admission.js";
 import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
@@ -12,29 +12,29 @@ import { prepareAgentDatabaseMigrationDiscovery } from "../infra/state-migration
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
 import { readUpdateDatabaseGenerations } from "../infra/update-database-generations.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
-import * as agentSchema from "../state/aurotrone-agent-db-schema.js";
-import { getAurotroneAgentDatabaseValidationForTransfer } from "../state/aurotrone-agent-db-validation-cache.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
+import * as agentSchema from "../state/max-agent-db-schema.js";
+import { getMaxAgentDatabaseValidationForTransfer } from "../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { getAurotroneAgentMigrationSchema } from "../state/aurotrone-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
-import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { ensureGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { getMaxAgentMigrationSchema } from "../state/max-agent-schema-history.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../state/max-agent-schema-v24.test-support.js";
+import { MAX_AGENT_SCHEMA_V26_SQL } from "../state/max-agent-schema-v25.test-support.js";
+import { preflightMaxDatabaseSchemas } from "../state/max-database-preflight.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { ensureGitHubPublicationSchema } from "../state/max-state-db-schema-additive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { restorePreTemplateStateIdentifiersForTest } from "../state/aurotrone-state-schema.test-support.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { restorePreTemplateStateIdentifiersForTest } from "../state/max-state-schema.test-support.js";
 import { resolveSchemaMigrationBackupTables } from "../state/schema-migration-backup-scope.js";
 import { assertSqliteMigrationScopePreserved } from "../state/sqlite-migration-scope.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { assertDoctorMaintenanceReady } from "./doctor-maintenance-inspection.js";
 import { restoreDoctorMigrationBackup } from "./doctor-migration-backup-restore.js";
 import { prepareDoctorDatabaseMigrations } from "./doctor-schema-migrations.js";
@@ -43,7 +43,7 @@ import { withMaintenance } from "./doctor-schema-migrations.test-support.js";
 function openLegacyDatabase(pathname: string, version: 24 | 26 = 26, agentId = "main") {
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const database = new DatabaseSync(pathname);
-  database.exec(version === 24 ? AUROTRONE_AGENT_SCHEMA_V24_SQL : AUROTRONE_AGENT_SCHEMA_V26_SQL);
+  database.exec(version === 24 ? MAX_AGENT_SCHEMA_V24_SQL : MAX_AGENT_SCHEMA_V26_SQL);
   database.exec(`PRAGMA user_version = ${version}`);
   database
     .prepare(`INSERT INTO schema_meta
@@ -75,10 +75,10 @@ function migrationParams(
 }
 
 it("attributes version and additive schema preparation before admitting retained readers", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const sharedPath = openAurotroneStateDatabase({ env: state.env }).path;
-    await closeAurotroneStateDatabaseAsync();
-    const pathname = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const sharedPath = openMaxStateDatabase({ env: state.env }).path;
+    await closeMaxStateDatabaseAsync();
+    const pathname = state.statePath("agents", "main", "agent", "max-agent.sqlite");
     {
       using database = openLegacyDatabase(pathname);
       database.exec("PRAGMA journal_mode = WAL; ALTER TABLE session_nodes DROP COLUMN project_id");
@@ -102,7 +102,7 @@ it("attributes version and additive schema preparation before admitting retained
                 agentId: "main",
                 path: pathname,
                 foundVersion: 26,
-                supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+                supportedVersion: MAX_AGENT_SCHEMA_VERSION,
               },
             ]),
           );
@@ -117,13 +117,13 @@ it("attributes version and additive schema preparation before admitting retained
         }
         using reader = new DatabaseSync(pathname, { readOnly: true });
         expect(reader.prepare("SELECT project_id FROM session_nodes").all()).toEqual([]);
-        const admitted = openAurotroneAgentDatabase({
+        const admitted = openMaxAgentDatabase({
           agentId: "main",
           path: pathname,
           env: state.env,
         });
         expect(admitted.db.prepare("SELECT project_id FROM session_nodes").all()).toEqual([]);
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       });
       await capture.settle();
     });
@@ -135,21 +135,21 @@ it("attributes version and additive schema preparation before admitting retained
 it.each(["committed", "failed", "restored"] as const)(
   "carries no prior full verification across a Doctor version step (%s)",
   async (source) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      openAurotroneAgentDatabase({ agentId: "donor", env: state.env });
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      openMaxAgentDatabase({ agentId: "donor", env: state.env });
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
       const migration = {
         kind: "agent" as const,
         agentId: "main",
-        path: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+        path: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
         foundVersion: 26,
-        supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+        supportedVersion: MAX_AGENT_SCHEMA_VERSION,
       };
       const broken = {
         ...migration,
         agentId: "broken",
-        path: state.statePath("agents", "broken", "agent", "aurotrone-agent.sqlite"),
+        path: state.statePath("agents", "broken", "agent", "max-agent.sqlite"),
       };
       const migrations = source === "restored" ? [migration, broken] : [migration];
       for (const target of migrations) {
@@ -192,9 +192,9 @@ it.each([
 ] as const)(
   "uses the requested upgrade integrity coverage before changing schema v$version ($check)",
   async ({ version, check }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      openAurotroneStateDatabase({ env: state.env });
-      const pathname = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      openMaxStateDatabase({ env: state.env });
+      const pathname = state.statePath("agents", "main", "agent", "max-agent.sqlite");
       {
         using database = openLegacyDatabase(pathname, version);
         database.exec(`
@@ -219,7 +219,7 @@ it.each([
         agentId: "main",
         path: pathname,
         foundVersion: version,
-        supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+        supportedVersion: MAX_AGENT_SCHEMA_VERSION,
       };
       try {
         const result = withMaintenance(async () => {
@@ -252,7 +252,7 @@ it.each([
       }
       using database = new DatabaseSync(pathname, { readOnly: true });
       expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        check === "full" ? version : AUROTRONE_AGENT_SCHEMA_VERSION,
+        check === "full" ? version : MAX_AGENT_SCHEMA_VERSION,
       );
       expect(database.prepare("SELECT value_json FROM cache_entries").get()?.value_json).toBe(
         '"untouched"',
@@ -269,11 +269,11 @@ it.each([
 ] as const)(
   "carries only full upgrade verification into runtime admission ($check, update=$update)",
   async ({ check, update }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       if (update) {
-        state.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+        state.env.MAX_UPDATE_IN_PROGRESS = "1";
       }
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: {} },
           defaults: { systemAgent: { agentId: "main" } },
@@ -281,8 +281,8 @@ it.each([
         plugins: { enabled: false },
       };
       await state.writeConfig(cfg);
-      openAurotroneStateDatabase({ env: state.env });
-      const pathname = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+      openMaxStateDatabase({ env: state.env });
+      const pathname = state.statePath("agents", "main", "agent", "max-agent.sqlite");
       const target = { agentId: "main", path: pathname };
       {
         using database = openLegacyDatabase(pathname);
@@ -308,7 +308,7 @@ it.each([
       });
       const worker = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
       const syncWorker = vi.spyOn(integrityWorker, "runSqliteIntegrityCheckInWorkerSync");
-      const additiveSchema = vi.spyOn(agentSchema, "ensureAurotroneAgentSchema");
+      const additiveSchema = vi.spyOn(agentSchema, "ensureMaxAgentSchema");
       const liveFullChecks = () =>
         localFullChecks +
         worker.mock.calls.filter((call) => call[0] === pathname && call[5]?.check !== "quick")
@@ -328,7 +328,7 @@ it.each([
                 kind: "agent",
                 ...target,
                 foundVersion: 26,
-                supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+                supportedVersion: MAX_AGENT_SCHEMA_VERSION,
               },
             ]),
             check,
@@ -346,7 +346,7 @@ it.each([
           ).toMatchObject({ warnings: [] });
           expect(additiveSchema).toHaveBeenCalledTimes(update ? 0 : 1);
           const verification = readSqliteDatabaseIntegrityVerification(pathname);
-          const validation = getAurotroneAgentDatabaseValidationForTransfer(target);
+          const validation = getMaxAgentDatabaseValidationForTransfer(target);
           const verifiedLiveSource = check === "full" && !update;
           if (verifiedLiveSource) {
             expect(verification).toBeDefined();
@@ -359,7 +359,7 @@ it.each([
           await expect(assertDoctorMaintenanceReady(cfg, state.env, () => {})).resolves.toEqual({
             schemaPublicationDeferred: false,
           });
-          const reopened = openAurotroneAgentDatabase({ ...target, env: state.env });
+          const reopened = openMaxAgentDatabase({ ...target, env: state.env });
           expect(
             reopened.db
               .prepare("SELECT value_json FROM cache_entries WHERE scope = 'retained'")
@@ -376,16 +376,16 @@ it.each([
 );
 
 it("excludes an older database that is both pending and indeterminate from version receipts", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    openAurotroneStateDatabase({ env: state.env });
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    openMaxStateDatabase({ env: state.env });
     const targets = ["indeterminate"].map((agentId) => ({
       agentId,
-      path: state.statePath("agents", agentId, "agent", "aurotrone-agent.sqlite"),
+      path: state.statePath("agents", agentId, "agent", "max-agent.sqlite"),
     }));
     for (const target of targets) {
       openLegacyDatabase(target.path, 26, target.agentId).close();
     }
-    const preflight = await preflightAurotroneDatabaseSchemas({
+    const preflight = await preflightMaxDatabaseSchemas({
       env: state.env,
       configuredAgentDatabaseTargets: targets,
       verifyCurrentSchemaShape: true,
@@ -422,8 +422,8 @@ it("excludes an older database that is both pending and indeterminate from versi
 });
 
 it("bounds the version phase and restores a committed member when a later migration fails", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const pathname = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const pathname = state.statePath("agents", "main", "agent", "max-agent.sqlite");
     using database = openLegacyDatabase(pathname);
     expect(database.prepare("SELECT * FROM session_pending_inputs").all()).toEqual([]);
     database.exec(`
@@ -454,12 +454,12 @@ it("bounds the version phase and restores a committed member when a later migrat
       agentId: "main",
       path: pathname,
       foundVersion: 26,
-      supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      supportedVersion: MAX_AGENT_SCHEMA_VERSION,
     };
     const failedMigration = {
       ...migration,
       agentId: "broken",
-      path: state.statePath("agents", "broken", "agent", "aurotrone-agent.sqlite"),
+      path: state.statePath("agents", "broken", "agent", "max-agent.sqlite"),
     };
     {
       using broken = openLegacyDatabase(failedMigration.path, 26, "broken");
@@ -485,7 +485,7 @@ it("bounds the version phase and restores a committed member when a later migrat
       });
     });
     expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-      AUROTRONE_AGENT_SCHEMA_VERSION,
+      MAX_AGENT_SCHEMA_VERSION,
     );
     expect(
       database
@@ -529,13 +529,13 @@ it("bounds the version phase and restores a committed member when a later migrat
     ).toBe('"later owner write"');
 
     await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-      agentSchema.ensureAurotroneAgentDatabaseSchema(database, {
+      agentSchema.ensureMaxAgentDatabaseSchema(database, {
         agentId: "main",
         path: pathname,
         env: state.env,
       });
       database.exec("ALTER TABLE session_nodes DROP COLUMN project_id");
-      agentSchema.ensureAurotroneAgentDatabaseSchema(database, {
+      agentSchema.ensureMaxAgentDatabaseSchema(database, {
         agentId: "main",
         path: pathname,
         env: state.env,
@@ -548,14 +548,14 @@ it("bounds the version phase and restores a committed member when a later migrat
 });
 
 it("preserves orphan history before admitting a group of scoped version migrations", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    openAurotroneStateDatabase({ env: state.env });
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    openMaxStateDatabase({ env: state.env });
     const migrations = ["healthy", "main"].map((agentId) => ({
       kind: "agent" as const,
       agentId,
-      path: state.statePath("agents", agentId, "agent", "aurotrone-agent.sqlite"),
+      path: state.statePath("agents", agentId, "agent", "max-agent.sqlite"),
       foundVersion: 26,
-      supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      supportedVersion: MAX_AGENT_SCHEMA_VERSION,
     }));
     for (const migration of migrations) {
       using database = openLegacyDatabase(migration.path, 26, migration.agentId);
@@ -604,7 +604,7 @@ it("preserves orphan history before admitting a group of scoped version migratio
     for (const migration of migrations) {
       using database = new DatabaseSync(migration.path, { readOnly: true });
       expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        AUROTRONE_AGENT_SCHEMA_VERSION,
+        MAX_AGENT_SCHEMA_VERSION,
       );
       expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
       expect(
@@ -628,7 +628,7 @@ it("preserves orphan history before admitting a group of scoped version migratio
     }
     const backups = fs
       .readdirSync(path.dirname(damagedPath))
-      .filter((name) => name.startsWith("aurotrone-session-window-recovery-"));
+      .filter((name) => name.startsWith("max-session-window-recovery-"));
     expect(backups).toHaveLength(1);
     using backup = new DatabaseSync(
       path.join(path.dirname(damagedPath), backups[0]!, "database.sqlite"),
@@ -646,11 +646,11 @@ it.each([
 ])(
   "prepares shared state before agent writes (versionPhase=$versionPhase, drift=$drift)",
   async ({ versionPhase, drift }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const shared = openAurotroneStateDatabase({ env: state.env });
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const shared = openMaxStateDatabase({ env: state.env });
       ensureGitHubPublicationSchema(shared.db);
       const sharedPath = shared.path;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       {
         using database = new DatabaseSync(sharedPath);
         database.exec("ALTER TABLE github_publication_requests DROP COLUMN draft");
@@ -666,12 +666,12 @@ it.each([
           );
         }
       }
-      const pathname = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+      const pathname = state.statePath("agents", "main", "agent", "max-agent.sqlite");
       fs.mkdirSync(path.dirname(pathname), { recursive: true });
-      const agentVersion = versionPhase ? 26 : AUROTRONE_AGENT_SCHEMA_VERSION;
+      const agentVersion = versionPhase ? 26 : MAX_AGENT_SCHEMA_VERSION;
       {
         using database = new DatabaseSync(pathname);
-        database.exec(getAurotroneAgentMigrationSchema(agentVersion));
+        database.exec(getMaxAgentMigrationSchema(agentVersion));
         database.exec("PRAGMA user_version = " + agentVersion);
         database
           .prepare(
@@ -701,13 +701,13 @@ it.each([
                     kind: "state",
                     path: sharedPath,
                     foundVersion: 34,
-                    supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+                    supportedVersion: MAX_STATE_SCHEMA_VERSION,
                   },
                   {
                     kind: "agent",
                     path: pathname,
                     foundVersion: 26,
-                    supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+                    supportedVersion: MAX_AGENT_SCHEMA_VERSION,
                   },
                 ]
               : [],
@@ -729,7 +729,7 @@ it.each([
       } else {
         using agent = new DatabaseSync(pathname, { readOnly: true });
         expect(agent.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
         if (!versionPhase) {
           expect(agent.prepare("SELECT project_id FROM session_nodes").all()).toEqual([]);

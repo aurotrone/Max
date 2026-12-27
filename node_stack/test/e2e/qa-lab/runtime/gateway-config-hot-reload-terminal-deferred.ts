@@ -111,7 +111,7 @@ export async function proveHotReloadTerminalDeferredRestart({
             usePackagedPlugins: true,
           },
           providerMode: "mock-openai",
-          forcedRuntime: "aurotrone",
+          forcedRuntime: "max",
           providerBaseUrl: `http://127.0.0.1:${address.port}/v1`,
           mockSessionObserverUrl: mock.sessionObserverUrl,
           primaryModel: MODEL,

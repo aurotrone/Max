@@ -13,7 +13,7 @@ type InspectorReport = {
 };
 
 const artifactRoot = path.resolve(
-  process.env.AUROTRONE_PLUGIN_INIT_VALIDATE_ROOT ?? ".artifacts/plugin-init-provider-scaffold",
+  process.env.MAX_PLUGIN_INIT_VALIDATE_ROOT ?? ".artifacts/plugin-init-provider-scaffold",
 );
 const projectDir = path.join(artifactRoot, "plugin-init-test");
 const reportPath = path.join(projectDir, ".aurohub-validation", "plugin-inspector-report.json");

@@ -1,11 +1,11 @@
 import net from "node:net";
 import tls from "node:tls";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { withTimeout } from "max/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { findGraphemeChunkEnd } from "max/plugin-sdk/text-grapheme";
 import {
   parseIrcLine,
   parseIrcPrefix,
@@ -83,7 +83,7 @@ let nickCollisionFallbackSeq = 0;
 
 function buildFallbackNick(nick: string): string {
   const safe = nick.replace(/[^A-Za-z0-9_\-[\]\\`^{}|]/g, "");
-  const base = safe || "aurotrone";
+  const base = safe || "max";
   const seq = ++nickCollisionFallbackSeq;
   const suffix = seq === 1 ? "_" : `_${seq}`;
   const maxNickLen = 30;
@@ -262,7 +262,7 @@ export async function connectIrcClient(options: IrcClientOptions) {
       fail(new Error(`IRC server sent nothing for ${Math.round(silentMs / 1000)}s; reconnecting`));
       socket.destroy();
     } else if (silentMs >= IRC_LIVENESS_TIMEOUT_MS / 2) {
-      sendRaw("PING :aurotrone");
+      sendRaw("PING :max");
     }
   }, 30_000);
   livenessTimer.unref();

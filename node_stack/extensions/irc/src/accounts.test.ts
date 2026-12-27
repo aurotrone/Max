@@ -33,7 +33,7 @@ describe("resolveIrcAccount", () => {
   let fixturePasswordFile: string;
 
   beforeAll(() => {
-    fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-irc-password-"));
+    fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "max-irc-password-"));
     fixturePasswordFile = path.join(fixtureDirectory, "password.txt");
     fs.writeFileSync(fixturePasswordFile, "file\n", "utf8");
   });
@@ -56,7 +56,7 @@ describe("resolveIrcAccount", () => {
           accounts: {
             [accountId]: {
               host: "irc.example.com",
-              nick: "aurotrone",
+              nick: "max",
               ...(credential === "password"
                 ? { password: ref, passwordFile: fixturePasswordFile }
                 : { nickserv: { password: ref, passwordFile: fixturePasswordFile } }),
@@ -96,7 +96,7 @@ describe("resolveIrcAccount", () => {
           accounts: {
             [accountId]: {
               host: "irc.example.com",
-              nick: "aurotrone",
+              nick: "max",
               ...(credential === "password" ? credentialConfig : { nickserv: credentialConfig }),
             },
           },

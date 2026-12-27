@@ -387,14 +387,14 @@ export const POLICY_CHECK_METADATA = [
   ),
   defineCheck(
     CHECK_IDS.policySecretsUnmanagedProvider,
-    "Aurotrone config SecretRefs use configured secret providers when policy requires managed providers.",
+    "Max config SecretRefs use configured secret providers when policy requires managed providers.",
     "manual",
     "Migrate the secret to a managed provider.",
     ["secrets"],
   ),
   defineCheck(
     CHECK_IDS.policySecretsDeniedProviderSource,
-    "Aurotrone config secret providers and SecretRefs do not use sources denied by policy.",
+    "Max config secret providers and SecretRefs do not use sources denied by policy.",
     "reviewRequired",
     "Move the secret out of the denied source.",
     ["secrets"],
@@ -408,14 +408,14 @@ export const POLICY_CHECK_METADATA = [
   ),
   defineCheck(
     CHECK_IDS.policyAuthProfileInvalidMetadata,
-    "Aurotrone config auth profiles declare required provider and mode metadata.",
+    "Max config auth profiles declare required provider and mode metadata.",
     "manual",
     "Add required provider and mode metadata to auth profiles.",
     ["auth.profiles"],
   ),
   defineCheck(
     CHECK_IDS.policyAuthProfileUnapprovedMode,
-    "Aurotrone config auth profile modes stay within the policy allowlist.",
+    "Max config auth profile modes stay within the policy allowlist.",
     "manual",
     "Change auth mode and credentials through the auth owner flow.",
     ["auth.profiles"],
@@ -472,7 +472,7 @@ export const POLICY_CHECK_METADATA = [
     CHECK_IDS.policyUnmigratedToolsFile,
     "Governed tool declarations have been migrated from TOOLS.md into AGENTS.md.",
     "manual",
-    "Run aurotrone doctor --fix to migrate governed tool declarations into AGENTS.md.",
+    "Run max doctor --fix to migrate governed tool declarations into AGENTS.md.",
   ),
   defineCheck(
     CHECK_IDS.policyMissingToolRisk,

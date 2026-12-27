@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { stream as streamModel, type Model } from "aurotrone/plugin-sdk/llm";
+import { stream as streamModel, type Model } from "max/plugin-sdk/llm";
 import {
   notifyProviderStreamOpened,
   withProviderAcceptanceObserver,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStreamDeps } from "./stream.test-support.js";
 
@@ -156,7 +156,7 @@ describe("createAnthropicVertexStreamFn", () => {
   });
 
   it("passes bounded ADC credentials to google-auth-library", () => {
-    const tempDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-anthropic-vertex-stream-adc-"));
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "max-anthropic-vertex-stream-adc-"));
     const credentialsPath = path.join(tempDir, "application_default_credentials.json");
     const credentials = {
       type: "service_account",
@@ -260,7 +260,7 @@ describe("createAnthropicVertexStreamFn", () => {
     const streamFn = createAnthropicVertexStreamFn("vertex-project", "us-east5", undefined, deps);
     const model = {
       ...makeModel({ id: "claude-fable-5", maxTokens: 128000 }),
-      api: "aurotrone-anthropic-vertex-simple:default",
+      api: "max-anthropic-vertex-simple:default",
     };
 
     void streamFn(model as never, { messages: [] }, {});
@@ -503,7 +503,7 @@ describe("createAnthropicVertexStreamFn", () => {
   ] as const)(
     "checks %s (%s) with profile %s and explicit retention %s",
     async (host, region, cacheRetentionDefault, cacheRetention, expected, callHost?: string) => {
-      vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+      vi.stubEnv("MAX_CACHE_RETENTION", undefined);
       const { deps } = createStreamDeps();
       const baseUrl = `https://${host}`;
       const model = {

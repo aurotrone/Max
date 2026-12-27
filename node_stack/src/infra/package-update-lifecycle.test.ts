@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH } from "../../scripts/lib/package-lifecycle-marker.mjs";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -21,10 +21,10 @@ import {
 import { resolveNpmGlobalPrefixLayoutFromPrefix } from "./update-npm-prefix.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const lockName = ".aurotrone-lifecycle-lock";
+const lockName = ".max-lifecycle-lock";
 const pendingName = PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH;
 const pendingBytes = "pending candidate lifecycle\n";
-const malformedLockBytes = '{"kind":"aurotrone-package-lifecycle",';
+const malformedLockBytes = '{"kind":"max-package-lifecycle",';
 type UpdateParams = Parameters<typeof runGlobalPackageUpdateSteps>[0];
 type StepParams = Parameters<UpdateParams["runStep"]>[0];
 const readText = (root: string, file: string) => fs.readFile(path.join(root, file), "utf8");
@@ -60,12 +60,12 @@ async function readPackageBytes(packageRoot: string): Promise<string[]> {
 }
 
 async function createFixture() {
-  const base = tempDirs.make("aurotrone-package-lifecycle-owner-");
+  const base = tempDirs.make("max-package-lifecycle-owner-");
   const { globalRoot } = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(base, "prefix"));
-  const packageRoot = path.join(globalRoot, "aurotrone");
+  const packageRoot = path.join(globalRoot, "max");
   await writePackageRoot(packageRoot, "1.0.0");
   const originalBytes = await readPackageBytes(packageRoot);
-  const siblingRoot = path.join(globalRoot, ".aurotrone.update-stage-sibling");
+  const siblingRoot = path.join(globalRoot, ".max.update-stage-sibling");
   await fs.mkdir(siblingRoot);
   await writeText(siblingRoot, "evidence", "unrelated candidate\n");
   return {
@@ -106,7 +106,7 @@ async function runUpdate(
       if (step.name === "package-install") {
         const prefix = stagedNpmPrefix(step.argv);
         const { globalRoot } = resolveNpmGlobalPrefixLayoutFromPrefix(prefix);
-        const packageRoot = path.join(globalRoot, "aurotrone");
+        const packageRoot = path.join(globalRoot, "max");
         await writePackageRoot(packageRoot, "2.0.0");
         await writeText(packageRoot, pendingName, pendingBytes);
         await prepareCandidate(packageRoot, prefix);
@@ -285,7 +285,7 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
         await expect(fs.readFile(lockPath, "utf8")).resolves.toBe(malformedLockBytes);
       }
       expect((await fs.readdir(fixture.globalRoot)).toSorted()).toEqual(
-        ["aurotrone", path.basename(stage.prefix), path.basename(fixture.siblingRoot)].toSorted(),
+        ["max", path.basename(stage.prefix), path.basename(fixture.siblingRoot)].toSorted(),
       );
     },
   );
@@ -297,7 +297,7 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
     ["blocking-version", "absent"],
   ] as const)("disposes %s candidates only after a %s owner settles", async (scenario, state) => {
     if (scenario === "already-current") {
-      fixture.params.installSpec = "aurotrone@1.0.0";
+      fixture.params.installSpec = "max@1.0.0";
     }
     const lifecycle = createLifecycleOwner();
     let owner: Promise<unknown> | undefined;
@@ -342,18 +342,18 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
   it.each(["absent", "orphan-lock"] as const)(
     "cleans a failed isolated pnpm stage only when lifecycle ownership is %s",
     async (state) => {
-      const base = tempDirs.make("aurotrone-pnpm-disposal-");
+      const base = tempDirs.make("max-pnpm-disposal-");
       const project = path.join(base, "pnpm/global");
       const globalRoot = path.join(project, "v11");
       const oldOwner = path.join(globalRoot, "old");
-      const packageRoot = path.join(oldOwner, "node_modules/aurotrone");
+      const packageRoot = path.join(oldOwner, "node_modules/max");
       const binDir = path.join(base, "bin");
       await writePackageRoot(packageRoot, "1.0.0");
       const originalBytes = await readPackageBytes(packageRoot);
       await fs.mkdir(binDir);
-      await writeJson(oldOwner, "package.json", { dependencies: { aurotrone: "1.0.0" } });
+      await writeJson(oldOwner, "package.json", { dependencies: { max: "1.0.0" } });
       await writeText(oldOwner, "pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-      await fs.symlink("old", path.join(globalRoot, "hash-aurotrone"));
+      await fs.symlink("old", path.join(globalRoot, "hash-max"));
       const configArg = (argv: string[], key: string) =>
         argv
           .find((arg) => arg.startsWith(`--config.${key}=`))
@@ -372,10 +372,10 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
           throw new Error("missing native stage");
         }
         observed.stage = stage;
-        observed.oldPending = path.join(stage, "v11/old/node_modules/aurotrone", pendingName);
+        observed.oldPending = path.join(stage, "v11/old/node_modules/max", pendingName);
         await fs.writeFile(observed.oldPending, pendingBytes);
         if (state === "orphan-lock") {
-          observed.orphan = path.join(stage, "v11/orphan/node_modules/aurotrone");
+          observed.orphan = path.join(stage, "v11/orphan/node_modules/max");
           await writePackageRoot(observed.orphan, "2.0.0");
           await writeText(observed.orphan, pendingName, pendingBytes);
           await fs.mkdir(path.join(observed.orphan, lockName));
@@ -519,7 +519,7 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
     try {
       const { result, stage, lifecycleCalls } = await runUpdate(async (packageRoot) => {
         owner = lifecycle.start(packageRoot, async () => {
-          await writeJson(packageRoot, "package.json", { name: "aurotrone", version: "3.0.0" });
+          await writeJson(packageRoot, "package.json", { name: "max", version: "3.0.0" });
         });
         await lifecycle.entered;
         vi.spyOn(pidAlive, "isPidAlive").mockImplementation((pid) => {
@@ -584,7 +584,7 @@ describe("runGlobalPackageUpdateSteps lifecycle ownership", () => {
       await expectUnchanged(result);
       await expectMissing(stage.prefix);
       expect((await fs.readdir(fixture.globalRoot)).toSorted()).toEqual(
-        ["aurotrone", path.basename(fixture.siblingRoot)].toSorted(),
+        ["max", path.basename(fixture.siblingRoot)].toSorted(),
       );
     },
   );

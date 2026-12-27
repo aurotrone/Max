@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { executeSqliteQueryTakeFirstSync } from "../../infra/kysely-sync.js";
 import {
   readSessionTranscriptRunId,
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import {
   findTranscriptEventInDatabase,
@@ -45,7 +45,7 @@ export async function rewriteNativeTranscriptMessageAtAnchor<TMessage>(
   return await runExclusiveSqliteSessionWrite(
     resolved,
     async () =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
           assertSessionTranscriptHot(database.db, resolved.sessionId);
           const row = executeSqliteQueryTakeFirstSync(
@@ -110,7 +110,7 @@ export async function rewriteNativeAssistantTranscriptMessageForRun(
   return await runExclusiveSqliteSessionWrite(
     resolved,
     async () =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
           assertSessionTranscriptHot(database.db, resolved.sessionId);
           assertOwnedTranscriptWriteCommit(scope);

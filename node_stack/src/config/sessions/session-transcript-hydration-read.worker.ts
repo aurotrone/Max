@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { WorkerTaskControl } from "@aurotrone/worker-runtime/worker";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { WorkerTaskControl } from "@max/worker-runtime/worker";
 import type { WorkerTaskChannel } from "../../infra/worker-task-server.js";
 import type { SessionTranscriptActiveContextReadOptions } from "./session-accessor.sqlite-active-context-read.js";
 import type { SessionCompactionPreparation } from "./session-history-read.types.js";
@@ -20,11 +20,11 @@ export async function readSessionTranscriptHydrationRequest(
   control: WorkerTaskControl,
 ): Promise<SessionTranscriptWorkerValues[SessionTranscriptHydrationWorkerRequest["kind"]]> {
   if (request.kind === "transcript-maintenance") {
-    const { withAurotroneAgentDatabaseReadOnly } =
-      await import("../../state/aurotrone-agent-db-readonly.js");
+    const { withMaxAgentDatabaseReadOnly } =
+      await import("../../state/max-agent-db-readonly.js");
     const { readSessionTranscriptMaintenance } =
       await import("./session-transcript-maintenance-read.js");
-    const result = withAurotroneAgentDatabaseReadOnly(
+    const result = withMaxAgentDatabaseReadOnly(
       (database) => readSessionTranscriptMaintenance(database, request.target, request.request),
       { ...request.database, env: request.target.env },
     );
@@ -96,8 +96,8 @@ async function readTranscriptHydration(
     }
     const { readSessionTranscriptAnchorFactsInDatabase } =
       await import("./session-transcript-anchor-read.kernel.js");
-    const { assertAurotroneAgentDatabaseIdentity } =
-      await import("../../state/aurotrone-agent-db-identity.js");
+    const { assertMaxAgentDatabaseIdentity } =
+      await import("../../state/max-agent-db-identity.js");
     let transcript: Extract<
       SessionTranscriptWorkerValues["transcript-hydration"],
       { kind: "bounded" }
@@ -114,7 +114,7 @@ async function readTranscriptHydration(
         }
         const { database, resolved } = projection;
         if (request.expectedIdentity) {
-          assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
+          assertMaxAgentDatabaseIdentity(database, request.expectedIdentity);
         }
         if (request.compaction) {
           compaction = readSessionCompactionPreparation(database, request);

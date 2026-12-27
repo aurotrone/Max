@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createMemo,
   createSignal,
@@ -10,7 +10,7 @@ import {
   untrack,
   useContext,
 } from "solid-js";
-import type { AurotroneCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
+import type { MaxCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
 import { dispatchWidgetPrompt } from "../../../components/mcp-app-security.ts";
 import type { McpAppViewProps } from "../../../components/mcp-app-view-types.ts";
 import { IconButton } from "../../../components/solid/icon-button.tsx";
@@ -112,15 +112,15 @@ type WidgetCardOptions = {
 
 type WidgetExportSource =
   | HTMLIFrameElement
-  | AurotroneCanvasWidgetView
+  | MaxCanvasWidgetView
   | LoaderCanvasExportSource
   | undefined;
 
-const WIDGET_SIZE_MESSAGE_TYPE = "aurotrone:widget-size";
-const WIDGET_PROMPT_OFFER_MESSAGE_TYPE = "aurotrone:widget-prompt-offer";
-const WIDGET_PROMPT_MESSAGE_TYPE = "aurotrone:widget-prompt";
-const WIDGET_PROMPT_HOST_READY_MESSAGE_TYPE = "aurotrone:widget-prompt-host-ready";
-const WIDGET_CHAT_HOST_MESSAGE_TYPE = "aurotrone:widget-chat-host";
+const WIDGET_SIZE_MESSAGE_TYPE = "max:widget-size";
+const WIDGET_PROMPT_OFFER_MESSAGE_TYPE = "max:widget-prompt-offer";
+const WIDGET_PROMPT_MESSAGE_TYPE = "max:widget-prompt";
+const WIDGET_PROMPT_HOST_READY_MESSAGE_TYPE = "max:widget-prompt-host-ready";
+const WIDGET_CHAT_HOST_MESSAGE_TYPE = "max:widget-chat-host";
 const WIDGET_FRAME_MIN_HEIGHT = 48;
 const WIDGET_FRAME_MAX_HEIGHT = 8000;
 const widgetFrameRegistry = new Set<HTMLIFrameElement>();
@@ -680,12 +680,12 @@ export function ToolPreview(props: ToolPreviewProps) {
           >
             {(item) => {
               const Fallback = () => (
-                <aurotrone-youtube-video>
+                <max-youtube-video>
                   <a href={item().watchUrl} target="_blank" rel="noopener noreferrer">
                     {preview().title?.trim() || t("chat.youtube.video")}
                     <Icon name="externalLink" />
                   </a>
-                </aurotrone-youtube-video>
+                </max-youtube-video>
               );
               return (
                 <Show when={`${props.options?.sessionKey ?? ""}\0${item().watchUrl}`} keyed>
@@ -716,7 +716,7 @@ export function ToolPreview(props: ToolPreviewProps) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-youtube-video": HTMLAttributes<HTMLElement>;
+      "max-youtube-video": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -739,12 +739,12 @@ export function AssistantViewPreview(props: ToolPreviewProps) {
       />
       <Show when={props.options?.rawText}>
         <div class="chat-tool-card__widget-raw">
-          <aurotrone-chat-tool-raw style={{ display: "contents" }}>
+          <max-chat-tool-raw style={{ display: "contents" }}>
             <RawOutputToggle
               text={props.options!.rawText!}
               toggleRef={(element) => (rawToggle = element)}
             />
-          </aurotrone-chat-tool-raw>
+          </max-chat-tool-raw>
         </div>
       </Show>
     </>

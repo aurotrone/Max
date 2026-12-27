@@ -54,7 +54,7 @@ afterEach(() => {
 it.each([
   ["chatBubblesEnabled", false],
   ["audioRecordingsEnabled", false],
-  ["aurotroneIdEnabled", false],
+  ["maxIdEnabled", false],
   ["uploadsEnabled", true],
 ] as const)("publishes %s changes from its default %s", async (field, initial) => {
   fetchMock
@@ -72,7 +72,7 @@ it.each([
 });
 
 it("keeps capabilities available when development plugin grants contain invalid URLs", async () => {
-  vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
+  vi.stubGlobal("MAX_UI_DEV_GATEWAY", {
     gatewayUrl: "ws://gateway.example/mount",
     proxyPath: "/dev-gateway",
   });

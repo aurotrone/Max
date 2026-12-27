@@ -16,17 +16,17 @@ const diagnosticNow = () => performance.now();
 
 const operations = {
   "ref-mutation": {
-    stateKey: "aurotrone.gitRefMutationDiagnostics",
+    stateKey: "max.gitRefMutationDiagnostics",
     message: "slow Git ref mutation",
     phases: ["resolveMs", "queueWaitMs", "queuedOperationMs"],
   },
   "worktree-removal": {
-    stateKey: "aurotrone.worktreeRemovalDiagnostics",
+    stateKey: "max.worktreeRemovalDiagnostics",
     message: "slow managed worktree removal",
     phases: ["admissionMs", "bodyMs", "finalizeMs"],
   },
   "content-read": {
-    stateKey: "aurotrone.gitContentReadDiagnostics",
+    stateKey: "max.gitContentReadDiagnostics",
     message: "slow Git content read",
     phases: ["firstHostRequestMs", "workerMs", "settlementMs"],
   },
@@ -75,7 +75,7 @@ export function startGitOperationTiming(
     let recovery: "head" | "capture" | "none" | undefined;
     return {
       recordRecovery(snapshotRef?: string) {
-        recovery = snapshotRef?.startsWith("refs/aurotrone/snapshots/clean-v1/")
+        recovery = snapshotRef?.startsWith("refs/max/snapshots/clean-v1/")
           ? "head"
           : snapshotRef
             ? "capture"

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   captureSessionTarget,
   runSessionMutation,
@@ -98,7 +98,7 @@ export async function runManagerCancelSession(
 
 async function cancelManagerProducers(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   reason?: string;

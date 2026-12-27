@@ -18,7 +18,7 @@ type GitUpdateOptions = Parameters<typeof updateGitInstall>[0];
 const makeFixture = useExecutorFixture("update-target-admission-");
 function admissionFixture(target: Parameters<typeof createUpdateRun>[0]["target"]) {
   const { root: dir } = makeFixture();
-  const env = { AUROTRONE_STATE_DIR: dir };
+  const env = { MAX_STATE_DIR: dir };
   const { runId } = createUpdateRun({ trigger: "cli", target }, { env });
   const context = { ...schemaContext("invoker"), env, readEnv: env };
   mocks.captureSchemaContext.mockResolvedValue(context);
@@ -98,7 +98,7 @@ it.each(["package", "staged", "git"] as const)(
     const schemaVersions = { state: 15, agent: 19 };
     const firstSha = "1".repeat(40);
     const nextSha = "2".repeat(40);
-    await writeFixtureJson(path.join(dir, "package.json"), { aurotrone: { databaseEngines } });
+    await writeFixtureJson(path.join(dir, "package.json"), { max: { databaseEngines } });
     if (route === "staged") {
       params.packageInstallSpec = path.join(dir, "candidate.tgz");
     }
@@ -131,7 +131,7 @@ it.each(["package", "staged", "git"] as const)(
           stderr: "",
           stdout: JSON.stringify({
             version: "2026.9.4",
-            aurotrone: { schemaVersions, databaseEngines },
+            max: { schemaVersions, databaseEngines },
           }),
         }),
         beforeGitMutation: options.inspectGitTarget,

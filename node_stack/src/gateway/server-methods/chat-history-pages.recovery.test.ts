@@ -17,7 +17,7 @@ import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import * as nestedActivity from "../../sessions/nested-tool-activity.js";
 import { recordGatewaySessionRunFailure } from "../../sessions/session-run-error.js";
 import { readRunFailureNotice } from "../../shared/run-failure-notice.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as historySanitize from "../chat-display-projection.sanitize.js";
 import { createChatHistoryActivityProjection } from "../chat-history-budget.js";
 import { readChatHistoryPageKernel } from "../chat-history-page-kernel.js";
@@ -35,13 +35,13 @@ const failed = {
   content: [],
   stopReason: "error",
   errorMessage: "The selected model is unavailable.",
-  __aurotrone: { runId: "recovered-run" },
+  __max: { runId: "recovered-run" },
 };
 const answer = {
   role: "assistant",
   content: [{ type: "text", text: "Recovered answer" }],
   stopReason: "stop",
-  __aurotrone: { runId: "recovered-run" },
+  __max: { runId: "recovered-run" },
 };
 const toolResult = (toolCallId: string, toolName: string, content: unknown, details?: unknown) => ({
   role: "toolResult",
@@ -94,7 +94,7 @@ async function withTranscript(
     "sessionStartedAt" | "lifecycleRunId" | "lastRunId" | "status"
   > = {},
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const scope = {
       agentId: "main",
@@ -214,7 +214,7 @@ describe("historical page recovery context", () => {
               role: "custom",
               customType: "run-failed-before-reply",
               content: title,
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 summary: title,
                 summaryAsTitle: true,
@@ -232,9 +232,9 @@ describe("historical page recovery context", () => {
   );
 
   it.each([
-    ["legacy", "Aurotrone couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
+    ["legacy", "Max couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
     ["legacy", "Another sign-in is still in progress.", "refresh_contention"],
-    ["current", "Aurotrone couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
+    ["current", "Max couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
     ["current", "Another sign-in is still in progress.", "refresh_contention"],
   ])("projects %s temporary sign-in guidance for %s", async (mode, title, code) => {
     const runId = "saved-auth-failure";
@@ -276,7 +276,7 @@ describe("historical page recovery context", () => {
           role: "custom",
           customType: "run-failed-before-reply",
           content: summary,
-          aurotroneRunError: {
+          maxRunError: {
             runId,
             summary,
             summaryAsTitle: true,
@@ -349,13 +349,13 @@ describe("historical page recovery context", () => {
             model: "historical",
           },
         ],
-        ["reply-one", { ...user, __aurotrone: { replyToId: "original" } }],
+        ["reply-one", { ...user, __max: { replyToId: "original" } }],
         [
           "reply-two",
           {
             role: "assistant",
             content: "Second reply",
-            aurotroneDelivery: { replyToId: "original" },
+            maxDelivery: { replyToId: "original" },
           },
         ],
       ],
@@ -367,16 +367,16 @@ describe("historical page recovery context", () => {
 
         expect(page.messages.map(readChatHistoryMessageId)).toEqual(["reply-one", "reply-two"]);
         for (const message of page.messages) {
-          expect(message).toHaveProperty("__aurotrone.replyToMessage", {
+          expect(message).toHaveProperty("__max.replyToMessage", {
             ok: true,
             message: expect.objectContaining({
               role: "assistant",
               content: `${"q".repeat(500)}\n...(truncated)...`,
-              __aurotrone: expect.objectContaining({ id: "original", truncated: true }),
+              __max: expect.objectContaining({ id: "original", truncated: true }),
             }),
           });
-          expect(message).not.toHaveProperty("__aurotrone.replyToMessage.message.provider");
-          expect(message).not.toHaveProperty("__aurotrone.replyToMessage.message.model");
+          expect(message).not.toHaveProperty("__max.replyToMessage.message.provider");
+          expect(message).not.toHaveProperty("__max.replyToMessage.message.model");
         }
         expect(exactReads).toHaveBeenCalledTimes(1);
         expect(sourceReads).not.toHaveBeenCalled();
@@ -416,7 +416,7 @@ describe("historical page recovery context", () => {
           {
             ...user,
             timestamp: sessionStartedAt + 1,
-            __aurotrone: { replyToId: target },
+            __max: { replyToId: target },
           },
         ]),
       ],
@@ -428,7 +428,7 @@ describe("historical page recovery context", () => {
           references.map(([target]) => `reply-${target}`),
         );
         for (const [index, [, unavailableReason]] of references.entries()) {
-          expect(page.messages[index]).toHaveProperty("__aurotrone.replyToMessage", {
+          expect(page.messages[index]).toHaveProperty("__max.replyToMessage", {
             ok: false,
             unavailableReason,
           });
@@ -607,7 +607,7 @@ describe("historical page recovery context", () => {
   it("keeps activity when a large result puts delivery beyond the history budget", async () => {
     await withTranscript(
       [
-        ["reply", { ...answer, provider: "aurotrone", model: "delivery-mirror" }],
+        ["reply", { ...answer, provider: "max", model: "delivery-mirror" }],
         ["large", toolResult("read", "read", "x".repeat(4096))],
         ["call", { ...answer, stopReason: "toolUse", content: "Checking the notes." }],
         ["end", { ...answer, content: "NO_REPLY" }],
@@ -615,14 +615,14 @@ describe("historical page recovery context", () => {
       async ({ read }) => {
         const page = await read({ offset: 1, maxHistoryBytes: 1024 });
         expect(page.messages.map(readChatHistoryMessageId)).toEqual(["call"]);
-        expect(page.messages[0]).not.toHaveProperty("__aurotrone.silentTurnActivity");
+        expect(page.messages[0]).not.toHaveProperty("__max.silentTurnActivity");
       },
     );
   });
 
   it("retires nested activity across a steer when the same run finishes silently", async () => {
-    const steer = { ...user, __aurotrone: { steerTargetRunId: "run" } };
-    const end = { ...answer, content: "NO_REPLY", __aurotrone: { runId: "run" } };
+    const steer = { ...user, __max: { steerTargetRunId: "run" } };
+    const end = { ...answer, content: "NO_REPLY", __max: { runId: "run" } };
     await withTranscript(
       [
         ["user", user],
@@ -631,7 +631,7 @@ describe("historical page recovery context", () => {
         ["end", end],
       ],
       async ({ read }) => {
-        const hidden = { __aurotrone: { id: "command", silentTurnActivity: true } };
+        const hidden = { __max: { id: "command", silentTurnActivity: true } };
         expect((await read({ offset: 2 })).messages).toMatchObject([hidden]);
         expect((await read({ max: 3 })).messages).toMatchObject([user, hidden, steer]);
       },
@@ -707,7 +707,7 @@ describe("historical page recovery context", () => {
         vi.spyOn(anchorReader, "readSessionMessagesAroundIdWithStatsAsync").mockImplementationOnce(
           async (scope, options) => {
             await append("next-user", user);
-            await append("next-answer", { ...answer, __aurotrone: { runId: "next-run" } });
+            await append("next-answer", { ...answer, __max: { runId: "next-run" } });
             return readAround(scope, options);
           },
         );

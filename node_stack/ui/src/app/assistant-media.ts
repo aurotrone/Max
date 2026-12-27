@@ -1,4 +1,4 @@
-import { normalizeRouteBasePath } from "@aurotrone/uirouter";
+import { normalizeRouteBasePath } from "@max/uirouter";
 
 export type AssistantMediaContext = {
   sessionKey?: string;
@@ -31,5 +31,5 @@ export function buildAssistantMediaUrl(
   if (filename) {
     params.set("filename", filename);
   }
-  return `${normalizeRouteBasePath(resourceBasePath)}/__aurotrone__/assistant-media?${params.toString()}`;
+  return `${normalizeRouteBasePath(resourceBasePath)}/__max__/assistant-media?${params.toString()}`;
 }

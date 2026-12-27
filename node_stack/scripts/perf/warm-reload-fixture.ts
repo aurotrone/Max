@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { buildControlUiSessionPath } from "@aurotrone/session-url-contract";
+import { buildControlUiSessionPath } from "@max/session-url-contract";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { generateTeamShapeFixture, parseTeamShapeOptions } from "./team-shape-fixture.ts";
 import { teamShapeRootSessionCount } from "./team-shape-sessions.ts";
@@ -68,7 +68,7 @@ function transcript(
             text: `Check synthetic milestone ${row + 1} and retain the complete result.`,
           },
         ],
-        __aurotrone: {
+        __max: {
           senderIdentity: "profile:team-shape-profile-0",
           senderName: "Synthetic teammate 0",
           runId,
@@ -176,7 +176,7 @@ function transcript(
                           `- **Verification ${index + 1}** retains the complete synthetic result.\n  - The nested item links to [fixture evidence](https://example.invalid/verification/${index + 1}) and preserves its layout on reload.`,
                       )
                     : []),
-                  `[Related fixture session](/chat/${agentId}/team-shape-session-2) · [Synthetic pull request](https://github.com/aurotrone-fixture/reload-proof/pull/248)`,
+                  `[Related fixture session](/chat/${agentId}/team-shape-session-2) · [Synthetic pull request](https://github.com/max-fixture/reload-proof/pull/248)`,
                 ].join("\n\n"),
           },
           ...(!endAnchor && row === 8 ? imageBlocks : []),
@@ -302,7 +302,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
     port: options.port,
     sessionKeys,
   });
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const token = randomUUID();
   const env = {
     ...fixture.env,
@@ -310,7 +310,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
     LOGNAME: "synthetic-fixture",
     OPENAI_API_KEY: "synthetic-loopback-provider-key",
     ...(options.admission
-      ? { AUROTRONE_GATEWAY_PASSWORD: options.admission.gatewayAuth.password }
+      ? { MAX_GATEWAY_PASSWORD: options.admission.gatewayAuth.password }
       : {}),
   };
   const previousEnv = process.env;
@@ -321,7 +321,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
       await import("../../extensions/qa-lab/src/providers/mock-openai/server.js");
     const mock = await startQaMockOpenAiServer();
     stopMock = () => mock.stop();
-    const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+    const config: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
     applyMockOpenAiModelConfig(config, {
       mockPort: Number(new URL(mock.baseUrl).port),
       modelRef: "openai/gpt-4.1",
@@ -391,8 +391,8 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
       owners,
       preferences,
     ] = await Promise.all([
-      import("../../src/state/aurotrone-agent-db.js"),
-      import("../../src/state/aurotrone-state-db.js"),
+      import("../../src/state/max-agent-db.js"),
+      import("../../src/state/max-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
       import("../../src/config/sessions/session-reaction-store.kernel.js"),
@@ -479,7 +479,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
           );
         }
       }
-      stateDb.runAurotroneStateWriteTransaction(
+      stateDb.runMaxStateWriteTransaction(
         (owner) => {
           const storeKey = cronKey.cronStoreKey(path.join(stateDir, "cron", "jobs.json"));
           const { store } = cronLoad.loadCronStoreFromDatabase(owner.db, storeKey);
@@ -493,7 +493,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
       for (const [index, target] of targets.entries()) {
         const targetNow =
           options.dashboardPaneChrome && index === 1 ? now - 7 * 86_400_000 : now - index;
-        agentDb.runAurotroneAgentWriteTransaction((owner) => {
+        agentDb.runMaxAgentWriteTransaction((owner) => {
           const old = entries.readExactSessionEntryRow(owner, target.key);
           if (!old) {
             throw new Error(`Missing generated fixture session ${target.key}`);
@@ -548,7 +548,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
             },
           ],
         });
-        agentDb.runAurotroneAgentWriteTransaction((owner) => {
+        agentDb.runMaxAgentWriteTransaction((owner) => {
           transcripts.appendTranscriptEventsInTransaction(
             owner,
             {
@@ -584,7 +584,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
         }, database);
       }
       if (ordinaryChildren.length) {
-        agentDb.runAurotroneAgentWriteTransaction((owner) => {
+        agentDb.runMaxAgentWriteTransaction((owner) => {
           for (const [index, child] of ordinaryChildren.entries()) {
             entries.writeSessionEntry(owner, child.key, {
               sessionId: child.id,
@@ -604,7 +604,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
       }
       const targetKeys = new Set(targets.map((target) => target.key));
       const inventory = Object.entries(
-        entries.readSessionEntryStore(agentDb.openAurotroneAgentDatabase(database)),
+        entries.readSessionEntryStore(agentDb.openMaxAgentDatabase(database)),
       );
       if (options.detailsSubagentActivity) {
         const key = `agent:${agentId}:team-shape-session-${teamShapeRootSessionCount(sessions)}`;
@@ -629,7 +629,7 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
       const parentKeys = new Set(sidebarParents.map(({ key }) => key));
       const childKeys = new Set([...retainedParents.values()].flat());
       for (let offset = 0; offset < inventory.length; offset += 100) {
-        agentDb.runAurotroneAgentWriteTransaction((owner) => {
+        agentDb.runMaxAgentWriteTransaction((owner) => {
           for (let index = offset; index < Math.min(offset + 100, inventory.length); index++) {
             const [key, entry] = inventory[index]!;
             const old = entries.readExactSessionEntryRow(owner, key);
@@ -692,12 +692,12 @@ export async function seedWarmReloadFixture(options: WarmReloadFixtureOptions) {
         throw new Error("Unable to seed synthetic personal sidebar pins");
       }
     } finally {
-      await agentDb.closeAurotroneAgentDatabasesAsync();
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
     }
     const fixtureSummary = {
       ...fixture.summary,
-      format: "aurotrone-warm-reload-fixture-v1",
+      format: "max-warm-reload-fixture-v1",
       sessions,
       assignedToOperator,
       activeAssignedToOperator,

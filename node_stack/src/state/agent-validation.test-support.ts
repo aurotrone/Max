@@ -1,24 +1,24 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "./aurotrone-agent-db-contract.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "./max-agent-db-contract.js";
 import {
-  getAurotroneAgentDatabaseValidation,
-  invalidateAurotroneAgentDatabaseValidation,
-} from "./aurotrone-agent-db-validation-cache.js";
+  getMaxAgentDatabaseValidation,
+  invalidateMaxAgentDatabaseValidation,
+} from "./max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
 
-type NativeAgentDatabase = AurotroneAgentDatabase & { db: DatabaseSync };
+type NativeAgentDatabase = MaxAgentDatabase & { db: DatabaseSync };
 
 function assertNativeAgentDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
 ): asserts database is NativeAgentDatabase {
   if (isPostgresSqlConnection(database.db)) {
     throw new Error("Native validation fixture requires SQLite");
@@ -29,12 +29,12 @@ export async function withReceiptFixture(
   populated: boolean,
   run: (
     database: NativeAgentDatabase,
-    options: AurotroneAgentDatabaseOptions,
+    options: MaxAgentDatabaseOptions,
   ) => void | Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    let database = openAurotroneAgentDatabase(options);
+    let database = openMaxAgentDatabase(options);
     assertNativeAgentDatabase(database);
     if (populated) {
       database.db.exec(`INSERT INTO session_nodes
@@ -42,17 +42,17 @@ export async function withReceiptFixture(
         VALUES ('agent:main:existing', 'existing', '{"sessionId":"existing","updatedAt":1}', 1);
         UPDATE session_nodes SET entry_valid = 1;
         DELETE FROM session_canonical_validation_pending;`);
-      invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
-      closeAurotroneAgentDatabaseByPath(database.path);
-      database = openAurotroneAgentDatabase(options);
+      invalidateMaxAgentDatabaseValidation(database.path, "a maintenance write");
+      closeMaxAgentDatabaseByPath(database.path);
+      database = openMaxAgentDatabase(options);
       assertNativeAgentDatabase(database);
     }
     await run(database, options);
   });
 }
 
-export function independentWorkerReceipt(database: AurotroneAgentDatabase) {
-  const receipt = getAurotroneAgentDatabaseValidation(database);
+export function independentWorkerReceipt(database: MaxAgentDatabase) {
+  const receipt = getMaxAgentDatabaseValidation(database);
   if (!receipt) {
     throw new Error("Expected physical validation receipt");
   }

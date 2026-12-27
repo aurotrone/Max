@@ -12,9 +12,9 @@ describe("model profile policy", () => {
         modelId,
         runtime: "embedded",
         task: "chat",
-        classes: ["caller-class", "aurotrone:gpt-5-prompt"],
+        classes: ["caller-class", "max:gpt-5-prompt"],
       }),
-    ).toEqual(["caller-class", "aurotrone:openai-gpt-5"]);
+    ).toEqual(["caller-class", "max:openai-gpt-5"]);
   });
 
   it.each(["gpt-6", "gpt-6.2-sol", "gpt-50"])("selects the OpenAI leaf for %s", (modelId) => {
@@ -26,7 +26,7 @@ describe("model profile policy", () => {
         task: "chat",
         classes: ["caller-class"],
       }),
-    ).toEqual(["caller-class", "aurotrone:openai"]);
+    ).toEqual(["caller-class", "max:openai"]);
   });
 
   it.each([

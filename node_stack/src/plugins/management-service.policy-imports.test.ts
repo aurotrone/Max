@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { readConfigFileSnapshotForWrite, writeConfigFile } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
 import { hashStableJson } from "./installed-plugin-index-hash.js";
@@ -39,10 +39,10 @@ vi.mock("./status.js", forbidServiceImport);
 afterEach(() => {
   clearPluginMetadataLifecycleCaches();
   resetPluginLoaderTestStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 async function createState() {
-  const state = await createAurotroneTestState({ label: "plugin-policy" });
+  const state = await createMaxTestState({ label: "plugin-policy" });
   onTestFinished(() => state.cleanup());
   return state;
 }
@@ -51,8 +51,8 @@ it("persists offline CLI plugin policy without loading Gateway RPC or heavy plug
   const state = await createState();
   const bundledDir = state.path("bundled");
   Object.assign(state.envVars, {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
   });
   state.applyEnv();
   const pluginId = "policy-only";

@@ -4,7 +4,7 @@ description: "Capture and automate macOS UI with the Peekaboo CLI."
 homepage: https://peekaboo.boo
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "👀",
         "os": ["darwin"],
@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/peekaboo",
+              "formula": "max/tap/peekaboo",
               "bins": ["peekaboo"],
               "label": "Install Peekaboo (brew)",
             },
@@ -29,14 +29,14 @@ Use Peekaboo to inspect macOS UI, act on the intended target, and verify the res
 The examples below use v4 syntax. Check `peekaboo --version` and the installed
 command's `--help`; for older versions, follow that version's help.
 
-## Aurotrone Bridge
+## Max Bridge
 
-The Aurotrone macOS app hosts Peekaboo Bridge when Computer Control is enabled,
+The Max macOS app hosts Peekaboo Bridge when Computer Control is enabled,
 its provider is Peekaboo, and Peekaboo Bridge is enabled. Keep the existing
-Aurotrone socket selection when running through that host:
+Max socket selection when running through that host:
 
 ```bash
-export PEEKABOO_BRIDGE_SOCKET="${PEEKABOO_BRIDGE_SOCKET:-$HOME/Library/Application Support/Aurotrone/bridge.sock}"
+export PEEKABOO_BRIDGE_SOCKET="${PEEKABOO_BRIDGE_SOCKET:-$HOME/Library/Application Support/Max/bridge.sock}"
 peekaboo bridge status --json
 ```
 

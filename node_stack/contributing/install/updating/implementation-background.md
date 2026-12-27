@@ -9,7 +9,7 @@ doc-schema-version: 1
 
 This page preserves implementation details and compatibility notes as optional
 background. The required invariants stay in the
-[update implementation contract](https://github.com/aurotrone/aurotrone/blob/main/src/update/AGENTS.md#update-implementation-contract).
+[update implementation contract](https://github.com/max/Max/blob/main/src/update/AGENTS.md#update-implementation-contract).
 
 ## Implementation notes
 
@@ -22,7 +22,7 @@ updater needs no change.
 ### Release updates
 
 `src/update/` owns updates of Git checkouts and npm, pnpm and Bun global installs.
-The Gateway's `update.run` and `aurotrone update` both use one path:
+The Gateway's `update.run` and `max update` both use one path:
 
 1. Preflight refuses before any change and names the reason.
 2. The target is prepared in its own release directory while the current Gateway
@@ -71,7 +71,7 @@ Historical plugin-cohort records remain unchanged; the new update does not
 adopt or replay their rollback.
 
 Recovery admission still refuses a live in-place update lease and an
-`.aurotrone-restore-*` directory that may contain the only original state files.
+`.max-restore-*` directory that may contain the only original state files.
 Current preparation locks, active trials, and ordinary preflight checks still
 apply. Owned release leftovers are collected by path after the Gateway is ready,
 never by matching version strings. Doctor retains its separate cleanup for old
@@ -97,7 +97,7 @@ prepared-release behavior.
 
 Before conversion, a node-only package installation with an installed node service, no
 Gateway service definition, and no live local Gateway stays with its package installer.
-`aurotrone update` uses the existing package update flow for that installation;
+`max update` uses the existing package update flow for that installation;
 it does not create a Gateway launcher, forwarding entry, or pending Gateway trial.
 Its package result names the updated installation's `node install --force` and
 `node restart` commands. Wait for node work to become idle before using them;
@@ -109,7 +109,7 @@ Gateway service was removed; `--no-restart` can still prepare its next release.
 
 Before first conversion, a live foreground Gateway can lose its installation
 path from OS process inspection. With operator access, let that Gateway handle
-the update through Control UI or `aurotrone update`. If it cannot accept the
+the update through Control UI or `max update`. If it cannot accept the
 requested update over RPC, local preparation refuses visibly rather than
 claiming an unidentified installation. Stop the Gateway through its existing
 owner, then rerun the update. A stopped Gateway remains updatable.
@@ -232,7 +232,7 @@ bootstrap. Only its child opens the state databases; the waiting supervisor must
 not retain a connection or admission descriptor across a release switch.
 
 Outside an update trial, the launcher returns the Gateway's exit status
-when the Gateway reports invalid arguments. For example, `aurotrone gateway run
+when the Gateway reports invalid arguments. For example, `max gateway run
 --port typo` prints the port error once and exits 1. A missing `--password-file`
 is not an argument error: the launcher retries, so the Gateway can start once
 the file is available. Unexpected exits still restart.
@@ -260,7 +260,7 @@ Rules for update changes:
 ### Proof for update changes
 
 A change to `src/update/`, the `src/daemon` service stage functions,
-`release-launcher-forward.mjs`, `aurotrone.mjs` or the `Dockerfile` needs real
+`release-launcher-forward.mjs`, `max.mjs` or the `Dockerfile` needs real
 update runs, recorded with these rules. A missing run is written as "unproven"
 and blocks a stable release. The rules come from the 2026-11-23 audit, which
 found that earlier receipts did not prove what they claimed.
@@ -268,7 +268,7 @@ found that earlier receipts did not prove what they claimed.
 The `release-update-survivor` CI lane covers the Linux npm/container cell on
 PRs that touch update, state, update CLI, or launcher owners. It installs the
 PR-head build, builds a distinct successor from the same source with a
-disposable schema migration, then runs `aurotrone update`. Separate healthy and
+disposable schema migration, then runs `max update`. Separate healthy and
 crash-after-migration cases check the serving version, trial outcome, schema,
 and seeded row counts and contents. The fixture changes scratch source only;
 it does not change the shipped schema or replace the other platform cells.
@@ -305,10 +305,10 @@ database objects, catalog snapshots, or queried row values.
   check previously missed Linux container failures.
 - **Route:** each run records the update run's `trigger` (`control-ui` or `api`),
   the Gateway log line for `update.run`, and the environment of the Gateway and the
-  CLI. A run with `AUROTRONE_UPDATE_PACKAGE_SPEC`, `--tag` or `--no-restart` does
+  CLI. A run with `MAX_UPDATE_PACKAGE_SPEC`, `--tag` or `--no-restart` does
   not prove the Gateway route: those select a local route or a different target
   resolution. A run that ends at a shortened `--timeout` is not a product result.
-- **Service:** in the managed-service lanes, the service comes from `aurotrone
+- **Service:** in the managed-service lanes, the service comes from `max
   gateway install`, and the effective service state is saved after each run
   (`systemctl --user show -p ExecStart,NeedDaemonReload`, `launchctl print`, or
   the task definition and script). A hand-written service definition is not
@@ -317,7 +317,7 @@ database objects, catalog snapshots, or queried row values.
   crash candidate crashes after migration. Proof distinguishes compatible steps
   with no image from raised-floor steps restored through their recorded `.pre-`
   preimages. A re-stamped copy of `T` proves only the release switch.
-- **Freshness:** each receipt names the tested commit and `npm view aurotrone
+- **Freshness:** each receipt names the tested commit and `npm view max
   dist-tags`. It is stale when an update-path file changes or `latest` moves.
 - **Installed code:** a change to `src/update/launcher.ts`, `run.ts`,
   `preflight.ts` or `convert-service.ts` after a release needs `T → T+1 → T+2`,
@@ -331,10 +331,10 @@ The release CLI uses one client deadline for Gateway requests, status polling,
 restart requests, and a capability-consent retry through a replacement Gateway.
 It retains the latest Gateway-acknowledged `runId` through unavailable status and
 CLI errors, and prints the ID at acknowledgement in human output. An ID alone does
-not confirm completion. See [status and history](https://docs.aurotrone.ai/cli/update#update-status) for
+not confirm completion. See [status and history](https://docs.max.ai/cli/update#update-status) for
 JSON output shapes.
 Expiry stops client work and joins connection cleanup; it does not cancel an
-accepted server update or invalidate a published trial. Run `aurotrone update status`
+accepted server update or invalidate a published trial. Run `max update status`
 before retrying an unconfirmed request. Preparation and installed-package delegation
 retain their own lifecycle budgets. The installed CLI must contain this repair.
 
@@ -345,7 +345,7 @@ from disk instead. A slow acknowledgment cannot spend a one-shot settlement befo
 the launcher commits. Required plugin work stays on the Gateway's existing update
 watcher. The candidate must contain this repair; older installed CLIs need no change.
 
-Gateway post-ready maintenance and `aurotrone update repair` refresh the known
+Gateway post-ready maintenance and `max update repair` refresh the known
 legacy Git launcher from development build `d44f263`, which incorrectly counted
 `gateway status` as a start. The candidate must contain this repair. It applies
 only to that launcher's exact bytes in the selected, account-owned installation;
@@ -390,7 +390,7 @@ arrive later in matching update details. Boot maintenance does not inherit
 `--accept-capabilities` consent from an update trial: widened capabilities are
 declined with the existing recovery command. Maintenance has a ten-minute command
 budget. A Gateway stop can leave no plugin result for that boot; the next boot
-tries again. `aurotrone plugins update --all` also runs maintenance explicitly.
+tries again. `max plugins update --all` also runs maintenance explicitly.
 Core rollback does not wait for plugin maintenance, and a candidate that fails
 before readiness does not update plugins. The candidate must contain the post-ready
 maintenance call; the installed updater must contain the version-and-schema-aware
@@ -408,7 +408,7 @@ contain this fix.
 
 The serving Gateway records a completed release rollback as a failed update, with
 the launcher's reason and the previous version's running facts. Settings → Updates
-and `aurotrone update status` show that cause, then offer Retry and Report update
+and `max update status` show that cause, then offer Retry and Report update
 failure if it fails again. Saved verification remains labeled as recorded facts;
 an unavailable current-health probe adds no separate notice. The failed phase and
 its internal check stay in the saved row, not the rollback summary. Startup output
@@ -432,8 +432,8 @@ At Gateway start, a preparation lock whose owner is dead or has the new Gateway'
 PID is released after its run is recorded as failed with reason `interrupted`.
 A live preparation owner in another process is left untouched.
 
-Shipped in-place updaters leave their running code in an `aurotrone-update-runtime-*`
-directory and promise that the next update removes it. On the release path, `aurotrone update`
+Shipped in-place updaters leave their running code in an `max-update-runtime-*`
+directory and promise that the next update removes it. On the release path, `max update`
 runs Doctor's retained-runtime maintenance in its own process before the update starts, the
 same way release preparation removes old releases first. A runtime still in use stays, and
 the cleanup never changes the update's outcome. A `--timeout` under 20 minutes skips it,
@@ -441,7 +441,7 @@ because the process census cannot be interrupted. The Gateway's
 `update.run` and automatic updates do not run it, because the process census would block the
 serving Gateway. After the switch to releases, the resident launcher counts as a possible
 holder of a runtime without `owner.json`, and later commands no longer recognize its marker.
-Only an `aurotrone update` run as the first release update removes such a runtime; otherwise
+Only an `max update` run as the first release update removes such a runtime; otherwise
 it stays until removed by hand. Shipped updaters need no change.
 
 The resident launcher keeps the 20-minute combined trial ceiling while the new
@@ -464,12 +464,12 @@ no schema or protocol change.
 
 Git release conversion leaves the serving link unchanged until candidate checks
 and service ownership revalidation finish. At activation, the legacy
-`git-install/lib/node_modules/aurotrone` link follows `git-install/aurotrone`, so
+`git-install/lib/node_modules/max` link follows `git-install/max`, so
 existing CLI paths keep working without retaining a separate release selection.
 This also applies with `--no-restart`; the launcher selects the pending candidate
 on its next start. The installed updater must contain this repair.
 
-Git preparation carries forward an existing host Aurotrone ID binding when its
+Git preparation carries forward an existing host Max ID binding when its
 native crate still matches the target. If the binding needs rebuilding, that
 build must succeed in the prepared release before it can replace the serving
 Gateway. Checkouts without a host binding still skip the opt-in build. The
@@ -495,7 +495,7 @@ The candidate CLI and Matrix plugin keep explicit `matrix doctor inspect` and
 the separate Doctor contract when an unfinished migration withholds normal Matrix
 commands. Recovery retains snapshot validation and exclusive crypto custody. It
 never runs automatically or settles the deferred migration: after explicit
-recovery, rerun `aurotrone update repair` or `aurotrone doctor --fix`, then restart
+recovery, rerun `max update repair` or `max doctor --fix`, then restart
 the Gateway. Older installed CLIs do not gain this route from a newer plugin alone.
 
 When a package baseline's final rescan detects stat drift that only moved the
@@ -507,7 +507,7 @@ scan recorded, the update continues and reports a warning naming the first
 entries and their changed fields. Any other drift, or drifted entries whose
 contents changed, still refuses package replacement. A change after the scan
 is caught when a rollback verifies the retained package before restoring it.
-Local failure output and `aurotrone update status --json`
+Local failure output and `max update status --json`
 diagnostics identify the first entry relative to the package root (`.` for the
 root), changed stat fields, and their before/after values. Public failure reports
 retain only the changed field names. An unavailable original inode still refuses
@@ -547,13 +547,13 @@ does not copy configuration into a private tree, run a Doctor chain, or publish
 replacement database files. Existing configuration reading and normalization
 stay with their canonical owners.
 
-If an earlier upgrade already broke a scheduled job, run `aurotrone doctor --fix`.
+If an earlier upgrade already broke a scheduled job, run `max doctor --fix`.
 While the applied upgrade receipt remains, Doctor can verify the saved account at
 its old path and restore it without changing the schedule, enabling the job, or
 replaying a missed run. If the saved account no longer matches and no usable
 receipt remains, Doctor names the affected job and shows how to choose its
 account. It leaves the job unchanged. To explicitly choose an account, use
-`aurotrone automations edit <id> --model <provider/model>@<profileId>`.
+`max automations edit <id> --model <provider/model>@<profileId>`.
 
 Floor-raising SQLite migrations retain independent preimages as
 `<file>.pre-<build-generation>`, named after the target build generation, so two
@@ -575,7 +575,7 @@ the completed backup image while retaining filesystem inventory and source-chang
 checks. The candidate must contain these changes; backup publication, integrity
 checks, migrations, and rollback rules are unchanged.
 
-Candidate Doctor checks an existing Aurotrone ID role catalog against local
+Candidate Doctor checks an existing Max ID role catalog against local
 membership, offers missing preset definitions only with repair consent, and
 preserves existing definitions, the named default, and assignments. Its cron
 owner review enables named-role enforcement only when `gateway.roles.default`
@@ -588,7 +588,7 @@ own generation, not the candidate's replacement JSON. This fix must be present
 in the running updater; a newer candidate cannot repair an older updater's
 filesystem-based loader. If an older Git updater fails with a catalog `tables`
 TypeError after activation, preserve its recovery artifacts and use the
-[manual source update procedure](https://docs.aurotrone.ai/install/updating/update-methods#source-checkout-servers-reference-script)
+[manual source update procedure](https://docs.max.ai/install/updating/update-methods#source-checkout-servers-reference-script)
 to install a corrected updater before retrying.
 
 After candidate Doctor migrates runtime-pin metadata, activation reads that
@@ -768,7 +768,7 @@ and leaves the current config intact. This repair must be present in the updater
 taking the snapshot; it does not establish power-loss durability.
 
 On macOS, Doctor reports generated service environment values surrounded by
-literal double quotes. Interactive `aurotrone doctor` can back up the private env
+literal double quotes. Interactive `max doctor` can back up the private env
 file and remove one outer quote pair after confirmation; unrelated bytes stay
 unchanged. Quotes can be intentional, so unattended Doctor and `doctor --fix --yes`
 only report this finding. Restart the affected gateway or node service after
@@ -776,7 +776,7 @@ repair, and correct inherited shell values before reinstalling. This recovery
 requires the candidate Doctor; the service writer continues to preserve input values.
 
 Managed systemd Gateway activation also covers packages replaced outside
-`aurotrone update`. Before ordinary startup admission, the native service reader
+`max update`. Before ordinary startup admission, the native service reader
 must identify this process as the running unit's MainPID. Only older database
 schemas trigger Doctor's exclusive maintenance, verified pre-migration backups,
 and forward migration owners. The activation adapter does not control services
@@ -843,7 +843,7 @@ never grants continuation: driver liveness, birth identity, and parent birth
 ordering remain required. If both native inspection and procfs are unavailable,
 Doctor records `ancestry-unverified`; restore readable `/proc/<pid>/stat` or a
 compatible process helper, wait for the recorded driver to exit, then run
-`aurotrone update repair`. Doctor reports the native load failure and runtime
+`max update repair`. Doctor reports the native load failure and runtime
 glibc version when available.
 
 SQLite update backup admission measures database and journal families, reserves the
@@ -863,13 +863,13 @@ The candidate restore implementation must contain this fix; the supervisor needs
 
 When artifact-preserving SQLite inspection exhausts its stabilization attempts,
 update failures retain the final consistency reason code and attempt count in
-`aurotrone update status` and the prepared failure report. The candidate worker
+`max update status` and the prepared failure report. The candidate worker
 must contain this diagnostic change. Snapshot checks and retry limits are unchanged;
 the reason identifies the failed check, not the writer or underlying cause.
 
 An external supervisor's accepted native update (`update migrate`, then
 `update finish`) is recorded in update history as a succeeded run that started
-at migration. A later recorded update therefore lets `aurotrone update cleanup`
+at migration. A later recorded update therefore lets `max update cleanup`
 retire rollback originals that earlier migrations left, while the latest
 update's own originals stay protected. The candidate must contain this change;
 the supervisor needs none. A failed history write leaves a retry warning in the
@@ -880,7 +880,7 @@ Background discovery failures are logged and retried at the next scheduled check
 Gateway shutdown cancellation stays quiet; unexpected scheduled task failures
 are reported by the scheduler without restarting the Gateway.
 
-**Updates always work** (`aurotrone update` finishes best effort everywhere). Changes to update, Doctor, service lifecycle, migrations, plugin loading: state their update behavior. Installed updater runs first, can't be patched; candidate fixes key on markers shipped drivers set; existing operator state = input. Recoverable hiccups → recorded warnings; back up before mutating, let rollback restore it; refuse only for named data risk with previous Gateway kept running. Timeouts and budgets: generous, derived from measured state, sized for slow hardware. Proof: published-driver × candidate cell.
+**Updates always work** (`max update` finishes best effort everywhere). Changes to update, Doctor, service lifecycle, migrations, plugin loading: state their update behavior. Installed updater runs first, can't be patched; candidate fixes key on markers shipped drivers set; existing operator state = input. Recoverable hiccups → recorded warnings; back up before mutating, let rollback restore it; refuse only for named data risk with previous Gateway kept running. Timeouts and budgets: generous, derived from measured state, sized for slow hardware. Proof: published-driver × candidate cell.
 
 Candidate Doctor imports historical image-project snapshots as non-repository
 runtime preparation while retaining the original serialized snapshot as evidence.
@@ -924,7 +924,7 @@ Gateway. A plugin cohort that the killed updater reserved for this update is
 settled by that continuation before Doctor runs; after a restored original,
 the original runtime settles it before the Gateway restarts. If that settlement
 fails, the original Gateway still restarts and update history names
-`aurotrone update repair` before the next update. The helper never settles a cohort
+`max update repair` before the next update. The helper never settles a cohort
 that belongs to another update. Update history records rollback, success with
 recovery, or an actionable failure. Lost ownership, named data risk, and
 unverifiable runtime identity still keep the Gateway stopped. The helper that starts the update must contain this
@@ -974,7 +974,7 @@ The delegated executor admits its grant data separately and still checks live pr
 installation ownership before effects. Callbacks and live deadline objects stay in the
 initiating process; only serializable options cross the migrated-update handoff.
 
-Native `aurotrone update migrate` reports progress while inspecting configuration
+Native `max update migrate` reports progress while inspecting configuration
 and schemas, capturing its database backup, and verifying the migrated schemas.
 Recovery copies use short filenames even when the state directory is deeply
 nested. The backup directory's `sources.json` maps each relative filename to its
@@ -992,26 +992,26 @@ The candidate must contain this change; older installed updater work is unchange
 
 Native migration records the advisory checks selected by candidate Doctor in its
 existing recovery receipt. After the supervisor accepts the serving Gateway,
-`aurotrone update finish` runs those selected `doctor --lint` checks and records
+`max update finish` runs those selected `doctor --lint` checks and records
 findings in update history. If readiness, inspection, or history recording fails,
 the update stays accepted and the pending checks remain retryable with
-`aurotrone update finish`; the result reports the next action. Migration admission,
+`max update finish`; the result reports the next action. Migration admission,
 repairs, backup verification, and recovery fences still complete before startup.
 
 Cold transcript navigation backfill uses about ten minutes of archive work per
 Doctor invocation, finishing the current archive transaction before stopping.
 Doctor and the native update receipt report migrated and pending archive counts;
 pending navigation is a recoverable warning, so it does not fail or roll back the
-update. `aurotrone update finish` retains the warning in update history. Every
+update. `max update finish` retains the warning in update history. Every
 later native update runs candidate Doctor again even when database schemas are
 already current, and resumes the remaining archives. Operators can also run
-`aurotrone doctor --fix`; pending archives retain their existing cold-restore path.
+`max doctor --fix`; pending archives retain their existing cold-restore path.
 
 During a native update, when plugins are unchanged and only deferred model retirement
 remains, a supporting candidate completes the second Doctor pass with the required
 config, auth, session, and cron repairs and final validation. Startup, database admission, and config
 preparation still run in full. Other pending work or incomplete discovery selects
-the full Doctor flow; older candidates and standalone `aurotrone update repair`
+the full Doctor flow; older candidates and standalone `max update repair`
 continue using the full pass.
 
 When that second pass widens, its diagnostics name the first config eligibility
@@ -1059,7 +1059,7 @@ Each migration also needs every other connection to its database closed. Doctor
 waits up to 5 seconds for an outside reader or probe to close before it gives
 up; a tool that keeps the database open for the whole update still stops the
 migration, and the error names the database it could not take over. Close that
-tool, then run `aurotrone update repair`.
+tool, then run `max update repair`.
 
 Some shipped updaters keep their shared state database open while waiting for
 Doctor. After the captured inventory matches, SQLite can admit a writer beside
@@ -1075,7 +1075,7 @@ pending deferred plugin migrations. Before each Doctor, the updater observes its
 own state database after ledger writes; Doctor then publishes the settled
 postimage of captured SQLite databases it opened. These receipts keep automatic
 rollback bound to the update's database generations. As with native Doctor close
-receipts, raw non-Aurotrone writes during the update window can be absorbed for
+receipts, raw non-Max writes during the update window can be absorbed for
 those databases. Changes to untouched captured databases still block automatic
 restoration. Both the installed updater and candidate Doctor must contain this
 repair; a fixed candidate cannot repair an older updater's missing attribution.
@@ -1085,7 +1085,7 @@ existing narrow contribution pass. Settling a plugin migration, including a
 successful state migration, permits that pass when config inputs and the
 validated config are unchanged. Actual config or validated-setting changes,
 plugin changes, unresolved migrations, and new findings still require the full
-pass. An explicit `aurotrone doctor` continues to run the full pass. This correction
+pass. An explicit `max doctor` continues to run the full pass. This correction
 must be in the candidate Doctor; the installed updater must already support
 retirement-only requests. Older updaters keep their existing full-pass selection.
 
@@ -1197,11 +1197,11 @@ automatic recovery. Previously working connections that require compromised
 keys intentionally remain rejected.
 
 After migration, rotate legitimate private CAs in the maintained bundle and
-restart the service. Aurotrone does not synchronize future changes from the
+restart the service. Max does not synchronize future changes from the
 retired file or continuously rescreen this operator-owned bundle against OS
 trust changes. For manual recovery, create a distinct maintained PEM bundle,
 select its absolute path with `NODE_EXTRA_CA_CERTS`, then run
-`aurotrone gateway install --force` or `aurotrone node install --force` from that
+`max gateway install --force` or `max node install --force` from that
 environment. Never restore the entire obsolete stock bundle
 or disable certificate verification to recover connectivity.
 
@@ -1301,7 +1301,7 @@ SQLite maintenance to finish. If it remains busy, activation is deferred and the
 Gateway stays running. Recovery checks after shutdown use the same bounded wait;
 if maintenance still does not finish, the existing rollback path restores the
 previous build. The refusal names the maintenance process and tells you to let
-it finish before retrying `aurotrone update`. An explicit update timeout and
+it finish before retrying `max update`. An explicit update timeout and
 cancellation still bound these waits; live ownership and recovery checks remain
 required before activation.
 
@@ -1312,8 +1312,8 @@ are recorded. Optional history bookkeeping still uses its short wait and warns
 without stopping the update. This applies to the installed updater; the candidate
 also preserves the step allowance passed by older installed updaters.
 
-`aurotrone update status` reports confirmed driver loss without changing the
-recorded run, and names `aurotrone update repair` as the next action. Repair or the
+`max update status` reports confirmed driver loss without changing the
+recorded run, and names `max update repair` as the next action. Repair or the
 next update's admission can record the failed outcome without waiting for the
 inactivity grace period. Live or unverifiable drivers and retained recovery
 continue to preserve their ownership.
@@ -1325,7 +1325,7 @@ ownership retains recovery custody instead. A timeout does not authorize a new
 process to take over an unresolved update.
 
 When both the managed-update helper and updater are proven dead, explicit
-`aurotrone update repair` can reclaim their handoff immediately; unknown custody
+`max update repair` can reclaim their handoff immediately; unknown custody
 keeps the 45-minute (or longer recorded) grace. The descendant census still
 refuses live or unverified work. After finalization succeeds, repair starts and
 verifies the managed Gateway only when update history records that the helper
@@ -1349,13 +1349,13 @@ one repair claim even when the default per-user store is empty. Recovery checks
 and ordinary update admission remain unchanged. The repairing CLI must contain
 this fix; no lease schema or update protocol change is required. When an older
 CLI is blocked, install a CLI with this fix through the
-[manual procedure](https://docs.aurotrone.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun)
+[manual procedure](https://docs.max.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun)
 and run the repair while the Gateway is stopped; a Gateway started during the
 handoff's recovery grace counts as possible handoff work and keeps repair refusing.
 
 A successful foreground update hands completion to the replacement Gateway.
 Automatic history reconciliation preserves that handoff while startup verifies
-the running build. If the replacement never starts, `aurotrone update repair`
+the running build. If the replacement never starts, `max update repair`
 can recover the abandoned handoff explicitly.
 
 Handoff repair uses recorded boot sessions and process creation times to exclude
@@ -1363,7 +1363,7 @@ prior-boot families and unrelated processes with reused parent PIDs. On Windows,
 a legacy handoff without a boot identity also qualifies as prior-boot when its
 durable write is more than five minutes before the current boot started. Unverified
 descendants and incomplete process censuses block settlement to prevent overlapping
-updaters. Positive handoff descendants, Aurotrone identities, and retained-runtime
+updaters. Positive handoff descendants, Max identities, and retained-runtime
 path holders also block repair. This does not relax Doctor's artifact-custody
 checks or remove retained recovery data.
 
@@ -1388,7 +1388,7 @@ separately while preserving HTTP 503, `ready: false`, and failing channel names.
 Update history retains those channel and HTTP facts. Startup, state and agent
 database admission, child-runtime, and plugin-replacement failures still prevent
 core readiness; an older HTTP 503 without explicit core proof remains unverified.
-Run `aurotrone channels status --probe` to investigate channel warnings. This
+Run `max channels status --probe` to investigate channel warnings. This
 requires the repaired installed updater; a new candidate cannot change the
 checks of an updater already running.
 
@@ -1465,7 +1465,7 @@ This repair applies when the candidate loads plugin contracts during Doctor.
 
 Before judging an npm destination whose package path is empty, the updater
 restores a package link that a killed update left under
-`.aurotrone.package-backup-<pid>-<time>`, but only when that link resolves to the
+`.max.package-backup-<pid>-<time>`, but only when that link resolves to the
 checkout running the update. The destination is then inspected as usual and the
 update continues as an ordinary switch from a dev checkout to a package. Links to
 other checkouts and retained package directories are not moved. The installed
@@ -1487,28 +1487,28 @@ involved.
 ### Migration integrity checks
 
 Automatic paths (Gateway startup, systemd activation, update admission, and the
-Doctor pass inside `aurotrone update`) never run `integrity_check` or
+Doctor pass inside `max update`) never run `integrity_check` or
 `quick_check` on live databases. A migration verifies only what it touches with
 targeted foreign-key checks, and an orphaned `session_windows` row is saved to
 the migration backup and removed instead of refusing the update. A store that is
 already recorded as damaged still gets its repair check.
 
-Explicit `aurotrone doctor` checks live databases: `quick_check` by default, a
-full `integrity_check` with `--full-integrity-check`. `aurotrone update
+Explicit `max doctor` checks live databases: `quick_check` by default, a
+full `integrity_check` with `--full-integrity-check`. `max update
 --full-integrity-check` applies only to copies.
 
 Copies are always verified: migration backups, rollback images, update
 snapshots, restore validation, and legacy recovery archives. See
-[integrity and recovery](https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery).
+[integrity and recovery](https://docs.max.ai/reference/database-schemas/integrity-and-recovery).
 
 To request full integrity checking across every table and index during migration:
 
 ```bash
-aurotrone doctor --fix --full-integrity-check
+max doctor --fix --full-integrity-check
 ```
 
 Prepared-release updates (Git and npm, pnpm or Bun installs) refuse
-`aurotrone update --full-integrity-check` before creating an update run. They do
+`max update --full-integrity-check` before creating an update run. They do
 not support this selection. On the first forward switch to dev, retry without
 this flag, keeping `--reapply-local-overrides` if you requested it. After the dev
 Gateway starts, run the Doctor command above for any remaining migrations. It
@@ -1560,7 +1560,7 @@ and rollback are lost, and those clients must pair again. A later upgrade rebuil
 that stale local file from restored shared state instead of merging it. PostgreSQL
 installations use an engine-aware driver with local-family capture support, so
 rollback restores the shared and local stores together. See
-[credential migration and recovery](https://docs.aurotrone.ai/reference/database-schemas/versioning#local-client-credentials).
+[credential migration and recovery](https://docs.max.ai/reference/database-schemas/versioning#local-client-credentials).
 
 Updates started by 2026.10.4 keep the client credential store's independent
 schema out of the older updater's agent-schema check. Credential-aware updaters
@@ -1572,7 +1572,7 @@ readable by the previous app after rollback. Reusing the same source preserves
 local refreshes; a changed or restored source rebuilds its local copy while
 retaining consumed legacy-JSON claims.
 
-Aurotrone.app runs plugin convergence through the selected runtime's Doctor while
+Max.app runs plugin convergence through the selected runtime's Doctor while
 the app owns Gateway activation. This aligns managed official npm plugins with the new
 core before plugin migrations, repairs host peer links, and refreshes the plugin
 registry. Unavailable replacements remain nonblocking: the app's recovery

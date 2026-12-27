@@ -99,7 +99,7 @@ const installedService = (
   loadState: { status: "loaded" },
   loadedText: "enabled",
   notLoadedText: "disabled",
-  command: { programArguments: ["aurotrone", "gateway", "run"] },
+  command: { programArguments: ["max", "gateway", "run"] },
   runtime: { status: "running" },
   ...overrides,
 });
@@ -180,7 +180,7 @@ describe("dashboard Gateway readiness", () => {
       {
         service: installedService({
           targetRole: "diagnostic-only",
-          command: { programArguments: ["aurotrone", "gateway", "run", "--port", "18789"] },
+          command: { programArguments: ["max", "gateway", "run", "--port", "18789"] },
         }),
         rpc: {
           ok: false,
@@ -204,7 +204,7 @@ describe("dashboard Gateway readiness", () => {
   it("can accept a reachable dashboard listener when authenticated RPC fails", async () => {
     const status = createStatus({
       service: installedService({
-        command: { programArguments: ["aurotrone", "gateway", "run", "--port", "18789"] },
+        command: { programArguments: ["max", "gateway", "run", "--port", "18789"] },
       }),
       port: { port: 18789, status: "free", listeners: [], hints: [] },
       portCli: { port: 49876, status: "busy", listeners: [], hints: [] },

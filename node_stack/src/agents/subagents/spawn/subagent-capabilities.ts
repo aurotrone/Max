@@ -1,17 +1,17 @@
 import {
   resolveIntegerOption,
   resolveNonNegativeIntegerOption,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   DEFAULT_SUBAGENT_MAX_SPAWN_DEPTH,
   isSubagentSpawnDepthAllowed,
 } from "../../../config/agent-limits.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   isAcpSessionKey,
   isSubagentSessionKey,
@@ -80,7 +80,7 @@ function isSameAgentSessionStore(leftSessionKey: string, rightSessionKey: string
 
 export function resolveSessionCapabilityEntry(params: {
   sessionKey: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store?: SessionCapabilityStore;
 }): SessionCapabilityEntry | undefined {
   if (params.store) {
@@ -104,7 +104,7 @@ export function resolveSessionCapabilityEntry(params: {
 export function resolveSubagentCapabilityStore(
   sessionKey: string | undefined | null,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     agentId?: string;
     preparedSessionEntry?: PreparedSessionCapabilityEntry;
@@ -161,7 +161,7 @@ export function resolveSubagentCapabilities(params: { depth: number; maxSpawnDep
 function isStoredSubagentEnvelopeSession(
   params: {
     sessionKey: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     entry?: SessionCapabilityEntry;
   },
@@ -225,7 +225,7 @@ function isStoredSubagentEnvelopeSession(
 export function isSubagentEnvelopeSession(
   sessionKey: string | undefined | null,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     entry?: SessionCapabilityEntry;
   },
@@ -255,7 +255,7 @@ export function isSubagentEnvelopeSession(
 export function isVisibleSpawnedSession(
   sessionKey: string,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     entry?: SessionCapabilityEntry;
   },
@@ -287,7 +287,7 @@ export function visibleParentInputProvenance(
 export function resolvePersistedSubagentToolPolicyEnvelope(
   sessionKey: string | undefined | null,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     agentId?: string;
     directCompletion?: {
@@ -392,7 +392,7 @@ export function resolvePersistedSubagentToolPolicyEnvelope(
 export function resolveStoredSubagentCapabilities(
   sessionKey: string | undefined | null,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     agentId?: string;
   },
@@ -429,7 +429,7 @@ export function resolveStoredSubagentCapabilities(
 
 function resolveStoredSubagentToolPolicy(
   sessionKey: string | undefined | null,
-  opts?: { cfg?: AurotroneConfig; store?: SessionCapabilityStore },
+  opts?: { cfg?: MaxConfig; store?: SessionCapabilityStore },
 ) {
   const normalizedSessionKey = normalizeOptionalString(sessionKey);
   if (
@@ -450,7 +450,7 @@ function resolveStoredSubagentToolPolicy(
 
 export function resolveStoredSubagentInheritedToolDenylist(
   sessionKey: string | undefined | null,
-  opts?: { cfg?: AurotroneConfig; store?: SessionCapabilityStore },
+  opts?: { cfg?: MaxConfig; store?: SessionCapabilityStore },
 ): string[] {
   return normalizeInheritedToolDenylist(
     resolveStoredSubagentToolPolicy(sessionKey, opts)?.entry?.inheritedToolDeny,
@@ -459,7 +459,7 @@ export function resolveStoredSubagentInheritedToolDenylist(
 
 export function resolveStoredSubagentInheritedToolAllowlist(
   sessionKey: string | undefined | null,
-  opts?: { cfg?: AurotroneConfig; store?: SessionCapabilityStore },
+  opts?: { cfg?: MaxConfig; store?: SessionCapabilityStore },
 ): string[] {
   return normalizeInheritedToolAllowlist(
     resolveStoredSubagentToolPolicy(sessionKey, opts)?.entry?.inheritedToolAllow,

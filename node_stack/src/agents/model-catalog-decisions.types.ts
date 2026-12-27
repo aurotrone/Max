@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import type { PersonalCatalogProfiles } from "../state/user-model-accounts.js";
@@ -9,7 +9,7 @@ import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import type { createOpenAIModelRoutesResolver } from "./openai-model-routes.js";
 
 export type ModelCatalogDecisionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -21,7 +21,7 @@ export type ModelCatalogDecisionParams = {
   preparedSyntheticAuthComplete?: boolean;
   requesterProfileId?: string;
   pluginRegistry?: PluginRegistry;
-  observationConfig?: AurotroneConfig;
+  observationConfig?: MaxConfig;
   preferredProfileId?: string;
   pinnedProfileId?: string;
   profileProvider?: string;

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { parseBuildAllArgs, resolveBuildAllSteps } from "../scripts/build-all.mts";
 import { detectChangedScope } from "../scripts/ci-changed-scope.mjs";
@@ -154,13 +154,13 @@ describe("package scripts", () => {
 
   it("runs live cache validation through the shared live runtime selector", () => {
     expect(readPackageJson().scripts["test:live:cache"]).toBe(
-      "node --import ./scripts/tsx.mjs scripts/run-with-env.mts AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_CACHE_TEST=1 -- node --import ./scripts/tsx.mjs scripts/test-live.mts src/agents/live-cache-regression.live.test.ts",
+      "node --import ./scripts/tsx.mjs scripts/run-with-env.mts MAX_LIVE_TEST=1 MAX_LIVE_CACHE_TEST=1 -- node --import ./scripts/tsx.mjs scripts/test-live.mts src/agents/live-cache-regression.live.test.ts",
     );
   });
 
   it("builds runtime artifacts before browser bootstrap E2E against real Chromium", () => {
     expect(readPackageJson().scripts["test:e2e:browser-extension"]).toBe(
-      "node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime && node --import ./scripts/tsx.mjs scripts/ensure-playwright-chromium.mts --require-playwright-chromium && node --import ./scripts/tsx.mjs scripts/run-with-env.mts AUROTRONE_BROWSER_EXTENSION_E2E=1 AUROTRONE_E2E_WORKERS=1 -- node scripts/run-vitest.mjs extensions/browser/chrome-extension/bootstrap.chromium.test.ts",
+      "node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime && node --import ./scripts/tsx.mjs scripts/ensure-playwright-chromium.mts --require-playwright-chromium && node --import ./scripts/tsx.mjs scripts/run-with-env.mts MAX_BROWSER_EXTENSION_E2E=1 MAX_E2E_WORKERS=1 -- node scripts/run-vitest.mjs extensions/browser/chrome-extension/bootstrap.chromium.test.ts",
     );
   });
 
@@ -227,7 +227,7 @@ describe("package scripts", () => {
   });
 
   it("uses the shipped package launcher for npm start", () => {
-    expect(readPackageJson().scripts.start).toBe("node aurotrone.mjs");
+    expect(readPackageJson().scripts.start).toBe("node max.mjs");
   });
 
   it("builds iOS against a generic simulator by default", () => {
@@ -293,21 +293,21 @@ describe("package scripts", () => {
       "test/helpers/run-node-script.test.ts",
       "test/scripts/vitest-worker-artifacts.test.ts",
       "test/scripts/vitest-worker-artifacts.transforms.test.ts",
-      "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
+      "test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts",
       "src/commands/doctor-gateway-auth-token.windows.test.ts",
       "src/infra/state-migrations.legacy-session-store.test.ts",
       "src/infra/sqlite-snapshot.test.ts",
-      "src/state/aurotrone-state-ownership.test.ts",
+      "src/state/max-state-ownership.test.ts",
       "src/media/local-media-path.windows.test.ts",
       "src/auto-reply/reply.triggers.trigger-handling.stages-inbound-media-into-sandbox-workspace.test.ts",
       "src/infra/ssh-client.windows.test.ts",
       "src/infra/ports.test.ts",
       "src/infra/advertised-lan-host.windows.test.ts",
-      "src/test-utils/aurotrone-test-state.test.ts",
+      "src/test-utils/max-test-state.test.ts",
       "src/snapshot/local-repository.windows.test.ts",
       "src/commands/backup-verify.test.ts",
       "src/config/sessions/session-accessor.sqlite-archive.worker.test.ts",
-      "test/scripts/aurotrone-cross-os-installer.windows.test.ts",
+      "test/scripts/max-cross-os-installer.windows.test.ts",
       "test/scripts/run-with-env.test.ts",
       "test/scripts/ts-topology.test.ts",
       "extensions/mxc/test/mxc-backend.test.ts",

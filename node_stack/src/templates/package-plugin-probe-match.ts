@@ -1,4 +1,4 @@
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { PLUGIN_ARTIFACT_ADAPTER_IDENTITY } from "../plugins/install-artifact-inspection.js";
 import type { PlannedTemplatePackage } from "./package-plan-action.js";

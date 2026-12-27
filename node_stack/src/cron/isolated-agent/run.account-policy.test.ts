@@ -1,5 +1,5 @@
 import { basename, dirname, join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import {
   createCronRegressionState,
@@ -8,11 +8,11 @@ import {
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import "../../agents/test-helpers/fast-coding-tools.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import { withOperatorToolGatewayAuthority } from "../../gateway/server-plugin-in-process-dispatch.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db-lifecycle.js";
 import { admitScheduledOccurrence } from "../execution-context-admission.js";
 import {
   readCronRunHistoryPageForTests,
@@ -40,12 +40,12 @@ const fixtures = setupCronRegressionFixtures({ prefix: "cron-account-outcome-" }
 const runCronIsolatedAgentTurn = await loadRunCronIsolatedAgentTurn();
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   resetRunCronIsolatedAgentTurnHarness();
   mockRunCronFallbackPassthrough();
   getChannelPluginMock.mockReturnValue({
     config: {
-      listAccountIds: (cfg: AurotroneConfig) => [
+      listAccountIds: (cfg: MaxConfig) => [
         "default",
         ...Object.keys(cfg.channels?.whatsapp?.accounts ?? {}),
       ],
@@ -84,7 +84,7 @@ it.each<AccountCase>([
     const { storePath } = fixtures.makeStorePath();
     const sessionRoot = join(dirname(storePath), basename(storePath, ".jobs.json"));
     const sessionStorePath = join(sessionRoot, "sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: sessionStorePath },
       channels: { whatsapp: { accounts: { work: {} } } },
     };
@@ -189,7 +189,7 @@ it.each<AccountCase>([
       continuePayload.resolve();
       stop(state);
       await state.schedulerDrain;
-      await closeAurotroneAgentDatabasesAsync(sessionRoot);
+      await closeMaxAgentDatabasesAsync(sessionRoot);
     }
   },
 );

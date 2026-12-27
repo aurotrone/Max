@@ -1,17 +1,17 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: amazon-bedrock-ergo
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/ab3af9fa365df007961e0d085f9e5484b944b4cb/extensions/amazon-bedrock/thinking-policy.ts#L60-L71
+    - uri: https://github.com/max/Max/blob/ab3af9fa365df007961e0d085f9e5484b944b4cb/extensions/amazon-bedrock/thinking-policy.ts#L60-L71
       revision: ab3af9fa365df007961e0d085f9e5484b944b4cb
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [amazon-bedrock]
   runtimes: [embedded]
   tasks: [chat]
-  classes: ["aurotrone:amazon-bedrock-ergo"]
+  classes: ["max:amazon-bedrock-ergo"]
 spec:
   common:
     behavior:

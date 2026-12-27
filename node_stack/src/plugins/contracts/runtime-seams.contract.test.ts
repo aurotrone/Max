@@ -17,22 +17,22 @@ vi.mock("../../config/plugin-auto-enable.js", () => ({
   }),
 }));
 
-const originalEnv = captureEnv(["AUROTRONE_BUNDLED_PLUGINS_DIR", "AUROTRONE_STATE_DIR"]);
+const originalEnv = captureEnv(["MAX_BUNDLED_PLUGINS_DIR", "MAX_STATE_DIR"]);
 const tempDirs = createTempDirTracker();
 
 function createInstalledRuntimePluginDir(pluginId: string, marker: string) {
-  const bundledDir = tempDirs.make(`aurotrone-runtime-contract-bundled-${pluginId}-`);
-  const stateDir = tempDirs.make(`aurotrone-runtime-contract-state-${pluginId}-`);
+  const bundledDir = tempDirs.make(`max-runtime-contract-bundled-${pluginId}-`);
+  const stateDir = tempDirs.make(`max-runtime-contract-state-${pluginId}-`);
   const pluginRoot = path.join(stateDir, "extensions", pluginId);
   writeFacadeFiles(pluginRoot, {
     "runtime-api.js": `export const marker = ${JSON.stringify(marker)};\n`,
     "package.json": {
-      name: `@aurotrone/${pluginId}`,
+      name: `@max/${pluginId}`,
       version: "0.0.0",
       type: "module",
-      aurotrone: { extensions: ["./runtime-api.js"], channel: { id: pluginId } },
+      max: { extensions: ["./runtime-api.js"], channel: { id: pluginId } },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: pluginId,
       channels: [pluginId],
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -57,8 +57,8 @@ describe("shared runtime seam contracts", () => {
       pluginId,
       "line-ok",
     );
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
+    process.env.MAX_STATE_DIR = stateDir;
     setRuntimeConfigSnapshot({ plugins: { entries: { [pluginId]: { enabled: true } } } });
     facadeRuntime.resetFacadeRuntimeStateForTest();
 

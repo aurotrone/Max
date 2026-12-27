@@ -18,10 +18,10 @@ import {
 } from "./doctor-workspace.js";
 
 const WORKSPACE_BACKUP_TIP =
-  "- Tip: back up the agent workspace in a private git repo; keep ~/.aurotrone out of git (credentials, sessions). Details: /concepts/agent-workspace#git-backup-recommended-private";
+  "- Tip: back up the agent workspace in a private git repo; keep ~/.max out of git (credentials, sessions). Details: /concepts/agent-workspace#git-backup-recommended-private";
 
 it("recognizes direct, deeply nested, and symlinked Git workspaces without duplicate tips", async () => {
-  await withTestDir({ prefix: "aurotrone-doctor-workspace-git-" }, async (tempDir) => {
+  await withTestDir({ prefix: "max-doctor-workspace-git-" }, async (tempDir) => {
     const repoRoot = path.join(tempDir, "repo");
     const nested = path.join(repoRoot, "agents", "direct");
     const deep = path.join(repoRoot, ...Array<string>(12).fill("nested"));
@@ -54,7 +54,7 @@ describe("root memory repair", () => {
   let legacyPath: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-root-memory-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-root-memory-"));
     tmpDir = await fs.realpath(tmpDir);
     canonicalPath = path.join(tmpDir, "MEMORY.md");
     legacyPath = path.join(tmpDir, "memory.md");
@@ -96,7 +96,7 @@ describe("root memory repair", () => {
   });
 
   async function expectArchivedLegacyMemory(): Promise<string> {
-    const repairDir = path.join(tmpDir, ".aurotrone-repair", "root-memory");
+    const repairDir = path.join(tmpDir, ".max-repair", "root-memory");
     const archives = await fs.readdir(repairDir);
     expect(archives).toHaveLength(1);
     const archivePath = path.join(repairDir, archives[0]!, "memory.md");
@@ -176,7 +176,7 @@ describe("root memory repair", () => {
     }
     await noteWorkspaceMemoryHealth(scope);
     expect(note).toHaveBeenCalledWith(
-      `Split root durable memory files detected:\n- current: ${canonicalPath} (28 bytes)\n- legacy: ${legacyPath} (20 bytes)\nAurotrone uses MEMORY.md as the current durable memory file.\nMemory writes use MEMORY.md, so older facts in memory.md can be shadowed.\nRun "aurotrone doctor --fix" to merge the legacy file into MEMORY.md with a backup.`,
+      `Split root durable memory files detected:\n- current: ${canonicalPath} (28 bytes)\n- legacy: ${legacyPath} (20 bytes)\nMax uses MEMORY.md as the current durable memory file.\nMemory writes use MEMORY.md, so older facts in memory.md can be shadowed.\nRun "max doctor --fix" to merge the legacy file into MEMORY.md with a backup.`,
       "Workspace memory",
     );
     note.mockClear();
@@ -261,7 +261,7 @@ describe("root memory repair", () => {
       const message = String(note.mock.calls[0]?.[0]);
       expect(message).toContain("Workspace memory repair could not be completed");
       await expect(fs.readFile(canonicalPath, "utf8")).resolves.toBe("# Canonical\n");
-      const repairDir = path.join(tmpDir, ".aurotrone-repair", "root-memory");
+      const repairDir = path.join(tmpDir, ".max-repair", "root-memory");
       const archives = await fs.readdir(repairDir);
       await expect(
         fs.readFile(path.join(repairDir, archives[0]!, "MEMORY.md.pre-merge"), "utf8"),
@@ -286,7 +286,7 @@ describe("root memory repair", () => {
       expect(canonical).toContain("# Canonical\n");
       expect(canonical).toContain("# Legacy\n");
       await expectPathMissing(legacyPath);
-      const repairDir = path.join(tmpDir, ".aurotrone-repair", "root-memory");
+      const repairDir = path.join(tmpDir, ".max-repair", "root-memory");
       const archives = await fs.readdir(repairDir);
       await expect(
         fs.readFile(path.join(repairDir, archives[0]!, "MEMORY.md.pre-merge"), "utf8"),
@@ -359,7 +359,7 @@ describe("root memory repair", () => {
             : "a file exceeded the safe read limit",
       );
       if (failure.startsWith("oversized")) {
-        await expectPathMissing(path.join(tmpDir, ".aurotrone-repair"));
+        await expectPathMissing(path.join(tmpDir, ".max-repair"));
       }
       await expect(fs.readFile(target, "utf8")).resolves.toBe(canonical);
       await expect(fs.readFile(legacyPath, "utf8")).resolves.toBe(legacy);

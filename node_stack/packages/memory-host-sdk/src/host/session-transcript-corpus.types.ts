@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "./aurotrone-runtime-config.js";
+import type { MaxConfig } from "./max-runtime-config.js";
 import type { MemorySessionKind } from "./types.js";
 
 type SessionTranscriptCorpusArtifactKind =
@@ -7,7 +7,7 @@ type SessionTranscriptCorpusArtifactKind =
   | "archive-artifact";
 
 export type SessionTranscriptCorpusOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includeRetainedSqlite?: boolean;
   includeContentRevision?: boolean;
   readOnly?: boolean;
@@ -30,7 +30,7 @@ export type SessionTranscriptCorpusEntry = {
 };
 
 export type SessionTranscriptCorpusScope = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   normalizedAgentId: string;
   storePath: string;

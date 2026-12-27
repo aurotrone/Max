@@ -4,13 +4,13 @@ import { resolveSessionRuntimeOverrideForProvider } from "../../agents/session-r
 import type { SessionEntry } from "../../config/sessions.js";
 
 describe("resolveSessionRuntimeOverrideForProvider", () => {
-  it("honors an explicit Aurotrone override for OpenAI", () => {
+  it("honors an explicit Max override for OpenAI", () => {
     expect(
       resolveSessionRuntimeOverrideForProvider({
         provider: "openai",
-        entry: { agentRuntimeOverride: "aurotrone" } as SessionEntry,
+        entry: { agentRuntimeOverride: "max" } as SessionEntry,
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   afterEach(() => {

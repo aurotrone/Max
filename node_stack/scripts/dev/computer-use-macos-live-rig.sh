@@ -8,8 +8,8 @@ set -euo pipefail
 umask 077
 
 
-unset AUROTRONE_GATEWAY_TOKEN AUROTRONE_GATEWAY_PASSWORD AUROTRONE_GATEWAY_URL AUROTRONE_GATEWAY_PORT
-unset AUROTRONE_CONFIG_PATH AUROTRONE_STATE_DIR AUROTRONE_PROFILE AUROTRONE_HOME AUROTRONE_AGENT_DIR
+unset MAX_GATEWAY_TOKEN MAX_GATEWAY_PASSWORD MAX_GATEWAY_URL MAX_GATEWAY_PORT
+unset MAX_CONFIG_PATH MAX_STATE_DIR MAX_PROFILE MAX_HOME MAX_AGENT_DIR
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
@@ -122,44 +122,44 @@ try {
 NODE
   )
   [[ ${#rig_values[@]} -eq 12 ]] || fail "invalid $rig_path"
-  AUROTRONE_CU_RIG_PLATFORM="${rig_values[0]}"
-  AUROTRONE_CU_RIG_ROOT="${rig_values[1]}"
-  AUROTRONE_CU_RIG_PROFILE="${rig_values[2]}"
-  AUROTRONE_CU_RIG_PORT="${rig_values[3]}"
-  AUROTRONE_CU_RIG_APP="${rig_values[4]}"
-  AUROTRONE_CU_RIG_APP_STATE="${rig_values[5]}"
-  AUROTRONE_CU_RIG_GATEWAY_CONFIG="${rig_values[6]}"
-  AUROTRONE_CU_RIG_AGENT_STATE="${rig_values[7]}"
-  AUROTRONE_CU_RIG_NODE_CONFIG="${rig_values[8]}"
-  AUROTRONE_CU_RIG_NODE_STATE="${rig_values[9]}"
-  AUROTRONE_CU_RIG_DISPLAY="${rig_values[10]}"
-  AUROTRONE_CU_RIG_GATEWAY_STATE="${rig_values[11]}"
-  [[ "$AUROTRONE_CU_RIG_ROOT" == "$repo_root" ]] ||
-    fail "rig belongs to a different checkout: $AUROTRONE_CU_RIG_ROOT"
-  [[ "$AUROTRONE_CU_RIG_PROFILE" =~ ^[A-Za-z0-9][A-Za-z0-9_-]+$ ]] || fail "invalid rig profile"
-  [[ "$AUROTRONE_CU_RIG_PORT" =~ ^[0-9]+$ ]] || fail "invalid rig port"
-  ((AUROTRONE_CU_RIG_PORT >= 1024 && AUROTRONE_CU_RIG_PORT <= 65535)) || fail "invalid rig port"
-  ((AUROTRONE_CU_RIG_PORT != 18789)) || fail "operator port is not valid rig state"
-  [[ "$AUROTRONE_CU_RIG_GATEWAY_CONFIG" == "$scratch/gateway.json" ]] ||
+  MAX_CU_RIG_PLATFORM="${rig_values[0]}"
+  MAX_CU_RIG_ROOT="${rig_values[1]}"
+  MAX_CU_RIG_PROFILE="${rig_values[2]}"
+  MAX_CU_RIG_PORT="${rig_values[3]}"
+  MAX_CU_RIG_APP="${rig_values[4]}"
+  MAX_CU_RIG_APP_STATE="${rig_values[5]}"
+  MAX_CU_RIG_GATEWAY_CONFIG="${rig_values[6]}"
+  MAX_CU_RIG_AGENT_STATE="${rig_values[7]}"
+  MAX_CU_RIG_NODE_CONFIG="${rig_values[8]}"
+  MAX_CU_RIG_NODE_STATE="${rig_values[9]}"
+  MAX_CU_RIG_DISPLAY="${rig_values[10]}"
+  MAX_CU_RIG_GATEWAY_STATE="${rig_values[11]}"
+  [[ "$MAX_CU_RIG_ROOT" == "$repo_root" ]] ||
+    fail "rig belongs to a different checkout: $MAX_CU_RIG_ROOT"
+  [[ "$MAX_CU_RIG_PROFILE" =~ ^[A-Za-z0-9][A-Za-z0-9_-]+$ ]] || fail "invalid rig profile"
+  [[ "$MAX_CU_RIG_PORT" =~ ^[0-9]+$ ]] || fail "invalid rig port"
+  ((MAX_CU_RIG_PORT >= 1024 && MAX_CU_RIG_PORT <= 65535)) || fail "invalid rig port"
+  ((MAX_CU_RIG_PORT != 18789)) || fail "operator port is not valid rig state"
+  [[ "$MAX_CU_RIG_GATEWAY_CONFIG" == "$scratch/gateway.json" ]] ||
     fail "rig gateway config is outside its scratch directory"
-  [[ "$AUROTRONE_CU_RIG_AGENT_STATE" == "$scratch/agent-state" ]] ||
+  [[ "$MAX_CU_RIG_AGENT_STATE" == "$scratch/agent-state" ]] ||
     fail "rig agent state is outside its scratch directory"
-  case "$AUROTRONE_CU_RIG_PLATFORM" in
+  case "$MAX_CU_RIG_PLATFORM" in
     macos)
-      [[ "$AUROTRONE_CU_RIG_APP" = /* ]] || fail "invalid rig app path"
-      [[ "$AUROTRONE_CU_RIG_APP_STATE" == "$HOME/.aurotrone-$AUROTRONE_CU_RIG_PROFILE" ]] ||
+      [[ "$MAX_CU_RIG_APP" = /* ]] || fail "invalid rig app path"
+      [[ "$MAX_CU_RIG_APP_STATE" == "$HOME/.max-$MAX_CU_RIG_PROFILE" ]] ||
         fail "rig app state does not match its profile"
-      [[ "$AUROTRONE_CU_RIG_GATEWAY_STATE" == "$AUROTRONE_CU_RIG_APP_STATE" ]] ||
+      [[ "$MAX_CU_RIG_GATEWAY_STATE" == "$MAX_CU_RIG_APP_STATE" ]] ||
         fail "invalid macOS gateway state"
       ;;
     linux)
-      [[ "$AUROTRONE_CU_RIG_NODE_CONFIG" == "$scratch/node.json" ]] ||
+      [[ "$MAX_CU_RIG_NODE_CONFIG" == "$scratch/node.json" ]] ||
         fail "rig node config is outside its scratch directory"
-      [[ "$AUROTRONE_CU_RIG_NODE_STATE" == "$scratch/node-state" ]] ||
+      [[ "$MAX_CU_RIG_NODE_STATE" == "$scratch/node-state" ]] ||
         fail "rig node state is outside its scratch directory"
-      [[ "$AUROTRONE_CU_RIG_GATEWAY_STATE" == "$scratch/gateway-state" ]] ||
+      [[ "$MAX_CU_RIG_GATEWAY_STATE" == "$scratch/gateway-state" ]] ||
         fail "rig gateway state is outside its scratch directory"
-      [[ -n "$AUROTRONE_CU_RIG_DISPLAY" ]] || fail "invalid Linux display"
+      [[ -n "$MAX_CU_RIG_DISPLAY" ]] || fail "invalid Linux display"
       ;;
     *) fail "invalid rig platform" ;;
   esac
@@ -218,7 +218,7 @@ prepare() {
 
   local app_path
   app_path="$(cd "$(dirname "$app_input")" && pwd)/$(basename "$app_input")"
-  local app_executable="$app_path/Contents/MacOS/Aurotrone"
+  local app_executable="$app_path/Contents/MacOS/Max"
   [[ -x "$app_executable" ]] || fail "signed app executable not found: $app_executable"
   codesign --verify --deep --strict "$app_path" >/dev/null 2>&1 ||
     fail "app is not a valid signed bundle: $app_path"
@@ -228,8 +228,8 @@ prepare() {
   git -C "$repo_root" diff --cached --quiet -- src packages extensions scripts ||
     fail "runtime sources are staged but uncommitted; commit and rebuild first"
 
-  local app_state="$HOME/.aurotrone-$profile"
-  local defaults_domain="ai.aurotrone.mac.profile.$profile"
+  local app_state="$HOME/.max-$profile"
+  local defaults_domain="ai.max.mac.profile.$profile"
   [[ ! -e "$app_state" && ! -L "$app_state" ]] ||
     fail "$app_state already exists; choose a fresh proof profile"
   if defaults read "$defaults_domain" >/dev/null 2>&1; then
@@ -238,7 +238,7 @@ prepare() {
   [[ ! -e "$scratch/rig.json" ]] || fail "$scratch already contains a rig"
   mkdir -p "$scratch" "$scratch/agent-state" "$scratch/cli-state"
 
-  local app_config="$app_state/aurotrone.json"
+  local app_config="$app_state/max.json"
   local staged_app_config="$scratch/app.json"
   local gateway_config="$scratch/gateway.json"
 
@@ -248,14 +248,14 @@ prepare() {
   cp "$staged_app_config" "$app_config"
   chmod 600 "$app_config" "$gateway_config"
 
-  defaults write "$defaults_domain" aurotrone.macNodeIdentityProfile -string node
-  defaults write "$defaults_domain" aurotrone.connectionMode -string remote
-  defaults write "$defaults_domain" aurotrone.pauseEnabled -bool false
-  defaults write "$defaults_domain" aurotrone.computerControlEnabled -bool true
-  defaults write "$defaults_domain" aurotrone.computerControlProvider -string "$provider"
-  defaults write "$defaults_domain" aurotrone.gatewayProjectRootPath -string "$repo_root"
-  defaults write "$defaults_domain" aurotrone.onboardingSeen -bool true
-  defaults write "$defaults_domain" aurotrone.onboardingVersion -int 8
+  defaults write "$defaults_domain" max.macNodeIdentityProfile -string node
+  defaults write "$defaults_domain" max.connectionMode -string remote
+  defaults write "$defaults_domain" max.pauseEnabled -bool false
+  defaults write "$defaults_domain" max.computerControlEnabled -bool true
+  defaults write "$defaults_domain" max.computerControlProvider -string "$provider"
+  defaults write "$defaults_domain" max.gatewayProjectRootPath -string "$repo_root"
+  defaults write "$defaults_domain" max.onboardingSeen -bool true
+  defaults write "$defaults_domain" max.onboardingVersion -int 8
 
   node - "$repo_root" "$profile" "$port" "$app_path" "$app_state" "$gateway_config" "$scratch/agent-state" >"$scratch/rig.json" <<'NODE'
 const [root, profile, port, app, appState, gatewayConfig, agentState] = process.argv.slice(2);
@@ -311,55 +311,55 @@ NODE
   echo "prepared isolated Linux X11 profile $profile on ws://127.0.0.1:$port ($DISPLAY)"
   echo "gateway: $0 gateway $scratch"
   echo "node:    $0 node $scratch"
-  echo "fixture: $0 fixture $scratch 'Aurotrone CUA X11 Target' 'Aurotrone X11 Sentinel' 'W3-LINUX BEFORE'"
+  echo "fixture: $0 fixture $scratch 'Max CUA X11 Target' 'Max X11 Sentinel' 'W3-LINUX BEFORE'"
   echo "nodes:   $0 nodes $scratch"
 }
 
 run_gateway() {
   [[ $# -eq 1 ]] || { usage; exit 2; }
   load_rig "$1"
-  require_unoccupied_port "$AUROTRONE_CU_RIG_PORT"
+  require_unoccupied_port "$MAX_CU_RIG_PORT"
   exec env \
-    AUROTRONE_CONFIG_PATH="$AUROTRONE_CU_RIG_GATEWAY_CONFIG" \
-    AUROTRONE_STATE_DIR="$AUROTRONE_CU_RIG_GATEWAY_STATE" \
-    node "$repo_root/scripts/run-node.mjs" --profile "$AUROTRONE_CU_RIG_PROFILE" \
-      gateway run --port "$AUROTRONE_CU_RIG_PORT" --auth token --bind loopback --verbose
+    MAX_CONFIG_PATH="$MAX_CU_RIG_GATEWAY_CONFIG" \
+    MAX_STATE_DIR="$MAX_CU_RIG_GATEWAY_STATE" \
+    node "$repo_root/scripts/run-node.mjs" --profile "$MAX_CU_RIG_PROFILE" \
+      gateway run --port "$MAX_CU_RIG_PORT" --auth token --bind loopback --verbose
 }
 
 run_app() {
   [[ $# -ge 1 && $# -le 2 ]] || { usage; exit 2; }
   load_rig "$1"
-  [[ "$AUROTRONE_CU_RIG_PLATFORM" == "macos" ]] || fail "app is available only for macOS rigs"
+  [[ "$MAX_CU_RIG_PLATFORM" == "macos" ]] || fail "app is available only for macOS rigs"
   local provider="${2:-peekaboo}"
   validate_provider "$provider"
-  defaults write "ai.aurotrone.mac.profile.$AUROTRONE_CU_RIG_PROFILE" \
-    aurotrone.computerControlProvider -string "$provider"
-  exec env AUROTRONE_PROFILE="$AUROTRONE_CU_RIG_PROFILE" \
-    "$AUROTRONE_CU_RIG_APP/Contents/MacOS/Aurotrone"
+  defaults write "ai.max.mac.profile.$MAX_CU_RIG_PROFILE" \
+    max.computerControlProvider -string "$provider"
+  exec env MAX_PROFILE="$MAX_CU_RIG_PROFILE" \
+    "$MAX_CU_RIG_APP/Contents/MacOS/Max"
 }
 
 run_node() {
   [[ $# -eq 1 ]] || { usage; exit 2; }
   load_rig "$1"
-  [[ "$AUROTRONE_CU_RIG_PLATFORM" == "linux" ]] || fail "node is available only for Linux rigs"
+  [[ "$MAX_CU_RIG_PLATFORM" == "linux" ]] || fail "node is available only for Linux rigs"
   require_linux_x11
-  [[ "$DISPLAY" == "$AUROTRONE_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
+  [[ "$DISPLAY" == "$MAX_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
   exec env \
-    DISPLAY="$AUROTRONE_CU_RIG_DISPLAY" \
-    AUROTRONE_CONFIG_PATH="$AUROTRONE_CU_RIG_NODE_CONFIG" \
-    AUROTRONE_STATE_DIR="$AUROTRONE_CU_RIG_NODE_STATE" \
-    node "$repo_root/scripts/run-node.mjs" --profile "$AUROTRONE_CU_RIG_PROFILE" \
-      node run --host 127.0.0.1 --port "$AUROTRONE_CU_RIG_PORT" \
-      --display-name "Aurotrone CUA X11 Live Proof"
+    DISPLAY="$MAX_CU_RIG_DISPLAY" \
+    MAX_CONFIG_PATH="$MAX_CU_RIG_NODE_CONFIG" \
+    MAX_STATE_DIR="$MAX_CU_RIG_NODE_STATE" \
+    node "$repo_root/scripts/run-node.mjs" --profile "$MAX_CU_RIG_PROFILE" \
+      node run --host 127.0.0.1 --port "$MAX_CU_RIG_PORT" \
+      --display-name "Max CUA X11 Live Proof"
 }
 
 run_fixture() {
   [[ $# -eq 4 ]] || { usage; exit 2; }
   local scratch="$1"
   load_rig "$scratch"
-  [[ "$AUROTRONE_CU_RIG_PLATFORM" == "linux" ]] || fail "fixture is available only for Linux rigs"
+  [[ "$MAX_CU_RIG_PLATFORM" == "linux" ]] || fail "fixture is available only for Linux rigs"
   require_linux_x11
-  [[ "$DISPLAY" == "$AUROTRONE_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
+  [[ "$DISPLAY" == "$MAX_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
   command -v python3 >/dev/null || fail "python3 is required for the Linux proof fixture"
   command -v xmessage >/dev/null || fail "xmessage is required for the Linux proof sentinel"
 
@@ -394,8 +394,8 @@ run_nodes() {
 
 
   exec env \
-    AUROTRONE_CONFIG_PATH="$AUROTRONE_CU_RIG_GATEWAY_CONFIG" \
-    AUROTRONE_STATE_DIR="$scratch/cli-state" \
+    MAX_CONFIG_PATH="$MAX_CU_RIG_GATEWAY_CONFIG" \
+    MAX_STATE_DIR="$scratch/cli-state" \
     node "$repo_root/scripts/run-node.mjs" nodes list --json
 }
 
@@ -403,8 +403,8 @@ run_approve() {
   [[ $# -eq 2 ]] || { usage; exit 2; }
   load_rig "$1"
   exec env \
-    AUROTRONE_CONFIG_PATH="$AUROTRONE_CU_RIG_GATEWAY_CONFIG" \
-    AUROTRONE_STATE_DIR="$AUROTRONE_CU_RIG_AGENT_STATE" \
+    MAX_CONFIG_PATH="$MAX_CU_RIG_GATEWAY_CONFIG" \
+    MAX_STATE_DIR="$MAX_CU_RIG_AGENT_STATE" \
     node "$repo_root/scripts/run-node.mjs" nodes approve "$2" --json
 }
 
@@ -414,10 +414,10 @@ run_proof() {
   load_rig "$scratch"
   local provider="$2"
   validate_provider "$provider"
-  if [[ "$AUROTRONE_CU_RIG_PLATFORM" == "linux" ]]; then
+  if [[ "$MAX_CU_RIG_PLATFORM" == "linux" ]]; then
     [[ "$provider" == "cua" ]] || fail "Linux rig supports only the CUA provider"
     require_linux_x11
-    [[ "$DISPLAY" == "$AUROTRONE_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
+    [[ "$DISPLAY" == "$MAX_CU_RIG_DISPLAY" ]] || fail "DISPLAY does not match rig state"
   fi
   local args=(
     --provider "$provider"
@@ -429,8 +429,8 @@ run_proof() {
     args+=(--element-label "$5")
   fi
   exec env \
-    AUROTRONE_CONFIG_PATH="$AUROTRONE_CU_RIG_GATEWAY_CONFIG" \
-    AUROTRONE_STATE_DIR="$AUROTRONE_CU_RIG_AGENT_STATE" \
+    MAX_CONFIG_PATH="$MAX_CU_RIG_GATEWAY_CONFIG" \
+    MAX_STATE_DIR="$MAX_CU_RIG_AGENT_STATE" \
     node --import tsx "$repo_root/scripts/dev/computer-use-macos-live-proof.ts" "${args[@]}"
 }
 

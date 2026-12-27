@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -9,7 +9,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { captureMemoryExactSessionReader } from "../config/sessions/session-accessor.memory-exact-read.js";
 import { sameSessionTranscriptStorePath } from "../config/sessions/transcript-store-identity.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { toAgentStoreSessionKey } from "../routing/session-key.js";
 import type { SessionOperatorScope } from "../shared/session-method-scopes-base.js";
 import { readParticipantPublicationAuthority } from "./github-publication-participation.js";
@@ -77,7 +77,7 @@ export type SessionMutationAuthorizationParams = {
     prepareRead: () => Promise<void> | undefined;
     read: () => PreparedMutationSharing;
     followRegistration?: (
-      change: import("../state/aurotrone-agent-db-contract.js").AgentDatabaseRegistryChange,
+      change: import("../state/max-agent-db-contract.js").AgentDatabaseRegistryChange,
     ) => void;
     bindCreation: (
       operation: import("../config/sessions/session-accessor.sqlite-entry-cache.types.js").SessionEntryCreationOperation,
@@ -392,7 +392,7 @@ export function createSessionCreationAuthorizationRecorder(params: {
 
 export function resolvePreparedTalkAuthorizationTarget(
   params: SessionMutationAuthorizationParams,
-  getCfg: () => import("../config/types.aurotrone.js").AurotroneConfig,
+  getCfg: () => import("../config/types.max.js").MaxConfig,
 ) {
   try {
     const talkInput = resolveTalkSessionTargetInput(
@@ -463,7 +463,7 @@ export async function withCurrentSessionSharingSource<T>(params: {
 }
 
 export function resolveSessionMutationWriteRoute(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: SessionMutationTarget,
 ) {
   const identity = resolveSessionStoreIdentity({ cfg, ...target });

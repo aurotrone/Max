@@ -20,7 +20,7 @@ const optionalBundledClusters = [
  */
 export const optionalBundledClusterSet = new Set(optionalBundledClusters);
 
-export const OPTIONAL_BUNDLED_BUILD_ENV = "AUROTRONE_INCLUDE_OPTIONAL_BUNDLED";
+export const OPTIONAL_BUNDLED_BUILD_ENV = "MAX_INCLUDE_OPTIONAL_BUNDLED";
 
 function isOptionalBundledCluster(cluster) {
   return optionalBundledClusterSet.has(cluster);
@@ -32,8 +32,8 @@ function shouldIncludeOptionalBundledClusters(env = process.env) {
 
 function hasReleasedBundledInstall(packageJson) {
   return (
-    typeof packageJson?.aurotrone?.install?.npmSpec === "string" &&
-    packageJson.aurotrone.install.npmSpec.trim().length > 0
+    typeof packageJson?.max?.install?.npmSpec === "string" &&
+    packageJson.max.install.npmSpec.trim().length > 0
   );
 }
 

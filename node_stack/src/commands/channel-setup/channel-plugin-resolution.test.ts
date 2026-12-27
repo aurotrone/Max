@@ -267,11 +267,11 @@ describe("resolveInstallableChannelPlugin", () => {
 
   it("returns an existing plugin that lacks the requested capability without reinstalling", async () => {
     const catalogEntry = createCatalogEntry({
-      id: "aurotrone-weixin",
-      pluginId: "@tencent-weixin/aurotrone-weixin",
+      id: "max-weixin",
+      pluginId: "@tencent-weixin/max-weixin",
       origin: "bundled",
     });
-    const installedPlugin = createPlugin("aurotrone-weixin");
+    const installedPlugin = createPlugin("max-weixin");
 
     mocks.listChannelPluginCatalogEntries.mockReturnValue([catalogEntry]);
     mocks.getLoadedChannelPlugin.mockReturnValue(installedPlugin);
@@ -279,7 +279,7 @@ describe("resolveInstallableChannelPlugin", () => {
     const result = await resolveInstallableChannelPlugin({
       cfg: { plugins: { enabled: true } },
       runtime: {} as never,
-      rawChannel: "aurotrone-weixin",
+      rawChannel: "max-weixin",
       allowInstall: true,
       supports: (plugin) => Boolean(plugin.directory),
     });
@@ -291,11 +291,11 @@ describe("resolveInstallableChannelPlugin", () => {
 
   it("returns a scoped installed plugin that lacks the requested capability without reinstalling", async () => {
     const catalogEntry = createCatalogEntry({
-      id: "aurotrone-weixin",
-      pluginId: "@tencent-weixin/aurotrone-weixin",
+      id: "max-weixin",
+      pluginId: "@tencent-weixin/max-weixin",
       origin: "bundled",
     });
-    const scopedPlugin = createPlugin("aurotrone-weixin");
+    const scopedPlugin = createPlugin("max-weixin");
 
     mocks.listChannelPluginCatalogEntries.mockReturnValue([catalogEntry]);
     mocks.loadChannelSetupPluginRegistrySnapshotForChannel.mockReturnValue({
@@ -306,7 +306,7 @@ describe("resolveInstallableChannelPlugin", () => {
     const result = await resolveInstallableChannelPlugin({
       cfg: { plugins: { enabled: true } },
       runtime: {} as never,
-      rawChannel: "aurotrone-weixin",
+      rawChannel: "max-weixin",
       allowInstall: true,
       supports: (plugin) => Boolean(plugin.directory),
     });

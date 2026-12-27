@@ -1,5 +1,5 @@
-import type { MemoryPluginRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { resolveMemoryBackendConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import type { MemoryPluginRuntime } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { resolveMemoryBackendConfig } from "max/plugin-sdk/memory-core-host-runtime-files";
 import { configureMemoryCoreState } from "./memory-core-state.js";
 import {
   closeAllMemorySearchManagers,

@@ -1,10 +1,10 @@
 import { createServer, type ServerResponse } from "node:http";
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
 import {
   streamSimpleOpenAICompletions,
   streamSimpleOpenAIResponses,
-} from "@aurotrone/ai/internal/openai";
-import type { FirstStreamEventInternalOptions } from "@aurotrone/ai/internal/runtime";
+} from "@max/ai/internal/openai";
+import type { FirstStreamEventInternalOptions } from "@max/ai/internal/runtime";
 import { afterAll, beforeAll, describe, expect, it as baseIt, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,

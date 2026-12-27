@@ -265,7 +265,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         entry: "projects",
         report: false,
         nativeArgs: [command],
-        env: { AUROTRONE_TEST_PROJECTS_TIMINGS: "1", AUROTRONE_TEST_PROJECTS_TIMINGS_PATH: output },
+        env: { MAX_TEST_PROJECTS_TIMINGS: "1", MAX_TEST_PROJECTS_TIMINGS_PATH: output },
       });
       expect(result.code, result.stderr).toBe(0);
       if (command === "bench") {
@@ -285,7 +285,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         validatorOutput: true,
         wrapperArgs: ["--changed", "HEAD"],
         nativeArgs: ["list", "--filesOnly", "--json"],
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       expect(result.stderr).toContain("[gateway:validators] fixture generated");
@@ -300,7 +300,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         report: false,
         nativeArgs: ["list"],
         implicitRun,
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       expect(text(reports.root, "reports/executed.jsonl")).toContain("alpha/one");
@@ -371,7 +371,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
           "--filesOnly",
           "--json",
         ],
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       const files: { file: string }[] = JSON.parse(result.stdout);
@@ -401,7 +401,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         report: false,
         wrapperArgs: ["--changed", "HEAD"],
         nativeArgs: ["list", "--filesOnly", "--json"],
-        env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile, AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_VITEST_INCLUDE_FILE: includeFile, MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       const files: { file: string }[] = JSON.parse(result.stdout);
@@ -418,7 +418,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         entry: "projects",
         report: false,
         nativeArgs: ["list", "unmatched-filter", "--filesOnly", "--json"],
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       expect(JSON.parse(result.stdout)).toEqual([]);
@@ -443,7 +443,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
           "--filesOnly",
           ...(watch ? ["--watch"] : []),
         ],
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(1);
       expect(result.stderr).toContain("Native --project filters require one selected config");
@@ -464,7 +464,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         report: false,
         wrapperArgs: [packaged, ordinary],
         nativeArgs: ["list", "--project", "package-contract", "--filesOnly"],
-        env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(1);
       expect(result.stderr).toContain("Native --project filters require one selected config");
@@ -483,7 +483,7 @@ describe.skipIf(process.platform === "win32")("native multi-invocation report ow
         report: false,
         wrapperArgs: ["test/vitest/vitest.package-contract.config.ts"],
         nativeArgs: ["list", "--filesOnly", "--json"],
-        env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile, AUROTRONE_E2E_SKIP_BUILD: "1" },
+        env: { MAX_VITEST_INCLUDE_FILE: includeFile, MAX_E2E_SKIP_BUILD: "1" },
       });
       expect(result.code, result.stderr).toBe(0);
       const files: { file: string }[] = JSON.parse(result.stdout);

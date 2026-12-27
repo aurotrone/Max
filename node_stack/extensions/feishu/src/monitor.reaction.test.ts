@@ -2,13 +2,13 @@ import { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
-import { hasControlCommand, isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/channel-inbound-debounce";
+import { hasControlCommand, isControlCommandMessage } from "max/plugin-sdk/command-detection";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createNonExitingRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import { createFeishuTestEvent, withFeishuRuntimeDefaults } from "./bot.test-support.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import * as dedup from "./dedup.js";
@@ -57,7 +57,7 @@ vi.mock("./thread-bindings.js", () => ({
 afterEach(async () => {
   try {
     const results = await Promise.allSettled([stopDebounceMonitor?.()]);
-    results.push(...(await Promise.allSettled([closeAurotroneStateDatabaseAsync()])));
+    results.push(...(await Promise.allSettled([closeMaxStateDatabaseAsync()])));
     const errors = results.flatMap((result) =>
       result.status === "rejected" ? [result.reason] : [],
     );
@@ -129,7 +129,7 @@ function monitorParams(): Parameters<typeof monitorSingleAccount>[0] {
           appSecret: "secret_test", // pragma: allowlist secret
         }),
       },
-    } as AurotroneConfig,
+    } as MaxConfig,
     account: {
       accountId: "default",
       enabled: true,
@@ -243,7 +243,7 @@ describe("resolveReactionSyntheticEvent", () => {
     { name: "unavailable bot identity", params: { botOpenId: undefined } },
     {
       name: "disabled notifications",
-      params: { cfg: { channels: { feishu: { reactionNotifications: "off" } } } as AurotroneConfig },
+      params: { cfg: { channels: { feishu: { reactionNotifications: "off" } } } as MaxConfig },
     },
   ])("filters $name", async ({ params }) => {
     const fetchMessage = vi.fn(async () => fetchedMessage());

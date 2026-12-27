@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect } from "vitest";
 import {
   createOperationalRunInstanceRef,
@@ -84,7 +84,7 @@ export function request(
     headers: {
       authorization: `Bearer ${options.token ?? listener.ownerToken}`,
       "content-type": "application/json",
-      ...(options.captureKey ? { "x-aurotrone-cli-capture-key": options.captureKey } : {}),
+      ...(options.captureKey ? { "x-max-cli-capture-key": options.captureKey } : {}),
       ...(options.sessionKey ? { "x-session-key": options.sessionKey } : {}),
       ...(options.connection ? { connection: options.connection } : {}),
     },

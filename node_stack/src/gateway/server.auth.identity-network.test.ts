@@ -49,8 +49,8 @@ test("reuses verified Access identity across a document reload and WebSocket hel
   );
   await withGatewayServer(
     async ({ port }) => {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
       const fetchDocument = globalThis.fetch;
       const transport = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
         if (url === `${accessOrigin}/cdn-cgi/access/get-identity`) {
@@ -77,13 +77,13 @@ test("reuses verified Access identity across a document reload and WebSocket hel
         return response.text();
       };
       try {
-        expect(await document()).toContain("aurotrone-test-control-ui");
+        expect(await document()).toContain("max-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
-        expect(await document()).toContain("aurotrone-test-control-ui");
+        expect(await document()).toContain("max-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
         expect(
-          await document(`/__aurotrone__/session-entry?path=${encodeURIComponent(deepLink)}`),
-        ).toContain("aurotrone-test-control-ui");
+          await document(`/__max__/session-entry?path=${encodeURIComponent(deepLink)}`),
+        ).toContain("max-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
         const socket = await openWs(port, headers);
         try {
@@ -117,8 +117,8 @@ test("keeps a session-only Access guest connected when no named role is configur
   await writeConfigFile({ gateway: { auth, trustedProxies: ["127.0.0.1"] } });
   await withGatewayServer(
     async ({ port }) => {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
       const transport = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
         if (url === `${accessOrigin}/cdn-cgi/access/get-identity`) {
           return identityResponse(oidcIdentity());

@@ -10,7 +10,7 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readMcpFixtureMessage } from "../agents/agent-bundle-mcp-lifecycle.test-support.js";
-import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
+import { resolveMaxPluginToolsForOptions } from "../agents/max-plugin-tools.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import { NODE_MCP_TOOLS_CALL_COMMAND } from "../infra/node-commands.js";
 import { coerceNodeInvokePayload } from "../node-host/invoke-payload.js";
@@ -86,7 +86,7 @@ it("keeps a node MCP inventory above 128 callable through the paired Gateway", a
   const pending = new Set<Promise<void>>();
   const node = await connectGatewayClient({
     url: `ws://127.0.0.1:${port}`,
-    token: process.env.AUROTRONE_GATEWAY_TOKEN,
+    token: process.env.MAX_GATEWAY_TOKEN,
     deviceIdentity: identity,
     role: "node",
     clientName: GATEWAY_CLIENT_NAMES.NODE_HOST,
@@ -108,9 +108,9 @@ it("keeps a node MCP inventory above 128 callable through the paired Gateway", a
     await Promise.all(pending);
     await node.stopAndWait();
   });
-  const env = captureEnv(["AUROTRONE_GATEWAY_URL"]);
+  const env = captureEnv(["MAX_GATEWAY_URL"]);
   onTestFinished(() => env.restore());
-  setTestEnvValue("AUROTRONE_GATEWAY_URL", `ws://127.0.0.1:${port}`);
+  setTestEnvValue("MAX_GATEWAY_URL", `ws://127.0.0.1:${port}`);
 
   const inventory = createNodeHostInventory(null, [], manager.descriptors);
   expect(inventory.pluginTools).toHaveLength(130);
@@ -119,7 +119,7 @@ it("keeps a node MCP inventory above 128 callable through the paired Gateway", a
     listConnectedNodePluginTools().filter((entry) => entry.nodeId === identity.deviceId),
   ).toHaveLength(130);
   const config = { plugins: { enabled: false } };
-  const tools = resolveAurotronePluginToolsForOptions({
+  const tools = resolveMaxPluginToolsForOptions({
     resolvedConfig: config,
     options: { config, workspaceDir: tempDirs.make("node-inventory-"), senderIsOwner: true },
   });

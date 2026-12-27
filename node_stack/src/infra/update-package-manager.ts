@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { filterStringRecord } from "@aurotrone/normalization-core/record-coerce";
+import { filterStringRecord } from "@max/normalization-core/record-coerce";
 import { detectPackageManager } from "./detect-package-manager.js";
 import { readPackageManagerSpec } from "./package-json.js";
 import { applyPathPrepend } from "./path-prepend.js";
@@ -98,7 +98,7 @@ export async function resolveUpdateBuildManager(
     let retained = false;
     let reason: UpdatePackageManagerFailureReason = "pnpm-corepack-missing";
     try {
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-pnpm-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-update-pnpm-"));
       cleanup = async () => {
         await fs.rm(tempRoot, { recursive: true, force: true }).catch(() => {});
       };

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { inspectServiceRuntimeIntent } from "../cli/daemon-cli/status.runtime-intent.js";
 import { formatCliFailureLines } from "../cli/failure-output.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
@@ -38,12 +38,12 @@ import { readStartupMigrationWarning } from "../infra/state-migrations.messages.
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
-import { stateV24Schema } from "../state/aurotrone-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { stateV24Schema } from "../state/max-historical-imports.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
@@ -69,10 +69,10 @@ describe("automatic client credential preparation", () => {
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_PROFILE: "default",
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+      MAX_HOME: root,
+      MAX_PROFILE: "default",
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
     };
     return {
       root,
@@ -87,11 +87,11 @@ describe("automatic client credential preparation", () => {
   }
   it("preserves released macOS shared credentials without using the selected Gateway", async () => {
     const { env, root } = target();
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared));
     fs.copyFileSync(
       new URL(
-        "../../test/fixtures/state-corpus-populated/2026.8.35/state/state/aurotrone.sqlite",
+        "../../test/fixtures/state-corpus-populated/2026.8.35/state/state/max.sqlite",
         import.meta.url,
       ),
       shared,
@@ -110,14 +110,14 @@ describe("automatic client credential preparation", () => {
       );
     }
     fs.writeFileSync(
-      env.AUROTRONE_CONFIG_PATH,
+      env.MAX_CONFIG_PATH,
       JSON.stringify({
         database: { engine: "postgres", postgres: { connection: "postgresql://localhost/test" } },
       }),
     );
     await expect(prepareLegacyMacIdentityCredentials(env, runtime)).rejects.toThrow(/non-SQLite/);
     expect(fs.existsSync(resolveClientCredentialStorePath(env))).toBe(false);
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
+    fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
     await prepareLegacyMacIdentityCredentials(env, runtime);
     using owner = openClientCredentialCustody(env, { inspect: true })!;
     expect(readClientCredentialReceipt(owner.database)).toMatchObject({
@@ -134,7 +134,7 @@ describe("automatic client credential preparation", () => {
 
   it("does not migrate a foreign versioned database as a macOS identity root", async () => {
     const { root, env } = target();
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared));
     {
       using db = new DatabaseSync(shared);
@@ -163,7 +163,7 @@ describe("automatic client credential preparation", () => {
     });
     tokenClock.mockRestore();
     const token = await tokenWrite;
-    const shared = path.join(fixture.root, "state", "aurotrone.sqlite");
+    const shared = path.join(fixture.root, "state", "max.sqlite");
     if (postgresConnection) {
       const config = {
         database: {
@@ -171,20 +171,20 @@ describe("automatic client credential preparation", () => {
           postgres: { connection: postgresConnection, schemaPrefix: "credential_startup" },
         },
       };
-      fs.writeFileSync(fixture.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+      fs.writeFileSync(fixture.env.MAX_CONFIG_PATH, JSON.stringify(config));
       expect(() =>
         withDatabaseEngineSelection(
           {
             effectiveEngines: resolveDatabaseFamilyEngines(config),
             postgres: config.database.postgres,
           },
-          () => withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: fixture.env })),
+          () => withEngineStoreAdmission(() => openMaxStateDatabase({ env: fixture.env })),
         ),
       ).toThrow(/ECONNREFUSED/);
     } else {
-      openAurotroneStateDatabase({ env: fixture.env });
+      openMaxStateDatabase({ env: fixture.env });
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     return {
       ...fixture,
       identity,
@@ -349,7 +349,7 @@ describe("automatic client credential preparation", () => {
     "settles runtime intent before native startup after credential cutover (pin=%s)",
     async (pinned) => {
       const fixture = target();
-      const shared = path.join(fixture.root, "state", "aurotrone.sqlite");
+      const shared = path.join(fixture.root, "state", "max.sqlite");
       const identity = generateStoredDeviceIdentity(123);
       const pin = {
         state_key: "daemon-runtime-pin:" + "a".repeat(64),
@@ -394,11 +394,11 @@ describe("automatic client credential preparation", () => {
         });
       expect((await status()).runtimeIntent.status).toBe("migrationPending");
       await fixture.prepare({ config: {}, prepareRuntimePins: true });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       {
         using database = new DatabaseSync(shared, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_STATE_SCHEMA_VERSION,
+          MAX_STATE_SCHEMA_VERSION,
         );
         expect(database.prepare("PRAGMA integrity_check").get()?.integrity_check).toBe("ok");
       }
@@ -426,9 +426,9 @@ describe("automatic client credential preparation", () => {
     const config = JSON.stringify({
       plugins: { entries: { "memory-core": { hooks: { allowPromptInjection: false } } } },
     });
-    fs.writeFileSync(fixture.env.AUROTRONE_CONFIG_PATH, config);
+    fs.writeFileSync(fixture.env.MAX_CONFIG_PATH, config);
     await fixture.prepare({ prepareRuntimePins: true });
-    expect(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(config);
+    expect(fs.readFileSync(fixture.env.MAX_CONFIG_PATH, "utf8")).toBe(config);
   });
 
   it("refuses native startup when the retired permission conflicts with the current grant", async () => {
@@ -440,11 +440,11 @@ describe("automatic client credential preparation", () => {
         },
       },
     });
-    fs.writeFileSync(fixture.env.AUROTRONE_CONFIG_PATH, config);
+    fs.writeFileSync(fixture.env.MAX_CONFIG_PATH, config);
     await expect(fixture.prepare({ prepareRuntimePins: true })).rejects.toThrow(
       /allowPromptInjection must be a boolean and must agree/,
     );
-    expect(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(config);
+    expect(fs.readFileSync(fixture.env.MAX_CONFIG_PATH, "utf8")).toBe(config);
   });
 
   it("refuses conflicting runtime intent even when credential preparation already completed", async () => {
@@ -465,7 +465,7 @@ describe("automatic client credential preparation", () => {
         db.prepare("SELECT value_json FROM daemon_runtime_pins WHERE state_key = ?").get(key),
       ),
     ).toEqual({ value_json: "target" });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     {
       using database = new DatabaseSync(fixture.shared, { readOnly: true });
       expect(
@@ -480,7 +480,7 @@ describe("automatic client credential preparation", () => {
   it("names the invalid config fields without echoing their values", async () => {
     const fixture = target();
     fs.writeFileSync(
-      fixture.env.AUROTRONE_CONFIG_PATH,
+      fixture.env.MAX_CONFIG_PATH,
       JSON.stringify({ meta: { migrations: { unsupportedMarker: "synthetic-config-value" } } }),
     );
 
@@ -491,12 +491,12 @@ describe("automatic client credential preparation", () => {
     const failure = formatCliFailureLines({
       title: "The CLI command failed.",
       error,
-      argv: ["node", "aurotrone", "doctor"],
+      argv: ["node", "max", "doctor"],
       env: fixture.env,
     }).join("\n");
 
     expect(failure).toContain(
-      `Cannot prepare client credentials with invalid config at ${fixture.env.AUROTRONE_CONFIG_PATH}`,
+      `Cannot prepare client credentials with invalid config at ${fixture.env.MAX_CONFIG_PATH}`,
     );
     expect(failure).toContain("meta.migrations");
     expect(failure).toContain("unsupportedMarker");
@@ -516,7 +516,7 @@ describe("automatic client credential preparation", () => {
       sql.calibrate();
       await fixture.prepare();
       sql.expectIdle();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       sql.clear();
       await fixture.prepare();
       sql.expectIdle();
@@ -529,13 +529,13 @@ describe("automatic client credential preparation", () => {
   it("recovers a rebound fresh bootstrap without changing credentials or another root", async () => {
     const fixture = await bootstrap();
     const other = target();
-    vi.stubEnv("AUROTRONE_STATE_DIR", other.root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", other.env.AUROTRONE_CONFIG_PATH);
+    vi.stubEnv("MAX_STATE_DIR", other.root);
+    vi.stubEnv("MAX_CONFIG_PATH", other.env.MAX_CONFIG_PATH);
     changeRecordedFile(fixture.env, "ino");
     await fixture.prepare();
     await expectCredentials(fixture);
     expect(fs.readdirSync(other.root)).toEqual([]);
-    expect(process.env.AUROTRONE_STATE_DIR).toBe(other.root);
+    expect(process.env.MAX_STATE_DIR).toBe(other.root);
     const bytes = fs.readFileSync(fixture.local);
     await fixture.prepare();
     expect(fs.readFileSync(fixture.local)).toEqual(bytes);
@@ -584,7 +584,7 @@ describe("automatic client credential preparation", () => {
         processNamespace: readGatewayLockProcessNamespace(),
         role: "gateway",
         createdAt: new Date().toISOString(),
-        configPath: fixture.env.AUROTRONE_CONFIG_PATH,
+        configPath: fixture.env.MAX_CONFIG_PATH,
         stateDir: fixture.root,
       },
     });
@@ -614,13 +614,13 @@ describe("automatic client credential preparation", () => {
           const fixture = await bootstrap(
             `postgresql://synthetic@127.0.0.1:${reservation.claim.port}/synthetic`,
           );
-          const config: AurotroneConfig | undefined = recoveryPreview
-            ? JSON.parse(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH, "utf8"))
+          const config: MaxConfig | undefined = recoveryPreview
+            ? JSON.parse(fs.readFileSync(fixture.env.MAX_CONFIG_PATH, "utf8"))
             : undefined;
           if (recoveryPreview) {
-            fs.writeFileSync(fixture.env.AUROTRONE_CONFIG_PATH, '{"update":{"channel":"stable"}}');
+            fs.writeFileSync(fixture.env.MAX_CONFIG_PATH, '{"update":{"channel":"stable"}}');
           }
-          const originalConfig = fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH);
+          const originalConfig = fs.readFileSync(fixture.env.MAX_CONFIG_PATH);
           restoreLegacyBootstrapReceipt(fixture.env);
           if (required) {
             changeRecordedFile(fixture.env, "ino");
@@ -639,9 +639,9 @@ describe("automatic client credential preparation", () => {
             await expectCredentials(fixture);
           }
           expect(fs.readFileSync(fixture.local)).toEqual(before);
-          expect(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH)).toEqual(originalConfig);
+          expect(fs.readFileSync(fixture.env.MAX_CONFIG_PATH)).toEqual(originalConfig);
         },
-        closeAurotroneStateDatabaseAsync,
+        closeMaxStateDatabaseAsync,
         () => (reservation.listener.listening ? reservation.releaseListener() : undefined),
         reservation.claim.release,
       );

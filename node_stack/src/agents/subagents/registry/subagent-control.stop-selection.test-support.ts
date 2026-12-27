@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { tryFastAbortFromMessage } from "../../../auto-reply/reply/abort.js";
@@ -6,7 +6,7 @@ import { buildTestCtx } from "../../../auto-reply/reply/test-ctx.js";
 import { createAcpTestBindingRegistry } from "../../../auto-reply/reply/test-fixtures/acp-runtime.js";
 import { getRuntimeConfig } from "../../../config/config.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   captureExecRequestOwners,
   withExecRequestOwners,
@@ -93,7 +93,7 @@ export function registerQueuedStopControlTests({
 }: {
   addRun: (overrides: SubagentRunRecordOverrides) => Promise<SubagentRunRecord>;
   controllerFor: (sessionKey?: string) => ResolvedSubagentController;
-  cfgWithSessionStore: (storePath: string) => AurotroneConfig;
+  cfgWithSessionStore: (storePath: string) => MaxConfig;
   setSubagentControlDepsForTest: (
     overrides: Partial<typeof import("./subagent-control.runtime.js")>,
   ) => void;

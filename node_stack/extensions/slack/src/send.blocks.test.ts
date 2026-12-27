@@ -1,4 +1,4 @@
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as blocksFallback from "./blocks-fallback.js";
 import { createSlackSendTestClient } from "./blocks.test-helpers.js";

@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { patchSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import {
@@ -204,7 +204,7 @@ async function runChannelProviderLogin(
   const sendReply = commandParams.opts?.onBlockReply;
   if (!sendReply) {
     return {
-      text: `${choice.providerLabel} login needs a live private response path so the code can be shown before it expires. Use the Aurotrone app or a private chat and send \`${formatProviderLoginCommand(choice.command)}\` again.`,
+      text: `${choice.providerLabel} login needs a live private response path so the code can be shown before it expires. Use the Max app or a private chat and send \`${formatProviderLoginCommand(choice.command)}\` again.`,
     };
   }
 

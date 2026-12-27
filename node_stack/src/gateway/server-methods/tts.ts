@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
   validateTtsSpeakParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import {
   assertSecretOwnerAvailable,
   SecretSurfaceUnavailableError,
@@ -34,7 +34,7 @@ import { inferSpeechMimeType } from "./speech-mime.js";
 import type { GatewayRequestHandler, GatewayRequestHandlers } from "./types.js";
 import { assertValidParams } from "./validation.js";
 
-async function resolveTtsGatewayStatusFacts(cfg: AurotroneConfig) {
+async function resolveTtsGatewayStatusFacts(cfg: MaxConfig) {
   const settings = await resolveTtsSettingsSnapshotAsync({
     cfg,
     preparedTtsPreferences: await prepareTtsPreferences(),

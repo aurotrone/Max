@@ -100,7 +100,7 @@ export function acquireLegacyUpdateExecutorParent(params: {
     }
     child = requireUpdateCommandAcquisition(
       store.acquire(
-        `${lease.key}/.aurotrone-update-child-${params.childName}`,
+        `${lease.key}/.max-update-child-${params.childName}`,
         runId,
         { kind: "update" },
         false,

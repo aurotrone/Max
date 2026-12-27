@@ -1,13 +1,13 @@
-# Signal Aurotrone channel
+# Signal Max channel
 
-Official Aurotrone channel plugin for Signal.
+Official Max channel plugin for Signal.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/signal
+max plugins install @max/signal
 ```
 
 ## Docs
 
-See `docs/channels/signal.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/channels/signal`.
+See `docs/channels/signal.md` in the Max repository, or the published docs at `https://docs.max.ai/channels/signal`.

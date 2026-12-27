@@ -109,7 +109,7 @@ const output = run();
 const first = entries();
 console.log(JSON.stringify({ namespace, output, initiallyCached, disabled: process.env.TSX_DISABLE_CACHE, cached: first.length > 0, bunCache: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH,
   executable: process.execPath, nodeCache: process.env.NODE_COMPILE_CACHE, nodeDisabled: process.env.NODE_DISABLE_COMPILE_CACHE ?? null,
-  runtime: process.env.AUROTRONE_VITEST_RUNTIME, fsCache: process.env.AUROTRONE_VITEST_FS_MODULE_CACHE, workerCache: process.env.AUROTRONE_VITEST_WORKER_CACHE, workers: process.env.AUROTRONE_VITEST_MAX_WORKERS }));
+  runtime: process.env.MAX_VITEST_RUNTIME, fsCache: process.env.MAX_VITEST_FS_MODULE_CACHE, workerCache: process.env.MAX_VITEST_WORKER_CACHE, workers: process.env.MAX_VITEST_MAX_WORKERS }));
 `;
     const nodeCache = path.join(root, "node-compile");
     const env = treatment

@@ -1,5 +1,5 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.kernel.js";
 import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
@@ -7,7 +7,7 @@ import { rowToCronJob } from "../cron/store/row-codec.js";
 import type { CronJobReadRow } from "../cron/store/schema.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import type { CronStoredJob } from "../cron/types.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
 
 const LegacyHeartbeatPayloadSchema = z
   .object({
@@ -70,7 +70,7 @@ export async function readDoctorHeartbeatCutoverReceipt(
   env: NodeJS.ProcessEnv,
 ) {
   try {
-    return await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    return await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) =>
         readDefaultProactiveJobReceiptInDatabase(
           db,

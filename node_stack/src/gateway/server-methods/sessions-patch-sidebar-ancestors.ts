@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionsPatchParams } from "../../../packages/gateway-protocol/src/schema/sessions-patch.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isSubagentSessionKey, parseAgentSessionKey } from "../../routing/session-key.js";
 import { SessionMutationAuthorizationChangedError } from "../session-mutation-authorization-error.js";
 import { prepareSessionMutationFacts } from "../session-sharing-preparation.js";
@@ -25,8 +25,8 @@ export function matchesSidebarParent(
 }
 
 export async function prepareSessionPatchSidebarAncestors(params: {
-  cfg: AurotroneConfig;
-  getCurrentConfig: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getCurrentConfig: () => MaxConfig;
   key: string;
   agentId: string;
   ancestors: readonly Ancestor[];

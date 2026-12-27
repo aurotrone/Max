@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import type { ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
 import { makeConfiguredModel as configuredModel } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withStateDirEnv } from "../../test-helpers/state-dir-env.js";
 import { createModelSelectionState } from "./model-selection.js";
 
@@ -42,7 +42,7 @@ test.each([
             },
           },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const entries = configuredModelIds.map((id) => ({
         provider: PROVIDER,
         id,

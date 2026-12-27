@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { root } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord as isPlainObject } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
+import { root } from "max/plugin-sdk/security-runtime";
+import { isRecord as isPlainObject } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveQaArtifactPath } from "../cli-paths.js";
 import {
   getEffectiveQaEvidenceEntries,

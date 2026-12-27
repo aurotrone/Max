@@ -1,19 +1,19 @@
 import {
   getPluginToolMeta,
   projectRuntimeToolInputSchema,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { applyGatewayToolPolicy } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { applyGatewayToolPolicy } from "max/plugin-sdk/agent-harness-tool-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   type JsonSchemaObject,
   validateJsonSchemaValue,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
-import { normalizeOpenAIStrictCompatSchema } from "aurotrone/plugin-sdk/provider-tools";
-import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
+import { normalizeOpenAIStrictCompatSchema } from "max/plugin-sdk/provider-tools";
+import { getRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexDynamicToolsLoading } from "./config.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   isJsonObject,
   type CodexDynamicToolFunctionSpec,
   type CodexDynamicToolSpec,
@@ -34,7 +34,7 @@ export type ProjectedCodexDynamicTool<T extends CodexToolDescriptor> = {
 };
 export type CodexDynamicToolSchemaQuarantine = { tool: string; violations: readonly string[] };
 
-const CODEX_AUROTRONE_DYNAMIC_TOOL_NAMESPACE = "aurotrone";
+const CODEX_MAX_DYNAMIC_TOOL_NAMESPACE = "max";
 const CODEX_DYNAMIC_TOOL_NAME_MAX_CHARS = 128;
 const CODEX_DYNAMIC_TOOL_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/u;
 
@@ -73,7 +73,7 @@ export function createCodexDynamicToolSpecs(params: {
       description: entry.description,
       inputSchema: entry.inputSchema,
     };
-    if (entry.name === "aurotrone" && directToolNames.has(entry.name)) {
+    if (entry.name === "max" && directToolNames.has(entry.name)) {
       specs.push(functionSpec);
       continue;
     }
@@ -88,8 +88,8 @@ export function createCodexDynamicToolSpecs(params: {
     namespaceTools.push({ ...functionSpec, deferLoading: true });
   }
   for (const [name, tools] of [
-    [CODEX_AUROTRONE_DYNAMIC_TOOL_NAMESPACE, namespaceTools],
-    [CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE, directOnlyNamespaceTools],
+    [CODEX_MAX_DYNAMIC_TOOL_NAMESPACE, namespaceTools],
+    [CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE, directOnlyNamespaceTools],
   ] as const) {
     if (tools.length > 0) {
       specs.push({ type: "namespace", name, description: "", tools });
@@ -100,7 +100,7 @@ export function createCodexDynamicToolSpecs(params: {
 
 export function projectCodexDynamicTools<T extends CodexToolDescriptor>(
   tools: readonly T[],
-  gatewayPolicy?: { config?: AurotroneConfig },
+  gatewayPolicy?: { config?: MaxConfig },
 ): {
   tools: ProjectedCodexDynamicTool<T>[];
   quarantinedTools: CodexDynamicToolSchemaQuarantine[];

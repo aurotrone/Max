@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { RequestedModelUnsupportedError } from "acpx/runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AcpRuntimeError,
   type AcpRuntimeEvent,
   type AcpRuntimeTurnResult,
 } from "../runtime-api.js";
-import { AUROTRONE_CODEX_CONFIG_ARG } from "./codex-adapter.js";
+import { MAX_CODEX_CONFIG_ARG } from "./codex-adapter.js";
 import { renderAgentCommand, type AcpxAgentCommand } from "./command-line.js";
-import { AUROTRONE_ACPX_LEASE_ID_ARG, AUROTRONE_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
+import { MAX_ACPX_LEASE_ID_ARG, MAX_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
 import {
   CODEX_ACP_WRAPPER_COMMAND,
   makeEmptySessionStore,
@@ -30,10 +30,10 @@ const CODEX_ACP_COMMAND = "npx @agentclientprotocol/codex-acp@1.11.0";
 const sessionKey = "agent:codex:acp:binding:test";
 const testHandle = { sessionKey, backend: "acpx", runtimeSessionName: sessionKey };
 const ensureInput = { sessionKey, agent: "codex", mode: "persistent" as const };
-const WRAPPER_ROOT = "/tmp/aurotrone/acpx";
+const WRAPPER_ROOT = "/tmp/max/acpx";
 const gatewayOptions = {
-  aurotroneGatewayInstanceId: "gateway-test",
-  aurotroneWrapperRoot: WRAPPER_ROOT,
+  maxGatewayInstanceId: "gateway-test",
+  maxWrapperRoot: WRAPPER_ROOT,
 };
 const closeInput = { handle: testHandle, reason: "user-close" };
 const progress: AcpRuntimeEvent = { type: "text_delta", text: "Progress" };
@@ -82,7 +82,7 @@ function persistentSession(agentCommand = CODEX_ACP_WRAPPER_COMMAND) {
 function leasedRuntime(
   record?: Record<string, unknown>,
   cleanup?: Parameters<typeof makeRuntime>[2],
-  wrapperRoot = "/tmp/aurotrone/acpx",
+  wrapperRoot = "/tmp/max/acpx",
 ) {
   const baseStore = sessionStore(record);
   const leaseStore = makeLeaseStore();
@@ -90,7 +90,7 @@ function leasedRuntime(
     ...makeLeasedRuntime(
       baseStore,
       leaseStore,
-      cleanup?.aurotroneProcessCleanup,
+      cleanup?.maxProcessCleanup,
       `node "${path.join(wrapperRoot, "codex-acp-wrapper.mjs")}"`,
       wrapperRoot,
     ),
@@ -107,19 +107,19 @@ function mockTurn(
 }
 
 function commandForLease(leaseId: string, gateway = "gateway-test") {
-  return `${CODEX_ACP_WRAPPER_COMMAND} ${AUROTRONE_ACPX_LEASE_ID_ARG} ${leaseId} ${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} ${gateway}`;
+  return `${CODEX_ACP_WRAPPER_COMMAND} ${MAX_ACPX_LEASE_ID_ARG} ${leaseId} ${MAX_GATEWAY_INSTANCE_ID_ARG} ${gateway}`;
 }
 
 async function diagnosticRuntime(message: string) {
-  const wrapperRoot = tempDirs.make("aurotrone-acpx-runtime-");
+  const wrapperRoot = tempDirs.make("max-acpx-runtime-");
   await fs.writeFile(path.join(wrapperRoot, "codex-acp-wrapper.stderr.diagnostic.log"), message);
   return makeRuntime(
     sessionStore({
       acpxRecordId: sessionKey,
       agentCommand: CODEX_ACP_WRAPPER_COMMAND,
-      aurotroneLeaseId: "diagnostic",
+      maxLeaseId: "diagnostic",
     }),
-    { aurotroneWrapperRoot: wrapperRoot },
+    { maxWrapperRoot: wrapperRoot },
   );
 }
 
@@ -245,7 +245,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
   it("strips the Bedrock prefix for a portable Claude wrapper command", async () => {
     const { runtime, ensure } = makeAgentRuntime(
       "claude",
-      'Node.EXE "C:/aurotrone/acpx/claude-agent-acp-wrapper.mjs"',
+      'Node.EXE "C:/max/acpx/claude-agent-acp-wrapper.mjs"',
     );
     await runtime.ensureSession({
       ...ensureInput,
@@ -275,7 +275,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
   ])(
     "reports a redacted, UTF-16-safe initialization diagnostic ($forbidden)",
     async ({ stderr, expected, forbidden }) => {
-      const wrapperRoot = tempDirs.make("aurotrone-acpx-runtime-");
+      const wrapperRoot = tempDirs.make("max-acpx-runtime-");
       const { runtime, delegate, leaseStore } = leasedRuntime(undefined, undefined, wrapperRoot);
       vi.spyOn(delegate, "ensureSession").mockImplementation(async () => {
         await observeLaunch(runtime, { sessionKey });
@@ -420,8 +420,8 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     if (!Array.isArray(argv)) {
       throw new Error("Expected persisted ACP argv");
     }
-    expect(argv).toContain(AUROTRONE_CODEX_CONFIG_ARG);
-    const config: unknown = argv[argv.indexOf(AUROTRONE_CODEX_CONFIG_ARG) + 1];
+    expect(argv).toContain(MAX_CODEX_CONFIG_ARG);
+    const config: unknown = argv[argv.indexOf(MAX_CODEX_CONFIG_ARG) + 1];
     if (typeof config !== "string") {
       throw new Error("Expected a Codex startup config argument");
     }
@@ -434,7 +434,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       input: { thinking: "max", thinkingExplicit: false },
       forwarded: {},
       field: "appliedThinking" as const,
-      command: "env AUROTRONE_HIDE_BANNER=1 codex-acp",
+      command: "env MAX_HIDE_BANNER=1 codex-acp",
     },
     {
       name: "unsupported model while retaining thinking",
@@ -518,7 +518,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     await runtime.ensureSession(ensureInput);
     const saved = await baseStore.load(sessionKey);
     expect(saved?.agentCommand).not.toBe(foreign);
-    expect(saved?.agentCommand).toContain(`${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} gateway-test`);
+    expect(saved?.agentCommand).toContain(`${MAX_GATEWAY_INSTANCE_ID_ARG} gateway-test`);
     expect(saved?.pid).toBe(888);
     expect(leaseStore.leases.size).toBe(1);
   });
@@ -651,14 +651,14 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     });
     await runtime.ensureSession(ensureInput);
     const saved = (await baseStore.load(sessionKey))!;
-    expect(saved.agentCommand).toContain(AUROTRONE_ACPX_LEASE_ID_ARG);
-    expect(saved.agentCommand).toContain(AUROTRONE_GATEWAY_INSTANCE_ID_ARG);
+    expect(saved.agentCommand).toContain(MAX_ACPX_LEASE_ID_ARG);
+    expect(saved.agentCommand).toContain(MAX_GATEWAY_INSTANCE_ID_ARG);
     expect(saved.pid).toBeUndefined();
     expect(leaseStore.leases.size).toBe(0);
     await observeLaunch(runtime, { sessionKey, command: String(saved.agentCommand), pid: 888 });
     await wrappedStore.save({ ...saved, pid: 888 });
     expect(Array.from(leaseStore.leases.values())).toEqual([
-      expect.objectContaining({ leaseId: saved.aurotroneLeaseId, rootPid: 888 }),
+      expect.objectContaining({ leaseId: saved.maxLeaseId, rootPid: 888 }),
     ]);
   });
 
@@ -666,7 +666,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     const command = commandForLease("abandoned");
     const { runtime, delegate, leaseStore } = closingRuntime(
       savedSession({ agentCommand: command }),
-      { aurotroneProcessCleanup: { listProcesses: async () => [] } },
+      { maxProcessCleanup: { listProcesses: async () => [] } },
     );
     await observeLaunch(runtime, { sessionKey, command });
     const result = createDeferred<{ status: "cancelled" }>();
@@ -727,7 +727,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       const { runtime, leaseStore } = closingRuntime(
         savedSession({ agentCommand: commandForLease("close-list"), pid: 777 }),
         {
-          aurotroneProcessCleanup: {
+          maxProcessCleanup: {
             listProcesses,
             ...(evidence === "windows" ? { platform: "win32" as const } : {}),
           },
@@ -748,11 +748,11 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       {
         acpxRecordId: sessionKey,
         agentCommand: CODEX_ACP_WRAPPER_COMMAND,
-        aurotroneLeaseId: "old",
+        maxLeaseId: "old",
         pid: 940,
       },
       {
-        aurotroneProcessCleanup: {
+        maxProcessCleanup: {
           listProcesses: async () => [
             { pid: 930, ppid: 1, command: commandForLease("old") },
             { pid: 940, ppid: 1, command: commandForLease("current") },
@@ -781,7 +781,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     [
       "reused lease",
       commandForLease("other-lease"),
-      { aurotroneGatewayInstanceId: "gateway-test", aurotroneLeaseId: "lease-record" },
+      { maxGatewayInstanceId: "gateway-test", maxLeaseId: "lease-record" },
     ],
   ] as const)("validates fallback close ownership for %s", async (_name, command, metadata) => {
     const killProcess = vi.fn();
@@ -794,7 +794,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       }),
       gatewayOptions,
       {
-        aurotroneProcessCleanup: {
+        maxProcessCleanup: {
           listProcesses: async () => [
             { pid: 920, ppid: 1, command },
             { pid: 921, ppid: 920, command: "node child.js" },

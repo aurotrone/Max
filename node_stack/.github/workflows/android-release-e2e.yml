@@ -108,7 +108,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.target_sha }}
-          path: .aurotrone/tmp/candidate-gateway
+          path: .max/tmp/candidate-gateway
           persist-credentials: false
 
       - name: Checkout frozen stable client source
@@ -117,18 +117,18 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.client_release_tag }}
           fetch-tags: false
-          path: .aurotrone/tmp/stable-client
+          path: .max/tmp/stable-client
           persist-credentials: false
 
       - name: Verify checked-out stable client
         if: inputs.client_sha != ''
-        run: test "$(git -C .aurotrone/tmp/stable-client rev-parse HEAD)" = "$CLIENT_SHA"
+        run: test "$(git -C .max/tmp/stable-client rev-parse HEAD)" = "$CLIENT_SHA"
 
       - name: Build qualification harness and prepare stable client dependencies
         if: inputs.client_sha != ''
         run: |
           pnpm build:runtime
-          pnpm --dir .aurotrone/tmp/stable-client install --frozen-lockfile
+          pnpm --dir .max/tmp/stable-client install --frozen-lockfile
 
       - name: Prepare stable Gateway selection
         if: inputs.client_sha == ''
@@ -146,14 +146,14 @@ jobs:
 
       - name: Qualify phone and controlled Wear boundary
         env:
-          AUROTRONE_GRADLE_JAVA_HOME: ${{ steps.android-toolchain.outputs.gradle-java-home }}
+          MAX_GRADLE_JAVA_HOME: ${{ steps.android-toolchain.outputs.gradle-java-home }}
         run: |
           client_args=()
           if [[ -n "$CLIENT_SHA" ]]; then
-            client_args=(--client-root "$GITHUB_WORKSPACE/.aurotrone/tmp/stable-client" --client-sha "$CLIENT_SHA" --client-release-tag "$CLIENT_RELEASE_TAG")
+            client_args=(--client-root "$GITHUB_WORKSPACE/.max/tmp/stable-client" --client-sha "$CLIENT_SHA" --client-release-tag "$CLIENT_RELEASE_TAG")
             client_args+=(--harness-sha "$GITHUB_SHA")
             if [[ "$TARGET_SHA" != "$GITHUB_SHA" ]]; then
-              client_args+=(--candidate-root "$GITHUB_WORKSPACE/.aurotrone/tmp/candidate-gateway")
+              client_args+=(--candidate-root "$GITHUB_WORKSPACE/.max/tmp/candidate-gateway")
             fi
           fi
           pnpm android:release:validate -- \

@@ -6,7 +6,7 @@ import { createSandboxFsBridge } from "../../agents/sandbox/fs-bridge.js";
 import { createPreprovisionedSshSandboxBackend } from "../../agents/sandbox/ssh-backend.js";
 import type { SandboxConfig, SandboxContext } from "../../agents/sandbox/types.js";
 import { resolveSessionSkillResourceMounts } from "../../agents/session-placement-skill-resources.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { workerInferencePlacement } from "./inference-placement.js";
 import { createNodeSandboxBackend } from "./node-sandbox-backend.js";
 import type { WorkerSessionPlacementRecord } from "./placement-record.js";
@@ -56,7 +56,7 @@ function requireRemoteWorkspaceDir(value: string, nodeCarrier: boolean): string 
 }
 
 export async function createPlacementSandbox(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   environments: PlacementSandboxEnvironmentService;
   workspaceDir: string;
   placement: ActivePlacement;
@@ -161,12 +161,12 @@ export async function createPlacementSandbox(params: {
     if (workerInferencePlacement(environment) === "worker") {
       throw new Error(
         params.config?.cloudWorkers?.requiredProfile === environment.profileId
-          ? `This session was placed with worker-local inference, which Aurotrone sessions no longer support. After an operator switches required profile "${environment.profileId}" to Gateway inference, stop the cloud device from the placement chip and send your message again.`
-          : "This session was placed with worker-local inference, which Aurotrone sessions no longer support. Stop the cloud device from the placement chip, then dispatch the session to another cloud device or run it on the Gateway.",
+          ? `This session was placed with worker-local inference, which Max sessions no longer support. After an operator switches required profile "${environment.profileId}" to Gateway inference, stop the cloud device from the placement chip and send your message again.`
+          : "This session was placed with worker-local inference, which Max sessions no longer support. Stop the cloud device from the placement chip, then dispatch the session to another cloud device or run it on the Gateway.",
       );
     }
     if (!path.posix.isAbsolute(remoteWorkspaceDir)) {
-      throw new Error("Aurotrone sessions on a device need a POSIX managed workspace");
+      throw new Error("Max sessions on a device need a POSIX managed workspace");
     }
     const assertRuntimeCurrent = () => {
       params.assertCurrent?.();

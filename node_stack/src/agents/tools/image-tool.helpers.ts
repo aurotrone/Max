@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isMinimaxVlmProvider } from "../minimax-vlm.js";
 import { findModelInCatalog, modelSupportsVision } from "../model-catalog-lookup.js";
 import type { ModelRef } from "../model-ref-shared.js";
@@ -14,14 +14,14 @@ import {
 
 export type ImageModelConfig = ToolModelConfig;
 
-export function coerceImageModelConfig(cfg?: AurotroneConfig): ImageModelConfig {
+export function coerceImageModelConfig(cfg?: MaxConfig): ImageModelConfig {
   return coerceToolModelConfig(cfg?.agents?.defaults?.imageModel);
 }
 
 export { resolveConfiguredImageModelRefs } from "../image-model-config.js";
 
 export function resolveProviderVisionModelFromConfig(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
 }): string | null {
   if (isMinimaxVlmProvider(params.provider)) {
@@ -41,7 +41,7 @@ export function resolveProviderVisionModelFromConfig(params: {
 }
 
 export function resolveCatalogVisionDefaultModel(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   preparedModelRuntime: PreparedModelRuntimeSnapshot | undefined,
 ): ModelRef | undefined {
   const primary = resolveDefaultModelRef(cfg);

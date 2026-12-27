@@ -6,7 +6,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "../helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it.skipIf(process.platform === "win32")(
   "starts the Gateway and runs a turn under a group-writable HOME",
@@ -26,7 +26,7 @@ it.skipIf(process.platform === "win32")(
         });
       },
     });
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-unsafe-home",
       config: createOpenAiResponsesModelConfig({
         baseUrl: model.baseUrl,
@@ -37,9 +37,9 @@ it.skipIf(process.platform === "win32")(
       }),
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         NO_PROXY: "127.0.0.1,localhost",
         no_proxy: "127.0.0.1,localhost",
       },

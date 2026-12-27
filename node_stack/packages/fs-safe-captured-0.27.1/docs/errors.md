@@ -16,7 +16,7 @@ as `\\uXXXX` sequences. This keeps attacker-controlled names on one log line;
 the escaped message is for diagnosis, not for reconstructing the original path.
 
 ```ts
-import { FsSafeError, type FsSafeErrorCode } from "@aurotrone/fs-safe";
+import { FsSafeError, type FsSafeErrorCode } from "@max/fs-safe";
 ```
 
 ## Shape
@@ -184,7 +184,7 @@ Preview symlinks report `symlink`, preview or descriptor non-files report
 ## Branching
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe";
+import { FsSafeError } from "@max/fs-safe";
 
 try {
   await fs.write("../escape.txt", "x");
@@ -220,7 +220,7 @@ an exhaustive switch with a `never` assertion instead of a general `default`.
 Some failures bubble up as native Node errors (e.g. `EACCES`, `EPERM`, `EISDIR`, `EBUSY`) when they don't map cleanly to a library code. Inspect both:
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe";
+import { FsSafeError } from "@max/fs-safe";
 
 try {
   await op();
@@ -285,8 +285,8 @@ Two reasons it isn't a richer hierarchy of subclasses:
 
 ## Unsupported no-replace moves
 
-`isNoReplaceUnsupported(error)` is exported from `@aurotrone/fs-safe` and
-`@aurotrone/fs-safe/errors`. It recognizes a `helper-unavailable` `FsSafeError`
+`isNoReplaceUnsupported(error)` is exported from `@max/fs-safe` and
+`@max/fs-safe/errors`. It recognizes a `helper-unavailable` `FsSafeError`
 with `details.capability === "rename-noreplace"`. This includes strict native
 publication refusals and a Root file move whose link fallback is also unavailable
 (`details.fallback === "link-unlink"`, `details.fallbackCapability === "linkat"`).

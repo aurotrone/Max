@@ -8,7 +8,7 @@ import { createControlUiE2eContextOptions } from "./control-ui-e2e-suite.test-su
 
 const suite = createChatFlowE2eSuite();
 function createArtifactDir() {
-  const root = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+  const root = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
   return root ? createControlUiE2eArtifactDir("chat-flow.clipboard", root) : undefined;
 }
 
@@ -271,7 +271,7 @@ suite.define(() => {
         } else if (dismissal === "replacement") {
           await selectBubbleText(bubble);
         } else if (dismissal === "navigation") {
-          const sidebar = page.locator("aurotrone-app-sidebar");
+          const sidebar = page.locator("max-app-sidebar");
           await sidebar.locator(".sidebar-identity-card").click();
           await sidebar.locator('.sidebar-identity-menu [data-value="command:usage"]').click();
           await expect.poll(() => new URL(page.url()).pathname).toBe("/usage");
@@ -373,7 +373,7 @@ suite.define(() => {
             historyMessages: texts.map((text, position) =>
               textMessage(role, text, {
                 timestamp: position + 1,
-                __aurotrone:
+                __max:
                   role === "user"
                     ? {
                         senderId: "peer",

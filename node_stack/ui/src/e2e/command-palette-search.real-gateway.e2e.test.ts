@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import type { SessionsSearchResult } from "../../../packages/gateway-protocol/src/index.js";
@@ -14,13 +14,13 @@ import {
   appendTranscriptMessages,
   createSessionEntryWithTranscript,
 } from "../../../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { captureEnv, setTestEnvValue } from "../../../src/test-utils/env.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import type { SessionsListResult } from "../api/types.ts";
@@ -53,8 +53,8 @@ const scope = {
   excludeSystem: true,
   excludeDock: true,
 };
-const captureEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-let instance: AurotroneTestInstance | undefined;
+const captureEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
+let instance: MaxTestInstance | undefined;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 
 type RpcObservation = {
@@ -75,7 +75,7 @@ type RpcObservation = {
   archivedTranscriptsExcluded?: number;
 };
 
-async function seedSessions(owner: AurotroneTestInstance, config: AurotroneConfig) {
+async function seedSessions(owner: MaxTestInstance, config: MaxConfig) {
   const profile = ensureGatewayOwnerProfile("Synthetic Search Viewer", { env: owner.env });
   const now = Date.now();
   const recent = Array.from({ length: recentSessionCount }, (_, index) => ({
@@ -177,9 +177,9 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: "command-palette-search",
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
     });
     instance = owner;
     const proxyEnv = captureEnv(["NO_PROXY", "no_proxy"]);
@@ -197,7 +197,7 @@ const suite = createControlUiE2eSuite({
     }
     try {
       await mkdir(owner.state.workspaceDir, { recursive: true });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           port: owner.port,
           auth: { mode: "token", token: owner.gatewayToken },
@@ -613,7 +613,7 @@ suite.define(() => {
           await results.getByRole("option").filter({ hasText: targetLabel }).click();
           await input.waitFor({ state: "hidden" });
           const activePane = () =>
-            page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])");
+            page.locator("max-chat-pane.chat-pane-cache__pane--active:not([inert])");
           await expect
             .poll(() =>
               activePane().evaluate(
@@ -657,7 +657,7 @@ suite.define(() => {
           await results.getByRole("option").filter({ hasText: targetLabel }).click();
           await input.waitFor({ state: "hidden" });
           const pane = page.locator(
-            "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
+            "max-chat-pane.chat-pane-cache__pane--active:not([inert])",
           );
           await expect
             .poll(() =>

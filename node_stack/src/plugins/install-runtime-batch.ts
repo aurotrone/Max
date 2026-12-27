@@ -1,9 +1,9 @@
 import fs from "node:fs";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import type { ConfigReplaceResult } from "../config/mutate.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import { hashStableJson } from "./installed-plugin-index-hash.js";
 import { resolveInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import type { InstalledPluginIndexWriteReceipt } from "./installed-plugin-index-store-write.js";
@@ -72,7 +72,7 @@ export class PluginInstallRuntimeBatch {
   private databasePath?: string;
 
   constructor(
-    private readonly options: Pick<AurotroneStateDatabaseOptions, "env" | "path" | "database">,
+    private readonly options: Pick<MaxStateDatabaseOptions, "env" | "path" | "database">,
     private readonly reload: PluginInstallBatchReload,
   ) {}
 
@@ -274,7 +274,7 @@ export class PluginInstallRuntimeBatch {
           (application
             ? `Gateway generation ${application.generation} was applied, but source cleanup failed. `
             : "Runtime activation was not confirmed. ") +
-          `Fix the reported issue, then run aurotrone plugins reload <plugin-id> for each affected plugin. ${formatErrorMessage(error)}`,
+          `Fix the reported issue, then run max plugins reload <plugin-id> for each affected plugin. ${formatErrorMessage(error)}`,
         { cause: error },
       );
     } finally {

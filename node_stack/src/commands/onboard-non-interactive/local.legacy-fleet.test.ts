@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { upsertAuthProfileAsync } from "../../agents/auth-profiles/profiles.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../../agents/auth-profiles/store-runtime.js";
 import { readConfigFileSnapshot, resetConfigRuntimeState } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { runDoctorConfigPreflight } from "../doctor-config-preflight.js";
 import { applyOnboardingPrimaryModel } from "../onboard-agent-target.js";
@@ -31,7 +31,7 @@ vi.mock("./local/auth-choice.js", () => ({
 
 import { runNonInteractiveSetup } from "../onboard-non-interactive.js";
 
-function expectFleet(agents: AurotroneConfig["agents"], entries: unknown) {
+function expectFleet(agents: MaxConfig["agents"], entries: unknown) {
   expect(agents?.entries).toEqual(entries);
   expect(agents).not.toHaveProperty("list");
   expect(agents?.ownership).toBe("explicit");
@@ -40,8 +40,8 @@ function expectFleet(agents: AurotroneConfig["agents"], entries: unknown) {
 
 afterEach(async () => {
   vi.resetAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   resetConfigRuntimeState();
 });
@@ -52,8 +52,8 @@ describe("local setup fleet owner persistence", () => {
     async (include) => {
       await withTempHome(async (rawHome) => {
         const home = await fs.realpath(rawHome);
-        const stateDir = path.join(home, ".aurotrone");
-        const configPath = path.join(stateDir, "aurotrone.json");
+        const stateDir = path.join(home, ".max");
+        const configPath = path.join(stateDir, "max.json");
         const includePath = path.join(stateDir, "roster.json");
         const read = (file = configPath) => fs.readFile(file, "utf8");
         const write = (value: unknown, file = configPath) =>
@@ -159,8 +159,8 @@ describe("local setup fleet owner persistence", () => {
             runtime,
             expect.objectContaining({ agentId: "beta", skipBootstrap: true }),
           );
-          await closeAurotroneAgentDatabasesAsync(stateDir);
-          closeAurotroneAgentDatabasesForTest(stateDir);
+          await closeMaxAgentDatabasesAsync(stateDir);
+          closeMaxAgentDatabasesForTest(stateDir);
           await closeStateDatabaseForTest();
           resetConfigRuntimeState();
           const reopened = await readConfigFileSnapshot();

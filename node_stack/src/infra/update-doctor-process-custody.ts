@@ -76,7 +76,7 @@ export async function retainUpdateDoctorProcesses(
     ownedByDoctor = true;
     raw = JSON.stringify({
       nonce: randomUUID(),
-      runId: process.env.AUROTRONE_UPDATE_RUN_ID ?? "",
+      runId: process.env.MAX_UPDATE_RUN_ID ?? "",
       pid: 0,
       slots: [],
     });
@@ -113,8 +113,8 @@ export async function retainUpdateDoctorProcesses(
   writeReceipt(file, receipt);
   let root: string | null | undefined;
   if (!receipt.namespace) {
-    const { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
-    root = await resolveAurotronePackageRoot({
+    const { resolveMaxPackageRoot } = await import("./max-root.js");
+    root = await resolveMaxPackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
@@ -341,8 +341,8 @@ export async function createUpdateDoctorProcessCustody(
         ]),
       ];
       const message = settled
-        ? "Doctor did not finish normally, but every tracked process group stopped. Preserving migrated state; run `aurotrone update repair` to finish deferred maintenance."
-        : `Doctor processes remain unsettled, data-at-risk. PIDs/process groups: ${pids.join(", ") || "unavailable"}; ${!receipt ? "custody receipt unavailable" : (groups.reason ?? (pending > 0 ? `${pending} spawn reservations lack a process identity` : "process extinction could not be proven"))}. Keep the Gateway stopped and preserve ${descriptor.path}; stop those processes, then run \`aurotrone update repair\` to settle custody.`;
+        ? "Doctor did not finish normally, but every tracked process group stopped. Preserving migrated state; run `max update repair` to finish deferred maintenance."
+        : `Doctor processes remain unsettled, data-at-risk. PIDs/process groups: ${pids.join(", ") || "unavailable"}; ${!receipt ? "custody receipt unavailable" : (groups.reason ?? (pending > 0 ? `${pending} spawn reservations lack a process identity` : "process extinction could not be proven"))}. Keep the Gateway stopped and preserve ${descriptor.path}; stop those processes, then run \`max update repair\` to settle custody.`;
       return {
         ...step,
         ...(settled
@@ -350,7 +350,7 @@ export async function createUpdateDoctorProcessCustody(
           : {
               stderrTail: message,
               failureFacts: [
-                { check: "aurotrone doctor", code: "doctor-processes-unsettled", message },
+                { check: "max doctor", code: "doctor-processes-unsettled", message },
               ],
             }),
       };

@@ -131,7 +131,7 @@ suite.define(() => {
                 .count(),
             ).toBe(1);
           }
-          if (process.env.AUROTRONE_PROVIDER_PRESENTATION_CAPTURE === "1") {
+          if (process.env.MAX_PROVIDER_PRESENTATION_CAPTURE === "1") {
             await writeFile(
               path.join(suite.artifactDir, "provider-settings-" + stage + ".png"),
               await page.screenshot({ fullPage: true, animations: "disabled" }),
@@ -148,7 +148,7 @@ suite.define(() => {
           expect(await option.getAttribute("data-chat-model-option")).toBe(
             customProvider + "/model-0",
           );
-          if (process.env.AUROTRONE_PROVIDER_PRESENTATION_CAPTURE === "1") {
+          if (process.env.MAX_PROVIDER_PRESENTATION_CAPTURE === "1") {
             await writeFile(
               path.join(suite.artifactDir, "provider-picker-" + stage + ".png"),
               await page.screenshot({ fullPage: true, animations: "disabled" }),

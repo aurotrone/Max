@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { parseQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { extractToolPayload } from "aurotrone/plugin-sdk/tool-payload";
+import { parseQaTarget } from "max/plugin-sdk/qa-channel-protocol";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { extractToolPayload } from "max/plugin-sdk/tool-payload";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import {

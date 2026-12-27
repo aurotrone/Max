@@ -1,7 +1,7 @@
 import {
   normalizeArrayBackedTrimmedStringList,
   normalizeTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,

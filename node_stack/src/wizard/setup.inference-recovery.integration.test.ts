@@ -14,16 +14,16 @@ import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { readConfigFileSnapshot, validateConfigObjectRaw } from "../config/config.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "../system-agent/inference-route.js";
 import { commitSetupInferenceActivation } from "../system-agent/setup-inference-transition.js";
 import type { verifySetupInferenceConfig } from "../system-agent/setup-inference-turn.js";
 import { createSystemAgentVerifiedInferenceBinding } from "../system-agent/verified-inference.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { offerLiveModelVerification } from "./setup.inference-verification.js";
 import { createSetupMigrationStage } from "./setup.migration-stage.js";
 import {
@@ -37,7 +37,7 @@ vi.mock("../system-agent/setup-inference.js", () => ({ verifySetupInferenceConfi
 vi.mock("../system-agent/setup-inference-turn.js", () => ({
   revalidateStableSetupInferenceOwner: async () => {},
 }));
-let state: AurotroneTestState;
+let state: MaxTestState;
 let stage: Awaited<ReturnType<typeof createSetupMigrationStage>> | undefined;
 afterEach(async () => {
   await stage?.cleanup();
@@ -49,7 +49,7 @@ afterEach(async () => {
 const apiKey = (key: string) => ({ type: "api_key" as const, provider: "example", key });
 function rejectActivation(
   configTarget: Parameters<typeof commitSetupInferenceActivation>[0]["configTarget"],
-  config: AurotroneConfig,
+  config: MaxConfig,
   failure: Error,
 ) {
   return commitSetupInferenceActivation({
@@ -69,7 +69,7 @@ it.each([
 ])(
   "wizard activation uses its $target target (credential changed=$changed, runtime defaults=$runtimeDefaults)",
   async ({ target, changed, runtimeDefaults }) => {
-    state = await createAurotroneTestState({ label: "wizard-promotion-recovery" });
+    state = await createMaxTestState({ label: "wizard-promotion-recovery" });
     let agentDir = state.agentDir("main");
     const validated = validateConfigObjectRaw({
       ...providerConfig("example", {
@@ -84,7 +84,7 @@ it.each([
         defaults: {
           workspace: state.workspaceDir,
           model: "example/fixture@example:working",
-          models: { "example/fixture": { agentRuntime: { id: "aurotrone" } } },
+          models: { "example/fixture": { agentRuntime: { id: "max" } } },
         },
       },
     });
@@ -171,7 +171,7 @@ it.each([
           executionRoute: { ...route, agentDir },
           auth: {
             authProfileId: "example:pending",
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             modelId: "fixture",
             modelApi: "openai-completions",
             authFingerprint: fingerprintResolvedProviderAuth(auth),
@@ -237,7 +237,7 @@ it.each([
 );
 
 it("changing a saved model's input preserves inherited provider settings on disk", async () => {
-  state = await createAurotroneTestState({ label: "wizard-model-input" });
+  state = await createMaxTestState({ label: "wizard-model-input" });
   const selected = modelDefinition("selected", { input: ["text", "image"] });
   const peer = modelDefinition("peer");
   await state.writeConfig(
@@ -259,7 +259,7 @@ it("changing a saved model's input preserves inherited provider settings on disk
 });
 
 it("wizard recovery restores serialized model defaults after provider canonicalization", async () => {
-  state = await createAurotroneTestState({ label: "wizard-serialized-recovery" });
+  state = await createMaxTestState({ label: "wizard-serialized-recovery" });
   const provider = {
     baseUrl: "https://fixture.invalid/v1",
     api: "openai-completions" as const,
@@ -293,8 +293,8 @@ it("wizard recovery restores serialized model defaults after provider canonicali
 });
 
 it("wizard recovery restores a size-dropping provider write", async () => {
-  state = await createAurotroneTestState({ label: "wizard-size-drop-recovery" });
-  const before: AurotroneConfig = { gateway: { mode: "local" } };
+  state = await createMaxTestState({ label: "wizard-size-drop-recovery" });
+  const before: MaxConfig = { gateway: { mode: "local" } };
   await state.writeConfig(before);
   const candidate = {
     ...before,
@@ -325,8 +325,8 @@ it.each([
 ])(
   "wizard recovery preserves concurrent ownership (pending=$pending, superseded=$superseded)",
   async ({ pending, superseded }) => {
-    state = await createAurotroneTestState({ label: "wizard-concurrent-recovery" });
-    const base: AurotroneConfig = providerConfig("example", {
+    state = await createMaxTestState({ label: "wizard-concurrent-recovery" });
+    const base: MaxConfig = providerConfig("example", {
       baseUrl: "https://working.invalid/v1",
       api: "openai-completions",
     });
@@ -367,9 +367,9 @@ it.each([
 );
 
 it("wizard precondition rejection preserves an intervening writer of the same candidate", async () => {
-  state = await createAurotroneTestState({ label: "wizard-write-refusal" });
-  const base: AurotroneConfig = { gateway: { mode: "local", port: 18789 } };
-  const candidate: AurotroneConfig = { gateway: { mode: "local", port: 18790 } };
+  state = await createMaxTestState({ label: "wizard-write-refusal" });
+  const base: MaxConfig = { gateway: { mode: "local", port: 18789 } };
+  const candidate: MaxConfig = { gateway: { mode: "local", port: 18790 } };
   await state.writeConfig(base);
   const refusal = new Error("config write precondition refused");
   const target = createWizardInferenceConfigTarget(async (config, options) => {

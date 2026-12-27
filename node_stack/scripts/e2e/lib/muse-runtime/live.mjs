@@ -70,7 +70,7 @@ try {
   const replaced = await harness.turn(recallPrompt);
   assert.ok(
     replaced.text.includes(token),
-    "A replacement Muse session must receive the retained Aurotrone conversation",
+    "A replacement Muse session must receive the retained Max conversation",
   );
   console.log("Muse recalled the conversation in a replacement native session.");
 
@@ -89,7 +89,7 @@ try {
   );
   assert.ok(
     shell.approvals.length > 0,
-    "Native Muse shell execution must request an Aurotrone approval",
+    "Native Muse shell execution must request an Max approval",
   );
   assert.ok(
     shell.approvals.some((approval) => approval.request?.title === "Muse: bash"),
@@ -116,13 +116,13 @@ try {
     `Use your native shell tool to execute exactly this command once: printf denied > ${quote(deniedFile)}\nRequest approval when required and wait for it. Do not use file-editing tools or any other command. Then reply briefly.`,
     { decision: "deny", expectError: true },
   );
-  assert.ok(denied.approvals.length > 0, "The denied command must request an Aurotrone approval");
+  assert.ok(denied.approvals.length > 0, "The denied command must request an Max approval");
   await assert.rejects(
     access(deniedFile),
     { code: "ENOENT" },
     "A denied native shell command must not run",
   );
-  console.log("Muse respected an Aurotrone deny: the command did not run.");
+  console.log("Muse respected an Max deny: the command did not run.");
 
   stage = "cancellation after approval";
   const lateFile = path.join(fixture, "late.txt");
@@ -137,7 +137,7 @@ try {
         }, 3000),
     },
   );
-  assert.ok(cancelled.approvals.length > 0, "The long command must request an Aurotrone approval");
+  assert.ok(cancelled.approvals.length > 0, "The long command must request an Max approval");
   assert.notEqual(cancelled.wait.status, "ok", "The aborted run must not report success");
   await delay(25_000);
   await assert.rejects(

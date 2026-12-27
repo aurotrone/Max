@@ -1,4 +1,4 @@
-import { GatewayErrorDetailCodes } from "@aurotrone/gateway-protocol/gateway-error-details";
+import { GatewayErrorDetailCodes } from "@max/gateway-protocol/gateway-error-details";
 import { createComponent, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../test/helpers/promise.js";
@@ -46,7 +46,7 @@ function gatewayContext(request: unknown) {
   return {
     gateway: {
       snapshot: { client: { request }, phase: "connected", hello: null },
-      connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
+      connection: { gatewayUrl: "ws://gateway.example:8443/max" },
     },
   };
 }
@@ -117,7 +117,7 @@ describe("mcp-app-view localization", () => {
             phase: "connected",
             hello: gatewayHelloForMethods(["mcp.app.view"]),
           },
-          connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
+          connection: { gatewayUrl: "ws://gateway.example:8443/max" },
         },
       },
     );
@@ -148,7 +148,7 @@ describe("mcp-app-view localization", () => {
             phase: "connected",
             hello: gatewayHelloForMethods(["mcp.app.view"]),
           },
-          connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
+          connection: { gatewayUrl: "ws://gateway.example:8443/max" },
         },
       },
     );
@@ -433,7 +433,7 @@ describe("mcp-app-view localization", () => {
       gateway: {
         snapshot: { client, phase: "connected", hello: null },
         connectionRevision: 1,
-        connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
+        connection: { gatewayUrl: "ws://gateway.example:8443/max" },
         subscribe: () => () => {},
       },
     };
@@ -453,7 +453,7 @@ describe("mcp-app-view localization", () => {
         wrapper: provider.wrapper,
       },
     );
-    const panel = mounted.container.querySelector("aurotrone-mcp-app-panel")!;
+    const panel = mounted.container.querySelector("max-mcp-app-panel")!;
     const expired = deferred();
     panel.addEventListener(MCP_APP_VIEW_EXPIRED_EVENT, () => expired.resolve(), { once: true });
     await expired.promise;
@@ -708,14 +708,14 @@ describe("mcp-app-view localization", () => {
         apps.querySelector('[role="alert"]')?.textContent,
         JSON.stringify(request.mock.calls.map(([method]) => method)),
       ).toBeUndefined();
-      const pane = apps.querySelector("aurotrone-chat-pane")!;
+      const pane = apps.querySelector("max-chat-pane")!;
       expect(pane).not.toBeNull();
       await pane.updateComplete;
       await vi.dynamicImportSettled();
       await pane.updateComplete;
       expect(pane.querySelector('[role="alert"]')?.textContent).toBeUndefined();
       await initialized.promise;
-      const strip = pane.querySelector("aurotrone-mcp-app-context-strip")!;
+      const strip = pane.querySelector("max-mcp-app-context-strip")!;
       expect(pane.classList.contains("mcp-app-conversation")).toBe(true);
       expect(strip).not.toBeNull();
       const itemSelector = ".mcp-app-context__item";
@@ -888,7 +888,7 @@ describe("mcp-app-view localization", () => {
       );
       await expect
         .poll(() => view.querySelector(".error")?.textContent)
-        .toContain("Aurotrone couldn’t use the address for displaying this app.");
+        .toContain("Max couldn’t use the address for displaying this app.");
       expect(view.querySelector("iframe")).toBeNull();
     },
   );

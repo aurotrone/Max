@@ -1,11 +1,11 @@
-# GitHub Copilot agent runtime (Aurotrone plugin)
+# GitHub Copilot agent runtime (Max plugin)
 
-External Aurotrone plugin that registers a `copilot` agent harness backed by `@microsoft/copilot-sdk` and the GitHub Copilot CLI.
+External Max plugin that registers a `copilot` agent harness backed by `@microsoft/copilot-sdk` and the GitHub Copilot CLI.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/copilot
+max plugins install @max/copilot
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -14,7 +14,7 @@ The harness claims the `github-copilot` subscription provider plus
 custom BYOK provider entries that the Copilot SDK can represent. Manifest-owned
 native provider ids stay with their owning runtimes. The harness is opt-in only:
 selection requires explicit `agentRuntime.id: "copilot"` on a model or provider
-entry; `auto` never picks it. Aurotrone remains the default embedded runtime.
+entry; `auto` never picks it. Max remains the default embedded runtime.
 
 See [GitHub Copilot agent runtime](../../docs/plugins/copilot.md) for
 configuration, the doctor contract, transcript mirroring, compaction, side
@@ -23,15 +23,15 @@ questions, replay, and the supported-surface contract.
 ## Package
 
 - Plugin id: `copilot`
-- Package: `@aurotrone/copilot`
-- Minimum Aurotrone host: `2026.5.28`
+- Package: `@max/copilot`
+- Minimum Max host: `2026.5.28`
 
 ## Transcript journal benchmark
 
 From the repository root, use synthetic state in a disposable directory and run:
 
 ```bash
-AUROTRONE_STATE_DIR=/path/to/isolated-state \
+MAX_STATE_DIR=/path/to/isolated-state \
 NODE_OPTIONS="--import=$(pwd)/extensions/copilot/test/journal-allocation-probe.mjs" \
 node --import ./scripts/tsx.mjs extensions/copilot/test/bench-attempt-transcript-journal.ts --history-mib 1
 ```

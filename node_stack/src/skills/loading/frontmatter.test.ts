@@ -18,7 +18,7 @@ description: Working skill
 
 describe("resolveSkillManifestMetadata install validation", () => {
   function resolveInstall(...install: unknown[]) {
-    return resolveSkillManifestMetadata({ metadata: JSON.stringify({ aurotrone: { install } }) })
+    return resolveSkillManifestMetadata({ metadata: JSON.stringify({ max: { install } }) })
       ?.install;
   }
   const download = (sha256: unknown) => ({
@@ -63,7 +63,7 @@ name: create-payment-credential
 description: |
   Gets one-time-use payment credentials.
 metadata:
-  aurotrone:
+  max:
     homepage: https://link.com/agents
     requires:
       bins: [link-cli]

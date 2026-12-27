@@ -2,14 +2,14 @@
 summary: "Mantis captures visual end-to-end evidence for live transport comparisons and focused candidate-only browser proofs, then attaches the artifacts to PRs."
 title: "Mantis"
 read_when:
-  - Building or running live visual QA for Aurotrone bugs
+  - Building or running live visual QA for Max bugs
   - Adding before and after verification for a pull request
   - Adding Discord, Slack, WhatsApp, or other live transport scenarios
   - Running focused Control UI browser proof for a candidate ref
   - Debugging QA runs that need screenshots, browser automation, or VNC access
 ---
 
-Mantis publishes visual CI evidence and a PR comment for Aurotrone behavior.
+Mantis publishes visual CI evidence and a PR comment for Max behavior.
 Live transport scenarios compare a known-bad baseline with a candidate ref;
 focused browser lanes may instead prove one candidate against a fixed-response
 mocked transport. Discord shipped first with real bot auth, guild channels, reactions, threads,
@@ -18,18 +18,18 @@ WhatsApp and Matrix are unimplemented.
 
 ## Ownership
 
-- Aurotrone (`extensions/qa-lab/src/mantis/*`): scenario runtime, `pnpm aurotrone qa mantis <command>` CLI, evidence schema.
+- Max (`extensions/qa-lab/src/mantis/*`): scenario runtime, `pnpm max qa mantis <command>` CLI, evidence schema.
 - QA Lab (`extensions/qa-lab/src/live-transports/*`): live transport harness, driver/SUT bots, report/evidence writers.
-- Crabbox (`aurotrone/crabbox`): warmed Linux machines, leases, VNC, `crabbox media preview`.
+- Crabbox (`max/crabbox`): warmed Linux machines, leases, VNC, `crabbox media preview`.
 - GitHub Actions (`.github/workflows/mantis-*.yml`): remote entrypoints, artifact retention.
 - AuroSweeper: independently reviews proof and owns review/readiness policy. Mantis workflow dispatch and evidence publication are separate from ordinary review publication; a Mantis result does not itself grant readiness or merge permission.
 
 ## CLI commands
 
-All commands are `pnpm aurotrone qa mantis <command>`, defined in
-`extensions/qa-lab/src/mantis/cli.ts`. Requires `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1`
-at build/run time (bundled workflows set `AUROTRONE_BUILD_PRIVATE_QA=1` and
-`AUROTRONE_ENABLE_PRIVATE_QA_CLI=1` before building).
+All commands are `pnpm max qa mantis <command>`, defined in
+`extensions/qa-lab/src/mantis/cli.ts`. Requires `MAX_ENABLE_PRIVATE_QA_CLI=1`
+at build/run time (bundled workflows set `MAX_BUILD_PRIVATE_QA=1` and
+`MAX_ENABLE_PRIVATE_QA_CLI=1` before building).
 
 | Command                         | Purpose                                                                                                                                                   |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ to class `tiny`; CI workflows usually override both.
 ### `discord-smoke`
 
 ```bash
-pnpm aurotrone qa mantis discord-smoke \
+pnpm max qa mantis discord-smoke \
   --output-dir .artifacts/qa-e2e/mantis/discord-smoke
 ```
 
@@ -59,18 +59,18 @@ adds a `👀` reaction. Writes `mantis-discord-smoke-summary.json` and
 `mantis-discord-smoke-report.md`. If the reaction fails after a successful post,
 the smoke fails but the artifacts still record the posted message.
 
-Token resolution order: `--token-file` value, then `AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN`
-(override with `--token-env`), then a file named by `AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN_FILE`
+Token resolution order: `--token-file` value, then `MAX_QA_DISCORD_MANTIS_BOT_TOKEN`
+(override with `--token-env`), then a file named by `MAX_QA_DISCORD_MANTIS_BOT_TOKEN_FILE`
 (override with `--token-file-env`). Guild/channel ids come from
-`AUROTRONE_QA_DISCORD_GUILD_ID` / `AUROTRONE_QA_DISCORD_CHANNEL_ID` (override with
+`MAX_QA_DISCORD_GUILD_ID` / `MAX_QA_DISCORD_CHANNEL_ID` (override with
 `--guild-id` / `--channel-id`) and must be 17-20 digit Discord snowflakes. Set
-`AUROTRONE_QA_REDACT_PUBLIC_METADATA=1` to replace bot/guild/channel/message ids
+`MAX_QA_REDACT_PUBLIC_METADATA=1` to replace bot/guild/channel/message ids
 and names with `<redacted>` in the published summary and report.
 
 ### `run`
 
 ```bash
-pnpm aurotrone qa mantis run \
+pnpm max qa mantis run \
   --transport discord \
   --scenario discord-status-reactions-tool-only \
   --baseline origin/main \
@@ -98,7 +98,7 @@ worktree` checkouts live under `<output-dir>.worktrees/`. Each checkout has a
 unique `<lane>-<run-id>` name, so an interrupted run cannot collide with a
 later baseline or candidate. The runner runs `pnpm install`/`pnpm build` in
 each checkout (unless skipped), then runs
-`pnpm aurotrone qa discord --scenario <id> --model openai/gpt-5.4 --alt-model openai/gpt-5.4 --allow-failures`
+`pnpm max qa discord --scenario <id> --model openai/gpt-5.4 --alt-model openai/gpt-5.4 --allow-failures`
 against each worktree. Each lane writes `discord-qa-reaction-timelines.json`
 plus a `<scenario-id>-timeline.html`/`.png` pair. Before asking Git to remove
 the checkout, the runner copies the lane evidence into a private staging
@@ -124,12 +124,12 @@ named `mantis-thread-report.md`.
 ### `desktop-browser-smoke`
 
 ```bash
-pnpm aurotrone qa mantis desktop-browser-smoke \
+pnpm max qa mantis desktop-browser-smoke \
   --output-dir .artifacts/qa-e2e/mantis/desktop-browser
 ```
 
 Leases or reuses a Crabbox desktop, launches a browser inside the VNC session
-pointed at `--browser-url` (default `https://aurotrone.ai`) or a rendered
+pointed at `--browser-url` (default `https://max.ai`) or a rendered
 `--html-file`, waits, screenshots with `scrot`, optionally records an MP4 with
 `ffmpeg`, and rsyncs `desktop-browser-smoke.png` / `.mp4` / `remote-metadata.json`
 back to `--output-dir`.
@@ -138,14 +138,14 @@ Flags:
 
 - `--lease-id <cbx_...>` reuses a warmed desktop instead of creating one.
 - `--browser-profile-dir <remote-path>` reuses a remote Chrome user-data-dir so a persistent desktop stays logged in between runs (used for a long-lived Discord Web viewer profile).
-- `--browser-profile-archive-env <name>` restores a base64 `.tgz` Chrome profile archive from that env var before launch (default `AUROTRONE_MANTIS_BROWSER_PROFILE_TGZ_B64`); used for logged-in witnesses like Discord Web.
+- `--browser-profile-archive-env <name>` restores a base64 `.tgz` Chrome profile archive from that env var before launch (default `MAX_MANTIS_BROWSER_PROFILE_TGZ_B64`); used for logged-in witnesses like Discord Web.
 - `--video-duration <seconds>` controls MP4 capture length (default 10s).
-- `--keep-lease` (or `AUROTRONE_MANTIS_KEEP_VM=1`) keeps a lease this run created open for VNC inspection; failed runs that created a lease also keep it by default.
+- `--keep-lease` (or `MAX_MANTIS_KEEP_VM=1`) keeps a lease this run created open for VNC inspection; failed runs that created a lease also keep it by default.
 
 For Discord Web evidence, Mantis uses a dedicated viewer account, not a bot
 token. The Discord REST oracle (via `qa discord`) remains authoritative; when
-`AUROTRONE_QA_DISCORD_CAPTURE_UI_METADATA=1` is set, the scenario also writes a
-Discord Web URL artifact, and `AUROTRONE_QA_DISCORD_KEEP_THREADS=1` leaves the
+`MAX_QA_DISCORD_CAPTURE_UI_METADATA=1` is set, the scenario also writes a
+Discord Web URL artifact, and `MAX_QA_DISCORD_KEEP_THREADS=1` leaves the
 thread open long enough for the browser to open it.
 
 The GitHub workflow prefers a persistent viewer profile via
@@ -159,7 +159,7 @@ skipped.
 ### `slack-desktop-smoke`
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --output-dir .artifacts/qa-e2e/mantis/slack-desktop \
   --gateway-setup \
   --scenario slack-canary \
@@ -167,39 +167,39 @@ pnpm aurotrone qa mantis slack-desktop-smoke \
 ```
 
 Leases or reuses a Crabbox desktop, syncs the checkout into the VM, runs
-`pnpm aurotrone qa slack` inside it, opens Slack Web in the VNC browser,
+`pnpm max qa slack` inside it, opens Slack Web in the VNC browser,
 captures the desktop, and copies both the Slack QA artifacts (`slack-qa/`) and
 the VNC screenshot/video back locally. This is the only Mantis shape where the
 SUT gateway and the browser both run inside the same VM.
 
-With `--gateway-setup`, the command creates a persistent disposable Aurotrone
-home at `$HOME/.aurotrone-mantis/slack-aurotrone` in the VM, patches Slack
+With `--gateway-setup`, the command creates a persistent disposable Max
+home at `$HOME/.max-mantis/slack-max` in the VM, patches Slack
 Socket Mode config for the target channel, starts
-`aurotrone gateway run --dev --allow-unconfigured --port 38973`, and leaves
+`max gateway run --dev --allow-unconfigured --port 38973`, and leaves
 Chrome running in the VNC session; omitting `--gateway-setup` runs the normal
 bot-to-bot Slack QA lane instead.
 
 Required env for `--credential-source env` (local default is `env`; role
 default is `maintainer`):
 
-- `AUROTRONE_QA_SLACK_CHANNEL_ID`
-- `AUROTRONE_QA_SLACK_DRIVER_BOT_TOKEN`
-- `AUROTRONE_QA_SLACK_SUT_BOT_TOKEN`
-- `AUROTRONE_QA_SLACK_SUT_APP_TOKEN`
-- `AUROTRONE_LIVE_OPENAI_KEY` for the remote model lane (if only `OPENAI_API_KEY`
-  is set locally, Mantis copies it to `AUROTRONE_LIVE_OPENAI_KEY` before
+- `MAX_QA_SLACK_CHANNEL_ID`
+- `MAX_QA_SLACK_DRIVER_BOT_TOKEN`
+- `MAX_QA_SLACK_SUT_BOT_TOKEN`
+- `MAX_QA_SLACK_SUT_APP_TOKEN`
+- `MAX_LIVE_OPENAI_KEY` for the remote model lane (if only `OPENAI_API_KEY`
+  is set locally, Mantis copies it to `MAX_LIVE_OPENAI_KEY` before
   invoking Crabbox)
 
 With `--credential-source convex`, Mantis leases the Slack SUT credential from
 the shared pool before creating the VM and forwards channel id, app token, and
-bot token into the VM as `AUROTRONE_MANTIS_SLACK_*` env vars, so GitHub
+bot token into the VM as `MAX_MANTIS_SLACK_*` env vars, so GitHub
 workflows only need the Convex broker secret, not raw Slack tokens.
 
 Other flags: `--slack-url <url>` opens a specific URL (otherwise Mantis derives
 `https://app.slack.com/client/<team>/<channel>` from `auth.test`);
 `--slack-channel-id <id>` sets the gateway allowlist channel;
-`AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR` controls the persistent Chrome
-profile inside the VM (default `$HOME/.config/aurotrone-mantis/slack-chrome-profile`);
+`MAX_MANTIS_SLACK_BROWSER_PROFILE_DIR` controls the persistent Chrome
+profile inside the VM (default `$HOME/.config/max-mantis/slack-chrome-profile`);
 `--approval-checkpoints` runs the native Slack approval scenarios
 (`slack-approval-exec-native`, `slack-approval-plugin-native`) and renders
 pending/resolved checkpoint screenshots instead of gateway setup (mutually
@@ -319,7 +319,7 @@ untouched.
 
 Screenshots are evidence, not secrets, but still need redaction discipline:
 private channel names, usernames, or message content may appear. Set
-`AUROTRONE_QA_REDACT_PUBLIC_METADATA=1` for public artifact uploads; it is
+`MAX_QA_REDACT_PUBLIC_METADATA=1` for public artifact uploads; it is
 enabled by default in the Discord and Slack GitHub workflows.
 
 ## GitHub automation
@@ -333,10 +333,10 @@ creates a new one. Required env:
 
 - `MANTIS_ARTIFACT_R2_ACCESS_KEY_ID`
 - `MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY`
-- `MANTIS_ARTIFACT_R2_BUCKET` (workflows set `aurotrone-crabbox-artifacts`)
+- `MANTIS_ARTIFACT_R2_BUCKET` (workflows set `max-crabbox-artifacts`)
 - `MANTIS_ARTIFACT_R2_ENDPOINT`
 - `MANTIS_ARTIFACT_R2_REGION` (workflows set `auto`)
-- `MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL` (workflows set `https://artifacts.aurotrone.ai`)
+- `MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL` (workflows set `https://artifacts.max.ai`)
 
 Comments post through the Mantis GitHub App (`MANTIS_GITHUB_APP_ID` /
 `MANTIS_GITHUB_APP_PRIVATE_KEY`), not `github-actions[bot]`, using a hidden
@@ -348,7 +348,7 @@ marker comment as the upsert key.
 | `Mantis Discord Status Reactions` | manual dispatch | Builds separate baseline/candidate worktrees, runs `discord-status-reactions-tool-only` on each, renders each lane's timeline in a Crabbox desktop browser, generates motion-trimmed GIF/MP4 previews with `crabbox media preview`, uploads artifacts, posts inline PR evidence.       |
 | `Mantis Scenario`                 | manual dispatch | Generic dispatcher: takes `scenario_id` (`discord-status-reactions-tool-only`, `discord-thread-reply-filepath-attachment`, `slack-desktop-smoke`, `web-ui-chat-proof`), `baseline_ref`, `candidate_ref`, `pr_number`, and forwards to the matching scenario workflow.                  |
 | `Mantis Slack Desktop Smoke`      | manual dispatch | Leases a Crabbox Linux desktop (defaults to `aws`, choice of `hetzner`), runs `slack-desktop-smoke --gateway-setup` against the candidate, records the desktop, generates a motion preview, uploads artifacts, posts PR evidence when a PR number is given.                            |
-| `Mantis Web UI Chat Proof`        | manual dispatch | Runs the focused Aurotrone Control UI chat Playwright proof against the candidate, verifies the browser sends through the mocked Gateway, captures screenshot/video artifacts, and posts PR evidence. This lane is web chat proof only, not WinUI/native-app or arbitrary visual proof. |
+| `Mantis Web UI Chat Proof`        | manual dispatch | Runs the focused Max Control UI chat Playwright proof against the candidate, verifies the browser sends through the mocked Gateway, captures screenshot/video artifacts, and posts PR evidence. This lane is web chat proof only, not WinUI/native-app or arbitrary visual proof. |
 
 `Mantis Discord Status Reactions` accepts `baseline_ref`/`candidate_ref` and
 validates that the resolved SHA is either an
@@ -361,11 +361,11 @@ Do not rely on the former `@aurosweeper mantis ...` example as a dedicated
 dispatch command. AuroSweeper's current command parser routes an unrecognized
 mention to general assistance, not a typed Mantis dispatch.
 
-The request-bound integration between AuroSweeper and Aurotrone lets the
+The request-bound integration between AuroSweeper and Max lets the
 reviewer select relevant proof before completing its original review. It does
 not restore automatic post-review recording or require every check on every PR.
 Hosted execution requires trusted producer workflows on the `main` branch of
-`aurotrone/aurotrone` and the matching AuroSweeper Worker/runtime deployment.
+`max/Max` and the matching AuroSweeper Worker/runtime deployment.
 Merging docs does not activate either side. The integration reuses the existing
 Convex credential service and its APIs without a Convex schema change or deployment.
 
@@ -397,7 +397,7 @@ producer cleanup and credential/lease limits remain separate.
 ### Telegram proof is a separate QA entrypoint
 
 Telegram is not an option in `mantis-scenario.yml` or `qa mantis run`.
-`pnpm aurotrone qa telegram` uses the QA Lab Telegram adapter and the repository
+`pnpm max qa telegram` uses the QA Lab Telegram adapter and the repository
 skill at `.agents/skills/telegram-e2e-userbot/SKILL.md`. The skill also supports
 focused real-user recordings through its own runner.
 
@@ -475,7 +475,7 @@ outside this proof surface.
 Local CLI Crabbox defaults are `--provider hetzner --class beast`, except
 `desktop-browser-smoke` uses `--class tiny` for its browser capture workload.
 Override with `--provider`, `--class`/`--machine-class`, or
-`AUROTRONE_MANTIS_CRABBOX_PROVIDER` / `AUROTRONE_MANTIS_CRABBOX_CLASS`. GitHub
+`MAX_MANTIS_CRABBOX_PROVIDER` / `MAX_MANTIS_CRABBOX_CLASS`. GitHub
 workflows commonly override both (for example `--class standard`, and the
 Slack workflow's `aws`/`hetzner` provider choice input). Fresh AWS Linux leases for
 Slack's `--hydrate-mode source` build request at least 16 GiB; a higher configured
@@ -484,25 +484,25 @@ If a provider is too slow or unavailable, add it behind the same Crabbox
 interface rather than hardcoding a fallback.
 
 VM baseline: Linux with a desktop-capable Chrome/Chromium, CDP access, VNC/
-noVNC, Node 24.24.0+ or 26.15.1+ and pnpm, an Aurotrone checkout, and
+noVNC, Node 24.24.0+ or 26.15.1+ and pnpm, an Max checkout, and
 outbound access to the target transport, GitHub, model providers, and the
 credential broker.
 
 Credential and environment names used across Mantis commands and workflows:
 
-- `AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN`
-- `AUROTRONE_QA_DISCORD_GUILD_ID`
-- `AUROTRONE_QA_DISCORD_CHANNEL_ID`
+- `MAX_QA_DISCORD_MANTIS_BOT_TOKEN`
+- `MAX_QA_DISCORD_GUILD_ID`
+- `MAX_QA_DISCORD_CHANNEL_ID`
 - Local `qa mantis run --credential-source env` also requires
-  `AUROTRONE_QA_DISCORD_DRIVER_BOT_TOKEN`, `AUROTRONE_QA_DISCORD_SUT_BOT_TOKEN`,
-  and `AUROTRONE_QA_DISCORD_SUT_APPLICATION_ID`. GitHub workflows normally use
+  `MAX_QA_DISCORD_DRIVER_BOT_TOKEN`, `MAX_QA_DISCORD_SUT_BOT_TOKEN`,
+  and `MAX_QA_DISCORD_SUT_APPLICATION_ID`. GitHub workflows normally use
   `--credential-source convex` and the broker credentials below instead of raw
   Discord bot tokens.
-- `AUROTRONE_QA_REDACT_PUBLIC_METADATA=1` for public artifact uploads
-- `AUROTRONE_QA_CONVEX_SITE_URL`, `AUROTRONE_QA_CONVEX_SECRET_CI`
+- `MAX_QA_REDACT_PUBLIC_METADATA=1` for public artifact uploads
+- `MAX_QA_CONVEX_SITE_URL`, `MAX_QA_CONVEX_SECRET_CI`
 - `OPENAI_API_KEY`
 - `CRABBOX_COORDINATOR` / `CRABBOX_COORDINATOR_TOKEN` (workflows also accept
-  `AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR` / `_TOKEN` as a fallback and map
+  `MAX_QA_MANTIS_CRABBOX_COORDINATOR` / `_TOKEN` as a fallback and map
   them onto the plain names before invoking Crabbox)
 - `CRABBOX_ACCESS_CLIENT_ID`, `CRABBOX_ACCESS_CLIENT_SECRET`
 - `MANTIS_GITHUB_APP_ID`, `MANTIS_GITHUB_APP_PRIVATE_KEY`
@@ -530,7 +530,7 @@ Live transport scenarios are TypeScript-defined per transport (see
 `MANTIS_SCENARIO_CONFIGS` in `extensions/qa-lab/src/mantis/run.runtime.ts` for
 the Discord before/after shape), not a standalone declarative file format.
 Each scenario needs: id and title, transport, required credentials, baseline
-ref policy, candidate ref policy, Aurotrone config patch, setup/stimulus steps,
+ref policy, candidate ref policy, Max config patch, setup/stimulus steps,
 expected baseline and candidate oracle, visual capture targets, timeout
 budget, and cleanup steps.
 

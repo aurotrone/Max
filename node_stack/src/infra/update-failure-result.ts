@@ -40,7 +40,7 @@ export function normalizeUpdateFailureResult(
   const failedStep: UpdateStepResult = {
     ...(failed ?? {
       name: "update",
-      command: "aurotrone update",
+      command: "max update",
       cwd: result.root ?? "",
       durationMs: 0,
       exitCode: null,

@@ -51,7 +51,7 @@ const ownerFor = (host: DesktopPanelElement) => {
   return owner;
 };
 export const DesktopPanel = defineSolidBridge<DesktopPanelInputs, Methods>(
-  "aurotrone-desktop-panel",
+  "max-desktop-panel",
   (inputs, host) => {
     const retained = owners.has(host);
     const panel = ownerFor(host);
@@ -114,13 +114,13 @@ export const DesktopPanel = defineSolidBridge<DesktopPanelInputs, Methods>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-desktop-panel": DesktopPanelElement;
+    "max-desktop-panel": DesktopPanelElement;
   }
 }
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-desktop-panel": HTMLAttributes<DesktopPanelElement> & {
+      "max-desktop-panel": HTMLAttributes<DesktopPanelElement> & {
         [Key in keyof DesktopPanelInputs as `prop:${Key}`]?: DesktopPanelInputs[Key];
       } & { embedded?: boolean };
     }

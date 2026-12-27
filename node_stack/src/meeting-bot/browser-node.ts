@@ -1,4 +1,4 @@
-import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
+import { addTimerTimeoutGraceMs } from "@max/normalization-core/number-coercion";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import type {
   MeetingBrowserRequestParams,
@@ -76,7 +76,7 @@ export async function resolveMeetingBrowserNodeInfo(params: {
     const [node] = matches;
     if (!node) {
       throw new Error(
-        `Configured ${params.adapter.displayName} node ${requested} was not found. Run \`aurotrone nodes status\` and start or approve the Chrome node.`,
+        `Configured ${params.adapter.displayName} node ${requested} was not found. Run \`max nodes status\` and start or approve the Chrome node.`,
       );
     }
     const issues = describeNodeUsabilityIssues(node, params.adapter);
@@ -84,7 +84,7 @@ export async function resolveMeetingBrowserNodeInfo(params: {
       return node;
     }
     throw new Error(
-      `Configured ${params.adapter.displayName} node ${requested} is not usable (${formatNodeLabel(node)}): ${issues.join("; ")}. Start or reinstall \`aurotrone node run\` on that Chrome host, approve pairing, and allow ${params.adapter.nodeCommandName} plus browser.proxy.`,
+      `Configured ${params.adapter.displayName} node ${requested} is not usable (${formatNodeLabel(node)}): ${issues.join("; ")}. Start or reinstall \`max node run\` on that Chrome host, approve pairing, and allow ${params.adapter.nodeCommandName} plus browser.proxy.`,
     );
   }
 
@@ -95,7 +95,7 @@ export async function resolveMeetingBrowserNodeInfo(params: {
   const [node] = nodes;
   if (!node) {
     throw new Error(
-      `No connected ${params.adapter.displayName}-capable node with browser proxy. Run \`aurotrone node run\` on the Chrome host with browser proxy enabled, approve pairing, and allow ${params.adapter.nodeCommandName} plus browser.proxy.`,
+      `No connected ${params.adapter.displayName}-capable node with browser proxy. Run \`max node run\` on the Chrome host with browser proxy enabled, approve pairing, and allow ${params.adapter.nodeCommandName} plus browser.proxy.`,
     );
   }
   if (nodes.length === 1) {

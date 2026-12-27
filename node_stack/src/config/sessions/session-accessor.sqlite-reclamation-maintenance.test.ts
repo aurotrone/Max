@@ -4,19 +4,19 @@ import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { Worker, type WorkerOptions } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { sessionNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import { ensureSessionEntrySync } from "./session-accessor.sqlite-initial-entry.js";
 import { runSqliteSessionReclamation } from "./session-accessor.sqlite-reclamation-run.js";
@@ -59,8 +59,8 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     Object.assign(nativePreload, { path: "", moduleUrl: "", worker: undefined, gate: undefined });
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -75,14 +75,14 @@ it.each([
 ] as const)("$phase maintenance with $cleanup cleanup", async ({ phase, cleanup }) => {
   const unsafe = cleanup === "unsettled";
   const root = dirs.make("reclamation-maintenance-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const options = { agentId: "main", env };
   ensureSessionEntrySync(
     { ...options, sessionKey: "agent:main:fixture" },
     { sessionId: "fixture", updatedAt: 1 },
   );
-  const state = openAurotroneStateDatabase({ env });
-  const source = openAurotroneAgentDatabase(options);
+  const state = openMaxStateDatabase({ env });
+  const source = openMaxAgentDatabase(options);
   const databaseOptions = { ...options, path: source.path };
   const reclaim = () =>
     runSqliteSessionReclamation({
@@ -128,7 +128,7 @@ it.each([
       };
       const tick = () => {
         if (triggered) return;
-        const admissions = globalThis[Symbol.for('aurotrone.sqliteWalWriteAdmissions')];
+        const admissions = globalThis[Symbol.for('max.sqliteWalWriteAdmissions')];
         const admission = admissions?.get(lastDatabase);
         if (!admission?.admit) throw new Error('Expected the retained deferred maintenance owner');
         const admit = admission.admit;
@@ -277,7 +277,7 @@ it.each([
       );
       expect([settled, exited, leases()]).toEqual([false, false, retainedLeases]);
       let followed = false;
-      follower = runAurotroneAgentWriteAdmission(databaseOptions, () => {
+      follower = runMaxAgentWriteAdmission(databaseOptions, () => {
         expect(exited).toBe(true);
         followed = true;
       });

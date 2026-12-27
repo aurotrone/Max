@@ -8,19 +8,19 @@ const providerKeys = {
 };
 
 export function resolveLiveModels(env = process.env) {
-  const list = env.AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS;
-  const legacy = env.AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI || "0";
+  const list = env.MAX_UPGRADE_SURVIVOR_LIVE_MODELS;
+  const legacy = env.MAX_UPGRADE_SURVIVOR_LIVE_OPENAI || "0";
   const explicit = list !== undefined && list !== "";
   if (!explicit && legacy !== "0" && legacy !== "1") {
-    throw new Error("AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI must be 0 or 1");
+    throw new Error("MAX_UPGRADE_SURVIVOR_LIVE_OPENAI must be 0 or 1");
   }
   const refs = explicit
     ? list.trim().split(/\s+/u).filter(Boolean)
     : legacy === "1"
-      ? [env.AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL || "openai/gpt-5.5"]
+      ? [env.MAX_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL || "openai/gpt-5.5"]
       : [];
   if (explicit && refs.length === 0) {
-    throw new Error("AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS must contain at least one model ref");
+    throw new Error("MAX_UPGRADE_SURVIVOR_LIVE_MODELS must contain at least one model ref");
   }
   const seen = new Set();
   const counts = new Map();
@@ -39,7 +39,7 @@ export function resolveLiveModels(env = process.env) {
       throw new Error(
         explicit
           ? `Live model ${model} requires ${keyEnv}`
-          : "AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI=1 requires OPENAI_API_KEY",
+          : "MAX_UPGRADE_SURVIVOR_LIVE_OPENAI=1 requires OPENAI_API_KEY",
       );
     }
     const count = (counts.get(provider) || 0) + 1;
@@ -49,9 +49,9 @@ export function resolveLiveModels(env = process.env) {
   });
   return {
     source: explicit
-      ? "AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS"
+      ? "MAX_UPGRADE_SURVIVOR_LIVE_MODELS"
       : legacy === "1"
-        ? "AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI"
+        ? "MAX_UPGRADE_SURVIVOR_LIVE_OPENAI"
         : null,
     overridesLiveOpenai: explicit && legacy === "1",
     models,

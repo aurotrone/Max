@@ -29,8 +29,8 @@ it("returns an install hint when a configured official external channel has no o
   expect(channelHint("feishu", false, ["no-channel-owner"])).toMatchObject({
     pluginId: "feishu",
     channelId: "feishu",
-    installCommand: "aurotrone plugins install npm:@aurotrone/feishu",
-    doctorFixCommand: "aurotrone doctor --fix",
+    installCommand: "max plugins install npm:@max/feishu",
+    doctorFixCommand: "max doctor --fix",
   });
 });
 
@@ -44,7 +44,7 @@ it.each([
 
   expect(repairHint("acme-plugin")).toMatchObject({
     installSpec,
-    installCommand: `aurotrone plugins install ${target}`,
+    installCommand: `max plugins install ${target}`,
   });
 });
 
@@ -59,20 +59,20 @@ it.each([
   expect(channelHint("whatsapp", effective, [...blockedReasons])).toBeNull();
 });
 it.each<[string, string, string | undefined, string?, boolean?]>([
-  ["bundled", "discord", "aurotrone plugins install npm:@aurotrone/discord"],
-  ["config", "cloudflare", "aurotrone plugins install npm:@aurotrone/cloudflare"],
+  ["bundled", "discord", "max plugins install npm:@max/discord"],
+  ["config", "cloudflare", "max plugins install npm:@max/cloudflare"],
   ["bundled", "discord", "reinstall or update the plugin package", "@example/discord-fork"],
   ["bundled", "telegram", undefined],
   ["bundled", "cloudflare", undefined],
   ["config", "cua-computer", "reinstall", "@example/cua-computer", true],
-  ["bundled", "cua-computer", undefined, "@aurotrone/cua-computer", true],
+  ["bundled", "cua-computer", undefined, "@max/cua-computer", true],
 ])(
   "resolves %s %s dependency repair",
   (origin, pluginId, expected, foreignPackage, bundledDist) => {
     const candidate = {
       origin,
       pluginId,
-      packageName: foreignPackage ?? `@aurotrone/${pluginId}`,
+      packageName: foreignPackage ?? `@max/${pluginId}`,
       ...(foreignPackage ? { packageBuild: { bundledDist: bundledDist ?? false } } : {}),
     };
     expect(tracksPluginDependencyStatus(candidate)).toBe(expected !== undefined);

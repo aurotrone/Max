@@ -1,7 +1,7 @@
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { ModelApi } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderModelRouteResolution,
   ProviderModelRouteAuthRequirement,
@@ -25,7 +25,7 @@ const OPENAI_PROVIDER_ID = "openai";
 
 export function createOpenAIModelRoutesResolver(
   params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     primaryModel?: ProviderModelRef;
     resolveProfileAuthMode?: (profileId: string) => string | undefined;
@@ -135,7 +135,7 @@ export function resolveOpenAIModelRoutes(
     api?: string | null;
     baseUrl?: unknown;
     observedRoutes?: readonly ProviderModelRouteSource[];
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     primaryModel?: ProviderModelRef;
     resolveProfileAuthMode?: (profileId: string) => string | undefined;

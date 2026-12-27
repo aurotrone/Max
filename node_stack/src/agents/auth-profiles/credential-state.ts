@@ -1,4 +1,4 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { parseSecretRef, normalizeSecretInputString } from "../../config/types.secrets.js";
 import { isFailedOAuthRefreshFence, isOAuthRefreshFence } from "./oauth-refresh-marker.js";
 import type { AuthProfileCredential, OAuthCredential } from "./types.js";
@@ -80,7 +80,7 @@ export function isMalformedApiKeyInput(value: unknown): boolean {
   const normalized = normalizeSecretInputString(value);
   return (
     normalized !== undefined &&
-    /^aurotrone\s+onboard(?:\s+.*)?\s+--auth-choice(?:\s|=|$)/i.test(normalized)
+    /^max\s+onboard(?:\s+.*)?\s+--auth-choice(?:\s|=|$)/i.test(normalized)
   );
 }
 

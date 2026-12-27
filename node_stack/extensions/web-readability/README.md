@@ -1,6 +1,6 @@
 # Web Readability
 
-Extract an article's main content from HTML returned by Aurotrone's web fetch
+Extract an article's main content from HTML returned by Max's web fetch
 feature. The plugin removes surrounding page markup and produces readable text
 or Markdown using Mozilla Readability.
 
@@ -14,5 +14,5 @@ Extraction runs locally on fetched HTML. It does not execute page JavaScript,
 sign in to websites, or make every page readable; interactive and protected
 pages may need a browser.
 
-See the [Web fetch guide](https://docs.aurotrone.ai/tools/web-fetch) for extraction
+See the [Web fetch guide](https://docs.max.ai/tools/web-fetch) for extraction
 settings and supported page formats.

@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveAgentSkillsRoot } from "../loading/skill-paths.js";
 
 export function workshopPluginConfig(
   settings: Record<string, unknown>,
-  base: AurotroneConfig = {},
-): AurotroneConfig {
+  base: MaxConfig = {},
+): MaxConfig {
   return {
     ...base,
     plugins: {
@@ -16,7 +16,7 @@ export function workshopPluginConfig(
 }
 
 export function resolveWorkshopSkillsDir(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {

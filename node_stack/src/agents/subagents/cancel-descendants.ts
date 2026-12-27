@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { captureExecRequestCustodySelection } from "../../infra/exec-request-context.js";
 import type { ExplicitRunStopSource } from "../../sessions/session-run-stopped.js";
@@ -16,7 +16,7 @@ import { isSameSubagentRunOwner } from "./registry/subagent-run-generation.js";
 import { enqueueStoppedSubagentsNotice } from "./registry/subagent-stop-notice.js";
 
 export async function abortControlledSubagents(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   requesterTurnRunId?: string;

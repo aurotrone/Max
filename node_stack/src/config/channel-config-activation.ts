@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "./types.max.js";
 
 export function resolveChannelConfigRecord(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelId: string,
 ): Record<string, unknown> | null {
   const entry = cfg.channels?.[channelId];
@@ -24,7 +24,7 @@ export function hasMeaningfulChannelConfigShallow(value: unknown, channelId?: st
   );
 }
 
-export function resolveChannelConfigActivationFacts(config: AurotroneConfig): string[] {
+export function resolveChannelConfigActivationFacts(config: MaxConfig): string[] {
   return (
     Object.keys(config.channels ?? {})
       .filter((channelId) => {

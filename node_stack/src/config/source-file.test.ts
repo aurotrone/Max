@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as observation from "@aurotrone/fs-safe/watch";
-import type { WatchOptions, WatchSubscription } from "@aurotrone/fs-safe/watch";
+import * as observation from "@max/fs-safe/watch";
+import type { WatchOptions, WatchSubscription } from "@max/fs-safe/watch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -12,8 +12,8 @@ import * as configPaths from "./paths.js";
 import { admitConfigObservationRoots, configObservationEntries } from "./source-file-roots.js";
 import { createConfigFileAdapter } from "./source-file.js";
 
-vi.mock("@aurotrone/fs-safe/watch", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/watch")>()),
+vi.mock("@max/fs-safe/watch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/watch")>()),
 }));
 
 vi.mock("../infra/owned-directory-observation.js", async (importOriginal) => ({
@@ -64,7 +64,7 @@ async function fixture({
   const directory = await fs.realpath(dirs.make("config-observation-"));
   const p = (name: string) => path.join(directory, name);
   const write = (name: string, content = '{"changed":true}') => fs.writeFile(p(name), content);
-  await Promise.all([write("aurotrone.json", "{}"), write("accepted.json", "{}")]);
+  await Promise.all([write("max.json", "{}"), write("accepted.json", "{}")]);
   vi.useFakeTimers();
   const sampling: Promise<unknown>[] = [];
   const readSnapshot = snapshots.readObservationSnapshot;
@@ -92,7 +92,7 @@ async function fixture({
   const failReady = (message: string) => ready.reject(new Error(message));
   const log = { warn: vi.fn(failReady), error: vi.fn(failReady) };
   const adapter = createConfigFileAdapter({
-    path: p("aurotrone.json"),
+    path: p("max.json"),
     includedPaths: [p("accepted.json")],
     onChange,
     onReady: () => ready.resolve(),
@@ -166,15 +166,15 @@ describe("config file observation", () => {
     const h = await fixture({ realMode: true });
     expect(h.sources[0]!.options).toMatchObject({ mode: "poll", pollIntervalMs: 300_000 });
     const events = vi.mocked(owned.observeOwnedDirectory);
-    expect(events).toHaveBeenCalledWith(path.dirname(h.p("aurotrone.json")), expect.any(Function), {
+    expect(events).toHaveBeenCalledWith(path.dirname(h.p("max.json")), expect.any(Function), {
       recursive: false,
       reconcileIntervalMs: 300_000,
     });
     expect(events).toHaveBeenCalledTimes(1);
     const reconcile = vi.spyOn(h.sources[0]!.subscription, "reconcile");
     await h.write("replacement.json");
-    await fs.rename(h.p("replacement.json"), h.p("aurotrone.json"));
-    events.mock.calls[0]![1]("aurotrone.json", "rename");
+    await fs.rename(h.p("replacement.json"), h.p("max.json"));
+    events.mock.calls[0]![1]("max.json", "rename");
     await reconcile.mock.results.at(-1)!.value;
     await h.settle();
     expect(h.onChange).toHaveBeenCalledOnce();
@@ -193,7 +193,7 @@ describe("config file observation", () => {
       return Reflect.apply(lstatSync, fsSync, args);
     });
     const h = await fixture({ includeRoots: [allowed] });
-    await h.write("aurotrone.json");
+    await h.write("max.json");
     await h.expectChanges(1);
     h.expectHealthy();
 
@@ -215,7 +215,7 @@ describe("config file observation", () => {
     const subscription = h.sources[0]!.subscription;
     expect(subscription.health()).toMatchObject({ state: "ready", mode: "poll" });
     expect(h.onChange).not.toHaveBeenCalled();
-    for (const name of ["aurotrone.json", "accepted.json"]) {
+    for (const name of ["max.json", "accepted.json"]) {
       await h.write(name);
       await h.reconcile();
       const settled = vi.fn();
@@ -230,7 +230,7 @@ describe("config file observation", () => {
       h.onChange.mockClear();
     }
     await h.write("atomic.tmp", '{"atomic":true}');
-    await fs.rename(h.p("atomic.tmp"), h.p("aurotrone.json"));
+    await fs.rename(h.p("atomic.tmp"), h.p("max.json"));
     await h.expectChanges(1);
     h.onChange.mockClear();
     await h.expectChanges(0);
@@ -259,7 +259,7 @@ describe("config file observation", () => {
 
   it.each(["stop", "read failure"])("releases a pending stability join on %s", async (reason) => {
     const h = await fixture();
-    await h.write("aurotrone.json");
+    await h.write("max.json");
     await h.reconcile();
     const settled = vi.fn();
     const pending = h.adapter.whenSettled().then(settled);
@@ -313,7 +313,7 @@ describe("config file observation", () => {
 
   it.each([false, true])("notifies once after recovery (downtime edit: %s)", async (edit) => {
     const h = await fixture();
-    await h.recover(500, "scan", edit ? () => h.write("aurotrone.json") : undefined);
+    await h.recover(500, "scan", edit ? () => h.write("max.json") : undefined);
     expect(h.adapter.status()).toBe("active");
     expect(h.onChange).toHaveBeenCalledOnce();
     await h.expectChanges(1);
@@ -402,7 +402,7 @@ describe("config file observation", () => {
       roots: new Map(),
       canonicalBoundaries: new Map(),
     };
-    const configPath = path.join(config, "aurotrone.json");
+    const configPath = path.join(config, "max.json");
     const before = await admitConfigObservationRoots(configPath, [alias], cache);
     await fs.unlink(alias);
     await fs.symlink(second, alias, process.platform === "win32" ? "junction" : "dir");
@@ -412,7 +412,7 @@ describe("config file observation", () => {
       after.flatMap((owner) => [...configObservationEntries(owner, candidates).values()]),
     ).toEqual([path.join(first, "include.json")]);
     expect(after.map((owner) => owner.authority)).toEqual(before.map((owner) => owner.authority));
-    const missing = path.join(directory, "stable", "missing", "aurotrone.json");
+    const missing = path.join(directory, "stable", "missing", "max.json");
     await fs.mkdir(path.dirname(path.dirname(missing)));
     const [owner] = await admitConfigObservationRoots(missing, [], cache);
     await fs.rename(owner!.authority.rootDir, `${owner!.authority.rootDir}-old`);

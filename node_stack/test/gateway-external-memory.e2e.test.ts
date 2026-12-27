@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -10,7 +10,7 @@ const probe = `
   import { cachedDataVersionTag, setFlagsFromString } from "node:v8";
   import { isMainThread } from "node:worker_threads";
   if (isMainThread) {
-    const request = process.env.AUROTRONE_TEST_GC_PROBE;
+    const request = process.env.MAX_TEST_GC_PROBE;
     const timer = setInterval(() => {
       if (!existsSync(request)) return;
       clearInterval(timer);
@@ -28,7 +28,7 @@ it.skipIf(Boolean(process.versions.bun) || !/^(?:13|14)\.6\./u.test(process.vers
   "serves with global external-memory accounting enabled by default",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-external-memory",
       signal,
       gatewayCommandPrefix: [
@@ -41,7 +41,7 @@ it.skipIf(Boolean(process.versions.bun) || !/^(?:13|14)\.6\./u.test(process.vers
     });
     await runQaGatewayFixture(async () => {
       const request = path.join(instance.homeDir, "gc-probe");
-      instance.env.AUROTRONE_TEST_GC_PROBE = request;
+      instance.env.MAX_TEST_GC_PROBE = request;
       await instance.startGateway();
       await writeFile(request, "probe");
       const result = request + ".result";

@@ -532,7 +532,7 @@ export function buildWorkboardMocks(
             ...message,
             ...(message.role === "user"
               ? {
-                  __aurotrone: { senderId: actor.id, senderName: actor.label },
+                  __max: { senderId: actor.id, senderName: actor.label },
                 }
               : {}),
           })),

@@ -28,12 +28,12 @@ INPUTS_JSON=""
 REPO_DIR="."
 MAX_CANDIDATES=12
 PREVIEW=false
-GH_BIN="${AUROTRONE_GH_BIN:-gh}"
+GH_BIN="${MAX_GH_BIN:-gh}"
 GITHUB_OUTPUT_FILE="${GITHUB_OUTPUT:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFLIGHT="${SCRIPT_DIR}/../release-preflight.mjs"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-VALIDATOR="${AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR:-${REPO_ROOT}/scripts/release-ci-summary.mjs}"
+VALIDATOR="${MAX_RELEASE_CI_SUMMARY_VALIDATOR:-${REPO_ROOT}/scripts/release-ci-summary.mjs}"
 
 usage() {
   cat >&2 <<'EOF'
@@ -337,7 +337,7 @@ for ((index = 0; index < run_count; index += 1)); do
     --arg trusted_workflow_ref "$TRUSTED_WORKFLOW_REF" \
     --arg verifier_sha "$VERIFIER_SOURCE_SHA" '
       . as $record
-      | .schema == "aurotrone.release-validation-evidence/v4"
+      | .schema == "max.release-validation-evidence/v4"
       and .valid == true
       and .repository == $repo
       and .producerOnTrustedMainLineage == false

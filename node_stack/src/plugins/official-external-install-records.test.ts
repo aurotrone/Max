@@ -41,7 +41,7 @@ function aurohubInstall(
 }
 
 describe("official plugin install trust", () => {
-  const packageName = "@aurotrone/fish-audio-speech";
+  const packageName = "@max/fish-audio-speech";
   const npmRecord = npmInstall(packageName, "2026.7.2");
   const trusts = (record: PluginInstallRecord) =>
     isTrusted({ pluginId: "fish-audio-speech", packageName, record });
@@ -90,8 +90,8 @@ describe("official plugin install trust", () => {
     expect(
       isTrusted({
         pluginId: "acpx",
-        packageName: "@aurotrone/acpx",
-        record: aurohubInstall("@aurotrone/acpx", { resolvedName: "@aurotrone/acpx", ...overrides }),
+        packageName: "@max/acpx",
+        record: aurohubInstall("@max/acpx", { resolvedName: "@max/acpx", ...overrides }),
       }),
     ).toBe(trusted);
   });
@@ -99,17 +99,17 @@ describe("official plugin install trust", () => {
 
 describe("trusted official npm install records", () => {
   it("preserves canonical official updates for resolved-spec-only evidence", () => {
-    const record: PluginInstallRecord = { source: "npm", resolvedSpec: "@aurotrone/acpx@2026.7.2" };
-    expect(resolveNpm({ pluginId: "acpx", record })?.npmSpec).toBe("@aurotrone/acpx");
+    const record: PluginInstallRecord = { source: "npm", resolvedSpec: "@max/acpx@2026.7.2" };
+    expect(resolveNpm({ pluginId: "acpx", record })?.npmSpec).toBe("@max/acpx");
     record.resolvedSpec = "@synthetic/unrelated@1.0.0";
     expect(resolveNpm({ pluginId: "acpx", record })).toBeUndefined();
   });
 
   it("returns a replacement only for a catalog-declared legacy id", () => {
-    const record = npmInstall("@aurotrone/fish-audio-speech", "2026.7.2-beta.7");
+    const record = npmInstall("@max/fish-audio-speech", "2026.7.2-beta.7");
 
     expect(resolveNpm({ pluginId: "fish-audio", record })).toEqual({
-      npmSpec: "@aurotrone/fish-audio-speech",
+      npmSpec: "@max/fish-audio-speech",
       pluginId: "fish-audio-speech",
       replacementPluginId: "fish-audio-speech",
     });
@@ -117,48 +117,48 @@ describe("trusted official npm install records", () => {
   });
 
   it("rewrites a catalog-declared legacy npm package to the current official spec", () => {
-    const record = npmInstall("@aurotrone/qqbot", "1.9.0");
+    const record = npmInstall("@max/qqbot", "1.9.0");
     const expected = {
       expectedIntegrity: QQBOT_EXPECTED_INTEGRITY,
-      npmSpec: "@tencent-connect/aurotrone-qqbot@2.0.3",
-      pluginId: "aurotrone-qqbot",
+      npmSpec: "@tencent-connect/max-qqbot@2.0.3",
+      pluginId: "max-qqbot",
       replaceNpmPackage: true,
     };
 
-    expect(resolveNpm({ pluginId: "aurotrone-qqbot", record })).toEqual(expected);
+    expect(resolveNpm({ pluginId: "max-qqbot", record })).toEqual(expected);
     expect(resolveNpm({ pluginId: "qqbot", record })).toEqual({
       ...expected,
-      replacementPluginId: "aurotrone-qqbot",
+      replacementPluginId: "max-qqbot",
     });
     const replacement = (expectedPluginId: string, expectedReplacementPluginId: string) =>
       isReplacement({ expectedPluginId, expectedReplacementPluginId });
-    expect(replacement("qqbot", "aurotrone-qqbot")).toBe(true);
+    expect(replacement("qqbot", "max-qqbot")).toBe(true);
     expect(replacement("fish-audio", "fish-audio-speech")).toBe(false);
   });
 
   it.each([
-    ["aurotrone-qqbot", { resolvedName: "@vendor/qqbot" }],
-    ["qqbot", { sourcePath: "/tmp/aurotrone-qqbot" }],
+    ["max-qqbot", { resolvedName: "@vendor/qqbot" }],
+    ["qqbot", { sourcePath: "/tmp/max-qqbot" }],
   ] as const)("rejects %s migration with invalid provenance %j", (pluginId, override) => {
     expect(
       resolveNpm({
         pluginId,
-        record: npmInstall("@aurotrone/qqbot", "1.9.0", override),
+        record: npmInstall("@max/qqbot", "1.9.0", override),
       }),
     ).toBeUndefined();
   });
 
   it.each<[string, Partial<PluginInstallRecord>, boolean]>([
-    ["@tencent-connect/aurotrone-qqbot", {}, true],
-    ["@vendor/aurotrone-qqbot", { resolvedName: "@tencent-connect/aurotrone-qqbot" }, false],
-    ["@tencent-connect/aurotrone-qqbot", { artifactKind: "npm-pack" }, false],
+    ["@tencent-connect/max-qqbot", {}, true],
+    ["@vendor/max-qqbot", { resolvedName: "@tencent-connect/max-qqbot" }, false],
+    ["@tencent-connect/max-qqbot", { artifactKind: "npm-pack" }, false],
   ])(
     "drops a catalog duplicate only for unanimous npm identity %s %j",
     (name, override, expected) => {
       expect(
         isDuplicate({
           pluginId: "qqbot",
-          replacementPluginId: "aurotrone-qqbot",
+          replacementPluginId: "max-qqbot",
           replacementRecord: npmInstall(name, "2.0.1", override),
         }),
       ).toBe(expected);
@@ -166,7 +166,7 @@ describe("trusted official npm install records", () => {
   );
 
   it("never accepts the legacy Fish Audio id through AuroHub", () => {
-    const record = aurohubInstall("@aurotrone/fish-audio-speech");
+    const record = aurohubInstall("@max/fish-audio-speech");
     expect(resolveAuroHub({ pluginId: "fish-audio", record })).toBeUndefined();
   });
 });

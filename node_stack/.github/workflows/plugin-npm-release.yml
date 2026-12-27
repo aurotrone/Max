@@ -37,7 +37,7 @@ on:
       - "scripts/lib/plugin-publication-collector.ts"
       - "scripts/lib/plugin-publication-target.mjs"
       - "scripts/lib/actions-artifact-archive.mjs"
-      - "scripts/aurotrone-npm-extended-stable-release.mjs"
+      - "scripts/max-npm-extended-stable-release.mjs"
       - "scripts/plugin-npm-publish.sh"
       - "scripts/plugin-npm-prepared-release.mjs"
       - "scripts/plugin-publication-artifact.mjs"
@@ -79,7 +79,7 @@ on:
         required: false
         type: string
       release_publish_run_id:
-        description: Approved Aurotrone Release Publish workflow run id
+        description: Approved Max Release Publish workflow run id
         required: false
         type: string
       defer_registry_verification:
@@ -88,16 +88,16 @@ on:
         default: false
         type: boolean
       release_publish_run_attempt:
-        description: Exact approved Aurotrone Release Publish workflow run attempt
+        description: Exact approved Max Release Publish workflow run attempt
         required: false
         type: string
       release_publish_branch:
-        description: Branch or protected tag name of the approving Aurotrone Release Publish workflow run
+        description: Branch or protected tag name of the approving Max Release Publish workflow run
         required: false
         default: ""
         type: string
       release_publish_full_ref:
-        description: Full ref of the approving Aurotrone Release Publish workflow run
+        description: Full ref of the approving Max Release Publish workflow run
         required: false
         default: ""
         type: string
@@ -164,12 +164,12 @@ jobs:
   preview_plugins_npm:
     cache-mode: read
     # Scheduled preview is nonpublishing and considers all unpublished packages.
-    if: (github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.AUROTRONE_CI_ON_PUSH == 'true')
+    if: (github.event_name != 'schedule' || github.repository == 'max/Max') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.MAX_CI_ON_PUSH == 'true')
     runs-on: &linux_runner_release_ubuntu_latest >-
       ${{ (github.event_name == 'workflow_dispatch' && inputs.release_publish_run_id != '' &&
-      vars.AUROTRONE_RELEASE_RUNNER_GROUP || '') != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
+      vars.MAX_RELEASE_RUNNER_GROUP || '') != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
       toJSON((github.event_name == 'workflow_dispatch' && inputs.release_publish_run_id != '' &&
-      vars.AUROTRONE_RELEASE_RUNNER_GROUP || '')), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
+      vars.MAX_RELEASE_RUNNER_GROUP || '')), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
     permissions:
       actions: read
       contents: read
@@ -186,7 +186,7 @@ jobs:
       all_matrix: ${{ steps.prepared_plan.outputs.all_matrix || steps.plan.outputs.all_matrix }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -529,10 +529,10 @@ jobs:
             exit 0
           fi
           node scripts/release-approval-receipt.mjs verify \
-            --output "$RUNNER_TEMP/aurotrone-release-approval/approval.json"
-          gh attestation verify "$RUNNER_TEMP/aurotrone-release-approval/approval.json" \
+            --output "$RUNNER_TEMP/max-release-approval/approval.json"
+          gh attestation verify "$RUNNER_TEMP/max-release-approval/approval.json" \
             --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/aurotrone-release-publish.yml" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/max-release-publish.yml" \
             --signer-digest "$EXPECTED_WORKFLOW_SHA" \
             --source-digest "$EXPECTED_WORKFLOW_SHA" \
             --source-ref "$EXPECTED_WORKFLOW_FULL_REF" \
@@ -599,7 +599,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
-          AUROTRONE_PLUGIN_NPM_PUBLISH_TAG: ${{ inputs.npm_dist_tag == 'extended-stable' && inputs.npm_dist_tag || '' }}
+          MAX_PLUGIN_NPM_PUBLISH_TAG: ${{ inputs.npm_dist_tag == 'extended-stable' && inputs.npm_dist_tag || '' }}
         run: |
           set -euo pipefail
           artifact_dir="${RUNNER_TEMP}/${ARTIFACT_NAME}"
@@ -608,7 +608,7 @@ jobs:
           pack_output="${RUNNER_TEMP}/${EXTENSION_ID}-npm-pack-output.txt"
           pack_json="${artifact_dir}/npm-pack.json"
 
-          AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR="${artifact_dir}" \
+          MAX_PLUGIN_NPM_PACK_OUTPUT_DIR="${artifact_dir}" \
             bash .release-tooling/scripts/plugin-npm-publish.sh \
               --repo-root "$GITHUB_WORKSPACE" \
               --pack "${PACKAGE_DIR}" > "${pack_output}"
@@ -669,7 +669,7 @@ jobs:
           packed_package_json="${RUNNER_TEMP}/${EXTENSION_ID}-packed-package.json"
           packed_plugin_json="${RUNNER_TEMP}/${EXTENSION_ID}-packed-plugin.json"
           tar -xOf "${tarball_path}" package/package.json > "${packed_package_json}"
-          tar -xOf "${tarball_path}" package/aurotrone.plugin.json > "${packed_plugin_json}"
+          tar -xOf "${tarball_path}" package/max.plugin.json > "${packed_plugin_json}"
           source_package_json="${PACKAGE_DIR}/package.json"
           [[ -f "${source_package_json}" ]] || {
             echo "Source package.json is missing: ${source_package_json}." >&2
@@ -718,10 +718,10 @@ jobs:
           ) {
             fail(`Packed package version mismatch: expected ${process.env.PACKAGE_VERSION}.`);
           }
-          if (packageJson.aurotrone?.install?.npmSpec !== process.env.INSTALL_NPM_SPEC) {
+          if (packageJson.max?.install?.npmSpec !== process.env.INSTALL_NPM_SPEC) {
             fail(`Packed npm install route mismatch: expected ${process.env.INSTALL_NPM_SPEC}.`);
           }
-          if (repositoryUrl !== "https://github.com/aurotrone/aurotrone") {
+          if (repositoryUrl !== "https://github.com/max/Max") {
             fail(`Packed repository route mismatch: ${JSON.stringify(repositoryUrl)}.`);
           }
           if (typeof pluginManifest.id !== "string" || pluginManifest.id.length === 0) {
@@ -733,7 +733,7 @@ jobs:
 
           const manifest = {
             schemaVersion: 1,
-            kind: "aurotrone-plugin-npm-preflight",
+            kind: "max-plugin-npm-preflight",
             mode: "preflight-only",
             repository: process.env.REPOSITORY,
             workflow: {
@@ -865,7 +865,7 @@ jobs:
         plugin: ${{ fromJson(inputs.preflight_only && !inputs.trusted_publisher_preflight && needs.preview_plugins_npm.outputs.all_matrix || needs.preview_plugins_npm.outputs.matrix) }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout trusted npm preflight tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1038,7 +1038,7 @@ jobs:
 
           const expectedManifest = {
             schemaVersion: 1,
-            kind: "aurotrone-plugin-npm-preflight",
+            kind: "max-plugin-npm-preflight",
             mode: "preflight-only",
             repository: process.env.REPOSITORY,
             workflow: {
@@ -1108,7 +1108,7 @@ jobs:
             .digest("hex");
           const packageJson = JSON.parse(packedPackageJson.toString("utf8"));
           const pluginManifest = JSON.parse(
-            execFileSync("tar", ["-xOf", tarballPath, "package/aurotrone.plugin.json"], {
+            execFileSync("tar", ["-xOf", tarballPath, "package/max.plugin.json"], {
               encoding: "utf8",
             }),
           );
@@ -1123,10 +1123,10 @@ jobs:
             packageJson.version !== process.env.PACKAGE_VERSION ||
             manifest.package.name !== process.env.PACKAGE_NAME ||
             manifest.package.version !== process.env.PACKAGE_VERSION ||
-            packageJson.aurotrone?.install?.npmSpec !== process.env.INSTALL_NPM_SPEC ||
+            packageJson.max?.install?.npmSpec !== process.env.INSTALL_NPM_SPEC ||
             manifest.package.installNpmSpec !== process.env.INSTALL_NPM_SPEC ||
             manifest.package.publishTag !== process.env.PUBLISH_TAG ||
-            repositoryUrl !== "https://github.com/aurotrone/aurotrone" ||
+            repositoryUrl !== "https://github.com/max/Max" ||
             typeof pluginManifest.id !== "string" ||
             pluginManifest.id.length === 0 ||
             manifest.package.pluginId !== pluginManifest.id ||
@@ -1294,7 +1294,7 @@ jobs:
             --publication-reason "Stable npm registry preflight selected ${PUBLISH_ROUTE}." \
             --publish-tag "$PUBLISH_TAG" \
             --publisher-policy-id plugin-npm-release-workflow \
-            --publisher-policy-schema aurotrone.plugin-npm-publisher-policy/v1 \
+            --publisher-policy-schema max.plugin-npm-publisher-policy/v1 \
             --publisher-policy-sha256 "$policy_sha256" \
             --route "$PUBLISH_ROUTE" \
             --source-package-json-sha256 "$SOURCE_PACKAGE_JSON_SHA256" \
@@ -1415,7 +1415,7 @@ jobs:
       id-token: write
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout exact preflight source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1498,7 +1498,7 @@ jobs:
         plugin: ${{ fromJson(needs.preview_plugins_npm.outputs.matrix) }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout trusted publication tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1766,7 +1766,7 @@ jobs:
             --publication-reason "Stable npm registry preflight selected ${publish_route}." \
             --publish-tag "$PUBLISH_TAG" \
             --publisher-policy-id plugin-npm-release-workflow \
-            --publisher-policy-schema aurotrone.plugin-npm-publisher-policy/v1 \
+            --publisher-policy-schema max.plugin-npm-publisher-policy/v1 \
             --publisher-policy-sha256 "$policy_sha256" \
             --repository "$GITHUB_REPOSITORY" \
             --route "$publish_route" \
@@ -1840,15 +1840,15 @@ jobs:
           PACKAGE_VERSION: ${{ steps.publication_evidence.outputs.package_version }}
           RELEASE_TARGET_SHA: ${{ needs.preview_plugins_npm.outputs.ref_revision }}
           PUBLISH_TAG: ${{ steps.publication_evidence.outputs.publish_tag }}
-          AUROTRONE_RELEASE_PUBLISH_RUN_ID: ${{ inputs.release_publish_run_id }}
-          AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT: ${{ inputs.release_publish_run_attempt }}
-          AUROTRONE_RELEASE_PUBLISH_REF: ${{ inputs.release_publish_branch }}
-          AUROTRONE_RELEASE_PUBLISH_FULL_REF: ${{ inputs.release_publish_full_ref }}
-          AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY: ${{ inputs.release_publish_run_id != '' && (needs.validate_release_publish_approval.outputs.parent_approval == 'receipt' && 'active' || (github.actor == 'github-actions[bot]' && 'active-or-failure' || 'manual-recovery')) || '' }}
-          AUROTRONE_RELEASE_TOOLING_FULL_REF: ${{ github.ref }}
-          AUROTRONE_RELEASE_TOOLING_REF: ${{ github.ref_name }}
-          AUROTRONE_RELEASE_TOOLING_REPOSITORY: ${{ github.repository }}
-          AUROTRONE_RELEASE_TOOLING_SHA: ${{ github.workflow_sha }}
+          MAX_RELEASE_PUBLISH_RUN_ID: ${{ inputs.release_publish_run_id }}
+          MAX_RELEASE_PUBLISH_RUN_ATTEMPT: ${{ inputs.release_publish_run_attempt }}
+          MAX_RELEASE_PUBLISH_REF: ${{ inputs.release_publish_branch }}
+          MAX_RELEASE_PUBLISH_FULL_REF: ${{ inputs.release_publish_full_ref }}
+          MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY: ${{ inputs.release_publish_run_id != '' && (needs.validate_release_publish_approval.outputs.parent_approval == 'receipt' && 'active' || (github.actor == 'github-actions[bot]' && 'active-or-failure' || 'manual-recovery')) || '' }}
+          MAX_RELEASE_TOOLING_FULL_REF: ${{ github.ref }}
+          MAX_RELEASE_TOOLING_REF: ${{ github.ref_name }}
+          MAX_RELEASE_TOOLING_REPOSITORY: ${{ github.repository }}
+          MAX_RELEASE_TOOLING_SHA: ${{ github.workflow_sha }}
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN NODE_OPTIONS
@@ -1861,26 +1861,26 @@ jobs:
             node scripts/plugin-npm-prepared-release.mjs authorize --source-sha "$RELEASE_TARGET_SHA" --package "$PREPARED_PACKAGE"
           fi
           node scripts/release-tooling-identity.mjs verify \
-            --repository "$AUROTRONE_RELEASE_TOOLING_REPOSITORY" \
-            --workflow-ref "$AUROTRONE_RELEASE_TOOLING_REF" \
-            --workflow-full-ref "$AUROTRONE_RELEASE_TOOLING_FULL_REF" \
-            --workflow-sha "$AUROTRONE_RELEASE_TOOLING_SHA" \
-            --release-publish-run-id "$AUROTRONE_RELEASE_PUBLISH_RUN_ID" \
-            --release-publish-run-attempt "$AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT" \
-            --release-publish-ref "$AUROTRONE_RELEASE_PUBLISH_REF" \
-            --release-publish-full-ref "$AUROTRONE_RELEASE_PUBLISH_FULL_REF" \
-            --release-publish-parent-state-policy "$AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY" \
+            --repository "$MAX_RELEASE_TOOLING_REPOSITORY" \
+            --workflow-ref "$MAX_RELEASE_TOOLING_REF" \
+            --workflow-full-ref "$MAX_RELEASE_TOOLING_FULL_REF" \
+            --workflow-sha "$MAX_RELEASE_TOOLING_SHA" \
+            --release-publish-run-id "$MAX_RELEASE_PUBLISH_RUN_ID" \
+            --release-publish-run-attempt "$MAX_RELEASE_PUBLISH_RUN_ATTEMPT" \
+            --release-publish-ref "$MAX_RELEASE_PUBLISH_REF" \
+            --release-publish-full-ref "$MAX_RELEASE_PUBLISH_FULL_REF" \
+            --release-publish-parent-state-policy "$MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY" \
             --allow-prevalidated-ref
           if [[ "$PUBLISH_TAG" == "extended-stable" ]]; then
             # Approval may outlive preview: recheck the source, not just main tooling.
             candidate_branch="extended-stable/${PACKAGE_VERSION%.*}.33"
             node scripts/release-tooling-identity.mjs verify \
-              --repository "$AUROTRONE_RELEASE_TOOLING_REPOSITORY" \
+              --repository "$MAX_RELEASE_TOOLING_REPOSITORY" \
               --workflow-ref "$candidate_branch" \
               --workflow-full-ref "refs/heads/$candidate_branch" \
               --workflow-sha "$RELEASE_TARGET_SHA" \
               --allow-prevalidated-ref
-            node scripts/aurotrone-npm-extended-stable-release.mjs validate-active-line
+            node scripts/max-npm-extended-stable-release.mjs validate-active-line
           fi
           set +e
           NPM_CONFIG_USERCONFIG="$npmrc" \
@@ -1898,7 +1898,7 @@ jobs:
             echo "deferred_auth=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [[ "$DEFER_AUTH_FOR_CORE" == "true" && -n "$AUROTRONE_RELEASE_PUBLISH_RUN_ID" && "$PUBLISH_TAG" != "extended-stable" ]] &&
+          if [[ "$DEFER_AUTH_FOR_CORE" == "true" && -n "$MAX_RELEASE_PUBLISH_RUN_ID" && "$PUBLISH_TAG" != "extended-stable" ]] &&
             grep -Eq '^npm (error|ERR!) code ENEEDAUTH\r?$' "$publish_log"; then
             checkpoint="${RUNNER_TEMP}/${EXTENSION_ID}-npm-oidc-deferred.json"
             CHECKPOINT_PATH="$checkpoint" node --input-type=module <<'NODE'
@@ -1907,18 +1907,18 @@ jobs:
           const env = process.env;
           const checkpoint = {
             schemaVersion: 1,
-            kind: "aurotrone-plugin-npm-deferred-auth",
+            kind: "max-plugin-npm-deferred-auth",
             reason: "npm-oidc-eneedauth",
             repository: env.GITHUB_REPOSITORY,
             workflow: {
-              ref: env.AUROTRONE_RELEASE_TOOLING_FULL_REF,
-              sha: env.AUROTRONE_RELEASE_TOOLING_SHA,
+              ref: env.MAX_RELEASE_TOOLING_FULL_REF,
+              sha: env.MAX_RELEASE_TOOLING_SHA,
               runId: Number(env.GITHUB_RUN_ID),
               runAttempt: Number(env.GITHUB_RUN_ATTEMPT),
             },
             parent: {
-              runId: Number(env.AUROTRONE_RELEASE_PUBLISH_RUN_ID),
-              runAttempt: Number(env.AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT),
+              runId: Number(env.MAX_RELEASE_PUBLISH_RUN_ID),
+              runAttempt: Number(env.MAX_RELEASE_PUBLISH_RUN_ATTEMPT),
             },
             sourceSha: env.RELEASE_TARGET_SHA,
             package: {
@@ -1999,7 +1999,7 @@ jobs:
           approval="${RUNNER_TEMP}/npm-stable-bootstrap-approval/approval.json"
           gh attestation verify "$approval" \
             --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/aurotrone-release-publish.yml" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/max-release-publish.yml" \
             --signer-digest "$EXPECTED_WORKFLOW_SHA" \
             --source-digest "$EXPECTED_WORKFLOW_SHA" \
             --source-ref "$EXPECTED_WORKFLOW_FULL_REF" \
@@ -2094,7 +2094,7 @@ jobs:
           if [[ "$DEFER_VISIBILITY" == "true" ]]; then
             # The release parent owns the full readback window; defer early so
             # one slow package does not hold the parent's core-start quorum.
-            export AUROTRONE_NPM_READBACK_TIMEOUT_MS=120000
+            export MAX_NPM_READBACK_TIMEOUT_MS=120000
           fi
           node scripts/plugin-npm-prepared-release.mjs registry \
             --package-name "$PACKAGE_NAME" --version "$PACKAGE_VERSION" \

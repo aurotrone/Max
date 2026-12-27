@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { REDACTED_SENTINEL } from "../../config/redact-snapshot.js";
 import { expectText } from "../../test-utils/text-assertions.js";
 import type { MsgContext } from "../templating.js";
@@ -77,12 +77,12 @@ vi.mock("../../config/config.js", () => {
   const transformConfigFileWithRetry = async (params: {
     afterWrite?: unknown;
     transform: (
-      currentConfig: AurotroneConfig,
+      currentConfig: MaxConfig,
       context: { snapshot: ConfigSnapshotMock; previousHash: string | null; attempt: number },
     ) =>
-      | Promise<{ nextConfig: AurotroneConfig; result?: unknown }>
+      | Promise<{ nextConfig: MaxConfig; result?: unknown }>
       | {
-          nextConfig: AurotroneConfig;
+          nextConfig: MaxConfig;
           result?: unknown;
         };
   }) => {
@@ -106,7 +106,7 @@ vi.mock("../../config/config.js", () => {
     transformConfigFileWithRetry,
     mutateConfigFileWithRetry: (params: {
       afterWrite?: unknown;
-      mutate: (draft: AurotroneConfig) => unknown;
+      mutate: (draft: MaxConfig) => unknown;
     }) =>
       transformConfigFileWithRetry({
         afterWrite: params.afterWrite,
@@ -148,7 +148,7 @@ vi.mock("./config-write-authorization.js", () => ({
   resolveConfigWriteDeniedText: resolveConfigWriteDeniedTextMock,
 }));
 
-function buildParams(commandBody: string, cfg: AurotroneConfig): HandleCommandsParams {
+function buildParams(commandBody: string, cfg: MaxConfig): HandleCommandsParams {
   return commandFixture(
     commandBody.trim(),
     {
@@ -231,7 +231,7 @@ describe("command gating", () => {
       cfg: { commands: { bash } },
       sessionKey: "agent:main:main",
       runtimePolicySessionKey: "agent:main:main",
-      workspaceDir: "/tmp/aurotrone-test-workspace",
+      workspaceDir: "/tmp/max-test-workspace",
       isGroup: false,
       elevated: {
         enabled: true,
@@ -289,8 +289,8 @@ describe("command gating", () => {
         gateway: {
           auth: {
             mode: "token",
-            token: "AUROTRONE_CONFIG_SHOW_CANARY_TOKEN_65623",
-            password: "AUROTRONE_CONFIG_SHOW_CANARY_PASSWORD_65623",
+            token: "MAX_CONFIG_SHOW_CANARY_TOKEN_65623",
+            password: "MAX_CONFIG_SHOW_CANARY_PASSWORD_65623",
           },
           bind: "127.0.0.1",
           port: 3210,
@@ -298,7 +298,7 @@ describe("command gating", () => {
         models: {
           providers: {
             openai: {
-              apiKey: "AUROTRONE_CONFIG_SHOW_CANARY_API_KEY_65623",
+              apiKey: "MAX_CONFIG_SHOW_CANARY_API_KEY_65623",
               baseUrl: "https://api.example.test",
               models: [{ id: "gpt-test", name: "gpt-test" }],
             },
@@ -306,21 +306,21 @@ describe("command gating", () => {
         },
         browser: {
           cdpUrl:
-            "wss://chrome.example.test/devtools?token=AUROTRONE_CONFIG_SHOW_CANARY_CDP_TOKEN_65623&apiKey=AUROTRONE_CONFIG_SHOW_CANARY_CDP_API_KEY_65623",
+            "wss://chrome.example.test/devtools?token=MAX_CONFIG_SHOW_CANARY_CDP_TOKEN_65623&apiKey=MAX_CONFIG_SHOW_CANARY_CDP_API_KEY_65623",
           profiles: {
             local: {
               cdpUrl: "ws://localhost:9222",
             },
             remote: {
               cdpUrl:
-                "wss://chrome.remote.example.test/devtools?apiKey=AUROTRONE_CONFIG_SHOW_CANARY_CDP_PROFILE_API_KEY_65623",
+                "wss://chrome.remote.example.test/devtools?apiKey=MAX_CONFIG_SHOW_CANARY_CDP_PROFILE_API_KEY_65623",
             },
           },
         },
         talk: {
           providers: {
             openai: {
-              apiKey: "AUROTRONE_CONFIG_SHOW_CANARY_API_KEY_65623",
+              apiKey: "MAX_CONFIG_SHOW_CANARY_API_KEY_65623",
               baseUrl: "https://api.example.test",
               model: "gpt-test",
             },
@@ -348,12 +348,12 @@ describe("command gating", () => {
 
     expectText(output, ["gateway", "token", "password", "apiKey", "browser", "cdpUrl"]);
     expect(output).toContain(REDACTED_SENTINEL);
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_TOKEN_65623");
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_PASSWORD_65623");
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_API_KEY_65623");
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_CDP_TOKEN_65623");
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_CDP_API_KEY_65623");
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_CDP_PROFILE_API_KEY_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_TOKEN_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_PASSWORD_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_API_KEY_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_CDP_TOKEN_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_CDP_API_KEY_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_CDP_PROFILE_API_KEY_65623");
     expect(output).toContain('"mode": "token"');
     expect(output).toContain('"bind": "127.0.0.1"');
     expect(output).toContain('"port": 3210');
@@ -370,7 +370,7 @@ describe("command gating", () => {
         gateway: {
           auth: {
             mode: "token",
-            token: "AUROTRONE_CONFIG_SHOW_CANARY_TOKEN_65623",
+            token: "MAX_CONFIG_SHOW_CANARY_TOKEN_65623",
           },
         },
       },
@@ -382,19 +382,19 @@ describe("command gating", () => {
 
     expect(output).toContain("Config gateway.auth.token");
     expect(output).toContain(REDACTED_SENTINEL);
-    expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_TOKEN_65623");
+    expect(output).not.toContain("MAX_CONFIG_SHOW_CANARY_TOKEN_65623");
   });
 
   it("redacts secret-shaped fields from /debug show replies", async () => {
     getConfigOverridesMock.mockReturnValueOnce({
       gateway: {
         auth: {
-          token: "AUROTRONE_DEBUG_SHOW_CANARY_TOKEN_65623",
+          token: "MAX_DEBUG_SHOW_CANARY_TOKEN_65623",
         },
       },
       channels: {
         telegram: {
-          botToken: "AUROTRONE_DEBUG_SHOW_CANARY_BOT_TOKEN_65623",
+          botToken: "MAX_DEBUG_SHOW_CANARY_BOT_TOKEN_65623",
         },
       },
       messages: {
@@ -409,8 +409,8 @@ describe("command gating", () => {
     expect(output).toContain("Debug overrides (memory-only)");
     expect(output).toContain(REDACTED_SENTINEL);
     expect(output).toContain("ackReaction");
-    expect(output).not.toContain("AUROTRONE_DEBUG_SHOW_CANARY_TOKEN_65623");
-    expect(output).not.toContain("AUROTRONE_DEBUG_SHOW_CANARY_BOT_TOKEN_65623");
+    expect(output).not.toContain("MAX_DEBUG_SHOW_CANARY_TOKEN_65623");
+    expect(output).not.toContain("MAX_DEBUG_SHOW_CANARY_BOT_TOKEN_65623");
   });
 
   it.each([
@@ -423,7 +423,7 @@ describe("command gating", () => {
         parsed: { gateway: { auth: { mode: "token" } } },
       });
     }
-    const secret = `AUROTRONE_${name.toUpperCase()}_SET_CANARY_TOKEN_65623`;
+    const secret = `MAX_${name.toUpperCase()}_SET_CANARY_TOKEN_65623`;
     const result = await handler(ownerParams(`/${name} set gateway.auth.token="${secret}"`), true);
     const output = result?.reply?.text ?? "";
     expect(output).toContain(`${label}: gateway.auth.token=`);
@@ -534,7 +534,7 @@ describe("command gating", () => {
     });
     const params = buildParams("/config unset messages.missing", {
       commands: { config: true, text: true },
-    } as AurotroneConfig);
+    } as MaxConfig);
     params.ctx.GatewayClientScopes = ["operator.admin"];
     params.command.senderIsOwner = true;
 

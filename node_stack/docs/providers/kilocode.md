@@ -1,9 +1,9 @@
 ---
-summary: "Use Kilo Gateway's unified API to access many models in Aurotrone"
+summary: "Use Kilo Gateway's unified API to access many models in Max"
 title: "Kilo Gateway"
 read_when:
   - You want a single API key for many LLMs
-  - You want to run models via Kilo Gateway in Aurotrone
+  - You want to run models via Kilo Gateway in Max
 ---
 
 Kilo Gateway routes requests to many models behind a single OpenAI-compatible
@@ -15,7 +15,7 @@ and config; Kilo-specific values are below. Create an API key at
 | Property        | Value                              |
 | --------------- | ---------------------------------- |
 | Provider id     | `kilocode` (alias: `kilo`)         |
-| Package         | `@aurotrone/kilocode-provider`      |
+| Package         | `@max/kilocode-provider`      |
 | Auth env var    | `KILOCODE_API_KEY`                 |
 | Onboarding flag | `--auth-choice kilocode-api-key`   |
 | Direct CLI flag | `--kilocode-api-key <key>`         |
@@ -35,25 +35,25 @@ request. Its static catalog entry is `Auto Balanced`,
 `input: ["text", "image"]`, `reasoning: true`, `contextWindow: 1000000`,
 `maxTokens: 65536`.
 
-At startup Aurotrone queries `GET https://api.kilo.ai/api/gateway/models` and
+At startup Max queries `GET https://api.kilo.ai/api/gateway/models` and
 combines a nonempty list with the static entry. Any gateway model is
 addressable as `kilocode/<upstream-id>` (for example
 `kilocode/anthropic/claude-sonnet-4`, `kilocode/openai/gpt-5.5`). Run
 `/models kilocode` to see the discovered list.
 
-If discovery fails, Aurotrone reports an unavailable catalog refresh. It does
+If discovery fails, Max reports an unavailable catalog refresh. It does
 not substitute static rows or turn an empty response into
 `kilocode/kilo-auto/balanced`. Check that your key is valid and your Kilo
 account has the models enabled.
 
 ## Request behavior
 
-- Kilo Gateway is OpenRouter-compatible, so Aurotrone uses the proxy-style
+- Kilo Gateway is OpenRouter-compatible, so Max uses the proxy-style
   request path: no `store`, no OpenAI reasoning-effort payload.
-- Gemini-backed refs stay on the proxy-Gemini path: Aurotrone sanitizes Gemini
+- Gemini-backed refs stay on the proxy-Gemini path: Max sanitizes Gemini
   thought signatures but does not enable native Gemini replay validation or
   bootstrap rewrites.
-- Requests send an `X-KILOCODE-FEATURE` header (default `aurotrone`; override
+- Requests send an `X-KILOCODE-FEATURE` header (default `max`; override
   with the `KILOCODE_FEATURE` env var) and normalize reasoning effort for
   models that support it.
 

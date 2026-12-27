@@ -4,10 +4,10 @@ import { prepareUserTurnMessageCommit } from "./user-turn-transcript-admission.j
 import type { UserTurnTranscriptRecorder } from "./user-turn-transcript.types.js";
 
 const RUNTIME_USER_TURN_TRANSCRIPT_CONTEXT = Symbol.for(
-  "aurotrone.runtimeUserTurnTranscriptContext",
+  "max.runtimeUserTurnTranscriptContext",
 );
 const RUNTIME_USER_TURN_TRANSCRIPT_RECORDER = Symbol.for(
-  "aurotrone.runtimeUserTurnTranscriptRecorder",
+  "max.runtimeUserTurnTranscriptRecorder",
 );
 
 type RuntimeUserTurnTranscriptContext = {

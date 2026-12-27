@@ -1,14 +1,14 @@
 import { resolveGitHubHost } from "../../agents/github-host-runtime.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import type { PreparedPoolPresenceDemand } from "./prepared-pool-presence.types.js";
 
 export async function readPreparedPoolPresenceDemand(): Promise<
   PreparedPoolPresenceDemand | undefined
 > {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     {},
     { type: "preparedPoolPresence.read", input: undefined },
   );
@@ -29,8 +29,8 @@ export function writePreparedPoolPresenceDemand(
       throw new Error("Prepared-pool presence demand is invalid");
     }
   };
-  const context = captureAurotroneStateWorkerContext();
-  return runAurotroneStateWorkerOperation(
+  const context = captureMaxStateWorkerContext();
+  return runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({

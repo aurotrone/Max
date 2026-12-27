@@ -45,7 +45,7 @@ export function configAuditRecord(
 ) {
   return {
     ...CONFIG_RECORD,
-    argv: ["aurotrone", "config", "set", "token", marker],
+    argv: ["max", "config", "set", "token", marker],
     execArgv: [],
     ...overrides,
   };
@@ -57,7 +57,7 @@ export class AuditMigrationFixture {
   readonly system: ReturnType<typeof auditPaths>;
 
   constructor(readonly stateDir: string) {
-    this.env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    this.env = { ...process.env, MAX_STATE_DIR: stateDir };
     this.config = auditPaths(stateDir, path.join("logs", "config-audit.jsonl"));
     this.system = auditPaths(stateDir, path.join("audit", "system-agent.jsonl"));
   }
@@ -111,7 +111,7 @@ export class AuditMigrationFixture {
 export const withAuditMigrationFixture = (
   run: (fixture: AuditMigrationFixture) => Promise<void>,
 ): Promise<void> =>
-  withTestDir({ prefix: "aurotrone-audit-migration-" }, async (stateDir) => {
+  withTestDir({ prefix: "max-audit-migration-" }, async (stateDir) => {
     try {
       await run(new AuditMigrationFixture(stateDir));
     } finally {

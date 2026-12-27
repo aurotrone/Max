@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { settleReplyDispatcher } from "../dispatch-dispatcher.js";
 import type { ReplyPayload } from "../types.js";
 import {
@@ -37,7 +37,7 @@ describe("dispatchReplyFromConfig link codes", () => {
 
     await dispatchReplyFromConfig({
       ctx,
-      cfg: { messages: { visibleReplies: "message_tool" } } as AurotroneConfig,
+      cfg: { messages: { visibleReplies: "message_tool" } } as MaxConfig,
       dispatcher,
       replyResolver,
     });

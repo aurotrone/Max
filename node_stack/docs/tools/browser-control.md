@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone browser control API, snapshots and refs, batch actions, and waits"
+summary: "Max browser control API, snapshots and refs, batch actions, and waits"
 read_when:
   - Scripting or debugging the agent browser via the local control API
   - Adding custom browser automation with snapshots and refs
@@ -13,7 +13,7 @@ configuration, see [Browser](/tools/browser). For every subcommand, see the
 ## Control API (optional)
 
 The Gateway can expose a loopback HTTP API for local integrations. It is off by
-default: set `AUROTRONE_EAGER_BROWSER_CONTROL_SERVER=1` in the gateway service
+default: set `MAX_EAGER_BROWSER_CONTROL_SERVER=1` in the gateway service
 environment and restart the gateway. The CLI and agent tools work without it.
 
 - Status/start/stop: `GET /`, `GET /doctor`, `POST /start`, `POST /stop`, `POST /reset-profile`
@@ -47,7 +47,7 @@ Request rules:
   single-purpose routes.
 
 **Authentication:** if shared-secret gateway auth is configured, send
-`Authorization: Bearer <gateway token>`, `x-aurotrone-password: <gateway password>`, or
+`Authorization: Bearer <gateway token>`, `x-max-password: <gateway password>`, or
 HTTP Basic auth with that password. The API does **not** accept trusted-proxy or
 Tailscale Serve identity headers. With `gateway.auth.mode` set to `none` or
 `trusted-proxy`, these routes do not inherit those modes, so keep them loopback-only.
@@ -67,14 +67,14 @@ carry `reason: "navigation_blocked"`. You can always close such a tab, also with
 
 Clients that cannot represent partitioned cookies can request
 `GET /cookies?partition=unpartitioned`, also through `browser.request` and the public
-`aurotrone/plugin-sdk/gateway-runtime` client:
+`max/plugin-sdk/gateway-runtime` client:
 
 ```json
 {
   "method": "GET",
   "path": "/cookies",
   "query": {
-    "profile": "aurotrone",
+    "profile": "max",
     "targetId": "<selected-target-id>",
     "partition": "unpartitioned"
   }
@@ -160,14 +160,14 @@ and interaction failures. Other runtime failures may omit `code`.
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `navigate` and `act`                           | ARIA snapshots                                                                                                                          |
 | AI snapshots                                   | Role-style snapshots (`--interactive`, `--compact`, `--depth`, `--efficient`) when a per-tab CDP WebSocket is available, for inspection |
-| CSS-selector element screenshots (`--element`) | Page screenshots for the managed `aurotrone` browser (with that WebSocket) and for `existing-session` profiles                           |
+| CSS-selector element screenshots (`--element`) | Page screenshots for the managed `max` browser (with that WebSocket) and for `existing-session` profiles                           |
 | PDF export                                     | `existing-session` ref screenshots (`--ref`) from snapshot output                                                                       |
 
 Element screenshots reject `--full-page` with
 `fullPage is not supported for element screenshots`.
 
 If you see `Playwright is not available in this gateway build`, reinstall or update
-Aurotrone, then restart the gateway. For Docker, also install Chromium as shown below.
+Max, then restart the gateway. For Docker, also install Chromium as shown below.
 
 #### Docker Playwright install
 
@@ -175,19 +175,19 @@ Do not use `npx playwright` in Docker (npm override conflicts). Build Chromium i
 image; installing it in a one-off container is not durable:
 
 ```bash
-AUROTRONE_INSTALL_BROWSER=1 ./scripts/docker/setup.sh
+MAX_INSTALL_BROWSER=1 ./scripts/docker/setup.sh
 ```
 
-To keep browser downloads and caches, persist `/home/node` with `AUROTRONE_HOME_VOLUME` or
+To keep browser downloads and caches, persist `/home/node` with `MAX_HOME_VOLUME` or
 a bind mount. See [Docker](/install/docker).
 
 ## Snapshots and refs
 
 | Style                                           | Command                                      | Example action                   |
 | ----------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| AI (default with Playwright), refs like `f1e12` | `aurotrone browser snapshot` or `--format ai` | `aurotrone browser click f1e12`   |
-| Role, refs like `e12`                           | `aurotrone browser snapshot --interactive`    | `aurotrone browser highlight e12` |
-| ARIA tree, refs like `ax12`                     | `aurotrone browser snapshot --format aria`    | `aurotrone browser click ax12`    |
+| AI (default with Playwright), refs like `f1e12` | `max browser snapshot` or `--format ai` | `max browser click f1e12`   |
+| Role, refs like `e12`                           | `max browser snapshot --interactive`    | `max browser highlight e12` |
+| ARIA tree, refs like `ax12`                     | `max browser snapshot --format aria`    | `max browser click ax12`    |
 
 ARIA refs are actionable only when Playwright can bind them to the live page. Otherwise
 use `--format ai` or `--interactive` to get action refs.
@@ -201,7 +201,7 @@ use `--format ai` or `--interactive` to get action refs.
 | `--urls`                                              | Append link destinations. Useful when link text is ambiguous.                                                                                                                                                                                               |
 
 A `--selector` snapshot that matches nothing returns an empty snapshot at once. Use
-`aurotrone browser wait "<selector>"` first when the element appears later.
+`max browser wait "<selector>"` first when the element appears later.
 
 Ref behavior:
 
@@ -218,12 +218,12 @@ Ref behavior:
 
 ## Browser batch CLI
 
-`aurotrone browser batch` runs an array of `/act` actions in one call:
+`max browser batch` runs an array of `/act` actions in one call:
 
 ```bash
-aurotrone browser batch --actions '<json>'
-aurotrone browser batch --actions-file plan.json
-aurotrone browser batch --actions-file -   # read JSON from stdin
+max browser batch --actions '<json>'
+max browser batch --actions-file plan.json
+max browser batch --actions-file -   # read JSON from stdin
 ```
 
 Each entry in `actions[]` is a `BrowserActRequest` with one of these kinds: `click`,
@@ -246,10 +246,10 @@ allowed. Existing-session profiles, including `profile="user"`, do not support `
 
 | Wait for         | Command                                            |
 | ---------------- | -------------------------------------------------- |
-| URL              | `aurotrone browser wait --url "**/dash"`            |
-| Load state       | `aurotrone browser wait --load networkidle`         |
-| JS predicate     | `aurotrone browser wait --fn "window.ready===true"` |
-| Visible selector | `aurotrone browser wait "#main"`                    |
+| URL              | `max browser wait --url "**/dash"`            |
+| Load state       | `max browser wait --load networkidle`         |
+| JS predicate     | `max browser wait --fn "window.ready===true"` |
+| Visible selector | `max browser wait "#main"`                    |
 
 `existing-session` profiles, including the default `user` profile, reject `networkidle`.
 Use `--url`, `--text`, a selector, or `--fn` there.
@@ -267,7 +267,7 @@ with `*` must match the whole URL, including any query string.
 You can combine waits:
 
 ```bash
-aurotrone browser wait "#main" \
+max browser wait "#main" \
   --url "**/dash" \
   --load networkidle \
   --fn "window.ready===true" \
@@ -276,8 +276,8 @@ aurotrone browser wait "#main" \
 
 ## Security and privacy
 
-- The aurotrone browser profile may contain logged-in sessions. Treat it as sensitive.
-- `browser act kind=evaluate`, `aurotrone browser evaluate`, and `wait --fn` run arbitrary
+- The max browser profile may contain logged-in sessions. Treat it as sensitive.
+- `browser act kind=evaluate`, `max browser evaluate`, and `wait --fn` run arbitrary
   JavaScript in the page. Prompt injection can steer this. Set
   `browser.evaluateEnabled=false` if you do not need it.
 - Keep the Gateway/node host private (loopback or tailnet-only), and tunnel and protect
@@ -286,5 +286,5 @@ aurotrone browser wait "#main" \
 ## Related
 
 - [Browser](/tools/browser) - overview, configuration, profiles, security
-- [`aurotrone browser` CLI](/cli/browser) - every subcommand and flag
+- [`max browser` CLI](/cli/browser) - every subcommand and flag
 - [Browser troubleshooting](/tools/browser/troubleshooting)

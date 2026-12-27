@@ -69,7 +69,7 @@ export function reportDoctorUnresolvedEngine(
   const message = recoveryFailed
     ? "unknown: config could not be parsed or repaired; fix config, then rerun"
     : unparseable
-      ? "unknown: config could not be parsed; fix config (or run `aurotrone doctor --fix`), then rerun"
+      ? "unknown: config could not be parsed; fix config (or run `max doctor --fix`), then rerun"
       : "unknown: database target could not be resolved; fix database settings or credentials, then rerun";
   const sections = ["Shared state", "Agent state", "Sessions", "Credentials", "Cron"];
   const details = sanitizeDoctorNote(
@@ -80,8 +80,8 @@ export function reportDoctorUnresolvedEngine(
   const nextStep = recoveryFailed
     ? `Doctor cannot repair this file automatically; it remains unchanged. ${formatUnparseableConfigNextSteps()}`
     : unparseable
-      ? "Run `aurotrone config validate` to inspect the parse error."
-      : "Fix database settings or supply the referenced credentials, then rerun `aurotrone doctor`.";
+      ? "Run `max config validate` to inspect the parse error."
+      : "Fix database settings or supply the referenced credentials, then rerun `max doctor`.";
   const lint = hasFlag(argv, "--lint");
   process.exitCode = 2;
   const machineOutput = isDoctorMachineOutput({ argv, stdoutIsTTY: process.stdout.isTTY });
@@ -94,7 +94,7 @@ export function reportDoctorUnresolvedEngine(
     }
     return;
   }
-  showDoctorIntro("Aurotrone doctor");
+  showDoctorIntro("Max doctor");
   note(
     [
       unparseable

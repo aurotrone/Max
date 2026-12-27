@@ -1,5 +1,5 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Value } from "typebox/value";
 import {
   afterAll,
@@ -19,11 +19,11 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../infra/system-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   getFinishedSession,
   getSession,
@@ -52,21 +52,21 @@ await Promise.all([
   ),
 ]);
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 const receipts: SessionEventReceipt[] = [];
 const completions = new Map<string, SessionEventReceipt>();
 const enqueue = sessionEventBatch.enqueueBatchedSessionEventForHost;
 let observe: MockInstance<typeof enqueue>;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "process-notification",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 
 beforeEach(() => {

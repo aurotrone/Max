@@ -12,7 +12,7 @@ type CodexRateLimitCacheState = {
 };
 
 const rateLimitsByClient = defineCodexBuildState(
-  "aurotrone.codexAppServerRateLimits",
+  "max.codexAppServerRateLimits",
   () => new WeakMap<CodexAppServerClient, CodexRateLimitCacheState>(),
 )();
 

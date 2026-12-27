@@ -116,7 +116,7 @@ async function writeTerminalMainTranscript(root: string, sessionFile: string, no
 }
 
 describe("gateway agent handler", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-gateway-agent-base-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-gateway-agent-base-");
   afterEach(describe0AfterEach0);
 
   it.each(["cleared", "no-op", "discarded result"])(
@@ -588,7 +588,7 @@ describe("gateway agent handler", () => {
     },
     {
       state: "project preparation",
-      entry: { pendingProjectGitUrl: "https://github.com/aurotrone/aurotrone.git" },
+      entry: { pendingProjectGitUrl: "https://github.com/max/Max.git" },
       reason: "workspace is not ready. Wait for setup to finish or retry in chat.",
       retryable: true,
     },
@@ -871,7 +871,7 @@ describe("gateway agent handler", () => {
     expect(call.userTurnTranscriptRecorder?.message).toMatchObject({
       role: "user",
       content: "persist me",
-      __aurotrone: { senderId: "alice@example.com" },
+      __max: { senderId: "alice@example.com" },
     });
   });
 
@@ -1393,7 +1393,7 @@ describe("gateway agent handler", () => {
     ]);
     expect(call.userTurnTranscriptRecorder?.hasPersisted()).toBe(false);
     expect(mocks.persistSessionTranscriptTurn).not.toHaveBeenCalled();
-    expect(call.userTurnTranscriptRecorder?.message?.["__aurotrone"]).toMatchObject({
+    expect(call.userTurnTranscriptRecorder?.message?.["__max"]).toMatchObject({
       media: [expect.objectContaining({ contentType: "image/png", kind: "image" })],
       mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
     });
@@ -1426,7 +1426,7 @@ describe("gateway agent handler", () => {
     expect(call.message).toContain("[media attached: media://inbound/");
     expect(call.userTurnTranscriptRecorder?.hasPersisted()).toBe(false);
     expect(mocks.persistSessionTranscriptTurn).not.toHaveBeenCalled();
-    expect(call.userTurnTranscriptRecorder?.message?.["__aurotrone"]).toMatchObject({
+    expect(call.userTurnTranscriptRecorder?.message?.["__max"]).toMatchObject({
       media: [expect.objectContaining({ contentType: "image/png", kind: "image" })],
       mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 0 }] },
     });
@@ -1472,7 +1472,7 @@ describe("gateway agent handler", () => {
     vi.setSystemTime(new Date("2026-05-07T12:00:00.000Z"));
     const staleEntry = {
       sessionId: "old-session-id",
-      sessionFile: "/tmp/aurotrone/agents/main/sessions/old-session-id.jsonl",
+      sessionFile: "/tmp/max/agents/main/sessions/old-session-id.jsonl",
       updatedAt: 0,
       sessionStartedAt: 0,
     };
@@ -1502,7 +1502,7 @@ describe("gateway agent handler", () => {
     vi.setSystemTime(now);
     const missingTranscriptEntry = {
       sessionId: "failed-missing-session-id",
-      sessionFile: "/tmp/aurotrone/missing/failed-missing-session-id.jsonl",
+      sessionFile: "/tmp/max/missing/failed-missing-session-id.jsonl",
       status: "failed",
       updatedAt: now,
       sessionStartedAt: now,

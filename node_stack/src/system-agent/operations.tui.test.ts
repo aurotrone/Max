@@ -1,4 +1,4 @@
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { callGatewayCli } from "../gateway/call.js";
 import { runTui } from "../tui/tui.js";
@@ -50,9 +50,9 @@ it("refuses doctor repairs before any write or audit", () =>
     });
     expect(result).toEqual({ applied: false });
     expect(isPersistentSystemAgentOperation({ kind: "doctor-fix" })).toBe(false);
-    expect(lines.join("\n")).toContain("with Aurotrone stopped");
-    expect(lines.join("\n")).toContain("aurotrone doctor --fix");
-    expect(lines.join("\n")).not.toContain("[aurotrone] running: doctor.fix");
+    expect(lines.join("\n")).toContain("with Max stopped");
+    expect(lines.join("\n")).toContain("max doctor --fix");
+    expect(lines.join("\n")).not.toContain("[max] running: doctor.fix");
     expect(readLastSystemAgentAuditEntry()).toBeUndefined();
   }));
 
@@ -88,8 +88,8 @@ it.each(["restart gateway", undefined])(
     expect(result).toMatchObject({ applied: false, returnToShell: true, nextInput: message });
     expect(lines.join("\n")).toContain(
       message
-        ? `[aurotrone] returned from agent with request: ${message}`
-        : "[aurotrone] returned from agent",
+        ? `[max] returned from agent with request: ${message}`
+        : "[max] returned from agent",
     );
   },
 );

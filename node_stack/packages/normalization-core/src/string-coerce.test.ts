@@ -4,7 +4,7 @@ import {
   normalizeStringifiedEntries,
   readNonBlankString,
   readNonEmptyStringPreservingWhitespace,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { describe, expect, it } from "vitest";
 
 describe("normalization-core/string-coerce", () => {

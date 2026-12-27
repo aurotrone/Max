@@ -1,4 +1,4 @@
-import { detectMime } from "@aurotrone/media-core/mime";
+import { detectMime } from "@max/media-core/mime";
 import type { AgentToolResult } from "../../packages/agent-core/src/types.js";
 import { readLocalFileSafely } from "../infra/fs-safe.js";
 import type { ImageSanitizationLimits } from "./image-sanitization.js";

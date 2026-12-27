@@ -1,8 +1,8 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import * as temp from "aurotrone/plugin-sdk/temp-path";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import * as temp from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "../../doctor-contract-api.js";
 
@@ -12,18 +12,18 @@ if (!migration) {
 }
 
 const advice = expect.stringContaining(
-  "Install Aurotrone 2026.9.5. Run aurotrone doctor --fix before upgrading to latest.",
+  "Install Max 2026.9.5. Run max doctor --fix before upgrading to latest.",
 );
 let stateWorkspace: temp.TempWorkspace;
 let input: Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0];
 
 beforeEach(async () => {
-  const rootDir = temp.resolvePreferredAurotroneTmpDir();
+  const rootDir = temp.resolvePreferredMaxTmpDir();
   stateWorkspace = await temp.tempWorkspace({ rootDir, prefix: "discord-state-" });
   const stateDir = stateWorkspace.dir;
   input = {
     config: {},
-    env: { AUROTRONE_STATE_DIR: stateDir },
+    env: { MAX_STATE_DIR: stateDir },
     stateDir,
     oauthDir: path.join(stateDir, "credentials"),
     context: {

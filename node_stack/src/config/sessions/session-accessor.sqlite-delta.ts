@@ -1,6 +1,6 @@
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly-open.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import type {
   SessionTranscriptRawDeltaLimits,
   SessionTranscriptRawDeltaResult,
@@ -22,14 +22,14 @@ export function readTranscriptRawDelta(
 ): SessionTranscriptRawDeltaResult {
   const resolved = resolveSqliteTranscriptReadScope(scope);
   return readTranscriptRawDeltaInDatabase(
-    openAurotroneAgentDatabase(toDatabaseOptions(resolved)),
+    openMaxAgentDatabase(toDatabaseOptions(resolved)),
     resolved,
     limits,
   );
 }
 
 export function readTranscriptRawDeltaInDatabase(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   resolved: ResolvedTranscriptReadScope,
   limits: SessionTranscriptRawDeltaLimits,
 ): SessionTranscriptRawDeltaResult {

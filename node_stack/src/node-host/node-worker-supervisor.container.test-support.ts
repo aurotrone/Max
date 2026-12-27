@@ -4,9 +4,9 @@ import path from "node:path";
 import { createNodeWorkerSupervisor } from "./node-worker-supervisor.js";
 import { writeNodeWorkerFixture } from "./node-worker-supervisor.test-support.js";
 
-export const hostLabel = "aurotrone.node-worker.host";
-export const gatewayLabel = "aurotrone.node-worker.gateway";
-export const launchLabel = "aurotrone.node-worker.launch";
+export const hostLabel = "max.node-worker.host";
+export const gatewayLabel = "max.node-worker.gateway";
+export const launchLabel = "max.node-worker.launch";
 
 type FakeContainer = {
   id: string;
@@ -111,10 +111,10 @@ const killWorker = (container) => {
   }
 };
 const launchIdFor = (container) =>
-  Buffer.from(container.labels["aurotrone.node-worker.launch"], "base64url").toString("utf8");
+  Buffer.from(container.labels["max.node-worker.launch"], "base64url").toString("utf8");
 const journalState = (launchId) => {
   try {
-    const database = new DatabaseSync(path.join(stateRoot, "state", "aurotrone.sqlite"), { readOnly: true });
+    const database = new DatabaseSync(path.join(stateRoot, "state", "max.sqlite"), { readOnly: true });
     const query = (sql) => database.prepare(sql).get(launchId);
     const row = query("SELECT state FROM node_worker_launches WHERE launch_id = ?");
     const hasContainerTable = database.prepare(
@@ -249,11 +249,11 @@ if (command === "version") {
   // while it was still created: the launch only proceeds after that observation.
   const startHold = enginePath("hold-start");
   if (fs.existsSync(startHold)) fs.unlinkSync(startHold);
-  if (format.includes("aurotrone.node-worker.host")) {
+  if (format.includes("max.node-worker.host")) {
     columns.push(
-      container.labels["aurotrone.node-worker.host"] ?? "",
-      container.labels["aurotrone.node-worker.gateway"] ?? "",
-      container.labels["aurotrone.node-worker.launch"] ?? "",
+      container.labels["max.node-worker.host"] ?? "",
+      container.labels["max.node-worker.gateway"] ?? "",
+      container.labels["max.node-worker.launch"] ?? "",
     );
   }
   print(columns.join("\t"));
@@ -277,17 +277,17 @@ if (command === "version") {
   }));
 } else if (command === "ps") {
   record({ argv: args });
-  const ownerFilter = args.find((arg) => arg.startsWith("label=aurotrone.node-worker.host="));
-  const owner = ownerFilter?.slice("label=aurotrone.node-worker.host=".length);
+  const ownerFilter = args.find((arg) => arg.startsWith("label=max.node-worker.host="));
+  const owner = ownerFilter?.slice("label=max.node-worker.host=".length);
   for (const file of fs.readdirSync(engineRoot).sort()) {
     if (!file.endsWith(".container.json")) continue;
     const id = file.slice(0, -".container.json".length);
     const container = withContainerLock(id, () => fs.existsSync(statePath(id)) ? load(id) : undefined);
-    if (!container || container.labels["aurotrone.node-worker.host"] !== owner) continue;
+    if (!container || container.labels["max.node-worker.host"] !== owner) continue;
     print([
       container.id,
-      container.labels["aurotrone.node-worker.gateway"],
-      container.labels["aurotrone.node-worker.launch"],
+      container.labels["max.node-worker.gateway"],
+      container.labels["max.node-worker.launch"],
     ].join("\t"));
   }
 } else {

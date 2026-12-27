@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
 import { hashConfigIncludeRaw } from "../config/includes.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { containsConfigIncludeDirective } from "../config/io.read-helpers.js";
@@ -9,7 +9,7 @@ import type {
   ConfigIoFactoryOptions,
   ReadConfigFileSnapshotForWriteResult,
 } from "../config/io.types.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
 import { selectDatabaseEngine } from "./database-engine/registry.js";
 import { openLocalFileSafely } from "./fs-safe.js";
 
@@ -132,7 +132,7 @@ export async function resolveBackupConfigCapture(
         snapshot.sourceConfig,
       ) === "postgres" && options.pluginValidation === "core-only"
         ? read()
-        : withAurotroneStateDatabaseReadSnapshot(read, { env: options.env }));
+        : withMaxStateDatabaseReadSnapshot(read, { env: options.env }));
       if (
         current.snapshot.exists !== snapshot.exists ||
         current.snapshot.raw !== snapshot.raw ||

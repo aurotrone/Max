@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { AgentSelectionRequiredError } from "../agents/agent-scope.js";
@@ -9,13 +9,13 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { flushPendingSessionsChangedEvents } from "./server-methods/session-change-event.js";
 import { sessionGroupHandlers } from "./server-methods/sessions-groups.js";
 import { initializeSessionReadContext } from "./server-methods/sessions-read-cache.test-support.js";
@@ -38,10 +38,10 @@ import {
 
 afterEach(async () => {
   await flushPendingSessionsChangedEvents();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
-const subscriberContext = (cfg: AurotroneConfig) =>
+const subscriberContext = (cfg: MaxConfig) =>
   ({
     getRuntimeConfig: () => cfg,
     getSessionEventSubscriberConnIds: () => new Set<string>(),
@@ -90,9 +90,9 @@ describe("session sharing group mutations", () => {
   ])(
     "preserves shared-store group selection and defaults access (retired physical owner=$retiredOwner, archived=$archived)",
     async ({ retiredOwner, logicalAgent, discoveryAgent, archived }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const storePath = state.statePath("shared.sqlite");
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           session: { store: storePath },
           agents: {
             defaults: { sessionStore: { agentId: discoveryAgent } },
@@ -100,7 +100,7 @@ describe("session sharing group mutations", () => {
           },
         };
         setRuntimeConfigSnapshot(cfg);
-        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+        openMaxAgentDatabase({ agentId: "main", path: storePath });
         const sessionKey = `agent:${logicalAgent}:group-member`;
         const scope = { agentId: logicalAgent, storePath, sessionKey };
         await upsertSessionEntryCore(scope, {
@@ -176,7 +176,7 @@ describe("session sharing group mutations", () => {
   );
 
   it("filters and updates defaults using current member permissions without repeated SQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = {};
       setRuntimeConfigSnapshot(cfg);
       await putSessionGroups({ cfg, names: ["Projects", "Personal"] });
@@ -254,7 +254,7 @@ describe("session sharing group mutations", () => {
   it.each(["rename", "delete"])(
     "refreshes groups after %s rejects changed member authority",
     async (action) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await putSessionGroups({ cfg: {}, names: ["Old"] });
         const sessionKey = "agent:main:changed-group-authority";
@@ -311,7 +311,7 @@ describe("session sharing group mutations", () => {
     },
   );
   it("refuses restricted group drops at admission and rechecks late members before commit", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const groups = await putSessionGroups({ cfg: {}, names: ["Race"] });
@@ -342,7 +342,7 @@ describe("session sharing group mutations", () => {
   it.each(["transaction", "commit"] as const)(
     "rechecks group members at %s admission for a defaults update",
     async (stage) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         const cfg = rolePolicyConfig();
         setRuntimeConfigSnapshot(cfg);
         await putSessionGroups({ cfg: {}, names: ["Race"] });

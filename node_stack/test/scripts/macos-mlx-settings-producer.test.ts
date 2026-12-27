@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const cwd = path.resolve(import.meta.dirname, "../..");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const child = `
-const token = process.env.AUROTRONE_MLX_SETTINGS_PRODUCER_TOKEN;
+const token = process.env.MAX_MLX_SETTINGS_PRODUCER_TOKEN;
 const notify = (kind, value = token) => new Promise((resolve, reject) => {
   process.send({kind, token: value}, error => error ? reject(error) : resolve());
 });

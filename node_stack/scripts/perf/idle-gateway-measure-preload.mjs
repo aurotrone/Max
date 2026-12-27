@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { getHeapStatistics } from "node:v8";
 import { BroadcastChannel, isMainThread, threadId } from "node:worker_threads";
 
-const channelName = process.env.AUROTRONE_IDLE_MEASURE_CHANNEL;
+const channelName = process.env.MAX_IDLE_MEASURE_CHANNEL;
 if (!channelName) {
   throw new Error("Missing private idle measurement channel");
 }
@@ -17,7 +17,7 @@ bus.unref();
 const workers = createRequire(import.meta.url)("node:worker_threads");
 const NativeWorker = workers.Worker;
 const watchWorkers = new Set();
-const censusDirectory = process.env.AUROTRONE_IDLE_MEASURE_FS_CENSUS;
+const censusDirectory = process.env.MAX_IDLE_MEASURE_FS_CENSUS;
 const census = { threadId, workerStarts: {}, files: {}, streams: {} };
 const nativeWriteFileSync = fs.writeFileSync;
 const nativeRenameSync = fs.renameSync;
@@ -116,9 +116,9 @@ if (censusDirectory) {
   });
 }
 let watchNotifications = 0;
-if (isMainThread && process.env.AUROTRONE_IDLE_MEASURE_WATCHER_FAILURE === "1") {
+if (isMainThread && process.env.MAX_IDLE_MEASURE_WATCHER_FAILURE === "1") {
   const owner = new URL("../../src/config/source-file.ts", import.meta.url).href;
-  const notification = Symbol.for("aurotrone.bench.config-notification");
+  const notification = Symbol.for("max.bench.config-notification");
   globalThis[notification] = (notify) => () => {
     watchNotifications++;
     notify();
@@ -139,7 +139,7 @@ if (isMainThread && process.env.AUROTRONE_IDLE_MEASURE_WATCHER_FAILURE === "1") 
         format: "module-typescript",
         source: source.replace(
           anchor,
-          `  opts.onChange = globalThis[Symbol.for("aurotrone.bench.config-notification")](opts.onChange);\n${anchor}`,
+          `  opts.onChange = globalThis[Symbol.for("max.bench.config-notification")](opts.onChange);\n${anchor}`,
         ),
       };
     },
@@ -160,9 +160,9 @@ workers.Worker = class extends NativeWorker {
         options.env && typeof options.env === "object"
           ? {
               ...options.env,
-              AUROTRONE_IDLE_MEASURE_CHANNEL: channelName,
-              AUROTRONE_IDLE_MEASURE_TIMERS: process.env.AUROTRONE_IDLE_MEASURE_TIMERS,
-              ...(censusDirectory ? { AUROTRONE_IDLE_MEASURE_FS_CENSUS: censusDirectory } : {}),
+              MAX_IDLE_MEASURE_CHANNEL: channelName,
+              MAX_IDLE_MEASURE_TIMERS: process.env.MAX_IDLE_MEASURE_TIMERS,
+              ...(censusDirectory ? { MAX_IDLE_MEASURE_FS_CENSUS: censusDirectory } : {}),
               ...(process.env.NODE_DEBUG_NATIVE
                 ? { NODE_DEBUG_NATIVE: process.env.NODE_DEBUG_NATIVE }
                 : {}),
@@ -193,7 +193,7 @@ const counts = new Map();
 let enabled = false;
 let before;
 let current;
-if (process.env.AUROTRONE_IDLE_MEASURE_TIMERS === "1") {
+if (process.env.MAX_IDLE_MEASURE_TIMERS === "1") {
   createHook({
     init(id, type) {
       if (type !== "Timeout" && type !== "Immediate") {

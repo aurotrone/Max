@@ -33,7 +33,7 @@ scenario:
     - src/gateway/session-restart-resume.ts
   execution:
     kind: flow
-    runtime: aurotrone
+    runtime: max
     retryCount: 0
     summary: Run a fixture-backed audit with GPT-5.4 across three graceful Gateway replacements while ordinary Code Mode waits are pending.
     suiteIsolation: isolated
@@ -96,7 +96,7 @@ flow:
             message:
               expr: "`expected ${config.requiredProvider}/${config.requiredModel}, got ${env.primaryModel}`"
         - assert:
-            expr: "Boolean(env.gateway.runtimeEnv.OPENAI_API_KEY?.trim() || env.gateway.runtimeEnv.AUROTRONE_LIVE_OPENAI_KEY?.trim())"
+            expr: "Boolean(env.gateway.runtimeEnv.OPENAI_API_KEY?.trim() || env.gateway.runtimeEnv.MAX_LIVE_OPENAI_KEY?.trim())"
             message: live OpenAI API key did not reach the Gateway child
       detailsExpr: "`provider=${selected?.provider} model=${selected?.model} auth=env-api-key`"
 

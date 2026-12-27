@@ -10,9 +10,9 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { createDeviceWorkerRuntime } from "../worker-environments/device-provider.js";
@@ -45,8 +45,8 @@ export function registerNativeDeviceDispatchTests({
   activeDevicePlacement,
 }: DeviceFixture): void {
   it("admits a named native device profile with admin authority and preserves its provider snapshot", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const database = openAurotroneStateDatabase();
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const database = openMaxStateDatabase();
       const store = await createWorkerEnvironmentStore({ database });
       const config = {
         session: { store: state.statePath("sessions.json") },
@@ -94,7 +94,7 @@ export function registerNativeDeviceDispatchTests({
             updatedAt: 1,
             providerOverride: "anthropic",
             modelOverride: "claude-test",
-            worktree: { id: "worktree-1", branch: "aurotrone/device-test", repoRoot: "/repo" },
+            worktree: { id: "worktree-1", branch: "max/device-test", repoRoot: "/repo" },
           },
         );
         const { resolveGatewaySessionStoreTargetInWorker } = await vi.importActual<

@@ -3,7 +3,7 @@ import { resolveUtilityModelSelectionForAgent } from "../agents/utility-model.js
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import { sessionPersonalProfileId } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureResidentUserProfileAccess,
   prepareUserProfileCatalog,
@@ -29,7 +29,7 @@ export function createActivitySummaryAuthority({
 }: {
   agentId: string;
   getEntry: () => Pick<SessionEntry, "owner" | "createdActor">;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   assertCurrent: () => void;
   session?: {
     context: GatewayRequestContext | undefined;
@@ -64,7 +64,7 @@ export function createActivitySummaryAuthority({
       sessionEntry?: SessionEntry,
     ): Promise<
       | {
-          config: AurotroneConfig;
+          config: MaxConfig;
           operatorAuthority?: AdmittedRunOperatorAuthority;
           storePath?: string;
           refused?: never;
@@ -136,7 +136,7 @@ export function createActivitySummaryAuthority({
           canonicalIdentity: { profileId: canonicalProfileId },
           assignedRole,
           githubLogin,
-          aurotroneIdAccountIds: original.aurotroneIdAccountIds,
+          maxIdAccountIds: original.maxIdAccountIds,
           scopes: [],
           gatewayAccessGrant: null,
           getRuntimeConfig: () => cfg,

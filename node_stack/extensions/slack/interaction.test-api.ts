@@ -1,7 +1,7 @@
 import { WebAPIHTTPError } from "@slack/web-api";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import { vi } from "vitest";
 import { registerSlackInstallationState } from "./src/installation-identity-state.js";
 import { registerSlackInteractionEvents } from "./src/monitor/events/interactions.js";
@@ -13,7 +13,7 @@ export { resolveSlackGroupToolPolicy } from "./src/group-policy.js";
 
 export function createSlackShortcut(params: {
   runtime: PluginRuntime;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   actionTs: string;
   senderId: string;
@@ -99,7 +99,7 @@ export function createSlackShortcut(params: {
             view: {
               id: "V123",
               type: "modal",
-              callback_id: "aurotrone:inspect",
+              callback_id: "max:inspect",
               private_metadata: JSON.stringify({ ...params.modal, userId: params.senderId }),
               state: { values: {} },
             },

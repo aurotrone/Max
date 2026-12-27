@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import { expectDefined } from "@max/normalization-core";
+import type { WorkboardCard } from "@max/workboard-contract";
 import type { Browser, Locator, Page } from "playwright";
 import { expect, it, onTestFinished } from "vitest";
 import { WORKBOARD_STATUSES as statuses } from "../../../../packages/workboard-contract/src/index.js";
@@ -14,7 +14,7 @@ import { installNativePluginMockGateway } from "../../test-helpers/control-ui-pl
 import { workboardUi } from "../../test-helpers/control-ui-workboard-fixture.ts";
 import { button, createWorkboardProof, makeCard, moved } from "./workboard.e2e.test-support.ts";
 
-const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const artifactParent = path.resolve(".artifacts/control-ui-e2e/workboard-status-persistence");
 
 const suite = createControlUiE2eSuite({

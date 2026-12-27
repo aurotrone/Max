@@ -33,7 +33,7 @@ function message(
   content: unknown,
   extra: Record<string, unknown> = {},
 ) {
-  return { role, timestamp, content, __aurotrone: { id, seq: timestamp }, ...extra };
+  return { role, timestamp, content, __max: { id, seq: timestamp }, ...extra };
 }
 
 beforeAll(async () => {
@@ -52,7 +52,7 @@ function fixture(): { props: BuildChatItemsProps; older: unknown[] } {
     view: {
       backend: "canvas",
       id: "cv_incremental",
-      url: "/__aurotrone__/canvas/documents/cv_incremental/index.html",
+      url: "/__max__/canvas/documents/cv_incremental/index.html",
       title: "Needle canvas",
       preferred_height: 320,
     },
@@ -77,7 +77,7 @@ function fixture(): { props: BuildChatItemsProps; older: unknown[] } {
         }),
         message("seam-answer", "assistant", 6, "Needle seam answer"),
         message("canvas-user", "user", 10, "Needle canvas request", {
-          __aurotrone: { id: "canvas-user", seq: 10, senderId: "alice", senderName: "Alice" },
+          __max: { id: "canvas-user", seq: 10, senderId: "alice", senderName: "Alice" },
         }),
         message("canvas-call", "assistant", 11, [
           { type: "tool_use", id: "canvas-call", name: "canvas_render", input: {} },
@@ -89,18 +89,18 @@ function fixture(): { props: BuildChatItemsProps; older: unknown[] } {
         message("canvas-answer", "assistant", 13, "Needle canvas ready"),
         message("duplicate-user", "user", 20, "Needle duplicate request"),
         message("duplicate-a", "assistant", 21, "Needle repeated update", {
-          __aurotrone: { seq: 21 },
+          __max: { seq: 21 },
         }),
         message("duplicate-b", "assistant", 22, "Needle repeated update", {
-          __aurotrone: { seq: 22 },
+          __max: { seq: 22 },
         }),
         message("compaction", "system", 25, "", {
-          __aurotrone: { kind: "compaction", id: "compaction", seq: 25 },
+          __max: { kind: "compaction", id: "compaction", seq: 25 },
         }),
         message("hidden-user", "user", 30, "Unrelated request"),
         message("hidden-answer", "assistant", 31, "Unrelated answer"),
         message("active-user", "user", 40, "Needle active request", {
-          __aurotrone: {
+          __max: {
             id: "active-user",
             seq: 40,
             idempotencyKey: "active-run:user",
@@ -121,8 +121,8 @@ function fixture(): { props: BuildChatItemsProps; older: unknown[] } {
           {
             runId: "active-run",
             toolCallId: "live-call",
-            __aurotroneToolStreamLive: true,
-            __aurotroneToolStreamResultReceived: true,
+            __maxToolStreamLive: true,
+            __maxToolStreamResultReceived: true,
           },
         ),
       ],
@@ -315,7 +315,7 @@ it("recomputes shared reply attribution without annotating retained grouping seg
   resetChatThreadState();
   try {
     const alice = message("alice", "user", 10, "Alice request", {
-      __aurotrone: { id: "alice", seq: 10, senderId: "alice", senderName: "Alice" },
+      __max: { id: "alice", seq: 10, senderId: "alice", senderName: "Alice" },
     });
     const props = createProps({
       paneId: "prepend-people",
@@ -331,7 +331,7 @@ it("recomputes shared reply attribution without annotating retained grouping seg
         ...props,
         messages: [
           message("bob", "user", 1, "Bob request", {
-            __aurotrone: { id: "bob", seq: 1, senderId: "bob", senderName: "Bob" },
+            __max: { id: "bob", seq: 1, senderId: "bob", senderName: "Bob" },
           }),
           message("bob-answer", "assistant", 2, "Bob answer"),
           ...props.messages,
@@ -402,11 +402,11 @@ it("keeps one owned canvas while its answer shortcode streams", () => {
               surface: "assistant_message",
               render: "url",
               viewId: "cv_owned",
-              url: "/__aurotrone__/canvas/documents/cv_owned/index.html",
+              url: "/__max__/canvas/documents/cv_owned/index.html",
             },
           },
         ],
-        { __aurotrone: { id: "widget", seq: 2, runId } },
+        { __max: { id: "widget", seq: 2, runId } },
       ),
     ],
   });
@@ -472,7 +472,7 @@ describe("older-page prepend reuse", () => {
   it("resolves an older installer declaration against a saved slot beyond the rebuilt seam", () => {
     resetChatThreadState();
     const receipt = (id: string, ts: number, block: object) =>
-      message(id, "assistant", ts, [block], { provider: "aurotrone", model: "gateway-injected" });
+      message(id, "assistant", ts, [block], { provider: "max", model: "gateway-injected" });
     const planId = "template:planner";
     const slot = { slotId: "weekly", name: "Weekly review" };
     const declaration = receipt("plan", 1, {
@@ -509,7 +509,7 @@ describe("older-page prepend reuse", () => {
   it("moves the fallback notice to its first occurrence even beyond the rebuilt seam", () => {
     const transition = (id: string, seq: number) =>
       message(id, "assistant", seq, "", {
-        aurotroneDeliveryMirror: {
+        maxDeliveryMirror: {
           kind: "model-fallback",
           runId: id,
           fromModel: "demo/large",
@@ -598,7 +598,7 @@ describe("older-page prepend reuse", () => {
             phase: "commentary",
             timestamp: source.timestamp,
             content: [{ type: "subagent_completion" }],
-            __aurotrone: { id: `finished-${index}` },
+            __max: { id: `finished-${index}` },
             subagentCompletions: [
               {
                 runId: "same-child-run",

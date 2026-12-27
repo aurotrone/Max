@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { waitForAbortSignal } from "../../infra/abort-signal.js";
 import type { ApplyMediaUnderstandingResult } from "../../media-understanding/apply.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { MsgContext } from "../templating.js";
 import { withFastReplyConfig } from "./get-reply-fast-path.test-support.js";
 import {
@@ -122,7 +122,7 @@ function buildCtx(overrides: Partial<MsgContext> = {}): MsgContext {
 
 function reply(
   ctx: MsgContext,
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   opts?: Parameters<typeof getReplyFromConfig>[1],
 ) {
   return getReplyFromConfig(ctx, opts, withFastReplyConfig(cfg));
@@ -134,7 +134,7 @@ function buildTextCtx(body: string, overrides: Partial<MsgContext> = {}): MsgCon
 
 async function resetMocks() {
   vi.mocked(scope.resolveSessionAgentId).mockImplementation(actualScope.resolveSessionAgentId);
-  delete process.env.AUROTRONE_TEST_FAST;
+  delete process.env.MAX_TEST_FAST;
   for (const mock of [...Object.values(mocks), defaultModel, runReply, stageMedia, logVerbose]) {
     vi.mocked(mock).mockReset();
   }
@@ -179,7 +179,7 @@ async function resetMocks() {
 
 async function runLocalPathSelfServeCase(params: {
   ctx: Partial<MsgContext>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   opts?: Parameters<typeof getReplyFromConfig>[1];
   provider?: string;
   model?: string;
@@ -270,7 +270,7 @@ describe("getReplyFromConfig message hooks", () => {
     SenderId: "42",
   } as const;
   const sandboxDocumentPolicyKey = "agent:main:telegram:default:direct:42";
-  const sandboxDocumentConfig: AurotroneConfig = {
+  const sandboxDocumentConfig: MaxConfig = {
     agents: { defaults: { sandbox: { mode: "non-main", scope: "agent" } }, entries: { main: {} } },
   };
 
@@ -479,7 +479,7 @@ describe("getReplyFromConfig message hooks", () => {
 
   it("continues dispatching when media understanding fails before reply routing", async () => {
     mocks.applyMediaUnderstanding.mockRejectedValueOnce(
-      new Error("Cannot find module '/tmp/aurotrone/dist/media-understanding/apply.runtime-old.js'"),
+      new Error("Cannot find module '/tmp/max/dist/media-understanding/apply.runtime-old.js'"),
     );
 
     expect(await reply(buildCtx())).toEqual({ text: "ok" });
@@ -577,7 +577,7 @@ describe("getReplyFromConfig message hooks", () => {
       CommandInterpretationSuppressed: true,
     });
     mocks.applyLinkUnderstanding.mockRejectedValueOnce(
-      new Error("Cannot find module '/tmp/aurotrone/dist/link-understanding/apply.runtime-old.js'"),
+      new Error("Cannot find module '/tmp/max/dist/link-understanding/apply.runtime-old.js'"),
     );
 
     expect(await reply(ctx)).toEqual({ text: "ok" });
@@ -596,7 +596,7 @@ describe("getReplyFromConfig media staging", () => {
 
   function prepareMediaReply(
     ctx: MsgContext,
-    state: AurotroneTestState,
+    state: MaxTestState,
     sessionEntry?: SessionEntry,
   ) {
     Object.values(mocks).forEach((mock) => mock.mockReset());
@@ -637,8 +637,8 @@ describe("getReplyFromConfig media staging", () => {
   it.each(["remote preprocessing", "local staging"] as const)(
     "cancels %s before downstream work and waits for staging cleanup",
     async (phase) => {
-      await withAurotroneTestState(
-        { label: "reply-media-staging", env: { AUROTRONE_TEST_FAST: undefined } },
+      await withMaxTestState(
+        { label: "reply-media-staging", env: { MAX_TEST_FAST: undefined } },
         async (state) => {
           const controller = new AbortController();
           const reason = new Error("attachment request cancelled");
@@ -703,8 +703,8 @@ describe("getReplyFromConfig media staging", () => {
   );
 
   it("stages inbound media in the ordinary session cwd", async () => {
-    await withAurotroneTestState(
-      { label: "reply-media-workspace", env: { AUROTRONE_TEST_FAST: undefined } },
+    await withMaxTestState(
+      { label: "reply-media-workspace", env: { MAX_TEST_FAST: undefined } },
       async (state) => {
         const configuredWorkspace = state.path("configured-workspace");
         const sessionCwd = state.path("session-workspace");

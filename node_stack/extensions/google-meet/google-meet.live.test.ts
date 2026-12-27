@@ -1,27 +1,27 @@
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildGoogleMeetExportManifest, googleMeetExportFileNames } from "./src/cli-export.js";
 import { fetchLatestGoogleMeetConferenceRecord } from "./src/meet-api.js";
 import { fetchGoogleMeetArtifacts, fetchGoogleMeetAttendance } from "./src/meet.js";
 import { resolveGoogleMeetAccessToken } from "./src/oauth.js";
 
-const LIVE_MEETING = process.env.AUROTRONE_GOOGLE_MEET_LIVE_MEETING?.trim() ?? "";
+const LIVE_MEETING = process.env.MAX_GOOGLE_MEET_LIVE_MEETING?.trim() ?? "";
 const CLIENT_ID =
-  process.env.AUROTRONE_GOOGLE_MEET_CLIENT_ID?.trim() ??
+  process.env.MAX_GOOGLE_MEET_CLIENT_ID?.trim() ??
   process.env.GOOGLE_MEET_CLIENT_ID?.trim() ??
   "";
 const CLIENT_SECRET =
-  process.env.AUROTRONE_GOOGLE_MEET_CLIENT_SECRET?.trim() ??
+  process.env.MAX_GOOGLE_MEET_CLIENT_SECRET?.trim() ??
   process.env.GOOGLE_MEET_CLIENT_SECRET?.trim();
 const REFRESH_TOKEN =
-  process.env.AUROTRONE_GOOGLE_MEET_REFRESH_TOKEN?.trim() ??
+  process.env.MAX_GOOGLE_MEET_REFRESH_TOKEN?.trim() ??
   process.env.GOOGLE_MEET_REFRESH_TOKEN?.trim() ??
   "";
 const ACCESS_TOKEN =
-  process.env.AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN?.trim() ??
+  process.env.MAX_GOOGLE_MEET_ACCESS_TOKEN?.trim() ??
   process.env.GOOGLE_MEET_ACCESS_TOKEN?.trim();
 const EXPIRES_AT = Number(
-  process.env.AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT ??
+  process.env.MAX_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT ??
     process.env.GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT,
 );
 

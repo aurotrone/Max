@@ -216,7 +216,7 @@ class RemoteShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           'umask 077; mkdir -- "$1"',
-          "aurotrone-sandbox-stage",
+          "max-sandbox-stage",
           candidate,
         ]),
       });
@@ -374,7 +374,7 @@ class RemoteShellSandboxBackendImpl {
         "/bin/sh",
         "-c",
         `${ENSURE_REMOTE_REAL_DIRECTORY_SCRIPT}\nfind "$1" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +`,
-        "aurotrone-sandbox-clear",
+        "max-sandbox-clear",
         remoteDir,
         this.params.runtimePaths.runtimeRootDir,
       ]),
@@ -399,7 +399,7 @@ class RemoteShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           params.script,
-          "aurotrone-sandbox-fs",
+          "max-sandbox-fs",
           ...(params.args ?? []),
         ]),
         stdin: params.stdin,
@@ -450,7 +450,7 @@ export function resolveRemoteShellRuntimePaths(
     remoteSkillsWorkspaceDir: path.posix.join(
       runtimeRootDir,
       "workspace",
-      ".aurotrone",
+      ".max",
       "sandbox-skills",
     ),
   };
@@ -477,14 +477,14 @@ function resolvePreprovisionedRuntimePaths(
     runtimeRootDir: remoteWorkspaceDir,
     remoteWorkspaceDir,
     remoteAgentWorkspaceDir: remoteWorkspaceDir,
-    remoteSkillsWorkspaceDir: path.posix.join(remoteWorkspaceDir, ".aurotrone", "sandbox-skills"),
+    remoteSkillsWorkspaceDir: path.posix.join(remoteWorkspaceDir, ".max", "sandbox-skills"),
   };
 }
 
 function buildRemoteShellRuntimeId(scopeKey: string): string {
   const trimmed = scopeKey.trim() || "session";
   if (/:workspace:[a-f0-9]{32}$/i.test(trimmed)) {
-    return `aurotrone-ssh-workspace-${hashTextSha256(trimmed).slice(0, 32)}`;
+    return `max-ssh-workspace-${hashTextSha256(trimmed).slice(0, 32)}`;
   }
   const safe = trimmed
     .toLowerCase()
@@ -495,5 +495,5 @@ function buildRemoteShellRuntimeId(scopeKey: string): string {
     (acc, char) => ((acc * 33) ^ char.charCodeAt(0)) >>> 0,
     5381,
   );
-  return `aurotrone-ssh-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
+  return `max-ssh-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
 }

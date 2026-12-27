@@ -10,15 +10,15 @@ import {
 } from "../../cli/update-cli/update-command-migrate.js";
 import * as doctorUi from "../../commands/doctor-ui.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { listUpdateRuns } from "../update-run-reader.js";
 import { installDatabaseProcessRole } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 afterEach(() => vi.restoreAllMocks());
@@ -28,13 +28,13 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
     const prefix = `finish_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     installDatabaseProcessRole("cli-oneshot");
     try {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           label: "postgres-update-finish",
           env: {
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SUPERVISOR_MODE: "external",
-            AUROTRONE_TEST_CLI_DSN: connection!,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SUPERVISOR_MODE: "external",
+            MAX_TEST_CLI_DSN: connection!,
           },
         },
         async (state) => {
@@ -43,7 +43,7 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
               engine: "sqlite",
               families: { state: { engine: "postgres" } },
               postgres: {
-                connection: { source: "env", provider: "default", id: "AUROTRONE_TEST_CLI_DSN" },
+                connection: { source: "env", provider: "default", id: "MAX_TEST_CLI_DSN" },
                 schemaPrefix: prefix,
               },
             },
@@ -58,12 +58,12 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
           const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
           const backupRoot = state.path("supervised-update", "native");
           await updateMigrateCommand(backupRoot);
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           const receipt = JSON.parse(await fs.readFile(`${backupRoot}.receipt.json`, "utf8"));
 
           resetDatabaseEngineSelectionForTest();
           await updateFinishCommand(backupRoot);
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
 
           const result = output.mock.lastCall?.[0] as { status?: string; warning?: string };
           expect(result.status).toBe("finished");
@@ -72,7 +72,7 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
             expect(listUpdateRuns({}, { env: state.env })).toEqual([
               expect.objectContaining({ runId: receipt.runId, status: "succeeded" }),
             ]);
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           });
         },
       );

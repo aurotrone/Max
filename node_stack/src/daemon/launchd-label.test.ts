@@ -3,19 +3,19 @@ import { resolveLaunchAgentLabel } from "./launchd-label.js";
 
 describe("resolveLaunchAgentLabel", () => {
   it("resolves default, profile, and explicit labels", () => {
-    expect(resolveLaunchAgentLabel()).toBe("ai.aurotrone.gateway");
-    expect(resolveLaunchAgentLabel({ AUROTRONE_PROFILE: "work" })).toBe("ai.aurotrone.work");
+    expect(resolveLaunchAgentLabel()).toBe("ai.max.gateway");
+    expect(resolveLaunchAgentLabel({ MAX_PROFILE: "work" })).toBe("ai.max.work");
     expect(
       resolveLaunchAgentLabel({
-        AUROTRONE_PROFILE: "work",
-        AUROTRONE_LAUNCHD_LABEL: "com.example.gateway",
+        MAX_PROFILE: "work",
+        MAX_LAUNCHD_LABEL: "com.example.gateway",
       }),
     ).toBe("com.example.gateway");
   });
 
   it("rejects labels that cannot be passed safely to launchd", () => {
     expect(() =>
-      resolveLaunchAgentLabel({ AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.$(echo injected)" }),
+      resolveLaunchAgentLabel({ MAX_LAUNCHD_LABEL: "ai.max.$(echo injected)" }),
     ).toThrow("Invalid launchd label");
   });
 });

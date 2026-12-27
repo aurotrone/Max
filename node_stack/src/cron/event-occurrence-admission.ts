@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ScheduledOccurrence } from "./scheduled-occurrence.js";
 import type { CronStoredJob } from "./types.js";
 
 export async function admitEventOccurrence(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   job: CronStoredJob;
   agentId: string;
   ingressBoundary?: string;

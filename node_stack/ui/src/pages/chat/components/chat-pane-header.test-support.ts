@@ -132,8 +132,8 @@ export function mountChatPaneHeader(
     catalog: false,
     editing: false,
     renameValue: "Session title",
-    workspaceRoot: "/repo/aurotrone",
-    workspaceLabel: "aurotrone",
+    workspaceRoot: "/repo/max",
+    workspaceLabel: "max",
     workspaceIcon: null,
     parentSession: null,
     branch: "feature/header",
@@ -180,7 +180,7 @@ export function mountChatPaneHeader(
 export function mockWorkspaceIconFetch() {
   const workspaceFetch = vi.fn<typeof fetch>();
   vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
-    if (typeof input === "string" && input.startsWith("/__aurotrone__/workspace-icon/")) {
+    if (typeof input === "string" && input.startsWith("/__max__/workspace-icon/")) {
       return workspaceFetch(input, init);
     }
     return Promise.resolve(new Response(null, { status: 404 }));

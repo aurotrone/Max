@@ -8,13 +8,13 @@ afterEach(() => vi.restoreAllMocks());
 describe("daemon output contract", () => {
   it.each([false, true])("emits classified hints and warnings only as JSON (json=%s)", (json) => {
     const hints = [
-      "aurotrone gateway install",
-      "aurotrone --profile work gateway install",
-      "aurotrone --container demo node install",
-      "Restart the container or the service that manages it for aurotrone-demo-container.",
+      "max gateway install",
+      "max --profile work gateway install",
+      "max --container demo node install",
+      "Restart the container or the service that manages it for max-demo-container.",
       "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
       "On a headless server (SSH/no desktop session): run `sudo loginctl enable-linger $(whoami)` to persist your systemd user session across logins.",
-      "If you're in a container, run the gateway in the foreground instead of `aurotrone gateway`.",
+      "If you're in a container, run the gateway in the foreground instead of `max gateway`.",
       "WSL2 needs systemd enabled: edit /etc/wsl.conf with [boot]\\nsystemd=true",
     ];
     const kinds = [

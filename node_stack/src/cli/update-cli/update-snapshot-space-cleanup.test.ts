@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { writeSucceededUpdateCopies } from "./update-recovery-copies.test-support.js";
 import { assessSnapshotCapacityOfferingCleanup } from "./update-snapshot-space-cleanup.js";
@@ -26,14 +26,14 @@ beforeEach(() => {
   const stateDir = path.join(home, "state");
   fs.mkdirSync(stateDir);
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, "{}\n");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH!, "{}\n");
   [superseded, latest] = writeSucceededUpdateCopies(stateDir, [
     Date.UTC(2026, 9, 1),
     Date.UTC(2026, 9, 2),
   ]) as [string, string];
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   answer.value = true;
   answer.asked = [];
 });
@@ -48,7 +48,7 @@ afterEach(async () => {
     }
   }
   await cleanupSessionStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -131,7 +131,7 @@ it.each([
   expect([superseded, latest].map(fs.existsSync)).toEqual([true, true]);
   expect(result.exitCode).toBe(1);
   expect(result.stderrTail).toMatch(
-    /^snapshot-capacity-insufficient: no space\n1 recovery copy from earlier updates use .+ and can be removed\. Run aurotrone update in a terminal to be offered their removal, or stop the Gateway and run aurotrone update cleanup, then retry\.$/u,
+    /^snapshot-capacity-insufficient: no space\n1 recovery copy from earlier updates use .+ and can be removed\. Run max update in a terminal to be offered their removal, or stop the Gateway and run max update cleanup, then retry\.$/u,
   );
 });
 
@@ -148,7 +148,7 @@ it("adds removal advice as a warning when only the image would be skipped", asyn
   expect(result.warnings).toEqual([
     "No pre-migration image.",
     expect.stringMatching(
-      /^1 recovery copy from earlier updates use .+ and can be removed\. Run aurotrone update in a terminal to be offered their removal, or stop the Gateway and run aurotrone update cleanup to keep a pre-migration image on the next update\.$/u,
+      /^1 recovery copy from earlier updates use .+ and can be removed\. Run max update in a terminal to be offered their removal, or stop the Gateway and run max update cleanup to keep a pre-migration image on the next update\.$/u,
     ),
   ]);
 });

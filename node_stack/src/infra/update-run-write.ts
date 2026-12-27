@@ -1,8 +1,8 @@
 import { UPDATE_RUN_PHASES } from "../../packages/gateway-protocol/src/update-run-vocabulary.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { createUpdateErrorFact } from "./update-failure-facts.js";
@@ -25,7 +25,7 @@ import { upsertStep } from "./update-run-step-upsert.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
 import { recordUpdateRunVerificationRecord } from "./update-run-verification.js";
 
-export const updateRunLedgerSchema = getAurotroneStateFeatureSchemaSql("update_runs", {
+export const updateRunLedgerSchema = getMaxStateFeatureSchemaSql("update_runs", {
   endMarker: "ON update_runs(status, created_at_ms DESC, run_id);",
   errorMessage: "Update run schema markers are missing",
 });
@@ -173,7 +173,7 @@ export function mutateRun(
   options: UpdateRunLedgerOptions,
   captureBefore?: Parameters<typeof mutateRunInTransaction>[4],
 ): UpdateRunRecord {
-  return runExistingAurotroneStateWriteTransaction(
+  return runExistingMaxStateWriteTransaction(
     ({ db }) => mutateRunInTransaction(db, runId, update, options, captureBefore),
     options,
     {
@@ -196,7 +196,7 @@ const REQUIRED_UPDATE_RUN_STEPS = new Set<string>([
   "previous generation restoration",
   "post-update verification",
   "task-delivery-recovery",
-  "aurotrone doctor",
+  "max doctor",
   "package rollback",
   "config rollback",
   "git-runtime-rollback",
@@ -312,7 +312,7 @@ export function finishUpdateRun(
   reportUpdateResult?: (payload: UpdateResultPayload) => void,
 ): UpdateRunRecord {
   let updateResult: UpdateResultPayload | undefined;
-  const finished = runExistingAurotroneStateWriteTransaction(
+  const finished = runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const record = mutateRunInTransaction(
         db,

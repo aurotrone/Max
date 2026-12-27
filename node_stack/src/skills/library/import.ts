@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 import {
   SKILL_LIBRARY_MAX_BUNDLE_BYTES,
   SKILL_LIBRARY_MAX_FILE_BYTES,
@@ -10,8 +10,8 @@ import {
   type SkillsLibraryImportParams,
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { withExtractedArchiveRoot } from "../../infra/install-flow.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
-import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
+import type { MaxStateDatabaseOptions } from "../../state/max-state-db.js";
 import { installSkillFromAuroHub } from "../lifecycle/aurohub.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import {
@@ -29,7 +29,7 @@ async function publishDirectory(
   authority: SkillLibraryAuthority,
   slug: string,
   directory: string,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
   uploadId?: string,
 ) {
   const files = await readSkillLibraryTree(directory);
@@ -53,12 +53,12 @@ async function publishDirectory(
 export async function importSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryImportParams,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const access = captureSkillLibraryAccess(authority, options);
   await access.read("profile", undefined);
   return withTempWorkspace(
-    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-library-source-" },
+    { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-library-source-" },
     async ({ dir }) => {
       const installed = await installSkillFromAuroHub({
         workspaceDir: dir,
@@ -83,7 +83,7 @@ export async function importSkillLibrary(
 export async function uploadSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryUploadParams,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<SkillsLibraryUploadResult> {
   const access = captureSkillLibraryAccess(authority, options);
   if (params.action !== "commit") {
@@ -108,14 +108,14 @@ export async function uploadSkillLibrary(
     );
   }
   return withTempWorkspace(
-    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-library-import-" },
+    { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-library-import-" },
     async ({ dir }) => {
       const archivePath = path.join(dir, "skill.zip");
       authority.assertFileMutationAllowed?.();
       await fs.writeFile(archivePath, bytes, { mode: 0o600, flag: "wx" });
       const result = await withExtractedArchiveRoot({
         archivePath,
-        tempDirPrefix: "aurotrone-library-extract-",
+        tempDirPrefix: "max-library-extract-",
         timeoutMs: 120_000,
         rootMarkers: ["SKILL.md"],
         limits: {

@@ -2,24 +2,24 @@ import type { ConversationRecallContext } from "../agents/conversation-recall.ty
 import type { ToolFsPolicy } from "../agents/tool-fs-policy.types.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import type { ConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HookEntry } from "../hooks/types.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type { MemoryAudience } from "./memory-provider-types.js";
 import type { PluginRequesterModels } from "./model-catalog.types.js";
 
-export type AurotronePluginActiveModelContext = {
+export type MaxPluginActiveModelContext = {
   provider?: string;
   modelId?: string;
   modelRef?: string;
 };
 
-export type AurotronePluginToolDelivery = {
+export type MaxPluginToolDelivery = {
   send: (params: { text?: string; mediaUrl?: string }) => Promise<void>;
 };
 
-export type AurotronePluginToolSandbox = {
+export type MaxPluginToolSandbox = {
   workspaceDir: string;
   installedSkillRoots: Readonly<Record<string, string>>;
   run: (params: {
@@ -30,7 +30,7 @@ export type AurotronePluginToolSandbox = {
   }) => Promise<{ stdout: string; stderr: string; code: number }>;
 };
 
-export type AurotronePluginToolModelExecution = {
+export type MaxPluginToolModelExecution = {
   readonly cliEntryPath: string;
   run: <T>(
     selection: { model: string | null; explicit: boolean },
@@ -44,14 +44,14 @@ export type AurotronePluginToolModelExecution = {
   ) => Promise<T>;
 };
 
-export type AurotronePluginToolAuthQuery = {
+export type MaxPluginToolAuthQuery = {
   credentialType?: "api_key" | "oauth" | "token";
 };
 
-type AurotronePluginToolContextBase = {
-  config?: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig;
-  getRuntimeConfig?: () => AurotroneConfig | undefined;
+type MaxPluginToolContextBase = {
+  config?: MaxConfig;
+  runtimeConfig?: MaxConfig;
+  getRuntimeConfig?: () => MaxConfig | undefined;
   fsPolicy?: ToolFsPolicy;
   workspaceDir?: string;
   agentDir?: string;
@@ -65,7 +65,7 @@ type AurotronePluginToolContextBase = {
   toolBindings?: Readonly<Record<string, unknown>>;
   activeProjectKeys?: readonly string[];
   conversationRecall?: ConversationRecallContext;
-  activeModel?: AurotronePluginActiveModelContext;
+  activeModel?: MaxPluginActiveModelContext;
   browser?: {
     sandboxBridgeUrl?: string;
     allowHostControl?: boolean;
@@ -74,13 +74,13 @@ type AurotronePluginToolContextBase = {
   };
   messageChannel?: string;
   agentAccountId?: string;
-  hasAuthForProvider?: (providerId: string, query?: AurotronePluginToolAuthQuery) => boolean;
+  hasAuthForProvider?: (providerId: string, query?: MaxPluginToolAuthQuery) => boolean;
   resolveApiKeyForProvider?: (
     providerId: string,
-    query?: AurotronePluginToolAuthQuery,
+    query?: MaxPluginToolAuthQuery,
   ) => Promise<string | undefined>;
   deliveryContext?: DeliveryContext;
-  delivery?: AurotronePluginToolDelivery;
+  delivery?: MaxPluginToolDelivery;
   nativeChannelId?: string;
   requesterSenderId?: string;
   requesterProfile?: Readonly<{ id: string }>;
@@ -94,13 +94,13 @@ type AurotronePluginToolContextBase = {
   conversationReadOrigin?: ConversationReadInvocationOrigin;
   sandboxed?: boolean;
   assertCompleteResult?: (text: string) => void;
-  sandbox?: AurotronePluginToolSandbox;
-  modelExecution?: AurotronePluginToolModelExecution;
+  sandbox?: MaxPluginToolSandbox;
+  modelExecution?: MaxPluginToolModelExecution;
   oneShotCliRun?: boolean;
 };
 
-export type AurotronePluginToolContext<Version extends 1 | 2 = 1> = Version extends 2
-  ? AurotronePluginToolContextBase & {
+export type MaxPluginToolContext<Version extends 1 | 2 = 1> = Version extends 2
+  ? MaxPluginToolContextBase & {
       assertInvocationCurrent: () => void;
       sessionExec?: (input: {
         argv: readonly string[];
@@ -109,16 +109,16 @@ export type AurotronePluginToolContext<Version extends 1 | 2 = 1> = Version exte
       }) => ReturnType<AnyAgentTool["execute"]>;
       runtimeContext?: { models?: PluginRequesterModels };
     }
-  : AurotronePluginToolContextBase;
+  : MaxPluginToolContextBase;
 
-export type AurotronePluginToolFactory<Version extends 1 | 2 = 1> = Version extends 2
+export type MaxPluginToolFactory<Version extends 1 | 2 = 1> = Version extends 2
   ? {
       contextVersion: 2;
-      create: (ctx: AurotronePluginToolContext<2>) => ReturnType<AurotronePluginToolFactory>;
+      create: (ctx: MaxPluginToolContext<2>) => ReturnType<MaxPluginToolFactory>;
     }
-  : (ctx: AurotronePluginToolContext) => AnyAgentTool | AnyAgentTool[] | null | undefined;
+  : (ctx: MaxPluginToolContext) => AnyAgentTool | AnyAgentTool[] | null | undefined;
 
-export type AurotronePluginToolOptions = {
+export type MaxPluginToolOptions = {
   name?: string;
   names?: string[];
   optional?: boolean;
@@ -127,7 +127,7 @@ export type AurotronePluginToolOptions = {
   promptGuidance?: string;
 };
 
-export type AurotronePluginHookOptions = {
+export type MaxPluginHookOptions = {
   entry?: HookEntry;
   name?: string;
   description?: string;

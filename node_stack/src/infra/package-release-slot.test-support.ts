@@ -5,21 +5,21 @@ export function createPackageReleasePrefixFixture(dir: string) {
   fs.mkdirSync(path.join(dir, "prefix"), { recursive: true });
   const prefix = fs.realpathSync.native(path.join(dir, "prefix"));
   const globalRoot = path.join(prefix, "lib", "node_modules");
-  const slot = path.join(globalRoot, "aurotrone");
+  const slot = path.join(globalRoot, "max");
   const binDir = path.join(prefix, "bin");
-  const launcherTarget = "../lib/node_modules/aurotrone/aurotrone.mjs";
+  const launcherTarget = "../lib/node_modules/max/Max.mjs";
   fs.mkdirSync(globalRoot, { recursive: true });
   fs.mkdirSync(binDir, { recursive: true });
-  fs.symlinkSync(launcherTarget, path.join(binDir, "aurotrone"));
+  fs.symlinkSync(launcherTarget, path.join(binDir, "max"));
 
   const writePackage = (root: string, version: string, build: string) => {
     fs.mkdirSync(path.join(root, "dist"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version }),
+      JSON.stringify({ name: "max", version }),
     );
     fs.writeFileSync(
-      path.join(root, "aurotrone.mjs"),
+      path.join(root, "max.mjs"),
       `export const version = ${JSON.stringify(version)};\n`,
     );
     fs.writeFileSync(
@@ -28,13 +28,13 @@ export function createPackageReleasePrefixFixture(dir: string) {
     );
   };
   const releaseRoot = (id: string) =>
-    path.join(prefix, "releases", id, "lib", "node_modules", "aurotrone");
+    path.join(prefix, "releases", id, "lib", "node_modules", "max");
   const addRelease = (id: string, version: string, build = `build-${id}`) => {
     const root = releaseRoot(id);
     writePackage(root, version, build);
     const releaseBin = path.join(prefix, "releases", id, "bin");
     fs.mkdirSync(releaseBin, { recursive: true });
-    fs.symlinkSync(launcherTarget, path.join(releaseBin, "aurotrone"));
+    fs.symlinkSync(launcherTarget, path.join(releaseBin, "max"));
     return root;
   };
   const linkTo = (id: string) => {
@@ -46,7 +46,7 @@ export function createPackageReleasePrefixFixture(dir: string) {
     globalRoot,
     slot,
     binDir,
-    launcher: path.join(binDir, "aurotrone"),
+    launcher: path.join(binDir, "max"),
     releaseRoot,
     addRelease,
     linkTo,

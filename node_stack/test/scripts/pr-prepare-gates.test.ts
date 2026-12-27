@@ -32,7 +32,7 @@ function fixtureGit(cwd: string, args: string[]) {
 }
 
 function initRepo() {
-  const repoDir = join(retryTemplates.make("aurotrone-pr-gates-"), "repo");
+  const repoDir = join(retryTemplates.make("max-pr-gates-"), "repo");
   mkdirSync(repoDir);
   const git = (...args: string[]) => fixtureGit(repoDir, args);
   git("init", "-q", "-b", "main");
@@ -68,7 +68,7 @@ function makeRetryRepo() {
     );
     retryTemplate = { repoDir, headSha: git("rev-parse", "HEAD") };
   }
-  const repoDir = join(tempDirs.make("aurotrone-pr-gates-"), "repo");
+  const repoDir = join(tempDirs.make("max-pr-gates-"), "repo");
   cpSync(retryTemplate.repoDir, repoDir, {
     recursive: true,
     mode: constants.COPYFILE_FICLONE,
@@ -94,7 +94,7 @@ function makeStaleGateRepo(docsOnly: boolean) {
     mkdirSync(join(repoDir, "docs"));
   }
   commitFile(repoDir, docsOnly ? "docs/proof.md" : "changed.ts", "change\n");
-  writeLocal(repoDir, "pr-meta.env", "PR_NUMBER=4242\nPR_AUTHOR=aurotrone\n");
+  writeLocal(repoDir, "pr-meta.env", "PR_NUMBER=4242\nPR_AUTHOR=max\n");
   writeLocal(
     repoDir,
     "prep-context.env",
@@ -114,7 +114,7 @@ REMOTE_GATES_RUN_URL=https://example.test/runs/1
 }
 
 it("keeps pending evidence when the protected publisher fails in a conditional caller", () => {
-  const workDir = join(tempDirs.make("aurotrone-pr-gates-aws-failure-"), "work");
+  const workDir = join(tempDirs.make("max-pr-gates-aws-failure-"), "work");
   mkdirSync(workDir, { recursive: true });
   mkdirSync(join(workDir, ".local"));
   writeFileSync(join(workDir, ".local/gates.env"), "GATES_MODE=remote_crabbox_aws_pending\n");
@@ -124,7 +124,7 @@ it("keeps pending evidence when the protected publisher fails in a conditional c
       `read_crabbox_gate_pr_binding() { printf '%s\\n' '${"a".repeat(40)}'; }`,
       `PR_HEAD=topic; LAST_VERIFIED_HEAD_SHA=${"b".repeat(40)}`,
       `node() { printf '%s\\n' '${JSON.stringify({
-        actionsRunUrl: "https://github.com/aurotrone/aurotrone/actions/runs/99",
+        actionsRunUrl: "https://github.com/max/Max/actions/runs/99",
         backend: "crabbox",
         baseSha: "a".repeat(40),
         headSha: "b".repeat(40),
@@ -144,7 +144,7 @@ it("keeps pending evidence when the protected publisher fails in a conditional c
 });
 it("scans changed files without temporary input storage", () => {
   const { repoDir: workDir, headSha } = makeRetryRepo();
-  writeFileSync(join(workDir, ".local", "pr-meta.env"), "PR_AUTHOR=aurotrone\n");
+  writeFileSync(join(workDir, ".local", "pr-meta.env"), "PR_AUTHOR=max\n");
   const result = runGatesBash(
     [
       "enter_worktree() { :; }",
@@ -178,11 +178,11 @@ function runBuildGate(
     [
       `enter_worktree() { PR_MAIN_SHA=${headSha}; }`,
       "checkout_prep_branch() { :; }",
-      'bootstrap_deps_if_needed() { test "${AUROTRONE_BUNDLED_PLUGINS_DIR-}" = "$PWD/extensions"; }',
+      'bootstrap_deps_if_needed() { test "${MAX_BUNDLED_PLUGINS_DIR-}" = "$PWD/extensions"; }',
       changePlan(headSha),
       "run_quiet_logged() {",
       '  local label="$1"; shift 2',
-      '  printf \'%s\\t%s\' "$label" "${AUROTRONE_BUILD_PRIVATE_QA-<unset>}" >> .local/commands',
+      '  printf \'%s\\t%s\' "$label" "${MAX_BUILD_PRIVATE_QA-<unset>}" >> .local/commands',
       "  printf '\\t%s' \"$@\" >> .local/commands",
       "  printf '\\n' >> .local/commands",
       ...(options.failBuild ? ['  if [ "$label" = "pnpm build" ]; then return 23; fi'] : []),
@@ -192,10 +192,10 @@ function runBuildGate(
     {
       cwd: repoDir,
       env: {
-        AUROTRONE_PR_GATES_REMOTE: "local",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_BUILD_PRIVATE_QA: options.qa,
-        AUROTRONE_VITEST_MAX_WORKERS: options.workers,
+        MAX_PR_GATES_REMOTE: "local",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_BUILD_PRIVATE_QA: options.qa,
+        MAX_VITEST_MAX_WORKERS: options.workers,
       },
     },
   );
@@ -210,9 +210,9 @@ it("prepares local full-test artifacts without changing caller QA or explicit wo
   const { result, commands, headSha, stamp } = runBuildGate({ qa: "0", workers: "2" });
   expect(result.status, result.stderr).toBe(0);
   expect(commands).toEqual([
-    ["pnpm build", "0", "env", "AUROTRONE_BUILD_PRIVATE_QA=1", "pnpm", "build"],
+    ["pnpm build", "0", "env", "MAX_BUILD_PRIVATE_QA=1", "pnpm", "build"],
     ["pnpm check", "0", "pnpm", "check", "--base", headSha],
-    ["pnpm test", "0", "env", "AUROTRONE_VITEST_MAX_WORKERS=2", "pnpm", "test"],
+    ["pnpm test", "0", "env", "MAX_VITEST_MAX_WORKERS=2", "pnpm", "test"],
   ]);
   expect(readFileSync(stamp, "utf8")).toContain(`FULL_GATES_HEAD_SHA=${headSha}\n`);
 });
@@ -451,7 +451,7 @@ it.each([
 ] as const)(
   "declines hosted CI reuse for incorporated %s",
   (_name, mainPath, readable, diagnostic) => {
-    const dir = tempDirs.make("aurotrone-pr-reuse-context-");
+    const dir = tempDirs.make("max-pr-reuse-context-");
     mkdirSync(join(dir, ".local"));
     const currentHead = "1".repeat(40);
     const reusedHead = "2".repeat(40);
@@ -505,7 +505,7 @@ fi
 );
 
 it("does not stamp declined hosted proof in a conditional caller", () => {
-  const dir = tempDirs.make("aurotrone-pr-declined-proof-");
+  const dir = tempDirs.make("max-pr-declined-proof-");
   mkdirSync(join(dir, ".local"));
   const currentHead = "a".repeat(40);
   writeFileSync(join(dir, ".local", "pr-meta.env"), "PR_NUMBER=42\nPR_AUTHOR=fixture\n");
@@ -528,7 +528,7 @@ else
   exit 1
 fi
 `,
-    { cwd: dir, env: { AUROTRONE_TESTBOX: "1" }, sourcePrepareCore: true },
+    { cwd: dir, env: { MAX_TESTBOX: "1" }, sourcePrepareCore: true },
   );
   expect(result.status, result.stdout + result.stderr).toBe(1);
   expect(result.stdout, result.stderr).toContain("fixture context declined");
@@ -543,7 +543,7 @@ it("does not derive recent-parent evidence for a runtime commit", () => {
   writeLocal(repoDir, "gates-hosted-checks.json", JSON.stringify({ headSha: currentHead }));
   const result = runGatesBash(
     [
-      `pr_gh() { test "$1" = pr || return 99; printf '{"headRefName":"topic","headRefOid":"${currentHead}","isCrossRepository":false,"baseRepository":{"nameWithOwner":"aurotrone/aurotrone"}}\\n'; }`,
+      `pr_gh() { test "$1" = pr || return 99; printf '{"headRefName":"topic","headRefOid":"${currentHead}","isCrossRepository":false,"baseRepository":{"nameWithOwner":"max/Max"}}\\n'; }`,
       "run_quiet_logged() { cat >/dev/null; printf 'ARG:%s\\n' \"$@\"; }",
       "PR_MAIN_SHA=$(git rev-parse HEAD)",
       `run_hosted_prepare_gates 100606 ${currentHead} false`,
@@ -578,9 +578,9 @@ it.each(["docs", "hosted", "github"])(
         cwd: repoDir,
         sourcePrepareCore: true,
         env: docsOnly
-          ? { AUROTRONE_PR_GATES_REMOTE: "local" }
+          ? { MAX_PR_GATES_REMOTE: "local" }
           : mode === "hosted"
-            ? { AUROTRONE_TESTBOX: "1" }
+            ? { MAX_TESTBOX: "1" }
             : {},
       },
     );
@@ -636,7 +636,7 @@ it.each(["github", "hosted", "github fixup"])(
     }
     const expectedTarget = mode === "github fixup" ? localHead : f.sameTree;
     if (mode === "hosted") {
-      f.env.AUROTRONE_TESTBOX = "1";
+      f.env.MAX_TESTBOX = "1";
     }
     const result = runPublisher(f, "prepare_gates 4242", [
       "run_quiet_logged() { cat >/dev/null; printf 'HOSTED_ARG:%s\\n' \"$@\"; printf '{}\\n' >.local/gates-hosted-checks.json; }",

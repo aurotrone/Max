@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { configuredPackEntryId } from "../plugins/config-policy.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "../plugins/config-state.js";
 import type { PluginCandidate } from "../plugins/discovery.js";
@@ -53,7 +53,7 @@ function handleSourceInspectionError(
 
 export function resolveUpdateCandidatePluginSourceEntries(
   candidates: readonly PluginCandidate[],
-  config: AurotroneConfig,
+  config: MaxConfig,
 ) {
   const plugins = normalizePluginsConfig(config.plugins);
   const entries = new Map<string, { pluginId: string; rootDir: string; entryFile: string }>();

@@ -59,15 +59,15 @@ suite.define(() => {
             "chat.startup",
             "channels.pairing.list",
             "channels.status",
-            "aurotrone.setup.detect",
-            "aurotrone.setup.activate.start",
+            "max.setup.detect",
+            "max.setup.activate.start",
             "wizard.next",
-            "aurotrone.chat",
+            "max.chat",
           ],
           methodResponses: {
             "channels.pairing.list": emptyPairingSnapshot(),
             "channels.status": emptyChannelSnapshot,
-            "aurotrone.setup.detect": {
+            "max.setup.detect": {
               candidates: [
                 {
                   kind: "openai-api-key",
@@ -80,10 +80,10 @@ suite.define(() => {
                 },
               ],
               manualProviders: [{ id: "openai", label: "OpenAI" }],
-              workspace: "/tmp/aurotrone-e2e",
+              workspace: "/tmp/max-e2e",
               setupComplete: false,
             },
-            "aurotrone.setup.activate.start": {
+            "max.setup.activate.start": {
               sessionId: "activation-session",
               done: false,
               status: "running",
@@ -93,7 +93,7 @@ suite.define(() => {
               status: "done",
               modelActivation: { modelRef: "openai/gpt-5" },
             },
-            "aurotrone.chat": {
+            "max.chat": {
               sessionId: "e2e-channel-onboarding",
               reply: "Your AI is ready. The web app works now.",
               action: "none",
@@ -107,9 +107,9 @@ suite.define(() => {
           .locator('[data-candidate-kind="openai-api-key"]')
           .getByRole("button", { name: "Test & use", exact: true });
         await providerChoice.waitFor();
-        expect(await gateway.getRequests("aurotrone.setup.activate.start")).toHaveLength(0);
+        expect(await gateway.getRequests("max.setup.activate.start")).toHaveLength(0);
         await providerChoice.click();
-        await gateway.waitForRequest("aurotrone.setup.activate.start");
+        await gateway.waitForRequest("max.setup.activate.start");
         await waitForControlUiRoute(page, {
           pathname: "/custodian",
           routeId: "custodian",

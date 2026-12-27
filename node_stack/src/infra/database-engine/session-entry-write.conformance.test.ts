@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { recordLegacyAcpMigrationSources } from "../../config/sessions/session-accessor.sqlite-acp-provenance.js";
 import { readSessionEntryCache } from "../../config/sessions/session-accessor.sqlite-entry-cache.js";
@@ -20,9 +20,9 @@ import { buildSessionTranscriptTurnExpectedState } from "../../config/sessions/s
 import { promptReport } from "../../config/sessions/system-prompt-report.test-support.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { createSqliteWorkerTransferCollector } from "../sqlite-worker-transfer.js";
@@ -100,13 +100,13 @@ function withEntryDatabase(
 }
 
 function entryDatabase() {
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const recorder = tripRecorder(database.db);
   return {
     database,
     recorder,
     transaction: <T>(run: (owner: typeof database) => T) =>
-      runAurotroneAgentWriteTransaction(run, { agentId: "main", path: database.path }),
+      runMaxAgentWriteTransaction(run, { agentId: "main", path: database.path }),
     write: (name: string, key: string, entry: SessionEntry, writes: number | null = 1) =>
       recorder.capture(
         name,
@@ -329,7 +329,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("commits actor and patch entry pairs without extra writes or publishing a refused commit", async () => {
       const initialSkills = { prompt: "Initial instructions", skills: [] };
       const seed = withEngineStoreAdmission(() => {
-        const database = openAurotroneAgentDatabase({ agentId: "main" });
+        const database = openMaxAgentDatabase({ agentId: "main" });
         const scope = {
           agentId: "main",
           storePath: database.path,
@@ -368,7 +368,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         return { database, scope };
       });
       const f = createSessionActorWorkerFixture(seed, (options) =>
-        withEngineStoreAdmission(() => openAurotroneAgentDatabase(options)),
+        withEngineStoreAdmission(() => openMaxAgentDatabase(options)),
       );
       const now = vi.spyOn(Date, "now").mockReturnValue(20);
       const recorder = tripRecorder(f.database.db);

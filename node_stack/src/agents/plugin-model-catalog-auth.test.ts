@@ -2,17 +2,17 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import * as machineState from "../state/config-machine-state.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import * as persistedAuth from "./auth-profiles/persisted.js";
 import { writeAuthProfileJsonCell } from "./auth-profiles/sqlite-json-write.js";
@@ -51,8 +51,8 @@ function authOwner(
   return { databasePath, kind, credentials };
 }
 
-async function seedAuthRows(state: AurotroneTestState, local: unknown = localStore) {
-  const shared = openAurotroneStateDatabase({ env: state.env });
+async function seedAuthRows(state: MaxTestState, local: unknown = localStore) {
+  const shared = openMaxStateDatabase({ env: state.env });
   const insert = shared.db.prepare(
     "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
   );
@@ -60,16 +60,16 @@ async function seedAuthRows(state: AurotroneTestState, local: unknown = localSto
   insert.run("authProfiles.store", JSON.stringify(sharedStore), 1);
   const agentDir = state.agentDir("helper");
   const localPath = resolveAuthProfileDatabasePath(agentDir);
-  const agent = openAurotroneAgentDatabase({ agentId: "helper", path: localPath, env: state.env });
+  const agent = openMaxAgentDatabase({ agentId: "helper", path: localPath, env: state.env });
   writeAuthProfileJsonCell(agent.db, "store", "agent", local);
-  await closeAurotroneAgentDatabasesAsync(state.root);
-  await closeAurotroneStateDatabaseByPathAsync(shared.path);
+  await closeMaxAgentDatabasesAsync(state.root);
+  await closeMaxStateDatabaseByPathAsync(shared.path);
   return { agentDir, localPath, sharedPath: shared.path };
 }
 
 it("captures cold shared and local credentials from the explicit root through workers", () =>
-  withAurotroneTestState({ label: "catalog-auth-ambient" }, async () => {
-    await withAurotroneTestState(
+  withMaxTestState({ label: "catalog-auth-ambient" }, async () => {
+    await withMaxTestState(
       { label: "catalog-auth-explicit", applyEnv: false },
       async (state) => {
         const { agentDir, localPath, sharedPath } = await seedAuthRows(state);
@@ -99,7 +99,7 @@ it("captures cold shared and local credentials from the explicit root through wo
   }));
 
 it("refuses an unreadable local store instead of publishing a partial auth snapshot", () =>
-  withAurotroneTestState({ label: "catalog-auth-unreadable" }, async (state) => {
+  withMaxTestState({ label: "catalog-auth-unreadable" }, async (state) => {
     const { agentDir, localPath } = await seedAuthRows(state, {
       version: 1,
       profiles: "invalid-profile-map",
@@ -107,12 +107,12 @@ it("refuses an unreadable local store instead of publishing a partial auth snaps
 
     await expect(capturePluginModelCatalogAuth(agentDir, state.env)).rejects.toMatchObject({
       code: "AUTH_PROFILE_STORE_UNREADABLE",
-      action: "aurotrone doctor --fix",
+      action: "max doctor --fix",
       databasePath: localPath,
     });
   }));
 it("returns committed rows when credential stripping skips invalid planned catalogs", () =>
-  withAurotroneTestState({ label: "catalog-auth-receipt" }, async (state) => {
+  withMaxTestState({ label: "catalog-auth-receipt" }, async (state) => {
     const agentDir = state.agentDir("helper");
     const databasePath = resolveAuthProfileDatabasePath(agentDir);
     const catalogContents = (provider: string, apiKey?: string) =>
@@ -136,7 +136,7 @@ it("returns committed rows when credential stripping skips invalid planned catal
         [encode("stale")]: catalogContents("stale"),
       },
     });
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     {
       using database = new DatabaseSync(databasePath);
       database

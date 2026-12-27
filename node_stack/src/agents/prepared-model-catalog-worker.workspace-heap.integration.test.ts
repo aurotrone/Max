@@ -64,7 +64,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
   api.registerProvider({id:${JSON.stringify(PROVIDER_ID)},label:"Workspace fixture",auth:[],catalog:{run}});
 } };
 `,
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: PROVIDER_ID,
       providers: [PROVIDER_ID],
       modelCatalog: { discovery: { [PROVIDER_ID]: "runtime" }, runtimeAugment: true },
@@ -86,7 +86,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
   observer.subscribe();
   const workers = ["one", "two"].map((agentId) => {
     const workspaceDir = path.join(root, `workspace-${agentId}`);
-    const agentDir = path.join(env.AUROTRONE_STATE_DIR!, "agents", agentId, "agent");
+    const agentDir = path.join(env.MAX_STATE_DIR!, "agents", agentId, "agent");
     fs.mkdirSync(workspaceDir, { recursive: true });
     fs.mkdirSync(agentDir, { recursive: true });
     const retirement = new AbortController();
@@ -153,7 +153,7 @@ it("sends only current published catalog bytes and preserves scoped prices on a 
   stubCatalogEnv(fixture.env);
   writeFixtureFiles(path.join(fixture.root, "plugin"), {
     "index.cjs": `module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register() {} };`,
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: { type: "object" },

@@ -14,7 +14,7 @@ export function managementMetadata(params: {
 }) {
   const id = params.id ?? "workboard";
   const packageName =
-    params.packageName === null ? undefined : (params.packageName ?? `@aurotrone/${id}`);
+    params.packageName === null ? undefined : (params.packageName ?? `@max/${id}`);
   const rootDir = `/tmp/${id}`;
   const origin = params.origin ?? "bundled";
   const owner = params.installRecord ? id : undefined;
@@ -25,7 +25,7 @@ export function managementMetadata(params: {
       origin,
       rootDir,
       source: `${rootDir}/index.ts`,
-      manifestPath: `${rootDir}/aurotrone.plugin.json`,
+      manifestPath: `${rootDir}/max.plugin.json`,
       channels: [],
       providers: [],
       cliBackends: [],

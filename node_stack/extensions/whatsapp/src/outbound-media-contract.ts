@@ -1,22 +1,22 @@
 import path from "node:path";
-import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
+import { sanitizeForPlainText } from "max/plugin-sdk/channel-outbound";
 import {
   mediaKindFromMime,
   mimeTypeFromFilePath,
   normalizeMimeType,
-} from "aurotrone/plugin-sdk/media-mime";
-import type { MediaKind } from "aurotrone/plugin-sdk/media-mime";
+} from "max/plugin-sdk/media-mime";
+import type { MediaKind } from "max/plugin-sdk/media-mime";
 import {
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
   transcodeAudioBufferToOpus,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { resolveOutboundMediaUrls } from "aurotrone/plugin-sdk/reply-payload";
-import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { resolveOutboundMediaUrls } from "max/plugin-sdk/reply-payload";
+import { normalizeUniqueStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   sanitizeAssistantVisibleText,
   sanitizeAssistantVisibleTextWithProfile,
   stripToolCallXmlTags,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 import { resolveWhatsAppDocumentFileName } from "./document-filename.js";
 
 type WhatsAppOutboundPayloadLike = {

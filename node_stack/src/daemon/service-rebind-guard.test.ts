@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { resolveNodeService } from "./node-service.js";
 import {
@@ -36,11 +36,11 @@ vi.mock("./schtasks-layout.js", async (original) => ({
 }));
 afterEach(() => vi.restoreAllMocks());
 const defaultIdentity = {
-  AUROTRONE_HOME: undefined,
-  AUROTRONE_PROFILE: undefined,
-  AUROTRONE_LAUNCHD_LABEL: undefined,
-  AUROTRONE_SYSTEMD_UNIT: undefined,
-  AUROTRONE_WINDOWS_TASK_NAME: undefined,
+  MAX_HOME: undefined,
+  MAX_PROFILE: undefined,
+  MAX_LAUNCHD_LABEL: undefined,
+  MAX_SYSTEMD_UNIT: undefined,
+  MAX_WINDOWS_TASK_NAME: undefined,
 };
 it.each([
   ...(["gateway", "node"] as const).flatMap((kind) =>
@@ -52,7 +52,7 @@ it.each([
   ),
   { kind: "gateway" as const, scenario: "success" as const, platform: "win32" as const },
 ])("guards $platform $kind rebind: $scenario", async ({ kind, scenario, platform }) => {
-  await withAurotroneTestState({ layout: kind === "node" ? "split" : "home" }, async (state) => {
+  await withMaxTestState({ layout: kind === "node" ? "split" : "home" }, async (state) => {
     await seedCompletedRuntimePinMigration(state.env);
     mockProcessPlatform(platform);
     Object.assign(state.envVars, defaultIdentity);
@@ -60,7 +60,7 @@ it.each([
     mockSystemAccountHome();
     const env = { ...state.env, ...defaultIdentity };
     let current = true;
-    let command: GatewayServiceCommandConfig = { programArguments: ["/node", "/A/aurotrone.mjs"] };
+    let command: GatewayServiceCommandConfig = { programArguments: ["/node", "/A/max.mjs"] };
     const effective = () =>
       platform === "win32"
         ? {
@@ -88,7 +88,7 @@ it.each([
       const work = service.install({
         env,
         stdout: new PassThrough(),
-        programArguments: ["/node", "/B/aurotrone.mjs"],
+        programArguments: ["/node", "/B/max.mjs"],
         assertCurrent: () => {
           if (!current) {
             throw new Error("revoked");
@@ -137,7 +137,7 @@ it.each<[string, boolean, string?]>([
   ["compensated", true],
   ["final-revoked", false],
 ])("records admitted rebind evidence: %s (pinned=%s)", async (scenario, pinned, refusal) => {
-  const original = { programArguments: ["/nodeA", "/A/aurotrone.mjs"] };
+  const original = { programArguments: ["/nodeA", "/A/max.mjs"] };
   let command = original;
   const before = await fingerprint(original);
   const originalPin = "a".repeat(64);
@@ -156,7 +156,7 @@ it.each<[string, boolean, string?]>([
   const mutate = vi.fn(async () => {
     if (scenario !== "final-revoked") {
       if (scenario !== "pre-write") {
-        command = { programArguments: ["/nodeB", "/B/aurotrone.mjs"] };
+        command = { programArguments: ["/nodeB", "/B/max.mjs"] };
         pin = "b".repeat(64);
       }
       throw failure;

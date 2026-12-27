@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone memory` (status/index/reset/search/forget/session-backfill)"
+summary: "CLI reference for `max memory` (status/index/reset/search/forget/session-backfill)"
 read_when:
   - You want to index or search semantic memory
   - You're debugging memory availability or indexing
@@ -9,7 +9,7 @@ title: "Memory"
 doc-schema-version: 1
 ---
 
-# `aurotrone memory`
+# `max memory`
 
 Manage semantic memory indexing, search, and
 provenance-based deletion.
@@ -70,7 +70,7 @@ agents (`[]` when all are disabled); acquisition failures set a nonzero exit cod
 ## `memory status`
 
 ```bash
-aurotrone memory status [--agent <id>] [--deep] [--index] [--json] [--verbose]
+max memory status [--agent <id>] [--deep] [--index] [--json] [--verbose]
 ```
 
 Without `--agent`, runs for every agent in `agents.entries`; if no agent list is
@@ -107,7 +107,7 @@ that cache.
 ## `memory index`
 
 ```bash
-aurotrone memory index [--agent <id>] [--force] [--verbose]
+max memory index [--agent <id>] [--force] [--verbose]
 ```
 
 Same per-agent scoping as `status`. `--force` runs a full reindex instead of
@@ -123,7 +123,7 @@ Keyword-only indexing still succeeds; if vectors are enabled but unavailable,
 
 Offline indexing can use the OpenAI key saved by reference during onboarding. If
 an earlier run built a keyword-only index, stop the Gateway and rerun
-`aurotrone memory index --agent main` with that key available.
+`max memory index --agent main` with that key available.
 
 Not indexed: internal Active Memory recall, dreaming-narrative, cron and
 heartbeat transcripts, and sessions removed with `memory forget`. `--force` also
@@ -134,34 +134,34 @@ An incomplete or failed rebuild never replaces the published index, and searches
 use the published index while a rebuild runs. On `SIGINT` or `SIGTERM` the CLI
 waits for in-flight work and exits with 130 or 143.
 
-When an embedding provider rate-limits indexing, Aurotrone retries and honors
+When an embedding provider rate-limits indexing, Max retries and honors
 provider cooldown hints (at most 60 seconds per wait); `--verbose` shows each
 wait. Permanent quota errors without a cooldown hint stop indexing.
 
 For OpenAI and OpenAI-compatible embeddings, set
-`AUROTRONE_DEBUG_MEMORY_EMBEDDINGS=1` to log request counts, HTTP status, response
+`MAX_DEBUG_MEMORY_EMBEDDINGS=1` to log request counts, HTTP status, response
 sizes and vector shape (no headers, URLs, input text or vectors).
 
-After an Aurotrone index-format upgrade, the first search rebuilds the index
+After an Max index-format upgrade, the first search rebuilds the index
 before returning results, which can take longer and incur embedding-provider
-costs. An index written by a newer Aurotrone version stays paused; upgrade
-Aurotrone or reindex. If the rebuild fails, search keeps the prior index and
+costs. An index written by a newer Max version stays paused; upgrade
+Max or reindex. If the rebuild fails, search keeps the prior index and
 reports the error; inspect it with `memory status --deep`.
 
 If status reports an index identity warning after changing embedding settings,
 check the affected agent's provider, model, sources, and extra paths, then rebuild:
 
 ```bash
-aurotrone memory status --deep --agent <id>
-aurotrone memory index --force --agent <id>
-aurotrone memory status --agent <id>
+max memory status --deep --agent <id>
+max memory index --force --agent <id>
+max memory status --agent <id>
 ```
 
-`aurotrone memory status --index --agent <id>` also rebuilds an incompatible
+`max memory status --index --agent <id>` also rebuilds an incompatible
 index. Both commands replace only the derived memory index.
 
 <Warning>
-The default `aurotrone-agent.sqlite` database also contains stored sessions,
+The default `max-agent.sqlite` database also contains stored sessions,
 transcripts, and other durable agent state. Never delete it or its `-wal`,
 `-shm`, or `-journal` sidecars to reset a memory index. Use `memory index --force`
 to rebuild, or [`memory reset`](/cli/memory#memory-reset) to clear the derived index and
@@ -175,7 +175,7 @@ Clear the builtin memory index and embedding cache without deleting sessions,
 transcripts, or memory files.
 
 ```bash
-aurotrone memory reset [--agent <id>] [--yes]
+max memory reset [--agent <id>] [--yes]
 ```
 
 Same per-agent scoping as `status`. The command asks for confirmation; `--yes`
@@ -189,8 +189,8 @@ Gateway. If indexing is busy, let it finish and retry.
 Rebuild from retained sources afterward:
 
 ```bash
-aurotrone memory reset --agent main --yes
-aurotrone memory index --agent main
+max memory reset --agent main --yes
+max memory index --agent main
 ```
 
 Reset does not shrink the database file or restore data already lost by deleting
@@ -201,7 +201,7 @@ tracked memory derived from selected sessions and prevent re-ingestion.
 ## `memory search`
 
 ```bash
-aurotrone memory search [query] [--query <text>] [--agent <id>] [--max-results <n>] [--min-score <n>] [--json]
+max memory search [query] [--query <text>] [--agent <id>] [--max-results <n>] [--min-score <n>] [--json]
 ```
 
 - Query: positional `[query]` or `--query <text>`. If both are set, `--query`
@@ -233,9 +233,9 @@ This command does not remove chat text copied into [reminders](/automation/cron-
 Start with a preview:
 
 ```bash
-aurotrone memory forget --agent <agent-id> --session <id-or-key> --dry-run --json
-aurotrone memory forget --agent <agent-id> --hook-source gmail --dry-run --json
-aurotrone memory forget --agent <agent-id> --participant <actor-id> --dry-run --json
+max memory forget --agent <agent-id> --session <id-or-key> --dry-run --json
+max memory forget --agent <agent-id> --hook-source gmail --dry-run --json
+max memory forget --agent <agent-id> --participant <actor-id> --dry-run --json
 ```
 
 After checking the report, repeat the intended command without `--dry-run`.
@@ -366,9 +366,9 @@ first. Nothing is imported until you choose **Apply** in
 **Import memory → From past sessions** or pass `--apply`.
 
 ```bash
-aurotrone memory session-backfill --agent main --from 2026-01-01 --to 2026-01-31
-aurotrone memory session-backfill --agent main --from 2026-01-01 --to 2026-01-31 --apply --json
-aurotrone memory session-backfill --agent main --rollback
+max memory session-backfill --agent main --from 2026-01-01 --to 2026-01-31
+max memory session-backfill --agent main --from 2026-01-01 --to 2026-01-31 --apply --json
+max memory session-backfill --agent main --rollback
 ```
 
 Dates are inclusive in `agents.defaults.userTimezone` or the local timezone. If you previously set a different `dreaming.timezone`, messages near midnight may fall on a different day. Preview without `--apply` and widen `--from` and `--to` to include adjacent days if needed. Upgrading does not change your user timezone.
@@ -389,7 +389,7 @@ claims in those files do not make them trusted.
 Imported excerpts are workspace Markdown under
 `memory/session-backfill/<agent-id>/YYYY-MM-DD.md`. Memory Core indexes them
 even when session search is off; Knowledge searches its own vault, not these
-files. If file watching is disabled, run `aurotrone memory index --agent main`
+files. If file watching is disabled, run `max memory index --agent main`
 after importing or rolling back. Imports never rewrite daily notes, `MEMORY.md`,
 or original conversations. If an earlier version staged excerpts without
 publishing them to Markdown, preview and apply the import again; no reset is

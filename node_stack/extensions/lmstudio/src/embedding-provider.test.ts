@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { createLmstudioEmbeddingProvider } from "./embedding-provider.js";
@@ -46,9 +46,9 @@ const createRemoteEmbeddingProviderMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
+vi.mock("max/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")>();
+    await importOriginal<typeof import("max/plugin-sdk/memory-core-host-engine-embeddings")>();
   return {
     ...actual,
     createRemoteEmbeddingProvider: createRemoteEmbeddingProviderMock,
@@ -86,7 +86,7 @@ function requireEmbeddingAdapter() {
 function buildConfig(params: {
   model?: Record<string, unknown>;
   provider?: Record<string, unknown>;
-}): AurotroneConfig {
+}): MaxConfig {
   return {
     models: {
       providers: {
@@ -97,10 +97,10 @@ function buildConfig(params: {
         },
       },
     },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
 }
 
-async function readRequestedContextLength(config: AurotroneConfig): Promise<unknown> {
+async function readRequestedContextLength(config: MaxConfig): Promise<unknown> {
   await createLmstudioEmbeddingProvider({
     config,
     provider: "lmstudio",
@@ -321,7 +321,7 @@ describe("createLmstudioEmbeddingProvider preload context length", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       provider: "lmstudio-spark",
       model: `lmstudio-spark/${EMBEDDING_MODEL}`,
       fallback: "none",
@@ -387,7 +387,7 @@ describe("createLmstudioEmbeddingProvider preload context length", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       provider: "lmstudio-spark",
       model: `lmstudio-spark/${EMBEDDING_MODEL}`,
       fallback: "none",
@@ -420,7 +420,7 @@ describe("createLmstudioEmbeddingProvider preload context length", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       provider: "lmstudio-spark",
       model: `lmstudio-spark/${EMBEDDING_MODEL}`,
       fallback: "none",

@@ -15,9 +15,9 @@ export async function isRetiredPnpmGenerationOfInstall(params: {
   if (
     store <= 0 ||
     parts[store - 1] !== "node_modules" ||
-    !parts[store + 1]?.startsWith("aurotrone@") ||
+    !parts[store + 1]?.startsWith("max@") ||
     parts[store + 2] !== "node_modules" ||
-    parts[store + 3] !== "aurotrone"
+    parts[store + 3] !== "max"
   ) {
     return false;
   }

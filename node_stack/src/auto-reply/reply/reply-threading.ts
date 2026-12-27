@@ -1,10 +1,10 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { normalizeChatType } from "../../channels/chat-type.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
 import { getLoadedChannelThreadingAdapter } from "../../channels/thread-addressing.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../../routing/account-lookup.js";
 import {
@@ -24,7 +24,7 @@ type ReplyToModeChannelConfig = {
 };
 
 function resolveConfiguredReplyToMode(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider?: string,
   chatType?: string | null,
   accountId?: string,
@@ -56,7 +56,7 @@ function resolveConfiguredReplyToMode(
 }
 
 export function resolveReplyToMode(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel?: OriginatingChannelType,
   accountId?: string | null,
   chatType?: string | null,
@@ -72,7 +72,7 @@ export function resolveReplyToMode(
 }
 
 export function resolveReplyDeliveryAccountId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel?: OriginatingChannelType,
   accountId?: string | null,
 ): string | undefined {

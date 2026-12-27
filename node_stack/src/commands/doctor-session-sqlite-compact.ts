@@ -1,19 +1,19 @@
 import fs from "node:fs";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
+import { safeStatSync } from "@max/fs-safe/path";
 import type { SessionStoreTarget } from "../config/sessions/targets.js";
 import { resolveTargetSqliteOptions } from "../infra/session-sqlite-migration-readers.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "../state/max-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
 import {
-  assertAurotroneAgentDatabaseForMaintenance,
-  migrateAurotroneAgentDatabaseForMaintenance,
-} from "../state/aurotrone-agent-db-maintenance.js";
-import { ensureAurotroneAgentDatabasePermissions } from "../state/aurotrone-agent-db-permissions.js";
+  assertMaxAgentDatabaseForMaintenance,
+  migrateMaxAgentDatabaseForMaintenance,
+} from "../state/max-agent-db-maintenance.js";
+import { ensureMaxAgentDatabasePermissions } from "../state/max-agent-db-permissions.js";
 import {
-  clearAurotroneAgentDatabaseOpenFailure,
-  isAurotroneAgentDatabaseOpen,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  clearMaxAgentDatabaseOpenFailure,
+  isMaxAgentDatabaseOpen,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import type { DoctorSessionSqliteCompactReport } from "./doctor-session-sqlite-types.js";
 import { compactDoctorSqliteFile } from "./doctor-sqlite-compact.js";
 
@@ -22,7 +22,7 @@ export async function compactDoctorSessionSqliteTarget(
   options: { env?: NodeJS.ProcessEnv; operation?: "import-finalize" } = {},
 ): Promise<DoctorSessionSqliteCompactReport> {
   const databaseOptions = resolveTargetSqliteOptions(target, options.env);
-  const sqlitePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const sqlitePath = resolveMaxAgentSqlitePath(databaseOptions);
   const walSizeBytes = safeStatSync(`${sqlitePath}-wal`)?.size ?? 0;
   const stat = fs.lstatSync(sqlitePath, { throwIfNoEntry: false });
   if (!stat) {
@@ -39,31 +39,31 @@ export async function compactDoctorSessionSqliteTarget(
     };
   }
   if (!stat.isFile()) {
-    throw new Error(`Aurotrone agent database is not a regular file: ${sqlitePath}`);
+    throw new Error(`Max agent database is not a regular file: ${sqlitePath}`);
   }
-  if (isAurotroneAgentDatabaseOpen(sqlitePath)) {
+  if (isMaxAgentDatabaseOpen(sqlitePath)) {
     throw new Error(
-      `Aurotrone agent database ${sqlitePath} is already open in this process. Stop Aurotrone and retry.`,
+      `Max agent database ${sqlitePath} is already open in this process. Stop Max and retry.`,
     );
   }
   const requireQuarantineCleared = () => {
-    if (!clearAurotroneAgentDatabaseOpenFailure(sqlitePath, { env: options.env })) {
+    if (!clearMaxAgentDatabaseOpenFailure(sqlitePath, { env: options.env })) {
       throw new Error(
-        `Aurotrone agent database ${sqlitePath} was repaired, but its persisted quarantine record could not be cleared. Rerun aurotrone doctor --fix so the database is not refused again.`,
+        `Max agent database ${sqlitePath} was repaired, but its persisted quarantine record could not be cleared. Rerun max doctor --fix so the database is not refused again.`,
       );
     }
   };
   const compactTarget = () => {
-    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(sqlitePath);
+    invalidateMaxAgentDatabaseIntegrityBeforeMutation(sqlitePath);
     const compact = compactDoctorSqliteFile({
       operation: options.operation,
       afterSuccess: () => {
         requireQuarantineCleared();
-        ensureAurotroneAgentDatabasePermissions(sqlitePath, databaseOptions);
+        ensureMaxAgentDatabasePermissions(sqlitePath, databaseOptions);
       },
       sqlitePath,
       validateBeforeMutation: (database) =>
-        assertAurotroneAgentDatabaseForMaintenance(database, {
+        assertMaxAgentDatabaseForMaintenance(database, {
           agentId: databaseOptions.agentId,
           pathname: sqlitePath,
         }),
@@ -82,7 +82,7 @@ export async function compactDoctorSessionSqliteTarget(
   };
   return options.operation === "import-finalize"
     ? withAgentDatabaseMaintenanceLease({ env: databaseOptions.env }, async (maintenance) => {
-        await migrateAurotroneAgentDatabaseForMaintenance(
+        await migrateMaxAgentDatabaseForMaintenance(
           { agentId: databaseOptions.agentId, pathname: sqlitePath },
           maintenance,
         );

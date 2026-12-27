@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import * as sqliteSnapshotSource from "./sqlite-snapshot-source.js";
 import type { UpdateRepairTurnMessage } from "./update-repair-protocol.js";
 import { runDelegatedUpdateRepairTurn } from "./update-repair-turn-worker.js";
@@ -75,9 +75,9 @@ const continuationRefusal = "Requester continuation requires its admitted Gatewa
 function withRun(
   trigger: AuthorityCase[1],
   recorded: Requester,
-  operation: (state: AurotroneTestState, runId: string) => Promise<void>,
+  operation: (state: MaxTestState, runId: string) => Promise<void>,
 ) {
-  return withAurotroneTestState({ layout: "home" }, async (state) => {
+  return withMaxTestState({ layout: "home" }, async (state) => {
     await state.writeConfig({ commands: { ownerAllowFrom: ["owner", "other-owner"] } });
     const run = createUpdateRun({ trigger, origin: { requester: recorded } }, { env: state.env });
     recordUpdateRunPhase(run.runId, "repairing", undefined, { env: state.env });
@@ -131,7 +131,7 @@ it.each<AuthorityCase>([
 it("keeps in-turn liveness cheap and refuses revoked authority before tool effects", async () => {
   await withRun("chat", requester, async (state, runId) => {
     await state.writeConfig({ commands: { ownerAllowFrom: ["owner"] } });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const snapshots = vi.spyOn(sqliteSnapshotSource, "prepareSqliteReadOnlyLocationSync");
     runtime.runUpdateRepairTurn.mockImplementationOnce(async ({ isCurrent, isLive }) => {
       snapshots.mockClear();
@@ -182,7 +182,7 @@ it.each([-5_000, 5_000])(
 
 function runTurn(
   runId: string,
-  state: AurotroneTestState,
+  state: MaxTestState,
   admitted: UpdateRepairTurnMessage["requester"],
   onRoute = vi.fn(),
 ) {

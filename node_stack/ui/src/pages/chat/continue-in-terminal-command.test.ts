@@ -7,7 +7,7 @@ describe("buildContinueInTerminalCommand", () => {
     {
       name: "preserves a qualified key and the selected Gateway base path",
       input: {
-        gatewayUrl: "WsS://gateway.example/aurotrone",
+        gatewayUrl: "WsS://gateway.example/max",
         sessionKey: "Agent:Work:Case'Sensitive",
         rowAgentId: "ignored",
         selectedAgentId: "fallback",
@@ -39,8 +39,8 @@ describe("buildContinueInTerminalCommand", () => {
     if (!result.ok) {
       throw new Error("expected a continuation command");
     }
-    expect(result.command).toMatch(/^aurotrone resume --handoff [A-Za-z0-9_-]+$/u);
-    const encoded = result.command.slice("aurotrone resume --handoff ".length);
+    expect(result.command).toMatch(/^max resume --handoff [A-Za-z0-9_-]+$/u);
+    const encoded = result.command.slice("max resume --handoff ".length);
     expect(decodeResumeHandoff(encoded)).toEqual({
       version: 1,
       sessionKey: qualifiedKey,

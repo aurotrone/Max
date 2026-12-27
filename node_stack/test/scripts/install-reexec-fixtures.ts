@@ -11,8 +11,8 @@ export function runStreamedInstallerHelp(bash: string, script: string, tmp: stri
       TMPDIR: tmp,
       BASH_ENV: "",
       ENV: "",
-      AUROTRONE_INSTALL_SH_NO_RUN: "0",
-      AUROTRONE_INSTALL_CLI_SH_NO_RUN: "0",
+      MAX_INSTALL_SH_NO_RUN: "0",
+      MAX_INSTALL_CLI_SH_NO_RUN: "0",
     },
   });
 }

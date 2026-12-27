@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
@@ -63,7 +63,7 @@ export function createSyntheticPluginRuntimeClient(
       | "agentToolCaller"
       | "agentRunTracking"
       | "operatorRoleActor"
-      | "aurotroneIdPrincipal"
+      | "maxIdPrincipal"
       | "operatorRunAuthority"
       | "scheduledRequesterCeiling"
       | "operatorAccessAuthority"
@@ -99,7 +99,7 @@ export function createSyntheticPluginRuntimeClient(
     internal: {
       syntheticClient: true,
       ...(params?.operatorRoleActor ? { operatorRoleActor: params.operatorRoleActor } : {}),
-      ...(params?.aurotroneIdPrincipal ? { aurotroneIdPrincipal: params.aurotroneIdPrincipal } : {}),
+      ...(params?.maxIdPrincipal ? { maxIdPrincipal: params.maxIdPrincipal } : {}),
       ...(params?.operatorRunAuthority
         ? { operatorRunAuthority: params.operatorRunAuthority }
         : {}),

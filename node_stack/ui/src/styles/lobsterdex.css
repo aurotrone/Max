@@ -112,7 +112,7 @@
 }
 
 @media (max-width: 640px) {
-  aurotrone-lobsterdex-page > .content-header--intro {
+  max-lobsterdex-page > .content-header--intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;

@@ -1,12 +1,12 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { clearCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { configFor, modelDefinition } from "../model-auth.fixtures.test-support.js";
 import {
@@ -36,7 +36,7 @@ vi.mock("./run/attempt-session-runtime-prepare.js", () => ({
   },
 }));
 
-const state = await createAurotroneTestState({ label: "rooted-prepared-runtime" });
+const state = await createMaxTestState({ label: "rooted-prepared-runtime" });
 afterAll(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
   clearCurrentPluginMetadataSnapshot();
@@ -48,7 +48,7 @@ const toolsAllow = ["read", "write", "session_status", "llm-task", "memory-core"
 async function publishProofRuntime() {
   const taskWorkspace = state.statePath("cron-task");
   await state.writeText("cron-task/task.txt", "task fixture");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...configFor("proof", "http://127.0.0.1:1/v1", {
       apiKey: "synthetic-proof-key",
       api: "openai-completions",
@@ -60,7 +60,7 @@ async function publishProofRuntime() {
       entries: { main: { workspace: state.workspaceDir, agentDir: state.agentDir() } },
       defaults: {
         model: "proof/model",
-        models: { "proof/model": { agentRuntime: { id: "aurotrone" } } },
+        models: { "proof/model": { agentRuntime: { id: "max" } } },
         sandbox: { mode: "off" },
         skipBootstrap: true,
       },
@@ -108,7 +108,7 @@ it.each([false, true])(
               workspaceDir: dispatch.workspaceDir,
               allowGatewaySubagentBinding: true,
               runtimePluginSelections: [
-                { provider: "proof", modelId: "model", runtime: "aurotrone" },
+                { provider: "proof", modelId: "model", runtime: "max" },
               ],
             },
             { pluginGeneration: dispatch.pluginGeneration },
@@ -145,7 +145,7 @@ it.each([false, true])(
         prompt: "Review synthetic workshop files.",
         provider: "proof",
         model: "model",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         allowGatewaySubagentBinding: true,
         ...(parent ? { pluginGeneration: parent.pluginGeneration } : {}),
         toolsAllow,
@@ -173,8 +173,8 @@ it.each(["inherited", "explicit", "replaced"] as const)(
           workspaceDir: dispatch.workspaceDir,
           allowGatewaySubagentBinding: true,
           runtimePluginSelections: [
-            { provider: "proof", modelId: "model", runtime: "aurotrone" },
-            { provider: "groq", modelId: "reply-model", runtime: "aurotrone" },
+            { provider: "proof", modelId: "model", runtime: "max" },
+            { provider: "groq", modelId: "reply-model", runtime: "max" },
           ],
         },
         { catalogMode: "static", pluginGeneration: dispatch.pluginGeneration },
@@ -214,7 +214,7 @@ it.each(["inherited", "explicit", "replaced"] as const)(
         prompt: "Review synthetic workshop files.",
         provider: "proof",
         model: "model",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         allowGatewaySubagentBinding: true,
         ...(pin === "explicit" ? { pluginGeneration: parent.pluginGeneration } : {}),
         toolsAllow,

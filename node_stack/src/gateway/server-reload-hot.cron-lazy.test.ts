@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import type { GatewayCronExitWatcherHandoff, GatewayCronState } from "./server-cron-contract.js";
 import type {
@@ -74,7 +74,7 @@ async function createFixture() {
     requestRecoveryRestart,
   });
   const handlers = createGatewayReloadHandlers(params);
-  const nextConfig: AurotroneConfig = { cron: { enabled: true } };
+  const nextConfig: MaxConfig = { cron: { enabled: true } };
   const plan = buildGatewayReloadPlan(["cron.enabled"]);
   return {
     [Symbol.dispose]: () => handlers.stopRestartRetries(),

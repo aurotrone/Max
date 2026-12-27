@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runBoundedCodexAppServerTurn } from "./bounded-turn.js";
 import type { CodexModelListResponse } from "./protocol.js";
 import { createIsolatedCodexAppServerClient } from "./shared-client.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_CODEX_OUTPUT_SCHEMA === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_CODEX_OUTPUT_SCHEMA === "1";
 const describeLive = LIVE ? describe : describe.skip;
 
 afterEach(() => {
@@ -16,8 +16,8 @@ afterEach(() => {
 
 describeLive("Codex isolated completion real-binary structured output", () => {
   it("accepts a native schema and recovers from a rejected native dialect", async () => {
-    await withTempDir("aurotrone-codex-output-schema-", async (root) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    await withTempDir("max-codex-output-schema-", async (root) => {
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });
       const codexEntry = path.resolve(

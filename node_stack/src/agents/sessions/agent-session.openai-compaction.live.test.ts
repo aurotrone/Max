@@ -1,16 +1,16 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import type { Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { isTruthyEnvValue } from "../../infra/env.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createApplyPatchTool } from "../apply-patch.js";
 import { runEmbeddedAgent } from "../embedded-agent-runner.js";
@@ -24,13 +24,13 @@ import { SessionManager } from "./session-manager.js";
 import { SettingsManager } from "./settings-manager.js";
 
 const API_KEY = process.env.OPENAI_API_KEY?.trim() ?? "";
-const LIVE = isTruthyEnvValue(process.env.AUROTRONE_LIVE_OPENAI_COMPACTION);
+const LIVE = isTruthyEnvValue(process.env.MAX_LIVE_OPENAI_COMPACTION);
 if (LIVE && !API_KEY) {
-  throw new Error("AUROTRONE_LIVE_OPENAI_COMPACTION=1 requires OPENAI_API_KEY");
+  throw new Error("MAX_LIVE_OPENAI_COMPACTION=1 requires OPENAI_API_KEY");
 }
-const FULL_CONTEXT = isTruthyEnvValue(process.env.AUROTRONE_LIVE_OPENAI_COMPACTION_FULL);
+const FULL_CONTEXT = isTruthyEnvValue(process.env.MAX_LIVE_OPENAI_COMPACTION_FULL);
 const describeLive = LIVE ? describe : describe.skip;
-const MODEL_ID = process.env.AUROTRONE_LIVE_OPENAI_COMPACTION_MODEL?.trim() || "gpt-5.6-luna";
+const MODEL_ID = process.env.MAX_LIVE_OPENAI_COMPACTION_MODEL?.trim() || "gpt-5.6-luna";
 const STRESS_PROFILE = FULL_CONTEXT
   ? {
       contextTokens: 922_000,
@@ -55,7 +55,7 @@ const ownedDatabasePaths = new Set<string>();
 const ownedTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const databasePath of ownedDatabasePaths) {
-      await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+      await closeMaxAgentDatabaseByPathAsync(databasePath);
     }
     ownedDatabasePaths.clear();
     cleanup();
@@ -80,7 +80,7 @@ function countCompactions(sessionManager: SessionManager): number {
 }
 
 async function createLiveSession(filename: string) {
-  const root = ownedTempDirs.make("aurotrone-openai-compaction-live-");
+  const root = ownedTempDirs.make("max-openai-compaction-live-");
   const cwd = join(root, "workspace");
   const agentDir = join(root, "agent");
   const modelsPath = join(root, "models.json");
@@ -90,12 +90,12 @@ async function createLiveSession(filename: string) {
     agentId: "main",
     sessionId,
     sessionKey,
-    storePath: join(agentDir, "aurotrone-agent.sqlite"),
+    storePath: join(agentDir, "max-agent.sqlite"),
   };
   ownedDatabasePaths.add(sessionTarget.storePath);
   await mkdir(cwd, { recursive: true });
   await mkdir(agentDir, { recursive: true });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { enabled: false, slots: { memory: "none" } },
     models: {
       providers: {
@@ -135,7 +135,7 @@ async function createLiveSession(filename: string) {
         },
         models: {
           [`openai/${MODEL_ID}`]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse" },
           },
         },
@@ -185,7 +185,7 @@ async function createLiveSession(filename: string) {
     settingsManager,
   });
   const reopen = async () => {
-    await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
+    await disposeMaxAgentDatabaseByPath(sessionTarget.storePath);
     return SessionManager.openAsync(sessionTarget, cwd);
   };
   const run = async (prompt: string) => {
@@ -227,7 +227,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
   it(
     "automatically compacts tool history and resumes from its SQLite checkpoint",
     async () => {
-      const root = ownedTempDirs.make("aurotrone-budget-compaction-live-");
+      const root = ownedTempDirs.make("max-budget-compaction-live-");
       const workspaceDir = join(root, "workspace");
       const agentDir = join(root, "agents", "main", "agent");
       const sessionId = randomUUID();
@@ -236,7 +236,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: join(agentDir, "aurotrone-agent.sqlite"),
+        storePath: join(agentDir, "max-agent.sqlite"),
       };
       ownedDatabasePaths.add(sessionTarget.storePath);
       const marker = `TOOL-MEMORY-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -255,7 +255,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         contextTokens: 100_000,
         maxTokens: 1_024,
       };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { enabled: false, slots: { memory: "none" } },
         models: {
           providers: {
@@ -279,7 +279,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
             },
             models: {
               [`openai/${MODEL_ID}`]: {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse" },
               },
             },
@@ -339,7 +339,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         }
       };
       const reopen = async () => {
-        await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
+        await disposeMaxAgentDatabaseByPath(sessionTarget.storePath);
         return SessionManager.open(sessionTarget, workspaceDir);
       };
       try {
@@ -414,7 +414,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
           `[openai-checkpoint-live] budget=${modelDefinition.contextTokens} compactions=${checkpointCount} replayTokens=${replayUsage.totalTokens} sqliteReplay=passed toolMarker=preserved\n`,
         );
       } finally {
-        await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
+        await disposeMaxAgentDatabaseByPath(sessionTarget.storePath);
       }
     },
     10 * 60 * 1000,

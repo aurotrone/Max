@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import "./dynamic-tool-build.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { resolveAgentHarnessBeforePromptBuildResult } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { gateAgentToolExecution } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { expectDefined } from "@max/normalization-core";
+import { resolveAgentHarnessBeforePromptBuildResult } from "max/plugin-sdk/agent-harness-runtime";
+import { gateAgentToolExecution } from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createRemoteShellSandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { createRemoteShellSandboxFsBridge } from "max/plugin-sdk/sandbox";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { isCodexDynamicToolCallable } from "./dynamic-tool-availability.js";
 import { shouldEnableCodexAppServerNativeToolSurface } from "./dynamic-tool-build.js";
@@ -153,7 +153,7 @@ it.each([
   const sandbox = {
     enabled,
     backendId: allow ? "docker" : "ssh",
-    docker: { binds: ["/tmp/aurotrone-data:/data:rw"] },
+    docker: { binds: ["/tmp/max-data:/data:rw"] },
   } as never;
   if (allow) {
     expect(await nativeSurface(sandbox)).toBe(false);
@@ -187,7 +187,7 @@ it("adds no shell alias for a listed exec and process this turn refuses", async 
   const sandbox = {
     enabled: false,
     backendId: "ssh",
-    docker: { binds: ["/tmp/aurotrone-data:/data:rw"] },
+    docker: { binds: ["/tmp/max-data:/data:rw"] },
   } as never;
 
   const tools = await buildTools({ sandbox });

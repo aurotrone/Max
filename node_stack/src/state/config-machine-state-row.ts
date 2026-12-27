@@ -1,5 +1,5 @@
 import { isMainThread } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { publishAuthProfileRowsChanged } from "../agents/auth-profiles/persisted-rows-receipt.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
@@ -10,10 +10,10 @@ import {
   publishSqliteDatabaseAdmission,
   type SqliteDatabaseAdmissionKey,
 } from "../infra/sqlite-database-admission.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "./max-state-db.generated.js";
 
-export type ConfigMachineStateDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
+export type ConfigMachineStateDatabase = Pick<MaxStateKyselyDatabase, "config_machine_state">;
 
 type ConfigMachineStateRow = { value_json: string; updated_at_ms: number };
 type ConfigMachineStateRowAdmission = { row: ConfigMachineStateRow | undefined };

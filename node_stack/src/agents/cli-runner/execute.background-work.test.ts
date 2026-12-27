@@ -133,7 +133,7 @@ it("emits transformed completed replies while the native continuation remains ac
         type: "result",
         subtype: "success",
         result: "First PRIVATE_MARKER.",
-        aurotrone_interim_result: true,
+        max_interim_result: true,
       };
       await gate.hold();
       yield backgroundTasks(false);

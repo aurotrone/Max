@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 
 export const MODEL_FALLBACK_NOTICE_KIND = "model-fallback" as const;
 
@@ -25,7 +25,7 @@ export type ModelFallbackNotice = {
 
 export function readModelFallbackNotice(message: unknown): ModelFallbackNotice | undefined {
   const record = asOptionalRecord(message);
-  const marker = asOptionalRecord(record?.aurotroneDeliveryMirror);
+  const marker = asOptionalRecord(record?.maxDeliveryMirror);
   if (
     record?.role !== "assistant" ||
     marker?.kind !== MODEL_FALLBACK_NOTICE_KIND ||

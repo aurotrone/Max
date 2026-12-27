@@ -1,10 +1,10 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
 import type { ControlUiEmbedSandboxMode } from "../../../../src/gateway/control-ui-bootstrap-contract.js";
 
 export type EmbedSandboxMode = ControlUiEmbedSandboxMode;
 
-const CANVAS_HOST_PATH = "/__aurotrone__/canvas";
-const CANVAS_CAPABILITY_PATH_PREFIX = "/__aurotrone__/cap";
+const CANVAS_HOST_PATH = "/__max__/canvas";
+const CANVAS_CAPABILITY_PATH_PREFIX = "/__max__/cap";
 
 function isCanvasHttpPath(pathname: string): boolean {
   return pathname === CANVAS_HOST_PATH || pathname.startsWith(`${CANVAS_HOST_PATH}/`);

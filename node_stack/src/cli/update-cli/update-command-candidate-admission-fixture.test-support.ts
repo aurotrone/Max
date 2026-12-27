@@ -4,14 +4,14 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { runtimeProcessScriptEntrypoints } from "../../infra/runtime-process-manifest.js";
 import type { UpdateAdmissionContext } from "../../infra/update-admission-contract.js";
 import type { UpdateAdmissionVerdict } from "../../infra/update-run-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { writeJsonFixture, writeNpmPackageInstall } from "./update-cli-package.test-support.js";
 import { isLegacyUpdateDoctorCommand } from "./update-command-transport.test-support.js";
@@ -66,18 +66,18 @@ export function createCandidateAdmissionFixtures(f: CandidateAdmissionFixture) {
       const stage = path.join(
         prefix,
         process.platform === "win32" ? "node_modules" : "lib/node_modules",
-        "aurotrone",
+        "max",
       );
       stages.push(stage);
       await writeJsonFixture(path.join(stage, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "9999.0.0",
         engines: { node: ">=22.19.0" },
-        aurotrone: {
+        max: {
           ...(params.marker ? { updateAdmissionProtocol: 1 } : {}),
           schemaVersions: {
-            state: AUROTRONE_STATE_SCHEMA_VERSION,
-            agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+            state: MAX_STATE_SCHEMA_VERSION,
+            agent: MAX_AGENT_SCHEMA_VERSION,
           },
         },
       });
@@ -96,7 +96,7 @@ export function createCandidateAdmissionFixtures(f: CandidateAdmissionFixture) {
       contexts.push(JSON.parse(fsSync.readFileSync(contextPath, "utf8")) as UpdateAdmissionContext);
       events.push("admission");
       databaseExistsAtAdmission.push(
-        fsSync.existsSync(resolveAurotroneStateSqlitePath(options.env)),
+        fsSync.existsSync(resolveMaxStateSqlitePath(options.env)),
       );
       const child = Object.assign(new EventEmitter(), {
         stdout: new PassThrough(),

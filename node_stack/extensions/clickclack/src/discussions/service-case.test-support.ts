@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect } from "vitest";
 import { createHarness } from "./service-test-support.js";
 

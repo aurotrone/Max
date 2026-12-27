@@ -76,17 +76,17 @@ describe("resolveGatewayServiceProbeHosts", () => {
 
       await expect(
         resolveGatewayServiceProbeHosts({
-          env: { AUROTRONE_STATE_DIR: "/tmp/cli-state" },
+          env: { MAX_STATE_DIR: "/tmp/cli-state" },
           command: {
             programArguments: ["node", "gateway.js"],
-            environment: { AUROTRONE_STATE_DIR: "/tmp/service-state" },
+            environment: { MAX_STATE_DIR: "/tmp/service-state" },
           },
         }),
       ).resolves.toEqual(testCase.expected);
 
       expect(mocks.createConfigIO).toHaveBeenCalledWith(
         expect.objectContaining({
-          env: expect.objectContaining({ AUROTRONE_STATE_DIR: "/tmp/service-state" }),
+          env: expect.objectContaining({ MAX_STATE_DIR: "/tmp/service-state" }),
           observe: false,
           pluginValidation: "skip",
           suppressFutureVersionWarning: true,

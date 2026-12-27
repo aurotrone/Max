@@ -9,9 +9,9 @@ import { storeOriginDeviceToken as seedOriginDeviceToken } from "../infra/device
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 import { closeActiveGatewayServers } from "./gateway-backed-exit.test-helpers.js";
@@ -26,15 +26,15 @@ export async function prepareGatewayCliFixture(
   config: Record<string, unknown> = {},
 ): Promise<{ root: string; stateDir: string; configPath: string }> {
   const stateDir = path.join(root, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await fs.mkdir(stateDir, { recursive: true });
   await fs.writeFile(configPath, JSON.stringify({ ...config, gateway }));
   return { root, stateDir, configPath };
 }
 
 export async function seedDeviceAuth(root: string, stateDir: string, url: string, token: string) {
-  const env = { ...process.env, HOME: root, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
+  const env = { ...process.env, HOME: root, MAX_HOME: root, MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
   const identity = loadOrCreateDeviceIdentity({ env });
   await seedOriginDeviceToken({
     gatewayScope: gatewayOriginScope(url),
@@ -44,8 +44,8 @@ export async function seedDeviceAuth(root: string, stateDir: string, url: string
     scopes: ["operator.admin"],
     env,
   });
-  closeAurotroneStateDatabaseForTest();
-  using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  closeMaxStateDatabaseForTest();
+  using database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   database.prepare("PRAGMA schema_version").get();
@@ -64,7 +64,7 @@ export async function snapshotDirectoryContents(root: string): Promise<Record<st
         await visit(absolutePath);
       } else if (stat.isSymbolicLink()) {
         snapshot[relativePath] = `symlink:${await fs.readlink(absolutePath)}`;
-      } else if (name === "aurotrone.sqlite-shm") {
+      } else if (name === "max.sqlite-shm") {
         snapshot[relativePath] = `file:sqlite-shared-memory:${stat.size}`;
       } else {
         snapshot[relativePath] = `file:${createHash("sha256")
@@ -95,7 +95,7 @@ export async function prepareUnreachableGatewayCliFixture(params: {
   label: string;
   seeded: boolean;
 }): Promise<{ root: string; stateDir: string; configPath: string }> {
-  const root = tempDirs.make(`aurotrone-${params.label}-${params.seeded ? "seeded" : "absent"}-`);
+  const root = tempDirs.make(`max-${params.label}-${params.seeded ? "seeded" : "absent"}-`);
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "remote",
     auth: { mode: "none" },
@@ -127,15 +127,15 @@ export function runIsolatedGatewayCli(params: {
       NODE_DISABLE_COMPILE_CACHE: "1",
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
-      AUROTRONE_CONFIG_PATH: params.configPath,
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_HOME: params.root,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_STATE_DIR: params.stateDir,
+      MAX_CONFIG_PATH: params.configPath,
+      MAX_SKIP_CHANNELS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_HOME: params.root,
+      MAX_NO_RESPAWN: "1",
+      MAX_STATE_DIR: params.stateDir,
       DISCORD_BOT_TOKEN: undefined,
       TWILIO_ACCOUNT_SID: undefined,
       TWILIO_AUTH_TOKEN: undefined,

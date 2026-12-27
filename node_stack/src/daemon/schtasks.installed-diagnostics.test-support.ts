@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { z } from "zod";
 import { hashFile, hashInstall } from "../../scripts/lib/gateway-bench-installed-package.ts";
 import { listUpdateRunsAsync } from "../infra/update-run-reader.js";
@@ -382,11 +382,11 @@ export async function inspectDisabledDiscoveryTasks(params: {
       const profile: string = ["schtasks-int", params.id, params.cellIndex, role].join("-");
       const taskName: string =
         role === "non-gateway"
-          ? `Aurotrone Helper (${profile})`
+          ? `Max Helper (${profile})`
           : role === "extra"
             ? `NativeExtra-${params.id}-${params.cellIndex}`
             : resolveGatewayWindowsTaskName(profile);
-      const stateDir = path.join(os.userInfo().homedir, `.aurotrone-${profile}`);
+      const stateDir = path.join(os.userInfo().homedir, `.max-${profile}`);
       const fixtureRoot = path.join(params.rootDir, role);
       const scriptPath = path.join(fixtureRoot, `${role}.cmd`);
       assert.equal(probeScheduledTaskExists(taskName), false);
@@ -411,14 +411,14 @@ export async function inspectDisabledDiscoveryTasks(params: {
       const fixture: (typeof fixtures)[number] = { ...identity, role };
       if (role === "direct" || role === "extra") {
         const gatewayPort = await owners.reserveLoopbackPort();
-        const configPath = path.join(stateDir, "aurotrone.json");
+        const configPath = path.join(stateDir, "max.json");
         const env = {
           ...selected.env,
-          AUROTRONE_PROFILE: profile,
-          AUROTRONE_WINDOWS_TASK_NAME: taskName,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_GATEWAY_PORT: String(gatewayPort),
+          MAX_PROFILE: profile,
+          MAX_WINDOWS_TASK_NAME: taskName,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_GATEWAY_PORT: String(gatewayPort),
         };
         fixture.gateway = { ...selected, ...fixture, configPath, gatewayPort, env };
         const config = JSON.parse(selectedConfig.toString());
@@ -627,7 +627,7 @@ export async function assertInstalledSiblingBuildRefusal(params: {
   const toolingEntrySha256 = await hashFile(toolingEntry);
   await run(
     [toolingEntry, "models", "status"],
-    { ...selected.env, AUROTRONE_FORCE_BUILD: "1" },
+    { ...selected.env, MAX_FORCE_BUILD: "1" },
     buildRoot,
     commands,
     1,
@@ -637,7 +637,7 @@ export async function assertInstalledSiblingBuildRefusal(params: {
         `Refusing to rebuild dist while a managed Gateway (profile ${peer.profile})`,
         params.startupEntry
           ? `stop the process launched by Startup entry ${JSON.stringify(params.startupEntry)}`
-          : `aurotrone gateway stop --profile ${peer.profile}`,
+          : `max gateway stop --profile ${peer.profile}`,
       ],
     },
   );

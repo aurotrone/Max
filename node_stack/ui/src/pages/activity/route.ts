@@ -1,4 +1,4 @@
-import { definePage, type RouteLocation } from "@aurotrone/uirouter";
+import { definePage, type RouteLocation } from "@max/uirouter";
 import {
   INTERNAL_ACTIVITY_PATH_PARAM,
   restoreBridgedRouteLocation,

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach } from "vitest";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import type { PairedDevice } from "./device-pairing.js";
 
@@ -11,12 +11,12 @@ export function usePairingState(prefix: string) {
   beforeAll(() => dirs.setup());
   beforeEach(async () => {
     state.baseDir = await dirs.make();
-    state.env = { ...process.env, AUROTRONE_STATE_DIR: state.baseDir };
-    paths.add(resolveAurotroneStateSqlitePath(state.env));
+    state.env = { ...process.env, MAX_STATE_DIR: state.baseDir };
+    paths.add(resolveMaxStateSqlitePath(state.env));
   });
   afterAll(async () => {
     for (const databasePath of paths) {
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     }
     await dirs.cleanup();
   });

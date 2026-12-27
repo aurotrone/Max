@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createFixtureLifetime } from "../../../test/helpers/fixture-lifetime.js";
 import { openFixtureReceiptChannel } from "../../../test/helpers/fixture-receipts.js";
@@ -27,7 +27,7 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import {
   adoptUpdateRun,
   createUpdateRun,
@@ -40,9 +40,9 @@ import {
 import * as childCommandBuffers from "../../process/exec-runner.js";
 import * as childCommands from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createUpdateProgress } from "./progress.js";
 import { prepareCandidateAuthorityRuntime } from "./update-command-candidate-authority.test-support.js";
@@ -68,9 +68,9 @@ import {
 import { createUpdateRunProgress } from "./update-command-run.js";
 import { withUpdateCommandTerminalResult } from "./update-command-terminal.js";
 
-vi.mock("../../state/aurotrone-schema-versions.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/aurotrone-schema-versions.js")>();
-  return { ...actual, AUROTRONE_STATE_SCHEMA_VERSION: actual.AUROTRONE_STATE_SCHEMA_VERSION - 1 };
+vi.mock("../../state/max-schema-versions.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/max-schema-versions.js")>();
+  return { ...actual, MAX_STATE_SCHEMA_VERSION: actual.MAX_STATE_SCHEMA_VERSION - 1 };
 });
 
 const runtimeFixture = createFixtureLifetime();
@@ -92,8 +92,8 @@ beforeAll(async () => {
       cwd: candidateRoot,
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
       },
       timeoutMs: 30_000,
       killProcessTree: true,
@@ -182,9 +182,9 @@ it.for([
     const stateDir = await fs.realpath(dirs.make("migrated-update-"));
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_TEST_RUNTIME_LOG: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_TEST_RUNTIME_LOG: "1",
     };
     const root = legacy ? path.join(stateDir, "legacy-runtime") : candidateRoot;
     const legacyEffect = path.join(stateDir, "legacy-worker-effect");
@@ -198,11 +198,11 @@ it.for([
         const fs = require("node:fs");
         const { DatabaseSync } = require("node:sqlite");
         if (process.argv[2] === "--check") {
-          process.stdout.write(JSON.stringify({state:${AUROTRONE_STATE_SCHEMA_VERSION + 1}, agent:${AUROTRONE_AGENT_SCHEMA_VERSION}${foreground || retained ? ', executorDelegation: "pid-start-v1"' : ""}}));
+          process.stdout.write(JSON.stringify({state:${MAX_STATE_SCHEMA_VERSION + 1}, agent:${MAX_AGENT_SCHEMA_VERSION}${foreground || retained ? ', executorDelegation: "pid-start-v1"' : ""}}));
         } else {
           const input = JSON.parse(fs.readFileSync(0,"utf8"));
           fs.writeFileSync(${JSON.stringify(legacyEffect)}, "unfenced effect");
-          const db = new DatabaseSync(${JSON.stringify(path.join(stateDir, "state", "aurotrone.sqlite"))});
+          const db = new DatabaseSync(${JSON.stringify(path.join(stateDir, "state", "max.sqlite"))});
           db.prepare("UPDATE update_runs SET status = 'failed', phase = 'finished', finished_at_ms = 1 WHERE run_id = ?").run(input.params.opts.run.runId);
           db.close();
           fs.writeFileSync(input.resultPath, JSON.stringify({result:{...input.params.result,runId:input.params.opts.run.runId},exitCode:1,terminalRunId:input.params.opts.run.runId}));
@@ -231,7 +231,7 @@ it.for([
     progress.deferLedgerWrites();
     const migrationStep = { name: "core migrations", command: "doctor --fix", index: 0, total: 1 };
     await progress.onStepStart?.(migrationStep);
-    const database = openAurotroneStateDatabase({ env });
+    const database = openMaxStateDatabase({ env });
     const originalRuntimePin = original
       ? readDaemonRuntimePin({ kind: "gateway", env }, { programArguments: [] })
       : undefined;
@@ -239,8 +239,8 @@ it.for([
       using migrated = nodeSqlite.openNodeSqliteDatabase(database.path);
       migrated.exec(`
       BEGIN IMMEDIATE;
-      PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};
-      UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary';
+      PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1};
+      UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary';
       COMMIT;
     `);
     }
@@ -288,13 +288,13 @@ it.for([
 
     const control = path.join(stateDir, "executor-control");
     await fs.mkdir(control);
-    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     const inspectTerminal = () => readMigratedUpdateRunRow(database.path, created.runId);
     if (settlement === "scratch") {
       const remove = fs.rm;
       vi.spyOn(fs, "rm").mockImplementation(async (...args) => {
         await remove(...args);
-        if (path.basename(String(args[0])).startsWith("aurotrone-update-migrated-")) {
+        if (path.basename(String(args[0])).startsWith("max-update-migrated-")) {
           throw new Error("fixture migrated scratch cleanup refused");
         }
       });
@@ -363,7 +363,7 @@ it.for([
           if (original) {
             await fs.writeFile(
               path.join(serviceRoot, "package.json"),
-              JSON.stringify({ name: "aurotrone", version: "2026.9.3", type: "module" }),
+              JSON.stringify({ name: "max", version: "2026.9.3", type: "module" }),
             );
           }
         }
@@ -417,7 +417,7 @@ it.for([
             }),
             root,
             configSnapshot: {
-              ...createTestConfigSnapshot({}, {}, path.join(stateDir, "aurotrone.json")),
+              ...createTestConfigSnapshot({}, {}, path.join(stateDir, "max.json")),
               exists: false,
               raw: null,
             },
@@ -641,7 +641,7 @@ it.each([
     worker,
     `process.stderr.write("finalizer failed before its result\\n"); process.exitCode = ${code};`,
   );
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const runId = "migrated-worker-exit";
   let stderr = "";
   vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
@@ -652,7 +652,7 @@ it.each([
     finishParams({
       root,
       result: updateResult({ status: "error", root, runId, durationMs: 0 }),
-      configSnapshot: createTestConfigSnapshot({}, {}, path.join(stateDir, "aurotrone.json")),
+      configSnapshot: createTestConfigSnapshot({}, {}, path.join(stateDir, "max.json")),
       opts: { json: true, run: { runId, env } },
       packageUpdateNodeRunner: process.execPath,
       rollbackBlockedReason: "state-migrated-no-rollback",

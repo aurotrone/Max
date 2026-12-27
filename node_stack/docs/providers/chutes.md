@@ -2,7 +2,7 @@
 summary: "Chutes setup (OAuth or API key, model discovery, aliases)"
 title: "Chutes"
 read_when:
-  - You want to use Chutes with Aurotrone
+  - You want to use Chutes with Max
   - You need the OAuth or API key setup path
   - You want the default model, aliases, or discovery behavior
 ---
@@ -15,7 +15,7 @@ and config; Chutes-specific values are below.
 | Property        | Value                                                                                         |
 | --------------- | --------------------------------------------------------------------------------------------- |
 | Provider id     | `chutes`                                                                                      |
-| Package         | `@aurotrone/chutes-provider`                                                                   |
+| Package         | `@max/chutes-provider`                                                                   |
 | Auth env vars   | `CHUTES_API_KEY` ([get a key](https://chutes.ai/app/settings/api-keys)), `CHUTES_OAUTH_TOKEN` |
 | Onboarding flag | `--auth-choice chutes` (OAuth) or `--auth-choice chutes-api-key`                              |
 | Direct CLI flag | `--chutes-api-key <key>`                                                                      |
@@ -25,7 +25,7 @@ and config; Chutes-specific values are below.
 
 ## OAuth
 
-`aurotrone onboard --auth-choice chutes` opens the browser where it can and
+`max onboard --auth-choice chutes` opens the browser where it can and
 prints the sign-in URL. It accepts the browser callback or a pasted redirect
 URL, whichever comes first. Tokens auto-refresh through auth profiles.
 `CHUTES_OAUTH_TOKEN` supplies an existing access token (for example in CI) and
@@ -43,7 +43,7 @@ for redirect-app requirements.
 
 ## Discovery and pricing
 
-With Chutes auth (OAuth or API key), Aurotrone queries `GET /v1/models` and
+With Chutes auth (OAuth or API key), Max queries `GET /v1/models` and
 caches the result for 5 minutes per credential. A rejected credential is a
 catalog auth failure (no anonymous retry); other failures mark the catalog
 unavailable; an empty response stays empty.
@@ -80,7 +80,7 @@ Bundled fallback catalog:
 
 The hidden prior-generation ref stays selectable. A model missing from the live
 feed keeps its seed entry and picker status. A listed model is not proof your
-account can invoke it. Run `aurotrone models list --all --provider chutes` for
+account can invoke it. Run `max models list --all --provider chutes` for
 the full list.
 
 Chutes does not report token usage while streaming

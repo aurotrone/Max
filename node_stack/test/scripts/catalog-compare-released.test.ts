@@ -37,7 +37,7 @@ function kimiRow(highEffort: string): RowObservation {
     source: "catalog-row",
     runtimeModel: { id: "kimi-k3", thinkingLevelMap: { low: "low", high: highEffort } },
     profiles: {
-      aurotrone: { offered: ["low", "high"], default: "low" },
+      max: { offered: ["low", "high"], default: "low" },
       codex: { offered: ["low", "high"], default: "low" },
     },
     requests: { low: request("low"), high: request(highEffort) },
@@ -96,9 +96,9 @@ const FAKE_NPM = `#!/bin/sh
 case "$1" in
   install)
     for spec in "$@"; do
-      case "$spec" in aurotrone@*)
-        mkdir -p node_modules/aurotrone/dist
-        echo '"official-external-provider-catalog.json" "npmSpec": "@aurotrone/foo-provider"' > node_modules/aurotrone/dist/listing.mjs
+      case "$spec" in max@*)
+        mkdir -p node_modules/max/dist
+        echo '"official-external-provider-catalog.json" "npmSpec": "@max/foo-provider"' > node_modules/max/dist/listing.mjs
       ;; esac
     done ;;
   view)
@@ -121,12 +121,12 @@ describe("catalog compare released install cache", () => {
       fs.writeFileSync(path.join(bin, "npm"), FAKE_NPM, { mode: 0o755 });
       const bundle = path.join(root, "bundle.json");
       fs.writeFileSync(bundle, "{}");
-      const release = path.join(tmp, "aurotrone-catalog-compare-released/2099.1.1");
+      const release = path.join(tmp, "max-catalog-compare-released/2099.1.1");
       if (seedStaleMarker) {
-        fs.mkdirSync(path.join(release, "node_modules/aurotrone/dist"), { recursive: true });
+        fs.mkdirSync(path.join(release, "node_modules/max/dist"), { recursive: true });
         fs.writeFileSync(
-          path.join(release, "node_modules/aurotrone/dist/listing.mjs"),
-          '"official-external-provider-catalog.json" "npmSpec": "@aurotrone/foo-provider"',
+          path.join(release, "node_modules/max/dist/listing.mjs"),
+          '"official-external-provider-catalog.json" "npmSpec": "@max/foo-provider"',
         );
         fs.writeFileSync(
           path.join(release, ".installed"),
@@ -150,15 +150,15 @@ describe("catalog compare released install cache", () => {
           env: {
             PATH: `${bin}:${process.env.PATH ?? ""}`,
             HOME: root,
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
+            MAX_HOME: root,
+            MAX_STATE_DIR: path.join(root, "state"),
             TMPDIR: tmp,
           },
         },
       );
 
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain("npm view @aurotrone/foo-provider@2099.1.1 failed");
+      expect(result.stderr).toContain("npm view @max/foo-provider@2099.1.1 failed");
       expect(fs.existsSync(path.join(release, ".installed"))).toBe(false);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -225,7 +225,7 @@ describe("catalog compare released --check", () => {
     fs.writeFileSync(
       path.join(bin, "npm"),
       `#!/bin/sh
-[ "$1" = install ] && mkdir -p node_modules/aurotrone/dist && echo '"official-external-provider-catalog.json" function validateAndSanitizeRemoteModelCatalogBundleV2(' > node_modules/aurotrone/dist/listing.mjs && echo '{"version":"2099.1.1"}' > node_modules/aurotrone/package.json
+[ "$1" = install ] && mkdir -p node_modules/max/dist && echo '"official-external-provider-catalog.json" function validateAndSanitizeRemoteModelCatalogBundleV2(' > node_modules/max/dist/listing.mjs && echo '{"version":"2099.1.1"}' > node_modules/max/package.json
 exit 0
 `,
       { mode: 0o755 },
@@ -240,8 +240,8 @@ exit 0
         env: {
           PATH: `${bin}:${process.env.PATH ?? ""}`,
           HOME: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
+          MAX_HOME: root,
+          MAX_STATE_DIR: path.join(root, "state"),
           TMPDIR: path.join(root, "tmp"),
         },
       },
@@ -330,7 +330,7 @@ export async function refreshRemoteModelCatalog() {
       fs.mkdirSync(path.join(root, "tmp"));
       fs.writeFileSync(
         path.join(bin, "npm"),
-        `#!/bin/sh\n[ "$1" = install ] && mkdir -p node_modules/aurotrone && cp -R '${release}/.' node_modules/aurotrone/\nexit 0\n`,
+        `#!/bin/sh\n[ "$1" = install ] && mkdir -p node_modules/max && cp -R '${release}/.' node_modules/max/\nexit 0\n`,
         { mode: 0o755 },
       );
       const bundle = path.join(root, "bundle.json");
@@ -350,8 +350,8 @@ export async function refreshRemoteModelCatalog() {
           env: {
             PATH: `${bin}:${process.env.PATH ?? ""}`,
             HOME: root,
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
+            MAX_HOME: root,
+            MAX_STATE_DIR: path.join(root, "state"),
             TMPDIR: path.join(root, "tmp"),
           },
         },
@@ -361,7 +361,7 @@ export async function refreshRemoteModelCatalog() {
         expect(result.stderr).toMatch(expectedError);
       } else {
         expect(result.status, result.stderr).toBe(0);
-        expect(result.stdout.trim()).toBe("v3 on aurotrone@2099.1.1: updated, 1/1 rows");
+        expect(result.stdout.trim()).toBe("v3 on max@2099.1.1: updated, 1/1 rows");
       }
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -372,14 +372,14 @@ export async function refreshRemoteModelCatalog() {
     const result = runCheck(3, ["--releases", "2099.1.1"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split("\n")).toEqual([
-      "v3 on aurotrone@2099.1.1: no v3 reader, skipped",
+      "v3 on max@2099.1.1: no v3 reader, skipped",
       "v3: no checked release reads v3 yet",
     ]);
   });
 
   it.each([
-    ["keeps the release when a plugin peer wants a newer aurotrone", "", undefined],
-    ["fails setup when npm installs another aurotrone anyway", "always", "aurotrone@2099.2.0"],
+    ["keeps the release when a plugin peer wants a newer max", "", undefined],
+    ["fails setup when npm installs another max anyway", "always", "max@2099.2.0"],
   ])("%s", (_name, swap, expectedError) => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catalog-peer-test-")));
     try {
@@ -392,13 +392,13 @@ export async function refreshRemoteModelCatalog() {
 [ "$1" = view ] && { echo 2099.1.1; exit 0; }
 manifest() { mkdir -p "node_modules/$1"; echo "{\\"version\\":\\"$2\\"}" > "node_modules/$1/package.json"; }
 case "$*" in
-*aurotrone@2099.1.1*)
-  manifest aurotrone 2099.1.1
-  mkdir -p node_modules/aurotrone/dist
-  echo '"official-external-provider-catalog.json" "npmSpec": "@aurotrone/foo-provider"' > node_modules/aurotrone/dist/listing.mjs ;;
-*@aurotrone/foo-provider@2099.1.1*)
-  manifest @aurotrone/foo-provider 2099.1.1
-  case "$*" in *--legacy-peer-deps*) [ "${swap}" = always ] && manifest aurotrone 2099.2.0 ;; *) manifest aurotrone 2099.2.0 ;; esac ;;
+*max@2099.1.1*)
+  manifest max 2099.1.1
+  mkdir -p node_modules/max/dist
+  echo '"official-external-provider-catalog.json" "npmSpec": "@max/foo-provider"' > node_modules/max/dist/listing.mjs ;;
+*@max/foo-provider@2099.1.1*)
+  manifest @max/foo-provider 2099.1.1
+  case "$*" in *--legacy-peer-deps*) [ "${swap}" = always ] && manifest max 2099.2.0 ;; *) manifest max 2099.2.0 ;; esac ;;
 esac
 exit 0
 `,
@@ -421,15 +421,15 @@ exit 0
           env: {
             PATH: `${bin}:${process.env.PATH ?? ""}`,
             HOME: root,
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
+            MAX_HOME: root,
+            MAX_STATE_DIR: path.join(root, "state"),
             TMPDIR: path.join(root, "tmp"),
           },
         },
       );
       const installed = path.join(
         root,
-        "tmp/aurotrone-catalog-compare-released/2099.1.1/node_modules/aurotrone/package.json",
+        "tmp/max-catalog-compare-released/2099.1.1/node_modules/max/package.json",
       );
       if (expectedError) {
         expect(result.status).not.toBe(0);

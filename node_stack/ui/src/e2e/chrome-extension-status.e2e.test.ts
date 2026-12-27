@@ -64,10 +64,10 @@ suite.define(() => {
                 return Promise.resolve(settings);
               };
               Object.assign(window, {
-                __AUROTRONE_NATIVE_DEVICE_SETTINGS__: settings,
+                __MAX_NATIVE_DEVICE_SETTINGS__: settings,
                 chromeExtensionMessages: messages,
                 chromeExtensionEnabledProfiles: 1,
-                webkit: { messageHandlers: { aurotroneDeviceSettings: { postMessage } } },
+                webkit: { messageHandlers: { maxDeviceSettings: { postMessage } } },
               });
             },
             { settings: snapshot, result: setupResult, version: appVersion },

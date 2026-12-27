@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 
 export const zoomMeetingStatusPrelude: Parameters<
   typeof MeetingPlatformAdapter.createPageScripts
@@ -107,7 +107,7 @@ ${sources.preservedIdentity}
   }
   if (canMutateSession && !inCall && !identityAwaitingRerender) retireOwnedAudioBridges();
   if (canMutateSession && (identityVerifiedBeforeCall || identityPreservedInCall)) {
-    window.__aurotroneZoomMeeting = {
+    window.__maxZoomMeeting = {
       ...(priorMeeting?.identity === expectedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -126,7 +126,7 @@ ${sources.preservedIdentity}
       (priorMeeting.awaitingAdmission !== true && markerAgeMs >= identityRetentionMs)
     )
   ) {
-    delete window.__aurotroneZoomMeeting;
+    delete window.__maxZoomMeeting;
   }
   const microphone = first(selectors.microphone) || findTextButton(/mute|unmute|microphone/i);
   let microphoneState = identityVerified ? (toggleState(microphone, "microphone") || (devicesDisabled ? "off" : undefined)) : undefined;
@@ -146,9 +146,9 @@ ${sources.preservedIdentity}
   const captchaRequired = Boolean(firstRaw(selectors.captcha)) ||
     /complete (?:the )?captcha|security check|verify (?:that )?you(?:'re| are) (?:a )?human/i.test(pageTextLower);
   if (identityVerified && !inCall && passcodeRequired) {
-    controlManualAction = manualActionFor("zoom-passcode-required", "Enter the Zoom meeting passcode in the Aurotrone browser profile, then retry joining.");
+    controlManualAction = manualActionFor("zoom-passcode-required", "Enter the Zoom meeting passcode in the Max browser profile, then retry joining.");
   } else if (identityVerified && !inCall && captchaRequired) {
-    controlManualAction = manualActionFor("zoom-captcha-required", "Complete Zoom's security check in the Aurotrone browser profile, then retry joining.");
+    controlManualAction = manualActionFor("zoom-captcha-required", "Complete Zoom's security check in the Max browser profile, then retry joining.");
   }
 
   if (
@@ -182,7 +182,7 @@ ${sources.preservedIdentity}
     controlManualAction = manualActionFor("zoom-camera-required", inCall ? "Turn the Zoom camera off and verify the in-call camera control shows it is off." : "Turn the Zoom camera off and verify the camera control shows it is off, then retry joining.");
   }
 ${sources.virtualAudioInput({
-  beforeEnumerationSource: `    const preparedInput = window.__aurotroneZoomMeeting;
+  beforeEnumerationSource: `    const preparedInput = window.__maxZoomMeeting;
     if (preparedInput?.identity === expectedIdentity && (!sessionId || preparedInput?.sessionId === sessionId)) {
       delete preparedInput.audioInputDeviceId;
     }

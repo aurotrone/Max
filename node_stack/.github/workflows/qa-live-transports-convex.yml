@@ -82,10 +82,10 @@ on:
       OPENAI_API_KEY:
         description: OpenAI API key used by live QA scenarios
         required: false
-      AUROTRONE_QA_CONVEX_SITE_URL:
+      MAX_QA_CONVEX_SITE_URL:
         description: Convex credential broker URL
         required: false
-      AUROTRONE_QA_CONVEX_SECRET_CI:
+      MAX_QA_CONVEX_SECRET_CI:
         description: Convex CI credential
         required: false
   workflow_dispatch:
@@ -146,14 +146,14 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   NODE_VERSION: "24.24.0"
-  AUROTRONE_CI_OPENAI_MODEL: ${{ vars.AUROTRONE_CI_OPENAI_MODEL || 'openai/gpt-5.6-luna' }}
-  AUROTRONE_CI_OPENAI_FALLBACK_MODEL: ${{ vars.AUROTRONE_CI_OPENAI_FALLBACK_MODEL || 'openai/gpt-5.4' }}
-  AUROTRONE_BUILD_PRIVATE_QA: "1"
-  AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
+  MAX_CI_OPENAI_MODEL: ${{ vars.MAX_CI_OPENAI_MODEL || 'openai/gpt-5.6-luna' }}
+  MAX_CI_OPENAI_FALLBACK_MODEL: ${{ vars.MAX_CI_OPENAI_FALLBACK_MODEL || 'openai/gpt-5.4' }}
+  MAX_BUILD_PRIVATE_QA: "1"
+  MAX_ENABLE_PRIVATE_QA_CLI: "1"
 
 jobs:
   authorize_actor:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     name: Authorize workflow actor
     runs-on: &linux_runner_ubuntu >-
       ${{ inputs.runner_group != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
@@ -203,7 +203,7 @@ jobs:
       trusted_reason: ${{ steps.validate.outputs.trusted_reason }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -294,19 +294,19 @@ jobs:
     if: (inputs.expected_sha == '' || inputs.run_mock_parity) && (github.event_name != 'workflow_dispatch' || (inputs.scenario == '' && inputs.matrix_scenario == ''))
     runs-on: &linux_runner_large >-
       ${{ inputs.runner_group != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
-      toJSON(inputs.runner_group), toJSON(contains(fromJSON('["github","boat"]'), vars.AUROTRONE_CI_RUNNER_BACKEND) && 'ubuntu-24.04' ||
-      'blacksmith-4vcpu-ubuntu-2404'))) || (contains(fromJSON('["github","boat"]'), vars.AUROTRONE_CI_RUNNER_BACKEND) && 'ubuntu-24.04'
+      toJSON(inputs.runner_group), toJSON(contains(fromJSON('["github","boat"]'), vars.MAX_CI_RUNNER_BACKEND) && 'ubuntu-24.04' ||
+      'blacksmith-4vcpu-ubuntu-2404'))) || (contains(fromJSON('["github","boat"]'), vars.MAX_CI_RUNNER_BACKEND) && 'ubuntu-24.04'
       || 'blacksmith-4vcpu-ubuntu-2404') }}
     timeout-minutes: 30
     env:
       QA_PARITY_CONCURRENCY: "1"
-      AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+      MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
       OPENAI_API_KEY: ""
       ANTHROPIC_API_KEY: ""
-      AUROTRONE_LIVE_OPENAI_KEY: ""
-      AUROTRONE_LIVE_ANTHROPIC_KEY: ""
-      AUROTRONE_LIVE_GEMINI_KEY: ""
-      AUROTRONE_LIVE_SETUP_TOKEN_VALUE: ""
+      MAX_LIVE_OPENAI_KEY: ""
+      MAX_LIVE_ANTHROPIC_KEY: ""
+      MAX_LIVE_GEMINI_KEY: ""
+      MAX_LIVE_SETUP_TOKEN_VALUE: ""
     steps:
       - name: Checkout selected ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -329,17 +329,17 @@ jobs:
 
       - name: Run OpenAI candidate lane
         run: |
-          pnpm aurotrone qa suite \
+          pnpm max qa suite \
             --provider-mode mock-openai \
             --parity-pack agentic \
             --concurrency "${QA_PARITY_CONCURRENCY}" \
-            --model "${AUROTRONE_CI_OPENAI_MODEL}" \
+            --model "${MAX_CI_OPENAI_MODEL}" \
             --alt-model openai/gpt-5.6-luna-alt \
             --output-dir .artifacts/qa-e2e/openai-candidate
 
       - name: Run Opus 4.8 lane
         run: |
-          pnpm aurotrone qa suite \
+          pnpm max qa suite \
             --provider-mode mock-openai \
             --parity-pack agentic \
             --concurrency "${QA_PARITY_CONCURRENCY}" \
@@ -349,11 +349,11 @@ jobs:
 
       - name: Generate parity report
         run: |
-          pnpm aurotrone qa parity-report \
+          pnpm max qa parity-report \
             --repo-root . \
             --candidate-summary .artifacts/qa-e2e/openai-candidate/qa-suite-summary.json \
             --baseline-summary .artifacts/qa-e2e/anthropic-baseline/qa-suite-summary.json \
-            --candidate-label "${AUROTRONE_CI_OPENAI_MODEL}" \
+            --candidate-label "${MAX_CI_OPENAI_MODEL}" \
             --baseline-label anthropic/claude-opus-4-8 \
             --output-dir .artifacts/qa-e2e/parity
 
@@ -380,8 +380,8 @@ jobs:
     env:
       QA_RUNTIME_LANE: ${{ matrix.lane }}
       TOKEN_EFFICIENCY_ARG: ${{ matrix.lane == 'token-efficiency' && '--token-efficiency' || '' }}
-      AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
-      AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+      MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+      MAX_QA_REDACT_PUBLIC_METADATA: "1"
     steps:
       - name: Prepare the Codex Bubblewrap sandbox
         if: runner.environment == 'github-hosted'
@@ -431,7 +431,7 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -441,15 +441,15 @@ jobs:
           printf 'Runtime %s lane started.\n' "${QA_RUNTIME_LANE}" > "${output_dir}/runtime-lane-started.txt"
 
           # Start the natural cron waits first so other core pairs run alongside them.
-          pnpm aurotrone qa suite \
+          pnpm max qa suite \
             --repo-root . \
             --provider-mode live-frontier \
             --scenario cron-model-created-one-shot-recurring \
             --runtime-pair-lane core \
             --concurrency 3 \
-            --model "${AUROTRONE_CI_OPENAI_MODEL}" \
-            --alt-model "${AUROTRONE_CI_OPENAI_FALLBACK_MODEL}" \
-            --runtime-pair aurotrone,codex \
+            --model "${MAX_CI_OPENAI_MODEL}" \
+            --alt-model "${MAX_CI_OPENAI_FALLBACK_MODEL}" \
+            --runtime-pair max,codex \
             ${TOKEN_EFFICIENCY_ARG:+"${TOKEN_EFFICIENCY_ARG}"} \
             --fast \
             --allow-failures \
@@ -461,7 +461,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          pnpm aurotrone qa parity-report \
+          pnpm max qa parity-report \
             --repo-root . \
             --runtime-axis \
             ${TOKEN_EFFICIENCY_ARG:+"${TOKEN_EFFICIENCY_ARG}"} \
@@ -473,18 +473,18 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
 
-          pnpm aurotrone qa suite \
+          pnpm max qa suite \
             --repo-root . \
             --provider-mode live-frontier \
             --scenario gateway-restart-multi-live \
             --concurrency 1 \
             --model openai/gpt-5.4 \
             --alt-model openai/gpt-5.4 \
-            --runtime-pair aurotrone,codex \
+            --runtime-pair max,codex \
             --fast \
             --output-dir "${{ steps.run_lane.outputs.output_dir }}/gateway-restart-gpt-5.4-runtime-pair"
 
@@ -493,11 +493,11 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
 
-          pnpm aurotrone qa suite \
+          pnpm max qa suite \
             --repo-root . \
             --provider-mode live-frontier \
             --scenario gateway-restart-full-access-live \
@@ -551,11 +551,11 @@ jobs:
         id: run_lane
         shell: bash
         env:
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
           FAIL_FAST: ${{ inputs.fail_fast }}
           INPUT_SCENARIO: ${{ inputs.matrix_scenario || '' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_LIVE_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -577,10 +577,10 @@ jobs:
               fi
             done
           fi
-          if [[ "$FAIL_FAST" == "true" ]] && pnpm aurotrone qa matrix --help 2>/dev/null | grep -F -q -- "--fail-fast"; then
+          if [[ "$FAIL_FAST" == "true" ]] && pnpm max qa matrix --help 2>/dev/null | grep -F -q -- "--fail-fast"; then
             matrix_args+=(--fail-fast)
           fi
-          pnpm aurotrone qa matrix "${matrix_args[@]}"
+          pnpm max qa matrix "${matrix_args[@]}"
 
       - name: Upload Matrix QA artifacts
         id: upload_artifacts
@@ -633,7 +633,7 @@ jobs:
           OUTPUT_DIR="${output_dir}" node --input-type=module <<'NODE'
           import fs from "node:fs";
 
-          const manifestPath = "extensions/buzz/aurotrone.plugin.json";
+          const manifestPath = "extensions/buzz/max.plugin.json";
           const manifest = fs.existsSync(manifestPath)
             ? JSON.parse(fs.readFileSync(manifestPath, "utf8"))
             : {};
@@ -660,13 +660,13 @@ jobs:
       - name: Validate required Buzz QA credential env
         if: steps.resolve_buzz.outputs.available == 'true'
         env:
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
         shell: bash
         run: |
           set -euo pipefail
 
-          for key in AUROTRONE_QA_CONVEX_SITE_URL AUROTRONE_QA_CONVEX_SECRET_CI; do
+          for key in MAX_QA_CONVEX_SITE_URL MAX_QA_CONVEX_SECRET_CI; do
             if [[ -z "${!key:-}" ]]; then
               echo "Missing required ${key}." >&2
               exit 1
@@ -684,11 +684,11 @@ jobs:
         id: run_lane
         shell: bash
         env:
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
-          AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
           INPUT_SCENARIO: ${{ inputs.buzz_scenario || '' }}
         run: |
           set -euo pipefail
@@ -708,7 +708,7 @@ jobs:
 
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
 
-          pnpm aurotrone qa buzz \
+          pnpm max qa buzz \
             --repo-root . \
             --output-dir "${output_dir}" \
             --provider-mode mock-openai \
@@ -758,8 +758,8 @@ jobs:
         name: Validate required QA credential env
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
         shell: bash
         run: |
           set -euo pipefail
@@ -773,8 +773,8 @@ jobs:
           }
 
           require_var OPENAI_API_KEY
-          require_var AUROTRONE_QA_CONVEX_SITE_URL
-          require_var AUROTRONE_QA_CONVEX_SECRET_CI
+          require_var MAX_QA_CONVEX_SITE_URL
+          require_var MAX_QA_CONVEX_SECRET_CI
 
       - name: Build private QA runtime
         env:
@@ -786,11 +786,11 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
-          AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
           INPUT_SCENARIO: ${{ github.event_name == 'workflow_dispatch' && inputs.scenario || '' }}
         run: |
           set -euo pipefail
@@ -810,12 +810,12 @@ jobs:
 
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
 
-          pnpm aurotrone qa telegram \
+          pnpm max qa telegram \
             --repo-root . \
             --output-dir "${output_dir}" \
             --provider-mode live-frontier \
-            --model "${AUROTRONE_CI_OPENAI_MODEL}" \
-            --alt-model "${AUROTRONE_CI_OPENAI_FALLBACK_MODEL}" \
+            --model "${MAX_CI_OPENAI_MODEL}" \
+            --alt-model "${MAX_CI_OPENAI_FALLBACK_MODEL}" \
             --fast \
             --credential-source convex \
             --credential-role ci \
@@ -863,10 +863,10 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
           INPUT_SCENARIO: ${{ github.event_name == 'workflow_dispatch' && inputs.discord_scenario || '' }}
           PROVIDER_MODE: ${{ inputs.discord_provider_mode || 'live-frontier' }}
         run: |
@@ -879,7 +879,7 @@ jobs:
           if [[ "${PROVIDER_MODE}" == "live-frontier" ]]; then
             provider_args+=(
               --model openai/gpt-5.6-luna
-              --alt-model "${AUROTRONE_CI_OPENAI_FALLBACK_MODEL}"
+              --alt-model "${MAX_CI_OPENAI_FALLBACK_MODEL}"
               --fast
             )
           elif [[ "${PROVIDER_MODE}" != "mock-openai" ]]; then
@@ -899,7 +899,7 @@ jobs:
 
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
 
-          pnpm aurotrone qa discord \
+          pnpm max qa discord \
             --repo-root . \
             --output-dir "${output_dir}" \
             "${provider_args[@]}" \
@@ -952,10 +952,10 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
           INPUT_SCENARIO: ${{ github.event_name == 'workflow_dispatch' && inputs.whatsapp_scenario || '' }}
         run: |
           set -euo pipefail
@@ -975,12 +975,12 @@ jobs:
 
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
 
-          pnpm aurotrone qa whatsapp \
+          pnpm max qa whatsapp \
             --repo-root . \
             --output-dir "${output_dir}" \
             --provider-mode live-frontier \
-            --model "${AUROTRONE_CI_OPENAI_MODEL}" \
-            --alt-model "${AUROTRONE_CI_OPENAI_FALLBACK_MODEL}" \
+            --model "${MAX_CI_OPENAI_MODEL}" \
+            --alt-model "${MAX_CI_OPENAI_FALLBACK_MODEL}" \
             --fast \
             --credential-source convex \
             --credential-role ci \
@@ -1028,11 +1028,11 @@ jobs:
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
-          AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "1800000"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
           INPUT_SCENARIO: ${{ github.event_name == 'workflow_dispatch' && inputs.slack_scenario || '' }}
         run: |
           set -euo pipefail
@@ -1052,12 +1052,12 @@ jobs:
 
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
 
-          pnpm aurotrone qa slack \
+          pnpm max qa slack \
             --repo-root . \
             --output-dir "${output_dir}" \
             --provider-mode live-frontier \
-            --model "${AUROTRONE_CI_OPENAI_MODEL}" \
-            --alt-model "${AUROTRONE_CI_OPENAI_FALLBACK_MODEL}" \
+            --model "${MAX_CI_OPENAI_MODEL}" \
+            --alt-model "${MAX_CI_OPENAI_FALLBACK_MODEL}" \
             --fast \
             --credential-source convex \
             --credential-role ci \

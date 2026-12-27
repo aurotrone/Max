@@ -1,13 +1,13 @@
 import type { Message } from "grammy/types";
-import { shouldDebounceTextInbound } from "aurotrone/plugin-sdk/channel-inbound";
+import { shouldDebounceTextInbound } from "max/plugin-sdk/channel-inbound";
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
-import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound-debounce";
+import type { ChannelReplayClaimHandle } from "max/plugin-sdk/persistent-dedupe";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { buildTelegramInboundDebounceKey } from "./bot-handlers.debounce-key.js";
 import {
   buildSyntheticContext,

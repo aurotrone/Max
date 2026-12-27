@@ -42,9 +42,9 @@ await mkdir(stateDir, { mode: 0o700 });
 const syntheticEnv = {
   PATH: process.env.PATH,
   HOME: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_HOME: stateDir,
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   TMPDIR: stateDir,
 };
 for (const key of Object.keys(process.env)) {
@@ -52,7 +52,7 @@ for (const key of Object.keys(process.env)) {
 }
 Object.assign(process.env, syntheticEnv);
 
-const state = await import("../../src/state/aurotrone-state-db.js");
+const state = await import("../../src/state/max-state-db.js");
 const inspector = new Session();
 try {
   const { createPlacementRecoveryActions } =
@@ -68,13 +68,13 @@ try {
     await import("../../packages/gateway-protocol/src/schema/worker-admission.js");
   const { createWorkerWorkspaceOperationCoordinator } =
     await import("../../src/gateway/worker-environments/workspace-operation-coordinator.js");
-  const database = state.openAurotroneStateDatabase();
+  const database = state.openMaxStateDatabase();
   const identity = (index: number) => ({
     sessionId: `synthetic-${index}`,
     sessionKey: `agent:main:synthetic-${index}`,
     agentId: "main",
   });
-  state.runAurotroneStateWriteTransaction(
+  state.runMaxStateWriteTransaction(
     ({ db }) => {
       ensureLocal(db, identity(0), 1000);
       const seed = executeSqliteQuerySync(
@@ -116,7 +116,7 @@ try {
       desktop: null,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        aurotroneVersion: "2026.10.25",
+        maxVersion: "2026.10.25",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
       ownerEpoch: 7,
@@ -254,6 +254,6 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true });
 }

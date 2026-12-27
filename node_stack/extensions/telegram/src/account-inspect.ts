@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/routing";
 import {
   coerceSecretRef,
   hasConfiguredSecretInput,
   normalizeSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input";
-import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
+} from "max/plugin-sdk/secret-input";
+import { canResolveEnvSecretRefInReadOnlyPath } from "max/plugin-sdk/secret-ref-readonly";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   listTelegramAccountIds,
   mergeTelegramAccountConfig,
@@ -56,7 +56,7 @@ function inspectTokenFile(
 }
 
 function inspectTokenValue(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   value: unknown;
 }): InspectedTelegramCredential | null {
   const ref = coerceSecretRef(params.value, params.cfg.secrets?.defaults);
@@ -86,7 +86,7 @@ function inspectTokenValue(params: {
 }
 
 function readTelegramAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   envToken?: string | null;
 }): TelegramAccountInspection {
@@ -155,7 +155,7 @@ function readTelegramAccount(params: {
 }
 
 export function findTelegramTokenOwnerAccountId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   envToken?: string | null;
 }): string | null {

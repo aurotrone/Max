@@ -32,8 +32,8 @@ async function schemaFixture(
 ) {
   const root = tempDirs.make("survivor-schema-expectation-");
   const stateDir = join(root, "state");
-  const stateDatabase = join(stateDir, "state", "aurotrone.sqlite");
-  const agentDatabase = join(stateDir, "agents", "ops", "agent", "aurotrone-agent.sqlite");
+  const stateDatabase = join(stateDir, "state", "max.sqlite");
+  const agentDatabase = join(stateDir, "agents", "ops", "agent", "max-agent.sqlite");
   if (stateVersion !== null) {
     writeSchema(stateDatabase, stateVersion);
   }
@@ -41,7 +41,7 @@ async function schemaFixture(
     writeSchema(agentDatabase, agentVersion);
   }
   seedState?.(stateDir);
-  const configFile = join(root, "aurotrone.json");
+  const configFile = join(root, "max.json");
   writeFileSync(configFile, JSON.stringify({ agents: { entries: { main: {}, ops: {} } } }));
   const candidateDir = join(root, "package");
   mkdirSync(candidateDir);
@@ -49,9 +49,9 @@ async function schemaFixture(
   writeFileSync(
     join(candidateDir, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: candidateVersion,
-      aurotrone: { schemaVersions: { state: candidateStateVersion, agent: 19 } },
+      max: { schemaVersions: { state: candidateStateVersion, agent: 19 } },
     }),
   );
   const tarball = join(root, "candidate.tgz");
@@ -133,7 +133,7 @@ async function legacyAgentFixture() {
     writeFileSync(prompt, "Retained prompt");
   });
   const sessions = join(lane.stateDir, "agents", agentId, "sessions");
-  const databasePath = join(lane.stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+  const databasePath = join(lane.stateDir, "agents", agentId, "agent", "max-agent.sqlite");
   const archiveDir = join(lane.stateDir, "agents", agentId, "session-sqlite-import-archive");
   const promptPath = join(sessions, "skills-prompts", "sha256", "aa", `${"a".repeat(64)}.txt`);
   const manifestPath = join(lane.stateDir, "session-sqlite-migration-runs", "import.json");
@@ -374,7 +374,7 @@ describe("published survivor schema outcome", () => {
             UPDATE_RESTART_MODE: "manual",
             baseline_version: "2026.9.2",
             CANDIDATE_KIND: "tarball",
-            AUROTRONE_DOCKER_E2E_SELECTED_SHA: selected,
+            MAX_DOCKER_E2E_SELECTED_SHA: selected,
           },
         },
       );
@@ -462,7 +462,7 @@ describe("published survivor schema outcome", () => {
         expect(JSON.parse(readFileSync(lane.snapshotFile, "utf8")).databases).toEqual([
           {
             kind: "state",
-            relative: "state/aurotrone.sqlite",
+            relative: "state/max.sqlite",
             userVersion: null,
             contentVersion: null,
           },
@@ -495,13 +495,13 @@ describe("published survivor schema outcome", () => {
     expect(snapshot.agents).toEqual([
       {
         agentId: "main",
-        databaseRelative: "agents/main/agent/aurotrone-agent.sqlite",
+        databaseRelative: "agents/main/agent/max-agent.sqlite",
         requiresDatabase: false,
         files: [],
       },
       {
         agentId: "ops",
-        databaseRelative: "agents/ops/agent/aurotrone-agent.sqlite",
+        databaseRelative: "agents/ops/agent/max-agent.sqlite",
         requiresDatabase: false,
         files: [],
       },
@@ -519,7 +519,7 @@ describe("published survivor schema outcome", () => {
   it("admits only the required native fixture agent and verifies its database", async () => {
     const lane = await schemaFixture("2026.9.4");
     const artifactRoot = dirname(lane.snapshotFile);
-    const configFile = join(artifactRoot, "aurotrone.json");
+    const configFile = join(artifactRoot, "max.json");
     const eligibility = join(artifactRoot, "native-assignment-eligibility.json");
     const setAgents = (ids: string[]) =>
       writeFileSync(
@@ -536,7 +536,7 @@ describe("published survivor schema outcome", () => {
     writeFileSync(eligibility, JSON.stringify({ status: "not-applicable" }));
     expectRosterRejected();
     writeFileSync(eligibility, JSON.stringify({ status: "required" }));
-    const nativeDatabase = join(lane.stateDir, "agents/native-proof/agent/aurotrone-agent.sqlite");
+    const nativeDatabase = join(lane.stateDir, "agents/native-proof/agent/max-agent.sqlite");
     writeSchema(nativeDatabase, 18);
     const prepared = lane.prepare();
     expect(prepared.status, prepared.stderr).toBe(0);
@@ -613,7 +613,7 @@ describe("published survivor schema outcome", () => {
       expect(result.status, result.stderr).toBe(0);
       expect(preserved.map((file) => readFileSync(file))).toEqual(before);
       expect(
-        existsSync(join(lane.stateDir, "agents", "ops", "agent", "aurotrone-agent.sqlite")),
+        existsSync(join(lane.stateDir, "agents", "ops", "agent", "max-agent.sqlite")),
       ).toBe(false);
     },
   );
@@ -745,7 +745,7 @@ describe("published survivor schema outcome", () => {
       if (accepted) {
         expect(JSON.parse(readFileSync(lane.afterFile, "utf8")).databases).toContainEqual({
           kind: "state",
-          relative: "state/aurotrone.sqlite",
+          relative: "state/max.sqlite",
           userVersion: published,
           contentVersion: 16,
         });
@@ -770,7 +770,7 @@ describe("published survivor schema outcome", () => {
           { name: "global update", exitCode: 0 },
           { name: "global install swap", exitCode: 0 },
           {
-            name: "aurotrone doctor",
+            name: "max doctor",
             exitCode: 1,
             stdoutTail: JSON.stringify({
               ok: false,

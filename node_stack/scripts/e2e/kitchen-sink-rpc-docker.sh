@@ -9,8 +9,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
-TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
-if [[ -z "${AUROTRONE_KITCHEN_SINK_NPM_SPEC:-}" ]]; then
+TARGET_ROOT_DIR="$(cd "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
+if [[ -z "${MAX_KITCHEN_SINK_NPM_SPEC:-}" ]]; then
   KITCHEN_SINK_NPM_VERSION_FILE="$TARGET_ROOT_DIR/scripts/e2e/lib/kitchen-sink-plugin/npm-version.txt"
   if [[ ! -f "$KITCHEN_SINK_NPM_VERSION_FILE" ]]; then
     echo "Frozen target is missing its branch-recorded Kitchen Sink npm version: $KITCHEN_SINK_NPM_VERSION_FILE" >&2
@@ -21,19 +21,19 @@ if [[ -z "${AUROTRONE_KITCHEN_SINK_NPM_SPEC:-}" ]]; then
     echo "Invalid branch-recorded Kitchen Sink npm version: $KITCHEN_SINK_NPM_VERSION" >&2
     exit 2
   fi
-  export AUROTRONE_KITCHEN_SINK_NPM_SPEC="npm:@aurotrone/kitchen-sink@$KITCHEN_SINK_NPM_VERSION"
+  export MAX_KITCHEN_SINK_NPM_SPEC="npm:@max/kitchen-sink@$KITCHEN_SINK_NPM_VERSION"
 fi
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-kitchen-sink-rpc-e2e" AUROTRONE_KITCHEN_SINK_RPC_E2E_IMAGE)"
-MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_KITCHEN_SINK_MAX_MEMORY_MIB 2048)"
-MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_KITCHEN_SINK_MAX_CPU_PERCENT 1200)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-kitchen-sink-rpc-e2e" MAX_KITCHEN_SINK_RPC_E2E_IMAGE)"
+MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env MAX_KITCHEN_SINK_MAX_MEMORY_MIB 2048)"
+MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env MAX_KITCHEN_SINK_MAX_CPU_PERCENT 1200)"
 
 
-DOCKER_RUN_TIMEOUT="${AUROTRONE_KITCHEN_SINK_RPC_DOCKER_RUN_TIMEOUT:-1500s}"
-CONTAINER_NAME="aurotrone-kitchen-sink-rpc-e2e-$$"
-RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-kitchen-sink-rpc.XXXXXX")"
-STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-kitchen-sink-rpc-stats.XXXXXX")"
-LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/aurotrone-kitchen-sink-rpc-limits.XXXXXX")"
+DOCKER_RUN_TIMEOUT="${MAX_KITCHEN_SINK_RPC_DOCKER_RUN_TIMEOUT:-1500s}"
+CONTAINER_NAME="max-kitchen-sink-rpc-e2e-$$"
+RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/max-kitchen-sink-rpc.XXXXXX")"
+STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/max-kitchen-sink-rpc-stats.XXXXXX")"
+LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/max-kitchen-sink-rpc-limits.XXXXXX")"
 
 cleanup() {
   docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
@@ -45,38 +45,38 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" kitchen-sink-rpc
 
 DOCKER_ENV_ARGS=(
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  -e AUROTRONE_ENTRY=/app/aurotrone.mjs
+  -e MAX_ENTRY=/app/max.mjs
 )
 if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
 
   chmod 666 "$LIMITS_SUMMARY"
   DOCKER_ENV_ARGS+=(
     -e GITHUB_ACTIONS
-    -e GITHUB_STEP_SUMMARY=/tmp/aurotrone-limits-summary.md
-    -v "$LIMITS_SUMMARY:/tmp/aurotrone-limits-summary.md"
+    -e GITHUB_STEP_SUMMARY=/tmp/max-limits-summary.md
+    -v "$LIMITS_SUMMARY:/tmp/max-limits-summary.md"
   )
 fi
 capability_status=0
-aurotrone_resolve_frozen_plugin_harness_capabilities \
-  "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
+max_resolve_frozen_plugin_harness_capabilities \
+  "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
 [ "$capability_status" -eq 0 ] || exit "$capability_status"
-aurotrone_append_frozen_plugin_harness_docker_env
+max_append_frozen_plugin_harness_docker_env
 
 for env_name in \
-  AUROTRONE_KITCHEN_SINK_NPM_SPEC \
-  AUROTRONE_KITCHEN_SINK_PLUGIN_ID \
-  AUROTRONE_KITCHEN_SINK_PERSONALITY \
-  AUROTRONE_KITCHEN_SINK_RPC_READY_MS \
-  AUROTRONE_KITCHEN_SINK_RPC_COMMAND_MS \
-  AUROTRONE_KITCHEN_SINK_RPC_INSTALL_MS \
-  AUROTRONE_KITCHEN_SINK_RPC_CALL_MS \
-  AUROTRONE_KITCHEN_SINK_RPC_PORT \
-  AUROTRONE_KITCHEN_SINK_RPC_FETCH_MS \
-  AUROTRONE_KITCHEN_SINK_RPC_FETCH_BODY_BYTES \
-  AUROTRONE_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS \
-  AUROTRONE_KITCHEN_SINK_KEEP_TMP \
-  AUROTRONE_KITCHEN_SINK_MAX_RSS_MIB \
-  AUROTRONE_KITCHEN_SINK_COMMAND_MAX_RSS_MIB; do
+  MAX_KITCHEN_SINK_NPM_SPEC \
+  MAX_KITCHEN_SINK_PLUGIN_ID \
+  MAX_KITCHEN_SINK_PERSONALITY \
+  MAX_KITCHEN_SINK_RPC_READY_MS \
+  MAX_KITCHEN_SINK_RPC_COMMAND_MS \
+  MAX_KITCHEN_SINK_RPC_INSTALL_MS \
+  MAX_KITCHEN_SINK_RPC_CALL_MS \
+  MAX_KITCHEN_SINK_RPC_PORT \
+  MAX_KITCHEN_SINK_RPC_FETCH_MS \
+  MAX_KITCHEN_SINK_RPC_FETCH_BODY_BYTES \
+  MAX_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS \
+  MAX_KITCHEN_SINK_KEEP_TMP \
+  MAX_KITCHEN_SINK_MAX_RSS_MIB \
+  MAX_KITCHEN_SINK_COMMAND_MAX_RSS_MIB; do
   env_value="${!env_name:-}"
   if [[ -n "$env_value" && "$env_value" != "undefined" && "$env_value" != "null" ]]; then
     DOCKER_ENV_ARGS+=(-e "$env_name")
@@ -87,7 +87,7 @@ echo "Running kitchen-sink RPC Docker E2E..."
 docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 docker_e2e_harness_mount_args
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run --name "$CONTAINER_NAME" "${DOCKER_E2E_HARNESS_ARGS[@]}" "${DOCKER_ENV_ARGS[@]}" -i "$IMAGE_NAME" \
-  bash -lc "source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_run_script_entrypoint scripts/e2e/kitchen-sink-rpc-walk" >"$RUN_LOG" 2>&1 &
+  bash -lc "source scripts/lib/max-e2e-instance.sh; max_e2e_run_script_entrypoint scripts/e2e/kitchen-sink-rpc-walk" >"$RUN_LOG" 2>&1 &
 docker_pid="$!"
 
 docker_e2e_sample_stats_until_exit \
@@ -96,7 +96,7 @@ docker_e2e_sample_stats_until_exit \
   "$STATS_LOG" \
   "$RUN_LOG" \
   "Kitchen-sink RPC Docker E2E" \
-  "${AUROTRONE_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
+  "${MAX_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
 
 set +e
 wait "$docker_pid"

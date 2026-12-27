@@ -43,7 +43,7 @@ it("projects raw transcript envelopes and assistant phases before truncation", a
     buildContext([
       {
         role: "user",
-        content: "Conversation info: ⟦aurotrone:ctx⟧\n```json\n{}\n```\n\nActual user fact",
+        content: "Conversation info: ⟦max:ctx⟧\n```json\n{}\n```\n\nActual user fact",
       },
       ...Array.from({ length: 15 }, () => ({ role: "toolResult", content: "tool output" })),
       {

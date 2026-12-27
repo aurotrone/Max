@@ -1,11 +1,11 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { channelBlockedPatch, channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 import {
   computeBackoff,
   sleepWithAbort,
   type BackoffPolicy,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-env";
 import {
   type SignalSseEvent,
   type SignalTransportKind,

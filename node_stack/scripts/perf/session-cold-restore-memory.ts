@@ -15,8 +15,8 @@ import type { SessionColdRecord } from "../../src/config/sessions/session-cold-s
 import type { SessionColdMutationPlan } from "../../src/config/sessions/session-cold-storage-worker.js";
 import type { SessionColdMutationResult } from "../../src/config/sessions/session-cold-storage.types.js";
 import { isPostgresSqlConnection, type SqlConnection } from "../../src/infra/sql-connection.js";
-import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
+import type { DB } from "../../src/state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../src/state/max-agent-db.js";
 import { startCollectedHeapSampling, sumHeapSamples } from "../lib/heap-sampling.ts";
 
 const MiB = 1024 * 1024;
@@ -55,19 +55,19 @@ type Fixture = {
 };
 
 function isolateEnvironment() {
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_HOME = path.join(stateDir, "home");
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-  process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_HOME = path.join(stateDir, "home");
+  process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
+  process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
   process.env.TMPDIR = path.join(stateDir, "tmp");
 }
 
 async function owners() {
   return Promise.all([
-    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/max-agent-db.js"),
     import("../../src/infra/kysely-sync.js"),
     import("../../src/config/sessions/session-cold-storage-codec.js"),
-    import("../../src/state/aurotrone-state-db.js"),
+    import("../../src/state/max-state-db.js"),
   ]);
 }
 
@@ -77,7 +77,7 @@ async function prepare() {
     mkdirSync(path.join(stateDir, directory));
   }
   writeFileSync(
-    path.join(stateDir, "aurotrone.json"),
+    path.join(stateDir, "max.json"),
     JSON.stringify({
       agents: { entries: { main: { workspace: path.join(stateDir, "workspace") } } },
     }),
@@ -216,7 +216,7 @@ async function prepare() {
         manifest.envelopeBytes.push(envelopeBytes);
       }
       const hash = hashSessionColdChunks(chunks);
-      agent.runAurotroneAgentWriteTransaction(({ db }) => {
+      agent.runMaxAgentWriteTransaction(({ db }) => {
         const sql = queries.getNodeSqliteKysely<DB>(db);
         queries.executeSqliteQuerySync(
           db,
@@ -254,8 +254,8 @@ async function prepare() {
       });
     }
   } finally {
-    await agent.closeAurotroneAgentDatabasesAsync();
-    await state.closeAurotroneStateDatabaseAsync();
+    await agent.closeMaxAgentDatabasesAsync();
+    await state.closeMaxStateDatabaseAsync();
   }
   writeFileSync(manifestPath, JSON.stringify(manifest));
   console.log(JSON.stringify({ prepared: stateDir, ...manifest }));
@@ -404,14 +404,14 @@ async function measureWorker() {
   const { runExclusiveSqliteTranscriptArchiveWorker } =
     await import("../../src/config/sessions/session-accessor.sqlite-archive.js");
   type RestorePlan = Extract<SessionColdMutationPlan, { kind: "cold-restore" }>;
-  type LegacyRecords = (database: AurotroneAgentDatabase) => Iterable<SessionColdRecord>;
+  type LegacyRecords = (database: MaxAgentDatabase) => Iterable<SessionColdRecord>;
   const legacyOwner:
     | {
         prepareSessionColdRestoreInWorker(plan: RestorePlan): Promise<LegacyRecords>;
         mutateSessionColdTranscriptInWorker(
           plan: RestorePlan,
           records: LegacyRecords,
-          onCommit: (database: AurotroneAgentDatabase) => void,
+          onCommit: (database: MaxAgentDatabase) => void,
         ): SessionColdMutationResult;
       }
     | undefined = values["owner-module"]
@@ -422,7 +422,7 @@ async function measureWorker() {
   const manifest: Fixture = JSON.parse(readFileSync(manifestPath, "utf8"));
   const count = positive(values.requests, "requests");
   assert(count <= manifest.sessions.length, "requests exceeds prepared sessions");
-  const database = agent.openAurotroneAgentDatabase(options);
+  const database = agent.openMaxAgentDatabase(options);
   assert(!isPostgresSqlConnection(database.db), "This benchmark requires SQLite");
   const unchanged = unchangedRows(database.db);
   const pragmas = Object.fromEntries(
@@ -613,8 +613,8 @@ async function measureWorker() {
     },
     [],
   );
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
   parentPort!.close();
 }
 

@@ -2,9 +2,9 @@ import { createHash, type Hash } from "node:crypto";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import { avoidTrailingHighSurrogateBreak } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
+import { avoidTrailingHighSurrogateBreak } from "@max/normalization-core/utf16-slice";
 import type { SessionResetRecallCutoff } from "./session-reset-recall.js";
 import type { MemoryEntryProvenance } from "./types.js";
 
@@ -128,7 +128,7 @@ export function projectSessionEntryRecord(
     return null;
   }
   const message = record.type === "message" ? asOptionalRecord(record.message) : undefined;
-  const metadata = asOptionalRecord(message?.["__aurotrone"]);
+  const metadata = asOptionalRecord(message?.["__max"]);
   const provenance = asOptionalRecord(message?.provenance);
   const data = asOptionalRecord(record.data);
   const timestamp = (candidate: unknown) =>
@@ -166,7 +166,7 @@ export function projectSessionEntryRecord(
             kind: readStringValue(provenance?.kind),
             sourceTool: readStringValue(provenance?.sourceTool),
           },
-          __aurotrone: {
+          __max: {
             runId: readStringValue(metadata?.runId),
             senderIsOwner: metadata?.senderIsOwner === true,
             turnTainted: metadata?.turnTainted === true,

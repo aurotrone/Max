@@ -12,7 +12,7 @@ import {
 } from "./bundled-plugin-scan.js";
 import type { PluginConfigUiHint } from "./manifest-types.js";
 import type {
-  AurotronePackageManifest,
+  MaxPackageManifest,
   PluginManifest,
   PluginManifestChannelConfig,
 } from "./manifest.js";
@@ -112,9 +112,9 @@ function loadChannelConfigSurfaceModuleSync(modulePath: string): ChannelConfigSu
 }
 
 function resolvePackageChannelMeta(
-  packageManifest: AurotronePackageManifest | undefined,
+  packageManifest: MaxPackageManifest | undefined,
   channelId: string,
-): AurotronePackageManifest["channel"] | undefined {
+): MaxPackageManifest["channel"] | undefined {
   const channelMeta = packageManifest?.channel;
   return channelMeta?.id?.trim() === channelId ? channelMeta : undefined;
 }
@@ -122,7 +122,7 @@ function resolvePackageChannelMeta(
 export function collectBundledChannelConfigsCore(params: {
   pluginDir: string;
   manifest: PluginManifest;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
 }): Record<string, PluginManifestChannelConfig> | undefined {
   const channelIds = normalizeBundledPluginStringList(params.manifest.channels);
   const existingChannelConfigs: Record<string, PluginManifestChannelConfig> =

@@ -29,7 +29,7 @@ afterEach(async () => {
 
 test.each([true, false])("Gateway startup with portals=%s", (portals) =>
   fixture.run(async () => {
-    vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "1");
+    vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "1");
     const snapshot = await runNodeScript(
       [
         "--import",
@@ -38,7 +38,7 @@ test.each([true, false])("Gateway startup with portals=%s", (portals) =>
         "--eval",
         `import assert from "node:assert/strict";
 import { gatewaySubsystems } from ${JSON.stringify(new URL("../infra/gateway-subsystems.ts", import.meta.url).href)};
-process.env.AUROTRONE_DISABLE_PORTALS = process.env.AUROTRONE_DISABLE_PORTALS === "1" ? "0" : "1";
+process.env.MAX_DISABLE_PORTALS = process.env.MAX_DISABLE_PORTALS === "1" ? "0" : "1";
 assert(Object.isFrozen(gatewaySubsystems));
 process.stdout.write(JSON.stringify(gatewaySubsystems));`,
       ],
@@ -46,7 +46,7 @@ process.stdout.write(JSON.stringify(gatewaySubsystems));`,
         PATH: process.env.PATH,
         SystemRoot: process.env.SystemRoot,
         TSX_DISABLE_CACHE: "1",
-        AUROTRONE_DISABLE_PORTALS: portals ? undefined : "1",
+        MAX_DISABLE_PORTALS: portals ? undefined : "1",
       },
       5_000,
     );

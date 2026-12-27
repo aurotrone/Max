@@ -1,13 +1,13 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   capturePluginRegistration,
   createTestWizardPrompter,
   requireRegisteredProvider,
   type WizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-onboard";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-onboard";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
 import { Agent, EnvHttpProxyAgent, ProxyAgent } from "undici";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { createNoBrowserAuth } from "../test-support/no-browser-auth.test-support.js";
@@ -62,7 +62,7 @@ function createPrompter(params: { baseUrl?: string; manualModel?: string } = {})
 
 async function configure(
   params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     prompter?: WizardPrompter;
     ref?: boolean;
     credentialOnly?: boolean;
@@ -94,7 +94,7 @@ beforeEach(() => {
     .mockImplementation(async () =>
       reply({ data: [{ id: "local-qwen" }, { id: "team/second-model" }] }),
     );
-  vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+  vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
     Agent,
     EnvHttpProxyAgent,
     ProxyAgent,

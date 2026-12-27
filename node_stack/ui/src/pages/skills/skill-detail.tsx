@@ -127,7 +127,7 @@ export function InstalledSkillPage(props: {
   const canFixInChat = () => {
     const snapshot = gateway?.read().snapshot;
     return (
-      (props.skill.source === "aurotrone-workspace" ||
+      (props.skill.source === "max-workspace" ||
         props.skill.source === "agents-skills-project") &&
       !props.skill.aurohub &&
       Boolean(props.view.state.skillsAgentId) &&
@@ -483,7 +483,7 @@ export function InstalledSkillPage(props: {
             <dd class="skill-page__fact-stack">
               <span>
                 {props.skill.source}
-                <Show when={props.skill.bundled && props.skill.source !== "aurotrone-bundled"}>
+                <Show when={props.skill.bundled && props.skill.source !== "max-bundled"}>
                   {" · "}
                   {t("skillStatus.bundled")}
                 </Show>

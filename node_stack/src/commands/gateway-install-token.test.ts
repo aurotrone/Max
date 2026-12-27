@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { withGatewayServiceUpdateAuthority } from "../daemon/service-update-authority.js";
 import { resolveGatewayInstallToken } from "./gateway-install-token.js";
 import { createTestConfigSnapshot } from "./test-runtime-config-helpers.js";
@@ -15,12 +15,12 @@ vi.mock("../secrets/resolve.js", () => ({ resolveSecretRefValues: resolveSecretR
 // mock-isolation: generated tokens must be deterministic fixture values.
 vi.mock("./random-token.js", () => ({ randomToken: randomTokenMock }));
 
-function createGeneration(config: AurotroneConfig = {}) {
+function createGeneration(config: MaxConfig = {}) {
   const snapshot = { ...createTestConfigSnapshot(config), hash: "captured-config-hash" };
   return { snapshot, writeOptions: {} };
 }
 
-const tokenRef = { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" } as const;
+const tokenRef = { source: "env", provider: "default", id: "MAX_GATEWAY_TOKEN" } as const;
 function install(options: Partial<Parameters<typeof resolveGatewayInstallToken>[0]>) {
   return resolveGatewayInstallToken({
     config: { gateway: { auth: { mode: "token" } } },
@@ -36,11 +36,11 @@ beforeEach(() => {
 
 it("does not generate or persist a token for SecretRef auth", async () => {
   resolveSecretRefValuesMock.mockResolvedValue(
-    new Map([["env:default:AUROTRONE_GATEWAY_TOKEN", "resolved-token"]]),
+    new Map([["env:default:MAX_GATEWAY_TOKEN", "resolved-token"]]),
   );
   const result = await install({
     config: { gateway: { auth: { mode: "token", token: tokenRef } } },
-    env: { AUROTRONE_GATEWAY_TOKEN: "resolved-token" },
+    env: { MAX_GATEWAY_TOKEN: "resolved-token" },
     generateIfMissing: createGeneration(),
   });
   expect(result).toMatchObject({
@@ -70,8 +70,8 @@ it("returns unavailable reason when token and password are both configured and m
   });
 
   expect(result.unavailableReason).toContain("gateway.auth.mode is unset");
-  expect(result.unavailableReason).toContain("aurotrone config set gateway.auth.mode token");
-  expect(result.unavailableReason).toContain("aurotrone config set gateway.auth.mode password");
+  expect(result.unavailableReason).toContain("max config set gateway.auth.mode token");
+  expect(result.unavailableReason).toContain("max config set gateway.auth.mode password");
   expect(replaceConfigFileMock).not.toHaveBeenCalled();
   expect(resolveSecretRefValuesMock).not.toHaveBeenCalled();
 });
@@ -133,7 +133,7 @@ it("refuses an update-owned token commit after its captured precommit revokes au
 it("does not overwrite a SecretRef in the captured source config", async () => {
   const result = await install({
     generateIfMissing: createGeneration({
-      gateway: { auth: { token: "${AUROTRONE_GATEWAY_TOKEN}" } },
+      gateway: { auth: { token: "${MAX_GATEWAY_TOKEN}" } },
     }),
   });
 

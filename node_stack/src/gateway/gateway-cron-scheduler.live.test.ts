@@ -12,9 +12,9 @@ import {
   type FixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { isProcessAlive, waitForDead } from "../../test/helpers/process-wait.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
@@ -27,7 +27,7 @@ import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-va
 const describeLive = isLiveTestEnabled() ? describe : describe.skip;
 
 async function cliJson<T>(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   args: string[],
   expectedCode = 0,
 ): Promise<T> {
@@ -42,7 +42,7 @@ async function cliJson<T>(
 }
 
 async function waitForJob(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   id: string,
   ready: (job: CronJob) => boolean,
 ): Promise<CronJob> {
@@ -93,17 +93,17 @@ describeLive("cron scheduling through an isolated Gateway", () => {
   it("preserves trigger intervals, stream matches, timeout output, on-exit rearming, and declaration recovery", async ({
     signal,
   }) => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "cron-scheduler",
       env: {
         ...Object.fromEntries(
           listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined]),
         ),
-        AUROTRONE_SKIP_CRON: "0",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_AGENT_RUNTIME: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_SKIP_CRON: "0",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_AGENT_RUNTIME: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
       },
     });
     await runQaGatewayFixture(

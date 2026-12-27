@@ -11,9 +11,9 @@ import { createBackupArchive } from "../infra/backup-create.js";
 import { withIsolatedBackupState } from "../infra/backup-create.test-support.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { encodeTarEntry } from "./backup-tar.test-support.js";
 import type { BackupManifest } from "./backup-verify-manifest.js";
@@ -22,8 +22,8 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const withState = (run: Parameters<typeof withIsolatedBackupState>[1]) =>
   withIsolatedBackupState({ layout: "state-only", scenario: "minimal", prefix: "oc-link-" }, run);
-const DEFAULT_ARCHIVE_ROOT = "2026-08-12T00-00-00.000Z-aurotrone-backup";
-const DEFAULT_PAYLOAD_PATH = buildBackupArchivePath(DEFAULT_ARCHIVE_ROOT, "/tmp/aurotrone.json");
+const DEFAULT_ARCHIVE_ROOT = "2026-08-12T00-00-00.000Z-max-backup";
+const DEFAULT_PAYLOAD_PATH = buildBackupArchivePath(DEFAULT_ARCHIVE_ROOT, "/tmp/max.json");
 const restore = (archive: string, target: string) =>
   backupRestoreCommand(createTestRuntime(), { archive, target });
 
@@ -75,7 +75,7 @@ async function writeArchive(params: {
           assets: [
             {
               kind: "config",
-              sourcePath: "/tmp/aurotrone.json",
+              sourcePath: "/tmp/max.json",
               archivePath: payload,
             },
           ],
@@ -159,7 +159,7 @@ describe("backupRestoreCommand", () => {
   it("selects a captured config payload from a legacy relative alias without following live paths", async () => {
     await withState(async (state) => {
       const archiveRoot = "backup";
-      const configPath = "/missing/aurotrone.json";
+      const configPath = "/missing/max.json";
       const configSourcePath = "/missing/captured.json";
       const archivePath = state.path("alias.tar.gz");
       const payloadPath = buildBackupArchivePath(archiveRoot, configSourcePath);
@@ -213,7 +213,7 @@ describe("backupRestoreCommand", () => {
         await writeArchive({
           archivePath,
           archiveRoot,
-          payloadPath: buildBackupArchivePath(archiveRoot, "/tmp/aurotrone.json"),
+          payloadPath: buildBackupArchivePath(archiveRoot, "/tmp/max.json"),
           manifest: format === "current" ? { postgresSnapshots: [] } : {},
           extraEntries: [...files].map(([file, contents]) =>
             encodeTarEntry({ path: `${archiveRoot}/payload/${file}`, contents }),
@@ -283,12 +283,12 @@ describe("backupRestoreCommand", () => {
       expect(restored).toMatchObject({
         ok: true,
         targetPath,
-        archiveRoot: "aurotrone-backup-fixture",
+        archiveRoot: "max-backup-fixture",
         assetCount: 1,
       });
       await expect(
         fs.readFile(
-          path.join(targetPath, "aurotrone-backup-fixture/payload/posix/tmp/aurotrone.json"),
+          path.join(targetPath, "max-backup-fixture/payload/posix/tmp/max.json"),
           "utf8",
         ),
       ).resolves.toContain('"mode":"local"');
@@ -315,7 +315,7 @@ describe("backupRestoreCommand", () => {
           "dir",
         );
       }
-      openAurotroneStateDatabase({ env: state.env });
+      openMaxStateDatabase({ env: state.env });
 
       try {
         const backup = await createBackupArchive({
@@ -341,7 +341,7 @@ describe("backupRestoreCommand", () => {
         expect(restored.warnings.join("\n")).toMatch(/WhatsApp/iu);
         expect(restored.warnings.join("\n")).toMatch(/pending approvals/iu);
         expect(restored.warnings.join("\n")).toMatch(/plugins install <spec> --force/iu);
-        expect(restored.warnings.join("\n")).toMatch(/aurotrone skills list/iu);
+        expect(restored.warnings.join("\n")).toMatch(/max skills list/iu);
         expect(runtime.log).toHaveBeenCalledOnce();
         expect(JSON.parse(String(vi.mocked(runtime.log).mock.calls[0]?.[0]))).toEqual(restored);
         if (process.platform !== "win32") {
@@ -379,7 +379,7 @@ describe("backupRestoreCommand", () => {
           (await fs.readFile(path.join(targetPath, largeEntry ?? ""))).equals(largePayload),
         ).toBe(true);
         const databaseEntry = (await listArchiveLeafEntries(backup.archivePath)).find((entry) =>
-          entry.endsWith("/state/aurotrone.sqlite"),
+          entry.endsWith("/state/max.sqlite"),
         );
         expect(databaseEntry).toBeDefined();
         const sqlite = requireNodeSqlite();
@@ -394,7 +394,7 @@ describe("backupRestoreCommand", () => {
           database.close();
         }
       } finally {
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
       }
     });
   });
@@ -607,8 +607,8 @@ describe("backupRestoreCommand", () => {
   });
 
   it.each([
-    ["state", /outside the live Aurotrone state directory/iu],
-    ["agent", /outside the live Aurotrone agent directory/iu],
+    ["state", /outside the live Max state directory/iu],
+    ["agent", /outside the live Max agent directory/iu],
   ] as const)("rejects a staging target inside the live %s directory", async (lane, msg) => {
     await withState(async (state) => {
       const agentDir = state.path("external-agent");
@@ -666,7 +666,7 @@ describe("backupRestoreCommand", () => {
         await writeArchive({
           archivePath,
           archiveRoot,
-          payloadPath: `${declaredAssetRoot}/aurotrone.json`,
+          payloadPath: `${declaredAssetRoot}/max.json`,
           manifest: {
             platform: "linux",
             assets: [
@@ -680,7 +680,7 @@ describe("backupRestoreCommand", () => {
         expect(await fs.readlink(path.join(targetPath, entryPath))).toBe(linkpath);
         expect(result.externalSymbolicLinks ?? []).toEqual(externalSymbolicLinks);
         expect(
-          await fs.readFile(path.join(targetPath, declaredAssetRoot, "aurotrone.json"), "utf8"),
+          await fs.readFile(path.join(targetPath, declaredAssetRoot, "max.json"), "utf8"),
         ).toBe("{}\n");
       });
     },
@@ -707,7 +707,7 @@ describe("backupRestoreCommand", () => {
         await writeArchive({
           archivePath,
           archiveRoot,
-          payloadPath: `${declaredAssetRoot}/aurotrone.json`,
+          payloadPath: `${declaredAssetRoot}/max.json`,
           manifest: {
             platform: "linux",
             assets: [
@@ -724,7 +724,7 @@ describe("backupRestoreCommand", () => {
                     type: childType,
                     ...(childType === "File"
                       ? { contents: "must not write\n" }
-                      : { linkpath: "../aurotrone.json" }),
+                      : { linkpath: "../max.json" }),
                   }),
                 ]
               : []),
@@ -785,7 +785,7 @@ describe("backup archive cross-version fixtures", () => {
     );
     await expect(verifyBackupArchive(fixture)).resolves.toMatchObject({
       ok: true,
-      archiveRoot: "aurotrone-backup-fixture",
+      archiveRoot: "max-backup-fixture",
       assetCount: 1,
       entryCount: 7,
     });

@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
-import { appendRegularFile } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { appendRegularFile } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { listMemoryWikiPagePaths } from "./bounded-walk.js";
 
 type MemoryWikiLogEntry = {
@@ -31,7 +31,7 @@ export async function appendMemoryWikiLog(
   vaultRoot: string,
   entry: MemoryWikiLogEntry,
 ): Promise<void> {
-  const logPath = path.join(vaultRoot, ".aurotrone-wiki", "log.jsonl");
+  const logPath = path.join(vaultRoot, ".max-wiki", "log.jsonl");
   await fs.mkdir(path.dirname(logPath), { recursive: true });
   await appendRegularFile({
     filePath: logPath,
@@ -79,7 +79,7 @@ export async function loadMemoryWikiVaultIdentity(
     } catch {}
   };
   try {
-    const handle = await fs.open(path.join(vaultRoot, ".aurotrone-wiki", "log.jsonl"), "r");
+    const handle = await fs.open(path.join(vaultRoot, ".max-wiki", "log.jsonl"), "r");
     try {
       const stat = await handle.stat();
       let remaining = stat.isFile() && stat.size > 0 ? stat.size : Infinity;

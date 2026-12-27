@@ -10,14 +10,14 @@ export function isTransientStateSchemaOwner(
 export type GatewayStateOwnerHolderLock = "compatibility" | "verified-compatibility";
 
 const GATEWAY_STATE_PROCESS_OWNER_RETIRED_MESSAGE =
-  "Aurotrone state process owner is no longer current";
+  "Max state process owner is no longer current";
 
 export function createGatewayStateProcessOwnerRetiredError(): Error {
   return new Error(GATEWAY_STATE_PROCESS_OWNER_RETIRED_MESSAGE);
 }
 
 export const StateDatabaseAccessError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.stateDatabaseAccessError"),
+  Symbol.for("max.stateDatabaseAccessError"),
   () =>
     class extends Error {
       override name = "StateDatabaseAccessError";
@@ -26,7 +26,7 @@ export const StateDatabaseAccessError = resolveGlobalSingleton(
 export type StateDatabaseAccessError = InstanceType<typeof StateDatabaseAccessError>;
 
 export const GatewayStateOwnerContentionError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayStateOwnerContentionError"),
+  Symbol.for("max.gatewayStateOwnerContentionError"),
   () =>
     class StateOwnerContentionError extends Error {
       constructor(
@@ -37,7 +37,7 @@ export const GatewayStateOwnerContentionError = resolveGlobalSingleton(
         public readonly holderLock?: GatewayStateOwnerHolderLock,
       ) {
         super(
-          `Aurotrone state database is busy at ${databasePath}. ${holderDetail ? `${holderDetail} ` : ""}Wait for the other Aurotrone process to finish, then retry. If it persists, run \`aurotrone gateway status\` and check for other Aurotrone processes using the same state directory. A running Gateway can hold this ownership until it stops; stop it through its service manager or original terminal before retrying.`,
+          `Max state database is busy at ${databasePath}. ${holderDetail ? `${holderDetail} ` : ""}Wait for the other Max process to finish, then retry. If it persists, run \`max gateway status\` and check for other Max processes using the same state directory. A running Gateway can hold this ownership until it stops; stop it through its service manager or original terminal before retrying.`,
         );
         this.name = "GatewayStateOwnerContentionError";
       }
@@ -61,7 +61,7 @@ export type GatewayStateOwnerContentionError = InstanceType<
 >;
 
 export const StateDatabaseMaintenanceScopeError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.stateDatabaseMaintenanceScopeError"),
+  Symbol.for("max.stateDatabaseMaintenanceScopeError"),
   () =>
     class extends StateDatabaseAccessError {
       override name = "StateDatabaseMaintenanceScopeError";
@@ -75,7 +75,7 @@ export const StateDatabaseMaintenanceScopeError = resolveGlobalSingleton(
 );
 
 export const StateDatabaseAdmissionPendingError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.stateDatabaseAdmissionPendingError"),
+  Symbol.for("max.stateDatabaseAdmissionPendingError"),
   () =>
     class extends StateDatabaseAccessError {
       constructor(
@@ -90,7 +90,7 @@ export const StateDatabaseAdmissionPendingError = resolveGlobalSingleton(
 );
 
 export const StateDatabaseOfflineMaintenanceError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.stateDatabaseOfflineMaintenanceError"),
+  Symbol.for("max.stateDatabaseOfflineMaintenanceError"),
   () =>
     class extends StateDatabaseAccessError {
       constructor(

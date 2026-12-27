@@ -18,7 +18,7 @@ const approvalEnv = {
   EXPECTED_WORKFLOW_SHA: "",
   EXPECTED_RUN_ATTEMPT: "",
   APPROVAL_PATH: "",
-  GITHUB_REPOSITORY: "aurotrone/aurotrone",
+  GITHUB_REPOSITORY: "max/Max",
   RELEASE_APPROVAL_KIND: "android",
   RELEASE_PACKAGES: "",
   RELEASE_TAG: "v2026.6.21",
@@ -48,7 +48,7 @@ function writeJson(file: string, value: unknown) {
 
 const ANDROID_TOOLING_SHA = "d".repeat(40);
 const ANDROID_PROTECTED_REF = `release-publish/${ANDROID_TOOLING_SHA.slice(0, 12)}-123`;
-const ANDROID_ASSETS = ["Aurotrone-Android.apk", "Aurotrone-Android-SHA256SUMS.txt"];
+const ANDROID_ASSETS = ["Max-Android.apk", "Max-Android-SHA256SUMS.txt"];
 const FAILED_PARENT = { status: "completed", conclusion: "failure" };
 type Fields = Record<string, unknown>;
 type Publication = {
@@ -103,7 +103,7 @@ function runAndroidApproval({
   nativeCi?: Fields;
   publication?: Publication;
 } = {}) {
-  const tempRoot = tempRoots.make("aurotrone-android-approval-");
+  const tempRoot = tempRoots.make("max-android-approval-");
   const at = (name: string) => path.join(tempRoot, name);
   const scripts = path.resolve("scripts");
   fs.mkdirSync(at(".release-harness"));
@@ -132,21 +132,21 @@ function runAndroidApproval({
     NATIVE_CI_RUN_ID: nativeCi ? "91" : "",
     NATIVE_CI_WORKFLOW_REF: nativeCi ? ANDROID_PROTECTED_REF : "",
     GITHUB_REF: "refs/tags/v2026.8.1",
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     RUNNER_TEMP: tempRoot,
     GITHUB_OUTPUT: path.join(tempRoot, "output"),
   };
   const parent = {
     id: 123,
-    repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
     event: "workflow_dispatch",
     head_branch: ref,
     head_sha: ANDROID_TOOLING_SHA,
     run_attempt: 2,
-    path: `.github/workflows/aurotrone-release-publish.yml@${fullRef}`,
+    path: `.github/workflows/max-release-publish.yml@${fullRef}`,
     status: "in_progress",
     conclusion: null,
-    html_url: "https://github.com/aurotrone/aurotrone/actions/runs/123",
+    html_url: "https://github.com/max/Max/actions/runs/123",
     ...run,
   };
   const tooling =
@@ -176,7 +176,7 @@ function runAndroidApproval({
     display_title: `CI release-native-android-123-2-${"a".repeat(40)}`,
     head_branch: ANDROID_PROTECTED_REF,
     head_sha: ANDROID_TOOLING_SHA,
-    repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
     actor: { login: "github-actions[bot]" },
     triggering_actor: { login: "github-actions[bot]" },
     status: "completed",
@@ -199,7 +199,7 @@ function runAndroidApproval({
     publication: publication ?? {},
     parent,
     nativeRun,
-    identityEndpoint: `repos/aurotrone/aurotrone/${identityEndpoint}`,
+    identityEndpoint: `repos/max/Max/${identityEndpoint}`,
     tooling,
     attestationExitCode,
   });
@@ -233,8 +233,8 @@ if (args[0] === "release" && args[1] === "upload") {
   }
   process.exit(0);
 }
-const runs = { "repos/aurotrone/aurotrone/actions/runs/123": file("parent.json"),
-  "repos/aurotrone/aurotrone/actions/runs/91": file("native-ci.json") };
+const runs = { "repos/max/Max/actions/runs/123": file("parent.json"),
+  "repos/max/Max/actions/runs/91": file("native-ci.json") };
 if (args[0] === "api" && runs[args[1]]) output(fs.readFileSync(runs[args[1]], "utf8"));
 if (args[0] !== "api" || args[1] !== identityEndpoint) process.exit(91);
 if (publishing) {
@@ -259,7 +259,7 @@ if (JSON.stringify(args) === JSON.stringify(["rev-parse", "v2026.8.1^{commit}"])
 `,
     { mode: 0o755 },
   );
-  const producer = execute("aurotrone-release-publish", "Write Android release approval", tempRoot);
+  const producer = execute("max-release-publish", "Write Android release approval", tempRoot);
   expect(producer.status, producer.stderr).toBe(0);
   writeJson(approvalPath, { ...JSON.parse(fs.readFileSync(approvalPath, "utf8")), ...approval });
   writeJson(nativeCiPath, { ...nativeRun, ...nativeCi });
@@ -306,23 +306,23 @@ function approvalRun(overrides: Record<string, unknown> = {}) {
     conclusion: null,
     event: "workflow_dispatch",
     headBranch: "release/2026.6.21",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     status: "in_progress",
-    url: "https://github.com/aurotrone/aurotrone/actions/runs/123",
-    workflowName: "Aurotrone Release Publish",
-    path: ".github/workflows/aurotrone-release-publish.yml",
+    url: "https://github.com/max/Max/actions/runs/123",
+    workflowName: "Max Release Publish",
+    path: ".github/workflows/max-release-publish.yml",
     ...overrides,
   };
 }
 
 function writeAuroHubApproval(overrides: Record<string, unknown> = {}) {
-  const tempRoot = tempRoots.make("aurotrone-aurohub-bootstrap-approval-");
+  const tempRoot = tempRoots.make("max-aurohub-bootstrap-approval-");
   const approvalPath = path.join(tempRoot, "approval.json");
   writeJson(approvalPath, {
     version: 2,
     kind: "aurohub-bootstrap",
-    repository: "aurotrone/aurotrone",
-    workflow: "Aurotrone Release Publish",
+    repository: "max/Max",
+    workflow: "Max Release Publish",
     parentRunId: "123",
     parentRunAttempt: 2,
     workflowBranch: "main",
@@ -330,7 +330,7 @@ function writeAuroHubApproval(overrides: Record<string, unknown> = {}) {
     bootstrapWorkflowSha: "b".repeat(40),
     releaseTag: "v2026.7.1-beta.3",
     targetSha: "a".repeat(40),
-    packages: ["@aurotrone/meta-provider", "@aurotrone/voice-call"],
+    packages: ["@max/meta-provider", "@max/voice-call"],
     ...overrides,
   });
   return approvalPath;
@@ -347,7 +347,7 @@ function runAuroHubApproval(
       EXPECTED_WORKFLOW_BRANCH: "main",
       EXPECTED_RUN_ATTEMPT: "2",
       RELEASE_APPROVAL_KIND: "aurohub-bootstrap",
-      RELEASE_PACKAGES: "@aurotrone/voice-call,@aurotrone/meta-provider",
+      RELEASE_PACKAGES: "@max/voice-call,@max/meta-provider",
       RELEASE_TAG: "v2026.7.1-beta.3",
       ...env,
     },
@@ -356,7 +356,7 @@ function runAuroHubApproval(
 
 describe("scripts/validate-release-publish-approval.mjs", () => {
   it.each([
-    "Aurotrone Release Publish [v2026.11.5-beta.2]",
+    "Max Release Publish [v2026.11.5-beta.2]",
     "AuroHub registry update [v2026.11.5-beta.2]",
   ])("accepts the trusted workflow with dynamic run name %s", (workflowName) => {
     const result = runApprovalScript(approvalRun({ workflowName }));
@@ -391,7 +391,7 @@ describe("scripts/validate-release-publish-approval.mjs", () => {
       status,
       stdout: status
         ? ""
-        : expect.stringContaining("https://github.com/aurotrone/aurotrone/actions/runs/123"),
+        : expect.stringContaining("https://github.com/max/Max/actions/runs/123"),
       stderr: status ? expect.stringContaining("Referenced release publish run 123") : "",
     });
     if (status) {
@@ -536,7 +536,7 @@ describe("scripts/validate-release-publish-approval.mjs", () => {
     ],
     [
       {},
-      { packages: ["@aurotrone/meta-provider"] },
+      { packages: ["@max/meta-provider"] },
       expect.stringMatching(/Attested AuroHub bootstrap approval does not match|must use attempt/u),
     ],
   ])("rejects AuroHub bootstrap with env %j and artifact %j", (env, approval, message) => {

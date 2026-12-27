@@ -2,15 +2,15 @@ import type { FoldedItem, SessionFoldView, Turn } from "@muse-code/sdk";
 import {
   emitAgentHarnessAttemptEvent,
   makeZeroUsageSnapshot,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   projectAgentToolActivity,
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type MuseAssistant = Extract<AgentMessage, { role: "assistant" }>;
 

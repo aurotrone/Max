@@ -17,7 +17,7 @@ export async function activeManagedNodePatch(
   ) {
     return undefined;
   }
-  const prefix = env.AUROTRONE_PREFIX || (env.HOME && path.join(env.HOME, ".aurotrone"));
+  const prefix = env.MAX_PREFIX || (env.HOME && path.join(env.HOME, ".max"));
   if (!prefix || !path.isAbsolute(prefix)) {
     return undefined;
   }

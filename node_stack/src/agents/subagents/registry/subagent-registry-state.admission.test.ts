@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { admissionFixture, countAdmissionBefore } from "./subagent-admission.test-support.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { persistRegistryFixture } from "./subagent-registry-state.fixture.test-support.js";
@@ -17,8 +17,8 @@ afterEach(() => {
 });
 
 it("preserves admission counts across durable/live ownership and generation changes without scanning unrelated runs", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
     const { persisted, live, sessions } = admissionFixture(8);
     persistRegistryFixture(persisted);
     for (const [id, entry] of live) {

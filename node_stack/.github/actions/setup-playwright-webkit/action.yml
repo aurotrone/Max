@@ -13,8 +13,8 @@ runs:
         set -euo pipefail
         as_root=()
         [[ "$(id -u)" == 0 ]] || as_root=(sudo -n)
-        download_only=/etc/apt/apt.conf.d/99aurotrone-webkit-download-only
-        source_selection=/etc/apt/apt.conf.d/99aurotrone-webkit-sources
+        download_only=/etc/apt/apt.conf.d/99max-webkit-download-only
+        source_selection=/etc/apt/apt.conf.d/99max-webkit-sources
         mirrors=
         mirrors_backup=
         restore_apt() {
@@ -28,7 +28,7 @@ runs:
         # WebKit's system libraries come from Ubuntu. Unrelated image repositories
         # must not prevent either dependency pass from refreshing Ubuntu's indexes.
         apt_source=/etc/apt/sources.list.d/ubuntu.sources
-        apt_source_parts="$RUNNER_TEMP/aurotrone-webkit-apt-sourceparts-disabled"
+        apt_source_parts="$RUNNER_TEMP/max-webkit-apt-sourceparts-disabled"
         if [[ ! -s "$apt_source" || -e "$apt_source_parts" || -L "$apt_source_parts" ]]; then
           echo "::error::WebKit requires the Ubuntu source file and an absent private APT source-parts path."
           exit 1

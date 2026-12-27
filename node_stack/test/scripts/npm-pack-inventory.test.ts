@@ -19,7 +19,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createPackageFixture(): { packageRoot: string; root: string } {
-  const root = tempDirs.make("aurotrone-npm-pack-inventory-test-");
+  const root = tempDirs.make("max-npm-pack-inventory-test-");
   const packageRoot = join(root, "package");
   mkdirSync(packageRoot);
   writeFileSync(
@@ -84,14 +84,14 @@ describe("npm pack inventory", () => {
       [
         "const fs = require('node:fs');",
         "if (process.argv.includes('--version')) { throw new Error('npm version subprocess unavailable'); }",
-        "fs.writeFileSync(process.env.AUROTRONE_TEST_CAPTURE, JSON.stringify(process.argv.slice(2)));",
+        "fs.writeFileSync(process.env.MAX_TEST_CAPTURE, JSON.stringify(process.argv.slice(2)));",
         "process.stdout.write(JSON.stringify([{ files: [{ path: 'package.json' }] }]));",
       ].join("\n"),
     );
 
     const result = collectNpmPackInventory(packageRoot, {
       runnerParams: { execPath, platform: process.platform },
-      sourceEnv: { ...process.env, AUROTRONE_TEST_CAPTURE: capturePath },
+      sourceEnv: { ...process.env, MAX_TEST_CAPTURE: capturePath },
       timeoutMs: 2_000,
     });
 
@@ -108,7 +108,7 @@ describe("npm pack inventory", () => {
       root,
       [
         "import fs from 'node:fs';",
-        "fs.appendFileSync(process.env.AUROTRONE_TEST_CAPTURE, JSON.stringify({",
+        "fs.appendFileSync(process.env.MAX_TEST_CAPTURE, JSON.stringify({",
         "  args: process.argv.slice(2),",
         "  cwd: process.cwd(),",
         "  home: process.env.HOME,",
@@ -118,7 +118,7 @@ describe("npm pack inventory", () => {
         "process.stdout.write(JSON.stringify([{ files: [{ path: 'package.json' }] }]));",
       ].join("\n"),
     );
-    npm.sourceEnv.AUROTRONE_TEST_CAPTURE = capturePath;
+    npm.sourceEnv.MAX_TEST_CAPTURE = capturePath;
     npm.sourceEnv.npm_config_registry = "https://example.invalid";
     npm.sourceEnv.NPM_CONFIG_SCRIPT_SHELL = "forbidden-shell";
 
@@ -283,13 +283,13 @@ describe("npm pack inventory", () => {
           "const packIndex = process.argv.indexOf('pack');",
           "const packageRoot = process.argv[packIndex + 1];",
           "const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));",
-          "fs.writeFileSync(process.env.AUROTRONE_TEST_CAPTURE, JSON.stringify({ hasScripts: Object.hasOwn(packageJson, 'scripts') }));",
+          "fs.writeFileSync(process.env.MAX_TEST_CAPTURE, JSON.stringify({ hasScripts: Object.hasOwn(packageJson, 'scripts') }));",
           exitCode === 0
             ? "process.stdout.write(JSON.stringify([{ files: [{ path: 'package.json' }] }]));"
             : failureBody,
         ].join("\n"),
       );
-      npm.sourceEnv.AUROTRONE_TEST_CAPTURE = capturePath;
+      npm.sourceEnv.MAX_TEST_CAPTURE = capturePath;
 
       if (expectedError === null) {
         expect(collectNpmPackInventory(packageRoot, { ...npm, timeoutMs: 2_000 })).toMatchObject({

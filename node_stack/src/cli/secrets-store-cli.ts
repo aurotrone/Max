@@ -123,7 +123,7 @@ async function mutateStore(
     method,
     params: input,
     target,
-    recoveryCommand: "aurotrone secrets store list",
+    recoveryCommand: "max secrets store list",
     runLocal: async (scope) => {
       const result = await runLocal(scope);
       const { purgeExpiredSecretStoreEntries } = await import("../secrets/store/secret-store.js");

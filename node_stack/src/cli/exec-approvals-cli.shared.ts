@@ -1,6 +1,6 @@
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
+import { expectDefined } from "@max/normalization-core";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { getTerminalTableWidth, renderTable } from "../../packages/terminal-core/src/table.js";

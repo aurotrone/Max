@@ -3,7 +3,7 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { loadBundledPluginManifestRegistry } from "../plugins/manifest-registry-build.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.types.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 import {
   loadBundledPluginPublicSurfaceModuleSync,
   tryLoadActivatedBundledPluginPublicSurfaceModuleSync,
@@ -154,7 +154,7 @@ type QaRunnerTransportAdapterDefinition = {
   }>;
   createGatewayConfig: (params: {
     baseUrl: string;
-  }) => Pick<AurotroneConfig, "channels" | "messages">;
+  }) => Pick<MaxConfig, "channels" | "messages">;
   waitReady: (params: {
     gateway: {
       call: (
@@ -184,7 +184,7 @@ type QaRunnerTransportAdapterDefinition = {
   handleAction: (params: {
     action: "delete" | "edit" | "react" | "thread-create";
     args: Record<string, unknown>;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
   }) => Promise<unknown>;
   createReportNotes: (params: {
@@ -578,7 +578,7 @@ export function listQaRunnerCliContributions(): readonly QaRunnerCliContribution
       }
       if (!registration) {
         throw new Error(
-          `QA runner plugin "${plugin.id}" declared "${runner.commandName}" in aurotrone.plugin.json but did not export a matching CLI registration from its QA runner surface`,
+          `QA runner plugin "${plugin.id}" declared "${runner.commandName}" in max.plugin.json but did not export a matching CLI registration from its QA runner surface`,
         );
       }
       const adapterFactory = registration.adapterFactory;
@@ -610,7 +610,7 @@ export function listQaRunnerCliContributions(): readonly QaRunnerCliContribution
     for (const commandName of runtimeRegistrationByCommandName?.keys() ?? []) {
       if (!declaredCommandNames.has(commandName)) {
         throw new Error(
-          `QA runner plugin "${plugin.id}" exported "${commandName}" from its QA runner surface but did not declare it in aurotrone.plugin.json`,
+          `QA runner plugin "${plugin.id}" exported "${commandName}" from its QA runner surface but did not declare it in max.plugin.json`,
         );
       }
     }

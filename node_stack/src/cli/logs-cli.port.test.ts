@@ -12,7 +12,7 @@ import {
 } from "../gateway/minimal-gateway.test-helpers.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
 import { runRegisteredCli } from "../test-utils/command-runner.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { registerLogsCli } from "./logs-cli.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -25,12 +25,12 @@ async function withLogsGateway(
     output: { stdout: string; stderr: string };
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "logs-port",
       env: {
-        AUROTRONE_GATEWAY_URL: undefined,
-        AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: undefined,
+        MAX_GATEWAY_URL: undefined,
+        MAX_ALLOW_INSECURE_PRIVATE_WS: undefined,
       },
     },
     async (state) => {
@@ -101,7 +101,7 @@ it.each(["config", "malformed"] as const)(
       expect(requests).toEqual(["connect", "logs.tail"]);
       expect(output.stdout).toContain("selected local log");
       if (source === "malformed") {
-        expect(output.stderr).toContain("aurotrone doctor --fix");
+        expect(output.stderr).toContain("max doctor --fix");
       }
     });
   },

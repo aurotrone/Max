@@ -26,12 +26,12 @@ import { usePreparedCatalogWorkerFixtures } from "./test-helpers/prepared-model-
 const { makeTempDir, retireAfterTest } = usePreparedCatalogWorkerFixtures();
 
 it.each(["Gateway", "standalone"])("%s isolates and releases custom directories", async (owner) => {
-  vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-directory-empty-codex-"));
+  vi.stubEnv("CODEX_HOME", makeTempDir("max-directory-empty-codex-"));
   const fixture = await createCatalogFixture(makeTempDir, 0);
   vi.stubEnv("TSLOG_SOURCE_MAPS", undefined);
   applyLoggingConfig(undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_STATE_DIR", fixture.env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_STATE_DIR", fixture.env.MAX_STATE_DIR);
   const observations = path.join(fixture.root, "directory-catalog.jsonl");
   const readObservations = () => fs.readFileSync(observations, "utf8");
   const pluginDir = path.join(fixture.root, "plugin");
@@ -53,7 +53,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
       } },
     });
 } };`,
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: pluginId,
       providers: [PROVIDER_ID],
       providerCatalogEntry: "./index.cjs",

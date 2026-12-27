@@ -44,7 +44,7 @@ export function resolveRemoteControlUiHttpRoute(
   scopes: readonly string[],
 ): RemoteControlUiHttpRoute | undefined {
   const raw = req.url ?? "";
-  const url = URL.parse(raw, "http://aurotrone.invalid");
+  const url = URL.parse(raw, "http://max.invalid");
   if (
     req.headers["service-worker"] !== undefined ||
     !raw.startsWith("/") ||
@@ -107,7 +107,7 @@ export function resolveRemoteControlUiHttpRoute(
   if (relative.startsWith("/api/chat/media/outgoing/")) {
     return "outgoing-media";
   }
-  if (pathname.startsWith("/__aurotrone__/board/")) {
+  if (pathname.startsWith("/__max__/board/")) {
     return "board";
   }
   if (pathname.startsWith(controlUiPluginAssetRoot(basePath))) {
@@ -160,7 +160,7 @@ export function resolveRemoteControlUiHttpRoute(
     "/oauth",
     "/browser",
     "/desktop",
-    "/__aurotrone__",
+    "/__max__",
   ];
   if (
     [

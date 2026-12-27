@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { note } from "../../../packages/terminal-core/src/note.js";
 import { createPluginPackagingConfigIssues } from "../../commands/test-runtime-config-helpers.js";
 import type { ConfigSnapshotReadMeasure } from "../../config/io.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "../../config/types.js";
+import type { ConfigValidationIssue, MaxConfig } from "../../config/types.js";
 import {
   StateDatabaseAdmissionPendingError,
   StateDatabaseOfflineMaintenanceError,
@@ -20,17 +20,17 @@ import {
 } from "../../plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { ExitError } from "../../runtime.js";
-import { withExistingAurotroneStateSchema } from "../../state/aurotrone-state-db-schema-policy.js";
+import { withExistingMaxStateSchema } from "../../state/max-state-db-schema-policy.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { formatCliCommand } from "../command-format.js";
 import { ensureConfigReady, testApi } from "./config-guard.js";
 import { captureStdout, expectNoCalls } from "./program.test-helpers.js";
 
 const resetEnv = [
-  "AUROTRONE_NIX_MODE",
-  "AUROTRONE_CONFIG_READONLY",
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_STATE_DIR",
+  "MAX_NIX_MODE",
+  "MAX_CONFIG_READONLY",
+  "MAX_PROFILE",
+  "MAX_STATE_DIR",
 ];
 
 const preflightMock = vi.hoisted(() => vi.fn());
@@ -64,7 +64,7 @@ vi.mock("../terminal-interactivity.js", async (importOriginal) => ({
 // mock-isolation: Consent and retry tests must not initialize Doctor migrations or state admission.
 vi.mock("../../commands/doctor.js", () => ({ doctorCommand: recoveryMocks.runDoctor }));
 
-function makeSnapshot(config?: AurotroneConfig) {
+function makeSnapshot(config?: MaxConfig) {
   return {
     exists: false,
     valid: true,
@@ -74,7 +74,7 @@ function makeSnapshot(config?: AurotroneConfig) {
     issues: [] as ConfigValidationIssue[],
     warnings: [] as ConfigValidationIssue[],
     legacyIssues: [] as ConfigValidationIssue[],
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     ...(config ? { config } : {}),
   };
 }
@@ -142,18 +142,18 @@ describe("ensureConfigReady", () => {
     processCache = getProcessPluginCache();
     cache = createPluginCache();
     metadata = withPluginCache(cache, createPluginMetadataSnapshotFixture);
-    envSnapshot = captureEnv(["HOME", "AUROTRONE_HOME", ...resetEnv]);
+    envSnapshot = captureEnv(["HOME", "MAX_HOME", ...resetEnv]);
     vi.clearAllMocks();
     recoveryMocks.confirm.mockReset().mockResolvedValue(true);
     recoveryMocks.isInteractive.mockReset().mockReturnValue(false);
     recoveryMocks.runDoctor.mockReset().mockResolvedValue(undefined);
     resetConfigGuardStateForTests();
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-config-guard-"));
-    setTestEnvValue("AUROTRONE_HOME", home);
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "max-config-guard-"));
+    setTestEnvValue("MAX_HOME", home);
     for (const key of resetEnv) {
       deleteTestEnvValue(key);
     }
-    statePath = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
+    statePath = path.join(home, ".max", "state", "max.sqlite");
     readSnapshotMock.mockResolvedValue(makeSnapshot());
     preflightMock.mockImplementation(async () => preflightResult());
   });
@@ -202,7 +202,7 @@ describe("ensureConfigReady", () => {
     });
     throwOnExit();
     recoveryMocks.isInteractive.mockReturnValue(true);
-    const result = withExistingAurotroneStateSchema({ path: statePath }, () => guard(command));
+    const result = withExistingMaxStateSchema({ path: statePath }, () => guard(command));
     if (valid) {
       await result;
       expect(publishConfigMock).toHaveBeenCalledWith(config, config);
@@ -323,7 +323,7 @@ describe("ensureConfigReady", () => {
       expect(publishConfigMock).toHaveBeenCalledTimes(2);
     } else {
       expect(runtime.exit).toHaveBeenCalledWith(1);
-      expect(errorOutput(runtime)).toContain("/tmp/aurotrone.json");
+      expect(errorOutput(runtime)).toContain("/tmp/max.json");
       expect(errorOutput(runtime)).toContain(held.message);
     }
   });
@@ -352,7 +352,7 @@ describe("ensureConfigReady", () => {
       throw held;
     });
     preflightMock.mockRejectedValueOnce(held);
-    process.argv = ["node", "aurotrone", "gateway", "start", "--json"];
+    process.argv = ["node", "max", "gateway", "start", "--json"];
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
     try {
       const output = await captureStdout(async () => {
@@ -366,7 +366,7 @@ describe("ensureConfigReady", () => {
         ok: false,
         result: "still-starting",
         error: "The Gateway is still starting.",
-        hints: [formatCliCommand("aurotrone gateway status --deep")],
+        hints: [formatCliCommand("max gateway status --deep")],
       });
     } finally {
       vi.useRealTimers();
@@ -375,8 +375,8 @@ describe("ensureConfigReady", () => {
 
   it("rejects changed state selectors before config or migration work", async () => {
     await expect(
-      withExistingAurotroneStateSchema({ path: statePath }, async () => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", path.join(path.dirname(statePath), "other"));
+      withExistingMaxStateSchema({ path: statePath }, async () => {
+        setTestEnvValue("MAX_STATE_DIR", path.join(path.dirname(statePath), "other"));
         await guard("node run", { runtime: makeRuntime() });
       }),
     ).rejects.toThrow(/state.*(?:bound|changed)/i);
@@ -416,7 +416,7 @@ describe("ensureConfigReady", () => {
     } else {
       await expect(ready).rejects.toMatchObject({ name: "ExitError", code: 1 });
       expect(errorOutput(runtime)).toContain("channels.quietchat: invalid");
-      expect(errorOutput(runtime)).toContain(formatCliCommand("aurotrone doctor --fix"));
+      expect(errorOutput(runtime)).toContain(formatCliCommand("max doctor --fix"));
     }
 
     expect(retired.aborted).toBe(true);
@@ -498,7 +498,7 @@ describe("ensureConfigReady", () => {
     await guard("message");
 
     expect(recoveryMocks.confirm).toHaveBeenCalledWith(
-      `Run "${formatCliCommand("aurotrone doctor --fix")}" now?`,
+      `Run "${formatCliCommand("max doctor --fix")}" now?`,
       true,
     );
     expect(recoveryMocks.runDoctor).toHaveBeenCalledOnce();
@@ -524,10 +524,10 @@ describe("ensureConfigReady", () => {
         : {},
     );
     if (mode === "nix") {
-      setTestEnvValue("AUROTRONE_NIX_MODE", "1");
+      setTestEnvValue("MAX_NIX_MODE", "1");
     }
     recoveryMocks.isInteractive.mockReturnValue(true);
-    process.argv = ["node", "aurotrone", ...argv];
+    process.argv = ["node", "max", ...argv];
     await guard(argv.filter((arg) => !arg.startsWith("--")).join(" "), {
       suppressDoctorStdout: mode === "json" || mode === "mcp",
     });
@@ -537,14 +537,14 @@ describe("ensureConfigReady", () => {
       expect(runtime.log).toHaveBeenCalledOnce();
       expect(JSON.parse(String(runtime.log.mock.calls[0]?.[0]))).toMatchObject({
         ok: false,
-        error: { type: "cli_error", message: "Aurotrone config is invalid: /tmp/aurotrone.json" },
-        repairHint: "Run `aurotrone doctor --fix` to repair, then retry.",
+        error: { type: "cli_error", message: "Max config is invalid: /tmp/max.json" },
+        repairHint: "Run `max doctor --fix` to repair, then retry.",
         issues: [{ path: "channels.quietchat", message: "invalid" }],
       });
     } else if (mode === "mcp") {
       expectNoCalls(runtime.log);
     } else if (mode === "nix") {
-      expect(errorOutput(runtime)).toContain("AUROTRONE_NIX_MODE=1");
+      expect(errorOutput(runtime)).toContain("MAX_NIX_MODE=1");
     } else {
       expect(errorOutput(runtime)).not.toContain("doctor --fix");
     }
@@ -557,22 +557,22 @@ describe("ensureConfigReady", () => {
         {
           path: "agents.defaults.models",
           message:
-            'Legacy agents.defaults.models restricts model overrides; run "aurotrone doctor --fix" to migrate valid refs to agents.defaults.modelPolicy.allow.',
+            'Legacy agents.defaults.models restricts model overrides; run "max doctor --fix" to migrate valid refs to agents.defaults.modelPolicy.allow.',
         },
         {
           path: "memorySearch",
           message:
-            'top-level memorySearch was moved; use memory.search instead. Run "aurotrone doctor --fix".',
+            'top-level memorySearch was moved; use memory.search instead. Run "max doctor --fix".',
         },
         {
           path: "gateway.controlUi.toolTitles",
           message:
-            'gateway.controlUi.toolTitles is retired. Run "aurotrone doctor --fix" to remove it.',
+            'gateway.controlUi.toolTitles is retired. Run "max doctor --fix" to remove it.',
         },
       ];
       setInvalidSnapshot({ legacyIssues });
       if (readOnly) {
-        setTestEnvValue("AUROTRONE_CONFIG_READONLY", "1");
+        setTestEnvValue("MAX_CONFIG_READONLY", "1");
       }
 
       const gatewayRuntime = await runGuard("gateway run");
@@ -589,13 +589,13 @@ describe("ensureConfigReady", () => {
             "  - gateway.controlUi.toolTitles: gateway.controlUi.toolTitles is retired. Remove it.\n",
           ].join("\n"),
         );
-        expect(output).toContain("AUROTRONE_CONFIG_READONLY=1");
+        expect(output).toContain("MAX_CONFIG_READONLY=1");
         expect(output).not.toMatch(/doctor|config validate/);
       } else {
         for (const issue of legacyIssues) {
           expect(output).toContain(`- ${issue.path}: ${issue.message}`);
         }
-        expect(output).toContain(formatCliCommand("aurotrone config validate"));
+        expect(output).toContain(formatCliCommand("max config validate"));
       }
     },
   );
@@ -606,7 +606,7 @@ describe("ensureConfigReady", () => {
     expect(errorOutput(messageRuntime)).toContain(
       "plugin packaging issue, not a local config problem",
     );
-    expect(errorOutput(messageRuntime)).not.toContain(formatCliCommand("aurotrone doctor --fix"));
+    expect(errorOutput(messageRuntime)).not.toContain(formatCliCommand("max doctor --fix"));
     expect(messageRuntime.exit).toHaveBeenCalledWith(1);
 
     const gatewayRuntime = await runGuard("gateway start");

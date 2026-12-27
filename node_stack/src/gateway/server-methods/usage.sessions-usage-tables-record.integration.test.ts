@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -9,10 +9,10 @@ import { refreshCostUsageCacheForAgent as refreshUsage } from "../../infra/sessi
 import { repairTranscriptUsageTailInTransaction } from "../../infra/session-cost-usage-write-through.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { ensureSessionUsageTables } from "../../state/aurotrone-agent-session-usage-schema.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { ensureSessionUsageTables } from "../../state/max-agent-session-usage-schema.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createResidentSessionRowReader } from "../session-row-projection.test-support.js";
@@ -64,7 +64,7 @@ async function overviewTotals() {
 }
 
 type Scenario = {
-  db: AurotroneAgentDatabase["db"];
+  db: MaxAgentDatabase["db"];
   dropLastEvents: (count: number) => void;
   turn: (tokens: number, cost?: number) => Promise<void>;
   expected: () => number;
@@ -73,7 +73,7 @@ type Scenario = {
 };
 
 async function withScenario(label: string, run: (scenario: Scenario) => Promise<void>) {
-  await withAurotroneTestState({ label }, async (state) => {
+  await withMaxTestState({ label }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -86,7 +86,7 @@ async function withScenario(label: string, run: (scenario: Scenario) => Promise<
       };
       let at = Date.now() - 3_600_000;
       await upsertSessionEntryCore(scope, { sessionId, updatedAt: at });
-      const { db } = openAurotroneAgentDatabase({ agentId: "main" });
+      const { db } = openMaxAgentDatabase({ agentId: "main" });
       ensureSessionUsageTables(db);
       const expected = () =>
         readTranscriptEventRows({ db }, sessionId).reduce((sum, row) => {

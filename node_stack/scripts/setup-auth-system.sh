@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "=== Aurotrone Auth System Setup ==="
+echo "=== Max Auth System Setup ==="
 echo ""
 
 echo "Step 1: Checking current auth status..."
@@ -39,33 +39,33 @@ echo ""
 
 echo "  ntfy.sh: Free push notifications to your phone"
 echo "  1. Install ntfy app on your phone"
-echo "  2. Subscribe to a topic (e.g., 'aurotrone-alerts')"
+echo "  2. Subscribe to a topic (e.g., 'max-alerts')"
 echo ""
 echo "Enter ntfy.sh topic (or leave blank to skip):"
 read -r NTFY_TOPIC
 
 echo ""
-echo "  Aurotrone message: Send warning via Aurotrone itself"
+echo "  Max message: Send warning via Max itself"
 echo "Enter your phone number for alerts (or leave blank to skip):"
 read -r PHONE_NUMBER
 
-SERVICE_TEMPLATE="$SCRIPT_DIR/systemd/aurotrone-auth-monitor.service"
+SERVICE_TEMPLATE="$SCRIPT_DIR/systemd/max-auth-monitor.service"
 SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
-SERVICE_TARGET="$SYSTEMD_USER_DIR/aurotrone-auth-monitor.service"
-TIMER_TARGET="$SYSTEMD_USER_DIR/aurotrone-auth-monitor.timer"
+SERVICE_TARGET="$SYSTEMD_USER_DIR/max-auth-monitor.service"
+TIMER_TARGET="$SYSTEMD_USER_DIR/max-auth-monitor.timer"
 AUTH_MONITOR_PATH="$SCRIPT_DIR/auth-monitor.sh"
 
 echo ""
 echo "Installing systemd timer..."
 mkdir -p "$SYSTEMD_USER_DIR"
 
-SERVICE_TEMP="$(mktemp "$SYSTEMD_USER_DIR/aurotrone-auth-monitor.service.XXXXXX")"
+SERVICE_TEMP="$(mktemp "$SYSTEMD_USER_DIR/max-auth-monitor.service.XXXXXX")"
 SERVICE_RENDERED=""
 cleanup_service_temp() {
     rm -f "$SERVICE_TEMP" "$SERVICE_RENDERED"
 }
 trap cleanup_service_temp EXIT
-SERVICE_RENDERED="$(mktemp "$SYSTEMD_USER_DIR/aurotrone-auth-monitor.service.rendered.XXXXXX")"
+SERVICE_RENDERED="$(mktemp "$SYSTEMD_USER_DIR/max-auth-monitor.service.rendered.XXXXXX")"
 
 cp "$SERVICE_TEMPLATE" "$SERVICE_TEMP"
 
@@ -91,7 +91,7 @@ render_environment_line() {
 }
 
 RENDERED_EXEC_START="ExecStart=$(systemd_quote_arg "$AUTH_MONITOR_PATH")"
-RENDERED_NTFY_LINE="$(render_environment_line "NOTIFY_NTFY" "aurotrone-alerts" "$NTFY_TOPIC")"
+RENDERED_NTFY_LINE="$(render_environment_line "NOTIFY_NTFY" "max-alerts" "$NTFY_TOPIC")"
 RENDERED_PHONE_LINE="$(render_environment_line "NOTIFY_PHONE" "+1234567890" "$PHONE_NUMBER")"
 FOUND_EXEC_START=0
 FOUND_NTFY=0
@@ -129,9 +129,9 @@ mv "$SERVICE_RENDERED" "$SERVICE_TEMP"
 
 mv "$SERVICE_TEMP" "$SERVICE_TARGET"
 trap - EXIT
-cp "$SCRIPT_DIR/systemd/aurotrone-auth-monitor.timer" "$TIMER_TARGET"
+cp "$SCRIPT_DIR/systemd/max-auth-monitor.timer" "$TIMER_TARGET"
 systemctl --user daemon-reload
-systemctl --user enable --now aurotrone-auth-monitor.timer
+systemctl --user enable --now max-auth-monitor.timer
 
 echo "Auth monitor installed and running."
 echo ""
@@ -163,7 +163,7 @@ echo ""
 echo "What's configured:"
 echo "  - Auth status: $SCRIPT_DIR/claude-auth-status.sh"
 echo "  - Mobile re-auth: $SCRIPT_DIR/mobile-reauth.sh"
-echo "  - Auth monitor: systemctl --user status aurotrone-auth-monitor.timer"
+echo "  - Auth monitor: systemctl --user status max-auth-monitor.timer"
 echo ""
 echo "Quick commands:"
 echo "  Check auth:  $SCRIPT_DIR/claude-auth-status.sh"

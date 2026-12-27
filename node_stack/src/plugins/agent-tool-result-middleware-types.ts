@@ -1,9 +1,9 @@
 import type { AgentToolResult } from "../../packages/agent-core/src/types.js";
 import type { PluginToolMatcher } from "./hook-types.js";
 
-export type AurotroneAgentToolResult<TResult = unknown> = AgentToolResult<TResult>;
+export type MaxAgentToolResult<TResult = unknown> = AgentToolResult<TResult>;
 
-export type AgentToolResultMiddlewareRuntime = "aurotrone" | "codex" | "agentsapi";
+export type AgentToolResultMiddlewareRuntime = "max" | "codex" | "agentsapi";
 
 export type AgentToolResultMiddlewareEvent = {
   threadId?: string;
@@ -13,7 +13,7 @@ export type AgentToolResultMiddlewareEvent = {
   args: Record<string, unknown>;
   cwd?: string;
   isError?: boolean;
-  result: AurotroneAgentToolResult;
+  result: MaxAgentToolResult;
 };
 
 export type AgentToolResultMiddlewareContext = {
@@ -25,7 +25,7 @@ export type AgentToolResultMiddlewareContext = {
 };
 
 export type AgentToolResultMiddlewareResult = {
-  result: AurotroneAgentToolResult;
+  result: MaxAgentToolResult;
 };
 
 export type AgentToolResultMiddleware = (

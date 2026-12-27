@@ -8,12 +8,12 @@ const AGENT_HARNESS_TOOL_CONSTRUCTION_COMPAT_RECORD = {
   warningStarts: "2026-10-04",
   removeAfter: "2026-12-31",
   replacement:
-    "Await hostCapabilities.createToolSurfaceAsync, createAurotroneCodingToolsAsync, or createAgentHarnessToolSurfaceRuntimeAsync with the existing arguments. The first two synchronous factories return tool arrays. createAgentHarnessToolSurfaceRuntime returns an object with synchronous compactTools and cleanup. These contracts hold through 2026-12-31. Removal ships in the first January 2027 stable release without an SDK major.",
+    "Await hostCapabilities.createToolSurfaceAsync, createMaxCodingToolsAsync, or createAgentHarnessToolSurfaceRuntimeAsync with the existing arguments. The first two synchronous factories return tool arrays. createAgentHarnessToolSurfaceRuntime returns an object with synchronous compactTools and cleanup. These contracts hold through 2026-12-31. Removal ships in the first January 2027 stable release without an SDK major.",
   docsPath: "/plugins/sdk-migration/compatibility-policy#harness-tool-construction",
   surfaces: [
     "AgentHarnessHostCapabilities.createToolSurface",
-    "aurotrone/plugin-sdk/agent-harness.createAurotroneCodingTools",
-    "aurotrone/plugin-sdk/agent-harness-tool-runtime.createAgentHarnessToolSurfaceRuntime",
+    "max/plugin-sdk/agent-harness.createMaxCodingTools",
+    "max/plugin-sdk/agent-harness-tool-runtime.createAgentHarnessToolSurfaceRuntime",
   ],
   diagnostics: [
     "TypeScript @deprecated annotations and migration documentation; bounded capability-family warnings on legacy preparation",
@@ -32,9 +32,9 @@ export const AGENT_HARNESS_COMPAT_RECORDS = [
     docsPath:
       "/plugins/sdk-migration/removed-surfaces#hosted-media-global-transforms-and-executor-controllers",
     surfaces: [
-      "AurotronePluginApi.registerHostedMediaResolver",
-      "AurotronePluginApi.registerTextTransforms",
-      "AurotronePluginApi.registerAgentExecutorController",
+      "MaxPluginApi.registerHostedMediaResolver",
+      "MaxPluginApi.registerTextTransforms",
+      "MaxPluginApi.registerAgentExecutorController",
     ],
     diagnostics: [
       "TypeScript reports removed API members; saved controller state and configuration require migration",
@@ -45,16 +45,16 @@ export const AGENT_HARNESS_COMPAT_RECORDS = [
     status: "active",
     owner: "agent-runtime",
     replacement:
-      "Register transforms with api.registerAgentToolResultMiddleware and contracts.agentToolResultMiddleware. Retain the standalone runner and its types until supported published Codex packages no longer import it; @aurotrone/codex@2026.10.4 still calls the default empty runner.",
+      "Register transforms with api.registerAgentToolResultMiddleware and contracts.agentToolResultMiddleware. Retain the standalone runner and its types until supported published Codex packages no longer import it; @max/codex@2026.10.4 still calls the default empty runner.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#codex-app-server-extension-factories",
     surfaces: [
-      "aurotrone/plugin-sdk/agent-harness.createCodexAppServerToolResultExtensionRunner",
-      "aurotrone/plugin-sdk/agent-harness-runtime.createCodexAppServerToolResultExtensionRunner",
-      "aurotrone/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionContext",
-      "aurotrone/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionFactory",
-      "aurotrone/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionRuntime",
-      "aurotrone/plugin-sdk/agent-harness-runtime.CodexAppServerToolResultEvent",
-      "aurotrone/plugin-sdk/agent-harness-runtime.CodexAppServerToolResultHandlerResult",
+      "max/plugin-sdk/agent-harness.createCodexAppServerToolResultExtensionRunner",
+      "max/plugin-sdk/agent-harness-runtime.createCodexAppServerToolResultExtensionRunner",
+      "max/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionContext",
+      "max/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionFactory",
+      "max/plugin-sdk/agent-harness-runtime.CodexAppServerExtensionRuntime",
+      "max/plugin-sdk/agent-harness-runtime.CodexAppServerToolResultEvent",
+      "max/plugin-sdk/agent-harness-runtime.CodexAppServerToolResultHandlerResult",
     ],
     diagnostics: ["plugin SDK compatibility registry and migration guide"],
   },
@@ -65,7 +65,7 @@ export const AGENT_HARNESS_COMPAT_RECORDS = [
     removeAfter: "2026-10-10",
     replacement: "None; pass tool arguments unchanged. Secret masking belongs in diagnostics.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#tool-argument-redaction",
-    surfaces: ["aurotrone/plugin-sdk/agent-harness-runtime.sanitizeToolArgs"],
+    surfaces: ["max/plugin-sdk/agent-harness-runtime.sanitizeToolArgs"],
     diagnostics: ["plugin SDK shipped-surface guard and migration guide"],
   },
   {
@@ -76,7 +76,7 @@ export const AGENT_HARNESS_COMPAT_RECORDS = [
     warningStarts: "2026-04-25",
     replacement: "none yet; retain until a harness subpath ships and external migration is proven",
     docsPath: "/plugins/sdk-agent-harness",
-    surfaces: ["aurotrone/plugin-sdk/agent-harness", "aurotrone/plugin-sdk/agent-harness-runtime"],
+    surfaces: ["max/plugin-sdk/agent-harness", "max/plugin-sdk/agent-harness-runtime"],
     diagnostics: ["plugin SDK compatibility warning"],
   },
 ] as const satisfies readonly PluginCompatRecord[];

@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { bundledPluginFileAt } from "aurotrone/plugin-sdk/test-fixtures";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { bundledPluginFileAt } from "max/plugin-sdk/test-fixtures";
 import { expect } from "vitest";
 import { z } from "zod";
 import type {
@@ -551,7 +551,7 @@ export async function runNativeChildTakeoverProbe({
       events,
       sessionKey,
       command: `/codex resume ${parentId}`,
-      expectedText: `Attached this Aurotrone session to Codex thread ${parentId}`,
+      expectedText: `Attached this Max session to Codex thread ${parentId}`,
     });
     await verifyNativeChildTakeoverRefusal({
       client,

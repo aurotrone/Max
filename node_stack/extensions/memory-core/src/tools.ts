@@ -2,7 +2,7 @@ import {
   resolveMemorySearchStaleness,
   type MemorySearchDeadlineControl,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   asToolParamsRecord,
   jsonResult,
@@ -11,9 +11,9 @@ import {
   readFiniteNumberParam,
   readPositiveIntegerParam,
   readStringParam,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/memory-core-host-runtime-core";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-runtime-files";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   attemptMemoryCorpus,
   composeMemoryCorpusMetadata,

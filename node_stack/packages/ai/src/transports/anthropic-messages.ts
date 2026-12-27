@@ -11,8 +11,8 @@ import {
   type Context,
   type Model,
   type ToolResultMessage,
-} from "@aurotrone/llm-core";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/llm-core";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { getAiTransportHost } from "../host.js";
 import {
   createAnthropicInlineImageBudget,

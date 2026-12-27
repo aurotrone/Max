@@ -1,10 +1,10 @@
-import type { AurotronePluginGatewayEvents } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginGatewayEvents } from "max/plugin-sdk/plugin-entry";
 import type {
   PluginStateKeyedStore,
   SessionEntryCurrentCheck,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import type { SessionBrowserDashboard } from "./browser-dashboard.types.js";
 
 export type BrowserDashboardRegistration = {
@@ -28,7 +28,7 @@ export type BrowserStateRuntime = {
   sessionTabOperations: Map<BrowserSessionTabOperationKey, Promise<void>>;
   gateway?: PluginRuntime["gateway"];
   dashboardOperations: Map<string, Promise<void>>;
-  dashboardEvents?: AurotronePluginGatewayEvents;
+  dashboardEvents?: MaxPluginGatewayEvents;
   sessionDashboards?: Map<string, SessionBrowserDashboard>;
 };
 

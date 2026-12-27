@@ -48,7 +48,7 @@ const suite = createControlUiE2eSuite({
 });
 suite.define(() => {
   it.each([
-    ["Linear", "ch_QG9wZW5jbGF3L2xpbmVhcg", "/ui/plugins/aurotrone/linear", false],
+    ["Linear", "ch_QG9wZW5jbGF3L2xpbmVhcg", "/ui/plugins/max/linear", false],
     ["Matrix", "ch_bWF0cml4", "/ui/plugins/ch_bWF0cml4", true],
   ] as const)("reloads %s catalog links from %s", async (name, id, pathname, inferMount) => {
     await suite.withPage(
@@ -63,7 +63,7 @@ suite.define(() => {
         if (inferMount) {
           await page.addInitScript(createControlUiMockSameOriginGatewayScript());
           await page.addInitScript(() => {
-            Object.defineProperty(window, "__AUROTRONE_CONTROL_UI_BASE_PATH__", {
+            Object.defineProperty(window, "__MAX_CONTROL_UI_BASE_PATH__", {
               configurable: true,
               get: () => "",
               set: () => {},
@@ -81,7 +81,7 @@ suite.define(() => {
                 plugin,
                 detail: {
                   ...matrixDetail.detail,
-                  packageName: "@aurotrone/linear",
+                  packageName: "@max/linear",
                   readme: summary,
                 },
               },
@@ -92,11 +92,11 @@ suite.define(() => {
         await page.goto(origin + "/ui/plugins/" + id + "?probe=1#catalog");
         if (inferMount) {
           await page.waitForFunction(
-            () => window.aurotroneControlUi?.snapshot().routeReady === true,
+            () => window.maxControlUi?.snapshot().routeReady === true,
           );
           expect(
             await page.evaluate(
-              () => (window as MockGatewayWindow)["__AUROTRONE_CONTROL_UI_BASE_PATH__"],
+              () => (window as MockGatewayWindow)["__MAX_CONTROL_UI_BASE_PATH__"],
             ),
           ).toBe("");
           await page.screenshot({

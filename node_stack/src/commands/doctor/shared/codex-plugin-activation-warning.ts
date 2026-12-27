@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isNativeSessionCatalogOptOutOnly } from "../../../plugins/native-session-catalog-config.js";
 
-export function collectCodexPluginActivationWarnings(config: AurotroneConfig): string[] {
+export function collectCodexPluginActivationWarnings(config: MaxConfig): string[] {
   const entry = config.plugins?.entries?.codex;
   const allow = config.plugins?.allow;
   if (
@@ -13,6 +13,6 @@ export function collectCodexPluginActivationWarnings(config: AurotroneConfig): s
     return [];
   }
   return [
-    'plugins.entries.codex contains only enabled=true and the session catalog privacy opt-out. This may be left over from machine auto-enablement in Aurotrone 2026.9.3/2026.9.4; Doctor cannot determine whether you enabled it intentionally. If you did not enable Codex, set plugins.entries.codex.enabled=false and remove "codex" from plugins.allow if present. No automatic repair was applied to this selection.',
+    'plugins.entries.codex contains only enabled=true and the session catalog privacy opt-out. This may be left over from machine auto-enablement in Max 2026.9.3/2026.9.4; Doctor cannot determine whether you enabled it intentionally. If you did not enable Codex, set plugins.entries.codex.enabled=false and remove "codex" from plugins.allow if present. No automatic repair was applied to this selection.',
   ];
 }

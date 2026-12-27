@@ -8,7 +8,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptDisplayDelta } from "../../config/sessions/session-accessor.sqlite-history-events.test-support.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readChatHistoryDelta } from "./chat-history-delta.js";
 import { readChatHistoryPage } from "./chat-history-pages.js";
 
@@ -20,10 +20,10 @@ it.each([
   ["non-boolean exclusion", "true", true, false],
   ["non-boolean command marker", true, "true", false],
 ] as const)("preserves command outcome pairing across %s", (_name, exclusion, command, paired) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const markers = {
       ...(exclusion === undefined ? {} : { excludeFromContext: exclusion }),
-      ...(command === undefined ? {} : { __aurotrone: { contextFreeCommand: command } }),
+      ...(command === undefined ? {} : { __max: { contextFreeCommand: command } }),
     };
     setRuntimeConfigSnapshot({});
     const sessionKey = "agent:main:command-context";
@@ -40,7 +40,7 @@ it.each([
     assert(head.kind === "page", "Expected an initial transcript cursor");
     const call = {
       role: "assistant",
-      __aurotrone: { runId: "command-run" },
+      __max: { runId: "command-run" },
       content: [
         { type: "toolCall", id: "command", name: "exec", arguments: { command: "printf done" } },
       ],
@@ -54,7 +54,7 @@ it.each([
     const status = text("assistant", "Status: running.");
     const result = {
       role: "toolResult",
-      __aurotrone: { runId: "command-run" },
+      __max: { runId: "command-run" },
       toolCallId: "command",
       toolName: "exec",
       isError: false,

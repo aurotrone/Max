@@ -32,12 +32,12 @@ import {
   recordUpdateRunPhase,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -55,14 +55,14 @@ vi.mock("./shared.js", async (original) => ({
 vi.mock("./update-command-finalize.js", () => ({ updateFinalizeCommand: mocks.finalize }));
 
 const fixtures = createPackageActivationLifetimeFixture();
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixtureRoot: string;
 beforeEach(async () => {
   vi.clearAllMocks();
   fixtureRoot = fixtures.setup().root;
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "repair-package-activation",
-    env: { AUROTRONE_UPDATE_RUN_ID: undefined },
+    env: { MAX_UPDATE_RUN_ID: undefined },
   });
   await state.writeConfig({ plugins: { enabled: false } });
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
@@ -79,9 +79,9 @@ afterEach(async () => {
 
 async function preparedOwnershipMismatch() {
   const f = await fixtures.prepare((anchor) => {
-    const launcher = path.resolve(path.dirname(anchor), "../../bin/aurotrone");
+    const launcher = path.resolve(path.dirname(anchor), "../../bin/max");
     fs.unlinkSync(launcher);
-    fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", launcher);
+    fs.symlinkSync("../lib/node_modules/max/Max.mjs", launcher);
   });
   const record = openPackageActivationJournal(f.anchor).read();
   const observed = fs.lstatSync(f.launcher);
@@ -172,7 +172,7 @@ async function prepareNextPackage(
 ) {
   await writePackageRoot(f.params.stage.packageRoot, version);
   await fsp.mkdir(f.params.stage.layout.binDir, { recursive: true });
-  await fsp.writeFile(path.join(f.params.stage.layout.binDir, "aurotrone"), "new launcher\n");
+  await fsp.writeFile(path.join(f.params.stage.layout.binDir, "max"), "new launcher\n");
   await withPublicationFence(f.packageRoot, (fence) =>
     preparePackagePublication(f, publicationActivation(fence)),
   );
@@ -200,7 +200,7 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
         return run.runId;
       });
       const ageMs = 14 * 24 * 60 * 60_000;
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?")
         .run(Date.now() - ageMs, Date.now() - ageMs);
       const repairCli = () =>
@@ -290,12 +290,12 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
         fs.renameSync(f.packageRoot, `${f.packageRoot}.manual-backup`);
         fs.mkdirSync(f.packageRoot);
         writeFixtureJsonSync(path.join(f.packageRoot, "package.json"), {
-          name: "aurotrone",
+          name: "max",
           version: "2026.10.1",
           type: "module",
-          bin: { aurotrone: "./aurotrone.mjs" },
+          bin: { max: "./max.mjs" },
         });
-        fs.writeFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "// newer installed launcher\n");
+        fs.writeFileSync(path.join(f.packageRoot, "max.mjs"), "// newer installed launcher\n");
         fs.mkdirSync(path.join(f.packageRoot, "dist"));
         fs.writeFileSync(
           path.join(f.packageRoot, "dist/build-info.json"),
@@ -403,7 +403,7 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
     );
     expect(fs.readFileSync(path.join(f.packageRoot, "package.json"), "utf8")).toContain("2.0.0");
     expect(fs.readFileSync(path.join(f.packageRoot, "dist/index.js"), "utf8")).toBe("export {};\n");
-    expect(fs.readlinkSync(f.launcher)).toBe("../lib/node_modules/aurotrone/aurotrone.mjs");
+    expect(fs.readlinkSync(f.launcher)).toBe("../lib/node_modules/max/Max.mjs");
     expect(fs.readFileSync(f.launcher, "utf8")).toBe('import "./dist/index.js";\n');
     for (const detail of [
       "publication-settled-external-change",
@@ -675,7 +675,7 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
         fs.renameSync(f.packageRoot, `${f.packageRoot}.replaced-again`);
         fs.cpSync(`${f.packageRoot}.replaced-again`, f.packageRoot, { recursive: true });
         writeFixtureJsonSync(path.join(f.packageRoot, "package.json"), {
-          name: "aurotrone",
+          name: "max",
           version: "4.0.0",
         });
       }

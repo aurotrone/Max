@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import type { AurotronePluginHttpRouteHandler } from "aurotrone/plugin-sdk/plugin-entry";
-import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import type { MaxPluginHttpRouteHandler } from "max/plugin-sdk/plugin-entry";
+import { createMockServerResponse } from "max/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DiffArtifactStore } from "./store.js";
 import {
@@ -26,7 +26,7 @@ let blobStore: typeof fixture.blobStore;
 
 function setupStore(nativeKernel = false) {
   beforeEach(async () => {
-    fixture = await createDiffStoreHarness("aurotrone-diffs-store-", { nativeKernel });
+    fixture = await createDiffStoreHarness("max-diffs-store-", { nativeKernel });
     ({ rootDir, store, blobStore } = fixture);
   });
 
@@ -283,7 +283,7 @@ describe("registered Diffs viewer route", () => {
   });
 });
 
-async function get(handler: AurotronePluginHttpRouteHandler, request: IncomingMessage) {
+async function get(handler: MaxPluginHttpRouteHandler, request: IncomingMessage) {
   const res = createMockServerResponse();
   expect(await handler(request, res)).toBe(true);
   return res;

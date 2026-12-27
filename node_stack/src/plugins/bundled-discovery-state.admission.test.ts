@@ -15,17 +15,17 @@ const reads = vi.hoisted(() => ({
   metadata: vi.fn(),
 }));
 
-vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
-  getActiveAurotroneStateDatabaseReadSnapshot: reads.snapshot,
-  getActiveAurotroneStateDatabaseReadSnapshotAsync: reads.snapshotAsync,
+vi.mock("../state/max-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-readonly.js")>()),
+  getActiveMaxStateDatabaseReadSnapshot: reads.snapshot,
+  getActiveMaxStateDatabaseReadSnapshotAsync: reads.snapshotAsync,
   isArtifactPreservingStateRead: () => true,
-  executeExistingAurotroneStateRead: reads.metadata,
+  executeExistingMaxStateRead: reads.metadata,
   withArtifactPreservingStateReads: <T>(read: () => T): T => read(),
 }));
 vi.mock("../state/config-machine-state.js", () => ({ readConfigMachineState: reads.mode }));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/plugin-admission" };
+const env = { MAX_STATE_DIR: "/synthetic/plugin-admission" };
 const inCache = <T>(run: () => T) => withPluginCache(createPluginCache(), run);
 
 beforeEach(() => {

@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ExecHost } from "../infra/exec-approvals.js";
 import { realpathForExec } from "../infra/exec-command-resolution.js";
 import { safeStat } from "../infra/path-existence.js";

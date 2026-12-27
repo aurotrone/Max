@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { loadCronJobsStore } from "../../cron/store.js";
 import { copyReplyPayloadMetadata, isReplyPayloadStatusNotice } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
@@ -6,7 +6,7 @@ import type { ReplyPayload } from "../types.js";
 const UNSCHEDULED_REMINDER_NOTE = "Note: This reply won’t trigger a reminder on its own.";
 
 const NO_REMINDER_CREATED_NOTE =
-  "Note: Aurotrone didn’t create a new reminder or automation. Check whether one already exists before scheduling another.";
+  "Note: Max didn’t create a new reminder or automation. Check whether one already exists before scheduling another.";
 
 // Existing replies can already carry either legacy note. Don’t append a second one.
 const REMINDER_NOTES = [

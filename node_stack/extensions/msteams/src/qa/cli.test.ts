@@ -1,13 +1,13 @@
 import { Command } from "commander";
-import type { LiveTransportQaSuiteCommandOptions } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { LiveTransportQaSuiteCommandOptions } from "max/plugin-sdk/qa-runner-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runLiveTransportQaSuiteCommand = vi.hoisted(() =>
   vi.fn<(params: LiveTransportQaSuiteCommandOptions) => Promise<void>>(async () => {}),
 );
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   runLiveTransportQaSuiteCommand,
 }));
 
@@ -24,7 +24,7 @@ describe("Microsoft Teams QA CLI", () => {
 
     await qa.parseAsync([
       "node",
-      "aurotrone",
+      "max",
       "msteams",
       "--provider-mode",
       "mock-openai",
@@ -53,7 +53,7 @@ describe("Microsoft Teams QA CLI", () => {
     const qa = new Command();
     msteamsQaCliRegistration.register(qa);
 
-    await qa.parseAsync(["node", "aurotrone", "msteams", "--scenario", "channel-canary"]);
+    await qa.parseAsync(["node", "max", "msteams", "--scenario", "channel-canary"]);
 
     const params = runLiveTransportQaSuiteCommand.mock.calls[0]?.[0];
     expect(

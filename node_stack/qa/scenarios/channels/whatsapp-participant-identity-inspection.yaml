@@ -41,7 +41,7 @@ scenario:
           prefix: ""
           marker: QA-WHATSAPP-IDENTITY-DM-OK
         - conversation: { id: qa-whatsapp-identity-group, kind: group }
-          prefix: "aurotroneqa "
+          prefix: "maxqa "
           marker: QA-WHATSAPP-IDENTITY-GROUP-OK
 
 flow:

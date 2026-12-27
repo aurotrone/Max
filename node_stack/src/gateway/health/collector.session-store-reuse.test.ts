@@ -4,29 +4,29 @@ import {
   deleteSessionEntryLifecycle,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDefaultProactiveJob } from "../../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../../cron/proactive-job.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { prepareStatusSessionStores } from "../../status/session-stores.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { SessionRowProjection } from "../session-row-projection.js";
 import { createTestProjection } from "../session-row-projection.read-fixture.test-support.js";
 import { buildHealthAgentSummaries, resolveHealthAgentOrder } from "./collector.js";
 
-const test = baseIt.extend<{ state: AurotroneTestState }>({
-  state: async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
+const test = baseIt.extend<{ state: MaxTestState }>({
+  state: async ({ task: _task }, use) => withMaxTestState({ scenario: "minimal" }, use),
 });
 
 beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -34,12 +34,12 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   recordAgentDatabaseAdmissions([], { source: "startup" });
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
-function sessionConfig(store?: string): AurotroneConfig {
+function sessionConfig(store?: string): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -64,7 +64,7 @@ async function readStatusSessionStores(...args: Parameters<typeof prepareStatusS
   return (await prepareStatusSessionStores(...args)).publish();
 }
 
-function readHealth(cfg: AurotroneConfig, projection: SessionRowProjection) {
+function readHealth(cfg: MaxConfig, projection: SessionRowProjection) {
   return buildHealthAgentSummaries(cfg, resolveHealthAgentOrder(cfg), projection);
 }
 
@@ -141,7 +141,7 @@ test("reuses unchanged stores while refreshing heartbeat, age and changed rows",
   const key = "agent:worker:first";
   await deleteSessionEntryLifecycle({
     agentId: "worker",
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "worker" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "worker" }),
     archiveTranscript: false,
     target: { canonicalKey: key, storeKeys: [key] },
   });
@@ -242,12 +242,12 @@ test("updates shared-store summary windows from row publications without rescann
 });
 
 test("deletes only the physical summary for a federated sentinel", async ({ state }) => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     session: { scope: "global", store: state.statePath("secondary-{agentId}.sqlite") },
   };
   setRuntimeConfigSnapshot(cfg);
-  const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const primary = resolveMaxAgentSqlitePath({ agentId: "main" });
   const secondary = state.statePath("secondary-main.sqlite");
   for (const [storePath, sessionId, updatedAt] of [
     [primary, "primary", 2],
@@ -257,7 +257,7 @@ test("deletes only the physical summary for a federated sentinel", async ({ stat
       { agentId: "main", storePath, sessionKey: "global" },
       { sessionId, updatedAt },
     );
-    registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
+    registerMaxAgentDatabase({ agentId: "main", path: storePath });
   }
   using projection = await createTestProjection({ cfg, modelCatalog: [] });
   await settleProjection(projection);

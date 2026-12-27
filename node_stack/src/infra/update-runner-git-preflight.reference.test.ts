@@ -101,8 +101,8 @@ describe("reference source candidate preparation", () => {
     isolateGitIdentity();
     root = await fs.realpath(temporary.make("reference-source-preflight-"));
     await git(root, "init", "--initial-branch=main");
-    await git(root, "config", "user.name", "Aurotrone Test");
-    await git(root, "config", "user.email", "aurotrone@example.com");
+    await git(root, "config", "user.name", "Max Test");
+    await git(root, "config", "user.email", "max@example.com");
     await git(root, "config", "commit.gpgsign", "false");
     await writeFixtureFiles(root, {
       ".gitignore": "dist/\nnode_modules/\n.artifacts/\n.fixture-env\n",
@@ -342,7 +342,7 @@ describe("reference source candidate preparation", () => {
     async (packageManager) => {
       const targetRevision = await commitTarget(
         "package.json",
-        JSON.stringify({ name: "aurotrone", version: "2026.9.1", packageManager }),
+        JSON.stringify({ name: "max", version: "2026.9.1", packageManager }),
       );
       const result = await preflight({ branch: "main", beforeSha: base, targetRevision });
       expect(result).toMatchObject({ status: "error", reason: expect.stringContaining("pnpm") });

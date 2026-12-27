@@ -93,7 +93,7 @@ describe("gateway plugin HTTP auth boundary", () => {
   });
 
   test.each([
-    ["preview", true, "GET", 200, 'content="Aurotrone dashboard"'],
+    ["preview", true, "GET", 200, 'content="Max dashboard"'],
     ["preview", false, "GET", 404, "Not Found"],
     ["approval", true, "GET", 503, "Web app assets not found"],
     ["approval", true, "POST", 404, "Not Found"],
@@ -154,7 +154,7 @@ describe("gateway plugin HTTP auth boundary", () => {
         async (request) => {
           const response = await request("/secure-hook", {
             authorization: "Bearer test-token",
-            headers: trusted ? {} : { "x-aurotrone-scopes": "operator.read" },
+            headers: trusted ? {} : { "x-max-scopes": "operator.read" },
           });
           expectResponse(response, 200, "ok");
         },

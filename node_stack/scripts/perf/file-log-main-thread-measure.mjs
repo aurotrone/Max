@@ -24,10 +24,10 @@ assert(
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
 process.env.TMPDIR = path.join(root, "tmp");
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
+process.env.MAX_STATE_DIR = path.join(root, "state");
 fs.mkdirSync(process.env.TMPDIR, { mode: 0o700 });
 if (values["team-shape"]) {
-  const state = process.env.AUROTRONE_STATE_DIR;
+  const state = process.env.MAX_STATE_DIR;
   const workspace = path.join(state, "workspace");
   const sessions = path.join(state, "agents", "synthetic", "sessions");
   fs.mkdirSync(workspace, { recursive: true });
@@ -103,8 +103,8 @@ try {
     logger = getLogger();
     const operation = qualifying
       ? () =>
-          resolveDefaultFileLogTarget("aurotrone-2000-01-01.log", {
-            stateDir: process.env.AUROTRONE_STATE_DIR,
+          resolveDefaultFileLogTarget("max-2000-01-01.log", {
+            stateDir: process.env.MAX_STATE_DIR,
             tmpDir: process.env.TMPDIR,
           })
       : reporting

@@ -41,7 +41,7 @@ export function reportGatewayServiceConfigAudit(
   const sourceCheckoutWarning = layout?.entrypointSourceCheckout
     ? [
         `Gateway service entrypoint resolves to a source checkout: ${layout.packageRootReal ?? layout.packageRoot ?? layout.entrypointReal ?? layout.entrypoint}.`,
-        `Run \`${formatCliCommand("aurotrone gateway install --force")}\` from the intended package install to replace the gateway service definition.`,
+        `Run \`${formatCliCommand("max gateway install --force")}\` from the intended package install to replace the gateway service definition.`,
       ].join("\n")
     : null;
   const sourceCheckoutWarningToShow = audit.issues.some(
@@ -89,7 +89,7 @@ export function formatGatewayServiceRepairPreview(params: {
       category: runtimeFailed ? "fix-now" : "recommended",
       message: `No supported system Node is available; this repair retains ${params.plan.programArguments[0]}.`,
       fixHint: `Install system Node ${SUPPORTED_NODE_VERSIONS} and rerun Doctor to resolve the runtime finding.`,
-      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+      docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
     });
   }
   const nodeVersionChange = params.runtimeIssues.find(isNodeVersionChangeIssue);
@@ -109,7 +109,7 @@ export function formatGatewayServiceRepairPreview(params: {
         category: "recommended",
         message: repair.remains,
         fixHint: repair.action,
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+        docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
       });
     }
   }
@@ -119,8 +119,8 @@ export function formatGatewayServiceRepairPreview(params: {
       severity: "warning",
       category: "recommended",
       message: "This repair retains a source-checkout entrypoint.",
-      fixHint: `Run \`${formatCliCommand("aurotrone gateway install --force")}\` from the intended package install to replace it.`,
-      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+      fixHint: `Run \`${formatCliCommand("max gateway install --force")}\` from the intended package install to replace it.`,
+      docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
     });
   }
   const preview = [
@@ -257,9 +257,9 @@ export function isOperatorOwnedServiceIssue(
     case SERVICE_AUDIT_CODES.gatewayTokenEmbedded:
     case SERVICE_AUDIT_CODES.gatewayTokenMismatch:
     case SERVICE_AUDIT_CODES.gatewayTokenDrift:
-      return hasOverride(["AUROTRONE_GATEWAY_TOKEN"]);
+      return hasOverride(["MAX_GATEWAY_TOKEN"]);
     case SERVICE_AUDIT_CODES.gatewayPasswordEmbedded:
-      return hasOverride(["AUROTRONE_GATEWAY_PASSWORD"]);
+      return hasOverride(["MAX_GATEWAY_PASSWORD"]);
     case SERVICE_AUDIT_CODES.gatewayManagedEnvEmbedded:
       return hasGatewayServiceEnvironmentOverride(command, issue.environmentKeys ?? [], {
         environmentValueSources,
@@ -292,8 +292,8 @@ export function reportGatewayServiceFailure(
       category: "fix-now",
       message,
       fixHint:
-        "Run aurotrone gateway status --deep from the intended install/profile. Resolve the reported permission or configuration error, then rerun aurotrone doctor --fix in an interactive terminal.",
-      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+        "Run max gateway status --deep from the intended install/profile. Resolve the reported permission or configuration error, then rerun max doctor --fix in an interactive terminal.",
+      docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
     });
   } else {
     runtime.error(message);
@@ -322,13 +322,13 @@ export function noteDeclinedGatewayServiceRepair(
 ): void {
   if (needsConfigWrite) {
     note(
-      "Skipped Gateway token preservation and service repair. Rerun `aurotrone doctor --fix` in an interactive terminal to approve saving a store SecretRef in gateway.auth.token.",
+      "Skipped Gateway token preservation and service repair. Rerun `max doctor --fix` in an interactive terminal to approve saving a store SecretRef in gateway.auth.token.",
       "Gateway service config",
     );
   }
   if (sourceCheckoutWarningToShow === null) {
     note(
-      `Run \`${formatCliCommand("aurotrone gateway install --force")}\` when you want to replace the gateway service definition.`,
+      `Run \`${formatCliCommand("max gateway install --force")}\` when you want to replace the gateway service definition.`,
       "Gateway service config",
     );
   }

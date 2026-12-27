@@ -7,8 +7,8 @@ import {
   type DeviceBootstrapProfile,
   type DeviceBootstrapProfileInput,
 } from "../shared/device-bootstrap-profile.js";
-import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { registerMaxStateDatabaseLifecycleListener } from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type { DeviceBootstrapOperations } from "./device-bootstrap.worker-kernel.js";
 import type {
   CloudWorkerSetupMutationAdmission,
@@ -231,7 +231,7 @@ let setupExpiryObservation:
       result: DeviceBootstrapOperations["bootstrap.prune"]["output"];
     }
   | undefined;
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     setupExpiryObservation = undefined;
   }
@@ -247,8 +247,8 @@ async function pruneExpiredDevicePairSetupCompletions(
 ): Promise<number> {
   return await withLock(async () => {
     const nowMs = params.nowMs ?? Date.now();
-    const context = captureAurotroneStateWorkerContext(
-      params.baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: params.baseDir } } : {},
+    const context = captureMaxStateWorkerContext(
+      params.baseDir ? { env: { ...process.env, MAX_STATE_DIR: params.baseDir } } : {},
     );
     const path = context.admission.databasePath;
     const retained = setupExpiryObservation?.path === path ? setupExpiryObservation : undefined;
@@ -315,7 +315,7 @@ export function startDevicePairSetupMaintenance(params: {
     }
   };
   const unsubscribe = onDevicePairSetupChange(() => schedule(scheduler.now()));
-  const unsubscribeLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
+  const unsubscribeLifecycle = registerMaxStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       schedule(scheduler.now());
     }

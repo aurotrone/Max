@@ -1,17 +1,17 @@
 import { isMainThread } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ExpressionBuilder } from "kysely";
 import { sql } from "kysely";
 import { parseSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { bindSessionUsageSourceFacts } from "../config/sessions/session-accessor.sqlite-session-row.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
   ensureSessionUsageTables,
   hasSessionUsageIndex,
   hasSessionUsageTables,
   type UsageTablesDatabase,
-} from "../state/aurotrone-agent-session-usage-schema.js";
-import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+} from "../state/max-agent-session-usage-schema.js";
+import { tableHasColumn } from "../state/max-state-db-schema-helpers.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import { engineIndexHint } from "./database-engine/index-hint.js";
 import {

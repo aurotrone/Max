@@ -18,7 +18,7 @@ function expectResolvedActionClientCall(readiness?: "none"): void {
   expect(withStartedActionClientMock).not.toHaveBeenCalled();
 }
 
-function device(deviceId: string, displayName = "Aurotrone Gateway", current = false) {
+function device(deviceId: string, displayName = "Max Gateway", current = false) {
   return { deviceId, displayName, lastSeenIp: null, lastSeenTs: null, current };
 }
 
@@ -28,7 +28,7 @@ describe("matrix device actions", () => {
   });
 
   it("lists own devices without preparing crypto or starting sync", async () => {
-    const devices = [device("A7hWrQ70ea", "Aurotrone Gateway", true)];
+    const devices = [device("A7hWrQ70ea", "Max Gateway", true)];
     const expected = structuredClone(devices);
     withResolvedActionClientMock.mockImplementation(async (_opts, run) => {
       return await run({ listOwnDevices: vi.fn(async () => devices) });
@@ -40,12 +40,12 @@ describe("matrix device actions", () => {
     expect(result).toEqual(expected);
   });
 
-  it("prunes stale Aurotrone-managed devices but preserves the current device", async () => {
-    const current = device("du314Zpw3A", "Aurotrone Gateway", true);
+  it("prunes stale Max-managed devices but preserves the current device", async () => {
+    const current = device("du314Zpw3A", "Max Gateway", true);
     const devices = [
       current,
       device("BritdXC6iL"),
-      device("G6NJU9cTgs", "Aurotrone Debug"),
+      device("G6NJU9cTgs", "Max Debug"),
       device("My3T0hkTE0"),
       device("phone123", "Element iPhone"),
     ];

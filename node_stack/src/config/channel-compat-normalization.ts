@@ -1,4 +1,4 @@
-import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLegacyDmAliases,
   type CompatMutationResult,

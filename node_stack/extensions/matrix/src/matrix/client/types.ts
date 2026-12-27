@@ -1,5 +1,5 @@
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 
 export type MatrixResolvedConfig = {
   homeserver: string;

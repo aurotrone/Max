@@ -1,14 +1,14 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { resolveRequestClientIp } from "aurotrone/plugin-sdk/webhook-ingress";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { resolveRequestClientIp } from "max/plugin-sdk/webhook-ingress";
 import {
   rejectWebSocketUpgrade,
   WebSocketServer,
   type WebSocket,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import {
   getBrowserControlState,
   startBrowserControlServiceFromConfig,

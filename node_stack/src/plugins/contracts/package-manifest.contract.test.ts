@@ -118,9 +118,9 @@ it("bundles LanceDB JavaScript while installing matching native bindings per pla
 describe("plugin package authoring metadata", () => {
   it("exposes the declared discovery and release entrypoints", () => {
     const manifest: PackageManifest = {
-      name: "@aurotrone/example",
+      name: "@max/example",
       version: "1.2.3",
-      aurotrone: {
+      max: {
         extensions: ["./src/index.ts"],
         runtimeExtensions: ["./dist/index.js"],
         setupEntry: "./src/setup.ts",
@@ -134,13 +134,13 @@ describe("plugin package authoring metadata", () => {
           minGatewayVersion: "2026.8.1",
         },
         install: {
-          npmSpec: "@aurotrone/example",
+          npmSpec: "@max/example",
           minHostVersion: "2026.8.1",
         },
       },
     };
 
-    expect(getPackageManifestMetadata(manifest)).toEqual(manifest.aurotrone);
+    expect(getPackageManifestMetadata(manifest)).toEqual(manifest.max);
     expect(resolvePackageExtensionEntries(manifest)).toEqual({
       status: "ok",
       entries: ["./src/index.ts"],
@@ -149,19 +149,19 @@ describe("plugin package authoring metadata", () => {
 
   it.each([
     {
-      name: "non-object aurotrone metadata",
-      manifest: { aurotrone: "invalid" } as unknown as PackageManifest,
-      error: "package.json aurotrone must be an object",
+      name: "non-object max metadata",
+      manifest: { max: "invalid" } as unknown as PackageManifest,
+      error: "package.json max must be an object",
     },
     {
       name: "non-array extension metadata",
-      manifest: { aurotrone: { extensions: "./index.js" } } as unknown as PackageManifest,
-      error: "package.json aurotrone.extensions must be an array",
+      manifest: { max: { extensions: "./index.js" } } as unknown as PackageManifest,
+      error: "package.json max.extensions must be an array",
     },
     {
       name: "blank extension metadata",
-      manifest: { aurotrone: { extensions: [" "] } } as PackageManifest,
-      error: "package.json aurotrone.extensions[0] must be a non-empty string",
+      manifest: { max: { extensions: [" "] } } as PackageManifest,
+      error: "package.json max.extensions[0] must be a non-empty string",
     },
   ])("fails fast on $name", ({ manifest, error }) => {
     expect(resolvePackageExtensionEntries(manifest)).toEqual({
@@ -176,7 +176,7 @@ describe("plugin package authoring metadata", () => {
       packageDir: process.cwd(),
       extensions: [],
       manifest: {
-        aurotrone: {
+        max: {
           extensions: [],
           runtimeSetupEntry: "./dist/setup.js",
         },
@@ -185,7 +185,7 @@ describe("plugin package authoring metadata", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
+      error: "package.json max.runtimeSetupEntry requires max.setupEntry",
     });
   });
 });

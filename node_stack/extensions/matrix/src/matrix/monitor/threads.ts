@@ -1,4 +1,4 @@
-import { resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
+import { resolveThreadSessionKeys } from "max/plugin-sdk/routing";
 
 type MatrixThreadReplies = "off" | "inbound" | "always";
 

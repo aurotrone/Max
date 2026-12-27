@@ -43,7 +43,7 @@ function MobileFileButton(props: {
   ref?: (element: HTMLButtonElement) => void;
 }) {
   return (
-    <aurotrone-tooltip prop:content={props.tooltip === false ? "" : props.label}>
+    <max-tooltip prop:content={props.tooltip === false ? "" : props.label}>
       <button
         type="button"
         class="sidebar-file-mobile__button"
@@ -54,7 +54,7 @@ function MobileFileButton(props: {
       >
         <Icon name={props.icon} />
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }
 

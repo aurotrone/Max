@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   resolveGitReleaseEntrypointForForwardingTree,
   resolveGitReleaseEntrypointForLauncher,

@@ -6,21 +6,21 @@ import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { mockLinuxMountInfo } from "../plugins/test-helpers/linux-mountinfo.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/aurotrone-schema-versions.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../state/max-schema-versions.js";
 import { checkRelease } from "./check-release.js";
 
 let root: string;
 let configPath: string;
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-check-release-"));
-  configPath = path.join(root, "aurotrone.json");
-  for (const name of ["AUROTRONE_STATE_DIR", "AUROTRONE_HOME", "HOME", "USERPROFILE"]) {
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "max-check-release-"));
+  configPath = path.join(root, "max.json");
+  for (const name of ["MAX_STATE_DIR", "MAX_HOME", "HOME", "USERPROFILE"]) {
     vi.stubEnv(name, root);
   }
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   await fs.copyFile("test/fixtures/config-corpus/enabled-only.json", configPath);
   await fs.mkdir(path.join(root, "state"));
 });
@@ -51,7 +51,7 @@ it.each([
         }),
       );
     }
-    const file = path.join(root, "state", "aurotrone.sqlite");
+    const file = path.join(root, "state", "max.sqlite");
     const db = openNodeSqliteDatabase(file);
     db.exec(`PRAGMA journal_mode = ${journalMode}`);
     db.exec("PRAGMA user_version=1");
@@ -70,8 +70,8 @@ it.each([
       expect(
         filesAfter.filter(
           ({ relativePath }) =>
-            relativePath !== "state/aurotrone.sqlite-wal" &&
-            relativePath !== "state/aurotrone.sqlite-shm",
+            relativePath !== "state/max.sqlite-wal" &&
+            relativePath !== "state/max.sqlite-shm",
         ),
       ).toEqual(filesBefore);
     } else {
@@ -121,10 +121,10 @@ it.each(["state", "agent"] as const)(
     const dir =
       kind === "state" ? path.join(root, "state") : path.join(root, "agents", "main", "agent");
     await fs.mkdir(dir, { recursive: true });
-    const file = path.join(dir, kind === "state" ? "aurotrone.sqlite" : "aurotrone-agent.sqlite");
+    const file = path.join(dir, kind === "state" ? "max.sqlite" : "max-agent.sqlite");
     const db = openNodeSqliteDatabase(file);
     db.exec(
-      `PRAGMA user_version=${(kind === "state" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION) + 1}`,
+      `PRAGMA user_version=${(kind === "state" ? MAX_STATE_SCHEMA_VERSION : MAX_AGENT_SCHEMA_VERSION) + 1}`,
     );
     db.close();
     const before = await fs.readFile(file);
@@ -132,7 +132,7 @@ it.each(["state", "agent"] as const)(
       ok: false,
       reason: expect.stringContaining(
         kind === "state"
-          ? `uses newer schema version ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`
+          ? `uses newer schema version ${MAX_STATE_SCHEMA_VERSION + 1}`
           : "agent-schema-newer",
       ),
     });

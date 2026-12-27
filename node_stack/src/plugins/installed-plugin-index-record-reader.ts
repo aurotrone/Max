@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeStatSync } from "@max/fs-safe/path";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import {
   copyPluginInstallRecordMap,
@@ -60,16 +60,16 @@ function readStringRecord(value: unknown): Record<string, string> {
 }
 
 function hasPackagePluginMetadata(manifest: Record<string, unknown>): boolean {
-  const aurotrone = manifest.aurotrone;
-  if (!isRecord(aurotrone)) {
+  const max = manifest.max;
+  if (!isRecord(max)) {
     return false;
   }
-  const extensions = aurotrone.extensions;
+  const extensions = max.extensions;
   return Array.isArray(extensions) && extensions.some((entry) => typeof entry === "string");
 }
 
 function readManifestPluginId(packageDir: string): string | undefined {
-  const manifest = readJsonObjectFileSync(path.join(packageDir, "aurotrone.plugin.json"));
+  const manifest = readJsonObjectFileSync(path.join(packageDir, "max.plugin.json"));
   const id = typeof manifest?.id === "string" ? manifest.id.trim() : "";
   return id || undefined;
 }
@@ -224,10 +224,10 @@ function emitManagedNpmRecoveryFallbackWarning(params: {
   candidates: readonly RecoveredManagedNpmInstallCandidate[];
 }): void {
   process.emitWarning(
-    `Managed npm recovery found ${params.candidates.length} installs for plugin "${params.pluginId}" without an authoritative active path; selected the most recently installed candidate. Run \`aurotrone doctor --fix\` to persist and retire stale generations.`,
+    `Managed npm recovery found ${params.candidates.length} installs for plugin "${params.pluginId}" without an authoritative active path; selected the most recently installed candidate. Run \`max doctor --fix\` to persist and retire stale generations.`,
     {
-      code: "AUROTRONE_PLUGIN_INSTALL_RECOVERY_FALLBACK",
-      type: "AurotronePluginRecoveryWarning",
+      code: "MAX_PLUGIN_INSTALL_RECOVERY_FALLBACK",
+      type: "MaxPluginRecoveryWarning",
       detail: JSON.stringify({
         pluginId: params.pluginId,
         selectedInstallPath: params.selected.installRecord.installPath,
@@ -441,7 +441,7 @@ function requireLoadablePluginInstallRecordState(
 ): Record<string, PluginInstallRecord> | null {
   if (state.status === "invalid") {
     throw new Error(
-      "Persisted plugin install records are invalid. Run aurotrone doctor to inspect and repair plugin installation state.",
+      "Persisted plugin install records are invalid. Run max doctor to inspect and repair plugin installation state.",
     );
   }
   return state.status === "valid" ? state.records : null;

@@ -1,5 +1,5 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 
 type DiscordMonitorStatusPatch = Pick<
   ChannelAccountSnapshot,

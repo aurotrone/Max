@@ -5,8 +5,8 @@ import { afterAll, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/config.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
 import type { PluginHookRunStoppedHandler } from "../../plugins/hook-run-stopped.types.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { closeProvider, listenProvider } from "../gateway-provider-fixture.test-support.js";
@@ -14,19 +14,19 @@ import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers
 import { buildMockOpenAiResponsesProvider } from "../test-openai-responses-model.js";
 
 const disabledServices = [
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ];
 const PLUGIN_ID = "run-stopped-observer";
-const EVENTS_KEY = "aurotrone.test.runStoppedEvents";
+const EVENTS_KEY = "max.test.runStoppedEvents";
 const TOKEN = "run-stopped-proof-token";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-run-stopped-proof-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-run-stopped-proof-");
 
 type RecordedEvent = Parameters<PluginHookRunStoppedHandler>[0] & {
   ctx: Parameters<PluginHookRunStoppedHandler>[1];
@@ -42,17 +42,17 @@ it(
   { timeout: 120_000 },
   async () => {
     const tempHome = tempDirs.make();
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const stateDir = path.join(tempHome, ".max");
     const workspaceDir = path.join(tempHome, "workspace");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
     const pluginDir = path.join(tempHome, PLUGIN_ID);
     const env = {
       HOME: tempHome,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_GATEWAY_TOKEN: TOKEN,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_GATEWAY_TOKEN: TOKEN,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
       ...Object.fromEntries(disabledServices.map((key) => [key, "1"])),
     };
     const envSnapshot = captureEnv(Object.keys(env));
@@ -76,7 +76,7 @@ it(
       const provider = buildMockOpenAiResponsesProvider(await listenProvider(providerServer));
       await Promise.all([
         fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           `${JSON.stringify({
             id: PLUGIN_ID,
             activation: { onStartup: true },
@@ -218,8 +218,8 @@ it(
       if (providerServer?.listening) {
         await closeProvider(providerServer);
       }
-      closeAurotroneAgentDatabasesForTest();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      closeMaxStateDatabaseForTest();
       envSnapshot.restore();
       clearRuntimeConfigSnapshot();
       clearSessionStoreCacheForTest();

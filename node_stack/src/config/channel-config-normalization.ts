@@ -1,6 +1,6 @@
-import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
 import type { CompatMutationResult } from "../channels/plugins/dm-access.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export type NormalizeLegacyChannelAccountParams = {
   account: Record<string, unknown>;
@@ -50,11 +50,11 @@ export function normalizeChannelAccounts(params: {
 }
 
 export function normalizeChannelConfigEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   changes?: string[];
   normalizeEntry: (params: NormalizeChannelConfigEntryParams) => CompatMutationResult;
-}): { config: AurotroneConfig; changes: string[] } {
+}): { config: MaxConfig; changes: string[] } {
   const changes = params.changes ?? [];
   const channels = params.cfg.channels;
   const entry = asObjectRecord(channels?.[params.channelId]);

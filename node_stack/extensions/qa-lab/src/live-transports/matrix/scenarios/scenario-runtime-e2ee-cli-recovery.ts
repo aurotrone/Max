@@ -44,7 +44,7 @@ async function runMatrixQaCliRecoveryKeyScenario(
   const deviceName = invalid ? name : `${name} Setup`;
   const account = await registerMatrixQaCliE2eeAccount({
     context,
-    deviceName: `Aurotrone Matrix QA CLI ${name} Owner`,
+    deviceName: `Max Matrix QA CLI ${name} Owner`,
     scenarioId,
   });
   const owner = await createMatrixQaE2eeCliOwnerClient({ account, context, scenarioId });
@@ -66,7 +66,7 @@ async function runMatrixQaCliRecoveryKeyScenario(
     const cliDevice = await loginMatrixQaCliDevice(
       context.baseUrl,
       account,
-      `Aurotrone Matrix QA CLI ${deviceName} Device`,
+      `Max Matrix QA CLI ${deviceName} Device`,
       `Matrix E2EE CLI ${label}`,
     );
     cliDeviceId = cliDevice.deviceId;

@@ -3,14 +3,14 @@ import { EdgeTTS } from "node-edge-tts";
 import {
   createDebugProxyCaptureReaderAsync,
   finalizeDebugProxyCaptureAsync,
-} from "aurotrone/plugin-sdk/proxy-capture";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/proxy-capture";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import {
   isTtsProviderConfigured,
   isTtsProviderConfiguredAsync,
   resolveTtsConfig,
-} from "aurotrone/plugin-sdk/tts-runtime";
+} from "max/plugin-sdk/tts-runtime";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
@@ -25,7 +25,7 @@ async function listVoicesThroughProvider(body: unknown, status = 200) {
 
 describe("Microsoft speech provider", () => {
   beforeEach(async () => {
-    const state = await createAurotroneTestState({ layout: "state-only" });
+    const state = await createMaxTestState({ layout: "state-only" });
     return () => state.cleanup();
   });
   const proxyReset = installDebugProxyTestResetHooks();
@@ -72,8 +72,8 @@ describe("Microsoft speech provider", () => {
 
   it("records voice discovery exchanges in debug proxy capture mode", async () => {
     proxyReset.captureProxyEnv();
-    process.env.AUROTRONE_DEBUG_PROXY_ENABLED = "1";
-    process.env.AUROTRONE_DEBUG_PROXY_SESSION_ID = "ms-voices-session";
+    process.env.MAX_DEBUG_PROXY_ENABLED = "1";
+    process.env.MAX_DEBUG_PROXY_SESSION_ID = "ms-voices-session";
     await listVoicesThroughProvider([{ ShortName: "en-US-AvaNeural" }]);
     await finalizeDebugProxyCaptureAsync();
     const reader = createDebugProxyCaptureReaderAsync({ env: process.env });

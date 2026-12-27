@@ -1,5 +1,5 @@
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionCatalogTranscriptItem,
   SessionCatalogRouteMethods,
@@ -28,7 +28,7 @@ import { scheduleChatScroll } from "./scroll.ts";
 registerChatSessionEnglish();
 
 function isOutboundSessionShare(key: CatalogSessionKey): boolean {
-  return key.catalogId === "aurotrone" && key.hostId.startsWith("gateway:");
+  return key.catalogId === "max" && key.hostId.startsWith("gateway:");
 }
 
 export abstract class ChatPaneCatalog extends ChatPaneSharing {
@@ -144,8 +144,8 @@ export abstract class ChatPaneCatalog extends ChatPaneSharing {
             senderLabel: item.sender?.label ?? t("sessionsView.user"),
             ...(item.sender
               ? {
-                  __aurotrone: {
-                    ...asOptionalRecord(message["__aurotrone"]),
+                  __max: {
+                    ...asOptionalRecord(message["__max"]),
                     senderIdentity: item.sender.identity,
                     senderId: item.sender.identity.id,
                     senderName: item.sender.label,

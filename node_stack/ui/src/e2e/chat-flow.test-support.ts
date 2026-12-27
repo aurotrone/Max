@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
 import { createRequireRecord } from "../../../test/helpers/record.js";
@@ -21,7 +21,7 @@ export {
 
 export const openAiAuthor = { provider: "openai", model: "gpt-4.1" } as const;
 
-export const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+export const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 export async function newChatPage(
   suite: ReturnType<typeof createControlUiE2eSuite>,
@@ -100,7 +100,7 @@ export function createChatFlowE2eSuite(
     name: "Control UI mocked Gateway E2E",
     trackBrowserContexts: true,
     unavailableMessage: (executablePath) =>
-      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to a compatible browser, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to a compatible browser, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
   });
 }
 
@@ -229,7 +229,7 @@ export async function captureSessionAccessibilityProof(
     return;
   }
   const proofPath = path.join(owner.artifactDir, "session-accessibility", name);
-  const sidebar = page.locator("aurotrone-app-sidebar");
+  const sidebar = page.locator("max-app-sidebar");
   await page.screenshot({
     fullPage: true,
     path: `${proofPath}.png`,
@@ -295,7 +295,7 @@ export async function readOutboxPayloadAttachments(page: Page, key: string) {
           once: true,
         });
       });
-    const database = await result(indexedDB.open("aurotrone-control-ui"), "IDB open failed");
+    const database = await result(indexedDB.open("max-control-ui"), "IDB open failed");
     try {
       const payload = await result<StoredPayload | undefined>(
         database.transaction("outboxPayloads").objectStore("outboxPayloads").get(payloadKey),

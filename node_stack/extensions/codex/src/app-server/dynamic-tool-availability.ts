@@ -2,8 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import {
   finalizeAgentToolAvailability,
   type AnyAgentTool,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { readToolExecutionRefusal } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { readToolExecutionRefusal } from "max/plugin-sdk/agent-harness-tool-runtime";
 import {
   projectCodexDynamicTools,
   type CodexDynamicToolSchemaQuarantine,

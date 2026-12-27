@@ -1,34 +1,34 @@
 ---
-summary: "CLI reference for `aurotrone proxy`, including operator-managed proxy validation and the local debug proxy capture inspector"
+summary: "CLI reference for `max proxy`, including operator-managed proxy validation and the local debug proxy capture inspector"
 read_when:
   - You need to validate operator-managed proxy routing before deployment
-  - You need to capture Aurotrone transport traffic locally for debugging
+  - You need to capture Max transport traffic locally for debugging
   - You want to inspect debug proxy sessions, blobs, or built-in query presets
 title: "Proxy"
 ---
 
-# `aurotrone proxy`
+# `max proxy`
 
 Validate operator-managed proxy routing, or run the local explicit debug proxy and inspect captured traffic.
 
 ```bash
-aurotrone proxy validate [--json] [--proxy-url <url>] [--proxy-ca-file <path>] [--allowed-url <url>] [--denied-url <url>] [--apns-reachable] [--apns-authority <url>] [--timeout-ms <ms>]
-aurotrone proxy start [--host <host>] [--port <port>]
-aurotrone proxy run [--host <host>] [--port <port>] -- <cmd...>
-aurotrone proxy coverage [--json]
-aurotrone proxy sessions [--limit <count>] [--json]
-aurotrone proxy query --preset <name> [--session <id>] [--json]
-aurotrone proxy blob --id <blobId>
-aurotrone proxy purge
+max proxy validate [--json] [--proxy-url <url>] [--proxy-ca-file <path>] [--allowed-url <url>] [--denied-url <url>] [--apns-reachable] [--apns-authority <url>] [--timeout-ms <ms>]
+max proxy start [--host <host>] [--port <port>]
+max proxy run [--host <host>] [--port <port>] -- <cmd...>
+max proxy coverage [--json]
+max proxy sessions [--limit <count>] [--json]
+max proxy query --preset <name> [--session <id>] [--json]
+max proxy blob --id <blobId>
+max proxy purge
 ```
 
 `validate` preflights an operator-managed forward proxy. The rest are debugging tools for transport-level investigation: start a local capturing proxy, run a child command through it, list capture sessions, query traffic patterns, read captured blobs, and purge local capture data.
 
 ## Validate
 
-Checks the effective operator-managed proxy URL from `--proxy-url`, config (`proxy.proxyUrl`), or `AUROTRONE_PROXY_URL`, in that precedence order. Reports a config problem if no proxy is enabled and configured. Pass `--proxy-url` for a one-off preflight without touching config.
+Checks the effective operator-managed proxy URL from `--proxy-url`, config (`proxy.proxyUrl`), or `MAX_PROXY_URL`, in that precedence order. Reports a config problem if no proxy is enabled and configured. Pass `--proxy-url` for a one-off preflight without touching config.
 
-Managed proxy URLs use `http://` for a plain forward-proxy listener, or `https://` when Aurotrone must open TLS to the proxy endpoint itself before sending proxy requests. Use `--proxy-ca-file` to trust a private CA for that TLS connection.
+Managed proxy URLs use `http://` for a plain forward-proxy listener, or `https://` when Max must open TLS to the proxy endpoint itself before sending proxy requests. Use `--proxy-ca-file` to trust a private CA for that TLS connection.
 
 By default it runs:
 
@@ -60,11 +60,11 @@ See [Network Proxy](/security/network-proxy) for deployment guidance and denial 
 
 `start` launches a local capturing proxy and prints its URL, CA cert path, and capture DB path. Stop it with Ctrl+C. Defaults to binding `127.0.0.1` unless `--host` is set.
 
-`run` starts a local debug proxy, then runs `<cmd...>` (after `--`) with the proxy env applied, under its own capture session. An Aurotrone child forwards instrumented HTTPS and WebSocket payloads to the parent through an ephemeral, session-bound capture token in its debug endpoint URL. Normal HTTP proxy variables and stored capture URLs remain credential-free. The parent remains the only persistence client; the child does not open a capture database. The private capture endpoint cannot read or purge captures and closes with the proxy. For child commands that mutate other Aurotrone state, run the Gateway first so those commands can route their writes. Offline capture retains exclusive parent ownership until the child exits.
+`run` starts a local debug proxy, then runs `<cmd...>` (after `--`) with the proxy env applied, under its own capture session. An Max child forwards instrumented HTTPS and WebSocket payloads to the parent through an ephemeral, session-bound capture token in its debug endpoint URL. Normal HTTP proxy variables and stored capture URLs remain credential-free. The parent remains the only persistence client; the child does not open a capture database. The private capture endpoint cannot read or purge captures and closes with the proxy. For child commands that mutate other Max state, run the Gateway first so those commands can route their writes. Offline capture retains exclusive parent ownership until the child exits.
 
 For guarded model HTTPS requests under the loopback wrapper, the child keeps normal provider routing and sends the redacted capture to the parent separately. The loopback capture listener is not trusted as an upstream proxy for those requests. Managed proxy routing is unchanged.
 
-When Aurotrone captures an HTTP exchange, it masks values from sensitive request headers in saved headers, bodies, paths, metadata, and errors. This includes content types stored with events and blobs. The standalone proxy applies the same request-scoped masking to its saved headers, paths, errors, and body previews. The upstream server and client receive the original traffic. Existing captures are not rewritten.
+When Max captures an HTTP exchange, it masks values from sensitive request headers in saved headers, bodies, paths, metadata, and errors. This includes content types stored with events and blobs. The standalone proxy applies the same request-scoped masking to its saved headers, paths, errors, and body previews. The upstream server and client receive the original traffic. Existing captures are not rewritten.
 
 If `run` has no command after `--`, or `blob` cannot find the requested id,
 the CLI prints the specific reason on stderr and exits with status `1`.
@@ -79,7 +79,7 @@ must await capture finalization and release their async store leases. Direct
 database maintenance close invalidates capture admission and is not a substitute
 for that cleanup; the synchronous finalizer cannot drain async capture work.
 
-The debug proxy's direct upstream forwarding opens upstream sockets for diagnostics. When Aurotrone managed proxy mode is active, direct forwarding for proxy requests and CONNECT tunnels is disabled by default. Set `AUROTRONE_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY=1` only for approved local diagnostics.
+The debug proxy's direct upstream forwarding opens upstream sockets for diagnostics. When Max managed proxy mode is active, direct forwarding for proxy requests and CONNECT tunnels is disabled by default. Set `MAX_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY=1` only for approved local diagnostics.
 
 `coverage` prints a JSON report (`summary` + per-transport `entries`) of which transports are captured, proxy-only, or uncovered.
 

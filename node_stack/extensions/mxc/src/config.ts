@@ -1,10 +1,10 @@
 import { posix, win32 } from "node:path";
-import { buildPluginConfigSchema, type AurotronePluginConfigSchema } from "aurotrone/plugin-sdk/core";
+import { buildPluginConfigSchema, type MaxPluginConfigSchema } from "max/plugin-sdk/core";
 import {
   formatPluginConfigIssue,
   mapPluginConfigIssues,
-} from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_SECONDS } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_SECONDS } from "max/plugin-sdk/number-runtime";
 import { z } from "zod";
 
 const MXC_CONTAINMENTS = ["process", "processcontainer"] as const;
@@ -80,7 +80,7 @@ const MxcPluginConfigSchema = z.strictObject({
     .optional(),
 });
 
-export function createMxcPluginConfigSchema(): AurotronePluginConfigSchema {
+export function createMxcPluginConfigSchema(): MaxPluginConfigSchema {
   return buildPluginConfigSchema(MxcPluginConfigSchema, {
     safeParse(value) {
       if (value === undefined) {

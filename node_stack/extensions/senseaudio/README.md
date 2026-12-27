@@ -2,7 +2,7 @@
 
 Turn incoming audio and voice notes into text using SenseAudio. The plugin sends
 recorded audio to SenseAudio's transcription service and returns the transcript
-to Aurotrone's conversation pipeline.
+to Max's conversation pipeline.
 
 ## Get started
 
@@ -16,5 +16,5 @@ Model and language options belong to the audio model configuration.
 This is batch transcription; the plugin does not provide realtime transcription
 or spoken output.
 
-See the [SenseAudio guide](https://docs.aurotrone.ai/providers/senseaudio) for a
+See the [SenseAudio guide](https://docs.max.ai/providers/senseaudio) for a
 complete configuration example.

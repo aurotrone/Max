@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import type { CyberAccessProgram } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { publishSessionPatchAccessProgramNotice } from "./sessions-access-program-notice.js";
 
 const mocks = vi.hoisted(() => ({
@@ -21,11 +21,11 @@ vi.mock("../../config/sessions/transcript-lease.js", () => ({
   acquireTranscriptLease: mocks.acquireLease,
 }));
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     defaults: {
       model: "openai/fixture",
-      models: { "openai/fixture": { agentRuntime: { id: "aurotrone" } } },
+      models: { "openai/fixture": { agentRuntime: { id: "max" } } },
     },
   },
 };
@@ -61,7 +61,7 @@ function catalog(programs: CyberAccessProgram[] | undefined): ModelsListResult {
         id: "fixture",
         name: "Fixture",
         provider: "openai",
-        agentRuntime: { id: "aurotrone", source: "implicit" },
+        agentRuntime: { id: "max", source: "implicit" },
         ...(programs ? { availableAccessPrograms: { cyber: programs } } : {}),
       },
     ],

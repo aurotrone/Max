@@ -7,7 +7,7 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/pr
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createContextEngineLogicalTurnLease } from "../agents/harness/context-engine-logical-turn.js";
 import { ensureCliPluginRegistryLoaded } from "../cli/plugin-registry-loader.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { settleWithCleanup, throwCollectedErrors } from "../infra/error-graph-internal.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
@@ -17,7 +17,7 @@ import {
 import * as pluginStateWorker from "../plugin-state/plugin-state-worker-client.js";
 import type { ContextEngineQuarantineRecord } from "../plugin-state/runtime-health-records.js";
 import { createRuntimeHealthRecordEnvelope } from "../plugin-state/runtime-health-store.js";
-import { loadAurotronePlugins } from "../plugins/loader-runtime-load.js";
+import { loadMaxPlugins } from "../plugins/loader-runtime-load.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -38,7 +38,7 @@ import { setPluginEnabledInConfig } from "../plugins/toggle-config.js";
 import { AsyncWorkScope, getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.js";
 import { getProcessStartTime } from "../shared/pid-alive.js";
 import { seedNativeVersionZeroState } from "../state/native-version-zero.test-support.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { LegacyContextEngine } from "./legacy.js";
 import { registerLegacyContextEngine } from "./legacy.registration.js";
@@ -80,7 +80,7 @@ describe("selection", () => {
   const legacySelection = { id: "legacy", owner: undefined, failure: undefined };
 
   beforeEach(async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("context-engine-selection-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("context-engine-selection-"));
     await resetContextEngineRuntimeQuarantineForTests();
   });
   afterEach(async () => {
@@ -101,7 +101,7 @@ describe("selection", () => {
     return { registry, factory };
   }
 
-  async function resolve(path: "standalone" | "logical-turn", config: AurotroneConfig) {
+  async function resolve(path: "standalone" | "logical-turn", config: MaxConfig) {
     const turn =
       path === "logical-turn" ? await resolveLogicalTurnContextEngines(config) : undefined;
     const engine = turn?.configured.engine ?? (await resolveContextEngine(config));
@@ -128,7 +128,7 @@ describe("selection", () => {
         entered.resolve();
         await baseline.promise;
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: {
           enabled: mode !== "disabled",
           entries: mode === "owner-disabled" ? { [engineId]: { enabled: false } } : undefined,
@@ -471,7 +471,7 @@ describe("foreground admission", () => {
 
 describe("quarantine health", () => {
   async function withLiveSiblingProcess<T>(fn: (pid: number) => Promise<T>): Promise<T> {
-    return await withStateDirEnv("aurotrone-context-engine-sibling-", async () => {
+    return await withStateDirEnv("max-context-engine-sibling-", async () => {
       const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30_000)"], {
         stdio: "ignore",
       });
@@ -518,12 +518,12 @@ describe("quarantine health", () => {
     expect(await listPersisted()).toEqual([]);
     expect(read).toHaveBeenCalledOnce();
     expect(warning).toHaveBeenCalledExactlyOnceWith(
-      "[runtime-health] Persisted quarantine inventory is unavailable for runtime-quarantines; health warnings may be incomplete. Run aurotrone doctor to inspect state storage.",
+      "[runtime-health] Persisted quarantine inventory is unavailable for runtime-quarantines; health warnings may be incomplete. Run max doctor to inspect state storage.",
     );
   });
 
   it("invalidates empty health receipts after worker and native registrations", async () => {
-    await withStateDirEnv("aurotrone-context-engine-health-receipt-", async () => {
+    await withStateDirEnv("max-context-engine-health-receipt-", async () => {
       await recordPersisted(makeQuarantine({ engineId: "other" }));
       await clearPersisted("lossless-auro", process.pid);
       const write = recordPersisted(makeQuarantine());
@@ -541,7 +541,7 @@ describe("quarantine health", () => {
   it.each(["absent", "native-only"])(
     "does not create or adopt %s state during health cleanup",
     async (mode) => {
-      await withStateDirEnv("aurotrone-context-engine-quarantine-", async ({ stateDir }) => {
+      await withStateDirEnv("max-context-engine-quarantine-", async ({ stateDir }) => {
         if (mode === "absent") {
           expect(readdirSync(stateDir)).toEqual([]);
           await clearPersisted(undefined, process.pid);
@@ -549,7 +549,7 @@ describe("quarantine health", () => {
           return;
         }
         const { DatabaseSync } = requireNodeSqlite();
-        const databasePath = resolveAurotroneStateSqlitePath();
+        const databasePath = resolveMaxStateSqlitePath();
         expect(databasePath.startsWith(`${stateDir}${nodePath.sep}`)).toBe(true);
         mkdirSync(nodePath.dirname(databasePath), { recursive: true });
         const schemaSql = "SELECT type, name, sql FROM sqlite_schema ORDER BY type, name";
@@ -569,7 +569,7 @@ describe("quarantine health", () => {
   it.each([false, true])(
     "keeps accepted registration when its health cleanup is superseded (%s)",
     async (superseded) => {
-      await withStateDirEnv("aurotrone-context-engine-registration-", async () => {
+      await withStateDirEnv("max-context-engine-registration-", async () => {
         const previous = captureRegistry();
         const registry = previous.activeRegistry ?? createEmptyPluginRegistry();
         if (!previous.activeRegistry) {
@@ -681,7 +681,7 @@ describe("quarantine health", () => {
     "publication throws",
     "cached publication throws",
   ] as const)("joins worker-backed activation health cleanup (%s)", async (mode) => {
-    await withStateDirEnv("aurotrone-activation-quarantine-", async () => {
+    await withStateDirEnv("max-activation-quarantine-", async () => {
       useNoBundledPlugins();
       const previous = captureRegistry();
       const engineId = "activation-health";
@@ -721,7 +721,7 @@ describe("quarantine health", () => {
       const load = () => {
         if (mode === "sync" || mode === "sync superseded") {
           const work = new AsyncWorkScope();
-          work.run(() => loadAurotronePlugins({ config }));
+          work.run(() => loadMaxPlugins({ config }));
           return work.drain();
         }
         return ensureCliPluginRegistryLoaded({ scope: "all", config });

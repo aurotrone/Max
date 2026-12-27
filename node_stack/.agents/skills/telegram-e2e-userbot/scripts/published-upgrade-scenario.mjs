@@ -33,7 +33,7 @@ export async function drivePublishedUpgrade(args, source, credential) {
   const candidateHead = candidate.buildInfo.commit;
   const mockPath = join(source, "scripts/e2e/mock-openai-server.mjs");
   requireFact(
-    realpathSync(join(prefix, "bin/aurotrone")) === join(packageRoot, "aurotrone.mjs"),
+    realpathSync(join(prefix, "bin/max")) === join(packageRoot, "max.mjs"),
     "OWNED_INSTALLED_PREFIX_REQUIRED",
   );
   const beforeBuild = json(join(packageRoot, "dist/build-info.json"));
@@ -91,7 +91,7 @@ export async function drivePublishedUpgrade(args, source, credential) {
   });
   const gatewayEnv = {
     ...harness.createGatewayEnvironment({ configPath: temp.configPath, stateDir: temp.stateDir }),
-    AUROTRONE_PROFILE: profile,
+    MAX_PROFILE: profile,
   };
   const commandEnv = harness.createScenarioCommandEnvironment({
     gatewayEnv,
@@ -305,11 +305,11 @@ export async function drivePublishedUpgrade(args, source, credential) {
       npm_config_globalconfig: join(home, "global-npmrc"),
       NODE_COMPILE_CACHE: own("compile-cache"),
       COREPACK_HOME: own("corepack"),
-      AUROTRONE_STATE_DIR: temp.stateDir,
-      AUROTRONE_CONFIG_PATH: temp.configPath,
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_LOG_LEVEL: "silent",
-      OPENAI_API_KEY: "aurotrone-e2e-mock-key",
+      MAX_STATE_DIR: temp.stateDir,
+      MAX_CONFIG_PATH: temp.configPath,
+      MAX_PROFILE: profile,
+      MAX_LOG_LEVEL: "silent",
+      OPENAI_API_KEY: "max-e2e-mock-key",
       CI: "1",
       NO_COLOR: "1",
       LANG: "en_US.UTF-8",
@@ -331,7 +331,7 @@ export async function drivePublishedUpgrade(args, source, credential) {
       "--json",
     ];
     save(join(proof, "updater-command.json"), {
-      command: [join(prefix, "bin/aurotrone"), ...argv],
+      command: [join(prefix, "bin/max"), ...argv],
       cwd: home,
       stateDir: temp.stateDir,
       configPath: temp.configPath,
@@ -344,7 +344,7 @@ export async function drivePublishedUpgrade(args, source, credential) {
     let outcome;
     try {
       outcome = await joinedCommand(
-        child(join(prefix, "bin/aurotrone"), argv, env, home, "updater"),
+        child(join(prefix, "bin/max"), argv, env, home, "updater"),
         900000,
       );
     } catch (error) {
@@ -383,8 +383,8 @@ export async function drivePublishedUpgrade(args, source, credential) {
         ? sha(join(packageRoot, "dist/entry.js"))
         : null,
       candidateSha256,
-      lifecyclePendingAbsent: !existsSync(join(packageRoot, ".aurotrone-lifecycle-pending")),
-      legacyInstallGuardAbsent: !existsSync(join(packageRoot, "dist/aurotrone-install-guard")),
+      lifecyclePendingAbsent: !existsSync(join(packageRoot, ".max-lifecycle-pending")),
+      legacyInstallGuardAbsent: !existsSync(join(packageRoot, "dist/max-install-guard")),
     };
     save(join(proof, "updater-readback.json"), result);
     requireFact(
@@ -393,7 +393,7 @@ export async function drivePublishedUpgrade(args, source, credential) {
         result.afterBuild.buildId !== beforeBuild.buildId &&
         result.lifecyclePendingAbsent &&
         result.legacyInstallGuardAbsent &&
-        realpathSync(join(prefix, "bin/aurotrone")) === join(packageRoot, "aurotrone.mjs"),
+        realpathSync(join(prefix, "bin/max")) === join(packageRoot, "max.mjs"),
       "PUBLISHED_UPDATER_FAILED_OR_UNSETTLED",
     );
     save(join(proof, "runtime-candidate.json"), installedIdentity(candidate));

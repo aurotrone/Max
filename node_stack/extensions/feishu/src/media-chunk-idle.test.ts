@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { captureEnv, withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { captureEnv, withServer } from "max/plugin-sdk/test-env";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { saveMediaStreamWithIdleTimeout } from "./media-chunk-idle.js";
 
@@ -19,9 +19,9 @@ describe("saveMediaStreamWithIdleTimeout", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeAll(async () => {
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-feishu-idle-"));
-    envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-feishu-idle-"));
+    envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    process.env.MAX_STATE_DIR = stateDir;
   });
 
   afterAll(async () => {

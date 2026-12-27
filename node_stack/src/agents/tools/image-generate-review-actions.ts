@@ -15,7 +15,7 @@ import { SESSION_DELIVERY_QUEUE_NAME } from "../../infra/session-delivery-queue.
 import { resolveGeneratedMediaMaxBytes } from "../../media/configured-max-bytes.js";
 import { saveMediaBuffer } from "../../media/store.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   findMediaGenerationOperation,
   retainMediaGenerationProducedOutput,
@@ -50,7 +50,7 @@ export async function createImageGenerateReviewActionResult(params: {
     throw new ToolInputError("taskId is required for an exact-task delivery decision.");
   }
   const cfg = getRuntimeConfig();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const agentId = params.agentId ?? resolveAgentIdFromSessionKey(sessionKey);
   const requesterKey = resolveRequesterStoreKey(
     cfg,
@@ -104,7 +104,7 @@ export async function createImageGenerateReviewActionResult(params: {
       return false;
     }
     const receipt = await inspectDeliveryQueueReceipt(SESSION_DELIVERY_QUEUE_NAME, queueId, false, {
-      stateDir: context.environment.AUROTRONE_STATE_DIR,
+      stateDir: context.environment.MAX_STATE_DIR,
       workerContext: context,
     });
     assertCurrent();

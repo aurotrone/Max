@@ -5,7 +5,7 @@ description: "How fs-safe loads its platform-specific native filesystem primitiv
 
 # Native helper policy
 
-`@aurotrone/fs-safe` declares exact-version optional packages for Linux
+`@max/fs-safe` declares exact-version optional packages for Linux
 x64/arm64 (glibc or musl), macOS x64/arm64, Windows x64/arm64, and FreeBSD x64/arm64.
 The FreeBSD 14.4+ bindings expose the [qualified subset](native.md#freebsd-14-4-and-newer).
 Package-manager
@@ -14,14 +14,14 @@ that package lazily, without runtime downloads, postinstall scripts, or a
 consumer Rust build.
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative } from "@max/fs-safe/config";
 
 configureFsSafeNative({ mode: "auto" });    // default
 configureFsSafeNative({ mode: "off" });     // disable the addon; reject native-only operations
 configureFsSafeNative({ mode: "require" }); // fail closed when the binding is unavailable
 ```
 
-The equivalent environment variables are `FS_SAFE_NATIVE_MODE` and `AUROTRONE_FS_SAFE_NATIVE_MODE`. Accepted values are `auto`, `off`, `require`, `true`, `false`, `on`, `never`, `required`, `1`, and `0`.
+The equivalent environment variables are `FS_SAFE_NATIVE_MODE` and `MAX_FS_SAFE_NATIVE_MODE`. Accepted values are `auto`, `off`, `require`, `true`, `false`, `on`, `never`, `required`, `1`, and `0`.
 
 ## Modes
 
@@ -55,12 +55,12 @@ Configure the mode once during startup. Loading is lazy and cached; changing fro
 ## Runtime health checks
 
 `getFsSafeNativeStatus(options?: { probe?: boolean }): Promise<FsSafeNativeStatus>` is
-exported from `@aurotrone/fs-safe/config` and the main entry point. It reports the
+exported from `@max/fs-safe/config` and the main entry point. It reports the
 loader state without parsing warnings, on every supported runtime. A doctor can
 explicitly probe without changing the configured mode or mutating the filesystem:
 
 ```ts
-import { getFsSafeNativeStatus } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeStatus } from "@max/fs-safe/config";
 
 const status = await getFsSafeNativeStatus({ probe: true });
 console.log(status.loaded ? "Native helper active" : `Native helper: ${status.reason}`);
@@ -103,7 +103,7 @@ operations, do not currently emit this warning.
 | Reason | Next step |
 |---|---|
 | `package-missing` | Reinstall with optional dependencies included: npm `--include=optional`, or pnpm without `--no-optional` / `optional=false`. Check that the lockfile and registry mirror include the named package at the exact version. Install for the deployed Node architecture and Linux libc. |
-| `disabled` | The warning names the effective source: programmatic configuration, `FS_SAFE_NATIVE_MODE`, or `AUROTRONE_FS_SAFE_NATIVE_MODE`. If native loading is intended, set that source to `auto` or `require`. Programmatic configuration takes precedence, then `FS_SAFE_NATIVE_MODE`, then `AUROTRONE_FS_SAFE_NATIVE_MODE`. Keep intentional `off` settings for isolated runtimes. |
+| `disabled` | The warning names the effective source: programmatic configuration, `FS_SAFE_NATIVE_MODE`, or `MAX_FS_SAFE_NATIVE_MODE`. If native loading is intended, set that source to `auto` or `require`. Programmatic configuration takes precedence, then `FS_SAFE_NATIVE_MODE`, then `MAX_FS_SAFE_NATIVE_MODE`. Keep intentional `off` settings for isolated runtimes. |
 | `unsupported-target` | Portable mode is expected on this platform/architecture/libc target; no matching native package is published. Native-only operations remain unavailable. |
 | `load-failed` | Check Node architecture, Linux libc compatibility, and OS code-integrity policy. A missing dependency inside an installed platform package is also a load failure. Reinstalling identical bytes may not help; resolve compatibility or approved signing/policy requirements without disabling security controls. |
 | `capability-missing` | Use matching fs-safe and platform-package versions. A loaded binding may intentionally provide a platform-specific subset; see the [FreeBSD capabilities](native.md#freebsd-14-4-and-newer). |
@@ -181,7 +181,7 @@ is authoritative for operation and platform guarantees.
 ## Migration from the Python helper
 
 The Python configuration bridge was intentionally removed in 0.23.0. A remaining
-`FS_SAFE_PYTHON_MODE` or `AUROTRONE_FS_SAFE_PYTHON_MODE` now raises a migration
+`FS_SAFE_PYTHON_MODE` or `MAX_FS_SAFE_PYTHON_MODE` now raises a migration
 error when no explicit native policy is selected; it never silently selects `auto`.
 Replace either variable with its corresponding `NATIVE_MODE` name and preserve
 the value (`require` → `require`, `off` → `off`, `auto` → `auto`), or call

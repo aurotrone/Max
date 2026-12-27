@@ -34,7 +34,7 @@ type PreparedPluginAliases = {
 
 type PluginSdkHostFacts = {
   packageJson?: PluginSdkPackageJson | null;
-  nativePackage?: { name?: string; hasAurotroneBin: boolean } | null;
+  nativePackage?: { name?: string; hasMaxBin: boolean } | null;
   trustedRoot?: boolean;
   exportedSubpaths?: string[] | null;
   privateSubpaths?: string[];

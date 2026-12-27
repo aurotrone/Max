@@ -1,8 +1,8 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import pLimit from "p-limit";
 import type {
   ModelChoice,
@@ -68,7 +68,7 @@ function toSessionCatalogEntry(
     contextTokens: runtime.contextTokens,
     contextWindows: runtime.contextWindows,
     contextWindowDefault: runtime.contextWindowDefault,
-    ...(runtime.agentRuntime && !["auto", "aurotrone"].includes(runtime.agentRuntime.id)
+    ...(runtime.agentRuntime && !["auto", "max"].includes(runtime.agentRuntime.id)
       ? { nativeRuntime: runtime.agentRuntime.id }
       : {}),
   };
@@ -487,7 +487,7 @@ export async function sessionsCommand(
     if (!opts.json) {
       const modelProvider = modelRef.provider;
       const id = normalizeOptionalLowercaseString(agentRuntime.id);
-      const resolvedHarness = id && id !== "aurotrone" && id !== "auto" ? id : undefined;
+      const resolvedHarness = id && id !== "max" && id !== "auto" ? id : undefined;
       runtimeLabel = resolveAgentRuntimeLabel({
         config: cfg,
         sessionEntry: entry,

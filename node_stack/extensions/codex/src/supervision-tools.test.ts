@@ -1,8 +1,8 @@
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   replaceRuntimeAuthProfileStoreSnapshots,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import * as providerAuth from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/agent-runtime";
+import * as providerAuth from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexAuthProfileSelection } from "./app-server/auth-profile-selection.js";
 import { resolveCodexSupervisionAppServerRuntimeOptions } from "./app-server/config-runtime.js";
@@ -33,7 +33,7 @@ function configuredTools(supervision: unknown, options: Omit<TestOptions, "getPl
   return createTestSupervisionTools({ getPluginConfig: () => ({ supervision }), ...options });
 }
 
-const LEGACY_CODEX_SUPERVISOR_ENDPOINTS_ENV = "AUROTRONE_CODEX_SUPERVISOR_ENDPOINTS";
+const LEGACY_CODEX_SUPERVISOR_ENDPOINTS_ENV = "MAX_CODEX_SUPERVISOR_ENDPOINTS";
 
 const requestCodexAppServerJsonMock = vi.hoisted(() => vi.fn());
 

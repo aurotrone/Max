@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { GatewayClient } from "../src/gateway/client.js";
 import {
@@ -21,7 +21,7 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -129,17 +129,17 @@ it.skipIf(process.platform === "win32")(
     const base = restartResumeConfig(
       buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`),
     );
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "collector-restart",
       signal,
       config: {
         ...base,
         tools: { ...base.tools, swarm: true, allow: ["sessions_spawn", "agents_wait"] },
       },
-      env: { ...restartEnv, AUROTRONE_NO_RESPAWN: "1" },
+      env: { ...restartEnv, MAX_NO_RESPAWN: "1" },
     });
     const readRun = (runId: string) => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       try {

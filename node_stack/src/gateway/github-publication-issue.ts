@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type, type Static } from "typebox";
 import {
   GitHubPublicationBodySchema,
@@ -184,7 +184,7 @@ export async function postSessionGitHubProjectItem(
             admitted.requester.snapshot.actor.kind === "operator"
               ? admitted.requester.snapshot.actor.profileId
               : undefined,
-            admitted.requester.snapshot.aurotroneIdPrincipal,
+            admitted.requester.snapshot.maxIdPrincipal,
           ),
           { fresh: true },
         ))

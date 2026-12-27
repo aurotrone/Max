@@ -98,7 +98,7 @@ export async function auditLaunchdDefinition(
     issues.push({
       code: "launchd-env-file-argument",
       message:
-        "LaunchAgent environment-file argument is missing or invalid. Run aurotrone gateway install --force to repair the service.",
+        "LaunchAgent environment-file argument is missing or invalid. Run max gateway install --force to repair the service.",
       detail: sourcePath,
       level: "recommended",
     });
@@ -163,7 +163,7 @@ export async function auditLaunchdDefinition(
     StandardErrorPath: [legacyLogs.stderrPath, "/dev/null"],
   };
   const retiredTemplate =
-    installed.Label === resolveGatewayLaunchAgentLabel(env.AUROTRONE_PROFILE) &&
+    installed.Label === resolveGatewayLaunchAgentLabel(env.MAX_PROFILE) &&
     isInstallerServiceDescription(installed.Comment, env) &&
     isRetiredLaunchAgentCommand(installed.ProgramArguments, env) &&
     (installed.WorkingDirectory === undefined ||

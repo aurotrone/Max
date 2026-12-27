@@ -84,7 +84,7 @@ export function runCli(context, args, { timeoutMs = 120_000 } = {}) {
           const diagnostics = [stderr, stdout].filter(Boolean).join("\n");
           reject(
             new Error(
-              `Aurotrone ${args[0]} failed: ${diagnostics || error.code || "unknown error"}`,
+              `Max ${args[0]} failed: ${diagnostics || error.code || "unknown error"}`,
             ),
           );
           return;
@@ -119,7 +119,7 @@ export async function gatewayCall(context, method, params, { timeoutMs = 30_000 
 }
 
 export function databasePath(stateDir) {
-  return path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  return path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
 }
 
 function readDatabase(stateDir, read) {
@@ -153,7 +153,7 @@ export function assertColdTranscriptRows(stateDir, session) {
     session.rows.length,
     "archive must preserve the original event count",
   );
-  if (process.env.AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE === "legacy") {
+  if (process.env.MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE === "legacy") {
     const rows = readTranscriptRows(stateDir, session.sessionId);
     assert.deepEqual(rows, [], "legacy archival must remove hot event rows");
     return rows;
@@ -202,7 +202,7 @@ export async function waitForArchives(context, expectedIds) {
   const expected = JSON.stringify(expectedIds.toSorted((a, b) => a.localeCompare(b)));
   const deadline = Date.now() + 95_000;
   while (Date.now() < deadline) {
-    const archives = readColdArchives(context.env.AUROTRONE_STATE_DIR);
+    const archives = readColdArchives(context.env.MAX_STATE_DIR);
     if (JSON.stringify(archives.map((row) => row.session_id)) === expected) {
       const status = await gatewayCall(context, "sessions.storage.status", {});
       assert.equal(status.maintenance.lastError, null);

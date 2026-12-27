@@ -10,7 +10,7 @@ import { resolveIsConfigReadOnly, resolveStateDir } from "../config/paths.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-facts.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
 import type { ConfigFileSnapshot } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { throwIfDoctorStateMigrationRefused } from "../infra/state-migrations.messages.js";
 import type {
@@ -22,9 +22,9 @@ import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../plugins/installed-plugin-index-records.js";
 import { setActiveDegradedPlugins } from "../plugins/runtime-degraded-state.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
-import { ensureAurotroneStatePermissions } from "../state/aurotrone-state-db-permissions.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
+import { ensureMaxStatePermissions } from "../state/max-state-db-permissions.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../state/max-state-ownership-preflight.js";
 import {
   createConfigPreflightSnapshotReader,
   type ConfigPreflightSnapshotRead,
@@ -91,14 +91,14 @@ async function runDoctorConfigPreflightOperation(
     measureDoctorConfigPreflightStep(name, run, options.measure);
   if (stateMigrationsRequested) {
     await measurePreflightStep("state-write-admission", async () => {
-      const databasePath = resolveAurotroneStateSqlitePath(process.env);
-      await assertAurotroneStateWriteAllowedAtPath({
+      const databasePath = resolveMaxStateSqlitePath(process.env);
+      await assertMaxStateWriteAllowedAtPath({
         databasePath,
         env: process.env,
         recoverOrphanedSidecars: true,
       });
       if (existsSync(databasePath)) {
-        ensureAurotroneStatePermissions(databasePath, process.env);
+        ensureMaxStatePermissions(databasePath, process.env);
         closeSync(openSync(databasePath, "r+"));
       }
     });
@@ -106,8 +106,8 @@ async function runDoctorConfigPreflightOperation(
   await measurePreflightStep("stale-update-runs", () =>
     noteStaleUpdateRuns({ migrateState: stateMigrationsRequested }),
   );
-  let modelBillingRouteMigrationSource: AurotroneConfig | undefined;
-  let heartbeatMigrationSource: AurotroneConfig | undefined;
+  let modelBillingRouteMigrationSource: MaxConfig | undefined;
+  let heartbeatMigrationSource: MaxConfig | undefined;
   let heartbeatMigrationDeferred = false;
   let rehearsalCronMigrationDeferred = false;
   let cronStoreSelectionUnresolved = false;
@@ -166,12 +166,12 @@ async function runDoctorConfigPreflightOperation(
   const getSnapshotPreparation = (enabled: boolean) =>
     enabled &&
     resolveUpdateRehearsalRoot(process.env) &&
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1"
+    process.env.MAX_UPDATE_IN_PROGRESS === "1"
       ? prepareSnapshot
       : undefined;
   const planScopedConfigRepair = (
     configSnapshot: ConfigFileSnapshot,
-    modelMetadata?: { config: AurotroneConfig; changes: string[] },
+    modelMetadata?: { config: MaxConfig; changes: string[] },
   ) =>
     pluginMetadata.run(
       { config: configSnapshot.sourceConfig ?? configSnapshot.config ?? {} },
@@ -210,7 +210,7 @@ async function runDoctorConfigPreflightOperation(
     canPlanAutomaticConfigRepair(configSnapshot) &&
     !skipLegacyParentConfigWrite &&
     (options.repairPrefixedConfig === true ||
-      !isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)) &&
+      !isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)) &&
     !resolveIsConfigReadOnly(process.env) &&
     !resolveFutureConfigActionBlock({ action: "normalize legacy config", snapshot: configSnapshot })
       ? (prepared ?? planScopedConfigRepair(configSnapshot))
@@ -223,7 +223,7 @@ async function runDoctorConfigPreflightOperation(
         includePluginMetadata: options.preparePluginMetadataSnapshot === true,
         measure: options.measure,
         observe: options.observe,
-        skipPluginValidation: isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS),
+        skipPluginValidation: isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS),
         prepareSnapshot: getSnapshotPreparation(options.doctorOnlyStateMigrations === true),
         ...(await pluginMigrations.snapshotOptions()),
       }),
@@ -315,7 +315,7 @@ async function runDoctorConfigPreflightOperation(
         );
         const warning = rehearsalCronMigrationDeferred
           ? "Update rehearsal: cron and heartbeat data migration is deferred because the source cron partition is unknown. Only the disposable config is projected for validation; original state and config are unchanged."
-          : "Run aurotrone doctor --fix interactively to select the cron partition and migrate heartbeat settings. The original config was retained.";
+          : "Run max doctor --fix interactively to select the cron partition and migrate heartbeat settings. The original config was retained.";
         preflightWarnings.push(warning);
         note(warning, "Doctor warning");
       }
@@ -341,11 +341,11 @@ async function runDoctorConfigPreflightOperation(
       const { SessionStoreMigrationRequiredError } =
         await import("../config/sessions/migration-required.js");
       throw new SessionStoreMigrationRequiredError(
-        `Found ${entryState.found} session rows with legacy entry state. Run aurotrone doctor --fix before further session inspection; no rows were changed.`,
+        `Found ${entryState.found} session rows with legacy entry state. Run max doctor --fix before further session inspection; no rows were changed.`,
       );
     }
   }
-  let postConvergenceStateConfig: AurotroneConfig | undefined;
+  let postConvergenceStateConfig: MaxConfig | undefined;
   if (stateDirMigrations) {
     const convergence = await runDoctorPluginConvergence({
       cfg: automaticConfigRepair?.config ?? baseConfig,
@@ -384,14 +384,14 @@ async function runDoctorConfigPreflightOperation(
       const { detectLegacyExecApprovals, migrateLegacyExecApprovals } =
         await import("../infra/state-migrations.exec-approvals.js");
       const {
-        getActiveAurotroneStateDatabaseReadSnapshotAsync,
-        withAurotroneStateDatabaseReadSnapshot,
-      } = await import("../state/aurotrone-state-db-readonly.js");
+        getActiveMaxStateDatabaseReadSnapshotAsync,
+        withMaxStateDatabaseReadSnapshot,
+      } = await import("../state/max-state-db-readonly.js");
       const stateDir = resolveStateDir(process.env);
       noteDoctorStateMigrationResult(
         await measurePreflightStep("exec-approvals-migration", async () => {
-          const detected = await withAurotroneStateDatabaseReadSnapshot(async () => {
-            await getActiveAurotroneStateDatabaseReadSnapshotAsync();
+          const detected = await withMaxStateDatabaseReadSnapshot(async () => {
+            await getActiveMaxStateDatabaseReadSnapshotAsync();
             return detectLegacyExecApprovals({ stateDir, doctorOnlyStateMigrations: true });
           });
           return migrateLegacyExecApprovals({
@@ -585,7 +585,7 @@ async function runDoctorConfigPreflightOperation(
       ),
     );
     note(
-      `Migrated legacy config keys in the active aurotrone.json:\n${automaticConfigRepair.changes.map((entry) => `- ${entry}`).join("\n")}`,
+      `Migrated legacy config keys in the active max.json:\n${automaticConfigRepair.changes.map((entry) => `- ${entry}`).join("\n")}`,
       "Doctor changes",
     );
     configSnapshotRead = await readConfigSnapshotForPreflight(false);

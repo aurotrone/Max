@@ -1,6 +1,6 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { resolveChannelDmAllowFrom } from "../../../channels/plugins/dm-access.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   getDoctorChannelCapabilities,
   resolveDoctorChannelAccountIds,
@@ -33,7 +33,7 @@ function isActiveAccount(value: unknown): value is DoctorAccountRecord {
 }
 
 export async function scanEmptyAllowlistPolicyWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: ScanEmptyAllowlistPolicyWarningsParams,
 ): Promise<string[]> {
   const channels = cfg.channels;

@@ -56,7 +56,7 @@ it.each<ProjectionCase>([
       [42, "  ", {}],
     ] as const
   ).map(([responseId, runId, expected]) =>
-    messageFacts({ ...assistant, responseId, __aurotrone: { runId } }, expected),
+    messageFacts({ ...assistant, responseId, __max: { runId } }, expected),
   ),
   messageFacts({
     role: "toolResult",
@@ -65,7 +65,7 @@ it.each<ProjectionCase>([
     toolName: "read",
     isError: false,
     responseId: "response",
-    __aurotrone: { runId: "run" },
+    __max: { runId: "run" },
   }),
   ...[undefined, "side", { mode: "side" }].flatMap((appendMode): ProjectionCase[] => {
     const entry = {

@@ -4,8 +4,8 @@ FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-RUN --mount=type=cache,id=aurotrone-cleanup-smoke-apt-cache,target=/var/cache/apt,sharing=locked \
-  --mount=type=cache,id=aurotrone-cleanup-smoke-apt-lists,target=/var/lib/apt,sharing=locked \
+RUN --mount=type=cache,id=max-cleanup-smoke-apt-cache,target=/var/cache/apt,sharing=locked \
+  --mount=type=cache,id=max-cleanup-smoke-apt-lists,target=/var/lib/apt,sharing=locked \
   apt-get update \
   && apt-get install -y --no-install-recommends \
     bash \
@@ -14,7 +14,7 @@ RUN --mount=type=cache,id=aurotrone-cleanup-smoke-apt-cache,target=/var/cache/ap
 
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-COPY aurotrone.mjs ./
+COPY max.mjs ./
 COPY node-version.mjs ./
 COPY node-sqlite.mjs ./
 COPY node-sqlite-capabilities.mjs runtime-process-bootstrap.generated.mjs runtime-process-scripts.generated.mjs ./
@@ -36,14 +36,14 @@ COPY scripts/lib/javascript-statements.mjs ./scripts/lib/javascript-statements.m
 COPY scripts/lib/package-lifecycle-marker.mjs ./scripts/lib/package-lifecycle-marker.mjs
 COPY scripts/lib/fs-safe-prebuild.mjs ./scripts/lib/fs-safe-prebuild.mjs
 COPY scripts/lib/fs-safe-npm-cli-preload.generated.mjs scripts/lib/fs-safe-npm-cli-protocol.mjs ./scripts/lib/
-RUN --mount=type=cache,id=aurotrone-pnpm-store,target=/root/.local/share/pnpm/store,sharing=locked \
+RUN --mount=type=cache,id=max-pnpm-store,target=/root/.local/share/pnpm/store,sharing=locked \
   corepack enable \
-  && if ! pnpm install --frozen-lockfile >/tmp/aurotrone-cleanup-pnpm-install.log 2>&1; then \
-    cat /tmp/aurotrone-cleanup-pnpm-install.log; \
+  && if ! pnpm install --frozen-lockfile >/tmp/max-cleanup-pnpm-install.log 2>&1; then \
+    cat /tmp/max-cleanup-pnpm-install.log; \
     exit 1; \
   fi
 
 COPY . .
-COPY --chmod=755 scripts/docker/cleanup-smoke/run.sh /usr/local/bin/aurotrone-cleanup-smoke
+COPY --chmod=755 scripts/docker/cleanup-smoke/run.sh /usr/local/bin/max-cleanup-smoke
 
-ENTRYPOINT ["/usr/local/bin/aurotrone-cleanup-smoke"]
+ENTRYPOINT ["/usr/local/bin/max-cleanup-smoke"]

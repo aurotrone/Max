@@ -29,7 +29,7 @@ it.each([false, true])("captures catalog before bootstrap (absent=%s)", async (a
     bundle_json: catalog(),
     generated_at: 200,
     min_version: null,
-    source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
+    source_url: "https://catalog.max.ai/models/v2/catalog.json",
     etag: null,
     last_modified: null,
     checked_at: 200,
@@ -76,9 +76,9 @@ it(
     startupFixture.run(async () => {
       const token = "provider-overlay-startup-token";
       await using state = await createStartupTestState("provider-overlay-startup", {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: process.env.AUROTRONE_SKIP_PROVIDERS,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_SKIP_PROVIDERS: process.env.MAX_SKIP_PROVIDERS,
         VITEST: process.env.VITEST,
       });
       let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;

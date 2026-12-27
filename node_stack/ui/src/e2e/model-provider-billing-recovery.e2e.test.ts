@@ -27,7 +27,7 @@ suite.define(() => {
         const reason = "The account has no available credits.";
         const gateway = await installMockGateway(page, {
           models: [],
-          featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.setup.activate"],
+          featureMethods: [...defaultControlUiFeatureMethods, "max.setup.activate"],
           methodResponses: {
             "config.get": sourceConfigSnapshot({}, "first-provider-billing"),
             "models.list": { models: [], pendingProviders: [], providerOutcomes: [] },
@@ -44,7 +44,7 @@ suite.define(() => {
               ],
             },
             "models.authSetApiKey": { provider: "xai", profileId: "xai:manual-api-key" },
-            "aurotrone.setup.activate": { ok: false, status: "billing", error: reason },
+            "max.setup.activate": { ok: false, status: "billing", error: reason },
             ...emptyUsage(Date.now()),
           },
         });
@@ -66,14 +66,14 @@ suite.define(() => {
         expect(await input.inputValue()).toBe(key);
         expect(await save.isEnabled()).toBe(true);
         expect(await form.getByRole("button", { name: /^Start a new chat with/ }).count()).toBe(0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, form, [save], {
             animations: "disabled",
             scrollTo: form,
           });
           await writeFile(path.join(suite.artifactDir, "first-provider-billing.png"), frame.png);
         }
-        await gateway.setMethodResponse("aurotrone.setup.activate", {
+        await gateway.setMethodResponse("max.setup.activate", {
           ok: true,
           modelRef: "xai/grok-test",
         });
@@ -84,7 +84,7 @@ suite.define(() => {
         expect(await form.textContent()).toContain("is ready to chat.");
         expect(await form.textContent()).not.toContain(reason);
         expect(await gateway.getRequests("models.authSetApiKey")).toHaveLength(2);
-        const activations = await gateway.getRequests("aurotrone.setup.activate");
+        const activations = await gateway.getRequests("max.setup.activate");
         expect(activations).toHaveLength(2);
         for (const request of activations) {
           expect(request.params).toEqual({

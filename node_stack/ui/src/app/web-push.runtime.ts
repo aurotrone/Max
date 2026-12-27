@@ -1,4 +1,4 @@
-import { raceWithTimeout } from "@aurotrone/retry";
+import { raceWithTimeout } from "@max/retry";
 import type {
   WebPushDevicePreferences,
   WebPushNotificationPreferences,
@@ -9,7 +9,7 @@ import { t } from "../lib/local-error-catalog.ts";
 import { showToast } from "../lib/toast.ts";
 import type { ConnectionBootstrapCoordinator } from "./connection-bootstrap.ts";
 import type { ApplicationGateway } from "./gateway.ts";
-import { openAuroIdDocumentConfig } from "./aurotrone-id-document.ts";
+import { openAuroIdDocumentConfig } from "./max-id-document.ts";
 import { readWebPushAccess, type WebPushAccess } from "./web-push-access.ts";
 
 const SW_READY_TIMEOUT = 10_000;

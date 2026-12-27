@@ -19,12 +19,12 @@ import { createNodeUpdateProofPlugin } from "./proof-plugin.mjs";
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const [inputTarball, requestedRoot] = process.argv.slice(2);
-assert(inputTarball, "usage: scenario.mjs <built-aurotrone.tgz> [new-artifact-directory]");
+assert(inputTarball, "usage: scenario.mjs <built-max.tgz> [new-artifact-directory]");
 assert.equal(process.platform, "linux", "this Crabbox proof targets Linux");
 const tarball = fs.realpathSync(inputTarball);
 const root = requestedRoot
   ? path.resolve(requestedRoot)
-  : fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-node-auto-update-proof-"));
+  : fs.mkdtempSync(path.join(os.tmpdir(), "max-node-auto-update-proof-"));
 if (requestedRoot) {
   fs.mkdirSync(root);
 }
@@ -48,10 +48,10 @@ const cleanEnv = Object.fromEntries(
 Object.assign(cleanEnv, {
   CI: "1",
   NO_COLOR: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_NO_ONBOARD: "1",
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_NO_ONBOARD: "1",
   npm_config_cache: path.join(root, "npm-cache"),
   npm_config_audit: "false",
   npm_config_fund: "false",
@@ -136,7 +136,7 @@ async function waitFor(label, observe, timeoutMs = 120_000, failure = () => unde
 function readNodeUpdateFailure(logPath) {
   const log = fs.readFileSync(logPath, "utf8");
   const failure = log.match(
-    /^(?:\w*Error:|node auto-update stopped:|\[aurotrone\] Reason:|aurotrone: (?:staged node runtime changed|updated node (?:did not reconnect|failed to reconnect)|could not record the updated node runtime)).*$/mu,
+    /^(?:\w*Error:|node auto-update stopped:|\[max\] Reason:|max: (?:staged node runtime changed|updated node (?:did not reconnect|failed to reconnect)|could not record the updated node runtime)).*$/mu,
   );
   return failure
     ? new Error(`Node auto-update failed:\n${log.slice(failure.index).trim()}`)
@@ -218,13 +218,13 @@ async function invoke(nodeId, action = "ping") {
 
 function writeConfig(name, value) {
   const home = path.join(root, name);
-  const state = path.join(home, ".aurotrone");
+  const state = path.join(home, ".max");
   fs.mkdirSync(state, { recursive: true });
-  const config = path.join(state, "aurotrone.json");
+  const config = path.join(state, "max.json");
   fs.writeFileSync(config, `${JSON.stringify(value, null, 2)}\n`);
   return createBuildSmokeEnv(home, {
     ...cleanEnv,
-    AUROTRONE_DEBUG: "1",
+    MAX_DEBUG: "1",
   });
 }
 
@@ -247,10 +247,10 @@ async function startNode(name, registryUrl, options = {}) {
               update: { channel: "stable", checkOnStart: options.checkOnStart !== false },
             },
       );
-  delete env.AUROTRONE_NO_AUTO_UPDATE;
-  Object.assign(env, { AUROTRONE_GATEWAY_TOKEN: token, NPM_CONFIG_REGISTRY: registryUrl });
+  delete env.MAX_NO_AUTO_UPDATE;
+  Object.assign(env, { MAX_GATEWAY_TOKEN: token, NPM_CONFIG_REGISTRY: registryUrl });
   if (options.noAutoEnv) {
-    env.AUROTRONE_NO_AUTO_UPDATE = "1";
+    env.MAX_NO_AUTO_UPDATE = "1";
   }
   const commands = options.defaultPlugins
     ? undefined
@@ -336,8 +336,8 @@ async function startGateway(name, sharedNodeState = false) {
     },
     update: { channel: "stable", checkOnStart: sharedNodeState },
   });
-  gatewayEnv.AUROTRONE_GATEWAY_TOKEN = token;
-  gatewayEnv.AUROTRONE_NO_AUTO_UPDATE = "1";
+  gatewayEnv.MAX_GATEWAY_TOKEN = token;
+  gatewayEnv.MAX_NO_AUTO_UPDATE = "1";
   const gateway = start(
     name,
     process.execPath,
@@ -381,18 +381,18 @@ try {
     [
       path.join(repository, "scripts/e2e/lib/plugins/npm-registry-server.mjs"),
       portFile,
-      "aurotrone",
+      "max",
       manifest.version,
       tarball,
-      ...versions.flatMap((version, index) => ["aurotrone", version, variants[index]]),
+      ...versions.flatMap((version, index) => ["max", version, variants[index]]),
     ],
-    { ...cleanEnv, AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream },
+    { ...cleanEnv, MAX_NPM_REGISTRY_UPSTREAM: upstream },
   );
   await waitFor("fixture registry", () => fs.existsSync(portFile));
   const registryUrl = `http://127.0.0.1:${fs.readFileSync(portFile, "utf8").trim()}`;
   const proxy = http.createServer((request, response) => {
     void (async () => {
-      const isCoreMetadata = request.url === "/aurotrone";
+      const isCoreMetadata = request.url === "/max";
       registryRequests.push({ at: Date.now(), url: request.url });
       if (isCoreMetadata) {
         metadataRequests += 1;
@@ -434,8 +434,8 @@ try {
     installEnv,
     900_000,
   );
-  cliEntry = path.join(prefix, "lib/node_modules/aurotrone/aurotrone.mjs");
-  const globalManifest = path.join(prefix, "lib/node_modules/aurotrone/package.json");
+  cliEntry = path.join(prefix, "lib/node_modules/max/Max.mjs");
+  const globalManifest = path.join(prefix, "lib/node_modules/max/package.json");
   const globalHash = fileHash(globalManifest);
   let gateway = await startGateway("gateway");
   selectedVersion = manifest.version;
@@ -482,12 +482,12 @@ try {
   selectedVersion = versions[0];
   metadataReleased = false;
   const positive = await startNode("node-positive", proxyUrl);
-  const positiveReleases = path.join(positive.env.AUROTRONE_STATE_DIR, "node-runtime/releases");
+  const positiveReleases = path.join(positive.env.MAX_STATE_DIR, "node-runtime/releases");
   const seededReleases = ["2026.1.1", "2026.2.1", "2026.3.1"].map(
     (version) => `${version}-${"0".repeat(64)}`,
   );
   for (const name of seededReleases) {
-    fs.mkdirSync(path.join(positiveReleases, name, "lib/node_modules/aurotrone"), {
+    fs.mkdirSync(path.join(positiveReleases, name, "lib/node_modules/max"), {
       recursive: true,
     });
   }
@@ -552,7 +552,7 @@ try {
     requireHolding,
   );
   assert.equal((await nodeRow(positive.name)).version, manifest.version);
-  assert(!fs.existsSync(path.join(positive.env.AUROTRONE_STATE_DIR, "node-runtime/current")));
+  assert(!fs.existsSync(path.join(positive.env.MAX_STATE_DIR, "node-runtime/current")));
   record("busy-update-deferred", { metadataRequests, originalVersion: manifest.version });
   selectedVersion = versions[1];
   fs.writeFileSync(releasePath, "release\n");
@@ -588,7 +588,7 @@ try {
   assert(
     updatedArguments.some(
       (arg) =>
-        typeof arg === "string" && arg.includes(`${versions[0]}-`) && arg.endsWith("/aurotrone.mjs"),
+        typeof arg === "string" && arg.includes(`${versions[0]}-`) && arg.endsWith("/max.mjs"),
     ),
     "supervisor did not run the private package entrypoint",
   );
@@ -623,11 +623,11 @@ try {
   );
   await delay(2_000);
   assert.equal((await nodeRow(positive.name)).version, versions[0]);
-  const currentPath = path.join(positive.env.AUROTRONE_STATE_DIR, "node-runtime/current");
+  const currentPath = path.join(positive.env.MAX_STATE_DIR, "node-runtime/current");
   assert(fs.readlinkSync(currentPath).includes(`${versions[0]}-`));
   assert(
     !fs
-      .readdirSync(path.join(positive.env.AUROTRONE_STATE_DIR, "node-runtime/releases"))
+      .readdirSync(path.join(positive.env.MAX_STATE_DIR, "node-runtime/releases"))
       .some((entry) => entry.startsWith(`${versions[1]}-`)),
   );
   assert.equal(fileHash(globalManifest), globalHash);
@@ -731,7 +731,7 @@ try {
     assert.equal(ping.payload.marker, "NODE_UPDATE_PING_OK");
     assert.equal(ping.payload.hostPid, legacyHostPid);
     assert.deepEqual(ping.payload.hostArgv, legacyArguments);
-    assert(!fs.existsSync(path.join(legacy.env.AUROTRONE_STATE_DIR, "node-runtime/current")));
+    assert(!fs.existsSync(path.join(legacy.env.MAX_STATE_DIR, "node-runtime/current")));
   };
   await assertLegacyRetained();
   assert(processChildren(legacyHostPid).includes(retainedPid));
@@ -774,7 +774,7 @@ try {
     defaultPlugins: true,
   });
   const defaultRuntimeSelector = path.join(
-    defaultPlugins.env.AUROTRONE_STATE_DIR,
+    defaultPlugins.env.MAX_STATE_DIR,
     "node-runtime/current",
   );
   const defaultUpdated = await waitFor(
@@ -829,7 +829,7 @@ try {
   );
   assert.equal((await nodeRow(negative.name)).version, manifest.version);
   assert(JSON.stringify(await invoke(negative.row.nodeId)).includes("NODE_UPDATE_PING_OK"));
-  assert(!fs.existsSync(path.join(negative.env.AUROTRONE_STATE_DIR, "node-runtime/current")));
+  assert(!fs.existsSync(path.join(negative.env.MAX_STATE_DIR, "node-runtime/current")));
   assert.equal(fileHash(globalManifest), globalHash);
   record("malformed-candidate-kept-old-node", {
     connectedVersion: manifest.version,
@@ -858,7 +858,7 @@ try {
     (entry) => entry.mode === "gateway" && entry.reason === "self",
   )?.version;
   assert.equal(sharedGatewayVersion, manifest.version);
-  const sharedConfigHash = fileHash(gatewayEnv.AUROTRONE_CONFIG_PATH);
+  const sharedConfigHash = fileHash(gatewayEnv.MAX_CONFIG_PATH);
   assert(JSON.stringify(await invoke(sharedNode.row.nodeId)).includes("NODE_UPDATE_PING_OK"));
   metadataReleased = true;
   const sharedUpdated = await waitFor(
@@ -892,7 +892,7 @@ try {
     manifest.version,
   );
   assert.equal(sharedGateway.child.exitCode, null);
-  assert.equal(fileHash(gatewayEnv.AUROTRONE_CONFIG_PATH), sharedConfigHash);
+  assert.equal(fileHash(gatewayEnv.MAX_CONFIG_PATH), sharedConfigHash);
   assert.equal(fileHash(globalManifest), globalHash);
   record("shared-state-node-updated-independently", {
     gatewayVersion: manifest.version,
@@ -908,9 +908,9 @@ try {
   gatewayEnv = primaryGateway.env;
   gatewayPort = primaryGateway.port;
 
-  const publishedVersion = process.env.AUROTRONE_NODE_UPDATE_PUBLISHED_DRIVER ?? "2026.9.4";
+  const publishedVersion = process.env.MAX_NODE_UPDATE_PUBLISHED_DRIVER ?? "2026.9.4";
   const publishedPrefix = path.join(root, "published-driver-prefix");
-  const publishedPackage = path.join(publishedPrefix, "lib/node_modules/aurotrone");
+  const publishedPackage = path.join(publishedPrefix, "lib/node_modules/max");
   const publishedPortProbe = http.createServer();
   const publishedGatewayPort = await listen(publishedPortProbe);
   await new Promise((resolve) => {
@@ -926,14 +926,14 @@ try {
     NPM_CONFIG_REGISTRY: "https://registry.npmjs.org",
     NPM_CONFIG_PREFIX: publishedPrefix,
     PATH: `${publishedPrefix}/bin:${cleanEnv.PATH}`,
-    AUROTRONE_ALLOW_ROOT: "1",
+    MAX_ALLOW_ROOT: "1",
   });
   const publishedIdentities = resolveNpmJsonEntries(
     jsonOutput(
       await command(
         "published-driver-registry-identity",
         "npm",
-        ["view", `aurotrone@${publishedVersion}`, "version", "dist", "--json"],
+        ["view", `max@${publishedVersion}`, "version", "dist", "--json"],
         publishedEnv,
       ),
     ),
@@ -951,14 +951,14 @@ try {
       "--global",
       "--prefix",
       publishedPrefix,
-      `aurotrone@${publishedVersion}`,
+      `max@${publishedVersion}`,
       "--no-audit",
       "--no-fund",
     ],
     publishedEnv,
     900_000,
   );
-  const publishedEntry = path.join(publishedPackage, "aurotrone.mjs");
+  const publishedEntry = path.join(publishedPackage, "max.mjs");
   assert(
     (
       await command(

@@ -1,16 +1,16 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getSessionControllerEntryForOperation } from "../../sessions/session-controller.state.js";
 import * as controllerState from "../../sessions/session-controller.state.js";
 import { readSessionControllerSteerNow } from "../../sessions/session-controller.steer.js";
 import { testing } from "../../sessions/session-controller.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { runActiveReplySteer } from "./agent-runner-steer-adoption.js";
 import {
   attachSteerBackend,
@@ -62,7 +62,7 @@ function preparedDelivery(
 }
 
 it("consumes human steering once after the same logical owner recovers its detached backend", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const key = "agent:main:recovered-worker-steering";
     const run = createQueueTestRun({
       prompt: "use these new human requirements",
@@ -122,7 +122,7 @@ it("consumes human steering once after the same logical owner recovers its detac
 });
 
 it("reports the wait of a steer the reply runner delivers", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const key = "agent:main:reply-runner-steer-wait";
     const run = createQueueTestRun({
       prompt: "use the new requirements",
@@ -175,10 +175,10 @@ it("reports the wait of a steer the reply runner delivers", async () => {
 });
 
 it("adopts active steering through prepared policy without caller-thread SQL", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const key = "agent:main:active-worker-steering";
     const policyKey = "agent:main:active-worker-policy";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { sandbox: { mode: "all" } }, entries: { main: {} } },
       tools: { sandbox: { tools: { deny: ["exec"] } } },
     };
@@ -238,8 +238,8 @@ it.for([
 ])(
   "keeps request credit with its tools during steering: $key / $incoming",
   async ({ key, incoming, steered }, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      const config: MaxConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(config);
       const original = createQueueTestRun({
         prompt: "original task",
@@ -308,7 +308,7 @@ it.for([
 it.for([undefined, true])(
   "retains other Discord requesters without consuming their requests (collaboration=%s)",
   async (allowCollaborativeSteering, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:discord-request-retention";
       const original = createQueueTestRun({
         prompt: "find instrumental music",
@@ -393,7 +393,7 @@ it.for([
 ])(
   "preserves existing steering rules for sender=$sender explicit=$command",
   async ({ sender, command }, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:discord-steering-controls";
       const original = createQueueTestRun({
         prompt: "find music",

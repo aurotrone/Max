@@ -21,7 +21,7 @@ beforeEach(() => {
   setCliRunnerPrepareTestDeps({
     isWorkspaceBootstrapPending: async () => false,
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     loadManifestModelCatalog: () => [],
   });

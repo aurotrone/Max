@@ -1,13 +1,13 @@
 import { createServer } from "node:net";
 import path from "node:path";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import {
   createModelProviderRouteOverrideResolver,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { selectSessionTranscriptActiveEntries } from "../config/sessions/transcript-tree.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { runExec } from "./process-runtime.js";
 import { loadQaRuntimeModule as loadQaRunnerRuntimeModule } from "./qa-runner-runtime.js";
@@ -22,8 +22,8 @@ export function selectQaActiveSessionTranscriptEvents(events: readonly unknown[]
   });
 }
 
-export async function isQaAurotroneCodexRouteComparable(
-  config: AurotroneConfig,
+export async function isQaMaxCodexRouteComparable(
+  config: MaxConfig,
   provider: string,
   modelId: string,
 ) {
@@ -40,7 +40,7 @@ export async function isQaAurotroneCodexRouteComparable(
     ? config.auth?.profiles?.[profile]?.mode
     : resolveMergedModelProviderConfig(config, provider)?.auth;
   const { resolveModelRouteIntent } = await import("../agents/model-runtime-policy.js");
-  return (["aurotrone", "codex"] as const).every((runtimeId) => {
+  return (["max", "codex"] as const).every((runtimeId) => {
     const routeIntent = resolveModelRouteIntent({
       config,
       provider,
@@ -103,7 +103,7 @@ export async function visitQaSqliteTranscriptEvents(
   const [{ openNodeSqliteDatabase }, { tableExists, tableHasColumn }, queries, payload] =
     await Promise.all([
       import("../infra/node-sqlite.js"),
-      import("../state/aurotrone-state-db-schema-helpers.js"),
+      import("../state/max-state-db-schema-helpers.js"),
       import("../infra/kysely-sync.js"),
       import("../config/sessions/transcript-payload.js"),
     ]);
@@ -132,21 +132,21 @@ export async function visitQaSqliteTranscriptEvents(
 }
 
 export async function closeQaRuntimeStores(tempRoot: string): Promise<void> {
-  const [auth, { closeAurotroneAgentDatabasesAsync }, state, { openAuroStateDatabaseCache }, paths] =
+  const [auth, { closeMaxAgentDatabasesAsync }, state, { openAuroStateDatabaseCache }, paths] =
     await Promise.all([
       import("../agents/auth-profiles/sqlite.js"),
-      import("../state/aurotrone-agent-db.js"),
-      import("../state/aurotrone-state-db.js"),
-      import("../state/aurotrone-state-db-cache.js"),
-      import("../state/aurotrone-state-db.paths.js"),
+      import("../state/max-agent-db.js"),
+      import("../state/max-state-db.js"),
+      import("../state/max-state-db-cache.js"),
+      import("../state/max-state-db.paths.js"),
     ]);
   auth.closeAuthProfileReadPool({ kind: "root", rootPath: tempRoot });
-  await closeAurotroneAgentDatabasesAsync(tempRoot);
-  const statePath = paths.resolveAurotroneStateSqlitePath({
-    AUROTRONE_STATE_DIR: path.join(tempRoot, "state"),
+  await closeMaxAgentDatabasesAsync(tempRoot);
+  const statePath = paths.resolveMaxStateSqlitePath({
+    MAX_STATE_DIR: path.join(tempRoot, "state"),
   });
-  if (openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(statePath)) {
-    await state.closeAurotroneStateDatabaseByPathAsync(statePath);
+  if (openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(statePath)) {
+    await state.closeMaxStateDatabaseByPathAsync(statePath);
   }
 }
 

@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { isMainThread } from "node:worker_threads";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { prepareModelPromptProjection } from "../../sessions/user-turn-transcript.message.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import type { SessionTranscriptWriteScope } from "./session-accessor.sqlite-contract.js";
 import {
   captureLifecycleDatabaseScope,
@@ -246,13 +246,13 @@ export async function bindCliDeliveryMirrorCheckpoint(
     (message) => {
       if (
         !isRecord(message) ||
-        !isAurotroneDeliveryMirrorAssistantMessage(message) ||
+        !isMaxDeliveryMirrorAssistantMessage(message) ||
         message.idempotencyKey !== key ||
         readSessionTranscriptRunId(message) !== runId
       ) {
         return undefined;
       }
-      const meta = asOptionalRecord(message["__aurotrone"]);
+      const meta = asOptionalRecord(message["__max"]);
       if (
         meta &&
         (meta.importedFrom !== undefined ||
@@ -265,7 +265,7 @@ export async function bindCliDeliveryMirrorCheckpoint(
           meta.externalId === identity.externalId;
         return undefined;
       }
-      return { ...message, __aurotrone: { ...meta, importedFrom: "claude-cli", ...identity } };
+      return { ...message, __max: { ...meta, importedFrom: "claude-cli", ...identity } };
     },
     { active: "sequence", assertCurrent: captureOwnedTranscriptWriteAssertion(scope) },
   );

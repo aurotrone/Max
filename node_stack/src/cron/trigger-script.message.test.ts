@@ -2,24 +2,24 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { resolveToolSearchConfig } from "../agents/tool-search-config.js";
 import { ToolSearchRuntime } from "../agents/tool-search-runtime.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as plugins from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { bindCronJobAdmittedRun, clearCronJobActive, markCronJobActive } from "./active-jobs.js";
 import { createCronScriptRuntimeFixture } from "./trigger-script.test-helpers.js";
 
 it.each(["captured", "legacy"] as const)(
   "gates %s payload message delivery on its occurrence fence, including a warm invocation",
   async (policy) => {
-    const state = await createAurotroneTestState({ prefix: "aurotrone-cron-script-message-" });
+    const state = await createMaxTestState({ prefix: "max-cron-script-message-" });
     const registrySnapshot = plugins.captureActivePluginRegistrySnapshot();
     onTestFinished(async () => {
       configSnapshot.clearRuntimeConfigSnapshot();
       plugins.restoreActivePluginRegistrySnapshot(registrySnapshot);
       await state.cleanup();
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
       tools: { allow: ["message"] },
       channels: { telegram: { enabled: true, botToken: "synthetic-cron-token" } },

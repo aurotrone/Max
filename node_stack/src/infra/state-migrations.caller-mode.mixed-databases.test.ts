@@ -2,17 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
   createCallerModeExecutionFixture,
@@ -29,17 +29,17 @@ import { createLegacyDatabaseFixture } from "./state-migrations.media-persistenc
 const tempDirs = createTrackedTempDirs();
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
 it("repairs readable entries before independently preparing mixed agent databases", async () => {
-  const root = await tempDirs.make("aurotrone-doctor-caller-mixed-databases-");
+  const root = await tempDirs.make("max-doctor-caller-mixed-databases-");
   const fixture = createCallerModeExecutionFixture(root);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: {
@@ -54,7 +54,7 @@ it("repairs readable entries before independently preparing mixed agent database
   const currentDatabasePath = createLegacyDatabaseFixture({
     agentId: "current",
     env: fixture.env,
-    schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+    schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     eventsBySession: { repair: [] },
   });
   {
@@ -78,7 +78,7 @@ it("repairs readable entries before independently preparing mixed agent database
   });
   const brokenDatabasePath = path.join(
     fixture.stateDir,
-    "agents/broken/agent/aurotrone-agent.sqlite",
+    "agents/broken/agent/max-agent.sqlite",
   );
   fs.mkdirSync(path.dirname(brokenDatabasePath), { recursive: true });
   fs.writeFileSync(brokenDatabasePath, "not sqlite");

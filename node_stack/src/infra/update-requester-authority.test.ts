@@ -7,14 +7,14 @@ import { captureCommandOwnerIdentity } from "../auto-reply/command-owner-facts.j
 import { ensureCliPluginRegistryLoaded } from "../cli/plugin-registry-loader.js";
 import { createUpdateCommandAuthority } from "../cli/update-cli/update-command-authority.js";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelOperatorAdminAuthority } from "../gateway/channel-operator-authority.js";
 import { createAdminMemberRoleConfig } from "../gateway/operator-role.test-support.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -76,7 +76,7 @@ vi.mock("../commands/doctor/legacy-config-repair.js", async (importOriginal) => 
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -88,7 +88,7 @@ let env: NodeJS.ProcessEnv;
 const requester = { channel: "synthetic", senderId: "owner" };
 const allowed = JSON.stringify({ commands: { ownerAllowFrom: ["owner"] } });
 const target = () => ({ installRoot: root, stateDir: root, configPath, workspaceDir: root });
-const writeConfig = (config: AurotroneConfig | string) =>
+const writeConfig = (config: MaxConfig | string) =>
   fs.writeFile(configPath, typeof config === "string" ? config : JSON.stringify(config));
 const authorityFor = (identity: UpdateRequester = requester) =>
   createManagedUpdateRequesterAuthority(identity, env);
@@ -105,8 +105,8 @@ function assertCurrent(isCurrent: () => boolean) {
 }
 beforeEach(async () => {
   root = tempDirs.make("update-requester-authority-");
-  configPath = path.join(root, "aurotrone.json");
-  env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+  configPath = path.join(root, "max.json");
+  env = { HOME: root, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
   await writeConfig(allowed);
   vi.mocked(ensureCliPluginRegistryLoaded).mockReset().mockResolvedValue(undefined);
   doctorSource.unprepared = undefined;
@@ -160,7 +160,7 @@ it("does not reload requester policy for every file removed by finalizer package
 });
 
 async function linkedAdmins() {
-  const config: AurotroneConfig = createAdminMemberRoleConfig();
+  const config: MaxConfig = createAdminMemberRoleConfig();
   await writeConfig(config);
   const options = { env };
   const ada = ensureProfileForEmail("ada@example.test", options);
@@ -202,8 +202,8 @@ it.each(["reassignment", "role change in original state"])(
     const fixture = await linkedAdmins();
     if (change !== "reassignment") {
       const copied = tempDirs.make("update-requester-copy-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", copied);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(copied, "aurotrone.json"));
+      vi.stubEnv("MAX_STATE_DIR", copied);
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(copied, "max.json"));
     }
     const authority = await authorityFor(fixture.requester);
     expect(authority.isCurrent()).toBe(true);
@@ -287,7 +287,7 @@ it.each(["profile", "configured-owner"])(
       env,
     );
     const current = create(fixture.requester);
-    const maintenance = createAurotroneDatabaseMaintenanceScope({
+    const maintenance = createMaxDatabaseMaintenanceScope({
       assertOwnerCurrent: () => assertCurrent(identity.isCurrentIdentity),
     });
     try {
@@ -333,8 +333,8 @@ it.each(["callback", "local-executor"] as const)(
       await reject({ assertCurrent() {} });
       return;
     }
-    const temp = await import("./tmp-aurotrone-dir.js");
-    const selected = vi.spyOn(temp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
+    const temp = await import("./tmp-max-dir.js");
+    const selected = vi.spyOn(temp, "resolvePreferredMaxTmpDir").mockReturnValue(root);
     try {
       await withUpdateCommandExecutor(run.runId, async (owner) => {
         const fence = await owner.enter(root);
@@ -495,7 +495,7 @@ it.each(["owner check", "identity preparation"] as const)(
   "the update helper's %s releases worker-held state readers before Doctor",
   async (entry) => {
     const run = create();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     for (const [name, value] of Object.entries(env)) {
       vi.stubEnv(name, value);
     }
@@ -510,7 +510,7 @@ it.each(["owner check", "identity preparation"] as const)(
         requester,
       );
     }
-    const exclusive = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"));
+    const exclusive = new DatabaseSync(path.join(root, "state", "max.sqlite"));
     try {
       exclusive.exec(
         "PRAGMA busy_timeout = 0; PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; ROLLBACK;",

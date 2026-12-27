@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { buildConversationIdentity } from "../config/sessions/conversation-identity.js";
@@ -8,7 +8,7 @@ import {
   registerConversationAddresses,
   prepareConversationRegistryScope,
 } from "../config/sessions/conversation-registry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as channelResolution from "../infra/outbound/channel-resolution.js";
 import {
   registerSessionBindingAdapter,
@@ -19,7 +19,7 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../plugin-sdk/plugin-test-runtime.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { runGatewayConversationList } from "./conversation-list.js";
@@ -69,10 +69,10 @@ afterEach(() => {
 
 async function createConversationStore(channels: ChannelFixture[]) {
   const stateDir = tempDirs.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const storePath = path.join(stateDir, "main.sqlite");
-  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
-  const config: AurotroneConfig = {
+  openMaxAgentDatabase({ agentId: "main", path: storePath });
+  const config: MaxConfig = {
     agents: { entries: { main: {} } },
     channels: Object.fromEntries(
       channels.map(([channel]) => [channel, { accounts: { [LIVE_ACCOUNT_ID]: {} } }]),

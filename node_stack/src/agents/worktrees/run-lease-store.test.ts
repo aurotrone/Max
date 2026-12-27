@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import { insertRegistryWorktree, releaseWorktreeRunLeaseRow } from "./registry.js";
@@ -19,13 +19,13 @@ import { useWorktreeStateRoots } from "./state-fixture.test-support.js";
 const dirs = useWorktreeStateRoots();
 
 it("settles exact lease deletions without host SQL or fsync and refuses a retired store", async () => {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("worktree-release-worker-") };
-  const database = openAurotroneStateDatabase({ env });
-  await insertRegistryWorktree(env, makeWorktreeRecord(env.AUROTRONE_STATE_DIR, "synthetic"));
+  const env = { ...process.env, MAX_STATE_DIR: dirs.make("worktree-release-worker-") };
+  const database = openMaxStateDatabase({ env });
+  await insertRegistryWorktree(env, makeWorktreeRecord(env.MAX_STATE_DIR, "synthetic"));
   const insert = database.db.prepare(
     "INSERT INTO state_leases (scope, lease_key, owner, created_at, updated_at) VALUES (?, ?, ?, 1, 1)",
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     () => {
       for (let index = 0; index < 100; index++) {
         insert.run("worktree-run:synthetic", `run-${index}`, "synthetic-owner");
@@ -35,7 +35,7 @@ it("settles exact lease deletions without host SQL or fsync and refuses a retire
     },
     { database, env },
   );
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const release = (token: string) =>
     releaseWorktreeRunLeaseRowAsync(env, "synthetic", token, context);
   const deleted: string[] = [];
@@ -70,7 +70,7 @@ it("settles exact lease deletions without host SQL or fsync and refuses a retire
     { scope: "worktree-run:other", lease_key: "run-0" },
     { scope: "worktree-run:synthetic", lease_key: "successor" },
   ]);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await expect(release("successor")).rejects.toThrow();
   const settlement = vi.fn();
   const retired = {
@@ -82,6 +82,6 @@ it("settles exact lease deletions without host SQL or fsync and refuses a retire
   };
   await expect(admitWorktreeRunLeaseRowAsync(context, retired, settlement)).rejects.toThrow();
   expect(settlement).toHaveBeenCalledExactlyOnceWith("not-entered");
-  const reopened = openAurotroneStateDatabase({ env }).db;
+  const reopened = openMaxStateDatabase({ env }).db;
   expect(reopened.prepare("SELECT COUNT(*) AS count FROM state_leases").get()?.count).toBe(2);
 });

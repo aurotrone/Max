@@ -1,12 +1,12 @@
 # Lightpanda deployment provenance
 
 These files configure an optional, externally managed engine. See the
-[deployment instructions](https://docs.aurotrone.ai/tools/browser/lightweight).
-They do not add an engine binary, container layer, or npm dependency to Aurotrone.
+[deployment instructions](https://docs.max.ai/tools/browser/lightweight).
+They do not add an engine binary, container layer, or npm dependency to Max.
 
 ## License boundary
 
-Aurotrone's adapter is MIT-licensed. Lightpanda 1.0.2 is **AGPL**, with an
+Max's adapter is MIT-licensed. Lightpanda 1.0.2 is **AGPL**, with an
 upstream declaration inconsistency at its selected source commit: its
 [licensing document](https://github.com/lightpanda-io/browser/blob/c5f7bb29b127040c899d4e181b5709f76fc71a6f/LICENSING.md)
 says `AGPL-3.0-only`, while its
@@ -15,8 +15,8 @@ allows version 3 or later. Preserve both declarations during redistribution
 review; neither makes the engine permissively licensed. The
 [license text](https://github.com/lightpanda-io/browser/blob/c5f7bb29b127040c899d4e181b5709f76fc71a6f/LICENSE)
 is AGPL version 3.
-The engine is independently installed and communicates with Aurotrone over CDP;
-Aurotrone does not link, vendor, or relicense its implementation. This is not an
+The engine is independently installed and communicates with Max over CDP;
+Max does not link, vendor, or relicense its implementation. This is not an
 MIT-only stack or a certification that every deployment is legally compliant.
 Do not select Lightpanda when your policy excludes copyleft software.
 
@@ -71,7 +71,7 @@ target. No adapter or browser security policy changes were needed. The engine's
 default CORS enforcement remains enabled.
 
 A separate local fixture moved the Save button into an open shadow root. Its
-reference resolved, but the Aurotrone click failed in Playwright's hit-target
+reference resolved, but the Max click failed in Playwright's hit-target
 check with `root.elementsFromPoint is not a function`. Lightpanda 1.0.2's
 upstream mouse-event improvements therefore do not establish shadow-DOM click
 support with this client. No forced click, page polyfill, or action replay was
@@ -144,7 +144,7 @@ BSD, Zlib, and Unicode-3.0, sometimes in combination. Metadata review does not
 verify every file in those crates. The bundled fonts have their own
 [Bitstream/DejaVu/Arev notices and naming conditions](https://github.com/lightpanda-io/browser/blob/614c1640af8065b1972559abef7ca4cea06f8ba3/src/rust/render/fonts/LICENSE).
 
-This review does **not** cover all Aurotrone dependencies, V8's complete third-party
+This review does **not** cover all Max dependencies, V8's complete third-party
 closure, platform system libraries, Debian image packages, or availability of
 complete Corresponding Source for every distributed artifact. Recheck these
 boundaries and pins when changing the engine version or distribution model.

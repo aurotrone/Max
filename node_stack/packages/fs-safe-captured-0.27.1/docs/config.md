@@ -3,7 +3,7 @@ title: Config
 description: "Process-global defaults for optional fs-safe helpers."
 ---
 
-# `@aurotrone/fs-safe/config`
+# `@max/fs-safe/config`
 
 Process-global configuration knobs for optional fs-safe helpers. The native helper policy is described in the [native helper policy](native-helper.md); this page is the API reference.
 
@@ -19,7 +19,7 @@ import {
   type FsSafeNativeMode,
   type FsSafeNativeStatus,
   type FsSafeNativeStatusReason,
-} from "@aurotrone/fs-safe/config";
+} from "@max/fs-safe/config";
 ```
 
 These functions are also re-exported from the main entry point. Prefer the subpath when you only need helper configuration and want the smallest import surface.
@@ -69,7 +69,7 @@ type FsSafeNativeStatusReason =
 
 type FsSafeNativeStatus = {
   mode: FsSafeNativeMode;
-  modeSource: "programmatic configuration" | "FS_SAFE_NATIVE_MODE" | "AUROTRONE_FS_SAFE_NATIVE_MODE" | "default";
+  modeSource: "programmatic configuration" | "FS_SAFE_NATIVE_MODE" | "MAX_FS_SAFE_NATIVE_MODE" | "default";
   reason: FsSafeNativeStatusReason;
   loaded: boolean;
   target: string;
@@ -106,7 +106,7 @@ lack capabilities when this API reports `loaded`.
 For a doctor or startup health check:
 
 ```ts
-import { getFsSafeNativeStatus } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeStatus } from "@max/fs-safe/config";
 
 const native = await getFsSafeNativeStatus({ probe: true });
 if (native.loaded) {
@@ -182,13 +182,13 @@ The same policy can be set without code:
 FS_SAFE_NATIVE_MODE=auto      # auto | off | require | true | false | on | 1 | 0 | never | required
 ```
 
-`AUROTRONE_FS_SAFE_NATIVE_MODE` is accepted as an alias. Programmatic overrides via `configureFsSafeNative` always win.
+`MAX_FS_SAFE_NATIVE_MODE` is accepted as an alias. Programmatic overrides via `configureFsSafeNative` always win.
 
 ### Removed Python-helper configuration
 
 The deprecated Python configuration bridge and its environment variables have
 been removed. Replace `FS_SAFE_PYTHON_MODE` with `FS_SAFE_NATIVE_MODE` and
-`AUROTRONE_FS_SAFE_PYTHON_MODE` with `AUROTRONE_FS_SAFE_NATIVE_MODE`, preserving the
+`MAX_FS_SAFE_PYTHON_MODE` with `MAX_FS_SAFE_NATIVE_MODE`, preserving the
 value. Without a valid native override, either legacy mode variable raises a
 migration error. Explicit native settings still win over leftover legacy settings.
 Use `configureFsSafeNative()` for a programmatic override. See the

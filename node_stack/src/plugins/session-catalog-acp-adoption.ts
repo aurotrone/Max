@@ -1,20 +1,20 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionCatalogSession,
   SessionsCatalogReadResult,
 } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { importSessionCatalogHistory } from "./session-catalog-history-import.js";
 import {
   listAdoptedSessionCatalogSessions,
   sessionCatalogAdoptedSessionKey,
   type SessionCatalogEntrySnapshot,
 } from "./session-catalog.js";
-import type { AurotronePluginApi } from "./types.js";
+import type { MaxPluginApi } from "./types.js";
 
 export function createAcpSessionCatalogAdoption(options: {
-  api: AurotronePluginApi;
-  config: () => AurotroneConfig;
+  api: MaxPluginApi;
+  config: () => MaxConfig;
   catalogId: string;
   hostId: string;
   keyPrefix: string;

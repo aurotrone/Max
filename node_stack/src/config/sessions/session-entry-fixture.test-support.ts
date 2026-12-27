@@ -1,9 +1,9 @@
 import { it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { readSessionEntriesFromStoreInWorker } from "./session-entry-read-runtime.js";
 
@@ -12,7 +12,7 @@ type ReadOptions = Extract<
   { sessionKeys: readonly string[] }
 >;
 export function entryFixture(env: NodeJS.ProcessEnv, name = "test", agentId = "main") {
-  const database = openAurotroneAgentDatabase({ agentId, env });
+  const database = openMaxAgentDatabase({ agentId, env });
   const sessionKey = `agent:${agentId}:${name}`;
   const store = { agentId, storePath: database.path, env };
   const scope = { ...store, sessionKey };
@@ -35,10 +35,10 @@ export function entryFixture(env: NodeJS.ProcessEnv, name = "test", agentId = "m
 }
 
 export function sessionTests(
-  options: Parameters<typeof withAurotroneTestState>[0] = { scenario: "minimal" },
+  options: Parameters<typeof withMaxTestState>[0] = { scenario: "minimal" },
 ) {
-  return it.extend<{ state: AurotroneTestState; store: ReturnType<typeof entryFixture> }>({
-    state: async ({ task: _task }, use) => withAurotroneTestState(options, use),
+  return it.extend<{ state: MaxTestState; store: ReturnType<typeof entryFixture> }>({
+    state: async ({ task: _task }, use) => withMaxTestState(options, use),
     store: async ({ state }, use) => use(entryFixture(state.env)),
   });
 }

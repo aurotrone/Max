@@ -1,5 +1,5 @@
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH } from "../../scripts/lib/package-lifecycle-marker.mjs";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { UPDATE_GLOBAL_PERMISSION_REASON } from "../shared/update-outcome.js";
@@ -522,7 +522,7 @@ export async function runGlobalPackageUpdateSteps(params: {
     }
     const blockingVerificationErrors = verificationErrors.filter(
       (error) =>
-        params.installSpec !== "aurotrone@2026.8.1" ||
+        params.installSpec !== "max@2026.8.1" ||
         error !== `unexpected packaged dist file ${LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH}`,
     );
     if (blockingVerificationErrors.length === 0) {

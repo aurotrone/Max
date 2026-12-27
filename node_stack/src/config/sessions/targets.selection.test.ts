@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   resolveAgentSessionStoreTargets as selectAgentStores,
   resolveConfiguredAgentDatabaseCandidatePaths as databaseCandidates,
@@ -18,8 +18,8 @@ it.each([
   ["shared", "fixed/shared.sqlite"],
 ] as const)("selects one database owner without changing %s store ownership", (layout, store) => {
   const root = tempDirs.make("configured-database-selection-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: AurotroneConfig = {
+  const env = { MAX_STATE_DIR: root };
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { first: {}, second: {} },
@@ -28,21 +28,21 @@ it.each([
     acp: { allowedAgents: ["acp-only"] },
     ...(store ? { session: { store: path.join(root, store) } } : {}),
   };
-  const ids = ["first", "second", "aurotrone", "crestodian"];
+  const ids = ["first", "second", "max", "crestodian"];
   if (layout === "default") {
     ids.push("acp-only");
   }
   const expected = ids.map((agentId) => ({
     agentId,
-    path: path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    path: path.join(root, "agents", agentId, "agent", "max-agent.sqlite"),
   }));
   const configured: Record<string, string> =
     layout === "shared"
       ? { first: "shared.sqlite" }
       : {
-          first: "aurotrone-agent.sqlite",
-          second: "aurotrone-agent.second.sqlite",
-          "acp-only": "aurotrone-agent.acp-only.sqlite",
+          first: "max-agent.sqlite",
+          second: "max-agent.second.sqlite",
+          "acp-only": "max-agent.acp-only.sqlite",
         };
   if (layout !== "default") {
     expected.unshift(
@@ -55,7 +55,7 @@ it.each([
   const all = databaseTargets(cfg, { env, registeredDatabases: [] });
   expect(all).toHaveLength(expected.length);
   expect(all).toEqual(expect.arrayContaining(expected));
-  for (const agentId of ["first", "second", "acp-only", "aurotrone", "crestodian", "missing"]) {
+  for (const agentId of ["first", "second", "acp-only", "max", "crestodian", "missing"]) {
     expect(databaseTargets(cfg, { env, registeredDatabases: [], agentId })).toEqual(
       expected.filter((target) => target.agentId === agentId),
     );
@@ -64,16 +64,16 @@ it.each([
 
 it("resolves reserved startup targets without probing their files", () => {
   const root = tempDirs.make("system-database-targets-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const cfg = { agents: { entries: { main: {} } } };
-  const dbPath = path.join(root, "agents", "aurotrone", "agent", "aurotrone-agent.sqlite");
-  const options = { env, registeredDatabases: [], agentId: "aurotrone" };
+  const dbPath = path.join(root, "agents", "max", "agent", "max-agent.sqlite");
+  const options = { env, registeredDatabases: [], agentId: "max" };
   using lstat = vi.spyOn(fs, "lstatSync");
   using stat = vi.spyOn(fs, "statSync");
   using realpath = vi.spyOn(fs.realpathSync, "native");
 
   expect(databaseCandidates(cfg, { env })).toContain(dbPath);
-  expect(databaseTargets(cfg, options)).toEqual([{ agentId: "aurotrone", path: dbPath }]);
+  expect(databaseTargets(cfg, options)).toEqual([{ agentId: "max", path: dbPath }]);
   for (const probe of [lstat, stat, realpath]) {
     expect(probe.mock.calls.filter(([pathname]) => pathname === dbPath)).toEqual([]);
   }
@@ -91,8 +91,8 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
   "rejects unrepresentable or partially rewritten --agent (%j) instead of targeting a different agent",
   (invalidAgent) => {
     const root = tempDirs.make("unrepresentable-agent-");
-    const env = { AUROTRONE_STATE_DIR: root };
-    const cfg: AurotroneConfig = {
+    const env = { MAX_STATE_DIR: root };
+    const cfg: MaxConfig = {
       agents: { entries: { main: {}, work: {} } },
     };
     const mainStore = path.join(root, "agents", "main", "sessions", "sessions.json");
@@ -105,7 +105,7 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
     expect(databaseTargets(cfg, { env, registeredDatabases: [], agentId: "main" })).toEqual([
       {
         agentId: "main",
-        path: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+        path: path.join(root, "agents", "main", "agent", "max-agent.sqlite"),
       },
     ]);
 
@@ -124,8 +124,8 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
 
 it("does not alias unrepresentable on-disk agent directories to main during discovery", () => {
   const root = tempDirs.make("unrepresentable-disk-dir-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: AurotroneConfig = {
+  const env = { MAX_STATE_DIR: root };
+  const cfg: MaxConfig = {
     agents: { entries: { work: {} } },
   };
   const invalidDirStore = path.join(root, "agents", "---", "sessions", "sessions.json");
@@ -137,8 +137,8 @@ it("does not alias unrepresentable on-disk agent directories to main during disc
 
 it("still normalizes valid mixed-case ASCII --agent ids", () => {
   const root = tempDirs.make("mixed-case-agent-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: AurotroneConfig = {
+  const env = { MAX_STATE_DIR: root };
+  const cfg: MaxConfig = {
     agents: { entries: { main: {}, work: {} } },
   };
   expect(selectStores(cfg, { agent: "WORK" }, { env })).toEqual([

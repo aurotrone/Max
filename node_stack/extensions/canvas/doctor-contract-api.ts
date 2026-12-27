@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 import {
   listLegacyCanvasDocumentIds,
   migrateCanvasHostConfig,
@@ -14,16 +14,16 @@ export const legacyConfigRules = [
   {
     path: ["canvasHost"],
     message:
-      'canvasHost is retired; only plugins.entries.canvas.config.host.enabled remains. Run "aurotrone doctor --fix".',
+      'canvasHost is retired; only plugins.entries.canvas.config.host.enabled remains. Run "max doctor --fix".',
   },
   ...(["root", "port", "liveReload"] as const).map((key) => ({
     path: [...RETIRED_CANVAS_HOST_CONFIG_PATH, key],
-    message: `${[...RETIRED_CANVAS_HOST_CONFIG_PATH, key].join(".")} is retired. Run "aurotrone doctor --fix".`,
+    message: `${[...RETIRED_CANVAS_HOST_CONFIG_PATH, key].join(".")} is retired. Run "max doctor --fix".`,
   })),
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   return migrateCanvasHostConfig(cfg) ?? { config: cfg, changes: [] };
@@ -70,7 +70,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (documentIds.length === 0) {
         return { changes, warnings };
       }
-      const { pathExists } = await import("aurotrone/plugin-sdk/text-utility-runtime");
+      const { pathExists } = await import("max/plugin-sdk/text-utility-runtime");
 
       const coreDir = path.resolve(params.stateDir, "canvas", "documents");
       await fs.mkdir(coreDir, { recursive: true });
@@ -98,7 +98,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
           migrated += 1;
         } catch (error) {
           warnings.push(
-            `Skipped Canvas document ${documentId}; core target may already exist: ${String(error)}. Keep plugins.entries.canvas.config.host.root, resolve the copy or target conflict, then rerun "aurotrone doctor --fix".`,
+            `Skipped Canvas document ${documentId}; core target may already exist: ${String(error)}. Keep plugins.entries.canvas.config.host.root, resolve the copy or target conflict, then rerun "max doctor --fix".`,
           );
         } finally {
           if (tempParent) {

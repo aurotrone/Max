@@ -24,7 +24,7 @@ const httpBlockedPorts = new Set([
 ]);
 
 const hostPortPool = resolveGlobalSingleton<{ value?: PortPool; pending?: PortPoolRead }>(
-  Symbol.for("aurotrone.testPortPool"),
+  Symbol.for("max.testPortPool"),
   () => ({}),
 );
 

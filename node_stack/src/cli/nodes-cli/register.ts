@@ -1,9 +1,9 @@
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { type Command, Option } from "commander";
 import { formatDocsLink } from "../../../packages/terminal-core/src/links.js";
 import { terminalText } from "../../../packages/terminal-core/src/safe-text.js";
@@ -66,15 +66,15 @@ export async function registerNodesCli(program: Command, argv: readonly string[]
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone nodes status", "List known nodes with live status."],
-          ["aurotrone nodes pending", "Show pending node pairing requests."],
-          ["aurotrone nodes remove --node <id|name|ip>", "Remove a stale paired node entry."],
+          ["max nodes status", "List known nodes with live status."],
+          ["max nodes pending", "Show pending node pairing requests."],
+          ["max nodes remove --node <id|name|ip>", "Remove a stale paired node entry."],
           [
-            'aurotrone nodes invoke --node <id> --command system.which --params \'{"bins":["uname"]}\'',
+            'max nodes invoke --node <id> --command system.which --params \'{"bins":["uname"]}\'',
             "Invoke a node command directly.",
           ],
-          ["aurotrone nodes camera snap --node <id>", "Capture a photo from a node camera."],
-        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/nodes", "docs.aurotrone.ai/cli/nodes")}\n`,
+          ["max nodes camera snap --node <id>", "Capture a photo from a node camera."],
+        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/nodes", "docs.max.ai/cli/nodes")}\n`,
     );
 
   registerNodesStatusCommands(nodes);
@@ -180,7 +180,7 @@ export async function registerNodesCli(program: Command, argv: readonly string[]
       .command("push")
       .description("Send an APNs test push to an iOS node")
       .requiredOption("--node <idOrNameOrIp>", "Node id, name, or IP")
-      .option("--title <text>", "Push title", "Aurotrone")
+      .option("--title <text>", "Push title", "Max")
       .option("--body <text>", "Push body")
       .option("--environment <sandbox|production>", "Override APNs environment")
       .action(async (opts: NodesRpcOpts & { environment?: string }) => {
@@ -194,7 +194,7 @@ export async function registerNodesCli(program: Command, argv: readonly string[]
             throw new Error("invalid --environment (use sandbox|production)");
           }
           const nodeId = await resolveCliNodeId(opts, opts.node ?? "");
-          const title = normalizeOptionalString(opts.title) || "Aurotrone";
+          const title = normalizeOptionalString(opts.title) || "Max";
           const body = normalizeOptionalString(opts.body) || `Push test for node ${nodeId}`;
 
           const result = await callNodesGatewayCli("push.test", opts, {

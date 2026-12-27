@@ -21,9 +21,9 @@ const suite = createControlUiE2eSuite({
 function install(page: Page, scenario: ControlUiMockGatewayScenario = {}) {
   return installMockGateway(page, {
     ...scenario,
-    featureMethods: ["chat.metadata", "chat.startup", "aurotrone.chat", "aurotrone.chat.history"],
+    featureMethods: ["chat.metadata", "chat.startup", "max.chat", "max.chat.history"],
     methodResponses: {
-      "aurotrone.chat.history": { turns: [] },
+      "max.chat.history": { turns: [] },
       ...scenario.methodResponses,
     },
   });
@@ -56,7 +56,7 @@ async function expectBlockedNudge(page: Page, gateway: Awaited<ReturnType<typeof
   await expect.poll(() => nudge.isDisabled()).toBe(true);
   await nudge.evaluate((element) => (element as HTMLButtonElement).click());
   await settleUi(page);
-  expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(1);
+  expect(await gateway.getRequests("max.chat")).toHaveLength(1);
 }
 const interactionStyle = (element: Element) => {
   const style = getComputedStyle(element);
@@ -86,19 +86,19 @@ suite.define(() => {
   it("does not reopen agent chat when a deferred setup reply arrives after exit", async () => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       const gateway = await install(page, {
-        deferredMethods: ["aurotrone.chat"],
+        deferredMethods: ["max.chat"],
         methodResponses: {},
       });
 
       const response = await page.goto(`${suite.server.baseUrl}custodian?onboarding=1`);
       expect(response?.status()).toBe(200);
-      await gateway.waitForRequest("aurotrone.chat");
+      await gateway.waitForRequest("max.chat");
       await page.getByRole("button", { name: "Exit setup" }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/chat/main");
       const destination = page.url();
       const agentListRequests = (await gateway.getRequests("agents.list")).length;
 
-      await gateway.resolveDeferred("aurotrone.chat", {
+      await gateway.resolveDeferred("max.chat", {
         sessionId: "late-e2e-custodian",
         reply: "Your agent is hatching — handing you over now.",
         action: "open-agent",
@@ -123,7 +123,7 @@ suite.define(() => {
       async ({ page }) => {
         const gateway = await install(page, {
           methodResponses: {
-            "aurotrone.chat": {
+            "max.chat": {
               sessionId: "e2e-custodian",
               reply: "I'm watching the system.",
               action: "none",
@@ -133,12 +133,12 @@ suite.define(() => {
 
         const response = await page.goto(`${suite.server.baseUrl}custodian`);
         expect(response?.status()).toBe(200);
-        await page.getByRole("heading", { name: "Aurotrone", exact: true }).waitFor();
-        await expect.poll(async () => (await gateway.getRequests("aurotrone.chat")).length).toBe(1);
+        await page.getByRole("heading", { name: "Max", exact: true }).waitFor();
+        await expect.poll(async () => (await gateway.getRequests("max.chat")).length).toBe(1);
 
         await gateway.emitGatewayEvent("config.changed", {
           hash: "config-hash",
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           ts: Date.now(),
         });
         await settleUi(page);
@@ -151,10 +151,10 @@ suite.define(() => {
         });
         await nudge.waitFor();
 
-        await gateway.deferNext("aurotrone.chat");
+        await gateway.deferNext("max.chat");
         await nudge.click();
-        await expect.poll(async () => (await gateway.getRequests("aurotrone.chat")).length).toBe(2);
-        const requests = await gateway.getRequests("aurotrone.chat");
+        await expect.poll(async () => (await gateway.getRequests("max.chat")).length).toBe(2);
+        const requests = await gateway.getRequests("max.chat");
         expect(requests[1]?.params).toMatchObject({
           message: "what happened with telegram?",
           sessionId: "e2e-custodian",
@@ -174,7 +174,7 @@ suite.define(() => {
               }),
           )
           .toBe(true);
-        await gateway.resolveDeferred("aurotrone.chat", {
+        await gateway.resolveDeferred("max.chat", {
           sessionId: "e2e-custodian",
           reply: "I'm watching the system.",
           action: "none",
@@ -194,15 +194,15 @@ suite.define(() => {
   it("keeps the composer docked and shows Retry when startup fails", async () => {
     const viewport = { height: 844, width: 390 };
     await suite.withPage({ ...createControlUiE2eContextOptions(), viewport }, async ({ page }) => {
-      const gateway = await install(page, { deferredMethods: ["aurotrone.chat"] });
+      const gateway = await install(page, { deferredMethods: ["max.chat"] });
       await page.goto(`${suite.server.baseUrl}custodian`);
-      await gateway.waitForRequest("aurotrone.chat");
+      await gateway.waitForRequest("max.chat");
       const composer = page.locator(".agent-chat__composer-shell");
       await page.locator(".custodian__thinking-row").waitFor();
       await page.evaluate(() => document.fonts.ready);
       await settleUi(page);
       const pendingTop = await composer.evaluate((el) => el.getBoundingClientRect().top);
-      await gateway.rejectDeferred("aurotrone.chat", {
+      await gateway.rejectDeferred("max.chat", {
         code: "UNAVAILABLE",
         message: "The AI service is unavailable.",
         retryable: true,
@@ -221,7 +221,7 @@ suite.define(() => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       const gateway = await install(page, {
         methodResponses: {
-          "aurotrone.chat": {
+          "max.chat": {
             sessionId: "e2e-sensitive-custodian",
             reply: "Paste your API key.",
             action: "none",
@@ -242,14 +242,14 @@ suite.define(() => {
     await suite.withPage(options, async ({ page }) => {
       const gateway = await install(page, {
         methodResponses: {
-          "aurotrone.chat": {
+          "max.chat": {
             sessionId: "e2e-wizard-custodian",
             reply: "Choose one.",
             action: "none",
             question: {
               id: "access",
               header: "Access",
-              question: "How should Aurotrone work?",
+              question: "How should Max work?",
               options: [{ label: "Full access" }, { label: "Ask first" }],
               isOther: false,
             },
@@ -262,38 +262,38 @@ suite.define(() => {
       await skip.waitFor();
       await expectBlockedNudge(page, gateway);
 
-      await gateway.deferNext("aurotrone.chat");
+      await gateway.deferNext("max.chat");
       await skip.click();
 
-      await expect.poll(async () => (await gateway.getRequests("aurotrone.chat")).length).toBe(2);
-      const requests = await gateway.getRequests("aurotrone.chat");
+      await expect.poll(async () => (await gateway.getRequests("max.chat")).length).toBe(2);
+      const requests = await gateway.getRequests("max.chat");
       expect(requests[1]?.params).toMatchObject({
         message: "cancel",
         sessionId: "e2e-wizard-custodian",
       });
       await page.locator(".chat-group.user", { hasText: "Skip for now" }).waitFor();
-      const card = page.locator("aurotrone-option-card");
+      const card = page.locator("max-option-card");
       await expect.poll(() => card.count()).toBe(0);
       const composer = page.locator(".custodian-surface textarea");
       expect(await composer.evaluate((element) => element === document.activeElement)).toBe(true);
       await composer.fill("Tell me about scheduling.");
-      await gateway.rejectDeferred("aurotrone.chat", {
+      await gateway.rejectDeferred("max.chat", {
         code: "INVALID_REQUEST",
         message: "Please choose again.",
       });
       await skip.waitFor();
       await page.getByRole("alert").filter({ hasText: "Please choose again." }).waitFor();
       expect(await composer.inputValue()).toBe("Tell me about scheduling.");
-      await gateway.deferNext("aurotrone.chat");
+      await gateway.deferNext("max.chat");
       await skip.click();
-      await expect.poll(async () => (await gateway.getRequests("aurotrone.chat")).length).toBe(3);
-      await gateway.resolveDeferred("aurotrone.chat", {
+      await expect.poll(async () => (await gateway.getRequests("max.chat")).length).toBe(3);
+      await gateway.resolveDeferred("max.chat", {
         sessionId: "e2e-wizard-custodian",
         reply: "Moving on.",
         action: "none",
       });
       await page.getByText("Moving on.").waitFor();
-      expect(await page.locator("aurotrone-option-card").count()).toBe(0);
+      expect(await page.locator("max-option-card").count()).toBe(0);
     });
   });
 
@@ -308,7 +308,7 @@ suite.define(() => {
         const gateway = await install(page, {
           featureCapabilities: [GATEWAY_SERVER_CAPS.SYSTEM_AGENT_WIZARD_CANCEL],
           methodResponses: {
-            "aurotrone.chat": wizardReply("Choose a channel.", {
+            "max.chat": wizardReply("Choose a channel.", {
               id: "channel",
               type: "select",
               message: "Which channel?",
@@ -328,7 +328,7 @@ suite.define(() => {
         await channelPicker.click();
         await polledCount(page.getByRole("option")).toBe(5);
         await gateway.setMethodResponse(
-          "aurotrone.chat",
+          "max.chat",
           wizardReply("Choose features.", {
             id: "features",
             type: "multiselect",
@@ -342,7 +342,7 @@ suite.define(() => {
         );
         await page.getByRole("option", { name: "Twitch", exact: true }).click();
         await page.getByLabel("Announcements").waitFor();
-        expect(await page.locator("aurotrone-option-card").count()).toBe(0);
+        expect(await page.locator("max-option-card").count()).toBe(0);
         expect(await page.locator(".agent-chat__composer-shell").count()).toBe(0);
 
         const featureOption = page.locator(".wizard-step__option", { hasText: "Announcements" });
@@ -402,7 +402,7 @@ suite.define(() => {
         }
 
         await gateway.setMethodResponse(
-          "aurotrone.chat",
+          "max.chat",
           wizardReply("Enter the secret.", {
             id: "secret",
             type: "text",
@@ -412,11 +412,11 @@ suite.define(() => {
         );
         await page.getByLabel("Chat").check();
         await page.getByLabel("Announcements").check();
-        await gateway.deferNext("aurotrone.chat");
+        await gateway.deferNext("max.chat");
         await continueButton.click();
         await expect.poll(() => continueButton.isDisabled()).toBe(true);
         await expectDisabledHover(continueButton);
-        await gateway.resolveDeferred("aurotrone.chat");
+        await gateway.resolveDeferred("max.chat");
         const secretInput = page.getByRole("textbox", {
           name: "Twitch client secret",
         });
@@ -428,7 +428,7 @@ suite.define(() => {
         expect(await secretInput.getAttribute("type")).toBe("password");
 
         await gateway.setMethodResponse(
-          "aurotrone.chat",
+          "max.chat",
           wizardReply("Name this connection.", {
             id: "label",
             type: "text",
@@ -440,7 +440,7 @@ suite.define(() => {
         const labelInput = page.getByRole("textbox", { name: "Connection name" });
         await labelInput.waitFor();
 
-        await gateway.deferNext("aurotrone.chat");
+        await gateway.deferNext("max.chat");
         await labelInput.fill("Twitch ops");
         await page.getByRole("button", { name: "Submit" }).click();
         await expect
@@ -459,7 +459,7 @@ suite.define(() => {
         }
 
         await gateway.resolveDeferred(
-          "aurotrone.chat",
+          "max.chat",
           wizardReply("Confirm setup.", {
             id: "confirm",
             type: "confirm",
@@ -471,7 +471,7 @@ suite.define(() => {
         const yesButton = confirmation.getByRole("button", { name: "Yes", exact: true });
         await noButton.waitFor();
 
-        await gateway.deferNext("aurotrone.chat");
+        await gateway.deferNext("max.chat");
         await yesButton.click();
         await expect.poll(() => noButton.isDisabled()).toBe(true);
         await expect.poll(() => yesButton.isDisabled()).toBe(true);
@@ -480,14 +480,14 @@ suite.define(() => {
           await expectDisabledHover(button);
         }
 
-        await gateway.resolveDeferred("aurotrone.chat", {
+        await gateway.resolveDeferred("max.chat", {
           sessionId: "e2e-rich-wizard",
           reply: "Setup complete.",
           action: "none",
         });
         await page.getByText("Setup complete.").waitFor();
 
-        const requests = await gateway.getRequests("aurotrone.chat");
+        const requests = await gateway.getRequests("max.chat");
         expect(requests.map((request) => request.params)).toEqual([
           expect.objectContaining({ sessionId: expect.any(String) }),
           ...[
@@ -527,7 +527,7 @@ suite.define(() => {
             channelAccounts: { telegram: [] },
             channelDefaultAccountId: {},
           } satisfies ChannelsStatusSnapshot,
-          "aurotrone.chat": {
+          "max.chat": {
             sessionId: "e2e-onboarding-custodian",
             reply: "Let's finish setup.",
             action: "none",

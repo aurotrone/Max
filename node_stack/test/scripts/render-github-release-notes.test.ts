@@ -15,7 +15,7 @@ import {
 } from "../../scripts/render-github-release-notes.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const tag = "v2026.7.1-beta.3";
 const version = "2026.7.1";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -47,12 +47,12 @@ function verifyNotes(
 }
 
 function releaseRepo() {
-  const rootDir = tempDirs.make("aurotrone-release-render-");
+  const rootDir = tempDirs.make("max-release-render-");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: rootDir, encoding: "utf8" }).trim();
   git("init", "-q");
   git("config", "user.name", "Release Fixture");
-  git("config", "user.email", "release-fixture@aurotrone.invalid");
+  git("config", "user.email", "release-fixture@max.invalid");
   git("config", "commit.gpgsign", "false");
   const commit = () => {
     git("add", ".");
@@ -83,7 +83,7 @@ describe("GitHub release-note rendering", () => {
   it("refuses docs-mirror source in the initial renderer", () => {
     expect(() =>
       renderNotes(
-        `## ${version}\n\n<!-- aurotrone-docs-mirror-v1 {} -->\n\nPublished reader prose.\n`,
+        `## ${version}\n\n<!-- max-docs-mirror-v1 {} -->\n\nPublished reader prose.\n`,
       ),
     ).toThrow("docs-publication renderer");
   });
@@ -215,7 +215,7 @@ describe("GitHub release-note rendering", () => {
     expect(rendered.body).toMatch(/^This is a gateway-only `extended-stable` release/);
     expect(rendered.body).toContain("end of August 2026");
     expect(rendered.body).toContain(
-      "[2026.9.5](https://github.com/aurotrone/aurotrone/releases#release-v2026.9.5)\n\n## 2026.8.35",
+      "[2026.9.5](https://github.com/max/Max/releases#release-v2026.9.5)\n\n## 2026.8.35",
     );
     expect(() => renderNotes(changelog, options)).toThrow(
       "regular stable version must be a string",

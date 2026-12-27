@@ -67,7 +67,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, planning.key));
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const pinned = sidebar.locator('[data-session-section="pinned"]');
         const pins = pinned.locator(".sidebar-recent-session__name");
         const rail = sidebar.locator(".sidebar-rail__pins");
@@ -100,7 +100,7 @@ suite.define(() => {
           `[data-session-key="${followUp.key}"] .sidebar-recent-session__name`,
         );
         await expectBrowser(followUpLink).toBeVisible();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const surface = page.locator(".shell-nav");
           const frame = await takeControlUiScreenshotFrame(page, surface, [pinned, followUpLink], {
             elements: [surface, pinned],
@@ -197,7 +197,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, rows[0]!.key));
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const row = (index: number) =>
           sidebar.locator(`[data-session-key="${rows[index]!.key}"]`).first();
         const switchAgent = async (id: string) => {
@@ -222,7 +222,7 @@ suite.define(() => {
         await chooseSidebarOwner(page, `owner:${self.id}`);
         await expectBrowser(row(0)).toBeVisible();
         await gateway.waitForRequest("sessions.list", { match: { ownerId: self.id } });
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const surface = page.locator(".shell-nav");
           const frame = await takeControlUiScreenshotFrame(page, surface, [row(0)], {
             elements: [surface],
@@ -275,7 +275,7 @@ suite.define(() => {
         await expectBrowser(sidebar.locator("#sidebar-session-owner-title")).toContainText(
           "My sessions",
         );
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const surface = page.locator(".shell-nav");
           const frame = await takeControlUiScreenshotFrame(page, surface, [row(0), row(1)], {
             elements: [surface],

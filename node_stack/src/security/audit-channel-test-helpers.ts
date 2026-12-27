@@ -1,14 +1,14 @@
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 
 export function stubAuditChannelPlugin(params: {
   id: string;
   label: string;
   commands: ChannelPlugin["commands"];
   collectAuditFindings: NonNullable<ChannelPlugin["security"]>["collectAuditFindings"];
-  resolveAccount: (cfg: AurotroneConfig, accountId: string | null | undefined) => unknown;
-  inspectAccount?: (cfg: AurotroneConfig, accountId: string | null | undefined) => unknown;
-  isConfigured?: (account: unknown, cfg: AurotroneConfig) => boolean;
+  resolveAccount: (cfg: MaxConfig, accountId: string | null | undefined) => unknown;
+  inspectAccount?: (cfg: MaxConfig, accountId: string | null | undefined) => unknown;
+  isConfigured?: (account: unknown, cfg: MaxConfig) => boolean;
 }): ChannelPlugin {
   return {
     id: params.id,

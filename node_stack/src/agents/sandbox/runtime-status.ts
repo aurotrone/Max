@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
+import { sliceUtf16Safe, truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatCliCommand } from "../../cli/command-format.js";
 import {
   canonicalizeMainSessionAlias,
@@ -41,7 +41,7 @@ import {
   resolveSessionEntryCandidates,
 } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { shellEscapeBackslash as shellEscapeSingleArg } from "../../shared/shell-quote.js";
 import { readAgentConfigEntry } from "../agent-scope-config.js";
 import { resolveSessionAgentId } from "../agent-scope.js";
@@ -76,7 +76,7 @@ type SandboxRuntimeIsolation =
 export type SandboxExecutionGrant = Extract<SandboxRuntimeIsolation, { sandboxRequired: true }>;
 
 export type SandboxRuntimeStatusParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   classificationSessionKey?: string;
@@ -120,7 +120,7 @@ function sandboxGrantOf(status: SandboxRuntimeIsolation): SandboxExecutionGrant 
 }
 
 export function resolveSessionSandboxGrant(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   sessionKey: string;
   entry: SandboxSessionEntry | undefined;
@@ -136,7 +136,7 @@ export function resolveSessionSandboxGrant(params: {
 }
 
 export function isOwnedSessionSandboxed(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   preparedSessionEntry: SandboxSessionEntry;
@@ -454,7 +454,7 @@ export type PersistedSandboxSession = { sessionKey: string; entry: SandboxSessio
 
 export async function resolveSandboxRuntimeStatusesForPersistedSessions(
   requests: readonly {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     sessionKeys: readonly string[];
     env: NodeJS.ProcessEnv;
@@ -522,7 +522,7 @@ function resolveSandboxClassification(params: SandboxRuntimeStatusParams) {
 }
 
 function resolveOwnedSandboxClassification(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey: string;
   agentId: string;
   classificationSessionKey: string;
@@ -677,7 +677,7 @@ function redactSessionKey(value: string): string {
 }
 
 export function formatSandboxToolPolicyBlockedMessage(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   toolName: string;
@@ -748,8 +748,8 @@ export function formatSandboxToolPolicyBlockedMessage(params: {
   }
   const explainCommand =
     runtime.sessionKey && !containsAsciiControlCharacter(runtime.sessionKey)
-      ? `aurotrone sandbox explain --session ${shellEscapeSingleArg(runtime.sessionKey)} --agent ${runtime.agentId}`
-      : `aurotrone sandbox explain --agent ${runtime.agentId}`;
+      ? `max sandbox explain --session ${shellEscapeSingleArg(runtime.sessionKey)} --agent ${runtime.agentId}`
+      : `max sandbox explain --agent ${runtime.agentId}`;
   lines.push(`- See: ${formatCliCommand(explainCommand)}`);
 
   return lines.join("\n");

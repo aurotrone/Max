@@ -22,12 +22,12 @@ describe("zod default locale", () => {
 
     try {
       z.config({ localeError: undefined });
-      const { AurotroneSchema } = await import("./zod-schema.js");
-      const restored = AurotroneSchema.safeParse({
+      const { MaxSchema } = await import("./zod-schema.js");
+      const restored = MaxSchema.safeParse({
         agents: { defaults: { session: { pruneAfter: "1d" } } },
       });
       expect(firstIssueMessage(restored)).toBe('Unrecognized key: "session"');
-      const typeError = AurotroneSchema.safeParse({ gateway: { port: "not-a-number" } });
+      const typeError = MaxSchema.safeParse({ gateway: { port: "not-a-number" } });
       expect(firstIssueMessage(typeError)).toBe("Invalid input: expected number, received string");
     } finally {
       z.config({ localeError: previousLocaleError });

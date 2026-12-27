@@ -3,31 +3,31 @@ import {
   type AcquireConfiguredProviderLocalService,
   type EmbeddingProvider,
   type EmbeddingProviderCallOptions,
-} from "aurotrone/plugin-sdk/embedding-providers";
+} from "max/plugin-sdk/embedding-providers";
 import {
   sanitizeAndNormalizeEmbedding,
   type RemoteEmbeddingClient,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveMemorySecretInputString } from "aurotrone/plugin-sdk/memory-core-host-secret";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveMemorySecretInputString } from "max/plugin-sdk/memory-core-host-secret";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
 import {
   isKnownEnvApiKeyMarker,
   isNonSecretApiKeyMarker,
   normalizeOptionalSecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveEnvApiKey } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { resolveEnvApiKey } from "max/plugin-sdk/provider-auth-runtime";
 import {
   readProviderJsonObjectResponse,
   readProviderResponseErrorText,
-} from "aurotrone/plugin-sdk/provider-http";
-import { findNormalizedProviderKey } from "aurotrone/plugin-sdk/provider-model-metadata";
+} from "max/plugin-sdk/provider-http";
+import { findNormalizedProviderKey } from "max/plugin-sdk/provider-model-metadata";
 import {
   coerceSecretRef,
   hasConfiguredSecretInput,
   resolveConfiguredSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input-runtime";
-import { ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
+} from "max/plugin-sdk/secret-input-runtime";
+import { ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "max/plugin-sdk/ssrf-runtime";
+import { fetchConfiguredLocalOriginWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime-internal";
 import { DEFAULT_OLLAMA_EMBEDDING_MODEL, OLLAMA_CLOUD_BASE_URL } from "./defaults.js";
 import { formatOllamaModelPullHint } from "./model-errors.js";
 import { normalizeOllamaWireModelId } from "./model-id.js";
@@ -37,7 +37,7 @@ import { buildOllamaBaseUrlSsrFPolicy, resolveOllamaApiBase } from "./provider-m
 export type OllamaEmbeddingProvider = EmbeddingProvider;
 
 type OllamaEmbeddingOptions = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir?: string;
   provider?: string;
   remote?: {
@@ -155,7 +155,7 @@ function resolveSourcedOllamaEmbeddingKey(params: {
 }
 
 async function resolveConfiguredOllamaEmbeddingSecret(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   value: unknown;
   path: string;
 }): Promise<string | undefined> {

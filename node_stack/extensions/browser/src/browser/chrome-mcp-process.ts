@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import { setTimeout as sleepTimeout } from "node:timers/promises";
 import type { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CHROME_MCP_PROCESS_EXIT_GRACE_MS,
   ChromeMcpProcessSnapshotError,

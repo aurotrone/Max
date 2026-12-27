@@ -1,22 +1,22 @@
-import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "max/plugin-sdk/runtime-env";
 import {
   mockPinnedHostnameResolution,
   PROXY_FIXTURE_HOST,
   PROXY_FIXTURE_PAYLOAD,
   withProxyFixture,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { getGlobalDispatcher, setGlobalDispatcher } from "undici";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildFalMusicGenerationProvider } from "./music-generation-provider.js";
 
 const { postJsonResponse } = vi.hoisted(() => ({ postJsonResponse: vi.fn() }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-fal-key" }),
 }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/provider-http")>()),
   postJsonResponse,
 }));
 
@@ -30,7 +30,7 @@ it("downloads public audio through the ambient HTTP proxy with strict DNS admiss
     for (const key of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]) {
       vi.stubEnv(key, fixture.httpProxy);
     }
-    for (const key of ["NO_PROXY", "no_proxy", "ALL_PROXY", "all_proxy", "AUROTRONE_PROXY_ACTIVE"]) {
+    for (const key of ["NO_PROXY", "no_proxy", "ALL_PROXY", "all_proxy", "MAX_PROXY_ACTIVE"]) {
       vi.stubEnv(key, "");
     }
     const previousDispatcher = getGlobalDispatcher();

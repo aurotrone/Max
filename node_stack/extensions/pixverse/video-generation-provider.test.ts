@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { resolveProviderHttpRequestConfigWithOriginTrust } from "aurotrone/plugin-sdk/provider-http";
+import { resolveProviderHttpRequestConfigWithOriginTrust } from "max/plugin-sdk/provider-http";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   oversizedJsonResponse,
   requireFirstPostJsonRequest,
   streamedJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import { expectExplicitVideoGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
-import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import { expectExplicitVideoGenerationCapabilities } from "max/plugin-sdk/provider-test-contracts";
+import type { VideoGenerationRequest } from "max/plugin-sdk/video-generation";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const {

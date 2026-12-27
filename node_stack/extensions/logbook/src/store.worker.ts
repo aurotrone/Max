@@ -4,8 +4,8 @@ import {
   runEngineWorkerWrite,
   type DatabaseEngineInput,
   type EngineConnection,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   assertTransactionUsable,
   executeSqliteQuerySync,
@@ -17,7 +17,7 @@ import {
   type SqliteWorkerBackend,
   type SqliteWorkerCommand,
   type SynchronousSqliteCallback,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { MAX_FRAMES_PER_CALL, pickKeyframeId } from "./analyze.js";
 import { isLogbookWriteOperation } from "./store-contract.js";
 import type {

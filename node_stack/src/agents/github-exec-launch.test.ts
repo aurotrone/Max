@@ -134,8 +134,8 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
     await fs.writeFile(
       launcher,
       `if (Boolean(globalThis.packagedRedirectLoaded) !== ${redirect} || globalThis.unrelatedHookLoaded ||
-             (${redirect} && (process.env.AUROTRONE_NATIVE_APP_ROOT !== ${JSON.stringify(startupAppRoot)} ||
-                               process.env.AUROTRONE_NATIVE_STAGED_ROOT !== ${JSON.stringify(stageRoot)}))) {
+             (${redirect} && (process.env.MAX_NATIVE_APP_ROOT !== ${JSON.stringify(startupAppRoot)} ||
+                               process.env.MAX_NATIVE_STAGED_ROOT !== ${JSON.stringify(stageRoot)}))) {
            process.stderr.write("Wrong credential child startup hooks.");
            process.exitCode = 1;
          } else {
@@ -151,8 +151,8 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
         : encodedPreloadUrl;
     const unrelatedUrl = pathToFileURL(unrelated).href;
     const packagedArgs = ["--import", preloadUrl, "--import", unrelatedUrl];
-    const cliEntry = path.join(appRoot, "aurotrone.mjs");
-    const compileCacheRespawn = cliInvocation.resolveAurotroneCliRespawn({
+    const cliEntry = path.join(appRoot, "max.mjs");
+    const compileCacheRespawn = cliInvocation.resolveMaxCliRespawn({
       entryPath: cliEntry,
       execArgv: packagedArgs,
       args: [],
@@ -197,15 +197,15 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
             powershell,
             ...psArgs,
             "if ($env:GH_TOKEN -eq 'synthetic-launch-witness' -and " +
-              "$env:AUROTRONE_NATIVE_APP_ROOT -eq 'request-app' -and " +
-              "$env:AUROTRONE_NATIVE_STAGED_ROOT -eq 'request-stage') { 'command-ran' } else { exit 2 }",
+              "$env:MAX_NATIVE_APP_ROOT -eq 'request-app' -and " +
+              "$env:MAX_NATIVE_STAGED_ROOT -eq 'request-stage') { 'command-ran' } else { exit 2 }",
           ],
           path.join(root, "unused-profile"),
         );
         const result = await run(argv, root, {
           env: {
-            aurotrone_native_app_root: "request-app",
-            AUROTRONE_NATIVE_STAGED_ROOT: "request-stage",
+            max_native_app_root: "request-app",
+            MAX_NATIVE_STAGED_ROOT: "request-stage",
             SystemRoot: process.env.SystemRoot,
             POWERSHELL_TELEMETRY_OPTOUT: "1",
           },
@@ -260,8 +260,8 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
           "--eval",
           `
               await import(${JSON.stringify(bootstrap)});
-              process.env.AUROTRONE_NATIVE_APP_ROOT = "late-app";
-              process.env.AUROTRONE_NATIVE_STAGED_ROOT = "late-stage";
+              process.env.MAX_NATIVE_APP_ROOT = "late-app";
+              process.env.MAX_NATIVE_STAGED_ROOT = "late-stage";
               const second = await import(${JSON.stringify(`${bootstrap}?bundled-copy`)});
               const { appRoot, stagedRoot } = second.getWindowsNativeRedirectStartup();
               process.stdout.write(JSON.stringify({ appRoot, stagedRoot }));
@@ -270,8 +270,8 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
         root,
         {
           env: {
-            AUROTRONE_NATIVE_APP_ROOT: "startup-app",
-            AUROTRONE_NATIVE_STAGED_ROOT: "startup-stage",
+            MAX_NATIVE_APP_ROOT: "startup-app",
+            MAX_NATIVE_STAGED_ROOT: "startup-stage",
           },
         },
       );

@@ -2,7 +2,7 @@ import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type {
   MSTeamsAttachmentLike,
   MSTeamsHtmlAttachmentSummary,

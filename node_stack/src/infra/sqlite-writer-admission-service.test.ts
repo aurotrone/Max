@@ -1,14 +1,14 @@
 import path from "node:path";
 import { MessageChannel, receiveMessageOnPort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync as closeDatabase,
-  openAurotroneStateDatabase as openDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext as captureContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseByPathAsync as closeDatabase,
+  openMaxStateDatabase as openDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext as captureContext } from "../state/max-state-worker-context.js";
 import { readProfileAuthority } from "../state/user-profile-authority.js";
 import {
   captureUserProfileAuthorityRead as captureAuthority,
@@ -42,7 +42,7 @@ const roots = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function fixture() {
-  const options = { path: path.join(roots.make("profile-admission-"), "aurotrone.sqlite") };
+  const options = { path: path.join(roots.make("profile-admission-"), "max.sqlite") };
   paths.push(options.path);
   const profile = ensureProfileForEmail("person@example.test", options);
   const context = captureContext(options);

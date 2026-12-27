@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { resolveSlackAccount, resolveSlackOperationToken } from "./accounts.js";
 import { createSlackLookupClient } from "./client.js";
 import { collectSlackCursorPages } from "./cursor-pages.js";
 import { getSlackInstallationKind } from "./installation-identity-state.js";
 
 export async function resolveSlackEnterpriseUserTeamId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   userId: string;
 }): Promise<string | undefined> {

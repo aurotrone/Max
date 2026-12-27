@@ -1,11 +1,11 @@
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { resolveGatewayPersonalToolParticipant } from "../../agents/tools/gateway-caller-context.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
 import { ensureProfileIdForEmail } from "../../state/user-profile-email.js";
-import { currentOwnerDevicePrincipal } from "../aurotrone-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../max-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import {
   resolveGatewayOperatorRoleActor,
@@ -168,7 +168,7 @@ export async function prepareUserProfileAdministration(options: GatewayRequestHa
 }
 
 export function resolveUserRoleAssignmentError(
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   role: string | null,
 ) {
   if (role === null) {
@@ -182,7 +182,7 @@ export function resolveUserRoleAssignmentError(
 
 export function preparePersonalPreferences(client: GatewayRequestHandlerOptions["client"]) {
   const unavailable =
-    "Personal settings are unavailable in this turn. Ask again yourself with a new message in the Aurotrone app.";
+    "Personal settings are unavailable in this turn. Ask again yourself with a new message in the Max app.";
   try {
     const participant = resolveGatewayPersonalToolParticipant(
       client?.internal?.agentRuntimeIdentity,

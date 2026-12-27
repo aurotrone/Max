@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { asOptionalObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { asOptionalObjectRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "max/plugin-sdk/time-runtime";
 
 export type QaFixtureFetchJsonOptions = {
   fetchImpl?: (url: string, init: RequestInit) => Promise<Response>;
@@ -194,7 +194,7 @@ function resolveAgentSqlitePathFromSessionsDir(sessionsDir: string): string | nu
   if (path.basename(sessionsDir) !== "sessions") {
     return null;
   }
-  return path.join(path.dirname(sessionsDir), "agent", "aurotrone-agent.sqlite");
+  return path.join(path.dirname(sessionsDir), "agent", "max-agent.sqlite");
 }
 
 async function visitSessionLogEvents(
@@ -222,7 +222,7 @@ async function visitSessionLogEvents(
     return;
   }
   try {
-    const { visitQaSqliteTranscriptEvents } = await import("aurotrone/plugin-sdk/qa-runtime");
+    const { visitQaSqliteTranscriptEvents } = await import("max/plugin-sdk/qa-runtime");
     await visitQaSqliteTranscriptEvents(sqlitePath, visit);
   } catch {}
 }

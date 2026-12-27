@@ -14,8 +14,8 @@ vi.mock("node:fs", async (original) => ({
   readFileSync: native.read,
 }));
 
-vi.mock("@aurotrone/proc-safe/darwin", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/darwin")>()),
+vi.mock("@max/proc-safe/darwin", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/darwin")>()),
   readProcessCoalition: native.coalition,
 }));
 
@@ -62,12 +62,12 @@ describe("launchd listener membership", () => {
     );
     native.coalition.mockImplementation((pid: number) => {
       if (pid === gatewayPid) {
-        return { id: 1203n, name: "ai.aurotrone.gateway" };
+        return { id: 1203n, name: "ai.max.gateway" };
       }
       if (pid === listenerPid && listenerCoalition !== null) {
         return {
           id: listenerCoalition,
-          name: listenerCoalition === 1203n ? "ai.aurotrone.gateway" : "unrelated",
+          name: listenerCoalition === 1203n ? "ai.max.gateway" : "unrelated",
         };
       }
       throw new Error("unreadable");
@@ -85,19 +85,19 @@ describe("launchd listener membership", () => {
 
 describe("launchd process membership", () => {
   const pidRecord = uncontained(process.pid);
-  const jobRecord = coalition(1203, "ai.aurotrone.gateway");
+  const jobRecord = coalition(1203, "ai.max.gateway");
   const malformedPid = (body: string) => pidRecord.replace("type = pid", body);
   type RecordCase = [string, string, string, string, PsResult?, QueryFailure?];
   const jobCase = (label: string, caller: string, expected: string): RecordCase => [
     label,
     caller,
-    coalition(1203, "ai.aurotrone.gateway", gatewayPid),
+    coalition(1203, "ai.max.gateway", gatewayPid),
     expected,
   ];
   const cases: RecordCase[] = [
     ["reparented same group", "", "", "inside", { stdout: groupRows() }],
     jobCase("same coalition", coalition(1203, "example.child"), "inside"),
-    jobCase("same native job", coalition(1204, "ai.aurotrone.gateway"), "inside"),
+    jobCase("same native job", coalition(1204, "ai.max.gateway"), "inside"),
     jobCase("distinct native jobs", coalition(1204, "com.apple.Terminal"), "outside"),
     jobCase(
       "same coalition with opaque service rows",
@@ -153,8 +153,8 @@ describe("launchd process membership", () => {
   it.each(cases)(
     "classifies %s from native records",
     (_label, caller, gateway, expected, ps, query) => {
-      vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.gateway");
-      vi.stubEnv("AUROTRONE_SERVICE_MARKER", "aurotrone");
+      vi.stubEnv("MAX_LAUNCHD_LABEL", "ai.max.gateway");
+      vi.stubEnv("MAX_SERVICE_MARKER", "max");
       native.spawn.mockImplementation((command: string, args: string[]) =>
         command === "ps"
           ? { status: 0, stdout: groupRows(901, 77), ...ps }
@@ -188,21 +188,21 @@ describe("launchd process membership when launchctl denies PID domains", () => {
   it.each([
     ["an external terminal", nativeRow(1204, "com.apple.Terminal"), "outside"],
     ["a process in the Gateway coalition", nativeRow(1203), "inside", nativeRow(1203)],
-    ["a child of an earlier Gateway instance", nativeRow(1204, "ai.aurotrone.gateway"), "inside"],
+    ["a child of an earlier Gateway instance", nativeRow(1204, "ai.max.gateway"), "inside"],
     ["distinct coalitions without job names", nativeRow(1204), "unknown"],
     ["an unavailable native probe", new Error("unavailable"), "unknown"],
     ["an invalid coalition ID", nativeRow(0, "com.apple.Terminal"), "unknown"],
     ["a denied native query", new Error("access denied"), "unknown"],
   ] satisfies Array<[string, object, string, object?]>)(
     "classifies %s from native coalitions",
-    (_label, caller, expected, gateway = nativeRow(1203, "ai.aurotrone.gateway")) => {
+    (_label, caller, expected, gateway = nativeRow(1203, "ai.max.gateway")) => {
       observe(caller, gateway);
       expect(inspectServiceProcessMembershipSync(gatewayPid, "darwin")).toBe(expected);
     },
   );
 
   it("does not query natively when launchctl itself fails to run", () => {
-    observe(nativeRow(1204, "com.apple.Terminal"), nativeRow(1203, "ai.aurotrone.gateway"), {
+    observe(nativeRow(1204, "com.apple.Terminal"), nativeRow(1203, "ai.max.gateway"), {
       status: null,
       stdout: "",
       error: new Error("timeout"),
@@ -235,32 +235,32 @@ describe("launchd process membership when launchctl omits the resource coalition
       "an external terminal via native coalition",
       nativeRow(1204, "com.apple.Terminal"),
       "outside",
-      nativeRow(1203, "ai.aurotrone.gateway"),
+      nativeRow(1203, "ai.max.gateway"),
     ],
     [
       "the Gateway coalition via native coalition",
       nativeRow(1203),
       "inside",
-      nativeRow(1203, "ai.aurotrone.gateway"),
+      nativeRow(1203, "ai.max.gateway"),
     ],
     [
       "a child of an earlier Gateway instance via native coalition",
-      nativeRow(1204, "ai.aurotrone.gateway"),
+      nativeRow(1204, "ai.max.gateway"),
       "inside",
-      nativeRow(1203, "ai.aurotrone.gateway"),
+      nativeRow(1203, "ai.max.gateway"),
     ],
     [
       "distinct native coalitions without job names",
       nativeRow(1204),
       "unknown",
-      nativeRow(1203, "ai.aurotrone.gateway"),
+      nativeRow(1203, "ai.max.gateway"),
     ],
     ["native reader confirms absence", null, "absent", null],
     [
       "native reader unavailable for the caller",
       new Error("unavailable"),
       "unknown",
-      nativeRow(1203, "ai.aurotrone.gateway"),
+      nativeRow(1203, "ai.max.gateway"),
     ],
   ] satisfies Array<[string, object | null, string, object | null]>)(
     "classifies %s from native coalitions when the header is omitted",
@@ -272,7 +272,7 @@ describe("launchd process membership when launchctl omits the resource coalition
 });
 
 describe("systemd process membership", () => {
-  const root = "/user.slice/user-1000.slice/user@1000.service/app.slice/aurotrone-gateway.service";
+  const root = "/user.slice/user-1000.slice/user@1000.service/app.slice/max-gateway.service";
   const cg = `0::${root}`;
   const workers = `${cg}/workers`;
   const v1 = `1:name=systemd:${root}`;
@@ -292,7 +292,7 @@ describe("systemd process membership", () => {
     controlGroup?: string,
     stats: ProcStats = {},
   ) {
-    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "unrelated.service");
+    vi.stubEnv("MAX_SYSTEMD_UNIT", "unrelated.service");
     const files = new Map([
       [`/proc/${process.pid}/cgroup`, caller],
       [`/proc/${gatewayPid}/cgroup`, gateway],
@@ -335,7 +335,7 @@ describe("systemd process membership", () => {
   );
   it.each([
     ["missing", undefined],
-    ["relative", "aurotrone-gateway.service"],
+    ["relative", "max-gateway.service"],
     ["path traversal", `${root}/../other.service`],
     ["prefix lookalike", `${root}-other.service`],
   ])("rejects %s ControlGroup", (_label, controlGroup) => {
@@ -396,6 +396,6 @@ describe("systemd process membership", () => {
 });
 
 it("does not invent Windows Job membership from environment hints", () => {
-  vi.stubEnv("AUROTRONE_WINDOWS_TASK_NAME", "Aurotrone Gateway");
+  vi.stubEnv("MAX_WINDOWS_TASK_NAME", "Max Gateway");
   expect(inspectServiceProcessMembershipSync(gatewayPid, "win32")).toBe("unknown");
 });

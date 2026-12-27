@@ -24,7 +24,7 @@ import {
   runDashboardSmoke,
   runModelsSet,
   runOnboard,
-  runAurotrone,
+  runMax,
   startGateway,
   waitForGateway,
 } from "./runtime.ts";
@@ -54,7 +54,7 @@ export async function runPackagedSelfUpdateTransition(
     args: string[],
     options: { check?: boolean; env?: NodeJS.ProcessEnv; timeoutMs?: number } = {},
   ) =>
-    runAurotrone({
+    runMax({
       lane,
       env,
       args,

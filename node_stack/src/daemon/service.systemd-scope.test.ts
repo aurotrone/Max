@@ -30,7 +30,7 @@ const property = (type: string, data: unknown) => ({ type, data });
 const success = (stdout: string): ExecResult => nativeExit(stdout);
 const failure = (stderr: string): ExecResult => ({ ...success(""), code: 1, stderr });
 const jsonProperty = (type: string, data: unknown) => success(JSON.stringify(property(type, data)));
-const unitObject = "/org/freedesktop/systemd1/unit/aurotrone_2eservice";
+const unitObject = "/org/freedesktop/systemd1/unit/max_2eservice";
 const strictRead = { requireEffective: true, requireLoadedCommand: true };
 function inspectNative(
   defaults: Record<string, unknown>,
@@ -73,13 +73,13 @@ function inspectNative(
   });
 }
 async function packageFixture() {
-  const home = await fs.realpath(dirs.make("aurotrone-service-"));
+  const home = await fs.realpath(dirs.make("max-service-"));
   const root = path.join(home, "package");
-  const entrypoint = path.join(root, "aurotrone.mjs");
+  const entrypoint = path.join(root, "max.mjs");
   await fs.mkdir(root);
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "2026.9.4" }),
+    JSON.stringify({ name: "max", version: "2026.9.4" }),
   );
   await fs.writeFile(entrypoint, "");
   return { home, root, entrypoint, programArguments: [process.execPath, entrypoint, "gateway"] };
@@ -87,7 +87,7 @@ async function packageFixture() {
 const discoveredUnit = (sourcePath: string) => ({
   platform: "linux" as const,
   scope: "system" as const,
-  marker: "aurotrone" as const,
+  marker: "max" as const,
   label: path.basename(sourcePath),
   detail: `unit: ${sourcePath}`,
   sourcePath,
@@ -146,14 +146,14 @@ const inspectionEnv = (home: string) => ({
   HOME: home,
   USER: "unrelated-login-name",
   USERPROFILE: undefined,
-  AUROTRONE_HOME: undefined,
-  AUROTRONE_STATE_DIR: undefined,
-  AUROTRONE_CONFIG_PATH: undefined,
-  AUROTRONE_PROFILE: undefined,
-  AUROTRONE_SYSTEMD_UNIT: undefined,
-  AUROTRONE_SUPERVISOR_MODE: undefined,
-  AUROTRONE_SERVICE_MARKER: undefined,
-  AUROTRONE_SERVICE_KIND: undefined,
+  MAX_HOME: undefined,
+  MAX_STATE_DIR: undefined,
+  MAX_CONFIG_PATH: undefined,
+  MAX_PROFILE: undefined,
+  MAX_SYSTEMD_UNIT: undefined,
+  MAX_SUPERVISOR_MODE: undefined,
+  MAX_SERVICE_MARKER: undefined,
+  MAX_SERVICE_KIND: undefined,
 });
 
 it.each([
@@ -169,7 +169,7 @@ it.each([
   "default-budget",
   "node",
 ] as const)("preserves sealed system definition alongside %s", async (other) => {
-  const file = other ? "custom-gateway.service" : "aurotrone.service";
+  const file = other ? "custom-gateway.service" : "max.service";
   let elapsedMs = 0;
   let targetReads = 0;
   if (other === "handoff-budget" || other === "default-budget") {
@@ -193,7 +193,7 @@ it.each([
       otherPath,
       `[Service]\nExecStart=${process.execPath} ${entrypoint} gateway\n`,
     );
-    await fs.writeFile(otherEnvPath, "AUROTRONE_PROFILE=darlene\n");
+    await fs.writeFile(otherEnvPath, "MAX_PROFILE=darlene\n");
   }
   discovery.mockResolvedValue([
     ...(other ? [discoveredUnit(otherPath)] : []),
@@ -211,16 +211,16 @@ it.each([
     Environment: property(
       "as",
       other === "handoff-budget" || other === "default-budget"
-        ? ["AUROTRONE_PROFILE=darlene"]
+        ? ["MAX_PROFILE=darlene"]
         : other === "other-state"
-          ? [`AUROTRONE_STATE_DIR=${path.join(home, ".aurotrone-darlene")}`]
+          ? [`MAX_STATE_DIR=${path.join(home, ".max-darlene")}`]
           : other === "node"
-            ? ["AUROTRONE_SERVICE_KIND=node"]
+            ? ["MAX_SERVICE_KIND=node"]
             : [],
     ),
     EnvironmentFiles: property("a(sb)", other === "profile-file" ? [[otherEnvPath, false]] : []),
     ExecStart: execStart([
-      ...(other === "wrapper" ? ["/usr/bin/env", "AUROTRONE_PROFILE=darlene"] : []),
+      ...(other === "wrapper" ? ["/usr/bin/env", "MAX_PROFILE=darlene"] : []),
       process.execPath,
       entrypoint,
       ...(other === "named-argv" ? ["--profile", "darlene"] : []),
@@ -300,9 +300,9 @@ it.each([
     expect(state).toMatchObject({
       ...expectedState,
       systemdInstallation: { kind: "system", system: target },
-      env: { AUROTRONE_SYSTEMD_UNIT: target.unitName },
+      env: { MAX_SYSTEMD_UNIT: target.unitName },
     });
-    if (file === "aurotrone.service") {
+    if (file === "max.service") {
       const installationDiscovery = vi.spyOn(systemdScope, "findSystemdGatewayInstallation");
       const system: SystemdGatewayInstallation = { kind: "system", system: target };
       for (const supplied of [
@@ -366,13 +366,13 @@ it("reads the system template instance while a separate user Gateway is installe
   const { home, entrypoint, programArguments } = await packageFixture();
   const userDir = path.join(home, ".config", "systemd", "user");
   const systemDir = path.join(home, "etc", "systemd", "system");
-  const userUnit = path.join(userDir, "aurotrone-gateway.service");
-  const templateUnit = path.join(systemDir, "aurotrone@.service");
-  const discoveredTemplateUnit = "/etc/systemd/system/aurotrone@.service";
-  const instanceName = "aurotrone@gateway.service";
+  const userUnit = path.join(userDir, "max-gateway.service");
+  const templateUnit = path.join(systemDir, "max@.service");
+  const discoveredTemplateUnit = "/etc/systemd/system/max@.service";
+  const instanceName = "max@gateway.service";
   await fs.mkdir(userDir, { recursive: true });
   await fs.mkdir(systemDir, { recursive: true });
-  const unitBody = `[Service]\nExecStart=${process.execPath} ${entrypoint} gateway\nEnvironment=AUROTRONE_SERVICE_MARKER=aurotrone\nEnvironment=AUROTRONE_SERVICE_KIND=gateway\n`;
+  const unitBody = `[Service]\nExecStart=${process.execPath} ${entrypoint} gateway\nEnvironment=MAX_SERVICE_MARKER=max\nEnvironment=MAX_SERVICE_KIND=gateway\n`;
   await fs.writeFile(userUnit, unitBody);
   await fs.writeFile(
     templateUnit,
@@ -404,14 +404,14 @@ it("reads the system template instance while a separate user Gateway is installe
   );
   inspectNative(properties, {
     [instanceName]: {
-      object: "/org/freedesktop/systemd1/unit/aurotrone_40gateway_2eservice",
+      object: "/org/freedesktop/systemd1/unit/max_40gateway_2eservice",
       properties,
     },
   });
   const bindings = await discoverManagedGatewayBindings({
     HOME: home,
-    AUROTRONE_PROFILE: "foreign",
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone@foreign.service",
+    MAX_PROFILE: "foreign",
+    MAX_SYSTEMD_UNIT: "max@foreign.service",
   });
   const systemBinding = bindings.find((binding) => binding.scope === "system");
   expect(systemBinding?.systemdReadTarget).toEqual({
@@ -435,7 +435,7 @@ it("reads the system template instance while a separate user Gateway is installe
     });
     expect(state.command?.programArguments).toEqual(programArguments);
   });
-  expect(exec.mock.calls.some(([, args]) => args.at(-1) === "aurotrone@.service")).toBe(false);
+  expect(exec.mock.calls.some(([, args]) => args.at(-1) === "max@.service")).toBe(false);
   expect(
     exec.mock.calls.some(([, args]) => args.includes(instanceName) || args.at(-1) === instanceName),
   ).toBe(true);

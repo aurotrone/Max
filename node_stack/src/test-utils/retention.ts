@@ -28,7 +28,7 @@ export async function expectCollected(...refs: WeakRef<object>[]): Promise<void>
 
 export async function collectForRetentionCheck(label: string, passes = 8): Promise<void> {
   const control = new WeakRef({ unowned: true });
-  const directory = process.env.AUROTRONE_RETENTION_SNAPSHOT_DIR;
+  const directory = process.env.MAX_RETENTION_SNAPSHOT_DIR;
   if (directory) {
     mkdirSync(directory, { recursive: true });
     writeHeapSnapshot(path.join(directory, `${label}-before.heapsnapshot`));

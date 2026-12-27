@@ -35,7 +35,7 @@ export async function automaticallyCleanUpdateRecovery(
         method: "update.recovery.cleanup",
         params: { runId },
         target: "completed update recovery artifacts",
-        recoveryCommand: "aurotrone update cleanup --dry-run",
+        recoveryCommand: "max update cleanup --dry-run",
         timeoutMs: 5 * 60_000,
         runLocal: async ({ env: selectedEnv, assertCurrent }) =>
           recordAutomaticRecoveryCleanup(

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import { ensureUserProfilesSchema } from "../state/user-profiles-schema.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
@@ -29,26 +29,26 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     restorers.splice(0).forEach((restore) => restore());
     vi.restoreAllMocks();
     admission.request.mockReset();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
-let database: AurotroneStateDatabase;
+let database: MaxStateDatabase;
 let stateDir: string;
-let env = { AUROTRONE_STATE_DIR: "" };
+let env = { MAX_STATE_DIR: "" };
 const runtime = { open: () => database, stateOptions: () => ({ path: database.path, env }) };
 beforeEach(() => {
   stateDir = tempDirs.make("web-push-profile-reads-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  database = openAurotroneStateDatabase({ env });
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
+  database = openMaxStateDatabase({ env });
 });
 function addProfile() {
   ensureUserProfilesSchema({ env, database });
   database.db
     .prepare("INSERT INTO user_profiles(id, created_at, updated_at) VALUES (?, 1, 1)")
     .run("person");
-  env = { AUROTRONE_STATE_DIR: stateDir };
+  env = { MAX_STATE_DIR: stateDir };
 }
 function observe(match: (sql: string) => boolean = () => true) {
   const counter = trackSqliteStatementExecutions(

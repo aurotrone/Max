@@ -1,9 +1,9 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveUserTimezone } from "../../agents/date-time.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildChannelSummary } from "../../infra/channel-summary.js";
 import {
   formatUtcTimestamp,
@@ -46,7 +46,7 @@ function compactSystemEvent(event: SystemEvent): string | null {
   return trimmed;
 }
 
-function resolveSystemEventTimezone(cfg: AurotroneConfig) {
+function resolveSystemEventTimezone(cfg: MaxConfig) {
   const raw = normalizeOptionalString(cfg.agents?.defaults?.userTimezone);
   const lowered = normalizeLowercaseStringOrEmpty(raw);
   if (lowered === "utc" || lowered === "gmt") {
@@ -62,7 +62,7 @@ function resolveSystemEventTimezone(cfg: AurotroneConfig) {
   return timeZone ? { mode: "iana" as const, timeZone } : { mode: "local" as const };
 }
 
-function formatSystemEventTimestamp(ts: number, cfg: AurotroneConfig) {
+function formatSystemEventTimestamp(ts: number, cfg: MaxConfig) {
   const date = new Date(ts);
   if (Number.isNaN(date.getTime())) {
     return "unknown-time";
@@ -80,7 +80,7 @@ function formatSystemEventTimestamp(ts: number, cfg: AurotroneConfig) {
 }
 
 export async function drainFormattedSystemEvents(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   isMainSession: boolean;

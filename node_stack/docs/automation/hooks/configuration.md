@@ -72,7 +72,7 @@ examples.
 
 <Warning>
 `hooks.internal.handlers` is retired and fails normal config validation. Before
-running `aurotrone doctor --fix`, migrate each registered module into a managed or
+running `max doctor --fix`, migrate each registered module into a managed or
 workspace hook directory with `HOOK.md` and a handler. Doctor removes the old
 registrations; it does not create executable files. For a legacy-only config
 with `hooks.internal.enabled: true`, it also removes that flag to avoid broad
@@ -86,15 +86,15 @@ Directory discovery merges hooks by **name** using these rules:
 
 | Source            | Location and collision behavior                                                                                                                                         |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bundled           | Shipped with Aurotrone.                                                                                                                                                  |
+| Bundled           | Shipped with Max.                                                                                                                                                  |
 | Plugin            | Hook directories declared by active plugins; can replace bundled names.                                                                                                 |
-| Managed           | `<stateDir>/hooks/`, normally `~/.aurotrone/hooks/`; can replace bundled and plugin names.                                                                               |
+| Managed           | `<stateDir>/hooks/`, normally `~/.max/hooks/`; can replace bundled and plugin names.                                                                               |
 | Extra directories | `hooks.internal.load.extraDirs`; same source policy as managed hooks. Later extra directories win over earlier ones; the managed directory wins over extra directories. |
 | Workspace         | `<workspace>/hooks/`; can add names but cannot replace bundled, plugin, or managed names. Explicit opt-in required.                                                     |
 
 Bundled, managed, workspace, and plugin hook locations are collection
 directories: discovery inspects their immediate children for hooks or packages
-whose `package.json` declares `aurotrone.hooks`.
+whose `package.json` declares `max.hooks`.
 
 Each explicit `hooks.internal.load.extraDirs` path can instead be a pack root,
 a single-hook root, or a collection directory. A pack root loads only its
@@ -104,7 +104,7 @@ pack or collection. A recognized pack with no valid hooks stays empty rather
 than scanning unlisted children. A single-hook root loads its own `HOOK.md`
 and handler. Only an ordinary collection root gets the immediate-child scan.
 
-For example, to select `/opt/aurotrone-hook-library/my-hook/HOOK.md` directly,
+For example, to select `/opt/max-hook-library/my-hook/HOOK.md` directly,
 add that hook's directory:
 
 ```json
@@ -112,7 +112,7 @@ add that hook's directory:
   "hooks": {
     "internal": {
       "load": {
-        "extraDirs": ["/opt/aurotrone-hook-library/my-hook"]
+        "extraDirs": ["/opt/max-hook-library/my-hook"]
       }
     }
   }
@@ -120,7 +120,7 @@ add that hook's directory:
 ```
 
 To scan the library's immediate children instead, add
-`/opt/aurotrone-hook-library`. Only add trusted directories: any extra path
+`/opt/max-hook-library`. Only add trusted directories: any extra path
 opens hook-name selection across discovery sources beyond named entries,
 even when that path selects a single hook or pack.
 Handler files must stay within their hook directory; package and plugin hook
@@ -133,11 +133,11 @@ existing hook code, then verify the handler's actual side effect.
 ### Hook packs
 
 A hook pack is a package whose `package.json` declares hook directories in
-`aurotrone.hooks`. Install a reviewed package or local directory through the
+`max.hooks`. Install a reviewed package or local directory through the
 unified installer:
 
 ```bash
-aurotrone plugins install <path-or-spec>
+max plugins install <path-or-spec>
 ```
 
 Installation and update flags, npm restrictions, linked-root behavior and trust, and

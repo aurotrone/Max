@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../../test-support/ingress-fixture-cleanup.test-support.js";
 import { createMattermostIngressMonitor } from "./monitor-ingress.js";
@@ -115,7 +115,7 @@ function failEnqueues(count: number) {
 }
 beforeEach(async () => {
   stateDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mattermost-ingress-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-mattermost-ingress-")),
   );
   queue = createQueue(stateDir, "default");
   defaultDispatch = vi.fn<MattermostIngressDispatch>();
@@ -126,8 +126,8 @@ afterEach(async () => {
   const errors = stopped.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
   try {
     // Queue shutdown does not join the database resources that own this directory.
-    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "aurotrone.sqlite"),
+    await sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "max.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {

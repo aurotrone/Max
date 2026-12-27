@@ -17,7 +17,7 @@ function parseRun() {
   const program = new Command();
   registerMantisCli(program.command("qa"));
   return program.parseAsync(
-    "node aurotrone qa mantis run --transport discord --scenario discord-status-reactions-tool-only --baseline origin/main --candidate HEAD".split(
+    "node max qa mantis run --transport discord --scenario discord-status-reactions-tool-only --baseline origin/main --candidate HEAD".split(
       " ",
     ),
   );
@@ -30,7 +30,7 @@ it("declares the Mantis cleanup grace to a run-node IPC parent", async () => {
   runMantisBeforeAfterCommand.mockResolvedValueOnce();
   try {
     await parseRun();
-    expect(send).toHaveBeenCalledWith({ graceMs: 125_000, type: "aurotrone:shutdown-grace" });
+    expect(send).toHaveBeenCalledWith({ graceMs: 125_000, type: "max:shutdown-grace" });
   } finally {
     if (sendDescriptor) {
       Object.defineProperty(process, "send", sendDescriptor);

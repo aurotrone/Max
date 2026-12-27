@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   readAutomationCreationEvent,
   type AutomationCreationEvent,
@@ -17,7 +17,7 @@ type Declared = { plan: AutomationCreationPlan; source: unknown; runId?: string 
 function installerEvent(message: unknown) {
   const m = asOptionalRecord(message);
   return m?.role === "assistant" &&
-    m.provider === "aurotrone" &&
+    m.provider === "max" &&
     m.model === "gateway-injected" &&
     Array.isArray(m.content) &&
     m.content.length === 1

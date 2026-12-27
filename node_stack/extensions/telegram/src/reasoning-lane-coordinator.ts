@@ -1,10 +1,10 @@
-import { formatReasoningMessage } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { formatReasoningMessage } from "max/plugin-sdk/agent-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import {
   findCodeRegions,
   isInsideCode,
   stripReasoningTagsFromText,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 
 const REASONING_MESSAGE_RE = /^🧠\s+_/u;
 const CORE_THINKING_HEADER_RE = /^Thinking\.{0,3}\s*\n+/u;

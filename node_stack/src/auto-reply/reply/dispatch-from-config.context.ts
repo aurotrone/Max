@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { listAgentIds } from "../../agents/agent-roster.js";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
@@ -11,7 +11,7 @@ import {
 import { loadSessionEntryReadOnly } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
 import { isPluginOwnedSessionBindingRecord } from "../../plugins/conversation-binding-metadata.js";
 import {
@@ -50,7 +50,7 @@ export function shouldLetSlackRoutedThreadBypassBusyReplyOperation(params: {
 
 export async function resolveSessionStoreLookup(
   ctx: FinalizedMsgContext,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   assertCurrent?: () => void,
 ): Promise<{
   agentId?: string;
@@ -91,7 +91,7 @@ export async function resolveSessionStoreLookup(
 
 export function resolveBoundAcpDispatchRuntimeOwner(params: {
   ctx: Pick<FinalizedMsgContext, "AgentId" | "SessionKey">;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey?: string;
 }): string {
   const agentId = resolveSessionAgentId({
@@ -114,7 +114,7 @@ export function resolveBoundAcpDispatchRuntimeOwner(params: {
 
 export async function resolveBoundAcpDispatchSessionKey(params: {
   ctx: FinalizedMsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<string | undefined> {
   if (resolveCommandTurnTargetSessionKey(params.ctx)) {
     return undefined;
@@ -174,7 +174,7 @@ export async function resolveBoundAcpDispatchSessionKey(params: {
 
 export async function resolveDispatchResetAdmission(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedMsgContext;
   entry?: SessionEntry;
   hasPluginOwnedBinding: boolean;

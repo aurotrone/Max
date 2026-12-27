@@ -1,7 +1,7 @@
-import { err, ok } from "@aurotrone/normalization-core/result";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { err, ok } from "@max/normalization-core/result";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { SessionWorkStartInvalidatedError } from "./lifecycle.js";
@@ -72,10 +72,10 @@ export async function setSessionReactionAsync(
   }
   assertCurrent();
   const env = cloneEnvWithPlatformSemantics(scope.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const logical = resolveSqliteScope({ ...scope, storePath: undefined, env });
   const storePath =
-    logical.path ?? scope.storePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(logical));
+    logical.path ?? scope.storePath ?? resolveMaxAgentSqlitePath(toDatabaseOptions(logical));
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
     allowDirect: false,
@@ -85,12 +85,12 @@ export async function setSessionReactionAsync(
       { agentId: logical.agentId, storePath, env, candidates },
       async (selected, owner) => {
         const options = { ...selected.database, env };
-        const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
+        const captured = captureMaxAgentDatabaseExecutionAsync(options).then(
           (execution) => ok(execution),
           (error: unknown) => err<never, unknown>(error),
         );
         try {
-          const result = await runAurotroneAgentWorkerWrite(options, async () => {
+          const result = await runMaxAgentWorkerWrite(options, async () => {
             const acquired = await captured;
             if (!acquired.ok) {
               throw acquired.error;

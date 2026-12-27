@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { safeStatSync } from "@max/fs-safe/path";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 
 export type InstalledPluginFileSignature = {
   size: number;

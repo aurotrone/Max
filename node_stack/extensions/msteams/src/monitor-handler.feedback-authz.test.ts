@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
+import type { MSTeamsConfig, MaxConfig } from "../runtime-api.js";
 import { runMSTeamsFeedbackInvokeHandler } from "./feedback-invoke.js";
 import {
   createMSTeamsMessageHandlerDeps,
@@ -12,8 +12,8 @@ const feedback = vi.hoisted(() => ({
   reflect: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   recordChannelFeedbackEvent: feedback.record,
   runChannelFeedbackReflection: feedback.reflect,
 }));
@@ -49,13 +49,13 @@ function createFeedbackInvokeContext({
   } as unknown as MSTeamsTurnContext;
 }
 
-function dmConfig(overrides: Partial<MSTeamsConfig> = {}): AurotroneConfig {
+function dmConfig(overrides: Partial<MSTeamsConfig> = {}): MaxConfig {
   return {
     channels: { msteams: { dmPolicy: "allowlist", allowFrom: ["owner-aad"], ...overrides } },
   };
 }
 
-async function invoke(context: MSTeamsTurnContext, cfg: AurotroneConfig) {
+async function invoke(context: MSTeamsTurnContext, cfg: MaxConfig) {
   await runMSTeamsFeedbackInvokeHandler(context, createMSTeamsMessageHandlerDeps({ cfg }));
 }
 
@@ -139,7 +139,7 @@ describe("msteams feedback invoke authz", () => {
         feedbackReflection: true,
       }),
     ],
-  ] satisfies Array<[string, Parameters<typeof createFeedbackInvokeContext>[0], AurotroneConfig]>)(
+  ] satisfies Array<[string, Parameters<typeof createFeedbackInvokeContext>[0], MaxConfig]>)(
     "blocks feedback and reflection: %s",
     async (_reason, context, cfg) => {
       await invoke(createFeedbackInvokeContext(context), cfg);

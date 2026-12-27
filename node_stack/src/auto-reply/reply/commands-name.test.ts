@@ -13,7 +13,7 @@ import type { HandleCommandsParams } from "./commands-types.js";
 import { buildCommandTestParams } from "./commands.test-harness.js";
 
 const sessionKey = "agent:main:web:main";
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-name-command-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-name-command-");
 
 let storePath: string;
 beforeEach(() => {

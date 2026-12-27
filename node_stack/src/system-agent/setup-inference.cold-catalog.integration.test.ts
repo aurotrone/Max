@@ -6,11 +6,11 @@ import { loadPersistedPluginModelCatalogs } from "../agents/plugin-model-catalog
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { runSystemAgentWithInference } from "../commands/system-agent-with-inference.js";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { verifySetupInferenceConfig } from "./setup-inference-turn.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -22,8 +22,8 @@ it.each([
   { name: "failed account listing", pinned: true, listing: "failed", succeeds: false },
   { name: "cancelled account listing", pinned: true, listing: "cancelled", succeeds: false },
 ] as const)("checks setup against a cold catalog: $name", async ({ pinned, listing, succeeds }) => {
-  await withAurotroneTestState(
-    { label: "setup-cold-catalog", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "setup-cold-catalog", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const requests: string[] = [];
       const credentials: Array<string | undefined> = [];
@@ -128,7 +128,7 @@ it.each([
             "} } }); } };",
           ].join("\n"),
         );
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             entries: { main: { workspace: state.workspaceDir } },
             defaults: {
@@ -136,7 +136,7 @@ it.each([
               ...(pinned
                 ? {
                     models: {
-                      "setup-provider/account-only-model": { agentRuntime: { id: "aurotrone" } },
+                      "setup-provider/account-only-model": { agentRuntime: { id: "max" } },
                     },
                   }
                 : {}),

@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { PluginCapabilityCatalogHostContext } from "./capability-catalog-context.types.js";
 import type { PluginCapabilityCatalog } from "./capability-catalog.types.js";
 import { unwrapDefaultModuleExport } from "./module-export.js";

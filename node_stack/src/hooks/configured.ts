@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { shouldIncludeHook } from "./config.js";
 import { resolveHookKey } from "./frontmatter.js";
 import { readHookInstallsAsync } from "./installs.js";
@@ -11,7 +11,7 @@ export type InternalHookSelection = {
 };
 
 export async function resolveInternalHookSelection(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<InternalHookSelection> {
   const internal = config.hooks?.internal;
   const installs = await readHookInstallsAsync();
@@ -65,7 +65,7 @@ export function isHookNameSelected(
 
 export function isHookLoadable(params: {
   entry: HookPolicyEntry;
-  config: AurotroneConfig;
+  config: MaxConfig;
   names: Set<string> | null;
 }): boolean {
   return (

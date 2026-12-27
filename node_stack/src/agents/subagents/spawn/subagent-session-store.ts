@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isInternalSessionEffectsKey } from "../../../config/sessions/internal-session-key.js";
 import { retainPreparedSessionEntryPredicate } from "../../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import {
@@ -24,8 +24,8 @@ import { sessionChanges } from "../../../sessions/session-row-changes.js";
 import { AsyncContext } from "../../../shared/async-context.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../../state/max-agent-db.paths.js";
 
 type PersistedSessionCapabilityEntry = Pick<
   SessionEntry,
@@ -98,9 +98,9 @@ export function createMemorySessionCapabilityStore(
             {
               agentId,
               sessionActor: captured.binding,
-              storePath: resolveIncognitoAurotroneAgentSqlitePath({
+              storePath: resolveIncognitoMaxAgentSqlitePath({
                 agentId,
-                env: { AUROTRONE_STATE_DIR: path.resolve(captured.path, "../../../..") },
+                env: { MAX_STATE_DIR: path.resolve(captured.path, "../../../..") },
               }),
             },
             captured.authority,
@@ -436,7 +436,7 @@ export function createSubagentSessionStore(
                 ? explicit.path
                 : selected
                   ? undefined
-                  : resolveIncognitoAurotroneAgentSqlitePath({
+                  : resolveIncognitoMaxAgentSqlitePath({
                       agentId: requestedAgentId,
                       env: explicit?.env,
                     }),

@@ -16,7 +16,7 @@
 
     <application>
         <service
-            android:name=".accessibility.AurotroneAccessibilityService"
+            android:name=".accessibility.MaxAccessibilityService"
             android:enabled="false"
             android:exported="true"
             android:label="@string/accessibility_service_label"

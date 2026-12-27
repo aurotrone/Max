@@ -13,9 +13,9 @@ import {
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import * as queueLifecycle from "../auto-reply/reply/queue/lifecycle.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultRuntime } from "../runtime.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
@@ -34,7 +34,7 @@ it(
   async ({ signal }) => {
     const waitForGate = (gate: PromiseLike<unknown>, work: PromiseLike<unknown>, message: string) =>
       withinTest(awaitGateBeforeSettlement(gate, work, message), signal);
-    const state = await createAurotroneTestState(kernelGatewayTestStateOptions("queued-authority"));
+    const state = await createMaxTestState(kernelGatewayTestStateOptions("queued-authority"));
     const firstReached = createDeferred();
     const releaseFirst = createDeferred();
     const toolReached = createDeferred();
@@ -122,7 +122,7 @@ it(
             model: { primary: model.modelRef },
             models: {
               [model.modelRef]: {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             },
@@ -160,7 +160,7 @@ it(
             definitions: { operator: { sessions: { others: "write" }, agents: "*", scopes } },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       gateway = await startGatewayWithClient({
         ...connection,
         cfg,

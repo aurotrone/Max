@@ -1,18 +1,18 @@
 {
-  "name": "@aurotrone/fireworks-provider",
+  "name": "@max/fireworks-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone Fireworks provider plugin",
+  "description": "Max Fireworks provider plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/fireworks-provider",
-      "npmSpec": "@aurotrone/fireworks-provider",
+      "aurohubSpec": "aurohub:@max/fireworks-provider",
+      "npmSpec": "@max/fireworks-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.9"
     },
@@ -20,7 +20,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {
@@ -30,6 +30,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   }
 }

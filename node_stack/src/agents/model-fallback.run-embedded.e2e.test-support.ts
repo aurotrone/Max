@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import { ensureAuthProfileStore, saveAuthProfileStore } from "./auth-profiles/store-runtime.js";
 import type { RunEntryCandidateOptions } from "./embedded-agent-runner/run-entry.types.js";
 import type { EmbeddedRunAttemptResult } from "./embedded-agent-runner/run/types.js";
@@ -23,7 +23,7 @@ type Workspace = { agentDir: string; workspaceDir: string };
 
 function embeddedParams(
   { agentDir, workspaceDir, runId, sessionKey }: Workspace & { runId: string; sessionKey: string },
-  config: AurotroneConfig,
+  config: MaxConfig,
   sessionId = `session:${runId}`,
 ) {
   return {
@@ -53,7 +53,7 @@ export async function createEmbeddedFallbackEntryRunner() {
       runId?: string;
       sessionId?: string;
       timeoutMs?: number;
-      config?: AurotroneConfig;
+      config?: MaxConfig;
       fallbacksOverride?: string[];
       modelFallbackAvailability?: ModelFallbackAvailability;
       onFallbackStep?: (step: ModelFallbackStepFields) => void;
@@ -118,7 +118,7 @@ export async function createEmbeddedFallbackEntryRunner() {
   };
 }
 
-export function makeModelFallbackConfig(primaryProvider = "openai"): AurotroneConfig {
+export function makeModelFallbackConfig(primaryProvider = "openai"): MaxConfig {
   const apiKeyField = ["api", "Key"].join("");
   const provider = (id: string, model: string, name: string) => ({
     api: "openai-responses" as const,
@@ -144,15 +144,15 @@ export function makeModelFallbackConfig(primaryProvider = "openai"): AurotroneCo
         groq: provider("groq", "mock-2", "Mock 2"),
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 export async function withModelFallbackWorkspace<T>(
   fn: (ctx: { agentDir: string; workspaceDir: string }) => Promise<T>,
 ): Promise<T> {
   const root = await fs.realpath(
-    // aurotrone-temp-dir: allow callback-owned roots must match canonical agent database paths
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-model-fallback-")),
+    // max-temp-dir: allow callback-owned roots must match canonical agent database paths
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-model-fallback-")),
   );
   const agentDir = path.join(root, "agents", "test", "agent");
   const workspaceDir = path.join(root, "workspace");
@@ -162,7 +162,7 @@ export async function withModelFallbackWorkspace<T>(
     return await fn({ agentDir, workspaceDir });
   } finally {
     clearRuntimeConfigSnapshot();
-    await closeAurotroneAgentDatabasesAsync(root);
+    await closeMaxAgentDatabasesAsync(root);
     await fs.rm(root, { recursive: true, force: true });
   }
 }

@@ -2,8 +2,8 @@ import {
   PROVIDER_CONTEXT_HANDOFF,
   type ProviderContext,
   type ProviderStreamOptions,
-} from "@aurotrone/ai/provider-types";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+} from "@max/ai/provider-types";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import type { AgentMessage } from "../../runtime/index.js";
 
 type MessageTransform = (

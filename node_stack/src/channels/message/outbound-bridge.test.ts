@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createChannelMessageAdapterFromOutbound } from "./outbound-bridge.js";
 import type {
   ChannelMessageSendPayloadContext,
@@ -7,7 +7,7 @@ import type {
   MessageReceipt,
 } from "./types.js";
 
-const cfg = {} as AurotroneConfig;
+const cfg = {} as MaxConfig;
 
 function requireFirstCallArg(mock: {
   mock: { calls: readonly unknown[][] };

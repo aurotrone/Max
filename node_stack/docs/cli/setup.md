@@ -1,26 +1,26 @@
 ---
-summary: "CLI reference for `aurotrone setup` (system-agent chat with onboarding fallback)"
+summary: "CLI reference for `max setup` (system-agent chat with onboarding fallback)"
 read_when:
-  - You want to chat with Aurotrone for setup or repair
+  - You want to chat with Max for setup or repair
   - You're doing first-run setup with the onboarding wizard
   - You want to set the default workspace path
   - You need the baseline-only setup flag for scripts
 title: "Setup CLI"
 ---
 
-# `aurotrone setup`
+# `max setup`
 
 Interactive setup offers optional memory embedding provider/model setup with a
 synthetic readiness check. Skip it without changing existing memory settings, or
-configure it later with `aurotrone configure --section memory`. This step does not
+configure it later with `max configure --section memory`. This step does not
 download local models or rebuild indexes. Baseline and non-interactive setup do
 not prompt for embeddings. See [Configure](/cli/configure#memory-section).
 
-`aurotrone setup` is the system-agent entry point. On a configured system, bare
-`aurotrone setup` opens an interactive Aurotrone chat. On a fresh system, it
+`max setup` is the system-agent entry point. On a configured system, bare
+`max setup` opens an interactive Max chat. On a fresh system, it
 falls through to guided onboarding. Use `-m`/`--message` for one request or
 `--baseline` to initialize config/workspace folders without the wizard.
-For offline help, use `aurotrone setup --explain-error "<redacted error>"`.
+For offline help, use `max setup --explain-error "<redacted error>"`.
 It prints local guidance without running setup or calling a model. Add `--json`
 for a single `reply` field; `--message` still requires working inference.
 
@@ -45,14 +45,14 @@ all other setup options. Otherwise, routing order is:
 
 1. Any onboarding option (`--wizard`, `--baseline`, workspace, reset,
    non-interactive, flow, mode, Gateway, daemon, skip, import, remote, or auth
-   options) runs onboarding exactly as `aurotrone onboard` does.
+   options) runs onboarding exactly as `max onboard` does.
 2. `-m`/`--message` or `--yes` runs the system agent.
-3. With no routing option, a configured interactive system opens Aurotrone. A
+3. With no routing option, a configured interactive system opens Max. A
    fresh system runs onboarding. On a configured system, `--json` prints the
    system overview even without a TTY; an onboarding option keeps onboarding's
    JSON summary.
 
-In guided mode, `--workspace <dir>` is the workspace proposed to Aurotrone;
+In guided mode, `--workspace <dir>` is the workspace proposed to Max;
 it is persisted only after you approve that proposal. Baseline, classic, and
 noninteractive setup persist the supplied workspace through their normal flow
 on a fresh install. When an existing agent roster would be remapped, the
@@ -86,17 +86,17 @@ without running the setup test; authentication and tools stay with the native
 agent. Provider **Test & use** still requires a verified tool-free reply.
 Gemini CLI and Antigravity are not offered as detected setup routes.
 
-`setup` accepts the same onboarding flags as `aurotrone onboard`, including
+`setup` accepts the same onboarding flags as `max onboard`, including
 auth (`--auth-choice`, `--token`, provider key flags), Gateway
 (`--gateway-port`, `--gateway-bind`, `--gateway-auth`, `--install-daemon`),
 Tailscale (`--tailscale`), reset (`--reset`, `--reset-scope`), flow
 (`--flow quickstart|advanced|manual|import`), and skip flags
 (`--skip-channels`, `--skip-skills`, `--skip-bootstrap`, `--skip-search`,
 `--skip-health`, `--skip-ui`, `--skip-hooks`). Pass `--tui` to use the same
-terminal hatch as `aurotrone onboard --tui`. See [Onboard](/cli/onboard) and
+terminal hatch as `max onboard --tui`. See [Onboard](/cli/onboard) and
 [CLI automation](/start/wizard-cli-automation) for the full flag reference and
-non-interactive examples. `aurotrone onboard --modern` remains a compatibility
-entry for the same inference-gated Aurotrone assistant.
+non-interactive examples. `max onboard --modern` remains a compatibility
+entry for the same inference-gated Max assistant.
 
 Local onboarding generates a Gateway secret in token mode by default, without
 asking you to choose token or password. Existing password-mode configs are
@@ -107,14 +107,14 @@ Use `setup --team` for the same small-team onboarding as `onboard --team`.
 `--agent-name <name>` names the first agent or, with `--team`, the coordinator.
 
 <Note>
-`aurotrone setup` is for mutable config installs. In Nix mode (`AUROTRONE_NIX_MODE=1`) Aurotrone refuses setup writes because the config file is managed by Nix. Use the first-party [nix-aurotrone Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start) or the equivalent source config for another Nix package.
+`max setup` is for mutable config installs. In Nix mode (`MAX_NIX_MODE=1`) Max refuses setup writes because the config file is managed by Nix. Use the first-party [nix-max Quick Start](https://github.com/max/nix-max#quick-start) or the equivalent source config for another Nix package.
 </Note>
 
 ## Options
 
 | Flag                           | Description                                                                                          |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `-m, --message <text>`         | Run one Aurotrone request.                                                                            |
+| `-m, --message <text>`         | Run one Max request.                                                                            |
 | `--yes`                        | Approve persistent config writes for one `--message` request.                                        |
 | `--workspace <dir>`            | Workspace proposal; existing fleets require classic confirmation and are preserved noninteractively. |
 | `--baseline`                   | Create baseline config/workspace/session folders without onboarding.                                 |
@@ -134,7 +134,7 @@ Use `setup --team` for the same small-team onboarding as `onboard --team`.
 | `--remote-url <url>`           | Remote Gateway WebSocket URL.                                                                        |
 | `--remote-token <token>`       | Remote Gateway token (optional).                                                                     |
 | `--remote-password <password>` | Remote Gateway password (optional).                                                                  |
-| `--json`                       | Configured system: Aurotrone overview. Onboarding route: onboarding summary.                          |
+| `--json`                       | Configured system: Max overview. Onboarding route: onboarding summary.                          |
 
 `--classic` and `--non-interactive` are mutually exclusive: classic opens the
 prompted wizard, while noninteractive setup uses the automation path.
@@ -147,7 +147,7 @@ stores it as `gateway.remote.token`; either field is accepted by the Gateway.
 The credential remains masked and uses the wizard's selected
 plaintext or SecretRef storage mode. `--gateway-token`, `--gateway-token-ref-env`,
 and `--gateway-password` configure a local Gateway and are not valid in remote
-mode. For remote token SecretRefs, set `AUROTRONE_GATEWAY_TOKEN` and use
+mode. For remote token SecretRefs, set `MAX_GATEWAY_TOKEN` and use
 `--remote-token` with `--secret-input-mode ref`.
 
 ### Desktop terminal PATH integration
@@ -170,12 +170,12 @@ repair the named startup file or user PATH and retry the local app setup.
 Workspace and session-directory completion reports escape terminal control characters.
 The actual directory names and paths returned with `--json` retain their original values.
 
-`aurotrone setup --baseline` preserves the older baseline-only behavior: it
+`max setup --baseline` preserves the older baseline-only behavior: it
 creates the config, workspace, and session directories, then exits without
 running onboarding. It accepts `--workspace`, `--skip-bootstrap`, and harmless output controls, but
 rejects explicit onboarding, Gateway, auth, reset, or daemon options instead of
 silently ignoring them. If an existing config is invalid, baseline setup preserves
-it and asks you to run `aurotrone doctor --fix` to apply supported repairs before retrying.
+it and asks you to run `max doctor --fix` to apply supported repairs before retrying.
 
 Baseline setup writes no files into the workspace and does not run `git init`. The
 starter files (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `BOOTSTRAP.md`) are
@@ -183,9 +183,9 @@ created by the agent's first conversation, through the Gateway or chat, which al
 the first-run bootstrap. Existing workspace files are never replaced. `--json` output
 reports this as `"starterFiles": "first-conversation"`, or `"skipped"` when
 `agents.defaults.skipBootstrap` is in effect. A one-shot
-`aurotrone agent --local` run does not create them either.
+`max agent --local` run does not create them either.
 
-Use `aurotrone setup --baseline --skip-bootstrap` to keep the first conversation from
+Use `max setup --baseline --skip-bootstrap` to keep the first conversation from
 generating workspace bootstrap files. This persists `agents.defaults.skipBootstrap: true`
 as a local config override, preserves existing workspace files and included config files,
 and remains enabled on later baseline runs that omit the flag.
@@ -198,23 +198,23 @@ before writing either config or workspace files.
 ## Examples
 
 ```bash
-aurotrone setup
-aurotrone setup -m "status"
-aurotrone setup -m "restart gateway" --yes
-aurotrone setup --json
-aurotrone setup --wizard
-aurotrone setup --baseline
-aurotrone setup --workspace ~/.aurotrone/workspace
-aurotrone setup --import-from hermes --import-source ~/.hermes
-aurotrone setup --non-interactive --accept-risk --mode remote --remote-url wss://gateway-host:18789 --remote-token <token>
-aurotrone setup --non-interactive --accept-risk --mode remote --remote-url wss://gateway-host:18789 --remote-password <password>
+max setup
+max setup -m "status"
+max setup -m "restart gateway" --yes
+max setup --json
+max setup --wizard
+max setup --baseline
+max setup --workspace ~/.max/workspace
+max setup --import-from hermes --import-source ~/.hermes
+max setup --non-interactive --accept-risk --mode remote --remote-url wss://gateway-host:18789 --remote-token <token>
+max setup --non-interactive --accept-risk --mode remote --remote-url wss://gateway-host:18789 --remote-password <password>
 ```
 
 ## Notes
 
-- Inside the interactive Aurotrone chat, `configure skills`, `configure web search`, and `configure gateway` run hosted setup flows. `open search wizard` and `open gateway wizard` hand credential entry to masked terminal wizards. Gateway setup is local-only and config-only; restart afterward with `restart gateway` in chat or `aurotrone gateway restart` in the terminal. See [`aurotrone setup` operations](/cli/aurotrone#operations-and-approval).
+- Inside the interactive Max chat, `configure skills`, `configure web search`, and `configure gateway` run hosted setup flows. `open search wizard` and `open gateway wizard` hand credential entry to masked terminal wizards. Gateway setup is local-only and config-only; restart afterward with `restart gateway` in chat or `max gateway restart` in the terminal. See [`max setup` operations](/cli/max#operations-and-approval).
 - `import memory` copies detected local memory into the existing default agent workspace without importing config, credentials, or skills. Finish onboarding first; the chat reports partial and failed copies instead of assuming success.
-- After baseline setup, run `aurotrone onboard` for the full guided journey, `aurotrone configure` for targeted changes, or `aurotrone channels add` to add channel accounts.
+- After baseline setup, run `max onboard` for the full guided journey, `max configure` for targeted changes, or `max channels add` to add channel accounts.
 - If Hermes state is detected, interactive onboarding can offer migration automatically. Import onboarding requires a fresh setup; use [Migrate](/cli/migrate) for dry-run plans, backups, and overwrite mode outside onboarding.
 
 ## Related

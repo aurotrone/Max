@@ -2,7 +2,7 @@ import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { writePackageDistInventory } from "../../../scripts/lib/package-dist-inventory.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -24,7 +24,7 @@ import { readRestartSentinel, readRestartSentinelReadOnly } from "../../infra/re
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import * as snapshot from "../../infra/sqlite-snapshot-source.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import { readUpdateStateSchemaVersions } from "../../infra/update-candidate-state.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import {
@@ -37,7 +37,7 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { VERSION } from "../../version.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { readUpdateConfigSnapshot } from "./update-command-config-snapshot.js";
@@ -96,10 +96,10 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-terminal-outcome-"));
   temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(temporary);
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, "state", "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "");
   jsonOutput = [];
   humanOutput = [];
   errorOutput = [];
@@ -117,7 +117,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   __setFsSafeTestHooksForTest(undefined);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -230,7 +230,7 @@ async function scenario(
     history: getUpdateRun(run.runId, { env: run.env }),
     sentinel: await readRestartSentinelReadOnly(run.env),
     reports: ["update-reports", path.join("logs", "support")].flatMap((relative) => {
-      const directory = path.join(run.env!.AUROTRONE_STATE_DIR!, relative);
+      const directory = path.join(run.env!.MAX_STATE_DIR!, relative);
       return syncFs.existsSync(directory)
         ? syncFs
             .readdirSync(directory)
@@ -253,7 +253,7 @@ async function scenario(
             env: run.env,
           }),
           activationConfig: await readUpdateConfigSnapshot(
-            path.join(base, "state", "aurotrone.json"),
+            path.join(base, "state", "max.json"),
           ),
         }
       : {};
@@ -271,7 +271,7 @@ async function scenario(
   vi.spyOn(syncFs, "lstatSync").mockImplementation((...args) => {
     if (
       stateReadUnavailable &&
-      String(args[0]) === path.join(base, "state", "state", "aurotrone.sqlite")
+      String(args[0]) === path.join(base, "state", "state", "max.sqlite")
     ) {
       injected = true;
       throw Object.assign(new Error("fixture update reporting identity read failed"), {
@@ -364,7 +364,7 @@ async function scenario(
           const verification = verificationFixture("2.0.0");
           recordUpdateRunVerification(run.runId, verification, { env: run.env });
           result.verification = verification;
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           stateReadUnavailable = true;
           return "ok";
         });
@@ -392,7 +392,7 @@ async function scenario(
               steps: preparedRecovery
                 ? [
                     stepFixture("original update failure", {
-                      command: "aurotrone update",
+                      command: "max update",
                       cwd: swap.packageRoot,
                       durationMs: 1,
                       stderrTail: "fixture original failure before recovery",
@@ -425,7 +425,7 @@ async function scenario(
       }
     }).then(() => {
       if (completedByGateway) {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
         reportSnapshotFailure = vi
           .spyOn(snapshot, "prepareSqliteReadOnlyLocationSync")
           .mockImplementation(() => {
@@ -637,7 +637,7 @@ describe("composed cleanup and terminal outcome", () => {
     expect(value.launcher).toBe("candidate launcher\n");
     const globalRoot = path.dirname(value.expectedRetained);
     const shimBackup = (await fs.readdir(globalRoot)).find((name) =>
-      name.startsWith(".aurotrone.shim-backup-"),
+      name.startsWith(".max.shim-backup-"),
     );
     expect(shimBackup).toBeDefined();
     expect(value.jsonOutput).toEqual([

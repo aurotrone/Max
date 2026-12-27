@@ -6,7 +6,7 @@ import {
   findSessionTranscriptPrefixAnchor,
   matchesSessionTranscriptAddress,
 } from "../config/sessions/transcript-store-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PromptCacheIdleCompaction } from "./prompt-cache-keep-warm-candidates.js";
 import { sessionManagerReadMessageAnchor } from "./sessions/session-manager-message-anchor.js";
 import {
@@ -19,7 +19,7 @@ import type { SessionEntry, SessionManager } from "./sessions/session-manager.js
 export const IDLE_COMPACTION_MIN_PROMPT_TOKENS = 150_000;
 
 /** Settings under which no held idle summary may be read, applied or kept. */
-export function isIdleSummaryDisabled(config: AurotroneConfig | undefined): boolean {
+export function isIdleSummaryDisabled(config: MaxConfig | undefined): boolean {
   const defaults = config?.agents?.defaults;
   return (
     defaults?.compaction?.enabled === false ||
@@ -144,7 +144,7 @@ export async function resolveIdleCompactionAppend(
     if (entry.type !== "compaction") {
       return false;
     }
-    const { __aurotrone: metadata } = entry;
+    const { __max: metadata } = entry;
     return metadata?.itemId === pending.itemId;
   });
   if (original?.type === "compaction") {

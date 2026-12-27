@@ -9,18 +9,18 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import { captureSessionEntryCurrentRead } from "../config/sessions/session-entry-current-runtime.js";
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   enqueueSystemEvent,
   peekSystemEventEntries,
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { recordSessionCreated } from "./session-created.js";
 import { prepareAmbientGroupWatchTargetsRead } from "./session-state-events.ambient-read.js";
@@ -56,7 +56,7 @@ import { prepareSubagentTerminalState } from "./subagent-terminal-state.js";
 
 const SESSION_STATE_RETENTION_MS = 30 * 24 * 60 * 60_000;
 const group = "agent:main:telegram:group:room-1";
-const cfg: AurotroneConfig = {};
+const cfg: MaxConfig = {};
 type Database = ReturnType<typeof createDatabaseOptions>;
 const drain = () =>
   drainFormattedSystemEvents({
@@ -121,9 +121,9 @@ describe("session state events", () => {
       summary: "event \ud800",
       payload: { reason: "requested" },
     });
-    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase(database).db);
+    const db = requireNativeSqliteDatabase(openMaxStateDatabase(database).db);
     const record = (now: number) =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db: writer }) => recordSessionStateEventsInDatabase(writer, [{ event: input, now }]),
         database,
       );
@@ -180,7 +180,7 @@ describe("session state events", () => {
       const entry = { sessionId: "session-child", updatedAt: 1, lifecycleRunId: "original-run" };
       await upsertSessionEntryCore(target, entry);
       await createWatcherSession(database);
-      openAurotroneStateDatabase(database);
+      openMaxStateDatabase(database);
       const current = await withSessionEntryReadOnlyInWorker(
         target,
         () => {},
@@ -196,7 +196,7 @@ describe("session state events", () => {
       }
       let changedAfterVerdict = false;
       let verdicts = 0;
-      const writer = openAurotroneAgentDatabase({
+      const writer = openMaxAgentDatabase({
         agentId: "main",
         path: current.source.path,
         env: database.env,
@@ -245,7 +245,7 @@ describe("session state events", () => {
     ))!;
     expect(event.sequence).toBeGreaterThan(0);
     expect(peekSystemEventEntries("agent:main:global")).toEqual([]);
-    const cursorRow = openAurotroneStateDatabase(database)
+    const cursorRow = openMaxStateDatabase(database)
       .db.prepare("SELECT COUNT(*) AS n FROM session_watch_cursors")
       .get() as { n: number };
     expect(cursorRow.n).toBe(0);
@@ -347,7 +347,7 @@ describe("session state events", () => {
     await sweepSessionStateWatchNotices({ ...database, now: activeAt });
 
     expect(await readAmbientTargets(watcher, database)).toEqual(new Set([group]));
-    const cursors = openAurotroneStateDatabase(database)
+    const cursors = openMaxStateDatabase(database)
       .db.prepare("SELECT COUNT(*) AS count FROM session_watch_cursors")
       .get() as { count: number };
     expect(cursors.count).toBe(1);
@@ -404,7 +404,7 @@ describe("session state events", () => {
       requesterSessionKey: watcher,
       agentId: "main",
     });
-    const terminalContext = captureAurotroneStateWorkerContext(database);
+    const terminalContext = captureMaxStateWorkerContext(database);
     const assertTerminalCurrent = () => terminalContext.admission.assertCurrent();
     for (const terminal of [
       { runId: "run-child", outcomeStatus: "ok" },
@@ -461,7 +461,7 @@ describe("session state watcher cursor batches", () => {
   it("advances watcher fanout with bounded cursor work and preserves excluded cursors", async () => {
     const database = createDatabaseOptions();
     await seedChild(database, nestedWatcher);
-    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase(database).db);
+    const db = requireNativeSqliteDatabase(openMaxStateDatabase(database).db);
     const watchers = Array.from(
       { length: 1_001 },
       (_, index) => `agent:main:subagent:fanout-${index}`,
@@ -488,7 +488,7 @@ describe("session state watcher cursor batches", () => {
     });
     let event: SessionStateEventRow | undefined;
     try {
-      event = runAurotroneStateWriteTransaction(
+      event = runMaxStateWriteTransaction(
         ({ db: transactionDb }) =>
           recordSessionStateEventsInDatabase(transactionDb, [
             {
@@ -526,7 +526,7 @@ describe("session state watcher cursor batches", () => {
     const database = createDatabaseOptions();
     const first = "agent:main:subagent:\ud800";
     const second = "agent:main:subagent:\ud801";
-    const result = runAurotroneStateWriteTransaction(
+    const result = runMaxStateWriteTransaction(
       ({ db }) =>
         recordSessionStateEventsInDatabase(db, [
           {
@@ -548,7 +548,7 @@ describe("session state watcher cursor batches", () => {
       null,
     ]);
     expect(
-      openAurotroneStateDatabase(database)
+      openMaxStateDatabase(database)
         .db.prepare(
           "SELECT watcher_store_path FROM session_watch_cursors WHERE target_session_key = ?",
         )

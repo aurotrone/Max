@@ -8,26 +8,26 @@ title: "Run and configure policy checks"
 sidebarTitle: "Run checks"
 ---
 
-Running checks during authoring, and the plugin settings behind them. Part of the [`aurotrone policy`](/cli/policy) reference.
+Running checks during authoring, and the plugin settings behind them. Part of the [`max policy`](/cli/policy) reference.
 
 ## Run checks
 
 Run policy-only checks during authoring:
 
 ```bash
-aurotrone policy check
-aurotrone policy check --agent ops
-aurotrone policy check --json
-aurotrone policy check --severity-min error
+max policy check
+max policy check --agent ops
+max policy check --json
+max policy check --severity-min error
 ```
 
 `policy check` runs only the policy check set and emits evidence, findings,
 and attestation hashes. The same findings also appear in
-`aurotrone doctor --lint` when the Policy plugin is enabled.
+`max doctor --lint` when the Policy plugin is enabled.
 In a multi-agent fleet with explicit ownership, pass `--agent <id>` so the
 command reads governed declarations and `policy.jsonc` from that agent's
 workspace. A sole-agent or retained legacy-owner configuration still resolves
-without the flag; Aurotrone never selects an arbitrary first agent.
+without the flag; Max never selects an arbitrary first agent.
 
 `policy check`, `policy compare`, and `policy watch` emit JSON when `--json` is
 set or stdout is piped. Command-owned failures after option parsing emit `ok: false` and
@@ -41,9 +41,9 @@ embedded line breaks are shown as escapes. JSON output retains the original valu
 Compare an operator policy file against an authored baseline:
 
 ```bash
-aurotrone policy compare --baseline official.policy.jsonc
-aurotrone policy compare --baseline official.policy.jsonc --agent ops
-aurotrone policy compare --baseline official.policy.jsonc --policy policy.jsonc --json
+max policy compare --baseline official.policy.jsonc
+max policy compare --baseline official.policy.jsonc --agent ops
+max policy compare --baseline official.policy.jsonc --policy policy.jsonc --json
 ```
 
 `policy compare` checks policy-file syntax against policy-file syntax; it does

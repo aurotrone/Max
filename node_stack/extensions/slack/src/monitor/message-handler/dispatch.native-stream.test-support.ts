@@ -1,14 +1,14 @@
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import {
   createReplyDispatcher,
   type GetReplyOptions,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import { slackSetupPlugin } from "../../channel.setup.js";
 import type { SlackSendResult } from "../../send-results.js";
@@ -104,19 +104,19 @@ function useFreshStreamSessions() {
 }
 
 // mock-isolation: No human-like delay between scripted replies.
-vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-runtime", () => ({
   resolveHumanDelayConfig: () => undefined,
 }));
 
 // mock-isolation: Keep status reactions local to this dispatch fixture.
-vi.mock("aurotrone/plugin-sdk/channel-feedback", () => ({
+vi.mock("max/plugin-sdk/channel-feedback", () => ({
   createStatusReactionController: () => mocks.statusReactionController,
   logAckFailure: () => {},
   logTypingFailure: () => {},
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return {
     ...actual,
     createChannelProgressDraftCompositor: (
@@ -142,15 +142,15 @@ vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   danger: (message: string) => message,
   logVerbose: vi.fn(),
   shouldLogVerbose: () => false,
 }));
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>()),
   getGlobalHookRunner: () => undefined,
 }));
 
@@ -250,8 +250,8 @@ vi.mock("../replies.js", async (importOriginal) => ({
     }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   type DispatchParams = Parameters<typeof actual.dispatchChannelInboundTurn>[0];
   return {
     ...actual,
@@ -336,8 +336,8 @@ function createPreparedSlackMessage(params: {
       botToken: "xoxb-test",
       app: { client: { chat: {} } },
       teamId: "T00000000",
-      botUserId: "U_AUROTRONE",
-      botId: "B_AUROTRONE",
+      botUserId: "U_MAX",
+      botId: "B_MAX",
       textLimit: 4000,
       typingReaction: "",
       historyLimit: 0,

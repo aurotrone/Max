@@ -9,7 +9,7 @@ describe("hasPromptImageInput", () => {
       role: "user",
       content: "here",
       timestamp: 0,
-      __aurotrone: { media: [recorded] },
+      __max: { media: [recorded] },
     };
     const userTurnTranscriptRecorder = { message };
 

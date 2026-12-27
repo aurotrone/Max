@@ -3,10 +3,10 @@ import { pathDisplayName } from "../../lib/path-display.ts";
 import { projectCloneInput, resolveProjectChip } from "./project-chip.ts";
 
 const project = {
-  id: "aurotrone",
-  displayName: "Aurotrone",
+  id: "max",
+  displayName: "Max",
   repositoryIdentity: "acme-labs/console",
-  repoRoot: "/workspace/aurotrone",
+  repoRoot: "/workspace/max",
   source: "registered" as const,
 };
 
@@ -61,7 +61,7 @@ describe("What chip state", () => {
       selectedProject: project,
       selectedRemoteProject: null,
       recents: [
-        { kind: "project", projectId: "aurotrone", displayName: "Aurotrone" },
+        { kind: "project", projectId: "max", displayName: "Max" },
         folderRecent,
         repositoryRecent,
       ],
@@ -92,11 +92,11 @@ describe("What chip state", () => {
   });
 
   it.each([
-    ["https://github.com/aurotrone/aurotrone.git", true],
-    ["git@github.com:aurotrone/aurotrone.git", true],
-    ["file:///tmp/aurotrone.git", false],
+    ["https://github.com/max/Max.git", true],
+    ["git@github.com:max/Max.git", true],
+    ["file:///tmp/max.git", false],
     ["--upload-pack=touch-pwned", false],
-    ["https://github.com/aurotrone/aurotrone.git --config=evil", false],
+    ["https://github.com/max/Max.git --config=evil", false],
   ])("recognizes safe clone input %s", (value, expected) => {
     expect(projectCloneInput(value) !== null).toBe(expected);
   });

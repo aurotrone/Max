@@ -1,11 +1,11 @@
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createChannelReplayGuard } from "max/plugin-sdk/persistent-dedupe";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import type * as FeishuBotModule from "./bot.js";
 import { feishuDedupeState } from "./dedup-state.js";
 import type * as FeishuDedupModule from "./dedup.js";
@@ -58,7 +58,7 @@ vi.mock("./send.js", async (importOriginal) => ({
   sendCardFeishu: sendCardFeishuMock,
 }));
 
-function buildConfig(): AurotroneConfig {
+function buildConfig(): MaxConfig {
   return {
     channels: {
       feishu: {
@@ -67,7 +67,7 @@ function buildConfig(): AurotroneConfig {
         allowFrom: ["*"],
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function buildAccount(config?: Partial<ResolvedFeishuAccount["config"]>): ResolvedFeishuAccount {
@@ -136,7 +136,7 @@ beforeEach(() => {
   dedupMocks.hasProcessedFeishuMessage.mockResolvedValue(false);
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   feishuDedupeState.reset();
 });
 

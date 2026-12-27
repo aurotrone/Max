@@ -5,7 +5,7 @@ import { assertSqliteFlipStartupRefusal } from "./sqlite-sessions-transcripts-fl
 function startupRefusal(command: string) {
   return {
     message: `gateway refused startup: legacy migration required (code=78 signal=null)
-Legacy session store requires migration: /qa/state/agents/main/sessions/sessions.json. Run "${command}" against the same state/config before starting Aurotrone.`,
+Legacy session store requires migration: /qa/state/agents/main/sessions/sessions.json. Run "${command}" against the same state/config before starting Max.`,
     preservedSourceFiles: [
       "agents/main/sessions/sessions.json",
       "agents/main/sessions/archive-fixture/cold-archive.jsonl",
@@ -16,13 +16,13 @@ Legacy session store requires migration: /qa/state/agents/main/sessions/sessions
 
 describe("SQLite flip proof startup refusal assertions", () => {
   it.each([
-    [undefined, "aurotrone doctor --fix", undefined],
-    ["qa-sqlite-proof", "aurotrone --profile qa-sqlite-proof doctor --fix", undefined],
-    ["qa-sqlite-proof", "aurotrone doctor --fix", "guidance"],
-    ["qa-sqlite-proof", "aurotrone --profile unrelated doctor --fix", "guidance"],
-    [undefined, "aurotrone doctor --fix", "source"],
+    [undefined, "max doctor --fix", undefined],
+    ["qa-sqlite-proof", "max --profile qa-sqlite-proof doctor --fix", undefined],
+    ["qa-sqlite-proof", "max doctor --fix", "guidance"],
+    ["qa-sqlite-proof", "max --profile unrelated doctor --fix", "guidance"],
+    [undefined, "max doctor --fix", "source"],
   ] as const)("validates profile %s guidance %s with failure %s", (profile, command, failure) => {
-    withEnv({ AUROTRONE_PROFILE: profile, AUROTRONE_CONTAINER_HINT: undefined }, () => {
+    withEnv({ MAX_PROFILE: profile, MAX_CONTAINER_HINT: undefined }, () => {
       const refusal = startupRefusal(command);
       if (failure === "source") {
         refusal.preservedSourceFiles.pop();
@@ -34,7 +34,7 @@ describe("SQLite flip proof startup refusal assertions", () => {
             failure === "guidance"
               ? {
                   actual: refusal.message,
-                  expected: 'Run "aurotrone --profile qa-sqlite-proof doctor --fix"',
+                  expected: 'Run "max --profile qa-sqlite-proof doctor --fix"',
                 }
               : { actual: refusal.preservedSourceFiles },
           ),

@@ -14,6 +14,6 @@ export async function describeUnavailableMacosSystemGit(
   }
   const selected = await runCommand(["/usr/bin/xcode-select", "--print-path"], options);
   return selected.termination === "exit" && selected.code !== 0
-    ? "Update refused: /usr/bin/git requires the macOS developer tools. Install the Command Line Tools with xcode-select --install or select an installed Xcode, then retry aurotrone update."
+    ? "Update refused: /usr/bin/git requires the macOS developer tools. Install the Command Line Tools with xcode-select --install or select an installed Xcode, then retry max update."
     : null;
 }

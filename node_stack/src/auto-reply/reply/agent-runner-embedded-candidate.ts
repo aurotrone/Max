@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   CompactionAccountingFact,
   SourceReplyRunParams,
@@ -234,7 +234,7 @@ export async function runEmbeddedFallbackCandidate(
           if (info?.lifecycleGeneration) {
             params.onLifecycleGeneration(info.lifecycleGeneration);
           }
-          if (agentHarnessPolicy.runtime !== "aurotrone" || info?.backend === "cloud-worker") {
+          if (agentHarnessPolicy.runtime !== "max" || info?.backend === "cloud-worker") {
             await params.prepareAgentRunStart();
           }
           if (turn.followupRun.run.scheduledAutomation) {

@@ -6,7 +6,7 @@ export default function setupVitestNodeArgs(root: TestProject): void {
     return;
   }
   for (const project of root.vitest.projects) {
-    if (!["forks", "vmForks", "aurotrone-forks"].includes(project.config.pool)) {
+    if (!["forks", "vmForks", "max-forks"].includes(project.config.pool)) {
       continue;
     }
     project.config.execArgv = [

@@ -23,9 +23,9 @@ export const NODE_WORKER_PREPARED_WORKSPACE_VERSION = 1;
 export const NODE_WORKER_NATIVE_INFERENCE_VERSION = 1;
 export const NODE_WORKER_INFERENCE_SETUP_ERROR =
   "Worker-local inference is not configured on this node. Add a compatible model under " +
-  "models.providers with a usable credential in the node aurotrone.json, set " +
+  "models.providers with a usable credential in the node max.json, set " +
   'nodeHost.workerRuns.isolation to "none", then restart the node host. ' +
-  "If the node runs an older Aurotrone version, update it first.";
+  "If the node runs an older Max version, update it first.";
 export const NODE_WORKER_PROMPT_CONTEXT_VERSION = 1;
 export const NODE_WORKER_SANDBOX_EXEC_VERSION = 1;
 export const NODE_WORKER_HOST_DISABLED_REASON_MAX_LENGTH = 1_024;
@@ -36,8 +36,8 @@ export const NODE_WORKER_WORKSPACE_QUIESCENCE_VERSION = 1;
 export const NODE_RUNNER_UPDATE_REQUIRED_ISSUE = {
   code: "update-required",
   action: "update-and-reconnect",
-  updateCommand: "aurotrone update",
-  headlessReconnectCommand: "aurotrone node restart",
+  updateCommand: "max update",
+  headlessReconnectCommand: "max node restart",
 } as const;
 
 export type NodeRunnerInventoryIssue =
@@ -47,13 +47,13 @@ export type NodeRunnerInventoryIssue =
 export function nodeSandboxExecIsolationError(isolation: string): string {
   if (isolation === "windows") {
     return (
-      "This device runs Windows, which Aurotrone device sessions don't support yet. " +
+      "This device runs Windows, which Max device sessions don't support yet. " +
       "Use a Linux or macOS device, or run the session on the Gateway."
     );
   }
   return (
     `This device isolates sessions with nodeHost.workerRuns.isolation="${isolation}", ` +
-    "which Aurotrone device sessions don't support yet. " +
+    "which Max device sessions don't support yet. " +
     "Choose another approved device or run the session on the Gateway."
   );
 }

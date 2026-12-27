@@ -15,17 +15,17 @@ command gates, event auth, mention activation, redacted diagnostics, and
 admission.
 
 Use `runtime.channel.inbound.ingress` for receive paths. Import identity and
-policy utilities from `aurotrone/plugin-sdk/channel-ingress-runtime`.
+policy utilities from `max/plugin-sdk/channel-ingress-runtime`.
 
 ## Runtime resolver
 
-In this example, `cfg` is the root Aurotrone configuration and `config` is the
+In this example, `cfg` is the root Max configuration and `config` is the
 resolved channel-account configuration. Supply `runtime`, `normalizePlatformUserId`,
 `route`, `agentRoute`, `readStoreAllowFrom`, and the message facts from your
 plugin's receive path.
 
 ```ts
-import { defineStableChannelIngressIdentity } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { defineStableChannelIngressIdentity } from "max/plugin-sdk/channel-ingress-runtime";
 
 const identity = defineStableChannelIngressIdentity({
   key: "platform-user-id",
@@ -78,7 +78,7 @@ another Gateway or a replacement plugin cannot redeem the result.
 
 The standalone `resolveChannelMessageIngress`,
 `resolveStableChannelMessageIngress`, and `createChannelIngressResolver`
-helpers retain the receive-path contract documented in Aurotrone 2026.9.5.
+helpers retain the receive-path contract documented in Max 2026.9.5.
 In a host-managed callback of a trusted,
 active channel plugin, they delegate to that exact plugin instance's registered
 runtime, preserving participant attribution when the result enters its
@@ -103,7 +103,7 @@ the finalized context message id identifies the last source result.
 An identity descriptor may provide `resolveParticipant(subject)`, returning
 `{ domain, idKind, id }` only when the plugin can prove those remote facts.
 The domain belongs to the remote service: for example, a Slack workspace or
-an application-scoped identity issuer. It is not Aurotrone's local `accountId`.
+an application-scoped identity issuer. It is not Max's local `accountId`.
 Keep user IDs, bot IDs, and proxy identities distinct when the service gives
 them different meanings. Names and successful Gateway profile lookups are
 not identity evidence.
@@ -179,7 +179,7 @@ execution-identity assurance strength. In particular, an identifier claim of
 `cryptographic`.
 
 Import the type and `meetsIdentifierAuthentication(actual, minimum)` from
-`aurotrone/plugin-sdk/channel-ingress-runtime`. Downstream authentication mappers
+`max/plugin-sdk/channel-ingress-runtime`. Downstream authentication mappers
 should use this boolean comparator instead of maintaining their own rank tables.
 
 The meanings are normative:
@@ -211,7 +211,7 @@ Channels with static strength omit the map entirely.
 
 Expose `classifyEntryAuthentication: identityEntryAuthenticationClassifier(identity)`
 from the security adapter's `resolveDmPolicy` result, importing the helper from
-`aurotrone/plugin-sdk/channel-ingress-runtime`. It uses the identity descriptor's
+`max/plugin-sdk/channel-ingress-runtime`. It uses the identity descriptor's
 entry normalizers and returns the strongest static claim among accepting fields,
 or `undefined` when none accepts the entry; wildcard entries are excluded.
 The [security audit](/gateway/security/audit-checks) counts configured `allowFrom`

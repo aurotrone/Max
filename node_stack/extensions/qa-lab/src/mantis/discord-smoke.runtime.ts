@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { readSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { readSecretFileSync } from "max/plugin-sdk/secret-file-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString as trimToValue } from "max/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import { isTruthyOptIn } from "../mantis-options.runtime.js";
 
@@ -86,11 +86,11 @@ type MantisDiscordSmokeSummary = {
 };
 
 const DISCORD_API_BASE_URL = "https://discord.com/api/v10";
-const DEFAULT_MANTIS_TOKEN_ENV = "AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN";
-const DEFAULT_MANTIS_TOKEN_FILE_ENV = "AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN_FILE";
-const DEFAULT_GUILD_ID_ENV = "AUROTRONE_QA_DISCORD_GUILD_ID";
-const DEFAULT_CHANNEL_ID_ENV = "AUROTRONE_QA_DISCORD_CHANNEL_ID";
-const QA_REDACT_PUBLIC_METADATA_ENV = "AUROTRONE_QA_REDACT_PUBLIC_METADATA";
+const DEFAULT_MANTIS_TOKEN_ENV = "MAX_QA_DISCORD_MANTIS_BOT_TOKEN";
+const DEFAULT_MANTIS_TOKEN_FILE_ENV = "MAX_QA_DISCORD_MANTIS_BOT_TOKEN_FILE";
+const DEFAULT_GUILD_ID_ENV = "MAX_QA_DISCORD_GUILD_ID";
+const DEFAULT_CHANNEL_ID_ENV = "MAX_QA_DISCORD_CHANNEL_ID";
+const QA_REDACT_PUBLIC_METADATA_ENV = "MAX_QA_REDACT_PUBLIC_METADATA";
 const DISCORD_API_RESPONSE_MAX_BYTES = 16 * 1024 * 1024;
 const MANTIS_DISCORD_TOKEN_FILE_MAX_BYTES = 4 * 1024;
 
@@ -350,11 +350,11 @@ export async function runMantisDiscordSmoke(
     const channel = await call<DiscordChannel>("channel", `/channels/${channelId}`);
     addSensitiveValues(sensitiveValues, channel.id, channel.guild_id, channel.name);
     if (!guildChannels.some((entry) => entry.id === channelId)) {
-      throw new Error(`AUROTRONE_QA_DISCORD_CHANNEL_ID ${channelId} is not in guild ${guildId}.`);
+      throw new Error(`MAX_QA_DISCORD_CHANNEL_ID ${channelId} is not in guild ${guildId}.`);
     }
     if (channel.guild_id && channel.guild_id !== guildId) {
       throw new Error(
-        `AUROTRONE_QA_DISCORD_CHANNEL_ID ${channelId} belongs to guild ${channel.guild_id}, not ${guildId}.`,
+        `MAX_QA_DISCORD_CHANNEL_ID ${channelId} belongs to guild ${channel.guild_id}, not ${guildId}.`,
       );
     }
     summary.bot = { id: bot.id, username: bot.username };

@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ResolvedTtsConfig, SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ResolvedTtsConfig, SpeechProviderPlugin } from "max/plugin-sdk/speech-core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssistantMessage, Model } from "../../llm/types.js";
 import {
@@ -10,8 +10,8 @@ import {
 import { withEnv, withEnvAsync } from "../../plugin-sdk/test-env.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
 
-type TtsRuntimeModule = typeof import("aurotrone/plugin-sdk/tts-runtime");
-type TtsCoreModule = typeof import("aurotrone/plugin-sdk/speech-core");
+type TtsRuntimeModule = typeof import("max/plugin-sdk/tts-runtime");
+type TtsCoreModule = typeof import("max/plugin-sdk/speech-core");
 type SummarizeTextDeps = NonNullable<Parameters<TtsCoreModule["summarizeText"]>[1]>;
 
 let ttsRuntime: TtsRuntimeModule;
@@ -60,7 +60,7 @@ async function withIsolatedSpeechProviderEnvAsync<T>(
   return await withEnvAsync(isolatedSpeechProviderEnv(overrides), fn);
 }
 
-vi.mock("aurotrone/plugin-sdk/llm", () => {
+vi.mock("max/plugin-sdk/llm", () => {
   const getApiProvider = vi.fn(() => undefined);
   return {
     completeSimple: vi.fn(),
@@ -88,11 +88,11 @@ function createResolvedModel(provider: string, modelId: string) {
   };
 }
 
-function asLegacyTtsConfig(value: unknown): AurotroneConfig {
-  return value as AurotroneConfig;
+function asLegacyTtsConfig(value: unknown): MaxConfig {
+  return value as MaxConfig;
 }
 
-function asLegacyAurotroneConfig(value: Record<string, unknown>): AurotroneConfig {
+function asLegacyMaxConfig(value: Record<string, unknown>): MaxConfig {
   return asLegacyTtsConfig(value);
 }
 
@@ -326,7 +326,7 @@ function setupTestSpeechProviderRegistry() {
   setActivePluginRegistry(registry);
 }
 
-function createResolvedSummarizationConfig(cfg: AurotroneConfig): ResolvedTtsConfig {
+function createResolvedSummarizationConfig(cfg: MaxConfig): ResolvedTtsConfig {
   const rawConfig = typeof cfg.tts === "object" && cfg.tts !== null ? cfg.tts : {};
   return {
     auto: "off",
@@ -382,7 +382,7 @@ export function describeTtsConfigContract() {
     beforeEach(setupTtsContractTest);
 
     describe("resolveEdgeOutputFormat", () => {
-      const baseCfg: AurotroneConfig = {
+      const baseCfg: MaxConfig = {
         agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
         tts: {},
       };
@@ -532,7 +532,7 @@ export function describeTtsConfigContract() {
             GOOGLE_API_KEY: undefined,
           },
           () => {
-            const cfg = asLegacyAurotroneConfig({
+            const cfg = asLegacyMaxConfig({
               agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
               models: {
                 providers: {
@@ -561,7 +561,7 @@ export function describeTtsConfigContract() {
     describe("resolveTtsConfig provider normalization", () => {
       it("normalizes legacy edge provider ids to microsoft", () => {
         const config = resolveTtsConfig(
-          asLegacyAurotroneConfig({
+          asLegacyMaxConfig({
             agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
             tts: {
               provider: "edge",
@@ -585,7 +585,7 @@ export function describeTtsSummarizationContract() {
   describe("tts summarization contract", () => {
     beforeEach(setupTtsSummarizationTest);
 
-    const baseCfg: AurotroneConfig = {
+    const baseCfg: MaxConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
       tts: {},
     };
@@ -593,7 +593,7 @@ export function describeTtsSummarizationContract() {
     async function runSummarizeText(params?: {
       text?: string;
       targetLength?: number;
-      cfg?: AurotroneConfig;
+      cfg?: MaxConfig;
     }) {
       const cfg = params?.cfg ?? baseCfg;
       const config = createResolvedSummarizationConfig(cfg);
@@ -649,7 +649,7 @@ export function describeTtsSummarizationContract() {
     });
 
     it("uses summaryModel override when configured", async () => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "anthropic/claude-opus-4-5" } } },
         tts: { summaryModel: "openai/gpt-4.1-mini" },
       };
@@ -886,7 +886,7 @@ export function describeTtsAutoApplyContract() {
     beforeAll(setupTtsRuntime);
     beforeEach(setupTtsContractTest);
 
-    const baseCfg: AurotroneConfig = asLegacyAurotroneConfig({
+    const baseCfg: MaxConfig = asLegacyMaxConfig({
       agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
       tts: {
         auto: "inbound",
@@ -897,19 +897,19 @@ export function describeTtsAutoApplyContract() {
       },
     });
 
-    const taggedCfg: AurotroneConfig = {
+    const taggedCfg: MaxConfig = {
       ...baseCfg,
       tts: { ...baseCfg.tts, auto: "tagged" },
     };
 
     async function expectAutoTtsOutcome(params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       payload: { text: string };
       inboundAudio?: boolean;
       expectedSynthesisCalls: number;
       expectSamePayload: boolean;
     }) {
-      await withEnvAsync({ AUROTRONE_TTS_PREFS: `/tmp/tts-test-${Date.now()}.json` }, async () => {
+      await withEnvAsync({ MAX_TTS_PREFS: `/tmp/tts-test-${Date.now()}.json` }, async () => {
         const result = await maybeApplyTtsToPayload({
           payload: params.payload,
           cfg: params.cfg,

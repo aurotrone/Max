@@ -9,7 +9,7 @@ read_when:
 
 Prompt caching lets a model provider reuse an unchanged prompt prefix (system instructions, tool definitions, earlier history) across turns instead of processing it again. It cuts token cost and latency on long sessions.
 
-Aurotrone normalizes provider usage into `cacheRead` and `cacheWrite` wherever the upstream API exposes those counters. OpenAI-compatible routes accept both nested `prompt_tokens_details.cached_tokens` and top-level `cached_tokens`. Usage summaries (`/status` and similar) fall back to the last transcript usage entry when the live session snapshot has no cache counters; a nonzero live value wins. When a provider omits cache counters, its hit rate is unknown, not zero. Cache hit rates leave out calls without a cache read count, but their tokens and cost still count toward usage totals.
+Max normalizes provider usage into `cacheRead` and `cacheWrite` wherever the upstream API exposes those counters. OpenAI-compatible routes accept both nested `prompt_tokens_details.cached_tokens` and top-level `cached_tokens`. Usage summaries (`/status` and similar) fall back to the last transcript usage entry when the live session snapshot has no cache counters; a nonzero live value wins. When a provider omits cache counters, its hit rate is unknown, not zero. Cache hit rates leave out calls without a cache read count, but their tokens and cost still count toward usage totals.
 
 Provider references: [Anthropic prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
 
@@ -25,7 +25,7 @@ The tool set and every tool definition are fixed at the first request of a promp
 
 - The `nodes` tool lists allowed SSH machines in its `status` result. Adding or removing a machine leaves the tool definition unchanged.
 - Tool Search settings (`tools.toolSearch` on or off, any `mode`, `include`, or `exclude`) and Code Mode do not change the list between turns.
-- `message` is listed on every turn of a session that has a supported source or a configured messaging route. A turn whose delivery or tool policy does not allow it refuses the call with a visible message. A session with neither, such as `aurotrone agent --local` without channels, omits it. Its description and schema follow the session's channel, bound account, and configured bindings, not the current turn's source.
+- `message` is listed on every turn of a session that has a supported source or a configured messaging route. A turn whose delivery or tool policy does not allow it refuses the call with a visible message. A session with neither, such as `max agent --local` without channels, omits it. Its description and schema follow the session's channel, bound account, and configured bindings, not the current turn's source.
 - A run's `toolsAllow` (scheduled runs, queued follow-ups, cross-session events) and group `tools` / `toolsBySender` policy keep tools listed and refuse calls they do not allow, including calls through `dispatch_action`. A group or sender deny of an MCP tool (`bundle-mcp`, `group:plugins`, `<server>__*`, or the exact tool name) keeps the server connected and refuses that sender's calls. The first narrowed turn waits for those servers to list their tools. CLI backends and the Codex harness still connect only the servers the current turn allows.
 - Tools that need a client capability (`screen`, plugin tools with `requiredClientCaps`) and `ask_user` are listed on every turn. A turn that lacks the capability refuses the call and names it. Their definitions do not depend on the requesting client: `show_widget` and `screen` keep the same guidance on a client such as the TUI.
 - The deferred MCP tool directory is part of the system prompt, not the `tool_search` definition. MCP servers that connect, disconnect, or change tools later reach the model as an appended prompt update. With `agents.defaults.experimental.usageRankedToolIndex`, a server that reconnects keeps its tools' learned rank, so the directory returns to the same text. A change to a requester's MCP listing starts a new series.
@@ -40,7 +40,7 @@ Per-turn facts (delivery instructions, exec and elevated state, watched groups, 
 
 ## Keep replayed tool results stable
 
-Aurotrone applies the same image sanitization and tool-result text cap on first send and on replay, so later turns replay the same bytes. When a preflight check predicts overflow, Aurotrone caps results from the current batch or compacts history; it does not truncate already-sent results. Recovery after an actual provider rejection can still truncate them. OpenAI Chat Completions keeps valid native tool-call IDs on replay.
+Max applies the same image sanitization and tool-result text cap on first send and on replay, so later turns replay the same bytes. When a preflight check predicts overflow, Max caps results from the current batch or compacts history; it does not truncate already-sent results. Recovery after an actual provider rejection can still truncate them. OpenAI Chat Completions keeps valid native tool-call IDs on replay.
 
 OpenAI requests use one cache key per agent, provider, API, base URL, model, and auth profile unless the caller supplies an explicit key. A new session on the same route and credential reads the system prompt and tools the previous session cached.
 
@@ -64,7 +64,7 @@ A session gets prewarms only when all of these hold:
 
 - The route has a known cache lifetime from 5 minutes to one hour: OpenAI Responses on the native API (30 minutes, GPT-5.6 and later), the cache-write tier the session's responses reported (5 minutes or 1 hour, which covers Anthropic markers on any route), or a lifetime the provider plugin declares (Kimi on Moonshot's API, 5 minutes). Routes whose cache outlives an idle half hour (DeepSeek, Z.AI GLM, xAI Grok) and the 12-hour OpenAI lifetime need none. Gemini, ChatGPT sign-in, third-party open-model hosts, Kimi through OpenRouter, Vertex, and local models get none.
 - The transport can send a prewarm (Anthropic Messages, OpenAI Responses, or Chat Completions). Bedrock Converse and Chat Completions on the native OpenAI API get none. `cacheRetention: "none"` gets none.
-- The session runs on the embedded Aurotrone runtime (not Codex or Agents API).
+- The session runs on the embedded Max runtime (not Codex or Agents API).
 - Fast mode is not `auto`, and the request would not ask for OpenAI's `ultrafast` service tier.
 - The request does not use Anthropic budget thinking, a forced tool, or structured output. On Chat Completions routes any reasoning setting blocks the prewarm.
 - The last reply settled on the current route with no compaction, reset, or model change after it, its prompt was at least 50,000 tokens, and it is below the compaction threshold. A successful `sessions_yield` handoff counts as settled once every tool call in that batch has its result (prewarms only, no idle summary); a yield that found nothing to wait on, deferred, or failed does not. A running tool call does not.
@@ -96,7 +96,7 @@ With it on, a session whose last prompt was at least 150,000 tokens ends its pre
 
 At the session's next request:
 
-- **The cache has expired:** Aurotrone commits the summary as an automatic compaction and sends the request on the compacted history. The Gateway logs `Idle compaction applied` with `precomputed: true`.
+- **The cache has expired:** Max commits the summary as an automatic compaction and sends the request on the compacted history. The Gateway logs `Idle compaction applied` with `precomputed: true`.
 - **The cache is still warm:** the summary is discarded and the request reads the full cached history.
 
 The summary is also discarded if the session moved on (another reply, compaction, reset, or model or route change).
@@ -170,7 +170,7 @@ See [Session pruning](/concepts/session-pruning).
 An agent-turn automation on the same persistent session can keep its prefix warm between useful checks; isolated jobs start a new session each time. For one-hour retention, adjust the job's schedule:
 
 ```bash
-aurotrone automations edit <job-id> --every 55m
+max automations edit <job-id> --every 55m
 ```
 
 Each run costs tokens, and active hours or idle-only admission can delay it beyond the cache window. See [Automations](/automation/cron-jobs) and [Heartbeat migration](/gateway/heartbeat).
@@ -180,9 +180,9 @@ Each run costs tokens, and active hours or idle-only admission can delay it beyo
 ### Anthropic (direct API and Vertex AI)
 
 - The tool prefix is checkpointed separately from the system prompt where the route supports tool cache control. Up to two conversation checkpoints cover recent user messages or tool results.
-- `cacheRetention` works for `anthropic` and `anthropic-vertex`, and for Claude on `amazon-bedrock` and custom `anthropic-messages` endpoints when set explicitly. When unset, Aurotrone uses `"short"` for `anthropic` and `anthropic-vertex` only.
+- `cacheRetention` works for `anthropic` and `anthropic-vertex`, and for Claude on `amazon-bedrock` and custom `anthropic-messages` endpoints when set explicitly. When unset, Max uses `"short"` for `anthropic` and `anthropic-vertex` only.
 - `cache_read_input_tokens` and `cache_creation_input_tokens` map to `cacheRead` and `cacheWrite`.
-- `"short"` uses the 5-minute ephemeral cache. `"long"` requests the 1-hour TTL (`cache_control: { type: "ephemeral", ttl: "1h" }`). `AUROTRONE_CACHE_RETENTION=long` without an explicit `cacheRetention` upgrades to 1 hour only on `api.anthropic.com` and Vertex AI (`aiplatform.googleapis.com` / `*-aiplatform.googleapis.com`) hosts.
+- `"short"` uses the 5-minute ephemeral cache. `"long"` requests the 1-hour TTL (`cache_control: { type: "ephemeral", ttl: "1h" }`). `MAX_CACHE_RETENTION=long` without an explicit `cacheRetention` upgrades to 1 hour only on `api.anthropic.com` and Vertex AI (`aiplatform.googleapis.com` / `*-aiplatform.googleapis.com`) hosts.
 
 Keep `short` for requests less than five minutes apart. Choose `long` for longer gaps: writes cost 2× input instead of 1.25×, and reads normally cost 0.1×. The TTL starts when the request begins. Each model has a minimum cacheable token count.
 
@@ -194,12 +194,12 @@ Keep `short` for requests less than five minutes apart. Choose `long` for longer
 
 Native or default Model Studio / DashScope routes use the [shared marker layout](#chat-completions-cache-markers) through `compat.cacheControlFormat: "anthropic"`; explicit model compat settings win. Custom proxies get no default; set `compat.cacheControlFormat: "anthropic"` only if the proxy supports these markers. The schema accepts only `"anthropic"`.
 
-Model Studio caches tool definitions with the system prompt, so Aurotrone puts no marker on tools. Qwen3.5 and later support message-level checkpoints only. Leave `compat.supportsPromptCacheKey` unset. The default retention is `"short"`; `"long"` keeps ephemeral markers without a one-hour TTL. `cacheRetention: "none"` disables Aurotrone's markers; Alibaba's implicit caching cannot be disabled. See [Model Studio context caching](https://www.alibabacloud.com/help/en/model-studio/context-cache) and [explicit cache guidance](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/explicit-cache-guide).
+Model Studio caches tool definitions with the system prompt, so Max puts no marker on tools. Qwen3.5 and later support message-level checkpoints only. Leave `compat.supportsPromptCacheKey` unset. The default retention is `"short"`; `"long"` keeps ephemeral markers without a one-hour TTL. `cacheRetention: "none"` disables Max's markers; Alibaba's implicit caching cannot be disabled. See [Model Studio context caching](https://www.alibabacloud.com/help/en/model-studio/context-cache) and [explicit cache guidance](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/explicit-cache-guide).
 
 ### OpenAI (direct API)
 
-- Caching is automatic on supported models; Aurotrone adds no block-level markers.
-- Aurotrone sends a stable `prompt_cache_key`. Before GPT-5.6 it helps routing; on GPT-5.6 and later it separates cache accounting. Direct `api.openai.com` requests send it automatically; `compat.supportsPromptCacheKey: false` disables it. OpenAI-compatible proxies (oMLX, llama.cpp, custom endpoints) need `compat.supportsPromptCacheKey: true` to opt in; it is never auto-detected. Remove it if requests fail with HTTP 400 or 422.
+- Caching is automatic on supported models; Max adds no block-level markers.
+- Max sends a stable `prompt_cache_key`. Before GPT-5.6 it helps routing; on GPT-5.6 and later it separates cache accounting. Direct `api.openai.com` requests send it automatically; `compat.supportsPromptCacheKey: false` disables it. OpenAI-compatible proxies (oMLX, llama.cpp, custom endpoints) need `compat.supportsPromptCacheKey: true` to opt in; it is never auto-detected. Remove it if requests fail with HTTP 400 or 422.
 - `/status` shows `cache key: not sent` after the endpoint when the last completed request to an OpenAI-style route had no `prompt_cache_key` (route not opted in, `cacheRetention: "none"`, or `compat.supportsPromptCacheKey: false`).
 - `cacheRetention: "long"` requests `prompt_cache_options: { ttl: "30m" }` for GPT-5.6 and later. Earlier models get `prompt_cache_retention: "24h"` only for OpenAI's extended-retention models: GPT-5.5 / GPT-5.5 Pro, GPT-5.4, GPT-5.2, GPT-5.1 / Codex / Codex Max / Codex Mini / Chat Latest, GPT-5 / Codex, and GPT-4.1 (including dated snapshots). See [OpenAI cache lifetime](https://developers.openai.com/api/docs/guides/prompt-caching#cache-lifetime).
 - Lifetime fields need cache-key support and `compat.supportsLongCacheRetention` (default `true`; Together AI and Cloudflare profiles disable it). Opted-in proxies use the GPT-5.6+ mapping and otherwise get `"24h"`.
@@ -207,8 +207,8 @@ Model Studio caches tool definitions with the system prompt, so Aurotrone puts n
 - ChatGPT-backed Responses routes send the same key, honor `none`, and omit lifetime fields. With the Codex runtime on ChatGPT, each new Codex thread normally starts cold; runs with their own cache key (isolated automations, session forks) send a session id derived from that key, the agent, and the account, so repeated runs of one automation reuse the prefix.
 - Azure OpenAI Responses sends the key by default and honors `none`; set `compat.supportsPromptCacheKey: false` on deployments that reject it.
 - Hits come from `usage.prompt_tokens_details.cached_tokens` (Chat Completions) or `input_tokens_details.cached_tokens` (Responses), mapped to `cacheRead`. `input_tokens_details.cache_write_tokens` and `prompt_tokens_details.cache_write_tokens` map to `cacheWrite` when present; otherwise `cacheWrite` stays `0`.
-- On native Responses routes the system prompt is pinned and sent unchanged as `instructions`. Per-turn facts (temporal context, channel guidance, reasoning setting) travel as runtime context. Later changes to persistent sections (skills, workspace files, the tool directory, permissions) arrive as instruction messages after the current user turn, so the cached `instructions` and earlier history stay byte-identical. Changing the route or personal profile, resetting, or compacting starts a new series. See [Context](/concepts/context#how-aurotrone-builds-the-system-prompt) and [Session prefix stability](#session-prefix-stability).
-- Models with `compat.cachesInstructions: false` (including GPT-6.2 Astra and Sol) never cache `instructions`. On the API-key Responses route Aurotrone sends the pinned prompt as a `developer` input item instead. `/responses/compact` still uses `instructions`.
+- On native Responses routes the system prompt is pinned and sent unchanged as `instructions`. Per-turn facts (temporal context, channel guidance, reasoning setting) travel as runtime context. Later changes to persistent sections (skills, workspace files, the tool directory, permissions) arrive as instruction messages after the current user turn, so the cached `instructions` and earlier history stay byte-identical. Changing the route or personal profile, resetting, or compacting starts a new series. See [Context](/concepts/context#how-max-builds-the-system-prompt) and [Session prefix stability](#session-prefix-stability).
+- Models with `compat.cachesInstructions: false` (including GPT-6.2 Astra and Sol) never cache `instructions`. On the API-key Responses route Max sends the pinned prompt as a `developer` input item instead. `/responses/compact` still uses `instructions`.
 - Reported reuse grows in provider-sized steps (observed: 1,024 tokens on the ChatGPT-backed route), so `cacheRead` can lag the full prompt.
 
 ### OpenAI 12-hour cache lifetime
@@ -221,7 +221,7 @@ Set `params.promptCacheTtl` to `"12h"` (or `"30m"`) for GPT-5.6 and later on the
     defaults: {
       models: {
         "openai/gpt-6.1-sol": {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { promptCacheTtl: "12h" },
         },
       },
@@ -238,7 +238,7 @@ Per [OpenAI's guide](https://developers.openai.com/api/docs/guides/prompt-cachin
 
 - Claude refs (`amazon-bedrock/*anthropic.claude*`, plus `us.`/`eu.`/`global.anthropic.claude*` inference profiles) pass explicit `cacheRetention` through. One-hour retention is sent only for generations AWS documents as supporting it (including Haiku 5.5); older models keep five-minute checkpoints.
 - The stable system prefix is checkpointed separately from runtime additions; conversation checkpoints advance through history.
-- Nova Micro, Lite, Pro, Premier (`amazon.nova-{micro,lite,pro,premier}-v1:0`) and Nova 2 Lite (`amazon.nova-2-lite-v1:0`) support opt-in checkpoints in `system` and `messages`: set `cacheRetention` explicitly to `short` or `long` (both use a five-minute TTL). Unset retention and `AUROTRONE_CACHE_RETENTION` add no Nova checkpoints. AWS limits Nova to a 1K-token minimum, four checkpoints, and 20K cached tokens. Nova caching is not yet live-verified against AWS.
+- Nova Micro, Lite, Pro, Premier (`amazon.nova-{micro,lite,pro,premier}-v1:0`) and Nova 2 Lite (`amazon.nova-2-lite-v1:0`) support opt-in checkpoints in `system` and `messages`: set `cacheRetention` explicitly to `short` or `long` (both use a five-minute TTL). Unset retention and `MAX_CACHE_RETENTION` add no Nova checkpoints. AWS limits Nova to a 1K-token minimum, four checkpoints, and 20K cached tokens. Nova caching is not yet live-verified against AWS.
 - Other non-Claude models and opaque application inference profile ARNs (without `claude`) stay at `cacheRetention: "none"` unless set explicitly.
 
 See the [AWS prompt caching guide](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html).
@@ -257,14 +257,14 @@ DeepSeek cache construction on OpenRouter can take a few seconds, so an immediat
 
 - `google-interactions` and `google-generative-ai` move `Runtime:` facts to a dedicated first user item, so sessions with identical instructions and tools can share Google's implicit cache. Upstream `cachedContentTokenCount` maps to `cacheRead`.
 - Gemini 4 uses implicit caching only.
-- For `gemini-2.5*` and `gemini-3*` on `google-generative-ai` (not `gemini-live-2.5-flash-preview`), setting `cacheRetention` makes Aurotrone manage a `cachedContents` resource with the system prompt and tools. TTL is `300s` for `"short"` and `3600s` for `"long"`. Changing prompt, tools, credentials, or request headers creates a new resource; on creation failure the request falls back to inline instructions.
+- For `gemini-2.5*` and `gemini-3*` on `google-generative-ai` (not `gemini-live-2.5-flash-preview`), setting `cacheRetention` makes Max manage a `cachedContents` resource with the system prompt and tools. TTL is `300s` for `"short"` and `3600s` for `"long"`. Changing prompt, tools, credentials, or request headers creates a new resource; on creation failure the request falls back to inline instructions.
 - A handle in `params.cachedContent` (or legacy `params.cached_content`) skips automatic management.
 
 ### CLI-harness providers (Claude Code, Gemini CLI)
 
 CLI backends with `jsonlDialect: "claude-stream-json"` or `"gemini-stream-json"` map a `cached` counter to `cacheRead` and derive input as `input_tokens - cached` when needed. This is usage normalization only; `cacheRetention` has no effect.
 
-For Claude Code, agent turns send Aurotrone's full system prompt as the replacement system prompt; one-shot side completions use `--append-system-prompt-file`. Manual `/compact` resumes with the last turn's exact prompt (`--system-prompt-file`) and tools, so it reads the warm cache; the first compaction after a Gateway restart can miss once. With Claude Code 2.1.98 or newer, bundled `claude-cli` passes `--exclude-dynamic-system-prompt-sections`. One-shot CLI helper runs (such as Active Memory recall) carry the Runtime line in the user turn so repeated runs share the system prompt.
+For Claude Code, agent turns send Max's full system prompt as the replacement system prompt; one-shot side completions use `--append-system-prompt-file`. Manual `/compact` resumes with the last turn's exact prompt (`--system-prompt-file`) and tools, so it reads the warm cache; the first compaction after a Gateway restart can miss once. With Claude Code 2.1.98 or newer, bundled `claude-cli` passes `--exclude-dynamic-system-prompt-sections`. One-shot CLI helper runs (such as Active Memory recall) carry the Runtime line in the user turn so repeated runs share the system prompt.
 
 ### Other providers
 
@@ -285,13 +285,13 @@ Defaults request `ttl: "1h"` only for Anthropic models on verified OpenRouter ro
 
 ## System-prompt cache boundary
 
-Aurotrone splits the system prompt into a stable prefix (tool definitions, skills metadata, workspace files) and a volatile suffix (timestamps and other per-turn metadata). The boundary applies on Anthropic-family, OpenAI-family, Google, and CLI transports. Prompt fingerprints ignore whitespace, line endings, and ordering noise.
+Max splits the system prompt into a stable prefix (tool definitions, skills metadata, workspace files) and a volatile suffix (timestamps and other per-turn metadata). The boundary applies on Anthropic-family, OpenAI-family, Google, and CLI transports. Prompt fingerprints ignore whitespace, line endings, and ordering noise.
 
 If `cacheWrite` spikes after a config or workspace change, check whether the change lands above or below the boundary.
 
 OpenAI Responses and Chat Completions routes without explicit message breakpoints move the Runtime facts line to the first user message and keep it there. Behavioral instructions keep their system role.
 
-## Aurotrone cache-stability guards
+## Max cache-stability guards
 
 - Active exec sessions, subagent state, and media progress travel in Runtime Context carriers after the user message. Delivery instructions sit below the boundary.
 - Subagent completion and `sessions_send` turns reuse the session's conversation metadata and configured owners (`commands.ownerAllowFrom`).
@@ -331,11 +331,11 @@ agents:
 ## Live regression tests
 
 ```sh
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_CACHE_TEST=1 pnpm test:live:cache
+MAX_LIVE_TEST=1 MAX_LIVE_CACHE_TEST=1 pnpm test:live:cache
 pnpm test:docker:live-cli-backend:claude:cache
 ```
 
-The first runs the combined live cache gate (repeated prefixes, tool, image, and MCP-style turns, and an Anthropic no-cache control); set `AUROTRONE_VITEST_RUNTIME=bun` to run provider calls on Bun. The second checks Claude Code session reuse. See [Prompt-cache regression coverage](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage).
+The first runs the combined live cache gate (repeated prefixes, tool, image, and MCP-style turns, and an Anthropic no-cache control); set `MAX_VITEST_RUNTIME=bun` to run provider calls on Bun. The second checks Claude Code session reuse. See [Prompt-cache regression coverage](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage).
 
 ### Anthropic live expectations
 
@@ -360,18 +360,18 @@ diagnostics:
     enabled: true
 ```
 
-`enabled` defaults to `false`. Traces write to `$AUROTRONE_STATE_DIR/logs/cache-trace.jsonl` and include messages, prompt text, and the system prompt by default.
+`enabled` defaults to `false`. Traces write to `$MAX_STATE_DIR/logs/cache-trace.jsonl` and include messages, prompt text, and the system prompt by default.
 
 ### Env toggles (one-off debugging)
 
 | Variable                             | Effect                                               |
 | ------------------------------------ | ---------------------------------------------------- |
-| `AUROTRONE_CACHE_TRACE=1`             | Enables cache tracing                                |
-| `AUROTRONE_CACHE_TRACE_FILE=path`     | Overrides output path                                |
-| `AUROTRONE_CACHE_TRACE_MESSAGES=0\|1` | Toggles full message payload capture                 |
-| `AUROTRONE_CACHE_TRACE_PROMPT=0\|1`   | Toggles prompt text capture                          |
-| `AUROTRONE_CACHE_TRACE_SYSTEM=0\|1`   | Toggles system prompt capture                        |
-| `AUROTRONE_PROMPT_CACHE_ASSERT=1`     | Throws on an unexpected prefix change (test default) |
+| `MAX_CACHE_TRACE=1`             | Enables cache tracing                                |
+| `MAX_CACHE_TRACE_FILE=path`     | Overrides output path                                |
+| `MAX_CACHE_TRACE_MESSAGES=0\|1` | Toggles full message payload capture                 |
+| `MAX_CACHE_TRACE_PROMPT=0\|1`   | Toggles prompt text capture                          |
+| `MAX_CACHE_TRACE_SYSTEM=0\|1`   | Toggles system prompt capture                        |
+| `MAX_PROMPT_CACHE_ASSERT=1`     | Throws on an unexpected prefix change (test default) |
 
 Stream options omit internal tool-repeat state because its comparison keys contain
 tool arguments. These switches suppress the named payload fields; other diagnostic
@@ -381,7 +381,7 @@ metadata can still contain content, so inspect traces before sharing them.
 
 - `cacheRead` and `cacheWrite` show in `/usage tokens`, `/status`, session usage summaries, and `messages.usageTemplate` layouts. Anthropic reports both; OpenAI reports `cacheRead` and, on Responses payloads that include it, `cacheWrite`. Use the usage payload, not headers such as `x-request-id` or `x-ratelimit-*`, for cache accounting.
 - Trace events are JSONL with stages such as `session:loaded`, `prompt:before`, `stream:context`, and `session:after`.
-- Aurotrone compares each request's cache read with the prefix the previous request made reusable (its read plus write) and logs `[prompt-cache] cache read dropped`, for example `cache read dropped 6000 -> 0 (previous read 0 + write 6000)`. A response without a valid read count is treated as unavailable, not as a miss.
+- Max compares each request's cache read with the prefix the previous request made reusable (its read plus write) and logs `[prompt-cache] cache read dropped`, for example `cache read dropped 6000 -> 0 (previous read 0 + write 6000)`. A response without a valid read count is treated as unavailable, not as a miss.
 - The warning lists tracked changes since the last request (`model`, `cacheRetention`, `transport`, `streamStrategy`, `systemPrompt`, `systemPromptSuffix`, `tools`, `aggregateToolResultTruncation`) and names changed sections or facts without printing values. With no tracked change, it records a cause: `compaction`, `tracked-input-change`, `provider-input-change:<part>`, `provider-cache-reuse-lost:unchanged-prefix`, or `unattributed:<reason>` (for example `unattributed:provider-prompt-unavailable` on Anthropic Messages).
 - `systemPromptSeries=pinned` means the saved series was reused; `systemPromptSeries=restarted:<reason>` gives `new`, `history`, `model-change`, or `route:<part>` (`provider`, `model`, `api`, `baseUrl`, or `personalProfile`).
 - `providerPrefix` names the first changed item (for example `message:3.encrypted_content` or `parameters:prompt_cache_key`); `prefix-match` means only output caps changed, `order` means only key order changed, and `continuation:` marks a `previous_response_id` delta. `historyRewrite` means history did not extend the previous request; it compares request history before provider serialization, ignoring message `timestamp` and `usage` (use `providerPrefix` for wire-level changes), and a request after a declared compaction or pruning is charged to that rewrite instead. `no tracked cache input change` does not rule out cache expiry.
@@ -390,7 +390,7 @@ metadata can still contain content, so inspect traces before sharing them.
 
 Every embedded Gateway session pins its system prompt and tool definitions at start, on every route. Each later request extends the previous one byte for byte.
 
-State snapshots in runtime-context carriers (exec sessions, subagents, media tasks, approved executables, temporal context, watched sessions, granted deferred tools) are sent only when they change. Runtime facts (exec wakes, inter-session input, subagent completions) go out as appended user-side context. The turn environment (channel messaging, formatting, approval-card, and reaction guidance, the reasoning setting, the channel and active node) is one of these snapshots, so a channel switch or `/reasoning` toggle does not change the system prompt. Persistent prompt changes (skills, workspace files, the deferred tool directory, permissions) arrive as their own `System prompt update.` message, framed as Aurotrone runtime context: an in-history system message where the API supports one, otherwise a separate user-role message (cloud workers append it to the runtime-context message after the user prompt). An update is never added to the user's own text; the stable system prompt names these updates as runtime context, so the same header pasted by a user stays ordinary user text. A rebuild drops earlier updates from history, including those inside a worker's runtime-context message. A turn that renders the same prompt, including a `continuation-skip` turn with unchanged workspace files, sends no update. Reordering existing `##` sections appends an update with the complete prompt in its new order; text edits send only the changed sections. The pinned prefix and earlier messages stay unchanged.
+State snapshots in runtime-context carriers (exec sessions, subagents, media tasks, approved executables, temporal context, watched sessions, granted deferred tools) are sent only when they change. Runtime facts (exec wakes, inter-session input, subagent completions) go out as appended user-side context. The turn environment (channel messaging, formatting, approval-card, and reaction guidance, the reasoning setting, the channel and active node) is one of these snapshots, so a channel switch or `/reasoning` toggle does not change the system prompt. Persistent prompt changes (skills, workspace files, the deferred tool directory, permissions) arrive as their own `System prompt update.` message, framed as Max runtime context: an in-history system message where the API supports one, otherwise a separate user-role message (cloud workers append it to the runtime-context message after the user prompt). An update is never added to the user's own text; the stable system prompt names these updates as runtime context, so the same header pasted by a user stays ordinary user text. A rebuild drops earlier updates from history, including those inside a worker's runtime-context message. A turn that renders the same prompt, including a `continuation-skip` turn with unchanged workspace files, sends no update. Reordering existing `##` sections appends an update with the complete prompt in its new order; text edits send only the changed sections. The pinned prefix and earlier messages stay unchanged.
 
 The session prompt rebuilds only at these points:
 
@@ -403,7 +403,7 @@ Use `/compact` or `/new` to make the model see a fully re-rendered prompt.
 
 Routes that merge consecutive user turns (strict Chat Completions, Google, Bedrock) can rewrite the last message once when a turn with a prompt update ends without a stored assistant reply, so the next input merges into that update.
 
-Outside these points, a changed prefix is a bug. Tests fail on it (`AUROTRONE_PROMPT_CACHE_ASSERT=1`). The Gateway logs one `[prompt-cache] prefix changed within session outside a rebuild point` warning per session and changed component (`systemPrompt`, `systemPromptSuffix`, `tools`, or `historyRewrite`).
+Outside these points, a changed prefix is a bug. Tests fail on it (`MAX_PROMPT_CACHE_ASSERT=1`). The Gateway logs one `[prompt-cache] prefix changed within session outside a rebuild point` warning per session and changed component (`systemPrompt`, `systemPromptSuffix`, `tools`, or `historyRewrite`).
 
 ## Quick troubleshooting
 

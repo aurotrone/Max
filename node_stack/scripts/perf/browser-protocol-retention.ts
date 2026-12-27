@@ -84,9 +84,9 @@ const output = path.resolve(values.output);
 mkdirSync(output, { recursive: false, mode: 0o700 });
 const stateDir = path.join(output, "state");
 mkdirSync(stateDir);
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = path.join(output, "home");
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = path.join(output, "home");
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
 const replacedState = registerPerfOwnerReplacement(
   new URL("../../extensions/browser/src/browser/pw-session-state.ts", import.meta.url).href,
   values["state-owner"],
@@ -109,7 +109,7 @@ const browserConfig = {
   ssrfPolicy: { dangerouslyAllowPrivateNetwork: true },
   profiles: { retention: { cdpPort: port } },
 };
-writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify({ browser: browserConfig }));
+writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify({ browser: browserConfig }));
 const state = { port: 0, resolved: resolveBrowserConfig(browserConfig), profiles: new Map() };
 const dispatcher = createBrowserRouteDispatcher(
   createBrowserRouteContext({ getState: () => state }),
@@ -272,7 +272,7 @@ const snapshots: Awaited<ReturnType<typeof snapshot>>[] = [];
 const measurements: Array<Record<string, unknown>> = [];
 try {
   if (values["gateway-entry"]) {
-    const configPath = process.env.AUROTRONE_CONFIG_PATH;
+    const configPath = process.env.MAX_CONFIG_PATH;
     writeFileSync(
       configPath,
       JSON.stringify({
@@ -302,9 +302,9 @@ try {
         env: createGatewayBenchEnv(path.join(output, "home"), configPath, {
           startupTrace: false,
           caseEnv: {
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_PROFILE: `retention-${gatewayPort}`,
+            MAX_STATE_DIR: stateDir,
+            MAX_SKIP_CHANNELS: "1",
+            MAX_PROFILE: `retention-${gatewayPort}`,
           },
         }),
       },

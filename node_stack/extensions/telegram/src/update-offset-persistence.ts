@@ -1,4 +1,4 @@
-import { asSafeIntegerInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asSafeIntegerInRange } from "max/plugin-sdk/string-coerce-runtime";
 
 type TelegramUpdateOffsetPersistenceOptions = {
   initialUpdateId: number | null;

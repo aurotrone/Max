@@ -1,6 +1,6 @@
-import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
+import { createMaxStateSchemaEnsurer } from "../state/max-state-feature-schema-ensure.js";
 
-export const ensureMeetingTranscriptsSchema = createAurotroneStateSchemaEnsurer({
+export const ensureMeetingTranscriptsSchema = createMaxStateSchemaEnsurer({
   table: "meeting_transcript_sessions",
   additionalTables: ["meeting_transcript_utterances", "meeting_transcript_summaries"],
   indexes: [

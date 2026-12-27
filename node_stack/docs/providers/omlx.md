@@ -1,13 +1,13 @@
 ---
 summary: "Use oMLX for local chat and memory embeddings on Apple Silicon"
 read_when:
-  - You want to use oMLX with Aurotrone
+  - You want to use oMLX with Max
   - You want local memory embeddings on an Apple Silicon Mac
 title: "oMLX"
 ---
 
 [oMLX](https://github.com/jundot/omlx) serves MLX models on Apple Silicon.
-Aurotrone's bundled oMLX provider supports chat and memory embeddings through
+Max's bundled oMLX provider supports chat and memory embeddings through
 its OpenAI-compatible API at `http://127.0.0.1:8000/v1`.
 
 ## Quick start
@@ -36,15 +36,15 @@ curl http://127.0.0.1:8000/v1/models
 Use the exact `id` values returned by this endpoint. A model alias configured
 in oMLX is also an API-visible ID; it may differ from the download directory.
 
-### Connect Aurotrone
+### Connect Max
 
 ```bash
-aurotrone models auth login --provider omlx
+max models auth login --provider omlx
 ```
 
 Confirm the server URL, leave the API key blank for a local server with
 authentication disabled, and choose a chat model. Alternatively, run
-`aurotrone onboard` and choose **oMLX**. Guided setup detects the running local
+`max onboard` and choose **oMLX**. Guided setup detects the running local
 server and discovers models through `/v1/models`.
 
 Entering a new key replaces saved request authentication, including custom
@@ -58,7 +58,7 @@ chat model for conversations and configure the embedding model separately below.
 Chat model references use the `omlx/` prefix:
 
 ```bash
-aurotrone models set "omlx/<chat-model-id>"
+max models set "omlx/<chat-model-id>"
 ```
 
 ## Refresh a model's serving limit
@@ -66,7 +66,7 @@ aurotrone models set "omlx/<chat-model-id>"
 After changing a model’s context window in oMLX, run:
 
 ```bash
-aurotrone models list --refresh --provider omlx --json
+max models list --refresh --provider omlx --json
 ```
 
 Use `contextTokens` when listed: it is the effective budget. A configured
@@ -111,12 +111,12 @@ identity and requires a rebuild, even when both use the same server and model.
 After switching embedding providers or models, rebuild the index and verify it:
 
 ```bash
-aurotrone memory index --force
-aurotrone memory status --deep
-aurotrone memory search "a fact from your notes"
+max memory index --force
+max memory status --deep
+max memory search "a fact from your notes"
 ```
 
-oMLX owns model loading. Aurotrone sends embedding requests to `/v1/embeddings`
+oMLX owns model loading. Max sends embedding requests to `/v1/embeddings`
 and does not install models or call oMLX management endpoints.
 
 ## Server URL and authentication
@@ -151,7 +151,7 @@ No real key is required when authentication is disabled on a local server.
 Pass the chat model ID without the `omlx/` prefix:
 
 ```bash
-aurotrone onboard \
+max onboard \
   --non-interactive \
   --accept-risk \
   --skip-health \
@@ -167,12 +167,12 @@ Configure the embedding model separately under `memory.search`.
 
 For an image-capable model, append `--custom-image-input` to the onboarding
 command above. This saves `input: ["text", "image"]` for the selected
-`--custom-model-id`, allowing `aurotrone infer model run --local --file` to send
+`--custom-model-id`, allowing `max infer model run --local --file` to send
 images to it. Use `--custom-text-input` instead to explicitly mark that model
 text-only; do not pass both flags.
 
 oMLX's `model_type: "vlm"` can also identify text-only models that use its
-mlx-vlm engine, so Aurotrone does not infer image support from that value or the
+mlx-vlm engine, so Max does not infer image support from that value or the
 model name. Choose image input only when the served model actually supports it.
 
 The flags change only the selected model's input capabilities. Existing model
@@ -194,7 +194,7 @@ choice. With neither flag nor a saved override, discovery behavior is unchanged.
 - **Embedding model rejected:** use the exact ID of an embedding model in
   `/v1/models`, not a chat model or its `omlx/` chat reference.
 - **Index identity warning after switching models:** run
-  `aurotrone memory index --force` to rebuild with the new embeddings.
+  `max memory index --force` to rebuild with the new embeddings.
 
 ## Related
 

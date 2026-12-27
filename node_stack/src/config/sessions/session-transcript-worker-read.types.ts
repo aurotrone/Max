@@ -7,7 +7,7 @@ import type { SessionResetRecallCutoff } from "../../../packages/memory-host-sdk
 import type { BoardReadOperations } from "../../boards/sqlite-board-operations.js";
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import type { AurotroneRegisteredAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxRegisteredAgentDatabase } from "../../state/max-agent-db-contract.js";
 import type { VoiceSessionLookup } from "../../talk/client-voice-session-store.js";
 import type { ArchivedSessionEvictionQuery } from "./disk-budget.types.js";
 import type {
@@ -197,7 +197,7 @@ export type SessionSqliteTargetWorkerInput = {
   agentId?: string;
   defaultAgentId?: string;
   env: NodeJS.ProcessEnv;
-  registeredDatabases: readonly Pick<AurotroneRegisteredAgentDatabase, "agentId" | "path">[];
+  registeredDatabases: readonly Pick<MaxRegisteredAgentDatabase, "agentId" | "path">[];
 };
 
 export type SessionResetRecallWorkerInput = {

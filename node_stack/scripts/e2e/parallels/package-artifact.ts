@@ -48,27 +48,27 @@ function resolveNpmPackTarballFilename(value: unknown): string {
   return filename;
 }
 
-export function resolveAurotroneRegistryVersion(specOrAlias: string): string {
+export function resolveMaxRegistryVersion(specOrAlias: string): string {
   const rawValue = specOrAlias.trim();
-  const value = rawValue.startsWith("aurotrone@") ? rawValue.slice("aurotrone@".length) : rawValue;
+  const value = rawValue.startsWith("max@") ? rawValue.slice("max@".length) : rawValue;
   if (!value) {
     return "";
   }
   if (value === "latest" || value === "beta" || /^\d/.test(value)) {
-    return npmViewVersion(`aurotrone@${value}`);
+    return npmViewVersion(`max@${value}`);
   }
   const betaMatch = /^beta(\d+)$/u.exec(value);
   if (betaMatch) {
     const betaSuffix = `-beta.${betaMatch[1]}`;
     const versions = JSON.parse(
-      run("npm", ["view", "aurotrone", "versions", "--json"]).stdout,
+      run("npm", ["view", "max", "versions", "--json"]).stdout,
     ) as string[];
     const match = versions
       .filter((version) => version.endsWith(betaSuffix))
       .toSorted((a, b) => a.localeCompare(b, undefined, { numeric: true }))
       .at(-1);
     if (!match) {
-      die(`no aurotrone registry version found for alias ${value}`);
+      die(`no max registry version found for alias ${value}`);
     }
     return match;
   }
@@ -123,7 +123,7 @@ async function ensureCurrentBuildUnlocked(input: { requireControlUi?: boolean })
   }
 }
 
-export async function packAurotrone(input: {
+export async function packMax(input: {
   destination: string;
   packageSpec?: string;
   requireControlUi?: boolean;
@@ -148,14 +148,14 @@ export async function packAurotrone(input: {
     return { path: tgzPath, version };
   }
 
-  return await withPackageLock(path.join(tmpdir(), "aurotrone-parallels-build.lock"), async () => {
+  return await withPackageLock(path.join(tmpdir(), "max-parallels-build.lock"), async () => {
     await ensureCurrentBuildUnlocked({
       requireControlUi: input.requireControlUi,
     });
     const shortHead = run("git", ["rev-parse", "--short", "HEAD"]).stdout.trim();
-    const tgzPath = path.join(input.destination, `aurotrone-main-${shortHead}.tgz`);
+    const tgzPath = path.join(input.destination, `max-main-${shortHead}.tgz`);
     const packedPath = run("node", [
-      "scripts/package-aurotrone-for-docker.mjs",
+      "scripts/package-max-for-docker.mjs",
       "--allow-unreleased-changelog",
       "--skip-build",
       "--source-dir",
@@ -215,8 +215,8 @@ async function acquirePackageLock(
   ownerToken: string,
   params: { writeOwner?: (lockDir: string, ownerToken: string) => Promise<void> } = {},
 ): Promise<void> {
-  const timeoutMs = readPositiveIntEnv("AUROTRONE_PARALLELS_PACKAGE_LOCK_TIMEOUT_MS", 30 * 60_000);
-  const staleMs = readPositiveIntEnv("AUROTRONE_PARALLELS_PACKAGE_LOCK_STALE_MS", 2 * 60 * 60_000);
+  const timeoutMs = readPositiveIntEnv("MAX_PARALLELS_PACKAGE_LOCK_TIMEOUT_MS", 30 * 60_000);
+  const staleMs = readPositiveIntEnv("MAX_PARALLELS_PACKAGE_LOCK_STALE_MS", 2 * 60 * 60_000);
   const startedAt = Date.now();
   let waitAnnouncementBudget = 1;
   const consumeWaitAnnouncement = () => waitAnnouncementBudget-- > 0;

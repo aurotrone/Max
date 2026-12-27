@@ -13,7 +13,7 @@ suite.define(() => {
         models: [{ id: "objective-model", name: "Objective model", provider: "test" }],
       });
       const capture = async (name: string) => {
-        const dir = process.env.AUROTRONE_GOAL_PROOF_DIR;
+        const dir = process.env.MAX_GOAL_PROOF_DIR;
         if (dir) {
           await mkdir(dir, { recursive: true });
           await page.screenshot({ path: dir + "/" + name + ".png" });

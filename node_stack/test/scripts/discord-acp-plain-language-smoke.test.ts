@@ -59,7 +59,7 @@ async function runDriver(driver: "token" | "webhook", failure?: "identity" | "se
   if (failure !== "identity") {
     if (driver === "webhook") {
       exchanges.push([
-        ["POST", "/channels/parent/webhooks", auth, { name: "aurotrone-acp-smoke-00000000" }],
+        ["POST", "/channels/parent/webhooks", auth, { name: "max-acp-smoke-00000000" }],
         Response.json({ id: "webhook", token: "synthetic-webhook" }),
       ]);
     }

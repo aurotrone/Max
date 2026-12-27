@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { normalizeProfileName } from "../cli/profile-utils.js";
 import { hasErrnoCode, ignoreMissingPath } from "../infra/errno.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
@@ -46,11 +46,11 @@ import {
 } from "./windows-task-supervisor-contract.js";
 
 export function resolveTaskName(env: GatewayServiceEnv): string {
-  const override = env.AUROTRONE_WINDOWS_TASK_NAME?.trim();
+  const override = env.MAX_WINDOWS_TASK_NAME?.trim();
   if (override) {
     return override;
   }
-  return resolveGatewayWindowsTaskName(env.AUROTRONE_PROFILE);
+  return resolveGatewayWindowsTaskName(env.MAX_PROFILE);
 }
 
 const STDIN_NUL_REDIRECT = "< NUL";
@@ -101,7 +101,7 @@ export function quoteSchtasksArg(value: string): string {
 }
 
 export function shouldUseHiddenWindowsTaskLauncher(env: GatewayServiceEnv): boolean {
-  const value = normalizeLowercaseStringOrEmpty(env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER);
+  const value = normalizeLowercaseStringOrEmpty(env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER);
   return value === "1" || value === "true" || value === "yes";
 }
 
@@ -164,7 +164,7 @@ async function readTaskLauncher(
     return { scriptPath, content };
   }
   const current =
-    /^Set shell = CreateObject\("WScript\.Shell"\)\n(?:shell\.Environment\("Process"\)\("AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER"\) = "wscript"\n)?WScript\.Quit shell\.Run\("((?:""|[^"])*)", 0, True\)$/i.exec(
+    /^Set shell = CreateObject\("WScript\.Shell"\)\n(?:shell\.Environment\("Process"\)\("MAX_WINDOWS_TASK_HIDDEN_LAUNCHER"\) = "wscript"\n)?WScript\.Quit shell\.Run\("((?:""|[^"])*)", 0, True\)$/i.exec(
       body,
     );
   const synchronous =
@@ -309,7 +309,7 @@ async function readWindowsTaskCommand(
       if (
         profile.kind === "unavailable" ||
         profile.profile !==
-          (normalizeProfileName(resolveEnvironmentValue(env, "AUROTRONE_PROFILE", "win32")) ??
+          (normalizeProfileName(resolveEnvironmentValue(env, "MAX_PROFILE", "win32")) ??
             "default")
       ) {
         throw new Error("Scheduled Task selector changed during inspection");
@@ -483,11 +483,11 @@ async function readWindowsTaskCommand(
     if (
       (registered || startupEntryPath !== undefined) &&
       ((registered &&
-        environment.AUROTRONE_WINDOWS_TASK_NAME &&
-        normalizeWindowsTaskIdentity(environment.AUROTRONE_WINDOWS_TASK_NAME) !==
+        environment.MAX_WINDOWS_TASK_NAME &&
+        normalizeWindowsTaskIdentity(environment.MAX_WINDOWS_TASK_NAME) !==
           normalizeWindowsTaskIdentity(taskName)) ||
-        (environment.AUROTRONE_TASK_SCRIPT &&
-          path.win32.normalize(environment.AUROTRONE_TASK_SCRIPT).toLowerCase() !==
+        (environment.MAX_TASK_SCRIPT &&
+          path.win32.normalize(environment.MAX_TASK_SCRIPT).toLowerCase() !==
             path.win32.normalize(scriptPath).toLowerCase()))
     ) {
       throw new Error("Scheduled Task selector changed during inspection");
@@ -600,9 +600,9 @@ export function buildTaskScript({
     }
   }
   let commandArguments = programArguments;
-  if (environment?.AUROTRONE_SERVICE_KIND === "gateway") {
+  if (environment?.MAX_SERVICE_KIND === "gateway") {
     if (
-      !programArguments.some((argument) => /(?:^|[\\/])aurotrone-launcher\.mjs$/iu.test(argument))
+      !programArguments.some((argument) => /(?:^|[\\/])max-launcher\.mjs$/iu.test(argument))
     ) {
       commandArguments = [...programArguments, WINDOWS_TASK_SUPERVISOR_FLAG];
     }

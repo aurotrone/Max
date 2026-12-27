@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { projectPlacedBackgroundResultMessage } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import {
   collectSessionContextEntryFact,

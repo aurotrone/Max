@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ModelDecisionCapabilities } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { ModelDecisionCapabilities } from "@max/model-catalog-core/model-catalog-types";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
@@ -36,9 +36,9 @@ import { createDeferredCore } from "../shared/deferred.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { VERSION } from "../version.js";
 import { executePreparedDecision } from "./decision-inference.js";
 import * as harness from "./decision-inference.test-support.js";
@@ -53,8 +53,8 @@ import {
 import { createDecisionTool } from "./tools/decision-tool.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
-const traceKey = Symbol.for("aurotrone.test.decision-prepared-path");
-let profileState: AurotroneTestState | undefined;
+const traceKey = Symbol.for("max.test.decision-prepared-path");
+let profileState: MaxTestState | undefined;
 const textBatch = (text = "synthetic evidence") => ({
   state: { type: "text" as const, text },
   questions: { q: { type: "boolean" as const } },
@@ -184,7 +184,7 @@ it.each([
     fs.writeFileSync(
       fixture.runtimeSource,
       [
-        'const trace = globalThis[Symbol.for("aurotrone.test.decision-prepared-path")];',
+        'const trace = globalThis[Symbol.for("max.test.decision-prepared-path")];',
         "module.exports = { id: " + JSON.stringify(id) + ", register(api) {",
         "api.registerDecisionProvider({ id: " + JSON.stringify(id) + ", contractVersion: 2,",
         'provider: { label: "Synthetic", auth: [], authScope: ' +
@@ -228,7 +228,7 @@ it.each([
     const trace: Trace = { calls: 0, usage: { inputTokens: 100, costUsd: 0 } };
     Reflect.set(globalThis, traceKey, trace);
     if (authScope === "profile" || deadlinePhase) {
-      profileState = await createAurotroneTestState({
+      profileState = await createMaxTestState({
         label: "decision-agent-profile",
         applyEnv: false,
       });
@@ -253,7 +253,7 @@ it.each([
     );
     if (authScope === "plugin-route-fresh") {
       cfg.agents = {
-        defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/base" },
+        defaults: { ...cfg.agents?.defaults, modelProfile: "max/base" },
         entries: { main: { modelProfile: "auto" } },
       };
     }
@@ -288,7 +288,7 @@ it.each([
     }
     const env = harness.decisionEnv(root, {
       ...profileState?.envVars,
-      AUROTRONE_STATE_DIR: profileState?.stateDir ?? path.join(root, "state"),
+      MAX_STATE_DIR: profileState?.stateDir ?? path.join(root, "state"),
     });
     await withEnvAsync(env, async () => {
       const registry = await harness.activateDecisionRegistry(cfg, { env });
@@ -756,13 +756,13 @@ it.each([
         const incompatible = {
           name: "AgentProfilesError",
           message: "Explicit profile does not apply",
-          issues: ["aurotrone/gpt-5:mismatch:task"],
+          issues: ["max/gpt-5:mismatch:task"],
         };
         setRuntimeConfigSnapshot({
           ...cfg,
           agents: {
             ...cfg.agents,
-            entries: { chat: { modelProfile: "aurotrone/gpt-5" } },
+            entries: { chat: { modelProfile: "max/gpt-5" } },
           },
         });
         const tool = createDecisionTool("chat");
@@ -772,7 +772,7 @@ it.each([
         setRuntimeConfigSnapshot({
           ...cfg,
           agents: {
-            defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/gpt-5" },
+            defaults: { ...cfg.agents?.defaults, modelProfile: "max/gpt-5" },
             entries: { main: { modelProfile: "fixture/missing" } },
           },
         });
@@ -800,7 +800,7 @@ it("checks profiles for both callers without extending the V1 provider context",
   const model = "fixture-v1@fixture:agent";
   const cfg = {
     agents: {
-      defaults: { decisionModel: `fixture/${model}`, modelProfile: "aurotrone/gpt-5" },
+      defaults: { decisionModel: `fixture/${model}`, modelProfile: "max/gpt-5" },
       entries: { main: { modelProfile: "auto" }, other: { modelProfile: "fixture/missing" } },
     },
   };
@@ -816,7 +816,7 @@ it("checks profiles for both callers without extending the V1 provider context",
     const incompatible = run();
     await expect(incompatible).rejects.toMatchObject({
       name: "AgentProfilesError",
-      issues: ["aurotrone/gpt-5:mismatch:task"],
+      issues: ["max/gpt-5:mismatch:task"],
     });
     await expect(incompatible).rejects.toSatisfy(isRecordedModelFallbackStop);
     await expect(run("other")).rejects.toThrow("Unknown profile: fixture/missing");
@@ -883,7 +883,7 @@ it.each([
       ? "https://api.parallel.ai/v1/decisions"
       : "https://openrouter.ai/api/v1/systemone";
     const env = harness.decisionEnv(root, {
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION,
+      MAX_COMPATIBILITY_HOST_VERSION: VERSION,
       [native ? "PARALLEL_API_KEY" : "OPENROUTER_API_KEY"]: "synthetic-decision-key",
     });
     await harness.withDecisionServer(
@@ -980,19 +980,19 @@ it("preserves Levanto reasoning omission and AuroRouter's adapter-owned wire ID"
   cfg.agents = {
     defaults: { ...cfg.agents?.defaults, modelProfile: "fixture/decision" },
     entries: {
-      main: { modelProfile: "aurotrone/base" },
+      main: { modelProfile: "max/base" },
       sage: {},
       automatic: { modelProfile: "auto" },
       router: { decisionModel: `aurorouter/${routerModel}`, modelProfile: "auto" },
     },
   };
   const env = harness.decisionEnv(root, {
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION,
+    MAX_COMPATIBILITY_HOST_VERSION: VERSION,
     LEVANTO_API_KEY: "synthetic-levanto-key",
     AUROROUTER_API_KEY: "synthetic-router-key",
   });
   const sage = "https://sage.levanto.ai/decide";
-  const router = "https://aurorouter.aurotrone.ai/v1";
+  const router = "https://aurorouter.max.ai/v1";
   const requests: { url: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -1138,7 +1138,7 @@ it.each(["hosted", "custom"])("binds TypeSafe Jev facts to the %s route", async 
     }),
     async ({ mockFetch, requests }) => {
       mockFetch(baseUrl + "/systemone");
-      const env = harness.decisionEnv(root, { AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION });
+      const env = harness.decisionEnv(root, { MAX_COMPATIBILITY_HOST_VERSION: VERSION });
       await withEnvAsync(env, async () => {
         const registry = await harness.activateDecisionRegistry(cfg);
         await using prepared = await harness.prepareDecisionRuntime(cfg, "typesafe", model);
@@ -1258,7 +1258,7 @@ it.each([false, true])("runs uncatalogued TypeSafe decision_evaluate (key %s)", 
         },
       };
       await withEnvAsync(
-        harness.decisionEnv(root, { AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION }),
+        harness.decisionEnv(root, { MAX_COMPATIBILITY_HOST_VERSION: VERSION }),
         async () => {
           await harness.activateDecisionRegistry(cfg);
           await using prepared = await harness.prepareDecisionRuntime(cfg, "typesafe", model);
@@ -1341,7 +1341,7 @@ it("runs both SDK versions through the source TypeSafe plugin, prepared auth, an
       });
       await withEnvAsync(
         harness.decisionEnv(root, {
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION,
+          MAX_COMPATIBILITY_HOST_VERSION: VERSION,
         }),
         async () => {
           await harness.activateDecisionRegistry(cfg);

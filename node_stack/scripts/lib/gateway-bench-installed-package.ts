@@ -18,7 +18,7 @@ export const installedPackageSchema = z.object({
   tarball: z.string().min(1),
   candidate: z
     .object({
-      name: z.literal("aurotrone"),
+      name: z.literal("max"),
       packageSourceSha: sha,
       version: z.string().min(1),
       sha256: digest,
@@ -91,14 +91,14 @@ export async function prepareInstalledPackage(input: z.infer<typeof installedPac
   );
   assert.equal(await hashFile(input.tarball), input.candidate.sha256, "Package tarball changed");
   const installRoot = await fs.realpath(input.installRoot);
-  const packageRoot = path.join(installRoot, "node_modules", "aurotrone");
-  const entry = path.join(packageRoot, "aurotrone.mjs");
+  const packageRoot = path.join(installRoot, "node_modules", "max");
+  const entry = path.join(packageRoot, "max.mjs");
   const buildInfo = JSON.parse(
     await fs.readFile(path.join(packageRoot, "dist", "build-info.json"), "utf8"),
   );
   const packageJson = JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8"));
   assert.equal(buildInfo.commit, input.sourceSha, "Installed package source changed");
-  assert.equal(packageJson.name, "aurotrone");
+  assert.equal(packageJson.name, "max");
   assert.equal(packageJson.version, input.candidate.version);
   for (const marker of [
     PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH,
@@ -144,15 +144,15 @@ async function readDependencyLock(target: PreparedPackage) {
     .passthrough()
     .parse(JSON.parse(bytes.toString("utf8")));
   const root = z
-    .object({ dependencies: z.object({ aurotrone: z.string() }).passthrough() })
+    .object({ dependencies: z.object({ max: z.string() }).passthrough() })
     .passthrough()
     .parse(lock.packages[""]);
-  const aurotrone = z
+  const max = z
     .object({ version: z.string(), resolved: z.string(), integrity: z.string() })
     .passthrough()
-    .parse(lock.packages["node_modules/aurotrone"]);
-  assert.equal(aurotrone.version, target.input.candidate.version);
-  for (const reference of [root.dependencies.aurotrone, aurotrone.resolved]) {
+    .parse(lock.packages["node_modules/max"]);
+  assert.equal(max.version, target.input.candidate.version);
+  for (const reference of [root.dependencies.max, max.resolved]) {
     assert.ok(
       reference.startsWith("file:"),
       "Expected the installed package's local tarball reference",
@@ -163,14 +163,14 @@ async function readDependencyLock(target: PreparedPackage) {
     );
   }
   assert.equal(
-    aurotrone.integrity,
+    max.integrity,
     `sha512-${Buffer.from(await hashFile(target.input.tarball, "sha512"), "hex").toString("base64")}`,
     "Installed package lock integrity differs from the verified tarball",
   );
   const verifiedPackageIdentity = {
-    rootReference: root.dependencies.aurotrone,
-    resolved: aurotrone.resolved,
-    integrity: aurotrone.integrity,
+    rootReference: root.dependencies.max,
+    resolved: max.resolved,
+    integrity: max.integrity,
   };
   return {
     sha256: createHash("sha256").update(bytes).digest("hex"),
@@ -181,10 +181,10 @@ async function readDependencyLock(target: PreparedPackage) {
         ...lock.packages,
         "": {
           ...root,
-          dependencies: { ...root.dependencies, aurotrone: "<verified-package-tarball>" },
+          dependencies: { ...root.dependencies, max: "<verified-package-tarball>" },
         },
-        "node_modules/aurotrone": {
-          ...aurotrone,
+        "node_modules/max": {
+          ...max,
           resolved: "<verified-package-tarball>",
           integrity: "<verified-package-integrity>",
         },

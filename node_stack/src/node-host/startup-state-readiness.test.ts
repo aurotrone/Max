@@ -19,9 +19,9 @@ import { readExecApprovalsConfigRow as approvals } from "../infra/exec-approvals
 import { loadExecApprovalsReadOnly } from "../infra/exec-approvals-store.js";
 import { readStartupMigrationWarning } from "../infra/state-migrations.messages.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { withExistingMaxStateSchema } from "../state/max-state-db-schema-policy.js";
+import * as stateDb from "../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 
 const fixture = vi.hoisted(() => ({
@@ -62,14 +62,14 @@ const run = entrypoints[0]!.run;
 describe("node-host state readiness", () => {
   const tempDirs = useStateDatabaseTempDirs();
   afterEach(async () => {
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
     resetExecApprovalsMigrationGateForTest();
     vi.unstubAllEnvs();
   });
 
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
-  const databasePath = () => path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = () => path.join(stateDir, "state", "max.sqlite");
   const identity = () => identityStore.loadDeviceIdentityIfPresent({ env });
   const expectAdmission = (start = run) => expect(start()).rejects.toBe(fixture.admitted);
   const expectUnprepared = () => {
@@ -82,9 +82,9 @@ describe("node-host state readiness", () => {
     fixture.prepare.mockRejectedValue(fixture.admitted);
     fixture.initializeSqlite.mockReset().mockResolvedValue();
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    stateDir = fs.realpathSync(tempDirs.make("aurotrone-node-readiness-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    stateDir = fs.realpathSync(tempDirs.make("max-node-readiness-"));
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
   });
 
   function writeSource(relativePath: string, contents: unknown) {
@@ -185,7 +185,7 @@ describe("node-host state readiness", () => {
       } else {
         expect(fs.readFileSync(sourcePath, "utf8")).toBe(raw);
       }
-      const { db } = stateDb.openAurotroneStateDatabase({ env });
+      const { db } = stateDb.openMaxStateDatabase({ env });
       expect(fixture.prepare).toHaveBeenCalledOnce();
       if (auth) {
         expect(
@@ -205,9 +205,9 @@ describe("node-host state readiness", () => {
     "admits %s state without replacing its authority",
     async (mode) => {
       if (mode === "managed") {
-        stateDb.openAurotroneStateDatabase({ env });
-        await stateDb.closeAurotroneStateDatabaseAsync();
-        await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
+        stateDb.openMaxStateDatabase({ env });
+        await stateDb.closeMaxStateDatabaseAsync();
+        await expect(withExistingMaxStateSchema({ path: databasePath() }, run)).rejects.toBe(
           fixture.admitted,
         );
       } else if (mode === "canonical") {
@@ -225,12 +225,12 @@ describe("node-host state readiness", () => {
   );
 
   async function admitManagedNode() {
-    stateDb.openAurotroneStateDatabase({ env });
-    await stateDb.closeAurotroneStateDatabaseAsync();
-    await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
+    stateDb.openMaxStateDatabase({ env });
+    await stateDb.closeMaxStateDatabaseAsync();
+    await expect(withExistingMaxStateSchema({ path: databasePath() }, run)).rejects.toBe(
       fixture.admitted,
     );
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
   }
 
   it("names the owner's Doctor repair when a managed node finds stale credential state", async () => {
@@ -238,9 +238,9 @@ describe("node-host state readiness", () => {
     fs.copyFileSync(databasePath(), `${databasePath()}.restored`);
     fs.renameSync(`${databasePath()}.restored`, databasePath());
     vi.clearAllMocks();
-    const starting = withExistingAurotroneStateSchema({ path: databasePath() }, run);
+    const starting = withExistingMaxStateSchema({ path: databasePath() }, run);
     await expect(starting).rejects.toThrow(ClientCredentialMigrationRequiredError);
-    await expect(starting).rejects.toThrow(/run aurotrone doctor --fix with that installation/u);
+    await expect(starting).rejects.toThrow(/run max doctor --fix with that installation/u);
     expectUnprepared();
   });
 
@@ -257,7 +257,7 @@ describe("node-host state readiness", () => {
     vi.clearAllMocks();
     fixture.prepare.mockRejectedValue(fixture.admitted);
     const warn = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
+    await expect(withExistingMaxStateSchema({ path: databasePath() }, run)).rejects.toBe(
       fixture.admitted,
     );
     expect(warn).toHaveBeenCalledWith(
@@ -293,15 +293,15 @@ describe("node-host state readiness", () => {
       publicKeyPem: nativeIdentity.publicKeyPem,
       privateKeyPem: nativeIdentity.privateKeyPem,
     });
-    const { db } = stateDb.openAurotroneStateDatabase({ env });
+    const { db } = stateDb.openMaxStateDatabase({ env });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(approvals(db)!.raw_json).toBe(nativePolicy);
   });
 
   it("refuses malformed selected Gateway state without replacing it", async () => {
-    const selectedPath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const selectedPath = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(selectedPath), { recursive: true });
     fs.writeFileSync(selectedPath, "synthetic selected Gateway state sentinel");
     await expect(run()).rejects.toThrow();

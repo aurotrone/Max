@@ -111,12 +111,12 @@ async function expectTwoLineTitleSpace(
       await page.addInitScript({ content: createControlUiMockSameOriginGatewayScript() });
       await page.addInitScript(
         ({ storage, gateway, theme: mode }) => {
-          localStorage.setItem(`aurotrone.control.currentGateway.v1:${gateway}`, gateway);
+          localStorage.setItem(`max.control.currentGateway.v1:${gateway}`, gateway);
           localStorage.setItem(
             storage,
             JSON.stringify({ navWidth: 320, sidebarAgentsMode: "chip", themeMode: mode }),
           );
-          localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "true");
+          localStorage.setItem("max:sidebar:sessions:show-preview", "true");
         },
         {
           storage: controlUiBundledSettingsStorageKey(browserSuite.server.baseUrl),
@@ -279,7 +279,7 @@ suite.define(() => {
           themeMode: "dark",
         });
         await page.addInitScript(() =>
-          localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "false"),
+          localStorage.setItem("max:sidebar:sessions:show-preview", "false"),
         );
         const gateway = await installMockGateway(page, {
           sessionKey: parentKey,
@@ -313,7 +313,7 @@ suite.define(() => {
         );
         await page.mouse.move(1010, 1350);
         await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             page.locator(".shell-nav"),
@@ -412,7 +412,7 @@ suite.define(() => {
         await page.addInitScript({ content: createControlUiMockSameOriginGatewayScript() });
         await page.addInitScript(
           ({ key, gatewayUrl, railShortcuts }) => {
-            localStorage.setItem(`aurotrone.control.currentGateway.v1:${gatewayUrl}`, gatewayUrl);
+            localStorage.setItem(`max.control.currentGateway.v1:${gatewayUrl}`, gatewayUrl);
             localStorage.setItem(key, JSON.stringify({ railShortcuts }));
           },
           {
@@ -507,7 +507,7 @@ suite.define(() => {
       const overflowGroups = Array.from({ length: 24 }, (_, index) => `Team ${index + 1}`);
       await suite.withPage(pageOptions(390, 650, pointer === "coarse"), async ({ page }) => {
         await page.addInitScript(() => {
-          localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "true");
+          localStorage.setItem("max:sidebar:sessions:show-preview", "true");
         });
         await installMockGateway(page, {
           methodResponses: {
@@ -592,12 +592,12 @@ suite.define(() => {
         await menuItem(page, "Pin session").waitFor();
         await menuItem(page, "Archive session").waitFor();
 
-        await noNestedMenus(page.locator("aurotrone-session-menu"));
+        await noNestedMenus(page.locator("max-session-menu"));
         await page.getByRole("menuitem", { name: "Move to group" }).click();
         const back = page.getByRole("menuitem", { name: "Back" });
         await back.waitFor({ state: "visible" });
         await page.getByRole("menuitemradio", { name: "Operations" }).waitFor({ state: "visible" });
-        await noNestedMenus(page.locator("aurotrone-session-menu"));
+        await noNestedMenus(page.locator("max-session-menu"));
         const menuBox = await box(menu);
         expectHorizontalBounds(menuBox, { x: 8, width: 374 });
         expectVerticalBounds(menuBox, { y: 8, height: 634 });

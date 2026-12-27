@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { materializeRuntimeConfig } from "./materialize.js";
 
@@ -11,23 +11,23 @@ describe("materializeRuntimeConfig path normalization", () => {
         worktreeRoot: "~/worktrees",
         tools: { exec: { pathPrepend: ["~/bin"] } },
         plugins: { load: { paths: ["~/plugins/a"] } },
-        logging: { file: "~/.aurotrone/logs/aurotrone.log" },
+        logging: { file: "~/.max/logs/max.log" },
         hooks: {
-          path: "~/.aurotrone/hooks.json5",
+          path: "~/.max/hooks.json5",
           transformsDir: "~/hooks-xform",
         },
         channels: {
           telegram: {
             accounts: {
               personal: {
-                tokenFile: "~/.aurotrone/telegram.token",
+                tokenFile: "~/.max/telegram.token",
               },
             },
           },
           whatsapp: {
             accounts: {
               personal: {
-                authDir: "~/.aurotrone/credentials/wa-personal",
+                authDir: "~/.max/credentials/wa-personal",
               },
             },
           },
@@ -40,7 +40,7 @@ describe("materializeRuntimeConfig path normalization", () => {
           entries: {
             main: {
               workspace: "~/ws-agent",
-              agentDir: "~/.aurotrone/agents/main",
+              agentDir: "~/.max/agents/main",
               identity: {
                 name: "~not-a-path",
               },
@@ -52,15 +52,15 @@ describe("materializeRuntimeConfig path normalization", () => {
 
       expect(cfg.worktreeRoot).toBe(path.join(home, "worktrees"));
       expect(cfg.plugins?.load?.paths?.[0]).toBe(path.join(home, "plugins", "a"));
-      expect(cfg.logging?.file).toBe(path.join(home, ".aurotrone", "logs", "aurotrone.log"));
-      expect(cfg.hooks?.path).toBe(path.join(home, ".aurotrone", "hooks.json5"));
+      expect(cfg.logging?.file).toBe(path.join(home, ".max", "logs", "max.log"));
+      expect(cfg.hooks?.path).toBe(path.join(home, ".max", "hooks.json5"));
       expect(cfg.hooks?.transformsDir).toBe(path.join(home, "hooks-xform"));
       expect(cfg.tools?.exec?.pathPrepend?.[0]).toBe(path.join(home, "bin"));
       expect(cfg.channels?.telegram?.accounts?.personal?.tokenFile).toBe(
-        path.join(home, ".aurotrone", "telegram.token"),
+        path.join(home, ".max", "telegram.token"),
       );
       expect(cfg.channels?.whatsapp?.accounts?.personal?.authDir).toBe(
-        path.join(home, ".aurotrone", "credentials", "wa-personal"),
+        path.join(home, ".max", "credentials", "wa-personal"),
       );
       expect(cfg.channels?.imessage?.accounts?.personal?.dbPath).toBe(
         path.join(home, "Library", "Messages", "chat.db"),
@@ -68,7 +68,7 @@ describe("materializeRuntimeConfig path normalization", () => {
       expect(cfg.agents?.defaults?.workspace).toBe(path.join(home, "ws-default"));
       expect(cfg.agents?.entries?.main?.workspace).toBe(path.join(home, "ws-agent"));
       expect(cfg.agents?.entries?.main?.agentDir).toBe(
-        path.join(home, ".aurotrone", "agents", "main"),
+        path.join(home, ".max", "agents", "main"),
       );
       expect(cfg.agents?.entries?.main?.sandbox?.workspaceRoot).toBe(
         path.join(home, "sandbox-root"),

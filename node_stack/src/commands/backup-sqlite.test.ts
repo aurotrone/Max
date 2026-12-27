@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deriveDeliveryQueueRetentionColumns } from "../infra/delivery-queue-retention-columns.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   backupSqliteCreateCommand,
   backupSqliteListCommand,
@@ -33,11 +33,11 @@ vi.mock("../config/config.js", async (importOriginal) => {
   };
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-backup-sqlite-",
+  state = await createMaxTestState({
+    prefix: "max-backup-sqlite-",
     layout: "state-only",
   });
   configMocks.getRuntimeConfig.mockReset().mockReturnValue({
@@ -56,15 +56,15 @@ function createGlobalDatabase(databasePath: string): void {
     database.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA wal_autocheckpoint = 0;
-      ${AUROTRONE_STATE_SCHEMA_SQL}
-      PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
+      ${MAX_STATE_SCHEMA_SQL}
+      PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
       CREATE TABLE durable_entries (id INTEGER PRIMARY KEY, value TEXT NOT NULL);
     `);
     database
       .prepare(
         "INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, app_version, created_at, updated_at) VALUES ('primary', 'global', ?, NULL, NULL, 1, 1)",
       )
-      .run(AUROTRONE_STATE_SCHEMA_VERSION);
+      .run(MAX_STATE_SCHEMA_VERSION);
     const entryJson = '{"payload":"do-not-restore"}';
     database
       .prepare(
@@ -97,8 +97,8 @@ describe("SQLite backup commands", () => {
       const tempDir = state.root;
       const repositoryPath = path.join(tempDir, "snapshots");
       const scratchPath = path.join(tempDir, "scratch");
-      const restorePath = path.join(tempDir, "restore", "aurotrone.sqlite");
-      const databasePath = resolveAurotroneStateSqlitePath();
+      const restorePath = path.join(tempDir, "restore", "max.sqlite");
+      const databasePath = resolveMaxStateSqlitePath();
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       await fs.mkdir(scratchPath, { mode: 0o700 });
       await fs.chmod(scratchPath, 0o700);
@@ -112,8 +112,8 @@ describe("SQLite backup commands", () => {
       });
       expect(created.manifest.database).toMatchObject({
         role: "global",
-        basename: "aurotrone.sqlite",
-        userVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+        basename: "max.sqlite",
+        userVersion: MAX_STATE_SCHEMA_VERSION,
       });
       expect(JSON.parse(String(runtime.log.mock.calls[0]?.[0]))).toEqual(created);
 
@@ -171,7 +171,7 @@ describe("SQLite backup commands", () => {
     const snapshotPath = path.join(repositoryPath, "missing-snapshot");
     const restorePath = state.path("restored.sqlite");
     const runtime = createRuntime();
-    const missingRepositoryMessage = `SQLite snapshot repository does not exist: ${repositoryPath}. Check the snapshot path or create a snapshot with \`aurotrone backup sqlite create\`.`;
+    const missingRepositoryMessage = `SQLite snapshot repository does not exist: ${repositoryPath}. Check the snapshot path or create a snapshot with \`max backup sqlite create\`.`;
 
     await expect(backupSqliteVerifyCommand(runtime, snapshotPath, {})).rejects.toThrow(
       missingRepositoryMessage,
@@ -181,7 +181,7 @@ describe("SQLite backup commands", () => {
     ).rejects.toThrow(missingRepositoryMessage);
 
     await fs.mkdir(repositoryPath, { mode: 0o700 });
-    const missingSnapshotMessage = `SQLite snapshot does not exist: ${snapshotPath}. Run \`aurotrone backup sqlite list --repository ${repositoryPath}\` to inspect available snapshots.`;
+    const missingSnapshotMessage = `SQLite snapshot does not exist: ${snapshotPath}. Run \`max backup sqlite list --repository ${repositoryPath}\` to inspect available snapshots.`;
     await expect(backupSqliteVerifyCommand(runtime, snapshotPath, {})).rejects.toThrow(
       missingSnapshotMessage,
     );
@@ -206,7 +206,7 @@ describe("SQLite backup commands", () => {
       await expect(
         backupSqliteListCommand(runtime, { repository: repositoryPath, json: true }),
       ).rejects.toThrow(
-        `Git backup repository is not a SQLite snapshot repository: ${repositoryPath}. Use \`aurotrone backup git log --repository <path>\` instead.`,
+        `Git backup repository is not a SQLite snapshot repository: ${repositoryPath}. Use \`max backup git log --repository <path>\` instead.`,
       );
     },
   );
@@ -220,7 +220,7 @@ describe("SQLite backup commands", () => {
     ],
     [
       { agent: "nope-agent" },
-      'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+      'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
       "Error",
     ],
     [{ agent: "   " }, "--agent must not be blank", "ExpectedCliError"],
@@ -232,7 +232,7 @@ describe("SQLite backup commands", () => {
 
   it("does not claim completion when a corrupt database also rejects outcome recording", async () => {
     const repositoryPath = state.path("snapshots");
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     await fs.writeFile(databasePath, Buffer.alloc(32));
     const runtime = createRuntime();
@@ -247,7 +247,7 @@ describe("SQLite backup commands", () => {
     });
 
     expect(runtime.error).toHaveBeenCalledExactlyOnceWith(
-      `Warning: the backup outcome could not be recorded: Cannot admit backup.recordOutcome for backup outcome ledger in state root ${path.dirname(path.dirname(databasePath))}: failed to acquire gateway state ownership | file is not a database | ERR_SQLITE_ERROR. No local mutation was attempted. Inspect aurotrone gateway status. Update the Gateway or fix authentication and retry. To run offline, stop the Gateway through its service owner, wait for ownership to release, then rerun this exact command. | ERR_SQLITE_ERROR`,
+      `Warning: the backup outcome could not be recorded: Cannot admit backup.recordOutcome for backup outcome ledger in state root ${path.dirname(path.dirname(databasePath))}: failed to acquire gateway state ownership | file is not a database | ERR_SQLITE_ERROR. No local mutation was attempted. Inspect max gateway status. Update the Gateway or fix authentication and retry. To run offline, stop the Gateway through its service owner, wait for ownership to release, then rerun this exact command. | ERR_SQLITE_ERROR`,
     );
     await expect(fs.readdir(repositoryPath)).resolves.toEqual([]);
   });

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { writeTextAtomic } from "@aurotrone/fs-safe/atomic";
+import { writeTextAtomic } from "@max/fs-safe/atomic";
 import type {
   SessionGitHubActionParams,
   SessionGitHubPullRequestInspectResult,
@@ -190,7 +190,7 @@ export async function prepareWorkspacePullRequest(
         "for-each-ref",
         "--count=1",
         "--format=%(objectname)",
-        "refs/aurotrone/fetched/",
+        "refs/max/fetched/",
         "refs/remotes/",
       ],
       { env: { GIT_NO_LAZY_FETCH: "1", GIT_ALLOW_PROTOCOL: "" } },
@@ -478,7 +478,7 @@ async function applyTree(
     assertCurrent: () => {},
     workerAuthority: state.workerAuthority,
   });
-  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-pr-workspace-"));
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "max-pr-workspace-"));
   try {
     const baseline = await state.baselineDocument();
     const current = await prepareWorkspaceBaseRefresh({
@@ -653,7 +653,7 @@ async function installReviewBase(
     }
     stage = !installed;
   }
-  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-review-base-"));
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "max-review-base-"));
   try {
     const pack = await withWorktreeGitConfig(owner.worktree.path, true, { signal }, (git) =>
       git.withContentEnvironment((baseEnv) =>
@@ -709,7 +709,7 @@ git status --porcelain=v2 -z --untracked-files=all
 const READ_REVIEW_BASE =
   SANDBOX_GIT +
   String.raw`
-git rev-parse --verify --quiet refs/aurotrone/review-base || :
+git rev-parse --verify --quiet refs/max/review-base || :
 `;
 
 const IMPORT_REVIEW_BASE =
@@ -727,11 +727,11 @@ done
 # A retry treats an installed ref as finished staging, so drop it until staging succeeds;
 # without it the retry restages.
 if test "$3" != preserve; then
-  git update-ref -d refs/aurotrone/review-base
+  git update-ref -d refs/max/review-base
   filters=$(git config --name-only --get-regexp '^filter\..*\.(clean|smudge|process|required)$' || test "$?" = 1)
   set -- -c core.hooksPath=/dev/null -c core.fsmonitor=false
   for key in $filters; do set -- "$@" -c "$key="; done
   git "$@" add -A -- .
 fi
-git update-ref refs/aurotrone/review-base "$base"
+git update-ref refs/max/review-base "$base"
 `;

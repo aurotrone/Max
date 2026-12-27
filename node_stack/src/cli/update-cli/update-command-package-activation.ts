@@ -30,7 +30,7 @@ export function assertUpdatePackageActivationAdmission(
         steps: [
           {
             name: "update-recovery-pending",
-            command: "aurotrone update",
+            command: "max update",
             cwd: root,
             durationMs: 0,
             exitCode: 1,

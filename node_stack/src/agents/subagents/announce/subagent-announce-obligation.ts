@@ -1,13 +1,13 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { isGatewayRestartUnavailableError } from "../../../../packages/gateway-protocol/src/restart-unavailable.js";
 import { completionRequiresMessageToolDelivery } from "../../../auto-reply/reply/completion-delivery-policy.js";
 import { matchesPersistedClientRunId } from "../../../config/sessions/terminal-status.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PreparedSessionRun } from "../../../gateway/in-process-session-run.js";
 import { sourceDeliveryTargetsMatch } from "../../../infra/outbound/source-delivery-plan.js";
 import { deriveSessionChatTypeFromKey } from "../../../sessions/session-chat-type-shared.js";
@@ -373,7 +373,7 @@ function buildRequesterCompletionDeliveryResult(
 export function planDirectAnnounceDelivery(
   params: SubagentAnnounceDirectParams,
   facts: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sourceToolId: string;
     canonicalRequesterSessionKey: string;
     requesterEntry: SessionEntry | undefined;

@@ -2,21 +2,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: run,
 }));
 import { registerOpenShellWorkerCli } from "./worker-cli.js";
 import { createWorkerFixture } from "./worker.test-support.js";
 
 const worker = createWorkerFixture();
-function config(agentWorkspace?: { agentId: string; remoteRoot: string }): AurotroneConfig {
+function config(agentWorkspace?: { agentId: string; remoteRoot: string }): MaxConfig {
   const pluginConfig = {
     gateway: "container",
     workspace: "workers",
@@ -26,25 +26,25 @@ function config(agentWorkspace?: { agentId: string; remoteRoot: string }): Aurot
   };
   return { plugins: { entries: { openshell: { enabled: true, config: pluginConfig } } } };
 }
-function invoke(cfg: AurotroneConfig, ...args: string[]) {
+function invoke(cfg: MaxConfig, ...args: string[]) {
   const program = new Command().exitOverride();
   registerOpenShellWorkerCli(program, cfg);
-  return program.parseAsync(["node", "aurotrone", "openshell", "worker", ...args]);
+  return program.parseAsync(["node", "max", "openshell", "worker", ...args]);
 }
 const deviceId = "a".repeat(64);
 const sandboxArgv = ["openshell", "--gateway", "container", "--workspace", "workers", "sandbox"];
-function configure(cfg: AurotroneConfig, ...args: string[]) {
+function configure(cfg: MaxConfig, ...args: string[]) {
   return invoke(cfg, "configure", "native-worker", "--worker-profile", "native", ...args);
 }
 const readConfig = async (file: string) => JSON.parse(await fs.readFile(file, "utf8"));
-function setFileTransfer(cfg: AurotroneConfig, settings: Record<string, unknown>) {
+function setFileTransfer(cfg: MaxConfig, settings: Record<string, unknown>) {
   cfg.plugins!.entries!["file-transfer"] = { enabled: true, config: settings };
 }
 function withConfigHome(fn: (home: string, configPath: string) => Promise<void>) {
-  return withTempHome((home) => fn(home, path.join(home, ".aurotrone", "aurotrone.json")), {
+  return withTempHome((home) => fn(home, path.join(home, ".max", "max.json")), {
     env: {
-      AUROTRONE_CONFIG_PATH: (home) => path.join(home, ".aurotrone", "aurotrone.json"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../", import.meta.url)),
+      MAX_CONFIG_PATH: (home) => path.join(home, ".max", "max.json"),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../", import.meta.url)),
     },
   });
 }
@@ -57,7 +57,7 @@ afterEach(() => {
 describe("OpenShell standalone worker CLI", () => {
   it("binds the selected agent to a prepared canonical node workspace without widening command grants", async () => {
     await withConfigHome(async (home, configPath) => {
-      const source: AurotroneConfig = {
+      const source: MaxConfig = {
         ...config({ agentId: "main", remoteRoot: "/agent/canonical" }),
         agents: { entries: { main: { workspace: path.join(home, "gateway-workspace") } } },
         gateway: {
@@ -97,7 +97,7 @@ describe("OpenShell standalone worker CLI", () => {
           (await readConfig(configPath)).plugins.entries["file-transfer"].config.nodes,
         ).toEqual({ [selector]: existingPolicy });
       }
-      const restrictions: Array<[(cfg: AurotroneConfig) => void, RegExp]> = [
+      const restrictions: Array<[(cfg: MaxConfig) => void, RegExp]> = [
         [
           (cfg) => Object.assign(cfg.plugins!.entries!, { "file-transfer": { enabled: false } }),
           /existing plugin restriction/,
@@ -160,7 +160,7 @@ describe("OpenShell standalone worker CLI", () => {
       ..."create --name native-worker --from worker-image --detach --no-auto-providers --annotation".split(
         " ",
       ),
-      expect.stringMatching(/^aurotrone\.ai\/creation-source=v1:[a-f0-9]{64}$/),
+      expect.stringMatching(/^max\.ai\/creation-source=v1:[a-f0-9]{64}$/),
       ..."--provider broker -- sleep infinity".split(" "),
     ]);
     await expect(invoke({}, "create", "native-worker")).rejects.toThrow("at least one existing");

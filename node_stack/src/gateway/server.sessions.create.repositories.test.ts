@@ -5,9 +5,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { appendTranscriptMessage, loadSessionEntry } from "../config/sessions/session-accessor.js";
 import * as gitWorker from "../infra/git-worker.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { loadTestSessionPullRequests as loadControlUiSessionPullRequests } from "./control-ui-session-prs.test-support.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
@@ -32,17 +32,17 @@ afterEach(async () => {
   await disposeSessionReadContexts();
   projectCloneMocks.materialize.mockReset();
   dispatchInboundMessageMock.mockReset();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = undefined;
   vi.unstubAllGlobals();
 });
 
 test("sessions.create retains a cloud repository across replay without creating a Gateway checkout", async () => {
-  const root = tempDirs.make("aurotrone-session-cloud-repository-");
+  const root = tempDirs.make("max-session-cloud-repository-");
   const workspace = path.join(root, "must-not-be-created");
   testState.agentConfig = { workspace };
   const { storePath } = await createSessionStoreDir();
-  const repository = { url: "git@github.com:Aurotrone/Aurotrone.git", ref: "release/next" };
+  const repository = { url: "git@github.com:Max/Max.git", ref: "release/next" };
   const created = await directSessionReq<{
     key: string;
     entry: { repositoryWorkspaceId: string };
@@ -65,8 +65,8 @@ test("sessions.create retains a cloud repository across replay without creating 
     expect(saved).not.toHaveProperty(field);
   }
   await disposeSessionReadContexts();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   const replayOptions = { ...controlUiClient, context: {} };
   const replay = await directSessionReq<{ entry: { repositoryWorkspaceId: string } }>(
     "sessions.create",
@@ -86,9 +86,9 @@ test("sessions.create retains a cloud repository across replay without creating 
   expect(listed.payload?.sessions.find((row) => row.key === key)).toMatchObject({
     repositoryWorkspaceId: entry.repositoryWorkspaceId,
     repository: {
-      url: "https://github.com/aurotrone/aurotrone.git",
+      url: "https://github.com/max/Max.git",
       ref: "release/next",
-      branch: expect.stringMatching(/^aurotrone\//u),
+      branch: expect.stringMatching(/^max\//u),
     },
   });
   const gitRead = vi
@@ -103,8 +103,8 @@ test("sessions.create retains a cloud repository across replay without creating 
       if (operation.type === "checkout.context") {
         return {
           root: operation.input.root,
-          owner: "aurotrone",
-          repo: "aurotrone",
+          owner: "max",
+          repo: "max",
           branch: "previous-local-branch",
           defaultBranch: "main",
         };
@@ -117,9 +117,9 @@ test("sessions.create retains a cloud repository across replay without creating 
   onTestFinished(() => gitRead.mockRestore());
   await withEnvAsync(
     {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
     },
     async () => {
       const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => Response.json([]));
@@ -135,9 +135,9 @@ test("sessions.create retains a cloud repository across replay without creating 
         cacheSignal: cacheLifetime.signal,
       });
       expect(preview.branch, JSON.stringify(preview)).toMatchObject({
-        owner: "aurotrone",
-        repo: "aurotrone",
-        branch: `aurotrone/${entry.repositoryWorkspaceId}`,
+        owner: "max",
+        repo: "max",
+        branch: `max/${entry.repositoryWorkspaceId}`,
       });
       expect(gitRead).not.toHaveBeenCalled();
       expect(fetchImpl).toHaveBeenCalled();
@@ -166,7 +166,7 @@ test("repository branches preserve their prefix on replay and use the current pr
   const { getRuntimeConfig } = await getGatewayConfigModule();
   let config = { ...getRuntimeConfig(), repositoryBranchPrefix: "auroson" };
   const options = { ...controlUiClient, context: { getRuntimeConfig: () => config } };
-  const repository = { url: "https://github.com/aurotrone/aurotrone.git", ref: "main" };
+  const repository = { url: "https://github.com/max/Max.git", ref: "main" };
   const created = await directSessionReq<{
     key: string;
     entry: { sessionId: string; repositoryWorkspaceId: string };
@@ -210,7 +210,7 @@ test("repository branches preserve their prefix on replay and use the current pr
 test.each([
   { repository: { url: "file:///tmp/repository" } },
   {
-    repository: { url: "https://github.com/aurotrone/aurotrone.git", ref: "--upload-pack=anything" },
+    repository: { url: "https://github.com/max/Max.git", ref: "--upload-pack=anything" },
   },
   { worktree: true },
   { message: "Start before dispatch" },
@@ -222,7 +222,7 @@ test.each([
       "sessions.create",
       {
         agentId: "main",
-        repository: { url: "https://github.com/aurotrone/aurotrone.git" },
+        repository: { url: "https://github.com/max/Max.git" },
         ...options,
       },
       controlUiClient,

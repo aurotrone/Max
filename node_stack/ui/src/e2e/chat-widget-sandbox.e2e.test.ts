@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import type { FrameLocator, Route } from "playwright";
 import { expect, it } from "vitest";
 import { buildWidgetDocument } from "../../../src/canvas/wrap.js";
@@ -34,9 +34,9 @@ const suite = createControlUiE2eSuite({
 });
 const sessionKey = "agent:main:widget-sandbox-proof";
 const documentId = "widget-sandbox-proof";
-const documentPath = `/__aurotrone__/canvas/documents/${documentId}/index.html`;
+const documentPath = `/__max__/canvas/documents/${documentId}/index.html`;
 const widgetName = `canvas-${documentId}`;
-const boardPath = `/__aurotrone__/board/${encodeURIComponent(sessionKey)}/${widgetName}/index.html`;
+const boardPath = `/__max__/board/${encodeURIComponent(sessionKey)}/${widgetName}/index.html`;
 const sourceAuthorization = "Bearer synthetic-widget-source-credential";
 
 function widgetDocument(): string {
@@ -64,14 +64,14 @@ function widgetDocument(): string {
     </script>
     <script>
       function open(){const extra=document.querySelector('#extra');extra.hidden=!extra.hidden;}
-      document.querySelector('#refresh').onclick=()=>window.aurotrone.prompt.send('Refresh the synthetic dashboard');
+      document.querySelector('#refresh').onclick=()=>window.max.prompt.send('Refresh the synthetic dashboard');
       document.querySelector('#details').onclick=open;
-      document.querySelector('#data').onclick=async()=>{try{await window.aurotrone.data.read('private-dashboard');
+      document.querySelector('#data').onclick=async()=>{try{await window.max.data.read('private-dashboard');
         document.querySelector('#result').textContent='Unexpected data access';}
         catch{document.querySelector('#result').textContent='Dashboard data is unavailable in chat';}};
-      document.querySelector('#record').onclick=async()=>{await window.aurotrone.state.emit({clicked:true});
+      document.querySelector('#record').onclick=async()=>{await window.max.state.emit({clicked:true});
         document.querySelector('#result').textContent='State recorded';};
-      document.querySelector('#query').onclick=async()=>{const data=await window.aurotrone.data.query('main-ci');
+      document.querySelector('#query').onclick=async()=>{const data=await window.max.data.query('main-ci');
         document.querySelector('#result').textContent='Approved query returned '+data.workflow_runs.length+' run';};
     </script>`,
   );
@@ -309,7 +309,7 @@ suite.define(() => {
                     const receive = (event: MessageEvent<{ type?: string; height?: unknown }>) => {
                       if (
                         event.source !== frame.contentWindow ||
-                        event.data?.type !== "aurotrone:widget-size" ||
+                        event.data?.type !== "max:widget-size" ||
                         typeof event.data.height !== "number"
                       ) {
                         return;
@@ -319,7 +319,7 @@ suite.define(() => {
                     };
                     window.addEventListener("message", receive);
                     frame.contentWindow!.postMessage(
-                      { type: "aurotrone:widget-chat-host", measure: true },
+                      { type: "max:widget-chat-host", measure: true },
                       new URL(frame.src).origin,
                     );
                   }),
@@ -440,12 +440,12 @@ suite.define(() => {
             route.fulfill({
               contentType: "text/html",
               body: `<!doctype html><input aria-label="Saved dashboard note">
-                <button onclick="parent.postMessage({type:'aurotrone:widget-command-palette',
+                <button onclick="parent.postMessage({type:'max:widget-command-palette',
                   nonce:window.shortcutNonce||window.scrollNonce},'*');
                   parent.postMessage({type:'fixture-shortcut-attempted'},'*');">Attempt shortcut</button>
                 <script>window.addEventListener('message',event=>{
-                  if(event.data?.type==='aurotrone:widget-board-host')window.scrollNonce=event.data.nonce;
-                  if(event.data?.type==='aurotrone:widget-shortcut-host')window.shortcutNonce=event.data.nonce;
+                  if(event.data?.type==='max:widget-board-host')window.scrollNonce=event.data.nonce;
+                  if(event.data?.type==='max:widget-shortcut-host')window.shortcutNonce=event.data.nonce;
                 });</script>`,
             }),
           );

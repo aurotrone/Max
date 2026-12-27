@@ -11,11 +11,11 @@ import {
 } from "../cli/cli-process-child.test-helpers.js";
 import { writeExecApprovalsConfigRow } from "../infra/exec-approvals-sqlite.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { registerLegacyDriverTests } from "./doctor-config-preflight.legacy-driver.test-support.js";
 import {
@@ -29,18 +29,18 @@ const DOCTOR_CHILD_TIMEOUT_MS = 60_000;
 const approvalsSql = "SELECT raw_json FROM exec_approvals_config WHERE config_key = 'current'";
 
 function fixture(prefix: string) {
-  const root = fs.realpathSync(tempDirs.createTempDir(`aurotrone-doctor-${prefix}-`));
+  const root = fs.realpathSync(tempDirs.createTempDir(`max-doctor-${prefix}-`));
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   fs.mkdirSync(stateDir);
   fs.writeFileSync(configPath, "{}\n");
   const env = {
     PATH: process.env.PATH,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_SERVICE_REPAIR_POLICY: "external",
     NO_COLOR: "1",
     CI: "1",
   };
@@ -60,10 +60,10 @@ function runDoctor(root: string, env: NodeJS.ProcessEnv, extraArgs: string[] = [
 
 it("refuses missing deferral metadata with the 2026.9.2 row only in WAL", async () => {
   const { root, stateDir, configPath, env: childEnv } = fixture("update-wal");
-  const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath };
-  const shared = openAurotroneStateDatabase({ env }).path;
+  const env = { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath };
+  const shared = openMaxStateDatabase({ env }).path;
   createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, { env });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   const runtimeRoot = createBuiltRuntime(root, undefined, {
     copyDirectories: true,
     emptyExtensions: true,
@@ -80,8 +80,8 @@ it("refuses missing deferral metadata with the 2026.9.2 row only in WAL", async 
   writer.exec(`
           PRAGMA journal_mode = WAL;
           PRAGMA wal_autocheckpoint = 0;
-          PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
-          UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
+          PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1};
+          UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION - 1};
           DROP TABLE config_machine_state;
           DELETE FROM update_runs;
           PRAGMA wal_checkpoint(TRUNCATE);
@@ -108,14 +108,14 @@ it("refuses missing deferral metadata with the 2026.9.2 row only in WAL", async 
       maxBuffer: 1024 * 1024,
       env: {
         ...childEnv,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.3",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_COMPATIBILITY_HOST_VERSION: "2026.9.3",
       },
     }),
   );
   const output = `${result.stdout}\n${result.stderr}`;
   expect(result, output).toMatchObject({ signal: null, code: 1 });
-  expect(output).toContain("Doctor refused update-time schema repair driven by Aurotrone 2026.9.2");
+  expect(output).toContain("Doctor refused update-time schema repair driven by Max 2026.9.2");
   expect(files.map((file) => fs.readFileSync(file))).toEqual(before);
 }, 60_000);
 
@@ -125,7 +125,7 @@ it(
     const { root, stateDir, configPath, env } = fixture("unsupported-state");
     const workspaceDir = path.join(root, "workspace");
     const sourcePath = path.join(stateDir, "exec-approvals.json");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(workspaceDir);
     writeFixtureJsonSync(configPath, {
       agents: { ownership: "explicit", entries: { main: { workspace: workspaceDir } } },
@@ -134,7 +134,7 @@ it(
     });
     const legacy = JSON.stringify({ version: 1, defaults: { security: "full" }, agents: {} });
     fs.writeFileSync(sourcePath, legacy);
-    const seeded = openAurotroneStateDatabase({ env });
+    const seeded = openMaxStateDatabase({ env });
     try {
       const identity = resolveWorkspaceStateIdentity(workspaceDir);
       seeded.db
@@ -147,7 +147,7 @@ it(
         file: { version: 1, defaults: { security: "deny" }, agents: {} },
       });
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
     const result = await runDoctor(root, env);
     const output = `${result.stdout}\n${result.stderr}`;
@@ -157,9 +157,9 @@ it(
     expect(output).toContain(workspaceDir);
     expect(output).toContain(sourcePath);
     expect(text).toContain("unsupported workspace setup version 99");
-    expect(text).toContain("compatible Aurotrone build");
+    expect(text).toContain("compatible Max build");
     expect(text).toContain("reconcile this file");
-    expect(text).not.toMatch(/(?:aurotrone\s+)?doctor\s+--(?:fix|repair)/i);
+    expect(text).not.toMatch(/(?:max\s+)?doctor\s+--(?:fix|repair)/i);
     expect(output).not.toContain("Doctor complete.");
     expect(fs.readFileSync(sourcePath, "utf8")).toBe(legacy);
     using db = new DatabaseSync(databasePath, { readOnly: true });
@@ -185,7 +185,7 @@ it(
     const result = await runDoctor(root, env);
     const output = `${result.stdout}\n${result.stderr}`;
     expect(result, output).toMatchObject({ signal: null, code: 1 });
-    using db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+    using db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
       readOnly: true,
     });
     expect(db.prepare(approvalsSql).all()).toEqual([]);

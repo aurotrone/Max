@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, describe, expect, it } from "vitest";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
 import type { SessionActorTranscriptRow } from "./session-actor-bounded-history.js";
@@ -194,7 +194,7 @@ describe("actor transcript context replica", () => {
     const retained = advance(seed(undefined, hot, prepared, limits), appended);
     const rewritten = {
       ...event,
-      message: { ...event.message, __aurotrone: { steerTargetRunId: "x".repeat(512 * 1024) } },
+      message: { ...event.message, __max: { steerTargetRunId: "x".repeat(512 * 1024) } },
     };
     const postimage = structuredClone(appended.receipt.postimage);
     postimage.transcript.version.updatedAt = 3;

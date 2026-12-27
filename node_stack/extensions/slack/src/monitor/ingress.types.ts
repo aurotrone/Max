@@ -1,4 +1,4 @@
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
 
 export type SlackIngressTurnLifecycle = Omit<
   ChannelIngressMonitorLifecycle,

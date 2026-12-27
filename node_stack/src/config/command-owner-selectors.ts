@@ -1,6 +1,6 @@
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { normalizeAccountId, normalizeOptionalAccountId } from "../routing/account-id.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 function canonicalChannelId(value: string): string {
   return normalizeChatChannelId(value) ?? value.trim().toLowerCase();
@@ -41,7 +41,7 @@ export function resolveCommandOwnerEntryForAccount(
 }
 
 export function resolveCommandOwnerEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   accountId?: string | null;
 }): string[] {
@@ -52,7 +52,7 @@ export function resolveCommandOwnerEntries(params: {
 }
 
 export function collectAccountCommandOwnerWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   accountIds: readonly string[];
 }): string[] {

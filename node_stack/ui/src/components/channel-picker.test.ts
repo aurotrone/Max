@@ -29,7 +29,7 @@ describe("ChannelPicker", () => {
       { container },
     );
     await updatePickers(container);
-    await openPicker(container.querySelector("aurotrone-select-picker")!);
+    await openPicker(container.querySelector("max-select-picker")!);
 
     expect(
       container.querySelector('[role="option"][data-value="last"] .picker-select__leading'),
@@ -65,7 +65,7 @@ describe("ChannelPicker", () => {
     );
     await updatePickers(container);
 
-    const picker = container.querySelector<SelectPicker>("aurotrone-select-picker")!;
+    const picker = container.querySelector<SelectPicker>("max-select-picker")!;
     await openPicker(picker);
     expect(
       container

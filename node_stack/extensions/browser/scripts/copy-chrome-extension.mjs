@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 const pluginDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rootDir = path.resolve(pluginDir, "../..");
 
-const srcDir = process.env.AUROTRONE_CHROME_EXT_SRC_DIR ?? path.join(pluginDir, "chrome-extension");
+const srcDir = process.env.MAX_CHROME_EXT_SRC_DIR ?? path.join(pluginDir, "chrome-extension");
 const outDir =
-  process.env.AUROTRONE_CHROME_EXT_OUT_DIR ??
+  process.env.MAX_CHROME_EXT_OUT_DIR ??
   path.join(rootDir, "dist", "extensions", "browser", "chrome-extension");
 
 async function pathExists(target) {
@@ -23,8 +23,8 @@ async function pathExists(target) {
 async function main() {
   if (!(await pathExists(srcDir))) {
     if (
-      process.env.AUROTRONE_SPARSE_PROFILE ||
-      process.env.AUROTRONE_CHROME_EXT_SKIP_MISSING === "1"
+      process.env.MAX_SPARSE_PROFILE ||
+      process.env.MAX_CHROME_EXT_SKIP_MISSING === "1"
     ) {
       return;
     }

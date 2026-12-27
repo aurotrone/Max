@@ -1,9 +1,9 @@
-import type { AurotronePluginApi } from "../../../src/plugins/types.js";
+import type { MaxPluginApi } from "../../../src/plugins/types.js";
 import { loadBundledPluginFacade } from "../../../src/test-utils/bundled-plugin-public-surface.js";
 
 type BundledPluginEntryModule = {
   default: {
-    register(api: AurotronePluginApi): void;
+    register(api: MaxPluginApi): void;
   };
 };
 

@@ -15,7 +15,7 @@ import type { PluginModuleLoaderOwner } from "./plugin-instance.types.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
 
 const sources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginStateOperationModuleSources"),
+  Symbol.for("max.pluginStateOperationModuleSources"),
   () => new WeakMap<PluginModuleLoaderOwner, PluginStateOperationModuleSource>(),
 );
 

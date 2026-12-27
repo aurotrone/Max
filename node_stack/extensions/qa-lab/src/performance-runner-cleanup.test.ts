@@ -25,7 +25,7 @@ import { runQaPerformance } from "./performance-runner.js";
 let root: string;
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "qa-performance-cleanup-"));
-  vi.stubEnv("AUROTRONE_PERFORMANCE_TRANSPORT_JSON", "");
+  vi.stubEnv("MAX_PERFORMANCE_TRANSPORT_JSON", "");
   transport.create.mockReset().mockResolvedValue(undefined);
   owner.start.mockReset().mockRejectedValue(new Error("fixture startup failed"));
   owner.stop.mockReset().mockResolvedValue({ process: "confirmed-stopped", errors: [] });

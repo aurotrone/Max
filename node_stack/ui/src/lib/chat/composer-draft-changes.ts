@@ -31,6 +31,6 @@ export function subscribeDurableComposerDraftChanges(listener: () => void): () =
 
 export function notifyDurableComposerDraftChanges(): void {
   notifyListeners(durableComposerDraftChangeListeners, undefined, (error) =>
-    console.error("[aurotrone] durable composer draft listener failed", error),
+    console.error("[max] durable composer draft listener failed", error),
   );
 }

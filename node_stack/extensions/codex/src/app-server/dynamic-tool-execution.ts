@@ -4,13 +4,13 @@ import {
   normalizeQuestionTimeoutSeconds,
   resolveToolExecutionErrorKind,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   copyInternalToolResultState,
   readAutomationToolCreation,
   runWithAsyncWorkResources,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   addSafeTimeoutDelayGraceMs,
   addTimerTimeoutGraceMs,
@@ -18,8 +18,8 @@ import {
   floorPositiveFiniteNumber as readPositiveFiniteTimeoutMs,
   parseStrictNonNegativeInteger,
   MAX_TIMER_TIMEOUT_MS,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
 import {
   createFailedDynamicToolResponse,
   failedToolResult,
@@ -100,7 +100,7 @@ function formatDynamicToolTimeoutDetails(params: {
 
   if (tool !== "process" || !isJsonObject(params.call.arguments)) {
     return {
-      responseMessage: `Aurotrone dynamic tool call timed out after ${params.timeoutMs}ms while running tool ${tool}.`,
+      responseMessage: `Max dynamic tool call timed out after ${params.timeoutMs}ms while running tool ${tool}.`,
       consoleMessage: `codex dynamic tool timeout: tool=${tool} toolTimeoutMs=${params.timeoutMs}; per-tool-call watchdog, not session idle`,
       meta: baseMeta,
     };
@@ -123,7 +123,7 @@ function formatDynamicToolTimeoutDetails(params: {
       : " while waiting for the process tool";
 
   return {
-    responseMessage: `Aurotrone dynamic tool call timed out after ${params.timeoutMs}ms${responseTarget}. This is a tool RPC timeout, not a session idle timeout.`,
+    responseMessage: `Max dynamic tool call timed out after ${params.timeoutMs}ms${responseTarget}. This is a tool RPC timeout, not a session idle timeout.`,
     consoleMessage: `codex process tool timeout:${actionPart}${sessionPart} toolTimeoutMs=${params.timeoutMs}${requestedPart}; per-tool-call watchdog, not session idle${retryHint}`,
     meta: {
       ...baseMeta,
@@ -237,7 +237,7 @@ export async function handleDynamicToolCallWithTimeout(
       });
     };
     if (params.signal.aborted) {
-      const message = "Aurotrone dynamic tool call aborted before execution.";
+      const message = "Max dynamic tool call aborted before execution.";
       const terminalReason = resolveCodexToolAbortTerminalReason(params.signal);
       params.onFallbackSelected?.();
       notifyFailedToolResult(message, terminalReason);
@@ -257,7 +257,7 @@ export async function handleDynamicToolCallWithTimeout(
     let operationReleased = false;
     const cancellation = createDeferred<CodexDynamicToolRuntimeResponse>();
     const abortFromRun = () => {
-      const message = "Aurotrone dynamic tool call aborted.";
+      const message = "Max dynamic tool call aborted.";
       const terminalReason = resolveCodexToolAbortTerminalReason(params.signal);
       controller.abort(params.signal.reason ?? new Error(message));
       if (toolCallSettled) {
@@ -276,7 +276,7 @@ export async function handleDynamicToolCallWithTimeout(
       if (!controller.signal.aborted) {
         const stackTraceLimit = Error.stackTraceLimit;
         Error.stackTraceLimit = 0;
-        const reason = new Error("Aurotrone dynamic tool call finished.");
+        const reason = new Error("Max dynamic tool call finished.");
         Error.stackTraceLimit = stackTraceLimit;
         controller.abort(reason);
       }
@@ -329,7 +329,7 @@ export async function handleDynamicToolCallWithTimeout(
       const terminalReason = params.signal.aborted
         ? resolveCodexToolAbortTerminalReason(params.signal)
         : resolveToolExecutionErrorKind(error);
-      const message = formatToolExecutionErrorMessage(error, "Aurotrone dynamic tool call failed.");
+      const message = formatToolExecutionErrorMessage(error, "Max dynamic tool call failed.");
       notifyFailedToolResult(message, terminalReason);
       return finalizeTerminal(createFailedAfterPossibleDispatch(message, terminalReason));
     } finally {
@@ -349,7 +349,7 @@ function readDynamicToolResponseText(response: CodexDynamicToolCallResponse): st
     )
     .join("\n")
     .trim();
-  return text || "Aurotrone dynamic tool call failed.";
+  return text || "Max dynamic tool call failed.";
 }
 
 export function toCodexDynamicToolProtocolResponse(
@@ -420,12 +420,12 @@ export function resolveDynamicToolCallTimeoutMs(params: {
     );
   }
   if (
-    params.call.tool === "aurotrone" ||
+    params.call.tool === "max" ||
     params.call.tool === "ask_user" ||
     (params.call.tool === "secrets" && args?.action === "request")
   ) {
     try {
-      const timeoutSeconds = params.call.tool === "aurotrone" ? undefined : args?.timeoutSeconds;
+      const timeoutSeconds = params.call.tool === "max" ? undefined : args?.timeoutSeconds;
       return (
         normalizeQuestionTimeoutSeconds(timeoutSeconds) * 1_000 +
         CODEX_DYNAMIC_TOOL_TIMEOUT_SECONDS_GRACE_MS

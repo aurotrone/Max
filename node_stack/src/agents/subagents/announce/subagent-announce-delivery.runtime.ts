@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getRuntimeConfig } from "../../../config/config.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../../../config/legacy.default-agent-owner.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions.js";
@@ -14,7 +14,7 @@ import {
   withSessionEntriesFromStoreInWorker,
 } from "../../../config/sessions/session-entry-read-runtime.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
@@ -45,7 +45,7 @@ export function hasUsableSessionEntry(entry: unknown): entry is Record<string, u
 }
 
 export function tryResolveSubagentRequesterAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requesterSessionKey: string,
   explicitAgentId?: string,
 ): string | undefined {

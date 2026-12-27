@@ -199,7 +199,7 @@ export default configs.filter(config => Object.hasOwn(config.entry ?? {}, "index
       );
       expect(changedCacheGroups.size).toBe(1);
       const mixedGeneration = hashDist();
-      const cold = await runUnifiedWriter(command, root, { AUROTRONE_BUILD_CACHE: "0" });
+      const cold = await runUnifiedWriter(command, root, { MAX_BUILD_CACHE: "0" });
       expect(cold.status, cold.stdout + cold.stderr).toBe(0);
       expect(
         (cold.stdout + cold.stderr).match(/\[tsdown-build\] invocation \d\/1 finished/gu),
@@ -243,7 +243,7 @@ export default configs.filter(config => Object.hasOwn(config.entry ?? {}, "index
           ),
         );
       }
-      const env = { AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "fixture-a" };
+      const env = { MAX_BUNDLED_PLUGIN_BUILD_IDS: "fixture-a" };
       const initial = await runUnifiedWriter(command, root, env);
       expect(initial.status, initial.stdout + initial.stderr).toBe(0);
       expect(
@@ -262,7 +262,7 @@ export default configs.filter(config => Object.hasOwn(config.entry ?? {}, "index
       const cached = treeHashes(path.join(root, ".artifacts/build-all-cache"));
       const uncached = await runUnifiedWriter(command, root, {
         ...env,
-        AUROTRONE_BUILD_CACHE: "0",
+        MAX_BUILD_CACHE: "0",
         DECLARATION_TEST_DENY_CACHE_SNAPSHOT: "1",
       });
       expect(uncached.status, uncached.stdout + uncached.stderr).toBe(0);
@@ -294,7 +294,7 @@ selected.hooks = async hooks => {
         const failed = await runUnifiedWriter(
           command,
           root,
-          cacheDisabled ? { AUROTRONE_BUILD_CACHE: "0" } : {},
+          cacheDisabled ? { MAX_BUILD_CACHE: "0" } : {},
         );
         expect(failed.status, failed.stdout + failed.stderr).toBeGreaterThan(0);
         expect(failed.stdout + failed.stderr).toContain("invocation 1/1 finished");

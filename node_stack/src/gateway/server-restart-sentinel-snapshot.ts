@@ -34,7 +34,7 @@ export async function readRestartSentinelStartupSnapshot(params: {
     return null;
   }
   const env = params.context.workerContext.environment;
-  assertNoRetiredRestartSentinelFiles(env.AUROTRONE_STATE_DIR);
+  assertNoRetiredRestartSentinelFiles(env.MAX_STATE_DIR);
   let sentinel = await readRestartSentinel(env);
   if (params.shouldRun?.() === false) {
     return null;

@@ -17,7 +17,7 @@ import { getUserProfileListItem } from "../state/user-profile-list-item.test-sup
 import * as userProfileList from "../state/user-profile-list.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  ensureCanonicalUserProfileForMaxIdIdentity,
   linkCanonicalUserProfileEmail,
   mergeCanonicalUserProfiles,
   setCanonicalUserProfileRole,
@@ -44,7 +44,7 @@ import {
   resumePublicationFixture,
   startVisitorPublicationFixture as startVisitors,
 } from "./github-publication-requester.test-support.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
+import { setMaxIdTunnelPrincipalLookup } from "./max-id/tunnel-principal.js";
 import { GatewayOperatorAccessUnavailableError } from "./operator-access-policy.js";
 
 const mocks = githubPublicationTestMocks();
@@ -299,7 +299,7 @@ it("retains the winning repository request's bindings across concurrent alias-ad
   expect(f.externalWrites).toEqual([]);
 });
 
-afterEach(() => setAurotroneIdTunnelPrincipalLookup(undefined));
+afterEach(() => setMaxIdTunnelPrincipalLookup(undefined));
 
 it("publishes under the assigned profile role with a null grant despite the visitor default, including task handoff and restoration", async () => {
   const f = await memberFixture();
@@ -310,7 +310,7 @@ it("publishes under the assigned profile role with a null grant despite the visi
   expect(source.requester.snapshot.grant).toBeNull();
   expect(source.requester.assertCurrent).not.toThrow();
   const json = encodeGitHubPublicationRequester(source.requester.snapshot);
-  expect(JSON.parse(json).aurotroneIdPrincipal).toEqual(f.principal);
+  expect(JSON.parse(json).maxIdPrincipal).toEqual(f.principal);
   const historical = { ...f.guest.snapshot, authenticationSource: undefined };
   expect(matchesGitHubPublicationRequester(historical, source.requester.snapshot)).toBe(true);
   expect(matchesGitHubPublicationRequester(f.guest.snapshot, source.requester.snapshot)).toBe(
@@ -324,7 +324,7 @@ it("publishes under the assigned profile role with a null grant despite the visi
   expect(
     matchesGitHubPublicationRequester(source.requester.snapshot, {
       ...source.requester.snapshot,
-      aurotroneIdPrincipal: {
+      maxIdPrincipal: {
         ...f.principal,
         authority: { ...f.principal.authority, listedSeq: 2 },
       },
@@ -412,10 +412,10 @@ it("retains admitted historical null-grant authorization but refuses the next st
 });
 
 it.each([false, true])(
-  "preserves non-member visitor grants and exact snapshot bytes with Aurotrone ID enabled=%s",
+  "preserves non-member visitor grants and exact snapshot bytes with Max ID enabled=%s",
   async (enabled) => {
     const f = await createRequesterPolicyFixture();
-    f.config.gateway = { ...f.config.gateway, aurotroneId: { enabled } };
+    f.config.gateway = { ...f.config.gateway, maxId: { enabled } };
     await using visitors = await startVisitors(f);
     void visitors;
     const source = await captureGuest(f);
@@ -439,10 +439,10 @@ it.each([false, true])(
 
 it.each([{}, { kind: "unknown" }, { kind: "member", peerKey: "invalid" }])(
   "explicitly refuses a malformed principal %j without poisoning the next recovery",
-  async (aurotroneIdPrincipal) => {
+  async (maxIdPrincipal) => {
     const f = await createRequesterPolicyFixture();
     await expect(
-      restore(JSON.stringify({ ...f.guest.snapshot, aurotroneIdPrincipal }), f),
+      restore(JSON.stringify({ ...f.guest.snapshot, maxIdPrincipal }), f),
     ).rejects.toThrow(GitHubPublicationRequesterUnavailableError);
     const restored = await restore(encodeGitHubPublicationRequester(f.guest.snapshot), f);
     expect(restored.assertCurrent).not.toThrow();
@@ -456,19 +456,19 @@ it.each(forBackends(["live grant", "revoked grant", "linked profile"] as const))
     await using visitors = await startVisitors(base);
     void visitors;
     const { original, claim, input, queued } = await queueGuest(base, "historical-member-retry");
-    expect(original.requester.snapshot.aurotroneIdPrincipal).toBeUndefined();
+    expect(original.requester.snapshot.maxIdPrincipal).toBeUndefined();
     expect(original.requester.snapshot.grant?.pluginId).toBe("visitor-access");
     const historical = { ...original.requester.snapshot, authenticationSource: undefined };
     const f = await configurePublicationMember(base);
     f.replaceRequesterSnapshot(queued.requestId, encodeGitHubPublicationRequester(historical));
     if (change === "linked profile") {
-      const linked = await ensureCanonicalUserProfileForAurotroneIdIdentity({
+      const linked = await ensureCanonicalUserProfileForMaxIdIdentity({
         accountId: f.principal.accountId,
       });
       await mergeCanonicalUserProfiles(linked.id, f.guestProfile);
     }
     const retry = await f.capture();
-    expect(retry.requester.snapshot.aurotroneIdPrincipal).toEqual(f.principal);
+    expect(retry.requester.snapshot.maxIdPrincipal).toEqual(f.principal);
     expect(retry.requester.snapshot.grant).toBeNull();
     const retried = await f.coordinator.requestForSessionV2({
       ...input,

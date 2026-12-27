@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/plugin-package-contract",
+  "name": "@max/plugin-package-contract",
   "version": "0.0.0-private",
   "private": true,
   "type": "module",

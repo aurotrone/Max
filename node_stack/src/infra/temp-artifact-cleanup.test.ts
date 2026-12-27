@@ -6,21 +6,21 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import * as processCensus from "./aurotrone-process-census.js";
+import * as processCensus from "./max-process-census.js";
 import { maintainRetainedUpdateRuntimes } from "./temp-artifact-cleanup.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("reclaims a runtime by its recorded creator from another installation on a busy host", async () => {
-  const base = await fs.realpath(tempDirs.make("aurotrone-retained-owner-"));
+  const base = await fs.realpath(tempDirs.make("max-retained-owner-"));
   vi.spyOn(os, "tmpdir").mockReturnValue(base);
-  const census = vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockImplementation(((
+  const census = vi.spyOn(processCensus, "inspectOtherMaxProcesses").mockImplementation(((
     _directory: string,
     options?: { creatorExited: boolean },
   ) => ({
     pids: options?.creatorExited ? [] : [4242],
-  })) as typeof processCensus.inspectOtherAurotroneProcesses);
+  })) as typeof processCensus.inspectOtherMaxProcesses);
   const pidNamespace = process.platform === "linux" ? await fs.readlink("/proc/self/ns/pid") : null;
   const creator = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
     stdio: "ignore",
@@ -29,12 +29,12 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
     await once(creator, "spawn");
     const pid = creator.pid!;
     const runtimes = {
-      Owned1: { name: "aurotrone", pid, startTime: getFileLockProcessStartTime(pid), pidNamespace },
-      Reused: { name: "aurotrone", pid, startTime: 1, pidNamespace },
-      Other1: { name: "aurotrone", pid, startTime: 1, pidNamespace: "pid:[1]" },
+      Owned1: { name: "max", pid, startTime: getFileLockProcessStartTime(pid), pidNamespace },
+      Reused: { name: "max", pid, startTime: 1, pidNamespace },
+      Other1: { name: "max", pid, startTime: 1, pidNamespace: "pid:[1]" },
       Legacy: undefined,
     };
-    const directory = (name: string) => path.join(base, `aurotrone-update-runtime-${name}`);
+    const directory = (name: string) => path.join(base, `max-update-runtime-${name}`);
     for (const [name, owner] of Object.entries(runtimes)) {
       await fs.mkdir(directory(name));
       if (owner) {
@@ -43,14 +43,14 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
     }
     const maintain = () =>
       maintainRetainedUpdateRuntimes({
-        packageRoots: [path.join(base, "another-installation/aurotrone")],
+        packageRoots: [path.join(base, "another-installation/max")],
         repair: true,
         assertCurrent() {},
       });
-    const busy = "other Aurotrone processes are still running (PIDs: 4242)";
+    const busy = "other Max processes are still running (PIDs: 4242)";
     expect((await maintain()).toSorted()).toEqual([
       `Removed abandoned updater runtime: ${directory("Reused")}`,
-      `Runtime retained at ${directory("Legacy")}: it does not match a runtime an Aurotrone updater created, so it is kept`,
+      `Runtime retained at ${directory("Legacy")}: it does not match a runtime an Max updater created, so it is kept`,
       expect.stringContaining(`${directory("Other1")}: ${busy}`),
       `Runtime retained at ${directory("Owned1")}: the creating update (PID ${pid}) is still running`,
     ]);
@@ -61,7 +61,7 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
     await once(creator, "exit");
     expect(await maintain()).toContain(`Removed abandoned updater runtime: ${directory("Owned1")}`);
     expect(new Set(await fs.readdir(base))).toEqual(
-      new Set(["aurotrone-update-runtime-Legacy", "aurotrone-update-runtime-Other1"]),
+      new Set(["max-update-runtime-Legacy", "max-update-runtime-Other1"]),
     );
   } finally {
     creator.kill("SIGKILL");
@@ -71,9 +71,9 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
 it.runIf(process.platform === "linux")(
   "reclaims the runtime of an exited updater that its parent has not reaped",
   async () => {
-    const base = await fs.realpath(tempDirs.make("aurotrone-retained-zombie-"));
+    const base = await fs.realpath(tempDirs.make("max-retained-zombie-"));
     vi.spyOn(os, "tmpdir").mockReturnValue(base);
-    vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockReturnValue({ pids: [] });
+    vi.spyOn(processCensus, "inspectOtherMaxProcesses").mockReturnValue({ pids: [] });
     const parent = spawn("sh", ["-c", "sleep 0.1 & echo $!; exec sleep 60"], {
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -83,14 +83,14 @@ it.runIf(process.platform === "linux")(
       await vi.waitFor(async () =>
         expect(await fs.readFile(`/proc/${pid}/status`, "utf8")).toMatch(/^State:\s+Z/m),
       );
-      const directory = path.join(base, "aurotrone-update-runtime-Zombie");
+      const directory = path.join(base, "max-update-runtime-Zombie");
       await fs.mkdir(directory);
       const startTime = getFileLockProcessStartTime(pid);
       expect(startTime).not.toBeNull();
       await fs.writeFile(
         path.join(directory, "owner.json"),
         JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           pid,
           startTime,
           pidNamespace: await fs.readlink("/proc/self/ns/pid"),
@@ -98,7 +98,7 @@ it.runIf(process.platform === "linux")(
       );
       expect(
         await maintainRetainedUpdateRuntimes({
-          packageRoots: [path.join(base, "installation/aurotrone")],
+          packageRoots: [path.join(base, "installation/max")],
           repair: true,
           assertCurrent() {},
         }),

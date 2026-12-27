@@ -1,12 +1,12 @@
 ---
-summary: "Run Aurotrone with vLLM (OpenAI-compatible local server)"
+summary: "Run Max with vLLM (OpenAI-compatible local server)"
 read_when:
-  - You want to run Aurotrone against a local vLLM server
+  - You want to run Max against a local vLLM server
   - You want OpenAI-compatible /v1 endpoints with your own models
 title: "vLLM"
 ---
 
-vLLM serves open-source (and some custom) models through an **OpenAI-compatible** HTTP API. Aurotrone connects using the `openai-completions` API and can **auto-discover** models when you opt in with `VLLM_API_KEY`.
+vLLM serves open-source (and some custom) models through an **OpenAI-compatible** HTTP API. Max connects using the `openai-completions` API and can **auto-discover** models when you opt in with `VLLM_API_KEY`.
 
 | Property         | Value                                      |
 | ---------------- | ------------------------------------------ |
@@ -57,7 +57,7 @@ vLLM serves open-source (and some custom) models through an **OpenAI-compatible*
   </Step>
   <Step title="Check available models">
     ```bash
-    aurotrone models list --refresh --provider vllm
+    max models list --refresh --provider vllm
     ```
   </Step>
 </Steps>
@@ -66,7 +66,7 @@ vLLM serves open-source (and some custom) models through an **OpenAI-compatible*
 For non-interactive setup (CI, scripting), pass the base URL, key, and model directly:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice vllm \
   --custom-base-url "http://127.0.0.1:8000/v1" \
@@ -78,17 +78,17 @@ aurotrone onboard --non-interactive --accept-risk --skip-health \
 
 ## Model discovery (implicit provider)
 
-When `VLLM_API_KEY` is set (or an auth profile exists) and `models.providers.vllm` is **not** defined, Aurotrone queries `GET http://127.0.0.1:8000/v1/models` and converts the returned IDs into model entries.
+When `VLLM_API_KEY` is set (or an auth profile exists) and `models.providers.vllm` is **not** defined, Max queries `GET http://127.0.0.1:8000/v1/models` and converts the returned IDs into model entries.
 
-Setup and discovery mark a model as reasoning when an Aurotrone bundled catalog lists the same model as reasoning, for example `deepseek-ai/DeepSeek-V4-Flash`, `nvidia/nemotron-3-super` or `Qwen/Qwen3-32B`. Other IDs, including renamed aliases like `yk_deepseek_v4`, start with `reasoning: false`. A saved `reasoning: false` disables thinking; set it to `true` in `models.providers.vllm.models` to enable it.
+Setup and discovery mark a model as reasoning when an Max bundled catalog lists the same model as reasoning, for example `deepseek-ai/DeepSeek-V4-Flash`, `nvidia/nemotron-3-super` or `Qwen/Qwen3-32B`. Other IDs, including renamed aliases like `yk_deepseek_v4`, start with `reasoning: false`. A saved `reasoning: false` disables thinking; set it to `true` in `models.providers.vllm.models` to enable it.
 
 <Note>
-If you set `models.providers.vllm` explicitly, Aurotrone uses only your declared models. Add `"vllm/*": {}` to `agents.defaults.models` to make Aurotrone also query that configured provider's `/models` endpoint and include all advertised vLLM models.
+If you set `models.providers.vllm` explicitly, Max uses only your declared models. Add `"vllm/*": {}` to `agents.defaults.models` to make Max also query that configured provider's `/models` endpoint and include all advertised vLLM models.
 </Note>
 
 ### Serving context limits
 
-When discovery returns a positive integer `max_model_len`, Aurotrone keeps it as
+When discovery returns a positive integer `max_model_len`, Max keeps it as
 the observed context ceiling for that server and model. Inference budgets cannot
 exceed that ceiling, even when an explicit model `contextWindow` or `contextTokens`
 is larger. Smaller configured limits still apply. Static model defaults and
@@ -100,7 +100,7 @@ without `"vllm/*"` remains manual and does not probe the server.
 
 After changing vLLM's serving limit, explicitly refresh the model catalog. New
 turns use the refreshed observation; an already prepared turn keeps its current
-budget. Aurotrone does not poll the server for every inference request.
+budget. Max does not poll the server for every inference request.
 
 ## Explicit configuration
 
@@ -181,7 +181,7 @@ Keep the models on their respective entries: a top-level `talk.realtime.model`
 would override both. `baseUrl` is the full WebSocket endpoint; the adapter sets
 `duplex=1` and `autostart=0` to send the session settings before starting audio.
 If the server requires a bearer token, set `providers.haru.apiKey` for that
-endpoint. Aurotrone does not reuse OpenAI credentials for it.
+endpoint. Max does not reuse OpenAI credentials for it.
 
 | Setting under the provider entry  | Supported values                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------- |
@@ -213,7 +213,7 @@ priority scheduling on the server:
 vllm serve <model-id> --scheduling-policy priority
 ```
 
-Then opt in for that model in Aurotrone:
+Then opt in for that model in Max:
 
 ```json5
 {
@@ -243,11 +243,11 @@ compaction uses background priority. Simple helper completions include utility
 summaries and tool-side model calls, even when a user is waiting for their result.
 
 Lower numbers are scheduled first under contention; arrival order breaks ties.
-Aurotrone sends the native field and does not maintain another queue, reserve
+Max sends the native field and does not maintain another queue, reserve
 capacity, or isolate model memory. See the [vLLM scheduler reference](https://docs.vllm.ai/en/stable/api/vllm/config/scheduler/).
 
 When enabled, dynamic priority takes precedence over an explicit
-`extraBody.priority` or `extra_body.priority`. When disabled, Aurotrone adds no
+`extraBody.priority` or `extra_body.priority`. When disabled, Max adds no
 scheduling field and preserves existing literal priority overrides, including
 zero. Numeric `priority: 0` never enables scheduling.
 
@@ -267,7 +267,7 @@ migration.
     | Responses `store`                       | Not sent                         |
     | Prompt-cache hints                      | Not sent                         |
     | OpenAI reasoning-compat payload shaping | Not applied                      |
-    | Hidden Aurotrone attribution headers     | Not injected on custom base URLs |
+    | Hidden Max attribution headers     | Not injected on custom base URLs |
 
   </Accordion>
 
@@ -293,7 +293,7 @@ migration.
     }
     ```
 
-    Aurotrone maps `/think off` to:
+    Max maps `/think off` to:
 
     ```json
     {
@@ -306,7 +306,7 @@ migration.
 
     Non-`off` thinking levels send `enable_thinking: true`. If your endpoint expects DashScope-style top-level flags instead, use `compat.thinkingFormat: "qwen"` to send `enable_thinking` at the request root.
 
-    If your served template accepts effort levels, declare them in `compat.supportedReasoningEfforts`, for example `["low", "medium", "xhigh"]`. Aurotrone then exposes those `/think` choices plus `off`. The shared reasoning resolver maps the selected level to the declared wire value. With `qwen-chat-template`, that value goes in `chat_template_kwargs.reasoning_effort`; with `qwen`, it goes in root `reasoning_effort`.
+    If your served template accepts effort levels, declare them in `compat.supportedReasoningEfforts`, for example `["low", "medium", "xhigh"]`. Max then exposes those `/think` choices plus `off`. The shared reasoning resolver maps the selected level to the declared wire value. With `qwen-chat-template`, that value goes in `chat_template_kwargs.reasoning_effort`; with `qwen`, it goes in root `reasoning_effort`.
 
     Provider-native values are case-sensitive. Use `compat.reasoningEffortMap`, such as `{ low: "LOW", high: "HIGH" }`, to map logical choices to a declared native list such as `["LOW", "HIGH"]`. Unmapped native labels are not advertised as effort choices. Missing, empty, or unusable lists keep binary thinking, as does `compat.supportsReasoningEffort: false`.
 
@@ -317,7 +317,7 @@ migration.
   </Accordion>
 
   <Accordion title="DeepSeek V4 thinking controls">
-    For vLLM model IDs containing `deepseek-v4` or `deepseek_v4`, configure `reasoning: true`. Aurotrone sends the selected effort through `chat_template_kwargs.reasoning_effort`, with both `thinking` and `enable_thinking` set to `true`. Declared efforts and `reasoningEffortMap` use the same shared resolver as other OpenAI-compatible models. The DeepSeek V4 template accepts an integer from 1 to 100 or the words `low`, `medium`, `high` and `max`, so an effort that resolves to `"1"` through `"100"` (for example `thinkingLevelMap: { medium: "50" }`) is sent as a JSON integer; every other value is sent unchanged.
+    For vLLM model IDs containing `deepseek-v4` or `deepseek_v4`, configure `reasoning: true`. Max sends the selected effort through `chat_template_kwargs.reasoning_effort`, with both `thinking` and `enable_thinking` set to `true`. Declared efforts and `reasoningEffortMap` use the same shared resolver as other OpenAI-compatible models. The DeepSeek V4 template accepts an integer from 1 to 100 or the words `low`, `medium`, `high` and `max`, so an effort that resolves to `"1"` through `"100"` (for example `thinkingLevelMap: { medium: "50" }`) is sent as a JSON integer; every other value is sent unchanged.
 
     `/think off` sends both template flags as `false`, because vLLM enables DeepSeek thinking when either flag is true. Hosted DeepSeek's root `thinking` object and root `reasoning_effort` are removed. Existing explicit template kwargs and the final `params.extra_body` override remain authoritative. Explicit Qwen thinking formats take precedence over the model-name match.
 
@@ -363,7 +363,7 @@ migration.
   <Accordion title="Qwen tool calls appear as text">
     First confirm vLLM was started with the right tool-call parser and chat template for the model. vLLM documents `hermes` for Qwen2.5 models and `qwen3_xml` for Qwen3-Coder models.
 
-    Symptoms: skills/tools never run, the assistant prints raw JSON/XML such as `{"name":"read","arguments":...}`, or vLLM returns an empty `tool_calls` array when Aurotrone sends `tool_choice: "auto"`.
+    Symptoms: skills/tools never run, the assistant prints raw JSON/XML such as `{"name":"read","arguments":...}`, or vLLM returns an empty `tool_calls` array when Max sends `tool_choice: "auto"`.
 
     Some Qwen/vLLM combinations return structured tool calls only when the request uses `tool_choice: "required"`. Force it per model with `params.extra_body`:
 
@@ -385,10 +385,10 @@ migration.
     }
     ```
 
-    Replace the model id with the exact id from `aurotrone models list --provider vllm`, or apply the same override from the CLI:
+    Replace the model id with the exact id from `max models list --provider vllm`, or apply the same override from the CLI:
 
     ```bash
-    aurotrone config set agents.defaults.models '{"vllm/Qwen-Qwen2.5-Coder-32B-Instruct":{"params":{"extra_body":{"tool_choice":"required"}}}}' --strict-json --merge
+    max config set agents.defaults.models '{"vllm/Qwen-Qwen2.5-Coder-32B-Instruct":{"params":{"extra_body":{"tool_choice":"required"}}}}' --strict-json --merge
     ```
 
     This override applies only to requests that send tools. This is an opt-in workaround: it forces every turn with tools to make a tool call, so use it only for a dedicated model entry where that is acceptable. Do not set it as a global default for all vLLM models, and do not pair it with a proxy that converts arbitrary assistant text into executable tool calls.
@@ -459,7 +459,7 @@ migration.
     curl http://127.0.0.1:8000/v1/models
     ```
 
-    If you see a connection error, verify the host, port, and that vLLM started in OpenAI-compatible server mode. Aurotrone trusts the exact configured `models.providers.vllm.baseUrl` origin for guarded model requests on loopback, LAN, and Tailscale endpoints. Metadata, link-local, and local-use NAT64 (`64:ff9b:1::/48`) origins remain blocked without explicit opt-in. Set `models.providers.vllm.request.allowPrivateNetwork: true` only when vLLM requests must reach another private origin, or `false` to opt out of exact-origin trust.
+    If you see a connection error, verify the host, port, and that vLLM started in OpenAI-compatible server mode. Max trusts the exact configured `models.providers.vllm.baseUrl` origin for guarded model requests on loopback, LAN, and Tailscale endpoints. Metadata, link-local, and local-use NAT64 (`64:ff9b:1::/48`) origins remain blocked without explicit opt-in. Set `models.providers.vllm.request.allowPrivateNetwork: true` only when vLLM requests must reach another private origin, or `false` to opt out of exact-origin trust.
 
   </Accordion>
 
@@ -467,20 +467,20 @@ migration.
     If requests fail with auth errors, set a real `VLLM_API_KEY` that matches your server configuration, or configure the provider explicitly under `models.providers.vllm`.
 
     <Tip>
-    If your vLLM server does not enforce auth, any non-empty value for `VLLM_API_KEY` works as an opt-in signal for Aurotrone.
+    If your vLLM server does not enforce auth, any non-empty value for `VLLM_API_KEY` works as an opt-in signal for Max.
     </Tip>
 
   </Accordion>
 
   <Accordion title="No models discovered">
-    Auto-discovery requires `VLLM_API_KEY` to be set. If you have defined `models.providers.vllm`, Aurotrone uses only your declared models unless `agents.defaults.models` includes `"vllm/*": {}`.
+    Auto-discovery requires `VLLM_API_KEY` to be set. If you have defined `models.providers.vllm`, Max uses only your declared models unless `agents.defaults.models` includes `"vllm/*": {}`.
   </Accordion>
 
   <Accordion title="Tools render as raw text">
     If a Qwen model prints JSON/XML tool syntax instead of executing a skill:
 
     - Start vLLM with the correct parser/template for that model.
-    - Confirm the exact model id with `aurotrone models list --provider vllm`.
+    - Confirm the exact model id with `max models list --provider vllm`.
     - Add a dedicated per-model `params.extra_body.tool_choice: "required"` override only if `tool_choice: "auto"` still returns empty or text-only tool calls.
 
   </Accordion>

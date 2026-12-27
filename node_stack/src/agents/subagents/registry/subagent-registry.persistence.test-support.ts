@@ -94,7 +94,7 @@ export async function withSubagentRegistryPersistenceState<T>(
   params: PersistenceCleanup,
   run: () => Promise<T>,
 ): Promise<T> {
-  return await withEnvAsync({ AUROTRONE_STATE_DIR: params.stateDir }, async () => {
+  return await withEnvAsync({ MAX_STATE_DIR: params.stateDir }, async () => {
     try {
       return await run();
     } finally {

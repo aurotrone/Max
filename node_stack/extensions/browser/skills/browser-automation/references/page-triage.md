@@ -26,7 +26,7 @@ Replace the tab and profile with the values already selected for the task. Keep
 any explicit `target`/`node` for remote execution.
 
 ```json
-{ "action": "judge", "targetId": "task", "profile": "aurotrone" }
+{ "action": "judge", "targetId": "task", "profile": "max" }
 ```
 
 The action reads up to 6,000 characters from `body`, adds the existing untrusted
@@ -68,9 +68,9 @@ Caller cancellation remains cancellation, not a negative judgment or a retry.
 
 ## Native Lightpanda compatibility
 
-Aurotrone's adapter keeps its existing CDP page. Upstream experimental Python
+Max's adapter keeps its existing CDP page. Upstream experimental Python
 `page.judge()` uses MCP `classify`, which owns a different browser session.
 The released Lightpanda 1.0.2 has no native classification operation. Do not
 probe guessed CDP methods or reopen an authenticated URL through MCP. See the
-[Lightpanda guide](https://docs.aurotrone.ai/tools/browser/lightweight#page-classification-and-judge)
+[Lightpanda guide](https://docs.max.ai/tools/browser/lightweight#page-classification-and-judge)
 for pinned source evidence and the native-integration prerequisite.

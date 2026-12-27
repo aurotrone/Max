@@ -72,7 +72,7 @@ function buildApprovalViewBase<TPhase extends ApprovalPhase>(
       approvalId: request.id,
       approvalKind: "system-agent",
       phase,
-      title: phase === "pending" ? "Aurotrone change requires approval" : "Aurotrone change",
+      title: phase === "pending" ? "Max change requires approval" : "Max change",
       description: request.request.description,
       metadata: request.request.agentId ? [{ label: "Agent", value: request.request.agentId }] : [],
       agentId: request.request.agentId ?? null,

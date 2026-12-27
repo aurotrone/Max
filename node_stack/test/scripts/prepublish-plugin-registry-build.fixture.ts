@@ -16,7 +16,7 @@ export function writeCombinedBuildFixture(
         name,
         version,
         type: "module",
-        aurotrone: { extensions: ["./index.ts"], release: { publishToNpm: true } },
+        max: { extensions: ["./index.ts"], release: { publishToNpm: true } },
       }),
     );
     writeFileSync(
@@ -24,7 +24,7 @@ export function writeCombinedBuildFixture(
       'export const message: string = "built before packing";\n',
     );
     writeFileSync(
-      path.join(packageDir, "aurotrone.plugin.json"),
+      path.join(packageDir, "max.plugin.json"),
       JSON.stringify({ id: name.split("/")[1], configSchema: { type: "object", properties: {} } }),
     );
   }

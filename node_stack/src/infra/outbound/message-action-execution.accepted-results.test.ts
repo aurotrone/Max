@@ -1,13 +1,13 @@
 import "../../test-utils/prepare-compiled-subprocesses.js";
-import { jsonResult } from "aurotrone/plugin-sdk/channel-actions";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { jsonResult } from "max/plugin-sdk/channel-actions";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type {
   ChannelPlugin,
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -88,7 +88,7 @@ function runAuthorizedAction(input: Omit<Parameters<typeof runMessageAction>[0],
 describe("accepted results through registered message actions", () => {
   let tempHome: TempHomeEnv;
   beforeAll(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-accepted-results-");
+    tempHome = await createTempHomeEnv("max-accepted-results-");
   });
   afterEach(() => resetPluginRuntimeStateForTest());
   afterAll(async () => tempHome.restore());
@@ -532,7 +532,7 @@ describe("runMessageAction reply-type plugin actions", () => {
   });
 });
 
-const pollerConfig = { channels: { poller: { botToken: "poller-test" } } } as AurotroneConfig;
+const pollerConfig = { channels: { poller: { botToken: "poller-test" } } } as MaxConfig;
 
 type PollerSendPoll = NonNullable<NonNullable<ChannelPlugin["outbound"]>["sendPoll"]>;
 

@@ -1,6 +1,6 @@
 import type { ReplyOperation, SessionControllerInput } from "./session-controller.contracts.js";
 
-const networkChildResult = Symbol.for("aurotrone.sessionController.networkChildResult");
+const networkChildResult = Symbol.for("max.sessionController.networkChildResult");
 type HandoffOwner = (SessionControllerInput | ReplyOperation) & { [networkChildResult]?: true };
 
 export function markNetworkChildResult(owner: HandoffOwner): void {

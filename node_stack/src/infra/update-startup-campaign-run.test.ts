@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import * as sentinelStore from "./restart-sentinel.js";
 import { UpdateCampaignController } from "./update-campaign.js";
 import { createUpdateRun, finishUpdateRun, listUpdateRuns } from "./update-run-ledger.js";
@@ -51,7 +51,7 @@ function runAdmittedUpdate(runId: string, params: Partial<Parameters<AutoUpdateR
       runId,
       channel: "beta",
       mode: "npm",
-      root: "/opt/aurotrone",
+      root: "/opt/max",
       packageTargetVersion: "2.0.0-beta.1",
       timeoutMs: 1_000,
       restartDrainTimeoutMs: undefined,
@@ -88,7 +88,7 @@ function runBetaCampaign(
     version: "2.0.0-beta.1",
     tag: "beta",
     forced: false,
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     log: { info: vi.fn() },
     canApply: () => true,
     onAttempt: () => {},
@@ -97,13 +97,13 @@ function runBetaCampaign(
 }
 
 describe("automatic release campaigns", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-release-campaign-",
-      env: { AUROTRONE_PROFILE: undefined, AUROTRONE_SUPERVISOR_MODE: undefined },
+      prefix: "max-release-campaign-",
+      env: { MAX_PROFILE: undefined, MAX_SUPERVISOR_MODE: undefined },
     });
     prepare.mockReset();
     restart.mockClear();
@@ -139,7 +139,7 @@ describe("automatic release campaigns", () => {
     expect(prepare).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         runId,
-        runningRoot: "/opt/aurotrone",
+        runningRoot: "/opt/max",
         channel: target.channel,
         tag: target.packageTargetVersion,
         ...(devTarget ? { sha: "pinned-sha" } : {}),
@@ -184,7 +184,7 @@ describe("automatic release campaigns", () => {
   ] as const)("backs off only identical activation failures across restart: %s", async (resume) => {
     const log = { info: vi.fn() };
     const step: UpdateStepResult = {
-      name: "aurotrone doctor",
+      name: "max doctor",
       command: "doctor",
       cwd: "/private/candidate",
       durationMs: 10,
@@ -244,7 +244,7 @@ describe("automatic release campaigns", () => {
       expect.objectContaining({
         version: "2.0.0-beta.1",
         runIds: failures.map((run) => run.runId),
-        nextAction: expect.stringContaining("aurotrone update"),
+        nextAction: expect.stringContaining("max update"),
       }),
     );
     if (resume === "manual update") {
@@ -265,8 +265,8 @@ describe("automatic release campaigns", () => {
         v: 2,
         runId,
         phase: "rolled-back",
-        target: "releases/new/aurotrone",
-        previous: "releases/old/aurotrone",
+        target: "releases/new/max",
+        previous: "releases/old/max",
         version: "2.0.0-beta.1",
         attempts: 1,
         createdAt: Date.now(),
@@ -416,8 +416,8 @@ describe("automatic release campaigns", () => {
               ).mockImplementationOnce(fail);
             } else {
               vi.spyOn(
-                await import("../state/aurotrone-state-worker-store.js"),
-                "runAurotroneStateWorkerOperation",
+                await import("../state/max-state-worker-store.js"),
+                "runMaxStateWorkerOperation",
               ).mockImplementationOnce(fail);
             }
             throw original;

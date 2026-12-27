@@ -8,8 +8,8 @@ import { providerResponse } from "../../agents/embedded-agent-runner.wire.test-s
 import { runEmbeddedAgent } from "../../agents/embedded-agent-runner/run.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import type { GetReplyOptions } from "../types.js";
 import { createAgentLifecycleTerminalBackstop } from "./agent-lifecycle-terminal.js";
@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 it("shows a fixed retry headline when the model connection drops mid-request", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "socket-retry", env: { OPENAI_API_KEY: undefined } },
     async (state) => {
       installPrivateUpdateHandoffStore(state.root);
@@ -56,13 +56,13 @@ it("shows a fixed retry headline when the model connection drops mid-request", a
           }),
       });
       try {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
             defaults: {
               skipBootstrap: true,
               model: { primary: "mock/fixture" },
-              models: { "mock/fixture": { agentRuntime: { id: "aurotrone" } } },
+              models: { "mock/fixture": { agentRuntime: { id: "max" } } },
             },
           },
           models: {
@@ -70,7 +70,7 @@ it("shows a fixed retry headline when the model connection drops mid-request", a
               mock: {
                 baseUrl: `http://127.0.0.1:${server.claim.port}/v1`,
                 apiKey: "synthetic-key",
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 api: "openai-completions",
                 models: [
                   {

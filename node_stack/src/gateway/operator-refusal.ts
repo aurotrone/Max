@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { readMissingScopeError } from "../../packages/gateway-protocol/src/missing-scope-error.js";
 import { hasGatewayAdminScope } from "./operator-scopes.js";
 
@@ -58,7 +58,7 @@ const refusalCauses = {
     nextStep: "Create a new sandboxed session, then start the task there.",
   },
   "automation-host-sandbox-required": {
-    why: "This automation runs on the computer running Aurotrone, but your role requires a sandbox.",
+    why: "This automation runs on the computer running Max, but your role requires a sandbox.",
     nextStep: "Create an agent-turn automation in a sandboxed session.",
   },
   "managed-skill-read-only": {
@@ -100,7 +100,7 @@ const refusalCauses = {
     nextStep: "Ask the session owner to invite you again.",
   },
   "github-not-linked": {
-    why: "Your Gateway profile has no linked GitHub account, so Aurotrone can’t verify that the PR is yours.",
+    why: "Your Gateway profile has no linked GitHub account, so Max can’t verify that the PR is yours.",
     nextStep:
       "Link it once in the Control UI under Settings → Profile → Identity, on the configured GitHub host, then ask again.",
   },
@@ -118,7 +118,7 @@ const refusalCauses = {
   },
   "automation-channel-settings": {
     why: "An agent created this automation in a conversation, so it cannot change channel settings.",
-    nextStep: "Ask the Gateway owner to create it in the Control UI or with the aurotrone CLI.",
+    nextStep: "Ask the Gateway owner to create it in the Control UI or with the max CLI.",
   },
   "automation-command-admin-only": {
     why: "Changing command or on-exit automations needs a Control UI administrator or the configured channel owner.",
@@ -129,11 +129,11 @@ const refusalCauses = {
     nextStep: "Ask an administrator with operator.admin to perform this action.",
   },
   "automation-shared-owner-required": {
-    why: "Only the Aurotrone ID owner signed in as Shared owner with administrator access can take ownership this way.",
+    why: "Only the Max ID owner signed in as Shared owner with administrator access can take ownership this way.",
     nextStep: "Select an available personal profile instead.",
   },
   "automation-shared-acceptance-required": {
-    why: "Only the Aurotrone ID owner signed in as Shared owner with administrator access can accept this offer.",
+    why: "Only the Max ID owner signed in as Shared owner with administrator access can accept this offer.",
     nextStep: "Ask that administrator to open this automation and accept the transfer.",
   },
   "automation-agent-admin-only": {
@@ -143,22 +143,22 @@ const refusalCauses = {
   "automation-create-agent-scope": {
     why: "This chat can only create automations for the agent you’re talking to.",
     nextStep:
-      "Create it on the Automations page and choose the other agent. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
+      "Create it on the Automations page and choose the other agent. [Learn more](https://docs.max.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
   },
   "automation-account-missing": {
     why: "Its pinned inference account no longer exists.",
     nextStep:
-      "Pick another account with `aurotrone automations edit <jobId> --model <provider/model>@<account>`, or remove the pin with `--model <provider/model>`.",
+      "Pick another account with `max automations edit <jobId> --model <provider/model>@<account>`, or remove the pin with `--model <provider/model>`.",
   },
   "automation-owner-unrecorded": {
     why: "The automation's human owner is not recorded.",
     nextStep:
-      "Run aurotrone doctor --fix, or ask an administrator to select an owner on the Automations page.",
+      "Run max doctor --fix, or ask an administrator to select an owner on the Automations page.",
   },
   "automation-edit-chat-unrecorded": {
     why: "This automation isn’t linked to a chat for editing.",
     nextStep:
-      "To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
+      "To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.max.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
   },
   "automation-owner-catalog-unavailable": {
     why: "The automation's human owner could not be checked because the profile catalog is not ready.",
@@ -181,7 +181,7 @@ const refusalCauses = {
 
 export type OperatorRefusalCause = keyof typeof refusalCauses;
 
-const operatorRefusalPrefix = "Aurotrone did not ";
+const operatorRefusalPrefix = "Max did not ";
 const legacyOperatorRefusalPrefix = "I did not ";
 
 // Cron stores refusal text. Match the original full guidance where the wording changed.

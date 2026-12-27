@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { TempWorkspace, TempWorkspaceCleanupResult } from "@aurotrone/fs-safe/temp";
+import type { TempWorkspace, TempWorkspaceCleanupResult } from "@max/fs-safe/temp";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createGitBackup, restoreGitBackupRef, verifyGitBackupRef } from "./git-backup.js";
@@ -16,8 +16,8 @@ const workspaceCleanup = vi.hoisted(() => ({
     | undefined,
   handles: [] as TempWorkspace[],
 }));
-vi.mock("@aurotrone/fs-safe/temp", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/temp")>();
+vi.mock("@max/fs-safe/temp", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/temp")>();
   return {
     ...actual,
     tempWorkspace: async (...args: Parameters<typeof actual.tempWorkspace>) => {
@@ -51,7 +51,7 @@ it.each([
 ] as const)(
   "reports $operation $workspace cleanup $cleanup failures without replacing its primary outcome (failure=$failure)",
   async ({ operation, failure, cleanup, workspace }) => {
-    const root = roots.make("aurotrone-git-backup-test-");
+    const root = roots.make("max-git-backup-test-");
     const { stateDir, database } = createStateDatabaseFixture(root);
     const repositoryPath = path.join(root, "repository");
     const targetPath = path.join(root, "restored.sqlite");
@@ -70,14 +70,14 @@ it.each([
     const retained = new Set<string>();
     const { rm, open } = fs;
     const basename = (value: unknown) => path.basename(String(value));
-    await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, async () => {
       if (operation !== "create") {
         await createGitBackup(backup);
       }
       const warning = vi.spyOn(console, "error").mockImplementation(() => {});
       if (!codec) {
         workspaceCleanup.failure = {
-          prefix: `aurotrone-git-${workspace}-`,
+          prefix: `max-git-${workspace}-`,
           retained,
           cleanup:
             cleanup === "rename"

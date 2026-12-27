@@ -14,11 +14,11 @@ import {
   type TestModelFallbackRunnerParams,
 } from "../agents/test-helpers/model-fallback-runner.test-support.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   makeIsolatedAgentJobFixture,
   makeIsolatedAgentParamsFixture,
@@ -53,7 +53,7 @@ const makeAuthJob = (
     inferenceBinding: overrides.inferenceBinding ?? undefined,
   });
 
-function runWithConfig(cfg: AurotroneConfig, job = makeAuthJob(), trigger?: "cron" | "event") {
+function runWithConfig(cfg: MaxConfig, job = makeAuthJob(), trigger?: "cron" | "event") {
   return runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({
       cfg,
@@ -102,7 +102,7 @@ const apiKey = (): AuthProfileCredential => ({
 
 describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", () => {
   setupRunCronIsolatedAgentTurnSuite();
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   async function saveProfiles(profiles: Record<string, AuthProfileCredential>) {
     const batch = Object.entries(profiles).map(([profileId, credential]) => ({
@@ -112,7 +112,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
     await persistAuthProfileBatch({ profiles: batch });
   }
 
-  const config = (primary = "openai/gpt-4.1"): AurotroneConfig => ({
+  const config = (primary = "openai/gpt-4.1"): MaxConfig => ({
     agents: {
       entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
       defaults: { model: primary },
@@ -127,7 +127,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
   });
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "cron-auth-propagation",
       env: { OPENAI_API_KEY: undefined, OPENAI_OAUTH_TOKEN: undefined },
     });
@@ -180,7 +180,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
   it("executes a reloaded native-owned job without resolving its irrelevant host profile", async () => {
     const runtimeAuthority = {
       version: 1 as const,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       namespace: "synthetic.inference",
       payload: { account: "synthetic-native-account" },
     };
@@ -303,7 +303,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
     expect(h.runCliAgentMock.mock.lastCall?.[0].authProfileId).not.toBe(platformId);
   });
 
-  const claudeCliConfig = async (): Promise<AurotroneConfig> => {
+  const claudeCliConfig = async (): Promise<MaxConfig> => {
     await saveProfiles({ [claudeProfile]: claudeToken() });
     setupClaudeCliBackend();
     const cfg = config(claudeRef);
@@ -353,7 +353,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
     { source: "payload", profile: undefined, runtime: "claude-cli" },
     { source: "session", profile: undefined, runtime: "claude-cli" },
     { source: "session", profile: "anthropic:claude-cli", runtime: "claude-cli" },
-    { source: "session", profile: "anthropic:claude-cli", runtime: "aurotrone" },
+    { source: "session", profile: "anthropic:claude-cli", runtime: "max" },
   ] as const)(
     "honors $source account selection without a credential store (profile=$profile, runtime=$runtime)",
     async ({ source, profile, runtime }) => {
@@ -416,7 +416,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
           cause: { code: "selected_auth_profile_unavailable", profileId: profile },
         });
         expect(h.runCliAgentMock).not.toHaveBeenCalled();
-      } else if (profile === "anthropic:missing" || runtime === "aurotrone") {
+      } else if (profile === "anthropic:missing" || runtime === "max") {
         await expect(run).rejects.toMatchObject({
           code: "selected_auth_profile_unavailable",
           profileId: profile,

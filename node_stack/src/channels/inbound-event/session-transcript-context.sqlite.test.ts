@@ -13,7 +13,7 @@ import {
   readRecentUserAssistantTextForSession as readRecent,
 } from "../../config/sessions/transcript.js";
 import { persistUserTurnTranscript } from "../../sessions/user-turn-transcript.persistence.js";
-import { CRON_DIRECT_DELIVERY_CONTEXT_KIND } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { CRON_DIRECT_DELIVERY_CONTEXT_KIND } from "../../shared/transcript-only-max-assistant.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { runPreparedChannelTurn } from "../turn/execution.js";
 import { mergeSessionTranscriptContext } from "./session-transcript-context.runtime.js";
@@ -54,7 +54,7 @@ it.each([false, true])(
       SessionTranscriptContext: {
         chatWindow: true,
         historyLimit: 4,
-        senderLabels: { assistant: "Aurotrone", user: "User" },
+        senderLabels: { assistant: "Max", user: "User" },
       },
     };
     const render = async () => {
@@ -111,7 +111,7 @@ it.each([false, true])(
     const prompt = await render();
     const expectedMessages = exchanges.flatMap(([question, answer]) => [
       { sender: "User", body: question },
-      { sender: "Aurotrone", body: answer },
+      { sender: "Max", body: answer },
     ]);
     expect(ctx.ChannelStructuredContext).toMatchObject(chatWindow("session", expectedMessages));
     for (const text of exchanges.flat()) {
@@ -120,7 +120,7 @@ it.each([false, true])(
     ctx.ChannelStructuredContext = chatWindow("telegram", [
       {
         message_id: "native-answer",
-        sender: "Aurotrone (you)",
+        sender: "Max (you)",
         timestamp_ms: 1_000,
         body: exchanges[0][1],
       },
@@ -135,12 +135,12 @@ it.each([false, true])(
         "commentary",
         {
           stopReason: "stop",
-          aurotroneStreamFallback: {
+          maxStreamFallback: {
             replacementText: "Checking",
             source: "segment",
             itemId: "item",
           },
-          __aurotrone: { mirrorOrigin, runId: "commentary-run" },
+          __max: { mirrorOrigin, runId: "commentary-run" },
         },
       ],
       ["failed", { stopReason: "error", errorMessage: "provider failed" }],
@@ -148,7 +148,7 @@ it.each([false, true])(
       ["truncated", { stopReason: "length" }],
       ["tool-progress", { stopReason: "toolUse" }],
       ["phased-commentary", { stopReason: "stop", phase: "commentary" }],
-      ["unsettled-native", { stopReason: "stop", __aurotrone: { mirrorOrigin } }],
+      ["unsettled-native", { stopReason: "stop", __max: { mirrorOrigin } }],
     ] as const;
     for (const [id, message] of incomplete) {
       await user(`request ${id}`, id);
@@ -160,7 +160,7 @@ it.each([false, true])(
       role: "assistant",
       content: "Done",
       stopReason: "stop",
-      __aurotrone: { mirrorOrigin, runTerminal: true },
+      __max: { mirrorOrigin, runTerminal: true },
     });
     ctx.Provider = "discord";
     ctx.ChannelStructuredContext = [];
@@ -225,7 +225,7 @@ it("suppresses already-replayed DM turns while preserving delivery-only context 
       chatWindow: true,
       deliveryOnly: true,
       historyLimit: 10,
-      senderLabels: { assistant: "Aurotrone", user: "User" },
+      senderLabels: { assistant: "Max", user: "User" },
     },
   };
   await runPreparedChannelTurn({
@@ -272,7 +272,7 @@ it("suppresses already-replayed DM turns while preserving delivery-only context 
       source: "session",
       type: "chat_window",
       payload: {
-        messages: [{ sender: "Aurotrone", body: "Time for your weigh-in." }],
+        messages: [{ sender: "Max", body: "Time for your weigh-in." }],
       },
     },
   ]);
@@ -380,7 +380,7 @@ it.each(["stop", "error", "aborted", "length", "commentary", "unsettled"])(
     const user = (id: string, metadata: Record<string, unknown>) => ({
       role: "user",
       content: `request ${id}`,
-      __aurotrone: { transport: { channel: "discord", messageId: id }, ...metadata },
+      __max: { transport: { channel: "discord", messageId: id }, ...metadata },
     });
     await persistTurn(scope, {
       updateMode: "none",
@@ -395,7 +395,7 @@ it.each(["stop", "error", "aborted", "length", "commentary", "unsettled"])(
           content: "Combined answer",
           stopReason: ["commentary", "unsettled"].includes(completion) ? "stop" : completion,
           ...(completion === "commentary" ? { phase: "commentary" } : {}),
-          __aurotrone: {
+          __max: {
             mirrorOrigin: "codex-app-server",
             runId: "accepted-run",
             ...(completion !== "unsettled" ? { runTerminal: true } : {}),
@@ -468,7 +468,7 @@ it.each([
         {
           role: "user",
           content: "pending",
-          __aurotrone: {
+          __max: {
             transport: { messageId: "pending" },
             runId: userRun,
             steerTargetRunId: targetRun,
@@ -478,7 +478,7 @@ it.each([
           role: "assistant",
           content: "answer",
           stopReason: "stop",
-          __aurotrone: { runId: answerRun },
+          __max: { runId: answerRun },
         },
       ].map((message) => ({ message })),
     });
@@ -514,7 +514,7 @@ it.each([
       {
         role: "user",
         content: "unanswered",
-        __aurotrone: { transport: { messageId: "unanswered" } },
+        __max: { transport: { messageId: "unanswered" } },
       },
       { role: "user", content },
       { role: "assistant", content: "image answer", stopReason: "stop" },

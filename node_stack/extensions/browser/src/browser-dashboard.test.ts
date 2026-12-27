@@ -1,18 +1,18 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
-  AurotronePluginApi,
-  AurotronePluginServiceContextV2,
-  AurotronePluginGatewayEvents,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+  MaxPluginApi,
+  MaxPluginServiceContextV2,
+  MaxPluginGatewayEvents,
+} from "max/plugin-sdk/plugin-entry";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/plugin-test-api";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
 import {
@@ -86,10 +86,10 @@ describe("Browser dashboard lifetime", () => {
   it("retains cold activity through dashboard Stop and retires it after final deletion", async () => {
     await requestBrowserDashboard(request);
     const siblingOwnership = durableOwnership("target-1", "profile-one", "browser-older");
-    const params = { sessionKey, targetId: "target-1", profile: "aurotrone" };
+    const params = { sessionKey, targetId: "target-1", profile: "max" };
     await trackSessionBrowserTab({ ...params, ownership: siblingOwnership });
     await touchSessionBrowserTab({ ...params, now: 2_000 });
-    const coldIdentity = `${sessionKey}\u0000aurotrone\u0000target-1`;
+    const coldIdentity = `${sessionKey}\u0000max\u0000target-1`;
     expect(readColdNativeActivity(coldIdentity)).toBe(2_000);
     await untrackSessionBrowserTab({ ...params, ownership: siblingOwnership });
     expect(readColdNativeActivity(coldIdentity)).toBe(2_000);
@@ -109,13 +109,13 @@ describe("Browser dashboard lifetime", () => {
       requestBrowserDashboard(request),
       requestBrowserDashboard({ sessionKey, name: "service" }),
     ]);
-    expect(first.browserTab).toEqual({ target: "host", profile: "aurotrone", targetId: "target-1" });
+    expect(first.browserTab).toEqual({ target: "host", profile: "max", targetId: "target-1" });
     expect(second.browserTab).toEqual(first.browserTab);
     expect(browser.open).toHaveBeenCalledOnce();
     expect(browser.open).toHaveBeenCalledWith(
       undefined,
       "http://service.example/",
-      expect.objectContaining({ profile: "aurotrone", managedOnly: true }),
+      expect.objectContaining({ profile: "max", managedOnly: true }),
     );
     await fixture.installRuntime();
     expect((await requestBrowserDashboard(request)).browserTab).toEqual(first.browserTab);
@@ -127,7 +127,7 @@ describe("Browser dashboard lifetime", () => {
     await closeTrackedBrowserTabsForSessions({ sessionKeys: [sessionKey] });
     expect(fixture.tabs.map((tab) => tab.targetId)).toEqual(["target-1"]);
     const ordinaryClose = vi.fn(async () => {});
-    await expect(dispatchBrowserTabClose("target-1", "aurotrone", ordinaryClose)).rejects.toThrow(
+    await expect(dispatchBrowserTabClose("target-1", "max", ordinaryClose)).rejects.toThrow(
       /belongs to dashboard service/,
     );
     expect(ordinaryClose).not.toHaveBeenCalled();
@@ -481,7 +481,7 @@ describe("Browser dashboard lifetime", () => {
     await getHandlers.get("/tabs")!(
       {
         params: {},
-        query: { profile: "aurotrone", managedOnly: true },
+        query: { profile: "max", managedOnly: true },
         assertCurrent: (actualProfile) =>
           assertBrowserDashboardTargetCurrent(saved, "main", {}, actualProfile),
       },
@@ -548,8 +548,8 @@ describe("Browser dashboard lifetime", () => {
 
   it("publishes changed lifetimes and drains board-change cleanup through the existing service events", async () => {
     const serviceScope = new AsyncLocalStorage<string>();
-    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
-    let boardChanged: Parameters<AurotronePluginGatewayEvents["onSessionsChanged"]>[0] | undefined;
+    const services: Parameters<MaxPluginApi["registerService"]>[0][] = [];
+    let boardChanged: Parameters<MaxPluginGatewayEvents["onSessionsChanged"]>[0] | undefined;
     const emit = vi.fn();
     const unsubscribe = vi.fn();
     const on = vi.fn();
@@ -575,7 +575,7 @@ describe("Browser dashboard lifetime", () => {
     );
     const scheduler = createTestPluginServiceScheduler();
     onTestFinished(() => scheduler.stop());
-    const context: AurotronePluginServiceContextV2 = {
+    const context: MaxPluginServiceContextV2 = {
       scheduler,
       config: {},
       stateDir: fixture.stateDir,

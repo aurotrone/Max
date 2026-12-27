@@ -13,10 +13,10 @@ import type {
   SessionUpstreamActivity,
 } from "../plugins/session-catalog.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -38,7 +38,7 @@ import {
 
 type Check = NonNullable<SessionCatalogProvider["checkUpstreamActivity"]>;
 type TickOptions = NonNullable<Parameters<typeof runSessionUpstreamMonitorTick>[0]>;
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-upstream-monitor-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-upstream-monitor-");
 const sessionKey = "agent:main:adopted:a-watched";
 const otherKey = "agent:main:adopted:b-other";
 let database: { env: NodeJS.ProcessEnv };
@@ -47,16 +47,16 @@ let check = vi.fn<Check>();
 
 beforeEach(() => {
   const stateDir = sessionDirs.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   setRuntimeConfigSnapshot({});
-  database = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  database = { env: { ...process.env, MAX_STATE_DIR: stateDir } };
   missingCounts = new Map();
   check = vi.fn<Check>(async () => []);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -97,7 +97,7 @@ async function watch(catalogId = "claude") {
   mockOwnTexts();
 }
 function link(key = sessionKey) {
-  return readSessionUpstreamLinkInDatabase(openAurotroneStateDatabase(database).db, key, "main");
+  return readSessionUpstreamLinkInDatabase(openMaxStateDatabase(database).db, key, "main");
 }
 async function events(key = sessionKey) {
   return (await listSessionStateEventsSince(key, "main", 0, 20, database)).events;
@@ -179,7 +179,7 @@ describe("session upstream monitor", () => {
 
   it("keeps the marker available when its durable event insert fails", async () => {
     await watch();
-    openAurotroneStateDatabase(database).db.exec(`
+    openMaxStateDatabase(database).db.exec(`
       CREATE TRIGGER reject_upstream_event BEFORE INSERT ON session_state_events
       BEGIN SELECT RAISE(FAIL, 'synthetic event write failure'); END;
     `);
@@ -232,7 +232,7 @@ describe("session upstream monitor", () => {
       [{ offset: 8 }],
     ]);
     expect(check.mock.calls[0]?.[1]).toEqual({ allowProcessHomeFallback: false });
-    const row = openAurotroneStateDatabase(database)
+    const row = openMaxStateDatabase(database)
       .db.prepare("SELECT dedupe_key FROM session_state_events WHERE session_key = ?")
       .get(sessionKey) as { dedupe_key: string };
     expect(row.dedupe_key).toMatch(new RegExp(`^upstream:${sessionKey}:[0-9a-f]{16}:8$`));
@@ -412,7 +412,7 @@ describe("session upstream monitor", () => {
     expect(await events()).toEqual([
       expect.objectContaining({ occurredAt: now - 24 * 60 * 60_000 }),
     ]);
-    const cursor = openAurotroneStateDatabase(database)
+    const cursor = openMaxStateDatabase(database)
       .db.prepare("SELECT updated_at FROM session_watch_cursors WHERE target_session_key = ?")
       .get(sessionKey) as { updated_at: number };
     expect(cursor.updated_at).toBe(now);
@@ -479,7 +479,7 @@ describe("session upstream monitor", () => {
   });
 
   it.each([false, true])(
-    "matches only Aurotrone provenance, not catalog-imported prompts (imported: %s)",
+    "matches only Max provenance, not catalog-imported prompts (imported: %s)",
     async (imported) => {
       const sessionId = "session";
       const catalogId = imported ? "pi" : "claude";
@@ -511,7 +511,7 @@ describe("session upstream monitor", () => {
             message: {
               role: "user",
               content: "visible prompt",
-              __aurotrone: {
+              __max: {
                 mirrorOrigin: "codex-app-server",
                 upstreamUserText: " exact   decorated prompt ",
               },
@@ -542,11 +542,11 @@ describe("session upstream monitor", () => {
     },
   );
 
-  it("records an external prompt five seconds after Aurotrone activity", async () => {
+  it("records an external prompt five seconds after Max activity", async () => {
     await watch();
     mockEntry(async () => ({ sessionId: "session", lastActivityAt: 5_000, updatedAt: 0 }));
     mockRunActive(() => false);
-    mockOwnTexts(["Aurotrone prompt"]);
+    mockOwnTexts(["Max prompt"]);
     check.mockResolvedValue([activity({ occurredAt: 10_000 })]);
     await run();
     expect(await events()).toHaveLength(1);

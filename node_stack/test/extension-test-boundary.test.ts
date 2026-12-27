@@ -29,7 +29,7 @@ const BROAD_PUBLIC_SOURCE_ARTIFACT_BASENAMES = new Set(["api.js", "runtime-api.j
 const ROOTDIR_BOUNDARY_CANARY_RE =
   /(^|\/)__rootdir_boundary_canary__\.(?:[cm]?ts|[cm]?js|tsx|jsx)$/u;
 const LEGACY_HELPER_IMPORTS = [
-  /["']aurotrone\/plugin-sdk\/test-utils["']/u,
+  /["']max\/plugin-sdk\/test-utils["']/u,
   /["'](?:\.\.\/)+(?:src\/channels\/plugins\/contracts\/test-helpers\/)[^"']+["']/u,
   /["'](?:\.\.\/)+(?:test\/helpers\/)[^"']+["']/u,
 ];
@@ -166,7 +166,7 @@ describe("non-extension test boundaries", () => {
       findExtensionImports(
         parser.parseSourceFile(
           "source.ts",
-          'const fixtureUrl = new URL("../../extensions/feishu/aurotrone.plugin.json", import.meta.url);',
+          'const fixtureUrl = new URL("../../extensions/feishu/max.plugin.json", import.meta.url);',
         ),
       ),
     ).toEqual([]);
@@ -309,8 +309,8 @@ describe("non-extension test boundaries", () => {
   it("keeps bundled extension sources on the canonical channel config schema facade", () => {
     const files = walkCode(path.join(repoRoot, "extensions"));
     const bannedSpecifiers = [
-      "aurotrone/plugin-sdk/channel-config-schema-legacy",
-      "aurotrone/plugin-sdk/channel-config-primitives",
+      "max/plugin-sdk/channel-config-schema-legacy",
+      "max/plugin-sdk/channel-config-primitives",
     ];
     const bundledProviderSchemaNames = new Set([
       "GoogleChatConfigSchema",
@@ -319,7 +319,7 @@ describe("non-extension test boundaries", () => {
       "WhatsAppConfigSchema",
     ]);
     const bundledFacadeBindingPattern =
-      /\b(?:import|export)\s+(?:type\s+)?\{(?<bindings>[^}]*)\}\s*from\s*["']aurotrone\/plugin-sdk\/bundled-channel-config-schema["']/gu;
+      /\b(?:import|export)\s+(?:type\s+)?\{(?<bindings>[^}]*)\}\s*from\s*["']max\/plugin-sdk\/bundled-channel-config-schema["']/gu;
 
     const offenders = files.flatMap((file) => {
       const source = readSource(file);

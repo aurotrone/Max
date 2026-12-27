@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isPidAlive, runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isPidAlive, runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createMemoryCliHarness } from "./memory-cli.test-support.js";
 import { readMemoryStats } from "./memory-stats.js";
 import { installTmpDirHarness } from "./test-helpers.js";
 
-const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "aurotrone-memory-stats-" });
+const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "max-memory-stats-" });
 
 const readStats = (dbPath: string) => readMemoryStats({ dbPath }, "main");
 const transport = vi.hoisted(() => ({
@@ -18,8 +18,8 @@ const transport = vi.hoisted(() => ({
   pending: new Set<Promise<unknown>>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     runUtf8CommandWithTimeout: vi.fn<typeof actual.runUtf8CommandWithTimeout>((argv, options) => {
@@ -92,7 +92,7 @@ it("stats preserves agent scope and takes no custody", async () => {
   const { compilerOptions }: { compilerOptions: { paths: Record<string, string[]> } } = JSON.parse(
     await fs.readFile(configUrl, "utf8"),
   );
-  delete compilerOptions.paths["aurotrone/plugin-sdk/*"];
+  delete compilerOptions.paths["max/plugin-sdk/*"];
   for (const [specifier, targets] of Object.entries(compilerOptions.paths)) {
     compilerOptions.paths[specifier] = targets.map((target) =>
       fileURLToPath(new URL(target, configUrl)),
@@ -121,7 +121,7 @@ it("reports a missing local database without creating it", async () => {
 });
 
 it.each([
-  ["fixture://legacy", "aurotrone doctor --fix"],
+  ["fixture://legacy", "max doctor --fix"],
   ["fixture://failed", "fixture database unavailable"],
 ])("preserves the %s database diagnostic", async (dbPath, message) => {
   await expect(readStats(dbPath)).rejects.toThrow(message);

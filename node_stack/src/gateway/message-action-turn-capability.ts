@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ScheduledToolPolicyContext } from "../agents/scheduled-tool-policy.js";
 import type { DiscordReadAccountFor } from "../channels/scheduled-discord-read.js";
 import type { InternalChannelThreadingToolContext } from "../channels/threading-tool-context-internal.js";
@@ -8,7 +8,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
@@ -122,12 +122,12 @@ type MessageActionTurnCapability = AgentRuntimeMessageActionContext & {
 const capabilitiesByToken = new Map<string, MessageActionTurnCapability>();
 const invocationConfig = new AsyncLocalStorage<{
   token: string;
-  resolve: () => AurotroneConfig;
+  resolve: () => MaxConfig;
 }>();
 
 export function withMessageActionInvocationConfig<T>(
   token: string | undefined,
-  resolve: (() => AurotroneConfig) | undefined,
+  resolve: (() => MaxConfig) | undefined,
   run: () => T,
 ): T {
   return token && resolve ? invocationConfig.run({ token, resolve }, run) : run();
@@ -135,7 +135,7 @@ export function withMessageActionInvocationConfig<T>(
 
 export function readMessageActionInvocationConfig(
   token: string | undefined,
-): AurotroneConfig | undefined {
+): MaxConfig | undefined {
   const invocation = invocationConfig.getStore();
   return token && invocation?.token === token ? invocation.resolve() : undefined;
 }

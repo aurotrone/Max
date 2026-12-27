@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { readAgentProvenance, seedAgentProvenance } from "../test-utils/agent-provenance.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { completeAgentDeletionJournalInDatabase } from "./agent-deletion-journal.js";
 import { journalInput } from "./agent-deletion-journal.test-support.js";
 import { agentProvenancePublication } from "./agent-provenance-publication.js";
@@ -14,15 +14,15 @@ import {
   recordAgentProvenance as record,
 } from "./agent-provenance.js";
 import { deleteAgentProvenanceForAgent as remove } from "./agent-provenance.kernel.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
-const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
-  withAurotroneTestState(
+const withState = (run: Parameters<typeof withMaxTestState>[1]) =>
+  withMaxTestState(
     { layout: "state-only", scenario: "empty", label: "agent-provenance" },
     run,
   );
@@ -37,7 +37,7 @@ it("records captured provenance and destination in the worker", async () => {
   await withState(async ({ root, env }) => {
     const options = {
       env: { ...env },
-      path: resolveAurotroneStateSqlitePath(env),
+      path: resolveMaxStateSqlitePath(env),
       nowMs: 42,
     };
     const redirectedPath = path.join(root, "redirected.sqlite");
@@ -47,7 +47,7 @@ it("records captured provenance and destination in the worker", async () => {
       const writing = record("Worker", provenance, options);
       provenance.creatorAgentId = "replacement";
       options.path = redirectedPath;
-      options.env.AUROTRONE_STATE_DIR = path.join(root, "redirected");
+      options.env.MAX_STATE_DIR = path.join(root, "redirected");
       options.nowMs = 99;
       await writing;
       sql.expectIdle();
@@ -70,9 +70,9 @@ it("reads absent provenance without creating state and observes its later writer
       ]).toEqual([undefined, [], []]);
     };
     await expectAbsent();
-    expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
+    expect(fs.existsSync(resolveMaxStateSqlitePath(env))).toBe(false);
 
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     database.db.exec("DROP TABLE IF EXISTS agent_provenance");
     await expectAbsent();
     expect(tableExists(database.db, "agent_provenance")).toBe(false);
@@ -96,7 +96,7 @@ it("records, replaces, lists, and deletes agent creation provenance", async () =
     await record("worker", { createdVia: "agent", creatorAgentId: "Main" }, { env, nowMs: 20 });
     expect(await list({ env })).toEqual([{ ...agent, createdAtMs: 20 }]);
 
-    const database = openAurotroneStateDatabase({ env });
+    const database = openMaxStateDatabase({ env });
     remove(database.db, "worker");
     expect(readAgentProvenance("worker", { env })).toBeUndefined();
   });
@@ -117,7 +117,7 @@ it("publishes a provenance deletion only when its own journal completion commits
     });
     try {
       const complete = (operationId: string, rollback = false) =>
-        runAurotroneStateWriteTransaction((database) => {
+        runMaxStateWriteTransaction((database) => {
           const completed = completeAgentDeletionJournalInDatabase(database, "WORKER", operationId);
           if (rollback) {
             expect(completed).toBe(true);

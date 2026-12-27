@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   applyExtraParamsToAgent,
@@ -27,7 +27,7 @@ import {
 } from "../../src/plugin-sdk/provider-catalog-live-runtime.js";
 import { createPluginRuntimeMock } from "../../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import { withPluginMetadataSnapshotScope } from "../../src/plugins/current-plugin-metadata-snapshot.js";
-import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
+import { discoverMaxPlugins } from "../../src/plugins/discovery.js";
 import { createPluginRecord } from "../../src/plugins/loader-records.js";
 import { resolvePluginCapabilityCatalogContext } from "../../src/plugins/loader-runtime-load.js";
 import {
@@ -51,7 +51,7 @@ import {
 } from "../../src/plugins/provider-manifest-defaults.js";
 import { createPluginRegistry } from "../../src/plugins/registry.js";
 import { disposePluginRegistryInstances } from "../../src/plugins/runtime.js";
-import type { AurotronePluginApi, ProviderPlugin } from "../../src/plugins/types.js";
+import type { MaxPluginApi, ProviderPlugin } from "../../src/plugins/types.js";
 import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-public-surface.js";
 import { expectPublishedProfileDefaults } from "./model-profile-publication.test-support.js";
 
@@ -70,7 +70,7 @@ afterEach(() => {
 
 async function registerMoonshot(record: PluginManifestRecord) {
   const { default: plugin } = await loadBundledPluginFacade<{
-    default: { register(api: AurotronePluginApi): void };
+    default: { register(api: MaxPluginApi): void };
   }>({ pluginId: record.id, artifactBasename: "index.js" });
   const fixture = createPluginRegistry({
     logger: { info() {}, warn() {}, error() {} },
@@ -178,15 +178,15 @@ async function expectMoonshotRequest(
   expect(body).not.toHaveProperty("thinking");
   expect(body).not.toHaveProperty("reasoningEffort");
   expect(body).not.toHaveProperty("temperature");
-  expect(JSON.stringify(body)).not.toMatch(/aurotrone\/moonshot-kimi-|defaultThinkingLevel/u);
+  expect(JSON.stringify(body)).not.toMatch(/max\/moonshot-kimi-|defaultThinkingLevel/u);
 }
 
 const installedProfiles = {
-  "kimi-k3": "aurotrone/moonshot-kimi-k3",
-  "kimi-k3.1-pro": "aurotrone/moonshot-kimi-k3-1-pro",
-  "kimi-k3.1-pro-highspeed": "aurotrone/moonshot-kimi-k3-1-pro",
-  "kimi-k2.7-code": "aurotrone/moonshot-kimi-k2-7-code",
-  "kimi-k2.7-code-highspeed": "aurotrone/moonshot-kimi-k2-7-code",
+  "kimi-k3": "max/moonshot-kimi-k3",
+  "kimi-k3.1-pro": "max/moonshot-kimi-k3-1-pro",
+  "kimi-k3.1-pro-highspeed": "max/moonshot-kimi-k3-1-pro",
+  "kimi-k2.7-code": "max/moonshot-kimi-k2-7-code",
+  "kimi-k2.7-code-highspeed": "max/moonshot-kimi-k2-7-code",
 };
 
 function requiredLevel(modelId: string): "low" | "max" {
@@ -201,7 +201,7 @@ it.each(moonshotProfiles)(
     await expectPublishedProfileDefaults({
       pluginDir: "moonshot",
       provider: "moonshot",
-      profileFile: `model-profiles/${profileId.slice("aurotrone/moonshot-".length)}.yml`,
+      profileFile: `model-profiles/${profileId.slice("max/moonshot-".length)}.yml`,
       modelId,
       installedProfiles,
       alternate: level === "low" ? "high" : "low",
@@ -220,15 +220,15 @@ it.each(moonshotProfiles)(
 it.each([
   ["moonshot", "kimi-k3.1-pro", "claude-cli"],
   ["moonshot", "kimi-k3.1-pro-highspeed", "native-fixture"],
-  ["moonshot", "kimi-k3.1-pro-preview", "aurotrone"],
-  ["kimi", "kimi-k3.1-pro", "aurotrone"],
-  ["moonshot", "kimi-k3-preview", "aurotrone"],
-  ["moonshot", "KIMI-K3", "aurotrone"],
+  ["moonshot", "kimi-k3.1-pro-preview", "max"],
+  ["kimi", "kimi-k3.1-pro", "max"],
+  ["moonshot", "kimi-k3-preview", "max"],
+  ["moonshot", "KIMI-K3", "max"],
   ["moonshot", "kimi-k2.7-code", "claude-cli"],
   ["moonshot", "kimi-k2.7-code-highspeed", "native-fixture"],
-  ["moonshot", "kimi-k2.7-code-preview", "aurotrone"],
-  ["kimi", "kimi-k2.7-code", "aurotrone"],
-  ["kimi", "kimi-k3", "aurotrone"],
+  ["moonshot", "kimi-k2.7-code-preview", "max"],
+  ["kimi", "kimi-k2.7-code", "max"],
+  ["kimi", "kimi-k3", "max"],
   ["moonshot", "kimi-k3", "claude-cli"],
 ] as const)("does not select a Moonshot profile for %s/%s on %s", (provider, modelId, runtime) => {
   const prepared = prepareCandidateModelProfile({
@@ -245,7 +245,7 @@ it.each(moonshotProfiles)("sends registered %s in both regions", async (modelId,
   const alternateLevel = level === "low" ? "high" : "low";
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       rootScope: "bundled",
       bundledRoot: extensions,
       installRecords: {},
@@ -406,17 +406,17 @@ it.each(moonshotProfiles)("sends registered %s in both regions", async (modelId,
         provider: entry.provider,
         model: model.id,
         catalog: [entry],
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       };
-      const preparedModelProfile = prepareCandidateModelProfile({ ...route, runtime: "aurotrone" });
+      const preparedModelProfile = prepareCandidateModelProfile({ ...route, runtime: "max" });
       const { resolved } = preparedModelProfile.modelProfile;
       expect(resolved.profileId).toBe(profileId);
       expect(resolved.selection.source).toBe("model");
-      expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["aurotrone/base", profileId]);
+      expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["max/base", profileId]);
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning?.level).toBe(level);
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId: resolved.profileId,
-        packIdentity: "aurotrone/built-in",
+        packIdentity: "max/built-in",
         inherited: false,
       });
       const selected = resolveThinkingSelectionForModel({ ...params, preparedModelProfile });

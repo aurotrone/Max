@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
 import type { RouteId } from "../../app-routes.ts";
@@ -42,7 +42,7 @@ describe("confirmed session navigation", () => {
     });
     await router.navigate(from, context);
     const animate = vi.fn(() => ({ finished: Promise.resolve() }) as unknown as Animation);
-    const routeOutlet = Object.assign(document.createElement("aurotrone-router-outlet"), {
+    const routeOutlet = Object.assign(document.createElement("max-router-outlet"), {
       presentationSettled: true,
       settlePresentation: async () => true,
       animate,

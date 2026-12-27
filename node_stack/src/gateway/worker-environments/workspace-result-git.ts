@@ -15,7 +15,7 @@ import type { StagedWorkerWorkspaceInventory } from "./workspace-result-inventor
 
 type StagedManifestReads = Map<string, Promise<StagedWorkerWorkspaceInventory>>;
 const stagedManifestReads = resolveGlobalMap<AbortSignal | undefined, StagedManifestReads>(
-  Symbol.for("aurotrone.workspaceStagedManifestReads"),
+  Symbol.for("max.workspaceStagedManifestReads"),
 );
 
 export function joinStagedWorkspaceManifestRead(

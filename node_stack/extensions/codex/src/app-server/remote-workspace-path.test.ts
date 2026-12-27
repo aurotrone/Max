@@ -83,7 +83,7 @@ describe("Codex remote workspace paths", () => {
 
   it("continues rejecting gateway working directories outside the workspace", () => {
     expect(() => remotePath(path.resolve("outside-workspace", "report.txt"))).toThrow(
-      "outside Aurotrone workspace root",
+      "outside Max workspace root",
     );
   });
 });

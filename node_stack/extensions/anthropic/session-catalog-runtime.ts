@@ -1,30 +1,30 @@
-import { resolveEffectiveAgentRuntime } from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveEffectiveAgentRuntime } from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   listSessionCatalogEntries,
   type SessionCatalogEntrySnapshot,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_ROUTE_PROBE_MODEL_IDS } from "./cli-constants.js";
 import { adoptedSourceKey, CLAUDE_LOCAL_SESSION_HOST_ID } from "./session-catalog-adoption.js";
 
-export function currentClaudeSessionCatalogConfig(api: AurotronePluginApi): AurotroneConfig {
-  return api.runtime.config.current() as AurotroneConfig;
+export function currentClaudeSessionCatalogConfig(api: MaxPluginApi): MaxConfig {
+  return api.runtime.config.current() as MaxConfig;
 }
 
 export type BoundClaudeSession = { adopted: boolean; sessionKey: string };
 
 const boundSessionsByApi = new WeakMap<
-  AurotronePluginApi,
+  MaxPluginApi,
   WeakMap<
     object,
-    WeakMap<AurotroneConfig, Map<string | undefined, ReadonlyMap<string, BoundClaudeSession>>>
+    WeakMap<MaxConfig, Map<string | undefined, ReadonlyMap<string, BoundClaudeSession>>>
   >
 >();
 
 export function listBoundClaudeSessions(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   agentId?: string,
   sessionEntries?: SessionCatalogEntrySnapshot,
 ): ReadonlyMap<string, BoundClaudeSession> {
@@ -99,7 +99,7 @@ export function listBoundClaudeSessions(
 }
 
 export function resolveClaudeCliRoutedModelId(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): string | undefined {
   return CLAUDE_CLI_ROUTE_PROBE_MODEL_IDS.find(

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { resolvePrimaryStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { resolvePrimaryStringValue } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import {
   listAgentEntries,
@@ -14,8 +14,8 @@ import { INCLUDE_KEY } from "../config/includes.js";
 import { logConfigWarningsOnce } from "../config/io.warnings.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
 import { getAuthoredConfigSecretRef, hasUnresolvedConfigPath } from "../config/resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
-import { AurotroneSchema } from "../config/zod-schema.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
+import { MaxSchema } from "../config/zod-schema.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveCliModelEntry } from "../media-understanding/resolve.js";
@@ -27,7 +27,7 @@ import { createDoctorModelRefResolver } from "./doctor/shared/model-reference-re
 
 const configLog = createSubsystemLogger("config");
 
-function noteMediaCliModelWarnings(cfg: AurotroneConfig): void {
+function noteMediaCliModelWarnings(cfg: MaxConfig): void {
   const models = cfg.tools?.media?.models;
   if (!Array.isArray(models)) {
     return;
@@ -77,7 +77,7 @@ export function noteDoctorConfigPreflightIssues(
 }
 
 function collectInvalidHookTransformsDirWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   configPath: string,
 ): string[] {
   const transformsDir = cfg.hooks?.transformsDir?.trim();
@@ -97,7 +97,7 @@ function collectInvalidHookTransformsDirWarnings(
   ];
 }
 
-function collectUnsupportedInternalHookEntryWarnings(cfg: AurotroneConfig): string[] {
+function collectUnsupportedInternalHookEntryWarnings(cfg: MaxConfig): string[] {
   return Object.entries(cfg.hooks?.internal?.entries ?? {}).flatMap(([hookKey, entry]) => {
     if (!isRecord(entry)) {
       return [];
@@ -113,7 +113,7 @@ function collectUnsupportedInternalHookEntryWarnings(cfg: AurotroneConfig): stri
   });
 }
 
-export function noteDoctorHookConfigWarnings(cfg: AurotroneConfig, configPath: string): void {
+export function noteDoctorHookConfigWarnings(cfg: MaxConfig, configPath: string): void {
   if (
     cfg.hooks?.enabled === true &&
     (hasUnresolvedConfigPath(cfg, "hooks.token") || getAuthoredConfigSecretRef(cfg, "hooks.token"))
@@ -123,7 +123,7 @@ export function noteDoctorHookConfigWarnings(cfg: AurotroneConfig, configPath: s
         "hooks.token has an unresolved environment reference in the current Doctor environment.",
         "External HTTP hooks are disabled on Gateway startup if its environment cannot resolve the secret; an invalid hot reload keeps the previous valid hooks configuration.",
         "Supply the configured secret to the Gateway service environment, then reload or restart. The CLI and service environments may differ.",
-        `To leave hooks disabled explicitly, run ${formatCliCommand("aurotrone config set hooks.enabled false")}.`,
+        `To leave hooks disabled explicitly, run ${formatCliCommand("max config set hooks.enabled false")}.`,
         "Doctor does not generate a replacement secret or overwrite the configured reference.",
       ].join("\n"),
       "Doctor warnings",
@@ -139,14 +139,14 @@ export function noteDoctorHookConfigWarnings(cfg: AurotroneConfig, configPath: s
   }
 }
 
-function noteMissingDefaultAgentOwner(cfg: AurotroneConfig): void {
+function noteMissingDefaultAgentOwner(cfg: MaxConfig): void {
   if (
     cfg.agents?.ownership === "explicit" &&
     listAgentEntries(cfg).length > 1 &&
     !tryResolveLegacyCompatibilityAgentId(cfg)
   ) {
     note(
-      `No default agent is designated. Set a configured agent with "${formatCliCommand("aurotrone config set agents.defaults.systemAgent.agentId <id>")}".`,
+      `No default agent is designated. Set a configured agent with "${formatCliCommand("max config set agents.defaults.systemAgent.agentId <id>")}".`,
       "Agent ownership",
     );
   }
@@ -183,13 +183,13 @@ function resolveConfigPathTarget(root: unknown, pathLocal: Array<string | number
 }
 
 export function stripUnknownConfigKeys(
-  config: AurotroneConfig,
+  config: MaxConfig,
   preservedPaths: readonly (readonly string[])[] = [],
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   removed: string[];
 } {
-  const parsed = AurotroneSchema.safeParse(config);
+  const parsed = MaxSchema.safeParse(config);
   if (parsed.success) {
     return { config, removed: [] };
   }
@@ -231,8 +231,8 @@ export function stripUnknownConfigKeys(
 }
 
 export async function noteConfigAdvisories(
-  cfg: AurotroneConfig,
-  runWithCurrentPluginMetadata: <T>(config: AurotroneConfig, run: () => T) => T,
+  cfg: MaxConfig,
+  runWithCurrentPluginMetadata: <T>(config: MaxConfig, run: () => T) => T,
 ): Promise<void> {
   const configuredOpencodePluginIds = [
     cfg.models?.providers?.opencode || cfg.models?.providers?.["opencode-zen"]
@@ -260,8 +260,8 @@ export async function noteConfigAdvisories(
 }
 
 function noteDeprecatedConfiguredModels(
-  cfg: AurotroneConfig,
-  runWithCurrentPluginMetadata: <T>(config: AurotroneConfig, run: () => T) => T,
+  cfg: MaxConfig,
+  runWithCurrentPluginMetadata: <T>(config: MaxConfig, run: () => T) => T,
 ): void {
   const resolve = createDoctorModelRefResolver(cfg);
   const pathsByRef = new Map<string, string[]>();
@@ -302,7 +302,7 @@ function noteDeprecatedConfiguredModels(
 }
 
 function noteOpencodeProviderOverrides(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: { opencodePluginActive?: boolean; opencodeGoPluginActive?: boolean } = {},
 ): void {
   const providers = cfg.models?.providers;
@@ -421,7 +421,7 @@ function noteIncludeConfinementWarning(snapshot: {
   );
 }
 
-function noteSandboxOriginProxyWarning(cfg: AurotroneConfig): void {
+function noteSandboxOriginProxyWarning(cfg: MaxConfig): void {
   if (cfg.gateway?.auth?.mode !== "trusted-proxy" || cfg.mcp?.apps?.sandboxOrigin) {
     return;
   }
@@ -435,7 +435,7 @@ function noteSandboxOriginProxyWarning(cfg: AurotroneConfig): void {
   );
 }
 
-function noteMcpOriginWarning(cfg: AurotroneConfig): void {
+function noteMcpOriginWarning(cfg: MaxConfig): void {
   const hasPerRequesterOAuth = Object.values(cfg.mcp?.servers ?? {}).some(
     (server) => server.oauth?.identity === "per-requester",
   );

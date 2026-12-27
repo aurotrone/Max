@@ -79,7 +79,7 @@ suite.define(() => {
         const frame = page.locator(".board-website__frame");
         const content = page.frameLocator(".board-website__frame");
         await content.getByText("All systems operational", { exact: true }).waitFor();
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const row = sidebar.locator(`.sidebar-recent-session[data-session-key="${sessionKey}"]`);
         await row.hover();
         await row.getByRole("button", { name: "Pin session", exact: true }).click();
@@ -111,7 +111,7 @@ suite.define(() => {
         await expect.poll(() => page.locator(".sidebar-region--expanded").count()).toBe(1);
         const viewportFits = () =>
           frame.evaluate((element) => {
-            const board = element.closest("aurotrone-board-view")!.getBoundingClientRect();
+            const board = element.closest("max-board-view")!.getBoundingClientRect();
             const websiteBounds = element.closest(".board-website")!.getBoundingClientRect();
             return (
               Math.abs(board.width - websiteBounds.width) < 1 &&
@@ -129,7 +129,7 @@ suite.define(() => {
         await content.locator("body").evaluate(() => {
           parent.postMessage(
             {
-              type: "aurotrone:widget-bridge-request",
+              type: "max:widget-bridge-request",
               id: "website-request",
               method: "data.read",
               params: { bindingId: "sessions" },
@@ -188,7 +188,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}focus/dashboard/main/12345678`);
         await content.getByRole("heading", { name: "Everything in view." }).waitFor();
         await expect.poll(viewportFits).toBe(true);
-        expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+        expect(await page.locator("max-app-shell").count()).toBe(0);
       },
     );
   });

@@ -1,9 +1,9 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { getLoadedChannelPluginById } from "../../channels/plugins/registry-loaded.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type CommandSurfaceParams = {
   ctx: {
@@ -18,7 +18,7 @@ type CommandSurfaceParams = {
 };
 
 type ChannelAccountParams = CommandSurfaceParams & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 };
 
 export function resolveCommandSurfaceChannel(params: CommandSurfaceParams): string {

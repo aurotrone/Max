@@ -8,7 +8,7 @@ import {
   readConfigFileSnapshot,
 } from "../config/config.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitDiagnosticsTimelineEvent } from "../infra/diagnostics-timeline.js";
 import { consoleReportWithFoldedSeparators } from "../logging/console.js";
 import { resolvePluginInstallSources } from "../plugins/install-channel-specs.js";
@@ -185,7 +185,7 @@ export async function runPluginsRegistryCommand(opts: PluginRegistryOptions): Pr
           const message = [
             "Plugin registry refresh could not verify the persisted replacement.",
             ...differenceLines.map((difference) => `- ${difference}`),
-            "Stop plugin package changes, then run `aurotrone plugins registry --refresh` again.",
+            "Stop plugin package changes, then run `max plugins registry --refresh` again.",
           ].join("\n");
           if (opts.json) {
             defaultRuntime.writeJson({
@@ -248,7 +248,7 @@ export async function runPluginsRegistryCommand(opts: PluginRegistryOptions): Pr
       `${theme.muted("Refresh reasons:")} ${terminalText`${inspection.refreshReasons.join(", ")}`}`,
     );
     lines.push(...formatDifferences(inspection.differences).map((difference) => `- ${difference}`));
-    lines.push(`${theme.muted("Repair:")} ${theme.command("aurotrone plugins registry --refresh")}`);
+    lines.push(`${theme.muted("Repair:")} ${theme.command("max plugins registry --refresh")}`);
   }
   defaultRuntime.log(lines.join("\n"));
 }
@@ -293,7 +293,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
         ),
         ...collectStalePluginConfigWarnings({
           hits: scanStalePluginConfig(sourceCfg, process.env),
-          doctorFixCommand: "aurotrone doctor --fix",
+          doctorFixCommand: "max doctor --fix",
           autoRepairBlocked: isStalePluginAutoRepairBlocked(sourceCfg, process.env),
         }),
       ]);
@@ -315,7 +315,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
         const alternative =
           pluginId === "acpx"
             ? "disable ACP/acpx in acp config"
-            : 'change the runtime policy to "aurotrone"';
+            : 'change the runtime policy to "max"';
         let blockedGuidance: string | undefined;
         if (policy?.enabled === false) {
           blockedGuidance = `Enable plugin loading and the "${pluginId}" plugin, or ${alternative}.`;
@@ -344,7 +344,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
         const installSpec = installSource?.spec ?? candidate.pluginId;
         const installTarget = installSource?.source === "npm" ? `npm:${installSpec}` : installSpec;
         return [
-          `${prefix}, but no enabled "${pluginId}" plugin was found. Run "aurotrone doctor --fix" to install ${installSpec}, or install it manually with "aurotrone plugins install ${installTarget}".`,
+          `${prefix}, but no enabled "${pluginId}" plugin was found. Run "max doctor --fix" to install ${installSpec}, or install it manually with "max plugins install ${installTarget}".`,
         ];
       })) {
         pluginConfigWarnings.add(warning);
@@ -387,10 +387,10 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
                   : {}),
                 ...(entry.source ? { shadowedSource: shortenHomePath(entry.source) } : {}),
                 repair: [
-                  `aurotrone plugins inspect ${entry.pluginId ?? "<plugin-id>"}`,
+                  `max plugins inspect ${entry.pluginId ?? "<plugin-id>"}`,
                   "edit or remove the config-selected plugin source",
-                  "aurotrone plugins registry --refresh",
-                  `aurotrone plugins reload ${entry.pluginId ?? "<plugin-id>"}`,
+                  "max plugins registry --refresh",
+                  `max plugins reload ${entry.pluginId ?? "<plugin-id>"}`,
                 ],
               };
             }),
@@ -407,7 +407,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
 
       const healthyMessage =
         "Plugin discovery, module loading, compatibility, and configuration checks passed. " +
-        'Run "aurotrone health" to check the running Gateway, including runtime quarantines and fallbacks.';
+        'Run "max health" to check the running Gateway, including runtime quarantines and fallbacks.';
       if (!hasInstallTreeIssues && pluginConfigWarnings.size === 0 && compatibility.length === 0) {
         return healthyMessage;
       }
@@ -454,10 +454,10 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
           }
           details.push(
             "  repair:",
-            terminalText`    aurotrone plugins inspect ${diag.pluginId ?? "<plugin-id>"}`,
+            terminalText`    max plugins inspect ${diag.pluginId ?? "<plugin-id>"}`,
             "    edit or remove the config-selected plugin source",
-            "    aurotrone plugins registry --refresh",
-            terminalText`    aurotrone plugins reload ${diag.pluginId ?? "<plugin-id>"}`,
+            "    max plugins registry --refresh",
+            terminalText`    max plugins reload ${diag.pluginId ?? "<plugin-id>"}`,
           );
           return details;
         }),
@@ -479,7 +479,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
           : healthyMessage;
         lines.push("", summary);
       }
-      const docs = formatDocsLink("/tools/plugin", "docs.aurotrone.ai/tools/plugin");
+      const docs = formatDocsLink("/tools/plugin", "docs.max.ai/tools/plugin");
       lines.push("");
       lines.push(`${theme.muted("Docs:")} ${docs}`);
       return lines.join("\n");
@@ -525,7 +525,7 @@ function emitMarketplaceFeedTelemetry(params: {
   command: "entries" | "refresh";
   failedPinnedRefresh?: boolean;
   opts: MarketplaceFeedTelemetryOptions;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   payload: MarketplaceRefreshPayload;
 }): void {
   const attributes: Record<string, string | number | boolean | null> = {

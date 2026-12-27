@@ -6,8 +6,8 @@ import {
   type Context,
   type Model,
   type PreparedSystemPrompt,
-} from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   ResponseFunctionCallOutputItemList,
   ResponseInput,
@@ -195,7 +195,7 @@ function orderResponsesAsyncToolResults(source: Context["messages"]): Context["m
   return ordered;
 }
 
-const responsesInputSource = Symbol("aurotrone.responsesInputSource");
+const responsesInputSource = Symbol("max.responsesInputSource");
 
 export function bindResponsesInputMessage(
   source: Extract<Context["messages"][number], { role: "user" }>,

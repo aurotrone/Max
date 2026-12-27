@@ -18,8 +18,8 @@ assert(["stored", "literal", "env-ref", "no-model"].includes(mode));
 assert.match(commit, /^[a-f0-9]{40}$/);
 const port = Number(rawPort);
 const run = promisify(execFile);
-let cli = path.join(prefix, "bin/aurotrone");
-let pkg = path.join(prefix, "lib/node_modules/aurotrone");
+let cli = path.join(prefix, "bin/max");
+let pkg = path.join(prefix, "lib/node_modules/max");
 let residentLauncher;
 const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 assert.equal((await readJson(path.join(pkg, "package.json"))).version, version);
@@ -38,10 +38,10 @@ const env = {
   TEMP: tmp,
   npm_config_prefix: prefix,
   PATH: prefix + "/bin:" + process.env.PATH,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-  AUROTRONE_GATEWAY_PORT: String(port),
-  AUROTRONE_GATEWAY_TOKEN: token,
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
+  MAX_GATEWAY_PORT: String(port),
+  MAX_GATEWAY_TOKEN: token,
 };
 const config = {
   gateway: { mode: "local", bind: "loopback", port, auth: { mode: "token", token } },
@@ -56,7 +56,7 @@ const text = "Report the saved system event: upgrade-event-fixture";
 const requestLog = path.join(root, "requests.jsonl");
 const fixtureKey = "sk-test-synthetic-loopback-only-207275";
 if (mode === "env-ref") {
-  env.AUROTRONE_REMINDER_FIXTURE_KEY = fixtureKey;
+  env.MAX_REMINDER_FIXTURE_KEY = fixtureKey;
 }
 const children = new Set();
 const otherKey = "sk-test-synthetic-other-account-207275";
@@ -150,7 +150,7 @@ async function call(args, extra = {}) {
   return (await run(cli, args, { cwd: root, env, maxBuffer: 16 * 1024 * 1024, ...extra })).stdout;
 }
 function storedJob(id) {
-  return readDatabase(path.join(state, "state/aurotrone.sqlite"), (db) => {
+  return readDatabase(path.join(state, "state/max.sqlite"), (db) => {
     const row = db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?").get(id);
     assert(row, "expected the original job row");
     const { name, enabled, schedule, payload, agentId, sessionTarget, delivery } = JSON.parse(
@@ -185,7 +185,7 @@ try {
           baseUrl: "http://127.0.0.1:" + (port + 100) + "/v1",
           apiKey:
             mode === "env-ref"
-              ? { source: "env", provider: "default", id: "AUROTRONE_REMINDER_FIXTURE_KEY" }
+              ? { source: "env", provider: "default", id: "MAX_REMINDER_FIXTURE_KEY" }
               : fixtureKey,
           models: [{ id: "proof-model", name: "Proof", contextWindow: 128000, maxTokens: 4096 }],
         },
@@ -204,7 +204,7 @@ try {
       },
     );
   }
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config), { mode: 0o600 });
+  await fs.writeFile(env.MAX_CONFIG_PATH, JSON.stringify(config), { mode: 0o600 });
   async function saveAccount(profileId = "proof:fixture", key = fixtureKey) {
     const child = spawn(
       cli,
@@ -266,7 +266,7 @@ try {
     await saveAccount();
   }
   const updateEnv = { ...env };
-  delete updateEnv.AUROTRONE_GATEWAY_TOKEN;
+  delete updateEnv.MAX_GATEWAY_TOKEN;
   const update = JSON.parse(
     await call(
       [
@@ -284,11 +284,11 @@ try {
   );
   let updatedGateway;
   if (update.status === "running" && update.phase === "activating" && update.runId) {
-    residentLauncher = path.join(state, "git-install/aurotrone-launcher.mjs");
+    residentLauncher = path.join(state, "git-install/max-launcher.mjs");
     updatedGateway = await gateway("new-gateway");
     await waitForUpdateActivation(state, update.runId);
-    pkg = path.join(state, "git-install/aurotrone");
-    cli = path.join(pkg, "aurotrone.mjs");
+    pkg = path.join(state, "git-install/max");
+    cli = path.join(pkg, "max.mjs");
   } else {
     assertCompletedUpdate(update);
   }

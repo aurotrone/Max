@@ -23,7 +23,7 @@ import {
 import { installNativeWebChrome } from "./native-nav.test-support.ts";
 
 const suite = createControlUiE2eSuite({
-  name: "Control UI Ask Aurotrone panel toggle mocked Gateway E2E",
+  name: "Control UI Ask Max panel toggle mocked Gateway E2E",
   startServerBeforeBrowser: true,
 });
 const MOCK_SESSION_ID = "e2e-custodian-panel";
@@ -35,28 +35,28 @@ async function openHome(page: Page, scenario: ControlUiMockGatewayScenario) {
   const gateway = await installMockGateway(page, { sessionKey: WORK_SESSION_KEY, ...scenario });
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, WORK_SESSION_KEY));
   await page.locator(".sidebar-footer-bar__home").click();
-  return { gateway, panel: page.locator("aurotrone-assistant-panel") };
+  return { gateway, panel: page.locator("max-assistant-panel") };
 }
 
 const custodianScenario: ControlUiMockGatewayScenario = {
   sessionKey: WORK_SESSION_KEY,
   sessions: [{ key: WORK_SESSION_KEY, label: "Main", kind: "direct", updatedAt: Date.now() }],
-  featureMethods: [...chatMethods, "aurotrone.chat", "aurotrone.chat.history"],
+  featureMethods: [...chatMethods, "max.chat", "max.chat.history"],
   methodResponses: {
     "sessions.list": {
       cases: [
         {
-          match: { search: "Ask Aurotrone" },
+          match: { search: "Ask Max" },
           response: { count: 0, sessions: [] },
         },
       ],
     },
-    "aurotrone.chat": {
+    "max.chat": {
       sessionId: MOCK_SESSION_ID,
       reply: "Machine is healthy. Ask me anything.",
       action: "none",
     },
-    "aurotrone.chat.history": {
+    "max.chat.history": {
       turns: [{ role: "assistant", text: "Channel repaired.", at: 1_700_000_101_000 }],
     },
   },
@@ -116,7 +116,7 @@ suite.define(() => {
             },
           },
         });
-        const home = panel.locator("aurotrone-home-session");
+        const home = panel.locator("max-home-session");
         const reply = home.getByText(transcript, { exact: true });
         const composer = home.getByRole("textbox", { name: "Chat composer", exact: true });
         await reply.waitFor();
@@ -148,7 +148,7 @@ suite.define(() => {
         const agentName = await panel.locator(".assistant-panel-identity__name").textContent();
         expect(agentName).toBeTruthy();
         expect(await link.getAttribute("aria-label")).toBe(`Open ${agentName} chat`);
-        expect(await panel.locator(".assistant-panel-header aurotrone-mascot").count()).toBe(0);
+        expect(await panel.locator(".assistant-panel-header max-mascot").count()).toBe(0);
         await link.click();
         await home.waitFor({ state: "hidden" });
         await page.getByText(transcript, { exact: true }).waitFor();
@@ -164,18 +164,18 @@ suite.define(() => {
     },
   );
 
-  it("keeps Home available without an Aurotrone tab when aurotrone.chat is not advertised", async () => {
+  it("keeps Home available without an Max tab when max.chat is not advertised", async () => {
     await suite.withPage(contextOptions, async ({ page }) => {
       const { gateway, panel } = await openHome(page, { featureMethods: chatMethods });
       await panel.getByRole("link", { name: /^Open .+ chat$/ }).waitFor();
-      expect(await panel.getByRole("button", { name: "Ask Aurotrone", exact: true }).count()).toBe(
+      expect(await panel.getByRole("button", { name: "Ask Max", exact: true }).count()).toBe(
         0,
       );
-      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
+      expect(await gateway.getRequests("max.chat")).toHaveLength(0);
     });
   });
 
-  it("fades the Mac Home header and keeps the Ask Aurotrone titlebar solid", async () => {
+  it("fades the Mac Home header and keeps the Ask Max titlebar solid", async () => {
     await suite.withPage(contextOptions, async ({ page }) => {
       await installNativeWebChrome(page);
       const { panel } = await openHome(page, custodianScenario);
@@ -308,20 +308,20 @@ suite.define(() => {
     await suite.withPage(contextOptions, async ({ page }) => {
       const { panel } = await openHome(page, custodianScenario);
       await panel.getByRole("link", { name: /^Open .+ chat$/ }).waitFor();
-      expect(await panel.getByRole("button", { name: "Ask Aurotrone", exact: true }).count()).toBe(
+      expect(await panel.getByRole("button", { name: "Ask Max", exact: true }).count()).toBe(
         0,
       );
       await page.goto(suite.server.baseUrl + "settings/appearance");
-      await page.locator(".settings-sidebar").getByRole("link", { name: "Ask Aurotrone" }).click();
+      await page.locator(".settings-sidebar").getByRole("link", { name: "Ask Max" }).click();
       await page.getByText("Channel repaired.").waitFor();
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, WORK_SESSION_KEY));
 
       await page.locator(".sidebar-brand__search").click();
       await page
-        .locator("aurotrone-command-palette")
+        .locator("max-command-palette")
         .getByPlaceholder("Search…")
-        .fill("Ask Aurotrone");
-      const paletteItem = page.getByRole("option", { name: "Ask Aurotrone", exact: true });
+        .fill("Ask Max");
+      const paletteItem = page.getByRole("option", { name: "Ask Max", exact: true });
       await paletteItem.click();
       await panel.getByText("Channel repaired.").waitFor();
     });

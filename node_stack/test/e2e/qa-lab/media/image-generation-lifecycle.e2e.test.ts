@@ -1,6 +1,6 @@
 import { createServer, type ServerResponse } from "node:http";
 import { text } from "node:stream/consumers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   TINY_PNG_BASE64,
@@ -87,9 +87,9 @@ async function startControlledImageProvider() {
 }
 
 function configureImageProvider(
-  config: AurotroneConfig,
+  config: MaxConfig,
   imageProviderBaseUrl: string,
-): AurotroneConfig {
+): MaxConfig {
   const openAiProvider = config.models?.providers?.openai;
   if (!openAiProvider) {
     throw new Error("openai image provider is missing from QA gateway config");
@@ -194,7 +194,7 @@ describe("image generation task lifecycle through QA-channel", () => {
         outcome: request.outcome,
         errorCode: request.errorCode,
         plannedTool: request.plannedToolName,
-        runtimeEvent: request.allInputText.includes("Continue the Aurotrone runtime event."),
+        runtimeEvent: request.allInputText.includes("Continue the Max runtime event."),
         interSession: request.allInputText.includes("[Inter-session message]"),
         imageSource: request.allInputText.includes("sourceTool=image_generate"),
         internalChannel: request.allInputText.includes("sourceChannel=internal"),

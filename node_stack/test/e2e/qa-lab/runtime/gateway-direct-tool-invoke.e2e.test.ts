@@ -51,7 +51,7 @@ async function postInvoke(params: {
     headers: {
       ...(params.token ? { authorization: `Bearer ${params.token}` } : {}),
       "content-type": "application/json",
-      ...(params.scopes ? { "x-aurotrone-scopes": params.scopes } : {}),
+      ...(params.scopes ? { "x-max-scopes": params.scopes } : {}),
     },
     body: typeof params.body === "string" ? params.body : JSON.stringify(params.body),
   });

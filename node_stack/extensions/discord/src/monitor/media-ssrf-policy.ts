@@ -1,5 +1,5 @@
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 
 const DISCORD_CDN_HOSTNAMES = [
   "cdn.discordapp.com",

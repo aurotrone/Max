@@ -34,19 +34,19 @@ it.each([
 ])(
   "carries $name through service capture into an update child",
   async ({ caller, service, argv }) => {
-    const home = dirs.make("aurotrone-update-heap-");
+    const home = dirs.make("max-update-heap-");
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
     vi.spyOn(os, "homedir").mockReturnValue(home);
     const env = {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+      MAX_STATE_DIR: path.join(home, ".max"),
       NODE_OPTIONS: caller,
     };
     const state = await readGatewayServiceStateForUpdate(
       createMockGatewayService({
         readCommand: async () => ({
-          programArguments: [process.execPath, ...argv, path.join(home, "aurotrone.mjs"), "gateway"],
+          programArguments: [process.execPath, ...argv, path.join(home, "max.mjs"), "gateway"],
           environment: { NODE_OPTIONS: service },
         }),
       }),

@@ -1,12 +1,12 @@
 import { createRequire } from "node:module";
 import net from "node:net";
-import { floorPositiveFiniteNumber as normalizedTimeout } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { floorPositiveFiniteNumber as normalizedTimeout } from "@max/normalization-core/number-coercion";
+import { isRecord as isObjectRecord } from "@max/normalization-core/record-coerce";
 import { addActiveManagedProxyTlsOptions } from "./proxy/managed-proxy-undici.js";
 import { withUndiciErrorDiagnostics } from "./undici-error-diagnostics.js";
 import { resolveUndiciAutoSelectFamilyConnectOptions } from "./undici-family-policy.js";
 
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 const requireUndici = createRequire(import.meta.url);
 let undiciModule: typeof import("undici") | undefined;
 

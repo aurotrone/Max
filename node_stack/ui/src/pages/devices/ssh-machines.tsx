@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { createMemo, createSignal, createUniqueId, Show } from "solid-js";
 import type { GatewayNodesConfig } from "../../../../src/config/types.gateway.ts";
 import { formatHostForUrl } from "../../../../src/infra/net/hostname.ts";
@@ -14,7 +14,7 @@ import { liveValue } from "../../lib/reactive/live-value.ts";
 import { DeviceDisclosure } from "./view-shared.tsx";
 
 export type Machine = NonNullable<GatewayNodesConfig["ssh"]>[string] & { name: string };
-export const SSH_HELP = "https://docs.aurotrone.ai/nodes/node-exec#ssh-machines";
+export const SSH_HELP = "https://docs.max.ai/nodes/node-exec#ssh-machines";
 
 function machineIn(config: Readonly<Record<string, unknown>>, name: string): Machine | undefined {
   const nodes = asNullableRecord(asNullableRecord(config.gateway)?.nodes);
@@ -171,7 +171,7 @@ export function SshMachineForm(props: {
           </Show>
         </form>
       </div>
-      <aurotrone-modal-actions class="oc-dialog__footer" hidden={props.hidden}>
+      <max-modal-actions class="oc-dialog__footer" hidden={props.hidden}>
         <button type="button" class="btn" disabled={busy()} onClick={() => props.close()}>
           {t("common.cancel")}
         </button>
@@ -182,7 +182,7 @@ export function SshMachineForm(props: {
               ? t("common.save")
               : t("devices.ssh.save")}
         </button>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </>
   );
 }
@@ -260,7 +260,7 @@ export function SshEditor(props: {
   close: () => void;
 }) {
   return (
-    <aurotrone-modal-dialog label={t("devices.ssh.edit")} onModal-cancel={() => props.close()}>
+    <max-modal-dialog label={t("devices.ssh.edit")} onModal-cancel={() => props.close()}>
       <section class="oc-dialog device-pair-setup">
         <header class="oc-dialog__header">
           <h2 class="oc-dialog__title">{t("devices.ssh.edit")}</h2>
@@ -272,6 +272,6 @@ export function SshEditor(props: {
           close={() => props.close()}
         />
       </section>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

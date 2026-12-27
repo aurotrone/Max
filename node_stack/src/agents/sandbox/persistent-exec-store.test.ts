@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import * as containerEngine from "./container-engine.js";
 import { stopDockerPersistentExec } from "./docker-persistent-exec.js";
@@ -30,16 +30,16 @@ import { removeRegistryEntry, updateRegistry } from "./registry.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 
 async function fixture(initializeRegistry = true) {
-  const root = tempDirs.make("aurotrone-sandbox-custody-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  const root = tempDirs.make("max-sandbox-custody-");
+  vi.stubEnv("MAX_STATE_DIR", root);
   if (initializeRegistry) {
     await updateRegistry(registryEntry);
   }
@@ -54,7 +54,7 @@ async function fixture(initializeRegistry = true) {
   });
   return {
     store: createSandboxPersistentExecStore(),
-    databasePath: path.join(root, "state", "aurotrone.sqlite"),
+    databasePath: path.join(root, "state", "max.sqlite"),
   };
 }
 
@@ -79,13 +79,13 @@ it("keeps unused custody reads noncreating, including an existing database witho
   const { store, databasePath } = await fixture(false);
   expect(await store.list()).toEqual([]);
   expect(fs.existsSync(databasePath)).toBe(false);
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   expect(await store.list({ ownerKey: reservation.ownerKey })).toEqual([]);
   expect(
     db.prepare("SELECT name FROM sqlite_schema WHERE name = 'sandbox_persistent_execs'").all(),
   ).toEqual([]);
   expect(db.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+    user_version: MAX_STATE_SCHEMA_VERSION,
   });
 });
 
@@ -200,15 +200,15 @@ it("retains cleanup through registry writes and deletion, then reopens without a
   await updateRegistry({ ...entry, lastUsedAtMs: 2 });
   await removeRegistryEntry(entry.containerName);
   expect(await store.list({ sourceIdentity: reservation.sourceIdentity })).toEqual([prepared]);
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-unrelated-custody-"));
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-unrelated-custody-"));
   expect(await createSandboxPersistentExecStore({ env: store.environment }).list()).toEqual([
     prepared,
   ]);
-  const { db } = openAurotroneStateDatabase({ env: store.environment });
+  const { db } = openMaxStateDatabase({ env: store.environment });
   expect(db.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+    user_version: MAX_STATE_SCHEMA_VERSION,
   });
   expect(db.prepare("PRAGMA integrity_check").all()).toEqual([{ integrity_check: "ok" }]);
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);

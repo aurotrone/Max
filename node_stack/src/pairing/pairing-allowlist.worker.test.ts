@@ -5,11 +5,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveStableChannelIngressPolicy } from "../channels/message-access/runtime.js";
 import * as kysely from "../infra/kysely-sync.js";
 import { createRuntimeChannel } from "../plugins/runtime/runtime-channel.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { writeChannelPairingStateSnapshot } from "./pairing-store-sqlite.test-helpers.js";
 import {
@@ -18,7 +18,7 @@ import {
 } from "./pairing-store.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
-  afterAll(() => closeAurotroneStateDatabaseAsync().then(cleanup)),
+  afterAll(() => closeMaxStateDatabaseAsync().then(cleanup)),
 );
 let root: string;
 let env: NodeJS.ProcessEnv;
@@ -39,11 +39,11 @@ function resolveIngress(accountId: string) {
 }
 
 beforeAll(() => {
-  root = directories.make("aurotrone-pairallow-worker-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  root = directories.make("max-pairallow-worker-");
+  env = { ...process.env, MAX_STATE_DIR: root };
   writeAllowlist("demo", { alpha: ["second", "first"], beta: ["other"] });
 });
-beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", root));
+beforeEach(() => vi.stubEnv("MAX_STATE_DIR", root));
 
 afterEach(restoreMocksAndEnvs);
 
@@ -63,7 +63,7 @@ it("reads pairing allowlists through ingress and plugin runtime without caller-t
 
 it("returns no permission without creating a missing store and still validates keys", async () => {
   const missing = path.join(root, "missing");
-  const missingEnv = { ...env, AUROTRONE_STATE_DIR: missing };
+  const missingEnv = { ...env, MAX_STATE_DIR: missing };
   await expect(readAllowlist("demo", missingEnv)).resolves.toEqual([]);
   expect(fs.existsSync(missing)).toBe(false);
   await expect(readAllowlist("", missingEnv)).rejects.toThrow("invalid pairing channel");
@@ -77,24 +77,24 @@ it.each(["__proto__", "constructor"])("rejects inherited account %s", async (acc
   expect(ingress.ingress.admission).not.toBe("dispatch");
   const missing = path.join(root, `missing-${accountId}`);
   await expect(
-    readAllowlist("demo", { ...env, AUROTRONE_STATE_DIR: missing }, accountId),
+    readAllowlist("demo", { ...env, MAX_STATE_DIR: missing }, accountId),
   ).rejects.toBeInstanceOf(TypeError);
   expect(fs.existsSync(missing)).toBe(false);
 });
 
 it("reads current normalized rows from the captured store despite an inherited snapshot", async () => {
-  await withAurotroneStateDatabaseReadSnapshot(
+  await withMaxStateDatabaseReadSnapshot(
     async () => {
       writeAllowlist("legacy", { alpha: ["last", "first"] });
-      openAurotroneStateDatabase({ env }).db.exec(
+      openMaxStateDatabase({ env }).db.exec(
         "UPDATE channel_pairing_allow_entries SET account_id = ' Alpha ' WHERE channel_key = 'legacy'",
       );
       const capturedEnv = { ...env };
       const result = readAllowlist("legacy", capturedEnv, " ALPHA ");
-      capturedEnv.AUROTRONE_STATE_DIR = path.join(root, "replacement");
+      capturedEnv.MAX_STATE_DIR = path.join(root, "replacement");
       await expect(result).resolves.toEqual(["last", "first"]);
       expect(readAllowlistSync("legacy", env, " ALPHA ")).toEqual(["last", "first"]);
-      expect(fs.existsSync(capturedEnv.AUROTRONE_STATE_DIR)).toBe(false);
+      expect(fs.existsSync(capturedEnv.MAX_STATE_DIR)).toBe(false);
     },
     { env },
   );

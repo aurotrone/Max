@@ -2,7 +2,7 @@ import { requestSessionEntryCurrentAdmission } from "../../config/sessions/sessi
 import type { SessionEntryCurrentSource } from "../../config/sessions/session-entry-current.types.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -68,7 +68,7 @@ function operation<
       type === "placementTurns.claim" ||
       type === "placementTurns.release" ||
       type === "placementTurns.releaseIfOwned";
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const sessionId =
           "claim" in input

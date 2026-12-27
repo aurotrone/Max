@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AdmittedRunContext } from "../admitted-run-context.js";
 
 const broker = vi.hoisted(() => ({
@@ -7,8 +7,8 @@ const broker = vi.hoisted(() => ({
   waitForApproval: vi.fn(),
 }));
 const written = vi.hoisted(() => ({
-  config: undefined as AurotroneConfig | undefined,
-  active: undefined as AurotroneConfig | undefined,
+  config: undefined as MaxConfig | undefined,
+  active: undefined as MaxConfig | undefined,
 }));
 
 // mock-isolation: stands in for the Gateway approval transport; the test drives decisions.
@@ -23,8 +23,8 @@ vi.mock("../tools/gateway-caller-context.js", () => ({
 }));
 // mock-isolation: captures the config write instead of touching a real config file.
 vi.mock("../../config/mutate.js", () => ({
-  mutateConfigFileWithRetry: async (params: { mutate: (draft: AurotroneConfig) => void }) => {
-    const draft: AurotroneConfig = { agents: { entries: { main: { name: "Main" } } } };
+  mutateConfigFileWithRetry: async (params: { mutate: (draft: MaxConfig) => void }) => {
+    const draft: MaxConfig = { agents: { entries: { main: { name: "Main" } } } };
     params.mutate(draft);
     written.config = draft;
     // Like the Gateway reloader: the saved config becomes active after the write returns.

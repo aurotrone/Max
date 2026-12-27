@@ -7,7 +7,7 @@ import { readRestartSentinelReadOnly } from "../../infra/restart-sentinel.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as state from "../../state/aurotrone-state-db.js";
+import * as state from "../../state/max-state-db.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
   withUpdateCommandExecutor,
@@ -27,10 +27,10 @@ function useActivationClock() {
 }
 afterEach(async () => {
   try {
-    await state.closeAurotroneStateDatabaseAsync();
+    await state.closeMaxStateDatabaseAsync();
   } finally {
     vi.useRealTimers();
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
   }
 });
 
@@ -38,7 +38,7 @@ it.each([false, true])("keeps custody after timeout (retained: %s)", async (reta
   const { root, serviceRoot: retainedRoot } = fixture();
   const serviceRoot = retained ? retainedRoot : undefined;
   const roots = serviceRoot ? [root, serviceRoot] : [root];
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const run: NonNullable<UpdateCommandOptions["run"]> = {
     runId: ledger.createUpdateRun({ trigger: "cli" }, { env }).runId,
     env,
@@ -93,7 +93,7 @@ it.each([false, true])("keeps custody after timeout (retained: %s)", async (reta
     expect(onResult).not.toHaveBeenCalled();
     expect(ledger.getUpdateRun(run.runId, { env })).toEqual(before);
     expect(await readRestartSentinelReadOnly(env)).toBeNull();
-    expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "update-reports"))).toBe(false);
+    expect(fs.existsSync(path.join(env.MAX_STATE_DIR, "update-reports"))).toBe(false);
     for (const ownedRoot of roots) {
       expect(createManagedHandoffLeaseStore().read(ownedRoot)).toMatchObject({
         kind: "current",
@@ -116,7 +116,7 @@ it.each([false, true])("keeps custody after timeout (retained: %s)", async (reta
     expect(createManagedHandoffLeaseStore().read(ownedRoot)).toEqual({ kind: "absent" });
   }
   expect(vi.getTimerCount()).toBe(1);
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -151,7 +151,7 @@ it.each([undefined, 48 * 60 * 60_000])(
     }
     const budget = await resolveUpdateFinalizationTimeoutMs(callerTimeoutMs, {
       databases: [{ path: database }],
-      env: { ...process.env, AUROTRONE_STATE_DIR: root, XDG_CACHE_HOME: path.join(root, "cache") },
+      env: { ...process.env, MAX_STATE_DIR: root, XDG_CACHE_HOME: path.join(root, "cache") },
     }).finally(() => {
       for (const [name, value] of Object.entries(temporary)) {
         vi.stubEnv(name, value);

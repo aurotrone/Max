@@ -33,7 +33,7 @@ mkdirSync(root, { mode: 0o700 });
 for (const name of ["home", "tmp", "workspace"]) {
   mkdirSync(path.join(root, name));
 }
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const port = await getFreePort();
 const origin = `http://127.0.0.1:${port}`;
 writeFileSync(
@@ -57,9 +57,9 @@ process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
     TMPDIR: path.join(root, "tmp"),
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: root,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   },
 });
 const target = new URL("../../src/gateway/session-yield-sweep.ts", import.meta.url).href;
@@ -87,11 +87,11 @@ registerHooks({
     return next(url, context);
   },
 });
-const owner = await import("../../src/state/aurotrone-agent-db.ts");
+const owner = await import("../../src/state/max-agent-db.ts");
 const scope = { agentId: "main" };
 const start = Date.now();
-owner.openAurotroneAgentDatabase(scope);
-owner.runAurotroneAgentWriteTransaction(({ db }) => {
+owner.openMaxAgentDatabase(scope);
+owner.runMaxAgentWriteTransaction(({ db }) => {
   const insert = db.prepare(
     "INSERT INTO session_nodes (session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES(?,?,?,?,1)",
   );
@@ -106,7 +106,7 @@ owner.runAurotroneAgentWriteTransaction(({ db }) => {
     );
   }
 }, scope);
-await owner.closeAurotroneAgentDatabasesAsync();
+await owner.closeMaxAgentDatabasesAsync();
 const { GatewayScheduler } = await import("../../src/infra/gateway-scheduler.ts");
 const { getSessionRowSelectionMetrics } = await import("../../src/infra/gateway-work-metrics.ts");
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.ts");
@@ -132,7 +132,7 @@ const ready = Promise.withResolvers();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-sweep",

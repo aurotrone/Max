@@ -2,10 +2,10 @@ import {
   filterChannelInboundQuoteContext,
   formatMediaPlaceholderText,
   resolveInboundSupplementalSenderAllowed,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { HistoryEntry, HistoryMediaEntry } from "aurotrone/plugin-sdk/reply-history";
-import { shouldIncludeSupplementalContext } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import type { HistoryEntry, HistoryMediaEntry } from "max/plugin-sdk/reply-history";
+import { shouldIncludeSupplementalContext } from "max/plugin-sdk/security-runtime";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import {
   getComparableIdentityValues,
   getReplyContext,

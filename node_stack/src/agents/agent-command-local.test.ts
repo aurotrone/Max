@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { McpServer } from "@modelcontextprotocol/server";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CronCreatorAuthorityCapability } from "../gateway/cron-creator-authority-grant.types.js";
 import type { GatewaySchedulerClock } from "../infra/gateway-scheduler.js";
@@ -25,9 +25,9 @@ import {
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   acquireSessionMcpRuntime,
   disposeAllSessionMcpRuntimes,
@@ -81,14 +81,14 @@ vi.mock("./command/runtime-loaders.js", () => ({
 
 vi.mock("./mcp-transport.js", () => ({ resolveMcpTransport: mocks.resolveTransport }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 beforeEach(async () => {
   await disposeAllSessionMcpRuntimes();
   Reflect.deleteProperty(globalThis, SESSION_MCP_RUNTIME_MANAGER_KEY);
   clock = createGatewaySchedulerClock();
   mocks.scheduler.clock = clock.clock;
-  state = await createAurotroneTestState({ label: "local-command-authority" });
+  state = await createMaxTestState({ label: "local-command-authority" });
 });
 afterEach(async () => {
   await disposeAllSessionMcpRuntimes();
@@ -480,7 +480,7 @@ it("keeps runtime memory registrations through local command preparation and dra
   expect(closeAllMemorySearchManagers).toHaveBeenCalledOnce();
 });
 it("runs on the prepared plugin registry without another registration", async () => {
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   resetGlobalHookRunner();
   const event = `local-registration:${state.root}`;
   const registrations: string[] = [];
@@ -536,7 +536,7 @@ describe("agent command static capabilities", () => {
   it.each(cases)("uses prepared $inventory capabilities on the first request", async (testCase) => {
     await withTempHome(
       async (home) => {
-        const configPath = path.join(home, "aurotrone.json");
+        const configPath = path.join(home, "max.json");
         const stateDir = path.join(home, "state");
         const requests: Array<{ method?: string; url?: string; auth?: string; model: string }> = [];
         const server = http.createServer((req, res) => {
@@ -589,7 +589,7 @@ describe("agent command static capabilities", () => {
             throw new Error("Expected a TCP fixture address");
           }
           const baseUrl = `http://127.0.0.1:${address.port}/proxy/v1`;
-          const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath };
+          const env = { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath };
           const primary = "litellm/claude-opus-4-6";
           const litellmProvider = {
             baseUrl,
@@ -641,7 +641,7 @@ describe("agent command static capabilities", () => {
           const { stdout } = await promisify(execFile)(
             process.execPath,
             [
-              path.resolve("aurotrone.mjs"),
+              path.resolve("max.mjs"),
               "agent",
               "--local",
               "--agent",
@@ -658,7 +658,7 @@ describe("agent command static capabilities", () => {
                 HOME: home,
                 USERPROFILE: home,
                 ...env,
-                AUROTRONE_NO_RESPAWN: "1",
+                MAX_NO_RESPAWN: "1",
               },
               timeout: 60_000,
               maxBuffer: 10 * 1024 * 1024,
@@ -684,7 +684,7 @@ describe("agent command static capabilities", () => {
           });
         }
       },
-      { prefix: "aurotrone-static-first-request-" },
+      { prefix: "max-static-first-request-" },
     );
   });
 });

@@ -1,30 +1,30 @@
 {
-  "name": "@aurotrone/acpx",
+  "name": "@max/acpx",
   "version": "2026.12.15",
-  "description": "Aurotrone ACP runtime backend with plugin-owned session and transport management.",
+  "description": "Max ACP runtime backend with plugin-owned session and transport management.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.99.1",
     "@agentclientprotocol/codex-acp": "2.3.0",
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "acpx": "0.26.0",
     "smol-toml": "1.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/acpx",
-      "npmSpec": "@aurotrone/acpx",
+      "aurohubSpec": "aurohub:@max/acpx",
+      "npmSpec": "@max/acpx",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.25",
       "requiredPlatformPackages": [
@@ -48,7 +48,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

@@ -10,7 +10,7 @@ OpenCode Go is a separate paid subscription inside [OpenCode](/providers/opencod
 It uses the same `OPENCODE_API_KEY` credential infrastructure as Zen, but a Zen
 key does not automatically include Go entitlement. Go keeps its own runtime
 provider id (`opencode-go`) so upstream per-model routing stays correct.
-OpenCode Go is bundled in the Aurotrone package, so onboarding
+OpenCode Go is bundled in the Max package, so onboarding
 and configuration are sufficient; no separate plugin install is required.
 
 | Property         | Value                                              |
@@ -22,7 +22,7 @@ and configuration are sufficient; no separate plugin install is required.
 
 ## Getting started
 
-OpenCode Go is already included with Aurotrone. Continue with
+OpenCode Go is already included with Max. Continue with
 interactive onboarding or pass the shared OpenCode API key directly.
 
 <Tabs>
@@ -30,17 +30,17 @@ interactive onboarding or pass the shared OpenCode API key directly.
     <Steps>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice opencode-go
+        max onboard --auth-choice opencode-go
         ```
       </Step>
       <Step title="Set a Go model as default">
         ```bash
-        aurotrone config set agents.defaults.model.primary "opencode-go/kimi-k3"
+        max config set agents.defaults.model.primary "opencode-go/kimi-k3"
         ```
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list --provider opencode-go
+        max models list --provider opencode-go
         ```
       </Step>
     </Steps>
@@ -50,12 +50,12 @@ interactive onboarding or pass the shared OpenCode API key directly.
     <Steps>
       <Step title="Pass the key directly">
         ```bash
-        aurotrone onboard --opencode-go-api-key "$OPENCODE_API_KEY"
+        max onboard --opencode-go-api-key "$OPENCODE_API_KEY"
         ```
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list --provider opencode-go
+        max models list --provider opencode-go
         ```
       </Step>
     </Steps>
@@ -65,7 +65,7 @@ interactive onboarding or pass the shared OpenCode API key directly.
 ## Browser sign-in
 
 To sign in with your browser instead of an API key, run
-`aurotrone models auth login --provider opencode-go --method oauth` and pick a
+`max models auth login --provider opencode-go --method oauth` and pick a
 workspace with a Go subscription. Go keeps a sign-in separate from the Zen
 catalog's. See [OpenCode browser sign-in](/providers/opencode#browser-sign-in).
 
@@ -80,19 +80,19 @@ catalog's. See [OpenCode browser sign-in](/providers/opencode#browser-sign-in).
 
 ## Catalog
 
-Run `aurotrone models list --provider opencode-go` for the current model list.
-Aurotrone shows every model ID Go's model list advertises and enriches it with
+Run `max models list --provider opencode-go` for the current model list.
+Max shows every model ID Go's model list advertises and enriches it with
 metadata from `https://models.opencode.ai/api.json`, so new models appear without
-an Aurotrone update. IDs the metadata does not describe yet use Go's
-OpenAI-compatible route with default limits. Aurotrone also identifies itself with
-its `aurotrone/<version>` User-Agent on model-list requests. The upstream catalog is downloaded and
+an Max update. IDs the metadata does not describe yet use Go's
+OpenAI-compatible route with default limits. Max also identifies itself with
+its `max/<version>` User-Agent on model-list requests. The upstream catalog is downloaded and
 cached only when OpenCode Zen or Go is configured or explicitly selected with
 OpenCode credentials; it is never fetched at startup or while using unrelated
 providers.
 
 Example refs include `opencode-go/deepseek-v4.1-flash`, `opencode-go/kimi-k3`, and
 `opencode-go/qwen3.8-max`. Use the CLI for the current lineup rather than treating
-these examples as an inventory. Aurotrone excludes deprecated rows from active
+these examples as an inventory. Max excludes deprecated rows from active
 discovery and applies refreshed lifecycle status to its offline fallback.
 Bundled preview rows stay hidden until accepted upstream metadata supplies them.
 Existing explicit refs in the bundled seed remain resolvable.
@@ -118,13 +118,13 @@ the normal sign-in and credential-cooldown behavior.
 
 Retention and training policies vary by model. Review the current
 [OpenCode Go privacy table](https://opencode.ai/docs/go/#privacy) before using a
-model, because provider policy can change independently of Aurotrone.
+model, because provider policy can change independently of Max.
 
 ## Advanced configuration
 
 <AccordionGroup>
   <Accordion title="Routing behavior">
-    Aurotrone selects each model’s API family and endpoint automatically; no extra
+    Max selects each model’s API family and endpoint automatically; no extra
     provider config is required. Chat Completions and Responses use
     `https://opencode.ai/inference/go/openai/v1`, Anthropic Messages uses
     `https://opencode.ai/inference/go/anthropic` (the transport appends `/v1/messages`),

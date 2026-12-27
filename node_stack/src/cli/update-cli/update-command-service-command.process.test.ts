@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { formatCliProcessFailure, runCliProcessChild } from "../cli-process-child.test-helpers.js";
 import { updateServiceRuntimeEntrypoints } from "./update-command-legacy-finalize-entrypoint.test-support.js";
 
@@ -20,8 +20,8 @@ it.each([
   "install revoked",
   "install slow",
 ] as const)("handles %s after replacing the updater's module files", async (scenario) => {
-  await withAurotroneTestState(
-    { prefix: "aurotrone-update-command-replacement-", scenario: "minimal", applyEnv: false },
+  await withMaxTestState(
+    { prefix: "max-update-command-replacement-", scenario: "minimal", applyEnv: false },
     async (state) => {
       const script = String.raw`
           import assert from "node:assert/strict";
@@ -72,10 +72,10 @@ it.each([
           await fs.mkdir(dist);
           const managedEnv = scenario.endsWith(" managed") ? {
             ...process.env,
-            AUROTRONE_SERVICE_MARKER: "aurotrone",
-            AUROTRONE_SERVICE_KIND: "gateway",
-            AUROTRONE_GATEWAY_SERVICE_PID: "1234",
-            AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.recovery-fixture",
+            MAX_SERVICE_MARKER: "max",
+            MAX_SERVICE_KIND: "gateway",
+            MAX_GATEWAY_SERVICE_PID: "1234",
+            MAX_LAUNCHD_LABEL: "ai.max.recovery-fixture",
           } : undefined;
           const params = {
             result: { root, mode: "npm" },
@@ -96,12 +96,12 @@ it.each([
               'fs.writeFileSync(' + JSON.stringify(receipt) + ', JSON.stringify({',
               '  args: process.argv.slice(2),',
               '  node: process.execPath,',
-              '  config: process.env.AUROTRONE_CONFIG_PATH,',
+              '  config: process.env.MAX_CONFIG_PATH,',
               '  compileCacheDisabled: process.env.NODE_DISABLE_COMPILE_CACHE,',
-              '  serviceMarker: process.env.AUROTRONE_SERVICE_MARKER,',
-              '  serviceKind: process.env.AUROTRONE_SERVICE_KIND,',
-              '  servicePid: process.env.AUROTRONE_GATEWAY_SERVICE_PID,',
-              '  serviceLabel: process.env.AUROTRONE_LAUNCHD_LABEL,',
+              '  serviceMarker: process.env.MAX_SERVICE_MARKER,',
+              '  serviceKind: process.env.MAX_SERVICE_KIND,',
+              '  servicePid: process.env.MAX_GATEWAY_SERVICE_PID,',
+              '  serviceLabel: process.env.MAX_LAUNCHD_LABEL,',
               '}));',
               scenario === "install slow" ? 'const timer = setInterval(() => { if (fs.existsSync(' + JSON.stringify(release) + ')) clearInterval(timer); }, 5);' : '',
             ].join("\n"));
@@ -139,9 +139,9 @@ it.each([
               assert.deepEqual(observed, {
                 args: ["gateway", action, action === "restart" ? "--preserve-definition" : "--force", "--json"],
                 node: process.execPath,
-                config: process.env.AUROTRONE_CONFIG_PATH,
+                config: process.env.MAX_CONFIG_PATH,
                 compileCacheDisabled: "1",
-                ...(managedEnv ? { serviceLabel: "ai.aurotrone.recovery-fixture" } : {}),
+                ...(managedEnv ? { serviceLabel: "ai.max.recovery-fixture" } : {}),
               });
             }
           console.log("UPDATE_COMMAND_AFTER_REPLACEMENT_OK");

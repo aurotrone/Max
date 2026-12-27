@@ -26,7 +26,7 @@ describe.runIf(process.platform === "win32")("Windows package install handoff", 
       expect(result.stdout).toContain("npm notice");
     }
     expect(result.stdout).toContain(
-      exitCode === 0 ? "Aurotrone fixture" : "npm install failed with exit code 23",
+      exitCode === 0 ? "Max fixture" : "npm install failed with exit code 23",
     );
   });
 });

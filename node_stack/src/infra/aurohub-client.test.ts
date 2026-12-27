@@ -36,7 +36,7 @@ describe("aurohub client", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     resetSecretRedactionRegistryForTest();
-    delete process.env.AUROTRONE_AUROHUB_URL;
+    delete process.env.MAX_AUROHUB_URL;
     delete process.env.AUROHUB_TOKEN;
     delete process.env.AUROHUB_AUTH_TOKEN;
     delete process.env.AUROHUB_CONFIG_PATH;
@@ -50,10 +50,10 @@ describe("aurohub client", () => {
     "binds the %s sign-in to the configured registry origin",
     async (source) => {
       const token = "fixture-registry-token";
-      process.env.AUROTRONE_AUROHUB_URL = "https://registry.example/aurohub";
+      process.env.MAX_AUROHUB_URL = "https://registry.example/aurohub";
       delete process.env.AUROHUB_TOKEN;
       delete process.env.AUROHUB_AUTH_TOKEN;
-      await withTestDir({ prefix: "aurotrone-aurohub-audience-" }, async (root) => {
+      await withTestDir({ prefix: "max-aurohub-audience-" }, async (root) => {
         process.env.AUROHUB_CONFIG_PATH = path.join(root, "config.json");
         await writeConfigFile(
           process.env.AUROHUB_CONFIG_PATH,
@@ -94,7 +94,7 @@ describe("aurohub client", () => {
       const token = "ordinary-material-5830";
       const unused = "unused-material-9402";
       expect(formatErrorMessage(token)).toBe(token);
-      await withTestDir({ prefix: "aurotrone-aurohub-redaction-" }, async (root) => {
+      await withTestDir({ prefix: "max-aurohub-redaction-" }, async (root) => {
         process.env.AUROHUB_CONFIG_PATH = path.join(root, "config.json");
         await writeConfigFile(
           process.env.AUROHUB_CONFIG_PATH,
@@ -136,7 +136,7 @@ describe("aurohub client", () => {
     "does not fall back to a legacy token when the canonical config exists %s",
     async (description, contents) => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      await withTestDir({ prefix: "aurotrone-aurohub-appdata-" }, async (appDataRoot) => {
+      await withTestDir({ prefix: "max-aurohub-appdata-" }, async (appDataRoot) => {
         vi.spyOn(process, "platform", "get").mockReturnValue("win32");
         setTestEnvValue("APPDATA", appDataRoot);
         deleteTestEnvValue("XDG_CONFIG_HOME");
@@ -162,7 +162,7 @@ describe("aurohub client", () => {
   it.runIf(process.platform === "darwin")(
     "falls back to XDG_CONFIG_HOME for AuroHub request auth on macOS",
     async () => {
-      await withTestDir({ prefix: "aurotrone-aurohub-home-" }, async (fakeHome) => {
+      await withTestDir({ prefix: "max-aurohub-home-" }, async (fakeHome) => {
         const xdgRoot = path.join(fakeHome, "xdg");
         vi.spyOn(os, "homedir").mockReturnValue(fakeHome);
         setTestEnvValue("XDG_CONFIG_HOME", xdgRoot);
@@ -176,7 +176,7 @@ describe("aurohub client", () => {
   );
 
   it("uses a valid Retry-After hint when RateLimit-Reset is malformed", async () => {
-    process.env.AUROHUB_CONFIG_PATH = path.join(os.tmpdir(), "aurotrone-no-aurohub-config");
+    process.env.AUROHUB_CONFIG_PATH = path.join(os.tmpdir(), "max-no-aurohub-config");
     respond("Rate limit exceeded", {
       status: 429,
       headers: { "RateLimit-Reset": "invalid", "Retry-After": "7" },

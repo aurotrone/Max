@@ -107,7 +107,7 @@ function ownerMessage(content: string, metadata: Record<string, unknown> = {}) {
   return {
     role: "user",
     content,
-    __aurotrone: {
+    __max: {
       senderId: "owner",
       senderName: "Owner",
       senderIdentity: { type: "profile", id: "owner" },
@@ -221,7 +221,7 @@ suite.define(() => {
     const caret = preview.locator(".agent-chat__typing-caret");
     await expect(caret).toHaveCount(1);
     expect(await caretPrefix(preview)).toBe(draft.slice(0, cursor));
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const frame = await takeControlUiScreenshotFrame(page, row, [preview], {
         animations: "disabled",
         elements: [row],
@@ -367,7 +367,7 @@ suite.define(() => {
     const text = row.locator(".session-suggestion__text");
     const state = row.locator(".session-suggestion__state");
     await expect(text).toHaveText(prompt);
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const frame = await takeControlUiScreenshotFrame(page, row, [text, state], {
         animations: "disabled",
         elements: [row, state],

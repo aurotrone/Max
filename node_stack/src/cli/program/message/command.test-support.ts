@@ -46,7 +46,7 @@ vi.mock("../../one-shot-exit.js", async (importOriginal) => ({
 
 export function createMessageCliProgram(channels = "discord|matrix|msteams|slack") {
   const program = new Command()
-    .name("aurotrone")
+    .name("max")
     .exitOverride()
     .configureOutput({ writeErr() {}, writeOut() {} });
   registerMessageCommands(program, {

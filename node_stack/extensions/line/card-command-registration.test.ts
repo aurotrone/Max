@@ -1,11 +1,11 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotronePluginCommandDefinition } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxPluginCommandDefinition } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { describe, expect, it } from "vitest";
 import lineEntry from "./index.js";
 
-function registeredCardCommand(): AurotronePluginCommandDefinition {
-  const commands: AurotronePluginCommandDefinition[] = [];
+function registeredCardCommand(): MaxPluginCommandDefinition {
+  const commands: MaxPluginCommandDefinition[] = [];
   lineEntry.register(
     createTestPluginApi({
       registrationMode: "tool-discovery",

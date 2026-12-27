@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { SandboxPersistentExecRecord } from "./persistent-exec-store.types.js";
@@ -433,12 +433,12 @@ it("fences a dedicated stream writer and requires settlement before retiring its
     receipt: { version: 1, target, attemptId, parentContainerId: id, containerId: childId },
   };
   mocks.custody.mockResolvedValue([record]);
-  mockEngine({ owned: id, [`aurotrone-stream-${attemptId}`]: childId }, () => {});
+  mockEngine({ owned: id, [`max-stream-${attemptId}`]: childId }, () => {});
   const persistCustody = vi.fn();
   const { resume, retire } = await quiesce({ persist: persistCustody });
   expect(persistCustody).toHaveBeenLastCalledWith([
     { name: entry.containerName, id },
-    { name: `aurotrone-stream-${attemptId}`, id: childId },
+    { name: `max-stream-${attemptId}`, id: childId },
   ]);
   expect(commands("pause")).toEqual([id, childId].map((runtimeId) => ["pause", runtimeId]));
   await expect(retire()).rejects.toThrow("Settle persistent streams");

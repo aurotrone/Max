@@ -34,23 +34,23 @@ const projects = [
     displayName: "main",
     source: "workspace",
     agentId: "main",
-    repoRoot: "/home/aurotrone/.aurotrone/workspace",
+    repoRoot: "/home/max/.max/workspace",
   },
   {
     id: "site",
     displayName: "site",
     source: "registered",
-    repositoryIdentity: "aurotrone/site",
+    repositoryIdentity: "max/site",
     repoRoot: "/srv/projects/site",
-    originUrl: "https://github.com/aurotrone/site.git",
+    originUrl: "https://github.com/max/site.git",
   },
   {
     id: "docs",
     displayName: "docs",
     source: "cloned",
-    repositoryIdentity: "aurotrone/docs",
-    repoRoot: "/home/aurotrone/.aurotrone/projects/docs",
-    originUrl: "https://github.com/aurotrone/docs.git",
+    repositoryIdentity: "max/docs",
+    repoRoot: "/home/max/.max/projects/docs",
+    originUrl: "https://github.com/max/docs.git",
   },
 ];
 
@@ -84,7 +84,7 @@ suite.define(() => {
           "config.patch": { ok: true },
           "fs.listDir": {
             path: "/srv/projects",
-            home: "/home/aurotrone",
+            home: "/home/max",
             parent: "/srv",
             entries: [
               { name: "api", path: "/srv/projects/api" },
@@ -110,7 +110,7 @@ suite.define(() => {
         "Repositories2",
         "Agent workspaces1",
       ]);
-      const site = page.locator(".session-row", { hasText: "aurotrone/site" });
+      const site = page.locator(".session-row", { hasText: "max/site" });
       await expect.poll(() => site.textContent()).toContain("contractor");
       await capture(page, "projects-list.png");
 

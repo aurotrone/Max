@@ -38,7 +38,7 @@ async function runWorkerTurn(
 ): Promise<string> {
   const config = getRuntimeConfig();
   if (!config.cloudWorkers?.requiredProfile) {
-    throw new Error("Ask Aurotrone needs an active required worker session for this conversation.");
+    throw new Error("Ask Max needs an active required worker session for this conversation.");
   }
   const configuredTimeout = resolveAgentTimeoutMs({ cfg: config });
   const timeoutMs =
@@ -55,11 +55,11 @@ async function runWorkerTurn(
     !route ||
     route.runner !== "embedded" ||
     (route.agentHarnessRuntimeOverride &&
-      route.agentHarnessRuntimeOverride !== "aurotrone" &&
+      route.agentHarnessRuntimeOverride !== "max" &&
       route.agentHarnessRuntimeOverride !== "auto")
   ) {
     throw new Error(
-      "Configure an embedded Aurotrone model on the Gateway to use Ask Aurotrone with a required worker.",
+      "Configure an embedded Max model on the Gateway to use Ask Max with a required worker.",
     );
   }
   worker.assertCanStart();
@@ -76,11 +76,11 @@ async function runWorkerTurn(
       });
       if (!placed.sandbox) {
         throw new Error(
-          "Ask Aurotrone needs the required worker connected as this session's sandbox. Reconnect the worker, then retry.",
+          "Ask Max needs the required worker connected as this session's sandbox. Reconnect the worker, then retry.",
         );
       }
     }
-    const runId = `ask-aurotrone-worker-${randomUUID()}`;
+    const runId = `ask-max-worker-${randomUUID()}`;
     const admission = prepareSystemAgentRunAdmission(
       config,
       runId,
@@ -101,12 +101,12 @@ async function runWorkerTurn(
           ? { authProfileId: route.authProfileId, authProfileIdSource: "user" as const }
           : {}),
         workspaceDir,
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         preparedRunAdmission: admission,
         abortSignal: signal,
         lane: CommandLane.SystemAgentInference,
         trigger: "manual",
-        messageChannel: "aurotrone",
+        messageChannel: "max",
         timeoutMs,
         modelRun: true,
         modelSelectionLocked: true,
@@ -117,7 +117,7 @@ async function runWorkerTurn(
         toolExecutionAllow: [],
         disableTrajectory: true,
         prompt: [
-          "You are Ask Aurotrone. Give concise setup and troubleshooting guidance. You cannot inspect the Gateway, run tools, or change settings.",
+          "You are Ask Max. Give concise setup and troubleshooting guidance. You cannot inspect the Gateway, run tools, or change settings.",
           message?.trim() || "Welcome the user in one sentence and ask what they need help with.",
         ].join("\n\n"),
       });
@@ -128,7 +128,7 @@ async function runWorkerTurn(
       }
       const reply = extractAgentRunText(result);
       if (!reply) {
-        throw new Error("Ask Aurotrone finished without an answer. Retry Ask Aurotrone.");
+        throw new Error("Ask Max finished without an answer. Retry Ask Max.");
       }
       return reply;
     } finally {

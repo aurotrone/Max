@@ -18,22 +18,22 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as legacyMainMigration from "./legacy-main-session-migration.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope.js";
@@ -62,10 +62,10 @@ function acpConfig(...agentIds: string[]) {
 
 function withAcpState(
   agentIds: string[],
-  run: (state: AurotroneTestState & ReturnType<typeof acpHarness>) => Promise<void>,
+  run: (state: MaxTestState & ReturnType<typeof acpHarness>) => Promise<void>,
   shared = false,
 ) {
-  return withAurotroneTestState({ scenario: "empty" }, async (state) => {
+  return withMaxTestState({ scenario: "empty" }, async (state) => {
     const harness = acpHarness(
       state.env,
       agentIds,
@@ -112,7 +112,7 @@ function writeRawAcpEntry(
   values: string[],
   valid: boolean,
 ) {
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   if (!valid) {
     runSqliteImmediateTransactionSync(database.db, () =>
       markCanonicalSessionValidationPending(database),
@@ -147,9 +147,9 @@ it.each([false, true])(
       seed("agent:main:main");
       const entered = createDeferredCore();
       const release = createDeferredCore();
-      const originalRead = stateReads.executeExistingAurotroneStateRead;
+      const originalRead = stateReads.executeExistingMaxStateRead;
       const reading = vi
-        .spyOn(stateReads, "executeExistingAurotroneStateRead")
+        .spyOn(stateReads, "executeExistingMaxStateRead")
         .mockImplementation(async (...args) => {
           if (args[1].type === "acpSessions.list") {
             entered.resolve();
@@ -195,8 +195,8 @@ it.each(["recorded", "ownerless", "literal"] as const)(
             : buildAcpDatabaseSessionKey("absent", "retired");
       const entry = seed(sessionKey, "deferred");
       seedMeta(env, sessionKey, entry.lifecycleRevision, acpMeta("deferred"));
-      const deferredPath = resolveAurotroneAgentSqlitePath({ agentId: "deferred", env });
-      await closeAurotroneAgentDatabaseByPathAsync(deferredPath);
+      const deferredPath = resolveMaxAgentSqlitePath({ agentId: "deferred", env });
+      await closeMaxAgentDatabaseByPathAsync(deferredPath);
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId: "deferred",
         paths: [deferredPath],
@@ -236,12 +236,12 @@ it.each(["retained-by-deletion", "unconfigured", "configured"] as const)(
         const key = "agent:retired:acp:legacy";
         const entry = seed(key, "retired");
         seedMeta(env, key, entry.lifecycleRevision, acpMeta("retired"));
-        const pathname = resolveAurotroneAgentSqlitePath({ agentId: "retired", env });
-        await closeAurotroneAgentDatabaseByPathAsync(pathname);
+        const pathname = resolveMaxAgentSqlitePath({ agentId: "retired", env });
+        await closeMaxAgentDatabaseByPathAsync(pathname);
         const database = openNodeSqliteDatabase(pathname);
         database.exec(`BEGIN IMMEDIATE;
-          PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1};
-          UPDATE schema_meta SET schema_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1} WHERE meta_key = 'primary';
+          PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1};
+          UPDATE schema_meta SET schema_version = ${MAX_AGENT_SCHEMA_VERSION - 1} WHERE meta_key = 'primary';
           COMMIT;`);
         database.close();
         if (disposition !== "configured") {
@@ -259,7 +259,7 @@ it.each(["retained-by-deletion", "unconfigured", "configured"] as const)(
             },
             { env },
           );
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             (db) => completeAgentDeletionJournalInDatabase(db, "retired", deletion.operationId),
             { env },
           );
@@ -322,10 +322,10 @@ it("startup requires offline ACP repair before handing restored stores to runtim
       }
       if (shape === "unsettled") {
         await expect(startup()).rejects.toMatchObject({
-          message: `invalid persisted session row requires repair for ${sessionKey}; stop the Gateway and run aurotrone doctor --fix`,
+          message: `invalid persisted session row requires repair for ${sessionKey}; stop the Gateway and run max doctor --fix`,
         });
       } else {
-        await expect(startup()).rejects.toThrow('run "aurotrone doctor --fix"');
+        await expect(startup()).rejects.toThrow('run "max doctor --fix"');
       }
       expect(handoff).not.toHaveBeenCalled();
       const warnings: string[] = [];
@@ -345,7 +345,7 @@ it("startup requires offline ACP repair before handing restored stores to runtim
         repaired: 0,
         warnings: [],
       });
-      const { db } = openAurotroneStateDatabase({ env });
+      const { db } = openMaxStateDatabase({ env });
       const canonicalKey = buildAcpDatabaseSessionKey(
         resolveSqliteSessionKey(sessionKey, agentId),
         agentId,
@@ -359,7 +359,7 @@ it("startup requires offline ACP repair before handing restored stores to runtim
     const nullEntry = sessionEntry("null");
     replaceSessionEntrySync(nullScope, nullEntry);
     const rawNull = writeRawAcpEntry(nullScope, nullEntry, [JSON.stringify(meta), "null"], true);
-    const { db: agentDatabase } = openAurotroneAgentDatabase({ agentId: "main", env });
+    const { db: agentDatabase } = openMaxAgentDatabase({ agentId: "main", env });
     await expect(startup()).resolves.toBeUndefined();
     expect(readAcpSessionEntry({ ...nullScope, cfg })?.acp).toBeUndefined();
     expect(
@@ -379,7 +379,7 @@ it.each(["running", "queued", "duplicate"] as const)(
       const raw = `${JSON.stringify({ ...entry, acp: acpMeta("main") }).slice(0, -1)},${
         status === "duplicate" ? '"status":"running","status":"done"' : `"status":"${status}"`
       }}`;
-      const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
+      const { db } = openMaxAgentDatabase({ agentId: "main", env });
       db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?").run(
         raw,
         sessionKey,
@@ -411,7 +411,7 @@ it("startup finishes legacy validation after finding ACP and before repairing an
     const raw = JSON.stringify({ ...seed(sessionKey), status: "running", acp: acpMeta("main") });
     const unsupportedKey = "agent:main:z-unsupported";
     const unsupported = JSON.stringify({ ...seed(unsupportedKey), room: "retired-room" });
-    const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
+    const { db } = openMaxAgentDatabase({ agentId: "main", env });
     const update = db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?");
     update.run(raw, sessionKey);
     update.run(unsupported, unsupportedKey);
@@ -432,7 +432,7 @@ it.each([false, true])(
       async ({ env, cfg, startup, handoff }) => {
         const storePath = cfg.session?.store;
         if (storePath) {
-          openAurotroneAgentDatabase({ agentId: "main", path: storePath, env });
+          openMaxAgentDatabase({ agentId: "main", path: storePath, env });
         }
         for (const agentId of ["main", "ops"]) {
           replaceSessionEntrySync(
@@ -446,14 +446,14 @@ it.each([false, true])(
         }
         seedMeta(env, "global", "revision-ops", acpMeta("ops"));
         if (shared) {
-          await expect(startup(new Set(["main"]))).rejects.toThrow('run "aurotrone doctor --fix"');
+          await expect(startup(new Set(["main"]))).rejects.toThrow('run "max doctor --fix"');
           expect(handoff).not.toHaveBeenCalled();
         } else {
           await expect(startup(new Set(["main"]))).resolves.toBeUndefined();
           expect(handoff).toHaveBeenCalledTimes(1);
         }
         handoff.mockClear();
-        await expect(startup(new Set(["ops"]))).rejects.toThrow('run "aurotrone doctor --fix"');
+        await expect(startup(new Set(["ops"]))).rejects.toThrow('run "max doctor --fix"');
         expect(handoff).not.toHaveBeenCalled();
       },
       shared,
@@ -476,7 +476,7 @@ it("startup preserves unbound ACP rows retained by Doctor without serving their 
     for (const sessionKey of keys) {
       seedMeta(env, sessionKey, "old-revision", acpMeta("main", 50));
     }
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     const before = db.prepare("SELECT * FROM acp_sessions ORDER BY session_key").all();
     const repair = await repairAcpSessionMetaKeysForDoctor({
       cfg,

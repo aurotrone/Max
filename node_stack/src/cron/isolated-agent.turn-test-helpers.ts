@@ -53,7 +53,7 @@ type RunCronTurnOptions = {
 };
 
 export async function runCronTurn(home: string, options: RunCronTurnOptions = {}) {
-  const storePath = options.storePath ?? path.join(home, ".aurotrone", "sessions", "sessions.json");
+  const storePath = options.storePath ?? path.join(home, ".max", "sessions", "sessions.json");
   const cfg = makeCfg(home, storePath, options.cfgOverrides);
   setRuntimeConfigSnapshot(cfg);
   if (!options.storePath) {

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { formatCliCommand } from "../cli/command-format.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import { resolveRealpathOrAbsolute } from "./boundary-path.js";
 import { collectArchivedSources } from "./deferred-plugin-session-artifacts.js";
 import {
@@ -29,7 +29,7 @@ export function databaseIdentity(
   const file = fs.lstatSync(sqlitePath, { bigint: true, throwIfNoEntry: false });
   if (!file?.isFile()) {
     throw new Error(
-      `The imported session database is missing or no longer a regular file: ${sqlitePath}. Run ${formatCliCommand("aurotrone doctor --session-sqlite recover --session-sqlite-all-agents")} against the same state/config before retrying repair.`,
+      `The imported session database is missing or no longer a regular file: ${sqlitePath}. Run ${formatCliCommand("max doctor --session-sqlite recover --session-sqlite-all-agents")} against the same state/config before retrying repair.`,
     );
   }
   return kind === "physical"
@@ -66,7 +66,7 @@ export function readDeferredPluginSessionImportBindingReceipt(
       : undefined;
   return params.database
     ? read(params.database)
-    : withExistingAurotroneStateDatabaseReadOnly(({ db }) => read(db), { env: params.env });
+    : withExistingMaxStateDatabaseReadOnly(({ db }) => read(db), { env: params.env });
 }
 
 export function readDeferredPluginSessionArtifactPaths(

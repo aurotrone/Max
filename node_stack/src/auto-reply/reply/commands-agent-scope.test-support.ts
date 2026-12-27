@@ -4,7 +4,7 @@ export const resolveSessionAgentIdMock = vi.fn<
   (typeof import("../../agents/agent-scope.js"))["resolveSessionAgentId"]
 >(() => "main");
 export const resolveAgentDirMock = vi.fn(
-  (_cfg: unknown, agentId: string) => `/tmp/workspace/.aurotrone/agents/${agentId}/agent`,
+  (_cfg: unknown, agentId: string) => `/tmp/workspace/.max/agents/${agentId}/agent`,
 );
 
 vi.doMock("../../agents/agent-scope.js", async () => {

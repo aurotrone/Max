@@ -1,5 +1,5 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
-import { definePage, redirect } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
+import { definePage, redirect } from "@max/uirouter";
 import { pathForRoute, routePageSpec, type RouteId } from "../../app-route-paths.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { isNativeEmbedHost } from "../../app/native-web-chrome.ts";

@@ -5,7 +5,7 @@ import { runNodeScript } from "../../../test/helpers/run-node-script.js";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as skillPaths from "../../agents/utils/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as boundaryFileRead from "../../infra/boundary-file-read.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
@@ -19,7 +19,7 @@ import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.j
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { writeRegistryPackagePlugin } from "../../plugins/test-helpers/plugin-registry-snapshot.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { pinConfigDir } from "../../utils.js";
 import * as pluginSkills from "../loading/plugin-skills.js";
 import { mergeSkillRecords } from "../loading/skill-precedence.js";
@@ -91,7 +91,7 @@ const temporary = useAutoCleanupTempDirTracker((cleanup) =>
     vi.useRealTimers();
     clearCurrentPluginMetadataSnapshot();
     clearPluginMetadataLifecycleCaches();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     pinConfigDir();
     cleanup();
@@ -101,9 +101,9 @@ const temporary = useAutoCleanupTempDirTracker((cleanup) =>
 it("refreshes every agent from admitted metadata without inventory fallback in a private scope", async () => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
   const root = temporary.make("skills-refresh-metadata-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", path.join(root, "bundled"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", path.join(root, "bundled"));
   pinConfigDir();
   const pluginRoot = path.join(root, "plugin");
   const workspaceDirs = [path.join(root, "first"), path.join(root, "second")];
@@ -128,7 +128,7 @@ it("refreshes every agent from admitted metadata without inventory fallback in a
   );
   const fallback = vi.spyOn(pluginSkills, "resolvePluginSkillRoots");
   for (const enabled of [true, false]) {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: {
           main: { workspace: workspaceDirs[0] },
@@ -165,12 +165,12 @@ it.each(["standalone", "gateway"])(
   async (owner) => {
     const root = temporary.make("skills-scan-inventory-");
     const stateDir = path.join(root, "state");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     pinConfigDir();
     const pluginRoot = path.join(root, "plugin");
     const dirs = await workspaces(root);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { load: { paths: [pluginRoot] }, entries: { fixture: { enabled: true } } },
     };
     const planning = {
@@ -183,7 +183,7 @@ it.each(["standalone", "gateway"])(
     const publishPlugin = async (name: string) => {
       await write(pluginRoot, name, "Original");
       await fs.writeFile(
-        path.join(pluginRoot, "aurotrone.plugin.json"),
+        path.join(pluginRoot, "max.plugin.json"),
         JSON.stringify({ id: "fixture", configSchema: { type: "object" }, skills: [name] }),
       );
       const index = withPluginCache(createPluginCache(), () =>
@@ -251,7 +251,7 @@ it("reads deferred plugin files once while choosing different names for each wor
     await write(workspaceDir, name, "Local copy");
     const roots = [workspaceDir, shared].map((dir) => ({
       dir,
-      source: "aurotrone-extra",
+      source: "max-extra",
       tier: "extra" as const,
     }));
     requests.push(
@@ -307,8 +307,8 @@ it("reads shared skill roots once per scan while retaining workspace entries and
   const dirs = await workspaces(root);
   const requests = dirs.map((workspaceDir, index) =>
     selected(workspaceDir, [
-      { dir: sharedDir, source: "aurotrone-managed", tier: "managed", order: index + 1 },
-      { dir: path.join(workspaceDir, "skills"), source: "aurotrone-workspace", tier: "workspace" },
+      { dir: sharedDir, source: "max-managed", tier: "managed", order: index + 1 },
+      { dir: path.join(workspaceDir, "skills"), source: "max-workspace", tier: "workspace" },
     ]),
   );
   const opened = vi.spyOn(boundaryFileRead, "openRootFileSync");
@@ -346,7 +346,7 @@ it("keeps shared-root file limits and hardlink policies separate within a scan",
     policies.map(([rejectHardlinks, maxSkillFileBytes], index) =>
       selected(
         root,
-        [{ dir: sharedDir, source: "aurotrone-managed", tier: "managed", rejectHardlinks }],
+        [{ dir: sharedDir, source: "max-managed", tier: "managed", rejectHardlinks }],
         { ...resolveSkillDiscoveryLimits(), maxSkillFileBytes },
         String(index),
       ),
@@ -370,8 +370,8 @@ it("fingerprints precedence winners without resolving paths for discarded collis
   await write(path.join(execution, "skills"), "extra", "Execution extra");
   await write(path.join(execution, "skills"), "guide", "Execution guide");
   const input = selected(root, [
-    { dir: managed, source: "aurotrone-managed", tier: "managed" },
-    { dir: workspace, source: "aurotrone-workspace", tier: "workspace" },
+    { dir: managed, source: "max-managed", tier: "managed" },
+    { dir: workspace, source: "max-workspace", tier: "workspace" },
   ]);
   input.selection.request.executionWorkspaceDir = execution;
   const canonicalize = vi.spyOn(skillPaths, "canonicalizePath");
@@ -408,8 +408,8 @@ it("preserves programmatic native policy across filesystem worker reuse", async 
       import assert from "node:assert/strict";
       import fs from "node:fs/promises";
       import path from "node:path";
-      import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
-      import { FsSafeError } from "@aurotrone/fs-safe/errors";
+      import { configureFsSafeNative } from "@max/fs-safe/config";
+      import { FsSafeError } from "@max/fs-safe/errors";
       const refresh = await import(process.argv[1]);
       const { getTrackedWorkerLifecycleSnapshot } = await import(process.argv[2]);
       const directory = process.argv[3];

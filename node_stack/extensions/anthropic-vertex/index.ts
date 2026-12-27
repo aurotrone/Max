@@ -1,6 +1,6 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import { runAnthropicVertexCatalog } from "./provider-catalog-runtime.js";
 import {
   normalizeAnthropicVertexResolvedModel,

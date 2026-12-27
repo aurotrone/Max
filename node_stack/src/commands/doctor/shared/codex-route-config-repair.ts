@@ -1,7 +1,7 @@
-import { AGENT_MODEL_CONFIG_KEYS } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { AGENT_MODEL_CONFIG_KEYS } from "@max/model-catalog-core/configured-model-refs";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import {
   readAgentPrimaryModelRef,
@@ -21,8 +21,8 @@ import {
 import type { CodexRouteHit, ConfigRouteRepairResult, MutableRecord } from "./codex-route-types.js";
 
 type AgentRouteRepairParams = {
-  cfg: AurotroneConfigWithLegacyRoster;
-  preRepairCfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
+  preRepairCfg: MaxConfigWithLegacyRoster;
   hits: CodexRouteHit[];
   agent: MutableRecord;
   path: string;
@@ -113,7 +113,7 @@ function rewriteAgentModelRefs(
 }
 
 export function rewriteConfigModelRefs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
   env?: NodeJS.ProcessEnv;
 }): ConfigRouteRepairResult {

@@ -8,7 +8,7 @@ import { waitForDead } from "../../test/helpers/process-wait.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 
@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanupDirs) =>
 );
 
 async function writeHarnessPlugin(stateDir: string, workspace?: string): Promise<void> {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: ["exec-proof"],
       entries: { "exec-proof": { enabled: true } },
@@ -53,10 +53,10 @@ async function writeHarnessPlugin(stateDir: string, workspace?: string): Promise
   if (workspace) {
     config.agents = { defaults: { ...config.agents?.defaults, workspace, skipBootstrap: true } };
   }
-  await writeJson(path.join(stateDir, "aurotrone.json"), config);
+  await writeJson(path.join(stateDir, "max.json"), config);
   const pluginDir = path.join(stateDir, "extensions", "exec-proof");
   await fs.mkdir(pluginDir, { recursive: true });
-  await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+  await writeJson(path.join(pluginDir, "max.plugin.json"), {
     id: "exec-proof",
     name: "Agent exec proof harness",
     activation: { onStartup: false, onAgentHarnesses: ["exec-proof"] },
@@ -66,7 +66,7 @@ async function writeHarnessPlugin(stateDir: string, workspace?: string): Promise
     name: "exec-proof",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
   await fs.writeFile(
     path.join(pluginDir, "index.js"),
@@ -144,11 +144,11 @@ async function writeJson(file: string, value: unknown): Promise<void> {
 function buildChildEnv(stateDir: string): NodeJS.ProcessEnv {
   const childEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
   };
   delete childEnv.NODE_ENV;
-  delete childEnv.AUROTRONE_RUN_NODE_OUTPUT_LOG;
+  delete childEnv.MAX_RUN_NODE_OUTPUT_LOG;
   delete childEnv.VITEST;
   delete childEnv.VITEST_POOL_ID;
   delete childEnv.VITEST_WORKER_ID;
@@ -160,7 +160,7 @@ function runCli(stateDir: string, message: string, ...args: string[]) {
     stateDir,
     `
     import { runMainOrRootHelp } from "./dist/entry.js";
-    await runMainOrRootHelp(${JSON.stringify(["node", "aurotrone", "agent", "exec", message, "--json", ...args])});
+    await runMainOrRootHelp(${JSON.stringify(["node", "max", "agent", "exec", message, "--json", ...args])});
   `,
   );
 }
@@ -177,7 +177,7 @@ function runBuiltScript(stateDir: string, source: string) {
 it.skipIf(process.platform === "win32")(
   "reclaims CLI transport descendants when the run times out",
   async ({ signal, onTestFinished }) => {
-    const root = tempDirs.make("aurotrone-agent-exec-auth-timeout-");
+    const root = tempDirs.make("max-agent-exec-auth-timeout-");
     const binDir = path.join(root, "bin");
     const processPath = path.join(root, "processes.jsonl");
     const stopPath = path.join(root, "stop");
@@ -209,7 +209,7 @@ if (process.argv[2] === "--version") {
 `,
       { mode: 0o755 },
     );
-    await writeJson(path.join(root, "aurotrone.json"), {
+    await writeJson(path.join(root, "max.json"), {
       agents: {
         defaults: {
           model: { primary: "anthropic/claude-opus-4-7" },
@@ -233,12 +233,12 @@ if (process.argv[2] === "--version") {
     const controller = new AbortController();
     const operation = runNodeScript(
       [
-        path.join(repoRoot, "aurotrone.mjs"),
+        path.join(repoRoot, "max.mjs"),
         "agent",
         "exec",
         "probe",
         "--config",
-        path.join(root, "aurotrone.json"),
+        path.join(root, "max.json"),
         "--cwd",
         root,
         "--timeout",
@@ -247,13 +247,13 @@ if (process.argv[2] === "--version") {
       ],
       {
         PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
-        AUROTRONE_PATH_BOOTSTRAPPED: "1",
+        MAX_PATH_BOOTSTRAPPED: "1",
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_STATE_DIR: root,
+        MAX_STATE_DIR: root,
         CLAUDE_CONFIG_DIR: path.join(root, ".claude"),
         ANTHROPIC_API_KEY: "synthetic-proof-key",
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
+        MAX_SERVICE_MARKER: "max",
       },
       30_000,
       { cwd: root, signal: controller.signal },
@@ -293,7 +293,7 @@ if (process.argv[2] === "--version") {
 );
 
 it("runs an operator-installed harness without retaining run state", async () => {
-  const stateDir = tempDirs.make("aurotrone-agent-exec-plugin-e2e-");
+  const stateDir = tempDirs.make("max-agent-exec-plugin-e2e-");
   await writeHarnessPlugin(stateDir);
   const { stdout, stderr } = await runCli(stateDir, "prove plugin discovery");
 
@@ -315,7 +315,7 @@ it("runs an operator-installed harness without retaining run state", async () =>
 });
 
 it("exits naturally after a one-shot ingress turn with workspace skills", async () => {
-  const stateDir = tempDirs.make("aurotrone-agent-ingress-one-shot-");
+  const stateDir = tempDirs.make("max-agent-ingress-one-shot-");
   const workspace = path.join(stateDir, "workspace");
   const skillDir = path.join(workspace, "skills", "exit-proof");
   const outputPath = path.join(stateDir, "ingress-result.json");
@@ -328,7 +328,7 @@ it("exits naturally after a one-shot ingress turn with workspace skills", async 
   await writeHarnessPlugin(stateDir, workspace);
   const source = `
       import fs from "node:fs";
-      import { agentCommandFromIngress } from "aurotrone/plugin-sdk/agent-runtime";
+      import { agentCommandFromIngress } from "max/plugin-sdk/agent-runtime";
       const result = await agentCommandFromIngress({
         agentId: "main",
         sessionId: "ingress-one-shot-session",

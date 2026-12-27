@@ -22,7 +22,7 @@ describe("build-stamp script", () => {
     { name: "ignored test", gitStatus: " M src/index.test.ts\0", inputsClean: true },
     { name: "unknown", gitStatus: null, inputsClean: null },
   ])("records $name build inputs with the current git head", async ({ gitStatus, inputsClean }) => {
-    await withTestDir({ prefix: "aurotrone-build-stamp-" }, async (tmp) => {
+    await withTestDir({ prefix: "max-build-stamp-" }, async (tmp) => {
       const stampPath = writeBuildStamp({
         cwd: tmp,
         now: () => 1_700_000_000_000,
@@ -39,7 +39,7 @@ describe("build-stamp script", () => {
 });
 
 it("reuses built dirty inputs but rejects changed production, dependencies and missing output", async () => {
-  await withTestDir({ prefix: "aurotrone-dirty-build-" }, async (cwd) => {
+  await withTestDir({ prefix: "max-dirty-build-" }, async (cwd) => {
     const at = (file: string) => path.join(cwd, file);
     const write = async (file: string, value: string) => {
       await fs.mkdir(path.dirname(at(file)), { recursive: true });
@@ -47,7 +47,7 @@ it("reuses built dirty inputs but rejects changed production, dependencies and m
     };
     const writeJson = (file: string, value: unknown) => write(file, JSON.stringify(value));
     await write(".gitignore", "dist/\n");
-    await write("package.json", '{"name":"aurotrone"}');
+    await write("package.json", '{"name":"max"}');
     await write("src/index.ts", "export const value = 1;\n");
     const testUtilities = [
       "src/index.test.ts",
@@ -134,23 +134,23 @@ it("reuses built dirty inputs but rejects changed production, dependencies and m
     await fs.rm(path.join(cwd, "config"), { recursive: true });
     expect(requirement().shouldBuild).toBe(true);
     await writeJson("extensions/example/package.json", {
-      aurotrone: {
+      max: {
         controlUi: "./browser/index.ts",
-        assetScripts: { build: "build-ui", buildOutputs: ["aurotrone.plugin.json"] },
+        assetScripts: { build: "build-ui", buildOutputs: ["max.plugin.json"] },
       },
     });
     const manifest = (entry: string, enabled = true) =>
       JSON.stringify({ id: "example", configSchema: { enabled }, controlUi: { entry } });
-    await write("extensions/example/aurotrone.plugin.json", manifest("old.js"));
+    await write("extensions/example/max.plugin.json", manifest("old.js"));
     await write("extensions/example/browser/index.css", "body { color: red; }");
     const assetsBefore = resolveRunNodeInputSignature(deps, "build");
-    await write("extensions/example/aurotrone.plugin.json", manifest("new.js"));
+    await write("extensions/example/max.plugin.json", manifest("new.js"));
     expect(resolveRunNodeInputSignature(deps, "build")).toEqual(assetsBefore);
     await write("extensions/example/browser/index.test.ts", "fixture correction");
     expect(resolveRunNodeInputSignature(deps, "build")).toEqual(assetsBefore);
-    await write("extensions/example/aurotrone.plugin.json", manifest("new.js", false));
+    await write("extensions/example/max.plugin.json", manifest("new.js", false));
     expect(resolveRunNodeInputSignature(deps, "build")).not.toBe(assetsBefore);
-    await write("extensions/example/aurotrone.plugin.json", manifest("new.js"));
+    await write("extensions/example/max.plugin.json", manifest("new.js"));
     await write("extensions/example/browser/index.css", "body { color: blue; }");
     expect(resolveRunNodeInputSignature(deps, "build")).not.toBe(assetsBefore);
     await fs.unlink(deps.distEntry);
@@ -159,7 +159,7 @@ it("reuses built dirty inputs but rejects changed production, dependencies and m
 });
 
 it("reuses clean test capsules across carrier commits but preserves strict CLI and deployment heads", async () => {
-  await withTestDir({ prefix: "aurotrone-carrier-build-" }, async (cwd) => {
+  await withTestDir({ prefix: "max-carrier-build-" }, async (cwd) => {
     const at = (file: string) => path.join(cwd, file);
     const write = (file: string, value: string) => fs.writeFile(at(file), value);
     await setupStampedProject(cwd, {

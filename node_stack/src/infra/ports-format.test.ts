@@ -13,14 +13,14 @@ import {
 } from "./ports-format.js";
 import type { PortListener } from "./ports-types.js";
 
-const gatewayAlreadyRunningHint = `Gateway already running locally. Stop it (${formatCliCommand("aurotrone gateway stop")}) or use a different port.`;
+const gatewayAlreadyRunningHint = `Gateway already running locally. Stop it (${formatCliCommand("max gateway stop")}) or use a different port.`;
 const multipleListenersHint =
   "Multiple listeners detected; ensure only one gateway/tunnel per port unless intentionally running isolated profiles.";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const listenersAt = (addresses: string[], overrides: Partial<PortListener> = {}) =>
   addresses.map((address) => ({
     pid: 4242,
-    commandLine: "aurotrone-gateway",
+    commandLine: "max-gateway",
     address,
     ...overrides,
   }));
@@ -30,7 +30,7 @@ function writeScript(entry: string, directory: string): string {
   const script = path.join(root, entry);
   fs.mkdirSync(path.dirname(script), { recursive: true });
   fs.writeFileSync(script, "");
-  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
   return script;
 }
 
@@ -52,11 +52,11 @@ describe("ports-format", () => {
     [
       {
         command: "socat",
-        commandLine: "socat -lpaurotrone TCP-LISTEN:18789,fork TCP:127.0.0.1:18789",
+        commandLine: "socat -lpmax TCP-LISTEN:18789,fork TCP:127.0.0.1:18789",
       },
       "non_gateway",
     ],
-    [{ command: "aurotrone-search" }, "unknown"],
+    [{ command: "max-search" }, "unknown"],
     [{ commandLine: "python -m http.server 18789" }, "unknown"],
     [{ commandLine: 'node "/tmp/ssh workspace/dist/index.js" logs --follow' }, "unknown"],
     [{ commandLine: "node /tmp/app.js --cache /tmp/ssh" }, "unknown"],
@@ -86,7 +86,7 @@ describe("ports-format", () => {
     expect(
       buildPortHints(
         [
-          { commandLine: "aurotrone-gateway" },
+          { commandLine: "max-gateway" },
           { commandLine: "ssh -N -L 18789:127.0.0.1:18789" },
           { commandLine: "python -m http.server 18789" },
         ],

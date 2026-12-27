@@ -1,9 +1,9 @@
-import { gatewayCredentialScope, gatewayOriginScope } from "@aurotrone/gateway-client/browser";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { gatewayCredentialScope, gatewayOriginScope } from "@max/gateway-client/browser";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   normalizeTabIconPreference,
   UI_PREFERENCE_DEFAULTS,
@@ -104,13 +104,13 @@ type SettingsStorageFallback = {
   pendingNavigation: Record<string, ProfileNavigation> | null;
 };
 
-const SETTINGS_KEY_PREFIX = "aurotrone.control.settings.v1:";
-const LEGACY_SETTINGS_KEY = "aurotrone.control.settings.v1";
+const SETTINGS_KEY_PREFIX = "max.control.settings.v1:";
+const LEGACY_SETTINGS_KEY = "max.control.settings.v1";
 export const NAV_WIDTH_MIN = 240;
 export const NAV_WIDTH_MAX = 400;
 const NAV_WIDTH_DEFAULT = 258;
-const CURRENT_GATEWAY_SELECTION_KEY_PREFIX = "aurotrone.control.currentGateway.v1:";
-const LEGACY_TOKEN_SESSION_KEY = "aurotrone.control.token.v1";
+const CURRENT_GATEWAY_SELECTION_KEY_PREFIX = "max.control.currentGateway.v1:";
+const LEGACY_TOKEN_SESSION_KEY = "max.control.token.v1";
 const MAX_SCOPED_SESSION_ENTRIES = 10;
 
 export function settingsKeyForGateway(gatewayUrl: string): string {
@@ -139,7 +139,7 @@ function deriveDefaultGatewayUrl(): { pageUrl: string; effectiveUrl: string } {
   if (devGateway) {
     return { pageUrl, effectiveUrl: devGateway.gatewayUrl };
   }
-  if (isRemoteControlUiIngress() || globalThis.AUROTRONE_UI_DEV_SERVER !== true) {
+  if (isRemoteControlUiIngress() || globalThis.MAX_UI_DEV_SERVER !== true) {
     return { pageUrl, effectiveUrl: pageUrl };
   }
   const hostname = location.hostname;

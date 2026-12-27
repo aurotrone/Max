@@ -1,4 +1,4 @@
-import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { hasNonEmptyString } from "@max/normalization-core/string-coerce";
 import type { AgentProfileV2Origin } from "agentprofiles";
 import type { SessionSystemPromptReport } from "../config/sessions/session-system-prompt-report.js";
 import type { PreparedModelProfile } from "./model-profile.types.js";
@@ -31,11 +31,11 @@ const toolFields = ownerDefaults.flatMap(([tool, defaults]) =>
   Object.keys(defaults).map((key) => ({
     tool,
     key,
-    field: `/aurotrone.ai/embedded/chat/defaults/tools/${tool}/${key}`,
+    field: `/max.ai/embedded/chat/defaults/tools/${tool}/${key}`,
   })),
 );
-const catalogPath = "/aurotrone.ai/embedded/chat/defaults/tools/catalog";
-const workspacePath = "/aurotrone.ai/embedded/chat/defaults/workspaceContext";
+const catalogPath = "/max.ai/embedded/chat/defaults/tools/catalog";
+const workspacePath = "/max.ai/embedded/chat/defaults/workspaceContext";
 const fields = new Set([
   catalogPath,
   workspacePath,

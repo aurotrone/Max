@@ -1,4 +1,4 @@
-import type { BoardGetParams, BoardSnapshot } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams, BoardSnapshot } from "@max/gateway-protocol";
 import { createMemo, onSettled, Show } from "solid-js";
 import { BOARD_WIDGET_PUT_CANVAS_DOC } from "../../../../packages/gateway-protocol/src/server-capabilities.js";
 import type { ApplicationGatewaySnapshot } from "../../app/context.ts";
@@ -511,8 +511,8 @@ function BoardDocumentContent(
   );
 }
 
-export const AurotroneBoardDocument = defineSolidBridge<BoardDocumentProps>(
-  "aurotrone-board-document",
+export const MaxBoardDocument = defineSolidBridge<BoardDocumentProps>(
+  "max-board-document",
   BoardDocumentContent,
   {
     propertyChanged: (host, key) => {
@@ -539,6 +539,6 @@ export const AurotroneBoardDocument = defineSolidBridge<BoardDocumentProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-board-document": SolidBridgeElement<BoardDocumentProps>;
+    "max-board-document": SolidBridgeElement<BoardDocumentProps>;
   }
 }

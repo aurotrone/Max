@@ -1,26 +1,26 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   definePluginEntry,
-  type AurotronePluginApi,
+  type MaxPluginApi,
   type ProviderAuthContext,
   type ProviderAuthMethodNonInteractiveContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   findNormalizedProviderValue,
   normalizeOptionalSecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   buildApiKeyCredential,
   captureProviderApiKey,
-} from "aurotrone/plugin-sdk/provider-auth-api-key";
+} from "max/plugin-sdk/provider-auth-api-key";
 import {
   buildOpenAICompatibleLiveModels,
   buildOpenAICompatibleProviderCatalog,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveMergedModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-entry";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-onboard";
 import { buildLitellmImageGenerationProvider } from "./image-generation-provider.js";
 import {
   applyLitellmConfig,
@@ -47,7 +47,7 @@ function projectLitellmModels(rows: readonly unknown[], fallback = buildLitellmP
   return buildOpenAICompatibleLiveModels(rows, fallback, undefined, undefined, "account");
 }
 
-function applyLitellmBaseUrl(cfg: AurotroneConfig, baseUrl: unknown): AurotroneConfig {
+function applyLitellmBaseUrl(cfg: MaxConfig, baseUrl: unknown): MaxConfig {
   const normalized = normalizeOptionalSecretInput(baseUrl)?.replace(/\/+$/, "");
   if (!normalized) {
     return cfg;
@@ -104,7 +104,7 @@ async function promptLitellmModel(
   let reason = "the proxy could not be reached or its request settings could not be resolved";
   try {
     const { discoverOpenAICompatibleLocalModels } =
-      await import("aurotrone/plugin-sdk/provider-setup");
+      await import("max/plugin-sdk/provider-setup");
     const result = await discoverOpenAICompatibleLocalModels({
       baseUrl: baseUrl.endsWith("/v1") ? baseUrl : `${baseUrl}/v1`,
       apiKey,
@@ -176,7 +176,7 @@ export default definePluginEntry({
   id: PROVIDER_ID,
   name: "LiteLLM Provider",
   description: "Bundled LiteLLM provider plugin",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const apiKeyAuth = createProviderApiKeyAuthMethod({
       providerId: PROVIDER_ID,
       methodId: "api-key",

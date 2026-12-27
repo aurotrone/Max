@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Client as McpClient, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import type { McpAuthLoginLinkResult } from "../../packages/gateway-protocol/src/index.js";
@@ -21,7 +21,7 @@ import { withMcpOAuthTestLease } from "../agents/mcp-oauth.test-support.js";
 import { writeConfigFile } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
@@ -149,7 +149,7 @@ describe("registered mcp.authLogin", () => {
         },
       ],
     });
-    const settings = (legacy: boolean, tools: boolean): AurotroneConfig => ({
+    const settings = (legacy: boolean, tools: boolean): MaxConfig => ({
       gateway: { port: gatewayPort, reload: { mode: "off" } },
       plugins: {
         entries: {
@@ -234,7 +234,7 @@ describe("registered mcp.authLogin", () => {
       expect(result).toMatchObject({
         status: "error",
         error:
-          "Aurotrone could not verify the sign-in provider. Review the connection settings before signing in again.",
+          "Max could not verify the sign-in provider. Review the connection settings before signing in again.",
       });
       expect(JSON.stringify(result)).not.toMatch(
         /wrong\.example|private-callback-value|fixture-code/,
@@ -271,8 +271,8 @@ describe("registered mcp.authLogin", () => {
         const result = await terminal(sessionId);
         const message =
           failure === "network"
-            ? "Aurotrone could not reach the sign-in service. Check the Gateway's network connection, then try again."
-            : "The service declined Aurotrone's registration (HTTP 400, invalid_client_metadata). There is no sign-in link to open yet. Ask the provider which app registration settings Aurotrone needs.";
+            ? "Max could not reach the sign-in service. Check the Gateway's network connection, then try again."
+            : "The service declined Max's registration (HTTP 400, invalid_client_metadata). There is no sign-in link to open yet. Ask the provider which app registration settings Max needs.";
         expect(result).toMatchObject({ status: "error", error: message });
         const shared = await rpcReq(owner, "mcp.authLogin", { serverName: "docs" });
         expect(shared).toMatchObject({ ok: false, error: { message } });
@@ -341,7 +341,7 @@ describe("registered mcp.authLogin", () => {
             },
           ],
         });
-      const bundleConfig: AurotroneConfig = {
+      const bundleConfig: MaxConfig = {
         gateway: { reload: { mode: "off" } },
         plugins: { enabled: true, entries: { "docs-bundle": { enabled: true } } },
       };
@@ -406,7 +406,7 @@ describe("registered mcp.authLogin", () => {
       manifestPath,
       JSON.stringify({ name: "docs-bundle", mcpServers: { docs: config } }),
     );
-    const bundleConfig: AurotroneConfig = {
+    const bundleConfig: MaxConfig = {
       gateway: { port: gatewayPort, reload: { mode: "off" } },
       plugins: { enabled: true, entries: { "docs-bundle": { enabled: true } } },
     };

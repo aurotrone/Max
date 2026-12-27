@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-} from "../../gateway/aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+} from "../../gateway/max-id/tunnel-principal.js";
 import { restoreGatewayOperatorSource } from "../../gateway/operator-run-recovery.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import { createContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
-import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../../state/user-profile-max-id.worker.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -37,15 +37,15 @@ function memberSourceCase(name: (typeof memberSourceCases)[number]) {
   const scenario = createMemberSourceCase(name);
   const { profileId } = scenario.operatorSource.source.snapshot;
   const principal = expectDefined(
-    scenario.operatorSource.source.snapshot.aurotroneIdPrincipal,
+    scenario.operatorSource.source.snapshot.maxIdPrincipal,
     "scheduled member principal",
   );
   if (principal.kind !== "member") {
     throw new Error("Expected a scheduled member principal");
   }
-  scenario.cfg.gateway!.aurotroneId = { enabled: true };
-  linkAurotroneIdUserProfile({ profileId, accountId: principal.accountId, email: null }, {});
-  setAurotroneIdMemberAccountLookup(
+  scenario.cfg.gateway!.maxId = { enabled: true };
+  linkMaxIdUserProfile({ profileId, accountId: principal.accountId, email: null }, {});
+  setMaxIdMemberAccountLookup(
     (accountId) =>
       name !== "removed member" &&
       name !== "disabled membership lookup" &&
@@ -62,8 +62,8 @@ describe("undecodable scheduled authority", () => {
   });
 
   afterEach(() => {
-    setAurotroneIdTunnelPrincipalLookup(undefined);
-    setAurotroneIdMemberAccountLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
+    setMaxIdMemberAccountLookup(undefined);
   });
 
   it.each([undefined, { version: 1 }, { version: 1, snapshot: null }])(
@@ -99,11 +99,11 @@ describe("undecodable scheduled authority", () => {
     const role = expectDefined(scenario.cfg.gateway?.roles?.definitions.guest, "guest role");
     role.scopes = [...role.scopes, "operator.read"];
     let hydrated = false;
-    setAurotroneIdMemberAccountLookup(
+    setMaxIdMemberAccountLookup(
       (accountId) => hydrated && accountId === scenario.principal.accountId,
     );
-    setAurotroneIdTunnelPrincipalLookup(
-      () => (hydrated ? scenario.operatorSource.source.snapshot.aurotroneIdPrincipal : undefined),
+    setMaxIdTunnelPrincipalLookup(
+      () => (hydrated ? scenario.operatorSource.source.snapshot.maxIdPrincipal : undefined),
       async () => {
         hydrated = true;
       },
@@ -126,7 +126,7 @@ describe("undecodable scheduled authority", () => {
   it("does not turn aborted membership hydration into an authority refusal", async () => {
     const scenario = memberSourceCase("removed member");
     const controller = new AbortController();
-    setAurotroneIdTunnelPrincipalLookup(
+    setMaxIdTunnelPrincipalLookup(
       () => undefined,
       async () => controller.abort(),
     );
@@ -151,10 +151,10 @@ describe("undecodable scheduled authority", () => {
       let memberActive = true;
       if (revokeWhileParked && scenario) {
         const principal = scenario.principal;
-        setAurotroneIdMemberAccountLookup(
+        setMaxIdMemberAccountLookup(
           (accountId) => memberActive && accountId === principal.accountId,
         );
-        setAurotroneIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
+        setMaxIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
       }
       const unavailable =
         Boolean(scenario?.transientError) || name === "disabled membership lookup";
@@ -276,7 +276,7 @@ describe("undecodable scheduled authority", () => {
                     "changed listing",
                     "membership revoked while parked",
                   ].includes(name)
-                    ? "Aurotrone did not start this request. The sign-in it was started with is no longer valid. Reconnect to the Gateway, then send your message again."
+                    ? "Max did not start this request. The sign-in it was started with is no longer valid. Reconnect to the Gateway, then send your message again."
                     : scenario.refusal,
                 ),
               ).message,

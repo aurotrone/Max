@@ -1,7 +1,7 @@
 import { unlinkSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import * as tar from "tar/raw";
 import { describe, expect, it } from "vitest";
 import { backupRestoreCommand } from "../commands/backup-restore.js";
@@ -12,19 +12,19 @@ import {
   createColdPluginFixture,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { createBackupArchive } from "./backup-create.js";
 import {
   listArchiveEntries,
-  withIsolatedBackupState as withAurotroneTestState,
+  withIsolatedBackupState as withMaxTestState,
 } from "./backup-create.test-support.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 
-async function declarePluginSqliteResources(state: AurotroneTestState): Promise<void> {
+async function declarePluginSqliteResources(state: MaxTestState): Promise<void> {
   const rootDir = state.path("synthetic-backup-plugin");
   await fs.mkdir(rootDir, { recursive: true });
   const fixture = createColdPluginFixture({
@@ -48,10 +48,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   ])(
     "snapshots plugin SQLite databases named $databaseName instead of raw WAL families",
     async ({ databaseName, initializeDuringCapture }) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           layout: "state-only",
-          prefix: "aurotrone-backup-alt-sqlite-name-",
+          prefix: "max-backup-alt-sqlite-name-",
           scenario: "minimal",
         },
         async (state) => {
@@ -81,11 +81,11 @@ describe("createBackupArchive SQLite alternative filenames", () => {
             if (initializeDuringCapture) {
               using retired = new sqlite.DatabaseSync(retiredPath);
               retired.exec("CREATE TABLE retired (id INTEGER PRIMARY KEY)");
-              openAurotroneStateDatabase({ env: state.env });
-              closeAurotroneStateDatabase();
+              openMaxStateDatabase({ env: state.env });
+              closeMaxStateDatabase();
               if (process.platform !== "win32") {
                 await fs.link(
-                  resolveAurotroneStateSqlitePath(state.env),
+                  resolveMaxStateSqlitePath(state.env),
                   state.statePath("global-alias.sqlite"),
                 );
               }
@@ -157,10 +157,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   );
 
   it("warns when an unmanaged SQLite database named .db is archived as opaque bytes", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         layout: "state-only",
-        prefix: "aurotrone-backup-unmanaged-db-",
+        prefix: "max-backup-unmanaged-db-",
         scenario: "minimal",
       },
       async (state) => {
@@ -196,10 +196,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   });
 
   it("keeps ordinary non-SQLite .db files as plain archive entries without warnings", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         layout: "state-only",
-        prefix: "aurotrone-backup-ordinary-db-",
+        prefix: "max-backup-ordinary-db-",
         scenario: "minimal",
       },
       async (state) => {
@@ -231,10 +231,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   it.each(["custom.db"])(
     "fails closed when a plugin SQLite schema named %s cannot be compacted safely",
     async (filename) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           layout: "state-only",
-          prefix: "aurotrone-backup-plugin-capability-",
+          prefix: "max-backup-plugin-capability-",
           scenario: "minimal",
         },
         async (state) => {

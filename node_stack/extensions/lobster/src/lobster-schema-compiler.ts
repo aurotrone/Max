@@ -1,4 +1,4 @@
-import { createJsonSchemaValidatorProvider } from "aurotrone/plugin-sdk/json-schema-validator";
+import { createJsonSchemaValidatorProvider } from "max/plugin-sdk/json-schema-validator";
 
 type SchemaProvider = ReturnType<typeof createJsonSchemaValidatorProvider>;
 type JsonSchema = Parameters<SchemaProvider["getValidator"]>[0];

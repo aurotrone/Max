@@ -56,7 +56,7 @@ function refuseFurtherAsyncGh(cause) {
     new Error("Earlier GitHub child output did not drain; refusing further asynchronous reads", {
       cause,
     }),
-    { code: "AUROTRONE_GH_UNJOINED" },
+    { code: "MAX_GH_UNJOINED" },
   );
   for (const pending of pendingAsyncGh.splice(0)) {
     pending.reject(asyncGhRefusal);
@@ -202,7 +202,7 @@ function isExecutable(filePath) {
 export function plainGhAuthenticatedEnv(env) {
   const next = plainGhEnv(env);
   if (
-    !next.AUROTRONE_GH_BIN ||
+    !next.MAX_GH_BIN ||
     next.GH_TOKEN ||
     next.GITHUB_TOKEN ||
     next.GH_ENTERPRISE_TOKEN ||
@@ -212,7 +212,7 @@ export function plainGhAuthenticatedEnv(env) {
   }
 
   const tokenEnv = { ...next };
-  delete tokenEnv.AUROTRONE_GH_BIN;
+  delete tokenEnv.MAX_GH_BIN;
   const args = ["auth", "token"];
   if (tokenEnv.GH_HOST) {
     args.push("--hostname", tokenEnv.GH_HOST);
@@ -258,11 +258,11 @@ export function plainGhEnv(env = process.env) {
  * @returns {string}
  */
 export function resolvePlainGhBin(env = process.env, cwd = process.cwd()) {
-  if (env.AUROTRONE_GH_BIN) {
-    if (isExecutable(env.AUROTRONE_GH_BIN)) {
-      return env.AUROTRONE_GH_BIN;
+  if (env.MAX_GH_BIN) {
+    if (isExecutable(env.MAX_GH_BIN)) {
+      return env.MAX_GH_BIN;
     }
-    throw new Error(`AUROTRONE_GH_BIN is not executable: ${env.AUROTRONE_GH_BIN}`);
+    throw new Error(`MAX_GH_BIN is not executable: ${env.MAX_GH_BIN}`);
   }
 
   if (process.versions.bun) {
@@ -360,7 +360,7 @@ export function execGhRead(args, options = {}, params = {}) {
 /** @param {NodeJS.ProcessEnv} [env] */
 function ghReadEnv(env) {
   const next = plainGhEnv(env);
-  delete next.AUROTRONE_GH_BIN;
+  delete next.MAX_GH_BIN;
   return next;
 }
 

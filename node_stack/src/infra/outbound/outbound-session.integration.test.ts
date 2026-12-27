@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { buildConversationIdentity } from "../../config/sessions/conversation-identity.js";
 import {
   listConversations,
@@ -19,9 +19,9 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   deliveryContextFromSession,
@@ -59,14 +59,14 @@ function writeEntry(
 describe("outbound session persistence", () => {
   let storePath: string;
 
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-outbound-session-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-outbound-session-");
 
   beforeEach(() => {
     storePath = path.join(sessionDirs.make(), "sessions.json");
   });
 
   const mainScope = () => ({ agentId: "main", storePath });
-  const config = (): AurotroneConfig => ({ session: { store: storePath } });
+  const config = (): MaxConfig => ({ session: { store: storePath } });
   const entry = (sessionKey: string) => loadExactSessionEntry({ ...mainScope(), sessionKey });
   const conversation = (identity: { conversationRef: string }) =>
     readConversation(mainScope(), identity.conversationRef);
@@ -110,16 +110,16 @@ describe("outbound session persistence", () => {
   }
   function destination(databaseAgentId = "keeper", filename = "destination.sqlite") {
     const root = sessionDirs.make();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+    const env = { ...process.env, MAX_STATE_DIR: root };
     const destinationPath = path.join(root, filename);
     const scope = { agentId: "helper", databaseAgentId, storePath: destinationPath, env };
     const databaseOptions = { agentId: databaseAgentId, path: destinationPath, env };
     return { root, env, destinationPath, scope, databaseOptions };
   }
-  async function blockWriter(options: Parameters<typeof runAurotroneAgentWriteAdmission>[0]) {
+  async function blockWriter(options: Parameters<typeof runMaxAgentWriteAdmission>[0]) {
     const entered = createDeferred();
     const release = createDeferred();
-    const blocker = runAurotroneAgentWriteAdmission(options, async () => {
+    const blocker = runMaxAgentWriteAdmission(options, async () => {
       entered.resolve();
       await release.promise;
     });
@@ -151,17 +151,17 @@ describe("outbound session persistence", () => {
           ...scope,
           env: {
             HOME: root,
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state-root"),
-            AUROTRONE_SUPERVISOR_MODE: supervisorMode,
+            MAX_HOME: root,
+            MAX_STATE_DIR: path.join(root, "state-root"),
+            MAX_SUPERVISOR_MODE: supervisorMode,
             UNRELATED_BINDING_MARKER: "synthetic",
           },
         },
         sourceSessionKey: "agent:source:main",
       });
       const expected = {
-        AUROTRONE_STATE_DIR: path.join(root, "state-root"),
-        ...(supervisorMode === " External " ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
+        MAX_STATE_DIR: path.join(root, "state-root"),
+        ...(supervisorMode === " External " ? { MAX_SUPERVISOR_MODE: "external" } : {}),
       };
       expect([captured.destination.env, captured.source?.env]).toEqual([expected, expected]);
       expect(captured.source?.storePath).toBe(path.join(root, "sessions", "source.json"));
@@ -170,17 +170,17 @@ describe("outbound session persistence", () => {
 
   it("keeps destination and source policy stores separate across asynchronous routing", async () => {
     const { root, env, destinationPath, scope, databaseOptions } = destination();
-    openAurotroneAgentDatabase(databaseOptions);
+    openMaxAgentDatabase(databaseOptions);
     const actor = { type: "human" as const, source: "profile" as const, id: "creator" };
     const sourceScope = sourceStore(
-      path.join(root, "agents", "source", "agent", "aurotrone-agent.sqlite"),
+      path.join(root, "agents", "source", "agent", "max-agent.sqlite"),
       { ...env },
     );
     const sourceSessionKey = sourceScope.sessionKey;
     const provenance = { createdVia: "operator" as const, createdActor: actor };
     writeEntry(sourceScope, "source-before-routing", provenance);
     writeEntry({ ...sourceScope, storePath: destinationPath }, "destination-decoy");
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     const prepared = prepare({ cfg, scope, sourceSessionKey });
     const route: OutboundSessionRoute = makeRoute();
     const resolvedRoute = await resolveOutboundSessionRoute({
@@ -191,8 +191,8 @@ describe("outbound session persistence", () => {
       plugin: routePlugin("reef", async () => {
         await Promise.resolve();
         cfg.session = { store: path.join(root, "changed.sqlite") };
-        env.AUROTRONE_STATE_DIR = path.join(root, "changed-state");
-        vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+        env.MAX_STATE_DIR = path.join(root, "changed-state");
+        vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
         writeEntry(sourceScope, "source-after-routing", {
           updatedAt: 101,
           ...provenance,
@@ -222,7 +222,7 @@ describe("outbound session persistence", () => {
     "rechecks route authority after its captured writer queue waits (revoked: %s)",
     async (revoked) => {
       const { scope, databaseOptions } = destination();
-      openAurotroneAgentDatabase(databaseOptions);
+      openMaxAgentDatabase(databaseOptions);
       const route: OutboundSessionRoute = makeRoute();
       const read = () => loadSessionEntryReadOnly({ ...scope, sessionKey: route.sessionKey });
       writeEntry({ ...scope, sessionKey: route.sessionKey }, "retained");
@@ -271,15 +271,15 @@ describe("outbound session persistence", () => {
 
   it("refuses a replacement physical source owner with the same logical session", async () => {
     const { root, env, scope: target } = destination("destination-owner", "helper.sqlite");
-    const cfg: AurotroneConfig = { session: { store: path.join(root, "{agentId}.sqlite") } };
+    const cfg: MaxConfig = { session: { store: path.join(root, "{agentId}.sqlite") } };
     const sourcePath = path.join(root, "source.sqlite");
     const sourceScope = sourceStore(sourcePath, env);
-    openAurotroneAgentDatabase({ agentId: "source-owner", path: sourcePath, env });
+    openMaxAgentDatabase({ agentId: "source-owner", path: sourcePath, env });
     writeEntry(sourceScope, "same-session", { sandbox: "required" });
     const prepared = prepare({ cfg, scope: target, sourceSessionKey: sourceScope.sessionKey });
-    expect(await disposeAurotroneAgentDatabaseByPath(sourcePath, { env })).toBe(true);
+    expect(await disposeMaxAgentDatabaseByPath(sourcePath, { env })).toBe(true);
     fs.renameSync(sourcePath, path.join(root, "retired-source.sqlite"));
-    openAurotroneAgentDatabase({ agentId: "replacement", path: sourcePath, env });
+    openMaxAgentDatabase({ agentId: "replacement", path: sourcePath, env });
     writeEntry(sourceScope, "same-session");
     const route: OutboundSessionRoute = makeRoute();
 
@@ -440,7 +440,7 @@ describe("outbound session persistence", () => {
   });
 
   it("preserves an existing group title for a directory identifier fallback", async () => {
-    const cfg: AurotroneConfig = { session: { store: storePath, groupScope: "per-group" } };
+    const cfg: MaxConfig = { session: { store: storePath, groupScope: "per-group" } };
     const roomId = "8f560ffb-37e2-4078-a6c4-83e4d72e94b3";
     const plugin = routePlugin("directory-chat", () =>
       makeRoute(

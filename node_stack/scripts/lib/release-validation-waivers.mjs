@@ -17,7 +17,7 @@ export async function readReleaseValidationWaiversAsync(readSource) {
 export function parseReleaseValidationWaivers(source) {
   const policy = JSON.parse(source);
   if (
-    policy?.schema !== "aurotrone.release-validation-waivers/v1" ||
+    policy?.schema !== "max.release-validation-waivers/v1" ||
     !Array.isArray(policy.waivers) ||
     policy.waivers.length > 512
   ) {
@@ -97,8 +97,8 @@ export function decodeReleaseValidationSource(payload, sourcePath) {
 }
 
 const RELEASE_VALIDATION_WAIVERS = parseReleaseValidationWaivers(
-  process.env.AUROTRONE_RELEASE_WAIVERS_PATH
-    ? readFileSync(process.env.AUROTRONE_RELEASE_WAIVERS_PATH, "utf8")
+  process.env.MAX_RELEASE_WAIVERS_PATH
+    ? readFileSync(process.env.MAX_RELEASE_WAIVERS_PATH, "utf8")
     : JSON.stringify(defaultWaiverPolicy),
 );
 

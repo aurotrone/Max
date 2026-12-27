@@ -1,6 +1,6 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   ChatHistoryPage,
   ChatHistoryPageParams,
@@ -323,7 +323,7 @@ export async function prepareCliSessionHistoryReader(
       }
       messages.push({
         ...record,
-        ...(row.metadata ? { __aurotrone: JSON.parse(row.metadata) } : {}),
+        ...(row.metadata ? { __max: JSON.parse(row.metadata) } : {}),
       });
     }
     await assertCurrent();

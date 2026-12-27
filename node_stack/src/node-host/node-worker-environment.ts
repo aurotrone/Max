@@ -1,6 +1,6 @@
 import path from "node:path";
 import { NODE_SERVICE_KIND, resolveNodeLaunchAgentLabel } from "../daemon/constants.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 
 export type NodeWorkerManagedIdentityTransport = Readonly<{ endpoint: string; header: string }>;
@@ -82,7 +82,7 @@ const POSIX_WORKER_ENV_KEYS = new Set([
   "XDG_RUNTIME_DIR",
   "NODE_EXTRA_CA_CERTS",
   "NODE_USE_SYSTEM_CA",
-  "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS",
+  "MAX_ALLOW_INSECURE_PRIVATE_WS",
 ]);
 const WINDOWS_WORKER_ENV_KEYS = new Set([
   ...POSIX_WORKER_ENV_KEYS,
@@ -141,17 +141,17 @@ export function snapshotNodeWorkerEnv(
   }
   const hostCacheFenced =
     source.NODE_DISABLE_COMPILE_CACHE !== undefined &&
-    source.AUROTRONE_SERVICE_KIND === NODE_SERVICE_KIND &&
-    source.AUROTRONE_LAUNCHD_LABEL === resolveNodeLaunchAgentLabel(source.AUROTRONE_PROFILE);
+    source.MAX_SERVICE_KIND === NODE_SERVICE_KIND &&
+    source.MAX_LAUNCHD_LABEL === resolveNodeLaunchAgentLabel(source.MAX_PROFILE);
   const workerCacheDisabled = source.NODE_DISABLE_COMPILE_CACHE !== undefined && !hostCacheFenced;
   if (!workerCacheDisabled) {
     const requestedCache = hostCacheFenced ? undefined : source.NODE_COMPILE_CACHE?.trim();
     snapshot.NODE_COMPILE_CACHE = requestedCache
       ? path.resolve(requestedCache)
-      : path.join(resolvePreferredAurotroneTmpDir(), "node-worker-compile-cache");
+      : path.join(resolvePreferredMaxTmpDir(), "node-worker-compile-cache");
   } else {
     snapshot.NODE_DISABLE_COMPILE_CACHE = "1";
   }
-  snapshot.AUROTRONE_NO_RESPAWN = "1";
+  snapshot.MAX_NO_RESPAWN = "1";
   return snapshot;
 }

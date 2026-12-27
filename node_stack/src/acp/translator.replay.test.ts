@@ -32,7 +32,7 @@ it("replays an oversized legacy preview and the surrounding ID-less messages", a
         {
           role: "user",
           content: [{ type: "text", text: "[chat.history omitted: message too large]" }],
-          __aurotrone: { truncated: true },
+          __max: { truncated: true },
         },
         { role: "assistant", content: "Answer" },
       ],
@@ -70,10 +70,10 @@ it.each([
       }
       if (offset === 0) {
         const timestamp = ++readTime;
-        const marker = { role: "system", __aurotrone: { kind: "compaction" }, timestamp };
+        const marker = { role: "system", __max: { kind: "compaction" }, timestamp };
         const reference = {
           role: "user",
-          __aurotrone: { id: "newest", truncated: true },
+          __max: { id: "newest", truncated: true },
           timestamp,
         };
         return {

@@ -1,6 +1,6 @@
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 import type { ChannelImplicitMentionsConfig } from "./types.channels.js";
 
 export type ResolvedChannelImplicitMentions = Required<ChannelImplicitMentionsConfig>;
@@ -17,7 +17,7 @@ const SHIPPED_IMPLICIT_MENTION_DEFAULTS: ResolvedChannelImplicitMentions = {
 };
 
 export function resolveChannelImplicitMentions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string | null;
 }): ResolvedChannelImplicitMentions {

@@ -64,7 +64,7 @@ describe("session observer settings patches", () => {
     expect(container.textContent).toContain("Utility model status not loaded");
     expect(container.textContent).not.toContain("no small model");
     expect(container.textContent).not.toContain(
-      "Aurotrone can’t show the default small model for this Gateway.",
+      "Max can’t show the default small model for this Gateway.",
     );
   });
 
@@ -77,7 +77,7 @@ describe("session observer settings patches", () => {
 
     await updatePickers(container);
     const select = container.querySelector<HTMLElement>(
-      "aurotrone-select-picker.model-picker__select",
+      "max-select-picker.model-picker__select",
     )!;
     await openPicker(select);
     const options = [...select.querySelectorAll('[role="option"]')];
@@ -91,15 +91,15 @@ describe("session observer settings patches", () => {
       "false",
       "true",
     ]);
-    expect(container.textContent).toContain("Aurotrone can’t show the list of individual models.");
+    expect(container.textContent).toContain("Max can’t show the list of individual models.");
     expect(container.textContent).toContain(
-      "Aurotrone can’t show the default small model for this Gateway.",
+      "Max can’t show the default small model for this Gateway.",
     );
   });
 
   it.each([
     [{ id: "claude-cli", kind: "cli", label: "Claude CLI" }, " · Claude CLI · native"],
-    [{ id: "aurotrone", kind: "api", label: "Aurotrone Default" }, " · API · Aurotrone"],
+    [{ id: "max", kind: "api", label: "Max Default" }, " · API · Max"],
     [{ id: "codex", kind: "harness", label: "OpenAI Codex" }, " · OpenAI Codex"],
     [undefined, ""],
   ] as const)("names the resolved small model's route for %o", (runtime, suffix) => {

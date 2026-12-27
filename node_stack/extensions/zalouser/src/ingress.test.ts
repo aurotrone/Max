@@ -1,8 +1,8 @@
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   observeChannelIngressQueueWrite,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { ChannelIngressQueue } from "max/plugin-sdk/channel-outbound";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createZalouserIngressMonitor } from "./ingress.js";
 import {
@@ -46,7 +46,7 @@ function createIngress(
 
 afterEach(() => {
   vi.useRealTimers();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

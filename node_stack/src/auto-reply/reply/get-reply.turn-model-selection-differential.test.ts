@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as profileSelection from "../../agents/model-profile-selection.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
@@ -7,9 +7,9 @@ import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../../config/
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as turn from "../../test-utils/turn-model-selection-differential.js";
 import { markCompleteReplyConfig } from "./get-reply-fast-path.test-support.js";
 import * as replyFixtures from "./get-reply.test-fixtures.js";
@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 replyFixtures.registerGetReplyBaselineBypass();
 replyFixtures.registerGetReplyRuntimeOverrides(mocks);
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 let resolveAgentWorkspaceDirMock: typeof import("../../agents/agent-scope.js").resolveAgentWorkspaceDir;
@@ -123,9 +123,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "turn-model-reply",
-    env: { AUROTRONE_TEST_FAST: "1" },
+    env: { MAX_TEST_FAST: "1" },
   });
   const actualChannelModel = await vi.importActual<
     typeof import("../../channels/model-overrides.js")

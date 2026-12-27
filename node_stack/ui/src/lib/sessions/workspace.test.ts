@@ -25,14 +25,14 @@ describe("repository session workspace", () => {
           kind: "direct",
           repositoryWorkspaceId: "repository-1",
           repository: {
-            url: "https://github.com/aurotrone/aurotrone.git",
-            branch: "aurotrone/cloud-task",
+            url: "https://github.com/max/Max.git",
+            branch: "max/cloud-task",
           },
         },
         agentWorkspace: "/gateway/workspace",
         worktreePath: "/gateway/stale-checkout",
       }),
-    ).toEqual({ root: null, label: "aurotrone" });
+    ).toEqual({ root: null, label: "max" });
   });
 
   it("uses the actual remote path after placement", () => {

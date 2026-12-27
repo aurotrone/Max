@@ -18,11 +18,11 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqli
 import { appendTranscriptMessage } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { captureSessionDiffBaseline } from "../../sessions/session-diff.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createMcpAppWorkspaceUploadProvider } from "../mcp-app-form-resources.js";
 import { prepareMcpAppHostFile, readMcpAppHostFile } from "../mcp-app-host-files.js";
@@ -45,7 +45,7 @@ const target = { sessionKey: key, agentId: "main" };
 let storePath: string;
 let env: NodeJS.ProcessEnv;
 let workspace: string;
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let entry: SessionEntry;
 const invoke = createSessionFilesHandlerInvoker(sessionsFilesHandlers);
 const files = createSessionFilesClient(invoke, () => ({ sessionKey: key, context }));
@@ -60,16 +60,16 @@ async function withoutHostSql(run: () => Promise<void>) {
   expect(sql.queries).toEqual([]);
 }
 
-function setConfig(value: AurotroneConfig) {
+function setConfig(value: MaxConfig) {
   setRuntimeConfigSnapshot((cfg = value));
 }
 
 beforeAll(async () => {
   workspace = dirs.make("incognito-workspace-files-");
-  env = { AUROTRONE_STATE_DIR: dirs.make("incognito-files-actor-") };
+  env = { MAX_STATE_DIR: dirs.make("incognito-files-actor-") };
   setConfig({ agents: { entries: { main: { workspace } } }, mcp: { apps: { enabled: true } } });
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-  storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+  storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
   execFileSync("git", ["init", "-q", "-b", "main", workspace]);
   await writeFile(path.join(workspace, "example.txt"), "before session\n");
   const baseline = await captureSessionDiffBaseline({ cwd: workspace, sessionId: sid });
@@ -95,12 +95,12 @@ beforeAll(async () => {
   );
 });
 
-beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR));
+beforeEach(() => vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR));
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
   memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath });
   vi.unstubAllEnvs();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
 });
 
@@ -225,9 +225,9 @@ it("keeps MCP file and upload authority on the original actor when a same-ID act
   }));
 
 it("preserves unbound memory and durable files while an absent memory namespace stays absent", async () => {
-  const nativeEnv = { AUROTRONE_STATE_DIR: dirs.make("files-native-control-") };
+  const nativeEnv = { MAX_STATE_DIR: dirs.make("files-native-control-") };
   const controlStorePath = path.join(
-    nativeEnv.AUROTRONE_STATE_DIR,
+    nativeEnv.MAX_STATE_DIR,
     "agents/main/sessions/sessions.json",
   );
   const originalCfg = cfg;
@@ -253,7 +253,7 @@ it("preserves unbound memory and durable files while an absent memory namespace 
         expect(memorySessionActorOwners.list()).toEqual(ownersBefore);
       });
     }
-    const absentEnv = { AUROTRONE_STATE_DIR: dirs.make("files-absent-control-") };
+    const absentEnv = { MAX_STATE_DIR: dirs.make("files-absent-control-") };
     await withoutHostSql(async () => {
       setConfig({ ...originalCfg });
       await withEnvAsync(absentEnv, async () => {
@@ -263,14 +263,14 @@ it("preserves unbound memory and durable files while an absent memory namespace 
       expect(
         memorySessionActorOwners.read({
           agentId: "main",
-          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: absentEnv }),
+          path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: absentEnv }),
         }),
       ).toBeUndefined();
     });
   } finally {
     memorySessionActorOwners.closeDatabase({
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: nativeEnv }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: nativeEnv }),
     });
     setConfig(originalCfg);
   }

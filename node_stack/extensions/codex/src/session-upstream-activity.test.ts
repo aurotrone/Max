@@ -1,5 +1,5 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SessionUpstreamProbe } from "aurotrone/plugin-sdk/session-catalog";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { SessionUpstreamProbe } from "max/plugin-sdk/session-catalog";
 import { describe, expect, it, vi } from "vitest";
 import { CodexAppServerRpcError } from "./app-server/client.js";
 import type { CodexTurn } from "./app-server/protocol.js";
@@ -64,7 +64,7 @@ function createActivityChecker(overrides: Partial<CodexSessionCatalogControl>, l
         : undefined,
   } as unknown as CodexAppServerBindingStore;
   return createChecker({
-    api: { runtime: { agent: { session } } } as unknown as AurotronePluginApi,
+    api: { runtime: { agent: { session } } } as unknown as MaxPluginApi,
     bindingStore,
     control: {
       hasActiveWork: () => false,
@@ -129,7 +129,7 @@ describe("Codex upstream activity", () => {
   });
 
   it.each(["legacy", "batched"])(
-    "advances %s steer marker without reporting Aurotrone activity",
+    "advances %s steer marker without reporting Max activity",
     async (kind) => {
       const batched = kind === "batched";
       const activityProbe = probe({

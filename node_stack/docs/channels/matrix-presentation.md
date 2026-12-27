@@ -1,14 +1,14 @@
 ---
-summary: "Matrix MessagePresentation metadata for Aurotrone-aware clients"
+summary: "Matrix MessagePresentation metadata for Max-aware clients"
 read_when:
-  - Building Matrix clients that render Aurotrone rich responses
-  - Debugging com.aurotrone.presentation event content
+  - Building Matrix clients that render Max rich responses
+  - Debugging com.max.presentation event content
 title: "Matrix presentation metadata"
 ---
 
-Aurotrone attaches normalized `MessagePresentation` metadata to outbound Matrix `m.room.message` events under the `com.aurotrone.presentation` content key.
+Max attaches normalized `MessagePresentation` metadata to outbound Matrix `m.room.message` events under the `com.max.presentation` content key.
 
-Stock Matrix clients keep rendering the plain text `body`. Aurotrone-aware clients can read the structured metadata and render native UI such as buttons, selects, context rows, and dividers.
+Stock Matrix clients keep rendering the plain text `body`. Max-aware clients can read the structured metadata and render native UI such as buttons, selects, context rows, and dividers.
 
 ## Event content
 
@@ -16,7 +16,7 @@ Stock Matrix clients keep rendering the plain text `body`. Aurotrone-aware clien
 {
   "msgtype": "m.text",
   "body": "Select model\n\nChoose model:\n- DeepSeek",
-  "com.aurotrone.presentation": {
+  "com.max.presentation": {
     "version": 1,
     "type": "message.presentation",
     "title": "Select model",
@@ -43,7 +43,7 @@ Stock Matrix clients keep rendering the plain text `body`. Aurotrone-aware clien
 
 ## Fallback behavior
 
-Aurotrone always renders a readable plain text fallback into `body`. The structured metadata is additive and must not be required for basic Matrix interoperability.
+Max always renders a readable plain text fallback into `body`. The structured metadata is additive and must not be required for basic Matrix interoperability.
 
 Fallback rendering rules:
 
@@ -52,7 +52,7 @@ Fallback rendering rules:
 - Select blocks render the placeholder (or `Options:`) as a heading plus label-only option lines.
 - If nothing renders, for example a divider-only presentation, the body falls back to `---`.
 
-Unsupported clients keep showing the fallback text. Aurotrone-aware clients may prefer the structured metadata for display while preserving the fallback for copy, search, notifications, and accessibility.
+Unsupported clients keep showing the fallback text. Max-aware clients may prefer the structured metadata for display while preserving the fallback for copy, search, notifications, and accessibility.
 
 ## Supported blocks
 
@@ -73,12 +73,12 @@ For example, a button with value `/model deepseek/deepseek-chat -s` can be handl
 
 ## Relationship to approval metadata
 
-`com.aurotrone.presentation` is for general rich message presentation.
+`com.max.presentation` is for general rich message presentation.
 
-Approval prompts use the dedicated `com.aurotrone.approval` metadata because approvals carry safety-sensitive state, decisions, and exec/plugin details. If both metadata keys are present on the same event, clients should prefer the dedicated approval renderer.
+Approval prompts use the dedicated `com.max.approval` metadata because approvals carry safety-sensitive state, decisions, and exec/plugin details. If both metadata keys are present on the same event, clients should prefer the dedicated approval renderer.
 
 ## Media messages
 
-When a reply contains multiple media URLs, Aurotrone sends one Matrix event per media URL. Caption text and presentation metadata attach only to the first event so clients get one stable structured payload without duplicate renderers. The same rule applies when long text is chunked across events: the metadata rides on the first event only.
+When a reply contains multiple media URLs, Max sends one Matrix event per media URL. Caption text and presentation metadata attach only to the first event so clients get one stable structured payload without duplicate renderers. The same rule applies when long text is chunked across events: the metadata rides on the first event only.
 
 Keep presentation metadata compact. Large user-visible text should stay in `body` and use the normal Matrix text chunking path.

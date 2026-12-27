@@ -2,25 +2,25 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AcpRuntimeEvent, AcpRuntimeTurnResult } from "acpx/runtime";
-import type { consumeAcpTurnStream } from "aurotrone/plugin-sdk/acp-runtime";
-import { estimateTokens, IMAGE_BLOCK_TOKENS } from "aurotrone/plugin-sdk/agent-core";
+import type { consumeAcpTurnStream } from "max/plugin-sdk/acp-runtime";
+import { estimateTokens, IMAGE_BLOCK_TOKENS } from "max/plugin-sdk/agent-core";
 import {
   type AgentHarnessAttemptParamsV2,
   type AgentMessage,
   buildAgentRuntimePlan,
   onAgentEvent as subscribeAgentEvent,
   type setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
+} from "max/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { ProviderAuthFailure } from "max/plugin-sdk/provider-auth";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACPX_STALE_HANDLE, AcpRuntimeError } from "../runtime-api.js";
 import { runAcpHarnessAttempt } from "./harness-attempt.js";
@@ -35,8 +35,8 @@ const streamMock = vi.hoisted(() => ({
   consume: vi.fn(),
   createElicitationHandler: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>();
+vi.mock("max/plugin-sdk/acp-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/acp-runtime")>();
   return {
     ...actual,
     consumeAcpTurnStream: streamMock.consume,
@@ -44,15 +44,15 @@ vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
   };
 });
 
-const actualStream = await vi.importActual<typeof import("aurotrone/plugin-sdk/acp-runtime")>(
-  "aurotrone/plugin-sdk/acp-runtime",
+const actualStream = await vi.importActual<typeof import("max/plugin-sdk/acp-runtime")>(
+  "max/plugin-sdk/acp-runtime",
 );
 
 const sessionMock = vi.hoisted(() => ({
   openModelContext: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-sessions")>();
+vi.mock("max/plugin-sdk/agent-sessions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-sessions")>();
   return {
     ...actual,
     SessionManager: {
@@ -64,9 +64,9 @@ vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => {
 const transcriptMock = vi.hoisted(() => ({
   appendStrict: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessageByIdentityStrict: transcriptMock.appendStrict,
@@ -74,9 +74,9 @@ vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal
 });
 
 const handoffMock = vi.hoisted(() => ({ emit: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/agent-harness-session-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/agent-harness-session-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-session-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/agent-harness-session-runtime")>();
   return { ...actual, emitContextHandoff: handoffMock.emit };
 });
 
@@ -100,11 +100,11 @@ const loopback = (bearer = "b1") => ({
   close: toolsMock.close,
 });
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 const snapshotMessages: AgentMessage[] = [{ role: "user", content: "hello", timestamp: 1 }];
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({ prefix: "acpx-agent-end-", applyEnv: true });
+  testState = await createMaxTestState({ prefix: "acpx-agent-end-", applyEnv: true });
   resetGlobalHookRunner();
   streamMock.consume.mockReset();
   containedMock.prepare.mockReset().mockResolvedValue({
@@ -164,7 +164,7 @@ async function captureActiveRun(
   capture: (handle: Parameters<typeof setActiveEmbeddedRun>[1]) => void,
 ) {
   vi.spyOn(
-    await import("aurotrone/plugin-sdk/agent-harness-runtime"),
+    await import("max/plugin-sdk/agent-harness-runtime"),
     "setActiveEmbeddedRun",
   ).mockImplementation((_sessionId, registered) => {
     capture(registered);
@@ -349,7 +349,7 @@ it("refreshes ACP profile and hook instructions across review mode, compaction a
       const text = peer.history.at(-1);
       assert(text);
       const guidance =
-        profile === "aurotrone/gpt-5"
+        profile === "max/gpt-5"
           ? ["Warm, collaborative, quietly supportive teammate.", "<persona_latch>"]
           : [];
       expect(
@@ -368,22 +368,22 @@ it("refreshes ACP profile and hook instructions across review mode, compaction a
     };
 
     const ensure = vi.spyOn(runtime, "ensureSession");
-    await turn(1, "aurotrone/base");
+    await turn(1, "max/base");
     const handle = await ensure.mock.results[0]!.value;
     await runtime.setMode({ handle, mode: "review" });
-    expect(await turn(2, "aurotrone/gpt-5")).toMatchObject({
+    expect(await turn(2, "max/gpt-5")).toMatchObject({
       promptModes: ["normal", "review", "review"],
     });
     await runtime.setMode({ handle, mode: "normal" });
-    expect(await turn(3, "aurotrone/base")).toMatchObject({
+    expect(await turn(3, "max/base")).toMatchObject({
       promptModes: ["normal", "review", "review", "normal"],
     });
-    await turn(4, "aurotrone/gpt-5");
+    await turn(4, "max/gpt-5");
     await runtime.shutdown();
     current = create();
-    expect((await turn(5, "aurotrone/base")).loadedMcpServers).toBeDefined();
+    expect((await turn(5, "max/base")).loadedMcpServers).toBeDefined();
     replace = true;
-    await turn(6, "aurotrone/gpt-5");
+    await turn(6, "max/gpt-5");
   });
 }, 25_000);
 
@@ -666,7 +666,7 @@ it("attaches tools to the first Vibe session without reloading empty history", a
   expect(runtime.ensureSession).toHaveBeenCalledWith(
     expect.objectContaining({
       bridgeSession: expect.objectContaining({
-        mcpServers: [expect.objectContaining({ name: "aurotrone", type: "http" })],
+        mcpServers: [expect.objectContaining({ name: "max", type: "http" })],
       }),
     }),
   );
@@ -836,7 +836,7 @@ it.each(["claude", "codex", "gemini"])(
     expect((await runAttempt(withTools(), advertising, [agent], agent)).terminal.kind).toBe("ok");
     expect(toolsMock.open).toHaveBeenCalledTimes(1);
     expect(advertising.ensureSession.mock.calls.at(-1)?.[0]).toMatchObject({
-      bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "aurotrone" })] },
+      bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "max" })] },
     });
   },
 );
@@ -867,7 +867,7 @@ it("gives the native Antigravity launch the turn's tool server although it does 
   expect(result.terminal.kind).toBe("ok");
   expect(toolsMock.open).toHaveBeenCalledTimes(1);
   expect(runtime.ensureSession.mock.calls.at(-1)?.[0]).toMatchObject({
-    bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "aurotrone" })] },
+    bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "max" })] },
   });
 });
 
@@ -933,7 +933,7 @@ it("attaches the turn's tool server to a replacement Antigravity command only wh
   ).toBe("ok");
   expect(toolsMock.open).toHaveBeenCalledTimes(1);
   expect(advertising.ensureSession.mock.calls.at(-1)?.[0]).toMatchObject({
-    bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "aurotrone" })] },
+    bridgeSession: { mcpServers: [expect.objectContaining({ type: "http", name: "max" })] },
   });
 });
 
@@ -1138,7 +1138,7 @@ it("does not open the tool loopback when Stop lands during the post-switch statu
   expect(runtime.close).not.toHaveBeenCalled();
 });
 
-it("allows Aurotrone tool permission requests and keeps native ones behind approval", async () => {
+it("allows Max tool permission requests and keeps native ones behind approval", async () => {
   const outcomes: unknown[] = [];
   streamMock.consume.mockImplementation(
     async (params: {
@@ -1146,7 +1146,7 @@ it("allows Aurotrone tool permission requests and keeps native ones behind appro
         onPermissionRequest: (request: unknown, context: unknown) => Promise<unknown>;
       };
     }) => {
-      for (const title of ["aurotrone_message", "bash"]) {
+      for (const title of ["max_message", "bash"]) {
         outcomes.push(
           await params.turn.onPermissionRequest(
             {
@@ -1559,7 +1559,7 @@ it("seeds a switch into an ACP agent with a bounded view its reply records", asy
     ?.split("Current turn:")[0];
   assert(context, "The switch must send earlier history");
   expect(Buffer.byteLength(context)).toBeLessThanOrEqual(64_000);
-  expect(context).toContain("[Aurotrone context handoff]");
+  expect(context).toContain("[Max context handoff]");
   expect(context).toContain("ORIGINAL_GOAL");
   expect(context).toContain("LATEST_REPLY");
   expect(context).not.toContain("OLD_REPLY");
@@ -1567,7 +1567,7 @@ it("seeds a switch into an ACP agent with a bounded view its reply records", asy
   const written = transcriptMock.appendStrict.mock.calls.map(([call]) => call.message);
   expect(written.at(-1)).toMatchObject({
     role: "assistant",
-    __aurotrone: { contextHandoff: { previousModel: "mock/previous", omitted: expect.any(Number) } },
+    __max: { contextHandoff: { previousModel: "mock/previous", omitted: expect.any(Number) } },
   });
   // The running turn learns of the view when the prompt is sent, not when the reply is saved.
   expect(announcedBeforeReply).toEqual([
@@ -2431,14 +2431,14 @@ describe("runAcpHarnessAttempt contained turns", () => {
     },
   };
   // Antigravity 1.5.25 shape: the exact tool name plus a display title.
-  const aurotroneRequest = {
+  const maxRequest = {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
       toolCall: {
         toolCallId: "tool-2",
-        name: "mcp_aurotrone_message",
-        title: "Run mcp_aurotrone_message",
+        name: "mcp_max_message",
+        title: "Run mcp_max_message",
         kind: "other",
       },
     },
@@ -2447,14 +2447,14 @@ describe("runAcpHarnessAttempt contained turns", () => {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
-      toolCall: { toolCallId: "tool-3", name: "run_command", title: "mcp_aurotrone_message" },
+      toolCall: { toolCallId: "tool-3", name: "run_command", title: "mcp_max_message" },
     },
   };
   const displayTitleOnlyRequest = {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
-      toolCall: { toolCallId: "tool-4", title: "Run mcp_aurotrone_message" },
+      toolCall: { toolCallId: "tool-4", title: "Run mcp_max_message" },
     },
   };
 
@@ -2508,7 +2508,7 @@ describe("runAcpHarnessAttempt contained turns", () => {
       }) => {
         for (const request of [
           nativeRequest,
-          aurotroneRequest,
+          maxRequest,
           nativeLookalikeRequest,
           displayTitleOnlyRequest,
         ]) {
@@ -2624,17 +2624,17 @@ describe("runAcpHarnessAttempt contained turns", () => {
     expect(promptText).not.toContain("Antigravity built-in tools are disabled in this turn");
   });
 
-  it("tells contained turns that native tools are denied and to use the aurotrone MCP server", async () => {
+  it("tells contained turns that native tools are denied and to use the max MCP server", async () => {
     streamMock.consume.mockResolvedValue({ sawOutput: true, terminalStatus: "completed" });
     const runtime = containedRuntime(["default"]);
     await runContained(makeInput({ pluginHarnessToolPolicyRestricted: true }), runtime);
     expect(streamMock.consume).toHaveBeenCalledTimes(1);
     const promptText = streamMock.consume.mock.calls[0]?.[0]?.turn?.text as string;
     expect(promptText).toContain("Antigravity built-in tools are disabled in this turn");
-    expect(promptText).toContain("Use only tools from the `aurotrone` MCP server.");
+    expect(promptText).toContain("Use only tools from the `max` MCP server.");
   });
 
-  it("tells contained turns without Aurotrone tools to answer without calling tools", async () => {
+  it("tells contained turns without Max tools to answer without calling tools", async () => {
     toolsMock.open.mockResolvedValueOnce({ ...loopback(), toolNames: [] });
     streamMock.consume.mockResolvedValue({ sawOutput: true, terminalStatus: "completed" });
     const runtime = containedRuntime(["default"]);
@@ -2648,7 +2648,7 @@ describe("runAcpHarnessAttempt contained turns", () => {
 
   it("passes served exec/process tool names to the prompt build helper", async () => {
     const spy = vi.spyOn(
-      await import("aurotrone/plugin-sdk/agent-harness-runtime"),
+      await import("max/plugin-sdk/agent-harness-runtime"),
       "resolveAgentHarnessBeforePromptBuildResult",
     );
     toolsMock.open.mockResolvedValueOnce({ ...loopback(), toolNames: ["exec", "process"] });
@@ -5234,9 +5234,9 @@ describe("runAcpHarnessAttempt execution phases", () => {
           type: "tool_call",
           toolCallId: "tool-1",
           kind: "execute",
-          title: "Run mcp_aurotrone_exec",
+          title: "Run mcp_max_exec",
           status: "in_progress",
-          rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: '{"cmd":"pwd"}' },
+          rawInput: { ServerName: "max", ToolName: "exec", Arguments: '{"cmd":"pwd"}' },
           text: "Running exec",
         });
         await onOutputEvent?.({

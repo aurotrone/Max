@@ -6,7 +6,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { ensureSqliteLibrarySelected } from "../infra/bun-sqlite-library.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import * as engineInspection from "./doctor-database-engine-inspection.js";
 import {
@@ -138,12 +138,12 @@ describe("Doctor database engines", () => {
   it("explains a SQLite override ignored by the current runtime", async () => {
     vi.mocked(ensureSqliteLibrarySelected).mockReturnValue({
       source: "runtime",
-      ignoredOverride: "AUROTRONE_SQLITE_LIBRARY requires Bun on macOS",
+      ignoredOverride: "MAX_SQLITE_LIBRARY requires Bun on macOS",
     });
     await noteDatabaseEngines({});
     expect(note).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(
-        "SQLite (doctor process): AUROTRONE_SQLITE_LIBRARY requires Bun on macOS; override ignored",
+        "SQLite (doctor process): MAX_SQLITE_LIBRARY requires Bun on macOS; override ignored",
       ),
       "Database engines",
     );
@@ -151,7 +151,7 @@ describe("Doctor database engines", () => {
 
   it("lists retained account and token roots with physical engines and selected-state mismatches", async () => {
     vi.mocked(engineInspection.inspectDoctorDatabaseEngines).mockRestore();
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prefix: "doctor-state-roots-" },
       async (state) => {
         await fs.mkdir(state.path("plugin"));
@@ -181,7 +181,7 @@ describe("Doctor database engines", () => {
             "server__user",
             token!,
             "state",
-            "aurotrone.sqlite",
+            "max.sqlite",
           ),
         );
         for (const [index, file] of roots.entries()) {
@@ -189,9 +189,9 @@ describe("Doctor database engines", () => {
           using db = openNodeSqliteDatabase(file);
           if (index === 2) {
             db.exec(
-              "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+              "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
             );
-            db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
+            db.prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)").run(
               "317d2b20-1a1e-4ad9-a4b0-e884ce3a3c00",
               "matrix_retained",
             );
@@ -256,7 +256,7 @@ describe("Doctor database engines", () => {
     expect(findings).toEqual([
       expect.objectContaining({
         message: "Database roots could not all be inspected.",
-        fixHint: expect.stringContaining("rerun aurotrone doctor"),
+        fixHint: expect.stringContaining("rerun max doctor"),
       }),
     ]);
     expect(String(vi.mocked(note).mock.calls[0]?.[0])).not.toContain("private-");

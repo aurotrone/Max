@@ -40,7 +40,7 @@ export function verification(overrides: Partial<AuroHubSkillVerificationResponse
     decision: "pass",
     reasons: [],
     skill: { slug: "agentreceipt" },
-    publisher: { handle: "aurotrone" },
+    publisher: { handle: "max" },
     version: { version: "1.0.0" },
     card: { available: true },
     artifact: { sourceFingerprint: "source-fp" },

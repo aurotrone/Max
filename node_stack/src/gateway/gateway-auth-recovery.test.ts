@@ -9,20 +9,20 @@ import {
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import {
   loadPersistedAuthProfileStore,
   loadPersistedAuthProfileStoreAtDatabasePath,
 } from "../agents/auth-profiles/persisted.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTrackedProvider } from "./test-helpers.tracked-provider.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
 
-function gatewayConfig(gateway: AurotroneTestInstance, modelRef: string) {
+function gatewayConfig(gateway: MaxTestInstance, modelRef: string) {
   return {
     gateway: {
       port: gateway.port,
@@ -40,7 +40,7 @@ function gatewayConfig(gateway: AurotroneTestInstance, modelRef: string) {
     },
     plugins: { slots: { memory: "none" } },
     tools: { profile: "minimal" },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 async function withBuiltGateway(
@@ -48,19 +48,19 @@ async function withBuiltGateway(
   name: string,
   providerServer: ReturnType<typeof createTrackedProvider>,
   body: (
-    gateway: AurotroneTestInstance,
+    gateway: MaxTestInstance,
     signal: AbortSignal,
     connect: () => ReturnType<typeof acquireGatewayTestClient>,
   ) => Promise<void>,
 ) {
-  let gateway: AurotroneTestInstance | undefined;
+  let gateway: MaxTestInstance | undefined;
   let client: Awaited<ReturnType<typeof acquireGatewayTestClient>> | undefined;
   await runQaGatewayTestFixture(
     context,
     async ({ signal, verifyCleanup }) => {
       await verifyBuiltGatewayHead(process.cwd(), signal);
       signal.throwIfAborted();
-      gateway = await createAurotroneTestInstance({
+      gateway = await createMaxTestInstance({
         name,
         cwd: process.cwd(),
         signal,
@@ -69,11 +69,11 @@ async function withBuiltGateway(
         env: {
           VITEST: undefined,
           NODE_ENV: "production",
-          AUROTRONE_TEST_CONSOLE: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          ...(name === "configured-catalog-auth" ? { AUROTRONE_GATEWAY_STARTUP_TRACE: "1" } : {}),
+          MAX_TEST_CONSOLE: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          ...(name === "configured-catalog-auth" ? { MAX_GATEWAY_STARTUP_TRACE: "1" } : {}),
         },
       });
       signal.throwIfAborted();
@@ -171,7 +171,7 @@ it(
         const rateModelRef = `${rateProviderId}/${provider.modelId}`;
         const base = gatewayConfig(gateway, provider.modelRef);
         const configuredModel = {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { transport: "sse", openaiWsWarmup: false },
         } as const;
         const providerConfig = {
@@ -209,7 +209,7 @@ it(
               [provider.providerId]: providerConfig,
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         await gateway.state.writeConfig(cfg);
         signal.throwIfAborted();
         await gateway.state.writeJson("agents/rate/agent/settings.json", {
@@ -242,8 +242,8 @@ it(
           provider: provider.providerId,
           profileId: profileIds.auth,
         });
-        const sharedAuthPath = resolveAurotroneStateSqlitePath({
-          AUROTRONE_STATE_DIR: gateway.state.stateDir,
+        const sharedAuthPath = resolveMaxStateSqlitePath({
+          MAX_STATE_DIR: gateway.state.stateDir,
         });
         const gatewayPid = gateway.child?.pid;
         expect(gatewayPid).toBeTypeOf("number");
@@ -373,7 +373,7 @@ it(
               models: Object.fromEntries(
                 models.map((model) => [
                   `${provider.providerId}/${model.id}`,
-                  { agentRuntime: { id: "aurotrone" } },
+                  { agentRuntime: { id: "max" } },
                 ]),
               ),
             },
@@ -390,7 +390,7 @@ it(
               },
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         await gateway.state.writeConfig(cfg);
         signal.throwIfAborted();
         const client = await connect();

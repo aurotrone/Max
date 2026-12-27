@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
@@ -218,7 +218,7 @@ it("preserves accepted native input across profile merge without adopting the re
   const runId = fixture.params.idempotencyKey;
   const { profile, merge } = bindProfile(fixture);
   fixture.client.connect.client = {
-    id: "aurotrone-macos",
+    id: "max-macos",
     version: "test",
     platform: "darwin",
     mode: "ui",

@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { pathForRoute } from "../../app-route-paths.ts";
 
 export type AccessParams = { member?: string; device?: string; request?: string };
@@ -25,7 +25,7 @@ export function retiredAccessPluginLocation(
   basePath: string,
 ): RouteLocation | null {
   const search = new URLSearchParams(location.search);
-  if (search.get("plugin") !== "aurotrone-id-access" || search.get("id") !== "access") {
+  if (search.get("plugin") !== "max-id-access" || search.get("id") !== "access") {
     return null;
   }
   const params: AccessParams = {};

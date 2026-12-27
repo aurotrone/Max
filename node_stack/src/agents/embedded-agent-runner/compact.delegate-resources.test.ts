@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { getAiTransportHost, type AssistantMessage, type Model } from "@aurotrone/ai";
-import { createAssistantMessageEventStream } from "@aurotrone/ai/event-stream";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { getAiTransportHost, type AssistantMessage, type Model } from "@max/ai";
+import { createAssistantMessageEventStream } from "@max/ai/event-stream";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { validateConfigObjectRaw } from "../../config/validation-core.js";
 import { delegateCompactionToRuntime } from "../../context-engine/delegate.js";
 import { ContextEngineFactoryResources } from "../../context-engine/registry.resources.js";
@@ -35,9 +35,9 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readGlobalSingleton } from "../../shared/global-singleton.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import type { createBundleLspToolRuntime } from "../agent-bundle-lsp-runtime.js";
 import { getPreparedModelRuntimePolicyConfigReader } from "../prepared-model-runtime-auth.js";
@@ -421,12 +421,12 @@ vi.mock("./skill-runtime.js", async (importOriginal) => {
 });
 
 describe("delegate compaction resource retirement", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let runningCase: Promise<void> | undefined;
   let cancelCase: (() => void) | undefined;
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({ label: "delegate-resources", layout: "split" });
+    state = await createMaxTestState({ label: "delegate-resources", layout: "split" });
   });
 
   afterEach(async () => {
@@ -447,7 +447,7 @@ describe("delegate compaction resource retirement", () => {
     { timeout: 30_000 },
     async ({ mode }, { signal }) => {
       const listeners = readGlobalSingleton(
-        Symbol.for("aurotrone.internalSessionTranscriptListeners"),
+        Symbol.for("max.internalSessionTranscriptListeners"),
       );
       if (!(listeners instanceof Set)) {
         throw new Error("Transcript listener registry is unavailable");
@@ -485,10 +485,10 @@ describe("delegate compaction resource retirement", () => {
           },
         });
         Object.assign(config, {
-          session: { store: state.path("transcripts", "aurotrone-agent.sqlite") },
+          session: { store: state.path("transcripts", "max-agent.sqlite") },
         });
         Object.assign(config.agents, { ownership: "explicit", entries: { main: {} } });
-        Object.assign(config.models.providers[providerId]!, { agentRuntime: { id: "aurotrone" } });
+        Object.assign(config.models.providers[providerId]!, { agentRuntime: { id: "max" } });
         Object.assign(config.plugins.entries[providerId]!, {
           hooks: { allowConversationAccess: true },
         });
@@ -542,7 +542,7 @@ module.exports = { id: ${JSON.stringify(providerId)}, register(api) {
           agentId: "main",
           sessionId: `delegate-${mode}`,
           sessionKey: `agent:main:delegate-${mode}`,
-          storePath: state.path("transcripts", "aurotrone-agent.sqlite"),
+          storePath: state.path("transcripts", "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
         const manager = SessionManager.open(target, state.workspaceDir);
@@ -599,7 +599,7 @@ module.exports = { id: ${JSON.stringify(providerId)}, register(api) {
         let operation: ReturnType<typeof delegateCompactionToRuntime> | undefined;
         let drained: Promise<void> | undefined;
         await withEnvAsync(
-          { AUROTRONE_BUNDLED_PLUGINS_DIR: emptyBundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+          { MAX_BUNDLED_PLUGINS_DIR: emptyBundled, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
           async () => {
             await resetPreparedModelRuntimeSnapshotsForTest();
             clearPluginMetadataLifecycleCaches();
@@ -613,7 +613,7 @@ module.exports = { id: ${JSON.stringify(providerId)}, register(api) {
             let replacementCache: ReturnType<typeof createPluginCache> | undefined;
             try {
               if (mode.startsWith("reload")) {
-                const publish = async (publishedConfig: AurotroneConfig) => {
+                const publish = async (publishedConfig: MaxConfig) => {
                   const context = { config: publishedConfig, workspaceDir: state.workspaceDir };
                   const cache = createPluginCache();
                   const metadata = withPluginCache(cache, () =>

@@ -1,7 +1,7 @@
 import {
   resolveAckReaction,
   shouldAckReaction as shouldAckReactionGate,
-} from "aurotrone/plugin-sdk/channel-feedback";
+} from "max/plugin-sdk/channel-feedback";
 import {
   projectChannelCommandText,
   buildMentionRegexes,
@@ -15,37 +15,37 @@ import {
   resolveEnvelopeFormatOptions,
   resolveUnmentionedGroupInboundPolicy,
   toInboundMediaFactsWithMetadata,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveChannelMessageSourceReplyDeliveryMode } from "aurotrone/plugin-sdk/channel-outbound";
-import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
-import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveChannelMessageSourceReplyDeliveryMode } from "max/plugin-sdk/channel-outbound";
+import { hasControlCommand } from "max/plugin-sdk/command-detection";
+import { isAbortRequestText } from "max/plugin-sdk/command-primitives-runtime";
 import {
   normalizeCommandBody,
   shouldHandleTextCommands,
-} from "aurotrone/plugin-sdk/command-surface";
-import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+} from "max/plugin-sdk/command-surface";
+import { resolveChannelContextVisibilityMode } from "max/plugin-sdk/context-visibility-runtime";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConversationLabel,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   buildHistoryContextFromEntries,
   buildInboundHistoryFromEntries,
   type HistoryEntry,
-} from "aurotrone/plugin-sdk/reply-history";
-import type { FinalizedMsgContext } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
-import { logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/reply-history";
+import type { FinalizedMsgContext } from "max/plugin-sdk/reply-runtime";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
+import { logVerbose, shouldLogVerbose } from "max/plugin-sdk/runtime-env";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
   asOptionalRecord as asRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "max/plugin-sdk/string-normalization-runtime";
+import { enqueueRoutedSystemEvent } from "max/plugin-sdk/system-event-runtime";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { reactSlackMessage } from "../../actions.js";
 import { normalizeSlackAppContextEntities, isSlackAppContext } from "../../agent-context.js";
@@ -107,7 +107,7 @@ const SLACK_USER_MENTION_RE = /<@([^>|]+)(?:\|[^>]+)?>/g;
 const SLACK_SUBTEAM_MENTION_RE = /<!subteam\^([^>|]+)(?:\|[^>]+)?>/g;
 const SLACK_SUBTEAM_MENTION_MARKER = "<!subteam^";
 const SLACK_CHANNEL_ACCESS_DOCS_URL =
-  "https://docs.aurotrone.ai/channels/slack#access-control-and-routing";
+  "https://docs.max.ai/channels/slack#access-control-and-routing";
 
 function hasSlackAssistantThreadMetadata(
   context: Omit<SlackAssistantThreadContext, "updatedAt"> | undefined,
@@ -308,7 +308,7 @@ export async function prepareSlackMessage(params: {
     })
   ) {
     if (isRoom && ctx.groupPolicy === "allowlist" && explicitBotMention && !isBotMessage) {
-      let subject = "This Aurotrone bot";
+      let subject = "This Max bot";
       if (ctx.botUserId) {
         try {
           const botIdentity = await resolveUserName(ctx.botUserId);
@@ -325,7 +325,7 @@ export async function prepareSlackMessage(params: {
           token: ctx.botToken,
           channel: message.channel,
           user: senderId,
-          text: `${subject} can’t reply here because this channel isn’t in its Aurotrone channel allowlist. Ask the Aurotrone owner to allow this channel. <${SLACK_CHANNEL_ACCESS_DOCS_URL}|Learn how to configure Slack channel access.>`,
+          text: `${subject} can’t reply here because this channel isn’t in its Max channel allowlist. Ask the Max owner to allow this channel. <${SLACK_CHANNEL_ACCESS_DOCS_URL}|Learn how to configure Slack channel access.>`,
         });
         onVisibleDrop?.();
       } catch (error) {

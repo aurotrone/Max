@@ -1,4 +1,4 @@
-export const CONTROL_UI_ROUTE_PRELOAD_ATTRIBUTE = "data-aurotrone-route-preloads";
+export const CONTROL_UI_ROUTE_PRELOAD_ATTRIBUTE = "data-max-route-preloads";
 
 const routePreloadTemplate = new RegExp(
   `<template ${CONTROL_UI_ROUTE_PRELOAD_ATTRIBUTE}="([^"]+)">([\\s\\S]*?)</template>`,

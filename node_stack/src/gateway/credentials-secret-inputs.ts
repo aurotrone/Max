@@ -2,7 +2,7 @@ import {
   cloneConfigWithResolutionFacts,
   resolveConfigSecretRef,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getDatabaseEngineSelection,
   withDatabaseEngineSelection,
@@ -34,11 +34,11 @@ type GatewayCredentialSecretInputOptions = Omit<
   Parameters<typeof resolveGatewayCredentialsFromConfig>[0],
   "cfg"
 > & {
-  config: AurotroneConfig;
+  config: MaxConfig;
 };
 
 async function resolveConfiguredGatewaySecretInput(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   path: SupportedGatewaySecretInputPath;
   env: NodeJS.ProcessEnv;
 }): Promise<string | undefined> {
@@ -88,7 +88,7 @@ async function resolveConfiguredGatewaySecretInput(params: {
 }
 
 async function resolveConfiguredDatabaseEngineSelection(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   path: SupportedGatewaySecretInputPath;
   env: NodeJS.ProcessEnv;
 }) {
@@ -101,7 +101,7 @@ async function resolveConfiguredDatabaseEngineSelection(params: {
 }
 
 function hasConfiguredGatewaySecretRef(
-  config: AurotroneConfig,
+  config: MaxConfig,
   path: SupportedGatewaySecretInputPath,
 ): boolean {
   return Boolean(
@@ -137,7 +137,7 @@ function localAuthModeAllowsGatewaySecretInputPath(params: {
 function canGatewaySecretInputPathWin(params: {
   options: GatewayCredentialSecretInputOptions;
   env: NodeJS.ProcessEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   path: SupportedGatewaySecretInputPath;
 }): boolean {
   if (!hasConfiguredGatewaySecretRef(params.config, params.path)) {
@@ -154,7 +154,7 @@ function canGatewaySecretInputPathWin(params: {
   ) {
     return false;
   }
-  const sentinel = `__AUROTRONE_GATEWAY_SECRET_REF_PROBE_${params.path.replaceAll(".", "_")}__`;
+  const sentinel = `__MAX_GATEWAY_SECRET_REF_PROBE_${params.path.replaceAll(".", "_")}__`;
   const probeConfig = cloneConfigWithResolutionFacts(params.config);
   for (const candidatePath of ALL_GATEWAY_SECRET_INPUT_PATHS) {
     if (!hasConfiguredGatewaySecretRef(probeConfig, candidatePath)) {

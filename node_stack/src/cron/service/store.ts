@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
 import { withPluginStatePublication } from "../../plugin-state/plugin-state-publication.js";
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { describeUnavailableCronAgent } from "../agent-availability.js";
 import { captureCronMutationCommit } from "../mutation-completion.js";
 import { normalizeCronJobInput } from "../normalize.js";
@@ -159,7 +159,7 @@ export async function ensureLoaded(
       normalized = null;
       state.deps.log.warn(
         { storePath: state.deps.storePath, jobId: typeof raw.id === "string" ? raw.id : undefined },
-        "cron: job has invalid persisted sessionTarget; run aurotrone doctor --fix to repair",
+        "cron: job has invalid persisted sessionTarget; run max doctor --fix to repair",
       );
     }
     const hydratedRaw = normalized ?? raw;
@@ -320,7 +320,7 @@ export async function runPostPersistCronNotifications(
 
 export function captureCronServiceMutationSource(
   state: CronServiceState,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ) {
   const storeKey = state.deps.storeKey;
   const generation = state.lifecycleGeneration;
@@ -328,7 +328,7 @@ export function captureCronServiceMutationSource(
     context.admission.assertCurrent();
     if (
       state.deps.storeKey !== storeKey ||
-      resolveAurotroneStateSqlitePath() !== context.admission.databasePath
+      resolveMaxStateSqlitePath() !== context.admission.databasePath
     ) {
       throw new Error("Cron mutation source or service changed before commit");
     }
@@ -483,9 +483,9 @@ export async function persistCronJobMutation(params: {
       })
     : undefined;
   const baseAdmission =
-    jobMutation.kind === "suspend-aurotrone-id"
+    jobMutation.kind === "suspend-max-id"
       ? createCronStandingGrantAdmission(source.context, assertCurrent)
-      : jobMutation.kind === "reauthorize-aurotrone-id"
+      : jobMutation.kind === "reauthorize-max-id"
         ? createSqliteWorkerWriteAdmission(assertCurrent, [source.context.admission.databasePath])
         : streamAdmission?.createAdmission;
   let settlement: "committed" | "not-committed" | "unknown" = "not-committed";

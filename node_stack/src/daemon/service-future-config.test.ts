@@ -19,21 +19,21 @@ afterEach(() => {
 });
 
 it.each([
-  { kind: "gateway", resolve: resolveGatewayService, stateName: ".aurotrone" },
+  { kind: "gateway", resolve: resolveGatewayService, stateName: ".max" },
   { kind: "node", resolve: resolveNodeService, stateName: "node-state" },
 ])(
-  "guards every $kind mutation when config was written by a newer Aurotrone",
+  "guards every $kind mutation when config was written by a newer Max",
   async ({ kind, resolve, stateName }) => {
     mockSystemAccountHome();
-    const tempHome = await makeTempWorkspace("aurotrone-service-future-config-");
+    const tempHome = await makeTempWorkspace("max-service-future-config-");
     const stateDir = path.join(tempHome, stateName);
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const envSnapshot = captureEnv([
       "HOME",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
       "NODE_NO_WARNINGS",
-      "AUROTRONE_HIDE_BANNER",
+      "MAX_HIDE_BANNER",
     ]);
     const originalArgv = process.argv;
     const originalTitle = process.title;
@@ -54,17 +54,17 @@ it.each([
           2,
         ),
       );
-      process.env.AUROTRONE_HIDE_BANNER = "1";
+      process.env.MAX_HIDE_BANNER = "1";
       process.env.HOME = tempHome;
-      process.env.AUROTRONE_STATE_DIR = stateDir;
-      process.env.AUROTRONE_CONFIG_PATH = configPath;
+      process.env.MAX_STATE_DIR = stateDir;
+      process.env.MAX_CONFIG_PATH = configPath;
       clearRuntimeConfigSnapshot();
 
       const service = resolve();
       const args = {
         env: process.env,
         stdout: process.stdout,
-        programArguments: ["aurotrone", kind, "run"],
+        programArguments: ["max", kind, "run"],
       };
       for (const action of ["install", "uninstall", "start", "stop", "restart", "stage"] as const) {
         let run = async () => {
@@ -72,15 +72,15 @@ it.each([
         };
         if (kind === "node" && action !== "stage") {
           configGuardTestApi.resetConfigGuardStateForTests();
-          const program = new Command().name("aurotrone");
+          const program = new Command().name("max");
           program.command("node").command(action).action(run);
           registerPreActionHooks(program, "test");
-          process.argv = ["node", "aurotrone", "node", action];
+          process.argv = ["node", "max", "node", action];
           run = async () => {
             await program.parseAsync(process.argv);
           };
         }
-        await expect(run()).rejects.toThrow(`the ${kind} service because this Aurotrone binary`);
+        await expect(run()).rejects.toThrow(`the ${kind} service because this Max binary`);
         expect(observation).not.toHaveBeenCalled();
         expect(preflight).not.toHaveBeenCalled();
       }

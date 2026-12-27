@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import JSZip from "jszip";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -18,10 +18,10 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const targetSha = "b".repeat(40);
-const repository = "aurotrone/aurotrone";
-const workflow = ".github/workflows/aurotrone-release-publish.yml";
-const artifactName = "aurotrone-release-approval-v1-10-2";
-const approvalJob = "Publish plugins, then Aurotrone";
+const repository = "max/Max";
+const workflow = ".github/workflows/max-release-publish.yml";
+const artifactName = "max-release-approval-v1-10-2";
+const approvalJob = "Publish plugins, then Max";
 const receiptStep = "Write release approval receipt";
 const releaseTag = "v2026.9.24-beta.1";
 const env = {
@@ -68,7 +68,7 @@ function fixture() {
   };
   const receipt = {
     version: 1,
-    kind: "aurotrone-release-approval",
+    kind: "max-release-approval",
     repository,
     parentWorkflow: workflow,
     ...identity,
@@ -112,17 +112,17 @@ function fixture() {
 describe("release approval receipt", () => {
   it("binds explicit beta deferrals to source, version, package and failure job", () => {
     const deferred = {
-      packageName: "@aurotrone/demo",
+      packageName: "@max/demo",
       version: releaseTag.slice(1),
       sourceSha: targetSha,
       reason: "npm-trusted-publisher-exchange-http-404",
-      evidence: "https://github.com/aurotrone/aurotrone/actions/runs/12/job/34",
+      evidence: "https://github.com/max/Max/actions/runs/12/job/34",
     };
     const create = (entries: unknown, override = {}) =>
       createReleaseApprovalReceipt(
         {
           ...env,
-          PUBLISH_AUROTRONE_NPM: "true",
+          PUBLISH_MAX_NPM: "true",
           PLUGIN_PUBLISH_SCOPE: "all-publishable",
           PREPARED_NPM_ARTIFACT: "original-qualified-artifact",
           PREPARED_PUBLICATION_INPUT: JSON.stringify({ corePluginDeferrals: entries }),
@@ -141,7 +141,7 @@ describe("release approval receipt", () => {
       expect(() => create(entries)).toThrow();
     }
     expect(() => create([deferred], { RELEASE_NPM_DIST_TAG: "latest" })).toThrow();
-    expect(() => create([deferred], { PUBLISH_AUROTRONE_NPM: "false" })).toThrow();
+    expect(() => create([deferred], { PUBLISH_MAX_NPM: "false" })).toThrow();
     expect(() => create([deferred], { PLUGIN_PUBLISH_SCOPE: "selected" })).toThrow();
     expect(() => create([deferred], { PREPARED_NPM_ARTIFACT: "" })).toThrow();
   });
@@ -298,7 +298,7 @@ describe("release approval receipt", () => {
     const directory = tempDirs.make("release-approval-cli-");
     writeGh(
       directory,
-      `if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(["api", "repos/aurotrone/aurotrone/actions/runs/10/approvals", "--method", "GET"])) process.exit(1);
+      `if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(["api", "repos/max/Max/actions/runs/10/approvals", "--method", "GET"])) process.exit(1);
 console.log(${JSON.stringify(JSON.stringify([approved()]))});
 `,
     );
@@ -358,7 +358,7 @@ describe("release approval artifact download", () => {
           if (count !== 1) {
             throw new Error("unexpected download");
           }
-          const base = "https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/50";
+          const base = "https://api.github.com/repos/max/Max/actions/artifacts/50";
           if (url === base) {
             return Response.json(artifact);
           }
@@ -476,7 +476,7 @@ it.each([
     "completed",
     "success",
     0,
-    "aurotrone-aurohub-parent-authorization-v2-10-2-30-1",
+    "max-aurohub-parent-authorization-v2-10-2-30-1",
   ],
 ] as const)(
   "%s checks its exact artifact with parent %s/%s",
@@ -484,9 +484,9 @@ it.each([
     const directory = tempDirs.make("parent-authorization-cli-");
     const artifact = { ...fixture().artifact, name };
     const responses = {
-      [`repos/aurotrone/aurotrone/actions/runs/10/artifacts?name=${name}&per_page=100`]:
+      [`repos/max/Max/actions/runs/10/artifacts?name=${name}&per_page=100`]:
         artifactListing(artifact),
-      "repos/aurotrone/aurotrone/actions/runs/10/attempts/2": { status, conclusion },
+      "repos/max/Max/actions/runs/10/attempts/2": { status, conclusion },
     };
     writeGh(
       directory,
@@ -522,11 +522,11 @@ it.skipIf(process.platform === "win32")(
     mkdirSync(join(directory, "scripts"));
     writeFileSync(join(directory, "package.json"), JSON.stringify({ version: "2026.9.37" }));
     writeFileSync(
-      join(directory, "scripts/aurotrone-npm-extended-stable-release.mjs"),
+      join(directory, "scripts/max-npm-extended-stable-release.mjs"),
       "throw new Error('frozen candidate policy must not run');",
     );
     cpSync(resolve("scripts"), join(directory, "trusted-workflow/scripts"), { recursive: true });
-    const coreWorkflow = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"));
+    const coreWorkflow = parse(readFileSync(".github/workflows/max-npm-release.yml", "utf8"));
     const steps = coreWorkflow.jobs.validate_publish_request.steps as {
       name?: string;
       run?: string;
@@ -550,7 +550,7 @@ it.skipIf(process.platform === "win32")(
     );
     writeGh(
       bin,
-      "const fs = require('node:fs'); const responses = JSON.parse(fs.readFileSync(process.env.TEST_RESPONSES, 'utf8')).responses; const key = process.argv[3].replace('repos/aurotrone/aurotrone/', ''); if (!(key in responses)) throw new Error(key); console.log(JSON.stringify(responses[key]));",
+      "const fs = require('node:fs'); const responses = JSON.parse(fs.readFileSync(process.env.TEST_RESPONSES, 'utf8')).responses; const key = process.argv[3].replace('repos/max/Max/', ''); if (!(key in responses)) throw new Error(key); console.log(JSON.stringify(responses[key]));",
     );
     writeFileSync(
       join(bin, "git"),

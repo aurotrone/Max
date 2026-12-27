@@ -1,4 +1,4 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { Agent } from "undici/index.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { auditTelegramGroupMembership, collectTelegramUnmentionedGroupIds } from "./audit.js";
@@ -27,7 +27,7 @@ let respond: () => Response | Promise<Response>;
 
 beforeEach(() => {
   requests.length = 0;
-  for (const key of "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy AUROTRONE_PROXY_URL AUROTRONE_PROXY_ACTIVE AUROTRONE_DEBUG_PROXY_ENABLED".split(
+  for (const key of "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy MAX_PROXY_URL MAX_PROXY_ACTIVE MAX_DEBUG_PROXY_ENABLED".split(
     " ",
   )) {
     vi.stubEnv(key, undefined);

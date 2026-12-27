@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginsUiDescriptorsResult } from "../../../packages/gateway-protocol/src/schema/plugins.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -299,7 +299,7 @@ describe("warm admission ownership", () => {
       const saved = bootRecord(scope);
       persistBootRecord(saved);
       window.dispatchEvent(new Event("pagehide"));
-      const key = "aurotrone.control.bootRecord.v1:" + scope;
+      const key = "max.control.bootRecord.v1:" + scope;
       const bytes = localStorage.getItem(key);
       try {
         gateway.connect(overrides);
@@ -335,7 +335,7 @@ describe("warm admission ownership", () => {
     (transition) => {
       const settings = { ...loadSettings(), token: "test-token" };
       const scope = gatewayCredentialScope(settings.gatewayUrl);
-      const key = "aurotrone.control.bootRecord.v1:" + scope;
+      const key = "max.control.bootRecord.v1:" + scope;
       const legacy = bootRecord(scope, { recoveryScope: undefined });
       for (const published of ["legacy", "live", "peer"] as const) {
         localStorage.setItem(key, JSON.stringify(legacy));

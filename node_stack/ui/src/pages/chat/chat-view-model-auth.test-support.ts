@@ -24,7 +24,7 @@ export const googleAuthProviders = [
 
 export const subscriptionProfiles = [
   { profileId: "openai:work", type: "oauth", status: "ok", email: "work@example.com" },
-  { profileId: "openai:personal", type: "oauth", status: "ok", email: "peter@aurotrone.me" },
+  { profileId: "openai:personal", type: "oauth", status: "ok", email: "peter@max.me" },
 ] satisfies ModelAuthStatusResult["providers"][number]["profiles"];
 export const authStatus: ModelAuthStatusResult = {
   ts: 1,

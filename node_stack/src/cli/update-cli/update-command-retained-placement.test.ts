@@ -12,8 +12,8 @@ vi.mock("../../infra/file-lock.js", () => ({
 vi.mock("../../infra/update-managed-service-handoff-lease.js", () => ({
   createManagedHandoffLeaseStore: () => ({ assertSourceUnborrowed() {} }),
 }));
-vi.mock("../../infra/tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: () => "/inert-native-placement",
+vi.mock("../../infra/tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: () => "/inert-native-placement",
 }));
 vi.mock("../../process/exec.js", () => ({
   runCommandWithTimeout: () => {
@@ -30,7 +30,7 @@ it.each([false, true])(
     const release = createDeferred();
     const original = new Error("current read operation failed");
     const cleanup = new Error("current binding disposal failed");
-    const env = { HOME: "/inert-native-home", AUROTRONE_SYSTEMD_UNIT: "retained.service" };
+    const env = { HOME: "/inert-native-home", MAX_SYSTEMD_UNIT: "retained.service" };
     const binding = {
       unit: "retained.service",
       managerUid: 1000,

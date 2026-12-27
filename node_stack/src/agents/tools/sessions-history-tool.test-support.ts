@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { callGateway as gatewayCall } from "../../gateway/call.js";
 import { createSessionsHistoryTool } from "./sessions-history-tool.js";
 
@@ -22,7 +22,7 @@ export function readMessageId(message: unknown): string | undefined {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return undefined;
   }
-  const meta = (message as Record<string, unknown>)["__aurotrone"];
+  const meta = (message as Record<string, unknown>)["__max"];
   if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
     return undefined;
   }

@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CronJob } from "../types.js";
 import { cronNotificationJob } from "./notification-intents.js";
 import type { DeferredCronNotifications } from "./state.js";
@@ -27,7 +27,7 @@ export function autoDisableCronJob(params: {
     text: [
       `⚠️ Automation "${name}" was auto-disabled after ${params.consecutiveErrors} consecutive schedule errors.`,
       "Check automation history for details.",
-      `Fix the underlying cause, then run \`aurotrone automations enable ${job.id}\` to re-enable it.`,
+      `Fix the underlying cause, then run \`max automations enable ${job.id}\` to re-enable it.`,
     ].join("\n"),
   });
 }

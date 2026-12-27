@@ -2,7 +2,7 @@ import { hasEmbedderTransport } from "../../app/remote-ingress.ts";
 
 export function openDesktopSocket(url: string): WebSocket {
   const carried = hasEmbedderTransport()
-    ? window["__aurotroneTransport"]?.createWebSocket(url)
+    ? window["__maxTransport"]?.createWebSocket(url)
     : undefined;
   if (!carried) {
     return new WebSocket(url);

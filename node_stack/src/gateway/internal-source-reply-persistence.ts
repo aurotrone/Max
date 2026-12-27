@@ -16,7 +16,7 @@ import {
   captureOwnedTranscriptWriteAssertion,
   getOwnedSessionTranscriptWriterFence,
 } from "../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getAgentScopedMediaLocalRootsForSources } from "../media/local-roots.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import {
@@ -33,11 +33,11 @@ import {
 } from "./managed-image-attachments.js";
 
 const internalSourceReplyPersistenceLeases = createKeyedFifoLeaseRegistry(
-  Symbol.for("aurotrone.internalSourceReplyPersistenceLeases"),
+  Symbol.for("max.internalSourceReplyPersistenceLeases"),
 );
 
 async function completePersistedInternalSourceReply(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   expectedSessionId?: string;
   agentId?: string;
@@ -154,7 +154,7 @@ function attachSourceReplyMedia(
 }
 
 export async function persistInternalSourceReply(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   expectedSessionId?: string;
   agentId?: string;

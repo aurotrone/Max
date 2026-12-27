@@ -1,8 +1,8 @@
 ---
-summary: "ComfyUI workflow generation and Comfy Cloud MCP OAuth setup in Aurotrone"
+summary: "ComfyUI workflow generation and Comfy Cloud MCP OAuth setup in Max"
 title: "ComfyUI"
 read_when:
-  - You want to use local ComfyUI workflows with Aurotrone
+  - You want to use local ComfyUI workflows with Max
   - You want to use Comfy Cloud with image, video, or music workflows
   - You want to connect Comfy Cloud with account OAuth through MCP
   - You need the comfy plugin config keys
@@ -10,16 +10,16 @@ read_when:
 
 Use Comfy Cloud's hosted MCP server for account OAuth and Comfy's own discovery
 and generation tools. Use the `comfy` plugin for workflow-driven runs through
-Aurotrone's shared media tools, with an API key for cloud workflows.
+Max's shared media tools, with an API key for cloud workflows.
 
 ## Comfy Cloud with MCP OAuth
 
 Save the hosted server and sign in with your Comfy account:
 
 ```bash
-aurotrone mcp set comfy '{"url":"https://cloud.comfy.org/mcp","transport":"streamable-http","auth":"oauth"}'
-aurotrone mcp login comfy
-aurotrone mcp status --verbose
+max mcp set comfy '{"url":"https://cloud.comfy.org/mcp","transport":"streamable-http","auth":"oauth"}'
+max mcp login comfy
+max mcp status --verbose
 ```
 
 Open the authorization URL printed by `login` and follow the CLI instructions.
@@ -30,26 +30,26 @@ for callback, refresh, and sign-in recovery details.
 After authorization, ask your agent to discover Comfy templates or generate media
 through the MCP tools. Comfy requires an active Cloud subscription for generation.
 Its [MCP setup guide](https://docs.comfy.org/agent-tools/mcp) also documents an
-optional Aurotrone skill.
+optional Max skill.
 
 MCP credentials belong to the `https://cloud.comfy.org/mcp` resource. This
 connection does not configure `comfy/workflow` or supply the workflow plugin's
 `apiKey`. Keep native cloud workflow API-key setup separate, as described below.
 To clear the stored MCP credentials while keeping the server definition, run
-`aurotrone mcp logout comfy`.
+`max mcp logout comfy`.
 
 ## Workflow plugin
 
 Install the official `comfy` plugin for workflow-driven ComfyUI runs:
 
 ```bash
-aurotrone plugins install @aurotrone/comfy-provider
+max plugins install @max/comfy-provider
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
 on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 
-The plugin is entirely workflow-driven: Aurotrone does not map generic `size`,
+The plugin is entirely workflow-driven: Max does not map generic `size`,
 `aspectRatio`, `resolution`, `durationSeconds`, or TTS-style controls onto
 your graph.
 
@@ -81,7 +81,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
         Make sure your local ComfyUI instance is running (defaults to `http://127.0.0.1:8188`).
       </Step>
       <Step title="Prepare your workflow JSON">
-        Export or create a ComfyUI workflow JSON file. Note the node IDs for the prompt input node and the output node you want Aurotrone to read from.
+        Export or create a ComfyUI workflow JSON file. Note the node IDs for the prompt input node and the output node you want Max to read from.
       </Step>
       <Step title="Configure the provider">
         Set `mode: "local"` and point at your workflow file. Minimal image example:
@@ -107,7 +107,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
         ```
       </Step>
       <Step title="Set the default model">
-        Point Aurotrone at the `comfy/workflow` model for the capability you configured:
+        Point Max at the `comfy/workflow` model for the capability you configured:
 
         ```json5
         {
@@ -125,7 +125,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
       </Step>
       <Step title="Verify">
         ```bash
-        aurotrone models list --provider comfy
+        max models list --provider comfy
         ```
       </Step>
     </Steps>
@@ -144,7 +144,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
 
         ```bash
         # Onboarding flag
-        aurotrone onboard --comfy-api-key "your-key"
+        max onboard --comfy-api-key "your-key"
 
         # Environment variable (preferred for daemons)
         export COMFY_API_KEY="your-key"
@@ -153,7 +153,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
         export COMFY_CLOUD_API_KEY="your-key"
 
         # Or inline in config
-        aurotrone config set plugins.entries.comfy.config.apiKey "your-key"
+        max config set plugins.entries.comfy.config.apiKey "your-key"
         ```
       </Step>
       <Step title="Prepare your workflow JSON">
@@ -202,7 +202,7 @@ Choose between running ComfyUI on your own machine or using Comfy Cloud.
       </Step>
       <Step title="Verify">
         ```bash
-        aurotrone models list --provider comfy
+        max models list --provider comfy
         ```
       </Step>
     </Steps>
@@ -361,7 +361,7 @@ The `image` and `video` sections also support a reference-image input node:
     Comfy video workflows support text-to-video and image-to-video through the configured graph.
 
     <Note>
-    Aurotrone does not pass input videos into Comfy workflows. Only text prompts and single reference images are supported as inputs.
+    Max does not pass input videos into Comfy workflows. Only text prompts and single reference images are supported as inputs.
     </Note>
 
   </Accordion>
@@ -396,7 +396,7 @@ The `image` and `video` sections also support a reference-image input node:
     }
     ```
 
-    Aurotrone treats that legacy shape as the image workflow config. You do not need to migrate immediately, but the nested `image` / `video` / `music` sections are recommended for new setups. If you only use image generation, the legacy flat config and the new nested `image` section are functionally equivalent.
+    Max treats that legacy shape as the image workflow config. You do not need to migrate immediately, but the nested `image` / `video` / `music` sections are recommended for new setups. If you only use image generation, the legacy flat config and the new nested `image` section are functionally equivalent.
 
   </Accordion>
 
@@ -404,7 +404,7 @@ The `image` and `video` sections also support a reference-image input node:
     Opt-in live coverage exists for the bundled plugin:
 
     ```bash
-    AUROTRONE_LIVE_TEST=1 COMFY_LIVE_TEST=1 pnpm test:live -- extensions/comfy/comfy.live.test.ts
+    MAX_LIVE_TEST=1 COMFY_LIVE_TEST=1 pnpm test:live -- extensions/comfy/comfy.live.test.ts
     ```
 
     The live test skips individual image, video, or music cases unless the matching Comfy workflow section is configured.

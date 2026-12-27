@@ -25,8 +25,8 @@ async function retainedBaseline(spelling: "alias" | "state-alias" | "case" = "al
   if (spelling === "state-alias") {
     await fs.symlink(stateDir, recordedState, process.platform === "win32" ? "junction" : "dir");
   }
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const recordedConfig = path.join(recordedState, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
+  const recordedConfig = path.join(recordedState, "max.json");
   const runId = "retained-baseline";
   const installRoot = path.join(root, "install");
   const manifest = {
@@ -67,9 +67,9 @@ async function retainedBaseline(spelling: "alias" | "state-alias" | "case" = "al
   const env: NodeJS.ProcessEnv = {
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: home,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
   };
   const read = (selected = env) =>
     readUpdateRecoveryBaselineIdentity({
@@ -115,7 +115,7 @@ it("rejects a retained baseline belonging to a different selected state", async 
   const fixture = await retainedBaseline();
   const otherState = path.join(fixture.root, "other-state");
   await fs.mkdir(otherState);
-  await expect(fixture.read({ ...fixture.env, AUROTRONE_STATE_DIR: otherState })).rejects.toThrow(
+  await expect(fixture.read({ ...fixture.env, MAX_STATE_DIR: otherState })).rejects.toThrow(
     "another selected state or configuration",
   );
 });
@@ -125,7 +125,7 @@ it("rejects a different absent configuration entry in the same selected state", 
   await expect(
     fixture.read({
       ...fixture.env,
-      AUROTRONE_CONFIG_PATH: path.join(fixture.stateDir, "other.json"),
+      MAX_CONFIG_PATH: path.join(fixture.stateDir, "other.json"),
     }),
   ).rejects.toThrow("another selected state or configuration");
 });
@@ -142,7 +142,7 @@ it.each(["symlink", "hardlink"] as const)(
       await fs.link(target, fixture.configPath);
     }
     await expectRetained(fixture);
-    await expect(fixture.read({ ...fixture.env, AUROTRONE_CONFIG_PATH: target })).rejects.toThrow(
+    await expect(fixture.read({ ...fixture.env, MAX_CONFIG_PATH: target })).rejects.toThrow(
       "another selected state or configuration",
     );
     expect(await fs.readFile(target, "utf8")).toBe("{}\n");

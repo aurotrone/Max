@@ -20,22 +20,22 @@ import {
 } from "../config/sessions/transcript-write-context.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneAgentDatabasesAsync,
-  isAurotroneAgentDatabaseOpen,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  closeMaxAgentDatabasesAsync,
+  isMaxAgentDatabaseOpen,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { setDisplayName, syncGitHubIdentity } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   appendAssistantMirrorMessageByIdentity,
   appendSessionTranscriptMessageByIdentity,
@@ -54,15 +54,15 @@ import {
 } from "./session-transcript-runtime.js";
 
 describe("session transcript runtime SDK", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let storePath: string;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-sdk-transcript-", applyEnv: false });
+    state = await createMaxTestState({ prefix: "max-sdk-transcript-", applyEnv: false });
     storePath = state.path("sessions.json");
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await state.cleanup();
   });
 
@@ -338,7 +338,7 @@ async function seed(messages: unknown[]) {
 
 describe("native transcript catalog SDK", () => {
   it("pages only user and assistant text newest-first without opening a writer", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       await seed([
         { role: "user", content: "Visible question" },
         {
@@ -371,11 +371,11 @@ describe("native transcript catalog SDK", () => {
         { role: "assistant", content: "   " },
         { role: "assistant", content: "NO_REPLY" },
       ]);
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneAgentDatabasesForTest();
-      closeAurotroneStateDatabaseForTest();
+      const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
+      closeMaxAgentDatabasesForTest();
+      closeMaxStateDatabaseForTest();
       const before = fs.readFileSync(databasePath);
       const sql = observeHostDataSql();
       let first: Awaited<ReturnType<typeof read>>;
@@ -398,13 +398,13 @@ describe("native transcript catalog SDK", () => {
         ["userMessage", "Visible question"],
       ]);
       expect(third.nextCursor).toBeUndefined();
-      expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
+      expect(isMaxAgentDatabaseOpen(databasePath)).toBe(false);
       expect(fs.readFileSync(databasePath)).toEqual(before);
     });
   });
 
   it("preserves text before clipping and derives the same human title as local sessions", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       await seed([
         { role: "user", content: "A useful session title" },
         {
@@ -433,7 +433,7 @@ describe("native transcript catalog SDK", () => {
   });
 
   it("reads a first title after an in-process append without caller SQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       await seed([]);
       const entry = { sessionId: scope.sessionId, updatedAt: 1 };
       await expect(
@@ -456,7 +456,7 @@ describe("native transcript catalog SDK", () => {
   });
 
   it("keeps older-item cursors stable across append and rejects malformed or foreign cursors", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       await seed(["one", "two", "three"].map((content) => ({ role: "user", content })));
       const first = await read(2);
       if (!first.nextCursor) {
@@ -526,7 +526,7 @@ describe("native transcript catalog SDK", () => {
   });
 
   it("exports portable senders and creators, linking only verified numeric GitHub identities on opt-in", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const github = syncGitHubIdentity({
         identity: { accountId: 12345, login: "portable-user", name: "Portable User" },
         authenticationAlias: { kind: "github-login", login: "portable-user" },
@@ -544,17 +544,17 @@ describe("native transcript catalog SDK", () => {
         {
           role: "user",
           content: "GitHub",
-          __aurotrone: { senderIdentity: { type: "profile", id: github.id } },
+          __max: { senderIdentity: { type: "profile", id: github.id } },
         },
         {
           role: "user",
           content: "Local",
-          __aurotrone: { senderIdentity: { type: "profile", id: local.id } },
+          __max: { senderIdentity: { type: "profile", id: local.id } },
         },
         {
           role: "user",
           content: "Observed",
-          __aurotrone: { senderIdentity: observation, senderName: "Observed User" },
+          __max: { senderIdentity: observation, senderName: "Observed User" },
         },
       ]);
       const page = await read(10);

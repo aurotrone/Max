@@ -23,10 +23,10 @@ import {
   makeTempDir,
   resetPluginAutoEnableTestState,
 } from "./plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 type ManifestPlugin = Parameters<typeof makeRegistry>[0][number];
-function autoEnable(config: AurotroneConfig, ...plugins: ManifestPlugin[]) {
+function autoEnable(config: MaxConfig, ...plugins: ManifestPlugin[]) {
   return applyPluginAutoEnable({
     config,
     env: makeIsolatedEnv(),
@@ -34,7 +34,7 @@ function autoEnable(config: AurotroneConfig, ...plugins: ManifestPlugin[]) {
   });
 }
 function materialize(
-  config: AurotroneConfig,
+  config: MaxConfig,
   candidates: Parameters<typeof materializePluginAutoEnableCandidates>[0]["candidates"],
   ...plugins: ManifestPlugin[]
 ) {
@@ -51,8 +51,8 @@ function envEntries(stateDir: string) {
 function channelConfig(
   id: string,
   settings: Record<string, unknown>,
-  plugins?: AurotroneConfig["plugins"],
-): AurotroneConfig {
+  plugins?: MaxConfig["plugins"],
+): MaxConfig {
   return { channels: { [id]: settings }, ...(plugins ? { plugins } : {}) };
 }
 function preferredChannel(
@@ -74,14 +74,14 @@ function catalogFile(stateDir: string) {
 }
 function catalogEntry(id: string, label: string, preferOver?: string[]) {
   return {
-    name: `@aurotrone/${id}`,
-    aurotrone: {
+    name: `@max/${id}`,
+    max: {
       channel: {
         id,
         label,
         ...(preferOver ? { preferOver } : {}),
       },
-      install: { npmSpec: `@aurotrone/${id}` },
+      install: { npmSpec: `@max/${id}` },
     },
   };
 }
@@ -103,8 +103,8 @@ function materializeEnvCatalogCandidates(stateDir: string) {
     ],
     env: {
       ...makeIsolatedEnv(),
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
+      MAX_STATE_DIR: stateDir,
+      MAX_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
     },
     manifestRegistry: makeRegistry([]),
   });
@@ -168,7 +168,7 @@ describe("applyPluginAutoEnable channels", () => {
     fs.writeFileSync(
       catalogPath,
       JSON.stringify({
-        entries: [{ aurotrone: { channel: { id: "env-secondary", preferOver: ["env-primary"] } } }],
+        entries: [{ max: { channel: { id: "env-secondary", preferOver: ["env-primary"] } } }],
       }),
       "utf8",
     );
@@ -243,7 +243,7 @@ describe("applyPluginAutoEnable channels", () => {
         "legacy-bundled-chat",
         { token: "legacy" },
         {
-          entries: { "aurotrone-modern-chat": { enabled: false } },
+          entries: { "max-modern-chat": { enabled: false } },
         },
       ),
       {
@@ -251,15 +251,15 @@ describe("applyPluginAutoEnable channels", () => {
         channels: ["legacy-bundled-chat"],
         origin: "bundled",
       },
-      preferredChannel("aurotrone-modern-chat", "legacy-bundled-chat"),
+      preferredChannel("max-modern-chat", "legacy-bundled-chat"),
     );
 
-    expect(result.config.plugins?.entries?.["aurotrone-modern-chat"]?.enabled).toBe(false);
+    expect(result.config.plugins?.entries?.["max-modern-chat"]?.enabled).toBe(false);
     expect(result.config.plugins?.entries?.["legacy-bundled-chat"]).toBeUndefined();
     expect(result.config.channels?.["legacy-bundled-chat"]?.enabled).toBe(true);
   });
 
-  it.each(["aurotrone-qqbot", "qqbot"])(
+  it.each(["max-qqbot", "qqbot"])(
     "preserves the explicitly selected channel owner %s",
     (selected) => {
       const result = autoEnable(
@@ -269,9 +269,9 @@ describe("applyPluginAutoEnable channels", () => {
           { entries: { [selected]: { enabled: true } } },
         ),
         ...(selected === "qqbot" ? [{ id: "qqbot", channels: ["qqbot"] }] : []),
-        preferredChannel("aurotrone-qqbot", "qqbot"),
+        preferredChannel("max-qqbot", "qqbot"),
       );
-      expect(result.config.plugins?.entries?.["aurotrone-qqbot"]?.enabled).toBe(true);
+      expect(result.config.plugins?.entries?.["max-qqbot"]?.enabled).toBe(true);
       if (selected === "qqbot") {
         expect(result.config.plugins?.entries?.qqbot?.enabled).toBe(true);
       } else {

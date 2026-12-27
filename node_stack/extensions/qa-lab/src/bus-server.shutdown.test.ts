@@ -4,8 +4,8 @@ import { promisify } from "node:util";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/process-runtime";
+import { resolveTestNodeExecPath } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import { busServerShutdownEntrypoint } from "./bus-server-runtime.test-support.js";
 

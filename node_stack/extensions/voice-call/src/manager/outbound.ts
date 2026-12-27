@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import { readCallToolPolicyCeilingSessionKey } from "../call-tool-policy-ceiling.js";
 import {
   resolveVoiceCallEffectiveConfig,

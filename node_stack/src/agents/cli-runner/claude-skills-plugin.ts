@@ -1,16 +1,16 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root } from "@aurotrone/fs-safe/root";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { root } from "@max/fs-safe/root";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import type { Skill } from "../../skills/loading/skill-contract.js";
 import { ensureWritableSkillDirectories } from "../../skills/loading/skill-directory-modes.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import { cliBackendLog } from "./log.js";
 
 const CLAUDE_CLI_BACKEND_ID = "claude-cli";
-const AUROTRONE_CLAUDE_PLUGIN_NAME = "aurotrone-skills";
+const MAX_CLAUDE_PLUGIN_NAME = "max-skills";
 const NODE_SKILL_LOCATOR_PREFIX = "node://";
 const REMOTE_SKILL_FILE_NAME = "SKILL.md";
 
@@ -143,10 +143,10 @@ export async function prepareClaudeCliSkillsPlugin(params: {
   }
 
   const tempDir = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-claude-skills-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-claude-skills-"),
   );
   const cleanup = () => fs.rm(tempDir, { recursive: true, force: true });
-  const pluginDir = path.join(tempDir, AUROTRONE_CLAUDE_PLUGIN_NAME);
+  const pluginDir = path.join(tempDir, MAX_CLAUDE_PLUGIN_NAME);
   const manifestDir = path.join(pluginDir, ".claude-plugin");
   const skillsDir = path.join(pluginDir, "skills");
   try {
@@ -154,9 +154,9 @@ export async function prepareClaudeCliSkillsPlugin(params: {
     await fs.mkdir(skillsDir, { recursive: true, mode: 0o700 });
 
     const manifest = {
-      name: AUROTRONE_CLAUDE_PLUGIN_NAME,
+      name: MAX_CLAUDE_PLUGIN_NAME,
       version: "0.0.0",
-      description: "Session-scoped Aurotrone skills selected for this agent run.",
+      description: "Session-scoped Max skills selected for this agent run.",
       skills: "./skills",
     };
     await fs.writeFile(
@@ -173,7 +173,7 @@ export async function prepareClaudeCliSkillsPlugin(params: {
       try {
         await deliverPluginSkill({ prepared, skillsDir });
         skillCommands.set(
-          `${AUROTRONE_CLAUDE_PLUGIN_NAME}:${prepared.targetDirName}`,
+          `${MAX_CLAUDE_PLUGIN_NAME}:${prepared.targetDirName}`,
           prepared.skill,
         );
       } catch (error) {

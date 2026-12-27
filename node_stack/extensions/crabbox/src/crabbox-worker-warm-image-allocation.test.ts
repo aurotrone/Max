@@ -1,5 +1,5 @@
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, vi } from "vitest";
 import * as processRunner from "./crabbox-process.js";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
@@ -36,7 +36,7 @@ function fixture(
   policy?: CrabboxWarmImagePolicy,
   prepareCapture: ManagerOptions["prepareCapture"] = async () => {},
 ) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-crabbox-allocation-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-crabbox-allocation-"));
   const calls: string[][] = [];
   let captures = 0;
   const warn = vi.fn();
@@ -150,7 +150,7 @@ it("retains runtimes across records and refuses an incomplete lease or checkpoin
 });
 
 async function reopen(manager: () => Owner) {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   return manager();
 }

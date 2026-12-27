@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import {
@@ -104,7 +104,7 @@ export function capturePreparedModelRuntimeCatalog(
 
 export function withPreparedModelRuntimePolicyConfig(
   snapshot: PreparedModelRuntimeSnapshot,
-  readPolicyConfig: (() => AurotroneConfig) | undefined,
+  readPolicyConfig: (() => MaxConfig) | undefined,
 ): PreparedModelRuntimeSnapshot {
   if (getPreparedModelRuntimePolicyConfigReader(snapshot) === readPolicyConfig) {
     return snapshot;
@@ -117,8 +117,8 @@ export function withPreparedModelRuntimePolicyConfig(
 
 export function stampPreparedModelRuntimeSnapshotConfig(
   snapshot: PreparedModelRuntimeSnapshot,
-  config: AurotroneConfig,
-  readPolicyConfig: (() => AurotroneConfig) | undefined,
+  config: MaxConfig,
+  readPolicyConfig: (() => MaxConfig) | undefined,
 ): PreparedModelRuntimeSnapshot {
   if (
     snapshot.config === config &&

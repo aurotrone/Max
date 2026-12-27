@@ -1,25 +1,25 @@
 import http from "node:http";
 import { URL } from "node:url";
 import { promisify } from "node:util";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { PluginLogger, PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveConfiguredCapabilityProviderAsync } from "aurotrone/plugin-sdk/provider-selection-runtime";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { PluginLogger, PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import { resolveConfiguredCapabilityProviderAsync } from "max/plugin-sdk/provider-selection-runtime";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   createWebhookInFlightLimiter,
   normalizeWebhookPath,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "aurotrone/plugin-sdk/webhook-ingress";
-import { rejectWebSocketUpgrade } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/webhook-ingress";
+import { rejectWebSocketUpgrade } from "max/plugin-sdk/websocket-runtime";
 import {
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   requestBodyErrorToText,
   sendHttpRequestRejection,
 } from "../api.js";
-import type { AurotronePluginApi } from "../api.js";
+import type { MaxPluginApi } from "../api.js";
 import { readCallSessionCreation } from "./call-session-creation.js";
 import { readCallToolPolicyCeilingSessionKey } from "./call-tool-policy-ceiling.js";
 import {
@@ -122,8 +122,8 @@ export class VoiceCallWebhookServer {
     config: VoiceCallConfig,
     private readonly manager: CallManager,
     private readonly provider: VoiceCallProvider,
-    private readonly coreConfig?: AurotroneConfig,
-    private readonly agentRuntime?: AurotronePluginApi["runtime"]["agent"],
+    private readonly coreConfig?: MaxConfig,
+    private readonly agentRuntime?: MaxPluginApi["runtime"]["agent"],
     logger?: PluginLogger,
   ) {
     this.config = config;

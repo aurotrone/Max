@@ -1,9 +1,9 @@
 import { ApplicationFlags } from "discord-api-types/v10";
-import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveFetch } from "aurotrone/plugin-sdk/fetch-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithTimeout, runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { BaseProbeResult } from "max/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveFetch } from "max/plugin-sdk/fetch-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithTimeout, runChannelProbe } from "max/plugin-sdk/text-utility-runtime";
 import { DiscordApiError, fetchDiscord } from "./api.js";
 import { getDiscordEndpointRuntime, type DiscordEndpointRuntime } from "./endpoint-runtime.js";
 import { normalizeDiscordToken } from "./token.js";

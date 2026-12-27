@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { formatSqliteSessionFileMarker } from "../../config/sessions/legacy-sqlite-marker.js";
@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 afterEach(() => vi.restoreAllMocks());
 
 function createScope(sessionId: string, sessionKey = `agent:main:${sessionId}`) {
-  const dir = tempDirs.make("aurotrone-session-manager-");
+  const dir = tempDirs.make("max-session-manager-");
   const scope = { ...sessionScope(path.join(dir, "sessions.json"), sessionId), sessionKey };
   return { dir, scope };
 }

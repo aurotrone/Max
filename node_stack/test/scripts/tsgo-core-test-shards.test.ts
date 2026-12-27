@@ -174,7 +174,7 @@ it.runIf(process.platform !== "win32").each([
   "executes assigned root partitions serially through %s",
   async (_label, args, indices) => {
     await lifetime.run(async () => {
-      const { file, write, read, run } = compilerFixture("aurotrone-root-shards-", [
+      const { file, write, read, run } = compilerFixture("max-root-shards-", [
         "run-tsgo-core-test-shards.mts",
       ]);
       const driver = file("scripts/run-tsgo-core-test-shards.mts");
@@ -204,8 +204,8 @@ export async function runPreparedTsgoCommand(args, options) {
           ...process.env,
           CI: "true",
           GITHUB_ACTIONS: "false",
-          AUROTRONE_LOCAL_CHECK: "0",
-          AUROTRONE_CI_STATIC_EVIDENCE: "1",
+          MAX_LOCAL_CHECK: "0",
+          MAX_CI_STATIC_EVIDENCE: "1",
           FIXTURE_EXIT: String(exitCode),
         });
         const selected = indices.map((index) => TSGO_ROOT_TEST_SHARDS[index]!);
@@ -236,7 +236,7 @@ it.runIf(process.platform !== "win32")(
         read,
         json,
         run: runScript,
-      } = compilerFixture("aurotrone-changed-types-", [
+      } = compilerFixture("max-changed-types-", [
         "check-tsgo-core-boundary.mts",
         "run-tsgo-core-test-shards.mts",
         "run-tsgo.mts",
@@ -307,7 +307,7 @@ exec ${JSON.stringify(native)} "$@"
           const prepared = resolveRuntimeWorkerUrl(entry);
           return [source, prepared.pathname.endsWith(".mts") ? source : prepared];
         }),
-        { ...process.env, CI: "true", GITHUB_ACTIONS: "false", AUROTRONE_LOCAL_CHECK: "0" },
+        { ...process.env, CI: "true", GITHUB_ACTIONS: "false", MAX_LOCAL_CHECK: "0" },
         [
           [
             new URL("./lib/tsdown-declaration-boundary.mts", preparedDriver),
@@ -593,7 +593,7 @@ if (process.argv[2] === "boundary") {
       for (const mode of ["default", "evidence", "unknown"] as const) {
         write("compiler-events.tsv", "");
         const result = await run(driver, ["--ci-graphs-json", JSON.stringify(selectedGraphs)], {
-          AUROTRONE_CI_STATIC_EVIDENCE: mode === "default" ? "0" : "1",
+          MAX_CI_STATIC_EVIDENCE: mode === "default" ? "0" : "1",
           TSGO_FIXTURE_STDERR: mode === "unknown" ? "1" : "0",
         });
         expect(result.status, result.stderr).toBe(2);

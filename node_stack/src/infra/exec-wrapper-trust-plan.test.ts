@@ -65,7 +65,7 @@ describe("resolveExecWrapperTrustPlan", () => {
     [
       "path-qualified command stays opaque",
       posix,
-      ["/tmp/aurotrone-test/command", "curl", "https://example.invalid"],
+      ["/tmp/max-test/command", "curl", "https://example.invalid"],
       {},
     ],
     [

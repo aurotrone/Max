@@ -1,5 +1,5 @@
 ---
-summary: "package.json aurotrone source and runtime entry fields and their resolution order"
+summary: "package.json max source and runtime entry fields and their resolution order"
 title: "Plugin SDK package entries"
 sidebarTitle: "Package entries"
 read_when:
@@ -8,17 +8,17 @@ read_when:
 ---
 
 How installed plugins point `package.json` at source and built entries, and
-the order Aurotrone resolves them in. Part of the
+the order Max resolves them in. Part of the
 [Plugin entry points](/plugins/sdk-entrypoints) reference.
 
 ## Package entries
 
-Installed plugins point `package.json` `aurotrone` fields at both source and
+Installed plugins point `package.json` `max` fields at both source and
 built entries:
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "extensions": ["./src/index.ts"],
     "runtimeExtensions": ["./dist/index.js"],
     "setupEntry": "./src/setup-entry.ts",
@@ -35,7 +35,7 @@ built entries:
   (entries pair positionally). `runtimeSetupEntry` requires `setupEntry`.
 - If a `runtimeExtensions`/`runtimeSetupEntry` artifact is declared but
   missing, installation fails and discovery reports a packaging error for that
-  entry; Aurotrone does not silently fall back to source.
+  entry; Max does not silently fall back to source.
 - Without an explicit runtime entry, package discovery through
   `plugins.load.paths` or global roots looks for matching JavaScript peers under
   `dist/` first, then beside the TypeScript source entry. For `src/` entries,

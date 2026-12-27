@@ -10,11 +10,11 @@ import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadMaxPlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -29,7 +29,7 @@ import { disposePluginRegistryInstances } from "./runtime.js";
 import { buildPluginInspectReport, buildPluginSnapshotReport } from "./status.js";
 
 const defaultPluginId = "diagnostics-otel";
-const defaultPackageName = `@aurotrone/${defaultPluginId}`;
+const defaultPackageName = `@max/${defaultPluginId}`;
 const agentMailIntegrity = normalizeAuroHubSha256Integrity(
   "sha256:155221cec38673a39bc27629f9f6ec87567ce4e37b7fa619ec4b1f7ca3d28730",
 );
@@ -39,7 +39,7 @@ if (!agentMailIntegrity) {
 
 afterEach(async () => {
   try {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     resetPluginLoaderTestStateForTest();
   } finally {
@@ -61,13 +61,13 @@ describe("recorded plugin trust diagnostics", () => {
         packageJson: {
           name: `@vendor/${plugin.id}`,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         },
       });
     }
     const warn = vi.fn();
     const load = (plugin = first, activate = true, install?: PluginInstallRecord) => {
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         config: {
           plugins: {
             load: { paths: [plugin.file] },
@@ -85,7 +85,7 @@ describe("recorded plugin trust diagnostics", () => {
         expect.objectContaining({
           level: "warn",
           pluginId: plugin.id,
-          message: expect.stringContaining(`aurotrone plugins inspect ${plugin.id}`),
+          message: expect.stringContaining(`max plugins inspect ${plugin.id}`),
         }),
       );
     };
@@ -276,10 +276,10 @@ describe("recorded plugin trust diagnostics", () => {
         packageJson: {
           name: packageName,
           version,
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         },
       });
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         let installPath = plugin.dir;
         if (symlinkedStateRoot) {
           const linkedStateDir = path.join(makePluginLoaderTempDir(), "linked-state");
@@ -315,7 +315,7 @@ describe("recorded plugin trust diagnostics", () => {
           report: snapshot,
         })!.plugin;
         const warn = vi.fn();
-        const registry = loadAurotronePlugins({
+        const registry = loadMaxPlugins({
           config,
           cache: false,
           logger: { info() {}, warn, error() {}, debug() {} },
@@ -326,7 +326,7 @@ describe("recorded plugin trust diagnostics", () => {
         expect(inspected.trust).toEqual(loaded.trust);
         expect(loaded.trust).toMatchObject({
           reason,
-          registryPath: path.join(stateDir, "state", "aurotrone.sqlite"),
+          registryPath: path.join(stateDir, "state", "max.sqlite"),
           origin: "global",
         });
         expect(loaded.status).toBe("loaded");
@@ -340,12 +340,12 @@ describe("recorded plugin trust diagnostics", () => {
           expect(refusal.message).not.toContain("Reinstall from the official");
         }
         const warnings = warn.mock.calls.filter(([message]) =>
-          String(message).includes("Aurotrone can't verify where this plugin came from"),
+          String(message).includes("Max can't verify where this plugin came from"),
         );
         if (reason === "provenance-missing" || reason === "provenance-invalid") {
           expect(warnings).toHaveLength(1);
           expect(warnings[0]![0]).toContain(`reason=${reason}`);
-          expect(warnings[0]![0]).toContain(`aurotrone plugins inspect ${plugin.id}`);
+          expect(warnings[0]![0]).toContain(`max plugins inspect ${plugin.id}`);
           expect(registry.diagnostics).toContainEqual(
             expect.objectContaining({
               level: "warn",
@@ -362,7 +362,7 @@ describe("recorded plugin trust diagnostics", () => {
             stateDir,
             prompter: { shouldRepair: true },
           });
-          const repaired = loadAurotronePlugins({ config, cache: false }).plugins.find(
+          const repaired = loadMaxPlugins({ config, cache: false }).plugins.find(
             (entry) => entry.id === pluginId,
           )!;
           const inspectedAfter = buildPluginSnapshotReport({ config }).plugins.find(
@@ -415,18 +415,18 @@ describe("recorded plugin trust diagnostics", () => {
       }),
     );
     for (const plugin of plugins) {
-      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+      writeFixtureJson(plugin.dir, "max.plugin.json", {
         id: plugin.id,
         configSchema: { type: "object" },
         contracts: { tools: [plugin.id] },
       });
     }
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const dispatchHookAgentTurn = vi.fn(async () => ({
         ok: true as const,
         runId: "unexpected-hook-run",
       }));
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         config: {
           plugins: {
             allow: plugins.map(({ id }) => id),
@@ -465,7 +465,7 @@ describe("recorded plugin trust diagnostics", () => {
       } finally {
         vi.useRealTimers();
         await disposePluginRegistryInstances(registry);
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     });
   });

@@ -261,9 +261,9 @@ const fail = (message) => { process.stderr.write(`${message}\n`); process.exit(1
 if (!parsed) fail("Unable to determine npm version; no package changes were made.");
 if (+parsed[1] < 12 && (+parsed[1] !== 11 || +parsed[2] < 16)) process.exit(0);
 const normalized = spec.trim();
-const unaliased = normalized.toLowerCase().startsWith("aurotrone@") ? normalized.slice(9).trim() : normalized;
+const unaliased = normalized.toLowerCase().startsWith("max@") ? normalized.slice(9).trim() : normalized;
 const explicit = (value) => /\.(?:tgz|tar\.gz)$/i.test(value) || value.includes("://") || value.includes("#") || /^(?:file|github|git\+(?:ssh|https|http|file)|npm):/i.test(value);
-let identity = !normalized || explicit(normalized) || explicit(unaliased) || /^\.{1,2}(?:[\\/]|$)/.test(unaliased) || path.isAbsolute(normalized) || path.isAbsolute(unaliased) ? unaliased : "aurotrone";
+let identity = !normalized || explicit(normalized) || explicit(unaliased) || /^\.{1,2}(?:[\\/]|$)/.test(unaliased) || path.isAbsolute(normalized) || path.isAbsolute(unaliased) ? unaliased : "max";
 const alias = /^npm:/i.test(identity);
 if (alias) identity = /^npm:(@[^/]+\/[^@]+|[^@]+?)(?:@.*)?$/i.exec(identity)?.[1] ?? "";
 const filePrefix = /^file:/i.test(identity) ? "file:" : "";
@@ -336,17 +336,17 @@ is_published_npm_version() {
     [[ ! "$(to_lowercase_ascii "$value")" =~ \.(tgz|tar|tar\.gz)$ ]]
 }
 
-resolve_git_aurotrone_ref() {
-    local requested="${AUROTRONE_VERSION:-latest}"
+resolve_git_max_ref() {
+    local requested="${MAX_VERSION:-latest}"
     local resolved_version=""
 
     case "$requested" in
         ""|latest|next|beta)
-            resolved_version="$(installer_npm_view "aurotrone" "dist-tags.${requested:-latest}" 2>/dev/null || true)"
+            resolved_version="$(installer_npm_view "max" "dist-tags.${requested:-latest}" 2>/dev/null || true)"
             if is_published_npm_version "$resolved_version"; then
                 echo "v${resolved_version}"
             elif [[ -n "${1:-}" ]]; then
-                installer_error "Could not find the requested Aurotrone release. Check your connection or specify a Git commit with --version." >&2
+                installer_error "Could not find the requested Max release. Check your connection or specify a Git commit with --version." >&2
                 return 1
             elif [[ -z "$requested" || "$requested" == "latest" ]]; then
                 echo "main"
@@ -420,7 +420,7 @@ select_git_install_revision() {
     fi
 }
 
-checkout_git_aurotrone_ref() {
+checkout_git_max_ref() {
     local repo_dir="$1" ref="$2"
     local original_head="" original_status="" branch_worktree=""
     local namespaces=(heads tags)
@@ -545,7 +545,7 @@ git_install_checkout_status() {
     local repo_dir="$1" status
     shift
     status="$(git -C "$repo_dir" status --porcelain "$@")" || return $?
-    printf '%s\n' "$status" | sed '/^?? \.aurotrone-launcher$/d'
+    printf '%s\n' "$status" | sed '/^?? \.max-launcher$/d'
 }
 
 classify_git_install_checkout() {
@@ -571,19 +571,19 @@ classify_git_install_checkout() {
 activate_git_checkout_cli() {
     local node_bin="$1" repo_dir="$2" before_activation="${3:-}" wrapper="${4:-}"
     if [[ -d "$wrapper" ]]; then
-        installer_error "Cannot install the Aurotrone command at $wrapper because it is a directory."
+        installer_error "Cannot install the Max command at $wrapper because it is a directory."
         return 1
     fi
-    if ! AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 "$node_bin" "$repo_dir/dist/entry.js" --version >/dev/null 2>&1; then
+    if ! MAX_RELEASE_LAUNCHER_FORWARDED=1 "$node_bin" "$repo_dir/dist/entry.js" --version >/dev/null 2>&1; then
         installer_error "Git replacement failed CLI verification"
         return 1
     fi
     if [[ -n "$before_activation" ]]; then "$before_activation" "$node_bin" "$repo_dir" || return $?; fi
     if [[ -n "$wrapper" ]]; then publish_executable_wrapper "$wrapper" "$node_bin" "$repo_dir/dist/entry.js" || return 1; fi
     [[ "${5:-}" != forwarding ]] || return 0
-    rm -f "$repo_dir/.aurotrone-launcher" || return $?
+    rm -f "$repo_dir/.max-launcher" || return $?
     if [[ -d "$repo_dir/.git" ]]; then
-        rm -f "$repo_dir/.git/aurotrone-launcher" || return $?
+        rm -f "$repo_dir/.git/max-launcher" || return $?
     fi
 }
 
@@ -658,14 +658,14 @@ clone_git_checkout_transactionally() {
     if [[ -d "$repo_dir" && -z "$(ls -A "$repo_dir" 2>/dev/null || true)" ]]; then
         preserve_repo_dir=1
         repo_dir="$(cd "$repo_dir" && pwd -P)"
-        staging_dir="$(mktemp -d "${repo_dir}/.aurotrone-clone.XXXXXX")"
+        staging_dir="$(mktemp -d "${repo_dir}/.max-clone.XXXXXX")"
     else
         repo_dir="${parent_dir}/$(basename "$repo_dir")"
-        staging_dir="$(mktemp -d "${parent_dir}/.aurotrone-clone.XXXXXX")"
+        staging_dir="$(mktemp -d "${parent_dir}/.max-clone.XXXXXX")"
     fi
     TMPFILES+=("$staging_dir")
 
-    installer_step "Cloning Aurotrone" git clone "$@" "$repo_url" "$staging_dir" || clone_status=$?
+    installer_step "Cloning Max" git clone "$@" "$repo_url" "$staging_dir" || clone_status=$?
     if (( clone_status != 0 )); then
         return "$clone_status"
     fi
@@ -692,20 +692,20 @@ to_lowercase_ascii() {
     printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]'
 }
 
-is_aurotrone_source_package_install_spec() {
+is_max_source_package_install_spec() {
     local value="${1:-}"
     local normalized_value=""
     normalized_value="$(to_lowercase_ascii "$value")"
-    normalized_value="${normalized_value#aurotrone@}"
+    normalized_value="${normalized_value#max@}"
 
     [[ "$normalized_value" == "main" ]] && return 0
-    [[ "$normalized_value" =~ ^github:aurotrone/aurotrone($|[#/]) ]] && return 0
+    [[ "$normalized_value" =~ ^github:max/Max($|[#/]) ]] && return 0
 
     normalized_value="${normalized_value#git+}"
-    [[ "$normalized_value" =~ ^https?://github\.com/aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^ssh://git@github\.com[:/]aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^git://github\.com/aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^git@github\.com:aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^https?://github\.com/max/Max(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^ssh://git@github\.com[:/]max/Max(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^git://github\.com/max/Max(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^git@github\.com:max/Max(\.git)?($|[?#]) ]] && return 0
     return 1
 }
 

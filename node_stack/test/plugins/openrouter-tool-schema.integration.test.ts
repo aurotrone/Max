@@ -1,5 +1,5 @@
-import type { Context, Model, StreamFn } from "@aurotrone/ai";
-import { streamOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import type { Context, Model, StreamFn } from "@max/ai";
+import { streamOpenAICompletions } from "@max/ai/internal/openai";
 import { Type } from "typebox";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { configureAiTransportHost, getAiTransportHost } from "../../packages/ai/src/host.js";

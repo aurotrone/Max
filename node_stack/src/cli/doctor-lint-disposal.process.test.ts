@@ -33,9 +33,9 @@ it.each(["release", "timeout"])(
       writeFixtureJsonSync(path.join(plugin, "package.json"), {
         name: "disposal-proof",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      writeFixtureJsonSync(path.join(plugin, "aurotrone.plugin.json"), {
+      writeFixtureJsonSync(path.join(plugin, "max.plugin.json"), {
         id: "disposal-proof",
         contracts: { tools: ["disposal_probe"] },
         configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -46,7 +46,7 @@ it.each(["release", "timeout"])(
 module.exports = { id: "disposal-proof", register(api) {
   process.once("beforeExit", () => fs.writeFileSync(${JSON.stringify(naturalExit)}, "closed"));
   api.lifecycle.registerRuntimeLifecycle({ id: "retirement", async dispose() {
-    fs.writeFileSync(${JSON.stringify(observation)}, JSON.stringify({pid: process.pid, stateDir: process.env.AUROTRONE_STATE_DIR}));
+    fs.writeFileSync(${JSON.stringify(observation)}, JSON.stringify({pid: process.pid, stateDir: process.env.MAX_STATE_DIR}));
     process.stderr.write("fixture disposal entered\\n");
     while (!fs.existsSync(${JSON.stringify(release)})) await new Promise(resolve => setTimeout(resolve, 20));
   }});
@@ -55,7 +55,7 @@ module.exports = { id: "disposal-proof", register(api) {
 }};
 `,
       );
-      const configPath = path.join(root, "aurotrone.json");
+      const configPath = path.join(root, "max.json");
       const config = JSON.stringify({
         agents: {
           ownership: "explicit",
@@ -90,10 +90,10 @@ module.exports = { id: "disposal-proof", register(api) {
           allowGatewayActivation: false,
           serviceRepairPolicy: "external",
         }),
-        AUROTRONE_UPDATE_IN_PROGRESS: "0",
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(path.dirname(fileURLToPath(doctorHealth))),
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_UPDATE_IN_PROGRESS: "0",
+        MAX_NO_RESPAWN: "1",
+        MAX_BUNDLED_PLUGINS_DIR: path.dirname(path.dirname(fileURLToPath(doctorHealth))),
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         VITEST: "1",
         NO_COLOR: "1",
       };

@@ -14,7 +14,7 @@ import {
 
 const support = {
   requestTransportOverrides: "none",
-  runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+  runtimePolicy: { compatibleIds: ["max", "codex"] },
 } as const;
 const routes = {
   kind: "routes",
@@ -320,7 +320,7 @@ it.each<[string, RouteOptions, object]>([
   [
     "incompatible candidate",
     {
-      resolution: withSubscription({ runtimePolicy: { compatibleIds: ["aurotrone"] } }),
+      resolution: withSubscription({ runtimePolicy: { compatibleIds: ["max"] } }),
     },
     {},
   ],
@@ -352,7 +352,7 @@ it.each<[string, RouteOptions, "none" | "present"]>([
     "all-route request overrides",
     {
       resolution: withSubscription({ requestTransportOverrides: "present" }),
-      runtimeAuthOwner: { id: "aurotrone" },
+      runtimeAuthOwner: { id: "max" },
     },
     "present",
   ],

@@ -79,7 +79,7 @@ function writeTsxFixture(modulesDir: string, marker: string) {
   );
   writeFileSync(
     path.join(packageDir, "loader.mjs"),
-    `process.env.AUROTRONE_TSX_FIXTURE_LOADER = ${JSON.stringify(marker)};\n`,
+    `process.env.MAX_TSX_FIXTURE_LOADER = ${JSON.stringify(marker)};\n`,
   );
   const dependencyDir = path.join(modulesDir, "shim-dependency");
   mkdirSync(dependencyDir, { recursive: true });
@@ -128,7 +128,7 @@ describe("script direct-run entrypoints", () => {
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-const home = process.env.AUROTRONE_HOME;
+const home = process.env.MAX_HOME;
 const db = new DatabaseSync(path.join(home, "lease.sqlite"));
 process.once("exit", () => {
   const present = fs.existsSync(home);
@@ -336,7 +336,7 @@ fs.readdirSync = function (directory, ...args) {
           "TEMP",
           "XDG_CACHE_HOME",
           "NODE_COMPILE_CACHE",
-          "AUROTRONE_VITEST_FS_MODULE_CACHE_PATH",
+          "MAX_VITEST_FS_MODULE_CACHE_PATH",
         ].map((key) => [
           key,
           key === "TMPDIR" || key === "TEMP" ? tempRoot : path.join(fixtureRoot, key),
@@ -471,12 +471,12 @@ process.stdout.write(response + "\n");
         LOCALAPPDATA: path.join(home, "AppData", "Local"),
         XDG_CONFIG_HOME: path.join(home, "config"),
         XDG_STATE_HOME: path.join(home, "state"),
-        AUROTRONE_STATE_DIR: state,
+        MAX_STATE_DIR: state,
         TMPDIR: fixtureRoot,
         TMP: fixtureRoot,
         TEMP: fixtureRoot,
         CRABBOX_PROVIDER: "ssh",
-        AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
+        MAX_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
       };
       const result = await runNode(
         [path.resolve("scripts/crabbox-wrapper.mjs"), "--version"],
@@ -503,7 +503,7 @@ process.stdout.write(response + "\n");
       const nodeArgs = ["--no-maglev", "--maglev", "--no-concurrent-sparkplug"];
       writeFileSync(
         implementationPath,
-        'import { value } from "shim-dependency";\nprocess.stdout.write(JSON.stringify({ loader: process.env.AUROTRONE_TSX_FIXTURE_LOADER, dependency: value, args: process.argv.slice(2), execArgv: process.execArgv }));\n',
+        'import { value } from "shim-dependency";\nprocess.stdout.write(JSON.stringify({ loader: process.env.MAX_TSX_FIXTURE_LOADER, dependency: value, args: process.argv.slice(2), execArgv: process.execArgv }));\n',
       );
       writeTsxFixture(path.join(checkoutRoot, "node_modules"), "checkout");
       const modulesDir = path.join(fixtureRoot, "hydrated-modules");

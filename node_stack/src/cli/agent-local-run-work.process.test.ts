@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-responses-model-fixture.js";
@@ -31,11 +31,11 @@ async function runLocal(params: {
   timeoutSeconds?: number;
   plain?: boolean;
 }) {
-  const root = tempDirs.make("aurotrone-local-run-work-");
+  const root = tempDirs.make("max-local-run-work-");
   const fixture = createCliProcessFixture(root, {
     TMPDIR: root,
     NO_COLOR: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
   });
   const parentTask = `PARENT-RUN-WORK-${randomUUID()}`;
   const outputs: string[] = [];

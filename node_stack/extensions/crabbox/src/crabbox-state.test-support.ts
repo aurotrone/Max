@@ -1,7 +1,7 @@
 import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type { WarmProfileRecord } from "./crabbox-worker-warm-image-records.js";
 import type { CrabboxState } from "./crabbox-worker-warm-image-store.js";
 

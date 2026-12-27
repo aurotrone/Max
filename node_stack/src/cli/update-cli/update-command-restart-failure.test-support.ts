@@ -15,16 +15,16 @@ export function registerRestartFailureOwnershipTest({
 }) {
   it("records a restart failure in the admitted ledger when service state uses another directory", async () => {
     const stateDir = makeTempDir("update-restart-owner-");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, "{}\n", { mode: 0o600 });
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
     };
     const run = { runId: createUpdateRun({ trigger: "api" }, { env }).runId, env };
 
-    const serviceEnv = { ...env, AUROTRONE_STATE_DIR: makeTempDir("update-restart-service-") };
+    const serviceEnv = { ...env, MAX_STATE_DIR: makeTempDir("update-restart-service-") };
     vi.spyOn(servicePlan, "resolveGatewayServiceManagementBlockMessageForUpdate").mockReturnValue(
       undefined,
     );

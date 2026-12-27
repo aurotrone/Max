@@ -13,11 +13,11 @@ import {
   observeDatabaseRequest,
 } from "./observation.js";
 
-const statementChannel = channel("aurotrone.database.statement");
-const slowStatementChannel = channel("aurotrone.database.slow_statement");
-const requestChannel = channel("aurotrone.database.request");
+const statementChannel = channel("max.database.statement");
+const slowStatementChannel = channel("max.database.slow_statement");
+const requestChannel = channel("max.database.request");
 const cleanups: Array<() => void> = [];
-const logPaths = createSuiteLogPathTracker("aurotrone-database-observation-");
+const logPaths = createSuiteLogPathTracker("max-database-observation-");
 beforeAll(() => logPaths.setup());
 afterAll(() => logPaths.cleanup());
 afterEach(async () => {

@@ -15,12 +15,12 @@ import {
 import { diagnosticProfileEntrypoints } from "../../logging/diagnostic-profile-runtime.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import { createAgentSchemaInspectionWorker } from "../../state/aurotrone-agent-schema-inspection-worker.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-schema-versions.js";
+import { createAgentSchemaInspectionWorker } from "../../state/max-agent-schema-inspection-worker.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-schema-versions.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -149,7 +149,7 @@ function runSnapshotScript(
   executable: string,
   nativeDebug?: string,
 ) {
-  const env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: stateDir };
+  const env: NodeJS.ProcessEnv = { MAX_STATE_DIR: stateDir };
   if (nativeDebug !== undefined) {
     env.NODE_DEBUG_NATIVE = nativeDebug;
   }
@@ -173,8 +173,8 @@ function runSnapshotScript(
 }
 
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-heap-snapshot-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-heap-snapshot-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("NODE_DEBUG_NATIVE", "");
   vi.stubEnv("NODE_V8_COVERAGE", "");
@@ -589,7 +589,7 @@ Session.prototype.post = function(method, params) {
   }
   return pending;
 };
-const diagnostics = path.join(process.env.AUROTRONE_STATE_DIR, 'diagnostics');
+const diagnostics = path.join(process.env.MAX_STATE_DIR, 'diagnostics');
 const worker = new Worker(${JSON.stringify(workerSource)}, { eval: true });
 const reply = () => new Promise((resolve) => worker.once('message', resolve));
 let bystander;
@@ -649,8 +649,8 @@ try {
     const ownerUrl = resolveRuntimeWorkerUrl(diagnosticProfileEntrypoints.snapshot);
     let statePath: string | undefined;
     if (!tracking) {
-      statePath = openAurotroneStateDatabase().path;
-      await closeAurotroneStateDatabaseAsync();
+      statePath = openMaxStateDatabase().path;
+      await closeMaxStateDatabaseAsync();
     }
     const cpuOwnerUrl = resolveRuntimeWorkerUrl(diagnosticProfileEntrypoints.cpu);
     const source = `
@@ -686,7 +686,7 @@ try {
   assert.equal(result.sizeBytes, metadata.size);
   // Windows stat mode bits do not encode owner-only ACL permissions.
   if (process.platform !== 'win32') assert.equal(metadata.mode & 0o777, 0o600);
-  assert.equal(path.dirname(result.path), path.join(process.env.AUROTRONE_STATE_DIR, 'diagnostics'));
+  assert.equal(path.dirname(result.path), path.join(process.env.MAX_STATE_DIR, 'diagnostics'));
   for (const value of [result.heapUsedBefore, result.heapUsedAfter, result.elapsedMs]) {
     assert.ok(Number.isFinite(value) && value >= 0);
   }
@@ -717,8 +717,8 @@ try {
       await using reader = createAgentSchemaInspectionWorker();
       const inspection = await reader.inspectState(
         {
-          pathname: path.join(stateDir, "state", "aurotrone.sqlite"),
-          supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+          pathname: path.join(stateDir, "state", "max.sqlite"),
+          supportedVersion: MAX_STATE_SCHEMA_VERSION,
           requireStartupMigrationReadiness: true,
           purpose: "runtime",
           scope: "state",

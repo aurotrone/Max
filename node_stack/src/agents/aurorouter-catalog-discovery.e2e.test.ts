@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
@@ -9,9 +9,9 @@ import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../templates/provenance-runtime-read.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   createApiKeyCredential,
@@ -30,7 +30,7 @@ import type {
 import { prepareWorkspaceBuildGroup } from "./prepared-model-runtime.facts.js";
 
 describe("AuroRouter cold prepared catalog", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>> | undefined;
   let pool: WorkerTaskPool<PreparedModelCatalogWorkerTask, PreparedModelWorkerResult> | undefined;
 
@@ -52,14 +52,14 @@ describe("AuroRouter cold prepared catalog", () => {
     catalogProviders: unknown[];
   }) {
     const { sibling, refreshedAuth } = params;
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "aurorouter-catalog",
       env: {
         AUROROUTER_API_KEY: refreshedAuth ? undefined : "catalog-test-key",
         OPENAI_API_KEY: undefined,
         CODEX_API_KEY: undefined,
         CODEX_HOME: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
     });
     const requests: Array<{ url: string | undefined; authorization: string | undefined }> = [];
@@ -73,8 +73,8 @@ describe("AuroRouter cold prepared catalog", () => {
         }),
     });
     const baseUrl = `http://127.0.0.1:${server.claim.port}/private`;
-    const agentId = "private-aurotrone";
-    const config: AurotroneConfig = {
+    const agentId = "private-max";
+    const config: MaxConfig = {
       plugins: {
         slots: { memory: "none" },
         allow: sibling ? ["aurorouter", "openai"] : ["aurorouter"],
@@ -96,7 +96,7 @@ describe("AuroRouter cold prepared catalog", () => {
                     id: "AUROROUTER_API_KEY",
                   },
                 }),
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             models: [],
           },
         },
@@ -108,8 +108,8 @@ describe("AuroRouter cold prepared catalog", () => {
           models: {
             ...(refreshedAuth
               ? {}
-              : { "aurorouter/codex-latest": { agentRuntime: { id: "aurotrone" } } }),
-            ...(sibling ? { "openai/codex-latest": { agentRuntime: { id: "aurotrone" } } } : {}),
+              : { "aurorouter/codex-latest": { agentRuntime: { id: "max" } } }),
+            ...(sibling ? { "openai/codex-latest": { agentRuntime: { id: "max" } } } : {}),
           },
           modelPolicy: { allow: ["aurorouter/codex-latest"] },
         },

@@ -15,13 +15,13 @@ import { currentSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker
 import { holdForeignWriter } from "../../infra/sqlite-worker-shared-state-admission.test-support.js";
 import { getWorkerMessageMetrics } from "../../infra/worker-message-metrics.js";
 import { removeSessionWorktree } from "../../sessions/session-worktree-lifecycle.js";
-import { withExistingAurotroneStateSchema } from "../../state/aurotrone-state-db-schema-policy.js";
+import { withExistingMaxStateSchema } from "../../state/max-state-db-schema-policy.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runWithAurotroneStateBusyTimeout,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runWithMaxStateBusyTimeout,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   observeMainThreadReads,
   observeMainThreadSql,
@@ -103,15 +103,15 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
 });
 
 it("joins schema-wrapped work and keeps sibling and successor Gateway lifetimes open", async () => {
   const { env, database, clear } = await fixture();
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-  const schema = <T>(run: () => T) => withExistingAurotroneStateSchema({ path: database.path }, run);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+  const schema = <T>(run: () => T) => withExistingMaxStateSchema({ path: database.path }, run);
   const first = schema(prepareWorktreeRunEndClose);
   const sibling = prepareWorktreeRunEndClose();
   await withWorktreeRunEnd(env, async () => {
@@ -136,8 +136,8 @@ it("joins schema-wrapped work and keeps sibling and successor Gateway lifetimes 
 
 async function fixture() {
   const root = dirs.make("worktree-run-end-worker-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const database = openAurotroneStateDatabase({ env });
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const database = openMaxStateDatabase({ env });
   await insert(
     env,
     makeWorktreeRecord(root, "synthetic", {
@@ -151,7 +151,7 @@ async function fixture() {
     startTime: null,
     now: 1,
   };
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   return {
     env,
     database,
@@ -212,7 +212,7 @@ it.each([false, true])(
         ),
       );
     try {
-      expect(() => runWithAurotroneStateBusyTimeout(reset, { database, env }, 0)).toThrow(revoked);
+      expect(() => runWithMaxStateBusyTimeout(reset, { database, env }, 0)).toThrow(revoked);
       expect(attempts).toBe(busy ? 2 : 1);
       expect(check).toHaveBeenCalledTimes(1);
     } finally {
@@ -302,7 +302,7 @@ it("retains SQL-free effect authority across unrelated writes and revokes pendin
   onTestFinished(() => sql.restore());
   await clearChunks(env, record.id);
   await update(env, record.id, {
-    snapshotRef: "refs/aurotrone/snapshots/synthetic",
+    snapshotRef: "refs/max/snapshots/synthetic",
   });
   await insert(env, { ...record, id: "child", ownerId: "agent:main:child" });
   assertSource();
@@ -342,7 +342,7 @@ it("retains SQL-free effect authority across unrelated writes and revokes pendin
 
   const acceptCurrent = captureGuard(context, "source-owner");
   const assertCurrent = acceptCurrent(await readOwner(context, "session", record.ownerId!));
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   sql.clear();
   expect(assertCurrent).toThrow();
   sql.expectIdle();
@@ -423,7 +423,7 @@ it("settles snapshot chunks and exclusive removal claims without caller-thread S
 
 it("keeps session worktree row reads out of worker admission callbacks", async () => {
   const root = dirs.make("session-worktree-worker-guards-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const repoRoot = await initializeRepository(root);
   const record = await materializeManagedWorktreeFixture({
     env,
@@ -470,9 +470,9 @@ it("keeps session worktree row reads out of worker admission callbacks", async (
 it("publishes compact insert and update receipts with the exact committed worktree projection", async () => {
   const { env, context, row } = await fixture();
   const paths = Array.from({ length: 250 }, (_, index) => `provisioned/files/${index}.json`);
-  const record = makeWorktreeRecord(env.AUROTRONE_STATE_DIR, "compact", {
+  const record = makeWorktreeRecord(env.MAX_STATE_DIR, "compact", {
     ownerId: "agent:main:compact",
-    snapshotRef: "refs/aurotrone/snapshots/compact",
+    snapshotRef: "refs/max/snapshots/compact",
   });
   const observations: unknown[] = [];
   onTestFinished(
@@ -601,7 +601,7 @@ it("preserves committed bytes after reply loss, rolls back refused commits, and 
     }),
   );
   await withWorktreeRunEnd(env, async () => {
-    const runContext = captureAurotroneStateWorkerContext({ env });
+    const runContext = captureMaxStateWorkerContext({ env });
     const accept = captureGuard(runContext, "exact-owner");
     const assertCurrent = accept(await readWorktree(runContext, "synthetic"));
     await expect(chunk(1)).rejects.toSatisfy((error: unknown) => {

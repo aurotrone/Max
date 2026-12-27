@@ -6,7 +6,7 @@ import {
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { revokePluginRecord } from "./registry-lifecycle.js";
@@ -26,12 +26,12 @@ const match = (pending: Promise<unknown>, expected: object) =>
   expect(pending).resolves.toMatchObject(expected);
 const admitted = (pending: Promise<unknown>) => expect(pending).resolves.toBe("admitted");
 
-function pluginFixture(runtime: PluginRuntime, id: string, config: AurotroneConfig = {}) {
+function pluginFixture(runtime: PluginRuntime, id: string, config: MaxConfig = {}) {
   const { builder: registry, createApi } = createOwnershipRegistry(runtime, config);
   return { registry, ...createApi(id) };
 }
 
-function createApis(runtime: PluginRuntime, config: AurotroneConfig = {}) {
+function createApis(runtime: PluginRuntime, config: MaxConfig = {}) {
   const { createApi } = createOwnershipRegistry(runtime, config);
   return (id: string) => createApi(id).api;
 }
@@ -249,7 +249,7 @@ describe("plugin registry runtime session ownership", () => {
       modelProvider: "anthropic",
       model: "previous-model",
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { model: { primary: "anthropic/default-model" } },
         entries: { worker: { model: { primary: "openai/worker-model" } } },
@@ -281,7 +281,7 @@ describe("plugin registry runtime session ownership", () => {
       sessionTarget: { ...identity, storePath: "/tmp/sessions.json" },
     } satisfies RunParams;
     const cases: [string, string | undefined, Partial<RunParams>, string?][] = [
-      ["stored request", "aurotrone", {}, "aurotrone"],
+      ["stored request", "max", {}, "max"],
       ["agent default provider", "codex", {}, "codex"],
       [
         "request config provider",
@@ -290,7 +290,7 @@ describe("plugin registry runtime session ownership", () => {
       ],
       ["incompatible provider", "codex", { provider: "anthropic" }],
       ["model-ref provider", "codex", { model: "anthropic/other" }],
-      ["explicit runtime", "codex", { agentHarnessRuntimeOverride: "aurotrone" }, "aurotrone"],
+      ["explicit runtime", "codex", { agentHarnessRuntimeOverride: "max" }, "max"],
       ["explicit auto", "codex", { agentHarnessRuntimeOverride: "auto" }, "auto"],
       ["detached", "codex", { sessionPersistence: "detached" }],
       ["raw model", "codex", { modelRun: true }],
@@ -311,7 +311,7 @@ describe("plugin registry runtime session ownership", () => {
   });
 
   it("limits locked harness session mutation and execution to the harness owner", async () => {
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     setRuntimeConfigSnapshot(cfg);
     onTestFinished(clearRuntimeConfigSnapshot);
     const key = {
@@ -453,7 +453,7 @@ describe("plugin registry runtime session ownership", () => {
     expect(embeddedRunScope).toMatchObject({ pluginId: "codex-owner" });
     const exactHarness = "only with its exact persisted identity and harness";
     for (const invalid of [
-      { agentHarnessRuntimeOverride: "aurotrone" },
+      { agentHarnessRuntimeOverride: "max" },
       { agentHarnessId: undefined },
       { agentHarnessRuntimeOverride: undefined },
     ]) {

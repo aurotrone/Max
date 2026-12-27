@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { sessionKey } from "./server-methods/sessions-github-read.test-support.js";
@@ -24,14 +24,14 @@ export function expectOwnerReadiness(readiness: unknown) {
 }
 
 export async function proveOwnerSharingThroughCli(options: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompt: string;
   finalText: string;
   waitMs: number;
   signal: AbortSignal;
   env?: Record<string, string | undefined>;
 }) {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "owner-sharing-authority",
     state: { prepareProfileCatalog: true },
     signal: options.signal,
@@ -59,8 +59,8 @@ export async function proveOwnerSharingThroughCli(options: {
     },
     env: {
       ...options.env,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     },
   });
   return await runQaGatewayFixture(

@@ -5,10 +5,10 @@ import {
   type ImageContent,
   type Message,
   type TextContent,
-} from "@aurotrone/llm-core/types";
-import { parseDateStringTimestampMs as parseSessionTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { getAurotroneSystemUpdateKind } from "../operator-messages.js";
+} from "@max/llm-core/types";
+import { parseDateStringTimestampMs as parseSessionTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { getMaxSystemUpdateKind } from "../operator-messages.js";
 import type {
   AgentMessage,
   BashExecutionMessage,
@@ -122,10 +122,10 @@ export function isRuntimeContextCarrier(message: unknown): message is CustomMess
   return (
     candidate?.role === "custom" &&
     ((candidate.customType === RUNTIME_CONTEXT_CUSTOM_TYPE &&
-      ((details?.source === "aurotrone-runtime-context" &&
+      ((details?.source === "max-runtime-context" &&
         details.runtimeContextCarrier !== false) ||
         (details?.source === undefined && details?.runtimeContextCarrier === true))) ||
-      getAurotroneSystemUpdateKind(message) === "runtime-context")
+      getMaxSystemUpdateKind(message) === "runtime-context")
   );
 }
 
@@ -173,7 +173,7 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
     const turnScoped = message.role === "custom" && asOptionalRecord(message.details)?.turnScoped;
     if (
       message.role === "custom" &&
-      getAurotroneSystemUpdateKind(message) &&
+      getMaxSystemUpdateKind(message) &&
       typeof turnScoped === "boolean"
     ) {
       llmMessages.push({
@@ -181,7 +181,7 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
         content: message.content,
         timestamp: message.timestamp,
         operatorMessage: { turnScoped },
-        ...(getAurotroneSystemUpdateKind(message) === "runtime-context"
+        ...(getMaxSystemUpdateKind(message) === "runtime-context"
           ? { runtimeContext: {} }
           : {}),
       });

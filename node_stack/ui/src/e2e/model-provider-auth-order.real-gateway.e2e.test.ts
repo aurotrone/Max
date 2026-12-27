@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
@@ -13,7 +13,7 @@ import { expandProvider } from "./model-providers.test-support.ts";
 
 const planProfileId = "google:1076915035";
 const keyProfileId = "google:manual";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let artifactDir: string;
 
 const suite = createControlUiE2eSuite({
@@ -21,17 +21,17 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   async startServer() {
     artifactDir = createControlUiE2eArtifactDir("model-provider-auth-order");
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "model-provider-auth-order",
       reserveIdlePort: false,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
         VITEST: undefined,
         NODE_ENV: undefined,
       },
     });
-    const base: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+    const base: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
     await instance.state.writeConfig({
       ...base,
       gateway: { ...base.gateway, controlUi: { enabled: true } },
@@ -104,7 +104,7 @@ suite.define(() => {
         expect(await card.getByRole("button", { name: "Clear custom order" }).count()).toBe(0);
         await card.screenshot({ path: path.join(artifactDir, "auth-order-after.png") });
 
-        const saved: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+        const saved: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
         await fs.writeFile(
           path.join(artifactDir, "config-after.json"),
           JSON.stringify(saved.auth ?? null, null, 2),

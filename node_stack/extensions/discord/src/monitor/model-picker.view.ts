@@ -10,9 +10,9 @@ import {
 import {
   getModelsRuntimeChoices,
   type ModelsProviderData,
-} from "aurotrone/plugin-sdk/models-provider-runtime";
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
-import { sliceUtf16Safe, truncateCodePoints } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/models-provider-runtime";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-shared";
+import { sliceUtf16Safe, truncateCodePoints } from "max/plugin-sdk/text-utility-runtime";
 import { asSerializableComponent, type TopLevelComponents } from "../internal/payload.js";
 import { stripUndefinedFields } from "../internal/undefined-fields.js";
 import {

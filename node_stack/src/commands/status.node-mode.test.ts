@@ -19,7 +19,7 @@ const connection = {
     message: "ignored",
   },
   bindMode: "loopback",
-  configPath: "/tmp/aurotrone.json",
+  configPath: "/tmp/max.json",
 };
 
 it("does not claim node-only mode when the node service is installed but inactive", async () => {

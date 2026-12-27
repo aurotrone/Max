@@ -1,8 +1,8 @@
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import {
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { readSessionEntryRow, writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { ensureSessionEntryInTransaction } from "./session-accessor.sqlite-initial-entry.js";
 import {
@@ -64,13 +64,13 @@ export function persistCompactionBoundaryWithSessionEntryInWorker(
     preparedTarget.sessionId !== resolved.sessionId ||
     preparedTarget.sessionKey !== resolved.sessionKey ||
     !sameSessionTranscriptStorePath(
-      resolveAurotroneAgentSqlitePath(toDatabaseOptions(preparedTarget)),
-      resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
+      resolveMaxAgentSqlitePath(toDatabaseOptions(preparedTarget)),
+      resolveMaxAgentSqlitePath(toDatabaseOptions(resolved)),
     )
   ) {
     throw new SessionTranscriptWriterClaimReboundError();
   }
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (database) => {
       if (database.db !== worker.database) {
         throw new Error("Session compaction lost its borrowed canonical connection");

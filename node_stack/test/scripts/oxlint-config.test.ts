@@ -27,7 +27,7 @@ function linkDependencies(root: string) {
 }
 
 function makeFixture(name: string, config?: unknown) {
-  const root = fs.realpathSync(createTempDir(`aurotrone-oxlint-${name}-`));
+  const root = fs.realpathSync(createTempDir(`max-oxlint-${name}-`));
   const write = (file: string, content: string) => writeFixture(root, file, content);
   const copy = (file: string) => write(file, fs.readFileSync(file, "utf8"));
   const json = (file: string, value: unknown) => write(file, JSON.stringify(value));
@@ -79,7 +79,7 @@ function runLint(
 function runFocused(root: string, files: string[], env: NodeJS.ProcessEnv) {
   return runTool(
     root,
-    [oxlintRunner, "--aurotrone-focused-config", "--threads=1", "--format=json", ...files],
+    [oxlintRunner, "--max-focused-config", "--threads=1", "--format=json", ...files],
     {
       env: { ...process.env, ...env },
     },
@@ -101,7 +101,7 @@ const sourceProjectOwners = [
 ];
 const sourceAugmentations = [
   "src/agents/sessions/keybindings.ts",
-  "src/cli/program/aurotrone-command.ts",
+  "src/cli/program/max-command.ts",
   "src/agents/bash-tools.exec.resolve-env-hook.test.ts",
   "src/plugin-sdk/channel-inbound.test.ts",
   "src/infra/host-env-security-policy.d.ts",
@@ -457,8 +457,8 @@ describe("oxlint config", () => {
         CI: "true",
         GITHUB_ACTIONS: github ? "true" : "false",
         GITHUB_STEP_SUMMARY: summary,
-        AUROTRONE_CI_STATIC_EVIDENCE: evidence ? "1" : "0",
-        AUROTRONE_CI_STATIC_EVIDENCE_ID: "limits:0",
+        MAX_CI_STATIC_EVIDENCE: evidence ? "1" : "0",
+        MAX_CI_STATIC_EVIDENCE_ID: "limits:0",
       });
       const [output, receipt] = checked(result, expectedStatus).split("\n[ci-static:oxlint:leaf] ");
       assert.ok(output !== undefined, "Missing lint diagnostic output");
@@ -481,7 +481,7 @@ describe("oxlint config", () => {
         .filter((line) => line.startsWith("[oxlint:timing]"));
       const expectTiming =
         evidence &&
-        (process.platform !== "win32" || Boolean(process.env.AUROTRONE_BUN_PATH?.trim()));
+        (process.platform !== "win32" || Boolean(process.env.MAX_BUN_PATH?.trim()));
       expect(timings).toHaveLength(expectTiming ? 1 : 0);
       if (expectTiming) {
         expect(timings[0]).toMatch(/^\[oxlint:timing\] id=limits:0 native_ms=\d+ parity_ms=\d+$/u);
@@ -519,13 +519,13 @@ describe("oxlint config", () => {
     for (const config of invalidConfigs) {
       write(".oxlintrc.json", config);
       for (const github of [false, true]) {
-        const result = runTool(root, [oxlintRunner, "--aurotrone-focused-config", "fixture.ts"], {
+        const result = runTool(root, [oxlintRunner, "--max-focused-config", "fixture.ts"], {
           env: {
             ...process.env,
             CI: github ? "true" : "false",
             GITHUB_ACTIONS: github ? "true" : "false",
-            AUROTRONE_CI_STATIC_EVIDENCE: "1",
-            AUROTRONE_CI_STATIC_EVIDENCE_ID: "invalid:0",
+            MAX_CI_STATIC_EVIDENCE: "1",
+            MAX_CI_STATIC_EVIDENCE_ID: "invalid:0",
           },
         });
         checked(result, 1);

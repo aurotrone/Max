@@ -13,8 +13,8 @@ import { preparePluginDoctorMigrationBackupResources } from "../plugins/doctor-c
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import { resolveBackupConfigCapture } from "./backup-config-capture.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
@@ -67,7 +67,7 @@ export async function findReusableDoctorCapture(
       if (!root?.isDirectory()) {
         return undefined;
       }
-      const { captures, warnings } = await withAurotroneStateDatabaseReadSnapshot(
+      const { captures, warnings } = await withMaxStateDatabaseReadSnapshot(
         async () => collectStandaloneDoctorCaptures(params),
         { env: params.env, signal: params.signal },
       );
@@ -289,7 +289,7 @@ async function compareCurrentSources(
     configPaths.add(declare(file.canonicalPath, "file"));
   }
   const warnings: PluginDoctorMigrationBackupWarning[] = [];
-  const plugins = await withAurotroneStateDatabaseReadSnapshot(
+  const plugins = await withMaxStateDatabaseReadSnapshot(
     () =>
       preparePluginDoctorMigrationBackupResources({
         config: configuration.snapshot.sourceConfig,

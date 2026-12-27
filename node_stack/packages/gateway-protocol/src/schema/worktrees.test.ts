@@ -44,7 +44,7 @@ describe("managed worktree protocol schemas", () => {
       key: "agent:main:dashboard:test",
       runStarted: false,
       runError: { code: "INVALID_REQUEST", message: "send blocked by session policy" },
-      worktree: { id: "id", path: "/worktree", branch: "aurotrone/wt-test" },
+      worktree: { id: "id", path: "/worktree", branch: "max/wt-test" },
     });
   });
 
@@ -66,7 +66,7 @@ describe("managed worktree protocol schemas", () => {
     expect(recoverRemoval({ ...owned, snapshot: "a".repeat(64) })).toBe(true);
     const recovery = {
       sessionKey: "agent:main:dashboard:recovery",
-      path: ".aurotrone/tmp/archive.tgz",
+      path: ".max/tmp/archive.tgz",
       recoveryId: "4efcb376-a2d2-482e-98fe-9f5a79bbf466",
       expectedOwnerId: "owner",
     };
@@ -76,7 +76,7 @@ describe("managed worktree protocol schemas", () => {
     expect(
       retireSnapshot({
         ...owned,
-        expectedSnapshotRef: "refs/aurotrone/snapshots/id",
+        expectedSnapshotRef: "refs/max/snapshots/id",
         expectedSnapshotOid: "a".repeat(40),
         expectedRemovedAt: 3,
         retainedSourceRef: "refs/heads/main",
@@ -85,7 +85,7 @@ describe("managed worktree protocol schemas", () => {
     ).toBe(true);
     accepts(RemoveResult, {
       removed: true,
-      recoveryPath: "/state/worktrees/.aurotrone-retiring-id",
+      recoveryPath: "/state/worktrees/.max-retiring-id",
       recoveryRetainedUntil: 10,
       cleanup: { outcome: "removed-lossless", at: 3 },
     });

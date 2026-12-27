@@ -1,9 +1,9 @@
-import { ok, type Result } from "@aurotrone/normalization-core/result";
+import { ok, type Result } from "@max/normalization-core/result";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+} from "@max/normalization-core/string-coerce";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../config/sessions/main-session.js";
 import { isPerAgentSessionStoreConfig } from "../config/sessions/session-store-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import {
   DEFAULT_AGENT_ID,
@@ -43,7 +43,7 @@ import {
 export type SessionRoutingTarget = Omit<Parameters<typeof resolveSessionStoreIdentity>[0], "cfg">;
 
 export function readSessionRoutingFacts(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   targets?: readonly SessionRoutingTarget[],
 ) {
   const agents = listAgentIds(cfg);
@@ -71,7 +71,7 @@ export function canonicalizeSessionKeyForAgent(agentId: string, key: string): st
     : `agent:${normalizeAgentId(agentId)}:${normalized}`;
 }
 
-function resolveLogicalSessionStoreAgentId(cfg: AurotroneConfig, sessionKey: string): string {
+function resolveLogicalSessionStoreAgentId(cfg: MaxConfig, sessionKey: string): string {
   const agentId = tryResolveSessionCompatibilityOwnerAgentId(cfg, sessionKey);
   if (agentId) {
     return agentId;
@@ -87,7 +87,7 @@ function resolveLogicalSessionStoreAgentId(cfg: AurotroneConfig, sessionKey: str
 }
 
 function resolveParsedSessionStoreKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   normalizedKey: string,
   parsed: ParsedAgentSessionKey,
   storeAgentId?: string,
@@ -111,7 +111,7 @@ function resolveParsedSessionStoreKey(
 }
 
 function canonicalizeParsedSessionStoreKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   normalizedKey: string,
   parsed: ParsedAgentSessionKey,
   storeAgentId?: string,
@@ -129,7 +129,7 @@ function canonicalizeParsedSessionStoreKey(
 }
 
 export function resolveSessionStoreKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   storeAgentId?: string;
 }): string {
@@ -166,7 +166,7 @@ export function resolveSessionStoreKey(params: {
 }
 
 export function resolveRequestedSessionStoreTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessionKey: string,
   explicitAgentId?: string,
   admission: "read" | "write" = "write",
@@ -182,7 +182,7 @@ export function resolveRequestedSessionStoreTarget(
 }
 
 export function resolveSessionStoreAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   canonicalKey: string,
   explicitAgentId?: string,
 ): string {
@@ -200,7 +200,7 @@ export function resolveSessionStoreAgentId(
 }
 
 type SessionStoreIdentityParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   preserveQualifiedAddress?: boolean;
@@ -268,7 +268,7 @@ function deriveSessionStoreIdentity(params: SessionStoreIdentityParams): Session
 }
 
 export function resolveStoredSessionKeyForAgentStore(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   preserveQualifiedAddress?: boolean;
@@ -307,7 +307,7 @@ export function resolveStoredSessionKeyForAgentStore(params: {
 }
 
 export function resolveIncognitoSessionStoreKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   sessionKey: string,
 ): string | undefined {
@@ -319,7 +319,7 @@ export function resolveIncognitoSessionStoreKey(
 }
 
 export function selectStoredSessionLineage<T>(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   read: (agentId: string, sessionKey: string) => T | undefined;
@@ -349,7 +349,7 @@ export function selectStoredSessionLineage<T>(params: {
 }
 
 export function resolveStoredSessionOwnerAgentId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
 }): string | null {

@@ -70,7 +70,7 @@ describe("policy doctor metadata", () => {
     );
   });
 
-  it("points required-deny repair metadata at Aurotrone deny config paths", () => {
+  it("points required-deny repair metadata at Max deny config paths", () => {
     expect(
       POLICY_FIX_METADATA_BY_CHECK_ID.get(CHECK_IDS.policyToolsRequiredDenyMissing)?.configTargets,
     ).toEqual(["tools.deny", "agents.entries.<id>.tools.deny"]);
@@ -129,7 +129,7 @@ describe("policy doctor metadata", () => {
     expect(scanPolicyDataHandling({})).toContainEqual({
       id: "logging-redaction",
       kind: "sensitiveLoggingRedaction",
-      source: "oc://aurotrone.invariant/logging/redaction",
+      source: "oc://max.invariant/logging/redaction",
       scope: "global",
       value: true,
       explicit: true,

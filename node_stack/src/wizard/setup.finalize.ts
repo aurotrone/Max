@@ -30,7 +30,7 @@ import {
 } from "../commands/onboard-helpers.js";
 import type { OnboardOptions } from "../commands/onboard-types.js";
 import type { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isGatewayServiceInstalled } from "../daemon/service-load-state.js";
 import {
   describeGatewayServiceRestart,
@@ -65,10 +65,10 @@ import type { GatewayWizardSettings, WizardFlow } from "./setup.types.js";
 type FinalizeOnboardingOptions = {
   flow: WizardFlow;
   opts: OnboardOptions;
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   hadExistingConfig?: boolean;
   requestWelcome?: typeof requestOnboardingWelcome;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   workspaceDir: string;
   settings: GatewayWizardSettings;
   prompter: WizardPrompter;
@@ -93,7 +93,7 @@ async function startSessionGatewayForOnboarding(params: {
         t("wizard.finalize.sessionGatewayStartFailed"),
         formatErrorMessage(error),
         t("wizard.finalize.startGatewayNow", {
-          command: formatCliCommand("aurotrone gateway run"),
+          command: formatCliCommand("max gateway run"),
         }),
       ].join("\n"),
       "Gateway",
@@ -136,8 +136,8 @@ function buildGatewayRecoveryProjection(params: {
     const service = params.serviceLabel ?? t("wizard.finalize.gatewayService");
     const detail = t("wizard.finalize.managedGatewayUnreachable", {
       service,
-      statusCommand: formatCliCommand("aurotrone gateway status --deep"),
-      recoveryCommand: formatCliCommand("aurotrone gateway restart"),
+      statusCommand: formatCliCommand("max gateway status --deep"),
+      recoveryCommand: formatCliCommand("max gateway restart"),
     });
     return { detail, summary: `${notDetected} ${detail.replaceAll("\n", " ")}` };
   }
@@ -146,8 +146,8 @@ function buildGatewayRecoveryProjection(params: {
     const detail = t("wizard.finalize.managedGatewaySetupFailed", {
       service,
       error: gateway.error,
-      statusCommand: formatCliCommand("aurotrone gateway status --deep"),
-      recoveryCommand: formatCliCommand("aurotrone gateway install --force"),
+      statusCommand: formatCliCommand("max gateway status --deep"),
+      recoveryCommand: formatCliCommand("max gateway install --force"),
     });
     return {
       detail,
@@ -159,7 +159,7 @@ function buildGatewayRecoveryProjection(params: {
     gateway.reason === "external"
       ? formatExternalSupervisorActionRequired("start the gateway")
       : t("wizard.finalize.startGatewayNow", {
-          command: formatCliCommand("aurotrone gateway run"),
+          command: formatCliCommand("max gateway run"),
         });
   const summary = [notDetected, startGuidance].join(" ");
   if (gateway.reason === "external") {
@@ -171,10 +171,10 @@ function buildGatewayRecoveryProjection(params: {
       t("wizard.finalize.noBackgroundGatewayExpected"),
       startGuidance,
       t("wizard.finalize.rerunInstallDaemon", {
-        command: formatCliCommand("aurotrone onboard --install-daemon"),
+        command: formatCliCommand("max onboard --install-daemon"),
       }),
       t("wizard.finalize.skipHealthNextTime", {
-        command: formatCliCommand("aurotrone onboard --skip-health"),
+        command: formatCliCommand("max onboard --skip-health"),
       }),
     ].join("\n"),
     summary,
@@ -184,7 +184,7 @@ function buildGatewayRecoveryProjection(params: {
 export async function ensureGatewayServiceForOnboarding(params: {
   flow: WizardFlow;
   opts: Pick<OnboardOptions, "installDaemon" | "daemonRuntime">;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   settings: Pick<GatewayWizardSettings, "port">;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
@@ -475,8 +475,8 @@ export async function finalizeSetupWizard(
         prompter.note(
           [
             t("common.docs"),
-            "https://docs.aurotrone.ai/gateway/health",
-            "https://docs.aurotrone.ai/gateway/troubleshooting",
+            "https://docs.max.ai/gateway/health",
+            "https://docs.max.ai/gateway/troubleshooting",
           ].join("\n"),
           t("wizard.finalize.healthCheckHelp"),
         );
@@ -512,7 +512,7 @@ export async function finalizeSetupWizard(
         : readiness);
       if (gatewayProbe.ok && !opts.skipHealth) {
         try {
-          const healthConfig: AurotroneConfig =
+          const healthConfig: MaxConfig =
             settings.authMode === "token" && settings.gatewayToken
               ? {
                   ...nextConfig,
@@ -616,7 +616,7 @@ export async function finalizeSetupWizard(
                 : {}),
             },
           },
-          env: { ...process.env, AUROTRONE_GATEWAY_PORT: String(settings.port) },
+          env: { ...process.env, MAX_GATEWAY_PORT: String(settings.port) },
         });
         const document = await waitForControlUiDocument({
           url: target.documentUrl,
@@ -728,7 +728,7 @@ export async function finalizeSetupWizard(
               provider: terminalText`${modelAuthStatus.provider}`,
             }),
             t("wizard.finalize.noModelAuthNext", {
-              command: formatCliCommand("aurotrone configure --section model"),
+              command: formatCliCommand("max configure --section model"),
             }),
           ].join("\n"),
           t("wizard.finalize.noModelAuthTitle"),
@@ -743,15 +743,15 @@ export async function finalizeSetupWizard(
                 t("wizard.finalize.gatewayTokenShared"),
                 t("wizard.finalize.gatewayTokenStored"),
                 t("wizard.finalize.gatewayTokenView", {
-                  command: formatCliCommand("aurotrone gateway auth-token --show"),
+                  command: formatCliCommand("max gateway auth-token --show"),
                 }),
                 t("wizard.finalize.gatewayTokenGenerate", {
-                  command: formatCliCommand("aurotrone doctor --generate-gateway-token"),
+                  command: formatCliCommand("max doctor --generate-gateway-token"),
                 }),
               ]
             : []),
           t("wizard.finalize.dashboardOpenAnytime", {
-            command: formatCliCommand("aurotrone dashboard --no-open"),
+            command: formatCliCommand("max dashboard --no-open"),
           }),
         ].filter(Boolean);
         await prompter.note(
@@ -790,7 +790,7 @@ export async function finalizeSetupWizard(
         webSearchLines = [
           t("wizard.finalize.webSearchProviderUnavailable", { provider: label }),
           t("wizard.finalize.webSearchUnavailableAction"),
-          `  ${formatCliCommand("aurotrone configure --section web")}`,
+          `  ${formatCliCommand("max configure --section web")}`,
           "",
         ];
       } else if (webSearchEnabled !== false && entry.requiresCredential === false) {
@@ -810,17 +810,17 @@ export async function finalizeSetupWizard(
         webSearchLines = [
           t("wizard.finalize.webSearchNoKey", { provider: label }),
           t("wizard.finalize.webSearchNeedsKey"),
-          `  ${formatCliCommand("aurotrone configure --section web")}`,
+          `  ${formatCliCommand("max configure --section web")}`,
           "",
           t("wizard.finalize.webSearchGetKey", {
-            url: terminalText`${entry?.signupUrl ?? "https://docs.aurotrone.ai/tools/web"}`,
+            url: terminalText`${entry?.signupUrl ?? "https://docs.max.ai/tools/web"}`,
           }),
         ];
       } else {
         webSearchLines = [
           t("wizard.finalize.webSearchDisabled", { provider: label }),
           t("wizard.finalize.webSearchReenable", {
-            command: formatCliCommand("aurotrone configure --section web"),
+            command: formatCliCommand("max configure --section web"),
           }),
           "",
         ];
@@ -841,7 +841,7 @@ export async function finalizeSetupWizard(
       } else {
         webSearchLines = [
           t("wizard.finalize.webSearchSkipped"),
-          `  ${formatCliCommand("aurotrone configure --section web")}`,
+          `  ${formatCliCommand("max configure --section web")}`,
           "",
         ];
       }
@@ -874,7 +874,7 @@ export async function finalizeSetupWizard(
           }).summary
         : gatewayHealthCheckFailed
           ? t("wizard.finalize.outroHealthCheckFailed", {
-              command: formatCliCommand("aurotrone health"),
+              command: formatCliCommand("max health"),
             })
           : dashboardReady
             ? t("wizard.finalize.outroDashboardLink")
@@ -882,7 +882,7 @@ export async function finalizeSetupWizard(
               ? [
                   t("wizard.guided.complete"),
                   t("wizard.finalize.dashboardWhenReady", {
-                    command: formatCliCommand("aurotrone dashboard"),
+                    command: formatCliCommand("max dashboard"),
                   }),
                 ].join(" ")
               : t("wizard.guided.complete"),

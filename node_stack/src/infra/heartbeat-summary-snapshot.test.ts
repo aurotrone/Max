@@ -1,20 +1,20 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../cron/proactive-job.test-support.js";
 import { saveCronJobsStore } from "../cron/store.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   projectHeartbeatSummary,
   readHeartbeatSummaryForStatus,
   readHeartbeatSummarySnapshot,
 } from "./heartbeat-summary-snapshot.js";
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -23,18 +23,18 @@ const cfg: AurotroneConfig = {
 };
 
 it("keeps diagnostics available and reports paused cron when partition selection is unresolved", async () => {
-  await withAurotroneTestState({ label: "heartbeat-unresolved-partition" }, async (state) => {
+  await withMaxTestState({ label: "heartbeat-unresolved-partition" }, async (state) => {
     try {
       const storePath = state.path("old-state", "cron", "jobs.json");
       await saveProactiveJobsForTest(storePath, [createDefaultProactiveJob(cfg, "main", 1)]);
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'")
         .run();
       await closeStateDatabaseForTest();
 
       const summary = await readHeartbeatSummaryForStatus(() => readHeartbeatSummarySnapshot(cfg));
       expect(summary.jobs).toEqual([]);
-      expect(summary.selectionWarning).toContain("aurotrone doctor --fix");
+      expect(summary.selectionWarning).toContain("max doctor --fix");
       expect(summary.selectionWarning).toContain("Partition inventory:");
       expect(summary.selectionWarning).toContain(JSON.stringify(storePath));
       expect(projectHeartbeatSummary(undefined, summary.selectionWarning)).toMatchObject({
@@ -52,7 +52,7 @@ it("keeps diagnostics available and reports paused cron when partition selection
 });
 
 it("reads the selected partition and observes committed jobs and default selection changes", async () => {
-  await withAurotroneTestState({ label: "heartbeat-selected-partition" }, async (state) => {
+  await withMaxTestState({ label: "heartbeat-selected-partition" }, async (state) => {
     const selectedPath = state.statePath("selected", "jobs.json");
     const defaultPath = state.statePath("default", "jobs.json");
     const job = createDefaultProactiveJob(cfg, "main", 1);

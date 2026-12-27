@@ -32,7 +32,7 @@ const sentinel = {
   ppid: 10,
   cwd: "/smoke",
   argv: trace.cmd.slice(1),
-  ancestors: [{ pid: 10, cmdline: "bun\0aurotrone.mjs\0gateway\0run\0\0" }],
+  ancestors: [{ pid: 10, cmdline: "bun\0max.mjs\0gateway\0run\0\0" }],
 };
 const blocker = {
   id: "terminal-pty",
@@ -85,7 +85,7 @@ describe("Bun-only Node spawn ledger", () => {
       if (kind === "unexpected") {
         const report = markdown(result);
         expect(report).toContain(JSON.stringify(["node", ...sentinel.argv]));
-        expect(report).toContain('ancestor 10: "bun aurotrone.mjs gateway run"');
+        expect(report).toContain('ancestor 10: "bun max.mjs gateway run"');
         expect(report).toContain("spawnNodeTerminalPty");
         expect(markdown({ ...result, bunVersion: "1", bunRevision: "rev" })).toContain(
           "Bun 1 (rev)",
@@ -98,7 +98,7 @@ describe("Bun-only Node spawn ledger", () => {
     const steps = ["gateway", "node-host", "agent"].map((name, i) =>
       makeStep(name, i, 100 + i * 200),
     );
-    const argv = ["view", "aurotrone@latest"];
+    const argv = ["view", "max@latest"];
     const npm = {
       ...trace,
       cmd: ["npm", ...argv],
@@ -240,7 +240,7 @@ describe("Bun spawn trace preload", () => {
       runtime = { spawn, spawnSync: spawn };
       vi.stubGlobal("Bun", runtime);
     }
-    vi.stubEnv("AUROTRONE_BUN_ONLY_SPAWN_TRACE", tracePath);
+    vi.stubEnv("MAX_BUN_ONLY_SPAWN_TRACE", tracePath);
     vi.resetModules();
     await import("../../scripts/e2e/lib/bun-only-runtime/spawn-trace-preload.mjs");
     return { tracePath, runtime };

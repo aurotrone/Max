@@ -5,7 +5,7 @@ import {
 } from "../agents/admitted-run-context.js";
 import { resolveAgentWorkspaceDir, resolveSessionAgentIds } from "../agents/agent-scope.js";
 import { isAgentToolExecutionAvailable } from "../agents/agent-tool-availability.js";
-import { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import { applyToolAvailabilityDescriptions } from "../agents/agent-tools.deferred-followup.js";
 import { projectAgentToolsExecPolicy } from "../agents/agent-tools.execution-policy.js";
 import { filterToolsByMessageProvider } from "../agents/agent-tools.message-provider-policy.js";
@@ -27,13 +27,13 @@ import {
   filterLocalModelLeanTools,
   resolveLocalModelLeanPreserveToolNames,
 } from "../agents/local-model-lean.js";
-import { resolveCapturedAurotroneToolsFsPolicy } from "../agents/aurotrone-tools.fs-policy.js";
-import { createAurotroneToolsAsync } from "../agents/aurotrone-tools.js";
+import { resolveCapturedMaxToolsFsPolicy } from "../agents/max-tools.fs-policy.js";
+import { createMaxToolsAsync } from "../agents/max-tools.js";
 import {
   createSwarmCollectorWriteAuthority,
   resolveSwarmCollectorToolContext,
-} from "../agents/aurotrone-tools.swarm.js";
-import type { AurotroneSharedToolsOptions } from "../agents/aurotrone-tools.types.js";
+} from "../agents/max-tools.swarm.js";
+import type { MaxSharedToolsOptions } from "../agents/max-tools.types.js";
 import { resolveSandboxRuntimeStatusAsync } from "../agents/sandbox/runtime-status.js";
 import { isToolAllowed } from "../agents/sandbox/tool-policy.js";
 import type { SandboxContext } from "../agents/sandbox/types.js";
@@ -71,7 +71,7 @@ import {
 import type { SourceReplyDeliveryMode } from "../auto-reply/get-reply-options.types.js";
 import type { SessionEventSourcePolicy } from "../auto-reply/reply/session-event-contract.js";
 import type { ConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveEventSessionRoutingPolicy } from "../infra/event-session-routing.js";
 import { loadExecApprovalsReadOnlyAsync } from "../infra/exec-approvals-store.js";
 import { resolveExactExecModeFromPolicy } from "../infra/exec-approvals.js";
@@ -100,11 +100,11 @@ export async function resolveGatewayScopedTools(
     | "nativeCronCreatorToolAllowlist"
     | "cronCreatorCallerOrigin"
   > & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     preparedSessionWorkspaceDir?: string;
     messageActionTurnCapability?: string;
     memoryAudience?: MemoryAudience;
-    getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
+    getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"];
     authProfileStore?: AuthProfileStore;
     agentDir?: string;
     onYield?: (message: string, acknowledgment?: string) => Promise<void> | void;
@@ -132,7 +132,7 @@ export async function resolveGatewayScopedTools(
     includeNodeExecTool?: boolean;
     nodeExecAvailable?: (
       node?: string,
-      scope?: { config?: AurotroneConfig; agentId: string },
+      scope?: { config?: MaxConfig; agentId: string },
     ) => boolean;
     pairedNodeComputerUse?: import("../agents/computer-use-node-capabilities.js").PreparedPairedComputerUse;
     skillLibraryAuthoring?: SkillLibraryAuthoringCapability;
@@ -176,7 +176,7 @@ export async function resolveGatewayScopedTools(
       ? "message_tool_only"
       : undefined);
   const runtimeAlsoAllow = sourceReplyDeliveryMode === "message_tool_only" ? ["message"] : [];
-  const resolveConfiguredToolPolicy = (config: AurotroneConfig) =>
+  const resolveConfiguredToolPolicy = (config: MaxConfig) =>
     resolveEffectiveToolPolicy({
       config,
       sessionKey: runtimePolicySessionKey,
@@ -251,7 +251,7 @@ export async function resolveGatewayScopedTools(
       : undefined) ||
     params.workspaceDir?.trim() ||
     resolveAgentWorkspaceDir(params.cfg, sessionAgentId);
-  function resolveConfiguredToolPolicies(config: AurotroneConfig) {
+  function resolveConfiguredToolPolicies(config: MaxConfig) {
     const effective =
       config === params.cfg ? effectiveToolPolicy : resolveConfiguredToolPolicy(config);
     const metadata = loadManifestContractSnapshot({ config, workspaceDir });
@@ -368,9 +368,9 @@ export async function resolveGatewayScopedTools(
     model: { provider: params.modelProvider, id: params.modelId },
   });
   let messageToolAvailable = true;
-  const openAuroToolOptions: Parameters<typeof createAurotroneToolsAsync>[0] = {
+  const openAuroToolOptions: Parameters<typeof createMaxToolsAsync>[0] = {
     ...commonToolOptions(),
-    fsPolicy: resolveCapturedAurotroneToolsFsPolicy(
+    fsPolicy: resolveCapturedMaxToolsFsPolicy(
       {
         config: params.cfg,
         agentSessionKey: params.sessionKey,
@@ -474,7 +474,7 @@ export async function resolveGatewayScopedTools(
     inheritedToolPolicySource: requesterPolicies.inheritedToolPolicySource,
     delegatedToolPolicyUnavailable: Boolean(requesterPolicies.delegatedToolPolicy),
   };
-  const openAuroTools = await createAurotroneToolsAsync(openAuroToolOptions, { assertCurrent });
+  const openAuroTools = await createMaxToolsAsync(openAuroToolOptions, { assertCurrent });
   assertCurrent();
   const execDefaults =
     nodeExecSurface || mediatedToolNames.size > 0
@@ -521,15 +521,15 @@ export async function resolveGatewayScopedTools(
     ? resolveExecToolConfig({ cfg: params.cfg, agentId: policyAgentId })
     : undefined;
   async function createMediatedTools(
-    options: NonNullable<Parameters<typeof createAurotroneCodingToolsInternalAsync>[0]>,
+    options: NonNullable<Parameters<typeof createMaxCodingToolsInternalAsync>[0]>,
   ): Promise<AnyAgentTool[]> {
     if (!params.memoryImportRead || !sandbox || isToolAllowed(sandbox.tools, "read")) {
-      return await createAurotroneCodingToolsInternalAsync(options);
+      return await createMaxCodingToolsInternalAsync(options);
     }
     const otherNames = [...mediatedToolNames].filter((name) => name !== "read");
     const tools = otherNames.length
       ? (
-          await createAurotroneCodingToolsInternalAsync({
+          await createMaxCodingToolsInternalAsync({
             ...options,
             runtimeToolAllowlist: otherNames,
           })
@@ -542,11 +542,11 @@ export async function resolveGatewayScopedTools(
         includeBaseCodingTools: true,
         includeShellTools: false,
         includeChannelTools: false,
-        includeAurotroneTools: false,
+        includeMaxTools: false,
         includePluginTools: false,
       },
     };
-    const readTools = await createAurotroneCodingToolsInternalAsync({
+    const readTools = await createMaxCodingToolsInternalAsync({
       ...reader,
       conversationCapabilityProfile: await prepareConversationCapabilityProfile({
         ...reader,
@@ -611,7 +611,7 @@ export async function resolveGatewayScopedTools(
             includeBaseCodingTools: includeMediatedBaseCodingTools,
             includeShellTools: includeMediatedShellTools,
             includeChannelTools: false,
-            includeAurotroneTools: false,
+            includeMaxTools: false,
             includePluginTools: false,
           },
         })
@@ -671,7 +671,7 @@ export async function resolveGatewayScopedTools(
           },
           {
             description:
-              "Execute a shell command on a connected Aurotrone node. This tool is node-only; use the CLI native shell for Gateway-local commands when it is available. Commands run synchronously. The sole connected node that can execute commands is selected automatically; set node when several can.",
+              "Execute a shell command on a connected Max node. This tool is node-only; use the CLI native shell for Gateway-local commands when it is available. Commands run synchronously. The sole connected node that can execute commands is selected automatically; set node when several can.",
             displaySummary: "Run commands on a connected node",
             parameters: nodeExecSchema,
           },
@@ -699,7 +699,7 @@ export async function resolveGatewayScopedTools(
   });
   const toolLessTurn = Array.isArray(params.toolsAllow) && params.toolsAllow.length === 0;
   function filterGatewayToolPolicies(
-    config: AurotroneConfig,
+    config: MaxConfig,
     onFilter?: Parameters<typeof applyToolPolicyPipeline>[0]["onFilter"],
     scope: "turn" | "session" = "turn",
   ): AnyAgentTool[] {

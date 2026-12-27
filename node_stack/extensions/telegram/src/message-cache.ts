@@ -1,10 +1,10 @@
 import type { Message } from "grammy/types";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramPrimaryMedia } from "./bot/body-helpers.js";
 import type { TelegramThreadSpec } from "./bot/helpers.js";
 import {
@@ -114,7 +114,7 @@ type TelegramMessageCacheBucket = {
 
 const DEFAULT_MAX_MESSAGES = 5000;
 const PERSISTENT_BUCKET_KEY = `plugin-state:${TELEGRAM_MESSAGE_CACHE_PERSISTENT_NAMESPACE}`;
-const TELEGRAM_MESSAGE_CACHE_BUCKETS_KEY = Symbol.for("aurotrone.telegram.messageCacheBuckets");
+const TELEGRAM_MESSAGE_CACHE_BUCKETS_KEY = Symbol.for("max.telegram.messageCacheBuckets");
 
 type TelegramMessageCachePersistentStore = {
   register(key: string, value: PersistedTelegramMessageCacheValue): Promise<void>;

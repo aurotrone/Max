@@ -75,7 +75,7 @@ suite.define(() => {
             exact: true,
           });
           const prematurePending = await noMatch.count();
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(page, panel, [search], {
               animations: "disabled",
             });

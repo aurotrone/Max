@@ -14,16 +14,16 @@ export function formatInvalidConfigRepairHint(
     return "Resolve the read error shown above, then retry.";
   }
   if (snapshot.issues.some((issue) => issue.errorCode === "CONFIG_SOURCE_INVALID")) {
-    return `Edit the config file to correct the reported error, then rerun \`${formatCliCommand("aurotrone config validate")}\`. To try automatic recovery first, run \`${formatCliCommand("aurotrone doctor --fix")}\`.`;
+    return `Edit the config file to correct the reported error, then rerun \`${formatCliCommand("max config validate")}\`. To try automatic recovery first, run \`${formatCliCommand("max doctor --fix")}\`.`;
   }
   return isPluginPackagingRuntimeOutputInvalidConfigSnapshot(snapshot)
     ? formatPluginPackagingRuntimeOutputRecoveryHint()
-    : `Run \`${formatCliCommand("aurotrone doctor --fix")}\` ${doctorMessage}`;
+    : `Run \`${formatCliCommand("max doctor --fix")}\` ${doctorMessage}`;
 }
 
 export function formatInvalidConfigRecoveryHint(): string {
   return [
-    `Run "${formatCliCommand("aurotrone doctor --fix")}" to repair, then retry.`,
+    `Run "${formatCliCommand("max doctor --fix")}" to repair, then retry.`,
     "If startup is still blocked, inspect the adjacent .bak backup before restoring it manually.",
   ].join("\n");
 }

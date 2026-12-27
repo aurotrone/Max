@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
@@ -13,10 +13,10 @@ import type { CronService } from "../../cron/service.js";
 import { loadCronStore, saveCronStore } from "../../cron/store.js";
 import { cronStoreKey } from "../../cron/store/key.js";
 import type { CronRunHistoryWrite } from "../../cron/store/run-history.types.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import {
@@ -97,7 +97,7 @@ async function withCronHistory(
     scheduled?: boolean;
   } = {},
 ) {
-  await withAurotroneTestState(profileState, async (state) => {
+  await withMaxTestState(profileState, async (state) => {
     const agentId = options.agentId ?? "main";
     const cfg = {
       ...rolePolicyConfig(),
@@ -368,7 +368,7 @@ describe("cron.runs session visibility", () => {
             job.payload = { kind: "systemEvent", text: "visibility fixture" };
           }
           await saveCronStore(storePath, store);
-          runAurotroneStateWriteTransaction(({ db }) => {
+          runMaxStateWriteTransaction(({ db }) => {
             if (sqlOwner) {
               db.prepare(
                 "UPDATE cron_jobs SET agent_id = ? WHERE store_key = ? AND job_id = ?",

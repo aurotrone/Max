@@ -1,5 +1,5 @@
 // Runs this install's release launcher instead of this tree, once an update has converted the
-// install to releases. The update leaves `.aurotrone-launcher` (Git: `.git/aurotrone-launcher`)
+// install to releases. The update leaves `.max-launcher` (Git: `.git/max-launcher`)
 // beside this tree, naming the launcher. Service definitions, PATH shims and scripts written
 // before the conversion keep naming this tree and reach the current release through it.
 // A tree inside the releases directory never forwards (it is what the launcher starts).
@@ -8,7 +8,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const FORWARDED_ENV = "AUROTRONE_RELEASE_LAUNCHER_FORWARDED";
+const FORWARDED_ENV = "MAX_RELEASE_LAUNCHER_FORWARDED";
 
 function rootControlsLauncherPath(launcher) {
   if (!path.isAbsolute(launcher) || path.normalize(launcher) !== launcher) {
@@ -30,8 +30,8 @@ function rootControlsLauncherPath(launcher) {
 
 function readLauncher(root) {
   for (const marker of [
-    path.join(root, ".aurotrone-launcher"),
-    path.join(root, ".git", "aurotrone-launcher"),
+    path.join(root, ".max-launcher"),
+    path.join(root, ".git", "max-launcher"),
   ]) {
     try {
       const launcher = readFileSync(marker, "utf8").trim();
@@ -43,7 +43,7 @@ function readLauncher(root) {
             (canonical !== launcher && !rootControlsLauncherPath(canonical))
           ) {
             console.error(
-              `Aurotrone: Not forwarding to release launcher ${launcher}: root requires root-owned files and parent directories that are not group/other writable. Continuing with this installed package. Run as the service account with its existing state selectors, or have the deployment owner fix launcher ownership and permissions.`,
+              `Max: Not forwarding to release launcher ${launcher}: root requires root-owned files and parent directories that are not group/other writable. Continuing with this installed package. Run as the service account with its existing state selectors, or have the deployment owner fix launcher ownership and permissions.`,
             );
             return null;
           }

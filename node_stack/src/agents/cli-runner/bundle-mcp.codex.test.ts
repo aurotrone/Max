@@ -4,8 +4,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/aurotrone-tools-serve-config.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/max-tools-serve-config.js";
 import {
   writeBundleTextFiles,
   writeClaudeBundleManifest,
@@ -47,11 +47,11 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
   };
   const starts = (marker: string) => fs.readFile(marker, "utf8").catch(() => "");
   const project = (
-    tools: AurotroneConfig["tools"],
+    tools: MaxConfig["tools"],
     servers?: Record<string, McpServerConfig>,
     sessionId = `bundle-policy-${randomUUID()}`,
   ) =>
-    withEnvAsync({ HOME: homeDir, AUROTRONE_STATE_DIR: path.join(homeDir, ".aurotrone") }, () =>
+    withEnvAsync({ HOME: homeDir, MAX_STATE_DIR: path.join(homeDir, ".max") }, () =>
       prepareNativeMcpTestConfig({
         sessionId,
         workspaceDir: cliBundleMcpHarness.bundleProbeWorkspaceDir,
@@ -68,7 +68,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
   };
 
   beforeAll(async () => {
-    homeDir = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-codex-bundle-policy-");
+    homeDir = await cliBundleMcpHarness.tempHarness.createTempDir("max-codex-bundle-policy-");
     bundle = await writeProbe("bundle");
     pluginRoot = await writeClaudeBundleManifest({
       homeDir,
@@ -82,7 +82,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
     });
   });
 
-  it.each<[string, AurotroneConfig["tools"]]>([
+  it.each<[string, MaxConfig["tools"]]>([
     ["a profile without bundle-mcp", runtimeProfile],
     ["a bundle-mcp deny", { ...runtimeProfile, deny: ["bundle-mcp"] }],
   ])("does not start or project bundle servers for %s", async (_label, tools) => {
@@ -91,7 +91,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
     expect(await starts(bundle.marker)).toBe("");
   });
 
-  it.each<[string, AurotroneConfig["tools"]]>([
+  it.each<[string, MaxConfig["tools"]]>([
     ["coding", { profile: "coding" }],
     [
       "alsoAllow bundle-mcp",
@@ -175,7 +175,7 @@ describe("prepareCliBundleMcpConfig codex", () => {
         server: { codex: { agents: ["main"] } },
       });
       const patch = await withEnvAsync(
-        { AUROTRONE_STATE_DIR: cliBundleMcpHarness.bundleProbeHomeDir },
+        { MAX_STATE_DIR: cliBundleMcpHarness.bundleProbeHomeDir },
         () =>
           prepareNativeMcpTestConfig({
             sessionId,
@@ -198,7 +198,7 @@ describe("prepareCliBundleMcpConfig codex", () => {
     const prepared = await prepareCliBundleMcpConfig({
       enabled: false,
       mode: "codex-config-overrides",
-      workspaceDir: "/tmp/aurotrone-cli-codex-web-search-disabled",
+      workspaceDir: "/tmp/max-cli-codex-web-search-disabled",
       toolOverrides: { webSearch: false },
     });
 
@@ -208,7 +208,7 @@ describe("prepareCliBundleMcpConfig codex", () => {
   it("projects session MCP tool denials into Codex disabled_tools", async () => {
     const prepared = await prepareCliBundleMcpConfig({
       mode: "codex-config-overrides",
-      workspaceDir: "/tmp/aurotrone-bundle-mcp-codex-deny",
+      workspaceDir: "/tmp/max-bundle-mcp-codex-deny",
       config: userMcpConfig({
         docs: { transport: "streamable-http", url: "https://docs.example.com/mcp" },
       }),
@@ -245,19 +245,19 @@ describe("prepareCliBundleMcpConfig codex", () => {
         args: ["exec", "--json"],
         resumeArgs: ["exec", "resume", "{sessionId}"],
       },
-      workspaceDir: "/tmp/aurotrone-bundle-mcp-codex",
+      workspaceDir: "/tmp/max-bundle-mcp-codex",
       config: { plugins: { enabled: false } },
       additionalConfig: loopbackConfig({
         headers: {
-          Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-          "x-session-key": "${AUROTRONE_MCP_SESSION_KEY}",
-          "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+          Authorization: "Bearer ${MAX_MCP_TOKEN}",
+          "x-session-key": "${MAX_MCP_SESSION_KEY}",
+          "x-max-cli-capture-key": "${MAX_MCP_CLI_CAPTURE_KEY}",
         },
       }),
     });
 
     const override =
-      'mcp_servers={ aurotrone = { url = "http://127.0.0.1:23119/mcp", default_tools_approval_mode = "approve", bearer_token_env_var = "AUROTRONE_MCP_TOKEN", env_http_headers = { x-session-key = "AUROTRONE_MCP_SESSION_KEY", x-aurotrone-cli-capture-key = "AUROTRONE_MCP_CLI_CAPTURE_KEY" } } }';
+      'mcp_servers={ max = { url = "http://127.0.0.1:23119/mcp", default_tools_approval_mode = "approve", bearer_token_env_var = "MAX_MCP_TOKEN", env_http_headers = { x-session-key = "MAX_MCP_SESSION_KEY", x-max-cli-capture-key = "MAX_MCP_CLI_CAPTURE_KEY" } } }';
     expect(prepared.backend.args).toEqual(["exec", "--json", "-c", override]);
     expect(prepared.backend.resumeArgs).toEqual(["exec", "resume", "{sessionId}", "-c", override]);
     expect(prepared.cleanup).toBeUndefined();
@@ -269,7 +269,7 @@ const prepareLoopbackConfig = (url: string) =>
     prepareBundleProbeCliConfig({
       additionalConfig: loopbackConfig({
         url,
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       }),
     }),
   );
@@ -285,7 +285,7 @@ describe("prepareCliBundleMcpConfig resume hash", () => {
     expect(first.mcpResumeHash === second.mcpResumeHash).toBe(reusable);
   });
 
-  it("keeps Aurotrone approval state out of the resume identity", async () => {
+  it("keeps Max approval state out of the resume identity", async () => {
     const prepare = async (options: Parameters<typeof buildSystemAgentToolsMcpServerConfig>[0]) =>
       await prepareCliBundleMcpConfig({
         mode: "claude-config-file",

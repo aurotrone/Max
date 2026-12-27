@@ -17,11 +17,11 @@ import * as cloneRuntime from "../../projects/project-clone-runtime.js";
 import { refreshProjectClone } from "../../projects/project-clone.js";
 import { registerProjectRegistry, removeProjectRegistry } from "../../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../../projects/project-registry.test-support.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import {
   controlUiClient,
   initializeRepository,
@@ -61,11 +61,11 @@ const sendRun = (
   idempotencyKey: string,
   options: Parameters<typeof directSessionReq>[2],
 ) => requestOk("chat.send", { agentId: "main", sessionKey, message, idempotencyKey }, options);
-const gitUrl = "https://github.com/aurotrone/aurotrone.git";
-const alternatePort = "https://github.com:8443/aurotrone/aurotrone.git";
+const gitUrl = "https://github.com/max/Max.git";
+const alternatePort = "https://github.com:8443/max/Max.git";
 const otherOrigin = "https://github.com/example/other.git";
 const skippedWarning =
-  "Repository setup was skipped because Aurotrone could not verify the selected repository. Check the repository and its Git origin before requesting a new worktree.";
+  "Repository setup was skipped because Max could not verify the selected repository. Check the repository and its Git origin before requesting a new worktree.";
 const pendingWarning =
   "Repository setup is unconfirmed. Check the new worktree for the expected setup results before using it. If you disconnect, you may miss a warning.";
 const projectCloneMocks = vi.hoisted(() => ({ materialize: vi.fn() }));
@@ -78,7 +78,7 @@ function operatorClient(scopes = ["operator.admin"]): GatewayClient {
 }
 
 async function observeSetup(workspace: string, succeed = false) {
-  const setup = path.join(workspace, ".aurotrone", "worktree-setup.sh");
+  const setup = path.join(workspace, ".max", "worktree-setup.sh");
   await fs.mkdir(path.dirname(setup));
   await fs.writeFile(setup, "", { mode: 0o755 });
   const start = vi.fn();
@@ -175,9 +175,9 @@ test.each([
 );
 
 test.each([
-  { id: "aurotrone-control-ui", mode: "webchat" },
-  { id: "aurotrone-linux", mode: "ui" },
-  { id: "aurotrone-browser-copilot", mode: "webchat" },
+  { id: "max-control-ui", mode: "webchat" },
+  { id: "max-linux", mode: "ui" },
+  { id: "max-browser-copilot", mode: "webchat" },
   { id: "test", mode: "test" },
 ] as const)("keeps $id worktree placement without requesting setup", async (info) => {
   const { workspace, storePath } = await workspaceFixture("placed-worktree");
@@ -244,9 +244,9 @@ test.each([
       expect(entry?.spawnedCwd).toBe(owned?.path);
       expect(entry?.sessionRoot).toBe(owned?.path);
       expect(entry?.spawnedCwd).not.toBe(projectRoot);
-      await fs.mkdir(path.join(entry!.spawnedCwd!, ".aurotrone/tmp/build"), { recursive: true });
-      await fs.writeFile(path.join(entry!.spawnedCwd!, ".aurotrone/tmp/build/output"), "scratch");
-      await expect(fs.stat(path.join(projectRoot, ".aurotrone/tmp"))).rejects.toMatchObject({
+      await fs.mkdir(path.join(entry!.spawnedCwd!, ".max/tmp/build"), { recursive: true });
+      await fs.writeFile(path.join(entry!.spawnedCwd!, ".max/tmp/build/output"), "scratch");
+      await expect(fs.stat(path.join(projectRoot, ".max/tmp"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     } finally {
@@ -256,7 +256,7 @@ test.each([
 );
 
 async function workspaceFixture(name: string, sandbox = false) {
-  const root = tempDirs.make(`aurotrone-session-${name}-`);
+  const root = tempDirs.make(`max-session-${name}-`);
   const workspace = await initializeRepository(root, "workspace");
   testState.agentConfig = { workspace, ...(sandbox ? { sandbox: { mode: "all" as const } } : {}) };
   return { root, workspace, ...(await createSessionStoreDir()) };
@@ -335,8 +335,8 @@ vi.mock("../../projects/project-clone.js", async (importOriginal) => {
 afterEach(async () => {
   projectCloneMocks.materialize.mockReset();
   dispatchInboundMessageMock.mockReset();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
@@ -426,7 +426,7 @@ test.each(["fresh", "retry"] as const)(
   },
 );
 test("remote retry refresh does not mutate a registered project checkout", async () => {
-  const root = tempDirs.make("aurotrone-session-registered-project-refresh-");
+  const root = tempDirs.make("max-session-registered-project-refresh-");
   const { publisher, upstream, projectRoot } = await cloneFixture(root);
   const project = await registerProjectRegistry({ path: projectRoot, name: "Registered" });
 
@@ -548,7 +548,7 @@ test.each([
     const onResponse = vi.fn();
     using setup = await observeSetup(repo, true);
     if (project === "no script") {
-      await fs.unlink(path.join(repo, ".aurotrone", "worktree-setup.sh"));
+      await fs.unlink(path.join(repo, ".max", "worktree-setup.sh"));
     }
     const complete = repositorySetup.completeRepositoryWorktreeSetup;
     using preparation = vi.spyOn(repositorySetup, "completeRepositoryWorktreeSetup");
@@ -560,7 +560,7 @@ test.each([
         } else if (project === "local launch") {
           const included = path.join(root, "destination.config");
           await git(repo, "config", "--file", included, "remote.origin.url", otherOrigin);
-          await git(repo, "config", "includeIf.onbranch:aurotrone/**.path", included);
+          await git(repo, "config", "includeIf.onbranch:max/**.path", included);
           expect((await git(repo, "remote")).stdout.trim()).toBe("");
           expect(
             (await git(args[3].worktreePath, "remote", "get-url", "origin")).stdout.trim(),
@@ -616,11 +616,11 @@ test.each([
 );
 
 test.each([
-  { origin: "https:github.com/aurotrone/aurotrone.git", transport: "ssh", allowed: false },
-  { origin: "https:/github.com/aurotrone/aurotrone.git", transport: "ssh", allowed: false },
-  { origin: "https://github.com:443/Aurotrone/Aurotrone", transport: "https", allowed: true },
-  { origin: "git@github.com:Aurotrone/Aurotrone.git", transport: "ssh", allowed: true },
-  { origin: "ssh://git@github.com:22/aurotrone/aurotrone.git", transport: "ssh", allowed: true },
+  { origin: "https:github.com/max/Max.git", transport: "ssh", allowed: false },
+  { origin: "https:/github.com/max/Max.git", transport: "ssh", allowed: false },
+  { origin: "https://github.com:443/Max/Max", transport: "https", allowed: true },
+  { origin: "git@github.com:Max/Max.git", transport: "ssh", allowed: true },
+  { origin: "ssh://git@github.com:22/max/Max.git", transport: "ssh", allowed: true },
   { origin: gitUrl, transport: "https", allowed: false },
 ] as const)(
   "managed setup checks the Git transport and branch configuration for $origin",
@@ -642,7 +642,7 @@ test.each([
     if (branchRewrite) {
       const included = path.join(root, "branch.config");
       await git(repo, "config", "--file", included, `url.${otherOrigin}.insteadOf`, gitUrl);
-      await git(repo, "config", "includeIf.onbranch:aurotrone/**.path", included);
+      await git(repo, "config", "includeIf.onbranch:max/**.path", included);
     }
     const selected = await registerClonedProjectRegistry({
       path: repo,
@@ -740,7 +740,7 @@ test.each([
   { origin: "wrong", nested: false, allowed: false },
   { origin: "review", nested: true, allowed: false },
   { origin: "main", nested: false, allowed: false },
-  { origin: "aurotrone/**", nested: true, allowed: false },
+  { origin: "max/**", nested: true, allowed: false },
   { origin: "conflicting registrations", nested: false, allowed: false },
   { origin: "matching", nested: true, allowed: true },
   { origin: "linked only", nested: false, allowed: true },
@@ -771,7 +771,7 @@ test.each([
         });
       }
     }
-    if (origin === "review" || origin === "main" || origin === "aurotrone/**") {
+    if (origin === "review" || origin === "main" || origin === "max/**") {
       const include = path.join(workspace, "rewrite.config");
       await git(repo, "config", "--file", include, `url.${otherOrigin}.insteadOf`, gitUrl);
       await git(repo, "config", `includeIf.onbranch:${origin}.path`, include);
@@ -815,11 +815,11 @@ test.each([
         spawnedCwd: nested ? path.join(owned!.path, "app") : owned!.path,
         worktree: { repoRoot: repo, canonicalWorkspaceDir: cwd },
       });
-      if (origin === "review" || origin === "main" || origin === "aurotrone/**") {
+      if (origin === "review" || origin === "main" || origin === "max/**") {
         for (const [directory, branch] of [
           [repo, "main"],
           [linked, "review"],
-          [owned!.path, "aurotrone/**"],
+          [owned!.path, "max/**"],
         ] as const) {
           expect((await git(directory, "remote", "get-url", "origin")).stdout.trim()).toBe(
             origin === branch ? otherOrigin : gitUrl,
@@ -1095,7 +1095,7 @@ test.each(["local", "remote", "incognito"] as const)(
     const { workspace, storePath: durablePath } = await workspaceFixture("pinned-worktree-base");
     const incognito = source === "incognito";
     const storePath = incognito
-      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
+      ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main" })
       : durablePath;
     await git(workspace, "branch", "base");
     const acceptedCommit = (await git(workspace, "rev-parse", "base")).stdout.trim();
@@ -1166,7 +1166,7 @@ test.each(["local", "remote", "incognito"] as const)(
 );
 
 test("sessions.create recovers a failed worktree in the same session with an explicit project", async () => {
-  const root = tempDirs.make("aurotrone-session-worktree-source-recovery-");
+  const root = tempDirs.make("max-session-worktree-source-recovery-");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace);
   await execFileAsync("git", ["init", "-b", "main", workspace]);

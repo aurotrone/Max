@@ -12,10 +12,10 @@ const suite = createControlUiE2eSuite({
   name: "Control UI memory engine settings mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
-const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let uiProofArtifactDir: string;
 beforeEach(() => {
   if (captureUiProofEnabled) {
@@ -84,7 +84,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/memory/settings");
         await gateway.waitForRequest("plugins.list");
-        const surface = page.locator("aurotrone-memory-settings");
+        const surface = page.locator("max-memory-settings");
         await surface.getByText("memory-lancedb", { exact: true }).waitFor();
         const advice = surface.getByText("Reconnect to change the memory engine.", { exact: true });
         const prematureAdvice = await advice.count();
@@ -208,7 +208,7 @@ suite.define(() => {
         .poll(async () =>
           (await engineGroup.locator("option").allTextContents()).map((label) => label.trim()),
         )
-        .toEqual(["Aurotrone Memory", "Memory LanceDB", "Off"]);
+        .toEqual(["Max Memory", "Memory LanceDB", "Off"]);
 
       await gateway.deferNext("config.set");
       await gateway.deferNext("plugins.setEnabled");
@@ -249,7 +249,7 @@ suite.define(() => {
           .first()
           .screenshot({
             animations: "disabled",
-            path: path.join(uiProofArtifactDir, "01-aurotrone-memory-selected.png"),
+            path: path.join(uiProofArtifactDir, "01-max-memory-selected.png"),
           });
       }
     });
@@ -319,7 +319,7 @@ suite.define(() => {
       expect(pageErrors).toEqual([]);
 
       if (captureUiProofEnabled) {
-        await page.locator("aurotrone-memory-settings").screenshot({
+        await page.locator("max-memory-settings").screenshot({
           animations: "disabled",
           path: path.join(uiProofArtifactDir, "03-addon-committed-refresh-warning.png"),
         });
@@ -349,7 +349,7 @@ suite.define(() => {
         .poll(async () =>
           (await engineGroup.locator("option").allTextContents()).map((label) => label.trim()),
         )
-        .toEqual(["Aurotrone Memory (Unavailable)", "Memory LanceDB", "Off"]);
+        .toEqual(["Max Memory (Unavailable)", "Memory LanceDB", "Off"]);
       await expect.poll(() => engineGroup.inputValue()).toBe("memory-core");
 
       if (captureUiProofEnabled) {

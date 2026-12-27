@@ -1,5 +1,5 @@
-import { truncateExecApprovalCommand } from "aurotrone/plugin-sdk/approval-reply-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { truncateExecApprovalCommand } from "max/plugin-sdk/approval-reply-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 export const GOOGLECHAT_APPROVAL_COMMAND_LIMIT = 1800;
 const MAX_TEXT_PARAGRAPH_CHARS = 1800;

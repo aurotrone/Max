@@ -14,7 +14,7 @@ import {
   isCompletionCheckRequest,
   writeOpenAiResponsesText,
 } from "../helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it(
   "runs a Gateway turn in a project workspace after a one-shot --local turn",
@@ -42,14 +42,14 @@ it(
       toolProfile: "minimal",
     });
     delete config.agents!.defaults!.skipBootstrap;
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "agent-route-parity",
       config,
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         NO_PROXY: "127.0.0.1,localhost",
         no_proxy: "127.0.0.1,localhost",
       },
@@ -120,14 +120,14 @@ it(
       toolProfile: "minimal",
     });
     config.agents!.defaults!.timeoutSeconds = 2;
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "agent-route-deadline",
       config,
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         NO_PROXY: "127.0.0.1,localhost",
         no_proxy: "127.0.0.1,localhost",
       },
@@ -141,12 +141,12 @@ it(
       expect(local.stdout).not.toContain("ROUTE_DEADLINE_LATE_REPLY");
 
       await instance.startGateway();
-      const clientConfigPath = instance.state.statePath("client-aurotrone.json");
+      const clientConfigPath = instance.state.statePath("client-max.json");
       const { gateway: gatewayConfig } = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await fs.writeFile(clientConfigPath, JSON.stringify({ gateway: gatewayConfig }));
       const gateway = await runCliProcessChild({
         nodeArgs: [...(await instance.entrypoint()), ...turn],
-        env: { ...instance.env, AUROTRONE_CONFIG_PATH: clientConfigPath },
+        env: { ...instance.env, MAX_CONFIG_PATH: clientConfigPath },
         timeoutMs: 60_000,
       });
       expect(gateway.stdout + gateway.stderr).toContain(timedOut);
@@ -213,14 +213,14 @@ async function runYieldedTurnOnBothRoutes(resumed: "answer" | "error") {
     toolProfile: "full",
   });
   config.tools = { ...config.tools, allow: ["sessions_spawn", "sessions_yield"] };
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: `agent-route-yield-${resumed}`,
     config,
     entrypoint: ["dist/index.js"],
     env: {
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       NO_PROXY: "127.0.0.1,localhost",
       no_proxy: "127.0.0.1,localhost",
     },

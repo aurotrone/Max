@@ -9,8 +9,8 @@ import {
   withSessionTranscriptWriteLock,
   type SessionTranscriptWriteLockContext,
 } from "../../plugin-sdk/session-transcript-runtime.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import {
   persistSessionTranscriptTurn,
@@ -52,14 +52,14 @@ describe("selected transcript turn cold restoration", () => {
     for (const databasePath of databasePaths.splice(0)) {
       await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: databasePath });
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
   });
 
   async function createFixture() {
-    const root = tempDirs.make("aurotrone-cold-turn-");
-    const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const root = tempDirs.make("max-cold-turn-");
+    const storePath = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
     databasePaths.push(storePath);
     setRuntimeConfigSnapshot({ session: { store: storePath } });
     const fixture = await createSessionColdStorageFixture(storePath, "global");

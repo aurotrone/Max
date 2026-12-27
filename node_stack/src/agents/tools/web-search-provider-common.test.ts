@@ -166,7 +166,7 @@ describe("pinned trusted-host web provider endpoints", () => {
           apiKey: "s7Key",
           body: { query: "test" },
           errorLabel: "Search",
-          extraHeaders: { "X-Client-Source": "aurotrone" },
+          extraHeaders: { "X-Client-Source": "max" },
         };
         const parse = (response: Response) => response.json();
 
@@ -182,7 +182,7 @@ describe("pinned trusted-host web provider endpoints", () => {
           accept: "application/json",
           authorization: "Bearer s7Key",
           "content-type": "application/json",
-          "x-client-source": "aurotrone",
+          "x-client-source": "max",
         });
         expect(requests[0]?.body).toBe('{"query":"test"}');
       },

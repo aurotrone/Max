@@ -12,7 +12,7 @@ export function buildDeprecatedPluginSdkSubpaths() {
     listPluginCompatRecords().flatMap((record) =>
       record.status === "deprecated" || record.status === "removal-pending"
         ? record.surfaces
-            .filter((surface) => /^aurotrone\/plugin-sdk\/[a-z0-9-]+$/u.test(surface))
+            .filter((surface) => /^max\/plugin-sdk\/[a-z0-9-]+$/u.test(surface))
             .map((surface) => [surface, record] as const)
         : [],
     ),
@@ -21,6 +21,6 @@ export function buildDeprecatedPluginSdkSubpaths() {
 
 export function normalizePluginSdkSpecifier(specifier: string) {
   return specifier
-    .replace(/^@aurotrone\/plugin-sdk\//u, "aurotrone/plugin-sdk/")
+    .replace(/^@max\/plugin-sdk\//u, "max/plugin-sdk/")
     .replace(/\.js$/u, "");
 }

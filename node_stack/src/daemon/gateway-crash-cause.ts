@@ -1,5 +1,5 @@
 import { constants } from "node:os";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import type { GatewayCrashEvidence, GatewayCrashRecord } from "../infra/gateway-crash.js";
 import { execFileUtf8 } from "./exec-file.js";
 
@@ -109,7 +109,7 @@ export async function readGatewayCrashCause(
   if (supervisor?.kind === "launchd" && supervisor.name) {
     const { readLaunchAgentRuntime, probeLaunchAgentState } = await import("./launchd-runtime.js");
     let runtime = await readLaunchAgentRuntime(
-      { ...env, AUROTRONE_LAUNCHD_LABEL: supervisor.name },
+      { ...env, MAX_LAUNCHD_LABEL: supervisor.name },
       { timeoutMs: INSPECTION_TIMEOUT_MS },
     );
     const systemTarget = runtime.systemLaunchDaemon?.serviceTarget;

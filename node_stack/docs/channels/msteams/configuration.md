@@ -65,7 +65,7 @@ defaults; account settings override them.
 
 ## Environment variables
 
-These auth-related config keys can be set via environment variables instead of `aurotrone.json` for the default account only. Named accounts must define their bot identity in config (other keys, such as `groupPolicy` or `historyLimit`, are config-only):
+These auth-related config keys can be set via environment variables instead of `max.json` for the default account only. Named accounts must define their bot identity in config (other keys, such as `groupPolicy` or `historyLimit`, are config-only):
 
 | Env var                              | Config key                | Notes                               |
 | ------------------------------------ | ------------------------- | ----------------------------------- |
@@ -81,7 +81,7 @@ These auth-related config keys can be set via environment variables instead of `
 ## History context
 
 If someone corrects a text message in a group chat or channel while a question is waiting,
-Aurotrone can use the correction in the history selected for that question. The edit must
+Max can use the correction in the history selected for that question. The edit must
 reach the running bot before it submits the question. An edit alone never starts a reply.
 This covers individual messages already in history, excluding combined posts and attachments.
 
@@ -126,7 +126,7 @@ Key settings (see [/gateway/configuration](/gateway/configuration) for shared ch
 - `channels.msteams.teams.<teamId>.channels.<conversationId>.requireMentionInBotThreads`: per-channel bot-thread override.
 - `channels.msteams.teams.<teamId>.channels.<conversationId>.tools`: per-channel tool policy overrides (`allow`/`deny`/`alsoAllow`).
 - `channels.msteams.teams.<teamId>.channels.<conversationId>.toolsBySender`: per-channel per-sender tool policy overrides (`"*"` wildcard supported).
-- `toolsBySender` keys use explicit prefixes: `channel:`, `id:`, `e164:`, `username:`, `name:`. Run `aurotrone doctor --fix` to migrate retired unprefixed keys to `id:` entries.
+- `toolsBySender` keys use explicit prefixes: `channel:`, `id:`, `e164:`, `username:`, `name:`. Run `max doctor --fix` to migrate retired unprefixed keys to `id:` entries.
 - `channels.msteams.authType`: authentication type - `"secret"` (default) or `"federated"`.
 - `channels.msteams.certificatePath`: path to PEM certificate file (federated + certificate auth).
 - `channels.msteams.certificateThumbprint`: certificate thumbprint; accepted, not required for auth.
@@ -142,7 +142,7 @@ Key settings (see [/gateway/configuration](/gateway/configuration) for shared ch
 
 Public cloud is the default; normal public-cloud bots need neither `cloud` nor `serviceUrl`. Inbound replies use the incoming turn context. Proactive operations (sends, edits, deletes, cards, polls, file-consent messages, and queued long-running replies) use the stored conversation reference `serviceUrl`, which must match the configured boundary. The public cloud accepts only the public Teams Connector host `https://smba.trafficmanager.net/`.
 
-| Teams environment | Aurotrone config                                             | Proactive `serviceUrl`                             |
+| Teams environment | Max config                                             | Proactive `serviceUrl`                             |
 | ----------------- | ----------------------------------------------------------- | -------------------------------------------------- |
 | Public            | no cloud/serviceUrl config needed                           | `https://smba.trafficmanager.net/teams`            |
 | GCC               | set `serviceUrl`; no separate Teams SDK cloud preset exists | `https://smba.infra.gcc.teams.microsoft.com/teams` |
@@ -185,7 +185,7 @@ forward into the same Gateway route and JWT validation.
 
 The deprecated TypeScript `webhook.port` input remains source-compatible until
 the next Plugin SDK major. Runtime config uses `legacyWebhook`; run
-`aurotrone doctor --fix` to migrate the old key.
+`max doctor --fix` to migrate the old key.
 
 After confirming a delivery through the Gateway port, remove the
 `channels.msteams.legacyWebhook` pin and any old firewall or Compose port mapping.

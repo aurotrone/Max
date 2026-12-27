@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/signal",
+  "name": "@max/signal",
   "version": "2026.12.15",
-  "description": "Aurotrone Signal channel plugin",
+  "description": "Max Signal channel plugin",
   "type": "module",
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -89,8 +89,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/signal",
-      "npmSpec": "@aurotrone/signal",
+      "aurohubSpec": "aurohub:@max/signal",
+      "npmSpec": "@max/signal",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.9",
       "allowInvalidConfigRecovery": true
@@ -99,7 +99,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {
@@ -109,6 +109,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   }
 }

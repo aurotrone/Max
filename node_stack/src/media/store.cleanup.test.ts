@@ -10,12 +10,12 @@ import {
 } from "../gateway/managed-image-record-store.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../test-utils/temp-home.js";
 import { markTrustedGeneratedHtmlPath } from "./web-media.js";
@@ -26,29 +26,29 @@ describe("cleanOldMedia managed-subtree retention", () => {
   let owner: ReturnType<typeof acquireGatewayStateOwner>;
 
   beforeAll(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-test-home-");
+    tempHome = await createTempHomeEnv("max-test-home-");
     store = await import("./store.js");
-    const { path: databasePath } = openAurotroneStateDatabase();
+    const { path: databasePath } = openMaxStateDatabase();
     owner = acquireGatewayStateOwner({
       databasePath,
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
-        configPath: path.join(tempHome.home, ".aurotrone", "aurotrone.json"),
+        configPath: path.join(tempHome.home, ".max", "max.json"),
         role: "gateway",
       },
     });
   });
 
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     owner.release();
     await tempHome.restore();
   });
 
   it("cannot delete managed history media or lift the legacy migration barrier", async () => {
-    const stateDir = path.join(tempHome.home, ".aurotrone");
+    const stateDir = path.join(tempHome.home, ".max");
     const mediaDir = await store.ensureMediaDir();
     const inbound = await store.saveMediaBuffer(Buffer.from("inbound"), "image/png");
     const historyOriginal = await store.saveMediaBuffer(
@@ -165,10 +165,10 @@ describe("cleanOldMedia managed-subtree retention", () => {
       size: staleManagedOutgoing.size,
     });
 
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     const marker = executeSqliteQueryTakeFirstSync(
       db,
-      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "outbound_media_provenance">>(db)
+      getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "outbound_media_provenance">>(db)
         .selectFrom("outbound_media_provenance")
         .select("realpath")
         .where("realpath", "=", staleOutbound.path),

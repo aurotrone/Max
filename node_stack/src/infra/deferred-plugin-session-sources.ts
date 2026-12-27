@@ -9,8 +9,8 @@ import {
   type LegacySessionStoreTarget,
 } from "../config/sessions/legacy-store-inspection.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { sha256Hex } from "./crypto-digest.js";
 import type { DeferredPluginMigration } from "./deferred-plugin-migrations.js";
 import {
@@ -71,7 +71,7 @@ export function deferredPluginSessionStoreIds(params: {
 }
 
 export function preserveDeferredPluginSessionSource(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   target: LegacySessionStoreTarget;
   pending: readonly DeferredPluginMigration[];
@@ -195,7 +195,7 @@ function assertVerifiedSessionSources(
         continue;
       }
       throw new Error(
-        `Retained session migration source changed: ${source.path}. Preserve the current file and its ${source.path}.bak-<pid>-<timestamp> siblings, restore the verified original at ${source.path}, then run aurotrone doctor --session-sqlite recover --session-sqlite-all-agents against the same state directory. Canonical SQLite sessions were not replayed.`,
+        `Retained session migration source changed: ${source.path}. Preserve the current file and its ${source.path}.bak-<pid>-<timestamp> siblings, restore the verified original at ${source.path}, then run max doctor --session-sqlite recover --session-sqlite-all-agents against the same state directory. Canonical SQLite sessions were not replayed.`,
       );
     }
     verifiedPaths.set(source.path, verifiedPath);
@@ -215,7 +215,7 @@ function assertVerifiedSessionSources(
   }
   if (!index || !sourcePath) {
     throw new Error(
-      `Session source changed in ${path.dirname(params.target.storePath)}: the current index has no verified import receipt. Run ${formatCliCommand("aurotrone doctor --fix --non-interactive --yes", params.env)} against the same state/config to preserve and reverify it.`,
+      `Session source changed in ${path.dirname(params.target.storePath)}: the current index has no verified import receipt. Run ${formatCliCommand("max doctor --fix --non-interactive --yes", params.env)} against the same state/config to preserve and reverify it.`,
     );
   }
   const issues: Array<{ code: string; message: string }> = [];
@@ -227,7 +227,7 @@ function assertVerifiedSessionSources(
     sha256Hex(source.bytes) !== index.identity.sha256
   ) {
     throw new Error(
-      `Retained session migration source changed in ${path.dirname(params.target.storePath)}: ${params.target.storePath}. Run ${formatCliCommand("aurotrone doctor --fix --non-interactive --yes", params.env)} against the same state/config to preserve and reverify it.`,
+      `Retained session migration source changed in ${path.dirname(params.target.storePath)}: ${params.target.storePath}. Run ${formatCliCommand("max doctor --fix --non-interactive --yes", params.env)} against the same state/config to preserve and reverify it.`,
     );
   }
   for (const { entry, sessionKey } of source.entries) {
@@ -257,7 +257,7 @@ function assertVerifiedSessionSources(
           continue;
         }
         throw new Error(
-          `Retained session migration source changed: ${candidate}. A previously unimported transcript appeared; run aurotrone doctor --fix to preserve it in the migration archive.`,
+          `Retained session migration source changed: ${candidate}. A previously unimported transcript appeared; run max doctor --fix to preserve it in the migration archive.`,
         );
       }
     }
@@ -280,7 +280,7 @@ export function readDeferredPluginSessionImport(
   const binding = parseSessionImportReceipt(params, receipt);
   if (binding.stale) {
     recordStartupMigrationWarnings([
-      "Retained session import receipt belongs to a different database; sources remain protected. Run aurotrone doctor --fix to recover retained history against the live database.",
+      "Retained session import receipt belongs to a different database; sources remain protected. Run max doctor --fix to recover retained history against the live database.",
     ]);
     return undefined;
   }
@@ -391,7 +391,7 @@ export function prepareDeferredPluginSessionImportReader(
     }
     if (binding.currentDatabaseIdentity !== databaseIdentity(target.sqlitePath)) {
       throw new Error(
-        `The verified session import database changed for ${path.dirname(target.storePath)}; retained source was not replayed. Run ${formatCliCommand("aurotrone doctor --session-sqlite recover --session-sqlite-all-agents", params.env)} against the same state/config.`,
+        `The verified session import database changed for ${path.dirname(target.storePath)}; retained source was not replayed. Run ${formatCliCommand("max doctor --session-sqlite recover --session-sqlite-all-agents", params.env)} against the same state/config.`,
       );
     }
     return binding.stale ? { kind: "stale" } : { kind: "canonical", target };
@@ -413,12 +413,12 @@ export function recordDeferredPluginSessionImport(
   const index = params.sources.find(
     (source) => source.path === path.resolve(params.target.storePath),
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       assertVerifiedSessionSources(params, report);
       if (report.databaseIdentity !== databaseIdentity(params.sqlitePath)) {
         throw new Error(
-          `Session import database changed for ${path.dirname(params.target.storePath)} before its receipt was recorded. Run ${formatCliCommand("aurotrone doctor --fix --non-interactive --yes", params.env)} against the same state/config to retry.`,
+          `Session import database changed for ${path.dirname(params.target.storePath)} before its receipt was recorded. Run ${formatCliCommand("max doctor --fix --non-interactive --yes", params.env)} against the same state/config to retry.`,
         );
       }
       const key = resolveDeferredPluginSessionSourceKey({

@@ -229,7 +229,7 @@ export type StopReason = "stop" | "length" | "toolUse" | "error" | "aborted";
 
 export const PROVIDER_POST_DISPATCH_AMBIGUITY_ERROR_CODE = "PROVIDER_POST_DISPATCH_AMBIGUITY";
 export const PROVIDER_FAILURE_WITH_OUTPUT_ERROR_CODE = "PROVIDER_FAILURE_WITH_OUTPUT";
-export const REPETITIVE_OUTPUT_ERROR_CODE = "aurotrone_repetitive_output";
+export const REPETITIVE_OUTPUT_ERROR_CODE = "max_repetitive_output";
 export const DEGENERATE_OUTPUT_ERROR_CODE = "degenerate_output";
 export const MALFORMED_TOOL_CALL_ARGUMENTS_ERROR_CODE = "malformed_tool_call_arguments";
 export const OVERSIZED_TOOL_CALL_ARGUMENTS_ERROR_CODE = "oversized_tool_call_arguments";
@@ -260,11 +260,11 @@ export interface UserMessage {
   cacheCheckpoint?: false;
 }
 
-export const RUNTIME_CONTEXT_CUSTOM_TYPE = "aurotrone.runtime-context";
-export const RUNTIME_CONTEXT_BEGIN_MARKER = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>";
-export const RUNTIME_CONTEXT_END_MARKER = "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
-export const RUNTIME_CONTEXT_HEADER = "Aurotrone runtime context:";
-export const RUNTIME_CONTEXT_FOOTER = "End Aurotrone runtime context.";
+export const RUNTIME_CONTEXT_CUSTOM_TYPE = "max.runtime-context";
+export const RUNTIME_CONTEXT_BEGIN_MARKER = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>";
+export const RUNTIME_CONTEXT_END_MARKER = "<<<END_MAX_INTERNAL_CONTEXT>>>";
+export const RUNTIME_CONTEXT_HEADER = "Max runtime context:";
+export const RUNTIME_CONTEXT_FOOTER = "End Max runtime context.";
 const ESCAPED_RUNTIME_CONTEXT_FOOTER = "[[RUNTIME_CONTEXT_FOOTER_ESCAPED]]";
 
 export function hasLegacyRuntimeContextEnvelope(content: string): boolean {
@@ -376,7 +376,7 @@ export type AssistantDeliveryTtsFacts = {
 export interface AssistantMessage {
   role: "assistant";
   content: (TextContent | ThinkingContent | ToolCall)[];
-  aurotroneDelivery?: {
+  maxDelivery?: {
     audioAsVoice?: true;
     mediaUrls?: string[];
     replyToCurrent?: true;
@@ -637,7 +637,7 @@ export type ValidateToolArgumentsFn = (tool: Tool, toolCall: ToolCall) => unknow
 
 export type RuntimeContextDataRange = { start: number; end: number };
 
-const dataRanges = Symbol("aurotrone.runtimeContextDataRanges");
+const dataRanges = Symbol("max.runtimeContextDataRanges");
 type RuntimeContextDataCarrier = {
   content: unknown;
   [dataRanges]?: { text: string; ranges: readonly RuntimeContextDataRange[] };

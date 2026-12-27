@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { WorkerProjectPreparationIdentity } from "./preparation-identity.schema.js";
 import { createWorkerProjectPreparation } from "./project-preparation.js";
 import { prepareRepositoryWorkerProjectSource } from "./repository-project-admission.js";
@@ -14,7 +14,7 @@ export async function prepareWorkerProviderProject(params: {
   preparation: WorkerProjectPreparationIdentity | undefined;
   record: Pick<WorkerEnvironmentRecord, "preparation" | "createdAtMs">;
   namespace: string;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   requireCurrent: () => void;
   signal?: AbortSignal;
   repositorySource?: WorkerProviderRepositorySource;

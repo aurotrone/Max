@@ -45,7 +45,7 @@ describe("engine store opening", () => {
     const db = openEngineStore({
       anchor,
       schema,
-      input: { connection: "postgresql://127.0.0.1:1/unreachable", schemaPrefix: "aurotrone" },
+      input: { connection: "postgresql://127.0.0.1:1/unreachable", schemaPrefix: "max" },
       prepareAnchor: () => {},
       inspectSqlite: () => ({ hasExistingData: false, hasEngineAnchor: false }),
       openSqlite: () => anchor.exec(schema.sqlite),
@@ -58,7 +58,7 @@ describe("engine store opening", () => {
   it("refuses an existing PostgreSQL anchor instead of creating SQLite tables", () => {
     using anchor = new DatabaseSync(":memory:");
     anchor.exec(
-      "CREATE TABLE aurotrone_engine_anchor (schema TEXT); INSERT INTO aurotrone_engine_anchor VALUES ('remote')",
+      "CREATE TABLE max_engine_anchor (schema TEXT); INSERT INTO max_engine_anchor VALUES ('remote')",
     );
     expect(() =>
       openEngineStore({

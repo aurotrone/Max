@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { WorkboardListResult } from "@aurotrone/workboard-contract";
+import type { WorkboardListResult } from "@max/workboard-contract";
 import { Command } from "commander";
 import { expect, it, vi } from "vitest";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { createPluginRuntimeMock } from "../plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
+import type { MaxPluginApi } from "../plugins/plugin-api.types.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
@@ -17,14 +17,14 @@ const { invoke, transport: ownerTransport } = fixture;
 const facade = { pluginId: "workboard", artifactBasename: "index.js" };
 const runtimeSource = resolveBundledPluginPublicModulePath(facade);
 const { default: workboard } = await loadBundledPluginFacade<{
-  default: { register(api: AurotronePluginApi): void };
+  default: { register(api: MaxPluginApi): void };
 }>(facade);
 const { registerWorkboardGatewayMethods } = await loadBundledPluginFacade<{
-  registerWorkboardGatewayMethods: (params: { api: AurotronePluginApi }) => void;
+  registerWorkboardGatewayMethods: (params: { api: MaxPluginApi }) => void;
 }>({ pluginId: "workboard", artifactBasename: "runtime-api.js" });
 async function createProgram() {
   const program = new Command().exitOverride();
-  const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
+  const registerCli = vi.fn<MaxPluginApi["registerCli"]>();
   const api = createTestPluginApi({
     registrationMode: "cli-metadata",
     runtimeSource,
@@ -42,7 +42,7 @@ async function expectCards(...expected: Record<string, unknown>[]) {
   expect(cards).toEqual(expected.map((card) => expect.objectContaining(card)));
   return cards;
 }
-async function startOwner(runtime: AurotronePluginApi["runtime"] = createPluginRuntimeMock()) {
+async function startOwner(runtime: MaxPluginApi["runtime"] = createPluginRuntimeMock()) {
   await fixture.startOwner();
   registerWorkboardGatewayMethods({
     api: createTestPluginApi({
@@ -119,7 +119,7 @@ it.each(["accepted", "rejected"])(
 
 it("admits CLI metadata without opening SQLite and retains the offline command paths", async () => {
   const cli = await createProgram();
-  const database = path.join(process.env.AUROTRONE_STATE_DIR!, "plugins/workboard/workboard.sqlite");
+  const database = path.join(process.env.MAX_STATE_DIR!, "plugins/workboard/workboard.sqlite");
   await expect(fs.stat(database)).rejects.toMatchObject({ code: "ENOENT" });
   await cli("create", "Offline card");
   await cli("list", "--json");

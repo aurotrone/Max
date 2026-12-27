@@ -16,15 +16,15 @@ it("reads an empty schema inventory without loading retained-store discovery", a
     readUpdateStateSchemaVersionsInProcess({
       stateDir,
       config: {},
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
     }),
   ).resolves.toEqual([
     {
-      path: path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      path: path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
       userVersion: null,
     },
     { path: path.join(stateDir, "client", "credentials.sqlite"), userVersion: null },
     { path: path.join(stateDir, "control", "services.sqlite"), userVersion: null },
-    { path: path.join(stateDir, "state", "aurotrone.sqlite"), userVersion: null },
+    { path: path.join(stateDir, "state", "max.sqlite"), userVersion: null },
   ]);
 });

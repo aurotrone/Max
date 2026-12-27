@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { resolveRequiredHomeDir, resolveRequiredOsHomeDir } from "../../infra/home-dir.js";
 import { splitSandboxBindSpec } from "./bind-spec.js";
 import { SANDBOX_AGENT_WORKSPACE_MOUNT } from "./constants.js";
@@ -122,7 +122,7 @@ function getBlockedReasonForSourcePath(
 function getBlockedHostPaths(): string[] {
   const cacheKey = JSON.stringify({
     home: process.env.HOME,
-    aurotroneHome: process.env.AUROTRONE_HOME,
+    maxHome: process.env.MAX_HOME,
     osHome: os.homedir(),
     userProfile: process.env.USERPROFILE,
   });
@@ -142,7 +142,7 @@ function getBlockedHostPaths(): string[] {
 function getBlockedHomeRoots(): string[] {
   const roots = new Set<string>();
   for (const candidate of [
-    process.env.AUROTRONE_HOME,
+    process.env.MAX_HOME,
     process.env.HOME,
     process.env.USERPROFILE,
     resolveRequiredHomeDir(process.env, os.homedir),
@@ -250,7 +250,7 @@ function formatBindRefusal(
   if (reason.kind === "reserved_target") {
     return (
       `${prefix} targets reserved container path "${reason.reservedPath}" ` +
-      `(resolved target: "${reason.targetPath}"). This can shadow Aurotrone sandbox mounts. ` +
+      `(resolved target: "${reason.targetPath}"). This can shadow Max sandbox mounts. ` +
       `Set ${dockerConfigPath}.dangerouslyAllowReservedContainerTargets to true only when you fully trust this runtime.`
     );
   }

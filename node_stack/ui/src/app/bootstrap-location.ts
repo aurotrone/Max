@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { RouteLocation, RouterHistory } from "@aurotrone/uirouter";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { RouteLocation, RouterHistory } from "@max/uirouter";
 import type {
   ModelCatalogTarget,
   SessionsResolveResult,

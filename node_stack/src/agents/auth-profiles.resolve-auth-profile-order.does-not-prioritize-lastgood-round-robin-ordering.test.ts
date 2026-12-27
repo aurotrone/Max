@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createApiKeyCredential,
   createAuthProfileStoreFixture as makeStore,
@@ -14,17 +14,17 @@ vi.mock("./provider-auth-aliases.js", () => ({
 
 const apiKey = (provider = "anthropic") => createApiKeyCredential(provider, "synthetic-key");
 const oauth = () => createOAuthRefreshCredential({ provider: "anthropic", access: "", expires: 1 });
-type AuthConfig = NonNullable<AurotroneConfig["auth"]>;
+type AuthConfig = NonNullable<MaxConfig["auth"]>;
 function authConfig(profiles: AuthConfig["profiles"], order: AuthConfig["order"]) {
   return { auth: { profiles, order } };
 }
-type OrderOptions = { cfg?: AurotroneConfig; preferredProfile?: string; provider?: string };
+type OrderOptions = { cfg?: MaxConfig; preferredProfile?: string; provider?: string };
 function expectOrder(store: AuthProfileStore, expected: string[], options: OrderOptions = {}) {
   expect(resolveAuthProfileOrder({ store, provider: "anthropic", ...options })).toEqual(expected);
 }
 
 it("accepts a config-only AWS profile with AWS SDK provider auth", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     models: {
       providers: { bedrock: { auth: "aws-sdk", baseUrl: "https://example.test", models: [] } },
     },

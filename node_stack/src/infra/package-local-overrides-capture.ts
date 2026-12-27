@@ -84,7 +84,7 @@ export async function captureLocalPackageOverrides(params: {
         await assertRecoveryRootOutsidePackageRoot(params.recordedPackageRoot, recoveryRoot);
       }
       await fs.mkdir(recoveryRoot, { recursive: true, mode: 0o700 });
-      recoveryDir = await fs.mkdtemp(path.join(recoveryRoot, "aurotrone-local-overrides-"));
+      recoveryDir = await fs.mkdtemp(path.join(recoveryRoot, "max-local-overrides-"));
     }
     return recoveryDir;
   };

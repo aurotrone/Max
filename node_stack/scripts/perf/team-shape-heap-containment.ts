@@ -8,7 +8,7 @@ const decimal = (s: string) => (/^\d+$/u.test(s.trim()) ? Number(s.trim()) : Num
 
 export function measurementMemoryScope(): string | undefined {
   try {
-    const receipt: unknown = JSON.parse(process.env.AUROTRONE_MANAGED_MEMORY_SCOPE ?? "null");
+    const receipt: unknown = JSON.parse(process.env.MAX_MANAGED_MEMORY_SCOPE ?? "null");
     if (
       !receipt ||
       typeof receipt !== "object" ||
@@ -26,7 +26,7 @@ export function measurementMemoryScope(): string | undefined {
 
 export function requireDedicatedHeapBoundary(): void {
   try {
-    const receipt: unknown = JSON.parse(process.env.AUROTRONE_MANAGED_MEMORY_SCOPE ?? "null");
+    const receipt: unknown = JSON.parse(process.env.MAX_MANAGED_MEMORY_SCOPE ?? "null");
     if (
       process.platform !== "linux" ||
       !receipt ||
@@ -35,7 +35,7 @@ export function requireDedicatedHeapBoundary(): void {
       receipt.measurementPid !== process.ppid ||
       !("unit" in receipt) ||
       typeof receipt.unit !== "string" ||
-      !/^aurotrone-check-[0-9a-f-]{36}\.scope$/u.test(receipt.unit) ||
+      !/^max-check-[0-9a-f-]{36}\.scope$/u.test(receipt.unit) ||
       !("maxBytes" in receipt) ||
       typeof receipt.maxBytes !== "number" ||
       !Number.isSafeInteger(receipt.maxBytes) ||

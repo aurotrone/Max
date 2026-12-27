@@ -20,7 +20,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 it.skipIf(process.platform === "win32")(
   "classifies a replaced runtime that cannot be executed before vector worker startup",
   async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-vector-runtime-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-vector-runtime-"));
     const executable = process.execPath;
     try {
       process.execPath = path.join(directory, "node");
@@ -59,7 +59,7 @@ vi.mock("../bun-sqlite-library.js", async (importOriginal) => {
 
 it("forwards a discovered SQLite library through stdin without inheriting its environment", async () => {
   const sqliteLibraryPath = "/synthetic/sqlite/libsqlite3.dylib";
-  vi.stubEnv("AUROTRONE_SQLITE_LIBRARY", sqliteLibraryPath);
+  vi.stubEnv("MAX_SQLITE_LIBRARY", sqliteLibraryPath);
   vi.mocked(ensureSqliteLibrarySelected).mockReturnValueOnce({
     source: "discovered",
     path: sqliteLibraryPath,
@@ -100,7 +100,7 @@ it("forwards a discovered SQLite library through stdin without inheriting its en
       sqliteLibraryPath,
     );
     expect(vi.mocked(childProcess.spawn).mock.calls[0]![2]?.env).not.toHaveProperty(
-      "AUROTRONE_SQLITE_LIBRARY",
+      "MAX_SQLITE_LIBRARY",
     );
   } finally {
     const closed = once(child, "close");
@@ -114,7 +114,7 @@ it("forwards a discovered SQLite library through stdin without inheriting its en
 it.each(process.platform === "win32" || process.versions.bun ? [false] : [false, true])(
   "budgets the page cache without host forks when brokered=%s",
   async (brokered) => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-vector-knn-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-vector-knn-"));
     const databasePath = path.join(directory, "memory.sqlite");
     await fs.writeFile(databasePath, "");
     const rowShape = { cache_size: "number" } as const;

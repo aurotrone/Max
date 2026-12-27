@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { operatorScopeSatisfied } from "../../../../src/shared/operator-scope-compat.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { CronJob } from "../../api/types.ts";
@@ -175,7 +175,7 @@ function createRecovery(gateway: ApplicationGateway) {
         const unsubscribe = gateway.subscribeEvents(({ event, payload }) => {
           if (
             event === "cron.inventory.changed" ||
-            (event === "aurotroneId.people.changed" &&
+            (event === "maxId.people.changed" &&
               asNullableRecord(payload)?.activityOnly !== true)
           ) {
             void refresh("automatic");
@@ -253,7 +253,7 @@ function createRecovery(gateway: ApplicationGateway) {
   };
 }
 
-/** The sidebar entry announcing automations paused by an Aurotrone ID reset, if any remain. */
+/** The sidebar entry announcing automations paused by an Max ID reset, if any remain. */
 export function automationResetAttention(gateway: ApplicationGateway): SidebarAttentionItem | null {
   const paused = automationRecovery(gateway).state.jobs.length;
   return paused

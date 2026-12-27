@@ -138,7 +138,7 @@ export const GatewayErrorDetailsSchema = Type.Union([
   TemplateReviewRequiredErrorDetailsSchema,
   PendingInputNotRetiredErrorDetailsSchema,
   closedObject({ code: Type.Literal(GatewayErrorDetailCodes.TASK_HISTORY_PREVIEW_CAPACITY) }),
-  closedObject({ code: Type.Literal(GatewayErrorDetailCodes.AUROTRONE_CONFIG_READONLY) }),
+  closedObject({ code: Type.Literal(GatewayErrorDetailCodes.MAX_CONFIG_READONLY) }),
 ]);
 
 export function errorShape(

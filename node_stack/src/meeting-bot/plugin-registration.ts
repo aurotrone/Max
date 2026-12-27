@@ -1,4 +1,4 @@
-import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
+import type { MaxPluginApi } from "../plugins/plugin-api.types.js";
 import { createLazyPromise } from "../shared/lazy-promise.js";
 import {
   createMeetingTranscriptSourceProvider,
@@ -22,13 +22,13 @@ export function registerMeetingPluginRuntime<
   Config extends { enabled: boolean },
   Runtime extends MeetingRegistrationRuntime,
 >(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   config: Config,
   options: {
     id: string;
     name: string;
     disabledMessage: string;
-    createRuntime(params: { api: AurotronePluginApi; config: Config }): Runtime | Promise<Runtime>;
+    createRuntime(params: { api: MaxPluginApi; config: Config }): Runtime | Promise<Runtime>;
     transcriptSource?: { id: string; name: string; aliases?: readonly string[] };
   },
 ): () => Promise<Runtime> {

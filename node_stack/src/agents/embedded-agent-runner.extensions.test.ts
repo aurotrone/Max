@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { wrapToolWithBeforeToolCallHook } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { wrapToolWithBeforeToolCallHook } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createTerminalPresentationContractTool,
   textToolResult,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   AuthStorage,
   createEventBus,
@@ -12,7 +12,7 @@ import {
   loadExtensionFromFactory,
   ModelRegistry,
   SessionManager,
-} from "aurotrone/plugin-sdk/agent-sessions";
+} from "max/plugin-sdk/agent-sessions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   AgentToolResultMiddleware,
@@ -29,7 +29,7 @@ import { consumeEmbeddedToolReceipt } from "./embedded-agent-runner/tool-send-re
 import { cleanupTempPluginTestEnvironment } from "./test-helpers/temp-plugin-extension-fixtures.js";
 import { jsonResult } from "./tools/common.js";
 
-const originalBundledPluginsDir = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+const originalBundledPluginsDir = process.env.MAX_BUNDLED_PLUGINS_DIR;
 
 afterEach(() => {
   cleanupTempPluginTestEnvironment([], originalBundledPluginsDir);
@@ -42,7 +42,7 @@ function installMiddleware(handler: AgentToolResultMiddleware) {
     pluginName: "test",
     rawHandler: handler,
     handler,
-    runtimes: ["aurotrone"],
+    runtimes: ["max"],
     source: "test",
   });
   setActivePluginRegistry(registry);
@@ -145,7 +145,7 @@ describe("buildEmbeddedExtensionFactories", () => {
         toolCallId: `${identity.runId}-read`,
         args: { path: "README.md" },
       }),
-      { runtime: "aurotrone", ...identity },
+      { runtime: "max", ...identity },
     );
     expect(result).toMatchObject({
       ...textToolResult("middleware-observed", { observedTool: "read" }),
@@ -168,7 +168,7 @@ describe("buildEmbeddedExtensionFactories", () => {
 
     expect(first).toEqual(textToolResult("compacted 1", {}));
     expect(second).toEqual(textToolResult("compacted 2", {}));
-    const generatedId = expect.stringMatching(/^aurotrone-/);
+    const generatedId = expect.stringMatching(/^max-/);
     expect(seenToolCallIds).toEqual([generatedId, generatedId]);
     expect(seenToolCallIds[0]).not.toBe(seenToolCallIds[1]);
   });

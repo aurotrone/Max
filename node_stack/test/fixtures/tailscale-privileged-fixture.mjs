@@ -17,9 +17,9 @@ if (path.basename(process.argv[1]) === "sudo") {
     child.once("exit", (code) => process.exit(code ?? 1));
   }
 } else {
-  const socket = connect(process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_SOCKET);
+  const socket = connect(process.env.MAX_TEST_TAILSCALE_FIXTURE_SOCKET);
   process.once("SIGTERM", () => {
-    writeFileSync(process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER, "stopped");
+    writeFileSync(process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER, "stopped");
     socket.end(() => process.exit(0));
   });
   socket.once("connect", () => socket.write(String(process.pid)));

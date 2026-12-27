@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createServer, type Server } from "node:http";
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   classifyMemorySearchInvokeResponse,
@@ -60,12 +60,12 @@ type GatewaySummary = {
 };
 
 function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus = 1) {
-  const root = tempDirs.make("aurotrone-fd-owner-");
+  const root = tempDirs.make("max-fd-owner-");
   const preloadPath = path.join(root, "runtime.mjs");
   const journalPath = path.join(root, "journal.json");
   const outputDir = path.join(root, "output");
   const owner = createVitestResourceOwner(root);
-  fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(root, "max.mjs"), "export {};\n");
   fs.writeFileSync(
     preloadPath,
     [
@@ -105,7 +105,7 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
       "  });",
       "};",
       "fs.writeFileSync = (target, ...args) => {",
-      "  if (String(target).endsWith(path.join('.aurotrone', 'aurotrone.json')))",
+      "  if (String(target).endsWith(path.join('.max', 'max.json')))",
       "    configHome = path.dirname(path.dirname(String(target)));",
       "  if (String(target).endsWith('/summary.json')) {",
       "    events.push('summary'); attemptedSummary = JSON.parse(String(args[0]));",
@@ -117,8 +117,8 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
       "const assertIsolatedEnv = (env, boundary) => {",
       "  if (scenario !== 'inherited-paths') return;",
       "  for (const [key, relative] of Object.entries({",
-      "    HOME: '', USERPROFILE: '', AUROTRONE_HOME: '', AUROTRONE_STATE_DIR: '.aurotrone',",
-      "    AUROTRONE_CONFIG_PATH: '.aurotrone/aurotrone.json', XDG_CONFIG_HOME: '.config',",
+      "    HOME: '', USERPROFILE: '', MAX_HOME: '', MAX_STATE_DIR: '.max',",
+      "    MAX_CONFIG_PATH: '.max/Max.json', XDG_CONFIG_HOME: '.config',",
       "    XDG_CACHE_HOME: '.cache', XDG_DATA_HOME: '.local/share',",
       "    XDG_STATE_HOME: '.local/state', XDG_RUNTIME_DIR: '.run',",
       "  })) assert.equal(env[key], path.join(configHome, relative));",
@@ -182,7 +182,7 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
       "  if (child) throw new Error('fixture permits exactly one Gateway launch');",
       "  syntheticRoot = path.dirname(options.env.HOME);",
       "  launch = { entry: args[0], noCompileCache: options.env.NODE_DISABLE_COMPILE_CACHE,",
-      "    devSourceRoot: options.env.AUROTRONE_DEV_SOURCE_ROOT };",
+      "    devSourceRoot: options.env.MAX_DEV_SOURCE_ROOT };",
       "  child = Object.assign(new EventEmitter(), {",
       "    pid: ownedPid, exitCode: null, signalCode: null,",
       "    stdout: new PassThrough(), stderr: new PassThrough(),",
@@ -268,9 +268,9 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
           ? {
               HOME: path.join(root, "inherited-home"),
               USERPROFILE: path.join(root, "inherited-userprofile"),
-              AUROTRONE_HOME: path.join(root, "inherited-aurotrone-home"),
-              AUROTRONE_STATE_DIR: path.join(root, "inherited-state"),
-              AUROTRONE_CONFIG_PATH: path.join(root, "inherited-config.json"),
+              MAX_HOME: path.join(root, "inherited-max-home"),
+              MAX_STATE_DIR: path.join(root, "inherited-state"),
+              MAX_CONFIG_PATH: path.join(root, "inherited-config.json"),
               XDG_CONFIG_HOME: path.join(root, "inherited-xdg-config"),
               XDG_CACHE_HOME: path.join(root, "inherited-xdg-cache"),
               XDG_DATA_HOME: path.join(root, "inherited-xdg-data"),
@@ -282,8 +282,8 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
         TMP: root,
         TEMP: root,
         TSX_TSCONFIG_PATH: SOURCE_TSCONFIG_PATH,
-        AUROTRONE_MEMORY_FD_REPRO_KEEP: "0",
-        AUROTRONE_DEV_SOURCE_ROOT:
+        MAX_MEMORY_FD_REPRO_KEEP: "0",
+        MAX_DEV_SOURCE_ROOT:
           scenario === "owned-success-inherited-root"
             ? path.join(root, "inherited-source")
             : undefined,
@@ -379,7 +379,7 @@ function expectFinalized(journal: ReturnType<typeof runGatewayOwnershipFixture>[
 function parseEnv(env: Record<string, string>, args: string[] = []) {
   return withEnv(
     Object.fromEntries(
-      Object.entries(env).map(([key, value]) => [`AUROTRONE_MEMORY_FD_REPRO_${key}`, value]),
+      Object.entries(env).map(([key, value]) => [`MAX_MEMORY_FD_REPRO_${key}`, value]),
     ),
     () => parseArgs(args),
   );
@@ -406,10 +406,10 @@ describe("check-memory-fd-repro", () => {
     });
 
     expect(() => parseEnv({ FILES: "17files" })).toThrow(
-      "AUROTRONE_MEMORY_FD_REPRO_FILES must be a non-negative integer",
+      "MAX_MEMORY_FD_REPRO_FILES must be a non-negative integer",
     );
     expect(() => parseEnv({ TIMEOUT_MS: "1e3" })).toThrow(
-      "AUROTRONE_MEMORY_FD_REPRO_TIMEOUT_MS must be a non-negative integer",
+      "MAX_MEMORY_FD_REPRO_TIMEOUT_MS must be a non-negative integer",
     );
   });
 
@@ -517,7 +517,7 @@ describe("check-memory-fd-repro", () => {
   });
 
   it("writes an offline FTS-only memory search config for repro indexing", () => {
-    const root = tempDirs.make("aurotrone-memory-fd-config-");
+    const root = tempDirs.make("max-memory-fd-config-");
     const homeDir = path.join(root, "home");
     const workspaceDir = path.join(root, "workspace");
     const configPath = writeConfig({
@@ -636,7 +636,7 @@ describe("check-memory-fd-repro", () => {
         );
       }
       expect(journal.launch).toEqual({
-        entry: path.join(fixtureRoot, "aurotrone.mjs"),
+        entry: path.join(fixtureRoot, "max.mjs"),
         noCompileCache: "1",
         devSourceRoot:
           scenario === "owned-success-inherited-root"

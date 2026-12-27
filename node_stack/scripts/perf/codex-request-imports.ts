@@ -94,10 +94,10 @@ if (!values["native-owner"]) {
                 return undefined;
               },
             );
-            builder.onResolve({ filter: /^aurotrone\/plugin-sdk\// }, (args) => ({
+            builder.onResolve({ filter: /^max\/plugin-sdk\// }, (args) => ({
               path: fileURLToPath(
                 new URL(
-                  `../../src/plugin-sdk/${args.path.slice("aurotrone/plugin-sdk/".length)}.ts`,
+                  `../../src/plugin-sdk/${args.path.slice("max/plugin-sdk/".length)}.ts`,
                   import.meta.url,
                 ),
               ),

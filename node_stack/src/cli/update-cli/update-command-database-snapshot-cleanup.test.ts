@@ -14,7 +14,7 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as snapshotBackup from "../../snapshot/database-backup.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { updateCleanupCommand } from "./cleanup.js";
@@ -22,34 +22,34 @@ import { updateCleanupCommand } from "./cleanup.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 function writeSnapshot(directory: string): string {
   fs.mkdirSync(path.join(directory, "payload"), { recursive: true });
-  fs.writeFileSync(path.join(directory, "payload", "aurotrone.sqlite"), Buffer.alloc(1000));
+  fs.writeFileSync(path.join(directory, "payload", "max.sqlite"), Buffer.alloc(1000));
   fs.writeFileSync(path.join(directory, "schema-discovery-ownership.json"), "{}");
   return directory;
 }
 
-const gitSnapshotName = () => `dist-runtime.aurotrone-update-${randomUUID()}.tmp.databases`;
+const gitSnapshotName = () => `dist-runtime.max-update-${randomUUID()}.tmp.databases`;
 
 async function withSnapshotHistory(
   run: (snapshots: Record<string, string>, runs: Record<string, string>) => Promise<void>,
 ) {
   const home = fs.realpathSync(dirs.make("update-snapshot-cleanup-"));
-  fs.mkdirSync(path.join(home, ".aurotrone"));
+  fs.mkdirSync(path.join(home, ".max"));
   const artifacts = path.join(home, "checkout", ".artifacts");
   const outsideHome = fs.realpathSync(dirs.make("update-snapshot-outside-home-"));
   const redactedRoot = path.join(outsideHome, "checkout");
   const env = {
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_STATE_DIR: undefined,
-    AUROTRONE_CONFIG_PATH: undefined,
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_STATE_DIR: undefined,
+    MAX_CONFIG_PATH: undefined,
   };
   await withEnvAsync(env, async () => {
     const clock = vi.spyOn(Date, "now");
@@ -63,7 +63,7 @@ async function withSnapshotHistory(
         path.join(
           outsideHome,
           "node_modules",
-          ".aurotrone.package-backup-4242-1795000000000.databases",
+          ".max.package-backup-4242-1795000000000.databases",
         ),
       ],
       [
@@ -117,7 +117,7 @@ async function withSnapshotHistory(
     createRetainedUpdateRecovery({ runId: runs.pendingRecovery!, from: runtime, to: runtime });
     snapshots.orphan = writeSnapshot(path.join(artifacts, gitSnapshotName()));
     snapshots.unrelated = writeSnapshot(path.join(artifacts, "build-cache.databases"));
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await run(snapshots, runs);
   });
 }
@@ -249,7 +249,7 @@ it("keeps a superseded snapshot whose recorded path became a symlink", async () 
     fs.symlinkSync(moved, snapshots.supersededPackage!, "dir");
     const result = await runCleanup({ yes: true });
     expect(result.snapshots[snapshots.supersededPackage!]).toBeUndefined();
-    expect(fs.existsSync(path.join(moved, "payload", "aurotrone.sqlite"))).toBe(true);
+    expect(fs.existsSync(path.join(moved, "payload", "max.sqlite"))).toBe(true);
   });
 });
 

@@ -1,7 +1,7 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "max/plugin-sdk/session-transcript-runtime";
 import { createCodexAppServerAgentHarness } from "../../harness.js";
 import { continueLocalCodexSession } from "../session-catalog-adoption.js";
 import { createCodexAppServerBindingStore, sessionBindingIdentity } from "./session-binding.js";

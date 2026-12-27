@@ -157,7 +157,7 @@ describe("browser screencast mint route", () => {
     });
     expect(body.expiresAtMs).toBeGreaterThanOrEqual(startedAt + 60_000);
     expect(consumeBrowserScreencastToken(body.token)).toMatchObject({
-      profileName: "aurotrone",
+      profileName: "max",
       targetId: "resolved-tab",
       cdpUrl: "http://127.0.0.1:18800",
       maxWidth: 320,
@@ -229,7 +229,7 @@ describe("browser screencast mint route", () => {
       if (transition === "runtime retirement") {
         markBrowserRuntimeStopping(state);
       } else {
-        state.profiles.delete("aurotrone");
+        state.profiles.delete("max");
       }
 
       expect(() => token.assertCurrent()).toThrow("superseded");

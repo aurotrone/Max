@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { normalizeStringEntries, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { coerce as coerceSemver } from "semver";
 
 const QA_ALWAYS_STAGE_RUNTIME_PLUGIN_IDS: readonly string[] = ["image-generation-core"];
@@ -41,7 +41,7 @@ export async function resolveQaOwnerPluginIdsForProviderIds(params: {
       if (!entry.isDirectory()) {
         continue;
       }
-      const manifestPath = path.join(sourceRoot, entry.name, "aurotrone.plugin.json");
+      const manifestPath = path.join(sourceRoot, entry.name, "max.plugin.json");
       if (!existsSync(manifestPath)) {
         continue;
       }
@@ -131,7 +131,7 @@ export async function createQaBundledPluginsDir(params: {
           continue;
         }
         const candidate = path.join(sourceRoot, entry.name);
-        const manifestPath = path.join(candidate, "aurotrone.plugin.json");
+        const manifestPath = path.join(candidate, "max.plugin.json");
         let manifestId: string | null;
         try {
           const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as { id?: unknown };
@@ -160,7 +160,7 @@ export async function createQaBundledPluginsDir(params: {
         manifestDirs[0];
       stagedPluginSources.set(pluginId, {
         sourceDir,
-        manifestPath: manifestDir ? path.join(manifestDir, "aurotrone.plugin.json") : undefined,
+        manifestPath: manifestDir ? path.join(manifestDir, "max.plugin.json") : undefined,
       });
     }
   }
@@ -179,17 +179,17 @@ export async function createQaBundledPluginsDir(params: {
     const stagedNodeModulesDir = path.join(stagedRoot, "node_modules");
     await fs.mkdir(stagedNodeModulesDir, { recursive: true });
     for (const entry of await fs.readdir(sourceNodeModulesDir, { withFileTypes: true })) {
-      if (entry.name === "aurotrone") {
+      if (entry.name === "max") {
         continue;
       }
       await symlinkQaStagedEntry(sourceNodeModulesDir, stagedNodeModulesDir, entry);
     }
   }
-  const stagedAurotronePackageDir = path.join(stagedRoot, "node_modules", "aurotrone");
-  await fs.mkdir(stagedAurotronePackageDir, { recursive: true });
+  const stagedMaxPackageDir = path.join(stagedRoot, "node_modules", "max");
+  await fs.mkdir(stagedMaxPackageDir, { recursive: true });
   await fs.copyFile(
     path.join(params.repoRoot, "package.json"),
-    path.join(stagedAurotronePackageDir, "package.json"),
+    path.join(stagedMaxPackageDir, "package.json"),
   );
   const stagedTreeName =
     !existsSync(path.join(params.repoRoot, "dist")) &&
@@ -242,7 +242,7 @@ export async function createQaBundledPluginsDir(params: {
     const targetDir = path.join(bundledPluginsDir, pluginId);
     await fs.cp(sourceDir, targetDir, { recursive: true });
     if (manifestPath) {
-      await fs.copyFile(manifestPath, path.join(targetDir, "aurotrone.plugin.json"));
+      await fs.copyFile(manifestPath, path.join(targetDir, "max.plugin.json"));
     }
     const packagePath = path.join(sourceDir, "package.json");
     if (!existsSync(packagePath)) {
@@ -250,20 +250,20 @@ export async function createQaBundledPluginsDir(params: {
     }
     const packageRaw = await fs.readFile(packagePath, "utf8");
     const packageJson = JSON.parse(packageRaw) as {
-      aurotrone?: {
+      max?: {
         install?: {
           minHostVersion?: string;
         };
       };
     };
-    const candidate = coerceSemver(packageJson.aurotrone?.install?.minHostVersion);
+    const candidate = coerceSemver(packageJson.max?.install?.minHostVersion);
     if (candidate && (!hostVersion || candidate.compare(hostVersion) > 0)) {
       hostVersion = candidate;
     }
   }
   await symlinkQaStagedDirEntry(
     path.join(stagedRoot, "dist"),
-    path.join(stagedAurotronePackageDir, "dist"),
+    path.join(stagedMaxPackageDir, "dist"),
     true,
   );
   return {

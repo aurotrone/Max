@@ -12,10 +12,10 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import type { DB } from "../state/max-agent-db.generated.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
   cleanupSessionStateForTest,
   useSessionStoreTempDirs,
@@ -29,8 +29,8 @@ afterEach(() => vi.restoreAllMocks());
 
 async function fixture(store: "canonical" | "shared" | "partitioned" = "canonical") {
   const root = roots.make();
-  const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root };
-  const cfg: AurotroneConfig = {
+  const env = { ...process.env, HOME: root, MAX_STATE_DIR: root };
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ...(store === "shared" ? { ops: {} } : {}) },
@@ -51,7 +51,7 @@ async function fixture(store: "canonical" | "shared" | "partitioned" = "canonica
     sessionStartedAt: now - 2000,
   });
   const options = toDatabaseOptions(resolveSqliteScope(scope));
-  const database = () => openAurotroneAgentDatabase(options).db;
+  const database = () => openMaxAgentDatabase(options).db;
   const query = getNodeSqliteKysely<Pick<DB, "heartbeat_outcomes">>(database());
   const execute = <Row>(statement: Compilable<Row>) =>
     executeSqliteQuerySync(database(), statement);
@@ -158,7 +158,7 @@ describe("Doctor pending heartbeat context", () => {
     const committed = f.events();
     expect(JSON.stringify(committed)).toContain(f.row.summary);
     crash.mockRestore();
-    await cleanupSessionStateForTest({ stateDir: f.env.AUROTRONE_STATE_DIR });
+    await cleanupSessionStateForTest({ stateDir: f.env.MAX_STATE_DIR });
     await migrateHeartbeatOutcomes(f.cfg, f.env);
     expect(f.pending()).toEqual([]);
     expect(f.events()).toEqual(committed);

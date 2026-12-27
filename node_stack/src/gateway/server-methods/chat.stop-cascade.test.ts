@@ -4,7 +4,7 @@ import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.tes
 // oxfmt-ignore
 import { useChatAbortRegistryFixture } from "./chat.abort-registry.test-support.js";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEmbeddedRunHandle } from "../../agents/embedded-agent-runner/runs.test-support.js";
@@ -35,7 +35,7 @@ import {
   replaceSessionEntrySync,
   waitForSessionTranscriptProjection,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { registerRpcSource } from "../../sessions/session-controller.rpc-sources.js";
 import { handleChatSend } from "./chat-send-handler.js";
 import {
@@ -49,7 +49,7 @@ const fixture = useChatAbortRegistryFixture();
 
 function createGuardedStopFixture() {
   const storePath = path.join(fixture.stateDir, "shared.sqlite");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { research: {}, ops: {} },
@@ -256,8 +256,8 @@ it.each(["replacement", "branch"] as const)(
         expect(events).toContainEqual(
           expect.objectContaining({
             message: expect.objectContaining({
-              aurotroneDisplayContent: [{ type: "text", text: "captured parent partial" }],
-              aurotroneAbort: expect.objectContaining({ origin: "stop-command", runId: "parent" }),
+              maxDisplayContent: [{ type: "text", text: "captured parent partial" }],
+              maxAbort: expect.objectContaining({ origin: "stop-command", runId: "parent" }),
             }),
           }),
         );
@@ -571,8 +571,8 @@ it.each([
         expect(events).toContainEqual(
           expect.objectContaining({
             message: expect.objectContaining({
-              aurotroneDisplayContent: [{ type: "text", text: "partial parent reply" }],
-              aurotroneAbort: expect.objectContaining({
+              maxDisplayContent: [{ type: "text", text: "partial parent reply" }],
+              maxAbort: expect.objectContaining({
                 aborted: true,
                 origin: "stop-command",
                 runId: "parent",

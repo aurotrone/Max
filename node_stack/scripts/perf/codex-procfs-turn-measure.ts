@@ -18,7 +18,7 @@ const root = path.resolve(statePath);
 mkdirSync(root);
 const scratch = path.join(root, "tmp");
 mkdirSync(scratch);
-const config = path.join(root, "aurotrone.json");
+const config = path.join(root, "max.json");
 writeFileSync(
   config,
   JSON.stringify({
@@ -29,7 +29,7 @@ writeFileSync(
 );
 process.env = createGatewayBenchEnv(root, config, {
   startupTrace: false,
-  caseEnv: { AUROTRONE_SKIP_CHANNELS: "1", TMPDIR: scratch },
+  caseEnv: { MAX_SKIP_CHANNELS: "1", TMPDIR: scratch },
 });
 
 const snapshotUrl = new URL(
@@ -43,7 +43,7 @@ if (snapshotPath) {
     resolve(specifier, context, nextResolve) {
       if (
         context.parentURL === baseline.href &&
-        (specifier.startsWith("./") || specifier.startsWith("aurotrone/"))
+        (specifier.startsWith("./") || specifier.startsWith("max/"))
       ) {
         return nextResolve(specifier, { ...context, parentURL: snapshotUrl.href });
       }
@@ -72,7 +72,7 @@ const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 lines.on("line", (line) => {
   const { id, method, params } = JSON.parse(line);
   if (method === "initialize") {
-    send({ id, result: { userAgent: ${JSON.stringify(`aurotrone/${CODEX_APP_SERVER_VERSION}`)} } });
+    send({ id, result: { userAgent: ${JSON.stringify(`max/${CODEX_APP_SERVER_VERSION}`)} } });
   } else if (method === "turn/start") {
     if (params.threadId.startsWith("retire")) {
       send({ method: "item/started", params: { item: { type: "commandExecution" } } });

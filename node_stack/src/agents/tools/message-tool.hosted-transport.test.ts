@@ -1,12 +1,12 @@
 import { once } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as cron from "../../cron/active-jobs.js";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../../cron/scheduled-occurrence.test-support.js";
@@ -20,7 +20,7 @@ import * as plugins from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-fixtures.js";
 import * as fixtures from "../../test-utils/channel-plugins.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import { resolveConversationCapabilityProfile } from "../conversation-capability-profile.js";
 import { createEmbeddedMessageInvocationPolicy } from "../scheduled-message-invocation.js";
@@ -33,11 +33,11 @@ import {
   stubMessageSecrets,
 } from "./message-tool-execution.test-support.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let registry: ReturnType<typeof plugins.captureActivePluginRegistrySnapshot>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    env: { AUROTRONE_GATEWAY_URL: undefined, AUROTRONE_GATEWAY_TOKEN: undefined },
+  state = await createMaxTestState({
+    env: { MAX_GATEWAY_URL: undefined, MAX_GATEWAY_TOKEN: undefined },
   });
   registry = plugins.captureActivePluginRegistrySnapshot();
   stubMessageSecrets();
@@ -48,7 +48,7 @@ afterEach(async () => {
   await state.cleanup();
 });
 
-function hostedConfig(overrides: Partial<AurotroneConfig> = {}): AurotroneConfig {
+function hostedConfig(overrides: Partial<MaxConfig> = {}): MaxConfig {
   return {
     agents: { entries: { ops: {} }, defaults: { workspace: state.workspaceDir } },
     channels: { gatewaychat: { enabled: true } },
@@ -126,7 +126,7 @@ it("dispatches a hosted message action without connecting to either Gateway endp
       },
     });
     setRuntimeConfigSnapshot(config, config);
-    process.env.AUROTRONE_GATEWAY_URL = remote.url;
+    process.env.MAX_GATEWAY_URL = remote.url;
     const dispatched = vi.fn<GatewayRequestHandler>(({ params, respond }) => {
       respond(true, { ok: true, listener: "hosted-local", action: params });
     });
@@ -202,7 +202,7 @@ it("retains scheduled invocation config through bound Gateway dispatch after pre
   const run = { agentId: "ops", runId, sessionId };
   const policy = { version: 1, mode: "trusted" } as const;
   const marker = cron.markCronJobActive(jobId);
-  const entered = createDeferred<AurotroneConfig>();
+  const entered = createDeferred<MaxConfig>();
   const release = createDeferred();
   let promptAdmission: ReturnType<typeof prepareCronRunAdmission> | undefined;
   let pending: ReturnType<ReturnType<typeof createMessageTool>["execute"]> | undefined;

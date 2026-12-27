@@ -78,15 +78,15 @@ describe("resolveToolSections", () => {
     const ids = (sections: typeof fallback) =>
       sections.flatMap((section) => section.tools.map((tool) => tool.id));
     expect(ids(fallback)).toEqual(ids(fetched));
-    expect(ids(fallback)).toContain("aurotrone");
+    expect(ids(fallback)).toContain("max");
     expect(ids(fallback)).not.toContain("agents_wait");
     expect(ids(fallback)).toEqual(
       expect.arrayContaining(["github_publish", "github_identity_status", "transcripts"]),
     );
     expect(
-      fallback.flatMap((section) => section.tools).find((tool) => tool.id === "aurotrone")
+      fallback.flatMap((section) => section.tools).find((tool) => tool.id === "max")
         ?.description,
-    ).toBe("Delegate Aurotrone setup and repair");
+    ).toBe("Delegate Max setup and repair");
   });
 
   it("derives fallback labels and descriptions from canonical tool ids", () => {
@@ -125,8 +125,8 @@ describe("resolveToolSections", () => {
       expect(fallbackTools.find((tool) => tool.id === "read")?.description).toBe(
         t("agents.toolCatalog.descriptions.read"),
       );
-      expect(fallbackTools.find((tool) => tool.id === "aurotrone")?.description).toBe(
-        "Delegate Aurotrone setup and repair",
+      expect(fallbackTools.find((tool) => tool.id === "max")?.description).toBe(
+        "Delegate Max setup and repair",
       );
     } finally {
       await i18n.setLocale("en");

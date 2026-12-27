@@ -29,12 +29,12 @@ registerEnglishCatalog(registerDevicesEnglish);
 registerEnglishCatalog(registerDevicePairSecureAccessEnglish);
 
 const MOBILE_PAIRING_DOCS_URL =
-  "https://docs.aurotrone.ai/channels/pairing#pair-from-the-control-ui-recommended";
-const NODE_PAIRING_DOCS_URL = "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing";
-const TAILSCALE_DOCS_URL = "https://docs.aurotrone.ai/gateway/tailscale";
-const TAILSCALE_SERVE_COMMAND = "aurotrone config set gateway.tailscale.mode serve";
-const LAN_BIND_COMMAND = "aurotrone config set gateway.bind lan";
-const LOOPBACK_BIND_COMMAND = "aurotrone config set gateway.bind loopback";
+  "https://docs.max.ai/channels/pairing#pair-from-the-control-ui-recommended";
+const NODE_PAIRING_DOCS_URL = "https://docs.max.ai/gateway/pairing#one-paste-node-pairing";
+const TAILSCALE_DOCS_URL = "https://docs.max.ai/gateway/tailscale";
+const TAILSCALE_SERVE_COMMAND = "max config set gateway.tailscale.mode serve";
+const LAN_BIND_COMMAND = "max config set gateway.bind lan";
+const LOOPBACK_BIND_COMMAND = "max config set gateway.bind loopback";
 const PAIRING_ACCESS_OPTIONS = [
   ["full", "devices.pairing.fullAccess", "devices.pairing.fullAccessHint"],
   ["limited", "devices.pairing.limitedAccess", "devices.pairing.limitedAccessHint"],
@@ -230,7 +230,7 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
   const copyLabel = () => t("devices.pairing.copySetupCode");
   return (
     <Show when={props.open}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         label={t("devices.pairing.title")}
         description={description()}
         onModal-cancel={() => props.onClose()}
@@ -383,7 +383,7 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
             <Show when={setup()}>
               {(current) => {
                 const expired = () => current().expiresAtMs <= props.nowMs;
-                const command = () => `aurotrone node run --pair "oc-pair://${current().setupCode}"`;
+                const command = () => `max node run --pair "oc-pair://${current().setupCode}"`;
                 return (
                   <>
                     <Show
@@ -509,7 +509,7 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
               )}
             </Show>
           </div>
-          <aurotrone-modal-actions
+          <max-modal-actions
             hidden={ssh()}
             class="oc-dialog__footer device-pair-setup__footer device-pair-setup__actions"
           >
@@ -614,9 +614,9 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
                 </For>
               )}
             </Show>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </section>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }

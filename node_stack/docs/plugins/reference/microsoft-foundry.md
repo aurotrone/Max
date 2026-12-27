@@ -1,5 +1,5 @@
 ---
-summary: "Adds Microsoft Foundry model provider support to Aurotrone."
+summary: "Adds Microsoft Foundry model provider support to Max."
 read_when:
   - You are installing, configuring, or auditing the microsoft-foundry plugin
 title: "Microsoft Foundry plugin reference"
@@ -7,22 +7,22 @@ title: "Microsoft Foundry plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Adds Microsoft Foundry model provider support to Aurotrone.
+Adds Microsoft Foundry model provider support to Max.
 
 ## Distribution
 
-- Package: `@aurotrone/microsoft-foundry`
-- Install route: included in Aurotrone
+- Package: `@max/microsoft-foundry`
+- Install route: included in Max
 
 ## Surface
 
 - Providers: `microsoft-foundry`
 - Contracts: `imageGenerationProviders`
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 - Image-generation provider: `microsoft-foundry`
 
@@ -31,7 +31,7 @@ Adds Microsoft Foundry model provider support to Aurotrone.
 - A Microsoft Foundry or Azure AI Foundry resource with deployments.
 - API-key auth through `AZURE_OPENAI_API_KEY` or a configured provider API key.
 - For Entra ID auth, install the Azure CLI and run `az login` before
-  onboarding. Aurotrone refreshes Microsoft Foundry runtime tokens through
+  onboarding. Max refreshes Microsoft Foundry runtime tokens through
   `az account get-access-token`.
 
 ## Chat models
@@ -41,7 +41,7 @@ Microsoft Foundry chat deployments use the provider model ref
 and deployments with the Azure CLI, then writes the selected deployment name to
 the model config.
 
-Aurotrone uses the Foundry `/openai/v1` endpoint for supported OpenAI-compatible
+Max uses the Foundry `/openai/v1` endpoint for supported OpenAI-compatible
 chat APIs:
 
 - GPT, `o*`, `computer-use-preview`, and DeepSeek-V4 model families default to
@@ -56,7 +56,7 @@ Anthropic Claude deployments in Microsoft Foundry use the Anthropic Messages
 API shape, not the OpenAI-compatible `/openai/v1` shape. Configure those as a
 custom `anthropic-messages` provider until the Microsoft Foundry plugin grows a
 native Anthropic runtime. When the Foundry deployment name differs from the
-Claude model ID, set `params.canonicalModelId` on the model entry so Aurotrone
+Claude model ID, set `params.canonicalModelId` on the model entry so Max
 can apply model-specific wire contracts, map `/think off` correctly, and
 preserve signed thinking safely.
 
@@ -96,7 +96,7 @@ Prompt-only generation calls Microsoft Foundry's MAI generations endpoint:
 
 Prompt-only generation can use a custom deployment name with just the Foundry
 endpoint configured. For image edits with a custom deployment name, select the
-deployment through onboarding or include model metadata so Aurotrone can verify
+deployment through onboarding or include model metadata so Max can verify
 that the deployment is backed by `MAI-Image-2.5-Flash` or `MAI-Image-2.5`.
 
 MAI image constraints:
@@ -116,4 +116,4 @@ MAI image constraints:
 - `supports MAI image deployments only`: the selected image model points at a
   non-MAI deployment. Use a deployed MAI image model for `image_generate`.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

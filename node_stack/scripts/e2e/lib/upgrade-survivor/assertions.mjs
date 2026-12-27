@@ -41,7 +41,7 @@ import {
 
 const command = process.argv[2];
 const legacyOperator =
-  process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO === "legacy-operator-state" ||
+  process.env.MAX_UPGRADE_SURVIVOR_SCENARIO === "legacy-operator-state" ||
   command?.includes("legacy-operator")
     ? await import("./legacy-operator-state.mjs")
     : undefined;
@@ -157,7 +157,7 @@ function seedLegacySessionMetadata(stateDir) {
         resolvedSkills: [
           {
             name: "legacy-heavy-skill-cache",
-            filePath: "/tmp/aurotrone-old-package/skills/legacy-heavy-skill-cache/SKILL.md",
+            filePath: "/tmp/max-old-package/skills/legacy-heavy-skill-cache/SKILL.md",
           },
         ],
       },
@@ -167,7 +167,7 @@ function seedLegacySessionMetadata(stateDir) {
       ...entry(LEGACY_SESSION_GROUP_ID, 200),
       lastChannel: "slack",
       lastTo: "CUPGRADE",
-      ...(getScenario() === "acpx-aurotrone-tools-bridge" ? { acp: LEGACY_ACP_META } : {}),
+      ...(getScenario() === "acpx-max-tools-bridge" ? { acp: LEGACY_ACP_META } : {}),
     },
     [LEGACY_CHILD_KEY]: {
       ...entry("upgrade-policy-child", 300),
@@ -294,7 +294,7 @@ async function seedLegacyCronScheduledAuthority(stateDir, packageRoot) {
       state: {},
     },
   ];
-  if (!usesCronOwnerAtBaseline(requireEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION"))) {
+  if (!usesCronOwnerAtBaseline(requireEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION"))) {
     for (const job of jobs) {
       delete job.owner;
     }
@@ -304,17 +304,17 @@ async function seedLegacyCronScheduledAuthority(stateDir, packageRoot) {
 }
 
 function getScenario() {
-  const scenario = process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO || "base";
+  const scenario = process.env.MAX_UPGRADE_SURVIVOR_SCENARIO || "base";
   assert(SCENARIOS.has(scenario), `unknown upgrade survivor scenario: ${scenario}`);
   return scenario;
 }
 
 function getConfig() {
-  return readJson(requireEnv("AUROTRONE_CONFIG_PATH"));
+  return readJson(requireEnv("MAX_CONFIG_PATH"));
 }
 
 function getCoverage() {
-  const file = process.env.AUROTRONE_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON;
+  const file = process.env.MAX_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON;
   if (!file || !fs.existsSync(file)) {
     return null;
   }
@@ -329,7 +329,7 @@ function acceptsIntent(coverage, id) {
 }
 
 function runtimeDependencyFixtures(stateDir, versioned) {
-  const version = versioned ? requireEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION") : undefined;
+  const version = versioned ? requireEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION") : undefined;
   const plugins = versioned
     ? ["discord", "feishu", "telegram", "whatsapp"]
     : ["discord", "telegram", "whatsapp"];
@@ -337,14 +337,14 @@ function runtimeDependencyFixtures(stateDir, versioned) {
     const root = path.join(
       stateDir,
       "plugin-runtime-deps",
-      versioned ? `aurotrone-${version}-${plugin}` : plugin,
+      versioned ? `max-${version}-${plugin}` : plugin,
     );
     return {
-      stampPath: path.join(root, ".aurotrone-runtime-deps-stamp.json"),
+      stampPath: path.join(root, ".max-runtime-deps-stamp.json"),
       stamp: { ...(versioned ? { packageVersion: version } : { version: 0 }), plugin, stale: true },
       sentinel: path.join(
         root,
-        ...(versioned ? [] : [".aurotrone-runtime-deps-copy-stale"]),
+        ...(versioned ? [] : [".max-runtime-deps-copy-stale"]),
         "node_modules",
         "stale-sentinel",
         "package.json",
@@ -364,8 +364,8 @@ function assertRuntimeDependenciesSurvived(stateDir, versioned) {
 }
 
 async function seedState(packageRoot) {
-  const stateDir = requireEnv("AUROTRONE_STATE_DIR");
-  const workspace = requireEnv("AUROTRONE_TEST_WORKSPACE_DIR");
+  const stateDir = requireEnv("MAX_STATE_DIR");
+  const workspace = requireEnv("MAX_TEST_WORKSPACE_DIR");
   const scenario = getScenario();
   if (scenario === "legacy-operator-state") {
     return;
@@ -380,7 +380,7 @@ async function seedState(packageRoot) {
       write(path.join(workspace, fileName), contents);
     }
   }
-  writeJson(path.join(workspace, "aurotrone-workspace-state.json"), {
+  writeJson(path.join(workspace, "max-workspace-state.json"), {
     version: 1,
     setupCompletedAt: "2026-04-01T00:00:00.000Z",
   });
@@ -392,7 +392,7 @@ async function seedState(packageRoot) {
     agentId: "main",
     title: "Existing user session",
   });
-  if (scenario === "acpx-aurotrone-tools-bridge") {
+  if (scenario === "acpx-max-tools-bridge") {
     writeJson(path.join(workspace, "state/my-job/cursor.json"), { lastProcessed: 41 });
     const id = "agent:main:acp:retained";
     writeJson(path.join(workspace, "state/sessions", `${encodeURIComponent(id)}.json`), {
@@ -459,7 +459,7 @@ function assertConfigSurvived() {
   const scenario = getScenario();
   if (scenario === "legacy-operator-state") {
     legacyOperator.assertLegacyOperatorConfig(
-      process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
+      process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
     );
     return;
   }
@@ -469,7 +469,7 @@ function assertConfigSurvived() {
 
   if (acceptsIntent(coverage, "update")) {
     const expectedChannel =
-      process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL ||
+      process.env.MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL ||
       (scenario === "prerelease-plugin-registry" ? "beta" : "stable");
     assert(
       expectedChannel === "stable" || expectedChannel === "beta",
@@ -512,7 +512,7 @@ function assertConfigSurvived() {
   if (coverage && acceptsIntent(coverage, "tool-search")) {
     const toolSearch = config.tools?.toolSearch;
     const legacyBaseline =
-      process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline" &&
+      process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline" &&
       !usesStructuredToolSearchAtBaseline(coverage.baselineVersion);
     assert(
       toolSearch?.mode === (legacyBaseline ? "code" : "tools"),
@@ -534,8 +534,8 @@ function assertConfigSurvived() {
   }
 
   if (coverage && acceptsIntent(coverage, "skill-library-split")) {
-    const baseline = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
-    const mode = process.env.AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE ?? "current";
+    const baseline = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
+    const mode = process.env.MAX_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE ?? "current";
     assert(mode === "current" || mode === "preserve", "Unknown skill library migration contract");
     const alreadySplit = coverage.baselineSkillLibraryToolSplit === true;
     const preserve = baseline || alreadySplit || mode === "preserve";
@@ -555,7 +555,7 @@ function assertConfigSurvived() {
   }
 
   if (coverage && acceptsIntent(coverage, "retired-openai-image-models")) {
-    const baseline = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
+    const baseline = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
     assertStrict.deepEqual(config.agents?.defaults?.mediaModels?.image, {
       primary: baseline ? "openai/gpt-image-1" : "openai/gpt-image-2",
       fallbacks: [
@@ -565,7 +565,7 @@ function assertConfigSurvived() {
     });
   }
   if (coverage && acceptsIntent(coverage, "silent-reply-internal-retirement")) {
-    const baseline = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
+    const baseline = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
     assertStrict.deepEqual(
       config.agents?.defaults?.silentReply,
       baseline ? { group: "allow", internal: "allow" } : { group: "allow" },
@@ -619,13 +619,13 @@ function assertConfigSurvived() {
     }
   }
 
-  if (coverage && acceptsIntent(coverage, "acpx-aurotrone-tools-bridge")) {
+  if (coverage && acceptsIntent(coverage, "acpx-max-tools-bridge")) {
     const pluginAllow = config.plugins?.allow ?? [];
     assert(pluginAllow.includes("acpx"), "ACPX plugin allow entry missing");
     assert(config.plugins?.entries?.acpx?.enabled === true, "ACPX plugin entry changed");
     assert(
       config.plugins?.entries?.acpx?.config?.openAuroToolsMcpBridge === true,
-      "ACPX Aurotrone tools bridge config changed",
+      "ACPX Max tools bridge config changed",
     );
   }
 
@@ -643,7 +643,7 @@ function assertConfigSurvived() {
   if (acceptsIntent(coverage, "discord-channel")) {
     const discord = config.channels?.discord;
     assert(discord?.enabled === true, "discord enabled flag changed");
-    const stage = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
+    const stage = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
     const discordAllowFrom =
       stage === "baseline" ? (discord.allowFrom ?? discord.dm?.allowFrom) : discord.allowFrom;
     const discordDmPolicy =
@@ -724,7 +724,7 @@ function assertConfigSurvived() {
 
   if (coverage && acceptsIntent(coverage, "logging")) {
     assert(
-      config.logging?.file === "~/aurotrone-upgrade-survivor/gateway.jsonl",
+      config.logging?.file === "~/max-upgrade-survivor/gateway.jsonl",
       "logging.file tilde path changed",
     );
   }
@@ -745,7 +745,7 @@ function captureLegacyOperatorPendingDelivery([stateDir, artifactRoot]) {
   let witness;
   try {
     captureSessionArchives(stateDir, path.join(artifactRoot, "session-archives"));
-    readDatabase(path.join(stateDir, "agents/ops/agent/aurotrone-agent.sqlite"), (db) => {
+    readDatabase(path.join(stateDir, "agents/ops/agent/max-agent.sqlite"), (db) => {
       witness = { row: readLegacyOperatorPendingDelivery(db) };
     });
   } catch (error) {
@@ -761,8 +761,8 @@ function captureLegacyOperatorPendingDelivery([stateDir, artifactRoot]) {
 }
 
 function assertLegacyOperatorPendingDelivery([updateJson, updateErr, restartRoute]) {
-  const stateDir = requireEnv("AUROTRONE_STATE_DIR");
-  const artifactRoot = requireEnv("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
+  const stateDir = requireEnv("MAX_STATE_DIR");
+  const artifactRoot = requireEnv("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
   const fixture = readJson(path.join(artifactRoot, "legacy-operator-pending-delivery.json"));
   for (const file of [updateJson, updateErr]) {
     assert(
@@ -772,7 +772,7 @@ function assertLegacyOperatorPendingDelivery([updateJson, updateErr, restartRout
   }
   let liveRow;
   let recoveredInputs = [];
-  readDatabase(path.join(stateDir, "agents/ops/agent/aurotrone-agent.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "agents/ops/agent/max-agent.sqlite"), (db) => {
     liveRow = readLegacyOperatorPendingDelivery(db);
     if (
       liveRow &&
@@ -788,7 +788,7 @@ function assertLegacyOperatorPendingDelivery([updateJson, updateErr, restartRout
   });
   let row = liveRow;
   const resident = restartRoute === "resident";
-  if (!resident && process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth") {
+  if (!resident && process.env.MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth") {
     const witness = readJson(
       path.join(artifactRoot, "legacy-operator-pending-delivery-before-start.json"),
     );
@@ -871,16 +871,16 @@ function assertLegacyOperatorPendingDelivery([updateJson, updateErr, restartRout
 }
 
 function assertStateSurvived() {
-  const stateDir = requireEnv("AUROTRONE_STATE_DIR");
-  const workspace = requireEnv("AUROTRONE_TEST_WORKSPACE_DIR");
+  const stateDir = requireEnv("MAX_STATE_DIR");
+  const workspace = requireEnv("MAX_TEST_WORKSPACE_DIR");
   const scenario = getScenario();
-  const stage = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
+  const stage = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
   if (scenario === "legacy-operator-state") {
     legacyOperator.assertLegacyOperatorConfig(stage);
     return;
   }
   assert(fs.existsSync(path.join(workspace, "IDENTITY.md")), "workspace identity file missing");
-  if (scenario === "acpx-aurotrone-tools-bridge") {
+  if (scenario === "acpx-max-tools-bridge") {
     assertStrict.deepEqual(readJson(path.join(workspace, "state/my-job/cursor.json")), {
       lastProcessed: 41,
     });
@@ -915,7 +915,7 @@ function assertStateSurvived() {
     }
   }
   if (scenario === "stale-source-plugin-shadow") {
-    const staleRoot = path.join(stateDir, "extensions", "opik-aurotrone");
+    const staleRoot = path.join(stateDir, "extensions", "opik-max");
     assert(
       fs.existsSync(path.join(staleRoot, "src", "index.ts")),
       "source-only plugin shadow fixture missing",
@@ -957,7 +957,7 @@ function assertAuthProfileMigrationSurvived(stateDir, stage) {
       `auth archive changed for ${source}`,
     );
   }
-  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (stateDatabase) => {
+  readDatabase(path.join(stateDir, "state", "max.sqlite"), (stateDatabase) => {
     const read = stateDatabase.prepare(
       "SELECT value_json FROM config_machine_state WHERE state_key = ?",
     );
@@ -1004,7 +1004,7 @@ function assertAuthProfileMigrationSurvived(stateDir, stage) {
 }
 
 function assertCronScheduledAuthorityMigrated(stateDir, stage) {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   assert(
     !fs.existsSync(path.join(stateDir, "cron", "jobs.json")),
     "retired cron fixture store exists",
@@ -1038,7 +1038,7 @@ function assertCronScheduledAuthorityMigrated(stateDir, stage) {
     assertStrict.deepEqual(paused?.schedule, { kind: "at", at: "2026-07-02T10:00:00.000Z" });
     assertStrict.deepEqual(paused?.payload, { kind: "agentTurn", message: "paused reminder" });
     const persistedOwner = usesCronOwnerAtBaseline(
-      requireEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION"),
+      requireEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION"),
     );
     if (persistedOwner) {
       assert(
@@ -1095,7 +1095,7 @@ function assertMeetingTranscriptsMigrated(stateDir, stage) {
     "archived meeting transcript JSONL missing",
   );
 
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   readDatabase(databasePath, (db) => {
     const session = db
       .prepare(
@@ -1139,7 +1139,7 @@ function assertMeetingTranscriptsMigrated(stateDir, stage) {
 function assertMeetingTranscriptExport(stateDir) {
   const legacySessionDir = path.join(stateDir, "transcripts", "2026-07-01", "design-review");
   const exportedDir = execFileSync(
-    "aurotrone",
+    "max",
     ["transcripts", "path", "2026-07-01/design-review", "--dir"],
     { encoding: "utf8", env: process.env },
   ).trim();
@@ -1162,14 +1162,14 @@ function assertMeetingTranscriptExport(stateDir) {
 async function assertRestartServingTurn(file) {
   assert(file, "assert-restart-serving-turn requires an output path");
   const sessionKey = "agent:main:main";
-  const marker = `AUROTRONE_E2E_SURVIVOR_${randomUUID().replaceAll("-", "").toUpperCase()}`;
+  const marker = `MAX_E2E_SURVIVOR_${randomUUID().replaceAll("-", "").toUpperCase()}`;
   const token = requireEnv("GATEWAY_AUTH_TOKEN_REF");
   const deadline = Date.now() + 120_000;
   const call = (method, params) => {
     const remainingMs = deadline - Date.now();
     assert(remainingMs > 0, "managed serving turn exceeded its two-minute budget");
     const result = spawnSync(
-      "aurotrone",
+      "max",
       [
         "gateway",
         "call",
@@ -1264,7 +1264,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
   assertStrict.equal(child?.sessionId, "upgrade-policy-child");
   assertStrict.deepEqual(child.inheritedToolAllow, ["message"]);
   assertStrict.equal(child.inheritedTelegramPostingRestrictions, undefined);
-  if (getScenario() === "acpx-aurotrone-tools-bridge") {
+  if (getScenario() === "acpx-max-tools-bridge") {
     assertStrict.deepEqual(
       readSavedAcpMetadata(stateDir, group),
       LEGACY_ACP_META,
@@ -1283,7 +1283,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
     );
   }
   if (source !== "file") {
-    const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const dbPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     readDatabase(dbPath, (db) => {
       const count = db.prepare(
         "SELECT COUNT(*) AS count FROM transcript_events WHERE session_id = ?",
@@ -1332,7 +1332,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
 }
 
 function readSavedAcpMetadata(stateDir, group) {
-  const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const dbPath = path.join(stateDir, "state", "max.sqlite");
   if (!fs.existsSync(dbPath)) {
     return group.acp;
   }
@@ -1369,7 +1369,7 @@ function readSavedAcpMetadata(stateDir, group) {
 }
 
 function readMigratedSessionStore(stateDir, targetStorePath) {
-  const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
   if (fs.existsSync(dbPath)) {
     const snapshot = readDatabase(dbPath, (db) => {
       const tables = new Set(
@@ -1443,7 +1443,7 @@ function readMigratedSessionStore(stateDir, targetStorePath) {
 }
 
 function readInstalledPluginIndex() {
-  const stateDir = requireEnv("AUROTRONE_STATE_DIR");
+  const stateDir = requireEnv("MAX_STATE_DIR");
   const index = readPluginInstallIndex({ stateDir, summary: true });
   assert(index.installRecords, "installed plugin index missing");
   return index;
@@ -1456,15 +1456,15 @@ function assertBaselinePlugin([expectedVersion, pluginId, tag]) {
   const installed =
     record?.source === "npm"
       ? readJson(path.join(resolveHomePath(record.installPath), "package.json"))
-      : assertExternalPluginInstall(records, pluginId, `@aurotrone/${pluginId}`);
+      : assertExternalPluginInstall(records, pluginId, `@max/${pluginId}`);
   const prefix = record.source === "aurohub" ? "aurohub:" : "";
   assert(
-    record.spec === `${prefix}@aurotrone/${pluginId}@${tag}`,
+    record.spec === `${prefix}@max/${pluginId}@${tag}`,
     "baseline plugin selector changed",
   );
-  assert(installed.name === `@aurotrone/${pluginId}`, "baseline plugin package identity changed");
+  assert(installed.name === `@max/${pluginId}`, "baseline plugin package identity changed");
   assert(installed.version === expectedVersion, "baseline plugin is not the baseline version");
-  console.log(`Baseline plugin: @aurotrone/${pluginId}@${expectedVersion}, selector=${tag}.`);
+  console.log(`Baseline plugin: @max/${pluginId}@${expectedVersion}, selector=${tag}.`);
 }
 
 function assertExternalPluginInstall(records, pluginId, packageName) {
@@ -1498,7 +1498,7 @@ function assertExternalPluginInstall(records, pluginId, packageName) {
     `configured external ${pluginId} package name changed: ${packageJson.name}`,
   );
   if (installedFromNpm) {
-    const stateDir = requireEnv("AUROTRONE_STATE_DIR");
+    const stateDir = requireEnv("MAX_STATE_DIR");
     assert(
       isPathInsideManagedNpmProjectPackageRoot({ stateDir, installPath, packageName }),
       `configured external ${pluginId} npm install path outside managed npm project root: ${installPath}`,
@@ -1513,7 +1513,7 @@ function assertExternalPluginInstall(records, pluginId, packageName) {
     record.aurohubPackage === packageName,
     `configured external ${pluginId} AuroHub package changed: ${record.aurohubPackage}`,
   );
-  const extensionsRoot = path.join(requireEnv("AUROTRONE_STATE_DIR"), "extensions");
+  const extensionsRoot = path.join(requireEnv("MAX_STATE_DIR"), "extensions");
   assert(
     isPathInside(extensionsRoot, installPath),
     `configured external ${pluginId} AuroHub install path outside managed extensions root: ${installPath}`,
@@ -1608,12 +1608,12 @@ function assertNpmPluginInstall([
     expectedVersion,
     capabilityConsentSupported,
   );
-  const artifactDir = requireEnv("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR");
+  const artifactDir = requireEnv("MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR");
   const { manifest } = validatePrepublishPluginRegistryArtifact({
     artifactDir,
-    expectedSourceSha: requireEnv("AUROTRONE_DOCKER_E2E_SELECTED_SHA"),
+    expectedSourceSha: requireEnv("MAX_DOCKER_E2E_SELECTED_SHA"),
     expectedCandidateVersion: expectedRegistryVersion,
-    expectedManifestSha256: requireEnv("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256"),
+    expectedManifestSha256: requireEnv("MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256"),
     requiredPackages: [packageName],
   });
   const artifact = manifest.packages.find((entry) => entry.name === packageName);
@@ -1654,9 +1654,9 @@ function assertCompanionPluginInstalls([expectedVersion, capabilityConsentSuppor
   );
   const records = readInstalledPluginIndex().installRecords ?? {};
   for (const [pluginId, packageName, source] of [
-    ["discord", "@aurotrone/discord", "npm"],
-    ["whatsapp", "@aurotrone/whatsapp", "aurohub"],
-    ["codex", "@aurotrone/codex", "npm"],
+    ["discord", "@max/discord", "npm"],
+    ["whatsapp", "@max/whatsapp", "aurohub"],
+    ["codex", "@max/codex", "npm"],
   ]) {
     const packageJson = assertExternalPluginInstall(records, pluginId, packageName);
     const record = records[pluginId];
@@ -1694,7 +1694,7 @@ function assertPluginArtifactConsent(
   );
   if (capabilityConsentSupported === "1") {
     const inspection = JSON.parse(
-      execFileSync("aurotrone", ["plugins", "inspect", pluginId, "--json"], {
+      execFileSync("max", ["plugins", "inspect", pluginId, "--json"], {
         encoding: "utf8",
         timeout: 120_000,
       }),
@@ -1744,7 +1744,7 @@ function assertRecoveredPluginInstalls(args) {
 
 function assertConfiguredPluginInstalls() {
   const coverage = getCoverage();
-  const stage = process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
+  const stage = process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival";
   if (!coverage || !acceptsIntent(coverage, "configured-plugin-installs")) {
     return;
   }
@@ -1755,11 +1755,11 @@ function assertConfiguredPluginInstalls() {
   const records = index.installRecords ?? {};
   assertOptionalConfiguredPluginIndex(records, index.plugins ?? [], {
     bundled: true,
-    packageName: "@aurotrone/matrix",
+    packageName: "@max/matrix",
     pluginId: "matrix",
   });
   assertOptionalConfiguredPluginIndex(records, index.plugins ?? [], {
-    packageName: "@aurotrone/brave-plugin",
+    packageName: "@max/brave-plugin",
     pluginId: "brave",
   });
   assert(!records.telegram, "internal telegram plugin should not be installed externally");
@@ -1956,7 +1956,7 @@ function assertRecoverableUpdateJson([file, expectedVersion, , baselineVersion])
       "",
     );
     const match =
-      /^Plugin "([^"]+)" requires capability consent(?:\. Use aurotrone plugins install or aurotrone plugins enable with --accept-capabilities, then retry\.|; rerun with --accept-capabilities\.)$/.exec(
+      /^Plugin "([^"]+)" requires capability consent(?:\. Use max plugins install or max plugins enable with --accept-capabilities, then retry\.|; rerun with --accept-capabilities\.)$/.exec(
         reason,
       );
     assertStrict.ok(match && reviewed.has(match[1]), "Unexpected plugin convergence failure.");
@@ -1982,10 +1982,10 @@ function assertExpectedMissingCodexOutcomes(result, expectedVersion) {
   );
   const failure = failures.at(-1);
   const missingNpmPackage =
-    `Failed to install missing configured plugin "codex" from @aurotrone/codex: ` +
-    `Package not found on npm: @aurotrone/codex@${expectedVersion}.`;
+    `Failed to install missing configured plugin "codex" from @max/codex: ` +
+    `Package not found on npm: @max/codex@${expectedVersion}.`;
   const missingAuroHubPackage =
-    'Failed to install missing configured plugin "codex" from aurohub:@aurotrone/codex: Package not found on AuroHub.';
+    'Failed to install missing configured plugin "codex" from aurohub:@max/codex: Package not found on AuroHub.';
   assert(
     failure.pluginId === "codex" &&
       failure.code === undefined &&
@@ -2000,11 +2000,11 @@ function assertExpectedMissingCodexOutcomes(result, expectedVersion) {
         transition.pluginId === "codex" &&
         transition.code === undefined &&
         transition.message ===
-          "@aurotrone/codex unavailable; using aurohub:@aurotrone/codex instead.",
+          "@max/codex unavailable; using aurohub:@max/codex instead.",
       "missing Codex update retained an unexpected source transition",
     );
   }
-  const repairCommand = "aurotrone plugins update codex";
+  const repairCommand = "max plugins update codex";
   for (const outcome of failures) {
     assert(
       plugins.warnings?.some(
@@ -2102,7 +2102,7 @@ function assertSuccessfulUpdateResult(result, expectedVersion) {
         (step) =>
           !(
             step?.exitCode === 0 ||
-            (step?.name === "aurotrone doctor" &&
+            (step?.name === "max doctor" &&
               step.exitCode === 86 &&
               step.advisory?.kind === "package-post-install-doctor") ||
             (step?.name === "activated-gateway-startup" &&
@@ -2280,19 +2280,19 @@ const commands = {
   "assert-exec-approvals": () => {
     if (getScenario() === "legacy-operator-state") {
       legacyOperator.assertLegacyOperatorApprovals(
-        process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
+        process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
       );
     } else if (!["watchos-direct-node", "mobile-pairing-reconnect"].includes(getScenario())) {
       assertExecApprovalPolicySurvived(
-        requireEnv("AUROTRONE_STATE_DIR"),
-        process.env.AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
+        requireEnv("MAX_STATE_DIR"),
+        process.env.MAX_UPGRADE_SURVIVOR_ASSERT_STAGE || "survival",
       );
     }
   },
   "volume-doctor-budget": ([file]) => {
-    const measured = measureVolumeDoctorBudget(requireEnv("AUROTRONE_STATE_DIR"));
+    const measured = measureVolumeDoctorBudget(requireEnv("MAX_STATE_DIR"));
     const budgetSeconds = readPositiveIntEnvWithEmptyFallback(
-      "AUROTRONE_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS",
+      "MAX_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS",
       measured.computedSeconds,
     );
     const budget = { ...measured, budgetSeconds };
@@ -2302,7 +2302,7 @@ const commands = {
   },
   "seed-volume": async ([volume]) => {
     assert(getScenario() === "sqlite-volume", "seed-volume requires the sqlite-volume scenario");
-    const stateDir = requireEnv("AUROTRONE_STATE_DIR");
+    const stateDir = requireEnv("MAX_STATE_DIR");
     await seedUpgradeVolume(stateDir, volume);
   },
   "assert-config": assertConfigSurvived,
@@ -2316,7 +2316,7 @@ const commands = {
       getScenario() === "meeting-transcripts-sqlite",
       "transcript export requires the meeting scenario",
     );
-    assertMeetingTranscriptExport(requireEnv("AUROTRONE_STATE_DIR"));
+    assertMeetingTranscriptExport(requireEnv("MAX_STATE_DIR"));
   },
   "assert-npm-plugin-install": assertNpmPluginInstall,
   "assert-companion-installs": assertCompanionPluginInstalls,

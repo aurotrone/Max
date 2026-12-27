@@ -77,7 +77,7 @@ flow:
             expr: "`${env.gateway.baseUrl}/api/diagnostics/prometheus`"
         - set: gatewayToken
           value:
-            expr: "String(env.gateway.token ?? env.gateway.runtimeEnv.AUROTRONE_GATEWAY_TOKEN ?? '')"
+            expr: "String(env.gateway.token ?? env.gateway.runtimeEnv.MAX_GATEWAY_TOKEN ?? '')"
         - assert:
             expr: "gatewayToken.length > 0"
             message: "expected QA gateway token to be available for protected scrape"
@@ -119,28 +119,28 @@ flow:
           value:
             expr: "String(authenticatedScrape.text ?? '')"
         - assert:
-            expr: "prometheusText.includes('# TYPE aurotrone_run_completed_total counter')"
+            expr: "prometheusText.includes('# TYPE max_run_completed_total counter')"
             message: "missing run completion counter"
         - assert:
-            expr: "prometheusText.includes('# TYPE aurotrone_run_duration_seconds histogram')"
+            expr: "prometheusText.includes('# TYPE max_run_duration_seconds histogram')"
             message: "missing run duration histogram"
         - assert:
-            expr: "prometheusText.includes('# TYPE aurotrone_model_call_total counter')"
+            expr: "prometheusText.includes('# TYPE max_model_call_total counter')"
             message: "missing model call counter"
         - assert:
-            expr: "prometheusText.includes('# TYPE aurotrone_harness_run_total counter')"
+            expr: "prometheusText.includes('# TYPE max_harness_run_total counter')"
             message: "missing harness run counter"
         - assert:
-            expr: "/^aurotrone_run_completed_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
+            expr: "/^max_run_completed_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
             message: "missing positive completed-run sample"
         - assert:
-            expr: "/^aurotrone_model_call_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
+            expr: "/^max_model_call_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
             message: "missing positive completed model-call sample"
         - assert:
-            expr: "/^aurotrone_harness_run_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
+            expr: "/^max_harness_run_total\\{[^}\\n]*outcome=\"completed\"[^}\\n]*\\}\\s+[1-9]\\d*(?:\\.\\d+)?$/m.test(prometheusText)"
             message: "missing positive completed harness-run sample"
         - assert:
-            expr: 'prometheusText.includes(''aurotrone_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1'')'
+            expr: 'prometheusText.includes(''max_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1'')'
             message: "missing diagnostics-prometheus exporter-start sample"
         - assert:
             expr: "!prometheusText.includes(config.secretNeedle)"
@@ -161,8 +161,8 @@ flow:
             expr: "!/\\/tmp\\/|\\/private\\/tmp\\/|\\/app\\//.test(prometheusText)"
             message: "prometheus output leaked a local file path"
         - assert:
-            expr: "!prometheusText.includes('aurotrone.content.')"
+            expr: "!prometheusText.includes('max.content.')"
             message: "prometheus output leaked content attributes"
         - assert:
-            expr: "!/aurotrone_prometheus_series_dropped_total(?:\\{[^}]*\\})?\\s+(?!0(?:\\.0+)?(?:\\s|$))/.test(prometheusText)"
+            expr: "!/max_prometheus_series_dropped_total(?:\\{[^}]*\\})?\\s+(?!0(?:\\.0+)?(?:\\s|$))/.test(prometheusText)"
             message: "prometheus dropped series during the smoke"

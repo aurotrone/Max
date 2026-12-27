@@ -3,7 +3,7 @@ import type { GatewayServiceCommandConfig } from "../../daemon/service-types.js"
 import { resolveUpdatedGatewayRestartPort } from "./update-command-service-plan.js";
 
 const command = (foreignServiceAccount?: string): GatewayServiceCommandConfig => ({
-  programArguments: ["/usr/bin/aurotrone", "gateway", "--port", "29171"],
+  programArguments: ["/usr/bin/max", "gateway", "--port", "29171"],
   ...(foreignServiceAccount ? { foreignServiceAccount } : {}),
 });
 
@@ -12,7 +12,7 @@ describe("resolveUpdatedGatewayRestartPort", () => {
     await expect(
       resolveUpdatedGatewayRestartPort({
         config: {},
-        serviceEnv: { AUROTRONE_GATEWAY_PORT: "29172" },
+        serviceEnv: { MAX_GATEWAY_PORT: "29172" },
         serviceCommand: command(),
       }),
     ).resolves.toBe(29171);
@@ -22,7 +22,7 @@ describe("resolveUpdatedGatewayRestartPort", () => {
     await expect(
       resolveUpdatedGatewayRestartPort({
         config: {},
-        serviceEnv: { AUROTRONE_GATEWAY_PORT: "29172" },
+        serviceEnv: { MAX_GATEWAY_PORT: "29172" },
         serviceCommand: command("alice"),
       }),
     ).resolves.toBe(29172);

@@ -9,7 +9,7 @@ import {
 } from "../../scripts/lib/vitest-build-prerequisites.mts";
 
 it("consumes the prepared private-QA runtime without replacing its generation", async () => {
-  expect(process.env.AUROTRONE_E2E_USE_PREBUILT_DIST).toBe("1");
+  expect(process.env.MAX_E2E_USE_PREBUILT_DIST).toBe("1");
   const stamps = LOCAL_BUILD_METADATA_DIST_PATHS.map((file) => ({
     file,
     bytes: readFileSync(file),

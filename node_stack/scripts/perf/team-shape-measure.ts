@@ -283,7 +283,7 @@ async function measure() {
   const hostLoadBefore = loadavg();
   {
     fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-    if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
+    if (!isRecord(fixture) || fixture.format !== "max-team-shape-v1") {
       throw new Error(
         "--state-dir must contain a generated team-shape fixture; never use live state",
       );
@@ -298,7 +298,7 @@ async function measure() {
       probe.close((error) => (error ? reject(error) : resolve()));
     });
     const log = createWriteStream(path.join(output, "gateway.log"));
-    const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+    const config = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
     config.diagnostics = { ...config.diagnostics, enabled: true };
     if (firstChat) {
       const { startRestartStressProvider } = await import("./team-shape-restart-provider.ts");
@@ -311,7 +311,7 @@ async function measure() {
       });
       closeProvider = () => provider.close();
       const ref = "openai/" + model;
-      const agentRuntime = { id: "aurotrone" };
+      const agentRuntime = { id: "max" };
       config.plugins = { enabled: true, allow: ["openai"] };
       config.models = {
         mode: "replace",
@@ -350,7 +350,7 @@ async function measure() {
     if (searchAllocation) {
       config.models = { ...config.models, catalogRefresh: { enabled: false } };
     }
-    const configPath = path.join(output, "aurotrone.json");
+    const configPath = path.join(output, "max.json");
     writeFileSync(configPath, JSON.stringify(config));
     const preload = path.join(output, "rpc-preload.mjs");
     writeFileSync(
@@ -361,10 +361,10 @@ import { channel } from 'node:diagnostics_channel';
 if (isMainThread) {
   let rows = [];
   const seen = new Set();
-  const sample = channel('aurotrone.session.projection.sample');
+  const sample = channel('max.session.projection.sample');
   const work = { reads: 0, repeatedReads: 0, ownershipReads: 0 };
   let projection;
-  channel('aurotrone.session.projection').subscribe(event => {
+  channel('max.session.projection').subscribe(event => {
     if (event.reads) {
       for (const generation of event.reads) {
         work.reads++;
@@ -379,7 +379,7 @@ if (isMainThread) {
       Object.assign(work, event);
     }
   });
-  channel('aurotrone.session.list').subscribe(event => {
+  channel('max.session.list').subscribe(event => {
     if (event.operation !== 'sessions.list' || rows.length >= ${clientCount * 2}) return;
     const row = { phaseDurationsMs: event.phaseDurationsMs };
     for (const key of ['handlerElapsedMs', 'prepareThreadCpuMs', 'rowThreadCpuMs',
@@ -402,7 +402,7 @@ if (isMainThread) {
 }`
         : `import { isMainThread } from 'node:worker_threads';
 import { channel } from 'node:diagnostics_channel';
-const sessionLists = channel('aurotrone.session.list');
+const sessionLists = channel('max.session.list');
 if (isMainThread) {
   const { onTrustedInternalDiagnosticEvent, setDiagnosticsEnabledForProcess, waitForDiagnosticEventsDrained } =
     await import(${JSON.stringify(new URL("../../src/infra/diagnostic-events.ts", import.meta.url).href)});
@@ -421,7 +421,7 @@ if (isMainThread) {
     }
   }, { includeTrusted: ['gateway.rpc'] });
   process.on('message', async message => {
-    if (message?.channel !== 'aurotrone-gateway-bench-profile' || message.kind !== 'cpu') return;
+    if (message?.channel !== 'max-gateway-bench-profile' || message.kind !== 'cpu') return;
     if (message.action === 'start') { rows = []; rowWork = []; }
     if (message.action === 'stop') {
       process.channel?.ref();
@@ -463,12 +463,12 @@ if (isMainThread) {
         env: createGatewayBenchEnv(path.join(root, "home"), configPath, {
           startupTrace: coldBurst,
           caseEnv: {
-            AUROTRONE_STATE_DIR: root,
-            AUROTRONE_PROFILE: profile,
+            MAX_STATE_DIR: root,
+            MAX_PROFILE: profile,
             TMPDIR: path.join(root, "tmp"),
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-${profile}`,
-            AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${profile}`,
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SYSTEMD_UNIT: `max-gateway-${profile}`,
+            MAX_LAUNCHD_LABEL: `ai.max.${profile}`,
           },
         }),
       },
@@ -506,7 +506,7 @@ if (isMainThread) {
       "invest",
       "agent:",
       "assistant",
-      "aurotrone",
+      "max",
       "unmatched search",
     ];
     const round = async (
@@ -757,7 +757,7 @@ if (isMainThread) {
     { name: "general", params: { source: "sessions-page" } },
     {
       name: "runtime-search",
-      params: { source: "sessions-page", search: "aurotrone", archived: "all" },
+      params: { source: "sessions-page", search: "max", archived: "all" },
     },
     { name: "compact", params: { rowMode: "compact", source: "agent-roster" } },
     {

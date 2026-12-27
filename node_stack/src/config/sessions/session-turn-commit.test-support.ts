@@ -3,9 +3,9 @@ import { channel } from "node:diagnostics_channel";
 import { expect, it, vi } from "vitest";
 import type { DatabaseEngineId } from "../../infra/database-engine/types.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
   resolveSqliteTranscriptScope,
@@ -40,7 +40,7 @@ export function runSessionTurnCountTests(harness: TurnTestHarness) {
         replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
         const resolved = resolveSqliteTranscriptScope(scope);
         const databaseOptions = toDatabaseOptions(resolved);
-        const database = openAurotroneAgentDatabase(databaseOptions);
+        const database = openMaxAgentDatabase(databaseOptions);
         const select = (columns: string) =>
           database.db
             .prepare(`SELECT ${columns} FROM session_windows WHERE session_id = ?`)
@@ -58,14 +58,14 @@ export function runSessionTurnCountTests(harness: TurnTestHarness) {
         });
         let authority: SessionTranscriptAuthority | undefined;
         const commit = (messages: SessionTranscriptTurnMessageAppend[]) =>
-          runAurotroneAgentWriteTransaction((db) => {
+          runMaxAgentWriteTransaction((db) => {
             const result = kernel.commit(db, messages).result;
             const fact = readStagedSessionTranscriptAuthority(db)?.[0]?.facts.get(scope.sessionKey);
             authority = fact?.kind === "postimage" ? fact.value : undefined;
             return result;
           }, databaseOptions);
         commit([{ eventId: "seed", message: { role: "assistant", content: "Existing history" } }]);
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           () =>
             database.db
               .prepare(
@@ -76,7 +76,7 @@ export function runSessionTurnCountTests(harness: TurnTestHarness) {
         );
         vi.spyOn(Date, "now").mockReturnValue(5000);
         const measured = { statements: 0, trips: 0 };
-        const events = channel("aurotrone.database.statement");
+        const events = channel("max.database.statement");
         const observe = (value: unknown) => {
           const event = value as { engine: string; sql?: string; outcome: string };
           if (event.engine === harness.engine && event.outcome === "ok") {
@@ -207,8 +207,8 @@ export function runSessionTurnPostimageTests(harness: TurnTestHarness) {
         }
         const resolved = resolveSqliteTranscriptScope(scope);
         const options = toDatabaseOptions(resolved);
-        const database = openAurotroneAgentDatabase(options);
-        runAurotroneAgentWriteTransaction(() => {
+        const database = openMaxAgentDatabase(options);
+        runMaxAgentWriteTransaction(() => {
           if (scenario === "missing") {
             database.db
               .prepare("DELETE FROM session_transcript_index_state WHERE session_id = ?")
@@ -269,7 +269,7 @@ export function runSessionTurnPostimageTests(harness: TurnTestHarness) {
           }
         }
         const commit = () =>
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             (db) => kernel.commit(db, messages, { scheduleProjectionReconcile: false }).result,
             options,
           );

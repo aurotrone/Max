@@ -6,6 +6,6 @@ export function isChannelStartupSuppressedByEnvironment(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   return (
-    isTruthyEnvValue(env.AUROTRONE_SKIP_CHANNELS) || isTruthyEnvValue(env.AUROTRONE_SKIP_PROVIDERS)
+    isTruthyEnvValue(env.MAX_SKIP_CHANNELS) || isTruthyEnvValue(env.MAX_SKIP_PROVIDERS)
   );
 }

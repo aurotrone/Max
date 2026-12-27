@@ -29,7 +29,7 @@ function windowsAclQueryResult(
   };
 }
 
-const tempCases = new AsyncTempCaseFactory("aurotrone-security-audit-win-");
+const tempCases = new AsyncTempCaseFactory("max-security-audit-win-");
 
 beforeEach(() => {
   vi.stubEnv("FS_SAFE_NATIVE_MODE", "off");
@@ -42,7 +42,7 @@ afterAll(() => tempCases.cleanup());
 async function auditAcl(label: string, stateGrant?: { sid: string; mask: number }) {
   const stateDir = path.join(await tempCases.makeTmpDir(label), "state");
   await fs.mkdir(stateDir, { recursive: true });
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await fs.writeFile(configPath, "{}\n", "utf-8");
   return collectSecurityAuditFindings(
     { agents: { entries: { main: {} } } },

@@ -24,7 +24,7 @@ it.each([
   runCommandWithTimeout.mockResolvedValue(
     createCommandResult({ stdout, code: 1, killed: termination !== "exit", termination }),
   );
-  const result = await execScheduledTaskEnabledChange("Aurotrone Gateway", false);
+  const result = await execScheduledTaskEnabledChange("Max Gateway", false);
   expect(result.code).not.toBe(0);
   expect(result.hresult).toBe(hresult);
   expect(runCommandWithTimeout.mock.lastCall?.[1]).toMatchObject({ timeoutMs: 60_000 });
@@ -41,7 +41,7 @@ it.each([
     runCommandWithTimeout.mockResolvedValue(
       createCommandResult({ stdout, code: termination === "exit" ? 0 : null, termination }),
     );
-    const result = await execSchtasks(["/Change", "/TN", "Aurotrone Gateway", "/DISABLE"]);
+    const result = await execSchtasks(["/Change", "/TN", "Max Gateway", "/DISABLE"]);
     expect(result).toEqual({ stdout, stderr, code });
     const options = runCommandWithTimeout.mock.lastCall?.[1];
     expect(options.timeoutMs).toBe(15_000);

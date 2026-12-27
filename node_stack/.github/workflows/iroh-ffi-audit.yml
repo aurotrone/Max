@@ -7,8 +7,8 @@ on:
     branches: [main]
     paths: &iroh_ffi_audit_paths
       - ".github/workflows/iroh-ffi-audit.yml"
-      - "crates/aurotrone-iroh-ffi/Cargo.lock"
-      - "crates/aurotrone-iroh-ffi/Cargo.toml"
+      - "crates/max-iroh-ffi/Cargo.lock"
+      - "crates/max-iroh-ffi/Cargo.toml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: *iroh_ffi_audit_paths
@@ -30,13 +30,13 @@ env:
 
 jobs:
   audit:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
         shell: bash
-        working-directory: crates/aurotrone-iroh-ffi
+        working-directory: crates/max-iroh-ffi
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

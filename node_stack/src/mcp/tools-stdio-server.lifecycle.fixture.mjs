@@ -10,9 +10,9 @@ const [role, version, shutdown, root] = isMainThread ? process.argv.slice(2) : w
 const fixture = fileURLToPath(import.meta.url);
 process.env.HOME = root;
 process.env.USERPROFILE = root;
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 
 if (role === "server") {
   const { createToolsMcpServer, connectToolsMcpServerToStdio } =
@@ -93,9 +93,9 @@ if (role === "server") {
         PATH: process.env.PATH,
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
-        AUROTRONE_CONFIG_PATH: process.env.AUROTRONE_CONFIG_PATH,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_STATE_DIR: process.env.MAX_STATE_DIR,
+        MAX_CONFIG_PATH: process.env.MAX_CONFIG_PATH,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
       stdio: ["pipe", "pipe", "pipe", "ipc"],
       serialization: "json",

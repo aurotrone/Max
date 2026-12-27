@@ -16,10 +16,10 @@ import { recoveryFixture } from "../../gateway/operator-run-recovery.test-suppor
 import { createReadService } from "../../gateway/server-methods/cron-read.test-support.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { markCronJobActive } from "../active-jobs.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { CronOperatorSourceError, cronOperatorSourceRefusal } from "../operator-source-error.js";
@@ -56,7 +56,7 @@ describe("cron failure alert outcome write-back", () => {
   const endedAt = dueAt + 10;
 
   it("retains a stored operator-source incident when an authorized force run retries the refused source", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const store = fixtures.makeStorePath();
       const profile = ensureProfileForEmail("fixture-operator-source@example.test");
       setUserProfileRole(profile.id, "scheduler");
@@ -220,7 +220,7 @@ describe("cron failure alert outcome write-back", () => {
       const sandboxGuidance =
         "This script runs outside a chat and cannot use the restricted environment your session requires. Use a conversation automation that supports these restrictions instead.";
       const historicalText = `I did not authorize this script. ${sandboxGuidance}`;
-      const currentText = `Aurotrone did not authorize this script. ${sandboxGuidance}`;
+      const currentText = `Max did not authorize this script. ${sandboxGuidance}`;
       const wrapError = (error: string) =>
         source === "trigger"
           ? `cron trigger evaluation failed (internal_error): ${error}`
@@ -387,7 +387,7 @@ describe("cron failure alert outcome write-back", () => {
     const missingAccount = new Error('Auth profile "openai:example" was not found.');
     const legacy = normalizeCronRunErrorText(
       new Error(
-        "I did not run this automation. Its pinned inference account no longer exists. Pick another account with `aurotrone automations edit <jobId> --model <provider/model>@<account>`, or remove the pin with `--model <provider/model>`.",
+        "I did not run this automation. Its pinned inference account no longer exists. Pick another account with `max automations edit <jobId> --model <provider/model>@<account>`, or remove the pin with `--model <provider/model>`.",
         { cause: missingAccount },
       ),
     );
@@ -853,7 +853,7 @@ describe("cron failure alert outcome write-back", () => {
       sendCronFailureAlert,
     });
 
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     database.exec(`
       CREATE TRIGGER reject_outcome_write
       BEFORE UPDATE ON cron_jobs

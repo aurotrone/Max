@@ -4,10 +4,10 @@ import { inspect } from "node:util";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import * as securityEvents from "../plugins/security-events.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { buildTemplateAddPlan } from "./lifecycle.js";
@@ -33,7 +33,7 @@ vi.mock("../process/exec.js", async (original) => {
 });
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   io.run.mockReset();
 });
@@ -47,21 +47,21 @@ it.each([
   async ({ sourceWarning, planDependencyWarning }) => {
     const root = dirs.make("template-plugin-preflight-");
     const env = {
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "state", "max.json"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
     };
     const plugin = path.join(root, "plugins", "checked");
     await fs.mkdir(plugin, { recursive: true });
-    await fs.mkdir(env.AUROTRONE_STATE_DIR);
+    await fs.mkdir(env.MAX_STATE_DIR);
     writeJsonFile(path.join(plugin, "package.json"), {
       name: "checked",
       version: "1.0.0",
       type: "module",
       dependencies: { "fixture-dependency": "1.0.0" },
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
-    writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
+    writeJsonFile(path.join(plugin, "max.plugin.json"), {
       id: "checked",
       configSchema: { type: "object", properties: {} },
     });
@@ -71,7 +71,7 @@ it.each([
     );
     const policy = path.join(root, "policy.cjs");
     await fs.writeFile(policy, "// Synthetic operator policy executable.\n", { mode: 0o700 });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       security: {
         installPolicy: {
           enabled: true,
@@ -80,11 +80,11 @@ it.each([
       },
     };
     const configText = JSON.stringify(config);
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH, configText);
+    await fs.writeFile(env.MAX_CONFIG_PATH, configText);
     writeJsonFile(path.join(root, "package.json"), {
       name: "reviewed-template",
       version: "1.0.0",
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     });
     await fs.writeFile(
       path.join(root, "AURO.md"),
@@ -184,8 +184,8 @@ it.each([
       }
       expect(installedDependencies).toBe(1);
       expect(success).not.toHaveBeenCalled();
-      expect(await fs.readdir(env.AUROTRONE_STATE_DIR)).not.toContain("extensions");
-      expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(configText);
+      expect(await fs.readdir(env.MAX_STATE_DIR)).not.toContain("extensions");
+      expect(await fs.readFile(env.MAX_CONFIG_PATH, "utf8")).toBe(configText);
       const validated = await validateTemplateProject(root);
       if (!validated.ok) {
         throw new Error(JSON.stringify(validated.diagnostics));
@@ -225,10 +225,10 @@ it.each([
       });
       expect(success).not.toHaveBeenCalled();
       expect(
-        await fs.readdir(path.join(env.AUROTRONE_STATE_DIR, "extensions")).catch(() => []),
+        await fs.readdir(path.join(env.MAX_STATE_DIR, "extensions")).catch(() => []),
       ).toEqual([]);
       expect(await loadInstalledPluginIndexInstallRecords({ env })).toEqual({});
-      expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(configText);
+      expect(await fs.readFile(env.MAX_CONFIG_PATH, "utf8")).toBe(configText);
       dependencyScans = 0;
       changeAt = Number.POSITIVE_INFINITY;
       expect(await apply()).toEqual([
@@ -254,21 +254,21 @@ it.each([
 it("previews a bundled plugin without installing its dependencies when no package preflight is supplied", async () => {
   const root = dirs.make("template-plugin-offline-preview-");
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "state", "max.json"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
   };
   const plugin = path.join(root, "plugins", "checked");
   await fs.mkdir(plugin, { recursive: true });
-  await fs.mkdir(env.AUROTRONE_STATE_DIR);
+  await fs.mkdir(env.MAX_STATE_DIR);
   writeJsonFile(path.join(plugin, "package.json"), {
     name: "checked",
     version: "1.0.0",
     type: "module",
     dependencies: { "fixture-dependency": "1.0.0" },
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(plugin, "max.plugin.json"), {
     id: "checked",
     configSchema: { type: "object", properties: {} },
   });
@@ -279,7 +279,7 @@ it("previews a bundled plugin without installing its dependencies when no packag
   writeJsonFile(path.join(root, "package.json"), {
     name: "offline-template",
     version: "1.0.0",
-    aurotrone: { template: "AURO.md" },
+    max: { template: "AURO.md" },
   });
   await fs.writeFile(
     path.join(root, "AURO.md"),
@@ -305,6 +305,6 @@ it("previews a bundled plugin without installing its dependencies when no packag
       }),
     );
     expect(io.run).not.toHaveBeenCalled();
-    expect(await fs.readdir(env.AUROTRONE_STATE_DIR)).not.toContain("extensions");
+    expect(await fs.readdir(env.MAX_STATE_DIR)).not.toContain("extensions");
   });
 });

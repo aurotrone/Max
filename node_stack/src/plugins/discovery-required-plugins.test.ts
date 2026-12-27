@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 
@@ -11,12 +11,12 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function writePlugin(root: string, id: string, requiresPlugins?: string[]): string {
   fs.mkdirSync(root, { recursive: true, mode: 0o755 });
   fs.writeFileSync(
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(root, "max.plugin.json"),
     JSON.stringify({ id, requiresPlugins, configSchema: { type: "object" } }),
   );
   fs.writeFileSync(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "@test/plugin", aurotrone: { extensions: ["./index.js"] } }),
+    JSON.stringify({ name: "@test/plugin", max: { extensions: ["./index.js"] } }),
   );
   const entry = path.join(root, "index.js");
   fs.writeFileSync(entry, "export default function () {}");
@@ -24,7 +24,7 @@ function writePlugin(root: string, id: string, requiresPlugins?: string[]): stri
 }
 
 function discoveryEnv(stateDir: string): NodeJS.ProcessEnv {
-  return { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+  return { MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" };
 }
 
 describe("required plugin discovery diagnostics", () => {
@@ -34,7 +34,7 @@ describe("required plugin discovery diagnostics", () => {
   ])(
     "matches $installedId -> $requiredId (explicit file: $explicitFile) without rewriting declared ids",
     ({ installedId, requiredId, explicitFile }) => {
-      const stateDir = tempDirs.make("aurotrone-required-plugins-");
+      const stateDir = tempDirs.make("max-required-plugins-");
       const env = discoveryEnv(stateDir);
       const coreEntry = writePlugin(
         path.join(stateDir, explicitFile ? "configured" : "extensions", "core"),
@@ -44,7 +44,7 @@ describe("required plugin discovery diagnostics", () => {
       const extraPaths = explicitFile ? [coreEntry] : [];
 
       withPluginCache(createPluginCache(), () => {
-        const discovery = discoverAurotronePlugins({ env, extraPaths });
+        const discovery = discoverMaxPlugins({ env, extraPaths });
         expect(discovery.candidates.map((candidate) => candidate.idHint).toSorted()).toEqual(
           [explicitFile ? "index" : installedId, "Addon"].toSorted(),
         );
@@ -64,12 +64,12 @@ describe("required plugin discovery diagnostics", () => {
   );
 
   it("keeps one actionable warning with the declared spelling for missing aliases", () => {
-    const stateDir = tempDirs.make("aurotrone-required-plugins-");
+    const stateDir = tempDirs.make("max-required-plugins-");
     const pluginDir = path.join(stateDir, "extensions", "addon");
     writePlugin(pluginDir, "Addon", ["Missing-Core", "missing-core"]);
 
     const result = withPluginCache(createPluginCache(), () =>
-      discoverAurotronePlugins({ env: discoveryEnv(stateDir) }),
+      discoverMaxPlugins({ env: discoveryEnv(stateDir) }),
     );
 
     expect(result.candidates.map((candidate) => candidate.idHint)).toEqual(["Addon"]);
@@ -77,7 +77,7 @@ describe("required plugin discovery diagnostics", () => {
       {
         level: "warn",
         pluginId: "Addon",
-        source: path.join(pluginDir, "aurotrone.plugin.json"),
+        source: path.join(pluginDir, "max.plugin.json"),
         message: 'plugin "Addon" requires plugin "Missing-Core"; install "Missing-Core" to use it',
       },
     ]);

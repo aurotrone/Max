@@ -43,8 +43,8 @@ let tempDir: string;
 let packageRoot: string;
 
 beforeEach(async () => {
-  tempDir = tempDirs.make("aurotrone-plugin-runtime-symlinks-");
-  packageRoot = path.join(tempDir, "prefix", "node_modules", "aurotrone");
+  tempDir = tempDirs.make("max-plugin-runtime-symlinks-");
+  packageRoot = path.join(tempDir, "prefix", "node_modules", "max");
   await fs.mkdir(packageRoot, { recursive: true });
 });
 
@@ -82,19 +82,19 @@ it.each([
   "repairs dangling $scope links only outside host-owned payloads ($code, hostOwned=$hostOwned)",
   async ({ code, scope, hostOwned }) => {
     const legacyRoot = path.join(tempDir, "state", "plugin-runtime-deps");
-    const missingTarget = path.join(legacyRoot, "aurotrone-slack/node_modules/@slack/web-api");
+    const missingTarget = path.join(legacyRoot, "max-slack/node_modules/@slack/web-api");
     const scopeRoot = path.join(path.dirname(packageRoot), scope);
     const staleLink = path.join(scopeRoot, "web-api");
-    const liveTarget = path.join(legacyRoot, "aurotrone-live", "node_modules", "@slack", "bolt");
+    const liveTarget = path.join(legacyRoot, "max-live", "node_modules", "@slack", "bolt");
     const liveLink = path.join(scopeRoot, "bolt");
 
     if (hostOwned) {
-      writePluginJson(packageRoot, "aurotrone-install-owner.json", createMacosAppInstallOwner());
+      writePluginJson(packageRoot, "max-install-owner.json", createMacosAppInstallOwner());
     }
     await fs.mkdir(scopeRoot, { recursive: true });
     await writePackage(liveTarget, '{"name":"live-runtime"}\n');
     if (code === "ENOTDIR") {
-      await fs.writeFile(path.join(legacyRoot, "aurotrone-slack"), "not a directory\n");
+      await fs.writeFile(path.join(legacyRoot, "max-slack"), "not a directory\n");
     }
     if (!(await tryDirectorySymlink(missingTarget, staleLink))) {
       return;

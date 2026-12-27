@@ -1,11 +1,11 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import { captureChannelReadAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { ToolAuthorizationError } from "max/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import { captureChannelReadAuthority } from "max/plugin-sdk/fetch-runtime";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
+} from "max/plugin-sdk/runtime-group-policy";
 import type { CoreConfig } from "../types.js";
 import { resolveMatrixBaseConfig } from "./account-config.js";
 import { resolveDefaultMatrixAccountId, resolveMatrixAccountConfig } from "./accounts.js";

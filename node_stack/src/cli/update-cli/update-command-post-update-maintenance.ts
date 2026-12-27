@@ -1,5 +1,5 @@
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import {
   findServiceOwnershipRefusal,
   hasGatewayServiceStopUnsafeError,
@@ -52,16 +52,16 @@ function appendNodeOnlyPackageUpdateAdvice(
     return;
   }
   const env = params.opts.run?.env ?? process.env;
-  const entrypoint = path.join(result.root ?? params.root, "aurotrone.mjs");
+  const entrypoint = path.join(result.root ?? params.root, "max.mjs");
   const executable =
     process.platform === "win32"
       ? `& ${quotePowerShellArg(process.execPath)} ${quotePowerShellArg(entrypoint)}`
       : [process.execPath, entrypoint].map(quoteCliArg).join(" ");
-  const install = formatCliCommand("aurotrone node install --force", env).replace(
-    "aurotrone",
+  const install = formatCliCommand("max node install --force", env).replace(
+    "max",
     executable,
   );
-  const restart = formatCliCommand("aurotrone node restart", env).replace("aurotrone", executable);
+  const restart = formatCliCommand("max node restart", env).replace("max", executable);
   const advice = `Node-only hosts: this package update does not restart a retained node runtime. Wait for node work to be idle, then refresh and restart through its service owner: \`${install}\`, then \`${restart}\`.`;
   result.steps.push({
     name: "advisory:node-restart",
@@ -263,7 +263,7 @@ export async function completePostUpdateMaintenance(
     [Symbol.dispose]() {
       result.steps.push({
         name: "post-update-maintenance-timing",
-        command: "aurotrone update",
+        command: "max update",
         cwd: context.root,
         durationMs: Math.round(performance.now() - startedAt),
         exitCode: 0,
@@ -288,13 +288,13 @@ export async function completePostUpdateMaintenance(
   }
   result.steps.push({
     name: "git-wrapper-retirement",
-    command: "aurotrone update",
+    command: "max update",
     cwd: context.root,
     durationMs: 0,
     exitCode: 0,
     advisory: {
       kind: "recoverable-maintenance",
-      message: `Could not finish removing the previous Git checkout's aurotrone wrapper: ${retirement.error.replace(/\.$/u, "")}. The package install is kept. If \`aurotrone\` still starts the old checkout, remove its wrapper from PATH.`,
+      message: `Could not finish removing the previous Git checkout's max wrapper: ${retirement.error.replace(/\.$/u, "")}. The package install is kept. If \`max\` still starts the old checkout, remove its wrapper from PATH.`,
     },
   });
 }
@@ -322,7 +322,7 @@ export async function settlePostUpdateWindowsAutoStartFailure(
   finalResult.recovery = unsafeUpdateRecovery(finalResult.recovery);
   finalResult.steps = finalResult.steps.concat({
     name: "windows-task-autostart-recovery",
-    command: "aurotrone update",
+    command: "max update",
     cwd: finalResult.root ?? params.root,
     durationMs: 0,
     exitCode: 1,

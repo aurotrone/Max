@@ -1,11 +1,11 @@
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
 
 export function createSessionCompoundWorkerFixture() {
-  const opened = openAurotroneAgentDatabase({ agentId: "main" });
+  const opened = openMaxAgentDatabase({ agentId: "main" });
   const database = Object.assign(opened, { db: requireNativeSqliteDatabase(opened.db) });
   const scope = {
     agentId: "main",

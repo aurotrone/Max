@@ -9,7 +9,7 @@ read_when:
 
 ## Declared output contracts
 
-Aurotrone tools can declare `outputSchema` for the structured value in
+Max tools can declare `outputSchema` for the structured value in
 `AgentToolResult.details`. Code Mode and Tool Search use it; it is not a
 provider-native response schema and does not change direct tool exposure.
 
@@ -17,7 +17,7 @@ For a tool made with `defineToolPlugin`, declare the schema beside
 `parameters`:
 
 ```typescript
-import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
+import { defineToolPlugin } from "max/plugin-sdk/tool-plugin";
 import { Type } from "typebox";
 
 const Shipment = Type.Object(
@@ -50,7 +50,7 @@ property on the returned `AnyAgentTool` object.
 
 Built-in contracts: `agents_list`, `agents_wait`, `apply_patch`,
 `automations`, `browser`, `conversations_list`, `conversations_send`,
-`conversations_turn`, `edit`, `aurotrone`, `process`, `read`, `screen`,
+`conversations_turn`, `edit`, `max`, `process`, `read`, `screen`,
 `sessions_history`, `sessions_list`, `sessions_search`, `sessions_send`,
 `session_status`, `suggest_task`, `terminal`, `web_fetch`, and `web_search`.
 
@@ -111,7 +111,7 @@ The contract rules are strict:
   quick-index hint. Open, oversized, or otherwise partial schemas stay
   available through `API.read` declarations but do not enable one-turn field
   use.
-- Aurotrone compiles the schema before running the tool, then validates final
+- Max compiles the schema before running the tool, then validates final
   `details` after tool hooks. An invalid schema prevents the tool from running;
   a mismatch fails without printing the value.
 - Host refusals are outside the output contract. A turn-authority gate returns
@@ -136,8 +136,8 @@ const files = await API.list("mcp");
 const githubApi = await API.read("mcp/github.d.ts");
 
 const issue = await MCP.github.createIssue({
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   title: "Investigate gateway logs",
 });
 
@@ -236,7 +236,7 @@ const variants = Object.entries({
 const outputSchema = Type.Union(
   variants.map(([, schema]) => schema),
   {
-    "x-aurotrone-input-discriminator": {
+    "x-max-input-discriminator": {
       version: 1,
       inputProperty: "action",
       mapping: Object.fromEntries(variants.map(([value], index) => [value, index])),
@@ -262,7 +262,7 @@ output allowance; oversized specializations fall back to the umbrella
 declaration.
 
 The serialized schema holds ordinary `anyOf` branches plus
-`x-aurotrone-input-discriminator` with `{ version: 1, inputProperty, mapping }`,
+`x-max-input-discriminator` with `{ version: 1, inputProperty, mapping }`,
 mapping string values to branch indexes. Keep the union and mapping together.
 Hosts without support see the ordinary union; supporting hosts reject malformed
 annotations and unsupported versions before running the tool.

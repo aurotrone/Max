@@ -90,11 +90,11 @@ export async function installAttachmentBrowserIdentity(
     Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: touch });
     if (embed) {
       Object.assign(window, {
-        __AUROTRONE_NATIVE_EMBED__: { platform: embed, formFactor: "phone" },
+        __MAX_NATIVE_EMBED__: { platform: embed, formFactor: "phone" },
       });
     }
     if (webChrome) {
-      Object.assign(window, { __AUROTRONE_NATIVE_WEB_CHROME__: true });
+      Object.assign(window, { __MAX_NATIVE_WEB_CHROME__: true });
     }
   }, fixture);
 }

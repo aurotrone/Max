@@ -33,6 +33,6 @@ describe("createGoogleGenAI", () => {
     expect(options.httpOptions?.headers).toMatchObject({
       "X-Test": "value",
     });
-    expect(options.httpOptions?.headers?.["x-goog-api-client"]).toMatch(/^aurotrone\//u);
+    expect(options.httpOptions?.headers?.["x-goog-api-client"]).toMatch(/^max\//u);
   });
 });

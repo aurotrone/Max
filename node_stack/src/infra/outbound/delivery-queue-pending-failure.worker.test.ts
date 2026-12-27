@@ -3,14 +3,14 @@ import path from "node:path";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { createQueuedDeliveryOwner } from "./deliver-queue-state.js";
 import { failPendingDelivery } from "./delivery-queue-ack.js";
@@ -50,10 +50,10 @@ describe("pending delivery failure worker", () => {
     "settles pending custody without host data SQL (caller cleanup: %s)",
     async (retainSpoolArtifacts) => {
       const { stateDir, artifact, id, entry } = await fixture();
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const sql = observeHostDataSql();
       try {
-        openAurotroneStateDatabase({ env }).db.prepare("SELECT 1").get();
+        openMaxStateDatabase({ env }).db.prepare("SELECT 1").get();
         expect(sql.calls.some((call) => call.mock.calls.length > 0)).toBe(true);
         sql.calls.forEach((call) => call.mockClear());
         await expect(
@@ -82,14 +82,14 @@ describe("pending delivery failure worker", () => {
       "00000000-0000-4000-8000-000000000002.ogg",
     );
     await fs.writeFile(otherArtifact, "unrelated media");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const params = { id, entry, retainSpoolArtifacts: false };
     const failure = failPendingDelivery(params);
     params.id = "changed-after-admission";
     entry.id = params.id;
     params.retainSpoolArtifacts = true;
     acceptedPreparedOutboundEntries(entry.preparedBatch)[0]!.payload.mediaUrl = otherArtifact;
-    vi.stubEnv("AUROTRONE_STATE_DIR", otherStateDir);
+    vi.stubEnv("MAX_STATE_DIR", otherStateDir);
     await expect(failure).resolves.toEqual({ status: "failed" });
     expect(await loadPendingDelivery(id, stateDir)).toBeNull();
     await expect(fs.stat(artifact)).rejects.toMatchObject({ code: "ENOENT" });
@@ -157,7 +157,7 @@ describe("pending delivery failure worker", () => {
       await outcome;
     }
     expect(owner.custody).toBe("held");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(await loadPendingDelivery(id, stateDir)).toBeNull();
     expect(await fs.readFile(artifact, "utf8")).toBe("synthetic media");
   });

@@ -4,7 +4,7 @@ import {
   DEFAULT_CRON_MAX_CONCURRENT_RUNS as HOOK_BUDGET,
   MAX_CRON_CONCURRENT_RUNS as SHARED_BUDGET,
 } from "../src/config/cron-limits.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { readRequestText } from "./helpers/gateway-integration-fixtures.js";
 import {
   createOpenAiResponsesModelConfig,
@@ -12,9 +12,9 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 const TEST_TIMEOUT_MS = 180_000;
@@ -30,17 +30,17 @@ type HookResponse = {
 
 type HeldModelServer = Awaited<ReturnType<typeof startHeldModelServer>>;
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const modelServers: HeldModelServer[] = [];
 const pendingHookRequests: Promise<HookResponse>[] = [];
 
 async function startScenario(name: string) {
   const modelServer = await startHeldModelServer();
   modelServers.push(modelServer);
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name,
     config: createTestConfig(modelServer.url),
-    env: { AUROTRONE_SKIP_CRON: undefined, AUROTRONE_SKIP_PROVIDERS: undefined },
+    env: { MAX_SKIP_CRON: undefined, MAX_SKIP_PROVIDERS: undefined },
   });
   instances.push(instance);
   await instance.startGateway();
@@ -203,7 +203,7 @@ describe("Gateway hook concurrency", () => {
   );
 });
 
-function createTestConfig(baseUrl: string): AurotroneConfig {
+function createTestConfig(baseUrl: string): MaxConfig {
   return {
     ...createOpenAiResponsesModelConfig({
       baseUrl,
@@ -221,7 +221,7 @@ function createTestConfig(baseUrl: string): AurotroneConfig {
 }
 
 async function warmGatewayHook(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   modelServer: HeldModelServer,
 ): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -246,7 +246,7 @@ async function warmGatewayHook(
 }
 
 function postHook(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   index: number | string,
   waitForCompletion = false,
 ): Promise<HookResponse> {
@@ -339,7 +339,7 @@ async function startHeldModelServer() {
 }
 
 async function waitForCronRun(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   jobId: string,
   runId: string,
 ): Promise<void> {
@@ -356,7 +356,7 @@ async function waitForCronRun(
 }
 
 async function waitForSharedLane(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   lane: string,
   activeCount: number,
   queuedCount: number,
@@ -384,7 +384,7 @@ async function waitForSharedLane(
   );
 }
 
-async function cliJson<T>(instance: AurotroneTestInstance, args: string[]): Promise<T> {
+async function cliJson<T>(instance: MaxTestInstance, args: string[]): Promise<T> {
   const result = await instance.cli(args);
   expect(result.code, result.stderr).toBe(0);
   return JSON.parse(result.stdout) as T;

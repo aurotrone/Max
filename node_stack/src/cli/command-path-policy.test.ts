@@ -1,4 +1,4 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import type { CliCommandCatalogEntry, CliCommandPathPolicy } from "./command-catalog-types.js";
 import {
@@ -40,11 +40,11 @@ function expectConfigGuardResolver(
 }
 
 function commandContext(commandPath: string[], flags: string[] = [], jsonOutputMode = false) {
-  return { argv: ["node", "aurotrone", ...commandPath, ...flags], commandPath, jsonOutputMode };
+  return { argv: ["node", "max", ...commandPath, ...flags], commandPath, jsonOutputMode };
 }
 
 function expectProxy(args: string[], expected: "default" | "bypass") {
-  expect(resolveCliNetworkProxyPolicy(["node", "aurotrone", ...args]), args.join(" ")).toBe(
+  expect(resolveCliNetworkProxyPolicy(["node", "max", ...args]), args.join(" ")).toBe(
     expected,
   );
 }
@@ -201,10 +201,10 @@ describe("command-path-policy", () => {
         );
 
       expect(
-        resolveCliNetworkProxyPolicyLocal(["node", "aurotrone", "nodes", "camera", "snap"]),
+        resolveCliNetworkProxyPolicyLocal(["node", "max", "nodes", "camera", "snap"]),
       ).toBe("default");
       expect(
-        resolveCliNetworkProxyPolicyLocal(["node", "aurotrone", "nodes", "camera", "list"]),
+        resolveCliNetworkProxyPolicyLocal(["node", "max", "nodes", "camera", "list"]),
       ).toBe("bypass");
     } finally {
       vi.doUnmock("./command-catalog.js");

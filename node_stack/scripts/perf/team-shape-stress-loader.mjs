@@ -43,8 +43,8 @@ registerHooks({
 });
 
 if (isMainThread) {
-  if (process.env.AUROTRONE_BENCH_OPERATOR_MODEL_POLICY_COUNTS === "1") {
-    const key = "aurotrone.benchmark.operator-model-policy";
+  if (process.env.MAX_BENCH_OPERATOR_MODEL_POLICY_COUNTS === "1") {
+    const key = "max.benchmark.operator-model-policy";
     const names = [
       "prepareOperatorModelPolicy",
       "restoreOperatorModelPolicySnapshot",
@@ -110,7 +110,7 @@ if (isMainThread) {
   }
   process.channel?.unref();
   const instrumentationSource = new URL("../../src/", import.meta.url).href;
-  const packages = new Set(["@aurotrone/normalization-core", "@aurotrone/worker-runtime"]);
+  const packages = new Set(["@max/normalization-core", "@max/worker-runtime"]);
   registerHooks({
     resolve(specifier, context, nextResolve) {
       const packageName = specifier.split("/").slice(0, 2).join("/");
@@ -119,7 +119,7 @@ if (isMainThread) {
       }
       const buildRoot = path.dirname(path.dirname(path.resolve(process.argv[1])));
       const resolve = createRequire(
-        path.join(buildRoot, "packages", packageName.slice("@aurotrone/".length), "package.json"),
+        path.join(buildRoot, "packages", packageName.slice("@max/".length), "package.json"),
       );
       return nextResolve(pathToFileURL(resolve.resolve(specifier)).href, context);
     },

@@ -1,7 +1,7 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import type { SessionMemberPermissionLevel } from "../../packages/gateway-protocol/src/schema/sessions-sharing.js";
 import type { CapturedSessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareProjectedAgentRunProgressState } from "../infra/agent-run-registry.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -146,8 +146,8 @@ export type SessionRowReadView = {
   selectEntries(query: { key: string }): records.EntryRow[];
   readonly physicalPaths: (locator: string, agentId?: string) => readonly string[];
   readonly state: Readonly<{
-    cfg: AurotroneConfig;
-    policyConfig: AurotroneConfig;
+    cfg: MaxConfig;
+    policyConfig: MaxConfig;
     rowContext: SessionListRowContext;
   }>;
 };
@@ -162,7 +162,7 @@ const rowSharingMembership = {
     readMemberAccess?.(storePath, storeKey, id),
 };
 
-export function prepareSessionRowSharing(cfg: AurotroneConfig, client: GatewayClient | null) {
+export function prepareSessionRowSharing(cfg: MaxConfig, client: GatewayClient | null) {
   let owner = client ? rowSharingOwners.get(client) : undefined;
   if (client && !owner) {
     owner = {};
@@ -177,7 +177,7 @@ export type PreparedPrivateSessionRepository = {
   repository: PreparedRepositoryWorkspace;
 };
 
-export function privateSessionRowReadKey(cfg: AurotroneConfig, query: records.Lookup) {
+export function privateSessionRowReadKey(cfg: MaxConfig, query: records.Lookup) {
   const key = resolveIncognitoSessionStoreKey(cfg, query.agentId, query.key);
   return key && JSON.stringify([query.agentId, key]);
 }
@@ -185,10 +185,10 @@ export function privateSessionRowReadKey(cfg: AurotroneConfig, query: records.Lo
 export function readPreparedSessionRows<T>(
   owner: SessionRowReadView & {
     isCurrent(row: records.Row): boolean;
-    getPolicyConfig(): AurotroneConfig;
+    getPolicyConfig(): MaxConfig;
   },
   isActive: () => boolean,
-  queries: (config: AurotroneConfig) => readonly records.Lookup[],
+  queries: (config: MaxConfig) => readonly records.Lookup[],
   consume: (read: SessionRowReadView) => T,
   privateRepositories?: ReadonlyMap<string, PreparedPrivateSessionRepository>,
   capturedPrivateRows?: ReadonlyMap<string, records.Row | undefined>,
@@ -365,17 +365,17 @@ export function readPreparedSessionRows<T>(
 export async function withReadySessionRows<T>(
   owner: {
     withPreparedExactRows<U>(
-      queries: (config: AurotroneConfig) => readonly records.Lookup[],
+      queries: (config: MaxConfig) => readonly records.Lookup[],
       consume: (read: SessionRowReadView) => U,
       options?: SessionRowPreparationOptions,
     ): Promise<U>;
   },
-  queries: (config: AurotroneConfig) => readonly records.Lookup[],
+  queries: (config: MaxConfig) => readonly records.Lookup[],
   consume: (read: SessionRowReadView) => T,
   options?: SessionRowPreparationOptions,
 ): Promise<T> {
   const signal = getAsyncWorkSignal();
-  const select = (config: AurotroneConfig) => {
+  const select = (config: MaxConfig) => {
     signal?.throwIfAborted();
     return queries(config);
   };

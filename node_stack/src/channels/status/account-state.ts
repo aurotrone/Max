@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../../config/types.max.js";
 import { redactToolPayloadTextWithConfig } from "../../logging/redact.js";
 import type { PluginRegistry } from "../../plugins/registry.js";
 import { getActivePluginRegistry } from "../../plugins/runtime.js";
@@ -31,7 +31,7 @@ type ChannelAccountStateInput = {
 };
 
 export function resolveUnavailableChannelAccountSnapshot(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     channelId: string;
     accountId: string;
@@ -56,7 +56,7 @@ export function resolveUnavailableChannelAccountSnapshot(
     );
   const lastError = owner
     ? new SecretSurfaceUnavailableError(owner).message
-    : pluginError && `${truncateUtf16Safe(pluginError, 1_000)}; run aurotrone doctor`;
+    : pluginError && `${truncateUtf16Safe(pluginError, 1_000)}; run max doctor`;
   if (!lastError) {
     return undefined;
   }

@@ -5,8 +5,8 @@ import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import { loadAuthProfileStoreForRuntime } from "../agents/auth-profiles/store-runtime.js";
 import { createModelAuthAvailabilityResolver } from "../agents/model-auth-availability.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadCronJobsStore, resolveCronJobsStorePathFromConfig } from "../cron/store.js";
 import {
   runInitialConfigWriteHealth,
@@ -15,7 +15,7 @@ import {
 import { createUpdatePostInstallDoctorResultPath } from "../infra/update-doctor-result.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { updateRunWarningMessages } from "../infra/update-run-step.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -26,9 +26,9 @@ import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 const withDoctorConfigPreflightHome = useDoctorConfigPreflightHome("billing-route");
 const retirementStep = "finalize:doctor:model-retirement";
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
-async function expectInheritedHeartbeatAutomation(config: AurotroneConfig) {
+async function expectInheritedHeartbeatAutomation(config: MaxConfig) {
   const { jobs } = await loadCronJobsStore(resolveCronJobsStorePathFromConfig(config));
   const mainJobs = jobs.filter((job) => job.agentId === "main");
   expect(mainJobs).toHaveLength(1);
@@ -42,7 +42,7 @@ async function expectInheritedHeartbeatAutomation(config: AurotroneConfig) {
 async function writeBillingFixture(
   home: string,
   retiredModel: string,
-  agents: AurotroneConfig["agents"],
+  agents: MaxConfig["agents"],
 ) {
   const profiles = {
     "openai:default": { type: "api_key", provider: "openai", key: "synthetic-api-key" },
@@ -54,7 +54,7 @@ async function writeBillingFixture(
       expires: Date.now() + 3_600_000,
     },
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     models: {
       providers: {
         openai: {
@@ -67,7 +67,7 @@ async function writeBillingFixture(
     agents,
     gateway: { mode: "local" },
   };
-  const configPath = await writeAurotroneConfig(home, config);
+  const configPath = await writeMaxConfig(home, config);
   const agentDir = path.join(path.dirname(configPath), "agents", "main", "agent");
   await fs.mkdir(agentDir, { recursive: true });
   await writeFixtureJson(path.join(agentDir, "auth-profiles.json"), { version: 1, profiles });
@@ -88,7 +88,7 @@ it("does not compare Decision selectors through conversational billing routes", 
       defaults: billingDefaults("gpt-5.4", "gpt-4o-mini"),
       entries: { main: { decisionModel: "openai/gpt-4o-mini" } },
     });
-    const after: AurotroneConfig = {
+    const after: MaxConfig = {
       ...before,
       agents: { ...before.agents, entries: { main: { decisionModel: "openai/gpt-5.6-luna" } } },
     };
@@ -97,7 +97,7 @@ it("does not compare Decision selectors through conversational billing routes", 
       prompter: { confirmAutoFix: async () => true },
     });
     expect(await collectModelBillingRouteMigrationWarnings({ before, after })).toEqual([]);
-    const withChatSelection = (config: AurotroneConfig, model: string): AurotroneConfig => ({
+    const withChatSelection = (config: MaxConfig, model: string): MaxConfig => ({
       ...config,
       agents: {
         ...config.agents,
@@ -117,12 +117,12 @@ it("does not compare Decision selectors through conversational billing routes", 
 
 it("compares credential kinds for providers without catalog billing routes", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const withPrimary = (model: string): AurotroneConfig => ({
+    const withPrimary = (model: string): MaxConfig => ({
       agents: { defaults: { model }, entries: { main: {} } },
       gateway: { mode: "local" },
     });
     const before = withPrimary("anthropic/claude-opus-4-6@anthropic:default");
-    const configPath = await writeAurotroneConfig(home, before);
+    const configPath = await writeMaxConfig(home, before);
     const agentDir = path.join(path.dirname(configPath), "agents", "main", "agent");
     await fs.mkdir(agentDir, { recursive: true });
     await writeFixtureJson(path.join(agentDir, "auth-profiles.json"), {
@@ -164,7 +164,7 @@ it.each([false, true])(
               metered: {
                 heartbeat: { model: "openai/gpt-5.4" },
                 subagents: { model: "openai/gpt-5.4" },
-                models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } },
+                models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } },
               },
             }
           : { main: {} },
@@ -215,16 +215,16 @@ function withRetirement(
     const f = await fixture(home);
     return withEnvAsync(
       {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-        AUROTRONE_UPDATE_RUN_ID: mode === "run-id" || mode === "refused" ? f.runId : undefined,
-        AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH:
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_RUN_ID: mode === "run-id" || mode === "refused" ? f.runId : undefined,
+        MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH:
           mode === "result-channel"
             ? createUpdatePostInstallDoctorResultPath()
             : mode === "refused"
-              ? process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH
+              ? process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH
               : undefined,
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: mode === "refused" ? "1" : undefined,
+        MAX_UPDATE_POST_CORE_CONVERGENCE: mode === "refused" ? "1" : undefined,
       },
       () => run(f),
     );
@@ -245,7 +245,7 @@ it.each(["run-id", "result-channel"] as const)(
           detail: expect.stringContaining("the updating parent still owns plugin installation"),
         });
       }
-      await withEnvAsync({ AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" }, async () => {
+      await withEnvAsync({ MAX_UPDATE_POST_CORE_CONVERGENCE: "1" }, async () => {
         {
           await using converged = await prepareDoctorContext(f.configPath);
           expect(resolveAgentEffectiveModelPrimary(converged.cfg, "main")).toBe(

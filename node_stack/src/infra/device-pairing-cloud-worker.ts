@@ -1,5 +1,5 @@
-import { ensureWorkerEnvironmentNodeEnrollmentSchema } from "../state/aurotrone-state-db-schema-additive.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { ensureWorkerEnvironmentNodeEnrollmentSchema } from "../state/max-state-db-schema-additive.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import { requestDevicePairingMutationAdmission } from "./device-pairing-mutation.worker.js";
 import type { CloudWorkerSetupCompletionPublication } from "./device-pairing-read.types.js";
 import {
@@ -14,7 +14,7 @@ export function hasCloudWorkerSetupDeviceBinding(params: {
   setupId: string;
   deviceId: string;
 }): boolean {
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(params.db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(params.db);
   const environment = executeSqliteQueryTakeFirstSync(
     params.db,
     kysely
@@ -31,7 +31,7 @@ export function bindCloudWorkerSetupCompletion(params: {
   credentialDigest: string;
 }): CloudWorkerSetupCompletionPublication {
   ensureWorkerEnvironmentNodeEnrollmentSchema(params.db);
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(params.db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(params.db);
   const environment = executeSqliteQueryTakeFirstSync(
     params.db,
     kysely

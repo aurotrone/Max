@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -25,12 +25,12 @@ export type HostedMemoryImportOutcome =
   | SetupMemoryImportOutcome
   | { status: "workspace-missing"; providers: []; workspace: string };
 
-export function requireLocalGateway(config: AurotroneConfig): void {
+export function requireLocalGateway(config: MaxConfig): void {
   if (config.gateway?.mode === "local") {
     return;
   }
   throw new Error(
-    "Hosted Gateway setup manages only a local Gateway. Use `aurotrone onboard` for fresh setup or `aurotrone configure` for the mode question, then retry after selecting local mode.",
+    "Hosted Gateway setup manages only a local Gateway. Use `max onboard` for fresh setup or `max configure` for the mode question, then retry after selecting local mode.",
   );
 }
 
@@ -48,9 +48,9 @@ export async function runHostedSetup(params: {
   runtime?: RuntimeEnv;
   beforePersistentApply: (runtime: RuntimeEnv) => Promise<void>;
   afterWrite?: import("../config/runtime-snapshot.js").ConfigWriteAfterWrite;
-  run: (context: { baseConfig: AurotroneConfig; runtime: RuntimeEnv }) => Promise<
+  run: (context: { baseConfig: MaxConfig; runtime: RuntimeEnv }) => Promise<
     | {
-        nextConfig: AurotroneConfig;
+        nextConfig: MaxConfig;
         afterWrite?: (configPath: string) => Promise<void>;
       }
     | { keptCurrent: true }
@@ -64,7 +64,7 @@ export async function runHostedSetup(params: {
       const snapshot = await readSetupConfigFileSnapshot();
       if (!snapshot.exists || !snapshot.valid || !snapshot.hash) {
         throw new Error(
-          `${params.label} requires a valid saved config snapshot. On the machine running Aurotrone, run \`aurotrone doctor --fix\` and resolve any remaining validation errors; then retry.`,
+          `${params.label} requires a valid saved config snapshot. On the machine running Max, run \`max doctor --fix\` and resolve any remaining validation errors; then retry.`,
         );
       }
       const baseConfig = snapshot.sourceConfig ?? snapshot.config;
@@ -232,7 +232,7 @@ export async function runHostedMemoryImport(
   const snapshot = await readSetupConfigFileSnapshot();
   if (!snapshot.exists || !snapshot.valid || !snapshot.hash) {
     throw new Error(
-      "Memory import requires a valid saved config. Run `aurotrone doctor --fix`, then retry.",
+      "Memory import requires a valid saved config. Run `max doctor --fix`, then retry.",
     );
   }
   const config = snapshot.config;
@@ -338,7 +338,7 @@ export async function renderMemoryImport(
   if (outcome.status === "workspace-missing") {
     return [
       `Memory import is unavailable because the default agent workspace does not exist at ${outcome.workspace}.`,
-      "Finish onboarding first with `aurotrone onboard`, then retry.",
+      "Finish onboarding first with `max onboard`, then retry.",
     ].join("\n");
   }
   if (outcome.status === "nothing-to-import") {

@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   appendTranscriptMessage,
   patchSessionEntryCore,
@@ -15,7 +15,7 @@ import {
   promoteValidatedModelFallback,
   type AgentPatchedSessionModelFallback,
 } from "../config/sessions/session-model-fallback.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { rethrowIncognitoSessionError } from "../state/incognito-session-error.js";
 import { resolveFailoverReasonFromError } from "./failover-error.js";
@@ -36,7 +36,7 @@ type SessionModelRunOutcome =
   | { success: false; error?: unknown; reason?: FailoverReason };
 
 export async function createAgentPatchedSessionModelRunGuard(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string | undefined;
   sessionKey: string | undefined;
   storePath: string | undefined;
@@ -210,7 +210,7 @@ export async function createAgentPatchedSessionModelRunGuard(params: {
                 config: cfg,
                 message: {
                   role: "custom" as const,
-                  customType: "aurotrone.system-note",
+                  customType: "max.system-note",
                   content: note,
                   display: true,
                   timestamp,

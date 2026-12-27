@@ -1,15 +1,15 @@
 ---
-summary: "Move Claude Code and Claude Desktop local state into Aurotrone with a previewed import"
+summary: "Move Claude Code and Claude Desktop local state into Max with a previewed import"
 read_when:
   - You are coming from Claude Code or Claude Desktop and want to keep instructions, MCP servers, and skills
-  - You need to understand what Aurotrone imports automatically and what stays archive-only
+  - You need to understand what Max imports automatically and what stays archive-only
 title: "Migrating from Claude"
 ---
 
-Aurotrone imports local Claude state through the bundled Claude migration provider. The provider previews every item before changing state and redacts secrets in plans and reports. Standalone `aurotrone migrate` creates a verified backup; the fresh onboarding path stages the import and publishes it only after verification succeeds.
+Max imports local Claude state through the bundled Claude migration provider. The provider previews every item before changing state and redacts secrets in plans and reports. Standalone `max migrate` creates a verified backup; the fresh onboarding path stages the import and publishes it only after verification succeeds.
 
 <Note>
-Onboarding imports require a fresh Aurotrone setup. If you already have local Aurotrone state, reset config, credentials, sessions, and the workspace first, or use `aurotrone migrate` directly with `--overwrite` after reviewing the plan.
+Onboarding imports require a fresh Max setup. If you already have local Max state, reset config, credentials, sessions, and the workspace first, or use `max migrate` directly with `--overwrite` after reviewing the plan.
 </Note>
 
 ## Two ways to import
@@ -19,22 +19,22 @@ Onboarding imports require a fresh Aurotrone setup. If you already have local Au
     The wizard offers Claude when it detects local Claude state.
 
     ```bash
-    aurotrone onboard --flow import
+    max onboard --flow import
     ```
 
     Or point at a specific source:
 
     ```bash
-    aurotrone onboard --import-from claude --import-source ~/.claude
+    max onboard --import-from claude --import-source ~/.claude
     ```
 
   </Tab>
   <Tab title="CLI">
-    Use `aurotrone migrate` for scripted or repeatable runs. See [`aurotrone migrate`](/cli/migrate) for the full reference.
+    Use `max migrate` for scripted or repeatable runs. See [`max migrate`](/cli/migrate) for the full reference.
 
     ```bash
-    aurotrone migrate claude --dry-run
-    aurotrone migrate apply claude --yes
+    max migrate claude --dry-run
+    max migrate apply claude --yes
     ```
 
     Add `--from <path>` to import a specific Claude Code home or project root.
@@ -46,7 +46,7 @@ Onboarding imports require a fresh Aurotrone setup. If you already have local Au
 
 <AccordionGroup>
   <Accordion title="Instructions and memory">
-    - Project `CLAUDE.md` and `.claude/CLAUDE.md` content is copied or appended into the Aurotrone agent workspace `AGENTS.md`.
+    - Project `CLAUDE.md` and `.claude/CLAUDE.md` content is copied or appended into the Max agent workspace `AGENTS.md`.
     - User `~/.claude/CLAUDE.md` content is appended into workspace `USER.md`.
 
   </Accordion>
@@ -54,8 +54,8 @@ Onboarding imports require a fresh Aurotrone setup. If you already have local Au
     MCP server definitions are imported from project `.mcp.json`, Claude Code `~/.claude.json`, and Claude Desktop `claude_desktop_config.json` when present.
   </Accordion>
   <Accordion title="Skills and commands">
-    - Claude skills with a `SKILL.md` file are copied into the Aurotrone workspace skills directory.
-    - Claude command Markdown files under `.claude/commands/` or `~/.claude/commands/` are converted into Aurotrone skills with `disable-model-invocation: true`.
+    - Claude skills with a `SKILL.md` file are copied into the Max workspace skills directory.
+    - Claude command Markdown files under `.claude/commands/` or `~/.claude/commands/` are converted into Max skills with `disable-model-invocation: true`.
 
     If a discovered skills directory cannot be read, migration stops before importing anything. Fix access to the directory named in the error, then retry.
 
@@ -64,7 +64,7 @@ Onboarding imports require a fresh Aurotrone setup. If you already have local Au
 
 ## What stays archive-only
 
-The provider copies these into the migration report for manual review, but does **not** load them into live Aurotrone config:
+The provider copies these into the migration report for manual review, but does **not** load them into live Max config:
 
 - Claude hooks
 - Claude permissions and broad tool allowlists
@@ -75,20 +75,20 @@ The provider copies these into the migration report for manual review, but does 
 - Claude Code caches, plans, and project history directories
 - Claude Desktop extensions and OS-stored credentials
 
-Aurotrone refuses to execute hooks, trust permission allowlists, or decode opaque OAuth and Desktop credential state automatically. Move what you need by hand after reviewing the archive.
+Max refuses to execute hooks, trust permission allowlists, or decode opaque OAuth and Desktop credential state automatically. Move what you need by hand after reviewing the archive.
 
 ## Source selection
 
-Without `--from`, Aurotrone inspects the default Claude Code home at `~/.claude`, the sampled Claude Code `~/.claude.json` state file, and the Claude Desktop MCP config on macOS.
+Without `--from`, Max inspects the default Claude Code home at `~/.claude`, the sampled Claude Code `~/.claude.json` state file, and the Claude Desktop MCP config on macOS.
 
-When `--from` points at a project root, Aurotrone imports only that project's Claude files, such as `CLAUDE.md`, `.claude/settings.json`, `.claude/commands/`, `.claude/skills/`, and `.mcp.json`. It does not read your global Claude home during a project-root import.
+When `--from` points at a project root, Max imports only that project's Claude files, such as `CLAUDE.md`, `.claude/settings.json`, `.claude/commands/`, `.claude/skills/`, and `.mcp.json`. It does not read your global Claude home during a project-root import.
 
 ## Recommended flow
 
 <Steps>
   <Step title="Preview the plan">
     ```bash
-    aurotrone migrate claude --dry-run
+    max migrate claude --dry-run
     ```
 
     The plan lists everything that will change, including conflicts, skipped items, and sensitive values redacted from nested MCP `env` or `headers` fields.
@@ -96,15 +96,15 @@ When `--from` points at a project root, Aurotrone imports only that project's Cl
   </Step>
   <Step title="Apply with backup">
     ```bash
-    aurotrone migrate apply claude --yes
+    max migrate apply claude --yes
     ```
 
-    Aurotrone creates and verifies a backup before applying.
+    Max creates and verifies a backup before applying.
 
   </Step>
   <Step title="Run doctor">
     ```bash
-    aurotrone doctor
+    max doctor
     ```
 
     [Doctor](/gateway/doctor) checks for config or state issues after the import.
@@ -112,8 +112,8 @@ When `--from` points at a project root, Aurotrone imports only that project's Cl
   </Step>
   <Step title="Restart and verify">
     ```bash
-    aurotrone gateway restart
-    aurotrone status
+    max gateway restart
+    max status
     ```
 
     Confirm the gateway is healthy and your imported instructions, MCP servers, and skills are loaded.
@@ -129,18 +129,18 @@ Apply refuses to continue when the plan reports conflicts (a file or config valu
 Rerun with `--overwrite` only when replacing the existing target is intentional.
 </Warning>
 
-Before overwriting a skill generated from a Claude command, Aurotrone backs up its whole directory and records the path in the item's `details.backupPath` in `report.json`. That path remains available if the overwrite fails. If the command source cannot be read, migration reports an error without changing the existing skill.
+Before overwriting a skill generated from a Claude command, Max backs up its whole directory and records the path in the item's `details.backupPath` in `report.json`. That path remains available if the overwrite fails. If the command source cannot be read, migration reports an error without changing the existing skill.
 
-For a fresh Aurotrone install, conflicts are unusual. They typically appear when you re-run the import on a setup that already has user edits.
+For a fresh Max install, conflicts are unusual. They typically appear when you re-run the import on a setup that already has user edits.
 
 ## JSON output for automation
 
 ```bash
-aurotrone migrate claude --dry-run --json
-aurotrone migrate apply claude --json --yes
+max migrate claude --dry-run --json
+max migrate apply claude --json --yes
 ```
 
-`--yes` is required for `migrate apply` outside an interactive terminal; without it Aurotrone errors instead of applying, so scripts and CI must pass `--yes` explicitly. Preview first with `--dry-run --json`, then apply with `--json --yes` once the plan looks right.
+`--yes` is required for `migrate apply` outside an interactive terminal; without it Max errors instead of applying, so scripts and CI must pass `--yes` explicitly. Preview first with `--dry-run --json`, then apply with `--json --yes` once the plan looks right.
 
 ## Troubleshooting
 
@@ -151,25 +151,25 @@ Symlinks to ordinary source files remain supported.
 
 <AccordionGroup>
   <Accordion title="A Claude configuration file is not valid UTF-8">
-    Migration stops before importing when a Claude JSON source contains invalid UTF-8 bytes. Re-save or re-encode the file named in the error as UTF-8, then retry. The source file and existing Aurotrone config remain unchanged. Valid Unicode, including a literal replacement character (`�`), is preserved.
+    Migration stops before importing when a Claude JSON source contains invalid UTF-8 bytes. Re-save or re-encode the file named in the error as UTF-8, then retry. The source file and existing Max config remain unchanged. Valid Unicode, including a literal replacement character (`�`), is preserved.
   </Accordion>
   <Accordion title="Claude state lives outside ~/.claude">
     Pass `--from /actual/path` (CLI) or `--import-source /actual/path` (onboarding).
   </Accordion>
   <Accordion title="Onboarding refuses to import on an existing setup">
-    Onboarding imports require a fresh setup. Either reset state and re-onboard, or use `aurotrone migrate apply claude` directly, which supports `--overwrite` and explicit backup control.
+    Onboarding imports require a fresh setup. Either reset state and re-onboard, or use `max migrate apply claude` directly, which supports `--overwrite` and explicit backup control.
   </Accordion>
   <Accordion title="MCP servers from Claude Desktop did not import">
-    Claude Desktop reads `claude_desktop_config.json` from a platform-specific path. Point `--from` at that file's directory if Aurotrone did not detect it automatically.
+    Claude Desktop reads `claude_desktop_config.json` from a platform-specific path. Point `--from` at that file's directory if Max did not detect it automatically.
   </Accordion>
   <Accordion title="Claude commands became skills with model invocation disabled">
-    By design. Claude commands are user-triggered, so Aurotrone imports them as skills with `disable-model-invocation: true`. Edit each skill's frontmatter if you want the agent to invoke them automatically.
+    By design. Claude commands are user-triggered, so Max imports them as skills with `disable-model-invocation: true`. Edit each skill's frontmatter if you want the agent to invoke them automatically.
   </Accordion>
 </AccordionGroup>
 
 ## Related
 
-- [`aurotrone migrate`](/cli/migrate): full CLI reference, plugin contract, and JSON shapes.
+- [`max migrate`](/cli/migrate): full CLI reference, plugin contract, and JSON shapes.
 - [Migration guide](/install/migrating): all migration paths.
 - [Migrating from Hermes](/install/migrating-hermes): the other cross-system import path.
 - [Onboarding](/cli/onboard): wizard flow and non-interactive flags.

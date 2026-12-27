@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { prepareCliGatewayStateAccess } from "../cli/gateway-rpc.runtime.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveGatewayCallDeviceAuth } from "./call-device-auth.js";
 
 afterEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 it("admits call identities off the caller thread without creating them for read-only calls", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
     const exec = vi.spyOn(DatabaseSync.prototype, "exec");
     const target = {
@@ -38,17 +38,17 @@ it("admits call identities off the caller thread without creating them for read-
 });
 
 it("selects CLI storage only when authentication needs local device state", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig({
       database: {
         engine: "postgres",
         postgres: {
-          connection: { source: "env", provider: "default", id: "AUROTRONE_TEST_MISSING_DSN" },
+          connection: { source: "env", provider: "default", id: "MAX_TEST_MISSING_DSN" },
         },
       },
       plugins: { enabled: false },
     });
-    delete process.env.AUROTRONE_TEST_MISSING_DSN;
+    delete process.env.MAX_TEST_MISSING_DSN;
     const opts = {
       clientName: "cli" as const,
       mode: "cli" as const,
@@ -75,7 +75,7 @@ it("selects CLI storage only when authentication needs local device state", asyn
         isImplicitLocalTarget: false,
       }),
     ).rejects.toThrow("SecretRef is unresolved");
-    await expect(fs.access(state.statePath("state", "aurotrone.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(state.statePath("state", "max.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });

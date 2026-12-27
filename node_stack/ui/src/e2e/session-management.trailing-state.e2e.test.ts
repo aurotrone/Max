@@ -28,7 +28,7 @@ async function showPullRequests(
   preview: boolean,
 ) {
   await page.addInitScript((show) => {
-    localStorage.setItem("aurotrone:sidebar:sessions:show-preview", String(show));
+    localStorage.setItem("max:sidebar:sessions:show-preview", String(show));
   }, preview);
   await ui.installSessionRows(page, rows, { ...pullRequests, sessionKey: "agent:main:main" });
   await page.goto(`${suite.server.baseUrl}chat`);
@@ -272,7 +272,7 @@ suite.define(() => {
             worktree: {
               id: "unread-pr-worktree",
               branch: "fix/unread-pr",
-              repoRoot: "/tmp/aurotrone",
+              repoRoot: "/tmp/max",
             },
           }),
         ],
@@ -365,7 +365,7 @@ suite.define(() => {
               worktree: {
                 id: "combined-state-worktree",
                 branch: "fix/combined-state",
-                repoRoot: "/tmp/aurotrone",
+                repoRoot: "/tmp/max",
               },
             },
           ),

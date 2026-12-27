@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData, MessageChannel, type MessagePort, Worker } from "node:worker_threads";
-import type { WorkerLifecycle } from "@aurotrone/worker-runtime/lifecycle";
+import type { WorkerLifecycle } from "@max/worker-runtime/lifecycle";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -915,7 +915,7 @@ afterEach(() => {
 });
 
 function postgresConnection(anchor: DatabaseSync): PostgresSqlConnection {
-  const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+  const configured = getEnvironmentData("max.test.workboard.connection");
   if (typeof configured === "string") {
     const connection = new PostgresSyncConnection(configured, "public", anchor, "admission-test");
     postgresConnections.push(connection);
@@ -923,7 +923,7 @@ function postgresConnection(anchor: DatabaseSync): PostgresSqlConnection {
   }
   let isTransaction = false;
   return {
-    [Symbol.for("aurotrone.postgres-sync-connection")]: true,
+    [Symbol.for("max.postgres-sync-connection")]: true,
     anchor,
     advisoryLockKey: 1n,
     mutationRevision: 0,

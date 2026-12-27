@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { isFutureDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { isFutureDateTimestampMs } from "max/plugin-sdk/number-runtime";
 import {
   createOAuthRefreshError,
   isRecoverableOAuthRefreshFailure,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
 import {
   claimMSTeamsDelegatedTokenRefresh,
   loadMSTeamsDelegatedTokenState,

@@ -1,4 +1,4 @@
-import { asOptionalRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isStringArray } from "@max/normalization-core/record-coerce";
 
 export const MAX_LATEST_USER_REQUEST_CHARS = 800;
 

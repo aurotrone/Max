@@ -2,7 +2,7 @@ import type { ChannelId } from "../channels/plugins/channel-id.types.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import { resolveMergedAccountConfig } from "./channel-account-config.js";
 import type { CommonChannelGroupConfig } from "./types.channel-messaging-common.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export type ChannelGroupConfig = Pick<
   CommonChannelGroupConfig,
@@ -15,7 +15,7 @@ export type ChannelGroupConfig = Pick<
 export type ChannelGroups = Record<string, ChannelGroupConfig>;
 
 export function resolveChannelGroups(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: ChannelId,
   accountId?: string | null,
 ): ChannelGroups | undefined {

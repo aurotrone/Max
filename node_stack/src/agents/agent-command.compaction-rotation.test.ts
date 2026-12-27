@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getReplyPayloadMetadata } from "../auto-reply/reply-payload.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   agentCommand,
   agentCommandFromGatewayIngress,
@@ -47,10 +47,10 @@ const actorDirs = useAutoCleanupTempDirTracker(afterAll);
 const actorAuthority = { assertCurrent() {}, authorize() {} };
 let commandActor: ReturnType<typeof memorySessionActorOwners.get>;
 beforeAll(async () => {
-  const env = { AUROTRONE_STATE_DIR: actorDirs.make("agent-command-actor-") };
+  const env = { MAX_STATE_DIR: actorDirs.make("agent-command-actor-") };
   commandActor = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   });
 });
 afterAll(async () => {
@@ -318,7 +318,7 @@ describe("agentCommand compaction transcript rotation", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     state.runAgentAttemptMock.mockResolvedValueOnce(
       makeResult({
         sessionId: "custom-provider-session",
@@ -336,7 +336,7 @@ describe("agentCommand compaction transcript rotation", () => {
       providerOverride: "tui-pty-mock",
       modelOverride: "gpt-5.5",
       pluginsEnabled: false,
-      userTurnTranscriptRecorder: { message: { __aurotrone: { senderIsOwner: true } } },
+      userTurnTranscriptRecorder: { message: { __max: { senderIsOwner: true } } },
     });
     expect(state.normalizeProviderModelIdWithRuntimeMock).not.toHaveBeenCalledWith(
       expect.objectContaining({ provider: "tui-pty-mock" }),
@@ -354,7 +354,7 @@ describe("agentCommand compaction transcript rotation", () => {
     expect(state.runAgentAttemptMock.mock.calls[0]?.[0]).toMatchObject({
       opts: { senderIsOwner: true, inputProvenance },
       userTurnTranscriptRecorder: {
-        message: { provenance: inputProvenance, __aurotrone: { senderIsOwner: owner } },
+        message: { provenance: inputProvenance, __max: { senderIsOwner: owner } },
       },
     });
   });
@@ -389,7 +389,7 @@ describe("agentCommand compaction transcript rotation", () => {
           sessionFile: rotatedSessionFile,
           provider: "openai",
           model: "gpt-5.5",
-          agentHarnessId: "aurotrone",
+          agentHarnessId: "max",
           compactionCount: 99,
           compactionTokensAfter: 42,
           promptTokens: 95_000,

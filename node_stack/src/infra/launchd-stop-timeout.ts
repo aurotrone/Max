@@ -1,5 +1,5 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { isForegroundGatewayRunArgv } from "../cli/gateway-run-argv.js";
 import { execLaunchctl, formatLaunchctlResultDetail } from "../daemon/launchd-exec.js";
 import { resolveLaunchAgentLabel } from "../daemon/launchd-label.js";
@@ -47,7 +47,7 @@ function resolveParentLauncherStopTimeoutMs(env: NodeJS.ProcessEnv): number | un
     platform: process.platform,
     foreground: isForegroundGatewayRunArgv(process.argv),
   });
-  const launchdService = env.AUROTRONE_LAUNCHD_LABEL?.trim();
+  const launchdService = env.MAX_LAUNCHD_LABEL?.trim();
   return process.platform === "darwin" && launchdService && env.XPC_SERVICE_NAME === launchdService
     ? Math.min(timeoutMs, LEGACY_LAUNCHD_LAUNCHER_STOP_TIMEOUT_MS)
     : timeoutMs;

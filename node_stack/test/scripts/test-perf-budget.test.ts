@@ -14,7 +14,7 @@ it.each([
 ])(
   "keeps runner failures blocking and reports timing limits ($actions/$childExitCode)",
   ({ actions, childExitCode, expectedExitCode }) => {
-    const root = tempDirs.make("aurotrone-perf-budget-boundary-");
+    const root = tempDirs.make("max-perf-budget-boundary-");
     const preloadPath = path.join(root, "vitest-report-fixture.mjs");
     const summaryPath = path.join(root, "summary.md");
     fs.writeFileSync(
@@ -70,7 +70,7 @@ it.each([
 const reportOnly = { baselineWallMs: null, maxWallMs: null, reportOnly: true };
 it.each([
   [["--report-only"], {}, reportOnly],
-  [[], { AUROTRONE_TEST_PERF_REPORT_ONLY: "yes" }, reportOnly],
+  [[], { MAX_TEST_PERF_REPORT_ONLY: "yes" }, reportOnly],
   [
     ["--baseline-wall-ms", "1000"],
     {},
@@ -79,9 +79,9 @@ it.each([
   [
     [],
     {
-      AUROTRONE_TEST_PERF_BASELINE_WALL_MS: "1000",
-      AUROTRONE_TEST_PERF_MAX_REGRESSION_PCT: "12.5",
-      AUROTRONE_TEST_PERF_MAX_WALL_MS: "1500",
+      MAX_TEST_PERF_BASELINE_WALL_MS: "1000",
+      MAX_TEST_PERF_MAX_REGRESSION_PCT: "12.5",
+      MAX_TEST_PERF_MAX_WALL_MS: "1500",
     },
     { baselineWallMs: 1000, maxRegressionPct: 12.5, maxWallMs: 1500 },
   ],
@@ -93,9 +93,9 @@ it.each([
 it("rejects malformed environment budgets", () => {
   expect(() =>
     testing.parseArgs([], {
-      AUROTRONE_TEST_PERF_MAX_WALL_MS: "1000ms",
+      MAX_TEST_PERF_MAX_WALL_MS: "1000ms",
     }),
-  ).toThrow("AUROTRONE_TEST_PERF_MAX_WALL_MS must be a non-negative number");
+  ).toThrow("MAX_TEST_PERF_MAX_WALL_MS must be a non-negative number");
 });
 
 it.each([

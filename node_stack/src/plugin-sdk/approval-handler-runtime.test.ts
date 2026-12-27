@@ -17,7 +17,7 @@ function systemAgentView(state: Partial<SystemAgentView> = {}): SystemAgentView 
     approvalKind: "system-agent",
     approvalId: "system-agent:change",
     phase: "resolved",
-    title: "Aurotrone change",
+    title: "Max change",
     metadata: [],
     commandText: "restart the Gateway",
     operationSummary: "restart the Gateway",
@@ -26,13 +26,13 @@ function systemAgentView(state: Partial<SystemAgentView> = {}): SystemAgentView 
   };
 }
 
-const applying = "✅ Aurotrone change approved. Applying: restart the Gateway";
-const denied = "❌ Aurotrone change denied. No change was made.";
-const applied = "✅ Aurotrone change approved and applied: restart the Gateway";
+const applying = "✅ Max change approved. Applying: restart the Gateway";
+const denied = "❌ Max change denied. No change was made.";
+const applied = "✅ Max change approved and applied: restart the Gateway";
 const unconfirmed =
-  "⚠️ Aurotrone change approved, but completion could not be confirmed. Check the current settings before retrying.";
+  "⚠️ Max change approved, but completion could not be confirmed. Check the current settings before retrying.";
 const cancelled =
-  "⚠️ Aurotrone change was cancelled because its run ended. No change was made. Retry.";
+  "⚠️ Max change was cancelled because its run ended. No change was made. Retry.";
 const cases: Array<[Partial<SystemAgentView>, string, string]> = [
   [{}, "Allowed once", applying],
   [{ decision: "allow-always" }, "Allowed always", applying],
@@ -79,6 +79,6 @@ describe("approval terminal presentation", () => {
         resolved: { id: request.id, decision: "deny", ts: 1 },
         view: systemAgentView({ applicationStatus: "applied" }),
       }),
-    ).toBe("❌ Aurotrone change denied. No change was made.");
+    ).toBe("❌ Max change denied. No change was made.");
   });
 });

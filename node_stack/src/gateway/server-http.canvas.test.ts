@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import {
@@ -30,13 +30,13 @@ type HostedDocumentContext = {
 };
 
 async function withHostedDocumentServer<T>(
-  params: { config: AurotroneConfig; skipHost?: string },
+  params: { config: MaxConfig; skipHost?: string },
   run: (context: HostedDocumentContext) => Promise<T>,
 ): Promise<T> {
-  return await withTempDir("aurotrone-canvas-gateway-", async (stateDir) => {
+  return await withTempDir("max-canvas-gateway-", async (stateDir) => {
     const clients = new Set<GatewayWsClient>();
     return await withEnvAsync(
-      { AUROTRONE_SKIP_CANVAS_HOST: params.skipHost, AUROTRONE_STATE_DIR: stateDir },
+      { MAX_SKIP_CANVAS_HOST: params.skipHost, MAX_STATE_DIR: stateDir },
       async () => {
         const document = await createCanvasDocument({ html: "<html><body>hosted</body></html>" });
         setRuntimeConfigSnapshot(params.config);
@@ -114,7 +114,7 @@ describe("core Canvas Gateway", () => {
       label: "plugins.entries.canvas.config.host.enabled=false",
       config: { plugins: { entries: { canvas: { config: { host: { enabled: false } } } } } },
     },
-    { label: "AUROTRONE_SKIP_CANVAS_HOST", config: {}, skipHost: "1" },
+    { label: "MAX_SKIP_CANVAS_HOST", config: {}, skipHost: "1" },
   ])("does not register the core widget route for $label", async ({ config, skipHost }) => {
     await withHostedDocumentServer({ config, skipHost }, async ({ origin, document }) => {
       const response = await fetch(`${origin}${document.entryUrl}`, {

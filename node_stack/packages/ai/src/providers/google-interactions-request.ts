@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import packageManifest from "../../package.json" with { type: "json" };
 import { getAiTransportHost } from "../host.js";
 import { transformProviderMessages } from "../provider-transcript-transform.js";
@@ -37,11 +37,11 @@ export function resolveGoogleApiClientHeaders(params: {
     model: params.model,
   });
   const version = (packageVersionMemo ||=
-    (typeof process !== "undefined" && process.env?.AUROTRONE_VERSION) || packageManifest.version);
+    (typeof process !== "undefined" && process.env?.MAX_VERSION) || packageManifest.version);
   return {
     ...hostHeaders,
-    "x-goog-api-client": hostHeaders?.["x-goog-api-client"] ?? `aurotrone/${version}`,
-    ...(params.perUserQuota ? { "User-Agent": `aurotrone/${version}` } : {}),
+    "x-goog-api-client": hostHeaders?.["x-goog-api-client"] ?? `max/${version}`,
+    ...(params.perUserQuota ? { "User-Agent": `max/${version}` } : {}),
   };
 }
 

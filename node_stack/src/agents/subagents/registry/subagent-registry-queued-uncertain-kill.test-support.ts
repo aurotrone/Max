@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../../test/helpers/promise.js";
 import { captureOperatorToolGatewayContinuationContext } from "../../../gateway/server-plugin-in-process-dispatch.js";
@@ -11,7 +11,7 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db-cache.js";
 import { getCurrentSubagentRunOwner, subagentRuns } from "./subagent-registry-memory.js";
 import {
   mutateSubagentRuns,
@@ -45,7 +45,7 @@ export function registerQueuedUnknownKillAuthorityTest() {
       };
       await f.manager.registerSubagentRun(unrelated);
       expect(f.runs.get(unrelated.runId)?.execution.status).toBe("queued");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await expect(
         mutateSubagentRuns([entry.runId], () => ({ value: true }), { runs: f.runs }),
       ).rejects.toMatchObject({ outcome: "unknown" });

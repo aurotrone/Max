@@ -2,9 +2,9 @@ import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect } from "vitest";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { prepareClientCredentialMigration } from "./client-credential-migration.js";
 import { CLIENT_CREDENTIAL_SCHEMA_SQL } from "./client-credential-schema.js";
 import { openClientCredentialCustody } from "./client-credential-store.js";
@@ -19,14 +19,14 @@ export function openMigrationCredentials(env: NodeJS.ProcessEnv, createIfMissing
 
 export async function captureClientCredentialMigrationFixture(sourcePath: string) {
   await createVerifiedSqliteSnapshot({ sourcePath, targetPath: `${sourcePath}.captured` });
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess(pathname) {
       expect(pathname).toBe(sourcePath);
     },
   });
-  maintenance.run(() => admitAurotroneMaintenanceLiveAuthorityReads(sourcePath));
+  maintenance.run(() => admitMaxMaintenanceLiveAuthorityReads(sourcePath));
   return Object.assign(maintenance, {
     capture: {
       path: sourcePath,
@@ -43,8 +43,8 @@ export async function createClientCredentialMigrationFixture(
   customKeys = false,
   credentialRowCount = 1,
 ) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const sourcePath = path.join(root, "state", "aurotrone.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const sourcePath = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   const source = openNodeSqliteDatabase(sourcePath);
   source.exec(
@@ -53,7 +53,7 @@ export async function createClientCredentialMigrationFixture(
       CLIENT_CREDENTIAL_SCHEMA_SQL.indexOf("CREATE TABLE native_exec_socket_credentials"),
     ),
   );
-  source.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "exec_approvals_config"));
+  source.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "exec_approvals_config"));
   source.exec(
     "CREATE TABLE schema_meta(meta_key TEXT PRIMARY KEY, created_at INTEGER, schema_version INTEGER); INSERT INTO schema_meta VALUES ('primary',123,25); CREATE TABLE migration_sources(migration_kind TEXT); CREATE TABLE unaffected(value TEXT); INSERT INTO unaffected VALUES ('preserve'); PRAGMA user_version=25;",
   );

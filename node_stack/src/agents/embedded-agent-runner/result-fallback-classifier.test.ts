@@ -156,7 +156,7 @@ describe("classifyEmbeddedAgentRunResultForModelFallback", () => {
         sessionId: "session-cyber",
         provider: "openai",
         model: "gpt-general",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         providerRefusal: { provider: "openai", category: "cyber" },
       },
       error: {
@@ -195,9 +195,9 @@ describe("classifyEmbeddedAgentRunResultForModelFallback", () => {
   });
 
   it.each([
-    { label: "another provider", provider: "anthropic", harness: "aurotrone", replayInvalid: false },
+    { label: "another provider", provider: "anthropic", harness: "max", replayInvalid: false },
     { label: "another harness", provider: "openai", harness: "codex", replayInvalid: false },
-    { label: "replay-unsafe work", provider: "openai", harness: "aurotrone", replayInvalid: true },
+    { label: "replay-unsafe work", provider: "openai", harness: "max", replayInvalid: true },
   ])(
     "keeps $label out of embedded cyber policy failover",
     ({ provider, harness, replayInvalid }) => {
@@ -748,7 +748,7 @@ describe("classifyEmbeddedRunnerResultForModelFallback", () => {
         sessionId: "session-refusal",
         provider: "claude-proxy",
         model: "claude-opus",
-        agentHarnessId: overrides.harness ?? "aurotrone",
+        agentHarnessId: overrides.harness ?? "max",
         providerRefusal: refusal,
       },
       error: { kind: "incomplete_turn" as const, message: "provider refusal", fallbackSafe: false },

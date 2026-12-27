@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import {
   connectTestGatewayClient,
@@ -17,20 +17,20 @@ import {
   createCodexHarnessWorkspace,
 } from "./helpers/gateway-codex-harness.js";
 
-const enabled = isLiveTestEnabled() && process.env.AUROTRONE_LIVE_CODEX_GOAL_RESUME === "1";
+const enabled = isLiveTestEnabled() && process.env.MAX_LIVE_CODEX_GOAL_RESUME === "1";
 
 type HistoryMessage = {
   role?: string;
   toolName?: string;
   content?: unknown;
-  __aurotrone?: { transcriptPosition?: { source?: string; rawSeq?: number } };
+  __max?: { transcriptPosition?: { source?: string; rawSeq?: number } };
 };
 
 function persistedHistory(messages: HistoryMessage[]) {
   return messages.map((message) => {
     const copy = structuredClone(message);
-    if (copy["__aurotrone"]?.transcriptPosition) {
-      delete copy["__aurotrone"].transcriptPosition.source;
+    if (copy["__max"]?.transcriptPosition) {
+      delete copy["__max"].transcriptPosition.source;
     }
     return copy;
   });
@@ -48,13 +48,13 @@ type GoalRow = {
 it.skipIf(!enabled)(
   "resumes the same paused local Codex Goal through the public RPC",
   async () => {
-    const model = process.env.AUROTRONE_LIVE_CODEX_HARNESS_MODEL;
+    const model = process.env.MAX_LIVE_CODEX_HARNESS_MODEL;
     if (!model) {
-      throw new Error("Set AUROTRONE_LIVE_CODEX_HARNESS_MODEL to an available native Codex model");
+      throw new Error("Set MAX_LIVE_CODEX_HARNESS_MODEL to an available native Codex model");
     }
     const token = `goal-proof-${randomUUID()}`;
     const authMode =
-      process.env.AUROTRONE_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
+      process.env.MAX_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
     const instance = await createCodexHarnessLiveInstance(token, authMode);
     if (authMode === "codex-auth") {
       instance.env.CODEX_HOME = path.join(os.homedir(), ".codex");
@@ -68,7 +68,7 @@ it.skipIf(!enabled)(
     try {
       instance.state.applyEnv();
       await createCodexHarnessWorkspace(instance.state.workspaceDir);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           mode: "local",
           port: instance.port,

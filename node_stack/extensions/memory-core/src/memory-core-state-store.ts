@@ -1,8 +1,8 @@
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import { captureMemoryMutationAuthority } from "./memory-mutation-authority.js";
 
 export type MemoryCoreOpenKeyedStore = <T>(

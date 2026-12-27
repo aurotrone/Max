@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../../model-catalog/remote-overlay.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../../model-catalog/remote-overlay.test-support.js";
@@ -23,7 +23,7 @@ const transportUsage = () => ({
 
 type HostedRow = { provider: string; id: string; input: number; output: number };
 
-async function recordedTurnCost(config: AurotroneConfig, provider: string, model: string) {
+async function recordedTurnCost(config: MaxConfig, provider: string, model: string) {
   const usage = createUsageAccumulator();
   const diagnosticUsage = createUsageAccumulator();
   await mergeCompletedAgentUsage({
@@ -36,7 +36,7 @@ async function recordedTurnCost(config: AurotroneConfig, provider: string, model
 }
 
 describe("recorded turn cost over every bundled and hosted row", () => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   const hosted: HostedRow[] = [];
 
   beforeAll(async () => {
@@ -97,7 +97,7 @@ describe("recorded turn cost over every bundled and hosted row", () => {
       bundledGeneratedAt: () => 100,
       readStoredCatalog: () => ({
         id: 1,
-        source_url: "https://catalog.aurotrone.ai/models/v3/catalog.json",
+        source_url: "https://catalog.max.ai/models/v3/catalog.json",
         bundle_json: JSON.stringify(bundle),
         generated_at: 200,
         min_version: null,
@@ -149,7 +149,7 @@ describe("recorded turn cost over every bundled and hosted row", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     expect(await recordedTurnCost(authored, row.provider, row.id)).toBe(0);
   });
 });

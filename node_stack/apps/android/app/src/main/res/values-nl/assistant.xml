@@ -1,7 +1,7 @@
 <resources>
-    <string-array name="ask_aurotrone_query_patterns">
-        <item>"vraag Aurotrone %1$s"</item>
-        <item>"vraag Aurotrone om %1$s"</item>
-        <item>"open Aurotrone en vraag %1$s"</item>
+    <string-array name="ask_max_query_patterns">
+        <item>"vraag Max %1$s"</item>
+        <item>"vraag Max om %1$s"</item>
+        <item>"open Max en vraag %1$s"</item>
     </string-array>
 </resources>

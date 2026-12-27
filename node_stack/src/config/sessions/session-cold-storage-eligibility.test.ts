@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
 import * as entryStatus from "./session-accessor.sqlite-status.js";
 import { readSessionColdStorageProtection } from "./session-cold-storage-eligibility.js";
 import { readSessionAdmissionProtectionKeys } from "./session-cold-storage-selection.js";
@@ -14,7 +14,7 @@ const cutoff = 1_000;
 beforeEach(() => {
   database = new DatabaseSync(":memory:");
   for (const table of ["session_nodes", "conversations", "session_windows"]) {
-    const ddl = AUROTRONE_AGENT_SCHEMA_SQL.match(
+    const ddl = MAX_AGENT_SCHEMA_SQL.match(
       new RegExp(`CREATE TABLE IF NOT EXISTS ${table} \\([\\s\\S]*?\\) STRICT;`),
     )?.[0];
     if (!ddl) {

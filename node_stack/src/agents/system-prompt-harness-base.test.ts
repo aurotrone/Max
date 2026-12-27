@@ -3,7 +3,7 @@ import { activateWorkshopPluginForTest } from "../skills/test-support/workshop-p
 import { buildAgentHarnessBasePrompt } from "./system-prompt-harness-base.js";
 import { buildAgentSystemPrompt } from "./system-prompt.js";
 
-const toolNames = ["exec", "aurotrone", "sessions_spawn", "image_generate", "skill_workshop"];
+const toolNames = ["exec", "max", "sessions_spawn", "image_generate", "skill_workshop"];
 
 let resetPlugins: (() => void) | undefined;
 beforeAll(async () => {
@@ -32,7 +32,7 @@ describe("buildAgentHarnessBasePrompt", () => {
       "## Promised Work",
       "## Tool Call Style",
       "## Care",
-      "## Aurotrone Control",
+      "## Max Control",
       "## Skill Workshop",
     ]) {
       expect(sectionBody(base, heading)).toBe(sectionBody(regular, heading));
@@ -98,7 +98,7 @@ describe("buildAgentHarnessBasePrompt", () => {
     );
 
     expect(buildAgentHarnessBasePrompt({ toolNames, promptMode: "none" })).toBe(
-      "You are a personal assistant running inside Aurotrone.",
+      "You are a personal assistant running inside Max.",
     );
   });
 });

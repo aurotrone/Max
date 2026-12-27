@@ -8,8 +8,8 @@ import { readTranscriptEventRows } from "../config/sessions/session-accessor.sql
 import { replaceTranscriptSuffixEventsSync } from "../config/sessions/session-accessor.sqlite-transcript-suffix-write.js";
 import { rewriteTranscriptEventRowsExact } from "../config/sessions/session-accessor.sqlite-transcript-write.js";
 import { usageMessage } from "../gateway/server-methods/usage.test-support.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { discoverAllSessions, loadSessionCostSummary } from "./session-cost-usage.js";
 
 const SOURCE = `SELECT s.applied_seq,
@@ -34,11 +34,11 @@ async function withUsageSession(
     turn: (tokens: number, cost: number, status?: "partial" | "unavailable") => Promise<void>;
     refresh: () => Promise<{ totalTokens: number; totalCost: number; latencyCount: number }>;
     source: () => { applied_seq: number; max_seq: number; totals: Record<string, number> };
-    db: ReturnType<typeof openAurotroneAgentDatabase>["db"];
+    db: ReturnType<typeof openMaxAgentDatabase>["db"];
     scope: { agentId: string; sessionKey: string; sessionId: string; storePath: string };
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "usage-write-through" }, async (state) => {
+  await withMaxTestState({ label: "usage-write-through" }, async (state) => {
     const agentId = "main";
     const sessionId = "write-through";
     const scope = {
@@ -78,7 +78,7 @@ async function withUsageSession(
         latencyCount: summary!.latency?.count ?? 0,
       };
     };
-    const { db } = openAurotroneAgentDatabase({ agentId });
+    const { db } = openMaxAgentDatabase({ agentId });
     const source = () => {
       const row = db.prepare(SOURCE).get(sessionId) as {
         applied_seq: number;

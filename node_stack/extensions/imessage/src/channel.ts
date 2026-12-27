@@ -1,27 +1,27 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { buildDmGroupAccountAllowlistAdapter } from "aurotrone/plugin-sdk/allowlist-config-edit";
-import { formatTrimmedAllowFromEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
-import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { buildDmGroupAccountAllowlistAdapter } from "max/plugin-sdk/allowlist-config-edit";
+import { formatTrimmedAllowFromEntries } from "max/plugin-sdk/channel-config-helpers";
+import { createChatChannelPlugin, type ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   type ChannelMessageSendResult,
   type MessageReceiptPartKind,
   sanitizeForPlainText,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
-import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
-import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
-import { buildOutboundBaseSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveChannelGroupPolicy } from "max/plugin-sdk/channel-policy";
+import type { ChannelOutboundAdapter } from "max/plugin-sdk/channel-send-result";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
+import { buildPassiveProbedChannelStatusSummary } from "max/plugin-sdk/extension-shared";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { chunkMarkdownText } from "max/plugin-sdk/reply-runtime";
+import { buildOutboundBaseSessionKey } from "max/plugin-sdk/routing";
 import {
   collectStatusIssuesFromLastError,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveIMessageAccount, type ResolvedIMessageAccount } from "./accounts.js";
 import { imessageMessageActions } from "./actions.js";
 import {
@@ -282,7 +282,7 @@ export const imessagePlugin: ChannelPlugin<ResolvedIMessageAccount, IMessageProb
       },
       agentPrompt: {
         messageToolHints: () => [
-          "- iMessage current conversation: omit target, to, chatId, chatGuid, and chatIdentifier. Aurotrone resolves the trusted current chat server-side; never copy a redacted display value such as `***` into message actions.",
+          "- iMessage current conversation: omit target, to, chatId, chatGuid, and chatIdentifier. Max resolves the trusted current chat server-side; never copy a redacted display value such as `***` into message actions.",
         ],
       },
       doctor: imessageDoctor,

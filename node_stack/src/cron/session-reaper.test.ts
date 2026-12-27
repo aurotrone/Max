@@ -18,15 +18,15 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { initializeSqliteRuntimeCapabilities } from "../infra/bun-sqlite-library.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
+  listMaxRegisteredAgentDatabases,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
-import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
+import { isSameMaxAgentDatabasePath } from "../state/max-agent-db.paths.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import type { Logger } from "./service/state.js";
 import { sweepCronRunSessions as sweepCronRunSessionsImpl } from "./session-reaper.js";
@@ -46,7 +46,7 @@ function readSessionEntries(storePath: string): Record<string, SessionEntry> {
 }
 
 describe("sweepCronRunSessions", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
   let tmpDir: string;
   let storePath: string;
   let now: number;
@@ -109,9 +109,9 @@ describe("sweepCronRunSessions", () => {
   });
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       scenario: "minimal",
-      env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+      env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
     });
     tmpDir = state.root;
     storePath = path.join(tmpDir, "sessions.json");
@@ -253,12 +253,12 @@ describe("sweepCronRunSessions", () => {
       updatedAt: now - 1 * 3_600_000,
     });
     await replaceSessionEntry(opsScope, { sessionId: "ops-run", updatedAt: now });
-    await closeAurotroneAgentDatabaseByPathAsync(exactStorePath);
-    closeAurotroneAgentDatabasesForTest(exactStorePath);
-    unregisterAurotroneAgentDatabase({ agentId: "main", path: exactStorePath });
+    await closeMaxAgentDatabaseByPathAsync(exactStorePath);
+    closeMaxAgentDatabasesForTest(exactStorePath);
+    unregisterMaxAgentDatabase({ agentId: "main", path: exactStorePath });
     expect(
-      listAurotroneRegisteredAgentDatabases().filter((entry) =>
-        isSameAurotroneAgentDatabasePath(entry.path, exactStorePath),
+      listMaxRegisteredAgentDatabases().filter((entry) =>
+        isSameMaxAgentDatabasePath(entry.path, exactStorePath),
       ),
     ).toEqual([]);
 

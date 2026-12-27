@@ -14,7 +14,7 @@ const runBash = (args: string[], env: NodeJS.ProcessEnv, shell = "bash") =>
 
 describe("scripts/test-live-codex-harness-docker.sh", () => {
   it("uses runtime delegation defaults and preserves explicit app-server arguments", () => {
-    const root = createTempDir("aurotrone-codex-native-args-");
+    const root = createTempDir("max-codex-native-args-");
     for (const dir of ["scripts", "bin", "home", "runtime"]) {
       fs.mkdirSync(path.join(root, dir));
     }
@@ -35,9 +35,9 @@ esac
       [{}, ""],
       [
         {
-          AUROTRONE_CODEX_APP_SERVER_ARGS: explicitArgs,
-          AUROTRONE_LIVE_CODEX_HARNESS_IMAGE_PROBE: "",
-          AUROTRONE_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS: "quoted value = 'ok'",
+          MAX_CODEX_APP_SERVER_ARGS: explicitArgs,
+          MAX_LIVE_CODEX_HARNESS_IMAGE_PROBE: "",
+          MAX_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS: "quoted value = 'ok'",
         },
         explicitArgs,
       ],
@@ -50,8 +50,8 @@ esac
       CI: "true",
       CAPTURE: capture,
       OPENAI_API_KEY: "test-openai-key",
-      AUROTRONE_LIVE_CODEX_HARNESS_AUTH: "api-key",
-      AUROTRONE_LIVE_DOCKER_TRUSTED_HARNESS_DIR: root,
+      MAX_LIVE_CODEX_HARNESS_AUTH: "api-key",
+      MAX_LIVE_DOCKER_TRUSTED_HARNESS_DIR: root,
     };
     for (const [env, expected] of cases) {
       const result = runBash([SCRIPT_PATH], { ...baseEnv, ...env }, "/bin/bash");
@@ -59,25 +59,25 @@ esac
       const argv = fs.readFileSync(capture, "utf8").split("\0");
       expect(argv[0]).toBe("run");
       const forwardedEnv = argv.flatMap((arg, index) => (arg === "-e" ? [argv[index + 1]] : []));
-      expect(forwardedEnv).toContain(`AUROTRONE_CODEX_APP_SERVER_ARGS=${expected}`);
+      expect(forwardedEnv).toContain(`MAX_CODEX_APP_SERVER_ARGS=${expected}`);
       expect(
-        forwardedEnv.find((value) => value?.startsWith("AUROTRONE_LIVE_CODEX_CLI_PACKAGE_SPEC=")),
-      ).toMatch(/^AUROTRONE_LIVE_CODEX_CLI_PACKAGE_SPEC=@openai\/codex@\d[^\s*]*$/u);
+        forwardedEnv.find((value) => value?.startsWith("MAX_LIVE_CODEX_CLI_PACKAGE_SPEC=")),
+      ).toMatch(/^MAX_LIVE_CODEX_CLI_PACKAGE_SPEC=@openai\/codex@\d[^\s*]*$/u);
       const mounts = argv.flatMap((arg, index) => (arg === "-v" ? [argv[index + 1]] : []));
       expect(
         mounts
           .filter((mount) => mount?.startsWith(baseEnv.RUNNER_TEMP + "/"))
           .map((mount) => mount?.split(":")[1]),
-      ).toEqual(["/home/node", "/home/node/.aurotrone", "/home/node/.aurotrone/workspace"]);
+      ).toEqual(["/home/node", "/home/node/.max", "/home/node/.max/workspace"]);
       expect(forwardedEnv).toContain(
-        `AUROTRONE_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS=${env.AUROTRONE_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS ?? ""}`,
+        `MAX_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS=${env.MAX_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS ?? ""}`,
       );
     }
   });
 
   it("pins CLI installation and bounds failed-preflight diagnostics", () => {
     expect(script).toContain(
-      'run_setup_command npm install -g "$AUROTRONE_LIVE_CODEX_CLI_PACKAGE_SPEC"',
+      'run_setup_command npm install -g "$MAX_LIVE_CODEX_CLI_PACKAGE_SPEC"',
     );
     expect(script).toMatch(/tail -c \d+ "\$codex_preflight_log"/u);
     expect(script).not.toContain('cat "$codex_preflight_log"');
@@ -86,21 +86,21 @@ esac
 
   it("keeps the staged Gateway and Codex plugin on the same source module graph", () => {
     const selection = script
-      .split('aurotrone_live_link_runtime_tree "$tmp_dir"\n')[1]
-      ?.split('aurotrone_live_stage_state_dir "$tmp_dir/.aurotrone-state"')[0];
+      .split('max_live_link_runtime_tree "$tmp_dir"\n')[1]
+      ?.split('max_live_stage_state_dir "$tmp_dir/.max-state"')[0];
     expect(selection).toBeDefined();
 
-    const root = createTempDir("aurotrone-codex-plugin-roots-");
+    const root = createTempDir("max-codex-plugin-roots-");
     const stagedRoot = path.join(root, "staged");
     const stagedPlugin = path.join(stagedRoot, "extensions", "codex");
     fs.mkdirSync(stagedPlugin, { recursive: true });
-    fs.writeFileSync(path.join(stagedPlugin, "aurotrone.plugin.json"), "{}");
+    fs.writeFileSync(path.join(stagedPlugin, "max.plugin.json"), "{}");
     fs.mkdirSync(path.join(root, "dist-runtime", "extensions", "codex"), { recursive: true });
     const executableSelection = selection!
       .replaceAll("/app/dist-runtime", path.join(root, "dist-runtime"))
       .replaceAll("/app/dist", path.join(root, "dist"));
     const result = runBash(
-      ["-c", `${executableSelection}\nprintf '%s' "$AUROTRONE_BUNDLED_PLUGINS_DIR"`],
+      ["-c", `${executableSelection}\nprintf '%s' "$MAX_BUNDLED_PLUGINS_DIR"`],
       { ...process.env, tmp_dir: stagedRoot },
     );
 
@@ -108,13 +108,13 @@ esac
   });
 
   it.each<[NodeJS.ProcessEnv, number, string]>([
-    [{ AUROTRONE_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS: "180s" }, 2, "invalid"],
-    [{ AUROTRONE_LIVE_CODEX_HARNESS_AUTH: "api-key" }, 1, "requires OPENAI_API_KEY"],
-    [{ AUROTRONE_LIVE_CODEX_HARNESS_AUTH: "codex-auth" }, 1, "requires ~/.codex/auth.json"],
+    [{ MAX_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS: "180s" }, 2, "invalid"],
+    [{ MAX_LIVE_CODEX_HARNESS_AUTH: "api-key" }, 1, "requires OPENAI_API_KEY"],
+    [{ MAX_LIVE_CODEX_HARNESS_AUTH: "codex-auth" }, 1, "requires ~/.codex/auth.json"],
   ])("rejects missing auth or invalid setup before Docker: %j", (env, status, error) => {
     const result = runBash([SCRIPT_PATH], {
       PATH: process.env.PATH,
-      HOME: createTempDir("aurotrone-codex-preflight-"),
+      HOME: createTempDir("max-codex-preflight-"),
       ...env,
     });
     expect(result).toMatchObject({ status, stderr: expect.stringContaining(error) });

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -120,20 +120,20 @@ async function routeGatewaySocket(page: Page, port: number) {
   };
 }
 
-type HistoryMessage = { role?: string; content?: unknown; ["__aurotrone"]?: { id?: string } };
+type HistoryMessage = { role?: string; content?: unknown; ["__max"]?: { id?: string } };
 
-async function historyEntryId(instance: AurotroneTestInstance, sessionKey: string, text: string) {
+async function historyEntryId(instance: MaxTestInstance, sessionKey: string, text: string) {
   const history = JSON.parse(
     await callGateway(instance, "chat.history", { sessionKey, limit: 50 }),
   ) as { messages: HistoryMessage[] };
   const found = history.messages.find((message) => JSON.stringify(message.content).includes(text));
-  const id = found?.["__aurotrone"]?.id;
+  const id = found?.["__max"]?.id;
   expect(id, `history entry for ${text}`).toBeTruthy();
   return id!;
 }
 
 describe("chat.send leaf precondition through a real Gateway", () => {
-  let instance: AurotroneTestInstance;
+  let instance: MaxTestInstance;
   let provider: Awaited<ReturnType<typeof startProvider>>;
   const suite = createControlUiE2eSuite({
     name: "Chat send leaf ancestor real Gateway",
@@ -174,7 +174,7 @@ describe("chat.send leaf precondition through a real Gateway", () => {
   async function openSession(page: Page, sessionKey: string, label: string) {
     await page.addInitScript(() =>
       localStorage.setItem(
-        "aurotrone:control-ui:community-invite:v3",
+        "max:control-ui:community-invite:v3",
         JSON.stringify({ dismissedAtMs: 1770000000000 }),
       ),
     );

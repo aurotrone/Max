@@ -21,7 +21,7 @@ import {
   MIN_CLIENT_PROTOCOL_VERSION,
 } from "../../../../packages/gateway-protocol/src/version.js";
 import { runGatewaySmoke } from "../../../../scripts/dev/gateway-smoke.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { withFixturePlugin } from "./fixture-plugin-config.ts";
@@ -129,13 +129,13 @@ function parseOptions(argv: readonly string[]): ProducerOptions {
 }
 
 async function createFixturePlugin() {
-  // aurotrone-temp-dir: allow standalone producer cleans this root in each scenario finally block
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-mcp-fixture-"));
+  // max-temp-dir: allow standalone producer cleans this root in each scenario finally block
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-mcp-fixture-"));
   const pluginDir = path.join(root, FIXTURE_PLUGIN_ID);
   const startupGatePath = path.join(root, "startup-connect-observed");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,
@@ -215,9 +215,9 @@ function resolveChannelMcpInvocation(params: {
         "--eval",
         [
           `import(${JSON.stringify(channelServerUrl)})`,
-          `.then((module) => module.serveAurotroneChannelMcp({`,
-          `gatewayUrl: process.env.AUROTRONE_QA_GATEWAY_URL,`,
-          `gatewayToken: process.env.AUROTRONE_QA_GATEWAY_TOKEN,`,
+          `.then((module) => module.serveMaxChannelMcp({`,
+          `gatewayUrl: process.env.MAX_QA_GATEWAY_URL,`,
+          `gatewayToken: process.env.MAX_QA_GATEWAY_TOKEN,`,
           `claudeChannelMode: "off",`,
           `verbose: true`,
           `}))`,
@@ -226,14 +226,14 @@ function resolveChannelMcpInvocation(params: {
       command: process.execPath,
       cwd: params.repoRoot,
       envPatch: {
-        AUROTRONE_QA_GATEWAY_TOKEN: params.gatewayToken,
-        AUROTRONE_QA_GATEWAY_URL: params.gatewayUrl,
+        MAX_QA_GATEWAY_TOKEN: params.gatewayToken,
+        MAX_QA_GATEWAY_URL: params.gatewayUrl,
       },
     };
   }
 
   throw new Error(
-    "Aurotrone channel MCP entry not found: expected dist/index.(m)js or src/mcp/channel-server.ts",
+    "Max channel MCP entry not found: expected dist/index.(m)js or src/mcp/channel-server.ts",
   );
 }
 
@@ -253,10 +253,10 @@ function resolvePluginToolsMcpInvocation(params: {
     cwd: params.repoRoot,
     env: {
       HOME: params.homeDir,
-      AUROTRONE_CONFIG_PATH: params.configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_HOME: params.homeDir,
-      AUROTRONE_STATE_DIR: params.stateDir,
+      MAX_CONFIG_PATH: params.configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: params.homeDir,
+      MAX_STATE_DIR: params.stateDir,
     },
   };
 }
@@ -450,9 +450,9 @@ async function connectChannelMcpClient(params: {
     env: {
       ...process.env,
       ...mcpInvocation.envPatch,
-      AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1",
-      AUROTRONE_LOG_LEVEL: "debug",
-      AUROTRONE_STATE_DIR: tempState.stateDir,
+      MAX_ALLOW_INSECURE_PRIVATE_WS: "1",
+      MAX_LOG_LEVEL: "debug",
+      MAX_STATE_DIR: tempState.stateDir,
     },
     stderr: "pipe",
   });
@@ -519,7 +519,7 @@ async function approvePendingMcpPairing(gateway: QaGatewayChild) {
 async function runGatewaySmokeProof(options: ProducerOptions): Promise<string> {
   const gatewayOwner = createQaGatewayChild();
   let tempRoot: string | undefined;
-  const keepTemp = process.env.AUROTRONE_QA_KEEP_TEMP === "1";
+  const keepTemp = process.env.MAX_QA_KEEP_TEMP === "1";
   let details = "";
   try {
     const gateway = await gatewayOwner.start({
@@ -562,7 +562,7 @@ async function runMcpGatewayStartupRetryProof(options: ProducerOptions): Promise
   const gatewayOwner = createQaGatewayChild();
   let gateway: QaGatewayChild | undefined;
   let clientStartedAt = 0;
-  const keepTemp = process.env.AUROTRONE_QA_KEEP_TEMP === "1";
+  const keepTemp = process.env.MAX_QA_KEEP_TEMP === "1";
   let details = "";
   let proofError: Error | undefined;
   try {
@@ -591,7 +591,7 @@ async function runMcpGatewayStartupRetryProof(options: ProducerOptions): Promise
       controlUiEnabled: false,
       onListening,
       runtimePreloads: [new URL("./mcp-startup-gate.fixture.mjs", import.meta.url).href],
-      runtimeEnvPatch: { AUROTRONE_QA_MCP_STARTUP_GATE: fixture.startupGatePath },
+      runtimeEnvPatch: { MAX_QA_MCP_STARTUP_GATE: fixture.startupGatePath },
       mutateConfig: (config) => withFixturePlugin(config, fixture.pluginDir, FIXTURE_PLUGIN_ID),
     });
     if (!proxy || !mcp) {
@@ -674,16 +674,16 @@ async function runMcpGatewayStartupRetryProof(options: ProducerOptions): Promise
 }
 
 async function writePluginToolsConfig(root: string, pluginDir: string) {
-  const configPath = path.join(root, "aurotrone.json");
-  const config = withFixturePlugin({} as AurotroneConfig, pluginDir, FIXTURE_PLUGIN_ID);
+  const configPath = path.join(root, "max.json");
+  const config = withFixturePlugin({} as MaxConfig, pluginDir, FIXTURE_PLUGIN_ID);
   await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
   return configPath;
 }
 
 async function runMcpPluginToolsProof(options: ProducerOptions): Promise<string> {
   const fixture = await createFixturePlugin();
-  // aurotrone-temp-dir: allow standalone producer cleans and verifies this root in its finally block
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-tools-mcp-"));
+  // max-temp-dir: allow standalone producer cleans and verifies this root in its finally block
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-plugin-tools-mcp-"));
   const stateDir = path.join(runtimeRoot, "state");
   const homeDir = path.join(runtimeRoot, "home");
   await Promise.all([

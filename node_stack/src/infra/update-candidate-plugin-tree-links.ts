@@ -28,7 +28,7 @@ export function ignoreUnresolvedPluginLink(error: unknown): undefined {
 
 export const isUpdateCandidateHostLauncher = (file: string) =>
   path.basename(path.dirname(file)) === ".bin" &&
-  ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"].includes(path.basename(file));
+  ["max", "max.cmd", "max.ps1"].includes(path.basename(file));
 
 export function assertUpdateCandidatePluginEntryStat(
   entry: UpdateCandidatePluginEntry,

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { BundleMcpConfig } from "../plugins/bundle-mcp.types.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
@@ -42,7 +42,7 @@ function buildPolicyProjectionTools(catalog: McpToolCatalog) {
 
 export async function prepareNativeMcpPolicy(params: {
   runtime: SessionMcpRuntime;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir: string;
   capabilityProfile: ResolvedConversationCapabilityProfile;
   runtimeToolsAllow?: ToolGrant;
@@ -76,7 +76,7 @@ export async function prepareNativeMcpPolicy(params: {
       deniedTools: [],
     });
     const allowed =
-      !mcp.excludedFromAurotroneCatalog &&
+      !mcp.excludedFromMaxCatalog &&
       !mcp.deniedBySession &&
       effectiveAllowedNames.has(tool.name);
     (allowed ? server.allowedTools : server.deniedTools).push(mcp.toolName);

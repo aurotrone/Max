@@ -11,15 +11,15 @@ import * as cliSessions from "../agents/cli-runner/cli-live-session-registry.js"
 import { resolveClaudeCliProjectDirForWorkspace } from "../agents/command/claude-cli-project-dir.js";
 import { loadPreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createWindowsCmdShimFixture } from "../test-helpers/windows-cmd-shim.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { waitForCatalogPublication } from "./server-methods/models-auth-catalog.test-support.js";
 import {
@@ -38,7 +38,7 @@ const savedCredential = {
 
 const cases: {
   name: string;
-  order: NonNullable<AurotroneConfig["auth"]>["order"];
+  order: NonNullable<MaxConfig["auth"]>["order"];
   credential?: AuthProfileCredential;
   nativeContinuity?: boolean;
   hookAccounts?: boolean;
@@ -71,7 +71,7 @@ const readBinding = async (sessionKey: string) =>
   (await loadGatewaySessionEntryReadOnlyAsync(sessionKey)).entry?.cliSessionBindings?.[
     "claude-cli"
   ];
-const startCliAuthGateway = (state: AurotroneTestState, cfg: AurotroneConfig, token: string) =>
+const startCliAuthGateway = (state: MaxTestState, cfg: MaxConfig, token: string) =>
   gatewayFixture.startGatewayWithClient({
     cfg,
     configPath: state.configPath,
@@ -80,7 +80,7 @@ const startCliAuthGateway = (state: AurotroneTestState, cfg: AurotroneConfig, to
   });
 
 async function writeProfiles(
-  state: AurotroneTestState,
+  state: MaxTestState,
   profiles: Record<string, AuthProfileCredential>,
   order?: string[],
 ) {
@@ -120,7 +120,7 @@ async function cleanupCliAuthFixture({
   state,
   gateway,
 }: {
-  state: AurotroneTestState;
+  state: MaxTestState;
   gateway?: CliAuthGateway;
 }): Promise<void> {
   try {
@@ -146,7 +146,7 @@ async function prepareCliAuthFixture(
   signal: AbortSignal,
 ) {
   signal.throwIfAborted();
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "chat-cli-auth",
     env: createClaudeCliGatewayEnv(),
   });
@@ -205,7 +205,7 @@ async function prepareCliAuthFixture(
     }
     const modelRef = "anthropic/claude-sonnet-4-6";
     const token = "chat-cli-auth-test";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...(order ? { auth: { order } } : {}),
       ...createClaudeCliGatewayConfig(workspaceDir, modelRef, token),
     };
@@ -403,7 +403,7 @@ async function executeHookAuthCase(fixture: CliAuthFixture, signal: AbortSignal)
       idempotencyKey: randomUUID(),
     });
     const recoveryText =
-      '⚠️ Saved account "anthropic:pasted" was removed. Select a connected account or sign in again under Models, then retry. Aurotrone did not submit this turn.';
+      '⚠️ Saved account "anthropic:pasted" was removed. Select a connected account or sign in again under Models, then retry. Max did not submit this turn.';
     expect
       .soft(
         await gateway.client.request(

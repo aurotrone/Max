@@ -3,16 +3,16 @@ doc-schema-version: 1
 summary: "Integrity checks, common database errors, and the supported downgrade recovery path"
 read_when:
   - "Diagnosing a quarantined database or a Gateway that refuses to start"
-  - "Recovering a database for an older Aurotrone release"
+  - "Recovering a database for an older Max release"
 title: "Integrity, troubleshooting, and recovery"
 ---
 
 ## Gateway database ownership
 
-The Gateway process owns every Aurotrone database and its state. Other writers,
+The Gateway process owns every Max database and its state. Other writers,
 including the CLI, Doctor, cron, and plugin child processes, either go through the
 Gateway or hold exclusive ownership while the Gateway is stopped. Stop the Gateway
-before you run `aurotrone doctor --fix` or restore a database against the same state
+before you run `max doctor --fix` or restore a database against the same state
 directory.
 
 On Windows, path casing and extended-length prefixes do not create separate
@@ -23,15 +23,15 @@ scope; retry the command and report the error if it persists.
 Code rules for database owners are in
 [database code change rules](/reference/database-schemas/code-change-rules).
 
-`aurotrone database ownership status` skips the frozen SQLite snapshot when the
+`max database ownership status` skips the frozen SQLite snapshot when the
 database and its journals exceed 64 MiB. To inspect ownership from an existing
-consolidated backup, run `aurotrone database preflight <path> --json`.
+consolidated backup, run `max database preflight <path> --json`.
 
 ## Chat history projection recovery
 
 If a session fails with `Active transcript bounded message page is incomplete`,
 or a send after `/reset` reports `UNIQUE constraint failed` for
-`session_transcript_active_events.message_position`, update Aurotrone and restart
+`session_transcript_active_events.message_position`, update Max and restart
 the Gateway. Startup maintenance rebuilds the affected index from the durable chat
 history and keeps stored events and healthy sessions. Restore cold-archived
 sessions first; maintenance cannot rebuild their projection while archived.
@@ -42,7 +42,7 @@ Gateway startup, runtime opens, updates (including the Doctor pass an update run
 and other automatic maintenance never run `PRAGMA integrity_check`,
 `PRAGMA quick_check`, or a whole-file `PRAGMA foreign_key_check` on a live database.
 SQLite reports corruption when it reads a damaged page. Whole-file checks run only
-in an explicit `aurotrone doctor` run, explicit verification, backups, and copies.
+in an explicit `max doctor` run, explicit verification, backups, and copies.
 One exception: Doctor repair, including the pass inside an update, checks a store
 already recorded as damaged before it clears the quarantine.
 
@@ -53,8 +53,8 @@ already recorded as damaged before it clears the quarantine.
 | Ordinary open or reopen of a current schema             | Bounded admission. Full verification is recorded as `deferred` / `pending`; nothing schedules it.                                                                                      |
 | Another live process already admitted the same file     | On Linux, macOS, and Windows, reuse that admission when PID, start time, and lease provenance (host, boot, platform, build, inode) match. Schema checks still run.                     |
 | Automatic and update migrations                         | Targeted checks only, no whole-file scan.                                                                                                                                              |
-| Explicit `aurotrone doctor` before a migration or repair | Whole-database quick check, full check of affected tables, and foreign-key, schema, and index checks. An agent schema version step checks only the schema catalog and declared tables. |
-| `aurotrone doctor --fix --full-integrity-check`          | Full integrity checks of every table and index during migration.                                                                                                                       |
+| Explicit `max doctor` before a migration or repair | Whole-database quick check, full check of affected tables, and foreign-key, schema, and index checks. An agent schema version step checks only the schema catalog and declared tables. |
+| `max doctor --fix --full-integrity-check`          | Full integrity checks of every table and index during migration.                                                                                                                       |
 | Explicit verification, Doctor recovery, and compaction  | Full checks before the database is accepted or rewritten.                                                                                                                              |
 
 Bounded admission is not a full integrity verdict. Damaged pages that no request
@@ -64,7 +64,7 @@ clears it.
 
 The migration default does not compare untouched indexes with their tables. An
 index/table mismatch outside the migration scope needs `--full-integrity-check`.
-See [migration integrity checks](https://github.com/aurotrone/aurotrone/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
+See [migration integrity checks](https://github.com/max/Max/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
 
 ### Admission across restarts
 
@@ -94,7 +94,7 @@ without declaring stays unchecked until the next full verification.
 
 ### Startup on multi-agent hosts
 
-Startup covers configured agents, existing databases of the reserved `aurotrone`
+Startup covers configured agents, existing databases of the reserved `max`
 and `crestodian` agents, and ACP session stores from `acp.defaultAgent`,
 `acp.allowedAgents`, and ACP runtime aliases. Registered databases that no such
 agent owns are skipped; use Doctor to inspect them.
@@ -133,9 +133,9 @@ running`) report `agentId`, `phase`, `elapsedMs`, and `phaseElapsedMs`; the
 `agent database remains degraded`, with total `elapsedMs` and `phaseDurationsMs`. These are wall times
 and do not prove corruption.
 
-To act on a degraded agent, check `aurotrone gateway call agents.list --json` or the
+To act on a degraded agent, check `max gateway call agents.list --json` or the
 Gateway logs for the agent and reason. Follow that reason's repair guidance. Stop
-the Gateway before you run `aurotrone doctor --fix` or restore the database from a
+the Gateway before you run `max doctor --fix` or restore the database from a
 verified backup, then restart.
 
 Startup `database-readiness` diagnostics report `statePreflightMs` and
@@ -172,14 +172,14 @@ the source has live WAL sidecars. Free space or move the cache, then retry; no
 schema repair is needed.
 
 Gateway maintenance hourly removes private snapshots idle for 15 minutes, and
-older `sqlite-<hash>` and `aurotrone-sqlite-readonly-v2-*` cache directories idle
+older `sqlite-<hash>` and `max-sqlite-readonly-v2-*` cache directories idle
 for 24 hours. Copies without a lifetime token, unknown layouts, and updater-owned
 temporary roots stay for you to inspect and remove offline. Primary databases and
 backups are never removed.
 
 ### Quarantine and deletion holds
 
-Quarantine decisions live in a separate `aurotrone-quarantine.sqlite` store, so they
+Quarantine decisions live in a separate `max-quarantine.sqlite` store, so they
 survive damage to the databases they describe. Do not delete it: it also proves that
 shared state existed before.
 
@@ -188,8 +188,8 @@ missing but its SQLite sidecars remain. Restore the matching database before you
 retry, and keep the sidecars intact.
 
 A current-schema shared database that still contains the retired `cron_run_logs`
-table needs `aurotrone doctor --fix` before runtime can open it. Doctor imports that
-history into `task_runs` rows with `runtime = 'cron'`. Run `aurotrone doctor --fix`
+table needs `max doctor --fix` before runtime can open it. Doctor imports that
+history into `task_runs` rows with `runtime = 'cron'`. Run `max doctor --fix`
 during update maintenance to repair historical accounting or legacy payload fields.
 
 `doctor --fix` restores configured, populated agent stores held after the missing
@@ -201,9 +201,9 @@ deletion-journal regression in these builds:
 - Agent schema 27: `2026.10.10-beta.1`.
 
 Doctor first saves verified backups and names each restored store and backup
-path. It also releases holds on the reserved `aurotrone` and `crestodian` agents
+path. It also releases holds on the reserved `max` and `crestodian` agents
 when the store is healthy and no deletion row remains. Until repair succeeds,
-startup degrades a held store with a warning naming `aurotrone doctor --fix`. Other
+startup degrades a held store with a warning naming `max doctor --fix`. Other
 holds keep their own recovery guidance.
 
 ## btrfs and NOCOW
@@ -215,7 +215,7 @@ permissions produce a warning; the database still opens. NOCOW trades btrfs data
 checksums and compression for in-place writes; SQLite integrity checks still apply.
 
 Doctor reports existing btrfs stores without NOCOW. Explicit
-`aurotrone doctor --fix` can rewrite them with the Gateway stopped. The repair needs:
+`max doctor --fix` can rewrite them with the Gateway stopped. The repair needs:
 
 - `lsattr` and `chattr` (`e2fsprogs`), `fuser` (`psmisc`), and `getfacl` and
   `setfacl` (`acl`).
@@ -234,9 +234,9 @@ The official Debian trixie Docker image includes the tools. Older bookworm-based
 images do not; recreate the container with a current image. Hosts without support
 continue to update with the existing stores.
 
-During a managed update (`AUROTRONE_UPDATE_IN_PROGRESS` is truthy), Doctor reports
+During a managed update (`MAX_UPDATE_IN_PROGRESS` is truthy), Doctor reports
 stores without NOCOW, but `--fix` or `--repair` defers the rewrite unless the
-updater also sets `AUROTRONE_DOCTOR_SQLITE_NOCOW_REPAIR=1`.
+updater also sets `MAX_DOCTOR_SQLITE_NOCOW_REPAIR=1`.
 
 Refusals leave the original store in place:
 
@@ -292,20 +292,20 @@ full. For run errors that name the Gateway state database, see
 
 `DataCloneError` or `Cannot serialize catalog.read request field input.env` during
 agent preparation is a worker request problem, not a failed migration. Update
-Aurotrone and restart the Gateway; repeating `doctor --fix` does not help. Keep the
+Max and restart the Gateway; repeating `doctor --fix` does not help. Keep the
 operation and field names when reporting it, but not environment values or
 credentials.
 
 ### The state database is busy
 
-Wait for the other Aurotrone process to finish its database work, then retry.
+Wait for the other Max process to finish its database work, then retry.
 `state-lifecycle` contention normally clears after startup, a write, or maintenance
 finishes. `gateway-lifecycle` protects a running Gateway's ownership, and
 `state-handles` protects open connections; both can stay held while the Gateway
 runs.
 
-If contention persists, run `aurotrone gateway status` with the same profile and
-state-directory settings, and look for other Aurotrone processes using that state
+If contention persists, run `max gateway status` with the same profile and
+state-directory settings, and look for other Max processes using that state
 directory. Stop the blocking Gateway through its service manager or original
 terminal before an operation that needs exclusive access. Prefer plain status:
 `--deep` adds a database preflight. Doctor also needs state coordination and can
@@ -313,7 +313,7 @@ fail with the same contention.
 
 ### Database paths cannot be compared
 
-`Cannot determine whether database paths alias` means Aurotrone could not safely
+`Cannot determine whether database paths alias` means Max could not safely
 compare paths that do not exist yet. Check permission to create and remove entries
 under the nearest existing parent directory, then retry. Each missing path suffix
 can be at most 8,192 UTF-16 code units; simplify unusually long paths.
@@ -322,22 +322,22 @@ can be at most 8,192 UTF-16 code units; simplify unusually long paths.
 
 ### A mount check times out while opening a local database
 
-On macOS, Aurotrone can confirm APFS with native filesystem inspection after mount
+On macOS, Max can confirm APFS with native filesystem inspection after mount
 enumeration times out, and then keeps WAL enabled. Unknown filesystems, failed
 inspection, and aliased paths use rollback-journal mode. Network and cross-VM
 filesystem rules still apply, including the refusal to write through SSHFS.
 
 ### A legacy Workshop index prevents shared-state reads
 
-The `legacy-workshop-review-index` error needs `aurotrone doctor --fix`. Doctor
+The `legacy-workshop-review-index` error needs `max doctor --fix`. Doctor
 repairs the known index, keeps review rows and schema markers, and continues its
 normal migration. Unrecognized damage and newer databases are refused. With
-Aurotrone 2026.9.4, run Doctor before you retry `aurotrone update`: the installed
+Max 2026.9.4, run Doctor before you retry `max update`: the installed
 updater checks database integrity before it launches the target version.
 
 ### The shared-state WAL keeps growing
 
-`aurotrone status --deep` and Doctor show a **SQLite WAL** warning after two
+`max status --deep` and Doctor show a **SQLite WAL** warning after two
 consecutive blocked checkpoints, or after one when the WAL exceeds both twice the
 database size and 64 MiB. Checkpoint errors warn at once. A later complete
 checkpoint clears the warning; a large WAL alone does not mean a checkpoint is
@@ -350,16 +350,16 @@ empty reader list means the blocker is untracked or in another process. SQLite
 can report `busy=0` for an incomplete PASSIVE checkpoint; fewer checkpointed than
 total frames still counts as blocked.
 
-If the warning persists, capture `aurotrone status --deep` output and run
-`aurotrone gateway restart`. Report the captured output if the warning returns. Do
+If the warning persists, capture `max status --deep` output and run
+`max gateway restart`. Report the captured output if the warning returns. Do
 not delete the WAL: it can contain committed data that is not yet in the main file.
 
 ### Doctor reports orphan session windows
 
 If `foreign_key_check` names `session_windows` that reference missing
-`session_nodes`, stop the Gateway, run `aurotrone doctor --fix`, and restart after
+`session_nodes`, stop the Gateway, run `max doctor --fix`, and restart after
 the repair. Doctor saves a WAL-aware copy in a private
-`aurotrone-session-window-recovery-*` directory beside the database, then removes
+`max-session-window-recovery-*` directory beside the database, then removes
 only windows whose node is absent, with their transcript records and search
 entries. The report shows the backup path and the removed-window count. Doctor
 refuses unrelated foreign-key violations and rolls back if the repair fails. If
@@ -374,10 +374,10 @@ count as a warning.
 ### Doctor reports orphan task delivery rows
 
 If `foreign_key_check` names `task_delivery_state` that references `task_runs`,
-stop the Gateway and run `aurotrone doctor --fix`. Doctor repairs this when the
+stop the Gateway and run `max doctor --fix`. Doctor repairs this when the
 database is otherwise intact and has no unrelated foreign-key violations or
 unrecognized delivery-table schema. Before it removes orphan rows, it writes a
-private `aurotrone-task-delivery-recovery-*` directory beside the shared database:
+private `max-task-delivery-recovery-*` directory beside the shared database:
 
 - `database.sqlite`: the database before repair, including the orphan rows.
 - `orphan-rows.jsonl`: the original delivery payloads, with integers as decimal
@@ -391,7 +391,7 @@ updated Gateway is verified, and do not overwrite newer state with this copy.
 
 ### Workboard orphaned card rows
 
-With the Gateway stopped and Workboard enabled, `aurotrone doctor --fix` backs up the
+With the Gateway stopped and Workboard enabled, `max doctor --fix` backs up the
 Workboard SQLite database, including committed WAL data, then removes only
 supported child rows whose card is missing. Doctor prints the backup path and
 refuses repair if the database also has unrelated foreign-key violations.
@@ -412,24 +412,24 @@ replace a complete backup. See [Downgrade](/install/updating#downgrade).
 
 ### The Gateway refuses to start with a newer schema version error
 
-A newer Aurotrone build wrote your databases, and the running build is older. The
+A newer Max build wrote your databases, and the running build is older. The
 error names the refusing install (release version, commit, and install root), the
 schema it supports, and the schema it found.
 
 Act on the install root, not the version string: two installs can both report
-`2026.7.2` and disagree. Check `npm view aurotrone dist-tags` before you reinstall;
+`2026.7.2` and disagree. Check `npm view max dist-tags` before you reinstall;
 the schema you need can be on `beta`, not `latest`. A linked source checkout reports
 the commit from its last `dist/` build; run `pnpm build` if that identity is unknown.
 
 Open the database with a build that supports its schema, point the older build at
-a separate `AUROTRONE_STATE_DIR`, or restore the backup that matches the older build.
+a separate `MAX_STATE_DIR`, or restore the backup that matches the older build.
 `doctor --fix` cannot repair a newer schema, and the refusal leaves the database and
 its sidecars unchanged. Do not edit the database to silence the error.
 
-On macOS, `aurotrone doctor --fix` also checks the running Gateway LaunchAgent. If it
+On macOS, `max doctor --fix` also checks the running Gateway LaunchAgent. If it
 uses the same profile, config file, and state database, the refusal ends with the
 command for the Gateway's own CLI, for example
-`Run: /path/to/node /path/to/aurotrone.mjs doctor --fix`.
+`Run: /path/to/node /path/to/max.mjs doctor --fix`.
 
 `Config health-state write failed` reports the first failed health-fingerprint
 write for a database in the current process. Identical repeats are suppressed; the
@@ -439,23 +439,23 @@ underlying database error still needs a fix.
 
 A recorded corruption refusal makes opens fail fast. Waiting does not clear it.
 Stop the Gateway, restore the database from a backup or repair it, then run
-`aurotrone doctor --fix` to verify the database and clear the quarantine record. If
+`max doctor --fix` to verify the database and clear the quarantine record. If
 Doctor reports that it cannot clear the record, rerun it until it reports clean.
 
 A corrupt agent database disables only that agent; readiness fails if it cannot
-be isolated (the default agent). Update canaries and `aurotrone update migrate`
+be isolated (the default agent). Update canaries and `max update migrate`
 refuse. Stop the Gateway, back up the files, and run
-`aurotrone doctor --session-sqlite recover --session-sqlite-agent <id>`.
+`max doctor --session-sqlite recover --session-sqlite-agent <id>`.
 See [SQLite maintenance](/cli/doctor/sqlite-maintenance).
 
-A corrupt shared `aurotrone.sqlite` deliberately stops startup (exit 78): run
-`aurotrone doctor --fix` for index-only damage, otherwise restore
-with `aurotrone backup restore <archive> --target <dir>`.
+A corrupt shared `max.sqlite` deliberately stops startup (exit 78): run
+`max doctor --fix` for index-only damage, otherwise restore
+with `max backup restore <archive> --target <dir>`.
 
-`aurotrone doctor --fix` repairs index-only corruption in shared-state and agent
+`max doctor --fix` repairs index-only corruption in shared-state and agent
 databases when every `integrity_check` finding names missing, non-unique, or
 miscounted index entries. Doctor verifies table data without the damaged indexes,
-saves the database in an `aurotrone-index-recovery-*` directory beside it, runs
+saves the database in an `max-index-recovery-*` directory beside it, runs
 `REINDEX`, and prints the backup path and the rebuilt indexes. Page or b-tree
 damage and unreadable table data are refused: preserve the database and its WAL,
 then restore a verified backup or use SQLite recovery.
@@ -464,7 +464,7 @@ Doctor also repairs FTS5-only `malformed inverted index` findings on canonical
 agent search tables. A Node upgrade or downgrade can change SQLite's `unicode61`
 tokenization (for example, U+FFFE in SQLite 3.54) and leave the derived index
 incompatible with intact content. Startup does not detect this; searches fail with
-a SQLite error. Stop the Gateway, run `aurotrone doctor --fix` with the Node version
+a SQLite error. Stop the Gateway, run `max doctor --fix` with the Node version
 that will run the Gateway, then restart. Update snapshots and backups copy such
 databases unchanged and do not repair them.
 

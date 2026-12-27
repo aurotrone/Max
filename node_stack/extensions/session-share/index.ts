@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import { createSessionShareGatewayCatalog } from "./src/gateway-catalog.js";
 import { registerSessionShareGatewayMethods } from "./src/gateway-methods.js";
 import {
@@ -11,7 +11,7 @@ import { createSessionShareCatalog } from "./src/session-catalog.js";
 export default definePluginEntry({
   id: "session-share",
   name: "Session Share",
-  description: "Read-only Aurotrone sessions on paired gateways",
+  description: "Read-only Max sessions on paired gateways",
   register(api) {
     registerSessionShareGatewayMethods(api);
     const nodes = createSessionShareCatalog(api);

@@ -4,9 +4,9 @@ import {
   waitForSessionTranscriptProjection,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { MaxAgentDatabaseReadOnlyScope } from "../state/max-agent-db-readonly-scope.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   selectSessionArtifacts,
   type SessionArtifactReadQuery,
@@ -20,7 +20,7 @@ const MESSAGES = 50;
 const ARTIFACT_EVERY = 5;
 
 it("stops the download scan at the requested artifact and keeps its id and numbering", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "download-scan",
@@ -59,14 +59,14 @@ it("stops the download scan at the requested artifact and keeps its id and numbe
     }
     await replaceTranscriptEvents(scope, events);
     await waitForSessionTranscriptProjection(scope);
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     const target: PreparedSessionHistoryReadTarget = {
       transcript: { ...scope, sessionFile: scope.sessionKey },
       database: { agentId: database.agentId, path: database.path },
       entryValidationKey: scope.sessionKey,
     };
     const reader = createReadonlySessionHistoryReader(target);
-    const owner = new AurotroneAgentDatabaseReadOnlyScope();
+    const owner = new MaxAgentDatabaseReadOnlyScope();
     const select = async <Kind extends SessionArtifactReadQuery["kind"]>(
       query: Extract<SessionArtifactReadQuery, { kind: Kind }>,
     ) => {

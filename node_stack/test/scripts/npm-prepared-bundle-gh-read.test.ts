@@ -19,7 +19,7 @@ function writeFixture(file: string, value: string | Record<string, unknown>) {
 
 beforeAll(() => {
   directory = tempDirs.make("npm-proof-gh-read-");
-  writeFixture(join(directory, "package.json"), { name: "aurotrone", version: "2026.10.4" });
+  writeFixture(join(directory, "package.json"), { name: "max", version: "2026.10.4" });
   const git = fixtureGit(directory, "Fixture", "fixture@example.invalid");
   git("init", "--quiet");
   git("add", "package.json");
@@ -91,7 +91,7 @@ function runProof(failures: readonly Failure[], job: Record<string, unknown> = {
         "release-ref": sourceSha,
         "npm-dist-tag": "beta",
         "artifact-id": "78",
-        "artifact-name": "aurotrone-npm-sdk-proof-12-2",
+        "artifact-name": "max-npm-sdk-proof-12-2",
         "artifact-digest": "b".repeat(64),
       }).flatMap(([key, value]) => [`--${key}`, value]),
     ],
@@ -103,15 +103,15 @@ function runProof(failures: readonly Failure[], job: Record<string, unknown> = {
         GH_TOKEN: "",
         GITHUB_TOKEN: "",
         GITHUB_OUTPUT: output,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_RUN_ID: "12",
         GITHUB_RUN_ATTEMPT: "2",
         PREFLIGHT_WORKFLOW_SHA: sha,
         PREFLIGHT_WORKFLOW_REF:
-          "aurotrone/aurotrone/.github/workflows/full-release-artifacts.yml@refs/heads/main",
+          "max/Max/.github/workflows/full-release-artifacts.yml@refs/heads/main",
         JOB_CONTEXT: JSON.stringify({
-          workflow_file_path: ".github/workflows/aurotrone-npm-preflight.yml",
-          workflow_repository: "aurotrone/aurotrone",
+          workflow_file_path: ".github/workflows/max-npm-preflight.yml",
+          workflow_repository: "max/Max",
           workflow_sha: sha,
           check_run_id: 45,
         }),

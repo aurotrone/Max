@@ -1,5 +1,5 @@
-import type { AurotronePluginNodeHostCommandAvailabilityContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { buildPluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginNodeHostCommandAvailabilityContext } from "max/plugin-sdk/plugin-entry";
+import { buildPluginConfigSchema } from "max/plugin-sdk/plugin-entry";
 import { z } from "zod";
 
 const CapabilityConfigSchema = z.strictObject({
@@ -33,7 +33,7 @@ export function resolveLinuxNodePluginConfig(value: unknown) {
 }
 
 export function resolveLinuxNodePluginConfigFromHost(
-  config: AurotronePluginNodeHostCommandAvailabilityContext["config"],
+  config: MaxPluginNodeHostCommandAvailabilityContext["config"],
 ): ResolvedLinuxNodePluginConfig | null {
   try {
     return resolveLinuxNodePluginConfig(config.plugins?.entries?.["linux-node"]?.config);

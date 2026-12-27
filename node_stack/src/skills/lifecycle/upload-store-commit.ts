@@ -1,11 +1,11 @@
-import { isFutureDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { isFutureDateTimestampMs } from "@max/normalization-core/number-coercion";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
 import { SkillUploadRequestError } from "./upload-store-error.js";
 import {
   assertNotExpired,
@@ -54,7 +54,7 @@ function toCommitResult(row: SkillUploadMetadataRow, requestedSha: string | unde
 
 export function commitSkillUploadInDatabase(
   params: { uploadId: string; requestedSha?: string },
-  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
+  options: MaxStateDatabaseOptions & { database: MaxStateDatabase },
   admit?: (stage: "transaction" | "commit") => void,
 ) {
   const { uploadId, requestedSha } = params;
@@ -91,7 +91,7 @@ export function commitSkillUploadInDatabase(
   type CommitOutcome =
     | { expired: true }
     | { expired: false; result: ReturnType<typeof toCommitResult> };
-  const outcome = runAurotroneStateWriteTransaction(({ db }): CommitOutcome => {
+  const outcome = runMaxStateWriteTransaction(({ db }): CommitOutcome => {
     admit?.("transaction");
     const kysely = getNodeSqliteKysely<SkillUploadDatabase>(db);
     const current = requireUploadMetadataInDatabase(db, kysely, uploadId);

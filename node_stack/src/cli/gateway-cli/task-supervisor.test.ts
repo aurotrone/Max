@@ -63,13 +63,13 @@ describe("Windows Gateway task supervisor", () => {
   const argv = [...process.argv];
   const execArgv = [...process.execArgv];
   const originalExitCode = process.exitCode;
-  const originalEnv = captureEnv(["AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER"]);
+  const originalEnv = captureEnv(["MAX_WINDOWS_TASK_HIDDEN_LAUNCHER"]);
 
   beforeEach(() => {
     process.argv = [process.execPath, "C:\\oc\\entry.js", "gateway", "--task-supervisor"];
     process.execArgv = ["--import", "tsx"];
     process.exitCode = undefined;
-    delete process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER;
+    delete process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER;
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
   });
 
@@ -90,17 +90,17 @@ describe("Windows Gateway task supervisor", () => {
     { launcher: "cmd", live: true },
     { launcher: "wscript", live: false },
   ])("requires live $launcher ownership ($live)", async ({ launcher, live }) => {
-    process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER = launcher;
+    process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER = launcher;
     bindWindowsTaskLauncher.mockImplementation(() => {
       expect(spawn).not.toHaveBeenCalled();
-      expect(process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
+      expect(process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
       if (!live) {
         throw new Error(`Windows task ${launcher} launcher is no longer live`);
       }
     });
     spawn.mockImplementation(async () => {
       expect(bindWindowsTaskLauncher).toHaveBeenCalledOnce();
-      expect(process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
+      expect(process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
       return childRun();
     });
     await runSupervisor();
@@ -157,7 +157,7 @@ describe("Windows Gateway task supervisor", () => {
   );
 
   it("runs anchored children and immediately replaces a child requesting a Gateway restart", async () => {
-    process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER = "1";
+    process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER = "1";
     const firstExtinction = vi.fn(async () => {});
     const secondExtinction = vi.fn(async () => {});
     spawn

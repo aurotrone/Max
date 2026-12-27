@@ -1,14 +1,14 @@
 ---
 summary: "Image, video, music, speech, and media-understanding capabilities at a glance"
 read_when:
-  - Looking for an overview of Aurotrone's media capabilities
+  - Looking for an overview of Max's media capabilities
   - Deciding which media provider to configure
   - Understanding how async media generation works
 title: "Media overview"
 sidebarTitle: "Media overview"
 ---
 
-Aurotrone generates images, videos, and music, understands inbound media
+Max generates images, videos, and music, understands inbound media
 (images, audio, video), and speaks replies aloud with text-to-speech. All
 media capabilities are tool-driven: the agent decides when to use them based
 on the conversation, and each tool only appears when at least one backing
@@ -85,7 +85,7 @@ plugins from plugins you install separately:
 
 ### Realtime transcription
 
-<!-- aurotrone-plugin-inventory:realtime-transcription-start -->
+<!-- max-plugin-inventory:realtime-transcription-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -93,18 +93,18 @@ These repository plugins serve realtime transcription, and availability on your 
 
 | Provider id  | Plugin                                      | Availability                                                  |
 | ------------ | ------------------------------------------- | ------------------------------------------------------------- |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Aurotrone                                          |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Aurotrone                                          |
-| `google`     | [google](/plugins/reference/google)         | Included in Aurotrone                                          |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Max                                          |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Max                                          |
+| `google`     | [google](/plugins/reference/google)         | Included in Max                                          |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution) |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in Aurotrone                                          |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                          |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in Max                                          |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in Max                                          |
 
-<!-- aurotrone-plugin-inventory:realtime-transcription-end -->
+<!-- max-plugin-inventory:realtime-transcription-end -->
 
 ### Realtime voice
 
-<!-- aurotrone-plugin-inventory:realtime-voice-start -->
+<!-- max-plugin-inventory:realtime-voice-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -112,14 +112,14 @@ These repository plugins serve realtime voice, and availability on your host dep
 
 | Provider id          | Plugin                              | Availability         |
 | -------------------- | ----------------------------------- | -------------------- |
-| `google`             | [google](/plugins/reference/google) | Included in Aurotrone |
-| `grok-voice`         | [xai](/plugins/reference/xai)       | Included in Aurotrone |
-| `openai`             | [openai](/plugins/reference/openai) | Included in Aurotrone |
-| `vllm-omni-duplex`   | [vllm](/plugins/reference/vllm)     | Included in Aurotrone |
-| `xai`                | [xai](/plugins/reference/xai)       | Included in Aurotrone |
-| `xai-realtime-voice` | [xai](/plugins/reference/xai)       | Included in Aurotrone |
+| `google`             | [google](/plugins/reference/google) | Included in Max |
+| `grok-voice`         | [xai](/plugins/reference/xai)       | Included in Max |
+| `openai`             | [openai](/plugins/reference/openai) | Included in Max |
+| `vllm-omni-duplex`   | [vllm](/plugins/reference/vllm)     | Included in Max |
+| `xai`                | [xai](/plugins/reference/xai)       | Included in Max |
+| `xai-realtime-voice` | [xai](/plugins/reference/xai)       | Included in Max |
 
-<!-- aurotrone-plugin-inventory:realtime-voice-end -->
+<!-- max-plugin-inventory:realtime-voice-end -->
 
 Realtime voice means provider-native bidirectional audio for Talk `realtime` mode.
 Realtime transcription is one-way audio-to-text, including Voice Call streaming STT.
@@ -133,20 +133,20 @@ Realtime transcription is one-way audio-to-text, including Voice Call streaming 
 | Video          | Asynchronous | Provider processing takes 30 s to several minutes; slow queues can run up to the configured timeout. |
 | Music          | Asynchronous | Same provider-processing characteristic as video.                                                    |
 
-For async tools, Aurotrone submits the request to the provider, returns a task
+For async tools, Max submits the request to the provider, returns a task
 id immediately, and tracks the job in the media runtime. The agent continues
 responding to other messages while the job runs. When the provider finishes,
-Aurotrone wakes the agent with the generated media paths so it can tell the
+Max wakes the agent with the generated media paths so it can tell the
 user through the session's normal visible-reply mode: automatic final reply
 delivery when configured, or `message(action="send")` when the session requires
 the message tool. If the requester session is inactive or its active wake
 fails, and some generated media is still missing from the completion reply,
-Aurotrone sends a direct fallback with only the missing media, without duplicate
+Max sends a direct fallback with only the missing media, without duplicate
 sends on retries. Media
 already delivered by the completion reply is not posted again.
 
 If completion delivery cannot be confirmed and the original session still exists,
-Aurotrone tries to retain the generated media references in that session's history.
+Max tries to retain the generated media references in that session's history.
 Completion stays bound to the original session and storage location; a replacement
 session never receives it. Transient queue admission failures use a bounded retry.
 If both queue admission and history storage remain unavailable, the completion
@@ -158,7 +158,7 @@ not guaranteed. The local history notice does not resend media to the channel.
 Every configured provider whose plugin supports audio transcription can
 transcribe inbound audio through the batch `tools.media.audio` path. The
 [media-understanding provider matrix](/nodes/media-understanding#provider-support-matrix)
-lists the bundled ones; `aurotrone capability audio providers` lists the ones
+lists the bundled ones; `max capability audio providers` lists the ones
 on a host. Channel plugins that preflight a
 voice note for mention gating or command parsing mark the transcribed
 attachment on the inbound context, so the shared media-understanding pass

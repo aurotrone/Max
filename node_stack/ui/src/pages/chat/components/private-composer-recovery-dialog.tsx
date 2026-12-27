@@ -24,7 +24,7 @@ export async function preloadPrivateComposerRecovery(): Promise<void> {
   await Promise.all([
     PrivateComposerRecoveryDialog.preload(),
     ensureCustomElementDefined(
-      "aurotrone-modal-dialog",
+      "max-modal-dialog",
       () => import("../../../components/modal-dialog.tsx"),
     ),
   ]);

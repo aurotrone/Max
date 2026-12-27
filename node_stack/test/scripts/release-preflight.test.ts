@@ -46,14 +46,14 @@ const FIX_COMMANDS = [
 ];
 
 const tempDirs = new Set<string>();
-const plistPath = (root: string) => join(root, "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+const plistPath = (root: string) => join(root, "apps/macos/Sources/Max/Resources/Info.plist");
 
 afterEach(() => {
   cleanupTempDirs(tempDirs);
 });
 
 function makeFakePnpm(waitFor?: { command: string; endpoint: string }) {
-  const root = makeTempDir(tempDirs, "aurotrone-release-preflight-");
+  const root = makeTempDir(tempDirs, "max-release-preflight-");
   const binDir = join(root, "bin");
   const eventsPath = join(root, "pnpm-events.log");
   const logPath = join(root, "pnpm.log");
@@ -67,8 +67,8 @@ import { appendFileSync } from "node:fs";
 ${waitFor ? fixtureReceiptClientSource(waitFor.endpoint) : ""}
 
 const command = ${JSON.stringify(bin)} + " " + process.argv.slice(2).join(" ");
-appendFileSync(process.env.AUROTRONE_RELEASE_PREFLIGHT_PNPM_LOG, command + "\\n");
-appendFileSync(process.env.AUROTRONE_RELEASE_PREFLIGHT_PNPM_EVENTS, "start " + command + "\\n");
+appendFileSync(process.env.MAX_RELEASE_PREFLIGHT_PNPM_LOG, command + "\\n");
+appendFileSync(process.env.MAX_RELEASE_PREFLIGHT_PNPM_EVENTS, "start " + command + "\\n");
 const waitFor = ${JSON.stringify(waitFor ?? null)};
 if (waitFor) {
   sendReceipt("preflight", "start " + command);
@@ -76,12 +76,12 @@ if (waitFor) {
     await awaitRelease(command, "release");
   }
 }
-const delayMs = Number(process.env.AUROTRONE_RELEASE_PREFLIGHT_DELAY_MS ?? "0");
+const delayMs = Number(process.env.MAX_RELEASE_PREFLIGHT_DELAY_MS ?? "0");
 if (delayMs > 0) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delayMs);
 }
-appendFileSync(process.env.AUROTRONE_RELEASE_PREFLIGHT_PNPM_EVENTS, "end " + command + "\\n");
-const failures = new Set((process.env.AUROTRONE_RELEASE_PREFLIGHT_FAIL_COMMANDS ?? "").split(";").filter(Boolean));
+appendFileSync(process.env.MAX_RELEASE_PREFLIGHT_PNPM_EVENTS, "end " + command + "\\n");
+const failures = new Set((process.env.MAX_RELEASE_PREFLIGHT_FAIL_COMMANDS ?? "").split(";").filter(Boolean));
 process.exitCode = failures.has(command) ? 7 : 0;
 `,
       { mode: 0o755 },
@@ -92,8 +92,8 @@ process.exitCode = failures.has(command) ? 7 : 0;
     eventsPath,
     logPath,
     env: {
-      AUROTRONE_RELEASE_PREFLIGHT_PNPM_LOG: logPath,
-      AUROTRONE_RELEASE_PREFLIGHT_PNPM_EVENTS: eventsPath,
+      MAX_RELEASE_PREFLIGHT_PNPM_LOG: logPath,
+      MAX_RELEASE_PREFLIGHT_PNPM_EVENTS: eventsPath,
       PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}`,
     },
   };
@@ -123,7 +123,7 @@ function makeReleaseFixture(
     shortVersion?: string;
   } = {},
 ): string {
-  const root = makeTempDir(tempDirs, "aurotrone-release-preflight-fixture-");
+  const root = makeTempDir(tempDirs, "max-release-preflight-fixture-");
   mkdirSync(dirname(plistPath(root)), { recursive: true });
   writeFileSync(
     join(root, "package.json"),
@@ -238,7 +238,7 @@ describe("scripts/release-preflight.mjs", () => {
   it("runs every check command and reports all failed release artifact checks", () => {
     const fakePnpm = makeFakePnpm();
     const result = runPreflight(["--check"], fakePnpm, {
-      AUROTRONE_RELEASE_PREFLIGHT_FAIL_COMMANDS:
+      MAX_RELEASE_PREFLIGHT_FAIL_COMMANDS:
         "node --import tsx scripts/sync-plugin-versions.ts --check;pnpm config:docs:check",
     });
 
@@ -253,7 +253,7 @@ describe("scripts/release-preflight.mjs", () => {
   it("serializes the root package writer before generated-artifact readers", () => {
     const fakePnpm = makeFakePnpm();
     const result = runPreflight(["--fix", "--jobs", "8"], fakePnpm, {
-      AUROTRONE_RELEASE_PREFLIGHT_DELAY_MS: "40",
+      MAX_RELEASE_PREFLIGHT_DELAY_MS: "40",
     });
     const events = readPnpmLog(fakePnpm.eventsPath);
 
@@ -331,7 +331,7 @@ describe("scripts/release-preflight.mjs", () => {
   it("skips failed generator descendants while completing unrelated generators", () => {
     const fakePnpm = makeFakePnpm();
     const result = runPreflight(["--fix", "--jobs", "4"], fakePnpm, {
-      AUROTRONE_RELEASE_PREFLIGHT_FAIL_COMMANDS: "node --import tsx scripts/sync-plugin-versions.ts",
+      MAX_RELEASE_PREFLIGHT_FAIL_COMMANDS: "node --import tsx scripts/sync-plugin-versions.ts",
     });
     expect(result.status).toBe(1);
     const commands = readPnpmLog(fakePnpm.logPath);
@@ -389,7 +389,7 @@ describe("scripts/release-preflight.mjs", () => {
 
   it("checks non-version scopes without requiring macOS source metadata", () => {
     const fakePnpm = makeFakePnpm();
-    const root = makeTempDir(tempDirs, "aurotrone-release-preflight-config-");
+    const root = makeTempDir(tempDirs, "max-release-preflight-config-");
     const result = runPreflight(["--scope", "config"], fakePnpm, {}, root);
 
     expect(result.status).toBe(0);

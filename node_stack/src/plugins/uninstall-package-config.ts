@@ -1,6 +1,6 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { CHANNEL_CONFIG_METADATA_KEYS } from "../channels/config-metadata.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { canonicalizeContainmentRootSync } from "../infra/path-containment.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { normalizePluginId, normalizePluginTargetConfig } from "./config-state.js";
@@ -67,7 +67,7 @@ function loadPathMatchesInstallPath(loadPath: string, installPath: string): bool
 }
 
 export function hasMatchingPluginLoadPath(
-  config: AurotroneConfig,
+  config: MaxConfig,
   ownedPaths: readonly string[],
 ): boolean {
   return Boolean(
@@ -78,9 +78,9 @@ export function hasMatchingPluginLoadPath(
 }
 
 function removeMatchingLoadPaths(
-  load: NonNullable<AurotroneConfig["plugins"]>["load"],
+  load: NonNullable<MaxConfig["plugins"]>["load"],
   ownedPaths: readonly string[],
-): { load: NonNullable<AurotroneConfig["plugins"]>["load"] | undefined; changed: boolean } {
+): { load: NonNullable<MaxConfig["plugins"]>["load"] | undefined; changed: boolean } {
   const loadPaths = load?.paths;
   if (ownedPaths.length === 0 || !Array.isArray(loadPaths)) {
     return { load, changed: false };
@@ -98,10 +98,10 @@ function removeMatchingLoadPaths(
 }
 
 export function removePluginRuntimePolicyFromConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginId: string,
   opts?: { channelIds?: string[]; loadPaths?: string[]; contextEngineIds?: readonly string[] },
-): { config: AurotroneConfig; actions: PluginConfigUninstallActions } {
+): { config: MaxConfig; actions: PluginConfigUninstallActions } {
   const actions = createEmptyConfigUninstallActions();
   const policyPluginId = normalizePluginId(pluginId);
   const pluginsConfig = normalizePluginTargetConfig(cfg, pluginId).plugins ?? {};
@@ -175,16 +175,16 @@ export function removePluginRuntimePolicyFromConfig(
     config: {
       ...cfg,
       plugins: Object.keys(cleanedPlugins).length > 0 ? cleanedPlugins : undefined,
-      ...(actions.channelConfig ? { channels: channels as AurotroneConfig["channels"] } : {}),
+      ...(actions.channelConfig ? { channels: channels as MaxConfig["channels"] } : {}),
     },
     actions,
   };
 }
 
 export function removePluginInstallOwnerFromConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   installOwner: string,
-): { config: AurotroneConfig; actions: PluginConfigUninstallActions } {
+): { config: MaxConfig; actions: PluginConfigUninstallActions } {
   const actions = createEmptyConfigUninstallActions();
   const pluginsConfig = cfg.plugins ?? {};
   let installs = pluginsConfig.installs;

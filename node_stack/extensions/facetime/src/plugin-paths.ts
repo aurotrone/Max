@@ -2,14 +2,14 @@ import { constants } from "node:fs";
 import { access, readFile, readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 
 const NATIVE_PROTOCOL = "NATIVE_PROTOCOL_VERSION=1";
 const NATIVE_DIRS = [
-  "/opt/homebrew/opt/aurotrone-facetime/libexec",
-  "/usr/local/opt/aurotrone-facetime/libexec",
+  "/opt/homebrew/opt/max-facetime/libexec",
+  "/usr/local/opt/max-facetime/libexec",
 ] as const;
-const INSTALL_COMMAND = "brew install aurotrone/tap/aurotrone-facetime";
+const INSTALL_COMMAND = "brew install max/tap/max-facetime";
 
 function resolveHelperDylib(): string {
   return resolve(
@@ -24,7 +24,7 @@ function resolveHelperDylib(): string {
 }
 
 function resolveHelperStateFile(name: "helper-ipc-key" | "helper-build.sha256"): string {
-  return resolve(homedir(), "Library", "Application Support", "Aurotrone", "FaceTime", name);
+  return resolve(homedir(), "Library", "Application Support", "Max", "FaceTime", name);
 }
 
 async function resolveNativeInstall(): Promise<{ buildId: string; capture: string }> {
@@ -99,10 +99,10 @@ export async function inspectFaceTimeArtifacts() {
         homedir(),
         "Library",
         "Caches",
-        "Aurotrone",
+        "Max",
         "FaceTime",
         "driver",
-        "AurotroneBridge.driver",
+        "MaxBridge.driver",
       ),
       constants.R_OK,
     ),

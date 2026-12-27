@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, assert, describe, expect, it as baseIt } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { loadEnabledBundleLspConfig } from "./bundle-lsp.js";
 import { inspectBundleMcpRuntimeSupport, loadEnabledBundleMcpConfig } from "./bundle-mcp.js";
 import {
@@ -47,7 +47,7 @@ const tempHarness = createBundleMcpTempHarness();
 
 afterEach(() => tempHarness.cleanup());
 
-function createEnabledBundleConfig(pluginIds: string[]): AurotroneConfig {
+function createEnabledBundleConfig(pluginIds: string[]): MaxConfig {
   return { plugins: { entries: createEnabledPluginEntries(pluginIds) } };
 }
 
@@ -93,15 +93,15 @@ async function writeAgentBundle(
 type BundlePaths = Parameters<Parameters<typeof withBundleHomeEnv>[2]>[0];
 const it = baseIt.extend<BundlePaths & { bundle: BundlePaths }>({
   bundle: async ({ task: _task }, use) =>
-    withBundleHomeEnv(tempHarness, "aurotrone-bundle-mcp", use),
+    withBundleHomeEnv(tempHarness, "max-bundle-mcp", use),
   homeDir: async ({ bundle }, use) => use(bundle.homeDir),
   workspaceDir: async ({ bundle }, use) => use(bundle.workspaceDir),
 });
 
 describe("loadEnabledBundleMcpConfig", () => {
   it("loads native plugin MCP declarations", async () => {
-    const workspaceDir = await tempHarness.createTempDir("aurotrone-native-mcp-workspace-");
-    const pluginRoot = await tempHarness.createTempDir("aurotrone-native-mcp-plugin-");
+    const workspaceDir = await tempHarness.createTempDir("max-native-mcp-workspace-");
+    const pluginRoot = await tempHarness.createTempDir("max-native-mcp-plugin-");
     const loaded = loadEnabledBundleMcpConfig({
       workspaceDir,
       cfg: createEnabledBundleConfig(["native-mcp"]),
@@ -110,7 +110,7 @@ describe("loadEnabledBundleMcpConfig", () => {
           createPluginManifestRecordFixture({
             id: "native-mcp",
             origin: "global",
-            format: "aurotrone",
+            format: "max",
             rootDir: pluginRoot,
             mcpServers: {
               app: {
@@ -280,7 +280,7 @@ describe("loadEnabledBundleMcpConfig", () => {
 
     const loaded = loadEnabled(workspaceDir, "portable-mcp");
     const root = await fs.realpath(pluginRoot);
-    const pluginDataPath = path.join(homeDir, ".aurotrone", "plugin-data", "portable-mcp");
+    const pluginDataPath = path.join(homeDir, ".max", "plugin-data", "portable-mcp");
     expect(Object.keys(loaded.config.mcpServers)).toEqual([
       "local",
       "remote",
@@ -363,7 +363,7 @@ describe("loadEnabledBundleMcpConfig", () => {
     expect(loaded.prepareDataDirsByServer).toEqual({
       app: {
         pluginId: "active",
-        dataDir: path.join(homeDir, ".aurotrone", "plugin-data", "active"),
+        dataDir: path.join(homeDir, ".max", "plugin-data", "active"),
       },
     });
   });
@@ -386,7 +386,7 @@ describe("loadEnabledBundleMcpConfig", () => {
 
     expectNoDiagnostics(loaded.diagnostics);
     expect(loaded.config.mcpServers).toStrictEqual({});
-    await expectPathMissing(path.join(homeDir, ".aurotrone", "plugin-data", "closed-agent"));
+    await expectPathMissing(path.join(homeDir, ".max", "plugin-data", "closed-agent"));
   });
 
   it.for([

@@ -12,24 +12,24 @@ import * as pluginResources from "../plugins/doctor-contract-preparation.js";
 import { preparePluginDoctorMigrationResources } from "../plugins/doctor-migration-resources.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { retireIdleMaxStateReadWorkers } from "../state/max-state-read-worker.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { parseUpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 import * as doctorAdmission from "./doctor-maintenance-admission.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
@@ -38,15 +38,15 @@ import { preserveDoctorOriginalState } from "./doctor-original-capture.js";
 
 afterEach(restoreMocksAndGlobals);
 
-function withDoctorRehearsalState<T>(run: (state: AurotroneTestState) => Promise<T>): Promise<T> {
-  return withAurotroneTestState({ scenario: "minimal" }, (state) => {
+function withDoctorRehearsalState<T>(run: (state: MaxTestState) => Promise<T>): Promise<T> {
+  return withMaxTestState({ scenario: "minimal" }, (state) => {
     const cleanup = state.cleanup;
     let cleanupPromise: Promise<void> | undefined;
     state.cleanup = () =>
       (cleanupPromise ??= Promise.resolve().then(async () => {
         await state.restoreEnv();
         const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
-        expect(await retireIdleAurotroneStateReadWorkers(source)).toBe(true);
+        expect(await retireIdleMaxStateReadWorkers(source)).toBe(true);
         expect(await source.retireIdleBroker()).toBe(true);
         await cleanup();
       }));
@@ -60,21 +60,21 @@ it("keeps config and declared plugin resources while excluding disposable core i
     await withEnvAsync(
       {
         ...buildUpdateRehearsalPathEnv(stateDir),
-        AUROTRONE_UPDATE_IN_PROGRESS: "0",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
-        AUROTRONE_UPDATE_RUN_ID: undefined,
+        MAX_UPDATE_IN_PROGRESS: "0",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        MAX_COMPATIBILITY_HOST_VERSION: undefined,
+        MAX_UPDATE_RUN_ID: undefined,
       },
       async () => {
-        const shared = resolveAurotroneStateSqlitePath();
+        const shared = resolveMaxStateSqlitePath();
         const serviceIntent = path.join(stateDir, "control", "services.sqlite");
-        const agent = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-        openAurotroneStateDatabase();
-        openAurotroneAgentDatabase({ agentId: "main" });
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        const agent = resolveMaxAgentSqlitePath({ agentId: "main" });
+        openMaxStateDatabase();
+        openMaxAgentDatabase({ agentId: "main" });
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         const plugin = state.path("external-plugin-data");
         const declared = path.join(stateDir, "synthetic-declared");
         await fs.mkdir(plugin);
@@ -157,7 +157,7 @@ it("keeps config and declared plugin resources while excluding disposable core i
         expect(maintenance).toBeDefined();
         try {
           const captureResult = await maintenance!.run(async () => {
-            const scope = getAurotroneDatabaseMaintenanceScope()!;
+            const scope = getMaxDatabaseMaintenanceScope()!;
             const result = await preserveDoctorOriginalState({
               root: process.cwd(),
               env: process.env,
@@ -248,7 +248,7 @@ it("keeps config and declared plugin resources while excluding disposable core i
           });
           vi.stubGlobal("SEALED_RUNTIME_BUILD", true);
           await maintenance!.run(async () => {
-            const scope = getAurotroneDatabaseMaintenanceScope()!;
+            const scope = getMaxDatabaseMaintenanceScope()!;
             vi.spyOn(doctorAdmission, "resolveDoctorUpdateAdmission").mockReturnValue({
               assertCurrent: scope.assertAdmission,
               readContinuation: () => undefined,
@@ -296,14 +296,14 @@ it("refuses to seal exclusions when the rehearsal environment changes during cap
     const stateDir = await fs.realpath(state.stateDir);
     const env: NodeJS.ProcessEnv = {
       ...buildUpdateRehearsalPathEnv(stateDir),
-      AUROTRONE_UPDATE_IN_PROGRESS: "0",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_UPDATE_IN_PROGRESS: "0",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
     };
     await withEnvAsync(env, async () => {
-      openAurotroneStateDatabase();
-      await closeAurotroneStateDatabaseAsync();
+      openMaxStateDatabase();
+      await closeMaxStateDatabaseAsync();
       const runtime = {
         log() {},
         error() {},
@@ -331,7 +331,7 @@ it("refuses to seal exclusions when the rehearsal environment changes during cap
       );
       try {
         await maintenance!.run(async () => {
-          const scope = getAurotroneDatabaseMaintenanceScope()!;
+          const scope = getMaxDatabaseMaintenanceScope()!;
           await expect(
             captureUpdateRecoveryBaseline({
               runId: "changed-rehearsal",

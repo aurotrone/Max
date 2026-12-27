@@ -3,7 +3,7 @@ import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resolveGatewaySessionDisplayName } from "../../gateway/session-utils-display.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { sessionDeliveryOrigin } from "../../utils/delivery-context.read.js";
 import {
@@ -14,12 +14,12 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 });
 
 it("shows an X root until the first addressed task, without replacing existing names", async () => {
-  const storePath = path.join(tempDirs.make("aurotrone-x-opening-title-"), "sessions.json");
+  const storePath = path.join(tempDirs.make("max-x-opening-title-"), "sessions.json");
   const root = "@writer: Coastal field guide";
   const sessionKey = "agent:main:x:group:500";
   const scope = { storePath, sessionKey };
@@ -67,7 +67,7 @@ it("shows an X root until the first addressed task, without replacing existing n
 });
 
 it("publishes private Telegram topic renames when conversation label is the sender", async () => {
-  const storePath = path.join(tempDirs.make("aurotrone-topic-title-"), "sessions.json");
+  const storePath = path.join(tempDirs.make("max-topic-title-"), "sessions.json");
   const sessionKey = "agent:main:telegram:direct:42001:thread:77";
   const scope = { sessionKey, storePath };
   await replaceSessionEntry(scope, {

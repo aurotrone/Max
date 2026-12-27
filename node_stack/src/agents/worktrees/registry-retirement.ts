@@ -40,14 +40,14 @@ export function workspaceByteLimitDeferral(error: unknown) {
       return {
         stage: "workspace-inventory-byte-limit" as const,
         reason:
-          "The workspace exceeded the 4 GiB inventory limit. Files preserved. Reduce the workspace size, checkpoint it, then run aurotrone worktrees gc --retry-deferred.",
+          "The workspace exceeded the 4 GiB inventory limit. Files preserved. Reduce the workspace size, checkpoint it, then run max worktrees gc --retry-deferred.",
       };
     }
     if (hasErrnoCode(cause, OVERSIZED_WORKSPACE_FILE_ERROR_CODE)) {
       return {
         stage: "oversized-workspace-file" as const,
         reason:
-          "A workspace file exceeds the 64 MiB limit. Files preserved. Move or reduce the file, checkpoint the workspace, then run aurotrone worktrees gc --retry-deferred.",
+          "A workspace file exceeds the 64 MiB limit. Files preserved. Move or reduce the file, checkpoint the workspace, then run max worktrees gc --retry-deferred.",
       };
     }
   }
@@ -61,7 +61,7 @@ export function removalDeferralReason(
   if (stage) {
     return {
       stage,
-      reason: `Checkout preserved: ${stage}; repair the checkout, then run aurotrone worktrees gc --retry-deferred`,
+      reason: `Checkout preserved: ${stage}; repair the checkout, then run max worktrees gc --retry-deferred`,
     };
   }
   for (let cause = error; cause instanceof Error; cause = cause.cause) {

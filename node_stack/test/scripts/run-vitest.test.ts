@@ -98,13 +98,13 @@ const dockerFile = "test/scripts/docker-build-helper.test.ts";
 const browserGlob = "ui/src/**/*.browser.test.ts";
 const markdownNodeFile = "ui/src/components/markdown.progress.node.test.ts";
 const agentDir = "src/agents/embedded-agent-runner/run";
-const modulesDir = "/runner/aurotrone-pnpm-node-modules";
+const modulesDir = "/runner/max-pnpm-node-modules";
 const baseEnv = { PATH: "/usr/bin" };
 const PINNED_LOCALE = { LANG: "C.UTF-8", LC_ALL: "C.UTF-8" };
 const watchdogEnv = (timeout: number) => ({
   ...baseEnv,
-  AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS: "30000",
-  AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: String(timeout),
+  MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS: "30000",
+  MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: String(timeout),
 });
 const compileCacheEnv = {
   ...baseEnv,
@@ -112,7 +112,7 @@ const compileCacheEnv = {
   NODE_COMPILE_CACHE: "/tmp/node-compile",
   NODE_COMPILE_CACHE_PORTABLE: "1",
 };
-const floorEnv = { ...baseEnv, AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "300000" };
+const floorEnv = { ...baseEnv, MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "300000" };
 const directArgs = (config: string, ...args: string[]) => ["run", "--config", config, ...args];
 const nativeCLI = (args: string[]) => parseCLI(["vitest", ...args]);
 const mixedDirs = ["extensions/canvas", "src/node-host"];
@@ -152,14 +152,14 @@ async function proveRuntimeCache(native: boolean) {
   const files = ["./test/scripts/run-vitest.test.ts"];
   const directory = tempDirs.make("oc-runtime-cache-");
   const env = Object.freeze({
-    AUROTRONE_BUN_PATH: process.execPath,
+    MAX_BUN_PATH: process.execPath,
     NODE_COMPILE_CACHE: nodePath.join(directory, "node-cache"),
     NODE_COMPILE_CACHE_PORTABLE: "1",
     NODE_DISABLE_COMPILE_CACHE: "0",
     TMPDIR: directory,
     TMP: directory,
     TEMP: directory,
-    ...(native ? {} : { AUROTRONE_VITEST_RUNTIME: "bun" }),
+    ...(native ? {} : { MAX_VITEST_RUNTIME: "bun" }),
   });
   const parentCacheDisabled = process.env.NODE_DISABLE_COMPILE_CACHE;
   const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -243,9 +243,9 @@ describe("scripts/run-vitest", () => {
       PATH: "/fixture/bin",
       CI: "1",
       GITHUB_ACTIONS: "true",
-      AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1",
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all",
-      AUROTRONE_CI_TEST_RUNTIME: "bun",
+      MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1",
+      MAX_CI_TEST_RUNTIME_POLICY: "bun-all",
+      MAX_CI_TEST_RUNTIME: "bun",
     };
     expect(testRunnerFixtureEnv({}, inherited)).toEqual({ PATH: "/fixture/bin" });
     expect(testRunnerFixtureEnv({ CI: "1", GITHUB_ACTIONS: "true" }, inherited)).toEqual({
@@ -254,7 +254,7 @@ describe("scripts/run-vitest", () => {
       GITHUB_ACTIONS: "true",
     });
     expect(inherited).toMatchObject({
-      AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1",
+      MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1",
       CI: "1",
       GITHUB_ACTIONS: "true",
     });
@@ -268,9 +268,9 @@ describe("scripts/run-vitest", () => {
       spawnWatchedVitestProcess({
         pnpmArgs: ["exec", "node", "node_modules/vitest/vitest.mjs", "run"],
         spawnParams: {},
-        env: { AUROTRONE_VITEST_RUNTIME: "deno" },
+        env: { MAX_VITEST_RUNTIME: "deno" },
       }),
-    ).toThrow("Invalid AUROTRONE_VITEST_RUNTIME: deno; expected node or bun");
+    ).toThrow("Invalid MAX_VITEST_RUNTIME: deno; expected node or bun");
   });
 
   it("keeps native launch arguments instead of generated config-loader options", async () => {
@@ -284,7 +284,7 @@ describe("scripts/run-vitest", () => {
       "-ut",
       "selected test",
     ];
-    const env = testRunnerFixtureEnv({ AUROTRONE_VITEST_RUNTIME: "node" });
+    const env = testRunnerFixtureEnv({ MAX_VITEST_RUNTIME: "node" });
     const watched = spawnWatchedVitestProcess({
       pnpmArgs: [
         "exec",
@@ -359,7 +359,7 @@ describe("scripts/run-vitest", () => {
     try {
       await expect(
         runVitest(vi.fn(), ["--native-bun", "./test/scripts/run-vitest.test.ts"], {
-          AUROTRONE_NATIVE_BUN_PARENT_IPC: "1",
+          MAX_NATIVE_BUN_PARENT_IPC: "1",
         }),
       ).rejects.toThrow("Native Bun test parent IPC disconnected before admission");
       expect(command).not.toHaveBeenCalled();
@@ -407,7 +407,7 @@ describe("scripts/run-vitest", () => {
       {
         detached: true,
         stdio: ["ignore", "pipe", "pipe", "ipc"],
-        env: testRunnerFixtureEnv({ AUROTRONE_NATIVE_BUN_PARENT_IPC: "1" }),
+        env: testRunnerFixtureEnv({ MAX_NATIVE_BUN_PARENT_IPC: "1" }),
       },
     );
     let stderr = "";
@@ -691,14 +691,14 @@ registerHooks({resolve(specifier, context, nextResolve) {
       watchdogEnv(0),
       watchdogEnv(750),
     ]);
-    expect(shared.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS).toBe("750");
+    expect(shared.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS).toBe("750");
   });
 
   it.each<[string[], NodeJS.ProcessEnv, number | null]>([
     [["run", "-t", "watch"], baseEnv, 120000],
     [["--watch=false"], baseEnv, 120000],
     [["src/foo.test.ts"], { ...baseEnv, CI: "true" }, 120000],
-    [["run"], { ...baseEnv, AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "0" }, null],
+    [["run"], { ...baseEnv, MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "0" }, null],
     [["run", "--config", "test/vitest/vitest.extension-codex.config.ts"], floorEnv, 2400000],
     [["run", "--config", "test/vitest/vitest.unit.config.ts"], floorEnv, 300000],
     [["run"], compileCacheEnv, 120000],
@@ -723,15 +723,15 @@ registerHooks({resolve(specifier, context, nextResolve) {
     "isolates native Bun home and joins descendants before reporting timeout",
     async (context) => {
       const watchedEnv = {
-        AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "5000",
-        AUROTRONE_LIVE_TEST: "1",
-        AUROTRONE_LIVE_USE_REAL_HOME: "1",
+        MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "5000",
+        MAX_LIVE_TEST: "1",
+        MAX_LIVE_USE_REAL_HOME: "1",
       };
       let noOutputTimedOut = false;
       const fixtureArgs = [
         "-e",
         descendantFixture(
-          "JSON.stringify({ pid, home: process.env.HOME, tmp: process.env.TMPDIR, live: process.env.AUROTRONE_LIVE_TEST, realHome: process.env.AUROTRONE_LIVE_USE_REAL_HOME })",
+          "JSON.stringify({ pid, home: process.env.HOME, tmp: process.env.TMPDIR, live: process.env.MAX_LIVE_TEST, realHome: process.env.MAX_LIVE_USE_REAL_HOME })",
           0,
         ),
       ];
@@ -771,7 +771,7 @@ registerHooks({resolve(specifier, context, nextResolve) {
         expect(state.realHome).toBeUndefined();
         expect(Number.isInteger(descendantPid) && descendantPid > 0).toBe(true);
         expect(isProcessAlive(descendantPid)).toBe(true);
-        clock.tick(Number(watchedEnv.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS));
+        clock.tick(Number(watchedEnv.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS));
       });
 
       try {
@@ -814,36 +814,36 @@ registerHooks({resolve(specifier, context, nextResolve) {
 
   it.each<{ env: NodeJS.ProcessEnv; expected: NodeJS.ProcessEnv }>([
     {
-      env: { AUROTRONE_LOCAL_CHECK: "0", LANG: "de_DE.UTF-8", LC_ALL: "de_DE.UTF-8" },
-      expected: { AUROTRONE_LOCAL_CHECK: "1" },
+      env: { MAX_LOCAL_CHECK: "0", LANG: "de_DE.UTF-8", LC_ALL: "de_DE.UTF-8" },
+      expected: { MAX_LOCAL_CHECK: "1" },
     },
     {
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2", RAYON_NUM_THREADS: "8", TOKIO_WORKER_THREADS: "6" },
+      env: { MAX_VITEST_MAX_WORKERS: "2", RAYON_NUM_THREADS: "8", TOKIO_WORKER_THREADS: "6" },
       expected: {},
     },
     {
-      env: { AUROTRONE_TEST_PROJECTS_SERIAL: "1", AUROTRONE_VITEST_MAX_WORKERS: "8x" },
+      env: { MAX_TEST_PROJECTS_SERIAL: "1", MAX_VITEST_MAX_WORKERS: "8x" },
       expected: { RAYON_NUM_THREADS: "1", TOKIO_WORKER_THREADS: "1" },
     },
     { env: {}, expected: {} },
     {
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "8" },
+      env: { MAX_VITEST_MAX_WORKERS: "8" },
       expected: { RAYON_NUM_THREADS: "4", TOKIO_WORKER_THREADS: "4" },
     },
     {
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2", RAYON_NUM_THREADS: " 6 " },
+      env: { MAX_VITEST_MAX_WORKERS: "2", RAYON_NUM_THREADS: " 6 " },
       expected: { RAYON_NUM_THREADS: "6", TOKIO_WORKER_THREADS: "2" },
     },
     {
-      env: { AUROTRONE_TEST_WORKERS: "3", TOKIO_WORKER_THREADS: "5" },
+      env: { MAX_TEST_WORKERS: "3", TOKIO_WORKER_THREADS: "5" },
       expected: { RAYON_NUM_THREADS: "3" },
     },
     {
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2", AUROTRONE_TEST_WORKERS: "7" },
+      env: { MAX_VITEST_MAX_WORKERS: "2", MAX_TEST_WORKERS: "7" },
       expected: { RAYON_NUM_THREADS: "2", TOKIO_WORKER_THREADS: "2" },
     },
     {
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "", AUROTRONE_TEST_WORKERS: "3" },
+      env: { MAX_VITEST_MAX_WORKERS: "", MAX_TEST_WORKERS: "3" },
       expected: {},
     },
   ])("applies child scheduling policy to $env", ({ env, expected }) => {
@@ -872,13 +872,13 @@ registerHooks({resolve(specifier, context, nextResolve) {
   it("respects native overrides and the lower project or CLI budget", () => {
     expect(
       resolveVitestNativeWorkerEnv(
-        { RAYON_NUM_THREADS: "6", AUROTRONE_TEST_WORKERS: "3" },
+        { RAYON_NUM_THREADS: "6", MAX_TEST_WORKERS: "3" },
         ["file.test.ts", "--", "--maxWorkers=1"],
         "projects",
       ),
     ).toEqual({ RAYON_NUM_THREADS: "6", TOKIO_WORKER_THREADS: "1" });
     expect(
-      resolveVitestNativeWorkerEnv({ AUROTRONE_TEST_PROJECTS_SERIAL: "1" }, ["--maxWorkers=2"]),
+      resolveVitestNativeWorkerEnv({ MAX_TEST_PROJECTS_SERIAL: "1" }, ["--maxWorkers=2"]),
     ).toEqual({ RAYON_NUM_THREADS: "1", TOKIO_WORKER_THREADS: "1" });
   });
 
@@ -921,9 +921,9 @@ registerHooks({resolve(specifier, context, nextResolve) {
   it("only treats the direct wrapper separator as options for delegated tests", async () => {
     vi.stubEnv("RAYON_NUM_THREADS", undefined);
     vi.stubEnv("TOKIO_WORKER_THREADS", undefined);
-    vi.stubEnv("AUROTRONE_TEST_WORKERS", undefined);
-    vi.stubEnv("AUROTRONE_VITEST_MAX_WORKERS", undefined);
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_SERIAL", undefined);
+    vi.stubEnv("MAX_TEST_WORKERS", undefined);
+    vi.stubEnv("MAX_VITEST_MAX_WORKERS", undefined);
+    vi.stubEnv("MAX_TEST_PROJECTS_SERIAL", undefined);
     try {
       const args = ["run", "test/scripts/run-vitest.test.ts", "--", "--maxWorkers=1"];
       await withVitestNativeWorkers(args, "profile", async () => {
@@ -950,14 +950,14 @@ registerHooks({resolve(specifier, context, nextResolve) {
   it("lowers only CLI defaults for narrower child shards and restores the environment", async () => {
     vi.stubEnv("RAYON_NUM_THREADS", "4");
     vi.stubEnv("TOKIO_WORKER_THREADS", undefined);
-    vi.stubEnv("AUROTRONE_TEST_WORKERS", undefined);
-    vi.stubEnv("AUROTRONE_VITEST_MAX_WORKERS", undefined);
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_SERIAL", undefined);
+    vi.stubEnv("MAX_TEST_WORKERS", undefined);
+    vi.stubEnv("MAX_VITEST_MAX_WORKERS", undefined);
+    vi.stubEnv("MAX_TEST_PROJECTS_SERIAL", undefined);
     try {
       await withVitestNativeWorkers(["--maxWorkers=4"], "projects", async () => {
         expect(process.env.TOKIO_WORKER_THREADS).toBe("4");
         const shard = resolveVitestSpawnParams(
-          { ...process.env, AUROTRONE_VITEST_MAX_WORKERS: "1" },
+          { ...process.env, MAX_VITEST_MAX_WORKERS: "1" },
           "linux",
         );
         expect(shard.env).toMatchObject({ RAYON_NUM_THREADS: "4", TOKIO_WORKER_THREADS: "1" });
@@ -995,7 +995,7 @@ registerHooks({resolve(specifier, context, nextResolve) {
   });
 
   it("keeps unhandled error lines separate across stream EOF", async ({ signal }) => {
-    const env = testRunnerFixtureEnv({ AUROTRONE_VITEST_RUNTIME: "node" });
+    const env = testRunnerFixtureEnv({ MAX_VITEST_RUNTIME: "node" });
     const watched = spawnWatchedVitestProcess({
       pnpmArgs: [
         "exec",

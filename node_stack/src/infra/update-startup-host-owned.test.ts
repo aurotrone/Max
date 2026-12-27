@@ -10,7 +10,7 @@ import {
 let { createMacosAppInstallOwner } = await import("../commands/test-runtime-config-helpers.js");
 let { runCommandWithTimeout } = await import("../process/exec.js");
 let { createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js");
-let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
+let { resolveMaxPackageRoot } = await import("./max-root.js");
 let { checkTelemetryUpdate } = await import("./telemetry.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { resolveNpmChannelTag } = await import("./update-check.js");
@@ -22,7 +22,7 @@ async function importUpdateFixtureModules() {
   ({ createMacosAppInstallOwner } = await import("../commands/test-runtime-config-helpers.js"));
   ({ runCommandWithTimeout } = await import("../process/exec.js"));
   ({ createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
+  ({ resolveMaxPackageRoot } = await import("./max-root.js"));
   ({ checkTelemetryUpdate } = await import("./telemetry.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ resolveNpmChannelTag } = await import("./update-check.js"));
@@ -31,9 +31,9 @@ async function importUpdateFixtureModules() {
   ({ getUpdateAvailable, getUpdateSchedule } = await import("./update-status-state.js"));
 }
 
-vi.mock("./aurotrone-root.js", async (original) => ({
-  ...(await original<typeof import("./aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: vi.fn(),
+vi.mock("./max-root.js", async (original) => ({
+  ...(await original<typeof import("./max-root.js")>()),
+  resolveMaxPackageRoot: vi.fn(),
 }));
 vi.mock("./restart-sentinel.js", async (original) => ({
   ...(await original<typeof import("./restart-sentinel.js")>()),
@@ -56,7 +56,7 @@ beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
-  vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", undefined);
+  vi.stubEnv("MAX_NO_AUTO_UPDATE", undefined);
   vi.clearAllMocks();
 });
 afterEach(async () => {
@@ -70,10 +70,10 @@ afterEach(async () => {
 it.each(["stable", "beta", "dev", "extended-stable"] as const)(
   "skips remote discovery and automatic updates for app-owned installs on %s",
   async (channel) => {
-    const root = tempDirs.make("aurotrone-app-startup-update-");
+    const root = tempDirs.make("max-app-startup-update-");
     const owner = createMacosAppInstallOwner();
-    await fs.writeFile(path.join(root, "aurotrone-install-owner.json"), JSON.stringify(owner));
-    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(root);
+    await fs.writeFile(path.join(root, "max-install-owner.json"), JSON.stringify(owner));
+    vi.mocked(resolveMaxPackageRoot).mockResolvedValue(root);
     const runAutoUpdate = vi
       .spyOn(autoRun, "runAutoUpdateCommand")
       .mockResolvedValue({ status: "handoff" });
@@ -102,11 +102,11 @@ it.each(["stable", "beta", "dev", "extended-stable"] as const)(
   },
 );
 
-it.each(["checkOnStart", "AUROTRONE_NO_AUTO_UPDATE"])(
+it.each(["checkOnStart", "MAX_NO_AUTO_UPDATE"])(
   "keeps the startup owner across channel changes with checks disabled by %s",
   async (optOut) => {
-    if (optOut === "AUROTRONE_NO_AUTO_UPDATE") {
-      vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", "1");
+    if (optOut === "MAX_NO_AUTO_UPDATE") {
+      vi.stubEnv("MAX_NO_AUTO_UPDATE", "1");
     }
     const { setUpdateScheduleCache } = await import("./update-status-state.js");
     const install = { kind: "host" as const, owner: createMacosAppInstallOwner() };
@@ -126,6 +126,6 @@ it.each(["checkOnStart", "AUROTRONE_NO_AUTO_UPDATE"])(
         install,
       });
     }
-    expect(resolveAurotronePackageRoot).not.toHaveBeenCalled();
+    expect(resolveMaxPackageRoot).not.toHaveBeenCalled();
   },
 );

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { saveResponseMedia } from "aurotrone/plugin-sdk/media-runtime";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { saveResponseMedia } from "max/plugin-sdk/media-runtime";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveSmsAccount } from "./accounts.js";
 import { materializeSmsInboundMedia, tryHandleHostedSmsMediaRequest } from "./media.js";
@@ -32,7 +32,7 @@ function accountFor(sms: SmsChannelConfig, agentLimit?: number, accountId?: stri
 }
 
 describe("SMS configured media limits", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   async function prepare(account: ResolvedSmsAccount, bytes = PDF, file = "attachment.pdf") {
     const mediaUrl = path.join(state.stateDir, file);
     await fs.writeFile(mediaUrl, bytes);
@@ -45,7 +45,7 @@ describe("SMS configured media limits", () => {
   }
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "sms-media-limit" });
+    state = await createMaxTestState({ label: "sms-media-limit" });
     const runtime = createPluginRuntimeMock();
     runtime.state.openKeyedStore = (options) =>
       createPluginStateKeyedStoreForTests("sms", { ...options, env: state.env });

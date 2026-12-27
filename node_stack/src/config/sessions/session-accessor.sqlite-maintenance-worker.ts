@@ -1,11 +1,11 @@
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseOperations,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
 import type {
   ReclamationDatabaseOptions,
@@ -21,7 +21,7 @@ import type { SessionMaintenancePreservationPlan } from "./store-maintenance-pre
 export function runSessionMaintenanceMetadataInWorker(params: {
   plan: SessionMaintenanceMetadataCommand & { databaseOptions: ReclamationDatabaseOptions };
   claim: SqliteReclamationClaim;
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   assertCurrent: () => void;
   assertMaintenanceCommitAllowed?: (
@@ -73,9 +73,9 @@ export function runSessionMaintenanceMetadataInWorker(params: {
         }
       },
       onResult(result) {
-        const openDatabase = getAurotroneAgentDatabaseIfOpen(plan.databaseOptions);
+        const openDatabase = getMaxAgentDatabaseIfOpen(plan.databaseOptions);
         const database =
-          openDatabase && findAurotroneAgentDatabaseIdentity(openDatabase)?.identity === identity
+          openDatabase && findMaxAgentDatabaseIdentity(openDatabase)?.identity === identity
             ? openDatabase
             : undefined;
         if (!result) {

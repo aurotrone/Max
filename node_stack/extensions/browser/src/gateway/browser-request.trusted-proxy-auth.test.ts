@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getFreePort } from "../browser/test-port.js";
 import { makeRequest } from "./browser-request.test-support.js";
@@ -12,11 +12,11 @@ vi.mock("../browser/chrome.js", () => ({
   formatChromeCdpDiagnostic: vi.fn(() => "not reachable"),
   isChromeCdpReady: vi.fn(async () => false),
   isChromeReachable: vi.fn(async () => false),
-  launchAurotroneChrome: vi.fn(async () => {
+  launchMaxChrome: vi.fn(async () => {
     throw new Error("launch should not be needed for status");
   }),
-  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-browser"),
-  stopAurotroneChrome: vi.fn(async () => {}),
+  resolveMaxUserDataDir: vi.fn(() => "/tmp/max-browser"),
+  stopMaxChrome: vi.fn(async () => {}),
 }));
 
 const { browserHandlers } = await import("./browser-request.js");
@@ -25,17 +25,17 @@ const { startBrowserControlServerFromConfig, stopBrowserControlServer } =
   await import("../server.js");
 const { getBridgeAuthForPort } = await import("../browser/bridge-auth-registry.js");
 const { captureRuntimeConfigAsyncReader, clearRuntimeConfigSnapshot } =
-  await import("aurotrone/plugin-sdk/runtime-config-snapshot");
+  await import("max/plugin-sdk/runtime-config-snapshot");
 
 let root = "";
 let configPath = "";
 function configFiles() {
-  return fs.readdirSync(path.dirname(configPath)).filter((name) => name.includes("aurotrone"));
+  return fs.readdirSync(path.dirname(configPath)).filter((name) => name.includes("max"));
 }
 
 beforeEach(async () => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-browser-tp-")));
-  configPath = path.join(root, "config", "aurotrone.json");
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-browser-tp-")));
+  configPath = path.join(root, "config", "max.json");
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   const gatewayPort = (await getFreePort()) - 2;
   const config = {
@@ -48,11 +48,11 @@ beforeEach(async () => {
         trustedProxy: { userHeader: "x-forwarded-user", allowLoopback: true },
       },
     },
-    browser: { enabled: true, defaultProfile: "aurotrone" },
+    browser: { enabled: true, defaultProfile: "max" },
   };
   fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("VITEST", "0");
   clearRuntimeConfigSnapshot();
@@ -73,10 +73,10 @@ it("lazily starts Browser control on the first request without writing Gateway a
   const respond = vi.fn();
 
   await browserHandlers["browser.request"](
-    makeRequest({ method: "GET", path: "/", query: { profile: "aurotrone" } }, { respond }),
+    makeRequest({ method: "GET", path: "/", query: { profile: "max" } }, { respond }),
   );
 
-  expect(respond.mock.calls[0]).toMatchObject([true, { enabled: true, profile: "aurotrone" }]);
+  expect(respond.mock.calls[0]).toMatchObject([true, { enabled: true, profile: "max" }]);
   expect(fs.readFileSync(configPath, "utf8")).toBe(before);
   expect(configFiles()).toEqual(filesBefore);
 });
@@ -88,12 +88,12 @@ it("authenticates the HTTP listener with a process-local password instead of gat
 
   const port = expectDefined(state?.port, "browser control port");
   const auth = expectDefined(getBridgeAuthForPort(port), "listener credential");
-  const url = `http://127.0.0.1:${port}/?profile=aurotrone`;
+  const url = `http://127.0.0.1:${port}/?profile=max`;
   expect((await fetch(url)).status).toBe(401);
   const authorized = await fetch(url, {
-    headers: { "x-aurotrone-password": expectDefined(auth.password, "password") },
+    headers: { "x-max-password": expectDefined(auth.password, "password") },
   });
   expect(authorized.status).toBe(200);
-  expect(await authorized.json()).toMatchObject({ enabled: true, profile: "aurotrone" });
+  expect(await authorized.json()).toMatchObject({ enabled: true, profile: "max" });
   expect(fs.readFileSync(configPath, "utf8")).toBe(before);
 });

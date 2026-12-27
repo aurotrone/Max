@@ -19,15 +19,15 @@ describe("AuroHub publication status", () => {
   it("reports each public lifecycle stage and failed package names", () => {
     const summary = summarizeAuroHubPublicationStatus(
       [
-        { name: "@aurotrone/public", publication: { state: "published" } },
-        { name: "@aurotrone/missing", publication: { state: "absent" } },
-        { name: "@aurotrone/staging", publication: { state: "pending", stage: "staging" } },
+        { name: "@max/public", publication: { state: "published" } },
+        { name: "@max/missing", publication: { state: "absent" } },
+        { name: "@max/staging", publication: { state: "pending", stage: "staging" } },
         {
-          name: "@aurotrone/checks",
+          name: "@max/checks",
           publication: { state: "pending", stage: "checks", attemptId: "attempt-checks" },
         },
         {
-          name: "@aurotrone/finalizing",
+          name: "@max/finalizing",
           publication: {
             state: "pending",
             stage: "finalization",
@@ -35,7 +35,7 @@ describe("AuroHub publication status", () => {
           },
         },
         {
-          name: "@aurotrone/failed",
+          name: "@max/failed",
           publication: { state: "failed", recoverable: true, attemptId: "attempt-failed" },
         },
       ],
@@ -53,32 +53,32 @@ describe("AuroHub publication status", () => {
       failed: 1,
     });
     expect(summary.pendingNames).toEqual({
-      staging: ["@aurotrone/staging"],
-      checks: ["@aurotrone/checks"],
-      finalization: ["@aurotrone/finalizing"],
+      staging: ["@max/staging"],
+      checks: ["@max/checks"],
+      finalization: ["@max/finalizing"],
     });
-    expect(summary.failedNames).toEqual(["@aurotrone/failed"]);
+    expect(summary.failedNames).toEqual(["@max/failed"]);
     expect(summary.allPublished).toBe(false);
-    expect(summary.publishedNames).toEqual(["@aurotrone/public"]);
+    expect(summary.publishedNames).toEqual(["@max/public"]);
     expect(summary.outstanding).toEqual([
-      { name: "@aurotrone/missing", version, state: "absent" },
-      { name: "@aurotrone/staging", version, state: "pending", stage: "staging" },
+      { name: "@max/missing", version, state: "absent" },
+      { name: "@max/staging", version, state: "pending", stage: "staging" },
       {
-        name: "@aurotrone/checks",
+        name: "@max/checks",
         version,
         state: "pending",
         stage: "checks",
         attemptId: "attempt-checks",
       },
       {
-        name: "@aurotrone/finalizing",
+        name: "@max/finalizing",
         version,
         state: "pending",
         stage: "finalization",
         attemptId: "attempt-finalizing",
       },
       {
-        name: "@aurotrone/failed",
+        name: "@max/failed",
         version,
         state: "failed",
         recoverable: true,
@@ -92,7 +92,7 @@ describe("AuroHub publication status", () => {
     expect(summarizeAuroHubPublicationStatus([], { version, observedAt }).allPublished).toBe(false);
     expect(
       summarizeAuroHubPublicationStatus(
-        [{ name: "@aurotrone/public", publication: { state: "published" } }],
+        [{ name: "@max/public", publication: { state: "published" } }],
         { version, observedAt },
       ),
     ).toMatchObject({ allPublished: true, outstanding: [] });
@@ -101,7 +101,7 @@ describe("AuroHub publication status", () => {
   it("marks pending packages stalled only after the explicit no-progress threshold", () => {
     const pending = [
       {
-        name: "@aurotrone/diffs",
+        name: "@max/diffs",
         publication: {
           state: "pending" as const,
           stage: "finalization" as const,
@@ -123,11 +123,11 @@ describe("AuroHub publication status", () => {
     });
 
     expect(before).toMatchObject({ stalled: false, stalledNames: [] });
-    expect(after).toMatchObject({ stalled: true, stalledNames: ["@aurotrone/diffs"] });
+    expect(after).toMatchObject({ stalled: true, stalledNames: ["@max/diffs"] });
   });
 
   it("rejects same-version roster drift after the release tag", async () => {
-    const rootDir = makeTempDir(tempDirs, "aurotrone-aurohub-status-");
+    const rootDir = makeTempDir(tempDirs, "max-aurohub-status-");
     initGit(rootDir, { name: "AuroHub Test", email: "aurohub@example.com" });
     writePublishablePluginFixture(rootDir, { version, publishTo: "aurohub" });
     commit(rootDir, "release roster");
@@ -189,7 +189,7 @@ describe("AuroHub publication status", () => {
         "--version",
         version,
         "--plugins",
-        "@aurotrone/diffs, @aurotrone/acpx",
+        "@max/diffs, @max/acpx",
         "--last-progress-at",
         "2026-11-04T04:37:00Z",
         "--json",
@@ -197,7 +197,7 @@ describe("AuroHub publication status", () => {
     ).toEqual({
       json: true,
       lastProgressAt: "2026-11-04T04:37:00.000Z",
-      plugins: ["@aurotrone/acpx", "@aurotrone/diffs"],
+      plugins: ["@max/acpx", "@max/diffs"],
       stallThresholdMinutes: 60,
       version,
     });

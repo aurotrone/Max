@@ -3,12 +3,12 @@ import path from "node:path";
 import { vi } from "vitest";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobsStorePath, saveCronJobsStore } from "../cron/store.js";
 import type { CronJob } from "../cron/types.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { repairCronCodexModelRefsAfterConfigWrite } from "./doctor/cron/legacy-repair.js";
 import { maybeRepairCodexSessionRoutes } from "./doctor/shared/codex-route-session-repair.js";
 import { repairStaleAgentModelRefs } from "./doctor/shared/stale-agent-model-ref-repair.js";
@@ -53,7 +53,7 @@ export async function seedCronModel(id: string, model: string) {
   return storePath;
 }
 
-export function repairConfig(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, providers = ["openai"]) {
+export function repairConfig(cfg: MaxConfig, env: NodeJS.ProcessEnv, providers = ["openai"]) {
   if (cfg.models?.mode !== "replace") {
     vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshot").mockReturnValueOnce(
       createPluginMetadataSnapshotFixture({ plugins: [{ id: "fixture", providers }] }),
@@ -62,14 +62,14 @@ export function repairConfig(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, provi
   return repairStaleAgentModelRefs(cfg, { env });
 }
 
-function sessionAddress(state: AurotroneTestState, sessionKey: string) {
+function sessionAddress(state: MaxTestState, sessionKey: string) {
   return { storePath: path.join(state.sessionsDir(), "sessions.json"), sessionKey, env: state.env };
 }
-export function readSession(state: AurotroneTestState, sessionKey: string) {
+export function readSession(state: MaxTestState, sessionKey: string) {
   return loadSessionEntry(sessionAddress(state, sessionKey));
 }
 export function writeSession(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionKey: string,
   entry: Omit<SessionEntry, "sessionId" | "updatedAt"> &
     Partial<Pick<SessionEntry, "sessionId" | "updatedAt">>,
@@ -81,7 +81,7 @@ export function writeSession(
   });
 }
 
-export async function repairPersistedRoutes(cfg: AurotroneConfig, state: AurotroneTestState) {
+export async function repairPersistedRoutes(cfg: MaxConfig, state: MaxTestState) {
   await state.writeConfig(cfg);
   const sessions = await maybeRepairCodexSessionRoutes({ cfg, env: state.env, shouldRepair: true });
   const cron = await repairCronCodexModelRefsAfterConfigWrite({

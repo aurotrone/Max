@@ -2,18 +2,18 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import * as jsonReader from "@aurotrone/fs-safe/json";
+import * as jsonReader from "@max/fs-safe/json";
 import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vitest";
 import acpxPackage from "../package.json" with { type: "json" };
 import { GENERATED_ADAPTER_ORPHAN_SCENARIO } from "./adapter-wrapper-script.test-support.js";
-import { CODEX_ACP_PACKAGE, AUROTRONE_CODEX_CONFIG_ARG } from "./codex-adapter.js";
+import { CODEX_ACP_PACKAGE, MAX_CODEX_CONFIG_ARG } from "./codex-adapter.js";
 import { useAuthBridgeFixture } from "./codex-auth-bridge.test-support.js";
 import { splitCommandParts, type AcpxAgentCommand } from "./command-line.js";
-import { AUROTRONE_ACPX_LEASE_ID_ARG, AUROTRONE_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
+import { MAX_ACPX_LEASE_ID_ARG, MAX_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
 
-vi.mock("@aurotrone/fs-safe/json", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/json")>()),
+vi.mock("@max/fs-safe/json", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/json")>()),
 }));
 
 const execFileAsync = promisify(execFile);
@@ -62,12 +62,12 @@ function runConfigured(wrapperPath: string, script: string, leaseId: string, max
     process.execPath,
     [
       wrapperPath,
-      "--aurotrone-run-configured",
+      "--max-run-configured",
       process.execPath,
       script,
-      AUROTRONE_ACPX_LEASE_ID_ARG,
+      MAX_ACPX_LEASE_ID_ARG,
       leaseId,
-      AUROTRONE_GATEWAY_INSTANCE_ID_ARG,
+      MAX_GATEWAY_INSTANCE_ID_ARG,
       "gateway-test",
     ],
     maxBuffer === undefined ? {} : { maxBuffer },
@@ -218,13 +218,13 @@ describe("prepareAcpxCodexAuthConfig", () => {
         }),
       },
       [
-        "--aurotrone-acpx-lease-id",
+        "--max-acpx-lease-id",
         "lease-1",
-        "--aurotrone-gateway-instance-id",
+        "--max-gateway-instance-id",
         "gateway-1",
-        AUROTRONE_CODEX_CONFIG_ARG,
+        MAX_CODEX_CONFIG_ARG,
         JSON.stringify({ model_providers: { custom: { wire_api: "responses" } } }),
-        AUROTRONE_CODEX_CONFIG_ARG,
+        MAX_CODEX_CONFIG_ARG,
         JSON.stringify({ model: "gpt-5.6-sol", model_reasoning_effort: "medium" }),
       ],
     );
@@ -264,7 +264,7 @@ describe("prepareAcpxCodexAuthConfig", () => {
       await expect(
         execFileAsync(
           process.execPath,
-          [generated.wrapperPath, AUROTRONE_CODEX_CONFIG_ARG, override],
+          [generated.wrapperPath, MAX_CODEX_CONFIG_ARG, override],
           {
             env: { ...process.env, CODEX_CONFIG: config },
           },
@@ -324,7 +324,7 @@ describe("prepareAcpxCodexAuthConfig", () => {
       path.join(sourceCodexHome, "auth.json"),
       `${JSON.stringify({ auth_mode: "apikey", OPENAI_API_KEY: "test-api-key" }, null, 2)}\n`,
     );
-    process.env.AUROTRONE_AGENT_DIR = agentDir;
+    process.env.MAX_AGENT_DIR = agentDir;
 
     const resolved = await prepare();
 

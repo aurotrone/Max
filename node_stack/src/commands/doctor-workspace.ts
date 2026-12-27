@@ -1,9 +1,9 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { safeStatSync } from "@max/fs-safe/path";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { DEFAULT_AGENTS_FILENAME } from "../agents/workspace.js";
 import { safeRealpathSync } from "../infra/boundary-path.js";
@@ -28,8 +28,8 @@ export const MEMORY_SYSTEM_PROMPT = [
   "Paste this into your agent:",
   "",
   "Install the memory system by applying:",
-  "https://github.com/aurotrone/aurotrone/commit/9ffea23f31ca1df5183b25668f8f814bee0fb34e",
-  "https://github.com/aurotrone/aurotrone/commit/7d1fee70e76f2f634f1b41fca927ee663914183a",
+  "https://github.com/max/Max/commit/9ffea23f31ca1df5183b25668f8f814bee0fb34e",
+  "https://github.com/max/Max/commit/7d1fee70e76f2f634f1b41fca927ee663914183a",
 ].join("\n");
 
 export function collectWorkspaceBackupTip(workspaceDir: string): string | null {
@@ -40,7 +40,7 @@ export function collectWorkspaceBackupTip(workspaceDir: string): string | null {
   if (!resolvedWorkspaceDir || findGitRoot(resolvedWorkspaceDir)) {
     return null;
   }
-  return "- Tip: back up the agent workspace in a private git repo; keep ~/.aurotrone out of git (credentials, sessions). Details: /concepts/agent-workspace#git-backup-recommended-private";
+  return "- Tip: back up the agent workspace in a private git repo; keep ~/.max out of git (credentials, sessions). Details: /concepts/agent-workspace#git-backup-recommended-private";
 }
 
 export async function shouldSuggestMemorySystem(workspaceDir: string): Promise<boolean> {
@@ -146,7 +146,7 @@ function buildMergedLegacyRootMemorySection(params: {
     "",
     `## Imported From Legacy Root ${LEGACY_ROOT_MEMORY_FILENAME}`,
     "",
-    `<!-- aurotrone-root-memory-merge source=${LEGACY_ROOT_MEMORY_FILENAME} archived=${params.archivedLegacyPath} -->`,
+    `<!-- max-root-memory-merge source=${LEGACY_ROOT_MEMORY_FILENAME} archived=${params.archivedLegacyPath} -->`,
     `This content came from legacy root \`${LEGACY_ROOT_MEMORY_FILENAME}\`, which was shadowed by \`${CANONICAL_ROOT_MEMORY_FILENAME}\`.`,
     "",
     params.legacyText.trim(),
@@ -266,9 +266,9 @@ export async function noteWorkspaceMemoryHealth(scope: WorkspaceMemoryDoctorScop
         "Split root durable memory files detected:",
         `- current: ${shortenHomePath(detection.canonicalPath)} (${formatBytes(detection.canonicalBytes)})`,
         `- legacy: ${shortenHomePath(detection.legacyPath)} (${formatBytes(detection.legacyBytes)})`,
-        `Aurotrone uses ${CANONICAL_ROOT_MEMORY_FILENAME} as the current durable memory file.`,
+        `Max uses ${CANONICAL_ROOT_MEMORY_FILENAME} as the current durable memory file.`,
         `Memory writes use ${CANONICAL_ROOT_MEMORY_FILENAME}, so older facts in ${LEGACY_ROOT_MEMORY_FILENAME} can be shadowed.`,
-        `Run "aurotrone doctor --fix" to merge the legacy file into ${CANONICAL_ROOT_MEMORY_FILENAME} with a backup.`,
+        `Run "max doctor --fix" to merge the legacy file into ${CANONICAL_ROOT_MEMORY_FILENAME} with a backup.`,
       ].join("\n");
       note(
         `${scope.labelAgent ? `Agent "${scope.agentId}":\n` : ""}${rootMemoryWarning}`,

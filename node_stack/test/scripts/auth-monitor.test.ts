@@ -11,10 +11,10 @@ const NOW_SECONDS = 1_800_000_000;
 const AUTH_MONITOR_PATH = "scripts/auth-monitor.sh";
 
 function createAuthMonitorHarness(minutes = 90) {
-  const home = tempDirs.make("aurotrone-auth-monitor-");
+  const home = tempDirs.make("max-auth-monitor-");
   const binDir = join(home, "bin");
   const curlLog = join(home, "curl.log");
-  const aurotroneLog = join(home, "aurotrone.log");
+  const maxLog = join(home, "max.log");
   mkdirSync(binDir);
   const tool = (name: string, script: string) =>
     writeFileSync(join(binDir, name), script, { mode: 0o755 });
@@ -24,30 +24,30 @@ function createAuthMonitorHarness(minutes = 90) {
   );
   tool("curl", '#!/bin/sh\nprintf "%s\\n" "$*" >> "$FAKE_CURL_LOG"\nexit "$FAKE_CURL_EXIT_CODE"\n');
   tool(
-    "aurotrone",
+    "max",
     [
       "#!/bin/sh",
       'if [ "$1" = "models" ]; then exit 1; fi',
       'if [ "$#" -ne 6 ] || [ "$1" != "message" ] || [ "$2" != "send" ] || [ "$3" != "--target" ] || [ "$5" != "--message" ]; then exit 64; fi',
-      `jq -cn --arg target "$4" --arg message "$6" '{target:$target,message:$message}' >> "$FAKE_AUROTRONE_LOG"`,
-      'exit "$FAKE_AUROTRONE_EXIT_CODE"',
+      `jq -cn --arg target "$4" --arg message "$6" '{target:$target,message:$message}' >> "$FAKE_MAX_LOG"`,
+      'exit "$FAKE_MAX_EXIT_CODE"',
       "",
     ].join("\n"),
   );
   const expiresAt = (NOW_SECONDS + minutes * 60) * 1000;
   const put = fixtureFiles(home).json;
   put(".claude/.credentials.json", { claudeAiOauth: { expiresAt } });
-  put(".aurotrone/agents/main/agent/auth-profiles.json", {
+  put(".max/agents/main/agent/auth-profiles.json", {
     profiles: { "anthropic:default": { expires: expiresAt, provider: "anthropic" } },
   });
 
   return {
-    readAlert: () => JSON.parse(readFileSync(aurotroneLog, "utf8")),
-    hasCooldown: () => existsSync(join(home, ".aurotrone", "auth-monitor-state")),
+    readAlert: () => JSON.parse(readFileSync(maxLog, "utf8")),
+    hasCooldown: () => existsSync(join(home, ".max", "auth-monitor-state")),
     curlArgs: () => readFileSync(curlLog, "utf8"),
     notificationCounts: () =>
-      [aurotroneLog, curlLog].map((file) => readFileSync(file, "utf8").trim().split("\n").length),
-    run: (aurotroneExitCode = 0) =>
+      [maxLog, curlLog].map((file) => readFileSync(file, "utf8").trim().split("\n").length),
+    run: (maxExitCode = 0) =>
       spawnSync("bash", [AUTH_MONITOR_PATH], {
         cwd: process.cwd(),
         encoding: "utf8",
@@ -55,8 +55,8 @@ function createAuthMonitorHarness(minutes = 90) {
           ...process.env,
           FAKE_CURL_EXIT_CODE: "22",
           FAKE_CURL_LOG: curlLog,
-          FAKE_AUROTRONE_EXIT_CODE: String(aurotroneExitCode),
-          FAKE_AUROTRONE_LOG: aurotroneLog,
+          FAKE_MAX_EXIT_CODE: String(maxExitCode),
+          FAKE_MAX_LOG: maxLog,
           HOME: home,
           NOTIFY_NTFY: "test-topic",
           NOTIFY_PHONE: "+15550000000",

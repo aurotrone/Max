@@ -1,5 +1,5 @@
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SessionCatalogTranscriptItem } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
 
 const CATALOG_TOOL_RESULT_PREVIEW_MAX_CHARS = 500;
@@ -115,7 +115,7 @@ export function projectCatalogItemForDisplay(
         ...(typeof item.isError === "boolean"
           ? { isError: item.isError }
           : {
-              __aurotrone: {
+              __max: {
                 toolOutput: { source: "execution", modelInput: "unverified", outcome: "unknown" },
               },
             }),
@@ -142,7 +142,7 @@ export function projectCatalogItemForDisplay(
     role: item.type === "userMessage" ? "user" : "assistant",
     ...(typeof item.phase === "string" ? { phase: item.phase } : {}),
     ...(item.activity !== undefined ? { activity: [item.activity] } : {}),
-    __aurotrone: { catalogSource: true, ...(catalogTruncated ? { catalogTruncated: true } : {}) },
+    __max: { catalogSource: true, ...(catalogTruncated ? { catalogTruncated: true } : {}) },
     content,
   };
 }
@@ -157,7 +157,7 @@ function unwrapImportFrame(text: string): string {
 
 export function projectPreservedCatalogMessageForDisplay(message: unknown): unknown[] {
   const record = asOptionalRecord(message);
-  const metadata = asOptionalRecord(record?.["__aurotrone"]);
+  const metadata = asOptionalRecord(record?.["__max"]);
   const facts = asOptionalRecord(metadata?.catalogDisplay);
   if (!record || !metadata || !facts || typeof facts.type !== "string") {
     return [message];
@@ -187,7 +187,7 @@ export function projectPreservedCatalogMessageForDisplay(message: unknown): unkn
         {
           ...envelope,
           ...projected,
-          __aurotrone: { ...retainedMetadata, ...asOptionalRecord(projected["__aurotrone"]) },
+          __max: { ...retainedMetadata, ...asOptionalRecord(projected["__max"]) },
         },
       ]
     : [];
@@ -198,7 +198,7 @@ export function projectImportedMessageForDisplay(message: unknown): unknown {
   if (!record || (record.role !== "user" && record.role !== "assistant")) {
     return message;
   }
-  const metadata = asOptionalRecord(record["__aurotrone"]);
+  const metadata = asOptionalRecord(record["__max"]);
   const importKey = metadata?.idempotencyKey ?? record.idempotencyKey;
   if (typeof importKey !== "string" || !/^[^:\s]+-catalog:/u.test(importKey)) {
     return message;

@@ -23,16 +23,16 @@ import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../../../conf
 import * as sqliteSnapshotSource from "../../../infra/sqlite-snapshot-source.js";
 import * as operationAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import {
-  closeCachedAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-} from "../../../state/aurotrone-agent-db-lifecycle.js";
-import * as readonlyOpen from "../../../state/aurotrone-agent-db-readonly-open.js";
-import { closeIdleAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly-scope.js";
+  closeCachedMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+} from "../../../state/max-agent-db-lifecycle.js";
+import * as readonlyOpen from "../../../state/max-agent-db-readonly-open.js";
+import { closeIdleMaxAgentDatabaseReadOnly } from "../../../state/max-agent-db-readonly-scope.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import * as voiceWriters from "../../../talk/client-voice-session-source.js";
@@ -77,7 +77,7 @@ vi.mock("../../../talk/provider-resolver.js", async (importOriginal) => ({
   resolveConfiguredRealtimeVoiceProviderAsync:
     voiceMocks.resolveConfiguredRealtimeVoiceProviderAsync,
 }));
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const sessionKey = "agent:main:main";
 const sessionId = "voice-transcript-session";
 let tempDir: string;
@@ -135,7 +135,7 @@ async function invokeCreate(
 
 describe("voice creation authority", () => {
   const prepareProfiles = useUserProfileCatalogForTest();
-  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-voice-authority-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "max-voice-authority-");
   afterEach(async () => {
     if (ownedVoiceSessionId) {
       await closeTalkClientGatewayControlSession({
@@ -149,7 +149,7 @@ describe("voice creation authority", () => {
     try {
       await drainSessionStateForTest({ stateDir: tempDir });
       closeAuthProfileReadPool({ kind: "root", rootPath: tempDir });
-      await closeAurotroneAgentDatabasesAsync(tempDir);
+      await closeMaxAgentDatabasesAsync(tempDir);
       clearRuntimeConfigSnapshot();
     } finally {
       envSnapshot.restore();
@@ -196,7 +196,7 @@ describe("voice creation authority", () => {
     ownedVoiceSessionId = undefined;
     ownedVoiceSessionKey = sessionKey;
     tempDir = tempDirs.make();
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
+    setTestEnvValue("MAX_STATE_DIR", tempDir);
     await prepareProfiles();
     setRuntimeConfigSnapshot({});
     const seedEntry = { sessionId, updatedAt: Date.now() };
@@ -462,7 +462,7 @@ describe("voice creation authority", () => {
             });
             resetSource = true;
           }
-          closeIdleAurotroneAgentDatabaseReadOnly(sourcePath);
+          closeIdleMaxAgentDatabaseReadOnly(sourcePath);
         }
         const start = reads.queries.length;
         inGrant = creatingVoice;
@@ -475,9 +475,9 @@ describe("voice creation authority", () => {
           }
         }
       };
-      const open = readonlyOpen.openAurotroneAgentDatabaseReadOnly;
+      const open = readonlyOpen.openMaxAgentDatabaseReadOnly;
       const openSpy = vi
-        .spyOn(readonlyOpen, "openAurotroneAgentDatabaseReadOnly")
+        .spyOn(readonlyOpen, "openMaxAgentDatabaseReadOnly")
         .mockImplementation((...args) => {
           if (inGrant) {
             coldOpenAttempts += 1;
@@ -498,12 +498,12 @@ describe("voice creation authority", () => {
             resetSource = true;
           }
           if (kind !== "incognito") {
-            const database = getAurotroneAgentDatabaseIfOpen({
+            const database = getMaxAgentDatabaseIfOpen({
               agentId: "main",
               path: sourcePath,
             });
             if (database) {
-              closeCachedAurotroneAgentDatabase(database);
+              closeCachedMaxAgentDatabase(database);
             }
           }
           creatingVoice = true;
@@ -559,7 +559,7 @@ describe("voice creation authority", () => {
     async (authority) => {
       const fixture = configureDelegatedBrowserProvider(async () => browserSession);
       ownedVoiceSessionKey = "main";
-      const source = openAurotroneAgentDatabase({ agentId: "main" });
+      const source = openMaxAgentDatabase({ agentId: "main" });
       const respond = vi.fn();
       const transactions: string[] = [];
       const statements = observeHostDataSql((sql, database) => {
@@ -644,11 +644,11 @@ describe("voice creation authority", () => {
         return browserSession;
       });
       const voiceSessionId = "browser-creator-source";
-      const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+      const sourcePath = resolveMaxAgentSqlitePath({ agentId: "main" });
       const displacedPath = `${sourcePath}.creator`;
       let replacementBytes: Buffer | undefined;
       const replaceSource = async () => {
-        await closeAurotroneAgentDatabasesAsync(tempDir);
+        await closeMaxAgentDatabasesAsync(tempDir);
         renameSync(sourcePath, displacedPath);
         copyFileSync(displacedPath, sourcePath);
         replacementBytes = readFileSync(sourcePath);
@@ -694,7 +694,7 @@ describe("voice creation authority", () => {
         }
         expect(fixture.cancelBrowserSession).toHaveBeenCalledOnce();
         await persistence.drain();
-        await closeAurotroneAgentDatabasesAsync(tempDir);
+        await closeMaxAgentDatabasesAsync(tempDir);
         if (replacementBytes) {
           expect(readFileSync(sourcePath)).toEqual(replacementBytes);
         } else {

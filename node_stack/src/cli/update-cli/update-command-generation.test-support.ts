@@ -38,8 +38,8 @@ export function registerGenerationRecoveryTests(
     "restores the previous running generation after candidate stamp advancement (content changed=%s)",
     async (contentChanged) => {
       const { root, configPath, mocks } = fixture();
-      process.env.AUROTRONE_UPDATE_RUN_HANDOFF = "1";
-      const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, ".aurotrone") };
+      process.env.MAX_UPDATE_RUN_HANDOFF = "1";
+      const env = { ...process.env, MAX_STATE_DIR: path.join(root, ".max") };
       const run = {
         runId: createUpdateRun({ trigger: "cli", before: { version: VERSION } }, { env }).runId,
         env,
@@ -47,7 +47,7 @@ export function registerGenerationRecoveryTests(
       const { recordPhase } = createUpdateCommandExecutionGuards({ run }, root);
       const configSnapshot = await readConfigFileSnapshot({ skipPluginValidation: true });
       const schemas = await readUpdateStateSchemaVersions({
-        stateDir: env.AUROTRONE_STATE_DIR,
+        stateDir: env.MAX_STATE_DIR,
         config: configSnapshot.config,
         env,
       });

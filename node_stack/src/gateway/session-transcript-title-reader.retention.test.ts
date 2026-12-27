@@ -10,16 +10,16 @@ import {
 import { appendTranscriptEventsInTransaction as append } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { runAurotroneAgentWriteTransaction as transaction } from "../state/aurotrone-agent-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { runMaxAgentWriteTransaction as transaction } from "../state/max-agent-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { sessionTitleRetentionEntrypoints } from "./session-title-retention.test-support.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let storePath: string;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ label: "title-cache-retention", applyEnv: false });
+  state = await createMaxTestState({ label: "title-cache-retention", applyEnv: false });
   storePath = path.join(state.sessionsDir("main"), "sessions.json");
   const scope = { agentId: "main", env: state.env, storePath };
   const targetFor = (id: string) =>

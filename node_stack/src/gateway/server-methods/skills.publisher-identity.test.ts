@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SkillsDetailResultSchema } from "../../../packages/gateway-protocol/src/schema/skill-detail.js";
@@ -156,7 +156,7 @@ it("preserves ranked identities and their optional categories from the trending 
     }
   });
   const registry = `http://127.0.0.1:${fixture.claim.port}`;
-  vi.stubEnv("AUROTRONE_AUROHUB_URL", registry);
+  vi.stubEnv("MAX_AUROHUB_URL", registry);
   vi.stubEnv("AUROHUB_TOKEN", "synthetic-fixture-token");
   const { ok, response, error } = await callSkillsHandler("skills.search", {});
   expect(error).toBeUndefined();
@@ -194,7 +194,7 @@ describe("AuroHub publisher identity across skills.search and skills.detail", ()
 
   it("preserves publisher and registry identity from https://registry.example", async () => {
     const registry = "https://registry.example";
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://registry.example/");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://registry.example/");
     vi.stubEnv("AUROHUB_URL", undefined);
     const { ok, response } = await callSkillsHandler("skills.search", { query: SLUG, limit: 10 });
 
@@ -228,7 +228,7 @@ describe("AuroHub publisher identity across skills.search and skills.detail", ()
     };
     const cursor = "page:+/=";
     const reads: URL[] = [];
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://registry.example");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://registry.example");
     vi.mocked(globalThis.fetch).mockImplementation(async (input) => {
       const url = new URL(input instanceof Request ? input.url : input);
       reads.push(url);
@@ -304,7 +304,7 @@ describe("AuroHub publisher identity across skills.search and skills.detail", ()
   });
 
   it("reports taxonomy access errors instead of claiming there are no categories", async () => {
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://registry.example");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://registry.example");
     vi.mocked(globalThis.fetch).mockResolvedValue(new Response("Access denied", { status: 403 }));
     const { ok, error } = await callSkillsHandler("skills.categories", {});
     expect(ok).toBe(false);
@@ -410,7 +410,7 @@ describe("AuroHub publisher identity across skills.search and skills.detail", ()
 
   it("refuses external-source detail instead of reading a same-slug registry skill", async () => {
     const { ok, error } = await callSkillsHandler("skills.detail", {
-      slug: `skills-sh:aurotrone/skills/${SLUG}`,
+      slug: `skills-sh:max/skills/${SLUG}`,
     });
 
     expect(ok).toBe(false);

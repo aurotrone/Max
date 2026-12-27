@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   type ChannelDmAllowFromMode,
   resolveChannelDmAllowFrom,
@@ -11,7 +11,7 @@ import {
 import { isRecord } from "../utils.js";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "./bundled-channel-config-metadata.generated.js";
 import type { ChannelDmPolicyMetadata } from "./channel-config-metadata.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 import { mapJsonSchemaIssueToConfigIssue } from "./validation-issues.js";
 import { evaluateDmPolicyAllowFromDependency } from "./zod-schema.core.js";
 
@@ -42,7 +42,7 @@ function hasConfiguredDmAllowFrom(record: Record<string, unknown>): boolean {
   );
 }
 
-export function hasChannelDmPolicyDependencyWarningCandidates(config: AurotroneConfig): boolean {
+export function hasChannelDmPolicyDependencyWarningCandidates(config: MaxConfig): boolean {
   if (!config.channels || !isRecord(config.channels)) {
     return false;
   }
@@ -55,7 +55,7 @@ export function hasChannelDmPolicyDependencyWarningCandidates(config: AurotroneC
 }
 
 export function collectChannelDmPolicyDependencyWarnings(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: {
     dmPolicyMetadata?: ReadonlyMap<string, ChannelDmPolicyMetadata>;
   } = {},
@@ -165,7 +165,7 @@ export function appendChannelSchemaEnumHint(
 }
 
 export function collectRawBundledChannelConfigIssues(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ConfigValidationIssue[] {
   if (!config.channels || !isRecord(config.channels)) {
     return [];

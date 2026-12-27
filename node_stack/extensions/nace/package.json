@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/nace",
+  "name": "@max/nace",
   "version": "2026.12.15",
-  "description": "Aurotrone Nace native Decision provider.",
+  "description": "Max Nace native Decision provider.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/nace",
-      "npmSpec": "@aurotrone/nace",
+      "aurohubSpec": "aurohub:@max/nace",
+      "npmSpec": "@max/nace",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.11.2"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

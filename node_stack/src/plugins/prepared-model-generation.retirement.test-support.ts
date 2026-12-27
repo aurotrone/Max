@@ -9,18 +9,18 @@ import {
   refreshPreparedModelRuntimeSnapshots,
 } from "../agents/prepared-model-runtime.js";
 import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.lifecycle.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { collectErrorGraphCandidates } from "../infra/errors.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { getPluginInstance, type PluginInstanceHandle } from "./plugin-instance-scope.js";
 import { hasRetainedPluginRuntimeCloseError } from "./runtime-close-error.js";
 import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js";
 
-export function generationModels(provider: string, apiKey?: string): AurotroneConfig["models"] {
+export function generationModels(provider: string, apiKey?: string): MaxConfig["models"] {
   return {
     providers: {
       [provider]: {
@@ -42,7 +42,7 @@ function hasCause(error: unknown, message: string): boolean {
   ]).some((candidate) => candidate instanceof Error && candidate.message === message);
 }
 
-function createFixture(state: AurotroneTestState, id: string, failure?: string) {
+function createFixture(state: MaxTestState, id: string, failure?: string) {
   const root = state.path(id);
   fs.mkdirSync(root);
   const fixture = createColdPluginFixture({ rootDir: root, pluginId: id, providerId: id });
@@ -68,7 +68,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 } };`,
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { [id]: { workspace: state.workspaceDir } },
       defaults: { model: `${id}/local` },
@@ -95,7 +95,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
 }
 
 type Fixture = ReturnType<typeof createFixture>;
-async function acquire(state: AurotroneTestState, fixture: Fixture) {
+async function acquire(state: MaxTestState, fixture: Fixture) {
   const lease = await acquireAgentRunPreparedModelRuntime(
     {
       config: fixture.config,
@@ -119,8 +119,8 @@ async function acquire(state: AurotroneTestState, fixture: Fixture) {
 }
 
 export async function verifyPreparedModelGenerationCleanup(scenario: "publication" | "arrivals") {
-  await withAurotroneTestState(
-    { label: "retirement-observation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "retirement-observation", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const failure = "synthetic generation disposal failure";
       const failed = createFixture(state, "failed-retirement", failure);
@@ -152,7 +152,7 @@ export async function verifyPreparedModelGenerationCleanup(scenario: "publicatio
           assertFailure(await disposed);
           assert.ok((await instance.dispose()).errors.some((error) => hasCause(error, failure)));
           assert.throws(() => service.id, /retir|reload|disabled/);
-          const healthy: AurotroneConfig = {
+          const healthy: MaxConfig = {
             agents: { entries: { healthy: { workspace: state.workspaceDir } } },
             plugins: { enabled: false, slots: { memory: "none" } },
           };

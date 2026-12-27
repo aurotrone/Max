@@ -116,8 +116,8 @@ describe("dispatchReplyFromConfig visible admission recovery", () => {
   beforeEach(() => {
     resetLogger();
     setVerbose(false);
-    vi.stubEnv("AUROTRONE_LOG_LEVEL", undefined);
-    vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
+    vi.stubEnv("MAX_LOG_LEVEL", undefined);
+    vi.stubEnv("MAX_TEST_FILE_LOG", "1");
     applyLoggingConfig({
       file: path.join(tempDirs.make("dispatch-diagnostics-"), "gateway.log"),
       consoleLevel: "silent",

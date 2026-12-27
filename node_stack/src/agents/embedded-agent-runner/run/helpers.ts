@@ -69,7 +69,7 @@ export function resolveReportedModelRef(params: {
 } {
   const assistantProvider = params.assistant?.provider?.trim();
   const assistantModel = params.assistant?.model?.trim();
-  if (assistantProvider?.toLowerCase() === "aurotrone") {
+  if (assistantProvider?.toLowerCase() === "max") {
     return {
       provider: params.provider,
       model: params.model,

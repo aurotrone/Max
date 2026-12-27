@@ -1,23 +1,23 @@
 {
-  "name": "@aurotrone/gateway-protocol",
+  "name": "@max/gateway-protocol",
   "version": "2026.12.15",
-  "description": "Typed schemas and runtime validators for the Aurotrone Gateway WebSocket protocol",
+  "description": "Typed schemas and runtime validators for the Max Gateway WebSocket protocol",
   "keywords": [
     "gateway",
-    "aurotrone",
+    "max",
     "protocol",
     "typebox",
     "websocket"
   ],
-  "homepage": "https://github.com/aurotrone/aurotrone#readme",
+  "homepage": "https://github.com/max/Max#readme",
   "bugs": {
-    "url": "https://github.com/aurotrone/aurotrone/issues"
+    "url": "https://github.com/max/Max/issues"
   },
   "license": "MIT",
-  "author": "Aurotrone Foundation (https://aurotrone.org)",
+  "author": "Max Foundation (https://max.org)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aurotrone/aurotrone.git",
+    "url": "git+https://github.com/max/Max.git",
     "directory": "packages/gateway-protocol"
   },
   "files": [
@@ -101,7 +101,7 @@
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/normalization-core": "workspace:*",
+    "@max/normalization-core": "workspace:*",
     "esbuild": "0.28.2"
   },
   "engines": {
@@ -110,7 +110,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "aurotrone": {
+  "max": {
     "release": {
       "publishToNpm": true
     }

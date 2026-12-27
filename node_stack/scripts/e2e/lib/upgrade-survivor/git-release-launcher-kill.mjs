@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const marker = process.env.AUROTRONE_UPGRADE_SURVIVOR_LAUNCHER_KILL_MARKER;
+const marker = process.env.MAX_UPGRADE_SURVIVOR_LAUNCHER_KILL_MARKER;
 const rename = fs.renameSync;
 fs.renameSync = function renameSync(from, to) {
   rename.call(this, from, to);

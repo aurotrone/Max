@@ -98,7 +98,7 @@ export type DevicePairingApprovalOptions = {
     | "trusted-proxy"
     | "remote-ingress"
     | "ssh-verified"
-    | "aurotrone-id-node"
+    | "max-id-node"
   >;
   isApprovalCurrent?: (state: {
     pending: Readonly<DevicePairingPendingRequest>;

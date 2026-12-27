@@ -3,8 +3,8 @@ import {
   buildChannelConfigSchema,
   buildMultiAccountChannelSchema,
   ChannelBotLoopProtectionSchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema } from "max/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const ClickClackAccountConfigSchema = z

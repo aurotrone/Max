@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertAuthProfileAsync } from "max/plugin-sdk/provider-auth";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   executeGoogleResearch,
@@ -23,7 +23,7 @@ import {
 } from "../src/secrets/runtime.js";
 
 const live =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_RESEARCH_ACCEPTANCE === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_RESEARCH_ACCEPTANCE === "1";
 const profileId = "google:research-live";
 const terminal = new Set(["completed", "partial", "failed", "cancelled"]);
 afterEach(() => {
@@ -47,7 +47,7 @@ it.skipIf(!live)(
     }
     const root = path.resolve(".crabbox/runs/research-acceptance");
     await fs.mkdir(root, { recursive: true, mode: 0o700 });
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const agentDir = path.join(root, "state/agents/researcher/agent");
     await fs.mkdir(agentDir, { recursive: true });
     await upsertAuthProfileAsync({
@@ -59,7 +59,7 @@ it.skipIf(!live)(
         keyRef: { source: "env", provider: "default", id: keyName },
       },
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       auth: { profiles: { [profileId]: { provider: "google", mode: "api_key" } } },
     };
     activateSecretsRuntimeSnapshot(

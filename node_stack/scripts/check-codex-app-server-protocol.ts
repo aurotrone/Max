@@ -201,12 +201,12 @@ async function main(): Promise<void> {
   await generateCodexValidators({ check: true });
 
   console.log(
-    `Codex app-server generated protocol matches Aurotrone bridge assumptions: ${source.codexRepo}`,
+    `Codex app-server generated protocol matches Max bridge assumptions: ${source.codexRepo}`,
   );
 }
 
 async function checkMaintainedProtocolTypes(sourceRoot: string): Promise<void> {
-  const probePath = path.join(sourceRoot, "aurotrone-protocol-compatibility.ts");
+  const probePath = path.join(sourceRoot, "max-protocol-compatibility.ts");
   const protocolPath = path.resolve(process.cwd(), "extensions/codex/src/app-server/protocol.ts");
   const protocolImport = relativeTypeScriptImport(probePath, protocolPath);
   const generatedImport = (file: string) =>
@@ -379,7 +379,7 @@ const openAuroPluginReadResponse: CodexAppServerRequestResult<"plugin/read"> =
 declare const generatedDynamicToolCallParams: Omit<DynamicToolCallParams, "arguments">;
 const openAuroDynamicToolCallParams: Omit<CodexDynamicToolCallParams, "arguments"> =
   generatedDynamicToolCallParams;
-// Check the content items Aurotrone emits, not the opaque fallback used to read history.
+// Check the content items Max emits, not the opaque fallback used to read history.
 declare const openAuroDynamicToolCallResponse: Omit<CodexDynamicToolCallResponse, "contentItems"> & {
   contentItems: Array<Extract<CodexDynamicToolCallResponse["contentItems"][number], { type: string }>>;
 };
@@ -433,7 +433,7 @@ const openAuroThreadStartResponse: Omit<CodexThreadStartResponse, "thread"> =
 export {};
 `;
   await fs.writeFile(probePath, probe);
-  const probeConfigPath = path.join(sourceRoot, "aurotrone-protocol-compatibility.tsconfig.json");
+  const probeConfigPath = path.join(sourceRoot, "max-protocol-compatibility.tsconfig.json");
   await fs.writeFile(
     probeConfigPath,
     JSON.stringify({

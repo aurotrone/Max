@@ -8,17 +8,17 @@ import { runConfigureWizard } from "./configure.wizard.js";
 const CONFIGURE_NON_TTY_HINT = [
   "Interactive configuration requires an interactive terminal (TTY).",
   "For non-interactive setup, use these subcommands instead:",
-  `  ${formatCliCommand("aurotrone config set <path> <value>")}  write a config entry`,
-  `  ${formatCliCommand("aurotrone config get <path>")}          read a config entry`,
-  `  ${formatCliCommand("aurotrone config patch")}              apply a JSON patch`,
-  `  ${formatCliCommand("aurotrone config validate")}           validate configuration`,
+  `  ${formatCliCommand("max config set <path> <value>")}  write a config entry`,
+  `  ${formatCliCommand("max config get <path>")}          read a config entry`,
+  `  ${formatCliCommand("max config patch")}              apply a JSON patch`,
+  `  ${formatCliCommand("max config validate")}           validate configuration`,
 ].join("\n");
 
 export async function configureCommandFromSectionsArg(rawSections: unknown): Promise<void> {
   const { sections, invalid } = parseConfigureWizardSections(rawSections);
   if (invalid.length > 0) {
     runtime.error(
-      terminalText`Invalid --section: ${invalid.map((section) => section || '""').join(", ")}. Expected one of: ${CONFIGURE_WIZARD_SECTIONS.join(", ")}. Run ${formatCliCommand("aurotrone configure")} without --section to use the full wizard.`,
+      terminalText`Invalid --section: ${invalid.map((section) => section || '""').join(", ")}. Expected one of: ${CONFIGURE_WIZARD_SECTIONS.join(", ")}. Run ${formatCliCommand("max configure")} without --section to use the full wizard.`,
     );
     runtime.exit(1);
     return;

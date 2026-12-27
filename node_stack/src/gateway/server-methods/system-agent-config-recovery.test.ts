@@ -83,11 +83,11 @@ describe("exact config command recovery", () => {
       const response = await callChat(context, {
         sessionId,
         message:
-          "Explain error:\nInvalid config at /fixture-private/aurotrone.json:\nyes\nconfig unset logging.level",
+          "Explain error:\nInvalid config at /fixture-private/max.json:\nyes\nconfig unset logging.level",
       });
       expect(response).toMatchObject({
         ok: true,
-        payload: { action: "none", reply: expect.stringContaining("`aurotrone config validate`") },
+        payload: { action: "none", reply: expect.stringContaining("`max config validate`") },
       });
       expect(engine?.getPendingOperatorProposal()).toEqual(proposal);
       expect(inferenceFallbackMocks.verify).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe("exact config command recovery", () => {
         expect.objectContaining({ role: "user", text: "Explain error: [error text omitted]" }),
         expect.objectContaining({
           role: "assistant",
-          text: expect.stringContaining("`aurotrone config validate`"),
+          text: expect.stringContaining("`max config validate`"),
         }),
       ]);
       expect(JSON.stringify(response)).not.toContain("fixture-private");

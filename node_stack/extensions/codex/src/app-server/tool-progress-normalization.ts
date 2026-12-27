@@ -1,7 +1,7 @@
 import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   ToolProgressDetailMode,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import { isJsonObject, type JsonValue } from "./protocol.js";
 
 export function resolveCodexToolProgressDetailMode(

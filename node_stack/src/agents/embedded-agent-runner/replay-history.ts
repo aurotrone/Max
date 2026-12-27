@@ -1,5 +1,5 @@
-import { isOpenAIResponsesApi } from "@aurotrone/ai/transports";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { isOpenAIResponsesApi } from "@max/ai/transports";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import {
   sanitizeProviderReplayHistoryWithPluginAsync,
@@ -43,7 +43,7 @@ import {
 export { normalizeAssistantReplayContent } from "./replay-history-sanitization.js";
 
 type ProviderReplayHookParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   provider?: string;
@@ -95,7 +95,7 @@ export async function projectGenericReplayHistory(params: {
   provider?: string;
   modelApi?: string | null;
   policy: TranscriptPolicy;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   allowedToolNames?: Iterable<string>;
   preserveLatestAssistantThinking?: boolean;
   latestModelSwitchTimestamp: (

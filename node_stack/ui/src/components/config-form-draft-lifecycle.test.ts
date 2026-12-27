@@ -1,4 +1,4 @@
-import * as schemaValidation from "@aurotrone/normalization-core/json-schema";
+import * as schemaValidation from "@max/normalization-core/json-schema";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   connectionSchemaFixture,
@@ -45,7 +45,7 @@ describe("config form draft lifetimes", () => {
         ...overrides,
       });
     const validations = () => validate.mock.calls.filter(([entry]) => entry === schema).length;
-    const structuredDraft = () => container.querySelector("aurotrone-config-form-structured-draft");
+    const structuredDraft = () => container.querySelector("max-config-form-structured-draft");
     render();
     expect(validations()).toBe(1);
     expect(structuredDraft()).toBeNull();

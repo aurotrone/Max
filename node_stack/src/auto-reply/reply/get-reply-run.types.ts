@@ -1,9 +1,9 @@
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type { AutoFallbackPrimaryProbe } from "../../agents/agent-scope.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import type { PreparedCandidateModelProfile } from "../../agents/model-profile.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ExplicitSkillSelection } from "../../skills/types.js";
 import type { MsgContext, TemplateContext } from "../templating.js";
 import type { ElevatedLevel, ReasoningLevel, ThinkLevel, VerboseLevel } from "../thinking.js";
@@ -17,17 +17,17 @@ import type { PreparedReplyConversation } from "./prompt-session-context.js";
 import type { ReplySessionEntryHandle } from "./session-entry-handle.js";
 import type { TypingController } from "./typing.js";
 
-type AgentDefaults = NonNullable<AurotroneConfig["agents"]>["defaults"];
+type AgentDefaults = NonNullable<MaxConfig["agents"]>["defaults"];
 
 export type RunPreparedReplyParams = {
   ctx: MsgContext & { ReplyDeliveryTo?: string };
   sessionCtx: TemplateContext;
   conversation: PreparedReplyConversation;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir: string;
   agentCfg: AgentDefaults;
-  sessionCfg: AurotroneConfig["session"];
+  sessionCfg: MaxConfig["session"];
   commandAuthorized: boolean;
   command: ReturnType<typeof buildCommandContext>;
   commandSource?: string;

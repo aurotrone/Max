@@ -9,7 +9,7 @@ import { createScriptTestHarness } from "./test-helpers.js";
 const { createTempDir } = createScriptTestHarness();
 
 function collectFixture(files: Record<string, string> = {}) {
-  const repoRoot = createTempDir("aurotrone-test-skip-inventory-");
+  const repoRoot = createTempDir("max-test-skip-inventory-");
   const { write } = fixtureFiles(repoRoot);
   for (const [file, source] of Object.entries(files)) {
     write(file, source);
@@ -36,7 +36,7 @@ const fixture = 'describe.skip("not code", () => {})';
   "test/scripts/test-live.test.ts":
     '\nconst posixIt = process.platform === "win32" ? it.skip : it;\n',
   "extensions/provider/live.test.ts": `
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE = process.env.MAX_LIVE_TEST === "1";
 const describeLive = LIVE ? describe : describe.skip;
 describeLive("provider live", () => {});
 `,
@@ -49,7 +49,7 @@ describeControlUiE2e("control UI", () => {});
 it("renders a compact non-blocking text report", () => {
   const rendered = renderTestSkipInventoryReport(collectFixture(skipSources), { limit: 4 });
   for (const text of [
-    "Aurotrone test skip inventory",
+    "Max test skip inventory",
     "Findings: 14 in 4 file(s)",
     "platform-gate: 6",
     "- src/example.test.ts (11)",

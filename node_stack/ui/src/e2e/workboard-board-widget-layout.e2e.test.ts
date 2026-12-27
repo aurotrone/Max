@@ -191,7 +191,7 @@ suite.define(() => {
       await page.mouse.move(0, 0);
       const frame = await takeControlUiScreenshotFrame(
         page,
-        page.locator("aurotrone-app"),
+        page.locator("max-app"),
         [link, menu],
         { animations: "disabled" },
       );
@@ -223,11 +223,11 @@ suite.define(() => {
           canvasClear:
             document.querySelector(".board-session-surface__board")!.getBoundingClientRect().top >=
             menuBounds.bottom,
-          nativeFlag: Reflect.get(window, "__AUROTRONE_NATIVE_WEB_CHROME__") === true,
-          nativeStyle: Boolean(document.getElementById("aurotrone-native-macos-chrome")),
+          nativeFlag: Reflect.get(window, "__MAX_NATIVE_WEB_CHROME__") === true,
+          nativeStyle: Boolean(document.getElementById("max-native-macos-chrome")),
           classes: document.documentElement.className,
           inset: getComputedStyle(document.documentElement)
-            .getPropertyValue("--aurotrone-native-titlebar-height")
+            .getPropertyValue("--max-native-titlebar-height")
             .trim(),
         };
       });
@@ -247,7 +247,7 @@ suite.define(() => {
       await page.locator(".workboard").waitFor();
       if (mode.native) {
         expect(proof.classes.split(" ")).toEqual(
-          expect.arrayContaining(["aurotrone-native-macos", "aurotrone-native-web-chrome"]),
+          expect.arrayContaining(["max-native-macos", "max-native-web-chrome"]),
         );
         expect(proof.inset).toBe("40px");
         expect(proof.nativeFlag && proof.nativeStyle).toBe(true);

@@ -90,8 +90,8 @@ export async function writeConsolidatedPack(
       repoRoot,
       [
         "-c",
-        `alias.aurotrone-consolidate=${alias}`,
-        "aurotrone-consolidate",
+        `alias.max-consolidate=${alias}`,
+        "max-consolidate",
         staging,
         objects,
         index,

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -15,8 +15,8 @@ import type {
   LockedTranscriptMessageAppendOptions,
   SessionTranscriptWriteLockAccessorContext,
 } from "../config/sessions/session-accessor.types.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withSessionTranscriptWriteLock } from "./session-transcript-runtime.js";
 
 const message = (content: string) => ({ role: "assistant", content });
@@ -31,11 +31,11 @@ async function seed(env: NodeJS.ProcessEnv) {
   await captureRuntimeConfigAsyncReader()();
   const scope = { agentId: "main", sessionId: "locked", sessionKey: "agent:main:locked", env };
   await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
-  return { ...scope, storePath: openAurotroneAgentDatabase(scope).path };
+  return { ...scope, storePath: openMaxAgentDatabase(scope).path };
 }
 
 it("drains writes and seals a failed callback", async ({ signal }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = await seed(env);
     const entered = createDeferred();
     const release = createDeferred();
@@ -90,9 +90,9 @@ it("drains writes and seals a failed callback", async ({ signal }) => {
 });
 
 it("skips async preparation on replay and rejects a stale fresh preparation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = await seed(env);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     type Original = ReturnType<typeof message> & {
       idempotencyKey: string;
       custom?: { toJSON(): never };

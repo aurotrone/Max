@@ -1,11 +1,11 @@
 import {
   buildChannelInboundEventContext,
   runPreparedInboundReply,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+} from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { BuzzBus } from "./buzz-bus.js";
 import { BuzzDirectoryState } from "./directory-state.js";
@@ -19,8 +19,8 @@ import { setBuzzRuntime } from "./runtime.js";
 import type { ResolvedBuzzAccount } from "./types.js";
 
 const logInfo = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
+vi.mock("max/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({
@@ -57,7 +57,7 @@ function createAccount(
 ): ResolvedBuzzAccount {
   return {
     accountId: "default",
-    name: "Aurotrone",
+    name: "Max",
     enabled: true,
     configured: true,
     relayUrl: "ws://127.0.0.1:3000",
@@ -95,7 +95,7 @@ function createBus(): BuzzBus {
     publicKey: BOT_PUBLIC_KEY,
     directory: new BuzzDirectoryState({
       publicKey: BOT_PUBLIC_KEY,
-      fallbackProfileName: "Aurotrone",
+      fallbackProfileName: "Max",
       channelIds: [ROOM_ID],
     }),
     refreshDirectory: vi.fn(async () => {}),
@@ -159,7 +159,7 @@ function createHistoryParams(historyLimit = 2, roles = new Map<string, string>()
   setMembership(bus, [BOT_PUBLIC_KEY, SENDER_PUBLIC_KEY, OTHER_PUBLIC_KEY], roles);
   const params = {
     account: createAccount({ historyLimit }),
-    cfg: {} satisfies AurotroneConfig,
+    cfg: {} satisfies MaxConfig,
     bus,
     ...createLifecycle(),
     historyMap: new Map<string, HistoryEntry[]>(),
@@ -498,13 +498,13 @@ it.each([false, true])(
   async (requireMention) => {
     vi.mocked(runtime.channel.commands.shouldComputeCommandAuthorized).mockReturnValue(true);
     vi.mocked(runtime.channel.mentions.matchesMentionPatterns).mockReturnValue(true);
-    const diffText = `/status\n@@ -1 +1 @@\n-old\n+${"new".repeat(4_000)}\n+const owner = '@Aurotrone';`;
+    const diffText = `/status\n@@ -1 +1 @@\n-old\n+${"new".repeat(4_000)}\n+const owner = '@Max';`;
     await receive(
       {
         kind: BUZZ_DIFF_MESSAGE_KIND,
         text: diffText,
         diff: {
-          repoUrl: "https://github.com/aurotrone/aurotrone",
+          repoUrl: "https://github.com/max/Max",
           commitSha: "abcdef1",
           description: `line one\n${"x".repeat(1_100)}`,
           truncated: true,
@@ -528,7 +528,7 @@ it.each([false, true])(
     });
     const bodyForAgent = context.BodyForAgent ?? "";
     expect(bodyForAgent).toContain("[Buzz structured diff]");
-    expect(bodyForAgent).toContain("Repository: https://github.com/aurotrone/aurotrone");
+    expect(bodyForAgent).toContain("Repository: https://github.com/max/Max");
     expect(bodyForAgent).toContain("Description: line one ");
     expect(bodyForAgent).toContain("Truncated: yes");
     expect(bodyForAgent).toContain("Unified diff:\n/status\n@@ -1 +1 @@\n-old\n+new");

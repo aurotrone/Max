@@ -18,19 +18,19 @@ describe("measureCliCommandStartup", () => {
     await expect(
       measureCliCommandStartup("config-ready", async () => "ready", {
         env: {
-          AUROTRONE_DIAGNOSTICS: "timeline",
+          MAX_DIAGNOSTICS: "timeline",
         },
       }),
     ).resolves.toBe("ready");
   });
 
   it("records the command startup stage without changing the result", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "aurotrone-cli-command-startup-"));
+    const dir = await mkdtemp(join(tmpdir(), "max-cli-command-startup-"));
     tempDirs.push(dir);
     const path = join(dir, "timeline.jsonl");
     const env = {
-      AUROTRONE_DIAGNOSTICS: "timeline",
-      AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: path,
+      MAX_DIAGNOSTICS: "timeline",
+      MAX_DIAGNOSTICS_TIMELINE_PATH: path,
     } as NodeJS.ProcessEnv;
 
     await expect(

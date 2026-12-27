@@ -1,20 +1,20 @@
 # Team Reports
 
-Official external Aurotrone plugin for daily, weekly, and monthly GitHub activity reports
+Official external Max plugin for daily, weekly, and monthly GitHub activity reports
 with optional Discord discussion, model-written summaries, and a **Reports**
-tab in the Control UI. Installed on demand (`aurotrone plugins install @aurotrone/team-reports`);
+tab in the Control UI. Installed on demand (`max plugins install @max/team-reports`);
 source checkouts load it from `extensions/team-reports`. Disabled by default.
 
 Configure `plugins.entries.team-reports.config` with a GitHub token or
 SecretRef, at least one organization, and team or inline identity entries.
 Configuration changes automatically reload the running plugin. Use
-`aurotrone plugins reload team-reports` after editing plugin code or if the
+`max plugins reload team-reports` after editing plugin code or if the
 plugin remains unavailable after fixing its configuration.
 
 ```sh
-aurotrone team-reports status --json
-aurotrone team-reports generate --intraday
-aurotrone team-reports list --json
+max team-reports status --json
+max team-reports generate --intraday
+max team-reports list --json
 ```
 
 Reports use UTC windows, remain in the plugin-owned database, and are
@@ -44,11 +44,11 @@ Model summary calls are optional; set `summaries.enabled: false` for text withou
 Failed activity collection preserves the previous daily report, per-person
 counts, and overlapping weekly/monthly reports during that generation. If no
 report exists yet, those periods stay unpublished. Inspect the failed
-run's source warnings with `aurotrone team-reports status --json`, then regenerate
+run's source warnings with `max team-reports status --json`, then regenerate
 the affected day after access or connectivity recovers. Later healthy runs use
 accepted historical reports under the usual partial-coverage policy.
 
-See the [Team Reports guide](https://docs.aurotrone.ai/plugins/team-reports)
+See the [Team Reports guide](https://docs.max.ai/plugins/team-reports)
 for setup, configuration, attribution rules, exports, and troubleshooting.
 
 ## Fixture benchmark

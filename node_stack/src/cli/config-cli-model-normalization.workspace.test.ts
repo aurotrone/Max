@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestModelDefinition } from "../commands/test-runtime-config-helpers.js";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDefaultPluginExtensionsDir } from "../plugins/install-paths.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -26,8 +26,8 @@ function writeProviderPlugin(root: string, prefix: string) {
     mode: 0o644,
   });
   const files = {
-    "package.json": { name: id, aurotrone: { extensions: ["./index.js"] } },
-    "aurotrone.plugin.json": {
+    "package.json": { name: id, max: { extensions: ["./index.js"] } },
+    "max.plugin.json": {
       id,
       providers: ["custom"],
       configSchema: { type: "object" },
@@ -47,13 +47,13 @@ it("preserves global provider policies across workspace changes without executin
   const next = path.join(home, "next");
   const env = {
     HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, "state"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(home, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   writeProviderPlugin(path.join(resolveDefaultPluginExtensionsDir(env), "normalizer"), "global");
-  writeProviderPlugin(path.join(previous, ".aurotrone/extensions/normalizer"), "old");
-  writeProviderPlugin(path.join(next, ".aurotrone/extensions/normalizer"), "new");
-  const baseConfig: AurotroneConfig = {
+  writeProviderPlugin(path.join(previous, ".max/extensions/normalizer"), "old");
+  writeProviderPlugin(path.join(next, ".max/extensions/normalizer"), "new");
+  const baseConfig: MaxConfig = {
     agents: {
       entries: {
         main: { workspace: path.join(home, "main") },

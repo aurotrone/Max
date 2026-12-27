@@ -37,11 +37,11 @@ describe("Tool Search structured config migration", () => {
         {
           path: "tools.toolSearch.mode",
           message:
-            'Tool Search code mode (tool_search_code) is retired; use structured Tool Search. Run "aurotrone doctor --fix".',
+            'Tool Search code mode (tool_search_code) is retired; use structured Tool Search. Run "max doctor --fix".',
         },
         {
           path: "tools.toolSearch.codeTimeoutMs",
-          message: 'tools.toolSearch.codeTimeoutMs is retired. Run "aurotrone doctor --fix".',
+          message: 'tools.toolSearch.codeTimeoutMs is retired. Run "max doctor --fix".',
         },
       ]);
     }

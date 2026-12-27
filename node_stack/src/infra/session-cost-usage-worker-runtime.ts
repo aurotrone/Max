@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   collectErrorGraphCandidates,
   toErrorObject,
-} from "@aurotrone/normalization-core/error-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+} from "@max/normalization-core/error-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import {
@@ -27,17 +27,17 @@ import {
 import { listDurableSqliteTargetPathsForSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { MAX_PLUGIN_STORE_KEY_BYTES } from "../plugin-state/plugin-store-validation.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import {
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import { getDatabaseEngineInput } from "./database-engine/context.js";
 import { ignoreMissingPath } from "./errno.js";
 import { boundedJsonUtf16Length } from "./json-utf8-bytes.js";
@@ -70,9 +70,9 @@ const logger = createSubsystemLogger("usage-cost-cache");
 export type PreparedUsageCostWorker = {
   reportSignal?: AbortSignal;
   location: UsageCostWorkerLocation;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir: string;
-  databases: Array<AurotroneAgentDatabaseOptions & { agentId: string; path: string }>;
+  databases: Array<MaxAgentDatabaseOptions & { agentId: string; path: string }>;
   stores: UsageCostWorkerInput["stores"];
   archiveStorePaths: string[];
   sessionActor?: SessionActorStorageBinding;
@@ -87,7 +87,7 @@ export function resolveUsageCostSignal(report?: AbortSignal): AbortSignal | unde
 export function prepareUsageCostWorker(params: {
   reportSignal?: AbortSignal;
   agentId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   databasePath?: string;
   storePath?: string;
@@ -114,7 +114,7 @@ export function prepareUsageCostWorker(params: {
   }
   if (memory) {
     const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
-    env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+    env.MAX_STATE_DIR = resolveStateDir(env);
     return {
       location: {
         agentId: memory.agentId,
@@ -134,7 +134,7 @@ export function prepareUsageCostWorker(params: {
   }
   const agentId = normalizeAgentId(params.agentId);
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const storePath = resolveSessionStorePathForScope(
     {
       agentId,
@@ -145,13 +145,13 @@ export function prepareUsageCostWorker(params: {
     },
     params.config,
   );
-  const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env, path: params.databasePath });
+  const databasePath = resolveMaxAgentSqlitePath({ agentId, env, path: params.databasePath });
   const databases = new Map<
     string,
-    AurotroneAgentDatabaseOptions & { agentId: string; path: string }
+    MaxAgentDatabaseOptions & { agentId: string; path: string }
   >();
-  const add = (options: AurotroneAgentDatabaseOptions & { agentId: string }) => {
-    const prepared = { ...options, env, path: resolveAurotroneAgentSqlitePath(options) };
+  const add = (options: MaxAgentDatabaseOptions & { agentId: string }) => {
+    const prepared = { ...options, env, path: resolveMaxAgentSqlitePath(options) };
     databases.set(JSON.stringify([prepared.agentId, prepared.path]), prepared);
   };
   add({ agentId, path: databasePath, env });
@@ -178,7 +178,7 @@ export function prepareUsageCostWorker(params: {
     }
     seen.add(key);
     const options = toDatabaseOptions(resolveSqliteReadScope({ ...target, env }));
-    const database = { agentId: options.agentId, path: resolveAurotroneAgentSqlitePath(options) };
+    const database = { agentId: options.agentId, path: resolveMaxAgentSqlitePath(options) };
     add(options);
     stores.set(key, { agentId: target.agentId, storePath: target.storePath, database });
     stores.set(JSON.stringify([target.agentId, database.path]), {
@@ -192,7 +192,7 @@ export function prepareUsageCostWorker(params: {
       agentId,
       databasePath,
       storePath,
-      env: { ...env, AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR },
+      env: { ...env, MAX_STATE_DIR: env.MAX_STATE_DIR },
     },
     config: params.config,
     agentDir: params.agentDir ?? resolveAgentDir(params.config ?? {}, agentId),
@@ -220,9 +220,9 @@ function restoreWorkerFailure(error: unknown, hostErrors: Set<Error>): unknown {
       const failure = current.failure;
       const remote = new Error(failure.message);
       if (failure.error) {
-        retainAurotroneStateWorkerErrorPayload(remote, failure.error);
+        retainMaxStateWorkerErrorPayload(remote, failure.error);
       }
-      const restored = hydrateAurotroneStateWorkerError(remote, { includeOrdinary: true });
+      const restored = hydrateMaxStateWorkerError(remote, { includeOrdinary: true });
       result =
         current === error
           ? restored

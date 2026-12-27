@@ -5,13 +5,13 @@ export type {
   ChannelOutboundAdapter,
   ChannelPlugin,
   HistoryEntry,
-  AurotroneConfig,
-  AurotronePluginApi,
+  MaxConfig,
+  MaxPluginApi,
   OutboundIdentity,
   PluginRuntime,
   ReplyPayload,
-} from "aurotrone/plugin-sdk/core";
-export type { AurotroneConfig as AurotroneConfig } from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
+export type { MaxConfig as MaxConfig } from "max/plugin-sdk/core";
 export type RuntimeEnv = {
   log: (...args: unknown[]) => void;
   error: (...args: unknown[]) => void;
@@ -20,6 +20,6 @@ export type RuntimeEnv = {
 export {
   evaluateSupplementalContextVisibility,
   resolveChannelContextVisibilityMode,
-} from "aurotrone/plugin-sdk/context-visibility-runtime";
-export { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/context-visibility-runtime";
+export { normalizeAgentId } from "max/plugin-sdk/routing";
 export { setFeishuRuntime } from "./src/runtime.js";

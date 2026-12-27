@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord as readRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isHeartbeatUserMessage } from "../auto-reply/heartbeat-filter.js";
 import { HEARTBEAT_PROMPT } from "../auto-reply/heartbeat.js";
 import type { PendingTurnBoundary } from "../config/sessions/session-history-types.js";
@@ -16,7 +16,7 @@ import { readSessionTranscriptRunId } from "../sessions/transcript-events.js";
 import { buildRunUserTurnIdempotencyKey } from "../sessions/user-turn-transcript.metadata.js";
 import { projectAssistantDisplayContent } from "../shared/assistant-display-content.js";
 import { extractAssistantPhaseText } from "../shared/chat-message-content.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { extractChatHistoryBlockText } from "./chat-display-projection.canvas.js";
 import {
   asRoleContentMessage,
@@ -79,7 +79,7 @@ export function createSubagentCoordinationHistoryProjection(
       if (!record) {
         return message;
       }
-      const metadata = readRecord(record["__aurotrone"]);
+      const metadata = readRecord(record["__max"]);
       if (isSubagentCoordinationHistoryInput(record, resolver?.isSubagentSession)) {
         const inputKey = record.idempotencyKey ?? metadata?.idempotencyKey;
         if (typeof inputKey === "string" && !metadata?.steerTargetRunId) {
@@ -99,7 +99,7 @@ export function createSubagentCoordinationHistoryProjection(
         }
         return projectCompletionReportInput(record, projectedHistoryTurnBoundary(record));
       }
-      if (record.display === false || isAurotroneDeliveryMirrorAssistantMessage(record)) {
+      if (record.display === false || isMaxDeliveryMirrorAssistantMessage(record)) {
         return message;
       }
       if (
@@ -125,7 +125,7 @@ export function createSubagentCoordinationHistoryProjection(
 function readTtsSupplementMarker(
   message: Record<string, unknown>,
 ): TtsSupplementMarker | undefined {
-  const marker = readRecord(message.aurotroneTtsSupplement);
+  const marker = readRecord(message.maxTtsSupplement);
   if (!marker) {
     return undefined;
   }
@@ -250,7 +250,7 @@ export function mergeTtsSupplementMessages(
 }
 
 function readChatHistoryRecordTimestampMs(message: unknown): number | undefined {
-  const meta = readRecord(readRecord(message)?.["__aurotrone"]);
+  const meta = readRecord(readRecord(message)?.["__max"]);
   return asFiniteNumber(meta?.recordTimestampMs) ?? asFiniteNumber(readRecord(message)?.timestamp);
 }
 
@@ -325,7 +325,7 @@ export function projectPluginSteeringMessage(message: Record<string, unknown>) {
   if (!pluginId) {
     return message;
   }
-  const metadata = readRecord(message["__aurotrone"]);
+  const metadata = readRecord(message["__max"]);
   const steering = readRecord(metadata?.pluginSteering);
   const displayText = typeof steering?.displayText === "string" ? steering.displayText : undefined;
   return {
@@ -334,7 +334,7 @@ export function projectPluginSteeringMessage(message: Record<string, unknown>) {
     ...(displayText === undefined
       ? {}
       : { content: [{ type: "text", text: displayText }], text: displayText }),
-    __aurotrone: {
+    __max: {
       ...metadata,
       pluginSteering: {
         pluginId,
@@ -372,9 +372,9 @@ function canCarryProjectedTurnBoundary(message: RoleContentMessage | null): bool
   return Boolean(message && message.role !== "system" && message.role !== "custom");
 }
 
-function aurotroneAssistantModel(message: Record<string, unknown>): string | undefined {
+function maxAssistantModel(message: Record<string, unknown>): string | undefined {
   return message.role === "assistant" &&
-    message.provider === "aurotrone" &&
+    message.provider === "max" &&
     typeof message.model === "string"
     ? message.model
     : undefined;
@@ -393,20 +393,20 @@ function isDuplicateAssistantDelivery(
     return false;
   }
   const acpInjection =
-    aurotroneAssistantModel(previousVisible) === "acp-runtime" &&
-    aurotroneAssistantModel(current) === "gateway-injected";
+    maxAssistantModel(previousVisible) === "acp-runtime" &&
+    maxAssistantModel(current) === "gateway-injected";
   if (!acpInjection) {
-    const deliveryMirror = readRecord(current.aurotroneDeliveryMirror);
+    const deliveryMirror = readRecord(current.maxDeliveryMirror);
     if (
-      !isAurotroneDeliveryMirrorAssistantMessage(current) ||
+      !isMaxDeliveryMirrorAssistantMessage(current) ||
       deliveryMirror?.kind !== "channel-final" ||
       asRoleContentMessage(previousVisible)?.role !== "assistant" ||
-      isAurotroneDeliveryMirrorAssistantMessage(previousVisible) ||
+      isMaxDeliveryMirrorAssistantMessage(previousVisible) ||
       isProjectedForwardedMessage(previousVisible)
     ) {
       return false;
     }
-    const previousMeta = readRecord(previousVisible["__aurotrone"]);
+    const previousMeta = readRecord(previousVisible["__max"]);
     if (typeof deliveryMirror.sourceAssistantMessageId === "string") {
       if (
         !deliveryMirror.sourceAssistantMessageId ||
@@ -488,7 +488,7 @@ export function filterVisibleProjectedHistoryMessages(
       pendingTurnBoundary = projectedHistoryTurnBoundary(current) || pendingTurnBoundary;
       continue;
     }
-    const mirrorSourceId = readRecord(current.aurotroneDeliveryMirror)?.sourceAssistantMessageId;
+    const mirrorSourceId = readRecord(current.maxDeliveryMirror)?.sourceAssistantMessageId;
     const source =
       typeof mirrorSourceId === "string" ? assistantSources.get(mirrorSourceId) : messages[i - 1];
     if (isDuplicateAssistantDelivery(current, source)) {
@@ -509,7 +509,7 @@ export function filterVisibleProjectedHistoryMessages(
     } else {
       visible.push(current);
     }
-    const sourceId = readRecord(current["__aurotrone"])?.id;
+    const sourceId = readRecord(current["__max"])?.id;
     if (currentRoleContent?.role === "assistant" && typeof sourceId === "string") {
       assistantSources.set(sourceId, current);
     }
@@ -615,7 +615,7 @@ export function projectForwardedMessages(
       ...message,
       role: "assistant",
       ...(cronRun
-        ? { __aurotrone: { ...readRecord(message["__aurotrone"]), turnBoundary: true } }
+        ? { __max: { ...readRecord(message["__max"]), turnBoundary: true } }
         : {}),
       senderLabel:
         senderSession?.label || senderSession?.agentId

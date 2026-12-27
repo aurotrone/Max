@@ -1,7 +1,7 @@
 ---
-summary: "Use Vydra image, video, and speech in Aurotrone"
+summary: "Use Vydra image, video, and speech in Max"
 read_when:
-  - You want Vydra media generation in Aurotrone
+  - You want Vydra media generation in Max
   - You need Vydra API key setup guidance
 title: "Vydra"
 ---
@@ -12,12 +12,12 @@ The official Vydra plugin adds:
 - Video generation via `vydra/veo3` (text-to-video) and `vydra/kling` (motion control)
 - Speech synthesis via Vydra's ElevenLabs-backed TTS route
 
-Aurotrone uses the same `VYDRA_API_KEY` for all three capabilities.
+Max uses the same `VYDRA_API_KEY` for all three capabilities.
 
 | Property        | Value                                                                     |
 | --------------- | ------------------------------------------------------------------------- |
 | Provider id     | `vydra`                                                                   |
-| Plugin          | `@aurotrone/vydra-provider`                                                |
+| Plugin          | `@max/vydra-provider`                                                |
 | Auth env var    | `VYDRA_API_KEY`                                                           |
 | Onboarding flag | `--auth-choice vydra-api-key`                                             |
 | Direct CLI flag | `--vydra-api-key <key>`                                                   |
@@ -33,7 +33,7 @@ Use `https://www.vydra.ai/api/v1` as the base URL. Vydra's apex host (`https://v
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/vydra-provider
+    max plugins install @max/vydra-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -42,7 +42,7 @@ Use `https://www.vydra.ai/api/v1` as the base URL. Vydra's apex host (`https://v
   </Step>
   <Step title="Run interactive onboarding">
     ```bash
-    aurotrone onboard --auth-choice vydra-api-key
+    max onboard --auth-choice vydra-api-key
     ```
 
     Or set the env var directly:
@@ -127,8 +127,8 @@ Use `https://www.vydra.ai/api/v1` as the base URL. Vydra's apex host (`https://v
     Provider-specific live coverage:
 
     ```bash
-    AUROTRONE_LIVE_TEST=1 \
-    AUROTRONE_LIVE_VYDRA_VIDEO=1 \
+    MAX_LIVE_TEST=1 \
+    MAX_LIVE_VYDRA_VIDEO=1 \
     pnpm test:live -- extensions/vydra/vydra.live.test.ts
     ```
 
@@ -140,8 +140,8 @@ Use `https://www.vydra.ai/api/v1` as the base URL. Vydra's apex host (`https://v
     The Kling test uses public sample media by default. To use your own fixtures, supply distinct HTTPS URLs that Vydra can fetch. The motion video must be 30 seconds or shorter. [Default sample inputs](https://fal.ai/models/fal-ai/kling-video/v3/standard/motion-control/api)
 
     ```bash
-    export AUROTRONE_LIVE_VYDRA_KLING_IMAGE_URL="https://example.com/character.png"
-    export AUROTRONE_LIVE_VYDRA_KLING_VIDEO_URL="https://example.com/motion.mp4"
+    export MAX_LIVE_VYDRA_KLING_IMAGE_URL="https://example.com/character.png"
+    export MAX_LIVE_VYDRA_KLING_VIDEO_URL="https://example.com/motion.mp4"
     ```
 
   </Accordion>

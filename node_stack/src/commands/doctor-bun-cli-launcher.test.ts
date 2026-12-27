@@ -23,10 +23,10 @@ vi.mock("../../scripts/lib/bun-cli-launcher.mjs", async (importOriginal) => ({
 const fixtureRoot = path.resolve("/fixture");
 const ownerInstall = path.join(fixtureRoot, "owner");
 const globalProject = path.join(ownerInstall, "install", "global");
-const root = path.join(globalProject, "node_modules", "aurotrone");
+const root = path.join(globalProject, "node_modules", "max");
 const bunPath = path.join(fixtureRoot, "runtime", "bun");
 const binDir = path.join(fixtureRoot, "custom-bin");
-const launcherPath = path.join(binDir, "aurotrone");
+const launcherPath = path.join(binDir, "max");
 const fileStat = fs.statSync(new URL(import.meta.url));
 
 function stubRuntime(bun = true, platform: NodeJS.Platform = "linux", executable = bunPath) {
@@ -55,7 +55,7 @@ describe("Bun-only Doctor CLI launcher repair", () => {
     vi.stubEnv("BUN_INSTALL", path.join(fixtureRoot, "unrelated-bun"));
     vi.stubEnv("BUN_INSTALL_GLOBAL_DIR", path.join(fixtureRoot, "unrelated-global"));
     vi.stubEnv("BUN_INSTALL_BIN", binDir);
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
     vi.spyOn(fs, "accessSync").mockImplementation(() => {
       throw Object.assign(new Error("missing"), { code: "ENOENT" });
     });
@@ -97,7 +97,7 @@ describe("Bun-only Doctor CLI launcher repair", () => {
         }),
       });
       expect(prompt.confirmAutoFix).toHaveBeenCalledExactlyOnceWith({
-        message: "Repair the aurotrone command for this Bun installation?",
+        message: "Repair the max command for this Bun installation?",
         initialValue: false,
       });
       expect(installBunCliLauncher).toHaveBeenCalledExactlyOnceWith({
@@ -145,7 +145,7 @@ describe("Bun-only Doctor CLI launcher repair", () => {
         "install",
         "global",
         "node_modules",
-        "aurotrone",
+        "max",
       );
       stubRuntime(
         true,
@@ -163,7 +163,7 @@ describe("Bun-only Doctor CLI launcher repair", () => {
         ),
         "Bun CLI launcher",
       );
-      expect(vi.mocked(note).mock.calls.at(-1)?.[0]).toContain("aurotrone.mjs");
+      expect(vi.mocked(note).mock.calls.at(-1)?.[0]).toContain("max.mjs");
       expect(vi.mocked(note).mock.calls.at(-1)?.[0]).toContain("instead");
       expect(prompt.confirmAutoFix).not.toHaveBeenCalled();
       expect(installBunCliLauncher).not.toHaveBeenCalled();
@@ -187,13 +187,13 @@ describe("Bun-only Doctor CLI launcher repair", () => {
     } else if (kind === "persistent Node") {
       vi.mocked(fs.accessSync).mockReturnValue(undefined);
     } else if (kind === "update") {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     } else if (kind === "current" || kind === "conflict") {
       vi.mocked(inspectBunCliLauncher).mockReturnValue({ path: launcherPath, state: kind });
     }
     const prompt = prompter();
     await noteBunCliLauncherIssues({
-      root: kind === "source checkout" ? path.join(fixtureRoot, "source", "aurotrone") : root,
+      root: kind === "source checkout" ? path.join(fixtureRoot, "source", "max") : root,
       prompter: prompt,
     });
     if (kind !== "current" && kind !== "conflict") {

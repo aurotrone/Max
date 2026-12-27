@@ -13,12 +13,12 @@ import {
 import { createAgentDatabaseDeletionClassifier } from "../state/agent-deletion-discovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import type { AgentDeletionJournalDisposition } from "../state/agent-deletion-journal.types.js";
-import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
-import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { resolveMaxAgentDatabaseDiscoveryPaths } from "../state/max-agent-db-discovery-paths.js";
+import { unregisterMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isPersistentAurotroneAgentDatabasePath,
-} from "../state/aurotrone-agent-db.paths.js";
+  createMaxAgentDatabasePathMatcher,
+  isPersistentMaxAgentDatabasePath,
+} from "../state/max-agent-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { hasErrnoCode } from "./errno.js";
 import { isPathInside } from "./path-guards.js";
@@ -164,7 +164,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
       const agentDir = path.dirname(sessionsDir);
       const databaseDir = path.join(agentDir, "agent");
       const agentId = normalizeAgentId(path.basename(agentDir));
-      for (const pathname of resolveAurotroneAgentDatabaseDiscoveryPaths({
+      for (const pathname of resolveMaxAgentDatabaseDiscoveryPaths({
         agentDir: databaseDir,
         agentId,
         env: params.env,
@@ -186,7 +186,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
       );
     }
   }
-  const configuredPathMatcher = createAurotroneAgentDatabasePathMatcher();
+  const configuredPathMatcher = createMaxAgentDatabasePathMatcher();
   const targets: AgentDatabaseMigrationTarget[] = [];
   const pendingDeletionTargets: AgentDatabaseMigrationTarget[] = [];
   const retainedTargets: AgentDatabaseMigrationTarget[] = [];
@@ -194,7 +194,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
   const seenTargets = new Set<string>();
   for (const candidate of candidates) {
     const pathname = candidate.path;
-    if (!isPersistentAurotroneAgentDatabasePath(pathname, params.env)) {
+    if (!isPersistentMaxAgentDatabasePath(pathname, params.env)) {
       discard(
         candidate,
         `Removed archived or transient agent database registry entry ${pathname}.`,
@@ -272,7 +272,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
           );
         warnings.push(
           retirable
-            ? `Skipped missing registered agent database ${pathname}. If agent "${sanitizeForLog(candidate.agentId)}" is retired, run ${formatCliCommand(`aurotrone agents delete ${candidate.agentId}`, params.env)} to remove its registration.`
+            ? `Skipped missing registered agent database ${pathname}. If agent "${sanitizeForLog(candidate.agentId)}" is retired, run ${formatCliCommand(`max agents delete ${candidate.agentId}`, params.env)} to remove its registration.`
             : `Skipped missing registered agent database ${pathname}.`,
         );
       }
@@ -312,7 +312,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
           deletion.manualTemplateRemoval
         ) {
           warnings.push(
-            `Held agent ${sanitizeForLog(typeof deletion === "string" ? candidate.agentId : deletion.agentId)} database ${sanitizeForLog(pathname)} (${typeof deletion === "string" ? (deletion === "held" ? "deletion journal reconstructed" : "deletion journal unavailable") : "retained-by-deletion"}); run ${formatCliCommand("aurotrone doctor --fix", params.env)} to inspect restoration.`,
+            `Held agent ${sanitizeForLog(typeof deletion === "string" ? candidate.agentId : deletion.agentId)} database ${sanitizeForLog(pathname)} (${typeof deletion === "string" ? (deletion === "held" ? "deletion journal reconstructed" : "deletion journal unavailable") : "retained-by-deletion"}); run ${formatCliCommand("max doctor --fix", params.env)} to inspect restoration.`,
           );
         }
       }
@@ -323,7 +323,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
   }
   if (unverifiedTargets.length > 0) {
     warnings.push(
-      `Agent deletion journal ${deletionJournal.status === "unavailable" ? "missing" : "reconstructed"}; ${unverifiedTargets.length} store${unverifiedTargets.length === 1 ? "" : "s"} held back. Run ${formatCliCommand("aurotrone doctor --fix", params.env)} to record recovery, then restore or delete each held agent explicitly.`,
+      `Agent deletion journal ${deletionJournal.status === "unavailable" ? "missing" : "reconstructed"}; ${unverifiedTargets.length} store${unverifiedTargets.length === 1 ? "" : "s"} held back. Run ${formatCliCommand("max doctor --fix", params.env)} to record recovery, then restore or delete each held agent explicitly.`,
     );
   }
   const admitted = (list: AgentDatabaseMigrationTarget[]) =>
@@ -400,7 +400,7 @@ export function resolveAgentDatabaseMigrationTargets(params: {
     deletionJournal,
   });
   for (const removed of discovery.registryRemovals) {
-    unregisterAurotroneAgentDatabase({ ...removed, env: params.env });
+    unregisterMaxAgentDatabase({ ...removed, env: params.env });
     if (removed.change) {
       params.changes.push(removed.change);
     }

@@ -81,7 +81,7 @@ it.each([
   [undefined, undefined, 5],
 ] as const)("resolves limit: config=%j count=%s expected=%i", async (config, count, limit) => {
   respond({ web: [] });
-  await createTool(config).execute({ query: "aurotrone docs", count });
+  await createTool(config).execute({ query: "max docs", count });
   const body = vi.mocked(globalThis.fetch).mock.calls[0]?.[1]?.body;
   assert(typeof body === "string", "Expected JSON request body");
   expect(JSON.parse(body).limit).toBe(limit);
@@ -92,7 +92,7 @@ it("cancels a slow Firecrawl search at the configured deadline", async () => {
   const tool = createTool({ timeoutSeconds: 1 });
   vi.useFakeTimers();
   try {
-    const pending = expect(tool.execute({ query: "aurotrone docs" })).rejects.toThrow(
+    const pending = expect(tool.execute({ query: "max docs" })).rejects.toThrow(
       /timed out|TimeoutError|aborted/i,
     );
     await vi.advanceTimersByTimeAsync(1_000);

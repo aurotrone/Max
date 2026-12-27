@@ -18,9 +18,9 @@ const EXPECTED_OPEN_HANDLE_CAP = 64;
 setupGatewaySessionsHandlerTestHarness();
 
 test("sessions.list retains stored titles and transcript previews beyond the database handle cap", async () => {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for gateway session tests");
+    throw new Error("MAX_STATE_DIR is required for gateway session tests");
   }
   const agentIds = Array.from(
     { length: EXPECTED_OPEN_HANDLE_CAP + 1 },

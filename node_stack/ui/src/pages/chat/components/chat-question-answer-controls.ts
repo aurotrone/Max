@@ -1,4 +1,4 @@
-import type { Question } from "@aurotrone/gateway-protocol";
+import type { Question } from "@max/gateway-protocol";
 import type { QuestionDraft } from "../../../app/question-prompt.ts";
 
 export function questionDraftValues(

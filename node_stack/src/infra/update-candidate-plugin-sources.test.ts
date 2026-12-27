@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runCommandBuffered } from "../process/exec.js";
 import { resolveUpdateCandidatePluginPath } from "./update-candidate-paths.js";
 import { completeUpdateCandidatePluginRehearsal } from "./update-candidate-plugin-repair.js";
@@ -49,15 +49,15 @@ async function fixture(
   const stageRoot = path.join(root, "stage");
   const candidateRoot =
     layout === "stage"
-      ? path.join(stageRoot, "node_modules", "aurotrone")
+      ? path.join(stageRoot, "node_modules", "max")
       : path.join(root, "candidate");
   const plugin = path.join(root, "plugins", "demo");
   const shared = path.join(root, "plugins", "shared");
   const siblingImport = 'import value from "../shared/value.js"; console.log(value);';
-  await write(path.join(candidateRoot, "package.json"), '{"name":"aurotrone"}');
+  await write(path.join(candidateRoot, "package.json"), '{"name":"max"}');
   await writeTree(plugin, {
-    "package.json": '{"name":"demo","type":"module","aurotrone":{"extensions":["./index.mjs"]}}',
-    "aurotrone.plugin.json": {
+    "package.json": '{"name":"demo","type":"module","max":{"extensions":["./index.mjs"]}}',
+    "max.plugin.json": {
       id: "demo",
       configSchema: { type: "object", properties: {} },
       ...(surface === "doctor" ? { doctorContract: { configRepair: true } } : {}),
@@ -82,7 +82,7 @@ async function fixture(
     locator = path.join(stateDir, "selected-demo");
     await fs.symlink(copiedPlugin, locator, "junction");
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins:
       locatorKind === "install-record"
         ? { installs: { demo: { source: "path", sourcePath: locator, installPath: locator } } }
@@ -155,7 +155,7 @@ it("repairs a package with normalized data without overwriting retained bytes", 
   const manifest = {
     name: "demo",
     type: "module",
-    aurotrone: { extensions: ["./index.mjs"] },
+    max: { extensions: ["./index.mjs"] },
     dependencies: { vendor: "1.0.0" },
   };
   await write(path.join(f.plugin, "package.json"), manifest);
@@ -247,8 +247,8 @@ it("preserves staged bundled aliases while completing an external plugin", async
   const bundled = path.join(f.candidateRoot, "dist", "extensions", "staged");
   const stagedBytes = 'export default { id: "staged", register() {} };';
   await writeTree(bundled, {
-    "package.json": { name: "staged", aurotrone: { extensions: ["./index.mjs"] } },
-    "aurotrone.plugin.json": { id: "staged", configSchema: { type: "object", properties: {} } },
+    "package.json": { name: "staged", max: { extensions: ["./index.mjs"] } },
+    "max.plugin.json": { id: "staged", configSchema: { type: "object", properties: {} } },
     "index.mjs": stagedBytes,
   });
   f.config.plugins!.load!.paths!.push(bundled);
@@ -263,9 +263,9 @@ it("preserves staged bundled aliases while completing an external plugin", async
 it.each(["lint", "incomplete rehearsal"])("does not acquire source files for %s", async (kind) => {
   const f = await fixture();
   if (kind === "lint") {
-    f.env.AUROTRONE_UPDATE_IN_PROGRESS = "0";
+    f.env.MAX_UPDATE_IN_PROGRESS = "0";
   } else {
-    delete f.env.AUROTRONE_SKIP_CHANNELS;
+    delete f.env.MAX_SKIP_CHANNELS;
   }
   expect((await f.repair()).copiedFiles).toBe(0);
   await expectMissing(f.copiedShared);
@@ -273,7 +273,7 @@ it.each(["lint", "incomplete rehearsal"])("does not acquire source files for %s"
 
 it("reports an unresolved dependency whose published projection lost the original path", async () => {
   const f = await fixture();
-  const managed = path.join(f.env.AUROTRONE_STATE_DIR!, "extensions", "demo");
+  const managed = path.join(f.env.MAX_STATE_DIR!, "extensions", "demo");
   await fs.mkdir(path.dirname(managed), { recursive: true });
   await fs.rename(f.copiedPlugin, managed);
   f.config.plugins!.load!.paths = [managed];
@@ -520,11 +520,11 @@ it.each([
     await writeSource("plugin/package.json", {
       name: "demo",
       type: "module",
-      aurotrone: { extensions: [`./${basename}`] },
+      max: { extensions: [`./${basename}`] },
       ...(syntax === "package-map" ? { imports: { "#helper": "./mapped.mjs" } } : {}),
       ...(workspace ? { dependencies: { "sibling-helper": "1.0.0" } } : {}),
     });
-    await writeSource("plugin/aurotrone.plugin.json", {
+    await writeSource("plugin/max.plugin.json", {
       id: "demo",
       configSchema: { type: "object" },
     });
@@ -555,7 +555,7 @@ it.each([
       candidateRoot: root,
     });
     try {
-      const config: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const config: MaxConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const locator = config.plugins!.load!.paths![0]!;
       const copiedEntry = fileLocator ? locator : path.join(locator, basename);
       expect(await fs.readFile(dependency, "utf8")).toBe(dependencyText);

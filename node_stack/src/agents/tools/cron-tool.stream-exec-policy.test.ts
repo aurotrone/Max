@@ -3,16 +3,16 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { saveExecApprovals } from "../../infra/exec-approvals-store.test-support.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createCronTool } from "./cron-tool.js";
 import type { CronToolOptions } from "./cron-tool.types.js";
 import * as gatewayModule from "./gateway.js";
 
 const schedule = { kind: "stream", command: ["node", "events.mjs"] };
 const execTools: NonNullable<CronToolOptions["creatorToolAllowlist"]> = [
-  { name: "exec", execOrigin: "aurotrone" },
+  { name: "exec", execOrigin: "max" },
 ];
 const gatewayExec = {
   name: "exec",
@@ -23,13 +23,13 @@ const streamJob = { name: "events", schedule, payload: { kind: "agentTurn", mess
 
 function createStreamTool(params: {
   tools?: CronToolOptions["creatorToolAllowlist"];
-  exec?: NonNullable<AurotroneConfig["tools"]>["exec"];
+  exec?: NonNullable<MaxConfig["tools"]>["exec"];
   sandboxed?: boolean;
   stored?: Record<string, unknown>;
 }) {
   const config = {
     tools: { exec: { host: "gateway", security: "full", ask: "off", ...params.exec } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(config);
   const callGatewayTool = vi.fn(async (method: string) =>
     params.stored !== undefined && method === "cron.get"
@@ -58,9 +58,9 @@ function createStreamTool(params: {
   };
 }
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ label: "cron-stream-exec-policy" });
+  state = await createMaxTestState({ label: "cron-stream-exec-policy" });
   saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" } });
 });
 afterAll(async () => await state.cleanup());
@@ -84,7 +84,7 @@ it.each([
   [
     "sandbox overrides Gateway pin",
     {
-      tools: [{ ...gatewayExec, execOrigin: "aurotrone" }],
+      tools: [{ ...gatewayExec, execOrigin: "max" }],
       exec: { host: "auto" },
       sandboxed: true,
     },

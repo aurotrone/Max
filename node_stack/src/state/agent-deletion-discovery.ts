@@ -14,17 +14,17 @@ import type {
   AgentDeletionJournalPurpose,
 } from "./agent-deletion-journal.types.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isPersistentAurotroneAgentDatabasePath,
-  resolveAurotroneAgentSqlitePath,
-} from "./aurotrone-agent-db.paths.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  createMaxAgentDatabasePathMatcher,
+  isPersistentMaxAgentDatabasePath,
+  resolveMaxAgentSqlitePath,
+} from "./max-agent-db.paths.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 export async function listRetainedDeletedAgentIdsForCleanup(
   env: NodeJS.ProcessEnv,
 ): Promise<ReadonlySet<string>> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "agentDeletionJournal.retainedIds" },
   );
@@ -78,16 +78,16 @@ export function createAgentDatabaseDeletionClassifier(params: {
         : undefined;
   const entries = known?.entries ?? [];
   const unknown = journal.status === "unavailable" ? "unavailable" : undefined;
-  const samePath = createAurotroneAgentDatabasePathMatcher();
+  const samePath = createMaxAgentDatabasePathMatcher();
   const heldPaths = !known
     ? []
     : artifactDirectories
       ? known.held.flatMap((entry) => {
           const defaultDirectory = path.dirname(
-            resolveAurotroneAgentSqlitePath({ agentId: entry.agentId, env: params.env }),
+            resolveMaxAgentSqlitePath({ agentId: entry.agentId, env: params.env }),
           );
           const recordedDirectory = path.dirname(entry.path);
-          const canonicalAgentFile = path.basename(entry.path) === "aurotrone-agent.sqlite";
+          const canonicalAgentFile = path.basename(entry.path) === "max-agent.sqlite";
           const directories = [
             { agentId: entry.agentId, path: defaultDirectory },
             ...artifactDirectories.filter(
@@ -98,7 +98,7 @@ export function createAgentDatabaseDeletionClassifier(params: {
           ];
           const selectedByEnvironment =
             canonicalAgentFile &&
-            [params.env.AUROTRONE_AGENT_DIR, params.env.PI_CODING_AGENT_DIR].some(
+            [params.env.MAX_AGENT_DIR, params.env.PI_CODING_AGENT_DIR].some(
               (directory) =>
                 directory?.trim() &&
                 samePath(resolveUserPath(directory, params.env), recordedDirectory),
@@ -178,7 +178,7 @@ export function createAgentDatabaseDeletionClassifier(params: {
         !entries.some((entry) => entry.agentId === normalizeAgentId(target.agentId)) &&
         samePath(target.path, pathname) &&
         (artifactDirectories !== undefined ||
-          (isPersistentAurotroneAgentDatabasePath(target.path, params.env) &&
+          (isPersistentMaxAgentDatabasePath(target.path, params.env) &&
             (configuredTargets().includes(target) ||
               isPathInside(
                 fs.realpathSync.native(resolveStateDir(params.env)),
@@ -214,7 +214,7 @@ export function createRetainedAgentDatabaseMatcherFromSnapshot(
   const agentDirectories = namespace !== "database" && namespace.kind === "agent-directory";
   if (!snapshot && namespace !== "database" && purpose === "maintenance") {
     const unavailable =
-      [resolveAurotroneStateSqlitePath(env), ...namespace.readDatabasePaths()].some(
+      [resolveMaxStateSqlitePath(env), ...namespace.readDatabasePaths()].some(
         hasSqliteFileFamily,
       ) ||
       (agentDirectories &&

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-harness-registration";
 import {
   ensureAuthProfileStoreAsync,
   findPersistedAuthProfileCredentialAsync,
@@ -11,11 +11,11 @@ import {
   type AuthProfileCredential,
   type AuthProfileStore,
   type OAuthCredential,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import {
   hasUsableOAuthCredential,
   resolveOpenAICodexAuthIdentity,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   CODEX_APP_SERVER_API_KEY_ENV_VARS,
   fingerprintApiKeyAuthProfileCacheKey,
@@ -156,7 +156,7 @@ export async function resolveCodexAppServerPreparedAuthProfileSnapshot(
   if (isCodexResponsesOAuthCredential(credential)) {
     return {
       inferenceAuth: "host-oauth",
-      loginParams: { type: "apiKey", apiKey: `aurotrone-local-${randomUUID()}` },
+      loginParams: { type: "apiKey", apiKey: `max-local-${randomUUID()}` },
       secretFreeCacheKey: await resolveCodexResponsesOAuthProfileFingerprint({
         profileId,
         store,
@@ -414,7 +414,7 @@ export async function applyCodexAppServerAuthProfile(params: {
           });
   if (params.authRequirement === "subscription" && loginParams?.type !== "chatgptAuthTokens") {
     throw createCodexAppServerAuthError(
-      "Codex subscription auth profile could not produce login credentials. Sign in to OpenAI with ChatGPT in Aurotrone, select that profile, then retry.",
+      "Codex subscription auth profile could not produce login credentials. Sign in to OpenAI with ChatGPT in Max, select that profile, then retry.",
     );
   }
   if (
@@ -483,7 +483,7 @@ export async function refreshCodexAppServerAuthTokens(
   });
   if (!loginParams || loginParams.type !== "chatgptAuthTokens") {
     throw new Error(
-      "Codex app-server ChatGPT token refresh requires an OAuth auth profile. Sign in to OpenAI with ChatGPT in Aurotrone, select that profile, then retry.",
+      "Codex app-server ChatGPT token refresh requires an OAuth auth profile. Sign in to OpenAI with ChatGPT in Max, select that profile, then retry.",
     );
   }
   if (
@@ -520,7 +520,7 @@ async function resolveCodexAppServerAuthProfileLoginParamsInternal(
   }
   if (!isCodexAppServerAuthProvider(credential.provider)) {
     throw new CodexAppServerAuthProfileUnavailableError(
-      `Codex app-server auth profile "${profileId}" must use the OpenAI auth provider; run "aurotrone doctor --fix" to migrate legacy provider IDs.`,
+      `Codex app-server auth profile "${profileId}" must use the OpenAI auth provider; run "max doctor --fix" to migrate legacy provider IDs.`,
     );
   }
   const preferStoreCredential = Boolean(params.authProfileStore?.profiles[profileId]);
@@ -621,7 +621,7 @@ async function resolveOAuthCredentialForCodexAppServer(
       !isCodexAppServerAuthProvider(persistedCredential.provider))
   ) {
     throw new CodexAppServerAuthProfileUnavailableError(
-      `Codex app-server auth profile "${profileId}" is no longer an OpenAI OAuth credential in its persisted Aurotrone store. Run "aurotrone doctor" to inspect credential ownership, or select an existing OpenAI profile.`,
+      `Codex app-server auth profile "${profileId}" is no longer an OpenAI OAuth credential in its persisted Max store. Run "max doctor" to inspect credential ownership, or select an existing OpenAI profile.`,
     );
   }
   const store = useScopedCredential
@@ -680,7 +680,7 @@ async function resolveOAuthCredentialForCodexAppServer(
     });
     if (!refreshedRuntimeCredential?.access?.trim()) {
       throw new Error(
-        `Codex app-server auth profile "${profileId}" could not refresh. Sign in again with Aurotrone, then retry.`,
+        `Codex app-server auth profile "${profileId}" could not refresh. Sign in again with Max, then retry.`,
       );
     }
     assertCodexOAuthRefreshWorkspace(profileId, refreshedRuntimeCredential, expectedAccountId);
@@ -780,7 +780,7 @@ async function resolveScopedOAuthCredential(params: {
     const refreshed = await refreshOAuthCredentialForRuntime({ credential, cfg: params.config });
     if (!refreshed?.access?.trim()) {
       throw new Error(
-        `Codex app-server auth profile "${params.profileId}" could not refresh. Sign in again with Aurotrone, then retry.`,
+        `Codex app-server auth profile "${params.profileId}" could not refresh. Sign in again with Max, then retry.`,
       );
     }
     assertCodexOAuthRefreshWorkspace(

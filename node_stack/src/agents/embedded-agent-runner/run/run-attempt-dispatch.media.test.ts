@@ -42,14 +42,14 @@ describe("plugin harness prompt media", () => {
   let imagePath: string;
   let envSnapshot: ReturnType<typeof captureEnv>;
   beforeEach(async () => {
-    envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-harness-media-"));
+    envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-harness-media-"));
     workspaceDir = path.join(stateDir, "workspace");
     imagePath = path.join(stateDir, "media", "inbound", "photo.png");
     await fs.mkdir(workspaceDir, { recursive: true });
     await fs.mkdir(path.dirname(imagePath), { recursive: true });
     await fs.writeFile(imagePath, Buffer.from(TINY_PNG_BASE64, "base64"));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
   });
   afterEach(async () => {
     envSnapshot.restore();
@@ -61,7 +61,7 @@ describe("plugin harness prompt media", () => {
       {
         media,
         userTurnTranscriptRecorder: {
-          message: { role: "user", content: "inspect", __aurotrone: { media } },
+          message: { role: "user", content: "inspect", __max: { media } },
           async resolveMessage() {
             return this.message;
           },
@@ -89,13 +89,13 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "stale initial facts",
-          __aurotrone: { media: [documentFact] },
+          __max: { media: [documentFact] },
         },
         async resolveMessage() {
           return {
             role: "user",
             content: "inspect",
-            __aurotrone: {
+            __max: {
               media: [{ path: imagePath, contentType: "image/png" }, documentFact],
               mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 0 }] },
             },
@@ -214,7 +214,7 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "compare",
-          __aurotrone: {
+          __max: {
             media,
             mediaImageLayout: {
               slots: [{ kind: "inline", factIndex: 1 }],
@@ -247,7 +247,7 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "compare",
-          __aurotrone: {
+          __max: {
             media: recorded,
             mediaImageLayout: {
               slots: [

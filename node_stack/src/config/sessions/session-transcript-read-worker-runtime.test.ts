@@ -1,8 +1,8 @@
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ContextPreparationTimeoutError } from "../../agents/failover/local-preparation-error.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
 import {
   readSessionTranscriptModelContextInWorker,
   streamSessionEntriesInWorker,
@@ -24,7 +24,7 @@ beforeEach(() => {
   );
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
 });
 

@@ -14,7 +14,7 @@ export type GatewayServiceInstallationContext = {
 };
 
 const installations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayServiceInstallation"),
+  Symbol.for("max.gatewayServiceInstallation"),
   () => new AsyncLocalStorage<GatewayServiceInstallationContext>(),
 );
 

@@ -3,18 +3,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_SECRET_FILE_MAX_BYTES } from "aurotrone/plugin-sdk/secret-file-runtime";
+import { DEFAULT_SECRET_FILE_MAX_BYTES } from "max/plugin-sdk/secret-file-runtime";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { build } from "tsdown";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createStateSchemaInlinePlugin } from "../../../scripts/lib/state-schema-inline-plugin.mjs";
@@ -30,7 +30,7 @@ const sourceStaticAssetPaths = [
   fileURLToPath(new URL("../onepassword-op-path.js", import.meta.url)),
   fileURLToPath(new URL("../onepassword-secret-id.js", import.meta.url)),
 ];
-const manifestPath = fileURLToPath(new URL("../aurotrone.plugin.json", import.meta.url));
+const manifestPath = fileURLToPath(new URL("../max.plugin.json", import.meta.url));
 const packagePath = fileURLToPath(new URL("../package.json", import.meta.url));
 const rootTsconfigPath = path.resolve("tsconfig.json");
 const TEST_OP_READ_TIMEOUT_MS = process.platform === "win32" ? 5_000 : 1_500;
@@ -75,13 +75,13 @@ beforeAll(async () => {
     outExtensions: () => ({ js: ".js" }),
     dts: false,
     deps: {
-      alwaysBundle: [/^aurotrone\//, /^@aurotrone\/(?!fs-safe(?:\/|$))/],
+      alwaysBundle: [/^max\//, /^@max\/(?!fs-safe(?:\/|$))/],
     },
     plugins: [createStateSchemaInlinePlugin()],
   });
   resolverPath = path.join(compiledRoot, path.basename(resolverPath));
   timeoutResolverPath = path.join(compiledRoot, path.basename(timeoutResolverPath));
-  trustedNodeRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-1password-node-"));
+  trustedNodeRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-1password-node-"));
   trustedNodePath = createTrustedNodeFixture(trustedNodeRoot);
 });
 
@@ -143,7 +143,7 @@ function runResolver(params: {
   resolverExecutablePath?: string;
   token?: string | null;
 }): Promise<{ stdout: string; stderr: string; code: number | null }> {
-  const stateDir = params.env?.AUROTRONE_STATE_DIR || stateWorkspace.dir;
+  const stateDir = params.env?.MAX_STATE_DIR || stateWorkspace.dir;
   if (params.token !== null) {
     writeToken(stateDir, params.token ?? serviceToken);
   }
@@ -155,7 +155,7 @@ function runResolver(params: {
         ...process.env,
         OP_SERVICE_ACCOUNT_TOKEN: "",
         AURO_1PASSWORD_OP: "",
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
         ...params.env,
       },
     });
@@ -185,8 +185,8 @@ function runResolver(params: {
 
 function workspace() {
   return tempWorkspaceSync({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-1password-test-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-1password-test-",
   });
 }
 
@@ -221,7 +221,7 @@ describe("plugin manifest", () => {
       secretProviderIntegrations?: Record<string, Record<string, unknown>>;
     };
     const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8")) as {
-      aurotrone?: {
+      max?: {
         build?: {
           staticAssets?: Array<{ source?: string; output?: string }>;
         };
@@ -250,8 +250,8 @@ describe("plugin manifest", () => {
         "LOCALAPPDATA",
         "TEMP",
         "TMP",
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_PROFILE",
+        "MAX_STATE_DIR",
+        "MAX_PROFILE",
         "PATH",
         "SYSTEMROOT",
         "WINDIR",
@@ -277,7 +277,7 @@ describe("plugin manifest", () => {
       "onepassword-secret-ref-resolver.js",
       "onepassword-secret-id.js",
     ]) {
-      expect(packageJson.aurotrone?.build?.staticAssets).toContainEqual({
+      expect(packageJson.max?.build?.staticAssets).toContainEqual({
         source: `./${name}`,
         output: name,
       });
@@ -515,7 +515,7 @@ process.stdout.write("head");
       fs.symlinkSync(targetPath, tokenPath);
 
       const result = await runResolver({
-        env: { AURO_1PASSWORD_OP: process.execPath, AUROTRONE_STATE_DIR: stateDir },
+        env: { AURO_1PASSWORD_OP: process.execPath, MAX_STATE_DIR: stateDir },
         token: null,
       });
 
@@ -524,15 +524,15 @@ process.stdout.write("head");
 
     it("reads the service token from the selected profile state directory", async () => {
       const home = fixtureWorkspace.dir;
-      writeToken(path.join(home, ".aurotrone-work"), "profile-token");
-      writeToken(path.join(home, ".aurotrone"), "default-token");
+      writeToken(path.join(home, ".max-work"), "profile-token");
+      writeToken(path.join(home, ".max"), "default-token");
 
       const result = await runOp(`process.stdout.write(process.env.OP_SERVICE_ACCOUNT_TOKEN);\n`, {
         env: {
           HOME: home,
-          AUROTRONE_HOME: "",
-          AUROTRONE_PROFILE: "work",
-          AUROTRONE_STATE_DIR: "",
+          MAX_HOME: "",
+          MAX_PROFILE: "work",
+          MAX_STATE_DIR: "",
         },
         token: null,
       });
@@ -549,15 +549,15 @@ process.stdout.write("head");
         token: "dollar-token",
       },
       {
-        name: "AUROTRONE_HOME",
-        directory: "oc-home/.aurotrone",
+        name: "MAX_HOME",
+        directory: "oc-home/.max",
         home: "~/oc-home",
         state: "",
         token: "home-token",
       },
     ])(
       "preserves literal $ in HOME when expanding tilde $name",
-      async ({ directory, home: aurotroneHome, state, token }) => {
+      async ({ directory, home: maxHome, state, token }) => {
         const home = path.join(fixtureWorkspace.dir, "home$&d");
         writeToken(path.join(home, directory), token);
         const result = await runOp(
@@ -565,9 +565,9 @@ process.stdout.write("head");
           {
             env: {
               HOME: home,
-              AUROTRONE_PROFILE: "",
-              AUROTRONE_HOME: aurotroneHome,
-              AUROTRONE_STATE_DIR: state,
+              MAX_PROFILE: "",
+              MAX_HOME: maxHome,
+              MAX_STATE_DIR: state,
             },
             token: null,
           },

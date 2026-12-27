@@ -1,12 +1,12 @@
-# Aurotrone Arcee AI Provider
+# Max Arcee AI Provider
 
-Official Aurotrone provider plugin for Arcee AI.
+Official Max provider plugin for Arcee AI.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/arcee-provider
-aurotrone gateway restart
+max plugins install @max/arcee-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/arcee> for setup and configuration.
+See <https://docs.max.ai/providers/arcee> for setup and configuration.

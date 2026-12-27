@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import { expect, it, vi } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
@@ -55,9 +55,9 @@ it(
       transportBaseUrl: "http://127.0.0.1",
       controlUiEnabled: false,
       runtimeEnvPatch: {
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "1",
       },
       mutateConfig: (cfg) => {
         const { plugins: _plugins, ...withoutPlugins } = cfg;

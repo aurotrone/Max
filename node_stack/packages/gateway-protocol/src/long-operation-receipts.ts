@@ -8,11 +8,11 @@ export function isLongOperationRequest(method: string, params: unknown): boolean
     case "device.scopes.waitUpgrade":
     case "exec.approval.waitDecision":
     case "ollama.pull.start":
-    case "aurotrone.chat":
-    case "aurotrone.setup.activate":
-    case "aurotrone.setup.auto":
-    case "aurotrone.setup.verify":
-    case "aurotrone.setup.welcome.start":
+    case "max.chat":
+    case "max.setup.activate":
+    case "max.setup.auto":
+    case "max.setup.verify":
+    case "max.setup.welcome.start":
     case "plugin.approval.waitDecision":
     case "plugins.install":
     case "sessions.companion.ask":

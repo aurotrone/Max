@@ -24,7 +24,7 @@ const artifactIdentity = {
   aurohubToolchainIntegrity,
   aurohubToolchainSha256,
   aurohubToolchainVersion,
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runAttempt: "2",
   runId: "123",
   targetSha,
@@ -32,10 +32,10 @@ const artifactIdentity = {
 };
 const writeJson = (file: string, value: unknown) => writeFileSync(file, JSON.stringify(value));
 const packagePath = (root: string, name = "meta") =>
-  join(root, "packages", name, `aurotrone-${name}-${version}.tgz`);
+  join(root, "packages", name, `max-${name}-${version}.tgz`);
 
 function fixture(family = "") {
-  const root = tempDirs.make("aurotrone-aurohub-bootstrap-");
+  const root = tempDirs.make("max-aurohub-bootstrap-");
   const artifactRoot = join(root, "artifact");
   const matrix = (
     [
@@ -47,7 +47,7 @@ function fixture(family = "") {
     mkdirSync(packageRoot, { recursive: true });
     writeFileSync(packagePath(artifactRoot, name), `packed ${name}`);
     return {
-      packageName: `@aurotrone/${name}`,
+      packageName: `@max/${name}`,
       version,
       packageDir: `extensions/${name}`,
       publishTag: "beta",
@@ -68,7 +68,7 @@ function fixture(family = "") {
 function common(paths: ReturnType<typeof fixture>) {
   return {
     artifactRoot: paths.artifactRoot,
-    plugins: "@aurotrone/meta,@aurotrone/existing",
+    plugins: "@max/meta,@max/existing",
     ...artifactIdentity,
   };
 }
@@ -135,7 +135,7 @@ function tarEntry(
 
 type PackEntry = { name: string; prefix?: string; contents: string | Uint8Array; type?: "0" | "5" };
 function writePackBytes(bytes: Buffer) {
-  const root = tempDirs.make("aurotrone-aurohub-packed-");
+  const root = tempDirs.make("max-aurohub-packed-");
   const artifactPath = join(root, "package.tgz");
   writeFileSync(artifactPath, bytes);
   return { artifactPath, bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -174,9 +174,9 @@ describe("AuroHub bootstrap artifact manifest", () => {
         ["meta", 11],
         ["existing", 15],
       ] as const) {
-        const entry = created.entries.find((item) => item.packageName === `@aurotrone/${name}`);
+        const entry = created.entries.find((item) => item.packageName === `@max/${name}`);
         expect(entry).toMatchObject({
-          artifactPath: `packages/${name}/aurotrone-${name}-2026.7.1-beta.3.tgz`,
+          artifactPath: `packages/${name}/max-${name}-2026.7.1-beta.3.tgz`,
           family,
           size,
           sha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
@@ -278,7 +278,7 @@ describe("AuroHub bootstrap artifact manifest", () => {
 describe("AuroHub packed artifact identity", () => {
   const expectedIdentity = {
     expectedDir: "extensions/meta",
-    expectedName: "@aurotrone/meta-provider",
+    expectedName: "@max/meta-provider",
     expectedVersion: version,
   };
   function verifyPack(
@@ -300,18 +300,18 @@ describe("AuroHub packed artifact identity", () => {
         contents: JSON.stringify({
           name: expectedIdentity.expectedName,
           version,
-          aurotrone: { release: { publishToAuroHub: true, publishToNpm: true } },
+          max: { release: { publishToAuroHub: true, publishToNpm: true } },
         }),
       },
       {
-        name: "aurotrone.plugin.json",
+        name: "max.plugin.json",
         prefix: "package",
         contents: JSON.stringify({ id: "meta" }),
       },
     ]);
 
     await expect(verifyPack(pack)).resolves.toMatchObject({
-      packageName: "@aurotrone/meta-provider",
+      packageName: "@max/meta-provider",
       packageVersion: "2026.7.1-beta.3",
       sha256: pack.sha256,
       size: pack.bytes.byteLength,
@@ -319,7 +319,7 @@ describe("AuroHub packed artifact identity", () => {
   });
 
   it("rejects a compressed artifact above the AuroHub package limit before reading it", async () => {
-    const root = tempDirs.make("aurotrone-aurohub-packed-limit-");
+    const root = tempDirs.make("max-aurohub-packed-limit-");
     const artifactPath = join(root, "oversized.tgz");
     writeFileSync(artifactPath, "");
     truncateSync(artifactPath, 120 * 1024 * 1024 + 1);

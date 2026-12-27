@@ -1,4 +1,4 @@
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { DedupeCache } from "../infra/dedupe.js";
 import { formatConfigIssueLines } from "./issue-format.js";
@@ -16,8 +16,8 @@ export function configFailureHeading(
   snapshot: Pick<ConfigFileSnapshot, "issues" | "readError">,
 ): string {
   return isConfigReadFailure(snapshot)
-    ? "Aurotrone config could not be read"
-    : "Aurotrone config is invalid";
+    ? "Max config could not be read"
+    : "Max config is invalid";
 }
 
 export function formatInvalidConfigDetails(issues: ConfigValidationIssue[]): string {

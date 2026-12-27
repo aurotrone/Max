@@ -1,18 +1,18 @@
 import {
   getRequiredHookHandler,
   registerHookHandlersForTest,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { registerFeishuSubagentHooks } from "../subagent-hooks-api.js";
 import {
   createFeishuThreadBindingManager as createFeishuThreadBindingManagerImpl,
   getFeishuThreadBindingManager,
 } from "./thread-bindings.js";
 
-const baseCfg = { session: { mainKey: "main", scope: "per-sender" } } satisfies AurotroneConfig;
+const baseCfg = { session: { mainKey: "main", scope: "per-sender" } } satisfies MaxConfig;
 
 type FeishuThreadBindingManager = ReturnType<typeof createFeishuThreadBindingManagerImpl>;
 const trackedManagers: FeishuThreadBindingManager[] = [];
@@ -41,7 +41,7 @@ function bindTo(
 }
 
 function createManager(
-  cfg: AurotroneConfig = baseCfg,
+  cfg: MaxConfig = baseCfg,
   accountId = "default",
 ): FeishuThreadBindingManager {
   const manager = createFeishuThreadBindingManagerImpl({ cfg, accountId });
@@ -226,7 +226,7 @@ function deliveryEvent(
 }
 
 function managedHookFixture() {
-  const handlers = registerHookHandlersForTest<AurotronePluginApi>({
+  const handlers = registerHookHandlersForTest<MaxPluginApi>({
     config: hookCfg,
     register: registerFeishuSubagentHooks,
   });

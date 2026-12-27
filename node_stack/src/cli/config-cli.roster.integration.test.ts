@@ -498,7 +498,7 @@ describe("config cli roster integration", () => {
         expect(errors.join("\n")).toContain(
           'Cannot set model reference "missing-roster-provider/missing-model" at agents.entries.main.model: Unknown model: missing-roster-provider/missing-model.',
         );
-        expect(errors.join("\n")).toContain(formatCliCommand("aurotrone models list"));
+        expect(errors.join("\n")).toContain(formatCliCommand("max models list"));
       });
     },
   );

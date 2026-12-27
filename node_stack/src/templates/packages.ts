@@ -1,4 +1,4 @@
-import { coerceErrorMessage, stableStringify } from "@aurotrone/normalization-core";
+import { coerceErrorMessage, stableStringify } from "@max/normalization-core";
 import { createPluginInstallLogger } from "../cli/plugins-command-helpers.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
@@ -480,7 +480,7 @@ async function installTemplatePackagesUnlocked(
           expectedPluginId: probe.pluginId,
         },
         env: options.auroHubBaseUrl
-          ? { ...options.env, AUROTRONE_AUROHUB_URL: options.auroHubBaseUrl }
+          ? { ...options.env, MAX_AUROHUB_URL: options.auroHubBaseUrl }
           : options.env,
         beforePersistentApply: assertForwardCurrent,
         onBeforePluginArtifactCommit: async (artifact) => {

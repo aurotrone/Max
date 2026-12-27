@@ -1,7 +1,7 @@
 import { throwExpectedCliError } from "../cli/expected-cli-error.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareClientCredentialStoreAsync } from "../infra/client-credential-async.js";
 import {
   ClientCredentialMigrationRequiredError,
@@ -29,8 +29,8 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
     { readStateSchemaContentVersion },
     { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION },
     {
-      withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
-      withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+      withExistingMaxStateDatabaseArtifactPreservingReadOnly,
+      withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync,
     },
     { isStatePostgres },
     { resolveExecApprovalsPath },
@@ -40,11 +40,11 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
     import("../infra/state-migrations.exec-approvals.js"),
     import("../infra/client-credential-migration-data.js"),
     import("../infra/kysely-sync.js"),
-    import("../state/aurotrone-state-db-schema-helpers.js"),
-    import("../state/aurotrone-state-db-schema-version.js"),
-    import("../state/aurotrone-state-db-contract.js"),
-    import("../state/aurotrone-state-db-readonly.js"),
-    import("../state/aurotrone-state-db-engine.js"),
+    import("../state/max-state-db-schema-helpers.js"),
+    import("../state/max-state-db-schema-version.js"),
+    import("../state/max-state-db-contract.js"),
+    import("../state/max-state-db-readonly.js"),
+    import("../state/max-state-db-engine.js"),
     import("../infra/exec-approvals-config.js"),
   ]);
   type CredentialDatabase = import("../infra/client-credential-schema.js").ClientCredentialDatabase;
@@ -87,9 +87,9 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
   };
   const source = isStatePostgres()
     ? withEngineStoreAdmission(() =>
-        withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(readSource, { env }),
+        withExistingMaxStateDatabaseArtifactPreservingReadOnly(readSource, { env }),
       )
-    : await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(readSource, { env });
+    : await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(readSource, { env });
   identities = source?.identities ?? identities;
   legacyImports = { ...source?.legacyImports, ...legacyImports };
   const stateDir = resolveStateDir(env);
@@ -180,14 +180,14 @@ export async function prepareLegacyMacIdentityCredentials(
 ) {
   const [
     { withDatabaseEngineSelection },
-    { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync },
-    { assertAurotroneStateDatabaseOwner },
+    { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync },
+    { assertMaxStateDatabaseOwner },
     { assertSupportedStateSchemaVersion },
   ] = await Promise.all([
     import("../infra/database-engine/context.js"),
-    import("../state/aurotrone-state-db-readonly.js"),
-    import("../state/aurotrone-state-db-maintenance.js"),
-    import("../state/aurotrone-state-db-schema-version.js"),
+    import("../state/max-state-db-readonly.js"),
+    import("../state/max-state-db-maintenance.js"),
+    import("../state/max-state-db-schema-version.js"),
   ]);
   const rootConfig = await readCredentialConfig(cloneEnvWithPlatformSemantics(env));
   if (resolveDatabaseFamilyEngines(rootConfig).state !== "sqlite") {
@@ -197,19 +197,19 @@ export async function prepareLegacyMacIdentityCredentials(
   await withDatabaseEngineSelection(
     { effectiveEngines: resolveDatabaseFamilyEngines(config) },
     async () => {
-      const shared = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+      const shared = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
         ({ db, path }) => {
           const version = assertSupportedStateSchemaVersion(db, path);
           return (
             version > 0 &&
-            assertAurotroneStateDatabaseOwner(db, { pathname: path }).schema_version === version
+            assertMaxStateDatabaseOwner(db, { pathname: path }).schema_version === version
           );
         },
         { env },
       );
       if (!shared) {
         throw new Error(
-          "The macOS identity root does not contain a versioned Aurotrone shared database.",
+          "The macOS identity root does not contain a versioned Max shared database.",
         );
       }
       await prepareStartupClientCredentials({ env, runtime, config });
@@ -221,7 +221,7 @@ export async function prepareStartupClientCredentials(
   params: {
     env?: NodeJS.ProcessEnv;
     runtime?: RuntimeEnv;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     prepareRuntimePins?: boolean;
   } = {},
 ): Promise<void> {
@@ -253,9 +253,9 @@ export async function prepareStartupClientCredentials(
         return;
       }
     }
-    const { getExistingAurotroneStateSchemaPath } =
-      await import("../state/aurotrone-state-db-schema-policy.js");
-    const managedStatePath = getExistingAurotroneStateSchemaPath();
+    const { getExistingMaxStateSchemaPath } =
+      await import("../state/max-state-db-schema-policy.js");
+    const managedStatePath = getExistingMaxStateSchemaPath();
     if (managedStatePath) {
       if (preparation === "upgrade") {
         runtime.error(
@@ -264,7 +264,7 @@ export async function prepareStartupClientCredentials(
         return;
       }
       throw new ClientCredentialMigrationRequiredError(
-        `Client credentials for ${managedStatePath} need repair by the installation that owns it; run aurotrone doctor --fix with that installation. The managed node retries automatically.`,
+        `Client credentials for ${managedStatePath} need repair by the installation that owns it; run max doctor --fix with that installation. The managed node retries automatically.`,
       );
     }
     const { beginDoctorMaintenance } = await import("./doctor-maintenance.js");
@@ -325,13 +325,13 @@ export async function prepareStartupClientCredentials(
             ? await prepareRequiredLegacyClientCredentials(env)
             : undefined;
         retainedApprovals = Boolean(prepared?.retainedApprovals) || retainedApprovals;
-        const { prepareAurotroneStateDatabaseSchema } =
-          await import("../state/aurotrone-state-db.js");
-        const { isStatePostgres } = await import("../state/aurotrone-state-db-engine.js");
+        const { prepareMaxStateDatabaseSchema } =
+          await import("../state/max-state-db.js");
+        const { isStatePostgres } = await import("../state/max-state-db-engine.js");
         if (isStatePostgres()) {
           await preparePostgresClientCredentials(env, runtime);
         } else {
-          const result = await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
+          const result = await prepareMaxStateDatabaseSchema({ env }, "doctor");
           for (const warning of result.warnings) {
             runtime.error(warning);
           }
@@ -394,14 +394,14 @@ export async function preparePostgresClientCredentials(
     state,
     { prepareClientCredentialRecoveryCustody, recoverClientCredentialStore },
   ] = await Promise.all([
-    import("../state/aurotrone-database-preflight.js"),
+    import("../state/max-database-preflight.js"),
     import("./doctor-schema-migrations.js"),
-    import("../state/aurotrone-state-db.js"),
+    import("../state/max-state-db.js"),
     import("../infra/client-credential-migration.js"),
   ]);
-  const schemas = await preflight.preflightAurotroneDatabaseSchemas({ env, scope: "state" });
+  const schemas = await preflight.preflightMaxDatabaseSchemas({ env, scope: "state" });
   if (schemas.incompatible.length) {
-    throw new preflight.AurotroneDatabaseSchemaPreflightError(schemas.incompatible, {
+    throw new preflight.MaxDatabaseSchemaPreflightError(schemas.incompatible, {
       operation: "doctor",
     });
   }
@@ -422,7 +422,7 @@ export async function preparePostgresClientCredentials(
       runtime.error(warning);
     }
   }
-  const source = withEngineStoreAdmission(() => state.openAurotroneStateDatabase({ env }));
+  const source = withEngineStoreAdmission(() => state.openMaxStateDatabase({ env }));
   const prepared = await prepareClientCredentialRecoveryCustody({
     env,
     path: source.path,

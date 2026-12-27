@@ -26,7 +26,7 @@ describe("Doctor sections diagnostic", () => {
     "times the candidate repair with a full trace only when requested (%s)",
     async (full) => {
       const timing = createUpdateDoctorSectionTiming(
-        full ? { AUROTRONE_GATEWAY_STARTUP_TRACE: "1" } : {},
+        full ? { MAX_GATEWAY_STARTUP_TRACE: "1" } : {},
         undefined,
         true,
       );
@@ -93,7 +93,7 @@ describe("Doctor sections diagnostic", () => {
   });
 
   it("leaves every pending decision in an operator-enabled trace", async () => {
-    const result = await replayDoctorStderr(stderr, { AUROTRONE_GATEWAY_STARTUP_TRACE: "1" });
+    const result = await replayDoctorStderr(stderr, { MAX_GATEWAY_STARTUP_TRACE: "1" });
     expect(result.stderr).toBe(stderr);
     expect(result.stderr.match(/startup trace: doctor\.pending\./gu)).toHaveLength(
       sections.length + contributions.length + lateSections.length,

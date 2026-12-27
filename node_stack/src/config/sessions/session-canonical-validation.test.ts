@@ -1,13 +1,13 @@
 import { constants } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase as open,
-  runAurotroneAgentWriteTransaction as write,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase as open,
+  runMaxAgentWriteTransaction as write,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   loadSessionEntry as load,
   loadSessionEntryReadOnly as read,
@@ -30,7 +30,7 @@ function withSession(
   sessionId = "selected",
   entry: Partial<Parameters<typeof replace>[1]> = {},
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  return withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = { agentId: "main", env, sessionKey: `agent:main:${sessionId}` };
     replace(scope, { sessionId, updatedAt: 1, ...entry });
     run(scope);
@@ -53,8 +53,8 @@ it("rejects unvalidated offline repair lineage after closing the writer", async 
       database.db
         .prepare("UPDATE session_nodes SET parent_session_key = ? WHERE session_key = ?")
         .run("agent:main:other", scope.sessionKey);
-      closeAurotroneAgentDatabaseByPath(database.path);
-      expect(() => read(scope)).toThrow("aurotrone doctor --fix");
+      closeMaxAgentDatabaseByPath(database.path);
+      expect(() => read(scope)).toThrow("max doctor --fix");
     },
     "selected",
     { parentSessionKey: "agent:main:parent" },
@@ -93,7 +93,7 @@ it("keeps changed rows pending across prepared certification and restores marker
 });
 
 it("processes an oversized first row alone and preserves the exact validated snapshot", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = { agentId: "main", env, sessionKey: "agent:main:a" };
     for (const id of ["a", "b"]) {
       replace(
@@ -128,7 +128,7 @@ it("does not retain native admission from a rolled-back repair of an unrelated r
     seeded.db.exec(
       "UPDATE session_nodes SET entry_json = '{' WHERE session_key = 'agent:main:damaged'; UPDATE session_nodes SET entry_valid = 1 WHERE session_key = 'agent:main:damaged'",
     );
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     open(scope);
     expect(() =>
       write((database) => {
@@ -137,7 +137,7 @@ it("does not retain native admission from a rolled-back repair of an unrelated r
         throw new Error("abandoned repair");
       }, scope),
     ).toThrow("abandoned repair");
-    expect(() => load(scope)).toThrow("aurotrone doctor --fix");
+    expect(() => load(scope)).toThrow("max doctor --fix");
   }, "healthy");
 });
 
@@ -149,7 +149,7 @@ it("rejects a divergent serialized identity during an autocommit write", async (
       toJSON: () => ({ sessionId: "other", updatedAt: 2 }),
     };
     expect(() => writeSessionEntry(open(scope), scope.sessionKey, divergent)).toThrow(
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     );
     expect(load(scope)).toMatchObject({ sessionId: "serialization", updatedAt: 1 });
     expect(hasPending(open(scope))).toBe(false);

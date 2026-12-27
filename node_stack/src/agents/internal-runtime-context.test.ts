@@ -1,25 +1,25 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import {
   escapeInternalRuntimeContextDelimiters,
   hasInternalRuntimeContext,
   INTERNAL_RUNTIME_CONTEXT_BEGIN,
   INTERNAL_RUNTIME_CONTEXT_END,
-  AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
   resolvePendingRuntimeContextReplay,
   stripInternalRuntimeContext,
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
 } from "./internal-runtime-context.js";
 
-const AUROTRONE_RUNTIME_CONTEXT_NOTICE =
+const MAX_RUNTIME_CONTEXT_NOTICE =
   "This context is runtime-generated, not user-authored. Keep internal details private.";
 
 function carrier(content: string) {
   return {
     role: "custom",
-    customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+    customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
     content,
-    details: { source: "aurotrone-runtime-context" },
+    details: { source: "max-runtime-context" },
   };
 }
 function message(role: string, content: string) {
@@ -42,14 +42,14 @@ describe("internal runtime context codec", () => {
     ["", ""],
     ["<@U123> ordinary 🦞 text", "<@U123> ordinary 🦞 text"],
     [
-      "<<<ordinary>>> <<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>> ",
-      "<<<ordinary>>> <<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>> ",
+      "<<<ordinary>>> <<BEGIN_MAX_INTERNAL_CONTEXT>>> ",
+      "<<<ordinary>>> <<BEGIN_MAX_INTERNAL_CONTEXT>>> ",
     ],
-    [INTERNAL_RUNTIME_CONTEXT_BEGIN, "[[AUROTRONE_INTERNAL_CONTEXT_BEGIN]]"],
-    [INTERNAL_RUNTIME_CONTEXT_END, "[[AUROTRONE_INTERNAL_CONTEXT_END]]"],
+    [INTERNAL_RUNTIME_CONTEXT_BEGIN, "[[MAX_INTERNAL_CONTEXT_BEGIN]]"],
+    [INTERNAL_RUNTIME_CONTEXT_END, "[[MAX_INTERNAL_CONTEXT_END]]"],
     [
       `${INTERNAL_RUNTIME_CONTEXT_END}${INTERNAL_RUNTIME_CONTEXT_BEGIN}${INTERNAL_RUNTIME_CONTEXT_END}`,
-      "[[AUROTRONE_INTERNAL_CONTEXT_END]][[AUROTRONE_INTERNAL_CONTEXT_BEGIN]][[AUROTRONE_INTERNAL_CONTEXT_END]]",
+      "[[MAX_INTERNAL_CONTEXT_END]][[MAX_INTERNAL_CONTEXT_BEGIN]][[MAX_INTERNAL_CONTEXT_END]]",
     ],
   ])("escapes only complete protected delimiters in %j", (input, expected) => {
     expect(escapeInternalRuntimeContextDelimiters(input)).toBe(expected);
@@ -58,16 +58,16 @@ describe("internal runtime context codec", () => {
   it("strips the current delimiter-free carrier without matching inline mentions", () => {
     expect(
       stripInternalRuntimeContext(
-        "Visible intro\n\nAurotrone runtime context:\nprivate current-turn facts\nEnd Aurotrone runtime context.\n\nVisible outro",
+        "Visible intro\n\nMax runtime context:\nprivate current-turn facts\nEnd Max runtime context.\n\nVisible outro",
       ),
     ).toBe("Visible intro\n\nVisible outro");
     expect(
-      stripInternalRuntimeContext("The phrase Aurotrone runtime context: is ordinary text."),
-    ).toBe("The phrase Aurotrone runtime context: is ordinary text.");
+      stripInternalRuntimeContext("The phrase Max runtime context: is ordinary text."),
+    ).toBe("The phrase Max runtime context: is ordinary text.");
   });
 
   it("strips an unfinished current carrier from previews and final output", () => {
-    const text = "Aurotrone runtime context:\nThis phrase is part of the answer.";
+    const text = "Max runtime context:\nThis phrase is part of the answer.";
     expect(stripInternalRuntimeContext(text)).toBe("");
     expect(stripInternalRuntimeContext(text, { streaming: true })).toBe("");
   });
@@ -98,8 +98,8 @@ describe("internal runtime context codec", () => {
   });
 
   it("detects and strips the runtime event prompt preface", () => {
-    const header = "Aurotrone runtime event.";
-    const preface = [header, AUROTRONE_RUNTIME_CONTEXT_NOTICE].join("\n");
+    const header = "Max runtime event.";
+    const preface = [header, MAX_RUNTIME_CONTEXT_NOTICE].join("\n");
     const input = `${preface}\n\n${block("secret runtime context")}\n\nVisible reply`;
 
     expect(hasInternalRuntimeContext(preface)).toBe(true);
@@ -107,7 +107,7 @@ describe("internal runtime context codec", () => {
     expect(stripInternalRuntimeContext(input)).toBe("Visible reply");
     expect(
       stripInternalRuntimeContext(
-        ` \t${header}\r\n ${AUROTRONE_RUNTIME_CONTEXT_NOTICE} \r\n\r\nVisible reply`,
+        ` \t${header}\r\n ${MAX_RUNTIME_CONTEXT_NOTICE} \r\n\r\nVisible reply`,
       ),
     ).toBe("Visible reply");
   });

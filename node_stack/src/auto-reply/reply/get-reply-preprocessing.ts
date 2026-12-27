@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ActiveMediaModel } from "../../../packages/media-understanding-common/src/active-model.js";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { prepareConversationCapabilityProfile } from "../../agents/conversation-capability-profile.js";
@@ -8,7 +8,7 @@ import { resolveEffectiveToolFsRootExpansionAllowed } from "../../agents/tool-fs
 import { readConversationBindingRouteFacts } from "../../channels/conversation-binding-route-facts.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -42,7 +42,7 @@ export function hasLinkCandidate(ctx: MsgContext): boolean {
 
 export async function applyMediaUnderstandingIfNeeded(params: {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -92,7 +92,7 @@ export async function applyMediaUnderstandingIfNeeded(params: {
 export async function applyLinkUnderstandingIfNeeded(params: {
   onPreparedLinks?: (select: (edited: string) => string) => void;
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   signal?: AbortSignal;
 }): Promise<boolean> {
   if (!hasLinkCandidate(params.ctx)) {
@@ -114,7 +114,7 @@ export async function applyLinkUnderstandingIfNeeded(params: {
 }
 
 export async function resolveReplyAgentScope(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
   signal?: AbortSignal;
 }) {
@@ -142,7 +142,7 @@ export async function resolveReplyAgentScope(params: {
 }
 
 export async function canReadReplyAttachmentPaths(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey?: string;
   runtimePolicySessionKey: string;

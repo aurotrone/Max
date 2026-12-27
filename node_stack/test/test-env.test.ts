@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   inspectPersistedAuthProfileStateRaw,
@@ -14,9 +14,9 @@ import {
 } from "../src/agents/auth-profiles/sqlite.js";
 import { isCurrentProcessLaunchdServiceLabel } from "../src/daemon/launchd-current-service.js";
 import { detectGatewayRespawnSupervisor } from "../src/infra/supervisor-markers.js";
-import { closeAurotroneAgentDatabaseByPath } from "../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPath } from "../src/state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabaseByPath } from "../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseByPath } from "../src/state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../src/state/max-state-db.paths.js";
 import {
   captureFullEnv,
   deleteTestEnvValue,
@@ -33,15 +33,15 @@ const tempDirs = new Set<string>();
 const cleanupFns: Array<() => void> = [];
 const liveFlags = [
   "LIVE",
-  "AUROTRONE_LIVE_TEST",
-  "AUROTRONE_LIVE_GATEWAY",
-  "AUROTRONE_LIVE_USE_REAL_HOME",
-  "AUROTRONE_LIVE_TEST_QUIET",
+  "MAX_LIVE_TEST",
+  "MAX_LIVE_GATEWAY",
+  "MAX_LIVE_USE_REAL_HOME",
+  "MAX_LIVE_TEST_QUIET",
 ];
 const liveHome = {
-  AUROTRONE_LIVE_TEST: "1",
-  AUROTRONE_LIVE_USE_REAL_HOME: "1",
-  AUROTRONE_LIVE_TEST_QUIET: "1",
+  MAX_LIVE_TEST: "1",
+  MAX_LIVE_USE_REAL_HOME: "1",
+  MAX_LIVE_TEST_QUIET: "1",
 };
 
 function setEnv(values: Record<string, string | undefined>) {
@@ -98,7 +98,7 @@ function expectHomeFiles(home: string, present: string[], absent: string[]): voi
 }
 
 function createTempHome(): string {
-  return makeTempDir(tempDirs, "aurotrone-test-env-real-home-");
+  return makeTempDir(tempDirs, "max-test-env-real-home-");
 }
 
 afterEach(() => {
@@ -112,20 +112,20 @@ afterEach(() => {
 });
 
 describe("installTestEnv", () => {
-  it.each([".aurotrone", ".claude"])(
+  it.each([".max", ".claude"])(
     "rolls back live staging failure at %s before another installation",
     async (failedDirectory) => {
-      const sandbox = makeTempDir(tempDirs, "aurotrone-env-acquisition-");
+      const sandbox = makeTempDir(tempDirs, "max-env-acquisition-");
       const realHome = createTempHome();
       writeFile(
         path.join(realHome, ".profile"),
         [
           "export ACQUISITION_PROFILE_ADDED=from-profile",
           "export ACQUISITION_PROFILE_EMPTY=from-profile",
-          "export AUROTRONE_TEST_FAST=from-profile",
+          "export MAX_TEST_FAST=from-profile",
         ].join("\n"),
       );
-      const configPath = path.join(realHome, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(realHome, ".max", "max.json");
       writeFile(configPath, "{}\n");
       writeFile(path.join(realHome, ".claude", "settings.json"), "{}\n");
       vi.spyOn(os, "tmpdir").mockReturnValue(sandbox);
@@ -134,15 +134,15 @@ describe("installTestEnv", () => {
         {
           HOME: realHome,
           USERPROFILE: realHome,
-          AUROTRONE_HOME: realHome,
-          AUROTRONE_STATE_DIR: path.join(realHome, ".aurotrone"),
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_AGENT_DIR: path.join(realHome, "caller-agent"),
+          MAX_HOME: realHome,
+          MAX_STATE_DIR: path.join(realHome, ".max"),
+          MAX_CONFIG_PATH: configPath,
+          MAX_AGENT_DIR: path.join(realHome, "caller-agent"),
           PI_CODING_AGENT_DIR: path.join(realHome, "caller-legacy-agent"),
-          AUROTRONE_LIVE_TEST: "1",
-          AUROTRONE_LIVE_USE_REAL_HOME: undefined,
-          AUROTRONE_LIVE_TEST_QUIET: "1",
-          AUROTRONE_TEST_FAST: "",
+          MAX_LIVE_TEST: "1",
+          MAX_LIVE_USE_REAL_HOME: undefined,
+          MAX_LIVE_TEST_QUIET: "1",
+          MAX_TEST_FAST: "",
           COREPACK_HOME: undefined,
           ACQUISITION_PROFILE_ADDED: undefined,
           ACQUISITION_PROFILE_EMPTY: "",
@@ -179,7 +179,7 @@ describe("installTestEnv", () => {
 
           const next = await install();
           expect(next.tempHome).not.toBe(failedHome);
-          expectEnvAbsent(["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"]);
+          expectEnvAbsent(["MAX_AGENT_DIR", "PI_CODING_AGENT_DIR"]);
           expect(process.env.ACQUISITION_PROFILE_ADDED).toBe("from-profile");
           expect(process.env.ACQUISITION_PROFILE_EMPTY).toBe("from-profile");
           expect(
@@ -187,9 +187,9 @@ describe("installTestEnv", () => {
           ).toBe("{}\n");
           next.cleanup();
           expect(process.env.HOME).toBe(realHome);
-          expect(process.env.AUROTRONE_AGENT_DIR).toBe(callerEnv.AUROTRONE_AGENT_DIR);
+          expect(process.env.MAX_AGENT_DIR).toBe(callerEnv.MAX_AGENT_DIR);
           expect(process.env.PI_CODING_AGENT_DIR).toBe(callerEnv.PI_CODING_AGENT_DIR);
-          expect(process.env.AUROTRONE_TEST_FAST).toBe("from-profile");
+          expect(process.env.MAX_TEST_FAST).toBe("from-profile");
           expect(process.env.ACQUISITION_PROFILE_ADDED).toBe("from-profile");
           expect(fs.readdirSync(sandbox)).toEqual([]);
         },
@@ -198,25 +198,25 @@ describe("installTestEnv", () => {
   );
 
   it("keeps live tests on a temp HOME while copying config and auth state", async () => {
-    const realHome = useProfileHome({ AUROTRONE_LIVE_TEST: "1", AUROTRONE_LIVE_TEST_QUIET: "1" });
+    const realHome = useProfileHome({ MAX_LIVE_TEST: "1", MAX_LIVE_TEST_QUIET: "1" });
     const openAuroHome = createTempHome();
     const priorIsolatedHome = createTempHome();
     writeFile(
-      path.join(openAuroHome, "custom-aurotrone.json5"),
+      path.join(openAuroHome, "custom-max.json5"),
       `{
         // Preserve provider config, strip host-bound paths.
         agents: {
-          defaults: { workspace: "/Users/peter/Projects", agentDir: "/Users/peter/.aurotrone/agents/main/agent" },
-          entries: { dev: { workspace: "/Users/peter/dev-workspace", agentDir: "/Users/peter/.aurotrone/agents/dev/agent" } },
+          defaults: { workspace: "/Users/peter/Projects", agentDir: "/Users/peter/.max/agents/main/agent" },
+          entries: { dev: { workspace: "/Users/peter/dev-workspace", agentDir: "/Users/peter/.max/agents/dev/agent" } },
         },
         models: { providers: { custom: { baseUrl: "https://example.test/v1" } } },
       }`,
     );
     writeHomeFiles(openAuroHome, {
-      ".aurotrone/credentials/token.txt": "secret\n",
-      ".aurotrone/external-plugins/glueauro/aurotrone.plugin.json": '{"id":"glueauro"}\n',
+      ".max/credentials/token.txt": "secret\n",
+      ".max/external-plugins/glueauro/max.plugin.json": '{"id":"glueauro"}\n',
     });
-    const realStateDir = path.join(openAuroHome, ".aurotrone");
+    const realStateDir = path.join(openAuroHome, ".max");
     const realAgentDir = path.join(realStateDir, "agents", "main", "agent");
     const liveAuthStore = {
       version: 1,
@@ -227,7 +227,7 @@ describe("installTestEnv", () => {
           keyRef: {
             source: "env",
             provider: "default",
-            id: "AUROTRONE_LIVE_OPENAI_KEY",
+            id: "MAX_LIVE_OPENAI_KEY",
           },
         },
       },
@@ -245,11 +245,11 @@ describe("installTestEnv", () => {
       { stateDir: realStateDir },
     );
     cleanupFns.push(() => {
-      closeAurotroneAgentDatabaseByPath(resolveAuthProfileDatabasePath(realAgentDir));
-      closeAurotroneStateDatabaseByPath(
-        resolveAurotroneStateSqlitePath({
+      closeMaxAgentDatabaseByPath(resolveAuthProfileDatabasePath(realAgentDir));
+      closeMaxStateDatabaseByPath(
+        resolveMaxStateSqlitePath({
           ...process.env,
-          AUROTRONE_STATE_DIR: realStateDir,
+          MAX_STATE_DIR: realStateDir,
         }),
       );
     });
@@ -277,26 +277,26 @@ describe("installTestEnv", () => {
     });
     fs.mkdirSync(path.join(realHome, ".claude", "settings.local.json"), { recursive: true });
 
-    setTestEnvValue("AUROTRONE_HOME", openAuroHome);
+    setTestEnvValue("MAX_HOME", openAuroHome);
     setTestEnvValue("FAL_KEY", "fal-sentinel-not-a-real-key-0123456789");
     setTestEnvValue("OPENAI_API_KEY", "openai-sentinel-not-a-real-key-0123456789");
     setTestEnvValue("TWILIO_AUTH_TOKEN", "twilio-sentinel-not-a-real-token-0123456789");
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", "~/custom-aurotrone.json5");
-    setTestEnvValue("AUROTRONE_TEST_HOME", priorIsolatedHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(priorIsolatedHome, ".aurotrone"));
+    setTestEnvValue("MAX_CONFIG_PATH", "~/custom-max.json5");
+    setTestEnvValue("MAX_TEST_HOME", priorIsolatedHome);
+    setTestEnvValue("MAX_STATE_DIR", path.join(priorIsolatedHome, ".max"));
 
     const testEnv = await install();
 
     expect(testEnv.tempHome).not.toBe(realHome);
     expect(process.env.HOME).toBe(testEnv.tempHome);
-    expect(process.env.AUROTRONE_HOME).toBeUndefined();
-    expect(process.env.AUROTRONE_TEST_HOME).toBe(testEnv.tempHome);
+    expect(process.env.MAX_HOME).toBeUndefined();
+    expect(process.env.MAX_TEST_HOME).toBe(testEnv.tempHome);
     expect(process.env.TEST_PROFILE_ONLY).toBe("from-profile");
     expect(process.env.FAL_KEY).toBe("fal-sentinel-not-a-real-key-0123456789");
     expect(process.env.OPENAI_API_KEY).toBe("openai-sentinel-not-a-real-key-0123456789");
     expect(process.env.TWILIO_AUTH_TOKEN).toBeUndefined();
 
-    const copiedConfigPath = path.join(testEnv.tempHome, ".aurotrone", "aurotrone.json");
+    const copiedConfigPath = path.join(testEnv.tempHome, ".max", "max.json");
     const copiedConfig: unknown = JSON.parse(fs.readFileSync(copiedConfigPath, "utf8"));
     expect(copiedConfig).toHaveProperty("models.providers.custom", {
       baseUrl: "https://example.test/v1",
@@ -307,7 +307,7 @@ describe("installTestEnv", () => {
       expect(copiedConfig).not.toHaveProperty(`${agentPath}.agentDir`);
     }
 
-    const stagedAgentDir = path.join(testEnv.tempHome, ".aurotrone", "agents", "main", "agent");
+    const stagedAgentDir = path.join(testEnv.tempHome, ".max", "agents", "main", "agent");
     expect(inspectPersistedAuthProfileStoreRaw(stagedAgentDir)).toEqual({
       status: "readable",
       raw: liveAuthStore,
@@ -319,12 +319,12 @@ describe("installTestEnv", () => {
     expectHomeFiles(
       testEnv.tempHome,
       [
-        ".aurotrone/credentials/token.txt",
-        ".aurotrone/external-plugins/glueauro/aurotrone.plugin.json",
+        ".max/credentials/token.txt",
+        ".max/external-plugins/glueauro/max.plugin.json",
         ...Object.keys(copiedFiles),
       ],
       [
-        ".aurotrone/agents/main/agent/auth-profiles.json",
+        ".max/agents/main/agent/auth-profiles.json",
         ".claude/settings.local.json",
         ...excludedDirectories,
       ],
@@ -333,14 +333,14 @@ describe("installTestEnv", () => {
 
   it("normalizes live plugin config with prepared contracts while preserving the source", async () => {
     const realHome = useProfileHome({
-      AUROTRONE_LIVE_TEST: "1",
-      AUROTRONE_LIVE_TEST_QUIET: "1",
-      AUROTRONE_LIVE_TEST_NORMALIZE_CONFIG: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_LIVE_TEST: "1",
+      MAX_LIVE_TEST_QUIET: "1",
+      MAX_LIVE_TEST_NORMALIZE_CONFIG: "1",
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
     });
-    const configPath = path.join(realHome, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(realHome, ".max", "max.json");
     const source = JSON.stringify({
       gateway: { mode: "local" },
       plugins: {
@@ -350,7 +350,7 @@ describe("installTestEnv", () => {
     writeFile(configPath, source);
     const testEnv = await install();
     const staged = JSON.parse(
-      fs.readFileSync(path.join(testEnv.tempHome, ".aurotrone", "aurotrone.json"), "utf8"),
+      fs.readFileSync(path.join(testEnv.tempHome, ".max", "max.json"), "utf8"),
     );
     expect(staged.plugins.entries["github-copilot"]).toEqual({ enabled: true, config: {} });
     expect(fs.readFileSync(configPath, "utf8")).toBe(source);
@@ -360,7 +360,7 @@ describe("installTestEnv", () => {
     const realHome = useProfileHome(liveHome);
     const agentDir = path.join(realHome, "caller-agent");
     const legacyAgentDir = path.join(realHome, "caller-legacy-agent");
-    setTestEnvValue("AUROTRONE_AGENT_DIR", agentDir);
+    setTestEnvValue("MAX_AGENT_DIR", agentDir);
     setTestEnvValue("PI_CODING_AGENT_DIR", legacyAgentDir);
 
     let installLive = installTestEnv;
@@ -382,24 +382,24 @@ describe("installTestEnv", () => {
     expect(testEnv.tempHome).toBe(realHome);
     expect(process.env.HOME).toBe(realHome);
     expect(process.env.TEST_PROFILE_ONLY).toBe("from-profile");
-    expect(process.env.AUROTRONE_AGENT_DIR).toBe(agentDir);
+    expect(process.env.MAX_AGENT_DIR).toBe(agentDir);
     expect(process.env.PI_CODING_AGENT_DIR).toBe(legacyAgentDir);
     testEnv.cleanup();
-    expect(process.env.AUROTRONE_AGENT_DIR).toBe(agentDir);
+    expect(process.env.MAX_AGENT_DIR).toBe(agentDir);
     expect(process.env.PI_CODING_AGENT_DIR).toBe(legacyAgentDir);
   });
 
   it("keeps hermetic mode isolated when live flags request the real HOME", async () => {
-    const realHome = useProfileHome({ ...liveHome, LIVE: "1", AUROTRONE_LIVE_GATEWAY: "1" });
-    writeFile(path.join(realHome, ".aurotrone", "aurotrone.json"), '{"live":true}\n');
-    writeFile(path.join(realHome, ".aurotrone", "credentials", "token.txt"), "secret\n");
+    const realHome = useProfileHome({ ...liveHome, LIVE: "1", MAX_LIVE_GATEWAY: "1" });
+    writeFile(path.join(realHome, ".max", "max.json"), '{"live":true}\n');
+    writeFile(path.join(realHome, ".max", "credentials", "token.txt"), "secret\n");
 
     const callerPluginDir = path.join(realHome, "caller-plugins");
-    setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", callerPluginDir);
-    setTestEnvValue("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-    setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-    setTestEnvValue("AUROTRONE_HOME", realHome);
-    setTestEnvValue("AUROTRONE_AGENT_DIR", path.join(realHome, "caller-agent"));
+    setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", callerPluginDir);
+    setTestEnvValue("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+    setTestEnvValue("MAX_HOME", realHome);
+    setTestEnvValue("MAX_AGENT_DIR", path.join(realHome, "caller-agent"));
     setTestEnvValue("PI_CODING_AGENT_DIR", path.join(realHome, "caller-legacy-agent"));
 
     const testEnv = await install({ mode: "hermetic" });
@@ -408,25 +408,25 @@ describe("installTestEnv", () => {
     expect(process.env.HOME).toBe(testEnv.tempHome);
     expect(process.env.TEST_PROFILE_ONLY).toBeUndefined();
     expectEnvAbsent(liveFlags.slice(0, 4));
-    expect(process.env.AUROTRONE_BUNDLED_PLUGINS_DIR).not.toBe(callerPluginDir);
-    expect(path.basename(process.env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? "")).toBe("extensions");
-    expect(process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR).toBe("1");
+    expect(process.env.MAX_BUNDLED_PLUGINS_DIR).not.toBe(callerPluginDir);
+    expect(path.basename(process.env.MAX_BUNDLED_PLUGINS_DIR ?? "")).toBe("extensions");
+    expect(process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR).toBe("1");
     expectEnvAbsent([
-      "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-      "AUROTRONE_HOME",
-      "AUROTRONE_AGENT_DIR",
+      "MAX_DISABLE_BUNDLED_PLUGINS",
+      "MAX_HOME",
+      "MAX_AGENT_DIR",
       "PI_CODING_AGENT_DIR",
     ]);
     expectHomeFiles(
       testEnv.tempHome,
       [],
-      [".aurotrone/aurotrone.json", ".aurotrone/credentials/token.txt"],
+      [".max/Max.json", ".max/credentials/token.txt"],
     );
   });
 
   it.each([
-    ["AUROTRONE_HOME", "live-aware"],
-    ["AUROTRONE_AGENT_DIR", "live-aware"],
+    ["MAX_HOME", "live-aware"],
+    ["MAX_AGENT_DIR", "live-aware"],
     ["PI_CODING_AGENT_DIR", "live-aware"],
     ["TWILIO_ACCOUNT_SID", "hermetic"],
     ["TWILIO_AUTH_TOKEN", "hermetic"],
@@ -506,16 +506,16 @@ describe("installTestEnv", () => {
         GIT_CONFIG_COUNT: "2",
         GIT_CONFIG_KEY_0: "http.https://config-fixture.invalid/.extraheader",
         GIT_CONFIG_VALUE_0: "Authorization: Bearer synthetic-fixture-token",
-        GIT_CONFIG_KEY_1: "aurotrone.fixture",
+        GIT_CONFIG_KEY_1: "max.fixture",
         GIT_CONFIG_VALUE_1: "caller-value",
-        GIT_CONFIG_KEY_19: "aurotrone.unused",
+        GIT_CONFIG_KEY_19: "max.unused",
         GIT_CONFIG_VALUE_19: "",
       };
       await withEnvAsync(
         {
           LIVE: undefined,
-          AUROTRONE_LIVE_TEST: undefined,
-          AUROTRONE_LIVE_GATEWAY: undefined,
+          MAX_LIVE_TEST: undefined,
+          MAX_LIVE_GATEWAY: undefined,
           ...gitConfig,
           FAL_KEY: "fal-sentinel-not-a-real-key-0123456789",
           OPENAI_API_KEY: "synthetic-provider-key",
@@ -525,7 +525,7 @@ describe("installTestEnv", () => {
           const testEnv = await install({ mode });
           const git = spawnSync(
             "git",
-            ["-c", "aurotrone.isolated=active", "config", "--get", "aurotrone.isolated"],
+            ["-c", "max.isolated=active", "config", "--get", "max.isolated"],
             { encoding: "utf8" },
           );
           expect(git.status, git.stderr).toBe(0);
@@ -542,39 +542,39 @@ describe("installTestEnv", () => {
     "isolates and restores inherited supervisor identity in %s mode",
     async (mode) => {
       const supervisorEnv = {
-        LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
-        LAUNCH_JOB_NAME: "ai.aurotrone.gateway",
-        XPC_SERVICE_NAME: "ai.aurotrone.gateway",
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
+        LAUNCH_JOB_LABEL: "ai.max.gateway",
+        LAUNCH_JOB_NAME: "ai.max.gateway",
+        XPC_SERVICE_NAME: "ai.max.gateway",
+        MAX_LAUNCHD_LABEL: "ai.max.gateway",
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
+        MAX_SYSTEMD_UNIT: "max-gateway.service",
         INVOCATION_ID: "test-invocation",
         SYSTEMD_EXEC_PID: "1234",
         JOURNAL_STREAM: "8:1234",
-        AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway",
-        AUROTRONE_SUPERVISOR_MODE: "external",
-        AUROTRONE_WRAPPER: "/fixture/operator-wrapper",
-        AUROTRONE_GATEWAY_SERVICE_PID: "4321",
-        AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "FIXTURE_AUTH_REF",
-        AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+        MAX_WINDOWS_TASK_NAME: "Max Gateway",
+        MAX_SUPERVISOR_MODE: "external",
+        MAX_WRAPPER: "/fixture/operator-wrapper",
+        MAX_GATEWAY_SERVICE_PID: "4321",
+        MAX_SERVICE_MANAGED_ENV_KEYS: "FIXTURE_AUTH_REF",
+        MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
       };
       setEnv(supervisorEnv);
       setTestEnvValue("TEST_UNRELATED_SERVICE_HINT", "preserved");
 
       const testEnv = await install({ mode });
 
-      expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(false);
+      expect(isCurrentProcessLaunchdServiceLabel("ai.max.gateway")).toBe(false);
       for (const platform of ["darwin", "linux", "win32"] as const) {
         expect(detectGatewayRespawnSupervisor(process.env, platform)).toBeNull();
       }
       expectEnvAbsent(Object.keys(supervisorEnv));
       expect(process.env.TEST_UNRELATED_SERVICE_HINT).toBe("preserved");
-      withEnv({ XPC_SERVICE_NAME: "ai.aurotrone.gateway" }, () => {
-        expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(true);
+      withEnv({ XPC_SERVICE_NAME: "ai.max.gateway" }, () => {
+        expect(isCurrentProcessLaunchdServiceLabel("ai.max.gateway")).toBe(true);
       });
       withEnv({ XPC_SERVICE_NAME: "0" }, () => {
-        expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(false);
+        expect(isCurrentProcessLaunchdServiceLabel("ai.max.gateway")).toBe(false);
       });
 
       testEnv.cleanup();

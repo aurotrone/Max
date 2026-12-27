@@ -26,8 +26,8 @@ describe("normalizeWindowsPathPreservingCase", () => {
     ["\\\\?\\C:\\Users\\Peter/Repo", "C:\\Users\\Peter\\Repo"],
     ["\\\\?\\UNC\\Server\\Share\\Folder", "\\\\Server\\Share\\Folder"],
     ["\\\\?\\unc\\Server\\Share\\Folder", "\\\\Server\\Share\\Folder"],
-    ["C:\\Users\\User\\Aurotrone\\src/Components", "C:\\Users\\User\\Aurotrone\\src\\Components"],
-    ["C:\\Users\\User\\Aurotrone  ", "C:\\Users\\User\\Aurotrone  "],
+    ["C:\\Users\\User\\Max\\src/Components", "C:\\Users\\User\\Max\\src\\Components"],
+    ["C:\\Users\\User\\Max  ", "C:\\Users\\User\\Max  "],
   ])("normalizes windows path %s without lowercasing", (input, expected) => {
     expect(normalizeWindowsPathPreservingCase(input)).toBe(expected);
   });

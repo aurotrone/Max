@@ -27,7 +27,7 @@ export function setupFixture(
   missingTargetScript = false,
   corepack = false,
   makeTempDir: typeof tempDirs.make = (prefix, root) => tempDirs.make(prefix, root),
-  registryPackages: readonly string[] = ["@aurotrone/codex"],
+  registryPackages: readonly string[] = ["@max/codex"],
 ) {
   const artifactRoot = path.resolve(".artifacts");
   mkdirSync(artifactRoot, { recursive: true });
@@ -49,26 +49,26 @@ export function setupFixture(
   copyDockerSchedulerHarness(harness);
   mkdirSync(selectedHarness, { recursive: true });
   const version = "2026.8.1";
-  writePackageTarball(root, "aurotrone", version, path.basename(fixture.tarball));
+  writePackageTarball(root, "max", version, path.basename(fixture.tarball));
   const sha256 = sha256File(fixture.tarball);
   const trustedScript = `
 const fs = require('node:fs');
 fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({
-  lane: process.env.AUROTRONE_DOCKER_ALL_LANE_NAME,
+  lane: process.env.MAX_DOCKER_ALL_LANE_NAME,
   cwd: process.cwd(),
   phase: process.argv[2],
-  skipDockerBuild: process.env.AUROTRONE_SKIP_DOCKER_BUILD,
-  registry: process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR,
-  registryVersion: process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION,
-  registrySha256: process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256,
-  target: process.env.AUROTRONE_DOCKER_E2E_REPO_ROOT,
-  harness: process.env.AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR,
-  liveTarget: process.env.AUROTRONE_LIVE_DOCKER_REPO_ROOT,
-  package: process.env.AUROTRONE_CURRENT_PACKAGE_TGZ,
-  sha256: process.env.AUROTRONE_CURRENT_PACKAGE_SHA256,
-  selectedSha: process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA,
-  cache: process.env.AUROTRONE_DOCKER_CACHE_HOME_DIR,
-  tools: process.env.AUROTRONE_DOCKER_CLI_TOOLS_DIR,
+  skipDockerBuild: process.env.MAX_SKIP_DOCKER_BUILD,
+  registry: process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR,
+  registryVersion: process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION,
+  registrySha256: process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256,
+  target: process.env.MAX_DOCKER_E2E_REPO_ROOT,
+  harness: process.env.MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR,
+  liveTarget: process.env.MAX_LIVE_DOCKER_REPO_ROOT,
+  package: process.env.MAX_CURRENT_PACKAGE_TGZ,
+  sha256: process.env.MAX_CURRENT_PACKAGE_SHA256,
+  selectedSha: process.env.MAX_DOCKER_E2E_SELECTED_SHA,
+  cache: process.env.MAX_DOCKER_CACHE_HOME_DIR,
+  tools: process.env.MAX_DOCKER_CLI_TOOLS_DIR,
 }) + '\\n');
 `;
   const poisonedScript = `require('node:fs').writeFileSync(${JSON.stringify(fixture.poison)}, 'old harness'); process.exit(47);`;
@@ -90,7 +90,7 @@ fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({
       );
     }
     fixtureFiles(dir).json("package.json", {
-      name: "aurotrone",
+      name: "max",
       version,
       ...(corepack && { packageManager: dir === selectedHarness ? "pnpm@11.22.0" : "pnpm@12.0.0" }),
       scripts:
@@ -122,7 +122,7 @@ fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({
   });
   const registryManifest = path.join(fixture.registry, "prepublish-plugin-registry.json");
   fixtureFiles(fixture.registry).json("prepublish-plugin-registry.json", {
-    schema: "aurotrone.prepublish-plugin-registry/v1",
+    schema: "max.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha: selectedSha,
     candidateVersion: version,

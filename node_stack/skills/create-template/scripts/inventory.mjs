@@ -5,7 +5,7 @@ import { validateHeaderName } from "node:http";
 import { basename, dirname, isAbsolute, join, posix, resolve, win32 } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
-import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
+import { root as fsSafeRoot } from "@max/fs-safe/root";
 import { stringify } from "yaml";
 import { resolveDefaultCronStaggerMs } from "../../../scripts/lib/cron-stagger.mjs";
 import {
@@ -114,7 +114,7 @@ async function requestDraft(workspace, existingId) {
   if (existingId) {
     return {
       draftId: existingId,
-      path: join(workspace, ".aurotrone", "template-drafts", existingId + ".json"),
+      path: join(workspace, ".max", "template-drafts", existingId + ".json"),
     };
   }
   const result = await cliJson(["templates", "draft", workspace, "--json"]);
@@ -123,7 +123,7 @@ async function requestDraft(workspace, existingId) {
     !result.ok ||
     !draft?.ok ||
     !DRAFT_ID.test(draft.draftId) ||
-    draft.path !== join(workspace, ".aurotrone", "template-drafts", draft.draftId + ".json")
+    draft.path !== join(workspace, ".max", "template-drafts", draft.draftId + ".json")
   ) {
     throw new Error(
       "Draft initialization did not return a confirmed result. Inspect this request before starting another draft.",
@@ -140,7 +140,7 @@ async function stageAvatar(root, projectedUrl, draftId) {
     throw new Error("The agent portrait exceeds the supported image limits.");
   }
   const extension = INLINE_AVATAR_EXTENSIONS[inline[1].toLowerCase()];
-  const relative = `.aurotrone/template-drafts/${draftId}-avatar.${extension}`;
+  const relative = `.max/template-drafts/${draftId}-avatar.${extension}`;
   await root.write(relative, bytes, { mode: 0o600, overwrite: true });
   return relative;
 }
@@ -172,7 +172,7 @@ function summarizeSkills(report, workspace) {
       });
     } else if (
       !release &&
-      skill.source === "aurotrone-workspace" &&
+      skill.source === "max-workspace" &&
       typeof skill.baseDir === "string" &&
       dirname(resolve(skill.baseDir)) === resolve(workspace, "skills")
     ) {
@@ -219,7 +219,7 @@ function summarizeAutomations(result, agentId, warnings) {
       /^heartbeat-/.test(job.name ?? "") ||
       (/^[a-z0-9-]+:/.test(job.declarationKey ?? "") &&
         !job.declarationKey.startsWith(`template:${agentId}:`)) ||
-      message.startsWith("__aurotrone_")
+      message.startsWith("__max_")
     ) {
       continue;
     }
@@ -385,7 +385,7 @@ function copyConnection(name, server) {
       ) {
         return localWarning;
       }
-      if (value === "__AUROTRONE_REDACTED__") {
+      if (value === "__MAX_REDACTED__") {
         const field = /^--[a-z][\w-]*$/i.test(flag ?? "") ? flag.slice(2) : `ARG_${index + 1}`;
         args.push(arg.replace(value, inputName(name + "_" + field)));
       } else {
@@ -584,7 +584,7 @@ async function saveAgentDraft(
   if (Buffer.byteLength(content) > draftByteLimit) {
     throw new Error("The files exceed the size of a private template draft.");
   }
-  await root.write(`.aurotrone/template-drafts/${draftId}.json`, content, { mode: 0o600 });
+  await root.write(`.max/template-drafts/${draftId}.json`, content, { mode: 0o600 });
   return { saved: true, files: files.length, skippedBinaryFiles };
 }
 

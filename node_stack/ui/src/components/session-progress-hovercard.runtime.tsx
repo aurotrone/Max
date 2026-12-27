@@ -1,5 +1,5 @@
 import "../styles/session-progress-hovercard.css";
-import type { ProgressCard, ProgressCardGetParams } from "@aurotrone/gateway-protocol";
+import type { ProgressCard, ProgressCardGetParams } from "@max/gateway-protocol";
 import { render, spread } from "@solidjs/web";
 import { createMemo, onSettled, runWithOwner, Show } from "solid-js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
@@ -46,7 +46,7 @@ function sessionHovercardMenuOpen(owner: HTMLElement): boolean {
     (overlay) =>
       overlay.open &&
       owner.contains(overlay.surface) &&
-      overlay.surface.closest("aurotrone-session-menu, aurotrone-catalog-session-menu") !== null,
+      overlay.surface.closest("max-session-menu, max-catalog-session-menu") !== null,
   );
 }
 
@@ -193,7 +193,7 @@ function createSessionProgressHovercard(
     }
     const agentId =
       parseAgentSessionKey(sessionKey)?.agentId ??
-      target.closest<AppSidebarElement>("aurotrone-app-sidebar")?.expandedAgentId();
+      target.closest<AppSidebarElement>("max-app-sidebar")?.expandedAgentId();
     if (!agentId) {
       return;
     }
@@ -407,7 +407,7 @@ function createSessionProgressHovercard(
     const target = activeTarget;
     const animateEntry = animateNextOpen;
     const card = createPortaledHovercard(
-      `aurotrone-session-progress-hovercard-${++nextHovercardId}`,
+      `max-session-progress-hovercard-${++nextHovercardId}`,
       "session-progress-hovercard",
     );
     const isCurrentCard = () => hovercard.card === card;
@@ -598,7 +598,7 @@ export const SessionProgressHovercard = defineSolidBridge<
   SessionProgressHovercardProps,
   SessionProgressHovercardMethods
 >(
-  "aurotrone-session-progress-hovercard-provider",
+  "max-session-progress-hovercard-provider",
   (props, host) => {
     const bindings = createSessionProgressHovercard(props, host);
     return (

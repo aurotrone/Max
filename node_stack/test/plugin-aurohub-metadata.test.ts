@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveNpmJsonEntries } from "../scripts/lib/npm-json-output.mts";
 import { withAugmentedPluginNpmManifestForPackage } from "../scripts/lib/plugin-npm-package-manifest.mts";
@@ -14,7 +14,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps Parallel publication metadata on its single web category", () => {
   const metadata = JSON.parse(
-    readFileSync(new URL("../extensions/parallel/aurotrone.plugin.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../extensions/parallel/max.plugin.json", import.meta.url), "utf8"),
   );
   expect(metadata.id).toBe("parallel");
   expect(metadata.categories).toEqual(["web"]);
@@ -25,7 +25,7 @@ function fixture({
   categories = ["tools", "web"],
   metadataCategories = ["web"],
 } = {}) {
-  const repoRoot = tempDirs.make("aurotrone-aurohub-metadata-");
+  const repoRoot = tempDirs.make("max-aurohub-metadata-");
   const packageDir = join(repoRoot, "extensions", "demo");
   const aurohubMetadataDir = join(repoRoot, "tooling", "extensions", "demo");
   const manifest = {
@@ -35,23 +35,23 @@ function fixture({
     configSchema: { type: "object", properties: {} },
   };
   const packageJson = {
-    name: "@aurotrone/demo",
+    name: "@max/demo",
     version,
-    files: ["index.js", "aurotrone.plugin.json"],
+    files: ["index.js", "max.plugin.json"],
   };
-  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), manifest);
+  writeJsonFile(join(packageDir, "max.plugin.json"), manifest);
   writeJsonFile(join(packageDir, "package.json"), packageJson);
   writeFileSync(join(packageDir, "index.js"), "module.exports = 'frozen runtime';\n");
-  const setMetadata = (value: Record<string, unknown>, name = "@aurotrone/demo") => {
+  const setMetadata = (value: Record<string, unknown>, name = "@max/demo") => {
     writeJsonFile(join(aurohubMetadataDir, "package.json"), { name, version: "2026.9.3" });
-    writeJsonFile(join(aurohubMetadataDir, "aurotrone.plugin.json"), { id: "demo", ...value });
+    writeJsonFile(join(aurohubMetadataDir, "max.plugin.json"), { id: "demo", ...value });
   };
   setMetadata({
     ...manifest,
     categories: metadataCategories,
     description: "Tooling description must not ship",
   });
-  const manifestPath = join(packageDir, "aurotrone.plugin.json");
+  const manifestPath = join(packageDir, "max.plugin.json");
   const original = readFileSync(manifestPath, "utf8");
   const expectUnchanged = () => expect(readFileSync(manifestPath, "utf8")).toBe(original);
   const expectCleaned = (staged: string) => {
@@ -115,7 +115,7 @@ it.each([
     });
     expect(npm.pluginManifest).toEqual(input.manifest);
     expect(aurohub.packageManifest).toEqual(npm.packageManifest);
-    const nonManifest = (entry: { path: string }) => entry.path !== "package/aurotrone.plugin.json";
+    const nonManifest = (entry: { path: string }) => entry.path !== "package/max.plugin.json";
     expect(aurohub.inventory.filter(nonManifest)).toEqual(npm.inventory.filter(nonManifest));
     input.expectCleaned(staged);
   },
@@ -123,7 +123,7 @@ it.each([
 
 it.each<[string, { id?: string; categories?: string[] }, string?, string?]>([
   ["plugin ID", { id: "another-plugin" }, "match the candidate"],
-  ["package name", {}, "match the candidate", "@aurotrone/another-plugin"],
+  ["package name", {}, "match the candidate", "@max/another-plugin"],
   ["multiple categories", { categories: ["tools", "web"] }],
   ["missing category", { categories: undefined }],
   ["unsupported category", { categories: ["unknown-category"] }],
@@ -134,7 +134,7 @@ it.each<[string, { id?: string; categories?: string[] }, string?, string?]>([
   ],
 ])(
   "rejects %s before invoking the packer",
-  (_label, manifest, error = "exactly one supported", packageName = "@aurotrone/demo") => {
+  (_label, manifest, error = "exactly one supported", packageName = "@max/demo") => {
     const input = fixture();
     input.setMetadata({ categories: ["web"], ...manifest }, packageName);
     const packer = vi.fn();

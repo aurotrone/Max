@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { appendRegularFileSync } from "@aurotrone/fs-safe/advanced";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { appendRegularFileSync } from "@max/fs-safe/advanced";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
-  resolveExistingPreferredAurotroneTmpDir,
-  resolvePreferredAurotroneTmpDir,
-} from "../infra/tmp-aurotrone-dir.js";
+  resolveExistingPreferredMaxTmpDir,
+  resolvePreferredMaxTmpDir,
+} from "../infra/tmp-max-dir.js";
 import { LOG_SUFFIX, ROLLING_LOG_FILE_RE } from "./log-file-shared.js";
 
 const MAX_ROTATED_LOG_FILES = 5;
@@ -102,13 +102,13 @@ export function resolveExistingDefaultFileLogTarget(
   file: string,
   root: DefaultFileLogRoot,
 ): string | undefined {
-  const directory = resolveExistingPreferredAurotroneTmpDir(defaultFileLogRootOptions(root));
+  const directory = resolveExistingPreferredMaxTmpDir(defaultFileLogRootOptions(root));
   return directory ? path.join(directory, file) : undefined;
 }
 
 export function resolveDefaultFileLogTarget(file: string, root: DefaultFileLogRoot): string {
   ensureLogDirectorySync(root.stateDir, true, 0o700);
-  return path.join(resolvePreferredAurotroneTmpDir(defaultFileLogRootOptions(root)), file);
+  return path.join(resolvePreferredMaxTmpDir(defaultFileLogRootOptions(root)), file);
 }
 
 type FileLogBlock = {

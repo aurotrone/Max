@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -7,7 +7,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { preparePriorWorkspaceRewriteInTransaction } from "./session-accessor.sqlite-prior-workspace.js";
 import { selectActiveTranscriptIdentityRows } from "./session-accessor.sqlite-projection-read.js";
@@ -71,7 +71,7 @@ type SqliteTranscriptSuffixMutationPlan = {
 };
 
 function readTranscriptSuffixStorageRows(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   startSeq: number,
   expectedRows: number,
@@ -98,7 +98,7 @@ function readTranscriptSuffixStorageRows(
 }
 
 function prepareIncrementalTranscriptSuffixMutation(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   expectedEvents: readonly TranscriptEvent[],
   nextEvents: readonly TranscriptEvent[],
@@ -332,7 +332,7 @@ function prepareIncrementalTranscriptSuffixMutation(
 }
 
 function prepareSqliteTranscriptSuffixMutation(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   expectedEvents: readonly TranscriptEvent[],
   nextEvents: readonly TranscriptEvent[],
@@ -358,7 +358,7 @@ function prepareSqliteTranscriptSuffixMutation(
 }
 
 export function replaceSqliteTranscriptSuffixInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   input: {
     expectedEvents: readonly TranscriptEvent[];

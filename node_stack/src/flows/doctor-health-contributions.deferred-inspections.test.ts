@@ -24,8 +24,8 @@ it("reports no post-activation inspections from retirement-only update Doctor", 
   const ctx = createDoctorHealthFlowContext({
     retirementOnly: true,
     env: {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
     },
     configResult: { retirementOnly: true },
   });

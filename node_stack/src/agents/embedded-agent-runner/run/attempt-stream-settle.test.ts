@@ -5,8 +5,8 @@ import { createPluginMetadataSnapshot } from "../../../config/plugin-auto-enable
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { runAurotroneAgentWorkerWrite } from "../../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { runMaxAgentWorkerWrite } from "../../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import {
   createAssistant,
@@ -179,12 +179,12 @@ describe("settleEmbeddedAttemptStream liveness", () => {
   it.each(["active provider failure", "aborted during admission", "storage failure"] as const)(
     "records prompt errors only while its writer is live: %s",
     async (scenario) => {
-      await withAurotroneTestState({ label: "prompt-error-settle" }, async (state) => {
+      await withMaxTestState({ label: "prompt-error-settle" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId: "prompt-error-settle",
           sessionKey: "agent:main:prompt-error-settle",
-          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
         const sessionManager = await SessionManager.openAsync(target, state.workspaceDir);
@@ -231,7 +231,7 @@ describe("settleEmbeddedAttemptStream liveness", () => {
         let settlement: ReturnType<typeof settleEmbeddedAttemptStream> | undefined;
         try {
           if (scenario === "aborted during admission") {
-            heldWriter = runAurotroneAgentWorkerWrite(
+            heldWriter = runMaxAgentWorkerWrite(
               { agentId: target.agentId, path: target.storePath },
               gate.wait,
             );
@@ -262,7 +262,7 @@ describe("settleEmbeddedAttemptStream liveness", () => {
             expect(entries).toHaveLength(originalEntries.length + 1);
             expect(entries.at(-1)).toMatchObject({
               type: "custom",
-              customType: "aurotrone:prompt-error",
+              customType: "max:prompt-error",
               data: { error: "synthetic provider failure", runId: input.attempt.runId },
             });
           } else {
@@ -316,7 +316,7 @@ describe("settleEmbeddedAttemptStream liveness", () => {
       expect(input.sessionManager.getEntries()).toContainEqual(
         expect.objectContaining({
           type: "custom",
-          customType: "aurotrone.cache-ttl",
+          customType: "max.cache-ttl",
           data: expect.objectContaining({ prunedToolResults: [{ key, mode: "soft" }] }),
         }),
       );
@@ -330,7 +330,7 @@ describe("attempt projection persistence through settlement", () => {
   registerAgentSessionLoopTestLifecycle();
 
   it("keeps one snapshot across unchanged dispatch, TTL settlement, and reopen", async () => {
-    await withAurotroneTestState({ label: "projection-settle", applyEnv: false }, async (state) => {
+    await withMaxTestState({ label: "projection-settle", applyEnv: false }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "projection-settle",
@@ -385,7 +385,7 @@ describe("attempt projection persistence through settlement", () => {
             manager
               .getBranch()
               .filter(
-                (entry) => entry.type === "custom" && entry.customType === "aurotrone.cache-ttl",
+                (entry) => entry.type === "custom" && entry.customType === "max.cache-ttl",
               );
           const snapshotMarkers = () =>
             markers().filter(

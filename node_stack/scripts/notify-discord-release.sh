@@ -16,7 +16,7 @@ digest=$(printf '%s' "$version" | sha256sum)
 
 if [[ "$NOTIFICATION_KIND" == npm ]]; then
   [[ "$MAINTAINERS_CHANNEL" =~ ^[0-9]+$ ]]
-  jq -n --arg content "Aurotrone $channel release v$version is live on npm!" \
+  jq -n --arg content "Max $channel release v$version is live on npm!" \
     --arg nonce "npm-${digest:0:20}" \
     '{content: $content, allowed_mentions: {parse: []}, nonce: $nonce, enforce_nonce: true}' |
     bash "$sender" "$MAINTAINERS_CHANNEL" >/dev/null
@@ -33,7 +33,7 @@ printf -v content '%s\n' \
   "" \
   "Give it a spin and post any feedback here!: <#$feedback>" \
   "" \
-  "If you're not already on the beta channel, you can switch to it using \`aurotrone update --channel beta\`, or by going to Settings -> Updates (/settings/updates) -> Release Channel -> \`Beta\` in the Control UI" \
+  "If you're not already on the beta channel, you can switch to it using \`max update --channel beta\`, or by going to Settings -> Updates (/settings/updates) -> Release Channel -> \`Beta\` in the Control UI" \
   "" \
   "_if you're using the dev channel you may have issues downgrading if your current sqlite schema version is higher_"
 content="${content%$'\n'}"

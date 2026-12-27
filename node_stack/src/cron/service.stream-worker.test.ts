@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 
 // mock-isolation: this suite exercises worker commits and process shutdown; requester admission
@@ -14,7 +14,7 @@ import { createCronStreamWatchers } from "../gateway/cron-stream-watchers.js";
 import { fakeSupervisor } from "../gateway/cron-stream-watchers.test-helpers.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   readCronRunHistoryPageForTests,
   readCronRunRecordsForTests,
@@ -109,7 +109,7 @@ async function streamFixture(storePath: string) {
 async function withStreamService(
   run: (fixture: Awaited<ReturnType<typeof streamFixture>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "cron-stream-worker" }, async (fixture) => {
+  await withMaxTestState({ label: "cron-stream-worker" }, async (fixture) => {
     const context = await streamFixture(fixture.statePath("cron", "jobs.json"));
     try {
       await run(context);

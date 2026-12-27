@@ -5,7 +5,7 @@ import {
   readParticipantIdentity,
 } from "./session-participant-identity.js";
 
-const invalidIdentity = "Session participant identity is invalid; run aurotrone doctor --fix.";
+const invalidIdentity = "Session participant identity is invalid; run max doctor --fix.";
 
 describe("stored participant identity decoding", () => {
   it("decodes canonical profile and agent columns without rechecking the namespace union", () => {

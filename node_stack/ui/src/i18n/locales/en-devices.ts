@@ -18,14 +18,14 @@ const enDevices = {
       pair: "Pair a device",
       use: "Use SSH",
       description:
-        "Let agents run commands over SSH without installing Aurotrone on the other computer.",
+        "Let agents run commands over SSH without installing Max on the other computer.",
       name: "Machine name",
       example: "Try asking “How much disk space is left on {name}?”",
       host: "Host name or IP address",
       port: "Port",
       user: "SSH username",
       keyHint:
-        "The computer running Aurotrone needs an SSH key that works with this account. Your command approval rules still apply.",
+        "The computer running Max needs an SSH key that works with this account. Your command approval rules still apply.",
       checking: "Checking connection",
       save: "Verify and save",
       edit: "Edit SSH machine",
@@ -57,7 +57,7 @@ const enDevices = {
       editor: {
         title: "Device name editor unavailable",
         description:
-          "Aurotrone couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
+          "Max couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
       },
     },
     inventory: {
@@ -100,10 +100,10 @@ const enDevices = {
       olderPairing: "{count} older pairing of {name}",
       olderPairings: "{count} older pairings of {name}",
       autoPaired: "auto-paired",
-      aurotroneIdLabel: "Access",
-      aurotroneIdManaged:
-        "Connects through Aurotrone ID. Manage people on the Access page, and your own browsers under Signed-in devices in the account menu.",
-      aurotroneIdOpen: "Open Access",
+      maxIdLabel: "Access",
+      maxIdManaged:
+        "Connects through Max ID. Manage people on the Access page, and your own browsers under Signed-in devices in the account menu.",
+      maxIdOpen: "Open Access",
       versionDrift: "Version drift",
       versionDriftTitle:
         "Device {nodeVersion}; Gateway {gatewayVersion}. Update the older version to match.",
@@ -113,10 +113,10 @@ const enDevices = {
       backgroundStopUnavailableTitle:
         "If someone loses access, this device can’t confirm that their background commands have stopped.",
       backgroundStopUpdateCli:
-        "Run aurotrone update on this device. For an installed service, run aurotrone node restart. If you started it in a terminal, stop and rerun your aurotrone node run command.",
+        "Run max update on this device. For an installed service, run max node restart. If you started it in a terminal, stop and rerun your max node run command.",
       backgroundStopUpdateMac:
-        "In the Aurotrone Mac app, go to Dashboard → Settings → Updates → This Mac and choose Check for Updates. Reopen the app if it doesn’t relaunch.",
-      backgroundStopUpdateOther: "Update Aurotrone on this device, then reconnect it.",
+        "In the Max Mac app, go to Dashboard → Settings → Updates → This Mac and choose Check for Updates. Reopen the app if it doesn’t relaunch.",
+      backgroundStopUpdateOther: "Update Max on this device, then reconnect it.",
       backgroundStopUpdateGuide: "Update instructions",
       workerMissingTitle:
         "Required device software is missing. Start a new session on this device to reinstall it.",
@@ -163,7 +163,7 @@ const enDevices = {
       rotateWithheldNext: "The previous token no longer works.",
       rotateWithheldException: "If it doesn’t reconnect on its own, pair it again.",
       rotateWithheldNote: "The new token isn’t shown here because it belongs to another device.",
-      gateway: "Computer running Aurotrone",
+      gateway: "Computer running Max",
       unknownClient: "Unknown device",
       revoked: "Revoked",
       rotate: "Rotate",
@@ -199,7 +199,7 @@ const enDevices = {
         "Switching devices discards unsaved command approval changes for the current device. These changes can’t be recovered.",
       discardConfirm: "Discard changes",
       host: "Device",
-      gateway: "Computer running Aurotrone",
+      gateway: "Computer running Max",
       selectNode: "Select device",
       noNodes: "No paired devices support command approvals yet.",
       defaults: "Host defaults",
@@ -249,7 +249,7 @@ const enDevices = {
       lifecycleUnavailable: "Couldn’t track this connection. Update the Gateway and try again.",
       statusFailed: "Couldn’t check whether the device connected.",
       checkConnectionStatus: "Check connection status",
-      qrAlt: "Aurotrone mobile pairing QR code",
+      qrAlt: "Max mobile pairing QR code",
       qrUnavailable: "QR unavailable. Copy the setup code instead.",
       copySetupCode: "Copy setup code",
       nodeExpiresIn: "This setup link expires in {time}.",
@@ -258,7 +258,7 @@ const enDevices = {
       showSetupCode: "Show setup code",
       pending: "Device requests waiting for review: {count}",
       review: "Review",
-      waiting: "Official Aurotrone mobile apps connect automatically after scanning.",
+      waiting: "Official Max mobile apps connect automatically after scanning.",
       pairedTitle: "Device connected",
       deliveryUncertainTitle: "Couldn’t confirm the device connected",
       deliveryUncertainHint:

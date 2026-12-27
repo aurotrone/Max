@@ -1,4 +1,4 @@
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import type { WorkerTurnSteerReceiptParams } from "../../packages/gateway-protocol/src/schema/worker-turn-steer.js";
@@ -150,7 +150,7 @@ describe("worker turn steering window", () => {
       const signal = await held.started.promise;
       deliver(
         "steer-1",
-        "Continue the Aurotrone runtime event.",
+        "Continue the Max runtime event.",
         "CHILD-RESULT-ONLY-IN-CONTEXT",
         timing,
       );

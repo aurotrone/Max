@@ -9,7 +9,7 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { assertSessionStoreMigrationComplete } from "../config/sessions/startup-migration.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -26,9 +26,9 @@ import {
   readSessionSqliteMigrationManifest as readManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
 import { ExitError } from "../runtime.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { readSessionSqliteMigrationStatus } from "./doctor-session-sqlite-warnings.js";
 import {
   addDeferredPluginSessions,
@@ -48,7 +48,7 @@ import { doctorCommand } from "./doctor.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("rebuilds a missing receipt index while protecting a changed source", async () => {
-  await withAurotroneTestState({ label: "deferred-missing-index" }, async (state) => {
+  await withMaxTestState({ label: "deferred-missing-index" }, async (state) => {
     const { cfg, storePath, scope } = await seedDeferredPluginSessionSource(
       state,
       "default",
@@ -109,9 +109,9 @@ it("rebuilds a missing receipt index while protecting a changed source", async (
 });
 
 it("preserves an empty-index receipt with unindexed history for an existing database", async () => {
-  await withAurotroneTestState({ label: "deferred-empty-index" }, async (state) => {
-    openAurotroneStateDatabase({ env: state.env });
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ label: "deferred-empty-index" }, async (state) => {
+    openMaxStateDatabase({ env: state.env });
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     const directory = state.sessionsDir("main");
     fs.mkdirSync(directory, { recursive: true });
     const storePath = path.join(directory, "sessions.json");
@@ -121,7 +121,7 @@ it("preserves an empty-index receipt with unindexed history for an existing data
       { ...scope, sessionKey: "agent:main:current" },
       { sessionId: "current", updatedAt: 1 },
     );
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     writeTranscript(
       path.join(directory, "historical.jsonl"),
@@ -136,7 +136,7 @@ it("preserves an empty-index receipt with unindexed history for an existing data
         {
           pluginId: "fixture-plugin",
           reason: "Plugin is unavailable.",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
         },
       ],
     });
@@ -195,17 +195,17 @@ it("preserves an empty-index receipt with unindexed history for an existing data
 it.each(["none", "archived", "conflicting-archives", "live", "missing-index"] as const)(
   "settles plugin work after index-free canonical session repair (remaining history: %s)",
   async (history) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "deferred-index-free",
         env: {
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_SERVICE_REPAIR_POLICY: "external",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       },
       async (state) => {
-        openAurotroneStateDatabase({ env: state.env });
-        const cfg: AurotroneConfig = {
+        openMaxStateDatabase({ env: state.env });
+        const cfg: MaxConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "main" }, sessionStore: { agentId: "main" } },
@@ -292,10 +292,10 @@ it.each(["none", "archived", "conflicting-archives", "live", "missing-index"] as
         writeJson(path.join(pluginRoot, "package.json"), {
           name: "@example/session-fixture",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
         fs.writeFileSync(path.join(pluginRoot, "index.cjs"), "module.exports = {};\n");
-        writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
+        writeJson(path.join(pluginRoot, "max.plugin.json"), {
           id: pluginId,
           configSchema: {
             type: "object",
@@ -324,7 +324,7 @@ it.each(["none", "archived", "conflicting-archives", "live", "missing-index"] as
             {
               pluginId,
               reason: "Retained session migration has not completed.",
-              command: "aurotrone doctor --fix",
+              command: "max doctor --fix",
               requiresStateMigration: true,
               configPaths: [["plugins", "entries", pluginId, "config"]],
             },
@@ -424,7 +424,7 @@ it.each(["none", "archived", "conflicting-archives", "live", "missing-index"] as
 );
 
 it("reads each archive manifest once when verifying 32 retained transcripts", async () => {
-  await withAurotroneTestState({ label: "deferred-plugin-manifest-reads" }, async (state) => {
+  await withMaxTestState({ label: "deferred-plugin-manifest-reads" }, async (state) => {
     const { cfg, storePath, scope } = await seedDeferredPluginSessionSource(state);
     addDeferredPluginSessions(storePath, 32);
     const run = sessionDoctor(cfg, state.env, storePath);
@@ -513,7 +513,7 @@ it("reads each archive manifest once when verifying 32 retained transcripts", as
     expect(
       resolveSource(sourceTarget, {
         ...state.env,
-        AUROTRONE_STATE_DIR: state.statePath("other-state"),
+        MAX_STATE_DIR: state.statePath("other-state"),
       }),
     ).toBeUndefined();
     for (const target of manifest.targets) {
@@ -548,7 +548,7 @@ function writeTranscript(file: string, sessionId: string, messageId: string, con
   );
 }
 
-function sessionDoctor(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, store?: string) {
+function sessionDoctor(cfg: MaxConfig, env: NodeJS.ProcessEnv, store?: string) {
   return (mode: "import" | "inspect" | "validate" = "import") =>
     runDoctorSessionSqlite({
       cfg,

@@ -1,5 +1,5 @@
-import { runWithAsyncWorkResources } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runWithAsyncWorkResources } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   closeCodexStartupClientBestEffort,
@@ -83,7 +83,7 @@ export async function withExclusiveCodexAppServerThread<T>(params: {
   return await withCodexAppServerThreadMutation(params.threadId, async () => {
     if (await params.bindingStore.hasOtherThreadOwner(params.threadId, params.identity)) {
       throw new Error(
-        `Codex thread ${params.threadId} is owned by another Aurotrone session or conversation.`,
+        `Codex thread ${params.threadId} is owned by another Max session or conversation.`,
       );
     }
     return await params.run();

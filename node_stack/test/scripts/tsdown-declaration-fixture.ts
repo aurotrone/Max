@@ -48,14 +48,14 @@ function fixtureOptions(root: string, privateQa = false, env: NodeJS.ProcessEnv 
     encoding: "utf8" as const,
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: undefined,
-      AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: undefined,
-      AUROTRONE_INCLUDE_OPTIONAL_BUNDLED: undefined,
+      MAX_BUNDLED_PLUGIN_BUILD_IDS: undefined,
+      MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: undefined,
+      MAX_INCLUDE_OPTIONAL_BUNDLED: undefined,
       ...env,
-      AUROTRONE_BUILD_PRIVATE_QA: privateQa ? "1" : "0",
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0",
-      AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "1024",
-      AUROTRONE_BUILD_ALL_NO_PNPM: "1",
+      MAX_BUILD_PRIVATE_QA: privateQa ? "1" : "0",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "0",
+      MAX_TSDOWN_MAX_OLD_SPACE_MB: "1024",
+      MAX_BUILD_ALL_NO_PNPM: "1",
     },
   };
 }
@@ -146,7 +146,7 @@ const selected = Object.fromEntries(groups.flatMap(config =>
   Object.entries(config.entry).filter(([, source]) => config.dts.entry.some(entry => path.resolve(entry) === path.resolve(source)))
 ));
 const declarations = Object.fromEntries(groups.map(config => [config.name, config.dts.entry]));
-const inputs = configs.filter(config => config.name === "aurotrone-unified")
+const inputs = configs.filter(config => config.name === "max-unified")
   .flatMap(config => Object.values(config.entry));
 process.stdout.write(JSON.stringify({ inputs, selected, declarations }));
 `,
@@ -170,7 +170,7 @@ process.stdout.write(JSON.stringify({ inputs, selected, declarations }));
 export function createDeclarationFixture(
   command: Pick<CommandFixture, "createTempDir">,
   groups: readonly string[] = TSDOWN_PLUGIN_SDK_DTS_CONFIG_GROUPS,
-  root = path.join(fs.realpathSync(command.createTempDir("aurotrone-sdk-declarations-")), "Project"),
+  root = path.join(fs.realpathSync(command.createTempDir("max-sdk-declarations-")), "Project"),
   extraEntrypoints: readonly string[] = [],
 ) {
   return createFixture(groups, root, extraEntrypoints);
@@ -195,8 +195,8 @@ export function createFixture(
   for (const name of [
     ".bin",
     "@babel/parser",
-    "@aurotrone/fs-safe",
-    "@aurotrone/proc-safe",
+    "@max/fs-safe",
+    "@max/proc-safe",
     "@silvia-odwyer/photon-node",
     "highlight.js",
     "playwright-core",
@@ -237,9 +237,9 @@ export function createFixture(
   );
   fs.mkdirSync(path.join(root, "extensions"));
   write(
-    "extensions/code-mode-quickjs/aurotrone.plugin.json",
+    "extensions/code-mode-quickjs/max.plugin.json",
     fs.readFileSync(
-      path.join(sourceRoot, "extensions/code-mode-quickjs/aurotrone.plugin.json"),
+      path.join(sourceRoot, "extensions/code-mode-quickjs/max.plugin.json"),
       "utf8",
     ),
   );
@@ -276,10 +276,10 @@ export function createFixture(
   }
   if (groups === TSDOWN_UNIFIED_DTS_CONFIG_GROUPS) {
     for (const id of ["fixture-a", "fixture-b"]) {
-      write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
+      write(`extensions/${id}/max.plugin.json`, JSON.stringify({ id }));
       write(
         `extensions/${id}/package.json`,
-        JSON.stringify({ name: `@aurotrone/${id}`, exports: { ".": "./dist/index.js" } }),
+        JSON.stringify({ name: `@max/${id}`, exports: { ".": "./dist/index.js" } }),
       );
       write(`extensions/${id}/index.ts`, "export {};\n");
     }
@@ -316,8 +316,8 @@ export function createFixture(
         strict: true,
         types: [],
         paths: {
-          "@aurotrone/llm-core": ["./src/shared.ts"],
-          "@aurotrone/llm-core/contract": ["./contracts/current.ts"],
+          "@max/llm-core": ["./src/shared.ts"],
+          "@max/llm-core/contract": ["./contracts/current.ts"],
         },
       },
       include: ["src/**/*.ts"],
@@ -351,7 +351,7 @@ export function createFixture(
         [
           '/// <reference path="../schema.d.ts" />',
           'import schema from "../schema.sql";',
-          'export { Shared } from "@aurotrone/llm-core";',
+          'export { Shared } from "@max/llm-core";',
           "export function getSchema(): string { return schema; }",
         ].join("\n"),
       );
@@ -360,8 +360,8 @@ export function createFixture(
     write(
       source,
       [
-        'export { Shared } from "@aurotrone/llm-core";',
-        'export type { TransitiveAlias } from "@aurotrone/llm-core/contract";',
+        'export { Shared } from "@max/llm-core";',
+        'export type { TransitiveAlias } from "@max/llm-core/contract";',
         ...declarationInputs.map(({ file, name }) => {
           const relative = path.relative(path.dirname(source), file).replaceAll(path.sep, "/");
           const specifier = (relative.startsWith(".") ? relative : `./${relative}`).replace(

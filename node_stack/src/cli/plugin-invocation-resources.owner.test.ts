@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { Command } from "commander";
-import { resolvePluginProviders } from "aurotrone/plugin-sdk/provider-catalog-runtime";
+import { resolvePluginProviders } from "max/plugin-sdk/provider-catalog-runtime";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { getRegisteredAgentHarness, registerAgentHarness } from "../agents/harness/registry.js";
@@ -178,7 +178,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   };`,
   );
   if (options.sdkProvider) {
-    writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
+    writeFixtureJsonSync(path.join(plugin.dir, "max.plugin.json"), {
       id,
       providers: [id],
       configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -187,8 +187,8 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   const config = { plugins: { allow: [id], load: { paths: [plugin.dir] } } };
   const env = {
     HOME: plugin.dir,
-    AUROTRONE_STATE_DIR: `${plugin.dir}/state`,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: `${plugin.dir}/state`,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   const fixture = {
     id,
@@ -358,8 +358,8 @@ it("seals acquisition before physical disposal even inside retained cleanup", as
 
 it("retains CLI SDK providers through their actual local Gateway context", async () => {
   const { withLocalGatewayRequestScope } = await import("../gateway/local-request-context.js");
-  const { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
-  const state = await createAurotroneTestState({ label: "cli-sdk-local-context" });
+  const { createMaxTestState } = await import("../test-utils/max-test-state.js");
+  const state = await createMaxTestState({ label: "cli-sdk-local-context" });
   const fixture = nativeFixture({ sdkProvider: true });
   const foreign = new LegacyPluginSdkResourceHost();
   try {
@@ -485,9 +485,9 @@ it("leaves standalone command programs with their caller after registration retu
   const fixture = nativeFixture();
   fixture.state.resume.resolve();
   const program = new Command();
-  const configPath = path.join(fixture.env.HOME, "aurotrone.json");
+  const configPath = path.join(fixture.env.HOME, "max.json");
   writeFixtureJsonSync(configPath, fixture.config);
-  await withEnvAsync({ ...fixture.env, AUROTRONE_CONFIG_PATH: configPath }, () =>
+  await withEnvAsync({ ...fixture.env, MAX_CONFIG_PATH: configPath }, () =>
     registerPluginCliCommandsFromValidatedConfig(program, fixture.env),
   );
   expect(getCliPluginInvocationResources()).toBeUndefined();

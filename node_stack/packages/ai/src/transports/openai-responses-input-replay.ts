@@ -1,6 +1,6 @@
-import type { AssistantHistoryMessage, AssistantMessage, Model, Context } from "@aurotrone/llm-core";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import type { AssistantHistoryMessage, AssistantMessage, Model, Context } from "@max/llm-core";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import type { ResponseInput } from "openai/resources/responses/responses.js";
 import { projectJsonObject, projectedJsonEqual } from "./openai-responses-json-projection.js";
 import {
@@ -18,13 +18,13 @@ export function recordResponsesInputReplay(
   replay?: ResponsesInputReplay,
 ) {
   if (replay) {
-    Object.assign(message, { aurotroneResponsesInputReplay: replay });
+    Object.assign(message, { maxResponsesInputReplay: replay });
   }
 }
 
 export function readResponsesInputReplayState(message: AssistantHistoryMessage) {
   const replay =
-    "aurotroneResponsesInputReplay" in message ? message.aurotroneResponsesInputReplay : undefined;
+    "maxResponsesInputReplay" in message ? message.maxResponsesInputReplay : undefined;
   return isRecord(replay) ? replay : undefined;
 }
 
@@ -77,7 +77,7 @@ export function recordResponsesTiming(
     .flatMap((item, index) => (isTimingItem(item) ? [{ index, item }] : []));
   if (items.length) {
     Object.assign(message, {
-      aurotroneResponsesInputReplay: {
+      maxResponsesInputReplay: {
         ...readResponsesInputReplayState(message),
         timing: { ...context, items },
       },
@@ -173,7 +173,7 @@ export function restoreCompactedResponsesDeadline(
       ],
     };
     const messages = context.messages.slice();
-    const restored = { ...first, aurotroneResponsesInputReplay: { ...replay, timing } };
+    const restored = { ...first, maxResponsesInputReplay: { ...replay, timing } };
     messages[messages.indexOf(first)] = restored;
     return { ...context, messages };
   }

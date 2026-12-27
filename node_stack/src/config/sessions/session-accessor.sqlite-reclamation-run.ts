@@ -6,25 +6,25 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { ownedWorkerBytes } from "../../infra/worker-transfer-bytes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { hasAgentDatabaseMaintenanceAuthority } from "../../state/aurotrone-agent-db-lease.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { captureAurotroneAgentDatabaseValidationTransfer } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { hasAgentDatabaseMaintenanceAuthority } from "../../state/max-agent-db-lease.js";
+import { retainMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { captureMaxAgentDatabaseValidationTransfer } from "../../state/max-agent-db-validation-cache.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  getAurotroneAgentDatabaseIfOpen,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+  deferMaxAgentPostCommitPublication,
+  getMaxAgentDatabaseIfOpen,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
-  isAurotroneDatabaseMaintenanceWorkerAccess,
-} from "../../state/aurotrone-state-db-async-lifecycle.js";
+  getMaxDatabaseMaintenanceScope,
+  isMaxDatabaseMaintenanceWorkerAccess,
+} from "../../state/max-state-db-async-lifecycle.js";
 import type {
   DeleteSessionEntryLifecycleParams,
   SqliteSessionReclamationDiagnostics,
@@ -71,8 +71,8 @@ import type { SessionMaintenancePreservationPlan } from "./store-maintenance-pre
 function hasNativeReclamationOwner(): boolean {
   return (
     !isMainThread ||
-    (!isAurotroneDatabaseMaintenanceWorkerAccess() &&
-      (getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true ||
+    (!isMaxDatabaseMaintenanceWorkerAccess() &&
+      (getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true ||
         hasAgentDatabaseMaintenanceAuthority()))
   );
 }
@@ -129,7 +129,7 @@ export async function runSessionDeletionPlanning(
 }
 
 type SqliteSessionReclamationParams = {
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   diagnostics?: SqliteSessionReclamationDiagnostics;
   assertCommitAllowed?: (operation?: RetainedWorkerTransactionAdmission) => void;
@@ -138,7 +138,7 @@ type SqliteSessionReclamationParams = {
     plans?: readonly SessionMaintenancePreservationPlan[],
     operation?: RetainedWorkerTransactionAdmission,
   ) => void;
-  onInProcessCommit?: (database: AurotroneAgentDatabase) => void;
+  onInProcessCommit?: (database: MaxAgentDatabase) => void;
   onMaintenanceMcpCommit?: (release: SessionMaintenanceMcpRelease) => void;
   onWorkerResult?: (
     result: SqliteSessionReclamationResult,
@@ -217,11 +217,11 @@ export async function runSqliteSessionReclamation(
                 }
                 const publish = prepareReclamationPublication(
                   params.plan,
-                  readAurotroneAgentDatabaseIdentity(database).identity,
+                  readMaxAgentDatabaseIdentity(database).identity,
                   result,
                 );
                 if (publish) {
-                  deferAurotroneAgentPostCommitPublication(database, publish);
+                  deferMaxAgentPostCommitPublication(database, publish);
                 }
                 params.onInProcessCommit?.(database);
               },
@@ -256,7 +256,7 @@ export async function runSqliteSessionReclamation(
         claim: SqliteReclamationClaim,
         fileIdentity: AgentDatabaseExecutionFileIdentity,
         validationOwner?: SqliteMutationWorkerValidationOwner,
-        retainedExecution?: AurotroneAgentDatabaseExecution,
+        retainedExecution?: MaxAgentDatabaseExecution,
       ) => {
         const nativeLocation = fileIdentity.nativeLocation;
         const plan = {
@@ -317,9 +317,9 @@ export async function runSqliteSessionReclamation(
               params.plan.databaseOptions,
               async () => {
                 assertRequestCurrent();
-                const database = getAurotroneAgentDatabaseIfOpen(params.plan.databaseOptions);
+                const database = getMaxAgentDatabaseIfOpen(params.plan.databaseOptions);
                 return database && !database.db.isTransaction
-                  ? retainAurotroneAgentDatabaseReadOnly(params.plan.databaseOptions)
+                  ? retainMaxAgentDatabaseReadOnly(params.plan.databaseOptions)
                   : undefined;
               },
               "session.reclamation.retain",
@@ -330,7 +330,7 @@ export async function runSqliteSessionReclamation(
       if (retained?.found) {
         const { database, claim } = retained;
         try {
-          const identity = readAurotroneAgentDatabaseIdentity(database);
+          const identity = readMaxAgentDatabaseIdentity(database);
           return await runWorker(
             claim,
             {
@@ -351,7 +351,7 @@ export async function runSqliteSessionReclamation(
       const plan = params.plan;
       const execution =
         params.retainedExecution ??
-        captureAurotroneAgentDatabaseExecution(
+        captureMaxAgentDatabaseExecution(
           plan.databaseOptions,
           maintenanceIdentity?.key.startsWith("file:")
             ? {
@@ -427,7 +427,7 @@ export async function runSqliteSessionReclamation(
               canonicalPath: expectedSource.canonicalPath,
             };
             const receiveValidation =
-              captureAurotroneAgentDatabaseValidationTransfer(validationSource);
+              captureMaxAgentDatabaseValidationTransfer(validationSource);
             const prepared = await worker.prepare({
               plan,
               diagnostics: params.diagnostics,

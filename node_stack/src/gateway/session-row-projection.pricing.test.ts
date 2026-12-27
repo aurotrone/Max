@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { model } from "../agents/model-catalog-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import {
   seedProjectionRow,
@@ -11,7 +11,7 @@ import { listProjectedSessions } from "./session-utils-list.js";
 
 it("prepares prices before row projection and refreshes them at config publication", () =>
   withSessionRowProjectionState(async (create) => {
-    const config = (input: number): AurotroneConfig => ({
+    const config = (input: number): MaxConfig => ({
       agents: { entries: { main: {} }, defaults: { model: "fixture/priced" } },
       models: {
         providers: {

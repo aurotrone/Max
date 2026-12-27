@@ -237,9 +237,9 @@ process.send("parked");`;
       }
       if (launchd) {
         f.setPlatform("darwin");
-        process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+        process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
       } else {
-        process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+        process.env.MAX_SUPERVISOR_MODE = "external";
       }
       await f.withRunningGateway(async ({ captureSignal, close, start, runtime, exited }) => {
         const replacement = f.createSignaledStart(close);

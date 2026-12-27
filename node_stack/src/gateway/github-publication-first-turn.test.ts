@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
 import { withPreparedEmbeddedGatewayTools } from "../agents/embedded-agent-runner/run/attempt-gateway-tools.js";
-import { createAurotroneTools } from "../agents/aurotrone-tools.js";
+import { createMaxTools } from "../agents/max-tools.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -28,7 +28,7 @@ it.each([
   { label: "local embedded", localEmbedded: true, expected: false },
   { label: "detached", sessionPersistence: "detached" as const, expected: false },
   { label: "tools disabled", disableTools: true, expected: false },
-  { label: "non-Aurotrone harness", harness: "external", expected: false },
+  { label: "non-Max harness", harness: "external", expected: false },
 ])("offers cold publication only to managed Gateway tools: $label", async (scenario) => {
   setRuntimeConfigSnapshot({});
   const clock = createGatewaySchedulerClock(1_000);
@@ -49,7 +49,7 @@ it.each([
     agentId: "main",
     sessionId: "synthetic-first-turn",
     sessionKey: "agent:main:synthetic-first-turn",
-    agentHarnessId: scenario.harness ?? "aurotrone",
+    agentHarnessId: scenario.harness ?? "max",
     sessionPersistence: scenario.sessionPersistence,
     disableTools: scenario.disableTools,
     admittedRunContext,
@@ -57,7 +57,7 @@ it.each([
   };
   const tools = () =>
     withPreparedEmbeddedGatewayTools(attempt, async () =>
-      createAurotroneTools({ githubPublicationAvailable: attempt.githubPublicationAvailable })
+      createMaxTools({ githubPublicationAvailable: attempt.githubPublicationAvailable })
         .map((tool) => tool.name)
         .filter((name) => name.startsWith("github_")),
     );

@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { unlinkIfExists as unlinkIfExistsType } from "aurotrone/plugin-sdk/media-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { unlinkIfExists as unlinkIfExistsType } from "max/plugin-sdk/media-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dispatchSmsInboundEvent, type SmsChannelRuntime } from "./inbound.js";
 import type { sendSmsViaTwilio as sendSmsViaTwilioType } from "./twilio.js";
@@ -19,7 +19,7 @@ vi.mock("./twilio.js", async (importOriginal) => ({
   sendSmsViaTwilio,
 }));
 // mock-isolation: Inbound fixtures own media cleanup without loading the production media runtime.
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({ unlinkIfExists: unlinkIfExistsMock }));
+vi.mock("max/plugin-sdk/media-runtime", () => ({ unlinkIfExists: unlinkIfExistsMock }));
 
 type SmsTurnAdoptionLifecycle = NonNullable<
   Parameters<SmsChannelRuntime["inbound"]["run"]>[0]["turnAdoptionLifecycle"]

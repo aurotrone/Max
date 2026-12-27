@@ -1,11 +1,11 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { dispatchChannelInboundTurn } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { dispatchReplyWithDispatcher } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { dispatchChannelInboundTurn } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { dispatchReplyWithDispatcher } from "max/plugin-sdk/reply-dispatch-runtime";
 import { createNoopThreadBindingManager } from "./thread-bindings.js";
 
 export function nativeCommandContext(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   discordConfig = cfg.channels?.discord ?? {},
 ) {
   return {

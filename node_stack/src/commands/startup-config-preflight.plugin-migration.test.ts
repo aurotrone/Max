@@ -9,7 +9,7 @@ import {
   recordDeferredPluginMigrations,
 } from "../infra/deferred-plugin-migrations.js";
 import * as sql from "../infra/kysely-sync.js";
-import { loadAurotronePlugins, loadAurotronePluginsAsync } from "../plugins/loader.js";
+import { loadMaxPlugins, loadMaxPluginsAsync } from "../plugins/loader.js";
 import {
   createPluginCache,
   retirePluginCache,
@@ -22,7 +22,7 @@ import { disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { getPluginRuntimeLoadContextState } from "../plugins/runtime/load-context-state.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -38,7 +38,7 @@ const migrate = () =>
 
 it("defers startup runtime and divergent engine ownership until Doctor migrates retained data", async () => {
   await withDoctorConfigPreflightHome((home) =>
-    withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+    withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
       const pluginId = "pending-data-fixture";
       const engineId = "Pending-Engine";
       const root = path.join(home, "fixture-plugin");
@@ -63,7 +63,7 @@ it("defers startup runtime and divergent engine ownership until Doctor migrates 
           slots: { contextEngine: engineId },
         },
       };
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       await fs.mkdir(root, { recursive: true });
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await writeFixtureJson(configPath, config);
@@ -71,9 +71,9 @@ it("defers startup runtime and divergent engine ownership until Doctor migrates 
       await writeFixtureJson(path.join(root, "package.json"), {
         name: "@example/pending-data-fixture",
         version: "2.1.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      await writeFixtureJson(path.join(root, "aurotrone.plugin.json"), {
+      await writeFixtureJson(path.join(root, "max.plugin.json"), {
         id: pluginId,
         kind: "context-engine",
         contextEngineIds: [engineId],
@@ -128,7 +128,7 @@ module.exports = { stateMigrations: [{
           {
             pluginId,
             reason: "The replacement package still needs its data migration",
-            command: "aurotrone doctor --fix",
+            command: "max doctor --fix",
             requiresStateMigration: true as const,
             configPaths: [["plugins", "entries", pluginId, "config"]],
             validationExcludedPaths: [["plugins", "entries", pluginId, "config"]],
@@ -149,7 +149,7 @@ module.exports = { stateMigrations: [{
             metadataSnapshot: startup.pluginMetadataSnapshot,
           });
           expect(lookup.startup.pluginIds).toContain(pluginId);
-          const registry = await loadAurotronePluginsAsync({
+          const registry = await loadMaxPluginsAsync({
             config: startup.baseConfig,
             metadataSnapshot: lookup,
             onlyPluginIds: lookup.startup.pluginIds,
@@ -185,7 +185,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
           activated: false,
           activationReason: "configured-unavailable: pending-state-migration",
         });
-        expect(heldRecord?.error).toContain("aurotrone doctor --fix");
+        expect(heldRecord?.error).toContain("max doctor --fix");
         expect(getPluginRuntimeLoadContextState(held.registry)?.selectedContextEngine).toEqual({
           engineId,
           owner: `plugin:${pluginId}`,
@@ -228,7 +228,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
         await migrate();
         expect(await readDeferredPluginMigrationsAsync()).toEqual([]);
         const retried = await withPluginCache(held.cache, () =>
-          loadAurotronePluginsAsync({
+          loadMaxPluginsAsync({
             config,
             metadataSnapshot: held.lookup,
             onlyPluginIds: [pluginId],
@@ -249,10 +249,10 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
           label: "operator label",
         });
         writeConfigMachineState("fixture.unrelated", true);
-        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
         const mainQueries = vi.spyOn(sql, "executeSqliteQuerySync");
         try {
-          for (const loader of [loadAurotronePluginsAsync, loadAurotronePlugins]) {
+          for (const loader of [loadMaxPluginsAsync, loadMaxPlugins]) {
             const cache = createPluginCache();
             caches.push(cache);
             const registry = await withPluginCache(cache, () =>

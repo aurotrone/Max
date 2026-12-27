@@ -7,8 +7,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   projectQaEvidenceScenarioOutcomes,
@@ -90,7 +90,7 @@ function initializeGitFixture(root: string, env = createNestedGitEnv()) {
 }
 
 it("runs the actual Gateway matrix CLI without a provider or import cycle", async ({ signal }) => {
-  const root = tempDirs.make("aurotrone-matrix-cli-");
+  const root = tempDirs.make("max-matrix-cli-");
   await Promise.all(
     ["node_modules", "packages", "home", "tmp"].map((directory) =>
       fs.mkdir(path.join(root, directory)),
@@ -106,7 +106,7 @@ it("runs the actual Gateway matrix CLI without a provider or import cycle", asyn
     SystemRoot: process.env.SystemRoot,
     HOME: path.join(root, "home"),
     USERPROFILE: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home"),
+    MAX_HOME: path.join(root, "home"),
     TMPDIR: path.join(root, "tmp"),
     TEMP: path.join(root, "tmp"),
     TMP: path.join(root, "tmp"),
@@ -163,7 +163,7 @@ it.each([
     write: writeRuntimePostBuildStamp,
   },
 ])("rejects a dirty-built frozen $stamp after its source returns clean", async (testCase) => {
-  const root = tempDirs.make("aurotrone-matrix-producer-provenance-");
+  const root = tempDirs.make("max-matrix-producer-provenance-");
   const input = path.join(root, testCase.input);
   await fs.mkdir(path.dirname(input), { recursive: true });
   await fs.writeFile(input, "export {};\n");
@@ -207,8 +207,8 @@ it.each([
 ] as const)(
   "retains frozen-runtime $executor Gateway workloads and independent evidence (interrupted=$interrupted)",
   async ({ interrupted, executor }) => {
-    const repoRoot = tempDirs.make("aurotrone-matrix-gateway-evidence-");
-    const runtimeDir = tempDirs.make("aurotrone-matrix-frozen-runtime-");
+    const repoRoot = tempDirs.make("max-matrix-gateway-evidence-");
+    const runtimeDir = tempDirs.make("max-matrix-frozen-runtime-");
     const { head: harnessSha } = initializeGitFixture(repoRoot);
     const runtimeSha = "a".repeat(40);
     const source = { gitSha: runtimeSha, sourceDirty: false, sourcePatchSha256: null };
@@ -553,7 +553,7 @@ it.each([
     ...(known === "before" ? [observed] : []),
     unavailable,
     {
-      customType: "aurotrone.nested-tool.v1",
+      customType: "max.nested-tool.v1",
       details: {
         parentToolCallId: "unavailable",
         toolName: "matrix_read",

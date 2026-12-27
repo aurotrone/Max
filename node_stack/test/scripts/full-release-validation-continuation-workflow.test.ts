@@ -76,7 +76,7 @@ it("binds both release callers to the admitted managed Boat watcher", () => {
       ).toBe(result === "success");
     }
     expect(caller.uses).toBe(
-      "aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@" + revision,
+      "max/Max/.github/workflows/full-release-state-watcher.yml@" + revision,
     );
   }
   const selectedSource = readFileSync(
@@ -93,7 +93,7 @@ it("binds both release callers to the admitted managed Boat watcher", () => {
   expect(selected.jobs.watch.needs).toEqual(["provision"]);
   expect(selected.jobs.cleanup.needs).toEqual(["provision", "watch"]);
   expect(selected.jobs.watch["timeout-minutes"]).toBe(720);
-  expect(selected.jobs.watch.env.AUROTRONE_RELEASE_WAIVERS_PATH).toBe(
+  expect(selected.jobs.watch.env.MAX_RELEASE_WAIVERS_PATH).toBe(
     "${{ github.workspace }}/scripts/lib/release-validation-waivers.json",
   );
   expect(
@@ -170,7 +170,7 @@ it.each(["beta", "stable", "full"])(
   "dispatches the release QA performance contract for %s",
   (profile) => {
     const dispatch = allSteps.find((entry) =>
-      String(entry.run).includes("dispatch_child aurotrone-performance.yml"),
+      String(entry.run).includes("dispatch_child max-performance.yml"),
     );
     assert(typeof dispatch?.run === "string");
     const block = dispatch.run.match(/^ {2}performance\)\n([\s\S]*?)^ {4};;$/mu)?.[1];
@@ -192,12 +192,12 @@ it.each(["beta", "stable", "full"])(
       },
     );
     const [workflowName, title, ...args] = output.trim().split("\n");
-    expect(workflowName).toBe("aurotrone-performance.yml");
-    expect(title).toBe("Aurotrone Performance full-release-validation-77-1");
+    expect(workflowName).toBe("max-performance.yml");
+    expect(title).toBe("Max Performance full-release-validation-77-1");
     expect(args).toContain("mode=qa-lab");
     expect(
       releaseChildDispatchInputs(
-        readFileSync(".github/workflows/aurotrone-performance.yml", "utf8"),
+        readFileSync(".github/workflows/max-performance.yml", "utf8"),
         args,
       ),
     ).toMatchObject({
@@ -256,7 +256,7 @@ describe("full release same-parent recovery workflow", () => {
     "reports %s locale diagnostics without changing validation evidence",
     (conclusion) => {
       const summaryStep = step("watch", "Summarize locale validation");
-      const root = tempDirs.make("aurotrone-release-locales-");
+      const root = tempDirs.make("max-release-locales-");
       const diagnosticPath = join(root, "diagnostics.json");
       const summaryPath = join(root, "summary.md");
       const jobs = [
@@ -402,7 +402,7 @@ describe("full release same-parent recovery workflow", () => {
       );
     }
     expect(evaluate(step("watch", "Checkout release state tooling").if ?? "true")).toBe(true);
-    expect(workflowJob("watch").env?.AUROTRONE_RELEASE_WAIVERS_PATH).toBe(
+    expect(workflowJob("watch").env?.MAX_RELEASE_WAIVERS_PATH).toBe(
       "${{ github.workspace }}/scripts/lib/release-validation-waivers.json",
     );
     for (const jobName of ["watch", "summary", "release_execution_plan", "evidence_reuse"]) {
@@ -463,9 +463,9 @@ describe("full release same-parent recovery workflow", () => {
       }
       for (const entry of job.steps) {
         const env = entry.env as Record<string, unknown> | undefined;
-        if (env?.AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR) {
+        if (env?.MAX_RELEASE_CI_SUMMARY_VALIDATOR) {
           expect(
-            env.AUROTRONE_RELEASE_WAIVERS_PATH ?? job.env?.AUROTRONE_RELEASE_WAIVERS_PATH,
+            env.MAX_RELEASE_WAIVERS_PATH ?? job.env?.MAX_RELEASE_WAIVERS_PATH,
             jobName,
           ).toBe(
             jobName === "evidence_reuse"
@@ -477,7 +477,7 @@ describe("full release same-parent recovery workflow", () => {
               ? "/workspace/workflow"
               : verifierRoot;
           expect(
-            String(evaluate(env.AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR)).replace("/./", "/"),
+            String(evaluate(env.MAX_RELEASE_CI_SUMMARY_VALIDATOR)).replace("/./", "/"),
             jobName,
           ).toBe(`${root}/scripts/release-ci-summary.mjs`);
         }

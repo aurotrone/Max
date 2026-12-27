@@ -15,7 +15,7 @@ vi.mock("../../process/exec.js", async (importOriginal) => ({
 
 afterEach(() => vi.resetAllMocks());
 const execute = vi.mocked(runUtf8CommandWithTimeout);
-const repair = "Run `aurotrone update repair` to retry post-update readiness checks.";
+const repair = "Run `max update repair` to retry post-update readiness checks.";
 
 async function inspect(
   outcome: Error | Parameters<typeof processResult>[0],
@@ -25,8 +25,8 @@ async function inspect(
     outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(processResult(outcome)),
   );
   return applyPostPluginUpdateReadiness({
-    root: "/synthetic/aurotrone",
-    entryPath: "/synthetic/aurotrone/dist/index.js",
+    root: "/synthetic/max",
+    entryPath: "/synthetic/max/dist/index.js",
     nodeRunner: process.execPath,
     timeoutMs: 5_000,
     pluginUpdate: createPostCorePluginUpdateResult({ status }),
@@ -80,7 +80,7 @@ it("keeps budget-deferred inspection receipts advisory when no check ran", async
     severity: "warning",
     errorCode: "update-inspection-deferred",
     message: "Inspection allowance exhausted.",
-    fixHint: "Run `aurotrone doctor --fix` after activation.",
+    fixHint: "Run `max doctor --fix` after activation.",
   };
   expect(
     await inspect({

@@ -1,4 +1,4 @@
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
 import { withConsoleLogsRoutedToStderrForJson } from "../cli/json-output-mode.js";
 import { runCliWithExitFinalization } from "../cli/one-shot-exit.js";
 import { withCliCommandCleanup, withCliProcessScope } from "../cli/runtime-cleanup-scope.js";
@@ -30,7 +30,7 @@ async function runDoctorLintWorker(): Promise<void> {
       let exitCode: number;
       try {
         const { preparePostgresPoolForUpdate } = await import("../infra/postgres-sync/pool.js");
-        await preparePostgresPoolForUpdate("aurotrone doctor --fix");
+        await preparePostgresPoolForUpdate("max doctor --fix");
         const { runDoctorLintCliInProcess } = await import("./doctor-lint-runner.js");
         exitCode = await runDoctorLintCliInProcess(defaultRuntime, options, { commandStartedAtMs });
       } finally {

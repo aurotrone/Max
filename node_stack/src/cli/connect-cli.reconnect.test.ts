@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
@@ -15,7 +15,7 @@ import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { configureNodeHost, loadNodeHostConfig } from "../node-host/config.js";
 import { encodePairingSetupCode } from "../pairing/setup-code-payload.js";
 import { restoreAndClearMocks } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { registerConnectCli } from "./connect-cli.js";
 
@@ -55,7 +55,7 @@ async function runConnect(args: string[]) {
 
 describe("connect setup-code replay", () => {
   it("reconnects an ephemeral node with its saved token without sending expired bootstrap auth", async () => {
-    await withAurotroneTestState({ label: "connect-replay" }, async (state) => {
+    await withMaxTestState({ label: "connect-replay" }, async (state) => {
       const claim = await acquireTestPortBlock({ offsets: [0] });
       const server = new WebSocketServer({ host: "127.0.0.1", port: claim.port });
       const on = vi.spyOn(process, "on");
@@ -80,7 +80,7 @@ describe("connect setup-code replay", () => {
           token: "synthetic-paired-node-token",
           scopes: [],
         });
-        process.env.AUROTRONE_GATEWAY_TOKEN = "synthetic-unrelated-gateway-token";
+        process.env.MAX_GATEWAY_TOKEN = "synthetic-unrelated-gateway-token";
         const code = encodePairingSetupCode({
           url: `ws://127.0.0.1:${claim.port}`,
           bootstrapToken: "synthetic-expired-bootstrap",
@@ -149,7 +149,7 @@ describe("connect setup-code replay", () => {
   ])(
     "rejects an expired code for $name before changing the saved endpoint",
     async ({ token, wrongGateway, args }) => {
-      await withAurotroneTestState({ label: "connect-expired-refusal" }, async () => {
+      await withMaxTestState({ label: "connect-expired-refusal" }, async () => {
         const gateway = { host: "127.0.0.1", port: 18789, tls: false, contextPath: "/paired" };
         await configureNodeHost({ gateway, fallbackDisplayName: "Refusal fixture" });
         const identity = loadOrCreateDeviceIdentity();
@@ -161,7 +161,7 @@ describe("connect setup-code replay", () => {
           });
         }
         const saved = await loadNodeHostConfig();
-        process.env.AUROTRONE_GATEWAY_TOKEN = "synthetic-unrelated-gateway-token";
+        process.env.MAX_GATEWAY_TOKEN = "synthetic-unrelated-gateway-token";
         await runConnect([
           encodePairingSetupCode({
             url: `ws://127.0.0.1:18789/${wrongGateway ? "different" : "paired"}`,

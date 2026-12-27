@@ -11,13 +11,13 @@ source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz qr-import)"
 trap 'docker_e2e_cleanup_package_tgz "$PACKAGE_TGZ"' EXIT
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
-if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-  IMAGE_NAME="$(docker_e2e_resolve_image aurotrone-qr-smoke-registry AUROTRONE_QR_SMOKE_IMAGE)"
+if [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
+  IMAGE_NAME="$(docker_e2e_resolve_image max-qr-smoke-registry MAX_QR_SMOKE_IMAGE)"
   docker_e2e_build_or_reuse "$IMAGE_NAME" qr-import "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" bare
   entrypoint_args=()
   command_args=(bash -ec)
 else
-  IMAGE_NAME="$(docker_e2e_resolve_image aurotrone-qr-smoke AUROTRONE_QR_SMOKE_IMAGE)"
+  IMAGE_NAME="$(docker_e2e_resolve_image max-qr-smoke MAX_QR_SMOKE_IMAGE)"
   docker_e2e_build_or_reuse "$IMAGE_NAME" qr-import "$ROOT_DIR/scripts/docker/install-sh-smoke/Dockerfile" "$ROOT_DIR/scripts/docker"
   entrypoint_args=(--entrypoint bash)
   command_args=(-ec)
@@ -27,10 +27,10 @@ run_logged qr-import-run docker_e2e_docker_run_cmd run --rm --user node -e HOME=
   ${entrypoint_args[@]+"${entrypoint_args[@]}"} \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" "$IMAGE_NAME" "${command_args[@]}" '
     cd "$(mktemp -d)"
-    npm install --prefix "$PWD" --omit=dev --no-audit --no-fund "$AUROTRONE_CURRENT_PACKAGE_TGZ"
+    npm install --prefix "$PWD" --omit=dev --no-audit --no-fund "$MAX_CURRENT_PACKAGE_TGZ"
     node --input-type=module <<"NODE"
 import assert from "node:assert/strict";
-import { renderQrTerminal } from "aurotrone/plugin-sdk/media-runtime";
+import { renderQrTerminal } from "max/plugin-sdk/media-runtime";
 const qr = await renderQrTerminal("qr-smoke", { small: true });
 assert.match(qr, /[▀▄█]/, "Expected a rendered terminal QR code");
 console.log(qr);

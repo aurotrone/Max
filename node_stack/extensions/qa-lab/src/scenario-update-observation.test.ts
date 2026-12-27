@@ -11,7 +11,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     const state = await fs.mkdtemp(path.join(os.tmpdir(), "qa-private-update-"));
     let trial: unknown = null;
     const gateway = {
-      runtimeEnv: { AUROTRONE_STATE_DIR: state },
+      runtimeEnv: { MAX_STATE_DIR: state },
       call: async () => ({}),
       readUpdateTrial: async () => trial,
     };
@@ -47,7 +47,7 @@ it("does not accept a launcher and Gateway that agree on the wrong same-version 
     let record = { runId: "accepted", phase: "finished", status: "succeeded", reason: "" };
     const interrupted = new Set<string>();
     const gateway = {
-      runtimeEnv: { AUROTRONE_STATE_DIR: state, AUROTRONE_CURRENT_PACKAGE_TGZ: archive },
+      runtimeEnv: { MAX_STATE_DIR: state, MAX_CURRENT_PACKAGE_TGZ: archive },
       evidenceIdentity: { version: "fixture", protocol: 3, buildId: "other" },
       acceptedUpdateRunIds,
       call: async (method: string) => {

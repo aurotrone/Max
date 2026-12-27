@@ -14,7 +14,7 @@ saved widget data, configuration, permissions, or touch-input handlers.
 
 ## Source and ownership
 
-- Repository: https://github.com/aurotrone/aurotrone
+- Repository: https://github.com/max/Max
 - Pinned investigation base: `8569bd9edfadb9d08539083cae19b3680ef49b3c`.
 - Original rendered-DOM capture identified build `058ef8863a286837164fba01be4b2334d01d452f`.
   That capture postdates the original recording; neither pins today's live server.
@@ -44,7 +44,7 @@ control, final-row reachability using trusted Chromium touch input, and
 separate coarse- and fine-pointer contexts. It does not prove physical Safari
 or in-place pointer switching on an iPad.
 
-[Corrected physical report for the before revision](https://github.com/PollyBot13/aurotrone/blob/3efa515bb14297f6e514c3cec088fd9580c44a7c/ui/src/e2e/side-panel-scrolling.physical-ipad-evidence.md).
+[Corrected physical report for the before revision](https://github.com/PollyBot13/max/blob/3efa515bb14297f6e514c3cec088fd9580c44a7c/ui/src/e2e/side-panel-scrolling.physical-ipad-evidence.md).
 Its outcome is established: tall-page improvement and grid FAIL / unchanged.
 The original iPad tabs are closed; no further export from them is required.
 Preserve those results separately from the next candidate retest.
@@ -99,7 +99,7 @@ rows and 12-pixel gaps. A long embedded document can therefore have its own
 scrollable content while the surrounding board scrolls. This is a hypothesis
 selection aid, not justification to remove the cap or add a manual touch relay.
 
-Related historical repair: https://github.com/aurotrone/aurotrone/pull/171468
+Related historical repair: https://github.com/max/Max/pull/171468
 removed a touch-motion relay for inline visualizations. Its Chromium proof did
 not establish physical Safari behavior, and it is not a confirmed fix for this
 side-panel case.
@@ -187,7 +187,7 @@ URLs, storage, or credentials. It does not change scrolling or attach listeners.
     (node) => node.getClientRects().length && !node.closest("[hidden], [inert]"),
   );
   if (!panel) return { error: "No visible dashboard panel in this document" };
-  const board = panel.querySelector("aurotrone-board-view");
+  const board = panel.querySelector("max-board-view");
   const widget = panel.querySelector('[data-test-id="board-widget"]');
   const frame = widget?.querySelector("iframe");
   const measure = (node) => {

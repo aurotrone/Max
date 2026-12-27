@@ -9,9 +9,9 @@ import {
 
 describe("config io invalid config formatting", () => {
   it("creates INVALID_CONFIG errors with inline details", () => {
-    const err = createInvalidConfigError("/tmp/aurotrone.json", "- gateway.port: bad");
+    const err = createInvalidConfigError("/tmp/max.json", "- gateway.port: bad");
 
-    expect(err.message).toBe("Invalid config at /tmp/aurotrone.json:\n- gateway.port: bad");
+    expect(err.message).toBe("Invalid config at /tmp/max.json:\n- gateway.port: bad");
     expect(err.name).toBe("InvalidConfigError");
     expect(err.code).toBe("INVALID_CONFIG");
     expect(err.details).toBe("- gateway.port: bad");
@@ -19,7 +19,7 @@ describe("config io invalid config formatting", () => {
     expect(isDoctorRecoverableInvalidConfigError(err)).toBe(true);
     expect(
       isDoctorRecoverableInvalidConfigError(
-        createInvalidConfigError("/tmp/aurotrone.json", "manual repair", {
+        createInvalidConfigError("/tmp/max.json", "manual repair", {
           recovery: "manual",
         }),
       ),
@@ -35,7 +35,7 @@ describe("config io invalid config formatting", () => {
     const loggedConfigPaths = createDedupeCache({ ttlMs: 0, maxSize: 4096 });
     const throwInvalid = (message: string) =>
       throwInvalidConfig({
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
         issues: [{ path: "nope", message }],
         logger,
         loggedConfigPaths,
@@ -43,12 +43,12 @@ describe("config io invalid config formatting", () => {
 
     for (const message of ["first error", "first error", "second error", "second error"]) {
       expect(() => throwInvalid(message)).toThrowError(
-        `Invalid config at /tmp/aurotrone.json:\n- nope: ${message}`,
+        `Invalid config at /tmp/max.json:\n- nope: ${message}`,
       );
     }
     expect(logger.error.mock.calls).toEqual([
-      ["Invalid config at /tmp/aurotrone.json:\n- nope: first error"],
-      ["Invalid config at /tmp/aurotrone.json:\n- nope: second error"],
+      ["Invalid config at /tmp/max.json:\n- nope: first error"],
+      ["Invalid config at /tmp/max.json:\n- nope: second error"],
     ]);
   });
 
@@ -60,13 +60,13 @@ describe("config io invalid config formatting", () => {
     const loggedConfigPaths = createDedupeCache({ ttlMs: 0, maxSize: 4096 });
     const throwInvalid = () =>
       throwInvalidConfig({
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
         issues: [{ path: "nope", message: "invalid" }],
         logger,
         loggedConfigPaths,
       });
     expect(throwInvalid).toThrow("logger unavailable");
-    expect(throwInvalid).toThrow("Invalid config at /tmp/aurotrone.json:");
+    expect(throwInvalid).toThrow("Invalid config at /tmp/max.json:");
     expect(logger.error).toHaveBeenCalledTimes(2);
   });
 });

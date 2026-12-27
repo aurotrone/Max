@@ -2,19 +2,19 @@ import type {
   GeneratedImageAsset,
   ImageGenerationProvider,
   ImageGenerationRequest,
-} from "aurotrone/plugin-sdk/image-generation";
+} from "max/plugin-sdk/image-generation";
 import {
   generatedImageAssetFromBase64,
   generatedImageAssetFromDataUrl,
   parseOpenAiCompatibleImageResponse,
   resolveInlineImageJsonResponseMaxBytes,
   toImageDataUrl,
-} from "aurotrone/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { postJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "max/plugin-sdk/media-generation-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { postJsonResponse } from "max/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveOpenRouterGenerationRequestContext } from "./generation-request-context.js";
 import { normalizeOpenRouterBaseUrl } from "./provider-catalog.js";
 

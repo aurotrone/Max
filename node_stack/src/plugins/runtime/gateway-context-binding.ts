@@ -15,7 +15,7 @@ const {
   GatewayContextBinding,
   GatewayContextLifetime,
   canonicalResolverCache,
-} = resolveGlobalSingleton(Symbol.for("aurotrone.gatewayContextBindings"), () => {
+} = resolveGlobalSingleton(Symbol.for("max.gatewayContextBindings"), () => {
   const resolverCache = {
     entries: new WeakMap<object, GatewayContextResolver | null>(),
   };

@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   exitCodeFromFindings,
   runDoctorLintChecks,
   type HealthCheck,
-} from "aurotrone/plugin-sdk/health";
-import { explainToolAvailability } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/health";
+import { explainToolAvailability } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { registerSkillWorkshopDoctorChecks } from "./doctor-health-api.js";
 import { workshopPluginConfig } from "./src/test-support.js";
@@ -23,12 +23,12 @@ function registeredCheck(): HealthCheck {
 
 describe("skill-workshop/tool-policy", () => {
   const workshopCheck = registeredCheck();
-  const context = (cfg: AurotroneConfig, mode: "doctor" | "lint" = "doctor") => ({
+  const context = (cfg: MaxConfig, mode: "doctor" | "lint" = "doctor") => ({
     mode,
     runtime,
     cfg,
   });
-  const detect = (cfg: AurotroneConfig) => workshopCheck.detect(context(cfg));
+  const detect = (cfg: MaxConfig) => workshopCheck.detect(context(cfg));
   const warning = (prefix = "", target?: string) =>
     expect.objectContaining({
       severity: "warning",
@@ -38,7 +38,7 @@ describe("skill-workshop/tool-policy", () => {
       fixHint: `Add ${prefix}tools.alsoAllow: ["skill_workshop"].`,
     });
 
-  it.each<AurotroneConfig["plugins"]>([
+  it.each<MaxConfig["plugins"]>([
     { allow: ["discord"] },
     { deny: ["skill-workshop"] },
     { enabled: false },

@@ -1,4 +1,4 @@
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import { readThreadParentThreadId, readThreadSpawnSource } from "./native-subagent-assignment.js";
 import { buildCodexNativeSubagentAgentPathKey } from "./native-subagent-delivery-receipts.js";
@@ -215,7 +215,7 @@ function resolveInputTarget(
 }
 
 export const NativeModelInputReceiverLineageError = defineCodexBuildState(
-  "aurotrone.codexNativeInputLineageError",
+  "max.codexNativeInputLineageError",
   () => class extends Error {},
 )();
 

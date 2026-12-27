@@ -3,8 +3,8 @@ import {
   copyReplyPayloadMetadata,
   resolveSendableOutboundReplyParts,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/reply-payload";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type TelegramPromptContextSource = { transcriptMessageId: string };
 export type TelegramPromptContextProjection = TelegramPromptContextSource & {

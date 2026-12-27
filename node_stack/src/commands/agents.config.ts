@@ -1,8 +1,8 @@
 import {
   normalizeOptionalString,
   resolvePrimaryStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import pMap from "p-map";
 import {
   listAgentEntries,
@@ -19,7 +19,7 @@ import { pinSurvivorWorkspaceForRosterCollapse } from "../config/agent-workspace
 import { listRouteBindings } from "../config/bindings.js";
 import type { AgentConfig } from "../config/types.agents.js";
 import type { IdentityConfig } from "../config/types.base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 import {
   readAgentDatabaseAdmissionRefusal,
@@ -57,7 +57,7 @@ export function findAgentEntryIndex(list: AgentEntry[], agentId: string): number
   return list.findIndex((entry) => normalizeAgentId(entry.id) === id);
 }
 
-export async function buildAgentSummaries(cfg: AurotroneConfig): Promise<AgentSummary[]> {
+export async function buildAgentSummaries(cfg: MaxConfig): Promise<AgentSummary[]> {
   const defaultAgentId = tryResolveLegacyCompatibilityAgentId(cfg);
   const configuredAgents = listAgentEntries(cfg);
   const orderedIds =
@@ -120,7 +120,7 @@ export async function buildAgentSummaries(cfg: AurotroneConfig): Promise<AgentSu
 }
 
 export function applyAgentConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentId: string;
     name?: string;
@@ -129,7 +129,7 @@ export function applyAgentConfig(
     model?: string | null;
     identity?: IdentityConfig;
   },
-): AurotroneConfig {
+): MaxConfig {
   const agentId = normalizeAgentId(params.agentId);
   const list = listAgentEntries(cfg);
   const index = findAgentEntryIndex(list, agentId);
@@ -160,7 +160,7 @@ export function applyAgentConfig(
     nextList.push(nextEntry);
   }
   const { ownership: _ownership, ...agentsConfig } = cfg.agents ?? {};
-  const nextConfig: AurotroneConfig = {
+  const nextConfig: MaxConfig = {
     ...cfg,
     agents: {
       ...agentsConfig,
@@ -190,10 +190,10 @@ export function applyAgentConfig(
 }
 
 export function pruneAgentConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   removedBindings: number;
   removedAllow: number;
   clearedOwnerRefs: string[];
@@ -314,7 +314,7 @@ export function pruneAgentConfig(
       }
     : cfg.tools;
 
-  const preliminaryConfig: AurotroneConfig = {
+  const preliminaryConfig: MaxConfig = {
     ...cfg,
     agents: nextAgentsConfig,
     bindings: filteredBindings.length > 0 ? filteredBindings : undefined,

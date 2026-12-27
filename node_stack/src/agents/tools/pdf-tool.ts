@@ -1,11 +1,11 @@
-import { normalizeMimeType } from "@aurotrone/media-core/mime";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeMimeType } from "@max/media-core/mime";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import { attachInternalToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import { omitNullRequestHeaders } from "../../../packages/llm-core/src/utils/request-headers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureAmbientGatewayOperatorAuthority } from "../../gateway/operator-invocation-authority.js";
 import { createMediaAssistantTextCoercer } from "../../media-understanding/assistant-text.js";
 import { providerSupportsNativePdfDocument } from "../../media-understanding/defaults.js";
@@ -97,7 +97,7 @@ const PdfToolSchema = Type.Object({
   maxBytesMb: optionalFiniteNumberSchema({ exclusiveMinimum: 0 }),
 });
 
-function hasExplicitPdfToolModelConfig(config?: AurotroneConfig): boolean {
+function hasExplicitPdfToolModelConfig(config?: MaxConfig): boolean {
   return (
     hasToolModelConfig(coercePdfModelConfig(config)) ||
     hasToolModelConfig(coerceImageModelConfig(config))
@@ -105,7 +105,7 @@ function hasExplicitPdfToolModelConfig(config?: AurotroneConfig): boolean {
 }
 
 export function createPdfTool(options?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   agentDir?: string;
   authProfileStore?: AuthProfileStore;

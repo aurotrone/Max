@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { freezeJsonSnapshot, isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
 import type { AgentMessage } from "../runtime/index.js";
 import type { ToolResultPromptProjection } from "./cache-ttl-checkpoint.js";

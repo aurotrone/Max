@@ -16,9 +16,9 @@ import { getGatewayContextResolver } from "../plugins/runtime/gateway-context-bi
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import * as stateDatabase from "../state/aurotrone-state-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import * as stateDatabase from "../state/max-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { getGatewayLifecycleRuntime } from "./server-lifecycle-runtime-context.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
@@ -57,9 +57,9 @@ test("nested state cleanup joins suite ACP reads", async () => {
   let preparing: Promise<void> | undefined;
   let closing = false;
   let sharedPath: string | undefined;
-  const close = stateDatabase.closeAurotroneStateDatabaseByPathAsync;
+  const close = stateDatabase.closeMaxStateDatabaseByPathAsync;
   const closeSpy = vi
-    .spyOn(stateDatabase, "closeAurotroneStateDatabaseByPathAsync")
+    .spyOn(stateDatabase, "closeMaxStateDatabaseByPathAsync")
     .mockImplementation((...args) => {
       if (closing && args[0] === sharedPath) {
         boundary.resolve("closed");
@@ -68,7 +68,7 @@ test("nested state cleanup joins suite ACP reads", async () => {
     });
   const restore: Array<() => void> = [];
   const fixture = withSessionTestState({ layout: "state-only" }, async (state) => {
-    sharedPath = state.statePath("state", "aurotrone.sqlite");
+    sharedPath = state.statePath("state", "max.sqlite");
     const fixtureSignal = getAsyncWorkSignal();
     ensureProfileForEmail("nested-state-reader@example.test");
     const { storePath } = await createSessionStoreDir();
@@ -78,15 +78,15 @@ test("nested state cleanup joins suite ACP reads", async () => {
       throw new Error("Suite Gateway projection is missing");
     }
     await projection.ensureMaterialized();
-    const read = stateReads.executeExistingAurotroneStateRead;
+    const read = stateReads.executeExistingMaxStateRead;
     let held = false;
     const reads = vi
-      .spyOn(stateReads, "executeExistingAurotroneStateRead")
+      .spyOn(stateReads, "executeExistingMaxStateRead")
       .mockImplementation((...args) => {
         if (
           !held &&
           args[1].type === "sessionRows.sharedFacts" &&
-          args[0].env?.AUROTRONE_STATE_DIR === suiteStateDir &&
+          args[0].env?.MAX_STATE_DIR === suiteStateDir &&
           getAsyncWorkSignal() !== fixtureSignal
         ) {
           held = true;
@@ -179,7 +179,7 @@ test("sessions.list reads completed models from each physical agent store", asyn
         provider: agentId === "main" ? "anthropic" : "openai",
         model: agentId === "main" ? "claude-sonnet-4-6" : "gpt-5.4",
         stopReason: "stop",
-        __aurotrone: { runId },
+        __max: { runId },
       },
     });
   }
@@ -293,7 +293,7 @@ test("configured-only parent-owned stores keep lineage children without director
 test("resolves and patches main alias to default agent main key", async () => {
   await deleteSessionEntryLifecycle({
     agentId: "main",
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
     archiveTranscript: false,
     target: { canonicalKey: "agent:main:main", storeKeys: ["agent:main:main"] },
   });

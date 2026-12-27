@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { isChannelConfigured } from "./channel-configured.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const bundledPlugins = vi.hoisted(() => ({
   getBundledChannelPlugin: vi.fn<() => ChannelPlugin | undefined>(),
@@ -22,7 +22,7 @@ function configuredStatePlugin(
   return createChannelTestPluginBase({ id, config: { hasConfiguredState } });
 }
 
-function configured(channel: string, config: AurotroneConfig["channels"], env = {}) {
+function configured(channel: string, config: MaxConfig["channels"], env = {}) {
   return isChannelConfigured({ channels: config }, channel, env);
 }
 function setupPlugins(
@@ -57,7 +57,7 @@ describe("isChannelConfigured", () => {
   });
 
   it.each([true, false])("honors explicit channel enabled=%s", (enabled) => {
-    expect(configured("aurotrone-weixin", { "aurotrone-weixin": { enabled } })).toBe(enabled);
+    expect(configured("max-weixin", { "max-weixin": { enabled } })).toBe(enabled);
   });
 
   it("honors Matrix bootstrap metadata without consulting operational credential hooks", () => {
@@ -68,7 +68,7 @@ describe("isChannelConfigured", () => {
     setupPlugins("matrix", hasConfiguredState);
 
     expect(
-      isChannelConfigured({}, "matrix", { AUROTRONE_STATE_DIR: "state-with-matrix-creds" }),
+      isChannelConfigured({}, "matrix", { MAX_STATE_DIR: "state-with-matrix-creds" }),
     ).toBe(false);
     expect(isChannelConfigured({}, "matrix", { MATRIX_ACCESS_TOKEN: "fixture-token" })).toBe(true);
     expect(

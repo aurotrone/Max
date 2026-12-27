@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withBrowserFetchPreconnect } from "../../../test-fetch.js";
 import "../server-context.chrome-test-harness.js";
@@ -47,8 +47,8 @@ describe("local preview navigation policy", () => {
       .mockReset()
       .mockImplementation(async () => reachable);
     vi.mocked(chrome.isChromeCdpOwnedByPid).mockResolvedValue(true);
-    const running = mockLaunchedChrome(vi.mocked(chrome.launchAurotroneChrome), 1234);
-    vi.mocked(chrome.launchAurotroneChrome).mockImplementation(async () => {
+    const running = mockLaunchedChrome(vi.mocked(chrome.launchMaxChrome), 1234);
+    vi.mocked(chrome.launchMaxChrome).mockImplementation(async () => {
       reachable = true;
       return running;
     });
@@ -61,7 +61,7 @@ describe("local preview navigation policy", () => {
 
   function browserContext(browser?: Parameters<typeof resolveBrowserConfig>[0]) {
     const resolved = resolveBrowserConfig(browser);
-    const profile = expectDefined(resolveProfile(resolved, "aurotrone"), "managed preview profile");
+    const profile = expectDefined(resolveProfile(resolved, "max"), "managed preview profile");
     const state: BrowserServerState = { port: 0, resolved, profiles: new Map() };
     const ctx = createBrowserRouteContext({ getState: () => state });
     const profileCtx = ctx.forProfile(profile.name);
@@ -92,8 +92,8 @@ describe("local preview navigation policy", () => {
     const response = await openPreview(ctx, "http://127.0.0.1:49187/external-preview");
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ reason: "navigation_blocked" });
-    expect(chrome.launchAurotroneChrome).not.toHaveBeenCalled();
-    expect(state.profiles.get("aurotrone")?.running).toBeNull();
+    expect(chrome.launchMaxChrome).not.toHaveBeenCalled();
+    expect(state.profiles.get("max")?.running).toBeNull();
   });
   it.each([
     { url: "about:blank", expectedStatus: 200, expectedCreates: 1 },
@@ -138,10 +138,10 @@ describe("local preview navigation policy", () => {
       await profileCtx.ensureBrowserAvailable();
       const policy = browserNavigationPolicyForProfile(ctx, profileCtx);
       await checkPolicy(policy);
-      const running = expectDefined(state.profiles.get("aurotrone")?.running, "owned browser");
+      const running = expectDefined(state.profiles.get("max")?.running, "owned browser");
       running.proc.emit("exit", 0, null);
       await expect(checkPolicy(policy)).rejects.toThrow(
-        "current Aurotrone-owned local browser process",
+        "current Max-owned local browser process",
       );
     });
   });
@@ -168,10 +168,10 @@ describe("local preview navigation policy", () => {
     ["explicit strict policy", { ssrfPolicy: { dangerouslyAllowPrivateNetwork: false } }],
     ["explicit other allowlist", { ssrfPolicy: { allowedHostnames: ["preview.example"] } }],
     ["explicit deny", { ssrfPolicy: { blockedHostnames: ["127.0.0.1"] } }],
-    ["remote CDP", { profiles: { aurotrone: { cdpUrl: "https://browser.example" } } }],
+    ["remote CDP", { profiles: { max: { cdpUrl: "https://browser.example" } } }],
     ["loopback attach-only", { attachOnly: true }],
     ["explicit browser proxy", { extraArgs: ["--proxy-server=http://proxy.example"] }],
-    ["existing session", { profiles: { aurotrone: { driver: "existing-session" } } }],
+    ["existing session", { profiles: { max: { driver: "existing-session" } } }],
   ] satisfies Array<[string, Parameters<typeof resolveBrowserConfig>[0]]>)(
     "preserves %s",
     (_name, browser) =>

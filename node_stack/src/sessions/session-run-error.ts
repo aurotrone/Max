@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { temporaryAuthorizationFailureKind } from "../../packages/agent-core/src/errors.js";
 import {
   appendProviderErrorDetail,

@@ -1,15 +1,15 @@
 import { setImmediate as nextTurn, setTimeout as delay } from "node:timers/promises";
 import type { ReceiverEvent } from "@slack/bolt";
 import type { WebClientOptions } from "@slack/web-api";
-import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { closeMaxStateDatabaseForTest } from "max/plugin-sdk/channel-ingress-test-runtime";
 import type {
   ChannelIngressMonitorLifecycle,
   ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginJsonValue } from "aurotrone/plugin-sdk/plugin-entry";
-import { peekSystemEventEntries } from "aurotrone/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginJsonValue } from "max/plugin-sdk/plugin-entry";
+import { peekSystemEventEntries } from "max/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installSlackTestRuntime } from "../test-runtime.test-support.js";
 import { registerSlackMemberEvents } from "./events/members.js";
@@ -134,7 +134,7 @@ function attachIngress(
 
 describe("Slack durable ingress", () => {
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     resetSystemEventsForTest();
   });
 

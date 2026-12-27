@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ensureAurotroneExtensionAlias } from "./bundled-plugin-sdk-alias.mjs";
+import { ensureMaxExtensionAlias } from "./bundled-plugin-sdk-alias.mjs";
 import { resolveReleaseTagPackageIdentity } from "./release-version.mjs";
 import { collectRootPackageExcludedExtensionDirs } from "./root-package-bundled-plugin-excludes.mjs";
 
@@ -181,13 +181,13 @@ export function stampDesktopRuntimePlugins(packageRoot, plan) {
   }
   for (const id of plan.pluginIds) {
     const plugin = readJson(path.join(packageRoot, "dist/extensions", id, "package.json"));
-    for (const entry of plugin.aurotrone.extensions) {
+    for (const entry of plugin.max.extensions) {
       if (!fs.statSync(path.join(packageRoot, "dist/extensions", id, entry)).isFile()) {
         throw new Error(`Staged official plugin ${id} is missing ${entry}.`);
       }
     }
   }
-  ensureAurotroneExtensionAlias({
+  ensureMaxExtensionAlias({
     repoRoot: packageRoot,
     distExtensionsRoot: path.join(packageRoot, "dist/extensions"),
   });

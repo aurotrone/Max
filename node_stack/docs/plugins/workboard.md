@@ -15,7 +15,7 @@ It has two kinds of board:
 - **Cards** boards track agent-sized work, with links to each card's task, run, and session.
 - **Sessions** boards group existing sessions into columns using rules.
 
-Workboard tracks local work for one Aurotrone Gateway. It does not replace GitHub
+Workboard tracks local work for one Max Gateway. It does not replace GitHub
 Issues, Linear, or Jira.
 
 ## Enable it
@@ -24,8 +24,8 @@ Workboard is bundled but disabled by default. In the Control UI, open **Plugins*
 select **Workboard**, then **Lifecycle**, and turn it on. Or use the CLI:
 
 ```bash
-aurotrone plugins enable workboard
-aurotrone dashboard
+max plugins enable workboard
+max dashboard
 ```
 
 Enablement applies to a running Gateway automatically. The Workboard tab appears in
@@ -49,7 +49,7 @@ Workboard has no plugin-specific config:
 }
 ```
 
-To turn it off, run `aurotrone plugins disable workboard`.
+To turn it off, run `max plugins disable workboard`.
 
 ## Storage recovery
 
@@ -302,7 +302,7 @@ Repeated dispatches of a card reuse the same session:
 - Assigned cards: `agent:<agentId>:subagent:workboard-<boardId>-<cardId>`
 - Unassigned cards: `subagent:workboard-<boardId>-<cardId>`, on the configured default agent
 
-If a worker does not start, read `startFailures` in `aurotrone workboard dispatch --json`:
+If a worker does not start, read `startFailures` in `max workboard dispatch --json`:
 
 | Failure                    | Fix                                                                                                                                                                          |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -315,22 +315,22 @@ To pause scheduled dispatch for a card, archive it and restore it later.
 
 ### Entry points
 
-Dispatch from the Control UI, `aurotrone workboard dispatch`, or `/workboard dispatch` in a channel. If the CLI cannot reach a local
+Dispatch from the Control UI, `max workboard dispatch`, or `/workboard dispatch` in a channel. If the CLI cannot reach a local
 Gateway, it runs data-only dispatch: it promotes dependencies, cleans stale claims, and blocks timed-out runs, but starts no workers. It does
-not do this when you pass `--url`/`--token`, when a remote Gateway is configured (`AUROTRONE_GATEWAY_URL` or `gateway.mode: remote`), or on auth,
+not do this when you pass `--url`/`--token`, when a remote Gateway is configured (`MAX_GATEWAY_URL` or `gateway.mode: remote`), or on auth,
 permission, and validation failures.
 
-Board metadata can also set `autoDecompose`, `autoDecomposePerDispatch`, `defaultAssignee`, and `orchestratorProfile`. Aurotrone passes these
+Board metadata can also set `autoDecompose`, `autoDecomposePerDispatch`, `defaultAssignee`, and `orchestratorProfile`. Max passes these
 to workers as intent; agents still specify and decompose cards with the Workboard tools.
 
 ## CLI and slash command
 
 ```bash
-aurotrone workboard list [--board <id>] [--status <status>] [--include-archived] [--json]
-aurotrone workboard create "Fix stale card lifecycle" --priority high --labels bug,workboard
-aurotrone workboard show <card-id> [--json]
-aurotrone workboard move <card-id> --status <status> [--json]
-aurotrone workboard dispatch [--board <id>] [--json]
+max workboard list [--board <id>] [--status <status>] [--include-archived] [--json]
+max workboard create "Fix stale card lifecycle" --priority high --labels bug,workboard
+max workboard show <card-id> [--json]
+max workboard move <card-id> --status <status> [--json]
+max workboard dispatch [--board <id>] [--json]
 ```
 
 `list` hides archived cards unless you pass `--include-archived`; `--json` always includes them. `show` and `move` accept an unambiguous
@@ -433,13 +433,13 @@ No method requires `operator.admin`; an admin scope only widens accepted host pa
 
 ## Storage
 
-Workboard stores boards, cards, attachments, run attempts, and notifications in its own SQLite database under the Aurotrone state
+Workboard stores boards, cards, attachments, run attempts, and notifications in its own SQLite database under the Max state
 directory. A card export omits attachment contents. Session transcripts stay in the normal session store.
 
 If you roll back to a release without Sessions boards, each one shows as an empty Cards board. Do not add cards to it: they are rejected once
 the newer release runs again.
 
-Installations with Workboard data from before July 2026 must upgrade through Aurotrone `2026.9.7` and run `aurotrone doctor --fix` before
+Installations with Workboard data from before July 2026 must upgrade through Max `2026.9.7` and run `max doctor --fix` before
 upgrading to the latest version.
 
 ## Troubleshooting
@@ -447,7 +447,7 @@ upgrading to the latest version.
 **The tab says Workboard is unavailable**
 
 ```bash
-aurotrone plugins inspect workboard --runtime --json
+max plugins inspect workboard --runtime --json
 ```
 
 If `plugins.allow` is configured, add `workboard` to it. If `plugins.deny` contains `workboard`, remove it.
@@ -465,7 +465,7 @@ Check the card's agent id and linked session, then open Sessions or Chat to insp
 Confirm there is at least one `ready` card without an active claim:
 
 ```bash
-aurotrone workboard list --status ready
+max workboard list --status ready
 ```
 
 If the CLI reports data-only dispatch, start the Gateway and retry. If the same agent already holds as many active cards as `maxActivePerOwner`

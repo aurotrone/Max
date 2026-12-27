@@ -45,7 +45,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 vi.mock("../../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../infra/update-check.js")>()),
   checkUpdateStatus: async () => ({
-    root: "/fixture/aurotrone",
+    root: "/fixture/max",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "2026.9.8" },
@@ -53,7 +53,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
-  resolveUpdateRoot: async () => "/fixture/aurotrone",
+  resolveUpdateRoot: async () => "/fixture/max",
 }));
 vi.mock("../../commands/node-runtime-diagnostics.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../commands/node-runtime-diagnostics.js")>()),
@@ -65,7 +65,7 @@ vi.mock("../../daemon/service.js", async (importOriginal) => ({
 }));
 
 const createStateDatabase = useUpdateStatusStateFixture({
-  prefix: "aurotrone-update-status-snapshot-",
+  prefix: "max-update-status-snapshot-",
   isolateXdgCacheHome: true,
 });
 
@@ -101,7 +101,7 @@ it("reports how to inspect update history when its frozen snapshot would be too 
 
   const report = runtime.writeJson.mock.lastCall?.[0];
   expect(report).toMatchObject({
-    runStatusError: expect.stringContaining("aurotrone gateway call update.status"),
+    runStatusError: expect.stringContaining("max gateway call update.status"),
   });
   expect(copies.count).toBe(0);
 });

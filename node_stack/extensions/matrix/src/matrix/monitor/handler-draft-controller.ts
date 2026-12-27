@@ -1,12 +1,12 @@
 import {
   createChannelProgressDraftCompositor,
   createLivePreviewLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import type {
   ReplyDispatchRuntimeInfo,
   GetReplyOptions,
   ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-runtime";
 import type { CoreConfig, MatrixConfig, MatrixStreamingMode, ReplyToMode } from "../../types.js";
 import type { MatrixClient } from "../sdk.js";
 import { formatMatrixToolProgressMarkdownCode } from "./handler-helpers.js";

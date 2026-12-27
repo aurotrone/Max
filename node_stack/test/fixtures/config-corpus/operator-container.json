@@ -184,19 +184,19 @@
       "models": {
         "openai/gpt-5.4-mini": {
           "agentRuntime": {
-            "id": "aurotrone"
+            "id": "max"
           }
         },
         "openai/gpt-5.4-nano": {
           "alias": "fixture-alias-9",
           "agentRuntime": {
-            "id": "aurotrone"
+            "id": "max"
           }
         },
         "openai/gpt-5.4-pro": {
           "alias": "fixture-alias-11",
           "agentRuntime": {
-            "id": "aurotrone"
+            "id": "max"
           }
         },
         "openai/gpt-5.4": {

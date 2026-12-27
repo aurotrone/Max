@@ -84,7 +84,7 @@ ${[72, 85, 96].map((value, index) => `<section><h2>${["Completed work", "Service
 </div><script>
 document.fonts.load('16px "FixtureDashboard"').then(()=>document.fonts.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   document.body.dataset.dashboardReady="true";
-  parent.postMessage({type:"aurotrone:bench-dashboard-ready",fontLoaded:[...document.fonts].some(face=>face.family==="FixtureDashboard"&&face.status==="loaded")},"*");
+  parent.postMessage({type:"max:bench-dashboard-ready",fontLoaded:[...document.fonts].some(face=>face.family==="FixtureDashboard"&&face.status==="loaded")},"*");
 })));
 </script></body></html>`;
 }

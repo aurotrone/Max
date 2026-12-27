@@ -163,7 +163,7 @@ export async function printAuroBanner(
   const columns = process.stdout.columns ?? 80;
   if (columns < BANNER_WIDTH) {
     const icon = decorativeEmoji("🦞");
-    const title = supportsDecorativeEmoji() && icon ? `${icon} AUROTRONE ${icon}` : "AUROTRONE";
+    const title = supportsDecorativeEmoji() && icon ? `${icon} MAX ${icon}` : "MAX";
     runtime.log(`${title}\n`);
     return "static";
   }

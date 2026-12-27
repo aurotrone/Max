@@ -13,7 +13,7 @@ import {
   loadSessionEntryReadOnly,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -29,7 +29,7 @@ import {
 import { createDeferredCore } from "../../shared/deferred.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import { sessionCatalogHandlers } from "./session-catalog.js";
@@ -59,7 +59,7 @@ const delivery = () => {
 async function withCatalog(
   run: (fixture: Awaited<ReturnType<typeof createCatalog>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const previousRegistry = getActivePluginRegistry() ?? createEmptyPluginRegistry();
     let fixture: Awaited<ReturnType<typeof createCatalog>> | undefined;
     try {
@@ -77,7 +77,7 @@ async function withCatalog(
 async function createCatalog() {
   const caller = ensureProfileForEmail("catalog-caller@example.test");
   const other = ensureProfileForEmail("catalog-other@example.test");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: {
       roles: {
         default: "writer",

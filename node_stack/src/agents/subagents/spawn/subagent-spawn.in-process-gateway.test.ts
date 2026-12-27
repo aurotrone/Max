@@ -1,14 +1,14 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../../../test/helpers/promise.js";
 import { createExecutionIdentityAdmissionToken } from "../../../audit/execution-identity-admission.js";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../../config/config.js";
 import { captureSessionTranscriptTargetBinding } from "../../../config/sessions/transcript-target-binding.js";
 import { readAgentRuntimeExecutionLineage } from "../../../gateway/agent-runtime-execution-lineage.js";
@@ -70,7 +70,7 @@ vi.mock("../../runtime-plugins.js", () => {
 vi.mock("../registry/subagent-registry-state.js", { spy: true });
 vi.mock("../registry/subagent-registry-persistence.js", { spy: true });
 
-const envSnapshot = captureEnv(["AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_CONFIG_PATH", "MAX_STATE_DIR"]);
 let stateDir = "";
 let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
 const persistRegistryRows = vi.fn<MockSubagentRegistryRows>();
@@ -118,13 +118,13 @@ function parentAuthority() {
   return { parentToken, operationalRunInstance, authority };
 }
 
-async function configure(cfg: AurotroneConfig) {
-  await writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(cfg));
+async function configure(cfg: MaxConfig) {
+  await writeFile(path.join(stateDir, "max.json"), JSON.stringify(cfg));
   clearRuntimeConfigSnapshot();
   await captureRuntimeConfigAsyncReader()();
 }
 
-function workspaceAgents(...ids: string[]): NonNullable<AurotroneConfig["agents"]> {
+function workspaceAgents(...ids: string[]): NonNullable<MaxConfig["agents"]> {
   return {
     defaults: { workspace: stateDir, model: { primary: "openai/gpt-6-astra" } },
     entries: Object.fromEntries(ids.map((id) => [id, { workspace: stateDir }])),
@@ -145,9 +145,9 @@ describe("spawnSubagentDirect in-process Gateway collector launch", () => {
     await configureMockSubagentRegistryPersistence({ persistRegistryRows });
     vi.mocked(restoreSubagentRunsFromDisk).mockResolvedValue(0);
 
-    stateDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-swarm-gateway-"));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+    stateDir = await mkdtemp(path.join(os.tmpdir(), "max-swarm-gateway-"));
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
     await configure({
       logging: { audit: { enabled: true, executionIdentity: true } },
       session: { mainKey: "main", scope: "per-sender" },

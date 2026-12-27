@@ -1,6 +1,6 @@
 import "./web-search-runtime.test-support.js";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 const { preparedWebSearchCatalog: preparedCatalog, webSearchRuntimeMocks: runtimeMocks } =
@@ -31,7 +31,7 @@ vi.mock("../../secrets/runtime-degraded-state.js", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-let config: AurotroneConfig;
+let config: MaxConfig;
 const source = { title: "A source", url: "https://example.com/source" };
 const citation = { url: source.url, title: "Source" };
 const sourceResult = { results: [{ ...source, description: "A snippet" }] };
@@ -79,7 +79,7 @@ beforeEach(() => {
   config = { tools: { web: { search: { provider: "example", cacheTtlMinutes: 15 } } } };
   mocks.prepareProfile.mockImplementation(async () => ({ profileId: undefined }));
   runtimeMocks.catalog.mockImplementation(async () => preparedCatalog());
-  runtimeMocks.runtime.mockReturnValue({ id: "aurotrone" });
+  runtimeMocks.runtime.mockReturnValue({ id: "max" });
   mocks.search.mockResolvedValue({ provider: "example", result: sourceResult });
 });
 

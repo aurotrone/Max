@@ -5,18 +5,18 @@ read_when:
 title: "Google Chat"
 ---
 
-Google Chat runs as the official `@aurotrone/googlechat` plugin: DMs and spaces through Google Chat API webhooks (HTTP endpoint only, no Pub/Sub).
+Google Chat runs as the official `@max/googlechat` plugin: DMs and spaces through Google Chat API webhooks (HTTP endpoint only, no Pub/Sub).
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/googlechat
+max plugins install @max/googlechat
 ```
 
 Local checkout (when running from a git repo):
 
 ```bash
-aurotrone plugins install ./path/to/local/googlechat-plugin
+max plugins install ./path/to/local/googlechat-plugin
 ```
 
 ## Quick setup (beginner)
@@ -26,11 +26,11 @@ aurotrone plugins install ./path/to/local/googlechat-plugin
    - Enable the API if it is not already enabled.
 2. Create a **Service Account**:
    - Press **Create Credentials** > **Service Account**.
-   - Name it whatever you want (e.g., `aurotrone-chat`).
+   - Name it whatever you want (e.g., `max-chat`).
    - Leave permissions and principals blank (**Continue**, then **Done**).
 3. Create and download the **JSON key**:
    - Click the new service account > **Keys** tab > **Add Key** > **Create new key** > **JSON** > **Create**.
-4. Store the downloaded JSON file on your gateway host (e.g., `~/.aurotrone/googlechat-service-account.json`).
+4. Store the downloaded JSON file on your gateway host (e.g., `~/.max/googlechat-service-account.json`).
 5. Create a Google Chat app in the [Google Cloud Console Chat Configuration](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat):
    - Fill in **Application info** (app name, avatar URL, description).
    - Enable **Interactive features**.
@@ -40,9 +40,9 @@ aurotrone plugins install ./path/to/local/googlechat-plugin
    - Under **Visibility**, check **Make this Chat app available to specific people and groups in `<Your Domain>`** and enter your email address.
    - Click **Save**.
 6. Enable the app status: refresh the page, find **App status**, set it to **Live - available to users**, and **Save** again.
-7. Configure Aurotrone with the service account and the webhook audience (must match the Chat app config):
+7. Configure Max with the service account and the webhook audience (must match the Chat app config):
    - Env: `GOOGLE_CHAT_SERVICE_ACCOUNT_FILE=/path/to/service-account.json` (default account only), or
-   - Config: see [Config highlights](#config-highlights). `aurotrone channels add --channel googlechat` also accepts `--audience-type`, `--audience`, `--webhook-path`, and `--webhook-url`.
+   - Config: see [Config highlights](#config-highlights). `max channels add --channel googlechat` also accepts `--audience-type`, `--audience`, `--webhook-path`, and `--webhook-url`.
 8. Start the gateway. Google Chat will POST to your webhook path (default `/googlechat`).
 
 ## Add to Google Chat
@@ -57,7 +57,7 @@ Once the gateway is running and your email is on the visibility list:
 
 ## Public URL (Webhook-only)
 
-Google Chat webhooks require a public HTTPS endpoint. For security, expose **only the `/googlechat` path** to the internet and keep the Aurotrone dashboard and other endpoints private.
+Google Chat webhooks require a public HTTPS endpoint. For security, expose **only the `/googlechat` path** to the internet and keep the Max dashboard and other endpoints private.
 
 ### Option A: Tailscale Funnel (Recommended)
 
@@ -118,7 +118,7 @@ your-domain.com {
 }
 ```
 
-Requests to `your-domain.com/` are ignored or 404, while `your-domain.com/googlechat` routes to Aurotrone.
+Requests to `your-domain.com/` are ignored or 404, while `your-domain.com/googlechat` routes to Max.
 
 ### Option C: Cloudflare Tunnel
 
@@ -130,9 +130,9 @@ Configure the tunnel ingress rules to route only the webhook path:
 ## How it works
 
 1. Google Chat POSTs JSON to the gateway webhook path (POST only, JSON content type required, per-IP rate limited).
-2. Aurotrone authenticates every request before dispatch:
+2. Max authenticates every request before dispatch:
    - Chat app events carry `Authorization: Bearer <token>`. The token is verified before the full body is parsed.
-   - Google Workspace Add-on events carry the token in the body (`authorizationEventObject.systemIdToken`). Aurotrone reads them under a stricter pre-auth budget (16 KB, 3 s) before verification.
+   - Google Workspace Add-on events carry the token in the body (`authorizationEventObject.systemIdToken`). Max reads them under a stricter pre-auth budget (16 KB, 3 s) before verification.
 3. The token is checked against `audienceType` + `audience`:
    - `audienceType: "app-url"` → audience is your HTTPS webhook URL.
    - `audienceType: "project-number"` → audience is the Cloud project number.
@@ -142,13 +142,13 @@ Configure the tunnel ingress rules to route only the webhook path:
    - DMs collapse into the agent's main session by default. Set `session.dmScope` for per-peer DM sessions (see [Session](/concepts/session)).
    - To send one person's DMs to a specific agent, bind their user id: `peer: { kind: "direct", id: "users/<userId>" }`, the id shown in the pairing message. Use the `users/` form; a bare numeric id does not match. A binding on the DM's own `spaces/<spaceId>` takes precedence. Sender bindings do not apply in group spaces.
 5. DM access is pairing by default. Unknown senders receive a pairing code. Approve with:
-   - `aurotrone pairing approve googlechat <code>`
+   - `max pairing approve googlechat <code>`
 6. Group spaces require @-mention by default. Mentions are detected from Chat `USER_MENTION` annotations targeting the app. Set `botUser` (e.g., `users/1234567890`) if detection needs the app's user resource name.
-7. When an exec or plugin approval starts from Google Chat and a stable `users/<id>` approver is configured, Aurotrone posts a native approval card (`cardsV2`) in the originating space or thread. Long command previews show both ends and the number of hidden characters. **Review in Aurotrone** opens the full request when `gateway.publicOrigin` is configured and the Control UI is enabled; `gateway.controlUi.basePath` is included when set. The existing Allow and Deny actions remain available. Card buttons carry opaque callback tokens. The manual `/approve <id> <decision>` prompt appears only when native delivery is unavailable.
+7. When an exec or plugin approval starts from Google Chat and a stable `users/<id>` approver is configured, Max posts a native approval card (`cardsV2`) in the originating space or thread. Long command previews show both ends and the number of hidden characters. **Review in Max** opens the full request when `gateway.publicOrigin` is configured and the Control UI is enabled; `gateway.controlUi.basePath` is included when set. The existing Allow and Deny actions remain available. Card buttons carry opaque callback tokens. The manual `/approve <id> <decision>` prompt appears only when native delivery is unavailable.
 
 ### Inbound durability
 
-After request authentication, Aurotrone removes the add-on authorization object from storage and durably queues Google Chat `MESSAGE` events before returning `200`. A persistence failure returns `503`, allowing Google Chat to retry instead of acknowledging an event that could be lost. A durably queued `200` carries `x-aurotrone-delivery-accepted: durable`. Non-message action acks and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`.
+After request authentication, Max removes the add-on authorization object from storage and durably queues Google Chat `MESSAGE` events before returning `200`. A persistence failure returns `503`, allowing Google Chat to retry instead of acknowledging an event that could be lost. A durably queued `200` carries `x-max-delivery-accepted: durable`. Non-message action acks and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`.
 
 Pending or retryable messages survive a Gateway restart, remain serialized per space, and use the Google Chat message resource name to suppress duplicate queue entries while the active or retained completion record exists. Non-message actions keep their existing detached webhook path and do not receive this durable-queue guarantee. Delivery remains at least once across the queue-to-agent boundary, so a crash during handoff can replay a turn.
 
@@ -202,11 +202,11 @@ Notes:
 - Default webhook path is `/googlechat` when `webhookPath` is unset. `webhookUrl` can supply the path instead.
 - Group keys must be stable space ids (`spaces/<spaceId>`). Display-name keys are deprecated and logged as such.
 - `dangerouslyAllowNameMatching` re-enables mutable email principal matching for allowlists (break-glass compatibility mode). Doctor warns about email entries.
-- Google Chat reaction actions are not exposed. The plugin uses service-account authentication, while Google Chat reaction endpoints require user authentication. Remove unsupported legacy reaction settings with `aurotrone doctor --fix`.
+- Google Chat reaction actions are not exposed. The plugin uses service-account authentication, while Google Chat reaction endpoints require user authentication. Remove unsupported legacy reaction settings with `max doctor --fix`.
 - Native approval cards use Google Chat `cardsV2` button clicks, not reaction events. Approvers come from `allowFrom` or `defaultTo` and must be stable numeric `users/<id>` values.
 - Message actions expose `send`. Remote HTTP(S) attachments are delivered as visible links alongside their captions. Google Chat attachment upload requires user authentication, while this plugin uses service-account authentication, so local files and native uploads are not supported.
 - `typingIndicator`: `message` (default) posts a `_<Bot> is typing..._` placeholder and edits it into the first reply. If the turn ends without a visible reply, the placeholder is removed; queued turns keep it until they finish. `none` disables it. `reaction` requires user OAuth and currently falls back to `message` with a logged error under service-account auth.
-- Aurotrone downloads every supported inbound attachment through the Chat API into the media pipeline, preserving message order. `mediaMaxMb` caps each download (default 20). Google Drive files are not downloaded. The agent receives an unavailable-attachment notice asking for a direct file upload instead. Other unsupported attachment sources receive the same upload guidance. Missing files (HTTP 404) also retain the caption with an unavailable-attachment notice, so later messages in the space can proceed; transient download failures remain retryable. Unavailable or oversize attachments do not prevent later supported files from reaching the agent. Each distinct unavailable or size-limit notice appears once per message.
+- Max downloads every supported inbound attachment through the Chat API into the media pipeline, preserving message order. `mediaMaxMb` caps each download (default 20). Google Drive files are not downloaded. The agent receives an unavailable-attachment notice asking for a direct file upload instead. Other unsupported attachment sources receive the same upload guidance. Missing files (HTTP 404) also retain the caption with an unavailable-attachment notice, so later messages in the space can proceed; transient download failures remain retryable. Unavailable or oversize attachments do not prevent later supported files from reaching the agent. Each distinct unavailable or size-limit notice appears once per message.
 - Bot-authored messages are ignored by default. With `allowBots: true`, accepted bot messages use shared [bot loop protection](/channels/bot-loop-protection): configure `channels.defaults.botLoopProtection`, then override with `channels.googlechat.botLoopProtection` or `channels.googlechat.groups.<space>.botLoopProtection`.
 
 Custom emoji listing is unavailable because Google Chat's `customEmojis.list` endpoint requires user authentication with the `chat.customemojis` or `chat.customemojis.readonly` scope. This plugin authenticates exclusively as a service account with the `chat.bot` scope, which cannot access that endpoint.
@@ -228,7 +228,7 @@ The webhook handler is not registered. Common causes:
 1. **Channel not configured**: the `channels.googlechat` section is missing. Verify with:
 
    ```bash
-   aurotrone config get channels.googlechat
+   max config get channels.googlechat
    ```
 
    If it returns "Config path not found", add the configuration (see [Config highlights](#config-highlights)).
@@ -236,26 +236,26 @@ The webhook handler is not registered. Common causes:
 2. **Plugin not enabled**: check plugin status:
 
    ```bash
-   aurotrone plugins list | grep googlechat
+   max plugins list | grep googlechat
    ```
 
-   If it shows "disabled", run `aurotrone plugins enable googlechat` and check the [application result](/plugins/manage-plugins#apply-changes-and-inspect).
+   If it shows "disabled", run `max plugins enable googlechat` and check the [application result](/plugins/manage-plugins#apply-changes-and-inspect).
 
 3. **Configuration not applied**: check [hot reload](/gateway/configuration/hot-reload) status and Gateway logs. Start the Gateway if it is offline. If you changed the service environment, restart the Gateway to load it.
 
 Verify the channel is running:
 
 ```bash
-aurotrone channels status
+max channels status
 # Should show: Google Chat default: enabled, configured, ...
 ```
 
 ### Other issues
 
-- `aurotrone channels status --probe` surfaces auth errors and missing audience config (`audience` and `audienceType` are both required).
+- `max channels status --probe` surfaces auth errors and missing audience config (`audience` and `audienceType` are both required).
 - If no messages arrive, confirm the Chat app's webhook URL and trigger configuration.
 - If mention gating blocks replies, set `botUser` to the app's user resource name and check `requireMention`.
-- `aurotrone logs --follow` while sending a test message shows whether requests reach the gateway.
+- `max logs --follow` while sending a test message shows whether requests reach the gateway.
 
 ## Related
 

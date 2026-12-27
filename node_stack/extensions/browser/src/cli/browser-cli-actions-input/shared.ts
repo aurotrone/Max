@@ -1,13 +1,13 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
-import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { danger, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { FsSafeError, readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { readByteStreamWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { danger, defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { FsSafeError, readRegularFile } from "max/plugin-sdk/security-runtime";
 import {
   asRecord,
   normalizeOptionalString,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveBrowserActRequestTimeoutMs } from "../../browser/act-policy.js";
 import type { browserAct } from "../../browser/client-actions.js";
 import type { BrowserActRequest, BrowserFormField } from "../../browser/client-actions.types.js";
@@ -53,7 +53,7 @@ export async function runBrowserAction(params: {
           })
         : [];
       defaultRuntime.log(
-        `Action blocked by a modal dialog${ids.length ? ` (${ids.join(", ")})` : ""}. Use aurotrone browser dialog${profile ? ` --browser-profile=${profile}` : ""} --accept or --dismiss${ids.length ? " --dialog-id <id>" : ""} to continue.`,
+        `Action blocked by a modal dialog${ids.length ? ` (${ids.join(", ")})` : ""}. Use max browser dialog${profile ? ` --browser-profile=${profile}` : ""} --accept or --dismiss${ids.length ? " --dialog-id <id>" : ""} to continue.`,
       );
     } else if (result.aborted) {
       const { reason, afterAction, skipped } = result.aborted;
@@ -126,7 +126,7 @@ const ACTIONS_INPUT_MAX_BYTES = 1_000_000;
 function createActionsInputTooLargeError(source: string, cause?: unknown): FsSafeError {
   return new FsSafeError(
     "too-large",
-    `${source} exceeds ${ACTIONS_INPUT_MAX_BYTES} bytes. Split the batch plan into smaller files or run multiple aurotrone browser batch commands.`,
+    `${source} exceeds ${ACTIONS_INPUT_MAX_BYTES} bytes. Split the batch plan into smaller files or run multiple max browser batch commands.`,
     { cause },
   );
 }

@@ -20,13 +20,13 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteAuditRecordWriter } from "../infra/sqlite-audit-record-store.async.js";
 import { createSqliteAuditRecordStore } from "../infra/sqlite-audit-record-store.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  withAurotroneAgentDatabaseAsync,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  withMaxAgentDatabaseAsync,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { runAgentExecWithMock as runExec } from "./agent-exec.test-helpers.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -46,13 +46,13 @@ afterEach(() => {
 });
 const success = () => ({ payloads: [{ text: "done", mediaUrl: null }], meta: { durationMs: 1 } });
 function stateFixture() {
-  return { stateDir: tempDirs.make("aurotrone-agent-exec-lock-") };
+  return { stateDir: tempDirs.make("max-agent-exec-lock-") };
 }
 async function expectOwner(stateDir: string, held: boolean) {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   const owner = await readActiveGatewayLockIdentity({ env, includeEmbedded: true });
   expect(owner?.pid).toBe(held ? process.pid : undefined);
@@ -62,7 +62,7 @@ it.each([false, true])(
   "keeps local CLI custody only when automatic cleanup is uncertain (uncertain: %s)",
   async (uncertain) => {
     const { stateDir } = stateFixture();
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const { config } = createCanonicalAgentConfigFixture({
       agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
     });
@@ -71,8 +71,8 @@ it.each([false, true])(
     const { agentCliCommand } = await import("./agent-via-gateway.js");
     const command = vi.mocked(agentCommand);
     const log = { warn: vi.fn() };
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     resetConfigRuntimeState();
     try {
       command.mockReset().mockImplementationOnce(async () => {
@@ -111,7 +111,7 @@ describe("agent exec retained-state ownership", () => {
     "preserves state after uncertain runtime cleanup (retained: %s)",
     async (retained) => {
       const fixture = retained ? stateFixture() : undefined;
-      const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+      const previousStateDir = process.env.MAX_STATE_DIR;
       const cleanupScope = createAgentCleanupScope();
       let stateDir = "";
       try {
@@ -121,7 +121,7 @@ describe("agent exec retained-state ownership", () => {
             fixture ? { stateDir: fixture.stateDir } : {},
             createTestRuntime(),
             async () => {
-              stateDir = process.env.AUROTRONE_STATE_DIR!;
+              stateDir = process.env.MAX_STATE_DIR!;
               await fs.writeFile(path.join(stateDir, "owned-work"), "still owned");
               recordAgentCleanupFailure();
               return success();
@@ -137,7 +137,7 @@ describe("agent exec retained-state ownership", () => {
           error: { kind: "cleanup" },
         });
         expect(cleanupScope.outcome).toBe("uncertain");
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(previousStateDir);
+        expect(process.env.MAX_STATE_DIR).toBe(previousStateDir);
         if (fixture) {
           await expectOwner(fixture.stateDir, true);
         }
@@ -184,7 +184,7 @@ describe("agent exec retained-state ownership", () => {
       fixture ? { stateDir: fixture.stateDir } : {},
       runtime,
       async (opts) => {
-        stateDir = process.env.AUROTRONE_STATE_DIR!;
+        stateDir = process.env.MAX_STATE_DIR!;
         await fs.writeFile(path.join(stateDir, "keep.txt"), "keep");
         const signal = opts.abortSignal as AbortSignal;
         const pending = new Promise<never>((_, reject) => {
@@ -219,11 +219,11 @@ describe("agent exec retained-state ownership", () => {
 });
 
 it("closes temporary databases before removal and preserves independent handles", async () => {
-  const independentRoot = tempDirs.make("aurotrone-agent-exec-independent-");
-  const independent = openAurotroneStateDatabase({
-    env: { AUROTRONE_STATE_DIR: independentRoot },
+  const independentRoot = tempDirs.make("max-agent-exec-independent-");
+  const independent = openMaxStateDatabase({
+    env: { MAX_STATE_DIR: independentRoot },
   });
-  const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+  const previousStateDir = process.env.MAX_STATE_DIR;
   const runtime = createTestRuntime();
   let runStateDir: string | undefined;
   let agentPath: string | undefined;
@@ -240,11 +240,11 @@ it("closes temporary databases before removal and preserves independent handles"
   });
   try {
     const result = await runExec("inspect", { authEnvOnly: true }, runtime, async () => {
-      runStateDir = process.env.AUROTRONE_STATE_DIR;
-      const shared = openAurotroneStateDatabase();
+      runStateDir = process.env.MAX_STATE_DIR;
+      const shared = openMaxStateDatabase();
       handles.push(shared.db);
       statePath = shared.path;
-      await withAurotroneAgentDatabaseAsync({ agentId: "main" }, (database) => {
+      await withMaxAgentDatabaseAsync({ agentId: "main" }, (database) => {
         handles.push(database.db);
         agentPath = database.path;
       });
@@ -273,18 +273,18 @@ it("closes temporary databases before removal and preserves independent handles"
     });
     expect(result.exitCode).toBe(0);
     expect(runtime.error).not.toHaveBeenCalledWith(expect.stringContaining("cleanup failed"));
-    expect(process.env.AUROTRONE_STATE_DIR).toBe(previousStateDir);
+    expect(process.env.MAX_STATE_DIR).toBe(previousStateDir);
     await expect(fs.stat(runStateDir!)).rejects.toMatchObject({ code: "ENOENT" });
     expect(independent.db.prepare("SELECT 1 AS value").get()).toEqual({ value: 1 });
   } finally {
     removed.mockRestore();
     if (agentPath) {
-      await closeAurotroneAgentDatabaseByPathAsync(agentPath);
+      await closeMaxAgentDatabaseByPathAsync(agentPath);
     }
     if (statePath) {
-      await closeAurotroneStateDatabaseByPathAsync(statePath);
+      await closeMaxStateDatabaseByPathAsync(statePath);
     }
-    await closeAurotroneStateDatabaseByPathAsync(independent.path);
+    await closeMaxStateDatabaseByPathAsync(independent.path);
     if (runStateDir) {
       await remove(runStateDir, { recursive: true, force: true });
     }

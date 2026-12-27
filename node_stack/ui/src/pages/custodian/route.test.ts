@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { createComponent, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -59,12 +59,12 @@ describe("custodian route", () => {
       { wrapper: provider.wrapper },
     );
     flush();
-    expect(container.querySelector("aurotrone-custodian-page")).toBeNull();
+    expect(container.querySelector("max-custodian-page")).toBeNull();
 
     setData({ onboarding: false, intent: null });
     flush();
     const normalPage = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "aurotrone-custodian-page",
+      "max-custodian-page",
     );
     await normalPage?.updateComplete;
     expect(normalPage?.querySelector(".custodian__header .btn")).toBeNull();
@@ -76,7 +76,7 @@ describe("custodian route", () => {
     flush();
     const onboardingPage = container.querySelector<
       HTMLElement & { updateComplete: Promise<boolean> }
-    >("aurotrone-custodian-page");
+    >("max-custodian-page");
     await onboardingPage?.updateComplete;
     expect(onboardingPage?.querySelector(".custodian__header .btn")).not.toBeNull();
     expect(onboardingPage?.querySelector(".custodian__header--minimal")).not.toBeNull();

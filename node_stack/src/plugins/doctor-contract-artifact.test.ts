@@ -10,8 +10,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
 import { createRuntimeProcessEntrypoints } from "../infra/runtime-process-manifest.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { parseInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -43,7 +43,7 @@ function publishFixtureProcessEntrypoints(ownerUrl: string) {
 
 describe("Doctor artifact hash and loading agreement", () => {
   it("keeps the selected bytes consistent across source and built hosts", async () => {
-    const root = fs.realpathSync(tempDirs.make("aurotrone-doctor-artifacts-"));
+    const root = fs.realpathSync(tempDirs.make("max-doctor-artifacts-"));
     const bundled = await build({
       stdin: {
         contents: [
@@ -106,7 +106,7 @@ describe("Doctor artifact hash and loading agreement", () => {
       fs.mkdirSync(path.join(root, mode));
       fs.writeFileSync(path.join(root, mode, "owner.mjs"), output.contents);
       publishFixtureProcessEntrypoints(pathToFileURL(path.join(root, mode, "owner.mjs")).href);
-      for (const schema of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
+      for (const schema of ["max-agent-schema.sql", "max-state-schema.sql"]) {
         fs.copyFileSync(path.resolve("src/state", schema), path.join(root, mode, schema));
       }
     }
@@ -229,14 +229,14 @@ describe("Doctor artifact hash and loading agreement", () => {
       }
       fs.writeFileSync(
         path.join(pluginRoot, "package.json"),
-        JSON.stringify({ name: "doctor-fixture", type: "module", aurotrone: packageManifest }),
+        JSON.stringify({ name: "doctor-fixture", type: "module", max: packageManifest }),
       );
       fs.writeFileSync(
         path.join(pluginRoot, "index.ts"),
         'throw new Error("runtime must remain unloaded");\n',
       );
       fs.writeFileSync(
-        path.join(pluginRoot, "aurotrone.plugin.json"),
+        path.join(pluginRoot, "max.plugin.json"),
         JSON.stringify({
           id: "demo",
           configSchema: { type: "object" },
@@ -265,7 +265,7 @@ describe("Doctor artifact hash and loading agreement", () => {
         }
         fs.writeFileSync(
           path.join(stagingRoot, "package.json"),
-          JSON.stringify({ type: "module", aurotrone: { extensions: [`./index${extension}`] } }),
+          JSON.stringify({ type: "module", max: { extensions: [`./index${extension}`] } }),
         );
       }
       contents.set(`${relativePluginRoot}/contract-api.js`, contract("broad", ".js"));
@@ -292,7 +292,7 @@ describe("Doctor artifact hash and loading agreement", () => {
           path.join(builtRoot, "package.json"),
           JSON.stringify({
             type: "module",
-            aurotrone: {
+            max: {
               extensions: row.ambiguous ? ["./index.js", "./other.cjs"] : [`./index${extension}`],
             },
           }),
@@ -341,7 +341,7 @@ describe("Doctor artifact hash and loading agreement", () => {
         const cache = owner.createPluginCache();
         owner.adoptProcessPluginCache(cache);
         await owner.withPluginCache(cache, async () => {
-          const env = { HOME: row.root, AUROTRONE_STATE_DIR: path.join(row.root, "state"), AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(row.root, "extensions"), AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1", AUROTRONE_VERSION: "2026.9.2", VITEST: "true" };
+          const env = { HOME: row.root, MAX_STATE_DIR: path.join(row.root, "state"), MAX_BUNDLED_PLUGINS_DIR: path.join(row.root, "extensions"), MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1", MAX_VERSION: "2026.9.2", VITEST: "true" };
           const config = { plugins: { entries: { demo: { enabled: true } }, ...(row.sourcePreferred ? { load: { paths: [row.pluginRoot] } } : {}) } };
           const candidate = { idHint: "demo", rootDir: row.pluginRoot, source: path.join(row.pluginRoot, "index.ts"), packageDir: row.pluginRoot, origin: row.origin ?? "bundled", packageManifest: row.packageManifest, ...(row.sourcePreferred ? { sourcePreferred: true } : {}) };
           const index = owner.loadInstalledPluginIndex({ candidates: [candidate], config, env });
@@ -353,7 +353,7 @@ describe("Doctor artifact hash and loading agreement", () => {
           const entries = await owner.withPluginMetadataSnapshotScope(snapshot, () => owner.readPluginDoctorContracts({ config, env, pluginIds: ["demo"], surface: "stateMigrations" }), { config, env });
           assert.equal(entries.length, 1, row.name);
           assert.equal(entries[0].migration.id, "fixture-state", row.name);
-          const input = { config, env, stateDir: env.AUROTRONE_STATE_DIR, oauthDir: path.join(row.root, "oauth"), context: {} };
+          const input = { config, env, stateDir: env.MAX_STATE_DIR, oauthDir: path.join(row.root, "oauth"), context: {} };
           assert.deepEqual(entries[0].migration.detectLegacyState(input), { preview: [row.expectedMarker] }, row.name);
           assert.deepEqual(entries[0].migration.migrateLegacyState(input), { changes: [row.expectedMarker], warnings: [] }, row.name);
           if (row.name === "built ESM") {
@@ -389,16 +389,16 @@ describe("Doctor artifact hash and loading agreement", () => {
     expect(selectedIndex.plugins[0]?.doctorContractHash).toBe(replacementFixture.expectedHash);
     const env = {
       HOME: replacementFixture.root,
-      AUROTRONE_STATE_DIR: path.join(replacementFixture.root, "state"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(replacementFixture.root, "extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_VERSION: "2026.9.2",
+      MAX_STATE_DIR: path.join(replacementFixture.root, "state"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(replacementFixture.root, "extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_VERSION: "2026.9.2",
       VITEST: "true",
     };
     try {
       await writePersistedInstalledPluginIndex(selectedIndex, { env });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
     const restarted = spawnNodeEvalSync(
       `
@@ -409,7 +409,7 @@ describe("Doctor artifact hash and loading agreement", () => {
       const cache = owner.createPluginCache();
       owner.adoptProcessPluginCache(cache);
       const row = ${JSON.stringify(replacementFixture)};
-      const env = { HOME: row.root, AUROTRONE_STATE_DIR: path.join(row.root, "state"), AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(row.root, "extensions"), AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1", AUROTRONE_VERSION: "2026.9.2", VITEST: "true" };
+      const env = { HOME: row.root, MAX_STATE_DIR: path.join(row.root, "state"), MAX_BUNDLED_PLUGINS_DIR: path.join(row.root, "extensions"), MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1", MAX_VERSION: "2026.9.2", VITEST: "true" };
       const config = { plugins: { entries: { demo: { enabled: true } } } };
       const previous = owner.readPersistedInstalledPluginIndexSync({ env });
       assert.equal(previous.plugins[0].doctorContractHash, row.expectedHash);
@@ -424,7 +424,7 @@ describe("Doctor artifact hash and loading agreement", () => {
       const rules = contracts.legacyConfigRules();
       assert.deepEqual(rules, [{ path: ["doctor-fixture"], message: "replacement" }]);
       const entries = await owner.withPluginMetadataSnapshotScope(next, () => owner.readPluginDoctorContracts({ config, env, pluginIds: ["demo"], surface: "stateMigrations" }), { config, env });
-      const input = { config, env, stateDir: env.AUROTRONE_STATE_DIR, oauthDir: path.join(row.root, "oauth"), context: {} };
+      const input = { config, env, stateDir: env.MAX_STATE_DIR, oauthDir: path.join(row.root, "oauth"), context: {} };
       assert.deepEqual(entries[0].migration.detectLegacyState(input), { preview: ["replacement"] });
       assert.deepEqual(entries[0].migration.migrateLegacyState(input), { changes: ["replacement"], warnings: [] });
       await cache[Symbol.asyncDispose]();

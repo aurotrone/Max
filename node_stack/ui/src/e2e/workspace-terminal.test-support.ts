@@ -55,9 +55,9 @@ export function nativeAuth(page: Page, token = "test", gatewayUrl = "ws://gatewa
     (auth) => {
       (
         window as Window & {
-          __AUROTRONE_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string; token: string };
+          __MAX_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string; token: string };
         }
-      )["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = auth;
+      )["__MAX_NATIVE_CONTROL_AUTH__"] = auth;
     },
     { gatewayUrl, token },
   );

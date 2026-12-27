@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { HookRunner } from "../plugins/hooks.js";
@@ -23,7 +23,7 @@ export function forgetPromptBuildDrainCacheForRun(runId: string | undefined): vo
 }
 
 export async function resolvePluginTurnContext(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompt: string;
   messages: unknown[];
   hookCtx: PluginHookAgentContext;

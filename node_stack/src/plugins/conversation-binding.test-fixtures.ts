@@ -1,9 +1,9 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 
-type PluginBindingApprovalsDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_binding_approvals">;
+type PluginBindingApprovalsDatabase = Pick<MaxStateKyselyDatabase, "plugin_binding_approvals">;
 
 export async function seedPluginConversationBindingApprovalForTest(params: {
   pluginRoot: string;
@@ -13,7 +13,7 @@ export async function seedPluginConversationBindingApprovalForTest(params: {
   accountId: string;
   approvedAt?: number;
 }): Promise<void> {
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     const approvalsDb = getNodeSqliteKysely<PluginBindingApprovalsDatabase>(db);
     executeSqliteQuerySync(
       db,

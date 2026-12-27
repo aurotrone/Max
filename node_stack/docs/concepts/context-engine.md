@@ -1,39 +1,39 @@
 ---
 summary: "Context engine: pluggable context assembly, compaction, and subagent lifecycle"
 read_when:
-  - You want to understand how Aurotrone assembles model context
+  - You want to understand how Max assembles model context
   - You are switching between the legacy engine and a plugin engine
   - You are building a context engine plugin
 title: "Context engine"
 sidebarTitle: "Context engine"
 ---
 
-A **context engine** controls how Aurotrone builds model context for each run: which messages to include, how to summarize older history, and how to manage context across subagent boundaries.
+A **context engine** controls how Max builds model context for each run: which messages to include, how to summarize older history, and how to manage context across subagent boundaries.
 
-Aurotrone ships with a built-in `legacy` engine and uses it by default. Install and select a plugin engine only when you want different assembly, compaction, or cross-session recall behavior.
+Max ships with a built-in `legacy` engine and uses it by default. Install and select a plugin engine only when you want different assembly, compaction, or cross-session recall behavior.
 
 ## Quick start
 
 <Steps>
   <Step title="Check which engine is active">
     ```bash
-    aurotrone doctor
+    max doctor
     # or inspect config directly:
-    cat ~/.aurotrone/aurotrone.json | jq '.plugins.slots.contextEngine'
+    cat ~/.max/Max.json | jq '.plugins.slots.contextEngine'
     ```
   </Step>
   <Step title="Install a plugin engine">
-    Context engine plugins are installed like any other Aurotrone plugin.
+    Context engine plugins are installed like any other Max plugin.
 
     <Tabs>
       <Tab title="From npm">
         ```bash
-        aurotrone plugins install @martian-engineering/lossless-auro
+        max plugins install @martian-engineering/lossless-auro
         ```
       </Tab>
       <Tab title="From a local path">
         ```bash
-        aurotrone plugins install -l ./my-context-engine
+        max plugins install -l ./my-context-engine
         ```
       </Tab>
     </Tabs>
@@ -41,7 +41,7 @@ Aurotrone ships with a built-in `legacy` engine and uses it by default. Install 
   </Step>
   <Step title="Enable and select the engine">
     ```json5
-    // aurotrone.json
+    // max.json
     {
       plugins: {
         slots: {
@@ -76,12 +76,12 @@ The context engine takes part at four points:
 
 Engines can also implement `maintain()` for [transcript maintenance](#maintenance).
 
-For the bundled non-ACP Codex harness, Aurotrone adds the assembled context to Codex developer instructions and the current turn prompt. Codex still owns its native thread history and native compactor.
+For the bundled non-ACP Codex harness, Max adds the assembled context to Codex developer instructions and the current turn prompt. Codex still owns its native thread history and native compactor.
 
 ### Subagent lifecycle (optional)
 
 <ParamField path="prepareSubagentSpawn" type="method">
-  Prepare shared context state before a child run starts. Receives parent/child session keys, `contextMode` (`isolated` or `fork`), available transcript ids/files, and optional TTL. If it returns a rollback handle, Aurotrone calls it when the spawn fails later. Native spawns that request `lightContext` and resolve to `contextMode="isolated"` skip this hook.
+  Prepare shared context state before a child run starts. Receives parent/child session keys, `contextMode` (`isolated` or `fork`), available transcript ids/files, and optional TTL. If it returns a rollback handle, Max calls it when the spawn fails later. Native spawns that request `lightContext` and resolve to `contextMode="isolated"` skip this hook.
 </ParamField>
 <ParamField path="onSubagentEnded" type="method">
   Clean up when a subagent session completes or is swept.
@@ -89,7 +89,7 @@ For the bundled non-ACP Codex harness, Aurotrone adds the assembled context to C
 
 ### System prompt addition
 
-`assemble()` can return a `systemPromptAddition` string, which Aurotrone prepends to the system prompt for the run. Use it for recall guidance, retrieval instructions, or context-aware hints.
+`assemble()` can return a `systemPromptAddition` string, which Max prepends to the system prompt for the run. Use it for recall guidance, retrieval instructions, or context-aware hints.
 
 Generic CLI backends such as `claude-cli` call `assemble()` after `bootstrap()` on every agent turn and send the addition with that turn's input. The CLI system prompt does not change, so the CLI's prompt cache stays valid.
 
@@ -106,7 +106,7 @@ It does not register tools or provide a `systemPromptAddition`.
 Disabling or denying the selected plugin, or disabling plugins globally, uses
 `legacy` and keeps the slot preference, so re-enabling the plugin restores it. If
 only that plugin is disabled or denied, has not registered since a cold start, and
-has an engine ID that differs from its plugin ID, Aurotrone reports a missing engine
+has an engine ID that differs from its plugin ID, Max reports a missing engine
 instead. See [Failure isolation](#failure-isolation).
 
 ## Plugin engines
@@ -114,7 +114,7 @@ instead. See [Failure isolation](#failure-isolation).
 Register a context engine with the plugin API:
 
 ```ts
-import { buildMemorySystemPromptAddition } from "aurotrone/plugin-sdk/core";
+import { buildMemorySystemPromptAddition } from "max/plugin-sdk/core";
 
 // `buildContext`, `countTokens`, and `commitAcceptedTurn` below are your own
 // plugin's helpers to implement. They are not part of the plugin SDK.
@@ -219,7 +219,7 @@ Optional members:
 
 Return asynchronous work from engine methods and `dispose()` so the host can wait
 for it. Foreground disposal shares the agent cleanup deadline: 10 seconds by
-default, adjustable with `AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS`. A stalled cleanup logs
+default, adjustable with `MAX_AGENT_CLEANUP_TIMEOUT_MS`. A stalled cleanup logs
 a warning and lets the completed reply return.
 
 #### AssembleResult
@@ -266,9 +266,9 @@ when a retry presents a key that is already committed.
 
 - `messages` contains only the range from the admitted user entry through the accepted terminal entry.
 - The host calls `commitTurn` only for accepted successful turns. Failed or aborted turns do not advance engine state. Failed commits remain queued and are retried.
-- To read the earlier transcript during bootstrap or rebuild, use `readSessionTranscriptVisibleMessageDelta(...)` from `aurotrone/plugin-sdk/context-engine-transcript-runtime`. Pass `start: "reset-window"` to begin at the latest same-session reset. See [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor).
+- To read the earlier transcript during bootstrap or rebuild, use `readSessionTranscriptVisibleMessageDelta(...)` from `max/plugin-sdk/context-engine-transcript-runtime`. Pass `start: "reset-window"` to begin at the latest same-session reset. See [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor).
 
-Without the full declaration and method, Aurotrone uses the legacy context path for
+Without the full declaration and method, Max uses the legacy context path for
 the whole turn, including retries, and tries the configured engine again on the
 next turn. The same happens when the admitted message is missing, rewritten, or
 already crossed by a transcript cursor.
@@ -318,15 +318,15 @@ Pre-turn assembly ignores it.
 
 - `tokenBudget` uses the host's estimate units and is scaled to the provider's measurements, so it can change between requests of one turn.
 - Keep the output byte-stable between requests. Do not put `budget` numbers into the messages, or each request breaks the provider prompt cache.
-- If tool-loop assembly throws, Aurotrone logs a warning and sends the unassembled history for that request.
+- If tool-loop assembly throws, Max logs a warning and sends the unassembled history for that request.
 
 ### Runtime settings
 
-Lifecycle hooks that run inside Aurotrone receive an optional, read-only
+Lifecycle hooks that run inside Max receive an optional, read-only
 `runtimeSettings` object:
 
 - `schemaVersion`: currently `1`
-- `runtime`: Aurotrone host, runtime mode (`normal`, `fallback`, or
+- `runtime`: Max host, runtime mode (`normal`, `fallback`, or
   `degraded`), and optional harness/runtime ids
 - `contextEngineSelection`: selected context engine id and selection source
 - `executionHost`: host id and label for the surface invoking the hook
@@ -339,7 +339,7 @@ that declare `info.acceptedHostParams` must include `runtimeSettings` to receive
 
 ### Host requirements
 
-Declare host capabilities the engine needs in `info.hostRequirements`. Aurotrone
+Declare host capabilities the engine needs in `info.hostRequirements`. Max
 refuses to start the run, with a descriptive error, when the selected runtime
 cannot satisfy them. Declare `assemble-before-prompt` when the engine must control
 the actual model prompt through `assemble()`:
@@ -352,33 +352,33 @@ info: {
     "agent-run": {
       requiredCapabilities: ["assemble-before-prompt"],
       unsupportedMessage:
-        "Use the native Codex or Aurotrone embedded runtime, or select the legacy context engine.",
+        "Use the native Codex or Max embedded runtime, or select the legacy context engine.",
     },
   },
 }
 ```
 
-Native Codex and Aurotrone embedded agent runs satisfy `assemble-before-prompt`.
+Native Codex and Max embedded agent runs satisfy `assemble-before-prompt`.
 Generic CLI backends do not: they use only `systemPromptAddition` and ignore the
 assembled messages.
 
 ### Failure isolation
 
 If a plugin engine is missing, fails contract validation, or throws from its factory
-or a lifecycle method, Aurotrone logs the failed operation, quarantines the engine for
+or a lifecycle method, Max logs the failed operation, quarantines the engine for
 the current Gateway process, and uses `legacy`, so replies continue. Repair, update,
 disable, or uninstall the plugin.
 
 Subagent hook failures do not quarantine the engine. When `prepareSubagentSpawn`
 throws, the subagent spawn fails with that error. When `onSubagentEnded` throws,
-Aurotrone logs the failure and continues cleanup. Cancelled work and unmet
+Max logs the failure and continues cleanup. Cancelled work and unmet
 [host requirements](#host-requirements) also do not quarantine it.
 
 ### ownsCompaction
 
 | Value            | Behavior                                                                                                                                                                                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `true`           | Aurotrone's built-in auto-compaction is off. The engine's `compact()` handles `/compact` and overflow recovery. The engine runs any proactive compaction itself, for example in `afterTurn()`. |
+| `true`           | Max's built-in auto-compaction is off. The engine's `compact()` handles `/compact` and overflow recovery. The engine runs any proactive compaction itself, for example in `afterTurn()`. |
 | `false` or unset | Built-in auto-compaction may still run during a prompt. The engine's `compact()` is still called for `/compact` and overflow recovery.                                                        |
 
 With `true`, the embedded runtime still checks every provider request. A request
@@ -386,10 +386,10 @@ that exceeds the context window is not sent: overflow recovery calls `compact()`
 once and retries.
 
 <Warning>
-`ownsCompaction: false` does **not** mean Aurotrone automatically falls back to the legacy engine's compaction path. A no-op `compact()` is unsafe for a non-owning engine because it disables `/compact` and overflow recovery.
+`ownsCompaction: false` does **not** mean Max automatically falls back to the legacy engine's compaction path. A no-op `compact()` is unsafe for a non-owning engine because it disables `/compact` and overflow recovery.
 </Warning>
 
-Either implement your own algorithm and set `ownsCompaction: true`, or set `ownsCompaction: false` and have `compact()` call `delegateCompactionToRuntime(...)` from `aurotrone/plugin-sdk/core` to use the built-in compaction.
+Either implement your own algorithm and set `ownsCompaction: true`, or set `ownsCompaction: false` and have `compact()` call `delegateCompactionToRuntime(...)` from `max/plugin-sdk/core` to use the built-in compaction.
 
 ### Compaction requests
 
@@ -410,7 +410,7 @@ Each `compact()` call describes why the host is asking and how far to go:
 - `budget`: context crossed the host's compaction budget.
 - `timeout`: recovery after a model call timed out with large context.
 
-When a compaction does nothing, return `compacted: false` with a `reason`, which `/compact` shows to the operator. Phrase known outcomes as `nothing to compact`, `already under target`, or `below threshold`, optionally followed by `: <details>`, so Aurotrone can classify them.
+When a compaction does nothing, return `compacted: false` with a `reason`, which `/compact` shows to the operator. Phrase known outcomes as `nothing to compact`, `already under target`, or `below threshold`, optionally followed by `: <details>`, so Max can classify them.
 
 ## Configuration reference
 
@@ -420,7 +420,7 @@ When a compaction does nothing, return `compacted: false` with a `reason`, which
 
 The slot selects the ID passed to `api.registerContextEngine()`, not necessarily
 the plugin's manifest ID. A plugin with different IDs declares its engines in
-`aurotrone.plugin.json`:
+`max.plugin.json`:
 
 ```json
 {
@@ -445,19 +445,19 @@ with `plugins.entries.<pluginId>.enabled: true` or list it in `plugins.allow`. E
 disablement and denylists win, and a nonempty allowlist must include the plugin.
 
 If the slot still holds a plugin ID from an earlier release, the engine does not load
-and every turn uses `legacy`. Run `aurotrone doctor --fix` (updates run it for you) to
+and every turn uses `legacy`. Run `max doctor --fix` (updates run it for you) to
 replace it with the plugin's single declared engine. When the owner is not
 independently enabled or another eligible plugin declares the same engine, Doctor
 keeps the selector and tells you which engine ID to set.
 
 ## Relationship to compaction and memory
 
-- **Memory plugins** (`plugins.slots.memory`) provide search and retrieval; context engines control what the model sees. Engines that want the active memory prompt should use `buildMemorySystemPromptAddition(...)` from `aurotrone/plugin-sdk/core`.
+- **Memory plugins** (`plugins.slots.memory`) provide search and retrieval; context engines control what the model sees. Engines that want the active memory prompt should use `buildMemorySystemPromptAddition(...)` from `max/plugin-sdk/core`.
 - **Session pruning** of old tool results in memory runs with any context engine.
 
 ## Tips
 
-Use `aurotrone doctor` to verify your engine is loading correctly. When you switch engines, existing sessions keep their history and the new engine takes over for future runs.
+Use `max doctor` to verify your engine is loading correctly. When you switch engines, existing sessions keep their history and the new engine takes over for future runs.
 
 ## Related
 

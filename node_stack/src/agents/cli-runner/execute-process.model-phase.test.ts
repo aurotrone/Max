@@ -31,7 +31,7 @@ vi.mock("../../tts/tts-settings.js", async (importOriginal) => ({
 }));
 
 const runPreparedCliAgent = wrapPreparedCliRunWithTestAdmission(runPreparedCliAgentCore);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-model-phase-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-model-phase-");
 let sessionFileEnvSnapshot: ReturnType<typeof captureEnv> | undefined;
 
 afterAll(() => {
@@ -82,8 +82,8 @@ it("publishes the CLI-observed serving model as a lifecycle model phase", async 
   supervisorSpawnMock.mockResolvedValueOnce(
     createManagedRun({ ...createSuccessfulProcessExit(), stdout }),
   );
-  sessionFileEnvSnapshot ??= captureEnv(["AUROTRONE_STATE_DIR"]);
-  setTestEnvValue("AUROTRONE_STATE_DIR", sessionDirs.make());
+  sessionFileEnvSnapshot ??= captureEnv(["MAX_STATE_DIR"]);
+  setTestEnvValue("MAX_STATE_DIR", sessionDirs.make());
   setRuntimeConfigSnapshot({});
   const context = buildPreparedContext({ provider: "claude-cli", model: "opus", runId });
   Object.assign(context.preparedBackend.backend, {

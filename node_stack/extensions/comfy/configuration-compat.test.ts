@@ -1,8 +1,8 @@
 import {
   resolveCapabilityModelCandidates,
   resolveCapabilityModelCandidatesAsync,
-} from "aurotrone/plugin-sdk/image-generation-core";
-import { parseModelRef } from "aurotrone/plugin-sdk/model-ref-parse";
+} from "max/plugin-sdk/image-generation-core";
+import { parseModelRef } from "max/plugin-sdk/model-ref-parse";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildComfyConfig, registerComfyProviders } from "./test-helpers.js";
 

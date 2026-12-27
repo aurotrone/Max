@@ -5,15 +5,15 @@ import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-persistence.test-support.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
 
 it.each(["valid", "retired", "unrelated"])(
   "leaves a completed deleted store out of startup projection with %s path history",
   async (malformed) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };
       const activeKey = "agent:main:active";
       replaceSessionEntrySync(
@@ -34,7 +34,7 @@ it.each(["valid", "retired", "unrelated"])(
         sessionsDir: state.statePath("agents", "retired", "sessions"),
         deleteFiles: false,
       });
-      runAurotroneStateWriteTransaction((database) => {
+      runMaxStateWriteTransaction((database) => {
         completeAgentDeletionJournalInDatabase(database, "retired", "delete-retired");
       });
       if (malformed === "unrelated") {
@@ -46,12 +46,12 @@ it.each(["valid", "retired", "unrelated"])(
           sessionsDir: state.statePath("agents", "unrelated", "sessions"),
           deleteFiles: false,
         });
-        runAurotroneStateWriteTransaction((database) => {
+        runMaxStateWriteTransaction((database) => {
           completeAgentDeletionJournalInDatabase(database, "unrelated", "delete-unrelated");
         });
       }
       if (malformed !== "valid") {
-        runAurotroneStateWriteTransaction((database) => {
+        runMaxStateWriteTransaction((database) => {
           database.db
             .prepare(
               "UPDATE agent_deletion_journal SET database_paths_json = '[1]' WHERE agent_id = ?",

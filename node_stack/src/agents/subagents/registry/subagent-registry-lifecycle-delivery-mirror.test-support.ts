@@ -53,7 +53,7 @@ export function registerDeliveryMirrorCases({
           messages: [
             {
               role: "assistant",
-              provider: "aurotrone",
+              provider: "max",
               model: "delivery-mirror",
               content: text,
               timestamp: source === "stale" ? 1_999 : 12_345,

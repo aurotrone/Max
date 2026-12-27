@@ -45,7 +45,7 @@ const clientCount = integer(values.clients, "--clients");
 const waves = integer(values.waves, "--waves");
 const intervalMs = integer(values["interval-ms"], "--interval-ms");
 const fixturePath = path.join(root, "workboard-fixture.json");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 type Fixture = { format: string; boardCount: number; cardsPerBoard: number; firstCards: string[] };
 let fixture: Fixture;
 if (values.prepare) {
@@ -61,10 +61,10 @@ if (values.prepare) {
 await mkdir(path.join(root, "tmp"), { recursive: true });
 Object.assign(process.env, {
   HOME: root,
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_HOME: root,
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: configPath,
+  MAX_SKIP_CHANNELS: "1",
   TMPDIR: path.join(root, "tmp"),
 });
 const config = {

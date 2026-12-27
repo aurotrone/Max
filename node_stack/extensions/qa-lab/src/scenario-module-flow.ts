@@ -33,7 +33,7 @@ const qaFlowProviderModeSchema = z.enum(["aimock", "live-frontier", "mock-openai
 const qaFlowExecutionShape = {
   providerMode: qaFlowProviderModeSchema.optional(),
   retryCount: z.number().int().min(0).max(1).optional(),
-  runtime: z.enum(["aurotrone", "codex"]).optional(),
+  runtime: z.enum(["max", "codex"]).optional(),
   liveConfiguredRuntime: z
     .object({ id: z.literal("codex"), model: z.string().trim().min(1) })
     .strict()

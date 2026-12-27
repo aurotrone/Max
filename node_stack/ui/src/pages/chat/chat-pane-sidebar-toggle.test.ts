@@ -78,9 +78,9 @@ afterEach(() => document.body.replaceChildren());
 
 describe("chat pane sidebar toggles", () => {
   it("keeps native mobile restoration chat-first without changing saved layouts or explicit dashboard routes", () => {
-    Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: { platform: "ios", formFactor: "pad" } });
+    Object.assign(window, { __MAX_NATIVE_EMBED__: { platform: "ios", formFactor: "pad" } });
     onTestFinished(() => {
-      Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+      Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
     });
     const { pane } = shortcutPane();
     pane.routeFace = "chat";

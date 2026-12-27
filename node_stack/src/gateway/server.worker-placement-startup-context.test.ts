@@ -17,7 +17,7 @@ afterEach(() => fixture.cleanup());
 
 test("without worker environments, discovery and dispatch keep local attachment status", () =>
   fixture.run(async () => {
-    process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "1";
+    process.env.MAX_TEST_MINIMAL_GATEWAY = "1";
     const gateway = await createGatewaySuiteHarness();
     try {
       await gateway.server.startupSettled;
@@ -63,7 +63,7 @@ test(
   { timeout: 30_000 },
   ({ signal }) =>
     fixture.run(async () => {
-      process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+      process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
       const harness = await startGatewayServerHarness();
       try {
         signal.throwIfAborted();
@@ -103,7 +103,7 @@ test("an ordinary token client keeps issuing requests across an unrelated config
   signal,
 }) =>
   fixture.run(async () => {
-    process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+    process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
     const token = "policy-currency-fixture-token";
     const gateway = await createGatewaySuiteHarness({
       serverOptions: { bind: "loopback", auth: { mode: "token", token } },

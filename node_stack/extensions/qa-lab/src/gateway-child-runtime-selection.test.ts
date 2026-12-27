@@ -12,25 +12,25 @@ describe("configured QA runtime selection", () => {
         runtimeSelection: "configured",
         providerMode: "live-frontier",
       },
-      { AUROTRONE_QA_FORCE_RUNTIME: "codex" },
+      { MAX_QA_FORCE_RUNTIME: "codex" },
     );
 
-    expect(child.env.AUROTRONE_BUILD_PRIVATE_QA).toBe("1");
-    expect(child.env.AUROTRONE_CODEX_APP_SERVER_ARGS).toEqual(expect.any(String));
-    expect("AUROTRONE_QA_FORCE_RUNTIME" in child.env).toBe(false);
+    expect(child.env.MAX_BUILD_PRIVATE_QA).toBe("1");
+    expect(child.env.MAX_CODEX_APP_SERVER_ARGS).toEqual(expect.any(String));
+    expect("MAX_QA_FORCE_RUNTIME" in child.env).toBe(false);
 
     vi.stubEnv(
-      "AUROTRONE_CODEX_APP_SERVER_ARGS",
+      "MAX_CODEX_APP_SERVER_ARGS",
       "app-server --listen stdio:// -c features.synthetic=true",
     );
-    vi.stubEnv("AUROTRONE_QA_CODEX_API_KEY_HANDOFF", "  replacement-synthetic-key  ");
+    vi.stubEnv("MAX_QA_CODEX_API_KEY_HANDOFF", "  replacement-synthetic-key  ");
     const replacement = await child.prepareAttempt();
-    expect(replacement.env.AUROTRONE_CODEX_APP_SERVER_ARGS).toBe(
+    expect(replacement.env.MAX_CODEX_APP_SERVER_ARGS).toBe(
       "app-server --listen stdio:// -c features.synthetic=true -c sandbox_workspace_write.exclude_tmpdir_env_var=true -c sandbox_workspace_write.exclude_slash_tmp=true",
     );
     expect(replacement.env.CODEX_API_KEY).toBe("replacement-synthetic-key");
-    expect("AUROTRONE_QA_CODEX_API_KEY_HANDOFF" in replacement.env).toBe(false);
-    expect("AUROTRONE_QA_FORCE_RUNTIME" in replacement.env).toBe(false);
+    expect("MAX_QA_CODEX_API_KEY_HANDOFF" in replacement.env).toBe(false);
+    expect("MAX_QA_FORCE_RUNTIME" in replacement.env).toBe(false);
     expect(child.env.CODEX_API_KEY).toBeUndefined();
   });
 });

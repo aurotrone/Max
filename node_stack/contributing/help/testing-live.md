@@ -31,10 +31,10 @@ serving real traffic (yours or another operator's):
 
 - Bring your own gateway: use the in-process gateway (Layer 2 on
   [Live model smoke](testing-live/model-smoke.md)) or start a
-  dev instance with an isolated state dir (`AUROTRONE_STATE_DIR=<scratch>`) and a
+  dev instance with an isolated state dir (`MAX_STATE_DIR=<scratch>`) and a
   free port. Do not bind the default gateway port (18789) while a real gateway
   is running on it.
-- Do not `aurotrone gateway stop`/`restart` (or `launchctl`/`systemctl`/tmux
+- Do not `max gateway stop`/`restart` (or `launchctl`/`systemctl`/tmux
   equivalents) a service you did not start in this session — that is the
   operator's live instance. Get explicit approval first.
 - Need realistic data? Copy the live state/DB into your dev state dir and test
@@ -46,17 +46,17 @@ serving real traffic (yours or another operator's):
 Live tests discover credentials the same way the CLI does. Practical implications:
 
 - If the CLI works, live tests should find the same keys.
-- If a live test says "no creds", debug the same way you'd debug `aurotrone models list` / model selection.
-- An Aurotrone live suite that cannot resolve its credentials must skip visibly in the reporter with Vitest test-context `skip(reason)` or fail; it must never pass green without reaching the provider, because a green run that did not reach the provider is not live evidence.
+- If a live test says "no creds", debug the same way you'd debug `max models list` / model selection.
+- An Max live suite that cannot resolve its credentials must skip visibly in the reporter with Vitest test-context `skip(reason)` or fail; it must never pass green without reaching the provider, because a green run that did not reach the provider is not live evidence.
 
-- Per-agent auth profiles: SQLite credential rows in `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` (this is what "profile keys" means in the live tests)
-- Config: `~/.aurotrone/aurotrone.json` (or `AUROTRONE_CONFIG_PATH`)
-- Legacy OAuth dir: `~/.aurotrone/credentials/` (copied into the staged live home when present, but not the main profile-key store)
+- Per-agent auth profiles: SQLite credential rows in `~/.max/agents/<agentId>/agent/max-agent.sqlite` (this is what "profile keys" means in the live tests)
+- Config: `~/.max/Max.json` (or `MAX_CONFIG_PATH`)
+- Legacy OAuth dir: `~/.max/credentials/` (copied into the staged live home when present, but not the main profile-key store)
 - Local live runs copy the active config (with `agents.*.workspace` / `agentDir` overrides stripped) and stage each agent's stored SQLite auth credential/state rows through the auth-store reader/writer APIs, not by copying its database or the rest of its directory. Agent sessions, `workspace/`, and `sandboxes/` data are not staged. The runner also copies the legacy `credentials/` dir and supported external CLI auth files/dirs (`.claude.json`, `.claude/.credentials.json`, `.claude/settings*.json`, `.claude/backups`, `.codex/auth.json`, `.codex/config.toml`, `.gemini`, `.minimax`) into a temp test home.
 
 If you want to rely on env keys, export them before local tests or use the
 Docker runners on the lane pages listed above with an explicit
-`AUROTRONE_PROFILE_FILE`.
+`MAX_PROFILE_FILE`.
 
 ## Where each section moved
 
@@ -69,7 +69,7 @@ entry points at the page that now holds the content.
 - <a id="live%3A-android-node-capability-sweep" /><a id="live-android-node-capability-sweep" />[Live: Android node capability sweep](testing-live/quick-smokes.md#live-android-node-capability-sweep)
 - <a id="live%3A-model-smoke-(profile-keys)" /><a id="live-model-smoke-profile-keys" />[Live: model smoke (profile keys)](testing-live/model-smoke.md#live-model-smoke-profile-keys)
 - <a id="layer-1%3A-direct-model-completion-(no-gateway)" /><a id="layer-1-direct-model-completion-no-gateway" />[Layer 1: Direct model completion (no gateway)](testing-live/model-smoke.md#layer-1-direct-model-completion-no-gateway)
-- <a id="layer-2%3A-gateway-%2B-dev-agent-smoke-(what-%22%40aurotrone%22-actually-does)" /><a id="layer-2-gateway-+-dev-agent-smoke-what-@aurotrone-actually-does" />[Layer 2: Gateway + dev agent smoke](testing-live/model-smoke.md#layer-2-gateway-+-dev-agent-smoke-what-@aurotrone-actually-does)
+- <a id="layer-2%3A-gateway-%2B-dev-agent-smoke-(what-%22%40max%22-actually-does)" /><a id="layer-2-gateway-+-dev-agent-smoke-what-@max-actually-does" />[Layer 2: Gateway + dev agent smoke](testing-live/model-smoke.md#layer-2-gateway-+-dev-agent-smoke-what-@max-actually-does)
 - <a id="live%3A-cli-backend-smoke-(claude%2C-gemini%2C-or-other-local-clis)" /><a id="live-cli-backend-smoke-claude-gemini-or-other-local-clis" />[Live: CLI backend smoke (Claude, Gemini, or other local CLIs)](testing-live/cli-backends.md#live-cli-backend-smoke-claude-gemini-or-other-local-clis)
 - <a id="live%3A-apns-http%2F2-proxy-reachability" /><a id="live-apns-http/2-proxy-reachability" />[Live: APNs HTTP/2 proxy reachability](testing-live/cli-backends.md#live-apns-http/2-proxy-reachability)
 - <a id="live%3A-acp-bind-smoke-(%2Facp-spawn-...---bind-here)" /><a id="live-acp-bind-smoke-/acp-spawn-bind-here" />[Live: ACP bind smoke](testing-live/acp-and-codex.md#live-acp-bind-smoke-/acp-spawn-bind-here)

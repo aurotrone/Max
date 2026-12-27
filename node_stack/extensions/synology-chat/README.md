@@ -1,11 +1,11 @@
-# Aurotrone Synology Chat
+# Max Synology Chat
 
-Official Aurotrone channel plugin for Synology Chat conversations and direct messages.
+Official Max channel plugin for Synology Chat conversations and direct messages.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/synology-chat
+max plugins install @max/synology-chat
 ```
 
-Configure Synology Chat credentials and allowed conversations in Aurotrone, then use the plugin to route messages between Synology Chat and Aurotrone agents.
+Configure Synology Chat credentials and allowed conversations in Max, then use the plugin to route messages between Synology Chat and Max agents.

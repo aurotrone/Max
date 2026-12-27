@@ -24,11 +24,11 @@ it.each([
   { name: "opt-out", enabled: false, retention: "short", expected: undefined },
   { name: "configured", enabled: true, retention: "short", expected: "configured-affinity" },
 ])("agent --local honors $name affinity at HTTP egress", async (testCase) => {
-  const root = tempDirs.make("aurotrone-affinity-cli-");
+  const root = tempDirs.make("max-affinity-cli-");
   const fixture = createCliProcessFixture(root, {
     TMPDIR: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: root,
+    MAX_HOME: root,
+    MAX_STATE_DIR: root,
     ESBUILD_WORKER_THREADS: "0",
     NO_COLOR: "1",
   });
@@ -111,7 +111,7 @@ it.each([
       model.id,
       null,
     ]);
-    const scopedKey = `aurotrone-${createHash("sha256").update(scope).digest("hex").slice(0, 32)}`;
+    const scopedKey = `max-${createHash("sha256").update(scope).digest("hex").slice(0, 32)}`;
     const expected = testCase.name === "enabled" ? scopedKey : testCase.expected;
     expect(affinityHeaders.map((header) => request.headers[header.toLowerCase()])).toEqual([
       expected,

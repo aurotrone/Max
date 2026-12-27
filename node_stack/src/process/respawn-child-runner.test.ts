@@ -37,8 +37,8 @@ function start(options: {
   });
   const completion = runRespawnChildWithSignalBridge({
     command: "/usr/bin/node",
-    args: ["/repo/aurotrone/dist/entry.js"],
-    env: { AUROTRONE_NODE_EXTRA_CA_CERTS_READY: "1" },
+    args: ["/repo/max/dist/entry.js"],
+    env: { MAX_NODE_EXTRA_CA_CERTS_READY: "1" },
     onError,
     detachForProcessTree: options.detached,
   });

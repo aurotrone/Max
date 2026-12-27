@@ -2,14 +2,14 @@ import path from "node:path";
 import { afterAll } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { withIsolatedTestHome } from "../../../../test/test-env.js";
-import type { AurotroneConfig } from "../../../config/types.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
+import type { MaxConfig } from "../../../config/types.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db-cache.js";
 
 type PluginFixture = { id: string; npmSpec: string; label?: string };
 type ChannelFixture = PluginFixture & { trustedSourceLinkedOfficialInstall?: boolean };
 type InstallRecords = Record<string, Record<string, unknown>>;
 
-export function configuredPlugin(id: string): AurotroneConfig {
+export function configuredPlugin(id: string): MaxConfig {
   return { plugins: { entries: { [id]: { enabled: true } } } };
 }
 
@@ -17,15 +17,15 @@ export async function setupPluginInstallTestState() {
   const testHome = await withIsolatedTestHome({ mode: "hermetic" });
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       cleanup();
       testHome.cleanup();
     }),
   );
   const testEnv: NodeJS.ProcessEnv = {
     HOME: testHome.tempHome,
-    AUROTRONE_HOME: testHome.tempHome,
-    AUROTRONE_STATE_DIR: path.join(testHome.tempHome, ".aurotrone"),
+    MAX_HOME: testHome.tempHome,
+    MAX_STATE_DIR: path.join(testHome.tempHome, ".max"),
   };
   return { testEnv, tempDirs };
 }
@@ -41,7 +41,7 @@ export function officialPluginEntry(
     id,
     label,
     install: { npmSpec, defaultChoice: "npm" },
-    ...(manifest ? { aurotrone: { plugin: { id, label }, ...manifest } } : {}),
+    ...(manifest ? { max: { plugin: { id, label }, ...manifest } } : {}),
     ...overrides,
   };
 }
@@ -107,7 +107,7 @@ export function successfulInstall(params: {
   return {
     ok: true as const,
     pluginId: params.pluginId,
-    targetDir: params.targetDir ?? `/tmp/aurotrone-plugins/${params.pluginId}`,
+    targetDir: params.targetDir ?? `/tmp/max-plugins/${params.pluginId}`,
     version,
     npmResolution: {
       name: params.npmSpec,

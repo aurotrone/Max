@@ -14,9 +14,9 @@ export function ModelSetupPageBody(props: ModelSetupPageProps & { host: HTMLElem
 export function ModelSetupPage(props: ModelSetupPageProps) {
   let host!: HTMLElement;
   return (
-    <aurotrone-model-setup-page ref={(element) => (host = element)}>
+    <max-model-setup-page ref={(element) => (host = element)}>
       <ModelSetupPageBody {...props} host={host} />
-    </aurotrone-model-setup-page>
+    </max-model-setup-page>
   );
 }
 

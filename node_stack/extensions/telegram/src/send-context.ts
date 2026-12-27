@@ -1,17 +1,17 @@
 import { type ApiClientOptions, Bot, HttpError } from "grammy";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isDiagnosticFlagEnabled } from "aurotrone/plugin-sdk/diagnostic-flags";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isDiagnosticFlagEnabled } from "max/plugin-sdk/diagnostic-flags";
 import {
   formatUncaughtError,
   PlatformMessageNotDispatchedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { createChannelApiRetryRunner, type RetryConfig } from "aurotrone/plugin-sdk/retry-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { makeProxyFetch } from "max/plugin-sdk/fetch-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { parseStrictInteger } from "max/plugin-sdk/number-runtime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
+import { createChannelApiRetryRunner, type RetryConfig } from "max/plugin-sdk/retry-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { getOrCreateAccountThrottler, runAuthorizedTelegramRequest } from "./account-throttler.js";
 import { type ResolvedTelegramAccount, resolveTelegramAccount } from "./accounts.js";
@@ -103,7 +103,7 @@ export function resetTelegramClientOptionsCacheForTests(): void {
   telegramClientOptionsCache.clear();
 }
 
-function createTelegramHttpLogger(cfg: AurotroneConfig) {
+function createTelegramHttpLogger(cfg: MaxConfig) {
   if (!isDiagnosticFlagEnabled("telegram.http", cfg)) {
     return undefined;
   }
@@ -256,7 +256,7 @@ export function isTelegramMessageAlreadyDeletedError(err: unknown): boolean {
 }
 
 export type TelegramApiContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedTelegramAccount;
   ownerAgentId: string;
   api: TelegramApi;
@@ -267,7 +267,7 @@ export async function withTelegramApiContext<T>(
     token?: string;
     accountId?: string;
     api?: TelegramApiOverride;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     signal?: AbortSignal;
     assertPlatformSendAuthorized?: () => void;
   },
@@ -341,7 +341,7 @@ type TelegramRequestWithDiag = <T>(
 ) => Promise<T>;
 
 export function createTelegramRequestWithDiag(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   retry?: RetryConfig;
   verbose?: boolean;
   shouldRetry?: (err: unknown) => boolean;
@@ -413,7 +413,7 @@ export function createRequestWithChatNotFound(params: {
 }
 
 export function createTelegramNonIdempotentRequestWithDiag(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   retry?: RetryConfig;
   verbose?: boolean;
   useApiErrorLogging?: boolean;

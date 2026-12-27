@@ -11,7 +11,7 @@ it("keeps authenticated shared access through cold account selection but honors 
     profileId,
     status: "ready" as const,
     modelAccessPrograms: [
-      { modelId: "fixture", runtimeId: "aurotrone", cyber: ["daybreak_blue"] as const },
+      { modelId: "fixture", runtimeId: "max", cyber: ["daybreak_blue"] as const },
     ],
   };
   const accountCatalog = createPreparedAccountCatalogAccess(() => true);

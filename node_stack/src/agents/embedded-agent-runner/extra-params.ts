@@ -6,12 +6,12 @@ import {
   resolveMaxTokensParam,
   detectOpenAICompletionsCompat,
   resolveOpenAICompletionsCompat,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import {
   type NativeWebSearchToolPolicyParams,
   isNativeWebSearchAllowedByToolPolicy,
 } from "../../agents/codex-native-web-search-core.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createMinimaxThinkingDisabledWrapper } from "../../llm/providers/stream-wrappers/minimax.js";
 import {
   createSiliconFlowThinkingWrapper,
@@ -76,7 +76,7 @@ function requireBaseStreamFn(streamFn: StreamFn | undefined): StreamFn {
 const REQUEST_SCOPED_EXTRA_PARAM_KEYS = new Set(["response_format", "responseFormat", "stop"]);
 
 export function resolveExtraParams(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
   modelId: string;
   agentId?: string;
@@ -139,8 +139,8 @@ function resolveSupportedTransport(value: unknown): AgentRuntimeTransport | unde
 }
 
 export function resolvePreparedExtraParams(params: {
-  cfg: AurotroneConfig | undefined;
-  transportConfig?: AurotroneConfig;
+  cfg: MaxConfig | undefined;
+  transportConfig?: MaxConfig;
   provider: string;
   modelId: string;
   agentDir?: string;
@@ -549,7 +549,7 @@ const MIMO_REASONING_AS_VISIBLE_TEXT_MODEL_IDS = new Set(["mimo-v2-pro", "mimo-v
 
 export function applyExtraParamsToAgent(
   agent: { streamFn?: StreamFn; repetitionGuard?: AgentOptions["repetitionGuard"] },
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
   modelId: string,
   extraParamsOverride?: Record<string, unknown>,
@@ -562,7 +562,7 @@ export function applyExtraParamsToAgent(
   options?: {
     preparedExtraParams?: Record<string, unknown>;
     cachePreference?: AgentRuntimeCachePreference;
-    transportConfig?: AurotroneConfig;
+    transportConfig?: MaxConfig;
     modelCallUrgency?: ModelCallUrgency;
     fallbackActive?: boolean;
     auth?: ProviderPrepareExtraParamsContext["auth"];

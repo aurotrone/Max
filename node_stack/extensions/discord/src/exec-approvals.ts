@@ -1,15 +1,15 @@
-import { resolveApprovalApprovers } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import { resolveApprovalApprovers } from "max/plugin-sdk/approval-auth-runtime";
 import {
   getExecApprovalReplyMetadata,
   isChannelExecApprovalClientEnabledFromConfig,
   matchesApprovalRequestFilters,
-} from "aurotrone/plugin-sdk/approval-client-runtime";
-import type { ChannelOutboundPayloadHint } from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/approval-client-runtime";
+import type { ChannelOutboundPayloadHint } from "max/plugin-sdk/channel-contract";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   DiscordExecApprovalConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+} from "max/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "max/plugin-sdk/reply-dispatch-runtime";
 import { resolveDiscordAccount } from "./accounts.js";
 import { resolveDiscordCommandOwnerEntries } from "./command-owners.js";
 import { parseDiscordTarget } from "./target-parsing.js";
@@ -31,7 +31,7 @@ function normalizeDiscordApproverId(value: unknown): string | undefined {
 }
 
 export function getDiscordExecApprovalApprovers(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   configOverride?: DiscordExecApprovalConfig | null;
 }): string[] {
@@ -68,7 +68,7 @@ export function isDiscordExecApprovalApprover(
 }
 
 export function shouldSuppressLocalDiscordExecApprovalPrompt(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;

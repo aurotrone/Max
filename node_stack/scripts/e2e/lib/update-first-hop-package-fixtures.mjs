@@ -44,7 +44,7 @@ function readFirstHopReleases(packageRoot) {
 
 export function listFirstHopSourceVersions(packageRoot, filter = "") {
   const releases = readFirstHopReleases(packageRoot);
-  const target = readJson(path.join(packageRoot, "package.json")).aurotrone?.schemaVersions;
+  const target = readJson(path.join(packageRoot, "package.json")).max?.schemaVersions;
   const versions = releases
     .filter((release) => supportsUpdateSchemas(release.schemaVersions, target))
     .map((release) => release.version);
@@ -85,7 +85,7 @@ export function inspectFirstHopSource(packageRoot, tarball, options = {}) {
     throw new Error(`first-hop source integrity mismatch for ${manifest.version}`);
   }
   if (
-    manifest.name !== "aurotrone" ||
+    manifest.name !== "max" ||
     typeof manifest.version !== "string" ||
     (release && manifest.version !== release.version)
   ) {
@@ -296,7 +296,7 @@ export function packTransformedFixture(candidateTarball, outputTarball, transfor
   if (source === output || fs.existsSync(output)) {
     throw new Error("future fixture output must be a new tarball path");
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-future-update-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-future-update-"));
   try {
     execFileSync("tar", ["-xzf", source, "-C", root]);
     const packageRoot = path.join(root, "package");
@@ -373,10 +373,10 @@ export function packUnsupportedAdmissionFixture(candidateTarball, outputTarball,
     ...packTransformedFixture(candidateTarball, outputTarball, (root, sourceVersion) => {
       const manifestPath = path.join(root, "package.json");
       const manifest = readJson(manifestPath);
-      if (manifest.aurotrone?.updateAdmissionProtocol !== 1) {
+      if (manifest.max?.updateAdmissionProtocol !== 1) {
         throw new Error("unsupported-admission fixture requires admission protocol 1 input");
       }
-      delete manifest.aurotrone.updateAdmissionProtocol;
+      delete manifest.max.updateAdmissionProtocol;
       writeJson(manifestPath, manifest);
       const paths = resolveFixturePaths(root);
       const removed = new Set();
@@ -414,28 +414,28 @@ export function packFuturePluginFixture(
     const manifest = readJson(manifestPath);
     if (
       typeof manifest.name !== "string" ||
-      !manifest.name.startsWith("@aurotrone/") ||
+      !manifest.name.startsWith("@max/") ||
       (expectedName && manifest.name !== expectedName)
     ) {
-      throw new Error("future plugin fixture requires " + (expectedName || "an @aurotrone package"));
+      throw new Error("future plugin fixture requires " + (expectedName || "an @max package"));
     }
     if (
       typeof manifest.version !== "string" ||
       !/^\d{4}\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$/iu.test(
         manifest.version,
       ) ||
-      manifest.aurotrone?.build?.aurotroneVersion !== sourceVersion
+      manifest.max?.build?.maxVersion !== sourceVersion
     ) {
-      throw new Error("plugin package version and Aurotrone build cohort must match");
+      throw new Error("plugin package version and Max build cohort must match");
     }
     manifest.version = version;
-    manifest.aurotrone.build.aurotroneVersion = version;
+    manifest.max.build.maxVersion = version;
     writeJson(manifestPath, manifest);
     return { name: manifest.name };
   });
   return {
     method:
-      receipt.name === "@aurotrone/codex"
+      receipt.name === "@max/codex"
         ? "candidate-same-schema-runtime-fixture"
         : "candidate-same-schema-plugin-fixture",
     ...receipt,
@@ -473,7 +473,7 @@ function main() {
           version: sequence || undefined,
           expectedMissingChunk: sequence
             ? undefined
-            : process.env.AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK,
+            : process.env.MAX_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK,
         }),
         null,
         2,
@@ -488,7 +488,7 @@ function main() {
     "unsupported-admission-tarball": packUnsupportedAdmissionFixture,
     "future-plugin-tarball": packFuturePluginFixture,
     "future-runtime-tarball": (source, output, fixtureSequence) =>
-      packFuturePluginFixture(source, output, fixtureSequence, "@aurotrone/codex"),
+      packFuturePluginFixture(source, output, fixtureSequence, "@max/codex"),
   };
   if (Object.hasOwn(packers, mode) && packageRoot && outputTarball) {
     const fixtureArg =

@@ -15,7 +15,7 @@ import { isMarkdownBlockArtText } from "./markdown-text.ts";
 
 registerCodeBlocksEnglish();
 
-const blockArtCopyPayloadPrefix = "aurotrone:block-art-code:";
+const blockArtCopyPayloadPrefix = "max:block-art-code:";
 const blockArtCodeBlockCopyPayloadEncoding = "block-art-json";
 const CODE_STICKY_ACTIONS_LINE_THRESHOLD = 300;
 

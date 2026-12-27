@@ -1,14 +1,14 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   normalizeUniqueStringEntries,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { NodeRegistry } from "../../gateway/node-registry.js";
 import { sleepWithAbort } from "../../infra/backoff.js";
 import { updatePairedNodeBins } from "../../infra/device-pairing-node-facts.js";
@@ -366,7 +366,7 @@ type RemoteNodeBinRefreshParams = {
   platform?: string;
   deviceFamily?: string;
   commands?: string[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   readinessDelayMs?: number;
   readinessSignal?: AbortSignal;
 };
@@ -640,7 +640,7 @@ export function getRemoteSkillEligibility(options?: {
   };
 }
 
-export async function refreshRemoteBinsForConnectedNodes(cfg: AurotroneConfig) {
+export async function refreshRemoteBinsForConnectedNodes(cfg: MaxConfig) {
   if (!remoteRegistry) {
     return;
   }

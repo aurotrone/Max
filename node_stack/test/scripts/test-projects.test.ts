@@ -102,7 +102,7 @@ function withTinyGitRepo(files: Record<string, string>, test: (cwd: string) => v
 }
 
 function withTinyFileTree(files: Record<string, string>, test: (cwd: string) => void): void {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-test-projects-"));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "max-test-projects-"));
   try {
     for (const [file, source] of Object.entries(files)) {
       const absolute = path.join(cwd, file);
@@ -427,13 +427,13 @@ describe("scripts/test-projects changed-target routing", () => {
       const includeFile = path.join(cwd, "include.json");
       const [spec] = runSpecs([target], {
         cwd,
-        baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+        baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
       });
       expect(spec).toMatchObject({
         config: configFile("unit"),
         includePatterns: null,
         includeFilePath: null,
-        env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+        env: { MAX_VITEST_INCLUDE_FILE: includeFile },
       });
       expect(spec?.pnpmArgs.at(-1)).toBe(target);
       expect(fs.readFileSync(includeFile, "utf8")).toBe("[]");
@@ -447,12 +447,12 @@ describe("scripts/test-projects changed-target routing", () => {
         const borrowed = path.join(tempDir, "missing.json");
         const files = Array.from({ length: 2 }, () => {
           const [spec] = runSpecs([target], {
-            baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: borrowed },
+            baseEnv: { MAX_VITEST_INCLUDE_FILE: borrowed },
           });
           expect(spec?.includePatterns).toEqual([target]);
           assert(spec?.includeFilePath);
           expect(path.dirname(spec.includeFilePath)).toBe(os.tmpdir());
-          expect(spec.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(spec.includeFilePath);
+          expect(spec.env.MAX_VITEST_INCLUDE_FILE).toBe(spec.includeFilePath);
           expect(spec.includeFilePath).not.toBe(borrowed);
           return spec.includeFilePath;
         });
@@ -580,7 +580,7 @@ export const single = {
       withIncludeFile([selected], (borrowed) => {
         const args = directoryFirst ? [directory, owned] : [owned, directory];
         const specs = runSpecs(args, {
-          baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: borrowed },
+          baseEnv: { MAX_VITEST_INCLUDE_FILE: borrowed },
         });
         const spec = specs.find(
           (entry) => entry.config === `test/vitest/vitest.${config}.config.ts`,
@@ -815,14 +815,14 @@ export const single = {
         "tsconfig.json": JSON.stringify({
           compilerOptions: {
             paths: {
-              "aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
-              "@aurotrone/library/*": ["./packages/library/src/*.ts"],
+              "max/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+              "@max/library/*": ["./packages/library/src/*.ts"],
               "@test-fixture/*": ["./test/fixtures/*/index.test.ts"],
             },
           },
         }),
         "packages/library/package.json": JSON.stringify({
-          name: "@aurotrone/library",
+          name: "@max/library",
           exports: {
             ".": { default: "./src/index.ts" },
             "./test-entry": { import: "./src/import.test.ts", require: "./src/require.test.ts" },
@@ -832,19 +832,19 @@ export const single = {
         "src/native-helper.js": 'export * from "./value.js";\n',
         "src/script-consumer.test.ts": 'import "./native-helper.js";\n',
         "src/plugin-sdk/public.ts": 'export * from "../value.js";\n',
-        "packages/library/src/index.ts": 'export * from "aurotrone/plugin-sdk/public";\n',
+        "packages/library/src/index.ts": 'export * from "max/plugin-sdk/public";\n',
         "packages/library/src/other.ts": "export const unrelated = 1;\n",
         "packages/library/src/import.test.ts": "export const importValue = 1;\n",
         "packages/library/src/require.test.ts": "export const requireValue = 1;\n",
         "test/fixtures/owner/index.test.ts": "export const value = 1;\n",
-        "extensions/consumer/conditional.test.ts": 'import "@aurotrone/library/test-entry";\n',
+        "extensions/consumer/conditional.test.ts": 'import "@max/library/test-entry";\n',
         "extensions/consumer/fixture.test.ts": 'import "@test-fixture/owner";\n',
-        "extensions/consumer/shared.test.ts": 'import "@aurotrone/library";\n',
+        "extensions/consumer/shared.test.ts": 'import "@max/library";\n',
         "extensions/consumer/downstream.test.ts": 'import "./shared.test.js";\n',
-        "extensions/consumer/direct.test.ts": 'require("aurotrone/plugin-sdk/public");\n',
+        "extensions/consumer/direct.test.ts": 'require("max/plugin-sdk/public");\n',
         "extensions/consumer/type-only.test.ts":
-          'import type { value } from "aurotrone/plugin-sdk/public";\n',
-        "extensions/consumer/other.test.ts": 'import "@aurotrone/library/other";\n',
+          'import type { value } from "max/plugin-sdk/public";\n',
+        "extensions/consumer/other.test.ts": 'import "@max/library/other";\n',
       },
       (cwd) => {
         const expected = testFiles("extensions/consumer", "direct downstream shared");
@@ -1295,10 +1295,10 @@ export const single = {
     ${["--watch", "src/gateway/server.health.test.ts"]}                             | ${"gateway"}        | ${true}   | ${undefined}                                | ${undefined}
     ${testFiles("src/gateway", "server.health call")}                               | ${"gateway"}        | ${false}  | ${undefined}                                | ${undefined}
     ${["--watch", "src/gateway/server.health.test.ts", "src/gateway/call.test.ts"]} | ${"gateway"}        | ${true}   | ${undefined}                                | ${undefined}
-    ${["src/gateway/server.health.test.ts"]}                                        | ${"gateway"}        | ${false}  | ${{ AUROTRONE_GATEWAY_PROJECT_SHARDS: "0" }} | ${undefined}
+    ${["src/gateway/server.health.test.ts"]}                                        | ${"gateway"}        | ${false}  | ${{ MAX_GATEWAY_PROJECT_SHARDS: "0" }} | ${undefined}
     ${["src/gateway/server.health.test.ts"]}                                        | ${"gateway"}        | ${false}  | ${undefined}                                | ${"0"}
-    ${["src/gateway/server.health.test.ts"]}                                        | ${"gateway-server"} | ${false}  | ${{ AUROTRONE_GATEWAY_PROJECT_SHARDS: "1" }} | ${"0"}
-    ${[configFile("gateway-server")]}                                               | ${"gateway-server"} | ${false}  | ${{ AUROTRONE_GATEWAY_PROJECT_SHARDS: "0" }} | ${undefined}
+    ${["src/gateway/server.health.test.ts"]}                                        | ${"gateway-server"} | ${false}  | ${{ MAX_GATEWAY_PROJECT_SHARDS: "1" }} | ${"0"}
+    ${[configFile("gateway-server")]}                                               | ${"gateway-server"} | ${false}  | ${{ MAX_GATEWAY_PROJECT_SHARDS: "0" }} | ${undefined}
   `(
     "keeps exact Gateway server files on their $owner owner for $args",
     ({
@@ -1314,7 +1314,7 @@ export const single = {
       env?: NodeJS.ProcessEnv;
       inheritedProjectShards?: string;
     }) => {
-      withEnv({ AUROTRONE_GATEWAY_PROJECT_SHARDS: inheritedProjectShards }, () => {
+      withEnv({ MAX_GATEWAY_PROJECT_SHARDS: inheritedProjectShards }, () => {
         expectRun(
           planRuns(args, process.cwd(), () => [], { env }),
           owner,
@@ -1417,7 +1417,7 @@ export const single = {
   ])("retains watch intersection for %s and %s", (directory, pattern, expected) => {
     withIncludeFile([pattern], (includeFile) => {
       const specs = runSpecs(["--watch", directory], {
-        baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+        baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
       });
       expect(specs).toHaveLength(1);
       expect(specs[0]?.includePatterns).toContain(expected);
@@ -1438,7 +1438,7 @@ export const single = {
       "src/agents/embedded-agent-runner/run/model-setup.selected-model.test.ts",
     ],
     [configFile("unit-fast"), "test/e2e/qa-lab/runtime/gateway-loopback-lan-access.test.ts"],
-    [configFile("unit-fast-isolated"), "src/state/aurotrone-agent-execution-cleanup.test.ts"],
+    [configFile("unit-fast-isolated"), "src/state/max-agent-execution-cleanup.test.ts"],
     [
       configFile("unit-fast-isolated"),
       "src/auto-reply/reply/agent-runner-execution-auth-failures.test.ts",
@@ -1463,8 +1463,8 @@ export const single = {
     }
     const [spec] = runSpecs(["--watch", config, file], { baseEnv: {} });
     expect(spec?.includeFilePath).toBeNull();
-    expect(spec?.env.AUROTRONE_VITEST_DATABASE_WORKER_WATCH_OWNER).toBe(config);
-    expect(JSON.parse(spec?.env.AUROTRONE_VITEST_DATABASE_WORKER_WATCH_TESTS ?? "null")).toEqual(
+    expect(spec?.env.MAX_VITEST_DATABASE_WORKER_WATCH_OWNER).toBe(config);
+    expect(JSON.parse(spec?.env.MAX_VITEST_DATABASE_WORKER_WATCH_TESTS ?? "null")).toEqual(
       plan?.databaseWorkerWatchTests,
     );
   });
@@ -1480,7 +1480,7 @@ export const single = {
         const explicit = `${failoverRoot}/classify.legacy-provider-predicates.test.ts`;
         withIncludeFile([selected], (includeFile) => {
           const specs = runSpecs([target, explicit], {
-            baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+            baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
           });
           expect(selectedTestFiles(specs).toSorted()).toEqual([selected, explicit].toSorted());
         });
@@ -1561,7 +1561,7 @@ export const single = {
       "test/scripts/ci-git-prerequisites.test.ts": configFile("unit-fast-isolated"),
       "test/scripts/pr-ci-sweeper.reopen-timer.test.ts": configFile("unit-fast-fake-timers"),
       "test/scripts/docker-build-helper.test.ts": configFile("tooling-docker"),
-      "test/scripts/aurotrone-e2e-instance.test.ts": configFile("tooling-isolated"),
+      "test/scripts/max-e2e-instance.test.ts": configFile("tooling-isolated"),
     };
     for (const plan of plans) {
       const files =
@@ -1687,7 +1687,7 @@ export const single = {
   it("keeps the broad changed run available for unknown root surfaces", async () => {
     expect(
       changedArgs(["--changed", "origin/main"], process.cwd(), () => ["unknown/file.txt"], {
-        env: { AUROTRONE_TEST_CHANGED_BROAD: "1" },
+        env: { MAX_TEST_CHANGED_BROAD: "1" },
       }),
     ).toBeNull();
     const lanes = await import("../../scripts/changed-lanes.mts");
@@ -1696,7 +1696,7 @@ export const single = {
       .mockReturnValue(["unknown/file.txt"]);
     try {
       const specs = runSpecs(["--changed", "origin/main"], {
-        baseEnv: { AUROTRONE_TEST_CHANGED_BROAD: "1" },
+        baseEnv: { MAX_TEST_CHANGED_BROAD: "1" },
       });
       expect(specs.map(({ config, includePatterns }) => ({ config, includePatterns }))).toEqual([
         { config: configFile("unit"), includePatterns: null },
@@ -1736,7 +1736,7 @@ export const single = {
   it("skips app-only changes because app tests are separate from Vitest lanes", () => {
     expect(
       planRuns(["--changed", "origin/main"], process.cwd(), () => [
-        "apps/macos/Aurotrone/AppDelegate.swift",
+        "apps/macos/Max/AppDelegate.swift",
       ]),
     ).toStrictEqual([]);
   });
@@ -1753,7 +1753,7 @@ export const single = {
     (project) => {
       expectRun(
         planRuns([configFile(project)], process.cwd(), () => [], {
-          env: { AUROTRONE_VITEST_INCLUDE_FILE: "ci-shard.json" },
+          env: { MAX_VITEST_INCLUDE_FILE: "ci-shard.json" },
         }),
         project,
       );
@@ -1776,11 +1776,11 @@ export const single = {
       [`${directory}/src/example.test.ts`],
       (includeFile) => {
         const [spec] = runSpecs([directory], {
-          baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+          baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
         });
         expect(spec).toMatchObject({
           config,
-          env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+          env: { MAX_VITEST_INCLUDE_FILE: includeFile },
           includeFilePath: null,
           includePatterns: null,
         });
@@ -1807,7 +1807,7 @@ export const single = {
     ({ directory, selected, inherited }) => {
       withIncludeFile(inherited, (includeFile) => {
         const specs = runSpecs([directory], {
-          baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+          baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
         });
         const worker = specs.find(
           (spec) => spec.config === configFile("extension-database-workers"),
@@ -2900,8 +2900,8 @@ describe("scripts/test-projects Vitest stall watchdog", () => {
     );
 
     for (const [index, spec] of specs.entries()) {
-      const timeout = Number(spec.env.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS);
-      const heartbeat = Number(spec.env.AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS);
+      const timeout = Number(spec.env.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS);
+      const heartbeat = Number(spec.env.MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS);
       expect(timeout).toBeGreaterThan(0);
       expect(heartbeat).toBeGreaterThan(0);
       expect(heartbeat).toBeLessThan(timeout);
@@ -2909,8 +2909,8 @@ describe("scripts/test-projects Vitest stall watchdog", () => {
         resolveDefaultVitestNoOutputTimeoutMs(["run", "--config", configs[index]!]),
       );
     }
-    expect(Number(specs[1]?.env.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS)).toBeGreaterThan(
-      Number(specs[0]?.env.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS),
+    expect(Number(specs[1]?.env.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS)).toBeGreaterThan(
+      Number(specs[0]?.env.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS),
     );
   });
 });

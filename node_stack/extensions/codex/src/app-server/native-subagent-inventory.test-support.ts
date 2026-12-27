@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "max/plugin-sdk/plugin-test-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { Type } from "typebox";
 import { onTestFinished, vi } from "vitest";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";
@@ -65,7 +65,7 @@ export async function fixture(fixtureOptions: { sqlite?: boolean } = {}) {
         namespace: CODEX_APP_SERVER_BINDING_NAMESPACE,
         maxEntries: CODEX_APP_SERVER_BINDING_MAX_ENTRIES,
         overflowPolicy: "reject-new",
-        env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
+        env: { ...process.env, MAX_STATE_DIR: tempDir },
       })
     : createCodexTestBindingStateStore();
   const store = createCodexAppServerBindingStore(state);

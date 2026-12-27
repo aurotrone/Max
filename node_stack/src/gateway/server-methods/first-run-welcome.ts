@@ -34,7 +34,7 @@ import { readGatewayRequestMutationAuthority } from "./session-mutation-guards.j
 import { defineValidatedGatewayHandler } from "./validation.js";
 
 export const openFirstRunWelcome = defineValidatedGatewayHandler(
-  "aurotrone.setup.welcome",
+  "max.setup.welcome",
   validateFirstRunWelcomeParams,
   async (options) => {
     const { context, client, respond } = options;
@@ -135,7 +135,7 @@ export const openFirstRunWelcome = defineValidatedGatewayHandler(
 );
 
 export const startFirstRunWelcome = defineValidatedGatewayHandler(
-  "aurotrone.setup.welcome.start",
+  "max.setup.welcome.start",
   validateFirstRunWelcomeStartParams,
   async (options) => {
     const {

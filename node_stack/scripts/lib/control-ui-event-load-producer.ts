@@ -90,7 +90,7 @@ export function createEventLoadProducer(
     role: index % 2 === 0 ? "user" : "assistant",
     content: `Transcript 0 message ${index}.\n${"Synthetic transcript detail.\n".repeat(4)}`,
     timestamp: 1_800_000_000_000 + index * 1_000,
-    __aurotrone: { id: `interaction-0-${index}`, seq: index + 1 },
+    __max: { id: `interaction-0-${index}`, seq: index + 1 },
   }));
   histories.set(options.foreground, initialMessages);
   histories.set(options.background, [
@@ -98,7 +98,7 @@ export function createEventLoadProducer(
       role: "assistant",
       content: "Event load checkpoint 0.",
       timestamp: 1_800_000_000_000,
-      __aurotrone: { id: "event-load-background-initial", seq: 1 },
+      __max: { id: "event-load-background-initial", seq: 1 },
     },
   ]);
   const messageSequences = new Map<string, number>([[options.background, 1]]);
@@ -278,7 +278,7 @@ export function createEventLoadProducer(
               ]
             : [{ type: "text", text }],
         timestamp: ts,
-        __aurotrone: { id, seq: messageSeq, runId: `event-load-${key}` },
+        __max: { id, seq: messageSeq, runId: `event-load-${key}` },
       };
       const messages = histories.get(key) ?? [];
       messages.push(message);
@@ -375,7 +375,7 @@ export function createEventLoadProducer(
             },
           ],
       timestamp: ts,
-      __aurotrone: { id, seq: messageSeq, runId: "event-load-foreground" },
+      __max: { id, seq: messageSeq, runId: "event-load-foreground" },
     };
     initialMessages.push(message);
     const row = {
@@ -419,7 +419,7 @@ export function createEventLoadProducer(
       content: text,
       timestamp,
       stopReason: "stop",
-      __aurotrone: {
+      __max: {
         id: messageId,
         seq: messageSeq,
         runId: "event-load-foreground",

@@ -16,9 +16,9 @@ async function withReadOnlyDatabase(
   run: (databasePath: string, options: GatewayLockOptions) => Promise<void>,
 ) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "gateway-readonly-"));
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  const databasePath = path.join(root, "state", "max.sqlite");
   const options: GatewayLockOptions = {
-    env: { AUROTRONE_STATE_DIR: root },
+    env: { MAX_STATE_DIR: root },
     allowInTests: true,
     listenerMode: "supervised",
     supervisor: { kind: "systemd", name: null },
@@ -99,7 +99,7 @@ export function registerGatewayLockFailureTests(f: {
           expect(output).toContain(databasePath);
           expect(output).toContain("read-only or not writable by this user");
           expect(output).toContain("chflags nouchg");
-          expect(output).toContain("aurotrone doctor");
+          expect(output).toContain("max doctor");
           expect(output).not.toContain("gateway stop");
           expect(inspectPortUsage).not.toHaveBeenCalled();
           expect(f.runGatewayLoop).toHaveBeenCalledOnce();
@@ -123,7 +123,7 @@ export function registerGatewayLockFailureTests(f: {
   ])(
     "reports %s with database-specific guidance only in database context (%s)",
     async (code, remedy) => {
-      const databasePath = "/synthetic/state/aurotrone.sqlite";
+      const databasePath = "/synthetic/state/max.sqlite";
       f.runGatewayLoop.mockRejectedValueOnce(
         new GatewayLockError(
           "failed to acquire gateway state ownership",
@@ -136,7 +136,7 @@ export function registerGatewayLockFailureTests(f: {
       if (remedy) {
         expect(output).toContain(remedy);
         expect(output).toContain(databasePath);
-        expect(output).toContain("aurotrone doctor");
+        expect(output).toContain("max doctor");
         expect(output).not.toContain("gateway stop");
       } else {
         expect(output).not.toContain("storage failure");

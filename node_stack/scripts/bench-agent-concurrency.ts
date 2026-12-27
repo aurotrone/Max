@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   emitBenchmarkReport,
   parseBenchmarkInteger,
@@ -94,7 +94,7 @@ type BenchmarkRuntime = {
 };
 
 function usage(): string {
-  return `Aurotrone agent concurrency benchmark
+  return `Max agent concurrency benchmark
 
 Usage:
   node --import tsx scripts/bench-agent-concurrency.ts [options]

@@ -1,12 +1,12 @@
-import type { UnifiedModelCatalogEntry } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import type { UnifiedModelCatalogEntry } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { MediaGenerationCatalogKind } from "../../packages/media-generation-core/src/catalog.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import {
   createProviderApiKeyResolver,
   createProviderAuthResolver,
 } from "../agents/models-config.providers.secrets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolvePluginCapabilityProviders } from "../plugins/capability-provider-runtime.js";
@@ -23,7 +23,7 @@ const REGISTRY_KEYS = {
 const LIVE_CATALOG_TIMEOUT_MS = 10_000;
 
 export async function listLiveGenerationModels(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   kind: MediaGenerationCatalogKind;
   provider: string;
   authStore?: AuthProfileStore;

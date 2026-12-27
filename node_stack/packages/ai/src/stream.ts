@@ -8,11 +8,11 @@ import type {
   ProviderStreamOptions,
   SimpleStreamOptions,
   StreamOptions,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import {
   bindAssistantMessageEventStream,
   getEventStreamCompletion,
-} from "@aurotrone/llm-core/event-stream";
+} from "@max/llm-core/event-stream";
 import { createApiRegistry, type ApiRegistry } from "./api-registry.js";
 import {
   createAiTransportHost,

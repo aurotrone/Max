@@ -15,7 +15,7 @@ const run = {
   conclusion: "failure",
   display_title: "CI full-release-validation-123-1-ci",
   head_sha: "a".repeat(40),
-  repository: { full_name: "aurotrone/aurotrone" },
+  repository: { full_name: "max/Max" },
 };
 const baseline = {
   version: 1,
@@ -52,7 +52,7 @@ function log(shard_name: string, timing_key?: string, files?: string[]) {
     ...(files ? { includePatterns: files } : {}),
   };
   const key = timing_key ?? shard_name;
-  return `2026-09-01T01:01:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([group])}\n2026-09-01T01:02:00Z [shard:${key}] begin\n2026-09-01T01:04:00Z [shard:${key}] end (exit 0)\n`;
+  return `2026-09-01T01:01:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([group])}\n2026-09-01T01:02:00Z [shard:${key}] begin\n2026-09-01T01:04:00Z [shard:${key}] end (exit 0)\n`;
 }
 function execute(
   options: {
@@ -121,7 +121,7 @@ it.each(["bun-all", "dual-all"])("keeps %s release wall costs separate from Node
       : log("fixture") + log("fixture").replaceAll("[shard:fixture]", "[shard:bun:fixture]");
   const { result, bytes } = execute({
     logs: {
-      "1": `2026-09-01T01:01:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: ${policy}\n${runtimeLog}`,
+      "1": `2026-09-01T01:01:00Z MAX_CI_TEST_RUNTIME_POLICY: ${policy}\n${runtimeLog}`,
     },
   });
   expect(result.status, result.stderr).toBe(0);
@@ -141,8 +141,8 @@ it.each([
     jobs: [{ ...job, name: "checks-node-fixture (" + runtime + ")" }],
     logs: {
       "1": [
-        "2026-09-01T01:01:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: " + policy,
-        "2026-09-01T01:01:00Z AUROTRONE_CI_TEST_RUNTIME: " + runtime,
+        "2026-09-01T01:01:00Z MAX_CI_TEST_RUNTIME_POLICY: " + policy,
+        "2026-09-01T01:01:00Z MAX_CI_TEST_RUNTIME: " + runtime,
         log("fixture").replaceAll("[shard:fixture]", "[shard:" + span + "fixture]"),
       ].join("\n"),
     },

@@ -4,7 +4,7 @@ import {
   type ErrorShape,
 } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveOperatorRolePolicyForProfile } from "./operator-role-policy.js";
 import { ADMIN_SCOPE } from "./operator-scopes.js";
 import type { SessionMutationAuthorization } from "./server-methods/types.js";
@@ -24,7 +24,7 @@ type PermissionAuthority = {
 };
 
 export function readSessionPermissionAuthority(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: Pick<
     GatewaySessionResetParams,
     | "operatorAuthority"
@@ -92,7 +92,7 @@ function authorizeSessionPermissionModeChange(params: {
 }
 
 export async function prepareSessionPermissionModeAuthorization(params: {
-  getCurrentConfig: () => AurotroneConfig;
+  getCurrentConfig: () => MaxConfig;
   readAuthority: () => PermissionAuthority;
   readSharing?: SessionMutationAuthorization["readTargetSharing"];
   assertCurrent?: () => void;

@@ -1,11 +1,11 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as normalizeId } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as normalizeId } from "@max/normalization-core/string-coerce";
 import { collectConfiguredAgentHarnessRuntimes } from "../../../agents/harness-runtimes.js";
 import { normalizeChatChannelId } from "../../../channels/registry.js";
 import { isChannelConfigured } from "../../../config/channel-configured.js";
 import { detectPluginAutoEnableCandidates } from "../../../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
-import { compareAurotroneVersions } from "../../../config/version.js";
+import type { MaxConfig } from "../../../config/types.max.js";
+import { compareMaxVersions } from "../../../config/version.js";
 import {
   createDeferredConfiguredPluginRepairDoctorResult,
   type UpdatePostInstallDoctorResult,
@@ -39,22 +39,22 @@ type ReleaseConfiguredPluginIds = {
   channelIds: string[];
 };
 
-function isDenied(cfg: AurotroneConfig, pluginId: string): boolean {
+function isDenied(cfg: MaxConfig, pluginId: string): boolean {
   const deny = cfg.plugins?.deny;
   return Array.isArray(deny) && deny.includes(pluginId);
 }
 
-function isPluginEntryDisabled(cfg: AurotroneConfig, pluginId: string): boolean {
+function isPluginEntryDisabled(cfg: MaxConfig, pluginId: string): boolean {
   return cfg.plugins?.entries?.[pluginId]?.enabled === false;
 }
 
-function isChannelDisabled(cfg: AurotroneConfig, channelId: string): boolean {
+function isChannelDisabled(cfg: MaxConfig, channelId: string): boolean {
   const channels = asNullableRecord(cfg.channels);
   const entry = asNullableRecord(channels?.[channelId]);
   return entry?.enabled === false;
 }
 
-function isDisabled(cfg: AurotroneConfig, pluginId: string): boolean {
+function isDisabled(cfg: MaxConfig, pluginId: string): boolean {
   if (isPluginEntryDisabled(cfg, pluginId)) {
     return true;
   }
@@ -77,7 +77,7 @@ function hasMaterialPluginEntry(entry: unknown): boolean {
   );
 }
 
-function collectMaterialPluginEntryIds(cfg: AurotroneConfig): string[] {
+function collectMaterialPluginEntryIds(cfg: MaxConfig): string[] {
   return Object.entries(asNullableRecord(cfg.plugins?.entries) ?? {})
     .filter(
       ([pluginId, entry]) =>
@@ -87,7 +87,7 @@ function collectMaterialPluginEntryIds(cfg: AurotroneConfig): string[] {
     .filter((pluginId) => pluginId);
 }
 
-function collectSlotPluginIds(cfg: AurotroneConfig): string[] {
+function collectSlotPluginIds(cfg: MaxConfig): string[] {
   const slots = asNullableRecord(cfg.plugins?.slots);
   return ["memory", "contextEngine"]
     .map((key) => normalizeId(slots?.[key]))
@@ -97,7 +97,7 @@ function collectSlotPluginIds(cfg: AurotroneConfig): string[] {
     );
 }
 
-function collectConfiguredChannelIds(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): string[] {
+function collectConfiguredChannelIds(cfg: MaxConfig, env: NodeJS.ProcessEnv): string[] {
   return listDoctorConfiguredChannelIds(cfg, {
     configEntryPolicy: "enabled-or-meaningful",
     env,
@@ -110,7 +110,7 @@ function collectConfiguredChannelIds(cfg: AurotroneConfig, env: NodeJS.ProcessEn
   });
 }
 
-function collectAllowOnlyOfficialPluginIds(cfg: AurotroneConfig): string[] {
+function collectAllowOnlyOfficialPluginIds(cfg: MaxConfig): string[] {
   const allow = cfg.plugins?.allow;
   if (!Array.isArray(allow) || allow.length === 0) {
     return [];
@@ -131,7 +131,7 @@ function collectAllowOnlyOfficialPluginIds(cfg: AurotroneConfig): string[] {
   return ids;
 }
 
-function addEligiblePluginId(cfg: AurotroneConfig, pluginIds: Set<string>, pluginId: string): void {
+function addEligiblePluginId(cfg: MaxConfig, pluginIds: Set<string>, pluginId: string): void {
   const normalized = pluginId.trim();
   if (!normalized || isDenied(cfg, normalized) || isDisabled(cfg, normalized)) {
     return;
@@ -143,14 +143,14 @@ function shouldRunConfiguredPluginInstallReleaseStep(params: {
   currentVersion?: string | null;
   touchedVersion?: string | null;
 }): boolean {
-  const currentComparedToRelease = compareAurotroneVersions(
+  const currentComparedToRelease = compareMaxVersions(
     params.currentVersion ?? VERSION,
     CONFIGURED_PLUGIN_INSTALL_RELEASE_VERSION,
   );
   if (currentComparedToRelease === null || currentComparedToRelease < 0) {
     return false;
   }
-  const touchedComparedToRelease = compareAurotroneVersions(
+  const touchedComparedToRelease = compareMaxVersions(
     params.touchedVersion,
     CONFIGURED_PLUGIN_INSTALL_RELEASE_VERSION,
   );
@@ -158,7 +158,7 @@ function shouldRunConfiguredPluginInstallReleaseStep(params: {
 }
 
 function collectReleaseConfiguredPluginIds(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): ReleaseConfiguredPluginIds {
   const env = params.env ?? process.env;
@@ -203,7 +203,7 @@ function collectReleaseConfiguredPluginIds(params: {
 }
 
 export async function checkConfiguredPluginInstallReleaseStepPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   touchedVersion?: string | null;
   currentVersion?: string | null;
@@ -233,7 +233,7 @@ export async function checkConfiguredPluginInstallReleaseStepPending(params: {
 }
 
 export async function maybeRunConfiguredPluginInstallReleaseStep(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   touchedVersion?: string | null;
   currentVersion?: string | null;

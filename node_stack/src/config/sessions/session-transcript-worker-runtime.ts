@@ -20,8 +20,8 @@ import {
 } from "../../state/agent-database-admission.js";
 import { getAgentDeletionDatabaseCleanup } from "../../state/agent-deletion-cleanup.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import { captureAurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import { captureMaxAgentDatabaseReadValidation } from "../../state/max-agent-db-validation-cache.js";
 import type { SessionBranchSummaryReadRequest } from "./session-accessor.sqlite-branches.js";
 import { readSessionActorProjectionReceipt } from "./session-actor-replica.js";
 import { unwrapSessionTranscriptWorkerReply } from "./session-history-worker-errors.js";
@@ -99,7 +99,7 @@ export function runSessionBranchSummaryWorkerRequest(
 }
 
 export async function prewarmSessionHistoryWorker(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   lane: SessionHistoryWorkerLane = historyLane,
 ): Promise<void> {
   try {
@@ -273,7 +273,7 @@ export function retainSessionHistoryWorkerDatabase(
               async () => {
                 const validation = preserveSourceArtifacts
                   ? undefined
-                  : await captureAurotroneAgentDatabaseReadValidation(
+                  : await captureMaxAgentDatabaseReadValidation(
                       database,
                       owned.nativeLanes.has(requestLane) ? "retained" : "admission",
                     );

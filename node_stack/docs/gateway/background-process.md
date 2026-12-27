@@ -6,7 +6,7 @@ read_when:
 title: "Background exec and process tool"
 ---
 
-Aurotrone runs shell commands through the `exec` tool. Ordinary long-running tasks stay in memory; `background: true` services on a Linux or macOS Gateway run as [durable processes](/gateway/background-process#durable-processes) that survive Gateway restarts. The `process` tool manages background sessions from gateway, sandbox, and worker-local execution. Remote `host=node` calls use synchronous `system.run` and never create a process session, even when `process` is enabled.
+Max runs shell commands through the `exec` tool. Ordinary long-running tasks stay in memory; `background: true` services on a Linux or macOS Gateway run as [durable processes](/gateway/background-process#durable-processes) that survive Gateway restarts. The `process` tool manages background sessions from gateway, sandbox, and worker-local execution. Remote `host=node` calls use synchronous `system.run` and never create a process session, even when `process` is enabled.
 
 ## exec tool
 
@@ -35,20 +35,20 @@ Parameters:
 - Remote `host=node` execution ignores `background` and `yieldMs`, adds a warning to the execution result, and returns output without a process `sessionId`.
 - If the `process` tool is disallowed, local `exec` runs synchronously and ignores `yieldMs` and `background`.
 - Launch failures return the operating-system error.
-- Spawned commands receive `AUROTRONE_SHELL=exec` for context-aware shell/profile rules.
+- Spawned commands receive `MAX_SHELL=exec` for context-aware shell/profile rules.
 - Native Windows command shells keep `SystemRoot` when launched with a replacement environment, including on ARM64. Other omitted variables stay absent, and an explicitly supplied `SystemRoot` takes precedence.
 - With the [secret egress proxy](/gateway/secrets#secret-egress-proxy) enabled, each non-durable Gateway-hosted command keeps its own proxy access across turns until it exits, is canceled, times out, or the Gateway shuts down. `process kill` stops the command and its proxy access together.
 - A quiet foreground command with an unexpired execution allowance is reported as long-running. Once that allowance expires, stalled-session recovery can abort the owning run.
 
 ### Services and leftover processes
 
-- Use `background: true` only for a deliberately independent service. One session can run at most 16 services and the Gateway at most 64. At the limit, a new `background: true` start fails; Aurotrone never stops an older process to make room. Use `process list` and `process kill` to free a slot.
+- Use `background: true` only for a deliberately independent service. One session can run at most 16 services and the Gateway at most 64. At the limit, a new `background: true` start fails; Max never stops an older process to make room. Use `process list` and `process kill` to free a slot.
 - On the Gateway and in its sandbox, a yielded handle does not make an ordinary command independent: the browser's **Stop** button and typed `/stop` cancel the request's commands and wait for cleanup. Completed output remains available, and canceled commands do not emit a completion notification. Stop leaves `background: true` services running, but their completion does not restart the stopped work; use `process log` to check output or `process kill` to stop them.
-- Normal turn completion leaves ordinary commands and services running. Resetting, starting a new, deleting or archiving the session stops them. A hidden subagent's services and leftover processes stop when the subagent finishes, fails or is stopped; start the service from the parent session to keep it. When a one-shot `aurotrone agent --local` run ends, it leaves its `background: true` services and leftover processes running, prints them, and stops only work still in flight.
-- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Processes the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a self-forking daemon such as `nginx` or `sshd`) keep running. Each becomes a background session: the tool result names its process ID and session ID as a warning ahead of the output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it. These leftover processes do not count toward the service limit. Aurotrone stops them on session reset, delete or archive, at the end of the hidden subagent that started them, and when the Gateway stops. Their later output is discarded, so redirect it to a file to keep it.
+- Normal turn completion leaves ordinary commands and services running. Resetting, starting a new, deleting or archiving the session stops them. A hidden subagent's services and leftover processes stop when the subagent finishes, fails or is stopped; start the service from the parent session to keep it. When a one-shot `max agent --local` run ends, it leaves its `background: true` services and leftover processes running, prints them, and stops only work still in flight.
+- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Processes the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a self-forking daemon such as `nginx` or `sshd`) keep running. Each becomes a background session: the tool result names its process ID and session ID as a warning ahead of the output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it. These leftover processes do not count toward the service limit. Max stops them on session reset, delete or archive, at the end of the hidden subagent that started them, and when the Gateway stops. Their later output is discarded, so redirect it to a file to keep it.
 - On macOS, a process that leaves the command's process group (`setsid`, double fork, `tmux new -d`) is not tracked and keeps running after session reset, subagent end, and Gateway stop. Exec reports the command's own exit with a note that a detached process may still be running.
-- A process whose stop Aurotrone cannot confirm (for example, a signal is denied, or the recorded process identity is unreadable) stays tracked, and the result says so. Retry `process kill` when inspection is available again.
-- When a host command requires process-tree cleanup, a `pty` request falls back to a non-PTY child process and reports a warning; commands that need a terminal may fail. Aurotrone cloud workers always take this fallback.
+- A process whose stop Max cannot confirm (for example, a signal is denied, or the recorded process identity is unreadable) stays tracked, and the result says so. Retry `process kill` when inspection is available again.
+- When a host command requires process-tree cleanup, a `pty` request falls back to a non-PTY child process and reports a warning; commands that need a terminal may fail. Max cloud workers always take this fallback.
 
 ### Output retention
 
@@ -63,34 +63,34 @@ Parameters:
 - Raw exec completion notices stay in the agent's transcript but are hidden from the Control UI chat. The agent's reply remains visible.
 - A completion turn runs in its conversation with its session history and replies to the captured account, chat, and topic. It waits behind existing work in that session, independently of heartbeat cadence, active hours, and delivery settings. A command started in an automatically silent run stays silent. An explicit tool allow list on the launching turn also limits its completion turn. Current session permissions and tool restrictions can tighten these further.
 - Completions are batched: after about one second (or one second after an earlier completion turn in the same conversation settles), every waiting completion from the same request and agent run shares one turn, with each process ID, status, exit code, duration and output tail. One turn carries at most about 8,000 characters of results. A waiting completion can start after a human message queued in `followup` or `collect` mode.
-- When a channel owner started the command, its completion turn keeps owner-only tools such as `aurotrone` and `gateway`. Owner status is rechecked against the current config; commands started by other senders do not get these tools.
+- When a channel owner started the command, its completion turn keeps owner-only tools such as `max` and `gateway`. Owner status is rechecked against the current config; commands started by other senders do not get these tools.
 - Isolated cron exec completions stay on the originating run's session, including jobs with `delivery.mode: "announce"`, and never wake the agent main session. A completion accepted while that run is active waits for it to finish. Completions arriving after the run ends cannot start another turn; use `process poll` or `process log`. Jobs with `delivery.mode: "none"` keep completion wakes disabled.
 - A failed background command wakes its originating session even when other sessions or automations are busy, and waits if that session is still running. Timeouts also wake the session, with guidance to verify external side effects before retrying.
 - Manually canceled commands do not notify. Cleanup failures from `process kill` still notify; request Stop reports cleanup failures in its error response. Request Stop also retires the command's queued or running completion turn, so a stopped continuation cannot deliver a late reply.
-- A completion that wakes its conversation is saved with the requester who started the command. If the Gateway restarts before the turn runs, it runs after the restart as that requester, admitted again against current access, and a configured channel owner against the current `commands.ownerAllowFrom`. A requester who lost access gets the saved completion shown as not run, with its cause. A completion saved by an older version runs with the session principal's current authority. If the turn cannot start, Aurotrone retries once, then shows it as not run. An active Goal waits for the completion turn first.
-- If Aurotrone temporarily cannot check access for a private completion, it retries once; if that fails, use `process log`. The command is not run again.
+- A completion that wakes its conversation is saved with the requester who started the command. If the Gateway restarts before the turn runs, it runs after the restart as that requester, admitted again against current access, and a configured channel owner against the current `commands.ownerAllowFrom`. A requester who lost access gets the saved completion shown as not run, with its cause. A completion saved by an older version runs with the session principal's current authority. If the turn cannot start, Max retries once, then shows it as not run. An active Goal waits for the completion turn first.
+- If Max temporarily cannot check access for a private completion, it retries once; if that fails, use `process log`. The command is not run again.
 - In the Control UI, a chat that yields to wait for a background command stays in Current Work and is marked as waiting while the command runs. It remains in `sessions.list` with `activeOnly: true` without claiming a model run is executing. The indicator is not restored after a Gateway restart.
 - If automatic completion wake is unavailable, or `tools.exec.notifyOnExitEmptySuccess=false` keeps silent successes quiet, poll with `process`.
-- Hidden subagent runs and isolated cron runs end with their final reply, so their running results say to call `sessions_yield` if only waiting remains. `sessions_yield` awaits the wake-armed commands this run started, bounded by each command's `timeoutSeconds`, and the first exit resumes the run. If a hidden subagent's command already exited and nothing else runs, `sessions_yield` returns that result instead. Without the yield, the subagent's final reply ends its task and Aurotrone stops the command. Visible spawned sessions are woken like other sessions.
+- Hidden subagent runs and isolated cron runs end with their final reply, so their running results say to call `sessions_yield` if only waiting remains. `sessions_yield` awaits the wake-armed commands this run started, bounded by each command's `timeoutSeconds`, and the first exit resumes the run. If a hidden subagent's command already exited and nothing else runs, `sessions_yield` returns that result instead. Without the yield, the subagent's final reply ends its task and Max stops the command. Visible spawned sessions are woken like other sessions.
 - Ordinary background processes, including every yielded command, end with the Gateway, and their handles are not restored. Use `background: true` for work that must survive a restart; on a supported Linux or macOS Gateway it runs as a [durable process](#durable-processes). While an automatic update restart is pending and not on hold, each turn that could start a durable process tells the agent, for that turn only, to use `background: true` for unattended `exec` work expected to take over 2 minutes that needs no input and may outlive a request Stop. Check saved output and side effects before repeating work whose outcome is unknown.
 
 ### Env overrides
 
 | Variable                                 | Effect                                                                                                           |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `AUROTRONE_BASH_YIELD_MS`                 | Default yield before backgrounding (ms). Default 10000, clamped 10-120000.                                       |
-| `AUROTRONE_BASH_MAX_OUTPUT_CHARS`         | In-memory aggregate cap in characters. Default 200000, clamped 1000-200000.                                      |
-| `AUROTRONE_BASH_PENDING_MAX_OUTPUT_CHARS` | Pending stdout/stderr cap per stream. Default 30000, clamped 1000-200000 and limited by the aggregate cap.       |
-| `AUROTRONE_BASH_JOB_TTL_MS`               | TTL for finished sessions (ms), bounded to 1m-3h.                                                                |
-| `AUROTRONE_PROCESS_INPUT_WAIT_IDLE_MS`    | Idle-output threshold before writable background sessions are marked as likely waiting for input. Default 15000. |
+| `MAX_BASH_YIELD_MS`                 | Default yield before backgrounding (ms). Default 10000, clamped 10-120000.                                       |
+| `MAX_BASH_MAX_OUTPUT_CHARS`         | In-memory aggregate cap in characters. Default 200000, clamped 1000-200000.                                      |
+| `MAX_BASH_PENDING_MAX_OUTPUT_CHARS` | Pending stdout/stderr cap per stream. Default 30000, clamped 1000-200000 and limited by the aggregate cap.       |
+| `MAX_BASH_JOB_TTL_MS`               | TTL for finished sessions (ms), bounded to 1m-3h.                                                                |
+| `MAX_PROCESS_INPUT_WAIT_IDLE_MS`    | Idle-output threshold before writable background sessions are marked as likely waiting for input. Default 15000. |
 
 ### Config (preferred over env overrides)
 
 | Key                                   | Default | Effect                                                                                                           |
 | ------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `tools.exec.backgroundMs`             | 10000   | Same as `AUROTRONE_BASH_YIELD_MS`.                                                                                |
+| `tools.exec.backgroundMs`             | 10000   | Same as `MAX_BASH_YIELD_MS`.                                                                                |
 | `tools.exec.timeoutSeconds`           | 1800    | Default per-call timeout.                                                                                        |
-| `tools.exec.cleanupMs`                | 1800000 | Same as `AUROTRONE_BASH_JOB_TTL_MS`.                                                                              |
+| `tools.exec.cleanupMs`                | 1800000 | Same as `MAX_BASH_JOB_TTL_MS`.                                                                              |
 | `tools.exec.notifyOnExit`             | true    | Continue backgrounded host exec through an ordinary turn in its originating session on exit.                     |
 | `tools.exec.notifyOnExitEmptySuccess` | true    | Also wake the session when a backgrounded run succeeds with no output. Set false to keep silent successes quiet. |
 
@@ -119,11 +119,11 @@ command, it still runs normally; only the restart notice is missing.
 ### Disable automatic completion turns
 
 Completion notifications are enabled by default. They can run a model turn marked
-`[Aurotrone exec completion]` even when recurring automation jobs are disabled. To
+`[Max exec completion]` even when recurring automation jobs are disabled. To
 keep background commands running without automatic completion turns:
 
 ```bash
-aurotrone config set tools.exec.notifyOnExit false
+max config set tools.exec.notifyOnExit false
 ```
 
 An agent's `agents.entries.<id>.tools.exec.notifyOnExit` overrides the global
@@ -161,7 +161,7 @@ restart reports it as [lost](#lost-background-commands). Durable mode never
 applies to sandbox, remote `host=node`, worker, or Windows execution, a Gateway
 running as a system service account without a reachable user manager, incognito
 sessions, `pty: true`, or any service while the secret-egress proxy is enabled.
-Yielded commands always run ordinary. Aurotrone does not enable linger; logging out
+Yielded commands always run ordinary. Max does not enable linger; logging out
 (macOS) or a host reboot or user manager shutdown ends durable services. This is
 not a saved automation or a command-restart policy.
 
@@ -172,7 +172,7 @@ Processes it left running (`cmd &`, `nohup`) become ordinary background sessions
 that do not survive a Gateway restart. `process kill` on a running durable command
 and `timeoutSeconds` stop the entire tree.
 
-On Linux, each command runs as a transient `aurotrone-proc-<opaque id>` user service
+On Linux, each command runs as a transient `max-proc-<opaque id>` user service
 outside the Gateway's cgroup, with `RemainAfterExit=yes` and
 `KillMode=control-group`. `process kill` stops it through `systemctl --user stop`.
 `timeoutSeconds` maps to `RuntimeMaxSec`. Durable work shares the
@@ -181,9 +181,9 @@ commands, and each new unit has hard RAM and swap bounds equal to the full share
 allowance. If a cleared unit still holds processes, its log stays at its original
 path until the unit is empty.
 
-On macOS, each command is a transient `ai.aurotrone.durable-proc.<opaque id>`
+On macOS, each command is a transient `ai.max.durable-proc.<opaque id>`
 launchd job in the user's `gui/<uid>` domain, loaded from a plist under
-`$AUROTRONE_STATE_DIR/processes/` rather than `~/Library/LaunchAgents`, so it is
+`$MAX_STATE_DIR/processes/` rather than `~/Library/LaunchAgents`, so it is
 never reloaded at login. A small wrapper runs the command in its own process group,
 enforces `timeoutSeconds`, and records the exit status. `process kill` stops the
 group (SIGTERM, then SIGKILL after 10 seconds). A descendant that leaves the
@@ -205,7 +205,7 @@ available to durable commands. `gh` and `git` invoked through `PATH` pick up
 credential refreshes while the command runs; the command's own `$GH_TOKEN` keeps its
 launch value. Secret-egress proxy grants are never persisted.
 
-Stdout and stderr append to a per-process log under `$AUROTRONE_STATE_DIR/processes/`.
+Stdout and stderr append to a per-process log under `$MAX_STATE_DIR/processes/`.
 The in-memory output caps do not limit the log size, and the log can contain
 whatever the command prints. A row in the
 [shared state database](/reference/database-schemas/layout#durable-background-processes)
@@ -234,7 +234,7 @@ captured retention setting; restarting does not renew it.
 
 ## Worker environments
 
-For managed background work on a paired device, enable [session hosting](/nodes/session-hosting) and select that device for an Aurotrone session. Use the worker's local `exec` with `background: true` and its `process` tool when permitted by the session's tool and exec policy. This runs the session on the device instead of sending individual remote `host=node` commands.
+For managed background work on a paired device, enable [session hosting](/nodes/session-hosting) and select that device for an Max session. Use the worker's local `exec` with `background: true` and its `process` tool when permitted by the session's tool and exec policy. This runs the session on the device instead of sending individual remote `host=node` commands.
 
 On a paired-node or node-backed cloud worker, background processes belong to the
 session's environment. Finishing a turn leaves them running, and a later turn can
@@ -332,7 +332,7 @@ Notes:
 - Reading a finished command with `poll` or `log` in the chat that started it acknowledges its completion. A child can read the same result without canceling the parent's notification.
 - Use `log` before recovering an interactive CLI, so the transcript, stdin state, and input-wait hint are visible together. Use `write`, `send-keys`, `submit`, `paste`, or `kill` when you need input or intervention.
 - `process list` includes a derived `name` (command verb + target) for quick scans.
-- `list`, `poll`, and `log` report `waitingForInput` only when the session has writable stdin and has been idle longer than the input-wait threshold (default 15000 ms, `AUROTRONE_PROCESS_INPUT_WAIT_IDLE_MS`).
+- `list`, `poll`, and `log` report `waitingForInput` only when the session has writable stdin and has been idle longer than the input-wait threshold (default 15000 ms, `MAX_PROCESS_INPUT_WAIT_IDLE_MS`).
 - `process log` uses line-based `offset`/`limit`. When both are omitted, it returns the last 200 lines with a paging hint. When `offset` is set and `limit` isn't, it returns from `offset` to the end (not capped to 200).
 - `poll` and `log` distinguish output discarded at the aggregate cap from output merely omitted from the pending buffer or retained tail. When earlier output is saved, the note names the [output file](/tools/exec) or, for a durable command, its log. Workspace-only `read` can page a durable log from the transcript that started the command.
 - `poll`'s `timeout` waits up to that many milliseconds (clamped to 30000) and returns as soon as new output or completion arrives.

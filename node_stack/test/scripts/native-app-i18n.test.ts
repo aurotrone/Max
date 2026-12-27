@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { buildMacosCatalog } from "../../scripts/apple-app-i18n.ts";
@@ -63,7 +63,7 @@ describe("native app i18n inventory", () => {
   it("keeps live tool-display translations inventoried after UI call sites disappear", () => {
     const entries = collectNativeI18nEntriesFromSources([
       {
-        repoPath: "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
+        repoPath: "apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json",
         surface: "android",
         source: JSON.stringify({
           tools: { read: { title: "Read", actions: [{ label: "open", icon: "ignored" }] } },
@@ -77,7 +77,7 @@ describe("native app i18n inventory", () => {
         sites: [
           {
             kind: "tool-display",
-            path: "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
+            path: "apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json",
           },
         ],
       })),
@@ -151,7 +151,7 @@ describe("native app i18n inventory", () => {
 
   it("merges independent source-file edits into a fresh combined baseline", async () => {
     const sourceFile = (name: string, strings: string[]) => ({
-      repoPath: `apps/macos/Sources/Aurotrone/${name}.swift`,
+      repoPath: `apps/macos/Sources/Max/${name}.swift`,
       surface: "apple" as const,
       source: strings.map((source) => `Text(${JSON.stringify(source)})`).join("\n"),
     });
@@ -165,7 +165,7 @@ describe("native app i18n inventory", () => {
     const branchB = sourceFile("SidebarHovercard", ["Retry", "Group chat", "Project"]);
     const serialize = (sources: typeof base) =>
       serializeNativeI18nInventory(collectNativeI18nEntriesFromSources(sources));
-    const directory = tempDirs.make("aurotrone-native-i18n-merge-");
+    const directory = tempDirs.make("max-native-i18n-merge-");
     const basePath = path.join(directory, "base.json");
     const oursPath = path.join(directory, "ours.json");
     const theirsPath = path.join(directory, "theirs.json");
@@ -343,7 +343,7 @@ describe("native app i18n inventory", () => {
     const entries = assignNativeI18nIds(
       extractNativeI18nCandidates(
         "apple",
-        "apps/macos/Sources/Aurotrone/Expiry.swift",
+        "apps/macos/Sources/Max/Expiry.swift",
         [
           "let minutes: Int = 3",
           'Label(String(format: String(localized: "Expires in %lld minutes"), minutes), systemImage: "clock")',
@@ -514,16 +514,16 @@ describe("native app i18n inventory", () => {
       "apps/ios/Fixture/Info.plist",
       `<plist><dict>
         <key>CFBundleDisplayName</key>
-        <string>Aurotrone Fixture</string>
+        <string>Max Fixture</string>
         <key>NSCameraUsageDescription</key>
-        <string>Aurotrone uses the camera to scan setup codes &amp; documents.</string>
-        <key>AurotroneFixtureValue</key>
+        <string>Max uses the camera to scan setup codes &amp; documents.</string>
+        <key>MaxFixtureValue</key>
         <string>Runtime configuration value</string>
       </dict></plist>`,
     );
 
     expect(entries.map((entry) => entry.source)).toEqual([
-      "Aurotrone uses the camera to scan setup codes & documents.",
+      "Max uses the camera to scan setup codes & documents.",
     ]);
   });
 
@@ -534,7 +534,7 @@ describe("native app i18n inventory", () => {
       `<resources>
         <string-array name="capabilities" translatable="false">
           <item>@string/native_capability</item>
-          <item>aurotrone_wear_companion_v1</item>
+          <item>max_wear_companion_v1</item>
           <item>Visible choice</item>
         </string-array>
         <string-array name="modes">
@@ -582,7 +582,7 @@ describe("native app i18n inventory", () => {
       },
       {
         surface: "apple",
-        repoPath: "apps/shared/AurotroneKit/Sources/Views.swift",
+        repoPath: "apps/shared/MaxKit/Sources/Views.swift",
         source: `
           func header(_ text: String) -> some View { Text(text) }
           struct SharedCard: View { var body: some View { EmptyView() } }
@@ -609,7 +609,7 @@ describe("native app i18n inventory", () => {
     const entries = collectNativeI18nEntriesFromSources([
       {
         surface: "apple",
-        repoPath: "apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayConnectionProblem.swift",
+        repoPath: "apps/shared/MaxKit/Sources/MaxKit/GatewayConnectionProblem.swift",
         source: `
           AuthProblemDefaults(
             kind: .bootstrapTokenInvalid,
@@ -617,8 +617,8 @@ describe("native app i18n inventory", () => {
             title: "Setup code no longer valid",
             message: "Get a fresh setup code from the Gateway owner.",
             actionLabel: "Scan QR again",
-            actionCommand: "aurotrone devices list",
-            docsURLString: "https://docs.aurotrone.ai/platforms/ios",
+            actionCommand: "max devices list",
+            docsURLString: "https://docs.max.ai/platforms/ios",
             retryable: false,
             pauseReconnect: true)
         `,
@@ -660,22 +660,22 @@ describe("native app i18n inventory", () => {
         "Test connection",
         "Searching…",
         "What would you like to work on?",
-        "Check Aurotrone status",
-        "Summarize the current Aurotrone status and tell me what needs attention.",
+        "Check Max status",
+        "Summarize the current Max status and tell me what needs attention.",
         "Provider limits and quota health.",
-        "ask Aurotrone $prompt",
-        "Aurotrone is paused",
+        "ask Max $prompt",
+        "Max is paused",
         "No threads yet",
         "Don't show this again",
         "Use Manual Gateway",
         "Session target",
-        'Aurotrone uses ${labels.joinToString(", ")} permissions for features that need this access.',
+        'Max uses ${labels.joinToString(", ")} permissions for features that need this access.',
         "Some channel status checks did not complete.",
         "Use the credential for this destination. Leave both fields empty only if this route already has device pairing or does not require a shared credential. Changing the destination clears this form's saved credentials.",
         "Cron changes require operator.admin. Setup codes intentionally do not grant it. Reconnect with the gateway's shared token or password to request admin access. If this device still lacks it, approve the pending scope upgrade from an existing admin client.",
-        "Local rotating log: ~/Library/Logs/Aurotrone/. Enable only for debugging.",
+        "Local rotating log: ~/Library/Logs/Max/. Enable only for debugging.",
         "A setup code supplies the address and available certificate information automatically. For token or password authentication, enter the ordinary Gateway credential below.",
-        "Approve this device on the gateway.\n1) `%1$@`\n2) `/pair approve` in your Aurotrone chat\n%2$@\nAurotrone will also retry automatically when you return to this app.",
+        "Approve this device on the gateway.\n1) `%1$@`\n2) `/pair approve` in your Max chat\n%2$@\nMax will also retry automatically when you return to this app.",
         "The Gateway can capture your screen and interact with apps on this Mac, including clicking and typing, subject to macOS permissions.",
       ]),
     );
@@ -683,7 +683,7 @@ describe("native app i18n inventory", () => {
       "n${nodes.size}",
       '\\(day.entryCount) \\(day.entryCount == 1 ? "entry" : "entries")',
       "$(PRODUCT_BUNDLE_IDENTIFIER)",
-      "ai.aurotrone.screenRecord.writer",
+      "ai.max.screenRecord.writer",
       "false",
       "ws",
       '{"includeSecrets":true}',
@@ -719,7 +719,7 @@ describe("native app i18n inventory", () => {
         .filter((entry) => entry.surface === "apple")
         .every((entry) =>
           entry.sites.every((site) =>
-            /^(?:apps\/ios|apps\/macos\/Sources|apps\/shared\/AurotroneKit\/Sources)\//u.test(
+            /^(?:apps\/ios|apps\/macos\/Sources|apps\/shared\/MaxKit\/Sources)\//u.test(
               site.path,
             ),
           ),
@@ -736,7 +736,7 @@ describe("native app i18n inventory", () => {
               site.path.startsWith("apps/android/app/src/thirdParty/") ||
               site.path === "apps/android/wear/src/main/res/values/strings.xml" ||
               site.path ===
-                "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
+                "apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json",
           ),
         ),
     ).toBe(true);
@@ -753,14 +753,14 @@ describe("native app i18n inventory", () => {
               entry,
               (site) =>
                 site.path ===
-                "apps/android/app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt",
+                "apps/android/app/src/main/java/ai/max/app/ui/SettingsScreens.kt",
             ),
         )
         .map((entry) => entry.source),
     ).toEqual(expect.arrayContaining(["System", "Dark", "Light"]));
     expectSourceAtSite("Control other apps", (site) =>
       site.path.endsWith(
-        "/thirdParty/java/ai/aurotrone/app/ui/SensitivePhoneCapabilitiesSettings.kt",
+        "/thirdParty/java/ai/max/app/ui/SensitivePhoneCapabilitiesSettings.kt",
       ),
     );
     expectSourceAtSite("Accessibility executor", (site) =>
@@ -799,17 +799,17 @@ describe("native app i18n inventory", () => {
         (entry) =>
           entry.surface === "apple" &&
           entry.source === "Connection…" &&
-          hasSite(entry, (site) => site.path === "apps/macos/Sources/Aurotrone/MenuBar.swift"),
+          hasSite(entry, (site) => site.path === "apps/macos/Sources/Max/MenuBar.swift"),
       ),
     ).toBe(true);
     expect(
-      entries.some((entry) => entry.surface === "android" && entry.source === "Search Aurotrone"),
+      entries.some((entry) => entry.surface === "android" && entry.source === "Search Max"),
     ).toBe(true);
     expectSourceAtSite("Message actions", (site) => site.path.endsWith("/ChatMessageActions.kt"));
     expectSourceAtSite("Reply", (site) => site.path.endsWith("/ChatMessageActions.kt"));
     expectSourceAtSite("Share message", (site) => site.path.endsWith("/ChatMessageActions.kt"));
     expectSourceAtSite(
-      "Share Apple Health summaries with Aurotrone?",
+      "Share Apple Health summaries with Max?",
       (site) =>
         site.path === "apps/ios/Sources/Settings/DeviceSettings/IOSDeviceSettingsConsent.swift",
     );
@@ -819,8 +819,8 @@ describe("native app i18n inventory", () => {
     );
     for (const [source, surface] of [
       ["Update the gateway to load progress cards for this agent.", "android"],
-      ["Update Aurotrone to see plans for this agent.", "apple"],
-      ["Update Aurotrone before sending queued messages.", "apple"],
+      ["Update Max to see plans for this agent.", "apple"],
+      ["Update Max before sending queued messages.", "apple"],
     ]) {
       const matchingSurfaces = entries
         .filter((entry) => entry.source === source)
@@ -837,7 +837,7 @@ describe("native app i18n inventory", () => {
         [
           "Use the credential for this destination. Leave both fields empty only if this route ",
           "Cron changes require operator.admin. Setup codes intentionally do not grant it. ",
-          "Local rotating log: ~/Library/Logs/Aurotrone/. ",
+          "Local rotating log: ~/Library/Logs/Max/. ",
           "A setup code supplies the address and available certificate information automatically. ",
         ].includes(entry.source),
       ),
@@ -860,7 +860,7 @@ describe("native app i18n inventory", () => {
     expect(
       entries.some((entry) =>
         entry.source.startsWith(
-          "Exec approvals can only be reviewed while Aurotrone is open and connected.",
+          "Exec approvals can only be reviewed while Max is open and connected.",
         ),
       ),
     ).toBe(true);
@@ -877,7 +877,7 @@ describe("native app i18n inventory", () => {
       ),
     ).toBe(false);
     expectSourceAtSite(
-      "Your watch gets a one-time pairing code and its own credentials, with read and Talk access (no admin access). The microphone only starts when you tap Start on the watch. Away from your iPhone, Aurotrone needs a secure address the watch can reach.",
+      "Your watch gets a one-time pairing code and its own credentials, with read and Talk access (no admin access). The microphone only starts when you tap Start on the watch. Away from your iPhone, Max needs a secure address the watch can reach.",
       (site) => site.path === "apps/ios/Sources/Design/SettingsProTabSections.swift",
     );
     expect(
@@ -902,7 +902,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("migrates v1 translations deterministically and drops stale IDs after a source edit", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const entries = assignNativeI18nIds([
       testCandidate("android", "apps/android/Open.kt", 1, "Open"),
       testCandidate("apple", "apps/ios/Open.swift", 2, "Open"),
@@ -987,7 +987,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("migrates equal v2 values without a provider call and refreshes their IDs independently", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const artifactPath = path.join(translationsDir, "sv.json");
     const open = testEntry("native.android.open", "android", "Open");
     const show = testEntry("native.apple.show", "apple", "Show");
@@ -1059,7 +1059,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("rejects invalid native placeholders inside the translation batch", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const entry = testEntry("native.apple.progress", "apple", "Processed %lld of %@");
     let translatorReturned = false;
 
@@ -1078,7 +1078,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("retranslates existing native strings only when a full refresh is requested", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const entry = testEntry("native.apple.open", "apple", "Open");
     await syncNativeLocale("sv", [entry], {
       translationsDir,
@@ -1098,7 +1098,7 @@ describe("native app i18n inventory", () => {
   it.each(["clean", "missing", "legacy", "legacy-missing"])(
     "adds selected refresh to ordinary %s locale work",
     async (scenario) => {
-      const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+      const translationsDir = tempDirs.make("max-native-i18n-");
       const selected = testEntry("native.apple.open", "apple", "Open");
       const other = testEntry("native.apple.close", "apple", "Close");
       const artifactPath = path.join(translationsDir, "sv.json");
@@ -1148,7 +1148,7 @@ describe("native app i18n inventory", () => {
   );
 
   it("translates only entries read by an app catalog or permission prompt", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const entries = assignNativeI18nIds([
       testCandidate("apple", "apps/ios/Screen.swift", 1, String.raw`Turn \(number)`),
       testCandidate(
@@ -1158,7 +1158,7 @@ describe("native app i18n inventory", () => {
         String.raw`^[\(count) photo](inflect: true)`,
       ),
       testCandidate("apple", "apps/ios/Sources/Info.plist", 3, "Camera access", "plist-string"),
-      testCandidate("apple", "apps/macos/Sources/AurotroneCLI/Tool.swift", 4, "Console only"),
+      testCandidate("apple", "apps/macos/Sources/MaxCLI/Tool.swift", 4, "Console only"),
       testCandidate("android", "apps/android/Screen.kt", 5, "Turn ${number}"),
     ]);
     const unused = expectDefined(
@@ -1185,7 +1185,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("rejects unknown refresh IDs before provider calls or artifact writes", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const artifactPath = path.join(translationsDir, "sv.json");
     let called = false;
     await writeFile(artifactPath, "existing artifact bytes");
@@ -1254,7 +1254,7 @@ describe("native app i18n inventory", () => {
   });
 
   it("rejects native printf placeholder drift", async () => {
-    const translationsDir = tempDirs.make("aurotrone-native-i18n-");
+    const translationsDir = tempDirs.make("max-native-i18n-");
     const cases = [
       {
         entry: testEntry(

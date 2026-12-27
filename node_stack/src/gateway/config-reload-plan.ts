@@ -2,7 +2,7 @@ import { listBundledChannelIds } from "../channels/plugins/bundled-ids.js";
 import { type ChannelId, listChannelPlugins } from "../channels/plugins/index.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { GATEWAY_CONFIG_SELECTION_ENV_KEYS } from "../config/gateway-env-selection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { artifactKey, PLUGIN_INSTALL_TIMESTAMP_KEYS } from "../plugins/installs.js";
 import type { PluginLifecycleReason } from "../plugins/lifecycle.js";
 import { listOfficialExternalChannelEnvVars } from "../plugins/official-external-plugin-catalog.js";
@@ -81,10 +81,10 @@ type GatewayReloadPlanOptions = {
   pluginLifecycle?: GatewayReloadPlan["pluginLifecycle"];
   noopPaths?: Iterable<string>;
   forceChangedPaths?: Iterable<string>;
-  candidateConfig?: AurotroneConfig;
-  previousConfig?: AurotroneConfig;
-  previousCompareConfig?: AurotroneConfig;
-  candidateCompareConfig?: AurotroneConfig;
+  candidateConfig?: MaxConfig;
+  previousConfig?: MaxConfig;
+  previousCompareConfig?: MaxConfig;
+  candidateCompareConfig?: MaxConfig;
 };
 
 const PLUGIN_INSTALL_TIMESTAMP_PATH = new RegExp(
@@ -95,7 +95,7 @@ const RESTART_REQUIRED_CONFIG_ENV_KEYS: ReadonlySet<string> = new Set(
   GATEWAY_CONFIG_SELECTION_ENV_KEYS,
 );
 const RESTART_REQUIRED_CONFIG_ENV_PREFIXES = [
-  "AUROTRONE_",
+  "MAX_",
   "TELNYX_",
   "PLIVO_",
   "NGROK_",
@@ -218,7 +218,7 @@ const CORE_RELOAD_POLICIES: ReloadPolicy[] = [
       "agents.defaults",
       "models",
       "desktop.host",
-      "gateway.aurotroneId",
+      "gateway.maxId",
       "cloudWorkers",
     ],
     kind: "hot",
@@ -576,7 +576,7 @@ function extractAccountIdFromPath(channel: ChannelId, path: string): string | nu
 function isInspectableChannelAccount(params: {
   plugin: ChannelPlugin;
   accountId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): boolean {
   try {
     if (!params.plugin.config.listAccountIds(params.config).includes(params.accountId)) {
@@ -647,10 +647,10 @@ export function buildGatewayReloadPlan(
     }
     const rule = matchRule(path);
     const v2Authority =
-      matchesReloadPrefix(path, "gateway.aurotroneId") &&
-      (path === "gateway.aurotroneId.protocol" ||
-        options.previousConfig?.gateway?.aurotroneId?.protocol === "v2" ||
-        options.candidateConfig?.gateway?.aurotroneId?.protocol === "v2");
+      matchesReloadPrefix(path, "gateway.maxId") &&
+      (path === "gateway.maxId.protocol" ||
+        options.previousConfig?.gateway?.maxId?.protocol === "v2" ||
+        options.candidateConfig?.gateway?.maxId?.protocol === "v2");
     const kind = v2Authority ? "restart" : (rule?.kind ?? "restart");
     const isCredentialRotation =
       rule &&

@@ -46,13 +46,13 @@ async function assertMaintenancePathsOwnedByStateDir(
       }
       resolveRootPathSync({
         absolutePath,
-        boundaryLabel: "Aurotrone state directory",
+        boundaryLabel: "Max state directory",
         rootCanonicalPath: stateCanonicalDir,
         rootPath: stateDir,
       });
     } catch (error) {
       throw new Error(
-        `Cannot run ${operation} for a path outside the active Aurotrone state directory: ${protectedPath}. Set AUROTRONE_STATE_DIR to the owning state directory and retry.`,
+        `Cannot run ${operation} for a path outside the active Max state directory: ${protectedPath}. Set MAX_STATE_DIR to the owning state directory and retry.`,
         { cause: error },
       );
     }
@@ -173,7 +173,7 @@ export async function withDoctorSqliteMaintenanceLock<T>(params: {
     throw error;
   }
   if (!lock) {
-    throw new Error(`Cannot run ${params.operation} without exclusive Aurotrone state ownership.`);
+    throw new Error(`Cannot run ${params.operation} without exclusive Max state ownership.`);
   }
 
   let active = true;

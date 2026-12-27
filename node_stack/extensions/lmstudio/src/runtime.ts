@@ -1,15 +1,15 @@
-import { normalizeOptionalTrimmedStringRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { normalizeOptionalTrimmedStringRecord } from "max/plugin-sdk/collection-input-runtime";
 import {
   CUSTOM_LOCAL_AUTH_MARKER,
   isKnownEnvApiKeyMarker,
   isNonSecretApiKeyMarker,
   normalizeApiKeyConfig,
   normalizeOptionalSecretInput,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { resolveConfiguredSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
+import { resolveConfiguredSecretInputString } from "max/plugin-sdk/secret-input-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   LMSTUDIO_DEFAULT_API_KEY_ENV_VAR,
   LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER,
@@ -57,7 +57,7 @@ function shouldSuppressResolvedRuntimeApiKeyForHeaderAuth(
 
 export async function resolveLmstudioConfiguredApiKeyForProvider(params: {
   providerId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   path?: string;
   allowUnresolved?: boolean;
@@ -97,7 +97,7 @@ export async function resolveLmstudioConfiguredApiKeyForProvider(params: {
 }
 
 export async function resolveLmstudioConfiguredApiKey(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   path?: string;
   allowUnresolved?: boolean;
@@ -109,7 +109,7 @@ export async function resolveLmstudioConfiguredApiKey(params: {
 }
 
 export async function resolveLmstudioProviderHeaders(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   headers?: unknown;
   path?: string;
@@ -148,7 +148,7 @@ export async function resolveLmstudioProviderHeaders(params: {
 }
 
 export async function resolveLmstudioRequestContext(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   env?: NodeJS.ProcessEnv;
   providerHeaders?: unknown;
@@ -172,7 +172,7 @@ export async function resolveLmstudioRequestContext(params: {
 }
 
 export async function resolveLmstudioRuntimeApiKey(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   env?: NodeJS.ProcessEnv;
   headers?: unknown;

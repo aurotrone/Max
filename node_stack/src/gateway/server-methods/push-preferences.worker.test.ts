@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 it("runs web-push preference get and set without preparing SQLite on the calling thread", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-push-preferences-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-push-preferences-"));
   const profileId = ensureProfileForEmail("push-owner@example.test").id;
   const endpoint = new URL("/preferences", "https://push.example.test").href;
   await registerWebPushSubscription({

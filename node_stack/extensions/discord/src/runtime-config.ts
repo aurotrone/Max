@@ -1,11 +1,11 @@
-import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getRuntimeConfigSourceSnapshot,
   getRuntimeConfigSnapshot,
   selectApplicableRuntimeConfig,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 
-export function selectDiscordRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig {
+export function selectDiscordRuntimeConfig(inputConfig: MaxConfig): MaxConfig {
   return (
     selectApplicableRuntimeConfig({
       inputConfig,
@@ -26,7 +26,7 @@ function withSourceActivities(
   };
 }
 
-export function selectDiscordActivitiesRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig {
+export function selectDiscordActivitiesRuntimeConfig(inputConfig: MaxConfig): MaxConfig {
   const runtimeConfig = selectDiscordRuntimeConfig(inputConfig);
   const sourceDiscord = getRuntimeConfigSourceSnapshot()?.channels?.discord;
   if (!sourceDiscord) {

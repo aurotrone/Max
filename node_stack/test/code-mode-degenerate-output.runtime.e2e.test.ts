@@ -8,9 +8,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const MARKER = "CODE_MODE_WHITESPACE_RECOVERED";
@@ -122,13 +122,13 @@ it.for([
       },
       { signal },
     );
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     await runQaGatewayFixture(
       async () => {
         const baseUrl = await provider.listen();
         const mock = buildMockOpenAiResponsesProvider(baseUrl);
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: "code-mode-degenerate-output",
           signal,
           config: {
@@ -152,9 +152,9 @@ it.for([
             tools: { profile: "full", codeMode: { enabled: true, timeoutMs: 10_000 } },
           },
           env: {
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_AGENT_RUNTIME: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_AGENT_RUNTIME: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
             NO_PROXY: "127.0.0.1,localhost",
             no_proxy: "127.0.0.1,localhost",
           },

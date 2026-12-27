@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
-import type { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import type { createMaxCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import { prepareCliMcpGrant } from "../agents/cli-runner/prepare-mcp.js";
 import type { createLazyExecTool } from "../agents/lazy-exec-tool.js";
-import type { createAurotroneTools } from "../agents/aurotrone-tools.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { createMaxTools } from "../agents/max-tools.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-type CreateAurotroneToolsArg = Parameters<typeof createAurotroneTools>[0];
-type CreateAurotroneCodingToolsArg = Parameters<typeof createAurotroneCodingToolsInternalAsync>[0];
+type CreateMaxToolsArg = Parameters<typeof createMaxTools>[0];
+type CreateMaxCodingToolsArg = Parameters<typeof createMaxCodingToolsInternalAsync>[0];
 type LazyExecToolDefaults = Parameters<typeof createLazyExecTool>[0];
 type LazyExecToolPresentation = Parameters<typeof createLazyExecTool>[1];
 
@@ -31,21 +31,21 @@ const { makeTool, createTools, codingTools, createExec, getChannelPlugin } = vi.
     makeTool: buildTool,
     createExec: execTool,
     getChannelPlugin: vi.fn(),
-    codingTools: vi.fn((_args: CreateAurotroneCodingToolsArg): ReturnType<typeof buildTool>[] => []),
-    createTools: vi.fn((_args: CreateAurotroneToolsArg) =>
+    codingTools: vi.fn((_args: CreateMaxCodingToolsArg): ReturnType<typeof buildTool>[] => []),
+    createTools: vi.fn((_args: CreateMaxToolsArg) =>
       ["read", "sessions_spawn", "automations", "gateway", "nodes"].map(buildTool),
     ),
   };
 });
 
 // mock-isolation: Scope fixture Gateway tools without constructing plugin or channel integrations.
-vi.mock("../agents/aurotrone-tools.js", () => ({
-  createAurotroneToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
+vi.mock("../agents/max-tools.js", () => ({
+  createMaxToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
 }));
 
 // mock-isolation: Filter synthetic mediated tools without filesystem or exec initialization.
 vi.mock("../agents/agent-tools.async.js", () => ({
-  createAurotroneCodingToolsInternalAsync: async (...args: Parameters<typeof codingTools>) =>
+  createMaxCodingToolsInternalAsync: async (...args: Parameters<typeof codingTools>) =>
     codingTools(...args),
 }));
 
@@ -89,7 +89,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
   function readCreateToolsArgs(index = 0) {
     const args = createTools.mock.calls[index]?.[0];
     if (!args) {
-      throw new Error("expected createAurotroneTools args");
+      throw new Error("expected createMaxTools args");
     }
     return args;
   }
@@ -124,7 +124,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
     const resolveToolPolicy = vi.fn(() => ({ allow: ["read"] }));
     getChannelPlugin.mockReturnValue({
       config: {
-        listAccountIds: (cfg: AurotroneConfig) => Object.keys(cfg.channels?.discord?.accounts ?? {}),
+        listAccountIds: (cfg: MaxConfig) => Object.keys(cfg.channels?.discord?.accounts ?? {}),
       },
       groups: { resolveToolPolicy },
     });
@@ -225,7 +225,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
       "nodes",
       "computer",
       "mobile_ui",
-      "aurotrone",
+      "max",
       "intent",
       "session_project",
       "sessions",
@@ -268,7 +268,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
             content: [
               {
                 type: "text",
-                text: "Aurotrone did not run sessions. It needs the Gateway owner's authority, and this turn does not run with it. Ask the Gateway owner to do it. Do not retry sessions.",
+                text: "Max did not run sessions. It needs the Gateway owner's authority, and this turn does not run with it. Ask the Gateway owner to do it. Do not retry sessions.",
               },
             ],
           });

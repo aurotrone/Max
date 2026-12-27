@@ -71,7 +71,7 @@ it.each(
     const root = sessionDirs.make();
     const agentDir = path.join(root, "agents", "test", "agent");
     const workspaceDir = path.join(root, "workspace");
-    const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+    const databasePath = path.join(agentDir, "max-agent.sqlite");
     await Promise.all([fs.mkdir(agentDir, { recursive: true }), fs.mkdir(workspaceDir)]);
     const config = createEmbeddedAgentRunnerOpenAiConfig(["mock-1"]);
     setRuntimeConfigSnapshot(config);
@@ -169,7 +169,7 @@ it.each(
           toolMetas: [{ toolName: "write", toolCallId: "write-once", replaySafe: false }],
           itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
           codeModeEngaged: true,
-          settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
+          settledTurnFinalizationContext: { source: "max-transcript", messages },
         });
       } finally {
         runtime.runs.detachActiveEmbeddedRun(...runIdentity, undefined, attachment);
@@ -213,7 +213,7 @@ it.each(
                   prompt: "Write once and summarize.",
                   provider: "openai",
                   model: "mock-1",
-                  agentHarnessRuntimeOverride: "aurotrone",
+                  agentHarnessRuntimeOverride: "max",
                   runId: "child-run",
                   timeoutMs: 10_000,
                   enqueue: async (task) => await task(),

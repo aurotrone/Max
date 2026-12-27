@@ -1,13 +1,13 @@
-import type { AurotroneConfig, TtsConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { stripInlineDirectiveTagsForDisplay } from "aurotrone/plugin-sdk/text-chunking";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { MaxConfig, TtsConfig } from "max/plugin-sdk/config-contracts";
+import { stripInlineDirectiveTagsForDisplay } from "max/plugin-sdk/text-chunking";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { getDiscordRuntime } from "../runtime.js";
 
 const SPEECH_EMOJI_RE =
   /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)+/gu;
 
 export async function synthesizeVoiceReplyAudio(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   override?: TtsConfig;
   replyText: string;
   speakerLabel: string;

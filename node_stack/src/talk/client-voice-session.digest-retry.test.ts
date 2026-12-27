@@ -15,9 +15,9 @@ import { composeSessionSourceAssertion } from "../config/sessions/session-source
 import * as targetReads from "../config/sessions/session-transcript-read-worker-runtime.js";
 import { readSessionTranscriptBoundedMessageTailPageAsync } from "../gateway/session-transcript-readers.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { agentDatabaseWriteAdmissionState } from "../state/aurotrone-agent-write-admission-state.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { agentDatabaseWriteAdmissionState } from "../state/max-agent-write-admission-state.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
@@ -186,7 +186,7 @@ describe("client voice session lifecycle", () => {
         await settleDigestAttempts();
         expect(send).not.toHaveBeenCalled();
 
-        setTestEnvValue("AUROTRONE_STATE_DIR", successorStateDir);
+        setTestEnvValue("MAX_STATE_DIR", successorStateDir);
         closeSuccessor = prepareClientVoiceSessionClose();
         if (expiredSuccessor) {
           const acceptedSuccessor = captureClientVoiceSessionSettlement();
@@ -214,14 +214,14 @@ describe("client voice session lifecycle", () => {
 
         releaseSend.resolve();
         await withinTest(Promise.race([Promise.all(drains), failed.promise]), signal);
-        setTestEnvValue("AUROTRONE_STATE_DIR", harness.stateDir);
+        setTestEnvValue("MAX_STATE_DIR", harness.stateDir);
         expect(send).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ to: "channel:original-voice" }),
         );
         expect(readRecord(voiceSessionId)?.digestDeliveredAt).toEqual(expect.any(Number));
       } finally {
         releaseSend.resolve();
-        setTestEnvValue("AUROTRONE_STATE_DIR", harness.stateDir);
+        setTestEnvValue("MAX_STATE_DIR", harness.stateDir);
         await Promise.allSettled([closeOriginal.drain(), closeSuccessor?.drain(), ...drains]);
         warning.mockRestore();
         await cleanupSessionStateForTest({ stateDir: successorStateDir });
@@ -289,7 +289,7 @@ describe("client voice session lifecycle", () => {
         expect(send).toHaveBeenCalledTimes(1);
         if (incognito) {
           await expect(
-            fs.stat(resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })),
+            fs.stat(resolveIncognitoMaxAgentSqlitePath({ agentId: "main" })),
           ).rejects.toMatchObject({ code: "ENOENT" });
         }
       });
@@ -309,7 +309,7 @@ describe("client voice session lifecycle", () => {
       expect(send).not.toHaveBeenCalled();
 
       const writerGate = createEnteredGate();
-      const blocker = runAurotroneAgentWorkerWrite(mainTarget, writerGate.wait);
+      const blocker = runMaxAgentWorkerWrite(mainTarget, writerGate.wait);
       await writerGate.entered;
       let settled = false;
       const registering = registerRun({ ...binding, config: {} }).then((release) => {
@@ -454,13 +454,13 @@ describe("client voice session lifecycle", () => {
         const originalClose = prepareClientVoiceSessionClose();
         let successorClose: ReturnType<typeof prepareClientVoiceSessionClose> | undefined;
         const successor = path.join(harness.stateDir, "successor");
-        const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+        const env = captureEnv(["MAX_STATE_DIR"]);
         const lookup = voiceSessionReads.lookupClientVoiceSessions;
         using _ = vi
           .spyOn(voiceSessionReads, "lookupClientVoiceSessions")
           .mockImplementationOnce(async (...args) => {
             const candidates = await lookup(...args);
-            setTestEnvValue("AUROTRONE_STATE_DIR", successor);
+            setTestEnvValue("MAX_STATE_DIR", successor);
             await createVoiceSession({ voiceSessionId, now: 1 });
             successorClose = prepareClientVoiceSessionClose();
             await (closed === "original" ? originalClose : successorClose).drain();

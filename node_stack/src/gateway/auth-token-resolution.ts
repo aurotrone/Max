@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { trimToUndefined } from "./credentials.js";
 import {
   resolveCanonicalConfiguredSecretInputWithFallback,
@@ -9,7 +9,7 @@ type GatewayAuthTokenResolutionSource = "explicit" | "config" | "secretRef" | "e
 type GatewayAuthTokenEnvFallback = "never" | "no-secret-ref";
 
 export async function resolveGatewayAuthToken(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   explicitToken?: string;
   envFallback?: GatewayAuthTokenEnvFallback;
@@ -37,7 +37,7 @@ export async function resolveGatewayAuthToken(params: {
     path: "gateway.auth.token",
     unresolvedReasonStyle: params.unresolvedReasonStyle,
     ...(params.envFallback !== "never"
-      ? { readFallback: () => params.env.AUROTRONE_GATEWAY_TOKEN }
+      ? { readFallback: () => params.env.MAX_GATEWAY_TOKEN }
       : {}),
   });
   return {

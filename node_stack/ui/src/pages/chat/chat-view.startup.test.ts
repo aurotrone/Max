@@ -31,7 +31,7 @@ function startup(phase: Startup["phase"], overrides: Partial<Startup> = {}): Sta
 const recordedTurn = (content: string) => ({
   role: "user",
   content,
-  __aurotrone: { idempotencyKey: "initial:user" },
+  __max: { idempotencyKey: "initial:user" },
 });
 
 it.each([

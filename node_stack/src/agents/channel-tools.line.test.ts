@@ -23,7 +23,7 @@ it("offers LINE buttons without prescribing an unsupported config setting", asyn
     );
     const channel = { cfg: {}, channel: "line" };
     const prompt = buildAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone-line-prompt",
+      workspaceDir: "/tmp/max-line-prompt",
       toolNames: ["message"],
       runtimeInfo: {
         channel: "line",

@@ -51,7 +51,7 @@ describe("resolveConfiguredModelEntries", () => {
     ]);
   });
 
-  it.each([undefined, [], ["aurotrone"]])(
+  it.each([undefined, [], ["max"]])(
     "inherits picker choices and lets an agent replace them with %j",
     (pickerRuntimes) => {
       const key = "openai/gpt-5.6-sol";
@@ -112,7 +112,7 @@ it("retains both catalog endpoints and picker settings for nested model IDs", ()
         model: "literal",
         models: {
           "lab/vision": { alias: "plain" },
-          "lab/lab/vision": { alias: "literal", pickerRuntimes: ["aurotrone"] },
+          "lab/lab/vision": { alias: "literal", pickerRuntimes: ["max"] },
         },
       },
     },
@@ -124,7 +124,7 @@ it("retains both catalog endpoints and picker settings for nested model IDs", ()
   const { byKey } = resolveConfiguredModelEntries({ cfg, allowPluginNormalization: false });
   expect(byKey.get("lab/lab/vision")).toMatchObject({
     aliases: ["literal"],
-    pickerRuntimes: ["aurotrone"],
+    pickerRuntimes: ["max"],
     tags: configuredTags,
   });
   expect(byKey.get("lab/vision")?.aliases).toEqual(["plain"]);

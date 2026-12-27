@@ -21,7 +21,7 @@ const tempDirs = createTempDirTracker();
 
 function writeManifest(directory: string, managesOwnAvailability: unknown) {
   writeArtifacts(directory, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: "installed",
       providers: ["local"],
       managesOwnAvailability,
@@ -56,23 +56,23 @@ it.each(["openrouter", "kilocode"])(
 );
 
 it.each([false, "true"])("rejects non-enabled availability declaration %s", (value) => {
-  const dir = tempDirs.make("aurotrone-provider-availability-");
+  const dir = tempDirs.make("max-provider-availability-");
   writeManifest(dir, value);
   const loaded = loadPluginManifest(dir, false);
   expect(loaded.ok && loaded.manifest.managesOwnAvailability).toBeUndefined();
 });
 
 it("uses cold third-party metadata and the same pinned runtime generation without executing the plugin", () => {
-  const stateDir = tempDirs.make("aurotrone-provider-availability-");
+  const stateDir = tempDirs.make("max-provider-availability-");
   const pluginDir = path.join(stateDir, "extensions", "installed");
   writeArtifacts(pluginDir, {
     "index.js": "throw new Error('provider runtime must remain cold');",
   });
   writeManifest(pluginDir, true);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_HOME", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_HOME", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
 
   const config = { plugins: { allow: ["installed"], load: { paths: [pluginDir] } } };
   setRuntimeConfigSnapshot(config, config);

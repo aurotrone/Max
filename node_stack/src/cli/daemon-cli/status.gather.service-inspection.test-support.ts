@@ -19,7 +19,7 @@ import {
 
 const unreadableSystemdInspectionError = [
   {
-    source: "/etc/systemd/system/aurotrone-unreadable.service",
+    source: "/etc/systemd/system/max-unreadable.service",
     message: "Service path could not be inspected.",
   },
 ];
@@ -127,7 +127,7 @@ export function registerServiceInspectionStatusTests(params: {
     expect(probe).toMatchObject({
       url: "ws://127.0.0.1:18789",
       token: "caller-token",
-      configPath: "/tmp/aurotrone-cli/aurotrone.json",
+      configPath: "/tmp/max-cli/max.json",
     });
   });
 
@@ -175,7 +175,7 @@ export function registerServiceInspectionStatusTests(params: {
         expect(output).toContain("launchctl print gui/$(id -u)");
         expect(output).toContain("If the domain is missing, log in to the macOS desktop");
         expect(output).toContain("SSH");
-        expect(output).toContain("AUROTRONE_SERVICE_REPAIR_POLICY=external");
+        expect(output).toContain("MAX_SERVICE_REPAIR_POLICY=external");
         expect(output).not.toContain("Manage its LaunchAgent from");
       });
     },
@@ -212,7 +212,7 @@ export function registerServiceInspectionStatusTests(params: {
           expect(output).toContain(
             "Manage the Gateway through the supervisor or terminal that started it.",
           );
-          expect(output).not.toContain("Retry: aurotrone gateway status --deep");
+          expect(output).not.toContain("Retry: max gateway status --deep");
         }
       }),
   );

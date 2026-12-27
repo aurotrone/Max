@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { resolveGatewayStateOwnerPath } from "./gateway-state-owner.js";
 import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
@@ -10,18 +10,18 @@ import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
 
 function migrationOptions() {
-  const stateDir = tempDirs.make("aurotrone-state-migration-lock-");
+  const stateDir = tempDirs.make("max-state-migration-lock-");
   return {
     env: {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_STATE_DIR: stateDir,
     },
     stateDir,
     label: "legacy example state",
@@ -41,7 +41,7 @@ it.each([
 ])("reports %s acquisition failure without inventing an owner", async (code, message, guidance) => {
   const options = migrationOptions();
   expect(fs.readdirSync(options.stateDir)).toEqual([]);
-  const databasePath = path.join(options.stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(options.stateDir, "state", "max.sqlite");
   const ownerPath = resolveGatewayStateOwnerPath(databasePath);
   const open = fs.openSync;
   vi.spyOn(fs, "openSync").mockImplementation((file, flags, mode) => {
@@ -84,7 +84,7 @@ it.each(["success", "converted", "thrown", "cleanup"] as const)(
       },
       run: async (env) => {
         events.push("migrate");
-        expect(env.AUROTRONE_STATE_DIR).toBe(options.stateDir);
+        expect(env.MAX_STATE_DIR).toBe(options.stateDir);
         if (mode === "converted" || mode === "thrown") {
           throw new Error(message);
         }
@@ -135,7 +135,7 @@ it("refuses active Gateway ownership without touching the migration source", asy
     retryGuidance: "Stop the Gateway and node host, then retry.",
     run,
   });
-  expect(result.warnings).toEqual([expect.stringContaining("Aurotrone state database is busy")]);
+  expect(result.warnings).toEqual([expect.stringContaining("Max state database is busy")]);
   expect(result.warnings[0]).toContain("Stop the Gateway and node host, then retry.");
   expect(run).not.toHaveBeenCalled();
 });

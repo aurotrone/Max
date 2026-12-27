@@ -6,7 +6,7 @@ import JSON5 from "json5";
 import * as tar from "tar/raw";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pinConfigDir } from "../utils.js";
 import { writeHookFixture } from "./hook-fixture.test-support.js";
 import { installHooksFromPath } from "./install.js";
@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 it("installs, discovers, toggles, and dispatches an authored hook pack", async () => {
-  const rootDir = tempDirs.make("aurotrone-hooks-lifecycle-e2e-");
+  const rootDir = tempDirs.make("max-hooks-lifecycle-e2e-");
   const homeDir = path.join(rootDir, "home");
   const stateDir = path.join(rootDir, "state");
   const workspaceDir = path.join(rootDir, "workspace");
@@ -39,7 +39,7 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
   const packageDir = path.join(packageRoot, "package");
   const hookDir = path.join(packageDir, "hooks", hookName);
   const archivePath = path.join(rootDir, "qa-lifecycle-hooks.tgz");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
 
   await Promise.all(
     [homeDir, stateDir, workspaceDir, bundledHooksDir, packageDir].map((dir) =>
@@ -47,7 +47,7 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
     ),
   );
 
-  const initialConfig: AurotroneConfig = {
+  const initialConfig: MaxConfig = {
     agents: { defaults: { workspace: workspaceDir } },
     hooks: { internal: { enabled: true } },
   };
@@ -55,15 +55,15 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
   await fs.writeFile(
     path.join(packageDir, "package.json"),
     JSON.stringify({
-      name: "@aurotrone/qa-lifecycle-hooks",
+      name: "@max/qa-lifecycle-hooks",
       version: "1.0.0",
-      aurotrone: { hooks: [`./hooks/${hookName}`] },
+      max: { hooks: [`./hooks/${hookName}`] },
     }),
     "utf8",
   );
   writeHookFixture(
     hookDir,
-    `---\nname: ${hookName}\ndescription: Records a Gateway startup lifecycle event\nmetadata: {"aurotrone":{"events":["gateway:startup"]}}\n---\n\n# QA lifecycle recorder\n`,
+    `---\nname: ${hookName}\ndescription: Records a Gateway startup lifecycle event\nmetadata: {"max":{"events":["gateway:startup"]}}\n---\n\n# QA lifecycle recorder\n`,
     `export default async function recordLifecycle(event) { event.messages.push("${hookMarker}"); }\n`,
     "handler.js",
   );
@@ -73,16 +73,16 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
     ...process.env,
     HOME: homeDir,
     USERPROFILE: homeDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_HOME: homeDir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_TEST_FAST: "1",
+    MAX_CONFIG_PATH: configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: homeDir,
+    MAX_STATE_DIR: stateDir,
+    MAX_TEST_FAST: "1",
     VITEST: "",
   };
 
   pinConfigDir(env);
-  vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", bundledHooksDir);
+  vi.stubEnv("MAX_BUNDLED_HOOKS_DIR", bundledHooksDir);
   const install = await installHooksFromPath({
     config: initialConfig,
     hooksDir: managedHooksDir,
@@ -101,11 +101,11 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
   for (const enabled of [false, true]) {
     const result = await execFileAsync(
       process.execPath,
-      ["aurotrone.mjs", "hooks", enabled ? "enable" : "disable", hookName],
+      ["max.mjs", "hooks", enabled ? "enable" : "disable", hookName],
       { cwd: process.cwd(), env, encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 90_000 },
     );
     expect(result.stdout).toContain(hookName);
-    const config: AurotroneConfig = JSON5.parse(await fs.readFile(configPath, "utf8"));
+    const config: MaxConfig = JSON5.parse(await fs.readFile(configPath, "utf8"));
     expect(config.hooks?.internal?.entries?.[hookName]?.enabled).toBe(enabled);
     clearInternalHooks();
     const prepared = await prepareInternalHooks(config, workspaceDir);

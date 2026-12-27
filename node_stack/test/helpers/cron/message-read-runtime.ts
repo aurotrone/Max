@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import * as runtimePlugins from "../../../src/agents/runtime-plugins.js";
 import type { ChannelPlugin } from "../../../src/channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import { createPluginRegistry } from "../../../src/plugins/registry.js";
 import {
   resetPluginRuntimeStateForTest,
@@ -14,7 +14,7 @@ import type { CliBackendPlugin } from "../../../src/plugins/types.js";
 import { loadBundledPluginFacade } from "../../../src/test-utils/bundled-plugin-public-surface.js";
 
 export async function installScheduledMessageReadRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   childPath: string;
   nativeCreatorAccountId?: string;
   cleanup: Array<() => void | Promise<void>>;

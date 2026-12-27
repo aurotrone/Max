@@ -1,19 +1,19 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { extractTextFromChatContent } from "../../shared/chat-content.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import { updateSessionProfileInvolvementInTransaction } from "./session-accessor.sqlite-involvement.worker.js";
 import type { ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
 import type { SessionMentionInvitationCommit } from "./session-sharing-authority.types.js";
 
 export function applySessionMentionInvitationsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   { message, invitations, source }: SessionMentionInvitationCommit,
 ): boolean {
   if (!isRecord(message) || message.role !== "user" || typeof message.timestamp !== "number") {
     return false;
   }
-  const metadata = isRecord(message["__aurotrone"]) ? message["__aurotrone"] : undefined;
+  const metadata = isRecord(message["__max"]) ? message["__max"] : undefined;
   if (
     message.display === false ||
     message.excludeFromContext === true ||

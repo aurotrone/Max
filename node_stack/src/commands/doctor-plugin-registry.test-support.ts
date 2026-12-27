@@ -22,8 +22,8 @@ export async function readRequiredPersistedInstalledPluginIndex(
 
 export function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
     ...overrides,
   };
@@ -31,7 +31,7 @@ export function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEn
 
 export function createCandidate(rootDir: string, id = "demo"): PluginCandidate {
   fs.writeFileSync(path.join(rootDir, "index.ts"), "throw new Error('runtime loaded');\n", "utf8");
-  writeJson(rootDir, "aurotrone.plugin.json", {
+  writeJson(rootDir, "max.plugin.json", {
     id,
     name: id,
     configSchema: { type: "object" },
@@ -53,7 +53,7 @@ export function createBundledCandidate(params: {
   writeJson(params.rootDir, "package.json", {
     name: params.packageName,
     version: params.version,
-    ...(packageManifest ? { aurotrone: packageManifest } : {}),
+    ...(packageManifest ? { max: packageManifest } : {}),
   });
   return {
     ...candidate,
@@ -100,9 +100,9 @@ export function createManagedNpmPlugin(params: {
     name: params.packageName,
     version: params.version,
     ...(params.peerDependencies ? { peerDependencies: params.peerDependencies } : {}),
-    aurotrone: { extensions: ["."] },
+    max: { extensions: ["."] },
   });
-  writeJson(packageDir, "aurotrone.plugin.json", {
+  writeJson(packageDir, "max.plugin.json", {
     id: params.id,
     name: params.id,
     configSchema: { type: "object" },
@@ -171,7 +171,7 @@ export function expectedPluginIndexRecord(params: {
     pluginId: params.pluginId,
     ...(params.packageName ? { packageName: params.packageName } : {}),
     ...(params.packageVersion ? { packageVersion: params.packageVersion } : {}),
-    manifestPath: path.join(params.rootDir, "aurotrone.plugin.json"),
+    manifestPath: path.join(params.rootDir, "max.plugin.json"),
     manifestHash: expect.any(String),
     source: path.join(params.rootDir, "index.ts"),
     rootDir: params.rootDir,

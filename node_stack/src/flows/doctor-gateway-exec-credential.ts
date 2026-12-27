@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export async function hasActiveGatewayExecCredential(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   targetUrl?: string;
 }): Promise<boolean> {

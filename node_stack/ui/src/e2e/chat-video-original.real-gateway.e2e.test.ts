@@ -4,15 +4,15 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { promisify } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect as expectBrowser } from "playwright/test";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -24,7 +24,7 @@ const sessionKey = "agent:main:video-original-proof";
 const prompt = "Show the two review clips.";
 const caption = "Two clips from the field review.";
 const firstName = "orchard.mov";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
   name: "Selected video link with a real Gateway",
@@ -65,16 +65,16 @@ const suite = createControlUiE2eSuite({
         provider.claim.release,
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "video-original-proof",
         entrypoint: ["dist/index.js"],
-        env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+        env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
         config: {
           gateway: { controlUi: { enabled: true } },
           cron: { enabled: false },
           agents: {
             defaults: {
-              workspace: "${AUROTRONE_WORKSPACE_DIR}",
+              workspace: "${MAX_WORKSPACE_DIR}",
               model: "video-fixture/echo",
               utilityModel: "video-fixture/metadata",
               models: {
@@ -102,7 +102,7 @@ const suite = createControlUiE2eSuite({
           plugins: { allow: ["openai"] },
         },
       });
-      instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.workspaceDir;
+      instance.env.MAX_WORKSPACE_DIR = instance.state.workspaceDir;
       const first = path.join(instance.state.workspaceDir, firstName);
       const second = path.join(instance.state.workspaceDir, "harbor.mp4");
       await promisify(execFile)("ffmpeg", [
@@ -169,7 +169,7 @@ suite.define(() => {
             await replyBubble
               .getByRole("button", { name: "Expand " + firstName + " in the media overlay" })
               .click();
-            const viewer = page.locator("aurotrone-image-lightbox");
+            const viewer = page.locator("max-image-lightbox");
             const player = viewer.locator("video");
             await expectBrowser(player).toHaveJSProperty("duration", 4);
             await viewer.getByRole("button", { name: "Next", exact: true }).click();
@@ -189,7 +189,7 @@ suite.define(() => {
                 }),
               )
               .toBe(true);
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await page.screenshot({
                 path: path.join(suite.artifactDir, "returned-clip.png"),
                 animations: "disabled",

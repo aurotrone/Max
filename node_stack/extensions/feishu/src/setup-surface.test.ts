@@ -4,8 +4,8 @@ import {
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FeishuProbeResult } from "./types.js";
 
@@ -200,7 +200,7 @@ describe("feishu setup wizard", () => {
   });
 
   it("localizes existing bot setup prompts and status lines", async () => {
-    await withEnvAsync({ AUROTRONE_LOCALE: "zh-CN" }, async () => {
+    await withEnvAsync({ MAX_LOCALE: "zh-CN" }, async () => {
       const confirm = vi.fn(async () => true);
       const note = vi.fn(async () => {});
       await configure({ confirm, note }, credentials("cli_a123456", "sample-app-credential"));

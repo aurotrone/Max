@@ -1,9 +1,9 @@
 import type { Message } from "grammy/types";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import {
   importPluginStateEntriesForDoctorForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   resolveTelegramMessageCachePersistentScopeKey,
@@ -38,9 +38,9 @@ function message(message_id: number, firstName: string, overrides: Record<string
 }
 
 const botMessage = (messageId: number, text: string, overrides: Record<string, unknown> = {}) =>
-  message(messageId, "Aurotrone", {
+  message(messageId, "Max", {
     text,
-    from: sender(999, "Aurotrone", true),
+    from: sender(999, "Max", true),
     ...overrides,
   });
 
@@ -261,7 +261,7 @@ describe("telegram message cache", () => {
     const businessMessage = message(9128, "Business User", {
       text: "Business reply",
       from: sender(700, "Business User"),
-      sender_business_bot: sender(42, "Aurotrone", true),
+      sender_business_bot: sender(42, "Max", true),
     });
     expectProjection(
       await record(businessMessage, { botUserId: 42, promptContextProjection: marker }),

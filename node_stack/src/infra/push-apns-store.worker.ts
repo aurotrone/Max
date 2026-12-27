@@ -1,8 +1,8 @@
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { resolveNodePairingGeneration } from "./device-pairing-identity.js";
 import { loadPairedDevicePairingStoreRecordFromDatabase } from "./device-pairing-store.js";
@@ -22,7 +22,7 @@ import { requestSqliteWorkerOperationAdmission } from "./sqlite-worker-operation
 import { getSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 
 type ApnsRegistrationDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "apns_registrations" | "apns_registration_tombstones"
 >;
 
@@ -56,12 +56,12 @@ type RegistrationResult =
   | { status: "registered"; registration: ApnsRegistration };
 
 function registerApnsRegistrationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: { candidate: ApnsRegistration; expectedPairingGeneration?: string; nowMs: number },
 ): RegistrationResult {
   const { candidate } = input;
   const { nodeId } = candidate;
-  return runAurotroneStateWriteTransaction<RegistrationResult>(
+  return runMaxStateWriteTransaction<RegistrationResult>(
     ({ db }) => {
       if (input.expectedPairingGeneration) {
         const pairing = resolveNodePairingGeneration(
@@ -108,7 +108,7 @@ export const apnsOperations = {
     { open },
   ) => {
     const database = open();
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const { nodeId, registration, nowMs } = input;
         const current = readApnsRegistrationFromDatabase(db, nodeId);

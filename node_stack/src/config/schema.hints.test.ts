@@ -1,9 +1,9 @@
-import { SENSITIVE_URL_HINT_TAG } from "@aurotrone/net-policy/redact-sensitive-url";
+import { SENSITIVE_URL_HINT_TAG } from "@max/net-policy/redact-sensitive-url";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { mapSensitivePaths } from "./schema.hints.js";
 import { buildConfigSchemaCore } from "./schema.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 import { sensitive } from "./zod-schema.sensitive.js";
 
 const secret = () => z.string().register(sensitive);
@@ -43,7 +43,7 @@ function expectSensitive(hints: ReturnType<typeof mapSensitivePaths>, paths: str
 
 it("describes omitted settings without adding them to authored config", () => {
   const { uiHints } = buildConfigSchemaCore();
-  const config = AurotroneSchema.parse({ cron: { triggers: {} }, plugins: {} });
+  const config = MaxSchema.parse({ cron: { triggers: {} }, plugins: {} });
   for (const section of ["cron", "plugins"] as const) {
     expect(uiHints[`${section}.enabled`]).toMatchObject({ placeholder: "Default: On" });
     expect(config[section]).not.toHaveProperty("enabled");
@@ -82,7 +82,7 @@ it("maps sensitive fields nested under object catchall schemas", () => {
 });
 
 it("main schema yields correct hints (samples)", () => {
-  const hints = mapSensitivePaths(AurotroneSchema, "", {});
+  const hints = mapSensitivePaths(MaxSchema, "", {});
 
   expectSensitive(
     hints,
@@ -97,7 +97,7 @@ it("main schema yields correct hints (samples)", () => {
 });
 
 it("tags base-config URL fields that may embed secrets", () => {
-  const hints = mapSensitivePaths(AurotroneSchema, "", {});
+  const hints = mapSensitivePaths(MaxSchema, "", {});
   for (const path of [
     "mcp.servers.*.url",
     "models.providers.*.baseUrl",

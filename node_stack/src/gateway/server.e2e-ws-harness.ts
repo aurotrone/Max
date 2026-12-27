@@ -29,9 +29,9 @@ export async function startGatewayServerHarness(): Promise<GatewayServerHarness>
     }, reservation.closeUnadopted);
   }
   const { port } = reservation;
-  const envSnapshot = captureEnv(["AUROTRONE_GATEWAY_TOKEN"]);
+  const envSnapshot = captureEnv(["MAX_GATEWAY_TOKEN"]);
   const clients = new Set<WebSocket>();
-  delete process.env.AUROTRONE_GATEWAY_TOKEN;
+  delete process.env.MAX_GATEWAY_TOKEN;
   const server = await reservation
     .start(() =>
       startTestGatewayServer(

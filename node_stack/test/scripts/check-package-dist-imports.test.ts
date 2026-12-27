@@ -17,7 +17,7 @@ const CHECK_SCRIPT = "scripts/check-package-dist-imports.mjs";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function packageFixture(sources: Record<string, string>) {
-  const root = tempDirs.make("aurotrone-package-dist-imports-");
+  const root = tempDirs.make("max-package-dist-imports-");
   mkdirSync(join(root, "dist"));
   for (const [file, source] of Object.entries(sources)) {
     mkdirSync(dirname(join(root, "dist", file)), { recursive: true });
@@ -433,23 +433,23 @@ const later = 1;`,
   });
 
   it("excludes only the handoff runtime's staged native URL", () => {
-    const stagedPath = "./node_modules/@aurotrone/proc-safe/dist/identity.js";
+    const stagedPath = "./node_modules/@max/proc-safe/dist/identity.js";
     const source = `new URL("${stagedPath}", import.meta.url);
 import "${stagedPath}";
 export * from "${stagedPath}";
 import("${stagedPath}");
 require("${stagedPath}");
-new URL("./node_modules/@aurotrone/proc-safe/dist/other.js", import.meta.url);`;
+new URL("./node_modules/@max/proc-safe/dist/other.js", import.meta.url);`;
     for (const importerPath of ["dist/managed-handoff-runtime.mjs", "dist/other.mjs"]) {
       const imports = parseImports(source, importerPath);
       const expectedNativeEdges = importerPath === "dist/managed-handoff-runtime.mjs" ? 4 : 5;
       expect(imports).toEqual([
         ...Array.from({ length: expectedNativeEdges }, (_, index) => ({
           importerPath,
-          importedPath: "dist/node_modules/@aurotrone/proc-safe/dist/identity.js",
+          importedPath: "dist/node_modules/@max/proc-safe/dist/identity.js",
           kind: index === expectedNativeEdges - 1 ? "require" : undefined,
         })),
-        { importerPath, importedPath: "dist/node_modules/@aurotrone/proc-safe/dist/other.js" },
+        { importerPath, importedPath: "dist/node_modules/@max/proc-safe/dist/other.js" },
       ]);
     }
   });
@@ -548,7 +548,7 @@ describe("check-package-dist-imports", () => {
     const check = () => runCheck([root]);
     const complete = check();
     expect(complete.status, complete.stderr).toBe(0);
-    expect(complete.stdout).toContain("Aurotrone package dist import closure passed.");
+    expect(complete.stdout).toContain("Max package dist import closure passed.");
 
     unlinkSync(join(root, physical));
     const outsideUi = check();
@@ -587,7 +587,7 @@ describe("check-package-dist-imports", () => {
       expect(result.signal, result.stderr).toBeNull();
       if (target === "leaf.mjs") {
         expect(result.status, result.stderr).toBe(0);
-        expect(result.stdout).toContain("Aurotrone package dist import closure passed.");
+        expect(result.stdout).toContain("Max package dist import closure passed.");
       } else {
         expect(result.status, result.stderr).toBe(1);
         expect(result.stderr).toContain("dist/index.mjs imports missing dist/missing.mjs");
@@ -633,7 +633,7 @@ assert.equal(batches, 1);`,
 
   it.each([
     [["--help"], 0, "Usage: node scripts/check-package-dist-imports.mjs [package-root]"],
-    [["--", "$ROOT"], 0, "Aurotrone package dist import closure passed."],
+    [["--", "$ROOT"], 0, "Max package dist import closure passed."],
   ] as const)("validates CLI arguments %j before scanning", (args, code, message) => {
     const root = packageFixture({ "index.js": "export {};\n" });
     const result = runCheck(args.map((arg) => (arg === "$ROOT" ? root : arg)));

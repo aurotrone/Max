@@ -39,7 +39,7 @@ function fixture(json = true) {
     root,
     result,
     configSnapshot: createTestConfigSnapshot({}),
-    opts: { json, run: { runId: "node-only-update", env: { AUROTRONE_PROFILE: "work" } } },
+    opts: { json, run: { runId: "node-only-update", env: { MAX_PROFILE: "work" } } },
     preManagedServiceStop: {
       stopped: false,
       inspected: true,
@@ -58,7 +58,7 @@ it.each([false, true])(
     await completePostUpdateMaintenance(params, params.result, () => {}, { root: params.root });
     const advice = params.result.steps[0]?.stdoutTail;
     expect(advice).toContain("does not restart a retained node runtime");
-    expect(advice).toContain(path.join(params.root, "aurotrone.mjs"));
+    expect(advice).toContain(path.join(params.root, "max.mjs"));
     expect(advice).toContain("node install --force");
     expect(advice).toContain("node restart");
     expect(advice).toContain("--profile work");

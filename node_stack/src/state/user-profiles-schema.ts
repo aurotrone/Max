@@ -4,14 +4,14 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "./aurotrone-state-db-engine.js";
-import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { ensureStatePostgresFragment } from "./max-state-db-engine.js";
+import { ensureColumn, tableHasColumn } from "./max-state-db-schema-helpers.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "./max-state-feature-schema.js";
 import { stageUserProfileEmailBindingChange } from "./user-profile-events.js";
 import {
   runUserProfileWriteTransaction,
@@ -20,7 +20,7 @@ import {
 import type { UserProfilesDatabase, UserProfileOwnerErrorCode } from "./user-profiles.types.js";
 
 const ensureUserProfileTables = createSqliteSchemaEnsurer(
-  () => getAurotroneStateFeatureSchemaSql("user_profiles"),
+  () => getMaxStateFeatureSchemaSql("user_profiles"),
   {
     tables: ["user_profiles", "user_profile_emails", "user_profile_identities"],
     indexes: ["idx_user_profile_emails_profile_id"],
@@ -29,7 +29,7 @@ const ensureUserProfileTables = createSqliteSchemaEnsurer(
 
 const ensureUserProfileIdentityIndexes = createSqliteSchemaEnsurer(
   () => {
-    const schema = getAurotroneStateFeatureSchemaSql("user_profile_identities", {
+    const schema = getMaxStateFeatureSchemaSql("user_profile_identities", {
       endMarker: "ON user_profile_identities(authorization_id);",
     });
     return schema.slice(schema.indexOf("CREATE INDEX"));
@@ -61,7 +61,7 @@ export class UserProfileOwnerError extends Error {
   constructor(readonly code: UserProfileOwnerErrorCode) {
     super(
       code === "repair-required"
-        ? "the shared owner profile requires repair; run aurotrone doctor --fix and reconnect"
+        ? "the shared owner profile requires repair; run max doctor --fix and reconnect"
         : code === "merge"
           ? "the shared owner profile cannot be merged; sign in with a personal identity instead"
           : "the shared owner profile is not governed by operator roles",
@@ -94,7 +94,7 @@ function rememberEnsuredSchema(database: EngineConnection, cache: WeakSet<Engine
 
 export function ensureUserProfilesSchema(
   options: UserProfileMutationOptions,
-  database = openAurotroneStateDatabase(options),
+  database = openMaxStateDatabase(options),
 ): void {
   if (ensuredDatabases.has(database.db)) {
     return;
@@ -150,8 +150,8 @@ export function ensureUserProfilesSchema(
 }
 
 export function ensureUserProfileRoleSchema(
-  options: AurotroneStateDatabaseOptions,
-  database = openAurotroneStateDatabase(options),
+  options: MaxStateDatabaseOptions,
+  database = openMaxStateDatabase(options),
 ): void {
   if (tableHasColumn(database.db, "user_profiles", "role")) {
     return;
@@ -160,7 +160,7 @@ export function ensureUserProfileRoleSchema(
   if (tableHasColumn(database.db, "user_profiles", "role")) {
     return;
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => ensureColumn(db, "user_profiles", "role TEXT"),
     options,
     { operationLabel: "user-profiles.role.schema.ensure" },

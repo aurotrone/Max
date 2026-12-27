@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createConfigIO } from "../config/io.factory.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { SessionCatalogListLifetime } from "../gateway/server-methods/session-catalog-list-lifetime.js";
 import { listSessionCatalogProvider } from "../gateway/server-methods/session-catalog-provider-access.js";
@@ -37,11 +37,11 @@ async function registerCatalog(
   } = {},
 ) {
   const pluginId = options.pluginId ?? "fixture";
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-catalog-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-native-catalog-"));
   roots.push(root);
-  const configPath = path.join(root, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  const configFor = (enabled?: boolean): AurotroneConfig =>
+  const configPath = path.join(root, "max.json");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  const configFor = (enabled?: boolean): MaxConfig =>
     enabled === undefined
       ? {}
       : { plugins: { entries: { [pluginId]: { config: { sessionCatalog: { enabled } } } } } };
@@ -51,7 +51,7 @@ async function registerCatalog(
   } else if (configExists === true) {
     await fs.writeFile(configPath, JSON.stringify(source));
   }
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+  const env = { HOME: root, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
   const homedir = () => root;
   const io = createConfigIO({ env, homedir, observe: false, pluginValidation: "core-only" });
   if (configExists === "fresh") {
@@ -81,7 +81,7 @@ async function registerCatalog(
     },
     configSchema: { type: "object", properties: { sessionCatalog: catalogSchema } },
   });
-  const validate = (input: AurotroneConfig) => {
+  const validate = (input: MaxConfig) => {
     const validated = validateConfigObjectWithPlugins(
       { ...input, plugins: { ...input.plugins, slots: { memory: "none" } } },
       {

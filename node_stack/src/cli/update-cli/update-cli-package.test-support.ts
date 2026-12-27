@@ -22,7 +22,7 @@ export const writeJsonFixture = (
 ): Promise<void> =>
   fs.writeFile(filePath, `${JSON.stringify(value)}${trailingNewline ? "\n" : ""}`, "utf-8");
 
-export const writeAurotronePackageFixture = async (
+export const writeMaxPackageFixture = async (
   root: string,
   version: string,
   options: {
@@ -44,10 +44,10 @@ export const writeAurotronePackageFixture = async (
   await writeJsonFixture(
     path.join(root, "package.json"),
     {
-      name: "aurotrone",
+      name: "max",
       version,
       ...(options.databaseEngines
-        ? { aurotrone: { databaseEngines: options.databaseEngines } }
+        ? { max: { databaseEngines: options.databaseEngines } }
         : {}),
     },
     false,
@@ -60,7 +60,7 @@ export const writeAurotronePackageFixture = async (
       await fs.mkdir(path.join(root, dir), { recursive: true });
     }
     for (const [file, contents] of Object.entries({
-      "aurotrone.mjs": "export {};\n",
+      "max.mjs": "export {};\n",
       "dist/entry.js": "export {};\n",
       "dist/build-info.json": JSON.stringify({
         commit: options.builtSha,
@@ -83,7 +83,7 @@ export const writeAurotronePackageFixture = async (
 export const writeNpmPackageInstall = async (
   argv: string[],
   packageRoot: string,
-  version = argv.find((arg) => /^aurotrone@\d/u.test(arg))?.slice("aurotrone@".length) ?? "9999.0.0",
+  version = argv.find((arg) => /^max@\d/u.test(arg))?.slice("max@".length) ?? "9999.0.0",
 ) => {
   const stagePrefix = argv.includes("--prefix")
     ? requireValue(argv[argv.indexOf("--prefix") + 1], "staged prefix")
@@ -92,13 +92,13 @@ export const writeNpmPackageInstall = async (
     ? path.join(
         stagePrefix,
         process.platform === "win32" ? "node_modules" : "lib/node_modules",
-        "aurotrone",
+        "max",
       )
     : packageRoot;
   if (stagePrefix) {
     await fs.mkdir(path.join(stagePrefix, "bin"), { recursive: true });
   }
-  await writeAurotronePackageFixture(installedRoot, version, {
+  await writeMaxPackageFixture(installedRoot, version, {
     entrySource: "export {};\n",
     inventory: true,
   });
@@ -173,7 +173,7 @@ export function createUpdateCliPackageFixtures({
         await fs.mkdir(stageRoot, { recursive: true });
         await fs.symlink(
           checkout,
-          path.join(stageRoot, "aurotrone"),
+          path.join(stageRoot, "max"),
           process.platform === "win32" ? "junction" : undefined,
         );
       }
@@ -188,7 +188,7 @@ export function createUpdateCliPackageFixtures({
           argv[argv.indexOf("--pack-destination") + 1],
           "pack destination",
         );
-        await fs.writeFile(path.join(destination, "aurotrone-9999.0.0.tgz"), "packed\n", "utf8");
+        await fs.writeFile(path.join(destination, "max-9999.0.0.tgz"), "packed\n", "utf8");
       }
       await activateGateway(argv);
       return commandResult();
@@ -207,9 +207,9 @@ export function createUpdateCliPackageFixtures({
   };
 
   const setupInstalledPackageAtNodeModules = async (nodeModules: string, version = "2026.4.21") => {
-    const pkgRoot = path.join(nodeModules, "aurotrone");
+    const pkgRoot = path.join(nodeModules, "max");
     mockPackageInstallStatus(pkgRoot);
-    const entryPath = await writeAurotronePackageFixture(pkgRoot, version, {
+    const entryPath = await writeMaxPackageFixture(pkgRoot, version, {
       entrySource: "export {};\n",
       inventory: true,
     });
@@ -228,7 +228,7 @@ export function createUpdateCliPackageFixtures({
     withNpm?: boolean;
   }) => {
     const nodeModules = path.join(params.prefix, "lib", "node_modules");
-    const root = path.join(nodeModules, "aurotrone");
+    const root = path.join(nodeModules, "max");
     const serviceNode = path.join(
       params.prefix,
       "bin",
@@ -248,7 +248,7 @@ export function createUpdateCliPackageFixtures({
       params.withNpm === false
         ? undefined
         : await fs.writeFile(serviceNpm, "", "utf-8").then(() => fs.realpath(serviceNpm));
-    const entrypoint = await writeAurotronePackageFixture(root, params.version ?? "2026.5.18", {
+    const entrypoint = await writeMaxPackageFixture(root, params.version ?? "2026.5.18", {
       entrySource: "",
       inventory: true,
     });
@@ -307,9 +307,9 @@ export function createUpdateCliPackageFixtures({
           ? argv[argv.indexOf("--prefix") + 1]
           : undefined;
         const stageRoot = stagePrefix
-          ? path.join(stagePrefix, "lib", "node_modules", "aurotrone")
+          ? path.join(stagePrefix, "lib", "node_modules", "max")
           : params.packageRoot;
-        await writeAurotronePackageFixture(stageRoot, params.targetVersion, {
+        await writeMaxPackageFixture(stageRoot, params.targetVersion, {
           entrySource: "export {};\n",
           inventory: true,
         });
@@ -323,7 +323,7 @@ export function createUpdateCliPackageFixtures({
   };
 
   const mockRunningManagedGateway = (
-    programArguments: string[] = ["aurotrone", "gateway", "run"],
+    programArguments: string[] = ["max", "gateway", "run"],
   ) => {
     serviceReadCommand.mockResolvedValue({
       programArguments,
@@ -331,8 +331,8 @@ export function createUpdateCliPackageFixtures({
         ? { sourcePath: resolveGatewayTaskScriptPath(process.env) }
         : {}),
       environment: {
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
       },
     });
     serviceLoaded.mockResolvedValue(true);
@@ -361,7 +361,7 @@ export function createUpdateCliPackageFixtures({
   const mockNpmGlobalRoot = (nodeModules: string) => {
     mockNpmGlobalCommands(nodeModules, async (argv) => {
       if (argv[0] === "npm" && argv[1] === "i" && argv[2] === "-g") {
-        await writeNpmPackageInstall(argv, path.join(nodeModules, "aurotrone"));
+        await writeNpmPackageInstall(argv, path.join(nodeModules, "max"));
       }
     });
   };

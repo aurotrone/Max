@@ -5,10 +5,10 @@ sidebarTitle: "CLI backend plugins"
 read_when:
   - You are building a local AI CLI backend plugin
   - You want to register a backend for model refs such as acme-cli/model
-  - You need to map a third-party CLI into Aurotrone's text fallback runner
+  - You need to map a third-party CLI into Max's text fallback runner
 ---
 
-CLI backend plugins let Aurotrone call a local AI CLI as a text inference
+CLI backend plugins let Max call a local AI CLI as a text inference
 backend. The backend appears as a provider prefix in model refs, such as
 `acme-cli/acme-large`.
 
@@ -26,8 +26,8 @@ owns local login state, or as a fallback when API providers are unavailable.
 
 | Contract             | File                   | Purpose                                                   |
 | -------------------- | ---------------------- | --------------------------------------------------------- |
-| Package entry        | `package.json`         | Points Aurotrone at the plugin runtime module              |
-| Manifest ownership   | `aurotrone.plugin.json` | Declares the backend id before runtime loads              |
+| Package entry        | `package.json`         | Points Max at the plugin runtime module              |
+| Manifest ownership   | `max.plugin.json` | Declares the backend id before runtime loads              |
 | Runtime registration | `index.ts`             | Calls `api.registerCliBackend(...)` with command defaults |
 
 ## Minimal backend plugin
@@ -36,22 +36,22 @@ owns local login state, or as a fallback when API providers are unavailable.
   <Step title="Create package metadata">
     ```json package.json
     {
-      "name": "@acme/aurotrone-acme-cli",
+      "name": "@acme/max-acme-cli",
       "version": "1.0.0",
       "type": "module",
-      "aurotrone": {
+      "max": {
         "extensions": ["./index.ts"],
         "compat": {
           "pluginApi": ">=2026.3.24-beta.2",
           "minGatewayVersion": "2026.3.24-beta.2"
         },
         "build": {
-          "aurotroneVersion": "2026.3.24-beta.2",
+          "maxVersion": "2026.3.24-beta.2",
           "pluginSdkVersion": "2026.3.24-beta.2"
         }
       },
       "dependencies": {
-        "aurotrone": "^2026.3.24"
+        "max": "^2026.3.24"
       },
       "devDependencies": {
         "typescript": "^5.9.0"
@@ -60,17 +60,17 @@ owns local login state, or as a fallback when API providers are unavailable.
     ```
 
     Published packages must ship built JavaScript runtime files. If your source
-    entry is `./src/index.ts`, add `aurotrone.runtimeExtensions` pointing at the
+    entry is `./src/index.ts`, add `max.runtimeExtensions` pointing at the
     built JavaScript peer. See [Entry points](/plugins/sdk-entrypoints).
 
   </Step>
 
   <Step title="Declare backend ownership">
-    ```json aurotrone.plugin.json
+    ```json max.plugin.json
     {
       "id": "acme-cli",
       "name": "Acme CLI",
-      "description": "Run Acme's local AI CLI through Aurotrone",
+      "description": "Run Acme's local AI CLI through Max",
       "cliBackends": ["acme-cli"],
       "setup": {
         "cliBackends": ["acme-cli"],
@@ -86,7 +86,7 @@ owns local login state, or as a fallback when API providers are unavailable.
     }
     ```
 
-    `cliBackends` lets Aurotrone auto-load the plugin when model selection or
+    `cliBackends` lets Max auto-load the plugin when model selection or
     `agentRuntime.id` mentions `acme-cli`. Add `setup.cliBackends` when model
     discovery, onboarding, or status should recognize the backend without
     loading plugin runtime. Use `requiresRuntime: false` only when those static
@@ -96,9 +96,9 @@ owns local login state, or as a fallback when API providers are unavailable.
 
   <Step title="Register the backend">
     ```typescript index.ts
-    import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+    import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
-    function buildAcmeCliBackend(): Parameters<AurotronePluginApi["registerCliBackend"]>[0] {
+    function buildAcmeCliBackend(): Parameters<MaxPluginApi["registerCliBackend"]>[0] {
       return {
         id: "acme-cli",
         modelProvider: "acme-cli",
@@ -148,14 +148,14 @@ owns local login state, or as a fallback when API providers are unavailable.
     export default definePluginEntry({
       id: "acme-cli",
       name: "Acme CLI",
-      description: "Run Acme's local AI CLI through Aurotrone",
+      description: "Run Acme's local AI CLI through Max",
       register(api) {
         api.registerCliBackend(buildAcmeCliBackend());
       },
     });
     ```
 
-    The backend id must match the manifest `cliBackends` entry. Aurotrone config
+    The backend id must match the manifest `cliBackends` entry. Max config
     selects the backend but does not rewrite its command contract.
 
     Set `modelProvider` to the canonical model provider whose models the CLI
@@ -168,7 +168,7 @@ owns local login state, or as a fallback when API providers are unavailable.
 
 ## Config shape
 
-`CliBackendConfig` describes how Aurotrone launches and parses the CLI. Prefer the
+`CliBackendConfig` describes how Max launches and parses the CLI. Prefer the
 smallest static config that matches it.
 
 | Field                                                     | Use                                                                                                    |
@@ -183,10 +183,10 @@ smallest static config that matches it.
 | `maxPromptArgChars`                                       | Max prompt length for `arg` mode before falling back to stdin                                          |
 | `env` / `clearEnv`                                        | Extra env vars to inject, or names to strip before launch                                              |
 | `modelArg`                                                | Flag used before the model id                                                                          |
-| `modelAliases`                                            | Map Aurotrone model ids to CLI-native ids                                                               |
+| `modelAliases`                                            | Map Max model ids to CLI-native ids                                                               |
 | `sessionArgs`                                             | How to pass a session id using `{sessionId}`                                                           |
 | `sessionMode`                                             | `always`, `existing`, or `none`                                                                        |
-| `sessionIdFields`                                         | JSON fields Aurotrone reads from CLI output                                                             |
+| `sessionIdFields`                                         | JSON fields Max reads from CLI output                                                             |
 | `systemPromptArg` / `systemPromptFileArg`                 | System prompt transport                                                                                |
 | `systemPromptFileConfigArg` / `systemPromptFileConfigKey` | Config-override transport for a system prompt file (for example `-c`)                                  |
 | `systemPromptMode`                                        | `append` or `replace`                                                                                  |
@@ -223,14 +223,14 @@ Recovery retries stay inside the operator-configured `timeoutMs`.
 | `prepareExecution(ctx)`            | Create temporary auth, config, or environment bridges before launch               |
 | `transformSystemPrompt(ctx)`       | Apply a final CLI-specific system prompt transform                                |
 | `textTransforms`                   | Bidirectional prompt/output replacements                                          |
-| `defaultAuthProfileId`             | Prefer a specific Aurotrone auth profile                                           |
+| `defaultAuthProfileId`             | Prefer a specific Max auth profile                                           |
 | `authEpochMode`                    | Decide how auth changes invalidate stored CLI sessions                            |
 | `nativeToolMode`                   | Declare whether native tools are absent, always on, or host-selectable            |
 | `toolAvailabilityEnforcement`      | Declare whether exact tool caps are enforced in argv or execution staging         |
-| `projectNativeToolAuthority`       | Map the observed native tool list to standard Aurotrone capabilities for cron caps |
+| `projectNativeToolAuthority`       | Map the observed native tool list to standard Max capabilities for cron caps |
 | `sideQuestionToolMode`             | Declare disabled native tools for side-question calls                             |
-| `bundleMcp` / `bundleMcpMode`      | Opt into Aurotrone's loopback MCP tool bridge                                      |
-| `ownsNativeCompaction`             | Backend owns its own automatic compaction; Aurotrone defers                        |
+| `bundleMcp` / `bundleMcpMode`      | Opt into Max's loopback MCP tool bridge                                      |
+| `ownsNativeCompaction`             | Backend owns its own automatic compaction; Max defers                        |
 | `manualCompaction`                 | Atomic command, transport, and positive-acknowledgement contract                  |
 | `subscriptionAuthDispatch`         | Opted-in embedded runs on subscription credentials execute via this backend       |
 | `runtimeArtifact`                  | Bound a script launcher to its complete bundled package tree                      |
@@ -262,17 +262,17 @@ host-managed process path.
   `promptContext.appendContext` are separate from `prompt` and may repeat on
   resumed turns. Send them through the native private context mechanism; never
   record them as operator-authored input.
-- **Prompt origin:** `promptOrigin: "host"` marks input Aurotrone generated or
+- **Prompt origin:** `promptOrigin: "host"` marks input Max generated or
   forwarded, such as a cron run or subagent completion. Mark it with the native
   runtime's non-user input marker, if it has one.
 - **Tool permission:** native tool actions must use the provided
   `requestToolPermission` callback rather than creating their own approvals.
 - **Worktrees:** pass the native request's repository and name to
   `worktrees.create`, use its returned path, and pass that path to
-  `worktrees.remove`. Before each inherited Aurotrone MCP tool call, pass the native
+  `worktrees.remove`. Before each inherited Max MCP tool call, pass the native
   working directory and tool input to `worktrees.bindMcpToolCall` and forward the
   returned input unchanged; refuse the call if binding fails. Expected refusals use
-  `CliBackendWorktreeRefusalError` from `aurotrone/plugin-sdk/cli-backend`; its
+  `CliBackendWorktreeRefusalError` from `max/plugin-sdk/cli-backend`; its
   `message` is safe to return. Use a generic fallback for other errors, and do not
   forward raw Git output.
 - **Reusable sessions:** before creating an initial or replacement process, await
@@ -320,7 +320,7 @@ prompt, restart the backend, or change hooks.
 A backend without `runtimeArtifact` cannot mint verified CLI setup authority;
 normal runs do not need it. A `bundled-package-tree` declaration names the exact
 `package.json` owner and requires the package entrypoint to be the command.
-Aurotrone hashes the complete installed package tree and rejects redirecting
+Max hashes the complete installed package tree and rejects redirecting
 symlinks, launchers outside the package, required external dependency
 declarations, oversized trees, and unknown scripts. Declare it only when that tree
 contains the complete inference implementation. If the backend also ships a
@@ -334,13 +334,13 @@ executable from `PATH`. Explicit script paths do not need their suffix in
 
 If a backend is `nativeToolMode: "always-on"` but its side-question argv reliably
 disables native tools, also set `sideQuestionToolMode: "disabled"`. Otherwise
-Aurotrone refuses calls that require a no-tools run. `/btw` and Side chat fork the
+Max refuses calls that require a no-tools run. `/btw` and Side chat fork the
 chat instead and use a CLI backend only when it declares `subscriptionAuthDispatch`.
 
 Set `nativeToolMode: "selectable"` only when the backend can disable every native
 tool for an individual run. `ctx.toolAvailability.native` is then the exact
 backend-native list, and `ctx.toolAvailability.openAuro` the exact list of
-Aurotrone tool names. Declare how the backend enforces it:
+Max tool names. Declare how the backend enforces it:
 
 - `toolAvailabilityEnforcement: "execution-args"` requires
   `resolveExecutionArgs`. The hook must replace conflicting tool flags, disable
@@ -394,10 +394,10 @@ end. It receives the same input as `parseJsonlEvent` and runs first. Returning a
 event consumes the line; `null` passes it on. An end record includes `completed` so
 channels can distinguish successful and incomplete compaction.
 
-### `ownsNativeCompaction`: opting out of Aurotrone compaction
+### `ownsNativeCompaction`: opting out of Max compaction
 
 Set `ownsNativeCompaction: true` if your backend compacts its **own** transcript,
-so Aurotrone's automatic CLI compaction defers to it. `claude-cli` declares it, along
+so Max's automatic CLI compaction defers to it. `claude-cli` declares it, along
 with `manualCompaction` so `/compact` resumes the bound session and runs its native
 `/compact`.
 
@@ -430,7 +430,7 @@ proof. Do not declare this for a command that creates a separate session or need
 an ordinary model turn.
 
 A JSONL backend can implement `createJsonlValidator()` to read records beyond the
-raw capture limit. Aurotrone calls `observeLine(line)` for each complete line and
+raw capture limit. Max calls `observeLine(line)` for each complete line and
 `finish()` for the result:
 
 | Result                             | Meaning                                                                                                                             |
@@ -440,7 +440,7 @@ raw capture limit. Aurotrone calls `observeLine(line)` for each complete line an
 
 ## MCP tool bridge
 
-CLI backends do not receive Aurotrone tools by default. If the CLI can consume
+CLI backends do not receive Max tools by default. If the CLI can consume
 an MCP configuration, opt in explicitly:
 
 ```typescript
@@ -484,7 +484,7 @@ model's `agentRuntime.id`.
 }
 ```
 
-Put credentials in Aurotrone auth profiles or plugin-owned config. The registered
+Put credentials in Max auth profiles or plugin-owned config. The registered
 command must be on the gateway service's `PATH`; for a different path or argv,
 change or wrap the plugin registration.
 
@@ -496,8 +496,8 @@ registration, then run `pnpm test extensions/acme-cli`.
 For local or installed plugins, verify discovery and one real model run:
 
 ```bash
-aurotrone plugins inspect acme-cli --runtime --json
-aurotrone agent --message "reply exactly: backend ok" --model acme-cli/acme-large
+max plugins inspect acme-cli --runtime --json
+max agent --message "reply exactly: backend ok" --model acme-cli/acme-large
 ```
 
 Prove prompt, image, MCP, and session-resume behavior with the real CLI, not
@@ -505,8 +505,8 @@ static inspection.
 
 ## Checklist
 
-<Check>`package.json` has `aurotrone.extensions` and built runtime entries for published packages</Check>
-<Check>`aurotrone.plugin.json` declares `cliBackends` and intentional `activation.onStartup`</Check>
+<Check>`package.json` has `max.extensions` and built runtime entries for published packages</Check>
+<Check>`max.plugin.json` declares `cliBackends` and intentional `activation.onStartup`</Check>
 <Check>`setup.cliBackends` is present when setup/model discovery should see the backend cold</Check>
 <Check>`api.registerCliBackend(...)` uses the same backend id as the manifest</Check>
 <Check>Session, system prompt, image, and output parser settings match the real CLI contract</Check>

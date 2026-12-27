@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import type { PreparedAuthChoiceResult } from "../commands/auth-choice.apply.types.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../commands/onboard-agent-target.js";
 import type { AuthChoice, OnboardOptions } from "../commands/onboard-types.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { t } from "./i18n/index.js";
@@ -18,13 +18,13 @@ import { WizardCancelledError, type WizardPrompter } from "./prompts.js";
 import { readSetupConfigAuthority } from "./setup.shared.js";
 
 export type SetupModelAuthCandidate = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   authProfiles: PreparedAuthChoiceResult["authProfiles"];
   persistAuthProfiles: PreparedAuthChoiceResult["persistAuthProfiles"];
 };
 
 async function resolveExpiredSignInProviderIds(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -70,7 +70,7 @@ async function resolveExpiredSignInProviderIds(params: {
 
 async function resolveAuthChoiceModelSelectionPolicy(params: {
   authChoice: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   resolvePreferredProviderForAuthChoice: (typeof import("../plugins/provider-auth-choice-preference.js"))["resolvePreferredProviderForAuthChoice"];
 }): Promise<{
@@ -144,7 +144,7 @@ async function resolveAuthChoiceModelSelectionPolicy(params: {
 }
 
 export async function runSetupModelAuthStep(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stagedCandidate?: SetupModelAuthCandidate;
   opts: OnboardOptions;
   prompter: WizardPrompter;
@@ -156,7 +156,7 @@ export async function runSetupModelAuthStep(params: {
   assertCurrent?: () => void;
 }): Promise<SetupModelAuthCandidate> {
   const { opts, prompter, runtime } = params;
-  const env = params.stateDir ? { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } : undefined;
+  const env = params.stateDir ? { ...process.env, MAX_STATE_DIR: params.stateDir } : undefined;
   const assertCurrent =
     params.assertCurrent ??
     (opts.authChoice === "skip" || opts.authChoice === "custom-api-key"

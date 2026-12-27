@@ -2,18 +2,18 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import {
   createCodexCliSessionNodeHostCommands,
   createCodexCliSessionNodeInvokePolicies,
@@ -30,11 +30,11 @@ const authorizedContext = {
 };
 
 type RunCommandBuffered =
-  (typeof import("aurotrone/plugin-sdk/process-runtime"))["runCommandBuffered"];
+  (typeof import("max/plugin-sdk/process-runtime"))["runCommandBuffered"];
 const runCommand = vi.hoisted(() => vi.fn<RunCommandBuffered>());
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandBuffered: runCommand,
 }));
 
@@ -86,8 +86,8 @@ function summary(
 
 async function scriptProcess(scriptArgs: string[]): Promise<RunCommandBuffered> {
   const { runCommandBuffered } = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/process-runtime")
-  >("aurotrone/plugin-sdk/process-runtime");
+    typeof import("max/plugin-sdk/process-runtime")
+  >("max/plugin-sdk/process-runtime");
   return (argv, options) =>
     runCommandBuffered(
       [process.execPath, ...scriptArgs, argv[argv.indexOf("--output-last-message") + 1]!],
@@ -148,7 +148,7 @@ function catalogEntry(sourceHomeId: string, changed = ""): NonNullable<SessionEn
     ...(changed === "initializing" ? { initializing: true } : {}),
   };
   return {
-    sessionId: "aurotrone-session",
+    sessionId: "max-session",
     updatedAt: 1,
     agentHarnessId: "codex",
     modelSelectionLocked: changed !== "lock",
@@ -169,7 +169,7 @@ function catalogRequest(runtime: PluginRuntime) {
 async function createCatalog(homeScope: "agent" | "user" = "agent") {
   const { createCodexSessionCatalogControl } = await import("./session-catalog-control.js");
   const { resolveCodexSupervisionAppServerRuntimeOptions } = await import("./app-server/config.js");
-  let config: AurotroneConfig =
+  let config: MaxConfig =
     homeScope === "agent" ? { agents: { ownership: "explicit", entries: { research: {} } } } : {};
   let pluginConfig = { appServer: { transport: "stdio", homeScope } };
   const factory = createCodexSessionCatalogControl({
@@ -180,7 +180,7 @@ async function createCatalog(homeScope: "agent" | "user" = "agent") {
   });
   return {
     factory,
-    reconfigure: (transport: string, nextConfig: AurotroneConfig = { ...config }) => {
+    reconfigure: (transport: string, nextConfig: MaxConfig = { ...config }) => {
       pluginConfig = {
         appServer: { transport, homeScope: transport === "stdio" ? homeScope : "user" },
       };
@@ -192,7 +192,7 @@ async function createCatalog(homeScope: "agent" | "user" = "agent") {
 beforeEach(async () => {
   runCommand.mockReset().mockImplementation(completeResume);
   resolveCatalogSource.mockReset();
-  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-cli-sessions-"));
+  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-cli-sessions-"));
   vi.stubEnv("CODEX_HOME", tempDir);
 });
 
@@ -320,10 +320,10 @@ it("keeps authorized resume execution available while native discovery is disabl
     stdout: Buffer.from("diagnostic"),
   }));
 
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(tempDir, "max.json"));
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   const { createPluginRegistry, createPluginRecord } =
-    await import("aurotrone/plugin-sdk/plugin-test-runtime");
+    await import("max/plugin-sdk/plugin-test-runtime");
   const config = {
     plugins: {
       entries: { codex: { enabled: true, config: { sessionCatalog: { enabled: false } } } },
@@ -514,7 +514,7 @@ it("does not start a node resume canceled while its source is resolving", async 
 });
 
 it("preserves the node-owned catalog home and rejects an unavailable source", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   const { factory, reconfigure } = await createCatalog();
   try {
     const source = await factory.forNode("research");
@@ -554,7 +554,7 @@ it("preserves the node-owned catalog home and rejects an unavailable source", as
 });
 
 it("revalidates the node source after awaited CLI temporary-directory setup", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   const { factory, reconfigure } = await createCatalog();
   const allocated = Promise.withResolvers<string>();
   const releaseAllocation = Promise.withResolvers<void>();

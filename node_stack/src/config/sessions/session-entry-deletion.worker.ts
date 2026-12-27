@@ -1,6 +1,6 @@
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import {
   prepareSessionDeletionInDatabase,
   readValidatedSessionDeletionTarget,
@@ -70,7 +70,7 @@ export function deleteSessionEntryInAgentWorker(
     }
   }
   const mutate = <Receipt extends object>(
-    database: AurotroneAgentDatabase,
+    database: MaxAgentDatabase,
     wrapReceipt: (receipt: SessionEntryPatchReceipt) => Receipt,
   ): Receipt => {
     const result = reclaimSqliteSessionInTransaction(plan, {

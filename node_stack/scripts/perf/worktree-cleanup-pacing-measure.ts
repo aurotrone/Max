@@ -122,18 +122,18 @@ fs.mkdirSync(output, { recursive: Boolean(reused) });
 for (const directory of ["home", "tmp", "state"]) {
   fs.mkdirSync(path.join(output, directory), { recursive: Boolean(reused) });
 }
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
 if (baseline) {
   await import("./worker-retained-heap-preload.js");
 }
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 process.env.TMPDIR = path.join(output, "tmp");
 process.env = createGatewayBenchEnv(path.join(output, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: path.join(output, "state"),
+    MAX_STATE_DIR: path.join(output, "state"),
     TMPDIR: path.join(output, "tmp"),
-    ...(baseline ? { AUROTRONE_BENCH_BASELINE_DIR: baseline } : {}),
+    ...(baseline ? { MAX_BENCH_BASELINE_DIR: baseline } : {}),
   },
 });
 const config = {
@@ -150,10 +150,10 @@ setRuntimeConfigSnapshot(config, config);
 const { managedWorktrees } = await import("../../src/agents/worktrees/service.js");
 const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
 const {
-  runAurotroneAgentWriteTransaction,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} = await import("../../src/state/aurotrone-agent-db.js");
+  runMaxAgentWriteTransaction,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} = await import("../../src/state/max-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { GatewayScheduler } = await import("../../src/infra/gateway-scheduler.js");
@@ -189,7 +189,7 @@ if (reused) {
 for (let index = records.length; index < worktrees; index++) {
   const id = `21882188-2188-4188-8188-${String(index).padStart(12, "0")}`;
   const checkout = path.join(output, "state", "worktrees", fingerprint, id);
-  const branch = `aurotrone/synthetic-${index}`;
+  const branch = `max/synthetic-${index}`;
   git(
     repo,
     "worktree",
@@ -234,7 +234,7 @@ for (let index = records.length; index < worktrees; index++) {
 }
 const scratchRoot = path.join(
   records[scratchOrder ? 0 : records.length - 1]!.path,
-  ".aurotrone/tmp",
+  ".max/tmp",
 );
 const expired = new Date(Date.now() - 25 * 60 * 60_000);
 for (let index = 0; index < scratchClones; index++) {
@@ -268,7 +268,7 @@ for (let index = 0; index < scratchClones; index++) {
 }
 if (scratchOrder) {
   assert(scratchClones > 0 && scratchClones < 256 && !observeMs);
-  const freshRoot = path.join(records.at(-1)!.path, ".aurotrone/tmp");
+  const freshRoot = path.join(records.at(-1)!.path, ".max/tmp");
   fs.mkdirSync(freshRoot, { recursive: true });
   for (let index = 0; index < 256; index++) {
     fs.writeFileSync(path.join(freshRoot, `fresh-${index}`), "fresh scratch");
@@ -285,7 +285,7 @@ const censusLeases: Array<{ release: () => Promise<void> }> = [];
 for (let index = worktrees; index < registryWorktrees; index++) {
   const id = `25622562-2562-4562-8562-${String(index).padStart(12, "0")}`;
   const checkout = path.join(output, "state", "worktrees", fingerprint, id);
-  const branch = `aurotrone/census-${index}`;
+  const branch = `max/census-${index}`;
   git(
     repo,
     "worktree",
@@ -336,7 +336,7 @@ for (let index = worktrees; index < registryWorktrees; index++) {
   censusRecords.push(record);
 }
 if (values["agent-db-fixture"] && !reused) {
-  const destination = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const destination = resolveMaxAgentSqlitePath({ agentId: "main" });
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   if (process.platform === "darwin") {
     assert(!fs.existsSync(destination));
@@ -350,7 +350,7 @@ if (values["agent-db-fixture"] && !reused) {
   }
 }
 for (let offset = 0; offset < sessions; offset += 100) {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (let index = offset; index < Math.min(offset + 100, sessions); index++) {
         const record = records[index] ?? censusRecords[index - worktrees];
@@ -371,7 +371,7 @@ for (let offset = 0; offset < sessions; offset += 100) {
     { agentId: "main" },
   );
 }
-const agentDatabase = openAurotroneAgentDatabase({ agentId: "main" });
+const agentDatabase = openMaxAgentDatabase({ agentId: "main" });
 if (pendingIntegration && !reused) {
   const { withLocalWorkspaceProjection } =
     await import("../../src/gateway/worker-environments/local-workspace-projection.js");
@@ -394,7 +394,7 @@ if (pendingIntegration && !reused) {
   }
 }
 const snapshotRefsBefore = new Set(
-  git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/aurotrone/snapshots/").split(
+  git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/max/snapshots/").split(
     "\n",
   ),
 );
@@ -405,13 +405,13 @@ if (placementReplicas) {
     await import("../../src/gateway/session-worker-placement-context.js");
   const { capturePlacementReplicaRead } =
     await import("../../src/gateway/worker-environments/placement-turn-authority.js");
-  const { captureAurotroneStateWorkerContext } =
-    await import("../../src/state/aurotrone-state-worker-context.js");
+  const { captureMaxStateWorkerContext } =
+    await import("../../src/state/max-state-worker-context.js");
   const { createWorkerSessionPlacementStore } =
     await import("../../src/gateway/worker-environments/placement-store.js");
   const store = resolveSessionWorkerPlacementContext().workerSessionPlacementService!;
   const writer = createWorkerSessionPlacementStore();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   capturePlacementReplicaRead(context.admission.identity)(
     Array.from({ length: placementReplicas }, (_, index) => ({
       sessionId: `resident-${index}`,
@@ -701,7 +701,7 @@ try {
   }
   if (scratchOrder) {
     await owner?.stop();
-    const freshRoot = path.join(records.at(-1)!.path, ".aurotrone/tmp");
+    const freshRoot = path.join(records.at(-1)!.path, ".max/tmp");
     assert.equal(fs.readdirSync(freshRoot).length, 256);
     for (const name of fs.readdirSync(freshRoot)) {
       assert.equal(fs.readFileSync(path.join(freshRoot, name), "utf8"), "fresh scratch");
@@ -783,14 +783,14 @@ try {
     placementReplicas,
     maxCallbackMs,
     pendingIntegration,
-    snapshotRefs: git(repo, "for-each-ref", "--format=%(refname)", "refs/aurotrone/snapshots/")
+    snapshotRefs: git(repo, "for-each-ref", "--format=%(refname)", "refs/max/snapshots/")
       .split("\n")
       .filter(Boolean).length,
     snapshotRefUpdates: git(
       repo,
       "for-each-ref",
       "--format=%(refname) %(objectname)",
-      "refs/aurotrone/snapshots/",
+      "refs/max/snapshots/",
     )
       .split("\n")
       .filter((ref) => ref && !snapshotRefsBefore.has(ref)).length,
@@ -804,7 +804,7 @@ try {
     bindingPublications,
     scratchFilesPerClone: scratchOrder ? fixture.files : fixture.files / scratchClones,
     freshScratchRemaining: scratchOrder
-      ? fs.readdirSync(path.join(records.at(-1)!.path, ".aurotrone/tmp")).length
+      ? fs.readdirSync(path.join(records.at(-1)!.path, ".max/tmp")).length
       : undefined,
     scratchRemaining:
       scratchClones && fs.existsSync(scratchRoot)

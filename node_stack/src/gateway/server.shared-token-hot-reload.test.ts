@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
@@ -17,7 +17,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const SECRET_REF_TOKEN_ID = "AUROTRONE_SHARED_TOKEN_HOT_RELOAD_SECRET_REF";
+const SECRET_REF_TOKEN_ID = "MAX_SHARED_TOKEN_HOT_RELOAD_SECRET_REF";
 const OLD_TOKEN = "shared-token-old";
 const NEW_TOKEN = "shared-token-new";
 
@@ -25,9 +25,9 @@ it.each(["config.set", "secrets.reload"])(
   "%s invalidates shared-token sessions with automatic reload disabled",
   async (method) => {
     const originalAuth = testState.gatewayAuth;
-    const configPath = process.env.AUROTRONE_CONFIG_PATH;
+    const configPath = process.env.MAX_CONFIG_PATH;
     if (!configPath) {
-      throw new Error("AUROTRONE_CONFIG_PATH missing in gateway test environment");
+      throw new Error("MAX_CONFIG_PATH missing in gateway test environment");
     }
     await withEnvAsync({ [SECRET_REF_TOKEN_ID]: OLD_TOKEN }, async () => {
       testState.gatewayAuth = undefined;

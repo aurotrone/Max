@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { installedPluginRoot } from "../plugin-sdk/test-helpers/bundled-plugin-paths.js";
 import { recordInstalledPluginIndexInstallOwner } from "../plugins/installed-plugin-index-install-owner.js";
 import type { PluginRecord } from "../plugins/registry.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import * as cli from "./plugins-cli-test-helpers.js";
 import { expectInstallRecordsWrittenWithLease } from "./plugins-cli.update.test-support.js";
@@ -23,7 +23,7 @@ const {
 let alphaInstallPath: string;
 let actual: typeof import("../plugins/uninstall.js");
 let readInstallRecords: (typeof import("../plugins/installed-plugin-index-record-reader.js"))["loadInstalledPluginIndexInstallRecordsSync"];
-const originalEnv = captureEnv(["AUROTRONE_NIX_MODE"]);
+const originalEnv = captureEnv(["MAX_NIX_MODE"]);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const uninstall = (...args: string[]) => cli.runPluginCli("uninstall", ...args);
 
@@ -64,7 +64,7 @@ function configureAlphaInstall() {
   const installRecords = {
     alpha: { source: "path" as const, sourcePath: alphaInstallPath, installPath: alphaInstallPath },
   };
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     plugins: { entries: { alpha: { enabled: true } }, installs: installRecords },
   };
   cli.pluginCliConfigMock.mockReturnValue(baseConfig);
@@ -77,7 +77,7 @@ function indexEntry(pluginId: string, rootDir: string, enabled = true) {
   return {
     pluginId,
     rootDir,
-    manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
+    manifestPath: path.join(rootDir, "max.plugin.json"),
     manifestHash: pluginId,
     origin: "global" as const,
     enabled,
@@ -90,7 +90,7 @@ beforeEach(async () => {
   cli.resetPluginsCliTestState();
   ({ loadInstalledPluginIndexInstallRecordsSync: readInstallRecords } =
     await import("../plugins/installed-plugin-index-record-reader.js"));
-  alphaInstallPath = installedPluginRoot(tempDirs.make("aurotrone-cli-uninstall-owned-"), "alpha");
+  alphaInstallPath = installedPluginRoot(tempDirs.make("max-cli-uninstall-owned-"), "alpha");
   await fs.mkdir(alphaInstallPath, { recursive: true });
   await fs.writeFile(path.join(alphaInstallPath, "keep.txt"), "owned plugin files");
   actual =
@@ -100,17 +100,17 @@ beforeEach(async () => {
   );
   removeDirectoryMock.mockImplementation(actual.applyPluginUninstallDirectoryRemoval);
   cli.configWriteMock.mockImplementation(async (config) => {
-    cli.pluginCliConfigMock.mockReturnValue(config as AurotroneConfig);
+    cli.pluginCliConfigMock.mockReturnValue(config as MaxConfig);
   });
 });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   originalEnv.restore();
 });
 
 it("shows uninstall dry-run preview without mutating config or acquiring write mode", async () => {
-  process.env.AUROTRONE_NIX_MODE = "1";
+  process.env.MAX_NIX_MODE = "1";
   const { baseConfig } = configureAlphaInstall();
   cli.pluginCliConfigMock.mockReturnValue({
     ...baseConfig,
@@ -158,7 +158,7 @@ it("keeps files with the deprecated alias and retains an inherited lease through
   configureAlphaInstall();
   const { withPluginLifecycleLease } = await import("../plugins/plugin-lifecycle-lease.js");
   const databasePath = path.join(
-    tempDirs.make("aurotrone-cli-uninstall-parent-lease-"),
+    tempDirs.make("max-cli-uninstall-parent-lease-"),
     "state.sqlite",
   );
   const nextConfig = { plugins: { entries: { alpha: { enabled: false } } } };
@@ -248,7 +248,7 @@ function configureManagedAlphaInstall() {
   const records = {
     alpha: { source: "npm" as const, spec: "alpha@1.0.0", installPath: alphaInstallPath },
   };
-  const config: AurotroneConfig = { plugins: { entries: { alpha: { enabled: true } } } };
+  const config: MaxConfig = { plugins: { entries: { alpha: { enabled: true } } } };
   cli.pluginCliConfigMock.mockReturnValue(config);
   cli.setInstalledPluginIndexInstallRecords(records);
   readIndexMock.mockResolvedValue(
@@ -299,7 +299,7 @@ it("does not treat an approved id as another plugin's display name", async () =>
   configureAlphaInstall();
   setPluginSnapshot({ id: "alpha", name: "calendar" });
   await expect(approvedUninstall("calendar")).rejects.toThrow(
-    "aurotrone plugins uninstall alpha --dry-run",
+    "max plugins uninstall alpha --dry-run",
   );
   expectNoCalls(cli.promptYesNoMock, cli.configWriteMock, removeDirectoryMock, writeRecordsMock);
   await expectFilesKept();
@@ -445,7 +445,7 @@ it.each(["disable", "delete", "final commit"])(
 );
 
 it("removes owned aliases before deletion and preserves later edits on retry", async () => {
-  const root = await fs.realpath(tempDirs.make("aurotrone-cli-uninstall-alias-"));
+  const root = await fs.realpath(tempDirs.make("max-cli-uninstall-alias-"));
   const sourcePath = path.join(root, "source");
   const installPath = path.join(root, "extensions", "alpha");
   const aliasPath = path.join(root, "alias");
@@ -460,7 +460,7 @@ it("removes owned aliases before deletion and preserves later edits on retry", a
   const installRecords = {
     alpha: { source: "path" as const, sourcePath, installPath },
   };
-  let currentConfig: AurotroneConfig = {
+  let currentConfig: MaxConfig = {
     plugins: {
       entries: { alpha: { enabled: true } },
       load: { paths: [aliasPath, unrelatedPath] },
@@ -468,7 +468,7 @@ it("removes owned aliases before deletion and preserves later edits on retry", a
   };
   cli.pluginCliConfigMock.mockImplementation(() => currentConfig);
   cli.configWriteMock.mockImplementation(async (config) => {
-    currentConfig = config as AurotroneConfig;
+    currentConfig = config as MaxConfig;
   });
   cli.setInstalledPluginIndexInstallRecords(installRecords);
   setPluginSnapshot({

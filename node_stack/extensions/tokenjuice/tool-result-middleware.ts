@@ -2,11 +2,11 @@ import process from "node:process";
 import type {
   AgentToolResultMiddleware,
   AgentToolResultMiddlewareEvent,
-  AurotroneAgentToolResult,
-} from "aurotrone/plugin-sdk/agent-harness";
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { createTokenjuiceAurotroneEmbeddedExtension } from "./runtime-api.js";
+  MaxAgentToolResult,
+} from "max/plugin-sdk/agent-harness";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { createTokenjuiceMaxEmbeddedExtension } from "./runtime-api.js";
 
 const shellToolNames = new Set(["exec", "bash", "gateway_exec", "node_exec"]);
 const retainedRuleScopes = new Set<string>();
@@ -26,7 +26,7 @@ const ansiEscape = new RegExp(
   "y",
 );
 
-function exceedsReducerBudget(content: AurotroneAgentToolResult["content"], aggregated: unknown) {
+function exceedsReducerBudget(content: MaxAgentToolResult["content"], aggregated: unknown) {
   let text: string;
   if (typeof aggregated === "string") {
     text = aggregated;
@@ -94,12 +94,12 @@ type TokenjuiceToolResultHandler = (
   event: {
     toolName: string;
     input: Record<string, unknown>;
-    content: AurotroneAgentToolResult["content"];
+    content: MaxAgentToolResult["content"];
     details: unknown;
     isError?: boolean;
   },
   ctx: { cwd: string },
-) => Promise<Partial<AurotroneAgentToolResult> | void> | Partial<AurotroneAgentToolResult> | void;
+) => Promise<Partial<MaxAgentToolResult> | void> | Partial<MaxAgentToolResult> | void;
 
 function normalizeDetails(
   event: AgentToolResultMiddlewareEvent,
@@ -133,7 +133,7 @@ export function createTokenjuiceAgentToolResultMiddleware(
 ): AgentToolResultMiddleware {
   let handler: TokenjuiceToolResultHandler | undefined;
   let warned = false;
-  createTokenjuiceAurotroneEmbeddedExtension()({
+  createTokenjuiceMaxEmbeddedExtension()({
     on(event, registeredHandler) {
       if (event === "tool_result") {
         handler = registeredHandler as TokenjuiceToolResultHandler;

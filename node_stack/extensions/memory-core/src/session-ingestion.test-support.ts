@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect } from "vitest";
 
 type TranscriptMessage = {
@@ -14,7 +14,7 @@ type TranscriptMessage = {
 };
 
 function transcriptMessage({ role, content, timestamp, owner }: TranscriptMessage) {
-  return { role, content, timestamp, ...(owner ? { __aurotrone: { senderIsOwner: true } } : {}) };
+  return { role, content, timestamp, ...(owner ? { __max: { senderIsOwner: true } } : {}) };
 }
 
 export async function writeTranscript(filePath: string, messages: TranscriptMessage[]) {

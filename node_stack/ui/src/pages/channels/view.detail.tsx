@@ -1,8 +1,8 @@
-import { asNullableRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord, readStringField } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import type { ChannelAccountSnapshot } from "../../api/types.ts";
-import type { AurotroneModalDialog } from "../../components/modal-dialog.tsx";
+import type { MaxModalDialog } from "../../components/modal-dialog.tsx";
 import { ChannelIcon } from "../../components/solid/channel-icon.tsx";
 import { IconButton } from "../../components/solid/icon-button.tsx";
 import { InlineAlert } from "../../components/solid/inline-alert.tsx";
@@ -282,7 +282,7 @@ export function renderChannelDetail(params: {
   onSetup: () => void;
 }): JSX.Element {
   const owned = () => params.props.presentation.details.has(params.channelId);
-  let dialog: AurotroneModalDialog;
+  let dialog: MaxModalDialog;
   function closeDetail() {
     const target = params.returnFocusTarget?.();
     if (target) {
@@ -291,12 +291,12 @@ export function renderChannelDetail(params: {
     params.onClose();
   }
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       ref={(element) => {
         dialog = element;
       }}
       label={params.label}
-      style={{ "--aurotrone-modal-width": "640px" }}
+      style={{ "--max-modal-width": "640px" }}
       onModal-cancel={(event: Event) => {
         event.preventDefault();
         closeDetail();
@@ -338,7 +338,7 @@ export function renderChannelDetail(params: {
           </Show>
         </div>
         <ChannelConfigFeedback channelId={params.channelId} props={params.props} />
-        <aurotrone-modal-actions class="oc-dialog__footer channels-detail__footer">
+        <max-modal-actions class="oc-dialog__footer channels-detail__footer">
           <ChannelConfigStatus channelId={params.channelId} props={params.props} />
           <a
             class="btn btn--sm"
@@ -358,8 +358,8 @@ export function renderChannelDetail(params: {
             {t("channels.hub.runSetup")}
           </button>
           <ChannelConfigActions channelId={params.channelId} props={params.props} />
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

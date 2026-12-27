@@ -1,4 +1,4 @@
-import type { RouteMatch, Router, RouterState } from "@aurotrone/uirouter";
+import type { RouteMatch, Router, RouterState } from "@max/uirouter";
 import { createEffect, createSignal, onCleanup } from "solid-js";
 import {
   isAgentDatabaseInspectionPendingError,

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { OAuthProviderId } from "../../llm/utils/oauth/types.js";
 import { OAUTH_REFRESH_CALL_TIMEOUT_MS } from "../auth-profiles/constants.js";
 import {
@@ -50,7 +50,7 @@ export function isAuthStorageOAuthRefreshFence(
 
 export async function refreshAuthStorageOAuthCredential(params: {
   authStorage: object;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   storage: {
     withLock<T>(fn: (current: string | undefined) => LockResult<T>): T | Promise<T>;
   };

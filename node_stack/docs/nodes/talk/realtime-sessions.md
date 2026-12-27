@@ -151,7 +151,7 @@ If OpenAI cannot transcribe an utterance, browser Talk shows the provider's erro
 without ending the call or inventing a transcript. You can speak again; audio
 responses continue independently of input transcription.
 
-Set `talk.realtime.providers.openai.inputTranscriptionModel` in `aurotrone.json`
+Set `talk.realtime.providers.openai.inputTranscriptionModel` in `max.json`
 to choose the input-transcription model separately from the Realtime
 conversation model. For Azure, use the Azure deployment name for this setting:
 

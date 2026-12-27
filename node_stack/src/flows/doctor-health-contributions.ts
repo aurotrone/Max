@@ -182,7 +182,7 @@ async function runGatewayHealthChecks(ctx: DoctorHealthFlowContext): Promise<voi
   const skipReason = ctx.gatewayMaintenanceActive
     ? "Gateway health will be checked after Doctor repair."
     : (await hasActiveGatewayExecCredential(ctx)) && ctx.options.allowExec !== true
-      ? "Gateway health checks skipped because gateway credentials use an exec SecretRef. Run `aurotrone doctor --allow-exec` to verify Gateway health with exec SecretRefs."
+      ? "Gateway health checks skipped because gateway credentials use an exec SecretRef. Run `max doctor --allow-exec` to verify Gateway health with exec SecretRefs."
       : undefined;
   if (skipReason) {
     note(skipReason, "Gateway");
@@ -301,7 +301,7 @@ async function runDoctorHealthContributionList(
   const skipped = new Set(deferred);
   if (deferred.length > 0) {
     note(
-      `Omitted during update: ${deferred.map((contribution) => contribution.label).join(", ")}.\nRun \`aurotrone doctor\` after the update to inspect these diagnostics.`,
+      `Omitted during update: ${deferred.map((contribution) => contribution.label).join(", ")}.\nRun \`max doctor\` after the update to inspect these diagnostics.`,
       "Update Doctor scope",
     );
   }
@@ -452,7 +452,7 @@ async function runDoctorHealthContributionList(
             category: "fix-now",
             message: `Doctor could not complete ${contribution.label}: ${scrubDoctorErrorMessage(error)}`,
             fixHint:
-              "Resolve the reported inspection failure, then rerun aurotrone doctor. This check could not establish its health.",
+              "Resolve the reported inspection failure, then rerun max doctor. This check could not establish its health.",
           },
         ]);
         recordDoctorHealthWarnings(ctx, [], [message]);
@@ -476,7 +476,7 @@ async function runDoctorHealthContributionList(
     }
     if (findings.length > 0) {
       ctx.runtime.log(
-        "Run `aurotrone doctor --fix` after activation to complete deferred checks and repairs.",
+        "Run `max doctor --fix` after activation to complete deferred checks and repairs.",
       );
     }
   }
@@ -534,7 +534,7 @@ export async function runDoctorHealthContributions(ctx: DoctorHealthFlowContext)
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.doctorHealthContributionsTestApi")
+    Symbol.for("max.doctorHealthContributionsTestApi")
   ] = {
     resolveDoctorHealthContributions,
     runDoctorHealthContributionList,

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkSourcePluginDependencies } from "./lib/bundled-plugin-dependency-links.mjs";
-import { ensureAurotroneExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
+import { ensureMaxExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
 
 const app = fs.realpathSync(process.argv[2]);
 if (process.platform !== "linux" || process.arch !== "x64") {
@@ -43,7 +43,7 @@ execFileSync(process.execPath, [path.join(scripts, "prune-docker-plugin-dist.mjs
   cwd: app,
   stdio: "inherit",
 });
-ensureAurotroneExtensionAlias({
+ensureMaxExtensionAlias({
   repoRoot: app,
   distExtensionsRoot: path.join(app, "dist/extensions"),
 });
@@ -57,6 +57,6 @@ execFileSync(
   ],
   { cwd: app, stdio: "inherit" },
 );
-if (fs.existsSync(path.join(app, ".aurotrone-lifecycle-pending"))) {
+if (fs.existsSync(path.join(app, ".max-lifecycle-pending"))) {
   throw new Error("Package lifecycle did not complete");
 }

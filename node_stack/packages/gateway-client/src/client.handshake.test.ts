@@ -7,9 +7,9 @@ import { connect, createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { checkServerIdentity } from "node:tls";
-import type { ConnectParams } from "@aurotrone/gateway-protocol/frame-guards";
-import { MIN_NODE_PROTOCOL_VERSION } from "@aurotrone/gateway-protocol/version";
-import { installGlobalProxy, type ProxylineHandle } from "@aurotrone/proxyline";
+import type { ConnectParams } from "@max/gateway-protocol/frame-guards";
+import { MIN_NODE_PROTOCOL_VERSION } from "@max/gateway-protocol/version";
+import { installGlobalProxy, type ProxylineHandle } from "@max/proxyline";
 import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../../test/helpers/tls-fixture.js";
@@ -39,7 +39,7 @@ const nodeManifest = {
   computerUse: { version: 1 },
   workerRuns: {
     bundleHash: "a".repeat(64),
-    aurotroneVersion: "2026.8.12",
+    maxVersion: "2026.8.12",
     protocolFeatures: ["worker-heartbeat-v1"],
   },
 };

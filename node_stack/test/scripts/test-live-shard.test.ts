@@ -22,11 +22,11 @@ const BACKEND_FILE = "src/gateway/gateway-cli-backend.live.test.ts";
 const CODEX_FILE = "src/gateway/gateway-codex-harness.live.test.ts";
 const REASONING_FILE = "src/agents/openai-reasoning-compat.live.test.ts";
 const runtimeEnv = {
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-  AUROTRONE_LIVE_TEST_QUIET: "0",
-  AUROTRONE_LOG_LEVEL: "info",
-  AUROTRONE_PLUGIN_LIFECYCLE_TRACE: "1",
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_GATEWAY_STARTUP_TRACE: "1",
+  MAX_LIVE_TEST_QUIET: "0",
+  MAX_LOG_LEVEL: "info",
+  MAX_PLUGIN_LIFECYCLE_TRACE: "1",
 };
 
 function expectReport(payload: unknown, reason?: string, files?: string[], env = process.env) {
@@ -96,8 +96,8 @@ it("requires frozen OpenAI long-context evidence only in the primary OpenAI prof
   const { env } = live.buildLiveShardSpawnParams({}, process.platform, prepared?.runtimeEnv);
   expect(env).toEqual({
     ...runtimeEnv,
-    AUROTRONE_LIVE_OPENAI_LONG_CONTEXT: "1",
-    AUROTRONE_LIVE_OPENAI_LONG_CONTEXT_PROFILE: "full",
+    MAX_LIVE_OPENAI_LONG_CONTEXT: "1",
+    MAX_LIVE_OPENAI_LONG_CONTEXT_PROFILE: "full",
   });
   expect(live.resolveLiveShardPreparation([models], suite)?.runtimeEnv).toEqual(runtimeEnv);
   const passed = reportFile(models, "passed");
@@ -145,7 +145,7 @@ it("preserves Vitest passthrough args after the live shard separator", () => {
 
 it("adds JSON report evidence without dropping operator output", () => {
   const reportPath = live.buildLiveShardReportPath("native-live-src-agents", {
-    AUROTRONE_LIVE_SHARD_REPORT_DIR: ".artifacts/live-proof",
+    MAX_LIVE_SHARD_REPORT_DIR: ".artifacts/live-proof",
   });
 
   expect(reportPath).toBe(".artifacts/live-proof/native-live-src-agents.vitest.json");
@@ -174,7 +174,7 @@ it.each([
     profile === null
       ? null
       : {
-          env: profile === "qaRuntime" ? { AUROTRONE_BUILD_PRIVATE_QA: "1" } : {},
+          env: profile === "qaRuntime" ? { MAX_BUILD_PRIVATE_QA: "1" } : {},
           profile,
           requiredArtifact:
             profile === "qaRuntime"
@@ -229,17 +229,17 @@ it("requires live shard report evidence for each selected file", () => {
 });
 
 it("reports only the 2026.11.34 native Decision credential gap without counting a pass", () => {
-  const root = createTempDir("aurotrone-live-shard-");
+  const root = createTempDir("max-live-shard-");
   const version = (value: string) =>
     fs.writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: value }),
+      JSON.stringify({ name: "max", version: value }),
     );
   version("2026.11.34");
   const file = "test/decision-index-providers.live.test.ts";
   const other = "test/other.live.test.ts";
   const entry = (name: string, status: string) => ({ name, assertionResults: [{ status }] });
-  const env = { GITHUB_ACTIONS: "true", AUROTRONE_LIVE_SUITE_ID: "native-live-test" };
+  const env = { GITHUB_ACTIONS: "true", MAX_LIVE_SUITE_ID: "native-live-test" };
   const decision = {
     name: file,
     status: "passed",
@@ -268,9 +268,9 @@ it("reports only the 2026.11.34 native Decision credential gap without counting 
   for (const key of ["CELERIS_API_KEY", "FASTINO_API_KEY", "NACE_API_KEY", "PERPLEXITY_API_KEY"]) {
     expect(check({}, { [key]: "false" }).ok).toBe(false);
   }
-  expect(check({}, { AUROTRONE_LIVE_SUITE_ID: "other" }).ok).toBe(false);
+  expect(check({}, { MAX_LIVE_SUITE_ID: "other" }).ok).toBe(false);
   expect(check({}, { GITHUB_ACTIONS: "false" }).ok).toBe(false);
-  expect(check({}, { AUROTRONE_LIVE_TEST: "0" }).ok).toBe(false);
+  expect(check({}, { MAX_LIVE_TEST: "0" }).ok).toBe(false);
   expect(check({ success: false }).ok).toBe(false);
   expect(check({ numFailedTests: 1 }).ok).toBe(false);
   expect(check({ numFailedTestSuites: 1 }).ok).toBe(false);
@@ -299,14 +299,14 @@ it("reports only the 2026.11.34 native Decision credential gap without counting 
 });
 
 it.each([
-  ["extensions/agentsapi/agentsapi-harness.live.test.ts", "AUROTRONE_LIVE_AGENTSAPI"],
+  ["extensions/agentsapi/agentsapi-harness.live.test.ts", "MAX_LIVE_AGENTSAPI"],
   ["extensions/comfy/comfy.live.test.ts", "COMFY_LIVE_TEST"],
-  ["test/e2e/crabbox-sandbox.live.test.ts", "AUROTRONE_E2E_CRABBOX"],
-  ["src/gateway/node-plugin-tool-inventory.live.test.ts", "AUROTRONE_LIVE_NODE_INVENTORY"],
-  ["src/gateway/gateway-codex-subagent-shell.live.test.ts", "AUROTRONE_LIVE_CODEX_SUBAGENT_SHELL"],
+  ["test/e2e/crabbox-sandbox.live.test.ts", "MAX_E2E_CRABBOX"],
+  ["src/gateway/node-plugin-tool-inventory.live.test.ts", "MAX_LIVE_NODE_INVENTORY"],
+  ["src/gateway/gateway-codex-subagent-shell.live.test.ts", "MAX_LIVE_CODEX_SUBAGENT_SHELL"],
   [
     "src/gateway/gateway-personal-native-child-abort.live.test.ts",
-    "AUROTRONE_LIVE_CODEX_HARNESS_PERSONAL_STOP",
+    "MAX_LIVE_CODEX_HARNESS_PERSONAL_STOP",
   ],
 ])("respects explicit opt-in and pass evidence for %s", (reviewFile, optInEnv) => {
   const payload = report(
@@ -358,7 +358,7 @@ it("does not count disabled opt-in sentinel assertions as live shard proof", () 
 });
 
 it("removes stale live shard reports before running a shard", () => {
-  const root = createTempDir("aurotrone-live-shard-");
+  const root = createTempDir("max-live-shard-");
   const reportPath = path.join(root, "stale.vitest.json");
   fs.writeFileSync(reportPath, JSON.stringify({ numPassedTests: 1, numTotalTests: 1 }), "utf8");
 
@@ -374,7 +374,7 @@ it.each([
 ])(
   "spawns cleanup-friendly children on $platform ($override)",
   ({ platform, detached, override }) => {
-    const env = override ? { AUROTRONE_LOG_LEVEL: "warn", PATH: "/usr/bin" } : { PATH: "/usr/bin" };
+    const env = override ? { MAX_LOG_LEVEL: "warn", PATH: "/usr/bin" } : { PATH: "/usr/bin" };
     expect(live.buildLiveShardSpawnParams(env, platform, override)).toEqual({
       detached,
       env: { ...(override ? runtimeEnv : {}), PATH: "/usr/bin" },
@@ -386,7 +386,7 @@ it.each([
 it.skipIf(process.platform === "win32")(
   "cleans live shard descendants before forwarding parent SIGTERM",
   async ({ signal }) => {
-    const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-live-shard-signal-"));
+    const root = fs.mkdtempSync(path.join(tmpdir(), "max-live-shard-signal-"));
     const fakePnpmPath = path.join(root, "pnpm");
     const argsPath = path.join(root, "args.json");
     const pidPaths = ["child.pid", "descendant.pid"].map((name) => path.join(root, name));
@@ -413,10 +413,10 @@ it.skipIf(process.platform === "win32")(
             ],
             {
               ...process.env,
-              AUROTRONE_FAKE_PNPM_ARGS_PATH: argsPath,
-              AUROTRONE_FAKE_PNPM_DESCENDANT_PID_PATH: pidPaths[1],
-              AUROTRONE_FAKE_PNPM_PID_PATH: pidPaths[0],
-              AUROTRONE_FAKE_PNPM_SIGNALED_PATH: signaledPath,
+              MAX_FAKE_PNPM_ARGS_PATH: argsPath,
+              MAX_FAKE_PNPM_DESCENDANT_PID_PATH: pidPaths[1],
+              MAX_FAKE_PNPM_PID_PATH: pidPaths[0],
+              MAX_FAKE_PNPM_SIGNALED_PATH: signaledPath,
               npm_execpath: fakePnpmPath,
             },
           ),
@@ -494,17 +494,17 @@ function writeFakePnpm(filePath: string): void {
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 if (process.argv[2] !== "test:live") throw new Error("Expected the live-test invocation");
-fs.writeFileSync(process.env.AUROTRONE_FAKE_PNPM_ARGS_PATH, JSON.stringify(process.argv.slice(2)));
+fs.writeFileSync(process.env.MAX_FAKE_PNPM_ARGS_PATH, JSON.stringify(process.argv.slice(2)));
 const child = spawn(process.execPath, [
   "-e",
   "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); process.send('ready');",
 ], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
 process.on("SIGTERM", () => {
-  fs.writeFileSync(process.env.AUROTRONE_FAKE_PNPM_SIGNALED_PATH, "SIGTERM");
+  fs.writeFileSync(process.env.MAX_FAKE_PNPM_SIGNALED_PATH, "SIGTERM");
   process.exit(0);
 });
-fs.writeFileSync(process.env.AUROTRONE_FAKE_PNPM_DESCENDANT_PID_PATH, String(child.pid));
-fs.writeFileSync(process.env.AUROTRONE_FAKE_PNPM_PID_PATH, String(process.pid));
+fs.writeFileSync(process.env.MAX_FAKE_PNPM_DESCENDANT_PID_PATH, String(child.pid));
+fs.writeFileSync(process.env.MAX_FAKE_PNPM_PID_PATH, String(process.pid));
 child.once("message", () => process.stdout.write("fixture pnpm tree ready\\n"));
 setInterval(() => {}, 1000);
 `,

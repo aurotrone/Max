@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const request = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: request }));
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: request }));
 
 import { buildOpenAISetupProvider } from "./setup-api.js";
 import { loginTokenSharing, refreshTokenSharingCredential } from "./token-sharing-oauth.runtime.js";
@@ -383,7 +383,7 @@ describe("ChatGPT token-sharing authorization", () => {
       const registered = await method.run(ctx);
       expect(Object.fromEntries(authorization.searchParams)).toMatchObject({
         client_id: "dynamic_agent_client",
-        agent_name_hint: "Aurotrone",
+        agent_name_hint: "Max",
         scope: "openid email profile resource.invoke chatgpt.tokens.use.direct offline_access",
       });
       const credential = oauthCredential(registered);

@@ -3,25 +3,25 @@ import os from "node:os";
 import nodePath from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Api } from "grammy";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests as createChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { DEFAULT_INGRESS_ADOPTION_STALL_MS } from "aurotrone/plugin-sdk/channel-outbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { DEFAULT_INGRESS_ADOPTION_STALL_MS } from "max/plugin-sdk/channel-outbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import {
   onDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
-import { WEBHOOK_RATE_LIMIT_DEFAULTS } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
+import { WEBHOOK_RATE_LIMIT_DEFAULTS } from "max/plugin-sdk/webhook-ingress";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTelegramApprovalCallbackData } from "./approval-callback-data.js";
 import {
@@ -72,12 +72,12 @@ import { registerTelegramWebhookRegistrationTests } from "./test-support/webhook
 const legacyListenerForRequest = vi.hoisted(() =>
   vi.fn((): { port: number; host?: string } | undefined => undefined),
 );
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   computeBackoff: () => 0,
 }));
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>()),
   getWebhookLegacyListener: legacyListenerForRequest,
 }));
 
@@ -90,8 +90,8 @@ const stopSpy = vi.hoisted(() => vi.fn());
 const webhookBotInfo = vi.hoisted(() => ({
   id: 123,
   is_bot: true as const,
-  first_name: "Aurotrone",
-  username: "aurotrone_bot",
+  first_name: "Max",
+  username: "max_bot",
   has_topics_enabled: false,
 }));
 const createWebhookBot = vi.hoisted(() => () => ({
@@ -206,7 +206,7 @@ async function expectAccepted(response: Response) {
 async function responseResult(response: Response) {
   return {
     status: response.status,
-    accepted: response.headers.get("x-aurotrone-delivery-accepted"),
+    accepted: response.headers.get("x-max-delivery-accepted"),
     body: await response.text(),
   };
 }
@@ -255,8 +255,8 @@ function spoolUpdate(update: unknown, laneKey?: string) {
   return writeTelegramSpooledUpdate({ ...requireWebhookQueueScope(), update, laneKey });
 }
 async function closeStateDatabase() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 function postUpdate(endpoint: number | string, update: unknown, secret = TELEGRAM_SECRET) {
   return postWebhookJson({
@@ -342,7 +342,7 @@ afterAll(() => gateway.close());
 beforeEach(async () => {
   gateway.resetRegistry();
   resetTelegramWebhookMocks();
-  webhookStateDir = await fs.mkdtemp(nodePath.join(os.tmpdir(), "aurotrone-telegram-webhook-"));
+  webhookStateDir = await fs.mkdtemp(nodePath.join(os.tmpdir(), "max-telegram-webhook-"));
   installTelegramIngressQueueRuntime(() => webhookStateDir ?? os.tmpdir());
   await webhookQueue().listPending();
 });
@@ -689,7 +689,7 @@ describe("startTelegramWebhook", () => {
   });
 
   it("does not dispatch queued work when the webhook provider starts aborted", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", webhookStateDir);
+    vi.stubEnv("MAX_STATE_DIR", webhookStateDir);
     await spoolUpdate(telegramMessageUpdate(62, "not accepted"));
     await startWebhookProvider({
       abortSignal: AbortSignal.abort(new Error("account stopped")),
@@ -704,7 +704,7 @@ describe("startTelegramWebhook", () => {
   it.each(["commit", "rollback", "introduction"] as const)(
     "joins accepted %s beyond webhook provider shutdown grace",
     async (operation) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", webhookStateDir);
+      vi.stubEnv("MAX_STATE_DIR", webhookStateDir);
       const abort = new AbortController();
       const registered = createDeferred<void>();
       setWebhookSpy.mockImplementationOnce(async () => {
@@ -841,7 +841,7 @@ describe("startTelegramWebhook", () => {
     ["environment override", "50", 50],
     ["canonical default", undefined, DEFAULT_INGRESS_ADOPTION_STALL_MS],
   ] as const)("uses the %s for webhook adoption stalls", async (_label, envValue, timeoutMs) => {
-    vi.stubEnv("AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS", envValue);
+    vi.stubEnv("MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS", envValue);
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     const finishUpdate = createDeferred<void>();
     const active: {
@@ -1120,7 +1120,7 @@ describe("startTelegramWebhook", () => {
 
       expect({
         status: response.status,
-        accepted: response.headers.get("x-aurotrone-delivery-accepted"),
+        accepted: response.headers.get("x-max-delivery-accepted"),
       }).toEqual({ status: 500, accepted: null });
       expect(answerCallbackQuerySpy).not.toHaveBeenCalled();
       expect(handleUpdateSpy).not.toHaveBeenCalled();

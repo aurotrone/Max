@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
-import { root } from "@aurotrone/fs-safe";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
-import { classifyAttachmentBytes } from "@aurotrone/media-core/attachment-classify";
-import { FILE_TYPE_SNIFF_MAX_BYTES } from "@aurotrone/media-core/mime";
+import { root } from "@max/fs-safe";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
+import { classifyAttachmentBytes } from "@max/media-core/attachment-classify";
+import { FILE_TYPE_SNIFF_MAX_BYTES } from "@max/media-core/mime";
 import { createWindowsTextFileDecoder } from "../../../infra/windows-encoding.js";
 import { openSkillReadRoot, type SkillReadPath } from "../../../skills/runtime/resource-root.js";
 import { detectSupportedImageMimeType } from "../../utils/mime.js";

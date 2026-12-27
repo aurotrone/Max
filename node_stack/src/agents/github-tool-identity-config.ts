@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { resolveAgentEntry } from "./agent-scope-config.js";
 import { resolveConfiguredGitHubHost } from "./github-host.js";
@@ -8,7 +8,7 @@ import {
 } from "./github-read-identity.js";
 
 export function resolveConfiguredGitHubToolIdentity(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   scope: "system" | "agent";
 }): GitHubToolIdentityConfig | undefined {
@@ -34,7 +34,7 @@ export function resolveGitHubToolIdentity(
   );
 }
 
-export function readGitHubPublicationToolSelection(config: AurotroneConfig) {
+export function readGitHubPublicationToolSelection(config: MaxConfig) {
   const role = (identity: GitHubToolIdentityConfig | undefined) =>
     !identity ? "native" : identity.kind === "app-installation" ? "reader" : "writer";
   return {
@@ -76,7 +76,7 @@ export function readGitHubPublicationConfiguration(
 }
 
 export function resolveScopedGitHubToolIdentity(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   scope: "system" | "agent";
 }) {

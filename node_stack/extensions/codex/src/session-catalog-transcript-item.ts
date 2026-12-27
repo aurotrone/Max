@@ -1,4 +1,4 @@
-import type { SessionCatalogTranscriptItem } from "aurotrone/plugin-sdk/session-catalog";
+import type { SessionCatalogTranscriptItem } from "max/plugin-sdk/session-catalog";
 import {
   auditNativeToolName,
   auditNativeToolTerminalStatus,

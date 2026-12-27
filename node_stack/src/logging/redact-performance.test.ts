@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { redactLogRecordForTransport, redactText } from "./redact.js";
 
 it("measures real redaction without publishing content and preserves a failing receiver", () => {
-  const source = channel("aurotrone.redaction");
+  const source = channel("max.redaction");
   const records: unknown[] = [];
   const listener = (message: unknown) => records.push(message);
   const input = "Synthetic confidential body";

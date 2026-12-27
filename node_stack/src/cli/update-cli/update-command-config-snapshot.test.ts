@@ -10,7 +10,7 @@ describe("update config snapshot isolation", () => {
   it.each(["home", "state", "explicit", "profile"] as const)(
     "snapshots the current %s selection after importing under another home",
     async (selection) => {
-      const root = fs.realpathSync(tempDirs.make("aurotrone-update-snapshot-"));
+      const root = fs.realpathSync(tempDirs.make("max-update-snapshot-"));
       const homeA = path.join(root, "A");
       const support = new URL("./update-command-config-snapshot.test-support.ts", import.meta.url);
       const result = await runCliProcessChild({
@@ -27,9 +27,9 @@ describe("update config snapshot isolation", () => {
           SystemRoot: process.env.SystemRoot,
           HOME: homeA,
           USERPROFILE: homeA,
-          AUROTRONE_HOME: homeA,
-          AUROTRONE_STATE_DIR: path.join(homeA, ".aurotrone"),
-          AUROTRONE_CONFIG_PATH: path.join(homeA, ".aurotrone", "aurotrone.json"),
+          MAX_HOME: homeA,
+          MAX_STATE_DIR: path.join(homeA, ".max"),
+          MAX_CONFIG_PATH: path.join(homeA, ".max", "max.json"),
           TMPDIR: root,
           TMP: root,
           TEMP: root,

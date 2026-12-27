@@ -3,8 +3,8 @@ import * as harness from "./pw-tools-core.test-harness.js";
 
 harness.installPwToolsCoreTestHooks();
 const imageSize = vi.hoisted(() => ({ width: 1280, height: 720 }));
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-runtime")>()),
   getImageMetadata: async () => imageSize,
 }));
 const { screenshotWithLabelsViaPlaywright: captureScreenshot } =

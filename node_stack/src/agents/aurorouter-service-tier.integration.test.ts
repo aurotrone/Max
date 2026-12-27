@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readRequestText, respondJson } from "../../test/helpers/gateway-integration-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { streamSimple } from "../llm/stream.js";
 import type { Model } from "../llm/types.js";
 import { clearLiveCatalogCacheForTests } from "../plugin-sdk/provider-catalog-live-runtime.js";
@@ -13,7 +13,7 @@ import { attachModelProviderRuntimePluginHandle } from "../plugins/provider-hook
 import type { ProviderPlugin } from "../plugins/types.js";
 import { resolveFastModeForElapsed } from "../shared/fast-mode.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { applyExtraParamsToAgent } from "./embedded-agent-runner/extra-params.js";
@@ -47,7 +47,7 @@ type CapturedRequest = {
 };
 
 describe("AuroRouter agent service-tier HTTP composition", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>>;
   let provider: ProviderPlugin;
   let baseUrl: string;
@@ -59,7 +59,7 @@ describe("AuroRouter agent service-tier HTTP composition", () => {
   let peerClosed = createDeferred();
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "aurorouter-tier",
       env: {
         OPENAI_API_KEY: "synthetic-unrelated-openai-key",
@@ -253,7 +253,7 @@ describe("AuroRouter agent service-tier HTTP composition", () => {
       throw new Error("Missing fixture catalog model: " + id);
     }
     const api = params.api ?? row.api ?? "openai-responses";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           models: { ["aurorouter/" + id]: { params: params.configured ?? {} } },
@@ -406,7 +406,7 @@ describe("AuroRouter agent service-tier HTTP composition", () => {
     ]);
     for (const entry of catalog) {
       const tiers = expected.get(entry.id);
-      expect(resolve(entry, evaluation, "aurotrone"), entry.id).toEqual({
+      expect(resolve(entry, evaluation, "max"), entry.id).toEqual({
         serviceTiers: tiers,
         supportsFastMode: tiers?.includes("priority") ?? false,
         supportsServiceTierRecovery: false,
@@ -428,7 +428,7 @@ describe("AuroRouter agent service-tier HTTP composition", () => {
       resolve(
         { ...first, baseUrl: "https://different-endpoint.example/v1" },
         evaluation,
-        "aurotrone",
+        "max",
       ).supportsFastMode,
     ).toBe(false);
   });

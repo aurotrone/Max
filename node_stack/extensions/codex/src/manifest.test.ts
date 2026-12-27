@@ -5,7 +5,7 @@ import { CODEX_APP_SERVER_VERSION } from "./app-server/version.js";
 type CodexPackageManifest = {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
-  aurotrone?: {
+  max?: {
     install?: {
       requiredPlatformPackages?: string[];
     };
@@ -21,11 +21,11 @@ describe("codex package manifest", () => {
       fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
     ) as CodexPackageManifest;
 
-    expect(packageJson.devDependencies).toHaveProperty("@aurotrone/plugin-sdk");
+    expect(packageJson.devDependencies).toHaveProperty("@max/plugin-sdk");
     expect(packageJson.dependencies?.["@openai/codex"]).toBe(CODEX_APP_SERVER_VERSION);
     expect(packageJson.dependencies?.semver).toBe("7.8.6");
-    expect(packageJson.aurotrone?.release?.requireLatestDependencies).toEqual(["@openai/codex"]);
-    expect(packageJson.aurotrone?.install?.requiredPlatformPackages).toEqual([
+    expect(packageJson.max?.release?.requireLatestDependencies).toEqual(["@openai/codex"]);
+    expect(packageJson.max?.install?.requiredPlatformPackages).toEqual([
       "@openai/codex-linux-x64",
       "@openai/codex-linux-arm64",
       "@openai/codex-darwin-x64",

@@ -105,7 +105,7 @@ async function batch() {
         const instructions = params.instructions;
         assert(typeof instructions === "string");
         assert(instructions.includes(expected));
-        assert(!instructions.includes("AUROTRONE_CACHE_BOUNDARY"));
+        assert(!instructions.includes("MAX_CACHE_BOUNDARY"));
         digest.update(instructions);
         requests++;
         if (++seen === runs) {

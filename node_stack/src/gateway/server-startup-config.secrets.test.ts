@@ -12,7 +12,7 @@ import {
 } from "../agents/auth-profiles/runtime-snapshots.js";
 import { writePersistedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import { refResolutionError } from "../secrets/resolve-errors.js";
 import { associateSecretResolutionErrorOwners } from "../secrets/runtime-degraded-state.js";
 import {
@@ -132,13 +132,13 @@ async function activateDeferred(
   ).resolves.toBe(snapshot);
 }
 
-function providerConfig(refId?: string): AurotroneConfig {
+function providerConfig(refId?: string): MaxConfig {
   const apiKey = refId ? { source: "env" as const, provider: "default", id: refId } : "fixture";
   const openai = { apiKey, models: [], baseUrl: "https://api.openai.com/v1" };
   return gatewayTokenConfig({ models: { providers: { openai } } });
 }
 
-function gatewayTokenConfig(config: AurotroneConfig): AurotroneConfig {
+function gatewayTokenConfig(config: MaxConfig): MaxConfig {
   return {
     ...config,
     gateway: {
@@ -152,10 +152,10 @@ function gatewayTokenConfig(config: AurotroneConfig): AurotroneConfig {
   };
 }
 
-function buildSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
+function buildSnapshot(config: MaxConfig): ConfigFileSnapshot {
   const raw = `${JSON.stringify(config, null, 2)}\n`;
   return buildTestConfigSnapshot({
-    path: "/tmp/aurotrone-startup-secrets-test.json",
+    path: "/tmp/max-startup-secrets-test.json",
     exists: true,
     raw,
     parsed: config,
@@ -166,7 +166,7 @@ function buildSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
   });
 }
 
-function withGatewayToken(config: AurotroneConfig, token = RESOLVED_GATEWAY_TOKEN) {
+function withGatewayToken(config: MaxConfig, token = RESOLVED_GATEWAY_TOKEN) {
   const auth = { ...config.gateway?.auth, token };
   return preparedSnapshot(config, { config: { ...config, gateway: { ...config.gateway, auth } } });
 }
@@ -220,7 +220,7 @@ function capabilityOwner(overrides: Partial<SecretOwner> = {}) {
   });
 }
 
-function degradedSnapshot(config: AurotroneConfig, owner = providerOwner()) {
+function degradedSnapshot(config: MaxConfig, owner = providerOwner()) {
   return preparedSnapshot(config, { degradedOwners: [owner] });
 }
 
@@ -239,7 +239,7 @@ function expectMissingRefWarning(
   ownerId: string,
   state: string,
   privateRef: string,
-  retryHint = "aurotrone secrets reload",
+  retryHint = "max secrets reload",
 ) {
   expect(logSecrets.warn).toHaveBeenCalledWith(
     `[SECRETS_DEGRADED] ${state} ${ownerKind}:${ownerId}: secret reference was not found. Retry: ${retryHint}.`,
@@ -258,22 +258,22 @@ function expectMissingRefWarning(
 function activatorOptions() {
   return {
     logSecrets: mockLogSecretsForTest(),
-    emitStateEvent: vi.fn<(code: string, message: string, cfg: AurotroneConfig) => void>(),
+    emitStateEvent: vi.fn<(code: string, message: string, cfg: MaxConfig) => void>(),
   };
 }
 
 function installIsolatedStartupFastPathEnv() {
-  const root = autoCleanupTempDirs.make("aurotrone-startup-fast-path-env-");
+  const root = autoCleanupTempDirs.make("max-startup-fast-path-env-");
   const env = captureEnv([
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_OAUTH_DIR",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_OAUTH_DIR",
   ]);
-  process.env.AUROTRONE_HOME = path.join(root, "home");
-  process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-  process.env.AUROTRONE_CONFIG_PATH = path.join(root, "state", "aurotrone.json");
-  process.env.AUROTRONE_OAUTH_DIR = path.join(root, "credentials");
+  process.env.MAX_HOME = path.join(root, "home");
+  process.env.MAX_STATE_DIR = path.join(root, "state");
+  process.env.MAX_CONFIG_PATH = path.join(root, "state", "max.json");
+  process.env.MAX_OAUTH_DIR = path.join(root, "credentials");
   return { cleanup: () => env.restore() };
 }
 
@@ -297,13 +297,13 @@ function installGatewayStartupSecretsRuntimeMock(state: GatewayStartupSecretsRun
       preflightActiveSecretsRuntimeSnapshotRefresh: async ({
         sourceConfig,
       }: {
-        sourceConfig: AurotroneConfig;
+        sourceConfig: MaxConfig;
       }) => await runtimeState.prepareRuntimeSecretsSnapshot({ config: sourceConfig }),
       refreshActiveSecretsRuntimeSnapshotForConfig: async ({
         sourceConfig,
         preflightResult,
       }: {
-        sourceConfig: AurotroneConfig;
+        sourceConfig: MaxConfig;
         preflightResult?: unknown;
       }) => {
         const snapshot =
@@ -341,7 +341,7 @@ function cleanupGatewayStartupSecretsRuntimeMock(): void {
   delete runtimeMockGlobal["__gatewayStartupSecretsRuntimeMock"];
 }
 
-async function activateImportedStartupConfig(config: AurotroneConfig, env?: NodeJS.ProcessEnv) {
+async function activateImportedStartupConfig(config: MaxConfig, env?: NodeJS.ProcessEnv) {
   const { createRuntimeSecretsActivator: createActivator } =
     await import("./server-startup-config.js");
   return await createActivator(activatorOptions())(gatewayTokenConfig(config), {
@@ -529,7 +529,7 @@ it.each(["same source", "secrets changed", "credentials changed", "admission clo
       | undefined;
     const publish = vi.fn();
     let readStarted = false;
-    const agentDir = autoCleanupTempDirs.make("aurotrone-lock-auth-");
+    const agentDir = autoCleanupTempDirs.make("max-lock-auth-");
     let sourceCurrent = false;
     let admissionCurrent = true;
     try {
@@ -618,7 +618,7 @@ it("redacts startup failures without emitting reload events", async () => {
     "auth",
     "cold",
     "PRIVATE_STARTUP_AUTH_REF",
-    "aurotrone secrets audit",
+    "max secrets audit",
   );
   expectEvents(activate);
 });
@@ -630,14 +630,14 @@ it.each(["gateway", "provider"] as const)(
     try {
       await withEnvAsync(
         {
-          AUROTRONE_PROFILE: "r3",
-          AUROTRONE_CONTAINER_HINT: undefined,
-          AUROTRONE_GATEWAY_TOKEN: undefined,
-          AUROTRONE_GATEWAY_PASSWORD: undefined,
+          MAX_PROFILE: "r3",
+          MAX_CONTAINER_HINT: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
+          MAX_GATEWAY_PASSWORD: undefined,
           PRIVATE_MISSING_STARTUP_REF: undefined,
         },
         async () => {
-          const config: AurotroneConfig =
+          const config: MaxConfig =
             ownerKind === "gateway"
               ? {
                   gateway: {
@@ -678,7 +678,7 @@ it.each(["gateway", "provider"] as const)(
             ownerKind === "gateway" ? "ingress-auth" : "openai",
             "cold",
             "PRIVATE_MISSING_STARTUP_REF",
-            `aurotrone --profile r3 secrets ${ownerKind === "gateway" ? "audit" : "reload"}`,
+            `max --profile r3 secrets ${ownerKind === "gateway" ? "audit" : "reload"}`,
           );
           expectEvents(activate);
         },
@@ -690,7 +690,7 @@ it.each(["gateway", "provider"] as const)(
 );
 
 it("publishes one provider outage diagnostic with its affected owner list", async () => {
-  const sourceConfig: AurotroneConfig = {};
+  const sourceConfig: MaxConfig = {};
   const providerFailures = [{ source: "exec" as const, provider: "vault" }];
   const degradedOwners = [
     providerOwner({
@@ -721,7 +721,7 @@ it("publishes one provider outage diagnostic with its affected owner list", asyn
   expect(logSecrets.warn).toHaveBeenCalledWith(
     "[SECRETS_PROVIDER_DEGRADED] exec:vault: secret provider failed. " +
       "Affected owners: stale capability:tts, cold provider:openai. " +
-      "Retry: aurotrone secrets reload.",
+      "Retry: max secrets reload.",
     {
       event: "secrets.provider_degraded",
       source: "exec",
@@ -731,7 +731,7 @@ it("publishes one provider outage diagnostic with its affected owner list", asyn
         { ownerKind: "capability", ownerId: "tts", state: "stale" },
         { ownerKind: "provider", ownerId: "openai", state: "cold" },
       ],
-      retryHint: "aurotrone secrets reload",
+      retryHint: "max secrets reload",
     },
   );
 });
@@ -991,9 +991,9 @@ it("prepares startup again when the preflight source cannot be reused", async ()
 
 it("activates reference-free startup without caller SQL or a runtime import", async () => {
   vi.resetModules();
-  const agentDir = autoCleanupTempDirs.make("aurotrone-startup-fast-path-");
+  const agentDir = autoCleanupTempDirs.make("max-startup-fast-path-");
   const isolatedEnv = installIsolatedStartupFastPathEnv();
-  const startupConfig: AurotroneConfig = { agents: { entries: { default: { agentDir } } } };
+  const startupConfig: MaxConfig = { agents: { entries: { default: { agentDir } } } };
   const mock = mockImportedRuntime();
   let sql: ReturnType<typeof observeHostDataSql> | undefined;
   let closeStateDatabase: (() => Promise<void>) | undefined;
@@ -1006,8 +1006,8 @@ it("activates reference-free startup without caller SQL or a runtime import", as
     const { getRuntimeConfigSnapshotRefreshHandler } =
       await import("../config/runtime-snapshot.js");
     const { writeConfigMachineState } = await import("../state/config-machine-state-write.js");
-    closeStateDatabase = (await import("../state/aurotrone-state-db.js"))
-      .closeAurotroneStateDatabaseAsync;
+    closeStateDatabase = (await import("../state/max-state-db.js"))
+      .closeMaxStateDatabaseAsync;
     writeConfigMachineState("auth.sharedStore", { location: "legacy-main" });
     sql = observeHostDataSql();
     const result = await activateImportedStartupConfig(startupConfig);
@@ -1039,7 +1039,7 @@ it("activates reference-free startup without caller SQL or a runtime import", as
 });
 
 it("grafts live auth stores onto one-shot config-write snapshots", async () => {
-  const agentDir = "/tmp/aurotrone-managed-write-auth-store";
+  const agentDir = "/tmp/max-managed-write-auth-store";
   const store = authStore("live-auth-store-key");
   const credential = store.profiles["openai:default"];
   setRuntimeAuthProfileStoreSnapshot(store, agentDir);
@@ -1074,7 +1074,7 @@ it("grafts live auth stores onto one-shot config-write snapshots", async () => {
 
 it("keeps the full secrets runtime path when auth profile files are present", async () => {
   vi.resetModules();
-  const agentDir = autoCleanupTempDirs.make("aurotrone-startup-auth-store-");
+  const agentDir = autoCleanupTempDirs.make("max-startup-auth-store-");
   const mock = mockImportedRuntime(async ({ config }) => {
     const revisions = await import("../agents/auth-profiles/runtime-snapshots.js");
     return {
@@ -1096,7 +1096,7 @@ it("keeps the full secrets runtime path when auth profile files are present", as
 });
 
 it("uses the activation env when publishing persisted startup auth", async () => {
-  const root = autoCleanupTempDirs.make("aurotrone-startup-activation-env-auth-");
+  const root = autoCleanupTempDirs.make("max-startup-activation-env-auth-");
   const processHome = path.join(root, "process-home");
   const activationHome = path.join(root, "activation-home");
   const activationAgentDir = path.join(activationHome, "configured-agent");
@@ -1106,8 +1106,8 @@ it("uses the activation env when publishing persisted startup auth", async () =>
   await withEnvAsync(
     {
       HOME: processHome,
-      AUROTRONE_STATE_DIR: path.join(processHome, "state"),
-      AUROTRONE_AGENT_DIR: undefined,
+      MAX_STATE_DIR: path.join(processHome, "state"),
+      MAX_AGENT_DIR: undefined,
     },
     async () => {
       writePersistedAuthProfileStoreRaw(authStore("fake-activation-env-key"), activationAgentDir);
@@ -1115,7 +1115,7 @@ it("uses the activation env when publishing persisted startup auth", async () =>
       const activationEnv = {
         ...process.env,
         HOME: activationHome,
-        AUROTRONE_STATE_DIR: path.join(activationHome, "state"),
+        MAX_STATE_DIR: path.join(activationHome, "state"),
       };
 
       try {

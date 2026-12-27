@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
-import type { EnvironmentSummary } from "@aurotrone/gateway-protocol";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import type { EnvironmentSummary } from "@max/gateway-protocol";
+import { createRouter, definePage } from "@max/uirouter";
 import { createComponent } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -164,7 +164,7 @@ it("keeps unknown inventory neutral without hiding offline recovery", async () =
       createComponent(renderSolid, { data, presented: true, loaderPending: false }),
       sidebar,
     ]);
-    const page = mounted.container.querySelector<HTMLElement>("aurotrone-systems-page")!;
+    const page = mounted.container.querySelector<HTMLElement>("max-systems-page")!;
     const skeleton = () => page.querySelector('.systems-fleet[aria-busy="true"]');
     await waitForSolid(() => expect(skeleton()).not.toBeNull());
     expect(page.querySelector(".systems-card:not(.skeleton)")).toBeNull();

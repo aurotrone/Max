@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as bundledHealthChecks from "../flows/bundled-health-checks.js";
 import { CORE_HEALTH_CHECKS } from "../flows/doctor-core-checks.js";
 import { clearHealthChecksForTest, registerHealthCheck } from "../flows/health-check-registry.js";
@@ -14,8 +14,8 @@ import { resolveExistingSqliteFileUri } from "../infra/node-sqlite.js";
 import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import { clearLoadInstalledPluginIndexInstallRecordsCache } from "../plugins/installed-plugin-index-record-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import type { DoctorLintCliOptions } from "./doctor-lint-options.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
@@ -94,12 +94,12 @@ const MEMORY_CHECK_ID = "memory-core/managed-local-embedding-setup";
 const semanticConfig = {
   gateway: { mode: "local" },
   memory: { search: { provider: "local", fallback: "none" } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stdout: MockInstance<typeof process.stdout.write>;
 const outputText = () => stdout.mock.calls.map(([line]) => String(line)).join("");
 const outputReport = () => JSON.parse(String(stdout.mock.calls.at(-1)?.[0]));
-const mockConfig = (config: AurotroneConfig = {}) =>
+const mockConfig = (config: MaxConfig = {}) =>
   mocks.readConfigFileSnapshot.mockResolvedValue(createTestConfigSnapshot(config));
 
 async function expectFailedCheck(
@@ -119,31 +119,31 @@ async function expectFailedCheck(
 const originalIsTTY = process.stdout.isTTY;
 const originalEnv = captureEnv([
   "HOME",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_UPDATE_POST_CORE_CONVERGENCE",
+  "MAX_CONFIG_PATH",
+  "MAX_STATE_DIR",
+  "MAX_UPDATE_POST_CORE_CONVERGENCE",
 ]);
 
-async function seedSemanticState(config: AurotroneConfig, sourceConfig = config) {
-  const rootDir = tempDirs.make("aurotrone-doctor-lint-");
+async function seedSemanticState(config: MaxConfig, sourceConfig = config) {
+  const rootDir = tempDirs.make("max-doctor-lint-");
   const stateDir = path.join(rootDir, "operator-state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   fs.mkdirSync(stateDir, { recursive: true });
   fs.writeFileSync(configPath, `${JSON.stringify(sourceConfig)}\n`);
   const env = {
     ...process.env,
     HOME: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
   };
   await seedInstalledPluginIndex({}, { config, env, stateDir, workspaceDir: rootDir });
-  const databasePath = resolveAurotroneStateSqlitePath(env);
-  await closeAurotroneStateDatabaseByPathAsync(databasePath);
+  const databasePath = resolveMaxStateSqlitePath(env);
+  await closeMaxStateDatabaseByPathAsync(databasePath);
   createDoctorLintSemanticIndex(stateDir);
   Object.assign(process.env, {
     HOME: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
   });
   mocks.readConfigFileSnapshot.mockImplementation(mocks.actualReadConfigFileSnapshot);
   return { stateDir, configPath, env, databasePath };
@@ -249,7 +249,7 @@ describe("runDoctorLintCli", () => {
     expect(output).toContain("cold account:discord:ops");
     expect(output).toContain("Secret egress proxy: Check OpenSSL, then retry the request.");
     expect(output).toContain("channels.discord.accounts.ops.token");
-    expect(output).toContain("aurotrone secrets reload");
+    expect(output).toContain("max secrets reload");
     expect(output).not.toContain("SYNTHETIC_GATEWAY_SECRET");
     expect(output).not.toContain("SYNTHETIC_OWNER_SECRET");
     expect(output).not.toContain("PRIVATE_REF_ID");
@@ -451,7 +451,7 @@ describe("runDoctorLintCli", () => {
       const config = {
         ...semanticConfig,
         agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const sourceConfig = { ...config, legacyPluginState: { directory: "retained-input" } };
       const { env, databasePath, configPath } = await seedSemanticState(config, sourceConfig);
       await recordDeferredPluginMigrations({
@@ -460,13 +460,13 @@ describe("runDoctorLintCli", () => {
           {
             pluginId: "fixture-plugin",
             reason: "The configured plugin is unavailable.",
-            command: "aurotrone doctor --fix",
+            command: "max doctor --fix",
             configPaths: [["legacyPluginState"]],
             validationExcludedPaths: [["legacyPluginState"]],
           },
         ],
       });
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
       clearLoadInstalledPluginIndexInstallRecordsCache();
       const before = snapshotDoctorLintSqliteFamily(databasePath);
       const fork = vi.spyOn(snapshotSource, "forkSqlitePrivateSnapshot");
@@ -478,7 +478,7 @@ describe("runDoctorLintCli", () => {
         }
         return mocks.actualOpenNodeSqliteDatabase(...args);
       });
-      process.env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE = "1";
+      process.env.MAX_UPDATE_POST_CORE_CONVERGENCE = "1";
       const inspectOptionalDiagnostic = vi.fn(async () => [
         {
           checkId: "core/doctor/deferred-inspection",

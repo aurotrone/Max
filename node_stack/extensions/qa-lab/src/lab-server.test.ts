@@ -3,13 +3,13 @@ import { request as httpRequest } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QaLabRunSelection, QaLabRunnerSnapshot } from "../runner-contract.js";
 import {
@@ -43,7 +43,7 @@ vi.mock("./live-transports/cli.js", () => ({
   listLiveTransportQaAdapterFactories: liveTransportMock.listAdapterFactories,
 }));
 
-vi.mock("aurotrone/plugin-sdk/qa-channel", () => ({
+vi.mock("max/plugin-sdk/qa-channel", () => ({
   qaChannelPlugin: {
     config: {
       resolveAccount: qaChannelMock.resolveAccount,
@@ -60,10 +60,10 @@ const captureMock = await vi.hoisted(async () => {
   return createQaLabCaptureMock();
 });
 
-vi.mock("aurotrone/plugin-sdk/proxy-capture", () => ({
+vi.mock("max/plugin-sdk/proxy-capture", () => ({
   acquireDebugProxyCaptureStoreAsync: captureMock.acquire,
   resolveDebugProxySettings: () => ({
-    proxyUrl: process.env.AUROTRONE_DEBUG_PROXY_URL ?? "",
+    proxyUrl: process.env.MAX_DEBUG_PROXY_URL ?? "",
     sessionId: "qa-lab-test",
   }),
 }));
@@ -299,7 +299,7 @@ async function writeEvidenceFixture(
   await writeFile(
     path.join(evidenceDir, "qa-evidence.json"),
     JSON.stringify({
-      kind: "aurotrone.qa.evidence-summary",
+      kind: "max.qa.evidence-summary",
       schemaVersion: 2,
       generatedAt: "2026-06-17T12:00:00.000Z",
       evidenceMode: "full",
@@ -438,7 +438,7 @@ describe("qa-lab server", () => {
         channelDriver: "live",
         evidenceMode: "slim",
         providerMode: "mock-openai",
-        runtimePair: ["aurotrone", "codex"],
+        runtimePair: ["max", "codex"],
         runtimePairLane: "core",
       },
       plan: {
@@ -456,7 +456,7 @@ describe("qa-lab server", () => {
         channelId: "telegram",
         evidenceMode: "slim",
         providerMode: "mock-openai",
-        runtimePair: ["aurotrone", "codex"],
+        runtimePair: ["max", "codex"],
       },
     },
   ])("$name", async (fixture) => {
@@ -756,7 +756,7 @@ describe("qa-lab server", () => {
       profile: "all",
       channelDriver: "qa-channel",
       providerMode: "live-frontier",
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       scenarioIds: ["browser-talk-start-stop"],
     });
 
@@ -1296,7 +1296,7 @@ describe("qa-lab server", () => {
         `  fs.writeFileSync(${JSON.stringify(stoppedPath)}, "terminated", "utf8");`,
         "  process.exit(0);",
         "});",
-        `fs.writeFileSync(${JSON.stringify(markerPath)}, process.env.AUROTRONE_CODEX_DISCOVERY_LIVE || "", "utf8");`,
+        `fs.writeFileSync(${JSON.stringify(markerPath)}, process.env.MAX_CODEX_DISCOVERY_LIVE || "", "utf8");`,
         `sendReceipt(${JSON.stringify(markerPath)}, "started");`,
         "setInterval(() => {}, 1000);",
       ].join("\n"),

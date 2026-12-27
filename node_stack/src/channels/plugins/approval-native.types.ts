@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { ExecApprovalRequest } from "../../infra/exec-approvals-core.js";
 import type { PluginApprovalRequest } from "../../infra/plugin-approvals.js";
@@ -12,7 +12,7 @@ export type ChannelApprovalNativeTarget = {
 };
 
 type ChannelApprovalNativeContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
   request: ExecApprovalRequest | PluginApprovalRequest | SystemAgentApprovalRequest;

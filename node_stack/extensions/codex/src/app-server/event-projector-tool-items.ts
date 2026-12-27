@@ -1,10 +1,10 @@
-import { truncateNativeToolTranscriptText } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { truncateNativeToolTranscriptText } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   inferToolMetaFromArgs,
   projectAgentToolActivity,
   type ToolProgressDetailMode,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   auditNativeToolTerminalStatus,
   itemName,

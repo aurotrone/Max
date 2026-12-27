@@ -16,9 +16,9 @@ import { readClosedTranscriptTurnInDatabase } from "../../config/sessions/sessio
 import type { ContextEngine } from "../../context-engine/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
-import * as workerWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/max-agent-write-admission-state.js";
+import * as workerWriteAdmission from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
@@ -48,7 +48,7 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "aurotrone-context-turn-range-",
+  "max-context-turn-range-",
 );
 
 async function seedTurnSession(
@@ -70,10 +70,10 @@ function createDurableLease() {
   return { commitTurn, lease, warn: vi.fn() };
 }
 
-async function holdWorker(database: ReturnType<typeof openAurotroneAgentDatabase>) {
+async function holdWorker(database: ReturnType<typeof openMaxAgentDatabase>) {
   const admitted = createDeferredCore();
   const release = createDeferredCore();
-  const worker = workerWriteAdmission.runAurotroneAgentWorkerWrite(
+  const worker = workerWriteAdmission.runMaxAgentWorkerWrite(
     { agentId: database.agentId, path: database.path },
     async () => {
       admitted.resolve();
@@ -137,7 +137,7 @@ async function createAcceptedTurnFixture(
     logicalTurnId: "logical-turn",
     role: "user" as const,
   };
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: target.agentId,
     path: admission.storePath,
   });
@@ -240,7 +240,7 @@ describe("accepted context-engine turn finalization", () => {
       expect.objectContaining({
         role: "user",
         content: "Include the correction",
-        __aurotrone: expect.objectContaining({ steerTargetRunId: "running-turn" }),
+        __max: expect.objectContaining({ steerTargetRunId: "running-turn" }),
       }),
       expect.objectContaining({ role: "assistant", content: "Corrected answer" }),
     ]);
@@ -537,9 +537,9 @@ describe("accepted context-engine turn finalization", () => {
       const { worker, release: releaseWorker } = await holdWorker(turn.database);
       const submitted = createDeferredCore();
       let writeStarted = false;
-      const enqueue = workerWriteAdmission.runAurotroneAgentWorkerWrite;
+      const enqueue = workerWriteAdmission.runMaxAgentWorkerWrite;
       const submission = vi
-        .spyOn(workerWriteAdmission, "runAurotroneAgentWorkerWrite")
+        .spyOn(workerWriteAdmission, "runMaxAgentWorkerWrite")
         .mockImplementation(<T>(...args: Parameters<typeof enqueue<T>>) => {
           const [options, run, timing, signal] = args;
           const targetWrite = !("target" in options) && options.path === turn.database.path;

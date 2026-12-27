@@ -4,7 +4,7 @@ import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createCoreGatewayMethodDescriptors } from "../methods/core-method-policy.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
 import { createGatewayPortalService } from "../portals/portal-service.js";
@@ -29,7 +29,7 @@ describe("session Portal RPC policy admission", () => {
   it.each(["operator.write", "operator.sessions.write"])(
     "rejects a locked canonical session through the actual router under %s",
     async (scope) =>
-      withAurotroneTestState({ scenario: "minimal" }, async () => {
+      withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const writer = await ensureCanonicalUserProfileForEmail("portal-writer@example.test");
         const sessionKey = "agent:main:preview";
@@ -77,9 +77,9 @@ describe("session Portal authority through worker dispatch", () => {
   support.setupWorkerEnvironmentServiceSuite();
 
   it("admits its writer, denies an unrelated writer, and fences withdrawn qualification before node I/O", async () => {
-    const environment = captureEnv(["AUROTRONE_STATE_DIR"]);
+    const environment = captureEnv(["MAX_STATE_DIR"]);
     onTestFinished(() => environment.restore());
-    setTestEnvValue("AUROTRONE_STATE_DIR", support.testState.root);
+    setTestEnvValue("MAX_STATE_DIR", support.testState.root);
     const writer = await ensureCanonicalUserProfileForEmail("portal-writer@example.test");
     const unrelated = await ensureCanonicalUserProfileForEmail("portal-unrelated@example.test");
     const identity = {

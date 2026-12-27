@@ -17,17 +17,17 @@ function installedCheckout() {
     .spyOn(liveGatewayDistFence, "resolveLiveManagedGatewayDistFence")
     .mockResolvedValue({ refuse: false });
   onTestFinished(() => fence.mockRestore());
-  const root = tempDirs.make("aurotrone-installed-artifact-preflight-");
+  const root = tempDirs.make("max-installed-artifact-preflight-");
   const { write } = fixtureFiles(root);
   fs.mkdirSync(path.join(root, ".git"));
-  write("package.json", '{"name":"aurotrone","type":"module"}');
+  write("package.json", '{"name":"max","type":"module"}');
   write("tsconfig.json", '{"compilerOptions":{"target":"ESNext","module":"ESNext"}}');
   fs.symlinkSync(path.join(process.cwd(), "scripts"), path.join(root, "scripts"), "junction");
   write("dist/extensions/demo/index.js", "export const current = true;\n");
   const serving = write("dist-runtime/extensions/demo/index.js", "previous serving generation\n");
   const ownerPath = path.join(root, lockFile);
   const env = {
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_IN_PROGRESS: "1",
     BUILD_ALL_CACHE_ROOT: path.join(root, ".artifacts/build-all-cache"),
   };
   const runStep = vi.fn(() => ({ status: 0 }));
@@ -109,7 +109,7 @@ describe("published source updater candidate-build preflight", () => {
       expect(f.owner()).toBe(prepared === undefined ? undefined : record);
       f.expectPreserved();
       expect(
-        fs.readdirSync(f.root).filter((name) => name.startsWith(".aurotrone-runtime-")),
+        fs.readdirSync(f.root).filter((name) => name.startsWith(".max-runtime-")),
       ).toEqual([]);
     },
   );

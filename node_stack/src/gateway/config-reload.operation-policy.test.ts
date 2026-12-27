@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { diffGatewayReloadPaths } from "./config-diff.js";
@@ -88,7 +88,7 @@ describe("Gateway operation policy reload", () => {
     expect(resolveConfigReloadMetadata(path).kind).toBe("hot");
   });
 
-  const policyConfig: AurotroneConfig = { tools: { gatewayPolicy: { allow: ["read"] } } };
+  const policyConfig: MaxConfig = { tools: { gatewayPolicy: { allow: ["read"] } } };
   it.each([
     ["adding policy", { tools: {} }, policyConfig, "tools.gatewayPolicy"],
     [
@@ -118,7 +118,7 @@ describe("Gateway operation policy reload", () => {
     ],
     ["adding tools with policy", {}, policyConfig, "tools.gatewayPolicy"],
     ["removing tools with policy", policyConfig, {}, "tools.gatewayPolicy"],
-  ] satisfies [string, AurotroneConfig, AurotroneConfig, string][])(
+  ] satisfies [string, MaxConfig, MaxConfig, string][])(
     "requires a Gateway restart when %s",
     (_name, previous, next, path) => {
       const changedPaths = diffGatewayReloadPaths(
@@ -186,7 +186,7 @@ describe("Gateway operation policy reload", () => {
       },
       restartReasons: ["gateway.port", "gateway.controlUi.basePath", "mcp.apps.sandboxPort"],
     },
-  ] satisfies { name: string; config: AurotroneConfig; restartReasons: string[] }[])(
+  ] satisfies { name: string; config: MaxConfig; restartReasons: string[] }[])(
     "preserves $name when adding or removing Gateway config",
     ({ config, restartReasons }) => {
       for (const [previous, next] of [

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as waitForProcessTick } from "node:timers/promises";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterAll, afterEach, beforeAll, expect, it, vi, type TestContext } from "vitest";
 import { runWindowsBackgroundPowerShell } from "../../scripts/e2e/parallels/guest-transports.ts";
 import { run as hostCommandRun } from "../../scripts/e2e/parallels/host-command.ts";
@@ -66,7 +66,7 @@ function smokeOptions(
     dependencyTarballs: [],
     registryPackageTarballs: [],
     json: false,
-    packageSpec: "aurotrone@latest",
+    packageSpec: "max@latest",
     platforms: new Set<Platform>([platform]),
     provider: "openai",
     updateTarget: "local-main",
@@ -144,7 +144,7 @@ function processFixture(onTestFinished: TestContext["onTestFinished"], graceful:
       removeDirs();
     });
   });
-  const root = dirs.make("aurotrone-parallels-npm-update-");
+  const root = dirs.make("max-parallels-npm-update-");
   const logPath = path.join(root, "fresh.log");
   const scriptPath = path.join(root, "lane.mjs");
   const readyPath = path.join(root, "ready");
@@ -243,8 +243,8 @@ function extractWindowsBackgroundControlMarkers(decoded: string): {
     return match[0];
   };
   return {
-    done: marker("__AUROTRONE_BACKGROUND_DONE__", false),
-    exitPrefix: marker("__AUROTRONE_BACKGROUND_EXIT__", true),
+    done: marker("__MAX_BACKGROUND_DONE__", false),
+    exitPrefix: marker("__MAX_BACKGROUND_EXIT__", true),
   };
 }
 
@@ -265,9 +265,9 @@ function runPrerequisiteCli(args: string[], env: NodeJS.ProcessEnv = {}) {
       env: {
         ...childEnv,
         ...env,
-        AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_KILL_GRACE_MS: "invalid",
-        AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: "invalid",
-        AUROTRONE_PARALLELS_NPM_UPDATE_TIMEOUT_S: "invalid",
+        MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_KILL_GRACE_MS: "invalid",
+        MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: "invalid",
+        MAX_PARALLELS_NPM_UPDATE_TIMEOUT_S: "invalid",
       },
       timeout: 10_000,
     },
@@ -303,7 +303,7 @@ it.each(["default", "explicit"] as const)(
     expect(result).toMatchObject({
       status: 0,
       stderr: "",
-      stdout: '{"schema":"aurotrone.parallels-prerequisite.v1","status":"ready","reason":null}\n',
+      stdout: '{"schema":"max.parallels-prerequisite.v1","status":"ready","reason":null}\n',
     });
     for (const value of [secret, "CUSTOM_ANTHROPIC_KEY", "anthropic/custom"]) {
       expect(`${result.stdout}${result.stderr}`).not.toContain(value);
@@ -312,7 +312,7 @@ it.each(["default", "explicit"] as const)(
 );
 
 it("blocks missing credentials before smoke-only validation or side effects", () => {
-  const root = tempDirs.make("aurotrone-parallels-prerequisite-");
+  const root = tempDirs.make("max-parallels-prerequisite-");
   const binDir = path.join(root, "bin");
   const marker = path.join(root, "side-effect");
   mkdirSync(binDir);
@@ -341,7 +341,7 @@ it("blocks missing credentials before smoke-only validation or side effects", ()
   expect(result).toMatchObject({
     status: 1,
     stdout:
-      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
+      '{"schema":"max.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
     stderr: "",
   });
   expect(result.stdout).not.toContain("CUSTOM_MISSING_KEY");
@@ -353,27 +353,27 @@ it("accepts one prepared tarball target for update and fresh install", () => {
   expect(
     parseArgs([
       "--target-tarball",
-      "/tmp/aurotrone-candidate.tgz",
+      "/tmp/max-candidate.tgz",
       "--dependency-tarball",
-      "/tmp/aurotrone-ai-candidate.tgz",
+      "/tmp/max-ai-candidate.tgz",
       "--registry-package-tarball",
-      "/tmp/aurotrone-codex-candidate.tgz",
+      "/tmp/max-codex-candidate.tgz",
     ]),
   ).toMatchObject({
-    dependencyTarballs: ["/tmp/aurotrone-ai-candidate.tgz"],
-    registryPackageTarballs: ["/tmp/aurotrone-codex-candidate.tgz"],
-    targetTarball: "/tmp/aurotrone-candidate.tgz",
+    dependencyTarballs: ["/tmp/max-ai-candidate.tgz"],
+    registryPackageTarballs: ["/tmp/max-codex-candidate.tgz"],
+    targetTarball: "/tmp/max-candidate.tgz",
     updateTarget: "",
     freshTargetSpec: undefined,
   });
   expect(() =>
-    parseArgs(["--target-tarball", "/tmp/aurotrone-candidate.tgz", "--update-target", "beta"]),
+    parseArgs(["--target-tarball", "/tmp/max-candidate.tgz", "--update-target", "beta"]),
   ).toThrow("--target-tarball cannot be combined");
-  expect(() => parseArgs(["--dependency-tarball", "/tmp/aurotrone-ai-candidate.tgz"])).toThrow(
+  expect(() => parseArgs(["--dependency-tarball", "/tmp/max-ai-candidate.tgz"])).toThrow(
     "--dependency-tarball requires --target-tarball",
   );
   expect(() =>
-    parseArgs(["--registry-package-tarball", "/tmp/aurotrone-codex-candidate.tgz"]),
+    parseArgs(["--registry-package-tarball", "/tmp/max-codex-candidate.tgz"]),
   ).toThrow("--registry-package-tarball requires --target-tarball");
 });
 
@@ -406,7 +406,7 @@ it("stops the host artifact server when the wrapper fails mid-run", async () => 
 
   class FailingNpmUpdateSmoke extends NpmUpdateSmoke {
     protected override async makeRunTempDir(_prefix: string): Promise<string> {
-      return tempDirs.make("aurotrone-parallels-npm-update-");
+      return tempDirs.make("max-parallels-npm-update-");
     }
 
     protected override async runSteps(): Promise<void> {
@@ -431,12 +431,12 @@ it.runIf(process.platform !== "win32").each([
 ] as const)(
   "keeps the %s candidate registry available through gateway shutdown and the local turn (%s)",
   (platform, buildScript, listenerTool) => {
-    const root = tempDirs.make("aurotrone-parallels-update-registry-");
+    const root = tempDirs.make("max-parallels-update-registry-");
     const logPath = path.join(root, "registry.log");
     const lifecycleLog = path.join(root, "lifecycle.log");
     const gatewayOwner = path.join(root, "gateway-owner");
     const gatewayCommandLine =
-      "node /usr/local/lib/node_modules/aurotrone/aurotrone.mjs gateway run --bind loopback --port 18789 --force";
+      "node /usr/local/lib/node_modules/max/Max.mjs gateway run --bind loopback --port 18789 --force";
     const registry = "http://192.0.2.2:48123";
     const script = buildScript({
       auth: TEST_AUTH,
@@ -444,7 +444,7 @@ it.runIf(process.platform !== "win32").each([
       npmRegistry: registry,
       updateTarget: "2026.7.1-beta.3",
     }).replaceAll(
-      `/tmp/aurotrone-parallels-${platform}-gateway.log`,
+      `/tmp/max-parallels-${platform}-gateway.log`,
       path.join(root, "gateway.log"),
     );
     const result = hostCommandRun(
@@ -453,7 +453,7 @@ it.runIf(process.platform !== "win32").each([
         "-c",
         `
 export HOME='${root}'
-unset AUROTRONE_WORKSPACE_DIR
+unset MAX_WORKSPACE_DIR
 node() { cat >/dev/null; }
 python3() { cat >/dev/null; }
 function /usr/bin/env() { cat >/dev/null; }
@@ -486,7 +486,7 @@ kill() {
 ps() { [ "$1" = '-p' ] && [ "$2" = 4242 ] && [ -f '${gatewayOwner}' ]; }
 sleep() { :; }
 setsid() { :; }
-aurotrone() {
+max() {
   case "$1 \${2-}" in
     "gateway stop")
       if [[ " $* " == *" --help "* ]]; then echo '--force'; return 0; fi
@@ -503,7 +503,7 @@ aurotrone() {
   esac
   printf '%s|%s|%s\\n' "$1" "\${NPM_CONFIG_REGISTRY-}" "\${npm_config_registry-}" >>'${logPath}'
   case "$1" in
-    --version) echo 'Aurotrone 2026.7.1-beta.3' ;;
+    --version) echo 'Max 2026.7.1-beta.3' ;;
   esac
 }
 ${script}`,
@@ -531,7 +531,7 @@ it("restarts POSIX gateways only after an exact current-launch migration refusal
 
   for (const script of [macosUpdateScript(input), linuxUpdateScript(input)]) {
     expect(script).toContain(
-      "Aurotrone plugin migration inputs changed during startup convergence;",
+      "Max plugin migration inputs changed during startup convergence;",
     );
     expect(script).toContain("gateway_launch_log_offset=");
     expect(script).toContain("gateway_pid=$!");
@@ -548,7 +548,7 @@ it("restarts POSIX gateways only after an exact current-launch migration refusal
 it("restarts the Windows gateway only after its current launch exits with the exact refusal", () => {
   const script = windowsUpdateScript(updateInput("2026.7.2-beta.5"));
 
-  expect(script).toContain("Aurotrone plugin migration inputs changed during startup convergence;");
+  expect(script).toContain("Max plugin migration inputs changed during startup convergence;");
   expect(script).toContain("$script:gatewayProcess.HasExited");
   expect(script).toContain("$script:gatewayProcess.WaitForExit()");
   expect(script).toContain("$script:gatewayRestartCount -eq 0");
@@ -556,7 +556,7 @@ it("restarts the Windows gateway only after its current launch exits with the ex
   expect(script).toContain("Select-String -Path $script:gatewayLogPath -SimpleMatch");
   expect(script).toContain("$script:gatewayRestartCount = 1");
   expect(script).not.toContain("$attempt -eq 4");
-  expect(script).not.toContain("Invoke-Aurotrone gateway restart");
+  expect(script).not.toContain("Invoke-Max gateway restart");
 });
 
 it("keeps POSIX provider secrets out of executable command lines", () => {
@@ -581,7 +581,7 @@ it.each(["keyed", "nested"] as const)("accepts %s npm metadata for published tar
   expect(script).toContain("curl -fsSL --connect-timeout 10 --max-time 120 --retry 2");
   expect(script).toContain("timeoutMs: 150_000");
   const version = "2026.5.20-beta.1";
-  const tarball = `https://registry.example/aurotrone-${shape}.tgz`;
+  const tarball = `https://registry.example/max-${shape}.tgz`;
   const metadata =
     shape === "keyed"
       ? { "dist.tarball": tarball, gitHead: "abcdef0123456789" }
@@ -599,7 +599,7 @@ it("guards beta validation against cross-version harness checkouts", () => {
   expect(script).toContain("assertPublishedTargetMatchesHarnessCheckout");
   expect(script).toContain("readHarnessCheckoutVersion");
   expect(script).toContain("openAuroVersionFamily");
-  expect(script).toContain("AUROTRONE_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH");
+  expect(script).toContain("MAX_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH");
   expect(script).toContain("checkout the matching release branch");
 });
 
@@ -620,11 +620,11 @@ it("bounds POSIX guest failure logs", () => {
     .join("\n");
 
   expect(scripts).toContain("print_log_tail()");
-  expect(scripts).toContain("AUROTRONE_PARALLELS_NPM_UPDATE_LOG_TAIL_BYTES");
+  expect(scripts).toContain("MAX_PARALLELS_NPM_UPDATE_LOG_TAIL_BYTES");
   expect(scripts).toContain('print_log_tail "$output_file"');
   expect(scripts).toContain('print_log_tail "$gateway_log" >&2');
   expect(scripts).not.toContain('cat "$output_file"');
-  expect(scripts).not.toContain("cat /tmp/aurotrone-parallels-");
+  expect(scripts).not.toContain("cat /tmp/max-parallels-");
 });
 
 it.each([
@@ -633,9 +633,9 @@ it.each([
 ] as const)("passes POSIX model timeouts (%s, %s)", (linux, macos, linuxSeconds, macosSeconds) => {
   withEnv(
     {
-      AUROTRONE_PARALLELS_LINUX_MODEL_TIMEOUT_S: linux,
-      AUROTRONE_PARALLELS_MACOS_MODEL_TIMEOUT_S: macos,
-      AUROTRONE_PARALLELS_MODEL_TIMEOUT_S: undefined,
+      MAX_PARALLELS_LINUX_MODEL_TIMEOUT_S: linux,
+      MAX_PARALLELS_MACOS_MODEL_TIMEOUT_S: macos,
+      MAX_PARALLELS_MODEL_TIMEOUT_S: undefined,
     },
     () => {
       expect(macosUpdateScript(updateInput())).toContain(`--timeout ${macosSeconds} --json`);
@@ -648,7 +648,7 @@ it.each(["streaming", "oversized timeout"] as const)(
   "runs fresh commands with %s",
   async (mode) => {
     const streaming = mode === "streaming";
-    const logPath = path.join(tempDirs.make("aurotrone-parallels-npm-update-"), "fresh.log");
+    const logPath = path.join(tempDirs.make("max-parallels-npm-update-"), "fresh.log");
     const output: string[] = [];
 
     const code = await spawnLoggedCommand(
@@ -676,18 +676,18 @@ it.each(["streaming", "oversized timeout"] as const)(
 );
 
 it("sets platform-aware fresh lane timeouts", () => {
-  withEnv({ AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: undefined }, () => {
+  withEnv({ MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: undefined }, () => {
     expect(freshLaneTimeoutMs("macos")).toBe(75 * 60 * 1000);
     expect(freshLaneTimeoutMs("linux")).toBe(75 * 60 * 1000);
     expect(freshLaneTimeoutMs("windows")).toBe(90 * 60 * 1000);
   });
 
-  withEnv({ AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: "3" }, () => {
+  withEnv({ MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: "3" }, () => {
     expect(freshLaneTimeoutMs("macos")).toBe(3000);
   });
 
   withEnv(
-    { AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: String(Number.MAX_SAFE_INTEGER) },
+    { MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S: String(Number.MAX_SAFE_INTEGER) },
     () => {
       expect(freshLaneTimeoutMs("linux")).toBe(MAX_TIMER_TIMEOUT_MS);
     },
@@ -755,7 +755,7 @@ it("clears update stream timers when spawning the guest command fails", async ()
   const smoke = withEnv({ OPENAI_API_KEY: "test-key" }, () => new NpmUpdateSmoke(smokeOptions()));
 
   await expect(
-    smoke["runStreamingToJobLog"]("aurotrone-definitely-missing-command", [], 60 * 60 * 1000, {
+    smoke["runStreamingToJobLog"]("max-definitely-missing-command", [], 60 * 60 * 1000, {
       append: () => undefined,
       signal: new AbortController().signal,
     }),
@@ -773,14 +773,14 @@ it("cleans timed-out Windows background work", async () => {
   const commands = f.commands.join("\n---\n");
   const payloads = f.inputs.join("\n---\n");
   expect(commands).toContain("$pidPath");
-  expect(commands).toContain("function Write-AurotroneUtf8File");
+  expect(commands).toContain("function Write-MaxUtf8File");
   expect(commands).toContain("[System.Text.UTF8Encoding]::new($false)");
-  expect(payloads).toContain("Write-AurotroneUtf8File $exitPath '0'");
-  expect(payloads).toContain("Write-AurotroneUtf8File $donePath 'done'");
-  expect(payloads).toContain("Write-AurotroneUtf8File $pidPath ([string]$PID)");
+  expect(payloads).toContain("Write-MaxUtf8File $exitPath '0'");
+  expect(payloads).toContain("Write-MaxUtf8File $donePath 'done'");
+  expect(payloads).toContain("Write-MaxUtf8File $pidPath ([string]$PID)");
   expect(commands).toContain('cmd.exe /d /s /c start "" /b powershell.exe');
   expect(commands).toContain("icacls.exe $runDir /inheritance:r");
-  expect(commands).toContain("Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)");
+  expect(commands).toContain("Stop-MaxBackgroundProcessTree ([int]$backgroundPid)");
   expect(commands).toContain('Get-CimInstance Win32_Process -Filter "ParentProcessId=$ProcessId"');
   expect(commands).toContain(
     "Remove-Item -Path $scriptPath, $logPath, $donePath, $exitPath, $pidPath",
@@ -837,7 +837,7 @@ it.each([60_000, 100_000])(
         return commandResult("started\n");
       },
       poll: (command) => {
-        if (command.includes("__AUROTRONE_BACKGROUND_DONE__")) {
+        if (command.includes("__MAX_BACKGROUND_DONE__")) {
           now += 20_000;
           const markers = extractWindowsBackgroundControlMarkers(command);
           return commandResult(`${markers.exitPrefix}0\n${markers.done}\n`);
@@ -854,7 +854,7 @@ it.each([60_000, 100_000])(
       if (setupMs === 60_000) {
         await expect(result).resolves.toBeUndefined();
         expect(launches).toBe(1);
-        expect(f.commands.join("\n")).not.toContain("Stop-AurotroneBackgroundProcessTree");
+        expect(f.commands.join("\n")).not.toContain("Stop-MaxBackgroundProcessTree");
       } else {
         await expect(result).rejects.toThrow(
           "setup left insufficient time for the command deadline",
@@ -877,7 +877,7 @@ it("drains a completed Windows job when setup exhausts the active budget", async
       now += 2;
     },
     poll: (command) => {
-      if (command.includes("__AUROTRONE_BACKGROUND_DONE__")) {
+      if (command.includes("__MAX_BACKGROUND_DONE__")) {
         logProbes++;
         const markers = extractWindowsBackgroundControlMarkers(command);
         return commandResult([`${markers.exitPrefix}0`, markers.done, ""].join("\n"));
@@ -907,7 +907,7 @@ it("does not treat Windows background log text as completion control", async () 
   ).rejects.toThrow("windows background marker smuggle timed out");
 
   expect(f.commands.join("\n")).toContain(
-    "Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)",
+    "Stop-MaxBackgroundProcessTree ([int]$backgroundPid)",
   );
 });
 
@@ -941,7 +941,7 @@ it("drains completed Windows background logs before cleanup", async () => {
 
   expect(pollCount).toBe(1);
   expect(output.join("")).toContain("first chunk");
-  expect(f.commands.join("\n")).not.toContain("Stop-AurotroneBackgroundProcessTree");
+  expect(f.commands.join("\n")).not.toContain("Stop-MaxBackgroundProcessTree");
   expect(f.commands.join("\n")).toContain(
     "Remove-Item -Path $scriptPath, $logPath, $donePath, $exitPath, $pidPath",
   );
@@ -967,11 +967,11 @@ it("scrubs future plugin entries before invoking old same-guest updaters", () =>
   expect(windowsScript).toContain(
     "Remove-Item $nodeScriptPath -Force -ErrorAction SilentlyContinue",
   );
-  expect(windowsScript).toContain("Remove-FuturePluginEntries\nStop-AurotroneGatewayProcesses");
-  expect(script).toContain("scrub_future_plugin_entries\nstop_aurotrone_gateway_processes");
-  expect(macosScript).toContain('AUROTRONE_BIN="$(resolve_required_command aurotrone)"');
+  expect(windowsScript).toContain("Remove-FuturePluginEntries\nStop-MaxGatewayProcesses");
+  expect(script).toContain("scrub_future_plugin_entries\nstop_max_gateway_processes");
+  expect(macosScript).toContain('MAX_BIN="$(resolve_required_command max)"');
   expect(macosScript).toContain("/usr/local/bin:/usr/local/sbin");
-  expect(macosScript).not.toContain("/opt/homebrew/bin/aurotrone");
+  expect(macosScript).not.toContain("/opt/homebrew/bin/max");
 });
 
 it("preserves bundled plugin inventory during updates while isolating POSIX gateway stops", () => {
@@ -985,15 +985,15 @@ it("preserves bundled plugin inventory during updates while isolating POSIX gate
 
   expect(updateLines).not.toContain(undefined);
   for (const updateLine of updateLines) {
-    expect(updateLine).not.toContain("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
+    expect(updateLine).not.toContain("MAX_DISABLE_BUNDLED_PLUGINS");
   }
   expect(windowsScript).toContain(
-    "Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1'",
+    "Invoke-WithScopedEnv @{ MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1'",
   );
-  expect(windowsScript).not.toContain("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
-  expect(macosScript).toContain('AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 "$AUROTRONE_BIN" gateway stop');
+  expect(windowsScript).not.toContain("MAX_DISABLE_BUNDLED_PLUGINS");
+  expect(macosScript).toContain('MAX_DISABLE_BUNDLED_PLUGINS=1 "$MAX_BIN" gateway stop');
   expect(linuxScript).toContain(
-    "AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway stop",
+    "MAX_DISABLE_BUNDLED_PLUGINS=1 MAX_ALLOW_ROOT=1 max gateway stop",
   );
 });
 
@@ -1015,13 +1015,13 @@ it("generates a .NET-safe Windows stale import regex in the update-failure guard
   }
   expect(staleImportLine).toContain("$updateText -match 'ERR_MODULE_NOT_FOUND'");
   expect(staleImportLine).toContain(`$updateText -match '${staleImportPattern}'`);
-  expect(staleImportPattern).not.toContain("node_modules\\aurotrone\\dist\\");
+  expect(staleImportPattern).not.toContain("node_modules\\max\\dist\\");
   expect(staleImportPattern.match(/\\\\/g)).toHaveLength(4);
   const generatedRegex = new RegExp(staleImportPattern);
   for (const extension of ["js", "mjs"]) {
-    const representativeUpdateFailure = String.raw`Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\runner\AppData\Roaming\npm\node_modules\aurotrone\dist\main-a1_B2.${extension}' imported from C:\Users\runner\AppData\Roaming\npm\node_modules\aurotrone\dist\cli.js`;
+    const representativeUpdateFailure = String.raw`Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\runner\AppData\Roaming\npm\node_modules\max\dist\main-a1_B2.${extension}' imported from C:\Users\runner\AppData\Roaming\npm\node_modules\max\dist\cli.js`;
     expect(generatedRegex.test(representativeUpdateFailure)).toBe(true);
-    expect(generatedRegex.test(String.raw`node_modules\aurotrone\dist\main.${extension}`)).toBe(
+    expect(generatedRegex.test(String.raw`node_modules\max\dist\main.${extension}`)).toBe(
       false,
     );
   }

@@ -1,6 +1,6 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { makeAgentAssistantMessage as makeAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
@@ -12,7 +12,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 function runUsage(
@@ -69,7 +69,7 @@ describe("runEmbeddedAgent usage reporting", () => {
     });
   });
 
-  it("reports the resolved model provider when Aurotrone marks the assistant message as the native runtime", async () => {
+  it("reports the resolved model provider when Max marks the assistant message as the native runtime", async () => {
     mockedResolveModelAsync.mockResolvedValueOnce({
       logicalRef: { provider: "openrouter", model: "openai/gpt-5.4" },
       model: {
@@ -83,8 +83,8 @@ describe("runEmbeddedAgent usage reporting", () => {
       modelRegistry: {},
     });
     const assistant = makeAssistantMessage({
-      provider: "aurotrone",
-      model: "aurotrone",
+      provider: "max",
+      model: "max",
       content: [{ type: "text", text: "Response 1" }],
       usage: { input: 100, output: 50, total: 150 } as unknown as AssistantMessage["usage"],
     });

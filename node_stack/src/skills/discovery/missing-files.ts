@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isPathInside, safeRealpathSync, safeStatSync } from "@aurotrone/fs-safe/path";
+import { isPathInside, safeRealpathSync, safeStatSync } from "@max/fs-safe/path";
 import { findMarkdownFileReferences } from "../../../packages/markdown-core/src/file-references.js";
 import { describeRootFileOpenFailure, openRootFileSync } from "../../infra/boundary-file-read.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { findGitRoot } from "../../infra/git-root.js";
-import { resolveAurotronePackageRootsSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootsSync } from "../../infra/max-root.js";
 import type { Skill } from "../loading/skill-contract.js";
 
 export type MissingSkillFile = { skill: string; file: string; line: number; target: string };
@@ -82,7 +82,7 @@ export function findMissingSkillFiles(
   const skillDirs = new Map(catalog.map(({ skill, dir }) => [skill.name, dir]));
   const projectRoots = new Set([
     ...projectDirs.map((dir) => resolvePathViaExistingAncestorSync(path.resolve(dir))),
-    ...resolveAurotronePackageRootsSync({
+    ...resolveMaxPackageRootsSync({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: projectDirs[0],
@@ -117,7 +117,7 @@ export function findMissingSkillFiles(
     }
     const roots = new Set([
       ...projectRoots,
-      ...resolveAurotronePackageRootsSync({ cwd: path.dirname(dir) }).map(
+      ...resolveMaxPackageRootsSync({ cwd: path.dirname(dir) }).map(
         resolvePathViaExistingAncestorSync,
       ),
     ]);

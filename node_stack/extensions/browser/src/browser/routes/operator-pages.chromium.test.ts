@@ -11,7 +11,7 @@ const operatorRequester = {
   operatorUi: true as const,
 };
 
-describe.runIf(process.env.AUROTRONE_BROWSER_OPERATOR_PAGES_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_OPERATOR_PAGES_E2E === "1")(
   "Chrome settings pages are operator-only",
   () => {
     it("lets the Control UI operator open and use them while agent calls stay blocked", async () => {

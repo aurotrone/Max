@@ -1,10 +1,10 @@
 import { EventEmitter, once } from "node:events";
 import { PassThrough, Writable } from "node:stream";
-import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createBoundedLineFramer } from "aurotrone/plugin-sdk/process-runtime";
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createBoundedLineFramer } from "max/plugin-sdk/process-runtime";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCodexWorkerAppServerCommand } from "../node-app-server-command.js";
 import { applyCodexAppServerAuthProfile } from "./auth-bridge.js";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";
@@ -166,7 +166,7 @@ export function createCodexWorkerClientFactory(params: {
         return;
       }
       const message: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(frame));
-      if (isRecord(message) && message.method === "aurotrone/process/exited") {
+      if (isRecord(message) && message.method === "max/process/exited") {
         const value = message.params;
         if (
           !isRecord(value) ||
@@ -213,7 +213,7 @@ export function createCodexWorkerClientFactory(params: {
             status = "failed";
           }
           assertCurrent();
-          await client.request("aurotrone/resources/settle", { status }, { signal, assertCurrent });
+          await client.request("max/resources/settle", { status }, { signal, assertCurrent });
         })().catch(() => finish(true));
       }
       return client;

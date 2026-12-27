@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const filesystemBlock = useWorkspaceFilesystemBlock();
 
 async function workspaceFixture(files: Record<string, string> = {}) {
-  const root = tempDirs.make("aurotrone-sandbox-workspace-");
+  const root = tempDirs.make("max-sandbox-workspace-");
   const seed = path.join(root, "seed");
   const sandbox = path.join(root, "sandbox");
   await fs.mkdir(seed);
@@ -64,7 +64,7 @@ describe("ensureSandboxWorkspace", () => {
         [DEFAULT_AGENTS_FILENAME]: "seeded-agents",
       });
       await fs.mkdir(sandbox);
-      await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
         const owner = acquireSandboxGatewayOwner(root);
         const { assertCurrent: assertHost, stateOwnerPath } = await captureSandboxStateOwner();
         const guard = { assertHost, stateOwnerPath };

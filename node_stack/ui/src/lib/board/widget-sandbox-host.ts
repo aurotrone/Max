@@ -174,11 +174,11 @@ export class BoardWidgetSandboxHost {
     if (!this.documentHost.ready) {
       return;
     }
-    if (event.data?.type === "aurotrone:widget-prompt-offer") {
+    if (event.data?.type === "max:widget-prompt-offer") {
       event.ports[0]?.close();
       return;
     }
-    if (event.data?.type === "aurotrone:widget-bridge-port-offer") {
+    if (event.data?.type === "max:widget-bridge-port-offer") {
       const port = event.ports[0];
       if (this.options.bridgeEnabled === false || !port || this.bridgePort) {
         port?.close();
@@ -192,7 +192,7 @@ export class BoardWidgetSandboxHost {
       this.postHostInit();
       return;
     }
-    if (event.data?.type === "aurotrone:widget-bridge-ready") {
+    if (event.data?.type === "max:widget-bridge-ready") {
       this.postHostInit();
     }
   }
@@ -204,7 +204,7 @@ export class BoardWidgetSandboxHost {
     if (
       data &&
       typeof data === "object" &&
-      Reflect.get(data, "type") === "aurotrone:widget-host-init-ack" &&
+      Reflect.get(data, "type") === "max:widget-host-init-ack" &&
       typeof Reflect.get(data, "ticket") === "string"
     ) {
       const ticket = Reflect.get(data, "ticket") as string;
@@ -349,7 +349,7 @@ export class BoardWidgetSandboxHost {
     const controlUiBaseUrl = this.options.controlUiBaseUrl?.trim();
     this.bridgePort.postMessage(
       {
-        type: "aurotrone:widget-host-init",
+        type: "max:widget-host-init",
         ticket,
         ...(controlUiBaseUrl ? { controlUiBaseUrl } : {}),
       },
@@ -427,7 +427,7 @@ export class BoardWidgetSandboxHost {
 
   private postResponse(id: string, ok: boolean, result?: unknown, error?: string): void {
     this.bridgePort?.postMessage({
-      type: "aurotrone:widget-bridge-response",
+      type: "max:widget-bridge-response",
       id,
       ok,
       ...(ok ? { result } : { error: error ?? "widget host request failed" }),

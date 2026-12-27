@@ -12,7 +12,7 @@ export type DesktopObserveRequester = {
   operatorName?: string;
   signal?: AbortSignal;
   remoteIngressPrincipal?: RemoteIngressPrincipalSnapshot;
-  aurotroneIdPeerKey?: string;
+  maxIdPeerKey?: string;
   isCurrent: () => boolean;
 };
 
@@ -32,7 +32,7 @@ export function resolveDesktopObserveRequester(options: {
       undefined,
     signal: client.connectionSignal,
     remoteIngressPrincipal: client.internal?.remoteIngressPrincipal,
-    aurotroneIdPeerKey: client.internal?.aurotroneIdPeerKey,
+    maxIdPeerKey: client.internal?.maxIdPeerKey,
     isCurrent: () =>
       client.invalidated !== true &&
       !client.connectionSignal?.aborted &&
@@ -51,10 +51,10 @@ export function hasCurrentDesktopObserveRequester(
     return true;
   }
   const transport = readGatewayIngressTransport(req);
-  const peerKey = transport?.kind === "aurotrone-id-tunnel" ? transport.peerKey : undefined;
+  const peerKey = transport?.kind === "max-id-tunnel" ? transport.peerKey : undefined;
   const ingress = getRemoteControlUiIngressContext(req);
   return (
-    requester?.aurotroneIdPeerKey === peerKey &&
+    requester?.maxIdPeerKey === peerKey &&
     hasCurrentRemoteControlUiIngress(ingress) &&
     (!ingress ||
       requester?.remoteIngressPrincipal?.assertCurrent === ingress.resolvePrincipal().assertCurrent)

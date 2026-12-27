@@ -54,14 +54,14 @@ export async function openFixtureReceiptChannel(): Promise<FixtureReceiptChannel
   const tempRoot = os.tmpdir();
   const socketRoot =
     Buffer.byteLength(path.join(tempRoot, "oc-r-XXXXXX", "s")) > 100 ? "/tmp" : tempRoot;
-  // aurotrone-temp-dir: allow /tmp fallback for nested suites' deep TMPDIRs;
+  // max-temp-dir: allow /tmp fallback for nested suites' deep TMPDIRs;
 
   const directory =
     process.platform === "win32" ? undefined : await fs.mkdtemp(path.join(socketRoot, "oc-r-"));
   const endpoint = directory
     ? path.join(directory, "s")
-    : `\\\\.\\pipe\\aurotrone-fixture-receipts-${process.pid}-${randomUUID()}`;
-  const broadcastName = `aurotrone-fixture-receipts:${randomUUID()}`;
+    : `\\\\.\\pipe\\max-fixture-receipts-${process.pid}-${randomUUID()}`;
+  const broadcastName = `max-fixture-receipts:${randomUUID()}`;
   let broadcast: BroadcastChannel | undefined;
   const receipts = new Map<string, string[]>();
   const waiters = new Set<Waiter>();

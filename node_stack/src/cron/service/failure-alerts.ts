@@ -4,8 +4,8 @@ import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
   normalizeOptionalThreadValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveUserTimezone } from "../../agents/date-time.js";
 import type { FailoverReason } from "../../agents/failover/signal.js";
 import { AUTH_INVALID_TOKEN_USER_TEXT } from "../../agents/failover/user-copy.js";
@@ -67,7 +67,7 @@ import type { CronJobPolicyContext, DeferredCronNotifications } from "./state.js
 const DEFAULT_FAILURE_ALERT_AFTER = 1;
 const DEFAULT_FAILURE_ALERT_COOLDOWN_MS = 60 * 60_000;
 const REJECTED_API_KEY_HINT =
-  "Check or replace the provider’s API key under Models in the Aurotrone app.";
+  "Check or replace the provider’s API key under Models in the Max app.";
 const ONE_TIME_RUN_ENDED = "This one-time run has ended.";
 const SAME_FAILURE_REMINDER_MS = 24 * 60 * 60_000;
 const REPAIR_SIGNATURE = "owner-repair";
@@ -481,7 +481,7 @@ function resolveFailureAlertAuthRecovery(
     accountHint:
       recovery.kind === "no-usable-account"
         ? [
-            "Check or add a provider account under Models in the Aurotrone app.",
+            "Check or add a provider account under Models in the Max app.",
             ...(job.schedule.kind !== "at" &&
             isJobEnabled(job) &&
             job.state.nextRunAtMs !== undefined
@@ -521,8 +521,8 @@ function deliveryOutcomeLine(state: CronJob["state"], delivery?: CronDeliveryTra
     case "unknown":
       return [
         channel
-          ? `Aurotrone couldn't confirm whether a message reached ${channel}.`
-          : "Aurotrone couldn't confirm whether a message was delivered.",
+          ? `Max couldn't confirm whether a message reached ${channel}.`
+          : "Max couldn't confirm whether a message was delivered.",
       ];
     default:
       return [];
@@ -587,7 +587,7 @@ function buildFailureAlertPayload(params: {
             "Cause: the local model provider is unreachable.",
             "Start the provider or check its configured endpoint in automation history.",
             isJobEnabled(params.job) && params.job.state.nextRunAtMs !== undefined
-              ? "Aurotrone will check again on a later scheduled run."
+              ? "Max will check again on a later scheduled run."
               : "After restoring the provider, use Run Now or reschedule this automation.",
           ]
         : refusal
@@ -631,9 +631,9 @@ function buildFailureAlertPayload(params: {
           providerLoginRecovery?.hint ??
             (params.route.mode === "webhook"
               ? AUTH_INVALID_TOKEN_USER_TEXT
-              : "Check the provider account under Models in the Aurotrone app."),
+              : "Check the provider account under Models in the Max app."),
           ...(isJobEnabled(params.job) && params.job.state.nextRunAtMs !== undefined
-            ? ["Aurotrone will check again on a later scheduled run."]
+            ? ["Max will check again on a later scheduled run."]
             : []),
         ].join("\n")
       : undefined);
@@ -1166,7 +1166,7 @@ export function finalizeCronFailureNotifications(
     const headline =
       route.mode === "webhook"
         ? `Automation "${jobName}" delivery failed`
-        : `Automation “${jobName}” finished, but Aurotrone couldn’t deliver the result.`;
+        : `Automation “${jobName}” finished, but Max couldn’t deliver the result.`;
     const payload: ReplyPayload = {
       text: [headline, ...detailLines].join("\n"),
     };

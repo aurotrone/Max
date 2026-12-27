@@ -1,4 +1,4 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
 import type { CronListParams } from "../../../../packages/gateway-protocol/src/schema/cron.types.ts";
 import {
   readCanonicalCronListPage,

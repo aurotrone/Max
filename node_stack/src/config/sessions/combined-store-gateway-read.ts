@@ -1,5 +1,5 @@
 import nodePath from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { pMapKeyed } from "p-map";
 import { resolveSessionParentSessionKey } from "../../channels/plugins/session-conversation.js";
 import { resolveStoredSessionKeyForAgentStore } from "../../gateway/session-store-key.js";
@@ -9,11 +9,11 @@ import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-ke
 import { readWithSessionStoreTopology } from "../../sessions/session-row-changes.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { captureRuntimeConfig } from "../runtime-source-projection.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   applyGatewaySessionStoreAdmission,
   listMemorySessionStoreTargets,
@@ -49,7 +49,7 @@ type CombinedReadOptions = Omit<GatewaySessionStoreOptions, "loadEntries" | "onS
 };
 
 export async function loadCombinedSessionStoreForGatewayCoreAsync(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   opts: CombinedReadOptions = {},
 ): Promise<GatewayCombinedSessionStore> {
   const config = captureRuntimeConfig(cfg);
@@ -60,10 +60,10 @@ export async function loadCombinedSessionStoreForGatewayCoreAsync(
   const env = cloneEnvWithPlatformSemantics(
     opts.discovery?.env ??
       (selected
-        ? { ...process.env, AUROTRONE_STATE_DIR: nodePath.resolve(selected.path, "../../../..") }
+        ? { ...process.env, MAX_STATE_DIR: nodePath.resolve(selected.path, "../../../..") }
         : process.env),
   );
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const options = { ...opts, ...(opts.discovery && { discovery: { ...opts.discovery, env } }) };
   const read = async () => {
     const inventory = prepareSessionStoreTargetInventory(
@@ -85,7 +85,7 @@ export async function loadCombinedSessionStoreForGatewayCoreAsync(
 }
 
 async function prepareCombinedSessionStoreLineage(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prepared: PreparedCombinedSessionStore,
   readEntries: (target: SessionStoreTarget) => SessionEntrySummary[],
   discovery?: GatewaySessionStoreDiscovery,
@@ -144,7 +144,7 @@ async function prepareCombinedSessionStoreLineage(
       if (
         !owners.has(owner) &&
         !readAgentDatabaseReadAdmissionRefusal(owner, { env: discovery?.env }) &&
-        !excluded(resolveAurotroneAgentSqlitePath({ agentId: owner, env: discovery?.env }), owner)
+        !excluded(resolveMaxAgentSqlitePath({ agentId: owner, env: discovery?.env }), owner)
       ) {
         const storedKey = resolveStoredSessionKeyForAgentStore({
           cfg,
@@ -179,7 +179,7 @@ async function prepareCombinedSessionStoreLineage(
 }
 
 export async function prepareCombinedSessionStoreForGatewayAsync(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: CombinedReadOptions,
   scopeAgentIds?: readonly string[],
 ): Promise<CombinedSessionStoreTopologyResult> {
@@ -265,7 +265,7 @@ async function loadCombinedSessionStore(
 ): Promise<GatewayCombinedSessionStore> {
   const { config, env } = inventory;
   const { prepared } = await readCombinedSessionStoreTopology(inventory, options);
-  const transferEnv = { ...env, AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR };
+  const transferEnv = { ...env, MAX_STATE_DIR: env.MAX_STATE_DIR };
   return withSessionHistoryWorkerDatabases(
     prepared.reads.map(({ storeTarget }) => ({
       agentId: storeTarget.agentId,

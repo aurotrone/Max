@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveProviderRefOwnership } from "../../plugins/providers.js";
 import { isCliRuntimeAliasForProvider } from "../model-runtime-aliases.js";
 import { resolveAgentHarnessAvailabilityDecision } from "./availability.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-aurotrone-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-max-metadata.js";
 import { MissingAgentHarnessError } from "./errors.js";
 import type { AgentHarnessPolicy } from "./policy.js";
 import { listRegisteredAgentHarnesses, resolveAgentHarnessOwnerPluginId } from "./registry.js";
@@ -20,7 +20,7 @@ export type AgentHarnessSelectionParams = {
   provider: string;
   modelId?: string;
   modelProvider?: AgentHarnessSupportContext["modelProvider"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   agentHarnessId?: string;
@@ -48,14 +48,14 @@ export type AgentHarnessSelectionDecision = {
   policy: AgentHarnessPolicy;
   selectedHarnessId: string;
   selectedReason:
-    | "forced_aurotrone"
+    | "forced_max"
     | "forced_plugin"
-    | "implicit_plugin_unavailable_aurotrone"
-    | "implicit_plugin_unsupported_aurotrone"
-    | "plugin_declared_fallback_aurotrone"
-    | "cli_runtime_passthrough_aurotrone"
+    | "implicit_plugin_unavailable_max"
+    | "implicit_plugin_unsupported_max"
+    | "plugin_declared_fallback_max"
+    | "cli_runtime_passthrough_max"
     | "auto_plugin"
-    | "auto_aurotrone";
+    | "auto_max";
   candidates: AgentHarnessSelectionCandidate[];
 } & (
   | { builtIn: true; harness?: never; ownerPluginId?: never }
@@ -96,22 +96,22 @@ export function resolveAgentHarnessSelectionDecision(
       candidates: listHarnessCandidates(pluginHarnesses),
     });
   const runtime = policy.runtime;
-  if (runtime === "aurotrone") {
+  if (runtime === "max") {
     const selectedReason =
       availability.kind === "implicit-unavailable"
-        ? "implicit_plugin_unavailable_aurotrone"
+        ? "implicit_plugin_unavailable_max"
         : availability.kind === "implicit-unsupported"
-          ? "implicit_plugin_unsupported_aurotrone"
+          ? "implicit_plugin_unsupported_max"
           : availability.kind === "declared-fallback"
-            ? "plugin_declared_fallback_aurotrone"
-            : "forced_aurotrone";
+            ? "plugin_declared_fallback_max"
+            : "forced_max";
     return finishSelection(selectedReason);
   }
   if (runtime !== "auto") {
     const forced = pluginHarnesses.find((entry) => entry.id === runtime);
     if (forced) {
       const support = availability.support;
-      if (!support || support.supported || support.fallbackRuntime === "aurotrone") {
+      if (!support || support.supported || support.fallbackRuntime === "max") {
         if (support && !support.supported) {
           log.info(
             `agent harness selected requested=${runtime} selected=${forced.id} reason=private_qa_forced_runtime`,
@@ -138,9 +138,9 @@ export function resolveAgentHarnessSelectionDecision(
     ) {
       throw new MissingAgentHarnessError(runtime);
     }
-    return finishSelection("cli_runtime_passthrough_aurotrone", undefined, {
+    return finishSelection("cli_runtime_passthrough_max", undefined, {
       ...policy,
-      runtime: "aurotrone",
+      runtime: "max",
     });
   }
 
@@ -160,7 +160,7 @@ export function resolveAgentHarnessSelectionDecision(
   return buildAgentHarnessSelectionDecision({
     harness: selected,
     policy,
-    selectedReason: selected ? "auto_plugin" : "auto_aurotrone",
+    selectedReason: selected ? "auto_plugin" : "auto_max",
     candidates: candidates.map(({ harness, support }) => ({
       id: harness.id,
       label: harness.label,

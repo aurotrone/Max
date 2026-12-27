@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { GATEWAY_CLIENT_IDS } from "../../packages/gateway-protocol/src/client-info.js";
@@ -14,11 +14,11 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SystemPresence } from "../infra/system-presence.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createPresenceRecipientProjection } from "./presence-projection.js";
 import { createGatewayBroadcaster } from "./server-broadcast.js";
 import { makeClient as makePresenceClient } from "./server-broadcast.test-helpers.js";
@@ -91,7 +91,7 @@ async function seedSession(
   return scope;
 }
 
-async function createProjectedConnection(getConfig: () => AurotroneConfig) {
+async function createProjectedConnection(getConfig: () => MaxConfig) {
   const cfg = getConfig();
   const connection = createGatewayConnectionState({
     scheduler: createTestGatewayScheduler(),
@@ -116,7 +116,7 @@ function steeringMessage(prefix = "Model prefix") {
     display: false,
     content: `${prefix}\n\nUse the smaller patch.`,
     provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-    __aurotrone: {
+    __max: {
       pluginSteering: {
         pluginId: "reviewer",
         pluginName: "Reviewer",
@@ -155,7 +155,7 @@ const steeringNotice = (display = false) =>
       message: expect.objectContaining({
         ...(display ? { display: true } : {}),
         content: [{ type: "text", text: "Use the smaller patch." }],
-        __aurotrone: expect.objectContaining({
+        __max: expect.objectContaining({
           pluginSteering: expect.objectContaining({ pluginId: "reviewer", pluginName: "Reviewer" }),
         }),
       }),
@@ -164,8 +164,8 @@ const steeringNotice = (display = false) =>
 
 describe("broadcast serialization failures", () => {
   it("shares live plugin notices with native UI but not equally authorized TUI recipients in either order", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const cfg: AurotroneConfig = {};
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      const cfg: MaxConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const scope = await seedSession("agent:main:steering", { sessionId: "steering" });
       const message = steeringMessage();
@@ -209,8 +209,8 @@ describe("broadcast serialization failures", () => {
   });
 
   it("withholds live plugin guidance when Control UI session access is revoked after transcript preparation", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: AurotroneConfig = {};
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: MaxConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const owner = ensureProfileForEmail("steering-owner@example.test");
       const viewer = ensureProfileForEmail("steering-viewer@example.test");
@@ -276,8 +276,8 @@ describe("broadcast serialization failures", () => {
   });
 
   it("checks real sharing authority for opted-in stdout before and after revocation", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: AurotroneConfig = {};
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: MaxConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const owner = ensureProfileForEmail("stdout-owner@example.test");
       const viewer = ensureProfileForEmail("stdout-viewer@example.test");
@@ -616,8 +616,8 @@ describe("broadcast serialization failures", () => {
 
 describe("presence recipient projection", () => {
   it("preserves scoped sentinels, recipient ordering, and current visibility without changing the source", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      let cfg: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      let cfg: MaxConfig = { agents: { entries: { main: {}, work: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const sharedKey = "agent:main:shared";
       const incognitoKey = "agent:main:dashboard:incognito-presence";
@@ -722,8 +722,8 @@ describe("presence recipient projection", () => {
   });
 
   it("keeps solo and system authority without treating pending identity or missing read scope as solo", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      let policy: AurotroneConfig = {};
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      let policy: MaxConfig = {};
       setRuntimeConfigSnapshot(policy);
       const key = "agent:main:private";
       await seedSession(key, {
@@ -769,7 +769,7 @@ describe("presence recipient projection", () => {
       }
       pending.connect.scopes = ["operator.admin"];
       expect(project(pending)).toEqual(presence);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           roles: {
             default: "denied",

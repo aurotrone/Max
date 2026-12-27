@@ -1,8 +1,8 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as keyedAsyncQueue from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as keyedAsyncQueue from "max/plugin-sdk/keyed-async-queue";
+import type { MsgContext } from "max/plugin-sdk/reply-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   flushChannelPostMediaGroup,
@@ -65,7 +65,7 @@ function mediaContext(
       photo: [createTelegramPhotoForTest(fileId)],
       ...message,
     },
-    me: { username: "aurotrone_bot" },
+    me: { username: "max_bot" },
     getFile: async () => ({ file_path: filePath }),
   };
 }
@@ -192,7 +192,7 @@ describe("telegram inbound media", () => {
       await handler({
         update: { update_id: testCase.updateId, message: testCase.message },
         message: testCase.message,
-        me: { username: "aurotrone_bot" },
+        me: { username: "max_bot" },
         getFile: async () => ({ file_path: "unused" }),
       });
 
@@ -212,7 +212,7 @@ describe("telegram media groups", () => {
   it(
     "preserves captions and a later mention from every message in a forum album",
     async () => {
-      const laterCaption = "@aurotrone_bot second album details";
+      const laterCaption = "@max_bot second album details";
       const entityType = "mention";
       const restoreConfig = configureForum(true);
       const { handler, replySpy } = await createBotHandlerWithOptions({});
@@ -392,7 +392,7 @@ describe("telegram media groups", () => {
                 chat: { id: -10042, type: "supergroup", is_forum: true },
                 message_thread_id: threadId,
                 is_topic_message: true,
-                caption: `@aurotrone_bot Topic ${index === 0 ? "one" : "two"} album`,
+                caption: `@max_bot Topic ${index === 0 ? "one" : "two"} album`,
                 date: 1736380800 + index,
                 media_group_id: "album-shared-by-telegram",
               }),
@@ -547,7 +547,7 @@ describe("Telegram media failure notices", () => {
           is_topic_message: true,
           caption: "Topic attachment",
         }),
-        me: { username: "aurotrone_bot", has_topics_enabled: true },
+        me: { username: "max_bot", has_topics_enabled: true },
       });
 
       expect(telegramMediaHarnessSendMessageSpy).toHaveBeenCalledWith(
@@ -588,7 +588,7 @@ describe("Telegram media failure notices", () => {
         caption: "Channel attachment",
         photo: [createTelegramPhotoForTest("channel-attachment")],
       },
-      me: { username: "aurotrone_bot" },
+      me: { username: "max_bot" },
       getFile: async () => ({ file_path: "photos/channel-attachment.jpg" }),
     });
     expect(telegramMediaHarnessSendMessageSpy).not.toHaveBeenCalled();

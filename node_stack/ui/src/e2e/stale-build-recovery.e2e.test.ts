@@ -15,7 +15,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI stale-build recovery E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 suite.define(() => {
@@ -91,7 +91,7 @@ suite.define(() => {
       if (request.resourceType() === "document") {
         const url = new URL(request.url());
         documentRequests.push({
-          fresh: url.searchParams.has("aurotrone_mount_recovery"),
+          fresh: url.searchParams.has("max_mount_recovery"),
           pathname: url.pathname,
         });
       }
@@ -126,8 +126,8 @@ suite.define(() => {
       ]);
       await gateway.resolveDeferred("connect");
 
-      await page.locator("aurotrone-app-shell").waitFor();
-      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      await page.locator("max-app-shell").waitFor();
+      expect(await page.locator("max-login-gate").count()).toBe(0);
       await expect.poll(() => page.url()).toBe(target.href);
     } finally {
       await closeContext(context);
@@ -145,7 +145,7 @@ suite.define(() => {
       retired ? route.fulfill({ status: 404, body: "retired" }) : route.fallback(),
     );
     await page.route("**/index.html", async (route) => {
-      if (route.request().headers()["x-aurotrone-reachability-probe"] !== "1") {
+      if (route.request().headers()["x-max-reachability-probe"] !== "1") {
         await route.fallback();
         return;
       }
@@ -153,7 +153,7 @@ suite.define(() => {
       await releaseRecovery.promise;
       await route.fulfill({
         contentType: "text/html",
-        body: '<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO={"buildId":"replacement-test-build"};</script>',
+        body: '<script>globalThis.MAX_CONTROL_UI_BUILD_INFO={"buildId":"replacement-test-build"};</script>',
       });
     });
     await installMockGateway(page);

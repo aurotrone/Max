@@ -1,7 +1,7 @@
 import nodeFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -199,7 +199,7 @@ describe("assertLocalMediaAllowed", () => {
   it.runIf(process.platform !== "win32")(
     "reads through an in-root directory symlink but rejects a final symlink",
     async () => {
-      const base = tempDirs.make("aurotrone-media-root-alias-");
+      const base = tempDirs.make("max-media-root-alias-");
       const root = path.join(base, "root");
       const realDir = path.join(root, "real");
       const aliasDir = path.join(root, "alias");
@@ -218,7 +218,7 @@ describe("assertLocalMediaAllowed", () => {
   it.runIf(process.platform !== "win32")(
     "rejects inbound-root reads through a pre-existing directory symlink outside the root",
     async () => {
-      const base = tempDirs.make("aurotrone-inbound-root-alias-");
+      const base = tempDirs.make("max-inbound-root-alias-");
       const inboundRoot = path.join(base, "inbound");
       const outsideDir = path.join(base, "outside");
       const aliasDir = path.join(inboundRoot, "alias");
@@ -236,7 +236,7 @@ describe("assertLocalMediaAllowed", () => {
   it.runIf(process.platform !== "win32")(
     "rejects inbound wildcard reads when a nested directory symlink retargets before open",
     async () => {
-      const base = tempDirs.make("aurotrone-inbound-root-race-");
+      const base = tempDirs.make("max-inbound-root-race-");
       const inboundRoot = path.join(base, "alice", "Attachments");
       const insideDir = path.join(inboundRoot, "inside");
       const outsideDir = path.join(base, "outside");
@@ -264,8 +264,8 @@ describe("assertLocalMediaAllowed", () => {
   it.runIf(process.platform !== "win32")(
     "rejects inbound wildcard roots whose wildcard segment already resolves outside the anchor",
     async () => {
-      const base = tempDirs.make("aurotrone-inbound-anchor-");
-      const outside = tempDirs.make("aurotrone-inbound-outside-");
+      const base = tempDirs.make("max-inbound-anchor-");
+      const outside = tempDirs.make("max-inbound-outside-");
       const alias = path.join(base, "alice");
       const outsideAttachments = path.join(outside, "Attachments");
       const filePath = path.join(alias, "Attachments", "secret.bin");
@@ -281,7 +281,7 @@ describe("assertLocalMediaAllowed", () => {
   it.runIf(process.platform !== "win32")(
     "rejects hardlink aliases inside channel inbound roots",
     async () => {
-      const base = tempDirs.make("aurotrone-inbound-hardlink-");
+      const base = tempDirs.make("max-inbound-hardlink-");
       const inboundRoot = path.join(base, "inbound");
       const outsidePath = path.join(base, "outside.bin");
       const filePath = path.join(inboundRoot, "alias.bin");
@@ -307,7 +307,7 @@ describe("assertLocalMediaAllowed", () => {
   });
 
   it("preserves valid root-level wildcard inbound patterns", async () => {
-    const root = tempDirs.make("aurotrone-inbound-root-wildcard-");
+    const root = tempDirs.make("max-inbound-root-wildcard-");
     const filePath = path.join(root, "inside.bin");
     await fs.writeFile(filePath, "inside");
 
@@ -320,7 +320,7 @@ describe("assertLocalMediaAllowed", () => {
   });
 
   it("preserves not-found and not-file errors for root-bound reads", async () => {
-    const root = tempDirs.make("aurotrone-media-read-errors-");
+    const root = tempDirs.make("max-media-read-errors-");
     await expect(read(path.join(root, "missing.bin"), [root])).rejects.toMatchObject({
       code: "not-found",
     });

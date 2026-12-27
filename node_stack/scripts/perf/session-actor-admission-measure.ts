@@ -57,18 +57,18 @@ async function readState(): Promise<Pick<SessionActorHotState, "target" | "entry
       },
     };
   }
-  process.env.AUROTRONE_STATE_DIR = path.resolve(values["state-dir"]!);
-  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-  const { readAurotroneAgentDatabaseIdentity } =
-    await import("../../src/state/aurotrone-agent-db-identity.js");
+  process.env.MAX_STATE_DIR = path.resolve(values["state-dir"]!);
+  const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+  const { readMaxAgentDatabaseIdentity } =
+    await import("../../src/state/max-agent-db-identity.js");
   const { createSessionActorFactory } =
     await import("../../src/config/sessions/session-actor-durable.js");
   try {
     const options = { agentId: "main", env: process.env };
-    const database = openAurotroneAgentDatabase(options);
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const database = openMaxAgentDatabase(options);
+    const identity = readMaxAgentDatabaseIdentity(database);
     assert(identity.identity);
     const actor = await createSessionActorFactory({ ...options, path: database.path }).acquire(
       {
@@ -91,8 +91,8 @@ async function readState(): Promise<Pick<SessionActorHotState, "target" | "entry
       await actor.release();
     }
   } finally {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }
 const state = await readState();

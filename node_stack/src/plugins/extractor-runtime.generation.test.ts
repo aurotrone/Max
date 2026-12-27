@@ -40,7 +40,7 @@ it.each([
           extractMode: "text",
           config,
         });
-  const root = tempDirs.make("aurotrone-extractor-generation-");
+  const root = tempDirs.make("max-extractor-generation-");
   const bundledDir = path.join(root, "extensions");
   const pluginId = "fixture-extractor";
   const pluginDir = path.join(bundledDir, pluginId);
@@ -63,11 +63,11 @@ exports.createFixture${document ? "Document" : "WebContent"}Extractor = () => ({
 });
 `,
   );
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
   const options = { config, trustConfigIdentity: true };
   await using cache = createPluginCache();
   const { available, empty } = withPluginCache(cache, () => ({

@@ -1,11 +1,11 @@
-import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
+import { dispatchGatewayMethod } from "max/plugin-sdk/gateway-method-runtime";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { detectMime } from "aurotrone/plugin-sdk/media-mime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/gateway-runtime";
+import { detectMime } from "max/plugin-sdk/media-mime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   ControlUiGitHubError,
   discardResponse,

@@ -1,14 +1,14 @@
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "../../state/aurotrone-state-worker-contract.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "../../state/max-state-worker-contract.js";
 import { runWorktreeRegistryCommand } from "./registry-run-end.js";
 import { captureWorktreeRegistryMutation } from "./run-end-lifecycle.js";
 import type { WorktreeRunLeaseRowInput } from "./run-lease-store.kernel.js";
 
 export async function admitWorktreeRunLeaseRowAsync(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: WorktreeRunLeaseRowInput,
   onSettlement: (kind: SqliteWorkerOperationSettlement["kind"]) => void,
 ): Promise<void> {
@@ -20,7 +20,7 @@ export async function releaseWorktreeRunLeaseRowAsync(
   env: NodeJS.ProcessEnv,
   worktreeId: string,
   token: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext({ env }),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext({ env }),
 ): Promise<void> {
   await runLeaseCommand(context, {
     type: "worktrees.releaseRunLease",
@@ -35,7 +35,7 @@ export async function reapWorktreeRunLeases(
 ): Promise<void> {
   if (scopes.length > 0) {
     await runLeaseCommand(
-      captureAurotroneStateWorkerContext({ env }),
+      captureMaxStateWorkerContext({ env }),
       { type: "worktrees.reapRunLeases", input: { scopes } },
       undefined,
       assertCurrent,
@@ -44,10 +44,10 @@ export async function reapWorktreeRunLeases(
 }
 
 async function runLeaseCommand(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   command: SqliteWorkerCommand<
     Pick<
-      AurotroneStateWorkerOperations,
+      MaxStateWorkerOperations,
       "worktrees.admitRunLease" | "worktrees.releaseRunLease" | "worktrees.reapRunLeases"
     >
   >,

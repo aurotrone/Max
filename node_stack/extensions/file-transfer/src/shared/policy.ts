@@ -1,14 +1,14 @@
 import os from "node:os";
 import path from "node:path";
 import { minimatch } from "minimatch";
-import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { mutateConfigFile } from "max/plugin-sdk/config-mutation";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   asNullableRecord,
   asOptionalRecord,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   FILE_TRANSFER_NODE_INVOKE_COMMANDS,
   type FileTransferNodeInvokeCommand,
@@ -274,7 +274,7 @@ function evaluateFilePolicyInternal(
       ok: false,
       code: "POLICY_MIGRATION_REQUIRED",
       reason:
-        "older file-transfer permissions need review; run `aurotrone file-transfer approvals migrate`",
+        "older file-transfer permissions need review; run `max file-transfer approvals migrate`",
       askable: false,
     };
   }
@@ -450,7 +450,7 @@ export async function persistLiteralGrant(input: PersistLiteralGrantInput): Prom
         hasLegacyPositiveRules(policyConfig)
       ) {
         throw new Error(
-          "older file-transfer permissions need review; run `aurotrone file-transfer approvals migrate`",
+          "older file-transfer permissions need review; run `max file-transfer approvals migrate`",
         );
       }
       policyConfig.policyVersion = FILE_TRANSFER_POLICY_VERSION;

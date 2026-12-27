@@ -1,6 +1,6 @@
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { UnlinkResult } from "../gateway/aurotrone-id/service-unlink.js";
-import type { UnlinkPreview } from "../gateway/aurotrone-id/unlink-operations.js";
+import type { UnlinkResult } from "../gateway/max-id/service-unlink.js";
+import type { UnlinkPreview } from "../gateway/max-id/unlink-operations.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli, type GatewayRpcOpts } from "./gateway-rpc.js";
 import { promptYesNo } from "./prompt.js";
@@ -21,7 +21,7 @@ function describeUnlinkWarning(preview: UnlinkPreview): string {
     preview.nodes ? plural(preview.nodes, "node", "nodes") : "",
   ].filter(Boolean);
   return [
-    `Unlink ${host} from Aurotrone ID?`,
+    `Unlink ${host} from Max ID?`,
     `  - ${plural(preview.people, "person", "people")} and ${plural(preview.devices, "device", "devices")} lose access now${parts.length ? ` (${parts.join(", ")})` : ""}. Members are removed; linking again starts with no one.`,
     `  - https://${host} stops working at once.`,
     `  - The name "${sanitizeTerminalText(auroNameOf(preview.hostname))}" can never be used again, by any account.`,
@@ -33,18 +33,18 @@ function describeUnlinkResult(result: UnlinkResult): string {
   const host = sanitizeTerminalText(result.hostname);
   const lines = [`Unlinked ${host}.`];
   if (result.discovery === "confirmed") {
-    lines.push("Aurotrone ID retired the address. Its name can't be used again.");
+    lines.push("Max ID retired the address. Its name can't be used again.");
   } else if (result.discovery === "local_only") {
     lines.push(
-      "Aurotrone ID never registered this auro, so it had no address to retire. It is unlinked on this computer.",
+      "Max ID never registered this auro, so it had no address to retire. It is unlinked on this computer.",
     );
   } else if (result.discovery === "pending") {
     lines.push(
-      "Aurotrone ID couldn't be reached. This computer sends the unlink as soon as it can; until then the address may still be listed (aurotrone id status).",
+      "Max ID couldn't be reached. This computer sends the unlink as soon as it can; until then the address may still be listed (max id status).",
     );
   } else if (result.discovery === "refused") {
     lines.push(
-      `Aurotrone ID refused the unlink (${sanitizeTerminalText(result.discoveryCode ?? "unknown")}), so the address may still be listed. This computer no longer accepts anyone through it.`,
+      `Max ID refused the unlink (${sanitizeTerminalText(result.discoveryCode ?? "unknown")}), so the address may still be listed. This computer no longer accepts anyone through it.`,
     );
   }
   if (result.followUpError !== undefined) {
@@ -62,8 +62,8 @@ export function describePendingUnlinks(
   return pending.map(({ hostname, refused }) => {
     const host = sanitizeTerminalText(hostname);
     return refused
-      ? `Unlink refused: ${host} is unlinked here, but Aurotrone ID refused to retire it (${sanitizeTerminalText(refused)}).`
-      : `Unlink pending: ${host} is unlinked here; Aurotrone ID gets the unlink when it can be reached.`;
+      ? `Unlink refused: ${host} is unlinked here, but Max ID refused to retire it (${sanitizeTerminalText(refused)}).`
+      : `Unlink pending: ${host} is unlinked here; Max ID gets the unlink when it can be reached.`;
   });
 }
 
@@ -75,7 +75,7 @@ export async function runUnlink(
     throwExpectedCliError("--json needs --yes: unlinking asks for confirmation otherwise.");
   }
   const authority = (params: Record<string, unknown>) =>
-    callGatewayFromCli("aurotroneId.authority", opts, params, { scopes: ["operator.admin"] });
+    callGatewayFromCli("maxId.authority", opts, params, { scopes: ["operator.admin"] });
   // SAFETY: unlink_preview answers the authority's UnlinkPreview shape, or the v2 account unlink URL.
   const preview = (await authority({ action: "unlink_preview" })) as
     | UnlinkPreview
@@ -83,7 +83,7 @@ export async function runUnlink(
   if ("accountUnlinkUrl" in preview) {
     write(
       { unlinked: false, accountUnlinkUrl: preview.accountUnlinkUrl },
-      `Sign in to Aurotrone ID and confirm Unlink: ${sanitizeTerminalText(preview.accountUnlinkUrl)}`,
+      `Sign in to Max ID and confirm Unlink: ${sanitizeTerminalText(preview.accountUnlinkUrl)}`,
     );
     return;
   }

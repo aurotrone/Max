@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sha256Hex as digest } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex as digest } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parse as parseYaml } from "yaml";
 import {
   prepareSandboxDependencyTemplate,
@@ -614,7 +614,7 @@ async function selectTemplate(params: LocalWorkspaceTemplateParams) {
         temporaryRoot: params.temporaryRoot,
         baseCommit: params.baseCommit,
         retainedCommit,
-        branch: "aurotrone-template",
+        branch: "max-template",
         signal: templateGuard.signal,
         assertCurrent: templateGuard.commitGuard,
         workerAuthority: templateGuard.workerAuthority,

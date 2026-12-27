@@ -5,16 +5,16 @@ import {
 } from "../../infra/kysely-sync.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
 import {
   ensureSessionPendingInputsSchema,
   hasSessionPendingInputsSchema,
-} from "../../state/aurotrone-agent-pending-inputs-schema.js";
+} from "../../state/max-agent-pending-inputs-schema.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { assertCapturedSessionEntryReadSource } from "./session-entry-read-source.js";
 import {
@@ -31,7 +31,7 @@ import { parseSessionPendingInputMessage } from "./session-pending-input-value.j
 export function readOrphanedSessionPendingInputTargetsInWorker(
   request: PendingInputOrphansWorkerInput,
 ): PendingInputOrphanTarget[] {
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     (database) => {
       assertCapturedSessionEntryReadSource(request.source, database);
       if (!hasSessionPendingInputsSchema(database.db)) {
@@ -73,12 +73,12 @@ export type RetiredPendingInputDismissalOutcome =
 export type SessionPendingInputWithdrawalResult = boolean | RetiredPendingInputDismissalOutcome;
 
 export function discardSessionPendingInputInWorker(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
   input: SessionPendingInputWithdrawal,
   admit: (stage: "transaction" | "commit", publication?: unknown) => void,
 ): SessionPendingInputWithdrawalResult {
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (current) => {
       if (current.db !== database.db) {
         throw new Error("Pending input withdrawal lost its canonical database owner");

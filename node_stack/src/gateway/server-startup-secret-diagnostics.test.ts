@@ -21,8 +21,8 @@ it.each([
 ])(
   "reports the remedy for %s in Gateway warnings (%s, %s, %s)",
   (reason, redacted, command, profile) => {
-    vi.stubEnv("AUROTRONE_PROFILE", profile);
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+    vi.stubEnv("MAX_PROFILE", profile);
+    vi.stubEnv("MAX_CONTAINER_HINT", undefined);
     const owner: DegradedSecretOwner = {
       ownerKind: "route",
       ownerId: "legacy-agent",
@@ -32,7 +32,7 @@ it.each([
       refKeys: [],
       reason,
     };
-    const retryHint = `aurotrone${profile ? ` --profile ${profile}` : ""} ${command}`;
+    const retryHint = `max${profile ? ` --profile ${profile}` : ""} ${command}`;
     const warn = vi.fn();
 
     logPreparedSecretDegradations({ info: vi.fn(), warn }, [owner]);
@@ -49,8 +49,8 @@ it.each([
   ["startup-failure", "secret provider failed", "secrets audit"],
   ["startup-failure", "auth profile migration required", "doctor --fix"],
 ] as const)("reports thrown %s recovery for %s", (context, reason, command) => {
-  vi.stubEnv("AUROTRONE_PROFILE", "repair-test");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+  vi.stubEnv("MAX_PROFILE", "repair-test");
+  vi.stubEnv("MAX_CONTAINER_HINT", undefined);
   const error =
     reason === "secret provider failed"
       ? providerResolutionError({
@@ -70,12 +70,12 @@ it.each([
         id: "ingress-auth",
         reason,
         state: "cold",
-        retryHint: "aurotrone secrets reload",
+        retryHint: "max secrets reload",
       },
     ],
     context,
   );
-  const retryHint = `aurotrone --profile repair-test ${command}`;
+  const retryHint = `max --profile repair-test ${command}`;
   expect(warn).toHaveBeenCalledExactlyOnceWith(
     expect.stringContaining(`Retry: ${retryHint}.`),
     expect.objectContaining({ reason, retryHint }),

@@ -186,10 +186,10 @@ export function registerRestartOutcomeTests(
         return command;
       });
       if (switchingInstall) {
-        const packageRoot = path.join(root, "npm", "lib", "node_modules", "aurotrone");
+        const packageRoot = path.join(root, "npm", "lib", "node_modules", "max");
         const packageEntry = path.join(packageRoot, "dist", "index.js");
         await writePackageRoot(packageRoot, VERSION);
-        const configPath = path.join(root, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(root, ".max", "max.json");
         const config = JSON.parse(await fs.readFile(configPath, "utf8"));
         config.update = { channel: "stable" };
         await fs.writeFile(configPath, `${JSON.stringify(config)}\n`);
@@ -246,7 +246,7 @@ export function registerRestartOutcomeTests(
       await servingOwner.publish();
       const writable = scenario.startsWith("writable ");
       const progressing = scenario.includes("cap");
-      const serviceEnv = { ...process.env, AUROTRONE_UPDATE_IN_PROGRESS: "1" };
+      const serviceEnv = { ...process.env, MAX_UPDATE_IN_PROGRESS: "1" };
       const repair = vi
         .spyOn(startRepair, "repairLoadedGatewayServiceForStart")
         .mockRejectedValue(new Error("Updater restarts must preserve the definition."));
@@ -288,7 +288,7 @@ export function registerRestartOutcomeTests(
         await vi.importActual<typeof import("../../process/exec.js")>("../../process/exec.js");
       mocks.child.mockImplementationOnce(async (argv, options) => {
         const childEnv = typeof options === "number" ? undefined : options.env;
-        expect(childEnv?.AUROTRONE_UPDATE_IN_PROGRESS).toBe("1");
+        expect(childEnv?.MAX_UPDATE_IN_PROGRESS).toBe("1");
         await withOwnedManagedUpdateEnv(childEnv, async () => {
           await expect(
             runDaemonRestart({
@@ -328,7 +328,7 @@ export function registerRestartOutcomeTests(
         }),
       ).toBe(expected);
       expect(repair).not.toHaveBeenCalled();
-      expect(process.env.AUROTRONE_UPDATE_IN_PROGRESS).toBeUndefined();
+      expect(process.env.MAX_UPDATE_IN_PROGRESS).toBeUndefined();
       if (progressing) {
         expect(exitCode).toBe(1);
         expect(result.reason).toBe(expected === "readiness-pending" ? "still-starting" : undefined);

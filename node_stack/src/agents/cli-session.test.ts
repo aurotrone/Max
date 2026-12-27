@@ -36,13 +36,13 @@ const fingerprint = {
   mcpResumeHash: "mcp-resume-a",
 };
 function makeEntry(overrides: Partial<SessionEntry> = {}): SessionEntry {
-  return { sessionId: "aurotrone-session", updatedAt: 1, ...overrides };
+  return { sessionId: "max-session", updatedAt: 1, ...overrides };
 }
 function receipt(overrides: Partial<CliSessionReseedReceipt> = {}): CliSessionReseedReceipt {
   return {
     version: 1,
     promptHash: "a".repeat(64),
-    localSessionId: "aurotrone-session",
+    localSessionId: "max-session",
     userTurnDisposition: "persisted",
     ...overrides,
   };

@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import type { createChangedCiLintPlan } from "../../scripts/check-changed.mts";
@@ -73,8 +73,8 @@ it("skips UI inventories while planning a Node-only PR", () => {
     `,
     scopeEnv: {
       NODE_OPTIONS: `--import=${pathToFileURL(probe).href}`,
-      AUROTRONE_CI_RUN_UI_TESTS: "false",
-      AUROTRONE_CI_RUN_WINDOWS: "false",
+      MAX_CI_RUN_UI_TESTS: "false",
+      MAX_CI_RUN_WINDOWS: "false",
     },
   });
   const queries = [...manifest.output.matchAll(/ui-inventory-queries:(\d+)/gu)].map((match) =>
@@ -147,7 +147,7 @@ describe("PostgreSQL conformance selection", () => {
     },
     { label: "schedule", options: { eventName: "schedule" } },
     { label: "release", options: { eventName: "workflow_dispatch", releaseGate: true } },
-    { label: "full UI", options: { scopeEnv: { AUROTRONE_CI_FULL: "1" } } },
+    { label: "full UI", options: { scopeEnv: { MAX_CI_FULL: "1" } } },
   ])("retains private reload PostgreSQL admission for $label", ({ options }) => {
     const result = runBundledManifest({
       eventName: "pull_request",
@@ -270,9 +270,9 @@ describe("PostgreSQL conformance selection", () => {
     expect(job["timeout-minutes"]).toBe(50);
     expect(job.name).toBe("PostgreSQL conformance (${{ matrix.version }}, ${{ matrix.shard }})");
     for (const [repository, ref, admitted] of [
-      ["aurotrone/aurotrone", "refs/heads/main", true],
-      ["aurotrone/aurotrone", "refs/heads/topic", false],
-      ["fork/aurotrone", "refs/heads/main", false],
+      ["max/Max", "refs/heads/main", true],
+      ["max/Max", "refs/heads/topic", false],
+      ["fork/max", "refs/heads/main", false],
     ] as const) {
       expect(
         evaluateWorkflow(job.if, {
@@ -372,7 +372,7 @@ describe("PostgreSQL conformance selection", () => {
     [["extensions/memory-core/src/config.test.ts"], false],
     [["extensions/team-reports/src/store-read-budget.test.ts"], false],
     [["src/agents/harness/context-engine-turn-outbox.test.ts"], false],
-    [["src/state/aurotrone-agent-db-disposal.test.ts"], false],
+    [["src/state/max-agent-db-disposal.test.ts"], false],
     [
       ["src/gateway/server-model-catalog.ts", "src/gateway/server-methods/models-list-result.ts"],
       false,
@@ -407,8 +407,8 @@ describe("PostgreSQL conformance selection", () => {
     [["scripts/test-database-conformance-preload.mjs"], true],
     [["scripts/lib/postgres-conformance-shards.mts"], true],
     [["config/postgres-conformance-timings.json"], true],
-    [null, false, { scopeEnv: { AUROTRONE_CI_DOCS_ONLY: "true" } }],
-    [["extensions/workboard/README.md"], false, { scopeEnv: { AUROTRONE_CI_DOCS_ONLY: "true" } }],
+    [null, false, { scopeEnv: { MAX_CI_DOCS_ONLY: "true" } }],
+    [["extensions/workboard/README.md"], false, { scopeEnv: { MAX_CI_DOCS_ONLY: "true" } }],
     [[], true, { runNode: false, eventName: "schedule" }],
     [[], true, { runNode: false, eventName: "workflow_dispatch" }],
     [null, true, { runNode: false }],
@@ -430,13 +430,13 @@ describe("PostgreSQL conformance selection", () => {
   });
 
   it.each<[string[] | null, boolean, Partial<Parameters<typeof runCiManifestFixture>[0]>?]>([
-    [["src/state/aurotrone-agent-schema.sql"], true],
-    [["src/state/aurotrone-state-db-additive-columns.ts"], true],
+    [["src/state/max-agent-schema.sql"], true],
+    [["src/state/max-state-db-additive-columns.ts"], true],
     [["src/infra/sqlite-schema-contract.ts"], true],
-    [["src/state/aurotrone-agent-member-access-schema.ts"], true],
+    [["src/state/max-agent-member-access-schema.ts"], true],
     [["src/infra/unrelated.ts"], false],
-    [["src/state/aurotrone-agent-schema.sql"], false, { eventName: "push" }],
-    [["src/state/aurotrone-agent-schema.sql"], false, { targetFiles: [] }],
+    [["src/state/max-agent-schema.sql"], false, { eventName: "push" }],
+    [["src/state/max-agent-schema.sql"], false, { targetFiles: [] }],
   ])("selects the reader-floor check for %j: %s (%j)", (changedPaths, selected, options) => {
     const result = runBundledManifest({
       eventName: "pull_request",
@@ -511,7 +511,7 @@ describe("native runtime artifact CI selection", () => {
         eventName: "schedule",
         runNode: false,
         publishedDriverUpdateCapability: false,
-        targetFiles: owner ? ["apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift"] : [],
+        targetFiles: owner ? ["apps/macos/Sources/Max/NativeExecPolicyOwner.swift"] : [],
       });
       expect(manifest.outputs.run_macos_swift).toBe("true");
       expect(manifest.outputs.run_build_artifacts).toBe(String(owner));
@@ -553,7 +553,7 @@ describe("changed-path transport", () => {
     );
     const scopeEnv = Object.fromEntries(
       Object.entries(manifestStep.env)
-        .filter(([key]) => key.startsWith("AUROTRONE_CI_CHANGED_PATHS_"))
+        .filter(([key]) => key.startsWith("MAX_CI_CHANGED_PATHS_"))
         .map(([key, value]) => [
           key,
           String(
@@ -581,7 +581,7 @@ describe("changed-path transport", () => {
   });
 
   it.each([undefined, "{", "[42]"])("rejects an unusable manifest file: %s", (contents) => {
-    const manifestPath = path.join(tempDirs.make("aurotrone-ci-paths-"), "paths.json");
+    const manifestPath = path.join(tempDirs.make("max-ci-paths-"), "paths.json");
     if (contents !== undefined) {
       writeFileSync(manifestPath, contents);
     }
@@ -589,7 +589,7 @@ describe("changed-path transport", () => {
       bundledPlanner: true,
       eventName: "pull_request",
       changedPaths: ["src/focused.ts"],
-      scopeEnv: { AUROTRONE_CI_CHANGED_PATHS_FILE: manifestPath },
+      scopeEnv: { MAX_CI_CHANGED_PATHS_FILE: manifestPath },
     });
     expect(manifest.status).not.toBe(0);
     expect(manifest.output).toContain("Current PR CI requires complete changed paths");
@@ -598,16 +598,16 @@ describe("changed-path transport", () => {
 
 describe("release fast lane", () => {
   const scopeEnv = {
-    AUROTRONE_CI_RELEASE_FAST_LANE_LABEL: "true",
-    AUROTRONE_CI_RUN_WINDOWS: "true",
-    AUROTRONE_CI_RUN_UI_TESTS: "true",
-    AUROTRONE_CI_RUN_MACOS_NODE: "true",
+    MAX_CI_RELEASE_FAST_LANE_LABEL: "true",
+    MAX_CI_RUN_WINDOWS: "true",
+    MAX_CI_RUN_UI_TESTS: "true",
+    MAX_CI_RUN_MACOS_NODE: "true",
   };
   const fixture = {
     bundledPlanner: true,
     releaseFastLaneSelection: true,
     eventName: "pull_request" as const,
-    changedPaths: ["scripts/aurotrone-release-ready.mjs"],
+    changedPaths: ["scripts/max-release-ready.mjs"],
     scopeEnv,
   };
   function runAdmittedFastLane(options: Partial<Parameters<typeof runCiManifestFixture>[0]>) {
@@ -635,7 +635,7 @@ describe("release fast lane", () => {
       "run_macos",
       "run_macos_node",
       "run_macos_swift",
-      "run_aurotronekit_tests",
+      "run_maxkit_tests",
       "run_ios_build",
       "run_android",
       "run_android_job",
@@ -682,7 +682,7 @@ describe("release fast lane", () => {
         expect.objectContaining({
           check_name: "changed-node-plan",
           requires_dist: false,
-          targets: ["test/scripts/aurotrone-release-ready.test.ts"],
+          targets: ["test/scripts/max-release-ready.test.ts"],
         }),
       ]);
       expect(result.output).toContain("changed-node-plan-options:");
@@ -708,7 +708,7 @@ describe("release fast lane", () => {
         export const hasQaSmokeAffectingChange = () => false;
         export const hasSqliteSessionLifecycleAffectingChange = () => false;
       `,
-      scopeEnv: { ...scopeEnv, AUROTRONE_CI_DOCS_CHANGED: "false" },
+      scopeEnv: { ...scopeEnv, MAX_CI_DOCS_CHANGED: "false" },
     });
     expect(result.outputs.run_build_artifacts).toBe("true");
     expect(result.outputs.run_checks_node_core_dist).toBe("true");
@@ -737,7 +737,7 @@ describe("release fast lane", () => {
   }>([
     {
       name: "out-of-scope paths",
-      options: { changedPaths: ["scripts/aurotrone-release-ready.mjs", "src/focused.ts"] },
+      options: { changedPaths: ["scripts/max-release-ready.mjs", "src/focused.ts"] },
       reason: "outside the release tooling scope: src/focused.ts",
     },
     {
@@ -755,22 +755,22 @@ describe("release fast lane", () => {
       options: {
         eventName,
         historicalCompatibility: false,
-        scopeEnv: { AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+        scopeEnv: { MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
       },
     })),
-    { name: "fork repositories", options: { repository: "contributor/aurotrone" } },
+    { name: "fork repositories", options: { repository: "contributor/max" } },
     {
       name: "fork heads on the canonical base",
-      options: { scopeEnv: { AUROTRONE_CI_HEAD_REPOSITORY: "contributor/aurotrone" } },
+      options: { scopeEnv: { MAX_CI_HEAD_REPOSITORY: "contributor/max" } },
     },
     {
       name: "docs-only PRs",
-      options: { changedPaths: ["docs/ci.md"], scopeEnv: { AUROTRONE_CI_DOCS_ONLY: "true" } },
+      options: { changedPaths: ["docs/ci.md"], scopeEnv: { MAX_CI_DOCS_ONLY: "true" } },
     },
     {
       name: "fast-only noncanonical Node PRs",
       options: {
-        repository: "fixture/aurotrone",
+        repository: "fixture/max",
         nodeFastOnly: true,
         nodeFastPluginContracts: true,
         nodeFastCiRouting: true,
@@ -796,7 +796,7 @@ describe("release fast lane", () => {
   ])("declines $name without changing ordinary outputs", ({ options, reason }) => {
     const inputs = { ...fixture, ...options, scopeEnv: { ...scopeEnv, ...options.scopeEnv } };
     const result = runCiManifestFixture(inputs);
-    const { AUROTRONE_CI_RELEASE_FAST_LANE_LABEL: _label, ...unlabeledEnv } = inputs.scopeEnv;
+    const { MAX_CI_RELEASE_FAST_LANE_LABEL: _label, ...unlabeledEnv } = inputs.scopeEnv;
     const ordinary = runCiManifestFixture({ ...inputs, scopeEnv: unlabeledEnv });
     expect(result.status, result.output).toBe(0);
     expect(ordinary.status, ordinary.output).toBe(0);
@@ -995,7 +995,7 @@ describe("ci workflow guards", () => {
           runnerProfile: "hybrid",
           changedPaths: paths,
           ciTypeGraphNames: graphs,
-          scopeEnv: { AUROTRONE_CI_NODE_TEST_DATA_ONLY: String(nodeDataOnly) },
+          scopeEnv: { MAX_CI_NODE_TEST_DATA_ONLY: String(nodeDataOnly) },
           ciLintPlan: lintPlan,
           changedPlannerSource: changedPlannerSource(),
         });
@@ -1466,8 +1466,8 @@ describe("ci workflow guards", () => {
             },
           },
           scopeEnv: {
-            AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
-            AUROTRONE_CI_QUALIFICATION: String(qualification),
+            MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
+            MAX_CI_QUALIFICATION: String(qualification),
           },
         });
         expect(readJsonOutput(manifest.outputs, "changed_root_test_paths_json")).toEqual(roots);
@@ -1688,9 +1688,9 @@ describe("ci workflow guards", () => {
     const step = workflow.jobs["control-ui-performance"].steps.find(
       (candidate: WorkflowStep) => candidate.name === "Check Control UI performance",
     );
-    expect(step?.env?.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE).toBe("0");
+    expect(step?.env?.MAX_BUILD_WORKER_DEPLOY_BUNDLE).toBe("0");
     expect(
-      workflow.jobs["control-ui-performance"].env?.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE,
+      workflow.jobs["control-ui-performance"].env?.MAX_BUILD_WORKER_DEPLOY_BUNDLE,
     ).toBeUndefined();
   });
 
@@ -1698,7 +1698,7 @@ describe("ci workflow guards", () => {
     const manifest = runBundledManifest({
       eventName: "pull_request",
       changedPaths: ["ui/src/pages/activity/activity-page.test.ts"],
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "true" },
       changedPlannerSource: `
         export const hasUiE2eAffectingChange = () => false;
         export const hasBuildArtifactAffectingChange = () => false;
@@ -1745,7 +1745,7 @@ describe("ci workflow guards", () => {
     { eventName: "push" as const },
     { eventName: "workflow_dispatch" as const, historicalCompatibility: false },
     { eventName: "workflow_dispatch" as const, historicalCompatibility: true },
-    { eventName: "pull_request" as const, repository: "example/aurotrone" },
+    { eventName: "pull_request" as const, repository: "example/max" },
     { eventName: "pull_request" as const, missingSelector: true },
   ])("retains UI E2E outside current known unit-only PR selection %j", (options) => {
     const manifest = runBundledManifest({
@@ -1754,7 +1754,7 @@ describe("ci workflow guards", () => {
         ...CI_MANIFEST_FIXTURE_TARGETS.mocked,
       ],
       changedPaths: ["ui/src/pages/activity/activity-page.test.ts"],
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "true" },
       ...options,
       changedPlannerSource: `
         ${"missingSelector" in options && options.missingSelector ? "" : "export const hasUiE2eAffectingChange = () => false;"}
@@ -1767,16 +1767,16 @@ describe("ci workflow guards", () => {
   });
 
   it.each<Record<string, string>>([
-    { AUROTRONE_CI_WORKFLOW_REVISION: "b".repeat(40) },
-    { AUROTRONE_CI_RELEASE_GATE: "true" },
-    { AUROTRONE_CI_RELEASE_SCOPE: "npm-stable" },
+    { MAX_CI_WORKFLOW_REVISION: "b".repeat(40) },
+    { MAX_CI_RELEASE_GATE: "true" },
+    { MAX_CI_RELEASE_SCOPE: "npm-stable" },
   ])("rejects main-tier release substitutions: %j", (overrides) => {
     const manifest = runCiManifestFixture({
       bundledPlanner: true,
       historicalCompatibility: false,
       scopeEnv: {
-        AUROTRONE_CI_VALIDATION_TIER: "main",
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_VALIDATION_TIER: "main",
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
         ...overrides,
       },
     });
@@ -1813,10 +1813,10 @@ describe("ci workflow guards", () => {
           .filter(
             ([key]) =>
               ![
-                "AUROTRONE_CI_RELEASE_FAST_LANE_LABEL",
-                "AUROTRONE_CI_FULL",
-                "AUROTRONE_CI_HEAD_REPOSITORY",
-                "AUROTRONE_CI_PR_AUTHOR_TYPE",
+                "MAX_CI_RELEASE_FAST_LANE_LABEL",
+                "MAX_CI_FULL",
+                "MAX_CI_HEAD_REPOSITORY",
+                "MAX_CI_PR_AUTHOR_TYPE",
               ].includes(key),
           )
           .map(([key, value]) => [
@@ -1908,9 +1908,9 @@ describe("ci workflow guards", () => {
       bundledPlanner: true,
       historicalCompatibility: false,
       scopeEnv: {
-        AUROTRONE_CI_QUALIFICATION: "true",
-        AUROTRONE_CI_SHAPE: "main",
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_QUALIFICATION: "true",
+        MAX_CI_SHAPE: "main",
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
       },
     });
     expect(manifest.status).not.toBe(0);
@@ -1932,9 +1932,9 @@ describe("ci workflow guards", () => {
         uiReleaseTier: true,
         changedPaths: null,
         scopeEnv: {
-          AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
-          ...(release ? {} : { AUROTRONE_CI_VALIDATION_TIER: tier }),
-          AUROTRONE_CI_RUN_UI_TESTS: "true",
+          MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
+          ...(release ? {} : { MAX_CI_VALIDATION_TIER: tier }),
+          MAX_CI_RUN_UI_TESTS: "true",
         },
       });
       expect(manifest.outputs.validation_tier).toBe(tier);
@@ -2045,7 +2045,7 @@ describe("ci workflow guards", () => {
         ).toBe(true);
       }
       const packageStep = workflow.jobs["docker-seed-e2e"].steps.find((step: WorkflowStep) =>
-        step.run?.includes("scripts/package-aurotrone-for-docker.mjs"),
+        step.run?.includes("scripts/package-max-for-docker.mjs"),
       );
       expect(evaluateWorkflowCondition(packageStep.if, context)).toBe(!release);
     },
@@ -2054,7 +2054,7 @@ describe("ci workflow guards", () => {
   it.skipIf(process.platform === "win32")(
     "hourly iOS executes the complete full-tier unit selection without launching Watch UI",
     () => {
-      const root = tempDirs.make("aurotrone-ios-tier-commands-");
+      const root = tempDirs.make("max-ios-tier-commands-");
       const bin = path.join(root, "bin");
       const helpers = path.join(root, ".ci-harness/scripts/lib");
       mkdirSync(bin, { recursive: true });
@@ -2136,10 +2136,10 @@ describe("ci workflow guards", () => {
         releaseGate,
         env: { HISTORICAL_TARGET: String(historical), MACOS_PRIMARY_PHASE: "release" },
         steps: successfulNativeSetup(),
-        fileHashes: { "apps/shared/AurotroneWatchRTC/Cargo.toml": "present" },
+        fileHashes: { "apps/shared/MaxWatchRTC/Cargo.toml": "present" },
         preflightOutputs: {
           compatibility_target: String(historical),
-          run_aurotronekit_tests: "true",
+          run_maxkit_tests: "true",
           run_ios_voice_cleanup_tests: "true",
           run_ios_lifecycle_tests: "true",
           release_scope: "full",
@@ -2167,8 +2167,8 @@ describe("ci workflow guards", () => {
             ],
             tests: ["Build Swift tests", "Swift test"],
             packages: [
-              "AurotroneKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
-              "AurotroneKit tests",
+              "MaxKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
+              "MaxKit tests",
               "Swabble tests",
             ],
             mlx: ["MLX TTS helper build and tests"],
@@ -2326,11 +2326,11 @@ describe("ci workflow guards", () => {
         expect(selectedPhases(name), name).toEqual([full ? "release" : "tests"]);
       }
       for (const name of [
-        "AurotroneKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
-        "AurotroneKit tests",
+        "MaxKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
+        "MaxKit tests",
       ]) {
         expect(selectedPhases(name), name).toEqual(
-          eventName === "pull_request" && name === "AurotroneKit tests" ? [] : ["packages"],
+          eventName === "pull_request" && name === "MaxKit tests" ? [] : ["packages"],
         );
       }
       expect(selectedPhases("Build Swift tests")).toEqual(["tests"]);
@@ -2345,7 +2345,7 @@ describe("ci workflow guards", () => {
       ).toEqual([]);
       expect(
         selectedPhases("Swift test", {
-          fileHashes: { "apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift": "present" },
+          fileHashes: { "apps/macos/Sources/Max/NativeExecPolicyOwner.swift": "present" },
           steps: {
             ...successfulNativeSetup(),
             "native-test-cli": { outcome: "failure", outputs: {} },
@@ -2667,7 +2667,7 @@ describe("ci workflow guards", () => {
     });
 
     it.each([
-      ["aurotrone/aurotrone", "refs/heads/topic", "CI-v7-refs/heads/topic"],
+      ["max/Max", "refs/heads/topic", "CI-v7-refs/heads/topic"],
       ["contributor/fork", "refs/heads/main", `CI-v7-refs/heads/main-${"b".repeat(40)}`],
       ["contributor/fork", "refs/heads/topic", `CI-v7-refs/heads/topic-${"b".repeat(40)}`],
     ])("preserves push grouping for %s on %s", (repository, ref, group) => {
@@ -2730,7 +2730,7 @@ describe("ci workflow guards", () => {
     ];
 
     expect(workflow.on.pull_request).not.toHaveProperty("paths-ignore");
-    expect(gate.name).toBe("aurotrone/ci-gate");
+    expect(gate.name).toBe("max/ci-gate");
     expect(gate.needs).toEqual([...requiredJobs, ...selectedJobs]);
     expect(gate.needs.toSorted()).toEqual(
       Object.keys(workflow.jobs)
@@ -2820,7 +2820,7 @@ describe("ci workflow guards", () => {
       }
       if (job === "pr-failure-report") {
         expect(selection).toBe(
-          "github.event_name == 'pull_request' && github.run_attempt == 1 && github.repository == 'aurotrone/aurotrone' && needs.preflight.outputs.run_checks_node_core_nondist == 'true' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))",
+          "github.event_name == 'pull_request' && github.run_attempt == 1 && github.repository == 'max/Max' && needs.preflight.outputs.run_checks_node_core_nondist == 'true' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))",
         );
         continue;
       }
@@ -2923,7 +2923,7 @@ describe("ci workflow guards", () => {
       expect(setup.with["node-version"]).toBe("24.24.0");
       const step = job.steps.at(-1);
       expect(step.env.CI_COMPAT_FROZEN_TARGET).toBe("${{ needs.preflight.outputs.frozen_target }}");
-      const root = tempDirs.make("aurotrone-node-compat-commands-");
+      const root = tempDirs.make("max-node-compat-commands-");
       const bin = path.join(root, "bin");
       const calls = path.join(root, "calls.log");
       mkdirSync(bin);
@@ -2949,8 +2949,8 @@ describe("ci workflow guards", () => {
       expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual([
         "pnpm:build",
         ...(frozenTarget === "false" ? [] : ["pnpm:ui:build"]),
-        "node:aurotrone.mjs --help",
-        "node:aurotrone.mjs status --json --timeout 1",
+        "node:max.mjs --help",
+        "node:max.mjs status --json --timeout 1",
         "pnpm:test:build:singleton",
         "pnpm:test src/config/sessions/session-accessor.test.ts src/config/sessions/store-writer.test.ts src/config/sessions/sessions.test.ts",
       ]);
@@ -3161,13 +3161,13 @@ describe("ci workflow guards", () => {
     expect(runStep.run).toContain('if [[ "$TASK" == "contracts-plugins-ci-routing" ]]');
     expect(fastCoreJob["runs-on"]).toContain("matrix.runner");
     expect(smokeProfileJob.name).toBe("QA Smoke CI (${{ matrix.name }})");
-    expect(smokeBuildStep.run).toContain("AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build qaRuntime");
+    expect(smokeBuildStep.run).toContain("MAX_BUILD_PRIVATE_QA=1 pnpm build qaRuntime");
     expect(smokeBuildStep.run.match(/pnpm build qaRuntime/g)).toHaveLength(1);
-    expect(smokeBuildStep.run).not.toContain("package-aurotrone-for-docker");
+    expect(smokeBuildStep.run).not.toContain("package-max-for-docker");
     expect(smokeBuildStep.run).not.toContain("npm pack");
-    expect(smokeBuildStep.env).not.toHaveProperty("AUROTRONE_BUILD_PRIVATE_QA");
+    expect(smokeBuildStep.env).not.toHaveProperty("MAX_BUILD_PRIVATE_QA");
     expect(smokeRunStep.run).toContain("restore the public pack step in ci.yml");
-    expect(smokeRunStep.run).not.toContain("AUROTRONE_CURRENT_PACKAGE_TGZ");
+    expect(smokeRunStep.run).not.toContain("MAX_CURRENT_PACKAGE_TGZ");
     expect(workflow.jobs["qa-smoke-ci-artifacts"]).toBeUndefined();
     expect(workflow.jobs["qa-smoke-ci"]).toBeUndefined();
     expect(smokeProfileJob.needs).toEqual(["preflight", "qa-smoke-runtime"]);
@@ -3185,7 +3185,7 @@ describe("ci workflow guards", () => {
       [{ eventName: "push" }, 2],
       [{ runAttempt: 2 }, 0],
       [{ eventName: "workflow_dispatch" }, 0],
-      [{ repository: "contributor/aurotrone" }, 0],
+      [{ repository: "contributor/max" }, 0],
     ];
     for (const [override, cpus] of smokeRoutes) {
       expect(
@@ -3233,10 +3233,10 @@ describe("ci workflow guards", () => {
       "console.log(`[skip] ${partId} is not declared by this checkout's smoke plan`)",
     );
     expect(smokeRunStep.run).toContain("No QA smoke runs assigned");
-    expect(smokeRunStep.run).toContain("node aurotrone.mjs qa run");
-    expect(smokeRunStep.run).not.toContain("pnpm aurotrone qa run");
+    expect(smokeRunStep.run).toContain("node max.mjs qa run");
+    expect(smokeRunStep.run).not.toContain("pnpm max qa run");
     expect(smokeRunStep.run).toContain(
-      "timeout --signal=TERM --kill-after=15s 10m node aurotrone.mjs qa run",
+      "timeout --signal=TERM --kill-after=15s 10m node max.mjs qa run",
     );
     expect(smokeRunStep.run).toContain("--qa-profile smoke-ci");
     expect(smokeRunStep.run).toContain('scenario_args+=(--scenario "$scenario_id")');
@@ -3292,7 +3292,7 @@ it.each([
     eventName: full ? "schedule" : "pull_request",
     changedPaths: paths,
     targetFiles: missing ? [] : (paths ?? []),
-    scopeEnv: { AUROTRONE_CI_RUN_SKILLS_PYTHON: "true" },
+    scopeEnv: { MAX_CI_RUN_SKILLS_PYTHON: "true" },
   });
   expect(readJsonOutput(result.outputs, "skills_python_targets_json")).toEqual(expected);
 });

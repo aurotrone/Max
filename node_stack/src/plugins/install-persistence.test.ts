@@ -22,7 +22,7 @@ import {
   readConfigFileSnapshotForWriteMock as readConfig,
 } from "../cli/plugins-cli-test-helpers.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { prepareRealInstallMetadata } from "./install-persistence.test-support.js";
 import type { PluginInstallRuntimeDeferral } from "./install-runtime-batch.js";
@@ -46,7 +46,7 @@ function persistNpm(
   {
     config = { plugins: { entries: {} } },
     ...options
-  }: Partial<PersistOptions> & { config?: AurotroneConfig } = {},
+  }: Partial<PersistOptions> & { config?: MaxConfig } = {},
 ) {
   return persistPluginInstall({
     pluginId,
@@ -84,13 +84,13 @@ function writeEnginePlugin(
   writeJson("package.json", {
     name: id,
     version: "1.0.0",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
   fs.writeFileSync(
     path.join(root, "index.js"),
     `${marker ? `require("node:fs").writeFileSync(${JSON.stringify(marker)}, ${JSON.stringify(id)}); ` : ""}throw new Error('install must not execute plugin runtime');`,
   );
-  writeJson("aurotrone.plugin.json", {
+  writeJson("max.plugin.json", {
     id,
     kind: "context-engine",
     contextEngineIds,
@@ -119,7 +119,7 @@ function mockReplacedInstall(
     directoryRemoval: { target: previous.installPath, ...(cleanup ? { cleanup } : {}) },
   });
 }
-function mockEnabledPlugin(pluginId: string): AurotroneConfig {
+function mockEnabledPlugin(pluginId: string): MaxConfig {
   const config = { plugins: { entries: { [pluginId]: { enabled: true } } } };
   enablePlugin.mockReturnValue({ config, enabled: true });
   return config;
@@ -145,11 +145,11 @@ function setManifests(
 
 const installWriteOptions = {
   assertConfigPathForWrite: () => {},
-  expectedConfigPath: "/tmp/aurotrone.json",
-  ownedConfigPathForWrite: "/tmp/aurotrone.json",
+  expectedConfigPath: "/tmp/max.json",
+  ownedConfigPathForWrite: "/tmp/max.json",
 };
 
-function installSnapshot(config: AurotroneConfig) {
+function installSnapshot(config: MaxConfig) {
   readConfig.mockResolvedValue({
     snapshot: { ...createTestConfigSnapshot(config), hash: "config-1" },
     writeOptions: installWriteOptions,
@@ -203,7 +203,7 @@ it.each<[string, boolean, string[] | undefined, string[] | undefined]>([
   "persists manifest engine selection and ownership: %s",
   async (_name, enabled, previousIds, declaredIds) => {
     await prepareRealInstallMetadata();
-    using directory = temporaryInstall("aurotrone-engine-install-");
+    using directory = temporaryInstall("max-engine-install-");
     const rootDir = directory.root;
     writeEnginePlugin(rootDir, "vendor-plugin", declaredIds);
     if (previousIds) {
@@ -246,7 +246,7 @@ it.each([
   "preserves current engine ownership during real install: %s",
   async (_name, competing, denied, selected) => {
     await prepareRealInstallMetadata();
-    using directory = temporaryInstall("aurotrone-owner-install-");
+    using directory = temporaryInstall("max-owner-install-");
     const rootDir = directory.root;
     const vendorDir = path.join(rootDir, "vendor-plugin");
     const ownerDir = path.join(rootDir, "owner-a");
@@ -257,7 +257,7 @@ it.each([
     ] as const) {
       writeEnginePlugin(dir, id, contextEngineIds, importMarker);
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         load: { paths: competing ? [ownerDir] : [] },
         entries: competing ? { "owner-a": { enabled: true } } : {},
@@ -324,8 +324,8 @@ it("removes a replaced managed install directory before refreshing the registry"
   mockEnabledPlugin("codex");
   const previousInstall = {
     source: "aurohub" as const,
-    spec: "aurohub:@aurotrone/codex",
-    installPath: "/tmp/aurotrone/extensions/codex",
+    spec: "aurohub:@max/codex",
+    installPath: "/tmp/max/extensions/codex",
   };
   mockReplacedInstall("codex", previousInstall);
   removeDirectory.mockResolvedValueOnce({
@@ -334,15 +334,15 @@ it("removes a replaced managed install directory before refreshing the registry"
   });
 
   await persistNpm("codex", {
-    install: npmInstall("@aurotrone/codex", "/tmp/aurotrone/npm/node_modules/@aurotrone/codex"),
+    install: npmInstall("@max/codex", "/tmp/max/npm/node_modules/@max/codex"),
   });
 
   expect(removeDirectory.mock.calls.map(([removal]) => removal)).toEqual([
-    { target: "/tmp/aurotrone/extensions/codex" },
+    { target: "/tmp/max/extensions/codex" },
   ]);
   expect(removeDirectory).toHaveBeenCalledBefore(refreshRegistry);
   expectRuntimeLogIncludes(
-    "Removed previous plugin install directory: /tmp/aurotrone/extensions/codex",
+    "Removed previous plugin install directory: /tmp/max/extensions/codex",
   );
 });
 
@@ -350,7 +350,7 @@ it.runIf(process.platform !== "win32")(
   "keeps a reinstall recorded under another spelling of the same directory",
   async () => {
     mockEnabledPlugin("foo");
-    using directory = temporaryInstall("aurotrone-plugin-alias-");
+    using directory = temporaryInstall("max-plugin-alias-");
     const realInstall = path.join(directory.root, "state", "extensions", "foo");
     fs.mkdirSync(realInstall, { recursive: true });
     const alias = path.join(directory.root, "state-alias");
@@ -373,22 +373,22 @@ it.runIf(process.platform !== "win32")(
 
 it("preserves replaced npm install directories across generation updates", async () => {
   mockEnabledPlugin("codex");
-  using directory = temporaryInstall("aurotrone-plugin-persist-");
+  using directory = temporaryInstall("max-plugin-persist-");
   const tempRoot = directory.root;
   const previousProjectRoot = path.join(tempRoot, "npm", "projects", "codex-v1");
-  const previousInstallPath = path.join(previousProjectRoot, "node_modules/@aurotrone/codex");
-  const nextInstallPath = path.join(tempRoot, "npm/projects/codex-v2/node_modules/@aurotrone/codex");
+  const previousInstallPath = path.join(previousProjectRoot, "node_modules/@max/codex");
+  const nextInstallPath = path.join(tempRoot, "npm/projects/codex-v2/node_modules/@max/codex");
   fs.mkdirSync(previousInstallPath, { recursive: true });
-  const previousInstall = npmInstall("@aurotrone/codex@1.0.0", previousInstallPath);
+  const previousInstall = npmInstall("@max/codex@1.0.0", previousInstallPath);
   mockReplacedInstall("codex", previousInstall, {
     kind: "npm",
     npmRoot: previousProjectRoot,
-    packageName: "@aurotrone/codex",
+    packageName: "@max/codex",
     rootKind: "isolated-project",
   });
 
   await persistNpm("codex", {
-    install: npmInstall("@aurotrone/codex@2.0.0", nextInstallPath),
+    install: npmInstall("@max/codex@2.0.0", nextInstallPath),
   });
 
   expect(removeDirectory).not.toHaveBeenCalled();
@@ -397,26 +397,26 @@ it("preserves replaced npm install directories across generation updates", async
 
 it("does not warn when the config-selected source is inside the npm install path", async () => {
   mockEnabledPlugin("discord");
-  mockActiveSource("discord", "/tmp/aurotrone/npm/node_modules/@aurotrone/discord/dist/index.js");
+  mockActiveSource("discord", "/tmp/max/npm/node_modules/@max/discord/dist/index.js");
 
   await persistNpm("discord", {
-    install: npmInstall("@aurotrone/discord", "/tmp/aurotrone/npm/node_modules/@aurotrone/discord"),
+    install: npmInstall("@max/discord", "/tmp/max/npm/node_modules/@max/discord"),
   });
 
   expect(pluginsCliRuntimeLogs.join("\n")).not.toContain("is not the active source");
 });
 it("restores runtime child policy when reinstalling its package owner", async () => {
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     plugins: { allow: ["memory-core"], deny: ["demo-plugin-npm", "other"] },
   };
   setInstalledPluginIndexInstallRecords({
-    "demo-package": { source: "npm", spec: "@aurotrone/demo-package@0.0.1" },
+    "demo-package": { source: "npm", spec: "@max/demo-package@0.0.1" },
   });
   setManifests({ id: "demo-plugin-npm", owner: "demo-package" });
 
   const next = await persistNpm("demo-package", {
     config: baseConfig,
-    install: npmInstall("@aurotrone/demo-package@0.0.1", "/tmp/demo-package"),
+    install: npmInstall("@max/demo-package@0.0.1", "/tmp/demo-package"),
   });
 
   expect(next.plugins).toMatchObject({
@@ -433,7 +433,7 @@ it.each(["needs-config", "MyPlug"])(
     const policyId = pluginId.toLowerCase();
     const hooks = { timeoutMs: 5_000 };
     const allow = pluginId === "needs-config" ? ["memory-core"] : undefined;
-    const baseConfig: AurotroneConfig = {
+    const baseConfig: MaxConfig = {
       plugins: {
         ...(allow ? { allow } : {}),
         deny: [policyId],
@@ -453,7 +453,7 @@ it.each(["needs-config", "MyPlug"])(
     const warning = `Installed plugin "${pluginId}" without enabling it because it requires configuration first.`;
     expectRuntimeLogIncludes(warning);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
-      `${warning} Configure it, then run \`aurotrone plugins enable ${pluginId}\`.`,
+      `${warning} Configure it, then run \`max plugins enable ${pluginId}\`.`,
     );
     expect(pluginsCliRuntimeLogs).toContain(`Installed plugin: ${pluginId}`);
     expect(writeIndex.mock.calls[0]?.[0]).toMatchObject({
@@ -463,7 +463,7 @@ it.each(["needs-config", "MyPlug"])(
 );
 
 it("reads mixed-case manifest policy from canonical lowercase entries on reinstall", async () => {
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     plugins: {
       entries: {
         myplug: { enabled: true, config: { token: "abc" } },
@@ -490,7 +490,7 @@ it("reads mixed-case manifest policy from canonical lowercase entries on reinsta
 it.each(["schema", "disabled config"] as const)("rejects invalid %s", async (kind) => {
   const malformedSchema = kind === "schema";
   const pluginId = malformedSchema ? "broken-schema" : "needs-config";
-  const config: AurotroneConfig = malformedSchema
+  const config: MaxConfig = malformedSchema
     ? {}
     : {
         plugins: { entries: { [pluginId]: { enabled: false, config: null as never } } },
@@ -534,7 +534,7 @@ it.each([
 });
 
 it("does not add disabled installs to restrictive allowlists", async () => {
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     plugins: { allow: ["memory-core"], deny: ["memory-lancedb"] },
   };
 

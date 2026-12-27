@@ -8,7 +8,7 @@ import { getNetworkRequestsViaPlaywright } from "./pw-tools-core.activity.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-describe.runIf(process.env.AUROTRONE_BROWSER_RESPONSE_E2E === "1")("CDP network metadata", () => {
+describe.runIf(process.env.MAX_BROWSER_RESPONSE_E2E === "1")("CDP network metadata", () => {
   it("keeps worker traffic and successful no-content navigations in the page log", async () => {
     const server = createServer((req, res) => {
       req.resume();
@@ -25,7 +25,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_RESPONSE_E2E === "1")("CDP network 
       }
     });
     const port = await listenOnLoopback(server);
-    const { context, cdpUrl } = await launchChromium(tempDirs.make("aurotrone-network-log-"));
+    const { context, cdpUrl } = await launchChromium(tempDirs.make("max-network-log-"));
     try {
       const page = context.pages()[0]!;
       const targetId = await readTargetId(page);

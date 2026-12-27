@@ -8,7 +8,7 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as gatewayLock from "../infra/gateway-lock.js";
 import { createPluginStateSyncKeyedStore } from "../plugin-state/plugin-state-store.js";
 import {
@@ -21,9 +21,9 @@ import { getActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { cleanupSummary } from "./sessions-cleanup-summary.test-support.js";
 import { sessionsCleanupCommand } from "./sessions-cleanup.js";
 import { runLocalSessionsCleanup } from "./sessions-cleanup.runtime.js";
@@ -38,12 +38,12 @@ const STORE_OPTIONS = {
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value));
 
 function cleanupFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionKey: string,
-  plugins: AurotroneConfig["plugins"] = { enabled: false },
+  plugins: MaxConfig["plugins"] = { enabled: false },
   withModel = false,
 ) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ...(withModel ? { defaults: { model: { primary: "other-provider/other-model" } } } : {}),
       entries: { main: { workspace: state.workspaceDir } },
@@ -105,14 +105,14 @@ function writeCleanupPlugins(bundledRoot: string) {
       },
     };`,
   });
-  writeJson(path.join(owner.dir, "aurotrone.plugin.json"), {
+  writeJson(path.join(owner.dir, "max.plugin.json"), {
     id: owner.id,
     activation: { onStartup: false, onAgentHarnesses: [HARNESS_ID] },
     configSchema: { type: "object", additionalProperties: false },
   });
   writeJson(path.join(owner.dir, "package.json"), {
-    name: `@aurotrone/${owner.id}`,
-    aurotrone: { extensions: ["./index.cjs"] },
+    name: `@max/${owner.id}`,
+    max: { extensions: ["./index.cjs"] },
   });
   const unrelated = writePlugin({
     id: "unrelated-cleanup-plugin",
@@ -144,10 +144,10 @@ afterEach(() => {
 afterAll(cleanupPluginLoaderFixturesForTest);
 
 it("keeps prior store summaries when a later target returns a failure", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "cleanup-partial",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_BUNDLED_PLUGINS_DIR: undefined },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_BUNDLED_PLUGINS_DIR: undefined },
     },
     async (state) => {
       const target = (agentId: string) => ({
@@ -180,7 +180,7 @@ it("keeps prior store summaries when a later target returns a failure", async ()
 });
 
 it("refuses an owned store, permits preview, and cleans only after exclusive admission", async () => {
-  await withAurotroneTestState({ label: "cleanup-maintenance-owner" }, async (state) => {
+  await withMaxTestState({ label: "cleanup-maintenance-owner" }, async (state) => {
     const { scope, read, cleanup, output } = cleanupFixture(state, "agent:main:hook:owned-cleanup");
     const entry = { sessionId: "owned-cleanup", updatedAt: Date.now() - 40 * 86_400_000 };
     await replaceSessionEntry(scope, entry);
@@ -194,7 +194,7 @@ it("refuses an owned store, permits preview, and cleans only after exclusive adm
     }
     try {
       await expect(cleanup({})).rejects.toThrow(
-        `Aurotrone process (PID ${process.pid}) owns this state; run Gateway-delegated cleanup without --store, or stop the Gateway`,
+        `Max process (PID ${process.pid}) owns this state; run Gateway-delegated cleanup without --store, or stop the Gateway`,
       );
       expect(read()).toMatchObject(entry);
       await cleanup({ dryRun: true, json: true });
@@ -223,11 +223,11 @@ it.each([
 ] as const)(
   "reclaims allowed $label ownership and reports policy exclusions without running unrelated plugins",
   async ({ metadata, activation }) => {
-    await withAurotroneTestState({ label: "offline-harness-cleanup" }, async (state) => {
+    await withMaxTestState({ label: "offline-harness-cleanup" }, async (state) => {
       const bundledRoot = state.path("bundled-plugins");
       const { owner, unrelated } = writeCleanupPlugins(bundledRoot);
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
       const sessionKey = "agent:main:hook:cleanup-owned";
       const siblingKey = "agent:main:cleanup-kept";
       const { scope, read, cleanup, runtime } = cleanupFixture(

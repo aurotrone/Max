@@ -25,7 +25,7 @@ import {
   readActiveGatewayLockIdentity,
   type GatewayLockIdentity,
 } from "../../infra/gateway-lock.js";
-import { classifyAurotroneArgv } from "../../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../../infra/gateway-process-argv.js";
 import { resolveGatewayServiceInspectionIdentity } from "../../infra/gateway-supervision.js";
 import { createUpdatePreflightDiagnostics } from "../../infra/update-failure-facts.js";
 import { updateInstallRootsMatch } from "../../infra/update-install-root.js";
@@ -69,8 +69,8 @@ function matchesStoppedService(
     state.command &&
     verdict &&
     "fingerprint" in verdict &&
-    resolveGatewayProfileSuffix(before.serviceEnv.AUROTRONE_PROFILE) ===
-      resolveGatewayProfileSuffix(state.env.AUROTRONE_PROFILE) &&
+    resolveGatewayProfileSuffix(before.serviceEnv.MAX_PROFILE) ===
+      resolveGatewayProfileSuffix(state.env.MAX_PROFILE) &&
     resolveName(before.serviceEnv) === resolveName(state.env) &&
     (process.platform !== "linux" ||
       before.serviceManagerUid === undefined ||
@@ -109,11 +109,11 @@ export async function inspectGatewayArtifactConsumer(params: {
       undefined,
       params.env,
     );
-    const entry = classifyAurotroneArgv(argv ?? [], {
+    const entry = classifyMaxArgv(argv ?? [], {
       requirePackageIdentity: true,
       pid: owner.pid,
     });
-    const ownerRoot = entry.kind === "aurotrone" ? entry.packageIdentity?.root : undefined;
+    const ownerRoot = entry.kind === "max" ? entry.packageIdentity?.root : undefined;
     packageRoot = ownerRoot;
     if (ownerRoot && params.roots.every((root) => !updateInstallRootsMatch(root, ownerRoot))) {
       return undefined;
@@ -162,7 +162,7 @@ export async function assertManagedGatewayArtifactPublication(params: {
   ) {
     throw new UpdatePreMutationError(
       "runtime-artifact-publication",
-      `Cannot replace Git runtime artifacts in ${servingVerdict.root}: its Gateway${serving.servicePid === undefined ? "" : ` (PID ${serving.servicePid})`} is still running and this update did not stop it. Stop that Gateway through its service manager, then rerun \`${formatCliCommand("aurotrone update", serving.serviceEnv)}\` without \`--no-restart\`. The serving runtime was left unchanged.`,
+      `Cannot replace Git runtime artifacts in ${servingVerdict.root}: its Gateway${serving.servicePid === undefined ? "" : ` (PID ${serving.servicePid})`} is still running and this update did not stop it. Stop that Gateway through its service manager, then rerun \`${formatCliCommand("max update", serving.serviceEnv)}\` without \`--no-restart\`. The serving runtime was left unchanged.`,
     );
   }
   const warning =
@@ -201,7 +201,7 @@ export async function assertManagedGatewayArtifactPublication(params: {
       observed = {
         ...state,
         env: mergeGatewayServiceEnv(
-          { ...state.env, AUROTRONE_PROFILE: before.serviceEnv.AUROTRONE_PROFILE },
+          { ...state.env, MAX_PROFILE: before.serviceEnv.MAX_PROFILE },
           state.command,
         ),
       };
@@ -233,8 +233,8 @@ export async function assertManagedGatewayArtifactPublication(params: {
         params.shouldRestart &&
         before.servicePid !== undefined &&
         state.runtime?.pid === before.servicePid &&
-        resolveGatewayProfileSuffix(state.env.AUROTRONE_PROFILE) ===
-          resolveGatewayProfileSuffix(before.serviceEnv.AUROTRONE_PROFILE)
+        resolveGatewayProfileSuffix(state.env.MAX_PROFILE) ===
+          resolveGatewayProfileSuffix(before.serviceEnv.MAX_PROFILE)
       ) {
         return true;
       }
@@ -294,8 +294,8 @@ export async function assertManagedGatewayArtifactPublication(params: {
         continue;
       }
       const name =
-        state.command?.environment?.AUROTRONE_PROFILE?.trim() ||
-        state.env.AUROTRONE_PROFILE?.trim() ||
+        state.command?.environment?.MAX_PROFILE?.trim() ||
+        state.env.MAX_PROFILE?.trim() ||
         (state.launchAgent
           ? path.posix.basename(state.launchAgent.target)
           : binding.windowsStartupEntry
@@ -422,10 +422,10 @@ export async function revalidateManagedGatewayServiceAfterUpdate(params: {
         required: `admitted service ownership ${verdict.kind}; manager UID ${before.serviceManagerUid ?? "unavailable"}`,
         detected: `${inspection.kind}; runtime ${params.state.runtime?.status ?? "unavailable"}; manager UID ${managerUid ?? "unavailable"}`,
         installRoot: await tryRealpathOrResolve(params.root),
-        binaryPath: path.join(params.root, "aurotrone.mjs"),
+        binaryPath: path.join(params.root, "max.mjs"),
         gatewayInstall: (await summarizeGatewayServiceLayout(params.state.command))
           ?.packageRootReal,
-        remedy: `${unavailable ? (inspection.inspectionReason || params.state.runtime?.inspectionFailure?.timeoutMs !== undefined ? inspection.message : GATEWAY_SERVICE_INSPECTION_WARNING) : "Gateway service ownership or manager identity changed."} Run aurotrone gateway status --deep and retry through the owning installation.`,
+        remedy: `${unavailable ? (inspection.inspectionReason || params.state.runtime?.inspectionFailure?.timeoutMs !== undefined ? inspection.message : GATEWAY_SERVICE_INSPECTION_WARNING) : "Gateway service ownership or manager identity changed."} Run max gateway status --deep and retry through the owning installation.`,
       }),
       undefined,
     );

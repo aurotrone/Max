@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
-import { asFiniteNumber, asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
+import { asFiniteNumber, asRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 
 type LogbookSnapshotPayload = { format: "jpeg"; base64: string } | { error: string };
 
@@ -23,7 +23,7 @@ export async function handleLogbookSnapshot(rawParams: unknown): Promise<Logbook
     100,
     Math.max(10, Math.round((quality && quality > 0 && quality <= 1 ? quality : 0.6) * 100)),
   );
-  const captureDir = path.join(resolvePreferredAurotroneTmpDir(), "logbook");
+  const captureDir = path.join(resolvePreferredMaxTmpDir(), "logbook");
   await mkdir(captureDir, { recursive: true, mode: 0o700 });
   await chmod(captureDir, 0o700);
   const filePath = path.join(captureDir, `logbook-snapshot-${randomUUID()}.jpg`);

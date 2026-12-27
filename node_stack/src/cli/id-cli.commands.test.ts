@@ -9,7 +9,7 @@ import {
   ROOT_EPOCH,
   type RebindPreparation,
   type SignedStatement,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { authorizeOperatorScopesForMethod } from "../gateway/method-scopes.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli } from "./gateway-rpc.js";
@@ -19,7 +19,7 @@ vi.mock(import("./gateway-rpc.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   callGatewayFromCli: vi.fn(),
 }));
-vi.mock(import("@aurotrone/media-core/read-byte-stream-with-limit"), async (importOriginal) => ({
+vi.mock(import("@max/media-core/read-byte-stream-with-limit"), async (importOriginal) => ({
   ...(await importOriginal()),
   readByteStreamWithLimit: () => Promise.resolve(Buffer.from(kitText)),
 }));
@@ -76,10 +76,10 @@ beforeEach(() => {
       if (!authorization.allowed) {
         throw new Error(`missing scope: ${authorization.missingScope}`);
       }
-      if (method === "aurotroneId.status") {
+      if (method === "maxId.status") {
         return { status: { state: "on" }, link: { linked: true } };
       }
-      if (method === "aurotroneId.people") {
+      if (method === "maxId.people") {
         if (readFailure) {
           throw readFailure;
         }
@@ -118,7 +118,7 @@ beforeEach(() => {
           ok: true,
           bindingSeq,
           ...(followUpError
-            ? { moved: true, published: null, followUpError, nextStep: "aurotrone id status" }
+            ? { moved: true, published: null, followUpError, nextStep: "max id status" }
             : {}),
         };
       }
@@ -180,12 +180,12 @@ describe("registered id commands", () => {
           bindingSeq: 2,
           published: null,
           publicationError: "connection closed",
-          nextStep: "aurotrone id status",
+          nextStep: "max id status",
         });
       } else {
         expect(output).toContain("committed");
         expect(output).toContain("Publication check failed: connection closed");
-        expect(output).toContain("aurotrone id status");
+        expect(output).toContain("max id status");
         expect(output).toContain("Do not repeat");
       }
     },
@@ -199,7 +199,7 @@ describe("registered id commands", () => {
       expect(commits).toHaveLength(1);
       expect(process.exitCode).toBe(2);
       expect(
-        vi.mocked(callGatewayFromCli).mock.calls.some(([method]) => method === "aurotroneId.people"),
+        vi.mocked(callGatewayFromCli).mock.calls.some(([method]) => method === "maxId.people"),
       ).toBe(false);
       if (json) {
         expect(JSON.parse(output)).toEqual({
@@ -207,12 +207,12 @@ describe("registered id commands", () => {
           bindingSeq: 2,
           published: null,
           followUpError: "restart failed",
-          nextStep: "aurotrone id status",
+          nextStep: "max id status",
         });
       } else {
         expect(output).toContain("committed");
         expect(output).toContain("Follow-up failed: restart failed");
-        expect(output).toContain("aurotrone id status");
+        expect(output).toContain("max id status");
         expect(output).toContain("Do not repeat rebind");
       }
     },

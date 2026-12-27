@@ -1,13 +1,13 @@
-import { resolveAgentDir, resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveRememberAcrossConversations } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { getMemoryCapabilityRegistration } from "aurotrone/plugin-sdk/memory-host-core";
+import { resolveAgentDir, resolveAgentWorkspaceDir } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveRememberAcrossConversations } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { getMemoryCapabilityRegistration } from "max/plugin-sdk/memory-host-core";
 import {
   normalizePluginsConfig,
   resolveLivePluginConfigObject,
-} from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { rethrowIncognitoSessionError } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/plugin-config-runtime";
+import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { rethrowIncognitoSessionError } from "max/plugin-sdk/session-store-runtime";
 import {
   applyCliRuntimeRecallTimeoutDefault,
   hasDeprecatedModelFallbackPolicy,
@@ -59,9 +59,9 @@ export default definePluginEntry({
   id: "active-memory",
   name: "Active Memory",
   description: "Proactively surfaces relevant memory before eligible conversational replies.",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const readCurrentConfig = () => readActiveMemoryConfig(api);
-    const resolveSelectedRecallToolNames = (cfg: AurotroneConfig) => {
+    const resolveSelectedRecallToolNames = (cfg: MaxConfig) => {
       const selectedPluginId = normalizePluginsConfig(cfg.plugins).slots.memory;
       const registration = getMemoryCapabilityRegistration();
       if (!registration || registration.pluginId !== selectedPluginId) {
@@ -97,7 +97,7 @@ export default definePluginEntry({
     };
     const refreshLiveConfigFromRuntime = () => {
       const livePluginConfig = resolveLivePluginConfigObject(
-        () => api.runtime.config.current() as AurotroneConfig,
+        () => api.runtime.config.current() as MaxConfig,
         "active-memory",
         api.pluginConfig as Record<string, unknown>,
       );
@@ -133,7 +133,7 @@ export default definePluginEntry({
             : undefined;
         refreshLiveConfigFromRuntime();
         if (isGlobal) {
-          const currentConfig = api.runtime.config.current() as AurotroneConfig;
+          const currentConfig = api.runtime.config.current() as MaxConfig;
           if (action === "status") {
             return {
               text: `Active Memory: ${isActiveMemoryGloballyEnabled(currentConfig) ? "on" : "off"} globally.`,

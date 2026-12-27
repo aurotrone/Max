@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { NpmSpecResolution } from "../infra/npm-registry-spec.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
 import { buildNpmResolutionInstallFields } from "./installs.js";
@@ -10,7 +10,7 @@ import {
 } from "./update-source.js";
 
 export async function reconcileUnchangedUpdate(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   record: UpdatablePluginInstallRecord;
   currentVersion: string;
@@ -20,7 +20,7 @@ export async function reconcileUnchangedUpdate(params: {
   timeoutMs?: number;
   hasSpecOverride: boolean;
   syncOfficialInstall: boolean;
-}): Promise<{ config: AurotroneConfig; changed: boolean; outcome: PluginUpdateOutcome }> {
+}): Promise<{ config: MaxConfig; changed: boolean; outcome: PluginUpdateOutcome }> {
   const newerExactPinnedDefaultLine = !params.hasSpecOverride
     ? await resolveNewerExactPinnedNpmDefaultLine({
         currentVersion: params.currentVersion,
@@ -82,11 +82,11 @@ export async function reconcileUnchangedUpdate(params: {
 }
 
 export function reconcileRetainedSpec(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   record: UpdatablePluginInstallRecord,
   recordSpec: string | undefined,
-): AurotroneConfig {
+): MaxConfig {
   if (recordSpec === undefined || recordSpec === record.spec) {
     return config;
   }

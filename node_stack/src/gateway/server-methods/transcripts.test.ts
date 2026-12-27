@@ -5,7 +5,7 @@ import {
   TRANSCRIPTS_EXPORT_MAX_BYTES,
   TRANSCRIPTS_RESULT_MAX_BYTES,
 } from "../../../packages/gateway-protocol/src/schema/transcripts.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
@@ -14,17 +14,17 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createTranscriptCaptureAppends } from "../../transcripts/capture-appends.js";
 import { activeSessions } from "../../transcripts/capture-startup.js";
 import { startTranscripts } from "../../transcripts/capture.js";
@@ -47,8 +47,8 @@ import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js
 const profileState = { scenario: "minimal", prepareProfileCatalog: true } as const;
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 const logGateway = { warn: vi.fn() };
 
@@ -65,7 +65,7 @@ function client(profileId?: string, scopes = ["operator.read"]): GatewayClient {
 function roles(
   others: "none" | "invited" | "view",
   scopes: OperatorScope[] = ["operator.read"],
-): AurotroneConfig {
+): MaxConfig {
   return {
     gateway: {
       roles: {
@@ -80,7 +80,7 @@ function roles(
 async function request(
   method: string,
   params: Record<string, unknown> = {},
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   caller = client(),
 ) {
   const respond = vi.fn<RespondFn>();
@@ -112,14 +112,14 @@ async function seed(stateDir: string) {
 
 describe("transcript Gateway read authorization and errors", () => {
   it("keeps the same archive available across capture changes and a database reopen", async () => {
-    await withAurotroneTestState(profileState, async ({ stateDir }) => {
+    await withMaxTestState(profileState, async ({ stateDir }) => {
       const { selector } = await seed(stateDir);
       const [, original] = await request("transcripts.get", { selector, includeUtterances: true });
       expect(original).toMatchObject({
         session: { selector, providerName: "Manual Transcript Import" },
         utterances: [{ text: "Archive-only text" }],
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       for (const enabled of [false, true]) {
         const cfg = { transcripts: { enabled } };
         expect((await request("transcripts.status", {}, cfg))[1]).toMatchObject({
@@ -148,7 +148,7 @@ describe("transcript Gateway read authorization and errors", () => {
   });
 
   it("requires write scope and archive visibility to generate notes", async () => {
-    await withAurotroneTestState(profileState, async ({ stateDir }) => {
+    await withMaxTestState(profileState, async ({ stateDir }) => {
       const { selector, store, session } = await seed(stateDir);
       expect((await request("transcripts.summarize", { selector }))[0]).toBe(false);
       expect(
@@ -183,7 +183,7 @@ describe("transcript Gateway read authorization and errors", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("returns explicit byte-limit errors without a partial read or download", async () => {
-    await withAurotroneTestState(profileState, async (state) => {
+    await withMaxTestState(profileState, async (state) => {
       const { store, session, selector } = await seed(state.stateDir);
       await store.appendUtteranceForSession(session, {
         text: "x".repeat(TRANSCRIPTS_EXPORT_MAX_BYTES + 1),
@@ -212,7 +212,7 @@ describe("transcript Gateway read authorization and errors", () => {
   });
 
   it("keeps configured capture intent out of RPC results and durable session metadata", async () => {
-    await withAurotroneTestState(profileState, async (state) => {
+    await withMaxTestState(profileState, async (state) => {
       const source = { providerId: "fixture-voice", channelId: "room" };
       const cfg = { transcripts: { autoStart: [source] } };
       const previousRegistry = captureActivePluginRegistrySnapshot();
@@ -261,7 +261,7 @@ describe("transcript Gateway read authorization and errors", () => {
   it.each(["none", "invited"] as const)(
     "denies every global archive read for sessions.others:%s even with allowed or forged agent filters",
     async (others) => {
-      await withAurotroneTestState(profileState, async (state) => {
+      await withMaxTestState(profileState, async (state) => {
         const { selector } = await seed(state.stateDir);
         const profile = ensureProfileForEmail("transcript-guest@example.test");
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -289,7 +289,7 @@ describe("transcript Gateway read authorization and errors", () => {
   );
 
   it("preserves global reads for view roles and admins without treating the creation agent allowlist as read scope", async () => {
-    await withAurotroneTestState(profileState, async (state) => {
+    await withMaxTestState(profileState, async (state) => {
       const { selector } = await seed(state.stateDir);
       const profile = ensureProfileForEmail("transcript-reader@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -328,7 +328,7 @@ describe("transcript Gateway read authorization and errors", () => {
   });
 
   it("uses the normal operator role and scope fence and never advertises a capture mutation method", async () => {
-    await withAurotroneTestState(profileState, async () => {
+    await withMaxTestState(profileState, async () => {
       for (const [method, params] of [
         ["transcripts.list", {}],
         ["transcripts.get", { selector: "missing" }],
@@ -357,7 +357,7 @@ describe("transcript Gateway read authorization and errors", () => {
   it.each(["archive role", "cancellation"])(
     "refuses a public page after %s changes during its worker read",
     async (kind) => {
-      await withAurotroneTestState(profileState, async ({ stateDir }) => {
+      await withMaxTestState(profileState, async ({ stateDir }) => {
         const { store } = await seed(stateDir);
         const profile = ensureProfileForEmail("public-page-reader@example.test");
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -422,7 +422,7 @@ describe("transcript Gateway read authorization and errors", () => {
   });
 
   it("rejects invalid requests and missing selectors, and redacts archive failures", async () => {
-    await withAurotroneTestState(profileState, async (state) => {
+    await withMaxTestState(profileState, async (state) => {
       const { session, selector } = await seed(state.stateDir);
       for (const [method, params] of [
         ["transcripts.list", { limit: 201 }],
@@ -445,7 +445,7 @@ describe("transcript Gateway read authorization and errors", () => {
         });
       }
       expect(logGateway.warn).not.toHaveBeenCalled();
-      const { db } = openAurotroneStateDatabase();
+      const { db } = openMaxStateDatabase();
       const corruptSource = "private corrupt source /host/private/path";
       executeSqliteQuerySync(
         db,
@@ -510,21 +510,21 @@ describe("meeting transcript RPC", () => {
     return response;
   }
 
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState(profileState);
+    state = await createMaxTestState(profileState);
     const stateDir = state.stateDir;
     vi.spyOn(transcriptProviders, "getTranscriptSourceProvider").mockReturnValue(undefined);
     store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
     await store.writeSession(session);
   });
   afterEach(async () => {
     await clearTranscriptCapturesForTest();
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await state.cleanup();
   });
 
@@ -620,7 +620,7 @@ describe("meeting transcript RPC", () => {
   it("reads older stored notes without participant or model attribution fields", async () => {
     const summary = summarizeTranscripts({ session, utterances: [{ text: "Legacy notes." }] });
     await store.writeSummary(summary, session);
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     const summaryJson = JSON.stringify({ ...summary, participants: undefined, source: undefined });
     executeSqliteQuerySync(
       database,

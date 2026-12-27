@@ -18,11 +18,11 @@ const fs=require('node:fs');
 const record=(event,data={})=>fs.appendFileSync(${JSON.stringify(tracePath)},JSON.stringify({event,...data})+'\\n');
 // NODE_OPTIONS also preloads the state worker, whose argv[1] is not the caller.
 // Its PID is shared with the caller; the detached helper must still publish cancellation.
-if(process.argv[1]===${JSON.stringify(callerPath)}) process.env.AUROTRONE_TEST_HANDOFF_CALLER_PID=String(process.pid);
-if(process.env.AUROTRONE_TEST_HANDOFF_CALLER_PID===String(process.pid) && ${mode !== "transfer"}) {
+if(process.argv[1]===${JSON.stringify(callerPath)}) process.env.MAX_TEST_HANDOFF_CALLER_PID=String(process.pid);
+if(process.env.MAX_TEST_HANDOFF_CALLER_PID===String(process.pid) && ${mode !== "transfer"}) {
   const {DatabaseSync}=require('node:sqlite'), prepare=DatabaseSync.prototype.prepare;
   DatabaseSync.prototype.prepare=function(sql) {
-    if(this.location()===${JSON.stringify(path.join(root, "state/aurotrone.sqlite"))} && /^insert into "gateway_restart_sentinel"/i.test(sql)) {
+    if(this.location()===${JSON.stringify(path.join(root, "state/max.sqlite"))} && /^insert into "gateway_restart_sentinel"/i.test(sql)) {
       const db=new DatabaseSync(${JSON.stringify(leasePath)},{readOnly:true});
       const lease=db.prepare('SELECT owner FROM managed_update_handoffs WHERE install_root=?').get(${JSON.stringify(root)});
       db.close();record('publication-denied',{ready:!!lease});

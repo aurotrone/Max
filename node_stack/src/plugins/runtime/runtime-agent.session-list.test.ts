@@ -5,17 +5,17 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../../config/sessions/session-accessor.sqlite-participants.native.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withPluginRuntimePluginScope } from "./gateway-request-scope.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 
 const fields = (name: string) => ({ sessionId: name, category: "Team", execCwd: `/work/${name}` });
 
 it("lists exact selected keys without losing full entry fields", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { session } = createRuntimeAgent();
     for (const name of ["selected", "other", "alpha"]) {
@@ -66,8 +66,8 @@ it("lists exact selected keys without losing full entry fields", async () => {
     }
     expect(assertions).toHaveLength(2);
     assertions.forEach((assertCurrent) => expect(assertCurrent).not.toThrow());
-    const pathname = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-    await closeAurotroneAgentDatabasesAsync();
+    const pathname = resolveMaxAgentSqlitePath({ agentId: "main" });
+    await closeMaxAgentDatabasesAsync();
     fs.renameSync(pathname, `${pathname}.previous`);
     fs.copyFileSync(`${pathname}.previous`, pathname);
     assertions.forEach((assertCurrent) => expect(assertCurrent).toThrow());
@@ -75,7 +75,7 @@ it("lists exact selected keys without losing full entry fields", async () => {
 });
 
 it("refreshes asynchronous descriptive reads after a native session replacement", async () => {
-  await withAurotroneTestState({ label: "plugin-runtime-async-session-read" }, async () => {
+  await withMaxTestState({ label: "plugin-runtime-async-session-read" }, async () => {
     setRuntimeConfigSnapshot({});
     const { session } = createRuntimeAgent();
     const scope = { agentId: "main", sessionKey: "agent:main:clickclack:channel:discussion" };

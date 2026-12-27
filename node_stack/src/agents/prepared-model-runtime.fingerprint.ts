@@ -1,4 +1,4 @@
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { sha256Base64Url } from "../infra/crypto-digest.js";
 
 export const fingerprintPreparedRuntimeFacts = (value: unknown): string =>

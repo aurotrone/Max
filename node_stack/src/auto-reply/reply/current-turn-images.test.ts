@@ -16,7 +16,7 @@ vi.mock("./agent-turn-attachments.js", async (importOriginal) => {
   };
 });
 
-const stateDirEnv = captureEnv(["AUROTRONE_STATE_DIR"]);
+const stateDirEnv = captureEnv(["MAX_STATE_DIR"]);
 const PDF_BYTES = Buffer.from("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n");
 
 const image = (data: string, mimeType = "image/png") => ({
@@ -54,13 +54,13 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("hydrates Telegram-style state-relative media into native prompt images", async () => {
-    const base = tempDirs.make("aurotrone-current-turn-images-");
+    const base = tempDirs.make("max-current-turn-images-");
     const stateDir = path.join(base, "state");
     const cwd = path.join(base, "cwd");
     const relativePath = "media/inbound/telegram.jpg";
     await writeMedia(relativePath, "telegram-image", stateDir);
     await fs.mkdir(cwd, { recursive: true });
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     vi.spyOn(process, "cwd").mockReturnValue(cwd);
 
     const result = await resolve({ media: [{ path: relativePath, contentType: "image/jpeg" }] });
@@ -78,7 +78,7 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("does not duplicate a prepared host-staged image during runner hydration", async () => {
-    const base = tempDirs.make("aurotrone-current-turn-images-");
+    const base = tempDirs.make("max-current-turn-images-");
     const stagingRoot = path.join(base, "media", "inbound", "staged");
     const attachment = await writeMedia("photo.png", "host-staged-image", stagingRoot);
     const prepared = await resolve({ media: [attachment] });
@@ -93,7 +93,7 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("does not let a staging root expose sibling workspace images", async () => {
-    const base = tempDirs.make("aurotrone-current-turn-images-");
+    const base = tempDirs.make("max-current-turn-images-");
     const stagingRoot = path.join(base, "media", "inbound", "staged");
     const attachment = await writeMedia("private.png", "private-workspace-image", base);
     await fs.mkdir(stagingRoot, { recursive: true });

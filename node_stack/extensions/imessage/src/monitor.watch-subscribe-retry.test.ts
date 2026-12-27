@@ -1,8 +1,8 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { redactIdentifier } from "aurotrone/plugin-sdk/logging-core";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import type { waitForTransportReady as WaitForReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { redactIdentifier } from "max/plugin-sdk/logging-core";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import type { waitForTransportReady as WaitForReady } from "max/plugin-sdk/transport-ready-runtime";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { createIMessageRpcClient, IMessageRpcClient } from "./client.js";
@@ -19,7 +19,7 @@ const attachAbortHandler = vi.hoisted(() =>
 );
 
 // mock-isolation: Readiness is fixture-controlled; no installed Messages transport is probed.
-vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("max/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: waitUntilReady,
 }));
 
@@ -104,7 +104,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/transport-ready-runtime");
+  vi.doUnmock("max/plugin-sdk/transport-ready-runtime");
   vi.doUnmock("./client.js");
   vi.doUnmock("./monitor/abort-handler.js");
   vi.resetModules();

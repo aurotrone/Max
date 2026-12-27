@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { McpServerConfig } from "../../../../src/config/types.mcp.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import {
@@ -18,8 +18,8 @@ import {
   type CapturedChild,
 } from "./gateway-node-mcp.test-support.js";
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim() ?? "";
-const LIVE_ENABLED = process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(OPENAI_API_KEY);
-const MODEL_ID = process.env.AUROTRONE_MCP_LIVE_MODEL?.trim() || "gpt-5.6-luna";
+const LIVE_ENABLED = process.env.MAX_LIVE_TEST === "1" && Boolean(OPENAI_API_KEY);
+const MODEL_ID = process.env.MAX_MCP_LIVE_MODEL?.trim() || "gpt-5.6-luna";
 const MODEL_REF = `openai/${MODEL_ID}`;
 const REQUEST_TIMEOUT_MS = 120_000;
 const LIVE_TEST_TIMEOUT_MS = 5 * 60_000;
@@ -79,12 +79,12 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
     { timeout: LIVE_TEST_TIMEOUT_MS },
     async ({ signal }) => {
       const repoRoot = process.cwd();
-      const taskRoot = tempDirs.make("aurotrone-gateway-node-mcp-live-");
+      const taskRoot = tempDirs.make("max-gateway-node-mcp-live-");
       const gatewayParent = path.join(taskRoot, "gateway");
       const nodeRoot = path.join(taskRoot, "node");
       const nodeHome = path.join(nodeRoot, "home");
       const nodeStateDir = path.join(nodeRoot, "state");
-      const nodeConfigPath = path.join(nodeRoot, "aurotrone.json");
+      const nodeConfigPath = path.join(nodeRoot, "max.json");
       const nodeWorkspace = path.join(nodeRoot, "workspace");
       const nodeTempDir = path.join(nodeRoot, "tmp");
       const fixturePath = path.join(
@@ -116,7 +116,7 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
           repoRoot,
           createChildEnv({ home: nodeHome, tempDir: nodeTempDir }),
         );
-        const nodeConfig: AurotroneConfig = {
+        const nodeConfig: MaxConfig = {
           gateway: { mode: "local" },
           agents: { defaults: { workspace: nodeWorkspace } },
           plugins: { enabled: false },
@@ -143,7 +143,7 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
           enabledPluginIds: ["codex"],
           runtimeEnvPatch: {
             OPENAI_API_KEY,
-            AUROTRONE_SKIP_CHANNELS: "1",
+            MAX_SKIP_CHANNELS: "1",
           },
           mutateConfig: (cfg) => {
             return {
@@ -190,11 +190,11 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
           home: nodeHome,
           tempDir: nodeTempDir,
           extra: {
-            AUROTRONE_HOME: nodeHome,
-            AUROTRONE_STATE_DIR: nodeStateDir,
-            AUROTRONE_CONFIG_PATH: nodeConfigPath,
-            AUROTRONE_GATEWAY_TOKEN: gateway.token,
-            AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1",
+            MAX_HOME: nodeHome,
+            MAX_STATE_DIR: nodeStateDir,
+            MAX_CONFIG_PATH: nodeConfigPath,
+            MAX_GATEWAY_TOKEN: gateway.token,
+            MAX_ALLOW_INSECURE_PRIVATE_WS: "1",
           },
         });
         expect(nodeEnv).not.toHaveProperty("OPENAI_API_KEY");

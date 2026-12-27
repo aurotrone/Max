@@ -1,7 +1,7 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { listSqliteSidecars } from "../test-utils/store-snapshot.test-support.js";
 import { applyAllowAlwaysDecision } from "./exec-approvals-allow-always.js";
@@ -59,9 +59,9 @@ it("reapproval replaces obsolete grants for the same executable", () => {
 });
 
 it("removes inactive generated grants without changing manual or cwd-bound rules", async () => {
-  await withTestDir({ prefix: "aurotrone-exec-approval-migration-" }, async (home) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    closeAurotroneStateDatabaseForTest();
+  await withTestDir({ prefix: "max-exec-approval-migration-" }, async (home) => {
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
+    closeMaxStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       const file = mainFile([
@@ -86,7 +86,7 @@ it("removes inactive generated grants without changing manual or cwd-bound rules
         expect.objectContaining({ pattern: "=node-command:marker", source: "allow-always" }),
       ]);
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }
@@ -94,14 +94,14 @@ it("removes inactive generated grants without changing manual or cwd-bound rules
 });
 
 it("reads before writing: a store without obsolete grants is not opened for writing", async () => {
-  await withTestDir({ prefix: "aurotrone-exec-approval-clean-" }, async (home) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    closeAurotroneStateDatabaseForTest();
+  await withTestDir({ prefix: "max-exec-approval-clean-" }, async (home) => {
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
+    closeMaxStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       saveExecApprovals(mainFile([generated("/usr/bin/git", current)]));
-      closeAurotroneStateDatabaseForTest();
-      const holder = new DatabaseSync(path.join(home, ".aurotrone", "state", "aurotrone.sqlite"));
+      closeMaxStateDatabaseForTest();
+      const holder = new DatabaseSync(path.join(home, ".max", "state", "max.sqlite"));
       holder.exec("BEGIN IMMEDIATE");
       try {
         expect(countStoredObsoleteGeneratedExecApprovals()).toBe(0);
@@ -111,7 +111,7 @@ it("reads before writing: a store without obsolete grants is not opened for writ
         holder.close();
       }
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }
@@ -119,25 +119,25 @@ it("reads before writing: a store without obsolete grants is not opened for writ
 });
 
 it("goes straight to the write transaction for a store no connection holds, leaving no sidecars", async () => {
-  await withTestDir({ prefix: "aurotrone-exec-approval-unheld-" }, async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    closeAurotroneStateDatabaseForTest();
+  await withTestDir({ prefix: "max-exec-approval-unheld-" }, async (home) => {
+    const stateDir = path.join(home, ".max");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    closeMaxStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       saveExecApprovals(mainFile([generated("/usr/bin/git", current)]));
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       expect(listSqliteSidecars(stateDir)).toEqual([]);
 
       expect(repairObsoleteGeneratedExecApprovals()).toBe(0);
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
 
       expect(listSqliteSidecars(stateDir)).toEqual([]);
       expect(loadExecApprovalsReadOnly().agents?.main?.allowlist).toEqual([
         expect.objectContaining(generated("/usr/bin/git", current)),
       ]);
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }

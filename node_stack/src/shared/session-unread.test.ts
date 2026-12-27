@@ -43,7 +43,7 @@ const assistant = (text: string) => ({
 
 async function runTurnAfterRead(messages: Record<string, unknown>[]) {
   setRuntimeConfigSnapshot({});
-  const dir = sessionDirs.make("aurotrone-unread-");
+  const dir = sessionDirs.make("max-unread-");
   const target = {
     agentId: "main",
     sessionId,

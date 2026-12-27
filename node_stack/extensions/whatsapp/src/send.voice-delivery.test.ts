@@ -2,10 +2,10 @@ import type { WAMessage } from "baileys";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS } from "max/plugin-sdk/media-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWebSendApi } from "./inbound/send-api.js";
 import { createAcceptedWhatsAppSendResult } from "./inbound/send-result.test-helper.js";
@@ -19,12 +19,12 @@ const hoisted = vi.hoisted(() => ({
 }));
 const recordChannelActivity = vi.hoisted(() => vi.fn());
 const loadWebMediaMock = hoisted.loadOutboundMediaFromUrl;
-const WHATSAPP_TEST_CFG: AurotroneConfig = { channels: { whatsapp: {} } };
+const WHATSAPP_TEST_CFG: MaxConfig = { channels: { whatsapp: {} } };
 
-vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async () => {
+vi.mock("max/plugin-sdk/channel-activity-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/channel-activity-runtime")
-  >("aurotrone/plugin-sdk/channel-activity-runtime");
+    typeof import("max/plugin-sdk/channel-activity-runtime")
+  >("max/plugin-sdk/channel-activity-runtime");
   return { ...actual, recordChannelActivity };
 });
 
@@ -36,16 +36,16 @@ vi.mock("./connection-controller-runtime-context.js", () => ({
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/outbound-media", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
-    "aurotrone/plugin-sdk/outbound-media",
+vi.mock("max/plugin-sdk/outbound-media", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/outbound-media")>(
+    "max/plugin-sdk/outbound-media",
   );
   return { ...actual, loadOutboundMediaFromUrl: hoisted.loadOutboundMediaFromUrl };
 });
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
-    "aurotrone/plugin-sdk/media-runtime",
+vi.mock("max/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/media-runtime")>(
+    "max/plugin-sdk/media-runtime",
   );
   return { ...actual, transcodeAudioBufferToOpus: hoisted.transcodeAudioBufferToOpus };
 });

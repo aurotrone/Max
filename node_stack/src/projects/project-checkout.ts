@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import { insideGitCheckout, runGit } from "../agents/worktrees/git.js";
 import {
-  AurotroneStateLeaseError,
-  type AurotroneStateAsyncLeaseContext,
-  withAurotroneStateLeaseAsync,
-} from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  MaxStateLeaseError,
+  type MaxStateAsyncLeaseContext,
+  withMaxStateLeaseAsync,
+} from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 
 const PROJECT_CHECKOUT_LEASE_MS = 30_000;
 const PROJECT_CHECKOUT_WAIT_MS = 30_000;
@@ -14,8 +14,8 @@ export class ProjectCheckoutError extends Error {
   override name = "ProjectCheckoutError";
 }
 
-export class ProjectCheckoutBusyError extends AurotroneStateLeaseError {
-  constructor(cause: AurotroneStateLeaseError) {
+export class ProjectCheckoutBusyError extends MaxStateLeaseError {
+  constructor(cause: MaxStateLeaseError) {
     super(cause.message, { code: cause.code, cause });
   }
 }
@@ -23,16 +23,16 @@ export class ProjectCheckoutBusyError extends AurotroneStateLeaseError {
 export async function withProjectCheckoutLifecycle<T>(
   repoRoot: string,
   options: {
-    context: AurotroneStateWorkerContext;
+    context: MaxStateWorkerContext;
     signal?: AbortSignal;
     waitMs?: number;
     operation?: string;
   },
-  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: MaxStateAsyncLeaseContext) => Promise<T>,
 ): Promise<T> {
   let entered = false;
   try {
-    return await withAurotroneStateLeaseAsync(
+    return await withMaxStateLeaseAsync(
       {
         scope: "projects.checkout",
         key: repoRoot,
@@ -52,8 +52,8 @@ export async function withProjectCheckoutLifecycle<T>(
     if (
       !entered &&
       options.waitMs === 0 &&
-      error instanceof AurotroneStateLeaseError &&
-      error.code === "AUROTRONE_STATE_LEASE_HELD"
+      error instanceof MaxStateLeaseError &&
+      error.code === "MAX_STATE_LEASE_HELD"
     ) {
       throw new ProjectCheckoutBusyError(error);
     }

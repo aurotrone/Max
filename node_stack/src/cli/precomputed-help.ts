@@ -10,7 +10,7 @@ const PRECOMPUTED_COMMAND_HELP_NAMES = new Set([
 
 export async function tryOutputPrecomputedCommandHelp(argv: string[]): Promise<boolean> {
   const env = process.env;
-  if (env.AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1") {
+  if (env.MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1") {
     return false;
   }
 

@@ -22,7 +22,7 @@ describe("ollama provider policy public artifact", () => {
       api: "ollama",
       modelId: "kimi-k3",
       reasoning: true,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       modelProfileDefaultThinkingLevel: "low",
     } as const;
     expect(resolveThinkingProfile(context)).toMatchObject({

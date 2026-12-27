@@ -7,13 +7,13 @@ read_when:
 title: "Discovery and transports"
 ---
 
-Aurotrone has two related but distinct discovery problems:
+Max has two related but distinct discovery problems:
 
 1. **Operator remote control**: the macOS menu bar app controlling a Gateway running elsewhere.
 2. **Node pairing**: iOS/Android (and future nodes) finding a Gateway and pairing securely.
 
 All network discovery/advertising lives in the **Gateway**
-(`aurotrone gateway`); clients (mac app, iOS) are consumers only.
+(`max gateway`); clients (mac app, iOS) are consumers only.
 
 ## Terms
 
@@ -41,7 +41,7 @@ Protocol details: [Gateway protocol](/gateway/protocol).
 
 ### 1) Bonjour / DNS-SD
 
-Multicast Bonjour is best-effort and does not cross networks. Aurotrone also
+Multicast Bonjour is best-effort and does not cross networks. Max also
 supports browsing the same Gateway beacon via a configured wide-area DNS-SD
 domain, so discovery can cover both `local.` on the same LAN and a configured
 unicast DNS-SD domain for cross-network discovery.
@@ -56,7 +56,7 @@ Troubleshooting and beacon details: [Bonjour](/gateway/bonjour).
 
 #### Service beacon details
 
-- Service type: `_aurotrone-gw._tcp` (Gateway transport beacon).
+- Service type: `_max-gw._tcp` (Gateway transport beacon).
 - TXT keys (non-secret):
 
   | Key                         | Notes                                                                                                                                                            |
@@ -86,23 +86,23 @@ Security notes:
 
 Enable, disable, and override:
 
-- `aurotrone plugins enable bonjour` enables LAN multicast advertising.
-- `discovery.mdns.mode` in `aurotrone.json` controls mDNS broadcast:
+- `max plugins enable bonjour` enables LAN multicast advertising.
+- `discovery.mdns.mode` in `max.json` controls mDNS broadcast:
   `"minimal"` (default), `"full"` (adds `cliPath`/`sshPort` to both the LAN
   beacon and any wide-area DNS-SD zone), or `"off"` (disables mDNS).
-- `AUROTRONE_DISABLE_BONJOUR=1` force-disables advertising; `discovery.mdns.mode="off"`
-  disables it independently. `AUROTRONE_DISABLE_BONJOUR=0` is an explicit
+- `MAX_DISABLE_BONJOUR=1` force-disables advertising; `discovery.mdns.mode="off"`
+  disables it independently. `MAX_DISABLE_BONJOUR=0` is an explicit
   opt-in that overrides the plugin's auto-disable inside a detected container
   (Docker, containerd, Kubernetes, LXC); it does not override
   `discovery.mdns.mode="off"`. The bundled `bonjour` plugin auto-starts on
   macOS hosts (`enabledByDefaultOnPlatforms: ["darwin"]`) and auto-disables
   inside detected containers; Linux, Windows, and other containerized
   deployments need explicit `plugins enable bonjour`.
-- `gateway.bind` in `~/.aurotrone/aurotrone.json` controls the Gateway bind mode.
-- `AUROTRONE_SSH_PORT` overrides the advertised SSH port (only takes effect
+- `gateway.bind` in `~/.max/Max.json` controls the Gateway bind mode.
+- `MAX_SSH_PORT` overrides the advertised SSH port (only takes effect
   when `discovery.mdns.mode="full"`).
-- `AUROTRONE_TAILNET_DNS` publishes a `tailnetDns` hint (MagicDNS).
-- `AUROTRONE_CLI_PATH` overrides the advertised CLI path.
+- `MAX_TAILNET_DNS` publishes a `tailnetDns` hint (MagicDNS).
+- `MAX_CLI_PATH` overrides the advertised CLI path.
 
 ### 2) Tailnet (cross-network)
 

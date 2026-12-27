@@ -1,15 +1,15 @@
 import crypto from "node:crypto";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveSandboxedSessionCreation } from "aurotrone/plugin-sdk/realtime-voice";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotronePluginApi } from "../api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveSandboxedSessionCreation } from "max/plugin-sdk/realtime-voice";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi } from "../api.js";
 import type { CallRecord, CallSessionCreation } from "./types.js";
 
-type AgentRuntime = AurotronePluginApi["runtime"]["agent"];
+type AgentRuntime = MaxPluginApi["runtime"]["agent"];
 
 export async function resolveCallSessionCreation(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentRuntime: AgentRuntime;
   agentId: string;
   client?: Parameters<typeof resolveSandboxedSessionCreation>[0];

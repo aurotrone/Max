@@ -153,7 +153,7 @@ describe("private repository preparation", () => {
       const seed = (baseCommit: string) =>
         path.join(
           f.home,
-          ".aurotrone-worker/git-seeds/gateway",
+          ".max-worker/git-seeds/gateway",
           workerProjectSeedKey({ key: f.project.key, baseCommit }),
         );
       const seedInode = (await fs.stat(path.join(seed(f.baseCommit), "bulk.bin"))).ino;
@@ -231,7 +231,7 @@ describe("private repository preparation", () => {
       expect(f.scripts).toHaveLength(1);
       expect(operation.getPreparedWorkspace()).toBeUndefined();
       expect(
-        await fs.stat(path.join(f.home, ".aurotrone-worker/prepared")).catch(() => undefined),
+        await fs.stat(path.join(f.home, ".max-worker/prepared")).catch(() => undefined),
       ).toBeUndefined();
       await assertNoCredentialFiles(f.home);
     } finally {

@@ -1,6 +1,6 @@
 import { createServer, type ServerResponse } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -11,7 +11,7 @@ import {
   loadExactSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { activeExecRequestOwners } from "../infra/exec-request-context.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { reportGitHubPublicationTranscript } from "./github-publication-transcript.js";
@@ -72,7 +72,7 @@ it("binds native chat.send through stop, resume, and completed-turn follow-up", 
     plugins: { slots: { memory: "none" } },
     tools: { profile: "minimal" },
     gateway: { auth: { mode: "token", token: "first-turn-test" } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   gateway = await startGatewayWithClient({
     cfg,
     configPath: state.configPath,
@@ -208,8 +208,8 @@ it("binds native chat.send through stop, resume, and completed-turn follow-up", 
   expect(events).toContainEqual(
     expect.objectContaining({
       message: expect.objectContaining({
-        aurotroneDisplayContent: [{ type: "text", text: partial }],
-        aurotroneAbort: { aborted: true, origin: "stop-command", runId },
+        maxDisplayContent: [{ type: "text", text: partial }],
+        maxAbort: { aborted: true, origin: "stop-command", runId },
       }),
     }),
   );

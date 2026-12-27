@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 
 it("keeps filesystem census disabled in workers with an explicit environment", async () => {
   const env = { ...process.env };
-  delete env.AUROTRONE_IDLE_MEASURE_FS_CENSUS;
+  delete env.MAX_IDLE_MEASURE_FS_CENSUS;
   const child = spawn(
     process.execPath,
     [
@@ -17,7 +17,7 @@ it("keeps filesystem census disabled in workers with an explicit environment", a
         import { once } from 'node:events';
         import { Worker } from 'node:worker_threads';
         const worker = new Worker(
-          "require('node:worker_threads').parentPort.postMessage(process.env.AUROTRONE_IDLE_MEASURE_FS_CENSUS ?? null)",
+          "require('node:worker_threads').parentPort.postMessage(process.env.MAX_IDLE_MEASURE_FS_CENSUS ?? null)",
           { eval: true, env: {}, execArgv: [] },
         );
         const [value] = await once(worker, 'message');
@@ -28,8 +28,8 @@ it("keeps filesystem census disabled in workers with an explicit environment", a
     {
       env: {
         ...env,
-        AUROTRONE_IDLE_MEASURE_CHANNEL: `idle-preload-test-${process.pid}`,
-        AUROTRONE_IDLE_MEASURE_TIMERS: "1",
+        MAX_IDLE_MEASURE_CHANNEL: `idle-preload-test-${process.pid}`,
+        MAX_IDLE_MEASURE_TIMERS: "1",
       },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     },

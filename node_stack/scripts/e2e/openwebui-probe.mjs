@@ -26,7 +26,7 @@ const responseBodyMaxBytes = readPositiveIntEnvWithEmptyFallback(
   1024 * 1024,
 );
 const smokeMode =
-  process.env.OPENWEBUI_SMOKE_MODE ?? process.env.AUROTRONE_OPENWEBUI_SMOKE_MODE ?? "chat";
+  process.env.OPENWEBUI_SMOKE_MODE ?? process.env.MAX_OPENWEBUI_SMOKE_MODE ?? "chat";
 
 setGlobalDispatcher(
   new Agent({
@@ -300,11 +300,11 @@ for (let attempt = 1; attempt <= modelAttempts; attempt += 1) {
   if (modelsResult?.ok) {
     modelIds = extractModelIds(modelsResult.json);
     targetModel =
-      modelIds.find((id) => id === "aurotrone/default") ?? modelIds.find((id) => id === "aurotrone");
+      modelIds.find((id) => id === "max/default") ?? modelIds.find((id) => id === "max");
     if (targetModel) {
       break;
     }
-    lastModelsError = `missing aurotrone model: ${JSON.stringify(modelIds)}`;
+    lastModelsError = `missing max model: ${JSON.stringify(modelIds)}`;
   } else if (modelsResult) {
     lastModelsError = `HTTP ${modelsResult.status} ${modelsResult.text}`;
   }
@@ -314,7 +314,7 @@ for (let attempt = 1; attempt <= modelAttempts; attempt += 1) {
 }
 if (!targetModel) {
   throw new Error(
-    `aurotrone model missing from Open WebUI model list after retry: ${JSON.stringify(modelIds)} (${lastModelsError})`,
+    `max model missing from Open WebUI model list after retry: ${JSON.stringify(modelIds)} (${lastModelsError})`,
   );
 }
 if (smokeMode === "models") {

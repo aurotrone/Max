@@ -1,7 +1,7 @@
 # OC Path
 
 Inspect or edit a specific value inside a workspace file using an `oc://`
-address. The plugin adds `aurotrone path` commands for Markdown, JSON/JSONC,
+address. The plugin adds `max path` commands for Markdown, JSON/JSONC,
 JSONL, and YAML files, with operations to resolve, find, validate, and edit
 their contents.
 
@@ -10,8 +10,8 @@ their contents.
 Enable the plugin and inspect the command reference:
 
 ```bash
-aurotrone plugins enable oc-path
-aurotrone path --help
+max plugins enable oc-path
+max path --help
 ```
 
 Use `set --dry-run` to review an edit before applying it. Commands run locally
@@ -33,5 +33,5 @@ by `find` preserve the quoted index spelling.
 This is a file-editing interface; it does not replace higher-level configuration
 or memory management.
 
-See the [OC Path guide](https://docs.aurotrone.ai/plugins/oc-path) for addressing
+See the [OC Path guide](https://docs.max.ai/plugins/oc-path) for addressing
 syntax and worked examples.

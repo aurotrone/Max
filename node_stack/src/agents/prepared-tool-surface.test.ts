@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
 import { finalizeAgentTools } from "./agent-tools.finalize.js";
 import { createCoreCodingTools } from "./core-coding-tools.js";
@@ -67,7 +67,7 @@ describe("prepared core tool policy", () => {
         fs: { workspaceOnly: true },
         exec: { applyPatch: agentScoped ? { allowModels: ["other-model"] } : { enabled: false } },
       };
-      const config: AurotroneConfig = agentScoped
+      const config: MaxConfig = agentScoped
         ? {
             tools: { fs: { workspaceOnly: false } },
             agents: { entries: { restricted: { tools: restrictions } } },
@@ -196,11 +196,11 @@ it("issues byte-identical definitions to the local session adapter", () => {
 });
 
 it("tells workers when tools.loopDetection turns the repeat guard off", () => {
-  const off = { tools: { loopDetection: { enabled: false } } } as AurotroneConfig;
+  const off = { tools: { loopDetection: { enabled: false } } } as MaxConfig;
   const agentOn = {
     ...off,
     agents: { list: [{ id: "main", tools: { loopDetection: { enabled: true } } }] },
-  } as AurotroneConfig;
+  } as MaxConfig;
   expect(prepareCoreToolPolicy({}).toolRepeatGuard).toBeUndefined();
   expect(prepareCoreToolPolicy({ config: off, agentId: "main" }).toolRepeatGuard).toBe(false);
   expect(

@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import {
   MCP_WORKSPACE_BINDING_ARGUMENT,
   type McpWorkspaceBindingOwner,
@@ -17,7 +17,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { CliBackendWorktreeRefusalError } from "../../plugins/cli-backend-errors.js";
 import type { CliBackendWorktreeCapability } from "../../plugins/cli-backend.types.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   readAdmittedRunOperatorAuthority,
   resolveAdmittedRunActiveAssertion,
@@ -217,7 +217,7 @@ export function prepareCliWorktreeCapability(params: {
               source.commonDir,
             );
             const lease = await acquireWorktreeRunLease(record.id, {
-              source: { context: captureAurotroneStateWorkerContext(), record },
+              source: { context: captureMaxStateWorkerContext(), record },
             });
             const bindings = new Map<string, McpWorkspaceBindingOwner>();
             let handedBack = false;

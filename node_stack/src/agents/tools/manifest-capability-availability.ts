@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizePluginsConfig } from "../../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createInstalledPluginEnabledPredicate } from "../../plugins/installed-plugin-index.js";
@@ -41,7 +41,7 @@ export function capabilityAuthOperation(key: CapabilityContractKey): string | un
 function hasAvailableCapabilityPlugin(
   params: {
     snapshot: CapabilityMetadataSnapshot;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
   },
   accepts: (plugin: PluginManifestRecord) => boolean,
 ): boolean {
@@ -70,7 +70,7 @@ function hasConfiguredCapabilityProviderSignal(params: {
   plugin: PluginManifestRecord;
   key: CapabilityContractKey;
   providerId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   authStore?: AuthProfileStore;
 }): boolean {
   const [metadataKey] = CAPABILITY_METADATA[params.key];
@@ -167,7 +167,7 @@ function hasConfiguredCapabilityProviderSignal(params: {
 }
 
 export function getCurrentCapabilityMetadataSnapshot(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
 }): PluginMetadataSnapshot | undefined {
   const workspaceDir = params.workspaceDir ?? getActivePluginRegistryWorkspaceDirFromState();
@@ -178,7 +178,7 @@ export function getCurrentCapabilityMetadataSnapshot(params: {
 }
 
 export function loadCapabilityMetadataSnapshot(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): Pick<PluginMetadataSnapshot, "index" | "plugins"> {
@@ -193,7 +193,7 @@ export function loadCapabilityMetadataSnapshot(params: {
 export function hasSnapshotCapabilityAvailability(params: {
   snapshot: CapabilityMetadataSnapshot;
   key: CapabilityContractKey;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   authStore?: AuthProfileStore;
 }): boolean {
   return hasAvailableCapabilityPlugin(params, (plugin) =>
@@ -206,7 +206,7 @@ export function hasSnapshotCapabilityAvailability(params: {
 export function hasSnapshotProviderEnvAvailability(params: {
   snapshot: CapabilityMetadataSnapshot;
   providerId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): boolean {
   return hasAvailableCapabilityPlugin(params, (plugin) =>
     hasNonEmptyManifestEnvCandidate(
@@ -220,7 +220,7 @@ export function hasSnapshotCapabilityProviderAvailability(params: {
   snapshot: CapabilityMetadataSnapshot;
   key: CapabilityContractKey;
   providerId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   authStore?: AuthProfileStore;
 }): boolean {
   return hasAvailableCapabilityPlugin(

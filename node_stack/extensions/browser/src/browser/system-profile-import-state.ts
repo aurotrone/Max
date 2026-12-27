@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 
 const IMPORT_STATE_KEY = "onboarding";
 const IMPORT_PROFILE_BASENAME = "imported";

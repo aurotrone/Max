@@ -13,20 +13,20 @@ export async function provePublishedDriverScopedRestore({
 }) {
   const candidateAgentSchemaVersion = JSON.parse(
     fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"),
-  ).aurotrone.schemaVersions.agent;
+  ).max.schemaVersions.agent;
   assert(
     Number.isSafeInteger(candidateAgentSchemaVersion) && candidateAgentSchemaVersion > 26,
     "Candidate agent schema must advance the v26 fixture",
   );
-  const config = JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8"));
+  const config = JSON.parse(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8"));
   const schema = fs.readFileSync(
-    new URL("../../../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
+    new URL("../../../../test/fixtures/sqlite/max-agent-schema-v26.sql", import.meta.url),
     "utf8",
   );
   const agents = ["scoped-a-healthy", "scoped-z-broken"];
   const targets = agents.map((agentId) => ({
     agentId,
-    pathname: path.join(state, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    pathname: path.join(state, "agents", agentId, "agent", "max-agent.sqlite"),
   }));
   for (const { agentId, pathname } of targets) {
     const workspace = path.join(state, "workspaces", agentId);
@@ -61,12 +61,12 @@ export async function provePublishedDriverScopedRestore({
       database.close();
     }
   }
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, `${JSON.stringify(config)}\n`);
+  fs.writeFileSync(env.MAX_CONFIG_PATH, `${JSON.stringify(config)}\n`);
   const [healthy, broken] = targets;
   const before = inspect(healthy.pathname);
   const failed = await run(
     "scoped-migration-expected-failure",
-    "aurotrone",
+    "max",
     ["doctor", "--fix", "--non-interactive"],
     true,
   );
@@ -97,7 +97,7 @@ export async function provePublishedDriverScopedRestore({
   } finally {
     database.close();
   }
-  await run("scoped-migration-restore", "aurotrone", [
+  await run("scoped-migration-restore", "max", [
     "database",
     "restore-migration-backup",
     backupPath,

@@ -1,4 +1,4 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import type { CustomMessageEntry } from "../../agents/sessions/session-manager-types.js";
 import {
   readSessionTranscriptFailureRunId,
@@ -8,9 +8,9 @@ import {
 import { projectAssistantDisplayContent } from "../../shared/assistant-display-content.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
 import {
-  isAurotroneMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+  isMaxMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../../shared/transcript-only-max-assistant.js";
 import type { TranscriptMessageAppendResult } from "./session-accessor.sqlite-contract.js";
 import type {
   CustomMessageReport,
@@ -201,12 +201,12 @@ export function hasSettledTranscriptAssistant(
       !isRecord(message) ||
       readSessionTranscriptRunId(message) !== runId ||
       resolveTerminalAssistantTranscriptRunId(message, runId) === undefined ||
-      isAurotroneMessageToolMirrorAssistantMessage(message) ||
-      isTranscriptOnlyAurotroneAssistantMessage(message)
+      isMaxMessageToolMirrorAssistantMessage(message) ||
+      isTranscriptOnlyMaxAssistantMessage(message)
     ) {
       return false;
     }
-    const metadata = asOptionalRecord(message["__aurotrone"]);
+    const metadata = asOptionalRecord(message["__max"]);
     return (
       !(metadata?.mirrorOrigin !== undefined && metadata.runTerminal !== true) &&
       Boolean(extractAssistantPhaseText(projectAssistantDisplayContent(message))?.trim())

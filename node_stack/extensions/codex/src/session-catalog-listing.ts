@@ -1,7 +1,7 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginNodeHostCommand } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginNodeHostCommand } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
 import type { CodexCatalogHome } from "./session-catalog-homes.js";
 import {
@@ -47,7 +47,7 @@ const loadNodeContinue = createLazyRuntimeModule(
 export function createCodexSessionCatalogNodeHostCommands(
   controlFactory: CodexSessionCatalogControlFactory,
   bindingStore?: CodexAppServerBindingStore,
-): AurotronePluginNodeHostCommand[] {
+): MaxPluginNodeHostCommand[] {
   const bindRequest = async (paramsJSON?: string | null) => {
     const parsed = parseJsonParams(paramsJSON);
     if (!isRecord(parsed)) {
@@ -76,7 +76,7 @@ export function createCodexSessionCatalogNodeHostCommands(
       control: CodexSessionCatalogControl,
       action: CodexNodeSessionTranscriptParams,
     ) => Promise<object>,
-  ): AurotronePluginNodeHostCommand => ({
+  ): MaxPluginNodeHostCommand => ({
     command,
     cap: CODEX_APP_SERVER_THREADS_CAPABILITY,
     dangerous: false,
@@ -95,7 +95,7 @@ export function createCodexSessionCatalogNodeHostCommands(
       }
     },
   });
-  const commands: AurotronePluginNodeHostCommand[] = [
+  const commands: MaxPluginNodeHostCommand[] = [
     {
       command: CODEX_APP_SERVER_THREADS_LIST_COMMAND,
       cap: CODEX_APP_SERVER_THREADS_CAPABILITY,
@@ -159,7 +159,7 @@ export function createCodexSessionCatalogNodeHostCommands(
     createCodexTerminalNodeHostCommand(bindRequest),
     createCodexTerminalStartNodeHostCommand(),
   ];
-  return process.env.AUROTRONE_NODE_EXEC_HOST?.trim().toLowerCase() === "app"
+  return process.env.MAX_NODE_EXEC_HOST?.trim().toLowerCase() === "app"
     ? commands.filter(({ command }) => command !== CODEX_CATALOG_TRANSCRIPT_READ_COMMAND)
     : commands;
 }

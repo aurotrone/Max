@@ -2,10 +2,10 @@ import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import { createConfigIO, type AurotroneConfig } from "../config/config.js";
+import { createConfigIO, type MaxConfig } from "../config/config.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { listConfiguredOpenInboundPolicyPaths } from "./audit-open-inbound.js";
 import { runSecurityAuditCore } from "./audit.js";
@@ -40,8 +40,8 @@ describe("security fix", () => {
     fixSecurityFootguns({
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
         ...env,
       },
       stateDir,
@@ -141,7 +141,7 @@ describe("security fix", () => {
       }
       if (!directory) {
         fixtureRoot = await fs
-          .mkdtemp(path.join(scratch, ".aurotrone-security-fix-suite-"))
+          .mkdtemp(path.join(scratch, ".max-security-fix-suite-"))
           .catch(() => "");
         if (fixtureRoot) {
           return;
@@ -169,13 +169,13 @@ describe("security fix", () => {
     "preserves Signal aliases with open group policies configured: %s",
     async (openPolicies) => {
       const stateDir = await createStateDir("signal-aliases");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const aliases = { groupPolicy: "open", dmPolicy: "open" };
       const signal = {
         aliases,
         ...(openPolicies ? { groupPolicy: "open" } : {}),
         accounts: { work: { aliases, ...(openPolicies ? { groupPolicy: "open" } : {}) } },
-      } satisfies NonNullable<AurotroneConfig["channels"]>["signal"];
+      } satisfies NonNullable<MaxConfig["channels"]>["signal"];
       const config = { channels: { signal } };
       await fs.writeFile(configPath, JSON.stringify(config), "utf-8");
       const policies = openPolicies
@@ -199,7 +199,7 @@ describe("security fix", () => {
 
   it("fixes Buzz group overrides without changing Slack channel overrides", async () => {
     const stateDir = await createStateDir("channel-overrides");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const slack = {
       accounts: {
         work: { groupPolicy: "open", channels: { C0123456789: { enabled: true } } },
@@ -208,7 +208,7 @@ describe("security fix", () => {
     const groupId = "11111111-1111-4111-8111-111111111111";
     const config = {
       channels: { slack, buzz: { groups: { [groupId]: { groupPolicy: "open" } } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await fs.writeFile(configPath, JSON.stringify(config), "utf-8");
 
     const result = await runFix(stateDir, configPath, []);
@@ -240,7 +240,7 @@ describe("security fix", () => {
         },
       },
       tools: { profile: "full", elevated: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
   const telegramGroupPaths = [
     "channels.telegram.groupPolicy",
     "channels.telegram.groups.-1001234567890.groupPolicy",
@@ -251,7 +251,7 @@ describe("security fix", () => {
 
   it("tightens every open Telegram group policy seen by the audit", async () => {
     const stateDir = await createStateDir("telegram-group-policy");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify(telegramConfig("open")), "utf-8");
 
     const result = await runFix(stateDir, configPath, []);
@@ -272,7 +272,7 @@ describe("security fix", () => {
 
   it("reports unapplied group policies when the workspace setting is invalid", async () => {
     const stateDir = await createStateDir("invalid-workspace");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const original = JSON.stringify({
       agents: { entries: { work: { workspace: 42 } } },
       channels: { telegram: { groupPolicy: "open" } },
@@ -290,10 +290,10 @@ describe("security fix", () => {
 
   it("reports every unapplied group policy when config writes are disabled", async () => {
     const stateDir = await createStateDir("readonly-group-policy");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const original = JSON.stringify(telegramConfig("open"));
     await fs.writeFile(configPath, original, "utf-8");
-    vi.stubEnv("AUROTRONE_CONFIG_READONLY", "1");
+    vi.stubEnv("MAX_CONFIG_READONLY", "1");
     try {
       const result = await runFix(stateDir, configPath, []);
       expect(result).toMatchObject({ ok: false, configWritten: false, changes: [] });
@@ -343,19 +343,19 @@ describe("security fix", () => {
     },
   ] satisfies Array<{
     name: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     store: string[];
     result: Partial<Awaited<ReturnType<typeof fixSecurityFootguns>>>;
-    channels: AurotroneConfig["channels"];
+    channels: MaxConfig["channels"];
     unseeded?: boolean;
   }>)("$name", async (scenario) => {
     const stateDir = await createStateDir("group-policy");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify(scenario.cfg), "utf-8");
     const res = await runFix(stateDir, configPath, [
       createWhatsAppConfigFixTestPlugin(scenario.store),
     ]);
-    const cfg = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
+    const cfg = JSON.parse(await fs.readFile(configPath, "utf-8")) as MaxConfig;
     expect(res).toMatchObject(scenario.result);
     expect(cfg.channels).toMatchObject(scenario.channels);
     if ("unseeded" in scenario) {
@@ -373,7 +373,7 @@ describe("security fix", () => {
     const includePath = path.join(stateDir, "includes", "extra.json5");
     await writePublicFile(includePath);
 
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await writePublicFile(configPath, `{ "$include": "./includes/extra.json5" }\n`);
 
     const credsDir = path.join(stateDir, "credentials");
@@ -381,7 +381,7 @@ describe("security fix", () => {
     await writePublicFile(credentialPath);
 
     const agentDir = path.join(stateDir, "agents", "main", "agent");
-    const authDatabasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+    const authDatabasePath = path.join(agentDir, "max-agent.sqlite");
     const authProfilesPath = path.join(agentDir, "auth-profiles.json");
 
     const sessionsDir = path.join(stateDir, "agents", "main", "sessions");
@@ -414,7 +414,7 @@ describe("security fix", () => {
 
   it("tightens the live legacy main auth store for a named default roster", async () => {
     const stateDir = await createStateDir("named-default-legacy-auth");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ agents: { entries: { ops: {} } } }), "utf-8");
     const legacyAuthPath = path.join(stateDir, "agents", "main", "agent", "auth-profiles.json");
     await writePublicFile(legacyAuthPath);
@@ -432,14 +432,14 @@ describe("security fix", () => {
     async () => {
       const stateDir = await createStateDir("custom-agent-state");
       const agentDir = await createStateDir("custom-agent-dir");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { Work: { agentDir } } } }),
       );
-      const db = path.join(agentDir, "aurotrone-agent.sqlite");
+      const db = path.join(agentDir, "max-agent.sqlite");
       const defaultDir = path.join(stateDir, "agents", "work", "agent");
-      const previous = ["aurotrone-agent.sqlite", "auth-profiles.json"].map((name) =>
+      const previous = ["max-agent.sqlite", "auth-profiles.json"].map((name) =>
         path.join(defaultDir, name),
       );
       for (const file of previous) {
@@ -474,7 +474,7 @@ describe("security fix", () => {
     "keeps default repairs when a custom agent directory is invalid",
     async () => {
       const stateDir = await createStateDir("invalid-agent-dir");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       await writePublicFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir: 42 } } } }),
@@ -495,9 +495,9 @@ describe("security fix", () => {
     const stateDir = await createStateDir("linked-agent-state");
     const linkTarget = await createStateDir("linked-agent-target");
     const agentDir = path.join(fixtureRoot, "linked-agent-dir");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ agents: { entries: { Work: { agentDir } } } }));
-    const db = path.join(linkTarget, "aurotrone-agent.sqlite");
+    const db = path.join(linkTarget, "max-agent.sqlite");
     await writePublicFile(db);
     await fs.symlink(linkTarget, agentDir, "dir");
 
@@ -523,7 +523,7 @@ describe("security fix", () => {
     const parent = await createStateDir("unsafe-external-parent");
     const store = path.join(parent, "store");
     await fs.mkdir(store, { mode: 0o700 });
-    const db = path.join(store, "aurotrone-agent.sqlite");
+    const db = path.join(store, "max-agent.sqlite");
     await fs.writeFile(db, "", { mode: 0o600 });
     let configuredParent = parent;
     if (link) {
@@ -536,7 +536,7 @@ describe("security fix", () => {
       await fs.chmod(parent, 0o777);
     }
     const agentDir = path.join(configuredParent, "store");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ agents: { entries: { Work: { agentDir } } } }));
 
     const result = await runFix(stateDir, configPath, []);
@@ -546,7 +546,7 @@ describe("security fix", () => {
       expect.arrayContaining([
         expect.objectContaining({ path: agentDir, ok: false, skipped }),
         expect.objectContaining({
-          path: path.join(agentDir, "aurotrone-agent.sqlite"),
+          path: path.join(agentDir, "max-agent.sqlite"),
           ok: false,
           skipped,
         }),
@@ -561,8 +561,8 @@ describe("security fix", () => {
     async () => {
       const stateDir = await createStateDir("refused-external-state");
       const agentDir = await createStateDir("refused-external-store");
-      const configPath = path.join(stateDir, "aurotrone.json");
-      const db = path.join(agentDir, "aurotrone-agent.sqlite");
+      const configPath = path.join(stateDir, "max.json");
+      const db = path.join(agentDir, "max-agent.sqlite");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir } } } }),
@@ -599,12 +599,12 @@ describe("security fix", () => {
       const stateDir = await createStateDir("duplicate-external-state");
       const parent = await createStateDir("duplicate-external-parent");
       const agentDir = path.join(parent, "main", "agent");
-      const dbName = "aurotrone-agent.sqlite";
+      const dbName = "max-agent.sqlite";
       await fs.mkdir(agentDir, { recursive: true, mode: 0o700 });
       await fs.writeFile(path.join(agentDir, dbName), "", { mode: 0o600 });
       await fs.symlink(parent, path.join(stateDir, "agents"), "dir");
       await fs.chmod(parent, 0o777);
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir } } } }),
@@ -628,8 +628,8 @@ describe("security fix", () => {
     async () => {
       const stateDir = await createStateDir("denied-external-state");
       const agentDir = await createStateDir("denied-external-store");
-      const configPath = path.join(stateDir, "aurotrone.json");
-      const db = path.join(agentDir, "aurotrone-agent.sqlite");
+      const configPath = path.join(stateDir, "max.json");
+      const db = path.join(agentDir, "max-agent.sqlite");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir } } } }),
@@ -675,7 +675,7 @@ describe("security fix", () => {
     { name: "keeps explicitly allowed include roots", allowed: true },
   ])("$name", async ({ allowed }) => {
     const stateDir = await createStateDir("include-boundary");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const safePath = path.join(stateDir, "safe.json5");
     const externalPath = path.join(
       fixtureRoot,
@@ -696,7 +696,7 @@ describe("security fix", () => {
       stateDir,
       configPath,
       undefined,
-      allowed ? { AUROTRONE_INCLUDE_ROOTS: path.dirname(externalPath) } : {},
+      allowed ? { MAX_INCLUDE_ROOTS: path.dirname(externalPath) } : {},
     );
     if (allowed) {
       expect(result.actions).toContainEqual(

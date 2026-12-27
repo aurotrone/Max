@@ -1,13 +1,13 @@
 import {
   isGoogleGemini25ThinkingBudgetModel,
   isGoogleThinkingLevelModel,
-} from "@aurotrone/ai/internal/google-model-family";
+} from "@max/ai/internal/google-model-family";
 import {
   googleModelSupportsMinimalThinking,
   googleSupportsXHighThinking,
-} from "@aurotrone/ai/transports";
-import type { ModelThinkingLevel, ThinkingLevelMap } from "@aurotrone/llm-core/types";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/ai/transports";
+import type { ModelThinkingLevel, ThinkingLevelMap } from "@max/llm-core/types";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 /** @deprecated Google provider-owned stream helper; do not use from third-party plugins. */
 export type GoogleThinkingLevel = "MINIMAL" | "LOW" | "MEDIUM" | "HIGH";

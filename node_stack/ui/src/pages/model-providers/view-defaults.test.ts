@@ -64,7 +64,7 @@ it("retains a saved unavailable model without offering it for another default se
   await updatePickers(container);
   const blocked: Element[] = [];
   const ready: Element[] = [];
-  for (const picker of container.querySelectorAll<HTMLElement>("aurotrone-select-picker")) {
+  for (const picker of container.querySelectorAll<HTMLElement>("max-select-picker")) {
     await openPicker(picker);
     blocked.push(...picker.querySelectorAll(optionSelector("blocked")));
     ready.push(...picker.querySelectorAll(optionSelector("ready")));
@@ -76,7 +76,7 @@ it("retains a saved unavailable model without offering it for another default se
   expect(utility.textContent).toContain("Blocked");
   await choosePickerValue(utility, "fixture/blocked");
   expect(onUtilityChange).not.toHaveBeenCalled();
-  await choosePickerValue(utility, "__aurotrone_automatic_utility__");
+  await choosePickerValue(utility, "__max_automatic_utility__");
   expect(onUtilityChange).toHaveBeenCalledExactlyOnceWith(null);
   const row = settingsRow(container, "Utility fallback model");
   expect(row.textContent).toContain("1 more fallback after this one");
@@ -109,7 +109,7 @@ it("shows a saved subagent model unfolded and clears it back to not set", async 
   expect(picker.textContent).toContain("Last");
   await choosePickerValue(picker, "fixture/ready");
   expect(onSubagentChange).toHaveBeenLastCalledWith("fixture/ready");
-  await choosePickerValue(picker, "__aurotrone_inherit_subagent__");
+  await choosePickerValue(picker, "__max_inherit_subagent__");
   expect(onSubagentChange).toHaveBeenLastCalledWith(null);
 });
 
@@ -126,7 +126,7 @@ it("chooses a harness for the primary or fallback without offering the primary a
         agentRuntime: { id: "codex", source: "model" },
         runtimeChoices: [{ agentRuntime: { id: "agent-only", source: "model" }, available: true }],
         defaultModelRuntimes: {
-          base: { agentRuntime: { id: "aurotrone", source: "model" }, available: true },
+          base: { agentRuntime: { id: "max", source: "model" }, available: true },
           alternatives: [
             { agentRuntime: { id: "codex", source: "model" }, available: true },
             { agentRuntime: { id: "hidden", source: "model" }, manualSelectionAllowed: false },
@@ -160,15 +160,15 @@ it("chooses a harness for the primary or fallback without offering the primary a
   expect(option(menu, "Hidden")).toBeUndefined();
   expect(option(menu, "Agent Only")).toBeUndefined();
   expect(option(menu, "First · Offline")?.getAttribute("aria-disabled")).toBe("true");
-  option(menu, "First · Aurotrone")!.click();
+  option(menu, "First · Max")!.click();
   expect(onPrimaryChange).toHaveBeenCalledWith("openai/first", {
-    id: "aurotrone",
-    base: "aurotrone",
+    id: "max",
+    base: "max",
   });
   const backup = await openPicker(fallback);
   expect(option(backup, "First")).toBeUndefined();
   option(backup, "Second · Codex")!.click();
-  expect(onFallbackChange).toHaveBeenCalledWith("openai/second", { id: "codex", base: "aurotrone" });
+  expect(onFallbackChange).toHaveBeenCalledWith("openai/second", { id: "codex", base: "max" });
 });
 
 it("can return a saved harness pin to the ordinary base when the defaults preview is omitted", async () => {
@@ -181,7 +181,7 @@ it("can return a saved harness pin to the ordinary base when the defaults previe
           id: "current",
           name: "Current",
           available: true,
-          agentRuntime: { id: "aurotrone", source: "model" },
+          agentRuntime: { id: "max", source: "model" },
           runtimeChoices: [{ agentRuntime: { id: "agentsapi", source: "model" }, available: true }],
         },
       ],
@@ -203,10 +203,10 @@ it("can return a saved harness pin to the ordinary base when the defaults previe
   expect(
     [...menu.querySelectorAll<HTMLElement>('[role="option"]')].map(({ dataset }) => dataset.value),
   ).not.toContain(JSON.stringify(["openai/current", "agentsapi"]));
-  await choosePickerValue(picker, JSON.stringify(["openai/current", "aurotrone"]));
+  await choosePickerValue(picker, JSON.stringify(["openai/current", "max"]));
   expect(onPrimaryChange).toHaveBeenCalledExactlyOnceWith("openai/current", {
-    id: "aurotrone",
-    base: "aurotrone",
+    id: "max",
+    base: "max",
   });
 });
 

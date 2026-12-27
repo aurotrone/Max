@@ -1,4 +1,4 @@
-import { resolveExpiresAtMsFromDurationMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveExpiresAtMsFromDurationMs } from "@max/normalization-core/number-coercion";
 import type { InferResult, Insertable } from "kysely";
 import { hasErrnoCode } from "../infra/errno.js";
 import {
@@ -12,9 +12,9 @@ import {
   coerceRequiredSqliteNumber as sqliteNumber,
   normalizeSqliteNumber,
 } from "../infra/sqlite-number.js";
-import { hasAurotroneStateTablesBeyondStartupCheckpoint } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { hasMaxStateTablesBeyondStartupCheckpoint } from "../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type {
   PluginBlobEntry,
   PluginBlobEntryInfo,
@@ -29,8 +29,8 @@ export const MAX_PLUGIN_BLOB_BYTES_PER_ENTRY = 100 * 1024 * 1024;
 export const MAX_PLUGIN_BLOB_BYTES_PER_PLUGIN = 512 * 1024 * 1024;
 export const MAX_PLUGIN_BLOB_ENTRIES_PER_PLUGIN = 50_000;
 
-type PluginBlobTable = AurotroneStateKyselyDatabase["plugin_blob_entries"];
-type PluginBlobDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_blob_entries">;
+type PluginBlobTable = MaxStateKyselyDatabase["plugin_blob_entries"];
+type PluginBlobDatabase = Pick<MaxStateKyselyDatabase, "plugin_blob_entries">;
 type PluginBlobStoredInfo = InferResult<ReturnType<typeof blobInfoQuery>>[number];
 
 export type BlobWriteParams = {
@@ -55,7 +55,7 @@ function createError(
   return new PluginBlobStoreError(params.message, {
     code: params.code,
     operation: params.operation,
-    path: params.path ?? resolveAurotroneStateSqlitePath(params.env ?? process.env),
+    path: params.path ?? resolveMaxStateSqlitePath(params.env ?? process.env),
     cause: params.cause,
   });
 }
@@ -66,7 +66,7 @@ export function wrapPluginBlobError(
   fallbackCode: PluginBlobStoreErrorCode,
   message: string,
   env?: NodeJS.ProcessEnv,
-  databasePath = resolveAurotroneStateSqlitePath(env ?? process.env),
+  databasePath = resolveMaxStateSqlitePath(env ?? process.env),
 ): PluginBlobStoreError {
   return error instanceof PluginBlobStoreError
     ? error
@@ -94,7 +94,7 @@ function readBlobInDatabase<T>(
       error instanceof Error &&
       hasErrnoCode(error, "ERR_SQLITE_ERROR") &&
       error.message === "no such table: plugin_blob_entries" &&
-      !hasAurotroneStateTablesBeyondStartupCheckpoint(db)
+      !hasMaxStateTablesBeyondStartupCheckpoint(db)
     ) {
       return undefined;
     }

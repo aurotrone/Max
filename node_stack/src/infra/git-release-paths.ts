@@ -11,7 +11,7 @@ import {
 
 const GIT_RELEASE_DIR = "git-install";
 
-export const GIT_RELEASE_LAUNCHER = "aurotrone-launcher.mjs";
+export const GIT_RELEASE_LAUNCHER = "max-launcher.mjs";
 export const GIT_RELEASE_TRIAL = ".trial";
 
 export function appLauncherNeedsRepair(prefix: string): Promise<boolean> {
@@ -29,13 +29,13 @@ export function appLauncherNeedsRepair(prefix: string): Promise<boolean> {
 }
 
 export function gitReleaseForwardingEntry(launcher: string): string {
-  return `#!/usr/bin/env node\n// Starts the Aurotrone Git release that ${launcher} selects.\nawait import(${JSON.stringify(pathToFileURL(launcher).href)});\n`;
+  return `#!/usr/bin/env node\n// Starts the Max Git release that ${launcher} selects.\nawait import(${JSON.stringify(pathToFileURL(launcher).href)});\n`;
 }
 
 export function isGitReleaseForwardingPackage(root: string, prefix: string): boolean {
   try {
     return (
-      fs.readFileSync(path.join(root, "aurotrone.mjs"), "utf8") ===
+      fs.readFileSync(path.join(root, "max.mjs"), "utf8") ===
       gitReleaseForwardingEntry(path.join(prefix, GIT_RELEASE_LAUNCHER))
     );
   } catch {
@@ -70,7 +70,7 @@ export function resolveGitReleasePrefix(env: NodeJS.ProcessEnv = process.env): s
 }
 
 export function gitReleaseSlot(prefix: string): string {
-  return path.join(prefix, "aurotrone");
+  return path.join(prefix, "max");
 }
 
 export function servingGitReleaseSlot(prefix: string, checkDeadline?: () => void): string {
@@ -79,7 +79,7 @@ export function servingGitReleaseSlot(prefix: string, checkDeadline?: () => void
     return slot;
   }
   checkDeadline?.();
-  const legacy = path.join(packageReleaseGlobalRoot(prefix), "aurotrone");
+  const legacy = path.join(packageReleaseGlobalRoot(prefix), "max");
   return readPackageReleaseSlotSync(legacy, checkDeadline) ? legacy : slot;
 }
 
@@ -96,19 +96,19 @@ export function resolveServingGitReleasePrefix(root: string): string | null {
   return slot?.releaseRoot === root ? slot.prefix : null;
 }
 
-/** Aurotrone.app copies its package to `<state>/runtime/<build>`; returns that state's Git release prefix. */
+/** Max.app copies its package to `<state>/runtime/<build>`; returns that state's Git release prefix. */
 export function resolveAppRuntimeGitReleasePrefix(root: string): string | null {
   const build = path.resolve(root, "../../..");
   const runtimeDir = path.dirname(build);
   return path.basename(runtimeDir) === "runtime" &&
-    root === path.join(packageReleaseGlobalRoot(build), "aurotrone")
+    root === path.join(packageReleaseGlobalRoot(build), "max")
     ? path.join(path.dirname(runtimeDir), GIT_RELEASE_DIR)
     : null;
 }
 
 export function resolveGitReleaseLauncherForEntrypoint(entrypoint: string): string | null {
   const packagePath = path.dirname(path.dirname(path.resolve(entrypoint)));
-  if (path.basename(packagePath) !== "aurotrone") {
+  if (path.basename(packagePath) !== "max") {
     return null;
   }
   const prefix =
@@ -134,7 +134,7 @@ export function resolveGitReleaseEntrypointForForwardingTree(
 ): string | null {
   const resolved = path.resolve(entrypoint);
   const tree =
-    path.basename(resolved) === "aurotrone.mjs"
+    path.basename(resolved) === "max.mjs"
       ? path.dirname(resolved)
       : path.basename(resolved) === "index.js" && path.basename(path.dirname(resolved)) === "dist"
         ? path.dirname(path.dirname(resolved))
@@ -153,8 +153,8 @@ export function resolveGitReleaseEntrypointForForwardingTree(
     return null;
   }
   for (const marker of [
-    path.join(root, ".aurotrone-launcher"),
-    path.join(root, ".git", "aurotrone-launcher"),
+    path.join(root, ".max-launcher"),
+    path.join(root, ".git", "max-launcher"),
   ]) {
     checkDeadline?.();
     let launcher: string;

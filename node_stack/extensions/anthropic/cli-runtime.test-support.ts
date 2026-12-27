@@ -7,7 +7,7 @@ import type {
   CliBackendLiveSessionCapability,
   CliBackendLiveSessionHandle,
   CliBackendPreparedExecution,
-} from "aurotrone/plugin-sdk/cli-backend";
+} from "max/plugin-sdk/cli-backend";
 import { expect, vi } from "vitest";
 import { isProcessAlive as running } from "../test-support/process.test-support.js";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
@@ -30,7 +30,7 @@ export async function collectClaudeCli(
   return records;
 }
 
-export function createCliTestHarness(prefix = "aurotrone-claude-stderr-") {
+export function createCliTestHarness(prefix = "max-claude-stderr-") {
   const roots: string[] = [];
   const handles = new Set<CliBackendLiveSessionHandle>();
   return {
@@ -51,7 +51,7 @@ export function createCliTestHarness(prefix = "aurotrone-claude-stderr-") {
           PATH: process.env.PATH ?? "",
           HOME: root,
           TMPDIR: root,
-          AUROTRONE_STATE_DIR: root,
+          MAX_STATE_DIR: root,
           CLAUDE_CONFIG_DIR: root,
           ...env,
         },

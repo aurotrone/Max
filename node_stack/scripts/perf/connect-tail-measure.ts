@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import type { OperatorScope } from "../../src/gateway/operator-scopes.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
@@ -95,7 +95,7 @@ const fixture: unknown = JSON.parse(
   readFileSync(path.join(stateDir, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(fixture) && fixture.format === "aurotrone-team-shape-v1",
+  isRecord(fixture) && fixture.format === "max-team-shape-v1",
   "synthetic fixture required",
 );
 if (values["seed-devices"]) {
@@ -103,9 +103,9 @@ if (values["seed-devices"]) {
   const role = values["device-role"]!;
   const approvedScopes =
     role === "node" ? [] : ["operator.admin", "operator.read", "operator.write"];
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  process.env.MAX_STATE_DIR = stateDir;
   const store = await import("../../src/infra/device-pairing-store.ts");
-  const database = await import("../../src/state/aurotrone-state-db.ts");
+  const database = await import("../../src/state/max-state-db.ts");
   store.persistDevicePairingStoreState(
     {
       pendingById: {},
@@ -145,7 +145,7 @@ if (values["seed-devices"]) {
     stateDir,
     "both",
   );
-  await database.closeAurotroneStateDatabaseAsync();
+  await database.closeMaxStateDatabaseAsync();
 }
 const buildId = readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href);
 assert(buildId, "compiled build identity required");
@@ -159,7 +159,7 @@ await new Promise<void>((resolve, reject) => {
 });
 mkdirSync(output, { recursive: false });
 mkdirSync(path.join(output, "tmp"));
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 const password = "synthetic-connect-tail-password";
 const origin = "https://connect-tail.example";
 const identities = Array.from(
@@ -185,7 +185,7 @@ const assertions = new Map(
   ]),
 );
 const scopes: OperatorScope[] = ["operator.admin", "operator.read", "operator.write"];
-const cfg: AurotroneConfig = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+const cfg: MaxConfig = JSON.parse(readFileSync(path.join(stateDir, "max.json"), "utf8"));
 const agentIds = ["main", "reviewer", "researcher", "planner"];
 cfg.agents = {
   ...cfg.agents,
@@ -333,11 +333,11 @@ const child = spawn(
     env: createGatewayBenchEnv(path.join(output, "home"), configPath, {
       startupTrace: false,
       caseEnv: {
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
         TMPDIR: path.join(output, "tmp"),
-        AUROTRONE_SKIP_CHANNELS: "1",
+        MAX_SKIP_CHANNELS: "1",
         OPENAI_API_KEY: "synthetic-local-only",
-        ...(cloudflare ? { AUROTRONE_BENCH_IDENTITY_DELAY_MS: String(identityDelayMs) } : {}),
+        ...(cloudflare ? { MAX_BENCH_IDENTITY_DELAY_MS: String(identityDelayMs) } : {}),
       },
     }),
     detached: true,
@@ -403,7 +403,7 @@ function normalize(value: unknown, location = ""): unknown {
     return "<per-run>";
   }
   if (location === "pluginSurfaceUrls.canvas" && typeof value === "string") {
-    return value.replace(/(\/__aurotrone__\/cap\/)[A-Za-z0-9_-]{24}$/u, "$1<per-run>");
+    return value.replace(/(\/__max__\/cap\/)[A-Za-z0-9_-]{24}$/u, "$1<per-run>");
   }
   if (Array.isArray(value)) {
     return value.map((item) => normalize(item, `${location}.*`));
@@ -465,7 +465,7 @@ async function connect(identityEmail: string, deviceIndex?: number) {
   const role = device ? values["device-role"]! : "operator";
   const requestedScopes = role === "node" ? [] : proxy ? ["operator.read"] : scopes;
   const clientInfo = {
-    id: role === "node" ? "node-host" : proxy ? "aurotrone-control-ui" : "cli",
+    id: role === "node" ? "node-host" : proxy ? "max-control-ui" : "cli",
     mode: role === "node" ? "node" : proxy ? "webchat" : "cli",
     version: "1.0.0",
     platform: "linux",

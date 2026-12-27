@@ -18,9 +18,9 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const writeJson = (file, value) =>
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
 const fixturePath = () => {
-  assert(process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT);
+  assert(process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT);
   return path.join(
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
+    process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
     "legacy-operator-restored-index.json",
   );
 };
@@ -40,7 +40,7 @@ function fileIdentity(file) {
 
 function packageIdentity(manifest, buildInfo) {
   const parsed = JSON.parse(manifest);
-  assert.equal(parsed.name, "aurotrone");
+  assert.equal(parsed.name, "max");
   JSON.parse(buildInfo);
   return {
     version: parsed.version,
@@ -57,7 +57,7 @@ function installedIdentity(root) {
 }
 
 function cli(args, name) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 8 * 1024 * 1024,
@@ -125,7 +125,7 @@ function assertCurrent(fixture, observed) {
 
 function seed(baselineRoot, candidateTarball) {
   assert(!fs.existsSync(fixturePath()), "fixture already exists");
-  const stateDir = fs.realpathSync(process.env.AUROTRONE_STATE_DIR);
+  const stateDir = fs.realpathSync(process.env.MAX_STATE_DIR);
   const directory = path.join(stateDir, "agents/main/sessions");
   const index = path.join(directory, "sessions.json");
   const transcript = path.join(directory, `${SESSION}.jsonl`);

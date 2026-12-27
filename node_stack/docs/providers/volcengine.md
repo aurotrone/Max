@@ -2,7 +2,7 @@
 summary: "Volcano Engine setup (Doubao models, coding endpoints, and Seed Speech TTS)"
 title: "Volcengine (Doubao)"
 read_when:
-  - You want to use Volcano Engine or Doubao models with Aurotrone
+  - You want to use Volcano Engine or Doubao models with Max
   - You need the Volcengine API key setup
   - You want to use Volcengine Speech text-to-speech
 ---
@@ -16,7 +16,7 @@ for install, auth, and config; Volcengine-specific values are below.
 | Property        | Value                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | Provider ids    | `volcengine` (general + TTS), `volcengine-plan` (coding)                                         |
-| Package         | `@aurotrone/volcengine-provider`                                                                  |
+| Package         | `@max/volcengine-provider`                                                                  |
 | Model auth      | `VOLCANO_ENGINE_API_KEY`                                                                         |
 | TTS auth        | `VOLCENGINE_TTS_API_KEY` or `BYTEPLUS_SEED_SPEECH_API_KEY`                                       |
 | Onboarding flag | `--auth-choice volcengine-api-key`                                                               |

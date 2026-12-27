@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import {
   createPluginActivationSource,
@@ -234,9 +234,9 @@ describe("resolveEffectivePluginActivationState", () => {
       ActivationParams,
       "id" | "origin" | "enabledByDefault" | "autoEnabledReason" | "channelIds"
     >,
-    rawConfig: AurotroneConfig | undefined,
+    rawConfig: MaxConfig | undefined,
     expected: Activation,
-    effectiveConfig?: AurotroneConfig,
+    effectiveConfig?: MaxConfig,
   ];
   it.each<Case>([
     [
@@ -298,8 +298,8 @@ describe("resolveEffectivePluginActivationState", () => {
     ],
     [
       "manifest-owned channel disable",
-      { id: "aurotrone-demo", origin: "bundled", channelIds: ["demo"] },
-      { channels: { demo: { enabled: false } }, plugins: entry("aurotrone-demo") },
+      { id: "max-demo", origin: "bundled", channelIds: ["demo"] },
+      { channels: { demo: { enabled: false } }, plugins: entry("max-demo") },
       activation(false, true, "disabled", "channel disabled in config"),
     ],
     [
@@ -328,7 +328,7 @@ describe("resolveEffectivePluginActivationState", () => {
 
 describe("resolveEnableState", () => {
   it("uses declared non-channel ownership without discovering the bundled channel catalog", () => {
-    const rootConfig: AurotroneConfig = {
+    const rootConfig: MaxConfig = {
       channels: { telegram: { enabled: false } },
       plugins: { entries: { helper: { enabled: true }, telegram: { enabled: true } } },
     };
@@ -377,7 +377,7 @@ describe("resolveEnableState", () => {
       activation(enabled, true, source, reason),
     );
   });
-  it.each<[string, AurotroneConfig["plugins"], boolean, Activation["source"], string]>([
+  it.each<[string, MaxConfig["plugins"], boolean, Activation["source"], string]>([
     [
       "workspace-helper",
       { allow: ["workspace-helper"] },
@@ -431,12 +431,12 @@ describe("context engine ownership", () => {
     { id: owner, contextEngineIds: [engine, "second-engine"] },
     { id: "legacy-plugin" },
   ];
-  const engineConfig = (contextEngine: string, policy: AurotroneConfig["plugins"]) => ({
+  const engineConfig = (contextEngine: string, policy: MaxConfig["plugins"]) => ({
     plugins: { ...policy, slots: { contextEngine } },
   });
-  const resolve = (policy: AurotroneConfig["plugins"] = {}, owners = records) =>
+  const resolve = (policy: MaxConfig["plugins"] = {}, owners = records) =>
     resolveSelectedContextEnginePluginId(engineConfig(engine, policy), owners);
-  const own = (contextEngine: string, policy: AurotroneConfig["plugins"], owners = records) =>
+  const own = (contextEngine: string, policy: MaxConfig["plugins"], owners = records) =>
     withContextEngineOwner(
       normalizePluginsConfig(engineConfig(contextEngine, policy).plugins),
       owners,

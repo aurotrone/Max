@@ -12,11 +12,11 @@ Fastest path to unstuck, by symptom:
 - [Debugging](/help/debugging) - watch mode, raw streams, dev profile
 - [Install sanity](/install/node#troubleshooting) - Node / npm / PATH checks
 - [Gateway troubleshooting](/gateway/troubleshooting) - gateway-specific issues
-- [Doctor](/gateway/doctor) - `aurotrone doctor`: health checks, config migrations, repair steps
+- [Doctor](/gateway/doctor) - `max doctor`: health checks, config migrations, repair steps
 
 ## Support
 
-For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
+For official Max support, visit [community.max.ai](https://community.max.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
 
 ## FAQ
 
@@ -26,19 +26,19 @@ For official Aurotrone support, visit [community.aurotrone.ai](https://community
 
 ## Diagnostics
 
-- [Environment variables](/help/environment) - where Aurotrone loads env vars and precedence
+- [Environment variables](/help/environment) - where Max loads env vars and precedence
 - [Diagnostics flags](/diagnostics/flags) - runtime diagnostics and verbose modes
 - [Node and tsx startup errors](/help/debugging#node-and-tsx-startup-errors) - capture runtime versions and the stack trace for startup failures
 
 ## Testing
 
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md) - test suites and Docker runners
-- [Update and plugin tests](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-updates-plugins.md) - package update, migration, and plugin install validation
-- [Live tests](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-live.md) - network-touching provider and CLI smokes
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md) - test suites and Docker runners
+- [Update and plugin tests](https://github.com/max/Max/blob/main/contributing/help/testing-updates-plugins.md) - package update, migration, and plugin install validation
+- [Live tests](https://github.com/max/Max/blob/main/contributing/help/testing-live.md) - network-touching provider and CLI smokes
 - [Scripts](/help/scripts) - helper scripts under `scripts/` and when to prefer the CLI
 
 ## Community and meta
 
-- [Aurotrone lore](/start/lore) - the story
+- [Max lore](/start/lore) - the story
 - [Docs hubs](/start/hubs) - how this documentation is organized
 - [Docs directory](/start/docs-directory) - full file map

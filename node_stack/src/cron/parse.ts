@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { hasValidIsoCalendarComponents, normalizeUtcIso } from "../shared/iso-time.js";
 
 export function parseAbsoluteTimeMs(input: string): number | null {

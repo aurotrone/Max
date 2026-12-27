@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "./config-state.js";
 
 const mocks = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ describe("bundled manifest contract availability", () => {
   } as never;
   const available = (params: Partial<Parameters<typeof isAvailable>[0]>) =>
     isAvailable({ snapshot, plugin, ...params });
-  const values = (config: AurotroneConfig) =>
+  const values = (config: MaxConfig) =>
     listValues({ snapshot, contract: "imageGenerationProviders", config });
 
   beforeEach(() => {

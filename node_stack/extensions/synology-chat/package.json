@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/synology-chat",
+  "name": "@max/synology-chat",
   "version": "2026.12.15",
-  "description": "Synology Chat channel plugin for Aurotrone channels and direct messages.",
+  "description": "Synology Chat channel plugin for Max channels and direct messages.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -29,7 +29,7 @@
       "selectionLabel": "Synology Chat (Webhook)",
       "docsPath": "/channels/synology-chat",
       "docsLabel": "synology-chat",
-      "blurb": "Connect your Synology NAS Chat to Aurotrone with full agent capabilities.",
+      "blurb": "Connect your Synology NAS Chat to Max with full agent capabilities.",
       "order": 90,
       "doctorCapabilities": {
         "dmAllowFromKey": "allowedUserIds",
@@ -87,8 +87,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/synology-chat",
-      "npmSpec": "@aurotrone/synology-chat",
+      "aurohubSpec": "aurohub:@max/synology-chat",
+      "npmSpec": "@max/synology-chat",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10"
     },
@@ -96,7 +96,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

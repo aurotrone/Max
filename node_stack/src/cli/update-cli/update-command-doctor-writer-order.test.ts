@@ -5,7 +5,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { withDoctorConfigPreflightHome } from "../../commands/doctor-config-preflight.test-support.js";
 import { prepareWriterContext } from "../../commands/doctor-gateway-services.writer-order.test-support.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import { writeAurotroneConfig } from "../../config/test-helpers.js";
+import { writeMaxConfig } from "../../config/test-helpers.js";
 import { runWriteConfigHealth } from "../../flows/doctor-health-contribution-runners.config.js";
 import { runGatewayServicesHealth } from "../../flows/doctor-health-contribution-runners.gateway.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "../../infra/update-doctor-result.js";
 import { recordCommandProcessFailure } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { VERSION } from "../../version.js";
 import {
@@ -167,7 +167,7 @@ describe("update finalization waits for Doctor's config owner", () => {
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
   });
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
   });
 
@@ -179,27 +179,27 @@ describe("update finalization waits for Doctor's config owner", () => {
         try {
           await withEnvAsync(
             {
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-              AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-              AUROTRONE_CONFIG_READONLY: undefined,
-              AUROTRONE_NIX_MODE: undefined,
-              AUROTRONE_GATEWAY_TOKEN: undefined,
-              AUROTRONE_GATEWAY_PASSWORD: undefined,
-              AUROTRONE_WRAPPER: undefined,
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_UPDATE_IN_PROGRESS: undefined,
+              MAX_CONFIG_READONLY: undefined,
+              MAX_NIX_MODE: undefined,
+              MAX_GATEWAY_TOKEN: undefined,
+              MAX_GATEWAY_PASSWORD: undefined,
+              MAX_WRAPPER: undefined,
             },
             async () => {
               const root = path.join(home, "candidate");
               await fs.mkdir(root);
               await fs.writeFile(
                 path.join(root, "package.json"),
-                JSON.stringify({ name: "aurotrone", version: VERSION }),
+                JSON.stringify({ name: "max", version: VERSION }),
               );
               await fs.mkdir(path.join(root, "dist"));
               await fs.writeFile(
                 path.join(root, "dist", "index.js"),
                 "// fixture entrypoint; transport is mocked\n",
               );
-              const configPath = await writeAurotroneConfig(home, {
+              const configPath = await writeMaxConfig(home, {
                 gateway: { mode: "local" },
                 plugins: { enabled: false },
               });
@@ -216,7 +216,7 @@ describe("update finalization waits for Doctor's config owner", () => {
               const argv = [process.execPath, path.join(root, "dist", "index.js"), "gateway"];
               mocks.command.mockResolvedValue({
                 programArguments: argv,
-                environment: { AUROTRONE_GATEWAY_TOKEN: "service-only-token" },
+                environment: { MAX_GATEWAY_TOKEN: "service-only-token" },
               });
               mocks.plan.mockResolvedValue({ programArguments: argv, environment: {} });
               mocks.state.mockResolvedValue(
@@ -239,8 +239,8 @@ describe("update finalization waits for Doctor's config owner", () => {
                   throw new Error("Doctor must supply its child environment");
                 }
                 expect(args).toContain("doctor");
-                expect(options.env?.AUROTRONE_UPDATE_IN_PROGRESS).toBe("1");
-                expect(options.env?.AUROTRONE_SERVICE_REPAIR_POLICY).toBe("external");
+                expect(options.env?.MAX_UPDATE_IN_PROGRESS).toBe("1");
+                expect(options.env?.MAX_SERVICE_REPAIR_POLICY).toBe("external");
                 return withEnvAsync(options.env ?? {}, async () => {
                   ctx.prompter.confirmRuntimeRepair = async () => true;
                   await runGatewayServicesHealth(ctx);

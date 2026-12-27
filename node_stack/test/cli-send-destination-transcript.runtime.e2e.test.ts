@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "max/plugin-sdk/session-transcript-runtime";
 import { expect, it } from "vitest";
 import { loadSessionEntry } from "../src/config/sessions/session-accessor.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
@@ -13,7 +13,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const channel = "transcript-proof";
 const sessionKey = "agent:main:transcript-proof:group:destination";
@@ -101,14 +101,14 @@ it(
     config.tools = { profile: "full", allow: [channel], codeMode: false };
     config.plugins = { allow: [channel], slots: { memory: "none" } };
     config.channels = { [channel]: { enabled: true } };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "cli-destination-transcript",
       config,
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         NO_PROXY: "127.0.0.1,localhost",
         no_proxy: "127.0.0.1,localhost",
       },
@@ -132,9 +132,9 @@ it(
         name: channel,
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.js"], setupEntry: "./index.js", channel: meta },
+        max: { extensions: ["./index.js"], setupEntry: "./index.js", channel: meta },
       });
-      await instance.state.writeJson("fixture-plugin/aurotrone.plugin.json", {
+      await instance.state.writeJson("fixture-plugin/max.plugin.json", {
         id: channel,
         activation: { onStartup: true },
         channels: [channel],

@@ -23,22 +23,22 @@ import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-per
 import { DoctorStateMigrationRefusalError } from "../infra/state-migrations.messages.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  hasAurotroneAgentDatabaseAsyncResources,
+  hasMaxAgentDatabaseAsyncResources,
   isAgentDatabaseClosing,
-  registerAurotroneAgentDatabaseAsyncResource,
-} from "../state/aurotrone-agent-db-resources.js";
+  registerMaxAgentDatabaseAsyncResource,
+} from "../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesForTest,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { ensureSessionPendingInputsSchema } from "../state/aurotrone-agent-pending-inputs-schema.js";
-import * as quarantine from "../state/aurotrone-quarantine-store.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesForTest,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { ensureSessionPendingInputsSchema } from "../state/max-agent-pending-inputs-schema.js";
+import * as quarantine from "../state/max-quarantine-store.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { repairLegacySessionEntryStates } from "./doctor-session-delivery-state.js";
 import {
   seedSessionEntry,
@@ -48,10 +48,10 @@ import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import type { DoctorSqliteMaintenanceAuthority } from "./doctor-sqlite-maintenance-lock.js";
 import * as entryRepairs from "./doctor/shared/session-entry-rewrite.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
@@ -68,7 +68,7 @@ function repair(apply = true, authority?: DoctorSqliteMaintenanceAuthority) {
 }
 
 const applyRepair = () => withMaintenance((authority) => repair(true, authority));
-const agentDatabase = () => openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+const agentDatabase = () => openMaxAgentDatabase({ agentId: "main", env: state.env });
 const transportOnly = { kind: "transport-only", createdAt: 42 };
 
 function readBackup(databasePath: string) {
@@ -235,7 +235,7 @@ it("aggregates startup guidance for terminal unmatched custody without retiring 
     env: state.env,
     log: { info: () => {}, warn: (message) => warnings.push(message) },
   });
-  expect(warnings).toEqual([expect.stringMatching(/main.*2.*aurotrone doctor --fix/)]);
+  expect(warnings).toEqual([expect.stringMatching(/main.*2.*max doctor --fix/)]);
   expect(first.read()).toEqual({
     ...fields,
     sessionId: "session-startup-first",
@@ -373,14 +373,14 @@ it("drains the repaired database close before the next repair reopens it", async
     status: "done",
     endedAt: "2026-06-11T17:50:58.538Z",
   });
-  await closeAurotroneAgentDatabaseByPathAsync(legacy.databasePath);
+  await closeMaxAgentDatabaseByPathAsync(legacy.databasePath);
   const target = { agentId: "main", path: legacy.databasePath };
   const closeEntered = createDeferred();
   const closeHeld = createDeferred();
   const rewriteEntries = entryRepairs.rewriteDoctorSessionEntries;
   vi.spyOn(entryRepairs, "rewriteDoctorSessionEntries").mockImplementationOnce((params) => {
     const repaired = rewriteEntries(params);
-    registerAurotroneAgentDatabaseAsyncResource({
+    registerMaxAgentDatabaseAsyncResource({
       ...target,
       revoke() {},
       close: () => {
@@ -409,7 +409,7 @@ it("drains the repaired database close before the next repair reopens it", async
     closeHeld.resolve();
   }
   await expect(repaired).resolves.toEqual({ found: 1, repaired: 1, scannedStores: 1 });
-  expect(hasAurotroneAgentDatabaseAsyncResources(target)).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources(target)).toBe(false);
   expect(await applyRepair()).toEqual({ found: 0, repaired: 0, scannedStores: 1 });
 });
 
@@ -522,8 +522,8 @@ it("backs up original rows and migrates pending delivery state before canonical 
     )
     .run(legacy.sessionKey, JSON.stringify(snapshot));
 
-  expect(() => loadExactSessionEntryReadOnly(legacy.scope)).toThrow(/run aurotrone doctor --fix/);
-  expect(() => loadExactSessionEntryReadOnly(routing.scope)).toThrow(/run aurotrone doctor --fix/);
+  expect(() => loadExactSessionEntryReadOnly(legacy.scope)).toThrow(/run max doctor --fix/);
+  expect(() => loadExactSessionEntryReadOnly(routing.scope)).toThrow(/run max doctor --fix/);
   expect(await repair(false)).toEqual({ found: 9, repaired: 0, scannedStores: 1 });
   expect(numeric.readRaw()).toBe(numeric.raw);
   expect(legacy.readRaw()).toBe(legacy.raw);
@@ -569,7 +569,7 @@ it("backs up original rows and migrates pending delivery state before canonical 
   expect(legacy.readRaw()).not.toContain("pendingFinalDeliveryText");
   expect(legacy.read().pluginExtensions).toEqual(retained.pluginExtensions);
   expect(legacy.read()).toMatchObject(retained);
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const entry = loadExactSessionEntryReadOnly(numeric.scope)?.entry;
   expect(entry).toMatchObject({
     spawnDepth: 2,
@@ -710,14 +710,14 @@ it.each(["snapshot failure", "retired owner", "retired room introduced after sca
           : "2026.9.5",
     );
     expect(legacy.readRaw()).toBe(expectedRaw);
-    expect(() => loadExactSessionEntryReadOnly(legacy.scope)).toThrow(/aurotrone doctor --fix/);
+    expect(() => loadExactSessionEntryReadOnly(legacy.scope)).toThrow(/max doctor --fix/);
   },
 );
 
 it("keeps the schema remedy in the session-entry refusal after redacting the database path", async () => {
   createLegacyDatabaseFixture({ env: state.env, schemaVersion: 42, eventsBySession: {} });
   await expect(repair(false)).rejects.toThrow(
-    /session-entry-state .*schema version 42.*aurotrone doctor --fix.*\[redacted-path\]/u,
+    /session-entry-state .*schema version 42.*max doctor --fix.*\[redacted-path\]/u,
   );
 });
 
@@ -763,7 +763,7 @@ it("refuses a database replaced during raw inspection even when its rows are ide
   vi.spyOn(entryRepairs, "scanDoctorSessionEntryRecords").mockImplementationOnce(
     async (...args) => {
       await scan(...args);
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       fs.renameSync(legacy.databasePath, `${legacy.databasePath}.original`);
       fs.renameSync(replacementPath, legacy.databasePath);
     },
@@ -779,7 +779,7 @@ it.each(["preparation", "native open"] as const)(
     const legacy = seedEntry("cold-replacement", { pendingFinalDelivery: true });
     const replacementPath = await snapshotReplacement(legacy);
     const expectedIdentity = readDatabasePathIdentitySync(legacy.databasePath);
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     {
       using replacement = new DatabaseSync(replacementPath);
       replacement.exec("PRAGMA journal_mode = DELETE");
@@ -794,8 +794,8 @@ it.each(["preparation", "native open"] as const)(
       fs.renameSync(replacementPath, legacy.databasePath);
     };
     if (boundary === "preparation") {
-      const readQuarantine = quarantine.readAurotroneDatabaseQuarantineFailure;
-      vi.spyOn(quarantine, "readAurotroneDatabaseQuarantineFailure").mockImplementation(
+      const readQuarantine = quarantine.readMaxDatabaseQuarantineFailure;
+      vi.spyOn(quarantine, "readMaxDatabaseQuarantineFailure").mockImplementation(
         (...args) => {
           if (args[0] === "agent" && args[1] === legacy.databasePath && !replaced) {
             replace();
@@ -833,7 +833,7 @@ it.each(["preparation", "native open"] as const)(
 
 it("stops cold admission when the repair owner retires before native open returns", async () => {
   const legacy = seedEntry("retired-admission", { pendingFinalDelivery: true });
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   {
     using database = new DatabaseSync(legacy.databasePath);
     database.exec("PRAGMA journal_mode = DELETE");
@@ -955,7 +955,7 @@ it("repairs published schema-v16 scalar rows after the Doctor schema owner upgra
   ]);
   using repaired = new DatabaseSync(databasePath, { readOnly: true });
   expect(repaired.prepare("PRAGMA user_version").get()?.user_version).toBe(
-    AUROTRONE_AGENT_SCHEMA_VERSION,
+    MAX_AGENT_SCHEMA_VERSION,
   );
   expect(
     loadExactSessionEntryReadOnly({ agentId: "main", env: state.env, sessionKey })?.entry,
@@ -973,7 +973,7 @@ it("lets session recovery repair a corrupt index before scalar backup and normal
       "INSERT INTO cache_entries (scope, key, value_json, expires_at, updated_at) VALUES ('doctor', 'index-original', '{}', 100, 1)",
     )
     .run();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   corruptSqliteIndexKey(
     legacy.databasePath,
     "idx_agent_cache_expiry",

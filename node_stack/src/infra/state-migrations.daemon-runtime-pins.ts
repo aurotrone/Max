@@ -10,14 +10,14 @@ import {
   withPreparedDaemonRuntimePinStore,
 } from "../daemon/runtime-pin-store.js";
 import { deleteConfigMachineState } from "../state/config-machine-state-write.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { withExistingMaxStateDatabaseCurrentReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -46,7 +46,7 @@ function writeDaemonRuntimePinMigrationReceipt(
     .run(sourceState, phase, Date.now());
   if (result.changes === 0) {
     throw new Error(
-      "Runtime pin migration source changed; both stores were retained. Restore the original source and run aurotrone doctor.",
+      "Runtime pin migration source changed; both stores were retained. Restore the original source and run max doctor.",
     );
   }
 }
@@ -64,7 +64,7 @@ function assertNoPinConflict(target: DatabaseSync, rows: readonly LegacyPinRow[]
     const row = rows.find((candidate) => candidate.state_key === saved.state_key);
     if (row && (saved.value_json !== row.value_json || saved.updated_at_ms !== row.updated_at_ms)) {
       throw new Error(
-        `Daemon runtime pin migration conflict for ${row.state_key}; both stores were retained. Back up and reconcile the stores with Aurotrone stopped, then run aurotrone doctor --fix.`,
+        `Daemon runtime pin migration conflict for ${row.state_key}; both stores were retained. Back up and reconcile the stores with Max stopped, then run max doctor --fix.`,
       );
     }
   }
@@ -77,7 +77,7 @@ export function initializeFreshDaemonRuntimePinMigration(env: NodeJS.ProcessEnv)
   if (readDaemonRuntimePinMigrationReceipt(env)) {
     return;
   }
-  const legacyPin = withExistingAurotroneStateDatabaseCurrentReadOnly(
+  const legacyPin = withExistingMaxStateDatabaseCurrentReadOnly(
     ({ db }) => {
       if (getAdmittedSqliteSchemaFacts(db)?.tables.has("config_machine_state") === false) {
         return undefined;
@@ -100,14 +100,14 @@ export function initializeFreshDaemonRuntimePinMigration(env: NodeJS.ProcessEnv)
     db
       .prepare(`INSERT INTO daemon_runtime_pin_migration VALUES (1, ?, 'complete', ?)
         ON CONFLICT(version) DO NOTHING`)
-      .run(resolveAurotroneStateSqlitePath(env), Date.now()),
+      .run(resolveMaxStateSqlitePath(env), Date.now()),
   );
 }
 
 export function copyDaemonRuntimePins(env: NodeJS.ProcessEnv): void {
-  const sourceState = resolveAurotroneStateSqlitePath(env);
+  const sourceState = resolveMaxStateSqlitePath(env);
   const rows =
-    withExistingAurotroneStateDatabaseCurrentReadOnly(
+    withExistingMaxStateDatabaseCurrentReadOnly(
       ({ db }) =>
         getAdmittedSqliteSchemaFacts(db)?.tables.has("config_machine_state") === false
           ? []
@@ -147,14 +147,14 @@ export function hasDaemonRuntimePinMigrationWork(env: NodeJS.ProcessEnv): boolea
   if (isStatePostgres()) {
     throw new Error("PostgreSQL runtime pin receipts are completed by their store owner.");
   }
-  return !daemonRuntimePinMigrationComplete(env, resolveAurotroneStateSqlitePath(env));
+  return !daemonRuntimePinMigrationComplete(env, resolveMaxStateSqlitePath(env));
 }
 
 export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<MigrationMessages> {
   if (await completeUnshippedDaemonRuntimePinMigrationAsync(env)) {
     return { changes: [], warnings: [] };
   }
-  const sourceState = resolveAurotroneStateSqlitePath(env);
+  const sourceState = resolveMaxStateSqlitePath(env);
   const migrationComplete = (stateEnv: NodeJS.ProcessEnv) =>
     daemonRuntimePinMigrationComplete(stateEnv, sourceState);
   try {
@@ -171,7 +171,7 @@ export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<
     releaseLabel: "Daemon runtime pin",
     errorLabel: "Failed migrating daemon runtime pins",
     retryGuidance:
-      "Stop the Gateway and other state owners for this profile, run `aurotrone doctor --fix` against the same state/config, then restart the Gateway.",
+      "Stop the Gateway and other state owners for this profile, run `max doctor --fix` against the same state/config, then restart the Gateway.",
     run: async (lockedEnv) => {
       if (migrationComplete(lockedEnv)) {
         return { changes: [], warnings: [] };
@@ -182,7 +182,7 @@ export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<
         daemonRuntimePinMigrationSourcesMatch(receipt.source_state, sourceState);
       return withPreparedDaemonRuntimePinStore(lockedEnv, async (target) => {
         const sourceHandle = fs.existsSync(sourceState)
-          ? openAurotroneStateDatabase({ env: lockedEnv })
+          ? openMaxStateDatabase({ env: lockedEnv })
           : undefined;
         const sourceDatabase = sourceHandle?.db ?? target.database;
         if (isPostgresSqlConnection(sourceDatabase)) {
@@ -194,7 +194,7 @@ export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<
           () => {
             const movedRows = !fs.existsSync(sourceState)
               ? 0
-              : runAurotroneStateWriteTransaction(
+              : runMaxStateWriteTransaction(
                   (database) => {
                     const source = database.db;
                     const sourceDb = getNodeSqliteKysely<Pick<DB, "config_machine_state">>(source);

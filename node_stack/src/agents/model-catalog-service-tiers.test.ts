@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { assert, expect, it, onTestFinished } from "vitest";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
@@ -58,7 +58,7 @@ const apiTiers = (selected: ModelAuthAvailabilityEvaluation) =>
   resolve({
     entry: { provider: "openai", id: "synthetic-api-model" },
     evaluation: selected,
-    runtimeId: "aurotrone",
+    runtimeId: "max",
     snapshot: snapshot([]),
   });
 it("reads captured account observations without traversing provider inventories across scopes", () => {
@@ -94,7 +94,7 @@ it("reads captured account observations without traversing provider inventories 
     } as const;
     const observation = {
       modelId: "synthetic-0",
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       ...platformRoute,
       requestedTier: "ultrafast",
       responseTier,
@@ -129,7 +129,7 @@ it.each(["synthetic-provider-key", undefined])(
     const selected = evaluate({
       cfg: providerConfig("openai", { ...platformRoute, apiKey, models: [] }),
       env: { OPENAI_API_KEY: "synthetic-provider-key" },
-      ref: { modelId: "synthetic-api-model", runtimeId: "aurotrone" },
+      ref: { modelId: "synthetic-api-model", runtimeId: "max" },
     });
     expect(selected.availability).toBe(true);
     expect(selected.selectedProfileId).toBeUndefined();
@@ -157,7 +157,7 @@ it.each(["literal", "ref"] as const)(
     const tiers = (selectedEvaluation = selected()) => apiTiers(selectedEvaluation);
     const observation = {
       modelId: "synthetic-api-model",
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       ...platformRoute,
       requestedTier: "ultrafast",
       responseTier: "priority",
@@ -260,7 +260,7 @@ it("limits a prepared model to its selected API account without discovering or m
               modelId: model.id,
               api: model.api,
               baseUrl: model.baseUrl,
-              runtimeId: "aurotrone",
+              runtimeId: "max",
               serviceTiers: [],
             },
           ],

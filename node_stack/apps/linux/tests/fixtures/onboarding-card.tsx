@@ -13,12 +13,12 @@ import "./onboarding-card.css";
 // Only setup results and surrounding navigation are synthetic. The card and
 // native capabilities are the production owners running in Tauri's WebKit.
 const capabilityAtBoot = document.documentElement.dataset.nativeSetupAtBoot === "true";
-window.dispatchEvent(new Event("aurotrone:native-window-chrome-available"));
+window.dispatchEvent(new Event("max:native-window-chrome-available"));
 const instance = crypto.randomUUID();
 const store = new CustodianSessionStore();
 const client = {
   async request<T>(method: string): Promise<T> {
-    if (method !== "aurotrone.setup.auto") {
+    if (method !== "max.setup.auto") {
       throw new Error(`Unexpected fixture method: ${method}`);
     }
     const response = await fetch(`/fixture/setup${location.search}`);
@@ -34,7 +34,7 @@ const context = {
     snapshot: {
       client,
       phase: "connected",
-      hello: { features: { methods: ["aurotrone.setup.auto"] } },
+      hello: { features: { methods: ["max.setup.auto"] } },
     },
   },
   agents: { refreshList: async () => undefined },
@@ -49,7 +49,7 @@ function report() {
       instance,
       path: location.pathname,
       capabilityAtBoot,
-      currentGateway: window["__AUROTRONE_NATIVE_SETUP__"]?.currentGateway,
+      currentGateway: window["__MAX_NATIVE_SETUP__"]?.currentGateway,
       setupStatus: store.autoSetup.result?.status,
     }),
   });
@@ -71,18 +71,18 @@ function leaveGatewayBase() {
   report();
 }
 
-window.addEventListener("aurotrone:gateway-notice", (event) => {
+window.addEventListener("max:gateway-notice", (event) => {
   const notice = event as CustomEvent<{ message: string }>;
   document.getElementById("action-error")!.textContent = notice.detail.message;
 });
-window.addEventListener("aurotrone:native-gateways-changed", report);
+window.addEventListener("max:native-gateways-changed", report);
 
 render(
   () => {
     const { actions } = createCustodianActions(() => store);
     return (
       <ApplicationProvider value={context}>
-        <header>AUROTRONE · SYNTHETIC GATEWAY DATA</header>
+        <header>MAX · SYNTHETIC GATEWAY DATA</header>
         <main>
           <h1>{title()}</h1>
           <p>Production setup card in the native desktop app. Provider results are synthetic.</p>

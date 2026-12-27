@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const nativeInspectorLoggingAtStartup = Symbol.for("aurotrone.nativeInspectorLoggingAtStartup");
+const nativeInspectorLoggingAtStartup = Symbol.for("max.nativeInspectorLoggingAtStartup");
 
 function enablesNativeInspectorLogging(value) {
   return Boolean(

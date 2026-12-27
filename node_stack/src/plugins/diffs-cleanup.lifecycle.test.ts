@@ -9,19 +9,19 @@ import { registerTestPlugin } from "../plugin-sdk/plugin-test-contracts.js";
 import { createPluginRuntimeMock } from "../plugin-sdk/plugin-test-runtime.js";
 import * as blobs from "../plugin-state/plugin-blob-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { PluginInstance } from "./plugin-instance.js";
 import { createPluginRegistry } from "./registry.js";
 import { startPluginServices, type PluginServicesHandle } from "./services.test-support.js";
 import { createPluginRecord as pluginRecord } from "./status.test-helpers.js";
-import type { AurotronePluginDefinition } from "./types.js";
+import type { MaxPluginDefinition } from "./types.js";
 
 const temporaryRoot = vi.hoisted(() => ({ value: "" }));
 const id = "diffs";
-vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: () => temporaryRoot.value,
+vi.mock("../infra/tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: () => temporaryRoot.value,
 }));
 vi.mock("../plugin-state/plugin-blob-store.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../plugin-state/plugin-blob-store.js")>();
@@ -36,7 +36,7 @@ afterEach(() => {
 it.each([false, true])(
   "keeps a registered Diffs tool owned through late quota cleanup after service stop (sibling failure: %s)",
   async (failSibling) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-diffs-lifecycle-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-diffs-lifecycle-"));
     const releaseQuota = createDeferredCore();
     const releaseRemoval = createDeferredCore();
     const removalEntered = createDeferredCore();
@@ -47,9 +47,9 @@ it.each([false, true])(
     let draining: ReturnType<PluginInstance["drain"]> | undefined;
     try {
       temporaryRoot.value = root;
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const { default: diffsPlugin } = await loadBundledPluginFacade<{
-        default: AurotronePluginDefinition;
+        default: MaxPluginDefinition;
       }>({ pluginId: id, artifactBasename: "index.js" });
       assert(diffsPlugin.register, "Diffs has no plugin registration entry point");
       const config = {};
@@ -71,7 +71,7 @@ it.each([false, true])(
       assert(tool && !Array.isArray(tool), "Diffs did not register its tool");
       const heldId = "a".repeat(20);
       const failedId = "b".repeat(20);
-      const filesRoot = path.join(root, "aurotrone-diffs");
+      const filesRoot = path.join(root, "max-diffs");
       const heldDirectory = path.join(filesRoot, heldId);
       for (const artifactId of [heldId, failedId]) {
         const directory = path.join(filesRoot, artifactId);
@@ -154,7 +154,7 @@ it.each([false, true])(
       await draining;
       await services?.stop();
       await instance?.dispose();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       blobs.resetPluginBlobStoreForTests();
       vi.restoreAllMocks();
       await fs.rm(root, { recursive: true, force: true });

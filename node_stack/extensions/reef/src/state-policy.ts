@@ -40,7 +40,7 @@ export function assertReefIdentityMigrationComplete(durable: unknown, identity: 
     const kind = durable ? "durable state" : "identity";
     const files = durable ? "state" : "identity";
     throw new Error(
-      `Reef ${kind} migration is incomplete; repair the legacy ${files} files and rerun aurotrone doctor --fix`,
+      `Reef ${kind} migration is incomplete; repair the legacy ${files} files and rerun max doctor --fix`,
     );
   }
 }

@@ -4,19 +4,19 @@ import { afterEach, aroundEach, beforeAll, beforeEach, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
-import { seedAurotroneAgentSchemaV21 } from "../state/aurotrone-agent-schema-v21.test-support.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/max-agent-db.test-support.js";
+import { seedMaxAgentSchemaV21 } from "../state/max-agent-schema-v21.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureFullEnv } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { mocks } from "./doctor-health.test-support.js";
 
 export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) {
@@ -26,14 +26,14 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
 
   function materializeCurrentAgentDatabases(env: NodeJS.ProcessEnv) {
     for (const [agentId, bytes] of currentAgentTemplates) {
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env });
+      const databasePath = resolveMaxAgentSqlitePath({ agentId, env });
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       fs.writeFileSync(databasePath, bytes, { flag: "wx" });
     }
   }
 
   function materializeSharedStateDatabase(env: NodeJS.ProcessEnv) {
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const databasePath = resolveMaxStateSqlitePath(env);
     if (!fs.existsSync(databasePath)) {
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       fs.writeFileSync(databasePath, sharedStateTemplate, { flag: "wx" });
@@ -46,11 +46,11 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
     path?: string;
   }) {
     materializeSharedStateDatabase(options.env);
-    openAurotroneStateDatabase({ env: options.env });
-    const databasePath = resolveAurotroneAgentSqlitePath(options);
+    openMaxStateDatabase({ env: options.env });
+    const databasePath = resolveMaxAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = openNodeSqliteDatabase(databasePath);
-    seedAurotroneAgentSchemaV21(db, options.agentId);
+    seedMaxAgentSchemaV21(db, options.agentId);
     removeCanonicalValidationFromHistoricalAgentFixture(db);
     db.exec(
       "DROP TABLE session_participants; PRAGMA user_version = 17; UPDATE schema_meta SET schema_version = 17;",
@@ -65,14 +65,14 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
   });
 
   beforeAll(async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       mocks.runtimeTmpDir.mockReturnValue(state.path("runtime"));
-      const database = openAurotroneStateDatabase({ env: state.env });
-      await closeAurotroneStateDatabaseByPathAsync(database.path);
+      const database = openMaxStateDatabase({ env: state.env });
+      await closeMaxStateDatabaseByPathAsync(database.path);
       sharedStateTemplate = fs.readFileSync(database.path);
       for (const agentId of currentAgentIds) {
-        const agent = openAurotroneAgentDatabase({ agentId, env: state.env });
-        await closeAurotroneAgentDatabaseByPathAsync(agent.path, agentId);
+        const agent = openMaxAgentDatabase({ agentId, env: state.env });
+        await closeMaxAgentDatabaseByPathAsync(agent.path, agentId);
         currentAgentTemplates.set(agentId, fs.readFileSync(agent.path));
       }
     });
@@ -80,7 +80,7 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
 
   beforeEach(() => {
     environment = captureFullEnv();
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", undefined);
     mocks.config.mockReturnValue({});
     mocks.packageRoot.mockReturnValue(undefined);
     mocks.service.mockReset();

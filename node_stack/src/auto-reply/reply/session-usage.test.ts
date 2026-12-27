@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { contextBudgetStatusFixture } from "../../config/sessions/context-budget.test-support.js";
@@ -13,39 +13,39 @@ import {
   type InternalSessionEntry as SessionEntry,
 } from "../../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  getAurotroneAgentDatabaseIfOpen,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  getMaxAgentDatabaseIfOpen,
+} from "../../state/max-agent-db.js";
 import {
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
 import { withAgentTurnCompletion } from "./agent-runner-completion.js";
 import { prepareSessionUsageUpdate } from "./session-usage.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     cleanup();
   }),
 );
 
 describe("session actor usage accounting", () => {
   type UsageUpdate = Omit<Parameters<typeof prepareSessionUsageUpdate>[0], "estimatedCostUsd"> & {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     agentDir?: string;
   };
   async function usageSession(seed: Partial<SessionEntry> = {}, sessionKey = "agent:main:main") {
-    const root = tempDirs.make("aurotrone-usage-");
-    const env = { AUROTRONE_STATE_DIR: root };
+    const root = tempDirs.make("max-usage-");
+    const env = { MAX_STATE_DIR: root };
     const storePath = seed.incognito
-      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env })
+      ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env })
       : path.join(root, "agents", "main", "sessions", "sessions.json");
     const scope = { agentId: "main", storePath, sessionKey, ...(seed.incognito ? { env } : {}) };
     await replaceSessionEntry(scope, { sessionId: "s1", updatedAt: 1, ...seed });
@@ -136,7 +136,7 @@ describe("session actor usage accounting", () => {
   const priorRuntime = {
     modelProvider: "openai",
     model: "gpt-5.6-sol",
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     contextTokens: 272_000,
   };
   const committedModel = {
@@ -156,7 +156,7 @@ describe("session actor usage accounting", () => {
     provider: string,
     id: string,
     cost: ModelDefinitionConfig["cost"],
-  ): AurotroneConfig {
+  ): MaxConfig {
     return {
       models: {
         providers: {
@@ -236,10 +236,10 @@ describe("session actor usage accounting", () => {
 
       expect(session.read()).toMatchObject({ incognito: true, inputTokens: 120, outputTokens: 8 });
       expect(memorySessionActorOwners.read(database)).toBe(memory);
-      expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
+      expect(getMaxAgentDatabaseIfOpen(database)).toBeUndefined();
       expect(existsSync(scope.storePath)).toBe(false);
       expect(
-        existsSync(resolveAurotroneAgentSqlitePath({ agentId: scope.agentId, env: scope.env })),
+        existsSync(resolveMaxAgentSqlitePath({ agentId: scope.agentId, env: scope.env })),
       ).toBe(false);
     } finally {
       memorySessionActorOwners.closeDatabase(database);
@@ -249,7 +249,7 @@ describe("session actor usage accounting", () => {
   const retainedRuntime = {
     modelProvider: "google",
     model: "gemini-3-pro",
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     contextTokens: 1_000_000,
     contextTokensSource: "runtime",
     cliSessionBindings: { "claude-cli": { sessionId: "existing-cli-session" } },
@@ -488,7 +488,7 @@ describe("session actor usage accounting", () => {
   it("snapshots run billing totals without accumulating or inflating last-call context", async () => {
     const session = await usageSession();
 
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
       ...pricingConfig("openai", "gpt-5.4", {
         input: 1.25,
@@ -501,7 +501,7 @@ describe("session actor usage accounting", () => {
     for (let commit = 0; commit < 2; commit += 1) {
       await session.update({
         cfg,
-        agentDir: "/tmp/aurotrone-main-agent",
+        agentDir: "/tmp/max-main-agent",
         usage: { input: 2_000, output: 500, cacheRead: 1_000, cacheWrite: 200 },
         lastCallUsage: { input: 800, output: 200, cacheRead: 300, cacheWrite: 50 },
         providerUsed: "openai",

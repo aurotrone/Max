@@ -3,8 +3,8 @@ import { appendFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { isMainThread, threadId } from "node:worker_threads";
 
-const target = process.env.AUROTRONE_CODEX_GATEWAY_PROOF_COMMAND;
-const evidence = process.env.AUROTRONE_CODEX_GATEWAY_PROOF_EVENTS;
+const target = process.env.MAX_CODEX_GATEWAY_PROOF_COMMAND;
+const evidence = process.env.MAX_CODEX_GATEWAY_PROOF_EVENTS;
 if (target && evidence) {
   const spawn = childProcess.spawn;
   childProcess.spawn = (...args) => {

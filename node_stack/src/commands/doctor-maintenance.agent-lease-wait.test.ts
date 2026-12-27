@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { hostname } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -23,13 +23,13 @@ import { resolveGatewayRestartDeferralTimeoutMs } from "../infra/restart-budget.
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { claimAurotroneAgentDatabaseLease } from "../state/aurotrone-agent-db-lease.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { claimMaxAgentDatabaseLease } from "../state/max-agent-db-lease.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  withAurotroneStateStartupMigrationCheckpointDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseForTest,
+  withMaxStateStartupMigrationCheckpointDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { beginDoctorRepair } from "./doctor-maintenance.admission.test-support.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { mockDoctorMaintenancePollClock } from "./doctor-maintenance.test-support.js";
@@ -41,22 +41,22 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function holdForeignLease(options: { update: boolean; externalPolicy?: boolean; own?: boolean }) {
   const stateDir = dirs.make("doctor-agent-lease-wait-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", options.update ? "1" : "");
-  vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", options.externalPolicy ? "external" : "");
-  withAurotroneStateStartupMigrationCheckpointDatabase(() => {});
-  const leaseId = claimAurotroneAgentDatabaseLease({
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", options.update ? "1" : "");
+  vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", options.externalPolicy ? "external" : "");
+  withMaxStateStartupMigrationCheckpointDatabase(() => {});
+  const leaseId = claimMaxAgentDatabaseLease({
     agentId: "main",
-    path: path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
+    path: path.join(stateDir, "agents/main/agent/max-agent.sqlite"),
   });
-  closeAurotroneStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  closeMaxStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const holderPid = options.own ? process.pid : process.ppid;
   const raw = new DatabaseSync(databasePath);
   raw
@@ -86,7 +86,7 @@ function holdState(databasePath: string, gateway = false) {
       processNamespace: readGatewayLockProcessNamespace(),
       role: gateway ? "gateway" : "agent-embedded",
       createdAt: new Date().toISOString(),
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
       stateDir,
     },
   });
@@ -165,7 +165,7 @@ it.each([
 );
 
 it("keeps legacy startup excluded until Doctor's own resources drain", async () => {
-  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
+  await withMaxTestState({ scenario: "external-service" }, async (state) => {
     const maintenance = expectDefined(await beginDoctorRepair(), "Doctor maintenance");
     const { stateLockPath } = resolveGatewayLockPaths(state.env);
     const claimLegacyLock = () => {
@@ -189,7 +189,7 @@ it("keeps legacy startup excluded until Doctor's own resources drain", async () 
         );
         await child.release();
         expect(claimLegacyLock).toThrow(/EEXIST/);
-        expectDefined(getAurotroneDatabaseMaintenanceScope(), "Doctor resource scope").own(
+        expectDefined(getMaxDatabaseMaintenanceScope(), "Doctor resource scope").own(
           {},
           "shared-resources",
           async () => {
@@ -220,7 +220,7 @@ it.each([false, true])(
     try {
       const doctor = startDoctor();
       if (stateHolder) {
-        await doctor.logged("Waiting up to 1200 s for the Aurotrone agent-embedded process");
+        await doctor.logged("Waiting up to 1200 s for the Max agent-embedded process");
         stateHolder.release();
         const agentWait = doctor.logged("to close an agent database");
         await doctor.advanceTo(900_000);
@@ -270,16 +270,16 @@ it.each([
 
 function holdForegroundState(published: boolean) {
   const stateDir = dirs.make("doctor-foreground-settlement-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   const owner = {
     pid: process.pid,
     host: hostname(),
     startedAt: getFileLockProcessStartTime(process.pid),
   };
   expect(owner.startedAt).not.toBeNull();
-  withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
+  withMaxStateStartupMigrationCheckpointDatabase((db) => {
     if (published) {
       db.prepare(
         `INSERT INTO state_leases
@@ -299,8 +299,8 @@ function holdForegroundState(published: boolean) {
       );
     }
   });
-  closeAurotroneStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  closeMaxStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   return { databasePath, predecessor: holdState(databasePath, true) };
 }
 
@@ -349,7 +349,7 @@ it.each(["slow-released", "authority-lost", "rowless-released"] as const)(
       }
       const released = outcome === "slow-released" || outcome === "rowless-released";
       if (outcome === "slow-released") {
-        withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
+        withMaxStateStartupMigrationCheckpointDatabase((db) => {
           db.prepare(
             "DELETE FROM state_leases WHERE scope = 'gateway-owner' AND lease_key = 'global' AND owner = 'previous-gateway'",
           ).run();

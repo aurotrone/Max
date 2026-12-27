@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { discardIgnoredResponseBody } from "./ignored-response-body.js";
 import type { QaTransportAdapter } from "./qa-transport.js";
 

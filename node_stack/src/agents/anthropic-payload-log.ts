@@ -69,8 +69,8 @@ export function createAnthropicPayloadLogger(
   },
 ): AnthropicPayloadLogger | null {
   const env = params.env ?? process.env;
-  const enabled = parseBooleanValue(env.AUROTRONE_ANTHROPIC_PAYLOAD_LOG) ?? false;
-  const fileOverride = env.AUROTRONE_ANTHROPIC_PAYLOAD_LOG_FILE?.trim();
+  const enabled = parseBooleanValue(env.MAX_ANTHROPIC_PAYLOAD_LOG) ?? false;
+  const fileOverride = env.MAX_ANTHROPIC_PAYLOAD_LOG_FILE?.trim();
   const filePath = fileOverride
     ? resolveUserPath(fileOverride)
     : path.join(resolveStateDir(env), "logs", "anthropic-payload.jsonl");

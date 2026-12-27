@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { resolveCurrentAurotroneCliInvocation } from "../infra/aurotrone-cli-invocation.js";
+import { resolveCurrentMaxCliInvocation } from "../infra/max-cli-invocation.js";
 import { getProcessSupervisor, type ManagedRun } from "../process/supervisor/index.js";
 
 const MAX_JSON_CHARS = 32_768;
@@ -40,7 +40,7 @@ export function createTuiLocalCliRunner() {
     active = owned;
     let stdout: string | undefined = "";
     try {
-      const invocation = resolveCurrentAurotroneCliInvocation(args);
+      const invocation = resolveCurrentMaxCliInvocation(args);
       owned.run = await supervisor.spawn({
         mode: "child",
         argv: [invocation.command, ...invocation.args],

@@ -1,5 +1,5 @@
 import os from "node:os";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { githubRepositoryUrl } from "../agents/github-host.js";
 import type { PreparedGitHubPublicationIdentity } from "../agents/github-tool-identity.js";
@@ -246,7 +246,7 @@ export async function publishGitHubWorktree(params: {
           isRecord(first.user) &&
           first.user.id === identity.account.accountId &&
           typeof first.body === "string" &&
-          first.body.includes(`<!-- aurotrone-publication:${row.request_id} -->`)
+          first.body.includes(`<!-- max-publication:${row.request_id} -->`)
         ) {
           return first.html_url;
         }
@@ -384,7 +384,7 @@ export async function publishGitHubWorktree(params: {
     host: target.githubHost,
     assertCurrent: () => {},
     readCurrentEntry: params.readCurrentEntry,
-    defaultDescription: "Published from an Aurotrone session.",
+    defaultDescription: "Published from an Max session.",
     emptyMarkerSignoff: treeChanged ? undefined : signoff,
     history: { cwd, base: baseCommit, head: headCommit, run: runPublicationCommand },
     existingPullRequest: existing,
@@ -421,7 +421,7 @@ export async function publishGitHubWorktree(params: {
     const matchesMarker = (message: string) => {
       const marker = message.trimEnd().split("\n").at(-1) ?? "";
       return (
-        marker.startsWith("Aurotrone-Publication: ") &&
+        marker.startsWith("Max-Publication: ") &&
         (content.trailers.length === 0 ||
           hasGitHubPublicationMessageFooter(message, content.trailers, marker) ||
           hasGitHubPublicationMessageFooter(message, [...content.trailers, signoff], marker))

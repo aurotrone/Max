@@ -1,9 +1,9 @@
 import { mkdir, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, inject, it } from "vitest";
-import type { AurotroneTestInstance } from "../../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../../test/helpers/max-test-instance.ts";
 import { createDarkDesktopControlUiContextOptions } from "../../e2e/control-ui-browser-options.test-support.ts";
 import { seedSidebarSettings } from "../../e2e/sidebar-contract.test-support.ts";
 import { getControlUiContextHandle } from "../../test-helpers/control-ui-e2e-context.ts";
@@ -185,7 +185,7 @@ it.skipIf(!chromiumAvailable).each(["replacement", "read-only"] as const)(
         if (mode === "replacement") {
           await application.evaluate((context) => context.navigate("connection"));
           await waitForControlUiRoute(page, { routeId: "connection" });
-          const connection = page.locator("aurotrone-connection-page .settings-section").filter({
+          const connection = page.locator("max-connection-page .settings-section").filter({
             has: page
               .locator(".settings-section__heading")
               .getByText("Connection", { exact: true }),
@@ -324,7 +324,7 @@ it.skipIf(!chromiumAvailable).each([
             details: {
               pluginView: {
                 type: "plugin_view",
-                pluginId: "aurotrone",
+                pluginId: "max",
                 viewId: "template-review",
                 version: 1,
                 toolName: "screen",
@@ -481,7 +481,7 @@ it.skipIf(!chromiumAvailable).each([
   },
 );
 
-it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
+it.skipIf(!process.env.MAX_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
   "dispatches an allowed creator once and rejects replaced or revoked authority through real Gateways",
   async () => {
     const [
@@ -496,7 +496,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
       import("../../e2e/chat-real-gateway.test-support.ts"),
     ]);
     const provider = await startScrollInferenceFixture();
-    const instances: AurotroneTestInstance[] = [];
+    const instances: MaxTestInstance[] = [];
     let browser: Browser | undefined;
     let admin: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
     try {
@@ -534,7 +534,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
         const config = JSON.parse(await readFile(instance.configPath, "utf8"));
         config.agents.defaults.workspace = instance.state.workspaceDir;
         await instance.state.writeConfig(config);
-        await mkdir(path.join(instance.state.workspaceDir, ".aurotrone/template-drafts"), {
+        await mkdir(path.join(instance.state.workspaceDir, ".max/template-drafts"), {
           recursive: true,
         });
         await instance.startGateway();
@@ -548,7 +548,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
       const draftFiles = () =>
         Promise.all(
           instances.map((instance) =>
-            readdir(path.join(instance.state.workspaceDir, ".aurotrone/template-drafts")),
+            readdir(path.join(instance.state.workspaceDir, ".max/template-drafts")),
           ),
         );
       for (const mode of ["allowed", "replacement", "revoked"] as const) {
@@ -613,7 +613,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
             if (mode === "replacement") {
               await application.evaluate((context) => context.navigate("connection"));
               await waitForControlUiRoute(page, { routeId: "connection" });
-              const connection = page.locator("aurotrone-connection-page .settings-section").filter({
+              const connection = page.locator("max-connection-page .settings-section").filter({
                 has: page.locator(".settings-section__heading").getByText("Connection", {
                   exact: true,
                 }),
@@ -640,7 +640,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
               ).toBe(revision + 1);
             } else if (mode === "revoked") {
               const deviceId = await page.evaluate(() => {
-                const identity = localStorage.getItem("aurotrone-device-identity-v1");
+                const identity = localStorage.getItem("max-device-identity-v1");
                 return identity ? JSON.parse(identity).deviceId : undefined;
               });
               expect(typeof deviceId).toBe("string");
@@ -673,7 +673,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
                 await readFile(
                   path.join(
                     first.state.workspaceDir,
-                    ".aurotrone/template-drafts",
+                    ".max/template-drafts",
                     draftId + ".json",
                   ),
                   "utf8",

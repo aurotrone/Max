@@ -4,9 +4,9 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCommandPositionalsWithRootOptions } from "../infra/cli-root-options.js";
 import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { isTruthyEnvValue } from "../infra/env.js";
@@ -34,7 +34,7 @@ import { getSubCliCommandMetadata } from "./program/subcli-command-metadata.js";
 import type { BareRootLaunchTarget } from "./run-main.gateway-types.js";
 
 export const TUI_REQUIRES_TTY =
-  "Aurotrone TUI needs an interactive TTY. Use `aurotrone agent --local ...` for automation.";
+  "Max TUI needs an interactive TTY. Use `max agent --local ...` for automation.";
 
 export function requireInteractiveTty(message: string): boolean {
   if (process.stdin.isTTY && process.stdout.isTTY) {
@@ -155,7 +155,7 @@ export function shouldUseRootHelpFastPath(
 ): boolean {
   const invocation = resolveCliArgvInvocation(argv);
   return (
-    env.AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH !== "1" &&
+    env.MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH !== "1" &&
     (invocation.isRootHelpInvocation ||
       (invocation.commandPath.length === 1 &&
         ROOT_HELP_ALIASES.has(invocation.commandPath[0] ?? "") &&
@@ -167,7 +167,7 @@ export function shouldUseSetupOnboardConfigureHelpFastPath(
   argv: string[],
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  if (env.AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1") {
+  if (env.MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1") {
     return false;
   }
   return isSimpleCommandHelpInvocation(argv, SETUP_ONBOARD_CONFIGURE_HELP_COMMANDS);
@@ -203,15 +203,15 @@ export function resolveBareRootLaunchPolicy(target: BareRootLaunchTarget): {
   if (target.kind === "remote-gateway-inference") {
     return {
       ttyMessage:
-        "Remote Gateway inference setup needs an interactive TTY. Re-run `aurotrone` in a terminal connected to this Gateway.",
+        "Remote Gateway inference setup needs an interactive TTY. Re-run `max` in a terminal connected to this Gateway.",
       startProxy: false,
     };
   }
   if (target.kind === "onboarding") {
     return {
       ttyMessage: target.classic
-        ? "Aurotrone config is invalid. Run `aurotrone doctor --fix` before onboarding."
-        : "Onboarding needs an interactive TTY. Use `aurotrone onboard --non-interactive --accept-risk ...` for automation.",
+        ? "Max config is invalid. Run `max doctor --fix` before onboarding."
+        : "Onboarding needs an interactive TTY. Use `max onboard --non-interactive --accept-risk ...` for automation.",
       startProxy: true,
     };
   }
@@ -220,8 +220,8 @@ export function resolveBareRootLaunchPolicy(target: BareRootLaunchTarget): {
 
 export function isDebugProxyCaptureEnvEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    isTruthyEnvValue(env.AUROTRONE_DEBUG_PROXY_ENABLED) ||
-    isTruthyEnvValue(env.AUROTRONE_DEBUG_PROXY_REQUIRE)
+    isTruthyEnvValue(env.MAX_DEBUG_PROXY_ENABLED) ||
+    isTruthyEnvValue(env.MAX_DEBUG_PROXY_REQUIRE)
   );
 }
 
@@ -236,7 +236,7 @@ export function shouldBootstrapCliProxyBeforeFastPath(
 
 function formatExcludedPluginCommand(command: string, owner: string): string {
   return owner === command
-    ? `The \`aurotrone ${command}\` command is unavailable because ` +
+    ? `The \`max ${command}\` command is unavailable because ` +
         `\`plugins.allow\` excludes "${command}". Add "${command}" to ` +
         `\`plugins.allow\` if you want that bundled plugin CLI surface.`
     : `"${command}" is not a plugin; it is a command provided by the ` +
@@ -246,7 +246,7 @@ function formatExcludedPluginCommand(command: string, owner: string): string {
 
 export function resolveMissingPluginCommandMessage(
   pluginId: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   options?: {
     resolveCommandAliasOwner?: typeof resolveManifestCommandAliasOwner;
     resolveToolOwner?: typeof resolveManifestToolOwner;
@@ -275,7 +275,7 @@ export function resolveMissingPluginCommandMessage(
     }
     if (config?.plugins?.entries?.[parentPluginId]?.enabled === false) {
       return (
-        `The \`aurotrone ${normalizedPluginId}\` command is unavailable because ` +
+        `The \`max ${normalizedPluginId}\` command is unavailable because ` +
         `\`plugins.entries.${parentPluginId}.enabled=false\`. Re-enable that entry if you want ` +
         "the bundled plugin command surface."
       );
@@ -286,14 +286,14 @@ export function resolveMissingPluginCommandMessage(
       config?.plugins?.entries?.[parentPluginId]?.enabled !== true
     ) {
       return (
-        `The \`aurotrone ${normalizedPluginId}\` command is provided by the ` +
+        `The \`max ${normalizedPluginId}\` command is provided by the ` +
         `"${parentPluginId}" plugin, but that bundled plugin is disabled by default. Run ` +
-        `\`aurotrone plugins enable ${parentPluginId}\` to enable that CLI surface.`
+        `\`max plugins enable ${parentPluginId}\` to enable that CLI surface.`
       );
     }
     if (commandAlias.kind === "runtime-slash") {
       const cliHint = commandAlias.cliCommand
-        ? `Use \`aurotrone ${commandAlias.cliCommand}\` for related CLI operations, or `
+        ? `Use \`max ${commandAlias.cliCommand}\` for related CLI operations, or `
         : "Use ";
       return (
         `"${normalizedPluginId}" is a runtime slash command (/${normalizedPluginId}), not a CLI command. ` +
@@ -320,13 +320,13 @@ export function resolveMissingPluginCommandMessage(
         return (
           `"${normalizedPluginId}" may be provided by the "${toolOwner.pluginId}" plugin ` +
           `as an agent tool, not a CLI subcommand. ` +
-          "Run `aurotrone --help` to see available CLI subcommands."
+          "Run `max --help` to see available CLI subcommands."
         );
       }
       return (
         `"${normalizedPluginId}" is an agent tool available from the "${toolOwner.pluginId}" plugin, ` +
         `not a CLI subcommand. Use it from an agent turn (model tool-use), not the CLI. ` +
-        "Run `aurotrone --help` to see available CLI subcommands."
+        "Run `max --help` to see available CLI subcommands."
       );
     }
   }
@@ -351,7 +351,7 @@ export function resolveMissingPluginCommandMessage(
   }
   if (config?.plugins?.entries?.[normalizedPluginId]?.enabled === false) {
     return (
-      `The \`aurotrone ${normalizedPluginId}\` command is unavailable because ` +
+      `The \`max ${normalizedPluginId}\` command is unavailable because ` +
       `\`plugins.entries.${normalizedPluginId}.enabled=false\`. Re-enable that entry if you want ` +
       "the bundled plugin CLI surface."
     );

@@ -1,4 +1,4 @@
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { buildMatrixToolProgressMentionSafetyPrompt } from "../../live-transports/matrix/scenarios/scenario-runtime-prompts.js";
 import { runLoadedScenarioFlow } from "../../scenario-flow-runner.test-support.js";
@@ -44,7 +44,7 @@ const ERROR_PROMPT =
 
 const SENDER_CONTEXT = {
   type: "function_call_output",
-  name: "aurotrone_current_sender",
+  name: "max_current_sender",
   output: '{"sender":{"id":"qa-user"}}',
 };
 const NOTIFICATION_CONTEXT = {
@@ -141,7 +141,7 @@ it.each([
     role: "user",
     content: [
       textBlock(
-        '<external_aurotrone_current_sender>{"sender":{"id":"qa-user"}}</external_aurotrone_current_sender>',
+        '<external_max_current_sender>{"sender":{"id":"qa-user"}}</external_max_current_sender>',
       ),
     ],
   };
@@ -217,7 +217,7 @@ it.each([
           prompt,
           call,
           { type: outputType, [key]: callId, output: "" },
-          "Continue the Aurotrone runtime event.",
+          "Continue the Max runtime event.",
         ),
         options,
       );
@@ -474,7 +474,7 @@ it("distinguishes a successful CodeMode runner from its failed read", async () =
 });
 
 const senderEnvelope =
-  'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"sender":{"id":"qa-user","name":"QA Operator","username":"qa_operator"}}\n```\n\n';
+  'Conversation info: ⟦max:ctx⟧\n```json\n{"sender":{"id":"qa-user","name":"QA Operator","username":"qa_operator"}}\n```\n\n';
 
 function policyFixture(count: number, marker: string, phrase: string) {
   const line = (index: number) => `${index + 1}. ${marker} ${phrase}`;

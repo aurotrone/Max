@@ -23,7 +23,7 @@ const { values } = parseArgs({
 });
 assert(values.root);
 const root = path.resolve(values.root),
-  skills = path.join(root, ".aurotrone/sandbox-skills/skills");
+  skills = path.join(root, ".max/sandbox-skills/skills");
 if (values.seed) {
   await fs.promises.mkdir(root);
   const bytes = Buffer.alloc(18000, 120);

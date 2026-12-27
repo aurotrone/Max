@@ -9,14 +9,14 @@ describe("irc normalize", () => {
       resolveIrcOutboundSessionRoute({
         cfg,
         agentId: "main",
-        target: "irc:channel:aurotrone",
+        target: "irc:channel:max",
       }),
     ).toMatchObject({
-      sessionKey: "agent:main:irc:group:#aurotrone",
-      peer: { kind: "group", id: "#aurotrone" },
+      sessionKey: "agent:main:irc:group:#max",
+      peer: { kind: "group", id: "#max" },
       chatType: "group",
       recipientSessionExact: false,
-      to: "#aurotrone",
+      to: "#max",
     });
     expect(
       resolveIrcOutboundSessionRoute({ cfg, agentId: "main", target: "user:alice" }),

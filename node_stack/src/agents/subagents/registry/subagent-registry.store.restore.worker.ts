@@ -4,21 +4,21 @@ import { isSqliteCorruptionError } from "../../../infra/sqlite-error-diagnostics
 import { throwSqliteLifecycleErrors } from "../../../infra/sqlite-lifecycle-errors.js";
 import { admitSqliteSchema } from "../../../infra/sqlite-schema-facts.js";
 import type { WorkerTaskChannel } from "../../../infra/worker-task-server.js";
-import { invalidateAurotroneStateRuntimeIntegrity } from "../../../state/aurotrone-state-db-integrity-admission.js";
+import { invalidateMaxStateRuntimeIntegrity } from "../../../state/max-state-db-integrity-admission.js";
 import {
   assertStateReadSchema,
-  openAurotroneStateReadConnection,
-} from "../../../state/aurotrone-state-db-read-connection.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateReadRequest } from "../../../state/aurotrone-state-read.types.js";
+  openMaxStateReadConnection,
+} from "../../../state/max-state-db-read-connection.js";
+import type { DB as MaxStateKyselyDatabase } from "../../../state/max-state-db.generated.js";
+import type { MaxStateReadRequest } from "../../../state/max-state-read.types.js";
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 
 export async function streamSubagentRegistryInWorker(
-  input: AurotroneStateReadRequest,
+  input: MaxStateReadRequest,
   channel: WorkerTaskChannel,
   onAdmitted: () => void,
 ): Promise<number> {
-  const connection = openAurotroneStateReadConnection(
+  const connection = openMaxStateReadConnection(
     input.databasePath,
     input.location,
     input.expectedIdentity,
@@ -33,7 +33,7 @@ export async function streamSubagentRegistryInWorker(
       admitSqliteSchema(db);
     }
     onAdmitted();
-    const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(db)
+    const query = getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "subagent_runs">>(db)
       .selectFrom("subagent_runs")
       .selectAll()
       .orderBy("run_id", "asc");
@@ -59,7 +59,7 @@ export async function streamSubagentRegistryInWorker(
     }
   } catch (error) {
     if (!isPostgresSqlConnection(db) && isSqliteCorruptionError(error)) {
-      invalidateAurotroneStateRuntimeIntegrity(db);
+      invalidateMaxStateRuntimeIntegrity(db);
     }
     errors.push(error);
   }

@@ -11,9 +11,9 @@ import {
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import * as queries from "../../infra/kysely-sync.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { applySessionPatchProjection } from "./session-accessor.lifecycle.js";
 import { cleanupSessionLifecycleArtifactsCore } from "./session-accessor.sqlite-artifact-cleanup.js";
@@ -31,9 +31,9 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL lifecycle artifact cleanup", 
     const old = now - 600_000;
     const marker = "lifecycle%_pg-marker";
     const options = { agentId, env: process.env };
-    const database = admit(() => openAurotroneAgentDatabase(options));
+    const database = admit(() => openMaxAgentDatabase(options));
     admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         for (const id of ["marked", "fresh", "unrelated"]) {
           const sessionKey = `agent:main:${id}`;
           writeSessionEntry(writer, sessionKey, { sessionId: id, updatedAt: old });
@@ -115,7 +115,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               updatedAt: 10,
             },
           );
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             ({ db }) => {
               db.prepare(
                 "INSERT INTO board_tabs (session_key, tab_id, title, position, created_by, revision) VALUES (?, 'tab', 'Agenda', 0, 'user', 1)",
@@ -216,7 +216,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                 }),
               });
             }
-            runAurotroneAgentWriteTransaction(
+            runMaxAgentWriteTransaction(
               ({ db }) => {
                 for (const [key, label, revision, updatedAt, occurredAt] of [
                   [legacyKey, "source", 2, 20, 20],

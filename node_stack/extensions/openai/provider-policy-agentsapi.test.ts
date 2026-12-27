@@ -17,7 +17,7 @@ describe("Agents API provider routes", () => {
       }),
     ).toMatchObject({
       kind: "routes",
-      routes: [{ runtimePolicy: { compatibleIds: ["aurotrone", "codex", "agentsapi"] } }],
+      routes: [{ runtimePolicy: { compatibleIds: ["max", "codex", "agentsapi"] } }],
     });
   });
 });

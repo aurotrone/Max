@@ -625,7 +625,7 @@ describe("createComputerTool node resolution", () => {
         macComputerNode({
           nodeId: "mac-a",
           displayName: "Shared Desktop",
-          clientId: "aurotrone-macos",
+          clientId: "max-macos",
         }),
         macComputerNode({ nodeId: "mac-b", displayName: "Shared Desktop", clientId: "node-host" }),
       ],

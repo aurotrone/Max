@@ -15,9 +15,9 @@ import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("prioritizes Gateway bootstrap over an already waiting CLI schema writer", async () => {
-  const root = dirs.make("aurotrone-gateway-restoration-");
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
-  const otherPath = path.join(root, "other", "state", "aurotrone.sqlite");
+  const root = dirs.make("max-gateway-restoration-");
+  const databasePath = path.join(root, "state", "max.sqlite");
+  const otherPath = path.join(root, "other", "state", "max.sqlite");
   const owner = acquireGatewayStateOwner({ databasePath });
   const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);
   let reservation: ReturnType<typeof reserveGatewayStateRestoration> | undefined;
@@ -55,18 +55,18 @@ it("prioritizes Gateway bootstrap over an already waiting CLI schema writer", as
         }
         const waiting = acquire();
         fs.openSync = open;
-        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "aurotrone.mjs"))}, "gateway", "status"];
+        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "max.mjs"))}, "gateway", "status"];
         const status = acquire();
-        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "aurotrone.mjs"))}, "gateway", "--port", "18789"];
+        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "max.mjs"))}, "gateway", "--port", "18789"];
         const gateway = acquire();
-        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "aurotrone.mjs"))}, "gateway", "run", "--port", "18789"];
+        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "max.mjs"))}, "gateway", "run", "--port", "18789"];
         const explicitRun = acquire();
-        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "aurotrone.mjs"))}, "infer"];
+        process.argv = [process.execPath, ${JSON.stringify(path.join(process.cwd(), "max.mjs"))}, "infer"];
         const unrelated = acquire(${JSON.stringify(otherPath)});
         console.log(JSON.stringify({ waiting, status, gateway, explicitRun, unrelated }));
         `,
       ],
-      { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root },
+      { ...process.env, HOME: root, MAX_STATE_DIR: root },
       15_000,
       {
         onReady(childProcess, readOutput) {

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import {
   type ExecPolicyOverrides,
@@ -13,7 +13,7 @@ import {
 } from "../../agents/workspace-access.js";
 import { listReservedChatSlashCommandNames } from "../../auto-reply/commands-registry.data.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -36,7 +36,7 @@ export {
 
 type WorkspaceSkillCommandParams = {
   workspaceDir: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   skillFilter?: string[];
   sessionEntry?: ExecSessionDefaults &
@@ -182,7 +182,7 @@ function mergeSkillCommandCatalogs(
 }
 
 type AgentSkillCommandParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentIds?: string[];
   collectReservedNames?: Set<string>;
   sessionEntry?: WorkspaceSkillCommandParams["sessionEntry"];

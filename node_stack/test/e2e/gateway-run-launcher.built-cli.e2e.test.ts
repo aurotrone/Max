@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { runCliProcessChild } from "../../src/cli/cli-process-child.test-helpers.js";
 import { writeLauncher } from "../../src/update/launcher.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createLauncherFixture() {
-  const home = tempDirs.make("aurotrone-launcher-args-");
+  const home = tempDirs.make("max-launcher-args-");
   const prefix = path.join(home, "install");
   const launcher = await writeLauncher(prefix);
-  await fs.symlink(path.resolve("."), path.join(prefix, "aurotrone"), "junction");
+  await fs.symlink(path.resolve("."), path.join(prefix, "max"), "junction");
 
   return { home, launcher };
 }
@@ -26,7 +26,7 @@ it("returns the Gateway's invalid-port error once through a resident launcher", 
       PATH: path.dirname(process.execPath),
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, "state"),
+      MAX_STATE_DIR: path.join(home, "state"),
       NO_COLOR: "1",
     },
   });
@@ -38,7 +38,7 @@ it("returns the Gateway's invalid-port error once through a resident launcher", 
 it("retries a missing password file and becomes ready after it arrives", async () => {
   const { home, launcher } = await createLauncherFixture();
   const file = path.join(home, "gateway-password");
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "late-password-file",
     entrypoint: [launcher],
     gatewayArgs: ["--auth", "password", "--password-file", file],

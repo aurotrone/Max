@@ -2,15 +2,15 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
-import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
-import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { waitForAbortSignal } from "max/plugin-sdk/runtime-env";
+import { extractErrorCode } from "max/plugin-sdk/security-runtime";
+import { acquireTestPortBlock } from "max/plugin-sdk/test-env";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it } from "vitest";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";
 import {

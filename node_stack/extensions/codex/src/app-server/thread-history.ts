@@ -1,4 +1,4 @@
-import { boundedJsonUtf8Bytes } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { boundedJsonUtf8Bytes } from "max/plugin-sdk/text-utility-runtime";
 import {
   boundedCatalogString,
   MAX_TRANSCRIPT_PAGE_BYTES,

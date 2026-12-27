@@ -45,7 +45,7 @@ export async function doctorCommand(
   databasePreflight?: DoctorDatabasePreflight,
 ): Promise<void> {
   const { preparePostgresPoolForUpdate } = await import("../infra/postgres-sync/pool.js");
-  await preparePostgresPoolForUpdate("aurotrone doctor --fix");
+  await preparePostgresPoolForUpdate("max doctor --fix");
   const outputRuntime = runtime ?? defaultRuntime;
   if (options?.stateSqlite) {
     const { runDoctorStateSqliteCompact } = await import("./doctor-state-sqlite-compact.js");
@@ -75,7 +75,7 @@ export async function doctorCommand(
     const { runDoctorSessionSqlite, reconcileDoctorSessionSqlitePublication } =
       await import("./doctor-session-sqlite.js");
     const { withArtifactPreservingStateReads } =
-      await import("../state/aurotrone-state-db-readonly.js");
+      await import("../state/max-state-db-readonly.js");
     const sessionSqliteOptions: DoctorSessionSqliteOptions = {
       mode: sessionSqliteMode,
       integrityCheck: options.integrityCheck,
@@ -226,7 +226,7 @@ async function maybeCreateSessionSqliteGithubIssue(
   if (canPrompt) {
     const { promptYesNo } = await import("../cli/prompt.js");
     approved = await promptYesNo(
-      "Create a GitHub issue in aurotrone/aurotrone with the sanitized recovery report?",
+      "Create a GitHub issue in max/Max with the sanitized recovery report?",
       false,
     );
   }

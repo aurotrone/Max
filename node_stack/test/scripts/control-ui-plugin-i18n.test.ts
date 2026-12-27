@@ -23,7 +23,7 @@ function createPluginFixture(
     browserDir?: string;
   } = {},
 ) {
-  const root = tempDirs.make("aurotrone-plugin-i18n-");
+  const root = tempDirs.make("max-plugin-i18n-");
   const pluginRoot = path.join(root, "extensions", "example");
   const browserDir = options.browserDir ?? "browser";
   const browserRoot = path.join(pluginRoot, browserDir);
@@ -31,15 +31,15 @@ function createPluginFixture(
   fs.mkdirSync(localesRoot, { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
   fs.writeFileSync(
-    path.join(pluginRoot, "aurotrone.plugin.json"),
+    path.join(pluginRoot, "max.plugin.json"),
     JSON.stringify({ id: "example" }),
   );
   fs.writeFileSync(
     path.join(pluginRoot, "package.json"),
     JSON.stringify({
-      name: "@aurotrone/example",
+      name: "@max/example",
       type: "module",
-      aurotrone: {
+      max: {
         controlUi: `./${browserDir}/index.ts`,
         build: { bundledDist: false },
         release: { publishToNpm: true },
@@ -77,8 +77,8 @@ describe("plugin Control UI locale discovery", () => {
   });
   it("discovers external source packages independently of the selected build subset", async () => {
     const fixture = createPluginFixture();
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS", "some-other-plugin");
-    vi.stubEnv("AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", "some-other-plugin");
+    vi.stubEnv("MAX_BUNDLED_PLUGIN_BUILD_IDS", "some-other-plugin");
+    vi.stubEnv("MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", "some-other-plugin");
     const catalogs = await loadControlUiPluginCatalogs(fixture.root);
     expect(catalogs).toEqual([
       {
@@ -127,7 +127,7 @@ describe("plugin Control UI locale discovery", () => {
         fs.writeFileSync(
           path.join(fixture.pluginRoot, "package.json"),
           JSON.stringify({
-            aurotrone: { controlUi: "../../outside.ts" },
+            max: { controlUi: "../../outside.ts" },
           }),
         );
       } else {

@@ -1,6 +1,6 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { SsrFBlockedError } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { Page, Response } from "playwright-core";
 import {
   assertBrowserNavigationAllowed,

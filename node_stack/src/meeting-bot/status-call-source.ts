@@ -40,7 +40,7 @@ export function createMeetingStatusCallSource(options: {
           meetingGlobal,
         })
   }
-  const remoteCapture = window.__aurotroneMeetingRemoteAudio;
+  const remoteCapture = window.__maxMeetingRemoteAudio;
   if (remoteCapture && remoteCapture.sessionId === sessionId && remoteCapture.isCurrent()) {
     if (canMutateSession) remoteCapture.scan();
     audioOutputRouted = remoteCapture.isCurrent();
@@ -60,7 +60,7 @@ export function createMeetingStatusCallSource(options: {
       if (!output?.deviceId) {
         audioOutputRouted = false;
         if (media.length > 0 && canMutateSession) suspendOwnedAudioBridges();
-        notes.push("The Aurotrone virtual audio speaker output was not visible to ${options.platform.displayName}.");
+        notes.push("The Max virtual audio speaker output was not visible to ${options.platform.displayName}.");
       } else if (media.length === 0) {
         // Retry an in-call rerender only after proving the required output still exists.
         audioOutputRouteRetryable = true;
@@ -291,7 +291,7 @@ export function createMeetingStatusCallSource(options: {
       // Suspend ownership until the source returns; call teardown retires it.
       if (canMutateSession) suspendOwnedAudioBridges();
     } else if (!audioOutputRouted && audioOutputRouteError) {
-      notes.push("Could not route ${options.platform.displayName} speaker output to the Aurotrone virtual audio device: " + audioOutputRouteError);
+      notes.push("Could not route ${options.platform.displayName} speaker output to the Max virtual audio device: " + audioOutputRouteError);
     }
   } else if (inCall && allowMicrophone) {
     audioOutputRouted = false;
@@ -610,7 +610,7 @@ ${withLiveOwnership("  }\n")}${
   }
   if (inCall && allowMicrophone && !manualAction) {
     if (audioInputRouted !== true || audioOutputRouted !== true) {
-      manualAction = manualActionFor("${options.platform.manualActionReasonPrefix}-audio-choice-required", "Verify the Aurotrone virtual audio device is selected as both the ${options.platform.displayName} microphone and speaker before starting talk-back.");
+      manualAction = manualActionFor("${options.platform.manualActionReasonPrefix}-audio-choice-required", "Verify the Max virtual audio device is selected as both the ${options.platform.displayName} microphone and speaker before starting talk-back.");
     } else if (micMuted !== false) {
       manualAction = manualActionFor("${options.platform.manualActionReasonPrefix}-microphone-required", "Unmute the ${options.platform.displayName} microphone and verify the microphone control shows it is on before starting talk-back.");
     }

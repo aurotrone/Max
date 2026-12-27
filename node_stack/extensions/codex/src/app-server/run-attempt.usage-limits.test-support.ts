@@ -1,7 +1,7 @@
 import path from "node:path";
-import { AgentHarnessModelRequestPolicyError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { saveAuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { AgentHarnessModelRequestPolicyError } from "max/plugin-sdk/agent-harness-runtime";
+import { saveAuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { turnCompleted } from "./protocol.test-helpers.js";

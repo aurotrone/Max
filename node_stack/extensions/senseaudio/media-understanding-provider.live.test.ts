@@ -1,13 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { runFfmpeg } from "aurotrone/plugin-sdk/media-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { runFfmpeg } from "max/plugin-sdk/media-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { senseaudioMediaUnderstandingProvider } from "./media-understanding-provider.js";
 
 const apiKey = process.env.SENSEAUDIO_API_KEY ?? "";
-const liveEnabled = process.env.AUROTRONE_LIVE_TEST === "1" && apiKey.length > 0;
+const liveEnabled = process.env.MAX_LIVE_TEST === "1" && apiKey.length > 0;
 const hasSay =
   liveEnabled &&
   spawnSync("sh", ["-lc", "command -v say"], { encoding: "utf8", timeout: 5_000 }).status === 0;
@@ -20,7 +20,7 @@ if (!transcribeSenseAudioAudio) {
 
 describeLive("SenseAudio live", () => {
   it("transcribes generated speech", async () => {
-    await withTempDir("aurotrone-senseaudio-live-", async (tempDir) => {
+    await withTempDir("max-senseaudio-live-", async (tempDir) => {
       const aiffPath = path.join(tempDir, "speech.aiff");
       const mp3Path = path.join(tempDir, "speech.mp3");
       const sayResult = spawnSync("say", ["-o", aiffPath, "open auro live transcription test"], {

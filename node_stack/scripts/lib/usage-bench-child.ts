@@ -6,7 +6,7 @@ import {
   replaceSessionEntrySync,
 } from "../../src/config/sessions/session-accessor.js";
 import { promptReport } from "../../src/config/sessions/system-prompt-report.test-support.js";
-import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 type Setup = { uiRoot: string; sessions: number; port: number; endDate: string };
 export type UsageBenchFixture = {
@@ -26,8 +26,8 @@ const setup = JSON.parse(await readFile(process.argv[2]!, "utf8")) as Setup;
 if (!process.send) {
   throw new Error("Proof child requires managed IPC");
 }
-const token = process.env.AUROTRONE_USAGE_BENCH_TOKEN;
-delete process.env.AUROTRONE_USAGE_BENCH_TOKEN;
+const token = process.env.MAX_USAGE_BENCH_TOKEN;
+delete process.env.MAX_USAGE_BENCH_TOKEN;
 if (!token) {
   throw new Error("Proof child requires a generated fixture credential");
 }
@@ -35,16 +35,16 @@ const send = (value: object) =>
   new Promise<void>((resolve, reject) => {
     process.send!(value, (error) => (error ? reject(error) : resolve()));
   });
-const state = await createAurotroneTestState({
+const state = await createMaxTestState({
   label: "usage-model-cohort-volume",
   env: {
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_PROVIDERS: "1",
   },
 });
 let handedOff = false;

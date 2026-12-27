@@ -3,7 +3,7 @@ import {
   GATEWAY_CLIENT_MODES,
 } from "../../../packages/gateway-protocol/src/client-info.js";
 import type { ConversationReadInvocationOrigin } from "../../channels/plugins/conversation-read-origin.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withMessageActionInvocationConfig } from "../../gateway/message-action-turn-capability.js";
 import type { MessageActionGateway } from "../../infra/outbound/message-action-contracts.js";
 import type {
@@ -33,7 +33,7 @@ export function createMessageToolGateway(
   },
   signal?: AbortSignal,
   invocation?: {
-    resolveConfig: () => AurotroneConfig;
+    resolveConfig: () => MaxConfig;
     preserveWriteOutcome: boolean;
     hasScheduledAuthority: boolean;
   },

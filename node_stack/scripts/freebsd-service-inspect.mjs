@@ -100,7 +100,7 @@ try {
 } catch (error) {
   const reason = error instanceof InspectionFailure ? error.reason : "inspection-failed";
   process.stdout.write(
-    `${JSON.stringify({ schema: 1, service: "aurotrone", status: "unknown", reason, authority: "diagnostic-only" })}\n`,
+    `${JSON.stringify({ schema: 1, service: "max", status: "unknown", reason, authority: "diagnostic-only" })}\n`,
   );
   process.stderr.write(
     `[freebsd-service-inspect] ${reason}. Inspect the service configuration from its owner's root shell.\n`,

@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   resolveAgentConfig,
   resolveAgentEffectiveModelPrimary,
@@ -36,7 +36,7 @@ import {
   resolveAgentModelPrimaryValue,
   toAgentModelListLike,
 } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveOwningPluginIdsForProviderRef } from "../plugins/providers.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { t } from "../wizard/i18n/index.js";
@@ -58,7 +58,7 @@ type ModelRouteRuntimeResolver = (params: {
   modelId: string;
   api?: string | null;
   baseUrl?: unknown;
-}) => "codex" | "aurotrone" | undefined;
+}) => "codex" | "max" | undefined;
 
 const HIDDEN_ROUTER_MODELS = new Set(["openrouter/auto"]);
 
@@ -88,8 +88,8 @@ function formatModelRefLabel(params: {
 }
 
 type PromptDefaultModelParams = {
-  config: AurotroneConfig;
-  configBeforeSetup?: AurotroneConfig;
+  config: MaxConfig;
+  configBeforeSetup?: MaxConfig;
   prompter: WizardPrompter;
   allowKeep?: boolean;
   allowSkipUnconfigured?: boolean;
@@ -103,17 +103,17 @@ type PromptDefaultModelParams = {
   runtime?: RuntimeEnv;
 };
 
-type PromptDefaultModelResult = { model?: string; config?: AurotroneConfig };
+type PromptDefaultModelResult = { model?: string; config?: MaxConfig };
 type PromptModelAllowlistResult = { models?: string[]; scopeKeys?: string[] };
 
-function resolveConfiguredModelKeys(cfg: AurotroneConfig): string[] {
+function resolveConfiguredModelKeys(cfg: MaxConfig): string[] {
   const models = cfg.agents?.defaults?.models ?? {};
   return Object.keys(models)
     .map((key) => key.trim())
     .filter((key) => key.length > 0);
 }
 
-function resolveModelPickerConfig(cfg: AurotroneConfig, agentId?: string): AurotroneConfig {
+function resolveModelPickerConfig(cfg: MaxConfig, agentId?: string): MaxConfig {
   if (!agentId) {
     return cfg;
   }
@@ -144,7 +144,7 @@ function resolveModelPickerConfig(cfg: AurotroneConfig, agentId?: string): Aurot
 }
 
 async function resolvePickerLogicalCatalog(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   catalog: ModelCatalogEntry[];
   routeVariants: readonly ModelCatalogEntry[];
   defaultModel: ReturnType<typeof resolveConfiguredModelRef>;
@@ -194,7 +194,7 @@ async function resolvePickerLogicalCatalog(params: {
 }
 
 function resolveFallbackModelKeys(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   rawFallbacks: string[];
   defaultProvider: string;
   aliasIndex: ModelAliasIndex;
@@ -217,7 +217,7 @@ function resolveFallbackModelKeys(params: {
 }
 
 function createModelRouteRuntimeResolver(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): ModelRouteRuntimeResolver {
   return (route) => {
@@ -231,14 +231,14 @@ function createModelRouteRuntimeResolver(params: {
     });
     return policy.runtime === "codex"
       ? "codex"
-      : policy.runtime === "aurotrone"
-        ? "aurotrone"
+      : policy.runtime === "max"
+        ? "max"
         : undefined;
   };
 }
 
 async function resolveLiteralPrefixProviderIds(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   providerRefs?: readonly string[];
@@ -327,7 +327,7 @@ async function addModelSelectOption(params: {
       baseUrl: params.entry.baseUrl,
     });
     if (route) {
-      hints.push(route === "codex" ? "Codex runtime route" : "Aurotrone runtime route");
+      hints.push(route === "codex" ? "Codex runtime route" : "Max runtime route");
     }
   }
   if (
@@ -366,7 +366,7 @@ function splitModelKey(key: string): { provider: string; id: string } | undefine
 
 function createPreferredProviderMatcher(params: {
   preferredProvider: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): (entryProvider: string) => boolean {
@@ -703,7 +703,7 @@ export async function promptDefaultModel(
 }
 
 export async function promptModelAllowlist(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   message?: string;
   agentId?: string;
@@ -969,10 +969,10 @@ export async function promptModelAllowlist(params: {
 }
 
 export function applyModelFallbacksFromSelection(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   selection: string[],
   opts: { scopeKeys?: string[]; fallbacksOnly?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   const normalized = normalizeModelKeys(selection);
   const scopeKeys = opts.scopeKeys ? normalizeModelKeys(opts.scopeKeys) : [];
   const scopeKeySet = scopeKeys.length > 0 ? new Set(scopeKeys) : null;

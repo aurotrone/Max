@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -44,16 +44,16 @@ afterEach(async () => {
 });
 
 function makeTempDir() {
-  return makeTrackedTempDir("aurotrone-plugin-registry", tempDirs);
+  return makeTrackedTempDir("max-plugin-registry", tempDirs);
 }
 
 function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: overrides.AUROTRONE_BUNDLED_PLUGINS_DIR?.trim()
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: overrides.MAX_BUNDLED_PLUGINS_DIR?.trim()
       ? undefined
       : "1",
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
     ...overrides,
   };
@@ -70,7 +70,7 @@ function createCandidate(
     "throw new Error('runtime entry should not load while reading plugin registry');\n",
     "utf8",
   );
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+  writeJson(path.join(rootDir, "max.plugin.json"), {
     id: pluginId,
     name: pluginId,
     configSchema: { type: "object" },
@@ -91,7 +91,7 @@ function createIndex(
   const index = makePluginMetadataIndex(pluginId);
   const plugin = Object.assign(expectDefined(index.plugins[0], "fixture plugin"), record);
   if (record.rootDir) {
-    plugin.manifestPath = path.join(record.rootDir, "aurotrone.plugin.json");
+    plugin.manifestPath = path.join(record.rootDir, "max.plugin.json");
     plugin.source = path.join(record.rootDir, "index.ts");
   }
   return Object.assign(index, {
@@ -132,8 +132,8 @@ function profileFixture(pluginId = "demo") {
     return root;
   };
   const pluginRoot = addPlugin(pluginId);
-  const env = hermeticEnv({ AUROTRONE_CONFIG_PATH: path.join(configDir, "aurotrone.json") });
-  const load = (config?: AurotroneConfig) =>
+  const env = hermeticEnv({ MAX_CONFIG_PATH: path.join(configDir, "max.json") });
+  const load = (config?: MaxConfig) =>
     loadPluginRegistrySnapshotWithMetadata({ stateDir, env, config });
   return {
     env,
@@ -141,7 +141,7 @@ function profileFixture(pluginId = "demo") {
     pluginRoot,
     addPlugin,
     load,
-    persist: async (config?: AurotroneConfig) => {
+    persist: async (config?: MaxConfig) => {
       const result = load(config);
       await writePersistedInstalledPluginIndex(result.snapshot, { stateDir });
       clearPluginMetadataLifecycleCaches();
@@ -203,7 +203,7 @@ describe("plugin registry facade", () => {
     const lookUpTable = loadPluginLookUpTable({ config: {}, env, index });
     for (const indexed of [false, true]) {
       if (indexed) {
-        fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
+        fs.unlinkSync(path.join(rootDir, "max.plugin.json"));
       }
       const source = indexed ? { lookUpTable } : { index };
       for (const [contribution, ids] of [
@@ -243,7 +243,7 @@ describe("plugin registry facade", () => {
       }),
     ).toEqual(["demo"]);
 
-    const policies: Array<[AurotroneConfig["plugins"], boolean]> = [
+    const policies: Array<[MaxConfig["plugins"], boolean]> = [
       [undefined, true],
       [{ enabled: false }, false],
       [{ deny: ["demo"] }, false],
@@ -341,7 +341,7 @@ describe("plugin registry facade", () => {
     (provided) => {
       const rootDir = makeTempDir();
       fs.writeFileSync(path.join(rootDir, "index.ts"), "", "utf8");
-      writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+      writeJson(path.join(rootDir, "max.plugin.json"), {
         id: "openai",
         legacyPluginIds: ["openai-codex"],
         configSchema: { type: "object" },
@@ -356,7 +356,7 @@ describe("plugin registry facade", () => {
           }
         : {};
       if (provided) {
-        fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
+        fs.unlinkSync(path.join(rootDir, "max.plugin.json"));
       }
       const normalizePluginId = createPluginRegistryIdNormalizer(index, options);
       expect(["OpenAI-Codex", "openai-chat", "unknown-plugin"].map(normalizePluginId)).toEqual([
@@ -382,7 +382,7 @@ describe("plugin registry facade", () => {
     const persisted = structuredClone(fixture.derive());
     expectDefined(persisted.plugins[0], "persisted plugin").syntheticAuthRefs = ["demo"];
     await fixture.persist(persisted);
-    const manifestPath = path.join(fixture.rootDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(fixture.rootDir, "max.plugin.json");
     const future = new Date(Date.now() + 1_000);
     fs.utimesSync(manifestPath, future, future);
 
@@ -396,7 +396,7 @@ describe("plugin registry facade", () => {
     const tempDir = makeTempDir();
     const rootDir = makeTempDir();
     const filePath = path.join(tempDir, "custom-registry.sqlite");
-    const env = hermeticEnv({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_STATE_DIR: tempDir });
+    const env = hermeticEnv({ MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_STATE_DIR: tempDir });
     const installRecords = {
       demo: { source: "npm" as const, spec: "demo@1.0.0", installPath: rootDir },
     };
@@ -444,7 +444,7 @@ describe("plugin registry facade", () => {
         const rootDir = makeTempDir();
         createCandidate(rootDir);
         index = createIndex("persisted", {}, { rootDir, origin: "bundled" });
-        fixture.env = hermeticEnv({ AUROTRONE_BUNDLED_PLUGINS_DIR: fixture.rootDir });
+        fixture.env = hermeticEnv({ MAX_BUNDLED_PLUGINS_DIR: fixture.rootDir });
       } else {
         index = createIndex("persisted", {
           policyHash: resolveInstalledPluginIndexPolicyHash({
@@ -479,7 +479,7 @@ describe("plugin registry facade", () => {
   it("migrates legacy source records and accepts dist-opt-out plugins", async () => {
     const tempRoot = makeTempDir();
     const stateDir = path.join(tempRoot, "state");
-    const packageRoot = path.join(tempRoot, "aurotrone");
+    const packageRoot = path.join(tempRoot, "max");
     const sourceRoot = path.join(packageRoot, "extensions", "demo");
     const builtRoot = path.join(packageRoot, "dist", "extensions", "demo");
     fs.mkdirSync(path.join(packageRoot, ".git"), { recursive: true });
@@ -493,15 +493,15 @@ describe("plugin registry facade", () => {
       packageDir: sourceRoot,
       packageManifest: { extensions: ["./index.ts"], build: { bundledDist: false } },
     } satisfies PluginCandidate;
-    const packageJson = JSON.stringify({ aurotrone: sourceCandidate.packageManifest });
+    const packageJson = JSON.stringify({ max: sourceCandidate.packageManifest });
     fs.writeFileSync(path.join(sourceRoot, "package.json"), packageJson);
-    for (const file of ["aurotrone.plugin.json", "index.ts"]) {
+    for (const file of ["max.plugin.json", "index.ts"]) {
       fs.copyFileSync(path.join(sourceRoot, file), path.join(builtRoot, file));
     }
     fs.writeFileSync(path.join(builtRoot, "package.json"), packageJson);
     const env = hermeticEnv({
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(builtRoot),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: path.dirname(builtRoot),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     });
     const freshIndex = deriveRegistry(sourceCandidate, { env });
     const params = { stateDir, candidates: [sourceCandidate], env };
@@ -522,12 +522,12 @@ describe("plugin registry facade", () => {
 
   it("projects a config policy change over the persisted inventory without rescanning", async () => {
     const { env, extensionsDir, load, persist } = profileFixture();
-    const enabled: AurotroneConfig = { plugins: { slots: { memory: "none" } } };
+    const enabled: MaxConfig = { plugins: { slots: { memory: "none" } } };
     const installed = await persist(enabled);
     expect(installed.snapshot.plugins.map((plugin) => [plugin.pluginId, plugin.enabled])).toEqual([
       ["demo", true],
     ]);
-    const disabled: AurotroneConfig = {
+    const disabled: MaxConfig = {
       plugins: { slots: { memory: "none" }, entries: { demo: { enabled: false } } },
     };
     const readdir = vi.spyOn(fs, "readdirSync");
@@ -544,7 +544,7 @@ describe("plugin registry facade", () => {
 
   it("rediscovers when a policy enables a persisted plugin whose files are gone", async () => {
     const { pluginRoot, load, persist } = profileFixture();
-    const disabled: AurotroneConfig = {
+    const disabled: MaxConfig = {
       plugins: { slots: { memory: "none" }, entries: { demo: { enabled: false } } },
     };
     await persist(disabled);

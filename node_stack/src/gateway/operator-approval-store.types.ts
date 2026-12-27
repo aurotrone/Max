@@ -7,9 +7,9 @@ import type {
 import type { DecisionReceiptV1 } from "../../packages/gateway-protocol/src/schema/audit-run.js";
 import type { ExecutionIdentityAdmissionToken } from "../audit/execution-identity-admission.js";
 import type {
-  DB as AurotroneStateKyselyDatabase,
+  DB as MaxStateKyselyDatabase,
   OperatorApprovals,
-} from "../state/aurotrone-state-db.generated.js";
+} from "../state/max-state-db.generated.js";
 
 export type OperatorApprovalKind = "exec" | "plugin" | "system-agent";
 export type OperatorApprovalStatus = "pending" | "allowed" | "denied" | "expired" | "cancelled";
@@ -135,7 +135,7 @@ export type TerminalizeOperatorApprovalsResult = {
 };
 
 export type OperatorApprovalDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "operator_approvals" | "operator_approval_execution_identities"
 >;
 export type OperatorApprovalRow = Selectable<OperatorApprovals>;

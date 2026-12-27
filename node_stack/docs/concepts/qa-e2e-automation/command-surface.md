@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "The `pnpm aurotrone qa` subcommand table and the profile-backed `qa run` selector."
+summary: "The `pnpm max qa` subcommand table and the profile-backed `qa run` selector."
 read_when:
   - You need to pick the right qa subcommand
   - You are choosing a QA profile for `qa run`
@@ -9,7 +9,7 @@ title: "Command surface"
 
 ## Command surface
 
-Every QA flow runs under `pnpm aurotrone qa <subcommand>`. Many have `pnpm qa:*`
+Every QA flow runs under `pnpm max qa <subcommand>`. Many have `pnpm qa:*`
 script aliases; both forms work.
 
 QA command failures print their diagnostic message to stderr and exit with code 1.
@@ -20,7 +20,7 @@ Invalid option values are reported by the argument parser before a run starts.
 | `qa run`                                            | Bundled QA self-check without `--qa-profile`; taxonomy-backed maturity profile runner with `--qa-profile smoke-ci`, `--qa-profile release`, or `--qa-profile all`.                                                                                                  |
 | `qa suite`                                          | Run repo-backed scenarios against the QA gateway lane. Use `--token-efficiency` to collect a configured runtime pair. `--runner multipass` uses a disposable Linux VM instead of the host.                                                                          |
 | `qa coverage`                                       | Print the YAML scenario-coverage inventory (`--json` for machine output; `--match <query>` to find scenarios for a touched behavior; `--tools` for runtime tool fixture coverage).                                                                                  |
-| `qa parity-report`                                  | Compare two `qa-suite-summary.json` files for a model-axis parity gate, or use `--runtime-axis --token-efficiency` to write Codex-vs-Aurotrone runtime parity and token-efficiency reports.                                                                          |
+| `qa parity-report`                                  | Compare two `qa-suite-summary.json` files for a model-axis parity gate, or use `--runtime-axis --token-efficiency` to write Codex-vs-Max runtime parity and token-efficiency reports.                                                                          |
 | `qa differential --candidate <tarball>`             | Compare packaged update, onboarding, and Doctor journeys with the last release.                                                                                                                                                                                     |
 | `qa confidence-report`                              | Classify QA proof artifacts against a manifest into a zero-unknown confidence report.                                                                                                                                                                               |
 | `qa confidence-self-test`                           | Write seeded negative-control canaries proving the confidence gate detects drift.                                                                                                                                                                                   |
@@ -48,7 +48,7 @@ Invalid option values are reported by the argument parser before a run starts.
 From the trusted harness checkout on a disposable test machine with Docker, run:
 
 ```bash
-pnpm aurotrone qa differential --candidate ./aurotrone-candidate.tgz
+pnpm max qa differential --candidate ./max-candidate.tgz
 ```
 
 This runs the same update, onboarding, and Doctor journeys with each package in fresh state.
@@ -72,7 +72,7 @@ Build each clean checkout with `pnpm build:runtime`. From the checkout containin
 QA Lab, supply `OPENAI_API_KEY` through the environment and run the matched trials:
 
 ```sh
-AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 AUROTRONE_BUILD_PRIVATE_QA=1 pnpm aurotrone qa knowledge-eval \
+MAX_ENABLE_PRIVATE_QA_CLI=1 MAX_BUILD_PRIVATE_QA=1 pnpm max qa knowledge-eval \
   --baseline ../main --candidate ../change
 ```
 
@@ -119,7 +119,7 @@ Slim evidence omits per-entry `execution` and sets `evidenceMode: "slim"`;
 `smoke-ci` defaults to slim, and `--evidence-mode full` restores full entries:
 
 ```bash
-pnpm aurotrone qa run \
+pnpm max qa run \
   --qa-profile smoke-ci \
   --category channels.conversation-routing-and-delivery \
   --provider-mode mock-openai \
@@ -131,9 +131,9 @@ Crabline local provider servers. Use `release` for Stable/LTS proof against
 live channels. Use `all` only for explicit full-taxonomy evidence runs; it
 selects every active maturity category and can be dispatched through the `QA
 Profile Evidence` GitHub Actions workflow with `qa_profile=all`. When a
-command also needs an Aurotrone root profile, put the root profile before the
+command also needs an Max root profile, put the root profile before the
 QA command:
 
 ```bash
-pnpm aurotrone --profile work qa run --qa-profile smoke-ci
+pnpm max --profile work qa run --qa-profile smoke-ci
 ```

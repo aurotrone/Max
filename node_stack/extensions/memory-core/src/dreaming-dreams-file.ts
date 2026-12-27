@@ -1,6 +1,6 @@
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { decodeUtf8Input } from "max/plugin-sdk/runtime-doctor-migrations";
+import { readRegularFile } from "max/plugin-sdk/security-runtime";
 
 function isEmptyDreamsReadError(err: unknown, code: string | undefined): boolean {
   if (

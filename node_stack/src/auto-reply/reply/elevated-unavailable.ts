@@ -16,7 +16,7 @@ export function formatElevatedUnavailableMessage(params: {
     "- agents.entries.*.tools.elevated.enabled",
     "- agents.entries.*.tools.elevated.allowFrom.<provider>",
     ...(params.sessionKey
-      ? [`See: ${formatCliCommand(`aurotrone sandbox explain --session ${params.sessionKey}`)}`]
+      ? [`See: ${formatCliCommand(`max sandbox explain --session ${params.sessionKey}`)}`]
       : []),
   ].join("\n");
 }

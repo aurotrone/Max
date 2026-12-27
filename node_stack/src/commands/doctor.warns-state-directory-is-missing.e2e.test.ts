@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   callGateway,
@@ -64,7 +64,7 @@ function execRef(id: string) {
   return { source: "exec" as const, provider: "default", id };
 }
 
-function mockExecGateway(gateway: NonNullable<AurotroneConfig["gateway"]>): void {
+function mockExecGateway(gateway: NonNullable<MaxConfig["gateway"]>): void {
   mockDoctorConfigSnapshot({
     config: {
       gateway,
@@ -124,9 +124,9 @@ describe("doctor command", () => {
   it("reports a missing state directory without initializing it", async () => {
     mockDoctorConfigSnapshot();
 
-    const missingDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-missing-state-"));
+    const missingDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-missing-state-"));
     fs.rmSync(missingDir, { recursive: true, force: true });
-    await withEnvAsync({ AUROTRONE_STATE_DIR: missingDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: missingDir }, async () => {
       await runDoctorNonInteractive();
     });
 
@@ -144,13 +144,13 @@ describe("doctor command", () => {
     browserReadiness.mockClear();
     const config = { browser: { defaultProfile: "user" } };
     mockDoctorConfigSnapshot({ config });
-    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-browser-"));
-    const configPath = path.join(configDir, "aurotrone.json");
+    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-browser-"));
+    const configPath = path.join(configDir, "max.json");
     fs.writeFileSync(configPath, JSON.stringify(config));
 
     try {
       await withEnvAsync(
-        { AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_UPDATE_IN_PROGRESS: undefined },
+        { MAX_CONFIG_PATH: configPath, MAX_UPDATE_IN_PROGRESS: undefined },
         runDoctorNonInteractive,
       );
     } finally {
@@ -232,7 +232,7 @@ describe("doctor command", () => {
             token: {
               source: "env",
               provider: "default",
-              id: "AUROTRONE_GATEWAY_TOKEN",
+              id: "MAX_GATEWAY_TOKEN",
             },
           },
         },
@@ -244,7 +244,7 @@ describe("doctor command", () => {
       },
     });
 
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: undefined }, runDoctorNonInteractive);
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: undefined }, runDoctorNonInteractive);
 
     const gatewayAuthNote = requireTerminalNote({ title: "Gateway auth" });
     expect(String(gatewayAuthNote[0])).toContain(
@@ -257,17 +257,17 @@ describe("doctor command", () => {
     expect(transformConfigFile).not.toHaveBeenCalled();
   });
 
-  it.each<[string, NonNullable<AurotroneConfig["gateway"]>, NodeJS.ProcessEnv, boolean]>([
+  it.each<[string, NonNullable<MaxConfig["gateway"]>, NodeJS.ProcessEnv, boolean]>([
     [
       "skips token-mode exec token probes even when env password is set",
       { mode: "local", auth: { mode: "token", token: execRef("gateway/token") } },
-      { AUROTRONE_GATEWAY_PASSWORD: "fallback-password" },
+      { MAX_GATEWAY_PASSWORD: "fallback-password" },
       true,
     ],
     [
       "skips password-mode exec password probes even when env token is set",
       { mode: "local", auth: { mode: "password", password: execRef("gateway/password") } },
-      { AUROTRONE_GATEWAY_TOKEN: "fallback-token" },
+      { MAX_GATEWAY_TOKEN: "fallback-token" },
       true,
     ],
     [
@@ -285,7 +285,7 @@ describe("doctor command", () => {
         mode: "remote",
         remote: { url: "https://gateway.example.test", token: execRef("gateway/remote-token") },
       },
-      { AUROTRONE_GATEWAY_TOKEN: "fallback-token" },
+      { MAX_GATEWAY_TOKEN: "fallback-token" },
       true,
     ],
     [
@@ -314,13 +314,13 @@ describe("doctor command", () => {
     [
       "keeps gateway health probes when env token wins over an exec password ref",
       { mode: "local", auth: { password: execRef("gateway/password") } },
-      { AUROTRONE_GATEWAY_TOKEN: "fallback-token" },
+      { MAX_GATEWAY_TOKEN: "fallback-token" },
       false,
     ],
     [
       "skips password-mode probes when configured password is an exec SecretRef",
       { mode: "local", auth: { mode: "password", password: execRef("gateway/password") } },
-      { AUROTRONE_GATEWAY_PASSWORD: "fallback-password" },
+      { MAX_GATEWAY_PASSWORD: "fallback-password" },
       true,
     ],
     [
@@ -333,7 +333,7 @@ describe("doctor command", () => {
           password: execRef("gateway/remote-password"),
         },
       },
-      { AUROTRONE_GATEWAY_TOKEN: "fallback-token" },
+      { MAX_GATEWAY_TOKEN: "fallback-token" },
       false,
     ],
     [
@@ -343,7 +343,7 @@ describe("doctor command", () => {
         auth: { mode: "token" },
         remote: { url: "https://gateway.example.test", token: execRef("gateway/remote-token") },
       },
-      { AUROTRONE_GATEWAY_PASSWORD: "fallback-password" },
+      { MAX_GATEWAY_PASSWORD: "fallback-password" },
       false,
     ],
     [

@@ -19,7 +19,7 @@ import {
   type GatewayProtocolRequestTiming,
   type EventFrame,
   type HelloOk,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import {
   CONTROL_UI_OPERATOR_SCOPES,
   CONTROL_UI_OWNER_BOOTSTRAP_PROFILE_HINT,

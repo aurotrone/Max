@@ -78,13 +78,13 @@ describe("mock OpenAI HTTP helpers", () => {
   it("rejects loose numeric env limits instead of parsing prefixes", () => {
     expect(() =>
       readMockOpenAiHttpLimits({
-        AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES: "1000ms",
+        MAX_MOCK_OPENAI_REQUEST_MAX_BYTES: "1000ms",
       }),
-    ).toThrow("invalid AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES: 1000ms");
+    ).toThrow("invalid MAX_MOCK_OPENAI_REQUEST_MAX_BYTES: 1000ms");
     expect(() =>
       readMockOpenAiHttpLimits({
-        AUROTRONE_MOCK_OPENAI_REQUEST_LOG_BODY_MAX_BYTES: "1e3",
+        MAX_MOCK_OPENAI_REQUEST_LOG_BODY_MAX_BYTES: "1e3",
       }),
-    ).toThrow("invalid AUROTRONE_MOCK_OPENAI_REQUEST_LOG_BODY_MAX_BYTES: 1e3");
+    ).toThrow("invalid MAX_MOCK_OPENAI_REQUEST_LOG_BODY_MAX_BYTES: 1e3");
   });
 });

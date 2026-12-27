@@ -4,17 +4,17 @@ import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { withTempHomeConfig } from "../config/test-helpers.js";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayClientBootstrap } from "./client-bootstrap.js";
 
-function remoteGatewayConfig(remote?: GatewayRemoteConfig): AurotroneConfig {
+function remoteGatewayConfig(remote?: GatewayRemoteConfig): MaxConfig {
   return { gateway: { mode: "remote", remote: { url: "wss://remote.example/ws", ...remote } } };
 }
 
-const localConfig: AurotroneConfig = {
+const localConfig: MaxConfig = {
   gateway: { mode: "local", auth: { token: "configured-auth-value" } },
 };
-const shellToken = { AUROTRONE_GATEWAY_TOKEN: "shell-token-value" };
+const shellToken = { MAX_GATEWAY_TOKEN: "shell-token-value" };
 const overrideUrl = "wss://override.example/rpc";
 function interactive(params: Parameters<typeof resolveGatewayClientBootstrap>[0]) {
   return resolveGatewayClientBootstrap({
@@ -32,9 +32,9 @@ it("preserves an escaped literal credential from config load through client boot
       const env: NodeJS.ProcessEnv = {
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: configPath,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_STATE_DIR: path.join(root, "state"),
         VITEST: "true",
       };
       const context = createConfigIoContext({
@@ -65,7 +65,7 @@ it.each([
   ["CLI", { gatewayUrl: overrideUrl, env: shellToken }, undefined],
   [
     "environment",
-    { env: { AUROTRONE_GATEWAY_URL: overrideUrl, ...shellToken } },
+    { env: { MAX_GATEWAY_URL: overrideUrl, ...shellToken } },
     "shell-token-value",
   ],
   [

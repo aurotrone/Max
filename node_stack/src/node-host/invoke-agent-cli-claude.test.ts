@@ -80,7 +80,7 @@ function client(calls: Calls, onProgress?: () => void | Promise<void>): NodeHost
 function observePromptRemoval(after: (target: string) => void, before?: () => Promise<void>) {
   const remove = fs.rm.bind(fs);
   return vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
-    if (!String(target).includes("aurotrone-node-claude-prompt-")) {
+    if (!String(target).includes("max-node-claude-prompt-")) {
       return await remove(target, options);
     }
     await before?.();
@@ -166,7 +166,7 @@ async function invokeWithNativeAuth(
 }
 
 async function executableScript(source: string, version = "2.1.299"): Promise<string> {
-  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-")));
+  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-node-claude-")));
   tempDirs.push(dir);
   const file = path.join(dir, "claude-test.cjs");
   await fs.writeFile(
@@ -227,7 +227,7 @@ describe("Claude CLI node command", () => {
       const calls: Calls = [];
       let staged = 0;
       const writeFile = fs.writeFile.bind(fs);
-      await withEnvAsync({ AUROTRONE_HOME: cwd, PATH: "/usr/bin:/bin", HOME: cwd }, async () => {
+      await withEnvAsync({ MAX_HOME: cwd, PATH: "/usr/bin:/bin", HOME: cwd }, async () => {
         saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" }, agents: {} });
         setRuntimeConfigSnapshot({ tools: { exec: { mode: "full" } } });
         const staging = vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
@@ -286,9 +286,9 @@ describe("Claude CLI node command", () => {
   });
 
   it("rejects missing cwd and non-allowlisted environment", async () => {
-    const forbiddenKey = ["AUROTRONE", "GATEWAY", "TOKEN"].join("_");
+    const forbiddenKey = ["MAX", "GATEWAY", "TOKEN"].join("_");
     for (const [params, error] of [
-      [{ cwd: "/definitely/missing/aurotrone-node-cwd" }, "cwd must be an existing directory"],
+      [{ cwd: "/definitely/missing/max-node-cwd" }, "cwd must be an existing directory"],
       [{ env: { [forbiddenKey]: "" } }, "environment key is not allowed"],
       [{ clearEnv: [forbiddenKey] }, "clearEnv key is not allowed"],
       [{ env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1" } }, "environment key is not allowed"],
@@ -490,7 +490,7 @@ process.stdin.on("end", () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       try {
         const result = await withinTest(
-          withEnvAsync({ AUROTRONE_SERVICE_MARKER: "aurotrone" }, () =>
+          withEnvAsync({ MAX_SERVICE_MARKER: "max" }, () =>
             runCommand(
               executable,
               { systemPrompt: "descendant-owned prompt", idleTimeoutMs: 5_000 },
@@ -503,7 +503,7 @@ process.stdin.on("end", () => {
         expect(result).toMatchObject({ exitCode: 0, success: true });
         const promptDir = path.dirname(result.stderr);
         expect(path.dirname(promptDir)).toBe(path.resolve(os.tmpdir()));
-        expect(path.basename(promptDir)).toMatch(/^aurotrone-node-claude-prompt-/u);
+        expect(path.basename(promptDir)).toMatch(/^max-node-claude-prompt-/u);
         expect(path.basename(result.stderr)).toBe("system-prompt.md");
         tempDirs.push(promptDir);
         await withinTest(decision.promise, signal);
@@ -535,7 +535,7 @@ process.stdin.on("end", () => {
     );
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
-      await withEnvAsync({ AUROTRONE_SERVICE_MARKER: "aurotrone" }, async () => {
+      await withEnvAsync({ MAX_SERVICE_MARKER: "max" }, async () => {
         const run = runCommand(
           executable,
           { systemPrompt: "synthetic prompt", idleTimeoutMs: 5_000 },
@@ -569,7 +569,7 @@ process.stdin.on("end", () => {
   it.runIf(process.platform !== "win32")(
     "retains the prompt for an authoritative descendant without delaying the root result",
     async ({ signal }) => {
-      const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-prompt-"));
+      const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-node-claude-prompt-"));
       tempDirs.push(markerDir);
       const marker = path.join(markerDir, "descendant-read");
       const receipts = await openFixtureReceiptChannel();
@@ -587,7 +587,7 @@ const child = spawn(process.execPath, ["--input-type=module", "-e",
 ], { stdio: ["ignore", "ignore", "ignore", 3] });
 child.unref();
 process.stdout.write(JSON.stringify({ type: "result", result: prompt }) + "\\n");`);
-        await withEnvAsync({ AUROTRONE_SERVICE_MARKER: "aurotrone" }, async () => {
+        await withEnvAsync({ MAX_SERVICE_MARKER: "max" }, async () => {
           const calls: Calls = [];
           const removed = createDeferred();
           let promptDir: string | undefined;
@@ -758,7 +758,7 @@ process.stdout.write(Buffer.concat([
   });
 
   it("does not spawn Claude when cancellation wins during approval", async () => {
-    const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-marker-"));
+    const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-node-claude-marker-"));
     tempDirs.push(markerDir);
     const marker = path.join(markerDir, "spawned");
     const executable = await executableScript(

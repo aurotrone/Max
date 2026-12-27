@@ -3,7 +3,7 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
 import { operatorApprovalTerminalFields } from "./operator-approval-store.fields.js";
 import { operatorApprovalPublication } from "./operator-approval-store.publication.js";
 import { clampAuditTimestamp } from "./operator-approval-store.rows.js";
@@ -13,7 +13,7 @@ import type {
 } from "./operator-approval-store.types.js";
 
 export function selectOperatorApprovalRow(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -24,7 +24,7 @@ export function selectOperatorApprovalRow(
 }
 
 export function selectOperatorApprovalRowByLocator(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   locator: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -40,7 +40,7 @@ export function selectOperatorApprovalRowByLocator(
 }
 
 export function hasApprovalLocatorNamespaceConflict(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   id: string;
   resolutionRef: string;
 }): boolean {
@@ -59,7 +59,7 @@ export function hasApprovalLocatorNamespaceConflict(params: {
 }
 
 export function denyCorruptPendingRow(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   id: string;
   nowMs: number;
   createdAtMs: number;
@@ -79,7 +79,7 @@ export function denyCorruptPendingRow(params: {
 }
 
 export function expirePendingRow(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   id: string;
   nowMs: number;
   createdAtMs: number;

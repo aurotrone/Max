@@ -6,7 +6,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { constants, createGzip, createZstdCompress } from "node:zlib";
 import * as tar from "tar/raw";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import {
   WORKER_BUNDLE_ARTIFACT_MODE,
   type WorkerBundleHashEntry,
@@ -20,7 +20,7 @@ export async function prepareArtifactDelta(
   compression: "gzip" | "zstd" = "gzip",
 ) {
   const directory = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "artifact-delta-"),
+    path.join(resolvePreferredMaxTmpDir(), "artifact-delta-"),
   );
   const file = path.join(directory, "body");
   const manifest: WorkerBundleHashEntry[] = [];

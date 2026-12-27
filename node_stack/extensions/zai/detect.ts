@@ -1,9 +1,9 @@
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   ZAI_CN_BASE_URL,
   ZAI_CODING_CN_BASE_URL,

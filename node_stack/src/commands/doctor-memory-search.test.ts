@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import type { DoctorMemoryEmbeddingRuntimePayload } from "../gateway/server-methods/doctor.js";
 import { resolveRememberAcrossConversations } from "../memory-host-sdk/host/config-utils.js";
@@ -12,15 +12,15 @@ import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.
 const note = vi.hoisted(() => vi.fn());
 const resolveDefaultAgentId = vi.hoisted(() => vi.fn(() => "agent-default"));
 const listAgentIds = vi.hoisted(() =>
-  vi.fn((cfg: AurotroneConfig) =>
+  vi.fn((cfg: MaxConfig) =>
     cfg.agents?.entries ? Object.keys(cfg.agents.entries) : ["agent-default"],
   ),
 );
 const resolveAgentDir = vi.hoisted(() =>
-  vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(() => "/tmp/agent-default"),
+  vi.fn<(_cfg: MaxConfig, agentId: string) => string>(() => "/tmp/agent-default"),
 );
 const resolveAgentWorkspaceDir = vi.hoisted(() =>
-  vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(() => "/tmp/agent-default/workspace"),
+  vi.fn<(_cfg: MaxConfig, agentId: string) => string>(() => "/tmp/agent-default/workspace"),
 );
 const resolveMemorySearchConfig = vi.hoisted(() => vi.fn());
 const resolveApiKeyForProviderCore = vi.hoisted(() => vi.fn());
@@ -57,8 +57,8 @@ const getMissingLocalMemoryEmbeddingProviderMessage = vi.hoisted(() =>
     () =>
       "Unknown memory embedding provider: local.\n" +
       "Local GGUF embeddings are provided by the official llama.cpp provider plugin.\n" +
-      "Install it with: aurotrone plugins install @aurotrone/llama-cpp-provider\n" +
-      "Then restart Aurotrone and retry: aurotrone memory status --deep",
+      "Install it with: max plugins install @max/llama-cpp-provider\n" +
+      "Then restart Max and retry: max memory status --deep",
   ),
 );
 
@@ -149,7 +149,7 @@ const activeMemoryIndex = createPluginMetadataSnapshotFixture({
 const { resolveMemorySearchConfig: resolveRealMemorySearchConfig } = await vi.importActual<
   typeof import("../agents/memory-search.js")
 >("../agents/memory-search.js");
-const cfg: AurotroneConfig = { plugins: { entries: { "active-memory": { enabled: true } } } };
+const cfg: MaxConfig = { plugins: { entries: { "active-memory": { enabled: true } } } };
 const skippedGatewayOptions = {
   gatewayMemoryProbe: { checked: false, ready: false, skipped: true },
 } satisfies NonNullable<Parameters<typeof noteMemorySearchHealth>[1]>;
@@ -164,7 +164,7 @@ const skippedAuthProfileOptions = {
   skipAuthProfileResolution: true,
 } satisfies NonNullable<Parameters<typeof noteMemorySearchHealth>[1]>;
 const compatibleRemote = { baseUrl: "http://127.0.0.1:1234/v1" };
-function providerConfig(provider: string, overrides: Partial<ModelProviderConfig>): AurotroneConfig {
+function providerConfig(provider: string, overrides: Partial<ModelProviderConfig>): MaxConfig {
   return {
     models: {
       providers: {
@@ -200,7 +200,7 @@ async function runMemorySearchHealth(
   provider: string,
   options?: Parameters<typeof noteMemorySearchHealth>[1],
   overrides?: Record<string, unknown>,
-  config: AurotroneConfig = cfg,
+  config: MaxConfig = cfg,
 ) {
   stubMemorySearchConfig(provider, overrides);
   await noteMemorySearchHealth({ plugins: cfg.plugins, ...config }, options);
@@ -209,21 +209,21 @@ async function runMemorySearchHealth(
 const recallAgent = (rememberAcrossConversations: boolean) => ({
   memory: { search: { rememberAcrossConversations } },
 });
-function conversationRecallConfig(plugins?: AurotroneConfig["plugins"]): AurotroneConfig {
+function conversationRecallConfig(plugins?: MaxConfig["plugins"]): MaxConfig {
   return { agents: { entries: { personal: recallAgent(true) } }, plugins };
 }
 
-async function runConversationRecallHealth(plugins?: AurotroneConfig["plugins"]) {
+async function runConversationRecallHealth(plugins?: MaxConfig["plugins"]) {
   await runMemorySearchHealth("none", undefined, undefined, conversationRecallConfig(plugins));
 }
 
-async function runAuthLintHealth(provider: "openai" | "bedrock", config: AurotroneConfig = cfg) {
+async function runAuthLintHealth(provider: "openai" | "bedrock", config: MaxConfig = cfg) {
   await runMemorySearchHealth(provider, skippedAuthProfileOptions, undefined, config);
 }
 
 beforeEach(() => {
   note.mockClear();
-  listAgentIds.mockImplementation((config: AurotroneConfig) =>
+  listAgentIds.mockImplementation((config: MaxConfig) =>
     config.agents?.entries ? Object.keys(config.agents.entries) : ["agent-default"],
   );
   resolveMemorySearchConfig.mockReset();
@@ -265,11 +265,11 @@ function configureProviderHealth(health: MemoryHealth) {
   return close;
 }
 
-function collectFindings(config: AurotroneConfig) {
+function collectFindings(config: MaxConfig) {
   return collectMemorySearchHealthFindings({
     mode: "lint",
     cfg: config,
-    env: { AUROTRONE_STATE_DIR: "/isolated-memory-state" },
+    env: { MAX_STATE_DIR: "/isolated-memory-state" },
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
   });
 }
@@ -304,11 +304,11 @@ it.each([
     { plugins: { deny: ["active-memory"] } },
     "Remove active-memory from plugins.deny, set plugins.entries.active-memory.enabled=true, or",
   ],
-] satisfies Array<[string, AurotroneConfig, string | null]>)(
+] satisfies Array<[string, MaxConfig, string | null]>)(
   "reports effective Active Memory prerequisites with %s in normal Doctor and lint",
-  async (name, overrides: AurotroneConfig, expectedHint) => {
+  async (name, overrides: MaxConfig, expectedHint) => {
     const warns = expectedHint !== null;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...overrides,
       agents: { entries: { personal: {} } },
       memory: { search: { provider: "none", ...overrides.memory?.search } },
@@ -342,7 +342,7 @@ it.each([
 );
 
 it("explains private session imports for legacy workspace file sharing without repair", async () => {
-  const config: AurotroneConfig = { agents: { entries: { main: { workspaceFileMode: "0660" } } } };
+  const config: MaxConfig = { agents: { entries: { main: { workspaceFileMode: "0660" } } } };
   await noteMemorySearchHealth(config, { includeWorkspaceMemoryHealth: false });
   expect(note).toHaveBeenCalledWith(
     expect.stringMatching(/workspaceFileMode.*private \(0600\)/u),
@@ -380,7 +380,7 @@ it("collects a native provider acquisition failure as an unavailable warning", a
 });
 
 it("preserves disabled-memory lint filtering with multiple agents", async () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries: { personal: recallAgent(false), secondary: recallAgent(false) } },
   };
   resolveMemorySearchConfig.mockReturnValue(undefined);
@@ -423,8 +423,8 @@ it("uses the memory-core recovery message when the local provider plugin is miss
 
   expectFirstNoteContains(
     "Unknown memory embedding provider: local",
-    "aurotrone plugins install @aurotrone/llama-cpp-provider",
-    "aurotrone memory status --deep",
+    "max plugins install @max/llama-cpp-provider",
+    "max memory status --deep",
   );
   expect(getMissingLocalMemoryEmbeddingProviderMessage).toHaveBeenCalledOnce();
 });
@@ -443,9 +443,9 @@ it("updates a legacy installed provider that has no setup policy artifact", asyn
   expectFirstNoteContains(
     'Installed plugin "llama-cpp" does not provide current local-memory setup diagnostics',
     "legacy llama.cpp server is unavailable",
-    "aurotrone plugins update llama-cpp",
+    "max plugins update llama-cpp",
   );
-  expectFirstNoteExcludes("aurotrone plugins install @aurotrone/llama-cpp-provider");
+  expectFirstNoteExcludes("max plugins install @max/llama-cpp-provider");
 });
 
 it.each([
@@ -457,7 +457,7 @@ it.each([
   [
     "plugin-disabled",
     'Installed plugin "llama-cpp" is disabled for this config',
-    "aurotrone plugins enable llama-cpp --accept-capabilities",
+    "max plugins enable llama-cpp --accept-capabilities",
   ],
   [
     "not-in-allowlist",
@@ -471,8 +471,8 @@ it.each([
 
   expectFirstNoteContains(message, "local provider is blocked", fix);
   expectFirstNoteExcludes(
-    "aurotrone plugins install @aurotrone/llama-cpp-provider",
-    "aurotrone plugins update llama-cpp",
+    "max plugins install @max/llama-cpp-provider",
+    "max plugins update llama-cpp",
   );
   expect(loadProviderPolicyArtifactsAsync).not.toHaveBeenCalled();
 });
@@ -489,7 +489,7 @@ it("reports global plugin disablement before the inactive memory-runtime gate", 
 
   expectFirstNoteContains(
     "Plugin loading is disabled for this config",
-    "aurotrone config set plugins.enabled true --strict-json",
+    "max config set plugins.enabled true --strict-json",
   );
   expectFirstNoteExcludes("No active memory plugin is registered");
   expect(resolveActiveMemoryBackendConfig).not.toHaveBeenCalled();
@@ -517,7 +517,7 @@ it("uses the policy owner selected after an earlier disabled owner", async () =>
   );
   expect(loadProviderPolicyArtifactsAsync).toHaveBeenCalledWith([selectedOwner]);
   expectFirstNoteContains("Selected provider needs setup", "Configure the selected provider");
-  expectFirstNoteExcludes("aurotrone plugins enable a-disabled");
+  expectFirstNoteExcludes("max plugins enable a-disabled");
 });
 
 it.each([true, false])("reports llama.cpp runtime facts (ready=%s)", async (ready) => {
@@ -550,7 +550,7 @@ it.each([true, false])("reports llama.cpp runtime facts (ready=%s)", async (read
     );
     expectFirstNoteExcludes(
       "Gateway check: GGUF load failed",
-      "aurotrone plugins install @aurotrone/llama-cpp-provider",
+      "max plugins install @max/llama-cpp-provider",
     );
   }
 });
@@ -559,7 +559,7 @@ it.each([
   ["skipped downloadable model", "hf:some-org/some-model-GGUF/model.gguf", true, null],
   [
     "skipped missing local model",
-    "/definitely/missing/aurotrone-memory-model.gguf",
+    "/definitely/missing/max-memory-model.gguf",
     true,
     'Memory search provider is set to "local"',
   ],
@@ -577,7 +577,7 @@ it.each([
           ready: false,
           skipped: true,
           error:
-            "memory embedding readiness not checked; run `aurotrone memory status --deep` to check",
+            "memory embedding readiness not checked; run `max memory status --deep` to check",
         },
       }
     : {};
@@ -590,13 +590,13 @@ it.each([
 });
 
 it.each([
-  ["enabled", { enabled: true, config: { dbPath: ".aurotrone/memory" } }, true],
+  ["enabled", { enabled: true, config: { dbPath: ".max/memory" } }, true],
   ["disabled", { enabled: false }, false],
   ["placeholder", {}, false],
   ["default slot", undefined, false],
 ] as const)("checks an %s alternate memory slot entry", async (_name, entry, isActive) => {
   resolveActiveMemoryBackendConfig.mockReturnValue(null);
-  const config: AurotroneConfig = entry
+  const config: MaxConfig = entry
     ? {
         session: { dmScope: "per-peer" },
         plugins: { slots: { memory: "memory-lancedb" }, entries: { "memory-lancedb": entry } },
@@ -638,7 +638,7 @@ it.each([
     },
     'Remember across conversations is effectively enabled for agent "personal", but Active Memory does not allow memory_search. Add memory_search to the plugin toolsAllow list or set memory.search.rememberAcrossConversations to false.',
   ],
-] satisfies Array<[string, AurotroneConfig["plugins"], string]>)(
+] satisfies Array<[string, MaxConfig["plugins"], string]>)(
   "warns about protected conversation recall with %s",
   async (_name, plugins, message) => {
     await runConversationRecallHealth(plugins);
@@ -676,8 +676,8 @@ it.each(["none", "ollama"])(
       "new and changed memory files are not indexed",
       "Set OPENAI_API_KEY",
       'set memory.search.provider to "none" for this agent (including any agent override)',
-      "aurotrone memory index --force --agent agent-default",
-      "Then rerun: aurotrone doctor",
+      "max memory index --force --agent agent-default",
+      "Then rerun: max doctor",
     );
   },
 );
@@ -711,7 +711,7 @@ it.each([
   "requires an OpenAI-compatible %s even when probing is skipped",
   async (_name, overrides, path) => {
     await runMemorySearchHealth("openai-compatible", skippedGatewayOptions, overrides);
-    expectFirstNoteContains('provider is set to "openai-compatible"', path, "aurotrone config set");
+    expectFirstNoteContains('provider is set to "openai-compatible"', path, "max config set");
     expect(resolveApiKeyForProviderCore).not.toHaveBeenCalled();
   },
 );
@@ -782,11 +782,11 @@ it("uses model configure hint when gateway probe is unavailable and API key is m
 
   expectFirstNoteContains(
     "Gateway memory check for default agent is not ready",
-    "aurotrone configure --section model",
+    "max configure --section model",
     "GEMINI_API_KEY",
     'provider is set to "gemini"',
   );
-  expectFirstNoteExcludes("aurotrone auth add --provider");
+  expectFirstNoteExcludes("max auth add --provider");
 });
 
 it("labels memory readiness failures for a secondary agent", async () => {

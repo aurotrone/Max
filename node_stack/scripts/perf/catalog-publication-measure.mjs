@@ -62,18 +62,18 @@ fs.realpathSync.native = (...args) => {
 syncBuiltinESMExports();
 
 const { createGatewayBenchEnv } = await import("../lib/gateway-bench-runtime.ts");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_FS_SAFE_NATIVE_MODE: "required",
+  MAX_FS_SAFE_NATIVE_MODE: "required",
 };
-const { getFsSafeNativeStatus } = await import("@aurotrone/fs-safe/config");
+const { getFsSafeNativeStatus } = await import("@max/fs-safe/config");
 const nativeStatus = await getFsSafeNativeStatus({ probe: true });
 assert.equal(nativeStatus.loaded, true);
 assert.equal(typeof nativeStatus.packageName, "string");
-const requireNative = createRequire(import.meta.resolve("@aurotrone/fs-safe/config"));
+const requireNative = createRequire(import.meta.resolve("@max/fs-safe/config"));
 const nativeAddon = requireNative(nativeStatus.packageName);
 const open = nativeAddon.openBeneath;
 assert.equal(typeof open, "function");
@@ -126,15 +126,15 @@ if (values.create) {
 const fixture = JSON.parse(fs.readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
 assert.equal(
   fixture.format,
-  "aurotrone-team-shape-v1",
+  "max-team-shape-v1",
   "Only a generated synthetic fixture is accepted",
 );
 const agentDir = path.join(root, "agents", "main", "agent");
-const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
-const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-const stateDb = await import("../../src/state/aurotrone-state-db.js");
+const databasePath = path.join(agentDir, "max-agent.sqlite");
+const agentDb = await import("../../src/state/max-agent-db.js");
+const stateDb = await import("../../src/state/max-state-db.js");
 if (values.create && databaseGiB) {
-  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
+  const database = agentDb.openMaxAgentDatabase({ agentId: "main" });
   await database.walMaintenance.stop();
   const targetPages = Math.ceil(
     (databaseGiB * 1024 ** 3) / database.db.prepare("PRAGMA page_size").get().page_size,
@@ -142,7 +142,7 @@ if (values.create && databaseGiB) {
   const payload = JSON.stringify("synthetic-padding-".repeat(65_536));
   let row = 0;
   while (database.db.prepare("PRAGMA page_count").get().page_count < targetPages) {
-    agentDb.runAurotroneAgentWriteTransaction(
+    agentDb.runMaxAgentWriteTransaction(
       ({ db }) => {
         const insert = db.prepare(
           "INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES (?, ?, ?, 1)",
@@ -156,19 +156,19 @@ if (values.create && databaseGiB) {
     database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     await delay(0);
   }
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
 }
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.js");
-const { resolveAurotroneStateSqlitePath } =
-  await import("../../src/state/aurotrone-state-db.paths.js");
+const { resolveMaxStateSqlitePath } =
+  await import("../../src/state/max-state-db.paths.js");
 const { registerResolvedAgentDir } = await import("../../src/agents/agent-dir-registry.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 const catalogs = await import("../../src/agents/plugin-model-catalog.js");
 registerResolvedAgentDir({ agentId: "main", agentDir, env: process.env });
 const owner = acquireGatewayStateOwner({
-  databasePath: resolveAurotroneStateSqlitePath(process.env),
+  databasePath: resolveMaxStateSqlitePath(process.env),
   payload: {
     pid: process.pid,
     createdAt: new Date().toISOString(),
@@ -292,8 +292,8 @@ try {
   );
 } finally {
   active = undefined;
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   owner.release();
   await drainGlobalSingletonLifecycleState();
   Object.defineProperties(fs, originals);

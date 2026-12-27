@@ -76,7 +76,7 @@ it.each([
     const { plugin, warns } = loadBundle(
       id,
       bundleFiles[id],
-      id === "claude-mcp-url" ? { AUROTRONE_HOME: makePluginLoaderTempDir() } : undefined,
+      id === "claude-mcp-url" ? { MAX_HOME: makePluginLoaderTempDir() } : undefined,
     );
     expect(plugin).toMatchObject({
       status: "loaded",

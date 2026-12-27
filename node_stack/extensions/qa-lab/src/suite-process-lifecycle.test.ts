@@ -2,8 +2,8 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { resolveTestNodeExecPath, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { resolveTestNodeExecPath, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import type { QaSuiteSummaryJson } from "./suite-summary.js";
 import { runQaWindowsTaskkill } from "./windows-system-tools.js";
@@ -21,19 +21,19 @@ function buildSuiteProcessEnv(outputDir: string) {
     ...process.env,
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-    AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone", "aurotrone.json"),
-    AUROTRONE_QA_SUITE_PROGRESS: "1",
+    MAX_HOME: home,
+    MAX_STATE_DIR: path.join(home, ".max"),
+    MAX_CONFIG_PATH: path.join(home, ".max", "max.json"),
+    MAX_QA_SUITE_PROGRESS: "1",
   };
   delete env.VITEST;
   delete env.VITEST_POOL_ID;
   delete env.VITEST_WORKER_ID;
-  delete env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH;
-  delete env.AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER;
+  delete env.MAX_VITEST_FS_MODULE_CACHE_PATH;
+  delete env.MAX_VITEST_FS_MODULE_CACHE_WRITER;
   delete env.NODE_COMPILE_CACHE;
   delete env.NODE_DISABLE_COMPILE_CACHE;
-  delete env.AUROTRONE_NODE_COMPILE_CACHE_WRITER;
+  delete env.MAX_NODE_COMPILE_CACHE_WRITER;
   if (env.NODE_ENV === "test") {
     delete env.NODE_ENV;
   }

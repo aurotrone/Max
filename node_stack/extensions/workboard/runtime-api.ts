@@ -7,4 +7,4 @@ export type {
   WorkboardListResult,
   WorkboardPriority,
   WorkboardStatus,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";

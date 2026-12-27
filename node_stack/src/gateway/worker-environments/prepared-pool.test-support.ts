@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { CloudWorkerProfileConfig } from "../../config/types.cloud-workers.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import type { WorkerProvider } from "../../plugins/types.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { hashWorkerCredential } from "./credential.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
 import type { WorkerProviderPreparedIntent } from "./preparation-identity.js";
@@ -51,7 +51,7 @@ export const presenceDemand = (): PreparedPoolPresenceDemand => ({
 });
 export const RECEIPT = {
   bundleHash: BUNDLE_HASH,
-  aurotroneVersion: "2026.8.1",
+  maxVersion: "2026.8.1",
   protocolFeatures: [],
 };
 export type PoolOptions = Parameters<typeof createPreparedWorkerPool>[0];
@@ -65,15 +65,15 @@ export const createPreparationArtifacts = () => ({
   enabledPluginIds: [],
   workerBundleHash: BUNDLE_HASH,
   workerArchiveSha256: "f".repeat(64),
-  aurotroneVersion: "2026.8.1",
+  maxVersion: "2026.8.1",
   protocolFeatures: [],
 });
 
 class PreparedPoolFixture {
   root!: string;
-  database!: AurotroneStateDatabase;
+  database!: MaxStateDatabase;
   store!: Awaited<ReturnType<typeof createWorkerEnvironmentStore>>;
-  config!: AurotroneConfig;
+  config!: MaxConfig;
   developmentProfile!: CloudWorkerProfileConfig;
   nowMs!: number;
   abort!: AbortController;
@@ -84,7 +84,7 @@ class PreparedPoolFixture {
   constructor() {
     beforeEach(async () => {
       this.root = await fs.mkdtemp(
-        path.join(await fs.realpath(os.tmpdir()), "aurotrone-prepared-pool-"),
+        path.join(await fs.realpath(os.tmpdir()), "max-prepared-pool-"),
       );
       this.nowMs = 1_000;
       this.abort = new AbortController();
@@ -111,13 +111,13 @@ class PreparedPoolFixture {
       }
       await Promise.allSettled(this.operations);
       await this.service?.stop();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       await fs.rm(this.root, { recursive: true, force: true });
     });
   }
   private openStore = async () => {
-    this.database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: this.root } });
+    this.database = openMaxStateDatabase({ env: { MAX_STATE_DIR: this.root } });
     this.store = await createWorkerEnvironmentStore({
       database: this.database,
       now: () => this.nowMs,
@@ -125,8 +125,8 @@ class PreparedPoolFixture {
   };
 
   reopenStore = async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await this.openStore();
   };
 

@@ -15,7 +15,7 @@ import { enqueuePluginNextTurnInjection } from "../../plugins/host-hook-state.js
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as bashProcessDurable from "../bash-process-durable.js";
 import { forgetPromptBuildDrainCacheForRun } from "../plugin-turn-context.js";
 import { withAgentPromptProjects } from "../prompt-projects.js";
@@ -52,7 +52,7 @@ afterEach(async () => {
 
 describe("resolveAgentHarnessBeforePromptBuildResult", () => {
   it("delivers queued injections without prompt hooks and reuses them within the run", async () => {
-    await withAurotroneTestState({ label: "harness-injection" }, async (state) => {
+    await withMaxTestState({ label: "harness-injection" }, async (state) => {
       const storePath = state.path("sessions.json");
       const config = { agents: { entries: { main: {} } }, session: { store: storePath } };
       await state.writeConfig(config);
@@ -154,7 +154,7 @@ describe("resolveAgentHarnessBeforePromptBuildResult", () => {
       {
         role: "assistant",
         content: [{ type: "toolCall", arguments: { nested: { value: "original" } } }],
-        __aurotrone: { upstreamUserText: "x".repeat(1024 * 1024), mirrorIdentity: "synthetic" },
+        __max: { upstreamUserText: "x".repeat(1024 * 1024), mirrorIdentity: "synthetic" },
       },
     ];
     const retained: (typeof messages)[] = [];
@@ -164,7 +164,7 @@ describe("resolveAgentHarnessBeforePromptBuildResult", () => {
           expect(event).not.toHaveProperty("currentUserMessage");
           expect(event).not.toHaveProperty("currentUserMessageId");
           const snapshot = (event as { messages: typeof messages }).messages;
-          expect(snapshot[0]!["__aurotrone"]).toEqual({ mirrorIdentity: "synthetic" });
+          expect(snapshot[0]!["__max"]).toEqual({ mirrorIdentity: "synthetic" });
           expect(snapshot[0]!.content[0]!.arguments.nested.value).toBe("original");
           retained.push(snapshot);
           snapshot[0]!.content[0]!.arguments.nested.value = "immediate mutation";
@@ -297,9 +297,9 @@ describe("resolveAgentHarnessBeforePromptBuildResult", () => {
       systemPromptReplaced: true,
       threadDeveloperInstructions: "hook replacement",
       turnDeveloperInstructions:
-        "---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\nbefore replacement\n\n---\n\n---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\nafter replacement\n\n---",
+        "---\n\nMax plugin-injected system context. This block is not workspace file content.\n\nbefore replacement\n\n---\n\n---\n\nMax plugin-injected system context. This block is not workspace file content.\n\nafter replacement\n\n---",
       developerInstructions:
-        "---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\nbefore replacement\n\n---\n\nhook replacement\n\n---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\nafter replacement\n\n---",
+        "---\n\nMax plugin-injected system context. This block is not workspace file content.\n\nbefore replacement\n\n---\n\nhook replacement\n\n---\n\nMax plugin-injected system context. This block is not workspace file content.\n\nafter replacement\n\n---",
     });
     expect(result.developerInstructions).not.toContain("policy-filtered base");
   });
@@ -335,7 +335,7 @@ describe("resolveAgentHarnessBeforePromptBuildResult", () => {
       });
       expect(inline.developerInstructions).toBe("cached");
       expect(inline.prompt.startsWith("hello")).toBe(true);
-      expect(inline.prompt).toContain("Aurotrone runtime context:");
+      expect(inline.prompt).toContain("Max runtime context:");
       expect(inline.prompt).toContain(needle);
       expect(inline.prompt).toContain("non-PTY `exec` work");
       expect(inline.promptInputRange).toEqual({ start: 0, end: 5 });

@@ -36,10 +36,10 @@ it.each([
   ["true", "always"],
   ["false", "filtering"],
 ] as const)("migrates legacy %s once without copying it to a second user", (legacy, expected) => {
-  localStorage.setItem("aurotrone:sidebar:sessions:hide-empty-groups", legacy);
+  localStorage.setItem("max:sidebar:sessions:hide-empty-groups", legacy);
   const { controller, reconcile } = fixture();
   expect(controller.mode).toBe(expected);
-  expect(localStorage.getItem("aurotrone:sidebar:sessions:hide-empty-groups")).toBeNull();
+  expect(localStorage.getItem("max:sidebar:sessions:hide-empty-groups")).toBeNull();
   reconcile({ selfUser: { id: "lin" } }, "filtering");
   reconcile({ selfUser: { id: "ada" } }, expected);
 });

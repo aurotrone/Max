@@ -9,7 +9,7 @@ import {
   createCronCreatorAuthorityCapability,
   runWithCronCreatorAuthorityCapability,
 } from "./cron-creator-authority-context.js";
-import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import type { AnyAgentTool } from "./tools/common.js";
 
 const mocks = vi.hoisted(() => {
@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => {
     }) satisfies AnyAgentTool;
 
   return {
-    createAurotroneToolsOptions: vi.fn(),
+    createMaxToolsOptions: vi.fn(),
     stubTool,
     onToolExecute,
     onToolPrepare,
@@ -35,16 +35,16 @@ const mocks = vi.hoisted(() => {
 });
 
 // mock-isolation: Construction routing uses synthetic tools while the real client-capability filter stays unmocked.
-vi.mock("./aurotrone-tools.js", () => ({
-  createAurotroneTools: (options: unknown) => {
-    mocks.createAurotroneToolsOptions(options);
+vi.mock("./max-tools.js", () => ({
+  createMaxTools: (options: unknown) => {
+    mocks.createMaxToolsOptions(options);
     return [AUTOMATIONS_TOOL_NAME, "gateway"].map(mocks.stubTool);
   },
 }));
 
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import { createAurotroneCodingTools, createAurotroneCodingToolsInternal } from "./agent-tools.js";
+import { createMaxCodingTools, createMaxCodingToolsInternal } from "./agent-tools.js";
 import { expectOwnerGated } from "./agent-tools.turn-authority.test-support.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
 import { AUTOMATIONS_TOOL_NAME } from "./tools/automations-tool-name.js";
@@ -53,8 +53,8 @@ import {
   withGatewayToolCallerIdentity,
 } from "./tools/gateway-caller-context.js";
 
-const openAuroPlan = createAurotroneOnlyToolConstructionPlan();
-const shellPlan = { ...openAuroPlan, includeShellTools: true, includeAurotroneTools: false };
+const openAuroPlan = createMaxOnlyToolConstructionPlan();
+const shellPlan = { ...openAuroPlan, includeShellTools: true, includeMaxTools: false };
 const scheduledContext = { trigger: "cron" as const, jobId: "job-current", senderIsOwner: false };
 
 function expectToolCalls(count: number) {
@@ -62,9 +62,9 @@ function expectToolCalls(count: number) {
   expect(mocks.onToolExecute).toHaveBeenCalledTimes(count);
 }
 
-describe("createAurotroneCodingTools cron scope", () => {
+describe("createMaxCodingTools cron scope", () => {
   beforeEach(() => {
-    mocks.createAurotroneToolsOptions.mockClear();
+    mocks.createMaxToolsOptions.mockClear();
     mocks.onToolExecute.mockClear();
     mocks.onToolPrepare.mockClear();
   });
@@ -75,7 +75,7 @@ describe("createAurotroneCodingTools cron scope", () => {
       const entered = createDeferred();
       const baseline = createDeferred();
       const controller = new AbortController();
-      const tools = createAurotroneCodingToolsInternal({
+      const tools = createMaxCodingToolsInternal({
         awaitSessionDiffBaseline: async () => {
           entered.resolve();
           await baseline.promise;
@@ -110,7 +110,7 @@ describe("createAurotroneCodingTools cron scope", () => {
     for (const senderIsOwner of [true, false]) {
       mocks.onToolExecute.mockClear();
       mocks.onToolPrepare.mockClear();
-      const tools = createAurotroneCodingTools({ senderIsOwner });
+      const tools = createMaxCodingTools({ senderIsOwner });
       const gateway = tools.find((tool) => tool.name === "gateway")!;
       const result = await gateway.execute(`dispatch-${senderIsOwner}`, { action: "config.get" });
       if (!senderIsOwner) {
@@ -121,7 +121,7 @@ describe("createAurotroneCodingTools cron scope", () => {
   });
 
   it("preserves explicit automation denial for a scheduled run", () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       ...scheduledContext,
       config: { tools: { deny: [AUTOMATIONS_TOOL_NAME] } },
     });
@@ -131,7 +131,7 @@ describe("createAurotroneCodingTools cron scope", () => {
   it.each([{ trigger: "cron" as const }, { jobId: "job-current" }])(
     "does not expose automation controls for an incomplete scheduled context: %j",
     async (context) => {
-      const tools = createAurotroneCodingTools({ ...context, senderIsOwner: false });
+      const tools = createMaxCodingTools({ ...context, senderIsOwner: false });
       await expectOwnerGated(tools, AUTOMATIONS_TOOL_NAME);
     },
   );
@@ -157,7 +157,7 @@ describe("createAurotroneCodingTools cron scope", () => {
           approvalAuthority: authority,
         },
         () =>
-          createAurotroneCodingTools({
+          createMaxCodingTools({
             runId,
             senderIsOwner: false,
             wrapBeforeToolCallHook: false,
@@ -188,7 +188,7 @@ vi.mock("./lazy-exec-tool.js", async (importOriginal) => {
   };
 });
 
-describe("createAurotroneCodingTools exec notification routing", () => {
+describe("createMaxCodingTools exec notification routing", () => {
   it("binds native tool approval requests to the constructed permission generation", async () => {
     const generation = new AbortController();
     let approvalScope: AbortSignal | undefined;
@@ -196,7 +196,7 @@ describe("createAurotroneCodingTools exec notification routing", () => {
       approvalScope = AbortSignal.any([...(getGatewayToolCallerIdentity()?.approvalSignals ?? [])]);
       return { content: [], details: {} };
     });
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       agentId: "main",
       sessionKey: "agent:main:scope",
       abortSignal: generation.signal,
@@ -212,7 +212,7 @@ describe("createAurotroneCodingTools exec notification routing", () => {
     const liveSessionKey = "agent:main:channel:group:example:thread:25";
     const policySessionKey = "agent:main:runtime-policy";
 
-    createAurotroneCodingTools({
+    createMaxCodingTools({
       sessionKey: policySessionKey,
       runSessionKey: liveSessionKey,
       toolConstructionPlan: shellPlan,
@@ -228,11 +228,11 @@ describe("createAurotroneCodingTools exec notification routing", () => {
   });
 });
 
-describe("createAurotroneCodingTools sandbox filesystem ownership", () => {
+describe("createMaxCodingTools sandbox filesystem ownership", () => {
   const sandbox = createAgentToolsSandboxContext({ workspaceDir: "/managed/workspace" });
 
   it("keeps host-owned tools available when no sandbox filesystem family is requested", () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       sandbox: { ...sandbox, agentId: "main" },
       config: { agents: { entries: { main: {}, work: {} } } },
       policyAgentId: "main",
@@ -243,14 +243,14 @@ describe("createAurotroneCodingTools sandbox filesystem ownership", () => {
     });
 
     expect(tools.map((tool) => tool.name)).toContain(AUTOMATIONS_TOOL_NAME);
-    expect(mocks.createAurotroneToolsOptions).toHaveBeenCalledWith(
+    expect(mocks.createMaxToolsOptions).toHaveBeenCalledWith(
       expect.objectContaining({ sandboxAgentId: "main", requesterAgentIdOverride: "work" }),
     );
   });
 
   it("rejects sandbox shell tools without their filesystem bridge", () => {
     expect(() =>
-      createAurotroneCodingTools({
+      createMaxCodingTools({
         sandbox,
         toolConstructionPlan: shellPlan,
       }),

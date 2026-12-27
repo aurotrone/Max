@@ -91,7 +91,7 @@ suite.define(() => {
             id: "studio-review",
             name,
             defaultModelRuntimes: {
-              base: { agentRuntime: { id: "aurotrone", source: "model" }, available: true },
+              base: { agentRuntime: { id: "max", source: "model" }, available: true },
               alternatives: [{ agentRuntime: { id: "codex", source: "model" }, available: true }],
             },
           };
@@ -119,7 +119,7 @@ suite.define(() => {
           const list = defaults.getByRole("listbox");
           const variants = list.getByRole("option").filter({ hasText: name });
           await expect.poll(() => variants.count()).toBe(2);
-          for (const [i, runtime] of ["Aurotrone", "Codex"].entries()) {
+          for (const [i, runtime] of ["Max", "Codex"].entries()) {
             const label = variants.nth(i).locator(".picker-select__split-label");
             expect(await label.getAttribute("title")).toBe(name + " · " + runtime);
             const tail = label.locator("span").last();
@@ -183,10 +183,10 @@ suite.define(() => {
             );
           expect(rows.every((row) => (width > 640 ? row.sideBySide : row.stacked))).toBe(true);
           await page
-            .locator(".settings-sidebar aurotrone-agent-select")
+            .locator(".settings-sidebar max-agent-select")
             .waitFor({ state: "attached" });
-          expect(await page.locator(".content aurotrone-agent-select").count()).toBe(0);
-          expect(await page.locator(".settings-sidebar aurotrone-agent-select").count()).toBe(1);
+          expect(await page.locator(".content max-agent-select").count()).toBe(0);
+          expect(await page.locator(".settings-sidebar max-agent-select").count()).toBe(1);
           const bounds = await page
             .locator("[data-models-login-discover], .model-providers__refresh-button")
             .evaluateAll((buttons) =>

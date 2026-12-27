@@ -8,14 +8,14 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import * as transcriptPreview from "../session-transcript-preview.js";
 import {
@@ -36,9 +36,9 @@ const prompt = "saved prompt not needed for search or previews ".repeat(2048);
 const owner = { type: "human", source: "profile", id: "owner@example.com" } as const;
 
 async function seedMetadataReads(prepareProjection: boolean) {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required");
+    throw new Error("MAX_STATE_DIR is required");
   }
   const storePath = path.join(stateDir, "shared-search.sqlite");
   const viewer = ensureProfileForEmail("viewer@example.com");
@@ -54,7 +54,7 @@ async function seedMetadataReads(prepareProjection: boolean) {
       scopes: ["operator.read"],
     },
   } satisfies Record<string, GatewayOperatorRoleDefinition>;
-  let cfg: AurotroneConfig = {
+  let cfg: MaxConfig = {
     agents: { defaults: { sessionStore: { agentId: "main" } }, entries: { main: {}, work: {} } },
     session: { store: storePath },
     gateway: {
@@ -84,8 +84,8 @@ async function seedMetadataReads(prepareProjection: boolean) {
     });
     await seedLinearSessionTranscript({ ...scope, sessionId, contents: [content] });
   }
-  await closeAurotroneAgentDatabasesAsync(stateDir);
-  closeAurotroneAgentDatabasesForTest(stateDir);
+  await closeMaxAgentDatabasesAsync(stateDir);
+  closeMaxAgentDatabasesForTest(stateDir);
   const context = { ...requestContext(cfg), getRuntimeConfig: () => cfg };
   if (prepareProjection) {
     await initializeSessionReadContext(context);
@@ -121,7 +121,7 @@ test.each([
 ] as const)(
   "$method ($scope) retains visible results without decoding saved prompts",
   async ({ method, sessionKeys }) => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const { opts, storePath } = await seedMetadataReads(method === "sessions.preview");
       const parse = JSON.parse;
       let decodedPromptBytes = 0;
@@ -251,7 +251,7 @@ test.each([
     restrict: "config",
   },
 ] as const)("sessions.preview rechecks $change before publishing the batch", async (scenario) => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const { opts, storePath, viewerId, restrictRuntimeConfig } = await seedMetadataReads(true);
     const firstRead = createDeferred();
     const read = transcriptPreview.readSessionPreviewItemsFromTranscriptAsync;

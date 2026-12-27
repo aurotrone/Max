@@ -7,7 +7,7 @@ export class AppContainerSpawnUnsupportedError extends Error {
   constructor(uvVersion: string) {
     super(
       `AppContainer: libuv ${uvVersion} cannot create child pipes; 1.53.0+ required. ` +
-        "Run Aurotrone outside the AppContainer or use a Node build with libuv >= 1.53.0.",
+        "Run Max outside the AppContainer or use a Node build with libuv >= 1.53.0.",
     );
     this.name = "AppContainerSpawnUnsupportedError";
   }
@@ -40,10 +40,10 @@ export function assertAppContainerSpawnSupported(stdio?: StdioOptions): void {
   if (!checked) {
     checked = true;
     try {
-      const tokenModule = createRequire(import.meta.url)("@aurotrone/proc-safe/windows-token");
+      const tokenModule = createRequire(import.meta.url)("@max/proc-safe/windows-token");
       const { readCurrentAppContainerSid } =
         // SAFETY: this exact pinned CommonJS subpath implements the imported declaration.
-        tokenModule as typeof import("@aurotrone/proc-safe/windows-token");
+        tokenModule as typeof import("@max/proc-safe/windows-token");
       const sid = readCurrentAppContainerSid();
       const uv = process.versions.uv;
       const major = Number(uv.split(".")[0]);

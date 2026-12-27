@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getLobsterdex, recordLobsterVisit, subscribeLobsterdex } from "./lobster-dex.ts";
 import { loadUnlockedLobsterFavicon } from "./lobster-favicon.ts";
 import { loadLobsterImage } from "./lobster-image.ts";
 
-const dexKey = "aurotrone.control.lobsterdex.v1";
+const dexKey = "max.control.lobsterdex.v1";
 const cleanups: Array<() => void> = [];
 let bodyBefore: Element[];
 let themeBefore: string;

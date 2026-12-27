@@ -15,7 +15,7 @@ import type {
 export async function repairAppGatewayInstall(json?: boolean): Promise<boolean> {
   const { createDaemonInstallActionContext, resolveDaemonInstallBlockMessage } =
     await import("./shared.js");
-  if (process.env.AUROTRONE_WRAPPER?.trim() || resolveDaemonInstallBlockMessage("gateway")) {
+  if (process.env.MAX_WRAPPER?.trim() || resolveDaemonInstallBlockMessage("gateway")) {
     return false;
   }
   const { resolveGatewayService, restoreAppGatewayLauncher } =
@@ -82,7 +82,7 @@ export async function recoverInstalledLaunchAgent<TResult extends "started" | "r
     }
     if (repaired.status === "gui-session-unavailable") {
       const actionHint =
-        params.result === "started" ? "aurotrone gateway start" : "aurotrone gateway restart";
+        params.result === "started" ? "max gateway start" : "max gateway restart";
       throw new Error(
         formatLaunchAgentGuiSessionError({
           detail: repaired.detail,

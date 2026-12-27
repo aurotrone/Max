@@ -1,7 +1,7 @@
 import type {
   CliBackendExecuteContextV2,
   CliBackendTurnStatus,
-} from "aurotrone/plugin-sdk/cli-backend";
+} from "max/plugin-sdk/cli-backend";
 
 type StatusContext = Pick<CliBackendExecuteContextV2, "abortSignal" | "assertCurrent">;
 type StatusTurn = {

@@ -1,14 +1,14 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
 import type {
   DmPolicy,
   GroupPolicy,
-  AurotroneConfig,
+  MaxConfig,
   SignalReactionNotificationMode,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/config-contracts";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { SignalSender } from "../identity.js";
 
 export type SignalIngressLifecycle = Omit<ChannelIngressMonitorLifecycle, "admission">;
@@ -110,7 +110,7 @@ export type SignalEventHandlerDeps = {
   channelRuntime?: PluginRuntime["channel"];
   abortSignal?: AbortSignal;
   runTrackedTask?: (task: () => Promise<void>) => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   baseUrl: string;
   account?: string;
   accountUuid?: string;
@@ -138,7 +138,7 @@ export type SignalEventHandlerDeps = {
     maxBytes: number;
   }) => Promise<{ path: string; contentType?: string } | null>;
   deliverReplies: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     replies: ReplyPayload[];
     target: string;
     baseUrl: string;

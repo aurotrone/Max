@@ -20,12 +20,12 @@ it.each([
   ["channel setup classification", true, false, "channel-setup-failure", undefined],
   ["plugin id requiring quoting", false, false, undefined, "custom plugin"],
 ] as const)("diagnoses %s", (_name, nestedSdk, wrapped, diagnosticCode, pluginId) => {
-  const project = tempDirs.make("aurotrone-sdk-skew-");
+  const project = tempDirs.make("max-sdk-skew-");
   const id = pluginId ?? (nestedSdk ? "third-party-fixture" : "whatsapp");
-  const packageName = nestedSdk ? "@fixture/third-party" : "@aurotrone/whatsapp";
+  const packageName = nestedSdk ? "@fixture/third-party" : "@max/whatsapp";
   const rootDir = path.join(project, "node_modules", packageName);
-  const sdkRoot = path.join(nestedSdk ? rootDir : project, "node_modules", "aurotrone");
-  const seam = `aurotrone/plugin-sdk/${nestedSdk ? "channel-runtime" : "agent-harness-runtime"}`;
+  const sdkRoot = path.join(nestedSdk ? rootDir : project, "node_modules", "max");
+  const seam = `max/plugin-sdk/${nestedSdk ? "channel-runtime" : "agent-harness-runtime"}`;
   writeArtifacts(sdkRoot, {
     "package.json": {
       exports: nestedSdk ? {} : { "./plugin-sdk/agent-harness-runtime": "./runtime.mjs" },
@@ -45,7 +45,7 @@ it.each([
   const record = createOwnershipRecord(id, {
     source,
     rootDir,
-    builtWithAurotroneVersion: "2026.7.1",
+    builtWithMaxVersion: "2026.7.1",
   });
   const registry = createEmptyPluginRegistry();
   recordPluginError({
@@ -62,15 +62,15 @@ it.each([
     sdkCompatibility: {
       seam,
       coreVersion: VERSION,
-      builtWithAurotroneVersion: "2026.7.1",
+      builtWithMaxVersion: "2026.7.1",
       nestedSdk,
     },
   });
   const action = nestedSdk
-    ? "this plugin bundles an incompatible Aurotrone SDK; update it or contact its author"
+    ? "this plugin bundles an incompatible Max SDK; update it or contact its author"
     : pluginId
       ? "update this plugin or contact its author"
-      : "run `aurotrone plugins update whatsapp`";
+      : "run `max plugins update whatsapp`";
   for (const part of [id, seam, VERSION, action]) {
     expect(record.error).toContain(part);
   }

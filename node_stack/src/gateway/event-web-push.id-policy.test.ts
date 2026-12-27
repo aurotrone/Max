@@ -2,22 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { BoundWebPushSubscription } from "../infra/push-web.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createWebPushNotificationDestination } from "./event-web-push.js";
 import { makeSubscription, pairedOperator } from "./event-web-push.recipients.test-support.js";
 import { createNotificationDelivery } from "./notification-delivery.js";
-import { aurotroneIdAttentionIntent } from "./notification-intent.js";
-import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
+import { maxIdAttentionIntent } from "./notification-intent.js";
+import { setDeviceTokenBindingOwner } from "./max-id/device-token-binding.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 
 const mocks = vi.hoisted(() => ({ subscriptions: vi.fn(), paired: vi.fn(), send: vi.fn() }));
 let authorityCompleted = createDeferred();
@@ -77,8 +77,8 @@ beforeEach(() => {
 });
 afterEach(() => {
   setDeviceTokenBindingOwner(undefined);
-  setAurotroneIdTunnelPrincipalLookup(undefined);
-  setAurotroneIdMemberAccountLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
+  setMaxIdMemberAccountLookup(undefined);
 });
 
 describe("Web Push ID canonical profile policy", () => {
@@ -95,14 +95,14 @@ describe("Web Push ID canonical profile policy", () => {
   ] as const)(
     "uses canonical profile roles and current ID membership for completion delivery: %s",
     async (membership) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         const creator = ensureProfileForEmail("push-creator@example.test");
         const recipient = ensureProfileForEmail("push-recipient@example.test");
-        linkAurotroneIdUserProfile(
+        linkMaxIdUserProfile(
           { profileId: recipient.id, accountId: "account", email: null },
           {},
         );
-        setAurotroneIdMemberAccountLookup(
+        setMaxIdMemberAccountLookup(
           (accountId) =>
             accountId === "account" &&
             membership !== "removed" &&
@@ -121,9 +121,9 @@ describe("Web Push ID canonical profile policy", () => {
                   ? null
                   : "member",
         );
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           gateway: {
-            aurotroneId: { enabled: membership !== "off" },
+            maxId: { enabled: membership !== "off" },
             roles: {
               ...(membership === "definitions only"
                 ? {}
@@ -171,7 +171,7 @@ describe("Web Push ID canonical profile policy", () => {
           forget: async () => {},
           reportMismatch: () => {},
         });
-        const principal: AurotroneIdTunnelPrincipal =
+        const principal: MaxIdTunnelPrincipal =
           membership === "owner"
             ? { kind: "owner", peerKey }
             : {
@@ -180,7 +180,7 @@ describe("Web Push ID canonical profile policy", () => {
                 accountId: "account",
                 role: "admin",
               };
-        setAurotroneIdTunnelPrincipalLookup(
+        setMaxIdTunnelPrincipalLookup(
           membership === "off"
             ? undefined
             : () => (membership === "removed" ? undefined : principal),
@@ -211,15 +211,15 @@ describe("Web Push ID canonical profile policy", () => {
   );
 });
 
-describe("Web Push Aurotrone ID owner alerts", () => {
+describe("Web Push Max ID owner alerts", () => {
   it.each([
     ["keys_missing", "Remote access is off: a key file is missing."],
     ["key_mismatch", "Remote access is off: a key file doesn't match."],
     ["binding_superseded", "Newer keys are in use for this auro."],
   ] as const)("sends %s recovery copy only to owner devices", async (reason, cause) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const owner = ensureProfileForEmail("push-owner@example.test");
-      const cfg: AurotroneConfig = { gateway: { aurotroneId: { enabled: true } } };
+      const cfg: MaxConfig = { gateway: { maxId: { enabled: true } } };
       setRuntimeConfigSnapshot(cfg);
       const preferences = { enabled: true, label: "", agentIds: ["research"] };
       const ownerBrowser = makeSubscription("owner-browser", owner.id, preferences);
@@ -241,14 +241,14 @@ describe("Web Push Aurotrone ID owner alerts", () => {
         forget: async () => {},
         reportMismatch: () => {},
       });
-      setAurotroneIdTunnelPrincipalLookup((peerKey) =>
+      setMaxIdTunnelPrincipalLookup((peerKey) =>
         peerKey === peers["member-browser"]
           ? { kind: "member", peerKey, accountId: "member", role: "admin" }
           : { kind: "owner", peerKey },
       );
 
       createNotificationDelivery([createWebPushNotificationDestination(() => cfg)]).deliver(
-        aurotroneIdAttentionIntent({
+        maxIdAttentionIntent({
           item: { kind: "keys", id: `keys:auro:${reason}`, reason },
           ownerProfileId: owner.id,
           isOwnerCurrent: () => true,
@@ -262,9 +262,9 @@ describe("Web Push Aurotrone ID owner alerts", () => {
         expect.objectContaining({
           subscriptions: [ownerBrowser],
           payload: expect.objectContaining({
-            title: "Aurotrone ID remote access needs attention",
-            body: "Aurotrone ID needs your attention.",
-            url: "?aurotroneId=move-keys",
+            title: "Max ID remote access needs attention",
+            body: "Max ID needs your attention.",
+            url: "?maxId=move-keys",
           }),
         }),
       );
@@ -272,9 +272,9 @@ describe("Web Push Aurotrone ID owner alerts", () => {
         expect.objectContaining({
           subscriptions: detailedBrowsers,
           payload: expect.objectContaining({
-            title: "Aurotrone ID",
-            body: `${cause} On the computer running Aurotrone, open the Control UI and choose “Move to new keys” from the account menu.`,
-            url: "?aurotroneId=move-keys",
+            title: "Max ID",
+            body: `${cause} On the computer running Max, open the Control UI and choose “Move to new keys” from the account menu.`,
+            url: "?maxId=move-keys",
           }),
         }),
       );
@@ -282,7 +282,7 @@ describe("Web Push Aurotrone ID owner alerts", () => {
       const delivery = createNotificationDelivery([
         createWebPushNotificationDestination(() => cfg),
       ]);
-      const notice = aurotroneIdAttentionIntent({
+      const notice = maxIdAttentionIntent({
         item: { kind: "kit-used", id: "auro:operation" },
         ownerProfileId: owner.id,
         isOwnerCurrent: () => true,

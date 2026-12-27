@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { MessagePort, threadId } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createSqliteWorkerBackend,
   type AdmissionOperations,

@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_CLAUDE_COMPACTION === "1";
-const CLAUDE_BIN = process.env.AUROTRONE_LIVE_CLAUDE_BIN?.trim() || "claude";
-const CLAUDE_MODEL = process.env.AUROTRONE_LIVE_CLAUDE_MODEL?.trim() || "claude-haiku-4-5-20251001";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_CLAUDE_COMPACTION === "1";
+const CLAUDE_BIN = process.env.MAX_LIVE_CLAUDE_BIN?.trim() || "claude";
+const CLAUDE_MODEL = process.env.MAX_LIVE_CLAUDE_MODEL?.trim() || "claude-haiku-4-5-20251001";
 
 type ClaudeRun = { stdout: string; stderr: string; code: number | null };
 
@@ -65,7 +65,7 @@ describe.skipIf(!LIVE)("claude cli native compaction records", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("maps a real compaction to lifecycle start and end events", async () => {
-    const cwd = tempDirs.make("aurotrone-claude-compaction-live-");
+    const cwd = tempDirs.make("max-claude-compaction-live-");
     const seed = await runClaude(["Reply with exactly: ok"], cwd);
     expect(seed.code, `seed run failed: ${seed.stderr}`).toBe(0);
     const sessionId = readSessionId(seed.stdout);

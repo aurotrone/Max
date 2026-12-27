@@ -3,9 +3,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { valid as validSemver } from "semver";
 import { BUNDLED_RUNTIME_SIDECAR_PATHS } from "../plugins/runtime-sidecar-paths.js";
 import { pathExists } from "../utils.js";
@@ -62,10 +62,10 @@ export type ResolvedGlobalInstallTarget = ResolvedGlobalInstallCommand & {
   };
 };
 
-const PRIMARY_PACKAGE_NAME = "aurotrone";
+const PRIMARY_PACKAGE_NAME = "max";
 const NPM_GLOBAL_INSTALL_QUIET_FLAGS = ["--no-fund", "--no-audit", "--loglevel=error"] as const;
-const PNPM_AUROTRONE_BUILD_ALLOWLIST_FLAG = `--allow-build=${PRIMARY_PACKAGE_NAME}`;
-const BUN_AUROTRONE_TRUST_FLAG = "--trust";
+const PNPM_MAX_BUILD_ALLOWLIST_FLAG = `--allow-build=${PRIMARY_PACKAGE_NAME}`;
+const BUN_MAX_TRUST_FLAG = "--trust";
 const FIRST_PACKAGED_DIST_INVENTORY_VERSION = { major: 2026, minor: 4, patch: 15 };
 
 type NpmLifecyclePolicy = "unflagged" | "allow-scripts-advisory" | "allow-scripts";
@@ -380,7 +380,7 @@ async function collectCriticalInstalledPackageDistPaths(packageRoot: string): Pr
       }
       if (
         (await pathExists(path.join(packageRoot, pluginRoot, "package.json"))) ||
-        (await pathExists(path.join(packageRoot, pluginRoot, "aurotrone.plugin.json")))
+        (await pathExists(path.join(packageRoot, pluginRoot, "max.plugin.json")))
       ) {
         expectedFiles.add(relativePath);
       }
@@ -440,8 +440,8 @@ export function resolveGlobalInstallSpec(params: {
   env?: NodeJS.ProcessEnv;
 }): string {
   const override =
-    params.env?.AUROTRONE_UPDATE_PACKAGE_SPEC?.trim() ||
-    process.env.AUROTRONE_UPDATE_PACKAGE_SPEC?.trim();
+    params.env?.MAX_UPDATE_PACKAGE_SPEC?.trim() ||
+    process.env.MAX_UPDATE_PACKAGE_SPEC?.trim();
   if (override) {
     return override;
   }
@@ -1062,7 +1062,7 @@ export function globalInstallArgs(
       resolved.command,
       "add",
       "-g",
-      resolved.manager === "pnpm" ? PNPM_AUROTRONE_BUILD_ALLOWLIST_FLAG : BUN_AUROTRONE_TRUST_FLAG,
+      resolved.manager === "pnpm" ? PNPM_MAX_BUILD_ALLOWLIST_FLAG : BUN_MAX_TRUST_FLAG,
       resolved.manager === "pnpm" ? spec : resolveBunGlobalInstallSpec(spec),
     ];
   }

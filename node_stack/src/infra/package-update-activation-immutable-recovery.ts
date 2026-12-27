@@ -5,7 +5,7 @@ import path from "node:path";
 import { formatCliCommand } from "../cli/command-format.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { requireDirectorySync, syncDirectorySync } from "./directory-durability.js";
-import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
+import { resolveMaxPackageRoot } from "./max-root.js";
 import {
   ImmutableRecoveryRuntimeReferenceSchema,
   type ImmutableRecoveryRuntimeReference,
@@ -37,7 +37,7 @@ export function readImmutableInstallRecordForRecovery(root: string) {
   const stat = fsSync.lstatSync(root, { throwIfNoEntry: false });
   if (process.platform === "win32" || !stat?.isDirectory() || stat.uid !== 0) {
     throw new Error(
-      `${root} is not an immutable installation (a root-owned release directory), so \`aurotrone update recover\` does not apply. Run \`${formatCliCommand("aurotrone update status")}\` for the next step.`,
+      `${root} is not an immutable installation (a root-owned release directory), so \`max update recover\` does not apply. Run \`${formatCliCommand("max update status")}\` for the next step.`,
     );
   }
   const { control, journal, assertIdentity, assertFileSafe, validate, read } =
@@ -75,7 +75,7 @@ function helperIdentity(file: string): string {
 function helperSource(runtime: string, copy: string, root: string): string {
   return `import fs from "node:fs";
 const runtime = ${JSON.stringify(runtime)};
-const entry = ${JSON.stringify(path.join(copy, "aurotrone.mjs"))};
+const entry = ${JSON.stringify(path.join(copy, "max.mjs"))};
 const root = ${JSON.stringify(root)};
 try {
   if (fs.realpathSync(process.execPath) !== runtime || typeof process.execve !== "function") {
@@ -140,7 +140,7 @@ export async function prepareImmutableRecoveryRuntime(params: {
       "Prepare immutable recovery only for enabled adoption without a pending operation.",
     );
   }
-  const source = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+  const source = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
   assertCurrent();
   const generation = [descriptor.current, record.prepared].find((entry) => entry?.path === source);
   if (!source || !generation) {

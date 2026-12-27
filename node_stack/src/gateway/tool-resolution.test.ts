@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -26,7 +26,7 @@ import * as gatewayTools from "../agents/tools/gateway.js";
 import * as inProcessGateway from "../agents/tools/in-process-gateway.js";
 import * as spawnTools from "../agents/tools/sessions-spawn-tool.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   claimAgentRunApprovalAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -40,7 +40,7 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import type { AurotronePluginNodeHostCommand } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommand } from "../plugins/types.node-host.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   createChannelTestPluginBase,
@@ -151,7 +151,7 @@ it("retains a computer execution across MCP catalog rebuilds and releases it wit
   const closed = contexts.map(() => createDeferredCore());
   const opens: string[] = [];
   const closes: string[] = [];
-  const commands = new Map<string, AurotronePluginNodeHostCommand>();
+  const commands = new Map<string, MaxPluginNodeHostCommand>();
   const restrictedActions = [
     "browser_set_input_files",
     "browser_download",
@@ -418,7 +418,7 @@ it.each([
       },
       context: {
         sessionKey: "agent:main:cron:listing-surface",
-        workspaceDir: path.join(os.tmpdir(), "aurotrone-listing-surface"),
+        workspaceDir: path.join(os.tmpdir(), "max-listing-surface"),
         senderIsOwner: true,
         toolsAllow: [...toolsAllow],
       },
@@ -437,7 +437,7 @@ it("keeps managed shell tools subject to explicit denies", async () => {
   const cfg = {
     plugins: { enabled: false },
     tools: { profile: "coding", deny: ["exec", "process"] },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const context = { sessionKey: "agent:main:managed-shell", workspaceDir: os.tmpdir() };
   const projected = await resolveMcpLoopbackScopedTools({
     cfg,
@@ -469,12 +469,12 @@ it("applies sandbox tool denies to sandboxed loopback turns", async () => {
 });
 
 it("keeps mediated filesystem tools on the prepared sandbox bridge", async () => {
-  const host = tempDirs.make("aurotrone-mediated-host-");
-  const root = tempDirs.make("aurotrone-mediated-sandbox-");
+  const host = tempDirs.make("max-mediated-host-");
+  const root = tempDirs.make("max-mediated-sandbox-");
   const outside = path.join(host, "outside.txt");
   await fs.writeFile(outside, "host-only-secret");
   await fs.writeFile(path.join(root, "inside.txt"), "sandbox-content");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { enabled: false },
     agents: { defaults: { sandbox: { mode: "all" } } },
     tools: { profile: "coding" },
@@ -509,8 +509,8 @@ it("keeps mediated filesystem tools on the prepared sandbox bridge", async () =>
 });
 
 it("bounds an owner's loopback file tools to the session root of a mode-set session", async () => {
-  const root = tempDirs.make("aurotrone-mode-root-");
-  const outside = path.join(tempDirs.make("aurotrone-mode-out-"), "x.txt");
+  const root = tempDirs.make("max-mode-root-");
+  const outside = path.join(tempDirs.make("max-mode-out-"), "x.txt");
   await fs.writeFile(outside, "outside\n");
   const context = { sessionKey: "agent:main:mode-owner", workspaceDir: root, senderIsOwner: true };
   const readOutside = async (sessionPermissionPolicy?: { mode: "read-only"; root: string }) => {
@@ -538,7 +538,7 @@ registerGatewayToolFinalEffectTests();
 it.runIf(process.platform !== "win32").each(["loopback", "harness"])(
   "recovers a native session's exec output through its rebuilt %s read tool",
   async (surface) => {
-    const root = tempDirs.make("aurotrone-loopback-output-");
+    const root = tempDirs.make("max-loopback-output-");
     const sessionId = randomUUID();
     const context = {
       sessionKey: "agent:main:" + sessionId,
@@ -546,7 +546,7 @@ it.runIf(process.platform !== "win32").each(["loopback", "harness"])(
       workspaceDir: root,
       senderIsOwner: true,
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: false },
       tools: {
         fs: { workspaceOnly: true },
@@ -613,7 +613,7 @@ it.runIf(process.platform !== "win32").each(["loopback", "harness"])(
 it.runIf(process.platform !== "win32")(
   "recovers a native session's web_fetch output through its loopback read tool",
   async () => {
-    const root = tempDirs.make("aurotrone-loopback-fetch-");
+    const root = tempDirs.make("max-loopback-fetch-");
     const sessionId = randomUUID();
     onTestFinished(() => removeSpillFiles({ agentId: "main", sessionId }));
     guardedFetch.mockImplementation(async () => ({

@@ -1,7 +1,7 @@
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { sessionCatalogAdoptedSourceKey } from "aurotrone/plugin-sdk/session-catalog";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { sessionCatalogAdoptedSourceKey } from "max/plugin-sdk/session-catalog";
 import {
   sessionBindingIdentity,
   type CodexAppServerBindingStore,
@@ -15,7 +15,7 @@ import type { CodexSessionCatalogControl } from "./session-catalog-types.js";
 async function assertNoPendingSupervisionBranch(params: {
   agentId: string;
   bindingStore: CodexAppServerBindingStore;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: PluginRuntime;
   threadId: string;
   sourceHomeId?: string;
@@ -40,7 +40,7 @@ async function assertNoPendingSupervisionBranch(params: {
   for (const adopted of adoptedEntries.flat()) {
     if (adopted.entry.initializationPending === true) {
       throw new CatalogParamsError(
-        "Codex session cannot be archived while its Aurotrone branch is initializing",
+        "Codex session cannot be archived while its Max branch is initializing",
       );
     }
     const sessionId = adopted.entry.sessionId?.trim();
@@ -60,7 +60,7 @@ async function assertNoPendingSupervisionBranch(params: {
       binding.pendingSupervisionBranch?.sourceThreadId === params.threadId
     ) {
       throw new CatalogParamsError(
-        "Codex session cannot be archived until its Aurotrone branch starts",
+        "Codex session cannot be archived until its Max branch starts",
       );
     }
   }
@@ -69,7 +69,7 @@ async function assertNoPendingSupervisionBranch(params: {
 export async function archiveLocalCodexSession(params: {
   agentId: string;
   bindingStore: CodexAppServerBindingStore;
-  config: AurotroneConfig;
+  config: MaxConfig;
   control: CodexSessionCatalogControl;
   runtime: PluginRuntime;
   threadId: string;
@@ -91,7 +91,7 @@ export async function archiveLocalCodexSession(params: {
           requireIdleThread(thread, "archive");
           if (await params.bindingStore.hasOtherThreadOwner(params.threadId)) {
             throw new CatalogParamsError(
-              "Codex session cannot be archived while it is attached to an Aurotrone session",
+              "Codex session cannot be archived while it is attached to an Max session",
             );
           }
           await assertCodexArchiveDescendantsUnowned({

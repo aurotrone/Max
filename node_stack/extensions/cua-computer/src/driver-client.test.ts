@@ -4,7 +4,7 @@ import { cuaToolResult } from "./cua-driver-contract.test-fixtures.js";
 
 const mocks = vi.hoisted(() => {
   const state = async () => ({
-    session: "aurotrone-test",
+    session: "max-test",
     captureScope: "desktop",
     effectiveScope: "desktop",
     desktopCaptureAuthorized: true,
@@ -134,7 +134,7 @@ describe("CUA Driver direct session", () => {
       "createTrustedSession",
       expect.anything(),
       expect.objectContaining({
-        publicSession: expect.stringMatching(/^aurotrone-/),
+        publicSession: expect.stringMatching(/^max-/),
         mode: "unrestricted",
         ttlSeconds: authorization.maxSessionTtlSeconds,
         idleTtlSeconds: authorization.maxIdleTtlSeconds,

@@ -14,7 +14,7 @@ const directories = useAutoCleanupTempDirTracker(afterAll);
 let runtimeUrl: string;
 
 beforeAll(async () => {
-  const runtime = directories.make("aurotrone-retained-owner-");
+  const runtime = directories.make("max-retained-owner-");
   const schemas = createStateSchemaInlinePlugin();
   for (const [source, output] of [
     ["update-retained-runtime.ts", "retained-runtime.mjs"],
@@ -27,7 +27,7 @@ beforeAll(async () => {
       platform: "node",
       format: "esm",
       target: "node22",
-      external: ["@aurotrone/fs-safe", "@aurotrone/fs-safe/*", "@resvg/resvg-js"],
+      external: ["@max/fs-safe", "@max/fs-safe/*", "@resvg/resvg-js"],
       plugins: [
         {
           name: schemas.name,
@@ -45,19 +45,19 @@ beforeAll(async () => {
       logLevel: "silent",
     });
   }
-  const manifest = fileURLToPath(import.meta.resolve("@aurotrone/fs-safe/package.json"));
+  const manifest = fileURLToPath(import.meta.resolve("@max/fs-safe/package.json"));
   const require = createRequire(manifest);
   const copy = (source: string, name: string) =>
     fs.cp(path.dirname(source), path.join(runtime, "node_modules", name), {
       recursive: true,
       dereference: true,
     });
-  await copy(manifest, "@aurotrone/fs-safe");
+  await copy(manifest, "@max/fs-safe");
   const metadata = JSON.parse(await fs.readFile(manifest, "utf8")) as {
     optionalDependencies: Record<string, string>;
   };
   for (const name of Object.keys(metadata.optionalDependencies)) {
-    if (!name.startsWith("@aurotrone/fs-safe-")) {
+    if (!name.startsWith("@max/fs-safe-")) {
       continue;
     }
     let native: string;
@@ -78,10 +78,10 @@ for (const runtime of ["node", "bun", "node-alias", "node-short-path"] as const)
   )(
     `keeps ${runtime} late imports on the old generation through replacement and CLI teardown`,
     async () => {
-      const base = directories.make("aurotrone-retained-imports-");
+      const base = directories.make("max-retained-imports-");
       const root = path.join(base, "install");
       const files = {
-        "package.json": '{"name":"aurotrone","type":"module"}',
+        "package.json": '{"name":"max","type":"module"}',
         "node_modules/fixture/package.json": '{"type":"module","exports":"./index.js"}',
         "node_modules/fixture/index.js": 'export default "old dependency";',
         "node_modules/fixture-cjs/package.json": '{"type":"commonjs","exports":"./index.cjs"}',
@@ -193,10 +193,10 @@ for (const runtime of ["node", "bun", "node-alias", "node-short-path"] as const)
           SystemRoot: process.env.SystemRoot,
           HOME: base,
           TMPDIR: base,
-          AUROTRONE_STATE_DIR: path.join(base, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(base, "state/aurotrone.json"),
+          MAX_STATE_DIR: path.join(base, "state"),
+          MAX_CONFIG_PATH: path.join(base, "state/max.json"),
           XDG_CACHE_HOME: path.join(base, "cache"),
-          AUROTRONE_LOG_LEVEL: "silent",
+          MAX_LOG_LEVEL: "silent",
         },
       };
       const result =

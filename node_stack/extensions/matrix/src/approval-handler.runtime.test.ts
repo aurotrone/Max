@@ -1,4 +1,4 @@
-import type { ResolvedApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ResolvedApprovalView } from "max/plugin-sdk/approval-handler-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import {
@@ -144,7 +144,7 @@ describe("matrixApprovalNativeRuntime", () => {
     expect(String(text)).toContain("deploy");
     const extraContent = (options as { extraContent?: Record<string, unknown> } | undefined)
       ?.extraContent;
-    expect(extraContent?.["com.aurotrone.approval"]).toEqual({
+    expect(extraContent?.["com.max.approval"]).toEqual({
       version: 1,
       type: "approval.request",
       state: "pending",
@@ -264,14 +264,14 @@ describe("matrixApprovalNativeRuntime", () => {
         approvalKind: "system-agent",
         approvalId: "system-agent:change-1",
         phase: "resolved",
-        title: "Aurotrone change",
+        title: "Max change",
         metadata: [],
         commandText: "restart the Gateway",
         operationSummary: "restart the Gateway",
         decision: "deny",
         applicationStatus: "not-applied",
       },
-      payload: "Aurotrone change: Denied\n\nChange\n```\nrestart the Gateway\n```",
+      payload: "Max change: Denied\n\nChange\n```\nrestart the Gateway\n```",
     },
     {
       name: "uses a longer fence for triple backticks",

@@ -3,15 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { isAgentToolExecutionAvailable } from "../../../agents/agent-tool-availability.js";
-import { createAurotroneCodingToolsInternalAsync } from "../../../agents/agent-tools.js";
+import { createMaxCodingToolsInternalAsync } from "../../../agents/agent-tools.js";
 import { resolveRuntimeChannelPromptContext } from "../../../agents/runtime-capabilities.js";
 import { buildAgentSystemPrompt } from "../../../agents/system-prompt.js";
 import {
   createBaseOnlyToolConstructionPlan,
-  createAurotroneOnlyToolConstructionPlan,
+  createMaxOnlyToolConstructionPlan,
 } from "../../../agents/test-helpers/tool-construction-plan.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isPrereleaseSemverVersion } from "../../../infra/npm-registry-spec.js";
 import {
   resetPluginRuntimeStateForTest,
@@ -43,10 +43,10 @@ afterEach(() => {
 });
 
 for (const [channelId, npmSpec, alias] of [
-  ["msteams", "@aurotrone/msteams", "teams"],
-  ["wecom", "@wecom/wecom-aurotrone-plugin@2026.7.2", "wework"],
-  ["yuanbao", "aurotrone-plugin-yuanbao@2.18.2", "yb"],
-  ["aurotrone-zaloaurobot", "@zalo-platforms/aurotrone-zaloaurobot@0.1.4", "zaloaurobot"],
+  ["msteams", "@max/msteams", "teams"],
+  ["wecom", "@wecom/wecom-max-plugin@2026.7.2", "wework"],
+  ["yuanbao", "max-plugin-yuanbao@2.18.2", "yb"],
+  ["max-zaloaurobot", "@zalo-platforms/max-zaloaurobot@0.1.4", "zaloaurobot"],
 ] as const) {
   describeChannelCatalogEntryContract({ channelId, npmSpec, alias });
 }
@@ -56,9 +56,9 @@ const whatsappPackageJson = JSON.parse(
 ) as {
   name?: string;
   version?: string;
-  aurotrone?: { install?: { npmSpec?: string } };
+  max?: { install?: { npmSpec?: string } };
 };
-const whatsappNpmSpec = whatsappPackageJson.aurotrone?.install?.npmSpec ?? whatsappPackageJson.name;
+const whatsappNpmSpec = whatsappPackageJson.max?.install?.npmSpec ?? whatsappPackageJson.name;
 const whatsappVersion = whatsappPackageJson.version;
 if (!whatsappNpmSpec || !whatsappVersion) {
   throw new Error("missing package metadata for whatsapp");
@@ -66,8 +66,8 @@ if (!whatsappNpmSpec || !whatsappVersion) {
 const whatsappCatalog = {
   pluginId: "whatsapp",
   channelId: "whatsapp",
-  packageName: "@aurotrone/whatsapp",
-  npmSpec: "@aurotrone/whatsapp",
+  packageName: "@max/whatsapp",
+  npmSpec: "@max/whatsapp",
   meta: {
     id: "whatsapp",
     label: "WhatsApp",
@@ -87,7 +87,7 @@ describeOfficialFallbackChannelCatalogContract({
   externalLabel: "WhatsApp Fork",
 });
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { entries: { main: {} } },
   plugins: { enabled: false },
   tools: { allow: ["ask_user"] },
@@ -109,12 +109,12 @@ it.each([
   async ({ messageChannel, available, deny }) => {
     setRuntimeConfigSnapshot(config);
     await registerChannels("discord imessage mattermost signal slack telegram whatsapp");
-    const tools = await createAurotroneCodingToolsInternalAsync({
+    const tools = await createMaxCodingToolsInternalAsync({
       config: deny ? { ...config, tools: { allow: ["ask_user"], deny: ["ask_user"] } } : config,
       sessionKey: "agent:main:run",
       messageChannel,
       messageProvider: "discord",
-      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+      toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
     });
     const askUser = tools.find((tool) => tool.name === "ask_user");
     expect(askUser !== undefined).toBe(!deny);
@@ -287,7 +287,7 @@ it.each([
 ] as const)(
   "limits Feishu coding tools for account %s in %s to %j",
   async (accountId, groupId, expectedTools, overrides) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config,
       tools: { allow: ["read", "write", "edit"] },
       channels: {
@@ -317,7 +317,7 @@ it.each([
     assert(feishu);
     const validation = feishu.plugin.configSchema?.runtime?.safeParse(cfg.channels?.feishu);
     expect(validation).toMatchObject({ success: true });
-    const tools = await createAurotroneCodingToolsInternalAsync({
+    const tools = await createMaxCodingToolsInternalAsync({
       config: cfg,
       sessionKey: `agent:main:feishu:group:${groupId}`,
       messageProvider: "feishu",

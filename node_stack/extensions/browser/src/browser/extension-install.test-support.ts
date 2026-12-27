@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach } from "vitest";
 import { generateChromeExtensionIdForPath } from "./extension-install-layout.js";
 
@@ -48,9 +48,9 @@ export function useNativeHostLaunchFixture() {
 export function useExtensionInstallFixture() {
   const tempRoots = useAutoCleanupTempDirTracker(afterEach);
   async function fixture(platform: NodeJS.Platform = "linux") {
-    const root = tempRoots.make("aurotrone-extension-install-");
+    const root = tempRoots.make("max-extension-install-");
     const homeDir = path.join(root, "home");
-    const stateDir = path.join(homeDir, ".aurotrone");
+    const stateDir = path.join(homeDir, ".max");
     const bundledDir = path.join(root, "package", "extensions", "browser", "chrome-extension");
     const pluginRoot = path.dirname(bundledDir);
     const nativeHostPath = path.join(root, "package", "native-host-entry.js");

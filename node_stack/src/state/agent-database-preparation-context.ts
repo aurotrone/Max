@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { AsyncContext } from "../shared/async-context.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -112,7 +112,7 @@ export function waitForAgentDatabaseWriteAdmission(
 export function waitForAgentInputAdmission(
   agentId: string,
   options: (
-    | { cfg: AurotroneConfig; storePath?: string }
+    | { cfg: MaxConfig; storePath?: string }
     | { cfg?: undefined; storePath: string }
   ) & {
     sessionKey?: string;

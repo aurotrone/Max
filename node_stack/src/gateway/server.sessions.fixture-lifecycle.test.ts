@@ -68,13 +68,13 @@ test("observes retained Gateway owners through fixture teardown", async () => {
   const { dir } = await fixtureApi.createSessionStoreDir();
   const { ws } = await harness.openClient();
   const home = process.env.HOME;
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!home || !stateDir) throw new Error("expected isolated Gateway fixture selectors");
   // A changed synthetic selector makes the harness's earlier token snapshot observable.
-  process.env.AUROTRONE_GATEWAY_TOKEN = "synthetic-retained-gateway-token";
+  process.env.MAX_GATEWAY_TOKEN = "synthetic-retained-gateway-token";
   const selectors = new Map([
-    "HOME", "USERPROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_AGENT_DIR", "AUROTRONE_GATEWAY_TOKEN",
+    "HOME", "USERPROFILE", "MAX_STATE_DIR", "MAX_CONFIG_PATH",
+    "MAX_AGENT_DIR", "MAX_GATEWAY_TOKEN",
   ].map(key => [key, process.env[key]]));
   const markers = { home: path.join(home, "owned.txt"), state: path.join(stateDir, "owned.txt"),
     sessions: path.join(dir, "owned.txt") };

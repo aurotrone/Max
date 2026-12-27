@@ -245,7 +245,7 @@ it("shows account provenance and removes drag handles for config-locked priority
       "Shared account",
       "Priority is managed by provider configuration",
     ],
-    ["Saved in Aurotrone"],
+    ["Saved in Max"],
   );
   expect(
     [...document.querySelectorAll("button")].map((button) => button.textContent),

@@ -24,21 +24,21 @@ test("requires an exact published baseline and unambiguous absolute paths", () =
     "--candidate",
     "/candidate.tgz",
     "--baseline",
-    "/prefix/bin/aurotrone",
+    "/prefix/bin/max",
     "--baseline-spec",
-    "aurotrone@2026.9.6",
+    "max@2026.9.6",
     "--output",
     "/public",
   ];
   assert.equal(parseUpgradeArguments(args).version, "2026.9.6");
   for (const spec of [
-    "aurotrone@latest",
-    "aurotrone@beta",
+    "max@latest",
+    "max@beta",
     "other@2026.9.6",
     "file:/candidate.tgz",
   ]) {
     assert.throws(() =>
-      parseUpgradeArguments(args.map((value) => (value === "aurotrone@2026.9.6" ? spec : value))),
+      parseUpgradeArguments(args.map((value) => (value === "max@2026.9.6" ? spec : value))),
     );
   }
   assert.throws(() => parseUpgradeArguments([...args, "--candidate", "/other.tgz"]));
@@ -51,7 +51,7 @@ test("reads the actual packaged Telegram owners without executing or extracting 
   const root = temporary.make("telegram-upgrade-contract-");
   const tarball = path.join(root, "candidate.tgz");
   const files = {
-    "package.json": JSON.stringify({ name: "aurotrone", version: buildInfo.version }),
+    "package.json": JSON.stringify({ name: "max", version: buildInfo.version }),
     "dist/build-info.json": JSON.stringify(buildInfo),
     "dist/entry.js": "throw new Error('package code must never execute');",
     "dist/plugin-sdk/logging-core.js": "export const redactSensitiveText = value => value;",

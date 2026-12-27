@@ -4,7 +4,7 @@ import type {
   SelectListTheme,
   SettingsListTheme,
 } from "@earendil-works/pi-tui";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import chalk from "chalk";
 import type { SearchableSelectListTheme } from "../components/searchable-select-list.js";
 
@@ -39,7 +39,7 @@ function contrastRatio(background: number, foregroundHex: string): number {
 }
 
 function isLightBackground(): boolean {
-  const explicit = normalizeOptionalLowercaseString(process.env.AUROTRONE_THEME);
+  const explicit = normalizeOptionalLowercaseString(process.env.MAX_THEME);
   if (explicit === "light") {
     return true;
   }

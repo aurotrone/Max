@@ -1,16 +1,16 @@
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
 import {
   resolveChannelGroups,
   resolveScopeRequireMention,
-} from "aurotrone/plugin-sdk/channel-policy";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-policy";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeIMessageGuid } from "../message-guid.js";
 import { isKnownFromMeIMessageTarget } from "../monitor-reply-cache.js";
 import type { IMessagePayload } from "./types.js";
 
 export async function resolveIMessageInboundMentionPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   groupId?: string;
   isGroup: boolean;

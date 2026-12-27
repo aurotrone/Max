@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test, vi } from "vitest";
 import { writeConfigFile } from "../config/config.js";
 import * as gatewayCrash from "../infra/gateway-crash.js";
@@ -23,7 +23,7 @@ installGatewayTestHooks({
   scope: "suite",
   setup: async () => {
     const workspace = path.join(
-      expectDefined(process.env.AUROTRONE_STATE_DIR, "gateway fixture state directory"),
+      expectDefined(process.env.MAX_STATE_DIR, "gateway fixture state directory"),
       "workspace",
     );
     await writeConfigFile({ agents: { defaults: { workspace } } });
@@ -41,7 +41,7 @@ test("binds the direct local startup observation to the WebSocket hello boot ID"
   const { ws, hello } = await harness.openClient();
   try {
     const url = `http://127.0.0.1:${harness.port}/startupz`;
-    const headers = { "x-aurotrone-startup-boot-id": "1" };
+    const headers = { "x-max-startup-boot-id": "1" };
     const response = await readHttp(url, { headers, signal });
     expect(response.status).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");

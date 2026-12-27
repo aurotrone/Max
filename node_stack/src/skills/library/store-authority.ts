@@ -1,6 +1,6 @@
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
-import type { AurotroneStateDatabaseReadAdmission } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { registerAurotroneStatePathCacheInvalidation } from "../../state/aurotrone-state-db-cache.js";
+import type { MaxStateDatabaseReadAdmission } from "../../state/max-state-db-async-lifecycle.js";
+import { registerMaxStatePathCacheInvalidation } from "../../state/max-state-db-cache.js";
 import { readUserProfileVersion } from "../../state/user-profile-events.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import type { SkillLibraryReadOutput } from "./read.contract.js";
@@ -18,11 +18,11 @@ type Store = {
   reads: Map<string, CachedRead>;
 };
 const stores = resolveGlobalMap<string, Store>(
-  Symbol.for("aurotrone.skillLibraryAuthority"),
+  Symbol.for("max.skillLibraryAuthority"),
   "close-and-restart",
 );
-registerAurotroneStatePathCacheInvalidation(stores);
-function owner(admission: AurotroneStateDatabaseReadAdmission) {
+registerMaxStatePathCacheInvalidation(stores);
+function owner(admission: MaxStateDatabaseReadAdmission) {
   admission.assertCurrent();
   let store = stores.get(admission.coordinationKey);
   if (!store) {
@@ -32,11 +32,11 @@ function owner(admission: AurotroneStateDatabaseReadAdmission) {
   return store;
 }
 
-export function getSkillLibraryCatalogRevision(admission: AurotroneStateDatabaseReadAdmission) {
+export function getSkillLibraryCatalogRevision(admission: MaxStateDatabaseReadAdmission) {
   return owner(admission).revision;
 }
 
-export function captureSkillLibraryAuthorityRead(admission: AurotroneStateDatabaseReadAdmission) {
+export function captureSkillLibraryAuthorityRead(admission: MaxStateDatabaseReadAdmission) {
   const store = owner(admission);
   const revision = store.revision;
   const profileVersion = readUserProfileVersion();
@@ -85,7 +85,7 @@ export function captureSkillLibraryAuthorityRead(admission: AurotroneStateDataba
   };
 }
 
-export function fenceSkillLibraryMutationAuthority(admission: AurotroneStateDatabaseReadAdmission) {
+export function fenceSkillLibraryMutationAuthority(admission: MaxStateDatabaseReadAdmission) {
   const store = owner(admission);
   store.pending += 1;
   let settled = false;

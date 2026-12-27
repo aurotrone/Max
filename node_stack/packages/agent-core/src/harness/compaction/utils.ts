@@ -2,9 +2,9 @@ import {
   hasRuntimeContextMarker,
   type AssistantMessage,
   type Message,
-} from "@aurotrone/llm-core/types";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/llm-core/types";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { sliceUtf16Safe, truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { AgentMessage } from "../../types.js";
 
 const ENTRY_SEPARATOR = "\n\n";
@@ -133,7 +133,7 @@ function formatPersistedSenderSuffix(message: PersistedSenderCarrier): string {
   if (message.role !== "user") {
     return "";
   }
-  const metadata = asRecord(Reflect.get(message, "__aurotrone"));
+  const metadata = asRecord(Reflect.get(message, "__max"));
   if (!metadata) {
     return "";
   }
@@ -162,7 +162,7 @@ export function compactionUserRole(message: PersistedSenderCarrier): string {
   if (Reflect.get(message, "operatorMessage") !== undefined) {
     return "Operator input";
   }
-  const metadata = asRecord(Reflect.get(message, "__aurotrone"));
+  const metadata = asRecord(Reflect.get(message, "__max"));
   if (metadata?.beforeAgentRunBlocked !== undefined) {
     return "Internal system input";
   }

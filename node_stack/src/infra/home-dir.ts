@@ -4,14 +4,14 @@ import {
   normalizeHomeDirValue,
   resolveEffectiveHomeDir,
   resolveOsHomeDir,
-} from "@aurotrone/normalization-core/home-dir";
+} from "@max/normalization-core/home-dir";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { tryProcessCwd } from "./safe-cwd.js";
 
 export { resolveEffectiveHomeDir, resolveOsHomeDir };
 
 function getUserPathBaseDirectory() {
-  return resolveGlobalSingleton(Symbol.for("aurotrone.userPathBaseDirectory"), () => {
+  return resolveGlobalSingleton(Symbol.for("max.userPathBaseDirectory"), () => {
     const { AsyncLocalStorage } = process.getBuiltinModule("async_hooks");
     return new AsyncLocalStorage<string>();
   });
@@ -32,7 +32,7 @@ export function resolveRequiredHomeDir(
     return path.resolve(resolved);
   }
   throw new Error(
-    "Unable to resolve an Aurotrone home: set AUROTRONE_HOME, HOME, or USERPROFILE, or run from an existing directory.",
+    "Unable to resolve an Max home: set MAX_HOME, HOME, or USERPROFILE, or run from an existing directory.",
   );
 }
 

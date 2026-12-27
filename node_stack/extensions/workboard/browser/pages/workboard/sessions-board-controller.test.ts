@@ -1,10 +1,10 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type {
   WorkboardSessionsBoard,
   WorkboardSessionsBoardRead,
-} from "@aurotrone/workboard-contract";
-import type { ControlUiAgentPickerProps } from "aurotrone/plugin-sdk/control-ui";
+} from "@max/workboard-contract";
+import type { ControlUiAgentPickerProps } from "max/plugin-sdk/control-ui";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mountPage } from "./workboard-page.test-support.ts";
 

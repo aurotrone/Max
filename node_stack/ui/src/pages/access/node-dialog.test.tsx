@@ -33,7 +33,7 @@ afterEach(() => {
 const button = (name: string) =>
   [...document.querySelectorAll("button")].find((node) => node.textContent === name)!;
 
-const joinLink = "aurotrone-node://join#i=synthetic";
+const joinLink = "max-node://join#i=synthetic";
 
 it("creates, waits with a countdown, then expires without exposing a stale link", async () => {
   vi.useFakeTimers();
@@ -42,7 +42,7 @@ it("creates, waits with a countdown, then expires without exposing a stale link"
     inviteId: "test",
     expiresAt: 102,
     joinLink,
-    commands: { command: "npx synthetic", installedCommand: "aurotrone synthetic" },
+    commands: { command: "npx synthetic", installedCommand: "max synthetic" },
   });
   const decide = vi.fn();
   dispose = render(
@@ -83,7 +83,7 @@ it("creates, waits with a countdown, then expires without exposing a stale link"
   expect(decide).not.toHaveBeenCalled();
   dispose();
   dispose = undefined;
-  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
+  expect(document.querySelector("max-modal-dialog")).toBeNull();
 });
 
 it.each([true, false])(
@@ -146,7 +146,7 @@ it("keeps the invite link but shows Discovery guidance under the command line", 
   await Promise.resolve();
   flush();
   expect(document.body.textContent).toContain(
-    "Configure the Aurotrone ID Discovery address on the Gateway to get a command",
+    "Configure the Max ID Discovery address on the Gateway to get a command",
   );
   expect(document.querySelectorAll("pre")).toHaveLength(1);
   expect(button("Copy invite link")).toBeDefined();

@@ -173,11 +173,11 @@ describe("web-fetch-utils", () => {
   });
 
   it.each([
-    ["&lt;p>Keep&#0;aurotrone-pre-bad&#0; tail&lt;/p>", "Keep\u0000aurotrone-pre-bad\u0000 tail"],
-    ["&lt;p>Keep&#0;aurotrone-pre-0&#0; tail&lt;/p>", "Keep\u0000aurotrone-pre-0\u0000 tail"],
+    ["&lt;p>Keep&#0;max-pre-bad&#0; tail&lt;/p>", "Keep\u0000max-pre-bad\u0000 tail"],
+    ["&lt;p>Keep&#0;max-pre-0&#0; tail&lt;/p>", "Keep\u0000max-pre-0\u0000 tail"],
     [
-      `<p>\u0000aurotrone-pre-${"\u0000".repeat(16_384)}</p>`,
-      `\u0000aurotrone-pre-${"\u0000".repeat(16_384)}`,
+      `<p>\u0000max-pre-${"\u0000".repeat(16_384)}</p>`,
+      `\u0000max-pre-${"\u0000".repeat(16_384)}`,
     ],
   ])("preserves prose resembling preformatted markers (case %#)", (html, marker) => {
     const rendered = htmlToMarkdown(`${html}<pre>x</pre>`).text;

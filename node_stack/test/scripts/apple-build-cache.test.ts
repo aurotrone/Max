@@ -55,7 +55,7 @@ it("reuses verified Mermaid bytes, rebuilds changed inputs or damaged output, an
       "packages/mermaid-renderer": {
         dependencies: {
           mermaid: { specifier: "12.0.0", version: "12.0.0" },
-          "@aurotrone/normalization-core": { version: "link:../normalization-core" },
+          "@max/normalization-core": { version: "link:../normalization-core" },
         },
         devDependencies: { vite: { version: "8.3.1" } },
       },
@@ -105,7 +105,7 @@ fs.appendFileSync("builds", "built\\n");`,
   const key = cacheKey();
   expect(key).toMatch(/^[a-z0-9-]+-v[\d.]+-[a-f0-9]{64}$/);
   const retained =
-    "packages/mermaid-renderer/node_modules.aurotrone-update-0459d479-fce3-4876-8faf-03a268fe0562.tmp";
+    "packages/mermaid-renderer/node_modules.max-update-0459d479-fce3-4876-8faf-03a268fe0562.tmp";
   put(`${retained}/previous/retained.txt`, "rollback bytes");
   fs.symlinkSync(
     "../missing-normalization-core",
@@ -116,7 +116,7 @@ fs.appendFileSync("builds", "built\\n");`,
   put(`${retained}/previous/retained.txt`, "other rollback bytes");
   expect(cacheKey()).toBe(key);
   put(
-    "packages/mermaid-renderer/node_modules.aurotrone-update-operator.tmp/source.ts",
+    "packages/mermaid-renderer/node_modules.max-update-operator.tmp/source.ts",
     "legitimate source",
   );
   expect(cacheKey()).not.toBe(key);
@@ -126,7 +126,7 @@ fs.appendFileSync("builds", "built\\n");`,
     return builds();
   };
   expect(run()).toBe(1);
-  const resources = "apps/shared/AurotroneKit/Sources/AurotroneChatUI/Resources/Mermaid";
+  const resources = "apps/shared/MaxKit/Sources/MaxChatUI/Resources/Mermaid";
   put(`${resources}/obsolete.js`, "stale resource");
   expect(run()).toBe(1);
   expect(() => read(`${resources}/obsolete.js`)).toThrow();
@@ -157,7 +157,7 @@ it.each([
   "reuses $platform slices across fresh builds and invalidates changed or damaged inputs",
   ({ platform, arches }) => {
     const { at, put, read, copy, run: exec, builds } = cacheFixture("watch-rtc-cache-");
-    copy("apps/shared/AurotroneWatchRTC/build.sh", "crate/build.sh");
+    copy("apps/shared/MaxWatchRTC/build.sh", "crate/build.sh");
     for (const file of ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "src/lib.rs"]) {
       put(`crate/${file}`, "fixture");
     }
@@ -192,7 +192,7 @@ fi
   shift
 done
 mkdir -p "$output/$target/release"
-printf 'static library' > "$output/$target/release/libaurotrone_watch_rtc.a"
+printf 'static library' > "$output/$target/release/libmax_watch_rtc.a"
 echo built >> "$FIXTURE_BUILDS"
 `,
     );
@@ -202,12 +202,12 @@ echo built >> "$FIXTURE_BUILDS"
       const output = `output-${++invocation}`;
       exec("/bin/bash", [at("crate/build.sh"), platform, at(output), ...arches], {
         PATH: `${at("bin")}:${process.env.PATH}`,
-        AUROTRONE_WATCH_RTC_CACHE_DIR: cache,
+        MAX_WATCH_RTC_CACHE_DIR: cache,
         FIXTURE_BUILDS: at("builds"),
         FIXTURE_SDK_VERSION: sdk,
         WATCHOS_DEPLOYMENT_TARGET: deploymentTarget,
       });
-      expect(read(`${output}/libaurotrone_watch_rtc.a`)).toBe(
+      expect(read(`${output}/libmax_watch_rtc.a`)).toBe(
         "static library".repeat(arches.length),
       );
       return builds();
@@ -276,7 +276,7 @@ it("never saves Apple inputs from PRs, dispatches, non-main refs, or frozen targ
         preflightOutputs: { frozen_target: "true" },
         fileHashes: {
           "scripts/prepare-apple-mermaid.mjs": "present",
-          "apps/shared/AurotroneWatchRTC/build.sh": "present",
+          "apps/shared/MaxWatchRTC/build.sh": "present",
         },
       }),
     ).toBe(false);
@@ -327,7 +327,7 @@ it("reuses trusted simulator libraries and shared package downloads without publ
         evaluateWorkflow(`\${{ ${identify.if} }}`, {
           env: { HISTORICAL_TARGET: historical },
           preflightOutputs: { frozen_target: frozen },
-          fileHashes: { "apps/shared/AurotroneWatchRTC/build.sh": "present" },
+          fileHashes: { "apps/shared/MaxWatchRTC/build.sh": "present" },
         }),
       ).toBe(historical !== "true" && frozen !== "true");
     }
@@ -358,7 +358,7 @@ it("shares release device libraries only between trusted main release destinatio
   expect(save.with.key).toBe("${{ steps.watch-rtc-cache.outputs.cache-primary-key }}");
   for (const operation of ["release", "testflight"]) {
     for (const ref of ["refs/heads/main", "refs/heads/topic"]) {
-      for (const repository of ["aurotrone/aurotrone", "fork/aurotrone"]) {
+      for (const repository of ["max/Max", "fork/max"]) {
         expect(
           evaluateWorkflow(`\${{ ${job.if} }}`, {
             eventName: "workflow_dispatch",
@@ -367,7 +367,7 @@ it("shares release device libraries only between trusted main release destinatio
             repository,
             additionalNeeds: { qualify: { outputs: {}, result: "success" } },
           }),
-        ).toBe(ref === "refs/heads/main" && repository === "aurotrone/aurotrone");
+        ).toBe(ref === "refs/heads/main" && repository === "max/Max");
       }
     }
   }

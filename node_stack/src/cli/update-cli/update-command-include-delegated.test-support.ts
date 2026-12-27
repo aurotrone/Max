@@ -28,7 +28,7 @@ const open = fsp.open;
 let announced = false;
 fsp.open = async (...args) => {
   const handle = await open(...args);
-  if (!announced && String(args[0]).includes("aurotrone-config-backup")) {
+  if (!announced && String(args[0]).includes("max-config-backup")) {
     announced = true;
     process.stdout.write(
       JSON.stringify({

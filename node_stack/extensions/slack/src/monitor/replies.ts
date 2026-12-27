@@ -4,26 +4,26 @@ import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
   getGroupThreadDeliverySession,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import type {
   ReplyToMode,
   MarkdownTableMode,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
-import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
-import { chunkMarkdownTextWithMode, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
+import { questionGatewayRuntime } from "max/plugin-sdk/question-gateway-runtime";
+import { chunkMarkdownTextWithMode, type ChunkMode } from "max/plugin-sdk/reply-chunking";
 import {
   deliverTextOrMediaReply,
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { createReplyReferencePlanner } from "aurotrone/plugin-sdk/reply-reference";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/reply-payload";
+import { createReplyReferencePlanner } from "max/plugin-sdk/reply-reference";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import { hasSlackNativeDataBlock } from "../blocks-fallback.js";
 import { SLACK_MAX_BLOCKS } from "../blocks-input.js";
 import { markdownToSlackMrkdwnChunks } from "../format.js";
@@ -118,7 +118,7 @@ function resolveSlackMediaHookSpokenText(payload: ReplyPayload): string | undefi
 }
 
 export async function deliverReplies(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   replies: PreparedSlackReply[];
   target: string;
   token: string;

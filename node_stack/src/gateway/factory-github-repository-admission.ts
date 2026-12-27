@@ -25,9 +25,9 @@ export async function readFactoryRepositoryAdmission(params: {
   assertCurrent: () => void;
 }): Promise<void> {
   params.assertCurrent();
-  const proof = params.env.AUROTRONE_FACTORY_GITHUB_PROOF;
-  const password = params.env.AUROTRONE_GATEWAY_PASSWORD;
-  const actorId = Number(params.env.AUROTRONE_FACTORY_ACTOR_ID);
+  const proof = params.env.MAX_FACTORY_GITHUB_PROOF;
+  const password = params.env.MAX_GATEWAY_PASSWORD;
+  const actorId = Number(params.env.MAX_FACTORY_ACTOR_ID);
   if (!proof || !password || !Number.isSafeInteger(actorId) || actorId <= 0) {
     throw new Error("Factory repository admission authority is unavailable.");
   }

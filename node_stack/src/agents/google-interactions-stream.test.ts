@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/ai/types";
+import type { Model } from "@max/ai/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { configureAiTransportHost } from "../../packages/ai/src/host.js";

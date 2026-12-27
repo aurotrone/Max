@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BundledChannelPluginMetadata } from "../../plugins/bundled-channel-runtime.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
@@ -14,7 +14,7 @@ vi.mock("../../plugins/bundled-dir.js", async (importOriginal) => {
   return {
     ...actual,
     resolveBundledPluginsDir: (env: NodeJS.ProcessEnv = process.env) =>
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
+      env.MAX_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
   };
 });
 
@@ -35,7 +35,7 @@ function writeEntry(pluginDir: string, file: string, lines: string[]) {
 }
 
 function fixtureDirectory(prefix: string, layout = "dist") {
-  const root = makeBundledEsmFixtureRoot(`aurotrone-bundled-${prefix}-`);
+  const root = makeBundledEsmFixtureRoot(`max-bundled-${prefix}-`);
   const pluginDir = path.join(root, layout, "extensions", "alpha");
   fs.mkdirSync(pluginDir, { recursive: true });
   return { root, pluginDir };
@@ -70,7 +70,7 @@ function writePlugin(pluginDir: string, source: string, methods: string[] = []) 
 }
 
 function usePackageRoot(root: string) {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(root, "dist", "extensions"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(root, "dist", "extensions"));
 }
 
 function mockMetadata(
@@ -132,7 +132,7 @@ function entrySource(source: string) {
 function alphaChannelMetadata({
   includeSetup = false,
   rootDir = path.join(
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? path.resolve("extensions"),
+    process.env.MAX_BUNDLED_PLUGINS_DIR ?? path.resolve("extensions"),
     "alpha",
   ),
 }: { includeSetup?: boolean; rootDir?: string } = {}) {
@@ -168,7 +168,7 @@ function listSourceBundledPluginRoots(): string[] {
     .filter(
       (entryPath) =>
         fs.existsSync(path.join(entryPath, "package.json")) ||
-        fs.existsSync(path.join(entryPath, "aurotrone.plugin.json")),
+        fs.existsSync(path.join(entryPath, "max.plugin.json")),
     )
     .toSorted();
 }
@@ -268,7 +268,7 @@ describe("bundled channel entry shape guards", () => {
   it.each(["package", "direct"] as const)(
     "loads entries through a %s root override",
     async (layout) => {
-      const root = makeBundledEsmFixtureRoot("aurotrone-bundled-override-");
+      const root = makeBundledEsmFixtureRoot("max-bundled-override-");
       const pluginsRoot =
         layout === "direct"
           ? path.join(root, "bundled-plugins")
@@ -283,7 +283,7 @@ describe("bundled channel entry shape guards", () => {
           (entry.built ?? entry.source ?? "./index.js").replace(/^\.\//u, ""),
         ),
       );
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", pluginsRoot);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", pluginsRoot);
       const bundled = await loadBundled(`bundled-${layout}-override-root`);
       bundled.setBundledChannelRuntime("alpha", { marker: "ok" } as never);
       expect(testGlobal["__bundledOverrideRuntime"]).toBe("ok");
@@ -294,7 +294,7 @@ describe("bundled channel entry shape guards", () => {
   it.each(["package-local", "direct"] as const)(
     "loads %s dist entries with SDK aliases",
     async (layout) => {
-      const root = makeBundledEsmFixtureRoot("aurotrone-bundled-dist-");
+      const root = makeBundledEsmFixtureRoot("max-bundled-dist-");
       const pluginsRoot = path.join(root, "bundled-plugins");
       const pluginDir =
         layout === "direct"
@@ -303,9 +303,9 @@ describe("bundled channel entry shape guards", () => {
       const label = layout === "direct" ? "Direct dist Alpha" : "Package dist Alpha";
       writeAlphaSdkAliasDistFixture(pluginDir, label);
       if (layout === "package-local") {
-        vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(root, "extensions"));
+        vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(root, "extensions"));
       } else {
-        vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", pluginsRoot);
+        vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", pluginsRoot);
       }
       mockMetadata(
         layout === "direct"
@@ -323,8 +323,8 @@ describe("bundled channel entry shape guards", () => {
   );
 
   it("partitions bundled channel lazy caches by active bundled root without re-importing", async () => {
-    const rootA = makeBundledEsmFixtureRoot("aurotrone-bundled-root-a-");
-    const rootB = makeBundledEsmFixtureRoot("aurotrone-bundled-root-b-");
+    const rootA = makeBundledEsmFixtureRoot("max-bundled-root-a-");
+    const rootB = makeBundledEsmFixtureRoot("max-bundled-root-b-");
 
     const writeBundledRoot = (rootDir: string, label: string) => {
       const pluginDir = path.join(rootDir, "dist", "extensions", "alpha");
@@ -376,7 +376,7 @@ describe("bundled channel entry shape guards", () => {
     const { root, pluginDir } = fixtureDirectory("runtime-root", "dist-runtime");
     writeSetup(pluginDir, pluginSource("Setup dist-runtime"));
 
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(root, "dist-runtime", "extensions"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(root, "dist-runtime", "extensions"));
     mockMetadata(
       alphaChannelMetadata({ includeSetup: true, rootDir: pluginDir }),
       (rootDir, entry, pluginDirName) =>
@@ -398,7 +398,7 @@ describe("bundled channel entry shape guards", () => {
     const { root, pluginDir } = fixtureDirectory("load-failure");
     fs.writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", type: "module", version: "2026.4.21" }),
+      JSON.stringify({ name: "max", type: "module", version: "2026.4.21" }),
       "utf8",
     );
     const failures = [
@@ -434,8 +434,8 @@ describe("bundled channel entry shape guards", () => {
   });
 
   it("falls back to a contained source-only registry root when generated lookup misses", async () => {
-    const root = makeBundledEsmFixtureRoot("aurotrone-bundled-source-fallback-");
-    const outsideRoot = makeBundledEsmFixtureRoot("aurotrone-bundled-source-fallback-outside-");
+    const root = makeBundledEsmFixtureRoot("max-bundled-source-fallback-");
+    const outsideRoot = makeBundledEsmFixtureRoot("max-bundled-source-fallback-outside-");
     const pluginsDir = path.join(root, "dist", "extensions");
     const pluginDir = path.join(root, "extensions", "alpha");
     const escapedPluginDir = path.join(outsideRoot, "escape");
@@ -480,7 +480,7 @@ describe("bundled channel entry shape guards", () => {
       () => null,
     );
 
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", pluginsDir);
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", pluginsDir);
     const bundled = await loadBundled("bundled-source-registry-fallback");
 
     expect(bundled.getBundledChannelPlugin("alpha")?.meta.label).toBe("Source Alpha");
@@ -490,7 +490,7 @@ describe("bundled channel entry shape guards", () => {
   });
 
   it("accepts canonical built entries through the active package symlink", async () => {
-    const root = makeBundledEsmFixtureRoot("aurotrone-bundled-alias-boundary-");
+    const root = makeBundledEsmFixtureRoot("max-bundled-alias-boundary-");
     const releaseRoot = path.join(root, "releases", "release-sha");
     const currentRoot = path.join(root, "current");
     const pluginDir = path.join(releaseRoot, "dist", "extensions", "alpha");
@@ -511,7 +511,7 @@ describe("bundled channel entry shape guards", () => {
       () => null,
     );
 
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(currentRoot, "dist", "extensions"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(currentRoot, "dist", "extensions"));
     const bundled = await loadBundled("bundled-alias-boundary");
 
     expect(bundled.getBundledChannelSetupPlugin("alpha")?.meta.label).toBe("Aliased Alpha");

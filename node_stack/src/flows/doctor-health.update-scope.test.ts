@@ -60,7 +60,7 @@ import {
 afterEach(() => vi.unstubAllEnvs());
 it("retains missing sandbox images as warnings during post-update Doctor", async () => {
   const ctx = createDoctorHealthFlowContext({
-    env: { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" },
+    env: { MAX_UPDATE_IN_PROGRESS: "1", MAX_UPDATE_POST_CORE_CONVERGENCE: "1" },
     options: { repair: true, yes: true, nonInteractive: true },
   });
   const sandbox = resolveDoctorHealthContributions().find((c) => c.id === "doctor:sandbox")!;
@@ -75,11 +75,11 @@ it.each(["standalone", "post-core"])(
     const env: NodeJS.ProcessEnv = standalone
       ? {}
       : {
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
         };
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", env.AUROTRONE_UPDATE_IN_PROGRESS);
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", env.MAX_UPDATE_IN_PROGRESS);
+    vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", env.MAX_UPDATE_POST_CORE_CONVERGENCE);
     const ids = new Set([
       "doctor:project-clone-shape",
       "doctor:db-bloat",
@@ -121,7 +121,7 @@ it.each(["standalone", "post-core"])(
       expect(obs.codexBwrap).not.toHaveBeenCalled();
       expect(obs.note).toHaveBeenCalledExactlyOnceWith(
         expect.stringMatching(
-          /Omitted during update:.*Project clones.*SQLite database size.*Codex bwrap sandbox.*Workspace suggestions.*\nRun `aurotrone doctor`/,
+          /Omitted during update:.*Project clones.*SQLite database size.*Codex bwrap sandbox.*Workspace suggestions.*\nRun `max doctor`/,
         ),
         "Update Doctor scope",
       );

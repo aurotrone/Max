@@ -63,29 +63,29 @@ describe("plugins search command", () => {
   });
 
   it.each([
-    ["aurotrone-calendar", "work", undefined, " --profile work", "aurotrone-calendar@latest"],
-    ["@aurotrone/diffs", undefined, undefined, "", "@aurotrone/diffs"],
+    ["max-calendar", "work", undefined, " --profile work", "max-calendar@latest"],
+    ["@max/diffs", undefined, undefined, "", "@max/diffs"],
     ["@composio/composio", "work", "staging", " --container staging", "@composio/composio"],
   ] satisfies [string, string | undefined, string | undefined, string, string][])(
     "searches AuroHub plugin families for %s",
     async (packageName, profile, container, context, spec) => {
       mocks.searchInstallablePluginPackages.mockResolvedValueOnce([
         result(packageName, { family: "code-plugin", summary: "Calendar sync" }, 12),
-        result("aurotrone-calendar-bundle", { channel: "official", isOfficial: true }, 10),
+        result("max-calendar-bundle", { channel: "official", isOfficial: true }, 10),
       ]);
 
       await withEnvAsync(
         {
-          AUROTRONE_PROFILE: profile,
-          AUROTRONE_CONTAINER_HINT: container,
+          MAX_PROFILE: profile,
+          MAX_CONTAINER_HINT: container,
         },
         () => runPluginsSearchCommand(["calendar"], { limit: 5 }, mocks.runtime),
       );
 
       const output = mocks.logs.join("\n");
-      expect(output).toContain("aurotrone-calendar-bundle");
+      expect(output).toContain("max-calendar-bundle");
       expect(output).toContain(packageName);
-      expect(output).toContain(`Install: aurotrone${context} plugins install ${spec}`);
+      expect(output).toContain(`Install: max${context} plugins install ${spec}`);
     },
   );
 
@@ -106,7 +106,7 @@ describe("plugins search command", () => {
   });
 
   it.each([
-    [[], "Usage: aurotrone plugins search <query>"],
+    [[], "Usage: max plugins search <query>"],
     ["calendar", "offline fixture"],
   ] satisfies [string | string[], string][])(
     "leaves JSON failure for %j to the root renderer",

@@ -94,9 +94,9 @@ function installControlUiMockSameOriginGateway() {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
   (
     window as Window & {
-      ["__AUROTRONE_NATIVE_CONTROL_AUTH__"]?: { gatewayUrl: string };
+      ["__MAX_NATIVE_CONTROL_AUTH__"]?: { gatewayUrl: string };
     }
-  )["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+  )["__MAX_NATIVE_CONTROL_AUTH__"] = {
     gatewayUrl: `${protocol}//${window.location.host}`,
   };
 }
@@ -115,7 +115,7 @@ export async function waitForControlUiRoute(page: Page, target: ControlUiRouteTa
   try {
     const handle = await page.waitForFunction(
       (expected) => {
-        const snapshot = window.aurotroneControlUi?.snapshot();
+        const snapshot = window.maxControlUi?.snapshot();
         const state = snapshot?.route;
         const pathname = window.location.pathname;
         const browserPathname = (value: string) => {
@@ -146,7 +146,7 @@ export async function waitForControlUiRoute(page: Page, target: ControlUiRouteTa
       return {
         hash: window.location.hash,
         pathname: window.location.pathname,
-        router: window.aurotroneControlUi?.snapshot().route ?? null,
+        router: window.maxControlUi?.snapshot().route ?? null,
         search: window.location.search,
       };
     });
@@ -215,14 +215,14 @@ export async function reconnectMockGateway(
   await gateway.setOnline(false);
   await page.waitForFunction(
     () => {
-      return window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting";
+      return window.maxControlUi?.snapshot().gatewayPhase === "reconnecting";
     },
     undefined,
     { timeout: controlUiE2eWaitTimeoutMs },
   );
   await page.waitForFunction(
     (previousSocketCount) =>
-      ((window as MockGatewayWindow).aurotroneControlUiE2eGateway?.socketCount() ?? 0) >
+      ((window as MockGatewayWindow).maxControlUiE2eGateway?.socketCount() ?? 0) >
       previousSocketCount,
     socketCount,
     { timeout: controlUiE2eWaitTimeoutMs },
@@ -230,7 +230,7 @@ export async function reconnectMockGateway(
   await gateway.setOnline(true);
   await page.waitForFunction(
     () => {
-      return window.aurotroneControlUi?.snapshot().gatewayPhase === "connected";
+      return window.maxControlUi?.snapshot().gatewayPhase === "connected";
     },
     undefined,
     { timeout: controlUiE2eWaitTimeoutMs },
@@ -413,7 +413,7 @@ async function buildControlUiE2e(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NODE_ENV: "production",
-    AUROTRONE_CONTROL_UI_BUILD_ID: buildId,
+    MAX_CONTROL_UI_BUILD_ID: buildId,
   };
   for (const key of Object.keys(env)) {
     if (key.startsWith("VITEST")) {
@@ -455,7 +455,7 @@ export async function refreshProductionControlUiE2e(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NODE_ENV: "production",
-    AUROTRONE_CONTROL_UI_BUILD_ID: buildId,
+    MAX_CONTROL_UI_BUILD_ID: buildId,
   };
   for (const key of Object.keys(env)) {
     if (key.startsWith("VITEST")) {
@@ -660,7 +660,7 @@ function installControlUiMockGateway(
   };
 
   const scenario = input.scenario;
-  const serverBuildIdStateKey = "aurotrone.control-ui-e2e.serverBuildId";
+  const serverBuildIdStateKey = "max.control-ui-e2e.serverBuildId";
   let serverBuildId = scenario.serverBuildId;
   let gatewayBootId =
     new URL(window.location.href).searchParams.get("mockGatewayBootId")?.trim() ||
@@ -668,10 +668,10 @@ function installControlUiMockGateway(
   try {
     serverBuildId = window.sessionStorage.getItem(serverBuildIdStateKey)?.trim() || serverBuildId;
   } catch {}
-  (window as MockGatewayWindow)["__AUROTRONE_CONTROL_UI_BASE_PATH__"] = scenario.basePath;
+  (window as MockGatewayWindow)["__MAX_CONTROL_UI_BASE_PATH__"] = scenario.basePath;
   const protocolVersion = input.protocolVersion;
-  const methodResponseOverridesStorageKey = "aurotrone.control-ui-e2e.method-responses.v1";
-  const canonicalSessionsStorageKey = "aurotrone.control-ui-e2e.canonical-sessions.v1";
+  const methodResponseOverridesStorageKey = "max.control-ui-e2e.method-responses.v1";
+  const canonicalSessionsStorageKey = "max.control-ui-e2e.canonical-sessions.v1";
   const methodResponseOverrides: Record<string, unknown> = {};
   try {
     const storedOverrides = window.sessionStorage.getItem(methodResponseOverridesStorageKey);
@@ -745,8 +745,8 @@ function installControlUiMockGateway(
   );
   let sessionMessageEventIndex = 0;
   let sessionMessageEventTimer: number | null = null;
-  const offlineStateKey = "aurotrone.control-ui-e2e.gatewayOffline";
-  const groupsStateKey = "aurotrone.control-ui-e2e.sessionGroups";
+  const offlineStateKey = "max.control-ui-e2e.gatewayOffline";
+  const groupsStateKey = "max.control-ui-e2e.sessionGroups";
   let groupsState: {
     names: string[];
     defaults: Record<string, { cwd?: string; worktree?: boolean }>;
@@ -787,7 +787,7 @@ function installControlUiMockGateway(
     }
   } catch {}
   let seq = 0;
-  const configStateKey = "aurotrone.control-ui-e2e.configState";
+  const configStateKey = "max.control-ui-e2e.configState";
   const baseConfigResponse: Record<string, unknown> | null = (() => {
     const configured = scenario.methodResponses["config.get"];
     return isRecord(configured) && typeof configured.raw === "string" ? configured : null;
@@ -887,9 +887,9 @@ function installControlUiMockGateway(
   type CommittedChatInput = {
     sessionId: string;
     runId: string;
-    message: Record<string, unknown> & { __aurotrone: { id: string; seq: number } };
+    message: Record<string, unknown> & { __max: { id: string; seq: number } };
   };
-  const chatInputsStorageKey = "aurotrone.control-ui-e2e.chatInputs";
+  const chatInputsStorageKey = "max.control-ui-e2e.chatInputs";
   let committedChatInputs: CommittedChatInput[] = [];
   let historyMessagesOverridden = false;
   try {
@@ -903,13 +903,13 @@ function installControlUiMockGateway(
     if (!isRecord(message) || message.role !== "user") {
       return undefined;
     }
-    const metadata = isRecord(message["__aurotrone"]) ? message["__aurotrone"] : undefined;
+    const metadata = isRecord(message["__max"]) ? message["__max"] : undefined;
     return metadata?.idempotencyKey ?? message.idempotencyKey;
   }
 
   function messageSequence(message: unknown): number {
     const metadata =
-      isRecord(message) && isRecord(message["__aurotrone"]) ? message["__aurotrone"] : null;
+      isRecord(message) && isRecord(message["__max"]) ? message["__max"] : null;
     return typeof metadata?.seq === "number" && Number.isSafeInteger(metadata.seq)
       ? metadata.seq
       : 0;
@@ -928,7 +928,7 @@ function installControlUiMockGateway(
         continue;
       }
       const next = messages.findIndex(
-        (message) => messageSequence(message) > source.message["__aurotrone"].seq,
+        (message) => messageSequence(message) > source.message["__max"].seq,
       );
       messages.splice(next < 0 ? messages.length : next, 0, source.message);
     }
@@ -959,7 +959,7 @@ function installControlUiMockGateway(
         ...chatHistoryMessages(row.key).map(messageSequence),
         ...committedChatInputs
           .filter((source) => source.sessionId === row.sessionId)
-          .map((source) => source.message["__aurotrone"].seq),
+          .map((source) => source.message["__max"].seq),
       ) + 1;
     const media = createAttachmentFacts(params.attachments);
     const source: CommittedChatInput = {
@@ -970,7 +970,7 @@ function installControlUiMockGateway(
         content: params.message,
         timestamp: Date.now(),
         idempotencyKey: `${params.idempotencyKey}:user`,
-        __aurotrone: {
+        __max: {
           id: `mock-user:${params.idempotencyKey}`,
           seq: sequence,
           ...(media.length ? { media } : {}),
@@ -994,8 +994,8 @@ function installControlUiMockGateway(
           activeRunIds: currentSession.activeRunIds,
           session: currentSession,
           clientRunId: source.runId,
-          messageId: source.message["__aurotrone"].id,
-          messageSeq: source.message["__aurotrone"].seq,
+          messageId: source.message["__max"].id,
+          messageSeq: source.message["__max"].seq,
           message: source.message,
         });
       });
@@ -1114,7 +1114,7 @@ function installControlUiMockGateway(
       const kind =
         method === "approval.resolve"
           ? params.kind === "system-agent"
-            ? "aurotrone"
+            ? "max"
             : params.kind
           : /^(exec|plugin)\.approval\.resolve$/u.exec(method)?.[1];
       if (typeof kind === "string") {
@@ -1138,7 +1138,7 @@ function installControlUiMockGateway(
           .map((source) => ({
             runId: source.runId,
             state: "consumed",
-            consumedByEventId: source.message["__aurotrone"].id,
+            consumedByEventId: source.message["__max"].id,
           })),
       };
     }
@@ -1193,7 +1193,7 @@ function installControlUiMockGateway(
         );
       }
     }
-    const approval = /^(exec|plugin|aurotrone)\.approval\.(requested|resolved)$/u.exec(event);
+    const approval = /^(exec|plugin|max)\.approval\.(requested|resolved)$/u.exec(event);
     if (approval && isRecord(payload) && typeof payload.id === "string") {
       const method = `${approval[1]}.approval.list`;
       const queue = pendingApprovals.get(method) ?? new Map<string, Record<string, unknown>>();
@@ -1360,7 +1360,7 @@ function installControlUiMockGateway(
         return {};
       case "exec.approval.list":
       case "plugin.approval.list":
-      case "aurotrone.approval.list":
+      case "max.approval.list":
         return [...(pendingApprovals.get(method)?.values() ?? [])].filter(
           (approval) =>
             typeof approval.expiresAtMs === "number" && approval.expiresAtMs > Date.now(),
@@ -1633,8 +1633,8 @@ function installControlUiMockGateway(
             !Array.isArray(params.attachments) ||
             params.attachments.length === 0)
             ? {
-                messageId: source.message["__aurotrone"].id,
-                messageSeq: source.message["__aurotrone"].seq,
+                messageId: source.message["__max"].id,
+                messageSeq: source.message["__max"].seq,
               }
             : {}),
         };
@@ -1851,7 +1851,7 @@ function installControlUiMockGateway(
               ? params.agentId
               : scenario.defaultAgentId,
           shell: "/bin/zsh",
-          cwd: scenario.workspace || "/workspace/aurotrone",
+          cwd: scenario.workspace || "/workspace/max",
           confined: false,
           attached: true,
           owner: "conn",
@@ -1918,7 +1918,7 @@ function installControlUiMockGateway(
       typeof response.sessionId === "string"
     ) {
       session = terminalSessions.get(response.sessionId);
-      data = "Aurotrone mock terminal\r\nType anything and the mock Gateway will echo it.\r\n$ ";
+      data = "Max mock terminal\r\nType anything and the mock Gateway will echo it.\r\n$ ";
     } else if (method === "terminal.input" && isRecord(params)) {
       session =
         typeof params.sessionId === "string" ? terminalSessions.get(params.sessionId) : undefined;
@@ -2313,7 +2313,7 @@ function installControlUiMockGateway(
     },
   };
 
-  (window as MockGatewayWindow).aurotroneControlUiE2eGateway = exposed;
+  (window as MockGatewayWindow).maxControlUiE2eGateway = exposed;
   const RoutedWebSocket = function (url: string | URL, protocols?: string | string[]) {
     const resolvedUrl = String(url);
     const isViteHmr = Array.isArray(protocols)

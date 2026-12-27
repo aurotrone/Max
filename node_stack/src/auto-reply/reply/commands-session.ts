@@ -3,12 +3,12 @@ import {
   resolveExpiresAtMsFromDurationMs,
   resolveNonNegativeIntegerOption,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { formatFastModeCurrentStatus, resolveFastModeState } from "../../agents/fast-mode.js";
 import { NO_MODEL_CONFIGURED_MESSAGE } from "../../agents/model-selection-config.js";
 import {
@@ -28,7 +28,7 @@ import {
   type RestartSentinelPayload,
   writeRestartSentinel,
 } from "../../infra/restart-sentinel.js";
-import { scheduleGatewayRestart, triggerAurotroneRestart } from "../../infra/restart.js";
+import { scheduleGatewayRestart, triggerMaxRestart } from "../../infra/restart.js";
 import { formatFastModeConfirmation } from "../../shared/fast-mode.js";
 import { resolveUsageCostArgument } from "../commands-registry.data.js";
 import { normalizeCommandBody } from "../commands-registry.js";
@@ -328,7 +328,7 @@ export const handleSessionCommand: CommandHandler = defineAuthorizedTextCommand(
 
     const bindingContext = resolveConversationBindingContextFromAcpCommand(params);
     if (!bindingContext) {
-      return sessionCommandReply("Aurotrone can’t use /session in this chat.");
+      return sessionCommandReply("Max can’t use /session in this chat.");
     }
     if (action !== SESSION_ACTION_UNBIND) {
       const conversationBindings = getChannelPlugin(bindingContext.channel)?.conversationBindings;
@@ -371,7 +371,7 @@ export const handleSessionCommand: CommandHandler = defineAuthorizedTextCommand(
         return sessionCommandReply(
           removed.length > 0
             ? "✅ Conversation unbound."
-            : "Aurotrone couldn’t confirm that this chat is unlinked from its session.",
+            : "Max couldn’t confirm that this chat is unlinked from its session.",
         );
       }
     }
@@ -470,7 +470,7 @@ export const handleRestartCommand: CommandHandler = defineGatewayControlCommand(
         },
       });
       return sessionCommandReply(
-        "⚙️ Restarting Aurotrone in-process (SIGUSR2); back in a few seconds.",
+        "⚙️ Restarting Max in-process (SIGUSR2); back in a few seconds.",
       );
     }
     try {
@@ -486,14 +486,14 @@ export const handleRestartCommand: CommandHandler = defineGatewayControlCommand(
       await clearSentinel();
       return nonOwner;
     }
-    const restartMethod = triggerAurotroneRestart();
+    const restartMethod = triggerMaxRestart();
     if (!restartMethod.ok) {
       await clearSentinel();
       const detail = restartMethod.detail ? ` Details: ${restartMethod.detail}` : "";
       return sessionCommandReply(`⚠️ Restart failed (${restartMethod.method}).${detail}`);
     }
     return sessionCommandReply(
-      `⚙️ Restarting Aurotrone via ${restartMethod.method}; give me a few seconds to come back online.`,
+      `⚙️ Restarting Max via ${restartMethod.method}; give me a few seconds to come back online.`,
     );
   },
 );

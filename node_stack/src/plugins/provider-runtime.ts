@@ -1,11 +1,11 @@
-import { createSystemPromptCacheBoundaryStripper } from "@aurotrone/ai/internal/shared";
-import type { TransportStream } from "@aurotrone/ai/transports";
+import { createSystemPromptCacheBoundaryStripper } from "@max/ai/internal/shared";
+import type { TransportStream } from "@max/ai/transports";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import {
   prepareModelProfilePrompt,
@@ -21,7 +21,7 @@ import {
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
 import type { ProviderSystemPromptContribution } from "../agents/system-prompt-contribution.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { UsageProviderId } from "../infra/provider-usage.types.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import type { PluginManifestRegistry } from "./manifest-registry.js";
@@ -266,7 +266,7 @@ export function shouldPreferProviderRuntimeResolvedModel(
 }
 
 function completeProviderRuntimeContext<
-  T extends { config?: AurotroneConfig; workspaceDir?: string },
+  T extends { config?: MaxConfig; workspaceDir?: string },
 >(params: ProviderRuntimeLookup & { context: T }): T {
   return {
     ...params.context,
@@ -529,7 +529,7 @@ export type ProviderUsagePluginDescriptor = {
 };
 
 export function listProviderUsagePluginDescriptors(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): ProviderUsagePluginDescriptor[] {
@@ -716,7 +716,7 @@ export async function prepareProviderExternalAuthWithPlugin(
 }
 
 export async function captureProviderSyntheticAuthFacts(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   providerRefs: Iterable<string>;

@@ -1,5 +1,5 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readNodePermissionRequest } from "../../../../packages/gateway-protocol/src/node-permissions.js";
 import { isExecLikeToolName } from "../../../../src/agents/tool-error-summary.ts";
 import {
@@ -297,7 +297,7 @@ export function buildChatItems(
     const record = asRecord(msg);
     if (record?.role === "user") {
       // Late media and input steered into the running request stay within its turn.
-      if (asRecord(record["__aurotrone"])?.lateMedia !== true && !persistedSteerTargetRunId(msg)) {
+      if (asRecord(record["__max"])?.lateMedia !== true && !persistedSteerTargetRunId(msg)) {
         settleHandoff();
         turnStart = items.length;
       }
@@ -350,7 +350,7 @@ export function buildChatItems(
       continue;
     }
     const raw = asRecord(msg) ?? {};
-    const marker = asRecord(raw["__aurotrone"]);
+    const marker = asRecord(raw["__max"]);
     if (facts && msg === facts.probe) {
       facts.modelBefore = projectSubmittedModel.state();
       facts.fallbackBefore = lastModelTransition;
@@ -596,7 +596,7 @@ export function buildChatItems(
       projection,
       runId: normalizeOptionalString(item.message.runId),
       callId: normalizeOptionalString(item.message.toolCallId),
-      afterSend: normalizeOptionalString(item.message.aurotroneToolStreamAfterSendId),
+      afterSend: normalizeOptionalString(item.message.maxToolStreamAfterSendId),
     };
   });
   const widgetTails: ChatProjection[] = [];

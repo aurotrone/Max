@@ -1,17 +1,17 @@
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { GatewayRpcOpts } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
+import type { GatewayRpcOpts } from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
-type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<MaxPluginApi["registerCli"]>[0]>[0];
 type RelayCommand = "status" | "pair" | "grants" | "revoke";
 
 function createRelayCommandFailure(error: unknown, redactUrl: (text: string) => string): Error {
   const detail = redactUrl(error instanceof Error ? error.message : String(error));
   return new Error(
-    `${detail}\nCheck that the Gateway is running and mcp-relay is enabled with aurotrone plugins enable mcp-relay, then retry.`,
+    `${detail}\nCheck that the Gateway is running and mcp-relay is enabled with max plugins enable mcp-relay, then retry.`,
   );
 }
 
@@ -21,7 +21,7 @@ async function runCommand(
   params: Record<string, unknown>,
 ): Promise<void> {
   const { callGatewayFromCli, redactSensitiveUrlLikeString } =
-    await import("aurotrone/plugin-sdk/gateway-runtime");
+    await import("max/plugin-sdk/gateway-runtime");
   const signal = op === "status" || op === "grants" ? getAsyncWorkSignal() : undefined;
   try {
     const result = await callGatewayFromCli(`mcp-relay.${op}`, opts, params, {
@@ -41,7 +41,7 @@ async function runCommand(
       }
       defaultRuntime.log(`MCP URL: ${result.mcpUrl}`);
       defaultRuntime.log(
-        "In ChatGPT, open Plugins and add this MCP URL; in Claude, add a custom connector. Enter this code on the Aurotrone consent page.",
+        "In ChatGPT, open Plugins and add this MCP URL; in Claude, add a custom connector. Enter this code on the Max consent page.",
       );
       return;
     }
@@ -65,7 +65,7 @@ async function runCommand(
 }
 
 export async function registerMcpRelayCli({ program }: CliContext): Promise<void> {
-  const { addGatewayClientOptions } = await import("aurotrone/plugin-sdk/gateway-runtime");
+  const { addGatewayClientOptions } = await import("max/plugin-sdk/gateway-runtime");
   const relay = program
     .command("mcp-relay")
     .description("Inspect the MCP relay connection and manage client grants");

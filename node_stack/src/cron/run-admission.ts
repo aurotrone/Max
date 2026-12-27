@@ -18,7 +18,7 @@ import {
   prepareSessionSourceAuthority,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CronAuthenticatedChannelRequester } from "../gateway/cron-creator-authority-grant.types.js";
 import {
   mintMessageActionTurnCapability,
@@ -43,7 +43,7 @@ import type { CronExecutionIdentityAdmission } from "./service/state.js";
 export function prepareCronRunAdmission(params: {
   admissionSource?: AdmittedRunContext["admissionSource"];
   assertSourceCurrent?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   runId: string;
   sessionId?: string;

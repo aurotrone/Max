@@ -1,4 +1,4 @@
-import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
+import { resolveChannelGroupPolicy } from "max/plugin-sdk/channel-policy";
 import { describe, expect, it } from "vitest";
 import {
   resolveIrcGroupMatch,

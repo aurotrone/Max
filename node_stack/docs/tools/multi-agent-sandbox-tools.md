@@ -21,7 +21,7 @@ Each agent in a multi-agent setup can override the global sandbox and tool polic
 </CardGroup>
 
 <Warning>
-Auth is scoped by agent: each agent has its own `<agentDir>/aurotrone-agent.sqlite` auth store (by default, `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`). Never reuse `agentDir` across agents. Agents can read through to the default/main agent's auth profiles when they do not have a local profile, but OAuth refresh tokens are not cloned into secondary agent stores. If you copy credentials manually, copy only portable static `api_key` or `token` profiles.
+Auth is scoped by agent: each agent has its own `<agentDir>/max-agent.sqlite` auth store (by default, `~/.max/agents/<agentId>/agent/max-agent.sqlite`). Never reuse `agentDir` across agents. Agents can read through to the default/main agent's auth profiles when they do not have a local profile, but OAuth refresh tokens are not cloned into secondary agent stores. If you copy credentials manually, copy only portable static `api_key` or `token` profiles.
 </Warning>
 
 ---
@@ -40,12 +40,12 @@ Auth is scoped by agent: each agent has its own `<agentDir>/aurotrone-agent.sqli
         "entries": {
           "main": {
             "name": "Personal Assistant",
-            "workspace": "~/.aurotrone/workspace",
+            "workspace": "~/.max/workspace",
             "sandbox": { "mode": "off" }
           },
           "family": {
             "name": "Family Bot",
-            "workspace": "~/.aurotrone/workspace-family",
+            "workspace": "~/.max/workspace-family",
             "sandbox": {
               "mode": "all",
               "scope": "agent"
@@ -101,11 +101,11 @@ Auth is scoped by agent: each agent has its own `<agentDir>/aurotrone-agent.sqli
         },
         "entries": {
           "personal": {
-            "workspace": "~/.aurotrone/workspace-personal",
+            "workspace": "~/.max/workspace-personal",
             "sandbox": { "mode": "off" }
           },
           "work": {
-            "workspace": "~/.aurotrone/workspace-work",
+            "workspace": "~/.max/workspace-work",
             "sandbox": {
               "mode": "all",
               "scope": "shared",
@@ -133,7 +133,7 @@ Auth is scoped by agent: each agent has its own `<agentDir>/aurotrone-agent.sqli
         },
         "entries": {
           "main": {
-            "workspace": "~/.aurotrone/workspace"
+            "workspace": "~/.max/workspace"
           },
           "support": {
             "tools": { "profile": "messaging", "allow": ["slack"] }
@@ -164,13 +164,13 @@ Auth is scoped by agent: each agent has its own `<agentDir>/aurotrone-agent.sqli
         },
         "entries": {
           "main": {
-            "workspace": "~/.aurotrone/workspace",
+            "workspace": "~/.max/workspace",
             "sandbox": {
               "mode": "off"
             }
           },
           "public": {
-            "workspace": "~/.aurotrone/workspace-public",
+            "workspace": "~/.max/workspace-public",
             "sandbox": {
               "mode": "all",
               "scope": "agent"
@@ -252,7 +252,7 @@ The filtering order is:
 
   </Accordion>
   <Accordion title="Empty allowlist behavior">
-    If any explicit allowlist in that chain leaves the run with no callable tools, Aurotrone stops before submitting the prompt to the model. This is intentional: an agent configured with a missing tool such as `agents.entries.*.tools.allow: ["query_db"]` should fail loudly until the plugin that registers `query_db` is enabled, not continue as a text-only agent.
+    If any explicit allowlist in that chain leaves the run with no callable tools, Max stops before submitting the prompt to the model. This is intentional: an agent configured with a missing tool such as `agents.entries.*.tools.allow: ["query_db"]` should fail loudly until the plugin that registers `query_db` is enabled, not continue as a text-only agent.
   </Accordion>
 </AccordionGroup>
 
@@ -277,7 +277,7 @@ Configured MCP tools use the same policy surface. Their full names are
 ```
 
 Every restrictive layer intersects with the earlier layers, and deny always
-wins. Aurotrone projects the resulting raw tool set into native Claude, Codex,
+wins. Max projects the resulting raw tool set into native Claude, Codex,
 and Gemini MCP filters before their first model turn. Backend-native names and
 settings are implementation details, not a second operator policy surface. An
 MCP server with no allowed tool is omitted. A restrictive catalog failure also
@@ -295,7 +295,7 @@ Per-agent elevated overrides (`agents.entries.*.tools.elevated`) can further res
     {
       "agents": {
         "defaults": {
-          "workspace": "~/.aurotrone/workspace",
+          "workspace": "~/.max/workspace",
           "sandbox": {
             "mode": "non-main"
           }
@@ -318,7 +318,7 @@ Per-agent elevated overrides (`agents.entries.*.tools.elevated`) can further res
       "agents": {
         "entries": {
           "main": {
-            "workspace": "~/.aurotrone/workspace",
+            "workspace": "~/.max/workspace",
             "sandbox": { "mode": "off" }
           }
         }
@@ -331,7 +331,7 @@ Per-agent elevated overrides (`agents.entries.*.tools.elevated`) can further res
 <Note>
 Doctor migrates legacy `agents.list` rosters and `default` markers to
 `agents.entries` with explicit surface owners. After replacing the binary
-directly, run `aurotrone doctor --fix` before starting the Gateway. Migrations for
+directly, run `max doctor --fix` before starting the Gateway. Migrations for
 pre-June keys such as `sandbox.perSession`, `embeddedPi`, and `embeddedHarness`
 are retired; use `sandbox.scope`, `embeddedAgent`, and provider/model runtime
 policy. For an older installation,
@@ -365,7 +365,7 @@ installing the latest version.
     ```
 
     <Warning>
-    This policy disables Aurotrone filesystem tools, but `exec` is still a shell and can write files wherever the selected host or sandbox filesystem allows. For a read-only agent, deny `exec` and `process`, or combine shell access with sandbox filesystem controls such as `agents.defaults.sandbox.workspaceAccess: "ro"` or `"none"`.
+    This policy disables Max filesystem tools, but `exec` is still a shell and can write files wherever the selected host or sandbox filesystem allows. For a read-only agent, deny `exec` and `process`, or combine shell access with sandbox filesystem controls such as `agents.defaults.sandbox.workspaceAccess: "ro"` or `"none"`.
     </Warning>
 
   </Tab>
@@ -402,7 +402,7 @@ installing the latest version.
 ## Common pitfall: "non-main"
 
 <Warning>
-`agents.defaults.sandbox.mode: "non-main"` checks the runtime policy key against the main session key (always `"main"`; `session.mainKey` is not user-configurable, and Aurotrone warns and ignores any other value), not the agent ID. External DMs use a per-account runtime policy key even when they share the main conversation, so their tools and reply attachments stay sandboxed. Group/channel sessions get their own keys under the default `groupScope: "per-group"` and are sandboxed too. If you want an agent to never sandbox, set `agents.entries.*.sandbox.mode: "off"`.
+`agents.defaults.sandbox.mode: "non-main"` checks the runtime policy key against the main session key (always `"main"`; `session.mainKey` is not user-configurable, and Max warns and ignores any other value), not the agent ID. External DMs use a per-account runtime policy key even when they share the main conversation, so their tools and reply attachments stay sandboxed. Group/channel sessions get their own keys under the default `groupScope: "per-group"` and are sandboxed too. If you want an agent to never sandbox, set `agents.entries.*.sandbox.mode: "off"`.
 </Warning>
 
 ---
@@ -414,12 +414,12 @@ After configuring multi-agent sandbox and tools:
 <Steps>
   <Step title="Check agent resolution">
     ```bash
-    aurotrone agents list --bindings
+    max agents list --bindings
     ```
   </Step>
   <Step title="Verify sandbox containers">
     ```bash
-    docker ps --filter "name=aurotrone-sbx-"
+    docker ps --filter "name=max-sbx-"
     ```
   </Step>
   <Step title="Test tool restrictions">
@@ -429,7 +429,7 @@ After configuring multi-agent sandbox and tools:
   </Step>
   <Step title="Monitor logs">
     ```bash
-    aurotrone logs --follow | grep -E "routing|sandbox|tools"
+    max logs --follow | grep -E "routing|sandbox|tools"
     ```
   </Step>
 </Steps>
@@ -448,7 +448,7 @@ After configuring multi-agent sandbox and tools:
     - Check the [full filtering order](#tool-restrictions): profile → provider profile → global policy → provider policy → agent policy → agent provider policy → sandbox → subagent.
     - Each level can only further restrict, not grant back.
     - See [Sandbox vs tool policy vs elevated](/gateway/sandbox-vs-tool-policy-vs-elevated) for step-by-step debugging.
-    - For MCP tools, use the provider-safe name shown by Aurotrone, such as `docs__read_docs` or `docs__*`; do not use a backend's raw config field name.
+    - For MCP tools, use the provider-safe name shown by Max, such as `docs__read_docs` or `docs__*`; do not use a backend's raw config field name.
 
   </Accordion>
   <Accordion title="Container not isolated per agent">
@@ -469,5 +469,5 @@ After configuring multi-agent sandbox and tools:
 - [Sandboxing](/gateway/sandboxing) — full sandbox reference (modes, scopes, backends, images)
 - [Session management](/concepts/session)
 - [OpenShell](/gateway/openshell) — a managed sandbox backend a per-agent sandbox can delegate to
-- [ACP agents](/tools/acp-agents) — a separate boundary: Aurotrone sandbox policy does not wrap ACP harness execution
+- [ACP agents](/tools/acp-agents) — a separate boundary: Max sandbox policy does not wrap ACP harness execution
 - [Sub-agents](/tools/subagents) — the spawned sessions these limits clamp

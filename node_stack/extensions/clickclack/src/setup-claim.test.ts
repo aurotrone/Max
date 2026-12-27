@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "max/plugin-sdk/ssrf-runtime";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { claimClickClackSetupCode } from "./setup-claim.js";
@@ -18,7 +18,7 @@ function createLookupFn(initialAddress: string, ...nextAddresses: string[]): Loo
 
 const claimResponse = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
   token: "test-token",
-  bot: { id: "usr_bot", handle: "aurotrone", display_name: "Aurotrone" },
+  bot: { id: "usr_bot", handle: "max", display_name: "Max" },
   workspace: { id: "wsp_1", route_id: "clickclack", slug: "default", name: "ClickClack" },
   defaults: { defaultTo: "channel:general", allowFrom: ["*"], agentActivity: true },
   ...extra,

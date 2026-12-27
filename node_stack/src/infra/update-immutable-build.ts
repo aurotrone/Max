@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const [root, bytes] = process.argv.slice(1);
-const probe = fs.mkdtempSync(path.join(root, '.aurotrone-update-space-'));
+const probe = fs.mkdtempSync(path.join(root, '.max-update-space-'));
 try {
   const file = path.join(probe, 'reserve');
   const fd = fs.openSync(file, 'wx', 0o600);
@@ -131,7 +131,7 @@ export async function runImmutableBuild(params: {
       await fs.chown(dir, account.uid, account.gid);
     }
   }
-  const unit = `aurotrone-build-${randomUUID()}.service`;
+  const unit = `max-build-${randomUUID()}.service`;
   const controlGroup = `/system.slice/${unit}`;
   const worker = resolveRuntimeProcessEntrypointUrl("immutableBuild");
   const resolver = JSON.stringify((await fs.realpath("/etc/resolv.conf")).replaceAll("%", "%%"));

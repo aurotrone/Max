@@ -1,11 +1,11 @@
 import { homedir } from "node:os";
 import path from "node:path";
-import { trySafeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { trySafeFileURLToPath } from "@max/fs-safe/advanced";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isKnownCoreToolId } from "../agents/tool-catalog.js";
 import { isMutatingToolCall } from "../agents/tool-mutation.js";
 import { isPathInside } from "../infra/path-guards.js";

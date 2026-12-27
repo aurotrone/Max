@@ -1,7 +1,7 @@
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import * as acpManager from "../../../acp/control-plane/manager.js";
@@ -24,7 +24,7 @@ import * as gatewayScope from "../../../plugins/runtime/gateway-request-scope.js
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import { listSessionStateEventsSince } from "../../../sessions/session-state-events.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
 import { createTestRegistry } from "../../../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
@@ -55,7 +55,7 @@ const parentSessionKey = "agent:main:main";
 const parentScope = { agentId: "main", sessionKey: parentSessionKey };
 const parentRunId = "acp-spawn-parent";
 const backendId = "spawn-authority-fixture";
-const env = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]);
+const env = captureEnv(["MAX_STATE_DIR", "MAX_CONFIG_PATH"]);
 let stateDir = "";
 
 beforeAll(async () => {
@@ -69,10 +69,10 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-authority-")));
-  const configPath = path.join(stateDir, "aurotrone.json");
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-  setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+  stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "max-acp-authority-")));
+  const configPath = path.join(stateDir, "max.json");
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_CONFIG_PATH", configPath);
   await writeFile(
     configPath,
     JSON.stringify({
@@ -384,7 +384,7 @@ it.each([
         const spawned = events[1]!;
         expect(spawned).toMatchObject({ actorId: parentSessionKey, runId: acceptedRunId });
         expect(
-          openAurotroneStateDatabase()
+          openMaxStateDatabase()
             .db.prepare(
               `SELECT last_seen_sequence, notified_sequence, material_sequence
              FROM session_watch_cursors WHERE watcher_session_key = ? AND target_session_key = ?`,

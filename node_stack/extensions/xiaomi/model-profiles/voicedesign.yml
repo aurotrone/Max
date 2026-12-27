@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: xiaomi-voicedesign
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/f94512cd7f76f4b360a88ff3758dffaf1a12bab4/extensions/xiaomi/speech-provider.ts
+    - uri: https://github.com/max/Max/blob/f94512cd7f76f4b360a88ff3758dffaf1a12bab4/extensions/xiaomi/speech-provider.ts
       revision: f94512cd7f76f4b360a88ff3758dffaf1a12bab4
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [xiaomi]
   runtimes: [embedded]

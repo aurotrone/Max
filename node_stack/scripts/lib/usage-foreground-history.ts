@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { generateStoredDeviceIdentity } from "../../src/infra/device-identity-store.ts";
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.ts";
 
@@ -41,7 +41,7 @@ export async function openForegroundHistory(port: number, token: string) {
       url,
       origin: "http://127.0.0.1:" + port,
       token,
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       scopes: ["operator.read"],
       deviceIdentity: generateStoredDeviceIdentity(),

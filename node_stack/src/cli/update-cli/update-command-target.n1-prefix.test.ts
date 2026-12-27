@@ -32,7 +32,7 @@ vi.mock("../../process/exec.js", async (importOriginal) => ({
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
-  readPackageName: async () => "aurotrone",
+  readPackageName: async () => "max",
   readPackageVersion: async () => "2026.9.4",
   resolveGlobalManager: async () => state.manager,
   resolveNodeRunner: () => "/current/node",
@@ -85,8 +85,8 @@ beforeEach(() => {
   state.sqliteText = true;
 });
 afterEach(() => vi.unstubAllGlobals());
-const rootB = path.resolve(".n1-fixture/B/node_modules/aurotrone");
-const rootA = path.resolve(".n1-fixture/A/lib/node_modules/aurotrone");
+const rootB = path.resolve(".n1-fixture/B/node_modules/max");
+const rootA = path.resolve(".n1-fixture/A/lib/node_modules/max");
 const executor = { enter: async () => ({ assertCurrent: vi.fn() }) };
 async function resolve(servicePlan: {
   rootRedirect: { root: string; previousRoot: string } | null;
@@ -166,7 +166,7 @@ it.each([
     state.sqliteText = sqliteText;
     const serviceRoot = nodeService
       ? rootA
-      : path.resolve(".n1-fixture/service/install/global/node_modules/aurotrone");
+      : path.resolve(".n1-fixture/service/install/global/node_modules/max");
     const runner = nodeService ? "/old/node" : "/service/bin/bun";
     const target = await resolve(
       nodeService
@@ -214,7 +214,7 @@ it.each([
         : {
             ok: false,
             error: expect.stringContaining(
-              `Required: aurotrone@2027.1.0 Node >=26.12.1; detected: Node ${node}${nodeService ? " at /old/node" : ""}`,
+              `Required: max@2027.1.0 Node >=26.12.1; detected: Node ${node}${nodeService ? " at /old/node" : ""}`,
             ),
             failureFacts: [{ check: "node-runtime", code: "node-runtime-preflight" }],
           },

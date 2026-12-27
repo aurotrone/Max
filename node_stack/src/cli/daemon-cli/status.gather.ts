@@ -3,7 +3,7 @@ import {
   resolveConfigPath,
   resolveStateDir,
 } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { resolveSecretInputRef } from "../../config/types.secrets.js";
 import { readLastGatewayErrorLine } from "../../daemon/diagnostics.js";
 import { inspectGatewayHeapLimit } from "../../daemon/gateway-heap.js";
@@ -30,7 +30,7 @@ import {
   readGatewayRecentCrashesAsync,
 } from "../../infra/gateway-boot-lifecycle.js";
 import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import { inspectPortConnections } from "../../infra/ports-inspect.js";
 import type { PortConnection } from "../../infra/ports-types.js";
 import { resolveEnvironmentValue } from "../../infra/process-env.js";
@@ -111,7 +111,7 @@ async function inspectEstablishedGatewayClients(params: {
 }
 
 function hasActiveGatewayExecProbeCredential(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   explicitAuth: { token?: string; password?: string };
 }): boolean {
@@ -147,18 +147,18 @@ async function checkStatusStateSchema(
   signal?: AbortSignal,
 ): Promise<void> {
   const {
-    preflightAurotroneDatabaseSchemas,
-    AurotroneDatabaseSchemaPreflightError,
-    getAurotroneDatabaseReadinessFailure,
-  } = await import("../../state/aurotrone-database-preflight.js");
-  const schemas = await preflightAurotroneDatabaseSchemas({
+    preflightMaxDatabaseSchemas,
+    MaxDatabaseSchemaPreflightError,
+    getMaxDatabaseReadinessFailure,
+  } = await import("../../state/max-database-preflight.js");
+  const schemas = await preflightMaxDatabaseSchemas({
     env: stateEnv,
     scope: "state",
     ...(inPlace ? { inspectStateInPlace: true } : { preferStateWalRead: true }),
     signal,
   });
   if (schemas.incompatible.length > 0) {
-    throw new AurotroneDatabaseSchemaPreflightError(schemas.incompatible);
+    throw new MaxDatabaseSchemaPreflightError(schemas.incompatible);
   }
   const unreadableStateDatabase = schemas.indeterminate.find(
     (database) => database.kind === "state",
@@ -167,7 +167,7 @@ async function checkStatusStateSchema(
     const { problem, recovery } = describeUnreadableStateDatabase(
       unreadableStateDatabase.path,
       unreadableStateDatabase.reason,
-      { cause: getAurotroneDatabaseReadinessFailure(unreadableStateDatabase) },
+      { cause: getMaxDatabaseReadinessFailure(unreadableStateDatabase) },
     );
     throw new Error(`${problem}. ${recovery}`);
   }
@@ -208,7 +208,7 @@ async function gatherDaemonStatusImpl(
     ? await summarizeGatewayServiceLayout(command).catch(() => undefined)
     : undefined;
   const activePackageRoot = serviceLayout?.packageRootReal
-    ? await resolveAurotronePackageRoot({
+    ? await resolveMaxPackageRoot({
         moduleUrl: import.meta.url,
         argv1: process.argv[1],
       }).catch(() => null)
@@ -258,9 +258,9 @@ async function gatherDaemonStatusImpl(
       dashboardTarget && targetServiceCommand
         ? {
             ...mergedDaemonEnv,
-            AUROTRONE_GATEWAY_PORT: resolveEnvironmentValue(
+            MAX_GATEWAY_PORT: resolveEnvironmentValue(
               targetServiceCommand.environment,
-              "AUROTRONE_GATEWAY_PORT",
+              "MAX_GATEWAY_PORT",
             ),
           }
         : mergedDaemonEnv,
@@ -515,7 +515,7 @@ async function gatherDaemonStatusImpl(
               pluginVersionRestartReadiness = {
                 status: "unresolved",
                 reason:
-                  "Gateway service command is unavailable, so the post-restart Aurotrone version is unknown.",
+                  "Gateway service command is unavailable, so the post-restart Max version is unknown.",
                 ...(runningGatewayVersion ? { runningGatewayVersion } : {}),
               };
             } else {
@@ -524,7 +524,7 @@ async function gatherDaemonStatusImpl(
                 pluginVersionRestartReadiness = {
                   status: "unresolved",
                   reason:
-                    "Gateway service package version is unavailable, so the post-restart Aurotrone version is unknown.",
+                    "Gateway service package version is unavailable, so the post-restart Max version is unknown.",
                   ...(runningGatewayVersion ? { runningGatewayVersion } : {}),
                 };
               } else {
@@ -606,7 +606,7 @@ async function gatherDaemonStatusImpl(
       runtime: runtime?.inspectionFailure
         ? {
             ...runtime,
-            detail: `${runtime.detail}; retry with aurotrone gateway status --deep`,
+            detail: `${runtime.detail}; retry with max gateway status --deep`,
           }
         : runtime,
       configAudit,

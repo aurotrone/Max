@@ -13,7 +13,7 @@ timestamped observations, and builds timeline cards in the
 [Control UI](/web/control-ui). It can also generate daily standup notes and
 answer questions about a tracked day.
 
-Aurotrone-owned state stays on the Gateway under `<state-dir>/logbook/`, but
+Max-owned state stays on the Gateway under `<state-dir>/logbook/`, but
 model processing is not necessarily local. Sampled screenshots go to the
 configured vision route; observations and timeline text go to the default
 agent model. Use local model routes for both stages if screen content and
@@ -28,11 +28,11 @@ You need:
 
 - A connected node that exposes `screen.snapshot` or `logbook.snapshot`. The
   macOS app node needs Screen Recording permission. A headless macOS node host
-  (`aurotrone node run`) gets the plugin-provided `logbook.snapshot`
+  (`max node run`) gets the plugin-provided `logbook.snapshot`
   command backed by the system `screencapture` tool.
 - The bundled Codex plugin enabled and authenticated. Codex provides
   the structured image-extraction contract Logbook requires. Sign in with
-  `aurotrone models auth login --provider openai`; see
+  `max models auth login --provider openai`; see
   [Codex harness](/plugins/codex-harness) for other auth paths.
 - A working default agent model. Logbook uses it to synthesize cards, standup
   notes, and day Q&A after the vision pass.
@@ -42,8 +42,8 @@ You need:
 Enable the Codex and Logbook plugins:
 
 ```bash
-aurotrone plugins enable codex
-aurotrone plugins enable logbook
+max plugins enable codex
+max plugins enable logbook
 ```
 
 Configure an explicit vision model to make startup predictable:
@@ -72,10 +72,10 @@ changes apply automatically with the default hybrid reload mode (see
 start it, then inspect the registrations and open the dashboard:
 
 ```bash
-aurotrone plugins inspect logbook --runtime --json
-aurotrone nodes status --connected
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone dashboard
+max plugins inspect logbook --runtime --json
+max nodes status --connected
+max nodes describe --node <idOrNameOrIp>
+max dashboard
 ```
 
 The node description must include `screen.snapshot` or `logbook.snapshot`.
@@ -253,7 +253,7 @@ the derived-text methods directly.
 
 Check all three gates:
 
-1. `aurotrone plugins list --enabled` includes `logbook`.
+1. `max plugins list --enabled` includes `logbook`.
 2. The plugin or allowlist change applied successfully; see
    [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 3. The Control UI connection has `operator.write`; read-only sessions do not
@@ -265,9 +265,9 @@ recommended configuration.
 ### Capture reports an error
 
 ```bash
-aurotrone nodes status --connected
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone logs --follow
+max nodes status --connected
+max nodes describe --node <idOrNameOrIp>
+max logs --follow
 ```
 
 - Confirm the node exposes `screen.snapshot` or `logbook.snapshot`.

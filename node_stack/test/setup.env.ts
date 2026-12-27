@@ -2,7 +2,7 @@ import { installTestEnv } from "./test-env.js";
 
 process.env.VITEST = "true";
 
-const ENV_ISOLATION_SETUP = Symbol.for("aurotrone.envIsolationTestSetup");
+const ENV_ISOLATION_SETUP = Symbol.for("max.envIsolationTestSetup");
 
 type EnvIsolationHandle = { cleanup: () => void };
 

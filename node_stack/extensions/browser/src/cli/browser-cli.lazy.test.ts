@@ -14,11 +14,11 @@ const { registerBrowserCli } = await import("./browser-cli.js");
 
 async function run(command: string, positionalOptions = true) {
   const args = command.split(" ");
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   if (positionalOptions) {
     program.enablePositionalOptions();
   }
-  registerBrowserCli(program, ["node", "aurotrone", ...args]);
+  registerBrowserCli(program, ["node", "max", ...args]);
   await program.parseAsync(args, { from: "user" });
   return gateway.mock.calls.at(-1);
 }
@@ -39,7 +39,7 @@ describe("registerBrowserCli lazy browser subcommands", () => {
     ["--log-level debug evaluate", true],
   ] as const)("detects machine output for %s", (args, machine) => {
     expect(
-      isBrowserMachineOutput({ argv: ["node", "aurotrone", "browser", ...args.split(" ")] }),
+      isBrowserMachineOutput({ argv: ["node", "max", "browser", ...args.split(" ")] }),
     ).toBe(machine);
   });
 
@@ -82,9 +82,9 @@ describe("registerBrowserCli lazy browser subcommands", () => {
   });
 
   it("eagerly registers usable browser commands", async () => {
-    vi.stubEnv("AUROTRONE_DISABLE_LAZY_SUBCOMMANDS", "1");
-    const program = new Command().name("aurotrone").enablePositionalOptions();
-    registerBrowserCli(program, ["node", "aurotrone", "browser", "--help"]);
+    vi.stubEnv("MAX_DISABLE_LAZY_SUBCOMMANDS", "1");
+    const program = new Command().name("max").enablePositionalOptions();
+    registerBrowserCli(program, ["node", "max", "browser", "--help"]);
     await vi.dynamicImportSettled();
     await program.parseAsync(
       "browser --json cookies set session abc --url https://example.com".split(" "),

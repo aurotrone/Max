@@ -1,5 +1,5 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readSessionTranscriptBoundedMessageTailPageFromProjection } from "../config/sessions/session-accessor.sqlite-active-events-read.js";
 import { resolveVisibleHistoryEventCount } from "../config/sessions/session-accessor.sqlite-history-projection.js";
 import {
@@ -139,7 +139,7 @@ function readRecentSqliteMessageRecords(
 
 function filterSessionMessagesMatchingId(messages: unknown[], messageId: string): unknown[] {
   return messages.filter(
-    (message) => asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id === messageId,
+    (message) => asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id === messageId,
   );
 }
 

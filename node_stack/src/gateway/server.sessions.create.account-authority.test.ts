@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { resolveAgentDir, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import * as modelCatalogRuntime from "../agents/model-catalog.runtime.js";
@@ -10,7 +10,7 @@ import * as profileAuthority from "../state/user-channel-identity-operations.js"
 import { connectUserModelAccount, listUserProfileAuthLinks } from "../state/user-model-accounts.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { ModelAccountConnectAuthorityError } from "./model-account-connect-errors.js";
 import { createModelAccountConnectService } from "./model-account-connect.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -41,7 +41,7 @@ function withFixture(
   options: Parameters<typeof createFixture>,
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ layout: "state-only" }, async () =>
+  return withMaxTestState({ layout: "state-only" }, async () =>
     run(await createFixture(...options)),
   );
 }

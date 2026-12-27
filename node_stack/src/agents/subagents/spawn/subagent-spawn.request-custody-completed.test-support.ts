@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { tryFastAbortFromMessage } from "../../../auto-reply/reply/abort.js";
@@ -298,7 +298,7 @@ export function registerCompletedRequestCustodySpawnCases(options: RequestCustod
             cwd: input.workspaceDir,
             scopeKey: sessionKey,
           });
-          const result = await withEnvAsync({ AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" }, () =>
+          const result = await withEnvAsync({ MAX_EXEC_SHELL_SNAPSHOT: "0" }, () =>
             exec.execute("completed-routed-child-command", foregroundCommand(), run.abortSignal),
           );
           expect(asOptionalRecord(result.details)?.status).toBe("running");
@@ -427,7 +427,7 @@ export function registerCompletedRequestCustodySpawnCases(options: RequestCustod
             agentId: "main",
             ownerConnId: "later-human",
           };
-          laterHuman = await withEnvAsync({ AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" }, () =>
+          laterHuman = await withEnvAsync({ MAX_EXEC_SHELL_SNAPSHOT: "0" }, () =>
             withExecRequestTurn({ identity: laterIdentity }, async () => {
               const result = await commandTool({
                 ...laterIdentity,

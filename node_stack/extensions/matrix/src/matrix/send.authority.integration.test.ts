@@ -1,15 +1,15 @@
-import { resetPluginBlobStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
+import { resetPluginBlobStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withServer } from "max/plugin-sdk/test-env";
+import { chunkTextForOutbound } from "max/plugin-sdk/text-chunking";
 import { afterEach, expect, it } from "vitest";
 import { installMatrixTestRuntime } from "../test-runtime.js";
 import { MatrixClient } from "./sdk.js";
 import { sendMessageMatrix } from "./send.js";
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginBlobStoreForTests();
 });
 

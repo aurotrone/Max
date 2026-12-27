@@ -1,15 +1,15 @@
-import type { AurotronePluginCommandDefinition } from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AnyAgentTool, AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SpeechVoiceOption } from "aurotrone/plugin-sdk/speech";
+import type { MaxPluginCommandDefinition } from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { AnyAgentTool, MaxPluginToolFactory } from "max/plugin-sdk/plugin-entry";
+import type { SpeechVoiceOption } from "max/plugin-sdk/speech";
 import { expect, it, vi } from "vitest";
 import type { PluginRuntime } from "./api.js";
 import register from "./index.js";
 
 const gatewayMocks = vi.hoisted(() => ({ callGatewayTool: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => gatewayMocks);
+vi.mock("max/plugin-sdk/agent-harness-runtime", () => gatewayMocks);
 
-type CommandContext = Parameters<AurotronePluginCommandDefinition["handler"]>[0];
+type CommandContext = Parameters<MaxPluginCommandDefinition["handler"]>[0];
 type CommandOverrides = Partial<CommandContext>;
 type Config = Record<string, unknown>;
 type ConfigMutation = {
@@ -37,8 +37,8 @@ function createHarness(initialConfig: Config, voices?: SpeechVoiceOption[] | Err
     },
     tts: { listVoices },
   };
-  const registerCommand = vi.fn<(definition: AurotronePluginCommandDefinition) => void>();
-  const registerTool = vi.fn<(definition: AnyAgentTool | AurotronePluginToolFactory) => void>();
+  const registerCommand = vi.fn<(definition: MaxPluginCommandDefinition) => void>();
+  const registerTool = vi.fn<(definition: AnyAgentTool | MaxPluginToolFactory) => void>();
   register.register({ runtime, registerCommand, registerTool } as never);
   const command = registerCommand.mock.calls[0]?.[0];
   const definition = registerTool.mock.calls[0]?.[0];

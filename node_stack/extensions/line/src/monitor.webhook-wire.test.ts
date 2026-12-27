@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { postRawWebhook, withServer } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { postRawWebhook, withServer } from "max/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { monitorLineProvider } from "./monitor.js";
 
@@ -15,9 +15,9 @@ const { createLineBotMock, registerWebhookTargetWithPluginRouteMock } = vi.hoist
 
 vi.mock("./bot.js", () => ({ createLineBot: createLineBotMock }));
 
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/webhook-ingress")>(
-    "aurotrone/plugin-sdk/webhook-ingress",
+vi.mock("max/plugin-sdk/webhook-ingress", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/webhook-ingress")>(
+    "max/plugin-sdk/webhook-ingress",
   );
   return {
     ...actual,
@@ -70,7 +70,7 @@ describe("monitorLineProvider webhook body limits over a real connection", () =>
 
   afterAll(() => {
     vi.doUnmock("./bot.js");
-    vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
+    vi.doUnmock("max/plugin-sdk/webhook-ingress");
     vi.resetModules();
   });
 
@@ -79,7 +79,7 @@ describe("monitorLineProvider webhook body limits over a real connection", () =>
       channelAccessToken: "token",
       channelSecret: "secret", // pragma: allowlist secret
       accountId: "default",
-      config: {} as AurotroneConfig,
+      config: {} as MaxConfig,
       runtime: {} as RuntimeEnv,
     });
     const handler = requireRegisteredHandler();

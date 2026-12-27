@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { onSettled } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.ts";
@@ -36,7 +36,7 @@ function mountSearchSidebar(
   Object.assign(runtime.context, { gateway, runtimeConfig });
   let owner: ShellOwner;
   const view = mountSolid(() => {
-    owner = new ShellOwner(document.createElement("aurotrone-app-shell"), runtime);
+    owner = new ShellOwner(document.createElement("max-app-shell"), runtime);
     onSettled(() => runtimeConfig.subscribe(() => owner.invalidate()));
     return (
       <ShellSettingsSidebar
@@ -292,7 +292,7 @@ async function setup() {
   const outlet = mountRouterOutlet({ router, retryContext: context });
   await router.navigate("appearance", context);
   const view = mountSolid(() => {
-    const owner = new ShellOwner(document.createElement("aurotrone-app-shell"), runtime);
+    const owner = new ShellOwner(document.createElement("max-app-shell"), runtime);
     onSettled(() => runtimeConfig.subscribe(() => owner.invalidate()));
     return (
       <ShellSettingsSidebar

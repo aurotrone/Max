@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { getChildLogger } from "max/plugin-sdk/runtime-env";
 import { whatsappPlugin } from "../../channel.js";
 import { WHATSAPP_CONNECTION_CONTROLLER_CAPABILITY } from "../../connection-controller-runtime-context.js";
 import type { ActiveWebListener } from "../../inbound/types.js";
 import { getWhatsAppChannelRuntime } from "../../runtime.js";
 import { processMessage } from "./process-message.js";
 
-type Channel = NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>;
+type Channel = NonNullable<NonNullable<MaxConfig["channels"]>["whatsapp"]>;
 export type ReplyResolver = Parameters<typeof processMessage>[0]["replyResolver"];
 export const boundarySelf = "+12025550100";
 export const boundaryPeer = "+12025550101";
@@ -29,12 +29,12 @@ export async function createReplyBoundary(
   options: {
     channel?: Partial<Channel>;
     account?: NonNullable<Channel["accounts"]>[string];
-    agents?: AurotroneConfig["agents"];
+    agents?: MaxConfig["agents"];
     kind?: "direct" | "group";
   } = {},
 ) {
   const kind = options.kind ?? "direct";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace: path.join(root, "workspace") }, ...options.agents },
     session: { dmScope: "per-channel-peer" },
     channels: {
@@ -46,7 +46,7 @@ export async function createReplyBoundary(
       },
     },
   };
-  await fs.writeFile(path.join(root, ".aurotrone", "aurotrone.json"), JSON.stringify(cfg));
+  await fs.writeFile(path.join(root, ".max", "max.json"), JSON.stringify(cfg));
   const route = resolveAgentRoute({
     cfg,
     channel: "whatsapp",

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import { buildChildEnv } from "../../scripts/ci-run-node-test-shard.mts";
 import {
@@ -127,15 +127,15 @@ export function expectProjectedNodeTestResources(
     buildChildEnv(
       { kind: "group", name: entry.shard_name, plan: entry },
       {
-        AUROTRONE_VITEST_MAX_WORKERS: row.planConcurrency === 1 ? "8" : "2",
+        MAX_VITEST_MAX_WORKERS: row.planConcurrency === 1 ? "8" : "2",
         ...row.env,
       },
       scratchDir,
       0,
     );
   const projected = childEnv(job, group);
-  const { AUROTRONE_VITEST_INCLUDE_FILE: _projectedIncludes, ...projectedResources } = projected;
-  const { AUROTRONE_VITEST_INCLUDE_FILE: _ownerIncludes, ...ownerResources } = childEnv(
+  const { MAX_VITEST_INCLUDE_FILE: _projectedIncludes, ...projectedResources } = projected;
+  const { MAX_VITEST_INCLUDE_FILE: _ownerIncludes, ...ownerResources } = childEnv(
     ownerJob,
     owner,
   );

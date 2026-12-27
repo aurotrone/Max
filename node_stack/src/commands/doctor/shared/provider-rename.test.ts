@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { prepareOperatorModelPolicy } from "../../../agents/operator-model-policy.js";
 import type { GatewayOperatorRoleDefinition } from "../../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { createTestModelDefinition as model } from "../../test-runtime-config-helpers.js";
 import {
   applyProviderRenames,
@@ -14,18 +14,18 @@ const renames: ProviderRename[] = [
   { from: "ollama", to: "ollama-cloud", baseUrl: "https://ollama.com" },
 ];
 
-function configFor(baseUrl: string): AurotroneConfig {
+function configFor(baseUrl: string): MaxConfig {
   return {
     models: { providers: { ollama: { baseUrl, api: "ollama", models: [model("qwen:cloud")] } } },
     agents: { defaults: { model: "ollama/qwen:cloud" } },
   };
 }
 
-function migrate(config: AurotroneConfig) {
+function migrate(config: MaxConfig) {
   return applyProviderRenames(config, planProviderRenames(config, renames));
 }
 
-function expectStable(input: AurotroneConfig, before: AurotroneConfig, migrated: AurotroneConfig) {
+function expectStable(input: MaxConfig, before: MaxConfig, migrated: MaxConfig) {
   expect(input).toEqual(before);
   expect(migrate(migrated)).toEqual({ config: migrated, changes: [] });
 }

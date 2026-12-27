@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAgentEventTestHarness } from "../gateway/server-chat.agent-events.test-harness.js";
 import {
   emitAgentEvent,
@@ -38,7 +38,7 @@ import { resolvePluginRuntimeLoadContext } from "../plugins/runtime/load-context
 import type { RuntimeEnv } from "../runtime.js";
 import { captureAsyncWorkTracker } from "../shared/async-work-scope.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { SystemAgentConfiguredRoute } from "./inference-route.js";
 import {
   loadSetupInferencePluginGeneration,
@@ -60,18 +60,18 @@ vi.mock("../agents/runtime-plugins.js", () => ({
 afterEach(() => vi.restoreAllMocks());
 
 function embeddedRoute(
-  runtime: "codex" | "aurotrone" = "codex",
+  runtime: "codex" | "max" = "codex",
   provider = "openai",
   model = "gpt-5.6-sol",
 ): SystemAgentConfiguredRoute {
   const modelLabel = `${provider}/${model}`;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
-      entries: { main: { agentDir: "/tmp/aurotrone-agent" } },
+      entries: { main: { agentDir: "/tmp/max-agent" } },
       defaults: {
         model: modelLabel,
         models: { [modelLabel]: { agentRuntime: { id: runtime } } },
-        workspace: "/tmp/aurotrone-workspace",
+        workspace: "/tmp/max-workspace",
       },
     },
   };
@@ -81,7 +81,7 @@ function embeddedRoute(
     model,
     modelLabel,
     agentId: "main",
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     agentHarnessRuntimeOverride: runtime,
     sourceConfig: config,
     runConfig: config,
@@ -130,7 +130,7 @@ describe("setup inference plugin ownership", () => {
   ] as const)(
     "binds actual runtime selection (cold=$cold, fallback=$fallback, change=$change)",
     ({ cold, fallback, change }) =>
-      withAurotroneTestState({ label: "setup-runtime-owner" }, async (state) => {
+      withMaxTestState({ label: "setup-runtime-owner" }, async (state) => {
         const modelRef = "openai/gpt-6-astra";
         const manifest = {
           id: "codex",
@@ -140,11 +140,11 @@ describe("setup inference plugin ownership", () => {
         await state.writeJson("runtime/package.json", {
           name: "@fixture/codex",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         });
-        await state.writeJson("runtime/aurotrone.plugin.json", manifest);
+        await state.writeJson("runtime/max.plugin.json", manifest);
         await state.writeText("runtime/index.js", "export const revision = 1;");
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
             defaults: { model: modelRef },
@@ -234,7 +234,7 @@ describe("setup inference plugin ownership", () => {
                 });
                 if (fallback !== "not-allowlisted") {
                   expect(params.agentHarnessRuntimeOverride).toBeUndefined();
-                  expect(selection.selectedHarnessId).toBe(fallback ? "aurotrone" : "codex");
+                  expect(selection.selectedHarnessId).toBe(fallback ? "max" : "codex");
                 }
                 params.onSuccessfulAuthBinding?.({
                   agentHarnessId: selection.selectedHarnessId,
@@ -251,7 +251,7 @@ describe("setup inference plugin ownership", () => {
                       }),
                 });
                 if (change === "owner") {
-                  await state.writeJson("runtime/aurotrone.plugin.json", {
+                  await state.writeJson("runtime/max.plugin.json", {
                     ...manifest,
                     id: "codex-replacement",
                   });
@@ -292,7 +292,7 @@ describe("setup inference plugin ownership", () => {
                 expect.objectContaining({
                   ownerPluginIds,
                   auth: expect.objectContaining({
-                    agentHarnessId: fallback ? "aurotrone" : "codex",
+                    agentHarnessId: fallback ? "max" : "codex",
                   }),
                 }),
               );
@@ -320,7 +320,7 @@ describe("setup inference plugin ownership", () => {
   ])(
     "gives $provider its $timeoutMs setup budget",
     async ({ provider, baseUrl, modelUrl, remote, timeoutMs }) => {
-      const route = embeddedRoute("aurotrone", provider, "fixture-model");
+      const route = embeddedRoute("max", provider, "fixture-model");
       route.runConfig.models = {
         providers: {
           [route.provider]: {
@@ -341,7 +341,7 @@ describe("setup inference plugin ownership", () => {
   );
 
   it("runs an uncapped read-only probe with a detached transcript", async () => {
-    const route = embeddedRoute("aurotrone");
+    const route = embeddedRoute("max");
     vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(async (params) => {
       expect(params).toMatchObject({
         sessionPersistence: "detached",
@@ -368,7 +368,7 @@ describe("setup inference plugin ownership", () => {
   ] as const)(
     "verifies a %i-token runtime context and warns only a chosen small model (candidate: %s)",
     async (contextTokens, candidateSetup, warned) => {
-      const config = embeddedRoute("aurotrone", "fixture", "direct-model").runConfig;
+      const config = embeddedRoute("max", "fixture", "direct-model").runConfig;
       config.models = createFixtureProviderModels("http://127.0.0.1:18299/v1");
       vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(async (params) => ({
         payloads: [{ text: "OK" }],
@@ -409,7 +409,7 @@ describe("setup inference plugin ownership", () => {
   );
 
   it("leaves the context floor to setup callers, not the shared probe", async () => {
-    const route = embeddedRoute("aurotrone");
+    const route = embeddedRoute("max");
     vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(async () => {
       const reply = probeReply(route);
       const agentMeta = {
@@ -430,7 +430,7 @@ describe("setup inference plugin ownership", () => {
   ])(
     "explains a failed connection without calling it a timeout (%s)",
     async (code, message, nextStep) => {
-      const route = embeddedRoute("aurotrone");
+      const route = embeddedRoute("max");
       route.runConfig.models = {
         providers: {
           openai: {
@@ -492,8 +492,8 @@ describe("setup inference plugin ownership", () => {
   });
 
   it("loads newly installed package facts after the install lease cached their absence", async () => {
-    await withAurotroneTestState(
-      { label: "setup-plugin-generation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "setup-plugin-generation", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const config = {
           plugins: {
@@ -509,9 +509,9 @@ describe("setup inference plugin ownership", () => {
           await state.writeJson("plugin/package.json", {
             name: "@fixture/runtime",
             version: "1.0.0",
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           });
-          await state.writeJson("plugin/aurotrone.plugin.json", {
+          await state.writeJson("plugin/max.plugin.json", {
             id: "fixture-runtime",
             agentHarnesses: ["fixture-runtime"],
             configSchema: { type: "object" },
@@ -546,7 +546,7 @@ describe("setup inference plugin ownership", () => {
     const pluginRegistry = createEmptyPluginRegistry();
     const route = embeddedRoute();
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(route.sourceConfig);
-    const metadataSnapshot = createEmptyPluginMetadataSnapshot("/tmp/aurotrone-workspace");
+    const metadataSnapshot = createEmptyPluginMetadataSnapshot("/tmp/max-workspace");
     const probingRegistry = createEmptyPluginRegistry();
     setPluginRuntimeLoadContext(
       probingRegistry,
@@ -599,8 +599,8 @@ describe("setup inference plugin ownership", () => {
     expect(loadParams?.getConfiguredHarnessRuntimes()).toEqual([]);
   });
 
-  it("does not load plugins for a direct custom provider using the built-in Aurotrone harness", async () => {
-    const config = embeddedRoute("aurotrone", "fixture", "direct-model").runConfig;
+  it("does not load plugins for a direct custom provider using the built-in Max harness", async () => {
+    const config = embeddedRoute("max", "fixture", "direct-model").runConfig;
     config.models = createFixtureProviderModels("https://provider.example/v1");
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(config);
     expect(binding.ownerPluginIds).toEqual([]);
@@ -616,7 +616,7 @@ describe("setup probe projection", () => {
   it.each(["end", "error"] as const)(
     "keeps a completed probe out of Gateway projection (%s)",
     async (phase) => {
-      const route = embeddedRoute("aurotrone");
+      const route = embeddedRoute("max");
       const events: AgentEventRuntimePayload[] = [];
       const persistLifecycle = vi.fn(async () => undefined);
       const gateway = createAgentEventTestHarness({

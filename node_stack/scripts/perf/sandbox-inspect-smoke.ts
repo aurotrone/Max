@@ -30,7 +30,7 @@ const server = createServer((request, response) => {
       JSON.stringify({
         Id: id,
         State: { Running: true, Paused: false, Pid: 123 },
-        Config: { Labels: { "aurotrone.configHash": "fixture" } },
+        Config: { Labels: { "max.configHash": "fixture" } },
         HostConfig: { ReadonlyRootfs: true, ...(tmpfs ? { Tmpfs: tmpfs } : {}) },
         Mounts: [],
       }),

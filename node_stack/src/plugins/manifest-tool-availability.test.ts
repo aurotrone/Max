@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import {
@@ -8,8 +8,8 @@ import {
 } from "./manifest-tool-availability.js";
 import { createPluginManifestRecordFixture } from "./plugin-metadata.test-support.js";
 
-function makeConfig(value: Record<string, unknown>): AurotroneConfig {
-  return value as AurotroneConfig;
+function makeConfig(value: Record<string, unknown>): MaxConfig {
+  return value as MaxConfig;
 }
 
 const webSearchSignal = {
@@ -23,10 +23,10 @@ const guard = {
   allowedBaseUrls: ["https://api.x.ai/v1"],
 };
 
-function xaiConfig(config: Record<string, unknown>): AurotroneConfig {
+function xaiConfig(config: Record<string, unknown>): MaxConfig {
   return makeConfig({ plugins: { entries: { xai: { config } } } });
 }
-function configSignal(config: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
+function configSignal(config: MaxConfig, env: NodeJS.ProcessEnv = {}) {
   return manifestConfigSignalPasses({ config, env, signal: webSearchSignal });
 }
 function secretRef(source: SecretRef["source"], provider = "shared"): SecretRef {
@@ -88,7 +88,7 @@ describe("manifestConfigSignalPasses", () => {
     { allowlist: ["XAI_API_KEY"], expected: true },
     { allowlist: ["OTHER_API_KEY"], expected: false },
   ])("honors the explicit env provider allowlist $allowlist", ({ allowlist, expected }) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...xaiConfig({
         webSearch: { apiKey: { source: "env", provider: "shared", id: "XAI_API_KEY" } },
       }),
@@ -99,7 +99,7 @@ describe("manifestConfigSignalPasses", () => {
 });
 
 describe("hasManifestToolAvailability", () => {
-  it.each<readonly [SecretRef, AurotroneConfig["secrets"], boolean]>([
+  it.each<readonly [SecretRef, MaxConfig["secrets"], boolean]>([
     [
       secretRef("store"),
       {
@@ -118,7 +118,7 @@ describe("hasManifestToolAvailability", () => {
     [secretRef("store", "default"), { defaults: { store: "shared" } }, false],
     [secretRef("file", "default"), undefined, false],
   ])("checks %j with providers %j through config-only metadata: %s", (ref, secrets, expected) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...xaiConfig({ webSearch: { apiKey: ref } }),
       secrets,
     };

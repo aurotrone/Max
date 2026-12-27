@@ -1,5 +1,5 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { assert, describe, expect, it, vi } from "vitest";
 import entry, { registerMatrixFullRuntime } from "./index.js";
 
@@ -24,7 +24,7 @@ vi.mock("./src/matrix/subagent-hooks.js", () => runtimeMocks);
 
 describe("matrix plugin", () => {
   it("registers matrix CLI through a descriptor-backed lazy registrar", async () => {
-    const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
+    const registerCli = vi.fn<MaxPluginApi["registerCli"]>();
     const registerGatewayMethod = vi.fn();
     entry.register(
       createTestPluginApi({

@@ -1,12 +1,12 @@
-import type { AurotronePluginService } from "aurotrone/plugin-sdk/core";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxPluginService } from "max/plugin-sdk/core";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import plugin from "./index.js";
 
 export function createRegisteredAcpxService(
   options: Parameters<typeof createTestPluginApi>[0] = {},
 ) {
-  let service: AurotronePluginService | undefined;
+  let service: MaxPluginService | undefined;
   plugin.register(
     createTestPluginApi({
       id: "acpx",

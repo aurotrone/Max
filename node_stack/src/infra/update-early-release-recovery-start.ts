@@ -59,9 +59,9 @@ const PASSED_ENV = [
   "XDG_CONFIG_HOME",
   "XDG_RUNTIME_DIR",
   "DBUS_SESSION_BUS_ADDRESS",
-  "AUROTRONE_HOME",
-  ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS.filter((key) => key !== "AUROTRONE_STATE_DIR"),
-  "AUROTRONE_AGENT_DIR",
+  "MAX_HOME",
+  ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS.filter((key) => key !== "MAX_STATE_DIR"),
+  "MAX_AGENT_DIR",
   "PI_CODING_AGENT_DIR",
   "COREPACK_HOME",
   "NODE_EXTRA_CA_CERTS",
@@ -95,7 +95,7 @@ function findDriver(): RecoveryPlan["driver"] | undefined {
     if (!shown || !start) {
       return undefined;
     }
-    if (shown.argv.includes("update") || shown.argv[0] === "aurotrone") {
+    if (shown.argv.includes("update") || shown.argv[0] === "max") {
       return { pid, start };
     }
     pid = shown.parent;
@@ -118,7 +118,7 @@ function traceCommand(file: string): string | null {
   let current = file;
   for (let hop = 0; hop < 4; hop++) {
     const real = realpath(current);
-    if (path.basename(real) === "aurotrone.mjs") {
+    if (path.basename(real) === "max.mjs") {
       return path.dirname(real);
     }
     let text = "";
@@ -206,7 +206,7 @@ async function resolveSupervisor(
     }
     return {
       supervisor: "systemd",
-      unit: `aurotrone-update-recovery${resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)}`,
+      unit: `max-update-recovery${resolveGatewayProfileSuffix(env.MAX_PROFILE)}`,
       serviceDir: resolveSystemdUserUnitDir(home, env.XDG_CONFIG_HOME),
     };
   }
@@ -215,10 +215,10 @@ async function resolveSupervisor(
     if (!ok(await run(["launchctl", "print", domain]))) {
       return { reason: `launchd's ${domain} domain is not available (no desktop login session)` };
     }
-    const profile = env.AUROTRONE_PROFILE?.trim();
+    const profile = env.MAX_PROFILE?.trim();
     return {
       supervisor: "launchd",
-      unit: `ai.aurotrone.update-recovery${profile && profile !== "default" ? `.${profile}` : ""}`,
+      unit: `ai.max.update-recovery${profile && profile !== "default" ? `.${profile}` : ""}`,
       domain,
       log: path.join(change.stateDir, "logs", "update-recovery.log"),
       serviceDir: path.join(home, "Library", "LaunchAgents"),
@@ -318,7 +318,7 @@ async function planRecovery(
     const shown = await git(run, dir, "rev-parse", "--show-toplevel");
     return ok(shown) ? realpath(shown.output.trim()) : null;
   };
-  const launcher = path.join(change.prefix, "aurotrone-launcher.mjs");
+  const launcher = path.join(change.prefix, "max-launcher.mjs");
   const legacyPath = legacyLinkPath(change);
   const legacy = realpath(legacyPath);
   const entry = service.entry ? realpath(service.entry) : "";
@@ -328,25 +328,25 @@ async function planRecovery(
   ) {
     return { reason: "the Gateway service runs another installation" };
   }
-  const cli = findOnPath("aurotrone", env);
+  const cli = findOnPath("max", env);
   const cliRoot = cli ? traceCommand(cli) : null;
   if (cli && !cliRoot) {
-    return { reason: "the `aurotrone` command on PATH could not be traced to an installation" };
+    return { reason: "the `max` command on PATH could not be traced to an installation" };
   }
   if (cliRoot && (await toplevel(cliRoot)) !== realpath(checkout)) {
-    return { reason: "the `aurotrone` command on PATH runs another installation" };
+    return { reason: "the `max` command on PATH runs another installation" };
   }
   if (cli) {
     const version = await run([cli, "--version"]);
     const commit = /\(([0-9a-f]{7,40})\)/u.exec(version.output)?.[1];
     const serving = [buildCommit(checkout), buildCommit(legacy)].flatMap((sha) => sha ?? []);
     if (!commit || !serving.some((sha) => sha.startsWith(commit))) {
-      return { reason: "the `aurotrone` command on PATH runs another build" };
+      return { reason: "the `max` command on PATH runs another build" };
     }
   } else if (entry === launcher) {
     return {
       reason:
-        "the installation the Gateway service runs could not be identified (it starts the release launcher and `aurotrone` is not on PATH)",
+        "the installation the Gateway service runs could not be identified (it starts the release launcher and `max` is not on PATH)",
     };
   }
   if (!(await isGatewayRunning(supervisor, service.sourcePath, domain, run))) {
@@ -390,7 +390,7 @@ async function planRecovery(
       checkout,
       branch: branch.output.trim(),
       target,
-      release: path.join(change.prefix, "recovery", "aurotrone"),
+      release: path.join(change.prefix, "recovery", "max"),
       prefix: change.prefix,
       stateDir: change.stateDir,
       serviceFile: service.sourcePath,
@@ -519,7 +519,7 @@ async function keepAndStart(
   });
   const environment = Object.fromEntries([
     ...PASSED_ENV.flatMap((key) => (deps.env[key] ? [[key, deps.env[key]!]] : [])),
-    ...(deps.env.AUROTRONE_STATE_DIR ? [["AUROTRONE_STATE_DIR", path.resolve(change.stateDir)]] : []),
+    ...(deps.env.MAX_STATE_DIR ? [["MAX_STATE_DIR", path.resolve(change.stateDir)]] : []),
   ]);
   const failed = await startRecoveryJob({
     plan,

@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createJsonlRequestTailer } from "../../../../scripts/e2e/lib/codex-media-path/jsonl-request-tail.mts";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import {
   resolveCronJobsStorePathFromConfig,
   saveCronJobsStore,
 } from "../../../../src/cron/store.js";
 import type { CronStoredJob } from "../../../../src/cron/types.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../../src/state/max-agent-db.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../../src/test-utils/session-state-cleanup.js";
 import {
@@ -18,7 +18,7 @@ import {
 import type { FixtureReceiptChannel } from "../../../helpers/fixture-receipts.js";
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import { connectGatewayStatusClient, postJson } from "../../../helpers/gateway-e2e-harness.js";
-import type { AurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { withinTest } from "../../../helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
@@ -32,7 +32,7 @@ const ACCOUNT_ID = "qa-codex-account";
 const MODEL = "openai/gpt-5.6-luna";
 const MISSING_PROFILE_ID = "openai:missing";
 const SELECTED_AUTH_PROFILE_UNAVAILABLE_USER_TEXT =
-  "This saved login isn't available. Choose another login under Models in the Aurotrone app or run `aurotrone configure`.";
+  "This saved login isn't available. Choose another login under Models in the Max app or run `max configure`.";
 const PRODUCT_OUTPUT = "QA_CODEX_AUTH_PRODUCT_PROOF_OK";
 const REQUEST_TIMEOUT_MS = 60_000;
 const EXPECTED_LOGIN = {
@@ -42,7 +42,7 @@ const EXPECTED_LOGIN = {
   chatgptPlanType: null,
 };
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let receipts: FixtureReceiptChannel;
 let receiptClientUrl: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
@@ -98,7 +98,7 @@ function expectBoundedMissingProfileRecovery(
 }
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -137,7 +137,7 @@ function chatgptAccessToken(accountId: string): string {
   ].join(".");
 }
 
-async function waitForAssistantHistory(testInstance: AurotroneTestInstance, expected: string) {
+async function waitForAssistantHistory(testInstance: MaxTestInstance, expected: string) {
   const client = await connectGatewayStatusClient(testInstance);
   try {
     return await vi.waitFor(
@@ -187,7 +187,7 @@ async function waitForAssistantHistory(testInstance: AurotroneTestInstance, expe
 }
 
 async function connectGatewayEventClient(
-  testInstance: AurotroneTestInstance,
+  testInstance: MaxTestInstance,
   events: GatewayEvent[],
 ) {
   return acquireGatewayTestClient(
@@ -221,7 +221,7 @@ async function createAuthGateway(missingProfile = false) {
     nativeModel: MODEL,
     logging: missingProfile ? { consoleLevel: "debug" } : undefined,
     env: missingProfile
-      ? { AUROTRONE_LOG_LEVEL: undefined, VITEST: undefined, NODE_ENV: undefined }
+      ? { MAX_LOG_LEVEL: undefined, VITEST: undefined, NODE_ENV: undefined }
       : undefined,
   });
 }
@@ -232,8 +232,8 @@ describe("Codex auth product proof", () => {
     { timeout: 240_000 },
     async ({ signal }) => {
       instance = await createAuthGateway();
-      instance.env.AUROTRONE_SKIP_CRON = "0";
-      const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+      instance.env.MAX_SKIP_CRON = "0";
+      const config: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await instance.state.writeConfig({
         ...config,
         agents: {
@@ -248,7 +248,7 @@ describe("Codex auth product proof", () => {
         },
       });
       const requestLog = instance.state.path("codex-heartbeat-app-server.jsonl");
-      instance.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
+      instance.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
       const appServerLog = createJsonlRequestTailer<AppServerLogEntry>(requestLog);
       const createdAtMs = Date.now();
       const job: CronStoredJob = {
@@ -349,7 +349,7 @@ describe("Codex auth product proof", () => {
       instance = await createAuthGateway();
 
       const requestLog = instance.state.path("codex-auth-app-server.jsonl");
-      instance.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
+      instance.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
       const appServerLog = createJsonlRequestTailer<AppServerLogEntry>(requestLog);
       await runCodexAuthDoctorMigrationProof(instance, {
         accountId: ACCOUNT_ID,
@@ -384,13 +384,13 @@ describe("Codex auth product proof", () => {
       const usageRequestLog = instance.state.path("codex-auth-usage-app-server.jsonl");
       const usageLog = createJsonlRequestTailer<AppServerLogEntry>(usageRequestLog);
       const cliEnv = instance.env;
-      cliEnv.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = usageRequestLog;
+      cliEnv.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = usageRequestLog;
       const status = await instance
         .cli(["status", "--usage", "--json", "--timeout", "60000"], {
           timeoutMs: 120_000,
         })
         .finally(() => {
-          cliEnv.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
+          cliEnv.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
         });
       expect(status.code, status.stderr).toBe(0);
       expect(status.stdout).toContain("qa-codex-account@example.com");
@@ -413,7 +413,7 @@ describe("Codex auth product proof", () => {
       instance = await createAuthGateway(true);
 
       const requestLog = instance.state.path("codex-auth-app-server.jsonl");
-      instance.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
+      instance.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
       const appServerLog = createJsonlRequestTailer<AppServerLogEntry>(requestLog);
       await instance.state.writeAuthProfiles({
         version: 1,

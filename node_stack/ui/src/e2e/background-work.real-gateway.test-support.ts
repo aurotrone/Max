@@ -11,7 +11,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
-import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import { createMaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 
@@ -28,9 +28,9 @@ export const backgroundWorkFixture = {
 };
 
 export async function createBackgroundWorkInstance(port: number, notifyOnExit = false) {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "background-work",
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+    env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
     config: {
       update: { checkOnStart: false },
       gateway: { controlUi: { enabled: true } },
@@ -44,7 +44,7 @@ export async function createBackgroundWorkInstance(port: number, notifyOnExit = 
       agents: {
         ownership: "explicit",
         defaults: {
-          workspace: "${AUROTRONE_WORKSPACE_DIR}",
+          workspace: "${MAX_WORKSPACE_DIR}",
           model: "background-fixture/parent",
           modelPolicy: { allow: ["background-fixture/*"] },
         },
@@ -67,7 +67,7 @@ export async function createBackgroundWorkInstance(port: number, notifyOnExit = 
       plugins: { allow: [] },
     },
   });
-  instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.path("public-workspace");
+  instance.env.MAX_WORKSPACE_DIR = instance.state.path("public-workspace");
   return instance;
 }
 

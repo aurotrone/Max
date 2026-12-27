@@ -46,15 +46,15 @@ import {
   NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
 } from "../../shared/device-bootstrap-profile.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_BOOTSTRAP_TOKEN,
   createGatewayAuthRateLimiter,
@@ -134,10 +134,10 @@ function attachTrackedGatewayWs(params: Parameters<typeof attachGatewayWsForTest
 }
 
 async function withStartupTestState<T>(
-  options: Parameters<typeof createAurotroneTestState>[0],
-  run: (state: AurotroneTestState) => Promise<T>,
+  options: Parameters<typeof createMaxTestState>[0],
+  run: (state: MaxTestState) => Promise<T>,
 ): Promise<T> {
-  const state = await createAurotroneTestState({ ...options, prepareProfileCatalog: true });
+  const state = await createMaxTestState({ ...options, prepareProfileCatalog: true });
   const work = new AsyncWorkScope();
   return await runQaGatewayFixture(
     () => work.track(() => run(state)),
@@ -151,9 +151,9 @@ async function withStartupTestState<T>(
 
 afterEach(async () => {
   await drainStartupCleanups(connectionCleanups);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetGatewayWorkAdmission();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 });
 
@@ -346,7 +346,7 @@ async function seedProvisioningNodeSetup() {
       tarballPath: "/synthetic-node-runtime.tgz",
       tarballSha256: "a".repeat(64),
       tarballBytes: 1,
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       buildId: "gateway-source-build",
       enabledPluginIds: [],
     }),
@@ -596,7 +596,7 @@ describe("attachGatewayWsConnectionHandler startup readiness", () => {
           ).resolves.toMatchObject({ completion: { deliveryState: "uncertain" } });
           closeEnrollment(enrollment);
           if (environmentState !== "provisioning") {
-            runAurotroneStateWriteTransaction((database) => {
+            runMaxStateWriteTransaction((database) => {
               database.db
                 .prepare(
                   "UPDATE worker_environments SET state = ?, lease_id = ?, attached_session_ids_json = ? WHERE node_setup_id = ?",

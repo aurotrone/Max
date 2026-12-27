@@ -1,17 +1,17 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "aurotrone/plugin-sdk/fetch-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/fetch-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { recoverIMessageBridge } from "./bridge-recovery.js";
 import { expandIMessageUserPath } from "./cli-path.js";
 import { DEFAULT_IMESSAGE_PROBE_TIMEOUT_MS } from "./constants.js";
@@ -79,7 +79,7 @@ function isIMessageBridgeStall(error: unknown): boolean {
 
 const BRIDGE_STALL_GUIDANCE =
   "The imsg private API bridge stopped responding. Run `imsg launch` to re-inject the dylib, " +
-  "then `aurotrone channels status --probe` to refresh capability detection.";
+  "then `max channels status --probe` to refresh capability detection.";
 
 function describeIMessageBridgeStall(error: unknown): unknown {
   if (error instanceof IMessageRpcRequestError) {

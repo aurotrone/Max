@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type { StorageLocationConfig } from "../config/types.storage.js";
 import { hasErrnoCode, isMissingPathError } from "../infra/errno.js";
@@ -26,7 +26,7 @@ import type { StorageObjectInfo } from "./types.js";
 
 export type StorageLocationParams = {
   name: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   registry?: StorageRegistry;
   env?: NodeJS.ProcessEnv;
   signal?: AbortSignal;
@@ -82,7 +82,7 @@ function configuredLocation(params: StorageLocationParams): StorageLocationConfi
 function unavailable(name: string, displayTarget?: string): StorageLocationError {
   return new StorageLocationError(
     "unavailable",
-    `Storage location "${name}"${displayTarget ? ` (${displayTarget})` : ""} has no initialization marker. If this is a new location, run \`aurotrone storage init ${name}\`; otherwise reconnect the disk or check the bucket and prefix.`,
+    `Storage location "${name}"${displayTarget ? ` (${displayTarget})` : ""} has no initialization marker. If this is a new location, run \`max storage init ${name}\`; otherwise reconnect the disk or check the bucket and prefix.`,
   );
 }
 
@@ -416,7 +416,7 @@ export async function probeStorageLocation(
 }
 
 export function listStorageLocations(
-  config: AurotroneConfig,
+  config: MaxConfig,
   registry?: StorageRegistry,
 ): Array<{ name: string; provider: string; encrypted: boolean; displayTarget?: string }> {
   return Object.entries(config.storage?.locations ?? {})

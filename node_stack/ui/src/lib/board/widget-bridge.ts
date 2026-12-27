@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { hasNativeExternalLink, postNativeExternalLink } from "../../app/native-link-routing.ts";
 import { dispatchWidgetPrompt } from "../../components/mcp-app-security.ts";
 import { openExternalUrlSafe } from "../open-external-url.ts";
 
 type BoardWidgetBridgeRequest = {
-  type: "aurotrone:widget-bridge-request";
+  type: "max:widget-bridge-request";
   id: string;
   method: string;
   params: unknown;
@@ -35,7 +35,7 @@ export function isBoardWidgetBridgeRequest(value: unknown): value is BoardWidget
   }
   const request = value as Partial<BoardWidgetBridgeRequest>;
   return (
-    request.type === "aurotrone:widget-bridge-request" &&
+    request.type === "max:widget-bridge-request" &&
     typeof request.id === "string" &&
     request.id.length > 0 &&
     request.id.length <= 128 &&

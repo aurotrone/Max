@@ -16,10 +16,10 @@ import {
   recordUpdateRunStepAsync,
 } from "../infra/update-run-write.async.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { VERSION } from "../version.js";
 import { observeLegacyTrialReadiness } from "./gateway-trial.js";
 import { legacyTrialReceipt } from "./legacy-trial-record.js";
@@ -36,7 +36,7 @@ vi.mock("../version.js", async (original) => ({
 }));
 const directories: string[] = [];
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const dir of directories.splice(0)) {
@@ -47,11 +47,11 @@ afterEach(async () => {
 async function fixture(nestedSlot = false) {
   const state = await fs.mkdtemp(path.join(os.tmpdir(), "legacy-trial-"));
   directories.push(state);
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
-  openAurotroneStateDatabase();
+  vi.stubEnv("MAX_STATE_DIR", state);
+  vi.stubEnv("MAX_LAUNCHER_IPC", "");
+  openMaxStateDatabase();
   const prefix = resolvePrefix();
-  const packagePath = nestedSlot ? path.join("lib", "node_modules", "aurotrone") : "aurotrone";
+  const packagePath = nestedSlot ? path.join("lib", "node_modules", "max") : "max";
   const slot = path.join(prefix, packagePath);
   const root = path.join(prefix, "releases", "exact-candidate", packagePath);
   await fs.mkdir(root, { recursive: true });
@@ -59,7 +59,7 @@ async function fixture(nestedSlot = false) {
   await fs.symlink(root, slot, "junction");
   const trial = {
     target: path.relative(path.dirname(slot), root),
-    previous: "releases/previous/aurotrone",
+    previous: "releases/previous/max",
     version: VERSION,
     buildId: "legacy-candidate-build",
     createdAt: Date.now(),
@@ -84,7 +84,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     const home = path.dirname(prefix);
     const checkout = path.join(home, "checkout");
     const bin = path.join(home, ".local", "bin");
-    const wrapper = path.join(bin, "aurotrone");
+    const wrapper = path.join(bin, "max");
     await fs.mkdir(bin, { recursive: true });
     await fs.writeFile(
       wrapper,
@@ -101,7 +101,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     await observeLegacyTrialReadiness(f.trial.buildId, f.root, captured);
 
     expect(await fs.readFile(wrapper, "utf8")).toContain(
-      path.join(prefix, "aurotrone-launcher.mjs"),
+      path.join(prefix, "max-launcher.mjs"),
     );
   },
 );
@@ -123,7 +123,7 @@ it("keeps the admitted activation ledger across asynchronous trial discovery", a
   const f = await fixture();
   const original = { env: { ...process.env } };
   const foreignState = path.join(path.dirname(resolvePrefix()), "other-profile");
-  const foreign = { env: { ...process.env, AUROTRONE_STATE_DIR: foreignState } };
+  const foreign = { env: { ...process.env, MAX_STATE_DIR: foreignState } };
   await createUpdateRunAsync({ runId: f.runId, trigger: "cli", target: { kind: "git" } }, foreign);
   await recordUpdateRunPhaseAsync(f.runId, "restarting", {}, foreign);
   const before = await getUpdateRunAsync(f.runId, foreign);
@@ -131,7 +131,7 @@ it("keeps the admitted activation ledger across asynchronous trial discovery", a
   vi.spyOn(fs, "readFile").mockImplementation(async (...args) => {
     const bytes = await read(...args);
     if (args[0] === f.file) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", foreignState);
+      vi.stubEnv("MAX_STATE_DIR", foreignState);
     }
     return bytes;
   });
@@ -148,7 +148,7 @@ it.each(["running", "abandoned", "nested-slot", "complete-oldest-in-long-history
     const f = await fixture(kind === "nested-slot");
     let historyFailure: UpdateRunRecord | undefined;
     if (kind.endsWith("-in-long-history")) {
-      f.trial.previous = "releases/" + "old-generation/".repeat(80) + "aurotrone";
+      f.trial.previous = "releases/" + "old-generation/".repeat(80) + "max";
       await fs.writeFile(f.file, JSON.stringify(f.trial));
       for (let index = 0; index < 100; index++) {
         const other = await createUpdateRunAsync({ trigger: "cli" });
@@ -311,7 +311,7 @@ it.each(["unrelated-failure", "wrong-candidate", "stored-recovery"])(
     }
     const before = await getUpdateRunAsync(f.runId);
     const result = await persistInterruptedUpdateObservationAsync(
-      captureAurotroneStateWorkerContext(),
+      captureMaxStateWorkerContext(),
       {
         legacyReady: legacyTrialReceipt(f.trial),
         detail: "The matching release is core-ready.",
@@ -344,10 +344,10 @@ it.each(["replaced-trial", "replaced-build", "invalid-trial"])(
     if (kind === "replaced-trial") {
       await fs.writeFile(f.file, JSON.stringify({ ...f.trial, createdAt: f.trial.createdAt + 1 }));
     } else if (kind === "replaced-build") {
-      const root = path.join(resolvePrefix(), "releases", "other-candidate", "aurotrone");
+      const root = path.join(resolvePrefix(), "releases", "other-candidate", "max");
       await fs.mkdir(root, { recursive: true });
-      await fs.unlink(path.join(resolvePrefix(), "aurotrone"));
-      await fs.symlink(root, path.join(resolvePrefix(), "aurotrone"), "junction");
+      await fs.unlink(path.join(resolvePrefix(), "max"));
+      await fs.symlink(root, path.join(resolvePrefix(), "max"), "junction");
     } else if (kind === "invalid-trial") {
       await fs.writeFile(f.file, "{unfinished");
     }

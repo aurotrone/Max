@@ -1,26 +1,26 @@
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
-import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
+import type { MaxStateDatabaseReadAdmission } from "./max-state-db-async-lifecycle.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { captureMaxStateReadWorkerContext } from "./max-state-worker-context.js";
 import {
   captureUserPreferenceRead,
   retainUserPreferenceRead,
 } from "./user-preferences-publication.js";
 
 type PinSnapshot = { sessionKeys: readonly string[]; isCurrent: () => boolean };
-const snapshots = new WeakMap<AurotroneStateDatabaseReadAdmission, Promise<PinSnapshot>>();
+const snapshots = new WeakMap<MaxStateDatabaseReadAdmission, Promise<PinSnapshot>>();
 
 export async function preparePersonalSessionPins(
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
 ) {
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const key = context.admission;
   for (;;) {
     let pending = snapshots.get(key);
     if (!pending) {
       pending = (async (): Promise<PinSnapshot> => {
         const isCurrent = await captureUserPreferenceRead(context.admission);
-        const reply = await executeExistingAurotroneStateRead(
+        const reply = await executeExistingMaxStateRead(
           { path: context.admission.databasePath, env: context.environment },
           { type: "userPreferences.sessionPins" },
           { context, current: true },

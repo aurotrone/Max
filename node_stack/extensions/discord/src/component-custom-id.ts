@@ -1,4 +1,4 @@
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   escapeCustomIdFieldValue,
   needsCustomIdFieldEscaping,
@@ -108,7 +108,7 @@ export function parseDiscordModalCustomId(id: string): string | null {
 }
 
 function parseDiscordCustomIdForInteraction(id: string, key: string): ComponentParserResult {
-  if (id === "*" || /^__aurotrone_discord_component_[a-z_]+_wildcard__$/.test(id)) {
+  if (id === "*" || /^__max_discord_component_[a-z_]+_wildcard__$/.test(id)) {
     return { key: "*", data: {} };
   }
   const parsed = parseCustomId(id);

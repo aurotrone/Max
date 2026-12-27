@@ -1,6 +1,6 @@
-import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
-import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { dispatchGatewayMethod } from "max/plugin-sdk/gateway-method-runtime";
+import type { GatewayRequestAuthorityV1 } from "max/plugin-sdk/gateway-request-authority";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { BeamHandoff } from "./types.js";
 
 export type BeamDestination =

@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { registerStatusHealthSessionsCommands } from "../cli/program/register.status-health-sessions.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import type { UsageSummary } from "../infra/provider-usage.types.js";
 import { createCompatibilityNotice } from "../plugins/status.test-fixtures.js";
@@ -85,9 +85,9 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.nodeService,
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => null,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => null,
 }));
 vi.mock("../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/config.js")>()),
@@ -130,7 +130,7 @@ vi.mock("../node-host/config.js", () => ({ loadNodeHostConfig: mocks.nodeConfig 
 
 Object.assign(mocks.runtime, createTestRuntime());
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   gateway: { mode: "local", bind: "loopback" },
   agents: {
     ownership: "explicit",
@@ -164,7 +164,7 @@ function runningService(label?: string, environment?: Record<string, string>) {
     ...(label ? { label } : {}),
     isLoaded: async () => true,
     readCommand: async () => ({
-      programArguments: ["aurotrone", label ?? "gateway", "run"],
+      programArguments: ["max", label ?? "gateway", "run"],
       ...(environment ? { environment } : {}),
     }),
     readRuntime: async () => (label ? { status: "running", pid: 42 } : { status: "running" }),
@@ -180,15 +180,15 @@ function setScan(overrides: Partial<StatusScanResult>) {
   mocks.scan.mockResolvedValue(currentScan);
 }
 const diagnostics = {
-  path: "/tmp/aurotrone.json",
+  path: "/tmp/max.json",
   issues: [{ path: "gateway.port", message: "invalid" }],
 };
 
 describe("status commands", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("AUROTRONE_PROFILE", "isolated");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+    vi.stubEnv("MAX_PROFILE", "isolated");
+    vi.stubEnv("MAX_CONTAINER_HINT", undefined);
     mocks.callGateway.mockReset().mockResolvedValue(null);
     mocks.usage.mockReset().mockResolvedValue(summaries.default);
     mocks.nodeConfig.mockReset().mockResolvedValue(null);
@@ -244,7 +244,7 @@ describe("status commands", () => {
           summary: { critical: 0, warn: 0, info: 0 },
           findings: [],
         });
-        const remoteConfig: AurotroneConfig = {
+        const remoteConfig: MaxConfig = {
           ...config,
           gateway: { mode: "remote", remote: { url: "wss://gateway.example.com" } },
         };
@@ -354,7 +354,7 @@ describe("status commands", () => {
     if (args.includes("--json")) {
       expect(JSON.parse(output).usage).toEqual(summary);
     } else {
-      expectText(output, ["Aurotrone status", "Diagnosis (read-only)"]);
+      expectText(output, ["Max status", "Diagnosis (read-only)"]);
       if (line) {
         expect(output).toContain(line);
         for (const provider of summary?.providers ?? []) {
@@ -380,7 +380,7 @@ describe("status commands", () => {
     "reports present config diagnostics in %s output",
     async (mode) => {
       if (mode === "container text") {
-        vi.stubEnv("AUROTRONE_CONTAINER_HINT", "staging");
+        vi.stubEnv("MAX_CONTAINER_HINT", "staging");
       }
       setScan({ configDiagnostics: diagnostics, gatewayReachable: mode !== "JSON" });
       if (mode === "failing deep health") {
@@ -401,12 +401,12 @@ describe("status commands", () => {
         }
         const repairCommand =
           mode === "container text"
-            ? "aurotrone --container staging doctor --fix"
-            : "aurotrone --profile isolated doctor --fix";
+            ? "max --container staging doctor --fix"
+            : "max --profile isolated doctor --fix";
         expect(text).toContain(
           [
             "Config diagnostics:",
-            "- Config file is invalid: /tmp/aurotrone.json",
+            "- Config file is invalid: /tmp/max.json",
             "- gateway.port: invalid",
             `- Fix: ${repairCommand}`,
             "",
@@ -479,7 +479,7 @@ describe("status commands", () => {
     });
     const text = await runStatusOutput({ verbose: true });
     for (const token of [
-      "Aurotrone status",
+      "Max status",
       "WhatsApp",
       "signal-cli unreachable",
       "Sessions",
@@ -525,7 +525,7 @@ describe("status commands", () => {
     });
     const text = await runStatusOutput();
     expect(text).toContain("node → gateway.example.com:19000 · no local gateway");
-    expect(text).toContain("aurotrone --profile isolated node status");
+    expect(text).toContain("max --profile isolated node status");
     expect(text).not.toContain("Gateway: local · ws://127.0.0.1:18789");
     expect(text).not.toContain("Fix reachability first");
   });
@@ -563,24 +563,24 @@ describe("status commands", () => {
     expect(text).toContain(
       "cold capability:tts (tts.providers.elevenlabs.apiKey): secret reference was not found",
     );
-    expect(text).toContain("Retry: aurotrone secrets reload");
+    expect(text).toContain("Retry: max secrets reload");
     const json = JSON.parse(await runStatusOutput({ json: true }));
     expect(json.secretDiagnostics).toEqual([]);
     expect(json.degradedSecretOwners).toEqual(currentScan.summary.degradedSecretOwners);
   });
 
   it("distinguishes service-wrapper secret diagnostics from the CLI context", async () => {
-    const wrapperPath = "/usr/local/bin/aurotrone-doppler";
+    const wrapperPath = "/usr/local/bin/max-doppler";
     mocks.gatewayService.mockReturnValue(
-      runningService(undefined, { AUROTRONE_WRAPPER: wrapperPath }),
+      runningService(undefined, { MAX_WRAPPER: wrapperPath }),
     );
     setScan({ secretDiagnostics: ["gateway.auth.token unavailable"] });
-    vi.stubEnv("AUROTRONE_WRAPPER", undefined);
+    vi.stubEnv("MAX_WRAPPER", undefined);
     const text = await runStatusOutput();
     expect(text).toContain("Secret diagnostics:");
-    expect(text).toContain("installed gateway service uses AUROTRONE_WRAPPER");
+    expect(text).toContain("installed gateway service uses MAX_WRAPPER");
     expect(text).toContain("current CLI process rather than the installed gateway service");
-    vi.stubEnv("AUROTRONE_WRAPPER", wrapperPath);
+    vi.stubEnv("MAX_WRAPPER", wrapperPath);
     const wrapped = await runStatusOutput();
     expectText(wrapped, ["Secret diagnostics:"], ["not running with that same wrapper"]);
   });
@@ -600,7 +600,7 @@ describe("status commands", () => {
       expected: [
         "Gateway pairing approval required.",
         "Reason: device is not approved yet.",
-        "Recovery: aurotrone --profile isolated devices approve req-close-456",
+        "Recovery: max --profile isolated devices approve req-close-456",
       ],
     },
     {
@@ -617,7 +617,7 @@ describe("status commands", () => {
         "Gateway scope upgrade approval required.",
         "Reason: device is asking for more scopes than currently approved.",
         "Hint: Review the requested scopes.",
-        "Recovery: aurotrone --profile isolated devices approve req-structured-789",
+        "Recovery: max --profile isolated devices approve req-structured-789",
       ],
     },
     {
@@ -654,8 +654,8 @@ describe("status commands", () => {
       );
     expect(recovery).toEqual([
       ...expected,
-      "Fallback: aurotrone --profile isolated devices approve --latest",
-      "Inspect: aurotrone --profile isolated devices list",
+      "Fallback: max --profile isolated devices approve --latest",
+      "Inspect: max --profile isolated devices list",
     ]);
   });
 });

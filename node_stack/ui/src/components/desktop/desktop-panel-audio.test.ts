@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { DesktopObserveResult } from "@aurotrone/gateway-protocol";
+import type { DesktopObserveResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { createStorageMock } from "../../test-helpers/storage.ts";
@@ -117,7 +117,7 @@ it.each([
     expect(button.disabled).toBe(false);
     expect(button.getAttribute("aria-disabled")).toBe("true");
     const tooltip = () =>
-      panel.querySelector<HTMLElement & { content: string }>("aurotrone-tooltip");
+      panel.querySelector<HTMLElement & { content: string }>("max-tooltip");
     expect(tooltip()?.content).toBe(
       "You can still use the desktop without sound. If you need audio, ask whoever manages the desktop to check pulseaudio and pulseaudio-utils, then restart it.",
     );

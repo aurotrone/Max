@@ -26,7 +26,7 @@ const shortFence = `\`\`\`json
 \`\`\``;
 
 const wideFence = `\`\`\`bash
-aurotrone gateway start ${"--flag value ".repeat(40)}
+max gateway start ${"--flag value ".repeat(40)}
 \`\`\``;
 
 async function setThemeMode(page: Page, mode: "dark" | "light"): Promise<void> {
@@ -69,10 +69,10 @@ suite.define(() => {
           ],
           historyMessages: [
             chatMessage("assistant", "Paste the design brief here and I’ll check the layout.", {
-              __aurotrone: { id: "brief-intro", seq: 1 },
+              __max: { id: "brief-intro", seq: 1 },
             }),
             chatMessage("user", prompt, {
-              __aurotrone: {
+              __max: {
                 id: "user-wrap",
                 seq: 2,
                 senderId: "profile-casey",
@@ -81,10 +81,10 @@ suite.define(() => {
               },
             }),
             chatMessage("assistant", "Got it. Which size should I check first?", {
-              __aurotrone: { id: "brief-response", seq: 3 },
+              __max: { id: "brief-response", seq: 3 },
             }),
             chatMessage("user", "Start with this one:\n\n```text\nsmall\n```", {
-              __aurotrone: { id: "user-short", seq: 4 },
+              __max: { id: "user-short", seq: 4 },
             }),
           ],
         });
@@ -97,7 +97,7 @@ suite.define(() => {
         const overflow = () =>
           viewport.evaluate((element) => element.scrollWidth - element.clientWidth);
         const capture = async (stage: string) => {
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
             return;
           }
           await page.locator(".agent-chat__composer-combobox textarea").click();
@@ -331,7 +331,7 @@ suite.define(() => {
               role: index % 2 === 0 ? "user" : "assistant",
               content: [{ type: "text", text: `Earlier diagnostic turn ${index}` }],
               timestamp: Date.now() - 40 + index,
-              __aurotrone: { id: `earlier-diagnostic-${index}`, seq: index + 1 },
+              __max: { id: `earlier-diagnostic-${index}`, seq: index + 1 },
             })),
             ...(
               [
@@ -343,7 +343,7 @@ suite.define(() => {
             ).map(([role, text, id], index) =>
               chatMessage(role, text, {
                 timestamp: Date.now() + index,
-                __aurotrone: { id, seq: 41 + index },
+                __max: { id, seq: 41 + index },
               }),
             ),
           ],

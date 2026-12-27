@@ -212,7 +212,7 @@ export function createModelProviderConfigActions(deps: {
                       name === profile.profileId ? t("modelProviders.profiles.kindApiKey") : name,
                   }),
                   help: {
-                    url: "https://docs.aurotrone.ai/concepts/model-failover#rotation-order",
+                    url: "https://docs.max.ai/concepts/model-failover#rotation-order",
                     label: t("modelProviders.apiKey.outsideOrderHelp"),
                   },
                 };

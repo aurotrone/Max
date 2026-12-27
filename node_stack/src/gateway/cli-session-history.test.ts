@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import {
   formatCliImageTurnContext,
@@ -27,9 +27,9 @@ import {
 import { requireGatewayRecord } from "./test-helpers.assertions.js";
 
 const CLAUDE_RESUME_DRIFT_NOTES = [
-  "Aurotrone resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=system-prompt.",
-  "Aurotrone resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=prompt-tools.",
-  "Aurotrone resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=system-prompt,prompt-tools.",
+  "Max resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=system-prompt.",
+  "Max resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=prompt-tools.",
+  "Max resumed this CLI session after prompt content changed. Follow the current turn's instructions; changed=system-prompt,prompt-tools.",
 ] as const;
 
 const readRecord = (value: unknown) => requireGatewayRecord(value, "record");
@@ -40,7 +40,7 @@ function readBoundHistory(
 ) {
   return withClaudeProjectsDir(async ({ filePath, readMessages, sessionId }) => {
     await writeClaudeEntries(filePath, entries);
-    const imported = await readMessages({ localSessionId: "aurotrone-session", reseedReceipt });
+    const imported = await readMessages({ localSessionId: "max-session", reseedReceipt });
     return { messages: merge(localMessages, imported), sessionId };
   });
 }
@@ -57,7 +57,7 @@ function imageTurn(id: string, content: string, timestamp: number, filename: str
 }
 
 function imagePrompt(id: string, hash = "a") {
-  return `${formatCliImageTurnContext(hashCliImageTurnEntryId(id))}\n\n@/tmp/aurotrone/aurotrone-cli-images/${hash.repeat(64)}.png`;
+  return `${formatCliImageTurnContext(hashCliImageTurnEntryId(id))}\n\n@/tmp/max/Max-cli-images/${hash.repeat(64)}.png`;
 }
 
 function expectDeduped(
@@ -68,7 +68,7 @@ function expectDeduped(
   expect(merge([localMessage], [importedMessage])).toEqual([
     {
       ...localMessage,
-      __aurotrone: { ...localMessage["__aurotrone"], ...importedMessage["__aurotrone"] },
+      __max: { ...localMessage["__max"], ...importedMessage["__max"] },
     },
   ]);
   expect({ localMessage, importedMessage }).toEqual(before);
@@ -102,7 +102,7 @@ const nativeReply = {
 };
 const transformedPrompt = "transformed synthetic reseed prompt";
 const reseedOptions = {
-  localSessionId: "aurotrone-session",
+  localSessionId: "max-session",
   reseedReceipt: receipt(transformedPrompt),
 };
 const extraReseedText = [
@@ -175,7 +175,7 @@ describe("cli session history", () => {
       id: "local-test-ping",
       senderIsOwner: true,
     });
-    const importedText = `${note}\n\nSender: ⟦aurotrone:ctx⟧\n\`\`\`json\n{"label":"aurotrone-control-ui"}\n\`\`\`\n\n[Thu 2026-03-26 16:29 GMT] test ping... [[reply_to_current]]`;
+    const importedText = `${note}\n\nSender: ⟦max:ctx⟧\n\`\`\`json\n{"label":"max-control-ui"}\n\`\`\`\n\n[Thu 2026-03-26 16:29 GMT] test ping... [[reply_to_current]]`;
     const importedMessage = user(
       [{ type: "text", text: importedText }],
       timestamp + 1_531,
@@ -202,8 +202,8 @@ describe("cli session history", () => {
     ]);
 
     expect(merged).toEqual([
-      { ...localMessages[0], __aurotrone: plainMeta },
-      { ...localMessages[1], __aurotrone: literalMeta },
+      { ...localMessages[0], __max: plainMeta },
+      { ...localMessages[1], __max: literalMeta },
       repeatedImport,
     ]);
   });
@@ -233,7 +233,7 @@ describe("cli session history", () => {
 
     expect(merged).toHaveLength(2);
     expect(merged[0]).toEqual(orphanedImport);
-    expect(readRecord(readRecord(merged[1])["__aurotrone"])).toMatchObject({
+    expect(readRecord(readRecord(merged[1])["__max"])).toMatchObject({
       id: localEntryId,
       ...cliMeta("image-b"),
       media: [{ kind: "image", contentType: "image/png", path: "/media/inbound/b.png" }],
@@ -262,8 +262,8 @@ describe("cli session history", () => {
       name: "fails open when the receipt belongs to a different local session",
       entries: [claudeUser(transformedPrompt, { uuid: "synthetic-reseed" })],
       options: {
-        localSessionId: "new-aurotrone-session",
-        reseedReceipt: receipt(transformedPrompt, "old-aurotrone-session"),
+        localSessionId: "new-max-session",
+        reseedReceipt: receipt(transformedPrompt, "old-max-session"),
       },
       expected: [user(transformedPrompt)],
     },
@@ -316,7 +316,7 @@ describe("cli session history", () => {
       claudeUser([{ type: "text", text: buildLegacyReseedPrompt() }, nativeImage]),
     ]);
     expect(messages).toHaveLength(1);
-    expect(readRecord(messages[0])["__aurotrone"]).toMatchObject({
+    expect(readRecord(messages[0])["__max"]).toMatchObject({
       id: `claude-cli:${sessionId}:line:1`,
     });
     expect(readRecord(messages[0]).content).toEqual([
@@ -371,7 +371,7 @@ describe("cli session history", () => {
       [localMessage],
     );
     expect(messages).toHaveLength(1);
-    expect(readRecord(messages[0])["__aurotrone"]).toMatchObject({
+    expect(readRecord(messages[0])["__max"]).toMatchObject({
       importedFrom: "claude-cli",
       externalId: "user-secret-copy",
       cliSessionId: sessionId,
@@ -419,7 +419,7 @@ describe("cli session history", () => {
       expect(merged).toEqual([
         earlierLocal,
         change === "image"
-          ? { ...exactLocal, __aurotrone: { ...exactLocal["__aurotrone"], ...exactMeta } }
+          ? { ...exactLocal, __max: { ...exactLocal["__max"], ...exactMeta } }
           : exactLocal,
         laterImport,
       ]);
@@ -560,7 +560,7 @@ describe("cli session history", () => {
           : Array.from({ length: count }, (_, index) => answer(timestamp + index));
       const importedMessages = localMessages.map((message, index) => ({
         ...message,
-        __aurotrone: cliMeta(`external-${index}`),
+        __max: cliMeta(`external-${index}`),
       }));
 
       const { merged, executions } = mergeCliHistoryWithLookupStats({
@@ -575,8 +575,8 @@ describe("cli session history", () => {
         expect(merged.map((message) => readRecord(message).content)).toEqual(labels);
       }
       expect(
-        merged.map((message) => readRecord(readRecord(message)["__aurotrone"]).externalId),
-      ).toEqual(importedMessages.map((message) => message["__aurotrone"].externalId));
+        merged.map((message) => readRecord(readRecord(message)["__max"]).externalId),
+      ).toEqual(importedMessages.map((message) => message["__max"].externalId));
     },
   );
 
@@ -615,7 +615,7 @@ describe("cli session history", () => {
         textImport,
         {
           ...localMessage,
-          __aurotrone: { ...localMessage["__aurotrone"], ...imageImport["__aurotrone"] },
+          __max: { ...localMessage["__max"], ...imageImport["__max"] },
         },
       ]);
     }
@@ -671,9 +671,9 @@ describe("cli session history", () => {
         role: "assistant",
         timestamp: 4,
         content: "Delivered answer",
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
-        __aurotrone: { id: "delivery", runId: "run-1" },
+        __max: { id: "delivery", runId: "run-1" },
       },
     ];
     const native = [
@@ -685,14 +685,14 @@ describe("cli session history", () => {
         content: [
           { type: "toolcall", id: "cmd", name: "exec", arguments: { command: "git status" } },
         ],
-        __aurotrone: { ...cliMeta("cmd"), turnExternalId: "prompt" },
+        __max: { ...cliMeta("cmd"), turnExternalId: "prompt" },
       },
       {
         role: "assistant",
         timestamp: 3,
         stopReason: "end_turn",
         content: "NO_REPLY",
-        __aurotrone: { ...cliMeta("end"), turnExternalId: "prompt" },
+        __max: { ...cliMeta("end"), turnExternalId: "prompt" },
       },
     ];
     for (const Index of [CliSessionHistoryIndex, MemoryCliSessionHistoryIndex]) {
@@ -701,14 +701,14 @@ describe("cli session history", () => {
         new Index(),
       );
       const command = merged.find(
-        (row) => asOptionalRecord(readRecord(row)["__aurotrone"])?.externalId === "cmd",
+        (row) => asOptionalRecord(readRecord(row)["__max"])?.externalId === "cmd",
       );
-      expect(command).not.toHaveProperty("__aurotrone.silentTurnActivity");
+      expect(command).not.toHaveProperty("__max.silentTurnActivity");
       for (const page of [[command], merged]) {
         expect(projectChatDisplayMessages(page)).toEqual(
           expect.arrayContaining([
             expect.objectContaining({
-              __aurotrone: expect.objectContaining({ externalId: "cmd", runId: "run-1" }),
+              __max: expect.objectContaining({ externalId: "cmd", runId: "run-1" }),
             }),
           ]),
         );
@@ -723,7 +723,7 @@ describe("cli session history", () => {
         uuid: `${id}-call`,
         message: {
           role: "assistant",
-          content: [{ type: "tool_use", id, name: "mcp__aurotrone__sessions_yield", input: {} }],
+          content: [{ type: "tool_use", id, name: "mcp__max__sessions_yield", input: {} }],
         },
       },
       {
@@ -748,7 +748,7 @@ describe("cli session history", () => {
       ],
       [user("Spawn and yield", undefined, { idempotencyKey: "run-1:user" })],
     );
-    expect(messages.map((message) => readRecord(message)["__aurotrone"])).toEqual([
+    expect(messages.map((message) => readRecord(message)["__max"])).toEqual([
       expect.objectContaining({ idempotencyKey: "run-1:user", externalId: "prompt" }),
       expect.objectContaining({ externalId: "asked-call", runId: "run-1" }),
       expect.not.objectContaining({ runId: expect.anything() }),
@@ -801,11 +801,11 @@ it.each([
     idempotencyKey: "cli-assistant:covered",
   };
   if (mode === "identity") {
-    aggregate["__aurotrone"] = { idempotencyKey: aggregate.idempotencyKey };
+    aggregate["__max"] = { idempotencyKey: aggregate.idempotencyKey };
     delete aggregate.idempotencyKey;
   }
   if (mode === "audio") {
-    aggregate.aurotroneDisplayContent = [{ type: "audio", url: "/managed-audio" }];
+    aggregate.maxDisplayContent = [{ type: "audio", url: "/managed-audio" }];
   }
   if (mode === "thinking") {
     aggregate.content = [
@@ -843,7 +843,7 @@ it.each([
               { type: "toolcall", id: "calc", name: "calc", arguments: {} },
             ]
           : content,
-      __aurotrone: meta(`segment-${index}`),
+      __max: meta(`segment-${index}`),
     })),
   ];
   if (mode === "partial") {
@@ -865,7 +865,7 @@ it.each([
     .map(readRecord)
     .map(
       (message) =>
-        message.idempotencyKey ?? asOptionalRecord(message["__aurotrone"])?.idempotencyKey,
+        message.idempotencyKey ?? asOptionalRecord(message["__max"])?.idempotencyKey,
     )
     .filter((key) => typeof key === "string" && key.startsWith("cli-assistant:"));
   expect(keys).toEqual(retained.map((key) => `cli-assistant:${key}`));

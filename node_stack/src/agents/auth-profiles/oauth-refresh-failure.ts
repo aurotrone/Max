@@ -1,10 +1,10 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeBoundedOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeBoundedOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import { formatCliCommand } from "../../cli/command-format.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
@@ -87,7 +87,7 @@ function formatRedactedOAuthRefreshError(error: unknown, secrets: string[]): str
 
 const oauthRefreshCleanupAggregates = new WeakSet<AggregateError>();
 const settledRefreshFailures = resolveGlobalSingleton(
-  Symbol.for("aurotrone.settledOAuthRefreshFailures"),
+  Symbol.for("max.settledOAuthRefreshFailures"),
   () => new WeakMap<Error, Error>(),
 );
 
@@ -519,7 +519,7 @@ export function buildOAuthRefreshFailureLoginCommand(
         ? ` --provider ${sanitizedProvider}`
         : "";
   const command = formatCliCommand(
-    `aurotrone models auth login${providerOption}${sanitizedProvider ? profileOption : ""}${agentOption}`,
+    `max models auth login${providerOption}${sanitizedProvider ? profileOption : ""}${agentOption}`,
   );
   return sanitizedProvider === "claude-cli"
     ? `${formatCliCommand("claude auth login")} && ${command}`
@@ -538,8 +538,8 @@ export function buildAuthProfileUnusableHint(params: {
     params.reason === "session_expired"
   ) {
     if (params.provider === "google-gemini-cli") {
-      const command = formatCliCommand("aurotrone models auth login --provider google");
-      return `Gemini CLI OAuth cannot be repaired by Aurotrone. Connect Google with a Gemini API key using ${formatInlineCodeSpan(command)}, then select that Google profile for the Gemini CLI runtime.`;
+      const command = formatCliCommand("max models auth login --provider google");
+      return `Gemini CLI OAuth cannot be repaired by Max. Connect Google with a Gemini API key using ${formatInlineCodeSpan(command)}, then select that Google profile for the Gemini CLI runtime.`;
     }
     const command = buildOAuthRefreshFailureLoginCommand(params.provider, {
       profileId: params.profileId,

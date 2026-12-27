@@ -7,7 +7,7 @@ import {
   captureSessionTarget,
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSessionLifecycleDrain } from "../server-methods/sessions-lifecycle-drain.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
 import { makeContextParams } from "../server-request-context.test-support.js";
@@ -18,7 +18,7 @@ import { REQUEST } from "./inference.test-support.js";
 it.for(["start-drain-release", "after-start"] as const)(
   "retains actual lifecycle caller custody for %s failure",
   (failureMode, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const entered = createDeferred();
       const drained = createDeferred();
       const startFailure = new Error("selected lifecycle boundary failed");

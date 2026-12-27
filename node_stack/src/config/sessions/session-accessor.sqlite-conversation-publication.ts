@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
@@ -23,8 +23,8 @@ import {
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import type {
   ConversationBindingCatalogue,
   ConversationBindingNode,
@@ -66,7 +66,7 @@ export type ConversationFactChange =
       outcome?: "published" | "unknown";
     };
 
-const listeners = resolveGlobalSingleton(Symbol.for("aurotrone.conversationPublication"), () => ({
+const listeners = resolveGlobalSingleton(Symbol.for("max.conversationPublication"), () => ({
   installingFacts: 0,
   pending: new Map<object, Extract<ConversationFactChange, { operation: object }>>(),
   facts: new Set<(receipt: ConversationFactChange) => void>(),
@@ -74,7 +74,7 @@ const listeners = resolveGlobalSingleton(Symbol.for("aurotrone.conversationPubli
 }));
 
 const staged = resolveGlobalSingleton(
-  Symbol.for("aurotrone.conversationStaged"),
+  Symbol.for("max.conversationStaged"),
   () => new Map<EngineConnection, ConversationPublication[]>(),
 );
 
@@ -200,7 +200,7 @@ function stageConversationRows(
     });
   }
   const receipt = createSqliteCommitReceipt({
-    source: readAurotroneAgentDatabaseIdentity(database),
+    source: readMaxAgentDatabaseIdentity(database),
     domain: "conversation-catalogue-associations",
     keys: [...facts.keys()],
     readFact: (key) => facts.get(key)!,

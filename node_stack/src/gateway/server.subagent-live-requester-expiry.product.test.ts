@@ -16,7 +16,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import { hasLiveAgentRunContext } from "../infra/agent-run-registry.js";
 import { findSessionControllerOperationByRunId } from "../sessions/session-controller.queries.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { createSubagentModelConfig } from "./server.subagent-stop-settlement.product.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -24,7 +24,7 @@ import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.
 const parentPrompt = "Spawn a private child and continue working until released.";
 const childTask = "Return the synthetic completion: archive A contains invoice 42.";
 const childAnswer = "archive A contains invoice 42";
-const realHoldMs = Number(process.env.AUROTRONE_TEST_REQUESTER_HOLD_MS ?? 0);
+const realHoldMs = Number(process.env.MAX_TEST_REQUESTER_HOLD_MS ?? 0);
 
 afterEach(() => resetSubagentRegistryForTests({ persist: false }));
 
@@ -84,7 +84,7 @@ it.each(["ends", "yields", "yields after cleanup"] as const)(
         reply(body.includes(childTask) ? childAnswer : "NO_REPLY");
       },
     });
-    const state = await createAurotroneTestState({ label: "live-requester-expiry" });
+    const state = await createMaxTestState({ label: "live-requester-expiry" });
     const cfg = createSubagentModelConfig(state.workspaceDir, {
       baseUrl: `${model.baseUrl}/v1`,
       modelId: "live-expiry",

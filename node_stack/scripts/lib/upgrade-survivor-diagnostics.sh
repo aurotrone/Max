@@ -43,7 +43,7 @@ prepare_diagnostics_capture() {
 }
 publish_diagnostics() {
 
-  local log_root="${AUROTRONE_DOCKER_ALL_LOG_DIR:-$ROOT_DIR/.artifacts/docker-tests}"
+  local log_root="${MAX_DOCKER_ALL_LOG_DIR:-$ROOT_DIR/.artifacts/docker-tests}"
   local diagnostic_dir
   local private_root
   private_root="$(cd "$ARTIFACT_DIR" && pwd)" || return

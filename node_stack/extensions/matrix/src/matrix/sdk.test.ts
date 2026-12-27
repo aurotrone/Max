@@ -14,10 +14,10 @@ import {
 } from "matrix-js-sdk/lib/matrix.js";
 import { EventStatus } from "matrix-js-sdk/lib/models/event-status.js";
 import { SyncApi, SyncState } from "matrix-js-sdk/lib/sync.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { requestUrl, useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { requestUrl, useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixTestRuntime } from "../test-runtime.js";
 import type { CoreConfig } from "../types.js";
@@ -60,7 +60,7 @@ const createSharedMatrixClientMock = vi.hoisted(() => vi.fn());
 const captureReadAuthorityMock = vi.hoisted(() => vi.fn<() => (() => void) | undefined>());
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
     vi.unstubAllEnvs();
   }),
@@ -76,13 +76,13 @@ vi.mock("./client/create-client.js", () => ({
   prepareMatrixClientStorage: prepareMockMatrixClientStorage,
 }));
 
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
+vi.mock("max/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/fetch-runtime")>()),
   captureChannelReadAuthority: captureReadAuthorityMock,
 }));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("matrix-sdk-state-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("matrix-sdk-state-"));
   captureReadAuthorityMock.mockReset();
 });
 
@@ -186,7 +186,7 @@ function createMatrixJsClientMethods(client: EventEmitter) {
     redactEvent: vi.fn(async () => ({ event_id: "$redact" })),
     getProfileInfo: vi.fn(async () => ({})),
     getDevices: vi.fn(async () => ({
-      devices: [{ device_id: DEVICE, display_name: "Aurotrone" }],
+      devices: [{ device_id: DEVICE, display_name: "Max" }],
     })),
     joinRoom: vi.fn(async () => ({})),
     mxcUrlToHttp: vi.fn(() => null),

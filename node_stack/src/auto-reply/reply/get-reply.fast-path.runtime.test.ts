@@ -24,7 +24,7 @@ vi.mock("./model-selection.js", async (importOriginal) => ({
 
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 const agentMocks = createReplyRuntimeMocks();
-const { withTempHome } = createTempHomeHarness({ prefix: "aurotrone-getreply-fast-" });
+const { withTempHome } = createTempHomeHarness({ prefix: "max-getreply-fast-" });
 
 installReplyRuntimeMocks(agentMocks);
 
@@ -46,7 +46,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   resetReplyRuntimeMocks(agentMocks);
   agentMocks.runEmbeddedAgent.mockResolvedValue(makeEmbeddedTextResult("ok"));
   installRuntimeChannels();

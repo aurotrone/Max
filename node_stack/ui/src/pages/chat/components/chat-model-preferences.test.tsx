@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createSignal } from "solid-js";
 import { beforeAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import type { CyberAccessProgram } from "../../../api/types.ts";
@@ -450,7 +450,7 @@ it("retains the Access selection without borrowing entitlement from another runt
     name: "primary",
     provider: "example",
     supportsFastMode: true,
-    agentRuntime: { id: "aurotrone", source: "model" as const },
+    agentRuntime: { id: "max", source: "model" as const },
     availableAccessPrograms: {
       cyber: ["standard", "daybreak_blue"] satisfies CyberAccessProgram[],
     },
@@ -468,7 +468,7 @@ it("retains the Access selection without borrowing entitlement from another runt
   const readToggle = () =>
     view.container.querySelector<HTMLInputElement>(".chat-controls__access-head input");
   expect(readToggle()).toBeNull();
-  view.update({ selectedAgentRuntime: "aurotrone" });
+  view.update({ selectedAgentRuntime: "max" });
   const toggle = expectDefined(readToggle(), "Daybreak toggle");
   expect(toggle.checked).toBe(false);
   expect(caption()).toBeUndefined();

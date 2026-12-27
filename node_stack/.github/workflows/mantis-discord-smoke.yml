@@ -25,8 +25,8 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   NODE_VERSION: "24.24.0"
-  AUROTRONE_BUILD_PRIVATE_QA: "1"
-  AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
+  MAX_BUILD_PRIVATE_QA: "1"
+  MAX_ENABLE_PRIVATE_QA_CLI: "1"
 
 jobs:
   authorize_actor:
@@ -68,7 +68,7 @@ jobs:
       trusted_reason: ${{ steps.validate.outputs.trusted_reason }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
       - name: Checkout selected ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -155,17 +155,17 @@ jobs:
       - name: Run Mantis Discord smoke
         shell: bash
         env:
-          AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN: ${{ secrets.AUROTRONE_QA_DISCORD_MANTIS_BOT_TOKEN }}
-          AUROTRONE_QA_DISCORD_GUILD_ID: ${{ secrets.AUROTRONE_QA_DISCORD_GUILD_ID }}
-          AUROTRONE_QA_DISCORD_CHANNEL_ID: ${{ secrets.AUROTRONE_QA_DISCORD_CHANNEL_ID }}
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_DISCORD_MANTIS_BOT_TOKEN: ${{ secrets.MAX_QA_DISCORD_MANTIS_BOT_TOKEN }}
+          MAX_QA_DISCORD_GUILD_ID: ${{ secrets.MAX_QA_DISCORD_GUILD_ID }}
+          MAX_QA_DISCORD_CHANNEL_ID: ${{ secrets.MAX_QA_DISCORD_CHANNEL_ID }}
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
         run: |
           set -euo pipefail
           args=()
           if [[ "${{ inputs.post_message }}" != "true" ]]; then
             args+=(--skip-post)
           fi
-          pnpm aurotrone qa mantis discord-smoke \
+          pnpm max qa mantis discord-smoke \
             --repo-root . \
             --output-dir .artifacts/qa-e2e/mantis/discord-smoke \
             "${args[@]}"

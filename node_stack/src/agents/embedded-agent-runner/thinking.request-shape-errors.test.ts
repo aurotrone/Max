@@ -1,10 +1,10 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { describe, expect, it } from "vitest";
 import { castAgentMessages } from "../test-helpers/agent-message-fixtures.js";
 import { wrapAnthropicStreamWithRecovery } from "./thinking.js";
 
 const genericizedProviderError =
-  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Aurotrone app.";
+  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Max app.";
 const unsupportedThinkingParamMessage =
   '"thinking.type.disabled" is not supported for this model. Use "thinking.type.between_tools" for the lowest thinking setting, or "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.';
 

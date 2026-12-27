@@ -1,7 +1,7 @@
-import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { ChannelGatewayContext } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { channelReadyPatch, channelStoppedPatch } from "max/plugin-sdk/gateway-runtime";
 import { pollQaBus } from "./bus-client.js";
 import { handleQaInbound } from "./inbound.js";
 import type { CoreConfig, ResolvedQaChannelAccount } from "./types.js";

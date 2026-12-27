@@ -1,6 +1,6 @@
 ---
 name: telegram-e2e-userbot
-description: "Prove user-visible Aurotrone Telegram behavior on Telegram's Test Server with Convex-leased team credentials; drive real-user turns and record messages, edits, deletions, reactions, typing, or rich content."
+description: "Prove user-visible Max Telegram behavior on Telegram's Test Server with Convex-leased team credentials; drive real-user turns and record messages, edits, deletions, reactions, typing, or rich content."
 metadata:
   short-description: Telegram E2E via real-user driver
   argument-hint: "<message-or-command?>"
@@ -21,7 +21,7 @@ work; preserve shared fixtures and other runs.
 
 ## 1. Prepare
 
-Run from the Aurotrone checkout and ref under test, using its repository skill:
+Run from the Max checkout and ref under test, using its repository skill:
 
 ```bash
 TELEGRAM_E2E_SKILL_DIR="${TELEGRAM_E2E_SKILL_DIR:-$PWD/.agents/skills/telegram-e2e-userbot}"
@@ -37,7 +37,7 @@ so rebuild before claiming their changes. The live run must not implicitly
 install or build. Only the `mock` backend needs
 `scripts/e2e/mock-openai-server.mjs`.
 
-Use an authenticated CLI with access to the published Convex broker or have the credential owner privately supply both `AUROTRONE_QA_CONVEX_SITE_URL` and `AUROTRONE_QA_CONVEX_SECRET_CI`. The helper keeps secrets in memory. Follow [launcher diagnostics](features/runtime-reference.md#convex-launcher-diagnostics) before declaring credentials missing or asking for authentication. Do not install or log in on the user's behalf.
+Use an authenticated CLI with access to the published Convex broker or have the credential owner privately supply both `MAX_QA_CONVEX_SITE_URL` and `MAX_QA_CONVEX_SECRET_CI`. The helper keeps secrets in memory. Follow [launcher diagnostics](features/runtime-reference.md#convex-launcher-diagnostics) before declaring credentials missing or asking for authentication. Do not install or log in on the user's behalf.
 
 The standalone doctor needs no local HTTP listener, Gateway build, or model
 backend: it checks the leased TDLib user and calls Telegram’s official Test Bot
@@ -91,7 +91,7 @@ Create a durable proof directory outside runner scratch:
 TELEGRAM_E2E_PROOF_DIR="$(mktemp -d /tmp/telegram-e2e-proof.XXXXXX)"
 node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
   --gateway-port "$TELEGRAM_GATEWAY_PORT" --mock-port "$TELEGRAM_MOCK_PORT" \
-  --dm --text 'Please answer with AUROTRONE_E2E_OK only.' \
+  --dm --text 'Please answer with MAX_E2E_OK only.' \
   --record "$TELEGRAM_E2E_PROOF_DIR/events.ndjson" \
   --output "$TELEGRAM_E2E_PROOF_DIR/summary.json"
 ```

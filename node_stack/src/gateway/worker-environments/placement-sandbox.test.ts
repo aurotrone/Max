@@ -5,7 +5,7 @@ import { activePlacement } from "./placement-suite.test-support.js";
 import type { WorkerEnvironmentService } from "./service.js";
 
 const environmentId = "worker:environment-1";
-const remoteWorkspaceDir = "/srv/aurotrone/workspaces/session-1";
+const remoteWorkspaceDir = "/srv/max/workspaces/session-1";
 
 function remoteExecPlacement() {
   return activePlacement("session-1", {
@@ -85,7 +85,7 @@ it.each([
   { platform: "POSIX", nodeWorkspaceDir: remoteWorkspaceDir },
   {
     platform: "Windows",
-    nodeWorkspaceDir: String.raw`C:\Users\Node\.aurotrone\node-host\workspaces\session-1`,
+    nodeWorkspaceDir: String.raw`C:\Users\Node\.max\node-host\workspaces\session-1`,
   },
 ])(
   "binds an exact $platform paired-node worktree without inventing an SSH backend or filesystem bridge",
@@ -126,7 +126,7 @@ it("keeps the identity-only device sandbox for plugin harnesses", async () => {
   expect(sandbox.tools.allow).toContain("exec");
 });
 
-it("attaches the node sandbox backend and filesystem bridge for native Aurotrone tools", async () => {
+it("attaches the node sandbox backend and filesystem bridge for native Max tools", async () => {
   const openNodeSandboxProcess = vi.fn<WorkerEnvironmentService["openNodeSandboxProcess"]>();
 
   const sandbox = await sandboxFor(
@@ -148,7 +148,7 @@ it("attaches the node sandbox backend and filesystem bridge for native Aurotrone
   expect(openNodeSandboxProcess).not.toHaveBeenCalled();
 });
 
-it("refuses worker-local inference only for the native Aurotrone node sandbox", async () => {
+it("refuses worker-local inference only for the native Max node sandbox", async () => {
   const environment = {
     ...nodeEnvironment(),
     profileSnapshot: { settings: { device: "paired-node-1", inference: "worker" } },

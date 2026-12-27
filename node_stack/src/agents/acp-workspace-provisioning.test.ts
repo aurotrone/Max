@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
 import { resolveConfiguredAcpBindingRecord } from "../acp/persistent-bindings.resolve.js";
 import type { ChannelConfiguredBindingProvider } from "../channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -24,7 +24,7 @@ beforeEach(() => {
   );
 });
 
-function config(entries: NonNullable<AurotroneConfig["agents"]>["entries"]): AurotroneConfig {
+function config(entries: NonNullable<MaxConfig["agents"]>["entries"]): MaxConfig {
   return { agents: { defaults: { workspace: "/shared-ws" }, entries } };
 }
 const cfg = config({ main: {}, codex: { runtime: { type: "acp" } } });
@@ -45,7 +45,7 @@ function binding(conversationId: string, cwd?: string) {
     agentId: "codex",
     match: { channel: "discord", peer: { kind: "channel", id: conversationId } },
     ...(cwd ? { acp: { cwd } } : {}),
-  } satisfies NonNullable<AurotroneConfig["bindings"]>[number];
+  } satisfies NonNullable<MaxConfig["bindings"]>[number];
 }
 
 it("scopes provisioning to the concrete ACP binding", async () => {

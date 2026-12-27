@@ -1,7 +1,7 @@
 ---
 summary: "Build a third-party operator or WebChat client for the Gateway WebSocket protocol"
 read_when:
-  - Building an operator, dashboard, or WebChat client outside the Aurotrone repository
+  - Building an operator, dashboard, or WebChat client outside the Max repository
   - Implementing Gateway reconnect, history, approvals, or device pairing
   - Updating a third-party client for a new Gateway wire version
 title: "Building a Gateway client"
@@ -21,30 +21,30 @@ For frame shapes, the handshake, errors, and the complete method surface, read t
 Install the verified stable release, `2026.8.1`, with exact version pins:
 
 ```bash
-npm install --save-exact @aurotrone/gateway-client@2026.8.1 @aurotrone/gateway-protocol@2026.8.1
+npm install --save-exact @max/gateway-client@2026.8.1 @max/gateway-protocol@2026.8.1
 ```
 
 If an existing lockfile still pins either package to the reserved `0.0.0`
 artifact, rerun the command above to replace it. Those reserved artifacts have no
 runnable entrypoint or TypeScript declarations.
 
-Package versions follow the Aurotrone release train and are separate from the wire
+Package versions follow the Max release train and are separate from the wire
 protocol version. The `2026.8.1` packages export wire version `4`; that does not
-guarantee compatibility with every Gateway release. The root `aurotrone` CLI has
+guarantee compatibility with every Gateway release. The root `max` CLI has
 its own package versions and dist-tags. Pin and test the client and Gateway
 versions together, and check the [wire-version rules](/gateway/clients#track-protocol-versions)
 before upgrading. The `2026.8.1` client pins protocol package `2026.8.1` exactly.
 
-- [`@aurotrone/gateway-protocol`](https://www.npmjs.com/package/@aurotrone/gateway-protocol)
+- [`@max/gateway-protocol`](https://www.npmjs.com/package/@max/gateway-protocol)
   provides schemas, runtime validators, TypeScript types, client identity and
   capability registries, structured error readers, and protocol version constants.
   Its npm tarball also includes the generated
-  [`protocol.schema.json`](https://unpkg.com/@aurotrone/gateway-protocol@2026.8.1/protocol.schema.json)
+  [`protocol.schema.json`](https://unpkg.com/@max/gateway-protocol@2026.8.1/protocol.schema.json)
   machine-readable contract. Download it as a file; it is not an exported package
   import subpath.
-- [`@aurotrone/gateway-client`](https://www.npmjs.com/package/@aurotrone/gateway-client)
+- [`@max/gateway-client`](https://www.npmjs.com/package/@max/gateway-client)
   is the reference connection implementation. Import the package root for the Node
-  client and `@aurotrone/gateway-client/browser` for the browser-safe protocol,
+  client and `@max/gateway-client/browser` for the browser-safe protocol,
   device-auth, and reconnect helpers.
 
 These package releases declare Node.js `>=22.19.0`. The Node entry includes the `ws`
@@ -69,9 +69,9 @@ Add `operator.questions` only if the client handles interactive questions,
 The [operator scopes reference](/gateway/operator-scopes)
 defines the complete method and approval-time rules.
 
-Do not create a per-client bearer token by hand-editing `aurotrone.json`. Configure
-the Gateway's shared bootstrap authentication with `aurotrone configure --section
-gateway` or the `aurotrone onboard --gateway-auth ...` options, then let device
+Do not create a per-client bearer token by hand-editing `max.json`. Configure
+the Gateway's shared bootstrap authentication with `max configure --section
+gateway` or the `max onboard --gateway-auth ...` options, then let device
 pairing mint the client token:
 
 1. Persist an Ed25519 device identity in the client.
@@ -83,8 +83,8 @@ pairing mint the client token:
    `connect.challenge` existed may use local time only on their no-challenge path.
 3. If the Gateway returns structured `PAIRING_REQUIRED` details, show the request
    ID and pause or retry according to `error.details.recommendedNextStep`.
-4. On the Gateway host, review the request with `aurotrone devices list`, then
-   approve that exact current request with `aurotrone devices approve <requestId>`.
+4. On the Gateway host, review the request with `max devices list`, then
+   approve that exact current request with `max devices approve <requestId>`.
 5. Reconnect and persist `hello-ok.auth.deviceToken` with the negotiated role and
    scopes. Use that device token for later connections.
 
@@ -100,7 +100,7 @@ not grant authorization. Import names from `GATEWAY_CLIENT_CAPS` instead of
 duplicating string literals:
 
 ```ts
-import { GATEWAY_CLIENT_CAPS } from "@aurotrone/gateway-protocol/client-info";
+import { GATEWAY_CLIENT_CAPS } from "@max/gateway-protocol/client-info";
 
 const caps = [GATEWAY_CLIENT_CAPS.TOOL_EVENTS];
 ```
@@ -271,7 +271,7 @@ connection or closing the preview cancels an in-flight download.
 
 ## Use history metadata and stable anchors
 
-Rows returned by `chat.history` can carry an `__aurotrone` metadata envelope:
+Rows returned by `chat.history` can carry an `__max` metadata envelope:
 
 - `id` is the transcript entry identity. Use it for anchored history requests,
   but not as a unique display-row key.
@@ -287,7 +287,7 @@ Rows returned by `chat.history` can carry an `__aurotrone` metadata envelope:
 
 Page backward with the response's `hasMore` and `nextOffset` values. Numeric
 offsets describe the current transcript projection, so do not persist them as
-long-lived bookmarks across reset or compaction. Persist `__aurotrone.id` instead.
+long-lived bookmarks across reset or compaction. Persist `__max.id` instead.
 To restore around a known row, call `chat.history` with `messageId` and the
 `sessionId` that returned it. The Gateway can resolve that anchor from reset
 archive history; anchored responses intentionally omit numeric paging metadata.
@@ -349,12 +349,12 @@ release-vintage metadata and required scope metadata for core methods, but a wir
 version bump is still an explicit breaking event for third-party clients. Pin the
 package versions you test, upgrade the client and Gateway together when the wire
 version changes, and review the
-[Aurotrone changelog](https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md)
+[Max changelog](https://github.com/max/Max/blob/main/CHANGELOG.md)
 before each upgrade.
 
 ## Related
 
 - [Gateway protocol](/gateway/protocol)
-- [Embedding Aurotrone](/gateway/embedding)
+- [Embedding Max](/gateway/embedding)
 - [Gateway RPC reference](/reference/rpc)
 - [Gateway integrations for external apps](/gateway/external-apps)

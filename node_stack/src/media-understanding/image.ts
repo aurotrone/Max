@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { prepareHeadersForSimpleCompletion } from "@aurotrone/ai/transports";
+import { prepareHeadersForSimpleCompletion } from "@max/ai/transports";
 import {
   asPositiveFiniteNumber,
   clampPositiveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeMediaProviderId } from "../../packages/media-understanding-common/src/provider-id.js";
 import type {
   ImageDescriptionResult,

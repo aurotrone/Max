@@ -1,7 +1,7 @@
 import "../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getWorkboardState } from "../lib/workboard/runtime.ts";

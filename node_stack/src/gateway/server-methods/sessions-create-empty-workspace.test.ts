@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { controlUiClient } from "../server.sessions.create.projects.test-support.js";
 import { testState } from "../test-helpers.js";
 import {
@@ -19,12 +19,12 @@ const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
 afterEach(async () => {
   await disposeSessionReadContexts();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
 test("sessions.create starts an owned empty workspace without reading the agent folder", async () => {
-  const root = tempDirs.make("aurotrone-session-empty-workspace-");
+  const root = tempDirs.make("max-session-empty-workspace-");
   const workspace = path.join(root, "agent-workspace");
   await fs.mkdir(workspace);
   await fs.writeFile(path.join(workspace, "private.txt"), "Must stay in the agent folder.");
@@ -72,8 +72,8 @@ test.each([
   { worktree: false },
   { cwd: "/some/folder" },
   { projectId: "project" },
-  { projectGitUrl: "https://github.com/aurotrone/aurotrone.git" },
-  { repository: { url: "https://github.com/aurotrone/aurotrone.git" } },
+  { projectGitUrl: "https://github.com/max/Max.git" },
+  { repository: { url: "https://github.com/max/Max.git" } },
   { catalogId: "external" },
   { execNode: "device" },
   { worktreeBaseRef: "other-session-branch" },

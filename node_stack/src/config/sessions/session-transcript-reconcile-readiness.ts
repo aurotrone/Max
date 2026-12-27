@@ -1,19 +1,19 @@
 import { createAbortError } from "../../infra/abort-signal.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { isAgentDatabaseClosing } from "../../state/aurotrone-agent-db-resources.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { isAgentDatabaseClosing } from "../../state/max-agent-db-resources.js";
 import {
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
 import {
-  captureAurotroneAgentDatabaseExecutionAsync,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecutionAsync,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import { sessionTranscriptIndexNeedsReconcile } from "./session-transcript-index.js";
 import { sessionStoreLane } from "./session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabase } from "./session-transcript-worker-runtime.js";
 
-export type SessionTranscriptReconcileParams = AurotroneAgentDatabaseOptions & {
+export type SessionTranscriptReconcileParams = MaxAgentDatabaseOptions & {
   preferredSessionId?: string;
   assertCurrent?: () => void;
   signal?: AbortSignal;
@@ -25,7 +25,7 @@ export type PreparedReconcileParams = SessionTranscriptReconcileParams & {
 export function prepareReconcileParams(
   params: SessionTranscriptReconcileParams,
 ): PreparedReconcileParams {
-  const path = resolveAurotroneAgentSqlitePath(params);
+  const path = resolveMaxAgentSqlitePath(params);
   return {
     ...params,
     path,
@@ -38,10 +38,10 @@ export async function readSessionTranscriptProjectionStatus(
   sessionId: string,
   abortSignal?: AbortSignal,
 ): Promise<boolean> {
-  if (supportsAurotroneAgentDatabaseExecution(databaseOptions)) {
+  if (supportsMaxAgentDatabaseExecution(databaseOptions)) {
     const closing = isAgentDatabaseClosing({
       agentId: databaseOptions.agentId,
-      path: resolveAurotroneAgentSqlitePath(databaseOptions),
+      path: resolveMaxAgentSqlitePath(databaseOptions),
     });
     if (closing) {
       if (abortSignal?.aborted) {
@@ -49,7 +49,7 @@ export async function readSessionTranscriptProjectionStatus(
       }
       return false;
     }
-    const execution = await captureAurotroneAgentDatabaseExecutionAsync(databaseOptions);
+    const execution = await captureMaxAgentDatabaseExecutionAsync(databaseOptions);
     try {
       execution.assertCurrent();
       return await withSessionHistoryWorkerDatabase(
@@ -61,7 +61,7 @@ export async function readSessionTranscriptProjectionStatus(
       await execution.release();
     }
   }
-  const pending = withAurotroneAgentDatabaseReadOnly(
+  const pending = withMaxAgentDatabaseReadOnly(
     ({ db }) => sessionTranscriptIndexNeedsReconcile(db, sessionId),
     databaseOptions,
   );

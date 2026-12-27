@@ -1,5 +1,5 @@
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 export type ZaloWebhookTestQueue = ReturnType<typeof createChannelIngressQueueForTests>;
 
@@ -25,8 +25,8 @@ export function createZaloWebhookTestEvent(params?: {
 export async function withZaloWebhookTestQueue<T>(
   fn: (queue: ZaloWebhookTestQueue) => Promise<T>,
 ): Promise<T> {
-  return await withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-zalo-ingress-" },
+  return await withMaxTestState(
+    { layout: "state-only", prefix: "max-zalo-ingress-" },
     ({ stateDir }) =>
       fn(
         createChannelIngressQueueForTests({

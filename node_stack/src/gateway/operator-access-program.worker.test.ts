@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import {
   assertOperatorAccessProgramAllowed,
   bindOperatorModelExecution,
 } from "../agents/admitted-run-context.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareOperatorModelPresentation } from "./operator-model-presentation.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import {
@@ -25,7 +25,7 @@ type Grants = NonNullable<GatewayOperatorRoleDefinition["accessPrograms"]>["cybe
 function config(
   cyber: Grants | undefined,
   scopes: GatewayOperatorRoleDefinition["scopes"] = ["operator.admin"],
-): AurotroneConfig {
+): MaxConfig {
   return {
     gateway: {
       roles: {
@@ -61,7 +61,7 @@ it.each<{
 ])(
   "applies $scope authority with Access ceiling $grants without restricting ordinary models",
   ({ scope, grants, allowed }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForEmail("access-role@example.test");
       const scopes = [scope];
       const client = createOperatorClient({ profileId: profile.id, scopes });
@@ -144,7 +144,7 @@ it.each<{
 );
 
 it("does not acquire admin execution authority from a privileged internal adapter", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("access-adapter@example.test");
     const client = createOperatorClient({ profileId: profile.id, scopes: ["operator.write"] });
     const cfg = config(undefined);
@@ -190,7 +190,7 @@ it("does not acquire admin execution authority from a privileged internal adapte
 it.each<{ grants: Grants | undefined }>([{ grants: undefined }, { grants: ["daybreak_blue"] }])(
   "retains admitted scheduled Access authority with ceiling $grants and applies current policy to fresh work",
   ({ grants }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const profile = ensureProfileForEmail("access-recovery@example.test");
       const fixture = await recoveryFixture(stateDir, profile.id, {
         config: config(grants),

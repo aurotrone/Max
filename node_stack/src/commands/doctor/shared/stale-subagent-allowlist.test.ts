@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   collectStaleSubagentAllowlistWarnings,
   maybeRepairStaleSubagentAllowlists,
@@ -8,13 +8,13 @@ import {
 
 function config(
   allowAgents: string[],
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
-): AurotroneConfig {
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
+): MaxConfig {
   return { agents: { defaults: { subagents: { allowAgents } }, entries } };
 }
 
 describe("stale subagent allowlist doctor repair", () => {
-  it("keeps wildcard, configured Aurotrone agents, and normalized ACP targets", () => {
+  it("keeps wildcard, configured Max agents, and normalized ACP targets", () => {
     const cfg = config(["*", "main", "planner", "codex", "claude", "writer", "stale"], {
       main: {},
       planner: {},
@@ -30,10 +30,10 @@ describe("stale subagent allowlist doctor repair", () => {
       },
     ]);
     expect(
-      collectStaleSubagentAllowlistWarnings({ hits, doctorFixCommand: "aurotrone doctor --fix" }),
+      collectStaleSubagentAllowlistWarnings({ hits, doctorFixCommand: "max doctor --fix" }),
     ).toStrictEqual([
       '- agents.defaults.subagents.allowAgents: stale subagent target "stale" is not in the configured agent registry.',
-      '- Run "aurotrone doctor --fix" to remove stale subagent target ids, or add a configured agent or ACP target for each intended target.',
+      '- Run "max doctor --fix" to remove stale subagent target ids, or add a configured agent or ACP target for each intended target.',
     ]);
   });
 

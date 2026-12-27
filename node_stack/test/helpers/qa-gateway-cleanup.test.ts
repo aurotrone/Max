@@ -220,10 +220,10 @@ describe("QA gateway fixture error composition", () => {
       }
       for (const key of [
         "HOME",
-        "AUROTRONE_HOME",
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_CONFIG_PATH",
-        "AUROTRONE_OAUTH_DIR",
+        "MAX_HOME",
+        "MAX_STATE_DIR",
+        "MAX_CONFIG_PATH",
+        "MAX_OAUTH_DIR",
         "XDG_CONFIG_HOME",
         "XDG_DATA_HOME",
         "XDG_CACHE_HOME",

@@ -29,7 +29,7 @@ suite.define(() => {
             role,
             content,
             timestamp: (index + 1) * 1000,
-            __aurotrone: { id, seq: index + 1 },
+            __max: { id, seq: index + 1 },
           })),
         });
         await page.goto(`${suite.server.baseUrl}chat`);

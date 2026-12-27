@@ -1,12 +1,12 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { resolveInspectedChannelAccount } from "../channels/account-inspection.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/read-only.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export async function resolveLinkChannelContext(
-  cfg: AurotroneConfig,
-  options: { sourceConfig?: AurotroneConfig } = {},
+  cfg: MaxConfig,
+  options: { sourceConfig?: MaxConfig } = {},
 ) {
   const sourceConfig = options.sourceConfig ?? cfg;
   for (const plugin of await listReadOnlyChannelPluginsForConfigAsync(cfg, {

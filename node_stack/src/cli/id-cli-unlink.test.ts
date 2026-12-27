@@ -36,7 +36,7 @@ beforeEach(() => {
     return true;
   });
   vi.mocked(callGatewayFromCli).mockImplementation(async (_method, _opts, raw) => {
-    // SAFETY: runUnlink sends only { action, auroId? } to aurotroneId.authority.
+    // SAFETY: runUnlink sends only { action, auroId? } to maxId.authority.
     const params = raw as { action?: string; auroId?: string } | undefined;
     actions.push(params?.action === "unlink" ? `unlink:${String(params.auroId)}` : params?.action);
     return params?.action === "unlink_preview"
@@ -54,7 +54,7 @@ const write = (json: unknown, text: string) => {
   output += `${text}\n`;
 };
 
-describe("aurotrone id unlink", () => {
+describe("max id unlink", () => {
   it("directs v2 owners to fresh account confirmation even with --yes", async () => {
     const accountUnlinkUrl = "https://auros.example.test/?unlink=example";
     vi.mocked(callGatewayFromCli).mockResolvedValueOnce({ accountUnlinkUrl });
@@ -70,7 +70,7 @@ describe("aurotrone id unlink", () => {
     await runUnlink({}, write);
     expect(output).toContain(
       [
-        "Unlink studio-k7x2q.auros.example.test from Aurotrone ID?",
+        "Unlink studio-k7x2q.auros.example.test from Max ID?",
         "  - 2 people and 4 devices lose access now (1 owner device, 3 member devices). Members are removed; linking again starts with no one.",
         "  - https://studio-k7x2q.auros.example.test stops working at once.",
         '  - The name "studio" can never be used again, by any account.',
@@ -92,20 +92,20 @@ describe("aurotrone id unlink", () => {
     await runUnlink({}, write);
     expect(actions).toEqual(["unlink_preview", `unlink:${"c".repeat(32)}`]);
     expect(output).toContain("Unlinked studio-k7x2q.auros.example.test.");
-    expect(output).toContain("Aurotrone ID couldn't be reached");
+    expect(output).toContain("Max ID couldn't be reached");
   });
 
   it("reports a never-registered auro as unlinked here only, and a waiting unlink in status", async () => {
     discovery = "local_only";
     await runUnlink({ yes: true }, write);
-    expect(output).toContain("Aurotrone ID never registered this auro");
+    expect(output).toContain("Max ID never registered this auro");
     expect(output).not.toMatch(/retired|can't be used again/);
     expect(process.exitCode).toBeUndefined();
     discovery = "pending";
     await runUnlink({ yes: true }, write);
     expect(process.exitCode).toBeUndefined();
     expect(describePendingUnlinks([{ hostname: preview.hostname }])).toEqual([
-      `Unlink pending: ${preview.hostname} is unlinked here; Aurotrone ID gets the unlink when it can be reached.`,
+      `Unlink pending: ${preview.hostname} is unlinked here; Max ID gets the unlink when it can be reached.`,
     ]);
     discovery = "refused";
     await runUnlink({ yes: true }, write);

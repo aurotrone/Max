@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getOAuthApiKey, getOAuthProviders, type OAuthCredentials } from "../../llm/oauth.js";
 import { withProviderRuntimePlugin } from "../../plugins/provider-hook-runtime.js";
 import { OAuthProviderConfiguredUnavailableError } from "../../plugins/provider-runtime.errors.js";
@@ -14,7 +14,7 @@ const OAUTH_PROVIDER_IDS = new Set<string>(getOAuthProviders().map((provider) =>
 
 export async function prepareOAuthRefreshConfigured(
   profiles: Iterable<readonly [string, AuthProfileCredential]>,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   workspaceDir?: string,
 ): Promise<Map<string, boolean>> {
   const profilesByProvider = new Map<string, Array<readonly [string, AuthProfileCredential]>>();
@@ -47,7 +47,7 @@ export async function prepareOAuthRefreshConfigured(
 
 export async function refreshOAuthCredential(
   credential: OAuthCredential,
-  context: { cfg?: AurotroneConfig } = {},
+  context: { cfg?: MaxConfig } = {},
 ): Promise<OAuthCredentials | null> {
   const pluginResult = await resolveProviderOAuthCredentialWithPlugin({
     provider: credential.provider,
@@ -73,7 +73,7 @@ export async function refreshOAuthCredential(
 
 export async function buildOAuthApiKey(
   credential: OAuthCredential,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): Promise<string> {
   const formatted = await formatProviderAuthProfileApiKeyWithPlugin({
     provider: credential.provider,
@@ -85,7 +85,7 @@ export async function buildOAuthApiKey(
 
 export async function canRefreshOAuthCredential(
   provider: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   profile?: Pick<OAuthCredential, "tokenEndpoint">,
 ): Promise<boolean> {
   const capability = await resolveProviderOAuthRefreshCapabilityWithPlugin({

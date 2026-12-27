@@ -1,6 +1,6 @@
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 import type { ContextVisibilityMode } from "./types.base.js";
 
 type ChannelContextVisibilityConfig = {
@@ -9,7 +9,7 @@ type ChannelContextVisibilityConfig = {
 };
 
 export function resolveChannelContextVisibilityMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string | null;
   configuredContextVisibility?: ContextVisibilityMode;

@@ -337,8 +337,8 @@ describe("message actions through the CLI parser", () => {
   ] as const)(
     "checks the selected Gateway before delegating a disabled send (port=%s, url=%s)",
     async (port, url, delegated) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_PORT", port);
-      vi.stubEnv("AUROTRONE_GATEWAY_URL", url);
+      vi.stubEnv("MAX_GATEWAY_PORT", port);
+      vi.stubEnv("MAX_GATEWAY_URL", url);
       try {
         readCommandConfigSnapshot.mockResolvedValueOnce({
           snapshot: { config: { channels: { telegram: { enabled: false } } } },
@@ -656,7 +656,7 @@ describe("message actions through the CLI parser", () => {
     const error = new Error("config admission failed");
     ensureConfigReadyMock.mockRejectedValueOnce(error);
     await withConsoleLogsRoutedToStderrForJson(
-      ["node", "aurotrone", "message", "send", "--json"],
+      ["node", "max", "message", "send", "--json"],
       async () => {
         applyResolvedCommandOutputMode(true);
         const caught = await parseAction("send", { ...baseSendOptions, json: true }).catch(

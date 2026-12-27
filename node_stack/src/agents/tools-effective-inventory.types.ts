@@ -1,5 +1,5 @@
 import type { ReplyToMode } from "../config/types.base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import type { ResolvedConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import type { SandboxToolPolicy } from "./sandbox/types.js";
@@ -12,7 +12,7 @@ export type {
 } from "../../packages/gateway-protocol/src/schema/tools-catalog.js";
 
 export type ResolveEffectiveToolInventoryParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   conversationCapabilityProfile?: ResolvedConversationCapabilityProfile;
   sandboxToolPolicy?: SandboxToolPolicy;
   agentId?: string;

@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "max/plugin-sdk/runtime-doctor-migrations";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   withStateMigrationBackupForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   legacyConfigRules,
@@ -26,8 +26,8 @@ import { resolvePreferredTtsVoice } from "./src/tts-provider-voice.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    vi.doUnmock("aurotrone/plugin-sdk/doctor-repair-runtime");
-    await closeAurotroneStateDatabaseAsync();
+    vi.doUnmock("max/plugin-sdk/doctor-repair-runtime");
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   });
@@ -79,7 +79,7 @@ describe("Voice Call speaker migration", () => {
     ["openai", { voice: " " }],
   ] as const)("leaves ambiguous %s fields for review (%j)", (id, previous) => {
     const input = { tts: { provider: id, providers: { [id]: previous } } };
-    for (const pluginId of ["voice-call", "@aurotrone/voice-call"]) {
+    for (const pluginId of ["voice-call", "@max/voice-call"]) {
       const cfg = pluginConfig(input, pluginId);
       const original = structuredClone(cfg);
       const matching = legacyConfigRules.filter(
@@ -153,7 +153,7 @@ describe("Voice Call speaker migration", () => {
     const override = { tts: { providers: { openai: { speakerVoice: "coral" } } } };
     for (const cfg of [
       { ...pluginConfig(input), ...override },
-      pluginConfig({ ...input, numbers: { "+12": override } }, "@aurotrone/voice-call"),
+      pluginConfig({ ...input, numbers: { "+12": override } }, "@max/voice-call"),
     ]) {
       const original = structuredClone(cfg);
       expect(normalizeCompatibilityConfig({ cfg })).toEqual({ config: original, changes: [] });
@@ -162,7 +162,7 @@ describe("Voice Call speaker migration", () => {
 });
 
 function migrationParams(stateDir: string, store?: string, home = stateDir) {
-  const env = { ...process.env, HOME: home, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, HOME: home, MAX_STATE_DIR: stateDir };
   return {
     config: store ? pluginConfig({ store }) : {},
     env,
@@ -178,8 +178,8 @@ function migrationParams(stateDir: string, store?: string, home = stateDir) {
 it.each(["detectLegacyState", "migrateLegacyState"] as const)(
   "%s leaves absent state untouched without loading repair machinery",
   async (method) => {
-    const root = tempDirs.make("aurotrone-voice-call-absent-");
-    vi.doMock("aurotrone/plugin-sdk/doctor-repair-runtime", () => {
+    const root = tempDirs.make("max-voice-call-absent-");
+    vi.doMock("max/plugin-sdk/doctor-repair-runtime", () => {
       throw new Error("absent Voice Call state must not load repair machinery");
     });
     const migration = expectDefined(stateMigrations[1], "voice-call schema migration");
@@ -194,7 +194,7 @@ describe("voice-call doctor state migration", () => {
   let storePath = "";
   beforeEach(() => {
     resetPluginStateStoreForTests();
-    stateDir = tempDirs.make("aurotrone-voice-call-doctor-");
+    stateDir = tempDirs.make("max-voice-call-doctor-");
     storePath = path.join(stateDir, "custom-store");
     installVoiceCallStateRuntimeForTests();
   });
@@ -204,7 +204,7 @@ describe("voice-call doctor state migration", () => {
       pluginConfig({ agentId: "Voice", numbers: { a: { agentId: "Cards" }, b: {} } }),
       ["cards", "voice"],
     ],
-    [pluginConfig({}, "@aurotrone/voice-call"), ["main"]],
+    [pluginConfig({}, "@max/voice-call"), ["main"]],
     [{ plugins: { entries: { "voice-call": { enabled: true } } } }, ["main"]],
   ] as const)("reports session-store agents for %j", (cfg, expected) => {
     expect(resolveSessionStoreAgentIds({ cfg })).toEqual(expected);
@@ -241,7 +241,7 @@ describe("voice-call doctor state migration", () => {
   );
 
   it("repairs the plugin-local SQLite schema without a legacy call log", async () => {
-    const databasePath = path.join(storePath, "state", "aurotrone.sqlite");
+    const databasePath = path.join(storePath, "state", "max.sqlite");
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
     try {

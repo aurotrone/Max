@@ -1,5 +1,5 @@
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   clearTestEmbeddedRun,
@@ -194,7 +194,7 @@ describe("sessions_send steering", () => {
                 expect(messages[0]).toMatchObject({
                   role: "user",
                   content: expect.stringContaining("Use the updated requirements"),
-                  __aurotrone: { steerTargetRunId: "participant-steering-target" },
+                  __max: { steerTargetRunId: "participant-steering-target" },
                 });
               });
             },

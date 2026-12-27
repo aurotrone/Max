@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/xiaomi-provider",
+  "name": "@max/xiaomi-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone Xiaomi provider plugin.",
+  "description": "Max Xiaomi provider plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/xiaomi-provider",
-      "npmSpec": "@aurotrone/xiaomi-provider",
+      "aurohubSpec": "aurohub:@max/xiaomi-provider",
+      "npmSpec": "@max/xiaomi-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.7.2"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

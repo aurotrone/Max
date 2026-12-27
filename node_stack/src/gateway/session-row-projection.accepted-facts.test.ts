@@ -29,9 +29,9 @@ import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-ru
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { emitSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
   emitSessionsChanged,
   flushPendingSessionsChangedEvents,
@@ -103,7 +103,7 @@ function putBoard(key: string, html: string) {
 }
 
 function sharedFactReads(reads: {
-  mock: { calls: Parameters<typeof stateReads.executeExistingAurotroneStateRead>[] };
+  mock: { calls: Parameters<typeof stateReads.executeExistingMaxStateRead>[] };
 }) {
   return reads.mock.calls.filter(([, command]) => command.type === "sessionRows.sharedFacts");
 }
@@ -121,7 +121,7 @@ it("refreshes activity state independently of queued materialization and categor
       }),
       state: "updating" as const,
     };
-    const sharedReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const sharedReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     try {
       setSessionActivitySummaryState(target, owner, value);
       await resume();
@@ -188,7 +188,7 @@ it.each([
       if (sharing) {
         onTestFinished(sharing.release);
       }
-      const metadataReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+      const metadataReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
       let expected: SessionAcpMeta | null = initial;
       const workerReceipt =
         change === "worker legacy reset" ||
@@ -312,9 +312,9 @@ it.each(["projection retirement", "ACP read failure"] as const)(
       try {
         await projection.ensureMaterialized();
         const count = projection.materializedCount;
-        const read = stateReads.executeExistingAurotroneStateRead;
+        const read = stateReads.executeExistingMaxStateRead;
         let held = false;
-        vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
+        vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementation(
           async (...args) => {
             const reply = await read(...args);
             if (args[1].type !== "sessionRows.sharedFacts" || held) {
@@ -454,8 +454,8 @@ it.each(["overlapping pinned pages", "transcript-only invalidation"] as const)(
           await projection.ensureMaterialized();
           expect(projection.selectEntries().filter(ready)).toHaveLength(0);
           holdBulk = true;
-          const executeRead = stateReads.executeExistingAurotroneStateRead;
-          vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
+          const executeRead = stateReads.executeExistingMaxStateRead;
+          vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementation(
             async (...args) => {
               const result = await executeRead(...args);
               if (args[1].type === "subagents.sessionList") {
@@ -616,7 +616,7 @@ it.each(["overlapping pinned pages", "transcript-only invalidation"] as const)(
         }
       },
       true,
-      { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+      { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     );
   },
 );
@@ -647,7 +647,7 @@ it("replaces accepted entry, board, and watermark facts through a worker receipt
   const acp = acpProjectionMeta("receipt-backend", "receipt-session");
   await withAcceptedSuffix(
     async ({ projection, suffix, scope, query, entry, reads, resume }) => {
-      const sharedReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+      const sharedReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
       expect(suffix.pendingDatabaseFacts?.hasBoard).toBe(false);
       await putBoard(query.key, "<p>current</p>");
       await writeTranscript(
@@ -736,7 +736,7 @@ it.each(["present", "absent"] as const)(
     await withAcceptedSuffix(
       async ({ projection, scope, query, entry, suffix, resume }) => {
         await resume();
-        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
 
         // Evict the published rows so only the projection knows this session's ACP state.
         await readAcpSessionMetaForEntries({
@@ -789,7 +789,7 @@ it.each(["native reader retirement", "catalog publication", "presentation failur
     await withAcceptedSuffix(
       async ({ projection, suffix, query, reads, resume, failNextRender }) => {
         if (change === "native reader retirement") {
-          await closeAurotroneAgentDatabaseByPathAsync(suffix.storeTarget.storePath, "main");
+          await closeMaxAgentDatabaseByPathAsync(suffix.storeTarget.storePath, "main");
         } else if (change === "catalog publication") {
           sessionChanges.emit({ all: true, scope: "catalog" });
         }
@@ -818,7 +818,7 @@ it.each(["runtime activity", "membership revocation"] as const)(
           requestContext(projection.state.cfg),
           () => projection,
         );
-        const sharedReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+        const sharedReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
         const broadcast = vi.fn();
         const publishSettled = () =>
           emitSessionsChanged(
@@ -910,10 +910,10 @@ it.each(["delete", "store replacement"] as const)(
         } else if (change === "store replacement") {
           const accepted = suffix.pendingDatabaseFacts;
           const storePath = suffix.storeTarget.storePath;
-          await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+          await closeMaxAgentDatabaseByPathAsync(storePath, "main");
           expect(suffix.pendingDatabaseFacts).toBe(accepted);
           renameSync(replacementPath, storePath);
-          registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
+          registerMaxAgentDatabase({ agentId: "main", path: storePath });
         }
         await resume();
         expect(projection.isCurrent(suffix)).toBe(false);

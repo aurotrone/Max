@@ -23,9 +23,9 @@ it.each([
 ] as const)(
   "requires both media tools using only Ubuntu (present: %s, installed: %s, update: %s)",
   (present, installed, updateStatus, status) => {
-    const root = tempDirs.make("aurotrone-media-tools-");
+    const root = tempDirs.make("max-media-tools-");
     const aptSource = path.join(root, "sources.list.d/ubuntu.sources");
-    const disabledSources = path.join(root, "aurotrone-ui-media-apt-sourceparts-disabled");
+    const disabledSources = path.join(root, "max-ui-media-apt-sourceparts-disabled");
     mkdirSync(path.dirname(aptSource));
     writeFileSync(aptSource, "Types: deb\n");
     const tools = (names: string) => names.split(" ").filter(Boolean);
@@ -82,7 +82,7 @@ it("installs WebKit once when its suites fit together and splits a WebKit-only s
     "ui/src/e2e/chat-history-reading-stability.e2e.test.ts",
     "ui/src/e2e/chat-loading-animation-retention.e2e.test.ts",
   ];
-  const root = tempDirs.make("aurotrone-ui-browser-dependencies-");
+  const root = tempDirs.make("max-ui-browser-dependencies-");
   const local = (file: string) => path.join(root, file);
   const read = (file: string) => readFileSync(local(file), "utf8");
   const siblings = suites.map((_, index) => `ui/src/e2e/sibling-${index}.e2e.test.ts`);
@@ -110,7 +110,7 @@ it("installs WebKit once when its suites fit together and splits a WebKit-only s
 import { loadPatternListFromEnv } from ${source("test/vitest/vitest.pattern-file.ts")};
 export default { test: {
   fsModuleCache: false,
-  include: loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE") ?? ["ui/src/**/*.e2e.test.ts"],
+  include: loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE") ?? ["ui/src/**/*.e2e.test.ts"],
   maxWorkers: 2, sequence: { sequencer: UiE2eSequencer },
 } };\n`,
   );
@@ -141,9 +141,9 @@ export default { test: {
       env: {
         ...process.env,
         PATH: `${local("bin")}${path.delimiter}${process.env.PATH ?? ""}`,
-        AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: "",
-        AUROTRONE_VITEST_INCLUDE_FILE: patterns ? local("include.json") : "",
-        AUROTRONE_VITEST_MAX_WORKERS: "3",
+        MAX_NODE_TEST_GROUPS_GZIP_BASE64: "",
+        MAX_VITEST_INCLUDE_FILE: patterns ? local("include.json") : "",
+        MAX_VITEST_MAX_WORKERS: "3",
         VITEST_MAX_WORKERS: undefined,
         VITEST_SHARD_INDEX: String(index),
         VITEST_SHARD_COUNT: "2",
@@ -194,9 +194,9 @@ it.each([
   ["provider fallback failure", "blacksmith-ubuntu-mirrors.txt", 43, 124],
   ["Ubuntu repository failure", "apt-mirrors.txt", 0, 100],
 ] as const)("installs FRV WebKit through frozen Q: %s", (_, mirrorFile, fallbackExit, initial) => {
-  const root = tempDirs.make("aurotrone-frv-webkit-");
+  const root = tempDirs.make("max-frv-webkit-");
   const local = (file: string) => path.join(root, file);
-  const steps = workflow.readWorkflow(".github/workflows/aurotrone-repo-e2e-reusable.yml").jobs.test
+  const steps = workflow.readWorkflow(".github/workflows/max-repo-e2e-reusable.yml").jobs.test
     .steps as workflow.WorkflowStep[];
   const checkout = workflow.requiredWorkflowStep(steps, "Checkout trusted artifact harness");
   const install = workflow.requiredWorkflowStep(
@@ -224,7 +224,7 @@ it.each([
     expect(
       workflow.evaluateWorkflowCondition(install.if!, {
         eventName: "workflow_dispatch",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: 1,
         matrix: { command },
       }),
@@ -247,9 +247,9 @@ it.each([
     [
       "apt-get",
       [
-        'sources="$CASE_ROOT/apt/apt.conf.d/99aurotrone-webkit-sources"',
+        'sources="$CASE_ROOT/apt/apt.conf.d/99max-webkit-sources"',
         'grep -Fq "Dir::Etc::sourcelist \\"$CASE_ROOT/apt/sources.list.d/ubuntu.sources\\";" "$sources" &&',
-        'grep -Fq "Dir::Etc::sourceparts \\"$RUNNER_TEMP/aurotrone-webkit-apt-sourceparts-disabled\\";" "$sources" || { echo "403 unrelated image repository" >&2; exit 100; }',
+        'grep -Fq "Dir::Etc::sourceparts \\"$RUNNER_TEMP/max-webkit-apt-sourceparts-disabled\\";" "$sources" || { echo "403 unrelated image repository" >&2; exit 100; }',
         '[ "$1" != indextargets ] || printf "%s\\n" "mirror+file:$CASE_ROOT/apt/$MIRROR_FILE/" "https://packages.invalid/" "mirror+file:$CASE_ROOT/apt/$MIRROR_FILE/"',
       ].join("\n"),
     ],
@@ -267,7 +267,7 @@ it.each([
   workflow.writeExecutable(local("ui/playwright"), [
     "#!/bin/bash",
     "set -euo pipefail",
-    'config="$CASE_ROOT/apt/apt.conf.d/99aurotrone-webkit-download-only"',
+    'config="$CASE_ROOT/apt/apt.conf.d/99max-webkit-download-only"',
     'first=$(head -n1 "$CASE_ROOT/apt/$MIRROR_FILE" | cut -f1)',
     'case "$*" in',
     '  "install-deps webkit")',
@@ -313,6 +313,6 @@ it.each([
   );
   expect(readFileSync(local(`apt/${mirrorFile}`), "utf8")).toBe(mirrors);
   expect(readFileSync(local(`apt/${inactiveFile}`), "utf8")).toBe(inactiveMirrors);
-  expect(existsSync(local("apt/apt.conf.d/99aurotrone-webkit-download-only"))).toBe(false);
-  expect(existsSync(local("apt/apt.conf.d/99aurotrone-webkit-sources"))).toBe(false);
+  expect(existsSync(local("apt/apt.conf.d/99max-webkit-download-only"))).toBe(false);
+  expect(existsSync(local("apt/apt.conf.d/99max-webkit-sources"))).toBe(false);
 });

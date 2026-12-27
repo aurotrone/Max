@@ -34,17 +34,17 @@ function expectWarning(onWarning: ReturnType<typeof vi.fn>, text: string) {
   );
 }
 async function inspectTwice(inspect: ReturnType<typeof fixture>["inspect"]) {
-  await expect(inspect("/fixture/aurotrone")).resolves.toBeUndefined();
+  await expect(inspect("/fixture/max")).resolves.toBeUndefined();
   await expect(inspect("/another/root")).resolves.toBeUndefined();
 }
 it("asks a non-bootstrap, alias-pinned pkg which about each root", async () => {
   const { inspect, query } = fixture([], 321);
   await inspectTwice(inspect);
-  await inspect("/fixture/aurotrone");
+  await inspect("/fixture/max");
   expect(query).toHaveBeenCalledTimes(2);
   expect(query).toHaveBeenNthCalledWith(
     1,
-    ["/usr/sbin/pkg", "-N", "which", "-q", "/fixture/aurotrone", "/fixture/aurotrone/package.json"],
+    ["/usr/sbin/pkg", "-N", "which", "-q", "/fixture/max", "/fixture/max/package.json"],
     {
       timeoutMs: expect.any(Number),
       env: { ALIAS: "which=which", PKG_ENABLE_PLUGINS: "no" },
@@ -77,15 +77,15 @@ it.each(["ENOENT", "EACCES", "timeout"])("reuses %s failures", async (code) => {
     if (code !== "ENOENT") {
       expectWarning(onWarning, "Continuing without verified system-package ownership");
     }
-    query.mockResolvedValue(result("aurotrone\n"));
+    query.mockResolvedValue(result("max\n"));
     await expect(runUpdate(phase)).rejects.toMatchObject({ owned: true });
     expect(query).toHaveBeenCalledTimes(2);
   }
 });
 it("retains the pre-mutation error contract for a positive linux owner", async () => {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-  const { inspect, onWarning } = fixture(["/fixture/aurotrone/package.json"]);
-  const failure = inspect("/fixture/aurotrone");
+  const { inspect, onWarning } = fixture(["/fixture/max/package.json"]);
+  const failure = inspect("/fixture/max");
   await expect(failure).rejects.toBeInstanceOf(UpdatePreMutationError);
   await expect(failure).rejects.toMatchObject({
     name: "UpdatePreMutationError",
@@ -106,16 +106,16 @@ it.each(["directory", "file", "root"] as const)("resolves %s ownership aliases",
     candidate = alias;
     registered = path.join(root, "package.json");
   } else if (kind === "file") {
-    await fs.writeFile(path.join(root, "aurotrone.mjs"), "fixture");
-    await fs.symlink(path.join(root, "aurotrone.mjs"), alias);
+    await fs.writeFile(path.join(root, "max.mjs"), "fixture");
+    await fs.symlink(path.join(root, "max.mjs"), alias);
     registered = alias;
   } else {
     const indirect = path.join(base, "indirect");
     await fs.mkdir(indirect);
-    await fs.symlink(root, path.join(indirect, "aurotrone"), "dir");
+    await fs.symlink(root, path.join(indirect, "max"), "dir");
     await fs.symlink(indirect, alias, "dir");
-    candidate = path.join(alias, "aurotrone");
-    registered = path.join(indirect, "aurotrone");
+    candidate = path.join(alias, "max");
+    registered = path.join(indirect, "max");
   }
   const pending = fixture([registered], 1000).inspect(candidate);
   if (kind === "file") {
@@ -127,7 +127,7 @@ it.each(["directory", "file", "root"] as const)("resolves %s ownership aliases",
 it("warns after a config error with exit 0 without private details", async () => {
   const { inspect, onWarning, query } = fixture();
   query.mockResolvedValue(result("", { stderr: Buffer.from("pkg: private configuration\n") }));
-  await expect(inspect("/fixture/aurotrone")).resolves.toBeUndefined();
+  await expect(inspect("/fixture/max")).resolves.toBeUndefined();
   expectWarning(onWarning, "The FreeBSD pkg owner query failed.");
 });
 it.each(["query", "realpath"] as const)(
@@ -188,7 +188,7 @@ case "$1" in
     missing=0
     for file in "$@"; do
       if [ "$file" = "$FAKE_PACMAN_OWNED" ]; then
-        echo aurotrone
+        echo max
       else
         echo "error: No package owns $file" >&2
         missing=$((missing + 1))
@@ -202,7 +202,7 @@ async function pacmanFixture(env: Record<string, string> = {}) {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   const base = await fs.realpath(dirs.make("pacman-owner-"));
   const bin = path.join(base, "bin");
-  const root = path.join(base, "lib", "node_modules", "aurotrone");
+  const root = path.join(base, "lib", "node_modules", "max");
   await fs.mkdir(bin);
   await fs.mkdir(root, { recursive: true });
   await fs.writeFile(path.join(root, "package.json"), "{}");

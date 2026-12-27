@@ -1,5 +1,5 @@
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { normalizeAgentId, parseAgentSessionKey } from "max/plugin-sdk/routing";
 import { AcpRuntimeError } from "../runtime-api.js";
 
 export function resolveAcpxSessionResource(target: {
@@ -12,7 +12,7 @@ export function resolveAcpxSessionResource(target: {
   if (!sessionKey || (encodedOwner && agentId !== encodedOwner) || (!encodedOwner && !agentId)) {
     throw new AcpRuntimeError(
       "ACP_SESSION_INIT_FAILED",
-      "ACP session owner is missing or disagrees with its logical key. Pass the Aurotrone agentId that owns this session.",
+      "ACP session owner is missing or disagrees with its logical key. Pass the Max agentId that owns this session.",
       { detailCode: "SESSION_OWNER_UNSUPPORTED" },
     );
   }
@@ -20,5 +20,5 @@ export function resolveAcpxSessionResource(target: {
     return sessionKey;
   }
   const digest = sha256Hex(JSON.stringify([agentId, sessionKey]));
-  return `aurotrone-owner-v1-${digest}`;
+  return `max-owner-v1-${digest}`;
 }

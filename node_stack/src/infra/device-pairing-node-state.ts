@@ -47,7 +47,7 @@ export type AuthenticatedNodePairing = {
   | { token: string }
   | {
       approval: {
-        approvedVia: "aurotrone-id-node";
+        approvedVia: "max-id-node";
         peerKey: string;
         authority: { v: 2; auroId: string; generation: string; grantId: string };
       };

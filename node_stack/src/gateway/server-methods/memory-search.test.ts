@@ -3,8 +3,8 @@ import { channel } from "node:diagnostics_channel";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemorySearchManager } from "../../../packages/memory-host-sdk/src/host/search-manager.types.js";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
@@ -12,7 +12,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   acquireGatewayLock,
   readLockPayloadSync,
@@ -35,9 +35,9 @@ import type {
 } from "../../plugins/registry-contribution-types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const getActiveMemorySearchManagerCore = vi.hoisted(() => vi.fn());
@@ -57,7 +57,7 @@ vi.mock("../../agents/agent-scope.js", async (importOriginal) => ({
 
 import { memorySearchHandlers } from "./memory-search.js";
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
   createMemoryRuntime: (host: object) => {
     searchForCli: NonNullable<MemoryPluginRuntime["searchForCli"]>;
@@ -65,7 +65,7 @@ const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
 }>("../../../extensions/memory-core/runtime-api.js");
 const searchForCli = createCliMemoryRuntime({}).searchForCli;
 
-function createConfig(workspaceDir: string): AurotroneConfig {
+function createConfig(workspaceDir: string): MaxConfig {
   return {
     memory: {
       search: {
@@ -82,7 +82,7 @@ function createConfig(workspaceDir: string): AurotroneConfig {
 
 async function invokeMemorySearch(
   params: unknown,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   method = "memory.search",
   hasCurrentClientAuthority = () => true,
   respond = vi.fn(),
@@ -122,7 +122,7 @@ async function expectSearchRetrievalBudget(
   readDiagnostics: () => Promise<unknown>,
   search: () => Promise<void>,
 ) {
-  const tasks = channel("aurotrone.worker.task");
+  const tasks = channel("max.worker.task");
   let requests = 0;
   const observe = (event: unknown) => {
     if (
@@ -149,7 +149,7 @@ async function expectSearchRetrievalBudget(
 
 describe("memory.search gateway method", () => {
   beforeEach(async () => {
-    testState = await createAurotroneTestState({
+    testState = await createMaxTestState({
       label: "gateway-memory-search",
       layout: "state-only",
     });
@@ -165,7 +165,7 @@ describe("memory.search gateway method", () => {
     clearRuntimeConfigSnapshot();
   });
 
-  async function withOwner(cfg: AurotroneConfig, run: (ownerId: string) => Promise<void>) {
+  async function withOwner(cfg: MaxConfig, run: (ownerId: string) => Promise<void>) {
     await testState.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const owner = await acquireGatewayLock({ allowInTests: true, timeoutMs: 0 });
@@ -233,7 +233,7 @@ describe("memory.search gateway method", () => {
             results: hits,
             stale: true,
             warning: expect.stringContaining("A keyword rebuild was attempted."),
-            action: expect.stringContaining("aurotrone memory status --index"),
+            action: expect.stringContaining("max memory status --index"),
           }),
           undefined,
         );
@@ -574,7 +574,7 @@ describe("memory.search gateway method", () => {
   });
 
   it("returns unavailable when no memory manager is configured", async () => {
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     getActiveMemorySearchManagerCore.mockResolvedValue({
       manager: null,
       error: "memory plugin unavailable",
@@ -627,7 +627,7 @@ describe("memory.search gateway method", () => {
         stale: true,
         warning: "Memory index has pending updates. Results use the last published index.",
         action:
-          "Retry after background indexing, or run: aurotrone memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+          "Retry after background indexing, or run: max memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
       },
       undefined,
     );
@@ -658,13 +658,13 @@ describe("memory.search gateway method", () => {
         warning:
           "Memory index is stale: embedding request timed out. Search results may be incomplete.",
         action:
-          "Run: aurotrone memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+          "Run: max memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
       },
       undefined,
     );
   });
 
-  it("preserves Aurotrone index ownership and configured provider intent", async () => {
+  it("preserves Max index ownership and configured provider intent", async () => {
     const cfg = createConfig(testState.workspaceDir);
     const manager = createStubManager();
     manager.status.mockReturnValue({
@@ -678,7 +678,7 @@ describe("memory.search gateway method", () => {
           status: "mismatched",
           reason: "index provenance classifier changed",
           code: "provenance_version",
-          owner: "aurotrone",
+          owner: "max",
         },
       },
     });
@@ -695,9 +695,9 @@ describe("memory.search gateway method", () => {
         results: [],
         stale: true,
         warning:
-          "Memory index is stale: index provenance classifier changed (owner: aurotrone, code: provenance_version). Search results may be incomplete.",
+          "Memory index is stale: index provenance classifier changed (owner: max, code: provenance_version). Search results may be incomplete.",
         action:
-          "Run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
+          "Run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
       },
       undefined,
     );
@@ -720,7 +720,7 @@ describe("memory.search gateway method", () => {
       openKeyedStore: <T>(options: OpenKeyedStoreOptions) =>
         createPluginStateKeyedStore<T>("memory-core", { ...options, env: stateEnv }),
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...createConfig(testState.workspaceDir),
       plugins: { enabled: false },
       memory: {

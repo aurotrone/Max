@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { NodePath } from "@babel/traverse";
 import type { Identifier } from "@babel/types";
-import { stringifyNonErrorCause } from "@aurotrone/normalization-core/error-coercion";
+import { stringifyNonErrorCause } from "@max/normalization-core/error-coercion";
 import { isPathInside } from "../infra/path-guards.js";
 import { createJiti } from "./jiti-factory.js";
 import { useNodeModuleHooks } from "./native-module-require.js";
@@ -13,7 +13,7 @@ import { markPluginSourceAcquisitionError } from "./plugin-instance-error.js";
 
 const require = createRequire(import.meta.url);
 
-export const PLUGIN_SOURCE_RESOLVE_PREFIX = "aurotrone-plugin-source-resolve:";
+export const PLUGIN_SOURCE_RESOLVE_PREFIX = "max-plugin-source-resolve:";
 
 export type PluginSourceLoadMode = "sync" | "async" | "native";
 export type PluginSourceFile = {
@@ -85,7 +85,7 @@ export function buildPluginTypeScriptSource(
       const contents = `import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const modules = createRequire(import.meta.url).cache;
-const pendingImports = Symbol.for("aurotrone.plugin.pendingImports");
+const pendingImports = Symbol.for("max.plugin.pendingImports");
 export const bindRequire = (nativeRequire) => {
   // Only resolution can retry; evaluation below always runs once through Node.
   const select = (specifier, options) => {
@@ -121,14 +121,14 @@ export const importModule = async (importer, specifier) => {
   try {
     // Partial exports break dependency cycles; concurrent callers must await initialization.
     imported = cached && (cached.loaded || reachesImporter(cached))
-      ? { "aurotrone:async-commonjs": await cached.exports }
+      ? { "max:async-commonjs": await cached.exports }
       : await import(specifier);
   } finally {
     pending.delete(resolved);
   }
   if (new URL(resolved).pathname.endsWith(".json")) return imported.default;
-  const namespace = Object.hasOwn(imported, "aurotrone:async-commonjs")
-    ? imported["aurotrone:async-commonjs"] : imported;
+  const namespace = Object.hasOwn(imported, "max:async-commonjs")
+    ? imported["max:async-commonjs"] : imported;
   if (namespace === null || (typeof namespace !== "object" && typeof namespace !== "function")) return namespace;
   const fallback = namespace.default;
   const delegate = (typeof fallback === "object" || typeof fallback === "function") && !(fallback instanceof Promise);
@@ -237,7 +237,7 @@ ${code}
   delete require.cache[import.meta.url];
   throw error;
 }
-export { value as "aurotrone:async-commonjs" };`
+export { value as "max:async-commonjs" };`
         : code;
       compiled.set(destination, {
         format: asynchronous ? "module" : "commonjs",

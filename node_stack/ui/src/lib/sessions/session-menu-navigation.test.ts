@@ -60,7 +60,7 @@ function page(messages: unknown[], extra: Partial<ChatHistoryResult> = {}): Chat
 }
 
 function message(seq: number, content: string) {
-  return { role: "assistant", content, __aurotrone: { seq } };
+  return { role: "assistant", content, __max: { seq } };
 }
 const leaf = (activeLeafEntryId: string | null) =>
   ({ activeLeafEntryId }) as ChatHistoryResult["sessionInfo"];
@@ -190,7 +190,7 @@ it.each(["operator.read", "operator.sessions.read", "operator.sessions.write"])(
         {
           role: "toolResult",
           content:
-            "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.",
+            "[max] missing tool result in session history; inserted synthetic error result for transcript repair.",
         },
       ]),
     );
@@ -260,7 +260,7 @@ it("reports an empty transcript without replacing the clipboard", async () => {
 
 it("uses the mounted chat owner's split capability and requires its handling receipt", async () => {
   expect(canSplitSessionView()).toBe(false);
-  const chatPage = document.createElement("aurotrone-chat-page");
+  const chatPage = document.createElement("max-chat-page");
   onTestFinished(registerSessionSplitHost(chatPage, () => true));
   document.body.append(chatPage);
   expect(canSplitSessionView()).toBe(true);

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createConfigIO, resetConfigRuntimeState, writeConfigFile } from "./io.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 function makeUnreadableConfigFs(configPath: string): typeof fsNode {
   const eacces = Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" });
@@ -28,16 +28,16 @@ function makeUnreadableConfigFs(configPath: string): typeof fsNode {
 }
 
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
-function fixture(extra: Partial<AurotroneConfig> = {}) {
-  const home = tempRoots.make("aurotrone-unreadable-");
-  const stateDir = path.join(home, ".aurotrone");
+function fixture(extra: Partial<MaxConfig> = {}) {
+  const home = tempRoots.make("max-unreadable-");
+  const stateDir = path.join(home, ".max");
   fsNode.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const liveConfig = {
     gateway: { mode: "local", port: 18789, auth: { mode: "token" } },
     meta: { lastTouchedVersion: "2026.5.3-1" },
     ...extra,
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const liveBytes = `${JSON.stringify(liveConfig, null, 2)}\n`;
   fsNode.writeFileSync(configPath, liveBytes, { mode: 0o600 });
   return { home, stateDir, configPath, liveBytes };
@@ -45,14 +45,14 @@ function fixture(extra: Partial<AurotroneConfig> = {}) {
 function expectPreserved({ configPath, stateDir, liveBytes }: ReturnType<typeof fixture>) {
   expect(fsNode.readFileSync(configPath, "utf-8")).toBe(liveBytes);
   expect(
-    fsNode.readdirSync(stateDir).filter((name) => name.startsWith("aurotrone.json.rejected.")),
+    fsNode.readdirSync(stateDir).filter((name) => name.startsWith("max.json.rejected.")),
   ).toHaveLength(1);
 }
 const rejection = {
   code: "CONFIG_WRITE_REJECTED",
   reasons: expect.arrayContaining(["unreadable-config-before-write"]),
 };
-const skeletal: AurotroneConfig = { channels: { telegram: { enabled: true } } };
+const skeletal: MaxConfig = { channels: { telegram: { enabled: true } } };
 
 it("refuses an unreadable config even when size-drop writes are allowed", async () => {
   const f = fixture({ ...skeletal, agents: { entries: { main: {} } } });
@@ -82,7 +82,7 @@ it.skipIf(process.platform === "win32")(
     );
     try {
       fsNode.chmodSync(f.configPath, 0o000);
-      await withEnvAsync({ AUROTRONE_CONFIG_PATH: f.configPath, AUROTRONE_TEST_FAST: "1" }, () =>
+      await withEnvAsync({ MAX_CONFIG_PATH: f.configPath, MAX_TEST_FAST: "1" }, () =>
         expect(writeConfigFile(skeletal)).rejects.toMatchObject(rejection),
       );
     } finally {

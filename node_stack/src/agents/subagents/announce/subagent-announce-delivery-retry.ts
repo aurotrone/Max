@@ -1,7 +1,7 @@
-import { collectErrorGraphCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { clampTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { collectErrorGraphCandidates } from "@max/normalization-core/error-coercion";
+import { clampTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 const DEFAULT_SUBAGENT_ANNOUNCE_TIMEOUT_MS = 120_000;
 
@@ -13,7 +13,7 @@ export class SourceOwnerChangedError extends Error {
   }
 }
 
-export function resolveSubagentAnnounceTimeoutMs(cfg: AurotroneConfig): number {
+export function resolveSubagentAnnounceTimeoutMs(cfg: MaxConfig): number {
   const configured = cfg.agents?.defaults?.subagents?.announceTimeoutMs;
   return clampTimerTimeoutMs(configured) ?? DEFAULT_SUBAGENT_ANNOUNCE_TIMEOUT_MS;
 }

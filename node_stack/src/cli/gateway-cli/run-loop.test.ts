@@ -28,7 +28,7 @@ const managedUpdateSuccessorOwner = {
   kind: "managed-update-handoff",
   handoffId: "handoff-under-test",
   updateRunId: "f26dc4be-a0cb-43f9-a051-c33cab975ac4",
-  installRoot: "/aurotrone/install",
+  installRoot: "/max/install",
 } as const;
 
 const fixtures = {
@@ -85,7 +85,7 @@ describe("runGatewayLoop", () => {
     "keeps service child custody without runtime reuse (mode=$restartMode, fatal=$fatal)",
     async ({ restartMode, fatal }) => {
       if (restartMode === "supervised") {
-        process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+        process.env.MAX_SUPERVISOR_MODE = "external";
       }
       mocks.restartGatewayProcessWithFreshPid.mockReturnValueOnce({ mode: restartMode });
       const child = {
@@ -532,7 +532,7 @@ describe("runGatewayLoop", () => {
 
   it("expires a queued startup restart using the refreshed budget after an update upgrade", async () => {
     mocks.peekGatewayRestartReason.mockReturnValue(undefined);
-    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+    process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
     testLoop.setPlatform("linux");
     mocks.systemctl.mockResolvedValue(testLoop.systemdReply());
     await testLoop.withLifecycleClock(async () => {
@@ -597,7 +597,7 @@ describe("runGatewayLoop", () => {
     "joins admitted startup cleanup for %s before exiting",
     async (scenario) => {
       if (scenario === "repaired-systemd") {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+        process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
         mocks.systemctl.mockResolvedValue(testLoop.systemdReply());
       }
       await testLoop.withIsolatedSignals(async ({ captureSignal }) => {
@@ -933,7 +933,7 @@ describe("runGatewayLoop", () => {
       } else {
         mocks.acquireGatewayLock.mockResolvedValueOnce({ release: vi.fn(gate.wait) });
       }
-      process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+      process.env.MAX_SUPERVISOR_MODE = "external";
       try {
         await mocks.withRunningGateway(async ({ captureSignal, close, exited }) => {
           if (phase === "close") {
@@ -954,7 +954,7 @@ describe("runGatewayLoop", () => {
         }, phase === "close");
       } finally {
         gate.release();
-        delete process.env.AUROTRONE_SUPERVISOR_MODE;
+        delete process.env.MAX_SUPERVISOR_MODE;
       }
     },
   );
@@ -989,8 +989,8 @@ describe("runGatewayLoop", () => {
         });
       }
       testLoop.setPlatform("linux");
-      process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
-      process.env.AUROTRONE_SERVICE_KIND = "gateway";
+      process.env.MAX_SERVICE_MARKER = "max";
+      process.env.MAX_SERVICE_KIND = "gateway";
       try {
         await mocks.withRunningGateway(async ({ captureSignal, start, runtime, exited }) => {
           const restartSignal = captureSignal("SIGUSR2");
@@ -1058,7 +1058,7 @@ describe("runGatewayLoop", () => {
           mocks.waitForGatewayHttpReadiness,
         );
         expect(mocks.gatewayLog.error).toHaveBeenCalledWith(
-          "Gateway launcher exited before readiness. Restart it with: aurotrone gateway",
+          "Gateway launcher exited before readiness. Restart it with: max gateway",
         );
       },
       false,
@@ -1085,7 +1085,7 @@ describe("runGatewayLoop", () => {
 
   it("keeps a state-owner failure outside shutdown at error level", async () => {
     mocks.consumeGatewayRestartIntentPayload.mockRejectedValueOnce(
-      new Error("Aurotrone state process owner is no longer current"),
+      new Error("Max state process owner is no longer current"),
     );
 
     await mocks.withRunningGateway(async ({ captureSignal, exited }) => {
@@ -1093,7 +1093,7 @@ describe("runGatewayLoop", () => {
 
       await expect(exited).resolves.toBe(0);
       expect(mocks.gatewayLog.error).toHaveBeenCalledWith(
-        "failed to handle SIGTERM: Error: Aurotrone state process owner is no longer current",
+        "failed to handle SIGTERM: Error: Max state process owner is no longer current",
       );
     });
   });
@@ -1162,7 +1162,7 @@ describe("runGatewayLoop", () => {
   });
   it("waits for the launchd restart throttle before settling a successful handoff", async () => {
     testLoop.setPlatform("darwin");
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+    process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
     mocks.restartGatewayProcessWithFreshPid.mockReturnValueOnce({
       mode: "supervised",
       handoffSpawned: Promise.resolve(true),

@@ -32,7 +32,7 @@ import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-
 import { listManifestSyntheticAuthProviderRefs } from "../plugins/synthetic-auth.runtime.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getOrCreateWeakOwnerMap } from "../shared/weak-owner-map.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { beginAuthProfileCredentialBatch } from "../state/user-model-account-authority.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../templates/provenance-runtime-read.js";
 import { cloneAuthProfileStore } from "./auth-profiles/clone.js";
@@ -123,7 +123,7 @@ const gatewayCatalog = resolveGlobalSingleton<{
   current?: GatewayCatalogPool;
   rotating?: Promise<void>;
   workerFailures?: number;
-}>(Symbol.for("aurotrone.gatewayModelCatalogPool"), () => ({}));
+}>(Symbol.for("max.gatewayModelCatalogPool"), () => ({}));
 
 export function getPreparedModelCatalogWorkerPoolSnapshot() {
   return {
@@ -538,7 +538,7 @@ export function createPreparedModelCatalogWorker(
             }),
           };
           const publication = beginAuthProfileCredentialBatch(
-            captureAurotroneStateWorkerContext({ env: input.env }),
+            captureMaxStateWorkerContext({ env: input.env }),
           );
           credentials = publication;
           acceptResult = receiveResult = (result) => {

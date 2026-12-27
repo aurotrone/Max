@@ -11,7 +11,7 @@ import {
   removeAckReactionHandleAfterReply,
   shouldAckReaction,
 } from "../../channels/ack-reactions.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.max.js";
 import { createChannelRuntimeContextRegistry } from "../../plugins/runtime/channel-runtime-contexts.js";
 import { resolveAgentCatalogCreateTarget } from "../../plugins/runtime/runtime-agent-session-catalog.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
@@ -56,7 +56,7 @@ const DEFAULT_MODEL = "gpt-6-astra";
 export type PluginRuntimeMediaMock = PluginRuntime["channel"]["media"];
 
 const TEST_CONFIG_SNAPSHOT = {
-  path: "/tmp/aurotrone.json",
+  path: "/tmp/max.json",
   exists: true,
   raw: "{}",
   parsed: {},
@@ -113,10 +113,10 @@ export function createPluginRuntimeMock(overrides: PluginRuntimeMockOverrides = 
     ...createPluginModelRuntimeMock({ provider: DEFAULT_PROVIDER, model: DEFAULT_MODEL }),
     gateway: createPluginGatewayRuntimeMock(),
     config: {
-      current: vi.fn((): AurotroneConfig => ({})),
+      current: vi.fn((): MaxConfig => ({})),
       mutateConfigFile: createGenericMock<PluginRuntime["config"]["mutateConfigFile"]>(
         async () => ({
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           previousHash: null,
           persistedHash: null,
           snapshot: TEST_CONFIG_SNAPSHOT,
@@ -128,7 +128,7 @@ export function createPluginRuntimeMock(overrides: PluginRuntimeMockOverrides = 
       ),
       replaceConfigFile: vi.fn<PluginRuntime["config"]["replaceConfigFile"]>(
         async ({ nextConfig }) => ({
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           previousHash: null,
           persistedHash: null,
           snapshot: TEST_CONFIG_SNAPSHOT,

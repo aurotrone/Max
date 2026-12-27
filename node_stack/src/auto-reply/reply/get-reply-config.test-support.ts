@@ -1,14 +1,14 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export function createReplyAgentDefaults(workspace: string) {
   return {
     workspace,
     skipBootstrap: true,
     model: { primary: "mock-openai/gpt-5.6-luna" },
-    models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" as const } } },
+    models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" as const } } },
   };
 }
 
-export function withVerboseDefault(config: AurotroneConfig) {
+export function withVerboseDefault(config: MaxConfig) {
   return { ...config, agents: { defaults: { verboseDefault: "on" as const } } };
 }

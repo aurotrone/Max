@@ -1,11 +1,11 @@
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { readSqliteDatabaseWriteTokenForPath } from "../../infra/sqlite-database-admission.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
 import {
-  captureAurotroneAgentDatabaseExecutionAsync,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecutionAsync,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import {
   captureLifecycleDatabaseScope,
   prepareSqliteScope,
@@ -143,14 +143,14 @@ export async function searchSessionTranscripts(
     }
     return indexing;
   };
-  let execution: AurotroneAgentDatabaseExecution | undefined;
+  let execution: MaxAgentDatabaseExecution | undefined;
   const timing = sessionSearchTiming.getStore();
   const queuedAt = timing ? performance.now() : 0;
   let dispatchedAt: number | undefined;
   try {
     try {
-      if (supportsAurotroneAgentDatabaseExecution(options)) {
-        execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+      if (supportsMaxAgentDatabaseExecution(options)) {
+        execution = await captureMaxAgentDatabaseExecutionAsync(options);
       }
     } catch {
       statusOwnerUnavailable = true;

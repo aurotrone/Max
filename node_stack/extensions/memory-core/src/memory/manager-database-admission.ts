@@ -1,24 +1,24 @@
 import {
   resolveStateDir,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import type {
-  readAurotroneAgentDatabaseIdentity,
-  openAurotroneAgentSqliteWorkerStoreV2,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  readMaxAgentDatabaseIdentity,
+  openMaxAgentSqliteWorkerStoreV2,
+} from "max/plugin-sdk/sqlite-runtime";
 import type { MemoryDatabaseFacts } from "./manager-retrieval-read.js";
 
 export type MemoryDatabaseAdmission = {
   engine?: "postgres";
   hasIndex: boolean;
   ftsAvailable: boolean;
-  identity?: ReturnType<typeof readAurotroneAgentDatabaseIdentity>;
+  identity?: ReturnType<typeof readMaxAgentDatabaseIdentity>;
   facts?: MemoryDatabaseFacts;
 };
 
 export type MemoryDatabaseOpenOptions = {
   agentId: string;
-  writeOptions: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0] & { path: string };
+  writeOptions: Parameters<typeof openMaxAgentSqliteWorkerStoreV2>[0] & { path: string };
   readOnly: boolean;
   allowExtension: boolean;
   maintenanceSource?: import("./manager-database-context.js").MemoryIndexDatabase;
@@ -31,7 +31,7 @@ export function captureMemoryDatabaseWriteOptions(
   source?: MemoryDatabaseOpenOptions["maintenanceSource"],
 ) {
   const env = { ...(source?.writeOptions?.env ?? process.env) };
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   return {
     agentId,
     path: source?.writeOptions?.path ?? resolveUserPath(databasePath),

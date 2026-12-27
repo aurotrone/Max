@@ -2,12 +2,12 @@ import path from "node:path";
 import { expect, it, vi, type Mock } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { listMaxAgentDatabasesForTest } from "../../state/max-agent-db.test-support.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -25,11 +25,11 @@ import { createCompletionHandoff } from "./attempt-execution.announce.test-suppo
 import type { runAgentAttempt } from "./attempt-execution.js";
 
 export function resetCliAttemptFixtureDatabases(suiteRoot: string): void {
-  for (const database of listAurotroneAgentDatabasesForTest()) {
+  for (const database of listMaxAgentDatabasesForTest()) {
     if (!database.path.startsWith(`${suiteRoot}${path.sep}`)) {
       continue;
     }
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (fixture) =>
         fixture.db.exec(`
           DELETE FROM session_transcript_fts;
@@ -91,7 +91,7 @@ export function makeRunAgentAttemptParams(
     providerOverride: provider,
     originalProvider: provider,
     modelOverride: model,
-    cfg: {} as AurotroneConfig,
+    cfg: {} as MaxConfig,
     sessionId: overrides.sessionEntry.sessionId,
     sessionAgentId: "main",
     sessionFile: path.join(overrides.workspaceDir, "session.jsonl"),
@@ -157,7 +157,7 @@ export function makeCliResult(text: string, sessionId = "session-cli"): Embedded
   };
 }
 
-export function cliRuntimeConfig(modelRef: string, runtime: string): AurotroneConfig {
+export function cliRuntimeConfig(modelRef: string, runtime: string): MaxConfig {
   return { agents: { defaults: { models: { [modelRef]: { agentRuntime: { id: runtime } } } } } };
 }
 
@@ -188,7 +188,7 @@ export async function runTrustedClaudeCompletionForTest({
   runEmbeddedAgentMock: Mock;
 }) {
   const trustedSessionKey = "agent:main:direct:claude-trusted-announce";
-  const trustedChildSessionKey = "agent:aurotrone:subagent:child";
+  const trustedChildSessionKey = "agent:max:subagent:child";
   const trustedChildEntry: SessionEntry = {
     sessionId: "child-session-id",
     updatedAt: 1,
@@ -200,7 +200,7 @@ export async function runTrustedClaudeCompletionForTest({
     inheritedToolDeny: ["exec"],
   };
 
-  const sessionEntry = makeSessionEntry("aurotrone-session-cli-trusted-announce");
+  const sessionEntry = makeSessionEntry("max-session-cli-trusted-announce");
   const sessionStore: Record<string, SessionEntry> = {
     [trustedSessionKey]: sessionEntry,
     [trustedChildSessionKey]: trustedChildEntry,

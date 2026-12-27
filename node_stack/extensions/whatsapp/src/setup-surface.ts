@@ -3,8 +3,8 @@ import {
   setSetupChannelEnabled,
   createSetupTranslator,
   type ChannelSetupWizard,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
+  type MaxConfig,
+} from "max/plugin-sdk/setup";
 import { listWhatsAppAccountIds, resolveWhatsAppAuthDir } from "./accounts.js";
 import { formatWhatsAppWebAuthStatusState, readWebAuthState } from "./auth-store.js";
 
@@ -12,7 +12,7 @@ const t = createSetupTranslator();
 
 const channel = "whatsapp" as const;
 
-async function readWhatsAppSetupLinkState(cfg: AurotroneConfig, accountId: string) {
+async function readWhatsAppSetupLinkState(cfg: MaxConfig, accountId: string) {
   const { authDir } = resolveWhatsAppAuthDir({ cfg, accountId });
   return await readWebAuthState(authDir);
 }

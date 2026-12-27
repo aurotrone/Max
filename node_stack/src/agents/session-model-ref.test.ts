@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSessionModelIdentityRef, resolveSessionModelRef } from "./session-model-ref.js";
 
-function modelConfig(primary: string, models?: Record<string, object>): AurotroneConfig {
+function modelConfig(primary: string, models?: Record<string, object>): MaxConfig {
   return {
     agents: {
       defaults: { model: { primary }, ...(models ? { models } : {}) },
       entries: { main: {} },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 describe("resolveSessionModelRef", () => {
@@ -62,7 +62,7 @@ describe("resolveSessionModelIdentityRef", () => {
           models: [{ id: "qwen-max" }],
         },
       },
-    } as unknown as AurotroneConfig["models"];
+    } as unknown as MaxConfig["models"];
 
     expect(
       resolveSessionModelIdentityRef(cfg, {

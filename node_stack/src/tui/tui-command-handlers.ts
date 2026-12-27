@@ -148,7 +148,7 @@ export function createCommandHandlers(context: CommandHandlerContext) {
 
   const setAgent = async (id: string) => {
     await setSession("", normalizeAgentId(id));
-    chatLog.addSystem(`agent set to ${state.currentAgentId}; use /aurotrone to return`);
+    chatLog.addSystem(`agent set to ${state.currentAgentId}; use /max to return`);
   };
 
   const beginPickerRequest = (): PickerRequest => {
@@ -291,7 +291,7 @@ export function createCommandHandlers(context: CommandHandlerContext) {
           const guidance =
             model.unavailableReason === "cooldown"
               ? "Wait and retry, or choose another model."
-              : "Run aurotrone models auth login or choose another model.";
+              : "Run max models auth login or choose another model.";
           chatLog.addSystem(
             `model unavailable: ${model.unavailableReason ?? "unavailable"}. ${guidance}`,
           );
@@ -600,9 +600,9 @@ export function createCommandHandlers(context: CommandHandlerContext) {
       args ? sendCommand() : chatLog.addSystem("Usage: /btw <side question>"),
     queue: (_args, sendCommand) => sendCommand(),
     followup: (_args, sendCommand) => sendCommand(),
-    aurotrone: (args) => {
+    max: (args) => {
       chatLog.addSystem(
-        args ? `returning to Aurotrone with request: ${args}` : "returning to Aurotrone",
+        args ? `returning to Max with request: ${args}` : "returning to Max",
       );
       requestExit({
         exitReason: "return-to-system-agent",
@@ -825,7 +825,7 @@ export function createCommandHandlers(context: CommandHandlerContext) {
           message: {
             role: "user",
             content: [{ type: "text", text }],
-            __aurotrone: { idempotencyKey: `${runId}:user` },
+            __max: { idempotencyKey: `${runId}:user` },
           },
           runId,
           scope: sendScope,

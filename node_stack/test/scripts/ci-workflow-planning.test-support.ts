@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import {
   detectChangedScope,
@@ -48,7 +48,7 @@ export function createCiWorkflowPlanningFixtures(
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   const compilerTempDir = useAutoCleanupTempDirTracker(afterAll).make(
-    "aurotrone-ci-manifest-compiler-",
+    "max-ci-manifest-compiler-",
   );
 
   const runCiManifestFixture = (options: Parameters<typeof runManifestFixture>[0]) =>
@@ -67,7 +67,7 @@ export function createCiWorkflowPlanningFixtures(
   >(eventName: Event, preflightOutputs?: Record<string, string>) {
     return {
       eventName,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       ...(preflightOutputs && { preflightOutputs }),
     };
@@ -130,7 +130,7 @@ export function createCiWorkflowPlanningFixtures(
     if (decoded.length === 0) {
       return [];
     }
-    const plans = resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: encoded });
+    const plans = resolveShardPlans({ MAX_NODE_TEST_GROUPS_GZIP_BASE64: encoded });
     expect(plans).toHaveLength(decoded.length);
     return plans.map((entry) => {
       if (entry.kind !== "group" || !entry.plan.includePatterns) {
@@ -240,23 +240,23 @@ export function createCiWorkflowPlanningFixtures(
       workflowRevision: string;
     },
   ) {
-    const root = tempDirs.make("aurotrone-preflight-runtime-");
+    const root = tempDirs.make("max-preflight-runtime-");
     const binDir = path.join(root, "bin");
     const argsPath = path.join(root, "node-args");
     mkdirSync(binDir, { recursive: true });
     const nodePath = path.join(binDir, "node");
     writeFileSync(
       nodePath,
-      '#!/bin/sh\nprintf \'%s\\n\' "$@" > "$AUROTRONE_NODE_ARGS"\ncat >/dev/null\n',
+      '#!/bin/sh\nprintf \'%s\\n\' "$@" > "$MAX_NODE_ARGS"\ncat >/dev/null\n',
     );
     chmodSync(nodePath, 0o755);
     const result = runWorkflowCommand("bash", ["-c", script], {
       env: {
         ...process.env,
         GITHUB_EVENT_NAME: options.eventName,
-        AUROTRONE_CI_CHECKOUT_REVISION: options.checkoutRevision,
-        AUROTRONE_CI_WORKFLOW_REVISION: options.workflowRevision,
-        AUROTRONE_NODE_ARGS: argsPath,
+        MAX_CI_CHECKOUT_REVISION: options.checkoutRevision,
+        MAX_CI_WORKFLOW_REVISION: options.workflowRevision,
+        MAX_NODE_ARGS: argsPath,
         PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
       },
     });
@@ -268,7 +268,7 @@ export function createCiWorkflowPlanningFixtures(
     changedPaths: string[],
     workflowEventName = "",
   ): Record<string, string> {
-    const outputPath = path.join(tempDirs.make("aurotrone-ci-scope-"), "scope.out");
+    const outputPath = path.join(tempDirs.make("max-ci-scope-"), "scope.out");
     writeGitHubOutput(
       detectChangedScope(changedPaths),
       outputPath,
@@ -297,8 +297,8 @@ export function createCiWorkflowPlanningFixtures(
           historicalCompatibility: frozenTarget,
           changedPaths: [],
           scopeEnv: {
-            AUROTRONE_CI_CHECKOUT_REVISION: "a".repeat(40),
-            AUROTRONE_CI_WORKFLOW_REVISION: "b".repeat(40),
+            MAX_CI_CHECKOUT_REVISION: "a".repeat(40),
+            MAX_CI_WORKFLOW_REVISION: "b".repeat(40),
           },
         });
         outputs.set(frozenTarget, manifest.outputs);
@@ -332,7 +332,7 @@ export function createCiWorkflowPlanningFixtures(
     targetSupportsRunson?: boolean;
     targetSupportsContract: boolean;
   }) {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-runner-profile-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-ci-runner-profile-"));
     try {
       const workflowPath = path.join(root, ".github", "workflows", "ci.yml");
       mkdirSync(path.dirname(workflowPath), { recursive: true });
@@ -375,8 +375,8 @@ export function createCiWorkflowPlanningFixtures(
           SOURCE_AUTHOR: options.author ?? "vincentkoc",
           RUNNER_TEMP: root,
           GITHUB_OUTPUT: outputPath,
-          GITHUB_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
-          HEAD_REPOSITORY: options.headRepository ?? options.repository ?? "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: options.repository ?? "max/Max",
+          HEAD_REPOSITORY: options.headRepository ?? options.repository ?? "max/Max",
           GITHUB_RUN_ATTEMPT: String(options.runAttempt ?? 1),
           REQUESTED_RUNNER_PROFILE: options.requestedProfile ?? "default",
           QUALIFICATION_DISPATCH: String(options.qualificationDispatch ?? false),
@@ -420,7 +420,7 @@ export function createCiWorkflowPlanningFixtures(
     targetRef?: string;
     workflowRevision?: string;
   }) {
-    const root = tempDirs.make("aurotrone-ci-candidate-trust-");
+    const root = tempDirs.make("max-ci-candidate-trust-");
     const outputPath = path.join(root, "github-output");
     const binPath = path.join(root, "bin");
     const defaultRevision = options.defaultRevision ?? "b".repeat(40);
@@ -471,7 +471,7 @@ export function createCiWorkflowPlanningFixtures(
     scheduled?: boolean;
     apiError?: "ref" | "comparison";
   }) {
-    const root = tempDirs.make("aurotrone-ci-diff-base-");
+    const root = tempDirs.make("max-ci-diff-base-");
     runGit(root, ["init", "-q", "-b", "main"]);
     runGit(root, ["config", "commit.gpgsign", "false"]);
     runGit(root, ["config", "user.email", "ci-fixture@example.com"]);
@@ -514,8 +514,8 @@ export function createCiWorkflowPlanningFixtures(
         "shift",
         'if [ "$1" = --method ]; then [ "$2" = GET ] || exit 64; shift 2; fi',
         'case "$*" in',
-        `  'repos/aurotrone/aurotrone/commits/${encodeURIComponent(`refs/heads/${defaultBranch}`)} --jq .sha') kind=ref ;;`,
-        `  'repos/aurotrone/aurotrone/compare/${parentSha}...${headSha} --jq .merge_base_commit.sha') kind=comparison ;;`,
+        `  'repos/max/Max/commits/${encodeURIComponent(`refs/heads/${defaultBranch}`)} --jq .sha') kind=ref ;;`,
+        `  'repos/max/Max/compare/${parentSha}...${headSha} --jq .merge_base_commit.sha') kind=comparison ;;`,
         "  *) exit 64 ;;",
         "esac",
         `printf '%s\\n' '${parentSha}'`,
@@ -541,7 +541,7 @@ export function createCiWorkflowPlanningFixtures(
             ? "workflow_dispatch"
             : "push",
         GITHUB_OUTPUT: outputPath,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         PULL_REQUEST_NUMBER: "",
         RELEASE_GATE: "false",
         ...fixtureEnv,
@@ -613,7 +613,7 @@ export function createCiWorkflowPlanningFixtures(
     typeCalls: { row: string; command: string; localCheck: string | null }[];
     rows: { name: string; status: number | null }[];
   } {
-    const root = tempDirs.make("aurotrone-ci-guards-");
+    const root = tempDirs.make("max-ci-guards-");
     const fakeBin = path.join(root, "bin");
     const callsPath = path.join(root, "pnpm-calls.txt");
     const typeCallsPath = path.join(root, "type-calls.txt");
@@ -643,7 +643,7 @@ export function createCiWorkflowPlanningFixtures(
         `  exec ${quoteShell(testNodeExecPath)} "$@"`,
         "fi",
         "shift",
-        'printf "%s\\t%s\\tnode %s\\n" "$TYPE_ROW" "${AUROTRONE_LOCAL_CHECK-<unset>}" "$*" >> "$TYPE_CALLS"',
+        'printf "%s\\t%s\\tnode %s\\n" "$TYPE_ROW" "${MAX_LOCAL_CHECK-<unset>}" "$*" >> "$TYPE_CALLS"',
         'while [ "$#" -gt 0 ]; do',
         '  if [ "$1" = --stripe ]; then',
         "    shift",
@@ -672,14 +672,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const imports = process.execArgv.map((arg) => arg.startsWith("file:") ? "./" + path.relative(process.cwd(), fileURLToPath(arg)) : arg);
 const command = ["node", ...imports, path.relative(process.cwd(), process.argv[1]), ...process.argv.slice(2)].join(" ");
-appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTRONE_LOCAL_CHECK ?? "<unset>", command].join("\\t") + "\\n");
+appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.MAX_LOCAL_CHECK ?? "<unset>", command].join("\\t") + "\\n");
 `,
       );
       writeFileSync(
         path.join(root, "scripts/check-native-state-schema-version.mjs"),
         `
 import { appendFileSync } from "node:fs";
-appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTRONE_LOCAL_CHECK ?? "<unset>", "node scripts/check-native-state-schema-version.mjs"].join("\\t") + "\\n");
+appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.MAX_LOCAL_CHECK ?? "<unset>", "node scripts/check-native-state-schema-version.mjs"].join("\\t") + "\\n");
 `,
       );
     }
@@ -714,7 +714,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
       'printf "%s\\n" "$*" >> "$PNPM_CALLS"',
       ...(typeCheck
         ? [
-            'printf "%s\\t%s\\tpnpm %s\\n" "$TYPE_ROW" "${AUROTRONE_LOCAL_CHECK-<unset>}" "$*" >> "$TYPE_CALLS"',
+            'printf "%s\\t%s\\tpnpm %s\\n" "$TYPE_ROW" "${MAX_LOCAL_CHECK-<unset>}" "$*" >> "$TYPE_CALLS"',
           ]
         : []),
       'if [ "$*" = "${FAIL_PACKAGE_SCRIPT:-}" ]; then exit 17; fi',
@@ -729,7 +729,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
     const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
       eventName:
         options.types?.eventName ?? (options.frozenTarget ? "workflow_dispatch" : "pull_request"),
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       frozenTarget: options.frozenTarget,
       hostedRunnerProfileContract: options.types?.hostedContract ?? true,
@@ -825,7 +825,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
             SPLIT_PR_GUARDS: String(resolveValue(row.step.env?.SPLIT_PR_GUARDS) ?? ""),
             ...(typeCheck || additionalCheck
               ? {
-                  AUROTRONE_LOCAL_CHECK: undefined,
+                  MAX_LOCAL_CHECK: undefined,
                   TYPE_ROW: row.name,
                   TYPE_CALLS: typeCallsPath,
                   FAIL_TYPE_STRIPE: options.types?.failStripe,
@@ -873,7 +873,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
     compatibilityTarget: boolean;
     hasVerifyScript: boolean;
   }): { calls: string[]; output: string; summary: string; status: number | null } {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-control-ui-i18n-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-ci-control-ui-i18n-"));
     try {
       const fakeBin = path.join(root, "bin");
       const callsPath = path.join(root, "pnpm-calls.txt");

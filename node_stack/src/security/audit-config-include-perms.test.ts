@@ -9,7 +9,7 @@ describe("security audit config include permissions", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("flags group/world-readable config include files", async () => {
-    const tmp = tempDirs.make("aurotrone-include-perms-");
+    const tmp = tempDirs.make("max-include-perms-");
     const stateDir = path.join(tmp, "state");
     fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
 
@@ -18,7 +18,7 @@ describe("security audit config include permissions", () => {
     fs.chmodSync(includePath, 0o644);
 
     const configSnapshot = createSnapshot({
-      path: path.join(stateDir, "aurotrone.json"),
+      path: path.join(stateDir, "max.json"),
       raw: `{ "$include": ${JSON.stringify(includePath)} }\n`,
       parsed: { $include: includePath },
       sourceConfig: {},
@@ -41,7 +41,7 @@ describe("security audit config include permissions", () => {
   it.runIf(process.platform !== "win32")(
     "audits include files under explicitly allowed roots",
     async () => {
-      const tmp = tempDirs.make("aurotrone-include-perms-allowed-");
+      const tmp = tempDirs.make("max-include-perms-allowed-");
       const configDir = path.join(tmp, "config");
       const sharedDir = path.join(tmp, "shared");
       const sharedIncludePath = path.join(sharedDir, "shared.json5");
@@ -51,7 +51,7 @@ describe("security audit config include permissions", () => {
       fs.chmodSync(sharedIncludePath, 0o644);
 
       const configSnapshot = createSnapshot({
-        path: path.join(configDir, "aurotrone.json"),
+        path: path.join(configDir, "max.json"),
         raw: `{ "$include": ${JSON.stringify(sharedIncludePath)} }\n`,
         parsed: { $include: sharedIncludePath },
         sourceConfig: {},
@@ -59,7 +59,7 @@ describe("security audit config include permissions", () => {
 
       const findings = await collectIncludeFilePermFindings({
         configSnapshot,
-        env: { AUROTRONE_INCLUDE_ROOTS: sharedDir },
+        env: { MAX_INCLUDE_ROOTS: sharedDir },
         platform: "linux",
       });
 

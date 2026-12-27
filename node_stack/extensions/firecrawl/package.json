@@ -1,25 +1,25 @@
 {
-  "name": "@aurotrone/firecrawl-plugin",
+  "name": "@max/firecrawl-plugin",
   "version": "2026.12.15",
-  "description": "Aurotrone Firecrawl plugin.",
+  "description": "Max Firecrawl plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/firecrawl-plugin",
-      "npmSpec": "@aurotrone/firecrawl-plugin",
+      "aurohubSpec": "aurohub:@max/firecrawl-plugin",
+      "npmSpec": "@max/firecrawl-plugin",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.8"
     },
@@ -27,7 +27,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

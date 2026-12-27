@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
@@ -22,8 +22,8 @@ const ARTIFACT_ID = "789";
 const ARTIFACT_NAME = "docker-e2e-shared-images-release-aabbccddeeff-123456-2";
 const ARTIFACT_RUN_ATTEMPT = "2";
 const ARTIFACT_RUN_ID = "123456";
-const CRON_REQUESTER_IMAGE = `aurotrone-cron-requester-browser:${"e".repeat(64)}`;
-const IMAGE_REFS = ["aurotrone-docker-e2e-bare:pkg-test", "aurotrone-docker-e2e-functional:pkg-test"];
+const CRON_REQUESTER_IMAGE = `max-cron-requester-browser:${"e".repeat(64)}`;
+const IMAGE_REFS = ["max-docker-e2e-bare:pkg-test", "max-docker-e2e-functional:pkg-test"];
 
 function imageId(ref: string): string {
   return `sha256:${createHash("sha256").update(ref).digest("hex")}`;
@@ -128,7 +128,7 @@ function expectRejectedUpload(
 }
 
 function createFixture() {
-  const root = temps.make("aurotrone-shared-image-artifact-");
+  const root = temps.make("max-shared-image-artifact-");
   const bin = join(root, "bin");
   const artifactDir = join(root, "artifact");
   const dockerLog = join(root, "docker.log");
@@ -229,12 +229,12 @@ if (tool === "docker") {
     FAKE_GH_STATE: ghState,
     FAKE_SLEEP_LOG: sleepLog,
     GH_TOKEN: "test-token",
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_RUN_ID: "123456",
     PATH: `${bin}:${process.env.PATH ?? ""}`,
     RUNNER_TEMP: root,
-    AUROTRONE_SHARED_IMAGE_PACKAGE_SHA256: PACKAGE_SHA256,
+    MAX_SHARED_IMAGE_PACKAGE_SHA256: PACKAGE_SHA256,
   };
   return { artifactDir, dockerLog, env, ghLog, root, sleepLog };
 }
@@ -245,9 +245,9 @@ function expectedArchiveEnv(fixture: ReturnType<typeof createFixture>): NodeJS.P
   );
   return {
     ...fixture.env,
-    AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: manifest.archive.sha256,
-    AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT: String(manifest.runAttempt),
-    AUROTRONE_SHARED_IMAGE_RUN_ID: String(manifest.runId),
+    MAX_SHARED_IMAGE_ARCHIVE_SHA256: manifest.archive.sha256,
+    MAX_SHARED_IMAGE_RUN_ATTEMPT: String(manifest.runAttempt),
+    MAX_SHARED_IMAGE_RUN_ID: String(manifest.runId),
   };
 }
 
@@ -273,14 +273,14 @@ function expectRejectedLoad(
 
 describe("shared Docker image artifacts", () => {
   it("prevents shared image preparation from writing Actions caches", () => {
-    const job = readWorkflow(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml").jobs
+    const job = readWorkflow(".github/workflows/max-live-and-e2e-checks-reusable.yml").jobs
       .prepare_docker_e2e_image;
     expect(job["cache-mode"]).toBe("read");
   });
 
   it("requires the browser image only for executing cron requester lanes", () => {
     const steps: WorkflowStep[] = readWorkflow(
-      ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      ".github/workflows/max-live-and-e2e-checks-reusable.yml",
     ).jobs.prepare_docker_e2e_image.steps;
     const command = expectDefined(
       requiredWorkflowStep(steps, "Plan Docker E2E images").run,
@@ -292,7 +292,7 @@ describe("shared Docker image artifacts", () => {
       ["", "false", "1"],
       ["", "true", "1"],
     ] as const) {
-      const root = temps.make("aurotrone-cron-requester-image-plan-");
+      const root = temps.make("max-cron-requester-image-plan-");
       symlinkSync(resolve("."), join(root, ".release-harness"), "dir");
       const output = join(root, "output");
       const result = spawnSync("bash", ["-ec", command], {
@@ -305,9 +305,9 @@ describe("shared Docker image artifacts", () => {
           INCLUDE_RELEASE_PATH_SUITES: "true",
           INCLUDE_OPENWEBUI: "false",
           RELEASE_TEST_PROFILE: "full",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.12.7",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.12.7",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "cron-requester-admission",
+          MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.12.7",
+          MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "max@2026.12.7",
+          MAX_UPGRADE_SURVIVOR_SCENARIOS: "cron-requester-admission",
           GITHUB_OUTPUT: output,
         },
       });
@@ -318,7 +318,7 @@ describe("shared Docker image artifacts", () => {
 
   it("rejects unsupported cron requester image sources before preparation", () => {
     const steps: WorkflowStep[] = readWorkflow(
-      ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      ".github/workflows/max-live-and-e2e-checks-reusable.yml",
     ).jobs.prepare_docker_e2e_image.steps;
     const refusal = requiredWorkflowStep(steps, "Validate cron requester image source");
     expect(steps.indexOf(refusal)).toBeLessThan(
@@ -351,7 +351,7 @@ describe("shared Docker image artifacts", () => {
 
   it("transports the selected cron requester image through the strict archive owner", () => {
     const workflow = readFileSync(
-      resolve(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml"),
+      resolve(".github/workflows/max-live-and-e2e-checks-reusable.yml"),
       "utf8",
     );
     const expectedRefs = [...IMAGE_REFS, CRON_REQUESTER_IMAGE];
@@ -361,7 +361,7 @@ describe("shared Docker image artifacts", () => {
     ]) {
       const section = workflow.slice(workflow.indexOf(marker));
       const arrays = expectDefined(
-        section.match(/ {10}images=\(\)[\s\S]*?(?= {10}AUROTRONE_SHARED_IMAGE_)/)?.[0],
+        section.match(/ {10}images=\(\)[\s\S]*?(?= {10}MAX_SHARED_IMAGE_)/)?.[0],
         "image archive reference array",
       );
       const result = spawnSync("bash", ["-ec", `${arrays}\nprintf '%s\\n' "\${images[@]}"`], {
@@ -398,7 +398,7 @@ describe("shared Docker image artifacts", () => {
     mkdirSync(harnessScripts, { recursive: true });
     copyFileSync(HELPER, join(harnessScripts, "shared-image-artifact.sh"));
     const workflow = readFileSync(
-      resolve(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml"),
+      resolve(".github/workflows/max-live-and-e2e-checks-reusable.yml"),
       "utf8",
     );
     const expiry = expectDefined(
@@ -549,14 +549,14 @@ describe("shared Docker image artifacts", () => {
   it("fails before loading when provenance or archive bytes differ", () => {
     const fixture = createPackedFixture();
     for (const [key, value, message] of [
-      ["AUROTRONE_SHARED_IMAGE_RUN_ID", "654321", "run ID"],
-      ["AUROTRONE_SHARED_IMAGE_PACKAGE_SHA256", "d".repeat(64), "package SHA-256"],
+      ["MAX_SHARED_IMAGE_RUN_ID", "654321", "run ID"],
+      ["MAX_SHARED_IMAGE_PACKAGE_SHA256", "d".repeat(64), "package SHA-256"],
     ] as const) {
       expectRejectedLoad(fixture, { ...expectedArchiveEnv(fixture), [key]: value }, message);
     }
     expectRejectedLoad(fixture, expectedArchiveEnv(fixture), "image ref 1", [
       expectDefined(IMAGE_REFS[0], "first shared Docker image reference"),
-      "aurotrone-docker-e2e-functional:wrong",
+      "max-docker-e2e-functional:wrong",
     ]);
 
     const archivePath = join(fixture.artifactDir, "shared-images.tar.zst");
@@ -587,9 +587,9 @@ describe("shared Docker image artifacts", () => {
     const fixture = createPackedFixture();
 
     const missingRunEnv = expectedArchiveEnv(fixture);
-    delete missingRunEnv.AUROTRONE_SHARED_IMAGE_RUN_ID;
-    delete missingRunEnv.AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT;
-    expectRejectedLoad(fixture, missingRunEnv, "AUROTRONE_SHARED_IMAGE_RUN_ID");
+    delete missingRunEnv.MAX_SHARED_IMAGE_RUN_ID;
+    delete missingRunEnv.MAX_SHARED_IMAGE_RUN_ATTEMPT;
+    expectRejectedLoad(fixture, missingRunEnv, "MAX_SHARED_IMAGE_RUN_ID");
 
     const expectedEnv = expectedArchiveEnv(fixture);
     for (const [digest, message] of [
@@ -600,7 +600,7 @@ describe("shared Docker image artifacts", () => {
         fixture,
         {
           ...expectedEnv,
-          AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: digest,
+          MAX_SHARED_IMAGE_ARCHIVE_SHA256: digest,
         },
         message,
       );

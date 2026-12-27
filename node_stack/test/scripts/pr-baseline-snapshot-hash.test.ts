@@ -23,7 +23,7 @@ const authorityPath = ".local/correction-review.json";
 const oid = (bytes: Buffer) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
 const expectClean = () =>
-  expect(readdirSync(scratch).filter((name) => name.startsWith("aurotrone-pr-hash-"))).toEqual([]);
+  expect(readdirSync(scratch).filter((name) => name.startsWith("max-pr-hash-"))).toEqual([]);
 
 function invocation(bytes: Buffer) {
   writeFileSync(join(root, authorityPath), bytes);
@@ -175,7 +175,7 @@ syncBuiltinESMExports();
 
   it("fails closed and cleans its resources on spawn and Git failures", () => {
     for (const [result, message] of [
-      [run(Buffer.from("spawn"), { AUROTRONE_PR_GIT: join(root, "missing-git") }), "ENOENT"],
+      [run(Buffer.from("spawn"), { MAX_PR_GIT: join(root, "missing-git") }), "ENOENT"],
       [run(Buffer.from("git"), { FAIL_HASH: "1" }), "fixture Git hash failure"],
     ] as const) {
       expect(result.status).toBe(1);

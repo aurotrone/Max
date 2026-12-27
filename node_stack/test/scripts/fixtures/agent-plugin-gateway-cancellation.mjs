@@ -26,7 +26,7 @@ fsPromises.writeFile = async (file, ...args) => {
       ? path.basename(name) === "server.mjs" &&
         path.basename(path.dirname(name)) === "weather-helper"
       : phase === "config" &&
-        path.basename(name) === "aurotrone.json" &&
+        path.basename(name) === "max.json" &&
         path.basename(path.dirname(name)) === "state";
   if (!matches || heldWrite) {
     return;
@@ -55,7 +55,7 @@ childProcess.spawn = (command, args, options) => {
       [
         "--eval",
         `
-        require("node:fs").writeFileSync(process.env.AUROTRONE_CONFIG_PATH, "{}");
+        require("node:fs").writeFileSync(process.env.MAX_CONFIG_PATH, "{}");
         if (process.env.AGENT_PLUGIN_E2E_WRITE_PHASE === "install") {
           process.on("SIGTERM", () => process.exit(0));
           console.log("synthetic-installer-ready");
@@ -68,7 +68,7 @@ childProcess.spawn = (command, args, options) => {
     if (phase === "install" || phase === "runtime") {
       fs.writeFileSync(
         path.join(controls, "fixture-root"),
-        path.dirname(path.dirname(options.env.AUROTRONE_CONFIG_PATH)),
+        path.dirname(path.dirname(options.env.MAX_CONFIG_PATH)),
       );
     }
     if (phase === "install") {

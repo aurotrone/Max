@@ -90,7 +90,7 @@ export function sessionListResult(
 }
 
 export const nativeRuntime = (
-  id = "aurotrone",
+  id = "max",
   mode: "worker-turn" | "remote-exec" = "worker-turn",
 ) => ({
   id,

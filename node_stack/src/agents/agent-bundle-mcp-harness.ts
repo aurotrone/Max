@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../plugins/tool-metadata.js";
@@ -143,7 +143,7 @@ type MaterializeRequesterScopedMcpToolsForHarnessRunParams = {
   agentId?: string;
   workspaceDir: string;
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   metadata?: PluginMetadataSnapshot;
   toolOverrides?: Pick<SessionToolOverrides, "mcpServers" | "mcpToolsDeny">;

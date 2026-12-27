@@ -173,7 +173,7 @@ export async function createReleasePublishInputs({ manifest, npmManifest }) {
           });
           const bootstrap = registry.status === 404;
           const core =
-            pkg.name === "aurotrone" || corePackages.some((entry) => entry.name === pkg.name);
+            pkg.name === "max" || corePackages.some((entry) => entry.name === pkg.name);
           requireValue(!bootstrap || !core, `${pkg.name}: core package missing from npm`);
           const packument = registry.packument;
           requireValue(

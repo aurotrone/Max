@@ -1,16 +1,16 @@
 import { AsyncResource } from "node:async_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { CronCreatorAuthorityCapability } from "../../gateway/cron-creator-authority-grant.types.js";
 import * as agentRuns from "../../infra/agent-run-registry.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createTestAdmittedRunContext } from "../admitted-run-context.test-support.js";
 import * as cronContext from "../cron-creator-authority-context.js";
-import { createRequesterYieldCallback } from "../aurotrone-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../max-tools.requester-yield.js";
 import {
   getGatewayToolCallerIdentity,
   withGatewayToolCallerIdentity,
@@ -68,9 +68,9 @@ const identity = { ...callerIdentity, sessionId: "requester-session" };
 type Batch = SubagentRunRecord[];
 type Scope = CronCreatorAuthorityCapability;
 const runs = new Map<string, SubagentRunRecord>();
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 afterAll(() => state.cleanup());
 

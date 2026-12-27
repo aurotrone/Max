@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import type { AssistantMessage, Context, Model } from "@aurotrone/llm-core";
+import type { AssistantMessage, Context, Model } from "@max/llm-core";
 import { afterEach, assert, describe, expect, it } from "vitest";
 import { listenLoopback } from "../../../../test/helpers/gateway-integration-fixtures.js";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
@@ -90,7 +90,7 @@ function customEndpointModel(baseUrl: string): Model<"openai-responses"> {
       baseUrl,
       compat: { supportsResponsesContinuation: true },
     }),
-    { [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
+    { [Symbol.for("max.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
   );
 }
 

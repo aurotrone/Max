@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { normalizeAgentId, normalizeAgentIdSelectorStrict } from "../routing/session-key.js";
-import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+import { isSameMaxAgentDatabasePath } from "../state/max-agent-db.paths.js";
 import { listAgentEntries, resolveAgentWorkspaceDir } from "./agent-scope.js";
 import { resolveSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 import type { SharedAuthStoreOwnership } from "./auth-profiles/types.js";
@@ -21,15 +21,15 @@ export function isSharedAuthStoreOwner(params: {
 }): boolean {
   return (
     params.ownership.location === "legacy-main" &&
-    isSameAurotroneAgentDatabasePath(params.agentAuthDbPath, params.sharedAuthDbPath)
+    isSameMaxAgentDatabasePath(params.agentAuthDbPath, params.sharedAuthDbPath)
   );
 }
 
 export function formatSharedAuthStoreOwnerDeleteError(agentId: string): string {
-  return `Agent "${agentId}" owns the legacy shared auth store and cannot be deleted. Run aurotrone doctor --fix to migrate shared auth, then retry.`;
+  return `Agent "${agentId}" owns the legacy shared auth store and cannot be deleted. Run max doctor --fix to migrate shared auth, then retry.`;
 }
 
-export function isInheritedAuthStoreOwner(cfg: AurotroneConfig, agentId: string): boolean {
+export function isInheritedAuthStoreOwner(cfg: MaxConfig, agentId: string): boolean {
   const explicitOwner = cfg.agents?.defaults?.authInheritance?.agentId?.trim();
   if (!explicitOwner && resolveSharedAuthStoreOwnership().location !== "legacy-main") {
     return false;
@@ -45,7 +45,7 @@ function workspacePathsOverlap(left: string, right: string): boolean {
 }
 
 export function findOverlappingWorkspaceAgentIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   workspaceDir: string,
   env?: NodeJS.ProcessEnv,

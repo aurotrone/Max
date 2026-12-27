@@ -1,14 +1,14 @@
-import { fetchLiveProviderModelRows } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { fetchLiveProviderModelRows } from "max/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   asPositiveSafeInteger,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export const RADIUS_BASE_URL = "https://radius.pi.dev/v1";
 

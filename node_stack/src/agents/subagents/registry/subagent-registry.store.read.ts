@@ -1,8 +1,8 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
-import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { executeExistingMaxStateRead } from "../../../state/max-state-db-readonly.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { compactSubagentRunForMemory, immutableSubagentRun } from "./subagent-registry-memory.js";
 import { isCanonicalSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
@@ -10,13 +10,13 @@ import type { SubagentRunRecord } from "./subagent-registry.types.js";
 export type SubagentRegistryPayloadMode = "full" | "resident";
 
 export async function readAllSubagentRunsInWorker(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   mode: SubagentRegistryPayloadMode = "full",
 ): Promise<Map<string, SubagentRunRecord>> {
   const retain = mode === "resident" ? compactSubagentRunForMemory : immutableSubagentRun;
   const runs = new Map<string, SubagentRunRecord>();
   const order: Array<readonly [string, number]> = [];
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.restore" },
     {

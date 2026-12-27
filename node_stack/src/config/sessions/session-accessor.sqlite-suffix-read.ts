@@ -8,7 +8,7 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { withCurrentProjectionSnapshot } from "./session-accessor.sqlite-active-projection.js";
 import type {
   SessionTranscriptEventRow,
@@ -46,7 +46,7 @@ export function loadTranscriptSuffixEventsBoundedSync(
 ): TranscriptEvent[] {
   const resolved = resolveSqliteTranscriptReadScope(scope);
   return loadTranscriptSuffixEventsBoundedFromDatabase(
-    openAurotroneAgentDatabase(toDatabaseOptions(resolved)),
+    openMaxAgentDatabase(toDatabaseOptions(resolved)),
     scope,
     startSeq,
     limits,
@@ -54,7 +54,7 @@ export function loadTranscriptSuffixEventsBoundedSync(
 }
 
 export function loadTranscriptSuffixEventsBoundedFromDatabase(
-  database: Pick<ReturnType<typeof openAurotroneAgentDatabase>, "db" | "path">,
+  database: Pick<ReturnType<typeof openMaxAgentDatabase>, "db" | "path">,
   scope: SessionTranscriptReadScope,
   startSeq: number,
   limits: { maxBytes: number; maxEvents: number; retainedCustomDataIds?: readonly string[] },

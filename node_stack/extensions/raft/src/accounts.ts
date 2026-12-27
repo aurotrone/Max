@@ -1,7 +1,7 @@
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const RAFT_CHANNEL_ID = "raft" as const;
 
@@ -30,7 +30,7 @@ const {
 
 export { listRaftAccountIds, resolveDefaultRaftAccountId };
 
-export function resolveRaftAccount(params: { cfg: AurotroneConfig; accountId?: string | null }) {
+export function resolveRaftAccount(params: { cfg: MaxConfig; accountId?: string | null }) {
   const accountId = normalizeAccountId(params.accountId ?? resolveDefaultRaftAccountId(params.cfg));
   const channel = params.cfg.channels?.[RAFT_CHANNEL_ID] as RaftAccountConfig | undefined;
   const merged = resolveMergedRaftAccountConfig(params.cfg, accountId);

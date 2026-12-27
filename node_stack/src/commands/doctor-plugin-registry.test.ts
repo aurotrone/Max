@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as pluginInstall from "../plugins/install.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
@@ -11,8 +11,8 @@ import { resolveInstalledPluginIndexStorePath } from "../plugins/installed-plugi
 import { markRetainedManagedNpmInstall } from "../plugins/managed-npm-retention.js";
 import { isTrustedOfficialPluginInstallRecord } from "../plugins/official-external-install-records.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
-import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import * as stateDbReadOnly from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   checkPluginRegistryRepairPending,
   detectPluginRegistryHealthIssues,
@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 function makeTempDir() {
-  return makeTrackedTempDir("aurotrone-doctor-plugin-registry", tempDirs);
+  return makeTrackedTempDir("max-doctor-plugin-registry", tempDirs);
 }
 
 function managedFixture(options: Parameters<typeof createManagedNpmPlugin>[0]) {
@@ -75,7 +75,7 @@ function managedFixture(options: Parameters<typeof createManagedNpmPlugin>[0]) {
 function bundledParams(stateDir: string, rootDir: string, id: string, version: string) {
   return {
     stateDir,
-    candidates: [createBundledCandidate({ rootDir, id, packageName: `@aurotrone/${id}`, version })],
+    candidates: [createBundledCandidate({ rootDir, id, packageName: `@max/${id}`, version })],
     env: hermeticEnv(),
     config: { plugins: { allow: [id], entries: { [id]: { enabled: true, config: {} } } } },
   };
@@ -88,7 +88,7 @@ function createBundledNpmFixture(options: { version?: string; packageLock?: bool
   const managed = managedFixture({
     stateDir,
     id: "bundled-demo",
-    packageName: "@aurotrone/bundled-demo",
+    packageName: "@max/bundled-demo",
     version: options.version ?? "2026.5.2",
     packageLock: options.packageLock,
   });
@@ -108,7 +108,7 @@ async function createStaleLocalFixture() {
   fs.mkdirSync(staleDir, { recursive: true });
   fs.writeFileSync(
     path.join(stateDir, "old-checkout", "package.json"),
-    JSON.stringify({ name: "aurotrone" }),
+    JSON.stringify({ name: "max" }),
   );
   createCandidate(staleDir, "discord");
   await writePersistedInstalledPluginIndex(
@@ -135,7 +135,7 @@ async function createManagedNpmPeerLinkFixture() {
     packageName: "codex-plugin",
     version: "2026.5.3",
     peerDependencies: {
-      aurotrone: ">=2026.5.3",
+      max: ">=2026.5.3",
     },
   });
   await managed.persistIndex();
@@ -177,7 +177,7 @@ describe("maybeRepairPluginRegistryState", () => {
   it("preserves the original registry read error and stored records before repair", async () => {
     const stateDir = makeTempDir();
     const records = { authoritative: { source: "npm", spec: "authoritative@1.0.0" } };
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         db.prepare(
           "INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('plugins.installedIndex', ?, 123)",
@@ -188,13 +188,13 @@ describe("maybeRepairPluginRegistryState", () => {
           }),
         );
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     );
     const error = Object.assign(new Error("database is locked"), {
       code: "ERR_SQLITE_ERROR",
       errcode: 5,
     });
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingMaxStateDatabaseReadOnly");
     readSpy.mockImplementationOnce(() => {
       throw error;
     });
@@ -207,14 +207,14 @@ describe("maybeRepairPluginRegistryState", () => {
     };
     await expect(maybeRepairPluginRegistryState(params)).rejects.toBe(error);
     readSpy.mockRestore();
-    const row = runAurotroneStateWriteTransaction(
+    const row = runMaxStateWriteTransaction(
       ({ db }) =>
         db
           .prepare(
             "SELECT updated_at_ms FROM config_machine_state WHERE state_key = 'plugins.installedIndex'",
           )
           .get(),
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     );
     expect(row).toEqual({ updated_at_ms: 123 });
     await maybeRepairPluginRegistryState(params);
@@ -248,7 +248,7 @@ describe("maybeRepairPluginRegistryState", () => {
     expect(staleIssue).toMatchObject({
       kind: "stale-managed-npm-bundled-plugin",
       pluginId: "bundled-demo",
-      packageName: "@aurotrone/bundled-demo",
+      packageName: "@max/bundled-demo",
       packageDir: managed.packageDir,
       version: "2026.5.2",
     });
@@ -331,13 +331,13 @@ describe("maybeRepairPluginRegistryState", () => {
     const build = {
       bundledDist: true,
       workerEntries: ["./worker.ts"],
-      aurotroneVersion: "2026.4.25",
+      maxVersion: "2026.4.25",
     };
     const candidate = {
       ...createBundledCandidate({
         rootDir: pluginDir,
         id: "demo",
-        packageName: "@aurotrone/demo",
+        packageName: "@max/demo",
         version: "2026.4.25",
         bundledDist: true,
       }),
@@ -345,7 +345,7 @@ describe("maybeRepairPluginRegistryState", () => {
     };
     fs.writeFileSync(
       path.join(pluginDir, "package.json"),
-      JSON.stringify({ name: "@aurotrone/demo", version: "2026.4.25", aurotrone: { build } }),
+      JSON.stringify({ name: "@max/demo", version: "2026.4.25", max: { build } }),
     );
     const prompter = createDoctorPrompter({
       runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
@@ -402,15 +402,15 @@ describe("maybeRepairPluginRegistryState", () => {
     expect(vi.mocked(note).mock.calls.join("\n")).toContain(
       "Managed npm plugin packages shadow bundled plugins",
     );
-    expect(vi.mocked(note).mock.calls.join("\n")).toContain("@aurotrone/bundled-demo@2026.5.2");
+    expect(vi.mocked(note).mock.calls.join("\n")).toContain("@max/bundled-demo@2026.5.2");
     expect(fs.existsSync(managed.packageDir)).toBe(true);
   });
 
   it("reports the supported manual recovery for invalid persisted records", async () => {
     const stateDir = makeTempDir();
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     const installRecordsJson = '{"__proto__":{"source":"bogus"}}';
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const valueJson =
           '{"revision":123,"index":{"version":1,"hostContractVersion":"test",' +
@@ -425,7 +425,7 @@ describe("maybeRepairPluginRegistryState", () => {
           `,
         ).run(valueJson);
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     );
 
     await expect(
@@ -442,8 +442,8 @@ describe("maybeRepairPluginRegistryState", () => {
     expect(notes).toContain(
       "delete only the config_machine_state row with state_key='plugins.installedIndex'",
     );
-    expect(notes).toContain("rerun `aurotrone doctor --fix`");
-    const row = runAurotroneStateWriteTransaction(
+    expect(notes).toContain("rerun `max doctor --fix`");
+    const row = runMaxStateWriteTransaction(
       ({ db }) =>
         db
           .prepare(
@@ -452,7 +452,7 @@ describe("maybeRepairPluginRegistryState", () => {
               WHERE state_key = 'plugins.installedIndex'`,
           )
           .get() as { value_json: string; updated_at_ms: number | bigint },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     );
     expect(row.updated_at_ms).toBe(123);
     expect(row.value_json).toContain(installRecordsJson);
@@ -462,7 +462,7 @@ describe("maybeRepairPluginRegistryState", () => {
     {
       name: "source-external",
       pluginId: "external-demo",
-      packageName: "@aurotrone/external-demo",
+      packageName: "@max/external-demo",
       bundledDist: false,
       missingEntry: false,
       missingSourceEntry: false,
@@ -470,7 +470,7 @@ describe("maybeRepairPluginRegistryState", () => {
     {
       name: "partial catalog-owned external",
       pluginId: "google-meet",
-      packageName: "@aurotrone/google-meet",
+      packageName: "@max/google-meet",
       bundledDist: undefined,
       missingEntry: true,
       missingSourceEntry: false,
@@ -478,7 +478,7 @@ describe("maybeRepairPluginRegistryState", () => {
     {
       name: "healthy catalog-owned external beside a broken source copy",
       pluginId: "google-meet",
-      packageName: "@aurotrone/google-meet",
+      packageName: "@max/google-meet",
       bundledDist: undefined,
       missingEntry: false,
       missingSourceEntry: true,
@@ -496,7 +496,7 @@ describe("maybeRepairPluginRegistryState", () => {
       }
       fs.writeFileSync(
         path.join(managed.packageDir, "package.json"),
-        JSON.stringify({ name: packageName, version, aurotrone: { extensions: ["./index.js"] } }),
+        JSON.stringify({ name: packageName, version, max: { extensions: ["./index.js"] } }),
       );
       const initialIndex = await managed.persistIndex();
       const candidate = createBundledCandidate({
@@ -509,16 +509,16 @@ describe("maybeRepairPluginRegistryState", () => {
       if (missingSourceEntry) {
         const manifestPath = path.join(bundledDir, "package.json");
         const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-        manifest.aurotrone = { ...manifest.aurotrone, extensions: ["./missing.js"] };
+        manifest.max = { ...manifest.max, extensions: ["./missing.js"] };
         fs.writeFileSync(manifestPath, JSON.stringify(manifest));
       }
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } },
       };
       const env = hermeticEnv({
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(bundledDir),
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_STATE_DIR: stateDir,
+        MAX_BUNDLED_PLUGINS_DIR: path.dirname(bundledDir),
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       });
       const install = vi
         .spyOn(pluginInstall, "installPluginFromNpmSpec")
@@ -570,7 +570,7 @@ describe("maybeRepairPluginRegistryState", () => {
           env,
         });
 
-        expect(fs.existsSync(path.join(managed.packageDir, "aurotrone.plugin.json"))).toBe(true);
+        expect(fs.existsSync(path.join(managed.packageDir, "max.plugin.json"))).toBe(true);
         expect(repaired.changes).toHaveLength(missingEntry && pass === 0 ? 1 : 0);
         expect(repaired.warnings).toEqual([]);
         expect(repaired.outcomes).toBeUndefined();
@@ -612,7 +612,7 @@ describe("maybeRepairPluginRegistryState", () => {
     expect(persisted.installRecords["bundled-demo"]).toMatchObject({
       source: "npm",
       installPath: managed.packageDir,
-      resolvedName: "@aurotrone/bundled-demo",
+      resolvedName: "@max/bundled-demo",
       resolvedVersion: "2026.5.2",
     });
     expect(vi.mocked(note).mock.calls.join("\n")).not.toContain(
@@ -647,7 +647,7 @@ describe("maybeRepairPluginRegistryState", () => {
         pluginId: "bundled-demo",
         rootDir: bundledDir,
         origin: "bundled",
-        packageName: "@aurotrone/bundled-demo",
+        packageName: "@max/bundled-demo",
         packageVersion: "2026.5.3",
       }),
     ]);
@@ -670,7 +670,7 @@ describe("maybeRepairPluginRegistryState", () => {
             pluginId: "discord",
             rootDir: bundledDir,
             origin: "bundled",
-            packageName: "@aurotrone/discord",
+            packageName: "@max/discord",
             packageVersion: "2026.5.20-beta.1",
           }),
         ]);
@@ -697,13 +697,13 @@ describe("maybeRepairPluginRegistryState", () => {
       fs.readFileSync(path.join(managed.npmRoot, "package-lock.json"), "utf8"),
     );
     expect(packageLock.packages[""].dependencies).toEqual({ "other-plugin": "1.0.0" });
-    expect(packageLock.packages).not.toHaveProperty("node_modules/@aurotrone/bundled-demo");
-    expect(packageLock.dependencies).not.toHaveProperty("@aurotrone/bundled-demo");
+    expect(packageLock.packages).not.toHaveProperty("node_modules/@max/bundled-demo");
+    expect(packageLock.dependencies).not.toHaveProperty("@max/bundled-demo");
     expect(packageLock.dependencies).toHaveProperty("other-plugin");
   });
 
   it.each([false, true])(
-    "handles managed npm aurotrone peer links with repair=%s",
+    "handles managed npm max peer links with repair=%s",
     async (shouldRepair) => {
       const { stateDir, managed } = await createManagedNpmPeerLinkFixture();
 
@@ -714,16 +714,16 @@ describe("maybeRepairPluginRegistryState", () => {
         prompter: { shouldRepair },
       });
 
-      const linkPath = path.join(managed.packageDir, "node_modules", "aurotrone");
+      const linkPath = path.join(managed.packageDir, "node_modules", "max");
       const notes = vi.mocked(note).mock.calls.join("\n");
       if (shouldRepair) {
         expect(fs.lstatSync(linkPath).isSymbolicLink()).toBe(true);
         expect(fs.realpathSync(linkPath)).toBe(fs.realpathSync(process.cwd()));
-        expect(notes).toContain("Repaired Aurotrone host peer link");
+        expect(notes).toContain("Repaired Max host peer link");
       } else {
-        expect(notes).toContain("Managed npm Aurotrone host peer links need repair");
+        expect(notes).toContain("Managed npm Max host peer links need repair");
         expect(notes).toContain("codex-plugin");
-        expect(notes).toContain("aurotrone doctor --fix");
+        expect(notes).toContain("max doctor --fix");
         expect(fs.existsSync(linkPath)).toBe(false);
       }
     },
@@ -756,7 +756,7 @@ describe("maybeRepairPluginRegistryState", () => {
 
   it("preserves payload and record state for a non-bundled external plugin", async () => {
     const stateDir = makeTempDir();
-    const packageName = "@aurotrone/external-demo";
+    const packageName = "@max/external-demo";
     const version = "2026.5.2";
     const { packageDir, persistIndex } = managedFixture({
       stateDir,
@@ -789,7 +789,7 @@ describe("maybeRepairPluginRegistryState", () => {
 
 describe("doctor official plugin provenance", () => {
   const pluginId = "diagnostics-otel";
-  const packageName = "@aurotrone/diagnostics-otel";
+  const packageName = "@max/diagnostics-otel";
   const legacyRecord: PluginInstallRecord = {
     source: "aurohub",
     spec: `aurohub:${packageName}@2026.7.2`,
@@ -842,7 +842,7 @@ describe("doctor official plugin provenance", () => {
     { name: "conflicting identity", record: { ...legacyRecord, resolvedName: "@vendor/acpx" } },
     {
       name: "npm-only catalog identity",
-      record: { source: "aurohub", spec: "aurohub:@aurotrone/acpx" },
+      record: { source: "aurohub", spec: "aurohub:@max/acpx" },
     },
     { name: "unlisted spec", record: { source: "aurohub", spec: "aurohub:@vendor/acpx" } },
   ] satisfies Array<{ name: string; record: PluginInstallRecord }>)(

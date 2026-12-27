@@ -16,9 +16,9 @@ Session permission modes set one session's filesystem boundary and exec escalati
 | `workspace` | **Auto-review**  | Reads and writes under `sessionRoot`                      | LLM review: allow, deny, or ask a human |
 | `full`      | **Full access**  | Unrestricted filesystem access                            | None                                    |
 
-These tool-visibility and exec rules describe Aurotrone-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [mascot](/tools/mascot#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
+These tool-visibility and exec rules describe Max-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [mascot](/tools/mascot#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
 
-Whoever runs a tool enforces the mode for it. The Gateway runs Aurotrone's own tools, so it applies the session's boundary to them on every runtime, including Aurotrone tools a CLI backend such as `claude-cli` calls through the Gateway. A runtime enforces the mode for its own native tools when it has a real sandbox for them (Codex maps the mode onto its sandbox and approval policy). Harnesses that run on the Gateway host with their own tools, such as Muse and ACP agents, need **Full access**. A CLI backend's own native tools follow that CLI's permission controls, not the session mode: for example Gemini CLI's file tools, or Claude's own tools in a Claude CLI chat placed on a node.
+Whoever runs a tool enforces the mode for it. The Gateway runs Max's own tools, so it applies the session's boundary to them on every runtime, including Max tools a CLI backend such as `claude-cli` calls through the Gateway. A runtime enforces the mode for its own native tools when it has a real sandbox for them (Codex maps the mode onto its sandbox and approval policy). Harnesses that run on the Gateway host with their own tools, such as Muse and ACP agents, need **Full access**. A CLI backend's own native tools follow that CLI's permission controls, not the session mode: for example Gemini CLI's file tools, or Claude's own tools in a Claude CLI chat placed on a node.
 
 The mode bounds file tools and selects the exec reviewer. Exec itself is not confined to `sessionRoot`, except on a runtime that sandboxes its commands.
 
@@ -73,7 +73,7 @@ When a session uses **Agent default**, the Control UI permission picker shows th
 
 ## Delegated setup and repair
 
-When a regular agent delegates a persistent change through its `aurotrone` tool,
+When a regular agent delegates a persistent change through its `max` tool,
 the host applies the requesting run's effective permission policy to the exact
 proposed operation. Explicit Full access supplies advance consent for the
 session's permitted changes, including non-AuroHub plugin sources and declared
@@ -93,14 +93,14 @@ exec is configured as full with approvals off; hooks for unrelated tools do not.
 Restricted or unknown Default configurations require human approval unless an
 independent grant authorizes the change.
 
-This rule applies across the Aurotrone runtime, Codex, Claude, and external CLI
+This rule applies across the Max runtime, Codex, Claude, and external CLI
 backends. Backend identity alone supplies no grant. Current native integrations
 do not certify all effective client-side restrictions, so unknown Default native
 runs require exact approval for each persistent delegated change. Select
-Aurotrone Full Access or use the existing standing delegation setting below to
+Max Full Access or use the existing standing delegation setting below to
 avoid those repeated approvals. An allow-once decision authorizes only the exact
 proposal; it does not implicitly save a permission mode or standing grant. If the
-proposal explicitly changes `tools.aurotrone.autoApproveChanges` or a per-agent
+proposal explicitly changes `tools.max.autoApproveChanges` or a per-agent
 override, approving it saves that standing policy for future permitted changes.
 
 Configuration approvals show the same proposed operation in the Control UI,
@@ -110,21 +110,21 @@ provider, and entry name visible when authored.
 Environment templates also identify the variables they read, including when a
 variable is embedded in a value or has a default; sensitive literal and default
 text stays hidden. If an exact file or exec reference could itself contain
-credentials, Aurotrone declines that delegated
-change. An admin with access to the computer running Aurotrone can inspect and
+credentials, Max declines that delegated
+change. An admin with access to the computer running Max can inspect and
 apply it through the existing [config CLI](/cli/config#config-set-modes).
 For MCP servers, local model services, configured media/link commands, the
 installation policy command, and plugin-declared executable arguments, submit
 the complete `args` list as a string array for delegated review.
 The approval includes the currently configured command when one exists.
-Aurotrone declines individual indexed argument changes because the proposal does
+Max declines individual indexed argument changes because the proposal does
 not include the surrounding arguments needed to identify credential values.
 Retry by submitting the complete updated list through the same delegated flow.
 Likewise, submit a complete SecretRef instead of changing its identity fields
 individually. The configuration writer continues to validate proposed values.
 
-Use [`tools.aurotrone.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone)
-globally or at `agents.entries.<agentId>.tools.aurotrone.autoApproveChanges` to
+Use [`tools.max.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.max)
+globally or at `agents.entries.<agentId>.tools.max.autoApproveChanges` to
 control this standing authorization. The per-agent value overrides the global
 default; omitted values inherit. `false` requires human approval unless the
 operator has selected Full access for this session. `true` grants delegated
@@ -161,7 +161,7 @@ neither endpoint approves an ancestor’s separate restriction. `never`, target
 access, exact-message and lifetime checks remain enforced. Communication policy
 is not changed to `always`.
 
-For node commands, explicit session consent also satisfies Aurotrone’s source-side
+For node commands, explicit session consent also satisfies Max’s source-side
 strict-inline review while the effective execution policy remains full/off. The
 node still prepares the command and enforces its own deny, ask and strict-inline
 settings. No human approval is fabricated or forwarded on this automatic path.
@@ -176,24 +176,24 @@ Free-text replies such as "yes" never authorize the change.
 The requesting tool waits for the human decision and application outcome. Stopping
 the run cancels its pending approval; approving later cannot revive that run.
 
-Independent filesystem and sandbox boundaries, access to the `aurotrone` tool,
+Independent filesystem and sandbox boundaries, access to the `max` tool,
 and system-agent operation restrictions still apply. The host rechecks current
 delegation authority immediately before each persistent effect, so revoking the
 grant also stops automatic changes still being prepared. It also checks that the
 requesting run and verified inference route remain valid. Interactive setup wizards and agent
 handoffs still need a direct operator session. See
-[Aurotrone operations and approval](/cli/aurotrone#operations-and-approval).
+[Max operations and approval](/cli/max#operations-and-approval).
 
 ## Change permissions during a task
 
 Choose a mode from the chat composer's **Permissions** menu. On wider web composers, the picker shows the current mode beside its icon, including the resolved mode when using Default. Compact composers keep the icon-only control. The picker immediately shows the selected mode while the change settles, and temporarily blocks another selection for that session. Other clients see the mode after the Gateway publishes the updated session. If the change fails, the picker reconciles with the authoritative session state and shows an error; if that state cannot be refreshed yet, it keeps the optimistic selection until a fresh permission read or update for that session confirms the saved mode.
 
-- **Codex:** The running turn finishes under its old permissions. The next turn starts with the new permissions. Aurotrone does not interrupt or restart the running turn.
-- **Aurotrone native runtime:** Aurotrone refreshes the active tool policy without restarting the conversation. Subsequent tool calls use the updated permissions. New chat turns receive current permission guidance, including after an idle change.
+- **Codex:** The running turn finishes under its old permissions. The next turn starts with the new permissions. Max does not interrupt or restart the running turn.
+- **Max native runtime:** Max refreshes the active tool policy without restarting the conversation. Subsequent tool calls use the updated permissions. New chat turns receive current permission guidance, including after an idle change.
 
-For the Aurotrone native runtime, pending approvals from the old permissions are canceled, not granted. Changing permissions does not undo completed writes or other side effects. Commands and background processes that have already started are not rolled back.
+For the Max native runtime, pending approvals from the old permissions are canceled, not granted. Changing permissions does not undo completed writes or other side effects. Commands and background processes that have already started are not rolled back.
 
-Active CLI-backed runs also keep their old permissions until they finish. Aurotrone saves the change, and the next turn uses it. Sessions placed on a paired device or cloud worker follow the behavior of their agent runtime, because the turn runs on the Gateway.
+Active CLI-backed runs also keep their old permissions until they finish. Max saves the change, and the next turn uses it. Sessions placed on a paired device or cloud worker follow the behavior of their agent runtime, because the turn runs on the Gateway.
 
 `/codex permissions default` and `/codex permissions yolo` use the same session
 permission-change owner as the Control UI. The reply says that the change applies
@@ -205,10 +205,10 @@ a channel that verifies the sender (for example Discord or Telegram).
 
 Session-wide exec policy belongs to the permission mode. When the mode is unset, normal global or per-agent configuration applies. `/exec security=... ask=...` applies only to its message and can only tighten an explicit session mode; `host` and `node` remain session placement defaults. See [Exec session overrides](</tools/exec#session-overrides-(%2Fexec)>).
 
-Before resuming sessions after upgrading a store with legacy session exec policy, run `aurotrone doctor --fix`; the runtime no longer reads that policy. Missing policy values inherit the layered global and per-agent exec policy. When historical sandbox availability is unknown, migration uses the stricter sandbox base for automatic host selection. Restrictive policies migrate without broadening exec access to `read-only` or `guarded`. Existing permission modes remain unchanged. Legacy full-access policy is removed with a notice so configuration applies, never converted into a `full` permission grant.
+Before resuming sessions after upgrading a store with legacy session exec policy, run `max doctor --fix`; the runtime no longer reads that policy. Missing policy values inherit the layered global and per-agent exec policy. When historical sandbox availability is unknown, migration uses the stricter sandbox base for automatic host selection. Restrictive policies migrate without broadening exec access to `read-only` or `guarded`. Existing permission modes remain unchanged. Legacy full-access policy is removed with a notice so configuration applies, never converted into a `full` permission grant.
 
 The retired `execSecurity` and `execAsk` fields remain in the wire schemas for `sessions.patch` and `sessions.patchMany`. Requests containing either field, including `null`, are rejected with `INVALID_REQUEST` and guidance to set `permissionMode` (`read-only`, `guarded`, `workspace`, or `full`) or use `/exec` for one run. Neither field is stored as runtime session policy.
 
-An explicit `full` mode is the admin-authorized exception to host approval-file floors: its Aurotrone exec policy remains `full` with approvals off unless a turn-scoped override tightens it. Approval-file floors continue to tighten config-driven exec policy, unset modes, and every non-full session mode. Tightening a full session's security restores those floors; tightening only `ask` does not. Sandbox restrictions and tool allow/deny policy remain independent, and a harness may clamp an unsupported mode to a compatible safer policy tuple. Codex also continues to honor externally enforced `requirements.toml` constraints.
+An explicit `full` mode is the admin-authorized exception to host approval-file floors: its Max exec policy remains `full` with approvals off unless a turn-scoped override tightens it. Approval-file floors continue to tighten config-driven exec policy, unset modes, and every non-full session mode. Tightening a full session's security restores those floors; tightening only `ask` does not. Sandbox restrictions and tool allow/deny policy remain independent, and a harness may clamp an unsupported mode to a compatible safer policy tuple. Codex also continues to honor externally enforced `requirements.toml` constraints.
 
 For the independent sandbox, tool-policy, and elevated-exec controls, see [Sandbox vs tool policy vs elevated](/gateway/sandbox-vs-tool-policy-vs-elevated).

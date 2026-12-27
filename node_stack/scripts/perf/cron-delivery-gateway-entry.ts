@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
 
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(stateDir, "An isolated team-shape fixture is required");
 assert(
   existsSync(path.join(stateDir, "team-shape-summary.json")),

@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveMcpLoopbackScopedTools } from "./mcp-http.runtime.js";
 
 const pluginTools = vi.hoisted(() => ({
@@ -39,7 +39,7 @@ describe("MCP loopback OAuth tools", () => {
           : [],
     );
 
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       auth: { order: { xai: ["xai:oauth"] } },
       plugins: { allow: ["xai"] },
     };

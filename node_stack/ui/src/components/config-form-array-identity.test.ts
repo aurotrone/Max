@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { renderArrayFixture } from "../test-helpers/config-form-fixtures.tsx";
 import type { JsonSchema } from "./config-form.shared.ts";

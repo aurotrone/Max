@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { Command } from "commander";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { callGatewayCli } from "../gateway/call.js";
@@ -68,7 +68,7 @@ const nativeFileArgs = (filePath: string) => [
   filePath,
 ];
 function policyFile(contents: unknown) {
-  const filePath = path.join(tempDirs.make("aurotrone-approvals-"), "policy.json");
+  const filePath = path.join(tempDirs.make("max-approvals-"), "policy.json");
   fs.writeFileSync(filePath, JSON.stringify(contents));
   return filePath;
 }
@@ -278,7 +278,7 @@ describe("exec approvals CLI", () => {
 
     expect(writtenJson().defaultAction).toBe("deny");
     expect(effectivePolicy()).toEqual({
-      note: "This node enforces a host-native exec policy; Aurotrone approvals-file policy math does not apply.",
+      note: "This node enforces a host-native exec policy; Max approvals-file policy math does not apply.",
       scopes: [],
     });
     expect(callGatewayFromCli.mock.calls.map((call) => call[0])).toEqual([
@@ -329,7 +329,7 @@ describe("exec approvals CLI", () => {
       const output = loggedOutput();
       expect(output).toContain("host-native");
       expect(output).toContain(detail);
-      expect(output).toContain("Aurotrone approvals-file policy math does not apply.");
+      expect(output).toContain("Max approvals-file policy math does not apply.");
       expect(callGatewayFromCli.mock.calls.map(([method]) => method)).toEqual([
         "exec.approvals.node.get",
       ]);
@@ -457,7 +457,7 @@ describe("exec approvals CLI", () => {
       expect(runtimeErrors).toHaveLength(1);
       expect(runtimeErrors[0]).toContain("Warning: Allowlist patterns match the executable only");
       expect(runtimeErrors[0]).toContain("argPattern");
-      expect(runtimeErrors[0]).toContain("aurotrone approvals set");
+      expect(runtimeErrors[0]).toContain("max approvals set");
       const output = requireRecord(JSON.parse(loggedOutput()), "JSON output");
       const file = requireRecord(output.file, "JSON approvals file");
       expect(file.agents).toEqual({
@@ -467,7 +467,7 @@ describe("exec approvals CLI", () => {
   );
 
   it("preserves spaced bare executable grants for PATH lookup, not explicit paths", async () => {
-    const binDir = tempDirs.make("aurotrone-spaced-executable-");
+    const binDir = tempDirs.make("max-spaced-executable-");
     const executablePath = makeExecutable(binDir, "tool name");
     const executableName = path.basename(executablePath);
 
@@ -523,7 +523,7 @@ describe("exec approvals CLI", () => {
     ).rejects.toThrow("__exit__:1");
 
     expect(runtimeErrors).toStrictEqual([
-      'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+      'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
     ]);
     expect(updateExecApprovals).not.toHaveBeenCalled();
     expect(localSnapshot.file.agents).toEqual({});
@@ -580,7 +580,7 @@ describe("exec approvals CLI", () => {
     expect(runtimeErrors).toStrictEqual(["--agent must not be blank"]);
     expect(updateExecApprovals).not.toHaveBeenCalled();
 
-    const missingDir = tempDirs.make("aurotrone-approvals-json-edge-");
+    const missingDir = tempDirs.make("max-approvals-json-edge-");
     runtimeErrors.length = 0;
     const edgeFailure = await runApprovalsCommand([
       "approvals",
@@ -597,7 +597,7 @@ describe("exec approvals CLI", () => {
     expect(updateExecApprovals).not.toHaveBeenCalled();
 
     runtimeErrors.length = 0;
-    vi.stubEnv("AUROTRONE_DEBUG", "1");
+    vi.stubEnv("MAX_DEBUG", "1");
     const debugFailure = await runApprovalsCommand([
       "approvals",
       "allowlist",
@@ -765,7 +765,7 @@ describe("exec approvals CLI", () => {
   );
 
   it("rejects a file that grows past the limit after opening", async () => {
-    const dir = tempDirs.make("aurotrone-approvals-file-growth-");
+    const dir = tempDirs.make("max-approvals-file-growth-");
     const filePath = path.join(dir, "growing.json");
     fs.writeFileSync(filePath, Buffer.alloc(1024 * 1024, "x"));
     const open = fs.promises.open.bind(fs.promises);

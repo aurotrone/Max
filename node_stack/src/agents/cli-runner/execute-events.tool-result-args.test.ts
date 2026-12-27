@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { attachInternalToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import { runCliAgentWithLifecycle } from "../../auto-reply/reply/agent-runner-cli-dispatch.js";
@@ -133,7 +133,7 @@ function recallFixture(runId: string) {
 }
 
 describe("cli tool result events", () => {
-  const recallName = "mcp__aurotrone__memory_get";
+  const recallName = "mcp__max__memory_get";
 
   it("retains turn-level quarantine without attributing identical calls", () => {
     for (const classified of [false, true]) {
@@ -189,7 +189,7 @@ describe("cli tool result events", () => {
         onToolResult: handlers.emitParsedToolResult,
       });
       const toolName = mode === "other-tool" ? "web_fetch" : "browser";
-      const name = `mcp__aurotrone__${toolName}`;
+      const name = `mcp__max__${toolName}`;
       const args = { action: "open", profile: "shared", targetUrl: "https://example.org/" };
       const browserTab = {
         targetId: "tab-shared",
@@ -277,7 +277,7 @@ describe("cli tool result events", () => {
       };
       const text = [{ type: "text", text: "The user now sees a sign-in button for linear." }];
       try {
-        parser.push(startRecord("connect", `mcp__aurotrone__${toolName}`, {}));
+        parser.push(startRecord("connect", `mcp__max__${toolName}`, {}));
         const capture = markMcpLoopbackToolCallStarted({
           captureKey: context.params.runId,
           toolName,
@@ -314,7 +314,7 @@ describe("cli tool result events", () => {
     const parser = displayParser(handlers);
     const receipt = { status: "accepted", childSessionKey: "agent:main:subagent:child" };
     const blocks = [{ type: "text", text: JSON.stringify(receipt) }];
-    parser.push(startRecord("spawn", "mcp__aurotrone__sessions_spawn", { label: "Child" }));
+    parser.push(startRecord("spawn", "mcp__max__sessions_spawn", { label: "Child" }));
     parser.push(
       JSON.stringify({
         type: "user",
@@ -362,7 +362,7 @@ describe("cli tool result events", () => {
       const { events, start, emitResult, data } = eventFixture(context, tracking);
       const args = { action: requested, sessionId: "job" };
       onTestFinished(() => tracking.finalizeCapture(() => {}));
-      start("call", "mcp__aurotrone__process", args);
+      start("call", "mcp__max__process", args);
       const capture = markMcpLoopbackToolCallStarted({
         captureKey: context.params.runId,
         toolName: "process",
@@ -375,14 +375,14 @@ describe("cli tool result events", () => {
         toolName: "process",
         args: { ...args, action: executed },
       });
-      emitResult("call", "mcp__aurotrone__process", isError, "result");
+      emitResult("call", "mcp__max__process", isError, "result");
       const terminal = events.find(
         (event) => event.stream === "item" && event.data.phase === "end",
       );
       expect(Boolean(terminal?.data.hideFromChannelProgress)).toBe(quiet);
       expect(data("tool", "result")[0]?.args).toEqual(args);
       expect(data("tool", "result")[0]?.isError).toBe(isError);
-      emitResult("call", "mcp__aurotrone__process", false, "duplicate terminal");
+      emitResult("call", "mcp__max__process", false, "duplicate terminal");
       expect(data("tool", "result")[1]?.args).toBeUndefined();
     },
   );
@@ -399,10 +399,10 @@ describe("cli tool result events", () => {
       },
     ]);
     for (const [toolCallId, name, args, isError, quiet] of [
-      ["poll", "mcp__aurotrone__process", { action: "poll", sessionId: "process-1" }, false, true],
-      ["failed", "mcp__aurotrone__process", { action: "poll", sessionId: "missing" }, true, false],
-      ["kill", "mcp__aurotrone__process", { action: "kill", sessionId: "process-1" }, false, false],
-      ["yield", "mcp__aurotrone__sessions_yield", {}, false, true],
+      ["poll", "mcp__max__process", { action: "poll", sessionId: "process-1" }, false, true],
+      ["failed", "mcp__max__process", { action: "poll", sessionId: "missing" }, true, false],
+      ["kill", "mcp__max__process", { action: "kill", sessionId: "process-1" }, false, false],
+      ["yield", "mcp__max__sessions_yield", {}, false, true],
       ["third-party", "mcp__other__sessions_yield", {}, false, false],
     ] as const) {
       parser.push(startRecord(toolCallId, name, args));
@@ -415,18 +415,18 @@ describe("cli tool result events", () => {
         ["item", "end"],
       ]);
       expect(operation[2]?.data).toMatchObject({
-        name: name.replace(/^mcp__aurotrone__/, ""),
+        name: name.replace(/^mcp__max__/, ""),
         result: "raw result",
         isError,
       });
       expect(operation[2]?.data.args).toBeUndefined();
       expect(operation[2]?.data.hideFromChannelProgress).toBeUndefined();
       expect(Boolean(operation[3]?.data.hideFromChannelProgress)).toBe(quiet);
-      expect(operation[3]?.data.name).toBe(name.replace(/^mcp__aurotrone__/, ""));
+      expect(operation[3]?.data.name).toBe(name.replace(/^mcp__max__/, ""));
     }
     handlers.emitParsedToolResult({
       toolCallId: "poll",
-      name: "mcp__aurotrone__process",
+      name: "mcp__max__process",
       isError: false,
       result: "duplicate terminal",
     });
@@ -454,7 +454,7 @@ describe("cli tool result events", () => {
         isError: true,
         result: { error: "request failed" },
       });
-      for (const name of ["mcp__aurotrone__exec", "mcp_aurotrone_exec"]) {
+      for (const name of ["mcp__max__exec", "mcp_max_exec"]) {
         handlers.emitParsedToolResult({ toolCallId: name, name, isError: false });
       }
       handlers.emitParsedToolResult({ toolCallId: "unknown-call", name: "", isError: false });
@@ -536,7 +536,7 @@ describe("CLI progress-card plan projection", () => {
       const plan = { plan: [{ step: "Prepared checklist", status: "in_progress" }] };
       const requested = mode === "replacement" ? {} : plan;
       const executed = mode === "clear" ? {} : plan;
-      const name = "mcp__aurotrone__progress_card";
+      const name = "mcp__max__progress_card";
       onTestFinished(() => tracking.finalizeCapture(() => {}));
       start("card", name, requested);
       if (mode === "ambiguous") {
@@ -578,7 +578,7 @@ describe("CLI progress-card plan projection", () => {
 
   it.each([
     ["progress_card", false],
-    ["mcp__aurotrone__progress_card", true],
+    ["mcp__max__progress_card", true],
   ] as const)(
     "keeps parsed display-only %s clears outside tracked plan state (tracked result first: %s)",
     (name, trackedResultFirst) => {
@@ -636,8 +636,8 @@ describe("CLI progress-card plan projection", () => {
 describe("CLI plan channel bridge", () => {
   it.each([
     ["progress_card", false],
-    ["mcp__aurotrone__update_plan", false],
-    ["mcp__aurotrone__progress_card", true],
+    ["mcp__max__update_plan", false],
+    ["mcp__max__progress_card", true],
   ] as const)("bridges %s without completing the run (suppressed=%s)", async (name, suppressed) => {
     const runId = "plan-bridge";
     const updates: unknown[] = [];

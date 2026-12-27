@@ -1,15 +1,15 @@
-import { formatErrorMessage, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage, readErrorName } from "max/plugin-sdk/error-runtime";
 import {
   createSubsystemLogger,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   MEMORY_INDEX_FTS_TABLE as FTS_TABLE,
   MEMORY_INDEX_PATHS_FTS_TABLE as PATH_FTS_TABLE,
   type MemorySearchResult,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { WorkerTaskError } from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { WorkerTaskError } from "max/plugin-sdk/process-runtime";
 import { scoreExactPathTieForTemporalDecay } from "./hybrid.js";
 import {
   runMemoryCuratedCandidates,

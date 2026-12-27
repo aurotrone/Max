@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Buffer } from "node:buffer";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { publishSqliteCommittedState } from "../../infra/sqlite-post-commit.js";
 import {
   createSqliteWorkerOperationAdmission,
@@ -9,18 +9,18 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createPendingPromiseTracker } from "../../shared/pending-promises.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/max-state-db-async-lifecycle.js";
 import {
-  assertPublishedAurotroneStateDatabaseLifecycle,
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../../state/aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
-import type { LegacyAurotroneIdMemberRoleImport } from "../aurotrone-id/member-source-role-import.js";
+  assertPublishedMaxStateDatabaseLifecycle,
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../../state/max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
+import type { LegacyMaxIdMemberRoleImport } from "../max-id/member-source-role-import.js";
 import { stagePlacementTurnClaimWorkerPublication } from "./placement-turn-authority.js";
 import {
   isPreparedReservationWithinCapacity,
@@ -69,21 +69,21 @@ function isCommitAdmission(value: unknown): value is WorkerEnvironmentCommitAdmi
   );
 }
 
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened" && event.kind !== "open-error") {
     workerEnvironmentProjections.invalidate(event.identity, event.path);
   }
 });
 
 export function createWorkerEnvironmentStore(
-  options: { database?: AurotroneStateDatabase; now?: () => number } = {},
+  options: { database?: MaxStateDatabase; now?: () => number } = {},
 ) {
   return createWorkerEnvironmentStoreOwner(options);
 }
 
 export async function migrateWorkerEnvironmentMemberSources(
-  context: AurotroneStateWorkerContext,
-  input: LegacyAurotroneIdMemberRoleImport,
+  context: MaxStateWorkerContext,
+  input: LegacyMaxIdMemberRoleImport,
   assertCurrent: () => void,
 ): Promise<void> {
   const store = await createWorkerEnvironmentStoreOwner({ context, assertCurrent });
@@ -95,15 +95,15 @@ export async function migrateWorkerEnvironmentMemberSources(
 }
 
 async function createWorkerEnvironmentStoreOwner(options: {
-  database?: AurotroneStateDatabase;
+  database?: MaxStateDatabase;
   now?: () => number;
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   assertCurrent?: () => void;
 }) {
   const inCreationScope = AsyncLocalStorage.snapshot();
   let context =
     options.context ??
-    captureAurotroneStateWorkerContext(options.database ? { path: options.database.path } : {});
+    captureMaxStateWorkerContext(options.database ? { path: options.database.path } : {});
   const pathname = context.admission.databasePath;
   const now = options.now ?? Date.now;
   let owner = workerEnvironmentProjections.acquire(() => context.admission.identity);
@@ -127,7 +127,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
     return operation();
   };
   async function snapshot(ids?: readonly string[]) {
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: pathname },
       { type: "workerEnvironments.snapshot", input: { ids } },
     );
@@ -215,7 +215,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       };
       check();
       try {
-        return await runAurotroneStateWorkerOperation(
+        return await runMaxStateWorkerOperation(
           context,
           async (scope) => {
             const receipt = await scope.execute({ type, input: captured });
@@ -319,7 +319,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       revocationSubscriptions.clear();
       unregister();
     })());
-  const unregister = registerAurotroneStateDatabaseAsyncResource({
+  const unregister = registerMaxStateDatabaseAsyncResource({
     close: async (identity) => {
       if (!identity) {
         await close();
@@ -370,10 +370,10 @@ async function createWorkerEnvironmentStoreOwner(options: {
         if (closing) {
           throw new WorkerEnvironmentInventoryClosedError();
         }
-        assertPublishedAurotroneStateDatabaseLifecycle();
+        assertPublishedMaxStateDatabaseLifecycle();
         const previous = context.admission.identity;
         const next = inCreationScope(() =>
-          captureAurotroneStateWorkerContext({
+          captureMaxStateWorkerContext({
             path: pathname,
             env: context.initializationEnvironment,
           }),
@@ -475,7 +475,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       };
     },
     importLegacyMemberSources: (
-      input: LegacyAurotroneIdMemberRoleImport,
+      input: LegacyMaxIdMemberRoleImport,
       assertCurrent: () => void,
     ) => mutate("workerEnvironments.importLegacyMemberSources", { input }, assertCurrent),
     createIntent: (input: Input<"createIntent">, assertCurrent?: () => void) => {

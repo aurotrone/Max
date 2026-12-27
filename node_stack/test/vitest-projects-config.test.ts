@@ -52,7 +52,7 @@ import unitFastRootConfig from "./vitest/vitest.unit-fast-root.config.ts";
 import { createUnitFastVitestConfig } from "./vitest/vitest.unit-fast.config.ts";
 
 const defaultPool = process.platform === "win32" ? "forks" : "threads";
-const patternFiles = createPatternFileHelper("aurotrone-vitest-projects-config-");
+const patternFiles = createPatternFileHelper("max-vitest-projects-config-");
 const scopedGatewayMethodsIsolatedTestFiles = `chat-metadata-runtime.cache agent
   agent.visitor-access board.runtime-boundaries chat.reset-visible-yield
   environments.pairing-snapshot health.owner-routing sessions.send-yield-resume
@@ -70,7 +70,7 @@ const configFor = (
   env: Record<string, string | undefined> = {},
 ) => requireTestConfig(create(env));
 const includeEnv = (files: readonly string[]) => ({
-  AUROTRONE_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", files),
+  MAX_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", files),
 });
 const ownersFor = (target: string) => buildVitestRunPlans([target]).map((plan) => plan.config);
 
@@ -82,7 +82,7 @@ afterEach(() => patternFiles.cleanup());
 function runConfigScript(source: string) {
   const result = spawnNodeEvalSync(source, {
     imports: ["./scripts/tsx.mjs"],
-    env: { ...process.env, GITHUB_ACTIONS: "true", AUROTRONE_VITEST_INCLUDE_FILE: undefined },
+    env: { ...process.env, GITHUB_ACTIONS: "true", MAX_VITEST_INCLUDE_FILE: undefined },
     timeout: DEFAULT_VITEST_TEST_TIMEOUT_MS,
   });
   const output = JSON.stringify({ stdout: result.stdout, stderr: result.stderr });
@@ -94,7 +94,7 @@ describe("projects vitest config", () => {
     runConfigScript(`
       import assert from "node:assert/strict";
       import { resolveConfig } from "vitest/node";
-      process.env.AUROTRONE_VITEST_MAX_WORKERS = "2";
+      process.env.MAX_VITEST_MAX_WORKERS = "2";
       const { createGatewayServerVitestConfig } = await import("./test/vitest/vitest.gateway-server.config.ts");
       const resolved = await resolveConfig({ config: false }, createGatewayServerVitestConfig(undefined, true));
       assert.equal(resolved.test.maxWorkers, 2);
@@ -106,12 +106,12 @@ describe("projects vitest config", () => {
   });
 
   it("pins an explicit full-suite project worker limit", () => {
-    withEnv({ AUROTRONE_VITEST_MAX_WORKERS: "8" }, () => {
+    withEnv({ MAX_VITEST_MAX_WORKERS: "8" }, () => {
       const config = requireTestConfig(
         createProjectShardVitestConfig(["test/vitest/vitest.tooling.config.ts"], { maxWorkers: 1 }),
       );
       expect(config).toMatchObject({ maxWorkers: 1, fileParallelism: false });
-      expect(process.env.AUROTRONE_VITEST_MAX_WORKERS).toBe("1");
+      expect(process.env.MAX_VITEST_MAX_WORKERS).toBe("1");
     });
   });
 
@@ -125,7 +125,7 @@ describe("projects vitest config", () => {
         const shards = fullSuiteVitestShards.filter(shard => shard.name !== "core-unit-fast" && shard.projects[0] !== shard.config);
         assert.equal(shards.length, 11);
         for (const shard of shards) {
-          process.env.AUROTRONE_VITEST_MAX_WORKERS = "8";
+          process.env.MAX_VITEST_MAX_WORKERS = "8";
           const { default: config } = await import(pathToFileURL(process.cwd() + "/" + shard.config).href);
           const tooling = shard.name === "core-tooling";
           assert.deepEqual(config.test, {
@@ -134,7 +134,7 @@ describe("projects vitest config", () => {
             projects: shard.projects,
             ...(tooling ? { fileParallelism: false, maxWorkers: 1 } : {}),
           }, shard.config);
-          assert.equal(process.env.AUROTRONE_VITEST_MAX_WORKERS, tooling ? "1" : "8", shard.config);
+          assert.equal(process.env.MAX_VITEST_MAX_WORKERS, tooling ? "1" : "8", shard.config);
           assert.notEqual(config.test.projects, shard.projects, "aggregate must own its project array");
         }
       `,
@@ -190,8 +190,8 @@ describe("projects vitest config", () => {
       const ordinaryFile = "src/gateway/config-reload.telegram-policy.test.ts";
       const selected = selection === "worker" ? [workerFile] : [workerFile, ordinaryFile];
       const env = {
-        AUROTRONE_GATEWAY_PROJECT_SHARDS: "0",
-        AUROTRONE_VITEST_INCLUDE_FILE:
+        MAX_GATEWAY_PROJECT_SHARDS: "0",
+        MAX_VITEST_INCLUDE_FILE:
           selection === "all"
             ? undefined
             : patternFiles.writePatternFile("gateway-fallback-include.json", selected),
@@ -239,7 +239,7 @@ describe("projects vitest config", () => {
       const guard = "src/gateway/client-callsites.guard.test.ts";
       const env = {
         ...includeEnv([guard, "src/system-agent/assistant.configured.test.ts"]),
-        AUROTRONE_GATEWAY_PROJECT_SHARDS: mode,
+        MAX_GATEWAY_PROJECT_SHARDS: mode,
       };
       const resolved = await resolveConfig(
         { config: false },
@@ -270,7 +270,7 @@ describe("projects vitest config", () => {
     const methodsIsolatedConfig = configFor(createGatewayMethodsIsolatedVitestConfig);
     const serverIsolatedConfig = configFor(createGatewayServerIsolatedVitestConfig);
     const serverConfig = configFor(createGatewayServerVitestConfig, {
-      AUROTRONE_VITEST_MAX_WORKERS: "2",
+      MAX_VITEST_MAX_WORKERS: "2",
     });
     const gatewayFallback = configFor(createGatewayVitestConfig, process.env);
 
@@ -283,7 +283,7 @@ describe("projects vitest config", () => {
     expect(methodsIsolatedConfig.include).toEqual(scopedGatewayMethodsIsolatedTestFiles);
     expect(serverConfig).toMatchObject({ pool: "forks", isolate: false, fileParallelism: true });
     expect(
-      configFor(createGatewayServerVitestConfig, { AUROTRONE_VITEST_MAX_WORKERS: "1" })
+      configFor(createGatewayServerVitestConfig, { MAX_VITEST_MAX_WORKERS: "1" })
         .fileParallelism,
     ).toBe(false);
     expect(serverIsolatedConfig).toMatchObject({ isolate: true, pool: "forks", runner: undefined });
@@ -401,7 +401,7 @@ describe("projects vitest config", () => {
     (isWindows, isCI, override, localWorkers, parallel, expectedWorkers, expectedParallel) => {
       expect(
         resolveSharedVitestWorkerConfig({
-          env: { CI: isCI ? "true" : undefined, AUROTRONE_VITEST_MAX_WORKERS: override },
+          env: { CI: isCI ? "true" : undefined, MAX_VITEST_MAX_WORKERS: override },
           isCI,
           isWindows,
           localScheduling: {
@@ -432,7 +432,7 @@ describe("projects vitest config", () => {
         includeFile: name
           ? includeEnv([
               `src/${family === "channels" ? "channels/plugins" : "plugins"}/contracts/${name}.test.ts`,
-            ]).AUROTRONE_VITEST_INCLUDE_FILE
+            ]).MAX_VITEST_INCLUDE_FILE
           : undefined,
       })),
     );
@@ -446,9 +446,9 @@ describe("projects vitest config", () => {
         const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
         for (const { family, includeFile } of ${JSON.stringify(selections)}) {
           if (includeFile === undefined) {
-            delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+            delete process.env.MAX_VITEST_INCLUDE_FILE;
           } else {
-            process.env.AUROTRONE_VITEST_INCLUDE_FILE = includeFile;
+            process.env.MAX_VITEST_INCLUDE_FILE = includeFile;
           }
           const command = scripts["test:contracts:" + family];
           const argv = command.split(/\\s+/u);
@@ -461,10 +461,10 @@ describe("projects vitest config", () => {
               if (spec.includeFilePath) {
                 writeVitestIncludeFile(spec.includeFilePath, spec.includePatterns);
               }
-              if (spec.env.AUROTRONE_VITEST_INCLUDE_FILE === undefined) {
-                delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+              if (spec.env.MAX_VITEST_INCLUDE_FILE === undefined) {
+                delete process.env.MAX_VITEST_INCLUDE_FILE;
               } else {
-                process.env.AUROTRONE_VITEST_INCLUDE_FILE = spec.env.AUROTRONE_VITEST_INCLUDE_FILE;
+                process.env.MAX_VITEST_INCLUDE_FILE = spec.env.MAX_VITEST_INCLUDE_FILE;
               }
               const { options } = parseCLI(["vitest", ...spec.pnpmArgs.slice(spec.pnpmArgs.indexOf("run"))]);
               const resolved = await resolveConfig(options);
@@ -516,7 +516,7 @@ describe("projects vitest config", () => {
     expect(testConfig).toMatchObject({ environment: "jsdom", isolate: false });
     expect(normalizeConfigPath(testConfig.runner)).toBe("test/non-isolated-runner.ts");
     const setupFiles = normalizeConfigPaths(testConfig.setupFiles);
-    expect(setupFiles).not.toContain("test/setup-aurotrone-runtime.ts");
+    expect(setupFiles).not.toContain("test/setup-max-runtime.ts");
     expect(setupFiles).toContain("ui/src/test-helpers/dom.setup.ts");
   });
 
@@ -525,8 +525,8 @@ describe("projects vitest config", () => {
       `
         import assert from "node:assert/strict";
         import { registerHooks } from "node:module";
-        delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
-        delete process.env.AUROTRONE_VITEST_EXTRA_EXCLUDE_FILE;
+        delete process.env.MAX_VITEST_INCLUDE_FILE;
+        delete process.env.MAX_VITEST_EXTRA_EXCLUDE_FILE;
         process.argv = [process.execPath, "vitest", "src/acp"];
         const unitImports = [];
         const hooks = registerHooks({
@@ -553,8 +553,8 @@ describe("projects vitest config", () => {
         import { globSync } from "node:fs";
         import path from "node:path";
         import { resolveConfig } from "vitest/node";
-        delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
-        delete process.env.AUROTRONE_VITEST_EXTRA_EXCLUDE_FILE;
+        delete process.env.MAX_VITEST_INCLUDE_FILE;
+        delete process.env.MAX_VITEST_EXTRA_EXCLUDE_FILE;
         process.argv = [process.execPath, "vitest", "src/acp"];
         const { default: rootConfig } = await import("./vitest.config.ts");
         const { createUnitVitestConfigWithOptions } = await import("./test/vitest/vitest.unit.config.ts");

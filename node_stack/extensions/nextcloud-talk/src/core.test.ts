@@ -1,4 +1,4 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   looksLikeNextcloudTalkTargetId as looksLikeTargetId,

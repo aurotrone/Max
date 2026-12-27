@@ -5,7 +5,7 @@ describe("selected plugin package composition", () => {
   it("preserves npm's all-dependencies bundle form when selecting plugins", () => {
     const result = composePackagePlugins(
       {
-        name: "aurotrone",
+        name: "max",
         version: "2026.10.6",
         dependencies: { "core-dependency": "1.0.0" },
         bundledDependencies: true,
@@ -28,7 +28,7 @@ describe("selected plugin package composition", () => {
   it("retains plugin-owned patched dependency bundles with the core bundle", () => {
     const result = composePackagePlugins(
       {
-        name: "aurotrone",
+        name: "max",
         version: "2026.10.6",
         dependencies: { "chrome-devtools-mcp": "1.12.0" },
         bundleDependencies: ["chrome-devtools-mcp"],
@@ -37,7 +37,7 @@ describe("selected plugin package composition", () => {
         {
           id: "openai",
           packageJson: {
-            name: "@aurotrone/openai-provider",
+            name: "@max/openai-provider",
             version: "2026.10.6",
             dependencies: { "@shinyoshiaki/binary-data": "0.6.1", werift: "0.25.0" },
             bundleDependencies: ["@shinyoshiaki/binary-data"],
@@ -46,16 +46,16 @@ describe("selected plugin package composition", () => {
         {
           id: "qa-lab",
           packageJson: {
-            name: "@aurotrone/qa-lab",
+            name: "@max/qa-lab",
             version: "2026.10.6",
-            dependencies: { "@aurotrone/crabline": "0.1.31" },
-            bundledDependencies: ["@aurotrone/crabline"],
+            dependencies: { "@max/crabline": "0.1.31" },
+            bundledDependencies: ["@max/crabline"],
           },
         },
       ],
     );
     expect(result.bundleDependencies).toEqual([
-      "@aurotrone/crabline",
+      "@max/crabline",
       "@shinyoshiaki/binary-data",
       "chrome-devtools-mcp",
     ]);
@@ -63,7 +63,7 @@ describe("selected plugin package composition", () => {
       "chrome-devtools-mcp": "1.12.0",
       "@shinyoshiaki/binary-data": "0.6.1",
       werift: "0.25.0",
-      "@aurotrone/crabline": "0.1.31",
+      "@max/crabline": "0.1.31",
     });
   });
 });

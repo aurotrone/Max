@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AurotroneCommand } from "../cli/program/aurotrone-command.js";
+import { MaxCommand } from "../cli/program/max-command.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import {
   readDeferredPluginMigrations,
@@ -26,16 +26,16 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
   const root = dirs.make("ur-200790-");
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir, { mode: 0o700 });
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   for (const [key, value] of Object.entries({
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
   })) {
     vi.stubEnv(key, value);
   }
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
   const config = {
     channels: { matrix: { enabled: true } },
     plugins: { allow: ["matrix"], entries: { matrix: { enabled: true } } },
@@ -49,7 +49,7 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
   const snapshotStore = createPluginStateKeyedStore<Record<string, unknown>>("matrix", {
     namespace: "idb-snapshot",
     maxEntries: 20_000,
-    env: { ...process.env, AUROTRONE_STATE_DIR: storageRootDir },
+    env: { ...process.env, MAX_STATE_DIR: storageRootDir },
   });
   await snapshotStore.register("current:snapshot:synthetic:0", {
     kind: "snapshot-chunk",
@@ -74,7 +74,7 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
   const pending = {
     pluginId: "matrix",
     reason: "Synthetic retained Matrix state requires Doctor",
-    command: "aurotrone doctor --fix",
+    command: "max doctor --fix",
     requiresStateMigration: true as const,
   };
   await recordDeferredPluginMigrations({ env: process.env, pending: [pending] });
@@ -85,11 +85,11 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
   expect(
     plans.plans.find(({ migration }) => migration.id === "matrix-crypto-unsafe-state")?.preview,
   ).toEqual([
-    `Matrix crypto store is blocked after unsafe final save: ${storageRootDir}. Run aurotrone matrix doctor inspect; recovery is never automatic.`,
+    `Matrix crypto store is blocked after unsafe final save: ${storageRootDir}. Run max matrix doctor inspect; recovery is never automatic.`,
   ]);
 
   const session = createPluginCliLoadSession();
-  const program = new AurotroneCommand("aurotrone").exitOverride();
+  const program = new MaxCommand("max").exitOverride();
   program.command("doctor");
   program.configureOutput({ writeErr() {} });
   const output = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -130,7 +130,7 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
       "default",
       "--accept-snapshot-rollback",
     ]);
-    expect(output).toHaveBeenLastCalledWith(expect.stringContaining("aurotrone update repair"));
+    expect(output).toHaveBeenLastCalledWith(expect.stringContaining("max update repair"));
     expect(await inspect()).toEqual({ blocked: [] });
     expect(fs.readFileSync(markerPath, "utf8")).toMatch(/^[a-f0-9]{32}\n$/);
     expect((await snapshotStore.lookup("current:snapshot:synthetic:0"))?.data).toBe(snapshotJson);

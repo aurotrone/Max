@@ -3,37 +3,37 @@ import { runInNewContext } from "node:vm";
 import type {
   AssistantMessageEvent,
   AssistantMessageEventStreamContract,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { build } from "esbuild";
 import { expect, it } from "vitest";
 import { collect } from "../../../test/helpers/async-iterable.js";
 import { anthropicModel, assistantMessage } from "./provider-transport-parity.test-support.js";
 
 type BrowserHostModule = typeof import("./index.js") &
-  Pick<typeof import("@aurotrone/llm-core/event-stream"), "createAssistantMessageEventStream">;
+  Pick<typeof import("@max/llm-core/event-stream"), "createAssistantMessageEventStream">;
 
 it("keeps the default transport host usable in browser bundles", async () => {
   const result = await build({
     stdin: {
       contents:
-        'export * from "./index.ts"; export { createAssistantMessageEventStream } from "@aurotrone/llm-core/event-stream";',
+        'export * from "./index.ts"; export { createAssistantMessageEventStream } from "@max/llm-core/event-stream";',
       resolveDir: fileURLToPath(new URL(".", import.meta.url)),
       sourcefile: "browser-host-entry.ts",
     },
     bundle: true,
     format: "iife",
-    globalName: "AurotroneAiHost",
+    globalName: "MaxAiHost",
     logLevel: "silent",
     platform: "browser",
     write: false,
   });
 
-  const context: { AurotroneAiHost?: BrowserHostModule } & Record<string, unknown> = {
+  const context: { MaxAiHost?: BrowserHostModule } & Record<string, unknown> = {
     TextDecoder,
     TextEncoder,
   };
   runInNewContext(result.outputFiles[0]?.text ?? "", context);
-  const browserHost = context.AurotroneAiHost;
+  const browserHost = context.MaxAiHost;
   if (!browserHost) {
     throw new Error("browser bundle did not expose its host contract");
   }

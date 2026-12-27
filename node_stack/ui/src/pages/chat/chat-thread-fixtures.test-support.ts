@@ -17,7 +17,7 @@ export function openAIMessage(content: unknown, timestamp: number, extra: object
 }
 
 export function untimedMessage<C, M extends object>(role: string, content: C, metadata: M) {
-  return { role, content, __aurotrone: metadata };
+  return { role, content, __max: metadata };
 }
 
 export function nativeMessage<C, M extends object>(
@@ -27,7 +27,7 @@ export function nativeMessage<C, M extends object>(
   metadata: M,
   extra?: object,
 ) {
-  return { role, content, timestamp, __aurotrone: metadata, ...extra };
+  return { role, content, timestamp, __max: metadata, ...extra };
 }
 
 export const text = (value: string) => ({ type: "text", text: value });

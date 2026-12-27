@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { SdkError } from "@modelcontextprotocol/client";
-import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createPermitPool } from "max/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CHROME_MCP_SESSION_TARGET_PREFIX,
   CHROME_MCP_SNAPSHOT_REF_PREFIX,

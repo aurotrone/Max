@@ -1,12 +1,12 @@
 import { setImmediate } from "node:timers/promises";
-import type { AurotronePluginApi as Api, PluginJsonValue } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi as Api, PluginJsonValue } from "max/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import plugin, { DEFAULT_REVIEW_INSTRUCTIONS } from "./index.js";
 
@@ -210,8 +210,8 @@ it.each(["Looks fine to me.", "CORRECTION", "NO_CHANGE"])(
 
 it.each([
   ["the effective tool policy restricts Codex native tools for this session", "tool_policy"],
-  ["Aurotrone sandboxing is active for this session", "sandbox"],
-  ["Aurotrone exec host=node is active for this session", "exec_host_node"],
+  ["Max sandboxing is active for this session", "sandbox"],
+  ["Max exec host=node is active for this session", "exec_host_node"],
   ["an unexpected failure occurred", undefined],
 ])("records an advisor outcome when the fork refuses: %s", async (cause, reason) => {
   const run = await startAdvisor();

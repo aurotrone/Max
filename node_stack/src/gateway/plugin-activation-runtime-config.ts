@@ -1,6 +1,6 @@
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginDiscoveryResult } from "../plugins/discovery.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { isRecord } from "../utils.js";
@@ -29,9 +29,9 @@ function mergeEnabledEntries(
 }
 
 export function mergeActivationSectionsIntoRuntimeConfig(params: {
-  runtimeConfig: AurotroneConfig;
-  activationConfig: AurotroneConfig;
-}): AurotroneConfig {
+  runtimeConfig: MaxConfig;
+  activationConfig: MaxConfig;
+}): MaxConfig {
   const { runtimeConfig, activationConfig } = params;
   const nextChannels = mergeEnabledEntries(runtimeConfig.channels, activationConfig.channels);
   const activationPlugins = activationConfig.plugins;
@@ -51,19 +51,19 @@ export function mergeActivationSectionsIntoRuntimeConfig(params: {
   }
   return {
     ...runtimeConfig,
-    ...(nextChannels === undefined ? {} : { channels: nextChannels as AurotroneConfig["channels"] }),
-    ...(nextPlugins === undefined ? {} : { plugins: nextPlugins as AurotroneConfig["plugins"] }),
+    ...(nextChannels === undefined ? {} : { channels: nextChannels as MaxConfig["channels"] }),
+    ...(nextPlugins === undefined ? {} : { plugins: nextPlugins as MaxConfig["plugins"] }),
   };
 }
 
 export function resolveGatewayStartupPluginActivationConfig(params: {
-  runtimeConfig: AurotroneConfig;
-  activationSourceConfig: AurotroneConfig;
+  runtimeConfig: MaxConfig;
+  activationSourceConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   discovery?: PluginDiscoveryResult;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
-}): AurotroneConfig {
+}): MaxConfig {
   return mergeActivationSectionsIntoRuntimeConfig({
     runtimeConfig: params.runtimeConfig,
     activationConfig: resolveGatewayReloadPluginActivationCandidate({
@@ -77,12 +77,12 @@ export function resolveGatewayStartupPluginActivationConfig(params: {
 }
 
 export function resolveGatewayReloadPluginActivationCandidate(params: {
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   discovery?: PluginDiscoveryResult;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
-}): AurotroneConfig {
+}): MaxConfig {
   return applyPluginAutoEnable({
     config: params.sourceConfig,
     env: params.env,

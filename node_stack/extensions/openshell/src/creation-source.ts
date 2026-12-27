@@ -2,22 +2,22 @@ import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { inspectPathPermissions } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/health";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { CreateSandboxBackendParams, AurotroneConfig } from "aurotrone/plugin-sdk/sandbox";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/sandbox";
+import { listAgentIds, resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import { inspectPathPermissions } from "max/plugin-sdk/file-access-runtime";
+import { resolveAgentWorkspaceDir } from "max/plugin-sdk/health";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
+import type { CreateSandboxBackendParams, MaxConfig } from "max/plugin-sdk/sandbox";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/sandbox";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/security-runtime";
-import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath, safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/security-runtime";
+import { resolveConfigPath, resolveStateDir } from "max/plugin-sdk/state-paths";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath, safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import type { ResolvedOpenShellPluginConfig } from "./config.js";
 
-const CREATION_SOURCE_ANNOTATION = "aurotrone.ai/creation-source";
+const CREATION_SOURCE_ANNOTATION = "max.ai/creation-source";
 
 export function hasTrustedOpenShellCreationSource(stdout: string): boolean {
   const result = asOptionalRecord(safeParseJson<unknown>(stdout));
@@ -27,7 +27,7 @@ export function hasTrustedOpenShellCreationSource(stdout: string): boolean {
 }
 
 export async function withOpenShellCreationSource<T>(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginConfig: ResolvedOpenShellPluginConfig;
   createParams?: CreateSandboxBackendParams;
   run: (source: {
@@ -183,9 +183,9 @@ export async function withOpenShellCreationSource<T>(params: {
   const policy = await admitFile(configuredPolicy);
   try {
     const bytes = await policy.handle.readFile();
-    const tempRoot = await assertOutsideWorkspaces(resolvePreferredAurotroneTmpDir());
+    const tempRoot = await assertOutsideWorkspaces(resolvePreferredMaxTmpDir());
     return await withTempWorkspace(
-      { rootDir: tempRoot, prefix: "aurotrone-openshell-policy-" },
+      { rootDir: tempRoot, prefix: "max-openshell-policy-" },
       async ({ dir }) => {
         const snapshot = path.join(
           dir,

@@ -511,7 +511,7 @@ describe("sidebar projection memo", () => {
   });
 
   it("keeps a saved group collapsed when opening its top-level session", async () => {
-    const storageKey = "aurotrone:sidebar:sessions:collapsed-sections";
+    const storageKey = "max:sidebar:sessions:collapsed-sections";
     const saved = JSON.stringify(["category:Alpha"]);
     localStorage.setItem(storageKey, saved);
     const current = session("alpha", { category: "Alpha" });

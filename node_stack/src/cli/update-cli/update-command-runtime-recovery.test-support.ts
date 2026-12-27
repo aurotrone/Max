@@ -20,7 +20,7 @@ export function getNodeRuntimeFixture() {
             env: {
               ...buildRuntimeProbeEnv(process.env),
               HOME: process.env.HOME,
-              AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
+              MAX_STATE_DIR: process.env.MAX_STATE_DIR,
             },
           }),
         ) as NodeJS.ProcessVersions)
@@ -49,7 +49,7 @@ export function expectedRuntimeSelectionCommand(manager: "nvm" | "fnm", version:
 }
 
 const clearedContext =
-  "unset AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH AUROTRONE_PROFILE AUROTRONE_GATEWAY_PORT AUROTRONE_LAUNCHD_LABEL AUROTRONE_SYSTEMD_UNIT AUROTRONE_WINDOWS_TASK_NAME AUROTRONE_WORKSPACE_DIR";
+  "unset MAX_HOME MAX_STATE_DIR MAX_CONFIG_PATH MAX_PROFILE MAX_GATEWAY_PORT MAX_LAUNCHD_LABEL MAX_SYSTEMD_UNIT MAX_WINDOWS_TASK_NAME MAX_WORKSPACE_DIR";
 const instruction = (kind: UpdateRecoveryStep["kind"], text: string): UpdateRecoveryStep => ({
   kind,
   instruction: text,
@@ -66,7 +66,7 @@ export function expectedRuntimeRecoverySteps(
   const steps: (UpdateRecoveryStep | undefined)[] = [
     instruction(
       "preserve-context",
-      "Use the same service account and keep the existing AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH overrides throughout recovery.",
+      "Use the same service account and keep the existing MAX_STATE_DIR and MAX_CONFIG_PATH overrides throughout recovery.",
     ),
     context ? { kind: "preserve-context", command: context } : undefined,
     instruction(
@@ -82,11 +82,11 @@ export function expectedRuntimeRecoverySteps(
     root
       ? {
           kind: "continue-update",
-          command: `node ${quote(path.join(root, "aurotrone.mjs"))} update${version !== undefined ? ` --tag ${version}` : ""}`,
+          command: `node ${quote(path.join(root, "max.mjs"))} update${version !== undefined ? ` --tag ${version}` : ""}`,
         }
       : instruction(
           "continue-update",
-          "Run this installation's absolute aurotrone.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
+          "Run this installation's absolute max.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
         ),
   ];
   return steps.filter((step): step is UpdateRecoveryStep => step !== undefined);

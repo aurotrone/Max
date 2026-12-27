@@ -22,7 +22,7 @@ import {
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../../state/max-agent-db-lifecycle.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -148,7 +148,7 @@ beforeEach(() => {
   ensureSessionEntrySync(scope(), { sessionId: identity.sessionId, updatedAt: 1 });
   makeService();
 });
-afterEach(() => closeAurotroneAgentDatabases());
+afterEach(() => closeMaxAgentDatabases());
 
 it("admits the actual plugin RPC through ambient run authority", async () => {
   const { options, respond, invoke } = createRpc();

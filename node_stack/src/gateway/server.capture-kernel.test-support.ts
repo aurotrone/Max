@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { vi } from "vitest";
 
 export async function captureGatewayKernel(start: () => Promise<void>) {

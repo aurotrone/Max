@@ -8,7 +8,7 @@ import {
   hasConfiguredSecretInput,
   setSetupChannelEnabled,
   type ChannelSetupWizard,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { listClickClackAccountIds, resolveClickClackAccountMetadata } from "./accounts.js";
 import {
   applyClickClackCredentialConfig,

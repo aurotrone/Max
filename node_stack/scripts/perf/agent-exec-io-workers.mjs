@@ -11,7 +11,7 @@ import workerThreads, {
   threadId,
 } from "node:worker_threads";
 
-const key = "aurotrone.benchmark.agent-exec-io-workers";
+const key = "max.benchmark.agent-exec-io-workers";
 const shared = isMainThread
   ? {
       gate: new Int32Array(new SharedArrayBuffer(6 * Int32Array.BYTES_PER_ELEMENT)),

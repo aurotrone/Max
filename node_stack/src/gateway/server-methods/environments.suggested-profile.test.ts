@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ConfigWriteOptions } from "../../config/io.types.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import { invalidateGatewayRuntimeConfigSchema } from "../../config/runtime-schema.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { writeRestartSentinel } from "../../infra/restart-sentinel.js";
 import { scheduleGatewayRestart } from "../../infra/restart.js";
 import { resolveSuggestedWorkerProfile } from "../../plugins/worker-profile-suggestions.js";
@@ -30,12 +30,12 @@ vi.mock("../../config/io.js", async (importOriginal) => ({
 }));
 vi.mock("../../config/validation.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/validation.js")>()),
-  validateConfigObjectRawWithPlugins: (config: AurotroneConfig) => ({
+  validateConfigObjectRawWithPlugins: (config: MaxConfig) => ({
     ok: true,
     config,
     warnings: [],
   }),
-  validateConfigObjectWithPlugins: (config: AurotroneConfig) => ({ ok: true, config, warnings: [] }),
+  validateConfigObjectWithPlugins: (config: MaxConfig) => ({ ok: true, config, warnings: [] }),
 }));
 vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/runtime-schema.js")>()),
@@ -48,7 +48,7 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
 }));
 vi.mock("../../secrets/runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../secrets/runtime.js")>()),
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: MaxConfig }) => ({ config }),
 }));
 vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./config-write-flow.js")>()),
@@ -73,9 +73,9 @@ vi.mock("../../infra/restart.js", async (importOriginal) => ({
   })),
 }));
 
-let storedConfig: AurotroneConfig;
+let storedConfig: MaxConfig;
 let storedHash: string;
-function expectDestination(config: AurotroneConfig, ok: boolean) {
+function expectDestination(config: MaxConfig, ok: boolean) {
   expect(resolveWorkerPlacementDestination({ cfg: config, profileId: "cloud" }).ok).toBe(ok);
 }
 beforeEach(() => {
@@ -95,7 +95,7 @@ beforeEach(() => {
       respond,
     }: {
       snapshot: { hash?: string };
-      nextConfig: AurotroneConfig;
+      nextConfig: MaxConfig;
       writeOptions: ConfigWriteOptions;
       respond?: RespondFn;
     }) => {
@@ -107,7 +107,7 @@ beforeEach(() => {
       storedConfig = nextConfig;
       storedHash = "next-hash";
       return {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         config: storedConfig,
         hash: storedHash,
         queueFollowUp: vi.fn(),
@@ -153,7 +153,7 @@ function adoptionHarness(getRuntimeConfig = () => storedConfig) {
 }
 
 const profileScenarios: {
-  profiles: NonNullable<AurotroneConfig["cloudWorkers"]>["profiles"];
+  profiles: NonNullable<MaxConfig["cloudWorkers"]>["profiles"];
   suggested: boolean;
 }[] = [
   { profiles: undefined, suggested: true },

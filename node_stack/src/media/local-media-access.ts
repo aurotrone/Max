@@ -1,8 +1,8 @@
 import type { ReadOptions, ReadOptionsWithBuffer, ReadPosition } from "node:fs";
 import type { FileReadResult } from "node:fs/promises";
 import path from "node:path";
-import { assertNoWindowsNetworkPath, readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { resolveInboundPathRoot } from "@aurotrone/media-core/inbound-path-policy";
+import { assertNoWindowsNetworkPath, readFileHandleBounded } from "@max/fs-safe/advanced";
+import { resolveInboundPathRoot } from "@max/media-core/inbound-path-policy";
 import { FsSafeError, openLocalFileSafely, root as openRoot } from "../infra/fs-safe.js";
 import {
   canonicalizeContainmentRoot,

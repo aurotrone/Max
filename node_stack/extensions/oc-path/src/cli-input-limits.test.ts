@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createTestRuntime,
@@ -11,7 +11,7 @@ import {
 
 const JSONC_INPUT_LIMIT_BYTES = 16 * 1024 * 1024;
 
-describe("aurotrone path CLI input limits", () => {
+describe("max path CLI input limits", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("preserves the JSONC size refusal when read-only decoding expands invalid UTF-8", async () => {

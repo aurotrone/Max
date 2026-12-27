@@ -1,7 +1,7 @@
 ---
-summary: "Run Aurotrone with llmman (local models, hosted providers, and hybrid local + hosted routing)"
+summary: "Run Max with llmman (local models, hosted providers, and hybrid local + hosted routing)"
 read_when:
-  - You want to run Aurotrone against local GGUF or safetensors models through llmman
+  - You want to run Max against local GGUF or safetensors models through llmman
   - You want hybrid inference that keeps small requests local and overflows large ones to a hosted model
   - You need llmman setup, configuration, vision, or troubleshooting guidance
 title: "llmman"
@@ -11,7 +11,7 @@ title: "llmman"
 any registry or Hugging Face and serves them through upstream engines:
 `llama-server` for GGUF, `vllm` or `mlx-lm` for safetensors. One daemon exposes
 Ollama-, OpenAI-, and Anthropic-compatible APIs and can forward requests to
-hosted providers. Aurotrone uses the `openai-completions` adapter on `/v1`.
+hosted providers. Max uses the `openai-completions` adapter on `/v1`.
 
 | Mode              | What it uses                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -32,19 +32,19 @@ authentication behavior reflects [v0.1.552](https://github.com/llmmanorg/llmman/
 
 ## Auth rules
 
-- **Loopback, no keys configured:** llmman needs no key. Aurotrone still needs a
+- **Loopback, no keys configured:** llmman needs no key. Max still needs a
   non-empty `apiKey` on the provider entry. This page uses
   `LLMMAN_API_KEY=llmman-local` with `apiKey: "${LLMMAN_API_KEY}"`; a literal
   `apiKey: "llmman-local"` also works.
 - **`LLMMAN_API_KEYS` set:** llmman enforces it on every bind, including
-  loopback. Set Aurotrone's `LLMMAN_API_KEY` to that key; `llmman-local` gets a `401`.
+  loopback. Set Max's `LLMMAN_API_KEY` to that key; `llmman-local` gets a `401`.
 - **Bound off loopback:** llmman 0.1.386+ refuses to start without
   `LLMMAN_API_KEYS`. Never use `LLMMAN_AUTH=off` on a public interface.
-- **Hybrid and hosted refs:** llmman forwards Aurotrone's bearer to the hosted
+- **Hybrid and hosted refs:** llmman forwards Max's bearer to the hosted
   provider as its API key, except the literal placeholder `llmman`, which tells
   the daemon to use its own key. See [Hosted-provider key](#hosted-provider-key).
 - **Env substitution:** `${LLMMAN_API_KEY}` resolves from the Gateway process
-  environment or `~/.aurotrone/.env`. If it is missing, Aurotrone logs a config
+  environment or `~/.max/.env`. If it is missing, Max logs a config
   warning and treats the provider as unavailable. See [Environment](/help/environment).
 
 ## Getting started
@@ -73,7 +73,7 @@ another host, use the manual config below.
 
     `llmman serve` listens on `127.0.0.1:17434` (an optional model argument preloads it), loads a model on its first request, and unloads it after five idle minutes. GPU acceleration is auto-detected. Tune the daemon with `LLMMAN_HOST`, `LLMMAN_CONTEXT_LENGTH`, and `LLMMAN_KEEP_ALIVE` (see [Advanced configuration](#advanced-configuration)).
 
-    llmman uses up to 262,144 tokens of context, capped to the model's trained context. `llmman ps` shows the context a loaded model got; keep Aurotrone's `contextWindow` at or below it.
+    llmman uses up to 262,144 tokens of context, capped to the model's trained context. `llmman ps` shows the context a loaded model got; keep Max's `contextWindow` at or below it.
 
   </Step>
   <Step title="Verify the server">
@@ -87,7 +87,7 @@ another host, use the manual config below.
 
   </Step>
   <Step title="Set the marker credential">
-    Add to `~/.aurotrone/.env` (or export in the Gateway's shell):
+    Add to `~/.max/.env` (or export in the Gateway's shell):
 
     ```bash
     LLMMAN_API_KEY=llmman-local
@@ -98,15 +98,15 @@ another host, use the manual config below.
     Add the config below, then:
 
     ```bash
-    aurotrone models list --provider llmman
-    aurotrone models set llmman/qwen3.8
+    max models list --provider llmman
+    max models set llmman/qwen3.8
     ```
 
   </Step>
 </Steps>
 
-`llmman launch aurotrone --model qwen3.8` bootstraps a first-run install with
-non-interactive onboarding. It applies only when no `aurotrone.json` exists.
+`llmman launch max --model qwen3.8` bootstraps a first-run install with
+non-interactive onboarding. It applies only when no `max.json` exists.
 
 ## Full config example
 
@@ -152,14 +152,14 @@ agent runtime timeout.
 
 ## Model discovery
 
-With a saved key and no `models.providers.llmman` entry, Aurotrone discovers
+With a saved key and no `models.providers.llmman` entry, Max discovers
 models from `http://127.0.0.1:17434/v1/models`. Display names drop
 `docker.io/ai/` and `:latest`; ids are unchanged. A `models.providers.llmman`
 entry takes precedence: only its declared models are used, unless
 `agents.defaults.models` also has `"llmman/*": {}`. Declare models with a
 provider-local `id` (no `llmman/` prefix).
 
-If discovery fails, Aurotrone keeps the last successful list. A successful empty
+If discovery fails, Max keeps the last successful list. A successful empty
 response clears it.
 
 | Behavior     | Detail                                                                                                                                      |
@@ -175,7 +175,7 @@ response clears it.
 llmman list
 llmman show qwen3.8
 llmman pull qwen3.5:9b
-aurotrone models list --provider llmman
+max models list --provider llmman
 ```
 
 ### Pull a model from the Control UI
@@ -206,14 +206,14 @@ These skip tools, memory, and session context:
 
 ```bash
 LLMMAN_API_KEY=llmman-local \
-  aurotrone infer model run \
+  max infer model run \
     --local \
     --model llmman/qwen3.8 \
     --prompt "Reply with exactly: pong" \
     --json
 
 LLMMAN_API_KEY=llmman-local \
-  aurotrone infer model run \
+  max infer model run \
     --local \
     --model llmman/gemma4:e4b \
     --prompt "Describe this image in one sentence." \
@@ -224,7 +224,7 @@ LLMMAN_API_KEY=llmman-local \
 `--file` accepts PNG, JPEG, or WebP. A full agent turn with tools is the real test:
 
 ```bash
-aurotrone agent --local --session-id llmman-smoke \
+max agent --local --session-id llmman-smoke \
   --message "Read the file ./README.md with a tool and summarize it in one sentence."
 ```
 
@@ -256,11 +256,11 @@ every request.
 ### Hosted-provider key
 
 <Tabs>
-  <Tab title="Aurotrone presents the key (recommended)">
+  <Tab title="Max presents the key (recommended)">
     Set the llmman provider's `apiKey` to the hosted provider's key. llmman forwards it per request and does not store it.
 
     ```bash
-    # ~/.aurotrone/.env
+    # ~/.max/.env
     LLMMAN_API_KEY=sk-...   # your OpenAI API key
     ```
 
@@ -274,7 +274,7 @@ every request.
     ```
 
     ```bash
-    # ~/.aurotrone/.env
+    # ~/.max/.env
     LLMMAN_API_KEY=llmman
     ```
 
@@ -331,7 +331,7 @@ every request.
 ```
 
 Set `LLMMAN_CONTEXT_LENGTH=65536` in the daemon's environment to match. The
-byte budget is fixed at daemon startup; Aurotrone's `contextWindow` does not
+byte budget is fixed at daemon startup; Max's `contextWindow` does not
 change it. Set the pair's `contextWindow` to the local model's context so most
 turns stay local, or to the hosted window for fewer compactions and more hosted
 traffic.
@@ -386,12 +386,12 @@ same base URL can force one side:
 Use `/model llmman-cloud/...` for a hosted turn, or
 `headers: { "x-llmman-route": "local" }` for an entry that never leaves the machine.
 
-### Hybrid versus Aurotrone fallbacks
+### Hybrid versus Max fallbacks
 
 | Mechanism                         | Decides                    | Switches on                                                    |
 | --------------------------------- | -------------------------- | -------------------------------------------------------------- |
 | llmman hybrid pair                | Per request, inside llmman | Request size versus local context, or an explicit route header |
-| `agents.defaults.model.fallbacks` | Per turn, inside Aurotrone  | Provider errors, timeouts, rate limits, auth failures          |
+| `agents.defaults.model.fallbacks` | Per turn, inside Max  | Provider errors, timeouts, rate limits, auth failures          |
 
 They compose. Add a direct hosted fallback for when llmman is down:
 
@@ -443,12 +443,12 @@ and prices. For direct access, use the [OpenAI](/providers/openai) provider.
 
 Models with a companion `mmproj` projector, such as `qwen3.8` and `gemma4:e4b`,
 are vision-capable (`llmman show <model>` logs `found companion mmproj file`).
-Mark them `input: ["text", "image"]`; Aurotrone rejects image requests for
+Mark them `input: ["text", "image"]`; Max rejects image requests for
 models that are not.
 
 ```bash
 llmman pull gemma4:e4b
-aurotrone infer image describe --file ./photo.jpg --model llmman/gemma4:e4b --json
+max infer image describe --file ./photo.jpg --model llmman/gemma4:e4b --json
 ```
 
 `--model` must be a full `<provider/model>` ref. To make a llmman model the
@@ -487,7 +487,7 @@ default image-understanding model:
 
 <Tabs>
   <Tab title="LAN llmman host">
-    Start the server on the GPU box with `LLMMAN_HOST=0.0.0.0` and `LLMMAN_API_KEYS=<key>` (optionally `LLMMAN_CONTEXT_LENGTH=65536`), then set Aurotrone's `LLMMAN_API_KEY` to the same key:
+    Start the server on the GPU box with `LLMMAN_HOST=0.0.0.0` and `LLMMAN_API_KEYS=<key>` (optionally `LLMMAN_CONTEXT_LENGTH=65536`), then set Max's `LLMMAN_API_KEY` to the same key:
 
     ```json5
     {
@@ -519,7 +519,7 @@ default image-understanding model:
   </Tab>
 
   <Tab title="On-demand startup">
-    Aurotrone starts llmman when a `llmman/...` model is requested. `idleStopMs: 0` keeps it running until Aurotrone exits; a positive value stops it after that many idle milliseconds:
+    Max starts llmman when a `llmman/...` model is requested. `idleStopMs: 0` keeps it running until Max exits; a positive value stops it after that many idle milliseconds:
 
     ```json5
     {
@@ -689,7 +689,7 @@ default image-understanding model:
 
     When `LLMMAN_CONTEXT_LENGTH` is unset for GGUF, llmman uses `262144` or the trained context if smaller, and on out-of-memory halves it down to 16,384. On Linux, `llmman serve --ociman docker|podman` runs `llama-server` from `ghcr.io/ggml-org/llama.cpp` images. `llmman ps` shows loaded models; `llmman stop <model>` unloads one.
 
-    In Aurotrone, `contextWindow` declares the model window and `contextTokens` caps active input; keep both at or below the server context.
+    In Max, `contextWindow` declares the model window and `contextTokens` caps active input; keep both at or below the server context.
 
   </Accordion>
 
@@ -735,10 +735,10 @@ default image-understanding model:
     }
     ```
 
-    Then `--thinking off`, `/think off`, and `aurotrone infer model run --local --model llmman/qwen3.8 --thinking off --prompt "Reply with exactly: pong" --json` map to `chat_template_kwargs.enable_thinking`:
+    Then `--thinking off`, `/think off`, and `max infer model run --local --model llmman/qwen3.8 --thinking off --prompt "Reply with exactly: pong" --json` map to `chat_template_kwargs.enable_thinking`:
 
     ```bash
-    aurotrone agent --agent main --session-key thinking-demo --model llmman/qwen3.8 --thinking off --message "Reply with exactly: pong"
+    max agent --agent main --session-key thinking-demo --model llmman/qwen3.8 --thinking off --message "Reply with exactly: pong"
     ```
 
     Do not combine a fixed `enable_thinking` param with per-run control; the fixed param wins. Use Qwen controls on a hybrid ref only if both backends accept them.
@@ -767,7 +767,7 @@ default image-understanding model:
     }
     ```
 
-    llmman also serves `/api/embed`, so an existing `ollama` memory provider works with a new `remote.baseUrl` (no `/v1`). Run `aurotrone memory index --force` after switching. Ollama's `nomic-embed-text` and `bge-m3` are `nomic-embed-text-v1.5` and `hf.co/ggml-org/bge-m3-Q8_0-GGUF` here:
+    llmman also serves `/api/embed`, so an existing `ollama` memory provider works with a new `remote.baseUrl` (no `/v1`). Run `max memory index --force` after switching. Ollama's `nomic-embed-text` and `bge-m3` are `nomic-embed-text-v1.5` and `hf.co/ggml-org/bge-m3-Q8_0-GGUF` here:
 
     ```json5
     {
@@ -786,7 +786,7 @@ default image-understanding model:
   </Accordion>
 
   <Accordion title="Ollama-compatible API">
-    llmman also implements `/api/chat`, `/api/tags`, `/api/show`, and `/api/ps`. To use the native route from Aurotrone, keep a custom provider id (not `ollama`, whose discovery marks every llmman model `compat.supportsTools: false`), set `api: "ollama"`, omit `/v1`, and list models explicitly:
+    llmman also implements `/api/chat`, `/api/tags`, `/api/show`, and `/api/ps`. To use the native route from Max, keep a custom provider id (not `ollama`, whose discovery marks every llmman model `compat.supportsTools: false`), set `api: "ollama"`, omit `/v1`, and list models explicitly:
 
     ```json5
     {
@@ -818,7 +818,7 @@ default image-understanding model:
     llmman forwards content and tool schemas unchanged, so compatibility depends on the engine and model:
 
     - `messages[].content: invalid type: sequence, expected a string` → set `compat.requiresStringContent: true` on the model.
-    - `400 JSON schema conversion failed` → `llama-server` could not compile a tool schema. Update Aurotrone, disable the offending third-party tool or MCP server for that agent, and use `compat.supportsTools: false` only as a last resort.
+    - `400 JSON schema conversion failed` → `llama-server` could not compile a tool schema. Update Max, disable the offending third-party tool or MCP server for that agent, and use `compat.supportsTools: false` only as a last resort.
 
     ```json5
     {
@@ -841,7 +841,7 @@ default image-understanding model:
     }
     ```
 
-    Aurotrone treats llmman as a proxy route: no `service_tier`, Responses `store`, prompt-cache hints, or attribution headers, and `compat.supportsDeveloperRole` is `false`. Add vendor fields with `agents.defaults.models["llmman/<model>"].params.extra_body`.
+    Max treats llmman as a proxy route: no `service_tier`, Responses `store`, prompt-cache hints, or attribution headers, and `compat.supportsDeveloperRole` is `false`. Add vendor fields with `agents.defaults.models["llmman/<model>"].params.extra_body`.
 
   </Accordion>
 </AccordionGroup>
@@ -850,11 +850,11 @@ default image-understanding model:
 
 <AccordionGroup>
   <Accordion title="curl /v1/models fails">
-    `llmman serve` is not running or not reachable. If you set `LLMMAN_HOST`, update Aurotrone's `baseUrl` and `healthUrl`. If `curl` works but Aurotrone does not, check whether the Gateway runs on another machine, container, or service account.
+    `llmman serve` is not running or not reachable. If you set `LLMMAN_HOST`, update Max's `baseUrl` and `healthUrl`. If `curl` works but Max does not, check whether the Gateway runs on another machine, container, or service account.
   </Accordion>
 
   <Accordion title="Provider unavailable or secrets could not be resolved">
-    `models.providers.llmman.apiKey: *** env var "LLMMAN_API_KEY"` means the variable has no value. Add `LLMMAN_API_KEY=llmman-local` to `~/.aurotrone/.env`, or use the literal `"llmman-local"`.
+    `models.providers.llmman.apiKey: *** env var "LLMMAN_API_KEY"` means the variable has no value. Add `LLMMAN_API_KEY=llmman-local` to `~/.max/.env`, or use the literal `"llmman-local"`.
   </Accordion>
 
   <Accordion title="Unknown model">
@@ -862,18 +862,18 @@ default image-understanding model:
   </Accordion>
 
   <Accordion title="Cold model times out">
-    Raise `models.providers.llmman.timeoutSeconds`, warm the model with `aurotrone infer model run`, or raise `LLMMAN_KEEP_ALIVE`.
+    Raise `models.providers.llmman.timeoutSeconds`, warm the model with `max infer model run`, or raise `LLMMAN_KEEP_ALIVE`.
   </Accordion>
 
   <Accordion title="Hybrid request fails with no API key for provider">
-    Aurotrone sent a marker (`llmman-local`) instead of a real key, the daemon has no key for the `llmman` placeholder, or the daemon is off loopback. See [Hosted-provider key](#hosted-provider-key).
+    Max sent a marker (`llmman-local`) instead of a real key, the daemon has no key for the `llmman` placeholder, or the daemon is off loopback. See [Hosted-provider key](#hosted-provider-key).
   </Accordion>
 
   <Accordion title="Hybrid requests never go hosted (or always do)">
     Check the daemon log for the side and reason. Lower `LLMMAN_HYBRID_LOCAL_BYTES` to overflow sooner or raise it to stay local, or [pin a side](#pinning-a-side).
   </Accordion>
 
-  <Accordion title="Direct /v1/chat/completions calls pass but aurotrone infer model run fails">
+  <Accordion title="Direct /v1/chat/completions calls pass but max infer model run fails">
     Both checks are tool-free, so `compat.supportsTools` does not matter. Compare base URL, model id, `LLMMAN_API_KEY`, and the request payloads.
   </Accordion>
 
@@ -894,13 +894,13 @@ default image-understanding model:
 
 <CardGroup cols={2}>
   <Card title="Local models" href="/gateway/local-models" icon="server">
-    Running Aurotrone against local model servers.
+    Running Max against local model servers.
   </Card>
   <Card title="Local model services" href="/gateway/local-model-services" icon="play">
     Starting local model servers on demand for configured providers.
   </Card>
   <Card title="Inference CLI" href="/cli/infer" icon="terminal">
-    `aurotrone infer model run` and the other one-shot checks used on this page.
+    `max infer model run` and the other one-shot checks used on this page.
   </Card>
   <Card title="Gateway troubleshooting" href="/gateway/troubleshooting#local-openai-compatible-backend-passes-direct-probes-but-agent-runs-fail" icon="wrench">
     Debugging local OpenAI-compatible backends that pass checks but fail agent runs.

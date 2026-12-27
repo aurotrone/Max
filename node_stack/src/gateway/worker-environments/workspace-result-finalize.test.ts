@@ -434,7 +434,7 @@ it.each([1, 2])(
         path.join(payload, "result.bin"),
         path.join(input.workspaceDir, "result.bin"),
       );
-      const manifests = path.join(input.manifestHome, ".aurotrone-worker", "manifests");
+      const manifests = path.join(input.manifestHome, ".max-worker", "manifests");
       await fs.mkdir(manifests, { recursive: true });
       for (const snapshot of [base, current]) {
         await fs.writeFile(
@@ -499,7 +499,7 @@ it.each([1, 2])(
           const uploaded = await node.exec(
             {
               ...nodeIdentity,
-              argv: ["aurotrone-internal-workspace-transfer"],
+              argv: ["max-internal-workspace-transfer"],
               transfer: {
                 direction: "upload",
                 token: "fixture-upload",

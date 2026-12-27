@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { AnyAgentTool } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import firecrawlPlugin from "../index.js";
 
-export function captureFirecrawlTools(config: AurotroneConfig = {}) {
+export function captureFirecrawlTools(config: MaxConfig = {}) {
   const tools = new Map<string, AnyAgentTool>();
   firecrawlPlugin.register(
     createTestPluginApi({

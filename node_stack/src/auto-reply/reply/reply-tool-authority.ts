@@ -1,6 +1,6 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,
@@ -159,7 +159,7 @@ export function resolveReplyPersonalToolTargets(
 }
 
 const operatorAuthorityIdentities = resolveGlobalSingleton(
-  Symbol.for("aurotrone.replyOperatorAuthorityIdentities"),
+  Symbol.for("max.replyOperatorAuthorityIdentities"),
   () => ({ keys: new WeakMap<object, number>(), nextId: 1 }),
 );
 

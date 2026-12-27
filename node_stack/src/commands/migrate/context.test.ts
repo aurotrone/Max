@@ -1,10 +1,10 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createNonExitingRuntime } from "../../runtime.js";
 import { buildMigrationContext, buildMigrationReportDir } from "./context.js";
 
-function migrationTarget(config: AurotroneConfig, targetAgentId?: string) {
+function migrationTarget(config: MaxConfig, targetAgentId?: string) {
   return buildMigrationContext({
     configOverride: config,
     targetAgentId,

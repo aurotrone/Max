@@ -387,12 +387,12 @@ vi.mock("../plugins/loader.js", async () => {
     await vi.importActual<typeof import("../plugins/loader.js")>("../plugins/loader.js");
   return {
     ...actual,
-    loadAurotronePlugins: () => getTestPluginRegistry(),
+    loadMaxPlugins: () => getTestPluginRegistry(),
   };
 });
 export const gatewayEnvBeforeHelperStubs = captureEnv([
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_CRON",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_CRON",
 ]);
-vi.stubEnv("AUROTRONE_SKIP_CHANNELS", "1");
-vi.stubEnv("AUROTRONE_SKIP_CRON", "1");
+vi.stubEnv("MAX_SKIP_CHANNELS", "1");
+vi.stubEnv("MAX_SKIP_CRON", "1");

@@ -48,5 +48,5 @@ Every section heading from the previous single-page version keeps its anchor her
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

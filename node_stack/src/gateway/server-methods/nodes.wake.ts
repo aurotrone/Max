@@ -1,5 +1,5 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { NodePairingGeneration } from "../../infra/device-pairing-node-state.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
@@ -42,7 +42,7 @@ export async function maybeWakeNodeWithApns(
   opts?: {
     force?: boolean;
     wakeReason?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     lifecycle?: NodeWakeLifecycle;
     generation?: NodePairingGeneration;
   },
@@ -142,7 +142,7 @@ export async function maybeWakeNodeWithApns(
 export async function maybeSendNodeWakeNudge(
   nodeId: string,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     lifecycle?: NodeWakeLifecycle;
     generation?: NodePairingGeneration;
   },
@@ -192,8 +192,8 @@ export async function maybeSendNodeWakeNudge(
           const result = await sendApnsAlert({
             ...transport.transport,
             nodeId,
-            title: "Aurotrone needs a quick reopen",
-            body: "Tap to reopen Aurotrone and restore the node connection.",
+            title: "Max needs a quick reopen",
+            body: "Tap to reopen Max and restore the node connection.",
             signal: lifecycle,
             isCurrent: isAttemptCurrent,
           });

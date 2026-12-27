@@ -46,7 +46,7 @@ Chromium document for each, so the first-select retention cannot hide behind a
 warm runtime. Run only this file with:
 
 ```sh
-AUROTRONE_VITEST_RUNTIME=node node scripts/run-vitest.mjs run --config scripts/control-ui-retention/vitest.config.ts --configLoader runner scripts/control-ui-retention/dependency-retention.test.ts --maxWorkers=1
+MAX_VITEST_RUNTIME=node node scripts/run-vitest.mjs run --config scripts/control-ui-retention/vitest.config.ts --configLoader runner scripts/control-ui-retention/dependency-retention.test.ts --maxWorkers=1
 ```
 
 The Node override is required for Playwright. After disposing the rendered
@@ -62,19 +62,19 @@ requires a rejected async replacement to clean up its previous committed frame.
 
 ```sh
 pnpm ui:build
-AUROTRONE_VITEST_RUNTIME=node node scripts/run-vitest.mjs run --config scripts/control-ui-retention/vitest.config.ts --configLoader runner --maxWorkers=1
+MAX_VITEST_RUNTIME=node node scripts/run-vitest.mjs run --config scripts/control-ui-retention/vitest.config.ts --configLoader runner --maxWorkers=1
 ```
 
-`AUROTRONE_RETENTION_BUNDLE` chooses another production bundle. Set
-`AUROTRONE_RETENTION_FILTER='^(session-switch|stream|reconnect)$'` for the long
+`MAX_RETENTION_BUNDLE` chooses another production bundle. Set
+`MAX_RETENTION_FILTER='^(session-switch|stream|reconnect)$'` for the long
 session workloads, or a catalog scene ID such as `^route-usage$` for one page.
-`AUROTRONE_RETENTION_OUTPUT` chooses the artifact parent. Each run creates its
+`MAX_RETENTION_OUTPUT` chooses the artifact parent. Each run creates its
 own directory and retains failed attempts.
 
 The census measures two successive blocks of 50 distinct session switches, ten visits to each
 catalog page/dialog state, 2,000 streaming deltas, ten reconnects, 100 distinct
 session hover intents followed by cached reuse after the cooldown, ten full long-session scrolls, and ten minutes each of
-visible and hidden idle. Use `AUROTRONE_RETENTION_FILTER='^(intent-prefetch|long-session-scroll|idle-visible|idle-hidden)$'`
+visible and hidden idle. Use `MAX_RETENTION_FILTER='^(intent-prefetch|long-session-scroll|idle-visible|idle-hidden)$'`
 for the added performance workloads. Hidden idle minimizes a fresh, runner-owned
 Chromium window; it requires a windowed host and never fakes visibility or freezes
 the renderer. Each

@@ -2,7 +2,7 @@ import {
   TRANSCRIPTS_PAGE_MAX,
   type TranscriptsStatusResult,
 } from "../../packages/gateway-protocol/src/schema/transcripts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { getPluginRegistryForContext } from "../plugins/runtime/gateway-request-scope.js";
 import { readTranscriptCaptureSnapshot } from "./capture.js";
@@ -18,7 +18,7 @@ type ProviderStatus = TranscriptsStatusResult["providers"][number];
 
 export async function readTranscriptLibraryStatus(
   store: TranscriptsStore,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<TranscriptsStatusResult> {
   const config = resolveTranscriptsConfig(cfg.transcripts);
   const metadata = getCurrentPluginMetadataSnapshot({

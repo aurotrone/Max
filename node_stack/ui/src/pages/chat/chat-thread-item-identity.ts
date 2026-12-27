@@ -1,4 +1,4 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { fnv1aUtf16 } from "../../../../src/shared/fnv1a.js";
 import type { ChatItem } from "../../lib/chat/chat-types.ts";
@@ -6,7 +6,7 @@ import { readChatThreadMessageIdentity } from "../../lib/chat/history-message-id
 import { extractTextCached } from "../../lib/chat/message-extract.ts";
 
 export function isPendingSendMessage(message: unknown): boolean {
-  return asRecord(asRecord(message)?.["__aurotrone"])?.kind === "pending-send";
+  return asRecord(asRecord(message)?.["__max"])?.kind === "pending-send";
 }
 
 export function persistedMessageEntryId(message: unknown): string | null {

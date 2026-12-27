@@ -1,8 +1,8 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { ChannelConversationBindingSupport } from "../../channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import { buildSessionCommandTestParams } from "./commands-session-params.test-support.js";
 import { handleSessionCommand } from "./commands-session.js";
@@ -120,7 +120,7 @@ vi.mock("../../infra/outbound/session-binding-service.js", () => ({
 
 const baseCfg = {
   session: { mainKey: "main", scope: "per-sender" },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 function commandParams(
   commandBody: string,
   ctxOverrides?: Record<string, unknown>,
@@ -282,7 +282,7 @@ describe("/session conversation bindings", () => {
     hoisted.resolveBinding.mockReturnValue(threadBinding());
     const result = await handleSessionCommand(threadParams("/session unbind"), true);
     expect(result?.reply?.text).toBe(
-      "Aurotrone couldn’t confirm that this chat is unlinked from its session.",
+      "Max couldn’t confirm that this chat is unlinked from its session.",
     );
     expect(hoisted.unbind).toHaveBeenCalledOnce();
   });
@@ -488,7 +488,7 @@ describe("/session conversation bindings", () => {
     {
       name: "chats without a conversation target",
       createParams: (body: string) => commandParams(body, { To: undefined, SenderId: undefined }),
-      message: "Aurotrone can’t use /session in this chat.",
+      message: "Max can’t use /session in this chat.",
     },
   ])("rejects lifecycle updates for $name", async ({ createParams, message }) => {
     const result = await handleSessionCommand(createParams("/session idle 2h"), true);

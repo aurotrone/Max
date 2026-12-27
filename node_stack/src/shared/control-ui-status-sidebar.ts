@@ -1,4 +1,4 @@
-import { openAuroWordmarkSvg } from "./aurotrone-wordmark.js";
+import { openAuroWordmarkSvg } from "./max-wordmark.js";
 
 function railIcon(name: string, body: string): string {
   return `<span class="status-sidebar__slot" data-status-rail-item="${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg></span>`;
@@ -33,7 +33,7 @@ const rail = [
 export const controlUiStatusSidebarBrand = openAuroWordmarkSvg
   .replace(/^<svg[^>]*>/u, '<symbol id="status-sidebar-brand" viewBox="15 12 757 142">')
   .replace("</svg>", "</symbol>")
-  .replaceAll("aurotrone-wordmark-shell", "status-sidebar-brand-gradient");
+  .replaceAll("max-wordmark-shell", "status-sidebar-brand-gradient");
 
 export const controlUiStatusSidebarContent = `<div class="status-sidebar__rail">${rail}</div><div class="status-sidebar__panel"><svg class="status-sidebar__brand" viewBox="15 12 757 142" focusable="false"><use href="#status-sidebar-brand"/></svg><div class="status-sidebar__rows">${'<span class="status-sidebar__row"><span></span></span>'.repeat(4)}</div></div>`;
 
@@ -97,8 +97,8 @@ export const controlUiStatusSidebarStyles = `
   min-width: 0;
   padding: 12px 8px;
   border-inline-end: 1px solid var(--status-sidebar-divider);
-  border-start-start-radius: calc(18px * var(--aurotrone-corner-radius-scale, 1));
-  border-end-start-radius: calc(18px * var(--aurotrone-corner-radius-scale, 1));
+  border-start-start-radius: calc(18px * var(--max-corner-radius-scale, 1));
+  border-end-start-radius: calc(18px * var(--max-corner-radius-scale, 1));
   corner-shape: superellipse(1.5);
   box-shadow: inset 1px 0 0 color-mix(in srgb, var(--status-sidebar-ink) 4.5%, transparent);
   background: var(--status-sidebar-panel);

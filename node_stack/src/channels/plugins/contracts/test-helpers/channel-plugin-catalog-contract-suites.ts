@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolvePreferredAurotroneTmpDir } from "../../../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../../../infra/tmp-max-dir.js";
 import { getChannelPluginCatalogEntry, listRawChannelPluginCatalogEntries } from "../../catalog.js";
 import type { ChannelMeta as Meta } from "../../channel-meta.types.js";
 
 const tempDir = () =>
-  fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-catalog-"));
+  fs.mkdtempSync(path.join(resolvePreferredMaxTmpDir(), "max-catalog-"));
 const writeJson = (file: string, value: unknown) =>
   fs.writeFileSync(file, JSON.stringify(value), "utf8");
 const lookup = (
@@ -23,11 +23,11 @@ const richMeta = {
 };
 function catalogEntry(
   id: string,
-  name: string | null = `@aurotrone/${id}`,
+  name: string | null = `@max/${id}`,
   meta: Partial<Meta> = {},
   install: object = { npmSpec: name },
 ) {
-  return { name: name ?? undefined, aurotrone: { channel: { id, label: id, ...meta }, install } };
+  return { name: name ?? undefined, max: { channel: { id, label: id, ...meta }, install } };
 }
 function catalogFile(entry: object, dir = tempDir(), rich = false) {
   const file = path.join(dir, "catalog.json");
@@ -52,9 +52,9 @@ function writePlugin(
   fs.mkdirSync(dir, { recursive: true });
   writeJson(path.join(dir, "package.json"), {
     ...entry,
-    aurotrone: { ...entry.aurotrone, extensions: ["./index.js"] },
+    max: { ...entry.max, extensions: ["./index.js"] },
   });
-  writeJson(path.join(dir, "aurotrone.plugin.json"), { id, channels, configSchema: {} });
+  writeJson(path.join(dir, "max.plugin.json"), { id, channels, configSchema: {} });
   fs.writeFileSync(path.join(dir, "index.js"), "module.exports = {}", "utf8");
 }
 export function describeChannelCatalogEntryContract(params: {
@@ -77,9 +77,9 @@ export function describeBundledMetadataOnlyChannelCatalogContract(params: {
 }) {
   it(`${params.pluginId} discovers workspace metadata with bundled plugins disabled`, () => {
     const workspaceDir = tempDir();
-    writeJson(path.join(workspaceDir, "package.json"), { name: "aurotrone" });
+    writeJson(path.join(workspaceDir, "package.json"), { name: "max" });
     writePlugin(
-      path.join(workspaceDir, ".aurotrone", "extensions", params.pluginId),
+      path.join(workspaceDir, ".max", "extensions", params.pluginId),
       catalogEntry(params.meta.id, params.packageName, params.meta, {
         npmSpec: params.npmSpec,
         defaultChoice: params.defaultChoice,
@@ -90,7 +90,7 @@ export function describeBundledMetadataOnlyChannelCatalogContract(params: {
     expect(
       lookup(params.meta.id, {
         workspaceDir,
-        env: { ...process.env, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        env: { ...process.env, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       }),
     ).toMatchObject({ install: { npmSpec: params.npmSpec }, pluginId: params.pluginId });
   });
@@ -108,8 +108,8 @@ export function describeOfficialFallbackChannelCatalogContract(params: {
       lookup(params.channelId, {
         env: {
           ...process.env,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
         },
         ...options,
       });
@@ -170,9 +170,9 @@ export function describeChannelPluginCatalogEntriesContract() {
           catalogPaths: [catalogFile(entry("catalog"), stateDir)],
           env: {
             ...process.env,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_STATE_DIR: undefined,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
+            MAX_STATE_DIR: stateDir,
+            MAX_STATE_DIR: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
           },
         }),
       ).toMatchObject({
@@ -181,7 +181,7 @@ export function describeChannelPluginCatalogEntriesContract() {
         pluginId: "@vendor/demo-channel-runtime",
       });
     });
-    it.each(["@aurotrone/prerelease-demo-channel", "aurotrone-plugin-yuanbao"])(
+    it.each(["@max/prerelease-demo-channel", "max-plugin-yuanbao"])(
       "preserves rich npm metadata and pins the bare %s prerelease spec",
       (name) => {
         const version = "2026.5.3-beta.1";
@@ -219,7 +219,7 @@ export function describeChannelPluginCatalogEntriesContract() {
       },
     );
     it("preserves AuroHub-only install metadata", () => {
-      const spec = "aurohub:aurotrone/aurohub-chat@2026.5.2";
+      const spec = "aurohub:max/aurohub-chat@2026.5.2";
       const install = { aurohubSpec: spec, defaultChoice: "aurohub", minHostVersion: ">=2026.5.1" };
       const file = catalogFile(catalogEntry("aurohub-chat", null, {}, install));
       expect(lookup("aurohub-chat", { catalogPaths: [file] })).toMatchObject({
@@ -240,8 +240,8 @@ export function describeChannelPluginCatalogPathResolutionContract() {
     catalogFile(catalogEntry("env-demo", undefined, { order: 1000 }), targetDir);
     const env =
       source === "external"
-        ? { AUROTRONE_PLUGIN_CATALOG_PATHS: "~/catalog.json", AUROTRONE_HOME: dir, HOME: dir }
-        : { AUROTRONE_STATE_DIR: dir };
+        ? { MAX_PLUGIN_CATALOG_PATHS: "~/catalog.json", MAX_HOME: dir, HOME: dir }
+        : { MAX_STATE_DIR: dir };
     expect(
       listRawChannelPluginCatalogEntries({ env: { ...process.env, ...env } }).map(
         (entry) => entry.id,

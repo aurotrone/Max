@@ -3,7 +3,7 @@ import {
   isLinkLocalIpAddress,
   isRfc8215LocalUseNat64Ipv6Address,
   parseCanonicalIpAddress,
-} from "@aurotrone/net-policy/ip";
+} from "@max/net-policy/ip";
 import {
   mergeSsrFPolicies,
   ssrfPolicyFromHttpBaseUrlFakeIpHostnameAllowlist,
@@ -100,7 +100,7 @@ export function withModelProviderNetworkRemediation(
   }
   return new SsrFBlockedError(
     `Configured model provider ${params.providerId} uses local-use NAT64 origin ` +
-      `${baseOrigin}, which Aurotrone blocks by default. Move the provider to a ` +
+      `${baseOrigin}, which Max blocks by default. Move the provider to a ` +
       `loopback, LAN, or tailnet address, or set ` +
       `models.providers.${params.providerId}.request.allowPrivateNetwork=true only for an ` +
       `operator-controlled endpoint. Original block: ${error.message}`,

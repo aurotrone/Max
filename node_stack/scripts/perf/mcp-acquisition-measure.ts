@@ -37,7 +37,7 @@ const manager = createSessionMcpRuntimeManager({ scheduler });
 const manifestRegistry: PluginManifestRegistry = {
   plugins: Array.from({ length: 45 }, (_, index) => ({
     id: `synthetic-${index}`,
-    format: "aurotrone",
+    format: "max",
     channels: [],
     providers: [],
     cliBackends: [],
@@ -46,7 +46,7 @@ const manifestRegistry: PluginManifestRegistry = {
     origin: "config",
     rootDir: `/synthetic/plugin-${index}`,
     source: `/synthetic/plugin-${index}/index.js`,
-    manifestPath: `/synthetic/plugin-${index}/aurotrone.plugin.json`,
+    manifestPath: `/synthetic/plugin-${index}/max.plugin.json`,
     mcpServers: {
       [`server-${index}`]: { command: "unused-synthetic-mcp", args: ["--probe"] },
     },

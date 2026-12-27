@@ -1,5 +1,5 @@
 import { generateWAMessageFromContent } from "baileys";
-import { withRegisteredChannelIngress } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { withRegisteredChannelIngress } from "max/plugin-sdk/channel-ingress-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { whatsappPlugin } from "./channel.js";
 import {

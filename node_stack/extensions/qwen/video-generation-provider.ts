@@ -1,4 +1,4 @@
-import { buildDashscopeVideoGenerationProvider } from "aurotrone/plugin-sdk/video-generation";
+import { buildDashscopeVideoGenerationProvider } from "max/plugin-sdk/video-generation";
 import { isQwenCodingPlanBaseUrl } from "./models.js";
 
 const DEFAULT_QWEN_VIDEO_BASE_URL = "https://dashscope-intl.aliyuncs.com";

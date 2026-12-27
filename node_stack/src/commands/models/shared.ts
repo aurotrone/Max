@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { resolveAmbientOwnerAgentId } from "../../agents/agent-scope-config.js";
 import { listAgentIds, resolveAgentDir, resolveSoleAgentId } from "../../agents/agent-scope.js";
@@ -15,7 +15,7 @@ import {
 import { formatCliCommand } from "../../cli/command-format.js";
 import { throwExpectedCliError } from "../../cli/expected-cli-error.js";
 import {
-  type AurotroneConfig,
+  type MaxConfig,
   type ConfigFileSnapshot,
   readConfigFileSnapshot,
   transformConfigFile,
@@ -64,7 +64,7 @@ export async function loadValidConfigSnapshotOrThrow(): Promise<ConfigFileSnapsh
 }
 
 type UpdateConfigContext = {
-  runtimeConfig: AurotroneConfig;
+  runtimeConfig: MaxConfig;
   providerRegistryAvailable?: boolean;
   canonicalModelKeys?: ReadonlyMap<string, string | undefined>;
   restoreSourceEntry: (
@@ -80,16 +80,16 @@ type ModelEntryMergeOptions = Partial<
 
 export async function updateConfig(
   mutator: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     context: UpdateConfigContext,
-  ) => AurotroneConfig | Promise<AurotroneConfig>,
+  ) => MaxConfig | Promise<MaxConfig>,
   selectModelRefs?: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     context: UpdateConfigContext,
   ) => readonly (ModelRef | undefined)[],
   beforeCommit?: () => void,
   writeOptions?: ConfigWriteOptions,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const explicitSetPaths: string[][] = [];
   const result = await transformConfigFile({
     base: "source",
@@ -159,7 +159,7 @@ export async function updateConfig(
   return expectDefined(result.result, "model config mutation result");
 }
 
-function resolveModelInput(params: { raw: string; cfg: AurotroneConfig }) {
+function resolveModelInput(params: { raw: string; cfg: MaxConfig }) {
   const aliasIndex = buildModelAliasIndex({
     cfg: params.cfg,
     defaultProvider: DEFAULT_PROVIDER,
@@ -186,7 +186,7 @@ function resolveModelInput(params: { raw: string; cfg: AurotroneConfig }) {
     : resolved;
 }
 
-export function resolveModelTarget(params: { raw: string; cfg: AurotroneConfig }): ModelRef {
+export function resolveModelTarget(params: { raw: string; cfg: MaxConfig }): ModelRef {
   const resolved = resolveModelInput(params);
   if (!resolved) {
     throw new Error(`Invalid model reference: ${params.raw}`);
@@ -196,14 +196,14 @@ export function resolveModelTarget(params: { raw: string; cfg: AurotroneConfig }
 
 function resolveAuthoredModelAliasTarget(params: {
   raw: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ModelRef | undefined {
   const resolved = resolveModelInput(params);
   return resolved?.alias ? resolved.ref : undefined;
 }
 
 export function resolveModelRefsFromEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entries: readonly string[];
 }): Array<ModelRef | undefined> {
   const aliasIndex = buildModelAliasIndex({
@@ -222,11 +222,11 @@ export function resolveModelRefsFromEntries(params: {
   });
 }
 
-function resolveKnownAgentId(cfg: AurotroneConfig, rawAgentId: string): string {
+function resolveKnownAgentId(cfg: MaxConfig, rawAgentId: string): string {
   const normalized = normalizeAgentIdSelectorStrict(rawAgentId);
   if (!normalized.ok || !listAgentIds(cfg).includes(normalized.value)) {
     throwExpectedCliError(
-      `Unknown agent id "${sanitizeTerminalText(rawAgentId)}". Use "${formatCliCommand("aurotrone agents list")}" to see configured agents.`,
+      `Unknown agent id "${sanitizeTerminalText(rawAgentId)}". Use "${formatCliCommand("max agents list")}" to see configured agents.`,
     );
   }
   return normalized.value;
@@ -235,7 +235,7 @@ function resolveKnownAgentId(cfg: AurotroneConfig, rawAgentId: string): string {
 type ModelsTargetMode = { kind: "read"; agentDirOverride?: string } | { kind: "mutation" };
 
 export function resolveModelsTargetAgent(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   rawAgentId: string | undefined,
   mode: ModelsTargetMode,
 ) {
@@ -314,13 +314,13 @@ export function mergePrimaryFallbackConfig(
 }
 
 export function applyDefaultModelPrimaryUpdate(params: {
-  cfg: AurotroneConfig;
-  resolveCfg?: AurotroneConfig;
+  cfg: MaxConfig;
+  resolveCfg?: MaxConfig;
   modelRaw: string;
   field: "model" | "imageModel";
   resolvedTarget?: ModelRef;
   modelEntryMerge?: ModelEntryMergeOptions;
-}): AurotroneConfig {
+}): MaxConfig {
   const resolved = params.resolvedTarget ?? resolveDefaultModelPrimaryTarget(params);
   const nextModels = { ...params.cfg.agents?.defaults?.models };
   const key = upsertCanonicalModelConfigEntry(nextModels, resolved, params.modelEntryMerge);
@@ -342,8 +342,8 @@ export function applyDefaultModelPrimaryUpdate(params: {
 }
 
 function resolveDefaultModelPrimaryTarget(params: {
-  cfg: AurotroneConfig;
-  resolveCfg?: AurotroneConfig;
+  cfg: MaxConfig;
+  resolveCfg?: MaxConfig;
   modelRaw: string;
 }): ModelRef {
   return params.resolveCfg && params.resolveCfg !== params.cfg
@@ -353,7 +353,7 @@ function resolveDefaultModelPrimaryTarget(params: {
 }
 
 export function requireKnownModelProvider(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   ref: ModelRef,
   providerRegistryAvailable?: boolean,
 ): ReturnType<typeof inspectModelReference> & { warning?: string } {
@@ -375,7 +375,7 @@ export function requireKnownModelProvider(
 export async function updateDefaultModelPrimaryConfig(params: {
   modelRaw: string;
   field: "model" | "imageModel";
-}): Promise<{ updated: AurotroneConfig; warning?: string }> {
+}): Promise<{ updated: MaxConfig; warning?: string }> {
   let warning: string | undefined;
   const updated = await updateConfig(
     (cfg, context) => {

@@ -5,14 +5,14 @@ import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/pro
 import * as logging from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-database-admission-error.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import * as databaseResources from "../../state/aurotrone-agent-db-resources.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import * as databaseResources from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import * as databaseExecution from "../../state/aurotrone-agent-execution.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import * as databaseExecution from "../../state/max-agent-execution.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import * as maintenanceKick from "./session-accessor.sqlite-maintenance-kick.js";
 import * as maintenance from "./session-accessor.sqlite-maintenance.js";
@@ -29,20 +29,20 @@ afterEach(() => vi.restoreAllMocks());
 it.for([false, true])(
   "joins active maintenance finalization during physical close (alias=%s)",
   async (alias, test) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const options = {
         agentId: "main",
         env: state.env,
         ...(alias ? { path: state.path("relocated", "shared.sqlite") } : {}),
       };
-      const database = openAurotroneAgentDatabase(options);
+      const database = openMaxAgentDatabase(options);
       replaceSessionEntrySync(
         { ...options, storePath: database.path, sessionKey: "agent:main:maintenance-stale" },
         { sessionId: "maintenance-stale", updatedAt: 1 },
       );
-      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const identity = readMaxAgentDatabaseIdentity(database);
       const canonicalPath = fs.realpathSync.native(database.path);
-      await closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
+      await closeMaxAgentDatabaseByPathAsync(database.path, "main");
       let requestedPath = canonicalPath;
       if (alias) {
         const aliasDirectory = state.path("shared-store-alias");
@@ -62,8 +62,8 @@ it.for([false, true])(
       const closeEntered = createDeferredCore<{ completion: Promise<void> }>();
       let insideKick = false;
       let maintenanceExecutionCaptured = false;
-      const captureExecution = databaseExecution.captureAurotroneAgentDatabaseExecutionAsync;
-      vi.spyOn(databaseExecution, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+      const captureExecution = databaseExecution.captureMaxAgentDatabaseExecutionAsync;
+      vi.spyOn(databaseExecution, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
         async (...args) => {
           const [executionOptions, constraints] = args;
           if (
@@ -84,8 +84,8 @@ it.for([false, true])(
           return execution;
         },
       );
-      const register = databaseResources.registerAurotroneAgentDatabaseAsyncResource;
-      vi.spyOn(databaseResources, "registerAurotroneAgentDatabaseAsyncResource").mockImplementation(
+      const register = databaseResources.registerMaxAgentDatabaseAsyncResource;
+      vi.spyOn(databaseResources, "registerMaxAgentDatabaseAsyncResource").mockImplementation(
         (resource) => {
           if (!insideKick || resource.path !== canonicalPath) {
             return register(resource);
@@ -142,7 +142,7 @@ it.for([false, true])(
         const isCurrent = await withinTest(finalizerEntered.promise, test.signal);
         expect(isCurrent()).toBe(true);
         const dispatchedBeforeClose = reclaim.mock.calls.length;
-        nativeClosing = closeAurotroneAgentDatabaseByPathAsync(canonicalPath, "main");
+        nativeClosing = closeMaxAgentDatabaseByPathAsync(canonicalPath, "main");
         const { completion: schedulerClosing } = await withinTest(
           awaitGateBeforeSettlement(
             closeEntered.promise,
@@ -182,10 +182,10 @@ it.for([
 ] as const)(
   "reports automatic maintenance failures accurately for %s",
   async (scenario, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const scope = { agentId: "main", env: state.env };
-      const database = openAurotroneAgentDatabase(scope);
-      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const database = openMaxAgentDatabase(scope);
+      const identity = readMaxAgentDatabaseIdentity(database);
       const request = {
         source: {
           kind: "file" as const,
@@ -199,7 +199,7 @@ it.for([
         scope,
         storePath: database.path,
       };
-      const execution = databaseExecution.captureAurotroneAgentDatabaseExecution(scope);
+      const execution = databaseExecution.captureMaxAgentDatabaseExecution(scope);
       const entered = createDeferredCore();
       const resume = createDeferredCore();
       const message = "Agent database execution admission is closed";
@@ -247,7 +247,7 @@ it.for([
         maintenanceKick.kickSessionEntryMaintenanceAfterWrite(request);
         await withinTest(entered.promise, signal);
         if (scenario !== "live admission" && scenario !== "live mutation") {
-          closing = closeAurotroneAgentDatabaseByPathAsync(database.path);
+          closing = closeMaxAgentDatabaseByPathAsync(database.path);
         }
         resume.resolve();
         if (closing) {

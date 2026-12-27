@@ -11,18 +11,18 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
-import { root as openRoot } from "@aurotrone/fs-safe/root";
+import { root as openRoot } from "@max/fs-safe/root";
 import { buildMockOpenAiResponsesProvider } from "../../src/gateway/test-openai-responses-model.js";
 import { listDirectoryTreeStrict } from "../../src/infra/directory-walk.js";
 import { writeGatewayRestartIntentSync } from "../../src/infra/restart-intent.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../src/state/max-state-db.paths.js";
 import {
   connectRestartClient,
   restartModelConfig,
 } from "../../test/gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { BASE_GATEWAY_BENCH_CONFIG } from "../lib/gateway-bench-runtime.js";
 import { cleanupDrainFixtureContainers } from "./sandbox-template-drain-cleanup.js";
 
@@ -121,7 +121,7 @@ await once(provider, "listening");
 const address = provider.address();
 assert(address && typeof address === "object");
 const model = buildMockOpenAiResponsesProvider(`http://127.0.0.1:${address.port}/v1`);
-const instance = await createAurotroneTestInstance({
+const instance = await createMaxTestInstance({
   name: "sandbox-drain",
   cwd: path.resolve(values.candidate),
   entrypoint: [
@@ -138,15 +138,15 @@ const instance = await createAurotroneTestInstance({
   gracefulShutdownTimeoutMs: 95000,
   env: {
     PATH: `${bin}${path.delimiter}${process.env.PATH}`,
-    AUROTRONE_SKIP_PROVIDERS: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_SKIP_PROVIDERS: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
     VITEST: undefined,
     NODE_ENV: undefined,
     OPENAI_API_KEY: undefined,
     OPENAI_BASE_URL: undefined,
     OPENAI_API_BASE: undefined,
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_PATH_BOOTSTRAPPED: "1",
+    MAX_NO_RESPAWN: "1",
+    MAX_PATH_BOOTSTRAPPED: "1",
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
   },
@@ -180,7 +180,7 @@ if (values["state-fixture"]) {
   const seed = path.resolve(values["state-fixture"]);
   stateShape = JSON.parse(await fs.readFile(path.join(seed, "team-shape-summary.json"), "utf8"));
   assert(
-    stateShape?.format === "aurotrone-team-shape-v1",
+    stateShape?.format === "max-team-shape-v1",
     "Only generated synthetic state fixtures are supported",
   );
   for (const directory of ["agents", "state", "client"]) {
@@ -261,7 +261,7 @@ const save = async () => {
 };
 
 function templates() {
-  const database = new DatabaseSync(resolveAurotroneStateSqlitePath(instance.env), {
+  const database = new DatabaseSync(resolveMaxStateSqlitePath(instance.env), {
     readOnly: true,
   });
   try {
@@ -477,7 +477,7 @@ try {
     await instance.cleanup();
   } finally {
     try {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } finally {
       provider.closeAllConnections();
       await new Promise<void>((resolve) => {

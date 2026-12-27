@@ -9,7 +9,7 @@ import type {
   OverlayOptions,
   TUI,
 } from "@earendil-works/pi-tui";
-import type { ImageContent, Model, TextContent } from "aurotrone/plugin-sdk/llm";
+import type { ImageContent, Model, TextContent } from "max/plugin-sdk/llm";
 import type { Static, TSchema } from "typebox";
 import type { Theme } from "../../modes/interactive/theme/theme.js";
 import type {

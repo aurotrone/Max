@@ -1,8 +1,8 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   matchIMessageAcpConversation,
   normalizeIMessageAcpConversationId,

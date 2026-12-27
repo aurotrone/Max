@@ -17,14 +17,14 @@ it.each(["native", "custom"] as const)(
   "models.list excludes retired authored native models and preserves %s inventory",
   async (endpoint) => {
     resetGatewayTestState();
-    const home = await setupGatewayTempHome({ prefix: "aurotrone-auto-list-proof-" });
+    const home = await setupGatewayTempHome({ prefix: "max-auto-list-proof-" });
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     await runQaGatewayFixture(
       async () => {
-        setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
-        deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
+        setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+        deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
         const token = randomUUID();
-        setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
+        setTestEnvValue("MAX_GATEWAY_TOKEN", token);
         const baseUrl = endpoint === "native" ? "https://api.x.ai/v1" : "https://custom.invalid/v1";
         const personal = {
           api: "openai-responses",

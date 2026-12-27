@@ -1,4 +1,4 @@
-import type { ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelProgressDraftLine } from "max/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import { buildSlackProgressCardBlocks } from "./progress-blocks.js";
 import { itemLine, progressLine, toolLine } from "./progress-blocks.test-helpers.js";
@@ -25,7 +25,7 @@ const linkBlock = expect.objectContaining({
   elements: [
     expect.objectContaining({
       type: "button",
-      action_id: "aurotrone:session_link",
+      action_id: "max:session_link",
       url: link.url,
       text: { type: "plain_text", text: link.text },
     }),

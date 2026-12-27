@@ -14,7 +14,7 @@ import type { LocalWorkspaceOwner } from "../../src/gateway/worker-environments/
 const { values } = parseArgs({ options: { root: { type: "string" } } });
 assert(values.root, "--root must name task-owned fixture storage");
 const fixture = await fs.mkdtemp(path.join(await fs.realpath(values.root), "worktree-refusal-"));
-process.env.AUROTRONE_STATE_DIR = path.join(fixture, "state");
+process.env.MAX_STATE_DIR = path.join(fixture, "state");
 process.env.GIT_CONFIG_GLOBAL = devNull;
 process.env.GIT_CONFIG_SYSTEM = devNull;
 const source = (relative: string) => pathToFileURL(path.resolve("src", relative)).href;
@@ -45,7 +45,7 @@ const artifactBytes = 96 * 1024 * 1024;
 const git = (cwd: string, ...args: string[]) => requireGit(cwd, args);
 const repo = path.join(fixture, "repo");
 const checkout = path.join(fixture, "checkout");
-const gitOperations = channel("aurotrone.git.operation");
+const gitOperations = channel("max.git.operation");
 
 try {
   setRuntimeConfigSnapshot({ worktreeAcceleration: false });
@@ -66,7 +66,7 @@ try {
   }
   await git(repo, "add", ".");
   await git(repo, "commit", "--quiet", "-m", "Synthetic baseline");
-  await git(repo, "worktree", "add", "--quiet", "-b", "aurotrone/fixture", checkout);
+  await git(repo, "worktree", "add", "--quiet", "-b", "max/fixture", checkout);
 
   const owner: LocalWorkspaceOwner = {
     agentId: "main",
@@ -80,7 +80,7 @@ try {
       repoFingerprint: (await managedWorktrees.resolveRepositoryIdentity(checkout)).fingerprint,
       repoRoot: repo,
       path: checkout,
-      branch: "aurotrone/fixture",
+      branch: "max/fixture",
       baseRef: "main",
       ownerKind: "session",
       ownerId: "agent:main:dashboard:removal-benchmark",

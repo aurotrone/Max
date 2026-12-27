@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { flush } from "solid-js";
 import { onTestFinished, vi } from "vitest";
 import { registerListener } from "../../../../src/shared/listeners.ts";
@@ -50,13 +50,13 @@ export function createChatPageNavigationContext() {
   return { chatAttachmentHandoff, context, navigate, replace, setAgent, patch };
 }
 
-export function setNavigationContext(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
+export function setNavigationContext(page: HTMLElementTagNameMap["max-chat-page"]) {
   const navigation = createChatPageNavigationContext();
   (page as unknown as { context: ApplicationContext }).context = navigation.context;
   return navigation;
 }
 
-export function setViewerPresenceContext(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
+export function setViewerPresenceContext(page: HTMLElementTagNameMap["max-chat-page"]) {
   const navigation = setNavigationContext(page);
   const request = vi.fn<GatewayBrowserClient["request"]>().mockResolvedValue({ sessionKeys: [] });
   const client = { request } as unknown as GatewayBrowserClient;
@@ -132,7 +132,7 @@ export function stubMatchMedia(matches: boolean) {
 }
 
 export async function settleChatPage(
-  page: HTMLElementTagNameMap["aurotrone-chat-page"],
+  page: HTMLElementTagNameMap["max-chat-page"],
 ): Promise<void> {
   await page.updateComplete;
   flush();
@@ -141,7 +141,7 @@ export async function settleChatPage(
 }
 
 export async function showSession(
-  page: HTMLElementTagNameMap["aurotrone-chat-page"],
+  page: HTMLElementTagNameMap["max-chat-page"],
   sessionKey: string,
 ): Promise<void> {
   page.data = { sessionKey };

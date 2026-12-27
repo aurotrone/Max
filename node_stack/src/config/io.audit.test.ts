@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, assert, beforeAll, expect, it, vi } from "vitest";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -53,13 +53,13 @@ const historicalRecord = {
   ts: "2026-05-02T00:03:48.471Z",
   suspicious: [],
   argv: [
-    ..."/usr/bin/node /usr/local/bin/aurotrone.mjs config set channels.slack.botToken".split(" "),
+    ..."/usr/bin/node /usr/local/bin/max.mjs config set channels.slack.botToken".split(" "),
     "xoxb-real-bot-token-1234567890abcdef0123456789abcdef",
   ],
   execArgv: ["--disable-warning=ExperimentalWarning"],
 };
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-audit-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-config-audit-" });
 
 beforeAll(() => suiteRootTracker.setup());
 
@@ -69,7 +69,7 @@ it("sanitizes external records without adding write-process fields", () => {
     source: "config-io",
     event: "config.external",
     detectedBy: "watch",
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     previousHash: "previous",
     nextHash: null,
     valid: false,
@@ -84,21 +84,21 @@ it("sanitizes external records without adding write-process fields", () => {
 afterAll(() => suiteRootTracker.cleanup());
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
 it('ignores literal "undefined" home env values when choosing the audit log path', async () => {
   const home = await suiteRootTracker.make("home");
-  const env = { HOME: "undefined", USERPROFILE: "null", AUROTRONE_HOME: "undefined" };
+  const env = { HOME: "undefined", USERPROFILE: "null", MAX_HOME: "undefined" };
   const auditPath = resolveLegacyConfigAuditLogPath(env, () => home);
-  expect(auditPath).toBe(path.join(home, ".aurotrone", "logs", "config-audit.jsonl"));
+  expect(auditPath).toBe(path.join(home, ".max", "logs", "config-audit.jsonl"));
 });
 
 it("drains queued observations without main-thread SQL and reads the newest audit record", async () => {
   const home = await suiteRootTracker.make("recent");
   const first = finalizeConfigWriteAuditRecord({
-    base: createAuditRecordBase(path.join(home, ".aurotrone", "aurotrone.json")),
+    base: createAuditRecordBase(path.join(home, ".max", "max.json")),
     result: "rename",
     nextMetadata: { ...metadata, dev: "12", ino: "13" },
   });
@@ -128,9 +128,9 @@ it("redacts structured audit records before persistence", async () => {
   const home = await suiteRootTracker.make("append-redacted");
   const record = finalizeConfigWriteAuditRecord({
     base: {
-      ...createAuditRecordBase(path.join(home, ".aurotrone", "aurotrone.json")),
+      ...createAuditRecordBase(path.join(home, ".max", "max.json")),
       argv: [
-        "aurotrone",
+        "max",
         "config",
         "set",
         "--expect-current-json",
@@ -161,7 +161,7 @@ it("redacts structured audit records before persistence", async () => {
   const sanitized = sanitizeConfigAuditRecord(record);
   assert(sanitized.event === "config.write");
   expect(sanitized.argv).toEqual([
-    "aurotrone",
+    "max",
     "config",
     "set",
     "--expect-current-json",
@@ -178,32 +178,32 @@ it("redacts structured audit records before persistence", async () => {
 
 it("caps caller-supplied processInfo argv at 8 entries before redaction", () => {
   const longArgv = [
-    ..."node aurotrone --api-key secret --port 8080 --bind lan".split(" "),
+    ..."node max --api-key secret --port 8080 --bind lan".split(" "),
     "--leaks-here-token",
     "this-must-not-land-in-audit-1234567890",
   ];
-  const base = createAuditRecordBase("/tmp/aurotrone.json", longArgv);
+  const base = createAuditRecordBase("/tmp/max.json", longArgv);
   expect(base.argv).toHaveLength(8);
   expect(base.argv).not.toContain("this-must-not-land-in-audit-1234567890");
   expect(base.argv).not.toContain("--leaks-here-token");
 });
 
 it.each([
-  redactionCase("aurotrone --password", "-fake"),
-  redactionCase("aurotrone config set --json channels.slack.token", '"secret-value"'),
-  redactionCase("aurotrone config set --profile work channels.slack.token"),
-  redactionCase("aurotrone config --profile work set channels.slack.token"),
-  redactionCase("aurotrone --profile config config set channels.slack.token"),
-  redactionCase("aurotrone config -- set --section=channels channels.slack.token"),
-  redactionCase("aurotrone config --profile=work set -- channels.slack.token", "--dash-value"),
+  redactionCase("max --password", "-fake"),
+  redactionCase("max config set --json channels.slack.token", '"secret-value"'),
+  redactionCase("max config set --profile work channels.slack.token"),
+  redactionCase("max config --profile work set channels.slack.token"),
+  redactionCase("max --profile config config set channels.slack.token"),
+  redactionCase("max config -- set --section=channels channels.slack.token"),
+  redactionCase("max config --profile=work set -- channels.slack.token", "--dash-value"),
   redactionCase(
-    "aurotrone config set ui.theme dark --",
+    "max config set ui.theme dark --",
     '--batch-json={"value":"secret-value"}',
     "--batch-json=***",
   ),
-  redactionCase("aurotrone config set --batch-json", '[{"path":"token","value":"secret"}]'),
+  redactionCase("max config set --batch-json", '[{"path":"token","value":"secret"}]'),
 ])("redacts %j in persisted audit process info", (argv, expected) => {
-  expect(createAuditRecordBase("/tmp/aurotrone.json", [...argv]).argv).toEqual(expected);
+  expect(createAuditRecordBase("/tmp/max.json", [...argv]).argv).toEqual(expected);
 });
 
 it.each([
@@ -223,26 +223,26 @@ it.each([
       const redacted: string[] = [configPath, expected];
       args.splice(index, 0, ...options);
       redacted.splice(index, 0, ...options);
-      const record = createAuditRecordBase("/tmp/aurotrone.json", [
-        "aurotrone",
+      const record = createAuditRecordBase("/tmp/max.json", [
+        "max",
         "config",
         "set",
         ...args,
       ]);
-      expect(record.argv).toEqual(["aurotrone", "config", "set", ...redacted]);
+      expect(record.argv).toEqual(["max", "config", "set", ...redacted]);
     }
   }
 });
 
 it("redacts historical config audit entries while preserving file and directory modes", async () => {
   const home = await suiteRootTracker.make("scrub-historical");
-  const auditPath = path.join(home, ".aurotrone", "logs", "config-audit.jsonl");
+  const auditPath = path.join(home, ".max", "logs", "config-audit.jsonl");
   fs.mkdirSync(path.dirname(auditPath), { recursive: true, mode: 0o700 });
   fs.chmodSync(path.dirname(auditPath), 0o755);
   const unredactedRecord = historicalRecord;
   const alreadyRedactedRecord = {
     ...unredactedRecord,
-    argv: ["aurotrone", "config", "set", "ui.theme", "dark"],
+    argv: ["max", "config", "set", "ui.theme", "dark"],
   };
   fs.writeFileSync(
     auditPath,
@@ -273,16 +273,16 @@ it("returns zero counts and does not create the audit file when none exists", as
   const home = await suiteRootTracker.make("scrub-missing");
   const result = await scrubConfigAuditLog({ env: {}, homedir: () => home });
   expect(result).toEqual({ scanned: 0, rewritten: 0, skipped: 0, aborted: false });
-  const auditPath = path.join(home, ".aurotrone", "logs", "config-audit.jsonl");
+  const auditPath = path.join(home, ".max", "logs", "config-audit.jsonl");
   expect(fs.existsSync(auditPath)).toBe(false);
 });
 
 it("preserves concurrent appends after the scrub write and cleans up staged output", async () => {
   const home = await suiteRootTracker.make("scrub-race-after-temp-write");
-  const auditPath = path.join(home, ".aurotrone", "logs", "config-audit.jsonl");
+  const auditPath = path.join(home, ".max", "logs", "config-audit.jsonl");
   fs.mkdirSync(path.dirname(auditPath), { recursive: true, mode: 0o700 });
   const unredacted = historicalRecord;
-  const appended = { ...unredacted, argv: ["aurotrone", "config", "set", "theme", "dark"] };
+  const appended = { ...unredacted, argv: ["max", "config", "set", "theme", "dark"] };
   const original = `${JSON.stringify(unredacted)}\n`;
   const appendedLine = `${JSON.stringify(appended)}\n`;
   fs.writeFileSync(auditPath, original, { encoding: "utf-8", mode: 0o600 });

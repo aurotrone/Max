@@ -193,7 +193,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 const pending = {
   pluginId: "synthetic-retained-state",
   reason: "Retained migration inputs are still pending.",
-  command: "aurotrone doctor --fix",
+  command: "max doctor --fix",
   requiresStateMigration: true as const,
 };
 
@@ -203,23 +203,23 @@ beforeEach(async () => {
   const base = dirs.make("finalize-refusal-");
   vi.stubEnv("HOME", base);
   vi.stubEnv("USERPROFILE", base);
-  vi.stubEnv("AUROTRONE_HOME", undefined);
+  vi.stubEnv("MAX_HOME", undefined);
   mockSystemAccountHome();
   native.root = path.join(base, "package");
   native.realOwner = false;
   native.blockCode = undefined;
   await fs.mkdir(native.root);
   await prepareFinalizationPackage(native.root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, ".aurotrone"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, ".aurotrone", "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, ".max"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, ".max", "max.json"));
   vi.spyOn(recovery, "verifyUpdateFailureRecovery").mockImplementation(
     async ({ result }) => result,
   );
   for (const key of [
-    "AUROTRONE_UPDATE_RUN_ID",
-    "AUROTRONE_UPDATE_RUN_HANDOFF",
-    "AUROTRONE_UPDATE_POST_CORE",
-    "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
+    "MAX_UPDATE_RUN_ID",
+    "MAX_UPDATE_RUN_HANDOFF",
+    "MAX_UPDATE_POST_CORE",
+    "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
   ]) {
     vi.stubEnv(key, undefined);
   }
@@ -244,13 +244,13 @@ it("keeps repair pending with a real state owner and unavailable systemd inspect
   native.realOwner = true;
   const createdAt = "2026-10-19T12:00:00.000Z";
   const owner = acquireGatewayStateOwner({
-    databasePath: path.join(process.env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
+    databasePath: path.join(process.env.MAX_STATE_DIR!, "state", "max.sqlite"),
     payload: {
       pid: process.pid,
       processNamespace: readGatewayLockProcessNamespace(),
       role: "gateway",
       createdAt,
-      configPath: process.env.AUROTRONE_CONFIG_PATH!,
+      configPath: process.env.MAX_CONFIG_PATH!,
       port: 19483,
       startTime: getFileLockProcessStartTime(process.pid) ?? undefined,
     },
@@ -266,8 +266,8 @@ it("keeps repair pending with a real state owner and unavailable systemd inspect
     expect(output).toContain(`pid ${process.pid}`);
     expect(output).toContain(createdAt);
     expect(output).toContain("Stalled check: systemctl --user show.");
-    expect(output).toContain("aurotrone gateway stop");
-    expect(output).toContain("aurotrone update repair");
+    expect(output).toContain("max gateway stop");
+    expect(output).toContain("max update repair");
     expect(output).not.toContain("manually");
     expect(readDeferredPluginMigrations()).toEqual([pending]);
     expect(freshDoctor.runUpdateFinalizationDoctorInFreshProcess).not.toHaveBeenCalled();
@@ -280,9 +280,9 @@ it("keeps repair pending with a real state owner and unavailable systemd inspect
 it.each([true, false])(
   "restores a stopped service and reports pending repair (json=%s)",
   async (json) => {
-    vi.stubEnv("AUROTRONE_PROFILE", "repair-test");
+    vi.stubEnv("MAX_PROFILE", "repair-test");
     const nextAction =
-      "Stop the Gateway through its service owner (`aurotrone --profile repair-test gateway stop --force` for the managed service), stop other Aurotrone processes using this state, then rerun `aurotrone --profile repair-test update repair`.";
+      "Stop the Gateway through its service owner (`max --profile repair-test gateway stop --force` for the managed service), stop other Max processes using this state, then rerun `max --profile repair-test update repair`.";
     const old = createUpdateRun({ trigger: "cli" });
     const history = finishUpdateRun(old.runId, { status: "failed", reason: "abandoned" });
     await expect(updateRepairCommand({ ...repairOptions, json })).rejects.toEqual(new ExitError(2));
@@ -364,7 +364,7 @@ it("reports retained update custody beside deferred Doctor maintenance", async (
 function inheritUpdateRun() {
   const run = createUpdateRun({ trigger: "cli" });
   adoptUpdateRun(run.runId);
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
+  vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
   return run;
 }
 
@@ -385,7 +385,7 @@ it.each(["coordinator-contention", "admission-unavailable"] as const)(
       expect.objectContaining({
         status: "warning",
         coreUpdate: "pending",
-        nextAction: expect.stringContaining("aurotrone update repair"),
+        nextAction: expect.stringContaining("max update repair"),
         postUpdate: { doctor: { status: "warning", warnings: expect.any(Array) } },
       }),
     );

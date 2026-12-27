@@ -1,6 +1,6 @@
 import { resolveChannelAccount } from "../channels/account-resolution.js";
 import { getLoadedChannelPluginEntryById } from "../channels/plugins/registry-loaded.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ChannelKind } from "./config-reload-plan.js";
 import type { GatewayReloadHandlerParams } from "./server-reload-contracts.js";
@@ -14,7 +14,7 @@ export async function restartGatewayChannels(options: {
     | "getPluginRegistry"
     | "releaseChannelRouteHandoffs"
   >;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   channelsToRestart: Set<ChannelKind>;
   restartChannelAccounts: ReadonlyMap<ChannelKind, Set<string>>;
   activePluginChannelsAfterReload: ReadonlySet<ChannelKind> | null;
@@ -82,7 +82,7 @@ export async function restartGatewayChannels(options: {
   }
   if (shouldSkipChannelRestart) {
     params.logChannels.info(
-      "skipping channel reload (AUROTRONE_SKIP_CHANNELS=1 or AUROTRONE_SKIP_PROVIDERS=1)",
+      "skipping channel reload (MAX_SKIP_CHANNELS=1 or MAX_SKIP_PROVIDERS=1)",
     );
     return;
   }

@@ -36,7 +36,7 @@ suite.define(() => {
         .getByRole("alert")
         .filter({ hasText: "Synthetic installed inventory unavailable" })
         .waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const file = `${suite.artifactDir}/failed-installed-status.png`;
         await page.screenshot({ path: file });
         console.log(`Skills inventory failure capture: ${file}`);

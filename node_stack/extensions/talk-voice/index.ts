@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { SpeechVoiceOption } from "aurotrone/plugin-sdk/speech";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { SpeechVoiceOption } from "max/plugin-sdk/speech";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveActiveTalkProviderConfig } from "aurotrone/plugin-sdk/talk-config-runtime";
-import { definePluginEntry, type AurotronePluginApi } from "./api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveActiveTalkProviderConfig } from "max/plugin-sdk/talk-config-runtime";
+import { definePluginEntry, type MaxPluginApi } from "./api.js";
 
 function mask(s: string): string {
   const trimmed = s.trim();
@@ -55,7 +55,7 @@ export default definePluginEntry({
   id: "talk-voice",
   name: "Talk Voice",
   description: "Select the active Talk voice and manage Talk voice configuration",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const loadTool = createLazyRuntimeModule(() => import("./tool.js"));
     api.registerTool(
       (ctx) => {
@@ -87,7 +87,7 @@ export default definePluginEntry({
         const tokens = args.split(/\s+/).filter(Boolean);
         const action = normalizeLowercaseStringOrEmpty(tokens[0] ?? "status");
 
-        const cfg = api.runtime.config.current() as AurotroneConfig;
+        const cfg = api.runtime.config.current() as MaxConfig;
         const active = resolveActiveTalkProviderConfig(cfg.talk);
         if (!active) {
           return {

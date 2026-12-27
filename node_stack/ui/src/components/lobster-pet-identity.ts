@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { fnv1aUtf16 } from "../../../src/shared/fnv1a.js";
 import type {
   LobsterPetAccessory,

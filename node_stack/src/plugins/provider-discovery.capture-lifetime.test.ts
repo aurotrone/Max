@@ -171,7 +171,7 @@ it("resolves host SDK imports in a packaged discovery hook after leaving its inv
       compilerOptions: {
         paths: Object.fromEntries(
           Object.entries(config.compilerOptions.paths)
-            .filter(([name]) => !name.startsWith("aurotrone/"))
+            .filter(([name]) => !name.startsWith("max/"))
             .map(([name, targets]) => [name, targets.map((target) => path.resolve(target))]),
         ),
       },
@@ -189,7 +189,7 @@ it("resolves host SDK imports in a packaged discovery hook after leaving its inv
       cwd: root,
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
+        MAX_STATE_DIR: path.join(root, "state"),
         TSX_TSCONFIG_PATH: tsconfig,
       },
     },

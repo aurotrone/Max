@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { clampTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { clampTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 
 const requestBudget = new AsyncLocalStorage<{ pause: () => () => void }>();
 

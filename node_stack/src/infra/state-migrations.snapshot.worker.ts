@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import { endianness } from "node:os";
 import path from "node:path";
 import { text } from "node:stream/consumers";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { openLocalFileSafely } from "@aurotrone/fs-safe/root";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { openLocalFileSafely } from "@max/fs-safe/root";
 import { formatErrorMessage } from "./errors.js";
 import {
   readUint32,
@@ -361,6 +361,6 @@ async function runSnapshotWorker(): Promise<void> {
   }
 }
 
-if (process.argv[2] === "--aurotrone-state-snapshot") {
+if (process.argv[2] === "--max-state-snapshot") {
   void runSnapshotWorker();
 }

@@ -12,14 +12,14 @@ When debugging real providers/models (requires real creds):
 
 - Live suite (models + gateway tool/image checks): `pnpm test:live`
 - Target one live file quietly: `pnpm test:live -- src/agents/models.profiles.live.test.ts`
-- Progress-card refresh: `AUROTRONE_LIVE_TEST=1 pnpm test:live -- src/gateway/gateway-progress-refresh.live.test.ts`
+- Progress-card refresh: `MAX_LIVE_TEST=1 pnpm test:live -- src/gateway/gateway-progress-refresh.live.test.ts`
   - Requires `OPENAI_API_KEY` and uses `openai/gpt-5.6-luna` with isolated Gateway state.
   - Completes an earlier turn, then refreshes during a second turn while a command remains held. The original parent must update the card and retain its final reply. A later idle refresh must update the card without adding chat messages or resuming pending work.
 - Live subagent handoff stress:
-  `AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_SUBAGENT_STRESS=1 pnpm test:live -- src/agents/subagents/announce/subagent-yield-resume.live.test.ts`
+  `MAX_LIVE_TEST=1 MAX_LIVE_SUBAGENT_STRESS=1 pnpm test:live -- src/agents/subagents/announce/subagent-yield-resume.live.test.ts`
   - Requires `OPENAI_API_KEY` and defaults to `openai/gpt-5.6-luna`; select another
-    OpenAI model with `AUROTRONE_LIVE_SUBAGENT_E2E_MODEL`.
-  - Pins the Aurotrone agent harness and uses isolated Gateway state, synthetic
+    OpenAI model with `MAX_LIVE_SUBAGENT_E2E_MODEL`.
+  - Pins the Max agent harness and uses isolated Gateway state, synthetic
     files, and externally held HTTP responses. It checks concurrent hidden-result
     fanout, status-only interrogation of a waiting child tree, operator resume
     with preserved task identity and replay without duplicate work, child timeout, a live HTTP
@@ -29,23 +29,23 @@ When debugging real providers/models (requires real creds):
     that a completed agent turn does not imply a successful retrieval.
   - Each case incrementally preserves bounded runtime facts, plus final assistant replies, in
     `.artifacts/qa-e2e/subagent-challenges-*/evidence.json`, including failed runs.
-    Set `AUROTRONE_LIVE_SUBAGENT_EVIDENCE_DIR` to change the output directory.
+    Set `MAX_LIVE_SUBAGENT_EVIDENCE_DIR` to change the output directory.
     This live lane does not simulate cold process loss; restart and lost-acceptance
     ownership are covered by `subagent-orphan-recovery.restart-integration.test.ts`.
   - Defaults to two batches of three children. Set
-    `AUROTRONE_LIVE_SUBAGENT_STRESS_BATCHES` (1–5) and
-    `AUROTRONE_LIVE_SUBAGENT_STRESS_CHILDREN` (1–6) to change the bounded workload.
-- Live Gateway concurrency: dispatch `Aurotrone Performance` on `main` with
+    `MAX_LIVE_SUBAGENT_STRESS_BATCHES` (1–5) and
+    `MAX_LIVE_SUBAGENT_STRESS_CHILDREN` (1–6) to change the bounded workload.
+- Live Gateway concurrency: dispatch `Max Performance` on `main` with
   `mode=gateway-concurrency` and `live_openai_candidate=true`. It runs 96 real
   turns across 32 agents with 1,000 seeded sessions, concurrent session activity,
   and load-phase CPU profiles. Ordinary indexing and
   recaps remain enabled. Results stay in Actions artifacts. See
   [Gateway concurrency benchmark](../../ci/scheduled-workflows.md#gateway-concurrency-benchmark).
-- Runtime performance reports: dispatch `Aurotrone Performance` with
+- Runtime performance reports: dispatch `Max Performance` with
   `live_openai_candidate=true` for a real agent turn using the workflow-selected OpenAI model or
   `deep_profile=true` for QA Lab CPU/heap/trace artifacts. Daily scheduled runs
   publish mock-provider, deep-profile, and live-provider lane reports to
-  `aurotrone/aurogrit-reports` from a separate artifact-consuming publisher job;
+  `max/aurogrit-reports` from a separate artifact-consuming publisher job;
   missing or invalid publisher authentication fails scheduled and
   `profile=release` runs. Manual non-release dispatches keep the GitHub artifacts
   and treat report publication as advisory. The mock-provider report also
@@ -54,16 +54,16 @@ When debugging real providers/models (requires real creds):
 - Docker live model sweep: `pnpm test:docker:live-models`
   - Each selected model runs a text turn plus a small file-read-style check.
     Models whose metadata advertises `image` input also run a tiny image turn.
-    Disable the extra checks with `AUROTRONE_LIVE_MODEL_FILE_PROBE=0` or
-    `AUROTRONE_LIVE_MODEL_IMAGE_PROBE=0` when isolating provider failures.
-  - CI coverage: daily `Aurotrone Scheduled Live And E2E Checks` and manual
-    `Aurotrone Release Checks` both call the reusable live/E2E workflow with
+    Disable the extra checks with `MAX_LIVE_MODEL_FILE_PROBE=0` or
+    `MAX_LIVE_MODEL_IMAGE_PROBE=0` when isolating provider failures.
+  - CI coverage: daily `Max Scheduled Live And E2E Checks` and manual
+    `Max Release Checks` both call the reusable live/E2E workflow with
     `include_live_suites: true`, which includes Docker live model matrix jobs
     sharded by provider.
-  - For focused CI reruns, dispatch `Aurotrone Live And E2E Checks (Reusable)`
+  - For focused CI reruns, dispatch `Max Live And E2E Checks (Reusable)`
     with `include_live_suites: true` and `live_models_only: true`.
   - Add new high-signal provider secrets to `scripts/ci-hydrate-live-auth.sh`
-    plus `.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml` and its
+    plus `.github/workflows/max-live-and-e2e-checks-reusable.yml` and its
     scheduled/release callers.
 - Native Codex bound-chat smoke: `pnpm test:docker:live-codex-bind`
   - Runs a Docker live lane against the Codex app-server path, binds a
@@ -74,32 +74,32 @@ When debugging real providers/models (requires real creds):
   - Runs gateway agent turns through the plugin-owned Codex app-server
     harness, verifies `/codex status` and `/codex models`, and by default
     exercises image, cron MCP, sub-agent, and Guardian checks. Disable the
-    sub-agent check with `AUROTRONE_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=0` when
+    sub-agent check with `MAX_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=0` when
     isolating other failures. For a focused sub-agent check, disable the
     other checks:
-    `AUROTRONE_LIVE_CODEX_HARNESS_IMAGE_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_MCP_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=1 pnpm test:docker:live-codex-harness`.
+    `MAX_LIVE_CODEX_HARNESS_IMAGE_PROBE=0 MAX_LIVE_CODEX_HARNESS_MCP_PROBE=0 MAX_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0 MAX_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=1 pnpm test:docker:live-codex-harness`.
     This exits after the sub-agent check unless
-    `AUROTRONE_LIVE_CODEX_HARNESS_SUBAGENT_ONLY=0` is set.
+    `MAX_LIVE_CODEX_HARNESS_SUBAGENT_ONLY=0` is set.
 - Two-turn failed-command recall: both lanes run a harmless invalid `head -n` in a disposable
   session, then ask the agent which command failed. A pass needs a recorded
   `sessions_history` call with `view="exec"` and `failuresOnly=true`, its matching
   tool result, and an answer with the command, exit code, and history message ID.
   - **Codex:** on a prepared Gateway build of the checkout with Codex app-server and
     authorized live authentication, run
-    `AUROTRONE_LIVE_CODEX_HARNESS_EXEC_HISTORY=1 pnpm test:live:codex-harness -t "recalls a failed command through compact session history"`.
+    `MAX_LIVE_CODEX_HARNESS_EXEC_HISTORY=1 pnpm test:live:codex-harness -t "recalls a failed command through compact session history"`.
   - **Local model:** use a direct loopback connection to a small tool-capable model
     already loaded in Ollama (port 11434) or
-    LM Studio (loopback port 1234). Set `AUROTRONE_LIVE_EXEC_HISTORY_LOCAL_MODEL` to
+    LM Studio (loopback port 1234). Set `MAX_LIVE_EXEC_HISTORY_LOCAL_MODEL` to
     `ollama/<loaded-model-id>` or `lmstudio/<loaded-instance-id>`, then run
-    `AUROTRONE_LIVE_TEST=0 pnpm test:live:gateway-profiles -t "local model exec history"`
-    with `LIVE` and `AUROTRONE_LIVE_GATEWAY` unset. The model selection enables just this
+    `MAX_LIVE_TEST=0 pnpm test:live:gateway-profiles -t "local model exec history"`
+    with `LIVE` and `MAX_LIVE_GATEWAY` unset. The model selection enables just this
     probe; it needs no saved provider credentials, model download, or hosted fallback.
 - Codex on-demand install smoke: `pnpm test:docker:codex-on-demand`
-  - Installs the packaged Aurotrone tarball in Docker, runs OpenAI API-key
+  - Installs the packaged Max tarball in Docker, runs OpenAI API-key
     onboarding, and verifies the Codex plugin plus `@openai/codex` dependency
     were downloaded into the managed npm project root on demand.
 - Codex npm-plugin live package smoke: `pnpm test:docker:live-codex-npm-plugin`
-  - Installs the candidate Aurotrone package and exact Codex plugin into Docker,
+  - Installs the candidate Max package and exact Codex plugin into Docker,
     then uses a real OpenAI key for CLI preflight and same-session turns.
   - Its zero-retry medium-thinking follow-through turn must send progress, keep
     working through randomized workspace reads and an exact artifact write,
@@ -109,24 +109,24 @@ When debugging real providers/models (requires real creds):
     through `npm-pack:`, verifies the dependency under the managed npm
     project root, then asks a live OpenAI model to call the plugin tool and
     return the hidden slug.
-- Aurotrone rescue command smoke: `pnpm test:live:system-agent-rescue-channel`
+- Max rescue command smoke: `pnpm test:live:system-agent-rescue-channel`
   - Opt-in belt-and-suspenders check for the message-channel rescue command
-    surface. Exercises `/aurotrone status`, queues a persistent model
-    change, replies `/aurotrone yes`, and verifies the audit/config write
+    surface. Exercises `/max status`, queues a persistent model
+    change, replies `/max yes`, and verifies the audit/config write
     path.
-- Aurotrone first-run Docker smoke: `pnpm test:docker:system-agent-first-run`
-  - Starts from an empty Aurotrone state dir and first proves the packaged
-    `aurotrone setup` CLI refuses to run without inference. It then
+- Max first-run Docker smoke: `pnpm test:docker:system-agent-first-run`
+  - Starts from an empty Max state dir and first proves the packaged
+    `max setup` CLI refuses to run without inference. It then
     tests and activates fake Claude through the packaged activation module.
     Only afterward does a fuzzy packaged CLI request reach the planner and
     resolve to typed setup, followed by one-shot model, agent, Discord config,
     and SecretRef operations. It validates config and audit entries. This is
     supporting gate/operation evidence, not an interactive onboarding or
-    Aurotrone agent/tool/approval proof. The same lane is exposed in QA Lab by
-    `pnpm aurotrone qa suite --scenario system-agent-ring-zero-setup`.
+    Max agent/tool/approval proof. The same lane is exposed in QA Lab by
+    `pnpm max qa suite --scenario system-agent-ring-zero-setup`.
 - Moonshot/Kimi cost smoke: with `MOONSHOT_API_KEY` set, run
-  `aurotrone models list --provider moonshot --json`, then run an isolated
-  `aurotrone agent --local --session-id live-kimi-cost --message 'Reply exactly: KIMI_LIVE_OK' --thinking off --json`
+  `max models list --provider moonshot --json`, then run an isolated
+  `max agent --local --session-id live-kimi-cost --message 'Reply exactly: KIMI_LIVE_OK' --thinking off --json`
   against `moonshot/kimi-k2.6`. Verify the JSON reports Moonshot/K2.6 and the
   assistant transcript stores normalized `usage.cost`.
 

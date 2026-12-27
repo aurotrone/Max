@@ -3,7 +3,7 @@ import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { resolveDefaultSessionStorePath } from "../../../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { runAurotroneAgentWorkerWrite } from "../../../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWorkerWrite } from "../../../state/max-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -14,7 +14,7 @@ import type { PromptSubmissionCall } from "./attempt-prompt-phase.test-support.j
 const { createFixture, mocks } = await vi.hoisted(
   async () => await import("./attempt-prompt-phase.test-support.js"),
 );
-const tempStateDirs = useSessionStoreTempDirs(afterAll, "aurotrone-prompt-projection-admission-");
+const tempStateDirs = useSessionStoreTempDirs(afterAll, "max-prompt-projection-admission-");
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -23,7 +23,7 @@ it.each([false, true])(
   async (abort) => {
     vi.clearAllMocks();
     mocks.applyPromptToolsAllow.mockReset();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempStateDirs.make());
+    vi.stubEnv("MAX_STATE_DIR", tempStateDirs.make());
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:projection-admission",
@@ -43,7 +43,7 @@ it.each([false, true])(
     input.prepared.sessionRuntime.toolResultPromptProjectionState = projection;
     const gate = createEnteredGate();
     const requested = createDeferredCore();
-    const worker = runAurotroneAgentWorkerWrite({ agentId: scope.agentId }, gate.wait);
+    const worker = runMaxAgentWorkerWrite({ agentId: scope.agentId }, gate.wait);
     await gate.entered;
     let dispatched = false;
     mocks.submitPrompt.mockImplementation(async (submission: PromptSubmissionCall) => {
@@ -64,7 +64,7 @@ it.each([false, true])(
       gate.release();
       await Promise.all([worker, phase]);
       expect(dispatched).toBe(!abort);
-      expect(markers()).toMatchObject(abort ? [] : [{ customType: "aurotrone.cache-ttl" }]);
+      expect(markers()).toMatchObject(abort ? [] : [{ customType: "max.cache-ttl" }]);
       if (abort) {
         expect(mocks.handlePromptError).toHaveBeenCalledWith(
           expect.objectContaining({ error: reason }),

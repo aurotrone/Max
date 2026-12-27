@@ -1,6 +1,6 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createAurotroneCodingToolsAsync } from "../../agents/agent-tools.async.js";
+import { createMaxCodingToolsAsync } from "../../agents/agent-tools.async.js";
 import { makeBootstrapWarn, resolveBootstrapContextForRun } from "../../agents/bootstrap-files.js";
 import { resolveAgentRuntimePrompt } from "../../agents/runtime-prompt.js";
 import { ensureSandboxWorkspaceForSession } from "../../agents/sandbox/context.js";
@@ -15,9 +15,9 @@ import type { SkillSnapshot } from "../../skills/types.js";
 import { resolveCommandsSystemPromptBundle } from "./commands-system-prompt.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
-const { createAurotroneCodingToolsAsyncMock, logWarnMock, makeBootstrapWarnMock } = vi.hoisted(
+const { createMaxCodingToolsAsyncMock, logWarnMock, makeBootstrapWarnMock } = vi.hoisted(
   () => ({
-    createAurotroneCodingToolsAsyncMock: vi.fn(() => []),
+    createMaxCodingToolsAsyncMock: vi.fn(() => []),
     logWarnMock: vi.fn(),
     makeBootstrapWarnMock: vi.fn((params: { warn?: (message: string) => void }) => params.warn),
   }),
@@ -78,7 +78,7 @@ vi.mock("../../agents/system-prompt.js", () => ({
 
 // mock-isolation: Inspect prompt composition with fixture tools without initializing tool integrations.
 vi.mock("../../agents/agent-tools.async.js", () => ({
-  createAurotroneCodingToolsAsync: createAurotroneCodingToolsAsyncMock,
+  createMaxCodingToolsAsync: createMaxCodingToolsAsyncMock,
 }));
 
 vi.mock("../../tts/tts-settings.js", async (importOriginal) => ({
@@ -140,7 +140,7 @@ function sessionMetadata(prefix: string, spawnedBy = `agent:${prefix}`) {
 describe("resolveCommandsSystemPromptBundle", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    createAurotroneCodingToolsAsyncMock.mockReturnValue([]);
+    createMaxCodingToolsAsyncMock.mockReturnValue([]);
     vi.mocked(ensureSandboxWorkspaceForSession).mockResolvedValue(null);
     vi.mocked(resolveReusableWorkspaceSkillSnapshot).mockReturnValue({
       snapshot: { prompt: "", skills: [], resolvedSkills: [] },
@@ -224,7 +224,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
       sessionKey: "agent:target:telegram:direct:target-session",
       sessionId: "target-session",
     });
-    expect(firstArg(vi.mocked(createAurotroneCodingToolsAsync))).toMatchObject({
+    expect(firstArg(vi.mocked(createMaxCodingToolsAsync))).toMatchObject({
       agentId: "target",
       sessionKey: "agent:target:telegram:direct:target-session",
       groupId: "target-group",
@@ -275,7 +275,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
   });
 
   it("uses materialized sandbox library skill paths", async () => {
-    const root = "/tmp/aurotrone-command-sandbox-skills";
+    const root = "/tmp/max-command-sandbox-skills";
     const workspaceDir = path.join(root, "workspace");
     const skillsWorkspaceDir = path.join(root, "state", "sandbox-skills");
     const skillDir = path.join(skillsWorkspaceDir, "skills", "gog");
@@ -285,8 +285,8 @@ describe("resolveCommandsSystemPromptBundle", () => {
       description: "Gog skill",
       filePath: hostSkillPath,
       baseDir: path.dirname(hostSkillPath),
-      source: "aurotrone-library",
-      sourceInfo: createSyntheticSourceInfo(hostSkillPath, { source: "aurotrone-library" }),
+      source: "max-library",
+      sourceInfo: createSyntheticSourceInfo(hostSkillPath, { source: "max-library" }),
       disableModelInvocation: false,
     };
     const hostSnapshot: SkillSnapshot = {
@@ -347,7 +347,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
       agentId: "target",
       workspaceDir,
     });
-    const sandboxSkillPath = "/workspace/.aurotrone/sandbox-skills/skills/gog/SKILL.md";
+    const sandboxSkillPath = "/workspace/.max/sandbox-skills/skills/gog/SKILL.md";
     expect(result.skillsPrompt).toContain(sandboxSkillPath);
     expect(result.skillsPrompt).not.toContain(hostSkillPath);
     expect(vi.mocked(resolveReusableWorkspaceSkillSnapshot)).toHaveBeenCalledOnce();
@@ -356,7 +356,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
   });
 
   it("uses config-backed prompt settings for the target agent", async () => {
-    createAurotroneCodingToolsAsyncMock.mockReturnValue([{ name: "sessions_spawn" }] as never);
+    createMaxCodingToolsAsyncMock.mockReturnValue([{ name: "sessions_spawn" }] as never);
     const params = makeParams();
     params.cfg = { agents: { defaults: { subagents: { delegationMode: "prefer" } } } };
 

@@ -1,21 +1,21 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { normalizeE164 } from "max/plugin-sdk/account-resolution";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/channel-config-helpers";
 import {
   collectOpenGroupPolicyRouteAllowlistWarnings,
   createAllowlistProviderGroupPolicyWarningCollector,
   createConditionalWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
-import { createChannelPluginBase } from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/channel-policy";
+import type { ChannelPlugin } from "max/plugin-sdk/core";
+import { createChannelPluginBase } from "max/plugin-sdk/core";
 import {
   createDelegatedSetupWizardProxy,
   setSetupChannelEnabled,
-} from "aurotrone/plugin-sdk/setup-runtime";
+} from "max/plugin-sdk/setup-runtime";
 import {
   hasAnyWhatsAppAuth,
   listWhatsAppAccountIds,

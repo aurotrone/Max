@@ -36,14 +36,14 @@ describe("matchesExecAllowlistPattern", () => {
 
   it("expands home-prefix patterns", () => {
     const matches = compileExecAllowlistPattern("~/bin/tool");
-    const openAuroHome = path.join(path.resolve("/srv/aurotrone-home"), "bin", "tool");
+    const openAuroHome = path.join(path.resolve("/srv/max-home"), "bin", "tool");
     const fallbackHome = path.join(path.resolve("/home/other"), "bin", "tool");
-    withEnv({ AUROTRONE_HOME: "/srv/aurotrone-home", HOME: "/home/other" }, () => {
+    withEnv({ MAX_HOME: "/srv/max-home", HOME: "/home/other" }, () => {
       expect(matchesExecAllowlistPattern("~/bin/tool", openAuroHome)).toBe(true);
       expect(matchesExecAllowlistPattern("~/bin/tool", fallbackHome)).toBe(false);
       expect(matches(openAuroHome)).toBe(true);
     });
-    withEnv({ AUROTRONE_HOME: "/home/other", HOME: "/home/other" }, () => {
+    withEnv({ MAX_HOME: "/home/other", HOME: "/home/other" }, () => {
       expect(matches(openAuroHome)).toBe(false);
       expect(matches(fallbackHome)).toBe(true);
     });

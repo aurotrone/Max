@@ -1,8 +1,8 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { resolveCommandAuthorizationAsync } from "max/plugin-sdk/command-auth-native";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import { createFeishuTestRoute } from "./bot.test-support.js";
 import { handleFeishuCommentEvent } from "./comment-handler.js";
 import { setFeishuRuntime } from "./runtime.js";
@@ -40,7 +40,7 @@ async function raceWithNextMacrotask<T>(promise: Promise<T>): Promise<T | "pendi
   ]);
 }
 
-function buildConfig(overrides: Partial<FeishuConfig> = {}): AurotroneConfig {
+function buildConfig(overrides: Partial<FeishuConfig> = {}): MaxConfig {
   return {
     channels: {
       feishu: {
@@ -50,7 +50,7 @@ function buildConfig(overrides: Partial<FeishuConfig> = {}): AurotroneConfig {
         ...overrides,
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 let currentRuntimeConfig = buildConfig();
@@ -360,7 +360,7 @@ describe("handleFeishuCommentEvent", () => {
         file_type: "docx",
         comment_id: "comment_1",
         content: [
-          "Aurotrone: You need approval to continue.",
+          "Max: You need approval to continue.",
           "Share this pairing code privately with the bot owner.",
           "",
           "Your Feishu user id: ou_sender",
@@ -371,7 +371,7 @@ describe("handleFeishuCommentEvent", () => {
           "",
           "For the bot owner: Review the request in Settings → Channels → DM access requests, or approve DM access with:",
           "```",
-          "aurotrone pairing approve feishu TESTCODE",
+          "max pairing approve feishu TESTCODE",
           "```",
         ].join("\n"),
         is_whole_comment: false,

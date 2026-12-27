@@ -13,13 +13,13 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.types.js";
-import * as stateRead from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
-import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import type { MaxDatabaseSchemaPreflight } from "../state/max-database-preflight.types.js";
+import * as stateRead from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
+import { executeMaxStateWorker } from "../state/max-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -98,7 +98,7 @@ function gatedCommand() {
 }
 
 function readReceipt(receiptId: string) {
-  return runAurotroneStateWriteTransaction(({ db }) =>
+  return runMaxStateWriteTransaction(({ db }) =>
     db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?").get(receiptId),
   );
 }
@@ -109,9 +109,9 @@ async function requestStoredRun(
   receiptId: string,
   scheduled = false,
 ) {
-  const context = captureAurotroneStateWorkerContext();
-  await executeAurotroneStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
-  const requested = await executeAurotroneStateWorker(context, {
+  const context = captureMaxStateWorkerContext();
+  await executeMaxStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
+  const requested = await executeMaxStateWorker(context, {
     type: "cron.requestRuns",
     input: {
       storeKey: storePath,
@@ -139,12 +139,12 @@ function deferAdmission(
   env: NodeJS.ProcessEnv = { ...process.env },
   isCurrent = () => true,
 ) {
-  const inspections = agentIds.map(() => createDeferred<AurotroneDatabaseSchemaPreflight>());
+  const inspections = agentIds.map(() => createDeferred<MaxDatabaseSchemaPreflight>());
   const refusals = admission.defer({
     env,
     reason: "synthetic cron startup admission",
     inspections: agentIds.map((agentId, index) => ({
-      target: { agentId, path: openAurotroneAgentDatabase({ agentId, env }).path },
+      target: { agentId, path: openMaxAgentDatabase({ agentId, env }).path },
       result: inspections[index]!.promise,
     })),
   });
@@ -185,7 +185,7 @@ it("finishes cron initialization while missed command jobs await their agents", 
     const runCommandJob = successfulCommand();
     const { cron, state } = service(storePath, { runCommandJob, onEvent: finished.onEvent });
     const receipts = () =>
-      runAurotroneStateWriteTransaction(({ db }) =>
+      runMaxStateWriteTransaction(({ db }) =>
         db
           .prepare(
             "SELECT job_id, receipt_id, status FROM cron_run_receipts WHERE store_key = ? ORDER BY job_id",
@@ -241,7 +241,7 @@ it.for(["manual", "scheduled"] as const)(
     await withAgentDatabaseStartupAdmission(async (admission) => {
       const env = {
         ...process.env,
-        AUROTRONE_STATE_DIR: path.join(path.dirname(storePath), "admission-state"),
+        MAX_STATE_DIR: path.join(path.dirname(storePath), "admission-state"),
       };
       const {
         refusals: refusal,
@@ -449,9 +449,9 @@ it.for(["complete", "cancel", "lost-result"] as const)(
       pending.push(first, other);
       await withinTest(Promise.all([targetEntered.promise, unrelatedEntered.promise]), signal);
       if (outcome === "lost-result") {
-        const execute = stateWorker.executeAurotroneStateWorker;
+        const execute = stateWorker.executeMaxStateWorker;
         const finalization = vi
-          .spyOn(stateWorker, "executeAurotroneStateWorker")
+          .spyOn(stateWorker, "executeMaxStateWorker")
           .mockImplementation((context, command) =>
             command.type === "cron.finalizeRuns"
               ? Promise.reject(new Error("synthetic terminal write failure"))
@@ -530,8 +530,8 @@ it("keeps owned running work out of recovery and queue database polling", async 
     loads.mockRestore();
     await runCronSchedulerMaintenance(state);
     await drainCronRunQueue(state);
-    const reads = vi.spyOn(stateRead, "executeExistingAurotroneStateRead");
-    const writes = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+    const reads = vi.spyOn(stateRead, "executeExistingMaxStateRead");
+    const writes = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
     try {
       await runCronSchedulerMaintenance(state);
       await drainCronRunQueue(state);
@@ -744,7 +744,7 @@ it("retires a stale markerless receipt at startup so the job can run again", asy
   const storePath = await storeJobs([job]);
   const receiptId = "cron:request:markerless-receipt";
   const context = await requestStoredRun(storePath, job, receiptId);
-  const active = await executeAurotroneStateWorker(context, {
+  const active = await executeMaxStateWorker(context, {
     type: "cron.drainQueue",
     input: {
       storeKey: storePath,
@@ -754,13 +754,13 @@ it("retires a stale markerless receipt at startup so the job can run again", asy
     },
   });
   expect(active.launches).toHaveLength(1);
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE cron_jobs SET state_json = json_remove(state_json, '$.runningAtMs', '$.runningReceiptId') WHERE store_key = ? AND job_id = ?",
     ).run(storePath, job.id);
   });
   const readOldReceipt = () =>
-    runAurotroneStateWriteTransaction(({ db }) =>
+    runMaxStateWriteTransaction(({ db }) =>
       db
         .prepare("SELECT receipt_id, status FROM cron_run_receipts WHERE receipt_id = ?")
         .get(receiptId),

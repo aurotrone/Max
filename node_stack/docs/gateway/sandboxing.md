@@ -1,12 +1,12 @@
 ---
-summary: "How Aurotrone sandboxing works: modes, scopes, workspace access, and images"
+summary: "How Max sandboxing works: modes, scopes, workspace access, and images"
 title: "Sandboxing"
 sidebarTitle: "Sandboxing"
 read_when: "You want a dedicated explanation of sandboxing or need to tune agents.defaults.sandbox."
 status: active
 ---
 
-Aurotrone can run tool execution inside a sandbox backend to limit the damage tools can cause. Sandboxing is off by default and controlled by `agents.defaults.sandbox` (global), `agents.entries.*.sandbox` (per-agent), or a required creator-role sandbox policy. The Gateway process always stays on the host; only tool execution moves into the sandbox when enabled.
+Max can run tool execution inside a sandbox backend to limit the damage tools can cause. Sandboxing is off by default and controlled by `agents.defaults.sandbox` (global), `agents.entries.*.sandbox` (per-agent), or a required creator-role sandbox policy. The Gateway process always stays on the host; only tool execution moves into the sandbox when enabled.
 
 <Note>
 This is not a perfect security boundary, but it materially limits filesystem and process access when the model does something dumb.
@@ -67,16 +67,16 @@ Tool allow/deny policies still apply before sandbox rules. If a tool is denied g
 
 Debugging:
 
-- `aurotrone sandbox list` shows sandbox containers, status, image match, age, idle time, and associated session/agent.
-- `aurotrone sandbox explain [--session <key>] [--agent <id>]` inspects effective sandbox mode, host workspace, runtime workdir, Docker mounts, tool policy, and fix-it config keys. Its `workspaceRoot` field remains the configured sandbox root; `effectiveHostWorkspaceRoot` shows where the active workspace actually lives.
-- `aurotrone sandbox recreate [--all | --session <key> | --agent <id>] [--browser] [--force]` removes containers/environments so they get recreated with current config on next use.
+- `max sandbox list` shows sandbox containers, status, image match, age, idle time, and associated session/agent.
+- `max sandbox explain [--session <key>] [--agent <id>]` inspects effective sandbox mode, host workspace, runtime workdir, Docker mounts, tool policy, and fix-it config keys. Its `workspaceRoot` field remains the configured sandbox root; `effectiveHostWorkspaceRoot` shows where the active workspace actually lives.
+- `max sandbox recreate [--all | --session <key> | --agent <id>] [--browser] [--force]` removes containers/environments so they get recreated with current config on next use.
 - See [Sandbox vs Tool Policy vs Elevated](/gateway/sandbox-vs-tool-policy-vs-elevated) for the "why is this blocked?" mental model.
 
 ## Multi-agent overrides
 
 Each agent can override sandbox + tools: `agents.entries.*.sandbox` and `agents.entries.*.tools` (plus `agents.entries.*.tools.sandbox.tools` for sandbox tool policy). See [Multi-Agent Sandbox & Tools](/tools/multi-agent-sandbox-tools) for precedence.
 
-Core Goal controls (`get_goal`, `create_goal`, and `update_goal`) are included in the default sandbox tool allowlist. They operate on the current session’s Aurotrone Goal; explicit denies and custom allowlists still apply.
+Core Goal controls (`get_goal`, `create_goal`, and `update_goal`) are included in the default sandbox tool allowlist. They operate on the current session’s Max Goal; explicit denies and custom allowlists still apply.
 
 ### Managed GitHub identity
 
@@ -85,12 +85,12 @@ Publication-eligible managed sessions can use `github_publish` under the default
 Sandboxed execution excludes the agent's managed GitHub identity by default.
 Set `agents.entries.<id>.tools.github.allowInSandbox: true` on that agent's
 managed identity to allow it inside the agent's own Docker or Podman sandbox.
-Aurotrone mounts the selected profile read-only at `/aurotrone/github`, sets
+Max mounts the selected profile read-only at `/max/github`, sets
 `GH_CONFIG_DIR` to that path, and provides the same managed token and Git author
 as host execution. The container needs `gh` installed for GitHub CLI commands.
 
 This opt-in exposes credentials to code running in the sandbox; read-only
-mounting prevents profile edits, not credential reads. `aurotrone security audit`
+mounting prevents profile edits, not credential reads. `max security audit`
 emits a warning for every opted-in agent. Effective `scope: "shared"` refuses
 identity injection and logs a warning naming the agent, because that container
 can serve other agents. Role-required sandboxes retain their per-creator
@@ -120,15 +120,15 @@ with the opt-in enabled. See [GitHub identity](/gateway/config-tools/github-iden
 - [Sandbox configuration](/gateway/config-agents/sandbox#agentsdefaultssandbox)
 - [Sandbox vs Tool Policy vs Elevated](/gateway/sandbox-vs-tool-policy-vs-elevated) -- debugging "why is this blocked?"
 - [Security](/gateway/security)
-- [`aurotrone sandbox`](/cli/sandbox) — manage sandbox runtimes and inspect the effective sandbox policy
+- [`max sandbox`](/cli/sandbox) — manage sandbox runtimes and inspect the effective sandbox policy
 - [Cloud Workers](/gateway/cloud-workers) — dispatching session work to throwaway cloud machines; its managed workspace is not an OS sandbox
 
 ### Inaccessible generated-skills mountpoint
 
 If sandbox preparation reports `Cannot prepare sandbox skills mountpoint`, check
 ownership and ACLs on the named host path and its parent directories. Older
-Docker or Podman containers may have left `.aurotrone/sandbox-skills` owned by
+Docker or Podman containers may have left `.max/sandbox-skills` owned by
 root. The gateway user needs directory search (execute) access through every
 parent and write access where the scaffold is created. Have the workspace owner
-or administrator correct those permissions, then retry. Aurotrone does not change
+or administrator correct those permissions, then retry. Max does not change
 ownership or bypass the filesystem boundary to recover from this error.

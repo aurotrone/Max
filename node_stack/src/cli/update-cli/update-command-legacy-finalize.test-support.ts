@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { registerUpdateFixtureModuleOverrides } from "./update-module-overrides.test-support.js";
 
-const scratch = process.env.AUROTRONE_STATE_DIR!;
+const scratch = process.env.MAX_STATE_DIR!;
 const source = (relative: string) =>
   new URL(
     import.meta.url.endsWith(".js") ? relative.replace(/\.ts$/u, ".js") : relative,
@@ -22,18 +22,18 @@ const overrides = new Map<string, string>([
     source("./update-command-service-plan.ts"),
     `
     export function resolveGatewayServiceManagementBlockMessageForUpdate(env) {
-      if(env.AUROTRONE_STATE_DIR!==${JSON.stringify(scratch)}) throw new Error("Non-fixture service environment");
+      if(env.MAX_STATE_DIR!==${JSON.stringify(scratch)}) throw new Error("Non-fixture service environment");
       return undefined;
     }`,
   ],
   [
-    source("../../infra/tmp-aurotrone-dir.ts"),
-    process.env.AUROTRONE_TEST_LEGACY_TEMP_FALLBACK === "1"
-      ? `import {resolvePreferredAurotroneTmpDir as actual} from ${JSON.stringify(source("../../infra/tmp-aurotrone-dir.ts") + "?fixture-original")};
-         export function resolvePreferredAurotroneTmpDir() {
+    source("../../infra/tmp-max-dir.ts"),
+    process.env.MAX_TEST_LEGACY_TEMP_FALLBACK === "1"
+      ? `import {resolvePreferredMaxTmpDir as actual} from ${JSON.stringify(source("../../infra/tmp-max-dir.ts") + "?fixture-original")};
+         export function resolvePreferredMaxTmpDir() {
            return actual({preferredDir:${JSON.stringify(scratch + "/unavailable-preferred")}});
          }`
-      : `export function resolvePreferredAurotroneTmpDir() {return ${JSON.stringify(scratch)};}`,
+      : `export function resolvePreferredMaxTmpDir() {return ${JSON.stringify(scratch)};}`,
   ],
   [
     source("./update-command-convergence.ts"),
@@ -60,7 +60,7 @@ const overrides = new Map<string, string>([
       p.assertCurrent();
       const fs=await import("node:fs");
       if(fs.readFileSync(${JSON.stringify(scratch + "/native-effect")},"utf8")!=="restarted") throw new Error("Native completion missing");
-      if(process.env.AUROTRONE_TEST_COMPLETED_TERMINAL==="1") {
+      if(process.env.MAX_TEST_COMPLETED_TERMINAL==="1") {
         const ledger=await import(${JSON.stringify(source("../../infra/update-run-ledger.ts"))});
         const run=p.opts.run;
         ledger.recordUpdateRunVerification(run.runId, {serviceRunning:true,versionMatch:true,channelsReady:true,readyz:true,settled:true,runningVersion:p.result.after?.version,runningBuildId:p.result.after?.buildId,pluginErrors:[]}, {env:run.env});
@@ -75,7 +75,7 @@ const overrides = new Map<string, string>([
     export async function tryWriteCompletionCache() { return false; }`,
   ],
 ]);
-if (process.env.AUROTRONE_TEST_COMPLETED_TERMINAL === "1") {
+if (process.env.MAX_TEST_COMPLETED_TERMINAL === "1") {
   overrides.set(
     source("./update-command-terminal.ts"),
     `import {withUpdateCommandTerminalResult as actual} from ${JSON.stringify(source("./update-command-terminal.ts") + "?fixture-original")};

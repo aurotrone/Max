@@ -13,7 +13,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { SessionTranscriptProjectionUnavailableError } from "../../config/sessions/session-transcript-projection-error.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as deviceIdentity from "../../infra/device-identity-async.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "../../state/user-profile-list.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { queuedChatInputAdmission } from "../queued-chat-input-admission.js";
 import { createChatAbortMarker } from "../server-chat-state.js";
@@ -207,7 +207,7 @@ function submittedMessage(params: RetryParams) {
     role: "user" as const,
     timestamp: 100,
     content: params.request.rawMessage,
-    __aurotrone: { humanMentions: params.request.mentions },
+    __max: { humanMentions: params.request.mentions },
   };
 }
 
@@ -244,8 +244,8 @@ beforeEach(() => {
 });
 
 it("replays session stops without cancelling newer work or detached producers", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       session: { store: state.statePath("agents", "{agentId}", "sessions", "sessions.sqlite") },
     };
     await state.writeConfig(cfg);
@@ -326,8 +326,8 @@ it("replays session stops without cancelling newer work or detached producers", 
   }));
 
 it.each([false, true])("scopes Stop by agent and optional session ID (%s)", (strict) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       session: {
         scope: "global",
         store: state.statePath("agents", "{agentId}", "sessions", "sessions.sqlite"),
@@ -506,8 +506,8 @@ it("replays explicit cancellation before a retained accepted input marker", asyn
 });
 
 it("readmits a retained queued input only from its admitted physical store", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {};
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {};
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const { session } = params;
@@ -829,7 +829,7 @@ it.each(["unchanged", "profile merged"] as const)(
   "rechecks the canonical profile after submitted-input comparison (%s)",
   async (outcome) => {
     const stateOptions = { scenario: "minimal", prepareProfileCatalog: true } as const;
-    await withAurotroneTestState(stateOptions, async () => {
+    await withMaxTestState(stateOptions, async () => {
       setRuntimeConfigSnapshot({});
       const { session, context, respond } = params;
       const sourceEmail = "recovery-source@example.test";

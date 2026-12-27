@@ -12,11 +12,11 @@ import * as configIo from "../../config/io.js";
 import { loadGatewayConfigRevisionProjector } from "../../gateway/config-revision-token.js";
 import * as pluginMetadata from "../../plugins/plugin-metadata-snapshot.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
-import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
+import { assertMaxStateDatabaseForMaintenance } from "../../state/max-state-db-maintenance.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { readClientCredentialReceipt } from "../client-credential-readiness.js";
 import { readClientCredentialFileIdentity } from "../client-credential-receipt.js";
 import { openClientCredentialCustody } from "../client-credential-store.js";
@@ -120,7 +120,7 @@ describe("database port command custody and inspection", () => {
         if (statePath === "symlinked ancestor") {
           const homeAlias = state.path("home-alias");
           await fsp.symlink(state.home, homeAlias, "junction");
-          state.envVars.AUROTRONE_STATE_DIR = path.join(homeAlias, ".aurotrone");
+          state.envVars.MAX_STATE_DIR = path.join(homeAlias, ".max");
           state.applyEnv();
         }
         const before = await files(state.stateDir);
@@ -206,9 +206,9 @@ it("captures prefixed destination names and preserves them when rolling back bef
     const config = JSON.parse(fs.readFileSync(state.configPath, "utf8"));
     config.database.postgres.schemaPrefix = "rehearsal";
     await state.writeConfig(config);
-    openAurotroneStateDatabase({ env: state.env });
-    await closeAurotroneStateDatabaseAsync();
-    const shared = state.statePath("state", "aurotrone.sqlite");
+    openMaxStateDatabase({ env: state.env });
+    await closeMaxStateDatabaseAsync();
+    const shared = state.statePath("state", "max.sqlite");
     {
       using db = openNodeSqliteDatabase(shared);
       db.exec("CREATE TABLE fleet_cells (tenant_id TEXT PRIMARY KEY) STRICT");
@@ -269,7 +269,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
             try {
               return await loadGatewayConfigRevisionProjector({ env: state.env });
             } finally {
-              await closeAurotroneStateDatabaseAsync();
+              await closeMaxStateDatabaseAsync();
             }
           },
         );
@@ -292,7 +292,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         expect(restored.projectRawHash("retained-config")).toBe(
           projector.projectRawHash("retained-config"),
         );
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       },
       true,
       { store: "state" },
@@ -305,8 +305,8 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
       await fixture(
         async ({ state, source, client }) => {
           assert(client);
-          openAurotroneStateDatabase({ env: state.env });
-          await closeAurotroneStateDatabaseAsync();
+          openMaxStateDatabase({ env: state.env });
+          await closeMaxStateDatabaseAsync();
           {
             using db = openNodeSqliteDatabase(source);
             db.exec(`INSERT INTO audit_events
@@ -351,9 +351,9 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
   it("privately adds the first-use deletion phase when porting a current-schema journal", async () => {
     await fixture(async ({ state, client }) => {
       assert(client);
-      openAurotroneStateDatabase({ env: state.env });
-      await closeAurotroneStateDatabaseAsync();
-      const shared = state.statePath("state", "aurotrone.sqlite");
+      openMaxStateDatabase({ env: state.env });
+      await closeMaxStateDatabaseAsync();
+      const shared = state.statePath("state", "max.sqlite");
       {
         using db = openNodeSqliteDatabase(shared);
         db.exec(`
@@ -362,7 +362,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
           INSERT INTO agent_deletion_journal (agent_id, agent_dir, workspace_dir, sessions_dir, created_at)
           VALUES ('retired', '/retired/agent', '/retired/workspace', '/retired/sessions', 17);
         `);
-        assertAurotroneStateDatabaseForMaintenance(db, { pathname: shared });
+        assertMaxStateDatabaseForMaintenance(db, { pathname: shared });
       }
       const unported = hash(shared);
       await expect(doctorDatabasePort({ to: "postgres", dryRun: true })).rejects.toThrow(
@@ -425,7 +425,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
     try {
       await fixture(async ({ state, source, client }) => {
         assert(client);
-        state.envVars.AUROTRONE_P36_TEST_DATABASE_URL = proxy.connection;
+        state.envVars.MAX_P36_TEST_DATABASE_URL = proxy.connection;
         state.applyEnv();
         const before = canonical(source);
         await doctorDatabasePort({ to: "postgres" });
@@ -443,7 +443,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
     await fixture(async ({ state, source }) => {
       const before = canonical(source);
       const agentDir = state.path("external", "agent");
-      const external = path.join(agentDir, "aurotrone-agent.sqlite");
+      const external = path.join(agentDir, "max-agent.sqlite");
       await fsp.mkdir(agentDir, { recursive: true });
       await fsp.copyFile(source, external);
       await state.writeConfig({
@@ -639,7 +639,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         ]);
         const saved = manifest(state);
         expect(saved.state).toBe("publishing");
-        const shared = state.statePath("state", "aurotrone.sqlite");
+        const shared = state.statePath("state", "max.sqlite");
         expect(
           saved.targets.map((target) => {
             assert(target.original.engine === "sqlite");
@@ -707,7 +707,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         await expect(doctorDatabasePort({ to: "sqlite" })).rejects.toThrow("switch config");
         vi.restoreAllMocks();
         expect(readBackupEngine(source)).toEqual({ engine: "sqlite" });
-        const shared = state.statePath("state", "aurotrone.sqlite");
+        const shared = state.statePath("state", "max.sqlite");
         {
           using later = openNodeSqliteDatabase(shared);
           later.exec(
@@ -739,11 +739,11 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
     "restores the authored %s engine value after a committed config write fails",
     async (authored) => {
       await fixture(async ({ state, source }) => {
-        state.envVars.AUROTRONE_P36_ENGINE = "sqlite";
+        state.envVars.MAX_P36_ENGINE = "sqlite";
         state.applyEnv();
         const original = JSON.parse(fs.readFileSync(state.configPath, "utf8"));
         if (authored !== "absent") {
-          original.database.engine = "${AUROTRONE_P36_ENGINE}";
+          original.database.engine = "${MAX_P36_ENGINE}";
         } else {
           delete original.database.engine;
         }
@@ -759,14 +759,14 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         if (authored === "changed environment") {
           const committedStore = hash(source);
           const committedConfig = hash(state.configPath);
-          state.envVars.AUROTRONE_P36_ENGINE = "postgres";
+          state.envVars.MAX_P36_ENGINE = "postgres";
           state.applyEnv();
           await expect(
             doctorDatabasePort({ rollback: recovery.databasePortManifestPath(state.stateDir) }),
           ).rejects.toThrow("changed engine environment");
           expect(hash(source)).toBe(committedStore);
           expect(hash(state.configPath)).toBe(committedConfig);
-          state.envVars.AUROTRONE_P36_ENGINE = "sqlite";
+          state.envVars.MAX_P36_ENGINE = "sqlite";
           state.applyEnv();
         }
         await doctorDatabasePort({ rollback: recovery.databasePortManifestPath(state.stateDir) });
@@ -791,7 +791,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
       const configHash = hash(state.configPath);
       const homeAlias = state.path("home-alias");
       await fsp.symlink(state.home, homeAlias, "junction");
-      state.envVars.AUROTRONE_STATE_DIR = path.join(homeAlias, ".aurotrone");
+      state.envVars.MAX_STATE_DIR = path.join(homeAlias, ".max");
       state.applyEnv();
       await doctorDatabasePort({ resume: recovery.databasePortManifestPath(state.stateDir) });
       expect(hash(source)).toBe(storeHash);

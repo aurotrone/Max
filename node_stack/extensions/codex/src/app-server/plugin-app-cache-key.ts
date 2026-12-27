@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
-import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { MAX_VERSION } from "max/plugin-sdk/agent-harness-registration";
+import { readPluginPackageVersion } from "max/plugin-sdk/extension-shared";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 import {
   buildCodexAppInventoryCacheKey,
   type CodexAppInventoryCacheKeyInput,
@@ -48,7 +48,7 @@ export function buildCodexPluginAppCacheKey(params: CodexPluginAppCacheKeyParams
           }
         : params.runtimeIdentity,
     },
-    AUROTRONE_VERSION,
+    MAX_VERSION,
     CODEX_PLUGIN_VERSION,
   );
 }
@@ -142,6 +142,6 @@ function fingerprintCodexPluginAppCacheCredentials(
     return null;
   }
   return `sha256:${sha256Hex(
-    ["aurotrone:codex:plugin-app-cache-credentials:v1", authToken, ...headers.flat()].join("\0"),
+    ["max:codex:plugin-app-cache-credentials:v1", authToken, ...headers.flat()].join("\0"),
   )}`;
 }

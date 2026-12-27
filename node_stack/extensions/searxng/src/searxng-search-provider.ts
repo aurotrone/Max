@@ -1,10 +1,10 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/param-readers";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam, readStringParam } from "max/plugin-sdk/param-readers";
 import {
   createWebSearchProviderContractFields,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/provider-web-search-contract";
 
 const SEARXNG_CREDENTIAL_PATH = "plugins.entries.searxng.config.webSearch.baseUrl";
 

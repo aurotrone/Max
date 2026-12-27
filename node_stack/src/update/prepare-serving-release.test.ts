@@ -25,10 +25,10 @@ import {
 } from "../infra/update-runner-git-candidate.test-support.js";
 import * as processExec from "../process/exec.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { runReleaseUpdateCli } from "./cli.js";
 import * as installationIdentity from "./installation-identity.js";
 import * as prepareGitModule from "./prepare-git.js";
@@ -43,7 +43,7 @@ const servingVersion = "2026.11.20";
 const targetVersion = "2026.11.21";
 
 async function selectedRelease(failBuild = false) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const fixture = await repository(failBuild, ">=1", true, undefined, undefined, servingVersion);
   const git = (...args: string[]) => exec("git", ["-C", fixture.checkout, ...args]);
   await git("config", "user.email", "prepare@example.invalid");
@@ -56,7 +56,7 @@ async function selectedRelease(failBuild = false) {
   await git("commit", "-m", "ignore generated build files");
   const servingSha = (await git("rev-parse", "HEAD")).stdout.trim();
   const prefix = resolvePrefix();
-  let serving = path.join(prefix, "releases", "serving", "aurotrone");
+  let serving = path.join(prefix, "releases", "serving", "max");
   await fs.mkdir(path.dirname(serving), { recursive: true });
   await git("worktree", "add", "--detach", serving, servingSha);
   serving = await fs.realpath(serving);
@@ -83,13 +83,13 @@ async function selectedRelease(failBuild = false) {
   await switchLink(path.relative(prefix, serving));
   await fs.appendFile(packagePath, "\n ");
   await fs.writeFile(path.join(fixture.checkout, "local-work.txt"), "uncommitted owner work\n");
-  openAurotroneStateDatabase({ env: process.env });
+  openMaxStateDatabase({ env: process.env });
   return { ...fixture, git, packagePath, prefix, serving, servingSha, updater, targetSha };
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each([
@@ -110,7 +110,7 @@ it.each([
         throw Object.assign(new Error("fixture directory sync failed"), { code: "EIO" });
       });
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const uninstalled = createMockGatewayService({ hasInstalledDefinition: async () => false });
     vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(uninstalled);
     vi.spyOn(nodeService, "resolveNodeService").mockReturnValue(uninstalled);
@@ -119,12 +119,12 @@ it.each([
     const selectedPackage =
       publication === "committed-package" || publication === "restored-package";
     const serving = selectedPackage
-      ? path.join(prefix, "releases", "package", "aurotrone")
+      ? path.join(prefix, "releases", "package", "max")
       : path.join(root, "npm-package");
     await fs.mkdir(serving, { recursive: true });
     await fs.writeFile(
       path.join(serving, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: servingVersion }),
+      JSON.stringify({ name: "max", version: servingVersion }),
     );
     const overridden = "dist/operator.cjs";
     const added = "dist/operator-extra.cjs";
@@ -141,7 +141,7 @@ it.each([
     await fs.writeFile(path.join(serving, added), "module.exports = 'local';\n");
     let releaseRoot = "";
     const git = (...args: string[]) => exec("git", ["-C", checkout, ...args]);
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     if (selectedPackage) {
       const { runId } = await createUpdateRunAsync({ trigger: "cli", target: { kind: "package" } });
       await switchLink(serving);
@@ -151,7 +151,7 @@ it.each([
         phase: publication === "restored-package" ? "rolled-back" : "committed",
         target:
           publication === "restored-package"
-            ? "releases/failed/aurotrone"
+            ? "releases/failed/max"
             : path.relative(prefix, serving),
         previous:
           publication === "restored-package"
@@ -162,7 +162,7 @@ it.each([
         attempts: 1,
       });
     }
-    vi.stubEnv("AUROTRONE_GIT_DIR", checkout);
+    vi.stubEnv("MAX_GIT_DIR", checkout);
     const { runId } = await createUpdateRunAsync({
       trigger: "cli",
       before: { version: servingVersion },
@@ -170,7 +170,7 @@ it.each([
     const built = vi.spyOn(prepareGitModule, "prepareGit").mockImplementation(async (params) => {
       expect(params).toMatchObject({ checkout, sha, runningRoot: await fs.realpath(serving) });
       expect(await readUpdateLock(prefix)).toMatchObject({ runId });
-      releaseRoot = path.join(params.staging, "aurotrone");
+      releaseRoot = path.join(params.staging, "max");
       await git("worktree", "add", "--detach", releaseRoot, sha);
       await fs.mkdir(path.join(releaseRoot, "dist"));
       await fs.writeFile(path.join(releaseRoot, overridden), candidateBytes);
@@ -256,14 +256,14 @@ it.each([
 it("refuses full integrity on a forward switch without publishing or replaying edits", async () => {
   const serving = path.join(root, "npm-package");
   const state = path.join(root, "state");
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   const savedConfig = JSON.stringify({ update: { channel: "stable" } });
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", config);
+  vi.stubEnv("MAX_STATE_DIR", state);
+  vi.stubEnv("MAX_CONFIG_PATH", config);
   await fs.writeFile(config, savedConfig);
   await fs.mkdir(path.join(serving, "dist"), { recursive: true });
   await writeFixtureFiles(serving, {
-    "package.json": JSON.stringify({ name: "aurotrone", version: servingVersion }),
+    "package.json": JSON.stringify({ name: "max", version: servingVersion }),
     "dist/local.cjs": "trusted edit",
   });
   const service = createMockGatewayService({ hasInstalledDefinition: async () => false });
@@ -272,7 +272,7 @@ it("refuses full integrity on a forward switch without publishing or replaying e
   vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(serving);
   await repository(false, ">=1", true);
   const releaseRoot = path.join(resolvePrefix(), "releases");
-  openAurotroneStateDatabase({ env: process.env });
+  openMaxStateDatabase({ env: process.env });
   const before = await listUpdateRunsAsync();
   for (const reapplyLocalOverrides of [false, true]) {
     const opts = {
@@ -291,7 +291,7 @@ it("refuses full integrity on a forward switch without publishing or replaying e
       expect(error.message).toContain("keep --reapply-local-overrides");
     }
     expect(error.message).toMatch(
-      /after the dev Gateway starts.*aurotrone doctor --fix --full-integrity-check.*remaining migrations/is,
+      /after the dev Gateway starts.*max doctor --fix --full-integrity-check.*remaining migrations/is,
     );
     expect(error.message).toContain("already-current database");
     expect(await listUpdateRunsAsync()).toEqual(before);
@@ -301,7 +301,7 @@ it("refuses full integrity on a forward switch without publishing or replaying e
     for (const absent of [
       releaseRoot,
       path.join(state, "update-recovery"),
-      path.join(resolvePrefix(), "aurotrone"),
+      path.join(resolvePrefix(), "max"),
     ]) {
       await expect(fs.stat(absent)).rejects.toMatchObject({ code: "ENOENT" });
     }
@@ -311,7 +311,7 @@ it("refuses full integrity on a forward switch without publishing or replaying e
 it.each(["unbuildable", "older-schema"] as const)(
   "refuses a first dev switch to an %s target without walking back or publishing",
   async (failure) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const service = createMockGatewayService({ hasInstalledDefinition: async () => false });
     vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(service);
     vi.spyOn(nodeService, "resolveNodeService").mockReturnValue(service);
@@ -321,13 +321,13 @@ it.each(["unbuildable", "older-schema"] as const)(
       true,
       failure === "older-schema" ? { state: 1, agent: 1 } : undefined,
     );
-    vi.stubEnv("AUROTRONE_GIT_DIR", checkout);
+    vi.stubEnv("MAX_GIT_DIR", checkout);
     const serving = path.join(root, "npm-package");
     await fs.mkdir(serving);
     await writeFixtureFiles(serving, {
-      "package.json": JSON.stringify({ name: "aurotrone", version: servingVersion }),
+      "package.json": JSON.stringify({ name: "max", version: servingVersion }),
     });
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const { runId } = await createUpdateRunAsync({ trigger: "cli" });
     const outcome = await prepareUpdate({
       runId,
@@ -341,7 +341,7 @@ it.each(["unbuildable", "older-schema"] as const)(
       failure === "unbuildable"
         ? {
             status: "failed",
-            message: expect.stringContaining("Run `aurotrone update --channel dev` again"),
+            message: expect.stringContaining("Run `max update --channel dev` again"),
           }
         : { status: "failed", reason: "database-schema-preflight" },
     );
@@ -351,20 +351,20 @@ it.each(["unbuildable", "older-schema"] as const)(
 );
 
 it("replaces an unstarted first dev switch when the package switches to dev again", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const service = createMockGatewayService({ hasInstalledDefinition: async () => false });
   vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(service);
   vi.spyOn(nodeService, "resolveNodeService").mockReturnValue(service);
   const { checkout, sha } = await repository(false, ">=1", true);
-  vi.stubEnv("AUROTRONE_GIT_DIR", checkout);
+  vi.stubEnv("MAX_GIT_DIR", checkout);
   const serving = path.join(root, "npm-package");
   await fs.mkdir(serving);
   await writeFixtureFiles(serving, {
-    "package.json": JSON.stringify({ name: "aurotrone", version: servingVersion }),
+    "package.json": JSON.stringify({ name: "max", version: servingVersion }),
   });
-  openAurotroneStateDatabase({ env: process.env });
+  openMaxStateDatabase({ env: process.env });
   vi.spyOn(prepareGitModule, "prepareGit").mockImplementation(async (params) => {
-    const releaseRoot = path.join(params.staging, "aurotrone");
+    const releaseRoot = path.join(params.staging, "max");
     await exec("git", ["-C", checkout, "worktree", "add", "--detach", releaseRoot, sha]);
     return { ok: true, releaseRoot, version: targetVersion };
   });
@@ -395,8 +395,8 @@ describe("preparing the selected Git release", () => {
     "leaves the saved dev channel untouched during exact-tag preparation (build fails: %s)",
     async (failBuild) => {
       const fixture = await selectedRelease(failBuild);
-      const configPath = path.join(root, "state", "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const configPath = path.join(root, "state", "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       const original = JSON.stringify({ update: { channel: "dev", checkOnStart: false } });
       await fs.writeFile(configPath, original);
       const before = await fs.stat(configPath);
@@ -434,17 +434,17 @@ describe("preparing the selected Git release", () => {
           fixture.targetSha,
         );
       }
-      expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(fixture.serving);
+      expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(fixture.serving);
       expect(await fs.readFile(configPath, "utf8")).toBe(original);
       expect((await fs.stat(configPath)).mtimeMs).toBe(before.mtimeMs);
     },
   );
 
   it("records the checkout version after resolving a first local pin", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("GIT_COMMIT", "a".repeat(40));
     const { checkout, sha } = await repository(false, ">=1", true);
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const { runId } = await createUpdateRunAsync({ trigger: "cli" });
     const result = await prepareUpdate({
       runId,
@@ -461,7 +461,7 @@ describe("preparing the selected Git release", () => {
 
   it("requires consent before preparing an older SHA, with or without restart or a channel", async () => {
     const fixture = await selectedRelease();
-    const newer = path.join(fixture.prefix, "releases", "newer", "aurotrone");
+    const newer = path.join(fixture.prefix, "releases", "newer", "max");
     await fixture.git("worktree", "add", "--detach", newer, fixture.targetSha);
     await switchLink(path.relative(fixture.prefix, newer));
     await fixture.git("-C", fixture.updater, "switch", "-c", "operator");
@@ -561,7 +561,7 @@ describe("preparing the selected Git release", () => {
           }),
         );
       }
-      expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(fixture.serving);
+      expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(fixture.serving);
       expect(await fs.readFile(path.join(fixture.checkout, "local-work.txt"), "utf8")).toBe(
         "uncommitted owner work\n",
       );
@@ -571,7 +571,7 @@ describe("preparing the selected Git release", () => {
   it.each(["implicit", "merge", "conflicting tip", "pinned"] as const)(
     "prepares the %s dev target without rewriting local branches",
     async (selection) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const { checkout, source, sha: base } = await repository(false, ">=999", true);
       const git = async (cwd: string, ...args: string[]) =>
         (await exec("git", ["-C", cwd, ...args])).stdout.trim();
@@ -647,7 +647,7 @@ describe("preparing the selected Git release", () => {
 
       vi.stubEnv("GIT_COMMIT", selection === "pinned" ? base : upstream);
       vi.stubEnv("GIT_COMMITTER_DATE", "2026-11-29T01:00:00Z");
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const update = {
         runningRoot: checkout,
@@ -678,7 +678,7 @@ describe("preparing the selected Git release", () => {
       });
       const head = await git(release, "rev-parse", "HEAD");
       expect(await git(release, "show", "-s", "--format=%cn <%ce>", head)).toBe(
-        noIdentity ? "Aurotrone <aurotrone@localhost>" : "Prepare Fixture <prepare@example.invalid>",
+        noIdentity ? "Max <max@localhost>" : "Prepare Fixture <prepare@example.invalid>",
       );
       if (noIdentity) {
         await expect(git(checkout, "var", "GIT_COMMITTER_IDENT")).rejects.toMatchObject({
@@ -720,13 +720,13 @@ describe("preparing the selected Git release", () => {
     "decides Git pin consent after the locked tag lookup (%s)",
     async (scenario) => {
       const fixture = await selectedRelease();
-      const configPath = path.join(root, "state", "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const configPath = path.join(root, "state", "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       await fs.writeFile(configPath, JSON.stringify({ update: { channel: "stable" } }));
       const tag = `v${servingVersion}`;
       await fixture.git("tag", tag, fixture.servingSha);
       await fixture.git("push", "origin", `refs/tags/${tag}`);
-      const next = path.join(fixture.prefix, "releases", "next", "aurotrone");
+      const next = path.join(fixture.prefix, "releases", "next", "max");
       let lockedRunId: string | undefined;
       const timeoutMs = 60_000;
       const now = Date.now;
@@ -846,7 +846,7 @@ describe("preparing the selected Git release", () => {
       const result = await prepareUpdate(update);
 
       expect(result.status).toBe("pending");
-      expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(fixture.serving);
+      expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(fixture.serving);
       const trial = await readTrial();
       expect(trial).toMatchObject({ phase: "pending", version: targetVersion });
       expect(path.resolve(fixture.prefix, trial!.previous)).toBe(fixture.serving);
@@ -886,8 +886,8 @@ describe("preparing the selected Git release", () => {
       const { prefix, serving, updater, targetSha } = await selectedRelease();
       const stateAlias = path.join(root, "state-alias");
       await fs.symlink(path.dirname(prefix), stateAlias);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateAlias);
-      const launcher = path.join(resolvePrefix(), "aurotrone-launcher.mjs");
+      vi.stubEnv("MAX_STATE_DIR", stateAlias);
+      const launcher = path.join(resolvePrefix(), "max-launcher.mjs");
       await fs.writeFile(launcher, "// resident launcher fixture\n");
       const current = path.relative(prefix, serving);
       await writeTrial({
@@ -907,7 +907,7 @@ describe("preparing the selected Git release", () => {
       await fs.writeFile(pinned, "");
       const alias = path.join(root, "gateway-entry");
       await fs.symlink(pinned, alias);
-      const sourcePath = path.join(root, ".config/systemd/user/aurotrone-gateway.service");
+      const sourcePath = path.join(root, ".config/systemd/user/max-gateway.service");
       const dropIn = sourcePath + ".d/operator.conf";
       const override = `[Service]\nExecStart=\nExecStart=${node} ${alias} gateway\n`;
       await fs.mkdir(path.dirname(dropIn), { recursive: true });
@@ -940,14 +940,14 @@ describe("preparing the selected Git release", () => {
       });
       expect(blocked.result).toMatchObject({ message: expect.stringContaining(launcher) });
       expect(blocked.record?.origin.nextAction).toContain(
-        "~/state-alias/git-install/aurotrone-launcher.mjs",
+        "~/state-alias/git-install/max-launcher.mjs",
       );
       expect(blocked.record?.origin.nextAction).toContain("drop-in");
       expect(blocked.record?.steps.filter(({ step }) => step.startsWith("prepare:"))).toEqual([]);
       expect(await fs.readdir(releases)).toEqual(previousReleases);
       expect(await readTrial()).toEqual(previousTrial);
       expect(await fs.readFile(sourcePath, "utf8")).toBe(baseUnit);
-      expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(serving);
+      expect(await fs.realpath(path.join(prefix, "max"))).toBe(serving);
       expect(await fs.readFile(dropIn, "utf8")).toBe(override);
       expect((await update(launcher)).result.status).toBe("pending");
       expect(await readTrial()).toMatchObject({
@@ -962,7 +962,7 @@ describe("preparing the selected Git release", () => {
     "refuses a live sibling Gateway on the release slot %s until it stops",
     async (observed) => {
       const { prefix, serving, updater, targetSha } = await selectedRelease();
-      const slot = path.join(prefix, "aurotrone");
+      const slot = path.join(prefix, "max");
       await fs.writeFile(path.join(serving, "dist", "index.js"), "");
       const sibling = mockSiblingSystemdGateway({
         prefix,
@@ -1028,7 +1028,7 @@ describe("preparing the selected Git release", () => {
       }),
     ).toMatchObject({ status: "failed", reason: "dirty" });
     expect(await readTrial()).toBeNull();
-    expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(fixture.serving);
+    expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(fixture.serving);
   });
 
   it.each(["owned-marker", "foreign-marker", "missing-slot", "first-pending"] as const)(
@@ -1043,8 +1043,8 @@ describe("preparing the selected Git release", () => {
         recursive: true,
       });
       await fs.writeFile(
-        path.join(restored, ".aurotrone-launcher"),
-        `${path.join(fixture.prefix, state === "foreign-marker" ? "other-launcher.mjs" : "aurotrone-launcher.mjs")}\n`,
+        path.join(restored, ".max-launcher"),
+        `${path.join(fixture.prefix, state === "foreign-marker" ? "other-launcher.mjs" : "max-launcher.mjs")}\n`,
       );
       await switchLink(path.relative(fixture.prefix, restored));
       await writeTrial({
@@ -1059,7 +1059,7 @@ describe("preparing the selected Git release", () => {
       });
       const previousTrial = await readTrial();
       if (state === "missing-slot") {
-        await fs.unlink(path.join(fixture.prefix, "aurotrone"));
+        await fs.unlink(path.join(fixture.prefix, "max"));
       }
       if (state === "owned-marker") {
         const gateway = await createUpdateRunAsync({ trigger: "api" });
@@ -1105,9 +1105,9 @@ describe("preparing the selected Git release", () => {
         expect(await readTrial()).toEqual(previousTrial);
       }
       if (state !== "missing-slot") {
-        expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(restored);
+        expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(restored);
       } else {
-        expect(await fs.lstat(path.join(fixture.prefix, "aurotrone")).catch(() => null)).toBeNull();
+        expect(await fs.lstat(path.join(fixture.prefix, "max")).catch(() => null)).toBeNull();
       }
     },
   );
@@ -1138,7 +1138,7 @@ describe("preparing the selected Git release", () => {
     ).toMatchObject({ status: "failed", reason: "update-failed" });
     expect(switched).toBe(true);
     expect(await readTrial()).toBeNull();
-    expect(await fs.realpath(path.join(fixture.prefix, "aurotrone"))).toBe(fixture.updater);
+    expect(await fs.realpath(path.join(fixture.prefix, "max"))).toBe(fixture.updater);
   });
 
   it("clears a superseded pending trial when the requested target is already serving", async () => {
@@ -1184,19 +1184,19 @@ describe("preparing the selected Git release", () => {
   });
 
   it("still admits a package-to-dev switch after clearing a superseded pending trial on a selected package", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const uninstalled = createMockGatewayService({ hasInstalledDefinition: async () => false });
     vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(uninstalled);
     vi.spyOn(nodeService, "resolveNodeService").mockReturnValue(uninstalled);
     const { checkout, sha } = await repository(false, ">=1", { ok: true, surfaces: [] });
     const prefix = resolvePrefix();
-    const serving = path.join(prefix, "releases", "package", "aurotrone");
+    const serving = path.join(prefix, "releases", "package", "max");
     await fs.mkdir(serving, { recursive: true });
     await fs.writeFile(
       path.join(serving, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: servingVersion }),
+      JSON.stringify({ name: "max", version: servingVersion }),
     );
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     await switchLink(serving);
     const pendingRun = await createUpdateRunAsync({
       trigger: "cli",
@@ -1206,18 +1206,18 @@ describe("preparing the selected Git release", () => {
       v: 2,
       runId: pendingRun.runId,
       phase: "pending",
-      target: "releases/staged-dev/aurotrone",
+      target: "releases/staged-dev/max",
       previous: path.relative(prefix, serving),
       version: targetVersion,
       createdAt: 0,
       attempts: 0,
     });
-    vi.stubEnv("AUROTRONE_GIT_DIR", checkout);
+    vi.stubEnv("MAX_GIT_DIR", checkout);
     await executable("npm", "console.log('10.0.0');");
     vi.spyOn(targetModule, "resolveTarget").mockResolvedValueOnce({
       kind: "package",
       version: servingVersion,
-      spec: `aurotrone@${servingVersion}`,
+      spec: `max@${servingVersion}`,
     });
     const backRun = await createUpdateRunAsync({
       trigger: "cli",
@@ -1239,7 +1239,7 @@ describe("preparing the selected Git release", () => {
       before: { version: servingVersion },
     });
     const built = vi.spyOn(prepareGitModule, "prepareGit").mockImplementation(async (params) => {
-      const releaseRoot = path.join(params.staging, "aurotrone");
+      const releaseRoot = path.join(params.staging, "max");
       await exec("git", ["-C", checkout, "worktree", "add", "--detach", releaseRoot, sha]);
       return { ok: true, releaseRoot, version: targetVersion };
     });

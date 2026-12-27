@@ -4,7 +4,7 @@ import { isMissingPathError } from "../infra/errno.js";
 
 export const CANONICAL_ROOT_MEMORY_FILENAME = "MEMORY.md";
 export const LEGACY_ROOT_MEMORY_FILENAME = "memory.md";
-const ROOT_MEMORY_REPAIR_RELATIVE_DIR = ".aurotrone-repair/root-memory";
+const ROOT_MEMORY_REPAIR_RELATIVE_DIR = ".max-repair/root-memory";
 
 export function resolveCanonicalRootMemoryPath(workspaceDir: string): string {
   return path.join(workspaceDir, CANONICAL_ROOT_MEMORY_FILENAME);
@@ -15,7 +15,7 @@ export function resolveLegacyRootMemoryPath(workspaceDir: string): string {
 }
 
 export function resolveRootMemoryRepairDir(workspaceDir: string): string {
-  return path.join(workspaceDir, ".aurotrone-repair", "root-memory");
+  return path.join(workspaceDir, ".max-repair", "root-memory");
 }
 
 export async function readWorkspaceEntryNames(dir: string): Promise<string[]> {

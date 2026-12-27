@@ -1,14 +1,14 @@
 import {
   attachmentClassFromMime,
   type AttachmentClassification,
-} from "@aurotrone/media-core/attachment-classify";
-import { mimeTypeFromFilePath, normalizeMimeType } from "@aurotrone/media-core/mime";
+} from "@max/media-core/attachment-classify";
+import { mimeTypeFromFilePath, normalizeMimeType } from "@max/media-core/mime";
 import {
   applyAttachmentMarkerBudget,
   type AttachmentContextBlock,
 } from "../../packages/media-understanding-common/src/format.js";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
 import { renderFileContextBlock } from "../media/file-context.js";
 import { extractFileContentFromBuffer } from "../media/input-files.js";
@@ -46,7 +46,7 @@ function attachmentUrlDisplayName(url: string): string | undefined {
 export async function extractFileContext(params: {
   attachments: ReturnType<typeof normalizeMediaAttachments>;
   cache: ReturnType<typeof createMediaAttachmentCache>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   limits: FileExtractionLimits;
   skipAttachmentIndexes?: Set<number>;
   assertCurrent?: () => void;
@@ -252,7 +252,7 @@ export async function extractFileContext(params: {
 
 export async function prepareFileContextFromMedia(params: {
   media: readonly MediaFact[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir: string;
   channelId?: string;
   accountId?: string;
@@ -278,7 +278,7 @@ export type InboundDocumentContext = { text: string; images: ExtractedFileImage[
 
 export async function renderInboundDocumentContext(params: {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   maxChars?: number;
   assertCurrent?: () => void;

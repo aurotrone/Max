@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 
 export function withFixturePlugin(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginDir: string,
   pluginId: string,
-): AurotroneConfig {
+): MaxConfig {
   return {
     ...config,
     plugins: {

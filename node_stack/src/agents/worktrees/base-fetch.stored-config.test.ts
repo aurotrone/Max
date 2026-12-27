@@ -14,9 +14,9 @@ import { resolveRepository } from "./repository-paths.js";
 // These cases pin that every remote shape they can contain still resolves the same default base.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const identity = {
-  GIT_AUTHOR_NAME: "Aurotrone Test",
+  GIT_AUTHOR_NAME: "Max Test",
   GIT_AUTHOR_EMAIL: "test@example.invalid",
-  GIT_COMMITTER_NAME: "Aurotrone Test",
+  GIT_COMMITTER_NAME: "Max Test",
   GIT_COMMITTER_EMAIL: "test@example.invalid",
 };
 let operatorConfig: string;
@@ -44,7 +44,7 @@ describe("worktree base resolution over existing stored repository shapes", () =
   let tip: string;
 
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-stored-git-config-");
+    root = tempDirs.make("max-stored-git-config-");
     operatorConfig = path.join(root, "operator.gitconfig");
     await fs.writeFile(operatorConfig, "");
     vi.stubEnv("GIT_CONFIG_GLOBAL", operatorConfig);

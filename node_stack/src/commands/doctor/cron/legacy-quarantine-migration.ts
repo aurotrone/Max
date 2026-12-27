@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CronQuarantinedJob } from "../../../cron/store.js";
 import { decodeUtf8Input } from "../../../infra/utf8-input.js";
 import { parseJsonWithJson5Fallback } from "../../../utils/parse-json-compat.js";

@@ -1,13 +1,13 @@
 # Security Policy
 
-If you believe you found a security issue in `@aurotrone/fs-safe`, report it
+If you believe you found a security issue in `@max/fs-safe`, report it
 privately.
 
 ## Reporting
 
 Open a private report through
-[GitHub Security Advisories](https://github.com/aurotrone/fs-safe/security/advisories/new)
-or email `security@aurotrone.ai`.
+[GitHub Security Advisories](https://github.com/max/fs-safe/security/advisories/new)
+or email `security@max.ai`.
 
 Include:
 
@@ -37,7 +37,7 @@ specific invariant.
 
 ## Operational Guidance
 
-- Keep `@aurotrone/fs-safe`, Node.js, and optional archive dependencies current.
+- Keep `@max/fs-safe`, Node.js, and optional archive dependencies current.
 - Treat pathnames and archive contents as untrusted.
 - Use OS-level sandboxing when the threat model includes a hostile process.
 - Pin and review dependency updates before publishing.

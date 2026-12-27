@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as execApprovals from "../infra/exec-approvals.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
@@ -11,9 +11,9 @@ import {
   resolveNodeExecEligibilityAsync,
 } from "./exec-defaults.js";
 
-const execStoreDirs = useSessionStoreTempDirs(afterAll, "aurotrone-required-exec-");
+const execStoreDirs = useSessionStoreTempDirs(afterAll, "max-required-exec-");
 
-function withDefaultAgent(config: AurotroneConfig): AurotroneConfig {
+function withDefaultAgent(config: MaxConfig): MaxConfig {
   return {
     ...config,
     agents: { ...config.agents, entries: { main: {} } },
@@ -23,7 +23,7 @@ function withDefaultAgent(config: AurotroneConfig): AurotroneConfig {
 function resolve(params: Parameters<typeof resolveExecDefaults>[0]) {
   return resolveExecDefaults({ sandboxAvailable: false, ...params });
 }
-function execConfig(exec: NonNullable<AurotroneConfig["tools"]>["exec"]) {
+function execConfig(exec: NonNullable<MaxConfig["tools"]>["exec"]) {
   return withDefaultAgent({ tools: { exec } });
 }
 function expectPolicy(
@@ -59,7 +59,7 @@ describe("resolveExecDefaults", () => {
         sandbox: "required" as const,
       };
       await replaceSessionEntry({ agentId: "main", sessionKey, storePath }, sessionEntry);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { store: storePath },
         agents: {
           ownership: "explicit",
@@ -99,7 +99,7 @@ describe("resolveExecDefaults", () => {
   });
 
   it("uses isolated sandbox policy for global exec defaults", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: path.join(execStoreDirs.make(), "{agentId}", "sessions.json") },
       agents: {
         ownership: "explicit",

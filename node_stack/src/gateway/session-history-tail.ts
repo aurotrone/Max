@@ -1,5 +1,5 @@
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   PaginatedSessionHistory,
   SessionHistoryMessage,
@@ -124,12 +124,12 @@ export function paginateSessionMessages(
 }
 
 export function readChatHistoryMessageId(message: unknown): string | undefined {
-  const id = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
+  const id = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id;
   return typeof id === "string" && id ? id : undefined;
 }
 
 export function readChatHistoryMessageSeq(message: unknown): number | undefined {
-  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
+  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
   return asPositiveSafeInteger(metadata?.seq);
 }
 
@@ -527,7 +527,7 @@ async function readIncrementalChatHistoryTailAttempt(params: {
     if (
       newestPageSeq === undefined ||
       (offset === 0 &&
-        !result.projected.some((row) => asOptionalRecord(row["__aurotrone"])?.silentTurnActivity))
+        !result.projected.some((row) => asOptionalRecord(row["__max"])?.silentTurnActivity))
     ) {
       return result;
     }

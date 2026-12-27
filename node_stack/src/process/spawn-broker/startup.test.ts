@@ -15,12 +15,12 @@ const skipBrokerTests = process.platform === "win32";
 
 describe.skipIf(skipBrokerTests)("spawn broker startup failure", () => {
   it("starts a resource broker without the file reader and reports the missing reader for a command broker", async () => {
-    const wrapper = path.join(tempDirs.make("aurotrone-broker-reader-"), "broker.mts");
+    const wrapper = path.join(tempDirs.make("max-broker-reader-"), "broker.mts");
     writeFileSync(
       wrapper,
       `import { registerHooks } from "node:module";
        registerHooks({ resolve(specifier, context, nextResolve) {
-         if (specifier === "@aurotrone/fs-safe/advanced" && context.parentURL?.includes("/process/spawn-broker/")) {
+         if (specifier === "@max/fs-safe/advanced" && context.parentURL?.includes("/process/spawn-broker/")) {
            throw new Error("fixture file reader is unavailable");
          }
          return nextResolve(specifier, context);
@@ -43,7 +43,7 @@ describe.skipIf(skipBrokerTests)("spawn broker startup failure", () => {
   });
 
   it("keeps command capture mandatory only for hosts that can run commands", async () => {
-    const wrapper = path.join(tempDirs.make("aurotrone-attachment-broker-"), "broker.mts");
+    const wrapper = path.join(tempDirs.make("max-attachment-broker-"), "broker.mts");
     writeFileSync(
       wrapper,
       `import { registerHooks } from "node:module";
@@ -157,7 +157,7 @@ describe.skipIf(skipBrokerTests)("spawn broker startup failure", () => {
     const executable = process.execPath;
     let host: ReturnType<typeof createSpawnBrokerHost>;
     try {
-      process.execPath = path.join(tempDirs.make("aurotrone-broker-missing-"), "node");
+      process.execPath = path.join(tempDirs.make("max-broker-missing-"), "node");
       host = createSpawnBrokerHost();
     } finally {
       process.execPath = executable;

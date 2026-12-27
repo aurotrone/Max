@@ -8,7 +8,7 @@ import {
 } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { completionConfig } from "../../agents/simple-completion.test-support.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { registerCapabilityCli } from "../capability-cli.js";
 
@@ -47,7 +47,7 @@ it("uses the agent's configured and explicitly requested AuroRouter embeddings w
       }),
   });
   try {
-    await withAurotroneTestState({ label: "aurorouter-embedding-cli" }, async (state) => {
+    await withMaxTestState({ label: "aurorouter-embedding-cli" }, async (state) => {
       await state.writeConfig(
         completionConfig(
           "aurorouter",
@@ -80,7 +80,7 @@ it("uses the agent's configured and explicitly requested AuroRouter embeddings w
         }
         argv.push(...inputs.flatMap((text) => ["--text", text]));
         const program = new Command();
-        await registerCapabilityCli(program, ["node", "aurotrone", ...argv]);
+        await registerCapabilityCli(program, ["node", "max", ...argv]);
         await program.parseAsync(argv, { from: "user" });
       };
       await run();

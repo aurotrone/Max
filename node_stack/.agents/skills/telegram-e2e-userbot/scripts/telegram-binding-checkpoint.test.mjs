@@ -41,7 +41,7 @@ console.log(JSON.stringify(result));
 let seq = 0;
 const stamp = (message) => ({
   ...message,
-  __aurotrone: { id: `m${++seq}`, seq },
+  __max: { id: `m${++seq}`, seq },
   timestamp: 1_700_000_000_000 + seq,
 });
 const user = (value) => stamp({ role: "user", content: [{ type: "text", text: value }] });
@@ -100,7 +100,7 @@ function createRun(context) {
       cleanup();
     }),
   );
-  const owned = temporary.make("aurotrone-tg-user-mock-sut-");
+  const owned = temporary.make("max-tg-user-mock-sut-");
   const proof = path.join(owned, "proof");
   const packageRoot = path.join(owned, "package");
   fs.mkdirSync(path.join(packageRoot, "dist/plugin-sdk"), { recursive: true });
@@ -179,8 +179,8 @@ function createRun(context) {
           cwd: sourceRoot,
           env: {
             PATH: process.env.PATH,
-            AUROTRONE_CONFIG_PATH: path.join(owned, "config.json"),
-            AUROTRONE_STATE_DIR: path.join(owned, "state"),
+            MAX_CONFIG_PATH: path.join(owned, "config.json"),
+            MAX_STATE_DIR: path.join(owned, "state"),
             TELEGRAM_E2E_TEST_API_ROOT: "http://127.0.0.1:9",
             CHECKPOINT_TEST_TRANSCRIPTS: transcriptsPath,
           },

@@ -9,7 +9,7 @@ type ActiveSessionForShutdown = {
 };
 
 const trackedSessions = resolveGlobalMap<string, ActiveSessionForShutdown>(
-  Symbol.for("aurotrone.activeSessionsForShutdown"),
+  Symbol.for("max.activeSessionsForShutdown"),
   "close-and-restart",
 );
 

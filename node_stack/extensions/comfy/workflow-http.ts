@@ -1,9 +1,9 @@
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   assertOkOrThrowHttpError,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 
 type ComfyDispatcherPolicy = Parameters<typeof fetchWithSsrFGuard>[0]["dispatcherPolicy"];
 

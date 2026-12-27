@@ -2,20 +2,20 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { stripSystemPromptCacheBoundary } from "@aurotrone/ai/internal/shared";
-import { fileStore } from "@aurotrone/fs-safe/store";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { extensionForMime } from "@aurotrone/media-core/mime";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { stripSystemPromptCacheBoundary } from "@max/ai/internal/shared";
+import { fileStore } from "@max/fs-safe/store";
+import { tempWorkspace } from "@max/fs-safe/temp";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { extensionForMime } from "@max/media-core/mime";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { isAcpRuntimeSpawnAvailable } from "../../acp/runtime/availability.js";
 import type { SourceReplyDeliveryMode } from "../../auto-reply/get-reply-options.types.js";
 import type { ChatType } from "../../channels/chat-type.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { resolveRuntimeOsLabel } from "../../infra/os-summary.js";
 import { privateFileStore } from "../../infra/private-file-store.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import type { ImageContent } from "../../llm/types.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import { isMeaningfulMediaFact, type MediaFact } from "../../media/media-facts.js";
@@ -96,7 +96,7 @@ export async function buildCliAgentSystemPrompt(params: {
   prepareSessionProjectGuidance?: () => Promise<string | undefined>;
   workspaceDir: string;
   cwd?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   preparedModelRuntime?: Parameters<
     typeof buildConfiguredAgentSystemPrompt
   >[0]["preparedModelRuntime"];
@@ -145,7 +145,7 @@ export async function buildCliAgentSystemPrompt(params: {
     runtime: {
       sessionKey: params.sessionKey,
       sessionId: params.sessionId,
-      host: "aurotrone",
+      host: "max",
       os: resolveRuntimeOsLabel(),
       arch: os.arch(),
       node: process.version,
@@ -288,8 +288,8 @@ async function writeCliImages(params: {
 }): Promise<string[]> {
   const imageRoot =
     params.backend.imagePathScope === "workspace"
-      ? path.join(params.workspaceDir, ".aurotrone-cli-images")
-      : path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-cli-images");
+      ? path.join(params.workspaceDir, ".max-cli-images")
+      : path.join(resolvePreferredMaxTmpDir(), "max-cli-images");
   await fs.mkdir(imageRoot, { recursive: true, mode: 0o700 });
   await sweepCliImageRoot(imageRoot);
   const store = privateFileStore(imageRoot);
@@ -314,8 +314,8 @@ export async function writeCliSystemPromptFile(params: {
     return { cleanup: async () => {} };
   }
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-cli-system-prompt-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-cli-system-prompt-",
   });
   const filePath = await workspace.store.write(
     "system-prompt.md",
@@ -333,7 +333,7 @@ type CliPromptImageInput = {
   imagePrompt?: string;
   workspaceDir: string;
   agentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   images?: ImageContent[];
   imageOrder?: PromptImageOrderEntry[];
   mediaImageLayout?: MediaImageLayout;

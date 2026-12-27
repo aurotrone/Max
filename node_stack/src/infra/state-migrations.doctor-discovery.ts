@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   listLegacyRegistryWorktreesForMigration,
   listRegistryWorktreesForMigration,
 } from "../agents/worktrees/registry.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { ignoreMissingPath } from "./errno.js";
 import { safeStatSync } from "./path-guards.js";
 import {
@@ -24,11 +24,11 @@ export function resolveConcreteBindingAccountId(value: unknown): string | undefi
 }
 
 export async function prepareDoctorAgentDatabaseDiscovery(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   artifactPreservingReadOnly = false,
 ): Promise<PreparedAgentDatabaseMigrationDiscovery> {
-  const registeredAgentDatabases = await inspectAurotroneRegisteredAgentDatabases({
+  const registeredAgentDatabases = await inspectMaxRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });
@@ -51,8 +51,8 @@ export async function detectManagedWorktreeStateMigration(params: {
   artifactPreservingReadOnly?: boolean;
 }): Promise<LegacyStateDetection["worktrees"]> {
   const rawRoot = path.join(params.stateDir, "worktrees");
-  const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
-  const databaseExists = safeStatSync(resolveAurotroneStateSqlitePath(stateEnv))?.isFile() === true;
+  const stateEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
+  const databaseExists = safeStatSync(resolveMaxStateSqlitePath(stateEnv))?.isFile() === true;
   const legacyIds =
     params.doctorOnlyStateMigrations === true && databaseExists
       ? listLegacyRegistryWorktreesForMigration(stateEnv, {

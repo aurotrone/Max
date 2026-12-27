@@ -70,11 +70,11 @@ suite.define(() => {
               customType: "run-failed-before-reply",
               content: "Verification could not finish. Try again.",
               timestamp: now - 1,
-              aurotroneRunError: {
+              maxRunError: {
                 runId: "failed-verification",
                 summary: "Verification could not finish. Try again.",
               },
-              __aurotrone: { id: "failure", seq: 20, runId: "failed-verification" },
+              __max: { id: "failure", seq: 20, runId: "failed-verification" },
             },
           ],
         });

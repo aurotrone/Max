@@ -8,48 +8,48 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-cron-cli-e2e" AUROTRONE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-cron-cli-e2e" MAX_IMAGE)"
 TOKEN="cron-cli-e2e-$(date +%s)-$$"
-CONTAINER_NAME="aurotrone-cron-cli-e2e-$$"
-CLIENT_LOG="$(mktemp -t aurotrone-cron-cli-log.XXXXXX)"
+CONTAINER_NAME="max-cron-cli-e2e-$$"
+CLIENT_LOG="$(mktemp -t max-cron-cli-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$CLIENT_LOG"' EXIT
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" cron-cli
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 cron-cli empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 cron-cli empty)"
 
 echo "Running in-container Gateway + cron CLI smoke..."
 set +e
 docker_e2e_run_with_harness \
   --name "$CONTAINER_NAME" \
-  -e "AUROTRONE_GATEWAY_TOKEN=$TOKEN" \
-  -e "AUROTRONE_SKIP_CHANNELS=1" \
-  -e "AUROTRONE_SKIP_GMAIL_WATCHER=1" \
-  -e "AUROTRONE_SKIP_CANVAS_HOST=1" \
-  -e "AUROTRONE_SKIP_ACPX_RUNTIME=1" \
-  -e "AUROTRONE_SKIP_ACPX_RUNTIME_PROBE=1" \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_GATEWAY_TOKEN=$TOKEN" \
+  -e "MAX_SKIP_CHANNELS=1" \
+  -e "MAX_SKIP_GMAIL_WATCHER=1" \
+  -e "MAX_SKIP_CANVAS_HOST=1" \
+  -e "MAX_SKIP_ACPX_RUNTIME=1" \
+  -e "MAX_SKIP_ACPX_RUNTIME_PROBE=1" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   -e "GW_TOKEN=$TOKEN" \
-  -e "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1" \
+  -e "MAX_ALLOW_INSECURE_PRIVATE_WS=1" \
   -i \
   "$IMAGE_NAME" \
   bash -s >"$CLIENT_LOG" 2>&1 <<'INNER'
 set -euo pipefail
 
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/max-e2e-instance.sh
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
 
-entry="$(aurotrone_e2e_resolve_entrypoint)"
+entry="$(max_e2e_resolve_entrypoint)"
 gateway_pid=
 
 cleanup_inner() {
-  aurotrone_e2e_stop_process "${gateway_pid:-}"
+  max_e2e_stop_process "${gateway_pid:-}"
 }
 
 dump_logs_on_error() {
   status=$?
   if [ "$status" -ne 0 ]; then
-    aurotrone_e2e_dump_logs \
+    max_e2e_dump_logs \
       /tmp/cron-cli-gateway.log \
       /tmp/cron-cli-status.json \
       /tmp/cron-cli-add.json \
@@ -283,9 +283,9 @@ read_json_field() {
 
 node --input-type=module -e '
   const fs = await import("node:fs/promises");
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (!configPath) {
-    throw new Error("AUROTRONE_CONFIG_PATH is required");
+    throw new Error("MAX_CONFIG_PATH is required");
   }
   const raw = await fs.readFile(configPath, "utf8").catch(() => "{}");
   const config = JSON.parse(raw || "{}");
@@ -294,21 +294,21 @@ node --input-type=module -e '
   await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
 '
 
-gateway_pid="$(aurotrone_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
-aurotrone_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
+gateway_pid="$(max_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
+max_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
 
 run_operator_authority_matrix create
-aurotrone_e2e_stop_process "$gateway_pid"
+max_e2e_stop_process "$gateway_pid"
 gateway_pid=
-gateway_pid="$(aurotrone_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
-aurotrone_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
+gateway_pid="$(max_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
+max_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
 run_operator_authority_matrix verify
 
 cron_cli status --json > /tmp/cron-cli-status.json
 cron_add_args=(
   "cli cron smoke"
   --cron "*/5 * * * *"
-  --command "printf aurotrone-cli-cron-ok"
+  --command "printf max-cli-cron-ok"
   --no-deliver
   --timeout-seconds 15
   --json
@@ -474,7 +474,7 @@ node --input-type=module -e '
   const fs = await import("node:fs/promises");
   const value = JSON.parse(await fs.readFile("/tmp/cron-cli-runs.json", "utf8"));
   const matching = Array.isArray(value.entries)
-    ? value.entries.find((entry) => entry.status === "ok" && entry.summary === "aurotrone-cli-cron-ok")
+    ? value.entries.find((entry) => entry.status === "ok" && entry.summary === "max-cli-cron-ok")
     : undefined;
   if (!matching) {
     throw new Error("cron runs missing successful command summary");

@@ -1,11 +1,11 @@
-import type { AnyAgentTool, AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
-import { withRestoredMocks } from "aurotrone/plugin-sdk/test-node-mocks";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/tool-results";
+import type { AnyAgentTool, MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/runtime-doctor-migrations";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
+import { withRestoredMocks } from "max/plugin-sdk/test-node-mocks";
+import type { AgentToolResult } from "max/plugin-sdk/tool-results";
 import { vi } from "vitest";
 import type { GoogleMeetCalendarLookupResult } from "../calendar.js";
 import { listGoogleMeetCalendarEvents } from "../calendar.js";
@@ -20,12 +20,12 @@ import { MEET_URL, meetBrowserState } from "./fixtures.test-helpers.js";
 
 export { captureStdout } from "./fixtures.test-helpers.js";
 
-type GoogleMeetTestPluginService = Parameters<AurotronePluginApi["registerService"]>[0];
+type GoogleMeetTestPluginService = Parameters<MaxPluginApi["registerService"]>[0];
 
 type GoogleMeetTestPluginEntry = {
-  register(api: AurotronePluginApi): void;
+  register(api: MaxPluginApi): void;
 };
-type NodeRuntime = AurotronePluginApi["runtime"]["nodes"];
+type NodeRuntime = MaxPluginApi["runtime"]["nodes"];
 type GatewayRequest = (
   method: string,
   params?: Record<string, unknown>,
@@ -138,7 +138,7 @@ export function setupGoogleMeetPlugin(
       const stdout = argv[0]?.endsWith("system_profiler")
         ? "BlackHole 2ch"
         : isPulseAudioList
-          ? "1\taurotrone_meeting_audio\n"
+          ? "1\tmax_meeting_audio\n"
           : "";
       return { code: 0, stdout, stderr: "" };
     },
@@ -180,7 +180,7 @@ export function setupGoogleMeetPlugin(
         formatNativeDependencyHint: vi.fn(() => "Install with brew install blackhole-2ch."),
       },
       nodes: { list: nodesList, invoke: nodesInvoke },
-    } as unknown as AurotronePluginApi["runtime"],
+    } as unknown as MaxPluginApi["runtime"],
     logger: noopLogger,
     registerGatewayMethod: (method: string, handler: unknown) => methods.set(method, handler),
     registerTool: (tool) => {

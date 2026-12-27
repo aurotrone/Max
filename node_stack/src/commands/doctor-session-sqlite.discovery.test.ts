@@ -20,11 +20,11 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import * as migrationRun from "../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import { closeAurotroneAgentDatabasesForTest as closeAgentHandles } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest as closeAgentHandles } from "../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { collectRecoveryInventory } from "./doctor-session-sqlite-recovery-inventory.js";
 import { restoreSessionSqliteMigrationRun } from "./doctor-session-sqlite-restore.js";
 import {
@@ -48,7 +48,7 @@ function expectBytes(files: Iterable<readonly [string, string]>) {
 function writeJson(file: string, data: unknown) {
   fs.writeFileSync(file, JSON.stringify(data));
 }
-function discoveryState(state: AurotroneTestState) {
+function discoveryState(state: MaxTestState) {
   fs.mkdirSync(state.sessionsDir(), { recursive: true });
   const sessions = fs.realpathSync(state.sessionsDir());
   const store = path.join(sessions, "sessions.json");
@@ -72,7 +72,7 @@ function discoveryState(state: AurotroneTestState) {
   };
 }
 async function retainSources(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sources: string[],
   { version, remounted = false }: { version?: string; remounted?: boolean } = {},
 ) {
@@ -141,7 +141,7 @@ function transcript(id: string, phrase: string) {
 }
 
 it("retains growing duplicate archives and the restore refusal without leaking its descriptor", () =>
-  withAurotroneTestState({ label: "doctor-restore-growing-archive" }, async (state) => {
+  withMaxTestState({ label: "doctor-restore-growing-archive" }, async (state) => {
     const { sessions, target, archiveDir } = discoveryState(state);
     fs.mkdirSync(archiveDir);
     const sourcePath = path.join(sessions, "session.jsonl");
@@ -191,7 +191,7 @@ it("retains growing duplicate archives and the restore refusal without leaking i
   }));
 
 it("admits transcript-only retired agents through the public selector", () =>
-  withAurotroneTestState({ label: "doctor-transcript-only" }, async (state) => {
+  withMaxTestState({ label: "doctor-transcript-only" }, async (state) => {
     const run = (mode: Parameters<typeof runDoctorSessionSqlite>[0]["mode"]) =>
       runDoctorSessionSqlite({ mode, agent: "retired", cfg: {}, env: state.env });
     const sessions = state.sessionsDir("retired");
@@ -226,7 +226,7 @@ it("admits transcript-only retired agents through the public selector", () =>
 it.each(["lineage", "generated"] as const)(
   "imports primary history without changing its logical owner (%s)",
   (variant) =>
-    withAurotroneTestState({ label: "doctor-primary-history" }, async (state) => {
+    withMaxTestState({ label: "doctor-primary-history" }, async (state) => {
       const { store, run, search, writeTranscript, entry: readEntry } = discoveryState(state);
       const key = "agent:main:main";
       const id = "11111111-1111-4111-8111-111111111111";
@@ -259,7 +259,7 @@ it.each(["lineage", "generated"] as const)(
 );
 
 it("recovers a completed old archive once, preserves bytes, and does not resurrect user-deleted history", () =>
-  withAurotroneTestState({ label: "doctor-archive-discovery" }, async (state) => {
+  withMaxTestState({ label: "doctor-archive-discovery" }, async (state) => {
     const { sessions, store, target, archiveDir, run, scope, search } = discoveryState(state);
     const id = "33333333-3333-4333-8333-333333333333";
     const original = path.join(sessions, `${id}.jsonl`);
@@ -333,7 +333,7 @@ it("recovers a completed old archive once, preserves bytes, and does not resurre
   }));
 
 it("recover settles identical repeated archives across retained manifests and names differing pairs", () =>
-  withAurotroneTestState({ label: "doctor-duplicate-archives" }, async (state) => {
+  withMaxTestState({ label: "doctor-duplicate-archives" }, async (state) => {
     const { sessions, target, archiveDir, run, search } = discoveryState(state);
     fs.mkdirSync(archiveDir);
     const ids = ["identical", "different"];
@@ -395,7 +395,7 @@ it("recover settles identical repeated archives across retained manifests and na
   }));
 
 it.each([false, true])("imports renamed primary history (archived: %s)", (archived) =>
-  withAurotroneTestState({ label: "doctor-renamed-history" }, async (state) => {
+  withMaxTestState({ label: "doctor-renamed-history" }, async (state) => {
     const { sessions, run, search } = discoveryState(state);
     const source = path.join(sessions, "renamed.jsonl");
     const bytes = transcript("original-id", "renamedhistoryneedle");
@@ -419,7 +419,7 @@ it.each([false, true])("imports renamed primary history (archived: %s)", (archiv
 );
 
 it("keeps diagnostic, deleted, and ambiguous inputs out of searchable history", () =>
-  withAurotroneTestState({ label: "doctor-discovery-negative" }, async (state) => {
+  withMaxTestState({ label: "doctor-discovery-negative" }, async (state) => {
     const { sessions, store, run, search } = discoveryState(state);
     fs.writeFileSync(store, "{}");
     const primary = "44444444-4444-4444-8444-444444444444";
@@ -429,7 +429,7 @@ it("keeps diagnostic, deleted, and ambiguous inputs out of searchable history", 
       [
         `${primary}.trajectory.jsonl`,
         JSON.stringify({
-          traceSchema: "aurotrone-trajectory",
+          traceSchema: "max-trajectory",
           message: { role: "user", content: "diagnosticneedle" },
         }) + "\n",
       ],
@@ -486,7 +486,7 @@ it("keeps diagnostic, deleted, and ambiguous inputs out of searchable history", 
 it.each(["device changed", "metadata changed", "legacy cron stub"])(
   "uses a 2026.9.4 archived registry under current SQLite state: %s",
   (archiveState) =>
-    withAurotroneTestState({ label: "doctor-archived-lineage" }, async (state) => {
+    withMaxTestState({ label: "doctor-archived-lineage" }, async (state) => {
       const { sessions, store, run, scope, search, entry } = discoveryState(state);
       const key = "agent:main:main";
       const id = "66666666-6666-4666-8666-666666666666";
@@ -547,7 +547,7 @@ it.each(["device changed", "metadata changed", "legacy cron stub"])(
           expect(issue.code).toBe("historical_transcript_deferred");
           for (const text of [
             "no longer matches its migration receipt",
-            "https://docs.aurotrone.ai/cli/doctor/sqlite-maintenance#changed-archived-registry",
+            "https://docs.max.ai/cli/doctor/sqlite-maintenance#changed-archived-registry",
           ]) {
             expect(issue.message).toContain(text);
           }
@@ -580,7 +580,7 @@ it.each([
   { name: "non-object JSON", bytes: Buffer.from("[]") },
   { name: "invalid UTF-8", bytes: Buffer.from([0x7b, 0x22, 0xc0, 0xaf, 0x22, 0x3a, 0x31, 0x7d]) },
 ])("defers history when a verified archived registry contains $name", async ({ bytes }) => {
-  await withAurotroneTestState({ label: "doctor-malformed-archived-registry" }, async (state) => {
+  await withMaxTestState({ label: "doctor-malformed-archived-registry" }, async (state) => {
     const { sessions, store, run, search } = discoveryState(state);
     const original = path.join(sessions, "77777777-7777-4777-8777-777777777777.jsonl");
     fs.writeFileSync(
@@ -602,7 +602,7 @@ it.each([
 it.each(["restored", "bytes changed", "mtime changed", "hard linked"] as const)(
   "recovers only a verified inode-only restored registry: %s",
   (variant) =>
-    withAurotroneTestState({ label: "doctor-restored-registry" }, async (state) => {
+    withMaxTestState({ label: "doctor-restored-registry" }, async (state) => {
       const { sessions, store, run, scope, entry, search } = discoveryState(state);
       const key = "agent:main:main";
       const id = "99999999-9999-4999-8999-999999999999";
@@ -676,7 +676,7 @@ it.each(["restored", "bytes changed", "mtime changed", "hard linked"] as const)(
 );
 
 it("preserves retained shared aliases after the old migration cleared their filenames", () =>
-  withAurotroneTestState({ label: "doctor-shared-archive" }, async (state) => {
+  withMaxTestState({ label: "doctor-shared-archive" }, async (state) => {
     const { sessions, store, run, search, entry: readEntry } = discoveryState(state);
     const id = "shared-session";
     const entries = {

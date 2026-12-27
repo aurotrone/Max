@@ -1,6 +1,6 @@
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
-import { streamSimpleOpenAIResponses } from "@aurotrone/ai/internal/openai";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
+import { streamSimpleOpenAIResponses } from "@max/ai/internal/openai";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
 import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
@@ -12,8 +12,8 @@ const catalogTransport = vi.hoisted(() => ({
   releases: [] as Array<() => Promise<void>>,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: vi.fn(async (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {
@@ -28,7 +28,7 @@ vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   };
 });
 
-import type { ProviderResolveDynamicModelContext } from "aurotrone/plugin-sdk/core";
+import type { ProviderResolveDynamicModelContext } from "max/plugin-sdk/core";
 import {
   COPILOT_MODELS_LIST_DEFAULT_TIMEOUT_MS,
   fetchCopilotModelCatalog,
@@ -375,7 +375,7 @@ describe("fetchCopilotModelCatalog", () => {
       expect(model.thinkingLevelMap).toEqual({ xhigh: null, max: null });
     }
   });
-  it("sends adaptive thinking for a listed Claude id Aurotrone does not know", async () => {
+  it("sends adaptive thinking for a listed Claude id Max does not know", async () => {
     const [listed] = await fetchSelectionFixture([
       {
         id: "claude-novel-9",

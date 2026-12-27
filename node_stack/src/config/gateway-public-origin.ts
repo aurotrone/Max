@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export function resolveGatewayPublicOrigin(
-  config: Pick<AurotroneConfig, "gateway"> | null | undefined,
+  config: Pick<MaxConfig, "gateway"> | null | undefined,
 ): string | undefined {
   const raw = config?.gateway?.publicOrigin?.trim();
   if (!raw) {

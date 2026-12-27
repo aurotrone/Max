@@ -6,24 +6,24 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { planLegacyConfigForUpdateChannel } from "../../commands/doctor/legacy-config-repair.js";
 import { createConfigIO } from "../../config/io.js";
-import { withTempHome, writeAurotroneConfig } from "../../config/test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withTempHome, writeMaxConfig } from "../../config/test-helpers.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { reconstructAgentDeletionJournal } from "../../state/agent-deletion-journal-recovery.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { unregisterMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import {
@@ -37,17 +37,17 @@ import { captureOwnedManagedUpdatePreflightContext } from "./update-command-mana
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 describe("target-release database schema preflight", () => {
   it("admits matching caller and service contexts while a writer keeps committing", async () => {
     const home = fs.realpathSync.native(tempDirs.make("update-busy-preflight-"));
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const callerEnv = { HOME: home };
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const source = openAurotroneStateDatabase({ env }).path;
+    const env = { MAX_STATE_DIR: stateDir };
+    const source = openMaxStateDatabase({ env }).path;
     const writer = new Worker(
       `
       const { parentPort, workerData } = require("node:worker_threads");
@@ -76,7 +76,7 @@ describe("target-release database schema preflight", () => {
     try {
       await once(writer, "message");
       const result = await checkTargetDatabaseSchemasForContexts(
-        { state: AUROTRONE_STATE_SCHEMA_VERSION, agent: AUROTRONE_AGENT_SCHEMA_VERSION },
+        { state: MAX_STATE_SCHEMA_VERSION, agent: MAX_AGENT_SCHEMA_VERSION },
         [
           { config: {}, env: callerEnv },
           { config: {}, env: { ...env } },
@@ -101,16 +101,16 @@ describe("target-release database schema preflight", () => {
   });
 
   it.each([
-    { outcome: "accepts compatible", version: AUROTRONE_AGENT_SCHEMA_VERSION, refusal: false },
-    { outcome: "refuses newer", version: AUROTRONE_AGENT_SCHEMA_VERSION + 1, refusal: true },
+    { outcome: "accepts compatible", version: MAX_AGENT_SCHEMA_VERSION, refusal: false },
+    { outcome: "refuses newer", version: MAX_AGENT_SCHEMA_VERSION + 1, refusal: true },
   ])("$outcome agent schemas committed to active WAL", async ({ version, refusal }) => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-wal-state-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
-    openAurotroneStateDatabase({ env });
-    const agentPath = openAurotroneAgentDatabase({ agentId: "main", env }).path;
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    const stateDir = fs.realpathSync.native(tempDirs.make("max-update-wal-state-"));
+    const env = { MAX_STATE_DIR: stateDir };
+    const config: MaxConfig = { agents: { entries: { main: {} } } };
+    openMaxStateDatabase({ env });
+    const agentPath = openMaxAgentDatabase({ agentId: "main", env }).path;
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     const { DatabaseSync } = requireNodeSqlite();
     const databaseBefore = fs.readFileSync(agentPath);
     const agent = new DatabaseSync(agentPath);
@@ -119,11 +119,11 @@ describe("target-release database schema preflight", () => {
       agent.exec("PRAGMA wal_checkpoint(TRUNCATE);");
       agent.exec(`PRAGMA user_version = ${version};`);
       const walBefore = fs.readFileSync(`${agentPath}-wal`);
-      expect(databaseBefore.readUInt32BE(60)).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+      expect(databaseBefore.readUInt32BE(60)).toBe(MAX_AGENT_SCHEMA_VERSION);
       expect(walBefore.length).toBeGreaterThan(32);
 
       const result = await checkTargetDatabaseSchemasForContexts(
-        { state: AUROTRONE_STATE_SCHEMA_VERSION, agent: AUROTRONE_AGENT_SCHEMA_VERSION },
+        { state: MAX_STATE_SCHEMA_VERSION, agent: MAX_AGENT_SCHEMA_VERSION },
         [{ config, env }],
       );
 
@@ -135,7 +135,7 @@ describe("target-release database schema preflight", () => {
                 kind: "agent",
                 path: agentPath,
                 foundVersion: version,
-                supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+                supportedVersion: MAX_AGENT_SCHEMA_VERSION,
               }),
             ]
           : [],
@@ -151,24 +151,24 @@ describe("target-release database schema preflight", () => {
   it.runIf(process.platform !== "win32")(
     "deduplicates alias refusals without losing their lexical import boundaries",
     async () => {
-      const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-union-state-"));
-      const aliasRoot = tempDirs.make("aurotrone-update-union-alias-");
+      const stateDir = fs.realpathSync.native(tempDirs.make("max-update-union-state-"));
+      const aliasRoot = tempDirs.make("max-update-union-alias-");
       const stateAlias = path.join(aliasRoot, "state-link");
       fs.symlinkSync(stateDir, stateAlias, "dir");
-      const env = { AUROTRONE_STATE_DIR: stateDir };
-      const statePath = openAurotroneStateDatabase({ env }).path;
-      const externalDir = tempDirs.make("aurotrone-update-union-external-");
-      const externalPath = openAurotroneAgentDatabase({
+      const env = { MAX_STATE_DIR: stateDir };
+      const statePath = openMaxStateDatabase({ env }).path;
+      const externalDir = tempDirs.make("max-update-union-external-");
+      const externalPath = openMaxAgentDatabase({
         agentId: "external",
         env,
-        path: path.join(externalDir, "aurotrone-agent.sqlite"),
+        path: path.join(externalDir, "max-agent.sqlite"),
       }).path;
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
       const importsDir = path.join(stateDir, "imports");
       fs.mkdirSync(importsDir);
       fs.symlinkSync(externalDir, path.join(importsDir, "external"), "dir");
-      const registeredPath = path.join(importsDir, "external", "aurotrone-agent.sqlite");
+      const registeredPath = path.join(importsDir, "external", "max-agent.sqlite");
       const { DatabaseSync } = requireNodeSqlite();
       const state = new DatabaseSync(statePath);
       state.exec("PRAGMA user_version = 9;");
@@ -179,11 +179,11 @@ describe("target-release database schema preflight", () => {
       const external = new DatabaseSync(externalPath);
       external.exec("PRAGMA user_version = 12;");
       external.close();
-      const config: AurotroneConfig = {};
+      const config: MaxConfig = {};
 
       const result = await checkTargetDatabaseSchemasForContexts({ state: 3, agent: 11 }, [
-        { config, env: { AUROTRONE_STATE_DIR: stateDir } },
-        { config, env: { AUROTRONE_STATE_DIR: stateAlias } },
+        { config, env: { MAX_STATE_DIR: stateDir } },
+        { config, env: { MAX_STATE_DIR: stateAlias } },
       ]);
 
       expect(result.incompatible).toEqual([
@@ -195,16 +195,16 @@ describe("target-release database schema preflight", () => {
   );
 
   it("refuses v2026.8.1 before mutating v2026.7.1-2 shared state when an agent store is unreadable", async () => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-7-to-8-state-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const config: AurotroneConfig = {
+    const stateDir = fs.realpathSync.native(tempDirs.make("max-update-7-to-8-state-"));
+    const env = { MAX_STATE_DIR: stateDir };
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, worker: {} } },
     };
-    const statePath = openAurotroneStateDatabase({ env }).path;
-    const agentPath = openAurotroneAgentDatabase({ agentId: "worker", env }).path;
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
-    unregisterAurotroneAgentDatabase({ agentId: "worker", env, path: agentPath });
+    const statePath = openMaxStateDatabase({ env }).path;
+    const agentPath = openMaxAgentDatabase({ agentId: "worker", env }).path;
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
+    unregisterMaxAgentDatabase({ agentId: "worker", env, path: agentPath });
     const { DatabaseSync } = requireNodeSqlite();
     const state = new DatabaseSync(statePath);
     state.exec("PRAGMA user_version = 1; UPDATE schema_meta SET schema_version = 1;");
@@ -231,23 +231,23 @@ describe("target-release database schema preflight", () => {
   });
 
   it("finds every multi-agent store before refusing a v2026.7.1-2 target", async () => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-preflight-state-"));
-    const customDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-preflight-custom-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const config: AurotroneConfig = {
+    const stateDir = fs.realpathSync.native(tempDirs.make("max-update-preflight-state-"));
+    const customDir = fs.realpathSync.native(tempDirs.make("max-update-preflight-custom-"));
+    const env = { MAX_STATE_DIR: stateDir };
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, configured: {} } },
     };
-    openAurotroneStateDatabase({ env });
-    const configuredPath = openAurotroneAgentDatabase({ agentId: "configured", env }).path;
-    const unregisteredPath = openAurotroneAgentDatabase({ agentId: "retired", env }).path;
-    const registeredCustomPath = openAurotroneAgentDatabase({
+    openMaxStateDatabase({ env });
+    const configuredPath = openMaxAgentDatabase({ agentId: "configured", env }).path;
+    const unregisteredPath = openMaxAgentDatabase({ agentId: "retired", env }).path;
+    const registeredCustomPath = openMaxAgentDatabase({
       agentId: "registered-custom",
       env,
-      path: path.join(customDir, "registered", "aurotrone-agent.sqlite"),
+      path: path.join(customDir, "registered", "max-agent.sqlite"),
     }).path;
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
-    unregisterAurotroneAgentDatabase({ agentId: "retired", env, path: unregisteredPath });
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
+    unregisterMaxAgentDatabase({ agentId: "retired", env, path: unregisteredPath });
 
     const before = [configuredPath, unregisteredPath, registeredCustomPath].map((pathname) => ({
       pathname,
@@ -276,10 +276,10 @@ describe("target-release database schema preflight", () => {
   });
 
   it("unions custom stores across matching contexts and observes deletion holds at the next checkpoint", async () => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-custom-state-"));
-    const customDir = fs.realpathSync.native(tempDirs.make("aurotrone-update-custom-root-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const serviceHome = fs.realpathSync.native(tempDirs.make("aurotrone-update-service-home-"));
+    const stateDir = fs.realpathSync.native(tempDirs.make("max-update-custom-state-"));
+    const customDir = fs.realpathSync.native(tempDirs.make("max-update-custom-root-"));
+    const env = { MAX_STATE_DIR: stateDir };
+    const serviceHome = fs.realpathSync.native(tempDirs.make("max-update-service-home-"));
     const agents = { ownership: "explicit" as const, entries: { main: {}, ops: {} } };
     const contexts = [
       {
@@ -294,22 +294,22 @@ describe("target-release database schema preflight", () => {
         env: { ...env, HOME: serviceHome },
       },
     ];
-    openAurotroneStateDatabase({ env });
+    openMaxStateDatabase({ env });
     const customTargets = [customDir, path.join(serviceHome, "custom")].flatMap((directory) =>
       ["main", "ops"].map((agentId) => ({
         agentId,
-        path: openAurotroneAgentDatabase({
+        path: openMaxAgentDatabase({
           agentId,
           env,
-          path: path.join(directory, agentId, "aurotrone-agent.sqlite"),
+          path: path.join(directory, agentId, "max-agent.sqlite"),
         }).path,
       })),
     );
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     for (const target of customTargets) {
-      unregisterAurotroneAgentDatabase({ ...target, env });
+      unregisterMaxAgentDatabase({ ...target, env });
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const customPaths = customTargets.map((target) => target.path);
 
     const result = await checkTargetDatabaseSchemasForContexts({ state: 1, agent: 1 }, contexts);
@@ -322,33 +322,33 @@ describe("target-release database schema preflight", () => {
     expect(result.indeterminate).toEqual([]);
     const held = customTargets.at(-1)!;
     const heldBefore = fs.readFileSync(held.path);
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => {
         database.db.exec("DROP TABLE agent_deletion_journal");
         reconstructAgentDeletionJournal(database, [held]);
       },
       { env },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const refreshed = await checkTargetDatabaseSchemasForContexts({ state: 1, agent: 1 }, contexts);
     expect(agentPaths(refreshed)).toEqual(customPaths.filter((pathname) => pathname !== held.path));
     expect(refreshed.indeterminate).toEqual([]);
     expect(fs.readFileSync(held.path).equals(heldBefore), held.path).toBe(true);
-    expect(env).toEqual({ AUROTRONE_STATE_DIR: stateDir });
-    expect(contexts[1]?.env).toEqual({ AUROTRONE_STATE_DIR: stateDir, HOME: serviceHome });
+    expect(env).toEqual({ MAX_STATE_DIR: stateDir });
+    expect(contexts[1]?.env).toEqual({ MAX_STATE_DIR: stateDir, HOME: serviceHome });
   });
 });
 
 describe("planned legacy configuration admission", () => {
   it("keeps profile ownership and authored bytes across different profile", async () => {
     await withTempHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeAurotroneConfig(home, {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        const configPath = await writeMaxConfig(home, {
           gateway: { $include: "gateway.json" },
         });
         const includePath = path.join(path.dirname(configPath), "gateway.json");
         fs.writeFileSync(includePath, '{"mode":"local","bind":"localhost"}\n');
-        const env = { ...process.env, AUROTRONE_CONFIG_PATH: configPath };
+        const env = { ...process.env, MAX_CONFIG_PATH: configPath };
         const original = fs.readFileSync(configPath);
         const originalInclude = fs.readFileSync(includePath);
         const { snapshot, writeOptions } = await createConfigIO({
@@ -362,9 +362,9 @@ describe("planned legacy configuration admission", () => {
           captureTargetDatabaseSchemaContext(env).then(() => true),
         ).rejects.toMatchObject({
           reason: "invalid-config",
-          message: expect.stringMatching(/gateway\.bind:[\s\S]*aurotrone doctor --fix/),
+          message: expect.stringMatching(/gateway\.bind:[\s\S]*max doctor --fix/),
         });
-        const { contexts } = await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath }, () =>
+        const { contexts } = await withEnvAsync({ MAX_CONFIG_PATH: configPath }, () =>
           inspectUpdateDatabaseContexts({
             roots: [],
             updateInstallKind: "package",
@@ -381,12 +381,12 @@ describe("planned legacy configuration admission", () => {
         expect(context.configSnapshot.raw).toBe(original.toString());
         expect(fs.readFileSync(configPath)).toEqual(original);
         expect(fs.readFileSync(includePath)).toEqual(originalInclude);
-        expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
+        expect(fs.existsSync(resolveMaxStateSqlitePath(env))).toBe(false);
         const otherPath = path.join(path.dirname(configPath), "other.json");
         fs.writeFileSync(otherPath, original);
         await expect(
           captureTargetDatabaseSchemaContext(
-            { ...env, AUROTRONE_CONFIG_PATH: otherPath },
+            { ...env, MAX_CONFIG_PATH: otherPath },
             { legacyConfigPlan },
           ).then(() => true),
         ).rejects.toMatchObject({ reason: "invalid-config" });
@@ -399,15 +399,15 @@ describe("planned migration managed profile isolation", () => {
   it("reports invalid model policy paths without disclosing their values", async () => {
     await withTempHome(async (home) => {
       const rejectedValue = "synthetic-private-config-value";
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         agents: { defaults: { modelPolicy: { allow: [rejectedValue] } } },
       });
-      const env = { ...process.env, AUROTRONE_CONFIG_PATH: configPath };
+      const env = { ...process.env, MAX_CONFIG_PATH: configPath };
       const before = fs.readFileSync(configPath);
       const inspected = captureTargetDatabaseSchemaContext(env);
       await expect(inspected).rejects.toMatchObject({ reason: "invalid-config" });
       await expect(inspected).rejects.toThrow("agents.defaults.modelPolicy.allow.0:");
-      await expect(inspected).rejects.toThrow("aurotrone doctor --fix");
+      await expect(inspected).rejects.toThrow("max doctor --fix");
       await expect(inspected).rejects.not.toThrow(rejectedValue);
       expect(fs.readFileSync(configPath)).toEqual(before);
     });
@@ -415,10 +415,10 @@ describe("planned migration managed profile isolation", () => {
 
   it("admits a newly valid replacement without reusing the prior legacy plan", async () => {
     await withTempHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local", bind: "localhost" },
       });
-      const env = { ...process.env, AUROTRONE_CONFIG_PATH: configPath };
+      const env = { ...process.env, MAX_CONFIG_PATH: configPath };
       const { snapshot, writeOptions } = await createConfigIO({
         env,
         observe: false,
@@ -432,7 +432,7 @@ describe("planned migration managed profile isolation", () => {
       expect(current.configSnapshot.raw).toBe(replacement);
       expect(current.legacyConfigPlan).toBeUndefined();
       expect(fs.readFileSync(configPath, "utf8")).toBe(replacement);
-      expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
+      expect(fs.existsSync(resolveMaxStateSqlitePath(env))).toBe(false);
     });
   });
 
@@ -443,11 +443,11 @@ describe("planned migration managed profile isolation", () => {
     "other invalid source",
   ] as const)("admits only the owned service's config: %s", async (scenario) => {
     await withTempHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const callerPath = await writeAurotroneConfig(home, {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        const callerPath = await writeMaxConfig(home, {
           gateway: { mode: "local", bind: "localhost" },
         });
-        const callerEnv = { ...process.env, AUROTRONE_CONFIG_PATH: callerPath };
+        const callerEnv = { ...process.env, MAX_CONFIG_PATH: callerPath };
         const { snapshot, writeOptions } = await createConfigIO({
           env: callerEnv,
           observe: false,
@@ -468,7 +468,7 @@ describe("planned migration managed profile isolation", () => {
           });
         }
         const before = fs.readFileSync(servicePath);
-        const serviceEnv = { ...callerEnv, AUROTRONE_CONFIG_PATH: servicePath };
+        const serviceEnv = { ...callerEnv, MAX_CONFIG_PATH: servicePath };
         const originalEnv = { ...process.env };
         const inspected = captureOwnedManagedUpdatePreflightContext({
           processEnv: callerEnv,
@@ -482,7 +482,7 @@ describe("planned migration managed profile isolation", () => {
             serviceDefinitionEnv: serviceEnv,
             serviceUpdateVerdict: {
               kind: "owned",
-              root: "/synthetic/aurotrone",
+              root: "/synthetic/max",
               fingerprint: "owned",
               refreshDefinition: false,
             },
@@ -502,7 +502,7 @@ describe("planned migration managed profile isolation", () => {
           }
         }
         expect(fs.readFileSync(servicePath)).toEqual(before);
-        expect(fs.existsSync(resolveAurotroneStateSqlitePath(serviceEnv))).toBe(false);
+        expect(fs.existsSync(resolveMaxStateSqlitePath(serviceEnv))).toBe(false);
         expect({ ...process.env }).toEqual(originalEnv);
       });
     });

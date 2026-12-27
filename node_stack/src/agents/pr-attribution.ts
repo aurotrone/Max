@@ -6,7 +6,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { getUserPreferenceValues } from "../state/user-preferences.js";
 
-const PR_ATTRIBUTION_OPTOUT = "<!-- aurotrone:attribution=off -->";
+const PR_ATTRIBUTION_OPTOUT = "<!-- max:attribution=off -->";
 const log = createSubsystemLogger("agents/pr-attribution");
 
 export async function preparePrAttribution(params: {

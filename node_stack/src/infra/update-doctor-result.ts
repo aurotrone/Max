@@ -4,14 +4,14 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { collectNestedErrorCandidates } from "./error-graph-internal.js";
 import { formatErrorMessage } from "./errors.js";
 import {
-  resolvePreferredAurotroneTmpDir,
-  type ResolvePreferredAurotroneTmpDirOptions,
-} from "./tmp-aurotrone-dir.js";
+  resolvePreferredMaxTmpDir,
+  type ResolvePreferredMaxTmpDirOptions,
+} from "./tmp-max-dir.js";
 import type {
   UpdateDatabaseGenerations,
   UpdateDatabaseWriteReceipt,
@@ -49,10 +49,10 @@ export {
 } from "./update-doctor-config-capture.js";
 
 export const UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV =
-  "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH";
+  "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH";
 export const UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE = 86;
 const UPDATE_POST_INSTALL_DOCTOR_RESULT_FILENAME_RE =
-  /^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu;
+  /^max-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu;
 
 export type PackageUpdateStepAdvisory = {
   kind: "package-post-install-doctor";
@@ -315,7 +315,7 @@ export function createUpdateDoctorDatabaseWriteCapture(
     },
     async admit(interval?: "predecessor-stop") {
       if (interval === "predecessor-stop") {
-        const maintenance = getAurotroneDatabaseMaintenanceScope();
+        const maintenance = getMaxDatabaseMaintenanceScope();
         if (!maintenance?.ownsSchemaMaintenance) {
           throw new Error("Predecessor stop admission requires schema maintenance custody.");
         }
@@ -342,7 +342,7 @@ export function createUpdateDoctorDatabaseWriteCapture(
         const matches = isDeepStrictEqual(generations, expectedGenerations);
         if (first && matches) {
           sharedLedger = {
-            path: resolveUpdateSqlitePath(resolveAurotroneStateSqlitePath(options.env)),
+            path: resolveUpdateSqlitePath(resolveMaxStateSqlitePath(options.env)),
             readerPinned: false,
           };
         }
@@ -413,19 +413,19 @@ export function recordUpdateDoctorDeferredInspectionChecks(
 }
 
 export function createUpdatePostInstallDoctorResultPath(
-  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredMaxTmpDirOptions, "tmpdir">,
 ): string {
   return path.join(
-    resolvePreferredAurotroneTmpDir(options),
-    `aurotrone-update-doctor-${process.pid}-${randomUUID()}.json`,
+    resolvePreferredMaxTmpDir(options),
+    `max-update-doctor-${process.pid}-${randomUUID()}.json`,
   );
 }
 
 function resolveSafeUpdatePostInstallDoctorResultPath(
   resultPath: string,
-  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredMaxTmpDirOptions, "tmpdir">,
 ): string {
-  const tempRoot = path.resolve(resolvePreferredAurotroneTmpDir(options));
+  const tempRoot = path.resolve(resolvePreferredMaxTmpDir(options));
   const resolvedPath = path.resolve(resultPath);
   if (
     path.dirname(resolvedPath) !== tempRoot ||
@@ -471,7 +471,7 @@ export async function writeUpdatePostInstallDoctorResult(params: {
 
 export async function consumeUpdatePostInstallDoctorResult(
   resultPath: string,
-  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredMaxTmpDirOptions, "tmpdir">,
 ): Promise<UpdatePostInstallDoctorResult | null> {
   let safeResultPath: string;
   try {

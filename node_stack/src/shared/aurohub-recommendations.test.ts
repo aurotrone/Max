@@ -10,13 +10,13 @@ describe("readAuroHubRecommendations", () => {
   it("keeps Unicode limits and normalized URLs when reading a card", () => {
     const card = {
       type: "aurohub",
-      id: "@aurotrone/calendar",
+      id: "@max/calendar",
       name: "🦞".repeat(120),
       installed: false,
       official: true,
       kind: "skill",
       registry: " https://auro\nhub.ai ",
-      skillRef: "@aurotrone/calendar",
+      skillRef: "@max/calendar",
       iconUrl: " https://example.com/icon.svg ",
     };
     expect(readAuroHubRecommendation(card)).toEqual({
@@ -30,7 +30,7 @@ describe("readAuroHubRecommendations", () => {
       { ...card, iconUrl: "/relative.svg" },
       { ...card, registry: "not a URL" },
       { ...card, pluginId: "unexpected" },
-      { ...card, skillRef: "@aurotrone/other" },
+      { ...card, skillRef: "@max/other" },
     ]) {
       expect(readAuroHubRecommendation(invalid)).toBeUndefined();
     }
@@ -47,13 +47,13 @@ describe("readAuroHubRecommendations", () => {
     } satisfies AuroHubRecommendation;
     const skill = {
       type: "aurohub",
-      id: "@aurotrone/calendar",
+      id: "@max/calendar",
       name: "Calendar skill",
       installed: true,
       official: true,
       kind: "skill",
       registry: "https://aurohub.ai",
-      skillRef: "@aurotrone/calendar",
+      skillRef: "@max/calendar",
     } satisfies AuroHubRecommendation;
     const cases: Array<{ value: unknown; expected: AuroHubRecommendation[] }> = [
       { value: undefined, expected: [] },

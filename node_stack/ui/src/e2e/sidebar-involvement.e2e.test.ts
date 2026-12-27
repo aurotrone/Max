@@ -78,7 +78,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "chat");
         await chooseSidebarOwner(page, "all");
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const row = (key: string) => sidebar.locator(`[data-session-key="` + key + `"]`);
         await row(unrelatedKey).waitFor();
         const toggle = sidebar.locator(`[data-child-session-toggle="` + sharedKey + `"]`);
@@ -99,7 +99,7 @@ suite.define(() => {
         }
         await row(nestedKey).waitFor();
         await page.mouse.move(1000, 800);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const surface = page.locator("aside.sidebar");
           const frame = await takeControlUiScreenshotFrame(
             page,

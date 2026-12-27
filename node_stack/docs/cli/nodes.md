@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone nodes` (status, pairing, invoke, camera/screen/location/notify and the macOS widget panel)"
+summary: "CLI reference for `max nodes` (status, pairing, invoke, camera/screen/location/notify and the macOS widget panel)"
 read_when:
   - You're managing paired nodes (cameras, screen, or the macOS widget panel)
   - You need to approve requests or invoke node commands
 title: "Nodes CLI"
 ---
 
-# `aurotrone nodes`
+# `max nodes`
 
 Manage paired nodes (devices) and invoke node capabilities.
 
@@ -31,14 +31,14 @@ recordings. Nodes may impose their own capture limits.
 ## Status
 
 ```bash
-aurotrone nodes status
-aurotrone nodes status --connected
-aurotrone nodes status --last-connected 24h
-aurotrone nodes list
-aurotrone nodes describe --node <idOrNameOrIp>
+max nodes status
+max nodes status --connected
+max nodes status --last-connected 24h
+max nodes list
+max nodes describe --node <idOrNameOrIp>
 ```
 
-`status` and `list` both accept `--connected` (only connected nodes) and `--last-connected <duration>` (for example `24h` or `7d`, matching only nodes that connected within the duration). Both use the Gateway's recorded last connection time, including recent reconnects and disconnected nodes with known connection history. `list` shows pending and paired nodes in separate tables. Paired rows carry the most recent connect age (Last Connect). `status` shows one merged table with per-node capability, version, and last-input detail. A connected macOS node reports activity from interaction with Aurotrone without extra permissions. Optional **System-wide presence detection** also reports physical activity in other apps and requires Accessibility. The freshest row is marked `active`. See [Active computer presence](/nodes/presence). `describe` prints one node's capabilities, permissions, activity, and effective/pending invoke commands.
+`status` and `list` both accept `--connected` (only connected nodes) and `--last-connected <duration>` (for example `24h` or `7d`, matching only nodes that connected within the duration). Both use the Gateway's recorded last connection time, including recent reconnects and disconnected nodes with known connection history. `list` shows pending and paired nodes in separate tables. Paired rows carry the most recent connect age (Last Connect). `status` shows one merged table with per-node capability, version, and last-input detail. A connected macOS node reports activity from interaction with Max without extra permissions. Optional **System-wide presence detection** also reports physical activity in other apps and requires Accessibility. The freshest row is marked `active`. See [Active computer presence](/nodes/presence). `describe` prints one node's capabilities, permissions, activity, and effective/pending invoke commands.
 
 When host stats are available, `status` includes a detail fragment such as
 `load 3.2/24 · mem 151/192 GB · disk 1.2 TB free`. `describe` shows the same
@@ -53,18 +53,18 @@ original timestamp. See [Node host stats](/gateway/protocol/presence#node-host-s
 ## Pairing
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <requestId>
-aurotrone nodes reject <requestId>
-aurotrone nodes remove --node <id|name|ip>
-aurotrone nodes rename --node <id|name|ip> --name <displayName>
+max nodes pending
+max nodes approve <requestId>
+max nodes reject <requestId>
+max nodes remove --node <id|name|ip>
+max nodes rename --node <id|name|ip> --name <displayName>
 ```
 
 `pending` and `list` show **Approval scopes**: the operator permissions required to approve each request, separate from the commands and capabilities granted to the node.
 
 Requested commands appear below the pending table as `<requestId>: commands a, b, c`. When the pairing response includes that node's approved command list, additions are marked `(new)`. Requests without commands keep the table-only display; `--json` is unchanged.
 
-These commands manage the node's approved command/capability surface on its paired-device record. Device pairing (`aurotrone devices approve`) gates the node's WebSocket `connect` handshake.
+These commands manage the node's approved command/capability surface on its paired-device record. Device pairing (`max devices approve`) gates the node's WebSocket `connect` handshake.
 
 Rename/remove confirmations and command errors escape terminal control characters.
 JSON responses preserve the original values.
@@ -90,7 +90,7 @@ for the complete sequence.
 ## Invoke
 
 ```bash
-aurotrone nodes invoke --node <id> --command system.which --params '{"bins":["uname"]}'
+max nodes invoke --node <id> --command system.which --params '{"bins":["uname"]}'
 ```
 
 Flags:
@@ -108,19 +108,19 @@ The invocation timeout covers Gateway checks, node wake-up, readiness retries, a
 ## Notify, push, location, screen
 
 ```bash
-aurotrone nodes notify --node <id> --title "Build" --body "Done" --priority timeSensitive
-aurotrone nodes push --node <id> --title "Aurotrone" --environment sandbox
-aurotrone nodes location get --node <id> --accuracy precise
-aurotrone nodes screen record --node <id> --duration 10s --fps 10 --out ./clip.mp4
+max nodes notify --node <id> --title "Build" --body "Done" --priority timeSensitive
+max nodes push --node <id> --title "Max" --environment sandbox
+max nodes location get --node <id> --accuracy precise
+max nodes screen record --node <id> --duration 10s --fps 10 --out ./clip.mp4
 ```
 
-- `notify` sends a local notification on a node that declares `system.notify`, including macOS, iOS, Android, and direct watchOS nodes. Direct watchOS delivery requires Aurotrone to be active. Requires `--title` or `--body`. Options: `--sound <name>`, `--priority <passive|active|timeSensitive>`, `--delivery <system|overlay|auto>` (default `system`), `--invoke-timeout <ms>` (default `15000`).
-- `push` sends an APNs test push to an iOS node. Options: `--title <text>` (default `Aurotrone`), `--body <text>`, `--environment <sandbox|production>` to override the detected APNs environment. Accepted delivery exits `0`. A typed APNs rejection preserves the complete text or JSON diagnostic and exits non-zero.
+- `notify` sends a local notification on a node that declares `system.notify`, including macOS, iOS, Android, and direct watchOS nodes. Direct watchOS delivery requires Max to be active. Requires `--title` or `--body`. Options: `--sound <name>`, `--priority <passive|active|timeSensitive>`, `--delivery <system|overlay|auto>` (default `system`), `--invoke-timeout <ms>` (default `15000`).
+- `push` sends an APNs test push to an iOS node. Options: `--title <text>` (default `Max`), `--body <text>`, `--environment <sandbox|production>` to override the detected APNs environment. Accepted delivery exits `0`. A typed APNs rejection preserves the complete text or JSON diagnostic and exits non-zero.
 - `location get` fetches the node's current location. Options: `--max-age <ms>` (reuse a cached fix), `--accuracy <coarse|balanced|precise>`, `--location-timeout <ms>` (default `10000`), `--invoke-timeout <ms>` (default `20000`).
 - `screen record` captures a short clip and prints the saved path (or writes JSON with `--json`). Options: `--screen <index>` (default `0`), `--duration <ms|10s>` (default `10000`), `--fps <fps>` (default `10`), `--no-audio`, `--out <path>`, `--invoke-timeout <ms>` (default `120000`).
 - Explicit screen output paths are staged beside the destination. They replace it only after a complete write. A failed write leaves an existing file unchanged.
 
-Camera and macOS widget-panel commands have their own docs: [Camera nodes](/nodes/camera), [Widget panel](/platforms/mac/canvas). The bundled experimental Canvas plugin registers `aurotrone nodes canvas` with the surviving `present`, `hide`, and `navigate` subcommands.
+Camera and macOS widget-panel commands have their own docs: [Camera nodes](/nodes/camera), [Widget panel](/platforms/mac/canvas). The bundled experimental Canvas plugin registers `max nodes canvas` with the surviving `present`, `hide`, and `navigate` subcommands.
 
 ## Related
 

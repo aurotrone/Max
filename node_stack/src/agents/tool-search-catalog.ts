@@ -1,6 +1,6 @@
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { stableStringify } from "@max/normalization-core";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { generateSecureHex } from "../infra/secure-random.js";
 import {
@@ -164,7 +164,7 @@ function sameCatalogSchema(source: CatalogSource, a: unknown, b: unknown): boole
   if (a === b) {
     return true;
   }
-  if (source !== "aurotrone") {
+  if (source !== "max") {
     return false;
   }
   const publishedA = getPublishedRuntimeToolInputSchema(a)?.fingerprint;
@@ -178,10 +178,10 @@ export function prepareToolSearchCatalogExecutionTool(
   entry: ToolSearchCatalogEntry,
   options: { prepareInput?: boolean; validateInput?: boolean },
 ): CatalogTool {
-  if (entry.source !== "aurotrone") {
+  if (entry.source !== "max") {
     return entry.tool;
   }
-  // SAFETY: Only Aurotrone-owned catalog tools reach this point.
+  // SAFETY: Only Max-owned catalog tools reach this point.
   const tool = entry.tool as AnyAgentTool;
   if (
     !options.validateInput &&
@@ -233,7 +233,7 @@ function toCatalogEntry(tool: CatalogTool, sourceOverride?: CatalogSource): Tool
     label: tool.label,
     description: tool.description ?? "",
     parameters: tool.parameters,
-    ...(source === "aurotrone" && (tool as AnyAgentTool).outputSchema
+    ...(source === "max" && (tool as AnyAgentTool).outputSchema
       ? { outputSchema: (tool as AnyAgentTool).outputSchema }
       : {}),
     tool,
@@ -250,7 +250,7 @@ export function isDirectVisibleCatalogTool(
 ): boolean {
   const classified = classifyAgentToolSource(tool);
   return (
-    classified.source === "aurotrone" &&
+    classified.source === "max" &&
     (directToolNames.has(tool.name) ||
       (isCoreCodingSurfaceToolName(tool.name) && classified.sourceName === "core"))
   );
@@ -569,7 +569,7 @@ export function resolveCatalog(ctx: ToolSearchToolContext): ToolSearchCatalogSes
 }
 
 function getTelemetry(catalog: ToolSearchCatalogSession): ToolSearchCatalogTelemetry {
-  const sources: Record<CatalogSource, number> = { aurotrone: 0, mcp: 0, client: 0 };
+  const sources: Record<CatalogSource, number> = { max: 0, mcp: 0, client: 0 };
   for (const entry of catalog.entries) {
     sources[entry.source] += 1;
   }
@@ -612,7 +612,7 @@ export function toolSearchCatalogInputHint(entry: ToolSearchCatalogDescriptor) {
 }
 
 export function toolSearchCatalogOutputHint(entry: ToolSearchCatalogDescriptor) {
-  return entry.source === "aurotrone" ? readToolOutputHint(entry.outputSchema) : undefined;
+  return entry.source === "max" ? readToolOutputHint(entry.outputSchema) : undefined;
 }
 
 function compactCatalogMetadata(entry: ToolSearchCatalogDescriptor, instructions?: string) {

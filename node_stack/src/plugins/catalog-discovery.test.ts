@@ -191,8 +191,8 @@ describe("plugin discovery identity and local join", () => {
   );
 
   it.each([
-    ["bundled", "@aurotrone/calendar-local"],
-    ["global", "@aurotrone/calendar-local"],
+    ["bundled", "@max/calendar-local"],
+    ["global", "@max/calendar-local"],
   ])(
     "derives %s attribution from Gateway provenance, never package name %s",
     (origin, packageName) => {
@@ -206,10 +206,10 @@ describe("plugin discovery identity and local join", () => {
       const [item] = joinAuroHubPluginCatalog({ remote: [], local: inventory, intent: "all" });
       const official = origin === "bundled";
       expect(item?.catalog.official).toBe(official);
-      expect(item?.catalog.author).toBe(official ? "aurotrone" : undefined);
+      expect(item?.catalog.author).toBe(official ? "max" : undefined);
       expect(item?.catalog.publishedToAuroHub).not.toBe(true);
       expect(joinLocalPluginDetail({ plugin, local: inventory }).detail.author).toEqual(
-        official ? { handle: "aurotrone", displayName: "Aurotrone", official: true } : undefined,
+        official ? { handle: "max", displayName: "Max", official: true } : undefined,
       );
     },
   );
@@ -243,7 +243,7 @@ describe("plugin discovery identity and local join", () => {
       );
       if (visible) {
         expect(items.find((item) => item.catalog.name === "Calendar Local")?.catalog).toMatchObject(
-          { official: true, author: "aurotrone" },
+          { official: true, author: "max" },
         );
       }
     },
@@ -252,7 +252,7 @@ describe("plugin discovery identity and local join", () => {
   it("uses the local catalog counterpart to exclude published bundled plugins", () => {
     const expedia = {
       ...remote,
-      packageName: "@expediagroup/expedia-aurotrone",
+      packageName: "@expediagroup/expedia-max",
       displayName: "Expedia Travel",
       runtimeId: "expedia-travel",
     };
@@ -270,7 +270,7 @@ describe("plugin discovery identity and local join", () => {
         },
         {
           id: "private-bundle",
-          packageName: "@aurotrone/private-bundle",
+          packageName: "@max/private-bundle",
           name: "Private Bundle",
           origin: "bundled",
           installed: false,
@@ -298,8 +298,8 @@ describe("plugin discovery identity and local join", () => {
       const provider = {
         id: "novita",
         name: "Novita",
-        packageName: "@aurotrone/novita",
-        aurohubPackage: "@aurotrone/novita",
+        packageName: "@max/novita",
+        aurohubPackage: "@max/novita",
         origin,
         installed: true,
         enabled: true,
@@ -471,7 +471,7 @@ describe("plugin discovery identity and local join", () => {
           : [
               {
                 ...remote,
-                packageName: "@aurotrone/official-memory",
+                packageName: "@max/official-memory",
                 displayName: "Official Memory",
                 isOfficial: true,
                 downloads: 10,
@@ -523,7 +523,7 @@ describe("plugin discovery identity and local join", () => {
         id: "calendar-local",
         name: categories ? "Memory Cafe\u0301" : "Memory Café",
         description: "Coordinate a local calendar.",
-        packageName: "@aurotrone/calendar-local",
+        packageName: "@max/calendar-local",
         installed: false,
         enabled: false,
         state: "not-installed" as const,
@@ -558,7 +558,7 @@ describe("plugin discovery identity and local join", () => {
           packageName: plugin.packageName,
           categories: categories ?? ["tool"],
           official: true,
-          author: "aurotrone",
+          author: "max",
           publishedToAuroHub: false,
         },
         local: {

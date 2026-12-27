@@ -196,8 +196,8 @@ export const slackQaMpimAppMentionDedupeScenario: SlackQaScenarioImplementation 
 
 export const slackQaAllowlistBlockScenario = createSlackMarkerScenario("BLOCK", {
   configOverrides: {
-    allowFrom: ["U_AUROTRONE_QA_NEVER_ALLOWED"],
-    users: ["U_AUROTRONE_QA_NEVER_ALLOWED"],
+    allowFrom: ["U_MAX_QA_NEVER_ALLOWED"],
+    users: ["U_MAX_QA_NEVER_ALLOWED"],
   },
   expectReply: false,
 });

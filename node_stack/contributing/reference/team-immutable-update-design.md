@@ -10,7 +10,7 @@ read_when:
 # Team immutable update design
 
 **Implementation design; preparation and explicitly enabled native activation are implemented. No deployment authorization.** Finish the
-immutable installation adapter in `aurotrone update`. Keep update orchestration,
+immutable installation adapter in `max update`. Keep update orchestration,
 activation recovery, Doctor migrations, and service lifecycle with their existing
 owners. Do not port the private deployment controller into core.
 
@@ -28,7 +28,7 @@ The first review slice (#163799) implemented **Detect and
 adopt an immutable installation** and **Prepare everything possible while the
 previous Gateway serves**. The maintainer accepted the durable descriptor
 extension, retention of current plus previous and journal-referenced generations,
-and an explicit adoption subcommand under `aurotrone update`.
+and an explicit adoption subcommand under `max update`.
 
 Slice 1 records adoption and prepared generations, packages the stable launcher,
 and reports immutable installations through status and dry run. It does not
@@ -43,7 +43,7 @@ intent before publication, verifies the selected physical generation and stable
 service definition, and accepts additive startup config writes with unchanged
 policy and file ownership without requiring optional audit receipts. Startup inspection remains a
 bounded pending outcome. Successful verification retires the record; safe
-rollback preserves it. `aurotrone update recover --root <installation-root>`
+rollback preserves it. `max update recover --root <installation-root>`
 reconciles uncertain effects and verifies an already healthy candidate or
 predecessor without restarting it.
 
@@ -62,7 +62,7 @@ the invoking runtime under its installation-sibling control directory as
 external Node runs `.control/recovery.mjs`, which dispatches to that retained
 product owner without borrowing the candidate or a Manager checkout. No runtime
 copy, dependency install, or build occurs during cutover. Pending and rollback
-outcomes print the exact independent recovery command. Fresh `aurotrone update
+outcomes print the exact independent recovery command. Fresh `max update
 status` observers also expose that command and safe pending failure codes, plus
 historical verified SHA, timestamp, version, build, PID, and boot identity when
 recorded. Prepared candidates and pending recovery stay separate from accepted
@@ -144,8 +144,8 @@ measurements; this design does not claim one.
 
 The CLI entry is `src/cli/update-cli.ts` and `src/cli/update-cli/*`, rather than a
 `src/commands/update*` implementation. The maintained user references are
-[Update](https://docs.aurotrone.ai/cli/update), [How updates run](https://docs.aurotrone.ai/cli/update/how-updates-run),
-[Status and history](https://docs.aurotrone.ai/cli/update#update-status), and
+[Update](https://docs.max.ai/cli/update), [How updates run](https://docs.max.ai/cli/update/how-updates-run),
+[Status and history](https://docs.max.ai/cli/update#update-status), and
 [Update and plugin testing](../help/testing-updates-plugins.md). There is no matching
 `docs/help/update*` family at this revision.
 
@@ -156,7 +156,7 @@ The CLI entry is `src/cli/update-cli.ts` and `src/cli/update-cli/*`, rather than
 | Install classification | `update-install-kind.ts` includes `immutable`; `update-check.ts` uses `update-immutable-install.ts` to inspect the adopted descriptor and pointer.                                                                                                                                           | Implemented. Directory shape alone is not ownership proof; unadopted layouts cannot fall through to mutable Git.                                |
 | Git checkout           | `update-runner-git*.ts` own source preparation. `update-immutable-install.ts` freezes official main or validates an exact ancestor SHA, builds off-path, and seals a generation without fallback.                                                                                            | Build-account isolation and resource policy remain to be added to the immutable adapter.                                                        |
 | Git publication        | Mutable Git promotion stays with `update-runner-git-runtime.ts`; immutable publication uses `package-update-activation-immutable-pointer.ts` and journaled rename/reconciliation.                                                                                                            | Immutable pointer publication is implemented for matching schema contracts; it is not full migration recovery.                                  |
-| Global packages        | `update-runner-install-surface.ts`, `update-global.ts`, `update-native-package-stage.ts`, and `package-update-swap.ts` stage and verify npm/pnpm/Bun targets with manager-specific ownership and recovery. Candidate admission uses the package's `aurotrone.updateAdmissionProtocol` marker. | A standalone extracted release is not a verified global package-manager root. Do not route it through npm merely because it has `package.json`. |
+| Global packages        | `update-runner-install-surface.ts`, `update-global.ts`, `update-native-package-stage.ts`, and `package-update-swap.ts` stage and verify npm/pnpm/Bun targets with manager-specific ownership and recovery. Candidate admission uses the package's `max.updateAdmissionProtocol` marker. | A standalone extracted release is not a verified global package-manager root. Do not route it through npm merely because it has `package.json`. |
 | Other installs         | Host-owned installs route to their owner. Unsupported/unowned install surfaces record an intentional skip and next action without stopping the Gateway. Containers remain image-owner updates.                                                                                               | Bootstrap immutable ownership explicitly; preserve other install methods and their tooling.                                                     |
 
 ### Lifecycle, migrations, recovery, and reporting
@@ -178,7 +178,7 @@ The CLI entry is `src/cli/update-cli.ts` and `src/cli/update-cli/*`, rather than
 
 `contributing/reference/RELEASING.md` already links an **unshipped** immutable-runtime
 proposal in
-`.agents/skills/release-aurotrone-maintainer/references/validation.md`. Its key
+`.agents/skills/release-max-maintainer/references/validation.md`. Its key
 requirement applies here: resolve the generation before starting Node so lazy
 imports stay in that generation, and keep it until its processes exit.
 
@@ -233,7 +233,7 @@ identity changes. Pointer and service observations are revalidated after awaited
 work and immediately before each effect. A journal revision or token alone is not
 live executor authority.
 
-No new `aurotrone.json` options are required. Normal `aurotrone update`, dry run,
+No new `max.json` options are required. Normal `max update`, dry run,
 status, and repair should dispatch by the adopted install kind. Keep existing
 channel/target selection, but freeze the chosen official revision exactly once.
 An initial installer/adoption operation must be specified with the owning CLI
@@ -314,7 +314,7 @@ boundary at which the candidate may accept writes. The existing shared-state run
 history remains the user-facing record and is reconciled from the authoritative
 operation after a state restore; never infer an aborted update from a missing row.
 
-The current shared-ledger recovery path refuses unresolved `.aurotrone-restore-*`
+The current shared-ledger recovery path refuses unresolved `.max-restore-*`
 families. Generalizing the independent activation owner must explicitly cover
 that interruption boundary before claiming immutable migration recovery. Existing
 package journal readers remain versioned: do not silently reinterpret an old
@@ -382,7 +382,7 @@ constants or a retry loop around an unjoined Doctor process.
 Backups are verified against their own post-publication size/digest and SQLite
 content evidence. A WAL checkpoint may change a source layout or size without
 losing a committed page. `update-database-generations.ts` owns that distinction.
-Doctor's `src/state/aurotrone-agent-db-metadata-write.ts` may legitimately refresh
+Doctor's `src/state/max-agent-db-metadata-write.ts` may legitimately refresh
 `schema_meta` when build/schema/agent metadata changes. Consume its write receipts;
 do not demand identical metadata, and do not simply exclude all `schema_meta`
 changes or foreign writes from safety checks. The two reported verifier failures
@@ -401,7 +401,7 @@ This is an illustrative **proposed** system-unit excerpt, not a command to insta
 
 ```ini
 [Unit]
-Description=Aurotrone Gateway
+Description=Max Gateway
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=10
@@ -409,11 +409,11 @@ StartLimitIntervalSec=300
 
 [Service]
 Type=simple
-User=aurotrone
-Group=aurotrone
+User=max
+Group=max
 WorkingDirectory=/opt/example
-ExecStart=/opt/example/bin/aurotrone-gateway --port 18789
-Environment=AUROTRONE_STATE_DIR=/var/lib/example
+ExecStart=/opt/example/bin/max-gateway --port 18789
+Environment=MAX_STATE_DIR=/var/lib/example
 EnvironmentFile=-/etc/example/gateway.env
 Restart=always
 RestartSec=5
@@ -434,7 +434,7 @@ allowance. Preserve the selected service environment and account; examples above
 are placeholders, not new defaults for an existing installation. Do not add
 Doctor, builds, or network package installation to unit pre-start hooks.
 
-The stable launcher is packaged by Aurotrone, not another deployment controller.
+The stable launcher is packaged by Max, not another deployment controller.
 Only the updater account may publish releases or change the launcher/pointer.
 The Gateway account reads sealed code and writes its existing state/cache paths.
 The current systemd lifecycle already requires root for system-scope mutations;
@@ -506,7 +506,7 @@ Gateway and do not prove updater-owned restart.
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Published drivers × candidate              | Preserve existing supported-line package/git cells, recorded driver bytes and exact candidate build. Exercise markers actually set by each shipped driver.                                                                                                                      | Existing release matrix; candidate code cannot patch a pre-staging old driver.                                                                         |
 | First immutable-capable release            | Old standalone layout stays unchanged until explicit adoption; settled and interrupted-controller fixtures prove owner transfer/refusal.                                                                                                                                        | Bootstrap integration; not mislabeled as native old-driver immutable support.                                                                          |
-| Installed capable release × next candidate | Run actual `aurotrone update`; assert target SHA/digest, durable run, pointer change, new service PID/boot, authenticated readiness, and sentinel correlation.                                                                                                                   | New immutable integration cell.                                                                                                                        |
+| Installed capable release × next candidate | Run actual `max update`; assert target SHA/digest, durable run, pointer change, new service PID/boot, authenticated readiness, and sentinel correlation.                                                                                                                   | New immutable integration cell.                                                                                                                        |
 | Same-schema, already-current, and dry run  | No optional NOCOW rewrite, no build during cutover, no unnecessary restart when unchanged; dry run creates no adoption or publication.                                                                                                                                          | Focused entry-point checks and timed integration.                                                                                                      |
 | Fetch/build/admission/canary failure       | Old PID remains healthy, pointer unchanged, candidate never admitted to live state.                                                                                                                                                                                             | Candidate preparation integration.                                                                                                                     |
 | Native systemd                             | Real system unit, preserved definition, updater outside service cgroup, correct account/environment, physical generation for parent and lazy child imports. Include insufficient privilege and competing service.                                                               | Isolated Linux Testbox/VM with real systemd.                                                                                                           |

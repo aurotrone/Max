@@ -5,7 +5,7 @@ read_when:
 title: "Agent runtime"
 ---
 
-Aurotrone ships one **embedded agent runtime**: a built-in agent loop, tool
+Max ships one **embedded agent runtime**: a built-in agent loop, tool
 wiring, and prompt assembly, distinct from delegating turns to an external
 harness process. Each configured agent (see [Multi-agent routing](/concepts/multi-agent)
 for running several) has its own workspace, bootstrap files, and session
@@ -18,7 +18,7 @@ Each agent uses a single workspace directory (`agents.defaults.workspace`, or
 `agents.entries.*.workspace` per agent) as its **only** working directory (`cwd`)
 for tools and context.
 
-Recommended: use `aurotrone setup` to create `~/.aurotrone/aurotrone.json` if missing and initialize the workspace files.
+Recommended: use `max setup` to create `~/.max/Max.json` if missing and initialize the workspace files.
 
 Full workspace layout + backup guide: [Agent workspace](/concepts/agent-workspace)
 
@@ -28,7 +28,7 @@ per-session workspaces under `agents.defaults.sandbox.workspaceRoot` (see
 
 ## Bootstrap files (injected)
 
-Inside the workspace, Aurotrone expects these user-editable files:
+Inside the workspace, Max expects these user-editable files:
 
 | File           | Purpose                                              |
 | -------------- | ---------------------------------------------------- |
@@ -39,21 +39,21 @@ Inside the workspace, Aurotrone expects these user-editable files:
 | `BOOTSTRAP.md` | One-time first-run ritual (deleted after completion) |
 | `MEMORY.md`    | Root long-term memory file, if present               |
 
-On the first turn of a new session, Aurotrone injects the contents of these files into the system prompt's Project Context. `MEMORY.md` is only injected when it exists at the workspace root.
+On the first turn of a new session, Max injects the contents of these files into the system prompt's Project Context. `MEMORY.md` is only injected when it exists at the workspace root.
 
-Blank files are skipped. Large files are trimmed and truncated with a marker so prompts stay lean (read the file for full content). A missing file (other than `MEMORY.md`) injects a single "missing file" marker line instead. `aurotrone setup` creates a safe default template for it.
+Blank files are skipped. Large files are trimmed and truncated with a marker so prompts stay lean (read the file for full content). A missing file (other than `MEMORY.md`) injects a single "missing file" marker line instead. `max setup` creates a safe default template for it.
 
-`BOOTSTRAP.md` is only created for a **brand new workspace** (no other bootstrap files present). While it is pending, Aurotrone keeps it in Project Context. Aurotrone adds system-prompt bootstrap guidance for the initial ritual, instead of copying the file into the user message. If you delete it after completing the ritual, it is not recreated on later restarts.
+`BOOTSTRAP.md` is only created for a **brand new workspace** (no other bootstrap files present). While it is pending, Max keeps it in Project Context. Max adds system-prompt bootstrap guidance for the initial ritual, instead of copying the file into the user message. If you delete it after completing the ritual, it is not recreated on later restarts.
 
-After a workspace has been observed, Aurotrone stores its setup state and
+After a workspace has been observed, Max stores its setup state and
 attestation in the shared SQLite database at
-`~/.aurotrone/state/aurotrone.sqlite`. If a recently attested workspace
+`~/.max/state/max.sqlite`. If a recently attested workspace
 disappears or is wiped, startup refuses to silently reseed `BOOTSTRAP.md`.
 Restore the workspace, or use a full onboard reset, so the workspace and its
 database state are cleared together.
 
 Older releases used workspace JSON and `.attested` sidecar files. Runtime does
-not read those files. Run `aurotrone doctor --fix` to validate them, import their
+not read those files. Run `max doctor --fix` to validate them, import their
 state into SQLite, and remove each source after the imported rows are verified.
 
 To disable bootstrap file creation entirely (for pre-seeded workspaces), set:
@@ -70,12 +70,12 @@ subject to tool policy. `apply_patch` is on by default for OpenAI models and gat
 
 ## Skills
 
-Aurotrone loads skills from these locations (highest precedence first):
+Max loads skills from these locations (highest precedence first):
 
 - Workspace: `<workspace>/skills`
 - Project agent skills: `<workspace>/.agents/skills`
 - Personal agent skills: `~/.agents/skills`
-- Managed/local: `~/.aurotrone/skills`
+- Managed/local: `~/.max/skills`
 - Bundled (shipped with the install)
 - Extra skill folders: `skills.load.extraDirs`
 
@@ -87,7 +87,7 @@ Skills can be gated by config/env (see `skills` in [Gateway configuration](/gate
 
 ## Runtime boundaries
 
-The embedded agent runtime is Aurotrone-owned: model discovery, tool wiring,
+The embedded agent runtime is Max-owned: model discovery, tool wiring,
 prompt assembly, session management, and channel delivery share one integrated
 runtime surface.
 
@@ -95,18 +95,18 @@ runtime surface.
 
 Session rows are stored in the per-agent SQLite database:
 
-- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
+- `~/.max/agents/<agentId>/agent/max-agent.sqlite`
 
 Transcript JSONL files can still live under
-`~/.aurotrone/agents/<agentId>/sessions/` as legacy migration inputs, deleted or
+`~/.max/agents/<agentId>/sessions/` as legacy migration inputs, deleted or
 reset archives, imports, exports, and support artifacts. Active agent history is
 stored in SQLite with the session rows. The session ID is stable and chosen by
-Aurotrone. Aurotrone does not read session folders from other tools.
+Max. Max does not read session folders from other tools.
 
 ## Steering while streaming
 
 Inbound prompts that arrive mid-run are steered into the current run by default.
-The Aurotrone runtime starts the first executable tool call of an assistant message
+The Max runtime starts the first executable tool call of an assistant message
 before steering can skip its unstarted sequential tail. Streamed batches share
 that message's started state. A parallel batch launched before a steer arrives
 runs without steering skips; one that would launch while a steer is already
@@ -138,10 +138,10 @@ Model refs in config (for example `agents.defaults.model` and `agents.defaults.m
 
 - Use `provider/model` when configuring models.
 - If the model ID itself contains `/` (OpenRouter-style), include the provider prefix (example: `openrouter/moonshotai/kimi-k2`).
-- If you omit the provider, Aurotrone tries an alias first, then a unique
+- If you omit the provider, Max tries an alias first, then a unique
   configured-provider match for that exact model id, and only then falls back
   to the configured default provider. If that provider no longer exposes the
-  configured default model, Aurotrone falls back to the first configured
+  configured default model, Max falls back to the first configured
   provider/model instead of surfacing a stale removed-provider default.
 
 ## Configuration (minimal)

@@ -83,7 +83,7 @@ export function resolveQaEvidenceEnvironment(params: {
 }) {
   return {
     ref:
-      params.env?.AUROTRONE_QA_REF?.trim() ||
+      params.env?.MAX_QA_REF?.trim() ||
       resolveQaEvidenceCheckoutRef(params.repoRoot) ||
       params.env?.GITHUB_SHA?.trim() ||
       null,

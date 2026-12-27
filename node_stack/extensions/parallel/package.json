@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/parallel-plugin",
+  "name": "@max/parallel-plugin",
   "version": "2026.12.15",
-  "description": "Aurotrone Parallel web search and Decisions plugin.",
+  "description": "Max Parallel web search and Decisions plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/parallel-plugin",
-      "npmSpec": "@aurotrone/parallel-plugin",
+      "aurohubSpec": "aurohub:@max/parallel-plugin",
+      "npmSpec": "@max/parallel-plugin",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.8"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

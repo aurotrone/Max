@@ -223,21 +223,21 @@ describe("project GitHub search", () => {
     const fetchImpl = fetchReturning(
       page(
         {
-          ...repository("aurotrone/aurotrone", "  public project  ", "2020-01-01T00:00:00Z"),
-          html_url: "  https://github.com/aurotrone/aurotrone  ",
+          ...repository("max/Max", "  public project  ", "2020-01-01T00:00:00Z"),
+          html_url: "  https://github.com/max/Max  ",
         },
         repository("someone/recently-pushed-fork", undefined, "2026-08-25T00:00:00Z"),
       ),
     );
 
-    const result = await search("anonymous-aurotrone", fetchImpl);
+    const result = await search("anonymous-max", fetchImpl);
 
     expect(result).toMatchObject({
       credential: "missing",
       projects: [
         {
-          fullName: "aurotrone/aurotrone",
-          webUrl: "https://github.com/aurotrone/aurotrone",
+          fullName: "max/Max",
+          webUrl: "https://github.com/max/Max",
           description: "public project",
         },
         { fullName: "someone/recently-pushed-fork" },
@@ -324,9 +324,9 @@ describe("project GitHub search", () => {
   it.each([
     [
       "hit",
-      "aurotrone/aurotrone",
-      ["someone/aurotrone-tutorial", "aurotrone/aurotrone"],
-      ["aurotrone/aurotrone", "someone/aurotrone-tutorial"],
+      "max/Max",
+      ["someone/max-tutorial", "max/Max"],
+      ["max/Max", "someone/max-tutorial"],
     ],
     ["miss", "acme/missing-exact-repo", ["acme/missing-exact"], ["acme/missing-exact"]],
   ] as const)(

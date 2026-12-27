@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   type ApprovalHistoryResult,
@@ -12,10 +12,10 @@ import {
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { ExecApprovalForwarder } from "../../infra/exec-approval-forwarder.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
@@ -241,8 +241,8 @@ describe("unified approval handlers", () => {
   it("publishes a participant access request's settlement only to the session creator", async () => {
     const fixture = createHandlerFixture();
     vi.stubEnv(
-      "AUROTRONE_STATE_DIR",
-      expectDefined(fixture.databaseOptions.env?.AUROTRONE_STATE_DIR, "state dir"),
+      "MAX_STATE_DIR",
+      expectDefined(fixture.databaseOptions.env?.MAX_STATE_DIR, "state dir"),
     );
     onTestFinished(() => {
       vi.unstubAllEnvs();
@@ -350,8 +350,8 @@ describe("unified approval handlers", () => {
   it("lets a session-scoped creator, and only them, review a participant request's full arguments", async () => {
     const fixture = createHandlerFixture();
     vi.stubEnv(
-      "AUROTRONE_STATE_DIR",
-      expectDefined(fixture.databaseOptions.env?.AUROTRONE_STATE_DIR, "state dir"),
+      "MAX_STATE_DIR",
+      expectDefined(fixture.databaseOptions.env?.MAX_STATE_DIR, "state dir"),
     );
     onTestFinished(() => {
       vi.unstubAllEnvs();
@@ -642,15 +642,15 @@ describe("unified approval handlers", () => {
   );
 
   it("repairs durable pending state after a transient local storage failure", async () => {
-    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-reconcile-"));
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-approval-reconcile-"));
     tempDirs.push(stateDir);
     const databasePath = path.join(stateDir, "state.sqlite");
     const backupPath = path.join(stateDir, "state.backup.sqlite");
-    const databaseOptions = { path: databasePath } satisfies AurotroneStateDatabaseOptions;
+    const databaseOptions = { path: databasePath } satisfies MaxStateDatabaseOptions;
     const managers = createManagers(databaseOptions);
     const pending = await registerExec(managers.exec, { id: "transient-storage-repair" });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     fs.renameSync(databasePath, backupPath);
     fs.mkdirSync(databasePath);
     await expect(

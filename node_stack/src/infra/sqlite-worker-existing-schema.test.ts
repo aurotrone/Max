@@ -3,21 +3,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { withExistingMaxStateSchema } from "../state/max-state-db-schema-policy.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  executeAurotroneStateWorker,
-  createAurotroneStateWorkerLease,
-  openAurotroneStateWorkerCleanupStore,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  createMaxStateWorkerLease,
+  openMaxStateWorkerCleanupStore,
+} from "../state/max-state-worker-store.js";
 import { withGatewayServiceInstallation } from "./gateway-service-installation-context.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -33,17 +33,17 @@ function readAppVersion(databasePath: string) {
 }
 
 async function fixture() {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("worker-existing-schema-") };
-  const { db, path: databasePath } = openAurotroneStateDatabase({ env });
+  const env = { MAX_STATE_DIR: tempDirs.make("worker-existing-schema-") };
+  const { db, path: databasePath } = openMaxStateDatabase({ env });
   db.prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'").run(
     "synthetic-installed-runtime",
   );
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return { env, databasePath };
 }
 
-function read(context: ReturnType<typeof captureAurotroneStateWorkerContext>) {
-  return executeAurotroneStateWorker(context, {
+function read(context: ReturnType<typeof captureMaxStateWorkerContext>) {
+  return executeMaxStateWorker(context, {
     type: "plugins.conversationBindingApprovals.read",
     input: undefined,
   });
@@ -52,15 +52,15 @@ function read(context: ReturnType<typeof captureAurotroneStateWorkerContext>) {
 describe("shared-state worker schema policies", () => {
   it("preserves active service policy through a natively published hardlink and symlink", async () => {
     const { env, databasePath } = await fixture();
-    captureAurotroneStateWorkerContext({ path: databasePath, env });
-    const serviceDir = path.join(env.AUROTRONE_STATE_DIR, "service");
-    const aliasDir = path.join(env.AUROTRONE_STATE_DIR, "service-alias");
+    captureMaxStateWorkerContext({ path: databasePath, env });
+    const serviceDir = path.join(env.MAX_STATE_DIR, "service");
+    const aliasDir = path.join(env.MAX_STATE_DIR, "service-alias");
     await fs.mkdir(serviceDir);
-    const servicePath = path.join(serviceDir, "aurotrone.sqlite");
+    const servicePath = path.join(serviceDir, "max.sqlite");
     await fs.link(databasePath, servicePath);
     await fs.symlink(serviceDir, aliasDir, process.platform === "win32" ? "junction" : "dir");
-    const aliasPath = path.join(aliasDir, "aurotrone.sqlite");
-    openAurotroneStateDatabase({ path: aliasPath, env });
+    const aliasPath = path.join(aliasDir, "max.sqlite");
+    openMaxStateDatabase({ path: aliasPath, env });
     const installation = {
       root: "/synthetic-installed-runtime",
       version: "2026.10.1",
@@ -68,15 +68,15 @@ describe("shared-state worker schema policies", () => {
       databasePath: servicePath,
     };
     await withGatewayServiceInstallation({ installation }, async () => {
-      const captured = captureAurotroneStateWorkerContext({ path: aliasPath, env });
-      const lease = createAurotroneStateWorkerLease(captured);
+      const captured = captureMaxStateWorkerContext({ path: aliasPath, env });
+      const lease = createMaxStateWorkerLease(captured);
       try {
         await lease.ready;
         await withGatewayServiceInstallation(
           { installation: { ...installation, version: "2026.10.2" } },
           async () => {
             await expect(
-              read(captureAurotroneStateWorkerContext({ path: aliasPath, env })),
+              read(captureMaxStateWorkerContext({ path: aliasPath, env })),
             ).rejects.toThrow("policy changed while its actor is in use");
           },
         );
@@ -88,9 +88,9 @@ describe("shared-state worker schema policies", () => {
 
   it("reopens the whole actor when schema policy changes with a cleanup client retained", async () => {
     const { env, databasePath } = await fixture();
-    const captured = captureAurotroneStateWorkerContext({ path: databasePath, env });
+    const captured = captureMaxStateWorkerContext({ path: databasePath, env });
     expect(await read(captured)).toEqual([]);
-    const cleanup = await openAurotroneStateWorkerCleanupStore(
+    const cleanup = await openMaxStateWorkerCleanupStore(
       databasePath,
       captured,
       () => {},
@@ -108,7 +108,7 @@ describe("shared-state worker schema policies", () => {
         },
       },
       async () => {
-        const installed = captureAurotroneStateWorkerContext({ path: databasePath, env });
+        const installed = captureMaxStateWorkerContext({ path: databasePath, env });
         expect(await read(installed)).toEqual([]);
       },
     );
@@ -120,8 +120,8 @@ describe("shared-state worker schema policies", () => {
   it("admits queued checks only while their captured existing-schema scope remains active", async () => {
     const { env, databasePath } = await fixture();
     const outsideScope = AsyncLocalStorage.snapshot();
-    const captured = await withExistingAurotroneStateSchema({ path: databasePath }, async () => {
-      const context = captureAurotroneStateWorkerContext({ env });
+    const captured = await withExistingMaxStateSchema({ path: databasePath }, async () => {
+      const context = captureMaxStateWorkerContext({ env });
       expect(() => outsideScope(context.admission.assertCurrent)).not.toThrow();
       expect(await outsideScope(() => read(context))).toEqual([]);
       expect(readAppVersion(databasePath)).toBe("synthetic-installed-runtime");

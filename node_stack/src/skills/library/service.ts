@@ -11,7 +11,7 @@ import {
   type SkillsLibraryReadResult,
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { evaluateSkillInstallPolicy } from "../../plugins/install-security-scan.js";
-import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../../state/max-state-db.js";
 import {
   assertSkillBundleHasNoLiteralSecrets,
   scanSkillBundle,
@@ -29,7 +29,7 @@ import { assertSkillLibraryRevision, type SkillLibraryAuthority } from "./store.
 export { skillLibraryReceipt } from "./receipt.js";
 export async function resolveSkillLibraryPresentation(
   authority: SkillLibraryAuthority,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   return (await captureSkillLibraryAccess(authority, options).read("presentation", undefined))
     .value;
@@ -38,7 +38,7 @@ export async function resolveSkillLibraryPresentation(
 export async function listSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryListParams = {},
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<SkillsLibraryListResult> {
   return (await captureSkillLibraryAccess(authority, options).read("list", { ...params })).value;
 }
@@ -47,7 +47,7 @@ export async function readSkillLibrary(
   authority: SkillLibraryAuthority,
   skillId: string,
   revision?: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   selected?: { revision: string; assertSessionAccess: () => void },
 ): Promise<SkillsLibraryReadResult> {
   const access = captureSkillLibraryAccess(authority, options);
@@ -79,7 +79,7 @@ export async function readSkillLibrary(
 export async function saveSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibrarySaveParams,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   uploadId?: string,
 ): Promise<SkillsLibraryReceipt> {
   if (!validateSkillsLibrarySaveParams(params)) {
@@ -177,7 +177,7 @@ export async function saveSkillLibrary(
 export async function mutateSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryMutateParams,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<SkillsLibraryReceipt> {
   return captureSkillLibraryAccess(authority, options).write("skillLibrary.mutate", { params });
 }

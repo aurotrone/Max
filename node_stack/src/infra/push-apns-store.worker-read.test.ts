@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   clearApnsRegistrationIfCurrent,
   loadApnsRegistration,
@@ -13,7 +13,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 type Execute = (
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   command: { type: string; input: unknown },
 ) => Promise<unknown>;
 const mocks = vi.hoisted(() => {
@@ -28,24 +28,24 @@ const mocks = vi.hoisted(() => {
 });
 const expectCommand = (type: string, input: unknown) =>
   expect(mocks.execute.mock.calls[0]?.[1]).toEqual({ type, input });
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  executeAurotroneStateWorker: mocks.execute,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  executeMaxStateWorker: mocks.execute,
 }));
 // mock-isolation: Forwarding tests must never open or write host SQLite.
-vi.mock("../state/aurotrone-state-db.js", () =>
-  mocks.forbid("openAurotroneStateDatabase", "runAurotroneStateWriteTransaction"),
+vi.mock("../state/max-state-db.js", () =>
+  mocks.forbid("openMaxStateDatabase", "runMaxStateWriteTransaction"),
 );
 // mock-isolation: Synthetic APNs admission must not inspect the real shared-state cache.
-vi.mock("../state/aurotrone-state-db-cache.js", () => ({
-  openAuroStateDatabaseCache: { getKnownAurotroneStateDatabaseIdentity: () => undefined },
-  captureAurotroneStateDatabaseReadAdmission: (databasePath: string) => ({
+vi.mock("../state/max-state-db-cache.js", () => ({
+  openAuroStateDatabaseCache: { getKnownMaxStateDatabaseIdentity: () => undefined },
+  captureMaxStateDatabaseReadAdmission: (databasePath: string) => ({
     databasePath,
     identity: { key: `path:${databasePath}`, canonicalPath: databasePath },
     assertCurrent: () => {},
   }),
 }));
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", () => ({
-  getAurotroneDatabaseMaintenanceScope: () => undefined,
+vi.mock("../state/max-state-db-async-lifecycle.js", () => ({
+  getMaxDatabaseMaintenanceScope: () => undefined,
 }));
 // mock-isolation: APNs rows are decoded in the worker, never on this host path.
 vi.mock("./kysely-sync.js", () =>
@@ -56,7 +56,7 @@ const registration: ApnsRegistration = {
   nodeId: "device-a",
   transport: "direct",
   token: "abcd1234".repeat(4),
-  topic: "ai.aurotrone.ios",
+  topic: "ai.max.ios",
   environment: "sandbox",
   updatedAtMs: 7,
 };
@@ -97,19 +97,19 @@ it("captures the original inputs and relative state path before waiting", async 
   try {
     const ready = createDeferredCore<Map<string, ApnsRegistration>>();
     mocks.execute.mockReturnValue(ready.promise);
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/ambient-a");
+    vi.stubEnv("MAX_STATE_DIR", "/synthetic/ambient-a");
     const inputs = [" device-a ", "missing", "device-a", "", "x".repeat(257)];
     const pending = loadApnsRegistrations(inputs, "relative-state");
     inputs.splice(0, inputs.length, "replacement");
     process.chdir(replacementDirectory);
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/ambient-b");
+    vi.stubEnv("MAX_STATE_DIR", "/synthetic/ambient-b");
     ready.resolve(new Map([["device-a", registration]]));
     await expect(pending).resolves.toEqual([
       { nodeId: " device-a ", registration },
       { nodeId: "device-a", registration },
     ]);
     expect(mocks.execute.mock.calls[0]?.[0].admission.databasePath).toBe(
-      path.join(originalDirectory, "relative-state", "state/aurotrone.sqlite"),
+      path.join(originalDirectory, "relative-state", "state/max.sqlite"),
     );
     expectCommand("apns.registrations.read", ["device-a", "missing"]);
   } finally {

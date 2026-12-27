@@ -9,7 +9,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function writeLegacyApproval(stateDir: string, owner: "crestodian" | "aurotrone"): string {
+function writeLegacyApproval(stateDir: string, owner: "crestodian" | "max"): string {
   const sourcePath = path.join(stateDir, owner, "rescue-pending", "approval.json");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   fs.writeFileSync(sourcePath, "{}\n");
@@ -18,9 +18,9 @@ function writeLegacyApproval(stateDir: string, owner: "crestodian" | "aurotrone"
 
 describe("legacy rescue pending cleanup", () => {
   it("discards both retired stores only during explicit doctor migration", () => {
-    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
+    const stateDir = tempDirs.make("max-rescue-migration-");
     const crestodianPath = writeLegacyApproval(stateDir, "crestodian");
-    const aurotronePath = writeLegacyApproval(stateDir, "aurotrone");
+    const maxPath = writeLegacyApproval(stateDir, "max");
 
     const runtimeDetection = detectLegacyRescuePending({ stateDir });
     expect(runtimeDetection.hasLegacy).toBe(false);
@@ -29,7 +29,7 @@ describe("legacy rescue pending cleanup", () => {
       warnings: [],
     });
     expect(fs.existsSync(crestodianPath)).toBe(true);
-    expect(fs.existsSync(aurotronePath)).toBe(true);
+    expect(fs.existsSync(maxPath)).toBe(true);
 
     const doctorDetection = detectLegacyRescuePending({
       stateDir,
@@ -41,29 +41,29 @@ describe("legacy rescue pending cleanup", () => {
     expect(result.warnings).toEqual([]);
     expect(result.changes).toHaveLength(1);
     expect(fs.existsSync(crestodianPath)).toBe(false);
-    expect(fs.existsSync(aurotronePath)).toBe(false);
+    expect(fs.existsSync(maxPath)).toBe(false);
     expect(detectLegacyRescuePending({ stateDir, doctorOnlyStateMigrations: true }).hasLegacy).toBe(
       false,
     );
   });
 
   it("recomputes fixed owner paths instead of trusting detection paths", () => {
-    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
-    const aurotronePath = writeLegacyApproval(stateDir, "aurotrone");
+    const stateDir = tempDirs.make("max-rescue-migration-");
+    const maxPath = writeLegacyApproval(stateDir, "max");
 
     discardLegacyRescuePending({
       detected: { hasLegacy: true, sourcePaths: [path.join(stateDir, "untrusted")] },
       stateDir,
     });
 
-    expect(fs.existsSync(aurotronePath)).toBe(false);
+    expect(fs.existsSync(maxPath)).toBe(false);
   });
 
   it("refuses to traverse a symlinked owner directory", () => {
-    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
-    const externalDir = tempDirs.make("aurotrone-rescue-migration-");
-    const externalApproval = writeLegacyApproval(externalDir, "aurotrone");
-    fs.symlinkSync(path.join(externalDir, "aurotrone"), path.join(stateDir, "aurotrone"));
+    const stateDir = tempDirs.make("max-rescue-migration-");
+    const externalDir = tempDirs.make("max-rescue-migration-");
+    const externalApproval = writeLegacyApproval(externalDir, "max");
+    fs.symlinkSync(path.join(externalDir, "max"), path.join(stateDir, "max"));
 
     const detected = detectLegacyRescuePending({ stateDir, doctorOnlyStateMigrations: true });
     const result = discardLegacyRescuePending({ detected, stateDir });

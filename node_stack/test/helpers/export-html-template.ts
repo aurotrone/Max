@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { generateExportHtmlVendorAssets } from "../../scripts/runtime-postbuild.mts";
 
 export type SessionEntry = {
@@ -72,10 +72,10 @@ export async function renderTemplate(sessionData: SessionData) {
     (currentHtml, [name, value]) =>
       currentHtml.replace(
         new RegExp(
-          `(<(?:script|style)\\b(?=[^>]*\\bdata-aurotrone-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
+          `(<(?:script|style)\\b(?=[^>]*\\bdata-max-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
         ),
         (_match: string, openTag: string, closeTag: string) =>
-          `${openTag.replace(/\sdata-aurotrone-export-placeholder="[^"]*"/, "")}${value}${closeTag}`,
+          `${openTag.replace(/\sdata-max-export-placeholder="[^"]*"/, "")}${value}${closeTag}`,
       ),
     templateHtml,
   );

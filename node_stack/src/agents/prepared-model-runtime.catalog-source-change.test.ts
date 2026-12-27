@@ -5,7 +5,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { handleDirectiveOnly } from "../auto-reply/reply/directive-handling.impl.js";
 import { parseInlineSessionDirectives } from "../auto-reply/reply/directive-handling.parse.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createGatewayUpdateLifecycle } from "../infra/update-check-lifecycle.js";
 import { createGatewayUpdateCheck } from "../infra/update-startup-scheduler.js";
 import * as pricing from "../model-catalog/pricing.js";
@@ -57,9 +57,9 @@ vi.mock("./model-catalog.runtime.js", async (importOriginal) => {
   };
 });
 
-const sourceUrl = "https://catalog.aurotrone.ai/models/v2/catalog.json";
+const sourceUrl = "https://catalog.max.ai/models/v2/catalog.json";
 const stored = vi.fn();
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { entries: { default: {}, other: {} }, defaults: { model: "custom/remote-200" } },
   ...providerConfig("custom", {
     baseUrl: "https://fixture.invalid",
@@ -310,7 +310,7 @@ describe("catalog source change on a running Gateway", () => {
   );
 
   const mirror = "https://catalog-mirror.example.test/models/v3/catalog.json";
-  const changed: AurotroneConfig = {
+  const changed: MaxConfig = {
     ...config,
     models: { ...config.models, catalogRefresh: { url: mirror } },
   };

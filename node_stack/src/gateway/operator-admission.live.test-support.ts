@@ -10,7 +10,7 @@ import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-w
 import { publishUserProfileAuthorityChange } from "../state/user-profile-events.js";
 import { publishUserProfilesChange } from "../state/user-profile-list.js";
 import { runUserProfileWriteTransaction } from "../state/user-profile-mutation.js";
-import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
+import { ensureCanonicalUserProfileForMaxIdIdentity } from "../state/user-profile-max-id.js";
 import {
   ensureCanonicalUserProfileForEmail,
   linkCanonicalUserProfileEmail,
@@ -101,7 +101,7 @@ async function prepareLiveProducer(
   }
   const profile =
     kind === "http-ocid" || kind === "openai-compatible"
-      ? await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: c.id })
+      ? await ensureCanonicalUserProfileForMaxIdIdentity({ accountId: c.id })
       : await ensureCanonicalUserProfileForEmail(`live-${c.id}@example.test`);
   const next = structuredClone(fixture.config);
   assert(next.gateway?.roles);
@@ -127,7 +127,7 @@ async function prepareLiveProducer(
     } else {
       const peerKey = await prepareAdmissionOcidPeer(c);
       markGatewayIngressTransport(req, {
-        kind: "aurotrone-id-tunnel",
+        kind: "max-id-tunnel",
         peerKey,
         clientIp: "fd69:726f:6800::1",
       });
@@ -154,7 +154,7 @@ async function prepareLiveProducer(
           .spyOn(operatorRun, "prepareGatewayHttpOperatorRunAuthority")
           .mockImplementation(async (input) => {
             const prepared = await prepare(input);
-            const principal = input.client?.internal?.aurotroneIdPrincipal;
+            const principal = input.client?.internal?.maxIdPrincipal;
             if (
               !retainedAuthority &&
               principal?.kind === "member" &&
@@ -213,7 +213,7 @@ async function prepareLiveProducer(
             client: createSyntheticPluginRuntimeClient({
               authenticatedUserProfile: requestAuth.authenticatedUserProfile,
               operatorRoleActor: requestAuth.operatorRoleActor,
-              aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+              maxIdPrincipal: requestAuth.maxIdPrincipal,
               operatorAccessAuthority: requestAuth.operatorAccessAuthority,
               operatorRunAuthority: authority,
               scopes: [...authority.scopes],
@@ -243,7 +243,7 @@ async function prepareLiveProducer(
       const client = createSyntheticPluginRuntimeClient({
         authenticatedUserProfile: requestAuth.authenticatedUserProfile,
         operatorRoleActor: requestAuth.operatorRoleActor,
-        aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+        maxIdPrincipal: requestAuth.maxIdPrincipal,
         operatorAccessAuthority: requestAuth.operatorAccessAuthority,
         scopes:
           kind === "http-bearer"
@@ -263,7 +263,7 @@ async function prepareLiveProducer(
           ? createSyntheticPluginRuntimeClient({
               authenticatedUserProfile: requestAuth.authenticatedUserProfile,
               operatorRoleActor: requestAuth.operatorRoleActor,
-              aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+              maxIdPrincipal: requestAuth.maxIdPrincipal,
               operatorAccessAuthority: requestAuth.operatorAccessAuthority,
               operatorRunAuthority: authority,
               scopes: [...authority.scopes],
@@ -333,7 +333,7 @@ export async function runLiveAdmissionCase(
         kind === "http-ocid" || kind === "openai-compatible"
           ? {
               kind: "gateway",
-              snapshot: { aurotroneIdPrincipal: { kind: "member", accountId: c.id } },
+              snapshot: { maxIdPrincipal: { kind: "member", accountId: c.id } },
             }
           : { kind: "unavailable" },
       );

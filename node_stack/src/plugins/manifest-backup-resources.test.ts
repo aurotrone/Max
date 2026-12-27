@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import {
   resolveActivatedPluginBackupInventory,
   resolveRetainedPluginResources,
@@ -37,12 +37,12 @@ function createPluginFixture(
   const id = params.id ?? "backup-owner";
   const workspaceDir = path.join(root, "workspace");
   const pluginRoot = params.workspace
-    ? path.join(workspaceDir, ".aurotrone", "extensions", id)
+    ? path.join(workspaceDir, ".max", "extensions", id)
     : path.join(root, id);
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir, { recursive: true });
   writeFiles(pluginRoot, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id,
       configSchema: { type: "object", additionalProperties: false },
       backupResources,
@@ -51,10 +51,10 @@ function createPluginFixture(
   });
   const env = {
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "no-bundled-plugins"),
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "no-bundled-plugins"),
   };
   return {
     id,
@@ -62,7 +62,7 @@ function createPluginFixture(
     workspaceDir,
     env,
     stateDir,
-    inventory: (plugins: NonNullable<AurotroneConfig["plugins"]>, workspaceDirs?: string[]) =>
+    inventory: (plugins: NonNullable<MaxConfig["plugins"]>, workspaceDirs?: string[]) =>
       resolveActivatedPluginBackupInventory({
         config: {
           plugins: {
@@ -91,7 +91,7 @@ describe("plugin manifest backup resources", () => {
       plugins: { enabled: false, load: { paths: [first.pluginRoot, second.pluginRoot] } },
     };
     const options = { config, env: first.env, stateDir: first.stateDir };
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       ...options,
       extraPaths: config.plugins.load.paths,
       installRecords: {},
@@ -110,7 +110,7 @@ describe("plugin manifest backup resources", () => {
     (kind) => {
       const fixture = createPluginFixture([resource()]);
       fs.unlinkSync(path.join(fixture.pluginRoot, "index.ts"));
-      const manifest = path.join(fixture.pluginRoot, "aurotrone.plugin.json");
+      const manifest = path.join(fixture.pluginRoot, "max.plugin.json");
       if (kind === "missing") {
         fs.unlinkSync(manifest);
       } else {
@@ -131,12 +131,12 @@ describe("plugin manifest backup resources", () => {
     fs.writeFileSync(
       path.join(fixture.pluginRoot, "package.json"),
       JSON.stringify({
-        aurotrone: { extensions: ["./index.ts"], compat: { pluginApi: ">=2099.1.1" } },
+        max: { extensions: ["./index.ts"], compat: { pluginApi: ">=2099.1.1" } },
       }),
     );
-    const env = { ...fixture.env, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.5.27" };
+    const env = { ...fixture.env, MAX_COMPATIBILITY_HOST_VERSION: "2026.5.27" };
     const config = { plugins: { load: { paths: [fixture.pluginRoot] } } };
-    const discovery = discoverAurotronePlugins({ env, extraPaths: config.plugins.load.paths });
+    const discovery = discoverMaxPlugins({ env, extraPaths: config.plugins.load.paths });
     expect(discovery.candidates).toEqual([]);
     expect(discovery.diagnostics).toContainEqual(
       expect.objectContaining({
@@ -157,7 +157,7 @@ describe("plugin manifest backup resources", () => {
         path.join(fixture.pluginRoot, "package.json"),
         JSON.stringify({
           name: fixture.id,
-          aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./runtime.js"] },
+          max: { extensions: ["./index.ts"], runtimeExtensions: ["./runtime.js"] },
         }),
       );
       if (runtimePresent) {

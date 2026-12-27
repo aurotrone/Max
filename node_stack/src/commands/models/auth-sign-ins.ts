@@ -1,6 +1,6 @@
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
 import { logConfigUpdated } from "../../config/logging.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { applyAuthProfileConfig } from "../../plugins/provider-auth-helpers.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { updateConfig } from "./shared.js";
@@ -15,7 +15,7 @@ type SavedSignIn = {
   };
 };
 
-function isShadowedByConfiguredProfiles(config: AurotroneConfig, signIn: SavedSignIn): boolean {
+function isShadowedByConfiguredProfiles(config: MaxConfig, signIn: SavedSignIn): boolean {
   const configured = config.auth?.profiles ?? {};
   if (configured[signIn.profileId]) {
     return false;
@@ -26,14 +26,14 @@ function isShadowedByConfiguredProfiles(config: AurotroneConfig, signIn: SavedSi
   return Object.values(configured).some((profile) => authProvider(profile.provider) === provider);
 }
 
-export function hasShadowedSignIn(config: AurotroneConfig, signIns: readonly SavedSignIn[]) {
+export function hasShadowedSignIn(config: MaxConfig, signIns: readonly SavedSignIn[]) {
   return signIns.some((signIn) => isShadowedByConfiguredProfiles(config, signIn));
 }
 
 export function listShadowedSignIns(
-  config: AurotroneConfig,
+  config: MaxConfig,
   signIns: readonly SavedSignIn[],
-): AurotroneConfig {
+): MaxConfig {
   return signIns.reduce(
     (next, signIn) =>
       isShadowedByConfiguredProfiles(next, signIn)
@@ -52,7 +52,7 @@ export function listShadowedSignIns(
 }
 
 export async function listImportedSignIn(
-  config: AurotroneConfig,
+  config: MaxConfig,
   imported: {
     profileId: string;
     provider: string;

@@ -18,7 +18,7 @@ import {
 } from "../daemon/service-types.js";
 import { GatewayServiceAuthorityError } from "../daemon/service-update-authority.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -50,7 +50,7 @@ async function inspectNodeServiceRepair(env: NodeJS.ProcessEnv) {
           args[index + 2] === "run",
       )
     ) {
-      return "Node service starts through a wrapper that Doctor does not rewrite; automatic node updates remain unavailable. Preserve its settings, then replace it with aurotrone node install --force.";
+      return "Node service starts through a wrapper that Doctor does not rewrite; automatic node updates remain unavailable. Preserve its settings, then replace it with max node install --force.";
     }
     return undefined;
   }
@@ -65,10 +65,10 @@ async function inspectNodeServiceRepair(env: NodeJS.ProcessEnv) {
   if (isServiceRepairExternallyManaged(policy, env)) {
     return "Node service is managed externally; its launcher was left unchanged. Repair it through your supervisor to enable automatic node updates.";
   }
-  if (hasGatewayServiceLauncherOverride(command) || managed.environment?.AUROTRONE_WRAPPER?.trim()) {
-    return "Node service has a custom launcher. Update that launcher to invoke aurotrone.mjs or dist/entry.js; it was left unchanged.";
+  if (hasGatewayServiceLauncherOverride(command) || managed.environment?.MAX_WRAPPER?.trim()) {
+    return "Node service has a custom launcher. Update that launcher to invoke max.mjs or dist/entry.js; it was left unchanged.";
   }
-  const root = await resolveAurotronePackageRoot({ argv1: managed.programArguments[position] });
+  const root = await resolveMaxPackageRoot({ argv1: managed.programArguments[position] });
   if (!root) {
     return "Node service package ownership could not be verified; its definition was left unchanged.";
   }
@@ -99,7 +99,7 @@ async function inspectNodeServiceRepair(env: NodeJS.ProcessEnv) {
     });
   }
   if (driftError || drift.some((fact) => fact.kind !== "outdated")) {
-    return "Node service has custom or unverified native settings. Reinstall with aurotrone node install --force after preserving those settings; it was left unchanged.";
+    return "Node service has custom or unverified native settings. Reinstall with max node install --force after preserving those settings; it was left unchanged.";
   }
   const capability = await service.readDefinitionMutationCapability?.({
     env: serviceEnv,
@@ -112,10 +112,10 @@ async function inspectNodeServiceRepair(env: NodeJS.ProcessEnv) {
     commandInspection: { kind: "present", command },
   });
   if (state.status !== "running" && state.status !== "stopped") {
-    return "Node service runtime could not be inspected; its launcher was left unchanged. Run aurotrone doctor --fix when the service manager is available.";
+    return "Node service runtime could not be inspected; its launcher was left unchanged. Run max doctor --fix when the service manager is available.";
   }
   if (policy === "update" && state.status !== "stopped") {
-    return "Node service repair deferred while the node is running; its launcher was left unchanged. Stop the node, then rerun aurotrone update or aurotrone doctor --fix to enable automatic node updates.";
+    return "Node service repair deferred while the node is running; its launcher was left unchanged. Stop the node, then rerun max update or max doctor --fix to enable automatic node updates.";
   }
   return { service, command, managed, serviceEnv, nativeEnv, programArguments, state, policy };
 }
@@ -156,7 +156,7 @@ export async function maybeRepairNodeServiceConfig(
       }))
     ) {
       const warning =
-        "Node service launcher was left unchanged. Run aurotrone doctor --fix to enable automatic node updates.";
+        "Node service launcher was left unchanged. Run max doctor --fix to enable automatic node updates.";
       note(warning, "Node service");
       return warning;
     }
@@ -195,13 +195,13 @@ export async function maybeRepairNodeServiceConfig(
         await service.restart({ env: serviceEnv, stdout: process.stdout });
       }
       note(
-        "Node service launcher repaired. If the node is not running, run aurotrone node start after Doctor exits; restart a running node if it still reports the old launcher.",
+        "Node service launcher repaired. If the node is not running, run max node start after Doctor exits; restart a running node if it still reports the old launcher.",
         "Node service",
       );
     } else {
       await service.stage(args);
       note(
-        "Node service launcher repaired; its stopped state was preserved. Run aurotrone node start when ready.",
+        "Node service launcher repaired; its stopped state was preserved. Run max node start when ready.",
         "Node service",
       );
     }

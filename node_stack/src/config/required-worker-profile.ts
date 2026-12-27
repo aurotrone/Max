@@ -1,12 +1,12 @@
 import type { SessionMoveTarget } from "../../packages/gateway-protocol/src/schema/session-placement.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export class RequiredWorkerProfileError extends Error {
   readonly code = "invalid_profile";
 }
 
 export function assertRequiredWorkerSelection(
-  config: Pick<AurotroneConfig, "cloudWorkers">,
+  config: Pick<MaxConfig, "cloudWorkers">,
   selection: {
     profileId?: string;
     deviceId?: string;
@@ -32,18 +32,18 @@ export function assertRequiredWorkerSelection(
     (selection.execNode !== undefined && selection.execNode !== null) ||
     (selection.agentRuntime !== undefined &&
       selection.agentRuntime !== null &&
-      selection.agentRuntime !== "aurotrone" &&
+      selection.agentRuntime !== "max" &&
       selection.agentRuntime !== "auto" &&
       selection.agentRuntime !== "default")
   ) {
     throw new RequiredWorkerProfileError(
-      `Gateway policy requires worker profile "${required}" with the Aurotrone runtime; session execution overrides are not allowed.`,
+      `Gateway policy requires worker profile "${required}" with the Max runtime; session execution overrides are not allowed.`,
     );
   }
 }
 
 export function assertRequiredWorkerDispatch(
-  config: Pick<AurotroneConfig, "cloudWorkers">,
+  config: Pick<MaxConfig, "cloudWorkers">,
   request: { profileId: string; executionMode: string; machineClass?: string; os?: string },
 ): void {
   const required = config.cloudWorkers?.requiredProfile;
@@ -61,7 +61,7 @@ export function assertRequiredWorkerDispatch(
 }
 
 export function assertRequiredWorkerMove(
-  config: Pick<AurotroneConfig, "cloudWorkers">,
+  config: Pick<MaxConfig, "cloudWorkers">,
   target: SessionMoveTarget,
 ): void {
   const required = config.cloudWorkers?.requiredProfile;
@@ -79,7 +79,7 @@ export function assertRequiredWorkerMove(
 }
 
 export function requiredWorkerHelperError(
-  config: Pick<AurotroneConfig, "cloudWorkers">,
+  config: Pick<MaxConfig, "cloudWorkers">,
   workerAdmitted = false,
 ): { error: string } | undefined {
   return config.cloudWorkers?.requiredProfile && !workerAdmitted
@@ -91,7 +91,7 @@ export function requiredWorkerHelperError(
 }
 
 export function assertRequiredWorkerLocalExecution(
-  config: Pick<AurotroneConfig, "cloudWorkers">,
+  config: Pick<MaxConfig, "cloudWorkers">,
   origin: "Gateway" | "Local CLI" | "Local" = "Local",
 ): void {
   if (config.cloudWorkers?.requiredProfile) {

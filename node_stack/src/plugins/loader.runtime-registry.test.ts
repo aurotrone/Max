@@ -20,8 +20,8 @@ import { PluginLoadFailureError } from "./loader-shared.js";
 import {
   clearPluginRegistryLoadCache,
   loadAndActivateRootPluginRegistry,
-  loadAurotronePluginCliRegistry,
-  loadAurotronePlugins,
+  loadMaxPluginCliRegistry,
+  loadMaxPlugins,
   loadPluginRegistryHandle,
 } from "./loader.js";
 import {
@@ -99,18 +99,18 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
     id: "state-cli",
     dir: path.join(bundledDir, "state-cli"),
     filename: "index.ts",
-    body: `import fs from "node:fs"; import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store"; export default ${registration}`,
+    body: `import fs from "node:fs"; import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store"; export default ${registration}`,
   });
   fs.writeFileSync(
     path.join(plugin.dir, "cli-metadata.cjs"),
-    `const fs = require("node:fs"); const { createPluginRuntimeStore } = require("aurotrone/plugin-sdk/runtime-store"); module.exports = ${registration}`,
+    `const fs = require("node:fs"); const { createPluginRuntimeStore } = require("max/plugin-sdk/runtime-store"); module.exports = ${registration}`,
   );
   await withEnvAsync(
     {
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_HOME: root,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     },
     async () => {
       try {
@@ -146,12 +146,12 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
           vi.fn<PluginRuntime["channel"]["reply"]["dispatchReplyFromConfig"]>();
         const config = {
           agents: {
-            defaults: { models: { "fixture/*": { agentRuntime: { id: "aurotrone" } } } },
+            defaults: { models: { "fixture/*": { agentRuntime: { id: "max" } } } },
           },
           plugins: { entries: { [plugin.id]: { enabled: true } } },
         };
         setRuntimeConfigSnapshot(config);
-        const metadata = await loadAurotronePluginCliRegistry({
+        const metadata = await loadMaxPluginCliRegistry({
           config,
           pluginSdkResolution: "src",
         });
@@ -177,7 +177,7 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
           entries: [],
           selection: { ref: { provider: "fixture", model: "allowed" }, key: "fixture/allowed" },
           runtimePolicy: {
-            policy: { id: "aurotrone" },
+            policy: { id: "max" },
             source: "model",
             matchedProvider: "fixture",
           },
@@ -185,7 +185,7 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
           llmAcquireType: "function",
           config,
         });
-        expect(fs.existsSync(path.join(root, "state", "state", "aurotrone.sqlite"))).toBe(false);
+        expect(fs.existsSync(path.join(root, "state", "state", "max.sqlite"))).toBe(false);
         expect(resolveRuntime).not.toHaveBeenCalled();
         const runtime = getPluginRegistryRuntime(registry)!;
         const configApi = runtime.config;
@@ -523,16 +523,16 @@ describe("cached plugin load failures", () => {
         state: "configured-unavailable",
         diagnostic: {
           kind: "plugin-verification",
-          reason: "missing-aurotrone-peer-link",
+          reason: "missing-max-peer-link",
           detail:
-            'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.',
+            'Plugin declares peerDependency "max", but its host peer link is missing or invalid.',
           installPath: broken.dir,
         },
       },
     ]);
     const previous = loadPluginRegistryHandle(options);
     const previousError = previous.plugins.find((entry) => entry.id === broken.id)?.error;
-    expect(previousError).toContain("missing-aurotrone-peer-link");
+    expect(previousError).toContain("missing-max-peer-link");
 
     const replacement = loadPluginRegistryHandle({
       ...options,
@@ -625,7 +625,7 @@ describe("clearPluginRegistryLoadCache", () => {
         };`,
       });
       writeFileSync(
-        path.join(plugin.dir, "aurotrone.plugin.json"),
+        path.join(plugin.dir, "max.plugin.json"),
         JSON.stringify({
           id: plugin.id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -635,31 +635,31 @@ describe("clearPluginRegistryLoadCache", () => {
       const options = {
         config: pluginFixtureConfig(plugin),
       };
-      const resolveTool = (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      const resolveTool = (registry: ReturnType<typeof loadMaxPlugins>) => {
         const tool = registry.tools[0]!.factory({ config: options.config });
         if (!tool || Array.isArray(tool)) {
           throw new Error("expected one lifetime probe tool");
         }
         return tool;
       };
-      const read = async (registry: ReturnType<typeof loadAurotronePlugins>) =>
+      const read = async (registry: ReturnType<typeof loadMaxPlugins>) =>
         await resolveTool(registry).execute("probe", {});
-      const original = loadAurotronePlugins(options);
+      const original = loadMaxPlugins(options);
       const retainedTool = resolveTool(original);
       const cache = getPluginLoaderCacheState();
       const originalKey = resolvePluginLoadCacheContext(options).cacheKey;
-      expect(loadAurotronePlugins(options)).toBe(original);
+      expect(loadMaxPlugins(options)).toBe(original);
       expect(await read(original)).toMatchObject({ content: [{ text: "live" }] });
 
       if (retirement === "clear") {
         await clearActivePluginRegistry();
       } else {
         const replacementOptions = { ...options, workspaceDir: makePluginLoaderTempDir() };
-        const replacement = loadAurotronePlugins(replacementOptions);
+        const replacement = loadMaxPlugins(replacementOptions);
         expect(replacement).not.toBe(original);
         expect(await read(replacement)).toMatchObject({ content: [{ text: "live" }] });
         await vi.waitFor(() => expect(cleanup).toHaveBeenCalledTimes(1));
-        expect(loadAurotronePlugins(replacementOptions)).toBe(replacement);
+        expect(loadMaxPlugins(replacementOptions)).toBe(replacement);
         expect(cache.get(resolvePluginLoadCacheContext(replacementOptions).cacheKey)).toBe(
           replacement,
         );
@@ -669,10 +669,10 @@ describe("clearPluginRegistryLoadCache", () => {
       expect(cleanup).toHaveBeenCalledTimes(1);
       await expect(read(original)).rejects.toThrow(/reloaded or disabled/);
       expect(() => retainedTool.execute("probe", {})).toThrow(/reloaded or disabled/);
-      const reloaded = loadAurotronePlugins(options);
+      const reloaded = loadMaxPlugins(options);
       expect(await read(reloaded)).toMatchObject({ content: [{ text: "live" }] });
       expect(reloaded).not.toBe(original);
-      expect(loadAurotronePlugins(options)).toBe(reloaded);
+      expect(loadMaxPlugins(options)).toBe(reloaded);
     },
   );
 });

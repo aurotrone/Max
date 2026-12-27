@@ -6,7 +6,7 @@ import {
 } from "./argv-invocation.js";
 import * as cliArgv from "./argv.js";
 
-const cli = (args: string) => ["node", "aurotrone", ...args.split(" ")];
+const cli = (args: string) => ["node", "max", ...args.split(" ")];
 
 it.each([
   ["--profile work backup help -h", "--profile work backup help"],
@@ -117,7 +117,7 @@ it.each(["status --timeout", "status --timeout 0"])("rejects invalid integer: %s
 });
 
 it.each([
-  [["aurotrone", "status"], cli("status")],
+  [["max", "status"], cli("status")],
   [
     ["bun", "src/entry.ts", "status"],
     ["bun", "src/entry.ts", "status"],

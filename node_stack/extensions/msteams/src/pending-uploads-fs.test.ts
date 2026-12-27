@@ -1,9 +1,9 @@
 import {
   createPluginStateKeyedStoreForTests,
-  openAurotroneStateDatabase,
+  openMaxStateDatabase,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareFileConsentActivity } from "./file-consent-helpers.js";
 import {
@@ -22,13 +22,13 @@ let env: NodeJS.ProcessEnv;
 beforeEach(() => {
   resetPluginStateStoreForTests();
   setMSTeamsRuntime(msteamsRuntimeStub);
-  const stateDir = tempDirs.make("aurotrone-msteams-pending-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = tempDirs.make("max-msteams-pending-");
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.useRealTimers();
   vi.unstubAllEnvs();
 });
@@ -80,7 +80,7 @@ describe("msteams pending uploads (fs-backed)", () => {
     if (!first || !later) {
       throw new Error("expected upload chunks");
     }
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     db.prepare("UPDATE plugin_state_entries SET value_json = ? WHERE entry_key = ?").run(
       "invalid JSON",
       later.key,

@@ -1,11 +1,11 @@
-import { spawn as startAurotroneCliProcess } from "node:child_process";
+import { spawn as startMaxCliProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { runQaWindowsTaskkill } from "../../../windows-system-tools.js";
 
 type MatrixQaTaskkillRunner = NonNullable<Parameters<typeof runQaWindowsTaskkill>[0]["runCommand"]>;
 
-export function resolveMatrixQaAurotroneCliEntryPath(cwd: string): string {
+export function resolveMatrixQaMaxCliEntryPath(cwd: string): string {
   const mjsEntryPath = path.join(cwd, "dist", "index.mjs");
   if (existsSync(mjsEntryPath)) {
     return mjsEntryPath;
@@ -14,7 +14,7 @@ export function resolveMatrixQaAurotroneCliEntryPath(cwd: string): string {
 }
 
 export function killMatrixQaCliChild(
-  child: ReturnType<typeof startAurotroneCliProcess>,
+  child: ReturnType<typeof startMaxCliProcess>,
   signal: NodeJS.Signals,
   runTaskkill?: MatrixQaTaskkillRunner,
 ): void {

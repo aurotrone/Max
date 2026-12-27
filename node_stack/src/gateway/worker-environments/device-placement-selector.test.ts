@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EnvironmentSummary } from "../../../packages/gateway-protocol/src/index.js";
 import type { DevicePlacementRequirement } from "../../agents/harness/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { NODE_RUNNER_UPDATE_REQUIRED_ISSUE } from "../../infra/node-runner-inventory.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import { selectDevicePlacementCandidates } from "./device-placement-selector.js";
@@ -13,7 +13,7 @@ const WORKER_REQUIREMENT: DevicePlacementRequirement = {
   requiredNodeCommands: [],
   consumesWorkerSlot: true,
 };
-const AUROTRONE_REQUIREMENT: WorkerDevicePlacementRequirement = {
+const MAX_REQUIREMENT: WorkerDevicePlacementRequirement = {
   requiredNodeCommands: [],
   consumesWorkerSlot: false,
   sandboxExec: true,
@@ -22,7 +22,7 @@ const REMOTE_REQUIREMENT: DevicePlacementRequirement = {
   requiredNodeCommands: ["runtime.exec"],
   consumesWorkerSlot: false,
 };
-const CONFIG: AurotroneConfig = {
+const CONFIG: MaxConfig = {
   gateway: { nodes: { commands: { allow: ["runtime.exec"] } } },
 };
 
@@ -109,16 +109,16 @@ describe("paired-device automatic placement selection", () => {
   const omitPolicy = (node: NodeWorkerSupervisorNodeProof) => {
     delete node.workerHost.capturedExecPolicy;
   };
-  it("reports the required node update before capacity for Aurotrone sessions", async () => {
+  it("reports the required node update before capacity for Max sessions", async () => {
     expectError(
       await selectNodes([nodeEnvironment("outdated", 0)], {
-        runtimeId: "aurotrone",
-        requirement: AUROTRONE_REQUIREMENT,
+        runtimeId: "max",
+        requirement: MAX_REQUIREMENT,
         configureNode: (node) => {
           delete node.workerHost.sandboxExec;
         },
       }),
-      "run aurotrone update, then reconnect",
+      "run max update, then reconnect",
     );
   });
 
@@ -226,7 +226,7 @@ describe("paired-device automatic placement selection", () => {
     [
       0,
       { sessionHost: false, issues: [NODE_RUNNER_UPDATE_REQUIRED_ISSUE] },
-      "run aurotrone update, then reconnect",
+      "run max update, then reconnect",
     ],
   ])("explains unavailable hosts (%s, %j)", async (available, overrides, message) => {
     expectError(await selectNodes([nodeEnvironment("node", available, overrides)]), message);

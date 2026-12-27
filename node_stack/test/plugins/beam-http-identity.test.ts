@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { ResolvedGatewayAuth } from "../../src/gateway/auth.js";
 import { createTestGatewayServer } from "../../src/gateway/server-http.test-harness.js";
 import {
@@ -9,15 +9,15 @@ import {
 } from "../../src/gateway/server/plugins-http.js";
 import { withTempConfig } from "../../src/gateway/test-temp-config.js";
 import { createSubsystemLogger } from "../../src/logging/subsystem.js";
-import { loadAurotronePluginsAsync } from "../../src/plugins/loader.js";
+import { loadMaxPluginsAsync } from "../../src/plugins/loader.js";
 import {
   clearActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../src/plugins/runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 import { listProfiles } from "../../src/state/user-profiles.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 const routePath = "/api/v1/beam/sessions";
 const log = createSubsystemLogger("test/beam-http-identity");
@@ -32,8 +32,8 @@ const tokenAuth: ResolvedGatewayAuth = {
   token: "synthetic-beam-operator-token",
 };
 
-async function registerBeam(config: AurotroneConfig) {
-  const registry = await loadAurotronePluginsAsync({
+async function registerBeam(config: MaxConfig) {
+  const registry = await loadMaxPluginsAsync({
     config,
     logger: log,
     onlyPluginIds: ["beam"],
@@ -53,7 +53,7 @@ async function withBeamHttpServer(
   auth: ResolvedGatewayAuth,
   run: (origin: string, registration: Awaited<ReturnType<typeof registerBeam>>) => Promise<void>,
 ) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     gateway: { auth, trustedProxies: ["127.0.0.1", "::1"] },
     plugins: { entries: { beam: { enabled: true } } },
@@ -87,7 +87,7 @@ async function withBeamHttpServer(
         });
         await clearActivePluginRegistry(registry);
         resetPluginRuntimeStateForTest();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     },
   });
@@ -136,7 +136,7 @@ async function upload(
 
 describe("Beam authenticated uploader identity", () => {
   it("persists real HTTP principals through registry scope and uses owner attribution for shared-token replacement", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const firstBeamId = "a".repeat(32);
       const secondBeamId = "b".repeat(32);
       const principals = ["alice@example.test", "bob@example.test"];
@@ -162,7 +162,7 @@ describe("Beam authenticated uploader identity", () => {
             {
               "x-forwarded-user": principal,
               "x-forwarded-for": "198.51.100.20",
-              "x-aurotrone-scopes": "operator.read",
+              "x-max-scopes": "operator.read",
             },
             403,
           );

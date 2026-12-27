@@ -1,6 +1,6 @@
 import { ComponentType } from "discord-api-types/v10";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { logError } from "max/plugin-sdk/logging-core";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   buildDiscordActivityCustomId,
   parseDiscordActivityCustomIdForInteraction,

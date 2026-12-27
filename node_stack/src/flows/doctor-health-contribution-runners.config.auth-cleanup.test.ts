@@ -10,21 +10,21 @@ import {
   resolveConfigSecretRef,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDoctorHealthFlowContext } from "./doctor-health-context.test-support.js";
 import { runWriteConfigHealth } from "./doctor-health-contribution-runners.config.js";
 import { writeDoctorGatewayConfig } from "./doctor-health-contribution-runners.gateway.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contribution-types.js";
 
 type WriteReceipt = Pick<ConfigMutationResult<unknown>, "path" | "persistedHash"> & {
-  nextConfig?: AurotroneConfig;
+  nextConfig?: MaxConfig;
 };
-const saved = (hash: string | null) => ({ path: "/tmp/aurotrone.json", persistedHash: hash });
-const cleanupPlan = { agentDir: "/tmp/aurotrone/agents/main", profileIds: ["anthropic:claude-cli"] };
+const saved = (hash: string | null) => ({ path: "/tmp/max.json", persistedHash: hash });
+const cleanupPlan = { agentDir: "/tmp/max/agents/main", profileIds: ["anthropic:claude-cli"] };
 const deferRepairs = { runPostWriteRepairs: false };
 
 const mocks = vi.hoisted(() => ({
-  applyWizardMetadata: vi.fn<(cfg: AurotroneConfig) => AurotroneConfig>(),
+  applyWizardMetadata: vi.fn<(cfg: MaxConfig) => MaxConfig>(),
   removeAuthProfilesAcrossOwnerStores: vi.fn(async () => true),
   replaceConfigFile: vi.fn<(_params: unknown) => Promise<WriteReceipt>>(),
 }));
@@ -35,7 +35,7 @@ vi.mock("../agents/auth-profiles.js", () => ({
 
 vi.mock("../commands/doctor/shared/config-flow-steps.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../commands/doctor/shared/config-flow-steps.js")>()),
-  restoreDoctorConfigReferences: (_contracts: unknown, cfg: AurotroneConfig) => cfg,
+  restoreDoctorConfigReferences: (_contracts: unknown, cfg: MaxConfig) => cfg,
 }));
 
 vi.mock("../config/config.js", async (importOriginal) => ({
@@ -226,7 +226,7 @@ it("retains deferred migration inputs until the final cleanup write with the lat
     {
       pluginId: "receipt-test",
       reason: "state migration has not completed",
-      command: "aurotrone doctor --fix",
+      command: "max doctor --fix",
       configPaths: [["session", "store"]],
     },
   ]);

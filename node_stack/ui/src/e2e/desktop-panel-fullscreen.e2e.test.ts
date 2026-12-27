@@ -10,7 +10,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 import { installScriptedRfbServer } from "./desktop-rfb-test-support.ts";
 import { workerDesktop } from "./panel-fixtures.test-support.ts";
 
-const realVncWsUrl = process.env.AUROTRONE_DESKTOP_REAL_VNC_WS_URL?.trim() || null;
+const realVncWsUrl = process.env.MAX_DESKTOP_REAL_VNC_WS_URL?.trim() || null;
 const suite = createControlUiE2eSuite({
   name: "desktop fullscreen",
   browserLaunchOptions: realVncWsUrl
@@ -20,8 +20,8 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) =>
     `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`.`,
 });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-const proofStage = process.env.AUROTRONE_DESKTOP_FULLSCREEN_PROOF_STAGE ?? "after";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
+const proofStage = process.env.MAX_DESKTOP_FULLSCREEN_PROOF_STAGE ?? "after";
 let proofDir: string;
 beforeEach(() => {
   if (captureUiProof) {
@@ -64,14 +64,14 @@ async function openDesktopPanel(page: Page) {
 
 async function showDesktopPicker(page: Page) {
   await page.evaluate(() => {
-    window.dispatchEvent(new CustomEvent("aurotrone:command-palette-open"));
+    window.dispatchEvent(new CustomEvent("max:command-palette-open"));
   });
   await page
-    .locator("aurotrone-command-palette")
+    .locator("max-command-palette")
     .getByRole("textbox", { name: "Search…" })
     .waitFor();
   await page.getByRole("option", { name: "Desktop", exact: true }).click();
-  const panel = page.locator("aurotrone-desktop-panel");
+  const panel = page.locator("max-desktop-panel");
   await panel.locator("section[aria-label='Desktop']").waitFor();
   return panel;
 }

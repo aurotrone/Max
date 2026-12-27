@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDeferredPluginMigrationReceipt,
   readDeferredPluginMigrations,
@@ -6,8 +6,8 @@ import {
   recordDeferredPluginMigrations,
   type DeferredPluginMigration,
 } from "../infra/deferred-plugin-migrations.js";
-import { isArtifactPreservingStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
+import { isArtifactPreservingStateRead } from "../state/max-state-db-readonly.js";
+import { captureMaxStateReadContext } from "../state/max-state-worker-context.js";
 import {
   resolveInstalledPluginIndexStateDatabaseOptions,
   resolveInstalledPluginIndexStorePath,
@@ -17,14 +17,14 @@ import {
 const readiness = new WeakMap<
   object,
   Map<
-    ReturnType<typeof captureAurotroneStateReadContext>["databaseEngineSelection"],
+    ReturnType<typeof captureMaxStateReadContext>["databaseEngineSelection"],
     readonly DeferredPluginMigration[]
   >
 >();
 
 function selectReadiness(options: InstalledPluginIndexStoreOptions) {
   const path = resolveInstalledPluginIndexStorePath(options);
-  const context = captureAurotroneStateReadContext(path);
+  const context = captureMaxStateReadContext(path);
   const artifactPreservingReadOnly =
     options.artifactPreservingReadOnly === true || isArtifactPreservingStateRead();
   const database = {
@@ -69,7 +69,7 @@ export function readPluginStateMigrationReadiness(
 }
 
 export async function confirmPluginStateMigrationReadiness(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   signal: AbortSignal;
   warn: (message: string) => void;
@@ -113,7 +113,7 @@ export async function confirmPluginStateMigrationReadiness(params: {
         });
         if (!validation.ok) {
           inspected.warnings.push(
-            `Plugin data/settings upgrade awaits config repair: ${validation.issues.map((issue) => issue.path).join(", ")}. Run aurotrone doctor --fix.`,
+            `Plugin data/settings upgrade awaits config repair: ${validation.issues.map((issue) => issue.path).join(", ")}. Run max doctor --fix.`,
           );
         } else {
           lease.assertCurrent();

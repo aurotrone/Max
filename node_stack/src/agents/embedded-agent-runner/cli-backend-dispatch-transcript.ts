@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { ObservedToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import {
   withAssistantTurnTaint,
@@ -10,7 +10,7 @@ import {
   captureSessionActorStorageOwner,
   runWithSessionActorStorage,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ToolResultMessage } from "../../llm/types.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { AgentMessage } from "../runtime/index.js";
@@ -40,7 +40,7 @@ export function createCliDispatchTranscriptRecorder(params: {
   provider: string;
   model?: string;
   cwd?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   expectedLifecycleRevision?: string;
   expectedWriterRunId?: string;
   senderIsOwner?: boolean;
@@ -132,7 +132,7 @@ export function createCliDispatchTranscriptRecorder(params: {
     content: [{ type: "text", text: params.prompt }],
     timestamp: Date.now(),
     ...(params.senderIsOwner !== undefined
-      ? { __aurotrone: { senderIsOwner: params.senderIsOwner } }
+      ? { __max: { senderIsOwner: params.senderIsOwner } }
       : {}),
   }));
 

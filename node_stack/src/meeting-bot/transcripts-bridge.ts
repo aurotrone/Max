@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   TranscriptSourceProvider,
   TranscriptStartRequest,
@@ -10,7 +10,7 @@ import type { MeetingSessionRecord, MeetingTranscriptLine } from "./session-type
 
 export type MeetingDurableTranscriptsOptions = {
   config?: unknown;
-  aurotroneConfig?: AurotroneConfig;
+  maxConfig?: MaxConfig;
   providerId: string;
   providerName: string;
   stateDir?: string;

@@ -2,9 +2,9 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { estimateStringChars } from "@aurotrone/normalization-core/cjk-chars";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { expectDefined } from "@max/normalization-core";
+import { estimateStringChars } from "@max/normalization-core/cjk-chars";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import * as concurrency from "./concurrency.js";
@@ -844,7 +844,7 @@ describe("memory host SDK package internals", () => {
   it("strips recall annotation carriers while preserving source line positions", () => {
     const text = [
       "- Keep the gateway local. <!-- trigger: gateway setup --> <!-- importance: 9 -->",
-      "  <!-- project: github.com/aurotrone/aurotrone -->",
+      "  <!-- project: github.com/max/Max -->",
       "  Keep this ordinary <!-- note: visible --> comment.",
     ].join("\n");
 
@@ -865,7 +865,7 @@ describe("memory host SDK package internals", () => {
       "- Alpha entry <!-- project: github.com/acme/alpha -->",
       "### Project: github.com/acme/beta",
       "",
-      "<!-- aurotrone-memory-promotion:memory:beta -->",
+      "<!-- max-memory-promotion:memory:beta -->",
       "- Beta entry <!-- project: github.com/acme/beta -->",
     ].join("\n");
 
@@ -873,7 +873,7 @@ describe("memory host SDK package internals", () => {
 
     expect(chunks.map((chunk) => chunk.text)).toEqual([
       "- Alpha entry <!-- project: github.com/acme/alpha -->",
-      "### Project: github.com/acme/beta\n\n<!-- aurotrone-memory-promotion:memory:beta -->",
+      "### Project: github.com/acme/beta\n\n<!-- max-memory-promotion:memory:beta -->",
       "- Beta entry <!-- project: github.com/acme/beta -->",
     ]);
     expect(chunks.map((chunk) => [chunk.entryStartLine, chunk.entryEndLine])).toEqual([

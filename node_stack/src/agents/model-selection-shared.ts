@@ -1,10 +1,10 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { stripSelfProviderModelPrefix } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { stripSelfProviderModelPrefix } from "@max/model-catalog-core/provider-model-id-normalization";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import {
   computeModelPolicyAllowlist,
@@ -15,7 +15,7 @@ import {
   parseModelPolicyWildcardRef,
 } from "../config/model-policy-ref.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasUtilityModelSeparationMigrationMarker } from "../config/utility-model-separation-migration.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
@@ -65,16 +65,16 @@ import { createModelCatalogIdentityKeyResolver } from "./openai-model-routes.js"
 import { ToolAuthorizationError } from "./tool-input-error.js";
 import { readUtilityModelSetting } from "./utility-model-setting.js";
 
-export { resolvePrimaryStringValue as normalizeModelSelection } from "@aurotrone/normalization-core/string-coerce";
+export { resolvePrimaryStringValue as normalizeModelSelection } from "@max/normalization-core/string-coerce";
 
 const OPENROUTER_COMPAT_FREE_ALIAS = "openrouter:free";
 type ModelManifestPlugins = ModelManifestNormalizationContext["manifestPlugins"];
 type ModelSelectionParams = NonNullable<Parameters<typeof normalizeModelRef>[2]> & {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   defaultProvider: string;
 };
-type ConfiguredModelSelectionParams = ModelSelectionParams & { cfg: AurotroneConfig };
+type ConfiguredModelSelectionParams = ModelSelectionParams & { cfg: MaxConfig };
 type ParseModelRefParams = ModelSelectionParams & { raw: string };
 
 export type { ModelAliasIndex } from "./model-selection-alias-scope.js";
@@ -89,7 +89,7 @@ type ModelAliasCandidate = Pick<EffectiveModelAlias, "keyRaw" | "alias">;
 
 function isStaticDefaultProviderAliasCandidate(
   candidate: ModelAliasCandidate,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): boolean {
   const raw = candidate.keyRaw.trim();
   const slash = raw.indexOf("/");
@@ -108,7 +108,7 @@ type ExactConfiguredProviderRefParts = {
 
 function resolveManifestPluginsForModelIdNormalization(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     workspaceDir?: string;
     manifestPlugins?: ModelManifestPlugins;
     allowManifestNormalization?: boolean;
@@ -136,7 +136,7 @@ function resolveManifestPluginsForModelIdNormalization(
 }
 
 function createModelManifestPluginContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
   allowManifestNormalization?: boolean;
@@ -157,14 +157,14 @@ function createModelManifestPluginContext(params: {
   };
 }
 
-function listConfiguredModelMaps(cfg: AurotroneConfig, agentId?: string) {
+function listConfiguredModelMaps(cfg: MaxConfig, agentId?: string) {
   return [
     cfg.agents?.defaults?.models,
     ...(agentId ? [resolveAgentConfig(cfg, agentId)?.models] : []),
   ];
 }
 
-export function listModelAliasCandidates(cfg: AurotroneConfig, agentId?: string) {
+export function listModelAliasCandidates(cfg: MaxConfig, agentId?: string) {
   return listConfiguredModelMaps(cfg, agentId).flatMap((models) =>
     Object.entries(models ?? {}).flatMap(([keyRaw, entryRaw]) => {
       if (!entryRaw || typeof entryRaw !== "object" || !Object.hasOwn(entryRaw, "alias")) {
@@ -270,7 +270,7 @@ function createModelProviderMatcher(raw: string) {
 
 export function inferUniqueProviderFromConfiguredModels(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     model: string;
     agentId?: string;
     allowManifestNormalization?: boolean;
@@ -333,7 +333,7 @@ function inferUniqueProviderFromCatalog(params: {
 
 export function resolveBareModelDefaultProvider(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     catalog: readonly ModelCatalogEntry[];
     model: string;
     defaultProvider: string;
@@ -420,7 +420,7 @@ function parseModelRefWithCompatAlias(params: ParseModelRefParams): ModelRef | n
 }
 
 function findExactConfiguredProviderRefParts(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   raw: string;
 }): ExactConfiguredProviderRefParts | null {
   const slash = params.raw.indexOf("/");
@@ -452,7 +452,7 @@ function findExactConfiguredProviderRefParts(params: {
 function normalizeExactConfiguredProviderRef(
   parts: ExactConfiguredProviderRefParts,
   params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     allowShortenedConfiguredRef?: boolean;
     allowManifestNormalization?: boolean;
   } & ModelManifestNormalizationContext,
@@ -473,7 +473,7 @@ function normalizeExactConfiguredProviderRef(
 
 function resolveExactConfiguredProviderRef(
   params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     raw: string;
     allowShortenedConfiguredRef?: boolean;
     allowManifestNormalization?: boolean;
@@ -788,7 +788,7 @@ type AllowedModelSet = {
 
 export function buildAllowedModelSet(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     catalog: ModelCatalogEntry[];
     defaultProvider: string;
     defaultModel?: string | ModelRef;
@@ -1003,7 +1003,7 @@ export function getModelRefStatus(
 
 export function resolveAllowedModelRefFromAliasIndex(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     raw: string;
     defaultProvider: string;
     agentId?: string;
@@ -1046,7 +1046,7 @@ export function resolveAllowedModelRefFromAliasIndex(
 }
 
 function hasConfiguredProviderModelRows(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scope: "all" | "non-openai" = "all",
 ): boolean {
   const providers = cfg.models?.providers;
@@ -1061,7 +1061,7 @@ function hasConfiguredProviderModelRows(
 }
 
 function hasConfiguredModelRefsNeedingManifestLookup(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   defaultProvider: string,
   agentId?: string,
 ): boolean {
@@ -1083,7 +1083,7 @@ function hasConfiguredModelRefsNeedingManifestLookup(
 }
 
 function resolveConfiguredModelManifestPlugins(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
 }): ModelManifestPlugins {
@@ -1097,7 +1097,7 @@ function resolveConfiguredModelManifestPlugins(params: {
 }
 
 export function buildConfiguredModelCatalog(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   catalog?: readonly ModelCatalogEntry[] | ReadonlyMap<string, ModelCatalogEntry>;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
@@ -1144,7 +1144,7 @@ export function buildConfiguredModelCatalog(params: {
 
 export function resolveHooksGmailModel(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     defaultProvider: string;
   } & ModelManifestNormalizationContext,
 ): ModelRef | null {
@@ -1172,7 +1172,7 @@ const AGENT_MODEL_POLICY_ALLOW_CONFIG_PATH = "agents.entries.*.modelPolicy.allow
 export const LEGACY_MODEL_POLICY_ALLOW_CONFIG_PATH = "agents.defaults.models";
 
 export function resolveConfiguredModelPolicyAllow(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
 }): { refs: readonly string[]; configPath: string | null; repairConfigPath: string } {
   const defaults = params.cfg?.agents?.defaults;
@@ -1210,7 +1210,7 @@ export function resolveConfiguredModelPolicyAllow(params: {
 }
 
 export function parseConfiguredModelVisibilityEntries(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
 }): {
   exactModelRefs: string[];

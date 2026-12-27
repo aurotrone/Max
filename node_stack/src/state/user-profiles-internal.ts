@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { expressionBuilder, type Compilable, type SelectQueryBuilder } from "kysely";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-facts.js";
@@ -15,13 +15,13 @@ import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { USER_PROFILE_AVATAR_MIME_TYPES } from "../shared/avatar-limits.js";
 import { userProfileDisplayName } from "../shared/user-profile-display-name.js";
-import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { tableExists, tableHasColumn } from "./max-state-db-schema-helpers.js";
 import { stageUserProfileEmailBindingChange } from "./user-profile-events.js";
 import type { UserProfileMutationContext } from "./user-profile-mutation.js";
 import {
   openAuroIdInvitePlaceholderProvider,
   openAuroIdProfileProvider,
-} from "./user-profile-aurotrone-id.types.js";
+} from "./user-profile-max-id.types.js";
 import type {
   UserProfileAvatar,
   UserProfileAvatarInspection,
@@ -252,8 +252,8 @@ export function selectProfileDisplayEntries(db: EngineConnection, ids?: string[]
                 .where("provider", "=", openAuroIdProfileProvider)
                 .whereRef("profile_id", "=", "user_profiles.id"),
             )
-            .as("has_aurotrone_id_identity")
-        : eb.val(0).as("has_aurotrone_id_identity"),
+            .as("has_max_id_identity")
+        : eb.val(0).as("has_max_id_identity"),
     )
     .select((eb) =>
       tableExists(db, "user_profile_identities")
@@ -272,14 +272,14 @@ export function selectProfileDisplayEntries(db: EngineConnection, ids?: string[]
   return rows.map(
     ({
       gateway_owner_created_at,
-      has_aurotrone_id_identity,
+      has_max_id_identity,
       invite_placeholder,
       ...row
     }): [string, ProfileDisplayRow] => [
       row.id,
       {
         ...row,
-        ...(has_aurotrone_id_identity ? { hasAurotroneIdIdentity: true } : {}),
+        ...(has_max_id_identity ? { hasMaxIdIdentity: true } : {}),
         ...(invite_placeholder ? { invitePlaceholder: true } : {}),
         ...(gateway_owner_created_at == null
           ? {}
@@ -539,8 +539,8 @@ export function projectCatalogUserProfileIdentity(
   return (
     profile && {
       profileId: profile.id,
-      ...(profile.aurotroneIdAccountIds
-        ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+      ...(profile.maxIdAccountIds
+        ? { maxIdAccountIds: profile.maxIdAccountIds }
         : {}),
       role: profile.role ?? null,
       githubLogin: profile.githubLogin ?? null,
@@ -612,8 +612,8 @@ export function bindPreparedUserProfileIdentity(
     const profile = assertCurrent(requiredEmailBindingIds, requiredGithubAccountIds);
     return {
       profileId,
-      ...(profile.aurotroneIdAccountIds
-        ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+      ...(profile.maxIdAccountIds
+        ? { maxIdAccountIds: profile.maxIdAccountIds }
         : {}),
       assignedRole: profile.role || null,
       githubLogin: profile.githubLogin ?? null,
@@ -644,12 +644,12 @@ export function bindPreparedUserProfileIdentity(
       return {
         profile: {
           profileId: profile.profileId,
-          ...(profile.aurotroneIdAccountIds
-            ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+          ...(profile.maxIdAccountIds
+            ? { maxIdAccountIds: profile.maxIdAccountIds }
             : {}),
           emails: [...(bindings.emailsByProfile.get(profileId) ?? [])].toSorted(),
           ...projectUserProfileGitHubFacts(rows.get(profileId)),
-          ...(rows.get(profileId)?.hasAurotroneIdIdentity ? { hasAurotroneIdIdentity: true } : {}),
+          ...(rows.get(profileId)?.hasMaxIdIdentity ? { hasMaxIdIdentity: true } : {}),
           assignedRole: profile.assignedRole,
           githubLogin: profile.githubLogin,
         },

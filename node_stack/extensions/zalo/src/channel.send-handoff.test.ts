@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { zaloPlugin } from "./channel.js";
 
@@ -6,11 +6,11 @@ const { resolvePinnedHostnameWithPolicyMock } = vi.hoisted(() => ({
   resolvePinnedHostnameWithPolicyMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   resolvePinnedHostnameWithPolicy: resolvePinnedHostnameWithPolicyMock,
 }));
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   channels: { zalo: { enabled: true, botToken: "test-zalo-token" } },
 };
 const target = "dm-chat-handoff";

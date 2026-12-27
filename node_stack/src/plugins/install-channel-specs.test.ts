@@ -28,8 +28,8 @@ function auroHubTags(tags: Record<string, string>) {
   } as Awaited<ReturnType<typeof fetchAuroHubPackageDetail>>);
 }
 
-const npmName = "@aurotrone/codex";
-const auroHubName = "@aurotrone/discord";
+const npmName = "@max/codex";
+const auroHubName = "@max/discord";
 const missingPackage = { ok: false as const, error: "Package not found on npm" };
 function npmMetadata(version: string) {
   const resolvedSpec = npmName + "@" + version;
@@ -163,7 +163,7 @@ it.each([
     );
     const metadata = (v: string) => ({
       ...npmMetadata(v),
-      packageAurotrone: { compat: { pluginApi: ">=" + v } },
+      packageMax: { compat: { pluginApi: ">=" + v } },
     });
     vi.mocked(loadNpmPackageVersions).mockResolvedValue(published);
     vi.mocked(resolveNpmSpecMetadata).mockImplementation(async ({ spec }) => {
@@ -195,7 +195,7 @@ it.each([[["2026.12.10", "2026.12.11"]], [null]])(
             ok: true,
             metadata: {
               ...npmMetadata("2026.12.11"),
-              packageAurotrone: { compat: { pluginApi: ">=2026.12.11" } },
+              packageMax: { compat: { pluginApi: ">=2026.12.11" } },
             },
           },
     );

@@ -13,22 +13,22 @@ import { memorySessionActorOwners } from "../../config/sessions/session-actor-me
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { createAcpMeta, interceptAcpCommit } from "./session-meta-lifecycle.test-support.js";
 import { readAcpSessionMetaForEntry } from "./session-meta-readonly.js";
 import { rebindDurableAcpSessionMetaAfterReset } from "./session-meta-reset.js";
 
-const withState = (label: string, run: (state: AurotroneTestState) => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal", label }, run);
+const withState = (label: string, run: (state: MaxTestState) => Promise<void>) =>
+  withMaxTestState({ scenario: "minimal", label }, run);
 
 it("retains incognito reset context until its memory owner closes", () =>
   withState("incognito-reset-context", async (state) => {
@@ -63,7 +63,7 @@ const META = createAcpMeta({
   lastActivityAt: 200,
 });
 
-async function fixture(state: AurotroneTestState, incognito = false) {
+async function fixture(state: MaxTestState, incognito = false) {
   const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };
   if (!incognito) {
     await state.writeConfig(cfg);
@@ -76,7 +76,7 @@ async function fixture(state: AurotroneTestState, incognito = false) {
   };
   const source = {
     agentId: scope.agentId,
-    path: (incognito ? resolveIncognitoAurotroneAgentSqlitePath : resolveAurotroneAgentSqlitePath)(
+    path: (incognito ? resolveIncognitoMaxAgentSqlitePath : resolveMaxAgentSqlitePath)(
       scope,
     ),
   };
@@ -118,7 +118,7 @@ it.each([
     withState("acp-reset-receipt", async (state) => {
       const f = await fixture(state);
       if (native) {
-        openAurotroneAgentDatabase({ ...f.source, env: state.env });
+        openMaxAgentDatabase({ ...f.source, env: state.env });
       }
       const publications: SessionRowFacts[] = [];
       const unsubscribe = sessionChanges.subscribeFacts((change) => {
@@ -184,7 +184,7 @@ it.each(["foreign-lifecycle", "pinned-lifecycle", "in-process-writer", "authorit
   (replacement) =>
     withState("acp-reset-refusal", async (state) => {
       const f = await fixture(state);
-      const native = openAurotroneAgentDatabase({ ...f.source, env: state.env });
+      const native = openMaxAgentDatabase({ ...f.source, env: state.env });
       await resetSessionEntryLifecycle(f.reset);
       const reached = createTestCheckpoint();
       const release = createDeferredCore();

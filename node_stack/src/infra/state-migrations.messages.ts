@@ -1,4 +1,4 @@
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -15,11 +15,11 @@ import { normalizeUpdateFailureFacts, type UpdateFailureFact } from "./update-fa
 type NoticeSource = { notices?: readonly string[] } | undefined;
 
 const STARTUP_MIGRATION_FOLLOW_UP =
-  'Run "aurotrone doctor --fix" against the same state/config, then restart the gateway.';
+  'Run "max doctor --fix" against the same state/config, then restart the gateway.';
 
 export function formatStartupMigrationFailure(errors: readonly string[]): string {
   return [
-    "Aurotrone startup migrations did not complete cleanly; refusing to report the gateway ready.",
+    "Max startup migrations did not complete cleanly; refusing to report the gateway ready.",
     ...errors.map((error) => `- ${error}`),
     STARTUP_MIGRATION_FOLLOW_UP,
   ].join("\n");

@@ -5,7 +5,7 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "n
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { AUROTRONE_BUILD_MIN_MEMORY_MIB } from "./crabbox-routing-policy.mts";
+import { MAX_BUILD_MIN_MEMORY_MIB } from "./crabbox-routing-policy.mts";
 import { isRecord } from "./lib/record-shared.mjs";
 import {
   buildCrabboxGateCommand,
@@ -19,8 +19,8 @@ import { buildCrabboxGateTransport, executeCrabbox } from "./pr-lib/crabbox-gate
 
 export { appendCrabboxOutputTail } from "./pr-lib/crabbox-gate-transport.mts";
 
-const REPOSITORY = "aurotrone/aurotrone";
-const ORGANIZATION = "aurotrone";
+const REPOSITORY = "max/Max";
+const ORGANIZATION = "max";
 const WORKFLOW = ".github/workflows/pr-crabbox-gate-publisher.yml";
 const BOOTSTRAP_PATH = "scripts/crabbox-untrusted-bootstrap.sh";
 const CHECK_NAME = CRABBOX_GATE_CHECK_NAME;
@@ -30,12 +30,12 @@ const RUN_ID_PATTERN = /^run_[a-z0-9]+$/u;
 const LEASE_ID_PATTERN = /^cbx_[a-z0-9]+$/u;
 const MAX_PROOF_AGE_MS = 2 * 60 * 60 * 1000;
 const EXPECTED_MARKERS = [
-  "AUROTRONE_CRABBOX_GATE_VERSION=1",
-  "AUROTRONE_CRABBOX_GATE_MODE=remote_crabbox_aws",
-  "AUROTRONE_CRABBOX_GATE_STAGE=build:ok",
-  "AUROTRONE_CRABBOX_GATE_STAGE=check:ok",
-  "AUROTRONE_CRABBOX_GATE_STAGE=test:ok",
-  "AUROTRONE_CRABBOX_GATE_RESULT=success",
+  "MAX_CRABBOX_GATE_VERSION=1",
+  "MAX_CRABBOX_GATE_MODE=remote_crabbox_aws",
+  "MAX_CRABBOX_GATE_STAGE=build:ok",
+  "MAX_CRABBOX_GATE_STAGE=check:ok",
+  "MAX_CRABBOX_GATE_STAGE=test:ok",
+  "MAX_CRABBOX_GATE_RESULT=success",
 ];
 
 function requiredString(value, label) {
@@ -132,7 +132,7 @@ function validatePullRequest(value, context) {
     throw new Error("pull request exact base, head, or head repository does not match");
   }
   if (base.ref !== "main" || record(base.repo, "pull request.base.repo").full_name !== REPOSITORY) {
-    throw new Error("pull request base must be aurotrone/aurotrone main");
+    throw new Error("pull request base must be max/Max main");
   }
 }
 
@@ -290,7 +290,7 @@ function sanitizedCrabboxEnvironment(env, home) {
 }
 
 function buildCrabboxRunArgs(context, transport, minMemoryMiB) {
-  const label = `aurotrone-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`;
+  const label = `max-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`;
   const args =
     `run --provider aws --target linux --class standard --min-memory-mib ${minMemoryMiB} ` +
     `--market on-demand --network public ` +
@@ -337,7 +337,7 @@ export function validateBrokerProof({ bootstrap, context, events, log, now, prin
     );
   }
   if (
-    proof.label !== `aurotrone-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`
+    proof.label !== `max-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`
   ) {
     throw new Error("Crabbox run label does not bind the requested PR, base, and exact head");
   }
@@ -417,11 +417,11 @@ export function validateBrokerProof({ bootstrap, context, events, log, now, prin
   if (log.length > 0) {
     for (const marker of [
       ...EXPECTED_MARKERS,
-      `AUROTRONE_CRABBOX_GATE_BASE=${context.baseSha}`,
-      `AUROTRONE_CRABBOX_GATE_HEAD=${context.headSha}`,
-      `AUROTRONE_CRABBOX_GATE_PLAN_SHA256=${crabboxGatePlanDigest(plan)}`,
-      `AUROTRONE_CRABBOX_GATE_TARGET_COUNT=${plan.targets.length}`,
-      `AUROTRONE_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}`,
+      `MAX_CRABBOX_GATE_BASE=${context.baseSha}`,
+      `MAX_CRABBOX_GATE_HEAD=${context.headSha}`,
+      `MAX_CRABBOX_GATE_PLAN_SHA256=${crabboxGatePlanDigest(plan)}`,
+      `MAX_CRABBOX_GATE_TARGET_COUNT=${plan.targets.length}`,
+      `MAX_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}`,
     ]) {
       if (log.split(marker).length !== 2) {
         throw new Error(`Crabbox retained log must contain exactly one ${marker} marker`);
@@ -432,7 +432,7 @@ export function validateBrokerProof({ bootstrap, context, events, log, now, prin
 
 async function resolvePlanInDetachedWorktree(context) {
   const { resolveCrabboxGatePlan } = await import("./pr-lib/crabbox-gate-plan.mts");
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-gate-plan-"));
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "max-crabbox-gate-plan-"));
   const worktree = path.join(tempRoot, "head");
   try {
     execFileSync("git", ["fetch", "--no-tags", "origin", context.headSha], {
@@ -536,7 +536,7 @@ export async function runPublisher({
   }
   if (phase === "proof") {
     const crabboxBin = requiredEnv(env, "CRABBOX_BIN");
-    const crabboxHome = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-publisher-"));
+    const crabboxHome = mkdtempSync(path.join(tmpdir(), "max-crabbox-publisher-"));
     let runAttempted = false;
     let cleanupConfirmed = false;
     try {
@@ -559,7 +559,7 @@ export async function runPublisher({
       const { args, label } = buildCrabboxRunArgs(
         context,
         transport,
-        Math.max(AUROTRONE_BUILD_MIN_MEMORY_MIB, config.capacity?.minMemoryMiB ?? 0),
+        Math.max(MAX_BUILD_MIN_MEMORY_MIB, config.capacity?.minMemoryMiB ?? 0),
       );
       runAttempted = true;
       const result = await runCrabbox({

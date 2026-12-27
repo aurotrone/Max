@@ -33,15 +33,15 @@ vi.mock("./systemd-exec.js", async (original) => ({
 vi.mock("./systemd-scope.js", () => ({
   findInstalledSystemdGatewayScope: async () => ({
     scope: "system",
-    unitName: "aurotrone.service",
-    unitPath: "/etc/systemd/system/aurotrone.service",
+    unitName: "max.service",
+    unitPath: "/etc/systemd/system/max.service",
   }),
 }));
 
 const original = {
   scope: "system",
-  unitName: "aurotrone.service",
-  unitPath: "/etc/systemd/system/aurotrone.service",
+  unitName: "max.service",
+  unitPath: "/etc/systemd/system/max.service",
   bus: { address: "unix:path=/synthetic-systemd-test/bus" },
   busId: "0123456789abcdef0123456789abcdef",
   managerOwner: ":1.42",
@@ -58,7 +58,7 @@ const captureAdopted = () =>
     env: {},
     target: original,
     managerUid: 0,
-    rootServiceAccount: "aurotrone-fixture",
+    rootServiceAccount: "max-fixture",
   });
 
 beforeEach(() => {
@@ -94,7 +94,7 @@ beforeEach(() => {
         return [[current.managerUid]];
       }
       if (method === "GetUnit" || method === "LoadUnit") {
-        return [["/org/freedesktop/systemd1/unit/aurotrone_2eservice"]];
+        return [["/org/freedesktop/systemd1/unit/max_2eservice"]];
       }
       if (args[0] === "get-property") {
         return method === "Id" ? [current.unitName, current.unitPath] : [current.serviceUser];
@@ -173,7 +173,7 @@ it("retains the root privilege requirement for a pinned system unit", async () =
   vi.spyOn(process, "geteuid").mockReturnValue(2001);
   await expect(
     startSystemdService({ stdout: new PassThrough(), systemdIdentity: original }),
-  ).rejects.toThrow("sudo systemctl start aurotrone.service");
+  ).rejects.toThrow("sudo systemctl start max.service");
   expect(native.open).not.toHaveBeenCalled();
   expect(native.systemctl).not.toHaveBeenCalled();
 });
@@ -250,7 +250,7 @@ it("refuses to capture authority for another service account", async () => {
 });
 
 it("root can retain the explicitly adopted non-root account through pinned stop and start", async () => {
-  current.serviceUser = "aurotrone-fixture";
+  current.serviceUser = "max-fixture";
   const identity = await captureAdopted();
   await stopSystemdService({ stdout: new PassThrough(), systemdIdentity: identity });
   await startSystemdService({ stdout: new PassThrough(), systemdIdentity: identity });
@@ -259,7 +259,7 @@ it("root can retain the explicitly adopted non-root account through pinned stop 
 });
 
 it.each(["other-account", "root"])("an adopted account never admits %s", async (replacement) => {
-  current.serviceUser = "aurotrone-fixture";
+  current.serviceUser = "max-fixture";
   const identity = await captureAdopted();
   current.serviceUser = replacement;
   await expect(
@@ -270,7 +270,7 @@ it.each(["other-account", "root"])("an adopted account never admits %s", async (
 
 it("refuses an explicit adopted account to a non-root inspector", async () => {
   vi.spyOn(process, "geteuid").mockReturnValue(1000);
-  current.serviceUser = "aurotrone-fixture";
+  current.serviceUser = "max-fixture";
   await expect(captureAdopted()).rejects.toMatchObject({ reason: "systemd-account-refused" });
   expect(effects).toEqual([]);
 });

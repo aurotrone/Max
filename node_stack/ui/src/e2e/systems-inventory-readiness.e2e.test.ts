@@ -67,7 +67,7 @@ suite.define(() => {
           )
           .toBe(0);
         await search.fill("");
-        if (width === 1280 && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (width === 1280 && process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const file = suite.artifactDir + "/first-inventory-failed.png";
           await page.screenshot({ path: file });
           console.log("Systems inventory capture: " + file);

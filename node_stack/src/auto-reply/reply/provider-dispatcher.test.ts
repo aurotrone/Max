@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DispatchReplyFromConfig } from "./dispatch-from-config.types.js";
 import type { ReplyDispatcherOptions } from "./reply-dispatcher.js";
 import type { ReplyDispatcherWithTypingOptions } from "./reply-dispatcher.types.js";
@@ -36,7 +36,7 @@ describe("provider dispatcher wrappers", () => {
 
     await dispatchReplyWithBufferedBlockDispatcherCore({
       ctx: { Body: "hello" },
-      cfg: {} as AurotroneConfig,
+      cfg: {} as MaxConfig,
       dispatcherOptions,
       toolsAllow: ["message"],
       dispatchReplyFromConfig,
@@ -59,7 +59,7 @@ describe("provider dispatcher wrappers", () => {
 
     await dispatchReplyWithDispatcherCore({
       ctx: { Body: "hello" },
-      cfg: {} as AurotroneConfig,
+      cfg: {} as MaxConfig,
       dispatcherOptions,
       toolsAllow: ["message"],
     });

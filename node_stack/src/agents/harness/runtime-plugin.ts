@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderRouteOverridePresence } from "../../plugin-sdk/provider-model-types.js";
 import {
   normalizePluginsConfig,
@@ -14,7 +14,7 @@ import {
 import { getPluginRuntimeLoadContext } from "../../plugins/runtime/load-context.js";
 import {
   isDefaultAgentRuntimeId,
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
   normalizeOptionalAgentRuntimeId,
 } from "../agent-runtime-id.js";
 import { isCliRuntimeAliasForProvider } from "../model-runtime-aliases.js";
@@ -44,7 +44,7 @@ type AgentHarnessRuntimePayloadFailure = {
 function describeMissingHarnessRegistration(
   runtime: string,
   pluginRegistry: PluginRegistry | undefined,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ): string {
   const context = getPluginRuntimeLoadContext(pluginRegistry);
   const activationSourceConfig = context?.activationSourceConfig ?? config;
@@ -82,7 +82,7 @@ function describeMissingHarnessRegistration(
     const detail = failedOwner
       ? `failed during ${failedOwner.failurePhase ?? "load"}`
       : `loaded but did not register agent harness "${runtime}"`;
-    return `(reason=owner-plugin-degraded, ownerPluginId=${degradedOwner.id}). Run "aurotrone plugins inspect ${degradedOwner.id} --runtime --json". Owner plugin "${degradedOwner.id}" ${detail}. Repair the reported plugin failure, restart the Gateway, then retry or select a model that does not require this runtime.`;
+    return `(reason=owner-plugin-degraded, ownerPluginId=${degradedOwner.id}). Run "max plugins inspect ${degradedOwner.id} --runtime --json". Owner plugin "${degradedOwner.id}" ${detail}. Repair the reported plugin failure, restart the Gateway, then retry or select a model that does not require this runtime.`;
   }
 
   const blockers: string[] = [];
@@ -114,13 +114,13 @@ function describeMissingHarnessRegistration(
       : "reason=owner-plugin-degraded, ";
   const detail =
     blockers.length > 0 ? blockers.slice(0, 3).join("; ") : "The owner plugin did not register";
-  return `(${reason}${ownerField}=${ownerPluginIds.slice(0, 3).join(",")}). Run "aurotrone doctor --fix". ${detail}. Repair the plugin or select a model that does not require this runtime, restart the Gateway, then retry.`;
+  return `(${reason}${ownerField}=${ownerPluginIds.slice(0, 3).join(",")}). Run "max doctor --fix". ${detail}. Repair the plugin or select a model that does not require this runtime, restart the Gateway, then retry.`;
 }
 
 export function resolveAgentHarnessRuntimeAvailability(params: {
   runtime: string;
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir: string;
   payloadFailures: readonly AgentHarnessRuntimePayloadFailure[];
   payloadCheckedPluginIds: readonly string[];
@@ -174,7 +174,7 @@ export function resolveAgentHarnessRuntimeAvailability(params: {
 export async function ensureSelectedAgentHarnessPlugin(params: {
   provider: string;
   modelId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   agentHarnessId?: string;
@@ -199,7 +199,7 @@ export async function ensureSelectedAgentHarnessPlugin(params: {
   if (
     (!explicitRuntime && policy.runtimeSource === "implicit") ||
     isDefaultAgentRuntimeId(runtime) ||
-    runtime === AUROTRONE_AGENT_RUNTIME_ID ||
+    runtime === MAX_AGENT_RUNTIME_ID ||
     isCliRuntimeAliasForProvider({
       runtime,
       provider: params.provider,

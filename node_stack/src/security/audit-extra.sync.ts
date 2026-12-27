@@ -2,7 +2,7 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   listAgentEntries,
   resolveAgentWorkspaceDir,
@@ -27,7 +27,7 @@ import { isProbablyCloudSyncedPath } from "../commands/doctor-state-storage-plat
 import { mergeAccountConfig } from "../config/channel-account-config.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { resolveGatewayAuthForConfig, type ResolvedGatewayAuth } from "../gateway/auth-resolve.js";
 import { resolveAllowedAgentIds } from "../gateway/hooks-policy.js";
@@ -109,8 +109,8 @@ function isWildcardEntry(value: unknown): boolean {
   return normalizeStringifiedOptionalString(value) === "*";
 }
 
-function listKnownNodeCommands(cfg: AurotroneConfig): Set<string> {
-  const baseCfg: AurotroneConfig = {
+function listKnownNodeCommands(cfg: MaxConfig): Set<string> {
+  const baseCfg: MaxConfig = {
     ...cfg,
     gateway: {
       ...cfg.gateway,
@@ -189,7 +189,7 @@ function hasConfiguredGroupTargets(section: Record<string, unknown>): boolean {
 }
 
 export function listPotentialMultiUserSignals(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): string[] {
   const out = new Set(
@@ -261,7 +261,7 @@ type AuditAgentToolContext = {
   tools?: AgentToolsConfig;
 };
 
-function listAuditAgentToolContexts(cfg: AurotroneConfig): AuditAgentToolContext[] {
+function listAuditAgentToolContexts(cfg: MaxConfig): AuditAgentToolContext[] {
   const contexts: AuditAgentToolContext[] = [{ label: "agents.defaults" }];
   for (const agent of listAgentEntries(cfg)) {
     if (!agent || typeof agent !== "object" || typeof agent.id !== "string") {
@@ -276,7 +276,7 @@ function listAuditAgentToolContexts(cfg: AurotroneConfig): AuditAgentToolContext
   return contexts;
 }
 
-function collectToolExposureContexts(cfg: AurotroneConfig): {
+function collectToolExposureContexts(cfg: MaxConfig): {
   riskyContexts: string[];
   hasRuntimeRisk: boolean;
   controlPlaneContexts: string[];
@@ -327,7 +327,7 @@ function collectToolExposureContexts(cfg: AurotroneConfig): {
 }
 
 export function collectSyncedFolderFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
@@ -341,7 +341,7 @@ export function collectSyncedFolderFindings(params: {
       title: "State/config path looks like a synced folder",
       detail: `stateDir=${params.stateDir}, configPath=${params.configPath}. Synced folders (iCloud/Dropbox/OneDrive/Google Drive) can leak tokens and chat history onto other devices.`,
       remediation:
-        "Move any synced paths to a local-only volume and update AUROTRONE_STATE_DIR or AUROTRONE_CONFIG_PATH as needed.",
+        "Move any synced paths to a local-only volume and update MAX_STATE_DIR or MAX_CONFIG_PATH as needed.",
     });
   }
   for (const agent of listAgentEntries(params.cfg)) {
@@ -363,7 +363,7 @@ export function collectSyncedFolderFindings(params: {
 }
 
 export function collectHooksHardeningFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: GatewayAuthAuditOptions = {},
 ): SecurityAuditFinding[] {
@@ -412,7 +412,7 @@ export function collectHooksHardeningFindings(
       remediation:
         reusedGatewayAuth.source === "override"
           ? "Rotate hooks.token or the runtime Gateway shared-secret auth value used for this audit; doctor can only repair reuse that is present in persisted config or process env."
-          : `Run ${formatCliCommand("aurotrone doctor --fix")} to rotate a persisted hooks.token, then update external hook senders to use the new hook token.`,
+          : `Run ${formatCliCommand("max doctor --fix")} to rotate a persisted hooks.token, then update external hook senders to use the new hook token.`,
     });
   }
 
@@ -476,7 +476,7 @@ export function collectHooksHardeningFindings(
 }
 
 export function collectGatewayHttpSessionKeyOverrideFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const chatCompletionsEnabled = cfg.gateway?.http?.endpoints?.chatCompletions?.enabled === true;
@@ -495,7 +495,7 @@ export function collectGatewayHttpSessionKeyOverrideFindings(
     severity: "info",
     title: "HTTP API session-key override is enabled",
     detail:
-      `${enabledEndpoints.join(", ")} accept x-aurotrone-session-key for per-request session routing. ` +
+      `${enabledEndpoints.join(", ")} accept x-max-session-key for per-request session routing. ` +
       "Treat API credential holders as trusted principals.",
   });
 
@@ -503,7 +503,7 @@ export function collectGatewayHttpSessionKeyOverrideFindings(
 }
 
 export function collectGatewayHttpNoAuthFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   options: GatewayAuthAuditOptions = {},
 ): SecurityAuditFinding[] {
@@ -544,7 +544,7 @@ export function collectGatewayHttpNoAuthFindings(
   return findings;
 }
 
-export function collectSandboxDockerNoopFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectSandboxDockerNoopFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const configuredPaths: string[] = [];
   const agents = listAgentEntries(cfg);
@@ -594,7 +594,7 @@ export function collectSandboxDockerNoopFindings(cfg: AurotroneConfig): Security
   return findings;
 }
 
-export function collectSandboxDangerousConfigFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectSandboxDangerousConfigFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const agents = listAgentEntries(cfg);
 
@@ -760,7 +760,7 @@ export function collectSandboxDangerousConfigFindings(cfg: AurotroneConfig): Sec
         severity: "warn",
         title: "Configured sandbox bind mount is refused",
         detail: `Agent "${agent.id}" (configured main-session layout, no session overrides): ${refusal.message}`,
-        remediation: `Remove the bind or adjust its source or target. Run aurotrone sandbox explain --agent ${agent.id} --session <key> to check a specific sandboxed session.`,
+        remediation: `Remove the bind or adjust its source or target. Run max sandbox explain --agent ${agent.id} --session <key> to check a specific sandboxed session.`,
       });
     }
   }
@@ -768,7 +768,7 @@ export function collectSandboxDangerousConfigFindings(cfg: AurotroneConfig): Sec
   return findings;
 }
 
-export function collectNodeDenyCommandPatternFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectNodeDenyCommandPatternFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const denyListRaw = cfg.gateway?.nodes?.commands?.deny;
   if (!Array.isArray(denyListRaw) || denyListRaw.length === 0) {
@@ -828,7 +828,7 @@ export function collectNodeDenyCommandPatternFindings(cfg: AurotroneConfig): Sec
 }
 
 export function collectNodeDangerousAllowCommandFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const allowRaw = cfg.gateway?.nodes?.commands?.allow;
@@ -865,7 +865,7 @@ export function collectNodeDangerousAllowCommandFindings(
   return findings;
 }
 
-export function collectMinimalProfileOverrideFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectMinimalProfileOverrideFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   if (cfg.tools?.profile !== "minimal") {
     return findings;
@@ -902,7 +902,7 @@ export function collectMinimalProfileOverrideFindings(cfg: AurotroneConfig): Sec
 }
 
 export function collectExposureMatrixFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -954,7 +954,7 @@ export function collectExposureMatrixFindings(
       detail:
         openAccessDetail +
         `Control-plane tool exposure contexts:\n${controlPlaneContexts.map((line) => `- ${line}`).join("\n")}\n` +
-        "Prompt injection in open conversations can trigger Aurotrone updates, plugin changes, or scheduled automation.",
+        "Prompt injection in open conversations can trigger Max updates, plugin changes, or scheduled automation.",
       remediation: `For open groups or DMs, deny control-plane tools (${GATEWAY_CONTROL_PLANE_TOOLS.map((tool) => `\`${tool}\``).join(", ")}) and prefer tools.profile="messaging". Tighten dmPolicy/groupPolicy to pairing or allowlist when possible.`,
     });
   }
@@ -963,7 +963,7 @@ export function collectExposureMatrixFindings(
 }
 
 export function collectLikelyMultiUserSetupFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -988,7 +988,7 @@ export function collectLikelyMultiUserSetupFindings(
         mainGroupScopes.join("\n") +
         "\nEvery member of each affected room shares the main-session context. Use this only for mutually trusted rooms.",
       remediation:
-        'Use session.groupScope="per-group" globally and remove binding overrides, or reserve "main" for rooms whose members you trust: https://docs.aurotrone.ai/channels/groups#session-keys',
+        'Use session.groupScope="per-group" globally and remove binding overrides, or reserve "main" for rooms whose members you trust: https://docs.max.ai/channels/groups#session-keys',
     });
   }
 
@@ -1014,7 +1014,7 @@ export function collectLikelyMultiUserSetupFindings(
       "Heuristic signals indicate this gateway may be reachable by multiple users:\n" +
       signals.map((signal) => `- ${signal}`).join("\n") +
       `\n${impactLine}\n${riskyContextsDetail}\n` +
-      "Aurotrone's default security model is personal-assistant (one trusted operator boundary), not hostile multi-tenant isolation on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.aurotrone.ai/gateway/security/trust-model",
+      "Max's default security model is personal-assistant (one trusted operator boundary), not hostile multi-tenant isolation on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.max.ai/gateway/security/trust-model",
     remediation:
       'If users may be mutually untrusted, split trust boundaries (separate gateways + credentials, ideally separate OS users/hosts). If you intentionally run shared-user access, set agents.defaults.sandbox.mode="all", keep tools.fs.workspaceOnly=true, deny runtime/fs/web tools unless required, and keep personal/private identities + credentials off that runtime.',
   });

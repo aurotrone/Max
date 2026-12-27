@@ -1,8 +1,8 @@
 import {
   asNonNegativeFiniteNumber,
   floorPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   SESSION_TOTAL_TOKENS_VERSION,
   setSessionRuntimeModel,
@@ -23,7 +23,7 @@ import {
 } from "../../config/sessions/session-source-authority.js";
 import { resolveMaintenanceConfigFromInput } from "../../config/sessions/store-maintenance.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readVisibleSessionActivityAt } from "../../gateway/session-row-transcript-backfill.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
@@ -39,7 +39,7 @@ type RunResult = Awaited<ReturnType<(typeof import("../embedded-agent.js"))["run
 
 export async function updateSessionStoreAfterAgentRun(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   sessionId: string;
   sessionKey: string;
@@ -169,7 +169,7 @@ export async function updateSessionStoreAfterAgentRun(params: {
     Object.assign(next, projectSessionUsageSnapshot(usage, runEstimatedCostUsd));
   }
   if (updatesContext) {
-    const goalUsesContext = next.goal && next.agentHarnessId && next.agentHarnessId !== "aurotrone";
+    const goalUsesContext = next.goal && next.agentHarnessId && next.agentHarnessId !== "max";
     if (currentContextSnapshot || hasUsage || goalUsesContext) {
       const totalTokens = currentContextSnapshot
         ? currentContextSnapshot.tokens

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as terminalNotes from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import * as safeCwd from "../infra/safe-cwd.js";
 import {
   readStartupMigrationWarning,
@@ -19,7 +19,7 @@ import {
 } from "../plugins/runtime-degraded-state.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { refreshStartupPluginQuarantine } from "./doctor-config-preflight-plugin-verification.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -38,7 +38,7 @@ async function writeJson(file: string, value: unknown) {
 
 async function withStartupHome(run: (home: string) => Promise<void>) {
   return withDoctorConfigPreflightHome((home) =>
-    withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, () => run(home)),
+    withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, () => run(home)),
   );
 }
 
@@ -46,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   setActiveDegradedPlugins([]);
   recordStartupMigrationWarnings([]);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each(["present", "missing"])(
@@ -54,12 +54,12 @@ it.each(["present", "missing"])(
   (oldRootState) =>
     withStartupHome(async (home) => {
       const notes = vi.spyOn(terminalNotes, "note");
-      const stateDir = path.join(home, ".aurotrone");
-      const oldRoot = path.join(home, "old-node", "lib", "node_modules", "aurotrone");
+      const stateDir = path.join(home, ".max");
+      const oldRoot = path.join(home, "old-node", "lib", "node_modules", "max");
       const currentRoot = fsSync.realpathSync(process.cwd());
       if (oldRootState === "present") {
         await fs.mkdir(oldRoot, { recursive: true });
-        await writeJson(path.join(oldRoot, "package.json"), { name: "aurotrone" });
+        await writeJson(path.join(oldRoot, "package.json"), { name: "max" });
       }
       const managedRoot = resolvePluginNpmProjectDir({
         npmDir: path.join(stateDir, "npm"),
@@ -81,22 +81,22 @@ it.each(["present", "missing"])(
         await writeJson(path.join(packageDir, "package.json"), {
           name: `@fixture/${id}`,
           version: "1.0.0",
-          peerDependencies: { aurotrone: "*" },
-          aurotrone: { extensions: ["./index.js"] },
+          peerDependencies: { max: "*" },
+          max: { extensions: ["./index.js"] },
         });
-        await writeJson(path.join(packageDir, "aurotrone.plugin.json"), {
+        await writeJson(path.join(packageDir, "max.plugin.json"), {
           id,
           configSchema: { type: "object" },
         });
         await fs.writeFile(path.join(packageDir, "index.js"), "export default {};\n");
-        await fs.symlink(oldRoot, path.join(packageDir, "node_modules", "aurotrone"), "junction");
+        await fs.symlink(oldRoot, path.join(packageDir, "node_modules", "max"), "junction");
       }
       const config = {
         gateway: localGateway,
         plugins: { allow: Object.keys(packageDirs) },
         meta: migrationMeta,
       };
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       await writeJson(configPath, config);
       await seedInstalledPluginIndex(records, { config });
       const recordsBefore = await readPersistedInstalledPluginIndexInstallRecordsAsync();
@@ -106,13 +106,13 @@ it.each(["present", "missing"])(
           cfg: config,
           env: {
             ...buildUpdateRehearsalPathEnv(stateDir),
-            AUROTRONE_UPDATE_IN_PROGRESS: "0",
-            AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+            MAX_UPDATE_IN_PROGRESS: "0",
+            MAX_SERVICE_REPAIR_POLICY: "external",
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
           },
         });
-        expect(await fs.readlink(path.join(packageDirs.managed, "node_modules", "aurotrone"))).toBe(
+        expect(await fs.readlink(path.join(packageDirs.managed, "node_modules", "max"))).toBe(
           oldRoot,
         );
       }
@@ -121,14 +121,14 @@ it.each(["present", "missing"])(
       try {
         expect(ready.snapshot.valid).toBe(true);
         for (const id of ["managed", "registered"] as const) {
-          expect(await fs.realpath(path.join(packageDirs[id], "node_modules", "aurotrone"))).toBe(
+          expect(await fs.realpath(path.join(packageDirs[id], "node_modules", "max"))).toBe(
             currentRoot,
           );
         }
         expect(listActiveDegradedPlugins()).toEqual([]);
         expect(notes.mock.calls.flat().join("\n")).toContain(`${oldRoot} -> ${currentRoot}`);
         expect(readStartupMigrationWarning()).toBeUndefined();
-        expect(await fs.readlink(path.join(packageDirs.local, "node_modules", "aurotrone"))).toBe(
+        expect(await fs.readlink(path.join(packageDirs.local, "node_modules", "max"))).toBe(
           oldRoot,
         );
         expect(JSON.parse(await fs.readFile(configPath, "utf8"))).toMatchObject({
@@ -139,7 +139,7 @@ it.each(["present", "missing"])(
         await ready.pluginCache?.[Symbol.asyncDispose]();
       }
       const convergedConfigBytes = await fs.readFile(configPath, "utf8");
-      const peerLink = path.join(packageDirs.managed, "node_modules", "aurotrone");
+      const peerLink = path.join(packageDirs.managed, "node_modules", "max");
       const firstLink = await fs.lstat(peerLink);
       notes.mockClear();
       recordStartupMigrationWarnings([]);
@@ -150,7 +150,7 @@ it.each(["present", "missing"])(
           mtimeMs: firstLink.mtimeMs,
         });
         expect(readStartupMigrationWarning()).toBeUndefined();
-        expect(notes.mock.calls.flat().join("\n")).not.toContain("Repaired Aurotrone host link");
+        expect(notes.mock.calls.flat().join("\n")).not.toContain("Repaired Max host link");
         expect(await readPersistedInstalledPluginIndexInstallRecordsAsync()).toEqual(recordsBefore);
         expect(await fs.readFile(configPath, "utf8")).toBe(convergedConfigBytes);
       } finally {
@@ -164,15 +164,15 @@ it.each(["unavailable", "no-home", "EACCES"])(
   (fault) =>
     withStartupHome(async (home) => {
       const unavailable = fault === "unavailable";
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: unavailable ? localGateway : { mode: "local" },
         plugins: unavailable
           ? { allow: [pluginId], entries: { [pluginId]: { enabled: true } } }
           : { enabled: false },
         meta: migrationMeta,
       };
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-      const sourcePath = path.join(home, ".aurotrone", "settings", "voicewake.json");
+      const configPath = path.join(home, ".max", "max.json");
+      const sourcePath = path.join(home, ".max", "settings", "voicewake.json");
       await fs.mkdir(path.dirname(sourcePath), { recursive: true });
       const configBytes = await writeJson(configPath, config);
       await fs.writeFile(sourcePath, sourceBytes);
@@ -197,7 +197,7 @@ it.each(["unavailable", "no-home", "EACCES"])(
           beforeStatePreparation:
             fault === "no-home"
               ? async () => {
-                  for (const key of ["AUROTRONE_HOME", "HOME", "USERPROFILE", "PREFIX"]) {
+                  for (const key of ["MAX_HOME", "HOME", "USERPROFILE", "PREFIX"]) {
                     vi.stubEnv(key, undefined);
                   }
                   vi.spyOn(os, "homedir").mockReturnValue("");
@@ -218,7 +218,7 @@ it.each(["unavailable", "no-home", "EACCES"])(
           ]);
           for (const part of [
             `Plugin "${pluginId}"`,
-            "aurotrone update repair",
+            "max update repair",
             "Retired runtime state was left unchanged for Doctor; no import was attempted.",
             sourcePath,
           ]) {
@@ -228,9 +228,9 @@ it.each(["unavailable", "no-home", "EACCES"])(
           expect(await fs.readdir(path.dirname(sourcePath))).toEqual(["voicewake.json"]);
         } else {
           expect(warning).toContain("Could not inspect retired runtime state:");
-          expect(warning).toContain("; run aurotrone doctor");
+          expect(warning).toContain("; run max doctor");
           expect(warning).toContain(
-            fault === "no-home" ? "Unable to resolve an Aurotrone home" : denied,
+            fault === "no-home" ? "Unable to resolve an Max home" : denied,
           );
         }
       } finally {
@@ -256,9 +256,9 @@ it.each([false, true])(
       const pluginDir = path.join(home, "plugins", pluginId);
       const marker = path.join(home, "config-repair-loaded");
       const runtimeMarker = path.join(home, "runtime-loaded");
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       await fs.mkdir(pluginDir, { recursive: true });
-      await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+      await writeJson(path.join(pluginDir, "max.plugin.json"), {
         id: pluginId,
         doctorContract: { configRepair: true },
         configSchema: { type: "object", additionalProperties: false },

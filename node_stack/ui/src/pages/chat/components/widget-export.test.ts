@@ -7,7 +7,7 @@ const PNG_DATA_URL = "data:image/png;base64,aW1hZ2U=";
 
 function createWidgetFrame(): HTMLIFrameElement {
   const frame = document.createElement("iframe");
-  frame.src = "/__aurotrone__/canvas/documents/cv_export/index.html";
+  frame.src = "/__max__/canvas/documents/cv_export/index.html";
   return document.body.appendChild(frame);
 }
 
@@ -28,7 +28,7 @@ function snapshot(title = "Current widget", action: "copy" | "download" = "downl
       window.dispatchEvent(
         new MessageEvent("message", {
           source,
-          data: { type: "aurotrone:widget-snapshot", id: request.id, ...payload },
+          data: { type: "max:widget-snapshot", id: request.id, ...payload },
         }),
       );
     },
@@ -64,7 +64,7 @@ it.each([
   });
 
   expect(postMessage).toHaveBeenCalledWith(
-    expect.objectContaining({ type: "aurotrone:widget-snapshot-request" }),
+    expect.objectContaining({ type: "max:widget-snapshot-request" }),
     "*",
   );
   reply({ dataUrl: PNG_DATA_URL, id: "snapshot-2" });

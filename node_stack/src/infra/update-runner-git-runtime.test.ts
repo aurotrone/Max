@@ -55,7 +55,7 @@ describe("Git runtime promotion", () => {
 
   beforeEach(async () => {
     directory = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-git-runtime-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-git-runtime-")),
     );
     root = path.join(directory, "checkout");
     await writeCheckout(root, "original");
@@ -93,7 +93,7 @@ describe("Git runtime promotion", () => {
 
   it("stages a packaged plugin's checkout self-link without Windows symbolic-link privileges", async () => {
     const candidateRoot = await createCandidate();
-    const relative = path.join("dist", "extensions", "x", "node_modules", "aurotrone");
+    const relative = path.join("dist", "extensions", "x", "node_modules", "max");
     await fs.mkdir(path.dirname(path.join(candidateRoot, relative)), { recursive: true });
     await fs.symlink(candidateRoot, path.join(candidateRoot, relative), "junction");
     const copy = fs.cp.bind(fs);
@@ -514,7 +514,7 @@ runtimeIt.for([false, true])(
           runRuntimePostBuild,
         }),
       ).toBe(0);
-      expect(spawnCalls).toEqual([[process.execPath, "aurotrone.mjs", "--version"]]);
+      expect(spawnCalls).toEqual([[process.execPath, "max.mjs", "--version"]]);
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
     }
   },

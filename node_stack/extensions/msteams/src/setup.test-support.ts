@@ -1,7 +1,7 @@
 import { vi } from "vitest";
-import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
+import type { MSTeamsConfig, MaxConfig } from "../runtime-api.js";
 
-export function createMSTeamsTestConfig(msteams: MSTeamsConfig): AurotroneConfig {
+export function createMSTeamsTestConfig(msteams: MSTeamsConfig): MaxConfig {
   return { channels: { msteams } };
 }
 

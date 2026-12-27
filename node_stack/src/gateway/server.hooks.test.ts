@@ -222,7 +222,7 @@ function cronRunCall(index = 0): HookCronRunCall {
 }
 
 async function writeHookTransformModule(moduleName: string, source: string): Promise<void> {
-  const configPath = requiredEnv("AUROTRONE_CONFIG_PATH");
+  const configPath = requiredEnv("MAX_CONFIG_PATH");
   const transformsDir = path.join(path.dirname(configPath), "hooks", "transforms");
   await fs.mkdir(transformsDir, { recursive: true });
   await fs.writeFile(path.join(transformsDir, moduleName), source, "utf-8");
@@ -316,7 +316,7 @@ test("handles auth, wake, and agent flows", async ({ signal }) => {
     await post(
       "wake",
       { text: "Header auth", mode: "next-heartbeat" },
-      { token: null, headers: { "x-aurotrone-token": HOOK_TOKEN } },
+      { token: null, headers: { "x-max-token": HOOK_TOKEN } },
     );
     expect(peekSystemEvents(resolveMainKey()).join("\n")).toContain("Header auth");
     drainSystemEvents(resolveMainKey());
@@ -543,7 +543,7 @@ test.each(["agent", "mapped-rebind-denied"])(
 
 test("dedupes hook retries even when trusted-proxy client IP changes", async ({ signal }) => {
   await fs.writeFile(
-    requiredEnv("AUROTRONE_CONFIG_PATH"),
+    requiredEnv("MAX_CONFIG_PATH"),
     JSON.stringify({ gateway: { trustedProxies: ["127.0.0.1"] } }, null, 2),
     "utf-8",
   );
@@ -656,7 +656,7 @@ test.each([true, false])(
     configureHooks({ allowedAgentIds: [allowPersistedOwner ? "ops" : "research"] });
     testState.sessionConfig = {
       scope: "global",
-      store: path.join(requiredEnv("AUROTRONE_STATE_DIR"), "fixed-global-sessions.json"),
+      store: path.join(requiredEnv("MAX_STATE_DIR"), "fixed-global-sessions.json"),
     };
     testState.agentsConfig = { ownership: "explicit", entries: { ops: {}, research: {} } };
     testState.agentConfig = {

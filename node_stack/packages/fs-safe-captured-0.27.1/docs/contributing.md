@@ -1,11 +1,11 @@
 # Contributing
 
-The `fs-safe` repo lives at [github.com/aurotrone/fs-safe](https://github.com/aurotrone/fs-safe). Contributions welcome — issues, bug reports, focused PRs.
+The `fs-safe` repo lives at [github.com/max/fs-safe](https://github.com/max/fs-safe). Contributions welcome — issues, bug reports, focused PRs.
 
 ## Local setup
 
 ```bash
-git clone https://github.com/aurotrone/fs-safe.git
+git clone https://github.com/max/fs-safe.git
 cd fs-safe
 pnpm install
 ```
@@ -220,7 +220,7 @@ through Crabbox:
 
 ```sh
 CRABBOX_BLACKSMITH_IDLE_TIMEOUT=240m crabbox warmup --provider blacksmith-testbox \
-  --blacksmith-org aurotrone \
+  --blacksmith-org max \
   --blacksmith-workflow .github/workflows/testbox-validation.yml \
   --blacksmith-job validate --blacksmith-ref main \
   --idle-timeout 240m --timing-json
@@ -252,7 +252,7 @@ SSH `--script` or `--download` flags. The workflow provides no application secre
 
 After `pnpm build` and `pnpm native:build`, run `pnpm benchmark:node --json results.json --markdown results.md` on an idle machine. This runs native `off` and `require` in separate processes and writes combined JSON, one JSON file per mode, and a side-by-side Markdown table. `require` fails if its binding cannot load. `--mode off` runs without a native build.
 
-Use `--temp-root /path/on/the/target/filesystem` to select the measured storage (otherwise the OS temporary directory is used). In particular, avoid tmpfs for durable-write comparisons. Record the filesystem, OS, Node version, CPU and load with the results; the JSON includes filesystem magic, artifact hashes, runtime details and sample observations. The [benchmark guide](https://github.com/aurotrone/fs-safe/tree/main/benchmarks#node-baseline-comparison) describes the workloads and optional Linux syscall tracing.
+Use `--temp-root /path/on/the/target/filesystem` to select the measured storage (otherwise the OS temporary directory is used). In particular, avoid tmpfs for durable-write comparisons. Record the filesystem, OS, Node version, CPU and load with the results; the JSON includes filesystem magic, artifact hashes, runtime details and sample observations. The [benchmark guide](https://github.com/max/fs-safe/tree/main/benchmarks#node-baseline-comparison) describes the workloads and optional Linux syscall tracing.
 
 Defaults are seven alternating raw/safe/control blocks, three warmup invocations per arm, and 30 calls per sample (fewer for traversal and extraction). Each sample is a mean of timed calls; reported latency is the median sample mean, not a tail percentile. Setup, verification and cleanup are outside timing. Adjust `--iterations`, `--samples`, `--warmup`, or use `--filter read` for a focused run.
 
@@ -262,7 +262,7 @@ Ratios divide fs-safe time by raw Node time; smaller is faster. The A/A row and 
 
 `pnpm benchmark:methods` measures the callable library surface against synthetic
 fixtures and fails on uncovered exports or returned methods. See the
-[benchmark guide](https://github.com/aurotrone/fs-safe/tree/main/benchmarks) for native/fallback runs, per-call
+[benchmark guide](https://github.com/max/fs-safe/tree/main/benchmarks) for native/fallback runs, per-call
 timings, exclusions, and comparison methodology. Run `pnpm build` first.
 
 ### Real TAR producers
@@ -407,13 +407,13 @@ Small, focused PRs land faster. The general shape:
 
 Releases use protected `vX.Y.Z` tags on `main` and npm trusted publishing.
 Contributors finish at PR merge; maintainers follow the
-[release checklist](https://github.com/aurotrone/fs-safe/blob/main/RELEASE-PREREQS.md).
+[release checklist](https://github.com/max/fs-safe/blob/main/RELEASE-PREREQS.md).
 Do not publish locally or add npm automation tokens.
 
 ## Reporting security issues
 
-Suspected security issues belong in private disclosure first. See [`SECURITY.md`](https://github.com/aurotrone/fs-safe/blob/main/SECURITY.md) in the repo for the current contact path. Don't open a public issue for a credential-stealing or sandbox-escape bug — coordinate the disclosure first.
+Suspected security issues belong in private disclosure first. See [`SECURITY.md`](https://github.com/max/fs-safe/blob/main/SECURITY.md) in the repo for the current contact path. Don't open a public issue for a credential-stealing or sandbox-escape bug — coordinate the disclosure first.
 
 ## License
 
-By contributing you agree that your contributions are licensed under the project's [MIT license](https://github.com/aurotrone/fs-safe/blob/main/LICENSE).
+By contributing you agree that your contributions are licensed under the project's [MIT license](https://github.com/max/fs-safe/blob/main/LICENSE).

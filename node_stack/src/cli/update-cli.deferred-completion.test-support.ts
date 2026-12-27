@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { TempHomeEnv } from "../test-utils/temp-home.js";
 import { createCliRuntimeCapture } from "./test-runtime-capture.js";
@@ -115,7 +115,7 @@ vi.mock("../utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils.js")>()),
   displayString: (input: string) => input,
   pathExists,
-  resolveConfigDir: () => "/tmp/aurotrone-config",
+  resolveConfigDir: () => "/tmp/max-config",
   sleep: vi.fn(async () => undefined),
 }));
 
@@ -134,7 +134,7 @@ vi.mock("../plugins/update.js", async (importOriginal) => ({
 // mock-isolation: Deferred completion supplies convergence facts without running Doctor or plugin installs.
 vi.mock("../commands/doctor/shared/post-core-plugin-convergence.js", () => ({
   runPostCorePluginConvergence: vi.fn(
-    async (params: { cfg: AurotroneConfig; baselineInstallRecords?: unknown }) => ({
+    async (params: { cfg: MaxConfig; baselineInstallRecords?: unknown }) => ({
       ...postCoreConvergenceResult(),
       config: params.cfg,
       installRecords: params.baselineInstallRecords ?? {},
@@ -160,7 +160,7 @@ export const { readConfigFileSnapshot, replaceConfigFile, mutateConfigFileWithRe
 export const { resolveGatewayInstallEntrypoint } = await import("../daemon/gateway-entrypoint.js");
 export const { updateFinalizeCommand } = await import("./update-cli/update-command-finalize.js");
 const { updateCommand } = await import("./update-cli/update-command.js");
-const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseForTest } = await import("../state/max-state-db.js");
 const packageJson = await import("../infra/package-json.js");
 const postCorePluginConvergence =
   await import("../commands/doctor/shared/post-core-plugin-convergence.js");
@@ -173,8 +173,8 @@ export function installDeferredCompletionFixture() {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   let tempHome: TempHomeEnv | undefined;
   const createCaseDir = (prefix: string) => dirs.make(`${prefix}-`);
-  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/aurotrone-updated-entry.mjs";
-  const baseConfig: AurotroneConfig = {};
+  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/max-updated-entry.mjs";
+  const baseConfig: MaxConfig = {};
   const baseSnapshot = createUpdateCliBaseSnapshot(baseConfig);
 
   const { syncPluginCall, lastReplaceConfigCall, setupConfigMutationWithRetryMock, getLogOutput } =
@@ -211,9 +211,9 @@ export function installDeferredCompletionFixture() {
   ) =>
     withEnvAsync(
       {
-        AUROTRONE_UPDATE_POST_CORE: "1",
-        AUROTRONE_UPDATE_POST_CORE_CHANNEL: "stable",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION,
+        MAX_UPDATE_POST_CORE: "1",
+        MAX_UPDATE_POST_CORE_CHANNEL: "stable",
+        MAX_COMPATIBILITY_HOST_VERSION: process.env.MAX_COMPATIBILITY_HOST_VERSION,
         ...env,
       },
       () => withPostCoreUpdateFixtureRun(() => updateCommand(options)),
@@ -222,16 +222,16 @@ export function installDeferredCompletionFixture() {
     runPostCoreCommand({ yes: true, restart: false }, env);
 
   beforeEach(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-deferred-completion-");
+    tempHome = await createTempHomeEnv("max-deferred-completion-");
     vi.resetAllMocks();
     sourceRuntimeCompletion.mockResolvedValue({ changed: false });
     resetRuntimeCapture();
     for (const key of [
-      "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-      "AUROTRONE_UPDATE_RUN_HANDOFF",
-      "AUROTRONE_UPDATE_RUN_ID",
-      "AUROTRONE_UPDATE_POST_CORE_RESULT_PATH",
-      "AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS",
+      "MAX_COMPATIBILITY_HOST_VERSION",
+      "MAX_UPDATE_RUN_HANDOFF",
+      "MAX_UPDATE_RUN_ID",
+      "MAX_UPDATE_POST_CORE_RESULT_PATH",
+      "MAX_UPDATE_POST_CORE_STARTED_AT_MS",
     ]) {
       vi.stubEnv(key, undefined);
     }
@@ -274,7 +274,7 @@ export function installDeferredCompletionFixture() {
     });
   });
   afterEach(async () => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await tempHome?.restore();

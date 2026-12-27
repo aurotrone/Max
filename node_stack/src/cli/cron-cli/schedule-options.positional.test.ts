@@ -13,7 +13,7 @@ describe("resolveCronCreateScheduleFromArgs positional schedule disambiguation",
     "every minute",
   ])("reports an unsupported interval for %j instead of a schedule-count error", (input) => {
     expect(() => resolveCronCreateScheduleFromArgs({ positionalSchedule: input })).toThrow(
-      'Aurotrone couldn’t use that repeat interval. Use --every 10m or, when creating an automation, "every 10m".',
+      'Max couldn’t use that repeat interval. Use --every 10m or, when creating an automation, "every 10m".',
     );
   });
 

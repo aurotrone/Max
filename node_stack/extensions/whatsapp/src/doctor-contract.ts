@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-core";
+import { normalizeOptionalAccountId } from "max/plugin-sdk/account-core";
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   defineChannelAliasMigration,
   hasLegacyAccountStreamingAliases,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolveOAuthDir } from "max/plugin-sdk/state-paths";
 import { listWhatsAppAccountIds, resolveDefaultWhatsAppAccountId } from "./account-ids.js";
 import { isWhatsAppBaileysAuthFileName } from "./creds-files.js";
 import { normalizeCompatibilityConfig as normalizeAckReactionConfig } from "./doctor.js";
@@ -27,7 +27,7 @@ const hasAckReaction = (value: unknown): boolean =>
 
 const legacyDefaultPolicyKeys = new Set(["dmPolicy", "allowFrom", "groupPolicy", "groupAllowFrom"]);
 
-function hasPossibleLeftoverDefault(cfg: AurotroneConfig): boolean {
+function hasPossibleLeftoverDefault(cfg: MaxConfig): boolean {
   const channel = asObjectRecord(cfg.channels?.whatsapp);
   const accounts = asObjectRecord(channel?.accounts);
   const fallback = asObjectRecord(accounts?.default);
@@ -70,7 +70,7 @@ function hasPossibleLeftoverDefault(cfg: AurotroneConfig): boolean {
   return true;
 }
 
-function collectDefaultAccountWarnings(cfg: AurotroneConfig): string[] {
+function collectDefaultAccountWarnings(cfg: MaxConfig): string[] {
   if (!hasPossibleLeftoverDefault(cfg)) {
     return [];
   }
@@ -83,7 +83,7 @@ function collectDefaultAccountWarnings(cfg: AurotroneConfig): string[] {
   const currentAccountId = resolveDefaultWhatsAppAccountId(cfg);
   const suggestedAccountId = currentAccountId === "default" ? namedAccountId : currentAccountId;
   return [
-    `channels.whatsapp.accounts.default contains only shared policy and has no detected credentials. It may be a leftover of an earlier Doctor migration or an intentional account awaiting login. Unqualified WhatsApp operations currently select "${currentAccountId}". Doctor left all accounts and routing unchanged. To select a named account while keeping all accounts and shared policy, run \`aurotrone config set channels.whatsapp.defaultAccount '${JSON.stringify(suggestedAccountId)}' --strict-json\`. Only if "default" is unwanted, preserve any shared policy you still need, then run \`aurotrone channels remove --channel whatsapp --account default --delete\`.`,
+    `channels.whatsapp.accounts.default contains only shared policy and has no detected credentials. It may be a leftover of an earlier Doctor migration or an intentional account awaiting login. Unqualified WhatsApp operations currently select "${currentAccountId}". Doctor left all accounts and routing unchanged. To select a named account while keeping all accounts and shared policy, run \`max config set channels.whatsapp.defaultAccount '${JSON.stringify(suggestedAccountId)}' --strict-json\`. Only if "default" is unwanted, preserve any shared policy you still need, then run \`max channels remove --channel whatsapp --account default --delete\`.`,
   ];
 }
 
@@ -92,12 +92,12 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "whatsapp", "ackReaction"],
     message:
-      'channels.whatsapp.ackReaction moved to global message acknowledgement settings. Run "aurotrone doctor --fix".',
+      'channels.whatsapp.ackReaction moved to global message acknowledgement settings. Run "max doctor --fix".',
   },
   {
     path: ["channels", "whatsapp", "accounts"],
     message:
-      'channels.whatsapp.accounts.<id>.ackReaction moved to global message acknowledgement settings. Run "aurotrone doctor --fix".',
+      'channels.whatsapp.accounts.<id>.ackReaction moved to global message acknowledgement settings. Run "max doctor --fix".',
     match: (value) => hasLegacyAccountStreamingAliases(value, hasAckReaction),
   },
 ];
@@ -105,7 +105,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const ackReaction = normalizeAckReactionConfig({ cfg });
   const normalized = streamingAliasMigration.normalizeChannelConfig({

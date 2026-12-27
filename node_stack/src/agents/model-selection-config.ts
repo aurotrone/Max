@@ -1,12 +1,12 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSubagentSessionKey } from "../routing/session-key.js";
 import { resolveAgentModelConfigForRuntime, resolveAgentConfig } from "./agent-scope-config.js";
 import {
@@ -25,11 +25,11 @@ import {
 } from "./model-selection-shared.js";
 
 export const NO_MODEL_CONFIGURED_MESSAGE =
-  "No model is configured. Choose one in Settings → Models, send `/model <provider/model>` in chat, or run `aurotrone models set <provider/model>`.";
+  "No model is configured. Choose one in Settings → Models, send `/model <provider/model>` in chat, or run `max models set <provider/model>`.";
 
 export function resolveDefaultModelForAgent(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId?: string;
     allowManifestNormalization?: boolean;
     allowPluginNormalization?: boolean;
@@ -49,7 +49,7 @@ export function requireDefaultModelForAgent(
 }
 
 export function resolveSubagentConfiguredModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   includeAgentPrimary?: boolean;
   modelRuntime?: "native" | "acp";
@@ -89,7 +89,7 @@ export function modelFallbackOverrideFromAvailability(
 }
 
 export function resolveModelFallbackAvailability(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey?: string | null;
   hasSessionModelOverride: boolean;
@@ -141,7 +141,7 @@ export function resolveModelFallbackAvailability(params: {
   );
 }
 
-export function resolveAutomaticSpawnFallbacks(cfg: AurotroneConfig, agentId: string) {
+export function resolveAutomaticSpawnFallbacks(cfg: MaxConfig, agentId: string) {
   return modelFallbackOverrideFromAvailability(
     resolveModelFallbackAvailability({
       cfg,
@@ -154,7 +154,7 @@ export function resolveAutomaticSpawnFallbacks(cfg: AurotroneConfig, agentId: st
 }
 
 export function resolveEffectiveModelFallbacks(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey?: string | null;
   hasSessionModelOverride: boolean;
@@ -182,7 +182,7 @@ function resolveModelThroughAliases(value: string, aliasIndex: ModelAliasIndex):
 }
 
 export function resolveSubagentSpawnModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   modelOverride?: unknown;
   inheritedModel?: ModelRef;
@@ -223,7 +223,7 @@ export function resolveSubagentSpawnModelSelection(params: {
 }
 
 export function resolveConfiguredSubagentSpawnModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   modelOverride?: unknown;
   defaultProvider?: string;

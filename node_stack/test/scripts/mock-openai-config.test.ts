@@ -7,7 +7,7 @@ import {
 const ref = "openai/gpt-5.5";
 const utility = "openai/fixture-utility";
 const agentModel = (params: Record<string, unknown> = {}) => ({
-  agentRuntime: { id: "aurotrone" },
+  agentRuntime: { id: "max" },
   params: { ...params, transport: "sse", openaiWsWarmup: false },
 });
 

@@ -2,12 +2,12 @@ import {
   buildMeetingConfigAudioCommands,
   resolveMeetingChromeConfig,
   resolveMeetingRealtimeConfig,
-} from "aurotrone/plugin-sdk/meeting-config";
+} from "max/plugin-sdk/meeting-config";
 import {
   addTimerTimeoutGraceMs,
   resolvePositiveTimerTimeoutMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/number-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "max/plugin-sdk/realtime-voice";
 import {
   asBoolean,
   asRecord,
@@ -15,7 +15,7 @@ import {
   normalizeOptionalString,
   normalizeOptionalTrimmedStringList,
   parseBooleanValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export type GoogleMeetTransport = "chrome" | "chrome-node" | "twilio";
 export type GoogleMeetMode = "agent" | "bidi" | "transcribe";
@@ -57,7 +57,7 @@ export const DEFAULT_GOOGLE_MEET_AUDIO_INPUT_COMMAND =
 export const DEFAULT_GOOGLE_MEET_AUDIO_OUTPUT_COMMAND =
   DEFAULT_GOOGLE_MEET_AUDIO_COMMANDS.outputCommand;
 
-const DEFAULT_GOOGLE_MEET_REALTIME_INSTRUCTIONS = `You are joining a private Google Meet as an Aurotrone voice transport. Keep spoken replies brief and natural. In agent mode, wait for Aurotrone consult results and speak them exactly. In bidi mode, answer directly and call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} for deeper reasoning, current information, or tools.`;
+const DEFAULT_GOOGLE_MEET_REALTIME_INSTRUCTIONS = `You are joining a private Google Meet as an Max voice transport. Keep spoken replies brief and natural. In agent mode, wait for Max consult results and speak them exactly. In bidi mode, answer directly and call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} for deeper reasoning, current information, or tools.`;
 
 function resolveOptionalNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) {
@@ -74,7 +74,7 @@ function resolveOptionalNumber(value: unknown): number | undefined {
 function readGoogleMeetEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
   return (
     normalizeOptionalString(env[name]) ??
-    normalizeOptionalString(env[name.slice("AUROTRONE_".length)])
+    normalizeOptionalString(env[name.slice("MAX_".length)])
   );
 }
 
@@ -133,12 +133,12 @@ export function resolveGoogleMeetConfig(input: unknown) {
     defaults: {
       meeting:
         normalizeOptionalString(defaults.meeting) ??
-        readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_DEFAULT_MEETING"),
+        readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_DEFAULT_MEETING"),
     },
     preview: {
       enrollmentAcknowledged:
         asBoolean(preview.enrollmentAcknowledged) ??
-        parseBooleanValue(readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_PREVIEW_ACK")) ??
+        parseBooleanValue(readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_PREVIEW_ACK")) ??
         false,
     },
     defaultTransport: resolveTransport(raw.defaultTransport, "chrome"),
@@ -179,21 +179,21 @@ export function resolveGoogleMeetConfig(input: unknown) {
       clientId:
         normalizeOptionalString(oauth.clientId) ??
         normalizeOptionalString(auth.clientId) ??
-        readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_CLIENT_ID"),
+        readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_CLIENT_ID"),
       clientSecret:
         normalizeOptionalString(oauth.clientSecret) ??
         normalizeOptionalString(auth.clientSecret) ??
-        readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_CLIENT_SECRET"),
+        readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_CLIENT_SECRET"),
       refreshToken:
         normalizeOptionalString(oauth.refreshToken) ??
-        readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_REFRESH_TOKEN"),
+        readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_REFRESH_TOKEN"),
       accessToken:
         normalizeOptionalString(oauth.accessToken) ??
-        readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN"),
+        readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_ACCESS_TOKEN"),
       expiresAt:
         resolveOptionalNumber(oauth.expiresAt) ??
         resolveOptionalNumber(
-          readGoogleMeetEnv(env, "AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT"),
+          readGoogleMeetEnv(env, "MAX_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT"),
         ),
     },
     auth: {

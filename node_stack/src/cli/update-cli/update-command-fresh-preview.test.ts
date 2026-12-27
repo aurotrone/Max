@@ -30,7 +30,7 @@ const { fixture, dirs } = installFreshUpdateFixture();
 const inheritedRunIds = ["  1c5a25f3-f46a-408b-a87f-a0f0d1f80ee7  "] as const;
 
 function writeConfig(config: unknown) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+  const configPath = process.env.MAX_CONFIG_PATH!;
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   return writeFreshJson(configPath, config);
 }
@@ -77,7 +77,7 @@ describe("update command admission with fresh state", () => {
 
   it("registered update CLI reports the installed version for fresh saved-dev previews", async () => {
     writeStoredChannel("dev");
-    vi.stubEnv("AUROTRONE_GIT_DIR", path.join(fixture.root, "missing-checkout"));
+    vi.stubEnv("MAX_GIT_DIR", path.join(fixture.root, "missing-checkout"));
     const program = new Command();
     registerUpdateCli(program);
 
@@ -95,9 +95,9 @@ describe("update command admission with fresh state", () => {
 
   const profiles = process.platform === "linux" ? [undefined, "work"] : [undefined];
   it.each(profiles)("previews the first package update for profile %s", async (profile) => {
-    vi.stubEnv("AUROTRONE_PROFILE", profile);
+    vi.stubEnv("MAX_PROFILE", profile);
     writeFreshJson(path.join(fixture.root, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "2026.9.1",
     });
 
@@ -109,8 +109,8 @@ describe("update command admission with fresh state", () => {
       actions: [
         expect.stringMatching(/^Prepare package release .* under the state directory$/),
         profile
-          ? expect.stringContaining("Leave the global aurotrone command unchanged if")
-          : "Make the global aurotrone command forward to the managed release launcher",
+          ? expect.stringContaining("Leave the global max command unchanged if")
+          : "Make the global max command forward to the managed release launcher",
         "Run plugin update sync after core update",
         "Refresh shell completion cache (if needed)",
         expect.stringMatching(/^Restart the Gateway to activate the prepared release/),
@@ -121,7 +121,7 @@ describe("update command admission with fresh state", () => {
   });
 
   it("previews an older stable without runtime state despite an inherited run", async () => {
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", inheritedRunIds[0]);
+    vi.stubEnv("MAX_UPDATE_RUN_ID", inheritedRunIds[0]);
     await updateCommand({ tag: "2026.9.2", dryRun: true, json: true, restart: false });
 
     expectJson({
@@ -135,10 +135,10 @@ describe("update command admission with fresh state", () => {
 
   function createNpmRelease(version = "2026.9.1") {
     const prefix = resolvePrefix();
-    const selected = path.join(prefix, "releases", "selected", "aurotrone");
+    const selected = path.join(prefix, "releases", "selected", "max");
     fs.mkdirSync(selected, { recursive: true });
     const manifest = writeFreshJson(path.join(selected, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "2026.9.3",
     });
     vi.mocked(resolveGlobalManager).mockRestore();
@@ -146,13 +146,13 @@ describe("update command admission with fresh state", () => {
     vi.stubEnv("npm_config_prefix", npmPrefix);
     const frontend = path.join(
       resolveNpmGlobalPrefixLayoutFromPrefix(npmPrefix).globalRoot,
-      "aurotrone",
+      "max",
     );
     fs.mkdirSync(frontend, { recursive: true });
-    writeFreshJson(path.join(frontend, "package.json"), { name: "aurotrone", version });
-    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+    writeFreshJson(path.join(frontend, "package.json"), { name: "max", version });
+    const launcher = path.join(prefix, "max-launcher.mjs");
     fs.writeFileSync(launcher, "");
-    const slot = path.join(prefix, "aurotrone");
+    const slot = path.join(prefix, "max");
     fs.symlinkSync(selected, slot, "junction");
     return { prefix, selected, manifest, frontend, launcher, slot };
   }
@@ -182,7 +182,7 @@ describe("update command admission with fresh state", () => {
     expect(fs.readlinkSync(slot)).toBe(selected);
     expect(fs.readFileSync(manifest)).toEqual(bytes);
     expect(fs.existsSync(path.join(prefix, "releases", ".trial"))).toBe(false);
-    writeFreshJson(manifest, { name: "aurotrone", version: "2026.9.2" });
+    writeFreshJson(manifest, { name: "max", version: "2026.9.2" });
     await updateCommand({ dryRun: true, json: true });
     expectJson({
       actions: [
@@ -193,7 +193,7 @@ describe("update command admission with fresh state", () => {
 
     await markForwarding(frontend, manifest);
     await expect(status()).resolves.toMatchObject({ packageManager: "unknown" });
-    fs.unlinkSync(path.join(frontend, ".aurotrone-launcher"));
+    fs.unlinkSync(path.join(frontend, ".max-launcher"));
     await expect(updateCommand({ dryRun: true, json: true })).rejects.toMatchObject({ code: 0 });
     expectJson({ status: "skipped", mode: "unknown" });
   });
@@ -332,7 +332,7 @@ describe("update command admission with fresh state", () => {
 
     const unrelated = path.join(path.dirname(selected), "other");
     fs.mkdirSync(unrelated);
-    writeFreshJson(path.join(unrelated, "package.json"), { name: "aurotrone", version: "2026.9.3" });
+    writeFreshJson(path.join(unrelated, "package.json"), { name: "max", version: "2026.9.3" });
     fixture.servicePlan = { rootRedirect: { previousRoot: frontend, root: unrelated } };
     await expect(updateCommand({ dryRun: true, json: true })).rejects.toMatchObject({ code: 0 });
     expectJson({ status: "skipped", mode: "unknown" });
@@ -350,15 +350,15 @@ describe("update command admission with fresh state", () => {
     "previews the refusal for a live sibling Gateway that runs from the release slot",
     async () => {
       const prefix = resolvePrefix();
-      const selected = path.join(prefix, "releases", "selected", "aurotrone");
+      const selected = path.join(prefix, "releases", "selected", "max");
       fs.mkdirSync(path.join(selected, "dist"), { recursive: true });
       writeFreshJson(path.join(selected, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.3",
       });
       fs.writeFileSync(path.join(selected, "dist", "index.js"), "");
       fixture.root = selected;
-      const slot = path.join(prefix, "aurotrone");
+      const slot = path.join(prefix, "max");
       fs.symlinkSync(selected, slot, "junction");
       mockSiblingSystemdGateway({ prefix, unitDir: path.dirname(prefix) });
 
@@ -388,11 +388,11 @@ describe("update command admission with fresh state", () => {
     "previews a %s release service definition refusal for the %s service: %s",
     async (channel, owner, definitionRefusal, refused) => {
       writeFreshJson(path.join(fixture.root, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.1",
       });
       const checkout = path.join(fixture.root, "missing-checkout");
-      vi.stubEnv("AUROTRONE_GIT_DIR", checkout);
+      vi.stubEnv("MAX_GIT_DIR", checkout);
       const inspect = vi.mocked(databaseContext.inspectUpdateDatabaseContexts);
       const inspectFresh = inspect.getMockImplementation()!;
       inspect.mockImplementation(async (params) => ({
@@ -435,9 +435,9 @@ describe("update command admission with fresh state", () => {
     fs.mkdirSync(source);
     git(base, "init", "--bare", "--initial-branch=main", remote);
     git(source, "init", "--initial-branch=main");
-    git(source, "config", "user.name", "Aurotrone Test");
-    git(source, "config", "user.email", "aurotrone@example.com");
-    writeFreshJson(path.join(source, "package.json"), { name: "aurotrone", version: "2026.9.3" });
+    git(source, "config", "user.name", "Max Test");
+    git(source, "config", "user.email", "max@example.com");
+    writeFreshJson(path.join(source, "package.json"), { name: "max", version: "2026.9.3" });
     git(source, "add", "package.json");
     git(source, "commit", "-m", "init");
     git(source, "tag", "-a", "v2026.9.3", "-m", "release");
@@ -472,7 +472,7 @@ describe("update command admission with fresh state", () => {
       actions: [
         "Persist update.channel=dev in config",
         "Prepare Git release on channel dev under the state directory (leaving the source checkout unchanged)",
-        "Make the aurotrone command and Gateway forward to the managed release launcher",
+        "Make the max command and Gateway forward to the managed release launcher",
         "Run plugin update sync after core update",
         "Refresh shell completion cache (if needed)",
         "Restart the Gateway to activate the prepared release (without a Gateway service, at its next start)",
@@ -493,7 +493,7 @@ describe("update command admission with fresh state", () => {
       installKind: "git",
       actions: [
         "Select Git release v2026.9.3 and prepare a separate release under the state directory (leaving the source checkout unchanged)",
-        "Make the aurotrone command and Gateway forward to the managed release launcher",
+        "Make the max command and Gateway forward to the managed release launcher",
         "Run plugin update sync after core update",
         "Refresh shell completion cache (if needed)",
         "Skip restart (because --no-restart is set)",
@@ -501,10 +501,10 @@ describe("update command admission with fresh state", () => {
     });
 
     const prefix = resolvePrefix();
-    const selected = path.join(prefix, "releases", "selected", "aurotrone");
+    const selected = path.join(prefix, "releases", "selected", "max");
     fs.mkdirSync(selected, { recursive: true });
-    writeFreshJson(path.join(selected, "package.json"), { name: "aurotrone", version: "2026.9.3" });
-    fs.symlinkSync(selected, path.join(prefix, "aurotrone"), "junction");
+    writeFreshJson(path.join(selected, "package.json"), { name: "max", version: "2026.9.3" });
+    fs.symlinkSync(selected, path.join(prefix, "max"), "junction");
 
     vi.mocked(defaultRuntime.writeJson).mockClear();
     await updateCommand({ channel: "dev", dryRun: true, json: true, yes: true });

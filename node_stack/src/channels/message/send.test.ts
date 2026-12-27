@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   OutboundDeliveryError,
   type OutboundDeliveryResult,
@@ -27,7 +27,7 @@ import {
   withDurableMessageSendContextCore as withDurableMessageSendContext,
 } from "./send.js";
 
-const cfg = {} as AurotroneConfig;
+const cfg = {} as MaxConfig;
 
 function sendParams(
   overrides: Partial<DurableMessageSendContextParams> = {},

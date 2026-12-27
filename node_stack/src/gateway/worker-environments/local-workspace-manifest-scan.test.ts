@@ -11,7 +11,7 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import {
   decodeLocalWorkspaceTree,
   localWorkspaceDigestBytes,
@@ -161,7 +161,7 @@ it("queries Git ignores only when a guest scan reaches a build output", async ()
   await requireGit(canonicalRoot, ["init", "--quiet"]);
   await fs.writeFile(
     path.join(row.projection_path, ".gitignore"),
-    "/dist/\n/.cache/aurotrone-bun/\n",
+    "/dist/\n/.cache/max-bun/\n",
   );
   await fs.writeFile(path.join(row.projection_path, "edit.txt"), "include\n");
   mutateLocalWorkspaceProjection(db, row.worktree_id, { kind: "create", row });
@@ -179,9 +179,9 @@ it("queries Git ignores only when a guest scan reaches a build output", async ()
   expect(ignoreDiscovery).not.toHaveBeenCalled();
 
   await fs.mkdir(path.join(row.projection_path, "dist"));
-  await fs.mkdir(path.join(row.projection_path, ".cache/aurotrone-bun"), { recursive: true });
+  await fs.mkdir(path.join(row.projection_path, ".cache/max-bun"), { recursive: true });
   await fs.writeFile(path.join(row.projection_path, "dist/new.txt"), "generated\n");
-  await fs.writeFile(path.join(row.projection_path, ".cache/aurotrone-bun/new.txt"), "generated\n");
+  await fs.writeFile(path.join(row.projection_path, ".cache/max-bun/new.txt"), "generated\n");
   await fs.writeFile(path.join(row.projection_path, "dist/retained.txt"), "tracked\n");
   await fs.mkdir(path.join(canonicalRoot, "dist"));
   await fs.writeFile(path.join(canonicalRoot, "dist/retained.txt"), "tracked\n");
@@ -325,7 +325,7 @@ it.each(["edit", "delete one-child root", "delete two-sided root"])(
         revision: 0,
         patch: { checkpoint_json: JSON.stringify(checkpoint) },
       });
-      db.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "config_machine_state"));
+      db.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "config_machine_state"));
       beginLocalWorkspaceSweepInDatabase(db);
       const pendingEpoch = beginLocalWorkspaceSweepInDatabase(db);
       assert(pendingEpoch !== null);
@@ -353,7 +353,7 @@ it.each(["edit", "delete one-child root", "delete two-sided root"])(
       localWorkspaceManifestRootReference(expected, row.base_commit),
     );
     if (operation !== "edit") {
-      db.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "config_machine_state"));
+      db.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "config_machine_state"));
       beginLocalWorkspaceSweepInDatabase(db);
       beginLocalWorkspaceSweepInDatabase(db);
     }
@@ -405,7 +405,7 @@ async function repairFixture(
       source_paths_digest: null,
       canonical_fingerprints: null,
       projection_fingerprints: null,
-      pending_ref: "refs/aurotrone/results/preserved",
+      pending_ref: "refs/max/results/preserved",
       checkpoint_json: null as string | null,
     },
     records: [] as string[],
@@ -605,7 +605,7 @@ it.each(["probe", "scan"] as const)(
 
 const agpPaths = ["intermediates", "outputs/apk", "outputs/bundle"].map((p) => `m/build/${p}/x`);
 const dotnetPaths = ["bin/Debug", "bin/Release", "obj/Debug", "obj/Release"].map((p) => `m/${p}/x`);
-const pnpmPaths = [".aurotrone/.pnpm-store/cache"];
+const pnpmPaths = [".max/.pnpm-store/cache"];
 it.each([
   ...["projection", "canonical", "checkpoint"].map((matching) => [matching, []] as const),
   ...["projection", "checkpoint"].map((matching) => [matching, pnpmPaths] as const),

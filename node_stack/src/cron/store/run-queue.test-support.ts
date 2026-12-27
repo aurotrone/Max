@@ -1,7 +1,7 @@
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerOperations as Operations } from "../../state/aurotrone-state-worker-contract.js";
-import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerOperations as Operations } from "../../state/max-state-worker-contract.js";
+import { executeMaxStateWorker } from "../../state/max-state-worker-store.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import { currentPluginCommandHostProcessId } from "../plugin-command-schedule.js";
@@ -58,11 +58,11 @@ export async function queueStore(
   storeKey: string,
   jobs: CronJob[],
   now: number,
-  getContext = captureAurotroneStateWorkerContext,
+  getContext = captureMaxStateWorkerContext,
 ) {
   await saveCronStore(storeKey, { version: 1, jobs });
   const run = <Key extends keyof Operations>(type: Key, input: Operations[Key]["input"]) =>
-    executeAurotroneStateWorker(getContext(), { type, input });
+    executeMaxStateWorker(getContext(), { type, input });
   const mutate = (jobMutation: Operations["cron.mutateJobs"]["input"]["jobMutation"]) =>
     run("cron.mutateJobs", { storeKey, jobMutation, snapshot: { nowMs: now + 1 } });
   return {
@@ -85,7 +85,7 @@ export async function queueStore(
     recover: () => run("cron.recoverRuns", { storeKey, nowMs: now + 2 }),
     readReceipt: async (handle: CronRunReceiptHandle) => {
       const context = getContext();
-      const result = await executeExistingAurotroneStateRead(
+      const result = await executeExistingMaxStateRead(
         { path: context.admission.databasePath, env: context.environment },
         { type: "cron.currentReceipt", handle, includeJob: false, includeAvailability: false },
         { context },

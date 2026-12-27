@@ -132,9 +132,9 @@ process.on('exit',()=>{
         {
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_VITEST_RUNTIME: "bun",
-          AUROTRONE_TEST_PROJECTS_TIMINGS: "1",
-          AUROTRONE_TEST_PROJECTS_TIMINGS_PATH: timings,
+          MAX_VITEST_RUNTIME: "bun",
+          MAX_TEST_PROJECTS_TIMINGS: "1",
+          MAX_TEST_PROJECTS_TIMINGS_PATH: timings,
           NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
         },
       );
@@ -250,7 +250,7 @@ registerHooks({load(url,context,next){
         {
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "1000",
+          MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "1000",
           NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
         },
       );
@@ -430,7 +430,7 @@ registerHooks({load(url,context,next){
         {
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_VITEST_EXTRA_EXCLUDE_FILE: exclude,
+          MAX_VITEST_EXTRA_EXCLUDE_FILE: exclude,
         },
       );
       expect(result.code, result.output).toBe(0);
@@ -446,7 +446,7 @@ registerHooks({load(url,context,next){
         profileArgs(root, "runner", "src/acp/runtime/errors.test.ts"),
         repoRoot,
         signal,
-        { HOME: root, USERPROFILE: root, AUROTRONE_VITEST_INCLUDE_FILE: include },
+        { HOME: root, USERPROFILE: root, MAX_VITEST_INCLUDE_FILE: include },
       );
       expect(result.code, result.output).toBe(1);
       expect(result.output).toContain("No test files found");
@@ -670,7 +670,7 @@ if(process.argv[1]===${JSON.stringify(path.join(repoRoot, "scripts/lib/vitest-wo
 
   it.for([
     { pool: "forks", failRun: true },
-    { pool: "aurotrone-forks", custom: true },
+    { pool: "max-forks", custom: true },
     { pool: "threads", isolate: true, custom: true },
     { pool: "forks", isolate: true, custom: true, projects: true },
     { pool: "threads", failRun: true, failProfile: true },
@@ -711,10 +711,10 @@ if(process.argv[1]===${JSON.stringify(path.join(repoRoot, "scripts/lib/vitest-wo
         files.write(
           "custom.config.ts",
           `import fs from "node:fs";
-${pool === "aurotrone-forks" ? `import { diagnosticForksPool } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, "test/vitest/vitest.forks-pool.ts")).href)};` : ""}
+${pool === "max-forks" ? `import { diagnosticForksPool } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, "test/vitest/vitest.forks-pool.ts")).href)};` : ""}
 fs.appendFileSync(${JSON.stringify(configLoads)}, "loaded\\n");
 export default { test: {
-  ${pool === "aurotrone-forks" ? "pool: diagnosticForksPool," : ""}
+  ${pool === "max-forks" ? "pool: diagnosticForksPool," : ""}
   include: ["*.test.ts"], exclude: ["config-excluded.test.ts"], reporters: ["default", "json"], outputFile: "report.json",
   globalSetup: "./custom-setup.ts",
   ${custom && !projects ? 'runner: "./custom-runner.ts",' : ""}
@@ -754,7 +754,7 @@ function retain_${name}_heap_workload() {
 }
 it("retains the selected execution context", async () => {
   // Keep a real named allocation alive through the sampler's final GC and stop.
-  process[Symbol.for("aurotrone.test.heap-workload.${name}")] = retain_${name}_heap_workload();
+  process[Symbol.for("max.test.heap-workload.${name}")] = retain_${name}_heap_workload();
   vi.resetModules();
   expect(inject("customSetupCount")).toBe(1);
   expect(isMainThread).toBe(${pool !== "threads"});
@@ -784,7 +784,7 @@ it("retains the selected execution context", async () => {
           configPath,
           "--configLoader",
           "native",
-          ...(pool === "aurotrone-forks" ? [] : ["--pool", pool]),
+          ...(pool === "max-forks" ? [] : ["--pool", pool]),
           `--isolate=${isolate}`,
           "--maxWorkers",
           "1",

@@ -2,9 +2,9 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 async function stageRelaySecret(token: string | null = TOKEN): Promise<void> {
-  const stateDir = tempStateDirs.make("aurotrone-relay-daemon-");
+  const stateDir = tempStateDirs.make("max-relay-daemon-");
   const credentialsDir = path.join(stateDir, "credentials");
   await fs.mkdir(credentialsDir, { recursive: true, mode: 0o700 });
   if (token !== null) {
@@ -29,7 +29,7 @@ async function stageRelaySecret(token: string | null = TOKEN): Promise<void> {
       mode: 0o600,
     });
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 }
 
 async function isPortServed(port: number): Promise<boolean> {
@@ -85,7 +85,7 @@ async function connectExtension(port: number): Promise<WebSocket> {
 async function startInstalledDaemonWithExtension() {
   await stageRelaySecret();
   const installationPath = path.join(
-    tempStateDirs.make("aurotrone-relay-install-"),
+    tempStateDirs.make("max-relay-install-"),
     "relay-daemon-entry.js",
   );
   await fs.writeFile(installationPath, "// installation A\n");

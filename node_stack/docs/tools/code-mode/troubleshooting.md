@@ -23,7 +23,7 @@ type CodeModeErrorCode =
 | Code                      | Meaning                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invalid_input`           | Bad `exec`/`wait` arguments (including retired `language` and `typecheck`), module access, JavaScript syntax errors, unknown/expired/wrong-scope `runId`, too many suspended runs, an uncaught nested call rejected as invalid input (the error names the bad arguments), or session-store key and capacity errors (`TypeError` or `RangeError`). |
-| `runtime_unavailable`     | The executor is unavailable, or its worker failed to start, exited, or ran out of heap. Check `tools.codeMode.executor` and plugin policy; `quickjs` needs the bundled `code-mode-quickjs` runtime, which an explicit deny or disabled entry blocks. Aurotrone never switches executors.                                                           |
+| `runtime_unavailable`     | The executor is unavailable, or its worker failed to start, exited, or ran out of heap. Check `tools.codeMode.executor` and plugin policy; `quickjs` needs the bundled `code-mode-quickjs` runtime, which an explicit deny or disabled entry blocks. Max never switches executors.                                                           |
 | `aborted`                 | The caller cancelled an active `exec` or `wait`. The `runId` cannot be resumed.                                                                                                                                                                                                                                                                   |
 | `timeout`                 | An execution deadline was exceeded.                                                                                                                                                                                                                                                                                                               |
 | `output_limit_exceeded`   | A result could not be serialized into the bounded projection. Ordinary oversized results are truncated and stay successful.                                                                                                                                                                                                                       |
@@ -33,7 +33,7 @@ type CodeModeErrorCode =
 Codes the guest assigns to `error.code` never change the terminal code.
 
 Syntax errors are rejected before any nested tool runs, with a one-based line
-and column. Correct the source and submit a new `exec`; Aurotrone does not
+and column. Correct the source and submit a new `exec`; Max does not
 repair or replay it. Exceptions thrown by valid code, including `SyntaxError`,
 are runtime failures. Errors reach the guest as plain data, not host `Error`
 objects.
@@ -58,14 +58,14 @@ workload.
 ## Telemetry
 
 Each result's `telemetry` (not shown to the model) reports the hidden catalog
-size with a breakdown by source (`aurotrone`/`mcp`/`client`), cumulative
+size with a breakdown by source (`max`/`mcp`/`client`), cumulative
 search/describe/call counts, and the control tool names (`exec` and `wait`).
 `counterScope` changes when a catalog is replaced or restored, not when tools
 are appended or narrowed. If catalog teardown closes a suspended run while
 `wait` observes it, that wait returns `failed` with `code: "aborted"` and the
 final telemetry.
 
-Run metadata (`meta.agentMeta` in `aurotrone agent --json`, also on the
+Run metadata (`meta.agentMeta` in `max agent --json`, also on the
 `agent exec --json` envelope) adds:
 
 | Field             | Meaning                                                                                                                                                                                                                                                                                                                    |
@@ -102,7 +102,7 @@ not undo dispatched tools. Worker retirement reason `crash` covers native
 errors including heap exhaustion; `gc-thrash` means the GC watchdog retired the
 worker.
 
-Failure frames labeled `aurotrone-code-mode:user.js` use line numbers from the
+Failure frames labeled `max-code-mode:user.js` use line numbers from the
 submitted JavaScript, including after `wait`. Code Mode does not accept
 TypeScript or produce compiler diagnostics.
 
@@ -110,16 +110,16 @@ Use targeted transport logging when Code Mode behaves differently from a normal
 tool run:
 
 ```bash
-AUROTRONE_DEBUG_CODE_MODE=1 \
-AUROTRONE_DEBUG_MODEL_TRANSPORT=1 \
-AUROTRONE_DEBUG_MODEL_PAYLOAD=tools \
-AUROTRONE_DEBUG_SSE=events \
-aurotrone gateway
+MAX_DEBUG_CODE_MODE=1 \
+MAX_DEBUG_MODEL_TRANSPORT=1 \
+MAX_DEBUG_MODEL_PAYLOAD=tools \
+MAX_DEBUG_SSE=events \
+max gateway
 ```
 
-`AUROTRONE_DEBUG_MODEL_PAYLOAD=full-redacted` logs request shape and the full
+`MAX_DEBUG_MODEL_PAYLOAD=full-redacted` logs request shape and the full
 tool-name list without prompt, message, or tool content.
-`AUROTRONE_DEBUG_SSE=events` or `peek` gives stream timing without SSE event
-bodies. Once Code Mode is active, Aurotrone rejects a final provider payload that
+`MAX_DEBUG_SSE=events` or `peek` gives stream timing without SSE event
+bodies. Once Code Mode is active, Max rejects a final provider payload that
 does not contain exactly one `exec`, one `wait`, and only approved direct-only
 tools.

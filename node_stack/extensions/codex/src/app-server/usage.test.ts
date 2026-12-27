@@ -1,5 +1,5 @@
-import { CODEX_APP_SERVER_AUTH_MARKER } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ProviderFetchUsageSnapshotContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { CODEX_APP_SERVER_AUTH_MARKER } from "max/plugin-sdk/agent-runtime";
+import type { ProviderFetchUsageSnapshotContext } from "max/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readCodexAppServerUsage } from "./request.js";
 import { fetchCodexAppServerUsageSnapshot } from "./usage.js";

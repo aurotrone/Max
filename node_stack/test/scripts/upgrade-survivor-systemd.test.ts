@@ -68,7 +68,7 @@ function propertyQuery(service: boolean, ...properties: string[]) {
     service ? "--json=short" : "--auto-start=no",
     "get-property",
     "org.freedesktop.systemd1",
-    service ? `${root}/unit/aurotrone_2dgateway_2eservice` : root,
+    service ? `${root}/unit/max_2dgateway_2eservice` : root,
     `org.freedesktop.systemd1.${service ? "Service" : "Manager"}`,
     ...properties,
   ];
@@ -91,12 +91,12 @@ function fixture(registry?: string) {
     PATH: `${home}/bin:${process.env.PATH}`,
     npm_config_prefix: home,
     NPM_CONFIG_REGISTRY: registry,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: paths.log,
-    AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: paths.pid,
-    AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: paths.daemonLog,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: paths.log,
+    MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: paths.pid,
+    MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: paths.daemonLog,
   };
   const run = (command: string, args: string[], timeout = 40_000) =>
     spawnSync(command, args, { env, encoding: "utf8", timeout });
@@ -116,7 +116,7 @@ function fixture(registry?: string) {
   env.XDG_RUNTIME_DIR = runtimeDir || undefined;
   env.DBUS_SESSION_BUS_ADDRESS = busAddress || undefined;
   const systemctl = (...args: string[]) => run(join(home, "bin/systemctl"), ["--user", ...args]);
-  const unit = join(home, ".config/systemd/user/aurotrone-gateway.service");
+  const unit = join(home, ".config/systemd/user/max-gateway.service");
   mkdirSync(join(home, ".config/systemd/user"), { recursive: true });
   const manager = (...args: string[]) =>
     run(process.execPath, [join(home, "bin/systemd-fixture.mjs"), ...args], 5_000);
@@ -155,7 +155,7 @@ describe.skipIf(process.platform === "win32")("survivor manager fixture", () => 
 console.log(JSON.stringify({pid:process.pid,cwd:process.cwd(),value:process.env.FIXTURE_VALUE,input:fs.readFileSync(0,"utf8")}));
 console.error("fixture exit seven"); process.exitCode = 7;`,
     );
-    const scopeUnit = "aurotrone-update-fixture.service";
+    const scopeUnit = "max-update-fixture.service";
     const node = resolveTestNodeExecPath();
     writeJson(input, {
       cwd: directory,
@@ -169,7 +169,7 @@ console.error("fixture exit seven"); process.exitCode = 7;`,
       "--pipe",
       "--wait",
       "--service-type=exec",
-      "--slice=app-aurotrone-update.slice",
+      "--slice=app-max-update.slice",
       "--property=KillMode=control-group",
       "--property=OOMPolicy=stop",
       `--property=EnvironmentFile=${environmentPath}`,
@@ -218,7 +218,7 @@ console.error("fixture exit seven"); process.exitCode = 7;`,
     await expectRuntime(env, { status: "stopped" }, true);
     const reset = shell(`
 ARTIFACT_DIR="$HOME"
-aurotrone() { return 1; }
+max() { return 1; }
 ${section("first_hop_timing", "run_update")}
 ${section("reset_lane", "run_negative_control")}
 reset_lane negative
@@ -238,7 +238,7 @@ reset_lane negative
       preload,
       `const fs = require("node:fs");
 const exists = fs.existsSync;
-fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgroup.procs" || exists(file);
+fs.existsSync = (file) => file === "/sys/fs/cgroup/max-gateway.service/cgroup.procs" || exists(file);
 `,
     );
     env.NODE_OPTIONS = `--require ${JSON.stringify(preload)}`;
@@ -252,8 +252,8 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
       const command = manager("command");
       expectStatus(command);
       if (containment === "native") {
-        expect(runtime.controlGroup).toBe("/aurotrone-gateway.service");
-        expect(command.stdout).toContain("/sys/fs/cgroup/aurotrone-gateway.service/cgroup.procs");
+        expect(runtime.controlGroup).toBe("/max-gateway.service");
+        expect(command.stdout).toContain("/sys/fs/cgroup/max-gateway.service/cgroup.procs");
       } else {
         expect(runtime).not.toHaveProperty("controlGroup");
         expect(output(execute())).toBe("fixture-started");
@@ -292,13 +292,13 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
     expect(await inspect({ requireLoaded: true })).toBeNull();
     expect(await inspect()).toBeNull();
     await expectRuntime(env, { status: "stopped", missingUnit: true });
-    expect(systemctl("is-enabled", "aurotrone-gateway.service").status).not.toBe(0);
+    expect(systemctl("is-enabled", "max-gateway.service").status).not.toBe(0);
     const environmentFile = join(home, "gateway.systemd.env");
     writeFileSync(environmentFile, 'FIXTURE_VALUE="from file"\n');
-    const programArguments = gatewayArgs(join(home, "package root/aurotrone.mjs"), "18817");
+    const programArguments = gatewayArgs(join(home, "package root/max.mjs"), "18817");
     const environment = {
-      AUROTRONE_STATE_DIR: join(home, "state"),
-      AUROTRONE_GATEWAY_PORT: "18817",
+      MAX_STATE_DIR: join(home, "state"),
+      MAX_GATEWAY_PORT: "18817",
       FIXTURE_VALUE: "inline",
     };
     writeUnit({
@@ -323,7 +323,7 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
     expect(stoppedRuntime).toMatchObject({
       status: "stopped",
       state: "inactive",
-      systemd: { unit: "aurotrone-gateway.service" },
+      systemd: { unit: "max-gateway.service" },
     });
     expect(stoppedRuntime.missingUnit).not.toBe(true);
     const loadedBefore = readFileSync(`${unit}.loaded-unit`, "utf8");
@@ -336,7 +336,7 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
 
     const legacyRuntime = systemctl(
       "show",
-      "aurotrone-gateway.service",
+      "max-gateway.service",
       "--property",
       "Id,ActiveState,SubState,Result,NRestarts,StartLimitBurst,MainPID,ExecMainStatus,ExecMainCode,KillMode,TasksCurrent,MemoryCurrent",
     );
@@ -360,7 +360,7 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
     const invalid = busctl(home, env, "--user", "--json=short", "call", "unsupported");
     expect(invalid.status).not.toBe(0);
     expect(invalid.stderr).not.toContain("not found");
-    expect(systemctl("show", "aurotrone-gateway.service", "--property=Unsupported").status).not.toBe(
+    expect(systemctl("show", "max-gateway.service", "--property=Unsupported").status).not.toBe(
       0,
     );
 
@@ -479,9 +479,9 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
       const registry = "http://127.0.0.1:41731";
       const { home, env, shell, systemctl, paths, inspect, writeUnit, unit } = fixture(registry);
       env.NPM_CONFIG_REGISTRY = undefined;
-      env.AUROTRONE_SKIP_CHANNELS = undefined;
-      env.AUROTRONE_SKIP_PROVIDERS = undefined;
-      env.AUROTRONE_DISABLE_BONJOUR = undefined;
+      env.MAX_SKIP_CHANNELS = undefined;
+      env.MAX_SKIP_PROVIDERS = undefined;
+      env.MAX_DISABLE_BONJOUR = undefined;
       const record = join(home, "starts.jsonl");
       const program = join(home, "gateway fixture.mjs");
       const environmentFile = join(home, "gateway.systemd.env");
@@ -491,7 +491,7 @@ fs.existsSync = (file) => file === "/sys/fs/cgroup/aurotrone-gateway.service/cgr
         program,
         `import fs from "node:fs";
 ${fixtureReceiptClientSource(receipts.endpoint)}
-fs.appendFileSync(${JSON.stringify(record)}, JSON.stringify({pid:process.pid, argv:process.argv.slice(2), cwd:process.cwd(), value:process.env.FIXTURE_VALUE, state:process.env.AUROTRONE_STATE_DIR, update:process.env.AUROTRONE_UPDATE_IN_PROGRESS, npmRegistry:process.env.NPM_CONFIG_REGISTRY, npmLowerRegistry:process.env.npm_config_registry, bunRegistry:process.env.BUN_CONFIG_REGISTRY, skipChannels:process.env.AUROTRONE_SKIP_CHANNELS, skipProviders:process.env.AUROTRONE_SKIP_PROVIDERS, disableBonjour:process.env.AUROTRONE_DISABLE_BONJOUR, runtimeDir:process.env.XDG_RUNTIME_DIR, busAddress:process.env.DBUS_SESSION_BUS_ADDRESS, invocationId:process.env.INVOCATION_ID}) + "\\n");
+fs.appendFileSync(${JSON.stringify(record)}, JSON.stringify({pid:process.pid, argv:process.argv.slice(2), cwd:process.cwd(), value:process.env.FIXTURE_VALUE, state:process.env.MAX_STATE_DIR, update:process.env.MAX_UPDATE_IN_PROGRESS, npmRegistry:process.env.NPM_CONFIG_REGISTRY, npmLowerRegistry:process.env.npm_config_registry, bunRegistry:process.env.BUN_CONFIG_REGISTRY, skipChannels:process.env.MAX_SKIP_CHANNELS, skipProviders:process.env.MAX_SKIP_PROVIDERS, disableBonjour:process.env.MAX_DISABLE_BONJOUR, runtimeDir:process.env.XDG_RUNTIME_DIR, busAddress:process.env.DBUS_SESSION_BUS_ADDRESS, invocationId:process.env.INVOCATION_ID}) + "\\n");
 process.on("SIGTERM", () => process.exit(0));
 setInterval(() => {}, 1000);
 sendReceipt(${JSON.stringify(record)}, "started");
@@ -501,7 +501,7 @@ sendReceipt(${JSON.stringify(record)}, "started");
       writeUnit({
         programArguments,
         workingDirectory: home,
-        environment: { AUROTRONE_STATE_DIR: join(home, "state"), FIXTURE_VALUE: "inline" },
+        environment: { MAX_STATE_DIR: join(home, "state"), FIXTURE_VALUE: "inline" },
         environmentFiles: [environmentFile],
       });
       const records = (): Array<{ pid: number; invocationId: string }> => {
@@ -523,7 +523,7 @@ sendReceipt(${JSON.stringify(record)}, "started");
           output(
             systemctl(
               "show",
-              "aurotrone-gateway.service",
+              "max-gateway.service",
               "--property=Id,LoadState,ActiveState,MainPID,ExecMainStartTimestampMonotonic,InvocationID,FragmentPath",
             ),
           )
@@ -534,8 +534,8 @@ sendReceipt(${JSON.stringify(record)}, "started");
             }),
         );
       try {
-        expect(systemctl("enable", "aurotrone-gateway.service").status).toBe(0);
-        expect(systemctl("is-enabled", "aurotrone-gateway.service")).toMatchObject({
+        expect(systemctl("enable", "max-gateway.service").status).toBe(0);
+        expect(systemctl("is-enabled", "max-gateway.service")).toMatchObject({
           status: 0,
           stdout: "enabled\n",
         });
@@ -555,13 +555,13 @@ status = pty.spawn(["bash", "-c", sys.argv[1], "fixture", sys.argv[2]], master_r
 code = os.waitstatus_to_exitcode(status)
 raise SystemExit(code if code >= 0 else 128 - code)
 `,
-            'set -e; systemctl --user restart aurotrone-gateway.service; read -r _ < "$1"',
+            'set -e; systemctl --user restart max-gateway.service; read -r _ < "$1"',
             terminalRelease.path,
           ],
           {
             env: {
               ...env,
-              AUROTRONE_UPDATE_IN_PROGRESS: "1",
+              MAX_UPDATE_IN_PROGRESS: "1",
               XDG_RUNTIME_DIR: undefined,
               DBUS_SESSION_BUS_ADDRESS: "unix:path=/fixture/stale-bus",
             },
@@ -609,7 +609,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
         expect(firstRuntime.pid).not.toBe(Number(readFileSync(paths.pid, "utf8").trim()));
         const firstHandoff = handoffRuntime();
         expect(firstHandoff).toMatchObject({
-          Id: "aurotrone-gateway.service",
+          Id: "max-gateway.service",
           LoadState: "loaded",
           ActiveState: "active",
           MainPID: String(records()[0]!.pid),
@@ -617,7 +617,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
           FragmentPath: unit,
         });
         expect(Number(firstHandoff.ExecMainStartTimestampMonotonic)).toBeGreaterThan(0);
-        expect.soft(systemctl("is-active", "aurotrone-gateway.service").status).toBe(0);
+        expect.soft(systemctl("is-active", "max-gateway.service").status).toBe(0);
         const inspected = await inspect();
         const inheritedEnvironment = {
           npmRegistry: registry,
@@ -645,7 +645,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
             .mockImplementation((...args) =>
               args[0] === "/proc/self/cgroup"
                 ? Promise.resolve(
-                    "0::/user.slice/user-1000.slice/user@1000.service/app.slice/aurotrone-gateway.service\n",
+                    "0::/user.slice/user-1000.slice/user@1000.service/app.slice/max-gateway.service\n",
                   )
                 : readFile(...args),
             );
@@ -653,7 +653,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
             return await readSystemdStopTimeout({
               ...env,
               INVOCATION_ID: invocationId,
-              AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
+              MAX_SYSTEMD_UNIT: "max-gateway.service",
             });
           } finally {
             membership.mockRestore();
@@ -661,7 +661,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
         };
         const expectedStopPolicy = {
           timeoutMs: 330_000,
-          source: "systemd user aurotrone-gateway.service TimeoutStopUSec",
+          source: "systemd user max-gateway.service TimeoutStopUSec",
         };
         expect(await stopPolicy(records()[0]!.invocationId)).toEqual(expectedStopPolicy);
         const previousPid = readFileSync(paths.pid, "utf8").trim();
@@ -674,10 +674,10 @@ raise SystemExit(code if code >= 0 else 128 - code)
           ]);
         expect(assertion().status).not.toBe(0);
         env.NPM_CONFIG_REGISTRY = "http://127.0.0.1:41732";
-        env.AUROTRONE_SKIP_CHANNELS = "0";
-        env.AUROTRONE_SKIP_PROVIDERS = "0";
-        env.AUROTRONE_DISABLE_BONJOUR = "0";
-        expect(systemctl("restart", "aurotrone-gateway.service").status).toBe(0);
+        env.MAX_SKIP_CHANNELS = "0";
+        env.MAX_SKIP_PROVIDERS = "0";
+        env.MAX_DISABLE_BONJOUR = "0";
+        expect(systemctl("restart", "max-gateway.service").status).toBe(0);
         await waitForStarts(2);
         expect(records()[1]).toMatchObject(inheritedEnvironment);
         const proof = assertion();
@@ -702,7 +702,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
         await expectRuntime(env, { status: "running", pid: records()[1]!.pid });
         await expectRuntime(env, { status: "running", pid: records()[1]!.pid }, true);
       } finally {
-        const stopped = systemctl("stop", "aurotrone-gateway.service");
+        const stopped = systemctl("stop", "max-gateway.service");
         expectStatus(stopped);
         for (const { pid } of records()) {
           try {
@@ -742,9 +742,9 @@ raise SystemExit(code if code >= 0 else 128 - code)
     writeJson(`${paths.daemonLog}.exit.json`, { last: { code: 78 } });
     const driftedEnv = {
       ...env,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(home, "wrong.log"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(home, "wrong.pid"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: join(home, "wrong-daemon.log"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(home, "wrong.log"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(home, "wrong.pid"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: join(home, "wrong-daemon.log"),
     };
     const expectUnknown = async (strict = false) => {
       const unknown = { status: "unknown", pid: undefined };
@@ -754,7 +754,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
         ...unknown,
         systemd: { tasksCurrent: undefined },
       });
-      expect.soft(systemctl("is-active", "aurotrone-gateway.service").status).toBe(1);
+      expect.soft(systemctl("is-active", "max-gateway.service").status).toBe(1);
       expect.soft(shell("assert_update_restart_probe_inactive").status).not.toBe(0);
     };
     const direct = spawnSync(
@@ -762,7 +762,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
       [
         "--user",
         "show",
-        "aurotrone-gateway.service",
+        "max-gateway.service",
         "--property=Id,LoadState,ActiveState,SubState,Result,NRestarts,StartLimitBurst,MainPID,ExecMainStatus,ExecMainCode,KillMode,TasksCurrent,MemoryCurrent",
       ],
       { env: driftedEnv, encoding: "utf8" },
@@ -789,7 +789,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
     expect(shell("assert_update_restart_probe_inactive").status).toBe(0);
     const starting = manager("begin-start");
     expectStatus(starting);
-    expect(systemctl("is-active", "aurotrone-gateway.service").status).toBe(1);
+    expect(systemctl("is-active", "max-gateway.service").status).toBe(1);
     expect(shell("assert_update_restart_probe_inactive").status).not.toBe(0);
     await expectRuntime(
       driftedEnv,
@@ -797,7 +797,7 @@ raise SystemExit(code if code >= 0 else 128 - code)
       true,
     );
     expect(manager("begin-start").status).not.toBe(0);
-    expect(readFileSync(paths.log, "utf8")).toContain("--user show aurotrone-gateway.service");
-    expect(existsSync(driftedEnv.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG)).toBe(false);
+    expect(readFileSync(paths.log, "utf8")).toContain("--user show max-gateway.service");
+    expect(existsSync(driftedEnv.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG)).toBe(false);
   });
 });

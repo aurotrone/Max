@@ -1,8 +1,8 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   isUpdateRehearsalReadOnlyPath,
   resolveUpdateRehearsalRoot,
@@ -18,7 +18,7 @@ import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-re
 import { loadBundledPluginPublicArtifactModuleFromCandidatesSync } from "./public-surface-loader.js";
 
 export type PluginDoctorMigrationResourceCollectionParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   workspaceDir?: string;
@@ -52,7 +52,7 @@ export async function preparePluginDoctorMigrationResources(
         params.warnings.push({
           kind: "undeclared-migration-resources",
           pluginId,
-          message: `${pluginId} migration recovery coverage is unknown: no backup inventory was declared. Update the plugin to a version with migration backup support. Until then, keep a separate backup of its configured data before relying on rollback; ask its maintainer to add backup support. See https://docs.aurotrone.ai/cli/doctor/state-migrations#plugin-migration-recovery-coverage`,
+          message: `${pluginId} migration recovery coverage is unknown: no backup inventory was declared. Update the plugin to a version with migration backup support. Until then, keep a separate backup of its configured data before relying on rollback; ask its maintainer to add backup support. See https://docs.max.ai/cli/doctor/state-migrations#plugin-migration-recovery-coverage`,
         });
       }
       continue;

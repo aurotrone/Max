@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { parse } from "yaml";
 import { runAuthFixture } from "./ci-checkout-auth.test-support.js";
@@ -69,7 +69,7 @@ it.skipIf(process.platform === "win32").each([
   async ({ mode, failures, succeeds, backoffs }) => {
     const report = await runAuthFixture(
       mode,
-      workflowScript("aurotrone-performance.yml", "qa_lab", "Prepare trusted QA harness"),
+      workflowScript("max-performance.yml", "qa_lab", "Prepare trusted QA harness"),
     );
     expect(report.exitCode === 0, report.stderr).toBe(succeeds);
     expect(report).toMatchObject({

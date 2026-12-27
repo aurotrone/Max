@@ -3,7 +3,7 @@ import { hasConfiguredUnavailableCredentialStatus } from "../../channels/account
 import type { ChannelId } from "../../channels/plugins/types.public.js";
 import { resolveCommandConfigWithSecrets } from "../../cli/command-config-resolution.js";
 import { getChannelsCommandSecretTargetIds } from "../../cli/command-secret-targets.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { requireValidConfig } from "../config-validation.js";
@@ -11,13 +11,13 @@ import { requireValidConfig } from "../config-validation.js";
 export type ChatChannel = ChannelId;
 
 export const NO_CONFIGURED_CHAT_CHANNELS_LINE =
-  "- no configured chat channels (run `aurotrone channels list --all` to see installable channels)";
+  "- no configured chat channels (run `max channels list --all` to see installable channels)";
 
 export { requireValidConfigForWrite } from "../config-validation.js";
 
 export async function requireValidChannelConfig(
   runtime: RuntimeEnv,
-): Promise<AurotroneConfig | null> {
+): Promise<MaxConfig | null> {
   const cfg = await requireValidConfig(runtime, { skipPluginValidation: true });
   if (!cfg) {
     return null;

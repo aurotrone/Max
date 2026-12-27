@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import type { Duplex } from "node:stream";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import {
   buildRealtimeVoiceAgentConsultWorkingResponse,
   buildRealtimeVoiceAgentErrorProviderResult,
@@ -25,19 +25,19 @@ import {
   type RealtimeVoiceProviderPlugin,
   type ResolvedRealtimeVoiceProvider,
   type RealtimeVoiceSessionHarness,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/realtime-voice";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { normalizeWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
+import { normalizeWebhookPath } from "max/plugin-sdk/webhook-ingress";
 import {
   rejectWebSocketUpgrade,
   WebSocket,
   WebSocketServer,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import { resolveCallTranscriptionLanguage } from "../call-brief.js";
 import { resolveVoiceCallPublicPathPrefix, type VoiceCallRealtimeConfig } from "../config.js";
 import type { CallManager } from "../manager.js";
@@ -237,7 +237,7 @@ export class RealtimeCallHandler {
     private readonly resolveCallRegistration: ResolveRealtimeCallRegistration,
     private readonly servePath: string,
     private readonly streamDisconnectLifecycle: StreamDisconnectGrace,
-    private readonly coreConfig?: AurotroneConfig,
+    private readonly coreConfig?: MaxConfig,
     private readonly holdOpeningMaxMs?: number,
   ) {}
 
@@ -743,7 +743,7 @@ export class RealtimeCallHandler {
     const { handlesAgentConsult, toolPolicy } = sessionPolicy;
     if (handlesAgentConsult) {
       console.warn(
-        "[voice-call] This realtime model uses native agent delegation; hang-up is available through the call-scoped Aurotrone agent, while other custom realtime function tools remain unavailable.",
+        "[voice-call] This realtime model uses native agent delegation; hang-up is available through the call-scoped Max agent, while other custom realtime function tools remain unavailable.",
       );
     }
     const initialGreetingInstructions = handlesAgentConsult
@@ -976,7 +976,7 @@ export class RealtimeCallHandler {
       audioFormat: REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
       interruptResponseOnInputAudio,
       instructions: handlesAgentConsult
-        ? `${sessionInstructions}\n\nUse native agent delegation for Aurotrone work. To end the current call, say out loud that you are hanging up and delegate; the Aurotrone agent acts on the transcript. Other custom realtime function tools are unavailable in this session.`
+        ? `${sessionInstructions}\n\nUse native agent delegation for Max work. To end the current call, say out loud that you are hanging up and delegate; the Max agent acts on the transcript. Other custom realtime function tools are unavailable in this session.`
         : sessionInstructions,
       tools: handlesAgentConsult ? [] : this.config.tools,
       ...(handlesAgentConsult
@@ -1671,7 +1671,7 @@ export class RealtimeCallHandler {
           started: false,
           retryable: true,
           error:
-            "Aurotrone is still consulting on a different request. This request has not started. Wait for that consult's result before you retry this request; do not poll while it is running.",
+            "Max is still consulting on a different request. This request has not started. Wait for that consult's result before you retry this request; do not poll while it is running.",
         });
       const coordinator = harness.forcedConsults;
       const forcedMatch = coordinator.recordNativeConsult(args, bridgeCallId);
@@ -1695,12 +1695,12 @@ export class RealtimeCallHandler {
           cancelled
             ? {
                 status: "cancelled",
-                message: "Aurotrone cancelled this consult before completion. Do not restart it.",
+                message: "Max cancelled this consult before completion. Do not restart it.",
               }
             : {
                 status: "already_delivered",
                 message:
-                  "Aurotrone already delivered this consult result internally. Do not repeat it.",
+                  "Max already delivered this consult result internally. Do not repeat it.",
               },
         );
       }

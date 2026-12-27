@@ -6,7 +6,7 @@ import { resolvePluginInstallDir } from "./install-paths.js";
 import { installPluginFromPath, PLUGIN_INSTALL_ERROR_CODE } from "./install.js";
 import { createSyncSuiteTempRootTracker } from "./test-helpers/fs-fixtures.js";
 
-const temps = createSyncSuiteTempRootTracker("aurotrone-plugin-install-entries");
+const temps = createSyncSuiteTempRootTracker("max-plugin-install-entries");
 const pluginId = "entry-plugin";
 const moduleSource = "export {};\n";
 const sourceEntry = "./src/index.ts";
@@ -14,13 +14,13 @@ const runtimeEntry = "./dist/index.js";
 afterAll(() => temps.cleanup());
 beforeEach(() => resetGlobalHookRunner());
 
-function packageFixture(aurotrone: Record<string, unknown>, files: Record<string, string>) {
+function packageFixture(max: Record<string, unknown>, files: Record<string, string>) {
   const root = temps.makeTempDir();
   const pluginDir = path.join(root, "plugin-src");
   const extensionsDir = path.join(root, "extensions");
   fs.mkdirSync(extensionsDir);
   for (const [file, contents] of Object.entries({
-    "package.json": JSON.stringify({ name: pluginId, version: "1.0.0", aurotrone }),
+    "package.json": JSON.stringify({ name: pluginId, version: "1.0.0", max }),
     ...files,
   })) {
     const target = path.join(pluginDir, file);
@@ -57,7 +57,7 @@ it.each<EntryCase>([
     "blank extension",
     [runtimeEntry, " "],
     [runtimeEntry],
-    ["aurotrone.extensions[1]", "non-empty string"],
+    ["max.extensions[1]", "non-empty string"],
   ],
   [
     "missing compiled output",
@@ -89,7 +89,7 @@ it.each<EntryCase>([
     "blank runtime",
     [sourceEntry],
     [sourceEntry, runtimeEntry],
-    ["aurotrone.runtimeExtensions[0]", "non-empty string"],
+    ["max.runtimeExtensions[0]", "non-empty string"],
     { runtimeExtensions: [" "] },
   ],
   [
@@ -110,7 +110,7 @@ it.each<EntryCase>([
       expect(result.targetDir).toBe(resolvePluginInstallDir(pluginId, fixture.extensionsDir));
     }
   } else {
-    expect(result.code).toBe(PLUGIN_INSTALL_ERROR_CODE.INVALID_AUROTRONE_EXTENSIONS);
+    expect(result.code).toBe(PLUGIN_INSTALL_ERROR_CODE.INVALID_MAX_EXTENSIONS);
     expect(fs.existsSync(resolvePluginInstallDir(pluginId, fixture.extensionsDir))).toBe(false);
     expect(result.error).not.toContain("disable/uninstall");
     for (const error of errors) {

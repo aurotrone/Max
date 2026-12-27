@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllEnvs());
 it("reports actual root exit synchronously while output remains open", async ({
   onTestFinished,
 }) => {
-  vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+  vi.stubEnv("MAX_SERVICE_MARKER", "");
   const stub = createStubChild();
   spawnMock.mockResolvedValue(stub.child);
   const adapter = await start({ argv: ["synthetic-child"], stdinMode: "pipe-open" });

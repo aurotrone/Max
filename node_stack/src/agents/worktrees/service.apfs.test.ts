@@ -42,9 +42,9 @@ describe.skipIf(process.platform !== "darwin")("managed worktrees on native APFS
   let root: string, repo: string, env: NodeJS.ProcessEnv, service: ManagedWorktreeService;
   beforeEach(async () => {
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
-    root = tempDirs.make("aurotrone-service-apfs-");
+    root = tempDirs.make("max-service-apfs-");
     repo = await initializeRepository(root);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     service = new ManagedWorktreeService({ env, getConfig: () => ({}) });
   });
   const create = (name: string) => service.create({ repoRoot: repo, name, baseRef: "HEAD" });
@@ -170,10 +170,10 @@ describe.skipIf(process.platform !== "darwin")("managed worktrees on native APFS
     await git(repo, "add", ".");
     await git(repo, "commit", "-m", "source fixture");
     const originalHead = await git(repo, "rev-parse", "HEAD");
-    await fs.mkdir(path.join(repo, ".aurotrone"));
+    await fs.mkdir(path.join(repo, ".max"));
     await fs.writeFile(
-      path.join(repo, ".aurotrone", "worktree-setup.sh"),
-      '#!/bin/sh\nprintf "%s" "$AUROTRONE_WORKTREE_PATH" > setup.txt\n',
+      path.join(repo, ".max", "worktree-setup.sh"),
+      '#!/bin/sh\nprintf "%s" "$MAX_WORKTREE_PATH" > setup.txt\n',
       { mode: 0o755 },
     );
     await fs.writeFile(path.join(repo, ".env.local"), "first");

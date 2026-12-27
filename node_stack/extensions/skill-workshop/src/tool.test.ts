@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { listWorkshopChanges } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { listWorkshopChanges } from "max/plugin-sdk/skill-workshop-host-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as library from "./library.js";
 import { setWorkshopRuntime } from "./runtime.js";
@@ -13,19 +13,19 @@ import { createSkillWorkshopTool, type SkillWorkshopToolOptions } from "./tool.j
 const { run, scoped } = useWorkshopPluginScope();
 const { listWorkshopArchive } = scoped(library);
 const { resolveWorkshopDraftsDir } = scoped(skillsRoot);
-let runtimeConfig: AurotroneConfig = {};
+let runtimeConfig: MaxConfig = {};
 const recordUsed = vi.fn<PluginRuntime["skills"]["recordUsed"]>(() => true);
-const setRuntimeConfigSnapshot = (config: AurotroneConfig) => {
+const setRuntimeConfigSnapshot = (config: MaxConfig) => {
   runtimeConfig = config;
 };
-const workshopPluginConfig = (settings: Record<string, unknown>): AurotroneConfig => ({
+const workshopPluginConfig = (settings: Record<string, unknown>): MaxConfig => ({
   plugins: { entries: { "skill-workshop": { config: settings } } },
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
   setRuntimeConfigSnapshot({});
   recordUsed.mockClear();
   run(() =>

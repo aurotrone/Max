@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeUpdateFixtureDatabases,
   resetUpdateFixtureModules,
@@ -10,9 +10,9 @@ import { idleActiveWorkInspectors } from "./update-startup-suite.test-support.js
 
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+let { createMaxTestState } = await import("../test-utils/max-test-state.js");
 let { writeConfigMachineState } = await import("../state/config-machine-state-write.js");
-let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
+let { resolveMaxPackageRoot } = await import("./max-root.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js");
 let ledger = await import("./update-run-ledger.js");
@@ -23,9 +23,9 @@ let { getUpdateAvailable, getUpdateSchedule } = await import("./update-status-st
 async function importUpdateFixtureModules() {
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
+  ({ createMaxTestState } = await import("../test-utils/max-test-state.js"));
   ({ writeConfigMachineState } = await import("../state/config-machine-state-write.js"));
-  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
+  ({ resolveMaxPackageRoot } = await import("./max-root.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
   ledger = await import("./update-run-ledger.js");
@@ -40,9 +40,9 @@ const { checkTelemetryUpdateMock, detectRespawnSupervisorMock, versionMock } = a
 
 const HOUR_MS = 60 * 60_000;
 const realDateNow = Date.now.bind(Date);
-const stable: AurotroneConfig = { update: { channel: "stable", auto: { enabled: true } } };
+const stable: MaxConfig = { update: { channel: "stable", auto: { enabled: true } } };
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle>;
@@ -51,13 +51,13 @@ let runAuto: ReturnType<typeof vi.fn<typeof autoRun.runAutoUpdateCommand>>;
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
     prefix: "update-owed-retry-",
     env: {
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_NO_AUTO_UPDATE: undefined,
-      AUROTRONE_SUPERVISOR_MODE: undefined,
+      MAX_PROFILE: undefined,
+      MAX_NO_AUTO_UPDATE: undefined,
+      MAX_SUPERVISOR_MODE: undefined,
       NODE_ENV: "production",
       VITEST: undefined,
     },
@@ -68,9 +68,9 @@ beforeEach(async () => {
   vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
   scheduler = createTestGatewayScheduler(clock.clock);
   lifecycle = createGatewayUpdateLifecycle(scheduler);
-  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
+  vi.mocked(resolveMaxPackageRoot).mockResolvedValue("/opt/max");
   vi.mocked(checkUpdateStatus).mockResolvedValue({
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     installKind: "package",
     packageManager: "npm",
   });
@@ -96,7 +96,7 @@ function registry(tag: string, version: string) {
   checkTelemetryUpdateMock.mockResolvedValue({ version });
 }
 
-function check(cfg: AurotroneConfig = stable) {
+function check(cfg: MaxConfig = stable) {
   return runGatewayUpdateCheck({
     getConfig: () => cfg,
     log: { info: vi.fn() },
@@ -106,7 +106,7 @@ function check(cfg: AurotroneConfig = stable) {
   });
 }
 
-async function hourlyCheck(cfg: AurotroneConfig = stable) {
+async function hourlyCheck(cfg: MaxConfig = stable) {
   await check(cfg);
   await clock.advanceBy(60_000);
 }
@@ -138,11 +138,11 @@ function owedUpdate(
 
 const owed = () => ledger.readOwedUpdateSteps().map(({ id, runId }) => ({ id, runId }));
 
-const daily: AurotroneConfig = {
+const daily: MaxConfig = {
   update: { channel: "stable", auto: { enabled: true, schedule: "0 3 * * *" } },
 };
 
-function nextWindow(cfg: AurotroneConfig, atMs: number): number {
+function nextWindow(cfg: MaxConfig, atMs: number): number {
   return computeNextRunAtMs({ kind: "cron", expr: cfg.update!.auto!.schedule! }, atMs - 1)!;
 }
 
@@ -325,7 +325,7 @@ describe("automatic retry of owed plugin steps", () => {
   });
 
   it("waits an hour after the installing automatic update on a five-minute cron schedule", async () => {
-    const cron: AurotroneConfig = {
+    const cron: MaxConfig = {
       update: { channel: "stable", auto: { enabled: true, schedule: "*/5 * * * *" } },
     };
     owedUpdate();
@@ -412,7 +412,7 @@ describe("automatic retry of owed plugin steps", () => {
       name: "checkOnStart false",
       cfg: { update: { channel: "stable", checkOnStart: false, auto: { enabled: true } } },
     },
-    { name: "AUROTRONE_NO_AUTO_UPDATE", env: true },
+    { name: "MAX_NO_AUTO_UPDATE", env: true },
     { name: "no service supervisor", supervisor: null },
     { name: "an external supervisor", external: true },
     { name: "dev channel", cfg: { update: { channel: "dev", auto: { enabled: true } } } },
@@ -425,7 +425,7 @@ describe("automatic retry of owed plugin steps", () => {
     { name: "the registry naming an older version", latest: "1.9.0" },
   ] satisfies Array<{
     name: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     env?: boolean;
     external?: boolean;
     supervisor?: null;
@@ -435,10 +435,10 @@ describe("automatic retry of owed plugin steps", () => {
   }>)("never announces with $name", async (cell) => {
     const owner = owedUpdate({ installed: cell.installed, step: cell.step });
     if (cell.env) {
-      process.env.AUROTRONE_NO_AUTO_UPDATE = "1";
+      process.env.MAX_NO_AUTO_UPDATE = "1";
     }
     if (cell.external) {
-      process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+      process.env.MAX_SUPERVISOR_MODE = "external";
     }
     if (cell.supervisor === null) {
       detectRespawnSupervisorMock.mockReturnValue(null);

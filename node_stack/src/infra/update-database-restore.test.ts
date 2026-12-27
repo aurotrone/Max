@@ -4,7 +4,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
@@ -13,16 +13,16 @@ import { recordBackupRunOutcome } from "../state/backup-run-records.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import {
   openClientCredentialCustody,
@@ -50,19 +50,19 @@ import { readPluginCohortRecoveryPairRows } from "./update-run-recovery-store.js
 import { finishUpdateRun } from "./update-run-write.js";
 
 async function createRestoreFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   linked = false,
   captureClientAbsent = false,
   retainHistory = true,
 ) {
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+  expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
   expect(process.env.HOME).toBe(state.home);
-  const shared = openAurotroneStateDatabase({ env: state.env });
+  const shared = openMaxStateDatabase({ env: state.env });
   let agentDirectory = state.agentDir();
   const canonicalAgent = linked
-    ? openAurotroneAgentDatabase({
+    ? openMaxAgentDatabase({
         agentId: "main",
-        path: path.join(agentDirectory, "aurotrone-agent.sqlite"),
+        path: path.join(agentDirectory, "max-agent.sqlite"),
         env: state.env,
       })
     : undefined;
@@ -72,9 +72,9 @@ async function createRestoreFixture(
     await fs.symlink(agentDirectory, alias, "junction");
     agentDirectory = alias;
   }
-  const agent = openAurotroneAgentDatabase({
+  const agent = openMaxAgentDatabase({
     agentId: "main",
-    path: path.join(agentDirectory, "aurotrone-agent.sqlite"),
+    path: path.join(agentDirectory, "max-agent.sqlite"),
     env: state.env,
   });
   const removedRun = createUpdateRun({ trigger: "cli" }, { env: state.env });
@@ -127,8 +127,8 @@ async function createRestoreFixture(
     restore: (assertCurrent: () => void = () => undefined) =>
       restoreUpdateDatabaseBackup({ backup, runId: run.runId, env: state.env, assertCurrent }),
     close: async () => {
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync(state.stateDir);
+      await closeMaxStateDatabaseAsync();
     },
   };
 }
@@ -140,7 +140,7 @@ function withFixture(
   linked = false,
   retainHistory = true,
 ) {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { layout: "split", prefix: "update-database-restore-", scenario: "minimal" },
     async (state) => run(await createRestoreFixture(state, linked, false, retainHistory)),
   );
@@ -186,7 +186,7 @@ it.each([true, false])(
           assertCurrent() {},
           pluginCohortRecovery: binding,
         });
-        const restored = openAurotroneStateDatabase(options);
+        const restored = openMaxStateDatabase(options);
         expect(readPluginCohortRecoveryPairRows(restored.db, binding)).toEqual(retainedRows);
         expect(
           readConfigMachineState("fixture.unrelated-candidate-state", options),
@@ -212,7 +212,7 @@ it("refuses restoration when its named live cohort pair is missing", async () =>
         },
       }),
     ).rejects.toThrow("Database rollback lost its live plugin cohort recovery pair.");
-    const current = openAurotroneStateDatabase({ env: fixture.state.env });
+    const current = openMaxStateDatabase({ env: fixture.state.env });
     expect(current.db.prepare("SELECT value FROM restore_witness").get()).toEqual({
       value: "candidate",
     });
@@ -239,7 +239,7 @@ it("restores databases back to the filesystem's WAL journal policy", async () =>
 });
 
 it("completes credential rebinding when journal reconciliation fails", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "split", prefix: "update-journal-reconcile-", scenario: "minimal" },
     async (state) => {
       runClientCredentialOperation(state.env, {
@@ -284,7 +284,7 @@ it("completes credential rebinding when journal reconciliation fails", async () 
 });
 
 it("captures and restores exact local daemon intent with its independent schema", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "split", prefix: "update-daemon-restore-", scenario: "minimal" },
     async (state) => {
       const raw = '{ "version": 999, "broken": ';
@@ -323,7 +323,7 @@ it("captures and restores exact local daemon intent with its independent schema"
 it.each(["present", "absent"] as const)(
   "restores the %s local credential store after a failed candidate",
   async (initial) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "split", prefix: "update-client-restore-", scenario: "minimal" },
       async (state) => {
         const pathname = state.statePath("client", "credentials.sqlite");
@@ -387,7 +387,7 @@ it.each(["present", "absent"] as const)(
 );
 
 async function unchangedFiles(fixture: RestoreFixture) {
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(fixture.state.stateDir);
+  expect(process.env.MAX_STATE_DIR).toBe(fixture.state.stateDir);
   const before = await Promise.all(
     fixture.backup.databases.flatMap(({ path: pathname }) =>
       ["", "-wal", "-shm", "-journal"].map(async (suffix) => {
@@ -499,7 +499,7 @@ it("restores aliased databases through timestamp drift without rewinding update 
     for (const { snapshotPath, bytes } of originalSnapshots) {
       expect(await fs.readFile(snapshotPath)).toEqual(bytes);
     }
-    const restoredShared = openAurotroneStateDatabase({ env: fixture.state.env });
+    const restoredShared = openMaxStateDatabase({ env: fixture.state.env });
     expect(
       restoredShared.db.prepare("SELECT rowid,* FROM update_runs ORDER BY run_id").all(),
     ).toEqual(currentHistory);
@@ -510,7 +510,7 @@ it("restores aliased databases through timestamp drift without rewinding update 
         expect.objectContaining({ status: "failed", detail: lateDetail }),
       ]),
     });
-    const restoredAgent = openAurotroneAgentDatabase({
+    const restoredAgent = openMaxAgentDatabase({
       agentId: "main",
       path: fixture.agent.path,
       env: fixture.state.env,
@@ -952,7 +952,7 @@ it("refuses replacement while a foreign process owns state maintenance", async (
 });
 
 it("refuses restoration when Workboard changed after capture", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "split", prefix: "update-database-restore-workboard-", scenario: "minimal" },
     async (state) => {
       const workboard = path.join(state.stateDir, "plugins", "workboard", "workboard.sqlite");

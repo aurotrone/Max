@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { getCompileCacheDir } from "node:module";
 import path from "node:path";
 import { SHARE_ENV, type WorkerOptions } from "node:worker_threads";
-import { enableAurotroneCompileCache } from "../../node-compile-cache.mjs";
+import { enableMaxCompileCache } from "../../node-compile-cache.mjs";
 import { closeDefaultRetainedNativeWorkerSource } from "./worker-native-lifecycle.js";
 import { createOwnedWorkerTaskPool } from "./worker-task-pool.js";
 
@@ -13,11 +13,11 @@ type CacheState = {
   explicit: string | null;
 };
 
-const mode = process.env.AUROTRONE_CACHE_FIXTURE_MODE;
+const mode = process.env.MAX_CACHE_FIXTURE_MODE;
 const home = process.env.HOME;
 assert.ok(home);
 if (mode === "foreign") {
-  enableAurotroneCompileCache({ directory: path.join(home, "other-owner") });
+  enableMaxCompileCache({ directory: path.join(home, "other-owner") });
 }
 const before = { ...process.env };
 const parentDirectory = getCompileCacheDir();
@@ -66,7 +66,7 @@ try {
         "handoff must be a base, not a leaf",
       );
       assert.equal(path.basename(path.dirname(result.cache)), "2026.9.6");
-      assert.equal(path.basename(path.dirname(path.dirname(result.cache))), "aurotrone");
+      assert.equal(path.basename(path.dirname(path.dirname(result.cache))), "max");
     } else {
       assert.equal(result.directory, null);
       assert.equal(result.cache, mode === "cache-empty" ? "" : null);
@@ -77,7 +77,7 @@ try {
 
   if (mode === "owned") {
     for (const retained of [false, true]) {
-      const explicit = { ...process.env, AUROTRONE_CACHE_FIXTURE_EXPLICIT: "caller" };
+      const explicit = { ...process.env, MAX_CACHE_FIXTURE_EXPLICIT: "caller" };
       const original = { ...explicit };
       const result = await run(
         retained,
@@ -90,8 +90,8 @@ try {
       const shared = await run(retained, { env: SHARE_ENV }, undefined, { sharedValue: "shared" });
       assert.equal(shared.directory, null, "literal SHARE_ENV must not be replaced");
       assert.equal(shared.cache, null);
-      assert.equal(process.env.AUROTRONE_CACHE_FIXTURE_SHARED, "shared");
-      delete process.env.AUROTRONE_CACHE_FIXTURE_SHARED;
+      assert.equal(process.env.MAX_CACHE_FIXTURE_SHARED, "shared");
+      delete process.env.MAX_CACHE_FIXTURE_SHARED;
     }
   }
   assert.deepEqual({ ...process.env }, before, "worker creation must not mutate parent env");

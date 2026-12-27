@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeNullableString as nonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export const LINE_WEBHOOK_SPOOL_VERSION = 1;
 

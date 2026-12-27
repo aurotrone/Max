@@ -1,8 +1,8 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { clampThinkingLevel } from "@aurotrone/ai/internal/runtime";
-import { serializeModelRequestBody } from "@aurotrone/ai/internal/shared";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { clampThinkingLevel } from "@max/ai/internal/runtime";
+import { serializeModelRequestBody } from "@max/ai/internal/shared";
 import { assert, describe, expect, it } from "vitest";
 import { applyCommonResponsesParams } from "../../../packages/ai/src/providers/openai-responses-shared.js";
 import { createOpenAICompletionsTransportStreamFn } from "../../../packages/ai/src/transports/openai-completions-transport.js";
@@ -14,7 +14,7 @@ import {
 import { materializeRuntimeConfig } from "../../config/materialize.js";
 import { cloneConfigWithResolutionFacts } from "../../config/resolution-facts.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ModelCompatConfig } from "../../config/zod-schema.model-compat.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { extractModelCompat } from "../../plugins/provider-model-compat.js";
@@ -57,11 +57,11 @@ function providerConfig(
   route: Pick<ModelProviderConfig, "api" | "baseUrl">,
   models: ModelDefinitionConfig[],
   providerId = provider,
-): AurotroneConfig {
+): MaxConfig {
   return { models: { providers: { [providerId]: { ...route, models } } } };
 }
 
-function configVariants(source: AurotroneConfig, fixture: ReturnType<typeof createCatalogFixture>) {
+function configVariants(source: MaxConfig, fixture: ReturnType<typeof createCatalogFixture>) {
   return [
     source,
     materializeRuntimeConfig(source, {
@@ -102,7 +102,7 @@ function createCatalogFixture(
 }
 
 function createResolutionOptions(
-  config: AurotroneConfig,
+  config: MaxConfig,
   { route, catalogModel, metadataSnapshot }: ReturnType<typeof createCatalogFixture>,
   providerId = provider,
 ) {
@@ -144,7 +144,7 @@ describe("model route compatibility", () => {
           shouldPreferProviderRuntimeResolvedModel: () => true,
           prepareProviderDynamicModel: async () => ({
             ...fixture.catalogModel,
-            [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
+            [Symbol.for("max.internal.endpoint-input.v1")]: {
               ...catalogRoute,
               modalities: audio ? ["text", "audio"] : ["text"],
             },
@@ -246,7 +246,7 @@ describe("model route compatibility", () => {
     const preparedModelProfile = prepareCandidateModelProfile({
       ...identity,
       config,
-      runtime: "aurotrone",
+      runtime: "max",
       wireModelId: id,
       selectedModel: admitted,
     });
@@ -279,7 +279,7 @@ describe("model route compatibility", () => {
         config,
         model: resolved.model,
         preparedModelProfile,
-        harnessRuntime: "aurotrone",
+        harnessRuntime: "max",
         providerRuntimeHandle: { ...identity, prepared: true },
       });
       expect(plan.modelProfile?.resolved.context.modelSizeClass).toBe(size);
@@ -341,7 +341,7 @@ describe("model route compatibility", () => {
       const preparedModelProfile = prepareCandidateModelProfile({
         ...identity,
         config,
-        runtime: "aurotrone",
+        runtime: "max",
         wireModelId: id,
         selectedModel: row,
       });
@@ -350,7 +350,7 @@ describe("model route compatibility", () => {
         config,
         model: resolved.model,
         preparedModelProfile,
-        harnessRuntime: "aurotrone",
+        harnessRuntime: "max",
         providerRuntimeHandle: { ...identity, prepared: true },
       });
       expect(resolved.model.parameterCount).toBe(variant === "same" ? 500_000_000 : undefined);
@@ -984,7 +984,7 @@ describe("model route compatibility", () => {
     let previous: ReturnType<typeof prepareCandidateModelProfile> | undefined;
     for (const baseUrl of [undefined, endpoint, undefined]) {
       const aliasConfig = baseUrl ? { baseUrl, models: [] } : undefined;
-      const cfg: AurotroneConfig = aliasConfig
+      const cfg: MaxConfig = aliasConfig
         ? { models: { providers: { [alias]: aliasConfig } } }
         : {};
       const manifestAlias = resolveManifestModelCatalogProviderAliasMetadata({
@@ -1019,14 +1019,14 @@ describe("model route compatibility", () => {
         wireModelId: row.id,
         selectedModel: row,
         modelParams: row.params,
-        runtime: "aurotrone",
+        runtime: "max",
         policy: resolveProviderModelProfilePolicy({ provider: providerId }),
         previous,
       });
       expect(selected).not.toBe(previous);
       previous = selected;
       const { profileId, common } = selected.modelProfile.resolved;
-      expect(profileId).toBe(baseUrl ? "aurotrone/gpt-5" : "aurotrone/openai-gpt-5");
+      expect(profileId).toBe(baseUrl ? "max/gpt-5" : "max/openai-gpt-5");
       const defaults = common?.behavior?.chat?.defaults;
       expect([defaults?.tools?.parallelCalls, defaults?.generation?.verbosity]).toStrictEqual(
         baseUrl ? [undefined, undefined] : [true, "low"],
@@ -1075,7 +1075,7 @@ describe("model route compatibility", () => {
       const selected = resolveThinkingSelectionForModel({
         provider: providerId,
         model: id,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [toThinkingCatalogEntry(model)],
         level: "high",
       });

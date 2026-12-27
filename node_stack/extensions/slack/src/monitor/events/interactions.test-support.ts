@@ -1,5 +1,5 @@
 import type { SlackShortcutMiddlewareArgs } from "@slack/bolt";
-import type { resolvePluginConversationBindingApproval } from "aurotrone/plugin-sdk/conversation-runtime";
+import type { resolvePluginConversationBindingApproval } from "max/plugin-sdk/conversation-runtime";
 import { vi } from "vitest";
 import { encodeSlackApprovalAction, type SlackApprovalAction } from "../../approval-actions.js";
 import { installSlackTestRuntime } from "../../test-runtime.test-support.js";
@@ -20,7 +20,7 @@ export function approvalButtonBlocks(
   decision: SlackApprovalAction["decision"],
 ) {
   return buttonBlocks("exec_actions", {
-    action_id: "aurotrone:approval_button:1:1",
+    action_id: "max:approval_button:1:1",
     value: encodeSlackApprovalAction({ type: "approval", approvalId, approvalKind, decision }),
   });
 }

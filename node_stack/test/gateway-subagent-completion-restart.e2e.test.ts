@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readTranscriptExportSnapshotReadOnlySync } from "../src/config/sessions/session-accessor.sqlite-export-read.js";
 import type { GatewayClient } from "../src/gateway/client.js";
@@ -13,7 +13,7 @@ import {
 } from "../src/gateway/server.subagent-stop-settlement.product.test-support.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { openNodeSqliteDatabase } from "../src/infra/node-sqlite.js";
-import { closeAurotroneStateDatabaseAsync } from "../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../src/state/max-state-db.js";
 import { setUserProfileRole } from "../src/state/user-profile-writes.worker.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { restartResumeConfig } from "./gateway-restart-resume.test-support.js";
@@ -29,12 +29,12 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const MISSING_REQUESTER_NOTICE =
-  "Aurotrone did not resume this run after the Gateway restarted. " +
+  "Max did not resume this run after the Gateway restarted. " +
   "The original requester's sign-in was not saved, so its permissions cannot be checked. " +
   "Send a new message to start the task with your current permissions.";
 
@@ -163,7 +163,7 @@ it
                 (item) =>
                   isRecord(item) &&
                   item.role === "user" &&
-                  !JSON.stringify(item).includes("Aurotrone runtime context:"),
+                  !JSON.stringify(item).includes("Max runtime context:"),
               );
               if (
                 unconsumedAnnounce &&
@@ -339,7 +339,7 @@ it
     const requester = "requester@completion.restart.example.test";
     const observer = "observer@completion.restart.example.test";
     const scopes = ["operator.read", "operator.write"];
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-completion-restart",
       signal,
       config: {
@@ -384,8 +384,8 @@ it
         ...restartEnv,
         VITEST: undefined,
         NODE_ENV: undefined,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_GATEWAY_RESTART_TRACE: "1",
+        MAX_NO_RESPAWN: "1",
+        MAX_GATEWAY_RESTART_TRACE: "1",
       },
     });
     if (holdCompletionPreparation) {
@@ -420,7 +420,7 @@ it
         },
       });
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", instance.stateDir);
+    vi.stubEnv("MAX_STATE_DIR", instance.stateDir);
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
@@ -437,7 +437,7 @@ it
       return { request: client.call, stopAndWait: client.close };
     };
     const readRun = (runId: string) => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       try {
@@ -454,7 +454,7 @@ it
     };
     const readChildRun = () => {
       assert(childKey);
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       try {
@@ -479,7 +479,7 @@ it
         agentId: "main",
         sessionKey: rootKey,
         sessionId: session.sessionId,
-        storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+        storePath: path.join(agentDir, "max-agent.sqlite"),
       })?.events;
     };
     const isCapturedStatus = (event: unknown) =>
@@ -533,7 +533,7 @@ it
             ? event.message
             : undefined;
         const provenance = asRecord(message?.provenance);
-        const completions = asRecord(message?.["__aurotrone"]).subagentCompletions;
+        const completions = asRecord(message?.["__max"]).subagentCompletions;
         return (
           message &&
           provenance.kind === "inter_session" &&
@@ -716,11 +716,11 @@ it
               if (!waiting) {
                 expect(readCapturedInputs()).toMatchObject([
                   privateContinuation
-                    ? { type: "custom_message", customType: "aurotrone.runtime-context" }
+                    ? { type: "custom_message", customType: "max.runtime-context" }
                     : {
                         type: "message",
                         message: {
-                          __aurotrone: {
+                          __max: {
                             subagentCompletions: expect.arrayContaining([
                               expect.objectContaining({
                                 runId: capturedRunId,
@@ -774,7 +774,7 @@ it
         client = undefined;
         if (requesterProfile) {
           setUserProfileRole(requesterProfile, "reader", { env: instance.env });
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
         if (refusesInterruptedAnnounce) {
           refusedRequesterRunId = crashedRequesterRunId;
@@ -827,7 +827,7 @@ it
         }
         if (rewriteRequesterMarkers) {
           const db = openNodeSqliteDatabase(
-            path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
+            path.join(instance.state.agentDir("main"), "max-agent.sqlite"),
           );
           try {
             db.prepare(
@@ -900,7 +900,7 @@ it
                       ? "Your role on this Gateway does not allow it."
                       : MISSING_REQUESTER_NOTICE,
                   ),
-                  aurotroneRunError: {
+                  maxRunError: {
                     runId: refusesInterruptedAnnounce
                       ? `restart-resume:${refusedRequesterRunId}`
                       : expect.stringMatching(/^restart-resume:/),

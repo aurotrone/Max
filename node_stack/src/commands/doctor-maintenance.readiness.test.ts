@@ -101,8 +101,8 @@ it.each([
       "Gateway started after Doctor maintenance, but readiness was not verified",
     );
     expect(warning).toContain(phase);
-    expect(warning).toContain("aurotrone gateway status --deep");
-    expect(warning).toContain("aurotrone gateway diagnostics export");
+    expect(warning).toContain("max gateway status --deep");
+    expect(warning).toContain("max gateway diagnostics export");
     expect(maintenance!.failureFacts).toEqual([]);
     expect(boundary.log).toHaveBeenCalledWith(warning);
     expect(runtime.error).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ it.each([
     );
     expect(maintenance!.warnings).toEqual([
       expect.stringMatching(
-        /repair children have exited.*aurotrone doctor --fix.*After repair succeeds.*aurotrone gateway status --deep.*aurotrone gateway start/s,
+        /repair children have exited.*max doctor --fix.*After repair succeeds.*max gateway status --deep.*max gateway start/s,
       ),
     ]);
   }

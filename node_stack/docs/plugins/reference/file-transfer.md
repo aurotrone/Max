@@ -7,22 +7,22 @@ title: "File Transfer plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Fetch, list, and write files on paired nodes via dedicated node commands. Bypasses bash stdout truncation by using base64 over node.invoke for binaries up to 16 MB.
 
 ## Distribution
 
-- Package: `@aurotrone/file-transfer`
-- Install route: included in Aurotrone
+- Package: `@max/file-transfer`
+- Install route: included in Max
 
 ## Surface
 
-- CLI commands: `aurotrone file-transfer`
+- CLI commands: `max file-transfer`
 - Contracts: `tools`
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## Directory archives
 
@@ -38,7 +38,7 @@ you review them. Deny rules, size limits, and symlink settings continue to
 apply. Run this command on the Gateway host in an interactive terminal:
 
 ```bash
-aurotrone file-transfer approvals migrate
+max file-transfer approvals migrate
 ```
 
 See [File transfers](/cli/file-transfer) for the full flag surface and the
@@ -58,9 +58,9 @@ runs never guess; they list unresolved items and direct you back to the same
 interactive command.
 
 The migration writes the new format once after confirmation and reports whether
-the adjacent config backup was verified. Older Aurotrone versions cannot read
+the adjacent config backup was verified. Older Max versions cannot read
 the migrated format. To downgrade, restore that reported `.bak` file before
 starting the older version; doing so also restores the older permission
 semantics.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

@@ -1,5 +1,5 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { stripInboundMetadata } from "../../../../src/auto-reply/reply/strip-inbound-meta.js";
 import { resolveToolUseId } from "../../../../src/chat/tool-content.js";
 import type { ChatItem, ChatQueueItem } from "../../lib/chat/chat-types.ts";
@@ -82,15 +82,15 @@ export function extractChatMessagePreview(toolMessage: unknown): ChatMessagePrev
 }
 
 function readChatMessagePreview(toolMessage: Record<string, unknown>) {
-  if (asRecord(toolMessage["__aurotrone"])?.catalogSource === true) {
+  if (asRecord(toolMessage["__max"])?.catalogSource === true) {
     return null;
   }
   if (!safeNormalizeMessage(toolMessage)) {
     return null;
   }
   const input =
-    toolMessage["__aurotroneToolStreamLive"] === true
-      ? asRecord(toolMessage["__aurotroneWidgetInputPreview"])
+    toolMessage["__maxToolStreamLive"] === true
+      ? asRecord(toolMessage["__maxWidgetInputPreview"])
       : null;
   if (typeof input?.identity === "string") {
     const preview = readCanvasContentPreview({
@@ -120,8 +120,8 @@ function readChatMessagePreview(toolMessage: Record<string, unknown>) {
         runId: card.runId,
         parentToolCallId: card.parentToolCallId,
         preview:
-          toolMessage["__aurotroneToolStreamLive"] === true &&
-          toolMessage["__aurotroneWidgetInputCompleted"] === true &&
+          toolMessage["__maxToolStreamLive"] === true &&
+          toolMessage["__maxWidgetInputCompleted"] === true &&
           card.preview.render === "url" &&
           card.runId &&
           card.callId
@@ -304,7 +304,7 @@ export function readPendingSendStatus(message: unknown): {
     | "submitting"
     | "sending";
 } | null {
-  const metadata = asRecord(asRecord(message)?.["__aurotrone"]);
+  const metadata = asRecord(asRecord(message)?.["__max"]);
   const state = metadata?.state;
   const id = metadata?.id ?? metadata?.idempotencyKey;
   if (

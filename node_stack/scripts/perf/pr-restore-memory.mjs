@@ -52,7 +52,7 @@ function resources(text) {
   return { peakRssBytes, cpuSeconds };
 }
 const realGit =
-  process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || run("sh", ["-c", "command -v git"]);
+  process.env.MAX_PR_GIT || process.env.GIT_EXEC || run("sh", ["-c", "command -v git"]);
 const gitWrapper = path.join(output, "measure-git.sh");
 if (values["git-metrics"]) {
   fs.writeFileSync(
@@ -103,7 +103,7 @@ for (let pair = 0; pair < pairs; pair++) {
             GIT_TRACE2_EVENT: trace,
             ...(values["git-metrics"]
               ? {
-                  AUROTRONE_PR_GIT: gitWrapper,
+                  MAX_PR_GIT: gitWrapper,
                   PR_RESTORE_GIT_METRICS: gitMetrics,
                   PR_RESTORE_REAL_GIT: realGit,
                 }

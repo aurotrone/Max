@@ -1,8 +1,8 @@
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/reply-payload";
 import { logVerbose } from "../../globals.js";
 import { runAbortableTimeout } from "../../node-host/with-timeout.js";
 import {

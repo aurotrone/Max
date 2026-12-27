@@ -22,7 +22,7 @@ type CompactionInvocation<Persist = CompactionAppendPersistence> = {
 };
 
 const invocation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionCompactionPersistence"),
+  Symbol.for("max.sessionCompactionPersistence"),
   () => new AsyncLocalStorage<CompactionInvocation>(),
 );
 
@@ -50,7 +50,7 @@ export function getSessionCompactionPersistence(
 }
 
 const asyncInvocation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionCompactionPersistenceAsync"),
+  Symbol.for("max.sessionCompactionPersistenceAsync"),
   () => new AsyncLocalStorage<CompactionInvocation<CompactionAppendPersistenceAsync>>(),
 );
 
@@ -84,7 +84,7 @@ export function createSessionCompactionEntry(
   tokensBefore: number,
   details?: unknown,
   fromHook?: boolean,
-  metadata?: CompactionEntry["__aurotrone"],
+  metadata?: CompactionEntry["__max"],
   tokensAfter?: number,
   id = generateSessionEntryId(),
 ): CompactionEntry {
@@ -99,6 +99,6 @@ export function createSessionCompactionEntry(
     details,
     fromHook,
     ...(tokensAfter !== undefined ? { tokensAfter } : {}),
-    ...(metadata?.runId || metadata?.itemId ? { __aurotrone: metadata } : {}),
+    ...(metadata?.runId || metadata?.itemId ? { __max: metadata } : {}),
   };
 }

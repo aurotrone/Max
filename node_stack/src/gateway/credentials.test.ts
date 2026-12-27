@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveConfigForRead } from "../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "./credentials-secret-inputs.js";
@@ -9,14 +9,14 @@ import {
 } from "./credentials.js";
 
 type ResolveFromConfigInput = Parameters<typeof resolveGatewayCredentialsFromConfig>[0];
-type GatewayConfig = NonNullable<AurotroneConfig["gateway"]>;
+type GatewayConfig = NonNullable<MaxConfig["gateway"]>;
 type ResolveFromConfigOverrides = Partial<Omit<ResolveFromConfigInput, "cfg">>;
 
 const DEFAULT_GATEWAY_AUTH = { token: "config-token", password: "config-password" }; // pragma: allowlist secret
 const DEFAULT_REMOTE_AUTH = { token: "remote-token", password: "remote-password" }; // pragma: allowlist secret
 const DEFAULT_GATEWAY_ENV = {
-  AUROTRONE_GATEWAY_TOKEN: "env-token",
-  AUROTRONE_GATEWAY_PASSWORD: "env-password", // pragma: allowlist secret
+  MAX_GATEWAY_TOKEN: "env-token",
+  MAX_GATEWAY_PASSWORD: "env-password", // pragma: allowlist secret
 } as NodeJS.ProcessEnv;
 const EMPTY_GATEWAY_ENV = {} as NodeJS.ProcessEnv;
 
@@ -24,7 +24,7 @@ function envSecretRef(id: string) {
   return { source: "env", provider: "default", id } as const;
 }
 
-function gatewayConfig(gateway: GatewayConfig, secretProvider = false): AurotroneConfig {
+function gatewayConfig(gateway: GatewayConfig, secretProvider = false): MaxConfig {
   return {
     gateway,
     ...(secretProvider && { secrets: { providers: { default: { source: "env" as const } } } }),
@@ -36,7 +36,7 @@ function authoredConfig(authored: string, env: NodeJS.ProcessEnv, mode?: "local"
     { gateway: { ...(mode && { mode }), auth: { mode: "token", token: authored } } },
     env,
   );
-  const config = read.resolvedConfigRaw as AurotroneConfig;
+  const config = read.resolvedConfigRaw as MaxConfig;
   setConfigResolutionFacts(config, read.resolutionFacts);
   return config;
 }
@@ -122,9 +122,9 @@ describe("resolveGatewayCredentialsFromConfig", () => {
     ],
     [
       "fails closed on env-template local tokens",
-      local({ mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" }),
+      local({ mode: "token", token: "${MAX_GATEWAY_TOKEN}" }),
       "gateway.auth.token",
-      { env: { AUROTRONE_GATEWAY_TOKEN: "env-token" } },
+      { env: { MAX_GATEWAY_TOKEN: "env-token" } },
     ],
     [
       "ignores unresolved password in none mode",
@@ -216,7 +216,7 @@ describe("resolveGatewayCredentialsFromConfig", () => {
     expect(
       resolveGatewayCredentialsFromConfig({
         cfg: gatewayConfig(remote({}, { token: "local-token" })),
-        env: { AUROTRONE_GATEWAY_TOKEN: "env-token" },
+        env: { MAX_GATEWAY_TOKEN: "env-token" },
         remoteTokenFallback: "remote-only",
       }).token,
     ).toBeUndefined();
@@ -268,7 +268,7 @@ describe("resolveGatewayCredentialsWithSecretInputs", () => {
       const result = resolveGatewayCredentialsWithSecretInputs({
         config,
         env: {
-          [`AUROTRONE_GATEWAY_${credential.toUpperCase()}`]: `env-${credential}`,
+          [`MAX_GATEWAY_${credential.toUpperCase()}`]: `env-${credential}`,
           ...(available && { [id]: `config-first-${credential}` }),
         },
       });
@@ -289,7 +289,7 @@ describe("resolveGatewayCredentialsFromValues", () => {
     ["prefers config", DEFAULT_GATEWAY_AUTH, DEFAULT_GATEWAY_ENV, DEFAULT_GATEWAY_AUTH],
     [
       "rejects unresolved placeholders",
-      { token: "${AUROTRONE_GATEWAY_TOKEN}", password: "${AUROTRONE_GATEWAY_PASSWORD}" },
+      { token: "${MAX_GATEWAY_TOKEN}", password: "${MAX_GATEWAY_PASSWORD}" },
       EMPTY_GATEWAY_ENV,
       NO_AUTH,
     ],

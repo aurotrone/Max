@@ -1,39 +1,39 @@
 ---
-summary: "CLI reference for `aurotrone qr` (generate mobile pairing QR + setup code)"
+summary: "CLI reference for `max qr` (generate mobile pairing QR + setup code)"
 read_when:
   - You want to pair a mobile node app with a gateway quickly
   - You need setup-code output for remote/manual sharing
 title: "QR"
 ---
 
-# `aurotrone qr`
+# `max qr`
 
 Generate a mobile pairing QR and setup code from your current Gateway configuration.
 
-The legacy [`aurotrone aurobot qr`](/cli/aurobot) alias accepts every flag below.
+The legacy [`max aurobot qr`](/cli/aurobot) alias accepts every flag below.
 
 ```bash
-aurotrone qr
-aurotrone qr --setup-code-only
-aurotrone qr --json
-aurotrone qr --remote
-aurotrone qr --limited
-aurotrone qr --voice-node
-aurotrone qr --url wss://gateway.example/ws
+max qr
+max qr --setup-code-only
+max qr --json
+max qr --remote
+max qr --limited
+max qr --voice-node
+max qr --url wss://gateway.example/ws
 ```
 
-Official Aurotrone iOS and Android apps connect automatically when their
+Official Max iOS and Android apps connect automatically when their
 setup-code metadata matches. If a request remains pending (for example, for a
 non-official client or mismatched metadata), review and approve it:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <requestId>
+max devices list
+max devices approve <requestId>
 ```
 
 The printed approval commands preserve the active profile or container context.
 
-The QR image and setup code are short-lived bearer credentials. Aurotrone writes
+The QR image and setup code are short-lived bearer credentials. Max writes
 them directly to stdout, outside its file logs. Share them only with the device
 you intend to pair.
 
@@ -63,28 +63,28 @@ Use `--limited` to keep the same node token while omitting `operator.admin` from
 
 Use `--voice-node` for an embedded or room voice client. It keeps the node token and hands off a separate operator token limited to `operator.read` and `operator.talk`; it cannot send messages, mutate configuration, or invoke general write-scoped Gateway methods.
 
-Plaintext LAN `ws://` setup remains available, but Aurotrone automatically uses
+Plaintext LAN `ws://` setup remains available, but Max automatically uses
 the limited profile because a network observer could capture and race the bearer
 bootstrap token. Configure `wss://` or Tailscale Serve, then generate a new code
 to get full access.
 
 ## Gateway certificate
 
-For a direct TLS connection to a running local Gateway, `aurotrone qr` checks
+For a direct TLS connection to a running local Gateway, `max qr` checks
 that the Gateway serves the configured certificate before printing a code. If
 you replaced the certificate and key while automatic reload was off, the old
 certificate is still in use. Restart the Gateway when you're ready to use the
-replacement, then run `aurotrone qr` again. When the Gateway is stopped, the CLI
+replacement, then run `max qr` again. When the Gateway is stopped, the CLI
 can still prepare a code using the configured certificate.
 
 ## Gateway URL resolution
 
 Mobile pairing rejects Tailscale/public `ws://` gateway URLs: use Tailscale Serve/Funnel or a `wss://` gateway URL for those. Private LAN addresses and `.local` Bonjour hosts remain supported over plain `ws://`, with limited operator access as described above.
 
-The QR command advertises Tailscale URLs only when Aurotrone owns the route through `gateway.tailscale.mode=serve|funnel`. Legacy external Serve routes that target the ordinary Gateway listener are not advertised because that listener rejects Tailscale-shaped proxy ingress.
+The QR command advertises Tailscale URLs only when Max owns the route through `gateway.tailscale.mode=serve|funnel`. Legacy external Serve routes that target the ordinary Gateway listener are not advertised because that listener rejects Tailscale-shaped proxy ingress.
 
 If an older setup used `gateway.bind=lan` with a persistent default HTTPS Serve
-route, run `aurotrone doctor` to inspect it. Doctor does not migrate or clear the
+route, run `max doctor` to inspect it. Doctor does not migrate or clear the
 route because its status cannot prove who owns it, even with `--fix`; if you
 confirm it is stale, clear only its root handler, configure
 `gateway.bind=loopback` plus `gateway.tailscale.mode=serve` manually, and restart
@@ -107,7 +107,7 @@ Tailscale Serve/Funnel, `gateway.remote.url`, and bind-derived addresses in orde
 It uses `gateway.publicOrigin` as the final fallback. For a bind-derived address,
 the QR command uses the running local Gateway's port (including a foreground
 `--port` override), or the configured port if the Gateway is stopped. An explicit
-`AUROTRONE_GATEWAY_PORT` in the QR shell still takes precedence.
+`MAX_GATEWAY_PORT` in the QR shell still takes precedence.
 
 QR setup, join codes, and cloud enrollment preserve context paths in fully
 qualified URLs. The device-pair plugin's `/pair` command retains its historical

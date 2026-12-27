@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBundledBrowserPluginFixture } from "../../test/helpers/browser-bundled-plugin-fixture.js";
 import { createSilentPluginLogger as createTestLog } from "../../test/helpers/mock-logger.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { clearPluginLoaderCache } from "../plugins/loader.test-fixtures.js";
 import {
   disposePluginRegistryInstances,
@@ -20,7 +20,7 @@ describe("prepareGatewayPluginLoad browser plugin integration", () => {
 
   beforeEach(() => {
     bundledFixture = createBundledBrowserPluginFixture();
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledFixture.rootDir);
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledFixture.rootDir);
     resetPluginState();
   });
 
@@ -46,7 +46,7 @@ describe("prepareGatewayPluginLoad browser plugin integration", () => {
         plugins: {
           allow: ["browser"],
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       workspaceDir: process.cwd(),
       log: createTestLog(),
       coreGatewayHandlers: {},

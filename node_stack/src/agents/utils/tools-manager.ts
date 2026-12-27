@@ -277,7 +277,7 @@ export async function ensureTool(tool: "fd" | "rg"): Promise<string | undefined>
     return existingPath;
   }
 
-  if (!toolsDir || isTruthyEnvValue(process.env.AUROTRONE_OFFLINE) || platform() === "android") {
+  if (!toolsDir || isTruthyEnvValue(process.env.MAX_OFFLINE) || platform() === "android") {
     return undefined;
   }
 

@@ -24,14 +24,14 @@ beforeEach(() => {
 
 test("accepts only bounded preparation timing fields, never surrounding tool output", () => {
   expect(
-    parseIOSSimulatorTiming("AUROTRONE_SIMULATOR_TIMING phase=ready seconds=12.345 exit=23"),
+    parseIOSSimulatorTiming("MAX_SIMULATOR_TIMING phase=ready seconds=12.345 exit=23"),
   ).toEqual({ phase: "ready", seconds: 12.345, exitCode: 23 });
   for (const line of [
     "private output",
-    "AUROTRONE_SIMULATOR_TIMING phase=private-path seconds=1.000 exit=0",
-    "AUROTRONE_SIMULATOR_TIMING phase=ready seconds=-1.000 exit=0",
-    "AUROTRONE_SIMULATOR_TIMING phase=ready seconds=1.000 exit=256",
-    "AUROTRONE_SIMULATOR_TIMING phase=ready seconds=1.000 exit=0 secret-token",
+    "MAX_SIMULATOR_TIMING phase=private-path seconds=1.000 exit=0",
+    "MAX_SIMULATOR_TIMING phase=ready seconds=-1.000 exit=0",
+    "MAX_SIMULATOR_TIMING phase=ready seconds=1.000 exit=256",
+    "MAX_SIMULATOR_TIMING phase=ready seconds=1.000 exit=0 secret-token",
   ]) {
     expect(parseIOSSimulatorTiming(line)).toBeUndefined();
   }

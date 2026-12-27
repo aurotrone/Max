@@ -41,7 +41,7 @@ suite.define(() => {
       const pages = await openSidebarPages(page);
       await pages.getByRole("link", { name: "Usage", exact: true }).click();
       await page.waitForURL((url) => url.pathname.endsWith("/usage"));
-      await page.locator("aurotrone-sessions-page").waitFor({ state: "detached" });
+      await page.locator("max-sessions-page").waitFor({ state: "detached" });
       const destination = new URL(page.url()).pathname;
       await ui.visible(undo);
       expect(await gateway.getRequests("sessions.patch")).toHaveLength(0);
@@ -129,7 +129,7 @@ suite.define(() => {
         });
 
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, archived.key));
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const rowFor = ui.sessionRows(sidebar);
         await ui.visible(rowFor(archived.key));
 
@@ -198,7 +198,7 @@ suite.define(() => {
           sessionArchiveFiltering: true,
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const row = sidebar.locator(`.sidebar-recent-session[data-session-key="${key}"]`);
         await row.waitFor();
         await row.hover();
@@ -238,11 +238,11 @@ suite.define(() => {
             .click();
           const archivedRow = page.locator(".session-row").filter({ hasText: target.label });
           await archivedRow.getByRole("button", { name: "Open session menu" }).click();
-          await ui.menuItem(page.locator("aurotrone-session-menu"), "Restore session").click();
+          await ui.menuItem(page.locator("max-session-menu"), "Restore session").click();
           await ui.sessionPatch(gateway, key, { archived: false });
         }
         await row.waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const dir = createControlUiE2eArtifactDir("archive-personal-pin");
           await captureFrame(dir, `${surface}-${restore}.png`, page.locator(".shell"), [row]);
         }

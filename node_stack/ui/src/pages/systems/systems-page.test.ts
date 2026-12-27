@@ -3,8 +3,8 @@ import type {
   EnvironmentSummary,
   SessionPlacement,
   SystemInfoResult,
-} from "@aurotrone/gateway-protocol";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+} from "@max/gateway-protocol";
+import { createRouter, definePage } from "@max/uirouter";
 import { createComponent, createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NodeListNode } from "../../../../src/shared/node-list-types.js";
@@ -171,7 +171,7 @@ async function mount(controller: Systems, presented = () => true) {
   const mounted = mountSolid(() => [routeView(() => data, presented), sidebar]);
   await waitForSolid(() => expect(controller.state.inventory).not.toBeNull());
   await sidebar.updateComplete;
-  const page = mounted.container.querySelector<HTMLElement>("aurotrone-systems-page")!;
+  const page = mounted.container.querySelector<HTMLElement>("max-systems-page")!;
   return { page, sidebar, unmount: mounted.unmount };
 }
 
@@ -425,7 +425,7 @@ describe("Systems workspace", () => {
     await waitForContent(
       page,
       ".systems-screen__setup button",
-      "Enable desktop access in Aurotrone",
+      "Enable desktop access in Max",
     );
     const request = vi.spyOn(context.gateway.snapshot.client!, "request");
     for (const enabled of [true, false]) {
@@ -440,7 +440,7 @@ describe("Systems workspace", () => {
         await waitForContent(
           page,
           ".systems-screen__setup button",
-          "Enable desktop access in Aurotrone",
+          "Enable desktop access in Max",
         );
       }
     }
@@ -488,7 +488,7 @@ describe("Systems workspace", () => {
         await waitForContent(
           page,
           ".systems-screen__setup button",
-          "Enable desktop access in Aurotrone",
+          "Enable desktop access in Max",
         );
       }
     },
@@ -837,7 +837,7 @@ describe("Systems workspace", () => {
     expect(calls(request, "environments.list")).toHaveLength(1);
     sidebarButton(sidebar, "Cloud worker")!.click();
     await waitForContent(page, "h1", "Cloud worker");
-    expect(page.querySelector("aurotrone-desktop-panel")).toBeNull();
+    expect(page.querySelector("max-desktop-panel")).toBeNull();
     expect(connect).not.toHaveBeenCalled();
     const view = page.querySelector<HTMLButtonElement>(".systems-actions .btn")!;
     expect(view.textContent).toContain("View screen");
@@ -847,12 +847,12 @@ describe("Systems workspace", () => {
       source: { kind: "environment", environmentId: worker.id },
       control: false,
     });
-    const viewer = page.querySelector("aurotrone-desktop-panel");
+    const viewer = page.querySelector("max-desktop-panel");
     expect(viewer?.embedded).toBe(true);
     controller.setRange("15m");
     await controller.refresh();
     flush();
-    expect(page.querySelector("aurotrone-desktop-panel")).toBe(viewer);
+    expect(page.querySelector("max-desktop-panel")).toBe(viewer);
     expect(connect).toHaveBeenCalledOnce();
     environments = [host, offline];
     await controller.refresh();
@@ -862,7 +862,7 @@ describe("Systems workspace", () => {
     expect(text(page, ".systems-state p")).toBe(
       "Select Refresh devices in the sidebar when available, or choose another listed device. Your selection hasn’t changed.",
     );
-    expect(page.querySelector("aurotrone-desktop-panel")).toBeNull();
+    expect(page.querySelector("max-desktop-panel")).toBeNull();
     await waitForSolid(() => expect(handle.disconnect).toHaveBeenCalled());
     openDesktop("worker-no-longer-known");
     flush();
@@ -881,10 +881,10 @@ describe("Systems workspace", () => {
     const [presented, setPresented] = createSignal(true);
     const mounted = mountSolid(() => routeView(data, presented));
     flush();
-    expect(mounted.container.querySelector("aurotrone-systems-page")).toBeNull();
+    expect(mounted.container.querySelector("max-systems-page")).toBeNull();
     setData({ controller });
     flush();
-    const page = mounted.container.querySelector("aurotrone-systems-page");
+    const page = mounted.container.querySelector("max-systems-page");
     expect(page).not.toBeNull();
     setPresented(false);
     flush();
@@ -903,7 +903,7 @@ describe("Systems workspace", () => {
     const replacement = harness(async () => [host]);
     setData({ controller: replacement.controller });
     await waitForSolid(() => expect(replacement.controller.state.inventory).not.toBeNull());
-    expect(mounted.container.querySelector("aurotrone-systems-page")).toBe(page);
+    expect(mounted.container.querySelector("max-systems-page")).toBe(page);
     mounted.unmount();
     const initialCalls = replacement.request.mock.calls.length;
     openDesktop(worker.id);

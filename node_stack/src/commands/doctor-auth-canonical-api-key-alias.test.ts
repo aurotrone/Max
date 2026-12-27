@@ -4,12 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 const secretRef = { source: "env", provider: "default", id: "MY_PROVIDER_API_KEY" } as const;
 const key = "fake-canonical-key";
 const stale = "fake-stale-key";
@@ -17,13 +17,13 @@ const migrate = (env: NodeJS.ProcessEnv, prompter = { confirmAutoFix: async () =
   maybeMigrateAuthProfileJsonStoresToSqlite({ cfg: {}, prompter, env });
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-doctor-canonical-api-key-",
+    prefix: "max-doctor-canonical-api-key-",
     env: {
-      AUROTRONE_AGENT_DIR: undefined,
+      MAX_AGENT_DIR: undefined,
       PI_CODING_AGENT_DIR: undefined,
-      AUROTRONE_OAUTH_DIR: undefined,
+      MAX_OAUTH_DIR: undefined,
     },
   });
 });
@@ -64,7 +64,7 @@ it.each<[string, Record<string, unknown>, Record<string, unknown>, string?]>([
   ["canonical key wins", { key, api_key: stale }, { key }],
   ["canonical keyRef wins", { keyRef: secretRef, api_key: stale }, { keyRef: secretRef }],
   ["canonical inline SecretRef wins", { key: secretRef, api_key: stale }, { keyRef: secretRef }],
-  ["AUROTRONE_AGENT_DIR", { api_key: key }, { key }, "AUROTRONE_AGENT_DIR"],
+  ["MAX_AGENT_DIR", { api_key: key }, { key }, "MAX_AGENT_DIR"],
   ["PI_CODING_AGENT_DIR", { api_key: key }, { key }, "PI_CODING_AGENT_DIR"],
 ])("preserves %s and archives source bytes", async (_name, profile, expected, override) => {
   const agentDir = override ? state.path(override) : state.agentDir();

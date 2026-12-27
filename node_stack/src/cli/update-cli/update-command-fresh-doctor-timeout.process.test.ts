@@ -5,7 +5,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 import { runUpdateFinalizationDoctorInFreshProcess } from "./update-command-fresh-doctor.js";
 
@@ -18,7 +18,7 @@ it(
   { timeout: 15_000 },
   ({ signal }) =>
     lifetime.run(() =>
-      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      withMaxTestState({ scenario: "minimal" }, async (state) => {
         const entryPath = state.path("doctor.mjs");
         const pidsPath = state.path("doctor-pids.json");
         fs.writeFileSync(
@@ -66,7 +66,7 @@ setInterval(() => {}, 1000);
           await expect(work).resolves.toMatchObject({
             reason: "doctor-advisory",
             message: expect.stringContaining("exit 124"),
-            guidance: ["Run `aurotrone update repair` to retry post-update plugin repair."],
+            guidance: ["Run `max update repair` to retry post-update plugin repair."],
           });
           for (const step of [
             {

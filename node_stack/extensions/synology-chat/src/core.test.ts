@@ -1,12 +1,12 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAccount } from "./accounts.js";
 import { synologyChatPlugin as plugin } from "./channel.js";
@@ -17,7 +17,7 @@ import { synologyChatSetupContract, synologyChatSetupWizard } from "./setup-surf
 import type { ResolvedSynologyChatAccount, SynologyChatChannelConfig } from "./types.js";
 
 const config = (channel: SynologyChatChannelConfig) =>
-  ({ channels: { "synology-chat": channel } }) satisfies AurotroneConfig;
+  ({ channels: { "synology-chat": channel } }) satisfies MaxConfig;
 const resolve = (channel: SynologyChatChannelConfig, id?: string) =>
   resolveAccount(config(channel), id);
 const { messaging, security, outbound } = plugin;
@@ -52,7 +52,7 @@ beforeEach(() => {
     "SYNOLOGY_NAS_HOST",
     "SYNOLOGY_ALLOWED_USER_IDS",
     "SYNOLOGY_RATE_LIMIT",
-    "AUROTRONE_BOT_NAME",
+    "MAX_BOT_NAME",
   ]) {
     vi.stubEnv(key, undefined);
   }

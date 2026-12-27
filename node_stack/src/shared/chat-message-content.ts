@@ -1,8 +1,8 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { hasAnyNonEmptyString as hasNonEmptyStringArray } from "../agents/delivery-evidence-values.js";
 import { stripMixedSilentReplyTokens } from "../auto-reply/reply/mixed-silent-reply-tokens.js";
 import { readTaggedReplyControl } from "../auto-reply/reply/tagged-reply-control.js";
@@ -190,7 +190,7 @@ export function extractAssistantTranscriptSourceText(message: unknown): string |
 export function readTerminalSourceReplyDeliveryMirror(
   message: unknown,
 ): { sourceTurnId: string; toolCallId?: string } | undefined {
-  const delivery = asOptionalObjectRecord(asOptionalObjectRecord(message)?.aurotroneDeliveryMirror);
+  const delivery = asOptionalObjectRecord(asOptionalObjectRecord(message)?.maxDeliveryMirror);
   if (!delivery) {
     return undefined;
   }
@@ -246,7 +246,7 @@ function assistantSilenceOverride(message: unknown): boolean | undefined {
     record.display === true ||
     readTerminalSourceReplyDeliveryMirror(message) ||
     hasPersistedMedia(message) ||
-    hasNonEmptyStringArray(asOptionalRecord(record.aurotroneDelivery)?.mediaUrls)
+    hasNonEmptyStringArray(asOptionalRecord(record.maxDelivery)?.mediaUrls)
   ) {
     return false;
   }

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { getRuntimeConfig } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SubsystemLogger } from "../../logging/subsystem.js";
 import type { CapabilityProviderFor } from "../../plugins/capability-provider-runtime.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
@@ -42,7 +42,7 @@ import {
 } from "./model-config.helpers.js";
 
 export type MediaGenerateToolOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   authProfileStore?: AuthProfileStore;
   agentSessionKey?: string;
@@ -103,7 +103,7 @@ export function resolveMediaGenerateToolContext<K extends keyof typeof GENERATIO
   });
   const outputSandbox = options?.sandbox;
   const sandboxSessionKey = options?.sandboxSessionKey ?? options?.agentSessionKey;
-  const readOutputPolicy = (config: AurotroneConfig) => ({
+  const readOutputPolicy = (config: MaxConfig) => ({
     sandbox: resolveSandboxConfigForAgent(config, options?.sandboxAgentId),
     workspaces: [options?.sandboxAgentId, options?.requesterAgentId].map((agentId) =>
       agentId ? resolveAgentWorkspaceDir(config, agentId) : undefined,
@@ -183,11 +183,11 @@ export async function prepareMediaGenerationTask<
   Resources extends (MediaGenerationTaskResources & { assertOpen: () => void }) | undefined,
 >(params: {
   generationLabel: "image" | "video" | "music";
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   args: Record<string, unknown>;
   model?: string;
   options?: MediaGenerateToolOptions;
-  acquire: (cfg: AurotroneConfig) => Promise<Resources>;
+  acquire: (cfg: MaxConfig) => Promise<Resources>;
   resolveProviders: (
     resources: Resources,
   ) => Parameters<typeof resolveCapabilityModelConfigForTool>[0]["providers"];
@@ -195,7 +195,7 @@ export async function prepareMediaGenerationTask<
   prepare: (context: {
     resources: Resources;
     modelConfig: ToolModelConfig;
-    effectiveCfg: AurotroneConfig;
+    effectiveCfg: MaxConfig;
     prompt: string;
     explicitModelConfig: boolean;
   }) => Promise<

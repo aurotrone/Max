@@ -8,7 +8,7 @@ import { incomingReview } from "./incoming-review.mjs";
 import { readRegular, requireCheckout, requireOperationOwner } from "./preparation-state.mjs";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
-const executable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const executable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const git = (...args) => execFileSync(executable, args, { encoding: "utf8" }).trim();
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const oid = (bytes) =>
@@ -165,7 +165,7 @@ function validateRequest(request, main, proofBaseline, freshDirectory = ".local"
 set -euo pipefail
 source "$1/prepare-core.sh"
 source "$1/push.sh"
-pr_git() { "\${AUROTRONE_PR_GIT:-\${GIT_EXEC:-git}}" "$@"; }
+pr_git() { "\${MAX_PR_GIT:-\${GIT_EXEC:-git}}" "$@"; }
 source "$8/pr-meta.env"
 [ "$PR_NUMBER" = "$3" ] && [ "$PR_HEAD_SHA" = "$5" ] && [ "$PR_HEAD" = "$7" ]
 source "$2/prep-context.env"

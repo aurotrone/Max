@@ -43,8 +43,8 @@ it.for([
         WARP_SESSION_ID: undefined,
         WARP_TERMINAL_SESSION_UUID: undefined,
         TERMINAL_EMULATOR: undefined,
-        AUROTRONE_TUI_PTY_COLS: String(cols),
-        AUROTRONE_TUI_PTY_ROWS: "30",
+        MAX_TUI_PTY_COLS: String(cols),
+        MAX_TUI_PTY_ROWS: "30",
       },
     });
     try {

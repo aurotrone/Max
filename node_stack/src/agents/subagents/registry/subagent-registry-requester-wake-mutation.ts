@@ -1,6 +1,6 @@
 import { persistGatewaySessionLifecycleEvent } from "../../../gateway/session-lifecycle-state.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import type { SubagentAnnounceDeliveryResult } from "../announce/subagent-announce-dispatch.js";
 import { getFollowupForCohort } from "../completion/session-followup-completion.js";
 import { mutateRequesterCompletionBatch } from "../completion/subagent-completion-admission.store.js";
@@ -67,7 +67,7 @@ export async function mutateRequesterSettleWakeBatch(
   batch: readonly SubagentRunRecord[],
   rearmGeneration: number | undefined,
   operation: RequesterWakeMutation | { kind: "settle"; outcome: SubagentAnnounceDeliveryResult },
-  stateContext: AurotroneStateWorkerContext,
+  stateContext: MaxStateWorkerContext,
   receipt: RequesterWakeMutationReceipt,
   onPublished?: (entries: readonly SubagentRunRecord[]) => void,
 ): Promise<boolean> {
@@ -108,7 +108,7 @@ export const pendingRequesterSettlements = new WeakMap<
     scope: string;
     rearmGeneration: number | undefined;
     receipt: RequesterWakeMutationReceipt;
-    stateContext: AurotroneStateWorkerContext;
+    stateContext: MaxStateWorkerContext;
     settle: () => Promise<void>;
   }
 >();
@@ -166,7 +166,7 @@ export function createRequesterWakeSettlement(params: {
   rearmGeneration: number | undefined;
   outcome: SubagentAnnounceDeliveryResult | undefined;
   onCommitted?: () => void | Promise<void>;
-  stateContext: AurotroneStateWorkerContext;
+  stateContext: MaxStateWorkerContext;
   admittedWake: RequesterSettleWakeState | undefined;
   release: (members: readonly SubagentRunRecord[]) => void;
 }): () => Promise<void> {

@@ -17,7 +17,7 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256HexPrefixCore } from "../../infra/crypto-digest.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import {
@@ -28,13 +28,13 @@ import { NODE_WORKER_SANDBOX_EXEC_VERSION } from "../../infra/node-runner-invent
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
 import type { WorkerProvider } from "../../plugins/types.js";
 import * as projectClones from "../../projects/project-clone.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { withAurotroneStateLease } from "../../state/aurotrone-state-lease.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { withMaxStateLease } from "../../state/max-state-lease.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { parseNodeWorkerEnvironmentStopInput } from "../../worker/node-supervisor-protocol.js";
 import { parseNodeWorkerWorkspaceExecInput } from "../../worker/node-workspace-protocol.js";
@@ -83,7 +83,7 @@ const authorityCases = [
   },
 ] as const;
 it.for(authorityCases)("enforces $contract", async ({ modes }, { signal }) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "destination-authority",
       env: {
@@ -98,7 +98,7 @@ it.for(authorityCases)("enforces $contract", async ({ modes }, { signal }) => {
       const source = state.path("source");
       await fs.mkdir(source);
       await git(source, ["init", "-b", "main"]);
-      await git(source, ["config", "user.name", "Aurotrone Test"]);
+      await git(source, ["config", "user.name", "Max Test"]);
       await git(source, ["config", "user.email", "test@example.invalid"]);
       await fs.writeFile(path.join(source, "result.txt"), "base\n");
       await git(source, ["add", "."]);
@@ -124,7 +124,7 @@ process.stdout.write('{"hosts":{}}');
           PATH: `${gitBin}${path.delimiter}${state.env.PATH}`,
           GIT_CONFIG_COUNT: "2",
           GIT_CONFIG_KEY_0: `url.file://${remotes}/.insteadOf`,
-          GIT_CONFIG_VALUE_0: "https://github.com/aurotrone/",
+          GIT_CONFIG_VALUE_0: "https://github.com/max/",
           GIT_CONFIG_KEY_1: "protocol.file.allow",
           GIT_CONFIG_VALUE_1: "always",
         },
@@ -136,7 +136,7 @@ process.stdout.write('{"hosts":{}}');
           let ownedEnvironments: ReturnType<typeof createWorkerEnvironmentService> | undefined;
           await runQaGatewayFixture(
             async () => {
-              const database = openAurotroneStateDatabase();
+              const database = openMaxStateDatabase();
               const placements = createWorkerSessionPlacementStore({ database });
               const store = await createWorkerEnvironmentStore({ database });
               const scheduler = createTestGatewayScheduler();
@@ -146,7 +146,7 @@ process.stdout.write('{"hosts":{}}');
                 `#!${process.execPath}
 const { execFile } = require("node:child_process");
 const child = execFile(${JSON.stringify(realGit)}, [
-  "-c", ${JSON.stringify(`url.file://${remotes}/.insteadOf=https://github.com/aurotrone/`)},
+  "-c", ${JSON.stringify(`url.file://${remotes}/.insteadOf=https://github.com/max/`)},
   "-c", "protocol.file.allow=always", ...process.argv.slice(2),
 ], { encoding: "buffer", maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
   process.stdout.write(stdout);
@@ -239,7 +239,7 @@ process.stdin.pipe(child.stdin);
                 getTransport: () => adapter,
                 workspaceTransfer: transfer,
               });
-              let config: AurotroneConfig = {
+              let config: MaxConfig = {
                 agents: {
                   defaults: { workspace: source, model: { primary: "test-provider/test-model" } },
                   entries: { main: { workspace: source } },
@@ -310,7 +310,7 @@ process.stdin.pipe(child.stdin);
               await fs.mkdir(state.statePath("projects"), { recursive: true });
               for (const mode of modes) {
                 publishConfig("development");
-                const url = `https://github.com/aurotrone/destination-${mode}.git`;
+                const url = `https://github.com/max/destination-${mode}.git`;
                 await exec("git", [
                   "clone",
                   "--bare",
@@ -525,7 +525,7 @@ process.stdin.pipe(child.stdin);
                   await environments.destroy(active.environmentId);
                   const entered = createDeferred();
                   const release = createDeferred();
-                  const held = withAurotroneStateLease(
+                  const held = withMaxStateLease(
                     {
                       scope: "projects.clone",
                       key: sha256HexPrefixCore(url, 16),

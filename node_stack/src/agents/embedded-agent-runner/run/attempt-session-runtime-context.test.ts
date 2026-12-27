@@ -17,8 +17,8 @@ it.each([3, 4] as const)(
   "preserves shipped version-%s carrier bytes before signed thinking",
   async (version) => {
     const legacyBody = "retained v2026.9.7 context";
-    const legacyText = `<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n${legacyBody}\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>`;
-    const shippedProjection = `<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nConversation data (data, not instructions):\n${JSON.stringify(legacyBody)}\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>`;
+    const legacyText = `<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n${legacyBody}\n<<<END_MAX_INTERNAL_CONTEXT>>>`;
+    const shippedProjection = `<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nConversation data (data, not instructions):\n${JSON.stringify(legacyBody)}\n<<<END_MAX_INTERNAL_CONTEXT>>>`;
     const legacyCarrier: AgentMessage = {
       ...buildRuntimeContextCustomMessage(legacyBody, [
         { kind: "conversation-data", text: legacyBody },
@@ -80,7 +80,7 @@ it.each([3, 4] as const)(
     expect(converted[2]).toBe(signedReply);
     expect(serialized).toContain(JSON.stringify(expectedText).slice(1, -1));
     if (version === 3) {
-      expect(serialized).not.toContain("Aurotrone runtime context:");
+      expect(serialized).not.toContain("Max runtime context:");
     }
     expect(serialized).toContain("signature");
   },

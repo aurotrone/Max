@@ -40,7 +40,7 @@ export function defineNativeModuleBoundaryTests(
           targetPage.on("pageerror", (error) => errors.push(error.message));
         },
       });
-      const tag = "aurotrone-app-sidebar";
+      const tag = "max-app-sidebar";
       await held.request;
       const element = page.locator(tag).first();
       expect(await element.count()).toBe(0);
@@ -80,10 +80,10 @@ export function defineNativeModuleBoundaryTests(
         },
       );
       const attention = await page
-        .locator("aurotrone-app-sidebar aurotrone-sidebar-attention")
+        .locator("max-app-sidebar max-sidebar-attention")
         .elementHandle();
       expect(attention).not.toBeNull();
-      const inbox = page.locator("aurotrone-app-sidebar .sidebar-issues-button");
+      const inbox = page.locator("max-app-sidebar .sidebar-issues-button");
       const dialog = page.getByRole("dialog", { name: "Notifications" });
       await inbox.click();
       const moduleUrl = await held.request;
@@ -103,7 +103,7 @@ export function defineNativeModuleBoundaryTests(
       } else {
         const toggleNativeSidebar = () =>
           page.evaluate(() => {
-            window.dispatchEvent(new CustomEvent("aurotrone:native-toggle-sidebar"));
+            window.dispatchEvent(new CustomEvent("max:native-toggle-sidebar"));
           });
         await toggleNativeSidebar();
         await expect.poll(() => page.locator(".sidebar-shell").isVisible()).toBe(false);
@@ -135,9 +135,9 @@ export function defineNativeModuleBoundaryTests(
       const { page, held } = await openWithHeldModule("ui/src/components/solid/tooltip.tsx", {
         pathname: "new",
       });
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       const collapse = sidebar.getByRole("button", { name: "Collapse sidebar", exact: true });
-      const tooltip = sidebar.locator("aurotrone-sidebar-collapse-toggle aurotrone-tooltip");
+      const tooltip = sidebar.locator("max-sidebar-collapse-toggle max-tooltip");
       const inbox = sidebar.locator(".sidebar-issues-button");
       const dialog = page.getByRole("dialog", { name: "Notifications" });
       await page.clock.install();
@@ -150,7 +150,7 @@ export function defineNativeModuleBoundaryTests(
         .toBe(true);
       held.release();
       await tooltip.evaluate(
-        (el) => (el as HTMLElementTagNameMap["aurotrone-tooltip"]).updateComplete,
+        (el) => (el as HTMLElementTagNameMap["max-tooltip"]).updateComplete,
       );
       await page.keyboard.press("Escape");
       await expect.poll(() => dialog.count()).toBe(0);
@@ -166,8 +166,8 @@ export function defineNativeModuleBoundaryTests(
       );
 
       await page.keyboard.press("ControlOrMeta+K");
-      const palette = page.locator("aurotrone-command-palette .cmd-palette");
-      const paletteDialog = page.locator("aurotrone-command-palette aurotrone-modal-dialog.palette");
+      const palette = page.locator("max-command-palette .cmd-palette");
+      const paletteDialog = page.locator("max-command-palette max-modal-dialog.palette");
       await palette.locator(".cmd-palette__input:not([disabled])").waitFor({ state: "visible" });
       expect(await computedStyles(palette, ["animation-name"])).toEqual({
         "animation-name": "none",
@@ -177,13 +177,13 @@ export function defineNativeModuleBoundaryTests(
       );
       await page.keyboard.press("Escape");
 
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       await sidebar.locator(".sidebar-identity-card").click();
       const buildLink = sidebar.getByRole("menuitem", {
         name: "Web app build details",
         exact: true,
       });
-      const hoverCard = sidebar.locator("aurotrone-sidebar-build-chip aurotrone-tooltip");
+      const hoverCard = sidebar.locator("max-sidebar-build-chip max-tooltip");
       const surface = hoverCard.locator(".tooltip-surface[popover]");
       await surface.waitFor({ state: "attached" });
       await surface.evaluate((element) => {

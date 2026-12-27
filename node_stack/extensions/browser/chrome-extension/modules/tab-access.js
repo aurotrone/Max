@@ -1,5 +1,5 @@
 import { ACCESS_MODE_ALL, ACCESS_MODE_SELECTED } from "./relay-core.js";
-import { addTabToAurotroneGroup, isTabSelected } from "./relay-tab-groups.js";
+import { addTabToMaxGroup, isTabSelected } from "./relay-tab-groups.js";
 import { createSerialQueue } from "./serial-queue.js";
 import { TAB_SCOPED_COMMANDS } from "./tab-access-command-scope.js";
 import { createTabDocumentProvenance } from "./tab-document-provenance.js";
@@ -9,9 +9,9 @@ import { createTabGroupRevocations } from "./tab-group-revocations.js";
 const DENIED_TAB_IDS_KEY = "deniedTabIdsV1";
 const TAB_ACCESS_DENIAL_MESSAGES = {
   revoked: "access was revoked",
-  paused: "is paused for Aurotrone",
-  "not-selected": "is not in the Aurotrone tab group",
-  incognito: "is incognito and unavailable to Aurotrone",
+  paused: "is paused for Max",
+  "not-selected": "is not in the Max tab group",
+  incognito: "is incognito and unavailable to Max",
   discarded: "is discarded by Chrome; open it to reload before using it",
 };
 
@@ -36,7 +36,7 @@ export function createTabAccessPolicy({ getGroupColor }) {
   let initialized = null;
   const mutateStorage = createSerialQueue();
   const addTabToGroup = (tabId, created) =>
-    addTabToAurotroneGroup(tabId, { chromeApi: chrome, getGroupColor, created });
+    addTabToMaxGroup(tabId, { chromeApi: chrome, getGroupColor, created });
 
   const documents = createTabDocumentProvenance({
     access: {
@@ -572,7 +572,7 @@ export function createTabAccessPolicy({ getGroupColor }) {
       groupRevocations.isCurrentInMode(mode, epoch, state.tab) &&
       groupRevocations.isProvenCurrent(tabId, epoch, epochIsCurrent)
         ? "document changed while the command was in flight; inspect the current page before retrying"
-        : (TAB_ACCESS_DENIAL_MESSAGES[state.reason] ?? "is restricted or unavailable to Aurotrone");
+        : (TAB_ACCESS_DENIAL_MESSAGES[state.reason] ?? "is restricted or unavailable to Max");
     throw new Error(`tab ${tabId} ${message}`);
   }
 
@@ -629,7 +629,7 @@ export function createTabAccessPolicy({ getGroupColor }) {
     if (!eligibilityForTab(tab, controlledBlank).eligible) {
       deniedTabIds.delete(tabId);
       invalidateTab(tabId);
-      throw new Error(`tab ${tabId} is restricted or unavailable to Aurotrone`);
+      throw new Error(`tab ${tabId} is restricted or unavailable to Max`);
     }
     await mutateStorage(persistDeniedIds);
   }

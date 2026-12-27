@@ -27,7 +27,7 @@ function namedPrompt(
   metadata: Record<string, unknown> = {},
 ) {
   return userMessage(content, timestamp, {
-    __aurotrone: { senderId: id, senderName: name, ...metadata },
+    __max: { senderId: id, senderName: name, ...metadata },
   });
 }
 function observedSender(accountId: string, reversed = false) {
@@ -86,10 +86,10 @@ it("does not treat a search-hidden source as a displayed adjacent message", () =
     searchOpen: true,
     searchQuery: compileTranscriptSearch("matching answer"),
     messages: [
-      userMessage("First request", 1000, { __aurotrone: { id: "first-prompt" } }),
-      assistantMessage("Earlier answer", 1001, { __aurotrone: { id: "earlier-answer" } }),
-      userMessage("Latest request", 1002, { __aurotrone: { id: "latest-prompt" } }),
-      assistantMessage("The matching answer", 1003, { __aurotrone: { id: "matching-answer" } }),
+      userMessage("First request", 1000, { __max: { id: "first-prompt" } }),
+      assistantMessage("Earlier answer", 1001, { __max: { id: "earlier-answer" } }),
+      userMessage("Latest request", 1002, { __max: { id: "latest-prompt" } }),
+      assistantMessage("The matching answer", 1003, { __max: { id: "matching-answer" } }),
     ],
   });
   expect(groups).toHaveLength(1);
@@ -108,13 +108,13 @@ it.each([
   boundary("[System] Scheduled report", false, {
     role: "user",
     provenance: { kind: "internal_system", sourceTool: "cron" },
-    __aurotrone: { idempotencyKey: "system-run:user" },
+    __max: { idempotencyKey: "system-run:user" },
   }),
   boundary("forwarded input", false, {
     senderSession: { sessionKey: "agent:other:main" },
     ...forwarded,
   }),
-  boundary("human prompt", true, { role: "user", __aurotrone: sender("bob") }, "Bob"),
+  boundary("human prompt", true, { role: "user", __max: sender("bob") }, "Bob"),
   boundary("forwarded input", true, {
     senderLabel: "Forwarded from main",
     ...forwarded,
@@ -131,7 +131,7 @@ it.each([
     },
   }),
   boundary("projected turn", true, {
-    __aurotrone: { turnBoundary: true },
+    __max: { turnBoundary: true },
   }),
 ])("attributes $boundary prompts (search=$searchOpen)", ({ message, recipient, searchOpen }) => {
   const alice = namedPrompt("Alice asks", 1000, "alice", "Alice");
@@ -221,7 +221,7 @@ it.each(["pending", "local"] as const)(
         assistantMessage(
           "Rollout resumed",
           1003,
-          local ? { __aurotrone: { id: "recovered", seq: 3, runId: "local-run" } } : {},
+          local ? { __max: { id: "recovered", seq: 3, runId: "local-run" } } : {},
         ),
       ],
       queue: local
@@ -306,7 +306,7 @@ it.each([
   const groups = messageGroups({
     replyPeople: people,
     messages: senders.flatMap((metadata, index) => [
-      userMessage(`Ask ${index}`, index * 2, { __aurotrone: metadata }),
+      userMessage(`Ask ${index}`, index * 2, { __max: metadata }),
       assistantMessage(`Answer ${index}`, index * 2 + 1),
     ]),
   });
@@ -353,9 +353,9 @@ it.each([
       `Reply ${index}`,
       index + 1,
       target === "current"
-        ? { aurotroneDelivery: { replyToCurrent: true } }
+        ? { maxDelivery: { replyToCurrent: true } }
         : target
-          ? { __aurotrone: { replyToId: target } }
+          ? { __max: { replyToId: target } }
           : {},
     ),
   );

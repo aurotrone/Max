@@ -1,7 +1,7 @@
 import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import { getRuntimeConfigSnapshotMetadata } from "../config/runtime-snapshot.js";
 import type { SessionGitHubPullRequestBinding } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GitCheckoutContext } from "../infra/git-read-operations.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import {
@@ -164,7 +164,7 @@ export function resolveControlUiSessionPrTarget(
 }
 
 export function resolveProjectedControlUiSessionPrTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   record: MaterializedRow,
   options: { includeBoundPullRequest?: boolean } = {},
 ) {
@@ -264,7 +264,7 @@ export function createControlUiSessionPrRead(params: {
   client: GatewayClient;
   sessionKey: string;
   agentId?: string;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   getSessionRowProjection: () => SessionRowProjection | undefined;
   isCurrentClient: () => boolean;
 }): ControlUiSessionPrRead | undefined {
@@ -305,7 +305,7 @@ export function createControlUiSessionPrRead(params: {
   let retained: ControlUiSessionPrTarget | undefined;
   let capture:
     | {
-        cfg: AurotroneConfig;
+        cfg: MaxConfig;
         query: { key: string; agentId: string };
         selected: EntryRow;
         sharing: object | undefined;
@@ -352,7 +352,7 @@ export function createControlUiSessionPrRead(params: {
       const sharing = projection.sharingRevision;
       const configRevision = getRuntimeConfigSnapshotMetadata();
       const profileVersion = readUserProfileVersion();
-      const member = operatorRoleSubject(client.preparedSessionProfile).aurotroneIdMember;
+      const member = operatorRoleSubject(client.preparedSessionProfile).maxIdMember;
       if (
         capture &&
         sharing &&

@@ -4,9 +4,9 @@ import { Session } from "node:inspector/promises";
 import path from "node:path";
 import { isMainThread, threadId, BroadcastChannel } from "node:worker_threads";
 
-if (process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR) {
+if (process.env.MAX_EXIT_LISTENER_TRACE_DIR) {
   const file = path.join(
-    process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR,
+    process.env.MAX_EXIT_LISTENER_TRACE_DIR,
     `${process.pid}-${threadId}.jsonl`,
   );
   const started = performance.now();
@@ -52,7 +52,7 @@ if (process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR) {
       stack: warning.stack,
     }),
   );
-  const channel = new BroadcastChannel("aurotrone-exit-listeners-proof");
+  const channel = new BroadcastChannel("max-exit-listeners-proof");
   const checkpoint = (phase) =>
     record("checkpoint", {
       phase,
@@ -65,13 +65,13 @@ if (process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR) {
   if (
     isMainThread &&
     process.send &&
-    path.resolve(process.argv[1] ?? "") === process.env.AUROTRONE_EXIT_LISTENER_TRACE_ENTRY
+    path.resolve(process.argv[1] ?? "") === process.env.MAX_EXIT_LISTENER_TRACE_ENTRY
   ) {
     let profiler;
     const handleMessage = async (message) => {
       if (message?.type === "exit-listeners:checkpoint") {
         try {
-          if (process.env.AUROTRONE_EXIT_LISTENER_PROFILE === "1") {
+          if (process.env.MAX_EXIT_LISTENER_PROFILE === "1") {
             if (message.phase === "ready") {
               profiler = new Session();
               profiler.connect();
@@ -86,7 +86,7 @@ if (process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR) {
               try {
                 const cpu = await profiler.post("Profiler.stop");
                 const allocations = await profiler.post("HeapProfiler.stopSampling");
-                const output = path.dirname(process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR);
+                const output = path.dirname(process.env.MAX_EXIT_LISTENER_TRACE_DIR);
                 writeFileSync(path.join(output, "cpu.cpuprofile"), JSON.stringify(cpu.profile));
                 writeFileSync(
                   path.join(output, "allocations.heapprofile"),

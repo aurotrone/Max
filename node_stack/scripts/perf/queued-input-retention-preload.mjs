@@ -6,13 +6,13 @@ import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
   assert(process.argv.includes("gateway"), "Retention preload requires an isolated Gateway");
-  const root = process.env.AUROTRONE_STATE_DIR;
+  const root = process.env.MAX_STATE_DIR;
   assert(root, "Retention preload requires an explicit synthetic state directory");
   const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-  assert.equal(fixture.format, "aurotrone-team-shape-v1", "Use a generated synthetic fixture");
+  assert.equal(fixture.format, "max-team-shape-v1", "Use a generated synthetic fixture");
 
   function census() {
-    const state = globalThis[Symbol.for("aurotrone.sessionControllers")];
+    const state = globalThis[Symbol.for("max.sessionControllers")];
     const totals = {
       controllers: 0,
       effects: 0,
@@ -41,7 +41,7 @@ if (isMainThread) {
   }
 
   process.on("message", (message) => {
-    if (message?.channel !== "aurotrone-gateway-bench-profile") {
+    if (message?.channel !== "max-gateway-bench-profile") {
       return;
     }
     const settled =

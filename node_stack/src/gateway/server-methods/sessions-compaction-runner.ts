@@ -1,4 +1,4 @@
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope-config.js";
 import { resolveContextTokensForModel } from "../../agents/context.js";
 import { resolveCompactionTimeoutMs } from "../../agents/embedded-agent-runner/compaction-safety-timeout.js";
@@ -19,12 +19,12 @@ import { readPreparedSessionCompactionInWorker } from "../../config/sessions/ses
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readTranscriptStatsAsync } from "../../config/sessions/session-transcript-stats.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveGatewaySessionModelForRun } from "../session-model-for-run.js";
 
 type GatewaySessionCompactionParams = {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: SessionEntry;
   abortSignal?: AbortSignal;
   runId?: string;
@@ -56,7 +56,7 @@ export async function prepareGatewaySessionCompaction(
     }).agentHarnessId;
     const contextEngine = params.cfg.plugins?.slots?.contextEngine?.trim();
     return (
-      (!persistedRuntime || persistedRuntime === "aurotrone") &&
+      (!persistedRuntime || persistedRuntime === "max") &&
       (!contextEngine || contextEngine === "legacy")
     );
   };

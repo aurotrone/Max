@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/slack",
+  "name": "@max/slack",
   "version": "2026.12.15",
-  "description": "Aurotrone Slack channel plugin for channels, DMs, commands, and app events.",
+  "description": "Max Slack channel plugin for channels, DMs, commands, and app events.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -17,18 +17,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -147,8 +147,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/slack",
-      "npmSpec": "@aurotrone/slack",
+      "aurohubSpec": "aurohub:@max/slack",
+      "npmSpec": "@max/slack",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.8",
       "allowInvalidConfigRecovery": true
@@ -157,7 +157,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

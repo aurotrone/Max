@@ -260,7 +260,7 @@ describe("cross-region Home composer ownership", () => {
     for (const pane of [dock.current, page.current]) {
       pane.connected = true;
       pane.currentSessionId = "shared";
-      pane.chatMessages = [{ role: "user", content: "Recent", __aurotrone: { id: "recent" } }];
+      pane.chatMessages = [{ role: "user", content: "Recent", __max: { id: "recent" } }];
       pane.chatLocalInputHistoryBySession = {};
       pane.chatHistoryPagination = { hasMore: true, olderCursor: "p1" };
     }
@@ -384,7 +384,7 @@ describe("cross-region Home composer ownership", () => {
         role: seq % 2 ? "user" : "assistant",
         timestamp: seq,
         content: "message " + seq,
-        __aurotrone: {
+        __max: {
           ...(mode === "sequence without ID" ? {} : { id }),
           seq,
           ...(source
@@ -412,7 +412,7 @@ describe("cross-region Home composer ownership", () => {
       const exact = mode === "shared row" || mode === "prefer exact row";
       const excerpt = {
         ...row(199),
-        __aurotrone: { id: "excerpt", truncated: true },
+        __max: { id: "excerpt", truncated: true },
       };
       dock.current.chatMessages = [
         ...(mode === "truncated in another transcript" ? [excerpt] : []),

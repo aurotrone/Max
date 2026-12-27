@@ -6,12 +6,12 @@ import {
   type GatewayPresenceUpdate,
   PresenceUpdateStatus,
 } from "discord-api-types/v10";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { reportChannelRoomJoin } from "max/plugin-sdk/channel-join-intro-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPresenceStore as cooldownStore } from "../../../test-support/presence-store.js";
 import { resolveDiscordGroupToolPolicy } from "../group-policy.js";
@@ -57,8 +57,8 @@ const mocks = vi.hoisted(() => ({
 
 const route = { agentId: "auro", sessionKey: "agent:auro:discord:channel:channel-1" };
 
-vi.mock("aurotrone/plugin-sdk/channel-join-intro-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-join-intro-runtime")>()),
+vi.mock("max/plugin-sdk/channel-join-intro-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-join-intro-runtime")>()),
   reportChannelRoomJoin: mocks.reportChannelRoomJoin,
 }));
 
@@ -82,8 +82,8 @@ vi.mock("../runtime.js", async (importOriginal) => ({
     },
   }),
 }));
-vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
+vi.mock("max/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/routing")>()),
   resolveAgentRoute: mocks.resolveAgentRoute,
 }));
 function thread(archived: boolean) {
@@ -93,7 +93,7 @@ function thread(archived: boolean) {
 function guildCreateEvent(): GatewayGuildCreateDispatchData {
   return {
     id: "guild-1",
-    name: "Aurotrone Guild",
+    name: "Max Guild",
     joined_at: new Date().toISOString(),
     system_channel_id: "system-channel",
     channels: [
@@ -483,7 +483,7 @@ describe("Discord guild join introductions", () => {
 
   it("rejects a guild introduction whose policy changes during permission lookup", async () => {
     const guilds = { "guild-1": { channels: { "system-channel": { enabled: true } } } };
-    let cfg: AurotroneConfig = { channels: { discord: { groupPolicy: "allowlist", guilds } } };
+    let cfg: MaxConfig = { channels: { discord: { groupPolicy: "allowlist", guilds } } };
     const readPolicy = createDiscordLivePolicyReader({
       cfg,
       accountId: "work",

@@ -1,13 +1,13 @@
 import type { FetchLike } from "@modelcontextprotocol/client";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { racePromiseWithAbortSignal } from "../../packages/retry/src/index.js";
-import type { AurotroneStateLeaseWorkerAuthority } from "../state/aurotrone-state-lease-worker-owner.js";
+import type { MaxStateLeaseWorkerAuthority } from "../state/max-state-lease-worker-owner.js";
 import {
-  type AurotroneStateAsyncLeaseContext,
-  withAurotroneStateLeaseAsync,
-} from "../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  type MaxStateAsyncLeaseContext,
+  withMaxStateLeaseAsync,
+} from "../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { buildMcpOAuthAuthorizationFetch, buildMcpOAuthHttpFetch } from "./mcp-http-fetch.js";
 import {
   McpOAuthDiagnosticError,
@@ -61,12 +61,12 @@ function isMcpOAuthRedirectRegistrationError(error: unknown): boolean {
 
 async function withMcpOAuthLease<T>(
   storeKey: string,
-  run: (lease: AurotroneStateAsyncLeaseContext, context: AurotroneStateWorkerContext) => Promise<T>,
+  run: (lease: MaxStateAsyncLeaseContext, context: MaxStateWorkerContext) => Promise<T>,
   signal?: AbortSignal,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<T> {
   context.admission.assertCurrent();
-  return await withAurotroneStateLeaseAsync(
+  return await withMaxStateLeaseAsync(
     {
       scope: "core:mcp-oauth",
       key: storeKey,
@@ -261,15 +261,15 @@ export async function recordMcpOAuthAuthorizationRequired(params: {
 
 export async function clearMcpOAuthCredentials(
   identity: McpOAuthIdentity,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
-  await clearMcpOAuthStoreKey(identity.storeKey, captureAurotroneStateWorkerContext(), authority);
+  await clearMcpOAuthStoreKey(identity.storeKey, captureMaxStateWorkerContext(), authority);
 }
 
 async function clearMcpOAuthStoreKey(
   storeKey: string,
-  context: AurotroneStateWorkerContext,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  context: MaxStateWorkerContext,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
   authority?.assertCurrent();
   await withMcpOAuthLease(
@@ -284,17 +284,17 @@ async function clearMcpOAuthStoreKey(
 
 export async function clearMcpOAuthServer(
   identity: McpOAuthIdentity,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   await clearMcpOAuthStoreKey(identity.storeKey, context, authority);
   await clearMcpOAuthRequesters(identity, context, authority);
 }
 
 export async function clearMcpOAuthRequesters(
   identity: McpOAuthIdentity,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
   const prefix = requesterMcpOAuthStoreKeyPrefix(identity.serverName, identity.serverUrl);
   const requesterKeys = await listMcpOAuthStoreKeysByPrefix(prefix, context);
@@ -337,8 +337,8 @@ async function runMcpOAuthAuthorizationAttempt(
     suppressStoredTokens?: boolean;
     login?: McpOAuthLoginLifecycle;
   },
-  lease: AurotroneStateAsyncLeaseContext,
-  context: AurotroneStateWorkerContext,
+  lease: MaxStateAsyncLeaseContext,
+  context: MaxStateWorkerContext,
 ): Promise<"authorized" | "redirect"> {
   const { auth } = await import("@modelcontextprotocol/client");
   params.login?.assertCurrent();
@@ -493,8 +493,8 @@ async function completeMcpOAuthAuthorizationUnderLease(
   identity: McpOAuthIdentity,
   config: ResolvedHttpMcpTransportConfig,
   input: { code: string; iss?: string },
-  lease: AurotroneStateAsyncLeaseContext,
-  context: AurotroneStateWorkerContext,
+  lease: MaxStateAsyncLeaseContext,
+  context: MaxStateWorkerContext,
   login?: McpOAuthLoginLifecycle,
 ): Promise<"authorized"> {
   const authorizationCode = normalizeOptionalString(input.code);
@@ -546,7 +546,7 @@ export async function completeOAuthCallback(
   config: ResolvedHttpMcpTransportConfig,
   input: { code: string; state: string; iss?: string },
   login?: McpOAuthLoginLifecycle,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<"authorized" | "expired"> {
   return await withMcpOAuthLease(
     identity.storeKey,

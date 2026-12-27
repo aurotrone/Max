@@ -3,9 +3,9 @@ import {
   installProviderHttpMockCleanup,
   oversizedJsonResponse,
   requireFirstPostJsonRecordRequest,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import { streamedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
-import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import { streamedJsonResponse } from "max/plugin-sdk/test-fixtures";
+import type { VideoGenerationRequest } from "max/plugin-sdk/video-generation";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 const { postJsonRequestMock, fetchWithTimeoutMock, pollProviderOperationJsonMock } =

@@ -1,30 +1,30 @@
-import { adaptScopedAccountAccessor } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { adaptScopedAccountAccessor } from "max/plugin-sdk/channel-config-helpers";
 import type {
   ChannelThreadingContext,
   ChannelThreadingToolContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { missingTargetError } from "aurotrone/plugin-sdk/channel-feedback";
-import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { missingTargetError } from "max/plugin-sdk/channel-feedback";
+import { identityEntryAuthenticationClassifier } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   type ChannelMessageSendTextContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   createAllowlistProviderOpenWarningCollector,
   createConditionalWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-policy";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createChannelDirectoryAdapter,
   listResolvedDirectoryGroupEntriesFromMapKeys,
   listResolvedDirectoryUserEntriesFromAllowFrom,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/directory-runtime";
+import { createLazyRuntimeNamedExport } from "max/plugin-sdk/lazy-runtime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleChatAccount, type ResolvedGoogleChatAccount } from "./accounts.js";
 import { shouldSuppressGoogleChatManualExecApprovalFollowupPayload } from "./approval-card-actions.js";
 import { formatGoogleChatAllowFromEntry } from "./channel-base.js";
@@ -66,7 +66,7 @@ const collectGoogleChatOpenGroupFindings = createConditionalWarningCollector.fin
 });
 
 const collectGoogleChatSecurityWarnings = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedGoogleChatAccount;
 }) => [
   ...collectGoogleChatOpenGroupFindings(params),
@@ -122,7 +122,7 @@ export const googlechatThreadingAdapter = {
     context,
     hasRepliedRef,
   }: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
     context: ChannelThreadingContext;
     hasRepliedRef?: { value: boolean };
@@ -151,7 +151,7 @@ export const googlechatPairingTextAdapter = {
     message,
     accountId,
   }: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     id: string;
     message: string;
     accountId?: string | null;

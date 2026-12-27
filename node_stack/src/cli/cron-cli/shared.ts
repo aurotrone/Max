@@ -2,12 +2,12 @@ import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
 import { readCronJobNotFoundError } from "../../../packages/gateway-protocol/src/gateway-error-details.js";
 import { truncateToVisibleWidth, visibleWidth } from "../../../packages/terminal-core/src/ansi.js";
@@ -325,14 +325,14 @@ function formatCronJobMatches(matches: readonly CronCliJobMatch[]): string {
 
 export function exitForCronLookupMiss(jobId: string): never {
   const id = sanitizeTerminalText(jobId);
-  const listCommand = formatCliCommand("aurotrone cron list --all");
+  const listCommand = formatCliCommand("max cron list --all");
   const humanOutput = danger(
     formatErrorMessage(
-      `Aurotrone couldn’t find the automation “${id}”. Run \`${listCommand}\` to see IDs for enabled and disabled automations.`,
+      `Max couldn’t find the automation “${id}”. Run \`${listCommand}\` to see IDs for enabled and disabled automations.`,
     ),
   );
   if (isJsonOutputModeActive(process.argv)) {
-    const message = `Automation not found: ${id}. Run \`${formatCliCommand("aurotrone cron list")}\` to see recent automation ids.`;
+    const message = `Automation not found: ${id}. Run \`${formatCliCommand("max cron list")}\` to see recent automation ids.`;
     throw new ExpectedCliError({ message, humanOutput, machineOutput: message });
   }
   defaultRuntime.error(humanOutput);
@@ -367,7 +367,7 @@ export async function warnIfCronSchedulerDisabled(opts: GatewayRpcOpts) {
     defaultRuntime.error(
       [
         "warning: the automations scheduler is disabled in the Gateway; jobs are saved but will not run automatically.",
-        "To enable automatic runs, set `cron.enabled: true` (or remove `cron.enabled: false`), remove `AUROTRONE_SKIP_CRON=1` from the Gateway's launch environment, and restart the Gateway.",
+        "To enable automatic runs, set `cron.enabled: true` (or remove `cron.enabled: false`), remove `MAX_SKIP_CRON=1` from the Gateway's launch environment, and restart the Gateway.",
         store ? `store: ${store}` : "",
       ]
         .filter(Boolean)

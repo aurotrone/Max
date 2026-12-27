@@ -1,9 +1,9 @@
 import path from "node:path";
 import { afterAll, expect, it } from "vitest";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   estimateParentForkPromptTokens,
@@ -44,10 +44,10 @@ const call = assistant("call", null, {
   stopReason: "toolUse",
 });
 const pending = assistant("pending", "first", {
-  provider: "aurotrone",
+  provider: "max",
   model: "automation-result",
   excludeFromContext: true,
-  aurotroneModelPlacement: "pending",
+  maxModelPlacement: "pending",
   content: "background result body",
   usage: { input: 999999, output: 1 },
 });
@@ -55,7 +55,7 @@ const placement = {
   type: "custom",
   id: "placement",
   parentId: "pending",
-  customType: "aurotrone.background-result-placement",
+  customType: "max.background-result-placement",
   data: { afterEntryId: "first", resultEntryIds: ["pending"] },
   extra: "projection bytes",
 };
@@ -87,7 +87,7 @@ const fixtures = {
   artifactTail: [
     header,
     assistant("first", null),
-    assistant("notice", "first", { provider: "aurotrone", model: "delivery-notice" }),
+    assistant("notice", "first", { provider: "max", model: "delivery-notice" }),
     assistant("unfinished", "notice", { stopReason: "toolUse" }),
   ],
   pendingTail: [header, assistant("first", null), pending],
@@ -104,7 +104,7 @@ const fixtures = {
       type: "custom_message",
       id: "override",
       parentId: "first",
-      customType: "aurotrone.system-update",
+      customType: "max.system-update",
       content: "old override",
       display: true,
       details: { kind: "prompt-update" },
@@ -113,7 +113,7 @@ const fixtures = {
       type: "custom",
       id: "restart",
       parentId: "override",
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data: { restart: true },
     },
     {
@@ -155,7 +155,7 @@ const fixtures = {
       content: [
         {
           type: "text",
-          text: "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.",
+          text: "[max] missing tool result in session history; inserted synthetic error result for transcript repair.",
         },
       ],
     }),
@@ -178,7 +178,7 @@ const fixtures = {
       content: [
         {
           type: "text",
-          text: "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.",
+          text: "[max] missing tool result in session history; inserted synthetic error result for transcript repair.",
         },
       ],
     }),
@@ -241,8 +241,8 @@ it.each(Object.entries(fixtures))(
   (name, events) => {
     const storePath = path.join(dirs.make(), name + ".sqlite");
     const options = { agentId: "main", path: storePath };
-    const database = openAurotroneAgentDatabase(options);
-    runAurotroneAgentWriteTransaction(() => {
+    const database = openMaxAgentDatabase(options);
+    runMaxAgentWriteTransaction(() => {
       appendTranscriptEventsInTransaction(
         database,
         { ...options, sessionKey: "agent:main:parent", sessionId: "parent" },
@@ -282,13 +282,13 @@ it.each(Object.entries(fixtures))(
 
 it("rolls back a streamed child header when hydration fails", () => {
   const options = { agentId: "main", path: path.join(dirs.make(), "rollback.sqlite") };
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   const scope = { ...options, sessionKey: "agent:main:parent", sessionId: "parent" };
-  runAurotroneAgentWriteTransaction(() => {
+  runMaxAgentWriteTransaction(() => {
     appendTranscriptEventsInTransaction(database, scope, [header, assistant("body", null)]);
   }, options);
   expect(() =>
-    runAurotroneAgentWriteTransaction(() => {
+    runMaxAgentWriteTransaction(() => {
       const source = planSqliteParentForkSource(database, "parent");
       if (!source) {
         throw new Error("missing source");

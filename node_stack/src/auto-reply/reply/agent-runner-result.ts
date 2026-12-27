@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { createMissingReplyNotice } from "../../agents/reply-completion.js";
 import {
   createSessionMaintenanceFollowup,
@@ -344,7 +344,7 @@ export async function finalizeReplyAgentRun(
         meta?.aborted ||
         meta?.yielded ||
         meta?.error ||
-        meta?.agentMeta?.agentHarnessId !== AUROTRONE_AGENT_RUNTIME_ID ||
+        meta?.agentMeta?.agentHarnessId !== MAX_AGENT_RUNTIME_ID ||
         auth === undefined ||
         cfg.agents?.defaults?.compaction?.enabled === false
       ) {

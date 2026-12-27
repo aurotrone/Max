@@ -2,7 +2,7 @@ import { isMainThread, Worker } from "node:worker_threads";
 
 if (isMainThread && process.send) {
   const dispatches = [];
-  const countReads = process.env.AUROTRONE_USAGE_BENCH_COUNT_READS === "1";
+  const countReads = process.env.MAX_USAGE_BENCH_COUNT_READS === "1";
   // oxlint-disable-next-line typescript/unbound-method -- Every call below restores the sending Worker as its receiver.
   const postMessage = Worker.prototype.postMessage;
   Worker.prototype.postMessage = function (message, ...args) {

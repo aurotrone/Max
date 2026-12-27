@@ -3,15 +3,15 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { resolveWorkerVisibleHistoryProjection } from "./session-accessor.sqlite-history-projection.worker.js";
 import type { CurrentTranscriptProjection } from "./session-accessor.sqlite-projection-read.js";
 
 function createProjection(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
 ): CurrentTranscriptProjection {
   return {
@@ -47,14 +47,14 @@ describe("resolveWorkerVisibleHistoryProjection", () => {
     }
   });
 
-  function openTempAgentDb(): AurotroneAgentDatabase {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-history-proj-lru-"));
-    const database = openAurotroneAgentDatabase({
+  function openTempAgentDb(): MaxAgentDatabase {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-history-proj-lru-"));
+    const database = openMaxAgentDatabase({
       agentId: "main",
-      env: { ...process.env, AUROTRONE_STATE_DIR: dir },
+      env: { ...process.env, MAX_STATE_DIR: dir },
     });
     cleanups.push(() => {
-      closeAurotroneAgentDatabaseByPath(database.path);
+      closeMaxAgentDatabaseByPath(database.path);
       fs.rmSync(dir, { recursive: true, force: true });
     });
     return database;

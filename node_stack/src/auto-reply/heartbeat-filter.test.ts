@@ -145,11 +145,11 @@ describe("filterHeartbeatTranscriptArtifacts", () => {
   );
 
   it.each([
-    "[Aurotrone heartbeat poll]",
-    "[Aurotrone exec completion]",
-    "[Aurotrone exec completion]\nDisable automatic completion turns with tools.exec.notifyOnExit=false; check per-agent overrides. Background exec and process poll remain available.",
-    "[Aurotrone cron wake]",
-    "[Aurotrone session event]",
+    "[Max heartbeat poll]",
+    "[Max exec completion]",
+    "[Max exec completion]\nDisable automatic completion turns with tools.exec.notifyOnExit=false; check per-agent overrides. Background exec and process poll remain available.",
+    "[Max cron wake]",
+    "[Max session event]",
   ])("removes no-op wake pairs for %s", (marker) => {
     expectFiltered(
       [
@@ -336,7 +336,7 @@ describe("filterHeartbeatTranscriptArtifacts", () => {
       anthropicResult("tool_result", "recorded"),
       { type: "text", text: "what model are you" },
     ]);
-    const assistantMessage = assistant("I am Aurotrone.");
+    const assistantMessage = assistant("I am Max.");
     expectFiltered(
       [wake, heartbeatCall("tool_use", false), mixedUserMessage, assistantMessage],
       [mixedUserMessage, assistantMessage],

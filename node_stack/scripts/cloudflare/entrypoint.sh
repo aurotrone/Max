@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-STATE_ROOT=/home/node/.aurotrone
+STATE_ROOT=/home/node/.max
 CONFIG=/etc/litestream.yml
 
 mkdir -p "$STATE_ROOT/state" "$STATE_ROOT/agents"
@@ -152,7 +152,7 @@ function localDatabasePath(key) {
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || /\s/.test(segment))) {
     throw new Error(`unsafe replica database path in R2 listing: ${key}`);
   }
-  return `/home/node/.aurotrone/${root}/${segments.join("/")}`;
+  return `/home/node/.max/${root}/${segments.join("/")}`;
 }
 
 const databasePaths = new Set();
@@ -192,6 +192,6 @@ else
   log "sqlite state already present; restore skipped"
 fi
 
-log "starting Litestream replication with Aurotrone gateway child"
+log "starting Litestream replication with Max gateway child"
 exec litestream replicate -config "$CONFIG" \
-  -exec "node aurotrone.mjs gateway --allow-unconfigured --bind lan --port 8080 --auth token"
+  -exec "node max.mjs gateway --allow-unconfigured --bind lan --port 8080 --auth token"

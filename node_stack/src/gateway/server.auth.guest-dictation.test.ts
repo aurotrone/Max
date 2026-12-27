@@ -1,6 +1,6 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, test, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
@@ -103,7 +103,7 @@ test("guest dictation crosses the real WebSocket authorization boundary", async 
     },
   });
   setTestPluginRegistry(registry);
-  const identityDir = tempDirs.make("aurotrone-guest-dictation-");
+  const identityDir = tempDirs.make("max-guest-dictation-");
   mark("gateway-start");
   await withGatewayServer(async ({ port }) => {
     mark("session-setup");

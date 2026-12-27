@@ -1,17 +1,17 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { completeMcpOAuthAuthorization, resolveMcpOAuthAccessToken } from "./mcp-oauth.js";
 import { withTempHome } from "./mcp-oauth.test-harness.js";
 import { resolvedOAuthConfig, withMcpOAuthProviderForTest } from "./mcp-oauth.test-support.js";
 
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 const lookupMock = vi.hoisted(() => vi.fn());
 const redirectRefusal = "Refusing to follow cross-origin redirect for POST request body";
 const homeOptions = {
-  prefix: "aurotrone-mcp-oauth-redirect-",
+  prefix: "max-mcp-oauth-redirect-",
   skipSessionCleanup: true,
-  env: { AUROTRONE_CONFIG_PATH: undefined, AUROTRONE_STATE_DIR: undefined },
+  env: { MAX_CONFIG_PATH: undefined, MAX_STATE_DIR: undefined },
 };
 
 class TestDispatcher {

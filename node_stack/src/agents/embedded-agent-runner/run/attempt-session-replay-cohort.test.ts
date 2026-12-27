@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withTestTimeout } from "../../../../test/helpers/promise.js";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
@@ -23,13 +23,13 @@ import type { ContextEngine } from "../../../context-engine/types.js";
 import type { Context } from "../../../llm/types.js";
 import { recordGatewaySessionRunFailure } from "../../../sessions/session-run-error.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../../state/max-agent-db-readonly.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   createTestAdmittedRunContext,
   withTestRunAdmission,
@@ -71,7 +71,7 @@ describe("transcript replay cohorts", () => {
         false,
         async (fixture) => {
           const readStoredBytes = () => {
-            const rows = withAurotroneAgentDatabaseReadOnly(
+            const rows = withMaxAgentDatabaseReadOnly(
               (database) =>
                 readTranscriptEventRows(database, fixture.target.sessionId).map(
                   (row) => row.eventJson,
@@ -111,12 +111,12 @@ describe("transcript replay cohorts", () => {
                 if (!selected) {
                   return readCohort(...args);
                 }
-                openAurotroneAgentDatabase(database);
+                openMaxAgentDatabase(database);
                 const entered = createDeferredCore();
                 const release = createDeferredCore();
                 const hydrated = createDeferredCore();
                 let writerSettled = false;
-                const writer = runAurotroneAgentWriteAdmission(database, async () => {
+                const writer = runMaxAgentWriteAdmission(database, async () => {
                   entered.resolve();
                   await release.promise;
                   writerSettled = true;
@@ -346,7 +346,7 @@ describe("transcript replay cohorts", () => {
                           ],
                           "toolUse",
                         ),
-                        { __aurotrone: { runId: fixture.attempt.runId } },
+                        { __max: { runId: fixture.attempt.runId } },
                       ),
                     );
                   } else {
@@ -719,7 +719,7 @@ describe("transcript replay cohorts", () => {
           const consume = vi.fn();
           const preparation = phase === "selected-initial" ? fixture.prepare() : undefined;
           const pending = preparation ?? admit!(consume);
-          let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
+          let closing: ReturnType<typeof closeMaxAgentDatabaseByPathAsync> | undefined;
           try {
             await awaitGateBeforeSettlement(
               validated.promise,
@@ -729,7 +729,7 @@ describe("transcript replay cohorts", () => {
             if (change === "rewrite") {
               expect(original.removeTrailingEntries(() => true)).toBeGreaterThan(0);
             } else if (change === "close") {
-              closing = closeAurotroneAgentDatabaseByPathAsync(fixture.target.storePath!);
+              closing = closeMaxAgentDatabaseByPathAsync(fixture.target.storePath!);
             } else {
               fixture.revoke();
             }
@@ -762,7 +762,7 @@ describe("transcript replay cohorts", () => {
 });
 
 it("preserves prompt and transcript bytes when the context engine needs no presence read", async () => {
-  await withAurotroneTestState({ label: "attempt-message-presence" }, async (state) => {
+  await withMaxTestState({ label: "attempt-message-presence" }, async (state) => {
     for (const shape of ["fresh", "resumed", "compacted", "long"]) {
       const scope = {
         agentId: "main",

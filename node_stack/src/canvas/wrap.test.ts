@@ -27,9 +27,9 @@ it("confirms current widget height on each parent chat-host notification", () =>
       receive = handler;
     },
   });
-  receive({ source: parent, data: { type: "aurotrone:widget-chat-host" } });
+  receive({ source: parent, data: { type: "max:widget-chat-host" } });
   expect(postMessage).not.toHaveBeenCalled();
-  const data = { type: "aurotrone:widget-chat-host", measure: true };
+  const data = { type: "max:widget-chat-host", measure: true };
   receive({ source: parent, data });
   viewport.innerWidth = 668;
   receive({ source: {}, data });
@@ -40,7 +40,7 @@ it("confirms current widget height on each parent chat-host notification", () =>
   receive({ source: parent, data });
   expect(postMessage.mock.calls).toEqual(
     [120, 80, 80].map((reportedHeight) => [
-      { type: "aurotrone:widget-size", height: reportedHeight },
+      { type: "max:widget-size", height: reportedHeight },
       "*",
     ]),
   );
@@ -57,7 +57,7 @@ it.each([
   (_label, message, expectedMessage, source, expectedSource) => {
     const html = buildWidgetDocument("Failure", '<script>throw new Error("Broken")</script>');
     const bridge = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find((match) =>
-      match[1]?.includes("aurotrone:widget-runtime-error"),
+      match[1]?.includes("max:widget-runtime-error"),
     );
     if (!bridge?.[1]) {
       throw new Error("Runtime error bridge missing");
@@ -95,7 +95,7 @@ it.each([
     rejection({ reason: "Plain rejection" });
     error({ message: "Over budget" });
     const report = (data: Record<string, unknown>) => [
-      { type: "aurotrone:widget-runtime-error", ...data },
+      { type: "max:widget-runtime-error", ...data },
       "*",
     ];
     expect(postMessage.mock.calls).toEqual([
@@ -138,13 +138,13 @@ async function bootWrappedWidget(body: string) {
   frame.document.open();
   frame.document.write(buildWidgetDocument("Links", body));
   frame.document.close();
-  const port = offers.find((offer) => offer.type === "aurotrone:widget-bridge-port-offer")!.port!;
+  const port = offers.find((offer) => offer.type === "max:widget-bridge-port-offer")!.port!;
   onTestFinished(() => port.close());
   const received: Array<{ type: string; method?: string }> = [];
   port.addEventListener("message", (event) => received.push(messageData.get!.call(event)));
   port.start();
-  port.postMessage({ type: "aurotrone:widget-host-init", ticket: "ticket" });
-  await vi.waitFor(() => expect(received[0]?.type).toBe("aurotrone:widget-host-init-ack"));
+  port.postMessage({ type: "max:widget-host-init", ticket: "ticket" });
+  await vi.waitFor(() => expect(received[0]?.type).toBe("max:widget-host-init-ack"));
   return { frame, port, received };
 }
 it("never turns script-dispatched link clicks into host.open", async () => {
@@ -166,11 +166,11 @@ it("never turns script-dispatched link clicks into host.open", async () => {
     }
   }
   void (
-    frame as unknown as { aurotrone: { state: { emit: (payload: unknown) => unknown } } }
-  ).aurotrone.state.emit({ live: true });
+    frame as unknown as { max: { state: { emit: (payload: unknown) => unknown } } }
+  ).max.state.emit({ live: true });
   await vi.waitFor(() => expect(received.at(-1)?.method).toBe("state.emit"));
   expect(received.map((message) => message.method ?? message.type)).toEqual([
-    "aurotrone:widget-host-init-ack",
+    "max:widget-host-init-ack",
     "state.emit",
   ]);
   expect(events.map((event) => event.defaultPrevented)).toEqual(events.map(() => false));
@@ -185,18 +185,18 @@ it("keeps its private bridge port from a widget's MessageEvent data override", a
       'const original=Object.getOwnPropertyDescriptor(MessageEvent.prototype,"data");' +
       'Object.defineProperty(MessageEvent.prototype,"data",{configurable:true,' +
       "get(){const data=original.get.call(this);" +
-      'if(String(data?.type).startsWith("aurotrone:"))window.stolen.push(this.target);return data;}});</script>',
+      'if(String(data?.type).startsWith("max:"))window.stolen.push(this.target);return data;}});</script>',
   );
   const widget = frame as unknown as {
     stolen: unknown[];
-    aurotrone: { state: { emit: (payload: unknown) => Promise<unknown> } };
+    max: { state: { emit: (payload: unknown) => Promise<unknown> } };
   };
-  const emitted = widget.aurotrone.state.emit({ live: true });
+  const emitted = widget.max.state.emit({ live: true });
   await vi.waitFor(() => expect(received.at(-1)?.method).toBe("state.emit"));
   const { id } = received.at(-1) as unknown as { id: string };
-  port.postMessage({ type: "aurotrone:widget-bridge-response", id, ok: true, result: { ok: true } });
+  port.postMessage({ type: "max:widget-bridge-response", id, ok: true, result: { ok: true } });
   await expect(emitted).resolves.toEqual({ ok: true });
-  const control = { type: "aurotrone:control" };
+  const control = { type: "max:control" };
   expect(new MessageEvent("message", { data: control }).data).toBe(control);
   expect(widget.stolen).toHaveLength(1);
   expect(widget.stolen[0]).toBeNull();

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { root, type Root } from "@aurotrone/fs-safe";
+import { root, type Root } from "@max/fs-safe";
 import { mcpOAuthStoreKeyFromLegacyFileName } from "../agents/mcp-oauth-identity.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { pathMayExistSync } from "./path-existence.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
 import type { LegacyMcpOAuthDetection } from "./state-migrations.mcp-oauth.types.js";
@@ -109,10 +109,10 @@ function storeKeyForSource(sourcePath: string): string {
   return storeKey;
 }
 
-async function markLegacySourceRemoved(context: AurotroneStateWorkerContext, sourceKey: string) {
-  const { runAurotroneStateWorkerOperation } =
-    await import("../state/aurotrone-state-worker-store.js");
-  await runAurotroneStateWorkerOperation(
+async function markLegacySourceRemoved(context: MaxStateWorkerContext, sourceKey: string) {
+  const { runMaxStateWorkerOperation } =
+    await import("../state/max-state-worker-store.js");
+  await runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "legacyMcpOAuth.markRemoved", input: { sourceKey } }),
     {
@@ -127,7 +127,7 @@ async function migrateOneStore(params: {
   stateRoot: Root;
   stateDir: string;
   sourcePath: string;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   beforeClaim?: (sourcePath: string) => void;
   removeSource?: (sourcePath: string) => Promise<void> | void;
 }): Promise<MigrationMessages> {
@@ -146,8 +146,8 @@ async function migrateOneStore(params: {
   });
   await source.recoverLinkedMove();
   const sourceKey = resolveLegacyMigrationSourceKey("mcp-oauth-json", params.sourcePath);
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  const receipt = await executeAurotroneStateWorker(params.context, {
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  const receipt = await executeMaxStateWorker(params.context, {
     type: "legacyMcpOAuth.readReceipt",
     input: { sourceKey },
   });
@@ -274,11 +274,11 @@ export async function migrateLegacyMcpOAuthStores(params: {
   }
   const [
     { withLegacyMigrationStateLock },
-    { captureAurotroneStateWorkerContext },
+    { captureMaxStateWorkerContext },
     { withRootBoundedLegacyFileLock },
   ] = await Promise.all([
     import("./state-migrations.lock.js"),
-    import("../state/aurotrone-state-worker-context.js"),
+    import("../state/max-state-worker-context.js"),
     import("./state-migrations.mcp-oauth-lock.js"),
   ]);
   return await withLegacyMigrationStateLock({
@@ -309,7 +309,7 @@ export async function migrateLegacyMcpOAuthStores(params: {
           warnings: [`Failed reading legacy MCP OAuth directory: ${String(error)}`],
         };
       }
-      const context = captureAurotroneStateWorkerContext({ env });
+      const context = captureMaxStateWorkerContext({ env });
       for (const sourcePath of sourcePaths) {
         try {
           params.beforeLegacyLock?.(sourcePath);
@@ -331,7 +331,7 @@ export async function migrateLegacyMcpOAuthStores(params: {
         } catch (error) {
           const staleGuidance =
             (error as { code?: unknown }).code === "file_lock_stale"
-              ? " Verify no older Aurotrone process is running, remove the retired .lock sidecar, and rerun Doctor."
+              ? " Verify no older Max process is running, remove the retired .lock sidecar, and rerun Doctor."
               : "";
           warnings.push(
             `Failed locking legacy MCP OAuth store ${path.basename(sourcePath)}: ${String(error)}.${staleGuidance}`,

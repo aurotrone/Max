@@ -188,7 +188,7 @@ async function prepare(
 it.each([undefined, "PNPM_CONFIG_STORE_DIR", "npm_config_store_dir"])(
   "installs the pinned guest image without session credentials or writable Git metadata (store=%s)",
   async (key) => {
-    const storeDir = key ? "/operator/pnpm-store" : "/tmp/aurotrone-deps/data/pnpm/store";
+    const storeDir = key ? "/operator/pnpm-store" : "/tmp/max-deps/data/pnpm/store";
     const config =
       key === undefined
         ? cfg
@@ -214,11 +214,11 @@ it.each([undefined, "PNPM_CONFIG_STORE_DIR", "npm_config_store_dir"])(
       network: "bridge",
       env: {
         CI: "1",
-        HOME: "/tmp/aurotrone-deps",
-        XDG_CONFIG_HOME: "/tmp/aurotrone-deps/config",
-        XDG_DATA_HOME: "/tmp/aurotrone-deps/data",
-        XDG_STATE_HOME: "/tmp/aurotrone-deps/state",
-        XDG_CACHE_HOME: "/tmp/aurotrone-deps/cache",
+        HOME: "/tmp/max-deps",
+        XDG_CONFIG_HOME: "/tmp/max-deps/config",
+        XDG_DATA_HOME: "/tmp/max-deps/data",
+        XDG_STATE_HOME: "/tmp/max-deps/state",
+        XDG_CACHE_HOME: "/tmp/max-deps/cache",
         PNPM_CONFIG_STORE_DIR: storeDir,
         npm_config_store_dir: storeDir,
       },
@@ -240,7 +240,7 @@ it.each([undefined, "PNPM_CONFIG_STORE_DIR", "npm_config_store_dir"])(
   },
 );
 
-it.runIf(process.env.AUROTRONE_TEST_SANDBOX_HOME_IMAGE)(
+it.runIf(process.env.MAX_TEST_SANDBOX_HOME_IMAGE)(
   "installs offline with an absent image HOME and read-only root",
   async () => {
     const { buildSandboxCreateArgs } = await import("./container-allocation.js");
@@ -256,7 +256,7 @@ it.runIf(process.env.AUROTRONE_TEST_SANDBOX_HOME_IMAGE)(
     mocks.registry.mockResolvedValue({ entries: [] });
     mocks.ensure.mockImplementation(async (params) => {
       const { argv, env } = buildSandboxCreateArgs({
-        name: `aurotrone-home-test-${process.pid}`,
+        name: `max-home-test-${process.pid}`,
         cfg: params.cfg.docker,
         scopeKey: "home-test",
       });
@@ -292,7 +292,7 @@ it.runIf(process.env.AUROTRONE_TEST_SANDBOX_HOME_IMAGE)(
           ...cfg,
           docker: {
             ...cfg.docker,
-            image: process.env.AUROTRONE_TEST_SANDBOX_HOME_IMAGE!,
+            image: process.env.MAX_TEST_SANDBOX_HOME_IMAGE!,
             readOnlyRoot: true,
             network: "none",
             user: "1001:1001",
@@ -371,7 +371,7 @@ it.each([false, true])(
 it.skipIf(process.platform === "win32")(
   "runs the background install when the image lacks ionice",
   async () => {
-    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-install-priority-"));
+    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "max-install-priority-"));
     try {
       await fs.writeFile(path.join(bin, "pnpm"), '#!/bin/sh\nprintf "%s\\n" "$@"\n', {
         mode: 0o700,

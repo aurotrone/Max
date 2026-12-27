@@ -22,7 +22,7 @@ import {
   writeRestartJsonText,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -151,7 +151,7 @@ export async function measureRestartLaneFlood(options: {
     tools: { allow: ["cron"], codeMode: { enabled: false } },
     diagnostics: { enabled: true },
   };
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "restart-lane-flood",
     cwd: options.cwd,
     entrypoint: options.profileDir
@@ -167,8 +167,8 @@ export async function measureRestartLaneFlood(options: {
     state: { layout: "split" },
     env: {
       ...restartEnv,
-      AUROTRONE_NO_RESPAWN: "1",
-      ...(options.profileDir ? { AUROTRONE_PERF_RESTART_METRICS_DIR: options.profileDir } : {}),
+      MAX_NO_RESPAWN: "1",
+      ...(options.profileDir ? { MAX_PERF_RESTART_METRICS_DIR: options.profileDir } : {}),
     },
     signal: options.signal,
     startTimeoutMs: 180_000,

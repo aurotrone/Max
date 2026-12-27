@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/session-share",
+  "name": "@max/session-share",
   "version": "2026.12.15",
   "private": true,
-  "description": "Read-only Aurotrone sessions on paired gateways",
+  "description": "Read-only Max sessions on paired gateways",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

@@ -55,16 +55,16 @@ Example with a stable public host:
 ## CLI
 
 ```bash
-aurotrone voicecall call --to "+15555550123" --message "Hello from Aurotrone"
-aurotrone voicecall start --to "+15555550123"   # alias for call
-aurotrone voicecall continue --call-id <id> --message "Any questions?"
-aurotrone voicecall speak --call-id <id> --message "One moment"
-aurotrone voicecall dtmf --call-id <id> --digits "ww123456#"
-aurotrone voicecall end --call-id <id>
-aurotrone voicecall status --call-id <id>
-aurotrone voicecall tail
-aurotrone voicecall latency                      # summarize turn latency from logs
-aurotrone voicecall expose --mode funnel
+max voicecall call --to "+15555550123" --message "Hello from Max"
+max voicecall start --to "+15555550123"   # alias for call
+max voicecall continue --call-id <id> --message "Any questions?"
+max voicecall speak --call-id <id> --message "One moment"
+max voicecall dtmf --call-id <id> --digits "ww123456#"
+max voicecall end --call-id <id>
+max voicecall status --call-id <id>
+max voicecall tail
+max voicecall latency                      # summarize turn latency from logs
+max voicecall expose --mode funnel
 ```
 
 When the Gateway is already running, operational `voicecall` commands
@@ -84,8 +84,8 @@ Custom `--file` inputs for `latency` and `tail` must be regular files (symlinks
 to regular files are supported). FIFOs and other nonregular inputs are rejected
 without waiting for a writer.
 
-Voice Call JSONL logs are retired pre-July state. Upgrade through Aurotrone
-2026.9.7 and run `aurotrone doctor --fix` to import them into SQLite before
+Voice Call JSONL logs are retired pre-July state. Upgrade through Max
+2026.9.7 and run `max doctor --fix` to import them into SQLite before
 updating. That release preserves call data, event ordering, and the original
 log as `calls.jsonl.migrated`. Current Doctor preserves any remaining source
 and reports the intermediate upgrade; runtime reads only the current SQLite format.

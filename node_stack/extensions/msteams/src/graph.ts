@@ -2,12 +2,12 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   captureChannelReadAuthority,
   responseWithRelease,
-} from "aurotrone/plugin-sdk/fetch-runtime";
+} from "max/plugin-sdk/fetch-runtime";
 import {
   createProviderHttpError,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard, type AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard, type MaxConfig } from "../runtime-api.js";
 import { resolveMSTeamsRuntimeAccount } from "./accounts.js";
 import { PUBLIC_GRAPH_ORIGIN, resolveGraphOrigin } from "./attachments/shared.js";
 import { resolveMSTeamsSdkCloudOptions } from "./cloud.js";
@@ -230,7 +230,7 @@ export async function resolveGraphToken(
 ): Promise<MSTeamsGraphToken> {
   const assertRequestCurrent = captureGraphRequestCurrentness(captureChannelReadAuthority());
   assertRequestCurrent?.();
-  const openAuroCfg = cfg as AurotroneConfig;
+  const openAuroCfg = cfg as MaxConfig;
   const {
     accountId,
     config: msteamsCfg,

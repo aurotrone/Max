@@ -31,7 +31,7 @@ const {
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 
 function makeTempRoot(files: Record<string, string> = {}): string {
-  const root = tempRoots.make("aurotrone-cli-bootstrap-imports-");
+  const root = tempRoots.make("max-cli-bootstrap-imports-");
   mkdirSync(join(root, "dist", "cli"), { recursive: true });
   for (const [file, source] of Object.entries(files)) {
     fixtureFiles(root).write(file, source);
@@ -142,7 +142,7 @@ describe("check-cli-bootstrap-imports", () => {
       "dist/native-hook-relay/entry.js":
         'import "../client.js";\nvoid import("../gateway-call.js");\n',
       "dist/client.js":
-        'import "kysely";\nimport "@aurotrone/fs-safe/config";\nimport "@aurotrone/proc-safe/errors";\n',
+        'import "kysely";\nimport "@max/fs-safe/config";\nimport "@max/proc-safe/errors";\n',
     });
     expect(relayErrors({ rootDir: root })).toEqual([]);
   });
@@ -283,7 +283,7 @@ describe("check-cli-bootstrap-imports", () => {
         'export * from "export-all";',
         'export { value } from "export-named";',
         'createRequire(import.meta.url)("../../package.json");',
-        'moduleNamespace.createRequire(import.meta.url)("@aurotrone/fs-safe/temp");',
+        'moduleNamespace.createRequire(import.meta.url)("@max/fs-safe/temp");',
         'import "final-external"',
       ].join("\n"),
       "github-exec-launcher.mjs": 'import "yaml";\n',
@@ -296,7 +296,7 @@ describe("check-cli-bootstrap-imports", () => {
     expectWorkerErrors(root, [
       importError("github-exec-launcher", "yaml"),
       importError("service-child-group-anchor", "signal-exit"),
-      ...`../../package.json ./lazy.mjs @aurotrone/fs-safe/temp bun:ffi-extra export-all
+      ...`../../package.json ./lazy.mjs @max/fs-safe/temp bun:ffi-extra export-all
 export-named final-external koffi left-pad nested-template nested numbered`
         .split(/\s+/u)
         .map((specifier) => importError("worker", specifier)),

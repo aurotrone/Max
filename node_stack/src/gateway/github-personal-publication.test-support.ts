@@ -4,10 +4,10 @@ import {
   resolveManagedGitHubProfileDir,
   writeManagedGitHubProfileFiles,
 } from "../agents/github-tool-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { updateUserGitHubConnection } from "../state/user-github-connections.test-support.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
@@ -169,14 +169,14 @@ export async function createPersonalPublicationFixture() {
     }),
   };
   const runtime = { live: true, verifiedAccount: account, client };
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   const context = {
     getRuntimeConfig: () => config,
     getClientConnIds: (filter?: (candidate: GatewayClient) => boolean) =>
       new Set(runtime.live && (!filter || filter(runtime.client)) ? [runtime.client.connId!] : []),
   } as unknown as GatewayRequestContext;
   const action = await preparePersonalPublicationFixtureAction({ client, context });
-  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+  const placements = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
   const coordinator = createTestGitHubPublicationCoordinator({ placements });
   return {
     owner,
@@ -223,10 +223,10 @@ export async function callPersonalPublicationRpc(
 export async function restartPersonalPublicationFixture(fixture: PersonalFixture) {
   const previous = fixture.placements;
   resetGatewayWorkAdmission();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   fixture.profileCatalog.release();
   fixture.profileCatalog = await preparePersonalPublicationProfileCatalog();
-  fixture.placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+  fixture.placements = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
   await fixture.placements.recoverWorkerSessionToolOperationsAfterRestart();
   await fixture.placements.clearLocalTurnClaimsAfterRestartAsync();
   expect(fixture.placements.workspaceResultInstanceId()).not.toBe(

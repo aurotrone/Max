@@ -1,5 +1,5 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig } from "./config.js";
 import { readGoogleMeetJoinOptions } from "./join-options.js";
 import {
@@ -81,7 +81,7 @@ export function hasGoogleMeetOAuth(
 
 export async function createMeetFromParams(params: {
   config: GoogleMeetConfig;
-  runtime: AurotronePluginApi["runtime"];
+  runtime: MaxPluginApi["runtime"];
   raw: Record<string, unknown>;
   createViaBrowser?: () => ReturnType<GoogleMeetRuntime["createViaBrowser"]>;
 }) {
@@ -128,7 +128,7 @@ export async function createMeetFromParams(params: {
 
 export async function createAndJoinMeetFromParams(params: {
   config: GoogleMeetConfig;
-  runtime: AurotronePluginApi["runtime"];
+  runtime: MaxPluginApi["runtime"];
   raw: Record<string, unknown>;
   ensureRuntime: () => Promise<GoogleMeetRuntime>;
 }) {
@@ -142,7 +142,7 @@ export async function createAndJoinMeetFromParams(params: {
   return {
     ...created,
     joined: true,
-    nextAction: "Share meetingUri with participants; the Aurotrone agent has started the join flow.",
+    nextAction: "Share meetingUri with participants; the Max agent has started the join flow.",
     join,
   };
 }

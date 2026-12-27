@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { safeRealpathSync } from "@aurotrone/fs-safe/path";
-import { walkDirectorySync } from "@aurotrone/fs-safe/walk";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { safeRealpathSync } from "@max/fs-safe/path";
+import { walkDirectorySync } from "@max/fs-safe/walk";
 import { openRootFileSync } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { hashFileDescriptorSync } from "../infra/file-descriptor.js";
@@ -146,7 +146,7 @@ export function fingerprintPluginRuntimeArtifactFiles({
     throw new Error(`plugin runtime entry is unavailable: ${pluginId}`);
   }
   const hash = crypto.createHash("sha256");
-  hash.update("aurotrone-plugin-runtime-artifact-v1\0");
+  hash.update("max-plugin-runtime-artifact-v1\0");
   hash.update(sourceRelativePath ? normalizeRelativePath(sourceRelativePath) : "<no-source>");
   hash.update("\0");
   if (embeddedImage !== undefined) {

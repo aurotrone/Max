@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import type {
   ModelAuthStatusProvider,
@@ -319,14 +319,14 @@ it.each([
       model("global-ready", {
         available: false,
         defaultModelRuntimes: {
-          base: { agentRuntime: { id: "aurotrone", source: "model" }, available: true },
+          base: { agentRuntime: { id: "max", source: "model" }, available: true },
           alternatives: [],
         },
       }),
       model("scoped-only-ready", {
         available: true,
         defaultModelRuntimes: {
-          base: { agentRuntime: { id: "aurotrone", source: "model" }, available: false },
+          base: { agentRuntime: { id: "max", source: "model" }, available: false },
           alternatives: [],
         },
       }),

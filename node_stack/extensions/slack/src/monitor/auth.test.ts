@@ -1,8 +1,8 @@
 import { WebAPIPlatformError, WebAPIRequestError } from "@slack/web-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { addChannelAllowFromStoreEntry } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { addChannelAllowFromStoreEntry } from "max/plugin-sdk/plugin-state-test-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setSlackRuntime } from "../runtime.js";
 import type { SlackMonitorContext } from "./context.js";
@@ -11,8 +11,8 @@ import { slackIngressIdentity } from "./ingress-identity.js";
 
 const upsertChannelPairingRequestMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>()),
   upsertChannelPairingRequest: upsertChannelPairingRequestMock,
 }));
 
@@ -30,8 +30,8 @@ beforeEach(() => {
   readChannelIngressStoreAllowFromForDmPolicyMock.mockReset().mockResolvedValue([]);
 });
 
-vi.mock("aurotrone/plugin-sdk/channel-ingress-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-ingress-runtime")>()),
+vi.mock("max/plugin-sdk/channel-ingress-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-ingress-runtime")>()),
   readChannelIngressStoreAllowFromForDmPolicy: (...args: unknown[]) =>
     readChannelIngressStoreAllowFromForDmPolicyMock(...args),
 }));
@@ -322,10 +322,10 @@ describe("authorizeSlackSystemEventSender", () => {
 
 describe("resolveSlackCommandIngress", () => {
   it("matches an uppercase native sender against a lowercase pairing approval entry", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const actual = await vi.importActual<
-        typeof import("aurotrone/plugin-sdk/channel-ingress-runtime")
-      >("aurotrone/plugin-sdk/channel-ingress-runtime");
+        typeof import("max/plugin-sdk/channel-ingress-runtime")
+      >("max/plugin-sdk/channel-ingress-runtime");
       readChannelIngressStoreAllowFromForDmPolicyMock.mockImplementation(
         actual.readChannelIngressStoreAllowFromForDmPolicy,
       );

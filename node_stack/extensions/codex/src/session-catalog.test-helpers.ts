@@ -10,15 +10,15 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-export { resolveAgentDir, resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+export { resolveAgentDir, resolveDefaultAgentDir } from "max/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   createCapturedPluginRegistration,
   createEmptyPluginRegistry,
@@ -26,16 +26,16 @@ import {
   getActivePluginRegistry,
   setActivePluginRegistry,
   resetPluginRuntimeStateForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "max/plugin-sdk/session-catalog";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-export { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+export { withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "../harness.js";
 export {
@@ -92,7 +92,7 @@ const catalogFactories = new Set<ReturnType<typeof catalog.createCodexSessionCat
 beforeEach(() => {
   const stateDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "codex-catalog-owner-"));
   tempDirs.push(stateDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.stubEnv("CODEX_HOME", path.join(stateDir, "codex"));
   nodeHostMocks.runNodePtyCommand.mockClear();
   nodeHostMocks.userShellPaths.clear();
@@ -108,10 +108,10 @@ beforeEach(() => {
 afterEach(async () => {
   await Promise.all([...catalogFactories].map((factory) => factory.stop()));
   catalogFactories.clear();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   resetPluginRuntimeStateForTest();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
   vi.unstubAllEnvs();
@@ -251,7 +251,7 @@ export function registerCodexSessionCatalog(
   let control = asControlFactory(params.control);
   if (!("homesForAgent" in params.control)) {
     const resolver = createCodexCatalogHomeResolver({
-      config: params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
+      config: params.getRuntimeConfig() ?? (params.api.config as MaxConfig),
       getRuntimeConfig: params.getRuntimeConfig,
       getPluginConfig,
     });
@@ -299,9 +299,9 @@ function bindTestCatalogOwner(provider: RegisteredSessionCatalogProvider): Sessi
   } as SessionCatalogProvider;
 }
 
-export const config = {} as AurotroneConfig;
+export const config = {} as MaxConfig;
 
-export function compatibilityOwnerConfig(owner = "alpha"): AurotroneConfig {
+export function compatibilityOwnerConfig(owner = "alpha"): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -315,7 +315,7 @@ export async function normalizeCodexManifestConfig(
   value: unknown,
 ): Promise<Record<string, unknown>> {
   const manifest = JSON.parse(
-    await fs.readFile(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
+    await fs.readFile(new URL("../max.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: JsonSchemaObject };
   const result = validateJsonSchemaValue({
     cacheKey: "codex.session-catalog.manifest-config",
@@ -401,7 +401,7 @@ export function adoptedEntry(
   },
   initializing = false,
 ) {
-  const sessionId = params.sessionId ?? "aurotrone-session-existing";
+  const sessionId = params.sessionId ?? "max-session-existing";
   return {
     sessionId,
     ...(initializing
@@ -599,7 +599,7 @@ export function createRuntime(
 export function archiveTestSession(params: {
   control: CodexSessionCatalogControl;
   agentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   bindingStore?: CodexAppServerBindingStore;
   runtime?: PluginRuntime;
   threadId?: string;
@@ -616,7 +616,7 @@ export function archiveTestSession(params: {
   });
 }
 
-export function createGatewayApi(runtime: PluginRuntime, apiConfig: AurotroneConfig = {}) {
+export function createGatewayApi(runtime: PluginRuntime, apiConfig: MaxConfig = {}) {
   let provider: SessionCatalogProvider | undefined;
   const registerSessionCatalog = vi.fn((candidate: RegisteredSessionCatalogProvider) => {
     provider = bindTestCatalogOwner(candidate);
@@ -625,7 +625,7 @@ export function createGatewayApi(runtime: PluginRuntime, apiConfig: AurotroneCon
     config: apiConfig,
     runtime,
     registerSessionCatalog,
-  } as unknown as AurotronePluginApi;
+  } as unknown as MaxPluginApi;
   return { api, getProvider: () => provider, registerSessionCatalog };
 }
 
@@ -638,7 +638,7 @@ export function createCatalogTestProvider({
   ...options
 }: Partial<Omit<Parameters<typeof registerCodexSessionCatalog>[0], "api">> & {
   runtime?: PluginRuntime;
-  startupConfig?: AurotroneConfig;
+  startupConfig?: MaxConfig;
 } = {}) {
   const { api, getProvider } = createGatewayApi(runtime, startupConfig);
   registerCodexSessionCatalog({ api, bindingStore, control, getRuntimeConfig, ...options });
@@ -667,6 +667,6 @@ export type {
   CodexAppServerThreadBinding,
   CodexCatalogHome,
   CodexThread,
-  AurotroneConfig,
+  MaxConfig,
   PluginRuntime,
 };

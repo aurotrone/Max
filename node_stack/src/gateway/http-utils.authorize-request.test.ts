@@ -48,8 +48,8 @@ const expectedGitHubProfile = {
 };
 
 const readProfileSource = () => ({
-  path: "/synthetic/aurotrone.sqlite",
-  env: { AUROTRONE_STATE_DIR: "/synthetic" },
+  path: "/synthetic/max.sqlite",
+  env: { MAX_STATE_DIR: "/synthetic" },
 });
 function profileAuthorityFixture(
   { profileId, displayName, avatarRevision, hasAvatar }: typeof ownerProfile,

@@ -6,8 +6,8 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { createMainRefreshFixture } from "./pr-main-refresh.test-support.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
-const outcomeRef = "refs/aurotrone/pr-merge-outcomes/42";
-const lockRef = "refs/aurotrone/pr-operation-locks/42";
+const outcomeRef = "refs/max/pr-merge-outcomes/42";
+const lockRef = "refs/max/pr-operation-locks/42";
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 function fixture() {
@@ -29,7 +29,7 @@ function fixture() {
   const env = {
     ...shared.env,
     PATH: `${bin}${delimiter}${shared.env.PATH}`,
-    AUROTRONE_GH_BIN: join(bin, "gh"),
+    MAX_GH_BIN: join(bin, "gh"),
   };
   const git = (repo: string, args: string[], input?: string) =>
     execFileSync(shared.realGit, ["-C", repo, ...args], {
@@ -197,7 +197,7 @@ describePosix("native PR wrapper repository ownership", () => {
     expect(result.status, result.output).toBe(0);
     expect(result.output).toContain("completion pending");
     expect(existsSync(f.worktree)).toBe(false);
-    expect(f.refs(f.caller, "refs/aurotrone")).toBe("");
+    expect(f.refs(f.caller, "refs/max")).toBe("");
   });
 
   it("rejects corrupt owner evidence even when the caller has a valid retained intent", () => {
@@ -227,7 +227,7 @@ describePosix("native PR wrapper repository ownership", () => {
       f.expectOwnerCalls();
       expect(f.git(f.owner, ["rev-parse", outcomeRef])).toBe(f.intent);
       expect(f.refs(f.owner, lockRef)).toBe("");
-      expect(f.refs(f.caller, "refs/aurotrone")).toBe("");
+      expect(f.refs(f.caller, "refs/max")).toBe("");
     },
   );
 });

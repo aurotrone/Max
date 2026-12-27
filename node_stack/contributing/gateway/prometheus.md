@@ -2,8 +2,8 @@
 
 Maintainer reference for the `diagnostics-prometheus` exporter. The public
 setup guide and the most-used metrics live at
-https://docs.aurotrone.ai/gateway/prometheus, and the generated catalog of every
-core metric family lives at https://docs.aurotrone.ai/gateway/prometheus-metrics
+https://docs.max.ai/gateway/prometheus, and the generated catalog of every
+core metric family lives at https://docs.max.ai/gateway/prometheus-metrics
 (regenerate with `pnpm docs:prometheus-metrics:gen`).
 
 This page keeps the per-family measurement details, label vocabularies, and
@@ -12,18 +12,18 @@ exporter.
 
 ## Metric details
 
-On Linux, `aurotrone_process_anonymous_memory_bytes` reports `RssAnon` as `kind="rss"`
+On Linux, `max_process_anonymous_memory_bytes` reports `RssAnon` as `kind="rss"`
 and `VmSwap` as `kind="swap"` from `/proc/self/status`, converted to bytes. The
 existing diagnostic heartbeat reads these counters asynchronously. They include
 managed heaps and buffers; they do not measure total native or allocator memory.
 `VmSwap` excludes shared-memory swap. Unavailable counters are omitted, including
 when a later read fails, rather than reported as zero or retained from an older
-sample. Other platforms do not expose these gauges. Aurotrone does not currently
+sample. Other platforms do not expose these gauges. Max does not currently
 expose a total SQLite or jemalloc allocation counter.
 
-On Linux, `aurotrone_sqlite_reader_read_bytes_total` sums physical storage reads
+On Linux, `max_sqlite_reader_read_bytes_total` sums physical storage reads
 from `/proc/thread-self/io` across outer reader operations, including reads below
-the 64 MiB heavy-reader log threshold. `aurotrone_sqlite_reader_operations_total`
+the 64 MiB heavy-reader log threshold. `max_sqlite_reader_operations_total`
 counts completed operations with valid before/after measurements, including
 failures and zero-byte reads. Nested readers count once under their outer
 operation. Usage operations distinguish `sessions.usage.refresh`, `summary`,
@@ -42,14 +42,14 @@ with the existing diagnostic memory samples. The label uses internal operation
 names, capped at 256 plus `other`; paths and session identities are excluded.
 The diagnostic sample retains these totals; each reader metric family can retain
 all 257 labels under the shared total cap and reports omitted series through
-`aurotrone_prometheus_family_series_dropped_total`. Unavailable measurements are
+`max_prometheus_family_series_dropped_total`. Unavailable measurements are
 omitted. These counters cover physical reads on
 the reader thread during the operation, not logical SQLite pager reads, main
 thread reads, libuv filesystem workers, or all process I/O.
 
 SQLite `sqlite_request`, `sqlite_reply`, and `authority` payload byte series add
 `request_class` from the owning writer job, using the same closed vocabulary as
-`aurotrone_worker_request_seconds{kind="sqlite_writer"}`. Unknown or unattributed
+`max_worker_request_seconds{kind="sqlite_writer"}`. Unknown or unattributed
 classes use `other`; continuation frames and private admission-port commit and
 settlement receipts keep their job's class. Other message kinds and the
 message-count/unmeasured-count metrics retain their existing labels.
@@ -62,12 +62,12 @@ under `localWorkspace`; workspace IDs and paths never become labels.
 ```promql
 # Known SQLite request payload MB/min by bounded request class
 sum by (request_class) (
-  rate(aurotrone_worker_message_payload_bytes_total{kind="sqlite_request",direction="to_worker"}[5m])
+  rate(max_worker_message_payload_bytes_total{kind="sqlite_request",direction="to_worker"}[5m])
 ) * 60 / 1e6
 
 # Known authority receipt payload MB/min by bounded request class
 sum by (request_class) (
-  rate(aurotrone_worker_message_payload_bytes_total{kind="authority",direction="from_worker"}[5m])
+  rate(max_worker_message_payload_bytes_total{kind="authority",direction="from_worker"}[5m])
 ) * 60 / 1e6
 ```
 
@@ -89,7 +89,7 @@ Commit receipts reuse their already-computed serialized fact sizes. Memory repor
 count numeric heap counters and GC durations; GC kind labels and object envelopes
 are excluded. Authority includes transaction/commit admission and settlement, not
 just authorization checks; arbitrary admission facts can still be unmeasured.
-Object graphs without a known size increase `aurotrone_worker_message_unmeasured_total`
+Object graphs without a known size increase `max_worker_message_unmeasured_total`
 instead of appearing as measured zero-byte messages. Compare byte rankings with
 this coverage counter before drawing conclusions; nested worker-to-worker traffic
 does not cross the main-thread boundary.
@@ -123,10 +123,10 @@ frames in each sampled operation):
 
 ```promql
 sum by (component) (
-  rate(aurotrone_worker_authority_component_sampled_bytes_total{request_class="session.actor.appendTranscriptEvent"}[15m])
+  rate(max_worker_authority_component_sampled_bytes_total{request_class="session.actor.appendTranscriptEvent"}[15m])
 )
 /
-scalar(sum(rate(aurotrone_worker_authority_component_samples_total{request_class="session.actor.appendTranscriptEvent",component="receipt_other"}[15m])))
+scalar(sum(rate(max_worker_authority_component_samples_total{request_class="session.actor.appendTranscriptEvent",component="receipt_other"}[15m])))
 ```
 
 Check sample counts and unmeasured samples before interpreting a short window.
@@ -146,15 +146,15 @@ labels are `sessions.list`, `sessions.subscribe`, `sessions.catalog.list`, `sess
 `sessions.usage`, `status`, `task-pr-lineage`, `control-ui-pr`, and `other`. The task is the enclosing
 instrumented operation, not necessarily the original cause of background work;
 detached work without a recognized task is `other`. No session or agent identities
-are exported. `aurotrone_session_row_selection_resets_total` counts broad selection
+are exported. `max_session_row_selection_resets_total` counts broad selection
 invalidations, including topology replacement and projection disposal. These
 process-lifetime totals travel with periodic memory samples; scrapes do not select
 rows, and repeated samples do not increase the counters.
 
-`aurotrone_session_row_partition_cache_total` counts nonempty retained-partition
+`max_session_row_partition_cache_total` counts nonempty retained-partition
 lookups with `outcome="hit"` or `outcome="miss"`, using the same bounded task
 labels. Queries that bypass partition retention and complete cached selections
-do not perform lookups. `aurotrone_session_row_partition_revisions_total` counts
+do not perform lookups. `max_session_row_partition_revisions_total` counts
 revisions minted when an existing partition's selected winner changes; initial
 partition creation is excluded. Its `reason` is the synchronous internal publication
 scope: `metadata`, `automation`, `run-state`, `transcript`, `acp`, or `other`.
@@ -177,16 +177,16 @@ accepted by the sender; unavailable or suppressed sends have no duration sample.
 operator request start-queue wait, separately from command/session lane metrics.
 They measure elapsed time, not CPU time. Early acknowledgments and responses
 after handler return are distinct from completed agent work. See
-[Gateway RPC timing semantics](https://docs.aurotrone.ai/gateway/opentelemetry#gateway-rpc).
+[Gateway RPC timing semantics](https://docs.max.ai/gateway/opentelemetry#gateway-rpc).
 
-`aurotrone_gateway_ws_events_total` counts outbound event frames accepted by the
+`max_gateway_ws_events_total` counts outbound event frames accepted by the
 sender, once per socket, so a broadcast to ten sockets counts ten frames.
-`aurotrone_gateway_ws_event_bytes_total` sums the encoded UTF-8 bytes of those full
+`max_gateway_ws_event_bytes_total` sums the encoded UTF-8 bytes of those full
 JSON frames before WebSocket framing or compression. Neither counter proves
 client receipt. Their only label is `event`: a known protocol event name, such as
 `chat` or `sessions.changed`, or `other` for an unrecognized name. No payload,
 session, user, or connection identifiers are exported. The
-`aurotrone_gateway_ws_operator_connections` gauge reports connected authenticated
+`max_gateway_ws_operator_connections` gauge reports connected authenticated
 operator sockets without labels. Event counters reach Prometheus directly at flush,
 without allocating diagnostic event snapshots. Explicit diagnostic subscribers,
 including OpenTelemetry metrics, still receive queued snapshots. Connection counts
@@ -197,27 +197,27 @@ byte totals. Connection counts update on
 connect/disconnect and refresh every 30 seconds so a late-starting exporter or
 dropped snapshot can recover.
 
-`aurotrone_gateway_ws_event_wire_bytes_total{event}` sums payload bytes actually
+`max_gateway_ws_event_wire_bytes_total{event}` sums payload bytes actually
 handed to the socket after the codec: deflated payload length when compressed,
 raw length otherwise. It excludes WebSocket, TLS, and TCP headers and does not
 prove client receipt. The codec can report completion after raw-frame acceptance;
 direct local delivery contributes its raw payload size. Manual diagnostic
 observations without a wire size do not fabricate a wire-byte measurement.
 
-`aurotrone_gateway_ws_event_frame_bytes{event,le}` contains cumulative counts of
+`max_gateway_ws_event_frame_bytes{event,le}` contains cumulative counts of
 accepted raw event frames, with byte-size upper bounds `256`, `512`, `1024`,
 `2048`, `4096`, `8192`, `16384`, `65536`, and `+Inf`. Each frame increments all
 matching bounds. This is a bounded bucket counter, not a histogram family: use
 the metric name directly with `histogram_quantile`, without a `_bucket` suffix.
 
-`aurotrone_gateway_ws_presence_frames_total{mode}` and
-`aurotrone_gateway_ws_presence_bytes_total{mode}` split presence traffic by
+`max_gateway_ws_presence_frames_total{mode}` and
+`max_gateway_ws_presence_bytes_total{mode}` split presence traffic by
 `delta`, `reset` (full snapshots for capable clients), and `legacy` (full frames
 without delta negotiation). They count the same accepted per-socket frames and
 encoded bytes as the aggregate counters.
 
-`aurotrone_gateway_ws_session_event_frames_total` and
-`aurotrone_gateway_ws_session_event_bytes_total` attribute session event traffic
+`max_gateway_ws_session_event_frames_total` and
+`max_gateway_ws_session_event_bytes_total` attribute session event traffic
 using the same per-socket frames and bytes as the aggregate counters.
 
 The session counters use `event`, `reason`, and `delivery`. `event` is only
@@ -256,7 +256,7 @@ for unregistered requests, or `unknown` for unrecognized dedicated worker RPCs.
 Catalog membership is checked at request receipt, so plugin registry replacement
 affects subsequent requests without a separate label cache.
 
-`aurotrone_gateway_rpc_client_requests_total` attributes all RPC methods using a
+`max_gateway_rpc_client_requests_total` attributes all RPC methods using a
 coarse handshake `client_kind`: `control-ui` (Control UI, WebChat UI, browser
 copilot), `macos`, `ios` (including watchOS), `android`, `cli` (including TUI),
 `node` (node hosts and workers), or `other`. The eighth bucket, `plugin`, is
@@ -278,11 +278,11 @@ counts. To attribute polling, use:
 
 ```promql
 sum by (method, client_kind) (
-  rate(aurotrone_gateway_rpc_client_requests_total{method=~"cron.list|models.list"}[5m])
+  rate(max_gateway_rpc_client_requests_total{method=~"cron.list|models.list"}[5m])
 )
 ```
 
-`aurotrone_models_list_requests_total` attributes catalog reads to `source`, `view`,
+`max_models_list_requests_total` attributes catalog reads to `source`, `view`,
 and `scope`, with at most 40 label combinations. `source="wire"` identifies client
 request frames; `source="internal"` identifies server-dispatched requests,
 including the connection's initial model snapshot. `view` is `default`,
@@ -294,12 +294,12 @@ user-agent, or display-name values are exported.
 
 The former `client_kind`, `refresh`, and `prepared_only` labels are omitted to
 keep the combination count within the unchanged exporter budget. Update queries
-that select these labels. Use `aurotrone_gateway_rpc_client_requests_total` with
+that select these labels. Use `max_gateway_rpc_client_requests_total` with
 `method="models.list"` for client attribution; detailed request-shape facts remain
 in diagnostic events. The method-only request counter and timing histograms
 retain their existing labels.
 
-`aurotrone_sessions_list_requests_total` records the canonical handshake
+`max_sessions_list_requests_total` records the canonical handshake
 `client_kind` and the same `source` attribution for session reads. `caller_source` records the protocol's bounded
 caller tag (`sidebar`, `dashboard`, `activity`, `sessions-page`, `chat-pane`,
 `agent-roster`, `command-palette`, or `skill-workshop`); missing or unknown tags
@@ -312,7 +312,7 @@ Other selection and presentation options do not add labels. Counts include
 later-rejected requests and export no filter values, limits, offsets, or revision
 tokens. Each observed combination uses one sample in the existing shared cap.
 
-`aurotrone_sessions_list_response_bytes_total` reuses these labels and adds
+`max_sessions_list_response_bytes_total` reuses these labels and adds
 `rows_outcome`: `unchanged` for `rowsUnchanged`, `delta` for `rowsDelta`,
 `full-no-base` for conditional replies when the request omits `ifRowsRevision`
 or supplies an empty opt-in token, or `full-with-base` when it supplies a revision.
@@ -321,7 +321,7 @@ stale or evicted bases and the rare case where every row changed.
 Non-sidebar row modes without the opt-in use `not-sidebar`. Diagnostics derives these labels from
 the request and existing response fields without changing the protocol payload.
 
-`aurotrone_sessions_list_baseline_retirements_total{cause}` counts retirement
+`max_sessions_list_baseline_retirements_total{cause}` counts retirement
 events, not rows or the number of views cleared. Causes are `projection-revision`,
 `config`, `identity`, `selection-reset`, `view-evicted` (the 512-slot or 32 MiB
 estimated-retention limit), and
@@ -332,7 +332,7 @@ and non-conditional views do not count. When a read observes multiple invalidati
 over `identity`, then `projection-revision`; an earlier selection reset already
 clears the cache and is counted separately at that point.
 
-`aurotrone_sessions_list_base_misses_total{reason}` counts successful full conditional
+`max_sessions_list_base_misses_total{reason}` counts successful full conditional
 replies with a nonempty `ifRowsRevision`. `unknown-base` means no eligible history
 base was found, including after restart, eviction, or a non-delta revision token.
 `all-rows-changed` means the base was found but the delta was not smaller than the
@@ -343,11 +343,11 @@ Both counters use the bounded asynchronous diagnostics path and exporter cap.
 Compare unknown-base misses with retirement events and process identity changes
 to distinguish cache churn from first reads after restart; misses alone cannot
 prove a restart. OpenTelemetry exports the same observations as
-`aurotrone.sessions.list.baseline_retirements` and `aurotrone.sessions.list.base_misses`,
+`max.sessions.list.baseline_retirements` and `max.sessions.list.base_misses`,
 with the same `cause` and `reason` labels.
 
-`aurotrone_chat_history_requests_total` counts successful `chat.history` replies;
-`aurotrone_chat_history_response_bytes_total` sums their encoded response bytes.
+`max_chat_history_requests_total` counts successful `chat.history` replies;
+`max_chat_history_response_bytes_total` sums their encoded response bytes.
 Both use `client_kind` and `source` as above. `shape` uses the first matching
 selector: `receipt` for `inputRunIds`, `pending` for `pendingBefore`, `older` for
 a positive `offset`, `cursor` for `cursor`, `anchor` for `messageId`, otherwise
@@ -356,12 +356,12 @@ a positive `offset`, `cursor` for `cursor`, `anchor` for `messageId`, otherwise
 default of 200. `outcome` is the response `kind` (`delta` or `reset`), or `page`
 for a normal history page. These counters exclude rejected, failed, and unsent
 responses; `chat.startup` remains separate. The byte counters reuse the exact
-UTF-8 JSON frame size from `aurotrone_gateway_rpc_response_bytes`, before transport
+UTF-8 JSON frame size from `max_gateway_rpc_response_bytes`, before transport
 framing or compression, without another serialization or per-row work. No cursor,
 offset, identifier, text, or raw limit values become labels; each observed
 combination uses one sample in the shared cap.
 
-`aurotrone_cron_list_requests_total` uses `source`, `scope`, `compact`, and `page`,
+`max_cron_list_requests_total` uses `source`, `scope`, `compact`, and `page`,
 with at most 24 label combinations. `source` has the same meaning as for model
 catalog reads. `scope` records parameter presence: `session` when `sessionKey` is
 supplied, then `agent` for `agentId`, otherwise `global`. `compact` records whether
@@ -369,7 +369,7 @@ the parameter is exactly `true`; `page` is `append` for a positive numeric offse
 and `first` otherwise. Counts include later-rejected requests; scope does not
 describe the authorized result. No session, agent, query, or offset values are
 exported. The former `client_kind` label is omitted; use
-`aurotrone_gateway_rpc_client_requests_total{method="cron.list"}` for client
+`max_gateway_rpc_client_requests_total{method="cron.list"}` for client
 attribution. Each observed combination uses one sample in the existing budget.
 
 Queue metrics use a closed `lane` vocabulary: `main`, `system-agent`,
@@ -378,8 +378,8 @@ Queue metrics use a closed `lane` vocabulary: `main`, `system-agent`,
 `context-engine-turn-maintenance`, `voice`, `talk`,
 `workboard`, `facetime`, and `unknown`. Scoped suffixes are omitted and custom
 prefixes become `unknown`; full lane identities remain in diagnostic events.
-`aurotrone_queue_lane_size` reports the last observed individual lane depth within
-a class, not the sum of all lanes. `aurotrone_queue_lane_wait_seconds` combines all
+`max_queue_lane_size` reports the last observed individual lane depth within
+a class, not the sum of all lanes. `max_queue_lane_wait_seconds` combines all
 wait observations in that class. Existing metric names and budgets are unchanged.
 
 Outcome totals aggregate by phase and outcome without a
@@ -391,13 +391,13 @@ with 76 previously. Including request and exclusive-sample counters and both
 byte histograms gives 236 series per fully observed method (23,600 for 100
 methods), plus shared outcome totals. The response-size
 and signed heap-delta histograms expand into 20 and 38 series respectively; see
-[RPC response size and heap changes](https://docs.aurotrone.ai/gateway/diagnostics#rpc-response-size-and-heap-changes). Existing samples keep
+[RPC response size and heap changes](https://docs.max.ai/gateway/diagnostics#rpc-response-size-and-heap-changes). Existing samples keep
 updating when a budget fills; unseen label sets for that family are refused
-and increment both `aurotrone_prometheus_series_dropped_total` and
-`aurotrone_prometheus_family_series_dropped_total{family="..."}`. Unused family
+and increment both `max_prometheus_series_dropped_total` and
+`max_prometheus_family_series_dropped_total{family="..."}`. Unused family
 capacity remains available to other metrics. Check the affected family's drop counter when
 interpreting totals or latency percentiles. Async diagnostic queue saturation can
-also drop observations, reported by `aurotrone_diagnostic_async_queue_dropped_total`.
+also drop observations, reported by `max_diagnostic_async_queue_dropped_total`.
 
 The four RPC timing histograms use these finite upper bounds, in seconds:
 
@@ -423,16 +423,16 @@ using the new boundaries; do not mix old and new layouts in recording rules.
 
 ### Model-call errors
 
-`aurotrone_model_call_total{observation_unit="request",outcome="error"}` counts
+`max_model_call_total{observation_unit="request",outcome="error"}` counts
 unsuccessful model requests, including requests interrupted by Stop. It is not
 a provider failure count: a stopped request and a rejected request can both have
 `error_category="Error"`. The same labels apply to
-`aurotrone_model_call_duration_seconds`.
+`max_model_call_duration_seconds`.
 
 To count classified aborts in OpenTelemetry, filter the
-[`aurotrone.model_call.duration_ms` histogram](https://docs.aurotrone.ai/gateway/opentelemetry/model-calls-and-metrics#model-usage)
-by `aurotrone.model_call.observation_unit="request"` and
-`aurotrone.failureKind="aborted"` and use its sample count. The direct Prometheus
+[`max.model_call.duration_ms` histogram](https://docs.max.ai/gateway/opentelemetry/model-calls-and-metrics#model-usage)
+by `max.model_call.observation_unit="request"` and
+`max.failureKind="aborted"` and use its sample count. The direct Prometheus
 exporter does not expose the failure kind. An abort identifies how the request
 ended, not who stopped it.
 
@@ -440,9 +440,9 @@ ended, not who stopped it.
 
 | Metric                                     | Type    | Labels   |
 | ------------------------------------------ | ------- | -------- |
-| `aurotrone_outbound_http_requests_total`    | counter | `family` |
-| `aurotrone_outbound_http_body_bytes_total`  | counter | `family` |
-| `aurotrone_outbound_http_body_chunks_total` | counter | `family` |
+| `max_outbound_http_requests_total`    | counter | `family` |
+| `max_outbound_http_body_bytes_total`  | counter | `family` |
+| `max_outbound_http_body_chunks_total` | counter | `family` |
 
 The exporter counts Undici requests in the Gateway process. Requests include
 redirect hops and attempts that fail after request creation. Body counters
@@ -458,7 +458,7 @@ publish no Undici body events are outside these totals.
 
 ### HTTP cancellations
 
-`aurotrone_gateway_http_cancelled_total` counts HTTP requests cancelled before
+`max_gateway_http_cancelled_total` counts HTTP requests cancelled before
 completion, with `source="client"` for disconnected clients and
 `source="shutdown"` for Gateway shutdown. These expected cancellations do not
 produce unhandled-request error logs. The metric carries no request URLs, file
@@ -468,7 +468,7 @@ Normal HTTP cancellations are not retained in the stability event buffer.
 
 ### Worktree preparation
 
-`aurotrone_worktree_preparation_seconds` records each managed checkout or sandbox
+`max_worktree_preparation_seconds` records each managed checkout or sandbox
 preparation, including failures. `kind` distinguishes `managed` creation from
 `sandbox` projection and backend readiness. `template` distinguishes `warm`,
 `cold`, `unavailable`, and `reused` existing projections; `outcome` is `returned`
@@ -481,7 +481,7 @@ metric labels.
 
 ### Control UI documents
 
-`aurotrone_control_ui_document_duration_seconds` measures the Control UI HTML handler.
+`max_control_ui_document_duration_seconds` measures the Control UI HTML handler.
 Its only label is `stage`: `auth_grants`, `identity_avatar`, `plugin_catalog`,
 `git_branch`, `preferences`, `render`, or `total`. Preparation stages include awaited
 work and run in parallel, so their durations must not be added together. `render`
@@ -494,7 +494,7 @@ Queued diagnostic traces retain each stage's original start and end times.
 
 ### Session diff stages
 
-`aurotrone_diff_stage_seconds` records local `sessions.diff` and `checkout.diff`
+`max_diff_stage_seconds` records local `sessions.diff` and `checkout.diff`
 reads below the one-second slow-log threshold. Labels are limited to `method`
 (those two names), `outcome` (`cache-hit` or `cache-miss`), and six fixed stages:
 
@@ -516,7 +516,7 @@ misses. Shared work contributes to each waiting caller, while later cache hits
 never replay the cached result's old Git timings. No Git subprocesses means zero
 Git wall time, even when filesystem revision validation is expensive.
 
-`aurotrone_diff_cache_misses_total` explains misses with a fixed `reason` label:
+`max_diff_cache_misses_total` explains misses with a fixed `reason` label:
 `cold`, `evicted`, `pending`, `no-revision`, `oversized`, or
 `revision-changed-head`, `revision-changed-index`, `revision-changed-untracked-set`,
 `revision-changed-worktree-mtime`, and `revision-changed-metadata`. When several
@@ -576,7 +576,7 @@ this metric is attribution for waiting callers, not total host work.
 
 ### Chat startup stages
 
-`aurotrone_gateway_rpc_stage_seconds{method="chat.startup",phase}` attributes
+`max_gateway_rpc_stage_seconds{method="chat.startup",phase}` attributes
 completed startup work with fixed labels:
 
 | Phase                | Observation                                                            |
@@ -635,7 +635,7 @@ requiring OpenTelemetry traces.
 
 ### Current sessions and work
 
-Use `aurotrone_sessions_active` for current session load. Its two series count
+Use `max_sessions_active` for current session load. Its two series count
 running and queued sessions using the same live-run projection as
 `sessions.list` with `activeOnly: true`. The count covers the full operator
 roster, including global and unknown sessions, before pagination; archived
@@ -643,7 +643,7 @@ sessions and cron-run history use the list's default exclusions. Compare with an
 unfiltered operator list using `includeGlobal: true` and `includeUnknown: true`,
 not a list restricted to one agent or viewer.
 
-`aurotrone_gateway_active_work` exposes three counts from the Gateway's existing
+`max_gateway_active_work` exposes three counts from the Gateway's existing
 active-work snapshot:
 
 | `kind`        | Meaning                                                                                |
@@ -660,22 +660,22 @@ without polling or reading transcripts. They return to zero when the relevant
 work drains. Before the Gateway projection is ready, and after it stops, the
 series are absent rather than reporting an assumed idle state.
 
-`aurotrone_session_state_total` is a **cumulative counter of state observations
+`max_session_state_total` is a **cumulative counter of state observations
 since exporter start**, not a current session count or a count of unique
 sessions. Repeated observations of `processing` keep increasing it; completion
 does not decrement it. For example, `processing=60` can coexist with zero live
-sessions. Use `rate(aurotrone_session_state_total[5m])` to measure observation
-frequency. `aurotrone_session_queue_depth` is likewise only the latest observed
+sessions. Use `rate(max_session_state_total[5m])` to measure observation
+frequency. `max_session_queue_depth` is likewise only the latest observed
 individual session queue depth per diagnostic state, not total queued work.
 
 ```promql
-sum(aurotrone_sessions_active)
-aurotrone_gateway_active_work{kind="queuedTurns"}
+sum(max_sessions_active)
+max_gateway_active_work{kind="queuedTurns"}
 ```
 
 ### Runtime identity
 
-`aurotrone_gateway_build_info` has value `1` and identifies the process serving
+`max_gateway_build_info` has value `1` and identifies the process serving
 the scrape. Its `process_instance_id` is the same process-owned UUID returned by
 `system.info`; it changes when the process restarts, including when a PID is
 reused. `build_id` matches the loaded build reported by `hello.server.buildId`
@@ -696,10 +696,10 @@ or establish complete diagnostic-loss coverage.
 
 ### Event-loop observation windows
 
-`aurotrone_liveness_cpu_core_ratio` measures whole-process CPU usage in core
+`max_liveness_cpu_core_ratio` measures whole-process CPU usage in core
 equivalents, including worker and native threads, and can exceed `1`. Interpret
 it alongside main-thread delay and utilization; see
-[CPU pressure and event-loop delay](https://docs.aurotrone.ai/gateway/health#cpu-pressure-and-event-loop-delay).
+[CPU pressure and event-loop delay](https://docs.max.ai/gateway/health#cpu-pressure-and-event-loop-delay).
 
 The event-loop histogram records the maximum delay from each completed Gateway
 health-monitor window. The counter sums the seconds represented by those
@@ -724,14 +724,14 @@ coverage. Readiness decisions and persistent liveness-warning thresholds are unc
 
 ### Main-thread stall attribution
 
-`aurotrone_gateway_main_thread_stall_seconds{task}` records individual main-thread
+`max_gateway_main_thread_stall_seconds{task}` records individual main-thread
 tasks lasting at least 250 milliseconds. Its `_count` counts recorded tasks;
 `_sum` totals their elapsed seconds. Buckets are 0.25, 0.5, 1, 2.5, 5, and 10
 seconds, plus `+Inf`. The `task` label comes from code-owned work scopes and passes
 through the exporter's normal label sanitizer and series cap. It contains no
 request IDs or message content.
 
-`aurotrone_gateway_main_thread_stalls_dropped_total` counts records omitted when
+`max_gateway_main_thread_stalls_dropped_total` counts records omitted when
 the attribution buffer fills. It appears only after the first loss; the histogram
 appears only after the first recorded stall. Diagnostic queue drops and exporter
 restarts can also lose observations, so an absent histogram does not establish
@@ -740,16 +740,16 @@ attribute elapsed execution to a work scope; they do not provide CPU profiles.
 
 ### Worker request queues
 
-`aurotrone_worker_queue_depth{kind}` reports requests awaiting dispatch across
+`max_worker_queue_depth{kind}` reports requests awaiting dispatch across
 worker owners of that kind. It includes SQLite writer capacity waiters and scoped
 read-only requests, and excludes requests that already hold an execution slot.
-`aurotrone_worker_queue_wait_seconds{kind,request_class}` measures enqueue to
+`max_worker_queue_wait_seconds{kind,request_class}` measures enqueue to
 dispatch and retains the duration histogram buckets for queue-wait quantiles.
-`aurotrone_worker_request_seconds{kind,request_class}` measures dispatch
+`max_worker_request_seconds{kind,request_class}` measures dispatch
 to reply or failure using cumulative `_sum`, `_count`, and the `+Inf` bucket. Cancellation
 before dispatch removes the queued request without adding a duration sample.
 
-`aurotrone_worker_request_phase_seconds{kind,request_class,phase}` breaks completed
+`max_worker_request_phase_seconds{kind,request_class,phase}` breaks completed
 SQLite writer requests into observed intervals, retaining `_sum`, `_count`, and
 the `+Inf` bucket for each phase:
 
@@ -764,8 +764,8 @@ the `+Inf` bucket for each phase:
 | `reply`    | Final reply preparation and posting through broker receipt.              |
 
 The request and phase families no longer export finite buckets. Removed series
-are `aurotrone_worker_request_seconds_bucket` and
-`aurotrone_worker_request_phase_seconds_bucket` with `le` equal to `0.005`, `0.01`,
+are `max_worker_request_seconds_bucket` and
+`max_worker_request_phase_seconds_bucket` with `le` equal to `0.005`, `0.01`,
 `0.025`, `0.05`, `0.1`, `0.25`, `0.5`, `1`, `2.5`, `5`, `10`, `30`, `60`, `120`,
 `300`, or `600`, for every label set. No families or labels are renamed. Existing
 wall-time totals, request rates, and mean-duration queries remain unchanged;
@@ -827,22 +827,22 @@ their queue wait does not by itself prove their own worker limit is too small.
 Observations use the existing asynchronous diagnostic queue and begin when a
 consumer subscribes. Queue drops can lose samples or leave a gauge at its last
 delivered value until another request updates it. Check
-`aurotrone_diagnostic_async_queue_dropped_total` before interpreting a saturated
+`max_diagnostic_async_queue_dropped_total` before interpreting a saturated
 interval. No worker limits, scheduling order, or cancellation behavior change.
 
 ```promql
 # Worker wait p99, by kind and bounded request family
 histogram_quantile(0.99,
-  sum by (le, kind, request_class) (rate(aurotrone_worker_queue_wait_seconds_bucket[5m])))
+  sum by (le, kind, request_class) (rate(max_worker_queue_wait_seconds_bucket[5m])))
 
 # Request classes occupying dispatch slots for the most wall time
-sum by (kind, request_class) (rate(aurotrone_worker_request_seconds_sum[5m]))
+sum by (kind, request_class) (rate(max_worker_request_seconds_sum[5m]))
 
 # Where SQLite writer requests spend their observed wall time
-sum by (request_class, phase) (rate(aurotrone_worker_request_phase_seconds_sum[5m]))
+sum by (request_class, phase) (rate(max_worker_request_phase_seconds_sum[5m]))
 
 # Shared-state read rate, by operation family
-sum by (request_class) (rate(aurotrone_worker_request_seconds_count{kind="stateRead"}[5m]))
+sum by (request_class) (rate(max_worker_request_seconds_count{kind="stateRead"}[5m]))
 ```
 
 ### Agent run registry
@@ -853,14 +853,14 @@ or prove that an object is still reachable after removal.
 
 | Metric                                                      | Meaning                                                                               |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `aurotrone_agent_run_registry_contexts`                      | Resident contexts, including unowned and prior-generation entries.                    |
-| `aurotrone_agent_run_registry_claims`                        | Outstanding tracked claims. One context can have several.                             |
-| `aurotrone_agent_run_registry_queued_leases`                 | Queued leases on resident contexts.                                                   |
-| `aurotrone_agent_run_registry_deferred_clears`               | Resident contexts waiting for claims to release after a clear request.                |
-| `aurotrone_agent_run_registry_oldest_deferred_clear_seconds` | Longest observed wait since the first pending clear request, or zero if none.         |
-| `aurotrone_agent_run_registry_installs_total`                | New context objects installed, including replacements. Metadata updates do not count. |
-| `aurotrone_agent_run_registry_replacements_total`            | Previous contexts displaced by installations.                                         |
-| `aurotrone_agent_run_registry_removals_total`                | Successful deletions by `reason` (`clear` or `sweep`).                                |
+| `max_agent_run_registry_contexts`                      | Resident contexts, including unowned and prior-generation entries.                    |
+| `max_agent_run_registry_claims`                        | Outstanding tracked claims. One context can have several.                             |
+| `max_agent_run_registry_queued_leases`                 | Queued leases on resident contexts.                                                   |
+| `max_agent_run_registry_deferred_clears`               | Resident contexts waiting for claims to release after a clear request.                |
+| `max_agent_run_registry_oldest_deferred_clear_seconds` | Longest observed wait since the first pending clear request, or zero if none.         |
+| `max_agent_run_registry_installs_total`                | New context objects installed, including replacements. Metadata updates do not count. |
+| `max_agent_run_registry_replacements_total`            | Previous contexts displaced by installations.                                         |
+| `max_agent_run_registry_removals_total`                | Successful deletions by `reason` (`clear` or `sweep`).                                |
 
 Within one uninterrupted collection interval, the change in resident contexts
 is installs minus replacements minus both removal counts over the same interval.
@@ -877,17 +877,17 @@ deadline from sessions waiting to release their transcript.
 
 | Metric                                          | Meaning                                                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `aurotrone_agent_cleanup_pending`                | Cleanup operations that have started but not settled, including those past deadline, by `step`. |
-| `aurotrone_agent_cleanup_oldest_pending_seconds` | Age since the oldest pending operation started, by `step`, or zero when empty.                  |
-| `aurotrone_agent_cleanup_timeouts_total`         | Deadlines reached before settlement, by `step`.                                                 |
-| `aurotrone_agent_cleanup_late_settlements_total` | Operations that settled after timeout, by `step` and `outcome` (`success` or `rejection`).      |
-| `aurotrone_agent_cleanup_waiting_sessions`       | Embedded sessions waiting for transcript release, by `reason`.                                  |
-| `aurotrone_agent_cleanup_waiting_messages`       | Sum of in-memory message counts at entry to each current wait, by `reason`.                     |
+| `max_agent_cleanup_pending`                | Cleanup operations that have started but not settled, including those past deadline, by `step`. |
+| `max_agent_cleanup_oldest_pending_seconds` | Age since the oldest pending operation started, by `step`, or zero when empty.                  |
+| `max_agent_cleanup_timeouts_total`         | Deadlines reached before settlement, by `step`.                                                 |
+| `max_agent_cleanup_late_settlements_total` | Operations that settled after timeout, by `step` and `outcome` (`success` or `rejection`).      |
+| `max_agent_cleanup_waiting_sessions`       | Embedded sessions waiting for transcript release, by `reason`.                                  |
+| `max_agent_cleanup_waiting_messages`       | Sum of in-memory message counts at entry to each current wait, by `reason`.                     |
 
 For each step, subtract both late settlement totals from timeouts to count
 operations still outstanding past deadline. Collection covers steps using the
 agent cleanup deadline, not direct cleanup calls without a deadline. The fixed
-`step` values are `aurotrone-trajectory-flush`, `embedded-abort-settle`,
+`step` values are `max-trajectory-flush`, `embedded-abort-settle`,
 `sessions_yield-abort-settle`, `embedded-tool-preparation`, `bundle-mcp-retire`,
 `transport-lease-dispose`, `context-engine-dispose`, `context-engine-turn-settlement`,
 `memory-search-managers`, `cron-script-mcp-retire`, and `other`. Each step tracks
@@ -912,10 +912,10 @@ configuration.
 
 | Gauge                                | Meaning                                                      |
 | ------------------------------------ | ------------------------------------------------------------ |
-| `aurotrone_turn_objects_created`      | Objects registered in the process.                           |
-| `aurotrone_turn_objects_finalized`    | Registered objects reported collected by V8.                 |
-| `aurotrone_turn_objects_live`         | Created minus finalized.                                     |
-| `aurotrone_turn_objects_live_settled` | Live objects more than ten minutes past observed settlement. |
+| `max_turn_objects_created`      | Objects registered in the process.                           |
+| `max_turn_objects_finalized`    | Registered objects reported collected by V8.                 |
+| `max_turn_objects_live`         | Created minus finalized.                                     |
+| `max_turn_objects_live_settled` | Live objects more than ten minutes past observed settlement. |
 
 The `kind` values cover attempt contexts, session managers, prepared tool sets,
 model runtime generations, turn async stores, Codex host capability snapshots,
@@ -943,10 +943,10 @@ or path:
 
 | Metric                                        | Meaning                                                                                                                          |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone_heap_size_limit_bytes`              | V8 heap limit; smallest limit among fresh workers of a script                                                                    |
-| `aurotrone_heap_used_ratio`                    | Current used heap divided by that isolate's limit; largest ratio among fresh workers of a script                                 |
-| `aurotrone_heap_old_generation_after_gc_bytes` | `old_space` plus `large_object_space` at the last observed major-GC epilogue; largest byte count among fresh workers of a script |
-| `aurotrone_heap_old_generation_after_gc_ratio` | That post-GC byte count divided by the isolate's limit; largest individual ratio among fresh workers of a script                 |
+| `max_heap_size_limit_bytes`              | V8 heap limit; smallest limit among fresh workers of a script                                                                    |
+| `max_heap_used_ratio`                    | Current used heap divided by that isolate's limit; largest ratio among fresh workers of a script                                 |
+| `max_heap_old_generation_after_gc_bytes` | `old_space` plus `large_object_space` at the last observed major-GC epilogue; largest byte count among fresh workers of a script |
+| `max_heap_old_generation_after_gc_ratio` | That post-GC byte count divided by the isolate's limit; largest individual ratio among fresh workers of a script                 |
 
 The existing native GC profiler records the post-GC baseline at collection time,
 then drains on its existing one-second cadence. Allocations between collection
@@ -968,15 +968,15 @@ period), start with:
 
 ```yaml
 groups:
-  - name: aurotrone-heap
+  - name: max-heap
     rules:
-      - alert: AurotroneSustainedHeapPressure
-        expr: aurotrone_heap_old_generation_after_gc_ratio > 0.70
+      - alert: MaxSustainedHeapPressure
+        expr: max_heap_old_generation_after_gc_ratio > 0.70
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "Aurotrone retained heap exceeds 70% of its V8 limit"
+          summary: "Max retained heap exceeds 70% of its V8 limit"
           description: "Inspect heap headroom, worker coverage, GC duration, and external memory before reducing the heap limit."
 ```
 
@@ -997,30 +997,30 @@ Grafana installation is a separate operator action.
 
 #### Memory samples and worker coverage
 
-`aurotrone_memory_bytes` exposes `rss`, `heap_total`, `heap_used`, `external`,
+`max_memory_bytes` exposes `rss`, `heap_total`, `heap_used`, `external`,
 `array_buffers`, `worker_heap_total`, and `worker_heap_used`. RSS covers the
 whole process. The unprefixed heap and native-buffer values cover the main
 isolate; `array_buffers` is included in `external`, so do not add them together.
 These values do not account for every native allocation or allocator arena.
 
 Compare the following main-isolate gauges with
-`aurotrone_heap_old_generation_after_gc_bytes{thread="main"}`. They use the same
+`max_heap_old_generation_after_gc_bytes{thread="main"}`. They use the same
 memory heartbeat and read existing owner state without querying SQLite, walking
 the heap, or serializing payloads at scrape time:
 
-- `aurotrone_worker_pool_admitted_tasks` and
-  `aurotrone_worker_pool_admitted_input_bytes` sum the admission charges for live
+- `max_worker_pool_admitted_tasks` and
+  `max_worker_pool_admitted_input_bytes` sum the admission charges for live
   pools by bounded worker request `kind`. They cover queued, preparing, and
   running work while its admission charge is held, excluding point reads that
   bypass admission caps. Bytes are caller-supplied charges, not the native
   MessagePort queue size, actual transfer bytes, or unmeasured input. A kind
   disappears when its last pool closes or is collected; an idle live pool emits zero.
-- `aurotrone_session_actor_replica_entries` and
-  `aurotrone_session_actor_replica_estimated_bytes` report the session actor
+- `max_session_actor_replica_entries` and
+  `max_session_actor_replica_estimated_bytes` report the session actor
   cache's existing resident-entry and byte-budget accounting. Entries include
   cells holding session snapshots, entry facts, or transcript data; empty handle
   cells do not count. This is a cache estimate, not retained heap size.
-- `aurotrone_sqlite_cached_statements` counts prepared statements held by
+- `max_sqlite_cached_statements` counts prepared statements held by
   main-isolate Kysely SQLite caches. It excludes statements prepared outside
   those caches, temporarily leased uncached statements, and worker isolates.
 
@@ -1030,16 +1030,16 @@ nested Workers, native-library thread pools (such as Discord DAVE's Rayon pool),
 and V8's internal threads are outside the parent registry.
 The 30-second diagnostics heartbeat starts a nonblocking refresh, retaining at
 most one outstanding request per Worker. Samples expire after 60 seconds and
-are removed when the Worker exits. Compare `aurotrone_worker_heap_sampled_count`
-with `aurotrone_worker_count`: startup, unavailable APIs, and stalled Workers can
+are removed when the Worker exits. Compare `max_worker_heap_sampled_count`
+with `max_worker_count`: startup, unavailable APIs, and stalled Workers can
 produce partial totals. No heap snapshot or extra sampling timer is created.
-Both count metrics also expose `script="..."` series: `aurotrone_worker_count`
+Both count metrics also expose `script="..."` series: `max_worker_count`
 counts all live Workers for that script, including those awaiting or missing a
-fresh sample, while `aurotrone_worker_heap_sampled_count` counts its fresh samples.
+fresh sample, while `max_worker_heap_sampled_count` counts its fresh samples.
 The original unlabeled series retain the aggregate totals. Select
 `{script!=""}` when summing script series to avoid counting the aggregate again.
-`aurotrone_worker_heap_used_bytes{script="..."}` sums fresh heap samples for each
-Worker script. `aurotrone_worker_external_bytes` and `aurotrone_worker_array_buffers_bytes`
+`max_worker_heap_used_bytes{script="..."}` sums fresh heap samples for each
+Worker script. `max_worker_external_bytes` and `max_worker_array_buffers_bytes`
 sum the corresponding available counters from those same samples by `script`.
 ArrayBuffer bytes are included in external memory; do not add them together.
 Native-only heap samples provide external memory but no ArrayBuffer count, so
@@ -1047,14 +1047,14 @@ ArrayBuffer totals can cover fewer Workers than the heap sample count. Missing
 counters are omitted, while measured zero bytes are exported as zero.
 Dedicated SQLite archive and reclamation workers, including reusable cold-restore
 carriers, serve these isolate-local counters through the same diagnostics channel.
-On Node, `aurotrone_worker_heap_space_used_bytes{script="...",space="..."}` sums
+On Node, `max_worker_heap_space_used_bytes{script="...",space="..."}` sums
 used bytes by V8 heap space for Workers serving the private memory channel. It
 shares the existing heartbeat, sample expiration, and exit cleanup. Space names
 come from V8's finite native set; labels contain no paths, account details, or
 catalog contents. Compare old, large-object, and code spaces to locate worker
 heap growth without a snapshot. Native-only fallback samples and Bun omit these
 space counters, so their coverage can be smaller than the heap sample count.
-`aurotrone_heap_space_bytes` remains the main isolate's separate space breakdown.
+`max_heap_space_bytes` remains the main isolate's separate space breakdown.
 Labels use a fixed allowlist of runtime-entrypoint, pooled, and bundled plugin Worker basenames, normalized to
 `.js` in source and packaged runs; unknown, eval, and unwrapped third-party Workers
 use `other`. Full paths and eval source are never recorded. A script's series
@@ -1070,22 +1070,22 @@ deadline; active reads and host callbacks finish before retirement. The next
 request recreates the lane's workers through normal database admission. The
 separate SQLite handle retention window remains 30 minutes.
 
-`aurotrone_worker_started_total{script="..."}` and
-`aurotrone_worker_retired_total{script="...",reason="..."}` expose cumulative
+`max_worker_started_total{script="..."}` and
+`max_worker_retired_total{script="...",reason="..."}` expose cumulative
 starts and confirmed native exits through the same heartbeat. Retirement reasons
 are `idle_timeout`, `memory_pressure`, `closed`, `rotation`, `cancelled`,
 `failure`, `eviction`, `idle-expiry`, `dispose`, `shutdown`, `crash`, `gc-thrash`,
 or `exit` when an owner did not specify a reason. Code Mode distinguishes warm-cache
 eviction, idle expiry, explicit disposal, host shutdown, native crash, and GC-watchdog
-retirement; see [Code Mode executors](https://docs.aurotrone.ai/tools/code-mode/executors).
+retirement; see [Code Mode executors](https://docs.max.ai/tools/code-mode/executors).
 A retirement request
 does not count until the Worker exits; failed termination and retries do not
 double-count. Counters survive exporter restarts and reset with the process.
-Use `60 * rate(aurotrone_worker_started_total[5m])` for starts per minute by
+Use `60 * rate(max_worker_started_total[5m])` for starts per minute by
 script. These counts share the registry coverage limits above; they do not
 measure resident memory released by an exit.
 
-`aurotrone gateway call diagnostics.lanes --json` also reports `workerCount`,
+`max gateway call diagnostics.lanes --json` also reports `workerCount`,
 `postgresBridgeCount`, `workerPoolCount`, and `workerPools`. The bridge count also
 includes bridges inside registered worker parents; direct bridges overlap
 `workerCount`, so the two counts must not be added. Each pool entry contains a process-local
@@ -1095,8 +1095,8 @@ include pending retirements until native exit and disappear when a pool has no
 live Workers. Direct Workers contribute to `workerCount` without a pool entry.
 These are JavaScript Worker counts, not an operating-system thread census.
 
-`aurotrone_child_process_spawn_total{family="...",operation="..."}` counts successful launches
-through Aurotrone's shared spawn and exec owners, including brokered and native
+`max_child_process_spawn_total{family="...",operation="..."}` counts successful launches
+through Max's shared spawn and exec owners, including brokered and native
 PTY launches, and the streaming workspace inventory runner. Windows PTYs are
 attributed at their first output or exit after their asynchronous PID publication.
 Diagnostics must be enabled. The existing heartbeat publishes accumulated
@@ -1132,9 +1132,9 @@ remove the operation filter to retain the per-family view. Linux OOM-protection
 exec wrappers report the logical target family, since the broker can omit the shell.
 Arguments, repository paths, session IDs, and free-text caller names are never recorded.
 For launches per minute grouped by Git owner, use
-`60 * sum by (operation) (rate(aurotrone_child_process_spawn_total{family="git"}[5m]))`.
+`60 * sum by (operation) (rate(max_child_process_spawn_total{family="git"}[5m]))`.
 To retain the previous per-family view, use
-`60 * sum by (family) (rate(aurotrone_child_process_spawn_total[5m]))`; this window accommodates
+`60 * sum by (family) (rate(max_child_process_spawn_total[5m]))`; this window accommodates
 the minute-batched publication. Neither accounting path changes pressure
 thresholds or user-tool execution.
 
@@ -1155,24 +1155,24 @@ the registry's totals on the next heartbeat.
 Labels contain a bounded `worker_class` (`reader`, `file-reader`, `compute`,
 `writer`, `singleton`, or `other`) and the allowlisted `script` basename described
 above. GC counters also carry the same `kind` values as
-`aurotrone_gc_duration_seconds`. No worker, pool, session, or task ID is exported.
+`max_gc_duration_seconds`. No worker, pool, session, or task ID is exported.
 
 SQLite broker workers share these totals under
 `worker_class="writer",script="sqlite-store.worker.js"`, across all databases and
-worker retirements. They omit `aurotrone_worker_tasks_completed_total` because
+worker retirements. They omit `max_worker_tasks_completed_total` because
 broker operations do not use the pool task-reply protocol. This adds at most four
 series to each existing GC counter family (one per kind) and one heap high-water
 series, independent of database or worker count.
 
-`aurotrone_worker_tasks_completed_total` counts observed terminal pool task replies,
-including handled failures. `aurotrone_worker_gc_duration_seconds_total` and
-`aurotrone_worker_gc_collections_total` record elapsed GC seconds and collection
-counts. `aurotrone_worker_gc_reclaimed_bytes_total` sums positive differences
+`max_worker_tasks_completed_total` counts observed terminal pool task replies,
+including handled failures. `max_worker_gc_duration_seconds_total` and
+`max_worker_gc_collections_total` record elapsed GC seconds and collection
+counts. `max_worker_gc_reclaimed_bytes_total` sums positive differences
 between heap usage before and after each observed collection. Reclaimed bytes are
 an allocation-pressure proxy, not exact allocated bytes: retained allocations,
 external memory, and garbage not yet collected are excluded.
 
-`aurotrone_worker_heap_used_high_water_bytes` retains the largest observed
+`max_worker_heap_used_high_water_bytes` retains the largest observed
 individual worker heap usage for each label set. It is a gauge for context, not a
 byte counter or a sum of simultaneous worker heaps. It can miss peaks between
 samples, and remains visible after the last worker exits.
@@ -1196,15 +1196,15 @@ For provider prompt preparation, compare GC seconds and reclaimed bytes per
 completed task over the same workload window:
 
 ```promql
-sum(rate(aurotrone_worker_gc_duration_seconds_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
+sum(rate(max_worker_gc_duration_seconds_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
 /
-sum(rate(aurotrone_worker_tasks_completed_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
+sum(rate(max_worker_tasks_completed_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
 ```
 
 ```promql
-sum(rate(aurotrone_worker_gc_reclaimed_bytes_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
+sum(rate(max_worker_gc_reclaimed_bytes_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
 /
-sum(rate(aurotrone_worker_tasks_completed_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
+sum(rate(max_worker_tasks_completed_total{worker_class="compute",script="provider-prompt-state.worker.js"}[5m]))
 ```
 
 Use windows with completed tasks; an empty denominator does not establish zero
@@ -1213,22 +1213,22 @@ when the workload can issue multiple tasks per turn. For GC seconds per created
 agent turn, align both sides to the same Gateway and workload window:
 
 ```promql
-sum by (instance) (increase(aurotrone_worker_gc_duration_seconds_total{worker_class="compute",script="provider-prompt-state.worker.js"}[30m]))
+sum by (instance) (increase(max_worker_gc_duration_seconds_total{worker_class="compute",script="provider-prompt-state.worker.js"}[30m]))
 /
-sum by (instance) (increase(aurotrone_session_turn_created_total[30m]))
+sum by (instance) (increase(max_session_turn_created_total[30m]))
 ```
 
-Replace the numerator with `aurotrone_worker_gc_reclaimed_bytes_total` for reclaimed
+Replace the numerator with `max_worker_gc_reclaimed_bytes_total` for reclaimed
 bytes per created turn. Keep the same traffic mix and allow in-flight turns and
 worker retirement to settle at window boundaries. Compare the retained heap
 high-water separately with
-`aurotrone_worker_heap_used_high_water_bytes{worker_class="compute",script="provider-prompt-state.worker.js"}`;
+`max_worker_heap_used_high_water_bytes{worker_class="compute",script="provider-prompt-state.worker.js"}`;
 do not apply `rate()` to that gauge. Before/after windows must both have these
 metrics enabled; earlier deployments cannot be backfilled.
 
 ### Garbage collection duration
 
-`aurotrone_gc_duration_seconds` records elapsed garbage collection (GC) duration
+`max_gc_duration_seconds` records elapsed garbage collection (GC) duration
 reported by Node.js for the main isolate and instrumented workers. `kind` is
 `scavenge` (minor), `mark_sweep_compact` (major), `incremental`, or
 `weak_processing`, taken from the native GC profile's collection type. `thread` is `main`
@@ -1284,9 +1284,9 @@ reuse the memory telemetry port; port closure stops its observer. Workers withou
 that port, nested workers outside this registry, and runtimes without native GC
 entries are not covered. Worker exit can lose a final undelivered batch.
 
-`aurotrone_heap_used_after_major_gc_bytes{thread="main"}` records the full main
+`max_heap_used_after_major_gc_bytes{thread="main"}` records the full main
 isolate's used heap at the native `MarkSweepCompact` epilogue. Its companion
-`aurotrone_heap_used_after_major_gc_timestamp_seconds` records the Unix time when
+`max_heap_used_after_major_gc_timestamp_seconds` records the Unix time when
 the existing observer drains that sample, normally within one second of collection
 but later if the event loop is blocked. V8's profiler does not expose a
 per-collection timestamp. Scavenges and incremental collections update neither
@@ -1312,8 +1312,8 @@ seconds for each label set. Existing queries that need a single total should
 aggregate the new labels; select `thread="main"` to retain main-isolate scope:
 
 ```promql
-sum by (kind, thread) (rate(aurotrone_gc_duration_seconds_count[5m]))
-sum by (kind, thread) (rate(aurotrone_gc_duration_seconds_sum[5m]))
+sum by (kind, thread) (rate(max_gc_duration_seconds_count[5m]))
+sum by (kind, thread) (rate(max_gc_duration_seconds_sum[5m]))
 ```
 
 To locate a busy Code Mode isolate and compare its latest used heap with its
@@ -1321,28 +1321,28 @@ actual V8 limit:
 
 ```promql
 60 * sum by (slot, reason) (
-  rate(aurotrone_gc_duration_seconds_count{thread="code-mode-node.worker.js",kind="mark_sweep_compact",slot!=""}[5m])
+  rate(max_gc_duration_seconds_count{thread="code-mode-node.worker.js",kind="mark_sweep_compact",slot!=""}[5m])
 )
-aurotrone_code_mode_worker_heap_bytes{kind="used"}
-  / ignoring(kind) aurotrone_code_mode_worker_heap_bytes{kind="limit"}
+max_code_mode_worker_heap_bytes{kind="used"}
+  / ignoring(kind) max_code_mode_worker_heap_bytes{kind="limit"}
 ```
 
-`aurotrone_code_mode_worker_heap_bytes` reuses the existing memory heartbeat and
+`max_code_mode_worker_heap_bytes` reuses the existing memory heartbeat and
 labels samples by `slot` and `kind="used"` or `kind="limit"`. Gauges disappear at
 the next memory sample after worker exit or stale sampling; missing limits are
 omitted on runtimes without V8. The script-level worker heap metrics continue to
 include all workers, including slot overflow. No additional heap interrupt or
 sampling timer is introduced.
 
-`aurotrone_code_mode_worker_memory_bytes` exposes the same slots with
+`max_code_mode_worker_memory_bytes` exposes the same slots with
 `kind="external"` and `kind="array_buffers"`, using the counters already carried
 by the memory heartbeat. Missing counters are omitted, and gauges disappear on
 the next memory sample after exit or stale sampling, just like the heap gauges.
 Slot overflow remains included in the script-level totals. These counters do
 not account for every native allocation or allocator arena.
 
-OpenTelemetry's `aurotrone.gc.duration_ms` uses the corresponding
-`aurotrone.gc.kind`, `aurotrone.gc.thread`, and optional `aurotrone.gc.worker_slot`
+OpenTelemetry's `max.gc.duration_ms` uses the corresponding
+`max.gc.kind`, `max.gc.thread`, and optional `max.gc.worker_slot`
 attributes.
 
 ## Series cap and overflow accounting
@@ -1351,7 +1351,7 @@ The exporter retains at most **16,576 aggregate label sets** across counters, ga
 
 Capacity is charged only when a label set is retained. Per-family ceilings do not reserve or pre-subtract entries from the total, so a large but mostly unused family cannot starve smaller families. Existing entries continue updating after admission fills. Clearing gauges or retiring plugin families releases their actual entries for reuse.
 
-The following ceilings apply per family (all names have the `aurotrone_` prefix):
+The following ceilings apply per family (all names have the `max_` prefix):
 
 | Ceiling | Families                                                                                                                                                                                                                                |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1368,6 +1368,6 @@ Metric names and labels are unchanged. The former reserved allocation could exha
 
 Per-family ceilings still contain runaway label growth. Worker phases multiply `kind × request_class × phase`: 400 fully timed combinations need 2,800 phase entries, exceeding that family's 1,024-entry ceiling. The hard total cap applies even when every family is below its own ceiling. At total saturation, a new label set can be refused in any family, including a late-arriving one; no family has a guaranteed allocation.
 
-Rejected new-series observations increment `aurotrone_prometheus_series_dropped_total` and `aurotrone_prometheus_family_series_dropped_total{family="..."}`. Repeated observations of the same rejected label set increment again; these counters do not count unique rejected sets. Both counters bypass admission, so saturation cannot hide drops. The family label comes only from the fixed catalog or a host-admitted plugin family name, never from diagnostic label values. The exporter also logs one warning per affected family per process, including across exporter restarts.
+Rejected new-series observations increment `max_prometheus_series_dropped_total` and `max_prometheus_family_series_dropped_total{family="..."}`. Repeated observations of the same rejected label set increment again; these counters do not count unique rejected sets. Both counters bypass admission, so saturation cannot hide drops. The family label comes only from the fixed catalog or a host-admitted plugin family name, never from diagnostic label values. The exporter also logs one warning per affected family per process, including across exporter restarts.
 
 Drop counters reset when the exporter stops. Drops can reflect legitimate combinations of bounded labels as well as an upstream cardinality leak. Inspect the named family before changing its labels or budget. The exporter never raises its cap automatically; neither per-family ceilings nor the total cap promise complete coverage for arbitrarily many label combinations.

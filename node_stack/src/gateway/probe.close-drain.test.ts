@@ -11,7 +11,7 @@ import {
 } from "./minimal-gateway.test-helpers.js";
 import { probeGateway } from "./probe.js";
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-probe-close-drain-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "max-probe-close-drain-" });
 
 function activeClientSocketsToPort(port: number): Socket[] {
   const getActiveHandles = Reflect.get(process, "_getActiveHandles") as
@@ -69,7 +69,7 @@ describe("probeGateway close drain", () => {
         auth: { token: "secret" },
         timeoutMs: 1_000,
         includeDetails: false,
-        env: { ...process.env, AUROTRONE_STATE_DIR: await createTempStateDir() },
+        env: { ...process.env, MAX_STATE_DIR: await createTempStateDir() },
       });
 
       expect(result.ok).toBe(true);

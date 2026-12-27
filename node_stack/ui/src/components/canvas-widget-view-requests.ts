@@ -1,5 +1,5 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import type { CanvasDocumentViewResult } from "@aurotrone/gateway-protocol";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import type { CanvasDocumentViewResult } from "@max/gateway-protocol";
 import type { ApplicationContext } from "../app/context.ts";
 import { WIDGET_LOAD_TIMEOUT_MS } from "../lib/widget-sandbox-host.ts";
 

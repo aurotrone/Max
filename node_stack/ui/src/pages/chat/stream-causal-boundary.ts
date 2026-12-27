@@ -1,9 +1,9 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { streamSegmentHasItemId, type ChatStreamSegment } from "../../lib/chat/chat-types.ts";
 import { isPendingSendMessage } from "./chat-thread-item-identity.ts";
 
@@ -45,7 +45,7 @@ export function lastUserMessageIndex(messages: unknown[], beforeIndex = messages
 }
 
 export function steerTargetRunId(message: unknown): string | undefined {
-  const metadata = asNullableRecord(asNullableRecord(message)?.["__aurotrone"]);
+  const metadata = asNullableRecord(asNullableRecord(message)?.["__max"]);
   return normalizeOptionalString(metadata?.steerTargetRunId);
 }
 

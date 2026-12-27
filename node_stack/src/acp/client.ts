@@ -13,18 +13,18 @@ import {
   type RequestPermissionResponse,
   type SessionNotification,
 } from "@agentclientprotocol/sdk";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../cli-invocation.mjs";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import { resolveAurotroneCliEntryPath } from "../infra/aurotrone-cli-invocation.js";
-import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
+import { resolveMaxCliEntryPath } from "../infra/max-cli-invocation.js";
+import { ensureMaxCliOnPath } from "../infra/path-env.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import {
   materializeWindowsSpawnProgram,
@@ -98,7 +98,7 @@ function resolveSelfEntryPath(): string | null {
     }
   } catch {}
 
-  const argv1 = resolveAurotroneCliEntryPath(process.argv[1]);
+  const argv1 = resolveMaxCliEntryPath(process.argv[1]);
   if (argv1) {
     return path.isAbsolute(argv1) ? argv1 : path.resolve(process.cwd(), argv1);
   }
@@ -191,7 +191,7 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
   const verbose = Boolean(opts.verbose);
   const log = verbose ? (msg: string) => console.error(`[acp-client] ${msg}`) : () => {};
 
-  ensureAurotroneCliOnPath();
+  ensureMaxCliOnPath();
   const serverArgs = ["acp", ...(opts.serverArgs ?? [])];
   if (opts.serverVerbose && !serverArgs.includes("--verbose") && !serverArgs.includes("-v")) {
     serverArgs.push("--verbose");
@@ -201,8 +201,8 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
   const entryPath = standalone ? undefined : resolveSelfEntryPath();
   const defaultInvocation =
     standalone || entryPath
-      ? resolveAurotroneCliInvocation({ entryPath, args: serverArgs, execArgv: [] })
-      : { command: "aurotrone", args: serverArgs };
+      ? resolveMaxCliInvocation({ entryPath, args: serverArgs, execArgv: [] })
+      : { command: "max", args: serverArgs };
   const defaultServerCommand = defaultInvocation.command;
   const defaultServerArgs = defaultInvocation.args;
   const serverCommand = opts.serverCommand ?? defaultServerCommand;
@@ -217,13 +217,13 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
     process.env,
     stripProviderAuthEnvVars ? listKnownProviderAuthEnvVarNamesCore() : [],
   );
-  spawnEnv.AUROTRONE_SHELL = "acp-client";
+  spawnEnv.MAX_SHELL = "acp-client";
   const spawnProgram = resolveWindowsSpawnProgram({
     command: serverCommand,
     platform: process.platform,
     env: spawnEnv,
     execPath: process.execPath,
-    packageName: "aurotrone",
+    packageName: "max",
   });
   const spawnInvocation = materializeWindowsSpawnProgram(spawnProgram, effectiveArgs);
 
@@ -345,7 +345,7 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
         fs: { readTextFile: true, writeTextFile: true },
         terminal: true,
       },
-      clientInfo: { name: "aurotrone-acp-client", version: "1.0.0" },
+      clientInfo: { name: "max-acp-client", version: "1.0.0" },
     });
     if (startupSignalCode !== undefined) {
       permissions.signal.throwIfAborted();
@@ -465,7 +465,7 @@ export async function runAcpClientInteractive(opts: AcpClientOptions = {}): Prom
     });
   };
   try {
-    console.log("Aurotrone ACP client");
+    console.log("Max ACP client");
     console.log(`Session: ${sessionId}`);
     console.log('Type a prompt, or "exit" to quit.\n');
     prompt();

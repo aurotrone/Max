@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import { PUBLIC_GITHUB_COPILOT_DOMAIN, resolveGithubCopilotDomain } from "./domain.js";
 import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
 
@@ -61,7 +61,7 @@ export async function resolveCopilotRuntimeAuth(params: {
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
   githubDomain?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): Promise<{
   apiKey: string;
   baseUrl: string;

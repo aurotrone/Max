@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CloudflareAccessCredentials } from "../../packages/gateway-client/src/cloudflare-access.js";
 import type {
   SessionsProcessesListResult,
@@ -27,7 +27,7 @@ import {
   NODE_WORKER_WORKSPACE_RETAIN_COMMAND,
 } from "../infra/node-commands.js";
 import { logWarn } from "../logger.js";
-import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommandIo } from "../plugins/types.node-host.js";
 import { recordUnobservedProcessExecution } from "../process/process-execution-witness.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { NODE_PORTAL_ATTACH_PATH } from "../shared/node-desktop-stream.js";
@@ -185,7 +185,7 @@ export async function invokeNodeWorkerSupervisorCommand(params: {
   gatewayUrl?: string;
   gatewayTlsFingerprint?: string;
   gatewayCloudflareAccess?: CloudflareAccessCredentials;
-  io?: AurotronePluginNodeHostCommandIo;
+  io?: MaxPluginNodeHostCommandIo;
   signal?: AbortSignal;
 }) {
   const { supervisor, bundleInstaller, workspace, paramsJSON, signal, io } = params;

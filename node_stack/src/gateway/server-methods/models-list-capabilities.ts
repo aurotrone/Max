@@ -1,11 +1,11 @@
 import type {
   ModelCatalogModel,
   ModelDecisionCapabilities,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-types";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/agents-models-skills.js";
 import { createPreparedModelCatalogProviderNormalizer } from "../../agents/model-catalog-provider-normalizer.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { listAvailableManifestContractPlugins } from "../../plugins/manifest-contract-eligibility.js";
 import type { DecisionProviderCapabilities } from "../../plugins/manifest-types.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -53,7 +53,7 @@ export function listDecisionModels({
   snapshot,
   catalog,
 }: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   snapshot: PluginMetadataSnapshot;
   catalog: readonly ModelCatalogEntry[];
 }) {
@@ -109,7 +109,7 @@ export function listDecisionModels({
 }
 
 export function createModelsListProviderFilter(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   catalog: readonly { provider: string }[];
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses"> | null;
@@ -143,7 +143,7 @@ export function createModelsListProviderFilter(params: {
       )
     ) {
       throw new UnknownModelCatalogProviderError(
-        `Unknown model catalog provider ${JSON.stringify(params.provider)}. Run aurotrone models list --all to list models and their provider IDs.`,
+        `Unknown model catalog provider ${JSON.stringify(params.provider)}. Run max models list --all to list models and their provider IDs.`,
       );
     }
   }

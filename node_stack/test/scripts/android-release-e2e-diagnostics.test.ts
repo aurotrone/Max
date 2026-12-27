@@ -203,7 +203,7 @@ it("drops unknown tool, operation, output and phase names", () => {
   ).toMatchObject({ tool: "other", operation: "other" });
   expectNative(
     "private.UnknownException: private-token\n at private.Secret(secret.kt:5)\n" +
-      "AUROTRONE_ANDROID_PHASE_READY private-secret\nAUROTRONE_ANDROID_PHASE_READY initial-private-token\n",
+      "MAX_ANDROID_PHASE_READY private-secret\nMAX_ANDROID_PHASE_READY initial-private-token\n",
     {},
   );
 });
@@ -225,7 +225,7 @@ it("publishes known managed failures without messages, causes or arbitrary codes
 
 it("redacts native source locations", () => {
   expectNative(
-    "java.lang.AssertionError: private-token\n at ai.aurotrone.wear.AndroidReleaseWearTest.releasePhase(AndroidReleaseWearTest.kt:121)\n at private.Secret(secret.kt:5)\n at ai.aurotrone.release.ReleaseValidationUi.read(ReleaseValidationUi.kt:88)",
+    "java.lang.AssertionError: private-token\n at ai.max.wear.AndroidReleaseWearTest.releasePhase(AndroidReleaseWearTest.kt:121)\n at private.Secret(secret.kt:5)\n at ai.max.release.ReleaseValidationUi.read(ReleaseValidationUi.kt:88)",
     {
       class: "AssertionError",
       frames: [
@@ -241,7 +241,7 @@ it.each([
   ["INSTRUMENTATION_FAILED: private-token", "instrumentationFailed"],
   ["OK (1 test)\nprivate-token", "OKsingle"],
 ])("retains native terminal facts for %s without raw results", (text, expected) => {
-  expectNative(phases.map((phase) => `AUROTRONE_ANDROID_PHASE_READY ${phase}\n`).join("") + text, {
+  expectNative(phases.map((phase) => `MAX_ANDROID_PHASE_READY ${phase}\n`).join("") + text, {
     [expected]: true,
     phaseReady: phaseReady(true),
   });

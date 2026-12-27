@@ -2,14 +2,14 @@ import {
   GatewayClient,
   type GatewayClientOptions,
   type RecoveryRequest,
-} from "@aurotrone/gateway-client";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { EventHub } from "./event-hub.js";
 import type {
-  ConnectableAurotroneTransport,
+  ConnectableMaxTransport,
   GatewayEvent,
   GatewayRequestOptions,
-  AurotroneTransport,
+  MaxTransport,
 } from "./types.js";
 
 const RAW_EVENT_REPLAY_LIMIT = 1000;
@@ -26,12 +26,12 @@ type GatewayResponseReceipt = GatewayEventReceipt & { event?: GatewayEvent };
 const eventReceipts = new WeakMap<GatewayEvent, GatewayEventReceipt>();
 const responseReceipts = new WeakMap<object, GatewayResponseReceipt>();
 const reconnectObservers = new WeakMap<
-  AurotroneTransport,
+  MaxTransport,
   Set<(context: GatewayReconnectContext) => void>
 >();
 
 export function observeGatewayReconnects(
-  transport: AurotroneTransport,
+  transport: MaxTransport,
   listener: (context: GatewayReconnectContext) => void,
 ): () => void {
   const listeners =
@@ -96,7 +96,7 @@ type GatewayClientTransportOptions = Pick<
   onClose?: (code: number, reason: string) => void;
 };
 
-export class GatewayClientTransport implements ConnectableAurotroneTransport {
+export class GatewayClientTransport implements ConnectableMaxTransport {
   private readonly eventsHub = new EventHub<GatewayEvent>({
     replayLimit: RAW_EVENT_REPLAY_LIMIT,
   });
@@ -262,7 +262,7 @@ export class GatewayClientTransport implements ConnectableAurotroneTransport {
 }
 
 export function isConnectableTransport(
-  transport: AurotroneTransport,
-): transport is ConnectableAurotroneTransport {
+  transport: MaxTransport,
+): transport is ConnectableMaxTransport {
   return typeof (transport as { connect?: unknown }).connect === "function";
 }

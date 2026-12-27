@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildSubagentTaskMessage } from "../agents/subagents/spawn/subagent-system-prompt.js";
 import { INTERNAL_WAKE_TRANSCRIPT_PROMPTS } from "../auto-reply/heartbeat.js";
@@ -6,9 +6,9 @@ import { resolveStateDir } from "../config/paths.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   changedStoreFiles,
   snapshotStoreFiles,
@@ -34,7 +34,7 @@ async function withSession(
   transcript: Array<{ role: string; content: string; provenance?: unknown }> = messages,
   sessionKey = "agent:main:dashboard:legacy",
 ) {
-  await withAurotroneTestState({ scenario: "minimal", label: "doctor-title" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal", label: "doctor-title" }, async (state) => {
     setRuntimeConfigSnapshot(cfg);
     const params = {
       agentId: "main",
@@ -198,8 +198,8 @@ it("leaves every store unchanged when no session needs a title", async () => {
     await withDoctorSqliteMaintenanceLock({
       operation: "session title repair",
       run: async (authority) => {
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         const root = resolveStateDir(process.env);
         const before = snapshotStoreFiles(root, { ignoreReadSidecars: true });
 
@@ -222,8 +222,8 @@ it("leaves every store unchanged when no session needs a title", async () => {
 it("repairs a title when no connection holds the stores", async () => {
   await withSession(async (params) => {
     const before = sessionAccessor.loadSessionEntry(params);
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     await repair();
     expect(sessionAccessor.loadSessionEntry(params)).toEqual({ ...before, displayName: title });
   });

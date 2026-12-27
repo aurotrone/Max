@@ -1,4 +1,4 @@
-import { voyageEmbeddingRequestFields } from "aurotrone/plugin-sdk/embedding-native-runtime";
+import { voyageEmbeddingRequestFields } from "max/plugin-sdk/embedding-native-runtime";
 import {
   buildBatchHeaders,
   buildEmbeddingBatchGroupOptions,
@@ -16,16 +16,16 @@ import {
   uploadBatchJsonlFile,
   waitForEmbeddingBatch,
   withRemoteHttpResponse,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   assertOkOrThrowProviderError,
   createProviderOperationDeadline,
   readProviderJsonResponse,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "aurotrone/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 
 type VoyageBatchRequest = {
   custom_id: string;
@@ -128,7 +128,7 @@ export async function runVoyageEmbeddingBatches(
             ...voyageEmbeddingRequestFields("document", params.dimensions),
           },
           metadata: {
-            source: "aurotrone-memory",
+            source: "max-memory",
             agent: agentId,
           },
         },

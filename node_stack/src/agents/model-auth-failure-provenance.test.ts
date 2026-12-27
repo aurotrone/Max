@@ -24,7 +24,7 @@ describe("describeProviderAuthFailureProvenance", () => {
     expect(provenance).toContain("env: OPENROUTER_API_KEY");
     expect(provenance).toContain("shadowed");
     expect(provenance).toContain(
-      "aurotrone models auth paste-api-key --provider openrouter --profile-id openrouter:default",
+      "max models auth paste-api-key --provider openrouter --profile-id openrouter:default",
     );
     expect(provenance).not.toContain("sk-or-stale-secret");
     expect(provenance).not.toContain("sk-or-fresh-secret");

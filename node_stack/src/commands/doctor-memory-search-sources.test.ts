@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   collectMemorySearchHealthFindings,
   noteMemorySearchHealth,
@@ -14,7 +14,7 @@ vi.mock("../plugins/memory-runtime.js", () => ({
   resolveActiveMemoryBackendConfig: () => ({ backend: "builtin" }),
 }));
 
-function config(sessionMemory: boolean): AurotroneConfig {
+function config(sessionMemory: boolean): MaxConfig {
   return {
     agents: { entries: { main: {} } },
     memory: {
@@ -28,11 +28,11 @@ function config(sessionMemory: boolean): AurotroneConfig {
   };
 }
 
-async function findings(cfg: AurotroneConfig) {
+async function findings(cfg: MaxConfig) {
   return collectMemorySearchHealthFindings({
     mode: "lint",
     cfg,
-    env: { AUROTRONE_STATE_DIR: "/isolated-memory-state" },
+    env: { MAX_STATE_DIR: "/isolated-memory-state" },
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
   });
 }

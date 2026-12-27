@@ -37,7 +37,7 @@ describe.skipIf(process.platform === "win32")("native control environment bounda
   it.skipIf(process.getuid?.() === 0)(
     "inspects the user manager from an inaccessible operator working directory",
     async () => {
-      await withTempDir("aurotrone-manager-cwd-", async (temp) => {
+      await withTempDir("max-manager-cwd-", async (temp) => {
         const home = await fs.realpath(temp);
         const callerDirectory = path.join(home, "operator");
         await fs.mkdir(callerDirectory);
@@ -86,7 +86,7 @@ try {
   it.each(["direct", "stale", "machine"])(
     "keeps systemctl and busctl routing for %s sessions",
     async (session) => {
-      await withTempDir("aurotrone-manager-route-", async (temp) => {
+      await withTempDir("max-manager-route-", async (temp) => {
         const home = await fs.realpath(temp);
         const fallback = session === "machine";
         const bus = fallback
@@ -178,7 +178,7 @@ for (const execute of [execSystemctlUser, execBusctlUser]) {
   );
 
   it("keeps loginctl account and sudo routing while closing both child environments", async () => {
-    await withTempDir("aurotrone-linger-env-", async (temp) => {
+    await withTempDir("max-linger-env-", async (temp) => {
       const home = await fs.realpath(temp);
       const callsPath = path.join(home, "calls.jsonl");
       for (const command of ["loginctl", "sudo"]) {
@@ -222,9 +222,9 @@ assert.equal(process.getuid, realGetuid);
   });
 
   it("preserves effective service facts without leaking them to native children", async () => {
-    await withTempDir("aurotrone-service-env-", async (temp) => {
+    await withTempDir("max-service-env-", async (temp) => {
       const home = await fs.realpath(temp);
-      const unit = "aurotrone-boundary.service";
+      const unit = "max-boundary.service";
       const unitPath = path.join(home, ".config/systemd/user", unit);
       const envFile = path.join(home, "service.env");
       const callsPath = path.join(home, "calls.jsonl");
@@ -238,30 +238,30 @@ assert.equal(process.getuid, realGetuid);
         DBUS_SYSTEM_BUS_ADDRESS: `unix:path=${home}/system-bus`,
         SYSTEMD_BUS_TIMEOUT: "2s",
         PSMODULEANALYSISCACHEPATH: path.join(home, "synthetic-module-cache"),
-        AUROTRONE_SYSTEMD_UNIT: unit,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
+        MAX_SYSTEMD_UNIT: unit,
+        MAX_STATE_DIR: path.join(home, "state"),
         BOUNDARY_PARENT_ONLY: "synthetic-parent",
       };
       const inline = [
         "BOUNDARY_INLINE=synthetic-inline",
         "BOUNDARY_SHARED=inline-before-file",
-        "AUROTRONE_SYSTEMD_UNIT=stale-definition.service",
-        "AUROTRONE_PROFILE=default",
+        "MAX_SYSTEMD_UNIT=stale-definition.service",
+        "MAX_PROFILE=default",
       ];
       const definition = [
         "[Service]",
-        "ExecStart=/usr/bin/aurotrone gateway run",
+        "ExecStart=/usr/bin/max gateway run",
         ...inline.map((entry) => `Environment=${entry}`),
         `EnvironmentFile=${envFile}`,
         "",
       ].join("\n");
       const fileContents = "BOUNDARY_FILE=synthetic-file\nBOUNDARY_SHARED=file-wins\n";
       await fs.mkdir(path.dirname(unitPath), { recursive: true });
-      await fs.mkdir(env.AUROTRONE_STATE_DIR);
+      await fs.mkdir(env.MAX_STATE_DIR);
       await fs.writeFile(unitPath, definition);
       await fs.writeFile(envFile, fileContents);
       const serviceProperties = buildSystemdManagerPropertyOutput({
-        programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
+        programArguments: ["/usr/bin/max", "gateway", "run"],
         environment: inline,
         environmentFiles: [[envFile, false]],
       });
@@ -271,9 +271,9 @@ const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(callsPath)}, JSON.stringify({
   command: path.basename(process.argv[1]), args,
   canaries: ["BOUNDARY_PARENT_ONLY", "BOUNDARY_INLINE", "BOUNDARY_FILE", "BOUNDARY_SHARED"].map(name => Object.hasOwn(process.env, name)),
-  selectors: ["AUROTRONE_SYSTEMD_UNIT", "AUROTRONE_PROFILE", "AUROTRONE_STATE_DIR"].some(name => Object.hasOwn(process.env, name)),
-  native: ${JSON.stringify(Object.entries(env).filter(([name]) => !name.startsWith("AUROTRONE_") && !name.startsWith("BOUNDARY_")))}.every(([name, value]) => process.env[name] === (name === "XDG_RUNTIME_DIR" && path.basename(process.argv[1]) === "systemctl" ? undefined : value)),
-  marker: process.env.AUROTRONE_CLI === "1",
+  selectors: ["MAX_SYSTEMD_UNIT", "MAX_PROFILE", "MAX_STATE_DIR"].some(name => Object.hasOwn(process.env, name)),
+  native: ${JSON.stringify(Object.entries(env).filter(([name]) => !name.startsWith("MAX_") && !name.startsWith("BOUNDARY_")))}.every(([name, value]) => process.env[name] === (name === "XDG_RUNTIME_DIR" && path.basename(process.argv[1]) === "systemctl" ? undefined : value)),
+  marker: process.env.MAX_CLI === "1",
 }) + "\\n");`;
       for (const command of ["systemctl", "busctl"]) {
         await fs.writeFile(
@@ -302,15 +302,15 @@ Object.defineProperty(process, "platform", { value: "linux" });
 const command = await readSystemdServiceExecStart(process.env, { requireEffective: true });
 assert.deepEqual(command.environment, {
   BOUNDARY_INLINE: "synthetic-inline", BOUNDARY_SHARED: "file-wins", BOUNDARY_FILE: "synthetic-file",
-  AUROTRONE_SYSTEMD_UNIT: "stale-definition.service", AUROTRONE_PROFILE: "default",
+  MAX_SYSTEMD_UNIT: "stale-definition.service", MAX_PROFILE: "default",
 });
 assert.deepEqual(command.environmentValueSources, {
   BOUNDARY_INLINE: "inline", BOUNDARY_SHARED: "inline-and-file", BOUNDARY_FILE: "file",
-  AUROTRONE_SYSTEMD_UNIT: "inline", AUROTRONE_PROFILE: "inline",
+  MAX_SYSTEMD_UNIT: "inline", MAX_PROFILE: "inline",
 });
 assert.deepEqual(command.definitionPaths, [${JSON.stringify(unitPath)}]);
 const effectiveEnv = mergeGatewayServiceEnv(process.env, command);
-assert.equal(effectiveEnv.AUROTRONE_SYSTEMD_UNIT, ${JSON.stringify(unit)});
+assert.equal(effectiveEnv.MAX_SYSTEMD_UNIT, ${JSON.stringify(unit)});
 assert.equal(effectiveEnv.BOUNDARY_PARENT_ONLY, "synthetic-parent");
 assert.equal(effectiveEnv.BOUNDARY_FILE, "synthetic-file");
 const result = await execSystemctlUser(effectiveEnv, ["status"], 5000);
@@ -369,7 +369,7 @@ describe("service manager routing environment", () => {
         DBUS_APPLICATION: "synthetic",
         XDG_APPLICATION: "synthetic",
         NODE_OPTIONS: "--inspect",
-        AUROTRONE_PROFILE: "private",
+        MAX_PROFILE: "private",
         BOUNDARY_PARENT_ONLY: "synthetic",
       });
       expect(resolveServiceManagerEnv(source)).toEqual({

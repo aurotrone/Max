@@ -633,7 +633,7 @@ function ChatContent(input: {
                   <ChatTopbarNotices {...input.props} />
                 </Show>
                 <Show when={application}>
-                  <aurotrone-plugin-contributions
+                  <max-plugin-contributions
                     prop:kind="header"
                     prop:sessionKey={input.props.sessionKey}
                     prop:agentId={input.props.currentAgentId}

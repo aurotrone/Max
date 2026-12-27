@@ -24,7 +24,7 @@ it.each([
     const gatewayUrl = "ws://127.0.0.1:18789/control";
     const resourceBasePath = proxy ? "/dev-proxy/control" : "/control";
     vi.stubGlobal(
-      "AUROTRONE_UI_DEV_GATEWAY",
+      "MAX_UI_DEV_GATEWAY",
       proxy ? { gatewayUrl, proxyPath: "/dev-proxy" } : undefined,
     );
     const client = new GatewayBrowserClient({

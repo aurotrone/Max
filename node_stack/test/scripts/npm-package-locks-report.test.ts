@@ -27,7 +27,7 @@ const nestedPath = `${npmPath}/node_modules/foo/node_modules/bar`;
 type Lock = ReturnType<typeof lockFor>;
 
 function sourceFixture(packages: Record<string, Record<string, unknown>>) {
-  const root = tempDirs.make("aurotrone-npm-lock-report-");
+  const root = tempDirs.make("max-npm-lock-report-");
   mkdirSync(path.join(root, "extensions"));
   mkdirSync(path.join(root, "packages"));
   writeFileSync(path.join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
@@ -36,7 +36,7 @@ function sourceFixture(packages: Record<string, Record<string, unknown>>) {
     writeFileSync(
       path.join(root, dir, "package.json"),
       JSON.stringify({
-        name: dir === "." ? "aurotrone" : `@aurotrone/${path.basename(dir)}`,
+        name: dir === "." ? "max" : `@max/${path.basename(dir)}`,
         version: "2026.9.1",
         dependencies: { fixture: "1.0.0" },
         ...fields,
@@ -58,7 +58,7 @@ function fixture() {
     packages[dir] = {
       dependencies: undefined,
       [dependencyKind]: { fixture: "1.0.0" },
-      aurotrone: { release: { publishToNpm, bundleRuntimeDependencies } },
+      max: { release: { publishToNpm, bundleRuntimeDependencies } },
     };
   }
   return sourceFixture(packages);
@@ -121,7 +121,7 @@ describe("npm package-lock release report", () => {
         const lock = lockFor(path.join(rootDir, packageDir));
         return {
           packageDir,
-          name: packageDir === "." ? "aurotrone" : `@aurotrone/${path.basename(packageDir)}`,
+          name: packageDir === "." ? "max" : `@max/${path.basename(packageDir)}`,
           version: "2026.9.1",
           bundleRuntimeDependencies:
             packageDir === "extensions/beta" || packageDir === "packages/zulu",
@@ -139,14 +139,14 @@ describe("npm package-lock release report", () => {
 
   it("marks only the root and gateway client partial in the release-split fixture", async () => {
     const root = sourceFixture({
-      ".": { dependencies: { "@aurotrone/ai": "workspace:*", fixture: "1.0.0" } },
+      ".": { dependencies: { "@max/ai": "workspace:*", fixture: "1.0.0" } },
       "packages/gateway-client": {
-        dependencies: { "@aurotrone/gateway-protocol": "workspace:*", fixture: "1.0.0" },
-        aurotrone: { release: { publishToNpm: true } },
+        dependencies: { "@max/gateway-protocol": "workspace:*", fixture: "1.0.0" },
+        max: { release: { publishToNpm: true } },
       },
       "extensions/acpx": {
-        devDependencies: { "@aurotrone/plugin-sdk": "workspace:*" },
-        aurotrone: { release: { publishToNpm: true, bundleRuntimeDependencies: false } },
+        devDependencies: { "@max/plugin-sdk": "workspace:*" },
+        max: { release: { publishToNpm: true, bundleRuntimeDependencies: false } },
       },
     });
     const report = await generateNpmPackageLocksReport({ rootDir: root });
@@ -154,16 +154,16 @@ describe("npm package-lock release report", () => {
       packageVersion: "2026.9.1",
       packagesWithOmittedWorkspaceDependencies: 2,
       packages: [
-        { name: "aurotrone", omittedWorkspaceDependencies: ["@aurotrone/ai"] },
+        { name: "max", omittedWorkspaceDependencies: ["@max/ai"] },
         {
-          name: "@aurotrone/acpx",
+          name: "@max/acpx",
           bundleRuntimeDependencies: false,
           omittedWorkspaceDependencies: [],
         },
         {
-          name: "@aurotrone/gateway-client",
+          name: "@max/gateway-client",
           bundleRuntimeDependencies: true,
-          omittedWorkspaceDependencies: ["@aurotrone/gateway-protocol"],
+          omittedWorkspaceDependencies: ["@max/gateway-protocol"],
         },
       ],
     });
@@ -186,14 +186,14 @@ describe("npm package-lock release report", () => {
   });
 
   it("rejects an omission claim when the generated lock resolves that workspace package", async () => {
-    const root = sourceFixture({ ".": { dependencies: { "@aurotrone/ai": "workspace:*" } } });
+    const root = sourceFixture({ ".": { dependencies: { "@max/ai": "workspace:*" } } });
     mockLocks((dir) => {
       const lock = lockFor(dir);
-      Object.assign(lock.packages, { "node_modules/@aurotrone/ai": dependency });
+      Object.assign(lock.packages, { "node_modules/@max/ai": dependency });
       return lock;
     });
     await expect(generateNpmPackageLocksReport({ rootDir: root })).rejects.toThrow(
-      ".: npm lock contains omitted workspace dependency @aurotrone/ai",
+      ".: npm lock contains omitted workspace dependency @max/ai",
     );
   });
 

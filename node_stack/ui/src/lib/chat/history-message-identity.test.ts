@@ -7,13 +7,13 @@ import {
 } from "./history-message-identity.ts";
 
 it("keeps roleless source boundaries and imported namespaces", () => {
-  const marker = { type: "compaction", __aurotrone: { id: "boundary", seq: 7 } };
+  const marker = { type: "compaction", __max: { id: "boundary", seq: 7 } };
   expect(nativeHistoryMessageSourceId(marker)).toBe("boundary");
   expect(nativeHistoryMessageSourceIdentity(marker)).toBe("id:boundary");
   const imported = (cliSessionId: string) => ({
     role: "assistant",
     content: "Same imported answer",
-    __aurotrone: {
+    __max: {
       id: "boundary",
       importedFrom: "claude-cli",
       cliSessionId,
@@ -30,7 +30,7 @@ function nativeHistoryMessage(seq: number, text = `message ${seq}`) {
   return {
     role: seq % 2 === 0 ? "assistant" : "user",
     content: [{ type: "text", text }],
-    __aurotrone: { seq },
+    __max: { seq },
   };
 }
 function expectPrepend(older: unknown[], current: unknown[], expected: unknown[]) {
@@ -40,7 +40,7 @@ function expectPrepend(older: unknown[], current: unknown[], expected: unknown[]
 it("keeps multiple projected messages from the same transcript sequence", () => {
   const projected = ["call-a", "call-b"].map((toolCallId) =>
     Object.assign(nativeHistoryMessage(1, "Same routed send"), {
-      aurotroneMessageToolMirror: { toolName: "message", toolCallId },
+      maxMessageToolMirror: { toolName: "message", toolCallId },
     }),
   );
   const next = nativeHistoryMessage(2);
@@ -56,13 +56,13 @@ it("keeps multiple projected messages from the same transcript sequence", () => 
 it("deduplicates byte-different live-event and history projections of one transcript row", () => {
   const liveEventProjection = {
     ...nativeHistoryMessage(42, "One stored reply"),
-    __aurotrone: { id: "assistant-message-42", idempotencyKey: "run-42", seq: 42 },
+    __max: { id: "assistant-message-42", idempotencyKey: "run-42", seq: 42 },
   };
   const historyProjection = {
     ...liveEventProjection,
-    aurotroneResponsesInputReplay: { items: ["server replay state"] },
-    __aurotrone: {
-      ...liveEventProjection["__aurotrone"],
+    maxResponsesInputReplay: { items: ["server replay state"] },
+    __max: {
+      ...liveEventProjection["__max"],
       recordTimestampMs: 1_786_000_000_000,
     },
   };

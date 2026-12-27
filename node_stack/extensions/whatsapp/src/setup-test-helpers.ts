@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createQueuedWizardPrompter,
   runSetupWizardFinalize,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/setup";
 import { expect } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { whatsappSetupWizard } from "./setup-surface.js";
 
-type WhatsAppSetupConfig = Pick<AurotroneConfig, "channels">;
+type WhatsAppSetupConfig = Pick<MaxConfig, "channels">;
 
 type WizardPromptHarness = Record<"text" | "select" | "note", (...args: unknown[]) => unknown>;
 
@@ -19,7 +19,7 @@ const WHATSAPP_OWNER_NUMBER = "15555550123";
 
 export async function runFinalizeWithHarness(params: {
   harness: ReturnType<typeof createQueuedWizardPrompter>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   runtime?: RuntimeEnv;
   forceAllowFrom?: boolean;
   accountId?: string;
@@ -45,8 +45,8 @@ export function createSeparatePhoneHarness(selectValues: string[]) {
 }
 
 export function whatsappConfig(
-  whatsapp: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>,
-): AurotroneConfig {
+  whatsapp: NonNullable<NonNullable<MaxConfig["channels"]>["whatsapp"]>,
+): MaxConfig {
   return { channels: { whatsapp } };
 }
 
@@ -160,14 +160,14 @@ export function expectWhatsAppOpenPolicySetup(
 
 export function expectNoWhatsAppLoginFollowup(harness: WizardPromptHarness): void {
   expect(harness.note).not.toHaveBeenCalledWith(
-    expect.stringContaining("aurotrone channels login"),
+    expect.stringContaining("max channels login"),
     "WhatsApp",
   );
 }
 
 export function expectWhatsAppLoginFollowup(harness: WizardPromptHarness): void {
   expect(harness.note).toHaveBeenCalledWith(
-    expect.stringContaining("aurotrone channels login"),
+    expect.stringContaining("max channels login"),
     "WhatsApp",
   );
 }

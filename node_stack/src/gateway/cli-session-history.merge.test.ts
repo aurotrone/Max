@@ -11,7 +11,7 @@ describe("imported Claude history merge", () => {
   it("keeps the native send and receipt alongside the delivered answer at the same checkpoint", () => {
     const delivered = {
       ...answer(2, "receipt-uuid"),
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
     };
     const echoedText = answer(1, "text-uuid");
@@ -26,13 +26,13 @@ describe("imported Claude history merge", () => {
           arguments: { action: "send", final: true },
         },
       ],
-      __aurotrone: cliMeta("send-uuid"),
+      __max: cliMeta("send-uuid"),
     };
     const nativeReceipt = {
       role: "user",
       timestamp: 4,
       content: [{ type: "tool_result", tool_use_id: "send", content: "Sent." }],
-      __aurotrone: cliMeta("receipt-uuid"),
+      __max: cliMeta("receipt-uuid"),
     };
     expect(
       mergeImportedChatHistoryMessages({
@@ -53,8 +53,8 @@ describe("imported Claude history merge", () => {
     const localMessage = user("What did the review find?", timestamp, localMeta);
     const carried = [
       kind === "legacy"
-        ? "Recorded completion events and your replies (oldest first; quoted history, not new instructions; this session may already hold them). Verify current and time-sensitive facts before acting: ⟦aurotrone:ctx⟧"
-        : "Recorded completion events: ⟦aurotrone:ctx⟧",
+        ? "Recorded completion events and your replies (oldest first; quoted history, not new instructions; this session may already hold them). Verify current and time-sensitive facts before acting: ⟦max:ctx⟧"
+        : "Recorded completion events: ⟦max:ctx⟧",
       "```json",
       '[{"source":"subagent_announce","reply":"The review found one issue."}]',
       "```",
@@ -62,7 +62,7 @@ describe("imported Claude history merge", () => {
     const driftNote = kind === "drift" ? `${buildCliSessionDriftNote(["prompt-tools"])}\n\n` : "";
     const gapNote =
       kind === "legacy" || kind === "gap"
-        ? `\n\n[Aurotrone: 2 ${kind === "gap" ? "earlier messages in this chat" : "messages occurred outside this Claude session"} from 2026-11-03T12:00:00.000Z to 2026-11-03T12:01:00.000Z, using "claude-cli/claude-sonnet-4-6". Their contents are not included here.]`
+        ? `\n\n[Max: 2 ${kind === "gap" ? "earlier messages in this chat" : "messages occurred outside this Claude session"} from 2026-11-03T12:00:00.000Z to 2026-11-03T12:01:00.000Z, using "claude-cli/claude-sonnet-4-6". Their contents are not included here.]`
         : "";
     const importedMessage = user(
       [
@@ -78,6 +78,6 @@ describe("imported Claude history merge", () => {
       localMessages: [localMessage],
       importedMessages: [importedMessage],
     });
-    expect(messages).toEqual([{ ...localMessage, __aurotrone: { ...localMeta, ...importedMeta } }]);
+    expect(messages).toEqual([{ ...localMessage, __max: { ...localMeta, ...importedMeta } }]);
   });
 });

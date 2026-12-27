@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { resolveConfigPath, resolveStateDir } from "max/plugin-sdk/state-paths";
 import type { ChromeProduct } from "./extension-install-layout.js";
 
 export type NativeHostLaunchContext = { stateDir: string; configPath?: string };
@@ -23,8 +23,8 @@ export function resolveInstallStateDir(): string {
 
 export function resolveInstallConfigPath(): string | undefined {
   const env = process.env;
-  const explicit = env.AUROTRONE_CONFIG_PATH?.trim();
-  return explicit ? resolveStateDir({ ...env, AUROTRONE_STATE_DIR: explicit }) : undefined;
+  const explicit = env.MAX_CONFIG_PATH?.trim();
+  return explicit ? resolveStateDir({ ...env, MAX_STATE_DIR: explicit }) : undefined;
 }
 
 export class NativeHostSetupContextError extends Error {}
@@ -65,8 +65,8 @@ export function assertCurrentNativeHostLaunchContext(
     resolveConfigPath(
       {
         ...process.env,
-        AUROTRONE_STATE_DIR: context.stateDir,
-        AUROTRONE_CONFIG_PATH: context.configPath,
+        MAX_STATE_DIR: context.stateDir,
+        MAX_CONFIG_PATH: context.configPath,
       },
       context.stateDir,
     );
@@ -76,7 +76,7 @@ export function assertCurrentNativeHostLaunchContext(
     configPath(saved) !== configPath(current)
   ) {
     throw new NativeHostSetupContextError(
-      "Chrome's native host uses a different Aurotrone configuration. Rerun setup with its matching AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH.",
+      "Chrome's native host uses a different Max configuration. Rerun setup with its matching MAX_STATE_DIR and MAX_CONFIG_PATH.",
     );
   }
 }

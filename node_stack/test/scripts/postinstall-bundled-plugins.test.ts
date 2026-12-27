@@ -76,11 +76,11 @@ await import(${JSON.stringify(pathToFileURL(script).href)});`,
     env: {
       ...process.env,
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: path.join(packageRoot, "state"),
-      AUROTRONE_CONFIG_PATH: undefined,
+      MAX_HOME: home,
+      MAX_STATE_DIR: path.join(packageRoot, "state"),
+      MAX_CONFIG_PATH: undefined,
       STATE_DIRECTORY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: undefined,
+      MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: undefined,
       ...env,
     },
   });
@@ -163,7 +163,7 @@ describe("bundled plugin postinstall", () => {
     await fs.writeFile(pending, "pending\n");
     const result = runPostinstall(
       packageRoot,
-      { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" },
+      { MAX_UPDATE_IN_PROGRESS: "1", MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" },
       true,
     );
     expect(result.error).toBeUndefined();
@@ -179,8 +179,8 @@ describe("bundled plugin postinstall", () => {
 
     expect(
       isDirectPostinstallInvocation({
-        entryPath: "/var/folders/tmp/aurotrone/scripts/postinstall-bundled-plugins.mjs",
-        modulePath: "/private/var/folders/tmp/aurotrone/scripts/postinstall-bundled-plugins.mjs",
+        entryPath: "/var/folders/tmp/max/scripts/postinstall-bundled-plugins.mjs",
+        modulePath: "/private/var/folders/tmp/max/scripts/postinstall-bundled-plugins.mjs",
         realpathSync,
       }),
     ).toBe(true);
@@ -221,7 +221,7 @@ describe("bundled plugin postinstall", () => {
     await fs.mkdir(at("home"), { recursive: true });
     await fs.writeFile(
       at("package.json"),
-      '{"name":"aurotrone","type":"module","version":"2026.7.2"}\n',
+      '{"name":"max","type":"module","version":"2026.7.2"}\n',
     );
     await writeFiles(
       packageRoot,
@@ -264,11 +264,11 @@ describe("bundled plugin postinstall", () => {
       if (kind === "git checkout") {
         await fs.mkdir(at(".git"));
       }
-      const legacyRuntimeRoot = at("home/.aurotrone/plugin-runtime-deps");
+      const legacyRuntimeRoot = at("home/.max/plugin-runtime-deps");
       await writeFiles(legacyRuntimeRoot, { "package.json": "{}\n" });
       await copyPostinstallFixture(packageRoot);
       fixture.assertResolution();
-      const result = runPostinstall(packageRoot, { AUROTRONE_STATE_DIR: at("home/.aurotrone") });
+      const result = runPostinstall(packageRoot, { MAX_STATE_DIR: at("home/.max") });
       expect(result.status, result.stderr).toBe(0);
       fixture.assertResolution();
       await fs.access(legacyRuntimeRoot);
@@ -283,7 +283,7 @@ describe("bundled plugin postinstall", () => {
     });
 
     runBundledPluginPostinstall({
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" },
       packageRoot,
     });
 
@@ -291,12 +291,12 @@ describe("bundled plugin postinstall", () => {
   });
 
   it("completes packaged lifecycle without changing operator databases", async () => {
-    const fixtureRoot = await createTempDirAsync("aurotrone-postinstall-state-");
-    const packageRoot = path.join(fixtureRoot, "node_modules", "aurotrone");
+    const fixtureRoot = await createTempDirAsync("max-postinstall-state-");
+    const packageRoot = path.join(fixtureRoot, "node_modules", "max");
     const at = (...parts: string[]) => path.join(packageRoot, ...parts);
     const home = path.join(fixtureRoot, "home");
-    const stateDir = path.join(home, ".aurotrone");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const stateDir = path.join(home, ".max");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const markerPath = at(PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH);
     const migrationPath = at("dist/commands/doctor/shared/plugin-registry-migration.js");
     await copyPostinstallFixture(packageRoot);
@@ -317,7 +317,7 @@ describe("bundled plugin postinstall", () => {
         "import { DatabaseSync } from 'node:sqlite';",
         "import { join } from 'node:path';",
         "export function migratePluginRegistryForInstall({ env }) {",
-        "  const db = new DatabaseSync(join(env.AUROTRONE_STATE_DIR, 'state', 'aurotrone.sqlite'));",
+        "  const db = new DatabaseSync(join(env.MAX_STATE_DIR, 'state', 'max.sqlite'));",
         "  try { db.exec('PRAGMA user_version = 9; DROP TABLE operator_state;'); }",
         "  finally { db.close(); }",
         "  return { migrated: true, current: { plugins: [] } };",
@@ -328,8 +328,8 @@ describe("bundled plugin postinstall", () => {
     await fs.writeFile(markerPath, "pending\n");
     const result = runPostinstall(packageRoot, {
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_HOME: home,
+      MAX_STATE_DIR: stateDir,
     });
     expect(result.status, result.stderr).toBe(0);
     await expectPathMissing(markerPath);
@@ -356,22 +356,22 @@ describe("bundled plugin postinstall", () => {
   });
 
   it("preserves other installs' runtime dependencies and sibling symlinks during packaged postinstall", async () => {
-    const prefix = await createTempDirAsync("aurotrone-packaged-prefix-");
-    const packageRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
+    const prefix = await createTempDirAsync("max-packaged-prefix-");
+    const packageRoot = path.join(prefix, "lib", "node_modules", "max");
     const nodeModulesRoot = path.dirname(packageRoot);
-    const home = await createTempDirAsync("aurotrone-packaged-home-");
+    const home = await createTempDirAsync("max-packaged-home-");
     const stateOverride = path.join(home, "custom-state");
     const systemState = path.join(home, "system-state");
     const retainedRoots = [
-      ".aurotrone/plugin-runtime-deps",
-      ".aurotrone/plugin-runtime-deps",
+      ".max/plugin-runtime-deps",
+      ".max/plugin-runtime-deps",
       "custom-state/plugin-runtime-deps",
       "system-state/plugin-runtime-deps",
-      ".aurotrone/extensions/lossless-auro/node_modules",
+      ".max/extensions/lossless-auro/node_modules",
     ].map((relative) => path.join(home, relative));
     const legacySymlinkTarget = path.join(
       home,
-      ".aurotrone/plugin-runtime-deps/aurotrone-2026.4.29-slack/node_modules/@slack/web-api",
+      ".max/plugin-runtime-deps/max-2026.4.29-slack/node_modules/@slack/web-api",
     );
     const slackScope = path.join(nodeModulesRoot, "@slack");
     const legacySymlink = path.join(slackScope, "web-api");
@@ -386,7 +386,7 @@ describe("bundled plugin postinstall", () => {
 
     const log = quietLog();
     runBundledPluginPostinstall({
-      env: { HOME: home, AUROTRONE_STATE_DIR: stateOverride, STATE_DIRECTORY: systemState },
+      env: { HOME: home, MAX_STATE_DIR: stateOverride, STATE_DIRECTORY: systemState },
       packageRoot,
       log,
     });
@@ -400,11 +400,11 @@ describe("bundled plugin postinstall", () => {
       packageRoot,
       {
         "entry.js": "export {};\n",
-        "extensions/example/aurotrone.plugin.json": "{}\n",
+        "extensions/example/max.plugin.json": "{}\n",
       },
       {
         "extensions/qa-lab/package.json": "{}\n",
-        "extensions/qa-lab/aurotrone.plugin.json": "{}\n",
+        "extensions/qa-lab/max.plugin.json": "{}\n",
       },
     );
     if (process.platform !== "win32") {
@@ -413,14 +413,14 @@ describe("bundled plugin postinstall", () => {
 
     runBundledPluginPostinstall({ packageRoot, log: quietLog() });
 
-    await expectPathExists(at("dist/extensions/example/aurotrone.plugin.json"));
+    await expectPathExists(at("dist/extensions/example/max.plugin.json"));
     await expectPathMissing(
       ...[
         "qa-lab/package.json",
-        "qa-lab/aurotrone.plugin.json",
+        "qa-lab/max.plugin.json",
         "qa-channel/runtime-api.js",
         "qa-channel/package.json",
-        "qa-channel/aurotrone.plugin.json",
+        "qa-channel/max.plugin.json",
         "qa-lab/runtime-api.js",
       ].map((relative) => at("dist/extensions", relative)),
     );
@@ -444,7 +444,7 @@ describe("bundled plugin postinstall", () => {
 
   it.each(["root", "entry"])("rejects symlinked dist %s in packaged installs", async (kind) => {
     const { packageRoot, at } = await makePackage(kind === "entry" ? ["kept.js"] : []);
-    const targetDir = await createTempDirAsync("aurotrone-postinstall-symlink-target-");
+    const targetDir = await createTempDirAsync("max-postinstall-symlink-target-");
     const sentinel = path.join(targetDir, "sentinel.js");
     await fs.writeFile(sentinel, "outside data\n");
     const link = at("dist", ...(kind === "entry" ? ["escape"] : []));
@@ -484,8 +484,8 @@ describe("bundled plugin postinstall", () => {
     const { packageRoot, at } = await makePackage();
     const slackRoot = at("dist/extensions/slack");
     const binDir = path.join(slackRoot, "node_modules/.bin");
-    const installStage = ".aurotrone-install-stage/node_modules/typebox/build/compile/code.mjs";
-    const retryStage = ".aurotrone-install-stage-retry/node_modules/typebox/build/compile/code.mjs";
+    const installStage = ".max-install-stage/node_modules/typebox/build/compile/code.mjs";
+    const retryStage = ".max-install-stage-retry/node_modules/typebox/build/compile/code.mjs";
     await writeFiles(packageRoot, { "dist/stale-runtime.js": "export {};\n" });
     await writeFiles(slackRoot, {
       "package.json": "{}\n",

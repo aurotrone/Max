@@ -64,7 +64,7 @@
         "deny": "无法确认是否已拒绝 {app} 的连接请求。",
         "revoke": "无法确认是否已撤销 {app} 的访问权限。请选择“刷新”以检查其访问权限。",
         "pair": "无法创建配对码。",
-        "returnToApp": "Aurotrone 无法带您返回 {app}。"
+        "returnToApp": "Max 无法带您返回 {app}。"
       }
     }
   },
@@ -133,7 +133,7 @@
         "deny": "無法確認是否已拒絕 {app} 的請求。",
         "revoke": "無法確認是否已撤銷 {app} 的存取權。請選取「重新整理」以查看其存取權。",
         "pair": "無法建立配對碼。",
-        "returnToApp": "Aurotrone 無法讓您返回 {app}。"
+        "returnToApp": "Max 無法讓您返回 {app}。"
       }
     }
   },
@@ -202,7 +202,7 @@
         "deny": "Não foi possível confirmar a recusa da solicitação de {app}.",
         "revoke": "Não foi possível confirmar a revogação do acesso de {app}. Selecione Atualizar para verificar o acesso.",
         "pair": "Não foi possível criar um código de pareamento.",
-        "returnToApp": "O Aurotrone não conseguiu levar você de volta a {app}."
+        "returnToApp": "O Max não conseguiu levar você de volta a {app}."
       }
     }
   },
@@ -271,7 +271,7 @@
         "deny": "Die Ablehnung für {app} konnte nicht bestätigt werden.",
         "revoke": "Der Widerruf für {app} konnte nicht bestätigt werden. Wählen Sie „Aktualisieren“, um die Zugriffsberechtigung zu überprüfen.",
         "pair": "Es konnte kein Kopplungscode erstellt werden.",
-        "returnToApp": "Aurotrone konnte Sie nicht zu {app} zurückleiten."
+        "returnToApp": "Max konnte Sie nicht zu {app} zurückleiten."
       }
     }
   },
@@ -340,7 +340,7 @@
         "deny": "No se pudo confirmar el rechazo de la solicitud de {app}.",
         "revoke": "No se pudo confirmar la revocación del acceso de {app}. Selecciona Actualizar para comprobar su acceso.",
         "pair": "No se pudo crear un código de vinculación.",
-        "returnToApp": "Aurotrone no pudo devolverte a {app}."
+        "returnToApp": "Max no pudo devolverte a {app}."
       }
     }
   },
@@ -409,7 +409,7 @@
         "deny": "{app}の接続が拒否されたことを確認できませんでした。",
         "revoke": "{app}のアクセス権が取り消されたことを確認できませんでした。「更新」を選択してアクセス権を確認してください。",
         "pair": "ペアリングコードを作成できませんでした。",
-        "returnToApp": "Aurotroneから{app}に戻れませんでした。"
+        "returnToApp": "Maxから{app}に戻れませんでした。"
       }
     }
   },
@@ -478,7 +478,7 @@
         "deny": "{app}의 연결 거부를 확인하지 못했습니다.",
         "revoke": "{app}의 접근 권한 취소를 확인하지 못했습니다. 새로고침을 선택하여 접근 권한을 확인하세요.",
         "pair": "페어링 코드를 생성하지 못했습니다.",
-        "returnToApp": "Aurotrone가 {app}(으)로 돌아가지 못했습니다."
+        "returnToApp": "Max가 {app}(으)로 돌아가지 못했습니다."
       }
     }
   },
@@ -547,7 +547,7 @@
         "deny": "Impossible de confirmer le refus pour {app}.",
         "revoke": "Impossible de confirmer la révocation pour {app}. Sélectionnez Actualiser pour vérifier son accès.",
         "pair": "Impossible de créer un code d’appairage.",
-        "returnToApp": "Aurotrone n’a pas pu vous rediriger vers {app}."
+        "returnToApp": "Max n’a pas pu vous rediriger vers {app}."
       }
     }
   },
@@ -616,7 +616,7 @@
         "deny": "{app} के अनुरोध को अस्वीकार करने की पुष्टि नहीं हो सकी।",
         "revoke": "{app} का ऐक्सेस रद्द करने की पुष्टि नहीं हो सकी। इसका ऐक्सेस जाँचने के लिए रीफ़्रेश करें चुनें।",
         "pair": "पेयरिंग कोड नहीं बनाया जा सका।",
-        "returnToApp": "Aurotrone आपको वापस {app} पर नहीं ले जा सका।"
+        "returnToApp": "Max आपको वापस {app} पर नहीं ले जा सका।"
       }
     }
   },
@@ -685,7 +685,7 @@
         "deny": "تعذّر تأكيد رفض طلب {app}.",
         "revoke": "تعذّر تأكيد إلغاء صلاحية وصول {app}. اختر «تحديث» للتحقق من صلاحية وصوله.",
         "pair": "تعذّر إنشاء رمز اقتران.",
-        "returnToApp": "تعذّر على Aurotrone إعادتك إلى {app}."
+        "returnToApp": "تعذّر على Max إعادتك إلى {app}."
       }
     }
   },
@@ -754,7 +754,7 @@
         "deny": "Impossibile confermare il rifiuto per {app}.",
         "revoke": "Impossibile confermare la revoca per {app}. Seleziona Aggiorna per verificarne l’accesso.",
         "pair": "Impossibile creare un codice di abbinamento.",
-        "returnToApp": "Aurotrone non è riuscito a riportarti a {app}."
+        "returnToApp": "Max non è riuscito a riportarti a {app}."
       }
     }
   },
@@ -823,7 +823,7 @@
         "deny": "{app} uygulamasının reddedildiği doğrulanamadı.",
         "revoke": "{app} uygulamasının erişiminin iptal edildiği doğrulanamadı. Erişimini kontrol etmek için Yenile’yi seçin.",
         "pair": "Eşleştirme kodu oluşturulamadı.",
-        "returnToApp": "Aurotrone sizi {app} uygulamasına geri yönlendiremedi."
+        "returnToApp": "Max sizi {app} uygulamasına geri yönlendiremedi."
       }
     }
   },
@@ -892,7 +892,7 @@
         "deny": "Не вдалося підтвердити відхилення запиту від {app}.",
         "revoke": "Не вдалося підтвердити відкликання доступу для {app}. Натисніть «Оновити», щоб перевірити доступ.",
         "pair": "Не вдалося створити код сполучення.",
-        "returnToApp": "Aurotrone не вдалося повернути вас до {app}."
+        "returnToApp": "Max не вдалося повернути вас до {app}."
       }
     }
   },
@@ -961,7 +961,7 @@
         "deny": "Tidak dapat mengonfirmasi penolakan untuk {app}.",
         "revoke": "Tidak dapat mengonfirmasi pencabutan akses untuk {app}. Pilih Segarkan untuk memeriksa aksesnya.",
         "pair": "Tidak dapat membuat kode pemasangan.",
-        "returnToApp": "Aurotrone tidak dapat mengembalikan Anda ke {app}."
+        "returnToApp": "Max tidak dapat mengembalikan Anda ke {app}."
       }
     }
   },
@@ -1030,7 +1030,7 @@
         "deny": "Nie udało się potwierdzić odrzucenia prośby aplikacji {app}.",
         "revoke": "Nie udało się potwierdzić cofnięcia dostępu aplikacji {app}. Wybierz Odśwież, aby sprawdzić jej dostęp.",
         "pair": "Nie udało się utworzyć kodu parowania.",
-        "returnToApp": "Nie udało się wrócić z Aurotrone do aplikacji {app}."
+        "returnToApp": "Nie udało się wrócić z Max do aplikacji {app}."
       }
     }
   },
@@ -1099,7 +1099,7 @@
         "deny": "ไม่สามารถยืนยันการปฏิเสธคำขอของ {app} ได้",
         "revoke": "ไม่สามารถยืนยันการเพิกถอนสิทธิ์ของ {app} ได้ เลือกรีเฟรชเพื่อตรวจสอบสิทธิ์การเข้าถึง",
         "pair": "ไม่สามารถสร้างรหัสจับคู่ได้",
-        "returnToApp": "Aurotrone ไม่สามารถพาคุณกลับไปยัง {app} ได้"
+        "returnToApp": "Max ไม่สามารถพาคุณกลับไปยัง {app} ได้"
       }
     }
   },
@@ -1168,7 +1168,7 @@
         "deny": "Không thể xác nhận việc từ chối {app}.",
         "revoke": "Không thể xác nhận việc thu hồi quyền truy cập của {app}. Chọn Làm mới để kiểm tra quyền truy cập của ứng dụng.",
         "pair": "Không thể tạo mã ghép nối.",
-        "returnToApp": "Aurotrone không thể đưa bạn trở lại {app}."
+        "returnToApp": "Max không thể đưa bạn trở lại {app}."
       }
     }
   },
@@ -1237,7 +1237,7 @@
         "deny": "Kan de weigering voor {app} niet bevestigen.",
         "revoke": "Kan het intrekken van de toegang voor {app} niet bevestigen. Selecteer Vernieuwen om de toegang te controleren.",
         "pair": "Kan geen koppelingscode aanmaken.",
-        "returnToApp": "Aurotrone kan je niet terugbrengen naar {app}."
+        "returnToApp": "Max kan je niet terugbrengen naar {app}."
       }
     }
   },
@@ -1306,7 +1306,7 @@
         "deny": "تأیید رد درخواست {app} ممکن نشد.",
         "revoke": "تأیید لغو دسترسی {app} ممکن نشد. برای بررسی دسترسی آن، «تازه‌سازی» را انتخاب کنید.",
         "pair": "ایجاد کد جفت‌سازی ممکن نشد.",
-        "returnToApp": "Aurotrone نتوانست شما را به {app} بازگرداند."
+        "returnToApp": "Max نتوانست شما را به {app} بازگرداند."
       }
     }
   },
@@ -1375,7 +1375,7 @@
         "deny": "Не удалось подтвердить отказ в подключении приложения {app}.",
         "revoke": "Не удалось подтвердить отзыв доступа для приложения {app}. Нажмите «Обновить», чтобы проверить его доступ.",
         "pair": "Не удалось создать код сопряжения.",
-        "returnToApp": "Aurotrone не удалось вернуть вас в {app}."
+        "returnToApp": "Max не удалось вернуть вас в {app}."
       }
     }
   },
@@ -1444,7 +1444,7 @@
         "deny": "Det gick inte att bekräfta avslaget för {app}.",
         "revoke": "Det gick inte att bekräfta att åtkomsten för {app} har återkallats. Välj Uppdatera för att kontrollera appens åtkomst.",
         "pair": "Det gick inte att skapa en parkopplingskod.",
-        "returnToApp": "Aurotrone kunde inte ta dig tillbaka till {app}."
+        "returnToApp": "Max kunde inte ta dig tillbaka till {app}."
       }
     }
   },
@@ -1513,7 +1513,7 @@
         "deny": "No s'ha pogut confirmar la denegació de la connexió de {app}.",
         "revoke": "No s'ha pogut confirmar la revocació de l'accés de {app}. Selecciona Actualitza per comprovar-ne l'accés.",
         "pair": "No s'ha pogut crear un codi d'aparellament.",
-        "returnToApp": "Aurotrone no t'ha pogut tornar a {app}."
+        "returnToApp": "Max no t'ha pogut tornar a {app}."
       }
     }
   }

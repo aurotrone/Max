@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createWindowsCmdShimFixture, withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { withRestoredMocks } from "aurotrone/plugin-sdk/test-node-mocks";
-import * as windowsSpawn from "aurotrone/plugin-sdk/windows-spawn";
+import { createWindowsCmdShimFixture, withTempDir } from "max/plugin-sdk/test-env";
+import { withRestoredMocks } from "max/plugin-sdk/test-node-mocks";
+import * as windowsSpawn from "max/plugin-sdk/windows-spawn";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const runCommand = vi.hoisted(() => vi.fn());
 
 // mock-isolation: auth status fixtures must not execute the host's Claude CLI.
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runUtf8CommandWithTimeout: runCommand }));
+vi.mock("max/plugin-sdk/process-runtime", () => ({ runUtf8CommandWithTimeout: runCommand }));
 
 const { probeClaudeCliAuthStatus } = await import("./cli-auth-api.js");
-const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/process-runtime")>(
-  "aurotrone/plugin-sdk/process-runtime",
+const actual = await vi.importActual<typeof import("max/plugin-sdk/process-runtime")>(
+  "max/plugin-sdk/process-runtime",
 );
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ it.each(['["CLAUDE_CODE_OAUTH_TOKEN"]', "CLAUDE_CODE_OAUTH_TOKEN, OTHER"])(
     const result = await probeClaudeCliAuthStatus({
       command: "/test/claude",
       env: {
-        AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV: preserve,
+        MAX_LIVE_CLI_BACKEND_PRESERVE_ENV: preserve,
         CLAUDE_CODE_OAUTH_TOKEN: "synthetic-preserved-token",
         ANTHROPIC_API_KEY: "synthetic-cleared-api-key",
       },

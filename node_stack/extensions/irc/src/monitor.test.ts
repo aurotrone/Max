@@ -3,14 +3,14 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTimeout } from "max/plugin-sdk/security-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { ircPlugin } from "./channel.js";
 import { onIrcTestLine, startIrcTestServer } from "./irc-server.test-support.js";
@@ -30,7 +30,7 @@ async function withIngressQueue<T>(
   fn: (queue: IrcIngressQueue, resources: IrcResources) => Promise<T>,
   accountId = "default",
 ): Promise<T> {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-irc-monitor-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "max-irc-monitor-"));
   const stateDir = await fs.realpath(created);
   const queues = new Map<string, IrcIngressQueue>();
   const openQueue = (id: string) => {
@@ -65,8 +65,8 @@ async function withIngressQueue<T>(
       await dispose();
     }
     queue.complete = complete;
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }
@@ -118,7 +118,7 @@ async function startMonitorServer(
     onIrcTestLine(socket, (line) => {
       lines.push(line);
       linesByConnection[index]!.push(line);
-      if (line === "JOIN #aurotrone") {
+      if (line === "JOIN #max") {
         (index === 0 ? joined : rejoined).resolve();
       }
       if (index === 1 && line.startsWith("QUIT :")) {
@@ -180,7 +180,7 @@ function monitorConfig(
         tls: false,
         nick,
         username: "bot",
-        realname: "Aurotrone",
+        realname: "Max",
         ...extra,
       },
     },
@@ -290,7 +290,7 @@ describe("IRC configured-unavailable credential connection boundaries", () => {
           host: "127.0.0.1",
           port: 6667,
           tls: false,
-          nick: "aurotrone",
+          nick: "max",
           nickserv: {
             password: { source: "env", provider: "default", id: "IRC_UNAVAILABLE_EXPLICIT_SECRET" },
           },
@@ -442,7 +442,7 @@ describe("irc monitor reconnect", () => {
           }
         };
         const server = await resources.server(startMonitorServer({ failSecond: true, loginError }));
-        const config = monitorConfig(server.port, "bot", { channels: ["#aurotrone"] });
+        const config = monitorConfig(server.port, "bot", { channels: ["#max"] });
 
         const monitor = await resources.monitor({ config, statusSink });
         await withinTest(server.joined, signal);
@@ -473,7 +473,7 @@ describe("irc monitor reconnect", () => {
         await withinTest(server.rejoined, signal);
         expect(status).toMatchObject({ running: true, connected: true, lastError: null });
         expect(server.connectionCount).toBe(3);
-        expect(server.lines.filter((line) => line === "JOIN #aurotrone")).toHaveLength(2);
+        expect(server.lines.filter((line) => line === "JOIN #max")).toHaveLength(2);
         await monitor.stop();
         await vi.advanceTimersByTimeAsync(240_000);
         expect(server.connectionCount).toBe(3);
@@ -573,22 +573,22 @@ describe("irc monitor inbound target", () => {
       await resources.monitor({
         config: monitorConfig(server.port, "bot", openInboundConfig),
       });
-      server.sendNotice("#aurotrone", noticeText);
-      server.sendInbound("#aurotrone", true);
+      server.sendNotice("#max", noticeText);
+      server.sendInbound("#max", true);
       const completedId = await withTimeout(completed, 3000, "inbound IRC message completion");
       expect(dispatch).toHaveBeenCalledOnce();
       expect(dispatch.mock.calls[0]?.[0].ctx).toMatchObject({
         MessageSid: completedId,
         ChatType: "group",
-        From: "channel:#aurotrone",
-        To: "channel:#aurotrone",
-        OriginatingTo: "channel:#aurotrone",
+        From: "channel:#max",
+        To: "channel:#max",
+        OriginatingTo: "channel:#max",
         SenderName: "alice",
         SenderId: "alice!ident@example.org",
         RawBody: "hello",
         BodyForAgent: "hello",
       });
-      expect(debug).toHaveBeenCalledWith(expect.stringContaining("notice #aurotrone"));
+      expect(debug).toHaveBeenCalledWith(expect.stringContaining("notice #max"));
       const diagnostics = JSON.stringify(debug.mock.calls);
       expect(diagnostics).not.toContain("hello");
       expect(diagnostics).not.toContain(noticeText);
@@ -605,7 +605,7 @@ describe("irc monitor inbound target", () => {
       const config = monitorConfig(server.port, "bot", {
         ...openInboundConfig,
         groups: {
-          "#aurotrone": {
+          "#max": {
             requireMention: false,
             tools: { deny: ["browser"] },
             toolsBySender: {
@@ -620,7 +620,7 @@ describe("irc monitor inbound target", () => {
       const policies: Record<string, unknown> = {};
       for (const nick of ["member", "owner"]) {
         const completed = observeIngressCompletion(ingressQueue);
-        server.sendInbound("#aurotrone", false, nick);
+        server.sendInbound("#max", false, nick);
         await withinTest(completed, signal);
         const ctx = dispatch.mock.calls.at(-1)?.[0].ctx;
         expect(ctx).toMatchObject({ SenderName: nick, SenderId: `${nick}!ident@example.org` });
@@ -644,8 +644,8 @@ describe("irc monitor inbound target", () => {
       "uses the receipt-time nickname when replaying a self echo",
       {
         eventId: "local:previous-connection:000000000001",
-        rawLine: ":receipt-bot!ident@example.org PRIVMSG #aurotrone :echo",
-        laneKey: "channel:#aurotrone",
+        rawLine: ":receipt-bot!ident@example.org PRIVMSG #max :echo",
+        laneKey: "channel:#max",
         nick: "reconnected-bot",
         completionLabel: "replayed self echo completion",
       },
@@ -699,7 +699,7 @@ describe("irc monitor inbound target", () => {
         const monitor = await resources.monitor({
           config: monitorConfig(server.port, "bot", openInboundConfig),
         });
-        server.sendInbound("#aurotrone", false, "bot");
+        server.sendInbound("#max", false, "bot");
         const completedId = await withTimeout(completed, 3000, "receipt-time self echo completion");
         expect(enqueueSpy).toHaveBeenCalledOnce();
         await enqueueSpy.mock.results[0]?.value;

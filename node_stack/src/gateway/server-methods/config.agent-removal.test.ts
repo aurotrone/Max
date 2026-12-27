@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { resolvePersistCandidateForWrite } from "../../config/io.write-prepare.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type * as ConfigWriteFlowModule from "./config-write-flow.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
 import { configHandlers } from "./config.js";
@@ -19,19 +19,19 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
 }));
 vi.mock("../../secrets/runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../secrets/runtime.js")>()),
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: MaxConfig }) => ({ config }),
 }));
 vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof ConfigWriteFlowModule>()),
   commitGatewayConfigWrite: mocks.commit,
   resolveGatewayConfigRestartWriteResult: async () => ({
-    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/aurotrone.json" },
+    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/max.json" },
     sentinelPersisted: false,
     restart: undefined,
   }),
 }));
 
-let current: AurotroneConfig;
+let current: MaxConfig;
 let persisted: unknown;
 const replacePaths = ["agents.entries.first.skills", "agents.entries.second.tools.deny"];
 

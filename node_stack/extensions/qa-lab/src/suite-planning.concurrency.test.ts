@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QA_CHANNEL_DEFAULT_SUITE_CONCURRENCY as channelConcurrency } from "./qa-channel-transport.js";
 import { mapQaSuiteWithConcurrency, normalizeQaSuiteConcurrency } from "./suite-planning.js";
@@ -8,7 +8,7 @@ describe("qa suite concurrency", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("normalizes suite concurrency to a bounded integer", () => {
-    vi.stubEnv("AUROTRONE_QA_SUITE_CONCURRENCY", undefined);
+    vi.stubEnv("MAX_QA_SUITE_CONCURRENCY", undefined);
     expect(normalizeQaSuiteConcurrency(undefined, 10)).toBe(10);
     expect(normalizeQaSuiteConcurrency(undefined, 80)).toBe(64);
     expect(normalizeQaSuiteConcurrency(undefined, 80, channelConcurrency)).toBe(4);
@@ -18,7 +18,7 @@ describe("qa suite concurrency", () => {
 
     const envValues = { "3": 3, "0": 1, "0x10": 10, "1e2": 10, "2.5": 10 };
     for (const [value, expected] of Object.entries(envValues)) {
-      vi.stubEnv("AUROTRONE_QA_SUITE_CONCURRENCY", value);
+      vi.stubEnv("MAX_QA_SUITE_CONCURRENCY", value);
       expect(normalizeQaSuiteConcurrency(undefined, 10)).toBe(expected);
     }
   });

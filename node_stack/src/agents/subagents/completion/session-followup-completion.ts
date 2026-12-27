@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { raceWithTimeout } from "@max/retry";
 import {
   assertAgentRunLifecycleGenerationCurrent,
   registerAgentEventLifecycleRotationHandler,
@@ -25,7 +25,7 @@ import type {
   FollowupSuccessor,
 } from "./session-followup-completion.types.js";
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.sessions.followupCompletion"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.sessions.followupCompletion"), () => ({
   requests: new AsyncLocalStorage<FollowupRequest>(),
   successors: new AsyncLocalStorage<FollowupSuccessor>(),
   executions: new Map<string, SessionFollowupCompletion<FollowupCompletionRequest>>(),

@@ -1,13 +1,13 @@
 import path from "node:path";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hasProviderObservedTelegramThreadBinding } from "./message-cache-codec.js";
 import {
@@ -40,7 +40,7 @@ import type * as SentMessageCache from "./sent-message-cache.js";
 
 describe("Telegram outbound history over HTTP and SQLite", () => {
   const fixture = useTelegramHttpFixture();
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let caseId = 0;
   const cache = () =>
     createTelegramMessageCache({
@@ -49,7 +49,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
   const getCached = (messageId: string, chatId: string | number = "123") =>
     cache().get({ accountId: "default", chatId, messageId });
   const sendOptions = () => ({ cfg, api: fixture.bot.api });
-  const withPolicy = (policy: TelegramAccountConfig): AurotroneConfig => ({
+  const withPolicy = (policy: TelegramAccountConfig): MaxConfig => ({
     ...cfg,
     channels: { telegram: { ...fixture.cfg.channels.telegram, ...policy } },
   });
@@ -57,7 +57,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
     message_id: 902,
     date: 1_779_394_740,
     chat: { id: chatId, type: chatId < 0 ? "supergroup" : "private" },
-    from: { id: 123456, is_bot: true, first_name: "Aurotrone" },
+    from: { id: 123456, is_bot: true, first_name: "Max" },
     text,
     ...extra,
   });
@@ -121,7 +121,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
     resetTelegramSentMessageCacheForTest();
     resetTelegramMessageCacheForTest();
     clearTelegramRuntimeForTest();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
   });
 
@@ -268,7 +268,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
     expect(history.messages).toMatchObject([
       {
         messageId: "902",
-        sender: "Aurotrone (you)",
+        sender: "Max (you)",
         body: "authoritative edited response",
         timestamp: 1_779_394_740_000,
       },
@@ -296,7 +296,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
     const read = (threadId?: number) =>
       cache().readHistory({ accountId: "default", chatId: -100123, threadId, limit: 50 });
     expect((await read()).messages).toMatchObject([
-      { messageId: "902", sender: "Aurotrone (you)", body: "finalized reply" },
+      { messageId: "902", sender: "Max (you)", body: "finalized reply" },
     ]);
     expect((await read(77)).messages).toEqual([]);
     expect((await getCached("902", -100123))?.threadId).toBeUndefined();
@@ -532,7 +532,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
   });
 
   it("rehydrates ownership across module and database restarts without crossing account or store scopes", async () => {
-    const scoped: AurotroneConfig = {
+    const scoped: MaxConfig = {
       ...cfg,
       agents: { ownership: "explicit", entries: { main: {}, ops: {} } },
       channels: {
@@ -552,7 +552,7 @@ describe("Telegram outbound history over HTTP and SQLite", () => {
       "./sent-message-cache.js?scope=send-history",
     );
     expect(await separate.wasSentByBot(123, 1, scoped, { accountId: "primary" })).toBe(true);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetTelegramSentMessageCacheForTest();
     expect(await separate.wasSentByBot(123, 1, scoped, { accountId: "primary" })).toBe(true);
     expect(await separate.wasSentByBot(123, 1, scoped, { accountId: "alerts" })).toBe(false);

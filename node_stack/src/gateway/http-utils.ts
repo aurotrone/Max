@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   AgentSelectionRequiredError,
   listAgentIds,
@@ -57,9 +57,9 @@ export {
   type AuthorizedGatewayHttpRequest,
 } from "./http-auth-utils.js";
 
-export const AUROTRONE_MODEL_ID = "aurotrone";
-export const AUROTRONE_DEFAULT_MODEL_ID = "aurotrone/default";
-const AGENT_MODEL_PATTERN = /^(?:aurotrone[:/]|agent:)(?<agentId>[a-z0-9][a-z0-9_-]{0,63})$/i;
+export const MAX_MODEL_ID = "max";
+export const MAX_DEFAULT_MODEL_ID = "max/default";
+const AGENT_MODEL_PATTERN = /^(?:max[:/]|agent:)(?<agentId>[a-z0-9][a-z0-9_-]{0,63})$/i;
 
 class UnknownGatewayAgentError extends Error {
   constructor(readonly agentId: string) {
@@ -70,14 +70,14 @@ class UnknownGatewayAgentError extends Error {
 
 class GatewaySessionKeyOverrideError extends Error {
   constructor() {
-    super("`x-aurotrone-session-key` cannot use reserved internal session namespaces.");
+    super("`x-max-session-key` cannot use reserved internal session namespaces.");
     this.name = "GatewaySessionKeyOverrideError";
   }
 }
 
 class InvalidGatewayModelError extends Error {
   constructor() {
-    super("Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.");
+    super("Invalid `model`. Use `max` or `max/<agentId>`.");
     this.name = "InvalidGatewayModelError";
   }
 }
@@ -117,7 +117,7 @@ function resolveAgentIdFromModel(
     return undefined;
   }
   const lowered = normalizeLowercaseStringOrEmpty(raw);
-  if (lowered === AUROTRONE_MODEL_ID || lowered === AUROTRONE_DEFAULT_MODEL_ID) {
+  if (lowered === MAX_MODEL_ID || lowered === MAX_DEFAULT_MODEL_ID) {
     return resolveDefaultAgentId(cfg);
   }
 
@@ -128,21 +128,21 @@ function resolveAgentIdFromModel(
   return normalizeAgentId(agentId);
 }
 
-export function canonicalizeAurotroneAgentModelId(model: string | undefined): string | undefined {
+export function canonicalizeMaxAgentModelId(model: string | undefined): string | undefined {
   const raw = model?.trim();
   if (!raw) {
     return undefined;
   }
   const lowered = normalizeLowercaseStringOrEmpty(raw);
-  if (lowered === AUROTRONE_MODEL_ID || lowered === AUROTRONE_DEFAULT_MODEL_ID) {
+  if (lowered === MAX_MODEL_ID || lowered === MAX_DEFAULT_MODEL_ID) {
     return lowered;
   }
   const agentId = raw.match(AGENT_MODEL_PATTERN)?.groups?.agentId;
-  return agentId ? `aurotrone/${normalizeAgentId(agentId)}` : undefined;
+  return agentId ? `max/${normalizeAgentId(agentId)}` : undefined;
 }
 
-export function isAurotroneAgentModelId(model: string | undefined): boolean {
-  return canonicalizeAurotroneAgentModelId(model) !== undefined;
+export function isMaxAgentModelId(model: string | undefined): boolean {
+  return canonicalizeMaxAgentModelId(model) !== undefined;
 }
 
 export async function resolveOpenAiCompatModelOverride(params: {
@@ -151,13 +151,13 @@ export async function resolveOpenAiCompatModelOverride(params: {
   model: string | undefined;
 }): Promise<{ modelOverride?: string; errorMessage?: string }> {
   const requestModel = params.model?.trim();
-  if (requestModel && !isAurotroneAgentModelId(requestModel)) {
+  if (requestModel && !isMaxAgentModelId(requestModel)) {
     return {
-      errorMessage: "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.",
+      errorMessage: "Invalid `model`. Use `max` or `max/<agentId>`.",
     };
   }
 
-  const raw = getHeader(params.req, "x-aurotrone-model")?.trim();
+  const raw = getHeader(params.req, "x-max-model")?.trim();
   if (!raw) {
     return {};
   }
@@ -180,7 +180,7 @@ export async function resolveOpenAiCompatModelOverride(params: {
     ...modelManifestContext,
   });
   if (!parsed) {
-    return { errorMessage: "Invalid `x-aurotrone-model`." };
+    return { errorMessage: "Invalid `x-max-model`." };
   }
 
   const catalog = await loadGatewayModelCatalog({ agentId: params.agentId });
@@ -208,13 +208,13 @@ export function resolveAgentIdForRequest(params: {
   model: string | undefined;
 }): string {
   const cfg = getRuntimeConfig();
-  if (params.model?.trim() && !isAurotroneAgentModelId(params.model)) {
+  if (params.model?.trim() && !isMaxAgentModelId(params.model)) {
     throw new InvalidGatewayModelError();
   }
 
   const headerAgent =
-    normalizeOptionalString(getHeader(params.req, "x-aurotrone-agent-id")) ||
-    normalizeOptionalString(getHeader(params.req, "x-aurotrone-agent"));
+    normalizeOptionalString(getHeader(params.req, "x-max-agent-id")) ||
+    normalizeOptionalString(getHeader(params.req, "x-max-agent"));
   if (headerAgent) {
     if (!isValidAgentId(headerAgent)) {
       throw new UnknownGatewayAgentError(headerAgent);
@@ -265,7 +265,7 @@ export async function resolveGatewayRequestContext(params: {
   sessionPrefix: string;
 }): Promise<{ agentId: string; sessionKey: string; messageChannel: string }> {
   const agentId = resolveAgentIdForRequest({ req: params.req, model: params.model });
-  const explicit = getHeader(params.req, "x-aurotrone-session-key")?.trim();
+  const explicit = getHeader(params.req, "x-max-session-key")?.trim();
   let sessionKey: string;
   if (explicit) {
     if (await isReservedSessionKeyOverride(explicit, agentId)) {
@@ -281,7 +281,7 @@ export async function resolveGatewayRequestContext(params: {
   }
 
   const messageChannel =
-    normalizeMessageChannel(getHeader(params.req, "x-aurotrone-message-channel")) ?? "webchat";
+    normalizeMessageChannel(getHeader(params.req, "x-max-message-channel")) ?? "webchat";
 
   return { agentId, sessionKey, messageChannel };
 }
@@ -300,7 +300,7 @@ export async function authorizeOpenAiCompatibleHttpSession(params: {
   const client = createSyntheticPluginRuntimeClient({
     ...(authenticatedUserProfile ? { authenticatedUserProfile } : {}),
     operatorRoleActor: params.requestAuth.operatorRoleActor,
-    aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
+    maxIdPrincipal: params.requestAuth.maxIdPrincipal,
     operatorAccessAuthority: params.requestAuth.operatorAccessAuthority,
     scopes: params.senderIsOwner ? [ADMIN_SCOPE] : [],
   });

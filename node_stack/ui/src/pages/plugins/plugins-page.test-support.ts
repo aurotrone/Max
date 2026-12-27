@@ -1,4 +1,4 @@
-import { createRouter, type RouteLocation } from "@aurotrone/uirouter";
+import { createRouter, type RouteLocation } from "@max/uirouter";
 import { createComponent, createSignal, flush } from "solid-js";
 import { onTestFinished, vi } from "vitest";
 import { createPluginDeclaredSurface } from "../../../../test/helpers/plugin-declared-surface.ts";
@@ -518,7 +518,7 @@ export async function mountPage(
   );
   await settlePlugins();
   clearInitialInventory();
-  const page = mounted.container.querySelector("aurotrone-plugins-page") as TestPluginsPage;
+  const page = mounted.container.querySelector("max-plugins-page") as TestPluginsPage;
   if (!page) {
     throw new Error("Plugins page did not render its host element");
   }

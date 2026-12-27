@@ -1,4 +1,4 @@
-import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelGroupContext } from "max/plugin-sdk/channel-contract";
 import {
   buildChannelGroupsScopeTree,
   resolveChannelGroupRequireMention,
@@ -6,7 +6,7 @@ import {
   resolveScopeToolsPolicy,
   type GroupToolPolicyConfig,
   type ScopeTree,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import { resolveTelegramAccountConfig } from "./account-config.js";
 
 function parseTelegramGroupId(value?: string | null) {

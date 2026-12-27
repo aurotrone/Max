@@ -1,9 +1,9 @@
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { projectPluginMessageDeliveryFact } from "../../agents/embedded-agent-message-delivery.js";
 import { isMessageToolSendActionName } from "../../agents/embedded-agent-messaging.js";
 import type { ReplyPayload } from "../../auto-reply/types.js";
@@ -16,7 +16,7 @@ import { resolveChannelThreadAddressing } from "../../channels/thread-addressing
 import type { InternalChannelThreadingToolContext } from "../../channels/threading-tool-context-internal.js";
 import { appendAssistantMessageToSessionTranscript } from "../../config/sessions.js";
 import { getOwnedSessionTranscriptWriterFence } from "../../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import { readAssistantDisplayContent } from "../../shared/assistant-display-content.js";
@@ -35,7 +35,7 @@ type SourceReplyTranscriptMirrorParams = {
   action: string;
   channel: string;
   actionParams: Record<string, unknown>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   currentAccountId?: string | null;
   sessionKey?: string;

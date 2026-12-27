@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { writeToolCall } from "../../../src/gateway/gateway-provider-fixture.test-support.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -44,7 +44,7 @@ export async function createWaitClockPage(suite: ControlUiE2eSuite, signal: Abor
   });
   await context.addInitScript(() => {
     localStorage.setItem(
-      "aurotrone:control-ui:community-invite:v3",
+      "max:control-ui:community-invite:v3",
       JSON.stringify({ dismissedAtMs: 1770000000000 }),
     );
   });
@@ -61,7 +61,7 @@ export async function openWaitClockSession({
   client,
 }: {
   page: Page;
-  instance: AurotroneTestInstance;
+  instance: MaxTestInstance;
   baseUrl: string;
   client: Awaited<ReturnType<typeof connectChatGateway>>;
 }) {
@@ -73,7 +73,7 @@ export async function openWaitClockSession({
   await pairControlUiPage(page, (args) => runGatewayCli(instance, args));
   await page.goto(controlUiSessionUrl(baseUrl, waitClockFixture.key));
   await waitForControlUiGatewayReady(page);
-  const parent = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+  const parent = page.locator("max-chat-pane.chat-pane-cache__pane--active");
   const composer = parent.getByRole("textbox", { name: "Chat composer", exact: true });
   await composer.waitFor();
   return { parent, composer };
@@ -92,7 +92,7 @@ export async function createWaitClockInstance(
     identity: "Review assistant",
     model: "parent",
     agents: { ownership: "explicit" },
-    defaults: { workspace: "${AUROTRONE_WORKSPACE_DIR}" },
+    defaults: { workspace: "${MAX_WORKSPACE_DIR}" },
     apiKey: "synthetic-wait-fixture-key",
     baseUrl: "http://127.0.0.1:" + port + "/v1",
     models: ["parent", "child"].map((id) => ({ id, name: id })),
@@ -104,7 +104,7 @@ export async function createWaitClockInstance(
       ...(options.visibleReplies ? { messages: { visibleReplies: options.visibleReplies } } : {}),
     },
   });
-  instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.path("public-workspace");
+  instance.env.MAX_WORKSPACE_DIR = instance.state.path("public-workspace");
   return instance;
 }
 

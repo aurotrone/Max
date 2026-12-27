@@ -19,7 +19,7 @@ export const morningSessionMaintenance = {
 };
 
 function inspect(stateDir: string, sessions: number) {
-  const databasePath = path.join(stateDir, "agents", "fixture", "agent", "aurotrone-agent.sqlite");
+  const databasePath = path.join(stateDir, "agents", "fixture", "agent", "max-agent.sqlite");
   using db = new DatabaseSync(databasePath, { readOnly: true });
   const count = (sql: string) => {
     const value = Object.values(db.prepare(sql).get() ?? {})[0];
@@ -113,21 +113,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   );
   fs.mkdirSync(stateDir, { recursive: true });
   assert.deepEqual(fs.readdirSync(stateDir), [], "Refusing to seed existing state");
-  Object.assign(process.env, { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_HOME: stateDir });
+  Object.assign(process.env, { MAX_STATE_DIR: stateDir, MAX_HOME: stateDir });
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
   const config = { session: { maintenance: morningSessionMaintenance } };
   setRuntimeConfigSnapshot(config, config);
   const { seedTeamShapeSessions } = await import("./team-shape-sessions.js");
-  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-  const stateDb = await import("../../src/state/aurotrone-state-db.js");
-  const { retainAurotroneStateDatabaseForIdle } =
-    await import("../../src/state/aurotrone-state-db-cache.js");
+  const agentDb = await import("../../src/state/max-agent-db.js");
+  const stateDb = await import("../../src/state/max-state-db.js");
+  const { retainMaxStateDatabaseForIdle } =
+    await import("../../src/state/max-state-db-cache.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   const started = performance.now();
-  const agent = agentDb.openAurotroneAgentDatabase({ agentId: "fixture" });
-  const state = stateDb.openAurotroneStateDatabase();
-  const releaseState = retainAurotroneStateDatabaseForIdle(state);
+  const agent = agentDb.openMaxAgentDatabase({ agentId: "fixture" });
+  const state = stateDb.openMaxStateDatabase();
+  const releaseState = retainMaxStateDatabaseForIdle(state);
   try {
     await agent.walMaintenance.stop();
     await state.walMaintenance.stop();
@@ -142,8 +142,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     });
   } finally {
     releaseState();
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
   const evidence = inspect(stateDir, sessions);

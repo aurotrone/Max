@@ -1,5 +1,5 @@
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
-import { readProviderEnvValue } from "aurotrone/plugin-sdk/secret-input";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
+import { readProviderEnvValue } from "max/plugin-sdk/secret-input";
 import { resolveFallbackXaiAuth } from "./src/tool-auth-shared.js";
 
 const PROVIDER_ID = "xai";

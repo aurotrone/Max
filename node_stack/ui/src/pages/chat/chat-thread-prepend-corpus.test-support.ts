@@ -9,7 +9,7 @@ const people = [
 const canvas = (id: string) =>
   JSON.stringify({
     kind: "canvas",
-    view: { backend: "canvas", id, url: `/__aurotrone__/canvas/documents/${id}/index.html` },
+    view: { backend: "canvas", id, url: `/__max__/canvas/documents/${id}/index.html` },
     presentation: { target: "assistant_message" },
   });
 
@@ -31,7 +31,7 @@ function turn(index: number, options: CorpusOptions): Message[] {
       content: canvas("cv_redelivered"),
       timestamp: ts,
       runId: "run-redelivered",
-      __aurotrone: { id: `m-${index}-redelivered`, seq: ts, runId: "run-redelivered" },
+      __max: { id: `m-${index}-redelivered`, seq: ts, runId: "run-redelivered" },
     });
   }
   return messages;
@@ -72,7 +72,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
       ...modelSelection,
       ...(collision === "prompt" && index === 29 ? { runId: "run-9" } : {}),
     });
-    return { role: "user", content: text, timestamp: metadata.seq, __aurotrone: metadata, ...extra };
+    return { role: "user", content: text, timestamp: metadata.seq, __max: metadata, ...extra };
   };
   const reply = (id: string, content: unknown, extra: object = {}): Message => {
     const late = collision === "reply" && index === 31 && id === "answer";
@@ -83,8 +83,8 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
       content,
       timestamp: metadata.seq,
       runId: run,
-      __aurotrone: metadata,
-      ...(late ? { aurotroneDelivery: { replyToCurrent: true } } : {}),
+      __max: metadata,
+      ...(late ? { maxDelivery: { replyToCurrent: true } } : {}),
       ...extra,
     };
   };
@@ -97,7 +97,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
       content,
       timestamp: metadata.seq,
       runId,
-      __aurotrone: metadata,
+      __max: metadata,
     };
   };
   const call = (id: string, name: string, args: object = {}) => ({
@@ -116,7 +116,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
             { type: "thinking", thinking: `Considering ${index}` },
             { type: "text", text: `Answer ${index} with needle` },
           ],
-          edges ? { aurotroneDelivery: { replyToCurrent: true } } : {},
+          edges ? { maxDelivery: { replyToCurrent: true } } : {},
         ),
       ];
     case 1:
@@ -152,7 +152,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
         ),
         user(`Child ${index} finished`, {
           provenance: { kind: "inter_session", sourceTool: "sessions_send" },
-          __aurotrone: meta(`m-${index}-child`, {
+          __max: meta(`m-${index}-child`, {
             senderSession: { sessionKey: child, label: "child" },
           }),
         }),
@@ -176,7 +176,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
           role: "system",
           content: "",
           timestamp: marker.seq,
-          __aurotrone: unkeyed ? { ...marker, id: undefined } : marker,
+          __max: unkeyed ? { ...marker, id: undefined } : marker,
         },
         user(`After compaction ${index}`),
         reply("answer", `Compacted reply ${index}`),
@@ -188,8 +188,8 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
         reply("answer", `Model reply ${index}`),
         ...(edges
           ? [
-              reply("failed-a", "", { aurotroneRunError: { runId, summary: "Rate limited" } }),
-              reply("failed-b", "", { aurotroneRunError: { runId, summary: "Rate limited" } }),
+              reply("failed-a", "", { maxRunError: { runId, summary: "Rate limited" } }),
+              reply("failed-b", "", { maxRunError: { runId, summary: "Rate limited" } }),
               reply("heartbeat", "HEARTBEAT_OK"),
             ]
           : []),
@@ -197,7 +197,7 @@ function shapedTurn(index: number, options: CorpusOptions): Message[] {
           role: "system",
           content: `System notice ${index}`,
           timestamp: seq + 1,
-          __aurotrone: meta(`m-${index}-notice`),
+          __max: meta(`m-${index}-notice`),
         },
       ];
     case 6:

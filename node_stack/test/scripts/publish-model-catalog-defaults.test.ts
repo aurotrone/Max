@@ -4,7 +4,7 @@ import {
   parseRemoteModelCatalogBundle,
   parseRemoteModelCatalogBundleV2,
   parseRemoteModelCatalogBundleV3,
-} from "@aurotrone/model-catalog-core";
+} from "@max/model-catalog-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assembleModelCatalogBundle,
@@ -45,7 +45,7 @@ afterEach(() => {
 
 function fixture(compat: unknown = { defaultThinkingLevel: "low", supportsTools: true }) {
   const rootDir = roots.make("catalog-profile-defaults-");
-  const manifestPath = path.join(rootDir, "extensions/renamed-directory/aurotrone.plugin.json");
+  const manifestPath = path.join(rootDir, "extensions/renamed-directory/max.plugin.json");
   const manifest = {
     id: "fixture-owner",
     providerCatalogEntry: "catalog.ts",
@@ -67,7 +67,7 @@ function fixture(compat: unknown = { defaultThinkingLevel: "low", supportsTools:
   };
   writeJsonFile(manifestPath, manifest);
   const seeds = Array.from({ length: 100 }, (_, index) => ({ id: `seed-${index}` }));
-  writeJsonFile(path.join(rootDir, "extensions/seeds/aurotrone.plugin.json"), {
+  writeJsonFile(path.join(rootDir, "extensions/seeds/max.plugin.json"), {
     id: "seeds",
     modelCatalog: { providers: { anthropic: { models: seeds }, openai: { models: seeds } } },
   });
@@ -200,7 +200,7 @@ describe("published profile default values", () => {
   it("does not let a matching manifest apply defaults to another manifest's provider", async () => {
     const f = fixture();
     writeJsonFile(f.manifestPath, { ...f.manifest, modelCatalog: { providers: {} } });
-    writeJsonFile(path.join(f.rootDir, "extensions/unrelated/aurotrone.plugin.json"), {
+    writeJsonFile(path.join(f.rootDir, "extensions/unrelated/max.plugin.json"), {
       ...f.manifest,
       id: "unrelated",
     });

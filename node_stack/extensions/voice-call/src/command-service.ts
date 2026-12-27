@@ -1,4 +1,4 @@
-import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
+import { timestampMsToIsoString } from "max/plugin-sdk/number-runtime";
 import { CallBriefSchema } from "./call-brief.js";
 import type { VoiceCallRuntime } from "./runtime.js";
 import { TerminalStates, type CallRecord, type OutboundCallOptions } from "./types.js";

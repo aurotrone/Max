@@ -1,5 +1,5 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { selectResetKeptEntries } from "../../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import {
   CODE_MODE_STORE_CUSTOM_TYPE,
@@ -23,7 +23,7 @@ import {
   matchesTranscriptEvent,
 } from "../../sessions/transcript-visible-record.js";
 import { buildRunUserTurnIdempotencyKey } from "../../sessions/user-turn-transcript.metadata.js";
-import { isTranscriptOnlyAurotroneAssistantModel } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantModel } from "../../shared/transcript-only-max-assistant.js";
 import type {
   SessionTranscriptBoundedMessageTailOptions,
   SessionTranscriptBoundedMessageTailPage,
@@ -380,7 +380,7 @@ export function readSessionActorMemoryHistoryFacts(
         if (
           event?.type !== "message" ||
           message?.role !== "assistant" ||
-          isTranscriptOnlyAurotroneAssistantModel(message.provider, message.model)
+          isTranscriptOnlyMaxAssistantModel(message.provider, message.model)
         ) {
           continue;
         }
@@ -400,7 +400,7 @@ export function readSessionActorMemoryHistoryFacts(
       const inputKeys = new Set(query.input.runIds.map(buildRunUserTurnIdempotencyKey));
       return navigation.visibleHistory.flatMap(({ event }, index) => {
         const message = asOptionalRecord(asOptionalRecord(event)?.message);
-        const meta = asOptionalRecord(message?.["__aurotrone"]);
+        const meta = asOptionalRecord(message?.["__max"]);
         const runId = readSessionTranscriptRunId(message);
         const inputKey = message?.idempotencyKey ?? meta?.idempotencyKey;
         if (
@@ -420,7 +420,7 @@ export function readSessionActorMemoryHistoryFacts(
               role: "user" as const,
               idempotencyKey: message.idempotencyKey,
               provenance: message.provenance,
-              __aurotrone: {
+              __max: {
                 runId,
                 steerTargetRunId: meta?.steerTargetRunId,
                 idempotencyKey: meta?.idempotencyKey,

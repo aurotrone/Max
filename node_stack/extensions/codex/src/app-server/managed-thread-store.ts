@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import { z } from "zod";
 
 export const CODEX_MANAGED_THREAD_NAMESPACE = "app-server-managed-threads";
@@ -24,7 +24,7 @@ export type CodexManagedThreadStore = {
 
 function managedThreadStoreKey(sourceHomeId: string, threadId: string): string {
   return `sha256:${createHash("sha256")
-    .update("aurotrone:codex-managed-thread:v1\0")
+    .update("max:codex-managed-thread:v1\0")
     .update(sourceHomeId)
     .update("\0")
     .update(threadId)

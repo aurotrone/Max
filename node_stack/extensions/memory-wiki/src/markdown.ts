@@ -7,8 +7,8 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeSingleOrTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 import YAML from "yaml";
 import { FRONTMATTER_PATTERN, renderWikiFrontmatter } from "./frontmatter-source.js";
 import { extractWikiLinks, maskMarkdownCode } from "./markdown-links.js";
@@ -16,7 +16,7 @@ import { WIKI_PAGE_GROUPS, type WikiPageKind } from "./wiki-page-kinds.js";
 
 export { WIKI_RELATED_END_MARKER, WIKI_RELATED_START_MARKER } from "./markdown-links.js";
 
-export const WIKI_RAW_SOURCE_MARKER = "<!-- aurotrone:wiki:raw-source -->";
+export const WIKI_RAW_SOURCE_MARKER = "<!-- max:wiki:raw-source -->";
 
 type GeneratedSourceBody = "bridge" | "unsafe-local" | "local-file" | "chatgpt-export";
 
@@ -86,8 +86,8 @@ const MAX_WIKI_SAFE_WRITE_FILENAME_COMPONENT_BYTES =
   Buffer.byteLength(".");
 const WIKI_SEGMENT_HASH_BYTES = 12;
 const WIKI_RESERVED_PAGE_STEMS = new Set(["index"]);
-export const HUMAN_START_MARKER = "<!-- aurotrone:human:start -->";
-export const HUMAN_END_MARKER = "<!-- aurotrone:human:end -->";
+export const HUMAN_START_MARKER = "<!-- max:human:start -->";
+export const HUMAN_END_MARKER = "<!-- max:human:end -->";
 
 function capWikiValueWithHash(raw: string, maxBytes: number, fallback: string): string {
   if (Buffer.byteLength(raw) <= maxBytes) {

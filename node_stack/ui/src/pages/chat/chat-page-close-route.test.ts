@@ -1,8 +1,8 @@
 /* @vitest-environment jsdom */
 /* @vitest-environment-options {"url":"http://chat-page-close.test/"} */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter } from "@max/uirouter";
 import { createComponent, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChangeListeners } from "../../../../src/shared/listeners.ts";
@@ -43,10 +43,10 @@ import type { SessionChatRouteData } from "./session-route-data.ts";
 
 type RenderedPane = HTMLElement & ChatPaneProps;
 
-const paneTag = "aurotrone-chat-pane";
-const paneIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) =>
+const paneTag = "max-chat-pane";
+const paneIn = (page: HTMLElementTagNameMap["max-chat-page"]) =>
   expectDefined(page.querySelector<RenderedPane>(paneTag), paneTag);
-const panesIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) => [
+const panesIn = (page: HTMLElementTagNameMap["max-chat-page"]) => [
   ...page.querySelectorAll<RenderedPane>(paneTag),
 ];
 function command(detail: UiCommandDetail) {
@@ -62,7 +62,7 @@ describe("chat page close navigation", () => {
 
   afterEach(() => {
     retireBootComposer();
-    document.documentElement.removeAttribute("data-aurotrone-boot-chat");
+    document.documentElement.removeAttribute("data-max-boot-chat");
     document.body.replaceChildren();
     localStorage.clear();
     vi.unstubAllGlobals();
@@ -120,10 +120,10 @@ describe("chat page close navigation", () => {
     { kind: "unavailable-home", face: "chat", agentId: "main" },
   ] satisfies ChatRouteData[])("keeps early input accessible at $kind", (data) => {
     const textarea = document.createElement("textarea");
-    textarea.id = "aurotrone-boot-composer";
+    textarea.id = "max-boot-composer";
     textarea.value = "Keep this early input";
     textarea.setAttribute("data-submit-queued", "");
-    document.documentElement.setAttribute("data-aurotrone-boot-chat", "");
+    document.documentElement.setAttribute("data-max-boot-chat", "");
     document.body.append(textarea);
     adoptBootComposer(true);
     textarea.remove();
@@ -135,10 +135,10 @@ describe("chat page close navigation", () => {
     });
     try {
       flush();
-      expect(view.container.querySelector("#aurotrone-boot-composer")).toBe(textarea);
+      expect(view.container.querySelector("#max-boot-composer")).toBe(textarea);
       expect(textarea.isConnected).toBe(true);
       expect(textarea.value).toBe("Keep this early input");
-      expect(view.container.querySelector("aurotrone-chat-page")).toBeNull();
+      expect(view.container.querySelector("max-chat-page")).toBeNull();
       expect(canReloadControlUiDocument(true)).toBe(false);
       expect(document.activeElement).toBe(textarea);
       textarea.value = "";
@@ -177,8 +177,8 @@ describe("chat page close navigation", () => {
     await Promise.resolve();
     flush();
     const page = expectDefined(
-      view.container.querySelector("aurotrone-chat-page"),
-      "aurotrone-chat-page",
+      view.container.querySelector("max-chat-page"),
+      "max-chat-page",
     );
     await settleChatPage(page);
     expect(panesIn(page).map((pane) => pane.sessionKey)).toEqual([firstKey]);
@@ -191,7 +191,7 @@ describe("chat page close navigation", () => {
       });
       flush();
       await settleChatPage(page);
-      expect(view.container.querySelector("aurotrone-chat-page")).toBe(page);
+      expect(view.container.querySelector("max-chat-page")).toBe(page);
       expect(page.presented).toBe(presented);
       expect(page.contains(firstPane)).toBe(true);
     }
@@ -204,7 +204,7 @@ describe("chat page close navigation", () => {
   });
 
   it("preserves a pending Home draft when its bound pane adopts the global wire key after collapsing", async () => {
-    const page = document.createElement("aurotrone-chat-page");
+    const page = document.createElement("max-chat-page");
     const { context, navigate, replace } = setNavigationContext(page);
     context.agents.state.agentsList = makeBootRoster({
       scope: "global",
@@ -224,7 +224,7 @@ describe("chat page close navigation", () => {
     await settleChatPage(page);
     await settleChatPage(page);
     expect(loadSettings().chatSplitLayout).toBeUndefined();
-    expect(page.querySelector("aurotrone-chat-pane")).toBe(pane);
+    expect(page.querySelector("max-chat-pane")).toBe(pane);
     navigate.mockClear();
     replace.mockClear();
     const draft = {
@@ -252,7 +252,7 @@ describe("chat page close navigation", () => {
             .pathname,
           "synthetic session path",
         );
-      const page = document.createElement("aurotrone-chat-page");
+      const page = document.createElement("max-chat-page");
       const { context, replace } = setNavigationContext(page);
       const entered = createDeferred();
       const release = createDeferred<SessionChatRouteData>();
@@ -390,7 +390,7 @@ describe("chat page close navigation", () => {
   );
 
   it("keeps a saved singleton's pane identity after explicit route admission", async () => {
-    const page = document.createElement("aurotrone-chat-page");
+    const page = document.createElement("max-chat-page");
     setNavigationContext(page);
     page.data = { sessionKey: "agent:main:previous" };
     patchSettings({
@@ -415,7 +415,7 @@ describe("chat page close navigation", () => {
     const admitted = paneIn(page);
     expect(admitted.paneId).toBe("saved-pane");
     await showSession(page, sessionKey);
-    expect(page.querySelector("aurotrone-chat-pane")).toBe(admitted);
+    expect(page.querySelector("max-chat-pane")).toBe(admitted);
     expect(admitted.active).toBe(true);
     expect(admitted.classList.contains("chat-split-view__pane")).toBe(false);
     expect(admitted.viewport?.onOpenSplitView).toBeTypeOf("function");

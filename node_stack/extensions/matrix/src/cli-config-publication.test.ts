@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "aurotrone/plugin-sdk/config-mutation";
+} from "max/plugin-sdk/config-mutation";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfig,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createMatrixCliAccountConfigPublisher } from "./cli-shared.js";
 import { updateMatrixAccountConfig } from "./matrix/config-update.js";
@@ -26,7 +26,7 @@ it.each(["paired resolved", "unpaired", "paired replaced"])(
   async (mode) => {
     await withTempHome(
       async (home) => {
-        const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(home, ".max", "max.json");
         const source = {
           channels: {
             matrix: {
@@ -34,7 +34,7 @@ it.each(["paired resolved", "unpaired", "paired replaced"])(
               accessToken: { source: "env", provider: "default", id: "MATRIX_TEST_SECRET" },
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         await fs.writeFile(configPath, JSON.stringify(source));
         const { snapshot } = await readConfigFileSnapshotForWrite();
         expect(snapshot.valid).toBe(true);
@@ -83,7 +83,7 @@ it.each(["paired resolved", "unpaired", "paired replaced"])(
       },
       {
         env: {
-          AUROTRONE_CONFIG_PATH: (home) => path.join(home, ".aurotrone", "aurotrone.json"),
+          MAX_CONFIG_PATH: (home) => path.join(home, ".max", "max.json"),
           MATRIX_TEST_SECRET: "synthetic-resolved-token",
         },
       },

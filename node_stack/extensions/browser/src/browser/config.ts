@@ -1,24 +1,24 @@
 import os from "node:os";
 import path from "node:path";
-import { parseBrowserHttpUrl, redactCdpUrl } from "aurotrone/plugin-sdk/browser-cdp";
+import { parseBrowserHttpUrl, redactCdpUrl } from "max/plugin-sdk/browser-cdp";
 import type {
   ResolvedBrowserConfig as ResolvedBrowserConfigContract,
   ResolvedBrowserTabCleanupConfig,
-} from "aurotrone/plugin-sdk/browser-config";
+} from "max/plugin-sdk/browser-config";
 import type {
   BrowserConfig,
   BrowserProfileConfig,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
-import { mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-policy";
-import { isLoopbackHost, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/state-paths";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
+import { mergeSsrFPolicies } from "max/plugin-sdk/ssrf-policy";
+import { isLoopbackHost, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { resolveUserPath } from "max/plugin-sdk/state-paths";
 import {
   normalizeOptionalString,
   normalizeOptionalTrimmedStringList,
   parseBooleanValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   deriveDefaultBrowserCdpPortRange,
   deriveDefaultBrowserControlPort,
@@ -34,24 +34,24 @@ import {
   DEFAULT_BROWSER_TAB_CLEANUP_IDLE_MINUTES,
   DEFAULT_BROWSER_TAB_CLEANUP_MAX_TABS_PER_SESSION,
   DEFAULT_BROWSER_TAB_CLEANUP_SWEEP_MINUTES,
-  DEFAULT_AUROTRONE_BROWSER_COLOR,
-  DEFAULT_AUROTRONE_BROWSER_ENABLED,
-  DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
+  DEFAULT_MAX_BROWSER_COLOR,
+  DEFAULT_MAX_BROWSER_ENABLED,
+  DEFAULT_MAX_BROWSER_PROFILE_NAME,
 } from "./constants.js";
 import { resolveBrowserEngine } from "./engines/registry.js";
 import type { BrowserEngineId } from "./engines/types.js";
 import type { ManagedBrowserHeadlessSource, ResolvedBrowserProfile } from "./profile.types.js";
 export type { ResolvedBrowserProfile } from "./profile.types.js";
-export type { ResolvedBrowserTabCleanupConfig } from "aurotrone/plugin-sdk/browser-config";
+export type { ResolvedBrowserTabCleanupConfig } from "max/plugin-sdk/browser-config";
 
 export {
   DEFAULT_AI_SNAPSHOT_MAX_CHARS,
   DEFAULT_BROWSER_ACTION_TIMEOUT_MS,
   DEFAULT_BROWSER_DEFAULT_PROFILE_NAME,
   DEFAULT_BROWSER_EVALUATE_ENABLED,
-  DEFAULT_AUROTRONE_BROWSER_COLOR,
-  DEFAULT_AUROTRONE_BROWSER_ENABLED,
-  DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
+  DEFAULT_MAX_BROWSER_COLOR,
+  DEFAULT_MAX_BROWSER_ENABLED,
+  DEFAULT_MAX_BROWSER_PROFILE_NAME,
   parseBrowserHttpUrl,
   redactCdpUrl,
 };
@@ -80,13 +80,13 @@ export function getOwnBrowserProfile<T>(
 const DEFAULT_BROWSER_REMOTE_CDP_TIMEOUT_MS = 1_500;
 const DEFAULT_BROWSER_REMOTE_CDP_HANDSHAKE_TIMEOUT_MS = 3_000;
 const EXTENSION_RELAY_PORT_OFFSET = 8;
-const EXTENSION_RELAY_CDP_USER = "aurotrone-internal";
+const EXTENSION_RELAY_CDP_USER = "max-internal";
 
 export function isExtensionRelayCdpUrl(cdpUrl: string): boolean {
   return URL.canParse(cdpUrl) && new URL(cdpUrl).username === EXTENSION_RELAY_CDP_USER;
 }
 
-const BROWSER_HEADLESS_ENV_KEY = "AUROTRONE_BROWSER_HEADLESS";
+const BROWSER_HEADLESS_ENV_KEY = "MAX_BROWSER_HEADLESS";
 
 type ManagedBrowserHeadlessMode = {
   headless: boolean;
@@ -151,7 +151,7 @@ function hasLinuxDisplay(env: NodeJS.ProcessEnv): boolean {
 export function isLocalManagedProfile(profile: ResolvedBrowserProfile): boolean {
   return (
     resolveBrowserEngine(profile.engine).descriptor.launchMode !== "attach-only" &&
-    profile.driver === "aurotrone" &&
+    profile.driver === "max" &&
     profile.cdpIsLoopback &&
     !profile.attachOnly
   );
@@ -239,7 +239,7 @@ function assertDedicatedEngineEndpoints(profiles: Record<string, BrowserProfileC
 
 export function resolveBrowserConfig(
   cfg: BrowserConfig | undefined,
-  rootConfig?: AurotroneConfig,
+  rootConfig?: MaxConfig,
 ): ResolvedBrowserConfig {
   const gatewayPort = resolveGatewayPort(rootConfig);
   const controlPort = deriveDefaultBrowserControlPort(gatewayPort);
@@ -264,7 +264,7 @@ export function resolveBrowserConfig(
 
   const isWsUrl = cdpInfo.parsed.protocol === "ws:" || cdpInfo.parsed.protocol === "wss:";
   const profiles = { ...cfg?.profiles };
-  profiles[DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME] ||= {
+  profiles[DEFAULT_MAX_BROWSER_PROFILE_NAME] ||= {
     cdpPort: rawCdpUrl ? cdpInfo.port : derivedCdpRange.start,
     ...(rawCdpUrl && isWsUrl ? { cdpUrl: cdpInfo.normalized } : {}),
   };
@@ -288,7 +288,7 @@ export function resolveBrowserConfig(
   assertDedicatedEngineEndpoints(profiles);
 
   return {
-    enabled: cfg?.enabled ?? DEFAULT_AUROTRONE_BROWSER_ENABLED,
+    enabled: cfg?.enabled ?? DEFAULT_MAX_BROWSER_ENABLED,
     evaluateEnabled: cfg?.evaluateEnabled ?? DEFAULT_BROWSER_EVALUATE_ENABLED,
     controlPort,
     cdpPortRangeStart: derivedCdpRange.start,
@@ -301,7 +301,7 @@ export function resolveBrowserConfig(
     localLaunchTimeoutMs: DEFAULT_BROWSER_LOCAL_LAUNCH_TIMEOUT_MS,
     localCdpReadyTimeoutMs: DEFAULT_BROWSER_LOCAL_CDP_READY_TIMEOUT_MS,
     actionTimeoutMs: DEFAULT_BROWSER_ACTION_TIMEOUT_MS,
-    color: DEFAULT_AUROTRONE_BROWSER_COLOR,
+    color: DEFAULT_MAX_BROWSER_COLOR,
     executablePath,
     headless: cfg?.headless ?? true,
     headlessSource: typeof cfg?.headless === "boolean" ? "config" : "default",
@@ -355,7 +355,7 @@ export function resolveProfile(
   const driver: ResolvedBrowserProfile["driver"] =
     profile.driver === "existing-session" || profile.driver === "extension"
       ? profile.driver
-      : "aurotrone";
+      : "max";
   const headless = profile.headless ?? resolved.headless;
   const headlessSource =
     typeof profile.headless === "boolean" ? "profile" : resolved.headlessSource;
@@ -363,7 +363,7 @@ export function resolveProfile(
   const common = {
     name: profileName,
     engine,
-    color: DEFAULT_AUROTRONE_BROWSER_COLOR,
+    color: DEFAULT_MAX_BROWSER_COLOR,
     driver,
     executablePath,
   };

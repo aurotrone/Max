@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import { transformSync } from "esbuild";
 import type { SessionsSearchResult } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   gatewayConnect,
   gatewayProfile,
@@ -81,7 +81,7 @@ registerHooks({
   },
 });
 const anchor = Date.UTC(2026, 10, 1);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const profileId = "team-shape-profile-1";
 const client = values.operator
   ? {
@@ -90,7 +90,7 @@ const client = values.operator
       preparedSessionProfile: { profileId, aliases: new Set([profileId]), role: null },
     }
   : undefined;
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: Object.fromEntries(
@@ -121,13 +121,13 @@ if (!values.reuse) {
 }
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_STATE_DIR: root,
+  MAX_SKIP_CHANNELS: "1",
 };
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 setRuntimeConfigSnapshot(cfg);
-const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-const stateDb = await import("../../src/state/aurotrone-state-db.js");
+const agentDb = await import("../../src/state/max-agent-db.js");
+const stateDb = await import("../../src/state/max-state-db.js");
 const { retainSessionListForegroundWork } =
   await import("../../src/gateway/session-projection-work.js");
 const release = retainSessionListForegroundWork();
@@ -323,6 +323,6 @@ try {
 } finally {
   projection?.dispose();
   release();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
 }

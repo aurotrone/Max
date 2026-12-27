@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
+import { acquireTestPortBlock } from "max/plugin-sdk/test-env";
 import { chromium, type Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isLiveTestEnabled } from "../../test-support.js";
@@ -238,7 +238,7 @@ describe.skipIf(!isLiveTestEnabled())("navigation authority on redirects (real C
         expect(page.url()).toBe(targetUrl);
         expect(targetRequests).toBe(1);
       }
-      if (process.env.AUROTRONE_LIVE_PROOF === "1") {
+      if (process.env.MAX_LIVE_PROOF === "1") {
         console.info(
           `[browser-proof] redirects owner=${owner} revoke=${revoke} sourceRequests=${sourceRequests} guardedDestinationRequests=${guardedTargetRequests} subsequentOwner=${revoke ? "succeeded" : "not-needed"}`,
         );

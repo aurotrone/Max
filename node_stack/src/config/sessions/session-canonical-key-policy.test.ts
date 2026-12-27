@@ -8,8 +8,8 @@ import * as databaseAdmissions from "../../infra/sqlite-database-admission.js";
 import { withSqlitePostCommitPublications as withPublications } from "../../infra/sqlite-post-commit.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync as transaction } from "../../infra/sqlite-transaction.js";
-import { ensureSessionKeyContractSchemaInTransaction } from "../../state/aurotrone-agent-db-schema-helpers.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+import { ensureSessionKeyContractSchemaInTransaction } from "../../state/max-agent-db-schema-helpers.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
 import {
   assertCanonicalSqliteSessionKeysCurrent,
   readCanonicalSessionMainKey as readKey,
@@ -42,7 +42,7 @@ function diskPath() {
 
 function fixture(filename = ":memory:") {
   const db = connect(filename);
-  db.exec(`BEGIN; ${AUROTRONE_AGENT_SCHEMA_SQL} COMMIT;`);
+  db.exec(`BEGIN; ${MAX_AGENT_SCHEMA_SQL} COMMIT;`);
   admitSqliteSchema(db);
   const database = { db, agentId: "main" };
   assertCanonicalSqliteSessionKeysCurrent(database);
@@ -88,7 +88,7 @@ it("reuses admitted policy and observes writes", () => {
 
 it.each([true, false])("reads startup policy with receipt column present=%s", (receiptColumn) => {
   const db = connect(":memory:");
-  db.exec(`BEGIN; ${AUROTRONE_AGENT_SCHEMA_SQL} COMMIT;`);
+  db.exec(`BEGIN; ${MAX_AGENT_SCHEMA_SQL} COMMIT;`);
   if (!receiptColumn) {
     db.exec("ALTER TABLE session_key_contract DROP COLUMN canonical_ready");
   }
@@ -203,7 +203,7 @@ it("shares the physical policy across handles and unrelated writes without rerea
 it("observes the schema owner's seed after reading a missing policy row", () => {
   const filename = diskPath();
   const db = connect(filename);
-  db.exec(`BEGIN; ${AUROTRONE_AGENT_SCHEMA_SQL}
+  db.exec(`BEGIN; ${MAX_AGENT_SCHEMA_SQL}
       DELETE FROM session_key_contract; COMMIT;`);
   admitSqliteSchema(db);
   const reader = connect(filename, true);

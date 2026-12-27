@@ -1,4 +1,4 @@
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { expect, it } from "vitest";
 import { BuzzConfigSchema } from "./config-schema.js";
 

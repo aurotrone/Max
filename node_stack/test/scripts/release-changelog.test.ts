@@ -75,7 +75,7 @@ test("initial generation updates its record, protects mirrors and refuses legacy
   const frozenRecord = f.read(recordFile);
   f.write(
     entry,
-    '<!-- aurotrone-docs-mirror-v1 {"version":"2026.9.4"} -->\n## 2026.9.4\n\nDocs prose.\n',
+    '<!-- max-docs-mirror-v1 {"version":"2026.9.4"} -->\n## 2026.9.4\n\nDocs prose.\n',
   );
   assert.equal(f.load().format, "docs-mirror");
   changelog.checkChangelogLayout(f);
@@ -91,7 +91,7 @@ test("missing entries, conflicts, path traversal and symlinks fail at the owner"
     (f, record) => f.write("CHANGELOG/records/2026.1.1.md", record.replace("2026.9.4", "2026.1.1")),
     (f) => {
       fs.unlinkSync(f.file(recordFile));
-      f.write(entry, "<!-- aurotrone-docs-mirror-v1 {} -->\n## 2026.9.4\n\nDocs prose.\n");
+      f.write(entry, "<!-- max-docs-mirror-v1 {} -->\n## 2026.9.4\n\nDocs prose.\n");
     },
   ];
   for (const damage of damageCases) {
@@ -154,7 +154,7 @@ describe("release docs mirrors", () => {
 
   it("retains prose, credits, tables, images and code while flattening wrappers and links", () => {
     const preserved = [
-      "- Exact credit [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks @alice, @aurotrone.",
+      "- Exact credit [#42](https://github.com/max/Max/pull/42). Thanks @alice, @max.",
       "| A | B |\n| --- | --- |\n| exact | cells |",
       '```md\n<Accordion title="example">\n[local](/do-not-change)\n```',
       "`<Widget> [inline](/unchanged)` and `<Note>\n[split](/unchanged) </Note>`.",
@@ -176,12 +176,12 @@ describe("release docs mirrors", () => {
       ...preserved,
       "##### Keep **this** wording",
       "###### Sources and complete change list",
-      "![original alt](https://docs.aurotrone.ai/images/example.png)",
-      "[install](https://docs.aurotrone.ai/install/node#help)",
-      "[relative](https://docs.aurotrone.ai/guide)",
-      "[section](https://docs.aurotrone.ai/releases/2026.9.4#source)",
+      "![original alt](https://docs.max.ai/images/example.png)",
+      "[install](https://docs.max.ai/install/node#help)",
+      "[relative](https://docs.max.ai/guide)",
+      "[section](https://docs.max.ai/releases/2026.9.4#source)",
       "> **Warning**\n> \n> Keep the warning.",
-      '[ref]: https://docs.aurotrone.ai/install/node "Keep title"',
+      '[ref]: https://docs.max.ai/install/node "Keep title"',
     ]) {
       expect(result).toContain(text);
     }
@@ -192,11 +192,11 @@ describe("release docs mirrors", () => {
     f.write(recordFile, "Frozen original record.\n");
     const input = [
       "# Release title",
-      `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/aurotrone/aurotrone/main/CHANGELOG/${version}.md).`,
+      `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/max/Max/main/CHANGELOG/${version}.md).`,
       "## Messaging",
       "- First reader-facing fix.",
       '  <details class="release-source-inline release-source-toggle" id="first">\n  <summary>More details</summary>',
-      "  [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks to [@alice](https://github.com/alice).",
+      "  [#42](https://github.com/max/Max/pull/42). Thanks to [@alice](https://github.com/alice).",
       "  </details>",
       "- Second reader-facing fix.",
       '  <details class="release-source-toggle  release-source-inline">\n  <summary>More details</summary>',
@@ -212,12 +212,12 @@ describe("release docs mirrors", () => {
       [
         `## ${version}\n`,
         "### Release title\n",
-        `For formatted release notes, [read this release on the docs site](https://docs.aurotrone.ai/releases/${version}).\n`,
+        `For formatted release notes, [read this release on the docs site](https://docs.max.ai/releases/${version}).\n`,
         "#### Messaging\n",
         "- First reader-facing fix.",
-        "  [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks to [@alice](https://github.com/alice).",
+        "  [#42](https://github.com/max/Max/pull/42). Thanks to [@alice](https://github.com/alice).",
         "- Second reader-facing fix.",
-        "  [Guide](https://docs.aurotrone.ai/channels/example) and `literal` remain in order.",
+        "  [Guide](https://docs.max.ai/channels/example) and `literal` remain in order.",
         "",
       ].join("\n"),
     );
@@ -275,7 +275,7 @@ describe("release docs mirrors", () => {
     f.write(source, "---\ntitle: Landing\n---\n\n[Part](./part.md) - Exact navigation.\n");
     f.write(other, "---\ntitle: Part\n---\n\nFinal complete list.\n");
     const result = f.render([source, other]);
-    expect(result).toContain("[Part](https://docs.aurotrone.ai/releases/part) - Exact navigation.");
+    expect(result).toContain("[Part](https://docs.max.ai/releases/part) - Exact navigation.");
     expect(result.indexOf("### Landing")).toBeLessThan(result.indexOf("### Part"));
     expect(result).toContain("Final complete list.");
     const metadata = docs.parseReleaseDocsMirror(result);

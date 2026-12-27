@@ -1,8 +1,8 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createDoctorContext,
@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function fixture(raw?: string) {
-  const root = tempDirs.make("aurotrone-host-events-move-race-");
+  const root = tempDirs.make("max-host-events-move-race-");
   const workspaceDir = path.join(root, "workspace");
   const eventDir = path.join(workspaceDir, "memory", ".dreams");
   const active = path.join(eventDir, "events.jsonl");
@@ -37,7 +37,7 @@ async function fixture(raw?: string) {
     })}\n`;
   await fs.mkdir(eventDir, { recursive: true });
   await fs.writeFile(active, contents);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const context = createDoctorContext(env);
   const config: RawLegacyDoctorConfig = {
     agents: { list: [{ id: "main", workspace: workspaceDir }] },
@@ -52,7 +52,7 @@ async function fixture(raw?: string) {
       hostEventsStateMigration.migrateLegacyState({
         config,
         env,
-        stateDir: env.AUROTRONE_STATE_DIR,
+        stateDir: env.MAX_STATE_DIR,
         oauthDir: path.join(root, "oauth"),
         context,
       }),

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
+import { root } from "max/plugin-sdk/memory-core-host-engine-fs";
 import { normalizeMemoryCoreWorkspaceKey } from "../memory-core-state.js";
 import { resolveConfiguredWorkspaces } from "./doctor-workspaces.js";
 
@@ -72,7 +72,7 @@ export async function collectLegacyMemoryHostEventSources(
   config: unknown,
   env: NodeJS.ProcessEnv,
 ): Promise<LegacyMemoryHostEventSource[]> {
-  const { resolveMemoryHostEventLogPath } = await import("aurotrone/plugin-sdk/memory-host-events");
+  const { resolveMemoryHostEventLogPath } = await import("max/plugin-sdk/memory-host-events");
   const sources: LegacyMemoryHostEventSource[] = [];
   const seenWorkspaces = new Set<string>();
   for (const workspaceDir of await resolveConfiguredWorkspaces(config, env)) {
@@ -148,7 +148,7 @@ export async function collectLegacyMemoryHostEventSources(
         kind: "rejected",
         workspaceDir: canonicalWorkspaceDir,
         filePath,
-        reason: `Skipped unsafe Memory Core host event source ${filePath}: ${String(error)}. Check permissions and use regular files and directories inside the workspace, then rerun aurotrone doctor --fix. For shared notes, use resolved paths in memory.search.extraPaths; this does not migrate legacy events.`,
+        reason: `Skipped unsafe Memory Core host event source ${filePath}: ${String(error)}. Check permissions and use regular files and directories inside the workspace, then rerun max doctor --fix. For shared notes, use resolved paths in memory.search.extraPaths; this does not migrate legacy events.`,
       });
     }
   }
@@ -158,7 +158,7 @@ export async function collectLegacyMemoryHostEventSources(
 export async function resolveMemoryHostEventArchivePath(
   source: ReadyLegacyMemoryHostEventSource,
 ): Promise<{ archiveRelativePath: string; claimRelativePath: string; generationKey: string }> {
-  const { resolveMemoryHostEventLogPath } = await import("aurotrone/plugin-sdk/memory-host-events");
+  const { resolveMemoryHostEventLogPath } = await import("max/plugin-sdk/memory-host-events");
   const activeRelativePath = path.relative(
     source.workspaceDir,
     resolveMemoryHostEventLogPath(source.workspaceDir),

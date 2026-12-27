@@ -4,7 +4,7 @@ description: "Search GIF providers with CLI/TUI, download results, and extract s
 homepage: https://gifgrep.com
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🧲",
         "requires": { "bins": ["gifgrep"] },
@@ -13,14 +13,14 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/gifgrep",
+              "formula": "max/tap/gifgrep",
               "bins": ["gifgrep"],
               "label": "Install gifgrep (brew)",
             },
             {
               "id": "go",
               "kind": "go",
-              "module": "github.com/aurotrone/gifgrep/cmd/gifgrep@latest",
+              "module": "github.com/max/gifgrep/cmd/gifgrep@latest",
               "bins": ["gifgrep"],
               "label": "Install gifgrep (go)",
             },

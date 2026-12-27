@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultRuntime } from "../runtime.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { createTestConfigSnapshot, createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -12,12 +12,12 @@ const TEST_MAX_IDENTITY_FILE_BYTES = 4 * 1024 * 1024;
 
 const configMocks = vi.hoisted(() => {
   const writeConfigFile = vi
-    .fn<(config: AurotroneConfig) => Promise<void>>()
+    .fn<(config: MaxConfig) => Promise<void>>()
     .mockResolvedValue(undefined);
   return {
     readConfigFileSnapshot: vi.fn(),
     writeConfigFile,
-    replaceConfigFile: vi.fn(async (params: { sourceConfig: AurotroneConfig }) => {
+    replaceConfigFile: vi.fn(async (params: { sourceConfig: MaxConfig }) => {
       await writeConfigFile(params.sourceConfig);
       return { nextConfig: params.sourceConfig };
     }),
@@ -46,7 +46,7 @@ import { applyAgentConfig, buildAgentSummaries, pruneAgentConfig } from "./agent
 const runtime = createTestRuntime();
 type IdentityOptions = Parameters<typeof agentsSetIdentityCommand>[0];
 
-function setAgents(agents: AurotroneConfig["agents"]) {
+function setAgents(agents: MaxConfig["agents"]) {
   configMocks.readConfigFileSnapshot.mockResolvedValue(createTestConfigSnapshot({ agents }));
 }
 
@@ -65,7 +65,7 @@ async function jsonIdentity(options: IdentityOptions) {
 }
 
 async function createIdentityWorkspace(subdir = "work") {
-  const root = await makeTempWorkspace("aurotrone-identity-");
+  const root = await makeTempWorkspace("max-identity-");
   const workspace = path.join(root, subdir);
   await fs.mkdir(workspace, { recursive: true });
   return { root, workspace };
@@ -261,7 +261,7 @@ describe("agents set-identity command", () => {
     setAgents({ entries: { ops: {} } });
     await expectIdentityCommandFailure(
       options,
-      `Agent "${options.agent}" not found. Create it with \`aurotrone agents add\`.`,
+      `Agent "${options.agent}" not found. Create it with \`max agents add\`.`,
     );
   });
 
@@ -316,7 +316,7 @@ describe("agents set-identity command", () => {
       `Workspace: ${storedWorkspace}`,
       `Workspace locator: ${workspaceLocator}`,
       `Stored workspace unchanged. Relocate with ${formatCliCommand(
-        `aurotrone config set agents.entries.worker.workspace ${quoteCliArg(workspaceLocator)}`,
+        `max config set agents.entries.worker.workspace ${quoteCliArg(workspaceLocator)}`,
       )}.`,
     );
     expect(runtime.log.mock.calls.flat().join("\n")).not.toContain("Identity source:");
@@ -381,7 +381,7 @@ describe("agents helpers", () => {
   });
 
   it("pruneAgentConfig removes agent, bindings, and allowlist entries", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           skipBootstrap: true,

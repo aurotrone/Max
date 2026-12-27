@@ -1,5 +1,5 @@
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import { buildLlamaCppProviderConfig } from "./src/defaults.js";
 import {
   hasLlamaServerAuthorizationHeader,

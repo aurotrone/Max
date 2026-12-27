@@ -29,7 +29,7 @@ beforeEach(() => workspace.mockReset());
 const read = (root: string, file: string) => fs.readFile(path.resolve(root, file), "utf8");
 
 async function mediaFixture(home: string, sandbox = false) {
-  const source = path.join(home, ".aurotrone", "media", "inbound", "synthetic.png");
+  const source = path.join(home, ".max", "media", "inbound", "synthetic.png");
   await fs.mkdir(path.dirname(source), { recursive: true });
   await fs.writeFile(source, "image");
   const root = path.join(home, sandbox ? "sandbox" : "workspace");
@@ -132,10 +132,10 @@ it.each([
       buildPersistedUserTurnMessage({ text: "attachment", media: ctx.media }),
     ]);
     expect(history).toMatchObject({
-      __aurotrone: { media: [{ url: uri, contentType: "image/png", kind: "image" }] },
+      __max: { media: [{ url: uri, contentType: "image/png", kind: "image" }] },
     });
     expect(JSON.stringify(history)).not.toContain(home);
-    expect(JSON.stringify(history)).not.toContain("aurotrone-staged-");
+    expect(JSON.stringify(history)).not.toContain("max-staged-");
   }),
 );
 

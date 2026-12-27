@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { createManagedPluginArtifactConsentHandler } from "../plugins/capability-consent.js";
@@ -406,17 +406,17 @@ describe("applyAuthChoiceLoadedPluginProvider", () => {
           },
         },
       });
-      const installRecord = { source: "npm" as const, spec: "@aurotrone/diffs" };
+      const installRecord = { source: "npm" as const, spec: "@max/diffs" };
       const installed = { ...buildInstalledLocalProviderPluginResult(), pluginId: "diffs" };
       createColdPluginFixture({
         rootDir: artifactDir,
         pluginId: "diffs",
-        packageName: "@aurotrone/diffs",
+        packageName: "@max/diffs",
       });
       resolveProviderInstallCatalogEntry.mockReturnValue({
         ...buildLocalProviderInstallCatalogEntry(),
         pluginId: "diffs",
-        install: { npmSpec: "@aurotrone/diffs" },
+        install: { npmSpec: "@max/diffs" },
       });
       const onCapabilityConsent = vi.fn(async () => undefined);
       ensureOnboardingPluginInstalled.mockImplementation(async (params) => {
@@ -496,7 +496,7 @@ describe("applyAuthChoiceLoadedPluginProvider", () => {
           },
         },
       },
-      env: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-state" },
+      env: { MAX_STATE_DIR: "/tmp/max-state" },
       runtime: {} as ApplyAuthChoiceParams["runtime"],
       prompter: {
         note,
@@ -522,7 +522,7 @@ describe("applyAuthChoiceLoadedPluginProvider", () => {
       "Provider notes",
     );
     expect(persistAuthProfileBatch).toHaveBeenCalledWith(
-      expect.objectContaining({ stateDir: "/tmp/aurotrone-state" }),
+      expect.objectContaining({ stateDir: "/tmp/max-state" }),
     );
     expect(events).toEqual(["note", "lock"]);
   });

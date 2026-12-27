@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -605,7 +605,7 @@ it("refuses a queued /followup when its requester loses operator.write and says 
             customType: "run-failed-before-reply",
             display: true,
             content: expect.stringContaining(
-              "Aurotrone did not run your queued request. Your role on this Gateway does not allow it.",
+              "Max did not run your queued request. Your role on this Gateway does not allow it.",
             ),
           }),
         ),
@@ -655,7 +655,7 @@ it("preserves opt-in strict refusal and admits an explicit fresh followup", asyn
     expect(isRpcSourceQueued(rpcSourceTesting.get(fixture.params.idempotencyKey))).toBe(false);
     expect(runtime.execute).not.toHaveBeenCalled();
     expectChat(fixture, fixture.params.idempotencyKey, "final", [
-      { type: "text", text: refusal, aurotroneStatusNotice: true },
+      { type: "text", text: refusal, maxStatusNotice: true },
     ]);
     expect(
       queueUi.frames.some((frame) =>

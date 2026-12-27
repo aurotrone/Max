@@ -7,8 +7,8 @@ import {
   controlUiStatusSidebarStyles,
 } from "../shared/control-ui-status-sidebar.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { openAuroMascotStyles, renderAurotroneMascot } from "../shared/aurotrone-mascot.js";
-import { openAuroWordmarkTextSvg } from "../shared/aurotrone-wordmark.js";
+import { openAuroMascotStyles, renderMaxMascot } from "../shared/max-mascot.js";
+import { openAuroWordmarkTextSvg } from "../shared/max-wordmark.js";
 import {
   applyControlUiSecurityHeaders,
   buildControlUiCspHeader,
@@ -67,7 +67,7 @@ const recoveryScript = `(() => {
     const target = event.target;
     const empty = target === document.body || (target instanceof Element && target.hasAttribute("data-window-drag"));
     if (event.button !== 0 || event.defaultPrevented || !empty) return;
-    const drag = window.webkit?.messageHandlers?.aurotroneWindowDrag;
+    const drag = window.webkit?.messageHandlers?.maxWindowDrag;
     if (!drag) return;
     try { drag.postMessage({ type: "window-drag" }); event.preventDefault(); } catch {}
   });
@@ -80,7 +80,7 @@ const recoveryScript = `(() => {
 
 const SHELL_SIDEBAR = `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>${controlUiStatusSidebarBrand}</defs></svg><aside class="sidebar status-sidebar" aria-hidden="true">${controlUiStatusSidebarContent}</aside>`;
 
-const MASCOT = renderAurotroneMascot("aurotrone-mascot-shell");
+const MASCOT = renderMaxMascot("max-mascot-shell");
 const MASCOT_STYLES = openAuroMascotStyles({
   busy: ".mascot",
   error: ".mascot[data-pose=error]",
@@ -91,7 +91,7 @@ const MASCOT_STYLES = openAuroMascotStyles({
 function renderControlUiUnavailableDocument(title: string): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark"><title>Aurotrone — Temporarily unavailable</title>
+<meta name="color-scheme" content="light dark"><title>Max — Temporarily unavailable</title>
 <style>
 :root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--accent:#bd4531;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1015;--text:#bcbcc0;--text-strong:#f4f4f5;--muted:#8e8e97;--accent:#ff5c5c;--mascot-ground:radial-gradient(closest-side,rgb(0 0 0/.42),rgb(0 0 0/.16) 60%,transparent)}}
@@ -113,7 +113,7 @@ ${MASCOT_STYLES}
 </style></head><body>
 <div class="shell" data-window-drag>${SHELL_SIDEBAR}
 <div class="content" data-window-drag><header class="topbar" data-window-drag>${openAuroWordmarkTextSvg}</header>
-<main id="aurotrone-maintenance" data-window-drag><div class="body" data-window-drag>
+<main id="max-maintenance" data-window-drag><div class="body" data-window-drag>
 <h1>${MASCOT}${escapeHtml(title)}</h1>
 <p role="status" aria-live="polite">Hang on while the Gateway gets ready.</p>
 </div></main></div></div><script>${recoveryScript}</script></body></html>`;
@@ -142,7 +142,7 @@ function serveControlUiUnavailableDocument(
     !sessionEntry &&
     (!(route.kind === "redirect" || (route.kind === "serve" && route.spaFallback)) ||
       !req.headers.accept?.includes("text/html") ||
-      relative.startsWith("/__aurotrone__/") ||
+      relative.startsWith("/__max__/") ||
       isControlUiStaticAssetExtension(path.extname(relative).toLowerCase()))
   ) {
     return false;
@@ -151,7 +151,7 @@ function serveControlUiUnavailableDocument(
     return false;
   }
   const html = renderControlUiUnavailableDocument(
-    startup.status === "starting" ? "Aurotrone is starting" : "Aurotrone is temporarily unavailable",
+    startup.status === "starting" ? "Max is starting" : "Max is temporarily unavailable",
   );
   const ingress = getRemoteControlUiIngressContext(req);
   applyControlUiSecurityHeaders(res, ingress);
@@ -212,7 +212,7 @@ export async function serveControlUiStartupRequest(
   if (
     canServeControlUiDuringStartup(req) &&
     (route.kind === "redirect" || route.kind === "serve") &&
-    !url.pathname.slice(basePath.length).startsWith("/__aurotrone__/") &&
+    !url.pathname.slice(basePath.length).startsWith("/__max__/") &&
     (root?.kind === "bundled" || root?.kind === "resolved")
   ) {
     const { handleControlUiHttpRequest } = await import("./control-ui.js");

@@ -2,16 +2,16 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { finalizeEvent, getPublicKey, matchFilter, type Event, type Filter } from "nostr-tools";
-import type { ChannelGatewayContextV2 } from "aurotrone/plugin-sdk/channel-contract";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ChannelGatewayContextV2 } from "max/plugin-sdk/channel-contract";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBuzzRelayInfoFetchMock } from "./buzz-bus.test-helpers.js";
 import type { BuzzInboundMessage } from "./message-event.js";
@@ -99,8 +99,8 @@ vi.mock("./inbound.js", () => ({
   handleBuzzInbound: inboundMocks.handleBuzzInbound,
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   computeBackoff: () => 0,
 }));
 
@@ -183,7 +183,7 @@ function publishRoomMembership(channelId: string): void {
   });
 }
 
-function buildConfig(channelIds: string[]): AurotroneConfig {
+function buildConfig(channelIds: string[]): MaxConfig {
   return {
     channels: {
       buzz: {
@@ -192,7 +192,7 @@ function buildConfig(channelIds: string[]): AurotroneConfig {
         groups: Object.fromEntries(channelIds.map((channelId) => [channelId, {}])),
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function startGatewayProcess(channelIds: string[] = [CHANNEL_ID]): {
@@ -268,10 +268,10 @@ beforeEach(({ signal }) => {
   vi.clearAllMocks();
   currentNowMs = START_SECONDS * 1_000;
   vi.spyOn(Date, "now").mockImplementation(() => currentNowMs);
-  previousStateDir = process.env.AUROTRONE_STATE_DIR;
-  // aurotrone-temp-dir: allow extension tests cannot import root test helpers.
-  tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-buzz-coldstart-"));
-  process.env.AUROTRONE_STATE_DIR = tempDir;
+  previousStateDir = process.env.MAX_STATE_DIR;
+  // max-temp-dir: allow extension tests cannot import root test helpers.
+  tempDir = mkdtempSync(path.join(tmpdir(), "max-buzz-coldstart-"));
+  process.env.MAX_STATE_DIR = tempDir;
   handled = [];
   gates = new Map();
   relayMocks.messageFilters.length = 0;
@@ -311,12 +311,12 @@ beforeEach(({ signal }) => {
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   if (previousStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = previousStateDir;
+    process.env.MAX_STATE_DIR = previousStateDir;
   }
   if (tempDir) {
     rmSync(tempDir, { recursive: true, force: true });

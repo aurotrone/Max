@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -17,7 +17,7 @@ import { createDoctorPrompter } from "./doctor-prompter.js";
 
 const fixturesRoot = path.join(process.cwd(), "dist", "extensions");
 const suiteTempDirs = createSuiteTempRootTracker({
-  prefix: "aurotrone-doctor-plugin-manifests-",
+  prefix: "max-doctor-plugin-manifests-",
   parentDir: fixturesRoot,
 });
 
@@ -29,17 +29,17 @@ async function createManifestFixture(
   const root = path.join(pluginsRoot, manifest.id);
   fs.mkdirSync(root, { recursive: true });
   writeJson(root, "package.json", {
-    name: "@aurotrone/test-plugin",
+    name: "@max/test-plugin",
     version: "1.0.0",
-    aurotrone: { extensions: ["./index.ts"] },
+    max: { extensions: ["./index.ts"] },
   });
   fs.writeFileSync(path.join(root, "index.ts"), "export default {};\n", "utf-8");
-  writeJson(root, "aurotrone.plugin.json", { configSchema: { type: "object" }, ...manifest });
+  writeJson(root, "max.plugin.json", { configSchema: { type: "object" }, ...manifest });
   const runtime = { log: vi.fn(), warn: vi.fn(), error: vi.fn(), exit: vi.fn() };
   return {
     root,
     params: {
-      config: { plugins: { load: { paths: [pluginsRoot] } } } satisfies AurotroneConfig,
+      config: { plugins: { load: { paths: [pluginsRoot] } } } satisfies MaxConfig,
       env: { ...process.env },
       runtime,
       prompter: {
@@ -66,7 +66,7 @@ describe("doctor plugin manifest legacy contract repair", () => {
 
   it("maps legacy manifest migrations to structured health findings", () => {
     const migration = {
-      manifestPath: "/synthetic/aurotrone.plugin.json",
+      manifestPath: "/synthetic/max.plugin.json",
       pluginId: "openai",
       nextRaw: {},
       changeLines: [],
@@ -75,13 +75,13 @@ describe("doctor plugin manifest legacy contract repair", () => {
       checkId: "core/doctor/legacy-plugin-manifests",
       severity: "warning",
       category: "fix-now",
-      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
+      docsUrl: "https://docs.max.ai/cli/doctor/checks",
       message: "Plugin manifest openai uses legacy top-level capability keys.",
       path: migration.manifestPath,
       target: "openai",
       requirement: "contracts-capability-keys",
       fixHint:
-        "Run `aurotrone doctor --fix` to rewrite legacy plugin manifest capability keys under contracts.*.",
+        "Run `max doctor --fix` to rewrite legacy plugin manifest capability keys under contracts.*.",
     });
   });
 
@@ -124,7 +124,7 @@ describe("doctor plugin manifest legacy contract repair", () => {
     const { root, params } = await createManifestFixture(name, manifest);
     expect(await maybeRepairLegacyPluginManifestContracts(params)).toBe(true);
     const next: unknown = JSON.parse(
-      fs.readFileSync(path.join(root, "aurotrone.plugin.json"), "utf-8"),
+      fs.readFileSync(path.join(root, "max.plugin.json"), "utf-8"),
     );
     expect(next).toEqual({ configSchema: { type: "object" }, ...expected });
   });
@@ -134,7 +134,7 @@ describe("doctor plugin manifest legacy contract repair", () => {
       id: "pending-plugin",
       tools: ["legacy_tool"],
     });
-    const manifestPath = path.join(root, "aurotrone.plugin.json");
+    const manifestPath = path.join(root, "max.plugin.json");
     const original = fs.readFileSync(manifestPath);
     const contribution = initialDoctorHealthContribution("doctor:legacy-plugin-manifests");
     const ctx = createDoctorHealthFlowContext({
@@ -159,14 +159,14 @@ describe("doctor plugin manifest legacy contract repair", () => {
       name: "Invalid byte: X",
       tools: ["legacy_tool"],
     });
-    const manifestPath = path.join(root, "aurotrone.plugin.json");
+    const manifestPath = path.join(root, "max.plugin.json");
     const original = fs.readFileSync(manifestPath);
     original[original.indexOf("X")] = 0xff;
     fs.writeFileSync(manifestPath, original);
 
     const neighbor = path.join(path.dirname(root), "valid-utf8");
     fs.cpSync(root, neighbor, { recursive: true });
-    writeJson(neighbor, "aurotrone.plugin.json", {
+    writeJson(neighbor, "max.plugin.json", {
       id: "valid-utf8",
       name: "Valid replacement character: \ufffd",
       configSchema: { type: "object" },
@@ -179,7 +179,7 @@ describe("doctor plugin manifest legacy contract repair", () => {
     expect(warning).toContain("UTF-8");
     expect(warning).toContain(manifestPath);
     expect(
-      JSON.parse(fs.readFileSync(path.join(neighbor, "aurotrone.plugin.json"), "utf-8")),
+      JSON.parse(fs.readFileSync(path.join(neighbor, "max.plugin.json"), "utf-8")),
     ).toEqual({
       id: "valid-utf8",
       name: "Valid replacement character: \ufffd",

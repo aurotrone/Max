@@ -2,7 +2,7 @@ import type {
   ModelCatalogContextWindowOption,
   ModelCatalogStatus,
   ModelInferenceCapabilities,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-types";
 import type { ModelDataMediaInputConfig as ModelMediaInputConfig } from "../../packages/llm-core/src/model-data.js";
 import type { ModelApi } from "../config/model-config-vocabulary.js";
 import type { ModelCompatConfig } from "../config/zod-schema.model-compat.js";

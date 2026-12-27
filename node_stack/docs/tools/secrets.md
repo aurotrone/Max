@@ -18,7 +18,7 @@ conversation. Subagent and ACP worker sessions do not receive it.
 
 It is enabled by default and governed by the normal tool policy — there is no
 dedicated config key. To remove it, deny it like any other tool (for example
-`tools.deny: ["secrets"]` in `aurotrone.json`). Allowlists and tool profiles
+`tools.deny: ["secrets"]` in `max.json`). Allowlists and tool profiles
 apply to it the same way.
 
 The tool description tells the agent to list metadata first,
@@ -47,7 +47,7 @@ reason. For egress use, it proposes the exact destination hosts too.
 
 There is deliberately no action that writes a value the agent supplies. If a
 value must enter the store, it arrives through the human prompt, the
-`/settings/secrets` page, or the [`aurotrone secrets store` CLI](/cli/secrets).
+`/settings/secrets` page, or the [`max secrets store` CLI](/cli/secrets).
 
 ## Answering a request
 
@@ -70,9 +70,9 @@ Use the Control UI if you need to edit it before submitting. **Skip** declines
 the request. Esc leaves it pending, and `/question` reopens it. Never enter a
 credential in the ordinary composer.
 
-Local mode (`aurotrone chat` or `aurotrone tui --local`) cannot fulfill store-bound
+Local mode (`max chat` or `max tui --local`) cannot fulfill store-bound
 requests. The agent receives a blocker directing the operator to run
-`aurotrone secrets store` or use the Control UI with a running Gateway. The local
+`max secrets store` or use the Control UI with a running Gateway. The local
 question prompt supports masked input, but that alone does not provide the
 Gateway's secret-store write and runtime refresh flow.
 
@@ -84,7 +84,7 @@ egress substitution while keeping the credential usable through config SecretRef
 
 Once the store write commits, the request is answered and cannot be submitted
 again. A later runtime refresh failure does not undo that write: resolve the
-reported provider error and run `aurotrone secrets reload`, rather than resubmitting.
+reported provider error and run `max secrets reload`, rather than resubmitting.
 
 The same tool result reports `status: "stored"`, the SecretRef, and `currentPolicy`
 from one follow-up metadata read. This is the entry's current host list, which you
@@ -135,7 +135,7 @@ because answering provides a value rather than reading one.
 In Gateway-backed sessions, a missing credential for an unrelated provider does
 not block a turn on a healthy provider. The agent can use that healthy model to
 request the missing entry. Selecting the unavailable provider still fails until
-its SecretRef resolves. Aurotrone does not silently substitute an environment or
+its SecretRef resolves. Max does not silently substitute an environment or
 auth-profile credential.
 
 A stored entry is a regular shared-store entry (see
@@ -158,7 +158,7 @@ A stored entry is a regular shared-store entry (see
   destination to match the entry's allowed hosts. With the proxy disabled,
   protected entries are not injected. Use a supported config SecretRef instead.
   Native harness shell, sandbox, and node execution do not receive these protected
-  values. The provider troubleshooting switch `AUROTRONE_SECRET_SENTINELS=off` does
+  values. The provider troubleshooting switch `MAX_SECRET_SENTINELS=off` does
   not disable protected-store sealing.
 
 Protected entries do not provide SSH or sudo passwords to subprocesses, including
@@ -168,7 +168,7 @@ password authentication. `${secret:NAME}` is not an exec shell substitution synt
 Check that a supported consumer exists before requesting a credential.
 
 For an operator who explicitly wants a Gateway command to receive plaintext,
-[`aurotrone secrets store set`](/cli/secrets) supports `--kind env` with masked
+[`max secrets store set`](/cli/secrets) supports `--kind env` with masked
 input or `--value-file`. Such entries are agent-readable through `secrets list`
 and Gateway exec; they do not preserve the protected-secret non-disclosure promise.
 Use the inherited variable instead of copying its value into a command. Sandbox,

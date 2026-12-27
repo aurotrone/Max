@@ -1,8 +1,8 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderIdForAuth,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { hasNonEmptyString as hasSecret } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { hasNonEmptyString as hasSecret } from "@max/normalization-core/string-coerce";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
@@ -1035,7 +1035,7 @@ export function createModelAuthAvailabilityResolver(
       ) {
         return {
           availability:
-            ref.runtimeId === "aurotrone" || params.preparedSyntheticAuthComplete
+            ref.runtimeId === "max" || params.preparedSyntheticAuthComplete
               ? false
               : undefined,
           routeResolution,

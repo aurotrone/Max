@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/diagnostics-prometheus",
+  "name": "@max/diagnostics-prometheus",
   "version": "2026.12.15",
-  "description": "Aurotrone diagnostics Prometheus exporter for runtime metrics.",
+  "description": "Max diagnostics Prometheus exporter for runtime metrics.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/diagnostics-prometheus",
-      "npmSpec": "@aurotrone/diagnostics-prometheus",
+      "aurohubSpec": "aurohub:@max/diagnostics-prometheus",
+      "npmSpec": "@max/diagnostics-prometheus",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.25"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

@@ -139,7 +139,7 @@ export function registerStatusConfigReadTests(params: {
         const output = capturePrintedDaemonStatus(status, { json: false }).errors;
         expect(output).toContain("retiredSetting");
         expect(output).toContain("Warning: Config issue:");
-        expect(output).toContain("aurotrone doctor --fix");
+        expect(output).toContain("max doctor --fix");
       });
     },
   );

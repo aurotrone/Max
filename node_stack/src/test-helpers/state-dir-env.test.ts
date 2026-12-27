@@ -17,22 +17,22 @@ async function expectStateDirEnvRestored(
   prev: string | undefined,
   dirs: { stateDir: string; tempRoot: string },
 ) {
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(prev);
+  expect(process.env.MAX_STATE_DIR).toBe(prev);
   await expect(fs.stat(dirs.stateDir)).rejects.toMatchObject({ code: "ENOENT" });
   await expect(fs.stat(dirs.tempRoot)).rejects.toMatchObject({ code: "ENOENT" });
 }
 
 describe("state-dir-env helpers", () => {
-  it("set/snapshot/restore round-trips AUROTRONE_STATE_DIR", () => {
-    const prev = process.env.AUROTRONE_STATE_DIR;
+  it("set/snapshot/restore round-trips MAX_STATE_DIR", () => {
+    const prev = process.env.MAX_STATE_DIR;
     const snapshot = snapshotStateDirEnv();
 
     try {
-      setStateDirEnv("/tmp/aurotrone-state-dir-test");
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-state-dir-test");
+      setStateDirEnv("/tmp/max-state-dir-test");
+      expect(process.env.MAX_STATE_DIR).toBe("/tmp/max-state-dir-test");
 
       restoreStateDirEnv(snapshot);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(prev);
+      expect(process.env.MAX_STATE_DIR).toBe(prev);
     } finally {
       snapshot.restore();
     }
@@ -41,9 +41,9 @@ describe("state-dir-env helpers", () => {
   it.each([false, true])(
     "withStateDirEnv shares one canonical state root and cleans up (aliased temp=%s)",
     async (aliased) => {
-      const prev = process.env.AUROTRONE_STATE_DIR;
+      const prev = process.env.MAX_STATE_DIR;
 
-      const parent = tempDirs.make("aurotrone-state-dir-parent-");
+      const parent = tempDirs.make("max-state-dir-parent-");
       const actualParent = path.join(parent, "actual");
       await fs.mkdir(actualParent);
       const tempParent = aliased ? path.join(parent, "alias") : actualParent;
@@ -55,11 +55,11 @@ describe("state-dir-env helpers", () => {
 
       let captured = { tempRoot: "", stateDir: "" };
       try {
-        await withStateDirEnv("aurotrone-state-dir-env-", async (dirs) => {
+        await withStateDirEnv("max-state-dir-env-", async (dirs) => {
           captured = dirs;
           const { stateDir } = dirs;
           expect(stateDir).toBe(await fs.realpath(stateDir));
-          expect(process.env.AUROTRONE_STATE_DIR).toBe(stateDir);
+          expect(process.env.MAX_STATE_DIR).toBe(stateDir);
           await fs.writeFile(path.join(stateDir, "probe.txt"), "ok", "utf8");
         });
       } finally {
@@ -71,11 +71,11 @@ describe("state-dir-env helpers", () => {
   );
 
   it("withStateDirEnv restores env and cleans temp root when callback throws", async () => {
-    const prev = process.env.AUROTRONE_STATE_DIR;
+    const prev = process.env.MAX_STATE_DIR;
 
     let captured = { tempRoot: "", stateDir: "" };
     await expect(
-      withStateDirEnv("aurotrone-state-dir-env-", async (dirs) => {
+      withStateDirEnv("max-state-dir-env-", async (dirs) => {
         captured = dirs;
         throw new Error("boom");
       }),

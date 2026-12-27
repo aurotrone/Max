@@ -1,23 +1,23 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   isUpdateRehearsalReadOnlyPath,
   resolveUpdateRehearsalRoot,
 } from "../infra/update-rehearsal-paths.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 type CronOwnerRefusalDeps = Pick<
   typeof import("../infra/gateway-lock.js"),
   "readActiveGatewayLockIdentity"
 > &
   Pick<typeof import("../commands/doctor/cron/legacy-repair.js"), "loadLegacyCronRepairState">;
-const RETRY = ' Run "aurotrone doctor --fix", then retry.';
+const RETRY = ' Run "max doctor --fix", then retry.';
 const CRON_OWNER_REFUSAL = "cron-owner-safety";
 
 export async function canDeferRehearsalCronMigration(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   configPath: string,
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
@@ -62,7 +62,7 @@ async function loadDefaultDeps(): Promise<CronOwnerRefusalDeps> {
 }
 
 async function assertSafe(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   storePath: string,
   env: NodeJS.ProcessEnv,
   deps: CronOwnerRefusalDeps,
@@ -116,13 +116,13 @@ async function assertSafe(
   }
   if (active && active.pid !== process.pid && active.cronOwnerProjection !== "dynamic-default-v1") {
     throw createCronOwnerWriteRefusalError(
-      `Config write refused: live external Gateway pid ${active.pid} does not prove compatibility with the current cron ownership projection. Restart it with this Aurotrone version, or stop it, then retry.`,
+      `Config write refused: live external Gateway pid ${active.pid} does not prove compatibility with the current cron ownership projection. Restart it with this Max version, or stop it, then retry.`,
     );
   }
 }
 
 export async function prepareCronOwnerWriteRefusal(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     storePath: string;
     provenOwnerAgentId?: string;

@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createSuiteLogPathTracker } from "./log-test-helpers.js";
 import { flushLogger, getLogger, resetLogger, setLoggerOverride } from "./logger.js";
 
-const logPathTracker = createSuiteLogPathTracker("aurotrone-log-cap-");
+const logPathTracker = createSuiteLogPathTracker("max-log-cap-");
 
 let logPath = "";
 const configure = (settings: Parameters<typeof setLoggerOverride>[0] = {}) =>
@@ -67,8 +67,8 @@ it("structures rotation failure diagnostics for JSON console output", async () =
 });
 
 it.each([
-  { name: "default rolling", prefix: "aurotrone", rolls: true },
-  { name: "explicit profile-shaped", prefix: "aurotrone-dev", rolls: false },
+  { name: "default rolling", prefix: "max", rolls: true },
+  { name: "explicit profile-shaped", prefix: "max-dev", rolls: false },
 ])("$name loggers respect date changes", async ({ prefix, rolls }) => {
   const logDir = path.dirname(logPath);
   const firstDay = path.join(logDir, `${prefix}-2026-01-01.log`);

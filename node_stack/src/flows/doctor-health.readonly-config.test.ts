@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import * as configFlow from "../commands/doctor-config-flow.js";
 import { loadGatewayStartupConfigSnapshot } from "../gateway/server-startup-config-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   runInitialConfigWriteHealth,
   runWriteConfigHealth,
@@ -24,14 +24,14 @@ useDoctorHealthFixture();
 it.each([false, true])(
   "repairs state while leaving config edits external (invalid=%s)",
   async (invalid) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         scenario: "minimal",
-        env: { AUROTRONE_CONFIG_READONLY: "1", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        env: { MAX_CONFIG_READONLY: "1", MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       },
       async (state) => {
         mocks.emulateNativeInstall = false;
-        fs.writeFileSync(state.path("package.json"), '{"name":"aurotrone"}');
+        fs.writeFileSync(state.path("package.json"), '{"name":"max"}');
         mocks.packageRoot.mockReturnValue(state.root);
         await state.writeConfig({
           agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
@@ -44,7 +44,7 @@ it.each([false, true])(
         fs.chmodSync(state.configPath, 0o444);
         fs.mkdirSync(state.workspaceDir, { recursive: true });
         fs.writeFileSync(
-          path.join(state.workspaceDir, "aurotrone-workspace-state.json"),
+          path.join(state.workspaceDir, "max-workspace-state.json"),
           JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" }),
         );
         const configSpy = vi

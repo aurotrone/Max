@@ -40,10 +40,10 @@ it("proves the survivor archive before automatic retirement and rejects unproven
   const guard = writePrivateUpdateHandoffChildGuard(handoff.databasePath, handoffRoot);
   const env = guard({
     ...store.env,
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
-    AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-    AUROTRONE_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT: archives,
-    AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
+    MAX_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
+    MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+    MAX_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT: archives,
+    MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
   });
   const assertion = "scripts/e2e/lib/upgrade-survivor/assertions.mjs";
   const run = (...args: string[]) =>

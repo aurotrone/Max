@@ -17,7 +17,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
   writeUpdatePostInstallDoctorResult,
@@ -63,7 +63,7 @@ let env: NodeJS.ProcessEnv;
 beforeEach(() => {
   root = fs.realpathSync(dirs.make("doctor-delegation-"));
   serviceRoot = path.join(root, "service-A");
-  configPath = path.join(root, "state", "aurotrone.json");
+  configPath = path.join(root, "state", "max.json");
   received = path.join(root, "received.json");
   for (const dir of [
     serviceRoot,
@@ -74,17 +74,17 @@ beforeEach(() => {
     fs.mkdirSync(dir, { mode: 0o700 });
   }
   fs.writeFileSync(configPath, "{}\n");
-  writeFixtureJsonSync(path.join(root, "package.json"), { name: "aurotrone", version: "2026.9.99" });
+  writeFixtureJsonSync(path.join(root, "package.json"), { name: "max", version: "2026.9.99" });
   fs.writeFileSync(path.join(root, "dist", "index.js"), "");
   env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.dirname(configPath),
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: path.dirname(configPath),
+    MAX_CONFIG_PATH: configPath,
   };
   for (const [key, value] of Object.entries(env)) {
     vi.stubEnv(key, value);
   }
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(path.join(root, "tmp"));
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(path.join(root, "tmp"));
 });
 afterEach(cleanupUpdateCommandTest);
 afterEach(resetLogger);
@@ -290,7 +290,7 @@ function readCommandClaims() {
 function expectRetainedCommandClaims(writerPid: number, roots: string[]) {
   const claims = readCommandClaims();
   expect(claims).toHaveLength(roots.length);
-  expect(claims.map((claim) => claim.install_root.split("/.aurotrone-update-child-")[0])).toEqual(
+  expect(claims.map((claim) => claim.install_root.split("/.max-update-child-")[0])).toEqual(
     expect.arrayContaining(roots),
   );
   for (const claim of claims) {
@@ -617,7 +617,7 @@ it.skipIf(process.platform === "win32").for([true, false])(
             name: "doctor process settlement",
             exitCode: 0,
             advisory: expect.objectContaining({
-              message: expect.stringContaining("aurotrone update repair"),
+              message: expect.stringContaining("max update repair"),
             }),
           }),
         );
@@ -761,7 +761,7 @@ it.skipIf(process.platform === "win32").for([
             name: "doctor process settlement",
             exitCode: 0,
             advisory: expect.objectContaining({
-              message: expect.stringContaining("aurotrone update repair"),
+              message: expect.stringContaining("max update repair"),
             }),
           }),
         );

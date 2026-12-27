@@ -7,7 +7,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginGatewayAccessPolicy } from "../plugins/gateway-access-policy.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -17,15 +17,15 @@ import {
 } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
+import { ensureCanonicalUserProfileForMaxIdIdentity } from "../state/user-profile-max-id.js";
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { checkAuthenticatedHttpUserProfile } from "./http-auth-user-profile.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import {
   hasGatewayOperatorAccessPolicies,
   resolveGatewayOperatorAccessAuthority,
@@ -46,13 +46,13 @@ const member = {
   accountId: "member-account",
   role: "member",
   authority: { auroId: "test-auro", rootPub: "test-root", listedSeq: 1 },
-} satisfies AurotroneIdTunnelPrincipal;
-const source = { aurotroneIdPrincipal: member };
+} satisfies MaxIdTunnelPrincipal;
+const source = { maxIdPrincipal: member };
 const profile = {
   profileId: "member-profile",
   emails: ["member@example.test"],
   assignedRole: "staff",
-  aurotroneIdAccountIds: [member.accountId],
+  maxIdAccountIds: [member.accountId],
   githubLogin: "member-login",
 };
 const preparedProfile = { ...profile, role: profile.assignedRole, isCurrent: () => true };
@@ -64,15 +64,15 @@ afterEach(() => {
     controller.abort();
   }
   rollbackStagedPluginRegistry(previousRegistry);
-  setAurotroneIdTunnelPrincipalLookup(undefined);
-  setAurotroneIdMemberAccountLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
+  setMaxIdMemberAccountLookup(undefined);
   clearRuntimeConfigSnapshot();
 });
 
 function fixture(defaultRole = false) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: {
-      aurotroneId: { enabled: true },
+      maxId: { enabled: true },
       roles: {
         ...(defaultRole ? { default: "member" } : {}),
         assignments: { byGithubLogin: { "member-login": "member" } },
@@ -95,8 +95,8 @@ function fixture(defaultRole = false) {
     },
   };
   setRuntimeConfigSnapshot(config);
-  setAurotroneIdTunnelPrincipalLookup(() => member);
-  setAurotroneIdMemberAccountLookup((accountId) => accountId === member.accountId);
+  setMaxIdTunnelPrincipalLookup(() => member);
+  setMaxIdMemberAccountLookup((accountId) => accountId === member.accountId);
   const registry = createEmptyPluginRegistry();
   stageActivePluginRegistry(registry, null, "default");
   const controller = new AbortController();
@@ -129,7 +129,7 @@ it("requires the profile plugin only for canonical members with a definitions-on
   expect(hasGatewayOperatorAccessPolicies(config, preparedProfile)).toBe(true);
   expect(
     resolvePreparedGatewayOperatorAccessAuthority(
-      { ...preparedProfile, aurotroneIdAccountIds: [] },
+      { ...preparedProfile, maxIdAccountIds: [] },
       config,
       source,
     ),
@@ -189,13 +189,13 @@ it("requires the profile plugin with an explicit default for nonmembers and unbo
   const { config } = fixture(true);
   expect(() =>
     resolvePreparedGatewayOperatorAccessAuthority(
-      { ...preparedProfile, aurotroneIdAccountIds: [] },
+      { ...preparedProfile, maxIdAccountIds: [] },
       config,
     ),
   ).toThrow("[access-cause=policy-unavailable]");
   expect(() =>
     resolvePreparedGatewayOperatorAccessAuthority(preparedProfile, config, {
-      aurotroneIdPrincipal: { ...member, role: "unbound" },
+      maxIdPrincipal: { ...member, role: "unbound" },
     }),
   ).toThrow("[access-cause=policy-unavailable]");
   expect(
@@ -218,9 +218,9 @@ it("requires confirmation from a loaded profile policy", () => {
 it.each(["websocket", "http", "delegated"] as const)(
   "enforces the member profile plugin at %s admission",
   async (surface) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { config, register } = fixture();
-      const person = await ensureCanonicalUserProfileForAurotroneIdIdentity({
+      const person = await ensureCanonicalUserProfileForMaxIdIdentity({
         accountId: member.accountId,
       });
       await setCanonicalUserProfileRole(person.id, "staff");
@@ -238,7 +238,7 @@ it.each(["websocket", "http", "delegated"] as const)(
         connect: gatewayConnect(["operator.sessions.read"]),
         usesSharedGatewayAuth: false,
         authenticatedUserProfile: dispatchProfile(person.id),
-        internal: { authenticatedOperator: true, aurotroneIdPrincipal: member },
+        internal: { authenticatedOperator: true, maxIdPrincipal: member },
       };
       const req = new IncomingMessage(new Socket());
       const http = () =>
@@ -246,8 +246,8 @@ it.each(["websocket", "http", "delegated"] as const)(
           authResult: {
             ok: true,
             method: "trusted-proxy",
-            user: "aurotrone-id:member-account",
-            aurotroneId: member,
+            user: "max-id:member-account",
+            maxId: member,
           },
           cfg: config,
           getRuntimeConfig: () => config,

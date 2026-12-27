@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ImageDescriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { encodePngRgba } from "aurotrone/plugin-sdk/test-media-generation";
-import { loadWebMedia as loadRealMedia } from "aurotrone/plugin-sdk/web-media";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ImageDescriptionRequest } from "max/plugin-sdk/media-understanding";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { encodePngRgba } from "max/plugin-sdk/test-media-generation";
+import { loadWebMedia as loadRealMedia } from "max/plugin-sdk/web-media";
 import { afterEach, expect, it, vi } from "vitest";
 import llamaCppPlugin from "../index.js";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import {
   LLAMA_CPP_MEDIA_MAX_BYTES,
   LLAMA_CPP_MEDIA_MAX_TOKENS,
@@ -32,9 +32,9 @@ const IMAGE = encodePngRgba(Buffer.from([255, 0, 0, 255]), 1, 1);
 
 afterEach(() => vi.unstubAllEnvs());
 
-type Provider = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+type Provider = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
 
-function configured(overrides: AurotroneConfig = {}) {
+function configured(overrides: MaxConfig = {}) {
   const provider: Provider = {
     baseUrl: "http://127.0.0.1:19432/v1",
     localService: { command: "/runtime/llama-server" },
@@ -49,12 +49,12 @@ function configured(overrides: AurotroneConfig = {}) {
       maxTokens: 4096,
     })),
   };
-  const cfg: AurotroneConfig = { ...overrides, models: { providers: { "llama-cpp": provider } } };
+  const cfg: MaxConfig = { ...overrides, models: { providers: { "llama-cpp": provider } } };
   return { cfg, provider };
 }
 
 function capture(
-  { realMedia = false, ...ctx }: AurotronePluginToolContext & { realMedia?: boolean } = {},
+  { realMedia = false, ...ctx }: MaxPluginToolContext & { realMedia?: boolean } = {},
   cfg = configured().cfg,
 ) {
   const loadWebMedia = vi.fn(async () => ({
@@ -276,8 +276,8 @@ it("reads inbound media and host-approved read-only paths under workspace-only p
   await fs.writeFile(approvedFile, IMAGE);
   const outside = path.join(root, "private.png");
   await fs.writeFile(outside, IMAGE);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_HOME", root);
   const fixture = capture({
     realMedia: true,
     workspaceDir: workspace,

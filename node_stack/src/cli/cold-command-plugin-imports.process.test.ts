@@ -34,7 +34,7 @@ it.each(Object.entries(commands))(
   "keeps an unrelated plugin runtime cold for %s",
   async (label, args) => {
     const needsMemoryOwner = label === "memory-status";
-    const root = directories.make(`aurotrone-cold-${label}-`);
+    const root = directories.make(`max-cold-${label}-`);
     const stateDir = path.join(root, "state");
     const workspaceDir = path.join(root, "workspace");
     const pluginDir = path.join(root, "cold-plugin");
@@ -51,12 +51,12 @@ it.each(Object.entries(commands))(
     if (needsMemoryOwner) {
       writeFixture(memoryOwnerDir, {
         "package.json": {
-          name: "@example/aurotrone-memory-owner",
+          name: "@example/max-memory-owner",
           version: "1.0.0",
           type: "commonjs",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         },
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id: "memory-owner",
           configSchema: { type: "object" },
           commandAliases: [{ name: "fixture-memory", kind: "runtime-slash", cliCommand: "memory" }],
@@ -75,9 +75,9 @@ module.exports = {
 `,
       });
     }
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     writeFixture(stateDir, {
-      "aurotrone.json": {
+      "max.json": {
         agents: { defaults: { workspace: workspaceDir } },
         plugins: {
           load: { paths: [pluginDir, ...(needsMemoryOwner ? [memoryOwnerDir] : [])] },
@@ -99,13 +99,13 @@ module.exports = {
           NODE_DISABLE_COMPILE_CACHE: "1",
           NODE_ENV: undefined,
           VITEST: undefined,
-          AUROTRONE_CONFIG_PATH: configPath,
+          MAX_CONFIG_PATH: configPath,
           MEMORY_OWNER_MARKER: path.join(root, "memory-owner-loaded"),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_DEV_SOURCE_ROOT: path.resolve("."),
-          AUROTRONE_HOME: path.join(root, "home"),
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DEV_SOURCE_ROOT: path.resolve("."),
+          MAX_HOME: path.join(root, "home"),
+          MAX_NO_RESPAWN: "1",
+          MAX_STATE_DIR: stateDir,
         },
         maxBuffer: 4 * 1024 * 1024,
         timeout: 60_000,
@@ -138,11 +138,11 @@ function writeCliDiscoveryFixture(root: string, kind: "modern" | "legacy") {
       name: pluginId,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
   );
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -167,7 +167,7 @@ function writeCliDiscoveryFixture(root: string, kind: "modern" | "legacy") {
       "",
     ].join("\n"),
   );
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const config = {
     logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "cli.log") },
     plugins: {
@@ -190,11 +190,11 @@ function writeCliDiscoveryFixture(root: string, kind: "modern" | "legacy") {
       PATH: process.env.PATH,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_DEV_SOURCE_ROOT: path.resolve("."),
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_HOME: home,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
+      MAX_DEV_SOURCE_ROOT: path.resolve("."),
+      MAX_NO_RESPAWN: "1",
       XDG_CONFIG_HOME: home,
       XDG_DATA_HOME: home,
       XDG_STATE_HOME: stateDir,
@@ -214,7 +214,7 @@ it.each([
 ] as const)(
   "resolves $label without broadening plugin discovery",
   async ({ kind, owned, legacyPeer }) => {
-    const root = directories.make("aurotrone-cli-discovery-");
+    const root = directories.make("max-cli-discovery-");
     const fixture = writeCliDiscoveryFixture(root, kind);
     const legacy = legacyPeer
       ? writeCliDiscoveryFixture(path.join(root, "legacy-peer"), "legacy")

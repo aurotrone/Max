@@ -96,7 +96,7 @@ export async function writeBundledBrowser(packageRoot: string) {
       'import { readFileSync } from "node:fs"; export const notice = readFileSync(new URL("./third_party/THIRD_PARTY_NOTICES", import.meta.url), "utf8");',
     "build/src/bin/browser.js": 'import { notice } from "../index.js"; console.log(notice);',
     "build/src/third_party/THIRD_PARTY_NOTICES": "bundled-notice",
-    "build/src/AUROTRONE_PATCH_NOTICE.md": "patched-runtime",
+    "build/src/MAX_PATCH_NOTICE.md": "patched-runtime",
     "skills/browser/SKILL.md": "browser-skill",
     LICENSE: "fixture-license",
   });
@@ -126,14 +126,14 @@ export function useNodeBootstrapArtifactFixtures() {
       version,
       type: "module",
       dependencies: { "native-runtime": "1.2.3" },
-      aurotrone: { extensions: ["./index.ts"] },
+      max: { extensions: ["./index.ts"] },
     };
     const sourcePackage = {
-      name: "aurotrone",
+      name: "max",
       version,
       type: "module",
       files: [
-        "aurotrone.mjs",
+        "max.mjs",
         "node-version.mjs",
         "node-sqlite.mjs",
         "node-runtime-update.mjs",
@@ -163,7 +163,7 @@ export function useNodeBootstrapArtifactFixtures() {
     };
     await write(packageRoot, "package.json", sourcePackage);
     await fs.writeFile(
-      path.join(packageRoot, "aurotrone.mjs"),
+      path.join(packageRoot, "max.mjs"),
       'import "./cli-invocation.mjs"; import "./dist/entry.js";',
       { mode: 0o755 },
     );
@@ -181,7 +181,7 @@ export function useNodeBootstrapArtifactFixtures() {
       "node-compile-cache.mjs": "export {};",
       "scripts/preinstall.mjs": "export {};\n",
       "scripts/postinstall.mjs":
-        'import { rmSync } from "node:fs"; rmSync(new URL("../.aurotrone-lifecycle-pending", import.meta.url));',
+        'import { rmSync } from "node:fs"; rmSync(new URL("../.max-lifecycle-pending", import.meta.url));',
       "dist/entry.js":
         'import { answer } from "./extensions/remote-runtime/index.js"; import { name } from "../node_modules/@fixture/ai/dist/index.js"; console.log(`${name}:${answer}`);',
       "dist/control-ui/index.html": "<title>Gateway dashboard</title>",
@@ -195,7 +195,7 @@ export function useNodeBootstrapArtifactFixtures() {
       "dist/worker-artifacts/fixture.tgz": "separate-worker-archive",
       "dist/build-info.json": { version, buildId },
       "dist/extensions/remote-runtime/package.json": pluginPackage,
-      "dist/extensions/remote-runtime/aurotrone.plugin.json": { id: "remote-runtime" },
+      "dist/extensions/remote-runtime/max.plugin.json": { id: "remote-runtime" },
       "dist/extensions/remote-runtime/index.js": 'export { answer } from "../../shared.js";',
       "dist/extensions/remote-runtime/node_modules/native-runtime/vendor/host-native":
         "do-not-transfer-native",
@@ -245,9 +245,9 @@ export function useNodeBootstrapArtifactFixtures() {
       await writeFiles(pluginRoot, {
         "package.json": {
           ...pluginPackage,
-          aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
+          max: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
         },
-        "aurotrone.plugin.json": { id: "remote-runtime" },
+        "max.plugin.json": { id: "remote-runtime" },
         "dist/index.js": 'export const answer = "cloud-ready";',
         ".env": "FAKE_PRIVATE_VALUE=do-not-transfer",
         "node_modules/native-runtime/vendor/host-native": "do-not-transfer-native",

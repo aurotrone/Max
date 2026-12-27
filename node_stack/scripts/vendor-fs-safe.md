@@ -12,11 +12,11 @@ its installation; never modify a borrowed/shared `node_modules` directory.
 Identify the root pin and any separate transitive versions:
 
 ```sh
-node -p "require('./package.json').dependencies['@aurotrone/fs-safe']"
-pnpm -r why @aurotrone/fs-safe
+node -p "require('./package.json').dependencies['@max/fs-safe']"
+pnpm -r why @max/fs-safe
 ```
 
-Obtain a reviewed [upstream checkout](https://github.com/aurotrone/fs-safe) or known-good local package for each affected
+Obtain a reviewed [upstream checkout](https://github.com/max/fs-safe) or known-good local package for each affected
 version. Follow that revision's build instructions, then copy its built package
 directories into `vendor/fs-safe/<version>/`. Preserve `package.json`, exports,
 JavaScript/WASM assets, licenses, and matching native packages. Inspect the
@@ -33,8 +33,8 @@ versions distinct, including copies used by other dependencies.
 
 ```yaml
 overrides:
-  "@aurotrone/fs-safe@<version>": file:vendor/fs-safe/<version>/core
-  "@aurotrone/fs-safe-<target>@<version>": file:vendor/fs-safe/<version>/<target>
+  "@max/fs-safe@<version>": file:vendor/fs-safe/<version>/core
+  "@max/fs-safe-<target>@<version>": file:vendor/fs-safe/<version>/<target>
 ```
 
 Repeat for each affected version and its matching native packages. Leave the
@@ -50,7 +50,7 @@ node scripts/run-vitest.mjs src/infra/fs-safe.test.ts src/infra/fs-safe-remove.t
 Reproduce the original problem and test its caller too. If a local package needs
 build-script approval, inspect its scripts and use an exact artifact rule rather
 than disabling strict approval globally. Other dependencies still need their
-registry or cache; this is not an offline Aurotrone installer.
+registry or cache; this is not an offline Max installer.
 
 This recipe applies only to the source checkout. Workspace overrides do not
 carry into published packages, and the existing package-staging workflow does

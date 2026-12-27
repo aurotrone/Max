@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID, X509Certificate } from "node:crypto";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { assert, expect, vi } from "vitest";
-import type { IrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
+import type { IrohEndpointKey } from "../../packages/max-id-protocol/src/index.js";
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -15,22 +15,22 @@ import {
   createRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity, type DeviceIdentity } from "../infra/device-identity.js";
 import type { GatewayIngressPrincipalBindingV1 } from "../plugins/gateway-ingress.types.js";
 import type { Deferred } from "../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import type { GatewayClient, GatewayClientOptions } from "./client.js";
 import { closeProvider } from "./gateway-provider-fixture.test-support.js";
-import type { LinkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import type { LinkedAuro } from "./max-id/max-id.test-support.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdTunnelPrincipalResolver,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdTunnelPrincipalResolver,
+} from "./max-id/tunnel-principal.js";
 import {
   ADMIN,
   ADMIN_USER,
@@ -54,7 +54,7 @@ export class AdmissionCase {
     agentId: "main",
     sessionKey: this.sessionKey,
     sessionId: randomUUID(),
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
   };
   readonly firstReached = createDeferred();
   readonly releaseFirst = createDeferred();
@@ -90,7 +90,7 @@ export class AdmissionCase {
     readonly row: Row,
     readonly scenario: Scenario,
     readonly signal: AbortSignal,
-    state: AurotroneTestState,
+    state: MaxTestState,
   ) {
     this.identity = loadOrCreateDeviceIdentity({
       path: state.path(this.id, "client", "credentials.sqlite"),
@@ -119,12 +119,12 @@ export class AdmissionFixture {
   readonly restores: Array<() => void> = [];
   readonly providerErrors: unknown[] = [];
   readonly preparingFollowup = new AsyncLocalStorage<FollowupRun>();
-  config: AurotroneConfig;
+  config: MaxConfig;
 
   constructor(
-    readonly state: AurotroneTestState,
+    readonly state: MaxTestState,
     readonly provider: Server,
-    readonly baseline: AurotroneConfig,
+    readonly baseline: MaxConfig,
   ) {
     this.config = structuredClone(baseline);
   }
@@ -145,7 +145,7 @@ export class AdmissionFixture {
       });
     this.claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
     try {
-      process.env.AUROTRONE_CONFIG_PATH = this.state.configPath;
+      process.env.MAX_CONFIG_PATH = this.state.configPath;
       const port = this.claim.port;
       this.server = await startClaimedGateway(this.claim, () =>
         startGatewayServer(port, { bind: "loopback", controlUiEnabled: false }),
@@ -221,7 +221,7 @@ export class AdmissionFixture {
       signal,
     );
   }
-  async publish(next: AurotroneConfig, signal?: AbortSignal) {
+  async publish(next: MaxConfig, signal?: AbortSignal) {
     const application = createRuntimeConfigWriteApplication();
     await writeConfigFile(
       next,
@@ -232,11 +232,11 @@ export class AdmissionFixture {
     );
     this.config = next;
     const c = this.current;
-    if (c?.auro && next.gateway?.aurotroneId?.enabled !== false) {
+    if (c?.auro && next.gateway?.maxId?.enabled !== false) {
       const authority = c.auro.authority;
-      setAurotroneIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
-      setAurotroneIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
-      setAurotroneIdMemberAccountLookup((id) => id === c.id);
+      setMaxIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
+      setMaxIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
+      setMaxIdMemberAccountLookup((id) => id === c.id);
     }
   }
   async setSessionOwner(profileId: string) {

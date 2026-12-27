@@ -1,5 +1,5 @@
-import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import type { MessageReceipt } from "max/plugin-sdk/channel-outbound";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
 import type { CoreConfig } from "../../types.js";
 import { MATRIX_ANNOTATION_RELATION_TYPE, MATRIX_REACTION_EVENT_TYPE } from "../reaction-common.js";
 import type {
@@ -33,7 +33,7 @@ export const EventType = {
   RoomMessage: "m.room.message",
 } as const;
 
-export const MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY = "com.aurotrone.finalized_preview" as const;
+export const MATRIX_MAX_FINALIZED_PREVIEW_KEY = "com.max.finalized_preview" as const;
 
 export type MatrixDirectAccountData = Record<string, string[]>;
 

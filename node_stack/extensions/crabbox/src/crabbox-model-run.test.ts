@@ -3,20 +3,20 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { Command } from "commander";
-import type { CommandOptions } from "aurotrone/plugin-sdk/process-runtime";
-import type { ConfiguredModelEgress } from "aurotrone/plugin-sdk/secret-egress-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { CommandOptions } from "max/plugin-sdk/process-runtime";
+import type { ConfiguredModelEgress } from "max/plugin-sdk/secret-egress-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { CRABBOX_MIN_VERSION, resolveManagedCrabboxBinaryPath } from "./crabbox-managed-binary.js";
 
 const mocks = vi.hoisted(() => ({ run: vi.fn(), version: vi.fn(), withEgress: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandWithTimeout: (argv: string[], params: CommandOptions) =>
     (argv[1] === "--version" ? mocks.version : mocks.run)(argv, params),
 }));
-vi.mock("aurotrone/plugin-sdk/secret-egress-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-egress-runtime", () => ({
   withConfiguredModelEgress: mocks.withEgress,
 }));
 const { registerCrabboxModelRunCommand } = await import("./crabbox-model-run-cli.js");
@@ -32,7 +32,7 @@ const egress: ConfiguredModelEgress = {
   baseUrl: "https://api.example.com/v1/",
   model: "example-model",
   allowedHosts: ["api.example.com"],
-  hostEnv: { HTTPS_PROXY: "http://aurotrone:proxy-password-fixture@127.0.0.1:43210" },
+  hostEnv: { HTTPS_PROXY: "http://max:proxy-password-fixture@127.0.0.1:43210" },
   caBundle: "public-ca-fixture\n",
 };
 async function run(timeout = "60") {
@@ -65,7 +65,7 @@ it.each(["0x10", "1e3", "0b101", "0o17"])(
 );
 
 it("runs an upgraded native job with a host-only proxy grant and sentinel-only app environment", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("crabbox-model-managed-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("crabbox-model-managed-"));
   const binary = resolveManagedCrabboxBinaryPath();
   await fs.mkdir(path.dirname(binary), { recursive: true });
   await fs.writeFile(binary, CRABBOX_MIN_VERSION);

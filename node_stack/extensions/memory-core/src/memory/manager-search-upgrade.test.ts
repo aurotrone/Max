@@ -7,13 +7,13 @@ import {
   hashText,
   MEMORY_CHUNKING_VERSION,
   normalizeExtraMemoryPathEntries,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
-import { registerEmbeddingProvider } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { defaultRuntime } from "max/plugin-sdk/memory-core-host-runtime-cli";
+import { registerEmbeddingProvider } from "max/plugin-sdk/plugin-test-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, vi } from "vitest";
 import { runMemoryIndex } from "../cli-index-search.runtime.js";
 import { runMemoryStatus } from "../cli-status.runtime.js";
@@ -49,8 +49,8 @@ type VersionKey = keyof typeof versions;
 async function closeManager(manager: Awaited<ReturnType<typeof fixture.getFreshManager>>) {
   await manager.close();
   await closeAllMemorySearchManagers();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 }
 function withDatabase<T>(dbPath: string, run: (db: DatabaseSync) => T): T {
   const db = new DatabaseSync(dbPath);
@@ -309,7 +309,7 @@ it("keeps status inspection read-only during a version 6 upgrade", async () => {
   expect(manager.status().custom?.indexIdentity).toMatchObject({
     status: "mismatched",
     code: "chunking_version",
-    owner: "aurotrone",
+    owner: "max",
   });
   expect(withDatabase(dbPath, readMeta).chunkingVersion).toBe(6);
 });

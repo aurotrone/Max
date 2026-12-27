@@ -1,4 +1,4 @@
-import { sleepWithAbort } from "@aurotrone/retry";
+import { sleepWithAbort } from "@max/retry";
 import type {
   WorktreeRecord,
   WorktreesBranchesResult,

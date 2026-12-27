@@ -32,9 +32,9 @@ vi.mock("../infra/update-repair-agent.runtime.js", () => ({
   prepareUpdateRepairInference: mocks.selected,
   runUpdateRepairTurn: mocks.turn,
 }));
-vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: () => {
+vi.mock("../infra/tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: () => {
     if (!mocks.handoff) {
       throw new Error("Private handoff binding required");
     }
@@ -48,8 +48,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   stateDir = tempDirs.make("triage-maintenance-");
   mocks.handoff = createManagedHandoffTestBinding(stateDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   vi.stubEnv(
     "NODE_OPTIONS",
     [process.env.NODE_OPTIONS, mocks.handoff.nodeOption].filter(Boolean).join(" "),
@@ -86,6 +86,6 @@ it.each(["preserve", "verify-running"] as const)(
     expect(mocks.turn).not.toHaveBeenCalled();
     const output = runtime.log.mock.calls.flat().join("\n");
     expect(output).toContain("No repair agent was started.");
-    expect(output).toContain("aurotrone triage --run --update-result");
+    expect(output).toContain("max triage --run --update-result");
   },
 );

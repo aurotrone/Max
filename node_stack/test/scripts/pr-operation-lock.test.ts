@@ -75,7 +75,7 @@ const lockScript = join(repoRoot, "scripts/pr-lib/operation-lock.sh");
 const processGroupRunner = join(repoRoot, "scripts/pr-lib/process-group-runner.mjs");
 const managedChildUrl = pathToFileURL(join(repoRoot, "scripts/lib/managed-child-process.mts")).href;
 const worktreeScript = join(repoRoot, "scripts/pr-lib/worktree.sh");
-const lockRef = "refs/aurotrone/pr-operation-locks/42";
+const lockRef = "refs/max/pr-operation-locks/42";
 const detachedChildren = new WeakSet<ChildProcess>();
 const goneProcessGroups = new Set<number>();
 let templateRepo = "";
@@ -186,12 +186,12 @@ function createPrFixtureEnv(homeDir: string, path: string): NodeJS.ProcessEnv {
 }
 
 function createTemplateRepo() {
-  const dir = mkdtempSync(join(tmpdir(), "aurotrone-pr-operation-lock-template-"));
+  const dir = mkdtempSync(join(tmpdir(), "max-pr-operation-lock-template-"));
   const options = { cwd: dir, env: createPrFixtureEnv(dir, process.env.PATH ?? "") };
   execFileSync("git", ["init", "-q", "-b", "main"], options);
   writeFileSync(join(dir, ".git/info/exclude"), ".local/\n");
-  execFileSync("git", ["config", "user.name", "Aurotrone Test"], options);
-  execFileSync("git", ["config", "user.email", "test@aurotrone.invalid"], options);
+  execFileSync("git", ["config", "user.name", "Max Test"], options);
+  execFileSync("git", ["config", "user.email", "test@max.invalid"], options);
   for (const [key, value] of [
     ["core.hooksPath", "/dev/null"],
     ["commit.gpgSign", "false"],
@@ -216,7 +216,7 @@ afterAll(async () => {
   rmSync(templateRepo, { force: true, recursive: true });
 });
 
-function createRepo(nestedName?: string, tempRoot = tempDirs.make("aurotrone-pr-operation-lock-")) {
+function createRepo(nestedName?: string, tempRoot = tempDirs.make("max-pr-operation-lock-")) {
   const dir = nestedName ? join(tempRoot, nestedName) : tempRoot;
   if (nestedName) {
     mkdirSync(dir);
@@ -316,8 +316,8 @@ function writeEscapedPipeHolderLauncher(repoDir: string, pidFile: string) {
     "    reading = true;",
     "    const dependency = await import(pathToFileURL(process.env.PR_TEST_DEPENDENCY_PATH).href);",
     "    if (process.env.PR_TEST_GIT_PROOF) {",
-    '      const result = spawnSync(process.env.AUROTRONE_PR_GIT, ["--version"], { encoding: "utf8" });',
-    "      fs.writeFileSync(process.env.PR_TEST_GIT_PROOF, JSON.stringify({ status: result.status, error: result.error?.code, stdout: result.stdout, snapshot: process.env.AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT }));",
+    '      const result = spawnSync(process.env.MAX_PR_GIT, ["--version"], { encoding: "utf8" });',
+    "      fs.writeFileSync(process.env.PR_TEST_GIT_PROOF, JSON.stringify({ status: result.status, error: result.error?.code, stdout: result.stdout, snapshot: process.env.MAX_PR_GITHUB_SNAPSHOT_ROOT }));",
     "    }",
     "    fs.writeFileSync(proof, dependency.value);",
     '    sendReceipt(proof, "ready");',
@@ -341,7 +341,7 @@ function writeEscapedPipeHolderLauncher(repoDir: string, pidFile: string) {
 
 function fixtureGit(env: NodeJS.ProcessEnv = process.env) {
   const selected = execFileSync("which", ["git"], { encoding: "utf8", env }).trim();
-  return bindGitInvocation(tempDirs.make("aurotrone-pr-git-"), selected, env).executable;
+  return bindGitInvocation(tempDirs.make("max-pr-git-"), selected, env).executable;
 }
 
 function installPrCliFixture(repoDir: string, env: NodeJS.ProcessEnv = process.env) {
@@ -409,9 +409,9 @@ async function runSupervisedFixture(
   fixture: string,
   options: SupervisedFixtureOptions,
 ) {
-  const entryDir = tempDirs.make("aurotrone-pr-supervised-entry-");
+  const entryDir = tempDirs.make("max-pr-supervised-entry-");
   const anchorDir = options.materializedAnchor
-    ? realpathSync(tempDirs.make("aurotrone-pr-anchor-v3."))
+    ? realpathSync(tempDirs.make("max-pr-anchor-v3."))
     : undefined;
   if (anchorDir) {
     copyPrRoutingWrapperSources(anchorDir);
@@ -441,7 +441,7 @@ async function runSupervisedFixture(
     ...(options.accelerateTimeouts
       ? [
           "--require",
-          createProcessGroupTimingPreload(tempDirs.make("aurotrone-pr-operation-lock-timing-")),
+          createProcessGroupTimingPreload(tempDirs.make("max-pr-operation-lock-timing-")),
         ]
       : []),
     anchorDir ? join(anchorDir, "scripts/pr-lib/process-group-runner.mjs") : processGroupRunner,
@@ -454,7 +454,7 @@ async function runSupervisedFixture(
       anchorDir
         ? [
             "-c",
-            'exec 9< "$1"; export AUROTRONE_PR_ANCHOR_CREATOR_PID=$$ AUROTRONE_PR_ANCHOR_FD=9; shift; if [ -n "$PR_TEST_CACHE_BOOTSTRAP" ]; then "$1" "$PR_TEST_CACHE_BOOTSTRAP"; fi; exec "$@"',
+            'exec 9< "$1"; export MAX_PR_ANCHOR_CREATOR_PID=$$ MAX_PR_ANCHOR_FD=9; shift; if [ -n "$PR_TEST_CACHE_BOOTSTRAP" ]; then "$1" "$PR_TEST_CACHE_BOOTSTRAP"; fi; exec "$@"',
             "anchor-fixture",
             anchorDir,
             process.execPath,
@@ -800,9 +800,9 @@ describe("scripts/pr process-group platform guard", () => {
         cwd: repoDir,
         env: {
           ...createIndependentPrFixtureEnv(),
-          AUROTRONE_PR_DEDICATED_PROCESS_GROUP: "1",
-          AUROTRONE_PR_LOCK_NOTIFY_FD: "3",
-          AUROTRONE_PR_LOCK_SUPERVISOR_PID: String(process.pid),
+          MAX_PR_DEDICATED_PROCESS_GROUP: "1",
+          MAX_PR_LOCK_NOTIFY_FD: "3",
+          MAX_PR_LOCK_SUPERVISOR_PID: String(process.pid),
         },
         stdio: "ignore",
       });
@@ -918,22 +918,22 @@ describePosix("scripts/pr per-PR operation lock", () => {
     const result = runLockShell(
       repoDir,
       [
-        'test -z "${AUROTRONE_PR_GIT-}"',
+        'test -z "${MAX_PR_GIT-}"',
         'test -z "${GIT_EXEC-}"',
-        'test -z "${AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT-}"',
-        'test -z "${AUROTRONE_PR_LOCK_NOTIFY_FD-}"',
-        'test -z "${AUROTRONE_PR_LOCK_SUPERVISOR_PID-}"',
+        'test -z "${MAX_PR_GITHUB_SNAPSHOT_ROOT-}"',
+        'test -z "${MAX_PR_LOCK_NOTIFY_FD-}"',
+        'test -z "${MAX_PR_LOCK_SUPERVISOR_PID-}"',
         "acquire_pr_operation_lock 42",
         'git rev-parse --verify "' + lockRef + '"',
         "release_pr_operation_lock",
       ],
       {
         ...process.env,
-        AUROTRONE_PR_GIT: "/bin/false",
+        MAX_PR_GIT: "/bin/false",
         GIT_EXEC: "/bin/false",
-        AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT: tempDirs.make("unrelated-lock-snapshot-"),
-        AUROTRONE_PR_LOCK_NOTIFY_FD: "3",
-        AUROTRONE_PR_LOCK_SUPERVISOR_PID: "1",
+        MAX_PR_GITHUB_SNAPSHOT_ROOT: tempDirs.make("unrelated-lock-snapshot-"),
+        MAX_PR_LOCK_NOTIFY_FD: "3",
+        MAX_PR_LOCK_SUPERVISOR_PID: "1",
       },
     );
     expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -956,7 +956,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
     execFileSync("git", ["commit", "-qam", "target fixture"], { cwd: repoDir });
     const target = refOid(repoDir, "HEAD");
     execFileSync("git", ["checkout", "--detach", head], { cwd: repoDir });
-    const binDir = tempDirs.make("aurotrone-pr-query-failure-");
+    const binDir = tempDirs.make("max-pr-query-failure-");
     const realGit = fixtureGit();
     const proxy = writeFixtureFile(binDir, "git", [
       "#!/usr/bin/env bash",
@@ -977,7 +977,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
   it.each(["review-init", "review-claim"])(
     "releases %s after authentication fails without changing prior artifacts",
     (command) => {
-      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-auth-failure-"));
+      const f = createMainRefreshFixture(tempDirs.make("max-pr-auth-failure-"));
       const artifacts = () =>
         readdirSync(f.local)
           .toSorted()
@@ -995,7 +995,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
       expect(f.git(f.canonical, "diff", "--exit-code")).toBe("");
       expect(f.git(f.worktree, "diff", "--exit-code")).toBe("");
       expect(artifacts()).toEqual(priorArtifacts);
-      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
       expect(result.stderr).not.toContain("Retaining the operation lock");
     },
   );
@@ -1096,7 +1096,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
       const inheritedAnchor = createRepo();
       const env = createIndependentPrFixtureEnv();
       if (pathDependent) {
-        const policyDir = tempDirs.make("aurotrone-pr-policy-discovery-");
+        const policyDir = tempDirs.make("max-pr-policy-discovery-");
         symlinkSync(fixtureGit(env), join(policyDir, "fixture-git-backend"));
         const policy = writeFixtureFile(policyDir, "git", [
           "#!/bin/sh",
@@ -1119,8 +1119,8 @@ describePosix("scripts/pr per-PR operation lock", () => {
           env: {
             ...createIndependentPrFixtureEnv({
               ...env,
-              AUROTRONE_PR_ANCHOR_REPO_ROOT: inheritedAnchor,
-              AUROTRONE_PR_TOOLING_ROOT: inheritedAnchor,
+              MAX_PR_ANCHOR_REPO_ROOT: inheritedAnchor,
+              MAX_PR_TOOLING_ROOT: inheritedAnchor,
             }),
             PATH: binDir,
           },
@@ -1150,7 +1150,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
       {
         cwd: repoDir,
         encoding: "utf8",
-        env: { ...createIndependentPrFixtureEnv(), PATH: binDir, AUROTRONE_PR_GIT: selected },
+        env: { ...createIndependentPrFixtureEnv(), PATH: binDir, MAX_PR_GIT: selected },
       },
     );
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
@@ -1183,7 +1183,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
         env: {
           ...createIndependentPrFixtureEnv(),
           PATH: binDir + delimiter + (process.env.PATH ?? ""),
-          AUROTRONE_PR_GIT: selected,
+          MAX_PR_GIT: selected,
         },
       });
       expect(result.status, result.stdout + result.stderr).toBe(1);
@@ -1203,7 +1203,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
     commitPrCliFixture(repoDir, wrapperSources);
     const env: NodeJS.ProcessEnv = {
       ...createIndependentPrFixtureEnv(),
-      AUROTRONE_PR_DEDICATED_PROCESS_GROUP: "1",
+      MAX_PR_DEDICATED_PROCESS_GROUP: "1",
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
     };
     const result = spawnSync(cli, ["review-init", "42"], {
@@ -1245,7 +1245,7 @@ describePosix("scripts/pr per-PR operation lock", () => {
         writeFileSync(
           mktempStub,
           `#!/bin/sh
-case "$*" in *'/aurotrone-pr.XXXXXX') echo 'mktemp: No space left on device' >&2; exit 1 ;; esac
+case "$*" in *'/max-pr.XXXXXX') echo 'mktemp: No space left on device' >&2; exit 1 ;; esac
 exec ${shellQuote(mktemp)} "$@"
 `,
         );
@@ -1358,7 +1358,7 @@ exec ${shellQuote(mktemp)} "$@"
     commitPrCliFixture(repoDir, wrapperSources);
     const git = (...args: string[]) => gitOutput(repoDir, args).trim();
     const canonicalHead = git("rev-parse", "HEAD");
-    const origin = tempDirs.make("aurotrone-pr-partial-cleanup-origin-");
+    const origin = tempDirs.make("max-pr-partial-cleanup-origin-");
     git("init", "--bare", "-q", origin);
     git("remote", "set-url", "origin", origin);
     git("push", "-q", "origin", "HEAD:refs/heads/main");
@@ -1393,10 +1393,10 @@ exec ${shellQuote(mktemp)} "$@"
       env: {
         ...createIndependentPrFixtureEnv(),
         HOME: repoDir,
-        AUROTRONE_GH_BIN: gh,
+        MAX_GH_BIN: gh,
         GH_REPO: "fixture/repo",
         PATH: binDir + delimiter + (process.env.PATH ?? ""),
-        TMPDIR: tempDirs.make("aurotrone-pr-partial-cleanup-tmp-"),
+        TMPDIR: tempDirs.make("max-pr-partial-cleanup-tmp-"),
       },
     });
     const output = result.stdout + "\n" + result.stderr;
@@ -1429,12 +1429,12 @@ exec ${shellQuote(mktemp)} "$@"
       const lifecycle = join(repoDir, "lifecycle.log");
       const ownerFile = join(repoDir, "owner-oid");
       const releaseCwd = join(repoDir, "release-cwd");
-      const refLock = join(repoDir, ".git/refs/aurotrone/pr-operation-locks/42.lock");
+      const refLock = join(repoDir, ".git/refs/max/pr-operation-locks/42.lock");
       git("config", "core.filesRefLockTimeout", "0");
       git("add", "--", ...wrapperSources);
       git("commit", "-qm", "test: native cleanup fixture");
       const preparedHead = git("rev-parse", "HEAD");
-      const origin = tempDirs.make("aurotrone-pr-cleanup-origin-");
+      const origin = tempDirs.make("max-pr-cleanup-origin-");
       git("init", "--bare", "-q", origin);
       git("remote", "add", "origin", origin);
       git("push", "-q", "origin", preparedHead + ":refs/heads/main");
@@ -1475,18 +1475,18 @@ exec ${shellQuote(mktemp)} "$@"
         "set -euo pipefail",
         'case "$*" in',
         '  "worktree remove "*)',
-        '    if [ ! -e "$AUROTRONE_TEST_OWNER" ]; then "$AUROTRONE_TEST_REAL_GIT" rev-parse refs/aurotrone/pr-operation-locks/42 > "$AUROTRONE_TEST_OWNER"; fi',
-        '    "$AUROTRONE_TEST_REAL_GIT" "$@"',
-        '    printf "removed\\n" >> "$AUROTRONE_TEST_LIFECYCLE"',
-        '    if [ "$AUROTRONE_TEST_FAILURE" = true ]; then : > "$AUROTRONE_TEST_REF_LOCK"; fi',
+        '    if [ ! -e "$MAX_TEST_OWNER" ]; then "$MAX_TEST_REAL_GIT" rev-parse refs/max/pr-operation-locks/42 > "$MAX_TEST_OWNER"; fi',
+        '    "$MAX_TEST_REAL_GIT" "$@"',
+        '    printf "removed\\n" >> "$MAX_TEST_LIFECYCLE"',
+        '    if [ "$MAX_TEST_FAILURE" = true ]; then : > "$MAX_TEST_REF_LOCK"; fi',
         "    exit 0 ;;",
-        '  *"update-ref --no-deref -d refs/aurotrone/pr-operation-locks/42 "*)',
-        '    pwd -P > "$AUROTRONE_TEST_RELEASE_CWD"',
-        '    "$AUROTRONE_TEST_REAL_GIT" "$@"',
-        '    printf "released\\n" >> "$AUROTRONE_TEST_LIFECYCLE"',
+        '  *"update-ref --no-deref -d refs/max/pr-operation-locks/42 "*)',
+        '    pwd -P > "$MAX_TEST_RELEASE_CWD"',
+        '    "$MAX_TEST_REAL_GIT" "$@"',
+        '    printf "released\\n" >> "$MAX_TEST_LIFECYCLE"',
         "    exit 0 ;;",
         "esac",
-        'exec "$AUROTRONE_TEST_REAL_GIT" "$@"',
+        'exec "$MAX_TEST_REAL_GIT" "$@"',
       ]);
       chmodSync(gitShim, 0o755);
       const linked = join(repoDir, ".worktrees/pr-42");
@@ -1498,16 +1498,16 @@ exec ${shellQuote(mktemp)} "$@"
           ...createIndependentPrFixtureEnv(),
           HOME: repoDir,
           canonical_repo_root: join(repoDir, "untrusted-root"),
-          AUROTRONE_GH_BIN: gh,
+          MAX_GH_BIN: gh,
           GH_REPO: "fixture/repo",
-          AUROTRONE_TEST_FAILURE: String(failure),
-          AUROTRONE_TEST_LIFECYCLE: lifecycle,
-          AUROTRONE_TEST_OWNER: ownerFile,
-          AUROTRONE_TEST_REAL_GIT: realGit,
-          AUROTRONE_TEST_REF_LOCK: refLock,
-          AUROTRONE_TEST_RELEASE_CWD: releaseCwd,
+          MAX_TEST_FAILURE: String(failure),
+          MAX_TEST_LIFECYCLE: lifecycle,
+          MAX_TEST_OWNER: ownerFile,
+          MAX_TEST_REAL_GIT: realGit,
+          MAX_TEST_REF_LOCK: refLock,
+          MAX_TEST_RELEASE_CWD: releaseCwd,
           PATH: binDir + delimiter + (process.env.PATH ?? ""),
-          TMPDIR: tempDirs.make("aurotrone-pr-cleanup-tmp-"),
+          TMPDIR: tempDirs.make("max-pr-cleanup-tmp-"),
         },
       });
       const output = result.stdout + "\n" + result.stderr;
@@ -1527,7 +1527,7 @@ exec ${shellQuote(mktemp)} "$@"
         "removed\nremoved\n" + (failure ? "" : "released\n"),
       );
       expect(readFileSync(releaseCwd, "utf8").trim()).toBe(repoDir);
-      expect(refExists(repoDir, "refs/aurotrone/pr-operation-locks/43")).toBe(false);
+      expect(refExists(repoDir, "refs/max/pr-operation-locks/43")).toBe(false);
       expect(refExists(repoDir)).toBe(failure);
       if (failure) {
         const ownerOid = readFileSync(ownerFile, "utf8").trim();
@@ -1544,7 +1544,7 @@ exec ${shellQuote(mktemp)} "$@"
   it("reports exact recovery when lock notification fails", () => {
     const repoDir = createRepo();
     const result = runLockShell(repoDir, [
-      "AUROTRONE_PR_LOCK_NOTIFY_FD=9",
+      "MAX_PR_LOCK_NOTIFY_FD=9",
       "set +e",
       "acquire_pr_operation_lock 42",
       "lock_status=$?",
@@ -1561,7 +1561,7 @@ exec ${shellQuote(mktemp)} "$@"
   });
   it("rejects a notification for a lock owned by another process group", async ({ signal }) => {
     const repoDir = createRepo();
-    const foreignRef = "refs/aurotrone/pr-operation-locks/43";
+    const foreignRef = "refs/max/pr-operation-locks/43";
     const foreignHeld = join(repoDir, "foreign-held");
     const foreignHolder = spawnHolder(repoDir, foreignHeld, 43);
     try {
@@ -1573,7 +1573,7 @@ exec ${shellQuote(mktemp)} "$@"
         "forged-notification.sh",
         [
           "acquire_pr_operation_lock 42",
-          `printf '%s\\t%s\\n' '${foreignRef}' '${foreignOid}' >&"$AUROTRONE_PR_LOCK_NOTIFY_FD"`,
+          `printf '%s\\t%s\\n' '${foreignRef}' '${foreignOid}' >&"$MAX_PR_LOCK_NOTIFY_FD"`,
         ],
         { signal },
       );
@@ -1606,7 +1606,7 @@ exec ${shellQuote(mktemp)} "$@"
     const result = await runSupervisedOperation(
       repoDir,
       fixture,
-      ["acquire_pr_operation_lock 42", `${command} >&"$AUROTRONE_PR_LOCK_NOTIFY_FD"`],
+      ["acquire_pr_operation_lock 42", `${command} >&"$MAX_PR_LOCK_NOTIFY_FD"`],
       { signal },
     );
     const ownerOid = refOid(repoDir);
@@ -1623,7 +1623,7 @@ exec ${shellQuote(mktemp)} "$@"
     const repoDir = createRepo();
     mkdirSync(join(repoDir, ".local"));
     const producerExited = join(repoDir, ".local", "worktree-producer-exited");
-    const binDir = tempDirs.make("aurotrone-pr-joined-query-");
+    const binDir = tempDirs.make("max-pr-joined-query-");
     const queryExited = join(binDir, "query-exited");
     const validatorStarted = join(binDir, "validator-started");
     const validatorExited = join(binDir, "validator-exited");
@@ -1699,7 +1699,7 @@ exec ${shellQuote(mktemp)} "$@"
   }) => {
     const repoDir = createRepo();
     const home = realpathSync(tempDirs.make("pr-escaped-cache-home-"));
-    const cache = join(home, ".cache/aurotrone/pr-dependencies/v3");
+    const cache = join(home, ".cache/max/pr-dependencies/v3");
     const dependencyEntry = createSettledPrCacheEntry(cache, "0".repeat(64));
     const dependency = join(dependencyEntry, "package.mjs");
     writeFileSync(dependency, 'export const value = "still available";\n');
@@ -1731,7 +1731,7 @@ exec ${shellQuote(mktemp)} "$@"
           PR_TEST_DEPENDENCY_PATH: dependency,
           PR_TEST_GIT_PROOF: gitProof,
           TMPDIR: home,
-          AUROTRONE_PR_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+          MAX_PR_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
         },
       },
     );
@@ -1791,7 +1791,7 @@ exec ${shellQuote(mktemp)} "$@"
       expect(result.status, result.stdout + result.stderr).toBe(status);
       expect(existsSync(result.anchorDir!)).toBe(false);
       expect(
-        readdirSync(temporaryRoot).filter((name) => name.startsWith("aurotrone-pr-lock-release-")),
+        readdirSync(temporaryRoot).filter((name) => name.startsWith("max-pr-lock-release-")),
       ).toEqual([]);
     },
   );
@@ -2182,7 +2182,7 @@ exec ${shellQuote(mktemp)} "$@"
         process.execPath,
         [
           "--require",
-          createProcessGroupTimingPreload(tempDirs.make("aurotrone-pr-operation-lock-timing-"), {
+          createProcessGroupTimingPreload(tempDirs.make("max-pr-operation-lock-timing-"), {
             accelerateClock: false,
           }),
           processGroupRunner,
@@ -2310,7 +2310,7 @@ exec ${shellQuote(mktemp)} "$@"
       await withinTest(holderReadiness.get(holder)!, signal);
       expect(existsSync(held)).toBe(true);
       const result = runLockShell(repoDir, [
-        "pr_gh() { if [ \"$1 $2\" = 'repo view' ]; then printf 'aurotrone/aurotrone\\n'; else printf 'MERGED\\n'; fi; }",
+        "pr_gh() { if [ \"$1 $2\" = 'repo view' ]; then printf 'max/Max\\n'; else printf 'MERGED\\n'; fi; }",
         "gc_pr_worktrees false",
       ]);
       expect(result.status).toBe(0);

@@ -2,9 +2,9 @@ import { sleep } from "../../../lib/sleep.mjs";
 import { readPositiveIntEnv } from "../env-limits.mjs";
 import { createConfigReloadLogScanner } from "./log-scanner.mjs";
 
-const logPath = process.env.AUROTRONE_CONFIG_RELOAD_LOG_PATH ?? "/tmp/config-reload-e2e.log";
-const deadlineMs = Date.now() + readPositiveIntEnv("AUROTRONE_CONFIG_RELOAD_LOG_TIMEOUT_MS", 30_000);
-const maxReadBytes = readPositiveIntEnv("AUROTRONE_CONFIG_RELOAD_LOG_MAX_READ_BYTES", 256 * 1024);
+const logPath = process.env.MAX_CONFIG_RELOAD_LOG_PATH ?? "/tmp/config-reload-e2e.log";
+const deadlineMs = Date.now() + readPositiveIntEnv("MAX_CONFIG_RELOAD_LOG_TIMEOUT_MS", 30_000);
+const maxReadBytes = readPositiveIntEnv("MAX_CONFIG_RELOAD_LOG_MAX_READ_BYTES", 256 * 1024);
 
 const scanner = createConfigReloadLogScanner(logPath, { maxReadBytes });
 let result = { reloadLines: [], restartLines: [], tailLines: [] };

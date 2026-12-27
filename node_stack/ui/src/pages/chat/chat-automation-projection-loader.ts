@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isAutomationsToolName } from "../../../../src/agents/tools/automations-tool-name.js";
 import { automationCreationCall } from "../../../../src/chat/automation-job-result.js";
 import { isToolCallContentType, resolveToolBlockArgs } from "../../../../src/chat/tool-content.js";
@@ -18,7 +18,7 @@ function scheduler(value: unknown) {
 
 export function hasNestedAutomationCreationCall(message: Record<string, unknown>): boolean {
   return (
-    message.customType === "aurotrone.nested-tool.v1" &&
+    message.customType === "max.nested-tool.v1" &&
     message.display !== false &&
     Array.isArray(message.content) &&
     message.content.some((value) => {
@@ -41,7 +41,7 @@ export function hasAutomationActivity(message: unknown): boolean {
   const cached = getMessageDerivations(m);
   return (cached.automationActivity ??=
     scheduler(m) ||
-    (m.customType === "aurotrone.nested-tool.v1" && scheduler(m.details)) ||
+    (m.customType === "max.nested-tool.v1" && scheduler(m.details)) ||
     (Array.isArray(m.content) &&
       m.content.some((block) => {
         const type = asOptionalRecord(block)?.type;

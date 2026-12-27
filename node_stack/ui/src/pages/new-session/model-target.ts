@@ -1,4 +1,4 @@
-import type { ChatAccountSelection } from "@aurotrone/gateway-protocol";
+import type { ChatAccountSelection } from "@max/gateway-protocol";
 import type {
   CyberAccessProgram,
   FastMode,
@@ -361,7 +361,7 @@ export function reconcileDraftModelSelection(params: {
       selectedTarget.entry.available === false ||
       selectedTarget.entry.manualSelectionAllowed === false)
   ) {
-    if (params.agentRuntime && params.agentRuntime !== "aurotrone") {
+    if (params.agentRuntime && params.agentRuntime !== "max") {
       return {
         model: requestedModel,
         agentRuntime: params.agentRuntime,
@@ -434,7 +434,7 @@ export function resolveDraftCloudRuntimeUnsupportedReason(
   if (runtime?.cloudPlacementSupported === false) {
     return t("newSession.cloudRuntimeUnsupported", { runtime: runtime.id });
   }
-  if (runtime?.id === "aurotrone" && profile?.inference === "worker") {
+  if (runtime?.id === "max" && profile?.inference === "worker") {
     return t("newSession.cloudProfileWorkerInferenceUnsupported");
   }
   return runtime &&

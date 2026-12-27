@@ -142,7 +142,7 @@ function validatePublicationOperation(source, operation) {
         !source.projection?.packages.some(
           (entry) =>
             entry.name === name &&
-            name.startsWith("@aurotrone/") &&
+            name.startsWith("@max/") &&
             entry.targets.some((target) => target === "npm" || target === "aurohub"),
         ),
     )
@@ -250,7 +250,7 @@ function validatePublicationEvidence(options, evidence) {
         selection.npmDistTag !== expectedCoreNpmPublication.npmDistTag ||
         !sourceAdmission.projection?.packages.some(
           (entry) =>
-            entry.name === "aurotrone" &&
+            entry.name === "max" &&
             entry.version === sourceAdmission.projection.version &&
             entry.targets.includes("npm"),
         )
@@ -509,7 +509,7 @@ export async function authenticateCandidateOwnedArtifact({
 function publisherOperationFromEnvironment() {
   const plugins = (process.env.RELEASE_PLUGINS ?? "").split(/[\s,]+/u).filter(Boolean);
   const subset = process.env.PLUGIN_PUBLISH_SCOPE === "selected";
-  const publishOpenauroNpm = process.env.PUBLISH_AUROTRONE_NPM === "true";
+  const publishOpenauroNpm = process.env.PUBLISH_MAX_NPM === "true";
   const { publicationSelection } = normalizePublicationIntent(
     "publish",
     JSON.stringify({
@@ -556,7 +556,7 @@ async function main() {
   }
   if (
     consumer === "docker-only" &&
-    (process.env.PUBLISH_DOCKER_ONLY !== "true" || process.env.PUBLISH_AUROTRONE_NPM !== "false")
+    (process.env.PUBLISH_DOCKER_ONLY !== "true" || process.env.PUBLISH_MAX_NPM !== "false")
   ) {
     throw new Error("Docker-only evidence consumption requires its actual recovery operands.");
   }

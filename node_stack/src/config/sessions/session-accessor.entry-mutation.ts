@@ -9,13 +9,13 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import type { AgentDatabaseRegistryChange } from "../../state/max-agent-db-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import { patchSessionEntryCore } from "./session-accessor.entry.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import { createSessionEntryWithTranscriptInScope } from "./session-accessor.sqlite-creation.js";
@@ -97,7 +97,7 @@ function captureSessionEntryDatabasePreparation(
     memory
       ? {
           ...scope,
-          env: { ...scope.env, AUROTRONE_STATE_DIR: resolvePath(memory.path, "../../../..") },
+          env: { ...scope.env, MAX_STATE_DIR: resolvePath(memory.path, "../../../..") },
         }
       : scope,
   );
@@ -138,7 +138,7 @@ function captureSessionEntryDatabasePreparation(
     }
   }
   const registrationObservers = new Set<(change: AgentDatabaseRegistryChange) => void>();
-  let execution: AurotroneAgentDatabaseExecution | undefined;
+  let execution: MaxAgentDatabaseExecution | undefined;
   const assertSourceCurrent = () => {
     memory?.assertCurrent();
     execution?.assertCurrent();
@@ -194,7 +194,7 @@ function captureSessionEntryDatabasePreparation(
       }
       if (
         !isMainThread ||
-        !supportsAurotroneAgentDatabaseExecution(options) ||
+        !supportsMaxAgentDatabaseExecution(options) ||
         hasPreparedNativeSessionDeletion()
       ) {
         return undefined;
@@ -219,13 +219,13 @@ function captureSessionEntryDatabasePreparation(
         identity: original.identity,
         key: JSON.stringify([
           options.agentId,
-          target.env.AUROTRONE_STATE_DIR,
+          target.env.MAX_STATE_DIR,
           original.identity.key,
           original.identity.birthtime,
         ]),
       };
     },
-    begin(retained: AurotroneAgentDatabaseExecution) {
+    begin(retained: MaxAgentDatabaseExecution) {
       execution = retained;
     },
   };
@@ -303,7 +303,7 @@ export function prepareSessionEntryMutationDatabases(
           };
           assertCurrent();
           const identity = target.identity;
-          const execution = captureAurotroneAgentDatabaseExecution(
+          const execution = captureMaxAgentDatabaseExecution(
             target.options,
             toAgentExecutionConstraints(identity),
           );

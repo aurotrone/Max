@@ -3,9 +3,9 @@ import type { SqliteWorkerOperationSettlement as Settlement } from "../infra/sql
 import { createDeferredCore } from "../shared/deferred.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync as closeDatabase,
-  openAurotroneStateDatabase,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync as closeDatabase,
+  openMaxStateDatabase,
+} from "./max-state-db.js";
 import { ensureProfileIdForEmail } from "./user-profile-email.js";
 import { onUserProfilesChanged, readUserProfileVersion } from "./user-profile-events.js";
 import { readUserProfileEmailBindings } from "./user-profile-identity.read.js";
@@ -35,12 +35,12 @@ const delivery = vi.hoisted(() => ({
       }
     | undefined,
 }));
-vi.mock("./aurotrone-state-worker-store.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./aurotrone-state-worker-store.js")>();
+vi.mock("./max-state-worker-store.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./max-state-worker-store.js")>();
   return {
     ...actual,
-    runAurotroneStateWorkerOperation: (
-      ...[context, operation, options]: Parameters<typeof actual.runAurotroneStateWorkerOperation>
+    runMaxStateWorkerOperation: (
+      ...[context, operation, options]: Parameters<typeof actual.runMaxStateWorkerOperation>
     ) => {
       const held = delivery.heldSettlement;
       delivery.heldSettlement = undefined;
@@ -48,7 +48,7 @@ vi.mock("./aurotrone-state-worker-store.js", async (importOriginal) => {
       if (held && !createAdmission) {
         throw new Error("Expected canonical profile write admission");
       }
-      return actual.runAurotroneStateWorkerOperation(
+      return actual.runMaxStateWorkerOperation(
         context,
         (scope) =>
           operation({
@@ -92,7 +92,7 @@ afterEach(() => {
 const notFound = "user profile not found";
 const resultLost = "synthetic profile result loss";
 function bindingId(profileId: string, email: string) {
-  const binding = readUserProfileEmailBindings(openAurotroneStateDatabase().db, profileId).find(
+  const binding = readUserProfileEmailBindings(openMaxStateDatabase().db, profileId).find(
     (entry) => entry.email === email,
   )?.bindingId;
   if (!binding) {
@@ -105,7 +105,7 @@ it.each(["lost during close", "after alias reassignment"] as const)(
   "publishes current email bindings when the creation reply arrives %s",
   async (reply) => {
     const email = "new@example.test";
-    const pathname = openAurotroneStateDatabase().path;
+    const pathname = openMaxStateDatabase().path;
     const existing = ensureProfileForEmail("existing@example.test");
     const retained = await prepareIdentity(existing.id);
     const release = (await prepareUserProfileCatalog()).release;
@@ -200,7 +200,7 @@ it.each(["native supersession", "accepted precursor"] as const)(
       second.release();
       await second.result;
 
-      const native = vi.spyOn(openAurotroneStateDatabase().db, "prepare");
+      const native = vi.spyOn(openMaxStateDatabase().db, "prepare");
       const current = order === "native supersession" ? targetReader : sourceReader;
       expect(current.readCurrentFacts([committed]).profile.emails).toContain(email);
       expect(() => sourceReader.readCurrentFacts([initialBindingId])).toThrow(notFound);
@@ -294,7 +294,7 @@ it.each(["delivered", "lost during close"] as const)(
     let closing: ReturnType<typeof closeDatabase> | undefined;
     try {
       const profile = ensureProfileForEmail("role-placement@example.test");
-      const pathname = openAurotroneStateDatabase().path;
+      const pathname = openMaxStateDatabase().path;
       await catalog.hydrate();
       const observed: Array<string | null | undefined> = [];
       stop = onUserProfilesChanged(() => {

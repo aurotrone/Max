@@ -1,5 +1,5 @@
-import { configureAiTransportHost, getDefaultAiTransportHost } from "@aurotrone/ai";
-import { configureProviderErrorRedactor } from "@aurotrone/ai/diagnostics";
+import { configureAiTransportHost, getDefaultAiTransportHost } from "@max/ai";
+import { configureProviderErrorRedactor } from "@max/ai/diagnostics";
 import { isLocalGenerationModel } from "../agents/model-provider-local.js";
 import { getModelProviderLocalService } from "../agents/provider-local-service.js";
 import { getModelProviderRequestTransport } from "../agents/provider-request-config.js";
@@ -38,7 +38,7 @@ function transportLog(subsystem: string): ReturnType<typeof createSubsystemLogge
 }
 
 export function configureAiTransportBaseHost(): { runtime: boolean; defaultProviders: boolean } {
-  return resolveGlobalSingleton(Symbol.for("aurotrone.ai.baseTransportHostInstalled"), () => {
+  return resolveGlobalSingleton(Symbol.for("max.ai.baseTransportHostInstalled"), () => {
     configureAiTransportHost({
       ...getDefaultAiTransportHost(),
       immutableData: { freezeJsonSnapshot, isDeeplyFrozenPlainData, isPlainData },

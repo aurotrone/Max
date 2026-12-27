@@ -1,6 +1,6 @@
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { CHARS_PER_TOKEN_ESTIMATE } from "@aurotrone/normalization-core/cjk-chars";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { expectDefined } from "@max/normalization-core";
+import { CHARS_PER_TOKEN_ESTIMATE } from "@max/normalization-core/cjk-chars";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
 import { resolveCurrentSessionPrimaryConversation } from "../config/sessions/conversation-registry.js";
@@ -25,7 +25,7 @@ import { withSessionTranscriptReadSource } from "../config/sessions/session-tran
 import type { TranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
 import type { SessionTranscriptTargetBinding } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import {
   readSqliteDatabaseScopedWriteTokenForPath,
@@ -104,7 +104,7 @@ type SessionForkModel = {
 };
 
 type SessionForkRunParams = SessionForkTurnInput & {
-  config: AurotroneConfig;
+  config: MaxConfig;
   /** Runs for this owner may proceed concurrently within the background budget. */
   concurrentOwner?: true;
   source: TranscriptEntryAnchor;
@@ -165,7 +165,7 @@ export async function readSessionForkTurn(
 }
 
 export function resolveSessionForkModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   entry: SessionEntry;
   turnModel?: { provider: string; model: string };
@@ -197,7 +197,7 @@ export function resolveSessionForkModel(params: {
 }
 
 export function resolveSessionForkExecutionWorkspace(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey?: string;
   entry?: SessionEntry;
@@ -226,7 +226,7 @@ export function resolveSessionForkExecutionWorkspace(params: {
 }
 
 export async function prepareSessionFork(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   source: Pick<TranscriptEntryAnchor, "agentId" | "sessionKey" | "storePath">;
   tools: readonly string[];
   optionalTools?: readonly string[];
@@ -326,7 +326,7 @@ export async function readSessionForkPin(
 ): Promise<SessionForkPin | undefined> {
   const entries = manager[sessionManagerReadTranscriptBranch]();
   const index = entries.findLastIndex(
-    (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
+    (entry) => entry.type === "custom" && entry.customType === "max.system-prompt",
   );
   const version = manager.getTranscriptSnapshotVersion();
   if (index < 0 || !version || entries.slice(index + 1).some((e) => e.type === "model_change")) {
@@ -804,8 +804,8 @@ async function runSessionForkInner(params: SessionForkRunParams, abortSignal: Ab
         params.owner,
         params.concurrentOwner ? { concurrent: true } : {},
       ),
-      agentHarnessId: "aurotrone",
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessId: "max",
+      agentHarnessRuntimeOverride: "max",
       modelSelectionLocked: true,
       modelFallbacksOverride: [],
       retryTransientErrors: false,
@@ -865,7 +865,7 @@ type SessionForkTurnOutcome = Parameters<SubagentForkedTurnParams<unknown>["onSe
 
 export async function forkSessionLatestTurn<T>(
   input: SessionForkTurnInput & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     owner: string;
     session: { key: string; storePath: string; sessionId: string; entry: SessionEntry };

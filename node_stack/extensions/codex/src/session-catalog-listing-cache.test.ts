@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CodexThread } from "./app-server/protocol.js";
 import { catalogFactory, catalogProvider } from "./session-catalog-resident.test-support.js";
@@ -8,7 +8,7 @@ import {
   createCodexSessionCatalogControl as makeControl,
   config,
   idleThread,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./session-catalog.test-helpers.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -18,7 +18,7 @@ it("discovers visible entries after hidden native pages without rereading the re
     idleThread({
       id: `thread-${i}`,
       source: "cli",
-      originator: i < 32 ? "aurotrone" : "codex",
+      originator: i < 32 ? "max" : "codex",
       path: `/synthetic/sessions/thread-${i}.jsonl`,
       recencyAt: 10_000 - i,
       updatedAt: 10_000 - i,
@@ -135,7 +135,7 @@ it("fails a repeated native hydration cursor instead of publishing an incomplete
 });
 
 it("captures the current config for requests across agents and homes", async () => {
-  const initial: AurotroneConfig = { agents: { defaults: { workspace: "/workspace/a" } } };
+  const initial: MaxConfig = { agents: { defaults: { workspace: "/workspace/a" } } };
   let runtimeConfig = initial;
   commandRpcMocks.codexControlRequest.mockResolvedValue({ thread: idleThread() });
   const factory = catalogFactory({ getRuntimeConfig: () => runtimeConfig });

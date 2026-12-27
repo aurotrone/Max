@@ -45,9 +45,9 @@ const original =
 it.each(["sqlite", "postgres"])(
   "retains console metadata through passive %s config admission and file fallback",
   async (engine) => {
-    const home = tempDirs.make("aurotrone-logs-console-");
-    const stateDir = path.join(home, ".aurotrone");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const home = tempDirs.make("max-logs-console-");
+    const stateDir = path.join(home, ".max");
+    const configPath = path.join(stateDir, "max.json");
     const logFile = path.join(home, "console.jsonl");
     await fs.mkdir(stateDir, { recursive: true });
     const { claim, releaseListener } = await reserveTestPortListener({
@@ -55,7 +55,7 @@ it.each(["sqlite", "postgres"])(
       createListener: () => net.createServer((socket) => socket.destroy()),
     });
     try {
-      const connection = { source: "env", provider: "default", id: "AUROTRONE_MISSING_LOGS_DSN" };
+      const connection = { source: "env", provider: "default", id: "MAX_MISSING_LOGS_DSN" };
       const database = engine === "postgres" ? { engine, postgres: { connection } } : undefined;
       const config = {
         database,
@@ -65,8 +65,8 @@ it.each(["sqlite", "postgres"])(
       };
       await fs.writeFile(configPath, JSON.stringify(config));
       const env = cliChildEnv(home, {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
         NO_COLOR: "1",
         TZ: "UTC",
       });
@@ -92,7 +92,7 @@ it.each(["sqlite", "postgres"])(
         expectedLogs.map(([level, subsystem, message]) => ({ level, subsystem, message })),
       );
       expect(await fs.readFile(logFile, "utf8")).toBe(original);
-      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const databasePath = path.join(stateDir, "state", "max.sqlite");
       await expect(fs.access(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       try {

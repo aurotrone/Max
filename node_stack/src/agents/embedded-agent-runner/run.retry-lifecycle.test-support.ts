@@ -68,7 +68,7 @@ describe("direct embedded retry lifecycle", () => {
         provider,
         model,
         stopReason: "error",
-        errorCode: "aurotrone_repetitive_output",
+        errorCode: "max_repetitive_output",
         errorMessage:
           "Repetitive output stopped. Shorten or rephrase your request before retrying.",
         content: [{ type: "text", text: marker }],
@@ -123,7 +123,7 @@ describe("direct embedded retry lifecycle", () => {
         provider,
         model,
         prompt,
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         onAgentEvent: async ({ stream, data }) => {
           if (stream === "run_status" && data.phase === "retrying") {
             retryReasons.push(data.reason);
@@ -148,12 +148,12 @@ describe("direct embedded retry lifecycle", () => {
           },
         },
       });
-      expect(retryReasons).toEqual(mode === "default" ? [] : ["aurotrone_repetitive_output"]);
+      expect(retryReasons).toEqual(mode === "default" ? [] : ["max_repetitive_output"]);
       expect(attempts).toBe(mode === "default" ? 1 : 2);
       if (mode === "finish") {
         expect(result.meta.error).toBeUndefined();
       } else {
-        expect(result.meta.error?.code).toBe("aurotrone_repetitive_output");
+        expect(result.meta.error?.code).toBe("max_repetitive_output");
       }
     },
   );
@@ -172,7 +172,7 @@ describe("direct embedded retry lifecycle", () => {
     "honors host retry count $maxRetries before settled-write finalization (deferred=$deferred, finalizerStart=$finalizerStart)",
     async ({ maxRetries, deferred, finalizerStart }) => {
       useOpenAIPlatformAuthFixture();
-      const settingsDir = path.join(session.runParams.workspaceDir, ".aurotrone");
+      const settingsDir = path.join(session.runParams.workspaceDir, ".max");
       await fs.mkdir(settingsDir);
       await fs.writeFile(
         path.join(settingsDir, "settings.json"),
@@ -249,7 +249,7 @@ describe("direct embedded retry lifecycle", () => {
             currentAttemptCompletedAssistant: undefined,
             toolMetas: [{ toolName: "write", toolCallId: "write-once", replaySafe: false }],
             itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
-            settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
+            settledTurnFinalizationContext: { source: "max-transcript", messages },
           });
         } else {
           continuations += 1;
@@ -365,7 +365,7 @@ describe("direct embedded retry lifecycle", () => {
         ...session.runParams,
         provider: "openai",
         model: "gpt-5.6-sol",
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         terminalReplyExpectation: "result-required",
         onAgentEvent,
       });
@@ -620,7 +620,7 @@ describe("direct embedded retry lifecycle", () => {
           runId: "run-retry-lane-expiry",
           provider: "mock",
           model: "model",
-          agentHarnessRuntimeOverride: "aurotrone",
+          agentHarnessRuntimeOverride: "max",
           timeoutMs: 30_000,
           abortSignal: caller.signal,
         });

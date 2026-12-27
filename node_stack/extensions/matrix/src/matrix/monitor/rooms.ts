@@ -1,5 +1,5 @@
-import type { ScopeNode, ScopePath, ScopeTree } from "aurotrone/plugin-sdk/channel-policy";
-import { buildChannelKeyCandidates } from "aurotrone/plugin-sdk/channel-targets";
+import type { ScopeNode, ScopePath, ScopeTree } from "max/plugin-sdk/channel-policy";
+import { buildChannelKeyCandidates } from "max/plugin-sdk/channel-targets";
 import type { MatrixRoomConfig } from "../../types.js";
 
 type MatrixRooms = Record<string, MatrixRoomConfig>;

@@ -2,8 +2,8 @@ import {
   asOptionalObjectRecord,
   asOptionalRecord,
   isRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { findChatChannelMeta } from "../channels/chat-meta.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
@@ -38,7 +38,7 @@ import type {
 } from "./plugin-auto-enable.types.js";
 import { ensurePluginAllowlisted } from "./plugins-allowlist.js";
 import { copyConfigResolutionFactsThroughRewrite } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const MAX_EXTERNAL_CATALOG_BYTES = 16 * 1024 * 1024;
 const log = createSubsystemLogger("config/plugin-catalog");
@@ -61,7 +61,7 @@ function resolveExternalCatalogPreferOver(channelId: string, env: NodeJS.Process
         throw payload.error;
       }
       for (const entry of parseExternalPluginCatalogEntries(payload.value)) {
-        const channel = isRecord(entry.aurotrone) ? entry.aurotrone.channel : undefined;
+        const channel = isRecord(entry.max) ? entry.max.channel : undefined;
         if (!isRecord(channel) || normalizeOptionalString(channel.id) !== channelId) {
           continue;
         }
@@ -138,7 +138,7 @@ function resolvePluginAutoEnableCandidateReason(candidate: PluginAutoEnableCandi
 }
 
 function isPluginExplicitlyDisabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   policy: NormalizedPluginsConfig,
   pluginId: string,
   manifestRegistry: PluginManifestRegistry,
@@ -155,7 +155,7 @@ function isPluginExplicitlyDisabled(
 }
 
 export function needsPluginAllowlistRepair(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   policy: NormalizedPluginsConfig,
   policyId: string,
 ): boolean {
@@ -164,7 +164,7 @@ export function needsPluginAllowlistRepair(
 }
 
 function isPluginExplicitlySelected(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   policy: NormalizedPluginsConfig,
   pluginId: string,
 ): boolean {
@@ -178,12 +178,12 @@ function isPluginExplicitlySelected(
 }
 
 function disableImplicitPreferredOverPlugin(params: {
-  config: AurotroneConfig;
-  originalConfig: AurotroneConfig;
+  config: MaxConfig;
+  originalConfig: MaxConfig;
   originalPolicy: NormalizedPluginsConfig;
   pluginId: string;
   manifestRegistry: PluginManifestRegistry;
-}): AurotroneConfig {
+}): MaxConfig {
   if (isPluginExplicitlySelected(params.originalConfig, params.originalPolicy, params.pluginId)) {
     return params.config;
   }
@@ -208,10 +208,10 @@ function disableImplicitPreferredOverPlugin(params: {
 }
 
 function registerPluginEntry(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entry: PluginAutoEnableCandidate,
   builtInChannelId: string | null,
-): AurotroneConfig {
+): MaxConfig {
   if (builtInChannelId) {
     const channels = cfg.channels;
     return {
@@ -265,7 +265,7 @@ function isKnownPluginId(pluginId: string, manifestRegistry: PluginManifestRegis
 }
 
 export function materializePluginAutoEnableCandidatesInternal(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   candidates: readonly PluginAutoEnableCandidate[];
   env: NodeJS.ProcessEnv;
   manifestRegistry: PluginManifestRegistry;
@@ -304,7 +304,7 @@ export function materializePluginAutoEnableCandidatesInternal(params: {
   );
   const originalPolicy = normalizePluginsConfig(next.plugins);
   let normalizedConfig = originalPolicy;
-  const updateConfig = (config: AurotroneConfig) => {
+  const updateConfig = (config: MaxConfig) => {
     if (config.plugins !== next.plugins) {
       normalizedConfig = normalizePluginsConfig(config.plugins);
     }

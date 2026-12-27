@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fetchAnthropicUsage, resolveAnthropicUsageAuth } from "./usage.js";
 
@@ -18,7 +18,7 @@ const storedProfileTypes: Record<string, "oauth" | "token"> = {
   "anthropic:oauth": "oauth",
 };
 // mock-isolation: profile types come from this fixture, not a real auth-profile store.
-vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-runtime", () => ({
   findPersistedAuthProfileCredentialAsync: async ({ profileId }: { profileId: string }) =>
     storedProfileTypes[profileId] ? { type: storedProfileTypes[profileId] } : undefined,
 }));
@@ -116,7 +116,7 @@ it("aggregates provider-reported costs, cache tokens, models, and categories", a
 });
 
 const setupToken = `sk-ant-oat01-${"a".repeat(80)}`;
-const webSessionToken = 'aurotrone:anthropic-web-session:v1:{"token":"sk-ant-session"}';
+const webSessionToken = 'max:anthropic-web-session:v1:{"token":"sk-ant-session"}';
 const webSessionEnv = { CLAUDE_AI_SESSION_KEY: "sk-ant-session" };
 const setupTokenProfile = {
   resolveOAuthToken: async () => ({
@@ -200,7 +200,7 @@ it("prefers a stored Admin API key when normal API and OAuth credentials coexist
     resolveOAuthToken: async () => ({ token: "oauth-token" }),
   });
   expect(result).toEqual({
-    token: 'aurotrone:anthropic-admin:v1:{"token":"sk-ant-admin-billing"}',
+    token: 'max:anthropic-admin:v1:{"token":"sk-ant-admin-billing"}',
   });
 });
 
@@ -229,7 +229,7 @@ function withNativeLogin<T>(
   run: () => Promise<T>,
   status: Record<string, unknown> = { authMethod: "claude.ai", email: "cli@example.com" },
 ): Promise<T> {
-  return withTempDir("aurotrone-claude-usage-", async (configDirectory) => {
+  return withTempDir("max-claude-usage-", async (configDirectory) => {
     await fs.writeFile(
       path.join(configDirectory, ".credentials.json"),
       JSON.stringify({ claudeAiOauth: login }),
@@ -245,7 +245,7 @@ const inferenceApiKey = {
 };
 
 it.each([
-  ["with no Aurotrone credential", {}],
+  ["with no Max credential", {}],
   ["behind a stored setup-token profile", setupTokenProfile],
   ["behind an inference API key", inferenceApiKey],
 ])("reads the native Claude CLI login for usage %s", async (_name, overrides) => {

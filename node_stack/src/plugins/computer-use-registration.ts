@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import {
   COMPUTER_EXECUTION_ID_PATTERN,
   type ComputerUseCapabilityDescriptor,
 } from "./computer-use-contract.js";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeHostCommandContext,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeHostCommandContext,
 } from "./types.node-host.js";
 
 type ComputerUseExecution = {
@@ -22,8 +22,8 @@ export type ComputerUseProvider = {
   label: string;
   capabilities(): ComputerUseCapabilityDescriptor;
   isAvailable(): boolean;
-  prepare?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
-  watchAvailability?: AurotronePluginNodeHostCommand["watchAvailability"];
+  prepare?: (context: MaxPluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
+  watchAvailability?: MaxPluginNodeHostCommand["watchAvailability"];
   openExecution(context: {
     executionId: string;
     sessionKey?: string;
@@ -31,7 +31,7 @@ export type ComputerUseProvider = {
 };
 
 type ComputerUseRegistrationApi = {
-  registerNodeHostCommand(command: AurotronePluginNodeHostCommand): void;
+  registerNodeHostCommand(command: MaxPluginNodeHostCommand): void;
 };
 
 export function registerComputerUseProvider(
@@ -65,7 +65,7 @@ export function registerComputerUseProvider(
   };
   const getExecution = async (
     executionId: string,
-    context?: AurotronePluginNodeHostCommandContext,
+    context?: MaxPluginNodeHostCommandContext,
   ) => {
     for (let barrier = closingPromise; barrier !== undefined; barrier = closingPromise) {
       await barrier;

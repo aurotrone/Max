@@ -30,13 +30,13 @@ const nativeTab = {
 
 function publishTabs(revision: number, tabs: NativeBrowserTab[]) {
   window.dispatchEvent(
-    new CustomEvent("aurotrone:native-browser-state", { detail: { revision, tabs } }),
+    new CustomEvent("max:native-browser-state", { detail: { revision, tabs } }),
   );
 }
 
 const query = (panel: HTMLElement, selector: string) => panel.querySelector<HTMLElement>(selector);
-function panelFor(client: HTMLElementTagNameMap["aurotrone-browser-panel"]["client"]) {
-  const panel = document.createElement("aurotrone-browser-panel");
+function panelFor(client: HTMLElementTagNameMap["max-browser-panel"]["client"]) {
+  const panel = document.createElement("max-browser-panel");
   panel.available = panel.embedded = panel.presented = true;
   panel.client = client;
   return panel;
@@ -49,14 +49,14 @@ beforeEach(() => vi.stubGlobal("localStorage", createStorageMock()));
 async function mount(embedded = true, tabsInHeader = true) {
   if (!embedded) {
     localStorage.setItem(
-      "aurotrone.browser.panel.v1",
+      "max.browser.panel.v1",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
   }
   stubScreenshotMedia();
   const bridge = { postMessage: vi.fn().mockResolvedValue({ ok: true }) };
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: bridge } });
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 0, tabs: [nativeTab] });
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: bridge } });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 0, tabs: [nativeTab] });
   const responses: Record<string, unknown> = {
     "/tabs": {
       running: true,
@@ -252,7 +252,7 @@ describe("Browser toolbar", () => {
     expect(input.getAttribute("aria-describedby")).toBe(hint?.id);
     expect(document.activeElement).toBe(input);
 
-    input.value = "aurotrone docs";
+    input.value = "max docs";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await panel.updateComplete;
     expect(panel.querySelector(".bp-toolbar-hint")).toBeNull();
@@ -372,8 +372,8 @@ describe("Browser recovery", () => {
           ? { ok: false, error: "Synthetic browser failure" }
           : { ok: true };
       };
-      vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
-      vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 0, tabs: [] });
+      vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage } } });
+      vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 0, tabs: [] });
     }
     const { client, request } = createBrowserClient(async () => {
       throw new Error("Synthetic browser failure");

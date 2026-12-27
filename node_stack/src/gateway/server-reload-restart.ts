@@ -1,6 +1,6 @@
 import { isRestartEnabled } from "../config/commands.flags.js";
 import { setRuntimeConfigAppliedHash } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayRestartDeferralTimeoutMs } from "../infra/restart-budget.js";
 import {
   deferGatewayRestartUntilIdle,
@@ -88,7 +88,7 @@ class GatewayRestartTransaction {
 
   request(
     plan: GatewayReloadPlan,
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     options?: GatewayRestartRequestOptions,
   ): GatewayRestartTransactionResult {
     if (this.isStopped()) {
@@ -130,7 +130,7 @@ class GatewayRestartTransaction {
 
   private requestForOperation(
     plan: GatewayReloadPlan,
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     operation: GatewayRestartOperation,
     options?: GatewayRestartRequestOptions,
   ): boolean {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import {
@@ -25,7 +25,7 @@ import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import * as sessions from "../../config/sessions/session-accessor.js";
 import * as coldStorageRead from "../../config/sessions/session-cold-storage-read.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureActivePluginRegistrySnapshot } from "../../plugins/runtime.js";
 import { changeCanonicalUserChannelIdentity } from "../../state/user-channel-identity-operations.js";
 import * as modelAccounts from "../../state/user-model-accounts.js";
@@ -37,7 +37,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { withMentionInbox } from "../mention-inbox.test-support.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
@@ -73,7 +73,7 @@ import { identifiedClient } from "./sessions-read-cache.test-support.js";
 import type { GatewayRequestContext, GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
 async function withHistoryState(run: () => Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await captureRuntimeConfigAsyncReader()();
     await run();
   });
@@ -119,7 +119,7 @@ function createPersonalMetadataFixture() {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(config);
   const clients = new Set([client]);
   const metadata = { models: [], swarmEnabled: false };
@@ -180,7 +180,7 @@ it("serves notices to browser and native UI through worker history, startup, del
         display: false,
         content: `Private model prefix\n\n${guidance}`,
         provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-        __aurotrone: { pluginSteering: { ...plugin, displayText: guidance } },
+        __max: { pluginSteering: { ...plugin, displayText: guidance } },
       },
     });
     await sessions.appendTranscriptMessage(scope, {
@@ -210,7 +210,7 @@ it("serves notices to browser and native UI through worker history, startup, del
           expect(response.messages).toContainEqual(
             expect.objectContaining({
               ...visibleNote,
-              __aurotrone: expect.objectContaining({
+              __max: expect.objectContaining({
                 pluginSteering: expect.objectContaining(plugin),
               }),
             }),
@@ -229,13 +229,13 @@ it("serves notices to browser and native UI through worker history, startup, del
   }));
 
 it("chat.history reports the session agent's own verboseDefault", () =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
     const cfg = {
       agents: {
         defaults: { verboseDefault: "off" },
         entries: { main: {}, ops: { verboseDefault: "full" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const context = await createHistoryReadContext({ getRuntimeConfig: () => cfg });
@@ -514,7 +514,7 @@ it("reports only a saved silent reply at the active leaf to opted-in readers", (
     const append = (eventId: string, content: string, run = runId) =>
       sessions.appendTranscriptMessage(scope, {
         eventId,
-        message: { role: "assistant", content, stopReason: "end_turn", __aurotrone: { runId: run } },
+        message: { role: "assistant", content, stopReason: "end_turn", __max: { runId: run } },
       });
     await append("quiet", "NO_REPLY");
     const legacy = await read();
@@ -563,7 +563,7 @@ it.each([false, true])(
       const append = (eventId: string, message: Record<string, unknown>) =>
         sessions.appendTranscriptMessage(scope, {
           eventId,
-          message: { ...message, __aurotrone: { runId } },
+          message: { ...message, __max: { runId } },
         });
       if (delivered) {
         await append("delivered", {
@@ -852,7 +852,7 @@ it.each(["delta", "tail"] as const)(
               role: "assistant",
               content: [{ type: "text", text }],
               stopReason: "stop",
-              __aurotrone: { runId },
+              __max: { runId },
             },
           });
           handler.retireTranscript(
@@ -880,7 +880,7 @@ it.each(["delta", "tail"] as const)(
         const saved = {
           role: "assistant",
           content: [{ type: "text", text }],
-          __aurotrone: { id: "saved-first", runId },
+          __max: { id: "saved-first", runId },
         };
         expect(response).toMatchObject({
           messages: kind === "delta" ? [{ message: saved }] : [{ role: "user" }, saved],
@@ -926,7 +926,7 @@ it("negotiates compact cursor envelopes without changing legacy or reset respons
         role: "assistant",
         content: "second",
         timestamp: 3,
-        __aurotrone: { runId: "run-compact" },
+        __max: { runId: "run-compact" },
       },
     });
     const legacy = await call(initial.deltaCursor);
@@ -954,7 +954,7 @@ it("negotiates compact cursor envelopes without changing legacy or reset respons
     }
     const compactSecond = asOptionalRecord(compact.messages[1]);
     const compactSecondMessage = asOptionalRecord(compactSecond?.message);
-    expect(asOptionalRecord(compactSecondMessage?.["__aurotrone"])?.runId).toBe("run-compact");
+    expect(asOptionalRecord(compactSecondMessage?.["__max"])?.runId).toBe("run-compact");
     expect(compact.deltaCursor).toBe(legacy.deltaCursor);
     const compactInfo = asOptionalRecord(compact.sessionInfo);
     const legacyInfo = asOptionalRecord(legacy.sessionInfo);
@@ -1163,7 +1163,7 @@ it.each(["chat.history", "chat.startup"] as const)(
 );
 
 it("previews a retained personal account with read scope without changing its cleared default", () =>
-  withAurotroneTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
+  withMaxTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
     const { owner, authProfileId, metadata, readChatMetadata, request } =
       createPersonalMetadataFixture();
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -1229,7 +1229,7 @@ it("reads the persisted session profile without contaminating neutral agent meta
   }));
 
 it("returns a typed selection error for an ownerless explicit fleet", async () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
   };
   const readChatMetadata = vi.fn();
@@ -1321,7 +1321,7 @@ it("projects manually linked Slack mentions for the captured account without rew
         role: "user",
         content: source,
         timestamp: 1,
-        __aurotrone: {
+        __max: {
           requesterOrigin: {
             sessionKey: scope.sessionKey,
             messageProvider: "slack",
@@ -1342,7 +1342,7 @@ it("projects manually linked Slack mentions for the captured account without rew
           role: "user",
           content: source,
           timestamp: 2,
-          __aurotrone: {
+          __max: {
             requesterOrigin: {
               sessionKey: scope.sessionKey,
               messageProvider: "slack",

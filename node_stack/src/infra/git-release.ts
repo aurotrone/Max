@@ -9,7 +9,7 @@ import { readGatewayOwnerLease } from "./gateway-owner-lease.js";
 import { GATEWAY_RESTART_REPLACEMENT_TIMEOUT_MS } from "./gateway-shutdown-budget.js";
 import { writeGitReleaseLauncher, type GitReleaseTrial } from "./git-release-launcher.js";
 import { GIT_RELEASE_TRIAL, gitReleaseSlot } from "./git-release-paths.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 import { readPackageVersion } from "./package-json.js";
 import { readPackageReleaseLeases } from "./package-release-lease.js";
 import { collectPackageReleases } from "./package-release-retention.js";
@@ -36,7 +36,7 @@ import {
 
 export async function createGitReleaseDirs(prefix: string) {
   const releasePrefix = await createPackageReleasePrefix(prefix, "git");
-  return { releasePrefix, releaseRoot: path.join(releasePrefix, "aurotrone") };
+  return { releasePrefix, releaseRoot: path.join(releasePrefix, "max") };
 }
 
 const gitReleaseTrialFile = (prefix: string) =>
@@ -57,7 +57,7 @@ export async function publishGitRelease(params: {
   await fs.mkdir(globalRoot, { recursive: true });
   const realGlobalRoot = await fs.realpath(globalRoot);
   const releaseRoot = await fs.realpath(params.releaseRoot);
-  const target = packageReleaseLinkTarget(path.join(realGlobalRoot, "aurotrone"), releaseRoot);
+  const target = packageReleaseLinkTarget(path.join(realGlobalRoot, "max"), releaseRoot);
   const resolved = await fs.realpath(path.resolve(realGlobalRoot, target)).catch(() => null);
   if (resolved !== releaseRoot) {
     throw new Error(
@@ -90,7 +90,7 @@ export async function publishGitRelease(params: {
     }
   } else {
     await sweepPackageReleaseTemporaryLinks(globalRoot);
-    const temporary = path.join(globalRoot, `.aurotrone.release-link-${process.pid}-${Date.now()}`);
+    const temporary = path.join(globalRoot, `.max.release-link-${process.pid}-${Date.now()}`);
     await fs.symlink(target, temporary, "junction");
     params.assertCurrent?.();
     await fs.rename(temporary, slot);
@@ -295,7 +295,7 @@ export async function collectGitReleases(params: {
   const slot = gitReleaseSlot(params.prefix);
   const running =
     params.runningRoot === undefined
-      ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
+      ? resolveMaxPackageRootSync({ moduleUrl: import.meta.url })
       : params.runningRoot;
   const keep = await Promise.all(
     [...params.keep, ...(running ? [running] : [])].map((root) =>

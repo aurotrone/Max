@@ -30,17 +30,17 @@ it("replays a historical import regression through full and selected executions"
     const importFresh = "src/plugin-sdk/test-helpers/import-fresh.ts";
     let sources: string[];
     const aliases = new Map<string, string>([
-      ["aurotrone/plugin-sdk/test-fixtures", path.join(root, importFresh)],
+      ["max/plugin-sdk/test-fixtures", path.join(root, importFresh)],
     ]);
     {
       using graph = createRuntimeImportGraph(
         sourceRoot,
-        ["src/logging/logger.ts", "src/infra/tmp-aurotrone-dir.ts", importFresh, reporter],
+        ["src/logging/logger.ts", "src/infra/tmp-max-dir.ts", importFresh, reporter],
         { includeDynamicImports: true },
       );
       sources = graph.collect([
         "src/logging/logger.ts",
-        "src/infra/tmp-aurotrone-dir.ts",
+        "src/infra/tmp-max-dir.ts",
         importFresh,
         reporter,
       ]);
@@ -152,11 +152,11 @@ it("replays a historical import regression through full and selected executions"
             GITHUB_REPOSITORY: "example/project",
             GITHUB_RUN_ID: name === "baseline" ? "100" : "200",
             GITHUB_RUN_ATTEMPT: "1",
-            AUROTRONE_VITEST_OBSERVATION_DIR: directory,
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY: "",
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG: "",
-            AUROTRONE_VITEST_INCLUDE_FILE: "",
-            AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "",
+            MAX_VITEST_OBSERVATION_DIR: directory,
+            MAX_VITEST_OBSERVATION_AUDIT_ONLY: "",
+            MAX_VITEST_OBSERVATION_AUDIT_CONFIG: "",
+            MAX_VITEST_INCLUDE_FILE: "",
+            MAX_VITEST_POST_SHARD_INCLUDE_FILE: "",
             NODE_OPTIONS: "",
           },
           undefined,

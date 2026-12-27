@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
@@ -23,8 +23,8 @@ const {
   available: chromiumAvailable,
   wsEndpoint: chromiumWsEndpoint,
 } = inject("controlUiE2eChromium");
-const allowMissingChromium = process.env.AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const allowMissingChromium = process.env.MAX_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const describeStandaloneMockServer =
   chromiumAvailable || !allowMissingChromium ? describe : describe.skip;
 
@@ -304,8 +304,8 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
 
     it("correlates concurrent caretaker replies with their original requests", async () => {
       const replies = await requestPreviewGateway(page, [
-        { method: "aurotrone.chat", params: { sessionId: "delayed", message: "hello" } },
-        { method: "aurotrone.chat", params: { sessionId: "welcome" } },
+        { method: "max.chat", params: { sessionId: "delayed", message: "hello" } },
+        { method: "max.chat", params: { sessionId: "welcome" } },
       ]);
       expect(replies).toMatchObject([
         { sessionId: "delayed", reply: expect.stringContaining("demo turn 0") },
@@ -463,8 +463,8 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
       async () => {
         await page.goto(`${origin}/chat`, { waitUntil: "domcontentloaded" });
         await selectAllSidebarSessions(page);
-        await page.getByText("Aurotrone work checkout", { exact: true }).click();
-        const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+        await page.getByText("Max work checkout", { exact: true }).click();
+        const activePane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
         await activePane
           .locator(".chat-thread-inner")
           .getByText("Mock work request: refactor the render guard and rerun the suite.", {
@@ -474,7 +474,7 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
         const readPaneState = () =>
           activePane.evaluate((element) => {
             const chatPane = element as ChatPaneElement;
-            const constructor = customElements.get("aurotrone-chat-pane");
+            const constructor = customElements.get("max-chat-pane");
             return {
               connected: chatPane.isConnected,
               sessionKey: chatPane.sessionKey,
@@ -485,7 +485,7 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
           });
         await expect.poll(readPaneState).toEqual({
           connected: true,
-          sessionKey: "agent:main:work-aurotrone",
+          sessionKey: "agent:main:work-max",
           transcriptReady: true,
           registered: true,
           upgraded: true,
@@ -494,7 +494,7 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
           await page.screenshot({ path: path.join(artifacts, "chat.png") });
         }
         expect(await page.locator(".community-invite-card").count()).toBe(0);
-        expect(await page.getByText("Aurotrone was updated", { exact: true }).count()).toBe(0);
+        expect(await page.getByText("Max was updated", { exact: true }).count()).toBe(0);
         expect(await page.getByRole("button", { name: "Stop" }).count()).toBe(0);
 
         const prompt = "generic mock send probe";
@@ -517,7 +517,7 @@ describeStandaloneMockServer("standalone Control UI mock server", () => {
           await page.screenshot({ path: path.join(artifacts, "profile.png") });
         }
         await page.goto(`${origin}/focus/terminal`, { waitUntil: "domcontentloaded" });
-        const terminal = page.locator("aurotrone-terminal-panel");
+        const terminal = page.locator("max-terminal-panel");
         await terminal.locator(".tabstrip-tab.is-live").waitFor();
         await terminal.locator(".tp-host canvas").waitFor({ state: "visible" });
         if (captureUiProof) {
@@ -859,8 +859,8 @@ describeStandaloneMockServer("standalone native plugin preview", () => {
         .poll(() =>
           page.evaluate(() => {
             const gateway = (
-              window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
-            ).aurotroneControlUiE2eGateway;
+              window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway }
+            ).maxControlUiE2eGateway;
             return gateway?.requests
               .filter((request) => request.method === "plugins.controlUi.report")
               .map((request) => request.params);

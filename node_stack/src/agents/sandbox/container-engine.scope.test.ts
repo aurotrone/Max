@@ -30,7 +30,7 @@ afterEach(restoreMocksAndEnvs);
 it.skipIf(process.platform === "win32")(
   "refuses SSH command launch when custody retires during path preparation",
   async ({ signal }) => {
-    const directory = tempDirs.make("aurotrone-container-custody-");
+    const directory = tempDirs.make("max-container-custody-");
     const marker = path.join(directory, "effect");
     writeFakeContainerExecutable(
       directory,
@@ -38,7 +38,7 @@ it.skipIf(process.platform === "win32")(
       'require("node:fs").writeFileSync(process.argv.at(-1), "created");',
     );
     vi.stubEnv("PATH", `${directory}${path.delimiter}${process.env.PATH ?? ""}`);
-    vi.stubEnv("AUROTRONE_STATE_DIR", directory);
+    vi.stubEnv("MAX_STATE_DIR", directory);
     using lease = acquireSandboxGatewayOwner(directory);
     const owner = await captureSandboxStateOwner();
     const run = (current: typeof owner) =>
@@ -117,16 +117,16 @@ it.skipIf(process.platform === "win32").for([
   mockProcessPlatform(("platform" in entry ? entry.platform : undefined) ?? "linux");
   vi.spyOn(process, "getuid").mockReturnValue(("uid" in entry ? entry.uid : undefined) ?? 1000);
   vi.mocked(resolveGatewayServiceCgroupDirectory).mockReturnValue(
-    "delegated" in entry ? undefined : "/sys/fs/cgroup/system.slice/aurotrone.service",
+    "delegated" in entry ? undefined : "/sys/fs/cgroup/system.slice/max.service",
   );
-  const directory = tempDirs.make("aurotrone-container-scope-");
+  const directory = tempDirs.make("max-container-scope-");
   writeFakeSystemdScope(directory);
   writeFakeContainerExecutable(
     directory,
     entry.engine.command,
     `
 const input = require("node:fs").readFileSync(0, "utf8");
-process.stdout.write(JSON.stringify({ args: process.argv.slice(2), input, scoped: process.env.AUROTRONE_TEST_USER_SCOPE === "true", invocation: process.env.INVOCATION_ID, userBus: process.env.DBUS_SESSION_BUS_ADDRESS, preload: process.env.LD_PRELOAD ?? null, allocator: process.env.MALLOC_CONF ?? null }));
+process.stdout.write(JSON.stringify({ args: process.argv.slice(2), input, scoped: process.env.MAX_TEST_USER_SCOPE === "true", invocation: process.env.INVOCATION_ID, userBus: process.env.DBUS_SESSION_BUS_ADDRESS, preload: process.env.LD_PRELOAD ?? null, allocator: process.env.MALLOC_CONF ?? null }));
 process.stderr.write("engine-stderr");
 process.exitCode = 7;
 `,
@@ -134,7 +134,7 @@ process.exitCode = 7;
   vi.stubEnv("PATH", `${directory}${path.delimiter}${process.env.PATH ?? ""}`);
   vi.stubEnv("INVOCATION_ID", "gateway-invocation");
   vi.stubEnv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus");
-  vi.stubEnv("AUROTRONE_TEST_USER_SCOPE", undefined);
+  vi.stubEnv("MAX_TEST_USER_SCOPE", undefined);
   vi.stubEnv("LD_PRELOAD", "/synthetic/libjemalloc.so.2");
   vi.stubEnv("MALLOC_CONF", "background_thread:true");
   const baseEnv = "captured" in entry ? { ...process.env } : undefined;
@@ -156,7 +156,7 @@ process.exitCode = 7;
     allocator: null,
   });
   expect(process.env.INVOCATION_ID).toBe("gateway-invocation");
-  expect(baseEnv?.AUROTRONE_TEST_USER_SCOPE).toBeUndefined();
+  expect(baseEnv?.MAX_TEST_USER_SCOPE).toBeUndefined();
   expect(process.env.MALLOC_CONF).toBe("background_thread:true");
   expect(baseEnv?.LD_PRELOAD).toBe("captured" in entry ? "/synthetic/libjemalloc.so.2" : undefined);
 });

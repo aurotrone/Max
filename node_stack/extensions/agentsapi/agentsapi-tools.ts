@@ -1,5 +1,5 @@
 import type { AgentToolParam } from "openai/resources/beta/agents/agents";
-import { resolveStoredSessionPermissionPolicy } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { resolveStoredSessionPermissionPolicy } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   applyEmbeddedAttemptToolsAllow,
   buildAgentHookContextChannelFields,
@@ -31,7 +31,7 @@ import {
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
   type AnyAgentTool,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   createAgentHarnessToolExecutionBoundaryRegistry,
   collectMessagingMediaUrlsFromRecord,
@@ -45,16 +45,16 @@ import {
   type AgentHarnessMessagingDeliveryFacts,
   type AgentHarnessToolMediaFacts,
   runAgentHarnessToolInvocation,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
-import { normalizeOpenAIStrictCompatSchema } from "aurotrone/plugin-sdk/provider-tools";
-import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
+import { normalizeOpenAIStrictCompatSchema } from "max/plugin-sdk/provider-tools";
+import { asOptionalRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS,
   resolveLiveToolResultMaxChars,
   sliceToolResultTextToBudget,
-} from "aurotrone/plugin-sdk/text-utility-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/text-utility-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import type { AgentsApiFunctionCall, AgentsApiFunctionResult } from "./agentsapi-client.js";
 import { recordAgentsApiToolTranscript } from "./agentsapi-transcript.js";
 
@@ -181,7 +181,7 @@ export async function buildAgentsApiToolSurface(
             includeBaseCodingTools: false,
             includeShellTools: false,
             includeChannelTools: false,
-            includeAurotroneTools: true,
+            includeMaxTools: true,
             includePluginTools: true,
           },
         },
@@ -402,7 +402,7 @@ export async function buildAgentsApiToolSurface(
         }
       >({
         tool: entry?.tool,
-        unavailableToolMessage: `Aurotrone tool is not available for this turn: ${call.name}`,
+        unavailableToolMessage: `Max tool is not available for this turn: ${call.name}`,
         call: {
           toolCallId: call.call_id,
           toolName: call.name,
@@ -420,7 +420,7 @@ export async function buildAgentsApiToolSurface(
         },
         prepareArguments: (args) => {
           if (!isRecord(args)) {
-            throw new Error(`Arguments for Aurotrone tool ${call.name} must be an object`);
+            throw new Error(`Arguments for Max tool ${call.name} must be an object`);
           }
           return args;
         },
@@ -445,7 +445,7 @@ export async function buildAgentsApiToolSurface(
                 });
                 if (!validation.ok) {
                   throw new Error(
-                    `Invalid arguments for Aurotrone tool ${call.name}: ${validation.errors
+                    `Invalid arguments for Max tool ${call.name}: ${validation.errors
                       .slice(0, 4)
                       .map((error) => error.text)
                       .join("; ")}`,

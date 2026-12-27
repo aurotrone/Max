@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { toErrorObject } from "../../infra/errors.js";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { withSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
@@ -144,7 +144,7 @@ function isRemovableOAuthRefreshPeer(params: {
 }
 
 async function listPeerCandidates(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ownerDatabasePath: string;
 }): Promise<CandidateAuthProfileStore[]> {
   const ownerDatabasePath = await resolveIdentityPathViaExistingAncestor(params.ownerDatabasePath);
@@ -177,7 +177,7 @@ function updateOAuthRefreshPeer(
 }
 
 export async function fenceOAuthRefreshPeers(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ownerDatabasePath: string;
   profileId: string;
   generation: OAuthCredential;
@@ -374,7 +374,7 @@ export type OAuthRefreshGenerationPeer = {
 };
 
 export async function listOAuthRefreshGenerationPeers(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ownerDatabasePath: string;
   profileId: string;
   generation: OAuthCredential;

@@ -4,10 +4,10 @@ import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { fetchWithSsrFGuard, type GuardedFetchResult } from "../infra/net/fetch-guard.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createAurotroneDatabaseMaintenanceScope,
-  type AurotroneDatabaseMaintenanceScope,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
-import type { AurotroneStateWorkerLease } from "../state/aurotrone-state-worker-store.js";
+  createMaxDatabaseMaintenanceScope,
+  type MaxDatabaseMaintenanceScope,
+} from "../state/max-state-db-async-lifecycle.js";
+import type { MaxStateWorkerLease } from "../state/max-state-worker-store.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { withDeferredDebugProxyCapture } from "./runtime-deferral.js";
 import {
@@ -20,33 +20,33 @@ import {
 } from "./runtime.js";
 
 const control = vi.hoisted(() => ({
-  scope: undefined as AurotroneDatabaseMaintenanceScope | undefined,
+  scope: undefined as MaxDatabaseMaintenanceScope | undefined,
 }));
 const captureUrl = "https://synthetic.invalid/capture";
 
 const createWorkerLease = vi.hoisted(() =>
-  vi.fn<typeof import("../state/aurotrone-state-worker-store.js").createAurotroneStateWorkerLease>(),
+  vi.fn<typeof import("../state/max-state-worker-store.js").createMaxStateWorkerLease>(),
 );
 
-vi.mock("../state/aurotrone-state-worker-store.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-store.js")>()),
-  createAurotroneStateWorkerLease: createWorkerLease,
+vi.mock("../state/max-state-worker-store.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-worker-store.js")>()),
+  createMaxStateWorkerLease: createWorkerLease,
 }));
 
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
-  getAurotroneDatabaseMaintenanceScope: () => control.scope,
+vi.mock("../state/max-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-async-lifecycle.js")>()),
+  getMaxDatabaseMaintenanceScope: () => control.scope,
 }));
 
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => ({
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => ({
     admission: {
       coordinationKey: "synthetic",
       databasePath: "/synthetic/state.sqlite",
       identity: { key: "synthetic", canonicalPath: "/synthetic/state.sqlite" },
       assertCurrent() {},
     },
-    environment: { AUROTRONE_STATE_DIR: "/synthetic" },
+    environment: { MAX_STATE_DIR: "/synthetic" },
   }),
 }));
 
@@ -58,9 +58,9 @@ afterEach(() => {
 });
 
 function stubWorker(ready?: Promise<void>, acquired?: () => void) {
-  const committed = vi.fn<AurotroneStateWorkerLease["execute"]>().mockResolvedValue(undefined);
+  const committed = vi.fn<MaxStateWorkerLease["execute"]>().mockResolvedValue(undefined);
   createWorkerLease.mockImplementation((_context, finalize) => {
-    const scope: Pick<AurotroneStateWorkerLease, "execute"> = {
+    const scope: Pick<MaxStateWorkerLease, "execute"> = {
       execute: ready
         ? (command, options) => ready.then(() => committed(command, options))
         : committed,
@@ -133,7 +133,7 @@ it.each([
       });
     } else {
       initializeDebugProxyCapture("fixture", settings, deps);
-      control.scope = createAurotroneDatabaseMaintenanceScope();
+      control.scope = createMaxDatabaseMaintenanceScope();
       vi.spyOn(control.scope, "assertAdmission").mockImplementation(() => {
         if (refuse) {
           throw failure;
@@ -182,12 +182,12 @@ it.each([
 );
 
 function stubGuardedCaptureEnv(sessionId: string) {
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", sessionId);
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", sessionId);
+  vi.stubEnv("MAX_STATE_DIR", "/synthetic");
   for (const key of [
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_DEBUG_PROXY_URL",
+    "MAX_PROXY_ACTIVE",
+    "MAX_DEBUG_PROXY_URL",
     "HTTP_PROXY",
     "HTTPS_PROXY",
     "ALL_PROXY",
@@ -202,7 +202,7 @@ function stubGuardedCaptureEnv(sessionId: string) {
 it("returns owner admission failure as an observed rejecting Promise", async () => {
   stubGuardedCaptureEnv("owner-admission");
   const admissionFailure = new Error("synthetic capture admission rejected");
-  control.scope = createAurotroneDatabaseMaintenanceScope();
+  control.scope = createMaxDatabaseMaintenanceScope();
   vi.spyOn(control.scope, "assertAdmission").mockImplementation(() => {
     throw admissionFailure;
   });
@@ -227,7 +227,7 @@ it.each(["fresh", "cached-worker", "saved-fetch"] as const)(
   "defers %s capture until the update owner releases it",
   async (mode) => {
     stubGuardedCaptureEnv(`deferred-${mode}`);
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_REQUIRE", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_REQUIRE", "1");
     const settings = resolveDebugProxySettings();
     const committed = stubWorker();
     const transport = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));

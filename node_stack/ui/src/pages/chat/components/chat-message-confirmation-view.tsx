@@ -9,7 +9,7 @@ import { getSafeLocalStorage } from "../../../local-storage.ts";
 
 registerEnglishCatalog(registerChatMessageMetadataEnglish);
 
-const SKIP_REWIND_CONFIRM_PREFERENCE = "aurotrone:skip-rewind-confirm";
+const SKIP_REWIND_CONFIRM_PREFERENCE = "max:skip-rewind-confirm";
 const CONFIRMED_ACTION_VIEWPORT_MARGIN_PX = 8;
 const CONFIRMED_ACTION_TRIGGER_GAP_PX = 6;
 
@@ -98,7 +98,7 @@ export function RewindButton(props: { onRewind: () => void }) {
   const label = () => t("chat.messages.rewind");
   return (
     <span class="chat-confirm-wrap chat-rewind-wrap">
-      <aurotrone-tooltip prop:content={label()}>
+      <max-tooltip prop:content={label()}>
         <button
           class="chat-group-rewind chat-footer-btn"
           aria-label={label()}
@@ -109,7 +109,7 @@ export function RewindButton(props: { onRewind: () => void }) {
         >
           <Icon name="refresh" />
         </button>
-      </aurotrone-tooltip>
+      </max-tooltip>
     </span>
   );
 }

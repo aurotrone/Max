@@ -31,7 +31,7 @@ describe("acp translator errorKind mapping", () => {
       };
       const update = {
         sessionUpdate: "agent_message_chunk",
-        content: { type: "text", text: "[Aurotrone interruption] gateway error" },
+        content: { type: "text", text: "[Max interruption] gateway error" },
       };
       await h.chat(runId, { state: "delta", message: { content: [summary.content] } });
       await h.chat(runId, error);

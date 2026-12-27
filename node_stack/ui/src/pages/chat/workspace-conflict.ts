@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { GatewaySessionRow } from "../../api/types.ts";
 
 const CLOUD_WORKSPACE_CONFLICT_TRANSCRIPT_TYPE = "cloud-workspace-conflict";
@@ -39,7 +39,7 @@ function normalizeWorkspaceResultConflict(value: unknown) {
   if (
     paths.length !== record.paths.length ||
     typeof record.stagedResultRef !== "string" ||
-    !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(record.stagedResultRef) ||
+    !/^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u.test(record.stagedResultRef) ||
     (record.totalCount !== undefined &&
       (!Number.isSafeInteger(record.totalCount) || (record.totalCount as number) < paths.length))
   ) {

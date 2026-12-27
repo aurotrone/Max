@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../config/config.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { withContentGitSlot } from "../../infra/git-content-budget.js";
 import { enqueueGitRefMutation, requireGitCommandOutput } from "../../infra/git-exec.js";
@@ -17,12 +17,12 @@ import {
   writeConfigMachineStateAsync,
 } from "../../state/config-machine-state-async.js";
 import {
-  AurotroneStateLeaseError,
-  type AurotroneStateAsyncLeaseContext,
-  withAurotroneStateLeaseAsync,
-} from "../../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+  MaxStateLeaseError,
+  type MaxStateAsyncLeaseContext,
+  withMaxStateLeaseAsync,
+} from "../../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import { isSandboxWritableWorktreeSource } from "./checkout-policy.js";
 import { WorktreeGcProgress } from "./gc-progress.js";
 import { cleanTemporaryPacks } from "./git-pack-cleanup.js";
@@ -194,7 +194,7 @@ async function repairWorktreeObjects(
 async function maintainWorktreePacks(
   repoRoot: string,
   env: NodeJS.ProcessEnv,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   params: Pick<MaintenanceParams, "signal" | "commitGuard">,
   report: (before: number, after?: number) => Promise<void>,
   onlyIfBacklogged: boolean,
@@ -269,7 +269,7 @@ class GitPackIndexBusyError extends Error {}
 async function consolidatePacks(
   repoRoot: string,
   env: NodeJS.ProcessEnv,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   commonDir: string,
   directory: string,
   names: string[],
@@ -279,7 +279,7 @@ async function consolidatePacks(
 ) {
   let bytesWritten = 0;
   let bytesFreed = 0;
-  const remove = async (pathname: string, lease: AurotroneStateAsyncLeaseContext) => {
+  const remove = async (pathname: string, lease: MaxStateAsyncLeaseContext) => {
     await lease.assertOwned();
     await options.startRun(() => {
       lease.assertCurrent();
@@ -592,12 +592,12 @@ const GIT_MAINTENANCE_DEFERRAL = {
   "unmapped-bind":
     "Git maintenance deferred because the containerized Gateway can’t map a writable Docker bind to a Gateway path",
   unknown:
-    "Git maintenance deferred because Aurotrone couldn’t determine sandbox access to this repository’s Git metadata",
+    "Git maintenance deferred because Max couldn’t determine sandbox access to this repository’s Git metadata",
 } as const;
 
 export function createWorktreeGitMaintenance(
   env?: NodeJS.ProcessEnv,
-  getConfig: () => AurotroneConfig = getRuntimeConfig,
+  getConfig: () => MaxConfig = getRuntimeConfig,
 ) {
   const failed = new Map<string, "objects" | "packs" | "maintenance">();
   const schedules = new Map<string, PackSchedule>();
@@ -689,9 +689,9 @@ export function createWorktreeGitMaintenance(
         continue;
       }
       const state: { stage: "objects" | "packs" | "maintenance" } = { stage: "packs" };
-      const context = captureAurotroneStateWorkerContext({ env });
+      const context = captureMaxStateWorkerContext({ env });
       try {
-        await withAurotroneStateLeaseAsync(
+        await withMaxStateLeaseAsync(
           {
             scope: "projects.git-maintenance",
             key: repoRoot,
@@ -838,7 +838,7 @@ export function createWorktreeGitMaintenance(
         );
       } catch (error) {
         assertCurrent();
-        if (error instanceof AurotroneStateLeaseError || error instanceof GitPackIndexBusyError) {
+        if (error instanceof MaxStateLeaseError || error instanceof GitPackIndexBusyError) {
           scheduled.at = 0;
           log.warn(`worktree Git maintenance deferred for ${repoRoot}: ${error.message}`);
           progress.record(
@@ -846,7 +846,7 @@ export function createWorktreeGitMaintenance(
             "deferred",
             error instanceof GitPackIndexBusyError
               ? error.message
-              : error.code === "AUROTRONE_STATE_LEASE_HELD"
+              : error.code === "MAX_STATE_LEASE_HELD"
                 ? "Project checkout or Git maintenance is busy; retry on the next cleanup pass"
                 : "Git maintenance lease was lost; retry on the next cleanup pass",
             repoRoot,
@@ -866,8 +866,8 @@ export function createWorktreeGitMaintenance(
         await report("suspended");
         const recovery =
           state.stage === "objects"
-            ? "Check the promisor remote, then run aurotrone worktrees gc --retry-deferred to resume object repair."
-            : "Repair the repository, then run aurotrone worktrees gc --retry-deferred or restart the Gateway to retry.";
+            ? "Check the promisor remote, then run max worktrees gc --retry-deferred to resume object repair."
+            : "Repair the repository, then run max worktrees gc --retry-deferred or restart the Gateway to retry.";
         log.warn(
           `worktree Git maintenance suspended (${state.stage}) for ${repoRoot}: ${String(error)}\n${recovery}`,
         );

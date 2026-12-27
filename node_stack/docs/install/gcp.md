@@ -1,14 +1,14 @@
 ---
-summary: "Run Aurotrone Gateway 24/7 on a GCP Compute Engine VM with Docker"
+summary: "Run Max Gateway 24/7 on a GCP Compute Engine VM with Docker"
 doc-schema-version: 1
 read_when:
-  - You want Aurotrone running 24/7 on GCP
+  - You want Max running 24/7 on GCP
   - You want a persistent Gateway on a Compute Engine VM
   - You need GCP provisioning, firewall, or SSH tunnel guidance
 title: "GCP"
 ---
 
-Run a persistent Aurotrone Gateway on a Debian Compute Engine VM. This page
+Run a persistent Max Gateway on a Debian Compute Engine VM. This page
 covers GCP provisioning, network access, and machine operations; the shared
 [Docker VM runtime](/install/docker-vm-runtime) page owns container setup,
 persistence, custom binaries, verification, and updates.
@@ -44,8 +44,8 @@ in [Docker VM runtime](/install/docker-vm-runtime).
 
   <Step title="Create the project">
     ```bash
-    gcloud projects create my-aurotrone-project --name="Aurotrone Gateway"
-    gcloud config set project my-aurotrone-project
+    gcloud projects create my-max-project --name="Max Gateway"
+    gcloud config set project my-max-project
     gcloud services enable compute.googleapis.com
     ```
 
@@ -65,7 +65,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
     Create a Debian 12 VM:
 
     ```bash
-    gcloud compute instances create aurotrone-gateway \
+    gcloud compute instances create max-gateway \
       --zone=us-central1-a \
       --machine-type=e2-standard-2 \
       --boot-disk-size=20GB \
@@ -93,7 +93,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
 
   <Step title="Connect over SSH">
     ```bash
-    gcloud compute ssh aurotrone-gateway --zone=us-central1-a
+    gcloud compute ssh max-gateway --zone=us-central1-a
     ```
 
     SSH key propagation can take a minute or two after VM creation. Wait and
@@ -115,7 +115,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
     Reconnect so the group change takes effect, then verify the installation:
 
     ```bash
-    gcloud compute ssh aurotrone-gateway --zone=us-central1-a
+    gcloud compute ssh max-gateway --zone=us-central1-a
     docker --version
     docker compose version
     ```
@@ -130,9 +130,9 @@ On the VM, follow [Docker VM runtime](/install/docker-vm-runtime) from
 maintained setup script uses these GCP host paths by default:
 
 ```bash
-export AUROTRONE_CONFIG_DIR="$HOME/.aurotrone"
-export AUROTRONE_WORKSPACE_DIR="$HOME/.aurotrone/workspace"
-export AUROTRONE_AUTH_PROFILE_SECRET_DIR="$HOME/.aurotrone-auth-profile-secrets"
+export MAX_CONFIG_DIR="$HOME/.max"
+export MAX_WORKSPACE_DIR="$HOME/.max/workspace"
+export MAX_AUTH_PROFILE_SECRET_DIR="$HOME/.max-auth-profile-secrets"
 ```
 
 If a source build ends with `Killed`, `ResourceExhausted`, or exit code 137,
@@ -143,7 +143,7 @@ resize the VM before retrying.
 From your laptop, open an SSH tunnel and leave it running:
 
 ```bash
-gcloud compute ssh aurotrone-gateway --zone=us-central1-a -- -L 18789:127.0.0.1:18789
+gcloud compute ssh max-gateway --zone=us-central1-a -- -L 18789:127.0.0.1:18789
 ```
 
 Open `http://127.0.0.1:18789/`. Paste the Gateway token from the VM's `.env`
@@ -151,10 +151,10 @@ when prompted. To reprint the dashboard URL or approve a browser device, run on
 the VM:
 
 ```bash
-cd aurotrone
-docker compose run --rm aurotrone-cli dashboard --no-open
-docker compose run --rm aurotrone-cli devices list
-docker compose run --rm aurotrone-cli devices approve <requestId>
+cd max
+docker compose run --rm max-cli dashboard --no-open
+docker compose run --rm max-cli devices list
+docker compose run --rm max-cli devices approve <requestId>
 ```
 
 ## Troubleshooting
@@ -176,11 +176,11 @@ Check that your account has Compute OS Login or Compute OS Admin Login permissio
 ### Resize after an out-of-memory build
 
 ```bash
-gcloud compute instances stop aurotrone-gateway --zone=us-central1-a
-gcloud compute instances set-machine-type aurotrone-gateway \
+gcloud compute instances stop max-gateway --zone=us-central1-a
+gcloud compute instances set-machine-type max-gateway \
   --zone=us-central1-a \
   --machine-type=e2-medium
-gcloud compute instances start aurotrone-gateway --zone=us-central1-a
+gcloud compute instances start max-gateway --zone=us-central1-a
 ```
 
 ## Use a deployment service account
@@ -189,11 +189,11 @@ For personal setup, your user account is enough. Automation should use a
 dedicated service account with the narrowest role that works:
 
 ```bash
-gcloud iam service-accounts create aurotrone-deploy \
-  --display-name="Aurotrone Deployment"
+gcloud iam service-accounts create max-deploy \
+  --display-name="Max Deployment"
 
-gcloud projects add-iam-policy-binding my-aurotrone-project \
-  --member="serviceAccount:aurotrone-deploy@my-aurotrone-project.iam.gserviceaccount.com" \
+gcloud projects add-iam-policy-binding my-max-project \
+  --member="serviceAccount:max-deploy@my-max-project.iam.gserviceaccount.com" \
   --role="roles/compute.instanceAdmin.v1"
 ```
 
@@ -205,7 +205,7 @@ Avoid the Owner role. See
 - [Channels](/channels)
 - [Nodes](/nodes)
 - [Gateway configuration](/gateway/configuration)
-- [Docker VM Runtime](/install/docker-vm-runtime#update-aurotrone)
+- [Docker VM Runtime](/install/docker-vm-runtime#update-max)
 
 ## Related
 

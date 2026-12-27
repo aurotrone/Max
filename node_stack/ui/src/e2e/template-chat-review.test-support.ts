@@ -1,4 +1,4 @@
-import type { TemplatesDraftsReviewResult } from "@aurotrone/gateway-protocol";
+import type { TemplatesDraftsReviewResult } from "@max/gateway-protocol";
 
 export const sessionKey = "agent:main:dashboard:template-request";
 const draftId = "ec8f46b0-4ca3-4991-8a73-dfdcc8764087";
@@ -91,7 +91,7 @@ export const historyMessages = [
     details: {
       pluginView: {
         type: "plugin_view",
-        pluginId: "aurotrone",
+        pluginId: "max",
         viewId: "template-review",
         version: 1,
         toolName: "screen",

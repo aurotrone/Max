@@ -4,12 +4,12 @@ import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as sessionEntryReads from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import * as storeLookup from "../session-utils-store-lookup.js";
 import { prepareAgentContentPhase } from "./agent-content-phase.js";
@@ -18,18 +18,18 @@ import type { AgentTurnContext } from "./types.js";
 const SYNTHETIC_PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
   await state?.cleanup();
 });
 
 async function contentFixture(agentId: string, primary: string, global = false) {
-  const testState = await createAurotroneTestState({
+  const testState = await createMaxTestState({
     label: global ? "agent-content-owner" : "agent-content-offload",
   });
   state = testState;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: global

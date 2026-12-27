@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { DEFAULT_CONTEXT_TOKENS, resolveDefaultModelMaxTokens } from "../agents/defaults.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
@@ -74,11 +74,11 @@ export const legacyOutputCapCheck: HealthCheck = {
         path,
         message:
           `Provider "${displayProvider}" has saved maxTokens values matching former onboarding defaults on ${listed}${more}. ` +
-          `Aurotrone's default output cap for models without a known limit is now up to ${next} tokens. ` +
+          `Max's default output cap for models without a known limit is now up to ${next} tokens. ` +
           "A provider catalog limit may leave the output cap unchanged or lower it when the saved value is removed.",
         fixHint:
           "If you did not choose these values, remove maxTokens from those model rows to use the provider catalog limit or the new default. Keep them if your server needs the lower cap.",
-        docsUrl: "https://docs.aurotrone.ai/concepts/model-providers/custom-providers",
+        docsUrl: "https://docs.max.ai/concepts/model-providers/custom-providers",
       });
     }
     return findings;

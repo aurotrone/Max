@@ -12,27 +12,27 @@ import {
   resolveUnmentionedGroupInboundPolicy,
   type BuildChannelInboundEventContextParams,
   type BuildMentionRegexesOptions,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
-import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
-import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
+import { hasControlCommand } from "max/plugin-sdk/command-detection";
+import { isAbortRequestText } from "max/plugin-sdk/command-primitives-runtime";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   TelegramDirectConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/config-contracts";
 import {
   createInternalHookEvent,
   fireAndForgetHook,
   toInternalMessageReceivedContext,
   triggerInternalHook,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { formatAudioTranscriptForAgent } from "max/plugin-sdk/media-understanding-runtime";
+import type { MsgContext } from "max/plugin-sdk/reply-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import type { NormalizedAllowFrom } from "./bot-access.js";
 import type {
   TelegramLogger,
@@ -72,12 +72,12 @@ type TelegramMentionFacts = NonNullable<
 >;
 
 const loadMediaUnderstandingRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/media-runtime"),
+  () => import("max/plugin-sdk/media-runtime"),
 );
 
 export async function resolveTelegramInboundBody(params: {
   nativeCommandNames?: ReadonlyMap<string, string>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   primaryCtx: TelegramContext;
   msg: TelegramContext["message"];
   allMedia: TelegramMediaRef[];

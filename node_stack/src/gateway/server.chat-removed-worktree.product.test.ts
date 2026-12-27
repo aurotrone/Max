@@ -3,7 +3,7 @@ import "./server-start.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import * as sandbox from "../agents/sandbox/context.js";
@@ -30,7 +30,7 @@ import {
 
 it("explains a removed active session worktree without a snapshot before preparing its sandbox", async () => {
   const state = await createProductState("chat-removed-worktree");
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+  vi.stubEnv("MAX_TEST_FAST", "0");
   const terminal = createDeferredCore<string>();
   const sessionKey = "agent:main:removed-worktree";
   const provider = buildMockOpenAiResponsesProvider("http://127.0.0.1:1", "removed-worktree");
@@ -147,7 +147,7 @@ it.each(["snapshot", "fresh", "protected-projection", "incognito"])(
   { timeout: 90_000 },
   async (mode) => {
     const state = await createProductState("chat-explicit-restore-worktree");
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     const requests: string[] = [];
     const failures: unknown[] = [];
     const providerServer = productProvider(failures, (body, response) => {
@@ -325,7 +325,7 @@ it.each(["snapshot", "fresh", "protected-projection", "incognito"])(
       }
       await client.request("worktrees.remove", { id: created.worktree.id });
       await updateRegistryWorktree(process.env, created.worktree.id, {
-        snapshotRef: "refs/aurotrone/snapshots/unavailable",
+        snapshotRef: "refs/max/snapshots/unavailable",
       });
       await expect(
         client.request("worktrees.restore", { id: created.worktree.id }),
@@ -345,7 +345,7 @@ it.each(["snapshot", "fresh", "protected-projection", "incognito"])(
 
 it("recovers missing registry records: re-adopts live checkouts, restores fresh checkouts when source exists, and marks unavailable when source is gone", async () => {
   const state = await createProductState("chat-missing-worktree-record");
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+  vi.stubEnv("MAX_TEST_FAST", "0");
   const sessionKey = "agent:main:dashboard:missing-registry-record";
   const renamed = createDeferredCore<unknown>();
   const provider = buildMockOpenAiResponsesProvider("http://127.0.0.1:1", "missing-record");

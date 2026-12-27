@@ -7,11 +7,11 @@ import {
   RequestedModelUnsupportedError,
   type AcpSessionStore,
 } from "acpx/runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   createHeldCall,
@@ -38,8 +38,8 @@ afterEach(() => vi.restoreAllMocks());
 
 function withFixture(run: Parameters<typeof withProcessRuntime>[1]) {
   return withProcessRuntime("acpx-admission", run, {
-    aurotroneToolsMcpBridgeEnabled: true,
-    mcpServers: [{ name: "aurotrone-tools", command: process.execPath, args: [], env: [] }],
+    maxToolsMcpBridgeEnabled: true,
+    mcpServers: [{ name: "max-tools", command: process.execPath, args: [], env: [] }],
   });
 }
 
@@ -104,7 +104,7 @@ it("preserves a queued same-key admission when its predecessor fails", async () 
 
 const gatewayServer = (bearer: string) => ({
   type: "http" as const,
-  name: "aurotrone",
+  name: "max",
   url: "http://127.0.0.1:1/mcp",
   headers: [{ name: "Authorization", value: `Bearer ${bearer}` }],
 });
@@ -377,8 +377,8 @@ it("re-attaches a native session with each turn's Gateway tool server", async ()
     },
     {
       args: ["--http-mcp"],
-      aurotroneToolsMcpBridgeEnabled: true,
-      mcpServers: [{ ...userServer, name: "aurotrone-tools" }, userServer],
+      maxToolsMcpBridgeEnabled: true,
+      mcpServers: [{ ...userServer, name: "max-tools" }, userServer],
     },
   );
 }, 25_000);
@@ -410,7 +410,7 @@ it.each([[undefined], [[gatewayServer("turn-1")]]])(
         });
         expect(await readContext(runtime, handle)).toMatchObject({ mcpServers: offered ?? [] });
       },
-      { args: ["--http-mcp"], mcpServers: [{ ...userServer, name: "aurotrone" }] },
+      { args: ["--http-mcp"], mcpServers: [{ ...userServer, name: "max" }] },
     );
   },
   25_000,
@@ -421,10 +421,10 @@ it("fails the launch when a configured server already uses the Gateway tool serv
     "acpx-native-tools-collision",
     async ({ runtime }) => {
       await expect(runtime.ensureSession(nativeInput([gatewayServer("turn-1")]))).rejects.toThrow(
-        'The acpx mcpServers setting defines "aurotrone"',
+        'The acpx mcpServers setting defines "max"',
       );
     },
-    { args: ["--http-mcp"], mcpServers: [{ ...userServer, name: "aurotrone" }] },
+    { args: ["--http-mcp"], mcpServers: [{ ...userServer, name: "max" }] },
   );
 }, 25_000);
 

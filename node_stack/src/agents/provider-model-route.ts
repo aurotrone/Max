@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   findConfiguredProviderModel,
   projectModelProviderConfig,
@@ -14,7 +14,7 @@ import {
   projectConfigOntoRuntimeSourceSnapshot,
 } from "../config/runtime-source-projection.js";
 import type { ModelApi, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import { getCurrentPluginMetadataSnapshotRequiredRuntime } from "../plugins/plugin-metadata-snapshot-required.js";
 import {
@@ -35,7 +35,7 @@ export function canonicalizeProviderModelId(providerId: string, modelId: string)
 export function isProviderModelRerouted(
   requested: { provider: string; model: string },
   effective: { provider: string; model: string; responseModel?: string },
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): boolean {
   const provider = normalizeProviderId(requested.provider);
   if (provider !== normalizeProviderId(effective.provider)) {
@@ -166,18 +166,18 @@ export function createProviderModelCatalogRoutePolicy(providerId: string) {
 }
 
 const preparedRouteConfigs = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   {
     snapshot: ReturnType<typeof getRuntimeConfigSnapshotMetadata>;
-    routes: Map<string, AurotroneConfig>;
+    routes: Map<string, MaxConfig>;
   }
 >();
 
 export function projectProviderModelRouteConfig(params: {
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   route: ProviderModelRouteCandidate;
-}): AurotroneConfig {
+}): MaxConfig {
   const canReuse =
     getRuntimeConfigCapture(params.config) || params.config === getRuntimeConfigSnapshot();
   const key = canReuse
@@ -204,7 +204,7 @@ export function projectProviderModelRouteConfig(params: {
     return projected;
   }
   const config = captureRuntimeConfig(projected);
-  const nextRoutes = routes ?? new Map<string, AurotroneConfig>();
+  const nextRoutes = routes ?? new Map<string, MaxConfig>();
   nextRoutes.set(key, config);
   preparedRouteConfigs.set(params.config, { snapshot, routes: nextRoutes });
   return config;

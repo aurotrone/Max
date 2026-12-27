@@ -1,9 +1,9 @@
 import type { Insertable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createChannelIngressQueue,
   type ChannelIngressQueue,
@@ -70,19 +70,19 @@ export function createTestIngressQueue(
 }
 
 export async function withTempState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  return await withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-ingress-drain-", applyEnv: false },
+  return await withMaxTestState(
+    { layout: "state-only", prefix: "max-ingress-drain-", applyEnv: false },
     ({ stateDir }) => fn(stateDir),
   );
 }
 
 export function seedPendingBacklog(stateDir: string, total: number): void {
-  const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
-  const kysely = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">>(
+  const database = openMaxStateDatabase({ env: { MAX_STATE_DIR: stateDir } });
+  const kysely = getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "channel_ingress_events">>(
     database.db,
   );
   for (let offset = 0; offset < total; offset += 500) {
-    const rows: Array<Insertable<AurotroneStateKyselyDatabase["channel_ingress_events"]>> = [];
+    const rows: Array<Insertable<MaxStateKyselyDatabase["channel_ingress_events"]>> = [];
     const end = Math.min(offset + 500, total);
     for (let index = offset; index < end; index += 1) {
       rows.push({

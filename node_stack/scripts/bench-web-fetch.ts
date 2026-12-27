@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import type { LookupFn } from "../src/infra/net/ssrf.js";
 import * as cliArgs from "./lib/arg-utils.mts";
 import { writeReportArtifact } from "./lib/report-cli-helpers.mts";
@@ -74,11 +74,11 @@ const SHELL_HTML = `<!doctype html>
   </body>
 </html>`;
 
-const TEXT_BODY = "Aurotrone web_fetch direct text benchmark body.".repeat(160);
+const TEXT_BODY = "Max web_fetch direct text benchmark body.".repeat(160);
 const MARKDOWN_BODY = "# Web Fetch Benchmark\n\n" + "- markdown list item\n".repeat(220);
 
 const lookupFn: LookupFn = async () => [{ address: "93.184.216.34", family: 4 }];
-const toolConfig: AurotroneConfig = {
+const toolConfig: MaxConfig = {
   tools: {
     web: {
       fetch: {
@@ -151,7 +151,7 @@ function parseOptions(args = process.argv.slice(2)) {
 }
 
 function printUsage(): void {
-  process.stdout.write(`Aurotrone web_fetch benchmark
+  process.stdout.write(`Max web_fetch benchmark
 
 Usage:
   pnpm perf:web-fetch -- [options]

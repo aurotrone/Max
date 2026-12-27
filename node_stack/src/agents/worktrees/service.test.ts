@@ -14,9 +14,9 @@ import {
 import * as commandRunner from "../../process/exec-runner.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { InvalidWorktreeBaseRefError } from "./base-ref.js";
 import {
@@ -94,8 +94,8 @@ describe("ManagedWorktreeService", () => {
     afterEach(async () => {
       vi.restoreAllMocks();
       runLeaseTesting.resetForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
       cleanup();
     }),
@@ -132,10 +132,10 @@ describe("ManagedWorktreeService", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.realpath(tempDirs.make("aurotrone-worktrees-"));
+    root = await fs.realpath(tempDirs.make("max-worktrees-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
     now = Date.now();
     service = new ManagedWorktreeService({
       env,
@@ -377,7 +377,7 @@ exec git-upload-pack "$1"
       }),
     ).rejects.toThrow(InvalidWorktreeBaseRefError);
 
-    expect(await git(repo, "branch", "--list", "aurotrone/ambiguous-ref")).toBe("");
+    expect(await git(repo, "branch", "--list", "max/ambiguous-ref")).toBe("");
     expect(await service.list()).toEqual([]);
   });
 
@@ -392,10 +392,10 @@ exec git-upload-pack "$1"
       );
 
       expect(await git(repo, "worktree", "list", "--porcelain")).toBe(before);
-      expect(await git(repo, "branch", "--list", `aurotrone/${name}`)).toBe("");
+      expect(await git(repo, "branch", "--list", `max/${name}`)).toBe("");
       expect(await service.list()).toEqual([]);
       await expect(
-        fs.readdir(path.join(env.AUROTRONE_STATE_DIR!, "worktrees")),
+        fs.readdir(path.join(env.MAX_STATE_DIR!, "worktrees")),
       ).rejects.toMatchObject({
         code: "ENOENT",
       });
@@ -460,7 +460,7 @@ exec git-upload-pack "$1"
       await expect(service.create({ repoRoot: repo, name: "offline" })).rejects.toThrow(
         "Remote default branch is unavailable. Repair origin or choose an explicit worktree base ref.",
       );
-      expect(await git(repo, "branch", "--list", "aurotrone/offline")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/offline")).toBe("");
     },
   );
 
@@ -514,7 +514,7 @@ exec git-upload-pack "$1"
         },
       });
       await expect(creation).rejects.toMatchObject(
-        admission === "aborted" ? { code: "AUROTRONE_STATE_LEASE_ABORTED" } : closed,
+        admission === "aborted" ? { code: "MAX_STATE_LEASE_ABORTED" } : closed,
       );
       expect(checkoutFailed).toBe(true);
       expectCheckoutTimeouts(
@@ -523,7 +523,7 @@ exec git-upload-pack "$1"
         [30_000, 60_000],
       );
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("stale-remote");
-      expect(await git(repo, "branch", "--list", "aurotrone/stale-remote")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/stale-remote")).toBe("");
     },
   );
 
@@ -641,7 +641,7 @@ exec git-upload-pack "$1"
     expect(await git(restored.path, "branch", "--show-current")).toBe(created.branch);
     expect(await git(restored.path, "rev-parse", "HEAD")).toBe(originalHead);
     expect(await git(restored.path, "log", "--format=%s", created.branch)).not.toContain(
-      "Aurotrone worktree snapshot",
+      "Max worktree snapshot",
     );
     for (const file of [
       "README.md",
@@ -741,12 +741,12 @@ exec git-upload-pack "$1"
     }
 
     it("removes an allocated worktree when its commit guard closes during setup", async () => {
-      const setup = path.join(repo, ".aurotrone");
+      const setup = path.join(repo, ".max");
       await fs.mkdir(setup);
       const closed = path.join(setup, "authority-closed");
       await fs.writeFile(
         path.join(setup, "worktree-setup.sh"),
-        '#!/bin/sh\ntouch "$AUROTRONE_SOURCE_TREE_PATH/.aurotrone/authority-closed"\n',
+        '#!/bin/sh\ntouch "$MAX_SOURCE_TREE_PATH/.max/authority-closed"\n',
         { mode: 0o755 },
       );
       await expect(
@@ -765,7 +765,7 @@ exec git-upload-pack "$1"
       expect(existsSync(closed)).toBe(true);
 
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("closed-authority");
-      expect(await git(repo, "branch", "--list", "aurotrone/closed-authority")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/closed-authority")).toBe("");
       expect(listRegistryWorktrees(env)).toEqual([]);
     });
 

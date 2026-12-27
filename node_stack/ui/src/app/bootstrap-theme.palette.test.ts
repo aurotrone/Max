@@ -12,7 +12,7 @@ const disposals: Array<() => void> = [];
 let theme: ReturnType<typeof createApplicationTheme>;
 let snapshots: Mock<() => (string | undefined)[]>;
 beforeEach(({ onTestFinished }) => {
-  const existingFontLinks = new Set(document.querySelectorAll('link[id^="aurotrone-typeface-"]'));
+  const existingFontLinks = new Set(document.querySelectorAll('link[id^="max-typeface-"]'));
   const previous = loadSettings();
   saveSettings({ ...previous, theme: "auro", themeMode: "light" });
   const { gateway } = createGatewayStoreTestStore({ settings: loadSettings() });
@@ -30,10 +30,10 @@ beforeEach(({ onTestFinished }) => {
     theme.dispose();
     gateway.stop();
     saveSettings(previous);
-    document.querySelectorAll('[id^="aurotrone-theme-palette-"]').forEach((link) => link.remove());
+    document.querySelectorAll('[id^="max-theme-palette-"]').forEach((link) => link.remove());
     document.documentElement.removeAttribute("style");
     vi.restoreAllMocks();
-    for (const link of document.querySelectorAll('link[id^="aurotrone-typeface-"]')) {
+    for (const link of document.querySelectorAll('link[id^="max-typeface-"]')) {
       if (!existingFontLinks.has(link)) {
         link.remove();
       }
@@ -41,7 +41,7 @@ beforeEach(({ onTestFinished }) => {
   });
 });
 
-const pendingPalette = () => document.getElementById("aurotrone-theme-palette-tide")!;
+const pendingPalette = () => document.getElementById("max-theme-palette-tide")!;
 
 it("publishes authored selection without reapplying the previous document appearance", () => {
   const root = document.documentElement;

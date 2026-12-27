@@ -1,9 +1,9 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeCapabilityProviderId } from "../../plugins/provider-registry-shared.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "./device-provider-identity.js";
@@ -11,7 +11,7 @@ import type { WorkerPlacementDispatchRequest } from "./service-contract.js";
 import type { WorkerSessionWorkspace } from "./session-workspace.js";
 
 export function isPairedDeviceDestination(
-  cfg: Pick<AurotroneConfig, "cloudWorkers">,
+  cfg: Pick<MaxConfig, "cloudWorkers">,
   target:
     | { deviceId?: string; profileId?: string; inheritedProfile?: { providerId: string } }
     | undefined,
@@ -48,7 +48,7 @@ class CloudWorkerProjectProfileError extends Error {
 }
 
 export async function resolveProjectProfileDestination(params: {
-  cfg: Pick<AurotroneConfig, "cloudWorkers">;
+  cfg: Pick<MaxConfig, "cloudWorkers">;
   workspace: WorkerSessionWorkspace;
 }) {
   let originUrl = params.workspace.kind === "repository" ? params.workspace.repository.url : "";
@@ -97,7 +97,7 @@ type WorkerPlacementDestination =
     };
 
 export function resolveWorkerPlacementDestination(params: {
-  cfg: Pick<AurotroneConfig, "cloudWorkers">;
+  cfg: Pick<MaxConfig, "cloudWorkers">;
   profileId?: string;
   deviceId?: string;
   machineClass?: string;

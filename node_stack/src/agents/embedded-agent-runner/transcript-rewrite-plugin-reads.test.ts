@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { expectDefined } from "@max/normalization-core";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 import { afterEach, beforeAll, expect, it } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import { resetSessionEntryLifecycle } from "../../config/sessions/session-accessor.js";

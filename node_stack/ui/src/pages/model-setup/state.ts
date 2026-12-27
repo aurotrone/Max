@@ -60,10 +60,10 @@ export type ModelSetupVerifyState =
 export type ModelSetupWizardStartMethod =
   | "mcp.authLogin"
   | "models.authLogin"
-  | "aurotrone.setup.auth.start"
-  | "aurotrone.setup.prepare.start"
-  | "aurotrone.setup.activate.start"
-  | "aurotrone.setup.runtime.start";
+  | "max.setup.auth.start"
+  | "max.setup.prepare.start"
+  | "max.setup.activate.start"
+  | "max.setup.runtime.start";
 
 export type ModelSetupWizardResult =
   | WizardNextResult

@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { expectDefined } from "@max/normalization-core";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { listAgentEntries } from "../../agents/agent-roster.js";
 import { redactChannelStatusSummaryBaseUrl } from "../../channels/account-snapshot-fields.js";
 import {
@@ -16,7 +16,7 @@ import { resolveUnavailableChannelAccountSnapshot } from "../../channels/status/
 import { tryResolveLegacyCompatibilityAgentId } from "../../config/legacy.default-agent-owner.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import type { SessionEntrySummary } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isDiagnosticFlagEnabled } from "../../infra/diagnostic-flags.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
@@ -77,7 +77,7 @@ const healthLog = createSubsystemLogger("health");
 type HealthSnapshotAudience = "public" | "admin";
 
 const debugHealth = (
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   message: string,
   meta?: Record<string, unknown>,
 ) => {
@@ -86,7 +86,7 @@ const debugHealth = (
   }
 };
 
-export function resolveHealthAgentOrder(cfg: AurotroneConfig) {
+export function resolveHealthAgentOrder(cfg: MaxConfig) {
   const defaultAgentId = tryResolveLegacyCompatibilityAgentId(cfg);
   const entries = listAgentEntries(cfg);
   const seen = new Set<string>();
@@ -128,7 +128,7 @@ function projectHealthSessions(
 }
 
 export async function buildHealthAgentSummaries(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   order: ReturnType<typeof resolveHealthAgentOrder>,
   projection?: SessionRowProjection,
 ): Promise<AgentHealthSummary[]> {
@@ -136,7 +136,7 @@ export async function buildHealthAgentSummaries(
 }
 
 async function prepareHealthAgentSummaries(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   { defaultAgentId, ordered }: ReturnType<typeof resolveHealthAgentOrder>,
   projection?: SessionRowProjection,
   cronState?: Pick<GatewayCronState, "storePath" | "readHeartbeatSummary">,
@@ -193,7 +193,7 @@ async function prepareHealthAgentSummaries(
   };
 }
 
-function buildPluginHealthSummary(cfg: AurotroneConfig): PluginHealthSummary | undefined {
+function buildPluginHealthSummary(cfg: MaxConfig): PluginHealthSummary | undefined {
   function projectError(
     plugin: NonNullable<ReturnType<typeof getActivePluginRegistry>>["plugins"][number] | undefined,
     error: PluginHealthErrorSummary,
@@ -292,7 +292,7 @@ function resolveHealthProbeTimeoutMs(deadlineAtMs: number): number {
 
 async function buildHealthAccountRecord(params: {
   plugin: ChannelPlugin;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   defaultAccountId: string;
   includeSensitive: boolean;
@@ -648,7 +648,7 @@ export async function collectGatewayHealthSnapshot(params: {
   };
 }
 
-async function readRuntimeHealthConfig(): Promise<AurotroneConfig> {
+async function readRuntimeHealthConfig(): Promise<MaxConfig> {
   const { getRuntimeConfig } = await import("../../config/config.js");
   return getRuntimeConfig();
 }

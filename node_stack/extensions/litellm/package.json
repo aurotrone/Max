@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/litellm-provider",
+  "name": "@max/litellm-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone LiteLLM provider plugin",
+  "description": "Max LiteLLM provider plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

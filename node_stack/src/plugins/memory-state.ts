@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
 import { wrapCurrentPluginInstance } from "./plugin-instance-scope.js";
@@ -191,7 +191,7 @@ function adoptEligibleRuntimeMemoryRegistrations<T extends { pluginId: string }>
 export function adoptRuntimeMemoryRegistrations(
   targetRegistry: PluginRegistry,
   runtimeRegistry: PluginRegistry,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): PluginRegistry {
   const normalizedConfig = normalizePluginsConfig(config.plugins);
   const canAdopt = (pluginId: string) => {
@@ -397,7 +397,7 @@ export function listMemoryPromptPreparations(): MemoryPromptPreparationRegistrat
   return [...requireActivePluginRegistry().memoryPromptPreparations];
 }
 export function resolveMemoryFlushPlan(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   nowMs?: number;
   contextWindowTokens?: number;
 }): MemoryFlushPlanResolution | null {
@@ -455,7 +455,7 @@ export function setStandaloneMemoryOwner(
 }
 
 export function resolveLoadedMemoryProviderKind(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): "native" | "legacy" | undefined {
   const current = getMemoryCapability()?.capability;
   if (current?.providerRuntime || current?.runtime) {
@@ -516,7 +516,7 @@ function isValidMemoryPublicArtifact(
 }
 
 export async function listActiveMemoryPublicArtifacts(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<MemoryPluginPublicArtifact[]> {
   const capability = getMemoryCapability();
   const pluginId = capability?.pluginId;

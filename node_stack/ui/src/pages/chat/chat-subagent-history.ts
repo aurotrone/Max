@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readTranscriptDisplayPosition } from "../../../../src/chat/transcript-display-position.js";
 import { extractToolCardsCached } from "../../lib/chat/tool-cards.ts";
 import {
@@ -24,7 +24,7 @@ export function indexRecordedSubagentStopNames(messages: readonly unknown[]) {
         positions.set(id, {
           index,
           canonical: readTranscriptDisplayPosition(
-            asOptionalRecord(asOptionalRecord(item.message)?.["__aurotrone"])?.transcriptPosition,
+            asOptionalRecord(asOptionalRecord(item.message)?.["__max"])?.transcriptPosition,
           ),
         });
       }
@@ -44,7 +44,7 @@ export function indexRecordedSubagentStopNames(messages: readonly unknown[]) {
     for (const item of coalesceToolActivityMessages(items)) {
       if (
         item.kind !== "message" ||
-        asOptionalRecord(asOptionalRecord(item.message)?.["__aurotrone"])?.catalogSource === true
+        asOptionalRecord(asOptionalRecord(item.message)?.["__max"])?.catalogSource === true
       ) {
         continue;
       }

@@ -34,8 +34,8 @@ export function makeRuntimeParitySummary(): QaParitySuiteSummary {
           scenarioId: "approval-turn-tool-followthrough",
           drift: "none",
           cells: {
-            aurotrone: {
-              runtime: "aurotrone",
+            max: {
+              runtime: "max",
               status: "pass",
               transcriptBytes: '{"role":"assistant"}\n',
               toolCalls: [{ tool: "read_file", argsHash: "a", resultHash: "r" }],
@@ -66,8 +66,8 @@ export function makeRuntimeParitySummary(): QaParitySuiteSummary {
           drift: "tool-call-shape",
           driftDetails: "tool call 1 differs",
           cells: {
-            aurotrone: {
-              runtime: "aurotrone",
+            max: {
+              runtime: "max",
               status: "pass",
               transcriptBytes: '{"role":"assistant"}\n',
               toolCalls: [{ tool: "read_file", argsHash: "a", resultHash: "r" }],
@@ -98,7 +98,7 @@ export function makeRuntimeParitySummary(): QaParitySuiteSummary {
     run: {
       providerMode: "mock-openai",
       primaryModel: "openai/gpt-5.6-luna",
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
     },
   };
 }

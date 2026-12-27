@@ -15,10 +15,10 @@ export type {
   EmbeddedRunAttemptParams,
   EmbeddedRunAttemptParamsV2,
   EmbeddedRunAttemptParamsV3,
-  AurotroneAgentToolResult,
+  MaxAgentToolResult,
 } from "./agent-harness-runtime.js";
-export { createAurotroneCodingTools } from "../agents/agent-tools.js";
-export { createAurotroneCodingToolsAsync } from "../agents/agent-tools.async.js";
+export { createMaxCodingTools } from "../agents/agent-tools.js";
+export { createMaxCodingToolsAsync } from "../agents/agent-tools.async.js";
 export { createCodexAppServerToolResultExtensionRunner } from "../agents/harness/codex-app-server-extensions.js";
 export {
   resolveWebSearchToolPolicy,

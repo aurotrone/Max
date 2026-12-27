@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import * as cjk from "@aurotrone/normalization-core/cjk-chars";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import * as cjk from "@max/normalization-core/cjk-chars";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createSolidPngBuffer } from "../../../../test/helpers/image-fixtures.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -12,7 +12,7 @@ import type { Context, ImageContent, Model } from "../../../llm/types.js";
 import type { PluginHookBeforeAgentRunEvent } from "../../../plugins/hook-types.js";
 import { createHookRunner } from "../../../plugins/hooks.js";
 import { createMockPluginRegistry } from "../../../plugins/hooks.test-helpers.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../state/max-agent-db.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   vi.unstubAllEnvs();
 });
 
@@ -163,7 +163,7 @@ describe("runEmbeddedAttemptPromptPhase", () => {
   it.each([false, true])(
     "gates prepared prompt-path images before inference (block: %s)",
     async (block) => {
-      const workspace = imageDirs.make("aurotrone-image-gate-");
+      const workspace = imageDirs.make("max-image-gate-");
       const imagePath = path.join(workspace, "picture.png");
       const bytes = createSolidPngBuffer(2, 2, { r: 17, g: 33, b: 49 });
       await fs.writeFile(imagePath, bytes);
@@ -380,7 +380,7 @@ describe("runEmbeddedAttemptPromptPhase", () => {
       role: "user",
       content: [{ type: "text", text: message }],
       idempotencyKey: "hook-block:before_agent_run:user:run-1",
-      __aurotrone: { beforeAgentRunBlocked: { blockedBy, blockedAt: expect.any(Number) } },
+      __max: { beforeAgentRunBlocked: { blockedBy, blockedAt: expect.any(Number) } },
     });
     expect(fixture.input.prepared.sessionRuntime.agentSession.activeSession.messages).toEqual(
       messages,
@@ -532,7 +532,7 @@ describe("runEmbeddedAttemptPromptPhase", () => {
       sessionManager
         .getBranch()
         .filter(
-          (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
+          (entry) => entry.type === "custom" && entry.customType === "max.system-prompt",
         ),
     ).toHaveLength(1);
     expect(fixture.order).toEqual([

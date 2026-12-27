@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { clamp } from "aurotrone/plugin-sdk/number-runtime";
+import { clamp } from "max/plugin-sdk/number-runtime";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { runCommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+} from "max/plugin-sdk/plugin-entry";
+import { runCommandWithTimeout, type SpawnResult } from "max/plugin-sdk/process-runtime";
 import {
   asFiniteNumber as readFiniteNumber,
   safeParseJsonRecord,
   truncateUtf16Safe,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
 import {
   resolveLinuxNodePluginConfigFromHost,
   type ResolvedLinuxNodePluginConfig,
@@ -39,7 +39,7 @@ function assertToolResult(result: SpawnResult, code: string): void {
 }
 
 function isCapabilityEnabledForHost(
-  context: AurotronePluginNodeHostCommandAvailabilityContext,
+  context: MaxPluginNodeHostCommandAvailabilityContext,
   capability: keyof ResolvedLinuxNodePluginConfig,
 ): boolean {
   return resolveLinuxNodePluginConfigFromHost(context.config)?.[capability].enabled === true;
@@ -196,14 +196,14 @@ async function listLinuxVideoDevices(ffmpeg: string): Promise<VideoDevice[]> {
 
 async function withTempFile<T>(suffix: string, run: (filePath: string) => Promise<T>): Promise<T> {
   return await withTempWorkspace(
-    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-linux-node-" },
+    { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-linux-node-" },
     async ({ dir }) => await run(path.join(dir, `capture${suffix}`)),
   );
 }
 
 export function createLinuxNodeCommands(
   config: ResolvedLinuxNodePluginConfig,
-): AurotronePluginNodeHostCommand[] {
+): MaxPluginNodeHostCommand[] {
   const platform = process.platform;
   const env = process.env;
   const findWhereAmI = (searchEnv = env) =>
@@ -227,7 +227,7 @@ export function createLinuxNodeCommands(
   };
   const isAvailable =
     (capability: keyof ResolvedLinuxNodePluginConfig, tool: "ffmpeg" | "notify-send") =>
-    (context: AurotronePluginNodeHostCommandAvailabilityContext) =>
+    (context: MaxPluginNodeHostCommandAvailabilityContext) =>
       platform === "linux" &&
       isCapabilityEnabledForHost(context, capability) &&
       resolveExecutable(tool, context.env) !== null;

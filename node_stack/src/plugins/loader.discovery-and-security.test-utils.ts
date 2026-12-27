@@ -5,7 +5,7 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { warnWhenAllowlistIsOpen } from "./loader-provenance.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
@@ -24,7 +24,7 @@ import {
   updatePluginManifest,
   memoryPluginBody,
   writeBundledPlugin,
-  makeAurotroneDevSourceRoot,
+  makeMaxDevSourceRoot,
   writeWorkspacePlugin,
   withStateDir,
   loadRegistryFromSinglePlugin,
@@ -66,7 +66,7 @@ async function loadInstalledGlobalPluginFixture(stateDir: string, pluginId: stri
     },
   });
 
-  return loadAurotronePlugins({
+  return loadMaxPlugins({
     cache: false,
     config: {
       plugins: {
@@ -82,14 +82,14 @@ async function loadInstalledGlobalPluginFixture(stateDir: string, pluginId: stri
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadAurotronePlugins", () => {
+describe("loadMaxPlugins", () => {
   it("loads every entry in a multi-entry package pack under its derived id", () => {
     useNoBundledPlugins();
     const stateDir = makePluginLoaderTempDir();
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       writeMultiEntryPluginPack(path.join(stateDir, "extensions", "pack"));
 
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         config: {
           plugins: {
@@ -175,11 +175,11 @@ describe("loadAurotronePlugins", () => {
 
           return withEnv(
             {
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-              AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_BUNDLED_PLUGINS_DIR: undefined,
             },
             () =>
-              loadAurotronePlugins({
+              loadMaxPlugins({
                 cache: false,
                 config: {
                   plugins: {
@@ -190,7 +190,7 @@ describe("loadAurotronePlugins", () => {
               }),
           );
         },
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const a = registry.plugins.find((entry) => entry.id === "memory-a");
           const b = registry.plugins.find((entry) => entry.id === "memory-b");
           expect(b?.status).toBe("loaded");
@@ -219,9 +219,9 @@ describe("loadAurotronePlugins", () => {
           });
           updatePluginManifest({ dir: memoryADir }, { kind: "memory" });
           updatePluginManifest({ dir: memoryBDir }, { kind: "memory" });
-          process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
+          process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
 
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             config: {
               plugins: {
@@ -235,7 +235,7 @@ describe("loadAurotronePlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const a = registry.plugins.find((entry) => entry.id === "memory-a");
           const b = registry.plugins.find((entry) => entry.id === "memory-b");
           expect(a?.status).toBe("disabled");
@@ -253,11 +253,11 @@ describe("loadAurotronePlugins", () => {
 
           return withEnv(
             {
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-              AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_BUNDLED_PLUGINS_DIR: undefined,
             },
             () =>
-              loadAurotronePlugins({
+              loadMaxPlugins({
                 cache: false,
                 config: {
                   plugins: {
@@ -268,7 +268,7 @@ describe("loadAurotronePlugins", () => {
               }),
           );
         },
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const entry = registry.plugins.find((item) => item.id === "memory-off");
           expect(entry?.status).toBe("disabled");
         },
@@ -283,7 +283,7 @@ describe("loadAurotronePlugins", () => {
     const runtimePluginBody = (id: string, includeRecall: boolean, direct: boolean) => `
       const trace = (line) => require("node:fs").appendFileSync(${JSON.stringify(tracePath)}, line + "\\n");
       const id = ${JSON.stringify(id)};
-      ${direct ? 'const { registerMemoryCapability } = require("aurotrone/plugin-sdk/memory-host-core");' : ""}
+      ${direct ? 'const { registerMemoryCapability } = require("max/plugin-sdk/memory-host-core");' : ""}
       module.exports = {
         id,
         kind: "memory",
@@ -329,7 +329,7 @@ describe("loadAurotronePlugins", () => {
       body: runtimePluginBody("memory-core", true, false),
     });
     updatePluginManifest(sidecar, { kind: "memory" });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
 
     const config = {
       plugins: {
@@ -342,7 +342,7 @@ describe("loadAurotronePlugins", () => {
         },
       },
     };
-    const registry = loadAurotronePlugins({ cache: false, config });
+    const registry = loadMaxPlugins({ cache: false, config });
     const resolved = resolveMemoryCapabilityRegistration(registry.memoryCapabilities);
     const acquired = await getActiveMemorySearchManagerCore({
       cfg: config,
@@ -377,7 +377,7 @@ describe("loadAurotronePlugins", () => {
 
           const override = writeSimplePlugin("shadow");
 
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             config: {
               plugins: {
@@ -417,7 +417,7 @@ describe("loadAurotronePlugins", () => {
               filename: "index.cjs",
             });
 
-            return loadAurotronePlugins({
+            return loadMaxPlugins({
               cache: false,
               config: {
                 plugins: {
@@ -444,7 +444,7 @@ describe("loadAurotronePlugins", () => {
             body: simplePluginBody("demo-installed-duplicate"),
           });
           const stateDir = makePluginLoaderTempDir();
-          return withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+          return withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
             loadInstalledGlobalPluginFixture(stateDir, "demo-installed-duplicate"),
           );
         },
@@ -458,17 +458,17 @@ describe("loadAurotronePlugins", () => {
         label: "dev source bundled beats installed global duplicate",
         pluginId: "demo-dev-source-duplicate",
         loadRegistry: () => {
-          const devSourceRoot = makeAurotroneDevSourceRoot();
+          const devSourceRoot = makeMaxDevSourceRoot();
           const bundledPluginsDir = path.join(devSourceRoot, "extensions");
           writeBundledPlugin({
             id: "demo-dev-source-duplicate",
             body: simplePluginBody("demo-dev-source-duplicate"),
             bundledDir: path.join(bundledPluginsDir, "demo-dev-source-duplicate"),
           });
-          process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
+          process.env.MAX_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
           const stateDir = makePluginLoaderTempDir();
           return withEnvAsync(
-            { AUROTRONE_DEV_SOURCE_ROOT: devSourceRoot, AUROTRONE_STATE_DIR: stateDir },
+            { MAX_DEV_SOURCE_ROOT: devSourceRoot, MAX_STATE_DIR: stateDir },
             () => loadInstalledGlobalPluginFixture(stateDir, "demo-dev-source-duplicate"),
           );
         },
@@ -486,7 +486,7 @@ describe("loadAurotronePlugins", () => {
             body: memoryPluginBody("memory-lancedb"),
           });
           return withStateDir((stateDir) => {
-            const globalDir = path.join(stateDir, "node_modules", "@aurotrone", "memory-lancedb");
+            const globalDir = path.join(stateDir, "node_modules", "@max", "memory-lancedb");
             mkdirSafe(globalDir);
             const globalPlugin = writePlugin({
               id: "memory-lancedb",
@@ -513,9 +513,9 @@ describe("loadAurotronePlugins", () => {
               path.join(globalDir, "package.json"),
               JSON.stringify(
                 {
-                  name: "@aurotrone/memory-lancedb",
+                  name: "@max/memory-lancedb",
                   version: "2026.5.12-beta.1",
-                  aurotrone: { extensions: ["./index.cjs"] },
+                  max: { extensions: ["./index.cjs"] },
                 },
                 null,
                 2,
@@ -523,7 +523,7 @@ describe("loadAurotronePlugins", () => {
               "utf-8",
             );
 
-            return loadAurotronePlugins({
+            return loadMaxPlugins({
               cache: false,
               config: {
                 plugins: {
@@ -535,8 +535,8 @@ describe("loadAurotronePlugins", () => {
                   installs: {
                     "memory-lancedb": {
                       source: "npm",
-                      spec: "@aurotrone/memory-lancedb",
-                      resolvedName: "@aurotrone/memory-lancedb",
+                      spec: "@max/memory-lancedb",
+                      resolvedName: "@max/memory-lancedb",
                       resolvedVersion: "2026.5.12-beta.1",
                       installPath: globalDir,
                     },
@@ -579,7 +579,7 @@ describe("loadAurotronePlugins", () => {
         expectedWarnings: 0,
         loadRegistry: (warnings: string[]) => {
           const plugin = writeSimplePlugin("warn-open-allow-config");
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             config: {
@@ -600,7 +600,7 @@ describe("loadAurotronePlugins", () => {
             id: "warn-open-allow-workspace",
           });
           return (warnings: string[]) =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               cache: false,
               workspaceDir,
               logger: createWarningLogger(warnings),
@@ -637,7 +637,7 @@ describe("loadAurotronePlugins", () => {
       id: "warn-explicitly-enabled-plugin",
     });
     const warnings: string[] = [];
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -659,7 +659,7 @@ describe("loadAurotronePlugins", () => {
       id: "warn-mismatch-allow-plugin",
     });
     const warnings: string[] = [];
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -688,7 +688,7 @@ describe("loadAurotronePlugins", () => {
       id: "warn-partial-allow-plugin",
     });
     const warnings: string[] = [];
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -720,7 +720,7 @@ describe("loadAurotronePlugins", () => {
       id: "warn-noise-workspace-plugin",
     });
     const warnings: string[] = [];
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -757,7 +757,7 @@ describe("loadAurotronePlugins", () => {
       const config = {
         plugins: { entries: { "bundled-helper": { enabled: true } } },
       };
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config,
@@ -774,11 +774,11 @@ describe("loadAurotronePlugins", () => {
       expect(openAllowWarning).toContain("also restricts bundled plugins");
       expect(openAllowWarning).toContain('"warn-open-allow-remediation": { "enabled": true }');
       expect(openAllowWarning).not.toContain('"plugins": { "allow": [');
-      expect(openAllowWarning).toContain("aurotrone plugins list --enabled --verbose");
-      expect(openAllowWarning).toContain("aurotrone plugins inspect warn-open-allow-remediation");
+      expect(openAllowWarning).toContain("max plugins list --enabled --verbose");
+      expect(openAllowWarning).toContain("max plugins inspect warn-open-allow-remediation");
 
       warnings.length = 0;
-      const explicitlyEnabledRegistry = loadAurotronePlugins({
+      const explicitlyEnabledRegistry = loadMaxPlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: {
@@ -811,7 +811,7 @@ describe("loadAurotronePlugins", () => {
   it("distinguishes load permission from capability trust in the untracked-provenance warning", () => {
     useNoBundledPlugins();
     const stateDir = makePluginLoaderTempDir();
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       const globalDir = path.join(stateDir, "extensions", "warn-untracked-remediation");
       mkdirSafe(globalDir);
       writePlugin({
@@ -822,7 +822,7 @@ describe("loadAurotronePlugins", () => {
       });
 
       const warnings: string[] = [];
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: {
@@ -835,11 +835,11 @@ describe("loadAurotronePlugins", () => {
       const untrackedWarning = warnings.find(
         (msg) =>
           msg.includes("warn-untracked-remediation") &&
-          msg.includes("Aurotrone can't verify where this plugin came from"),
+          msg.includes("Max can't verify where this plugin came from"),
       );
       expect(untrackedWarning).toBeDefined();
-      expect(untrackedWarning).toContain("Aurotrone can't verify where this plugin came from");
-      expect(untrackedWarning).toContain("aurotrone plugins inspect warn-untracked-remediation");
+      expect(untrackedWarning).toContain("Max can't verify where this plugin came from");
+      expect(untrackedWarning).toContain("max plugins inspect warn-untracked-remediation");
       expect(untrackedWarning).toContain(
         "plugins.allow lets it load, but does not make it trusted",
       );
@@ -850,10 +850,10 @@ describe("loadAurotronePlugins", () => {
       const diagnostic = registry.diagnostics.find(
         (entry) =>
           entry.pluginId === "warn-untracked-remediation" &&
-          entry.message.includes("Aurotrone can't verify where this plugin came from"),
+          entry.message.includes("Max can't verify where this plugin came from"),
       );
-      expect(diagnostic?.message).toContain("Aurotrone can't verify where this plugin came from");
-      expect(diagnostic?.message).toContain("aurotrone plugins inspect warn-untracked-remediation");
+      expect(diagnostic?.message).toContain("Max can't verify where this plugin came from");
+      expect(diagnostic?.message).toContain("max plugins inspect warn-untracked-remediation");
       expect(diagnostic?.message).toContain(
         "plugins.allow lets it load, but does not make it trusted",
       );
@@ -891,8 +891,8 @@ describe("loadAurotronePlugins", () => {
     expect(message).toContain("(+2 more)");
     expect(message).not.toContain('"plugins":');
     expect(message).toContain("also restricts bundled plugins");
-    expect(message).toContain("aurotrone plugins list --enabled --verbose");
-    expect(message).toContain("aurotrone plugins inspect <id>");
+    expect(message).toContain("max plugins list --enabled --verbose");
+    expect(message).toContain("max plugins inspect <id>");
   });
 
   it("handles workspace-discovered plugins according to trust and precedence", () => {
@@ -906,7 +906,7 @@ describe("loadAurotronePlugins", () => {
             id: "workspace-helper",
           });
 
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -916,7 +916,7 @@ describe("loadAurotronePlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectPluginOriginAndStatus({
             registry,
             pluginId: "workspace-helper",
@@ -935,7 +935,7 @@ describe("loadAurotronePlugins", () => {
             id: "workspace-helper",
           });
 
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -946,7 +946,7 @@ describe("loadAurotronePlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectPluginOriginAndStatus({
             registry,
             pluginId: "workspace-helper",
@@ -970,7 +970,7 @@ describe("loadAurotronePlugins", () => {
             id: "shadowed",
           });
 
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -1004,13 +1004,13 @@ describe("loadAurotronePlugins", () => {
       id: "profile-aware",
       body: simplePluginBody("profile-aware"),
     });
-    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(plugin.dir, "max.plugin.json", {
       id: "profile-aware",
       enabledByDefault: true,
       configSchema: EMPTY_PLUGIN_SCHEMA,
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: bundledDir,
       config: {
@@ -1038,7 +1038,7 @@ describe("loadAurotronePlugins", () => {
       filename: "unscoped.cjs",
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -1070,7 +1070,7 @@ describe("loadAurotronePlugins", () => {
             });
 
             const warnings: string[] = [];
-            const registry = loadAurotronePlugins({
+            const registry = loadMaxPlugins({
               cache: false,
               logger: createWarningLogger(warnings),
               config: {
@@ -1088,7 +1088,7 @@ describe("loadAurotronePlugins", () => {
         label: "warns when loaded non-bundled plugin has no provenance and no allowlist is set",
         loadRegistry: () => {
           const stateDir = makePluginLoaderTempDir();
-          return withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+          return withEnv({ MAX_STATE_DIR: stateDir }, () => {
             const globalDir = path.join(stateDir, "extensions", "rogue");
             mkdirSafe(globalDir);
             writePlugin({
@@ -1099,7 +1099,7 @@ describe("loadAurotronePlugins", () => {
             });
 
             const warnings: string[] = [];
-            const registry = loadAurotronePlugins({
+            const registry = loadMaxPlugins({
               cache: false,
               logger: createWarningLogger(warnings),
               config: {
@@ -1118,7 +1118,7 @@ describe("loadAurotronePlugins", () => {
         loadRegistry: () => {
           const { plugin, env } = createEnvResolvedPluginFixture("tracked-load-path");
           const warnings: string[] = [];
-          const registry = loadAurotronePlugins({
+          const registry = loadMaxPlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             env,
@@ -1144,7 +1144,7 @@ describe("loadAurotronePlugins", () => {
         loadRegistry: () => {
           const { plugin, env } = createEnvResolvedPluginFixture("tracked-install-path");
           const warnings: string[] = [];
-          const registry = loadAurotronePlugins({
+          const registry = loadMaxPlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             env,
@@ -1191,7 +1191,7 @@ describe("loadAurotronePlugins", () => {
   it("uses the source runtime snapshot allowlist for plugin trust checks", () => {
     useNoBundledPlugins();
     const stateDir = makePluginLoaderTempDir();
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       const globalDir = path.join(stateDir, "extensions", "trusted-plugin");
       mkdirSafe(globalDir);
       writePlugin({
@@ -1223,7 +1223,7 @@ describe("loadAurotronePlugins", () => {
       setRuntimeConfigSnapshot(runtimeConfig, sourceConfig);
 
       const warnings: string[] = [];
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: runtimeConfig,
@@ -1240,7 +1240,7 @@ describe("loadAurotronePlugins", () => {
         warnings.filter(
           (message) =>
             message.includes("trusted-plugin") &&
-            message.includes("Aurotrone can't verify where this plugin came from"),
+            message.includes("Max can't verify where this plugin came from"),
         ),
       ).toHaveLength(1);
     });
@@ -1300,8 +1300,8 @@ describe("loadAurotronePlugins", () => {
       throw err;
     }
 
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
-    const registry = loadAurotronePlugins({
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: bundledDir,
       config: {
@@ -1339,7 +1339,7 @@ describe("loadAurotronePlugins", () => {
       }`,
     });
 
-    const registry = withEnv({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    const registry = withEnv({ MAX_STATE_DIR: stateDir }, () =>
       loadAllowedPlugin(plugin, {
         onlyPluginIds: ["runtime-introspection"],
       }),
@@ -1352,7 +1352,7 @@ describe("loadAurotronePlugins", () => {
   it("suppresses trust warning logs for non-activating snapshot loads", () => {
     useNoBundledPlugins();
     const stateDir = makePluginLoaderTempDir();
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       const globalDir = path.join(stateDir, "extensions", "rogue");
       mkdirSafe(globalDir);
       writePlugin({
@@ -1363,7 +1363,7 @@ describe("loadAurotronePlugins", () => {
       });
 
       const warnings: string[] = [];
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         activate: false,
         cache: false,
         logger: createWarningLogger(warnings),
@@ -1379,7 +1379,7 @@ describe("loadAurotronePlugins", () => {
         registry,
         level: "warn",
         pluginId: "rogue",
-        message: "Aurotrone can't verify where this plugin came from",
+        message: "Max can't verify where this plugin came from",
       });
     });
   });
@@ -1408,7 +1408,7 @@ describe("loadAurotronePlugins", () => {
       "utf-8",
     );
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: plugin.dir,
       config: {

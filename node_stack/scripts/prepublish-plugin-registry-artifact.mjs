@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PREPUBLISH_PLUGIN_REGISTRY_MANIFEST = "prepublish-plugin-registry.json";
-const SCHEMA = "aurotrone.prepublish-plugin-registry/v1";
+const SCHEMA = "max.prepublish-plugin-registry/v1";
 const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
 const SOURCE_SHA_PATTERN = /^[0-9a-f]{40}$/u;
 const PACKAGE_NAME_PATTERN = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/u;
@@ -225,8 +225,8 @@ function findPublishablePlugin(repoRoot, packageName) {
     );
   }
   const match = matches[0];
-  if (match.packageJson.aurotrone?.release?.publishToNpm !== true) {
-    throw new Error(`${packageName} is not marked aurotrone.release.publishToNpm`);
+  if (match.packageJson.max?.release?.publishToNpm !== true) {
+    throw new Error(`${packageName} is not marked max.release.publishToNpm`);
   }
   return match;
 }
@@ -244,9 +244,9 @@ function readPreparedRegistryPackages(preparedBundleDir, sourceSha, candidateVer
     "prepared npm bundle",
   );
   if (
-    bundle.schema !== "aurotrone.npm-package-bundle/v1" ||
+    bundle.schema !== "max.npm-package-bundle/v1" ||
     bundle.releaseSha !== sourceSha ||
-    bundle.packageName !== "aurotrone" ||
+    bundle.packageName !== "max" ||
     bundle.packageVersion !== candidateVersion ||
     !Array.isArray(bundle.corePackageTarballs) ||
     !Array.isArray(bundle.dependencyTarballs)
@@ -318,13 +318,13 @@ process.stdout.write(JSON.stringify(candidates));`,
     if (
       !candidate ||
       typeof candidate.npmSpec !== "string" ||
-      (candidate.versionBoundToAurotrone !== undefined &&
-        typeof candidate.versionBoundToAurotrone !== "boolean")
+      (candidate.versionBoundToMax !== undefined &&
+        typeof candidate.versionBoundToMax !== "boolean")
     ) {
       throw new Error("selected runtime plugin policy contains an invalid install candidate");
     }
     if (
-      !candidate.versionBoundToAurotrone ||
+      !candidate.versionBoundToMax ||
       !requiredPackages.includes(candidate.npmSpec) ||
       candidate.minimumCompatibleVersion === undefined
     ) {

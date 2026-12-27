@@ -236,7 +236,7 @@ export function createPluginDiscovery(gateway: PluginDiscoveryGateway, onChange:
         intent: params.intent,
         ...(params.category ? { category: params.category } : {}),
         ...(params.query ? { query: params.query } : {}),
-        ...(params.manual ? { searchSource: "aurotrone-control-ui" } : {}),
+        ...(params.manual ? { searchSource: "max-control-ui" } : {}),
         ...(params.cursor ? { cursor: params.cursor } : {}),
         pageSize: CATALOG_PAGE_SIZE,
       },

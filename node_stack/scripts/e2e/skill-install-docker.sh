@@ -10,11 +10,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-skill-install-e2e" AUROTRONE_SKILL_INSTALL_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-skill-install-e2e" MAX_SKILL_INSTALL_E2E_IMAGE)"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz skill-install "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 skill-install empty)"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz skill-install "${MAX_CURRENT_PACKAGE_TGZ:-}")"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 skill-install empty)"
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 docker_e2e_build_or_reuse "$IMAGE_NAME" skill-install "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "bare"
@@ -24,10 +24,10 @@ run_logged_print \
   skill-install-run \
   docker_e2e_run_with_harness \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
-  -e "AUROTRONE_SKILL_INSTALL_E2E_QUERY=${AUROTRONE_SKILL_INSTALL_E2E_QUERY:-}" \
-  -e "AUROTRONE_SKILL_INSTALL_E2E_SLUG=${AUROTRONE_SKILL_INSTALL_E2E_SLUG:-}" \
-  -e "AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG=${AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG:-}" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_SKILL_INSTALL_E2E_QUERY=${MAX_SKILL_INSTALL_E2E_QUERY:-}" \
+  -e "MAX_SKILL_INSTALL_E2E_SLUG=${MAX_SKILL_INSTALL_E2E_SLUG:-}" \
+  -e "MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG=${MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG:-}" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   "$IMAGE_NAME" \
   bash scripts/e2e/lib/skills/aurohub-install-proof.sh

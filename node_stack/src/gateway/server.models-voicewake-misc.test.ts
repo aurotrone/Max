@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { WebSocket } from "ws";
 import { resetPreparedModelCatalogStateForTest } from "../agents/prepared-model-runtime.test-support.js";
@@ -42,8 +42,8 @@ type ModelCatalogRpcEntry = { id: string; provider: string };
 
 function configPath() {
   return expectDefined(
-    process.env.AUROTRONE_CONFIG_PATH || undefined,
-    "Missing AUROTRONE_CONFIG_PATH",
+    process.env.MAX_CONFIG_PATH || undefined,
+    "Missing MAX_CONFIG_PATH",
   );
 }
 
@@ -88,7 +88,7 @@ test("broadcasts normalized Voice Wake triggers without changing saved routes", 
         mode: GATEWAY_CLIENT_MODES.NODE,
       },
     });
-    const defaults = ["aurotrone", "claude", "computer"];
+    const defaults = ["max", "claude", "computer"];
     expect((await firstEventP).payload?.triggers).toEqual(defaults);
     const routing = {
       version: 1,

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { SessionEvent } from "@microsoft/copilot-sdk";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { buildAssistantMessage } from "./event-bridge-transcript.js";
 import { attachEventBridge, type SessionLike } from "./event-bridge.js";

@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
 import type { SolidRouteProps } from "../../app-route-types.tsx";
@@ -87,7 +87,7 @@ async function setup() {
     [...outlet.querySelectorAll<HTMLInputElement>(`${sidebar} input[role="switch"]`)].at(-1)!;
   await waitForSolid(() => expect(observerToggle()).toBeDefined());
   const picker = () =>
-    outlet.querySelector<HTMLElement>(`${sidebar} aurotrone-select-picker.model-picker__select`)!;
+    outlet.querySelector<HTMLElement>(`${sidebar} max-select-picker.model-picker__select`)!;
   return {
     held,
     retried,

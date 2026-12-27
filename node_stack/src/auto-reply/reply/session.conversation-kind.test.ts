@@ -4,7 +4,7 @@ import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { buildChannelInboundEventContext } from "../../channels/inbound-event/context.js";
 import { listConversations } from "../../config/sessions/conversation-registry.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveChatSendCallerContext } from "../../gateway/server-methods/gateway-client-identity.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -14,12 +14,12 @@ describe("dashboard turns retain external conversation identity", () => {
   const tempDirs = createTempDirTracker();
   let stateDir: string;
   let storePath: string;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
 
   beforeEach(() => {
-    stateDir = tempDirs.make("aurotrone-conversation-kind-");
+    stateDir = tempDirs.make("max-conversation-kind-");
     storePath = path.join(stateDir, "agents/main/sessions/sessions.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     cfg = {
       agents: { defaults: { workspace: stateDir } },
       session: { store: storePath, dmScope: "per-channel-peer" },

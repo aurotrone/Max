@@ -240,8 +240,8 @@ export class AppSidebarOwner extends AppSidebarSessionNavigationElement implemen
 
   get nativeGatewaySnapshot(): NativeGatewaysSnapshot | null {
     // SAFETY: The macOS dashboard injects its encoded gateway snapshot at this key; browsers leave it unset.
-    const snapshot = (window as Window & { __AUROTRONE_NATIVE_GATEWAYS__?: NativeGatewaysSnapshot })[
-      "__AUROTRONE_NATIVE_GATEWAYS__"
+    const snapshot = (window as Window & { __MAX_NATIVE_GATEWAYS__?: NativeGatewaysSnapshot })[
+      "__MAX_NATIVE_GATEWAYS__"
     ];
     return snapshot && Array.isArray(snapshot.gateways) ? snapshot : null;
   }
@@ -643,14 +643,14 @@ export class AppSidebarOwner extends AppSidebarSessionNavigationElement implemen
             </div>
             <Show when={this.devGitBranch}>
               <div class="sidebar-shell__footer">
-                <aurotrone-tooltip prop:content={this.devGitBranch ?? undefined}>
+                <max-tooltip prop:content={this.devGitBranch ?? undefined}>
                   <div class="sidebar-footer-branch">
                     <span class="sidebar-footer-branch__icon" aria-hidden="true">
                       <Icon name="gitBranch" />
                     </span>
                     <span class="sidebar-footer-branch__name">{this.devGitBranch}</span>
                   </div>
-                </aurotrone-tooltip>
+                </max-tooltip>
               </div>
             </Show>
             <Show

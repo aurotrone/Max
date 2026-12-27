@@ -93,16 +93,16 @@ it("preserves verified plugin quarantine while an older writable parent defers r
 
   await withEnvAsync(
     {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-      AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
-      AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
+      MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
     },
     () =>
       withPluginConfig((result) => {
         expectDeferredPlugin(
           result,
-          'Let the current update or repair finish. If this warning remains afterward, run "aurotrone update repair"',
+          'Let the current update or repair finish. If this warning remains afterward, run "max update repair"',
         );
       }),
   );
@@ -113,20 +113,20 @@ it("preserves verified plugin quarantine while an older writable parent defers r
 });
 
 it("keeps missing plugins deferred and reports host-link repair warnings", async () => {
-  const hostWarning = "Failed to repair installed Aurotrone host peer links: EACCES";
+  const hostWarning = "Failed to repair installed Max host peer links: EACCES";
   mocks.runPostCorePluginConvergence.mockResolvedValueOnce(
     makeStartupConvergenceResult({
       warnings: [
         {
           reason: hostWarning,
           message: hostWarning,
-          guidance: ["Run `aurotrone doctor --fix` to retry plugin repair."],
+          guidance: ["Run `max doctor --fix` to retry plugin repair."],
         },
         {
           pluginId: "discord",
           reason: "missing-install-path: install path missing",
           message: 'Plugin "discord" has no install path.',
-          guidance: ["Run `aurotrone update repair` to retry plugin repair."],
+          guidance: ["Run `max update repair` to retry plugin repair."],
         },
       ],
       smokeFailures: [
@@ -136,9 +136,9 @@ it("keeps missing plugins deferred and reports host-link repair warnings", async
   );
   await withPluginConfig((result) => {
     expect(result.warnings).toContain(
-      `${hostWarning} Run \`aurotrone doctor --fix\` to retry plugin repair.`,
+      `${hostWarning} Run \`max doctor --fix\` to retry plugin repair.`,
     );
-    expectDeferredPlugin(result, 'Run "aurotrone update repair"');
+    expectDeferredPlugin(result, 'Run "max update repair"');
   });
   expect(mocks.recordDeferredPluginMigrations).toHaveBeenCalledWith({
     env: process.env,
@@ -165,6 +165,6 @@ it("bounds and redacts recorded migration warnings while preserving Doctor guida
   expect(warning?.length).toBeLessThan(2200);
   expect(warning).toContain("… (see startup log)");
   expect(warning).toContain(
-    'Run "aurotrone doctor --fix" against the same state/config, then restart the gateway.',
+    'Run "max doctor --fix" against the same state/config, then restart the gateway.',
   );
 });

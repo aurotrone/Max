@@ -1,6 +1,6 @@
 import { lookup as dnsLookup } from "node:dns/promises";
-import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { toErrorObject as toLintErrorObject } from "@max/normalization-core/error-coercion";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { getGlobalDispatcher, setGlobalDispatcher, type Dispatcher } from "undici";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
@@ -19,7 +19,7 @@ import {
   resetGlobalUndiciStreamTimeoutsForTests,
 } from "./undici-global-dispatcher.js";
 
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 const { agentCtor, envHttpProxyAgentCtor, proxyAgentCtor, logWarnMock } = vi.hoisted(() => {
   function createMockDispatcher(
     this: { options: unknown; dispatch: Dispatcher["dispatch"] },
@@ -116,8 +116,8 @@ function clearProxyEnv() {
 }
 function managedProxy(mode = "gateway-only") {
   clearProxyEnv();
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-  vi.stubEnv("AUROTRONE_PROXY_LOOPBACK_MODE", mode);
+  vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+  vi.stubEnv("MAX_PROXY_LOOPBACK_MODE", mode);
   vi.stubEnv("http_proxy", "http://127.0.0.1:7890");
   installRuntime();
 }
@@ -293,7 +293,7 @@ describe("guarded fetch policy", () => {
       async () => {
         throw new Error("ambient fetch cannot pin DNS");
       },
-      { __aurotroneAcceptsDispatcher: true },
+      { __maxAcceptsDispatcher: true },
     );
     vi.stubGlobal("fetch", ambient);
     installRuntime(runtimeFetch);
@@ -374,7 +374,7 @@ describe("redirect boundaries", () => {
         "X-Trace": "1",
         Accept: "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "Aurotrone-Test/1.0",
+        "User-Agent": "Max-Test/1.0",
       };
       const originalHeaders = { ...headers };
       if (withSymbols) {
@@ -393,7 +393,7 @@ describe("redirect boundaries", () => {
       expect(Object.fromEntries(new Headers(secondInit(fetchImpl).headers))).toEqual({
         accept: "application/json",
         "content-type": "application/json",
-        "user-agent": "Aurotrone-Test/1.0",
+        "user-agent": "Max-Test/1.0",
       });
       await result.release();
     },
@@ -559,7 +559,7 @@ describe("proxy routing and trust", () => {
     "routes $mode with active=$active and NO_PROXY=$bypass",
     async ({ mode, active, bypass, proxy }) => {
       managedProxy();
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", active ? "1" : "0");
+      vi.stubEnv("MAX_PROXY_ACTIVE", active ? "1" : "0");
       if (bypass) {
         vi.stubEnv("NO_PROXY", "public.example");
       }

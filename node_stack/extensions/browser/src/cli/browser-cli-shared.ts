@@ -1,13 +1,13 @@
-import { runCommandWithRuntime } from "aurotrone/plugin-sdk/cli-runtime";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { callGatewayFromCli, type GatewayRpcOpts } from "aurotrone/plugin-sdk/gateway-runtime";
+import { runCommandWithRuntime } from "max/plugin-sdk/cli-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
+import { callGatewayFromCli, type GatewayRpcOpts } from "max/plugin-sdk/gateway-runtime";
 import {
   addTimerTimeoutGraceMs,
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { danger, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { parseBooleanValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { danger, defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { parseBooleanValue } from "max/plugin-sdk/string-coerce-runtime";
 import {
   BROWSER_REQUEST_GATEWAY_METHOD,
   BROWSER_REQUEST_GATEWAY_SCOPES,

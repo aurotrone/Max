@@ -3,26 +3,26 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { Worker } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { expectDefined } from "@max/normalization-core";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { expect, test, vi } from "vitest";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { sampleTrackedWorkerMemory } from "../../infra/worker-cpu.js";
 import { flushLogger, setLoggerOverride } from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import * as stateCache from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import * as stateCache from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as sqliteArchive from "./session-accessor.sqlite-archive.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { loadSessionEntry } from "./session-accessor.sqlite-entry.js";
@@ -39,12 +39,12 @@ import * as reclamation from "./session-accessor.sqlite-reclamation.js";
 import { registerSessionMaintenancePreserveKeysProvider } from "./store-maintenance-preserve.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 
-async function withState(run: (state: AurotroneTestState) => Promise<void>, fileLog = false) {
+async function withState(run: (state: MaxTestState) => Promise<void>, fileLog = false) {
   const options = {
     scenario: "minimal" as const,
-    ...(fileLog ? { env: { AUROTRONE_TEST_FILE_LOG: "1" } } : {}),
+    ...(fileLog ? { env: { MAX_TEST_FILE_LOG: "1" } } : {}),
   };
-  await withAurotroneTestState(options, async (state) => {
+  await withMaxTestState(options, async (state) => {
     try {
       await run(state);
     } finally {
@@ -59,7 +59,7 @@ async function withState(run: (state: AurotroneTestState) => Promise<void>, file
 }
 
 function createEntryFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionId: string,
   databaseOptions = databaseFor(state),
   env = state.env,
@@ -85,13 +85,13 @@ function createEntryFixture(
   };
 }
 
-function databaseFor(state: AurotroneTestState, env = state.env) {
+function databaseFor(state: MaxTestState, env = state.env) {
   const options = { agentId: "main", env: state.env };
-  return { ...options, path: openAurotroneAgentDatabase(options).path, env };
+  return { ...options, path: openMaxAgentDatabase(options).path, env };
 }
 
 function seed(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionId: string,
   updatedAt = Date.now(),
   env = state.env,
@@ -120,11 +120,11 @@ const preservation = (providerKeys: string[] = []) => ({
   lifecycleIdentities: [],
 });
 
-function maintenanceFixture(state: AurotroneTestState) {
+function maintenanceFixture(state: MaxTestState) {
   const active = seed(state, "active");
   const victim = seed(state, "victim", 1);
   const databaseOptions = databaseFor(state);
-  const identity = readAurotroneAgentDatabaseIdentity(openAurotroneAgentDatabase(databaseOptions));
+  const identity = readMaxAgentDatabaseIdentity(openMaxAgentDatabase(databaseOptions));
   const input = {
     activeSessionKeys: [active.sessionKey],
     archiveDirectory: state.path("archives"),
@@ -148,7 +148,7 @@ function maintenanceFixture(state: AurotroneTestState) {
   return { active, victim, databaseOptions, input, request };
 }
 
-async function logTo(state: AurotroneTestState, name: string) {
+async function logTo(state: MaxTestState, name: string) {
   const file = state.path(name);
   await fs.writeFile(file, "");
   setLoggerOverride({ level: "info", consoleLevel: "silent", file });
@@ -192,9 +192,9 @@ test("refuses changed reclamation inputs at admission without deleting the entry
 test("samples retained Worker buffers and retires it by the requester's symlinked root", () =>
   withState(async (state) => {
     const link = path.join(state.root, "state-link");
-    const stateDir = expectDefined(state.env.AUROTRONE_STATE_DIR, "test state directory");
+    const stateDir = expectDefined(state.env.MAX_STATE_DIR, "test state directory");
     await fs.symlink(stateDir, link, process.platform === "win32" ? "junction" : "dir");
-    const options = { agentId: "main", env: { ...state.env, AUROTRONE_STATE_DIR: link } };
+    const options = { agentId: "main", env: { ...state.env, MAX_STATE_DIR: link } };
     const databaseOptions = reclamation.resolveSessionReclamationDatabaseOptions(options);
     const { plan } = createEntryFixture(state, "linked", databaseOptions, options.env);
     const spawned = observeWorkers();
@@ -206,7 +206,7 @@ test("samples retained Worker buffers and retires it by the requester's symlinke
     );
     expect(sample?.external).toBeGreaterThan(0);
     expect(sample?.arrayBuffers).toBeGreaterThan(0);
-    await closeAurotroneAgentDatabasesAsync(link);
+    await closeMaxAgentDatabasesAsync(link);
     expect(spawned[0]?.threadId).toBe(-1);
     expect(
       sampleTrackedWorkerMemory({ refresh: false }).workerHeaps.some(
@@ -221,16 +221,16 @@ test.each(["established", "first-created"] as const)(
     withState(async (state) => {
       const env =
         sharedState === "first-created"
-          ? { ...state.env, AUROTRONE_STATE_DIR: state.statePath("late-lease-owner") }
+          ? { ...state.env, MAX_STATE_DIR: state.statePath("late-lease-owner") }
           : state.env;
       const { scope, databaseOptions, entry, plan } = createEntryFixture(
         state,
         "synthetic-late-lease",
         databaseFor(state, env),
       );
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
-      const sharedPath = resolveAurotroneStateSqlitePath(databaseOptions.env);
-      const admission = stateCache.captureAurotroneStateDatabaseReadAdmission(sharedPath);
+      await closeMaxAgentDatabasesAsync(state.stateDir);
+      const sharedPath = resolveMaxStateSqlitePath(databaseOptions.env);
+      const admission = stateCache.captureMaxStateDatabaseReadAdmission(sharedPath);
       expect(admission.identity.key.startsWith("path:")).toBe(sharedState === "first-created");
       let revoked = false;
       const workers = observeWorkers((message) => {
@@ -243,21 +243,21 @@ test.each(["established", "first-created"] as const)(
             ownerPid: process.pid,
           });
           expect(admission.identity.key.startsWith("path:")).toBe(sharedState === "first-created");
-          stateCache.clearAurotroneStateDatabaseOpenFailure(sharedPath);
+          stateCache.clearMaxStateDatabaseOpenFailure(sharedPath);
           revoked = true;
           expect(() => admission.assertCurrent()).toThrow("read admission changed");
         }
       });
       await expect(runSqliteSessionReclamation({ plan })).rejects.toThrow(
-        "Aurotrone state database read admission changed",
+        "Max state database read admission changed",
       );
       expect(revoked).toBe(true);
       expect(admission.identity.key).toBe(readDatabasePathIdentitySync(sharedPath).key);
       expect(workers.at(-1)?.threadId).toBe(-1);
       expect(loadSessionEntry(scope)).toEqual(entry);
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      await closeMaxAgentDatabasesAsync(state.stateDir);
       expect(
-        openAurotroneStateDatabase({ env: databaseOptions.env })
+        openMaxStateDatabase({ env: databaseOptions.env })
           .db.prepare("SELECT lease_id FROM agent_database_leases WHERE path = ?")
           .all(databaseOptions.path),
       ).toEqual([]);
@@ -340,7 +340,7 @@ test.each(["active key", "provider"] as const)(
             return;
           }
           raced = true;
-          runAurotroneAgentWriteTransaction((owner) => {
+          runMaxAgentWriteTransaction((owner) => {
             writeSessionEntry(owner, unrelated.sessionKey, {
               sessionId: unrelated.sessionId,
               updatedAt: Date.now(),
@@ -367,7 +367,7 @@ test.each(["active key", "provider"] as const)(
         unregister();
         vi.useRealTimers();
         vi.restoreAllMocks();
-        await closeAurotroneAgentDatabasesAsync(state.stateDir);
+        await closeMaxAgentDatabasesAsync(state.stateDir);
       }
     }),
 );

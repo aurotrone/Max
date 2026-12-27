@@ -12,14 +12,14 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { parseCanonicalSqliteSessionEntry } from "../../config/sessions/session-entry-json.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { resolveSessionWorkStartError } from "../../config/sessions/session-work-start.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { copyPackageDirInstallTransactionRequest } from "../../infra/install-package-dir.js";
 import { auroHubSecurityResponse } from "../../plugins/aurohub.test-fixtures.js";
 import { createAuroHubArchiveFactory } from "../../plugins/aurohub.test-support.js";
 import { resolveDefaultPluginExtensionsDir } from "../../plugins/install-paths.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
 import type { PluginLifecycleRuntimeApply } from "../../plugins/lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { TemplateAddMutationError } from "../../templates/add-mutation-error.js";
 import type { withResolvedAuroHubSource } from "../../templates/aurohub-source.js";
 import {
@@ -29,7 +29,7 @@ import {
 } from "../../templates/gateway-add-plan.js";
 import { templateSourceDirectory } from "../../templates/manifest-contract.js";
 import { readTemplateManifestFile } from "../../templates/reader.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { templatesAddHandlers } from "./templates-add.js";
 import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
@@ -171,7 +171,7 @@ vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 
 afterEach(async () => {
   vi.clearAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 const agentId = "authority-fixture";
 const sessionKey = "agent:authority-fixture:main";
@@ -202,8 +202,8 @@ it.each([
   "intent-retry",
   "instruction-interrupted",
 ] as const)("completes templates.add.apply through final owners: %s", async (boundary) => {
-  await withAurotroneTestState({ label: "template-request-authority" }, async (state) => {
-    let config: AurotroneConfig = {
+  await withMaxTestState({ label: "template-request-authority" }, async (state) => {
+    let config: MaxConfig = {
       gateway: { controlUi: { experimental: { templates: true } } },
       agents: {
         entries: { main: { workspace: state.path("existing-workspace") } },
@@ -219,7 +219,7 @@ it.each([
       JSON.stringify({
         name: coordinate.packageName,
         version: coordinate.version,
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       }),
     );
     await fs.writeFile(path.join(root, "SOUL.md"), "Only verified Template instructions.\n");
@@ -421,7 +421,7 @@ it.each([
           await state.writeConfig(config);
           setRuntimeConfigSnapshot(config);
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         if (boundary.startsWith("cli-")) {
           const retry = await planTemplateAddForGateway({
             config,
@@ -447,7 +447,7 @@ it.each([
           expect(greeting).not.toHaveBeenCalled();
           expect(await fs.readFile(partial, "utf8")).toBe("print(1)");
           await fs.rename(partial, state.path("saved-brief.py"));
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
         respond.mockClear();
         await templatesAddHandlers["templates.add.apply"]!({
@@ -513,13 +513,13 @@ it.each([
 });
 
 it("publishes a Template plugin artifact through its original request", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "template-plugin-request-authority",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-        AUROTRONE_AUROHUB_URL: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+        MAX_AUROHUB_URL: undefined,
         AUROHUB_URL: undefined,
       },
     },
@@ -535,9 +535,9 @@ it("publishes a Template plugin artifact through its original request", async ()
         "package.json": JSON.stringify({
           name: pluginPackage,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         }),
-        "aurotrone.plugin.json": pluginManifest,
+        "max.plugin.json": pluginManifest,
         "index.js": "export default { register() {} };\n",
       });
       pluginIo.detail.mockResolvedValue({
@@ -556,7 +556,7 @@ it("publishes a Template plugin artifact through its original request", async ()
       });
       pluginIo.security.mockResolvedValue(auroHubSecurityResponse(pluginPackage, "1.0.0"));
       pluginIo.download.mockResolvedValue({ ...archive, cleanup: async () => {} });
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         gateway: { controlUi: { experimental: { templates: true } } },
         agents: {
           entries: { main: { workspace: state.path("existing-workspace") } },
@@ -572,7 +572,7 @@ it("publishes a Template plugin artifact through its original request", async ()
         JSON.stringify({
           name: coordinate.packageName,
           version: coordinate.version,
-          aurotrone: { template: "AURO.md" },
+          max: { template: "AURO.md" },
         }),
       );
       const manifestPath = path.join(root, "AURO.md");
@@ -678,7 +678,7 @@ it("publishes a Template plugin artifact through its original request", async ()
         if (!("directory" in held)) {
           throw new Error("Template request settled before the real plugin staging boundary");
         }
-        expect(await fs.readFile(path.join(held.directory, "aurotrone.plugin.json"), "utf8")).toBe(
+        expect(await fs.readFile(path.join(held.directory, "max.plugin.json"), "utf8")).toBe(
           pluginManifest,
         );
         await expect(fs.stat(installedDir)).rejects.toMatchObject({ code: "ENOENT" });
@@ -705,7 +705,7 @@ it("publishes a Template plugin artifact through its original request", async ()
           })
         )?.[pluginId];
         const stored = (await readConfigFileSnapshot()).config;
-        expect(await fs.readFile(path.join(installedDir, "aurotrone.plugin.json"), "utf8")).toBe(
+        expect(await fs.readFile(path.join(installedDir, "max.plugin.json"), "utf8")).toBe(
           pluginManifest,
         );
         expect(record).toMatchObject({
@@ -727,8 +727,8 @@ it("publishes a Template plugin artifact through its original request", async ()
 });
 
 it("loads pre-Template stored session bytes without pending fields and permits ordinary work", async () => {
-  await withAurotroneTestState({ label: "template-session-compatibility" }, async () => {
-    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ label: "template-session-compatibility" }, async () => {
+    const config: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const entry = parseCanonicalSqliteSessionEntry({
       entry_json:

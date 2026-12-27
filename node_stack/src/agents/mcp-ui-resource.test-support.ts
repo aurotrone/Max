@@ -5,5 +5,5 @@ type McpUiResourceTestApi = {
 };
 
 export const testing = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("aurotrone.mcpUiResourceTestApi")
+  Symbol.for("max.mcpUiResourceTestApi")
 ] as McpUiResourceTestApi;

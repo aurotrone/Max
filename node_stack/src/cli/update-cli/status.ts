@@ -13,7 +13,7 @@ import { readSourceConfigBestEffort } from "../../config/config.js";
 import { applyImplicitAgentRosterDefaults } from "../../config/implicit-agent-roster.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import { isDefaultInstallIdentity, resolveIsNixMode } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { validateConfigObjectRaw } from "../../config/validation-core.js";
 import {
   auditGatewayServiceConfig,
@@ -52,7 +52,7 @@ import { updateRunWarningMessages } from "../../infra/update-run-step.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import { defaultRuntime } from "../../runtime.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { withArtifactPreservingStateSnapshot } from "../../state/aurotrone-state-inspection-snapshot.js";
+import { withArtifactPreservingStateSnapshot } from "../../state/max-state-inspection-snapshot.js";
 import { canWriteUpdatePackage } from "../../update/package-write-access.js";
 import { resolveSafeTimeoutDelayMs } from "../../utils/timer-delay.js";
 import { VERSION } from "../../version.js";
@@ -130,7 +130,7 @@ async function inspectUpdateStatus(
 
   const [root, config, runtimeFindings] = await Promise.all([
     inspect<string | null>("installation root", resolveUpdateRoot, null),
-    inspect<AurotroneConfig>("configuration", readSourceConfigBestEffort, {}),
+    inspect<MaxConfig>("configuration", readSourceConfigBestEffort, {}),
     inspect("Node runtime", collectNodeRuntimeFindings, []),
   ]);
   const migrationWarningErrors: string[] = [];
@@ -311,7 +311,7 @@ async function inspectUpdateStatus(
     ? []
     : [
         ...formatConfigIssueLines(configValidation.issues, "", { normalizeRoot: true }),
-        "Run aurotrone doctor --fix to repair the configuration.",
+        "Run max doctor --fix to repair the configuration.",
       ].map(safeMessage);
   const lastGatewayInstallationReplacement = replacement
     ? { ...replacement, reason: safeMessage(replacement.reason) }
@@ -356,7 +356,7 @@ async function inspectUpdateStatus(
     ...pendingMigrations.map((pending) =>
       formatDeferredPluginMigration(
         pending,
-        updateInProgress ? { ...process.env, AUROTRONE_UPDATE_IN_PROGRESS: "1" } : process.env,
+        updateInProgress ? { ...process.env, MAX_UPDATE_IN_PROGRESS: "1" } : process.env,
       ),
     ),
     ...(sessionMigration?.warnings ?? []),
@@ -411,7 +411,7 @@ async function inspectUpdateStatus(
     packageRoot !== null && !(await canWriteUpdatePackage(packageRoot, update.installKind));
   const automaticUpdateHint =
     packageNotWritable && !releaseStatus?.releaseOwner
-      ? `Automatic core updates cannot apply: the package is not writable by the service account. Run: sudo aurotrone update --yes --tag ${channelToNpmTag(channelInfo.channel)}`
+      ? `Automatic core updates cannot apply: the package is not writable by the service account. Run: sudo max update --yes --tag ${channelToNpmTag(channelInfo.channel)}`
       : null;
 
   const displayedRun = activeRun ?? ("lastRun" in runStatus ? runStatus.lastRun : undefined);
@@ -499,7 +499,7 @@ async function inspectUpdateStatus(
     },
   ];
 
-  defaultRuntime.log(theme.heading("Aurotrone update status"));
+  defaultRuntime.log(theme.heading("Max update status"));
   defaultRuntime.log("");
   for (const finding of runtimeFindings) {
     const color =
@@ -585,7 +585,7 @@ async function inspectUpdateStatus(
       }
       if (abandonedRun) {
         defaultRuntime.log(
-          `Abandoned update detected; the Gateway will reconcile its recorded outcome. Stop the Gateway first (${formatCliCommand("aurotrone gateway stop --force")}), then run ${formatCliCommand("aurotrone update repair")} to reconcile it now.`,
+          `Abandoned update detected; the Gateway will reconcile its recorded outcome. Stop the Gateway first (${formatCliCommand("max gateway stop --force")}), then run ${formatCliCommand("max update repair")} to reconcile it now.`,
         );
       }
       const refusedRestartRecovery =
@@ -600,7 +600,7 @@ async function inspectUpdateStatus(
                     (error) => error.section === "service command" && error.message === message,
                   )
                 ) {
-                  printWarning(`Aurotrone couldn’t check how to restart the Gateway: ${message}`);
+                  printWarning(`Max couldn’t check how to restart the Gateway: ${message}`);
                 }
               },
             )

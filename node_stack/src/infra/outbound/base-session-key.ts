@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildAgentSessionKey, type RoutePeer } from "../../routing/resolve-route.js";
 
 export function buildOutboundBaseSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   channel: string;
   accountId?: string | null;

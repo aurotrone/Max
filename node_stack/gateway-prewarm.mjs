@@ -1,21 +1,21 @@
 import { flushCompileCache } from "node:module";
 import { fileURLToPath } from "node:url";
-import { resolveAurotroneCliRespawn } from "./cli-invocation.mjs";
+import { resolveMaxCliRespawn } from "./cli-invocation.mjs";
 import {
-  enableAurotroneCompileCache,
-  resolveAurotroneCompileCacheDirectory,
-  resolveAurotroneCompileCacheRespawnEnv,
+  enableMaxCompileCache,
+  resolveMaxCompileCacheDirectory,
+  resolveMaxCompileCacheRespawnEnv,
 } from "./node-compile-cache.mjs";
 
-const directory = resolveAurotroneCompileCacheDirectory({
+const directory = resolveMaxCompileCacheDirectory({
   installRoot: fileURLToPath(new URL(".", import.meta.url)),
   prewarm: true,
 });
-const respawnEnv = resolveAurotroneCompileCacheRespawnEnv({ directory });
+const respawnEnv = resolveMaxCompileCacheRespawnEnv({ directory });
 if (respawnEnv) {
   const { runRespawnedChild } = await import("./node-runtime-recovery.mjs");
   await runRespawnedChild(
-    resolveAurotroneCliRespawn({
+    resolveMaxCliRespawn({
       entryPath: fileURLToPath(import.meta.url),
       execArgv: [],
       args: [],
@@ -23,7 +23,7 @@ if (respawnEnv) {
     }),
   );
 } else if (directory) {
-  enableAurotroneCompileCache({ directory });
+  enableMaxCompileCache({ directory });
   // Import only: do not start a Gateway or read its configuration/state.
   await import("./dist/gateway-prewarm.js");
   flushCompileCache();

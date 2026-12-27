@@ -1,4 +1,4 @@
-import { readSessionMessageSequence } from "@aurotrone/gateway-client/browser";
+import { readSessionMessageSequence } from "@max/gateway-client/browser";
 import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import {
   buildContextBudgetCategories,
@@ -606,7 +606,7 @@ export type ChatContextPanelProps = {
 export type ChatContextPanel = SolidBridgeElement<ChatContextPanelProps>;
 
 export const ChatContextPanel = defineSolidBridge<ChatContextPanelProps>(
-  "aurotrone-chat-context-panel",
+  "max-chat-context-panel",
   (props) => {
     const details = createParkedProjection(
       () => (props.presented ? props.details : undefined),
@@ -649,6 +649,6 @@ export const ChatContextPanel = defineSolidBridge<ChatContextPanelProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-context-panel": ChatContextPanel;
+    "max-chat-context-panel": ChatContextPanel;
   }
 }

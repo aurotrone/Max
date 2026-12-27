@@ -1,8 +1,8 @@
 import {
   createDirectoryTestRuntime,
   expectDirectorySurface,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import { describe, expect, it } from "vitest";
 import { zaloPlugin } from "./channel.js";
 

@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
@@ -45,12 +45,12 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.resolveNodeService,
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => null,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => null,
 }));
 
-function usageParams(runtime: "codex" | "aurotrone" = "codex") {
+function usageParams(runtime: "codex" | "max" = "codex") {
   return {
     ...createStatusGatewayProbeBudget(3456),
     config: {
@@ -60,7 +60,7 @@ function usageParams(runtime: "codex" | "aurotrone" = "codex") {
           models: { "openai/gpt-5.5": { agentRuntime: { id: runtime } } },
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     agentDir: "/tmp/status-agent",
   };
 }
@@ -88,7 +88,7 @@ function usageSummary(updatedAt: number, providers: object[]) {
 }
 
 function explicitAgents(
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
   systemAgentId?: string,
 ) {
   return {
@@ -192,7 +192,7 @@ describe("status-runtime-shared", () => {
     },
   );
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "does not add synthetic usage for API-backed %s routes",
     async (runtime) => {
       mocks.resolveModelAuthLabelAsync.mockReturnValue(

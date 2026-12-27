@@ -7,8 +7,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { zstdDecompressSync } from "node:zlib";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { Agent, fetch as fetchProvider } from "undici";
 import { expect } from "vitest";
 import { WebSocketServer } from "ws";
@@ -24,12 +24,12 @@ import { connectGatewayClient } from "../../../../src/gateway/test-helpers.e2e.j
 import { readActiveGatewayLockIdentity } from "../../../../src/infra/gateway-lock.js";
 import { openNodeSqliteDatabase } from "../../../../src/infra/node-sqlite.js";
 import { createDeferredCore, type Deferred } from "../../../../src/shared/deferred.js";
-import { resolveAurotroneStateSqlitePath } from "../../../../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../../../src/state/max-state-db.paths.js";
 import {
-  createAurotroneTestInstance,
+  createMaxTestInstance,
   formatGatewayReadinessDiagnostic,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { quotaPublicDiagnostics, quotaRequestMode } from "./quota-reset-diagnostics.mjs";
 
@@ -597,7 +597,7 @@ export async function createQuotaResetFixture(
     scopedCooldown?: boolean;
     includeBackup?: boolean;
     limitGatewayFileSize?: boolean;
-    runtime?: "aurotrone" | "codex";
+    runtime?: "max" | "codex";
     enableIsolatedTool?: boolean;
     includeAlternateProfile?: boolean;
     responseText?: string;
@@ -605,7 +605,7 @@ export async function createQuotaResetFixture(
   },
 ) {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => context.onTestFinished(cleanup));
-  const root = tempDirs.make("aurotrone-quota-reset-");
+  const root = tempDirs.make("max-quota-reset-");
   const caPath = path.join(root, "provider-ca.pem");
   const keyPath = path.join(root, "provider-key.pem");
   let tls: { key: Buffer; cert: Buffer } | undefined;
@@ -672,7 +672,7 @@ export async function createQuotaResetFixture(
   const noProxy = [process.env.no_proxy ?? process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
     .filter(Boolean)
     .join(",");
-  const gateway = await createAurotroneTestInstance({
+  const gateway = await createMaxTestInstance({
     name: `quota-reset-${source}`,
     gatewayCommandPrefix: limitGatewayFileSize
       ? [
@@ -695,9 +695,9 @@ export async function createQuotaResetFixture(
       NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${preload.href}`]
         .filter(Boolean)
         .join(" "),
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_AGENT_HARNESS_FALLBACK: "none",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_AGENT_HARNESS_FALLBACK: "none",
     },
     config: {
       ...(controlUi
@@ -787,7 +787,7 @@ export async function createQuotaResetFixture(
           modelPolicy: { allow: [MODEL, ...(includeBackup ? [BACKUP_MODEL] : [])] },
           models: {
             [MODEL]: { agentRuntime: { id: runtime } },
-            ...(includeBackup ? { [BACKUP_MODEL]: { agentRuntime: { id: "aurotrone" } } } : {}),
+            ...(includeBackup ? { [BACKUP_MODEL]: { agentRuntime: { id: "max" } } } : {}),
           },
           utilityModel: scopedCooldown ? `openai/${UTILITY_MODEL_ID}` : "",
           workspace: "~/workspace",
@@ -974,12 +974,12 @@ export async function createQuotaResetFixture(
 }
 
 export async function installQuotaStateWriteFault(
-  gateway: AurotroneTestInstance,
+  gateway: MaxTestInstance,
   storageFaultFile: string,
   write: "claim" | "result",
   failure: "io" | "constraint",
 ) {
-  const databasePath = resolveAurotroneStateSqlitePath(gateway.env);
+  const databasePath = resolveMaxStateSqlitePath(gateway.env);
   await fs.writeFile(`${storageFaultFile}.next`, JSON.stringify({ write, failure }));
   await fs.rename(`${storageFaultFile}.next`, storageFaultFile);
   return {

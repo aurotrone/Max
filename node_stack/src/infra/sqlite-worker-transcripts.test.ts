@@ -5,15 +5,15 @@ import { expect, it, vi } from "vitest";
 import { TRANSCRIPTS_RESULT_MAX_BYTES } from "../../packages/gateway-protocol/src/schema/transcripts.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { withoutMainThreadSql as withoutParentSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { persistTranscriptSummary } from "../transcripts/capture-summary.js";
@@ -41,7 +41,7 @@ const dirs = useStateDatabaseTempDirs();
 
 function fixture() {
   const stateDir = dirs.make("transcript-worker-");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const exportRoot = path.join(stateDir, "transcripts");
   return { env, exportRoot, store: new TranscriptsStore(exportRoot, { env }) };
 }
@@ -59,8 +59,8 @@ function sessionFixture(
 }
 
 async function closeDatabase() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 function storedUtterances(session: TranscriptSessionDescriptor, utterances: TranscriptUtterance[]) {
@@ -99,13 +99,13 @@ async function seed(
 function persist(
   store: TranscriptsStore,
   session: TranscriptSessionDescriptor,
-  env: { AUROTRONE_STATE_DIR: string },
+  env: { MAX_STATE_DIR: string },
   assertCurrent?: () => void,
 ) {
   return persistTranscriptSummary({
     store,
     session,
-    stateDir: env.AUROTRONE_STATE_DIR,
+    stateDir: env.MAX_STATE_DIR,
     config: resolveTranscriptsConfig(undefined),
     assertCurrent,
   });
@@ -197,7 +197,7 @@ async function withoutParentTranscriptSql(operation: () => Promise<void>) {
 
 it("keeps cold transcript reads on the canonical worker and preserves store creation", async () => {
   const { env, exportRoot, store } = fixture();
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   expect(existsSync(databasePath)).toBe(false);
   await withoutParentSql(async () => {
     expect([
@@ -206,7 +206,7 @@ it("keeps cold transcript reads on the canonical worker and preserves store crea
       await store.listSessionEntries(),
       await store.readLatestEntry(),
       await store.readSession("missing"),
-      await executeAurotroneStateWorker(captureAurotroneStateWorkerContext({ env }), {
+      await executeMaxStateWorker(captureMaxStateWorkerContext({ env }), {
         type: "templates.install-schema-versions",
         input: { artifactPreservingReadOnly: true },
       }),
@@ -344,7 +344,7 @@ it("returns SQLite-normalized text in the committed session receipt", async () =
 
 it("retains the captured session input and database through export preparation", async () => {
   const { env, exportRoot, store } = fixture();
-  const originalStateDir = env.AUROTRONE_STATE_DIR;
+  const originalStateDir = env.MAX_STATE_DIR;
   const otherStateDir = dirs.make("transcript-other-worker-");
   const session = sessionFixture("captured-session", {
     title: "Captured title",
@@ -364,7 +364,7 @@ it("retains the captured session input and database through export preparation",
   const pending = store.writeSession(session);
   try {
     await selected.promise;
-    env.AUROTRONE_STATE_DIR = otherStateDir;
+    env.MAX_STATE_DIR = otherStateDir;
     session.title = "Changed title";
     session.source.accountId = "changed";
     session.metadata = { label: "changed" };
@@ -376,14 +376,14 @@ it("retains the captured session input and database through export preparation",
     observer.mockRestore();
   }
   const originalStore = new TranscriptsStore(exportRoot, {
-    env: { AUROTRONE_STATE_DIR: originalStateDir },
+    env: { MAX_STATE_DIR: originalStateDir },
   });
   expect(await originalStore.readSession("captured-session")).toMatchObject({
     title: "Captured title",
     source: { accountId: "original" },
     metadata: { label: "original" },
   });
-  expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
+  expect(existsSync(resolveMaxStateSqlitePath(env))).toBe(false);
 });
 
 it("publishes captured summary notes without caller-thread transcript SQL", async () => {
@@ -449,10 +449,10 @@ it.each(
 
 it("returns complete stored reads and typed errors after existing-only status and reopen", async () => {
   const { env, store } = fixture();
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const readStatus = () =>
-    runAurotroneStateWorkerOperation(
-      captureAurotroneStateWorkerContext({ env }),
+    runMaxStateWorkerOperation(
+      captureMaxStateWorkerContext({ env }),
       (scope) =>
         scope.execute({
           type: "plugins.conversationBindingApprovals.read",
@@ -537,7 +537,7 @@ it("returns complete stored reads and typed errors after existing-only status an
       getTranscriptLibrary(store, { selector, cursor: "invalid" }),
     ).rejects.toMatchObject({ type: "transcript_invalid_cursor" });
     expect(
-      await executeAurotroneStateWorker(captureAurotroneStateWorkerContext({ env }), {
+      await executeMaxStateWorker(captureMaxStateWorkerContext({ env }), {
         type: "transcripts.session",
         input: {
           params: { session: { sessionId: session.sessionId, startedAt: session.startedAt } },

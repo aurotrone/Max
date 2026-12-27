@@ -49,8 +49,8 @@ async function fixture(state: NodePermissionRequest["state"], ids = ["screenReco
     snapshot.capabilities.computerControlEnabled = false;
   }
   const post = vi.fn<(message: { type: string }) => Promise<unknown>>().mockResolvedValue(snapshot);
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
-  vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+  vi.stubGlobal("webkit", { messageHandlers: { maxDeviceSettings: { postMessage: post } } });
+  vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
   capability = createNativeDeviceSettingsCapability();
   // SAFETY: the leaf consumes only nativeDeviceSettings; no other application owner is used.
   const context = { nativeDeviceSettings: capability } as ApplicationContext;
@@ -66,7 +66,7 @@ async function fixture(state: NodePermissionRequest["state"], ids = ["screenReco
   const publish = () => {
     snapshot.revision = (snapshot.revision ?? 0) + 1;
     window.dispatchEvent(
-      new CustomEvent("aurotrone:native-device-settings-changed", { detail: snapshot }),
+      new CustomEvent("max:native-device-settings-changed", { detail: snapshot }),
     );
     flush();
   };
@@ -102,7 +102,7 @@ async function fixture(state: NodePermissionRequest["state"], ids = ["screenReco
 }
 
 it("keeps a multi-permission request blocked until both the toggle and OS grants are effective", async () => {
-  const f = await fixture("disabled-in-aurotrone", [
+  const f = await fixture("disabled-in-max", [
     "computerControl",
     "accessibility",
     "screenRecording",
@@ -127,7 +127,7 @@ it("keeps a multi-permission request blocked until both the toggle and OS grants
   await f.resolve("Open System Settings", ["accessibility"], "stale-grant");
   f.snapshot.permissions.entries[0] = { id: "accessibility", status: "granted" };
   f.publish();
-  await f.resolve("Relaunch Aurotrone", ["screenRecording"], "restart-required");
+  await f.resolve("Relaunch Max", ["screenRecording"], "restart-required");
   f.permissions(["accessibility", "granted"], ["screenRecording", "granted"]);
   f.view.getByRole("button", { name: "Try again" }).click();
   expect(f.retry).toHaveBeenCalledExactlyOnceWith(
@@ -135,8 +135,8 @@ it("keeps a multi-permission request blocked until both the toggle and OS grants
   );
 });
 
-it("opens Settings for denied Location while its Aurotrone mode is off", async () => {
-  const f = await fixture("disabled-in-aurotrone", ["location"]);
+it("opens Settings for denied Location while its Max mode is off", async () => {
+  const f = await fixture("disabled-in-max", ["location"]);
   f.snapshot.permissions.location.mode = "off";
   f.permissions(["location", "denied", "denied"]);
   await f.resolve("Open System Settings", ["location"], "denied");
@@ -150,7 +150,7 @@ it("opens Settings for denied Location while its Aurotrone mode is off", async (
 it.each([false, true])(
   "separates camera enumeration enablement from capture authorization (capture=%s)",
   async (capture) => {
-    const f = await fixture("disabled-in-aurotrone", [
+    const f = await fixture("disabled-in-max", [
       "cameraEnabled",
       ...(capture ? ["camera"] : []),
     ]);
@@ -236,7 +236,7 @@ it.each([
       if (outcome === "granted") {
         expect(f.view.getByRole("button", { name: "Try again" })).toBeTruthy();
       } else if (outcome === "restart-required") {
-        expect(f.view.getByRole("button", { name: "Relaunch Aurotrone" })).toBeTruthy();
+        expect(f.view.getByRole("button", { name: "Relaunch Max" })).toBeTruthy();
       } else {
         expect(f.view.getByRole("button", { name: "Open System Settings" })).toBeTruthy();
       }

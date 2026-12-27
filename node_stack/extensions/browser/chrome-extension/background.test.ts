@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   expectUnused,
@@ -67,7 +67,7 @@ describe("native extension bootstrap", () => {
       }),
     );
     repaired = true;
-    h.alarmListener({ name: "aurotrone-relay-watchdog" });
+    h.alarmListener({ name: "max-relay-watchdog" });
     await runtime(h, "getStatus");
     expect(h.sendNativeMessage).toHaveBeenCalledOnce();
     expect(h.relaySockets).toHaveLength(0);
@@ -78,12 +78,12 @@ describe("native extension bootstrap", () => {
     expect(h.storageValues.nativeBootstrapState).toBe("ready");
     expect(h.storageValues).not.toHaveProperty("nativeBootstrapFailureCode");
     expect(h.sendNativeMessage).toHaveBeenCalledTimes(2);
-    expect(h.relaySockets[0]?.protocols).toEqual(["aurotrone-extension-relay.v2"]);
+    expect(h.relaySockets[0]?.protocols).toEqual(["max-extension-relay.v2"]);
     expect(JSON.stringify(h.relaySockets[0]?.protocols)).not.toContain(TEST_RELAY_KEY);
   });
   it("coalesces startup, watchdog, and popup attempts", async () => {
     const { h, respond } = await deferredNative();
-    h.alarmListener({ name: "aurotrone-relay-watchdog" });
+    h.alarmListener({ name: "max-relay-watchdog" });
     const status = runtime(h, "getStatus");
     expect(h.sendNativeMessage).toHaveBeenCalledOnce();
     respond();
@@ -171,7 +171,7 @@ describe("native extension bootstrap", () => {
       inheritedDebuggerTabIds: [17],
       storedConfig: retiredConfig(),
     });
-    h.alarmListener({ name: "aurotrone-relay-watchdog" });
+    h.alarmListener({ name: "max-relay-watchdog" });
     h.startupListener();
     h.installedListener();
     await Promise.resolve();
@@ -285,7 +285,7 @@ describe("standalone relay wake-up", () => {
     expectUnused(h.sendNativeMessage);
     h.relaySockets.at(-1)?.close();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(h.sendNativeMessage).toHaveBeenCalledExactlyOnceWith("ai.aurotrone.browser_bootstrap", {
+    expect(h.sendNativeMessage).toHaveBeenCalledExactlyOnceWith("ai.max.browser_bootstrap", {
       v: 1,
       op: "ensure_relay",
       nonce: expect.any(String),
@@ -553,7 +553,7 @@ describe("relay command authorization", () => {
     expect(await harness.request({ type: "attach", tabId: 81 })).toEqual({
       type: "error",
       seq: expect.any(Number),
-      message: "tab 81 is paused for Aurotrone",
+      message: "tab 81 is paused for Max",
     });
     expect(await toggle(harness, 81, "all", true)).toMatchObject({
       ok: true,

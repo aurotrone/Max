@@ -4,7 +4,7 @@ import { openNodeSqliteDatabase, resolveExistingSqliteFileUri } from "../infra/n
 import { assertSqliteIntegrity } from "../infra/sqlite-integrity.js";
 import { readFiniteSqliteNumber } from "../infra/sqlite-number.js";
 import { SqliteWalCheckpointBusyError, truncateSqliteWal } from "../infra/sqlite-wal-checkpoint.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db.js";
 
 type DoctorSqliteCompactSnapshot = ReturnType<typeof readCompactSnapshot>;
 
@@ -33,7 +33,7 @@ export function compactDoctorSqliteFile(options: {
   let result: DoctorSqliteCompactResult | undefined;
   try {
     database.exec(
-      `PRAGMA busy_timeout = ${options.busyTimeoutMs ?? AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`,
+      `PRAGMA busy_timeout = ${options.busyTimeoutMs ?? MAX_SQLITE_BUSY_TIMEOUT_MS};`,
     );
     database.exec("PRAGMA trusted_schema = OFF;");
     options.validateBeforeMutation?.(database);

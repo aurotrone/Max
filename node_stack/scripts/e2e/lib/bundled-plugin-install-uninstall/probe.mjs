@@ -36,10 +36,10 @@ function readPositiveIntEnv(name, fallback) {
 }
 
 function resolveStateDir() {
-  if (process.env.AUROTRONE_STATE_DIR) {
-    return process.env.AUROTRONE_STATE_DIR;
+  if (process.env.MAX_STATE_DIR) {
+    return process.env.MAX_STATE_DIR;
   }
-  return path.join(process.env.HOME || os.homedir(), ".aurotrone");
+  return path.join(process.env.HOME || os.homedir(), ".max");
 }
 
 function pathReferencesBundledRuntime(value, pluginDir) {
@@ -56,22 +56,22 @@ function pathsEqualForProbe(actual, expected) {
   return normalizePathForProbe(actual) === normalizePathForProbe(expected);
 }
 
-function resolveAurotroneEntry() {
-  if (process.env.AUROTRONE_ENTRY) {
-    return process.env.AUROTRONE_ENTRY;
+function resolveMaxEntry() {
+  if (process.env.MAX_ENTRY) {
+    return process.env.MAX_ENTRY;
   }
   for (const entry of ["dist/index.mjs", "dist/index.js"]) {
     if (fs.existsSync(entry)) {
       return entry;
     }
   }
-  throw new Error("Missing AUROTRONE_ENTRY and dist/index.(m)js");
+  throw new Error("Missing MAX_ENTRY and dist/index.(m)js");
 }
 
 function readPluginsList() {
-  const entry = resolveAurotroneEntry();
+  const entry = resolveMaxEntry();
   const timeoutMs = readPositiveIntEnv(
-    "AUROTRONE_BUNDLED_PLUGIN_LIST_TIMEOUT_MS",
+    "MAX_BUNDLED_PLUGIN_LIST_TIMEOUT_MS",
     DEFAULT_PLUGIN_LIST_TIMEOUT_MS,
   );
   const result = spawnSync(process.execPath, [entry, "plugins", "list", "--json"], {
@@ -79,7 +79,7 @@ function readPluginsList() {
     encoding: "utf8",
     env: process.env,
     maxBuffer: readPositiveIntEnv(
-      "AUROTRONE_BUNDLED_PLUGIN_LIST_MAX_BUFFER_BYTES",
+      "MAX_BUNDLED_PLUGIN_LIST_MAX_BUFFER_BYTES",
       DEFAULT_PLUGIN_LIST_MAX_BUFFER_BYTES,
     ),
     killSignal: "SIGKILL",
@@ -137,7 +137,7 @@ function parseJsonValue(text) {
 }
 
 function pluginRequiresConfig(pluginDir) {
-  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(pluginDir, "max.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     throw new Error(`missing bundled plugin manifest: ${manifestPath}`);
   }
@@ -169,7 +169,7 @@ function loadPackagedBundledEntries() {
 }
 
 function loadManifestEntries() {
-  const explicit = (process.env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS || "")
+  const explicit = (process.env.MAX_BUNDLED_PLUGIN_SWEEP_IDS || "")
     .split(/[,\s]+/u)
     .filter(Boolean);
   const manifestEntries = loadPackagedBundledEntries();
@@ -182,7 +182,7 @@ function loadManifestEntries() {
     const found = manifestEntries.find((entry) => entry.id === lookup || entry.dir === lookup);
     if (!found) {
       throw new Error(
-        `AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS entry is not an installable bundled plugin in this package: ${lookup}. Available: ${available}`,
+        `MAX_BUNDLED_PLUGIN_SWEEP_IDS entry is not an installable bundled plugin in this package: ${lookup}. Available: ${available}`,
       );
     }
     return found;
@@ -191,11 +191,11 @@ function loadManifestEntries() {
 
 function selectedManifestEntries() {
   const allEntries = loadManifestEntries();
-  const total = readPositiveIntEnv("AUROTRONE_BUNDLED_PLUGIN_SWEEP_TOTAL", 1);
-  const index = readIntegerEnv("AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX", 0, 0);
+  const total = readPositiveIntEnv("MAX_BUNDLED_PLUGIN_SWEEP_TOTAL", 1);
+  const index = readIntegerEnv("MAX_BUNDLED_PLUGIN_SWEEP_INDEX", 0, 0);
   if (index >= total) {
     throw new Error(
-      `AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX must be in [0, ${total - 1}], got ${process.env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX}`,
+      `MAX_BUNDLED_PLUGIN_SWEEP_INDEX must be in [0, ${total - 1}], got ${process.env.MAX_BUNDLED_PLUGIN_SWEEP_INDEX}`,
     );
   }
 
@@ -208,7 +208,7 @@ function selectedManifestEntries() {
 
 function assertInstalled(pluginId, pluginDir, requiresConfig, selectedPluginRoot = "") {
   const stateDir = resolveStateDir();
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const config = readJson(configPath);
   const records = readPluginInstallRecords({ stateDir, configPath });
   const record = records[pluginId];
@@ -261,7 +261,7 @@ function assertInstalled(pluginId, pluginDir, requiresConfig, selectedPluginRoot
 
 function assertUninstalled(pluginId, pluginDir) {
   const stateDir = resolveStateDir();
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const config = fs.existsSync(configPath) ? readJson(configPath) : {};
   const records = readPluginInstallRecords({ stateDir, configPath });
   if (records[pluginId]) {

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import JSON5 from "json5";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -28,7 +28,7 @@ const sources = [
     {
       provider: "openai",
       task: "transcription",
-      classId: "aurotrone:openai-realtime-transcription",
+      classId: "max:openai-realtime-transcription",
     },
   ],
 ] as const satisfies readonly ProfileSource[];
@@ -49,7 +49,7 @@ const elevenLabsSpeech = [
 const talk = [
   "TALK",
   "extensions/studio/model-profiles/talk.yml",
-  { provider: "speaker", task: "realtime", classId: "aurotrone:talk", mode: "conversation" },
+  { provider: "speaker", task: "realtime", classId: "max:talk", mode: "conversation" },
 ] as const satisfies ProfileSource;
 const delegation = [
   talk[0],
@@ -67,7 +67,7 @@ const stt = [
   {
     provider: "listener",
     task: "transcription",
-    classId: "aurotrone:listen",
+    classId: "max:listen",
     segmentation: "endpointing",
   },
 ] as const satisfies ProfileSource;
@@ -82,7 +82,7 @@ const batch = [
   {
     provider: "file-listener",
     task: "transcription",
-    classId: "aurotrone:file-transcription",
+    classId: "max:file-transcription",
     mode: "batch",
   },
 ] as const satisfies ProfileSource;
@@ -92,14 +92,14 @@ const commit = [
   {
     provider: "live-listener",
     task: "transcription",
-    classId: "aurotrone:live-transcription",
+    classId: "max:live-transcription",
     segmentation: "commit-strategy",
   },
 ] as const satisfies ProfileSource;
 const batchPrompt = { mode: "batch", prompt: { text: "Transcribe the complete recording." } };
 const commitStrategy = { mode: "streaming", segmentation: { mode: "server-vad" } };
 const baseSpec = {
-  "aurotrone.ai": {
+  "max.ai": {
     schemaVersion: 1,
     embedded: {
       chat: { defaults: { tools: { toolSearch: { enabled: true, mode: "tools" } } } },
@@ -132,7 +132,7 @@ function resource(name: string, overrides: Record<string, unknown>) {
   return {
     apiVersion: "agentprofiles.io/v2",
     kind: "AgentProfile",
-    metadata: { namespace: "aurotrone", name },
+    metadata: { namespace: "max", name },
     ...overrides,
   };
 }
@@ -143,7 +143,7 @@ function speechSpec(settings: Record<string, unknown>) {
 
 function generateElevenLabsSpeech(speed: number | undefined, outputFormat: string) {
   const speech = resource("elevenlabs-speech", {
-    extends: "aurotrone/base",
+    extends: "max/base",
     appliesTo: { providers: ["elevenlabs"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
     spec: speechSpec({ ...synthesis, speed, outputFormat }),
   });
@@ -160,23 +160,23 @@ function generateAudio(
   const fixtures = {
     "src/agents/model-profiles/base.yml": resource("base", { spec: baseSpec, ...overrides.base }),
     [speechSource]: resource("synthetic-speech", {
-      extends: "aurotrone/base",
+      extends: "max/base",
       appliesTo: { providers: ["openai"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
       spec: { common: { behavior: { synthesis } } },
       ...overrides.speech,
     }),
     [transcriptionSource]: resource("synthetic-transcription", {
-      extends: "aurotrone/base",
+      extends: "max/base",
       appliesTo: {
         providers: ["openai"],
         runtimes: ["embedded"],
         tasks: ["transcription"],
-        classes: ["aurotrone:openai-realtime-transcription"],
+        classes: ["max:openai-realtime-transcription"],
       },
       spec: { common: { behavior: { transcription } } },
       ...overrides.transcription,
     }),
-    "extensions/openai/aurotrone.plugin.json": {
+    "extensions/openai/max.plugin.json": {
       id: "openai",
       providers: ["openai"],
       contracts: { speechProviders: ["openai"], realtimeTranscriptionProviders: ["openai"] },
@@ -212,7 +212,7 @@ function generateStream(
     new URL(path, root).href,
     JSON.stringify(
       resource(`studio-${task}`, {
-        extends: "aurotrone/base",
+        extends: "max/base",
         appliesTo: {
           providers: [provider],
           runtimes: ["embedded"],
@@ -225,7 +225,7 @@ function generateStream(
     ),
   );
   files.set(
-    new URL("extensions/studio/aurotrone.plugin.json", root).href,
+    new URL("extensions/studio/max.plugin.json", root).href,
     JSON.stringify({
       id: "studio",
       contracts: options.contracts ?? {
@@ -300,7 +300,7 @@ it.each(["plugin-bindings", "public-ids"])(
   "keeps host speech data from replacing %s",
   async (name) => {
     const speech = resource(name, {
-      extends: "aurotrone/base",
+      extends: "max/base",
       appliesTo: { providers: ["gradium"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
       spec: speechSpec({ ...synthesis, outputFormat: "wav" }),
     });
@@ -333,14 +333,14 @@ it("accepts a speech-only plugin with a different registered provider ID", async
     new URL(source, root).href,
     JSON.stringify(
       resource("test-voice", {
-        extends: "aurotrone/base",
+        extends: "max/base",
         appliesTo: { providers: ["speaker"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
         spec: { common: { behavior: { synthesis: { voice: "sapphire" } } } },
       }),
     ),
   );
   files.set(
-    new URL("extensions/synthetic/aurotrone.plugin.json", root).href,
+    new URL("extensions/synthetic/max.plugin.json", root).href,
     JSON.stringify({
       id: "synthetic",
       contracts: { speechProviders: ["speaker"] },
@@ -374,7 +374,7 @@ it.each([
   );
 });
 
-it.each([undefined, ["other-route"], ["aurotrone:openai-realtime-transcription", "batch"]])(
+it.each([undefined, ["other-route"], ["max:openai-realtime-transcription", "batch"]])(
   "rejects missing or broader transcription routes: %j",
   async (classes) => {
     await expect(
@@ -471,7 +471,7 @@ it("checks the declared speed range independently of the selected speed", async 
 });
 
 it("requires exactly the speech class declared by the consumer", async () => {
-  const classId = "aurotrone:upstream";
+  const classId = "max:upstream";
   const scoped = ["SPEECH", speechSource, { ...sources[0][2], classId }] as const;
   const appliesTo = { providers: ["openai"], runtimes: ["embedded"], tasks: ["speech-synthesis"] };
   const profile = (classes?: string[]) => ({ speech: { appliesTo: { ...appliesTo, classes } } });
@@ -566,11 +566,11 @@ it("rejects inherited voice and same-mode segmentation fields", async () => {
 });
 
 it.each([
-  { speech: { extends: "aurotrone/missing" } },
+  { speech: { extends: "max/missing" } },
   { speech: { extends: undefined } },
-  { base: { extends: "aurotrone/synthetic-speech" } },
+  { base: { extends: "max/synthetic-speech" } },
   { base: { appliesTo: { tasks: ["chat"] } } },
-  { base: { requiredOwners: [{ namespace: "aurotrone.ai", schemaVersion: 1 }] } },
+  { base: { requiredOwners: [{ namespace: "max.ai", schemaVersion: 1 }] } },
   {
     speech: { spec: { common: { behavior: { synthesis } }, "example.org": { schemaVersion: 1 } } },
   },
@@ -847,13 +847,13 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
   const chatSource = "extensions/openai/model-profiles/chat.yml";
   files.set(
     new URL("extensions/openai/package.json", root).href,
-    JSON.stringify({ aurotrone: { extensions: ["./index.ts"] } }),
+    JSON.stringify({ max: { extensions: ["./index.ts"] } }),
   );
   files.set(
     new URL(audioSource, root).href,
     JSON.stringify(
       resource("audio-collision", {
-        extends: "aurotrone/base",
+        extends: "max/base",
         appliesTo: { providers: ["openai"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
         spec: { common: { behavior: { synthesis } } },
       }),
@@ -863,7 +863,7 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
     new URL(chatSource, root).href,
     JSON.stringify(
       resource("synthetic-chat", {
-        extends: "aurotrone/base",
+        extends: "max/base",
         spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
       }),
     ),
@@ -881,7 +881,7 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
     ],
   );
   const audio = "extensions/openai/model-profiles/defaults.generated.ts";
-  const manifest = "extensions/openai/aurotrone.plugin.json";
+  const manifest = "extensions/openai/max.plugin.json";
   const table = "src/plugins/provider-manifest-defaults.generated.ts";
   expect([...outputs.keys()].toSorted()).toEqual([
     audio,
@@ -912,7 +912,7 @@ export const OPENAI_SPEECH_DEFAULTS = { voice: "ember" } as const;
     `// Generated by node scripts/generate-model-profile-base.mjs.
 export const PROVIDER_MANIFEST_MODEL_DEFAULTS = [
   {
-    profileId: "aurotrone/synthetic-chat",
+    profileId: "max/synthetic-chat",
     pluginId: "openai",
     providerCatalogEntry: "./catalog.ts",
     packagedProviderCatalogEntry: "./dist/catalog.js",
@@ -933,7 +933,7 @@ it("rejects distinct namespaced profiles targeting the same chat module", async 
       JSON.stringify(
         resource("chat", {
           metadata: { namespace, name: "chat" },
-          extends: "aurotrone/base",
+          extends: "max/base",
           spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
         }),
       ),

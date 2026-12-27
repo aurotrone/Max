@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
 import {
@@ -34,14 +34,14 @@ import {
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import * as personalPublicationLifecycle from "../../state/github-personal-publication-lifecycle.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
@@ -72,7 +72,7 @@ const artifactDeletionFault = useSqliteWorkerFault([
   },
 ]);
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-deletion-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-session-deletion-");
 
 describe("session deletion and native owner state", () => {
   let tempDir: string;
@@ -84,14 +84,14 @@ describe("session deletion and native owner state", () => {
 
   beforeEach(() => {
     tempDir = tempDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+    vi.stubEnv("MAX_STATE_DIR", tempDir);
     storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
     bindings = new Map();
   });
 
   afterEach(async () => {
     try {
-      await closeAurotroneAgentDatabasesAsync(tempDir);
+      await closeMaxAgentDatabasesAsync(tempDir);
     } finally {
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
@@ -189,12 +189,12 @@ describe("session deletion and native owner state", () => {
     repositories.create({
       agentId,
       sessionKey: key,
-      url: "https://github.com/aurotrone/fixture.git",
+      url: "https://github.com/max/fixture.git",
       assertCurrent: () => {},
     });
 
   const writeSpill = (id: string) =>
-    writePrivateTempFile("aurotrone-tool-result", `output of ${id}`, {
+    writePrivateTempFile("max-tool-result", `output of ${id}`, {
       owner: { agentId: "main", sessionId: id },
     });
   const removeWithTranscript = (key = sessionKey) =>
@@ -273,10 +273,10 @@ describe("session deletion and native owner state", () => {
     await fs.mkdir(ambientArtifactRoot, { recursive: true });
     await fs.writeFile(ambientArtifact, "ambient checkpoint");
 
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "repository-cleanup-explicit-env", applyEnv: false },
       async (state) => {
-        expect(state.env.AUROTRONE_STATE_DIR).not.toBe(process.env.AUROTRONE_STATE_DIR);
+        expect(state.env.MAX_STATE_DIR).not.toBe(process.env.MAX_STATE_DIR);
         const explicitStorePath = path.join(state.sessionsDir(), "sessions.json");
         const scope = { agentId: "main", sessionKey, storePath: explicitStorePath, env: state.env };
         const repositories = createSessionRepositoryWorkspaceStore({ env: state.env });
@@ -313,7 +313,7 @@ describe("session deletion and native owner state", () => {
   });
 
   it("cleans a logical global owner's repository in a shared physical store and preserves its sibling", async () => {
-    await withAurotroneTestState({ label: "repository-cleanup-shared-owner" }, async (state) => {
+    await withMaxTestState({ label: "repository-cleanup-shared-owner" }, async (state) => {
       const sharedStorePath = state.statePath("shared.sqlite");
       await state.writeConfig({
         agents: {
@@ -323,7 +323,7 @@ describe("session deletion and native owner state", () => {
         },
         session: { scope: "global", store: sharedStorePath },
       });
-      openAurotroneAgentDatabase({ agentId: "main", path: sharedStorePath, env: state.env });
+      openMaxAgentDatabase({ agentId: "main", path: sharedStorePath, env: state.env });
       const repositories = createSessionRepositoryWorkspaceStore({ env: state.env });
       const scope = {
         agentId: "ops",
@@ -392,7 +392,7 @@ describe("session deletion and native owner state", () => {
           { sessionId: "unrelated-artifacts", updatedAt: Date.now() },
         );
         const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-        const database = openAurotroneAgentDatabase({ agentId: "main", path: target.path });
+        const database = openMaxAgentDatabase({ agentId: "main", path: target.path });
         for (const key of [sessionKey, otherKey]) {
           recordSessionParticipant(
             { sessionKey: key, storePath },
@@ -534,9 +534,9 @@ describe("session deletion and native owner state", () => {
       };
       if (sparse) {
         const schemaOwner = acquireGatewayStateOwner({
-          databasePath: resolveAurotroneStateSqlitePath(),
+          databasePath: resolveMaxStateSqlitePath(),
         });
-        const maintenance = createAurotroneDatabaseMaintenanceScope({
+        const maintenance = createMaxDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: schemaOwner.assertCurrent,
           assertDatabaseAccess: schemaOwner.assertDatabaseAccess,

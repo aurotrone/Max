@@ -1,11 +1,11 @@
-import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
-import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { generateImage } from "max/plugin-sdk/image-generation-runtime";
+import * as providerAuth from "max/plugin-sdk/provider-auth-runtime";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 
 const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

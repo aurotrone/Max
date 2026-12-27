@@ -1,7 +1,7 @@
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 
 const NODE_WORKER_LAUNCH_SCHEMA_END = "\n  WHERE completed_at_ms IS NOT NULL;";
 
@@ -18,7 +18,7 @@ const launchSchemaEnsurers = new Map(
     table,
     createSqliteSchemaEnsurer(
       () =>
-        getAurotroneStateFeatureSchemaSql(table, {
+        getMaxStateFeatureSchemaSql(table, {
           endMarker: table === "node_worker_launches" ? NODE_WORKER_LAUNCH_SCHEMA_END : undefined,
         }),
       {

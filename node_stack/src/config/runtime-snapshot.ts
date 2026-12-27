@@ -32,7 +32,7 @@ import {
   prepareRuntimeConfigValueFact,
   type RuntimeConfigValueFact,
 } from "./runtime-snapshot-value-fact.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 export type RuntimeConfigSnapshotRefreshOptions = {
   includeAuthStoreRefs?: boolean;
@@ -40,7 +40,7 @@ export type RuntimeConfigSnapshotRefreshOptions = {
 };
 
 export type RuntimeConfigSnapshotRefreshParams = RuntimeConfigSnapshotRefreshOptions & {
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
   preflightResult?: unknown;
   assertCurrent?: () => void;
 };
@@ -96,8 +96,8 @@ export type RuntimeConfigSnapshotRefreshHandler = {
 export type RuntimeConfigWriteNotification = {
   configPath: string;
   snapshot: ConfigFileSnapshot;
-  sourceConfig: AurotroneConfig;
-  runtimeConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
+  runtimeConfig: MaxConfig;
   persistedHash: string;
   revision: number;
   fingerprint: string;
@@ -109,11 +109,11 @@ export type RuntimeConfigWriteNotification = {
 };
 
 export type RuntimeConfigWritePreparedCandidate = {
-  runtimeConfig: AurotroneConfig;
-  compareConfig: AurotroneConfig;
+  runtimeConfig: MaxConfig;
+  compareConfig: MaxConfig;
   runtimeEnv?: PreparedConfigRuntimeEnv;
-  reapplyRuntimeOverlays?: (config: AurotroneConfig) => AurotroneConfig;
-  reapplyCompareOverlays?: (config: AurotroneConfig) => AurotroneConfig;
+  reapplyRuntimeOverlays?: (config: MaxConfig) => MaxConfig;
+  reapplyCompareOverlays?: (config: MaxConfig) => MaxConfig;
 };
 
 export type RuntimeConfigSnapshotMetadata = {
@@ -122,9 +122,9 @@ export type RuntimeConfigSnapshotMetadata = {
   sourceFingerprint: string | null;
 };
 
-let runtimeConfigSnapshot: AurotroneConfig | null = null;
-let runtimeConfigCapturedSnapshot: AurotroneConfig | null = null;
-let runtimeConfigSourceSnapshot: AurotroneConfig | null = null;
+let runtimeConfigSnapshot: MaxConfig | null = null;
+let runtimeConfigCapturedSnapshot: MaxConfig | null = null;
+let runtimeConfigSourceSnapshot: MaxConfig | null = null;
 let runtimeConfigSnapshotMetadata: RuntimeConfigSnapshotMetadata | null = null;
 let runtimeModelConfigCacheKey: string | null = null;
 let runtimeConfigValueFact: RuntimeConfigValueFact | null = null;
@@ -133,7 +133,7 @@ let runtimeConfigAppliedHash: string | null = null;
 let runtimeConfigSnapshotRevision = 0;
 let runtimeConfigSnapshotRefreshHandler: RuntimeConfigSnapshotRefreshHandler | null = null;
 type ManagedRuntimeConfigWritePreflight = (
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions,
   baseSnapshot?: ConfigFileSnapshot,
 ) => MaybePromise<RuntimeConfigWritePreparedCandidate>;
@@ -153,15 +153,15 @@ const runtimeConfigSnapshotPreparers = new Map<
 export { hashRuntimeConfigValue } from "./runtime-snapshot-value-fact.js";
 
 export function setRuntimeConfigSnapshot(
-  config: AurotroneConfig,
-  sourceConfig?: AurotroneConfig,
+  config: MaxConfig,
+  sourceConfig?: MaxConfig,
 ): void {
   preparePublishedRuntimeConfigSnapshot(config, sourceConfig, false);
 }
 
 function preparePublishedRuntimeConfigSnapshot(
-  inputConfig: AurotroneConfig,
-  sourceConfig: AurotroneConfig | undefined,
+  inputConfig: MaxConfig,
+  sourceConfig: MaxConfig | undefined,
   valuesUnchanged: boolean,
 ): void {
   const config = getRuntimeConfigCapture(inputConfig)
@@ -176,8 +176,8 @@ function preparePublishedRuntimeConfigSnapshot(
 }
 
 function publishRuntimeConfigSnapshot(
-  config: AurotroneConfig,
-  sourceConfig?: AurotroneConfig,
+  config: MaxConfig,
+  sourceConfig?: MaxConfig,
   valuesUnchanged = false,
 ): void {
   const configFact = prepareRuntimeConfigValueFact(config, runtimeConfigValueFact);
@@ -258,10 +258,10 @@ function publishRuntimeConfigSnapshot(
 }
 
 export function registerRuntimeConfigSnapshotPreparer(
-  prepare: (config: AurotroneConfig) => void,
+  prepare: (config: MaxConfig) => void,
   options?: {
     prepareAsync: (
-      config: AurotroneConfig,
+      config: MaxConfig,
       context: RuntimeConfigSnapshotPreparationContext,
     ) => Promise<() => void>;
   },
@@ -276,10 +276,10 @@ export function registerRuntimeConfigSnapshotPreparer(
 }
 
 async function prepareRuntimeConfigSnapshot(
-  inputConfig: AurotroneConfig,
+  inputConfig: MaxConfig,
   context: RuntimeConfigSnapshotPreparationContext = {},
   assertCurrent?: () => void,
-  sourceConfig?: AurotroneConfig,
+  sourceConfig?: MaxConfig,
 ): Promise<() => void> {
   const config = getRuntimeConfigCapture(inputConfig)
     ? cloneConfigWithResolutionFacts(inputConfig)
@@ -309,8 +309,8 @@ async function prepareRuntimeConfigSnapshot(
 }
 
 export async function setAppliedRuntimeConfigSnapshot(
-  config: AurotroneConfig,
-  sourceConfig: AurotroneConfig,
+  config: MaxConfig,
+  sourceConfig: MaxConfig,
 ): Promise<void> {
   const publish = await prepareRuntimeConfigSnapshot(config, {}, undefined, sourceConfig);
   publish();
@@ -319,7 +319,7 @@ export async function setAppliedRuntimeConfigSnapshot(
 
 export function setRuntimeConfigSourceSnapshotIfCurrent(params: {
   expectedRevision: number;
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
 }): boolean {
   if (
     !runtimeConfigSnapshot ||
@@ -359,7 +359,7 @@ export function clearRuntimeConfigSnapshot(): void {
   resetConfigRuntimeState({ preserveConfigEnv: true });
 }
 
-export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): AurotroneConfig | null {
+export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): MaxConfig | null {
   if (options?.capture && runtimeConfigSnapshot) {
     return (runtimeConfigCapturedSnapshot ??= captureRuntimeConfigWithSource(
       runtimeConfigSnapshot,
@@ -369,7 +369,7 @@ export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): Aurot
   return runtimeConfigSnapshot;
 }
 
-export function readRuntimeConfig(): AurotroneConfig {
+export function readRuntimeConfig(): MaxConfig {
   const config = getRuntimeConfigSnapshot();
   if (!config) {
     throw new Error(
@@ -379,7 +379,7 @@ export function readRuntimeConfig(): AurotroneConfig {
   return config;
 }
 
-export function getRuntimeConfigSourceSnapshot(): AurotroneConfig | null {
+export function getRuntimeConfigSourceSnapshot(): MaxConfig | null {
   return runtimeConfigSourceSnapshot;
 }
 
@@ -395,7 +395,7 @@ export function setRuntimeConfigAppliedHash(hash: string | null): void {
   runtimeConfigAppliedHash = hash;
 }
 
-export function resolveRuntimeConfigCacheKey(config: AurotroneConfig): string {
+export function resolveRuntimeConfigCacheKey(config: MaxConfig): string {
   const metadata = runtimeConfigSnapshotMetadata;
   if (metadata && config === runtimeConfigSnapshot) {
     return `runtime:${metadata.revision}:${metadata.fingerprint}`;
@@ -403,7 +403,7 @@ export function resolveRuntimeConfigCacheKey(config: AurotroneConfig): string {
   return `config:${hashRuntimeConfigValue(config)}`;
 }
 
-export function resolveRuntimeModelConfigCacheKey(config: AurotroneConfig): string {
+export function resolveRuntimeModelConfigCacheKey(config: MaxConfig): string {
   if (config === runtimeConfigSnapshot && runtimeModelConfigCacheKey !== null) {
     return runtimeModelConfigCacheKey;
   }
@@ -411,10 +411,10 @@ export function resolveRuntimeModelConfigCacheKey(config: AurotroneConfig): stri
 }
 
 export function selectApplicableRuntimeConfig(params: {
-  inputConfig?: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig | null;
-  runtimeSourceConfig?: AurotroneConfig | null;
-}): AurotroneConfig | undefined {
+  inputConfig?: MaxConfig;
+  runtimeConfig?: MaxConfig | null;
+  runtimeSourceConfig?: MaxConfig | null;
+}): MaxConfig | undefined {
   const runtimeConfig = params.runtimeConfig ?? null;
   if (!runtimeConfig) {
     return params.inputConfig;
@@ -433,9 +433,9 @@ export function selectApplicableRuntimeConfig(params: {
   return inputConfig;
 }
 
-export function selectLiveRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig;
-export function selectLiveRuntimeConfig(inputConfig?: AurotroneConfig): AurotroneConfig | undefined;
-export function selectLiveRuntimeConfig(inputConfig?: AurotroneConfig): AurotroneConfig | undefined {
+export function selectLiveRuntimeConfig(inputConfig: MaxConfig): MaxConfig;
+export function selectLiveRuntimeConfig(inputConfig?: MaxConfig): MaxConfig | undefined;
+export function selectLiveRuntimeConfig(inputConfig?: MaxConfig): MaxConfig | undefined {
   return selectApplicableRuntimeConfig({
     inputConfig,
     runtimeConfig: runtimeConfigSnapshot,
@@ -443,7 +443,7 @@ export function selectLiveRuntimeConfig(inputConfig?: AurotroneConfig): Aurotron
   });
 }
 
-export function createRuntimeConfigReader(inputConfig: AurotroneConfig): () => AurotroneConfig {
+export function createRuntimeConfigReader(inputConfig: MaxConfig): () => MaxConfig {
   const captured = getRuntimeConfigCapture(inputConfig);
   const origin = captured?.origin ?? inputConfig;
   const followsRuntimeConfig =
@@ -491,7 +491,7 @@ export function registerManagedRuntimeConfigWriteOwner(
 
 export async function preflightManagedRuntimeConfigWrite(
   configPath: string,
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions,
   baseSnapshot?: ConfigFileSnapshot,
 ): Promise<Map<symbol, RuntimeConfigWritePreparedCandidate>> {
@@ -524,7 +524,7 @@ export function notifyRuntimeConfigWriteListeners(event: RuntimeConfigWriteNotif
   notifyListeners(runtimeConfigWriteListeners, event);
 }
 
-export function loadPinnedRuntimeConfig(loadFresh: () => AurotroneConfig): AurotroneConfig {
+export function loadPinnedRuntimeConfig(loadFresh: () => MaxConfig): MaxConfig {
   if (runtimeConfigSnapshot) {
     return runtimeConfigSnapshot;
   }
@@ -534,7 +534,7 @@ export function loadPinnedRuntimeConfig(loadFresh: () => AurotroneConfig): Aurot
 }
 
 type RuntimeConfigAsyncLoader = (assertCurrent: () => void) => Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtimeEnv?: PreparedConfigRuntimeEnv;
 }>;
 export function loadPinnedRuntimeConfigAsync(
@@ -544,12 +544,12 @@ export function loadPinnedRuntimeConfigAsync(
 export function loadPinnedRuntimeConfigAsync(
   loadFresh: RuntimeConfigAsyncLoader,
   options?: { assertCurrent?: () => void; capture?: false },
-): Promise<AurotroneConfig>;
+): Promise<MaxConfig>;
 export async function loadPinnedRuntimeConfigAsync(
   loadFresh: RuntimeConfigAsyncLoader,
   options: { assertCurrent?: () => void; capture?: boolean } = {},
-): Promise<AurotroneConfig | CapturedRuntimeConfigRead> {
-  const result = (config: AurotroneConfig) =>
+): Promise<MaxConfig | CapturedRuntimeConfigRead> {
+  const result = (config: MaxConfig) =>
     options.capture
       ? {
           config:
@@ -599,7 +599,7 @@ export async function loadPinnedRuntimeConfigAsync(
 }
 
 export async function preflightRuntimeSnapshotWrite(params: {
-  nextSourceConfig: AurotroneConfig;
+  nextSourceConfig: MaxConfig;
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions;
   createRefreshError: (detail: string, cause: unknown) => Error;
   formatRefreshError: (error: unknown) => string;
@@ -626,7 +626,7 @@ export async function preflightRuntimeSnapshotWrite(params: {
 export async function finalizeRuntimeSnapshotWrite(
   params: Parameters<typeof preflightRuntimeSnapshotWrite>[0] & {
     hadBothSnapshots: boolean;
-    freshConfig: AurotroneConfig | RuntimeConfigAsyncLoader;
+    freshConfig: MaxConfig | RuntimeConfigAsyncLoader;
     notifyCommittedWrite: () => void;
     preflightResult?: unknown;
     deferRuntimeActivation?: boolean;

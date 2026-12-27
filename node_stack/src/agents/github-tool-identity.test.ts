@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
@@ -58,10 +58,10 @@ describe("GitHub tool identity", () => {
   const profileId = "ghp_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
   const profilePath = (id = profileId, scope: "system" | "agent" = "system") =>
     resolveManagedGitHubProfileDir({ agentId: "main", scope, profileId: id, env });
-  const agentConfig = (github: GitHubToolIdentityConfig, agentDir = root): AurotroneConfig => ({
+  const agentConfig = (github: GitHubToolIdentityConfig, agentDir = root): MaxConfig => ({
     agents: { entries: { main: { agentDir, tools: { github } } } },
   });
-  const statusFor = (config: AurotroneConfig, selectedScope: "system" | "agent" = "system") =>
+  const statusFor = (config: MaxConfig, selectedScope: "system" | "agent" = "system") =>
     resolveGitHubToolIdentityStatus({ config, agentId: "main", selectedScope, env });
   it("reads current managed credentials without synchronous filesystem work on the caller", async () => {
     const profileDir = profilePath();
@@ -79,8 +79,8 @@ describe("GitHub tool identity", () => {
     );
   });
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-github-identity-");
-    env = { AUROTRONE_STATE_DIR: root };
+    root = tempDirs.make("max-github-identity-");
+    env = { MAX_STATE_DIR: root };
     clearGitHubCredentialVerificationCache();
     vi.stubEnv("GH_TOKEN", undefined);
     vi.stubEnv("GITHUB_TOKEN", undefined);
@@ -268,7 +268,7 @@ describe("GitHub tool identity", () => {
   });
 
   it("resolves native environment precedence and reads Git author in the workspace", async () => {
-    const workspace = tempDirs.make("aurotrone-github-workspace-");
+    const workspace = tempDirs.make("max-github-workspace-");
     await resolveGitHubToolIdentityStatus({
       config: { agents: { defaults: { workspace } } },
       agentId: "main",
@@ -422,7 +422,7 @@ describe("GitHub tool identity", () => {
           import assert from "node:assert/strict";
           import fs from "node:fs/promises";
           import path from "node:path";
-          import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+          import { configureFsSafeNative } from "@max/fs-safe/config";
           const identity = await import(process.argv[1]);
           const { drainGlobalSingletonLifecycleState } = await import(process.argv[2]);
           const [profileDir, operation] = process.argv.slice(3);

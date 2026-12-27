@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { WebSearchProviderPlugin, WebSearchProviderToolDefinition } from "../plugins/types.js";
 import { enablePluginInConfig } from "./provider-enable-config.js";
 import {
@@ -37,7 +37,7 @@ export function createWebSearchProviderContractFields(
     ...createBaseWebSearchProviderContractFields(options),
     ...(selectionPluginId
       ? {
-          applySelectionConfig: (config: AurotroneConfig) =>
+          applySelectionConfig: (config: MaxConfig) =>
             enablePluginInConfig(config, selectionPluginId).config,
         }
       : {}),

@@ -34,16 +34,16 @@ export function resolveUpdateRunVerifiedServingVersion(
 }
 
 export const UPDATE_RUN_HEADLINES = new Map<UpdateRunRecord["status"], string>([
-  ["succeeded", "✅ Aurotrone updated."],
-  ["failed", "⚠️ Aurotrone couldn't finish updating."],
-  ["rolled-back", "↩️ The update couldn't finish. Aurotrone returned to the previous version."],
-  ["running", "⬆️ Aurotrone is updating."],
+  ["succeeded", "✅ Max updated."],
+  ["failed", "⚠️ Max couldn't finish updating."],
+  ["rolled-back", "↩️ The update couldn't finish. Max returned to the previous version."],
+  ["running", "⬆️ Max is updating."],
 ]);
 
 export const SKIPPED_UPDATE_RUN_HEADLINES = new Map<string | null, string>([
-  ["already-current", "✅ Aurotrone is already up to date."],
-  ["still-starting", "⏳ Aurotrone is installed and still starting."],
-  ["gateway-readiness-unverified", "⚠️ Aurotrone is installed, but we couldn't confirm it's ready."],
+  ["already-current", "✅ Max is already up to date."],
+  ["still-starting", "⏳ Max is installed and still starting."],
+  ["gateway-readiness-unverified", "⚠️ Max is installed, but we couldn't confirm it's ready."],
   [
     "managed-service-handoff-already-running",
     "⚠️ A previous update still holds this installation.",
@@ -61,18 +61,18 @@ export const FAILED_PHASE_DESCRIPTIONS = new Map<string, string>([
 ]);
 export const UNKNOWN_FAILED_PHASE = "before completion";
 export const UPDATE_RUN_DETAILS =
-  "For details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.";
+  "For details, open Settings → Updates in the Max app or run `max update status` in your terminal.";
 const PLUGIN_RETRY_FACT = "plugin-maintenance-retry";
-const ERROR_LINE = /^(?:\s*ERROR\s+|\[aurotrone\] Reason: *|\w*Error(?: \[[^\]]+\])?: *)+/u;
+const ERROR_LINE = /^(?:\s*ERROR\s+|\[max\] Reason: *|\w*Error(?: \[[^\]]+\])?: *)+/u;
 const NOISE_LINE =
-  /^\s+at |^Node\.js v\d|^\s*\^+\s*$|^…$|^\s*(?:aurotrone: )?warning\b|^\[aurotrone\] (?!Reason:|error:)/iu;
+  /^\s+at |^Node\.js v\d|^\s*\^+\s*$|^…$|^\s*(?:max: )?warning\b|^\[max\] (?!Reason:|error:)/iu;
 
 export function createPluginMaintenanceRetry(
   action: "update" | "reload",
   ids: readonly unknown[],
   consent = false,
 ) {
-  const prefix = `aurotrone plugins ${action}`;
+  const prefix = `max plugins ${action}`;
   const reload = action === "reload";
   const format = (command: string, plugins: string) =>
     consent
@@ -109,31 +109,31 @@ export function renderUpdateRunSummary(
       steps: run.steps,
     })
   ) {
-    return `ℹ️ Aurotrone abandoned update reconciled.\n${UPDATE_RUN_DETAILS}`;
+    return `ℹ️ Max abandoned update reconciled.\n${UPDATE_RUN_DETAILS}`;
   }
   const repairRun = run.steps ? isUpdateRepairRun({ steps: run.steps }) : false;
   const finalVersion = run.after?.version;
   const success =
     run.status === "succeeded"
       ? repairRun
-        ? `Aurotrone repair completed${finalVersion ? ` for ${finalVersion}` : ""}`
-        : `Aurotrone updated${finalVersion ? ` to ${finalVersion}` : ""}`
+        ? `Max repair completed${finalVersion ? ` for ${finalVersion}` : ""}`
+        : `Max updated${finalVersion ? ` to ${finalVersion}` : ""}`
       : undefined;
   const headline = success
     ? `✅ ${success}.`
     : repairRun && run.status === "failed"
-      ? "⚠️ Aurotrone couldn't finish the repair."
+      ? "⚠️ Max couldn't finish the repair."
       : run.status === "running" && run.phase
-        ? `⬆️ Aurotrone update in progress: ${run.phase}.`
+        ? `⬆️ Max update in progress: ${run.phase}.`
         : run.status !== "skipped"
           ? UPDATE_RUN_HEADLINES.get(run.status)
-          : (SKIPPED_UPDATE_RUN_HEADLINES.get(run.reason) ?? "ℹ️ Aurotrone wasn't updated.");
+          : (SKIPPED_UPDATE_RUN_HEADLINES.get(run.reason) ?? "ℹ️ Max wasn't updated.");
   const nextStep = options.manualCommand
-    ? `Open Settings → Updates in the Aurotrone app for details. To continue, run \`${options.manualCommand}\` in your terminal.`
+    ? `Open Settings → Updates in the Max app for details. To continue, run \`${options.manualCommand}\` in your terminal.`
     : run.origin?.nextAction
       ? `Next: ${run.origin.nextAction}`
       : run.status === "failed"
-        ? `Run \`aurotrone triage\` to diagnose and repair the failed update. ${UPDATE_RUN_DETAILS}`
+        ? `Run \`max triage\` to diagnose and repair the failed update. ${UPDATE_RUN_DETAILS}`
         : UPDATE_RUN_DETAILS;
   const selected = updateFailureReportSteps(run.steps);
   const failedStep = lastFailedReportStep(selected);

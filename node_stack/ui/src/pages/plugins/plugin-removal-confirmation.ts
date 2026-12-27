@@ -1,6 +1,6 @@
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { splitTrailingAuthProfile } from "../../../../src/agents/model-ref-profile.js";
 import type { ApplicationContext } from "../../app/context.ts";
 import { showConfirmChoiceDialog, showConfirmDialog } from "../../components/confirm-dialog.ts";

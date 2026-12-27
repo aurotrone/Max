@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import {
   assertGlobalUpdateOwner,
@@ -303,7 +303,7 @@ export async function prepareUpdate(params: {
       if (packageInstall && !residentPackage && (await isNodeOnlyUpdateInstallation(env))) {
         return await fail(
           "package-installer-owned",
-          "No local Gateway can activate a release trial on this node-only installation. Nothing was staged. Rerun aurotrone update to use its package installer.",
+          "No local Gateway can activate a release trial on this node-only installation. Nothing was staged. Rerun max update to use its package installer.",
         );
       }
       const ownership = { root: runningRoot, installKind: install.kind, timeoutMs: remainingMs() };
@@ -348,7 +348,7 @@ export async function prepareUpdate(params: {
         return await timedOut();
       }
       const keep = [runningRoot, params.runningRoot];
-      const spec = resolveGlobalInstallSpec({ packageName: "aurotrone", tag: tag ?? "latest", env });
+      const spec = resolveGlobalInstallSpec({ packageName: "max", tag: tag ?? "latest", env });
       if (spec.startsWith("file:") || spec.startsWith(".") || path.isAbsolute(spec)) {
         keep.push(path.resolve(spec.replace(/^file:/u, "")));
       }
@@ -422,7 +422,7 @@ export async function prepareUpdate(params: {
       if (!(await canWriteUpdatePackage(runningRoot, install.kind, env))) {
         return await fail(
           "package-not-writable",
-          `The global package at ${runningRoot} is not writable. Run the update as the user that owns it${process.platform !== "win32" ? ", or, if Aurotrone runs as a system service, run: sudo aurotrone update" : "."}`,
+          `The global package at ${runningRoot} is not writable. Run the update as the user that owns it${process.platform !== "win32" ? ", or, if Max runs as a system service, run: sudo max update" : "."}`,
         );
       }
       const onStep = (name: string, status: UpdateRunStep["status"], detail?: string) => {
@@ -458,7 +458,7 @@ export async function prepareUpdate(params: {
         if (!supported) {
           return await fail(
             "release-updates-unsupported",
-            `This commit predates release updates. In your Aurotrone Git checkout, run: git checkout ${target.sha} && pnpm install --frozen-lockfile && pnpm build && pnpm ui:build. No new version was activated.`,
+            `This commit predates release updates. In your Max Git checkout, run: git checkout ${target.sha} && pnpm install --frozen-lockfile && pnpm build && pnpm ui:build. No new version was activated.`,
           );
         }
       }
@@ -483,7 +483,7 @@ export async function prepareUpdate(params: {
         return await fail(
           prepared.reason,
           firstSwitch
-            ? `The dev build at ${target.kind === "git" ? target.sha.slice(0, 12) : target.version} could not be built. No new version was activated. Run \`aurotrone update --channel dev\` again after the next dev commit, or stay on your current channel with \`aurotrone update\`.`
+            ? `The dev build at ${target.kind === "git" ? target.sha.slice(0, 12) : target.version} could not be built. No new version was activated. Run \`max update --channel dev\` again after the next dev commit, or stay on your current channel with \`max update\`.`
             : "The new version could not be built. No new version was activated.",
           prepared.stderrTail,
         );
@@ -534,7 +534,7 @@ export async function prepareUpdate(params: {
         ) {
           return await fail(
             "release-updates-unsupported",
-            `This version predates release updates. To install it manually, run: npm i -g ${JSON.stringify(`aurotrone@${target.version}`)}. No new version was activated.`,
+            `This version predates release updates. To install it manually, run: npm i -g ${JSON.stringify(`max@${target.version}`)}. No new version was activated.`,
           );
         }
       }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import * as protocol from "../../../packages/gateway-protocol/src/index.js";
@@ -11,9 +11,9 @@ import {
   appendTranscriptMessage,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { SerializedJsonArray } from "../serialized-json.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
@@ -36,8 +36,8 @@ afterEach(() => {
 it.each(["ready", "busy", "failed"] as const)(
   "admits the observer before initial history and retains its receipt when history is %s",
   async (outcome) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = { agents: { entries: { main: {} } } };
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const client = {
@@ -146,7 +146,7 @@ it.each(["ready", "busy", "failed"] as const)(
 it.each([false, true])(
   "retains approval replay with compact delta capability=%s",
   async (compact) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
         state,
         `compact-history-${compact}`,
@@ -238,7 +238,7 @@ it.each([false, true])(
 it.each(["unchanged", "sharing", "replay"] as const)(
   "retains approval disclosure authority through initial history (%s)",
   async (change) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
         state,
         `history-approval-${change}`,

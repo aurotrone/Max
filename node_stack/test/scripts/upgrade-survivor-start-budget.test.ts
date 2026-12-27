@@ -22,7 +22,7 @@ it.each([
     [
       "-c",
       `set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 ${startGateway}
 SCENARIO=base
 serving_candidate_identity=""
@@ -35,7 +35,7 @@ sleep() {
   ticks=$((ticks + 1))
   if [ "$ticks" -eq 480 ]; then printf '[gateway] ready\\n' >>"$GATEWAY_LOG"; fi
 }
-aurotrone_e2e_probe_http() { [ "$1" = http://127.0.0.1:18789/readyz ] && [ "$ticks" -ge 480 ]; }
+max_e2e_probe_http() { [ "$1" = http://127.0.0.1:18789/readyz ] && [ "$ticks" -ge 480 ]; }
 start_gateway
 wait "$gateway_pid"
 `,
@@ -45,7 +45,7 @@ wait "$gateway_pid"
       env: {
         PATH: process.env.PATH,
         GATEWAY_LOG: path.join(root, "gateway.log"),
-        ...(budget === undefined ? {} : { AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS: budget }),
+        ...(budget === undefined ? {} : { MAX_UPGRADE_SURVIVOR_START_BUDGET_SECONDS: budget }),
       },
     },
   );

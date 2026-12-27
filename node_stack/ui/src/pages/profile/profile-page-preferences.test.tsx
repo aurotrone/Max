@@ -129,7 +129,7 @@ it.each([
   },
 );
 
-const prAttributionLabel = "Add Aurotrone attribution to pull requests";
+const prAttributionLabel = "Add Max attribution to pull requests";
 function attributionToggle(page: ParentNode) {
   return [...page.querySelectorAll<HTMLInputElement>('input[role="switch"]')].find((input) => {
     const label = page.querySelector(`[id="${input.getAttribute("aria-labelledby")}"]`);

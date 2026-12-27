@@ -1,1 +1,1 @@
-export { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
+export { resolveOAuthDir } from "max/plugin-sdk/state-paths";

@@ -19,14 +19,14 @@ import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js
 import { createDeferredCore } from "../shared/deferred.js";
 import type { GitHubPublicationRow } from "../state/github-publication-read.types.js";
 import { encodeGitHubPublicationRequester } from "../state/github-publication-requester.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { admitGitHubPublicationRequester } from "./github-publication-requester.js";
 import * as publicationSource from "./github-publication-source.js";
@@ -64,7 +64,7 @@ import {
 installGitHubPublicationTestHarness();
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 });
 const mocks = githubPublicationTestMocks();
@@ -93,9 +93,9 @@ function insertRepositoryReceipt(
 function holdObservation(onRead: (count: number) => void = () => {}) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const execute = stateReads.executeExistingAurotroneStateRead;
+  const execute = stateReads.executeExistingMaxStateRead;
   const held = vi
-    .spyOn(stateReads, "executeExistingAurotroneStateRead")
+    .spyOn(stateReads, "executeExistingMaxStateRead")
     .mockImplementation(async (...args) => {
       const result = await execute(...args);
       if (args[1].type === "githubPublications.sharedObservation") {
@@ -186,9 +186,9 @@ async function expectSessionIsolation(
 async function createPrivatePublicationSession(sessionKey: string) {
   const location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({
+    path: resolveIncognitoMaxAgentSqlitePath({
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     }),
   };
   const owner = memorySessionActorOwners.get(location);
@@ -547,7 +547,7 @@ describe("shared worktree receipt observation", () => {
           nextAction: "Inspect GitHub before starting a new publication.",
         });
       }
-      const database = openAurotroneStateDatabase();
+      const database = openMaxStateDatabase();
       if (missing === "table") {
         database.db.exec("DROP TABLE github_publication_session_lifecycles");
       } else {
@@ -556,7 +556,7 @@ describe("shared worktree receipt observation", () => {
           .run(row.request_id);
       }
       const databasePath = database.path;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const bytes = await fs.readFile(databasePath);
       const files = await fs.readdir(path.dirname(databasePath));
       prohibitPublicationWork();
@@ -579,7 +579,7 @@ describe("shared worktree receipt observation", () => {
         expect(observer).not.toHaveBeenCalled();
         expectNoPublicationWork();
       }
-      const db = openAurotroneStateDatabase().db;
+      const db = openMaxStateDatabase().db;
       db.prepare("UPDATE worktrees SET owner_id = ? WHERE id = ?").run(
         "retired-owner",
         "worktree-1",
@@ -661,7 +661,7 @@ describe("shared worktree receipt observation", () => {
     async (corruption) => {
       const coordinator = sharedPublicationCoordinator();
       insertSharedWorktreeReceipt("corrupt");
-      const db = openAurotroneStateDatabase().db;
+      const db = openMaxStateDatabase().db;
       if (corruption === "table") {
         db.exec("DROP TABLE github_publication_session_lifecycles");
       } else if (corruption === "binding") {
@@ -692,7 +692,7 @@ describe("shared worktree receipt observation", () => {
 
   it("does not initialize missing receipt or lifecycle tables, or a missing state database", async () => {
     const coordinator = sharedPublicationCoordinator();
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const schema = () =>
       database.db.prepare("SELECT name, sql FROM sqlite_schema ORDER BY name").all();
     const before = schema();
@@ -717,7 +717,7 @@ describe("shared worktree receipt observation", () => {
       },
     });
     const missingRoot = path.join(root, "never-opened");
-    vi.stubEnv("AUROTRONE_STATE_DIR", missingRoot);
+    vi.stubEnv("MAX_STATE_DIR", missingRoot);
     expect(await coordinator.latestShared(session)).toBeNull();
     expect(await coordinator.sharedStatus(session, "absent")).toBeUndefined();
     await expect(fs.stat(missingRoot)).rejects.toMatchObject({ code: "ENOENT" });
@@ -726,7 +726,7 @@ describe("shared worktree receipt observation", () => {
   it("searches past a full page of valid stale receipts without choosing one as current", async () => {
     const coordinator = sharedPublicationCoordinator();
     insertSharedWorktreeReceipt("current", { createdAtMs: 0 });
-    runAurotroneStateWriteTransaction(() => {
+    runMaxStateWriteTransaction(() => {
       for (let index = 0; index < 70; index += 1) {
         insertSharedWorktreeReceipt("old-" + index.toString().padStart(3, "0"), {
           createdAtMs: 1,
@@ -740,12 +740,12 @@ describe("shared worktree receipt observation", () => {
 
   it("does not turn an unreadable existing database into discovery null", async () => {
     const coordinator = sharedPublicationCoordinator();
-    const databasePath = openAurotroneStateDatabase().path;
+    const databasePath = openMaxStateDatabase().path;
     const unavailableRoot = path.join(root, "unreadable");
     await fs.mkdir(path.join(unavailableRoot, path.relative(root, databasePath)), {
       recursive: true,
     });
-    vi.stubEnv("AUROTRONE_STATE_DIR", unavailableRoot);
+    vi.stubEnv("MAX_STATE_DIR", unavailableRoot);
     await expect(coordinator.latestShared(session)).rejects.toThrow();
   });
 });
@@ -872,12 +872,12 @@ describe("shared repository receipt observation", () => {
       connection_generation: "private-generation",
       identity_source: "personal",
     });
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare(
         "UPDATE github_repository_publication_requests SET request_digest = 'corrupt-private-digest' WHERE request_id = ?",
       )
       .run(row.request_id);
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare("UPDATE session_repository_workspaces SET session_key = ? WHERE workspace_id = ?")
       .run("other-session", workspace.workspaceId);
     expect(await coordinator.sharedStatus(session, row.request_id)).toBeUndefined();
@@ -892,7 +892,7 @@ describe("shared repository receipt observation", () => {
     const workspace = await sharedRepositoryWorkspace();
     const coordinator = sharedPublicationCoordinator();
     const row = insertRepositoryReceipt(workspace);
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare(
         "UPDATE github_repository_publication_requests SET branch = 'changed outside owner' WHERE request_id = ?",
       )
@@ -908,7 +908,7 @@ describe("shared repository receipt observation", () => {
       idempotency_key: "current",
       created_at_ms: 0,
     });
-    runAurotroneStateWriteTransaction(() => {
+    runMaxStateWriteTransaction(() => {
       for (let index = 0; index < 70; index += 1) {
         const id = "old-" + index.toString().padStart(3, "0");
         insertRepositoryReceipt(workspace, {

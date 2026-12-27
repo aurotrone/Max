@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { NodeRegistry } from "../../src/gateway/node-registry.js";
 import { makeClient, registerNodeSession } from "../../src/gateway/node-registry.test-helpers.js";
 import { createDirectChatContext } from "../../src/gateway/server-chat.agent-events.test-helpers.js";
@@ -7,13 +7,13 @@ import { createGatewayNodesRuntime } from "../../src/gateway/server-plugins.js";
 import { createGatewayPluginRequestHandler } from "../../src/gateway/server/plugins-http.js";
 import { makeMockHttpResponse } from "../../src/gateway/test-http-response.js";
 import { createSubsystemLogger } from "../../src/logging/subsystem.js";
-import { loadAurotronePluginsAsync } from "../../src/plugins/loader.js";
+import { loadMaxPluginsAsync } from "../../src/plugins/loader.js";
 import {
   clearActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../src/plugins/runtime.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 vi.mock("../../src/infra/device-pairing-node-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/infra/device-pairing-node-state.js")>()),
@@ -27,8 +27,8 @@ const command = "anthropic.claude.terminal.start.v1";
 const log = createSubsystemLogger("test/claude-terminal-webhook-route");
 
 it("refuses a native terminal start from a webhook route without a requested admin scope", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const config: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const config: MaxConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         cliAgents: { enabled: true },
@@ -37,7 +37,7 @@ it("refuses a native terminal start from a webhook route without a requested adm
       },
       plugins: { entries: { anthropic: { enabled: true } } },
     };
-    const registry = await loadAurotronePluginsAsync({
+    const registry = await loadMaxPluginsAsync({
       config,
       logger: log,
       onlyPluginIds: ["anthropic"],

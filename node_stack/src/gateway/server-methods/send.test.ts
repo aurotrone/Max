@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ErrorCodes,
@@ -16,7 +16,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { SessionTranscriptAppendResult } from "../../config/sessions/transcript.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { OutboundDeliveryError } from "../../infra/outbound/deliver-types.js";
 import { resolveOutboundTargetWithPlugin } from "../../infra/outbound/targets-resolve-shared.js";
 import { buildOutboundMediaLoadOptions } from "../../media/load-options.js";
@@ -31,7 +31,7 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { bindInProcessSessionDeliveryGeneration } from "../in-process-session-delivery.js";
 import { DEDUPE_MAX, DEDUPE_TTL_MS } from "../server-constants.js";
 import { startGatewayMaintenanceTimers } from "../server-maintenance.js";
@@ -79,7 +79,7 @@ const mocks = vi.hoisted(() => ({
   dispatchChannelMessageAction: vi.fn(),
   sendPoll: vi.fn<NonNullable<NonNullable<ChannelPlugin["outbound"]>["sendPoll"]>>(),
   getChannelPlugin: vi.fn(),
-  loadAurotronePlugins: vi.fn(),
+  loadMaxPlugins: vi.fn(),
   loadSessionEntry:
     vi.fn<
       (sessionKey: string) => { canonicalKey: string; entry: { sessionId: string } | undefined }
@@ -106,7 +106,7 @@ vi.mock("../../channels/plugins/message-action-dispatch.js", async (importOrigin
   shouldDeferExternalMessageActionTargetResolution: () => false,
 }));
 
-const TEST_AGENT_WORKSPACE = "/tmp/aurotrone-test-workspace";
+const TEST_AGENT_WORKSPACE = "/tmp/max-test-workspace";
 let sendHandlers: typeof import("./send.js").sendHandlers;
 
 vi.mock("../../agents/agent-scope.js", async (importOriginal) => ({
@@ -125,7 +125,7 @@ vi.mock("../../agents/agent-scope.js", async (importOriginal) => ({
 }));
 
 vi.mock("../../plugins/loader.js", () => ({
-  loadAurotronePlugins: mocks.loadAurotronePlugins,
+  loadMaxPlugins: mocks.loadMaxPlugins,
   resolveRuntimePluginRegistry: vi.fn(),
 }));
 
@@ -219,10 +219,10 @@ function startRequest(
   return { respond, promise };
 }
 
-async function withTempAurotroneStateDir<T>(test: (stateDir: string) => Promise<T>): Promise<T> {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+async function withTempMaxStateDir<T>(test: (stateDir: string) => Promise<T>): Promise<T> {
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "gateway-send-state-"));
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
   try {
     return await test(stateDir);
   } finally {
@@ -702,13 +702,13 @@ describe("gateway send conversation ownership", () => {
 
     const { respond } = await runSend({
       message: "voice note",
-      mediaUrl: "file:///tmp/aurotrone-voice.ogg",
+      mediaUrl: "file:///tmp/max-voice.ogg",
       asVoice: true,
     });
 
     expect(deliveryCall()?.payloads?.[0]).toMatchObject({
       text: "voice note",
-      mediaUrl: "file:///tmp/aurotrone-voice.ogg",
+      mediaUrl: "file:///tmp/max-voice.ogg",
       audioAsVoice: true,
     });
     expectSuccess(respond, expect.objectContaining({ messageId: "m-voice" }), "slack");
@@ -803,7 +803,7 @@ describe("gateway send conversation ownership", () => {
   });
 
   it("carries an authenticated creator's required sandbox into an outbound session", async () =>
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForEmail("required-outbound@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const cfg = {
@@ -820,7 +820,7 @@ describe("gateway send conversation ownership", () => {
             },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       setRuntimeConfigSnapshot(cfg);
       const context = makeContext(() => cfg);
       const client = {
@@ -1320,7 +1320,7 @@ describe("gateway send conversation ownership", () => {
     });
     const sessionKey = "agent:work:telegram:direct:123";
 
-    await withTempAurotroneStateDir(async (stateDir) => {
+    await withTempMaxStateDir(async (stateDir) => {
       const workspaceFile = path.join(
         TEST_AGENT_WORKSPACE,
         `gateway-alias-denied-${process.pid}.bin`,

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const buildMatrixQaConfig = vi.hoisted(() =>
@@ -128,7 +128,7 @@ describe("matrix scenario environment", () => {
           "config.patch": patch,
           "channels.status": () => healthyMatrixStatus(++lastStartAt),
         }),
-        runtimeEnv: { AUROTRONE_CONFIG_PATH: configPath },
+        runtimeEnv: { MAX_CONFIG_PATH: configPath },
         restartAfterStateMutation: vi.fn<
           NonNullable<Preparation["gateway"]["restartAfterStateMutation"]>
         >(async (mutate) => mutate({ ...gatewayPaths, configPath, stateDir: tempRoot })),

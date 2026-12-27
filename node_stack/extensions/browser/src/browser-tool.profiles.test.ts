@@ -122,7 +122,7 @@ it.each(["empty", "offline", "unapproved", "disabled", "sandbox", "standalone", 
     }
     if (outcome === "standalone") {
       gateway.hasGatewayToolRoutingContext.mockReturnValue(false);
-      vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+      vi.stubEnv("MAX_GATEWAY_URL", "");
     }
     if (outcome === "failed") {
       nodes.listNodes.mockRejectedValueOnce(new Error("node.list unavailable"));

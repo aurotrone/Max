@@ -3,8 +3,8 @@ import {
   parseStreamingJson,
   parseTerminalToolCallArguments,
   type ToolArgumentPreviewSchedule,
-} from "@aurotrone/ai/internal/runtime";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/ai/internal/runtime";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { WORKER_PROTOCOL_MAX_IDENTIFIER_LENGTH } from "../../packages/gateway-protocol/src/schema/worker-admission.js";
 import type {
   WorkerInferenceContext,

@@ -2,15 +2,15 @@ import { MIMEType } from "node:util";
 import {
   classifyAttachmentBytes,
   type AttachmentClassification,
-} from "@aurotrone/media-core/attachment-classify";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
-import { parseMediaContentLength } from "@aurotrone/media-core/content-length";
-import { detectMime, normalizeMimeType } from "@aurotrone/media-core/mime";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/media-core/attachment-classify";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "@max/media-core/base64";
+import { parseMediaContentLength } from "@max/media-core/content-length";
+import { detectMime, normalizeMimeType } from "@max/media-core/mime";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { cancelUnreadResponseBody, readResponseWithLimit } from "../infra/http-body.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
@@ -100,7 +100,7 @@ async function readInputSource(
     signal,
     policy: { allowPrivateNetwork: false, hostnameAllowlist: limits.urlAllowlist },
     auditContext: `openresponses.${kind}`,
-    init: { headers: { "User-Agent": "Aurotrone-Gateway/1.0" } },
+    init: { headers: { "User-Agent": "Max-Gateway/1.0" } },
   });
 
   let result: InputFetchResult;
@@ -248,7 +248,7 @@ export async function extractFileContentFromBuffer(params: {
   mimeType?: string;
   charset?: string;
   limits: InputFileLimits;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   classification?: AttachmentClassification;
   signal?: AbortSignal;
 }): Promise<InputFileExtractResult> {

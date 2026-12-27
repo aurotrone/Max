@@ -10,18 +10,18 @@ This playbook is read-only: no config writes, no service restarts, no `doctor --
 ## Gather
 
 ```
-aurotrone doctor --lint
-aurotrone gateway status --deep
-aurotrone config validate
-aurotrone channels status
-aurotrone models status
-aurotrone models auth list --provider <id>
-aurotrone channels logs --channel <id>
+max doctor --lint
+max gateway status --deep
+max config validate
+max channels status
+max models status
+max models auth list --provider <id>
+max channels logs --channel <id>
 ```
 
 `doctor --lint` is read-only and can exit `1` for findings: read the report and continue the remaining checks. Do not substitute ordinary `doctor` or `doctor --non-interactive`; they can copy legacy config and migrate state without `--fix`.
 
-For recent logs, run `aurotrone logs --limit 100` against the selected Gateway. If unreachable, check its startup log path or `logging.file` override. Default logs live under its state directory. On macOS, `./scripts/aurolog.sh` in a checkout reads unified logs.
+For recent logs, run `max logs --limit 100` against the selected Gateway. If unreachable, check its startup log path or `logging.file` override. Default logs live under its state directory. On macOS, `./scripts/aurolog.sh` in a checkout reads unified logs.
 
 Check these signatures without guessing:
 
@@ -40,15 +40,15 @@ Nothing. Do not change config, migrate state, or alter services. Diagnostic comm
 
 ## Repair
 
-Translate each finding into the next action, naming the responsible skill when one exists: `configure-channel`, `add-model-provider`, or `cloud-image-bake`. Recommend `aurotrone doctor --fix --non-interactive` only as a separately approved step.
+Translate each finding into the next action, naming the responsible skill when one exists: `configure-channel`, `add-model-provider`, or `cloud-image-bake`. Recommend `max doctor --fix --non-interactive` only as a separately approved step.
 
 ## Prove
 
 Repeat the smallest read-only check that exposes the condition and record its output, for example:
 
 ```
-aurotrone gateway status --deep
-aurotrone channels status --probe
+max gateway status --deep
+max channels status --probe
 ```
 
 If access, logs, or the gateway are unavailable, report that exact blocker rather than declaring a cause.
@@ -57,4 +57,4 @@ If access, logs, or the gateway are unavailable, report that exact blocker rathe
 
 Findings in causal order with evidence for each; current gateway/config/SecretRef/channel/port state; one recommended next skill or operator action. State explicitly that no config/service repairs or state migrations were performed.
 
-Further reference: https://docs.aurotrone.ai/gateway/troubleshooting
+Further reference: https://docs.max.ai/gateway/troubleshooting

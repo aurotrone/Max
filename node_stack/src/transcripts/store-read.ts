@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import {
   asSafeIntegerInRange,
   parseDateStringTimestampMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { expressionBuilder, type Expression, type SqlBool } from "kysely";
 import {
   TRANSCRIPTS_EXPORT_MAX_BYTES,

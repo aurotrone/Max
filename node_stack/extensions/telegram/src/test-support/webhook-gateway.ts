@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { canonicalizeWebhookRouteKey } from "max/plugin-sdk/webhook-ingress";
 import { vi } from "vitest";
 import * as ingressFactory from "../telegram-ingress-drain-factory.js";
 

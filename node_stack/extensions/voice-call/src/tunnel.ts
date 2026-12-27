@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
-import { spawnOomScoreAdjusted as spawn } from "aurotrone/plugin-sdk/process-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { spawnOomScoreAdjusted as spawn } from "max/plugin-sdk/process-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { VoiceCallStreamExposurePath } from "./config.js";
 import {
   cleanupTailscaleExposureRoute,

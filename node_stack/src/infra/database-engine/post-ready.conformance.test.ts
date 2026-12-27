@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { channel } from "node:diagnostics_channel";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Client } from "pg";
 import { describe, expect, it, afterEach, beforeEach, vi } from "vitest";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
@@ -62,17 +62,17 @@ import { readPluginMetadataStateRow } from "../../plugins/plugin-metadata-state-
 import { refreshPluginRegistryAfterConfigMutation } from "../../plugins/registry-refresh.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../../state/aurotrone-state-db.js";
-import type { AurotroneStateReadCommand } from "../../state/aurotrone-state-read.types.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseByPathAsync,
+} from "../../state/max-state-db.js";
+import type { MaxStateReadCommand } from "../../state/max-state-read.types.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   getCanonicalUserPreferences,
   setCanonicalUserPreferences,
@@ -111,7 +111,7 @@ conformance("plugin state observation under writer lock", (_fixture, engine) => 
       const input = { pluginId: "sample", namespace: "workflow", key: "turn" };
       const database = admit(() => {
         seedPluginStateEntriesForTests([{ ...input, value: "ready" }]);
-        return openAurotroneStateDatabase();
+        return openMaxStateDatabase();
       });
       const { db } = database;
       assert(isPostgresSqlConnection(db));
@@ -167,7 +167,7 @@ conformance("post-ready storage consumers", (fixture) => {
   });
 
   it("reads cold placement projections and committed turn claims", async () => {
-    admit(() => openAurotroneStateDatabase());
+    admit(() => openMaxStateDatabase());
     const store = createWorkerSessionPlacementStore();
     const claimInput = {
       agentId: "main",
@@ -194,7 +194,7 @@ conformance("post-ready storage consumers", (fixture) => {
   });
 
   it("reads refreshed provider catalogs through the selected agent owner", async () => {
-    const database = admit(() => openAurotroneAgentDatabase({ agentId: "main" }));
+    const database = admit(() => openMaxAgentDatabase({ agentId: "main" }));
     const agentDir = path.dirname(database.path);
     for (const [contents, ids] of [
       ['{"marker":"first catalog"}', ["fixture", "missing"]],
@@ -296,7 +296,7 @@ conformance("pending input workers", () => {
 
   beforeEach(async () => {
     const sessionId = `pending-${++sequence}`;
-    const { path: storePath } = admit(() => openAurotroneAgentDatabase({ agentId: "main" }));
+    const { path: storePath } = admit(() => openMaxAgentDatabase({ agentId: "main" }));
     scope = { agentId: "main", sessionKey: `agent:main:${sessionId}`, sessionId, storePath };
     await upsertSessionEntryCore(scope, { sessionId, updatedAt: 1 });
   });
@@ -378,8 +378,8 @@ conformance("pending input workers", () => {
 });
 conformance("subagent registry", (fixture) => {
   it("persists child runs through the worker and cold-reads full, maintenance, and session projections", async () => {
-    const database = admit(() => openAurotroneStateDatabase());
-    const storePath = path.join(fixture.root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const database = admit(() => openMaxStateDatabase());
+    const storePath = path.join(fixture.root, "agents", "main", "agent", "max-agent.sqlite");
     const runs = new Map<string, SubagentRunRecord>();
     const records = ([undefined, "parent"] as const).map((completionTarget, index) =>
       createSubagentStoreRunFixture({
@@ -400,15 +400,15 @@ conformance("subagent registry", (fixture) => {
     const runIds = records.map((entry) => entry.runId);
     const postimages = new Map(records.map((entry) => [entry.runId, entry]));
     await mutateSubagentRuns(runIds, () => ({ value: undefined, postimages }), { runs });
-    const before = await readAllSubagentRunsInWorker(captureAurotroneStateWorkerContext());
+    const before = await readAllSubagentRunsInWorker(captureMaxStateWorkerContext());
     expect([...before]).toMatchObject([...postimages]);
 
-    await closeAurotroneStateDatabaseByPathAsync(database.path);
-    admit(() => openAurotroneStateDatabase());
-    const context = captureAurotroneStateWorkerContext();
+    await closeMaxStateDatabaseByPathAsync(database.path);
+    admit(() => openMaxStateDatabase());
+    const context = captureMaxStateWorkerContext();
     const options = { path: database.path, env: process.env };
-    const read = <C extends AurotroneStateReadCommand>(command: C) =>
-      executeExistingAurotroneStateRead(options, command, { context, current: true });
+    const read = <C extends MaxStateReadCommand>(command: C) =>
+      executeExistingMaxStateRead(options, command, { context, current: true });
     expect(await readAllSubagentRunsInWorker(context)).toEqual(before);
 
     const maintenance = await read({ type: "subagents.runs", scope: { kind: "maintenance" } });
@@ -457,11 +457,11 @@ const message = (id: string, parentId: string | null, role: string, content: str
 function withTranscript(
   scope: ReturnType<typeof scopeFor>,
   events: unknown[],
-  inspect: (database: AurotroneAgentDatabase, resolved: ResolvedTranscriptScope) => void,
+  inspect: (database: MaxAgentDatabase, resolved: ResolvedTranscriptScope) => void,
 ) {
   admit(() => {
     const resolved = resolveSqliteTranscriptScope(scope);
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       writeSessionEntry(database, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
       replaceSqliteTranscriptEventsInTransaction(database, resolved, events);
       inspect(database, resolved);
@@ -612,14 +612,14 @@ conformance("post-ready plugin registry", (fixture) => {
       });
 
   beforeEach(async () => {
-    const configPath = path.join(fixture.root, "aurotrone.json");
+    const configPath = path.join(fixture.root, "max.json");
     const config = JSON.parse(await fs.readFile(configPath, "utf8"));
     await fs.writeFile(configPath, JSON.stringify({ ...config, plugins: { enabled: false } }));
   });
 
   it("publishes a durable registry with no PostgreSQL SQL on the main thread", async () => {
     const statements: unknown[] = [];
-    const observation = channel("aurotrone.database.statement");
+    const observation = channel("max.database.statement");
     const observe = (event: unknown) => {
       if (isRecord(event) && event.engine === "postgres") {
         statements.push(event);

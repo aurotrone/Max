@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
-type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 export type WorkspaceFileMode = AgentDefaults["workspaceFileMode"];
 
 export function resolveWorkspaceCreationMode(configured: WorkspaceFileMode): number {

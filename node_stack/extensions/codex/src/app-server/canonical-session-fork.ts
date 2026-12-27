@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog, type AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessagesByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog, type AgentHarnessV2 } from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessagesByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { readCodexSessionMeta } from "../session-catalog-provenance.js";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { codexUpstreamBaseline } from "../session-upstream-marker.js";
@@ -70,13 +70,13 @@ export async function forkCanonicalCodexSession(params: {
   bindingStore: CodexAppServerBindingStore;
   runtime: PluginRuntime;
   harnessRuntimeId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }) {
   const { fork, resolved, control, bindingStore, sourceBinding, config } = params;
   const context = control.forkContext;
   if (!context?.localSessionsRoot || !resolved.canonical.thread.path) {
     throw new Error(
-      "Forking an Aurotrone Codex session requires the verified local rollout on its selected connection. Fork an original imported message instead.",
+      "Forking an Max Codex session requires the verified local rollout on its selected connection. Fork an original imported message instead.",
     );
   }
   const model = normalizeOptionalString(resolved.canonical.thread.model);
@@ -104,7 +104,7 @@ export async function forkCanonicalCodexSession(params: {
         initialEntry: { agentHarnessId: params.harnessRuntimeId, modelSelectionLocked: true },
         afterCreate: async (created) => {
           if (!created.initialization) {
-            throw new Error("Forking an Aurotrone Codex session requires host creation authority");
+            throw new Error("Forking an Max Codex session requires host creation authority");
           }
           const host = created.initialization;
           const initialization = prepareCodexSessionInitialization({

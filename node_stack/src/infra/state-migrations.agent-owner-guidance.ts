@@ -26,7 +26,7 @@ export function formatAgentDatabaseCorruptionRepairHint(
     return undefined;
   }
   const command = formatCliCommand(
-    `aurotrone doctor --session-sqlite recover --session-sqlite-agent ${quoteCliArg(agentId)}`,
+    `max doctor --session-sqlite recover --session-sqlite-agent ${quoteCliArg(agentId)}`,
   );
   return `Stop the Gateway, back up this database and its SQLite sidecars, then run "${command}" against the same state/config. Recovery repairs supported index corruption or preserves damaged files with a .corrupt-<timestamp> suffix. Restore a verified backup if you need the previous sessions, then restart the Gateway.`;
 }
@@ -45,5 +45,5 @@ export function formatAgentDatabaseOwnershipRepairHint(pathname: string): string
         : `mv -n -- ${quoteCliArg(sourcePath)} ${quoteCliArg(destinationPath)}`,
     )
     .join(process.platform === "win32" ? "; " : " && ");
-  return `Preserve and inspect this database before accepting a fresh agent. With all Aurotrone processes stopped, the explicit quarantine move is${process.platform === "win32" ? " (PowerShell)" : ""}:\n${action}\nThen run aurotrone doctor --fix and restart the Gateway.`;
+  return `Preserve and inspect this database before accepting a fresh agent. With all Max processes stopped, the explicit quarantine move is${process.platform === "win32" ? " (PowerShell)" : ""}:\n${action}\nThen run max doctor --fix and restart the Gateway.`;
 }

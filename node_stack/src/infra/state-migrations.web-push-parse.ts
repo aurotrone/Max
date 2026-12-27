@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   hashWebPushEndpoint,
   isValidWebPushEndpoint,
@@ -85,7 +85,7 @@ export function parseLegacyVapidKeys(raw: string, env: NodeJS.ProcessEnv): Vapid
   }
   const subject =
     normalizeOptionalString(parsed.subject) ??
-    normalizeOptionalString(env.AUROTRONE_VAPID_SUBJECT) ??
+    normalizeOptionalString(env.MAX_VAPID_SUBJECT) ??
     DEFAULT_WEB_PUSH_VAPID_SUBJECT;
   if (
     !isValidWebPushKey(parsed.publicKey) ||

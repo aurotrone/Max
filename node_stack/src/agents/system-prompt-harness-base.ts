@@ -1,9 +1,9 @@
 import { isRestartEnabled } from "../config/commands.flags.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { describeSystemAgentConfigConflict } from "../system-agent/setup-config-snapshot.js";
 import { buildPromisedWorkPromptSection } from "./promised-work-prompt.js";
 import type { ProviderSystemPromptContribution } from "./system-prompt-contribution.js";
-import { buildAurotroneControlSection } from "./system-prompt-control.js";
+import { buildMaxControlSection } from "./system-prompt-control.js";
 import { buildDocumentationSection } from "./system-prompt-documentation.js";
 import {
   buildCareSection,
@@ -18,10 +18,10 @@ import {
 import type { PromptMode } from "./system-prompt.types.js";
 import { listToolPromptGuidance } from "./tool-prompt-guidance.js";
 
-const HARNESS_IDENTITY = "You are a personal assistant running inside Aurotrone.";
+const HARNESS_IDENTITY = "You are a personal assistant running inside Max.";
 
 export function buildAgentHarnessBasePrompt(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   toolNames: Iterable<string>;
   promptMode?: PromptMode;
   promptContribution?: ProviderSystemPromptContribution;
@@ -64,11 +64,11 @@ export function buildAgentHarnessBasePrompt(params: {
         ? buildToolCallStyleSection()
         : [],
     buildCareSection({
-      controlToolsAvailable: availableTools.has("aurotrone") || availableTools.has("gateway"),
+      controlToolsAvailable: availableTools.has("max") || availableTools.has("gateway"),
     }),
-    buildAurotroneControlSection({
+    buildMaxControlSection({
       setupIssue: params.config ? describeSystemAgentConfigConflict(params.config) : undefined,
-      hasAurotrone: availableTools.has("aurotrone"),
+      hasMax: availableTools.has("max"),
       hasGateway: availableTools.has("gateway"),
       hasExec: availableTools.has("exec"),
       restartCommandsEnabled: params.config ? isRestartEnabled(params.config) : true,

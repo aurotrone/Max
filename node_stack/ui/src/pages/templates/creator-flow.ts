@@ -5,8 +5,8 @@ import type {
   TemplatesDraftsPublishResult,
   TemplatesDraftsReadResult,
   TemplatesDraftsReviewResult,
-} from "@aurotrone/gateway-protocol";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-protocol";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createChangeListeners } from "../../../../src/shared/listeners.js";
 import { GatewayRequestError, type GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationContext } from "../../app/context.ts";

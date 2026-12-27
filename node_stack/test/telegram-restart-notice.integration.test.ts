@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { loadTelegramDispatchHttpFixture } from "../extensions/telegram/test-api.js";
 import { createAgentRunRestartAbortError } from "../src/agents/run-termination.js";

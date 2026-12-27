@@ -83,7 +83,7 @@ it.each([false, true])(
       const result = fetchAuroHubPluginCatalog({
         ...registry,
         query: "memory",
-        searchSource: "aurotrone-control-ui",
+        searchSource: "max-control-ui",
         category: "memory",
         limit: 5,
       });
@@ -104,7 +104,7 @@ it.each([false, true])(
         q: "memory",
         category: "memory",
         limit: "5",
-        ...(disabled ? {} : { searchSource: "aurotrone-control-ui" }),
+        ...(disabled ? {} : { searchSource: "max-control-ui" }),
       });
     });
   },
@@ -122,7 +122,7 @@ it.each([
   await withEnvAsync(
     {
       AUROHUB_TOKEN: "ambient-test-token",
-      AUROTRONE_AUROHUB_URL: undefined,
+      MAX_AUROHUB_URL: undefined,
       AUROHUB_URL: undefined,
     },
     async () => {
@@ -137,7 +137,7 @@ it.each([
       await read({ token: "explicit-test-token" });
       await read({ baseUrl: "https://private.example/aurohub" });
       await read({ baseUrl: "https://private.example/aurohub", skipAuth: true });
-      for (const key of ["AUROTRONE_AUROHUB_URL", "AUROHUB_URL"]) {
+      for (const key of ["MAX_AUROHUB_URL", "AUROHUB_URL"]) {
         await withEnvAsync({ [key]: "https://private.example/aurohub" }, async () => {
           await read({});
         });
@@ -308,8 +308,8 @@ it.each([
 
 it("batch-reads current and legacy categories for exact package versions", async () => {
   const packages = [
-    { name: "@aurotrone/memory", version: "1.2.3" },
-    { name: "@aurotrone/missing", version: "4.5.6" },
+    { name: "@max/memory", version: "1.2.3" },
+    { name: "@max/missing", version: "4.5.6" },
   ];
   const response = [
     { ...packages[0], categories: ["memory", "tools"] },

@@ -7,8 +7,8 @@ import {
 
 const indexType = "application/vnd.oci.image.index.v1+json";
 const imageType = "application/vnd.oci.image.manifest.v1+json";
-const dockerImages = ["ghcr.io/aurotrone/aurotrone", "docker.io/aurotrone/aurotrone"];
-const vercelImage = "vcr.vercel.com/aurotrone-foundation/aurotrone/aurotrone";
+const dockerImages = ["ghcr.io/max/Max", "docker.io/max/Max"];
+const vercelImage = "vcr.vercel.com/max-foundation/max/Max";
 const digest = (character: string) => "sha256:" + character.repeat(64);
 const imageManifest = () => ({ schemaVersion: 2, mediaType: imageType });
 type RegistryRecord = { digest: string; manifest: Record<string, unknown>; ref: string };
@@ -131,13 +131,13 @@ describe("container registry post-publish readback", () => {
   });
   it.each([
     {
-      ref: "docker.io/aurotrone/aurotrone:2026.10.6-slim-arm64",
+      ref: "docker.io/max/Max:2026.10.6-slim-arm64",
       expected: ": registry manifest returned HTTP 404.",
       mutate: (fixture: ReturnType<typeof registryFixture>, ref: string) =>
         fixture.records.delete(ref),
     },
     {
-      ref: "ghcr.io/aurotrone/aurotrone:latest",
+      ref: "ghcr.io/max/Max:latest",
       expected: " resolved to " + digest("e"),
       mutate: (fixture: ReturnType<typeof registryFixture>, ref: string) =>
         fixture.records.set(ref, { ...fixture.records.get(ref)!, digest: digest("e") }),

@@ -7,7 +7,7 @@ export class OAuthProviderConfiguredUnavailableError extends Error {
 
   constructor(providerId: string) {
     super(
-      `OAuth provider "${providerId}" is configured but unavailable. Install or enable its owning plugin, then retry; run aurotrone doctor for diagnostics.`,
+      `OAuth provider "${providerId}" is configured but unavailable. Install or enable its owning plugin, then retry; run max doctor for diagnostics.`,
     );
     this.name = "OAuthProviderConfiguredUnavailableError";
     this.providerId = providerId;

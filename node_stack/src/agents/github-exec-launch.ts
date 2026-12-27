@@ -113,17 +113,17 @@ export function buildGitHubExecLaunchArgv(
     const resolveToken = `& ${launcher.map(quotePowerShellArg).join(" ")}`;
     const credentialInvocation = nativeRedirect
       ? [
-          "$aurotronePriorApp = $env:AUROTRONE_NATIVE_APP_ROOT;",
-          "$aurotronePriorStage = $env:AUROTRONE_NATIVE_STAGED_ROOT;",
+          "$maxPriorApp = $env:MAX_NATIVE_APP_ROOT;",
+          "$maxPriorStage = $env:MAX_NATIVE_STAGED_ROOT;",
           "try {",
-          `$env:AUROTRONE_NATIVE_APP_ROOT = ${quotePowerShellArg(nativeRedirect.appRoot)};`,
-          `$env:AUROTRONE_NATIVE_STAGED_ROOT = ${quotePowerShellArg(nativeRedirect.stagedRoot)};`,
+          `$env:MAX_NATIVE_APP_ROOT = ${quotePowerShellArg(nativeRedirect.appRoot)};`,
+          `$env:MAX_NATIVE_STAGED_ROOT = ${quotePowerShellArg(nativeRedirect.stagedRoot)};`,
           `$env:GH_TOKEN = ${resolveToken};`,
           "if (-not $? -or $LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($env:GH_TOKEN)) { exit 1 }",
           "} finally {",
-          "$env:AUROTRONE_NATIVE_APP_ROOT = $aurotronePriorApp;",
-          "$env:AUROTRONE_NATIVE_STAGED_ROOT = $aurotronePriorStage;",
-          "Remove-Variable aurotronePriorApp, aurotronePriorStage",
+          "$env:MAX_NATIVE_APP_ROOT = $maxPriorApp;",
+          "$env:MAX_NATIVE_STAGED_ROOT = $maxPriorStage;",
+          "Remove-Variable maxPriorApp, maxPriorStage",
           "}",
         ].join(" ")
       : `$env:GH_TOKEN = ${resolveToken}; if (-not $? -or $LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($env:GH_TOKEN)) { exit 1 }`;
@@ -141,11 +141,11 @@ export function buildGitHubExecLaunchArgv(
     return [...shellArgv.slice(0, -1), bootstrap];
   }
   const resolverDir = quoteCliArg(fileURLToPath(new URL(".", workerUrl)));
-  const enterResolverDir = `cd ${resolverDir} 2>/dev/null || { printf '%s\\n' 'GitHub Identity launcher is unavailable. Restart Aurotrone, then retry.' >&2; exit 1; }`;
+  const enterResolverDir = `cd ${resolverDir} 2>/dev/null || { printf '%s\\n' 'GitHub Identity launcher is unavailable. Restart Max, then retry.' >&2; exit 1; }`;
   const headlessBus = buildGitHubHeadlessBusGuard();
   const bashEnv = options?.bashEnv
     ? `[ -n "\${BASH_ENV:-}" ] || export BASH_ENV=${quoteCliArg(options.bashEnv)}; `
     : "";
-  const bootstrap = `set +x; GH_TOKEN="$(${enterResolverDir}; exec ${launcher.map(quoteCliArg).join(" ")})" || exit $?; export AUROTRONE_GITHUB_LAUNCH="$(printf %s "$GH_TOKEN" | command -p cksum):"${quoteCliArg(`${host}:${profileDir}`)}; GH_HOST=${quoteCliArg(host)}; ${publicToken ? "GH_ENTERPRISE_TOKEN=;" : "GH_ENTERPRISE_TOKEN=$GH_TOKEN; GH_TOKEN=;"} GITHUB_TOKEN=; GITHUB_ENTERPRISE_TOKEN=; export GH_HOST GH_TOKEN GH_ENTERPRISE_TOKEN GITHUB_TOKEN GITHUB_ENTERPRISE_TOKEN; ${headlessBus} ${bashEnv}exec "$@"`;
-  return ["/bin/sh", "-c", bootstrap, "aurotrone-github-exec", ...argv];
+  const bootstrap = `set +x; GH_TOKEN="$(${enterResolverDir}; exec ${launcher.map(quoteCliArg).join(" ")})" || exit $?; export MAX_GITHUB_LAUNCH="$(printf %s "$GH_TOKEN" | command -p cksum):"${quoteCliArg(`${host}:${profileDir}`)}; GH_HOST=${quoteCliArg(host)}; ${publicToken ? "GH_ENTERPRISE_TOKEN=;" : "GH_ENTERPRISE_TOKEN=$GH_TOKEN; GH_TOKEN=;"} GITHUB_TOKEN=; GITHUB_ENTERPRISE_TOKEN=; export GH_HOST GH_TOKEN GH_ENTERPRISE_TOKEN GITHUB_TOKEN GITHUB_ENTERPRISE_TOKEN; ${headlessBus} ${bashEnv}exec "$@"`;
+  return ["/bin/sh", "-c", bootstrap, "max-github-exec", ...argv];
 }

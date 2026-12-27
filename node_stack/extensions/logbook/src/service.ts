@@ -1,12 +1,12 @@
 import path from "node:path";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { canonicalizeBase64 } from "max/plugin-sdk/media-runtime";
 import type {
-  AurotroneConfig,
-  AurotronePluginApi,
+  MaxConfig,
+  MaxPluginApi,
   PluginLogger,
   PluginServiceSchedulerV1,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   CARD_LOOKBACK_MS,
   parseCardsJson,
@@ -82,8 +82,8 @@ export class LogbookService {
   constructor(
     private readonly config: LogbookConfig,
     private readonly deps: {
-      runtime: NonNullable<AurotronePluginApi["runtime"]>;
-      fullConfig: AurotroneConfig;
+      runtime: NonNullable<MaxPluginApi["runtime"]>;
+      fullConfig: MaxConfig;
       logger: PluginLogger;
       dataDir: string;
       workerModuleUrl: URL;

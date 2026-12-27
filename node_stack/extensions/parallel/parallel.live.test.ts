@@ -1,4 +1,4 @@
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createParallelWebSearchProvider } from "./src/parallel-web-search-provider.js";
 
@@ -22,8 +22,8 @@ describeLive("parallel plugin live", () => {
 
       const result = (await tool.execute({
         objective:
-          "Find the Aurotrone GitHub repository and recent project activity for a quick smoke test.",
-        search_queries: ["aurotrone github repository", "aurotrone release notes"],
+          "Find the Max GitHub repository and recent project activity for a quick smoke test.",
+        search_queries: ["max github repository", "max release notes"],
         count: 3,
         client_model: "claude-opus-4-7",
       })) as {

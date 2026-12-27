@@ -13,7 +13,7 @@ import {
 import { getRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { captureRuntimeConfig } from "../runtime-source-projection.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveAgentsDirFromSessionStorePath, resolveSessionStorePathCore } from "./paths.js";
 import type { SessionStoreRegistryRead } from "./session-sqlite-target.js";
 import { isPerAgentSessionStoreConfig } from "./session-store-config.js";
@@ -24,22 +24,22 @@ import type {
 import { listConfiguredSessionStoreAgentIds } from "./targets-configured-agents.js";
 
 type InventoryEnvironment = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
-  serialized: Readonly<NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string }>;
+  serialized: Readonly<NodeJS.ProcessEnv & { MAX_STATE_DIR: string }>;
   configuredPaths?: CapturedSessionStorePaths;
 };
 let publishedInventoryEnvironment:
   | {
-      config: AurotroneConfig;
+      config: MaxConfig;
       publication: ReturnType<typeof getPublishedConfigRuntimeEnvState>;
       captured: InventoryEnvironment;
     }
   | undefined;
 
 export function captureSessionStoreEnvironment(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   inputEnv?: NodeJS.ProcessEnv,
 ): InventoryEnvironment {
   const config = captureRuntimeConfig(cfg);
@@ -56,12 +56,12 @@ export function captureSessionStoreEnvironment(
   if (!environment) {
     const env = cloneEnvWithPlatformSemantics(inputEnv ?? process.env);
     const stateDir = resolveStateDir(env);
-    env.AUROTRONE_STATE_DIR = stateDir;
+    env.MAX_STATE_DIR = stateDir;
     environment = {
       config,
       env,
       stateDir,
-      serialized: Object.freeze({ ...env, AUROTRONE_STATE_DIR: stateDir }),
+      serialized: Object.freeze({ ...env, MAX_STATE_DIR: stateDir }),
     };
     if (publication) {
       publishedInventoryEnvironment = { config, publication, captured: environment };
@@ -119,7 +119,7 @@ export function captureSessionStoreInventoryRouting(
 export type SessionStoreTargetInventoryRequest = {
   preserveSourceArtifacts?: true;
   selection?: "configured" | "recovery" | "known-owners";
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentIds: string[];
   env: NodeJS.ProcessEnv;
   paths: CapturedSessionStorePaths;
@@ -148,7 +148,7 @@ export type SessionStoreInventoryExclusions = {
 };
 
 export function captureSessionStoreTargetInventory(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   inputAgentIds: readonly string[],
   inputEnv?: NodeJS.ProcessEnv,
   selection?: SessionStoreTargetInventoryRequest["selection"],

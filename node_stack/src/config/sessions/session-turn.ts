@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import {
   createSqliteLifecycleAggregateError,
   throwSqliteLifecycleErrors,
 } from "../../infra/sqlite-lifecycle-errors.js";
 import { retainSqliteWorkerErrorCode } from "../../infra/sqlite-worker-contract.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import { captureSessionPendingInputWorkerCustody } from "./session-accessor.sqlite-pending-inputs.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
 import {
@@ -73,7 +73,7 @@ export async function appendSessionTurnInWorker(
     throw new Error("Input actor changed the transcript's physical target");
   }
   const memory = inputActor?.actor.target.database.kind === "memory";
-  const execution = inputActor ? undefined : captureAurotroneAgentDatabaseExecution(database);
+  const execution = inputActor ? undefined : captureMaxAgentDatabaseExecution(database);
   const ownerSource = options.ownerSource;
   const custody = captureSessionPendingInputWorkerCustody();
   let custodyRequired = false;

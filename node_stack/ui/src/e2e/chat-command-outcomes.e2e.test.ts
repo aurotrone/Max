@@ -110,7 +110,7 @@ suite.define(() => {
       const notice = page.getByText(requested ?? message, { exact: true }).first();
       await notice.waitFor();
       await stop.waitFor();
-      const root = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+      const root = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
       if (root) {
         const directory = createControlUiE2eArtifactDir(`slash-${command}-outcome`, root);
         const frame = await takeControlUiScreenshotFrame(

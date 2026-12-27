@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createGenericTargetTestPlugin,
   createTargetsTestRegistry,
@@ -15,7 +15,7 @@ import { resolveDeliveryTarget } from "./delivery-target.js";
 import { resolveCronSourceDeliveryPlan } from "./source-delivery-plan.js";
 
 const snapshot = captureActivePluginRegistrySnapshot();
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: { defaults: { heartbeat: { target: "none", directPolicy: "block" } } },
   channels: { alpha: { enabled: true }, beta: { enabled: true } },
   commands: { ownerAllowFrom: ["alpha:user:alice", "beta:user:bob"] },

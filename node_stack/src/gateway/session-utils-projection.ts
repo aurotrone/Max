@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { resolveCurrentSessionAgentRuntimeMetadata } from "../agents/agent-runtime-metadata.js";
 import { findModelCatalogEntry } from "../agents/model-catalog-lookup.js";
 import { selectModelCatalogRuntimeEntry } from "../agents/model-catalog-view.js";
@@ -11,7 +11,7 @@ import { resolveSessionModelIdentityRef } from "../agents/session-model-ref.js";
 import { buildSubagentSessionListReadIndex } from "../agents/subagents/registry/subagent-registry-read.js";
 import { captureRuntimeStateEnvironment } from "../config/paths.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { iterateProjectedAgentRunSessionKeys } from "../infra/agent-run-projection.js";
 import {
   buildProjectedAgentRunIndex,
@@ -195,7 +195,7 @@ export function reuseSessionRowChildLinks(
 }
 
 export function resolveTranscriptUsageFallbacks(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   entry?: SessionEntry;
   storePath: string;
@@ -272,7 +272,7 @@ export function resolveGatewaySessionRuntimeSelectionLocked(
 }
 
 export function resolveGatewaySessionRuntimeProjection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
   agentId: string;

@@ -1,7 +1,7 @@
 import "./service-definition-backup.mocks.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
@@ -29,9 +29,9 @@ async function policyFixture(stopSeconds = 330, includePath = true) {
   const f = await fixture("linux");
   f.command.environment = {
     ...f.command.environment,
-    AUROTRONE_SERVICE_MARKER: "aurotrone",
-    AUROTRONE_SERVICE_KIND: "gateway",
-    AUROTRONE_SERVICE_VERSION: "2026.7.1-2",
+    MAX_SERVICE_MARKER: "max",
+    MAX_SERVICE_KIND: "gateway",
+    MAX_SERVICE_VERSION: "2026.7.1-2",
     ...(includePath ? { PATH: "/usr/bin:/bin" } : {}),
   };
   const original = buildSystemdUnit(f.command)
@@ -270,15 +270,15 @@ it.each(["selected sealed", "removed", "live"] as const)(
             kind: "system",
             system: {
               scope: "system",
-              unitName: "aurotrone.service",
-              unitPath: "/etc/systemd/system/aurotrone.service",
+              unitName: "max.service",
+              unitPath: "/etc/systemd/system/max.service",
             },
           },
         }),
       ).toBe(330_000);
       expect(native.identity.mock.calls.at(-1)?.[1]).toEqual([
         "show",
-        "aurotrone.service",
+        "max.service",
         "--no-page",
         "--property",
         "LoadState,TimeoutStopUSec",

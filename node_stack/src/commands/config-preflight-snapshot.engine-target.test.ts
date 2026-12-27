@@ -8,9 +8,9 @@ import { createConfigIO } from "../config/io.factory.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createPathResolutionEnv } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { readConfigSnapshotForEngineSelection } from "./config-preflight-snapshot.js";
@@ -20,21 +20,21 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 function writePostgresAnchor(filename: string) {
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   using anchor = new DatabaseSync(filename);
-  anchor.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-  anchor.exec("INSERT INTO aurotrone_engine_anchor VALUES ('workboard', 'postgres', 'port_legacy')");
+  anchor.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  anchor.exec("INSERT INTO max_engine_anchor VALUES ('workboard', 'postgres', 'port_legacy')");
 }
 
 it.each(["direct", "root include", "database include"])(
   "persists published 2026.11.1 intent through Workboard config commits (%s)",
   async (format) => {
-    const home = dirs.make("aurotrone-workboard-upgrade-");
-    const env = createPathResolutionEnv(home, { AUROTRONE_CONFIG_PATH: undefined });
+    const home = dirs.make("max-workboard-upgrade-");
+    const env = createPathResolutionEnv(home, { MAX_CONFIG_PATH: undefined });
     resetDatabaseEngineSelectionForTest();
-    const statePath = openAurotroneStateDatabase({ env }).path;
-    await closeAurotroneStateDatabaseByPathAsync(statePath);
-    const anchorPath = path.join(home, ".aurotrone/plugins/workboard/workboard.sqlite");
+    const statePath = openMaxStateDatabase({ env }).path;
+    await closeMaxStateDatabaseByPathAsync(statePath);
+    const anchorPath = path.join(home, ".max/plugins/workboard/workboard.sqlite");
     writePostgresAnchor(anchorPath);
-    const configPath = path.join(home, ".aurotrone/aurotrone.json");
+    const configPath = path.join(home, ".max/Max.json");
     const legacy = {
       database: {
         engine: "postgres",
@@ -43,7 +43,7 @@ it.each(["direct", "root include", "database include"])(
       gateway: { mode: "local" },
       agents: { entries: { main: {} } },
     };
-    const includePath = path.join(home, ".aurotrone/legacy-database.json");
+    const includePath = path.join(home, ".max/legacy-database.json");
     if (format !== "direct") {
       writeFixtureJsonSync(includePath, format === "root include" ? legacy : legacy.database);
     }
@@ -142,7 +142,7 @@ it.each(["direct", "root include", "database include"])(
         workboard: "postgres",
       });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(statePath);
+      await closeMaxStateDatabaseByPathAsync(statePath);
       resetDatabaseEngineSelectionForTest();
     }
   },
@@ -155,21 +155,21 @@ it.each([
 ])(
   "preserves global PostgreSQL intent with $state state and explicit families $families",
   async ({ state, families }) => {
-    const home = dirs.make("aurotrone-global-postgres-");
-    const env = createPathResolutionEnv(home, { AUROTRONE_CONFIG_PATH: undefined });
-    const statePath = path.join(home, ".aurotrone/state/aurotrone.sqlite");
+    const home = dirs.make("max-global-postgres-");
+    const env = createPathResolutionEnv(home, { MAX_CONFIG_PATH: undefined });
+    const statePath = path.join(home, ".max/state/max.sqlite");
     writePostgresAnchor(statePath);
     if (state === "empty") {
       using db = new DatabaseSync(statePath);
-      db.exec("DROP TABLE aurotrone_engine_anchor; VACUUM");
+      db.exec("DROP TABLE max_engine_anchor; VACUUM");
     }
     if (state === "sqlite") {
       using db = new DatabaseSync(statePath);
-      db.exec("DROP TABLE aurotrone_engine_anchor; CREATE TABLE fixture_state (value TEXT)");
+      db.exec("DROP TABLE max_engine_anchor; CREATE TABLE fixture_state (value TEXT)");
       db.exec("INSERT INTO fixture_state VALUES ('retained')");
     }
-    writePostgresAnchor(path.join(home, ".aurotrone/plugins/workboard/workboard.sqlite"));
-    writeFixtureJsonSync(path.join(home, ".aurotrone/aurotrone.json"), {
+    writePostgresAnchor(path.join(home, ".max/plugins/workboard/workboard.sqlite"));
+    writeFixtureJsonSync(path.join(home, ".max/Max.json"), {
       database: {
         engine: "postgres",
         families,
@@ -198,20 +198,20 @@ it.each([
 ])(
   "selects the final PostgreSQL target using the supplied environment ($mode)",
   async ({ isolated, options }) => {
-    const home = dirs.make("aurotrone-engine-target-");
-    const bootstrap = path.join(home, ".aurotrone");
+    const home = dirs.make("max-engine-target-");
+    const bootstrap = path.join(home, ".max");
     const target = path.join(home, "target");
     fs.mkdirSync(bootstrap);
     fs.mkdirSync(target);
-    writeFixtureJsonSync(path.join(bootstrap, "aurotrone.json"), {
+    writeFixtureJsonSync(path.join(bootstrap, "max.json"), {
       env: {
         vars: {
-          AUROTRONE_STATE_DIR: target,
+          MAX_STATE_DIR: target,
           ENGINE_TARGET_TEST_DSN: "postgresql://synthetic@127.0.0.1:1/engine_target",
         },
       },
     });
-    writeFixtureJsonSync(path.join(target, "aurotrone.json"), {
+    writeFixtureJsonSync(path.join(target, "max.json"), {
       database: {
         engine: "postgres",
         postgres: {
@@ -220,7 +220,7 @@ it.each([
       },
     });
     const env = createPathResolutionEnv(home, {
-      AUROTRONE_CONFIG_PATH: undefined,
+      MAX_CONFIG_PATH: undefined,
       ENGINE_TARGET_TEST_DSN: undefined,
     });
     const before = { ...env };
@@ -231,7 +231,7 @@ it.each([
       const snapshot = await readConfigSnapshotForEngineSelection(env, options);
       expect(snapshot).toMatchObject({
         valid: true,
-        path: path.join(target, "aurotrone.json"),
+        path: path.join(target, "max.json"),
         config: { database: { engine: "postgres" } },
       });
       expect(getDatabaseEngineSelection()).toMatchObject({
@@ -242,14 +242,14 @@ it.each([
         Object.keys({ ...before, ...env })
           .filter((key) => before[key] !== env[key])
           .toSorted(),
-      ).toEqual(isolated ? [] : ["ENGINE_TARGET_TEST_DSN", "AUROTRONE_STATE_DIR"]);
+      ).toEqual(isolated ? [] : ["ENGINE_TARGET_TEST_DSN", "MAX_STATE_DIR"]);
       expect(
         Object.keys({ ...processEnv, ...process.env }).filter(
           (key) => processEnv[key] !== process.env[key],
         ),
       ).toEqual([]);
-      expect(fs.readdirSync(bootstrap)).toEqual(["aurotrone.json"]);
-      expect(fs.readdirSync(target)).toEqual(["aurotrone.json"]);
+      expect(fs.readdirSync(bootstrap)).toEqual(["max.json"]);
+      expect(fs.readdirSync(target)).toEqual(["max.json"]);
       sql.expectIdle();
     } finally {
       sql.restore();

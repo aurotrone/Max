@@ -11,7 +11,7 @@ import {
   captureAgentRunTerminalPersistence,
   type CapturedAgentRunTerminalWriteContext,
 } from "../../infra/agent-run-terminal-writes.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withPluginRuntimePluginScope } from "./gateway-request-scope.js";
 import { runPluginEmbeddedAgent } from "./runtime-embedded-agent.runtime.js";
 
@@ -23,7 +23,7 @@ afterEach(() => core.mockReset());
 
 const fixture = { scenario: "minimal", label: "plugin-terminal-writes" } as const;
 it.each([false, true])("drains terminal writes (abort=%s)", async (abort) => {
-  await withAurotroneTestState(fixture, async (state) => {
+  await withMaxTestState(fixture, async (state) => {
     const config = {
       agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
     };

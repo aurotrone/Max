@@ -24,15 +24,15 @@ function expectRoots(env: NodeJS.ProcessEnv, root: string) {
   for (const [resolve, kind] of artifactDirs) {
     expect(resolve(env)).toBe(`${root}/${kind}`);
   }
-  expect(resolveInstalledPluginIndexStorePath({ env })).toBe(`${root}/state/aurotrone.sqlite`);
-  expect(resolveInstalledPluginIndexStateDatabaseOptions({ env }).env?.AUROTRONE_STATE_DIR).toBe(
+  expect(resolveInstalledPluginIndexStorePath({ env })).toBe(`${root}/state/max.sqlite`);
+  expect(resolveInstalledPluginIndexStateDatabaseOptions({ env }).env?.MAX_STATE_DIR).toBe(
     root,
   );
 }
 
 it.each([
-  { env: { AUROTRONE_HOME: "/operator/home" }, root: "/operator/home/.aurotrone" },
-  { env: { AUROTRONE_CONFIG_PATH: "/operator/config/aurotrone.json" }, root: "/operator/config" },
+  { env: { MAX_HOME: "/operator/home" }, root: "/operator/home/.max" },
+  { env: { MAX_CONFIG_PATH: "/operator/config/max.json" }, root: "/operator/config" },
 ])("resolves artifact directories without probing state locations ($root)", ({ env, root }) => {
   using exists = vi.spyOn(fs, "existsSync").mockReturnValue(false);
   for (const [resolve, kind] of artifactDirs) {
@@ -42,11 +42,11 @@ it.each([
 });
 
 it("isolates concurrent operator roots from redirected state and restores them on exit", async () => {
-  const redirectedEnv = { AUROTRONE_STATE_DIR: "/tmp/ephemeral-run" };
+  const redirectedEnv = { MAX_STATE_DIR: "/tmp/ephemeral-run" };
   await Promise.all(
     ["/operator/one", "/operator/two"].map((stateDir) =>
       withPluginInstallRoots(
-        resolvePluginInstallRoots({ AUROTRONE_STATE_DIR: stateDir }),
+        resolvePluginInstallRoots({ MAX_STATE_DIR: stateDir }),
         async () => {
           await setImmediate();
           expectRoots(redirectedEnv, stateDir);
@@ -58,22 +58,22 @@ it("isolates concurrent operator roots from redirected state and restores them o
 });
 
 it("keeps generation project names compact for nested Windows runtime binaries", () => {
-  const packageName = "@aurotrone/codex";
+  const packageName = "@max/codex";
   const projectDir = resolvePluginNpmGenerationProjectDir({
-    npmDir: String.raw`C:\Users\Administrator\.aurotrone\npm`,
+    npmDir: String.raw`C:\Users\Administrator\.max\npm`,
     packageName,
     generationKey: `${packageName}\n2026.6.10\n${packageName}@2026.6.10\nsha512-test-integrity\ncodexshasum`,
   });
   const projectName = path.basename(projectDir);
 
   expect(projectName).toMatch(
-    /^aurotrone-codex-[a-f0-9]{10}__aurotrone-generation__g-[a-f0-9]{16}$/u,
+    /^max-codex-[a-f0-9]{10}__max-generation__g-[a-f0-9]{16}$/u,
   );
 
   const nestedCodexBinaryPath = path.win32.join(
-    String.raw`C:\Users\Administrator\.aurotrone\npm\projects`,
+    String.raw`C:\Users\Administrator\.max\npm\projects`,
     projectName,
-    "node_modules/@aurotrone/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe",
+    "node_modules/@max/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe",
   );
   expect(nestedCodexBinaryPath.length).toBeLessThan(260);
 });

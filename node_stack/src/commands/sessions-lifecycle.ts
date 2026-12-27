@@ -1,5 +1,5 @@
-import { isStringArray, readStringField } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { isStringArray, readStringField } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type {
   PreservedSessionWorktree,
   SessionRow,
@@ -72,7 +72,7 @@ async function resolveLifecycleAgentId(rawAgent: string | undefined): Promise<st
 
 function listHint(agent?: string): string {
   const agentFlag = agent ? ` --agent ${agent}` : "";
-  return formatCliCommand(`aurotrone sessions list${agentFlag} --json`);
+  return formatCliCommand(`max sessions list${agentFlag} --json`);
 }
 
 function notFoundResult(key: string, agent?: string): SessionsLifecycleResult {
@@ -87,8 +87,8 @@ function notFoundResult(key: string, agent?: string): SessionsLifecycleResult {
 const WORKTREE_PRESERVATION_REASON_COPY = {
   "owner-mismatch": "registered to another owner",
   busy: "still in use by a live run or another cleanup",
-  "foreign-lock": "Git reports a lock owned outside Aurotrone",
-  "snapshot-failed": "Aurotrone could not create a safety snapshot",
+  "foreign-lock": "Git reports a lock owned outside Max",
+  "snapshot-failed": "Max could not create a safety snapshot",
   "cleanup-failed": "cleanup did not finish normally",
 } as const satisfies Record<WorktreePreservationReason, string>;
 
@@ -181,14 +181,14 @@ function outputLifecycleResults(
             runtime.log("Archived transcripts can remain eligible for memory search.");
             runtime.log(
               agentId
-                ? `To remove indexed memories for this session, run aurotrone memory forget --agent ${quoteCliArg(sanitizeTerminalText(agentId))} --session ${quoteCliArg(key)} on the Gateway host or container using its state and configuration.`
-                : "Run aurotrone memory forget on the Gateway host or container using its state and configuration; select the owning agent with --agent and this session with --session.",
+                ? `To remove indexed memories for this session, run max memory forget --agent ${quoteCliArg(sanitizeTerminalText(agentId))} --session ${quoteCliArg(key)} on the Gateway host or container using its state and configuration.`
+                : "Run max memory forget on the Gateway host or container using its state and configuration; select the owning agent with --agent and this session with --session.",
             );
           }
           if (result.worktreePreserved) {
             const preserved = result.worktreePreserved;
             runtime.error(
-              `Worktree ${sanitizeTerminalText(preserved.branch)} at ${sanitizeTerminalText(preserved.path)} needs attention: ${WORKTREE_PRESERVATION_REASON_COPY[preserved.reason]}. Inspect it with ${formatCliCommand("aurotrone worktrees list")}.`,
+              `Worktree ${sanitizeTerminalText(preserved.branch)} at ${sanitizeTerminalText(preserved.path)} needs attention: ${WORKTREE_PRESERVATION_REASON_COPY[preserved.reason]}. Inspect it with ${formatCliCommand("max worktrees list")}.`,
             );
           }
           break;

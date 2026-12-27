@@ -2,10 +2,10 @@ import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js"
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { validateConfiguredBindings } from "../channels/plugins/configured-binding-registry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessageWithCode } from "../infra/errors.js";
 import { readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { normalizeUpdateChannel } from "../infra/update-channels.js";
 import { installationRoot } from "../infra/update-immutable-install.js";
 import { seedHostUpdateSchedule } from "../infra/update-status-state.js";
@@ -50,7 +50,7 @@ type GatewayPluginBootstrapLog = {
 };
 
 export async function runGatewayPostReadyStartupMaintenance(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   getPluginRegistry: () => PluginRegistry;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "registrySource">;
   databases: readonly import("./server-startup-session-migration.js").PreparedStartupSessionDatabase[];
@@ -119,7 +119,7 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
             import("../infra/update-launcher-repair.js"),
             import("../update/repair-launcher.js"),
           ]);
-        const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+        const root = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
         params.signal.throwIfAborted();
         if (!root) {
           return;
@@ -133,12 +133,12 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
         const { repaired, failed } = await repairPublishedPnpmLaunchers({ root });
         for (const repair of repaired) {
           params.log.info(
-            `Repaired the aurotrone launcher ${repair.file}: it still pointed at the removed update stage ${repair.stage}.`,
+            `Repaired the max launcher ${repair.file}: it still pointed at the removed update stage ${repair.stage}.`,
           );
         }
         for (const { file, error } of failed) {
           params.log.warn(
-            `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired: ${formatErrorMessageWithCode(error)}. Recreate it with pnpm add -g --allow-build=aurotrone aurotrone@<installed-version>.`,
+            `The max launcher ${file} still points at a removed update stage and could not be repaired: ${formatErrorMessageWithCode(error)}. Recreate it with pnpm add -g --allow-build=max max@<installed-version>.`,
           );
         }
       },
@@ -151,7 +151,7 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
         const files = await listLegacyPairingStoreFiles();
         if (files.length > 0) {
           params.log.warn(
-            `Legacy pairing stores require repair: ${files.join(", ")}. Stop the Gateway and run aurotrone doctor --fix.`,
+            `Legacy pairing stores require repair: ${files.join(", ")}. Stop the Gateway and run max doctor --fix.`,
           );
         }
       },
@@ -174,8 +174,8 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
 }
 
 export async function prepareGatewayPluginBootstrap(params: {
-  cfgAtStart: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  cfgAtStart: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   workerProviderIds?: readonly string[];
   minimalTestGateway: boolean;
@@ -229,7 +229,7 @@ export async function prepareGatewayPluginBootstrap(params: {
         )
       : new Set<string>();
 
-  const installRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const installRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   const owner = await readInstallOwner(installRoot);
   seedHostUpdateSchedule(normalizeUpdateChannel(params.cfgAtStart.update?.channel), owner);
   let externallyManaged = Boolean(owner);
@@ -291,7 +291,7 @@ export async function prepareGatewayPluginBootstrap(params: {
 }
 
 export function warnUnregisteredConfiguredMemoryEmbeddingProviders(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginRegistry: Partial<Pick<PluginRegistry, "embeddingProviders">>;
   log: Pick<GatewayPluginBootstrapLog, "warn">;
 }): void {
@@ -308,7 +308,7 @@ export function warnUnregisteredConfiguredMemoryEmbeddingProviders(params: {
 }
 
 async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginRegistry: PluginRegistry;
   pluginLookUpTable?: ReturnType<typeof loadPluginLookUpTable>;
   log: Pick<GatewayPluginBootstrapLog, "warn">;
@@ -331,7 +331,7 @@ async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
         policy = resolveProviderPolicySurfaceForOwner(owner);
       } catch (error) {
         params.log.warn(
-          `Memory embedding provider "${provider.configuredId}" setup could not be checked (${String(error)}). Run "aurotrone doctor" to retry.`,
+          `Memory embedding provider "${provider.configuredId}" setup could not be checked (${String(error)}). Run "max doctor" to retry.`,
         );
         return [];
       }
@@ -354,7 +354,7 @@ async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
           }
         } catch (error) {
           params.log.warn(
-            `Agent "${agentId}": memory embedding setup could not be checked (${String(error)}). Run "aurotrone doctor" to retry.`,
+            `Agent "${agentId}": memory embedding setup could not be checked (${String(error)}). Run "max doctor" to retry.`,
           );
         }
       });
@@ -363,8 +363,8 @@ async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
 }
 
 export async function loadGatewayStartupPluginRuntime(params: {
-  cfg: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  cfg: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   workspaceDir?: string;
   log: GatewayPluginBootstrapLog;
   baseMethods: string[];

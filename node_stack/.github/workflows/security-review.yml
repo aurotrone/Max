@@ -150,11 +150,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     env:
-      AUROTRONE_SECURITY_REVIEW_PR_NUMBER: ${{ matrix.pr }}
-      AUROTRONE_SECURITY_REVIEW_HEAD_SHA: ${{ matrix.head }}
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_ID: ${{ matrix.ciRunId }}
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_NUMBER: ${{ matrix.ciRunNumber }}
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_ATTEMPT: ${{ matrix.ciRunAttempt }}
+      MAX_SECURITY_REVIEW_PR_NUMBER: ${{ matrix.pr }}
+      MAX_SECURITY_REVIEW_HEAD_SHA: ${{ matrix.head }}
+      MAX_SECURITY_REVIEW_CI_RUN_ID: ${{ matrix.ciRunId }}
+      MAX_SECURITY_REVIEW_CI_RUN_NUMBER: ${{ matrix.ciRunNumber }}
+      MAX_SECURITY_REVIEW_CI_RUN_ATTEMPT: ${{ matrix.ciRunAttempt }}
     steps:
       - name: Check out trusted workflow scripts
         id: checkout
@@ -250,7 +250,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_APP_TOKEN: ${{ steps.membership-token.outputs.token || steps.membership-token-fallback.outputs.token }}
-          AUROTRONE_SECURITY_REVIEW_MODE: prepare
+          MAX_SECURITY_REVIEW_MODE: prepare
         run: node scripts/github/security-review.mjs
 
       - name: Create autoscrub app token
@@ -281,9 +281,9 @@ jobs:
         if: github.event_name == 'pull_request_target' && github.event.action != 'closed' && matrix.pr == github.event.pull_request.number && steps.detect.outputs.autoscrub == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: ${{ steps.app-token.outputs.token || steps.app-token-fallback.outputs.token }}
+          MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: ${{ steps.app-token.outputs.token || steps.app-token-fallback.outputs.token }}
           GH_APP_TOKEN: ${{ steps.membership-token.outputs.token || steps.membership-token-fallback.outputs.token }}
-          AUROTRONE_SECURITY_REVIEW_MODE: autoscrub
+          MAX_SECURITY_REVIEW_MODE: autoscrub
         run: node scripts/github/security-review.mjs
 
       - name: Enforce security review
@@ -291,8 +291,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_APP_TOKEN: ${{ steps.membership-token.outputs.token || steps.membership-token-fallback.outputs.token }}
-          AUROTRONE_SECURITY_REVIEW_MODE: enforce
-          AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS: ${{ steps.detect.outcome != 'skipped' && (steps.detect.outputs.ci_observations || 'unavailable') || '' }}
+          MAX_SECURITY_REVIEW_MODE: enforce
+          MAX_SECURITY_REVIEW_CI_OBSERVATIONS: ${{ steps.detect.outcome != 'skipped' && (steps.detect.outputs.ci_observations || 'unavailable') || '' }}
         run: |
           if [ "${{ steps.detect.outputs.completed }}" = "true" ]; then
             echo "Security review completed during preparation."
@@ -309,8 +309,8 @@ jobs:
         with:
           retries: 3
           script: |
-            const pull_number = Number(process.env.AUROTRONE_SECURITY_REVIEW_PR_NUMBER);
-            const sha = process.env.AUROTRONE_SECURITY_REVIEW_HEAD_SHA;
+            const pull_number = Number(process.env.MAX_SECURITY_REVIEW_PR_NUMBER);
+            const sha = process.env.MAX_SECURITY_REVIEW_HEAD_SHA;
             if (!Number.isSafeInteger(pull_number) || pull_number <= 0 || !/^[a-f0-9]{40}$/.test(sha ?? '')) {
               throw new Error('Invalid scheduled security review identity.');
             }
@@ -322,7 +322,7 @@ jobs:
             await github.rest.repos.createCommitStatus({
               ...context.repo,
               sha,
-              context: 'aurotrone/ci-gate',
+              context: 'max/ci-gate',
               state: 'failure',
               description: `PR #${pull_number}: Security review setup failed; see workflow details`,
               target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,

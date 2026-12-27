@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { runCommandWithTimeout } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
@@ -31,7 +31,7 @@ vi.mock("../process/exec.js", () => ({
   runCommandWithTimeout: runCommandWithTimeoutMock,
 }));
 
-type PluginConfig = NonNullable<AurotroneConfig["plugins"]>;
+type PluginConfig = NonNullable<MaxConfig["plugins"]>;
 type PluginInstallRecord = NonNullable<PluginConfig["installs"]>[string];
 
 type TestUninstallParams = Parameters<typeof planPluginUninstall>[0];
@@ -153,8 +153,8 @@ function createPluginConfig(params: {
   enabled?: boolean;
   slots?: PluginConfig["slots"];
   loadPaths?: string[];
-  channels?: AurotroneConfig["channels"];
-}): AurotroneConfig {
+  channels?: MaxConfig["channels"];
+}): MaxConfig {
   const plugins: PluginConfig = {};
   if (params.entries) {
     plugins.entries = params.entries;
@@ -202,13 +202,13 @@ function createSingleNpmInstallConfig(installPath?: string, pluginId = "my-plugi
 function createKitchenSinkInstallConfig(
   installPath: string,
   entries?: Record<string, { enabled: boolean }>,
-): AurotroneConfig {
+): MaxConfig {
   return createPluginConfig({
     entries,
     installs: {
-      "aurotrone-kitchen-sink-fixture": {
+      "max-kitchen-sink-fixture": {
         source: "npm",
-        spec: "@aurotrone/kitchen-sink@1.0.0",
+        spec: "@max/kitchen-sink@1.0.0",
         installPath,
       },
     },
@@ -222,7 +222,7 @@ function planKitchenSinkUninstall(
 ) {
   return planTestUninstall({
     config: createKitchenSinkInstallConfig(pluginDir, entries),
-    pluginId: "aurotrone-kitchen-sink-fixture",
+    pluginId: "max-kitchen-sink-fixture",
     deleteFiles: true,
     extensionsDir,
   });
@@ -403,7 +403,7 @@ describe("removePluginFromConfig", () => {
   it("removes a canonical marketplace install path without removing siblings", async () => {
     const tempRoot = path.join(process.cwd(), ".tmp");
     await fs.mkdir(tempRoot, { recursive: true });
-    const tempDir = await fs.mkdtemp(path.join(tempRoot, "aurotrone-uninstall-marketplace-path-"));
+    const tempDir = await fs.mkdtemp(path.join(tempRoot, "max-uninstall-marketplace-path-"));
     try {
       const installPath = path.join(tempDir, "managed", "my-plugin");
       const linkedPath = path.join(tempDir, "my-plugin-link");
@@ -429,7 +429,7 @@ describe("removePluginFromConfig", () => {
   it("removes absolute load path for a workspace-relative install source path", async () => {
     const tempRoot = path.join(process.cwd(), ".tmp");
     await fs.mkdir(tempRoot, { recursive: true });
-    const tempDir = await fs.mkdtemp(path.join(tempRoot, "aurotrone-uninstall-portable-source-"));
+    const tempDir = await fs.mkdtemp(path.join(tempRoot, "max-uninstall-portable-source-"));
     try {
       const pluginDir = path.join(tempDir, "plugins", "demo");
       await fs.mkdir(pluginDir, { recursive: true });
@@ -526,7 +526,7 @@ describe("removePluginFromConfig", () => {
         defaults: { groupPolicy: "opt-in" },
         modelByChannel: { timbot: "gpt-3.5" },
         timbot: { sdkAppId: "123" },
-      } as unknown as AurotroneConfig["channels"],
+      } as unknown as MaxConfig["channels"],
       expectedChannels: {
         defaults: { groupPolicy: "opt-in" },
         modelByChannel: { timbot: "gpt-3.5" },
@@ -537,7 +537,7 @@ describe("removePluginFromConfig", () => {
       name: "does not remove shared keys even when passed as channelIds",
       pluginId: "bad-plugin",
       installed: true,
-      channels: { defaults: { groupPolicy: "opt-in" } } as unknown as AurotroneConfig["channels"],
+      channels: { defaults: { groupPolicy: "opt-in" } } as unknown as MaxConfig["channels"],
       options: { channelIds: ["defaults"] },
       expectedChannels: { defaults: { groupPolicy: "opt-in" } },
       expectedChanged: false,
@@ -593,7 +593,7 @@ describe("uninstallPlugin", () => {
   });
 
   async function expectSubstitutedProjectKept(pluginDir: string, sentinel: string) {
-    const pluginId = "aurotrone-kitchen-sink-fixture";
+    const pluginId = "max-kitchen-sink-fixture";
     const result = await uninstallPlugin({
       config: createKitchenSinkInstallConfig(pluginDir, createSinglePluginEntries(pluginId)),
       pluginId,
@@ -700,11 +700,11 @@ describe("uninstallPlugin", () => {
       config: createPluginConfig({
         installs: {
           "missing-linked-plugin": createPathInstallRecord(
-            "/missing/aurotrone/plugin",
-            "/missing/aurotrone/plugin",
+            "/missing/max/plugin",
+            "/missing/max/plugin",
           ),
         },
-        loadPaths: ["/missing/aurotrone/plugin", "/keep/this/plugin"],
+        loadPaths: ["/missing/max/plugin", "/keep/this/plugin"],
       }),
       expectedActions: { install: true, loadPath: true },
       expectedConfig: {
@@ -815,21 +815,21 @@ describe("uninstallPlugin", () => {
         : fixture.generationKey
           ? resolvePluginNpmGenerationProjectDir({
               npmDir: npmBaseDir,
-              packageName: "@aurotrone/kitchen-sink",
+              packageName: "@max/kitchen-sink",
               generationKey: fixture.generationKey,
             })
           : resolvePluginNpmProjectDir({
               npmDir: npmBaseDir,
-              packageName: "@aurotrone/kitchen-sink",
+              packageName: "@max/kitchen-sink",
             });
-    const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
+    const pluginDir = path.join(npmRoot, "node_modules", "@max", "kitchen-sink");
     const hoistedDir = path.join(npmRoot, "node_modules", "is-number");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.mkdir(hoistedDir, { recursive: true });
     await writePackageJson(npmRoot, {
       private: true,
       dependencies: {
-        "@aurotrone/kitchen-sink": "1.0.0",
+        "@max/kitchen-sink": "1.0.0",
         "is-number": "7.0.0",
       },
     });
@@ -839,7 +839,7 @@ describe("uninstallPlugin", () => {
     const plan = planKitchenSinkUninstall(
       pluginDir,
       stateExtensionsDir,
-      createSinglePluginEntries("aurotrone-kitchen-sink-fixture"),
+      createSinglePluginEntries("max-kitchen-sink-fixture"),
     );
 
     expect(plan.ok).toBe(true);
@@ -851,7 +851,7 @@ describe("uninstallPlugin", () => {
       cleanup: {
         kind: "npm",
         npmRoot,
-        packageName: "@aurotrone/kitchen-sink",
+        packageName: "@max/kitchen-sink",
         rootKind: fixture.rootKind,
       },
     });
@@ -861,7 +861,7 @@ describe("uninstallPlugin", () => {
     expect(applied).toEqual({ directoryRemoved: true, warnings: [] });
     await expectPathAccessState(pluginDir, "missing");
     if (fixture.rootKind === "legacy-shared") {
-      expectNpmUninstallCommand({ packageName: "@aurotrone/kitchen-sink", npmRoot });
+      expectNpmUninstallCommand({ packageName: "@max/kitchen-sink", npmRoot });
     } else {
       expect(runCommandWithTimeoutMock).not.toHaveBeenCalled();
       await expectPathAccessState(npmRoot, "missing");
@@ -875,7 +875,7 @@ describe("uninstallPlugin", () => {
       `${path.basename(
         resolvePluginNpmProjectDir({
           npmDir: "/managed/npm",
-          packageName: "@aurotrone/kitchen-sink",
+          packageName: "@max/kitchen-sink",
         }),
       )}-lookalike`,
     ],
@@ -884,31 +884,31 @@ describe("uninstallPlugin", () => {
       `${path.basename(
         resolvePluginNpmProjectDir({
           npmDir: "/managed/npm",
-          packageName: "@aurotrone/kitchen-sink",
+          packageName: "@max/kitchen-sink",
         }),
-      )}__aurotrone-generation_g-0123456789abcdef`,
+      )}__max-generation_g-0123456789abcdef`,
     ],
     [
       "short generation suffix",
-      `${resolvePluginNpmGenerationProjectDirPrefix("@aurotrone/kitchen-sink")}g-0123456789abcde`,
+      `${resolvePluginNpmGenerationProjectDirPrefix("@max/kitchen-sink")}g-0123456789abcde`,
     ],
     [
       "uppercase generation suffix",
-      `${resolvePluginNpmGenerationProjectDirPrefix("@aurotrone/kitchen-sink")}g-0123456789abcdeF`,
+      `${resolvePluginNpmGenerationProjectDirPrefix("@max/kitchen-sink")}g-0123456789abcdeF`,
     ],
     [
       "generation suffix lookalike",
-      `${resolvePluginNpmGenerationProjectDirPrefix("@aurotrone/kitchen-sink")}g-0123456789abcdef-extra`,
+      `${resolvePluginNpmGenerationProjectDirPrefix("@max/kitchen-sink")}g-0123456789abcdef-extra`,
     ],
   ])("preserves a noncanonical npm project root ($name)", async (_name, projectName) => {
     const npmRoot = path.join(stateDir, "npm", "projects", projectName);
-    const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
+    const pluginDir = path.join(npmRoot, "node_modules", "@max", "kitchen-sink");
     const siblingFile = path.join(npmRoot, "must-remain.txt");
     await fs.mkdir(pluginDir, { recursive: true });
     await writePackageJson(npmRoot, {
       private: true,
       dependencies: {
-        "@aurotrone/kitchen-sink": "1.0.0",
+        "@max/kitchen-sink": "1.0.0",
       },
     });
     await fs.writeFile(path.join(pluginDir, "package.json"), "{}");
@@ -917,7 +917,7 @@ describe("uninstallPlugin", () => {
     const plan = planKitchenSinkUninstall(
       pluginDir,
       stateExtensionsDir,
-      createSinglePluginEntries("aurotrone-kitchen-sink-fixture"),
+      createSinglePluginEntries("max-kitchen-sink-fixture"),
     );
 
     expect(plan.ok).toBe(true);
@@ -929,7 +929,7 @@ describe("uninstallPlugin", () => {
       cleanup: {
         kind: "npm",
         npmRoot,
-        packageName: "@aurotrone/kitchen-sink",
+        packageName: "@max/kitchen-sink",
         rootKind: "isolated-project",
       },
     });
@@ -950,9 +950,9 @@ describe("uninstallPlugin", () => {
     await fs.symlink(outsideProjectsDir, path.join(npmDir, "projects"), "dir");
     const projectRoot = resolvePluginNpmProjectDir({
       npmDir,
-      packageName: "@aurotrone/kitchen-sink",
+      packageName: "@max/kitchen-sink",
     });
-    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@max", "kitchen-sink");
     const sentinel = path.join(projectRoot, "must-remain.txt");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(sentinel, "preserve me");
@@ -964,14 +964,14 @@ describe("uninstallPlugin", () => {
     const npmDir = path.join(stateDir, "npm");
     const projectRoot = resolvePluginNpmProjectDir({
       npmDir,
-      packageName: "@aurotrone/kitchen-sink",
+      packageName: "@max/kitchen-sink",
     });
     const outsideProjectRoot = path.join(tempDir, "outside-project");
-    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@max", "kitchen-sink");
     const outsidePluginDir = path.join(
       outsideProjectRoot,
       "node_modules",
-      "@aurotrone",
+      "@max",
       "kitchen-sink",
     );
     const sentinel = path.join(outsideProjectRoot, "must-remain.txt");
@@ -987,9 +987,9 @@ describe("uninstallPlugin", () => {
     const npmDir = path.join(stateDir, "npm");
     const projectRoot = resolvePluginNpmProjectDir({
       npmDir,
-      packageName: "@aurotrone/kitchen-sink",
+      packageName: "@max/kitchen-sink",
     });
-    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@max", "kitchen-sink");
     const packageTarget = path.join(projectRoot, "node_modules", "package-target");
     const sentinel = path.join(projectRoot, "must-remain.txt");
     await fs.mkdir(path.dirname(pluginDir), { recursive: true });
@@ -1023,10 +1023,10 @@ describe("uninstallPlugin", () => {
         layout === "canonical"
           ? resolvePluginNpmProjectDir({
               npmDir,
-              packageName: "@aurotrone/kitchen-sink",
+              packageName: "@max/kitchen-sink",
             })
           : path.join(npmDir, "projects", "noncanonical-race");
-      const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
+      const pluginDir = path.join(projectRoot, "node_modules", "@max", "kitchen-sink");
       await fs.mkdir(pluginDir, { recursive: true });
       const plan = planKitchenSinkUninstall(pluginDir, stateExtensionsDir);
       expect(plan.ok).toBe(true);
@@ -1040,7 +1040,7 @@ describe("uninstallPlugin", () => {
       const outsideTarget =
         layout === "canonical"
           ? outsideProjectRoot
-          : path.join(outsideProjectRoot, "node_modules", "@aurotrone", "kitchen-sink");
+          : path.join(outsideProjectRoot, "node_modules", "@max", "kitchen-sink");
       const sentinel = path.join(outsideTarget, "must-remain.txt");
       await fs.mkdir(outsideTarget, { recursive: true });
       await fs.writeFile(sentinel, "preserve me");
@@ -1065,10 +1065,10 @@ describe("uninstallPlugin", () => {
         layout === "canonical"
           ? resolvePluginNpmProjectDir({
               npmDir,
-              packageName: "@aurotrone/kitchen-sink",
+              packageName: "@max/kitchen-sink",
             })
           : path.join(npmDir, "projects", "noncanonical-manifest");
-      const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
+      const pluginDir = path.join(npmRoot, "node_modules", "@max", "kitchen-sink");
       const manifestPath = path.join(npmRoot, "package.json");
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(manifestPath, "{}\n");
@@ -1097,11 +1097,11 @@ describe("uninstallPlugin", () => {
     },
   );
 
-  it("repairs remaining npm plugin aurotrone peer links after npm uninstall prunes them", async () => {
+  it("repairs remaining npm plugin max peer links after npm uninstall prunes them", async () => {
     const npmRoot = path.join(stateDir, "npm");
     const removedPluginDir = path.join(npmRoot, "node_modules", "removed-plugin");
     const peerPluginDir = path.join(npmRoot, "node_modules", "peer-plugin");
-    const peerLink = path.join(peerPluginDir, "node_modules", "aurotrone");
+    const peerLink = path.join(peerPluginDir, "node_modules", "max");
     await fs.mkdir(removedPluginDir, { recursive: true });
     await fs.mkdir(path.dirname(peerLink), { recursive: true });
     await writePackageJson(npmRoot, {
@@ -1115,19 +1115,19 @@ describe("uninstallPlugin", () => {
     await writePackageJson(peerPluginDir, {
       name: "peer-plugin",
       version: "1.0.0",
-      peerDependencies: { aurotrone: ">=2026.0.0" },
+      peerDependencies: { max: ">=2026.0.0" },
     });
     await fs.symlink(tempDir, peerLink, "junction");
     runCommandWithTimeoutMock.mockImplementationOnce(async (argv: string[]) => {
       await fs.rm(peerLink, { recursive: true, force: true });
       if (!argv.includes("--legacy-peer-deps")) {
-        await fs.mkdir(path.join(npmRoot, "node_modules", "aurotrone"), { recursive: true });
+        await fs.mkdir(path.join(npmRoot, "node_modules", "max"), { recursive: true });
       }
       return createCommandResult();
     });
 
     await removeSharedPlugin(npmRoot, removedPluginDir);
-    await expectPathAccessState(path.join(npmRoot, "node_modules", "aurotrone"), "missing");
+    await expectPathAccessState(path.join(npmRoot, "node_modules", "max"), "missing");
     await expect(fs.lstat(peerLink).then((stat) => stat.isSymbolicLink())).resolves.toBe(true);
   });
 
@@ -1143,7 +1143,7 @@ describe("uninstallPlugin", () => {
         "removed-plugin": "1.0.0",
         "runtime-peer": "1.0.0",
       },
-      aurotrone: {
+      max: {
         managedPeerDependencies: ["runtime-peer"],
       },
     });
@@ -1188,11 +1188,11 @@ describe("uninstallPlugin", () => {
       await fs.readFile(path.join(npmRoot, "package.json"), "utf8"),
     ) as {
       dependencies?: Record<string, string>;
-      aurotrone?: { managedPeerDependencies?: string[] };
+      max?: { managedPeerDependencies?: string[] };
     };
     expect(rootManifest.dependencies?.["removed-plugin"]).toBeUndefined();
     expect(rootManifest.dependencies?.["runtime-peer"]).toBeUndefined();
-    expect(rootManifest.aurotrone?.managedPeerDependencies ?? []).not.toContain("runtime-peer");
+    expect(rootManifest.max?.managedPeerDependencies ?? []).not.toContain("runtime-peer");
     expect(runCommandWithTimeoutMock).toHaveBeenCalledTimes(3);
   });
 
@@ -1209,7 +1209,7 @@ describe("uninstallPlugin", () => {
           "node-domexception": "npm:@nolyfill/domexception@1.0.28",
           "werift-ice@0.2.2>ip": "npm:neoip@3.1.0",
         },
-        aurotrone: {
+        max: {
           managedOverrides: ["axios", "node-domexception", "werift-ice@0.2.2>ip"],
           managedPeerDependencies: ["stale-peer"],
         },
@@ -1259,7 +1259,7 @@ describe("uninstallPlugin", () => {
       await expect(
         pruneManagedNpmPeerDependenciesAfterUninstall({
           npmRoot,
-          packageName: "@aurotrone/kitchen-sink",
+          packageName: "@max/kitchen-sink",
           managedOverrides: {
             axios: "1.18.1",
             hono: "4.12.32",
@@ -1274,7 +1274,7 @@ describe("uninstallPlugin", () => {
       ) as {
         dependencies?: Record<string, string>;
         overrides?: Record<string, unknown>;
-        aurotrone?: {
+        max?: {
           managedOverrides?: string[];
           managedPeerDependencies?: string[];
         };
@@ -1286,10 +1286,10 @@ describe("uninstallPlugin", () => {
         ...(!rejectAliases ? { "node-domexception": "npm:@nolyfill/domexception@1.0.28" } : {}),
       };
       expect(manifest.overrides).toEqual(expectedOverrides);
-      expect(manifest.aurotrone?.managedOverrides).toEqual(
+      expect(manifest.max?.managedOverrides).toEqual(
         Object.keys(expectedOverrides).toSorted(),
       );
-      expect(manifest.aurotrone?.managedPeerDependencies).toBeUndefined();
+      expect(manifest.max?.managedPeerDependencies).toBeUndefined();
     },
   );
 
@@ -1325,12 +1325,12 @@ describe("uninstallPlugin", () => {
     await expect(
       pruneManagedNpmPeerDependenciesAfterUninstall({
         npmRoot,
-        packageName: "@aurotrone/kitchen-sink",
+        packageName: "@max/kitchen-sink",
         managedOverrides: { axios: "1.18.1" },
         runCommand,
       }),
     ).resolves.toContain(
-      "Failed to prune managed peer dependencies after uninstalling @aurotrone/kitchen-sink: npm error code EINVALIDTAGNAME",
+      "Failed to prune managed peer dependencies after uninstalling @max/kitchen-sink: npm error code EINVALIDTAGNAME",
     );
     expect(cleanupAttempts).toBe(1);
   });
@@ -1339,7 +1339,7 @@ describe("uninstallPlugin", () => {
     const npmRoot = path.join(stateDir, "npm");
     const pluginDir = path.join(npmRoot, "node_modules", "missing-plugin");
     const peerPluginDir = path.join(npmRoot, "node_modules", "peer-plugin");
-    const peerLink = path.join(peerPluginDir, "node_modules", "aurotrone");
+    const peerLink = path.join(peerPluginDir, "node_modules", "max");
     await fs.mkdir(path.dirname(peerLink), { recursive: true });
     await writePackageJson(npmRoot, {
       private: true,
@@ -1351,7 +1351,7 @@ describe("uninstallPlugin", () => {
     await writePackageJson(peerPluginDir, {
       name: "peer-plugin",
       version: "1.0.0",
-      peerDependencies: { aurotrone: ">=2026.0.0" },
+      peerDependencies: { max: ">=2026.0.0" },
     });
 
     const applied = await applyPluginUninstallDirectoryRemoval({

@@ -2,11 +2,11 @@ import {
   composeSessionSourceAssertion,
   prepareSessionSourceEffect,
 } from "../../config/sessions/session-source-authority.js";
-import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
+import { withMaxStateLeasesWorkerAdmission } from "../../state/max-state-lease-worker-owner.js";
 import {
-  AurotroneStateLeaseError,
-  withAurotroneStateLeaseAsync,
-} from "../../state/aurotrone-state-lease.js";
+  MaxStateLeaseError,
+  withMaxStateLeaseAsync,
+} from "../../state/max-state-lease.js";
 import { WORKTREE_CREATE_LEASE_SCOPE, WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import {
   createWorktreeDiskAdmission,
@@ -82,7 +82,7 @@ export async function waitForWorktreeCapacity(
   const waiting = startWorktreeWait(params.waitBudget);
   const finishWait = startWorktreePreparationPhase("capacityWait");
   try {
-    await withAurotroneStateLeaseAsync(
+    await withMaxStateLeaseAsync(
       {
         scope: WORKTREE_CAPACITY_RESERVATION_SCOPE,
         key: error.reservationKey,
@@ -123,11 +123,11 @@ export function startWorktreeWait(budget?: WorktreeWaitBudget) {
       }
       if (
         budget &&
-        error instanceof AurotroneStateLeaseError &&
-        error.code === "AUROTRONE_STATE_LEASE_HELD"
+        error instanceof MaxStateLeaseError &&
+        error.code === "MAX_STATE_LEASE_HELD"
       ) {
         throw new Error(
-          "Managed worktree creation timed out waiting for capacity or checkout custody; inspect aurotrone worktrees list and run aurotrone worktrees gc before retrying.",
+          "Managed worktree creation timed out waiting for capacity or checkout custody; inspect max worktrees list and run max worktrees gc before retrying.",
           { cause: error },
         );
       }
@@ -190,7 +190,7 @@ async function withWorktreeLease<T>(
     if (context.admission.coordinationKey !== captured.admission.coordinationKey) {
       throw new Error("Managed worktree lease set belongs to another database");
     }
-    return await withAurotroneStateLeaseAsync(
+    return await withMaxStateLeaseAsync(
       {
         scope,
         key,
@@ -212,7 +212,7 @@ async function withWorktreeLease<T>(
             ...(scope === WORKTREE_MUTATION_LEASE_SCOPE ? [key] : []),
           ],
         };
-        return withAurotroneStateLeasesWorkerAdmission(
+        return withMaxStateLeasesWorkerAdmission(
           leaseSet.leases,
           context,
           async (authority) => {
@@ -280,9 +280,9 @@ async function withWorktreeLease<T>(
               }
               if (params.signal?.aborted) {
                 assertOwned();
-                throw new AurotroneStateLeaseError(
+                throw new MaxStateLeaseError(
                   "managed worktree allocation lease operation was aborted",
-                  { code: "AUROTRONE_STATE_LEASE_ABORTED", cause: params.signal.reason },
+                  { code: "MAX_STATE_LEASE_ABORTED", cause: params.signal.reason },
                 );
               }
               throw error;

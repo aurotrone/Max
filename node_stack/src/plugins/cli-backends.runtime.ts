@@ -4,7 +4,7 @@ import { getPluginRegistryForContext } from "./runtime/gateway-request-scope.js"
 
 type PluginCliBackendEntry = CliBackendPlugin & {
   pluginId: string;
-  builtWithAurotroneVersion?: string;
+  builtWithMaxVersion?: string;
 };
 
 type PluginCliBackendMetadata = Pick<
@@ -27,7 +27,7 @@ export function resolveRuntimeCliBackends(mode?: "metadata"): PluginCliBackendMe
           }
         : Object.assign({}, entry.backend, {
             pluginId: entry.pluginId,
-            builtWithAurotroneVersion: entry.builtWithAurotroneVersion,
+            builtWithMaxVersion: entry.builtWithMaxVersion,
           }),
   );
 }

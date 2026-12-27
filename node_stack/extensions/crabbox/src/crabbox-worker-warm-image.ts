@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   resolveCrabboxWarmImageProfileKey,
   type parseCrabboxProfile,
@@ -330,7 +330,7 @@ export function createCrabboxWarmImageManager(dependencies: {
     }
     if ((await openStore().count()) >= WARM_IMAGE_MAX_ENTRIES) {
       throw new Error(
-        "Crabbox warm-image profile capacity is full; stop outstanding workers or resolve cleanup with aurotrone crabbox warm-images before retrying.",
+        "Crabbox warm-image profile capacity is full; stop outstanding workers or resolve cleanup with max crabbox warm-images before retrying.",
       );
     }
   };

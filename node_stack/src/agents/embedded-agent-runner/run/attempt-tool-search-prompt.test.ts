@@ -1,4 +1,4 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { toToolDefinitions } from "../../agent-tool-definition-adapter.js";
@@ -286,7 +286,7 @@ it.each([
     expect(submittedPrompt.includes("fixture_allowed")).toBe(toolsAllow?.length !== 0);
     if (toolsAllow?.length === 0) {
       expect(submittedPrompt).not.toContain("### Deferred Tool Schemas");
-      expect(submittedPrompt).not.toContain("aurotrone.tools.call");
+      expect(submittedPrompt).not.toContain("max.tools.call");
     }
   },
 );

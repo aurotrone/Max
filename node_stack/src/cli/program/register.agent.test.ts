@@ -2,7 +2,7 @@ import "../../test-utils/prepare-compiled-subprocesses.js";
 import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExpectedCliError } from "../expected-cli-error.js";
-import { AurotroneCommand } from "./aurotrone-command.js";
+import { MaxCommand } from "./max-command.js";
 import { registerAgentTurnCommand } from "./register.agent-turn.js";
 import { registerAgentsCommands } from "./register.agent.js";
 import { registerBackupCommand } from "./register.backup.js";
@@ -255,7 +255,7 @@ const commands = vi.hoisted(() => ({
 vi.mock("../../commands/migrate.js", () => commands);
 
 async function runMigrate(args: string): Promise<void> {
-  const program = new AurotroneCommand();
+  const program = new MaxCommand();
   program.enablePositionalOptions();
   registerMigrateCommand(program);
   await program.parseAsync(["migrate", ...args.split(" ")], { from: "user" });
@@ -325,7 +325,7 @@ describe("registered migration routes", () => {
     await runMigrate("--dry-run apply hermes --yes");
     expect(commands.migrateApplyCommand).not.toHaveBeenCalled();
     expect(runtime.error).toHaveBeenCalledWith(
-      expect.stringContaining("--dry-run is not supported for `aurotrone migrate apply`"),
+      expect.stringContaining("--dry-run is not supported for `max migrate apply`"),
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
   });

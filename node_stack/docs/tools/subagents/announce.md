@@ -20,9 +20,9 @@ Delivery depends on requester depth:
 
 - Top-level requester sessions get a follow-up `agent` call. External conversations use `deliver=true`; WebChat stays in-session with `deliver=false`.
 - Nested requester subagents get an internal follow-up (`deliver=false`) so the orchestrator can combine child results.
-- If a nested requester is gone, Aurotrone falls back to its own requester when available.
+- If a nested requester is gone, Max falls back to its own requester when available.
 
-Before delivery, Aurotrone waits for the completed child run to settle (for
+Before delivery, Max waits for the completed child run to settle (for
 example a retry after compaction), but not for later work in the child session.
 Children spawned with `cleanup: "delete"` wait for the whole child session to go
 idle. A completion for a busy requester waits until the requester can accept it,
@@ -72,9 +72,9 @@ execution host reject stale work.
 ### Child status in requester history
 
 When the completion turn cannot run or does not consume the result (the wake is
-refused, aborted, or the delivery path fails), Aurotrone appends the child's end
+refused, aborted, or the delivery path fails), Max appends the child's end
 state to the requester transcript once, as model-visible history, and settles the
-delivery. While a requester turn is running, Aurotrone keeps the result owed and
+delivery. While a requester turn is running, Max keeps the result owed and
 appends the entry after that turn ends, so the entry never lands in the middle of
 the turn's history and the prompt cache stays valid. Until the entry lands, a
 finished (not paused) child's result also appears in each turn's
@@ -112,7 +112,7 @@ chunks are not resent.
 
 Set `completionTarget: "parent"` on `sessions_spawn` to return the result in a
 private turn of the original requester session. The parent reviews the result
-and continues unfinished work. Aurotrone does not send the child result, parent
+and continues unfinished work. Max does not send the child result, parent
 final, or generated media to a channel; the parent can still send a message with
 its permitted tools. With no current conversation, the parent records its final
 reply in the session.
@@ -194,7 +194,7 @@ assistant voice.
 ### Commands left behind
 
 When a hidden sub-agent finishes a task, including a `sessions_send` follow-up,
-Aurotrone stops its [background commands](/gateway/background-process). Other
+Max stops its [background commands](/gateway/background-process). Other
 tasks in the same chat, sessions with a persistent conversation binding, and
 visible sessions keep theirs.
 

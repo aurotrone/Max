@@ -1,23 +1,23 @@
-# TypeSafe AI for Aurotrone
+# TypeSafe AI for Max
 
 Official external plugin for typed decisions with hosted TypeSafe AI Jev models
 or a local Kev System One server.
-It provides Choice, Score, and Boolean judgments through Aurotrone's shared
+It provides Choice, Score, and Boolean judgments through Max's shared
 decision-model API. Core supplies the provider-neutral `decision_evaluate` agent
 tool when the agent has an effective `decisionModel` selection, subject to normal
 tool policy and harness capabilities. No separate tool enablement is required.
 
-This adapter requires the prepared Decision V2 API. Released Aurotrone
+This adapter requires the prepared Decision V2 API. Released Max
 `2026.10.4` exposes V1 only. For development, use a matching source checkout
 containing the prepared V2 runtime and this plugin. Packaged use requires a
 supporting paired host/plugin release; the older installation floor alone does
 not establish V2 compatibility.
 
 ```sh
-aurotrone plugins install @aurotrone/typesafe
+max plugins install @max/typesafe
 ```
 
-The AuroHub install spec is `aurohub:@aurotrone/typesafe`. First publication is
+The AuroHub install spec is `aurohub:@max/typesafe`. First publication is
 pending a supporting release. Enable the plugin, configure a protected TypeSafe credential, and select
 `typesafe/jev-latest` as your agent's `decisionModel`. With that selection,
 `decision_evaluate` sends supplied evidence to TypeSafe AI and incurs its normal
@@ -36,8 +36,8 @@ proxy, and TLS. This route never inherits the legacy hosted plugin credential.
 Evaluations send user content to the configured server; use HTTPS and select
 a server you trust. Set the server's routing model ID as `decisionModel`.
 
-See the [TypeSafe AI setup guide](https://docs.aurotrone.ai/plugins/typesafe) and
-[decision-model documentation](https://docs.aurotrone.ai/concepts/decision-models)
+See the [TypeSafe AI setup guide](https://docs.max.ai/plugins/typesafe) and
+[decision-model documentation](https://docs.max.ai/concepts/decision-models)
 for configuration, rubrics, and API semantics.
 
 ## Live adapter test
@@ -46,7 +46,7 @@ From a matching source checkout, inject a TypeSafe-issued `TYPESAFE_API_KEY`
 through your secret manager, then run:
 
 ```sh
-AUROTRONE_LIVE_TEST=1 node scripts/run-vitest.mjs --config test/vitest/vitest.live.config.ts extensions/typesafe/src/decisions.live.test.ts
+MAX_LIVE_TEST=1 node scripts/run-vitest.mjs --config test/vitest/vitest.live.config.ts extensions/typesafe/src/decisions.live.test.ts
 ```
 
 The test sends two synthetic Boolean/Choice/Score batches (text and a generated

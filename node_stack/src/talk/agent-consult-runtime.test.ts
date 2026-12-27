@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { RunEmbeddedAgentParams } from "../agents/embedded-agent-runner/run/params.js";
@@ -18,9 +18,9 @@ import {
 import { MODEL_SELECTION_LOCKED_MESSAGE } from "../sessions/model-overrides.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
   consultRealtimeVoiceAgent,
@@ -46,14 +46,14 @@ vi.mock("../auto-reply/reply/session-fork.js", async (importOriginal) => {
   };
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 async function setupConsultTestState() {
   const actual = await vi.importActual<typeof import("../auto-reply/reply/session-fork.js")>(
     "../auto-reply/reply/session-fork.js",
   );
   forkSessionEntryFromParent.mockImplementation(actual.forkSessionEntryFromParent);
-  state = await createAurotroneTestState({ label: "talk-consult", layout: "state-only" });
+  state = await createMaxTestState({ label: "talk-consult", layout: "state-only" });
 }
 
 async function teardownConsultTestState() {
@@ -163,7 +163,7 @@ const forkConsult = (runtime: TestRuntime, params: Partial<ConsultParams> = {}) 
 function requireEmbeddedAgentCall(
   runEmbeddedAgent: ReturnType<typeof createAgentRuntime>["runEmbeddedAgent"],
 ): RunEmbeddedAgentParams {
-  return expectDefined(runEmbeddedAgent.mock.calls[0]?.[0], "embedded Aurotrone agent call");
+  return expectDefined(runEmbeddedAgent.mock.calls[0]?.[0], "embedded Max agent call");
 }
 
 function expectForkTarget(call: RunEmbeddedAgentParams, sessionId = call.sessionId) {
@@ -338,7 +338,7 @@ describe("realtime voice agent consult runtime", () => {
     expect(call.prompt).toBe(
       [
         "Live voice request from the caller during a live phone call.",
-        "Act as the configured Aurotrone agent on behalf of this user. Use available tools when the request asks you to do work.",
+        "Act as the configured Max agent on behalf of this user. Use available tools when the request asks you to do work.",
         "When finished, return only the concise result the realtime voice agent should speak back.",
         "Report a security or approval block only when an actual tool result says so. Distinguish tool errors from permission denials; do not invent a blocked attempt. If a read-only call fails, correct the tool or arguments and continue when possible.",
         "Do not include markdown, tool logs, or private reasoning. Include citations only when the spoken answer needs them.",
@@ -348,7 +348,7 @@ describe("realtime voice agent consult runtime", () => {
       ].join("\n\n"),
     );
     expect(call.extraSystemPrompt).toBe(
-      "You are the configured Aurotrone agent receiving delegated requests from a live voice bridge. Act on behalf of the user, use available tools when appropriate, and return a brief speakable result.",
+      "You are the configured Max agent receiving delegated requests from a live voice bridge. Act on behalf of the user, use available tools when appropriate, and return a brief speakable result.",
     );
   });
 

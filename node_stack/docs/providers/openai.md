@@ -1,17 +1,17 @@
 ---
-summary: "Use OpenAI via API keys or Codex subscription in Aurotrone"
+summary: "Use OpenAI via API keys or Codex subscription in Max"
 read_when:
-  - You want to use OpenAI models in Aurotrone
+  - You want to use OpenAI models in Max
   - You want Codex subscription auth instead of API keys
   - You want Astra async tools, mid-turn steering, or cached reasoning changes
   - You need stricter GPT-5 agent execution behavior
 title: "OpenAI"
 ---
 
-Aurotrone uses one provider id, `openai`, for both direct API-key auth and
+Max uses one provider id, `openai`, for both direct API-key auth and
 ChatGPT/Codex subscription auth. `openai/*` is the standard model route.
 For embedded agent turns with runtime policy unset or `auto`, OpenAI's route
-facts decide whether Aurotrone may select the bundled Codex app-server runtime
+facts decide whether Max may select the bundled Codex app-server runtime
 implicitly. The `openai/*` prefix alone does not select a runtime.
 
 - **Agent models** - `openai/*` through the runtime selected by explicit
@@ -22,10 +22,10 @@ implicitly. The `openai/*` prefix alone does not select a runtime.
   through `OPENAI_API_KEY` or an `openai` API-key auth profile.
 - **Legacy config** - `codex/*` and `openai-codex/*` refs are repaired to
   `openai/*` plus model-scoped `agentRuntime.id: "codex"` by
-  `aurotrone doctor --fix`.
+  `max doctor --fix`.
 
 OpenAI explicitly supports subscription OAuth usage in external tools and
-workflows like Aurotrone.
+workflows like Max.
 
 OpenAI is documented on nine pages:
 
@@ -57,7 +57,7 @@ page that holds the content.
 - <a id="status-indicator" />[Status indicator](/providers/openai/setup#status-indicator)
 - <a id="doctor-warning" />[Doctor warning](/providers/openai/setup#doctor-warning)
 - <a id="context-window-defaults-and-long-context-opt-in" />[Context window defaults and long-context opt-in](/providers/openai/setup#context-window-defaults-and-long-context-opt-in)
-- <a id="embedded-aurotrone-translation" />[Embedded Aurotrone translation](/providers/openai/setup#embedded-aurotrone-translation)
+- <a id="embedded-max-translation" />[Embedded Max translation](/providers/openai/setup#embedded-max-translation)
 - <a id="native-codex-translation" />[Native Codex translation](/providers/openai/setup#native-codex-translation)
 - <a id="catalog-recovery" />[Catalog recovery](/providers/openai/setup#catalog-recovery)
 - <a id="api-key-openai-platform" />[API key (OpenAI Platform)](/providers/openai/setup#api-key-openai-platform)
@@ -85,7 +85,7 @@ page that holds the content.
 **[OpenAI coverage and cost](/providers/openai/coverage-and-cost)**
 
 - <a id="usage-and-cost-tracking" />[Usage and cost tracking](/providers/openai/coverage-and-cost#usage-and-cost-tracking)
-- <a id="aurotrone-feature-coverage" />[Aurotrone feature coverage](/providers/openai/coverage-and-cost#aurotrone-feature-coverage)
+- <a id="max-feature-coverage" />[Max feature coverage](/providers/openai/coverage-and-cost#max-feature-coverage)
 - <a id="memory-embeddings" />[Memory embeddings](/providers/openai/coverage-and-cost#memory-embeddings)
 
 **[OpenAI image generation](/providers/openai/image-and-video)**
@@ -151,7 +151,7 @@ For hosted execution, file handling, and connected tools in chat, see the
 
 The bundled `openai` plugin supports the beta
 [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions)
-through Aurotrone's [Decision model role](/concepts/decision-models).
+through Max's [Decision model role](/concepts/decision-models).
 Configure `OPENAI_API_KEY` or an `openai` API-key auth profile, then select
 `openai/gpt-6-luna` in the Decision picker or set:
 
@@ -191,16 +191,16 @@ and use Platform billing.
 
 ### Harness and authentication
 
-Both the Aurotrone and Codex harnesses expose the shared `decision_evaluate` tool
+Both the Max and Codex harnesses expose the shared `decision_evaluate` tool
 when a Decision model is configured, subject to tool policy. Requests go to
 `POST /v1/decisions`.
 
 | Primary-model harness | Primary-model auth | Decision auth and behavior                                                                                                      |
 | --------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Aurotrone              | Platform API key   | The shared tool resolves a compatible OpenAI API key.                                                                           |
-| Aurotrone              | ChatGPT OAuth      | The shared tool requires a separate OpenAI API-key profile or `OPENAI_API_KEY`.                                                 |
-| Codex                 | Platform API key   | The shared tool resolves an Aurotrone OpenAI API key independently of Codex's native credentials.                                |
-| Codex                 | ChatGPT OAuth      | Native Codex login remains available for chat. The shared tool requires an Aurotrone OpenAI API-key profile or `OPENAI_API_KEY`. |
+| Max              | Platform API key   | The shared tool resolves a compatible OpenAI API key.                                                                           |
+| Max              | ChatGPT OAuth      | The shared tool requires a separate OpenAI API-key profile or `OPENAI_API_KEY`.                                                 |
+| Codex                 | Platform API key   | The shared tool resolves an Max OpenAI API key independently of Codex's native credentials.                                |
+| Codex                 | ChatGPT OAuth      | Native Codex login remains available for chat. The shared tool requires an Max OpenAI API-key profile or `OPENAI_API_KEY`. |
 
 With only OAuth credentials, an evaluation returns `credentials-unavailable`
 without an API request. Add the API key through the normal OpenAI auth setup;

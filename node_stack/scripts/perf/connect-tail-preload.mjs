@@ -33,7 +33,7 @@ if (isMainThread) {
     "workers",
     "workersCreated",
   ];
-  for (const name of ["aurotrone.gateway.rpc", "aurotrone.worker.task"]) {
+  for (const name of ["max.gateway.rpc", "max.worker.task"]) {
     channel(name).subscribe((raw) => {
       if (records.length >= 100000) {
         return;
@@ -110,7 +110,7 @@ if (isMainThread) {
     observer.disconnect();
     loop.disable();
     writeFileSync(
-      path.join(path.dirname(process.env.AUROTRONE_CONFIG_PATH), "telemetry.json"),
+      path.join(path.dirname(process.env.MAX_CONFIG_PATH), "telemetry.json"),
       JSON.stringify({
         started,
         epochMs,

@@ -67,7 +67,7 @@ const hostedTabNotifiers = new WeakMap<HTMLElement, () => void>();
 const FILE_COLUMN_MIN_WIDTH = 176;
 
 export const ChatFilesPanel = defineSolidBridge<Props, Methods>(
-  "aurotrone-chat-files-panel",
+  "max-chat-files-panel",
   (props, host) => {
     const contentId = `chat-files-content-${++filesPanelSequence}`;
     const tabFocus = createTabFocus();
@@ -242,7 +242,7 @@ export const ChatFilesPanel = defineSolidBridge<Props, Methods>(
         <Show when={!rendered().tabsInHeader}>
           <header class="rail-header side-panel__header">
             <div class="side-panel__header-tabs">
-              <aurotrone-panel-tab-strip style={{ display: "contents" }}>
+              <max-panel-tab-strip style={{ display: "contents" }}>
                 <PanelTabStrip
                   focusOwner={tabFocus}
                   tabs={tabStripTabs()}
@@ -254,7 +254,7 @@ export const ChatFilesPanel = defineSolidBridge<Props, Methods>(
                   newLabel={t("chat.sidePanel.files")}
                   newControl={hostedActions()}
                 />
-              </aurotrone-panel-tab-strip>
+              </max-panel-tab-strip>
             </div>
           </header>
         </Show>
@@ -471,6 +471,6 @@ export const ChatFilesPanel = defineSolidBridge<Props, Methods>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-files-panel": ChatFilesPanel;
+    "max-chat-files-panel": ChatFilesPanel;
   }
 }

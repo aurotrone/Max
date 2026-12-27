@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, vi, type MockInstan
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ConfigSnapshotReadOptions } from "../config/io.types.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../daemon/constants.js";
 import { loggingState } from "../logging/state.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -11,7 +11,7 @@ import type { LocalOnboardingState } from "../state/local-onboarding-state.js";
 import { captureEnv } from "../test-utils/env.js";
 import type { RootHelpRenderOptions } from "./program/root-help.js";
 
-const cliArgs = (...args: string[]) => ["node", "aurotrone", ...args];
+const cliArgs = (...args: string[]) => ["node", "max", ...args];
 
 const readOnlyCoreOptions = { isolateEnv: true, observe: false, pluginValidation: "core-only" };
 
@@ -151,7 +151,7 @@ const progressDoneMock = vi.hoisted(() => vi.fn());
 const createCliProgressMock = vi.hoisted(() => vi.fn(() => ({ done: progressDoneMock })));
 const loadConfigMock = vi.hoisted(() =>
   vi.fn<
-    (...args: Parameters<typeof import("../config/io.js").readBestEffortConfig>) => AurotroneConfig
+    (...args: Parameters<typeof import("../config/io.js").readBestEffortConfig>) => MaxConfig
   >(() => ({})),
 );
 const readSourceConfigBestEffortMock = vi.hoisted(() => vi.fn(async () => ({})));
@@ -167,8 +167,8 @@ const maybeRunCliInContainerMock = vi.hoisted(() =>
   >((argv: string[]) => ({ handled: false, argv })),
 );
 const serviceEnvSnapshot = captureEnv([
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
 ]);
 
@@ -284,7 +284,7 @@ vi.mock("../utils.js", async (importOriginal) => ({
   pinConfigDir: vi.fn(),
 }));
 
-vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureMaxCliOnPath: vi.fn() }));
 
 vi.mock("../infra/runtime-guard.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/runtime-guard.js")>()),
@@ -553,10 +553,10 @@ export function installRunMainTestHooks(): void {
   afterAll(() => serviceEnvSnapshot.restore());
 
   beforeEach(() => {
-    delete process.env.AUROTRONE_SERVICE_MARKER;
-    delete process.env.AUROTRONE_SERVICE_KIND;
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
-    delete process.env.AUROTRONE_GATEWAY_PASSWORD;
+    delete process.env.MAX_SERVICE_MARKER;
+    delete process.env.MAX_SERVICE_KIND;
+    delete process.env.MAX_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_PASSWORD;
     delete process.env[GATEWAY_SERVICE_RUNTIME_PID_ENV];
     existsSyncOverride.value = undefined;
     vi.clearAllMocks();
@@ -595,8 +595,8 @@ export function installRunMainTestHooks(): void {
     resolveManifestCommandAliasOwnerMock.mockReturnValue(undefined);
     resolveManifestToolOwnerMock.mockReturnValue(undefined);
     resolveManifestCliCommandSurfaceOwnerMock.mockReturnValue(undefined);
-    delete process.env.AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH;
-    delete process.env.AUROTRONE_HIDE_BANNER;
+    delete process.env.MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH;
+    delete process.env.MAX_HIDE_BANNER;
     loggingState.forceConsoleToStderr = false;
   });
 }

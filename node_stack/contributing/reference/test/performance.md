@@ -14,10 +14,10 @@ start waterfall, use the [session-start measurement harness](../session-start-me
 
 - `pnpm test:perf:imports`: enables Vitest import-duration + import-breakdown reporting, while still using scoped lane routing for explicit file/directory targets. `pnpm test:perf:imports:changed` scopes the same profiling to files changed since `origin/main`.
 - `pnpm test:perf:changed:bench -- --ref <git-ref>` benchmarks the routed changed-mode path against the native root-project run for the same committed git diff; `pnpm test:perf:changed:bench -- --worktree` benchmarks the current worktree change set without committing first.
-- `pnpm test:perf:profile:main` writes a CPU profile for the Vitest main thread; `pnpm test:perf:profile:runner` writes CPU + heap profiles for each worker. A single explicit repository test file without selection constraints that resolves to one test invocation uses the same routing and compiled-worker preparation as `pnpm test`. Multiple-file requests retain native selection; provide an explicit multi-project config for broader suites. Without targets, profiling defaults to the unit suite; explicit config, root, and project options retain Vitest's standalone selection. Both print their output directory (a temporary directory by default). Use `-- --output-dir <dir>` or `AUROTRONE_VITEST_PROFILE_DIR` to retain profiles at a chosen location.
+- `pnpm test:perf:profile:main` writes a CPU profile for the Vitest main thread; `pnpm test:perf:profile:runner` writes CPU + heap profiles for each worker. A single explicit repository test file without selection constraints that resolves to one test invocation uses the same routing and compiled-worker preparation as `pnpm test`. Multiple-file requests retain native selection; provide an explicit multi-project config for broader suites. Without targets, profiling defaults to the unit suite; explicit config, root, and project options retain Vitest's standalone selection. Both print their output directory (a temporary directory by default). Use `-- --output-dir <dir>` or `MAX_VITEST_PROFILE_DIR` to retain profiles at a chosen location.
 - `pnpm test:perf:groups --full-suite --allow-failures --output .artifacts/test-perf/baseline-before.json`: runs every full-suite Vitest leaf config serially and writes grouped duration data plus per-config JSON/log artifacts. Full-suite reports isolate files by default so retained module graphs and GC pauses from earlier files are not charged to later assertions; pass `-- --no-isolate` only when intentionally profiling shared-worker accumulation. `pnpm test:perf:groups:compare .artifacts/test-perf/baseline-before.json .artifacts/test-perf/after-agent.json` compares grouped reports after a performance-focused change.
-- Full, extension, and include-pattern shard runs update local timing data in `.artifacts/vitest-shard-timings.json`; later whole-config runs use those timings to balance slow and fast shards. Include-pattern CI shards append the shard name to the timing key, which keeps filtered shard timings visible without replacing whole-config timing data. Set `AUROTRONE_TEST_PROJECTS_TIMINGS=0` to ignore the local timing artifact.
-- `pnpm ci:timings:refit`: regenerate committed `config/ci-test-timings.json` from up to five completed scheduled main CI runs using their successful jobs; add `--dry-run` to preview the changed-entry table. This file owns per-file UI E2E and per-profile compact-group weights, unlike the gitignored `.artifacts/vitest-shard-timings.json` whole-config timing cache. Independent CI shards use only the committed weights, never that cache. See [CI timing refits](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/capacity.md#measured-shard-weights) for the daily refresh and sampling rules.
+- Full, extension, and include-pattern shard runs update local timing data in `.artifacts/vitest-shard-timings.json`; later whole-config runs use those timings to balance slow and fast shards. Include-pattern CI shards append the shard name to the timing key, which keeps filtered shard timings visible without replacing whole-config timing data. Set `MAX_TEST_PROJECTS_TIMINGS=0` to ignore the local timing artifact.
+- `pnpm ci:timings:refit`: regenerate committed `config/ci-test-timings.json` from up to five completed scheduled main CI runs using their successful jobs; add `--dry-run` to preview the changed-entry table. This file owns per-file UI E2E and per-profile compact-group weights, unlike the gitignored `.artifacts/vitest-shard-timings.json` whole-config timing cache. Independent CI shards use only the committed weights, never that cache. See [CI timing refits](https://github.com/max/Max/blob/main/contributing/ci/capacity.md#measured-shard-weights) for the daily refresh and sampling rules.
 
 Runner profiling preserves the selected `forks` or `threads` pool, including the repository's diagnostic fork pool, isolation, environment, and custom runners extending Vitest's `TestRunner`. Capture starts in a Node preload before Vitest worker imports, spans all files assigned to that worker, and finishes both profile files in awaited worker cleanup before teardown is acknowledged. It does not depend on exit-time profile flushing. Root global setup configures every selected project without replacing its reporters or setup. Main capture spans Vitest/Vite startup through run completion and close. Process termination before cleanup, bootstrap failures before runner construction, and teardown timeouts can still prevent output. Browser/VM pools, custom runners without `onCleanupWorkerContext`, and additional native `--cpu-prof`/`--heap-prof` flags are rejected for runner profiling.
 
@@ -28,11 +28,11 @@ pnpm test:perf:profile:runner -- --output-dir .artifacts/profiles -- src/command
 pnpm test:perf:profile:runner -- --output-dir .artifacts/profiles -- --config test/vitest/vitest.unit.config.ts --pool threads
 ```
 
-Multiple-file requests, inherited `AUROTRONE_VITEST_INCLUDE_FILE` constraints, directory selectors, source-file selectors, globs, file-and-line selectors, `--changed`, `--related`, `--exclude`, and explicit `--passWithNoTests` requests retain the native standalone path. Provide the owning `--config` when these select tests outside the default unit suite; source-file selectors do not expand to neighboring test files. Suites requiring environment setup also need an explicit `--config` after their prerequisites are prepared; profiling does not provision browsers or system packages. To profile targets from multiple projects together, use a Vitest config that defines those projects with `--config`.
+Multiple-file requests, inherited `MAX_VITEST_INCLUDE_FILE` constraints, directory selectors, source-file selectors, globs, file-and-line selectors, `--changed`, `--related`, `--exclude`, and explicit `--passWithNoTests` requests retain the native standalone path. Provide the owning `--config` when these select tests outside the default unit suite; source-file selectors do not expand to neighboring test files. Suites requiring environment setup also need an explicit `--config` after their prerequisites are prepared; profiling does not provision browsers or system packages. To profile targets from multiple projects together, use a Vitest config that defines those projects with `--config`.
 
 `pnpm test:extensions:memory` profiles built plugin index entries from `dist/extensions` (including nested `dist` output) and package-local `extensions/<id>/dist` output; TypeScript source entries are excluded. Root artifacts take precedence when both builds exist. Selecting an already-built plugin with `--extension <id>` reuses its output without requiring unrelated plugin builds; build the plugin package first if its output is not supplied by `pnpm build`.
 
-Native imports also need the plugin's declared dependencies and a resolvable `aurotrone` host package. The profiler does not install or link dependencies: missing dependencies remain import failures in the JSON report and cause a nonzero exit.
+Native imports also need the plugin's declared dependencies and a resolvable `max` host package. The profiler does not install or link dependencies: missing dependencies remain import failures in the JSON report and cause a nonzero exit.
 
 The report labels this **cold-import** screening, not plugin activation, Gateway startup, or workload coverage. Each fresh child reports process user/system CPU in microseconds through its exit hook and process peak RSS in MiB (the existing `maxRssMb` field). CPU and peak RSS come from one observation bound to the importing child PID; inherited descendant output cannot replace it. CPU totals reconcile with user plus system counters. Deltas subtract the same empty-child baseline, retain negative values, and must not be summed across plugins. The combined-import case measures a separate process with shared imports. Explicit process exit is not proof of plugin lifecycle cleanup or memory retention.
 
@@ -46,11 +46,11 @@ The existing Kitchen Sink RPC walk can compare a fresh Gateway with plugins
 disabled against a fresh Gateway with only Kitchen Sink `conformance` active:
 
 ```bash
-AUROTRONE_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
+MAX_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
   pnpm test:plugins:kitchen-sink-rpc -- --resource-profile /out/resources.json
 ```
 
-This mode requires Linux Node with `process.threadCpuUsage`, a built Aurotrone
+This mode requires Linux Node with `process.threadCpuUsage`, a built Max
 entry in the current package root, `dist/build-info.json` with a full source
 commit, and a local npm-pack fixture. It does not download a floating fixture.
 The normal RPC walk, including its Bun command, is unchanged.
@@ -62,7 +62,7 @@ image, then execute with explicit limits and networking disabled:
 ```bash
 docker run --rm --network none --memory 4g --cpus 2 --pids-limit 512 \
   -v "$PWD/proof-output:/out" -w /app \
-  -e AUROTRONE_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
+  -e MAX_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
   <prepared-image> \
   node --import ./scripts/tsx.mjs scripts/e2e/kitchen-sink-rpc-walk.mts \
   --resource-profile /out/resources.json
@@ -149,7 +149,7 @@ profiling results to this inventory.
 
 Source-checkout campaign tools can import `resolveResourceGatewayRuntime` and
 `runResourceGatewayCase` from `scripts/e2e/kitchen-sink-rpc-walk.mts`. Kitchen Sink
-uses this same host lifecycle. Run from one frozen, built Aurotrone package root
+uses this same host lifecycle. Run from one frozen, built Max package root
 per process; this is a testing interface, not a published plugin SDK API.
 
 The preparation callback receives an isolated config path, loopback port, test
@@ -294,7 +294,7 @@ pnpm test:startup:bench:update
 pnpm test:startup:bench:check
 pnpm tsx scripts/bench-cli-startup.ts --runs 12
 pnpm tsx scripts/bench-cli-startup.ts --preset real --case status --case gatewayStatus --runs 3
-pnpm tsx scripts/bench-cli-startup.ts --entry aurotrone.mjs --entry-secondary dist/entry.js --preset all
+pnpm tsx scripts/bench-cli-startup.ts --entry max.mjs --entry-secondary dist/entry.js --preset all
 pnpm tsx scripts/bench-cli-startup.ts --runtime-rss --case status --runs 3
 ```
 
@@ -370,7 +370,7 @@ Case ids: `default`, `skipChannels` (channel startup skipped), `oneInternalHook`
 
 The incident cases are opt-in because each sample builds an isolated, non-sensitive load fixture: current global and agent databases, 100,000 retained audit rows with freelist fragmentation, eight agent workspaces containing 80,000 files (about 800 MB), and the packaged plugin inventory. Run the combined case only on a clean machine with enough free disk space; the fixture directory is removed after each sample. `incidentCombined` fails when `/healthz` p95 reaches 30 seconds or `/readyz` p95 reaches 60 seconds.
 
-Output includes first process output, `/healthz`, `/readyz`, HTTP listen log time, Gateway ready log time, CPU time, CPU core ratio, max RSS, heap, startup trace metrics, event-loop delay, and plugin lookup-table detail metrics. The script sets `AUROTRONE_GATEWAY_STARTUP_TRACE=1` in the child Gateway environment.
+Output includes first process output, `/healthz`, `/readyz`, HTTP listen log time, Gateway ready log time, CPU time, CPU core ratio, max RSS, heap, startup trace metrics, event-loop delay, and plugin lookup-table detail metrics. The script sets `MAX_GATEWAY_STARTUP_TRACE=1` in the child Gateway environment.
 
 `/healthz` is liveness (HTTP server can answer). `/readyz` is usable readiness (startup plugin sidecars, channels, and ready-critical post-attach work have settled). Startup hooks dispatch asynchronously and are not part of the readiness guarantee. Ready log time is the Gateway's internal timestamp, useful for process-side attribution but not a substitute for the external `/readyz` check.
 
@@ -407,7 +407,7 @@ identity into the shared ref-mutation queue instead of repeating discovery.
 Node capture reuses this pool and its compiled manifest program rather than
 starting a process per verification. Each capture has a private workspace, hash
 memo, and limits; the node host owns Git inventory commands. For acceptance and
-recovery ordering, see [session lifecycle](https://docs.aurotrone.ai/gateway/cloud-workers/session-lifecycle#accept-a-completed-turn).
+recovery ordering, see [session lifecycle](https://docs.max.ai/gateway/cloud-workers/session-lifecycle#accept-a-completed-turn).
 
 Compare workspace inventory, manifest capture, and result preparation against a
 frozen source checkout with its own installed dependencies:
@@ -500,7 +500,7 @@ tokens. It permits one run with no warmups and at most 96 turns, and checks
 streamed replies, terminal receipts, history, and persisted replies after
 shutdown. It does not report synthetic provider request counts. CPU profiles
 are instrumented observations; keep them separate from unprofiled latency
-measurements. The [manual workflow](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#gateway-concurrency-benchmark)
+measurements. The [manual workflow](https://github.com/max/Max/blob/main/contributing/ci/scheduled-workflows.md#gateway-concurrency-benchmark)
 runs this workload with repository-managed credentials.
 
 `--concurrency` controls parallel sessions; `--turns-per-session` controls serial
@@ -746,7 +746,7 @@ pnpm test:restart:gateway -- --case default --runs 3 --restarts 3 --warmup 1
 
 Case ids: `skipChannels`, `skipChannelsAcpxProbe` (ACPX startup check on), `skipChannelsNoAcpxProbe` (check off), `default`, `fiftyPlugins`.
 
-Output includes next `/healthz`, next `/readyz`, downtime, restart ready timing, CPU, RSS, startup trace metrics for the replacement process, and restart trace metrics for signal handling, active-work drain, close phases, next start, ready timing, and memory snapshots. The script sets `AUROTRONE_GATEWAY_STARTUP_TRACE=1` and `AUROTRONE_GATEWAY_RESTART_TRACE=1`.
+Output includes next `/healthz`, next `/readyz`, downtime, restart ready timing, CPU, RSS, startup trace metrics for the replacement process, and restart trace metrics for signal handling, active-work drain, close phases, next start, ready timing, and memory snapshots. The script sets `MAX_GATEWAY_STARTUP_TRACE=1` and `MAX_GATEWAY_RESTART_TRACE=1`.
 
 Use this benchmark when a change touches restart signaling, close handlers, startup-after-restart, sidecar shutdown, service handoff, or readiness after restart. Start with `skipChannels` to isolate Gateway mechanics from channel startup; use `default` or plugin-heavy cases only after the narrow case explains the restart path. Trace metrics are attribution hints, not verdicts — judge a restart change from multiple samples, the matching owner span, `/healthz`/`/readyz` behavior, and the user-visible restart contract.
 

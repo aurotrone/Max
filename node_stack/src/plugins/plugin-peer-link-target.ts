@@ -11,7 +11,7 @@ export type PluginPeerLinkLogger = {
   warn?: (message: string) => void;
 };
 
-type AurotronePeerLinkResult = "linked" | "skipped" | "unchanged";
+type MaxPeerLinkResult = "linked" | "skipped" | "unchanged";
 
 export async function readSafePackageManifest(
   packageDir: string,
@@ -69,21 +69,21 @@ async function ensureRealNodeModulesDir(params: {
   }
   if (!existing.isDirectory() || existing.isSymbolicLink()) {
     params.logger.warn?.(
-      `Skipping aurotrone peerDependency link because ${nodeModulesDir} is not a real directory.`,
+      `Skipping max peerDependency link because ${nodeModulesDir} is not a real directory.`,
     );
     return null;
   }
   return nodeModulesDir;
 }
 
-export async function linkAurotronePeerDependency(params: {
+export async function linkMaxPeerDependency(params: {
   hostRoot: string;
   installedDir: string;
   logger: PluginPeerLinkLogger;
   beforePersistentApply?: () => void;
   beforePersistentEffect?: () => void | Promise<void>;
   gitReleasePrefix?: string;
-}): Promise<AurotronePeerLinkResult> {
+}): Promise<MaxPeerLinkResult> {
   const modulesPath = path.join(params.installedDir, "node_modules");
   const nodeModulesDir = params.gitReleasePrefix
     ? modulesPath
@@ -95,7 +95,7 @@ export async function linkAurotronePeerDependency(params: {
     return "skipped";
   }
 
-  const linkPath = path.join(nodeModulesDir, "aurotrone");
+  const linkPath = path.join(nodeModulesDir, "max");
   const expectedTarget = (await safeRealpath(params.hostRoot)) ?? params.hostRoot;
   const currentTarget = await safeRealpath(linkPath);
   if (currentTarget === expectedTarget) {
@@ -104,7 +104,7 @@ export async function linkAurotronePeerDependency(params: {
 
   const warn = (error: unknown): "skipped" => {
     params.beforePersistentApply?.();
-    params.logger.warn?.(`Failed to symlink peerDependency "aurotrone": ${String(error)}`);
+    params.logger.warn?.(`Failed to symlink peerDependency "max": ${String(error)}`);
     return "skipped";
   };
   let existing: BigIntStats | null;
@@ -132,10 +132,10 @@ export async function linkAurotronePeerDependency(params: {
     if (
       existing &&
       !existing.isSymbolicLink() &&
-      (!existing.isDirectory() || (await readPackageName(linkPath)) !== "aurotrone")
+      (!existing.isDirectory() || (await readPackageName(linkPath)) !== "max")
     ) {
       params.logger.warn?.(
-        `Skipping aurotrone peerDependency link because ${linkPath} already exists and is not a symlink.`,
+        `Skipping max peerDependency link because ${linkPath} already exists and is not a symlink.`,
       );
       return "skipped";
     }
@@ -179,10 +179,10 @@ export async function linkAurotronePeerDependency(params: {
     );
     if (previousTarget) {
       params.logger.warn?.(
-        `Repaired Aurotrone host link at ${linkPath}: ${previousTarget} -> ${expectedTarget}`,
+        `Repaired Max host link at ${linkPath}: ${previousTarget} -> ${expectedTarget}`,
       );
     }
-    params.logger.info?.(`Linked peerDependency "aurotrone" -> ${params.hostRoot}`);
+    params.logger.info?.(`Linked peerDependency "max" -> ${params.hostRoot}`);
     return "linked";
   } catch (error) {
     return warn(error);
@@ -202,8 +202,8 @@ function isReleaseHostPath(root: string, releasePrefix: string): boolean {
   return (
     (releasesDir === "releases" &&
       Boolean(generation && !generation.startsWith(".")) &&
-      (relativePackage === "aurotrone" ||
-        relativePackage === path.join("lib", "node_modules", "aurotrone"))) ||
+      (relativePackage === "max" ||
+        relativePackage === path.join("lib", "node_modules", "max"))) ||
     resolveAppRuntimeGitReleasePrefix(root) === releasePrefix
   );
 }

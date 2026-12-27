@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -155,7 +155,7 @@ async function expectRejectedApply(planFingerprint: string, message: string, ove
 
 describe("memory migration gateway handlers", () => {
   beforeEach(async () => {
-    sourceRoot = tempDirs.make("aurotrone-memory-gateway-");
+    sourceRoot = tempDirs.make("max-memory-gateway-");
     await fs.writeFile(path.join(sourceRoot, "MEMORY.md"), "reviewed memory", "utf8");
     config = createConfig();
     mocks.providers = [provider()];

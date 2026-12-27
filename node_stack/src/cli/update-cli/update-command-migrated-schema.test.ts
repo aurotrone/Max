@@ -11,17 +11,17 @@ import { readUpdateDatabaseGenerations } from "../../infra/update-database-gener
 import { runUpdateSqliteMigration } from "../../infra/update-doctor-migration-context.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../../infra/update-doctor-result.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+  closeMaxAgentDatabasesForTest,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
@@ -30,14 +30,14 @@ import { updateResult } from "./update-command-maintenance-fixtures.test-support
 import { inspectActivatedUpdateState } from "./update-command-migrated.js";
 import { resolveUpdateResultNextAction } from "./update-recovery-guidance.js";
 
-vi.mock("../../state/aurotrone-schema-versions.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/aurotrone-schema-versions.js")>();
-  return { ...actual, AUROTRONE_STATE_SCHEMA_VERSION: actual.AUROTRONE_STATE_SCHEMA_VERSION - 1 };
+vi.mock("../../state/max-schema-versions.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/max-schema-versions.js")>();
+  return { ...actual, MAX_STATE_SCHEMA_VERSION: actual.MAX_STATE_SCHEMA_VERSION - 1 };
 });
 
 const currentSchemas = {
-  state: AUROTRONE_STATE_SCHEMA_VERSION,
-  agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+  state: MAX_STATE_SCHEMA_VERSION,
+  agent: MAX_AGENT_SCHEMA_VERSION,
 };
 const runtimeFixture = createFixtureLifetime();
 let candidateRoot: string;
@@ -50,17 +50,17 @@ beforeAll(async () => {
 afterAll(() => runtimeFixture.cleanup());
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
 async function fixture(prefix: string) {
   const stateDir = await fs.realpath(dirs.make(prefix));
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   return {
     stateDir,
     env,
-    shared: openAurotroneStateDatabase({ env }),
+    shared: openMaxStateDatabase({ env }),
     result: updateResult({ root: candidateRoot, durationMs: 0 }),
   };
 }
@@ -102,7 +102,7 @@ it.each([
   "classifies activation after first-use database creation (agent=$agentId, changed=$changed)",
   async ({ agentId, changed, blocked }) => {
     const { stateDir, env, shared, result } = await fixture("update-first-serving-turn-");
-    const contentVersion = AUROTRONE_STATE_SCHEMA_VERSION + 1;
+    const contentVersion = MAX_STATE_SCHEMA_VERSION + 1;
     const contentChange = changed.startsWith("content-");
     const markContentApplied = () =>
       shared.db
@@ -126,17 +126,17 @@ it.each([
       using db = new DatabaseSync(pathname);
       db.exec("PRAGMA user_version = 1; CREATE TABLE synthetic_credentials(value TEXT)");
     }
-    const agentPath = path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+    const agentPath = path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite");
 
-    runAurotroneAgentWriteTransaction(() => {}, { agentId, env });
-    closeAurotroneAgentDatabasesForTest();
+    runMaxAgentWriteTransaction(() => {}, { agentId, env });
+    closeMaxAgentDatabasesForTest();
     let retainedPath: string | undefined;
     let retainedBytes: Buffer | undefined;
     if (changed === "retained" || changed === "pending") {
       const agentDir = path.join(stateDir, "agents", "retired", "agent");
-      retainedPath = path.join(agentDir, "aurotrone-agent.sqlite");
+      retainedPath = path.join(agentDir, "max-agent.sqlite");
       await fs.mkdir(agentDir, { recursive: true });
-      setSchema(retainedPath, AUROTRONE_AGENT_SCHEMA_VERSION - 1);
+      setSchema(retainedPath, MAX_AGENT_SCHEMA_VERSION - 1);
       retainedBytes = await fs.readFile(retainedPath);
       beginAgentDeletionJournal(
         {
@@ -150,18 +150,18 @@ it.each([
         { env },
       );
       if (changed === "retained") {
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           (database) =>
             completeAgentDeletionJournalInDatabase(database, "retired", "delete-retired"),
           { env },
         );
       }
-      shared.db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      shared.db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
     }
     if (changed === "shared" || changed === "agent" || changed === "content-published") {
       setSchema(
         changed === "agent" ? agentPath : shared.path,
-        (changed === "agent" ? AUROTRONE_AGENT_SCHEMA_VERSION : AUROTRONE_STATE_SCHEMA_VERSION) + 1,
+        (changed === "agent" ? MAX_AGENT_SCHEMA_VERSION : MAX_STATE_SCHEMA_VERSION) + 1,
       );
     }
     await expect(
@@ -170,9 +170,9 @@ it.each([
         schemaVersions,
         candidateSchemaVersions: {
           state:
-            AUROTRONE_STATE_SCHEMA_VERSION +
+            MAX_STATE_SCHEMA_VERSION +
             Number(contentChange || ["shared", "retained", "pending"].includes(changed)),
-          agent: AUROTRONE_AGENT_SCHEMA_VERSION + Number(changed === "incomplete"),
+          agent: MAX_AGENT_SCHEMA_VERSION + Number(changed === "incomplete"),
         },
         env,
       }),
@@ -180,7 +180,7 @@ it.each([
     if (["agent", "incomplete", "pending"].includes(changed)) {
       expect(result).toMatchObject({
         status: "error",
-        reason: "aurotrone doctor",
+        reason: "max doctor",
         steps: [
           expect.objectContaining({
             exitCode: 1,
@@ -198,10 +198,10 @@ it.each([
 );
 
 it.each([
-  ...[undefined, "voice-call", "@aurotrone/voice-call"].flatMap((pluginId) =>
+  ...[undefined, "voice-call", "@max/voice-call"].flatMap((pluginId) =>
     [false, true].map((enabled) => ({ pluginId, enabled, envKey: undefined })),
   ),
-  ...["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"].map((envKey) => ({
+  ...["MAX_AGENT_DIR", "PI_CODING_AGENT_DIR"].map((envKey) => ({
     pluginId: undefined,
     enabled: false,
     envKey,
@@ -212,29 +212,29 @@ it.each([
     const stateDir = await fs.realpath(dirs.make("update-store-kind-"));
     const store = path.join(stateDir, pluginId ? "configured-store" : "voice-calls");
     const file = envKey
-      ? path.join(store, "aurotrone-agent.sqlite")
-      : path.join(store, "state", "aurotrone.sqlite");
-    const env = { AUROTRONE_STATE_DIR: stateDir, ...(envKey ? { [envKey]: store } : {}) };
+      ? path.join(store, "max-agent.sqlite")
+      : path.join(store, "state", "max.sqlite");
+    const env = { MAX_STATE_DIR: stateDir, ...(envKey ? { [envKey]: store } : {}) };
     const config = {
       plugins: {
         enabled,
         entries: { [pluginId ?? "voice-call"]: { enabled, config: pluginId ? { store } : {} } },
       },
     };
-    openAurotroneStateDatabase({ env });
+    openMaxStateDatabase({ env });
     if (envKey) {
       await fs.mkdir(store);
       execNodeEvalSync(`
         const { DatabaseSync } = await import('node:sqlite');
         const writer = new DatabaseSync(${JSON.stringify(file)});
-        writer.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; PRAGMA user_version=${AUROTRONE_STATE_SCHEMA_VERSION}; CREATE TABLE retained(value);');
+        writer.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; PRAGMA user_version=${MAX_STATE_SCHEMA_VERSION}; CREATE TABLE retained(value);');
         const reader = new DatabaseSync(${JSON.stringify(file)}, { readOnly: true });
         reader.exec('BEGIN; SELECT * FROM retained;');
         writer.close();
         reader.exec('COMMIT'); reader.close();
       `);
     } else {
-      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: store } });
+      openMaxStateDatabase({ env: { MAX_STATE_DIR: store } });
     }
     await closeStateDatabaseForTest();
     const artifacts = envKey ? [file, `${file}-wal`, `${file}-shm`] : [file];
@@ -243,7 +243,7 @@ it.each([
       expect(before[1]?.length).toBeGreaterThan(32);
     }
     const generations = readUpdateDatabaseGenerations([file]);
-    const schemaVersions = [{ path: file, userVersion: AUROTRONE_STATE_SCHEMA_VERSION }];
+    const schemaVersions = [{ path: file, userVersion: MAX_STATE_SCHEMA_VERSION }];
     const result = updateResult({ root: candidateRoot, durationMs: 0 });
     await expect(inspect({ result, schemaVersions, config, env })).resolves.toBeUndefined();
     expect(result).toMatchObject({
@@ -260,7 +260,7 @@ it.each([
           throw new Error(message);
         },
       })!;
-      const scope = createAurotroneDatabaseMaintenanceScope({
+      const scope = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {},
       });
@@ -291,7 +291,7 @@ it("refuses state inspection when activation leaves no known runtime root", asyn
     inspect({
       result,
       schemaVersions: [],
-      env: { AUROTRONE_STATE_DIR: dirs.make("unknown-update-runtime-") },
+      env: { MAX_STATE_DIR: dirs.make("unknown-update-runtime-") },
     }),
   ).resolves.toBe("rollback-state-unverified");
   expect(result).toMatchObject({
@@ -302,9 +302,9 @@ it("refuses state inspection when activation leaves no known runtime root", asyn
 
 async function servingAgentStore(prefix: string) {
   const state = await fixture(prefix);
-  runAurotroneAgentWriteTransaction(() => {}, { agentId: "main", env: state.env });
-  closeAurotroneAgentDatabasesForTest();
-  const agentPath = path.join(state.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  runMaxAgentWriteTransaction(() => {}, { agentId: "main", env: state.env });
+  closeMaxAgentDatabasesForTest();
+  const agentPath = path.join(state.stateDir, "agents", "main", "agent", "max-agent.sqlite");
   const schemaVersions = await readUpdateStateSchemaVersions({
     stateDir: state.stateDir,
     config: {},
@@ -319,7 +319,7 @@ async function makeUnreadable(file: string) {
   await fs.writeFile(file, "not an sqlite database, the read cannot classify it");
 }
 
-const nextSchemas = { ...currentSchemas, agent: AUROTRONE_AGENT_SCHEMA_VERSION + 1 };
+const nextSchemas = { ...currentSchemas, agent: MAX_AGENT_SCHEMA_VERSION + 1 };
 
 it.each([
   { path: "Git release", gitRelease: true, opened: false, status: "ok", atRisk: false },
@@ -384,7 +384,7 @@ it.each([
   async ({ changed, blocked }) => {
     const { env, agentPath, schemaVersions } = await servingAgentStore("update-release-schema-");
     if (changed) {
-      setSchema(agentPath, AUROTRONE_AGENT_SCHEMA_VERSION + 1);
+      setSchema(agentPath, MAX_AGENT_SCHEMA_VERSION + 1);
     }
     const result = updateResult({ root: candidateRoot, durationMs: 0 });
     await expect(

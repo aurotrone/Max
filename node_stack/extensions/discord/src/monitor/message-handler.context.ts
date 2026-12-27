@@ -5,27 +5,27 @@ import {
   resolveEnvelopeFormatOptions,
   toHistoryMediaEntries,
   toInboundMediaFactsWithMetadata,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/conversation-runtime";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveChannelContextVisibilityMode } from "max/plugin-sdk/context-visibility-runtime";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/conversation-runtime";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import { formatAudioTranscriptForAgent } from "max/plugin-sdk/media-understanding-runtime";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
 import {
   buildHistoryContextFromEntries,
   buildInboundHistoryFromEntries,
   createChannelHistoryWindow,
   normalizeHistoryMediaEntries,
-} from "aurotrone/plugin-sdk/reply-history";
-import { resolveBatchedReplyThreadingPolicy } from "aurotrone/plugin-sdk/reply-reference";
-import { buildAgentSessionKey, resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { evaluateSupplementalContextVisibility } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/reply-history";
+import { resolveBatchedReplyThreadingPolicy } from "max/plugin-sdk/reply-reference";
+import { buildAgentSessionKey, resolveThreadSessionKeys } from "max/plugin-sdk/routing";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
+import { evaluateSupplementalContextVisibility } from "max/plugin-sdk/security-runtime";
 import {
   getSessionEntryAsync,
   readSessionUpdatedAtAsync,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import { resolveDiscordConversationIdentity } from "../conversation-identity.js";
 import { ChannelType } from "../internal/discord.js";
 import { normalizeDiscordAllowList, normalizeDiscordSlug } from "./allow-list.js";

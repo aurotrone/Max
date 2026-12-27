@@ -1,8 +1,8 @@
 import type {
   SuggestedWorkerProfile,
   WorkerProfileSuggestionDiscovery,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { findCrabboxBinary } from "./crabbox-binary.js";
 import { createCrabboxMachineCatalogResolver } from "./crabbox-worker-machine-options.js";
 import { loadCrabboxConfigShow } from "./crabbox-worker-preflight.js";

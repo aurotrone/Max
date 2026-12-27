@@ -20,7 +20,7 @@ import {
 } from "../agents/harness/runtime-plugin-load-plan.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
 import { SessionManager } from "../agents/sessions/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { clearAgentRunContext } from "../infra/agent-run-registry.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -90,12 +90,12 @@ export async function runSetupInferenceTurn(params: {
   const timeoutMs =
     params.timeoutMs ??
     (route.runner === "embedded" &&
-    (!route.agentHarnessRuntimeOverride || route.agentHarnessRuntimeOverride === "aurotrone") &&
+    (!route.agentHarnessRuntimeOverride || route.agentHarnessRuntimeOverride === "max") &&
     !isLocalSystemAgentRoute(route)
       ? SETUP_INFERENCE_REMOTE_TEST_TIMEOUT_MS
       : SETUP_INFERENCE_TEST_TIMEOUT_MS);
   const started = Date.now();
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-setup-inference-"));
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-setup-inference-"));
   const failed = (status: SetupInferenceFailureStatus, error: string): SetupTurnFailure => {
     setupInferenceLog.warn("Inference setup check failed.", {
       event: "setup_inference_probe_failed",
@@ -145,8 +145,8 @@ export async function runSetupInferenceTurn(params: {
     model: route.model,
     timeoutMs,
     runId,
-    messageChannel: "aurotrone",
-    messageProvider: "aurotrone",
+    messageChannel: "max",
+    messageProvider: "max",
     disableTools: true,
     ...(route.authProfileId ? { authProfileId: route.authProfileId } : {}),
     onSuccessfulAuthBinding: (binding: AgentExecutionAuthBinding) => {
@@ -187,7 +187,7 @@ export async function runSetupInferenceTurn(params: {
         retryConnectionErrors: false,
         retryTransientErrors: false,
         preparedModelRuntimeMode: "isolated-read-only",
-        refreshModelCatalog: !harness || harness === "aurotrone",
+        refreshModelCatalog: !harness || harness === "max",
         ...(harness === "codex" ? { cleanupBundleMcpOnRunEnd: true } : {}),
         ...(harness ? { agentHarnessRuntimeOverride: harness } : {}),
         lane: `session:probe-setup-inference:${route.provider}`,
@@ -225,7 +225,7 @@ export async function runSetupInferenceTurn(params: {
     if (params.requireExecutionOwner && !successfulAuth) {
       return failed(
         "unknown",
-        "Inference succeeded, but its runtime did not report an owner that Aurotrone can safely reuse.",
+        "Inference succeeded, but its runtime did not report an owner that Max can safely reuse.",
       );
     }
     return {
@@ -255,14 +255,14 @@ export async function runSetupInferenceTurn(params: {
 }
 
 export type SetupInferencePluginGeneration = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry: PluginRegistry;
 };
 
 export async function loadSetupInferencePluginGeneration(params: {
   cache: PluginCache;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir: string;
   selection: AgentHarnessPluginSelection;
   pendingPluginInstalls?: Record<string, PluginInstallRecord>;
@@ -334,7 +334,7 @@ async function revalidateSetupInferenceOwner(params: {
     params.ownerPluginIds?.length ||
     (params.route.runner === "embedded" &&
       successfulHarnessId &&
-      successfulHarnessId !== "aurotrone")
+      successfulHarnessId !== "max")
   ) {
     const workspaceDir = resolveAgentWorkspaceDir(
       params.route.runConfig,
@@ -427,13 +427,13 @@ export async function verifySetupInference(
     return {
       ok: false,
       status: "unavailable",
-      error: "No Aurotrone config exists. Run `aurotrone onboard` first.",
+      error: "No Max config exists. Run `max onboard` first.",
     };
   }
   if (!snapshot.valid) {
     return { ok: false, status: "format", error: invalidSetupConfigError(snapshot) };
   }
-  const cfg: AurotroneConfig = snapshot.runtimeConfig ?? snapshot.config;
+  const cfg: MaxConfig = snapshot.runtimeConfig ?? snapshot.config;
   const routeOptions = { modelTarget: params.modelTarget };
   const baselineRoute = await projectInferenceRoute(cfg, params.agentId, routeOptions);
   let verifiedBinding: SystemAgentVerifiedInferenceBinding | undefined;
@@ -485,7 +485,7 @@ export async function verifySetupInference(
       ok: false,
       status: "unknown",
       error:
-        "The successful inference run did not report an exact execution binding. Retry setup before starting Aurotrone.",
+        "The successful inference run did not report an exact execution binding. Retry setup before starting Max.",
     };
   }
   return { ...verification, binding: verifiedBinding };
@@ -538,7 +538,7 @@ export async function resolvePersistentApplyInference(params: {
 
 export async function verifySetupInferenceConfig(
   params: SetupInferenceRequestParams & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     configSnapshot?: SystemAgentConfigSnapshot;
     readCurrentConfigSnapshot?: () => Promise<SystemAgentConfigSnapshot>;
     agentDir?: string;
@@ -564,7 +564,7 @@ export async function verifySetupInferenceConfig(
       error:
         params.modelTarget === "primary"
           ? "No primary model is configured for this agent. Choose one in Model Setup, then retry."
-          : "No agent model is configured. Run `aurotrone onboard` first.",
+          : "No agent model is configured. Run `max onboard` first.",
     };
   }
   const route = params.agentDir
@@ -607,7 +607,7 @@ export async function verifySetupInferenceConfig(
             metadataSnapshot: generation.metadataSnapshot,
           }).length === 0
         ) {
-          probeRoute = { ...route, agentHarnessRuntimeOverride: "aurotrone" };
+          probeRoute = { ...route, agentHarnessRuntimeOverride: "max" };
         }
       }
       stagedOwnerPluginArtifacts = withGeneration(() =>

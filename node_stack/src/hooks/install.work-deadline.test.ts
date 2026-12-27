@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommandOptions } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { installHooksFromNpmSpec } from "./install.js";
 
 const runCommand = vi.hoisted(() => vi.fn());
@@ -17,19 +17,19 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 }));
 
 describe("hook update work deadlines", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "hook-work-deadline" });
+    state = await createMaxTestState({ label: "hook-work-deadline" });
     vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
     await state.writeJson("package/package.json", {
       name: "deadline-hooks",
       version: "1.0.0",
-      aurotrone: { hooks: ["./hooks/deadline"] },
+      max: { hooks: ["./hooks/deadline"] },
       dependencies: { "deadline-fixture": "1.0.0" },
     });
     await state.writeText(
       "package/hooks/deadline/HOOK.md",
-      '---\nname: deadline\ndescription: Deadline fixture\nmetadata: {"aurotrone":{"events":["command:new"]}}\n---\n# Deadline fixture\n',
+      '---\nname: deadline\ndescription: Deadline fixture\nmetadata: {"max":{"events":["command:new"]}}\n---\n# Deadline fixture\n',
     );
     await state.writeText("package/hooks/deadline/handler.ts", "export default async () => {};\n");
     const archivePath = path.join(state.root, "fixture.tgz");

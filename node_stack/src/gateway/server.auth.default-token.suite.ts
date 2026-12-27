@@ -93,8 +93,8 @@ export function registerDefaultAuthTokenSuite(): void {
 
     test("closes silent handshakes after timeout", async () => {
       vi.useRealTimers();
-      const prevHandshakeTimeout = process.env.AUROTRONE_TEST_HANDSHAKE_TIMEOUT_MS;
-      process.env.AUROTRONE_TEST_HANDSHAKE_TIMEOUT_MS = "20";
+      const prevHandshakeTimeout = process.env.MAX_TEST_HANDSHAKE_TIMEOUT_MS;
+      process.env.MAX_TEST_HANDSHAKE_TIMEOUT_MS = "20";
       try {
         await withGatewayServer(async ({ port: isolatedPort }) => {
           const ws = await openWs(isolatedPort);
@@ -104,9 +104,9 @@ export function registerDefaultAuthTokenSuite(): void {
         });
       } finally {
         if (prevHandshakeTimeout === undefined) {
-          delete process.env.AUROTRONE_TEST_HANDSHAKE_TIMEOUT_MS;
+          delete process.env.MAX_TEST_HANDSHAKE_TIMEOUT_MS;
         } else {
-          process.env.AUROTRONE_TEST_HANDSHAKE_TIMEOUT_MS = prevHandshakeTimeout;
+          process.env.MAX_TEST_HANDSHAKE_TIMEOUT_MS = prevHandshakeTimeout;
         }
       }
     });
@@ -137,14 +137,14 @@ export function registerDefaultAuthTokenSuite(): void {
       for (const testCase of [
         {
           env: {
-            AUROTRONE_VERSION: " ",
+            MAX_VERSION: " ",
             npm_package_version: "1.0.0-package",
           },
           expectedVersion: VERSION,
         },
         {
           env: {
-            AUROTRONE_VERSION: "9.9.9-cli",
+            MAX_VERSION: "9.9.9-cli",
             npm_package_version: "1.0.0-package",
           },
           expectedVersion: "9.9.9-cli",
@@ -218,7 +218,7 @@ export function registerDefaultAuthTokenSuite(): void {
       const path = await import("node:path");
       const token = resolveGatewayTokenOrEnv();
       const deviceIdentityPath = path.join(
-        process.env.AUROTRONE_STATE_DIR!,
+        process.env.MAX_STATE_DIR!,
         `shared-auth-scope-reuse-${randomUUID()}`,
         "client",
         "credentials.sqlite",
@@ -296,7 +296,7 @@ export function registerDefaultAuthTokenSuite(): void {
         clientId: GATEWAY_CLIENT_NAMES.TEST,
         clientMode: GATEWAY_CLIENT_MODES.TEST,
         identityPath: path.join(
-          process.env.AUROTRONE_STATE_DIR!,
+          process.env.MAX_STATE_DIR!,
           "test-device-identities",
           randomUUID(),
           "client",

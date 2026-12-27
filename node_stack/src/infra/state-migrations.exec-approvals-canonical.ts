@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
-} from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+  withExistingMaxStateDatabaseArtifactPreservingReadOnly,
+  withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync,
+} from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabaseForDoctor,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { sanitizeAurotroneStateLeaseRows } from "../state/aurotrone-state-snapshot-sanitizer.js";
+  openMaxStateDatabaseForDoctor,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { sanitizeMaxStateLeaseRows } from "../state/max-state-snapshot-sanitizer.js";
 import { openClientCredentialCustodyAsync } from "./client-credential-store.js";
 import { parseLegacyExecApprovals, parsePersistedExecApprovals } from "./exec-approvals-config.js";
 import { writeExecApprovalsConfigRow } from "./exec-approvals-sqlite.js";
@@ -38,7 +38,7 @@ function readCanonicalRow(db: EngineConnection) {
 }
 
 export function hasLegacySqliteExecApprovals(env: NodeJS.ProcessEnv): boolean {
-  const row = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
+  const row = withExistingMaxStateDatabaseArtifactPreservingReadOnly(
     ({ db }) => readCanonicalRow(db),
     { env },
   );
@@ -52,9 +52,9 @@ export function hasLegacySqliteExecApprovals(env: NodeJS.ProcessEnv): boolean {
 export async function repairLegacySqliteExecApprovals(
   env: NodeJS.ProcessEnv,
 ): Promise<MigrationMessages> {
-  const sourcePath = resolveAurotroneStateSqlitePath(env);
+  const sourcePath = resolveMaxStateSqlitePath(env);
   const identity = readDatabasePathIdentitySync(sourcePath);
-  const row = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const row = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => readCanonicalRow(db),
     { env },
   );
@@ -65,7 +65,7 @@ export async function repairLegacySqliteExecApprovals(
   if (!parsed.ok) {
     return { changes: [], warnings: [] };
   }
-  const authority = getAurotroneDatabaseMaintenanceScope();
+  const authority = getMaxDatabaseMaintenanceScope();
   if (!authority?.ownsSchemaMaintenance) {
     throw new Error("Exec approval policy repair requires Doctor maintenance ownership.");
   }
@@ -80,7 +80,7 @@ export async function repairLegacySqliteExecApprovals(
     sourcePath,
     targetPath: `${sourcePath}.pre-exec-approvals-migration-${randomUUID()}.bak`,
     preserveRowIds: true,
-    transform: sanitizeAurotroneStateLeaseRows,
+    transform: sanitizeMaxStateLeaseRows,
     validate: (snapshot) => {
       if (!isDeepStrictEqual(readRow(snapshot), row)) {
         throw new Error("Exec approval backup does not match the planned policy; source retained.");
@@ -89,13 +89,13 @@ export async function repairLegacySqliteExecApprovals(
     beforePublish: assertCurrent,
   });
   assertCurrent();
-  const source = await openAurotroneStateDatabaseForDoctor({ env });
+  const source = await openMaxStateDatabaseForDoctor({ env });
   using credentials =
     parsed.value.socket?.path || parsed.value.socket?.token
       ? await openClientCredentialCustodyAsync(env, { createIfMissing: true })
       : undefined;
   const write = () =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         assertCurrent();
         const current = readRow(db);

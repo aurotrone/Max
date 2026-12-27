@@ -1,4 +1,4 @@
-import { finiteSecondsToTimerSafeMilliseconds } from "@aurotrone/normalization-core/number-coercion";
+import { finiteSecondsToTimerSafeMilliseconds } from "@max/normalization-core/number-coercion";
 import type { CronJob } from "../types.js";
 
 const DEFAULT_JOB_TIMEOUT_MS = 10 * 60_000;

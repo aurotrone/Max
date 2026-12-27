@@ -1,18 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   observeHostDataSql,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReviewRequest } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";
@@ -141,13 +141,13 @@ describe("Reef SQLite state", () => {
       "durable-migration",
       "legacy-files",
       { pending: true },
-      "Reef durable state migration is incomplete; repair the legacy state files and rerun aurotrone doctor --fix",
+      "Reef durable state migration is incomplete; repair the legacy state files and rerun max doctor --fix",
     ],
     [
       "identity-migration",
       "keys-json",
       { pending: true },
-      "Reef identity migration is incomplete; repair the legacy identity files and rerun aurotrone doctor --fix",
+      "Reef identity migration is incomplete; repair the legacy identity files and rerun max doctor --fix",
     ],
     [
       "registration",
@@ -167,7 +167,7 @@ describe("Reef SQLite state", () => {
   );
 
   it("does not create a database for missing identity reads or store admission", async () => {
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
 
     await expect(loadKeys(runtime)).rejects.toMatchObject({ code: "ENOENT" });
     expect(fs.existsSync(databasePath)).toBe(false);
@@ -191,7 +191,7 @@ describe("Reef SQLite state", () => {
     await clearReefSetupSession(runtime);
     expect(await loadReefSetupSession(runtime)).toBeUndefined();
     assertNoHostSql(sql);
-    expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(true);
+    expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(true);
     expect(fs.existsSync(path.join(stateDir, "data", "reef"))).toBe(false);
   });
 
@@ -262,7 +262,7 @@ describe("Reef SQLite state", () => {
       maxEntries: 3_000,
       overflowPolicy: "reject-new",
       defaultTtlMs: REEF_REPLAY_TTL_MS,
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
     });
     const key = reefReplayStoreKey("alice", receiptId);
     raw.register(key, {
@@ -337,7 +337,7 @@ describe("Reef SQLite state", () => {
     const pendingReview = { ...review, id: "pending", approvalDigest: "d".repeat(64) };
     await reviews.request(pendingReview);
     const { reviews: restored } = await openStores(reopen(), keys);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const sql = observeHostDataSql().calls;
     await expect(
@@ -496,7 +496,7 @@ describe("Reef SQLite state", () => {
   });
 
   it("preserves review source while an earlier acknowledgement waits", async () => {
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const env = { MAX_STATE_DIR: stateDir };
     runtime = createRuntime(env);
     const reviews = new ReviewApprovalStore(runtime);
     const review = reviewRequest();
@@ -525,7 +525,7 @@ describe("Reef SQLite state", () => {
     const decision = reviews.decide(original.approvalDigest, true);
     const lookup = reviews.observeDecision(original.approvalDigest);
     const pending = reviews.list();
-    env.AUROTRONE_STATE_DIR = redirectedDir;
+    env.MAX_STATE_DIR = redirectedDir;
     finish.resolve();
 
     try {

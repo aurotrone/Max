@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AssistantMessage, Model, ModelRequestHeaders, StreamFn } from "@aurotrone/llm-core";
+import type { AssistantMessage, Model, ModelRequestHeaders, StreamFn } from "@max/llm-core";
 import type OpenAI from "openai";
 import { getEnvApiKey } from "../env-api-keys.js";
 import { getAiTransportHost } from "../host.js";
@@ -218,7 +218,7 @@ function createResponsesTransportExecutor(config: {
         const asyncToolExecutionEligible =
           nativeAstra &&
           options?.asyncToolExecution === true &&
-          !responsesOptions?.aurotroneCodeModeToolSurface;
+          !responsesOptions?.maxCodeModeToolSurface;
         const prepareRequest = async (request: ReturnType<typeof config.buildRequest>) => {
           let params = request;
           const validatePayload =
@@ -274,11 +274,11 @@ function createResponsesTransportExecutor(config: {
               params.include = [...(params.include ?? []), "reasoning.encrypted_content"];
             }
           }
-          if (responsesOptions?.aurotroneCodeModeToolSurface === true) {
+          if (responsesOptions?.maxCodeModeToolSurface === true) {
             const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(context);
             const allowedHostedToolTypes = persistent
-              ? new Set(responsesOptions.aurotroneCodeModeAllowedHostedToolTypes).add("clock")
-              : responsesOptions.aurotroneCodeModeAllowedHostedToolTypes;
+              ? new Set(responsesOptions.maxCodeModeAllowedHostedToolTypes).add("clock")
+              : responsesOptions.maxCodeModeAllowedHostedToolTypes;
             enforceCodeModeResponsesToolSurface(
               params,
               visibleToolNames,

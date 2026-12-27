@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { bundledPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { bundledPluginRootAt } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { SpawnResult } from "../process/exec.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
@@ -184,8 +184,8 @@ function createSuccessfulNpmUpdateResult(params?: {
   const version = params?.version ?? "0.2.6";
   return {
     ok: true,
-    pluginId: params?.pluginId ?? "opik-aurotrone",
-    targetDir: params?.targetDir ?? "/tmp/opik-aurotrone",
+    pluginId: params?.pluginId ?? "opik-max",
+    targetDir: params?.targetDir ?? "/tmp/opik-max",
     version,
     extensions: ["index.ts"],
     ...(params?.packageName
@@ -213,7 +213,7 @@ function createSuccessfulAuroHubUpdateResult(params?: {
   return {
     ok: true,
     pluginId: params?.pluginId ?? "legacy-chat",
-    targetDir: params?.targetDir ?? "/tmp/aurotrone-plugins/legacy-chat",
+    targetDir: params?.targetDir ?? "/tmp/max-plugins/legacy-chat",
     version: params?.version ?? "2026.5.1-beta.2",
     extensions: ["index.ts"],
     packageName: params?.aurohubPackage ?? "legacy-chat",
@@ -241,19 +241,19 @@ function createSuccessfulAuroHubUpdateResult(params?: {
 
 function pluginConfig(
   installs: Record<string, PluginInstallRecord>,
-  plugins: Omit<NonNullable<AurotroneConfig["plugins"]>, "installs"> = {},
-): AurotroneConfig {
+  plugins: Omit<NonNullable<MaxConfig["plugins"]>, "installs"> = {},
+): MaxConfig {
   return { plugins: { ...plugins, installs } };
 }
 
-async function reloadPersistedPluginConfig(config: AurotroneConfig): Promise<AurotroneConfig> {
-  const stateDir = makeTrackedTempDir("aurotrone-plugin-update-records", tempDirs);
+async function reloadPersistedPluginConfig(config: MaxConfig): Promise<MaxConfig> {
+  const stateDir = makeTrackedTempDir("max-plugin-update-records", tempDirs);
   await seedInstalledPluginIndex(config.plugins?.installs ?? {}, {
     stateDir,
     config,
     candidates: [],
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearLoadInstalledPluginIndexInstallRecordsCache();
   const installs = await loadInstalledPluginIndexInstallRecords({ stateDir });
   return pluginConfig(installs, config.plugins);
@@ -264,7 +264,7 @@ function createNpmInstallConfig(
   spec: string,
   installPath: string,
   record: Omit<PluginInstallRecord, "source" | "spec" | "installPath"> = {},
-): AurotroneConfig {
+): MaxConfig {
   return pluginConfig({ [pluginId]: { source: "npm", spec, installPath, ...record } });
 }
 
@@ -291,7 +291,7 @@ function createAuroHubInstallConfig(
     aurohubChannel?: "community" | "official" | "private";
     spec?: string;
   } = {},
-): AurotroneConfig {
+): MaxConfig {
   const pluginId = params.pluginId ?? "demo";
   const aurohubPackage = params.aurohubPackage ?? pluginId;
   return pluginConfig({
@@ -307,7 +307,7 @@ function createAuroHubInstallConfig(
   });
 }
 
-function createEnabledDemoAuroHubInstallConfig(): AurotroneConfig {
+function createEnabledDemoAuroHubInstallConfig(): MaxConfig {
   const installPath = createInstalledPackageDir("demo", "1.2.3");
   const config = createAuroHubInstallConfig({ installPath });
   config.plugins = {
@@ -324,7 +324,7 @@ function writeJson(filePath: string, value: Record<string, unknown>, space?: num
 }
 
 const createInstalledPackageDir = createInstalledPackageDirFactory(() =>
-  makeTrackedTempDir("aurotrone-plugin-update-test", tempDirs),
+  makeTrackedTempDir("max-plugin-update-test", tempDirs),
 );
 
 const createCapabilityConsentPackage =
@@ -334,11 +334,11 @@ function createPeerUpdateFixture(
   sibling: { pluginId: string; packageName: string },
   target: { pluginId: string; packageName: string },
 ) {
-  const stateDir = makeTrackedTempDir("aurotrone-plugin-update-owner", tempDirs);
+  const stateDir = makeTrackedTempDir("max-plugin-update-owner", tempDirs);
   const extensions = path.join(stateDir, "extensions");
   const createPeer = (pluginId: string, packageName: string) =>
     createInstalledPackageDir(packageName, "2026.5.4", {
-      peerDependencies: { aurotrone: ">=2026.5.4" },
+      peerDependencies: { max: ">=2026.5.4" },
       installPath: path.join(extensions, pluginId),
     });
   const installs: Record<string, PluginInstallRecord> = {};
@@ -352,7 +352,7 @@ function createPeerUpdateFixture(
     });
   }
   const peerLinkPath = (pluginId: string) =>
-    path.join(extensions, pluginId, "node_modules", "aurotrone");
+    path.join(extensions, pluginId, "node_modules", "max");
   const linkPeer = (pluginId: string) => {
     fs.mkdirSync(path.dirname(peerLinkPath(pluginId)), { recursive: true });
     fs.symlinkSync(fs.realpathSync(process.cwd()), peerLinkPath(pluginId), "junction");
@@ -380,7 +380,7 @@ function createPeerUpdateFixture(
     extraInstalls: Record<string, PluginInstallRecord>,
     logger?: UpdateInstalledPluginParams["logger"],
   ) =>
-    withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () =>
+    withEnvAsync({ MAX_STATE_DIR: stateDir }, async () =>
       updatePlugin(pluginConfig({ ...extraInstalls, ...installs }), target.pluginId, { logger }),
     );
   return { extensions, createPeer, peerLinkPath, update };
@@ -391,7 +391,7 @@ function mockNpmViewMetadata(params: {
   version: string;
   integrity?: string;
   shasum?: string;
-  aurotrone?: Record<string, unknown>;
+  max?: Record<string, unknown>;
 }) {
   runCommandWithTimeoutMock.mockResolvedValueOnce({
     code: 0,
@@ -400,7 +400,7 @@ function mockNpmViewMetadata(params: {
       version: params.version,
       "dist.integrity": params.integrity,
       "dist.shasum": params.shasum,
-      aurotrone: params.aurotrone,
+      max: params.max,
     }),
     stderr: "",
   });
@@ -413,7 +413,7 @@ function createNpmUpdateFixture(params: {
   registryVersion?: string;
   registryIntegrity?: string;
   registryShasum?: string;
-  registryAurotrone?: Record<string, unknown>;
+  registryMax?: Record<string, unknown>;
   spec?: string;
   integrity?: string;
   shasum?: string;
@@ -427,7 +427,7 @@ function createNpmUpdateFixture(params: {
       version: params.registryVersion,
       ...(params.registryIntegrity ? { integrity: params.registryIntegrity } : {}),
       ...(params.registryShasum ? { shasum: params.registryShasum } : {}),
-      ...(params.registryAurotrone ? { aurotrone: params.registryAurotrone } : {}),
+      ...(params.registryMax ? { max: params.registryMax } : {}),
     });
   }
   if (params.installerVersion) {
@@ -510,7 +510,7 @@ const QQBOT_EXPECTED_INTEGRITY =
   "sha512-yngu/2cPeZjJfIfHWCXWB2/6KlDHrb9vpOUjKLdQxePLSp6wCn3CFOALcBIVq/9o6jlYz9WTU9idW6nfX1xpFA==";
 
 function createBundledSource(pluginId = "feishu", localPath = appBundledPluginRoot(pluginId)) {
-  return { pluginId, localPath, npmSpec: `@aurotrone/${pluginId}` };
+  return { pluginId, localPath, npmSpec: `@max/${pluginId}` };
 }
 
 type ExternalizedPluginBridge = NonNullable<
@@ -523,7 +523,7 @@ function createExternalizedPluginConfig(params?: {
   entryEnabled?: boolean;
   loadPaths?: string[];
   install?: PluginInstallRecord;
-}): AurotroneConfig {
+}): MaxConfig {
   const pluginId = params?.pluginId ?? "legacy-chat";
   const bundledRoot = appBundledPluginRoot(pluginId);
   return {
@@ -543,7 +543,7 @@ function createExternalizedPluginConfig(params?: {
 }
 
 function syncExternalizedPlugin(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   bridge?: Partial<ExternalizedPluginBridge>;
   channel?: "stable" | "beta" | "extended-stable";
   coreVersion?: string;
@@ -554,7 +554,7 @@ function syncExternalizedPlugin(params: {
     externalizedBundledPluginBridges: [
       {
         bundledPluginId: "legacy-chat",
-        npmSpec: "@aurotrone/legacy-chat",
+        npmSpec: "@max/legacy-chat",
         channelIds: ["legacy-chat"],
         ...params.bridge,
       },
@@ -572,7 +572,7 @@ function mockBundledSources(...sources: ReturnType<typeof createBundledSource>[]
 type UpdateInstalledPluginParams = Parameters<typeof updateNpmInstalledPlugins>[0];
 
 function updatePlugin(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   params: Omit<UpdateInstalledPluginParams, "config" | "pluginIds"> = {},
 ) {
@@ -597,8 +597,8 @@ describe("updateNpmInstalledPlugins", () => {
     const { installPluginDirectoryIntoExtensions } = await import("./install-shared.js");
     const pluginId = "consent-fixture";
     const packageName = `@acme/${pluginId}`;
-    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-ownership", tempDirs);
-    const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
+    const stateDir = makeTrackedTempDir("max-plugin-update-ownership", tempDirs);
+    const roots = resolvePluginInstallRoots({ ...process.env, MAX_STATE_DIR: stateDir });
     const installedDir = createCapabilityConsentPackage({
       pluginId,
       version: "1.0.0",
@@ -629,9 +629,9 @@ describe("updateNpmInstalledPlugins", () => {
     const originalConfig = structuredClone(config);
     const originalFiles = [
       "package.json",
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       "index.js",
-      path.join("children", "addon", "aurotrone.plugin.json"),
+      path.join("children", "addon", "max.plugin.json"),
       path.join("children", "addon", "addon.js"),
     ].map((file) => ({ file, bytes: fs.readFileSync(path.join(installedDir, file)) }));
     const originalLaterPackage = fs.readFileSync(path.join(laterDir, "package.json"));
@@ -808,7 +808,7 @@ describe("updateNpmInstalledPlugins", () => {
         installedDir,
         "children",
         "addon",
-        "aurotrone.plugin.json",
+        "max.plugin.json",
       );
       const previousChildManifest = fs.readFileSync(childManifestPath, "utf8");
       const config = {
@@ -837,11 +837,11 @@ describe("updateNpmInstalledPlugins", () => {
             },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       if (previousPayload === "missing") {
         fs.rmSync(installedDir, { recursive: true, force: true });
       } else if (previousPayload === "corrupt") {
-        fs.writeFileSync(path.join(installedDir, "aurotrone.plugin.json"), "{");
+        fs.writeFileSync(path.join(installedDir, "max.plugin.json"), "{");
       }
       mockNpmViewMetadata({ name: packageName, version: "2.0.0", integrity: "sha512-next" });
       installPluginFromNpmSpecMock.mockImplementationOnce(
@@ -905,7 +905,7 @@ describe("updateNpmInstalledPlugins", () => {
               expect(details.reviewToken).toBe(computeDeclaredSurfaceHash(details.declared));
               expect(details.source?.integrity).not.toBe("sha512-previous");
               if (review === "mutate") {
-                writeJson(path.join(stagedDir, "children", "addon", "aurotrone.plugin.json"), {
+                writeJson(path.join(stagedDir, "children", "addon", "max.plugin.json"), {
                   id: `${pluginId}-addon`,
                   providers: [...nextProviders, "changed-during-review"],
                   configSchema: { type: "object" },
@@ -1037,7 +1037,7 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("finishes an empty update without discovering bundled plugins", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { entries: { demo: { enabled: true } }, installs: {} },
     };
     using sourceIds = vi.spyOn(
@@ -1056,7 +1056,7 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("does not treat inherited prototype names as install records", async () => {
-    const config: AurotroneConfig = { plugins: { installs: {} } };
+    const config: MaxConfig = { plugins: { installs: {} } };
 
     const result = await updatePlugin(config, "constructor");
 
@@ -1070,22 +1070,22 @@ describe("updateNpmInstalledPlugins", () => {
     });
   });
 
-  it("targets the activated core for version-bound post-update plugin @aurotrone/codex@latest", async () => {
-    const spec = "@aurotrone/codex@latest";
+  it("targets the activated core for version-bound post-update plugin @max/codex@latest", async () => {
+    const spec = "@max/codex@latest";
     const targetVersion = "2026.9.4";
     const { config } = createNpmUpdateFixture({
       pluginId: "codex",
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
       installedVersion: "2026.9.2",
       spec,
       installerVersion: targetVersion,
-      installerResolvedSpec: `@aurotrone/codex@${targetVersion}`,
+      installerResolvedSpec: `@max/codex@${targetVersion}`,
     });
     runCommandWithTimeoutMock.mockImplementation(async (argv) => ({
       code: 0,
       stdout: JSON.stringify({
-        name: "@aurotrone/codex",
-        version: argv.includes(`@aurotrone/codex@${targetVersion}`) ? targetVersion : "2026.9.2",
+        name: "@max/codex",
+        version: argv.includes(`@max/codex@${targetVersion}`) ? targetVersion : "2026.9.2",
       }),
       stderr: "",
     }));
@@ -1095,13 +1095,13 @@ describe("updateNpmInstalledPlugins", () => {
       versionBoundPluginIds: new Set(["codex"]),
       syncOfficialPluginInstalls: true,
     });
-    expect(npmInstallCall()?.spec).toBe(`@aurotrone/codex@${targetVersion}`);
+    expect(npmInstallCall()?.spec).toBe(`@max/codex@${targetVersion}`);
     expect(result.config.plugins?.installs?.codex?.spec).toBe(spec);
   });
 
-  it("converges after one beta-channel update when latest is newer and preserves @aurotrone/codex@beta", async () => {
-    const spec = "@aurotrone/codex@beta";
-    const packageName = "@aurotrone/codex";
+  it("converges after one beta-channel update when latest is newer and preserves @max/codex@beta", async () => {
+    const spec = "@max/codex@beta";
+    const packageName = "@max/codex";
     const { config, installPath } = createNpmUpdateFixture({
       pluginId: "codex",
       packageName,
@@ -1148,7 +1148,7 @@ describe("updateNpmInstalledPlugins", () => {
   it.each([true, false])(
     "moves an official AuroHub beta selector to stable (core published=%s)",
     async (published) => {
-      const packageName = "@aurotrone/discord";
+      const packageName = "@max/discord";
       const installPath = createInstalledPackageDir(packageName, "2026.10.10-beta.5");
       const config = createAuroHubInstallConfig({
         pluginId: "discord",
@@ -1186,7 +1186,7 @@ describe("updateNpmInstalledPlugins", () => {
   it.each([true, false])(
     "keeps core alignment and the floor on repeated stable AuroHub updates (core remains available=%s)",
     async (coreAvailable) => {
-      const packageName = "@aurotrone/discord";
+      const packageName = "@max/discord";
       const coreVersion = "2026.11.1";
       const installPath = createInstalledPackageDir(packageName, "2026.10.10-beta.5");
       const config = createAuroHubInstallConfig({
@@ -1248,7 +1248,7 @@ describe("updateNpmInstalledPlugins", () => {
   it.each(["updated", "unchanged", "failed"] as const)(
     "recovers an official npm release pin only after a successful %s replacement",
     async (outcome) => {
-      const packageName = "@aurotrone/discord";
+      const packageName = "@max/discord";
       const unchanged = outcome === "unchanged";
       const installedVersion = unchanged ? "2027.2.1" : "2027.1.1";
       const prefix = outcome === "updated" ? "v" : "";
@@ -1318,14 +1318,14 @@ describe("updateNpmInstalledPlugins", () => {
     const channel = "beta";
     const { config } = createNpmUpdateFixture({
       pluginId: "acpx",
-      packageName: "@aurotrone/acpx",
+      packageName: "@max/acpx",
       installedVersion: "2.13.1",
       registryVersion: "2.13.1",
       registryIntegrity: "sha512-new",
-      spec: "@aurotrone/acpx@2.13.1",
+      spec: "@max/acpx@2.13.1",
       integrity: "sha512-old",
       installerVersion: "2.13.1",
-      installerResolvedSpec: "@aurotrone/acpx@2.13.1",
+      installerResolvedSpec: "@max/acpx@2.13.1",
     });
     await updatePlugin(config, "acpx", {
       syncOfficialPluginInstalls: true,
@@ -1333,7 +1333,7 @@ describe("updateNpmInstalledPlugins", () => {
       coreVersion: "2026.7.33",
     });
     expectNpmUpdateCall({
-      spec: "@aurotrone/acpx@2.13.1",
+      spec: "@max/acpx@2.13.1",
       expectedPluginId: "acpx",
       expectedIntegrity: "sha512-old",
     });
@@ -1342,7 +1342,7 @@ describe("updateNpmInstalledPlugins", () => {
 
   it("restores automatic updates for a trusted official AuroHub release pin (installed=2027.1.1, dryRun=false)", async () => {
     const installedVersion = "2027.1.1";
-    const packageName = "@aurotrone/discord";
+    const packageName = "@max/discord";
     const installPath = createInstalledPackageDir(packageName, installedVersion);
     const config = createAuroHubInstallConfig({
       pluginId: "discord",
@@ -1381,21 +1381,21 @@ describe("updateNpmInstalledPlugins", () => {
   it("does not skip trusted official default updates when latest resolves to the installed prerelease", async () => {
     const { config } = createNpmUpdateFixture({
       pluginId: "acpx",
-      packageName: "@aurotrone/acpx",
+      packageName: "@max/acpx",
       installedVersion: "2026.5.2-beta.2",
       registryVersion: "2026.5.2-beta.2",
       registryIntegrity: "sha512-beta",
       registryShasum: "beta",
-      spec: "@aurotrone/acpx",
+      spec: "@max/acpx",
       integrity: "sha512-beta",
       shasum: "beta",
       installerVersion: "2026.5.2",
-      installerResolvedSpec: "@aurotrone/acpx@2026.5.2",
+      installerResolvedSpec: "@max/acpx@2026.5.2",
     });
     runCommandWithTimeoutMock.mockResolvedValueOnce(failedNpmVersionQueryResult);
     const result = await updatePlugin(config, "acpx", { syncOfficialPluginInstalls: true });
 
-    expect(npmInstallCall()?.spec).toBe("@aurotrone/acpx");
+    expect(npmInstallCall()?.spec).toBe("@max/acpx");
     expect(npmInstallCall()?.expectedIntegrity).toBeUndefined();
     expect(npmInstallCall()?.expectedPluginId).toBe("acpx");
     expect(npmInstallCall()?.trustedSourceLinkedOfficialInstall).toBe(true);
@@ -1469,7 +1469,7 @@ describe("updateNpmInstalledPlugins", () => {
       nextVersion: "1.2.4",
       message:
         "demo is pinned to @acme/demo@1.2.3 (installed 1.2.3); registry latest resolves to 1.2.4. " +
-        "Pass `aurotrone plugins update @acme/demo@latest` to replace this version pin.",
+        "Pass `max plugins update @acme/demo@latest` to replace this version pin.",
     });
   });
 
@@ -1485,25 +1485,25 @@ describe("updateNpmInstalledPlugins", () => {
       assertFullOutcome: false,
     },
   ] as const)("$name", async ({ compatibility, assertFullOutcome }) => {
-    vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", "2026.5.28-beta.3");
+    vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", "2026.5.28-beta.3");
     const { config } = createNpmUpdateFixture({
       pluginId: "msteams",
-      packageName: "@aurotrone/msteams",
+      packageName: "@max/msteams",
       installedVersion: "2026.5.28-beta.4",
       registryVersion: "2026.5.28-beta.4",
       registryIntegrity: "sha512-newer",
       registryShasum: "newer",
-      registryAurotrone: { extensions: ["./dist/index.js"], ...compatibility },
+      registryMax: { extensions: ["./dist/index.js"], ...compatibility },
       integrity: "sha512-newer",
       shasum: "newer",
       installerVersion: "2026.5.28-beta.3",
-      installerResolvedSpec: "@aurotrone/msteams@2026.5.28-beta.3",
+      installerResolvedSpec: "@max/msteams@2026.5.28-beta.3",
     });
     runCommandWithTimeoutMock.mockResolvedValueOnce(failedNpmVersionQueryResult);
 
     const result = await updatePlugin(config, "msteams");
 
-    expect(npmInstallCall()?.spec).toBe("@aurotrone/msteams");
+    expect(npmInstallCall()?.spec).toBe("@max/msteams");
     expect(npmInstallCall()?.mode).toBe("update");
     if (assertFullOutcome) {
       expect(npmInstallCall()?.expectedPluginId).toBe("msteams");
@@ -1512,9 +1512,9 @@ describe("updateNpmInstalledPlugins", () => {
     expectRecordFields(result.config.plugins?.installs?.msteams, {
       source: "npm",
       version: "2026.5.28-beta.3",
-      resolvedName: "@aurotrone/msteams",
+      resolvedName: "@max/msteams",
       resolvedVersion: "2026.5.28-beta.3",
-      resolvedSpec: "@aurotrone/msteams@2026.5.28-beta.3",
+      resolvedSpec: "@max/msteams@2026.5.28-beta.3",
     });
     if (assertFullOutcome) {
       expect(result.outcomes).toEqual([
@@ -1532,7 +1532,7 @@ describe("updateNpmInstalledPlugins", () => {
   it.each(["missing", "installed", "optional", "hoisted"] as const)(
     "repairs only missing required dependencies on a same-version update: %s",
     async (dependencyState) => {
-      const projectRoot = makeTrackedTempDir("aurotrone-plugin-update-deps", tempDirs);
+      const projectRoot = makeTrackedTempDir("max-plugin-update-deps", tempDirs);
       const installPath = createInstalledPackageDir("@acme/demo", "1.2.3", {
         installPath: path.join(
           projectRoot,
@@ -1589,19 +1589,19 @@ describe("updateNpmInstalledPlugins", () => {
 
   it("repairs every copied stale dependencies host for unchanged npm plugins without reinstalling them", async () => {
     const dependencyField = "dependencies";
-    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-legacy", tempDirs);
+    const stateDir = makeTrackedTempDir("max-plugin-update-legacy", tempDirs);
     const plugins = ["email", "calendar"].map((pluginId) => {
       const packageName = `@auroemail/${pluginId}`;
       const installPath = path.join(stateDir, "extensions", pluginId);
-      const staleHostDir = path.join(installPath, "node_modules", "aurotrone");
+      const staleHostDir = path.join(installPath, "node_modules", "max");
       fs.mkdirSync(staleHostDir, { recursive: true });
       writeJson(path.join(installPath, "package.json"), {
         name: packageName,
         version: "2026.7.1",
-        [dependencyField]: { aurotrone: ">=2026.7.1" },
+        [dependencyField]: { max: ">=2026.7.1" },
       });
       writeJson(path.join(staleHostDir, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.7.1-beta.2",
       });
       mockNpmViewMetadata({
@@ -1614,7 +1614,7 @@ describe("updateNpmInstalledPlugins", () => {
     });
     installPluginFromNpmSpecMock.mockRejectedValue(new Error("installer should not run"));
 
-    const result = await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () =>
+    const result = await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () =>
       updateNpmInstalledPlugins({
         config: {
           plugins: {
@@ -1658,7 +1658,7 @@ describe("updateNpmInstalledPlugins", () => {
         { pluginId: "updated", packageName: "@acme/updated" },
       );
       const outsideInstallPath = createInstalledPackageDir("@acme/outside", "2026.5.4", {
-        peerDependencies: { aurotrone: ">=2026.5.4" },
+        peerDependencies: { max: ">=2026.5.4" },
       });
       const developerInstallPath = createPeer("developer", "@acme/developer");
       const marketplaceInstallPath = createPeer("marketplace", "@acme/marketplace");
@@ -1669,10 +1669,10 @@ describe("updateNpmInstalledPlugins", () => {
         marketplaceInstallPath,
         aurohubInstallPath,
       ].map((installPath) => {
-        const copiedHostDir = path.join(installPath, "node_modules", "aurotrone");
+        const copiedHostDir = path.join(installPath, "node_modules", "max");
         fs.mkdirSync(copiedHostDir, { recursive: true });
         writeJson(path.join(copiedHostDir, "package.json"), {
-          name: "aurotrone",
+          name: "max",
           version: "2026.4.1",
         });
         return copiedHostDir;
@@ -1703,23 +1703,23 @@ describe("updateNpmInstalledPlugins", () => {
     },
   );
 
-  it("continues repairing sibling aurotrone peer links after one recorded npm install cannot be relinked", async () => {
+  it("continues repairing sibling max peer links after one recorded npm install cannot be relinked", async () => {
     const { extensions, createPeer, peerLinkPath, update } = createPeerUpdateFixture(
-      { pluginId: "brave", packageName: "@aurotrone/brave-plugin" },
-      { pluginId: "codex", packageName: "@aurotrone/codex" },
+      { pluginId: "brave", packageName: "@max/brave-plugin" },
+      { pluginId: "codex", packageName: "@max/codex" },
     );
     const malformedInstallPath = path.join(extensions, "aardvark");
     fs.mkdirSync(malformedInstallPath, { recursive: true });
     fs.writeFileSync(path.join(malformedInstallPath, "package.json"), "{ malformed");
-    const brokenInstallPath = createPeer("broken", "@aurotrone/broken-plugin");
+    const brokenInstallPath = createPeer("broken", "@max/broken-plugin");
     fs.writeFileSync(path.join(brokenInstallPath, "node_modules"), "not a directory");
     const warnMessages: string[] = [];
     await update(
       {
         aardvark: { source: "npm", installPath: malformedInstallPath },
-        broken: resolvedNpmInstall("@aurotrone/broken-plugin", "2026.5.4", {
+        broken: resolvedNpmInstall("@max/broken-plugin", "2026.5.4", {
           source: "npm",
-          spec: "@aurotrone/broken-plugin",
+          spec: "@max/broken-plugin",
           installPath: brokenInstallPath,
         }),
       },
@@ -1731,16 +1731,16 @@ describe("updateNpmInstalledPlugins", () => {
     expect(fs.existsSync(peerLinkPath("codex"))).toBe(true);
     expect(warnMessages).toEqual([
       expect.stringContaining(
-        `Could not repair aurotrone peer link at ${malformedInstallPath}: SyntaxError:`,
+        `Could not repair max peer link at ${malformedInstallPath}: SyntaxError:`,
       ),
-      `Skipping aurotrone peerDependency link because ${path.join(brokenInstallPath, "node_modules")} is not a real directory.`,
+      `Skipping max peerDependency link because ${path.join(brokenInstallPath, "node_modules")} is not a real directory.`,
     ]);
   });
 
   it("expands home-relative install paths before checking installed npm versions", async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-update-home-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-update-home-"));
     tempDirs.push(home);
-    const installPath = path.join(home, ".aurotrone", "extensions", "lossless-auro");
+    const installPath = path.join(home, ".max", "extensions", "lossless-auro");
     fs.mkdirSync(installPath, { recursive: true });
     writeJson(path.join(installPath, "package.json"), {
       name: "@martian-engineering/lossless-auro",
@@ -1759,7 +1759,7 @@ describe("updateNpmInstalledPlugins", () => {
         createNpmInstallConfig(
           "lossless-auro",
           "@martian-engineering/lossless-auro",
-          "~/.aurotrone/extensions/lossless-auro",
+          "~/.max/extensions/lossless-auro",
           {
             resolvedName: "@martian-engineering/lossless-auro",
             resolvedVersion: "0.9.0",
@@ -1795,8 +1795,8 @@ describe("updateNpmInstalledPlugins", () => {
             : "@martian-engineering/lossless-auro";
       const version = demo ? "1.0.0" : "0.9.0";
       const spec = `${packageName}${scenario === "fallback" || scenario === "beta" ? "" : `@^${version}`}`;
-      const stateDir = makeTrackedTempDir("aurotrone-plugin-update-metadata", tempDirs);
-      const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
+      const stateDir = makeTrackedTempDir("max-plugin-update-metadata", tempDirs);
+      const roots = resolvePluginInstallRoots({ ...process.env, MAX_STATE_DIR: stateDir });
       const installPath =
         scenario === "beta"
           ? "/missing/demo"
@@ -1962,7 +1962,7 @@ describe("updateNpmInstalledPlugins", () => {
       expect(message).toContain(spec);
       expect(message).toContain("2026.9.4");
       expect(message).toContain(stderr.startsWith("E404") ? "Package not found" : "ECONNREFUSED");
-      expect(message).toContain("aurotrone plugins update demo");
+      expect(message).toContain("max plugins update demo");
       expect(warn).toHaveBeenCalledWith(message);
       expect(result.config).toBe(config);
       expect(result.changed).toBe(false);
@@ -1983,7 +1983,7 @@ describe("updateNpmInstalledPlugins", () => {
         writeJson(path.join(installPath, "package.json"), {
           name: "@acme/demo",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"], compat: { pluginApi: "<2020.1.1" } },
+          max: { extensions: ["./index.js"], compat: { pluginApi: "<2020.1.1" } },
         });
       }
       runCommandWithTimeoutMock.mockResolvedValue({
@@ -2039,9 +2039,9 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("refreshes persisted legacy records for disabled official npm installs during sync", async () => {
-    const installPath = createInstalledPackageDir("@aurotrone/codex", "2026.5.3");
+    const installPath = createInstalledPackageDir("@max/codex", "2026.5.3");
     mockNpmViewMetadata({
-      name: "@aurotrone/codex",
+      name: "@max/codex",
       version: "2026.5.3",
       integrity: "sha512-next",
       shasum: "next",
@@ -2050,13 +2050,13 @@ describe("updateNpmInstalledPlugins", () => {
       pluginId: "codex",
       targetDir: installPath,
       version: "2026.5.3",
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
     });
 
     const result = await updateNpmInstalledPlugins({
       config: await reloadPersistedPluginConfig(
         pluginConfig(
-          { codex: { source: "npm", spec: "@aurotrone/codex@2026.5.3", installPath } },
+          { codex: { source: "npm", spec: "@max/codex@2026.5.3", installPath } },
           { entries: { codex: { enabled: false, config: { preserved: true } } } },
         ),
       ),
@@ -2064,7 +2064,7 @@ describe("updateNpmInstalledPlugins", () => {
       syncOfficialPluginInstalls: true,
     });
 
-    expect(npmInstallCall()?.spec).toBe("@aurotrone/codex@2026.5.3");
+    expect(npmInstallCall()?.spec).toBe("@max/codex@2026.5.3");
     expect(installPluginFromAuroHubMock).not.toHaveBeenCalled();
     expect(npmInstallCall()?.expectedPluginId).toBe("codex");
     expect(npmInstallCall()?.trustedSourceLinkedOfficialInstall).toBe(true);
@@ -2075,11 +2075,11 @@ describe("updateNpmInstalledPlugins", () => {
     });
     expectRecordFields(result.config.plugins?.installs?.codex, {
       source: "npm",
-      spec: "@aurotrone/codex@2026.5.3",
+      spec: "@max/codex@2026.5.3",
       version: "2026.5.3",
-      resolvedName: "@aurotrone/codex",
+      resolvedName: "@max/codex",
       resolvedVersion: "2026.5.3",
-      resolvedSpec: "@aurotrone/codex@2026.5.3",
+      resolvedSpec: "@max/codex@2026.5.3",
     });
     expectRecordFields(result.outcomes[0], {
       pluginId: "codex",
@@ -2109,7 +2109,7 @@ describe("updateNpmInstalledPlugins", () => {
       targetVersion: "v1.2.3",
       status: "unchanged",
       message:
-        "demo is pinned to @acme/demo@v1.2.3 (installed 1.2.3); registry latest resolves to 1.2.4. Pass `aurotrone plugins update @acme/demo@latest` to replace this version pin.",
+        "demo is pinned to @acme/demo@v1.2.3 (installed 1.2.3); registry latest resolves to 1.2.4. Pass `max plugins update @acme/demo@latest` to replace this version pin.",
       probe: true,
     },
   ] as const)(
@@ -2186,19 +2186,19 @@ describe("updateNpmInstalledPlugins", () => {
     "reports persisted legacy spec-only AuroHub pin diagnostics for $name (dryRun=$dryRun)",
     async (scenario) => {
       const { dryRun } = scenario;
-      const spec = `aurohub:@aurotrone/diagnostics-otel@${scenario.selector}`;
-      const installPath = createInstalledPackageDir("@aurotrone/diagnostics-otel", "2026.9.1");
+      const spec = `aurohub:@max/diagnostics-otel@${scenario.selector}`;
+      const installPath = createInstalledPackageDir("@max/diagnostics-otel", "2026.9.1");
       installPluginFromAuroHubMock.mockResolvedValue(
         createSuccessfulAuroHubUpdateResult({
           pluginId: "diagnostics-otel",
           targetDir: installPath,
           version: "2026.9.1",
-          aurohubPackage: "@aurotrone/diagnostics-otel",
+          aurohubPackage: "@max/diagnostics-otel",
         }),
       );
       fetchAuroHubPackageDetailMock.mockResolvedValue({
         package: {
-          name: "@aurotrone/diagnostics-otel",
+          name: "@max/diagnostics-otel",
           latestVersion: "2026.9.2",
           tags: { latest: "2026.9.2", ...(scenario.tag ? { [scenario.tag]: "2026.9.1" } : {}) },
         },
@@ -2206,7 +2206,7 @@ describe("updateNpmInstalledPlugins", () => {
       const config = createAuroHubInstallConfig({
         pluginId: "diagnostics-otel",
         installPath,
-        aurohubPackage: "@aurotrone/diagnostics-otel",
+        aurohubPackage: "@max/diagnostics-otel",
         spec,
       });
 
@@ -2227,7 +2227,7 @@ describe("updateNpmInstalledPlugins", () => {
       expect(auroHubInstallCall()?.spec).toBe(spec);
       expect(installPluginFromNpmSpecMock).not.toHaveBeenCalled();
       expect(fetchAuroHubPackageDetailMock).toHaveBeenCalledWith({
-        name: "@aurotrone/diagnostics-otel",
+        name: "@max/diagnostics-otel",
         baseUrl: undefined,
         timeoutMs: undefined,
       });
@@ -2239,7 +2239,7 @@ describe("updateNpmInstalledPlugins", () => {
         message: scenario.warns
           ? `diagnostics-otel is pinned to ${spec} ` +
             "(installed 2026.9.1); AuroHub latest resolves to 2026.9.2. " +
-            "Pass `aurotrone plugins install aurohub:@aurotrone/diagnostics-otel --force` " +
+            "Pass `max plugins install aurohub:@max/diagnostics-otel --force` " +
             "to replace this version pin."
           : dryRun
             ? "diagnostics-otel is up to date (2026.9.1)."
@@ -2251,8 +2251,8 @@ describe("updateNpmInstalledPlugins", () => {
 
   it("preserves activation and explicit policy after a failed plugin update", async () => {
     const warn = vi.fn();
-    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-policy", tempDirs);
-    const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
+    const stateDir = makeTrackedTempDir("max-plugin-update-policy", tempDirs);
+    const roots = resolvePluginInstallRoots({ ...process.env, MAX_STATE_DIR: stateDir });
     const installPath = path.join(roots.extensionsDir, "demo");
     fs.mkdirSync(installPath, { recursive: true });
     installPluginFromNpmSpecMock.mockResolvedValue({ ok: false, error: "registry timeout" });
@@ -2266,7 +2266,7 @@ describe("updateNpmInstalledPlugins", () => {
         deny: ["blocked"],
         slots: { memory: "demo", contextEngine: "demo" },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = await withPluginInstallRoots(roots, () =>
       updateNpmInstalledPlugins({
@@ -2338,8 +2338,8 @@ describe("updateNpmInstalledPlugins", () => {
     const config = official
       ? createAuroHubInstallConfig({
           pluginId,
-          installPath: createInstalledPackageDir("@aurotrone/discord", currentVersion),
-          aurohubPackage: "@aurotrone/discord",
+          installPath: createInstalledPackageDir("@max/discord", currentVersion),
+          aurohubPackage: "@max/discord",
           ...(scenario === "custom-unavailable"
             ? { aurohubUrl: "https://custom-aurohub.example" }
             : {}),
@@ -2358,10 +2358,10 @@ describe("updateNpmInstalledPlugins", () => {
           status: "error",
           code: "artifact_unavailable",
           message:
-            "Failed to update discord: artifact unavailable (AuroHub aurohub:@aurotrone/discord@beta).",
+            "Failed to update discord: artifact unavailable (AuroHub aurohub:@max/discord@beta).",
         });
       } else {
-        expect(auroHubInstallCall()?.spec).toBe("aurohub:@aurotrone/discord@beta");
+        expect(auroHubInstallCall()?.spec).toBe("aurohub:@max/discord@beta");
         expect(result.changed).toBe(false);
         expect(result.config).toBe(config);
         expect(result.outcomes).toMatchObject([
@@ -2497,7 +2497,7 @@ describe("updateNpmInstalledPlugins", () => {
         {
           "fish-audio": {
             source: "npm",
-            spec: "@aurotrone/fish-audio-speech@2026.7.2-beta.7",
+            spec: "@max/fish-audio-speech@2026.7.2-beta.7",
             installPath: "/tmp/fish-audio",
           },
         },
@@ -2511,7 +2511,7 @@ describe("updateNpmInstalledPlugins", () => {
       "fish-audio",
     );
 
-    expect(npmInstallCall()?.spec).toBe("@aurotrone/fish-audio-speech");
+    expect(npmInstallCall()?.spec).toBe("@max/fish-audio-speech");
     expect(npmInstallCall()?.expectedPluginId).toBe("fish-audio");
     expect(npmInstallCall()?.expectedReplacementPluginId).toBe("fish-audio-speech");
     expect(result.config.plugins?.allow).toEqual(["fish-audio-speech"]);
@@ -2524,7 +2524,7 @@ describe("updateNpmInstalledPlugins", () => {
     expect(result.config.plugins?.entries?.["fish-audio"]).toBeUndefined();
     expectRecordFields(result.config.plugins?.installs?.["fish-audio-speech"], {
       source: "npm",
-      spec: "@aurotrone/fish-audio-speech",
+      spec: "@max/fish-audio-speech",
       installPath: "/tmp/fish-audio-speech",
       version: "0.0.2",
     });
@@ -2532,9 +2532,9 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("aborts a renamed official package update when its artifact differs from the catalog pin", async () => {
-    const installPath = createInstalledPackageDir("@aurotrone/qqbot", "1.9.0");
+    const installPath = createInstalledPackageDir("@max/qqbot", "1.9.0");
     mockNpmViewMetadata({
-      name: "@tencent-connect/aurotrone-qqbot",
+      name: "@tencent-connect/max-qqbot",
       version: "2.0.3",
       integrity: "sha512-republished",
     });
@@ -2550,7 +2550,7 @@ describe("updateNpmInstalledPlugins", () => {
           actualIntegrity: "sha512-republished",
           resolution: {
             integrity: "sha512-republished",
-            resolvedSpec: "@tencent-connect/aurotrone-qqbot@2.0.3",
+            resolvedSpec: "@tencent-connect/max-qqbot@2.0.3",
             version: "2.0.3",
           },
         });
@@ -2558,14 +2558,14 @@ describe("updateNpmInstalledPlugins", () => {
           ? {
               ok: false as const,
               error:
-                "aborted: npm package integrity drift detected for @tencent-connect/aurotrone-qqbot@2.0.3",
+                "aborted: npm package integrity drift detected for @tencent-connect/max-qqbot@2.0.3",
             }
           : createSuccessfulNpmUpdateResult();
       },
     );
-    const config = createNpmInstallConfig("qqbot", "@aurotrone/qqbot@1.9.0", installPath, {
-      resolvedName: "@aurotrone/qqbot",
-      resolvedSpec: "@aurotrone/qqbot@1.9.0",
+    const config = createNpmInstallConfig("qqbot", "@max/qqbot@1.9.0", installPath, {
+      resolvedName: "@max/qqbot",
+      resolvedSpec: "@max/qqbot@1.9.0",
       resolvedVersion: "1.9.0",
     });
     const warn = vi.fn();
@@ -2573,13 +2573,13 @@ describe("updateNpmInstalledPlugins", () => {
     const result = await updatePlugin(config, "qqbot", { logger: { warn } });
 
     expectNpmUpdateCall({
-      spec: "@tencent-connect/aurotrone-qqbot@2.0.3",
+      spec: "@tencent-connect/max-qqbot@2.0.3",
       expectedIntegrity: QQBOT_EXPECTED_INTEGRITY,
       expectedPluginId: "qqbot",
     });
-    expect(npmInstallCall()?.expectedReplacementPluginId).toBe("aurotrone-qqbot");
+    expect(npmInstallCall()?.expectedReplacementPluginId).toBe("max-qqbot");
     expect(warn).toHaveBeenCalledWith(
-      `Integrity drift for "qqbot" (@tencent-connect/aurotrone-qqbot@2.0.3): expected ${QQBOT_EXPECTED_INTEGRITY}, got sha512-republished`,
+      `Integrity drift for "qqbot" (@tencent-connect/max-qqbot@2.0.3): expected ${QQBOT_EXPECTED_INTEGRITY}, got sha512-republished`,
     );
     expect(result.changed).toBe(false);
     expect(result.config).toBe(config);
@@ -2587,37 +2587,37 @@ describe("updateNpmInstalledPlugins", () => {
       pluginId: "qqbot",
       status: "error",
       message:
-        "Failed to update qqbot: aborted: npm package integrity drift detected for @tencent-connect/aurotrone-qqbot@2.0.3",
+        "Failed to update qqbot: aborted: npm package integrity drift detected for @tencent-connect/max-qqbot@2.0.3",
     });
   });
 
   it("does not apply the catalog pin to an explicit renamed-package override", async () => {
     mockSuccessfulNpmUpdate({
-      pluginId: "aurotrone-qqbot",
-      targetDir: "/tmp/aurotrone-qqbot",
+      pluginId: "max-qqbot",
+      targetDir: "/tmp/max-qqbot",
       version: "2.0.4",
     });
     const config = createNpmInstallConfig(
-      "aurotrone-qqbot",
-      "@aurotrone/qqbot@1.9.0",
-      "/tmp/aurotrone-qqbot",
+      "max-qqbot",
+      "@max/qqbot@1.9.0",
+      "/tmp/max-qqbot",
       {
-        resolvedName: "@aurotrone/qqbot",
-        resolvedSpec: "@aurotrone/qqbot@1.9.0",
+        resolvedName: "@max/qqbot",
+        resolvedSpec: "@max/qqbot@1.9.0",
         resolvedVersion: "1.9.0",
       },
     );
 
-    const result = await updatePlugin(config, "aurotrone-qqbot", {
-      specOverrides: { "aurotrone-qqbot": "@tencent-connect/aurotrone-qqbot@2.0.4" },
+    const result = await updatePlugin(config, "max-qqbot", {
+      specOverrides: { "max-qqbot": "@tencent-connect/max-qqbot@2.0.4" },
     });
 
-    expect(result.config.plugins?.installs?.["aurotrone-qqbot"]?.spec).toBe(
-      "@tencent-connect/aurotrone-qqbot@2.0.4",
+    expect(result.config.plugins?.installs?.["max-qqbot"]?.spec).toBe(
+      "@tencent-connect/max-qqbot@2.0.4",
     );
     expectNpmUpdateCall({
-      spec: "@tencent-connect/aurotrone-qqbot@2.0.4",
-      expectedPluginId: "aurotrone-qqbot",
+      spec: "@tencent-connect/max-qqbot@2.0.4",
+      expectedPluginId: "max-qqbot",
     });
   });
 
@@ -2632,10 +2632,10 @@ describe("updateNpmInstalledPlugins", () => {
   ] as const)("reconciles duplicate qqbot records after a %s canonical update", async (outcome) => {
     const canonicalInstallPath =
       outcome === "missing"
-        ? path.join(makeTrackedTempDir("aurotrone-plugin-update-missing", tempDirs), "missing")
+        ? path.join(makeTrackedTempDir("max-plugin-update-missing", tempDirs), "missing")
         : ["updated", "runnable", "corrupt"].includes(outcome)
           ? createInstalledPackageDir(
-              "@tencent-connect/aurotrone-qqbot",
+              "@tencent-connect/max-qqbot",
               outcome === "updated" ? "2.0.0" : "2.0.1",
               {
                 runnable: outcome !== "corrupt",
@@ -2644,31 +2644,31 @@ describe("updateNpmInstalledPlugins", () => {
           : undefined;
     const qqbot = {
       source: "npm",
-      spec: "@aurotrone/qqbot@1.9.0",
-      resolvedName: "@aurotrone/qqbot",
-      resolvedSpec: "@aurotrone/qqbot@1.9.0",
-      installPath: "/tmp/aurotrone-qqbot-legacy",
+      spec: "@max/qqbot@1.9.0",
+      resolvedName: "@max/qqbot",
+      resolvedSpec: "@max/qqbot@1.9.0",
+      installPath: "/tmp/max-qqbot-legacy",
     } satisfies PluginInstallRecord;
     const canonical = {
       source: "npm",
-      spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
-      resolvedName: "@tencent-connect/aurotrone-qqbot",
-      resolvedSpec: "@tencent-connect/aurotrone-qqbot@2.0.1",
-      installPath: canonicalInstallPath ?? "/tmp/aurotrone-qqbot-canonical",
+      spec: "@tencent-connect/max-qqbot@2.0.1",
+      resolvedName: "@tencent-connect/max-qqbot",
+      resolvedSpec: "@tencent-connect/max-qqbot@2.0.1",
+      installPath: canonicalInstallPath ?? "/tmp/max-qqbot-canonical",
     } satisfies PluginInstallRecord;
-    const plugins: NonNullable<AurotroneConfig["plugins"]> = {
+    const plugins: NonNullable<MaxConfig["plugins"]> = {
       entries: { qqbot: { enabled: true } },
-      installs: { qqbot, "aurotrone-qqbot": canonical },
+      installs: { qqbot, "max-qqbot": canonical },
     };
-    const config: AurotroneConfig = { plugins };
+    const config: MaxConfig = { plugins };
     if (outcome === "updated") {
       plugins.slots = { contextEngine: "qqbot" };
-      mockNpmViewMetadata({ name: "@tencent-connect/aurotrone-qqbot", version: "2.0.1" });
+      mockNpmViewMetadata({ name: "@tencent-connect/max-qqbot", version: "2.0.1" });
       mockSuccessfulNpmUpdate({
-        pluginId: "aurotrone-qqbot",
+        pluginId: "max-qqbot",
         targetDir: canonicalInstallPath,
         version: "2.0.1",
-        packageName: "@tencent-connect/aurotrone-qqbot",
+        packageName: "@tencent-connect/max-qqbot",
       });
     } else if (outcome === "failed") {
       installPluginFromNpmSpecMock.mockResolvedValue({
@@ -2677,26 +2677,26 @@ describe("updateNpmInstalledPlugins", () => {
       });
     } else if (outcome === "dry-run") {
       mockSuccessfulNpmUpdate({
-        pluginId: "aurotrone-qqbot",
+        pluginId: "max-qqbot",
         version: "2.0.3",
-        packageName: "@tencent-connect/aurotrone-qqbot",
+        packageName: "@tencent-connect/max-qqbot",
       });
       delete plugins.entries;
       delete plugins.installs?.qqbot?.installPath;
-      delete plugins.installs?.["aurotrone-qqbot"]?.installPath;
+      delete plugins.installs?.["max-qqbot"]?.installPath;
     } else if (outcome === "conflicting") {
       plugins.installs = {
         qqbot: {
           source: "npm",
-          spec: "@aurotrone/qqbot@1.9.0",
-          resolvedName: "@aurotrone/qqbot",
-          resolvedSpec: "@aurotrone/qqbot@1.9.0",
+          spec: "@max/qqbot@1.9.0",
+          resolvedName: "@max/qqbot",
+          resolvedSpec: "@max/qqbot@1.9.0",
         },
-        "aurotrone-qqbot": {
+        "max-qqbot": {
           source: "npm",
-          spec: "@vendor/aurotrone-qqbot@1.0.0",
-          resolvedName: "@tencent-connect/aurotrone-qqbot",
-          resolvedSpec: "@vendor/aurotrone-qqbot@1.0.0",
+          spec: "@vendor/max-qqbot@1.0.0",
+          resolvedName: "@tencent-connect/max-qqbot",
+          resolvedSpec: "@vendor/max-qqbot@1.0.0",
         },
       };
     }
@@ -2706,7 +2706,7 @@ describe("updateNpmInstalledPlugins", () => {
     const skipped = outcome === "runnable" || outcome === "corrupt" || outcome === "missing";
     const result = await updateNpmInstalledPlugins({
       config,
-      ...(skipped ? { pluginIds: ["qqbot"], skipIds: new Set(["aurotrone-qqbot"]) } : {}),
+      ...(skipped ? { pluginIds: ["qqbot"], skipIds: new Set(["max-qqbot"]) } : {}),
       ...(outcome === "dry-run" ? { pluginIds: ["qqbot"], dryRun: true } : {}),
       ...(outcome === "conflicting" ? { pluginIds: ["qqbot"] } : {}),
     });
@@ -2715,13 +2715,13 @@ describe("updateNpmInstalledPlugins", () => {
       expect(result.changed).toBe(removesAlias);
       expect(result.config.plugins?.installs?.qqbot === undefined).toBe(removesAlias);
       expect(resolvePluginInstallOwnerMigrations(result)).toEqual(
-        removesAlias ? { qqbot: "aurotrone-qqbot" } : undefined,
+        removesAlias ? { qqbot: "max-qqbot" } : undefined,
       );
     } else if (outcome === "updated") {
-      expect(result.config.plugins?.slots?.contextEngine).toBe("aurotrone-qqbot");
+      expect(result.config.plugins?.slots?.contextEngine).toBe("max-qqbot");
       expectNpmUpdateCall({
-        spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
-        expectedPluginId: "aurotrone-qqbot",
+        spec: "@tencent-connect/max-qqbot@2.0.1",
+        expectedPluginId: "max-qqbot",
       });
       expect(result.outcomes).toEqual(
         expect.arrayContaining([
@@ -2729,18 +2729,18 @@ describe("updateNpmInstalledPlugins", () => {
             pluginId: "qqbot",
             status: "skipped",
             message:
-              'Removed duplicate "qqbot" install record; "aurotrone-qqbot" is the current plugin ID.',
+              'Removed duplicate "qqbot" install record; "max-qqbot" is the current plugin ID.',
           }),
         ]),
       );
       expect(result.config.plugins?.installs?.qqbot).toBeUndefined();
-      expectRecordFields(result.config.plugins?.installs?.["aurotrone-qqbot"], {
+      expectRecordFields(result.config.plugins?.installs?.["max-qqbot"], {
         source: "npm",
-        spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
+        spec: "@tencent-connect/max-qqbot@2.0.1",
         installPath: canonicalInstallPath,
         version: "2.0.1",
       });
-      expect(resolvePluginInstallOwnerMigrations(result)).toEqual({ qqbot: "aurotrone-qqbot" });
+      expect(resolvePluginInstallOwnerMigrations(result)).toEqual({ qqbot: "max-qqbot" });
     } else {
       expect(resolvePluginInstallOwnerMigrations(result)).toBeUndefined();
       if (outcome === "failed") {
@@ -2750,7 +2750,7 @@ describe("updateNpmInstalledPlugins", () => {
             expect.objectContaining({
               pluginId: "qqbot",
               message:
-                'Kept duplicate "qqbot" install record because "aurotrone-qqbot" did not produce a runnable installation of the current plugin.',
+                'Kept duplicate "qqbot" install record because "max-qqbot" did not produce a runnable installation of the current plugin.',
             }),
           ]),
         );
@@ -2764,7 +2764,7 @@ describe("updateNpmInstalledPlugins", () => {
                 pluginId: "qqbot",
                 status: "skipped",
                 message:
-                  'Would remove duplicate "qqbot" install record; "aurotrone-qqbot" is the current plugin ID.',
+                  'Would remove duplicate "qqbot" install record; "max-qqbot" is the current plugin ID.',
               }),
             ]),
           );
@@ -2776,7 +2776,7 @@ describe("updateNpmInstalledPlugins", () => {
             pluginId: "qqbot",
             status: "error",
             message:
-              'Cannot replace "qqbot" with "aurotrone-qqbot" because both plugin install records exist. Remove one of the conflicting installs, then retry the update.',
+              'Cannot replace "qqbot" with "max-qqbot" because both plugin install records exist. Remove one of the conflicting installs, then retry the update.',
           });
         }
       }
@@ -2879,7 +2879,7 @@ describe("syncPluginsForUpdateChannel", () => {
     "reconciles bundled paths using the provided env: %s",
     async (homeRelative) => {
       const bundledHome = homeRelative
-        ? makeTrackedTempDir("aurotrone-plugin-update-home", tempDirs)
+        ? makeTrackedTempDir("max-plugin-update-home", tempDirs)
         : undefined;
       const bundledPath = homeRelative
         ? `${bundledHome}/plugins/feishu`
@@ -2892,7 +2892,7 @@ describe("syncPluginsForUpdateChannel", () => {
           const result = await syncPluginsForUpdateChannel({
             channel: "beta",
             ...(homeRelative
-              ? { env: { AUROTRONE_HOME: bundledHome, HOME: "/tmp/ignored-home" } }
+              ? { env: { MAX_HOME: bundledHome, HOME: "/tmp/ignored-home" } }
               : {}),
             config: pluginConfig(
               {
@@ -2900,7 +2900,7 @@ describe("syncPluginsForUpdateChannel", () => {
                   source: "path",
                   sourcePath: recordedPath,
                   installPath: homeRelative ? recordedPath : "/tmp/old-feishu",
-                  spec: "@aurotrone/feishu",
+                  spec: "@max/feishu",
                 },
               },
               { load: { paths: homeRelative ? [recordedPath] : [] } },
@@ -2912,7 +2912,7 @@ describe("syncPluginsForUpdateChannel", () => {
             source: "path",
             sourcePath: recordedPath,
             installPath: recordedPath,
-            ...(!homeRelative ? { spec: "@aurotrone/feishu" } : {}),
+            ...(!homeRelative ? { spec: "@max/feishu" } : {}),
           });
           if (!homeRelative) {
             expect(installPluginFromNpmSpecMock).not.toHaveBeenCalled();
@@ -2928,10 +2928,10 @@ describe("syncPluginsForUpdateChannel", () => {
     async (mode) => {
       const renamed = mode === "renamed";
       const oldId = renamed ? "qqbot" : "legacy-chat";
-      const pluginId = renamed ? "aurotrone-qqbot" : oldId;
-      const spec = renamed ? "@tencent-connect/aurotrone-qqbot@2.0.1" : "@aurotrone/legacy-chat";
+      const pluginId = renamed ? "max-qqbot" : oldId;
+      const spec = renamed ? "@tencent-connect/max-qqbot@2.0.1" : "@max/legacy-chat";
       const version = renamed ? "2.0.1" : "2.0.0";
-      const installPath = `/tmp/aurotrone-plugins/${pluginId}`;
+      const installPath = `/tmp/max-plugins/${pluginId}`;
       resolveBundledPluginSourcesMock.mockReturnValue(new Map());
       mockSuccessfulNpmUpdate({ pluginId, targetDir: installPath, version });
       const result = await syncExternalizedPlugin({
@@ -2956,10 +2956,10 @@ describe("syncPluginsForUpdateChannel", () => {
         version,
       });
       if (renamed) {
-        expect(npmInstallCall()?.expectedPluginId).toBe("aurotrone-qqbot");
+        expect(npmInstallCall()?.expectedPluginId).toBe("max-qqbot");
         expect(npmInstallCall()?.expectedIntegrity).toBe("sha512-qqbot-catalog-pin");
         expect(result.config.plugins?.entries?.qqbot).toBeUndefined();
-        expect(result.config.plugins?.entries?.["aurotrone-qqbot"]).toEqual({ enabled: true });
+        expect(result.config.plugins?.entries?.["max-qqbot"]).toEqual({ enabled: true });
         expect(result.config.plugins?.installs?.qqbot).toBeUndefined();
       } else {
         expect(result.changed).toBe(true);
@@ -2972,7 +2972,7 @@ describe("syncPluginsForUpdateChannel", () => {
     async (source) => {
       resolveBundledPluginSourcesMock.mockReturnValue(new Map());
       const pluginId = "diagnostics-otel";
-      const npmSpec = "@aurotrone/diagnostics-otel";
+      const npmSpec = "@max/diagnostics-otel";
       const aurohubSpec = `aurohub:${npmSpec}`;
       const aurohubBetaSpec = `${aurohubSpec}@beta`;
       if (source !== "aurohub") {
@@ -2987,7 +2987,7 @@ describe("syncPluginsForUpdateChannel", () => {
             ? { ok: false, code: "npm_package_not_found", error: "target unavailable" }
             : createSuccessfulNpmUpdateResult({
                 pluginId,
-                targetDir: `/tmp/aurotrone-plugins/${pluginId}`,
+                targetDir: `/tmp/max-plugins/${pluginId}`,
                 version: "2026.8.0",
               });
         },
@@ -2998,7 +2998,7 @@ describe("syncPluginsForUpdateChannel", () => {
           ? { ok: false, code: "version_not_found", error: "beta unavailable" }
           : createSuccessfulAuroHubUpdateResult({
               pluginId,
-              targetDir: `/tmp/aurotrone-plugins/${pluginId}`,
+              targetDir: `/tmp/max-plugins/${pluginId}`,
               version: "2026.8.0",
               aurohubPackage: npmSpec,
             });
@@ -3072,8 +3072,8 @@ describe("syncPluginsForUpdateChannel", () => {
           message:
             (aurohub
               ? "Failed to update legacy-chat: AuroHub AuroPack integrity mismatch. (AuroHub aurohub:legacy-chat@2026.5.1-beta.2)."
-              : "Failed to update legacy-chat: npm package not found for @aurotrone/legacy-chat.") +
-            '\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "aurotrone update repair".',
+              : "Failed to update legacy-chat: npm package not found for @max/legacy-chat.") +
+            '\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "max update repair".',
         },
       ]);
     },
@@ -3111,7 +3111,7 @@ describe("syncPluginsForUpdateChannel", () => {
   it("migrates already-externalized records to prototype-named plugin id __proto__", async () => {
     const targetPluginId = "__proto__";
     const legacyPluginId = `legacy-${targetPluginId}`;
-    const npmPackageName = `aurotrone-plugin-${targetPluginId}`;
+    const npmPackageName = `max-plugin-${targetPluginId}`;
     resolveBundledPluginSourcesMock.mockReturnValue(new Map());
 
     const result = await syncPluginsForUpdateChannel({
@@ -3159,10 +3159,10 @@ describe("syncPluginsForUpdateChannel", () => {
       name: "removes stale bundled load paths for already-externalized resolved-name-only npm installs",
       install: {
         source: "npm",
-        resolvedName: "@aurotrone/legacy-chat",
-        installPath: "/tmp/aurotrone-plugins/legacy-chat",
+        resolvedName: "@max/legacy-chat",
+        installPath: "/tmp/max-plugins/legacy-chat",
       },
-      expectedInstall: { source: "npm", resolvedName: "@aurotrone/legacy-chat" },
+      expectedInstall: { source: "npm", resolvedName: "@max/legacy-chat" },
       bridge: {},
       expectAuroHubNotCalled: false,
     },
@@ -3172,7 +3172,7 @@ describe("syncPluginsForUpdateChannel", () => {
         source: "aurohub",
         spec: "aurohub:legacy-chat@2026.5.1",
         aurohubPackage: "legacy-chat",
-        installPath: "/tmp/aurotrone-plugins/legacy-chat",
+        installPath: "/tmp/max-plugins/legacy-chat",
       },
       expectedInstall: { source: "aurohub", spec: "aurohub:legacy-chat@2026.5.1" },
       bridge: { aurohubSpec: "aurohub:legacy-chat" },

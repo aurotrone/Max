@@ -1,4 +1,4 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { transcript } from "./realtime-quicksilver-events.test-support.js";
 import { createOpenAIRealtimeTestSupport } from "./realtime-voice-test-support.js";
@@ -9,16 +9,16 @@ const state = await vi.hoisted(async () => {
 });
 const { FakeWebSocket } = state;
 const mocks = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureWsEventAsync>(),
+  capture: vi.fn<typeof import("max/plugin-sdk/proxy-capture").captureWsEventAsync>(),
   proxyAgent: { fixture: "configured-proxy" },
 }));
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: FakeWebSocket,
 }));
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>()),
   captureWsEventAsync: mocks.capture,
   resolveDebugProxySettings: () => ({ enabled: true }),
   createDebugProxyWebSocketAgent: () => mocks.proxyAgent,

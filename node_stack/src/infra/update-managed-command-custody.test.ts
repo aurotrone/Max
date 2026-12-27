@@ -66,7 +66,7 @@ describe.skipIf(process.platform === "win32")("managed command process custody",
     });
     const delegated = parents.map((parent) => {
       const result = f.store.acquire(
-        `${parent.key}/.aurotrone-update-child-delegated`,
+        `${parent.key}/.max-update-child-delegated`,
         "command",
         { kind: "update" },
         false,
@@ -204,7 +204,7 @@ describe.skipIf(process.platform === "win32")("managed command process custody",
     const env = childEnv({
       ...process.env,
       HOME: f.directory,
-      AUROTRONE_STATE_DIR: path.join(f.directory, "state"),
+      MAX_STATE_DIR: path.join(f.directory, "state"),
     });
     const holder = spawn(process.execPath, ["-e", "process.stdin.resume()"], {
       env,
@@ -220,7 +220,7 @@ describe.skipIf(process.platform === "win32")("managed command process custody",
       const pendingRoot = path.join(f.directory, "pending");
       const namespaces = f.roots
         .slice(0, -1)
-        .map((root) => `${root}/.aurotrone-update-child-delegated`);
+        .map((root) => `${root}/.max-update-child-delegated`);
       const child = path.join(f.directory, "custody-owner.mts");
       fs.writeFileSync(
         child,
@@ -234,7 +234,7 @@ for (const root of ${JSON.stringify(f.roots.slice(0, -1))}) {
   const admitted = store.acquire(root, "old-root", {kind:"update"});
   if (admitted.kind !== "acquired") throw new Error("Root fixture failed");
   parents.push(admitted.lease);
-  const child = store.acquire(root + "/.aurotrone-update-child-delegated", "doctor", {kind:"update"}, false, undefined, admitted.lease);
+  const child = store.acquire(root + "/.max-update-child-delegated", "doctor", {kind:"update"}, false, undefined, admitted.lease);
   if (child.kind !== "acquired") throw new Error("Delegated fixture failed");
   delegated.push(child.lease);
 }
@@ -243,7 +243,7 @@ const command = await createManagedCommandProcessCustody({ roots: ${JSON.stringi
 } });
 command.custody.reserve([process.execPath, "-e", "process.stdin.resume()"]).spawned({pid: ${holder.pid}, startedAt: null});
 // Reopen an orphan produced before canonical anchors existed, without using the new producer.
-const orphan = store.acquire(${JSON.stringify(`${f.roots.at(-1)!}/.aurotrone-update-child-historical-command`)}, "tracked-owner", {kind:"update", custody:"reserved"});
+const orphan = store.acquire(${JSON.stringify(`${f.roots.at(-1)!}/.max-update-child-historical-command`)}, "tracked-owner", {kind:"update", custody:"reserved"});
 if (orphan.kind !== "acquired" || !store.bindUpdateChildren([orphan.lease], store.processIdentity(${holder.pid}))) throw new Error("Historical orphan fixture failed");
 (await createManagedCommandProcessCustody({ roots: [${JSON.stringify(pendingRoot)}], runId: "pending-owner", databaseIdentity: command.databaseIdentity })).custody.reserve([process.execPath]);
 process.kill(process.pid, "SIGKILL");
@@ -326,7 +326,7 @@ function originalFixture() {
     ...options,
     existingIdentity: acquired.originalDatabaseIdentity,
   });
-  const childKey = `${root}/.aurotrone-update-child-unknown`;
+  const childKey = `${root}/.max-update-child-unknown`;
   return { root, childKey, databasePath, original: acquired.lease, ...store };
 }
 

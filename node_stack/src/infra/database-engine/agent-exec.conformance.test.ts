@@ -8,11 +8,11 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { runAgentExecWithMock } from "../../commands/agent-exec.test-helpers.js";
 import { createTestRuntime } from "../../commands/test-runtime-config-helpers.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -21,12 +21,12 @@ import { resolveDatabaseEngineSelection } from "./config.js";
 import { withDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 beforeAll(() => installDatabaseProcessRole("cli-oneshot"));
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetDatabaseEngineSelectionForTest();
   clearRuntimeConfigSnapshot();
 });
@@ -35,9 +35,9 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
   "exec writes to its own selected state store (%s)",
   async (mode) => {
     const root = directories.make("agent-exec-postgres-");
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const schemaPrefix = `exec_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       database: {
         engine: "postgres",
@@ -63,8 +63,8 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
         {
           VITEST: undefined,
           NODE_ENV: undefined,
-          AUROTRONE_STATE_DIR: root,
-          AUROTRONE_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: root,
+          MAX_CONFIG_PATH: configPath,
           EXEC_CONFORMANCE_DSN: connection,
         },
         async () => {
@@ -73,8 +73,8 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
             await withDatabaseEngineSelection(
               await resolveDatabaseEngineSelection(config),
               async () => {
-                openAurotroneStateDatabase();
-                await closeAurotroneStateDatabaseAsync();
+                openMaxStateDatabase();
+                await closeMaxStateDatabaseAsync();
               },
             );
           }
@@ -92,17 +92,17 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
             createTestRuntime(),
             async () => {
               const pathname = path.join(
-                process.env.AUROTRONE_STATE_DIR!,
+                process.env.MAX_STATE_DIR!,
                 "state",
-                "aurotrone.sqlite",
+                "max.sqlite",
               );
-              const { db } = openAurotroneStateDatabase();
+              const { db } = openMaxStateDatabase();
               db.prepare(
                 "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
               ).run("exec.proof", '"persisted"', 1);
               using local = openNodeSqliteDatabase(pathname, { readOnly: true });
               if (retained) {
-                const row = local.prepare("SELECT schema FROM aurotrone_engine_anchor").get() as {
+                const row = local.prepare("SELECT schema FROM max_engine_anchor").get() as {
                   schema: string;
                 };
                 expect(
@@ -135,7 +135,7 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
         },
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await dropPostgresTestSchemas(client, schemaPrefix);
       await client.end();
     }

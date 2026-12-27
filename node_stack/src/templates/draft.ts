@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import { stringify } from "yaml";
 import {
   type TemplateDraftDocument,
@@ -12,7 +12,7 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { isSelfContainedSvg } from "../../packages/gateway-protocol/src/svg-image.js";
 import { FsSafeError, root as fsSafeRoot } from "../infra/fs-safe.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import {
   isImageProcessorUnavailableError,
@@ -56,7 +56,7 @@ export function templateDraftRelativePath(draftId: string): string {
   if (!DRAFT_ID.test(draftId)) {
     throw new TemplateProjectError("invalid_draft_id", "Invalid Template draft id.");
   }
-  return `.aurotrone/template-drafts/${draftId}.json`;
+  return `.max/template-drafts/${draftId}.json`;
 }
 
 export async function createTemplateDraft(workspaceDir: string, assertCurrent?: () => void) {
@@ -98,7 +98,7 @@ function assertPortableContent(path: string, content: string) {
     !isSafeTemplateRelativePath(path) ||
     path.includes("\\") ||
     segments.some((part) =>
-      /^(?:\.env(?:\..*)?|\.git|\.aurotrone|memory(?:\.md)?|user\.md|sessions?|transcripts?|credentials?|auth-profiles\.json|secrets?)$/.test(
+      /^(?:\.env(?:\..*)?|\.git|\.max|memory(?:\.md)?|user\.md|sessions?|transcripts?|credentials?|auth-profiles\.json|secrets?)$/.test(
         part,
       ),
     ) ||
@@ -408,7 +408,7 @@ export async function prepareTemplateDraft(params: {
   const files: Array<{ path: string; content: string | Buffer; executable?: true }> = [
     {
       path: "package.json",
-      content: `${JSON.stringify({ name, version: proposal.version, aurotrone: { template: "AURO.md" } }, null, 2)}\n`,
+      content: `${JSON.stringify({ name, version: proposal.version, max: { template: "AURO.md" } }, null, 2)}\n`,
     },
     { path: "AURO.md", content: manifest },
     ...proposal.files,
@@ -429,7 +429,7 @@ export async function prepareTemplateDraft(params: {
     names.add(key);
   }
   const staging = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
+    rootDir: resolvePreferredMaxTmpDir(),
     prefix: "template-draft-",
     dirMode: 0o700,
     mode: 0o600,

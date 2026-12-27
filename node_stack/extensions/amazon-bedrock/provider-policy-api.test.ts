@@ -9,7 +9,7 @@ describe("amazon-bedrock provider-policy-api", () => {
     task: "chat",
     classes: ["fixture:other"],
   } as const;
-  const cacheClass = "aurotrone:amazon-bedrock-claude-cache";
+  const cacheClass = "max:amazon-bedrock-claude-cache";
 
   it.each([
     cacheRoute.modelId,
@@ -29,7 +29,7 @@ describe("amazon-bedrock provider-policy-api", () => {
   it.each([
     { provider: "amazon-bedrock-custom" },
     { runtime: "cli" },
-    { classes: ["aurotrone:gpt-5-prompt"] },
+    { classes: ["max:gpt-5-prompt"] },
     { modelId: "amazon.nova-micro-v1:0" },
     { modelId: "claude-sonnet-5" },
     { modelId: "anthropic.claude-sonnet-5-v1:0/gpt-5.4" },
@@ -80,11 +80,11 @@ describe("amazon-bedrock provider-policy-api", () => {
   });
 
   const ergo = "amazon.ergo-1.0";
-  const ergoClass = "aurotrone:amazon-bedrock-ergo";
+  const ergoClass = "max:amazon-bedrock-ergo";
   const route = {
     provider: "amazon-bedrock",
     modelId: `us.${ergo}`,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     api: "bedrock-converse-stream",
     modelProfileDefaultThinkingLevel: "high",
     reasoning: true,
@@ -121,7 +121,7 @@ describe("amazon-bedrock provider-policy-api", () => {
     { catalogCanonicalModelId: "" },
     { provider: "other" },
     { runtime: "native" },
-    { classes: ["aurotrone:gpt-5-prompt"] },
+    { classes: ["max:gpt-5-prompt"] },
   ])("does not attach Ergo to a conflicting route %j", (change) => {
     expect(
       resolveModelProfileClasses({ ...cacheRoute, modelId: route.modelId, ...change }),

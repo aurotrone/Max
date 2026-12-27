@@ -25,10 +25,10 @@ import { probePortUsage } from "../../infra/ports-probe.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import {
-  createAurotroneDatabaseMaintenanceScope,
-  type AurotroneDatabaseMaintenanceScope,
-} from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  createMaxDatabaseMaintenanceScope,
+  type MaxDatabaseMaintenanceScope,
+} from "../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import { UpdatePreMutationError } from "./shared.js";
 import {
@@ -64,7 +64,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
   assertCaller();
   return await withGatewayServiceOperationLock(params.env, async (assertNative) => {
     let processOwner: ReturnType<typeof acquireGatewayStateOwner> | undefined;
-    let maintenance: AurotroneDatabaseMaintenanceScope | undefined;
+    let maintenance: MaxDatabaseMaintenanceScope | undefined;
     const assertCurrent = () => {
       assertCaller();
       assertNative();
@@ -77,7 +77,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
           : "";
       throw new UpdatePreMutationError(
         "runtime-artifact-publication",
-        `${inspectionDetail}Runtime artifacts must be republished (this update changed them or they were already stale), but the affected Gateway is running or its offline state could not be verified. Run \`${formatCliCommand("aurotrone gateway status --deep", params.env)}\`, stop the affected Gateway with \`${formatCliCommand("aurotrone gateway stop --force", params.env)}\`, and retry the original command.`,
+        `${inspectionDetail}Runtime artifacts must be republished (this update changed them or they were already stale), but the affected Gateway is running or its offline state could not be verified. Run \`${formatCliCommand("max gateway status --deep", params.env)}\`, stop the affected Gateway with \`${formatCliCommand("max gateway stop --force", params.env)}\`, and retry the original command.`,
         { cause },
       );
     };
@@ -118,7 +118,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
       Boolean(a.stat && b.stat && a.stat.dev === b.stat.dev && a.stat.ino === b.stat.ino);
     const outputPaths = params.outputPaths ?? [
       "dist-runtime",
-      path.join("dist", "extensions", "node_modules", "aurotrone"),
+      path.join("dist", "extensions", "node_modules", "max"),
     ];
     const parentPaths = new Set([""]);
     for (const output of outputPaths) {
@@ -260,7 +260,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
       ) {
         refuse(linuxInspectionError);
       }
-      const database = await outputIdentity(resolveAurotroneStateSqlitePath(state.env));
+      const database = await outputIdentity(resolveMaxStateSqlitePath(state.env));
       assertCurrent();
       const inspected = await inspectServing(state.command);
       const serving = inspected?.serving;
@@ -344,7 +344,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
         if (!before.disjoint) {
           const owner = acquireGatewayStateOwner({ databasePath: before.database.real });
           processOwner = owner;
-          maintenance = createAurotroneDatabaseMaintenanceScope({
+          maintenance = createMaxDatabaseMaintenanceScope({
             schemaMaintenance: true,
             assertOwnerCurrent: () => {
               assertNative();

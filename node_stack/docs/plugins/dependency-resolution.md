@@ -1,16 +1,16 @@
 ---
-summary: "How Aurotrone installs plugin packages and resolves plugin dependencies"
+summary: "How Max installs plugin packages and resolves plugin dependencies"
 read_when:
   - You are debugging plugin package installs
   - You are changing plugin startup, doctor, or package-manager install behavior
-  - You are maintaining packaged Aurotrone installs or bundled plugin manifests
+  - You are maintaining packaged Max installs or bundled plugin manifests
 title: "Plugin dependency resolution"
 sidebarTitle: "Dependencies"
 ---
 
-Aurotrone handles plugin dependencies at install/update time only. Runtime
+Max handles plugin dependencies at install/update time only. Runtime
 loading never runs a package manager, repairs a dependency tree, or mutates
-the Aurotrone package directory.
+the Max package directory.
 
 ## Responsibility split
 
@@ -18,11 +18,11 @@ Plugin packages own their dependency graph:
 
 - Runtime dependencies live in the plugin package's `dependencies` or
   `optionalDependencies`.
-- SDK/core imports are peer or supplied Aurotrone imports.
+- SDK/core imports are peer or supplied Max imports.
 - Local development plugins bring their own already-installed dependencies.
-- npm and git plugins install into Aurotrone-owned package roots.
+- npm and git plugins install into Max-owned package roots.
 
-Aurotrone owns only the plugin lifecycle:
+Max owns only the plugin lifecycle:
 
 - Discover the plugin source.
 - Install or update the package when explicitly requested.
@@ -32,30 +32,30 @@ Aurotrone owns only the plugin lifecycle:
 
 ## Install roots
 
-Aurotrone uses stable per-source roots:
+Max uses stable per-source roots:
 
 - npm packages install into per-plugin projects under
-  `~/.aurotrone/npm/projects/<encoded-package>`.
-- git packages clone under `~/.aurotrone/git`.
+  `~/.max/npm/projects/<encoded-package>`.
+- git packages clone under `~/.max/git`.
 - Local/path/archive installs are copied or referenced without dependency
   repair.
 
-These roots are durable install state, not caches. Deleting `~/.aurotrone/npm` or
-`~/.aurotrone/git` removes every installed external plugin; deployment cleanup
+These roots are durable install state, not caches. Deleting `~/.max/npm` or
+`~/.max/git` removes every installed external plugin; deployment cleanup
 scripts must leave them in place. Superseded plugin generations are retired by
 the Gateway itself.
 
 npm installs run in that per-plugin project root with:
 
 ```bash
-cd ~/.aurotrone/npm/projects/<encoded-package>
+cd ~/.max/npm/projects/<encoded-package>
 npm install --omit=dev --omit=peer --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 ```
 
 ### npm-pack tarball installs
 
-`aurotrone plugins install npm-pack:<path.tgz>` uses the same per-plugin npm
-project root for a local npm-pack tarball: Aurotrone reads the tarball's npm
+`max plugins install npm-pack:<path.tgz>` uses the same per-plugin npm
+project root for a local npm-pack tarball: Max reads the tarball's npm
 metadata, adds it to the managed project as a copied `file:` dependency, runs
 the normal npm install above, then verifies the installed lockfile metadata
 before trusting the plugin. This path exists for package-acceptance and
@@ -80,20 +80,20 @@ If a plugin fails at runtime with a missing import, fix the package manifest
 instead of repairing the managed project by hand. Runtime imports belong in
 the plugin package `dependencies` or `optionalDependencies`; `devDependencies`
 are not installed for managed runtime projects. A local `npm install` inside
-`~/.aurotrone/npm/projects/<encoded-package>` can unblock a temporary
+`~/.max/npm/projects/<encoded-package>` can unblock a temporary
 diagnostic, but it is not package-acceptance proof because the next install or
 update recreates the project from package metadata.
 
 ### Hoisted transitive dependencies
 
 npm may hoist transitive dependencies to the per-plugin project's
-`node_modules` beside the plugin package. Aurotrone scans the managed project
+`node_modules` beside the plugin package. Max scans the managed project
 root before trusting the install, and removes that project on uninstall, so
 hoisted runtime dependencies stay inside that plugin's cleanup boundary.
 
 ### Lockfile policy
 
-Aurotrone-owned npm plugin packages never ship npm lockfiles. The repository
+Max-owned npm plugin packages never ship npm lockfiles. The repository
 uses `pnpm-lock.yaml` as its committed product dependency review boundary, then
 generates npm package locks only in temporary directories to validate the
 publishable dependency graph:
@@ -106,7 +106,7 @@ pnpm deps:npm-lock:check:changed
 The checker strips plugin `devDependencies`, applies the workspace override
 policy, and rejects generated versions absent from `pnpm-lock.yaml`. Nothing
 is written into the checkout. Third-party plugin packages may still contain
-lockfiles according to their own packaging policy; Aurotrone's installer leaves
+lockfiles according to their own packaging policy; Max's installer leaves
 that npm behavior to the installed npm version.
 
 ### Verify a package tarball
@@ -135,7 +135,7 @@ rm -rf "$tmpdir"
 
 ### Bundled runtime dependencies
 
-Aurotrone-owned npm plugin packages can also publish with explicit
+Max-owned npm plugin packages can also publish with explicit
 `bundledDependencies`. The npm publish path overlays the runtime dependency
 name list, strips dev-only workspace metadata from the published manifest,
 stages a separate package directory without source `node_modules`, and runs a
@@ -159,21 +159,21 @@ still stop packaging.
 
 Native-heavy packages (Codex, ACPX, Copilot, llama.cpp,
 memory-lancedb, Microsoft Teams, Tlon) opt out with
-`aurotrone.release.bundleRuntimeDependencies: false`; they still ship a
+`max.release.bundleRuntimeDependencies: false`; they still ship a
 precisely pinned manifest, but npm resolves runtime dependencies during install
 instead of embedding every platform binary in the plugin tarball. The root
-`aurotrone` package also resolves dependencies at install time and does not
+`max` package also resolves dependencies at install time and does not
 bundle its full dependency tree. See
 [dependency locking](/gateway/security/dependency-locking).
 
 ### Host peer dependency
 
-Plugins that import `aurotrone/plugin-sdk/*` declare `aurotrone` as a peer
-dependency. Aurotrone does not let npm install a separate registry copy of the
+Plugins that import `max/plugin-sdk/*` declare `max` as a peer
+dependency. Max does not let npm install a separate registry copy of the
 host package into a managed project, because a stale host package can affect
 npm's peer resolution inside that plugin. Managed npm installs skip npm peer
-resolution/materialization, and Aurotrone reasserts plugin-local
-`node_modules/aurotrone` links for installed packages that declare the host
+resolution/materialization, and Max reasserts plugin-local
+`node_modules/max` links for installed packages that declare the host
 peer, after install or update.
 
 ### git installs
@@ -190,7 +190,7 @@ for a normal Node package.
 
 ## Local plugins
 
-Local plugins are developer-controlled directories. Aurotrone never runs
+Local plugins are developer-controlled directories. Max never runs
 `npm install`, `pnpm install`, or dependency repair for them; if a local
 plugin has dependencies, install them in that plugin before loading it.
 
@@ -207,9 +207,9 @@ A missing dependency at runtime fails plugin load with an error that points
 the operator to an explicit fix:
 
 ```bash
-aurotrone plugins update <id>
-aurotrone plugins install <source>
-aurotrone doctor --fix
+max plugins update <id>
+max plugins install <source>
+max doctor --fix
 ```
 
 `doctor --fix` removes dangling global plugin-runtime symlinks and can
@@ -219,8 +219,8 @@ already-installed local plugin.
 
 ### Nested dependency missing under preserve-symlinks
 
-Known issue in Aurotrone 2026.9.33 and later
-([#175591](https://github.com/aurotrone/aurotrone/issues/175591)): if the
+Known issue in Max 2026.9.33 and later
+([#175591](https://github.com/max/Max/issues/175591)): if the
 Gateway's Node process runs with `--preserve-symlinks` or
 `NODE_PRESERVE_SYMLINKS=1`, an external plugin can fail during register on
 every Gateway start even though its installed package is complete. The missing
@@ -228,7 +228,7 @@ package belongs to one of the plugin's nested dependencies, and the importing
 path is under the Gateway's `plugin-captures` directory:
 
 ```text
-[gateway] [plugins] plugin failed during register: runtime dependencies are missing for externally distributed plugin discord; reinstall or update the plugin package, then restart the Gateway. (Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'mdast-util-to-string' imported from ~/.aurotrone/tmp/plugin-captures/<id>/captures/<build>/package-0/node_modules/@aurotrone/discord/node_modules/mdast-util-from-markdown/lib/index.js)
+[gateway] [plugins] plugin failed during register: runtime dependencies are missing for externally distributed plugin discord; reinstall or update the plugin package, then restart the Gateway. (Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'mdast-util-to-string' imported from ~/.max/tmp/plugin-captures/<id>/captures/<build>/package-0/node_modules/@max/discord/node_modules/mdast-util-from-markdown/lib/index.js)
 ```
 
 When the Gateway captures a plugin, packages from the same `node_modules`
@@ -241,11 +241,11 @@ not help, because the installed package already has every file.
 
 To check whether the Gateway runs with the flag:
 
-- Run `aurotrone gateway status`. Look for `--preserve-symlinks` in the
+- Run `max gateway status`. Look for `--preserve-symlinks` in the
   `Command:` line.
 - Status does not print `NODE_OPTIONS` or `NODE_PRESERVE_SYMLINKS`. Open the
   file shown as `Service file:`, and any environment file it loads, and look
-  for either variable. On Linux, `systemctl --user cat aurotrone-gateway` prints
+  for either variable. On Linux, `systemctl --user cat max-gateway` prints
   the unit and its drop-ins; use `systemctl cat <unit>` for a system unit.
 - For a foreground Gateway, check `NODE_OPTIONS` and `NODE_PRESERVE_SYMLINKS`
   in the shell that starts it.
@@ -257,13 +257,13 @@ systemd unit, run `systemctl --user daemon-reload` (or
 confirm the channel loads:
 
 ```bash
-aurotrone gateway restart
-aurotrone channels status
+max gateway restart
+max channels status
 ```
 
 ## Bundled plugins
 
-Lightweight and core-critical bundled plugins ship as part of Aurotrone. They
+Lightweight and core-critical bundled plugins ship as part of Max. They
 should either carry no heavy runtime dependency tree, or move out to a
 downloadable package on AuroHub/npm.
 
@@ -277,12 +277,12 @@ installed through the same npm/git/AuroHub path as third-party plugins.
 
 Internal bundled plugins retain their dependency declarations in their own
 manifests. Runtime dependencies that are not compiled into `dist` must also
-be declared in the root Aurotrone package's `dependencies` or
+be declared in the root Max package's `dependencies` or
 `optionalDependencies`, because the root package ships their runtime.
 External plugins keep their runtime dependencies plugin-local.
 
 Source-built Docker images are a composed distribution when
-`AUROTRONE_EXTENSIONS` selects an otherwise external plugin. The frozen install
+`MAX_EXTENSIONS` selects an otherwise external plugin. The frozen install
 first resolves the ordinary root and selected-plugin production trees. Final
 artifact materialization then adds the selected plugins' existing exact runtime
 pins to the distribution manifest and links those installed identities at both
@@ -294,7 +294,7 @@ Package verification uses build-generated
 `dist/runtime-dependency-ownership.json` to identify chunks used only by
 plugins. Each entry binds a chunk filename and SHA-256 hash to its owning
 plugins; every owner must declare the dependency in its bundled or installed
-`@aurotrone/<id>` package manifest. Root imports, including root references to
+`@max/<id>` package manifest. Root imports, including root references to
 otherwise plugin-owned chunks, still require root dependency declarations.
 For candidates built with the metadata producer, missing metadata or changed
 chunk bytes cannot grant a plugin exemption.
@@ -310,7 +310,7 @@ outside plugin regions remain root references. Public package entrypoints always
 count as root-owned. Present but invalid metadata never falls back to region ownership. This
 verification does not change Node's runtime dependency resolution.
 
-In source checkouts, use `pnpm install` followed by `pnpm build`. Aurotrone
+In source checkouts, use `pnpm install` followed by `pnpm build`. Max
 prefers `dist/extensions`, then `dist-runtime/extensions`, and falls back to
 `extensions` when neither built tree is available. pnpm owns the source dependency
 trees: postinstall and build preparation preserve plugin-local versions and
@@ -326,14 +326,14 @@ standalone build below also supports packages that are not yet tracked.
 
 | Install shape                                   | Bundled plugin location                              | Dependency owner                                       |
 | ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Global npm install                              | Built runtime tree inside the package                | Root Aurotrone package for internal bundled runtime     |
+| Global npm install                              | Built runtime tree inside the package                | Root Max package for internal bundled runtime     |
 | Git checkout plus `pnpm install` + `pnpm build` | `dist/extensions`, then `dist-runtime/extensions`    | Root runtime declarations plus plugin manifests        |
 | Unbuilt source checkout                         | `extensions/<id>` fallback when no built tree exists | pnpm workspace with explicit root runtime dependencies |
-| `aurotrone plugins install ...`                  | Managed npm project/git/AuroHub root                 | The plugin install/update flow                         |
+| `max plugins install ...`                  | Managed npm project/git/AuroHub root                 | The plugin install/update flow                         |
 
 For the global npm row, use
-`npm install -g aurotrone --allow-scripts=aurotrone` on npm 12 or npm 11.16+.
-On npm 11.15 and earlier, omit `--allow-scripts=aurotrone`. Plugin dependency
+`npm install -g max --allow-scripts=max` on npm 12 or npm 11.16+.
+On npm 11.15 and earlier, omit `--allow-scripts=max`. Plugin dependency
 convergence remains intentionally script-disabled and continues to use the
 `--ignore-scripts` commands above.
 
@@ -351,7 +351,7 @@ This requires existing root SDK output in `dist/plugin-sdk` and the selected
 package's standalone runtime output. If the package output is missing, build
 it first with `node scripts/lib/plugin-npm-runtime-build.mjs extensions/<package>`.
 The standalone build runs the selected package's asset build command and copies
-its declared `aurotrone.build.staticAssets` into `dist`, including for new packages
+its declared `max.build.staticAssets` into `dist`, including for new packages
 that are not yet tracked by Git. Missing declared source files fail the build.
 
 Root and standalone builds resolve sources under `node_modules/<package>/...`
@@ -359,7 +359,7 @@ from the plugin's installed dependency, including hoisted installs. These are
 physical package paths; subpath export maps do not restrict the declared assets.
 A missing file in the selected dependency does not borrow another installed version.
 
-Declare private worker source files in `aurotrone.build.workerEntries`, using
+Declare private worker source files in `max.build.workerEntries`, using
 package-relative paths such as `./src/store.worker.ts`. The standalone build
 emits them at matching paths under `dist`, such as `dist/src/store.worker.js`
 (`.cjs` for CommonJS packages). These entries are also included when the plugin
@@ -367,8 +367,8 @@ is selected for the root bundled build. Declaring a worker does not register it
 as a plugin entrypoint or add a public package export.
 
 The preparation command does not rebuild either output or execute plugin code.
-It only links the checkout as `node_modules/aurotrone` for a real immediate
-source package that declares `aurotrone` in `peerDependencies` or `dependencies`.
+It only links the checkout as `node_modules/max` for a real immediate
+source package that declares `max` in `peerDependencies` or `dependencies`.
 It does not install third-party dependencies; those must already be available
 through the pnpm workspace.
 
@@ -380,10 +380,10 @@ this setup or runs a package manager.
 
 ## Legacy cleanup
 
-Older Aurotrone versions generated bundled-plugin dependency roots at startup
+Older Max versions generated bundled-plugin dependency roots at startup
 or during doctor repair. Packaged postinstall now cleans only its own
 installation: obsolete bundled-plugin `node_modules` and
-`.aurotrone-install-stage*` directories under `dist/extensions`, `dist` files
+`.max-install-stage*` directories under `dist/extensions`, `dist` files
 absent from the packaged inventory, and empty `dist` directories.
 
 `doctor --fix` removes global Node-prefix package symlinks into
@@ -394,7 +394,7 @@ installation or profile. Since 2026.9.2 the deprecated
 `core/doctor/legacy-plugin-dependencies` selector is informational only; it no
 longer scans shared roots for removal.
 
-A shared `~/.aurotrone/npm/node_modules` root was the npm install layout before
+A shared `~/.max/npm/node_modules` root was the npm install layout before
 2026.5.28. Install, update, uninstall, and doctor flows still recognize that
 legacy flat root for recovery and cleanup only. Installs from 2026.5.28 onward
 create per-plugin project roots instead.

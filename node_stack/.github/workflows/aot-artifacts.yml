@@ -45,7 +45,7 @@ jobs:
       SOURCE_SHA: ${{ github.sha }}
       GIT_COMMIT: ${{ github.sha }}
       MACOSX_DEPLOYMENT_TARGET: "27.0"
-      AUROTRONE_MACOS_DEPLOYMENT_TARGET: "27.0"
+      MAX_MACOS_DEPLOYMENT_TARGET: "27.0"
       TOOLCHAIN_RUN_ID: ${{ inputs.toolchain_run_id }}
       TOOLCHAIN_ARTIFACT_ID: ${{ inputs.toolchain_artifact_id }}
       TOOLCHAIN_BUNDLE_SHA256: ${{ inputs.toolchain_bundle_sha256 }}
@@ -60,12 +60,12 @@ jobs:
           [[ "$TOOLCHAIN_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
           [[ "$TOOLCHAIN_BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
           [[ "$MIN_MEMORY_GIB" =~ ^[1-9][0-9]{0,3}$ ]] || exit 1
-          AOT_ROOT="$RUNNER_TEMP/aurotrone-aot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          AOT_ROOT="$RUNNER_TEMP/max-aot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           {
             echo "AOT_ROOT=$AOT_ROOT"
-            echo "AUROTRONE_STATE_DIR=$AOT_ROOT/state"
-            echo "AUROTRONE_CONFIG_PATH=$AOT_ROOT/config.json"
-            echo "AUROTRONE_NO_RESPAWN=1"
+            echo "MAX_STATE_DIR=$AOT_ROOT/state"
+            echo "MAX_CONFIG_PATH=$AOT_ROOT/config.json"
+            echo "MAX_NO_RESPAWN=1"
           } >> "$GITHUB_ENV"
           mkdir -p "$AOT_ROOT/evidence" "$AOT_ROOT/tmp"
 
@@ -83,12 +83,12 @@ jobs:
           git status --porcelain > "$AOT_ROOT/evidence/source-status.txt"
           test ! -s "$AOT_ROOT/evidence/source-status.txt"
           build_timestamp="$(date -u -r "$(git show -s --format=%ct "$SOURCE_SHA")" '+%Y-%m-%dT%H:%M:%S.000Z')"
-          echo "AUROTRONE_BUILD_TIMESTAMP=$build_timestamp" >> "$GITHUB_ENV"
+          echo "MAX_BUILD_TIMESTAMP=$build_timestamp" >> "$GITHUB_ENV"
           printf '%s\n' "$build_timestamp" > "$AOT_ROOT/evidence/build-timestamp.txt"
 
       - name: Check artifact helper boundaries
         env:
-          TMPDIR: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
+          TMPDIR: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
         run: python3 test/scripts/test_aot_artifact.py
 
       - name: Admit native host and storage
@@ -114,7 +114,7 @@ jobs:
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/download
+          path: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/download
 
       - name: Verify and extract pinned standard compiler
         run: python3 "$AOT_ROOT/helper.py" extract
@@ -127,16 +127,16 @@ jobs:
 
       - name: Build canonical runtime and UI
         env:
-          TMPDIR: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
+          TMPDIR: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
         shell: bash
         run: |
           set -euo pipefail
           python3 "$AOT_ROOT/helper.py" measure runtime -- pnpm build
-          AUROTRONE_CONTROL_UI_RELEASE_BUILD=1 python3 "$AOT_ROOT/helper.py" measure ui -- pnpm ui:build
+          MAX_CONTROL_UI_RELEASE_BUILD=1 python3 "$AOT_ROOT/helper.py" measure ui -- pnpm ui:build
 
       - name: Compile emitted-JS AOT
         env:
-          TMPDIR: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
+          TMPDIR: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/tmp
         shell: bash
         run: |
           set -euo pipefail
@@ -150,8 +150,8 @@ jobs:
       - name: Upload unsigned experimental artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: aurotrone-aot-js-darwin-arm64-macos27-only-unsigned-${{ github.sha }}
-          path: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/aurotrone-aot-js-darwin-arm64-macos27-only.tar.gz
+          name: max-aot-js-darwin-arm64-macos27-only-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/max-aot-js-darwin-arm64-macos27-only.tar.gz
           retention-days: 7
           if-no-files-found: error
           compression-level: 0
@@ -160,8 +160,8 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: aurotrone-aot-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/aurotrone-aot-${{ github.run_id }}-${{ github.run_attempt }}/evidence
+          name: max-aot-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/max-aot-${{ github.run_id }}-${{ github.run_attempt }}/evidence
           retention-days: 14
           if-no-files-found: ignore
 

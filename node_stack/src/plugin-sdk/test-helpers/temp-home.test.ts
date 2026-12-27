@@ -23,8 +23,8 @@ it.each(["joined", "kill-error", "exit-timeout"])(
     const ownerRoot = tempDirs.make("sdk-home-owner-");
     const owner = createVitestResourceOwner(ownerRoot);
     const runtimeSource =
-      "require('node:fs').writeFileSync(require('node:path').join(process.env.AUROTRONE_STATE_DIR, 'child.txt'), 'child state'); process.stdout.write('ready'); setInterval(() => {}, 1_000);";
-    const { HOME, AUROTRONE_STATE_DIR } = process.env;
+      "require('node:fs').writeFileSync(require('node:path').join(process.env.MAX_STATE_DIR, 'child.txt'), 'child state'); process.stdout.write('ready'); setInterval(() => {}, 1_000);";
+    const { HOME, MAX_STATE_DIR } = process.env;
     const inputFailure = new Error("CLI interaction failed");
     const cleanupSessionState = sessionCleanup.cleanupSessionStateForTest;
     const cleanupSignals: (NodeJS.Signals | null | undefined)[] = [];
@@ -68,7 +68,7 @@ it.each(["joined", "kill-error", "exit-timeout"])(
 
       expect(hasUnjoinedWork(failure)).toBe(unjoined);
       expect(process.env.HOME).toBe(HOME);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(AUROTRONE_STATE_DIR);
+      expect(process.env.MAX_STATE_DIR).toBe(MAX_STATE_DIR);
       if (unjoined) {
         expect(failure).toMatchObject({ cause: inputFailure });
         expect(child).toMatchObject({ exitCode: null, signalCode: null });
@@ -78,7 +78,7 @@ it.each(["joined", "kill-error", "exit-timeout"])(
           expect(String(failure)).toContain("did not exit within 5000ms after SIGKILL");
         }
         expect(await read(path.join(home!, "owned.txt"))).toBe("retain while live");
-        expect(await read(path.join(home!, ".aurotrone", "child.txt"))).toBe("child state");
+        expect(await read(path.join(home!, ".max", "child.txt"))).toBe("child state");
       } else {
         expect(failure).toBe(inputFailure);
         expect(cleanupSignals).toEqual(["SIGKILL"]);
@@ -92,7 +92,7 @@ it.each(["joined", "kill-error", "exit-timeout"])(
         await stopChildProcess(child, 1_000);
       }
       if (home) {
-        await cleanupSessionState({ stateDir: path.join(home, ".aurotrone") });
+        await cleanupSessionState({ stateDir: path.join(home, ".max") });
         await fs.rm(home, { recursive: true, force: true });
       }
     }

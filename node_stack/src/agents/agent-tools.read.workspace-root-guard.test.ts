@@ -2,7 +2,7 @@ import path from "node:path";
 import { Type } from "typebox";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
-  createAurotroneReadTool,
+  createMaxReadTool,
   wrapToolWorkspaceRootGuardWithOptions,
 } from "./agent-tools.read.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
@@ -61,7 +61,7 @@ it("adds a workspace-safe hint without executing a rejected path", async () => {
     new Error("Path escapes sandbox root (/tmp/root): /tmp/meta.jsonl"),
   );
   await expect(guard("/tmp/meta.jsonl")).rejects.toThrow(
-    /Path escapes sandbox root .* Use a relative path under `.aurotrone\/tmp\/` inside the workspace/,
+    /Path escapes sandbox root .* Use a relative path under `.max\/tmp\/` inside the workspace/,
   );
   expect(execute).not.toHaveBeenCalled();
 });
@@ -118,7 +118,7 @@ it.each(["guard", "read"])("%s rejects paths emptied by suffix stripping", async
   const guarded = wrapper === "guard";
   const wrapped = guarded
     ? wrapToolWorkspaceRootGuardWithOptions(tool, root, { pathParamKeys: ["outPath"] })
-    : createAurotroneReadTool(tool);
+    : createMaxReadTool(tool);
   await expect(
     wrapped.execute("empty", { [guarded ? "outPath" : "path"]: "</arg_value>>" }),
   ).rejects.toThrow(
@@ -128,7 +128,7 @@ it.each(["guard", "read"])("%s rejects paths emptied by suffix stripping", async
   expect(execute).not.toHaveBeenCalled();
 });
 it("repairs Office paths and strips XML suffixes before reading", async () => {
-  await createAurotroneReadTool(tool).execute("read", {
+  await createMaxReadTool(tool).execute("read", {
     path: "reports/final.docodex</arg_value>>",
   });
   expect(execute.mock.calls[0]?.[1]).toEqual({ path: "reports/final.docx", offset: 1 });

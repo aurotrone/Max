@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { assertNoSymlinkParentsSync } from "@aurotrone/fs-safe/advanced";
-import * as replaceFile from "@aurotrone/fs-safe/atomic";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { assertNoSymlinkParentsSync } from "@max/fs-safe/advanced";
+import * as replaceFile from "@max/fs-safe/atomic";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { classifyDoctorMigrationBackupPath } from "../commands/doctor-migration-backup-names.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -80,7 +80,7 @@ const RestoreConflictSchema = z.object({
   reason: z.string(),
   sourcePath: AbsolutePathSchema,
 });
-const GithubIssueMarkerSchema = z.string().regex(/^aurotrone-report:[a-f0-9]{64}$/u);
+const GithubIssueMarkerSchema = z.string().regex(/^max-report:[a-f0-9]{64}$/u);
 const MigrationGithubIssueSchema = z.object({
   marker: GithubIssueMarkerSchema,
   status: z.literal("attempted"),

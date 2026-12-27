@@ -9,7 +9,7 @@ import { createControlUiSessionRow } from "../test-helpers/control-ui-session-fi
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Sidebar catalog scope" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it("discovers and opens ordinary guest sessions without requesting the external catalog", async () => {
@@ -39,7 +39,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}new`);
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       const session = sidebar.locator(`[data-session-key="${key}"]`).first();
       await session.waitFor({ state: "visible" });
       if (artifactDir) {

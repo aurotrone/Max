@@ -6,9 +6,9 @@ it.each([
   { nixMode: "1", notice: " ", enabled: true, guidance: undefined },
   { notice: "Edit in Console.", enabled: false, guidance: undefined },
 ])("reports the config write policy for %j", ({ readOnly, nixMode, notice, enabled, guidance }) => {
-  vi.stubEnv("AUROTRONE_CONFIG_READONLY", readOnly);
-  vi.stubEnv("AUROTRONE_NIX_MODE", nixMode);
-  vi.stubEnv("AUROTRONE_CONFIG_READONLY_NOTICE", notice);
+  vi.stubEnv("MAX_CONFIG_READONLY", readOnly);
+  vi.stubEnv("MAX_NIX_MODE", nixMode);
+  vi.stubEnv("MAX_CONFIG_READONLY_NOTICE", notice);
   onTestFinished(() => {
     vi.unstubAllEnvs();
   });
@@ -51,13 +51,13 @@ it.each([undefined, false, true])(
 );
 
 it.each([undefined, false, true])(
-  "projects Aurotrone ID only for explicit opt-in: %s",
+  "projects Max ID only for explicit opt-in: %s",
   (enabled) => {
-    const result = resolveControlUiBootstrapPresentation({ gateway: { aurotroneId: { enabled } } });
+    const result = resolveControlUiBootstrapPresentation({ gateway: { maxId: { enabled } } });
     if (enabled) {
-      expect(result).toHaveProperty("aurotroneIdEnabled", true);
+      expect(result).toHaveProperty("maxIdEnabled", true);
     } else {
-      expect(result).not.toHaveProperty("aurotroneIdEnabled");
+      expect(result).not.toHaveProperty("maxIdEnabled");
     }
   },
 );

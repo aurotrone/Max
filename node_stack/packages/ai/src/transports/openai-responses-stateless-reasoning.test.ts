@@ -1,4 +1,4 @@
-import type { Context } from "@aurotrone/llm-core";
+import type { Context } from "@max/llm-core";
 import { describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { convertResponsesMessages as convertProviderResponsesMessages } from "../providers/openai-responses-shared.js";
@@ -20,7 +20,7 @@ function history(sessionId: string): Context {
     type: "thinking" as const,
     thinking: "",
     thinkingSignature: JSON.stringify(item),
-    aurotroneReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
+    maxReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
       ...identity,
       sessionId,
     }),

@@ -40,7 +40,7 @@ type Row = Record<string, unknown>;
 
 function fixture() {
   const base = fs.realpathSync(dirs.make("installed-watch-"));
-  const root = path.join(base, "prefix/aurotrone");
+  const root = path.join(base, "prefix/max");
   fs.mkdirSync(root, { recursive: true });
   for (const [relative, entry] of Object.entries(captured.files)) {
     expect(hash(entry.source)).toBe(entry.sha256);
@@ -48,11 +48,11 @@ function fixture() {
     fs.writeFileSync(path.join(root, relative), entry.source);
   }
   const dependency = path.resolve(
-    path.dirname(require.resolve("@aurotrone/fs-safe-captured-0.27.1/json")),
+    path.dirname(require.resolve("@max/fs-safe-captured-0.27.1/json")),
     "..",
   );
-  fs.mkdirSync(path.join(root, "node_modules/@aurotrone"), { recursive: true });
-  const dependencyRoot = path.join(root, "node_modules/@aurotrone/fs-safe");
+  fs.mkdirSync(path.join(root, "node_modules/@max"), { recursive: true });
+  const dependencyRoot = path.join(root, "node_modules/@max/fs-safe");
   fs.cpSync(dependency, dependencyRoot, { recursive: true });
   for (const relative of [
     "",
@@ -65,7 +65,7 @@ function fixture() {
     }
   }
   writeJson(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     type: "module",
     version: "0.0.0",
   });
@@ -75,10 +75,10 @@ function fixture() {
   });
   fs.mkdirSync(path.join(root, "dist/state"));
   fs.writeFileSync(
-    path.join(root, "dist/state/aurotrone-state-lease-heartbeat.worker.js"),
+    path.join(root, "dist/state/max-state-lease-heartbeat.worker.js"),
     "export {};\n",
   );
-  fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(root, "max.mjs"), "export {};\n");
   const entry = path.join(root, "dist/watch-owner.mjs");
   const specPath = path.join(base, "spec.json");
   const resultPath = path.join(base, "result.json");
@@ -160,10 +160,10 @@ function fixture() {
         // Observe prepared-runtime custody while its real registration is active.
         // Source compiler setup is outside this helper-lifetime fixture.
         process.env.NODE_OPTIONS = ${JSON.stringify(`--import=${observer}`)};
-        process.env.AUROTRONE_INSTALLED_TERMINAL_OBSERVER = ${JSON.stringify(specPath)};
+        process.env.MAX_INSTALLED_TERMINAL_OBSERVER = ${JSON.stringify(specPath)};
         await import(${JSON.stringify(observer)});
          if(mode.startsWith("retained")) {
-           const key = Symbol.for("aurotrone.retainedUpdateRuntimes");
+           const key = Symbol.for("max.retainedUpdateRuntimes");
            const descriptor = Object.getOwnPropertyDescriptor(globalThis,key);
            const active = descriptor.value;
            let reads = 0;
@@ -209,9 +209,9 @@ function fixture() {
   const spec = {
     root,
     directory,
-    bin: path.join(base, "bin/aurotrone"),
-    stateDatabase: path.join(base, "state/aurotrone.sqlite"),
-    agentDatabase: path.join(base, "agent/aurotrone-agent.sqlite"),
+    bin: path.join(base, "bin/max"),
+    stateDatabase: path.join(base, "state/max.sqlite"),
+    agentDatabase: path.join(base, "agent/max-agent.sqlite"),
     journal: path.join(base, "control/journal.sqlite"),
     escrow: path.join(base, "escrow"),
     heartbeatWorkers: [bindInventory()],
@@ -220,13 +220,13 @@ function fixture() {
   const env = {
     ...process.env,
     NODE_OPTIONS: `--import=${observer}`,
-    AUROTRONE_INSTALLED_TERMINAL_OBSERVER: specPath,
+    MAX_INSTALLED_TERMINAL_OBSERVER: specPath,
     NODE_V8_COVERAGE: undefined,
     NODE_COMPILE_CACHE: undefined,
-    AUROTRONE_LOG_LEVEL: "silent",
+    MAX_LOG_LEVEL: "silent",
     TMPDIR: base,
     HOME: base,
-    AUROTRONE_STATE_DIR: path.join(base, "state"),
+    MAX_STATE_DIR: path.join(base, "state"),
   };
   return {
     base,
@@ -261,7 +261,7 @@ function run(f: ReturnType<typeof fixture>, mode = "joined") {
       f.entry,
       mode,
     ],
-    retained ? { ...f.env, NODE_OPTIONS: "", AUROTRONE_INSTALLED_TERMINAL_OBSERVER: "" } : f.env,
+    retained ? { ...f.env, NODE_OPTIONS: "", MAX_INSTALLED_TERMINAL_OBSERVER: "" } : f.env,
     retained ? 20_000 : 10_000,
   );
   expect(result.status, result.stderr).toBe(0);
@@ -292,7 +292,7 @@ function absence(directory: string): InstalledTerminalProcessAbsence[] {
       `import {captureInstalledTerminalProcessAbsence} from ${JSON.stringify(observer)};
      console.log(JSON.stringify(captureInstalledTerminalProcessAbsence(${JSON.stringify(directory)})));`,
       {
-        env: { ...process.env, NODE_OPTIONS: "", AUROTRONE_INSTALLED_TERMINAL_OBSERVER: "" },
+        env: { ...process.env, NODE_OPTIONS: "", MAX_INSTALLED_TERMINAL_OBSERVER: "" },
         timeout: 10_000,
       },
     ),
@@ -431,7 +431,7 @@ it.each(["host", "parent", "resolver", "dependency", "scope", "symlink"])(
           ? "dist/infra/directory-watch-parent.worker.js"
           : mode === "resolver"
             ? "dist/runtime-process-url-CL3_jEBq.mjs"
-            : "node_modules/@aurotrone/fs-safe/dist/json.js",
+            : "node_modules/@max/fs-safe/dist/json.js",
     );
     if (mode === "scope") {
       writeJson(path.join(f.root, "dist/infra/package.json"), { type: "module" });

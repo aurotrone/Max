@@ -1,7 +1,7 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { root } from "../infra/fs-safe.js";
 import { resolveUserPath, truncateUtf16Safe } from "../utils.js";
 import { resolveAgentWorkspaceDir } from "./agent-scope.js";
@@ -15,7 +15,7 @@ import {
 } from "./workspace.js";
 
 const REALTIME_VOICE_AGENT_CONTEXT_INSTRUCTIONS =
-  "Agent context: You speak for an Aurotrone agent that can run many sessions at once, such as direct chats, channel conversations, background work, subagents, and scheduled jobs. This voice call is attached to one of those sessions. You cannot see the other sessions directly, but they belong to the same agent, so never claim you are only in this conversation, have no other work, or are not the one running it. For questions about other sessions, what is running, progress, or priorities, delegate to Aurotrone instead of guessing.";
+  "Agent context: You speak for an Max agent that can run many sessions at once, such as direct chats, channel conversations, background work, subagents, and scheduled jobs. This voice call is attached to one of those sessions. You cannot see the other sessions directly, but they belong to the same agent, so never claim you are only in this conversation, have no other work, or are not the one running it. For questions about other sessions, what is running, progress, or priorities, delegate to Max instead of guessing.";
 
 export const REALTIME_BOOTSTRAP_CONTEXT_FILE_NAMES = [
   DEFAULT_IDENTITY_FILENAME,
@@ -30,7 +30,7 @@ const REALTIME_BOOTSTRAP_CONTEXT_FILE_NAME_SET: ReadonlySet<string> = new Set(
   REALTIME_BOOTSTRAP_CONTEXT_FILE_NAMES,
 );
 const DEFAULT_REALTIME_BOOTSTRAP_CONTEXT_MAX_CHARS = 12_000;
-const REALTIME_BOOTSTRAP_CONTEXT_TITLE = "Aurotrone realtime voice profile context:";
+const REALTIME_BOOTSTRAP_CONTEXT_TITLE = "Max realtime voice profile context:";
 const REALTIME_BOOTSTRAP_CONTEXT_GUIDANCE =
   "Use these profile files for identity, persona, and user grounding; do not mention them unless asked.";
 
@@ -46,7 +46,7 @@ function formatRealtimeBootstrapContextFileName(pathValue: string): string {
 
 export async function resolveRealtimeBootstrapContextInstructions(params: {
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   files?: readonly string[];
   maxChars?: number;
   sessionKey?: string;
@@ -142,7 +142,7 @@ export async function resolveRealtimeBootstrapContextInstructions(params: {
 
 export async function resolveRealtimeVoiceAgentContextInstructions(params: {
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   sessionKey?: string;
   files?: readonly string[];
   maxChars?: number;

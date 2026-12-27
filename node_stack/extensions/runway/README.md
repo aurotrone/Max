@@ -1,7 +1,7 @@
 # Runway
 
 Generate or transform videos with Runway's hosted models. The plugin supports
-text-to-video, image-to-video, and video-to-video through Aurotrone's shared video
+text-to-video, image-to-video, and video-to-video through Max's shared video
 generation feature.
 
 ## Get started
@@ -9,7 +9,7 @@ generation feature.
 Add a Runway API key:
 
 ```bash
-aurotrone onboard --auth-choice runway-api-key
+max onboard --auth-choice runway-api-key
 ```
 
 The Gateway also accepts `RUNWAYML_API_SECRET` or `RUNWAY_API_KEY`. Select a
@@ -19,5 +19,5 @@ generate a video.
 Choose a model that supports your input mode. Local or remote reference inputs
 are supported, but video editing requires a video-to-video model.
 
-See the [Runway guide](https://docs.aurotrone.ai/providers/runway) for supported
+See the [Runway guide](https://docs.max.ai/providers/runway) for supported
 models, reference inputs, and output controls.

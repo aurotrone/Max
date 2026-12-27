@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeArrayBackedTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeArrayBackedTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { decideSessionExecutionGrant } from "../../agents/admitted-run-context.js";
 import { resolveAgentConfig, resolveAgentRunCwd } from "../../agents/agent-scope-config.js";
 import {
@@ -22,7 +22,7 @@ import { revokeRequesterCronAuthority } from "../../agents/subagents/requester-c
 import { copyToolGrant } from "../../agents/tool-policy-shared.js";
 import { readChannelContextAdmissionEvidence } from "../../channels/message-access/admission-evidence.js";
 import { copyChildSessionPublication } from "../../channels/message-access/child-session-publication.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { conversationIdentityFromMsgContext } from "../../config/sessions/conversation-identity-inbound.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import { getGatewayLocalUserIngress } from "../../gateway/local-user-ingress.js";
@@ -97,7 +97,7 @@ import {
 
 export async function executePreparedReplyRun(
   state: PreparedReplyRunAdmission,
-  readAdmissionConfig: () => AurotroneConfig,
+  readAdmissionConfig: () => MaxConfig,
 ) {
   const {
     context,

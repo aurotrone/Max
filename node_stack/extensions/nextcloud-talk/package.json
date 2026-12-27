@@ -1,25 +1,25 @@
 {
-  "name": "@aurotrone/nextcloud-talk",
+  "name": "@max/nextcloud-talk",
   "version": "2026.12.15",
-  "description": "Aurotrone Nextcloud Talk channel plugin for conversations.",
+  "description": "Max Nextcloud Talk channel plugin for conversations.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -128,8 +128,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/nextcloud-talk",
-      "npmSpec": "@aurotrone/nextcloud-talk",
+      "aurohubSpec": "aurohub:@max/nextcloud-talk",
+      "npmSpec": "@max/nextcloud-talk",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.7"
     },
@@ -137,7 +137,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

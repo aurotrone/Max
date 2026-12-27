@@ -1,8 +1,8 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 
 const GPT5_MODEL_ID_PATTERN = /(?:^|[/:])gpt-5(?:[.-]|$)/i;
 
-export const GPT5_PROMPT_CLASS = "aurotrone:gpt-5-prompt";
+export const GPT5_PROMPT_CLASS = "max:gpt-5-prompt";
 
 /** @deprecated OpenAI/Codex provider-owned prompt overlay helper; do not use from third-party plugins. */
 export function isGpt5ModelId(modelId?: string): boolean {

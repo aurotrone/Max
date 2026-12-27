@@ -11,7 +11,7 @@ import { resetAppHostTestGlobals } from "./app-host.test-support.ts";
 
 afterEach(resetAppHostTestGlobals);
 
-describe("Aurotrone shell event lifecycle", () => {
+describe("Max shell event lifecycle", () => {
   it("refreshes the existing connection indicator for recovery and removed panes only while mounted", () => {
     const shell = createShellOwner();
     shell.connect();

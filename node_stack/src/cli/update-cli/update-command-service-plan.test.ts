@@ -126,10 +126,10 @@ describe("package runtime compatibility guidance", () => {
   });
 
   const processEnv = {
-    AUROTRONE_SQLITE_LIBRARY: "/process/sqlite.dylib",
+    MAX_SQLITE_LIBRARY: "/process/sqlite.dylib",
     HOMEBREW_PREFIX: "/process/homebrew",
   };
-  const libraryEnv = { AUROTRONE_SQLITE_LIBRARY: "/service/sqlite.dylib" };
+  const libraryEnv = { MAX_SQLITE_LIBRARY: "/service/sqlite.dylib" };
   const homebrewEnv = { HOMEBREW_PREFIX: "/service/custom-homebrew" };
   it.each([
     [undefined, processEnv, false],
@@ -145,7 +145,7 @@ describe("package runtime compatibility guidance", () => {
       const executable = nodeRunner ?? "/fixture/app-runtime";
       const serviceEnv: NodeJS.ProcessEnv = {
         ...runtimeEnv,
-        AUROTRONE_GATEWAY_TOKEN: "synthetic-unrelated-secret",
+        MAX_GATEWAY_TOKEN: "synthetic-unrelated-secret",
         NODE_OPTIONS: "--require /unrelated/preload.cjs",
       };
       stubRuntime(
@@ -234,7 +234,7 @@ describe("package runtime compatibility guidance", () => {
       if (runtime.ok) {
         throw new Error("Expected runtime refusal");
       }
-      expect(runtime.failureFacts?.[0]?.message).toContain(`Required: aurotrone@${version}`);
+      expect(runtime.failureFacts?.[0]?.message).toContain(`Required: max@${version}`);
       const report = await prepareUpdateFailureReport(
         createUpdateRunRecordFixture("runtime-refusal", {
           reason: "node-runtime-preflight-failed",
@@ -248,7 +248,7 @@ describe("package runtime compatibility guidance", () => {
         }),
       );
       expect(report.body).not.toContain("private-customer");
-      expect(report.body).toContain(`Target package: aurotrone@${publicVersion}`);
+      expect(report.body).toContain(`Target package: max@${publicVersion}`);
       expect(report.body).toContain(
         `Required runtime: ${nodeEngine === "invalid" ? "[redacted-requirement]" : nodeEngine ? `Node ${nodeEngine}` : "a working Node runtime"}`,
       );
@@ -284,17 +284,17 @@ describe("package runtime compatibility guidance", () => {
         alreadyCurrent: Boolean(sourceRoot),
         service: {
           ...refreshableService,
-          serviceEnv: { AUROTRONE_PROFILE: "work", NVM_DIR: "/custom/node-manager" },
+          serviceEnv: { MAX_PROFILE: "work", NVM_DIR: "/custom/node-manager" },
         },
       });
       const prefix = command === "volta install node@24.22.1" ? "volta run --node 24.22.1 " : "";
-      const sourceEntry = path.join(sourceRoot ?? "/fixture", "aurotrone.mjs");
+      const sourceEntry = path.join(sourceRoot ?? "/fixture", "max.mjs");
       const cli = `node ${process.platform === "win32" ? quotePowerShellArg(sourceEntry) : quoteCliArg(sourceEntry)}`;
       expect(result).toMatchObject({ ok: false, failureFacts: runtimeFailure });
       expect(result.recoverySteps?.[1]).toEqual({
         kind: "preserve-context",
         command:
-          "export AUROTRONE_PROFILE=work; unset AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH AUROTRONE_GATEWAY_PORT AUROTRONE_LAUNCHD_LABEL AUROTRONE_SYSTEMD_UNIT AUROTRONE_WINDOWS_TASK_NAME AUROTRONE_WORKSPACE_DIR",
+          "export MAX_PROFILE=work; unset MAX_HOME MAX_STATE_DIR MAX_CONFIG_PATH MAX_GATEWAY_PORT MAX_LAUNCHD_LABEL MAX_SYSTEMD_UNIT MAX_WINDOWS_TASK_NAME MAX_WORKSPACE_DIR",
       });
       expect(result.recoverySteps?.[2]).toEqual(
         command
@@ -347,11 +347,11 @@ describe("package runtime compatibility guidance", () => {
       service: {
         ...refreshableService,
         serviceEnv: {
-          AUROTRONE_STATE_DIR: "/service state",
-          AUROTRONE_CONFIG_PATH: "config.json",
-          AUROTRONE_SYSTEMD_UNIT: "custom-gateway.service",
-          AUROTRONE_WRAPPER: "/operator/wrapper",
-          AUROTRONE_GATEWAY_TOKEN: "fixture-sensitive-value",
+          MAX_STATE_DIR: "/service state",
+          MAX_CONFIG_PATH: "config.json",
+          MAX_SYSTEMD_UNIT: "custom-gateway.service",
+          MAX_WRAPPER: "/operator/wrapper",
+          MAX_GATEWAY_TOKEN: "fixture-sensitive-value",
         },
       },
     });
@@ -359,14 +359,14 @@ describe("package runtime compatibility guidance", () => {
     expect(result.recoverySteps?.[1]).toEqual({
       kind: "preserve-context",
       command:
-        "export AUROTRONE_STATE_DIR='/service state' AUROTRONE_CONFIG_PATH=/service-launch/config.json AUROTRONE_SYSTEMD_UNIT=custom-gateway.service; unset AUROTRONE_HOME AUROTRONE_PROFILE AUROTRONE_GATEWAY_PORT AUROTRONE_LAUNCHD_LABEL AUROTRONE_WINDOWS_TASK_NAME AUROTRONE_WORKSPACE_DIR",
+        "export MAX_STATE_DIR='/service state' MAX_CONFIG_PATH=/service-launch/config.json MAX_SYSTEMD_UNIT=custom-gateway.service; unset MAX_HOME MAX_PROFILE MAX_GATEWAY_PORT MAX_LAUNCHD_LABEL MAX_WINDOWS_TASK_NAME MAX_WORKSPACE_DIR",
     });
     expect(result.recoverySteps?.at(-1)).toEqual(expectedRuntimeRecoverySteps("24.22.1").at(-1));
     expect(JSON.stringify(result)).not.toContain("fixture-sensitive-value");
   });
 
   it("detects a version manager behind the selected runtime symlink", async () => {
-    await withTempDir("aurotrone-node-manager-", async (root) => {
+    await withTempDir("max-node-manager-", async (root) => {
       const node = path.join(root, ".fnm", "node-versions", "v22.18.0", "bin", "node");
       await fs.mkdir(path.dirname(node), { recursive: true });
       await fs.writeFile(node, "fixture");
@@ -402,7 +402,7 @@ describe("package runtime compatibility guidance", () => {
         {
           kind: "deployment",
           instruction:
-            "Pull or build an Aurotrone image with version 2026.9.4 and Node 90.0.0, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.",
+            "Pull or build an Max image with version 2026.9.4 and Node 90.0.0, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.",
         },
       ],
     });
@@ -419,8 +419,8 @@ describe("package runtime compatibility guidance", () => {
         service: {
           ...refreshableService,
           serviceEnv: {
-            AUROTRONE_STATE_DIR: "C:/service 'state'",
-            AUROTRONE_CONFIG_PATH: "C:/service/config.json",
+            MAX_STATE_DIR: "C:/service 'state'",
+            MAX_CONFIG_PATH: "C:/service/config.json",
           },
         },
       });
@@ -431,7 +431,7 @@ describe("package runtime compatibility guidance", () => {
       expect(result.recoverySteps?.[1]).toEqual({
         kind: "preserve-context",
         command:
-          "Remove-Item Env:AUROTRONE_HOME -ErrorAction SilentlyContinue; $env:AUROTRONE_STATE_DIR = 'C:/service ''state'''; $env:AUROTRONE_CONFIG_PATH = 'C:/service/config.json'; Remove-Item Env:AUROTRONE_PROFILE -ErrorAction SilentlyContinue; Remove-Item Env:AUROTRONE_GATEWAY_PORT -ErrorAction SilentlyContinue; Remove-Item Env:AUROTRONE_LAUNCHD_LABEL -ErrorAction SilentlyContinue; Remove-Item Env:AUROTRONE_SYSTEMD_UNIT -ErrorAction SilentlyContinue; Remove-Item Env:AUROTRONE_WINDOWS_TASK_NAME -ErrorAction SilentlyContinue; Remove-Item Env:AUROTRONE_WORKSPACE_DIR -ErrorAction SilentlyContinue",
+          "Remove-Item Env:MAX_HOME -ErrorAction SilentlyContinue; $env:MAX_STATE_DIR = 'C:/service ''state'''; $env:MAX_CONFIG_PATH = 'C:/service/config.json'; Remove-Item Env:MAX_PROFILE -ErrorAction SilentlyContinue; Remove-Item Env:MAX_GATEWAY_PORT -ErrorAction SilentlyContinue; Remove-Item Env:MAX_LAUNCHD_LABEL -ErrorAction SilentlyContinue; Remove-Item Env:MAX_SYSTEMD_UNIT -ErrorAction SilentlyContinue; Remove-Item Env:MAX_WINDOWS_TASK_NAME -ErrorAction SilentlyContinue; Remove-Item Env:MAX_WORKSPACE_DIR -ErrorAction SilentlyContinue",
       });
     },
   );
@@ -470,7 +470,7 @@ describe("package runtime compatibility guidance", () => {
   );
 
   it("checks installed package engines when registry target metadata is absent", async () => {
-    await withTempDir("aurotrone-runtime-target-", async (root) => {
+    await withTempDir("max-runtime-target-", async (root) => {
       await fs.writeFile(
         path.join(root, "package.json"),
         JSON.stringify({ version: "2027.1.0", engines: { node: ">=90.0.0" } }),
@@ -496,7 +496,7 @@ describe("package runtime compatibility guidance", () => {
     }
     expect(result.error).toContain(`Node ${node} at ${process.execPath}`);
     expect(result.error).toContain(`Update install root: ${path.resolve("/fixture/cli")}`);
-    expect(result.error).toContain(path.resolve("/fixture/cli/aurotrone.mjs"));
+    expect(result.error).toContain(path.resolve("/fixture/cli/max.mjs"));
     expect(result.error).toContain(`Gateway install root: ${path.resolve("/fixture")}`);
     expect(result.error).toContain("differs from");
     expect(result.error).toContain("Failing check node-runtime");
@@ -508,7 +508,7 @@ describe("package runtime compatibility guidance", () => {
           check: "node-runtime",
           code: "node-runtime-preflight",
           affectedKey: "engines.node",
-          message: `Required: aurotrone@2026.9.3 Node ${engine}; detected: Node ${node} at [redacted-path]`,
+          message: `Required: max@2026.9.3 Node ${engine}; detected: Node ${node} at [redacted-path]`,
         }),
       ]),
       error: expect.stringContaining(
@@ -538,7 +538,7 @@ describe("package runtime compatibility guidance", () => {
       ok: false,
       failureFacts: runtimeFailure,
       error: expect.stringContaining(
-        `Required: aurotrone@2027.1.0 Node ${engine}; detected: Node ${node} at ${process.execPath}`,
+        `Required: max@2027.1.0 Node ${engine}; detected: Node ${node} at ${process.execPath}`,
       ),
     });
     if (result.ok) {
@@ -551,7 +551,7 @@ describe("package runtime compatibility guidance", () => {
     );
     if (minimum !== "90.2.0" && minimum) {
       expect(result.error).toContain(
-        `Node ${node}: aurotrone requires Node >=24.16.0 <25, or >=26.1.0.`,
+        `Node ${node}: max requires Node >=24.16.0 <25, or >=26.1.0.`,
       );
     }
   });

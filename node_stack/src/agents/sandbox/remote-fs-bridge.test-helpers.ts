@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE } from "@aurotrone/fs-safe/guest";
+import { GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE } from "@max/fs-safe/guest";
 import type { RemoteShellSandboxHandle } from "./remote-fs-bridge.js";
 
 type LocalRemoteShellSpawnResult = {
@@ -39,7 +39,7 @@ export function createLocalRemoteShellScriptRunner(params?: {
     const spawn = params?.spawn ?? spawnLocalRemoteShell;
     const result = spawn(
       "/bin/sh",
-      ["-c", command.script, params?.shellArg0 ?? "aurotrone-sandbox-fs", ...(command.args ?? [])],
+      ["-c", command.script, params?.shellArg0 ?? "max-sandbox-fs", ...(command.args ?? [])],
       command.stdin,
     );
     const stdout = Buffer.isBuffer(result.stdout)

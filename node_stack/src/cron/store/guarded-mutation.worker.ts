@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isAgentDeletionBlocked } from "../../agents/agent-lifecycle-registry.js";
 import { requestSessionEntryCurrentAdmission } from "../../config/sessions/session-entry-current-admission.worker.js";
 import {
@@ -24,8 +24,8 @@ import {
 import { updatePluginStateEntry } from "../../plugin-state/plugin-state-store.mutations.js";
 import { replacePluginStateNamespace } from "../../plugin-state/plugin-state-store.replacement.worker.js";
 import { prepareRegisterParams } from "../../plugin-state/plugin-state-store.validation.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { CronAgentDeletionBlockedError } from "../agent-availability.js";
 import { captureCronJobConfigRevision, resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -70,7 +70,7 @@ import type { CronAdmittedStoreTransactionHooks } from "./transaction-hooks.type
 type MutationInput = CronRuntimeWorkerOperations["cron.mutateJobs"]["input"];
 
 function applyDeferredNoticeMutation(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronDeferredNoticeMutation,
   job: CronStoredJob,
 ) {
@@ -288,7 +288,7 @@ function reconcileChangedCronRuns(
 }
 
 export function mutateCronJobsInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: MutationInput,
 ): CronRuntimeWorkerOperations["cron.mutateJobs"]["output"] {
   const scheduler = input.snapshot.scheduler
@@ -303,12 +303,12 @@ export function mutateCronJobsInWorker(
     : undefined;
   let transactionRefusal: CronJobsStoreChangedError | undefined;
   try {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         try {
           const requiresAdmission =
-            input.jobMutation.kind === "suspend-aurotrone-id" ||
-            input.jobMutation.kind === "reauthorize-aurotrone-id";
+            input.jobMutation.kind === "suspend-max-id" ||
+            input.jobMutation.kind === "reauthorize-max-id";
           if (requiresAdmission) {
             requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
           }
@@ -316,11 +316,11 @@ export function mutateCronJobsInWorker(
           const inventory = loadCronStoreForChanges(db, input.storeKey);
           const previous = inventory.store;
           if (
-            input.jobMutation.kind === "suspend-aurotrone-id" &&
+            input.jobMutation.kind === "suspend-max-id" &&
             previous.jobs.length !== inventory.rows.length
           ) {
             throw new Error(
-              "Repair unreadable automation definitions before resetting Aurotrone ID.",
+              "Repair unreadable automation definitions before resetting Max ID.",
             );
           }
           if (input.agentId !== undefined && isAgentDeletionBlocked(input.agentId, {}, db)) {
@@ -394,7 +394,7 @@ export function mutateCronJobsInWorker(
             hooks: {
               beforeWrite: () => {
                 applyCronReceiptMutation(db, input, changes);
-                if (input.jobMutation.kind === "suspend-aurotrone-id") {
+                if (input.jobMutation.kind === "suspend-max-id") {
                   for (const id of changes.changedIds) {
                     const next = changes.nextById.get(id);
                     if (next?.state.runningAtMs !== undefined) {
@@ -421,10 +421,10 @@ export function mutateCronJobsInWorker(
             hooks,
           );
           reconcileChangedCronRuns(db, input, changes, previous.jobs, store, receiptSchema);
-          if (input.jobMutation.kind === "suspend-aurotrone-id") {
+          if (input.jobMutation.kind === "suspend-max-id") {
             const grants = operatorStandingGrantPublication.capture(db, () => {
               for (const id of changes.changedIds) {
-                revokeCronJobStandingGrants(db, id, "aurotrone-id-reset");
+                revokeCronJobStandingGrants(db, id, "max-id-reset");
               }
             });
             deferSqliteWorkerCommitReceipt(

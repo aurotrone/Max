@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -8,8 +8,8 @@ import {
 } from "../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { formatDoctorStateRepairFailure } from "../infra/state-repair-message.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import { resolveUserPath } from "../utils.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
@@ -61,7 +61,7 @@ export function assertCanonicalIntegerTimestamp(value: number, label: string): v
 }
 
 export type WorkspaceStateDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   | "workspace_setup_state"
   | "workspace_path_aliases"
   | "workspace_generated_bootstrap_hashes"
@@ -69,7 +69,7 @@ export type WorkspaceStateDatabase = Pick<
   | "migration_sources"
 >;
 
-export type WorkspaceStateDatabaseHandle = Pick<AurotroneStateDatabase, "db" | "path">;
+export type WorkspaceStateDatabaseHandle = Pick<MaxStateDatabase, "db" | "path">;
 
 function workspacePathEntryExists(workspaceDir: string): boolean {
   try {
@@ -241,7 +241,7 @@ export function readWorkspaceStateSnapshotFromDatabase(params: {
     throw new Error(
       formatDoctorStateRepairFailure(
         `unsupported workspace setup version ${setupRow.version} in ${params.database.path} for ${identity.workspacePath}`,
-        "Use a compatible Aurotrone build that supports this workspace version; preserve the database unchanged.",
+        "Use a compatible Max build that supports this workspace version; preserve the database unchanged.",
       ),
     );
   }

@@ -26,7 +26,7 @@ it.skipIf(process.platform === "win32")(
       },
     );
     const proxy = new URL("http://127.0.0.1:3128");
-    proxy.username = "aurotrone";
+    proxy.username = "max";
     proxy.password = randomUUID();
     const run = (credential: string) =>
       spawnSync("bash", ["scripts/qa/pond-convex.sh", "test-lease", "slack", "--doctor"], {
@@ -34,15 +34,15 @@ it.skipIf(process.platform === "win32")(
           PATH: dir + ":" + process.env.PATH,
           HTTPS_PROXY: proxy.href,
           NODE_EXTRA_CA_CERTS: ca,
-          AUROTRONE_QA_CONVEX_SITE_URL: "https://example.convex.site",
-          AUROTRONE_QA_CONVEX_SECRET_CI: credential,
+          MAX_QA_CONVEX_SITE_URL: "https://example.convex.site",
+          MAX_QA_CONVEX_SECRET_CI: credential,
         },
         encoding: "utf8",
       });
     const protectedRun = run("oc-sent-v2.fixture.end");
     expect(protectedRun.status).toBe(0);
     expect(protectedRun.stdout.split("\n")[0]).toBe(
-      "AUROTRONE_QA_CONVEX_SITE_URL,AUROTRONE_QA_CONVEX_SECRET_CI",
+      "MAX_QA_CONVEX_SITE_URL,MAX_QA_CONVEX_SECRET_CI",
     );
     expect(new X509Certificate(protectedRun.stdout).raw).toEqual(
       new X509Certificate(certificate).raw,

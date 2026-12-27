@@ -63,7 +63,7 @@ it.each([
         const gateway = await owner.start({
           repoRoot: process.cwd(),
           useRepoCli: false,
-          forcedRuntime: "aurotrone",
+          forcedRuntime: "max",
           providerMode: "mock-openai",
           providerBaseUrl: `${baseUrl}/v1`,
           primaryModel: `mock-openai/${primary}`,

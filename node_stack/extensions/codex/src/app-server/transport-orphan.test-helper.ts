@@ -78,7 +78,7 @@ async function startTree(request: OrphanFixtureStart): Promise<OrphanFixtureTree
         id: 1,
         method: "initialize",
         params: {
-          clientInfo: { name: "aurotrone_orphan_test", version: "1.0.0" },
+          clientInfo: { name: "max_orphan_test", version: "1.0.0" },
           capabilities: { experimentalApi: true },
         },
       });
@@ -112,7 +112,7 @@ if (process.argv[2] === "child") {
           children.delete(request.child);
           process.send!("closed");
         } else {
-          process.env.AUROTRONE_STATE_DIR = request.stateDir;
+          process.env.MAX_STATE_DIR = request.stateDir;
           process.env.PATH = request.env.PATH;
           process.env.PROC_SAFE_NATIVE = request.env.PROC_SAFE_NATIVE ?? "auto";
           process.send!(await startTree(request));

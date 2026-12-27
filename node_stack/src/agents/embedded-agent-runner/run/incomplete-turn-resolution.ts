@@ -1,8 +1,8 @@
-import { hasOnlyAssistantReasoningContent } from "@aurotrone/ai/internal/shared";
+import { hasOnlyAssistantReasoningContent } from "@max/ai/internal/shared";
 import {
   isProviderRefusalAssistantError,
   REASONING_DISABLED_ERROR_CODE,
-} from "@aurotrone/llm-core/diagnostics";
+} from "@max/llm-core/diagnostics";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { classifyGatewayStorageFailure } from "../../../infra/sqlite-error-diagnostics.js";
@@ -111,7 +111,7 @@ export function resolveIncompleteTurnPayloadText(params: {
     payloadCount !== 0 &&
     params.attempt.keptAnswer === undefined &&
     !assistantState.visibleText.length &&
-    !assistant?.aurotroneDelivery?.tts?.text?.trim() &&
+    !assistant?.maxDelivery?.tts?.text?.trim() &&
     !hasTerminalOutput &&
     Boolean(assistant && hasOnlyAssistantReasoningContent(assistant));
   const presentationHiddenAssistantReply =

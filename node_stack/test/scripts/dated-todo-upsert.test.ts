@@ -94,7 +94,7 @@ function harness(
     runDatedTodoUpsert({
       github,
       core,
-      context: { repo: { owner: "aurotrone", repo: "aurotrone" } },
+      context: { repo: { owner: "max", repo: "max" } },
       report: REPORT,
     });
   return { calls, run };

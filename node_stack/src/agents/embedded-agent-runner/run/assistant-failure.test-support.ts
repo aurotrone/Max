@@ -35,15 +35,15 @@ export function makeAssistantFailureInput(
     runInput: {
       runParams: {
         sessionId: "session:assistant-failover",
-        sessionFile: "/tmp/aurotrone-assistant-failover-test/session.jsonl",
+        sessionFile: "/tmp/max-assistant-failover-test/session.jsonl",
         runId: "run:assistant-failover",
-        workspaceDir: "/tmp/aurotrone-assistant-failover-test",
+        workspaceDir: "/tmp/max-assistant-failover-test",
         prompt: "Respond to the user",
         timeoutMs: 60_000,
       },
       fallbackConfigured: options.fallbackConfigured ?? true,
       suspendForFailure: vi.fn(),
-      agentDir: "/tmp/aurotrone-assistant-failover-test",
+      agentDir: "/tmp/max-assistant-failover-test",
       isProbeSession: false,
     },
     normalizedAttempt: {

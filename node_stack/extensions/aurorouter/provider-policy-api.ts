@@ -1,13 +1,13 @@
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
 import type {
   ProviderFastModePolicyContext,
   ProviderNativeWebSearchPolicyContext,
   ProviderResponseModelEquivalenceContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/provider-model-types";
 import {
   asOptionalRecord,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export const AUROROUTER_ROUTE_METADATA_KEY = "aurorouterRoute";
 
@@ -55,7 +55,7 @@ export function resolveAuroRouterServiceTiers(
 export function resolveServiceTiers(
   ctx: ProviderFastModePolicyContext,
 ): readonly string[] | undefined {
-  if (ctx.provider !== "aurorouter" || ctx.runtimeId !== "aurotrone") {
+  if (ctx.provider !== "aurorouter" || ctx.runtimeId !== "max") {
     return undefined;
   }
   return resolveAuroRouterServiceTiers({
@@ -66,7 +66,7 @@ export function resolveServiceTiers(
 }
 
 export function resolveFastModeSupport(ctx: ProviderFastModePolicyContext): boolean | undefined {
-  if (ctx.runtimeId !== "aurotrone") {
+  if (ctx.runtimeId !== "max") {
     return undefined;
   }
   return resolveServiceTiers(ctx)?.includes("priority") ?? false;

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { allowsPluginModelNormalization } from "../configured-provider-model.js";
 import type { ModelManifestNormalizationContext } from "../model-ref-shared.js";
 import {
@@ -26,7 +26,7 @@ export function normalizeExplicitOverrideInput(raw: string, kind: "provider" | "
 }
 
 export function normalizeAgentCommandModelRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
   model: string,
   modelManifestContext: ModelManifestNormalizationContext,
@@ -40,7 +40,7 @@ export function normalizeAgentCommandModelRef(
 }
 
 export function parseAgentCommandModelRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   raw: string,
   defaultProvider: string,

@@ -1,4 +1,4 @@
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 
 export async function discardIgnoredResponseBody(response: Response): Promise<void> {
   if (response.bodyUsed) {

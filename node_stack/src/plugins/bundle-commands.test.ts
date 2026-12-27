@@ -43,7 +43,7 @@ afterEach(async () => {
 });
 
 function writeCommands(homeDir: string, commands: Record<string, string>) {
-  const pluginRoot = path.join(homeDir, ".aurotrone", "extensions", "fixture");
+  const pluginRoot = path.join(homeDir, ".max", "extensions", "fixture");
   writeArtifacts(pluginRoot, { ".claude-plugin/plugin.json": { name: "fixture" }, ...commands });
   mocks.plugins = [
     {
@@ -63,7 +63,7 @@ function markdown(body: string, ...frontmatter: string[]) {
 }
 
 function loadCommands(skills?: string[]) {
-  const workspaceDir = tempDirs.make("aurotrone-bundle-commands-workspace-");
+  const workspaceDir = tempDirs.make("max-bundle-commands-workspace-");
   return buildWorkspaceSkillCommandSpecs(workspaceDir, {
     entries: [],
     agentId: "main",
@@ -76,13 +76,13 @@ function loadCommands(skills?: string[]) {
 
 describe("Claude bundle command discovery", () => {
   it("loads enabled Claude bundle markdown commands and honors invocation policy", async () => {
-    const homeDir = tempDirs.make("aurotrone-bundle-commands-home-");
+    const homeDir = tempDirs.make("max-bundle-commands-home-");
     await withEnvAsync(
       {
         HOME: homeDir,
         USERPROFILE: homeDir,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_STATE_DIR: undefined,
+        MAX_HOME: undefined,
+        MAX_STATE_DIR: undefined,
       },
       async () => {
         const pluginRoot = writeCommands(homeDir, {
@@ -179,7 +179,7 @@ describe("Claude bundle command discovery", () => {
   });
 
   it("warns and skips oversized bundle commands without dropping siblings", async () => {
-    const homeDir = tempDirs.make("aurotrone-bundle-commands-oversized-");
+    const homeDir = tempDirs.make("max-bundle-commands-oversized-");
     const pluginRoot = writeCommands(homeDir, {
       "commands/normal.md": markdown(
         "This is a normal command.",

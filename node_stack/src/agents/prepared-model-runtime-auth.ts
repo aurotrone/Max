@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderCatalogOutcome } from "../plugins/provider-catalog-outcome.js";
 import type { PreparedAgentCredentialModes } from "./agent-auth-credential-modes.js";
 import {
@@ -155,7 +155,7 @@ export type PreparedAccountCatalogAccess = {
 };
 
 type RuntimeAuthBinding = {
-  readPolicyConfig?: () => AurotroneConfig;
+  readPolicyConfig?: () => MaxConfig;
   store?: AuthProfileStore;
   readUsage?: (store: AuthProfileStore) => AuthProfileStore;
   labels?: ModelCatalogAuthLabels;
@@ -177,7 +177,7 @@ export function bindPreparedModelRuntimeAuth(snapshot: object, binding: RuntimeA
 
 export function getPreparedModelRuntimePolicyConfigReader(
   snapshot: object | undefined,
-): (() => AurotroneConfig) | undefined {
+): (() => MaxConfig) | undefined {
   return snapshot ? runtimeAuth.get(snapshot)?.readPolicyConfig : undefined;
 }
 

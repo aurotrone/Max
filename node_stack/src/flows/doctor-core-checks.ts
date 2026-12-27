@@ -52,32 +52,32 @@ const TELEGRAM_GENERAL_TOPIC_CONVERSATIONS_CHECK_ID =
 
 const gatewayConfigCheck: CoreHealthCheck = {
   id: "core/doctor/gateway-config",
-  description: "aurotrone.jsonc gateway block is set and unambiguous.",
+  description: "max.jsonc gateway block is set and unambiguous.",
   async detect(ctx) {
     const findings: HealthFinding[] = [];
     if (!ctx.cfg.gateway?.mode) {
       findings.push({
         checkId: "core/doctor/gateway-config",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/gateway/configuration",
+        docsUrl: "https://docs.max.ai/gateway/configuration",
         severity: "warning",
         message: "gateway.mode is unset; gateway start will be blocked.",
         path: "gateway.mode",
         fixHint:
-          "Run `aurotrone configure` and set Gateway mode (local/remote), or `aurotrone config set gateway.mode local`.",
+          "Run `max configure` and set Gateway mode (local/remote), or `max config set gateway.mode local`.",
       });
     }
     if (ctx.cfg.gateway?.mode !== "remote" && hasAmbiguousGatewayAuthModeConfig(ctx.cfg)) {
       findings.push({
         checkId: "core/doctor/gateway-config",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/gateway/configuration",
+        docsUrl: "https://docs.max.ai/gateway/configuration",
         severity: "warning",
         message:
           "gateway.auth.token and gateway.auth.password are both configured while gateway.auth.mode is unset; auth selection is ambiguous.",
         path: "gateway.auth.mode",
         fixHint:
-          "Set an explicit mode: `aurotrone config set gateway.auth.mode token` or `... password`.",
+          "Set an explicit mode: `max config set gateway.auth.mode token` or `... password`.",
       });
     }
     return findings;
@@ -95,13 +95,13 @@ const commandOwnerCheck: CoreHealthCheck = {
       {
         checkId: "core/doctor/command-owner",
         category: "recommended",
-        docsUrl: "https://docs.aurotrone.ai/tools/slash-commands",
+        docsUrl: "https://docs.max.ai/tools/slash-commands",
         severity: "info",
         message:
           "No command owner is configured. Owner-only commands (/diagnostics, /export-trajectory, /config, exec approvals) have no allowed sender.",
         path: "commands.ownerAllowFrom",
         fixHint:
-          "Set commands.ownerAllowFrom to your channel user id, e.g. `aurotrone config set commands.ownerAllowFrom '[\"telegram:123456789\"]'`.",
+          "Set commands.ownerAllowFrom to your channel user id, e.g. `max config set commands.ownerAllowFrom '[\"telegram:123456789\"]'`.",
       },
     ];
   },
@@ -122,7 +122,7 @@ const hooksModelCheck: CoreHealthCheck = {
       const finding: HealthFinding = {
         checkId: "core/doctor/hooks-model",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/automation/cron-jobs/gmail",
+        docsUrl: "https://docs.max.ai/automation/cron-jobs/gmail",
         severity: "warning",
         path: "hooks.gmail.model",
         message:
@@ -134,7 +134,7 @@ const hooksModelCheck: CoreHealthCheck = {
         fixHint:
           kind === "not-allowed"
             ? "Add the model or its provider wildcard to agents.defaults.modelPolicy.allow, or remove hooks.gmail.model."
-            : "Run `aurotrone models list` and set hooks.gmail.model to a configured provider/model, or remove the override to use the agent default.",
+            : "Run `max models list` and set hooks.gmail.model to a configured provider/model, or remove the override to use the agent default.",
       };
       return finding;
     });
@@ -158,20 +158,20 @@ const legacyStateCheck: CoreHealthCheck = {
       ...detected.preview.map((line): HealthFinding => ({
         checkId: "core/doctor/legacy-state",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.max.ai/cli/doctor/state-migrations",
         severity: "warning",
         message: line.replace(/^- /, ""),
         path: detected.stateDir,
-        fixHint: "Run `aurotrone doctor --fix` to migrate legacy state.",
+        fixHint: "Run `max doctor --fix` to migrate legacy state.",
       })),
       ...detected.warnings.map((warning): HealthFinding => ({
         checkId: "core/doctor/legacy-state",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.max.ai/cli/doctor/state-migrations",
         severity: "warning",
         message: warning,
         path: detected.stateDir,
-        fixHint: "Resolve the warning, then rerun `aurotrone doctor --fix`.",
+        fixHint: "Resolve the warning, then rerun `max doctor --fix`.",
       })),
     ];
   },
@@ -292,7 +292,7 @@ const openAIOAuthTlsCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/oauth-tls",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/help/troubleshooting",
+        docsUrl: "https://docs.max.ai/help/troubleshooting",
         severity: "warning",
         text: fix,
       }),
@@ -315,7 +315,7 @@ const legacyWhatsAppCrontabCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/legacy-whatsapp-crontab",
         category: "recommended",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
+        docsUrl: "https://docs.max.ai/cli/doctor/checks",
         severity: "warning",
         text: warning,
       }),
@@ -351,11 +351,11 @@ const codexSessionRoutesCheck: CoreHealthCheck = {
         fixHint: issue.repairBlocked
           ? [
               "Enable plugins.entries.codex and plugin loading, and remove codex from plugins.deny;",
-              "or set the affected OpenAI models to an Aurotrone runtime policy.",
+              "or set the affected OpenAI models to an Max runtime policy.",
             ].join(" ")
           : [
-              "Run `aurotrone doctor --fix`: it enables plugins.entries.codex,",
-              "or set the affected OpenAI models to an Aurotrone runtime policy.",
+              "Run `max doctor --fix`: it enables plugins.entries.codex,",
+              "or set the affected OpenAI models to an Max runtime policy.",
             ].join(" "),
       }),
     );
@@ -384,12 +384,12 @@ const telegramGeneralTopicConversationsCheck: CoreHealthCheck = {
     return repairs.map((repair) => ({
       checkId: TELEGRAM_GENERAL_TOPIC_CONVERSATIONS_CHECK_ID,
       category: "fix-now",
-      docsUrl: "https://docs.aurotrone.ai/channels/telegram",
+      docsUrl: "https://docs.max.ai/channels/telegram",
       severity: "warning" as const,
       message: `Agent ${repair.agentId} has a stale Telegram General-topic conversation identity.`,
       target: repair.agentId,
       requirement: "One chat-scoped conversation binding for Telegram General topic.",
-      fixHint: "Run `aurotrone doctor --fix` to merge the stale topic-qualified identity.",
+      fixHint: "Run `max doctor --fix` to merge the stale topic-qualified identity.",
     }));
   },
   async repair(ctx) {
@@ -431,7 +431,7 @@ const gatewayPlatformNotesCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/gateway-services/platform-notes",
         category: "recommended",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/recovery",
+        docsUrl: "https://docs.max.ai/cli/doctor/recovery",
         severity: "warning",
         text: warning,
       }),
@@ -536,12 +536,12 @@ function unavailableSkillToFinding(skill: SkillStatusEntry): HealthFinding {
   return {
     checkId: "core/doctor/skills-readiness",
     category: "recommended",
-    docsUrl: "https://docs.aurotrone.ai/tools/skills",
+    docsUrl: "https://docs.max.ai/tools/skills",
     severity: "warning",
     message: `${skill.name} is allowed but unavailable: ${formatMissingSkillSummary(skill)}.`,
     path: skillReadinessPath(skill),
     fixHint:
-      "Install/configure the missing requirement, or run `aurotrone doctor --fix` to disable unused unavailable skills.",
+      "Install/configure the missing requirement, or run `max doctor --fix` to disable unused unavailable skills.",
   };
 }
 
@@ -606,7 +606,7 @@ const workspaceSuggestionsCheck: CoreHealthCheck = {
           noteTextToFinding({
             checkId: "core/doctor/workspace-suggestions",
             category: "recommended",
-            docsUrl: "https://docs.aurotrone.ai/concepts/agent-workspace",
+            docsUrl: "https://docs.max.ai/concepts/agent-workspace",
             severity: "info",
             text: `${prefix}${text}`,
             ...(labelAgent ? { target: agentId } : {}),

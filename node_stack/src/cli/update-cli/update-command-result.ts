@@ -46,7 +46,7 @@ import { SystemPackageOwnershipError } from "../../infra/update-system-package-o
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import type { UpdateRecoveryStep } from "../../shared/update-outcome.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
 import { formatCliCommand } from "../command-format.js";
 import {
   formatDaemonServiceInstallCommand,
@@ -137,7 +137,7 @@ export function recordServiceReconciliationWarnings(
   assertCurrent();
   const step = {
     name: "managed-service-reconciliation",
-    command: "aurotrone gateway install --force",
+    command: "max gateway install --force",
     cwd: result.root ?? "",
     durationMs: 0,
     exitCode: 0,
@@ -185,7 +185,7 @@ export function prepareUpdateServiceResult(
   if (verdict?.kind === "unavailable") {
     params.result.steps.push({
       name: "managed-service",
-      command: formatCliCommand("aurotrone gateway status --deep", serviceEnv),
+      command: formatCliCommand("max gateway status --deep", serviceEnv),
       cwd: params.root,
       durationMs: 0,
       exitCode: 0,
@@ -231,8 +231,8 @@ export type MutableUpdateExecutionResult = {
   packageTransaction?: PackageUpdateTransaction;
   databaseBackup?: UpdateDatabaseBackup;
   schemaVersions?: Awaited<ReturnType<typeof readUpdateStateSchemaVersions>>;
-  candidateSchemaVersions?: AurotroneSchemaVersions;
-  previousSchemaVersions?: AurotroneSchemaVersions;
+  candidateSchemaVersions?: MaxSchemaVersions;
+  previousSchemaVersions?: MaxSchemaVersions;
   previousVerified?: boolean;
   originalManagedServiceRuntime?: OriginalManagedServiceRuntime;
   activationConfig?: UpdateConfigSnapshot;
@@ -286,7 +286,7 @@ export function createUpdateCommandFailureResult(
       admissionFailure
         ? reason
         : (phase ?? "update"),
-    command: "aurotrone update",
+    command: "max update",
     cwd: result.root ?? process.cwd(),
     durationMs: result.durationMs,
     exitCode: 1,
@@ -487,7 +487,7 @@ export function createPreMutationUpdateResult(
     (outcome.status === "error" || params.failureFacts?.length
       ? {
           name: outcome.status === "skipped" ? phase : params.reason,
-          command: "aurotrone update",
+          command: "max update",
           cwd: params.root,
           durationMs: 0,
           exitCode: outcome.status === "error" ? 1 : 0,

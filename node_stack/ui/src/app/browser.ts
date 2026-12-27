@@ -1,4 +1,4 @@
-import type { RouteLocation, RouterHistory } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterHistory } from "@max/uirouter";
 import { CONTROL_UI_BASE_PATH_ATTRIBUTE } from "../../../src/gateway/control-ui-bootstrap-contract.js";
 import {
   inferBasePathFromPathname,
@@ -18,7 +18,7 @@ export function resolveControlUiPaths(pathname: string) {
   const windowValue =
     typeof window === "undefined"
       ? undefined
-      : (window as WindowWithControlUiBasePath)["__AUROTRONE_CONTROL_UI_BASE_PATH__"];
+      : (window as WindowWithControlUiBasePath)["__MAX_CONTROL_UI_BASE_PATH__"];
   const value =
     typeof windowValue === "string"
       ? windowValue
@@ -47,8 +47,8 @@ function writeLocation(location: RouteLocation) {
 
 function nativeEmbedHistoryDepth(): number {
   const state: unknown = window.history.state;
-  if (state && typeof state === "object" && "aurotroneNativeEmbedDepth" in state) {
-    const depth = state.aurotroneNativeEmbedDepth;
+  if (state && typeof state === "object" && "maxNativeEmbedDepth" in state) {
+    const depth = state.maxNativeEmbedDepth;
     if (typeof depth === "number" && Number.isSafeInteger(depth) && depth >= 0) {
       return depth;
     }
@@ -69,13 +69,13 @@ export function createBrowserHistory(): RouterHistory {
     location: readLocation,
     push: (location) =>
       window.history.pushState(
-        embedded ? { aurotroneNativeEmbedDepth: nativeEmbedHistoryDepth() + 1 } : {},
+        embedded ? { maxNativeEmbedDepth: nativeEmbedHistoryDepth() + 1 } : {},
         "",
         writeLocation(location),
       ),
     replace: (location) =>
       window.history.replaceState(
-        embedded ? { aurotroneNativeEmbedDepth: nativeEmbedHistoryDepth() } : {},
+        embedded ? { maxNativeEmbedDepth: nativeEmbedHistoryDepth() } : {},
         "",
         writeLocation(location),
       ),

@@ -37,7 +37,7 @@ it.each([
   { diagnostics: "", expected: "Error: boom" },
   { diagnostics: "1", expected: "Error: boom\n    at plugin-entry.ts:1:1" },
 ])("uses lifecycle tracing for loader error stacks", ({ diagnostics, expected }) => {
-  vi.stubEnv("AUROTRONE_PLUGIN_LIFECYCLE_TRACE", diagnostics);
+  vi.stubEnv("MAX_PLUGIN_LIFECYCLE_TRACE", diagnostics);
   const error = new Error("boom");
   error.stack = "Error: boom\n    at plugin-entry.ts:1:1";
 
@@ -52,7 +52,7 @@ it.each([
         code: "MODULE_NOT_FOUND",
       }),
     }),
-    expected: "install @aurotrone/discord (Error: import failed)",
+    expected: "install @max/discord (Error: import failed)",
   },
   {
     name: "keeps unrelated failures verbatim",
@@ -70,5 +70,5 @@ it.each([
     expected: "Error: hostile",
   },
 ])("$name", ({ error, expected }) => {
-  expect(recordError(error, "bundled", "install @aurotrone/discord")).toBe(expected);
+  expect(recordError(error, "bundled", "install @max/discord")).toBe(expected);
 });

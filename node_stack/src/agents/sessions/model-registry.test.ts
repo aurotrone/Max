@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, sep } from "node:path";
-import { getApiProvider } from "@aurotrone/ai/internal/runtime";
+import { getApiProvider } from "@max/ai/internal/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
@@ -434,7 +434,7 @@ describe("ModelRegistry", () => {
 
   it("keeps authored provider models available when the plugin catalog database is corrupt", () => {
     const modelsPath = writeRoot({ custom });
-    writeFileSync(join(dirname(modelsPath), "aurotrone-agent.sqlite"), "not a SQLite database");
+    writeFileSync(join(dirname(modelsPath), "max-agent.sqlite"), "not a SQLite database");
 
     const registry = createRegistry(modelsPath);
 
@@ -624,7 +624,7 @@ describe("ModelRegistry", () => {
       pluginMetadataSnapshot: pluginOwnerSnapshot(providerId, "zai"),
     });
 
-    expect(registry.getError()).toContain("Run aurotrone doctor --fix");
+    expect(registry.getError()).toContain("Run max doctor --fix");
     expect(registry.find(providerId, "glm-5.1")).toBeUndefined();
     await expect(registry.getApiKeyForProvider(providerId)).resolves.toBeUndefined();
     expect(registry.getProviderAuthStatus(providerId).configured).toBe(false);
@@ -633,12 +633,12 @@ describe("ModelRegistry", () => {
     if (process.platform !== "win32") {
       expect(statSync(dirname(catalogPath)).mode & 0o777).toBe(0o755);
     }
-    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "max-agent.sqlite"))).toBe(false);
     rmSync(catalogPath);
     registry.getAll();
     registry.getAvailable();
     registry.find(providerId, "glm-5.1");
-    expect(registry.getError()).toContain("Run aurotrone doctor --fix");
+    expect(registry.getError()).toContain("Run max doctor --fix");
     registry.refresh();
     expect(registry.getError()).toBeUndefined();
   });
@@ -672,7 +672,7 @@ describe("ModelRegistry", () => {
 
       if (source === "disk") {
         expect(registry.getError()).toContain("Could not read legacy provider catalog");
-        expect(registry.getError()).toContain("Run aurotrone doctor --fix");
+        expect(registry.getError()).toContain("Run max doctor --fix");
       } else {
         expect(registry.getError()).toBeUndefined();
       }
@@ -966,12 +966,12 @@ describe("ModelRegistry no-auth", () => {
   }
 
   it("uses the effective Completions route for terminal no-auth despite a Responses provider", async () => {
-    vi.stubEnv("AUROTRONE_TEST_UNUSED_AUTHORIZATION", "");
+    vi.stubEnv("MAX_TEST_UNUSED_AUTHORIZATION", "");
     const { registry, model, getApiKey } = noAuthRegistry({
       auth: "none",
       providerApi: "openai-responses",
       storedKey: true,
-      authorization: "AUROTRONE_TEST_UNUSED_AUTHORIZATION",
+      authorization: "MAX_TEST_UNUSED_AUTHORIZATION",
     });
     expect(registry.getAvailable()).toContain(model);
     const requestModel = {

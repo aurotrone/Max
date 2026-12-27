@@ -3,13 +3,13 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import type { SessionRow } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
-import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled } from "../../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { loadOrCreateDeviceIdentity } from "../../infra/device-identity.js";
 import {
   extractAssistantPhaseText,
@@ -42,16 +42,16 @@ async function waitForRun(client: GatewayClient, runId: string) {
 
 describeLive("Gateway visible worktree spawn (live)", () => {
   it("forks an active first turn into the parent's registered project", async () => {
-    const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+    const modelId = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
     const modelRef = `openai/${modelId}`;
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-visible-spawn",
       env: {
         OPENAI_API_KEY: apiKey,
         OPENAI_BASE_URL: undefined,
         OPENAI_API_BASE: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       startTimeoutMs: 120_000,
       stopTimeoutMs: 10_000,
@@ -82,7 +82,7 @@ describeLive("Gateway visible worktree spawn (live)", () => {
         const remote = instance.state.path("registered-project.git");
         await git(["clone", "--bare", repository, remote]);
         await git(["remote", "add", "origin", remote]);
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: {
             mode: "local",
             port: instance.port,
@@ -117,7 +117,7 @@ describeLive("Gateway visible worktree spawn (live)", () => {
               workspace: instance.state.workspaceDir,
               skipBootstrap: true,
               model: { primary: modelRef },
-              models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+              models: { [modelRef]: { agentRuntime: { id: "max" } } },
               thinkingDefault: "low",
               sandbox: { mode: "off" },
               timeoutSeconds: RUN_TIMEOUT_MS / 1000,

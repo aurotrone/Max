@@ -1,13 +1,13 @@
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
 import { createExistingAgentSessionStoreTargetResolver } from "../config/sessions/targets-discovery.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
   parseAgentSessionKey,
 } from "../routing/session-key.js";
-import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
+import { createMaxAgentDatabasePathMatcher } from "../state/max-agent-db.paths.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 import {
   resolveGatewaySessionStoreCandidates,
@@ -18,10 +18,10 @@ import {
   type GatewaySessionStoreLookupParams,
 } from "./session-utils-store-lookup.js";
 
-export function createGatewaySessionLineageReader(cfg: AurotroneConfig) {
+export function createGatewaySessionLineageReader(cfg: MaxConfig) {
   const targetDiscoveryCache: GatewaySessionStoreDiscoveryCache = new Map();
   const resolveExistingTargets = createExistingAgentSessionStoreTargetResolver(cfg, {
-    isSameDatabasePath: createAurotroneAgentDatabasePathMatcher(),
+    isSameDatabasePath: createMaxAgentDatabasePathMatcher(),
   });
   function prepareDiscovery(params: GatewaySessionStoreLookupParams) {
     const identity = resolveSessionStoreIdentity({

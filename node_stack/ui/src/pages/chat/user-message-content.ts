@@ -1,4 +1,4 @@
-import type { MediaKind } from "@aurotrone/media-core/constants";
+import type { MediaKind } from "@max/media-core/constants";
 import type { ChatAppContextAttachment } from "../../../../packages/gateway-protocol/src/chat-app-context.js";
 import type { ChatWorkContext } from "../../../../packages/gateway-protocol/src/chat-work-context.js";
 import type { ChatAttachment, ChatQueueItem, HumanMention } from "../../lib/chat/chat-types.ts";
@@ -49,7 +49,7 @@ type LocalUserMessage = {
   role: "user";
   content: UserChatMessageContentBlock[];
   timestamp: number;
-  __aurotrone: Record<string, unknown> & {
+  __max: Record<string, unknown> & {
     idempotencyKey?: string;
   };
 };
@@ -127,7 +127,7 @@ export function buildLocalUserMessage(
     role: "user",
     content,
     timestamp: input.createdAt,
-    __aurotrone: {
+    __max: {
       ...(input.appContext ? { appContext: input.appContext } : {}),
       ...(input.workContext
         ? { workContext: { snapshot: input.workContext, text: input.text } }

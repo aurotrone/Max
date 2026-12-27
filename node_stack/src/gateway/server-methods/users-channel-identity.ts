@@ -190,7 +190,7 @@ export const usersChannelIdentityHandlers: GatewayRequestHandlers = {
           browserOrigin: client?.browserOrigin,
           authPolicy: client?.authPolicy,
           browserBinding: {
-            cookieName: "aurotrone-channel-link-" + params.browserNonce,
+            cookieName: "max-channel-link-" + params.browserNonce,
             cookieValue: params.browserNonce,
           },
           openUrl: async (url) => {

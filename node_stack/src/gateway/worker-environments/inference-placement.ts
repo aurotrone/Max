@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { WorkerProviderError } from "../../plugins/capability-provider.types.js";
 import { normalizeCapabilityProviderId } from "../../plugins/provider-registry-shared.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "./device-provider-identity.js";
@@ -45,7 +45,7 @@ export function workerInferenceMetadata(environment: WorkerInferenceProfile): {
 }
 
 export function workerInferenceProfileError(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileId: string,
   required = false,
 ): string | undefined {
@@ -66,6 +66,6 @@ export function workerInferenceProfileError(
     return undefined;
   }
   return required
-    ? `Required profile "${profileId}" uses worker-local inference, which Aurotrone sessions no longer support. Ask an operator to switch it to Gateway inference, then retry.`
-    : `Profile "${profileId}" uses worker-local inference, which Aurotrone sessions no longer support. Choose another cloud device or run the session on the Gateway; an operator can switch this profile to Gateway inference.`;
+    ? `Required profile "${profileId}" uses worker-local inference, which Max sessions no longer support. Ask an operator to switch it to Gateway inference, then retry.`
+    : `Profile "${profileId}" uses worker-local inference, which Max sessions no longer support. Choose another cloud device or run the session on the Gateway; an operator can switch this profile to Gateway inference.`;
 }

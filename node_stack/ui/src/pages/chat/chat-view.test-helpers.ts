@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent, createSignal } from "solid-js";
 import { expect, onTestFinished, vi } from "vitest";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -124,7 +124,7 @@ export function appendChatBubble(
       prepareChatMessageRender({
         role: "user",
         content: options.text ?? "",
-        ...(options.entryId ? { __aurotrone: { id: options.entryId } } : {}),
+        ...(options.entryId ? { __max: { id: options.entryId } } : {}),
       }),
       {
         messageId: options.messageId ?? "test-message",

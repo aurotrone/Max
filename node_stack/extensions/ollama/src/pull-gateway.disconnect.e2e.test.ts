@@ -1,9 +1,9 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
-import { acquireTestPortBlock, stopChildProcess, withServer } from "aurotrone/plugin-sdk/test-env";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { GatewayClient } from "max/plugin-sdk/gateway-runtime";
+import { acquireTestPortBlock, stopChildProcess, withServer } from "max/plugin-sdk/test-env";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 const STARTUP_TIMEOUT_MS = 60_000;
@@ -49,7 +49,7 @@ it.each(CASES)(
         response.once("close", () => clearInterval(timer));
       },
       async (baseUrl) => {
-        const state = await createAurotroneTestState({
+        const state = await createMaxTestState({
           label: `${provider}-pull-${stop}-e2e`,
           layout: "home",
         });
@@ -80,7 +80,7 @@ it.each(CASES)(
             },
           });
           const gatewayEntry =
-            process.env.AUROTRONE_E2E_USE_PREBUILT_DIST === "1"
+            process.env.MAX_E2E_USE_PREBUILT_DIST === "1"
               ? ["dist/entry.js"]
               : ["--import", "tsx", "src/entry.ts"];
           gateway = spawn(process.execPath, [...gatewayEntry, "gateway", "--allow-unconfigured"], {
@@ -88,21 +88,21 @@ it.each(CASES)(
             stdio: "pipe",
             env: {
               ...state.env,
-              AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
-              AUROTRONE_GATEWAY_TOKEN: gatewayToken,
-              AUROTRONE_GATEWAY_PORT: String(gatewayPort),
-              AUROTRONE_CLI: "1",
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-              AUROTRONE_NO_RESPAWN: "1",
-              AUROTRONE_TEST_FAST: "1",
-              AUROTRONE_SKIP_CHANNELS: "1",
-              AUROTRONE_SKIP_PROVIDERS: "0",
-              AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-              AUROTRONE_SKIP_CRON: "1",
-              AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-              AUROTRONE_SKIP_CANVAS_HOST: "1",
-              AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-              AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+              MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
+              MAX_GATEWAY_TOKEN: gatewayToken,
+              MAX_GATEWAY_PORT: String(gatewayPort),
+              MAX_CLI: "1",
+              MAX_DISABLE_BUNDLED_PLUGINS: "0",
+              MAX_NO_RESPAWN: "1",
+              MAX_TEST_FAST: "1",
+              MAX_SKIP_CHANNELS: "1",
+              MAX_SKIP_PROVIDERS: "0",
+              MAX_SKIP_GMAIL_WATCHER: "1",
+              MAX_SKIP_CRON: "1",
+              MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+              MAX_SKIP_CANVAS_HOST: "1",
+              MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+              MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
             },
           });
           const appendLog = (chunk: string) => {

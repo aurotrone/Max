@@ -261,7 +261,7 @@ suite.define(() => {
         message: {
           role: "user",
           content: [{ type: "text", text: "A peer joined the conversation." }],
-          __aurotrone: { id: "startup-peer-message", seq: 3 },
+          __max: { id: "startup-peer-message", seq: 3 },
         },
       });
       await gateway.waitForRequest("chat.history", { after: before });

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import WebSocket from "ws";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import type { SessionsUsageResult } from "../../src/shared/usage-types.ts";
 
 const { values } = parseArgs({
@@ -27,16 +27,16 @@ const root = path.resolve(values.root);
 const port = Number(values.port);
 assert(port >= 40000 && port <= 65535);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert(fixture.format === "aurotrone-team-shape-v1" && fixture.sessionCount === 5000);
+assert(fixture.format === "max-team-shape-v1" && fixture.sessionCount === 5000);
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_SKIP_CHANNELS: "1",
 });
-const config: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const config: MaxConfig = JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"));
 config.gateway = {
   ...config.gateway,
   controlUi: { enabled: false, allowedOrigins: [`http://127.0.0.1:${port}`] },
@@ -45,13 +45,13 @@ config.agents = {
   ...config.agents,
   defaults: { ...config.agents?.defaults, model: "synthetic/model" },
 };
-writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
 const { openNodeSqliteDatabase } = await import("../../src/infra/node-sqlite.ts");
-const { resolveAurotroneAgentSqlitePath } =
-  await import("../../src/state/aurotrone-agent-db.paths.ts");
+const { resolveMaxAgentSqlitePath } =
+  await import("../../src/state/max-agent-db.paths.ts");
 const { readSessionCostUsageRollupRowsInDatabase } =
   await import("../../src/infra/session-cost-usage-cache.kernel.ts");
-const fixtureDb = openNodeSqliteDatabase(resolveAurotroneAgentSqlitePath({ agentId: "main" }), {
+const fixtureDb = openNodeSqliteDatabase(resolveMaxAgentSqlitePath({ agentId: "main" }), {
   readOnly: true,
 });
 try {
@@ -194,7 +194,7 @@ try {
     );
     const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
     const client = {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       version: "dev",
       platform: "web",
       mode: "webchat",

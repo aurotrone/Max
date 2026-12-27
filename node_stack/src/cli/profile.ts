@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
   isGatewayServiceEnv,
@@ -78,7 +78,7 @@ export function parseCliProfileArgs(
   const container =
     containerTarget ??
     (parsedContainer?.ok ? parsedContainer.container : null) ??
-    normalizeOptionalString(process.env.AUROTRONE_CONTAINER);
+    normalizeOptionalString(process.env.MAX_CONTAINER);
   return container
     ? { ok: true, profile, argv: scanned.argv }
     : selectPairCodeProfile(scanned.argv, profile);
@@ -127,17 +127,17 @@ export function applyCliProfileEnv(params: {
     return;
   }
 
-  const inheritedProfile = normalizeOptionalString(env.AUROTRONE_PROFILE) ?? "default";
-  const existingStateDir = normalizeOptionalString(env.AUROTRONE_STATE_DIR);
-  const existingConfigPath = normalizeOptionalString(env.AUROTRONE_CONFIG_PATH);
+  const inheritedProfile = normalizeOptionalString(env.MAX_PROFILE) ?? "default";
+  const existingStateDir = normalizeOptionalString(env.MAX_STATE_DIR);
+  const existingConfigPath = normalizeOptionalString(env.MAX_CONFIG_PATH);
   const inheritedProfileStateDir = resolveProfileStateDir(inheritedProfile, env, homedir);
   const selectedProfileStateDir = resolveProfileStateDir(profile, env, homedir);
   const switchesInheritedProfile = inheritedProfileStateDir !== selectedProfileStateDir;
   const inheritedSystemdServiceName = resolveGatewaySystemdServiceName(inheritedProfile);
   const inheritedServiceSelectors = {
-    AUROTRONE_LAUNCHD_LABEL: [resolveGatewayLaunchAgentLabel(inheritedProfile)],
-    AUROTRONE_SYSTEMD_UNIT: [inheritedSystemdServiceName, `${inheritedSystemdServiceName}.service`],
-    AUROTRONE_WINDOWS_TASK_NAME: [resolveGatewayWindowsTaskName(inheritedProfile)],
+    MAX_LAUNCHD_LABEL: [resolveGatewayLaunchAgentLabel(inheritedProfile)],
+    MAX_SYSTEMD_UNIT: [inheritedSystemdServiceName, `${inheritedSystemdServiceName}.service`],
+    MAX_WINDOWS_TASK_NAME: [resolveGatewayWindowsTaskName(inheritedProfile)],
   };
   const switchesInheritedProfileState = Boolean(
     existingStateDir &&
@@ -154,7 +154,7 @@ export function applyCliProfileEnv(params: {
     resolveHomeRelativePath(existingConfigPath, {
       env,
       homedir,
-    }) === path.join(inheritedProfileStateDir, "aurotrone.json"),
+    }) === path.join(inheritedProfileStateDir, "max.json"),
   );
   const inheritedManagedServiceSelectors =
     isGatewayServiceEnv(env) && switchesInheritedProfileState && replacesInheritedProfileConfig;
@@ -165,19 +165,19 @@ export function applyCliProfileEnv(params: {
     }
   }
 
-  env.AUROTRONE_PROFILE = profile;
+  env.MAX_PROFILE = profile;
 
   const stateDir =
     existingStateDir && !switchesInheritedProfileState ? existingStateDir : selectedProfileStateDir;
   if (!existingStateDir || switchesInheritedProfileState) {
-    env.AUROTRONE_STATE_DIR = stateDir;
+    env.MAX_STATE_DIR = stateDir;
   }
 
   if (
     !inheritedManagedServiceSelectors &&
     (!existingConfigPath || replacesInheritedProfileConfig)
   ) {
-    env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+    env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
   }
 
   if (switchesInheritedProfile && !inheritedManagedServiceSelectors) {
@@ -189,7 +189,7 @@ export function applyCliProfileEnv(params: {
     }
   }
 
-  if (profile === "dev" && !env.AUROTRONE_GATEWAY_PORT?.trim()) {
-    env.AUROTRONE_GATEWAY_PORT = String(resolveProfileGatewayPort(profile));
+  if (profile === "dev" && !env.MAX_GATEWAY_PORT?.trim()) {
+    env.MAX_GATEWAY_PORT = String(resolveProfileGatewayPort(profile));
   }
 }

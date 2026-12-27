@@ -6,14 +6,14 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { assertAgentHarnessExecutionEnvironment } from "../harness/execution-environment.js";
 import { readSessionRuntimeOwnership } from "../harness/session-runtime-ownership.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -39,16 +39,16 @@ const harness: AgentHarness = {
 };
 afterEach(() => memorySessionActorOwners.reset());
 const enabledStatus = { sandboxed: true, sandboxRequired: false };
-const defaultConfig: AurotroneConfig = {
+const defaultConfig: MaxConfig = {
   agents: { defaults: { sandbox: { mode: "all" } } },
 };
 
-function memoryPolicy(state: AurotroneTestState, suffix: string) {
+function memoryPolicy(state: MaxTestState, suffix: string) {
   const sessionKey = `agent:main:dashboard:incognito-${suffix}`;
-  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+  const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env });
   const request = { cfg: { ...defaultConfig, session: { store: storePath } }, sessionKey };
   const scope = { agentId: "main", sessionKey, storePath, env: state.env };
-  const source = { env: state.env, cwd: state.env.AUROTRONE_STATE_DIR!, assertCurrent() {} };
+  const source = { env: state.env, cwd: state.env.MAX_STATE_DIR!, assertCurrent() {} };
   return {
     request,
     storePath,
@@ -62,7 +62,7 @@ function memoryPolicy(state: AurotroneTestState, suffix: string) {
 }
 
 it("classifies unbound memory policy and rejects execution after permission or sandbox changes", async () => {
-  await withAurotroneTestState({ label: "memory-policy" }, async (state) => {
+  await withMaxTestState({ label: "memory-policy" }, async (state) => {
     const { request, scope, source, classify, read, update } = memoryPolicy(state, "policy");
     const observe = observeHostDataSql();
     try {
@@ -108,7 +108,7 @@ it("classifies unbound memory policy and rejects execution after permission or s
 });
 
 it("classifies absent incognito sessions without allocating an owner", async () => {
-  await withAurotroneTestState({ label: "memory-policy-absent" }, async (state) => {
+  await withMaxTestState({ label: "memory-policy-absent" }, async (state) => {
     const { classify, read, storePath } = memoryPolicy(state, "absent");
     expect(classify()).toMatchObject(enabledStatus);
     await expect(read()).resolves.toMatchObject(enabledStatus);
@@ -117,7 +117,7 @@ it("classifies absent incognito sessions without allocating an owner", async () 
 });
 
 it("reads current memory predecessor lineage and retires the scoped runtime reader", async () => {
-  await withAurotroneTestState({ label: "memory-policy-lineage" }, async (state) => {
+  await withMaxTestState({ label: "memory-policy-lineage" }, async (state) => {
     const { scope } = memoryPolicy(state, "lineage");
     const entry = {
       sessionId: "lineage",
@@ -162,7 +162,7 @@ const optionalStatus = { sandboxed: false, sandboxRequired: false };
 const requiredStatus = { sandboxed: true, sandboxRequired: true };
 
 it("uses canonical classification identity in exact, persisted, and context resolution", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = defaultConfig;
     setRuntimeConfigSnapshot(cfg);
     const optional = "agent:main:optional";
@@ -215,8 +215,8 @@ it("uses canonical classification identity in exact, persisted, and context reso
 });
 
 it("classifies a trusted patch candidate without using the old row", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = {
       agents: { defaults: { sandbox: { mode: "all", workspaceAccess: "rw" } } },
     };
     setRuntimeConfigSnapshot(cfg);

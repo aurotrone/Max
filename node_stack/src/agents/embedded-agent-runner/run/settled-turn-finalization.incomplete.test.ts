@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import type { Context } from "aurotrone/plugin-sdk/llm";
+import type { Context } from "max/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -15,7 +15,7 @@ import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-meta
 import { createColdPluginFixture } from "../../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { setSessionMcpRuntimeScheduler } from "../../agent-bundle-mcp-manager-api.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../prepared-model-runtime.test-support.js";
@@ -93,7 +93,7 @@ it.each([
   const scheduler = createTestGatewayScheduler();
   onTestFinished(() => scheduler.stop());
   await setSessionMcpRuntimeScheduler(scheduler);
-  await withAurotroneTestState({ label: sessionId }, async (state) => {
+  await withMaxTestState({ label: sessionId }, async (state) => {
     const bundled = state.path("bundled");
     await fs.mkdir(bundled);
     await fs.writeFile(path.join(state.workspaceDir, "shot.png"), screenshotPng());
@@ -233,7 +233,7 @@ it.each([
   api.registerProvider({ id: "anthropic", label: "Scripted provider", auth: [], wrapStreamFn: () => bridge.stream });
 } };`,
       );
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: { workspace: state.workspaceDir, model: `anthropic/${modelId}` },
@@ -267,7 +267,7 @@ it.each([
       };
       await state.writeConfig(config);
       await withEnvAsync(
-        { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+        { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
         async () => {
           await resetPreparedModelRuntimeSnapshotsForTest();
           clearPluginMetadataLifecycleCaches();
@@ -287,7 +287,7 @@ it.each([
                 agentId: "main",
                 sessionId,
                 sessionKey: `agent:main:${sessionId}`,
-                storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+                storePath: path.join(state.agentDir(), "max-agent.sqlite"),
               },
               provider: "anthropic",
               model: modelId,

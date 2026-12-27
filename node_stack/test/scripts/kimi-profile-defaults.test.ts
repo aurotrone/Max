@@ -1,5 +1,5 @@
 import path from "node:path";
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
 import { assert, expect, it, onTestFinished } from "vitest";
 import { authStore } from "../../src/agents/model-catalog-fixtures.test-support.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
@@ -30,7 +30,7 @@ import { createRuntimeTestRegistry } from "../../src/plugins/registry-runtime.te
 import { disposePluginRegistryInstances } from "../../src/plugins/runtime.js";
 import { withPluginRuntimeGenerationRegistryScope } from "../../src/plugins/runtime/generation-state.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
-import type { AurotronePluginApi } from "../../src/plugins/types.js";
+import type { MaxPluginApi } from "../../src/plugins/types.js";
 import { expectPublishedProfileDefaults } from "./model-profile-publication.test-support.js";
 
 const extensions = path.resolve(import.meta.dirname, "../../extensions");
@@ -45,10 +45,10 @@ const expectedDefaults = {
 } as const;
 
 const installedProfiles = {
-  k3: "aurotrone/kimi-k3",
-  "k3-256k": "aurotrone/kimi-k3-256k",
-  "k3.1-pro": "aurotrone/kimi-k3-1-pro",
-  "k3.1-pro-highspeed": "aurotrone/kimi-k3-1-pro",
+  k3: "max/kimi-k3",
+  "k3-256k": "max/kimi-k3-256k",
+  "k3.1-pro": "max/kimi-k3-1-pro",
+  "k3.1-pro-highspeed": "max/kimi-k3-1-pro",
 };
 const leaves = Object.entries(installedProfiles);
 const ids = Object.keys(installedProfiles).toSorted();
@@ -56,7 +56,7 @@ const ids = Object.keys(installedProfiles).toSorted();
 it.each(leaves)(
   "publishes and installs %s without changing siblings",
   async (modelId, profileId) => {
-    const pro = profileId === "aurotrone/kimi-k3-1-pro";
+    const pro = profileId === "max/kimi-k3-1-pro";
     await expectPublishedProfileDefaults({
       pluginDir: "kimi-coding",
       provider: "kimi",
@@ -74,9 +74,9 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
     const env = {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: extensions,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: extensions,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     };
     const discovery = discoverConfiguredPluginLoadPaths({ loadPaths: [pluginRoot], env });
     const candidate = discovery.candidates.find(
@@ -128,7 +128,7 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
       defaultThinkingLevel: "high",
     });
     const plugin = loadPluginPublicArtifactModuleSync<{
-      default: { register(api: AurotronePluginApi): void };
+      default: { register(api: MaxPluginApi): void };
     }>({ pluginRoot: candidate.rootDir, origin: candidate.origin, artifactBasename: "index.js" });
     const runtime = createRuntimeTestRegistry(createPluginRuntime());
     onTestFinished(async () => void (await disposePluginRegistryInstances(runtime.registry)));
@@ -191,13 +191,13 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
             provider: providerId,
             modelId: id,
             wireModelId: id,
-            runtime: "aurotrone",
+            runtime: "max",
           });
-          expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/kimi-coding");
+          expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("max/kimi-coding");
           const selected = resolveThinkingSelectionForModel({
             provider: providerId,
             model: id,
-            agentRuntime: "aurotrone",
+            agentRuntime: "max",
             catalog: [{ ...coding, api: catalog.api, provider: providerId }],
             preparedModelProfile,
           });
@@ -232,16 +232,16 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
             .toSorted(),
         ).toEqual(ids);
         const route = { provider: ref.provider, modelId: ref.model, wireModelId: row.id };
-        const authored = prepareCandidateModelProfile({ ...route, runtime: "aurotrone" });
+        const authored = prepareCandidateModelProfile({ ...route, runtime: "max" });
         expect(authored.modelProfile.resolved.profileId).toBe(profileId);
         expect(
           prepareCandidateModelProfile({
             ...route,
-            runtime: "aurotrone",
+            runtime: "max",
             config: { agents: { defaults: { modelProfile: profileId } } },
           }).modelProfile.resolved.profileId,
         ).toBe(profileId);
-        const alternate = profileId === "aurotrone/kimi-k3-1-pro" ? "low" : "off";
+        const alternate = profileId === "max/kimi-k3-1-pro" ? "low" : "off";
         for (const [preparedModelProfile, expected] of [
           [authored, "high"],
           [prepareThinkingProfileFixture({ ...route, level: alternate }), alternate],
@@ -250,7 +250,7 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
             provider: ref.provider,
             model: row.id,
             catalog: [{ ...row, provider: ref.provider }],
-            agentRuntime: "aurotrone",
+            agentRuntime: "max",
             preparedModelProfile,
           });
           expect(selection).toMatchObject({

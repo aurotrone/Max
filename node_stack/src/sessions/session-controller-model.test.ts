@@ -23,7 +23,7 @@ import { resumeMarkedSessions } from "../gateway/session-restart-resume.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { GatewayDispatchUnavailableError } from "../infra/restart-recovery-errors.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { applyQueueDropPolicy } from "../utils/queue-helpers.js";
 import {
   generateDurablePilotSequence,
@@ -353,7 +353,7 @@ describe("session controller executable pilot", () => {
         const executions: string[] = [];
         const expectedExecutions: string[] = [];
         const target = fixture.target;
-        const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(target)));
+        const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(target)));
         const events = generateDurablePilotSequence(seed);
         const inputs = events.flatMap((event) => (event.type === "append" ? [event.input] : []));
         const message = (id: string) => ({
@@ -361,7 +361,7 @@ describe("session controller executable pilot", () => {
           content: `Accepted input ${id}: ünicode 🦞`,
           timestamp: 1,
           idempotencyKey: `${id}:user`,
-          __aurotrone: { senderIdentity: { type: "profile" as const, id: profile.id } },
+          __max: { senderIdentity: { type: "profile" as const, id: profile.id } },
         });
         const stage = async (id: string) => {
           const input = inputs.find((candidate) => candidate.id === id)!;

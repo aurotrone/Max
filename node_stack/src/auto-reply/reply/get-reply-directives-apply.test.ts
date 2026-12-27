@@ -296,7 +296,7 @@ describe("applyInlineDirectiveOverrides", () => {
   ])(
     "emits the $reason reset event before rejecting a locked mixed directive",
     async ({ rejectedRef, reason, expected }) => {
-      const params = directiveParams("hello /model openai/gpt-5.4 --runtime aurotrone");
+      const params = directiveParams("hello /model openai/gpt-5.4 --runtime max");
       const { typing, sessionEntry, directives, modelState } = params;
       Object.assign(sessionEntry, {
         providerOverride: "openai",

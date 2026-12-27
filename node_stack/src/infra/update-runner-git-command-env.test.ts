@@ -43,18 +43,18 @@ it.each<{
   async ({ manager, ambient, env: overrides, response, expected = {} }) => {
     const candidate = tempDirs.make("candidate-install-env-");
     const serving = path.join(candidate, "installed");
-    vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", serving);
+    vi.stubEnv("MAX_DEV_SOURCE_ROOT", serving);
     const env = ambient
       ? undefined
-      : { AUROTRONE_DEV_SOURCE_ROOT: serving, KEEP: "value", ...overrides };
+      : { MAX_DEV_SOURCE_ROOT: serving, KEEP: "value", ...overrides };
     const original = { ...env };
     const command = vi.fn<CommandRunner>();
     if (manager === "pnpm") {
       command.mockResolvedValue({ code: 0, stdout: "", ...response, stderr: "" });
     }
     const prepared = await prepareCandidateCommandEnv(manager, env, candidate, command, 1000);
-    expect(prepared.env.AUROTRONE_DEV_SOURCE_ROOT).toBe(candidate);
-    expect(process.env.AUROTRONE_DEV_SOURCE_ROOT).toBe(serving);
+    expect(prepared.env.MAX_DEV_SOURCE_ROOT).toBe(candidate);
+    expect(process.env.MAX_DEV_SOURCE_ROOT).toBe(serving);
     if (env) {
       expect(prepared.env.KEEP).toBe("value");
       expect(env).toEqual(original);
@@ -75,16 +75,16 @@ it.each([undefined, "--max-old-space-size=16384"])(
   "keeps candidate build heap/cache policy: %s",
   (nodeOptions) => {
     vi.stubEnv("NODE_OPTIONS", undefined);
-    const env = { NODE_OPTIONS: nodeOptions, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" };
+    const env = { NODE_OPTIONS: nodeOptions, MAX_RUN_NODE_SKIP_DTS_BUILD: "0" };
     expect(resolveBuildEnv(env, "/candidate/cache")).toMatchObject({
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
       NODE_OPTIONS: nodeOptions ?? "--max-old-space-size=8192",
       BUILD_ALL_CACHE_ROOT: "/candidate/cache",
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "0",
     });
     expect(resolveDevPreflightLintEnv(env)).toMatchObject({
-      AUROTRONE_LOCAL_CHECK: "1",
-      AUROTRONE_LOCAL_CHECK_MODE: "throttled",
+      MAX_LOCAL_CHECK: "1",
+      MAX_LOCAL_CHECK_MODE: "throttled",
     });
   },
 );

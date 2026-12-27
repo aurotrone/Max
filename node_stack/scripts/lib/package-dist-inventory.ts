@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { constants, zstdCompressSync } from "node:zlib";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { walkDirectory } from "@max/fs-safe/walk";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { listDirectoryTreeStrict } from "../../src/infra/directory-walk.ts";
 import { hasErrnoCode } from "../../src/infra/errno.ts";
 import { writeJson } from "../../src/infra/json-files.ts";
@@ -26,7 +26,7 @@ import { PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH } from "./package-lifecycle-mar
 
 export { PACKAGE_DIST_INVENTORY_RELATIVE_PATH } from "./package-dist-inventory-contract.mts";
 
-const INSTALL_STAGE_DEBRIS_DIR_PATTERN = /^\.aurotrone-install-stage(?:-[^/]+)?$/iu;
+const INSTALL_STAGE_DEBRIS_DIR_PATTERN = /^\.max-install-stage(?:-[^/]+)?$/iu;
 
 function normalizeRelativePath(value: string): string {
   return value.replace(/\\/g, "/");

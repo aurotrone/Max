@@ -12,7 +12,7 @@ import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import type { GatewayClient } from "./client.js";
 import { startGatewayServer } from "./server.js";
@@ -28,12 +28,12 @@ const fileFixture = (title: string, bytes: Buffer, sizeBytes?: number) => ({
 });
 
 test("downloads inline artifacts over authenticated WSS and HTTPS with live ticket authority", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "artifact-https-download",
       env: {
         ...KERNEL_TEST_ENV,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     },
     async (state) => {
@@ -84,7 +84,7 @@ test("downloads inline artifacts over authenticated WSS and HTTPS with live tick
                   }
                 : { data: (index === 0 ? firstBytes : fixture.bytes).toString("base64") }),
             })),
-            __aurotrone: { id: "inline-artifacts", runId },
+            __max: { id: "inline-artifacts", runId },
           },
         },
       ];
@@ -114,7 +114,7 @@ test("downloads inline artifacts over authenticated WSS and HTTPS with live tick
             }),
           );
           const cert = await readFile(certPath, "utf8");
-          dispatcher = new Agent({ connect: { ca: cert, servername: "aurotrone-gateway" } });
+          dispatcher = new Agent({ connect: { ca: cert, servername: "max-gateway" } });
           const origin = `https://127.0.0.1:${claim.port}`;
           const connect = async (label: string, scopes: string[]) => {
             const client = await acquireGatewayTestClient(

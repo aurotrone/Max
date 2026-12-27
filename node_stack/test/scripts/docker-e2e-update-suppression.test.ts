@@ -20,34 +20,34 @@ printf '%s\\n' "\${DOCKER_E2E_RUN_RESOURCE_ARGS[@]}"
 
 describe("docker e2e update-check suppression", () => {
   it("suppresses automatic update checks inside every container", () => {
-    const args = injectedRunArgs(["-d", "--name", "aurotrone-e2e", "aurotrone:test"]);
+    const args = injectedRunArgs(["-d", "--name", "max-e2e", "max:test"]);
 
     expect(args).toContain("-e");
-    expect(args).toContain("AUROTRONE_NO_AUTO_UPDATE=1");
+    expect(args).toContain("MAX_NO_AUTO_UPDATE=1");
   });
 
   it("still suppresses when resource limits are disabled", () => {
-    const args = injectedRunArgs(["-d", "aurotrone:test"], {
-      AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS: "1",
+    const args = injectedRunArgs(["-d", "max:test"], {
+      MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS: "1",
     });
 
-    expect(args).toEqual(["-e", "AUROTRONE_NO_AUTO_UPDATE=1"]);
+    expect(args).toEqual(["-e", "MAX_NO_AUTO_UPDATE=1"]);
   });
 
   it("keeps a caller-provided value so update lanes stay in control", () => {
     for (const callerArgs of [
-      ["-e", "AUROTRONE_NO_AUTO_UPDATE=0", "aurotrone:test"],
-      ["-eAUROTRONE_NO_AUTO_UPDATE=0", "aurotrone:test"],
-      ["--env", "AUROTRONE_NO_AUTO_UPDATE", "aurotrone:test"],
-      ["--env=AUROTRONE_NO_AUTO_UPDATE=0", "aurotrone:test"],
+      ["-e", "MAX_NO_AUTO_UPDATE=0", "max:test"],
+      ["-eMAX_NO_AUTO_UPDATE=0", "max:test"],
+      ["--env", "MAX_NO_AUTO_UPDATE", "max:test"],
+      ["--env=MAX_NO_AUTO_UPDATE=0", "max:test"],
     ]) {
-      expect(injectedRunArgs(callerArgs)).not.toContain("AUROTRONE_NO_AUTO_UPDATE=1");
+      expect(injectedRunArgs(callerArgs)).not.toContain("MAX_NO_AUTO_UPDATE=1");
     }
   });
 
   it("does not mistake an image or unrelated flag value for the suppression variable", () => {
-    const args = injectedRunArgs(["-e", "SOMETHING_ELSE=1", "AUROTRONE_NO_AUTO_UPDATE", "-d"]);
+    const args = injectedRunArgs(["-e", "SOMETHING_ELSE=1", "MAX_NO_AUTO_UPDATE", "-d"]);
 
-    expect(args).toContain("AUROTRONE_NO_AUTO_UPDATE=1");
+    expect(args).toContain("MAX_NO_AUTO_UPDATE=1");
   });
 });

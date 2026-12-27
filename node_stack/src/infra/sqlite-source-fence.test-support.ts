@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { getEnvironmentData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { openNodeSqliteDatabase, resolveExistingSqliteFileUri } from "./node-sqlite.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { deferSqlitePostCommitPublication } from "./sqlite-post-commit.js";
@@ -17,7 +17,7 @@ import {
   takeSqliteWorkerOperationAdmissionAttachment,
 } from "./sqlite-worker-operation-admission.js";
 
-export const FENCE_FIXTURE_ENV = "aurotrone.test.sqliteSourceFence";
+export const FENCE_FIXTURE_ENV = "max.test.sqliteSourceFence";
 
 export type FenceFixtureInput = {
   destination: SqliteSourceFenceIdentity;

@@ -1,17 +1,17 @@
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   filterStringEntries,
   sortUniqueStrings,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
-import { resolveAurotroneDevSourceRoot } from "./dev-source-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
+import { resolveMaxDevSourceRoot } from "./dev-source-root.js";
 import { PLUGIN_SOURCE_MODULE_EXTENSIONS } from "./native-module-require.js";
 import { PUBLIC_SURFACE_SOURCE_EXTENSIONS } from "./package-entrypoints.js";
 import {
@@ -106,9 +106,9 @@ function readJitiBooleanEnv(name: string, defaultValue: boolean): boolean {
 function resolvePluginLoaderJitiNativeModules(): string[] {
   try {
     const configured: unknown = JSON.parse(process.env.JITI_NATIVE_MODULES ?? "[]");
-    return uniqueStrings([...filterStringEntries(configured), "aurotrone"]);
+    return uniqueStrings([...filterStringEntries(configured), "max"]);
   } catch {
-    return ["aurotrone"];
+    return ["max"];
   }
 }
 
@@ -162,7 +162,7 @@ function resolvePluginLoaderJitiFsCacheDir(params: LoaderModuleResolveParams = {
   }
   return path.join(
     resolveJitiFsCacheRoot(),
-    "aurotrone",
+    "max",
     "jiti",
     version,
     sanitizeJitiCachePathSegment(installMarker),
@@ -181,7 +181,7 @@ function listPluginSdkSubpathsFromPackageJson(pkg: PluginSdkPackageJson): string
     .toSorted();
 }
 
-function hasTrustedAurotroneRootIndicator(params: {
+function hasTrustedMaxRootIndicator(params: {
   packageRoot: string;
   packageJson: PluginSdkPackageJson;
 }): boolean {
@@ -197,16 +197,16 @@ function hasTrustedAurotroneRootIndicator(params: {
     return (facts.trustedRoot = false);
   }
   const hasCliEntryExport = Object.hasOwn(packageExports, "./cli-entry");
-  const hasAurotroneBin =
+  const hasMaxBin =
     (typeof params.packageJson.bin === "string" &&
-      normalizeLowercaseStringOrEmpty(params.packageJson.bin).includes("aurotrone")) ||
+      normalizeLowercaseStringOrEmpty(params.packageJson.bin).includes("max")) ||
     (typeof params.packageJson.bin === "object" &&
       params.packageJson.bin !== null &&
-      typeof params.packageJson.bin.aurotrone === "string");
+      typeof params.packageJson.bin.max === "string");
   return (facts.trustedRoot =
     hasCliEntryExport ||
-    hasAurotroneBin ||
-    pluginCacheExistsSync(path.join(params.packageRoot, "aurotrone.mjs")));
+    hasMaxBin ||
+    pluginCacheExistsSync(path.join(params.packageRoot, "max.mjs")));
 }
 
 function readPluginSdkSubpathsFromPackageRoot(packageRoot: string): string[] | null {
@@ -215,21 +215,21 @@ function readPluginSdkSubpathsFromPackageRoot(packageRoot: string): string[] | n
     return facts.exportedSubpaths;
   }
   const pkg = readPluginSdkPackageJson(packageRoot);
-  if (!pkg || !hasTrustedAurotroneRootIndicator({ packageRoot, packageJson: pkg })) {
+  if (!pkg || !hasTrustedMaxRootIndicator({ packageRoot, packageJson: pkg })) {
     return (facts.exportedSubpaths = null);
   }
   const subpaths = listPluginSdkSubpathsFromPackageJson(pkg);
   return (facts.exportedSubpaths = subpaths.length > 0 ? subpaths : null);
 }
 
-function resolveTrustedAurotroneRootFromArgvHint(params: {
+function resolveTrustedMaxRootFromArgvHint(params: {
   argv1?: string;
   cwd: string;
 }): string | null {
   if (!params.argv1) {
     return null;
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     cwd: params.cwd,
     argv1: params.argv1,
   });
@@ -240,7 +240,7 @@ function resolveTrustedAurotroneRootFromArgvHint(params: {
   if (!packageJson) {
     return null;
   }
-  return hasTrustedAurotroneRootIndicator({ packageRoot, packageJson }) ? packageRoot : null;
+  return hasTrustedMaxRootIndicator({ packageRoot, packageJson }) ? packageRoot : null;
 }
 
 function* pluginSdkAncestorDirs(startDir: string): Generator<string> {
@@ -268,13 +268,13 @@ export function resolveLoaderPackageRoot(
   params: LoaderModuleResolveParams & { modulePath: string },
 ): string | null {
   const cwd = params.cwd ?? path.dirname(params.modulePath);
-  const fromModulePath = resolveAurotronePackageRootSync({ cwd });
+  const fromModulePath = resolveMaxPackageRootSync({ cwd });
   if (fromModulePath) {
     return fromModulePath;
   }
   const argv1 = params.argv1 ?? process.argv[1];
   const moduleUrl = params.moduleUrl ?? (params.modulePath ? undefined : import.meta.url);
-  return resolveAurotronePackageRootSync({
+  return resolveMaxPackageRootSync({
     cwd,
     ...(argv1 ? { argv1 } : {}),
     ...(moduleUrl ? { moduleUrl } : {}),
@@ -334,7 +334,7 @@ function listArgvRuntimeFallbackStartDirs(argv1: string | undefined): string[] {
 function resolveDevSourceRootParam(params: { devSourceRoot?: string | null }): string | null {
   return params.devSourceRoot !== undefined
     ? params.devSourceRoot
-    : resolveAurotroneDevSourceRoot(process.env);
+    : resolveMaxDevSourceRoot(process.env);
 }
 
 function resolveLoaderPluginSdkPackageRoot(
@@ -346,9 +346,9 @@ function resolveLoaderPluginSdkPackageRoot(
   }
   const cwd = params.cwd ?? path.dirname(params.modulePath);
   return (
-    (params.moduleUrl ? resolveAurotronePackageRootSync({ moduleUrl: params.moduleUrl }) : null) ??
-    resolveAurotronePackageRootSync({ cwd }) ??
-    resolveTrustedAurotroneRootFromArgvHint({ cwd, argv1: params.argv1 }) ??
+    (params.moduleUrl ? resolveMaxPackageRootSync({ moduleUrl: params.moduleUrl }) : null) ??
+    resolveMaxPackageRootSync({ cwd }) ??
+    resolveTrustedMaxRootFromArgvHint({ cwd, argv1: params.argv1 }) ??
     findNearestPluginSdkPackageRoot(path.dirname(params.modulePath)) ??
     (params.cwd ? findNearestPluginSdkPackageRoot(params.cwd) : null) ??
     findNearestPluginSdkPackageRoot(process.cwd())
@@ -374,7 +374,7 @@ function resolvePluginSdkAliasCandidateOrder(params: {
     : ["src", "dist"];
 }
 
-const PLUGIN_SDK_PACKAGE_NAMES = ["aurotrone/plugin-sdk", "@aurotrone/plugin-sdk"] as const;
+const PLUGIN_SDK_PACKAGE_NAMES = ["max/plugin-sdk", "@max/plugin-sdk"] as const;
 const CODEX_MCP_PROJECTION_PLUGIN_SDK_SUBPATH = "codex-mcp-projection";
 const CODEX_SESSION_TRANSCRIPT_PLUGIN_SDK_SUBPATH = "codex-session-transcript-runtime";
 const NATIVE_HOOK_RELAY_RUNTIME_PLUGIN_SDK_SUBPATH = "native-hook-relay-runtime";
@@ -414,7 +414,7 @@ type PrivatePluginSdkSubpathOwner = {
 const PRIVATE_PLUGIN_SDK_SUBPATH_OWNERS: readonly PrivatePluginSdkSubpathOwner[] = [
   {
     bundledPluginId: "codex",
-    officialInstalledPackageName: "@aurotrone/codex",
+    officialInstalledPackageName: "@max/codex",
     allowPrivateQaCli: true,
     subpaths: [
       CODEX_MCP_PROJECTION_PLUGIN_SDK_SUBPATH,
@@ -434,7 +434,7 @@ const PRIVATE_PLUGIN_SDK_SUBPATH_OWNERS: readonly PrivatePluginSdkSubpathOwner[]
   },
   {
     bundledPluginId: "llama-cpp",
-    officialInstalledPackageName: "@aurotrone/llama-cpp-provider",
+    officialInstalledPackageName: "@max/llama-cpp-provider",
     allowPrivateQaCli: false,
     subpaths: [CONFIGURED_LOCAL_ORIGIN_RUNTIME_PLUGIN_SDK_SUBPATH],
   },
@@ -521,7 +521,7 @@ function readPrivateLocalOnlyPluginSdkSubpaths(packageRoot: string): string[] {
 function readBundledPluginPackageName(packageJsonPath: string): string | null {
   const parsed = readPluginSdkPackageJson(path.dirname(packageJsonPath));
   const name = typeof parsed?.name === "string" ? parsed.name.trim() : "";
-  return name.startsWith("@aurotrone/") ? name : null;
+  return name.startsWith("@max/") ? name : null;
 }
 
 function listBundledPluginPublicSurfaceSourceBasenames(params: {
@@ -654,7 +654,7 @@ function resolveWorkspacePackageAliasMap(
     ...WORKSPACE_PACKAGE_EXPORT_DIRS.flatMap((packageDir) =>
       listWorkspacePackageExportAliasEntries({
         packageRoot,
-        packageName: `@aurotrone/${packageDir}`,
+        packageName: `@max/${packageDir}`,
         packageDir,
       }),
     ),
@@ -868,7 +868,7 @@ export function preparePluginLoaderAliases(
       isProduction: process.env.NODE_ENV === "production",
       pluginSdkResolution: params.pluginSdkResolution,
     }),
-    includePrivateQa: process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI === "1",
+    includePrivateQa: process.env.MAX_ENABLE_PRIVATE_QA_CLI === "1",
     trustedPrivateOwners: ownerPackageRoot
       ? listTrustedPrivatePluginSdkOwnerKeys({ packageRoot: ownerPackageRoot, modulePath })
       : [],
@@ -941,7 +941,7 @@ function isPluginLoaderAliasSpecifier(specifier: string): boolean {
   return (
     isPluginSdkAliasSpecifier(specifier) ||
     WORKSPACE_PACKAGE_ALIAS_NAMES.has(packageName) ||
-    (packageName.startsWith("@aurotrone/") &&
+    (packageName.startsWith("@max/") &&
       !basename.includes("/") &&
       basename.endsWith(".js") &&
       BUNDLED_PLUGIN_PUBLIC_SURFACE_SOURCE_PATTERN.test(basename.slice(0, -3)))

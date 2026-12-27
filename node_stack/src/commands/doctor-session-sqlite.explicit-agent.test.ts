@@ -11,14 +11,14 @@ describe("doctor session sqlite explicit store owner", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("uses the requested agent when an explicit store path is supplied", () => {
-    const root = tempDirs.make("aurotrone-doctor-agent-");
+    const root = tempDirs.make("max-doctor-agent-");
     const store = path.join(root, "sessions.json");
     const report = resolveDoctorSessionSqliteTargets({
       mode: "inspect",
       store,
       agent: "other",
       cfg: { agents: { entries: { main: {}, other: {} } } },
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, MAX_STATE_DIR: root },
     });
     expect(report.targets).toHaveLength(1);
     expect(report.targets[0]?.agentId).toBe("other");
@@ -27,12 +27,12 @@ describe("doctor session sqlite explicit store owner", () => {
   it.each(["restore", "recover", "import", "dry-run", "validate", "inspect", "compact"] as const)(
     "rejects unrepresentable --agent in %s mode instead of targeting main",
     (mode) => {
-      const root = tempDirs.make(`aurotrone-doctor-invalid-${mode}-`);
+      const root = tempDirs.make(`max-doctor-invalid-${mode}-`);
       const mainStore = path.join(root, "agents", "main", "sessions", "sessions.json");
       fs.mkdirSync(path.dirname(mainStore), { recursive: true });
       fs.writeFileSync(mainStore, "{}");
       const cfg = { agents: { entries: { main: {}, work: {} } } };
-      const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+      const env = { ...process.env, MAX_STATE_DIR: root };
 
       expect(
         resolveDoctorSessionSqliteTargets({ mode, agent: "main", cfg, env }).targets,
@@ -55,7 +55,7 @@ describe("doctor session sqlite explicit store owner", () => {
   );
 
   it("does not synthesize a main entry when --store is paired with an empty or unrepresentable --agent", () => {
-    const root = tempDirs.make("aurotrone-doctor-store-invalid-");
+    const root = tempDirs.make("max-doctor-store-invalid-");
     const store = path.join(root, "sessions.json");
     for (const badAgent of ["", "   ", "客服", `_${"a".repeat(62)}-b`] as const) {
       const cfg = resolveDoctorSessionSqliteConfig({
@@ -70,7 +70,7 @@ describe("doctor session sqlite explicit store owner", () => {
           store,
           agent: badAgent,
           cfg,
-          env: { ...process.env, AUROTRONE_STATE_DIR: root },
+          env: { ...process.env, MAX_STATE_DIR: root },
         }),
       ).toThrow(
         badAgent.trim()
@@ -81,12 +81,12 @@ describe("doctor session sqlite explicit store owner", () => {
   });
 
   it("normalizes valid mixed-case ASCII --agent ids in restore mode", () => {
-    const root = tempDirs.make("aurotrone-doctor-case-");
+    const root = tempDirs.make("max-doctor-case-");
     const workStore = path.join(root, "agents", "work", "sessions", "sessions.json");
     fs.mkdirSync(path.dirname(workStore), { recursive: true });
     fs.writeFileSync(workStore, "{}");
     const cfg = { agents: { entries: { main: {}, work: {} } } };
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+    const env = { ...process.env, MAX_STATE_DIR: root };
 
     const report = resolveDoctorSessionSqliteTargets({
       mode: "restore",

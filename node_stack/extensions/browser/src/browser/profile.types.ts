@@ -1,4 +1,4 @@
-import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { BrowserProfileConfig } from "max/plugin-sdk/config-contracts";
 
 export type ManagedBrowserHeadlessSource = "request" | "env" | "profile" | "config" | "default";
 
@@ -13,7 +13,7 @@ export type ResolvedBrowserProfile = {
   mcpCommand?: string;
   mcpArgs?: string[];
   color: string;
-  driver: "aurotrone" | "existing-session" | "extension";
+  driver: "max" | "existing-session" | "extension";
   executablePath?: string;
   headless: boolean;
   headlessSource?: "profile" | "config" | "default";

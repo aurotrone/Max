@@ -11,8 +11,8 @@ it("refuses Knowledge recovery before opening a store owned by a live Gateway", 
   const root = mkdtempSync(path.join(tmpdir(), "knowledge-owner-"));
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
   try {
     const lock = await acquireGatewayLock({ env, allowInTests: true, timeoutMs: 0 });

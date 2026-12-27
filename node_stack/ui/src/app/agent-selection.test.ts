@@ -247,23 +247,23 @@ describe("agent selection", () => {
   });
 
   it("clears system page scopes when the typed roster becomes known", () => {
-    const { roster, selection } = defaultSelection("Aurotrone");
+    const { roster, selection } = defaultSelection("Max");
 
-    expect(selection.state).toEqual({ selectedId: "aurotrone", scopeId: "aurotrone" });
+    expect(selection.state).toEqual({ selectedId: "max", scopeId: "max" });
     roster.publish({
       ...agentRoster("main"),
       agents: [
         { id: "main", kind: "agent" },
-        { id: "aurotrone", kind: "system" },
+        { id: "max", kind: "system" },
       ],
     });
-    expect(selection.state).toEqual({ selectedId: "aurotrone", scopeId: null });
+    expect(selection.state).toEqual({ selectedId: "max", scopeId: null });
 
     selection.setScope("historical");
     expect(selection.state.scopeId).toBe("historical");
     selection.setScope("main");
     expect(selection.state.scopeId).toBe("main");
-    selection.setScope("aurotrone");
+    selection.setScope("max");
     expect(selection.state.scopeId).toBeNull();
   });
 

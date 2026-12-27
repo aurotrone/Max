@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+} from "@max/normalization-core/string-coerce";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import { createChannelReplyTransform } from "../../channels/message/reply-transform.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";

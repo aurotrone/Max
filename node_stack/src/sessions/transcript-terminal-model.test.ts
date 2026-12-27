@@ -16,7 +16,7 @@ it("does not report a command reply as the model that completed a run", () => {
   });
   expect(
     readSessionTranscriptTerminalModel({
-      message: { ...message, provider: "aurotrone", model: "command" },
+      message: { ...message, provider: "max", model: "command" },
     }),
   ).toBeNull();
 });
@@ -25,7 +25,7 @@ it("rebuilds cached terminal facts that attributed a command to an inference mod
   const projection = {
     lastMessagePreview: "Command completed",
     lastAssistantMessage: null,
-    terminalModel: { runId: "run-1", modelProvider: "aurotrone", model: "command" },
+    terminalModel: { runId: "run-1", modelProvider: "max", model: "command" },
     indexedSeq: 2,
   };
   expect(

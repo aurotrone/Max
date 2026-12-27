@@ -1,12 +1,12 @@
 ---
 summary: "Zalo Personal plugin: QR login + messaging via native zca-js (plugin install + channel config + tool)"
 read_when:
-  - You want Zalo Personal (unofficial) support in Aurotrone
+  - You want Zalo Personal (unofficial) support in Max
   - You are configuring or developing the zalouser plugin
 title: "Zalo personal plugin"
 ---
 
-The zalouser plugin adds unofficial Zalo Personal support to Aurotrone. It uses
+The zalouser plugin adds unofficial Zalo Personal support to Max. It uses
 native `zca-js` to automate a normal Zalo user account. No external
 `zca`/`openzca` CLI binary is required.
 
@@ -31,7 +31,7 @@ automatically; if it is offline, start it after configuration.
 ### From npm
 
 ```bash
-aurotrone plugins install @aurotrone/zalouser
+max plugins install @max/zalouser
 ```
 
 Use the bare package to follow the current official release tag; pin an exact
@@ -43,10 +43,10 @@ application result; see [Apply changes and inspect](/plugins/manage-plugins#appl
 ```bash
 cd ./path/to/local/zalouser-plugin
 pnpm install
-aurotrone plugins install --link .
+max plugins install --link .
 ```
 
-After subsequent source or manifest edits, run `aurotrone plugins reload zalouser`.
+After subsequent source or manifest edits, run `max plugins reload zalouser`.
 
 ## Config
 
@@ -69,15 +69,15 @@ control, multi-account setup, environment variables, and troubleshooting.
 ## CLI
 
 ```bash
-aurotrone channels login --channel zalouser
-aurotrone channels login --channel zalouser --account <name>
-aurotrone channels logout --channel zalouser
-aurotrone channels status --probe
-aurotrone message send --channel zalouser --target <threadId> --message "Hello from Aurotrone"
-aurotrone directory self --channel zalouser
-aurotrone directory peers list --channel zalouser --query "name"
-aurotrone directory groups list --channel zalouser --query "name"
-aurotrone directory groups members --channel zalouser --group-id <id>
+max channels login --channel zalouser
+max channels login --channel zalouser --account <name>
+max channels logout --channel zalouser
+max channels status --probe
+max message send --channel zalouser --target <threadId> --message "Hello from Max"
+max directory self --channel zalouser
+max directory peers list --channel zalouser --query "name"
+max directory groups list --channel zalouser --query "name"
+max directory groups members --channel zalouser --group-id <id>
 ```
 
 ## Agent tool

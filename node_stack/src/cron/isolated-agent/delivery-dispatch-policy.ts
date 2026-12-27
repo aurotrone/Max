@@ -1,6 +1,6 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { TtsAutoMode } from "../../config/types.tts.js";
 import { sleepWithAbort } from "../../infra/backoff.js";
 import {
@@ -216,7 +216,7 @@ export function resolveStaleCronDeliveryError(
 }
 
 export async function maybeApplyTtsToCronPayloads(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   payloads: ReplyPayload[];
   delivery: Pick<SuccessfulCronDeliveryTarget, "channel" | "accountId">;
   agentId: string;

@@ -15,7 +15,7 @@ export const CRABBOX_RUNTIME_DELTA_SOURCE = `
     if (!bootstrap.localPath && bootstrap.manifestSha256) {
       for (const entry of fs.readdirSync(runtimeRoot, { withFileTypes: true })) {
         if (!entry.isDirectory() || !/^[a-f0-9]{64}$/.test(entry.name) || entry.name === bootstrap.sha256) continue;
-        const root = path.join(runtimeRoot, entry.name, "node_modules", "aurotrone");
+        const root = path.join(runtimeRoot, entry.name, "node_modules", "max");
         try {
           if (fs.realpathSync(root) !== root) continue;
           retained.push(root);

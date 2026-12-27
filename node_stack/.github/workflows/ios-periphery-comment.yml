@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: >
       (
-      github.repository == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
       github.event.workflow_run.event == 'pull_request' &&
       (github.event.workflow_run.name == 'iOS Periphery Dead Code' ||
       github.event.workflow_run.name == 'macOS Periphery Dead Code')
@@ -37,7 +37,7 @@ jobs:
             const iosConfig = {
               artifactPrefix: "ios-periphery-dead-code",
               heading: "### iOS Periphery",
-              marker: "<!-- aurotrone-ios-periphery-dead-code -->",
+              marker: "<!-- max-ios-periphery-dead-code -->",
               repoPathPrefix: "apps/ios/",
               scanJobName: "Scan iOS dead code",
               scopeJobName: "Detect iOS scan scope",
@@ -50,7 +50,7 @@ jobs:
                 {
                   artifactPrefix: "macos-periphery-dead-code",
                   heading: "### macOS Periphery",
-                  marker: "<!-- aurotrone-macos-periphery-dead-code -->",
+                  marker: "<!-- max-macos-periphery-dead-code -->",
                   repoPathPrefix: "apps/macos/",
                   scanJobName: "Scan macOS dead code",
                   producerJobName: "Build macOS Periphery reports",

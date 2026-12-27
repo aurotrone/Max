@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { buildAcpDatabaseSessionKey } from "../acp/runtime/session-meta-keys.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
@@ -21,21 +21,21 @@ import {
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     resetPluginStateStoreForTests();
     mockedChannelMigrationPlans.plans = [];
     cleanup();
@@ -43,7 +43,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function makeDoctorStateDir(): string {
-  return tempDirs.make("aurotrone-doctor-");
+  return tempDirs.make("max-doctor-");
 }
 
 type DetectLegacyStateParams = Parameters<typeof detectLegacyStateMigrationsWithSurfaces>[0];
@@ -82,7 +82,7 @@ const mockedLegacyMigrationDetectors = vi.hoisted(() => ({
   entries: [] as Array<{
     pluginId: string;
     detector: (params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       env: NodeJS.ProcessEnv;
       stateDir: string;
       oauthDir: string;
@@ -211,7 +211,7 @@ function writeLegacyDebugProxyCaptureSidecar(root: string, overrides: { blobDir?
     db.prepare(
       `INSERT INTO capture_sessions (
         id, started_at, ended_at, mode, source_scope, source_process, proxy_url, db_path, blob_dir
-      ) VALUES ('legacy-session', 100, 200, 'proxy-run', 'aurotrone', 'aurotrone',
+      ) VALUES ('legacy-session', 100, 200, 'proxy-run', 'max', 'max',
         'http://127.0.0.1:8080', ?, ?)`,
     ).run(sourcePath, blobDir);
     db.prepare(
@@ -219,7 +219,7 @@ function writeLegacyDebugProxyCaptureSidecar(root: string, overrides: { blobDir?
         session_id, ts, source_scope, source_process, protocol, direction, kind, flow_id,
         method, host, path, status, close_code, content_type, headers_json, data_text,
         data_blob_id, data_sha256, error_text, meta_json
-      ) VALUES ('legacy-session', 150, 'aurotrone', 'aurotrone', 'https', 'outbound',
+      ) VALUES ('legacy-session', 150, 'max', 'max', 'https', 'outbound',
         'request', 'legacy-flow', 'POST', 'api.example.com', '/v1/test', NULL, NULL,
         'application/json', '{"content-type":"application/json"}', '{"legacy":true}',
         ?, ?, NULL, '{"provider":"test"}')`,
@@ -233,7 +233,7 @@ function writeLegacyDebugProxyCaptureSidecar(root: string, overrides: { blobDir?
 async function runLegacyStateMigrationsForRoot(root: string, now?: () => number) {
   const detected = await detectLegacyStateMigrations({
     cfg: {},
-    env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+    env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
   });
   return await runLegacyStateMigrations({ detected, now });
 }
@@ -251,15 +251,15 @@ function failRenameOnce(sourcePath: string) {
 }
 
 async function withStateDir<T>(root: string, run: () => Promise<T>): Promise<T> {
-  const previous = process.env.AUROTRONE_STATE_DIR;
-  process.env.AUROTRONE_STATE_DIR = root;
+  const previous = process.env.MAX_STATE_DIR;
+  process.env.MAX_STATE_DIR = root;
   try {
     return await run();
   } finally {
     if (previous === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = previous;
+      process.env.MAX_STATE_DIR = previous;
     }
   }
 }
@@ -303,7 +303,7 @@ async function seedLegacyCache(root: string, kind: "recency" | "deferred") {
           createPluginStateKeyedStore<{ body: string }>("telegram", { namespace, maxEntries: 2 }),
         );
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         resetPluginStateStoreForTests();
       }
     });
@@ -323,7 +323,7 @@ async function migrateWithArchiveFailure(root: string, sourcePath: string) {
 function seedExecApprovals(ask = false) {
   const root = makeDoctorStateDir();
   const stateDir = path.join(root, "custom-state");
-  const sourcePath = path.join(root, ".aurotrone", "exec-approvals.json");
+  const sourcePath = path.join(root, ".max", "exec-approvals.json");
   const targetPath = path.join(stateDir, "exec-approvals.json");
   writeJson5(sourcePath, {
     version: 1,
@@ -342,7 +342,7 @@ function expectApprovalsUntouched(fixture: ReturnType<typeof seedExecApprovals>)
 describe("doctor legacy state migrations", () => {
   it("records fresh shared auth ownership without reporting a relocation", async () => {
     const stateDir = makeDoctorStateDir();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
 
     const result = await autoMigrateLegacyState({
       cfg: {},
@@ -356,7 +356,7 @@ describe("doctor legacy state migrations", () => {
     expect(result.notices ?? []).not.toContain(
       "The main agent no longer owns shared credentials and can now be deleted.",
     );
-    const database = openAurotroneStateDatabase({ env }).db;
+    const database = openMaxStateDatabase({ env }).db;
     expect(
       database
         .prepare("SELECT value_json FROM config_machine_state WHERE state_key = 'auth.sharedStore'")
@@ -370,7 +370,7 @@ describe("doctor legacy state migrations", () => {
     const legacySessionKey = "acp:binding:discord:default:feedface";
     const sessionKey = "agent:ops:acp:binding:discord:default:feedface";
     const storePath = path.join(customRoot, "agents", "ops", "sessions", "sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: {
         store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json"),
       },
@@ -388,7 +388,7 @@ describe("doctor legacy state migrations", () => {
 
     const detected = await detectLegacyStateMigrations({
       cfg,
-      env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+      env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     const result = await runLegacyStateMigrations({
       detected,
@@ -402,7 +402,7 @@ describe("doctor legacy state migrations", () => {
     expect(store[legacySessionKey]?.acp).toBeUndefined();
 
     const sqlite = requireNodeSqlite();
-    const db = new sqlite.DatabaseSync(path.join(root, "state", "aurotrone.sqlite"));
+    const db = new sqlite.DatabaseSync(path.join(root, "state", "max.sqlite"));
     try {
       const row = db
         .prepare(
@@ -427,7 +427,7 @@ describe("doctor legacy state migrations", () => {
     const customRoot = makeDoctorStateDir();
     const outsideRoot = makeDoctorStateDir();
     const sessionKey = "agent:main:acp:binding:discord:default:feedface";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: {
         store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json"),
       },
@@ -446,7 +446,7 @@ describe("doctor legacy state migrations", () => {
 
     const detected = await detectLegacyStateMigrations({
       cfg,
-      env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+      env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     const result = await runLegacyStateMigrations({ detected, config: cfg });
 
@@ -537,8 +537,8 @@ describe("doctor legacy state migrations", () => {
     const retryResult = await runLegacyStateMigrationsForRoot(root);
 
     expect(retryResult.warnings).toStrictEqual([]);
-    const state = openAurotroneStateDatabase({
-      env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+    const state = openMaxStateDatabase({
+      env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     expect(state.db.prepare("SELECT COUNT(*) AS count FROM capture_events").get()).toEqual({
       count: 2,
@@ -558,7 +558,7 @@ describe("doctor legacy state migrations", () => {
 
     const retryDetected = await detectLegacyStateMigrations({
       cfg: {},
-      env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+      env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     expect(retryDetected.debugProxyCaptureSidecar.hasLegacy).toBe(true);
     const retryResult = await runLegacyStateMigrations({ detected: retryDetected });
@@ -567,8 +567,8 @@ describe("doctor legacy state migrations", () => {
     expect(retryResult.changes).toStrictEqual([
       `Archived debug proxy capture blobs → ${blobDir}.migrated`,
     ]);
-    const state = openAurotroneStateDatabase({
-      env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
+    const state = openMaxStateDatabase({
+      env: { MAX_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     expect(state.db.prepare("SELECT COUNT(*) AS count FROM capture_events").get()).toEqual({
       count: 1,
@@ -581,7 +581,7 @@ describe("doctor legacy state migrations", () => {
 
     const detected = await detectLegacyStateMigrations({
       cfg: {},
-      env: { AUROTRONE_STATE_DIR: stateDir } as NodeJS.ProcessEnv,
+      env: { MAX_STATE_DIR: stateDir } as NodeJS.ProcessEnv,
       homedir: () => root,
     });
     expect(detected.preview.some((entry) => entry.includes("Exec approvals"))).toBe(false);
@@ -599,7 +599,7 @@ describe("doctor legacy state migrations", () => {
 
     const result = await autoMigrateLegacyState({
       cfg: {},
-      env: { AUROTRONE_STATE_DIR: stateDir } as NodeJS.ProcessEnv,
+      env: { MAX_STATE_DIR: stateDir } as NodeJS.ProcessEnv,
       homedir: () => root,
       log: { info: vi.fn(), warn: vi.fn() },
     });

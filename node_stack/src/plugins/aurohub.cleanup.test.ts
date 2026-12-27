@@ -25,15 +25,15 @@ vi.mock("../infra/aurohub-artifacts.js", async (importOriginal) => ({
 }));
 
 const homes = useAutoCleanupTempDirTracker(afterAll);
-const home = homes.make("aurotrone-aurohub-cleanup-home-");
+const home = homes.make("max-aurohub-cleanup-home-");
 const createArchive = createAuroHubArchiveFactory(afterEach);
 let installPluginFromAuroHub: typeof import("./aurohub.js").installPluginFromAuroHub;
 beforeAll(async () => {
   for (const [key, value] of Object.entries({
     HOME: home,
-    AUROTRONE_HOME: path.join(home, ".aurotrone"),
-    AUROTRONE_STATE_DIR: path.join(home, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(home, "config.json"),
+    MAX_HOME: path.join(home, ".max"),
+    MAX_STATE_DIR: path.join(home, "state"),
+    MAX_CONFIG_PATH: path.join(home, "config.json"),
     XDG_CONFIG_HOME: path.join(home, "config"),
     XDG_DATA_HOME: path.join(home, "data"),
     XDG_CACHE_HOME: path.join(home, "cache"),
@@ -62,7 +62,7 @@ it.each([true, false])(
       dryRun: true,
       extensionsDir: path.join(path.dirname(archive.archivePath), "extensions"),
       expectedPluginId: success ? "demo" : "other",
-      env: { AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.3.22" },
+      env: { MAX_COMPATIBILITY_HOST_VERSION: "2026.3.22" },
     });
     expect(result).toMatchObject(
       success

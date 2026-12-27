@@ -7,15 +7,15 @@ import type {
   RuntimeConfigSnapshotRefreshOptions,
   RuntimeConfigWriteNotification,
 } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot, ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, ConfigValidationIssue, MaxConfig } from "./types.js";
 
 export const configWriteCommittedSnapshot = Symbol("configWriteCommittedSnapshot");
 
 export type ConfigWriteResult = {
   persistedHash: string;
-  persistedConfig: AurotroneConfig;
-  persistedSourceConfig?: AurotroneConfig;
-  [configWriteCommittedSnapshot]?: { hash: string; sourceConfig: AurotroneConfig };
+  persistedConfig: MaxConfig;
+  persistedSourceConfig?: MaxConfig;
+  [configWriteCommittedSnapshot]?: { hash: string; sourceConfig: MaxConfig };
 };
 
 export type ConfigWriteInputBasis = { kind: ConfigMutationBase; config: unknown };
@@ -50,7 +50,7 @@ export type ConfigWriteOptions = {
   assertBeforePublish?: () => void;
   unsetPaths?: string[][];
   explicitSetPaths?: readonly (readonly string[])[];
-  explicitSetValueSource?: AurotroneConfig;
+  explicitSetValueSource?: MaxConfig;
   persistCanonicalAgentRoster?: boolean;
   allowedAgentRosterRemovals?: readonly string[];
   allowIncludeAncestorExplicitSetPaths?: boolean;
@@ -66,7 +66,7 @@ export type ConfigWriteOptions = {
   skipPluginValidation?: boolean;
   observe?: boolean;
   lastTouchedVersionOverride?: string;
-  preCommitRuntimePreflight?: (sourceConfig: AurotroneConfig) => Promise<unknown>;
+  preCommitRuntimePreflight?: (sourceConfig: MaxConfig) => Promise<unknown>;
   beforeCommit?: () => void | Promise<void>;
   includeFileHashesForWrite?: Record<string, string>;
   includeFileTargetsForWrite?: Record<string, string>;
@@ -103,8 +103,8 @@ export type ConfigSnapshotReadOptions = {
   recoverSuspicious?: boolean;
   onSourceEnvApplied?: (restore: () => void) => void;
   allowSuspiciousRecovery?: (
-    candidate: AurotroneConfig,
-    current: AurotroneConfig,
+    candidate: MaxConfig,
+    current: MaxConfig,
   ) => boolean | Promise<boolean>;
   pluginValidation?: "full" | "skip" | "core-only";
   skipPluginValidation?: boolean;
@@ -137,15 +137,15 @@ export type PreparedConfigRecovery = ReadConfigFileSnapshotWithPluginMetadataRes
 };
 
 export type BestEffortConfigSnapshot = {
-  config: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig: MaxConfig;
   configDiagnostics: { path: string; issues: ConfigValidationIssue[] } | null;
 };
 
 export type ConfigRecoveryCandidate = {
   raw: string;
   parsed: unknown;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 export type ConfigRecoveryCandidatePreparation =

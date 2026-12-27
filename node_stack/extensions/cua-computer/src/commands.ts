@@ -6,10 +6,10 @@ import {
   parseScreenSnapshotParamsJSON,
   type ComputerActParams,
   type ComputerUseProvider,
-} from "aurotrone/plugin-sdk/computer-use";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/computer-use";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { canonicalizeBase64 } from "max/plugin-sdk/media-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { createRastermill } from "rastermill";
 import { z } from "zod";
 import type { CuaComputerActParams } from "./action-targets.js";
@@ -44,7 +44,7 @@ import { handleWindowAct } from "./window-actions.js";
 
 const AVAILABILITY_POLL_MS = 5_000;
 const MAX_IMAGE_PIXELS = 40_000_000;
-const CUA_DRIVER_ENDPOINT_ENV = "AUROTRONE_CUA_DRIVER_ENDPOINT";
+const CUA_DRIVER_ENDPOINT_ENV = "MAX_CUA_DRIVER_ENDPOINT";
 
 const CuaDriverEndpointSchema = z.strictObject({
   v: z.literal(1),
@@ -180,7 +180,7 @@ function createImageProcessor(env: NodeJS.ProcessEnv) {
   return createRastermill({
     execution: "auto",
     limits: { inputPixels: MAX_IMAGE_PIXELS, outputPixels: MAX_IMAGE_PIXELS },
-    temp: { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-cua-computer-" },
+    temp: { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-cua-computer-" },
     commandResolver: (command) => resolveImageCommand(command, env),
   });
 }

@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-export function isTerminalConfigEnabled(config: AurotroneConfig | undefined): boolean {
+export function isTerminalConfigEnabled(config: MaxConfig | undefined): boolean {
   return config?.gateway?.terminal?.enabled !== false;
 }

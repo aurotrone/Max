@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 
 type NativeSubagentHistoryConnectionBinding = {

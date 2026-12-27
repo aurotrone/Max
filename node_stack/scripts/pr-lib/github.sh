@@ -1,5 +1,5 @@
-if [ -n "${AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT:-}" ]; then
-  pr_gh_snapshot_root=$(cd "$AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT" && pwd -P) || return 1
+if [ -n "${MAX_PR_GITHUB_SNAPSHOT_ROOT:-}" ]; then
+  pr_gh_snapshot_root=$(cd "$MAX_PR_GITHUB_SNAPSHOT_ROOT" && pwd -P) || return 1
   pr_gh_source_scripts=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd -P) || return 1
   if [ "$pr_gh_source_scripts" != "$pr_gh_snapshot_root/scripts" ]; then
     # The locator supplies addressing only. Verify the entire executable closure

@@ -1,14 +1,14 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type {
   SessionClassification,
   SessionPeerKind,
 } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveAgentMainSessionKey } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey, parseSessionDeliveryRoute } from "../routing/session-key.js";
 import {
   isAcpSessionKey,
@@ -79,7 +79,7 @@ function classifyRest(rest: string): SessionClassification {
 }
 
 export function sessionClassificationForRow(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: string,
   agentId: string,
   entry?: SessionEntry,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import os from "node:os";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { subscribeEmbeddedAgentSession } from "../../src/agents/embedded-agent-subscribe.js";
 import { sessionManagerReadTranscriptStart } from "../../src/agents/sessions/session-manager-current-turn.js";
 import { makeZeroUsageSnapshot } from "../../src/agents/usage.js";
@@ -194,9 +194,9 @@ for (const [index, h] of held.entries()) {
   const completed = h.subscription.getCurrentAttemptAssistant();
   assert(completed);
   assert.notEqual(completed, source.final);
-  assert.equal(completed.aurotroneDelivery?.replyToId, "fixture");
-  assert.equal(completed.aurotroneDelivery?.audioAsVoice, true);
-  assert.equal(completed.aurotroneDelivery?.tts?.text, "Speak fixture.");
+  assert.equal(completed.maxDelivery?.replyToId, "fixture");
+  assert.equal(completed.maxDelivery?.audioAsVoice, true);
+  assert.equal(completed.maxDelivery?.tts?.text, "Speak fixture.");
   const sourceReceipt = readAgentAssistantSource(source.final);
   assert(sourceReceipt);
   assert.equal(readAgentAssistantSource(completed), sourceReceipt);
@@ -211,7 +211,7 @@ for (const [index, h] of held.entries()) {
   assert.equal(kept.assistant.content[0]?.type, "thinking");
   assert(kept.assistant.usage.cost, "Synthetic live fixture retains recorded cost");
   assert.equal(kept.assistant.usage.cost.total, 0);
-  assert.equal(kept.assistant.aurotroneDelivery?.tts?.text, "Speak fixture.");
+  assert.equal(kept.assistant.maxDelivery?.tts?.text, "Speak fixture.");
   assert.equal(readAgentAssistantSource(kept.assistant), readAgentAssistantSource(completed));
   digest.update(JSON.stringify(kept));
 }

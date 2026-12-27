@@ -8,7 +8,7 @@ import { NativeWorker } from "../infra/worker-native-handle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as jitiFactory from "./jiti-factory.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins, loadAurotronePluginsAsync } from "./loader.js";
+import { loadMaxPlugins, loadMaxPluginsAsync } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -41,12 +41,12 @@ it("loads a bundled plugin asynchronously without walking its artifact on the ho
   const assets = path.join(plugin.dir, "assets");
   fs.mkdirSync(assets);
   fs.writeFileSync(path.join(assets, "resource.txt"), "bundled content");
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundled;
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = bundled;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   const openDirectory = vi.spyOn(fs, "opendirSync");
   await using cache = createPluginCache();
   const registry = await withPluginCache(cache, () =>
-    loadAurotronePluginsAsync({
+    loadMaxPluginsAsync({
       activate: false,
       config: {
         plugins: {
@@ -104,8 +104,8 @@ it.each([
       "operation.cjs",
     );
     fs.writeFileSync(dependency, "exports.value = 'captured';");
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundled;
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundled;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
     await using cache = createPluginCache();
     await withPluginSourceCaptureStorage(
       { stateDir: makePluginLoaderTempDir(), placement: "state" },
@@ -126,8 +126,8 @@ it.each([
           };
           const registry =
             mode === "async"
-              ? await loadAurotronePluginsAsync(options)
-              : loadAurotronePlugins(options);
+              ? await loadMaxPluginsAsync(options)
+              : loadMaxPlugins(options);
           const record = registry.plugins.find(({ id }) => id === plugin.id)!;
           expect(record).toMatchObject({ origin: "bundled", status: "loaded" });
           if (mode === "async") {
@@ -163,10 +163,10 @@ it.each([
             fs.writeFileSync(dependency, "exports.value = 'replacement';");
             const nextRoot = makePluginLoaderTempDir();
             fs.cpSync(bundled, nextRoot, { recursive: true });
-            process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = nextRoot;
+            process.env.MAX_BUNDLED_PLUGINS_DIR = nextRoot;
             await using replacement = createPluginCache();
             await withPluginCache(replacement, async () => {
-              const next = await loadAurotronePluginsAsync({ ...options, cache: false });
+              const next = await loadMaxPluginsAsync({ ...options, cache: false });
               const nextRecord = next.plugins.find(({ id }) => id === plugin.id)!;
               const nextSource = capturePluginStateOperationModuleSource(
                 getPluginInstance(nextRecord),
@@ -257,7 +257,7 @@ it.each([
         ${scenario.fail ? 'throw new Error("register failed");' : ""}
       } };`,
     );
-    writeFixtureJson(first.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(first.dir, "max.plugin.json", {
       id: first.id,
       configSchema: { type: "object", additionalProperties: false },
       contracts: { tools: ["timing_first", "timing_second"] },
@@ -265,7 +265,7 @@ it.each([
     const warn = vi.fn();
     process.on(event, advance);
     try {
-      const registry = await loadAurotronePluginsAsync({
+      const registry = await loadMaxPluginsAsync({
         ...options,
         logger: { info() {}, warn, error() {} },
       });
@@ -301,7 +301,7 @@ it("reports the shared external preparation worker once in ordinary startup logs
     const info = vi.fn();
     const trace = createGatewayStartupTrace({ info } as never);
     try {
-      const registry = await loadAurotronePluginsAsync({ ...options, startupTrace: trace });
+      const registry = await loadMaxPluginsAsync({ ...options, startupTrace: trace });
       expect(registry.plugins.filter((plugin) => plugin.status === "loaded")).toHaveLength(2);
       const preparationMessages = info.mock.calls
         .map(([message]) => String(message))
@@ -347,7 +347,7 @@ it("bounds source acquisition and waits before publishing registrations in order
         active--;
       }
     });
-    const loading = loadAurotronePluginsAsync({ ...options, startupTrace: { detail } }).then(
+    const loading = loadMaxPluginsAsync({ ...options, startupTrace: { detail } }).then(
       (registry) => {
         published = true;
         return registry;
@@ -398,7 +398,7 @@ it("records acquisition failure for one plugin and still loads its sibling", () 
     });
     options.config.plugins.allow.push(invalid.id);
     options.config.plugins.load.paths.splice(1, 0, invalid.file);
-    const registry = await loadAurotronePluginsAsync(options);
+    const registry = await loadMaxPluginsAsync(options);
     expect(
       registry.diagnostics.filter(({ level }) => level === "error").map(({ pluginId }) => pluginId),
     ).toEqual([first.id, invalid.id]);
@@ -410,14 +410,14 @@ it("records acquisition failure for one plugin and still loads its sibling", () 
 
 it.each(["synchronous CLI", "cached async"])("loads %s without worker acquisition", (mode) =>
   isolated(async ({ options }) => {
-    const first = mode === "cached async" ? await loadAurotronePluginsAsync(options) : undefined;
+    const first = mode === "cached async" ? await loadMaxPluginsAsync(options) : undefined;
     vi.spyOn(preparation, "preparePluginGenerationArtifact").mockRejectedValue(
       new Error("worker unavailable"),
     );
     const registry =
       mode === "cached async"
-        ? await loadAurotronePluginsAsync(options)
-        : loadAurotronePlugins(options);
+        ? await loadMaxPluginsAsync(options)
+        : loadMaxPlugins(options);
     if (first) {
       expect(registry).toBe(first);
     }
@@ -432,7 +432,7 @@ it.each([
   "applies each concurrent caller's load-error policy when a $second load joins a $first one",
   async ({ first, second }) => {
     useNoBundledPlugins();
-    const counterKey = "__aurotroneJoinedLoadRegistrations";
+    const counterKey = "__maxJoinedLoadRegistrations";
     const plugin = writePlugin({
       id: "joined-load-failure",
       body: `module.exports = { id: "joined-load-failure", register() {
@@ -442,7 +442,7 @@ it.each([
     });
     const config = pluginFixtureConfig(plugin);
     const load = (policy: "lenient" | "strict") =>
-      loadAurotronePluginsAsync({
+      loadMaxPluginsAsync({
         config,
         activate: false,
         ...(policy === "strict" ? { throwOnLoadError: true } : {}),

@@ -1,1 +1,1 @@
-export * from "@aurotrone/ai";
+export * from "@max/ai";

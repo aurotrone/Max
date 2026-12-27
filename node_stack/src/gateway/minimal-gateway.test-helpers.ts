@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { WebSocket, type WebSocketServer } from "ws";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/index.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
-import type { AurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { toAgentRequestSessionKey } from "../routing/session-key.js";
@@ -86,7 +86,7 @@ export async function startMinimalRealGateway(options: {
   }
   const clients: WebSocket[] = [];
   const dropConnections = () => clients.forEach((client) => client.terminate());
-  let instance: AurotroneTestInstance | undefined;
+  let instance: MaxTestInstance | undefined;
   let startupSettled: Promise<void> = Promise.resolve();
   let closing: Promise<void> | undefined;
   const close = () => {
@@ -108,12 +108,12 @@ export async function startMinimalRealGateway(options: {
   options.registerCleanup(close);
   const startup = lifetime.run(async () => {
     cancellation.signal.throwIfAborted();
-    const { createAurotroneTestInstance } =
-      await import("../../test/helpers/aurotrone-test-instance.js");
+    const { createMaxTestInstance } =
+      await import("../../test/helpers/max-test-instance.js");
     const { stateDirGatewayFixtureEntrypoint } =
       await import("../cli/cli-entrypoint.test-support.js");
     const entrypoint = resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint);
-    const gateway = await createAurotroneTestInstance({
+    const gateway = await createMaxTestInstance({
       name: "minimal-real-gateway",
       entrypoint: [...resolveRuntimeWorkerArgv(entrypoint), "--minimal-real-gateway"],
       gatewayCommandPrefix: [process.execPath],
@@ -121,15 +121,15 @@ export async function startMinimalRealGateway(options: {
       signal: cancellation.signal,
       verifyCleanup: lifetime.verifyCleanup,
       config: { hooks: { enabled: false } },
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     });
     instance = gateway;
     gateway.state.applyEnv();
     const requestLog = gateway.state.path("gateway-requests.jsonl");
     fs.writeFileSync(requestLog, "");
-    gateway.env.AUROTRONE_GATEWAY_PORT = String(gateway.port);
-    gateway.env.AUROTRONE_TEST_GATEWAY_TOKEN = gateway.gatewayToken;
-    gateway.env.AUROTRONE_TEST_GATEWAY_REQUEST_LOG = requestLog;
+    gateway.env.MAX_GATEWAY_PORT = String(gateway.port);
+    gateway.env.MAX_TEST_GATEWAY_TOKEN = gateway.gatewayToken;
+    gateway.env.MAX_TEST_GATEWAY_REQUEST_LOG = requestLog;
     const sessions = options.sessions;
     if (sessions?.length) {
       const { upsertSessionEntryCore } =
@@ -140,7 +140,7 @@ export async function startMinimalRealGateway(options: {
           {
             agentId: session.agentId,
             sessionKey: toAgentRequestSessionKey(session.key)!,
-            storePath: path.join(gateway.state.agentDir(session.agentId), "aurotrone-agent.sqlite"),
+            storePath: path.join(gateway.state.agentDir(session.agentId), "max-agent.sqlite"),
           },
           { sessionId: session.key, updatedAt: Date.now(), visibility: session.visibility },
         );

@@ -10,7 +10,7 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const oid = /^[a-f0-9]{40}$/u;
 const seal = /^[a-f0-9]{64}$/u;
 const git = (...args) =>
-  execFileSync(process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git", args, {
+  execFileSync(process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git", args, {
     maxBuffer: Infinity,
   });
 const text = (...args) =>
@@ -128,7 +128,7 @@ function recoverReviewTransitionFile(
     throw new Error("Selected file is already owned by ordinary transition replay.");
   }
   const source = git("cat-file", "blob", sourceEntry.split(" ")[1]);
-  const ref = "refs/aurotrone/pr-workflow-bindings/" + pr;
+  const ref = "refs/max/pr-workflow-bindings/" + pr;
   function assertCustody() {
     try {
       requireOperationOwner(pr, root, lockRef, lockOid);
@@ -136,12 +136,12 @@ function recoverReviewTransitionFile(
       throw new Error("Review recovery no longer holds its native PR operation lock.");
     }
     const symbolic = spawnSync(
-      process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+      process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
       ["symbolic-ref", "-q", "HEAD"],
       { encoding: "utf8" },
     );
     const symbolicBinding = spawnSync(
-      process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+      process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
       ["symbolic-ref", "-q", ref],
       { encoding: "utf8" },
     );

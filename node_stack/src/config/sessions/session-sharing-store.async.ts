@@ -2,8 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { SqliteWorkerError, type SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
@@ -13,10 +13,10 @@ import type { SqliteWorkerStore } from "../../infra/sqlite-worker-store.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { readResidentUserProfileAliases } from "../../state/user-profile-list.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
@@ -139,7 +139,7 @@ export async function runSessionCollaborationWrite<
     return result.value;
   }
   const env = cloneEnvWithPlatformSemantics(scope.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const capturedScope = { ...scope, env };
   const reservationScope = resolveSqliteWriteAdmissionScope(capturedScope);
   const run = async () => {
@@ -148,14 +148,14 @@ export async function runSessionCollaborationWrite<
     const options = {
       ...resolvedOptions,
       env,
-      path: resolveAurotroneAgentSqlitePath({ ...resolvedOptions, env }),
+      path: resolveMaxAgentSqlitePath({ ...resolvedOptions, env }),
     };
     const location = {
       agentId: resolved.agentId,
       storePath: options.path,
       sessionKey: resolved.sessionKey,
     };
-    const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+    const execution = await captureMaxAgentDatabaseExecutionAsync(options);
     const assertQueuedCurrent = () => {
       execution.assertCurrent();
       assertCurrent();
@@ -164,14 +164,14 @@ export async function runSessionCollaborationWrite<
       agentId: resolved.agentId,
       sessionKey: resolved.sessionKey,
       storePath: options.path,
-      env: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR },
+      env: { MAX_STATE_DIR: env.MAX_STATE_DIR },
     };
     const capturedCommand: { type: Key; input: SessionSharingWorkerOperations[Key]["input"] } = {
       type: command.type,
       input: { ...command.input, scope: commandScope },
     };
     try {
-      return await runAurotroneAgentWriteAdmission(
+      return await runMaxAgentWriteAdmission(
         options,
         async () => {
           assertQueuedCurrent();
@@ -204,7 +204,7 @@ export async function runSessionCollaborationWrite<
           let mutationAdmission: typeof activeAdmission;
           let candidate: SessionSharingCommitReceipt | undefined;
           const entryMetadata = new Map<string, SessionEntryMetadataFact>();
-          const worker = await openAurotroneAgentSqliteWorkerStore<SessionSharingWorkerOperations>(
+          const worker = await openMaxAgentSqliteWorkerStore<SessionSharingWorkerOperations>(
             options,
             { execution },
             {
@@ -454,7 +454,7 @@ export async function runSessionCollaborationWrite<
     }
   };
   return reservationScope
-    ? runAurotroneAgentWriteAdmission(toDatabaseOptions(reservationScope), run, true)
+    ? runMaxAgentWriteAdmission(toDatabaseOptions(reservationScope), run, true)
     : run();
 }
 

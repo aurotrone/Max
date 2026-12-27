@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import workerThreads from "node:worker_threads";
-const output = process.env.AUROTRONE_TURN_TRACE;
+const output = process.env.MAX_TURN_TRACE;
 if (output) {
   const record = (value) =>
     fs.appendFileSync(
@@ -63,7 +63,7 @@ if (output) {
     }
   };
   syncBuiltinESMExports();
-  channel("aurotrone.database.statement").subscribe((value) => {
+  channel("max.database.statement").subscribe((value) => {
     record({ ...value, source: "diagnostic" });
   });
 }

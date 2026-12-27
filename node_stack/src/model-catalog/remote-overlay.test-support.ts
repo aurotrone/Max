@@ -9,7 +9,7 @@ export function setRemoteModelCatalogOverlaySourcesForTest(sources?: {
   bundledGeneratedAt?: typeof bundledCatalog.bundledCatalogGeneratedAt;
   readStoredCatalog?: () => Awaited<ReturnType<typeof remoteStore.readRemoteModelCatalogAsync>>;
 }): void {
-  setEnvironmentData("aurotrone.remoteModelCatalogStartupSnapshot", undefined);
+  setEnvironmentData("max.remoteModelCatalogStartupSnapshot", undefined);
   for (const restore of restoreMocks.splice(0)) {
     restore();
   }

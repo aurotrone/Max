@@ -64,7 +64,7 @@ export async function updateCommand(
         return;
       }
       const { preparePostgresPoolForUpdate } = await import("../../infra/postgres-sync/pool.js");
-      await preparePostgresPoolForUpdate("aurotrone update repair");
+      await preparePostgresPoolForUpdate("max update repair");
       const { withRetainedUpdateRuntime } = await import("../../infra/update-retained-runtime.js");
       return await withRetainedUpdateRuntime(import.meta.url, (retainRuntime) =>
         updateCommandWithRuntime(inputOpts, retainRuntime, executorOptions),
@@ -133,7 +133,7 @@ async function updateCommandWithRuntime(
             !inputOpts.recovery &&
             !executorOptions &&
             !env[UPDATE_RUN_ID_ENV]?.trim() &&
-            env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1";
+            env.MAX_UPDATE_RUN_HANDOFF !== "1";
           const execute = (initialization?: InitializedUpdate) =>
             runAdmittedUpdate(
               inputOpts,

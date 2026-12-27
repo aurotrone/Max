@@ -2,23 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { prepareDoctorHealthFlow, prepareDoctorStateSchema } from "./doctor-health-startup.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 const mocks = vi.hoisted(() => ({
-  config: vi.fn<() => Promise<AurotroneConfig>>(),
+  config: vi.fn<() => Promise<MaxConfig>>(),
   command: vi.fn(),
   note: vi.fn(),
   migrateState: vi.fn(),
-  root: vi.fn(async () => "/synthetic/aurotrone"),
+  root: vi.fn(async () => "/synthetic/max"),
 }));
 // mock-isolation: isolate startup from operator paths, config, tools, terminal and databases.
 vi.mock("../config/paths.js", () => ({
   resolveIsNixMode: () => false,
-  resolveStateDir: () => "/synthetic/aurotrone-state",
+  resolveStateDir: () => "/synthetic/max-state",
 }));
 // mock-isolation: startup admission uses synthetic config, not operator files.
 vi.mock("../config/io.runtime.js", () => ({ readSourceConfigBestEffort: mocks.config }));
@@ -27,8 +27,8 @@ vi.mock("../process/exec.js", () => ({ runUtf8CommandWithTimeout: mocks.command 
 // mock-isolation: capture startup warnings without terminal side effects.
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note }));
 // mock-isolation: startup resolves a synthetic installation root, not the live checkout.
-vi.mock("../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRoot: mocks.root,
+vi.mock("../infra/max-root.js", () => ({
+  resolveMaxPackageRoot: mocks.root,
 }));
 // mock-isolation: startup selection must not migrate real operator databases.
 vi.mock("../infra/state-migrations.doctor.js", () => ({
@@ -36,12 +36,12 @@ vi.mock("../infra/state-migrations.doctor.js", () => ({
 }));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "");
   mocks.config.mockReset().mockResolvedValue({ gateway: { tailscale: { mode: "serve" } } });
   mocks.command.mockReset();
   mocks.note.mockReset();
   mocks.migrateState.mockReset().mockResolvedValue({ outcome: "completed" });
-  mocks.root.mockReset().mockResolvedValue("/synthetic/aurotrone");
+  mocks.root.mockReset().mockResolvedValue("/synthetic/max");
 });
 
 afterEach(() => {
@@ -60,7 +60,7 @@ it.skipIf(process.platform === "win32")(
     fs.chmodSync(directory, 0o2770);
     fs.chmodSync(store, 0o660);
     const before = [directory, store].map((file) => fs.lstatSync(file, { bigint: true }));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     mocks.command.mockResolvedValue({ code: 0, stdout: '{"BackendState":"Running"}' });
 
     await prepareDoctorHealthFlow(createNonExitingRuntime(), {}, vi.fn());
@@ -89,7 +89,7 @@ it.each([
   });
   await vi.advanceTimersByTimeAsync(60_000);
   expect(String(failure)).toMatch(
-    new RegExp(`Doctor startup timed out.*${phase}.*AUROTRONE_DEBUG=1`),
+    new RegExp(`Doctor startup timed out.*${phase}.*MAX_DEBUG=1`),
   );
 });
 
@@ -112,13 +112,13 @@ it.each(["quick", "full"] as const)(
 );
 
 it("continues published-updater Doctor without invoking unsupported config reads", async () => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   const startup = prepareDoctorHealthFlow(
     createNonExitingRuntime(),
     { repair: true, nonInteractive: true },
     vi.fn(),
   );
-  await expect(startup).resolves.toMatchObject({ root: "/synthetic/aurotrone" });
+  await expect(startup).resolves.toMatchObject({ root: "/synthetic/max" });
   expect(mocks.config).not.toHaveBeenCalled();
   expect(mocks.command).not.toHaveBeenCalled();
   expect(mocks.note).not.toHaveBeenCalled();

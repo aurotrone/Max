@@ -537,7 +537,7 @@ describe("sessions.files RPC handlers", () => {
     mockVisibleMessages([]);
     const events: Array<{ operation: string; phaseDurationsMs: Record<string, number> }> = [];
     const listener = (event: unknown) => events.push(event as (typeof events)[number]);
-    const stages = channel("aurotrone.gateway.request.stages");
+    const stages = channel("max.gateway.request.stages");
     const list = workspaceFiles.listSessionWorkspaceFiles;
     const slowList = vi
       .spyOn(workspaceFiles, "listSessionWorkspaceFiles")
@@ -915,7 +915,7 @@ describe("sessions.files RPC handlers", () => {
     const project = path.basename(workspaceRoot);
     writeWorkspaceFile(workspaceRoot, `~/${project}/report.txt`, "literal\n");
     await withEnvAsync(
-      { HOME: path.dirname(workspaceRoot), AUROTRONE_HOME: path.dirname(workspaceRoot) },
+      { HOME: path.dirname(workspaceRoot), MAX_HOME: path.dirname(workspaceRoot) },
       async () => {
         expect(await errorType("get", `~/${project}/report.txt`)).toBe("session_file_not_found");
         expect((await files.ok("get", `./~/${project}/report.txt`)).file.content).toBe("literal\n");
@@ -933,7 +933,7 @@ describe("sessions.files RPC handlers", () => {
     writeWorkspaceFile(workspaceRoot, `~/${project}/docs/index.html`, html);
     writeWorkspaceFile(workspaceRoot, `~/${project}/docs/style.css`, "literal\n");
     await withEnvAsync(
-      { HOME: path.dirname(workspaceRoot), AUROTRONE_HOME: path.dirname(workspaceRoot) },
+      { HOME: path.dirname(workspaceRoot), MAX_HOME: path.dirname(workspaceRoot) },
       async () => {
         const css = async (document: string) =>
           (await files.ok("assets", { path: document, refs: ["style.css"] })).assets.map(
@@ -948,7 +948,7 @@ describe("sessions.files RPC handlers", () => {
   it("saves a literal ~ folder file without writing its home sibling", async () => {
     writeWorkspaceFile(workspaceRoot, "report.txt", "same\n");
     writeWorkspaceFile(workspaceRoot, "~/report.txt", "same\n");
-    await withEnvAsync({ HOME: workspaceRoot, AUROTRONE_HOME: workspaceRoot }, async () => {
+    await withEnvAsync({ HOME: workspaceRoot, MAX_HOME: workspaceRoot }, async () => {
       const preview = await files.ok("get", "./~/report.txt");
       expect(preview.file.workspacePath).toBe("./~/report.txt");
 
@@ -1269,7 +1269,7 @@ describe("sessions.files touched-file folds", () => {
       [
         outsidePath,
         "../outside.txt",
-        "~/.aurotrone-external.txt",
+        "~/.max-external.txt",
         pathToFileURL(outsidePath).href,
         `@${outsidePath}`,
         "media://inbound/photo---4f2c.png",
@@ -1293,7 +1293,7 @@ describe("sessions.files touched-file folds", () => {
 
   it("labels missing scratch in Files and explains an expired scratch preview", async () => {
     useSqliteSession(hoisted.loadSessionEntry, workspaceRoot, "sess-expired-scratch");
-    const filePath = ".aurotrone/tmp/proof/report.txt";
+    const filePath = ".max/tmp/proof/report.txt";
     writeWorkspace(filePath, "proof");
     mockVisibleMessages([assistantToolCall("read", { path: filePath })]);
     await expectText(filePath, "proof");

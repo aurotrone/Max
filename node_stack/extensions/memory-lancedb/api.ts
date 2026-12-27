@@ -1,14 +1,14 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { resolveMemoryDbPath, resolveStorageOptions } from "./config.js";
 import { isRecallableMemoryText } from "./memory-policy.js";
 import { readMemoryTable } from "./memory-stats.js";
 
 export async function readMemoryImportPage(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   resolvePath: (input: string) => string;
   agentId: string;
@@ -17,7 +17,7 @@ export async function readMemoryImportPage(params: {
 }) {
   const pluginConfig = asOptionalRecord(params.config.plugins?.entries?.["memory-lancedb"]?.config);
   const directory = await mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-memory-read-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-memory-read-"),
   );
   try {
     const result = await readMemoryTable(

@@ -48,7 +48,7 @@ export async function runHostedDoctorLint(runtime: RuntimeEnv): Promise<number> 
     }
   }
   runtime.log(
-    "Database, plugin, credential, and workspace inspections were deferred to avoid copying or changing live Gateway state. Run `aurotrone doctor --lint` on this host with the Gateway stopped for the full report; repairs require `aurotrone doctor --fix`.",
+    "Database, plugin, credential, and workspace inspections were deferred to avoid copying or changing live Gateway state. Run `max doctor --lint` on this host with the Gateway stopped for the full report; repairs require `max doctor --fix`.",
   );
   return exitCodeFromFindings(result.findings);
 }

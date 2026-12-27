@@ -15,11 +15,11 @@ import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-loc
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import "../llm/ai-transport-host.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   apiKeyProfile,
   completedSse,
@@ -71,7 +71,7 @@ async function runSessionFallback(
   },
   check: (run: FallbackRun) => void | Promise<void>,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "cron-session-cross-provider",
       env: {
@@ -112,7 +112,7 @@ async function runSessionFallback(
         res.end(completedSse("gpt-4.1", "served by backup provider"));
       });
       try {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           plugins: { allow: ["openai"], slots: { memory: "none" } },
           skills: { load: { watch: false } },
           tools: { deny: ["*"] },
@@ -305,9 +305,9 @@ it("keeps a job with no usable account on its schedule and alerts once without a
     expect(notice?.kind === "auto-disabled" ? notice.text : "").toBe(
       [
         'Automation "test" failed',
-        "Aurotrone didn’t have the access this automation needed.",
+        "Max didn’t have the access this automation needed.",
         "Check automation history for details.",
-        "Check or add a provider account under Models in the Aurotrone app.",
+        "Check or add a provider account under Models in the Max app.",
         "This automation is still scheduled.",
       ].join("\n"),
     );

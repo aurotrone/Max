@@ -1,7 +1,7 @@
 import "./update-command-service-maintenance.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as serviceFiles from "../../daemon/inspect-files.js";
 import * as gatewayBindings from "../../daemon/managed-gateway-bindings.js";
@@ -107,10 +107,10 @@ describe("native manager identity", () => {
 
   it("names both installations when the admitted Gateway command moves to another install", () =>
     withServiceHome(async (home) => {
-      const otherRoot = path.join(home, "other-aurotrone");
+      const otherRoot = path.join(home, "other-max");
       await fs.mkdir(otherRoot);
-      await fs.writeFile(path.join(otherRoot, "package.json"), '{"name":"aurotrone"}');
-      await fs.writeFile(path.join(otherRoot, "aurotrone.mjs"), "");
+      await fs.writeFile(path.join(otherRoot, "package.json"), '{"name":"max"}');
+      await fs.writeFile(path.join(otherRoot, "max.mjs"), "");
       const service = mockService(home, () => 2001);
       const before = await inspect();
       expect(before.serviceUpdateVerdict?.kind).toBe("owned");
@@ -120,9 +120,9 @@ describe("native manager identity", () => {
       for (const message of [
         `Update install root: ${process.cwd()}`,
         `Gateway install root: ${otherRoot}`,
-        `Update binary: ${path.join(process.cwd(), "aurotrone.mjs")}`,
+        `Update binary: ${path.join(process.cwd(), "max.mjs")}`,
         "Different installations: align PATH",
-        "aurotrone gateway status --deep",
+        "max gateway status --deep",
       ]) {
         expect(failure).toMatchObject({ message: expect.stringContaining(message) });
       }
@@ -185,7 +185,7 @@ it.each([
     vi.spyOn(process, "geteuid").mockReturnValue(uid);
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
     const root = await fs.realpath(process.cwd());
-    const unitName = update ? "aurotrone-production@worker.service" : "aurotrone.service";
+    const unitName = update ? "max-production@worker.service" : "max.service";
     const restartCommand = `sudo systemctl restart ${unitName}`;
     const service = createMockGatewayService();
     mocks.service.mockReturnValue(service);
@@ -323,8 +323,8 @@ describe("service fingerprint", () => {
         const unit = "custom-sibling.service";
         const env = {
           HOME: home,
-          AUROTRONE_SYSTEMD_UNIT: unit,
-          AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.discovered",
+          MAX_SYSTEMD_UNIT: unit,
+          MAX_LAUNCHD_LABEL: "ai.max.discovered",
         };
         const service = mockMaintenanceService(home);
         vi.spyOn(gatewayBindings, "discoverManagedGatewayBindings").mockResolvedValue([{ env }]);
@@ -332,17 +332,17 @@ describe("service fingerprint", () => {
           installed: true,
           loadState: { status: "loaded" },
           running: true,
-          env: { ...env, AUROTRONE_PROFILE: profileSource === "state" ? "rescue" : undefined },
+          env: { ...env, MAX_PROFILE: profileSource === "state" ? "rescue" : undefined },
           command: {
             ...gatewayCommand(home),
             environment: {
               HOME: home,
-              ...(profileSource === "command" ? { AUROTRONE_PROFILE: "rescue" } : {}),
+              ...(profileSource === "command" ? { MAX_PROFILE: "rescue" } : {}),
             },
           },
           runtime: { status: "running", pid: fixtureGatewayPid, systemd: { unit } },
         };
-        const target = "gui/501/ai.aurotrone.loaded";
+        const target = "gui/501/ai.max.loaded";
         const sourcePath = path.join(home, "retained.plist");
         if (launchd) {
           vi.spyOn(gatewayBindings, "readManagedGatewayBindingState").mockResolvedValue({
@@ -358,7 +358,7 @@ describe("service fingerprint", () => {
         } else {
           vi.spyOn(gatewayService, "readGatewayServiceState").mockResolvedValue(state);
         }
-        const failure = await publish({ HOME: home, AUROTRONE_PROFILE: "selected" }).then(
+        const failure = await publish({ HOME: home, MAX_PROFILE: "selected" }).then(
           () => {
             throw new Error("Expected shared-install refusal");
           },
@@ -377,7 +377,7 @@ describe("service fingerprint", () => {
         const run = {
           status: "failed" as const,
           reason: failure.reason,
-          origin: { nextAction: "Run `aurotrone triage` to diagnose and repair the failed update." },
+          origin: { nextAction: "Run `max triage` to diagnose and repair the failed update." },
           steps: [
             {
               step: step.name,
@@ -391,7 +391,7 @@ describe("service fingerprint", () => {
         const summary = renderUpdateRunSummary(run);
         expect(failure.reason).toBe("runtime-artifact-publication");
         expect(summary).toContain(
-          launchd ? 'Gateway "ai.aurotrone.loaded" still uses' : 'Gateway "rescue" still uses',
+          launchd ? 'Gateway "ai.max.loaded" still uses' : 'Gateway "rescue" still uses',
         );
         expect(summary).toMatch(/Stop that Gateway.*retry the update.*start it/);
         for (const diagnostic of [
@@ -399,14 +399,14 @@ describe("service fingerprint", () => {
           unit,
           target,
           sourcePath,
-          env.AUROTRONE_LAUNCHD_LABEL,
+          env.MAX_LAUNCHD_LABEL,
           "runtime-artifact-publication",
           "selected",
-          "aurotrone triage",
+          "max triage",
         ]) {
           expect(summary).not.toContain(diagnostic);
         }
-        const manualCommand = "aurotrone --profile selected update";
+        const manualCommand = "max --profile selected update";
         expect(renderUpdateRunSummary(run, { manualCommand })).toContain(
           `run \`${manualCommand}\` in your terminal`,
         );
@@ -429,15 +429,15 @@ describe("service fingerprint", () => {
       mockProcessPlatform(platform);
       const windows = platform === "win32";
       const startup = "C:\\Startup\\Gateway.vbs";
-      const unit = "aurotrone-gateway-selected.service";
+      const unit = "max-gateway-selected.service";
       const observedUnit = scenario === "other native unit" ? "custom-sibling.service" : unit;
-      const selectedEnv: Record<string, string> = { HOME: home, AUROTRONE_PROFILE: "selected" };
+      const selectedEnv: Record<string, string> = { HOME: home, MAX_PROFILE: "selected" };
       if (!windows) {
-        selectedEnv.AUROTRONE_SYSTEMD_UNIT = unit;
+        selectedEnv.MAX_SYSTEMD_UNIT = unit;
       }
       const environment: Record<string, string> = windows ? selectedEnv : { HOME: home };
       if (scenario !== "no declared profile") {
-        environment.AUROTRONE_PROFILE = "selected";
+        environment.MAX_PROFILE = "selected";
       }
       const command = {
         ...gatewayCommand(home),
@@ -454,7 +454,7 @@ describe("service fingerprint", () => {
             programArguments: [...command.programArguments],
           }
         : scenario === "changed declared profile"
-          ? { ...command, environment: { ...environment, AUROTRONE_PROFILE: "changed" } }
+          ? { ...command, environment: { ...environment, MAX_PROFILE: "changed" } }
           : command;
       if (scenario === "changed command") {
         observedCommand.programArguments.push("--verbose");
@@ -469,8 +469,8 @@ describe("service fingerprint", () => {
         ? selectedEnv
         : {
             HOME: home,
-            AUROTRONE_SYSTEMD_UNIT: observedUnit,
-            AUROTRONE_PROFILE: observedCommand.environment.AUROTRONE_PROFILE,
+            MAX_SYSTEMD_UNIT: observedUnit,
+            MAX_PROFILE: observedCommand.environment.MAX_PROFILE,
           };
       const state: GatewayServiceState = {
         installed: !windows,
@@ -488,7 +488,7 @@ describe("service fingerprint", () => {
         windows
           ? { env, scope: "user", windowsStartupEntry: startup }
           : {
-              env: { HOME: home, AUROTRONE_SYSTEMD_UNIT: observedUnit },
+              env: { HOME: home, MAX_SYSTEMD_UNIT: observedUnit },
               scope: "user",
               systemdReadTarget: {
                 scope: "user",
@@ -512,7 +512,7 @@ describe("service fingerprint", () => {
           windows
             ? {}
             : {
-                serviceEnv: { ...environment, AUROTRONE_SYSTEMD_UNIT: unit },
+                serviceEnv: { ...environment, MAX_SYSTEMD_UNIT: unit },
                 serviceManagerUid: 501,
               },
         ),
@@ -540,19 +540,19 @@ describe("service fingerprint", () => {
     ({ startupPid, profile, shouldRestart = true, accepted }) =>
       withServiceHome(async (home) => {
         mockProcessPlatform("win32");
-        const taskEnv = { HOME: home, AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway" };
+        const taskEnv = { HOME: home, MAX_WINDOWS_TASK_NAME: "Max Gateway" };
         const startup =
-          "C:\\Users\\dev\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Aurotrone Gateway.cmd";
+          "C:\\Users\\dev\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Max Gateway.cmd";
         const command: Command = {
           ...gatewayCommand(home),
           environment: taskEnv,
-          sourcePath: "C:\\Users\\dev\\.aurotrone\\gateway.cmd",
+          sourcePath: "C:\\Users\\dev\\.max\\gateway.cmd",
         };
         const live = (pid: number, observedProfile?: string): GatewayServiceState => ({
           installed: true,
           loadState: { status: "loaded" },
           running: true,
-          env: observedProfile ? { ...taskEnv, AUROTRONE_PROFILE: observedProfile } : taskEnv,
+          env: observedProfile ? { ...taskEnv, MAX_PROFILE: observedProfile } : taskEnv,
           command,
           runtime: { status: "running", pid },
         });
@@ -575,7 +575,7 @@ describe("service fingerprint", () => {
           await expect(admission).rejects.toMatchObject({
             reason: "runtime-artifact-publication",
             message: expect.stringContaining(
-              `Gateway "${profile ?? "Aurotrone Gateway"}" still uses this installation`,
+              `Gateway "${profile ?? "Max Gateway"}" still uses this installation`,
             ),
           });
         }
@@ -618,7 +618,7 @@ describe("service fingerprint", () => {
     withServiceHome(async (home) => {
       mockProcessPlatform("darwin");
       const directory = path.join(home, "Library", "LaunchAgents");
-      const pathname = path.join(directory, "ai.aurotrone.sibling.plist");
+      const pathname = path.join(directory, "ai.max.sibling.plist");
       await fs.mkdir(directory, { recursive: true });
       await fs.writeFile(pathname, "<plist><dict/></plist>");
       const collect = serviceFiles.collectServiceFiles;

@@ -1,4 +1,4 @@
-import type { ProgressCard, SessionRunStatus } from "@aurotrone/gateway-protocol";
+import type { ProgressCard, SessionRunStatus } from "@max/gateway-protocol";
 import { createMemo, createUniqueId, onSettled, Show } from "solid-js";
 import { i18nRevision, t } from "../lib/reactive/i18n.ts";
 import type { SessionProgressCardRuntime } from "../lib/session-progress-runtime.ts";
@@ -293,7 +293,7 @@ export function ProgressDetailsRefresh(props: {
   const pending = () => props.action?.state === "pending";
   return (
     <Show when={props.action || props.reserved}>
-      <aurotrone-tooltip
+      <max-tooltip
         prop:placement="top"
         prop:disabled={props.disabled || props.hideTooltip || false}
       >
@@ -326,7 +326,7 @@ export function ProgressDetailsRefresh(props: {
             hideTooltip={props.desktopDetails}
           />
         </span>
-      </aurotrone-tooltip>
+      </max-tooltip>
     </Show>
   );
 }

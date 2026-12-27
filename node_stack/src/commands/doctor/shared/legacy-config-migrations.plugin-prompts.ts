@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
 
 export const LEGACY_PLUGIN_PROMPT_PERMISSION: LegacyConfigMigrationSpec = {
@@ -15,7 +15,7 @@ export const LEGACY_PLUGIN_PROMPT_PERMISSION: LegacyConfigMigrationSpec = {
             Object.hasOwn(entry.hooks, "allowPromptInjection"),
         ),
       message:
-        'plugins.entries.<id>.hooks.allowPromptInjection was renamed to allowPromptModification. Run "aurotrone doctor --fix" to preserve the existing grant.',
+        'plugins.entries.<id>.hooks.allowPromptInjection was renamed to allowPromptModification. Run "max doctor --fix" to preserve the existing grant.',
     },
   ],
   apply: (raw, changes) => {
@@ -36,7 +36,7 @@ export const LEGACY_PLUGIN_PROMPT_PERMISSION: LegacyConfigMigrationSpec = {
         (Object.hasOwn(hooks, "allowPromptModification") && current !== previous)
       ) {
         throw new Error(
-          `Cannot migrate ${path}: allowPromptInjection must be a boolean and must agree with any allowPromptModification value. Resolve the conflicting or invalid keys, then rerun "aurotrone doctor --fix". The source config was not changed.`,
+          `Cannot migrate ${path}: allowPromptInjection must be a boolean and must agree with any allowPromptModification value. Resolve the conflicting or invalid keys, then rerun "max doctor --fix". The source config was not changed.`,
         );
       }
       hooks.allowPromptModification = previous;

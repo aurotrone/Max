@@ -1,16 +1,16 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, vi } from "vitest";
-import { createAurotroneCodingToolsAsync } from "../../agents/agent-tools.js";
+import { createMaxCodingToolsAsync } from "../../agents/agent-tools.js";
 import type { AnyAgentTool } from "../../agents/agent-tools.types.js";
 import { withPreparedEmbeddedGatewayTools } from "../../agents/embedded-agent-runner/run/attempt-gateway-tools.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import {
   captureFinalEffectiveCronCreatorToolAllowlist,
   type CronCreatorToolAllowlistEntry,
   type CronToolsAllowCaptureRef,
 } from "../../agents/tools/cron-tool.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   type createCronFixture,
   inRun,
@@ -67,7 +67,7 @@ export function createControlUiDevice(): PairedDevice {
 }
 
 export type AutomationCreator = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   context: ReturnType<typeof createCronFixture>["context"];
   runId: string;
   admitted: Parameters<typeof inRun>[1];
@@ -94,7 +94,7 @@ export function withCreatorAutomations<T>(
             agentId: "main",
             sessionKey: SESSION,
             sessionId: SESSION_ID,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             admittedRunContext: admitted,
             cronCreatorAuthorityCapability: creator,
           },
@@ -102,14 +102,14 @@ export function withCreatorAutomations<T>(
             params.beforeCreate?.();
             const capturedTools: CronCreatorToolAllowlistEntry[] = [];
             const capture: CronToolsAllowCaptureRef = {};
-            const tools = await createAurotroneCodingToolsAsync({
+            const tools = await createMaxCodingToolsAsync({
               config: params.config,
               agentId: "main",
               sessionKey: SESSION,
               sessionId: SESSION_ID,
               workspaceDir: stateDir,
               ...(params.githubPublicationAvailable ? { githubPublicationAvailable: true } : {}),
-              toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+              toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
               runId: params.runId,
               operationalRunInstance: admitted.operationalRunInstance,
               senderIsOwner: params.senderIsOwner,

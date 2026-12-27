@@ -49,14 +49,14 @@ export function formatChannelApprovalResolvedLabel(
 export function buildSystemAgentApprovalResolvedText(view: SystemAgentResolvedView): string {
   const outcome = interpretApprovalTerminalOutcome(view, "denial");
   return outcome === "cancelled"
-    ? "⚠️ Aurotrone change was cancelled because its run ended. No change was made. Retry."
+    ? "⚠️ Max change was cancelled because its run ended. No change was made. Retry."
     : outcome === "deny"
-      ? "❌ Aurotrone change denied. No change was made."
+      ? "❌ Max change denied. No change was made."
       : outcome === "applied"
-        ? `✅ Aurotrone change approved and applied: ${view.operationSummary}`
+        ? `✅ Max change approved and applied: ${view.operationSummary}`
         : outcome === "not-applied"
-          ? "⚠️ Aurotrone change approved, but completion could not be confirmed. Check the current settings before retrying."
-          : `✅ Aurotrone change approved. Applying: ${view.operationSummary}`;
+          ? "⚠️ Max change approved, but completion could not be confirmed. Check the current settings before retrying."
+          : `✅ Max change approved. Applying: ${view.operationSummary}`;
 }
 
-export const SYSTEM_AGENT_APPROVAL_EXPIRED_TEXT = "⏱️ Aurotrone change expired. No change was made.";
+export const SYSTEM_AGENT_APPROVAL_EXPIRED_TEXT = "⏱️ Max change expired. No change was made.";

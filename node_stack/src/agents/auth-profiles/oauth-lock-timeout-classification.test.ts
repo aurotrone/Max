@@ -23,7 +23,7 @@ describe("OAuth refresh lock timeout classification", () => {
     const provider = "openai";
     const refreshLockPath = resolveOAuthRefreshLockPath(provider, profileId);
     const authStoreLockPath = resolveAuthProfileDatabasePath(
-      "/tmp/aurotrone-oauth-lock-timeout/agent",
+      "/tmp/max-oauth-lock-timeout/agent",
     );
 
     expect(

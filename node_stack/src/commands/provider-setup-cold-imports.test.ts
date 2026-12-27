@@ -45,7 +45,7 @@ describe("provider setup cold imports", () => {
       expect(
         source,
         `${file} must not load credential runtime for a provider-owned constant`,
-      ).not.toMatch(/from\s+["']aurotrone\/plugin-sdk\/provider-auth["']/);
+      ).not.toMatch(/from\s+["']max\/plugin-sdk\/provider-auth["']/);
     }
 
     const policySource = fs.readFileSync(

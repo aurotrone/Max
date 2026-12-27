@@ -10,10 +10,10 @@ import {
 } from "./http-common.js";
 import type { GatewayHttpRequestAuthOptions } from "./http-request-authority.js";
 import {
-  AUROTRONE_DEFAULT_MODEL_ID,
-  AUROTRONE_MODEL_ID,
+  MAX_DEFAULT_MODEL_ID,
+  MAX_MODEL_ID,
   authorizeGatewayHttpRequestOrReply,
-  canonicalizeAurotroneAgentModelId,
+  canonicalizeMaxAgentModelId,
   resolveSharedSecretHttpOperatorScopes,
 } from "./http-utils.js";
 import { READ_SCOPE } from "./operator-scopes.js";
@@ -23,20 +23,20 @@ function toOpenAiModel(id: string) {
     id,
     object: "model",
     created: 0,
-    owned_by: "aurotrone",
+    owned_by: "max",
     permission: [],
   };
 }
 
 function loadAgentModelIds(): string[] {
   const cfg = getRuntimeConfig();
-  const ids = new Set<string>([AUROTRONE_MODEL_ID, AUROTRONE_DEFAULT_MODEL_ID]);
+  const ids = new Set<string>([MAX_MODEL_ID, MAX_DEFAULT_MODEL_ID]);
   const compatibilityAgentId = tryResolveLegacyCompatibilityAgentId(cfg);
   if (compatibilityAgentId) {
-    ids.add(`aurotrone/${compatibilityAgentId}`);
+    ids.add(`max/${compatibilityAgentId}`);
   }
   for (const agentId of listAgentIds(cfg)) {
-    ids.add(`aurotrone/${agentId}`);
+    ids.add(`max/${agentId}`);
   }
   return Array.from(ids);
 }
@@ -90,7 +90,7 @@ export async function handleOpenAiModelsHttpRequest(
     return true;
   }
 
-  const modelId = canonicalizeAurotroneAgentModelId(decodedId);
+  const modelId = canonicalizeMaxAgentModelId(decodedId);
   if (!modelId) {
     sendInvalidRequest(res, "Invalid model id.");
     return true;

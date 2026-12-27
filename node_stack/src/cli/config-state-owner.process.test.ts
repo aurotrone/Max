@@ -7,7 +7,7 @@ import { readRecentConfigAuditRecords } from "../config/io.audit.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { writeFixtureJson } from "./cli-fixtures.test-support.js";
 import { runStateOwnerCli as run, stateOwnerEnv } from "./cli-process-fixture.test-support.js";
 
@@ -31,20 +31,20 @@ describe("config CLI database effects", () => {
 
   async function fixture(home: string): Promise<NodeJS.ProcessEnv> {
     const stateDir = path.join(home, "state");
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     await fs.mkdir(stateDir, { recursive: true });
     await writeFixtureJson(configPath, { gateway: { mode: "local" }, logging: { level: "debug" } });
     return stateOwnerEnv(home);
   }
 
   beforeAll(async () => {
-    env = await fixture(roots.make("aurotrone-config-owner-"));
-    originalConfig = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+    env = await fixture(roots.make("max-config-owner-"));
+    originalConfig = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
     owner = await acquireGatewayLock({ env, allowInTests: true, timeoutMs: 0 });
     expect(owner).not.toBeNull();
   });
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await owner?.release();
   });
 
@@ -61,28 +61,28 @@ describe("config CLI database effects", () => {
       expect(result.stderr).toContain("No local mutation was attempted");
       expect(result.stderr).toContain("stop the Gateway");
     }
-    expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(originalConfig);
+    expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(originalConfig);
     expect(await readLatestConfigSnapshotAuditRecordAsync({ env })).toBeNull();
   });
 
   it("does not bootstrap state for an unchanged config value", async () => {
-    const offline = await fixture(roots.make("aurotrone-config-unchanged-"));
+    const offline = await fixture(roots.make("max-config-unchanged-"));
     const result = await run(offline, ["config", "set", "logging.level", "debug"]);
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).toContain("No change");
     await expect(
-      fs.access(path.join(offline.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite")),
+      fs.access(path.join(offline.MAX_STATE_DIR!, "state", "max.sqlite")),
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it.each(operations)(
     "persists $name and ancillary state while offline",
     async ({ args, input, level }) => {
-      const home = roots.make("aurotrone-config-offline-");
+      const home = roots.make("max-config-offline-");
       const offline = await fixture(home);
       const result = await run(offline, args, input);
       expect(result.code, result.stderr).toBe(0);
-      const raw = await fs.readFile(offline.AUROTRONE_CONFIG_PATH!, "utf8");
+      const raw = await fs.readFile(offline.MAX_CONFIG_PATH!, "utf8");
       expect(JSON.parse(raw).logging?.level).toBe(level);
       expect(
         await readLatestConfigSnapshotAuditRecordAsync({ env: offline, homedir: () => home }),

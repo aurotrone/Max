@@ -16,13 +16,13 @@ import { buildSandboxCreateArgs } from "./container-allocation.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE)(
+it.runIf(process.env.MAX_TEST_TOOL_CACHE_IMAGE)(
   "captures npm task results without temporary or pre-upgrade caches and still rejects user files",
   async () => {
     const workspace = tempDirs.make("sandbox-tool-cache-");
     const docker = resolveSandboxDependencyStore(resolveSandboxConfigForAgent().docker);
     const { argv, env } = buildSandboxCreateArgs({
-      name: `aurotrone-tool-cache-${process.pid}`,
+      name: `max-tool-cache-${process.pid}`,
       cfg: docker,
       scopeKey: "tool-cache-proof",
     });
@@ -39,7 +39,7 @@ it.runIf(process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE)(
       `type=bind,source=${workspace},target=/workspace`,
       "--workdir",
       "/workspace",
-      process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE!,
+      process.env.MAX_TEST_TOOL_CACHE_IMAGE!,
       "sleep",
       "infinity",
     ]);
@@ -68,9 +68,9 @@ it.runIf(process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE)(
         "package.json",
       ]);
       expect(run(["exec", id, "npm", "config", "get", "cache"])).toBe(
-        "/tmp/aurotrone-deps/cache/npm",
+        "/tmp/max-deps/cache/npm",
       );
-      expect(run(["exec", id, "df", "-k", "/tmp/aurotrone-deps"])).toMatch(/4194304/);
+      expect(run(["exec", id, "df", "-k", "/tmp/max-deps"])).toMatch(/4194304/);
       await fs.writeFile(path.join(workspace, "user.bin"), "");
       await fs.truncate(path.join(workspace, "user.bin"), MAX_RECONCILIATION_FILE_BYTES + 1);
       const oversized = await capture();

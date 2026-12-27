@@ -1,14 +1,14 @@
 ---
-summary: "Run Aurotrone Gateway 24/7 on a Hetzner VPS with Docker"
+summary: "Run Max Gateway 24/7 on a Hetzner VPS with Docker"
 doc-schema-version: 1
 read_when:
-  - You want Aurotrone running 24/7 on a Hetzner VPS
+  - You want Max running 24/7 on a Hetzner VPS
   - You need Hetzner provisioning, firewall, or SSH tunnel guidance
   - You want a persistent Docker Gateway on a cloud VM
 title: "Hetzner"
 ---
 
-Run a persistent Aurotrone Gateway on a Debian or Ubuntu Hetzner VPS. This page
+Run a persistent Max Gateway on a Debian or Ubuntu Hetzner VPS. This page
 covers Hetzner provisioning, host security, and access; the shared
 [Docker VM runtime](/install/docker-vm-runtime) page owns container setup,
 persistence, custom binaries, verification, and updates.
@@ -83,9 +83,9 @@ On the VPS, follow [Docker VM runtime](/install/docker-vm-runtime) from
 maintained setup script uses these root-owned host paths by default:
 
 ```bash
-export AUROTRONE_CONFIG_DIR="$HOME/.aurotrone"
-export AUROTRONE_WORKSPACE_DIR="$HOME/.aurotrone/workspace"
-export AUROTRONE_AUTH_PROFILE_SECRET_DIR="$HOME/.aurotrone-auth-profile-secrets"
+export MAX_CONFIG_DIR="$HOME/.max"
+export MAX_WORKSPACE_DIR="$HOME/.max/workspace"
+export MAX_AUTH_PROFILE_SECRET_DIR="$HOME/.max-auth-profile-secrets"
 ```
 
 If a source build ends with `Killed` or exit code 137, resize the server before
@@ -119,10 +119,10 @@ Open `http://127.0.0.1:18789/` and paste the Gateway token from the VPS `.env`.
 To reprint the dashboard URL or approve a browser device, run on the VPS:
 
 ```bash
-cd aurotrone
-docker compose run --rm aurotrone-cli dashboard --no-open
-docker compose run --rm aurotrone-cli devices list
-docker compose run --rm aurotrone-cli devices approve <requestId>
+cd max
+docker compose run --rm max-cli dashboard --no-open
+docker compose run --rm max-cli devices list
+docker compose run --rm max-cli devices approve <requestId>
 ```
 
 If the tunnel fails with `administratively prohibited`, recheck
@@ -135,8 +135,8 @@ For teams that prefer Terraform, community-maintained projects provide remote
 state, cloud-init provisioning, deployment and backup scripts, firewall
 hardening, and SSH tunnel setup:
 
-- [aurotrone-terraform-hetzner](https://github.com/andreesg/aurotrone-terraform-hetzner)
-- [aurotrone-docker-config](https://github.com/andreesg/aurotrone-docker-config)
+- [max-terraform-hetzner](https://github.com/andreesg/max-terraform-hetzner)
+- [max-docker-config](https://github.com/andreesg/max-docker-config)
 
 <Note>
 These repositories are community-maintained. Report issues and contribute in
@@ -147,7 +147,7 @@ their respective repositories.
 
 - [Channels](/channels)
 - [Gateway configuration](/gateway/configuration)
-- [Updating](/install/docker-vm-runtime#update-aurotrone)
+- [Updating](/install/docker-vm-runtime#update-max)
 
 ## Related
 

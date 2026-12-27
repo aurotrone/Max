@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const configMocks = vi.hoisted(() => ({
   replaceConfigFile: vi.fn(async () => ({ nextConfig: {}, persistedHash: "persisted-hash" })),
@@ -7,8 +7,8 @@ const configMocks = vi.hoisted(() => ({
 }));
 const secretsMocks = vi.hoisted(() => ({
   activeSnapshot: null as {
-    sourceConfig: AurotroneConfig;
-    config: AurotroneConfig;
+    sourceConfig: MaxConfig;
+    config: MaxConfig;
   } | null,
 }));
 
@@ -45,17 +45,17 @@ import {
 } from "./config-write-flow.js";
 
 const authConfig = (
-  token?: NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["token"],
-): AurotroneConfig => ({
+  token?: NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>["token"],
+): MaxConfig => ({
   gateway: { auth: { mode: "token", ...(token === undefined ? {} : { token }) } },
 });
 const runtimeConfig = authConfig("runtime-token");
 const authoredConfig = authConfig();
 
-const transcripts: AurotroneConfig = {
+const transcripts: MaxConfig = {
   transcripts: { autoStart: [{ providerId: "fixture", sessionId: "daily", title: "After" }] },
 };
-const coldStorage: AurotroneConfig = {
+const coldStorage: MaxConfig = {
   session: { maintenance: { coldStorage: { enabled: true, afterDays: 7 } } },
 };
 it.each([
@@ -68,7 +68,7 @@ it.each([
   ],
   ["restart", { gateway: { port: 19001 } }, ["gateway.port"], false],
   ["disabled reload", { gateway: { reload: { mode: "off" } } }, ["transcripts.autoStart"], false],
-] satisfies [string, AurotroneConfig, string[], boolean][])(
+] satisfies [string, MaxConfig, string[], boolean][])(
   "awaits %s only when the reload owner can apply it",
   (_name, next, paths, awaited) => {
     expect(
@@ -94,13 +94,13 @@ it.each([
       requestParams: {},
       kind: "config-patch",
       mode: "config.patch",
-      configPath: "/tmp/aurotrone.json",
+      configPath: "/tmp/max.json",
       changedPaths: [path],
       previousConfig: { gateway: { reload: { mode } } },
       nextConfig: { gateway: { reload: { mode }, port: 19001 } },
       client: {
         connect: {
-          client: cli ? { id: "cli", mode: "cli" } : { id: "aurotrone-control-ui", mode: "webchat" },
+          client: cli ? { id: "cli", mode: "cli" } : { id: "max-control-ui", mode: "webchat" },
         },
       } as never,
     });
@@ -113,7 +113,7 @@ it.each([
 it("carries a missing file revision into the lock-time compare-and-swap", async () => {
   await commitGatewayConfigWrite({
     snapshot: {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       exists: false,
       raw: null,
       hash: "missing-config-revision",
@@ -158,8 +158,8 @@ it.each([
   },
 );
 
-const writeSnapshot = (sourceConfig: AurotroneConfig) =>
-  ({ path: "/tmp/aurotrone.json", exists: true, raw: "{}", hash: "h", sourceConfig }) as never;
+const writeSnapshot = (sourceConfig: MaxConfig) =>
+  ({ path: "/tmp/max.json", exists: true, raw: "{}", hash: "h", sourceConfig }) as never;
 
 it("adds the commit's billing-route warnings only to a successful reply", async () => {
   configMocks.replaceConfigFile.mockResolvedValueOnce({

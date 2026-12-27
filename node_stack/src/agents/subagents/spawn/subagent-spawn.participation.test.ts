@@ -157,7 +157,7 @@ it("rejects a foreign swarm default and a resolved CLI before admission effects"
         { ...context, onSpawnEffectsStart },
       ),
     );
-    expect(cli).toMatchObject({ status: "forbidden", error: expect.stringContaining("Aurotrone") });
+    expect(cli).toMatchObject({ status: "forbidden", error: expect.stringContaining("Max") });
     expect(onSpawnEffectsStart).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();
   } finally {
@@ -230,7 +230,7 @@ it("rejects a resolved native harness before any child admission", async () => {
   const result = await runAsParticipant(context, () =>
     spawnSubagentDirect({ task: "bounded native helper" }, { ...context, onSpawnEffectsStart }),
   );
-  expect(result).toMatchObject({ status: "forbidden", error: expect.stringContaining("Aurotrone") });
+  expect(result).toMatchObject({ status: "forbidden", error: expect.stringContaining("Max") });
   expect(onSpawnEffectsStart).not.toHaveBeenCalled();
   expect(dispatch).not.toHaveBeenCalled();
 });

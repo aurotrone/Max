@@ -96,12 +96,12 @@ it(
   "executes owner-private and Gateway tools after actual plugin replacement without another owner message",
   { timeout: 120_000 },
   async ({ signal, onTestFinished }) => {
-    const home = tempDirs.make("aurotrone-real-reload-owner-");
-    const stateDir = path.join(home, ".aurotrone");
+    const home = tempDirs.make("max-real-reload-owner-");
+    const stateDir = path.join(home, ".max");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = path.join(home, "empty-bundled");
     const pluginRoot = path.join(home, "owner-probe");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const generations = path.join(home, "generations.txt");
     await Promise.all(
       [stateDir, workspaceDir, bundledPluginsDir, pluginRoot].map((dir) =>
@@ -115,11 +115,11 @@ it(
       JSON.stringify({
         name: "owner-probe",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       }),
     );
     await fs.writeFile(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify({
         id: "owner-probe",
         kind: "memory",
@@ -168,12 +168,12 @@ it(
     const env = {
       ...isolatedGatewayEnv,
       HOME: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_TOKEN: token,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
       ALL_PROXY: undefined,
       HTTP_PROXY: undefined,
       HTTPS_PROXY: undefined,
@@ -283,7 +283,7 @@ it(
         cfg.agents!.defaults!.workspace = workspaceDir;
         cfg.agents!.defaults!.models = {
           "mock-openai/qa-reload-owner": {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         };

@@ -43,7 +43,7 @@ function record(message?: string): ManagedHandoffSentinelRequest {
         restored: true,
         fallbackPayload: { kind: "update", status: "error", ts: 123, message },
         reason: "candidate-failed",
-        triageHint: "Run aurotrone update repair",
+        triageHint: "Run max update repair",
         serviceKind: "launchd",
         handoffFailure: "candidate-failed",
       },

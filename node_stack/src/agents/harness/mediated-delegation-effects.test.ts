@@ -9,7 +9,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { readResolvedSessionEntryInWorker } from "../../config/sessions/session-accessor.entry.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { revokeMcpLoopbackClientGrant } from "../../gateway/mcp-grant-store.js";
 import {
   captureGrant,
@@ -24,9 +24,9 @@ import {
 import { resolveMcpLoopbackPolicyTools } from "../../gateway/mcp-http.runtime.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { buildCliMcpGrantContext, finalizeCliMcpGrant } from "../cli-runner/mcp-grant-context.js";
 import { resolveCliRuntimeToolPolicy } from "../cli-runner/prepare-tool-policy.js";
@@ -43,16 +43,16 @@ const denied = ["exec", "write"];
 type Route = "cli-loopback" | "plugin-harness";
 let stamped = false;
 type Receipt = { isError: boolean; text: string };
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let sequence = 0;
 const cleanups: Array<() => void> = [];
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-mediated-delegation-",
+  state = await createMaxTestState({
+    prefix: "max-mediated-delegation-",
     layout: "state-only",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_EXEC_SHELL_SNAPSHOT: "0" },
   });
   config = {
     agents: {
@@ -231,7 +231,7 @@ async function createCaller(
     includeToolSearchControls: false,
   });
   const boundaries = createAgentHarnessToolExecutionBoundaryRegistry();
-  const middleware = createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }, []);
+  const middleware = createAgentToolResultMiddlewareRunner({ runtime: "max" }, []);
   return {
     sessionKey,
     call: (name: string, args: Record<string, unknown>): Promise<Receipt> =>

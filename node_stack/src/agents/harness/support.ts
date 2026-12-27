@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString as readStringParam } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString as readStringParam } from "@max/normalization-core/string-coerce";
 import {
   resolveMergedModelProviderConfig,
   findConfiguredProviderModel,
@@ -7,7 +7,7 @@ import {
 } from "../../config/model-provider-config.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
 import type { ModelApi } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ProviderModelRouteRuntimePolicy,
   ProviderRouteOverridePresence,
@@ -109,7 +109,7 @@ export function buildAgentHarnessSupportContext(
     modelId?: string;
     modelProvider?: AgentHarnessSupportContext["modelProvider"];
     requestedRuntime: AgentHarnessSupportContext["requestedRuntime"];
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     preparedModelProvider?: boolean;
     providerOwnership?: HarnessProviderOwnership;
   } & AgentRuntimePolicyScope,
@@ -256,7 +256,7 @@ export function resolveAutoAgentHarnessId(
   params: {
     provider: string;
     modelId?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     modelProvider?: AgentHarnessSupportContext["modelProvider"];
     preparedModelProvider?: boolean;
     mode?: "execution" | "projection";
@@ -310,7 +310,7 @@ export function assertPluginHarnessConversationToolPolicySupport(
   describeBlock?: () => { tool?: string; subagent: boolean },
 ): void {
   if (
-    harness.id !== "aurotrone" &&
+    harness.id !== "max" &&
     restricted &&
     harness.conversationToolPolicySupport !== "exact"
   ) {
@@ -335,7 +335,7 @@ export function resolveSharedNativeLoginRoute(params: {
   harness: AgentHarnessImplementation;
   provider: string;
   modelId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
 }): AgentHarnessSupportContext["modelProvider"] | undefined {
   const { harness, provider } = params;

@@ -50,7 +50,7 @@ export function startSessionGateway(
     transportBaseUrl: "http://127.0.0.1",
     controlUiEnabled: false,
     fastMode: true,
-    runtimeEnvPatch: { AUROTRONE_SKIP_CHANNELS: "1", AUROTRONE_TEST_MINIMAL_GATEWAY: "1" },
+    runtimeEnvPatch: { MAX_SKIP_CHANNELS: "1", MAX_TEST_MINIMAL_GATEWAY: "1" },
     mutateConfig: (config) => ({ ...config, plugins: { enabled: false } }),
     ...options,
   });

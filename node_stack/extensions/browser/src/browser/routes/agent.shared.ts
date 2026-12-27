@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCdpControlPolicy } from "../cdp-reachability-policy.js";
 import { redactCdpErrorText } from "../cdp.helpers.js";
 import { getCurrentHistoryUrlViaCdp } from "../cdp.js";
@@ -87,7 +87,7 @@ export async function requirePwAi(
     501,
     [
       `Playwright is not available in this gateway build; '${feature}' is unsupported.`,
-      "Reinstall or update Aurotrone so the core browser runtime dependency is present, then restart the gateway. In Docker, also install Chromium with the bundled playwright-core CLI.",
+      "Reinstall or update Max so the core browser runtime dependency is present, then restart the gateway. In Docker, also install Chromium with the bundled playwright-core CLI.",
       "Docs: /tools/browser-control#playwright-requirement",
     ].join("\n"),
   );

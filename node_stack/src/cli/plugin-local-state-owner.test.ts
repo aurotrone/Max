@@ -22,10 +22,10 @@ import type { MemoryCliSearchOutcome } from "../memory-host-sdk/host/types.js";
 import { runWithLocalStateOwner } from "../plugin-sdk/cli-state-owner.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { createPluginRuntimeMock } from "../plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
-import type { AurotronePluginCliRegistrar } from "../plugins/plugin-registration.types.js";
+import type { MaxPluginApi } from "../plugins/plugin-api.types.js";
+import type { MaxPluginCliRegistrar } from "../plugins/plugin-registration.types.js";
 import type { MemoryPluginRuntime } from "../plugins/registry-contribution-types.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { writeFixtureJsonSync } from "./cli-fixtures.test-support.js";
 
 const fixture = vi.hoisted(() => ({
@@ -72,7 +72,7 @@ const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
 }>("../../extensions/memory-core/runtime-api.js");
 const searchForCli = createCliMemoryRuntime({}).searchForCli;
 
-function registerSyntheticPlugin(api: AurotronePluginApi) {
+function registerSyntheticPlugin(api: MaxPluginApi) {
   const registerOwnedMethod = (
     method: string,
     run: (params: Record<string, unknown>) => Promise<unknown>,
@@ -232,8 +232,8 @@ const roots = useAutoCleanupTempDirTracker(afterAll);
 let root: string;
 let owner: GatewayLockHandle | null = null;
 let ownerId: string | undefined;
-let registrar: AurotronePluginCliRegistrar;
-const methods = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
+let registrar: MaxPluginCliRegistrar;
+const methods = new Map<string, Parameters<MaxPluginApi["registerGatewayMethod"]>[1]>();
 const gatewayConfig = {
   agents: { entries: { main: {} } },
   channels: { matrix: { accounts: { ops: { homeserver: "https://gateway.example.org" } } } },
@@ -290,8 +290,8 @@ function backfillExecution(
 }
 
 beforeAll(() => {
-  root = roots.make("aurotrone-plugin-cli-owner-");
-  fs.writeFileSync(path.join(root, "aurotrone.json"), "{}\n");
+  root = roots.make("max-plugin-cli-owner-");
+  fs.writeFileSync(path.join(root, "max.json"), "{}\n");
   const api = createTestPluginApi({
     runtime: createPluginRuntimeMock({
       config: { current: () => gatewayConfig },
@@ -311,9 +311,9 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  fs.writeFileSync(path.join(root, "aurotrone.json"), "{}\n");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  fs.writeFileSync(path.join(root, "max.json"), "{}\n");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   resetConfigRuntimeState();
   fixture.external = false;
   fixture.memory.mockClear();
@@ -338,7 +338,7 @@ beforeEach(() => {
 afterEach(async () => {
   await owner?.release();
   owner = null;
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetConfigRuntimeState();
   fixture.external = false;
   vi.restoreAllMocks();
@@ -381,7 +381,7 @@ describe("synthetic plugin commands respect the local state owner", () => {
   it("identifies the local command holding state instead of pointing to a Gateway", async () => {
     await occupyState("agent-embedded");
     const result = runCli(["memory", "status"]);
-    await expect(result).rejects.toThrow(`local Aurotrone command (PID ${process.pid})`);
+    await expect(result).rejects.toThrow(`local Max command (PID ${process.pid})`);
     await expect(result).rejects.not.toThrow(/gateway/i);
     expect(fixture.memory).not.toHaveBeenCalled();
   });
@@ -520,7 +520,7 @@ describe("synthetic plugin commands respect the local state owner", () => {
   it("routes configured memory search and options without local database credentials", async () => {
     await occupyState();
     vi.stubEnv("MISSING_ROUTED_CLI_DATABASE_DSN", undefined);
-    writeFixtureJsonSync(path.join(root, "aurotrone.json"), {
+    writeFixtureJsonSync(path.join(root, "max.json"), {
       database: {
         engine: "postgres",
         postgres: {

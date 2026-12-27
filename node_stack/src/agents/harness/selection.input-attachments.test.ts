@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -22,7 +22,7 @@ import { createMockPluginRegistry } from "../../plugins/hooks.test-fixtures.js";
 import type { UserTurnInput } from "../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createSqliteTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   createOperationalRunInstanceRef,
@@ -36,7 +36,7 @@ import { prepareParticipationTestRun } from "../participation-ceiling.test-suppo
 import { makeEmbeddedRunnerAttempt } from "../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { attachToolAllowlistIntersection } from "../tool-policy.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
-import * as builtinAurotrone from "./builtin-aurotrone.js";
+import * as builtinMax from "./builtin-max.js";
 import { runAgentHarnessBeforeMessageWriteHook } from "./hook-helpers.js";
 import { createAgentHarnessHostCapabilities } from "./host-capability.js";
 import * as harnessLifecycle from "./lifecycle.js";
@@ -47,7 +47,7 @@ import type { AgentHarness } from "./types.js";
 
 const trajectoryTempDirs = createTempDirTracker();
 let admission: PreparedAgentRunAdmission;
-let createAttemptParams: (config?: AurotroneConfig) => ReturnType<typeof createHarnessAttemptParams>;
+let createAttemptParams: (config?: MaxConfig) => ReturnType<typeof createHarnessAttemptParams>;
 beforeEach(async () => {
   clearAgentHarnesses();
   resetAgentRunRegistryForTest();
@@ -71,7 +71,7 @@ afterEach(async () => {
   admission.close();
   clearAgentHarnesses();
   resetAgentRunRegistryForTest();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
   vi.unstubAllEnvs();
   trajectoryTempDirs.cleanup();
@@ -79,7 +79,7 @@ afterEach(async () => {
 });
 async function prepareRememberedOwnerConsent() {
   const storePath = path.join(trajectoryTempDirs.make("harness-native-consent-"), "sessions.json");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     session: { store: storePath },
     agents: { entries: { main: { nativeRuntimeConsent: ["codex"] } } },
     tools: { fs: { workspaceOnly: true } },
@@ -237,13 +237,13 @@ describe("registered harness input attachment preparation", () => {
     if (scenario.bootstrap) {
       registerInternalHook("agent:bootstrap", handler);
     }
-    const harness = builtinAurotrone.createAurotroneAgentHarness();
+    const harness = builtinMax.createMaxAgentHarness();
     const runAttempt = vi.fn<AgentHarness["runAttempt"]>(async () =>
-      makeEmbeddedRunnerAttempt({ agentHarnessId: "aurotrone" }),
+      makeEmbeddedRunnerAttempt({ agentHarnessId: "max" }),
     );
     harness.runAttempt = runAttempt;
     const factory = vi
-      .spyOn(builtinAurotrone, "createAurotroneAgentHarness")
+      .spyOn(builtinMax, "createMaxAgentHarness")
       .mockReturnValue(harness);
     const awaitBaseline = vi.fn(() => {
       entered.resolve();
@@ -251,7 +251,7 @@ describe("registered harness input attachment preparation", () => {
     });
     const pending = runAgentHarnessAttempt({
       ...createAttemptParams(),
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       trigger: "user",
       awaitSessionDiffBaseline: awaitBaseline,
     });
@@ -340,19 +340,19 @@ describe("registered harness input attachment preparation", () => {
     async (registered) => {
       const enteredGate = createEnteredGate();
       const { beforeWrite, recorder } = createAttributionRecorder(registered);
-      const harness = builtinAurotrone.createAurotroneAgentHarness();
+      const harness = builtinMax.createMaxAgentHarness();
       const runAttempt = vi.fn<AgentHarness["runAttempt"]>(async () => {
         await recorder.persistApproved();
-        return makeEmbeddedRunnerAttempt({ agentHarnessId: "aurotrone" });
+        return makeEmbeddedRunnerAttempt({ agentHarnessId: "max" });
       });
       harness.runAttempt = runAttempt;
       const factory = vi
-        .spyOn(builtinAurotrone, "createAurotroneAgentHarness")
+        .spyOn(builtinMax, "createMaxAgentHarness")
         .mockReturnValue(harness);
       const capture = vi.fn(enteredGate.wait);
       const pending = runAgentHarnessAttempt({
         ...createAttemptParams(),
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         userTurnTranscriptRecorder: recorder,
         awaitSessionDiffBaseline: capture,
       });
@@ -434,7 +434,7 @@ describe("registered harness input attachment preparation", () => {
     "resolves original image bytes after projection on consecutive turns from %s",
     async (source) => {
       const root = trajectoryTempDirs.make("harness-original-images-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
+      vi.stubEnv("MAX_STATE_DIR", root);
       const workspaceDir = path.join(root, "workspace");
       await fs.mkdir(workspaceDir);
       const images = [
@@ -567,7 +567,7 @@ describe("registered harness input attachment preparation", () => {
     "note-budget",
   ])("prepares saved input only for eligible registered harness execution: %s", async (mode) => {
     const root = trajectoryTempDirs.make("harness-input-attachment-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     const workspaceDir = path.join(root, "workspace");
     const sigils = mode.endsWith("sigils");
     const filePath = path.join(
@@ -586,7 +586,7 @@ describe("registered harness input attachment preparation", () => {
     const mediaRef = sigils ? filePath : "media://inbound/inventory.csv";
     const media = [{ path: mediaRef, contentType: "text/csv", ...(sigils ? { fileName } : {}) }];
     const prompt = "Compute from the saved media://inbound/inventory.csv attachment.";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       tools: {
         profile: "coding",
         ...(mode === "workspace-only" ? { fs: { workspaceOnly: true } } : {}),
@@ -714,7 +714,7 @@ it("refuses a participating native turn even with remembered unrestricted consen
     sessionKey: attempt.sessionKey!,
   }).preparedRunAdmission.admit("embedded");
   await expect(runAgentHarnessAttempt(attempt)).rejects.toThrow(
-    "Participating inputs require the Aurotrone runtime",
+    "Participating inputs require the Max runtime",
   );
   expect(nativeStart).not.toHaveBeenCalled();
 });

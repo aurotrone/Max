@@ -2,7 +2,7 @@ import { chmodSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import type { ExecToolConfig } from "../../../config/types.tools.js";
 import { evaluateShellAllowlistWithAuthorization } from "../../../infra/exec-approvals-allowlist.js";
 import { resolveExecSafeBinRuntimePolicy } from "../../../infra/exec-safe-bin-runtime-policy.js";
@@ -19,7 +19,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const binConfig = (
   safeBins: string[],
   safeBinProfiles?: ExecToolConfig["safeBinProfiles"],
-): AurotroneConfig => ({
+): MaxConfig => ({
   tools: { exec: { safeBins, ...(safeBinProfiles ? { safeBinProfiles } : {}) } },
 });
 afterEach(() => {
@@ -27,20 +27,20 @@ afterEach(() => {
 });
 
 it("reports scoped interpreter, custom-profile and risky-bin warnings", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...binConfig(["node", "myfilter"]),
     agents: { entries: { runner: { tools: { exec: { safeBins: ["jq"] } } } } },
   };
   expect(
     collectExecSafeBinCoverageWarnings({
       hits: scanExecSafeBinCoverage(cfg),
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     }),
   ).toEqual([
     expect.stringMatching(/tools.exec.*interpreter\/runtime 'node' without profile/),
     expect.stringMatching(/tools.exec.*'myfilter'.*missing safeBinProfiles.myfilter/),
     expect.stringMatching(/agents.entries.runner.tools.exec.*'jq'.*environment.*approval-gated/),
-    expect.stringContaining('Run "aurotrone doctor --fix"'),
+    expect.stringContaining('Run "max doctor --fix"'),
   ]);
 });
 
@@ -62,7 +62,7 @@ it.each([
 });
 
 it("flags safeBins that resolve outside trusted directories", async () => {
-  const tempDir = tempDirs.make("aurotrone-safe-bin-");
+  const tempDir = tempDirs.make("max-safe-bin-");
   const binPath = join(tempDir, "custom-safe-bin");
   writeFileSync(binPath, "#!/bin/sh\nexit 0\n");
   chmodSync(binPath, 0o755);
@@ -117,7 +117,7 @@ it("keeps built-in profiles without suggesting or writing overrides", () => {
 });
 
 it("preserves explicit profiles and scaffolds custom bins in agent scope", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...binConfig(["cat"], { cat: { maxPositional: 1 } }),
     agents: {
       entries: {

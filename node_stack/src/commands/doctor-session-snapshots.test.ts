@@ -11,10 +11,10 @@ import { assertSessionStoreMigrationComplete as assertMigrated } from "../config
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { initialDoctorHealthContribution } from "../flows/doctor-health-contributions-selection.test-support.js";
-import * as packageRoots from "../infra/aurotrone-root.js";
+import * as packageRoots from "../infra/max-root.js";
 import { readMigrationArtifactIdentity } from "../infra/session-sqlite-migration-artifact.js";
 import * as bundledSkills from "../skills/loading/bundled-dir.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -67,13 +67,13 @@ describe("doctor session snapshot stale runtime metadata", () => {
 
   beforeEach(async () => {
     note.mockClear();
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-session-snapshots-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-session-snapshots-"));
     bundledSkillsDir = path.join(root, "current", "skills");
     currentSkillPath = path.join(bundledSkillsDir, "doctor", "SKILL.md");
-    stalePath = path.join(root, "old-runtime/node_modules/aurotrone/skills/doctor/SKILL.md");
+    stalePath = path.join(root, "old-runtime/node_modules/max/skills/doctor/SKILL.md");
     storePath = path.join(root, "configured-sessions.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundledSkillsDir);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundledSkillsDir);
     await fs.mkdir(path.dirname(currentSkillPath), { recursive: true });
     await fs.writeFile(currentSkillPath, "# Doctor\n");
   });
@@ -91,7 +91,7 @@ describe("doctor session snapshot stale runtime metadata", () => {
   }
 
   it("flags cached bundled skill locations from inactive and temp-backed runtime roots", async () => {
-    const tempBackedPath = path.join(path.sep, "private/tmp/aurotrone/skills/doctor/SKILL.md");
+    const tempBackedPath = path.join(path.sep, "private/tmp/max/skills/doctor/SKILL.md");
     const findings = await scanStore({
       "agent:main": skillSession(stalePath),
       "agent:temp": skillSession(tempBackedPath),
@@ -120,17 +120,17 @@ describe("doctor session snapshot stale runtime metadata", () => {
     const movedStorePath = path.join(root, "snapshot-scan.json");
     await writeSessionStore(movedStorePath, {
       "agent:main": skillSession(
-        path.join(root, "node_modules/aurotrone/skills/imsg/SKILL.md"),
+        path.join(root, "node_modules/max/skills/imsg/SKILL.md"),
         "imsg",
       ),
     });
     vi.spyOn(bundledSkills, "resolveBundledSkillsDir").mockReturnValue(undefined);
-    vi.spyOn(packageRoots, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
+    vi.spyOn(packageRoots, "resolveMaxPackageRootSync").mockReturnValue(packageRoot);
 
     expect(
       await detectIssues({
         cfg: { session: { store: movedStorePath } },
-        env: { AUROTRONE_STATE_DIR: stateDir },
+        env: { MAX_STATE_DIR: stateDir },
       }),
     ).toEqual([expect.objectContaining({ expectedPath })]);
   });
@@ -138,15 +138,15 @@ describe("doctor session snapshot stale runtime metadata", () => {
   it("handles Windows current and stale bundled skill paths without false positives", async () => {
     const windowsBundledSkillsDir = path.win32.join(
       "C:\\",
-      "Users/alice/.aurotrone/lib/node_modules/aurotrone/skills",
+      "Users/alice/.max/lib/node_modules/max/skills",
     );
     const currentPath = path.win32.join(windowsBundledSkillsDir, "doctor", "SKILL.md");
     const windowsStalePath = path.win32.join(
       "C:\\",
-      "opt/node_modules/aurotrone/skills/doctor/SKILL.md",
+      "opt/node_modules/max/skills/doctor/SKILL.md",
     );
 
-    vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", windowsBundledSkillsDir);
+    vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", windowsBundledSkillsDir);
     vi.spyOn(fsSync, "existsSync").mockImplementation(
       (file) => String(file) === storePath || String(file) === currentPath,
     );
@@ -204,8 +204,8 @@ describe("doctor session snapshot stale runtime metadata", () => {
   });
 
   it("preserves imported plugin source bytes and canonical sessions during Doctor repair", async () => {
-    await withAurotroneTestState(
-      { label: "retained-snapshot-source", env: { AUROTRONE_BUNDLED_SKILLS_DIR: bundledSkillsDir } },
+    await withMaxTestState(
+      { label: "retained-snapshot-source", env: { MAX_BUNDLED_SKILLS_DIR: bundledSkillsDir } },
       async (state) => {
         const {
           cfg,
@@ -214,7 +214,7 @@ describe("doctor session snapshot stale runtime metadata", () => {
         } = await seedDeferredPluginSessionSource(state, "default");
         const store = JSON.parse(await fs.readFile(retainedStorePath, "utf8"));
         const prompt = skillPrompt(
-          path.join(root, "old", "node_modules", "aurotrone", "skills", "doctor", "SKILL.md"),
+          path.join(root, "old", "node_modules", "max", "skills", "doctor", "SKILL.md"),
         );
         store["agent:main:kept"].skillsSnapshot = {
           prompt,

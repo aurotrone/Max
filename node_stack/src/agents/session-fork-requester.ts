@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isTranscriptArtifactProvider } from "../../packages/agent-core/src/harness/session/transcript-model.js";
 import { isSteeredTurnInput } from "../sessions/user-turn-transcript.metadata.js";
 import type { SessionEntry } from "./sessions/session-manager-types.js";
@@ -79,7 +79,7 @@ export function findSessionForkTurn(branch: readonly SessionEntry[]): SessionFor
       model = { provider: message.provider, model: message.model };
     }
     if (message.role === "user" && !isSteeredTurnInput(message)) {
-      const requester = readSessionForkRequesterFromTurn(Reflect.get(message, "__aurotrone"));
+      const requester = readSessionForkRequesterFromTurn(Reflect.get(message, "__max"));
       return { ...(requester ? { requester } : {}), ...(model ? { model } : {}) };
     }
   }

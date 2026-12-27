@@ -1,5 +1,5 @@
 import { AsyncResource } from "node:async_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -16,7 +16,7 @@ import {
   createAgentRunRestartAbortError,
   createAgentRunSupersededAbortError,
 } from "../../agents/run-termination.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { PluginHookReplyDispatchEvent } from "../../plugins/hook-types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -88,13 +88,13 @@ describe("dispatchReplyFromConfig", () => {
     async (aborted) => {
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/agents/cleaner/aurotrone-agent.cleaner.sqlite"],
+        paths: ["/synthetic/agents/cleaner/max-agent.cleaner.sqlite"],
         embeddedOwnerId: "main",
         code: "agent-database-ownership-mismatch" as const,
         reason: "Refused agent cleaner: its database belongs to main.",
         repairHint: "Keep the main copy and quarantine the divergent cleaner copy, then restart.",
       };
-      const cfg: AurotroneConfig = { agents: { entries: { main: {}, cleaner: {} } } };
+      const cfg: MaxConfig = { agents: { entries: { main: {}, cleaner: {} } } };
       const dispatcher = createDispatcher();
       const replyResolver = vi.fn(async () => ({ text: "must not run" }));
       const abort = new AbortController();
@@ -179,7 +179,7 @@ describe("dispatchReplyFromConfig", () => {
       async (
         _ctx: MsgContext,
         _opts?: GetReplyOptions,
-        _cfg?: AurotroneConfig,
+        _cfg?: MaxConfig,
         _preparedRuntime?: unknown,
       ) => ({ text: "hi" }) satisfies ReplyPayload,
     );
@@ -666,7 +666,7 @@ describe("dispatchReplyFromConfig", () => {
       ChatType: "channel",
       SessionKey: "agent:main:slack:channel:C123",
     });
-    const cfg = {} as AurotroneConfig;
+    const cfg = {} as MaxConfig;
     const replyResolver = async (
       _ctx: MsgContext,
       opts?: GetReplyOptions,
@@ -1202,7 +1202,7 @@ describe("dispatchReplyFromConfig", () => {
         SessionKey: sessionKey,
         MessageSid: messageSid,
         To: "telegram:-1003774691295",
-        BodyForAgent: "@aurotrone recover",
+        BodyForAgent: "@max recover",
       });
 
     const firstTurn = dispatchTestReply(

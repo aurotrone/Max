@@ -8,7 +8,7 @@ read_when:
   - Debugging provider-specific card/block/component rendering regressions
 ---
 
-Message presentation is Aurotrone's shared contract for rich outbound chat UI. Agents, CLI commands, approval flows, and plugins describe the message once, and each channel plugin renders the best native shape it can.
+Message presentation is Max's shared contract for rich outbound chat UI. Agents, CLI commands, approval flows, and plugins describe the message once, and each channel plugin renders the best native shape it can.
 
 Do not add provider-native fields to the shared message tool by default. A native extension requires explicit maintainer approval, a channel-owned schema, documented cross-channel behavior, and capabilities that `presentation` cannot express. Discord `components` is the approved built-in exception for modal forms, media galleries, file blocks, sections with accessories, and styled containers.
 
@@ -18,7 +18,7 @@ Do not add provider-native fields to the shared message tool by default. A nativ
 import type {
   MessagePresentation,
   ReplyPayloadDelivery,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 ```
 
 ```ts
@@ -132,13 +132,13 @@ type ReplyPayloadDelivery = {
 | `command`     | Runs a native slash command through core's command path.                                                                                                                                                |
 | `callback`    | Carries opaque data through the channel's interaction path. Channels must not treat it as a slash command.                                                                                              |
 | `approval`    | Identifies a durable operator approval, its `exec` or `plugin` kind, and the decision. Channels resolve it through the approval service; they must not parse `/approve` text or infer kind from the ID. |
-| `question`    | One choice for a live Aurotrone question. Runtime-authored only; agents and plugins must not create question IDs. `intent: "custom-input"` switches to a free-text answer.                               |
+| `question`    | One choice for a live Max question. Runtime-authored only; agents and plugins must not create question IDs. `intent: "custom-input"` switches to a free-text answer.                               |
 | `url`         | Opens a normal link.                                                                                                                                                                                    |
-| `web-app`     | Opens a channel-native web app. Set `url`, or `widgetId` for an Aurotrone-hosted widget; at least one is required. With both, a channel can prefer the hosted widget.                                    |
+| `web-app`     | Opens a channel-native web app. Set `url`, or `widgetId` for an Max-hosted widget; at least one is required. With both, a channel can prefer the hosted widget.                                    |
 
 A tap sends a command or value as the tapper's own input. The `message` action therefore refuses a control whose text carries an `/exec` directive that sets `security=full` or `ask=off`. Directives that tighten exec settings still send.
 
-**Agent-owned callbacks.** When an agent or operator authors a callback through a `message` action, core marks the value. A plugin interactive handler registered for the namespace gets the tap first, without the mark. Otherwise the agent receives `callback_data: <value>`, without expiry. Channels decode it with `agentControlText(data)` from `aurotrone/plugin-sdk/interactive-runtime`, which returns `undefined` for other values. The mark uses 2 bytes of the channel's value limit. Official plugins on the 2026.11.12 stable line import the same helpers from the JavaScript-only `aurotrone/plugin-sdk/agent-control-runtime`, which stays available.
+**Agent-owned callbacks.** When an agent or operator authors a callback through a `message` action, core marks the value. A plugin interactive handler registered for the namespace gets the tap first, without the mark. Otherwise the agent receives `callback_data: <value>`, without expiry. Channels decode it with `agentControlText(data)` from `max/plugin-sdk/interactive-runtime`, which returns `undefined` for other values. The mark uses 2 bytes of the channel's value limit. Official plugins on the 2026.11.12 stable line import the same helpers from the JavaScript-only `max/plugin-sdk/agent-control-runtime`, which stays available.
 
 **Questions by channel.** Other question shapes show label text, and users can answer in plain text. Always state the free-text route in visible text.
 
@@ -258,12 +258,12 @@ Select menu, chart, and table blocks:
 CLI send, and a pinned send:
 
 ```bash
-aurotrone message send --channel slack \
+max message send --channel slack \
   --target channel:C123 \
   --message "Deploy approval" \
   --presentation '{"title":"Deploy approval","tone":"warning","blocks":[{"type":"text","text":"Canary is ready."},{"type":"buttons","buttons":[{"label":"Approve","action":{"type":"callback","value":"deploy:approve"},"style":"success"}]}]}'
 
-aurotrone message send --channel telegram \
+max message send --channel telegram \
   --target -1001234567890 \
   --message "Topic opened" \
   --pin
@@ -417,7 +417,7 @@ Adapters that add manual-command guidance must check the same blocks the fallbac
 | --------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Discord         | Components and component containers | Also accepts Discord-specific `components` for layouts `presentation` cannot express.                            |
 | Feishu          | Interactive cards                   | Disabled or unsupported buttons become label-only text; rejected URLs and callback values are omitted.           |
-| Matrix          | Text plus structured event field    | Every block renders as fallback text, carried in a `com.aurotrone.presentation` event field. No native widgets.   |
+| Matrix          | Text plus structured event field    | Every block renders as fallback text, carried in a `com.max.presentation` event field. No native widgets.   |
 | Mattermost      | Text plus interactive props         | Selects and dividers degrade to text.                                                                            |
 | Microsoft Teams | Adaptive Cards                      | Plain `message` text is included with the card. No selects, styles, or disabled state.                           |
 | Slack           | Block Kit                           | Charts render as `data_visualization` and tables as `data_table`. Legacy `channelData.slack.blocks` still works. |
@@ -428,7 +428,7 @@ Adapters that add manual-command guidance must check the same blocks the fallbac
 
 `InteractiveReply` is the older subset (text, buttons, selects) used by approval and interaction helpers. New code should accept or produce `MessagePresentation`. Existing `interactive` payloads are deprecated but still work.
 
-Current helpers from `aurotrone/plugin-sdk/interactive-runtime`:
+Current helpers from `max/plugin-sdk/interactive-runtime`:
 
 | Helper                                                                                                   | Use                                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |

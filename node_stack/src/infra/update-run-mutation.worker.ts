@@ -1,8 +1,8 @@
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
 import {
-  openExistingAurotroneStateWriter,
-  type ExistingAurotroneStateWriter,
-} from "../state/aurotrone-state-db-existing-write.js";
+  openExistingMaxStateWriter,
+  type ExistingMaxStateWriter,
+} from "../state/max-state-db-existing-write.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
 import { setSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { isSqliteLockError } from "./sqlite-error-diagnostics.js";
@@ -36,8 +36,8 @@ import {
   updateRunLedgerSchema,
 } from "./update-run-write.js";
 
-export function openUpdateRunWriter(options: UpdateRunLedgerOptions): ExistingAurotroneStateWriter {
-  return openExistingAurotroneStateWriter(options, {
+export function openUpdateRunWriter(options: UpdateRunLedgerOptions): ExistingMaxStateWriter {
+  return openExistingMaxStateWriter(options, {
     schemaSql: updateRunLedgerSchema,
     operationLabel: "update.run",
   });
@@ -59,7 +59,7 @@ export function recordUpdateRunMutationInWorker(
   command: UpdateRunWriteCommand,
   stateOptions: UpdateRunLedgerOptions,
   assertCurrent: (stage: "transaction" | "commit") => void,
-  writer: () => ExistingAurotroneStateWriter,
+  writer: () => ExistingMaxStateWriter,
 ): UpdateRunWriteOperations["updateRuns.recordStep"]["output"] {
   const { input } = command;
   const bookkeeping =
@@ -67,7 +67,7 @@ export function recordUpdateRunMutationInWorker(
     !input.requireNoRecovery &&
     !isRequiredUpdateRunStep(command.input.step);
   const busyTimeoutMs = Math.min(
-    input.busyTimeoutMs ?? AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+    input.busyTimeoutMs ?? MAX_SQLITE_BUSY_TIMEOUT_MS,
     bookkeeping ? UPDATE_RUN_BOOKKEEPING_TIMEOUT_MS : Infinity,
   );
   const options = {
@@ -90,8 +90,8 @@ export function recordUpdateRunMutationInWorker(
     assertCurrent("transaction");
     return writer().run(({ db }) => {
       entered = true;
-      if (!isPostgresSqlConnection(db) && busyTimeoutMs > AUROTRONE_SQLITE_BUSY_TIMEOUT_MS) {
-        setSqliteBusyTimeout(db, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
+      if (!isPostgresSqlConnection(db) && busyTimeoutMs > MAX_SQLITE_BUSY_TIMEOUT_MS) {
+        setSqliteBusyTimeout(db, MAX_SQLITE_BUSY_TIMEOUT_MS);
       }
       if (input.requireNoRecovery) {
         const binding = input.pluginCohort;
@@ -170,7 +170,7 @@ export function recordUpdateRunMutationInWorker(
       return { kind: "bookkeeping-skipped" };
     }
     throw new Error(
-      "Update history database is locked; required recovery evidence was not recorded. Wait for the writer to finish, then retry `aurotrone update`.",
+      "Update history database is locked; required recovery evidence was not recorded. Wait for the writer to finish, then retry `max update`.",
       { cause },
     );
   }

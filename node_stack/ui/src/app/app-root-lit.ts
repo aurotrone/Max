@@ -8,14 +8,14 @@ type RootElementAttributes = SolidJSX.HTMLAttributes<HTMLElement> & {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-tooltip-provider": RootElementAttributes;
-      "aurotrone-gateway-url-confirmation": RootElementAttributes;
-      "aurotrone-browser-document": RootElementAttributes;
-      "aurotrone-board-document": RootElementAttributes;
-      "aurotrone-login-gate": RootElementAttributes;
-      "aurotrone-approval-page": RootElementAttributes;
-      "aurotrone-question-page": RootElementAttributes;
-      "aurotrone-session-progress-hovercard-provider": RootElementAttributes;
+      "max-tooltip-provider": RootElementAttributes;
+      "max-gateway-url-confirmation": RootElementAttributes;
+      "max-browser-document": RootElementAttributes;
+      "max-board-document": RootElementAttributes;
+      "max-login-gate": RootElementAttributes;
+      "max-approval-page": RootElementAttributes;
+      "max-question-page": RootElementAttributes;
+      "max-session-progress-hovercard-provider": RootElementAttributes;
     }
   }
 }

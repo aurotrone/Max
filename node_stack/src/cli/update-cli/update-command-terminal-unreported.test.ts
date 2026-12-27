@@ -10,8 +10,8 @@ import {
   recordUpdateRunPhase,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { expectMessages, expectNoCalls } from "./update-boundary.test-support.js";
 import { reportUnreportedUpdateAdmissionOutcome } from "./update-command-admission-report.js";
 import { snapshotUpdateFixtureTree } from "./update-command-filesystem-snapshot.test-support.js";
@@ -49,7 +49,7 @@ import { resultFixture, stepFixture } from "./update-command-fixtures.test-suppo
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 function createRun(target?: Parameters<typeof createUpdateRun>[0]["target"]) {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("update-terminal-") };
+  const env = { MAX_STATE_DIR: dirs.make("update-terminal-") };
   const options = { env };
   const recorded = createUpdateRun({ trigger: "cli", target }, options);
   const run = { runId: recorded.runId, env };
@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -96,12 +96,12 @@ it.each([
   "does not borrow a nested Run for a detached $status refusal (captured before: $capturedBefore)",
   async ({ status, capturedBefore }) => {
     const { env, recorded, run } = createRun();
-    closeAurotroneStateDatabaseForTest();
-    const before = snapshotUpdateFixtureTree(env.AUROTRONE_STATE_DIR);
+    closeMaxStateDatabaseForTest();
+    const before = snapshotUpdateFixtureTree(env.MAX_STATE_DIR);
     const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
     const refusal = new UnreportedUpdateAdmissionOutcome(
       {
-        root: env.AUROTRONE_STATE_DIR,
+        root: env.MAX_STATE_DIR,
         ...(capturedBefore ? { before: { version: null } } : {}),
         installKind: "package",
         reason: "fixture-admission-refused",
@@ -136,7 +136,7 @@ it.each([
     }
     expect(result.runId).toBeUndefined();
     expect(result.before).toEqual(capturedBefore ? { version: null } : undefined);
-    expect(snapshotUpdateFixtureTree(env.AUROTRONE_STATE_DIR)).toEqual(before);
+    expect(snapshotUpdateFixtureTree(env.MAX_STATE_DIR)).toEqual(before);
     expect(getUpdateRun(run.runId, { env })).toEqual(recorded);
   },
 );
@@ -282,7 +282,7 @@ it.each(["lost-authority", "pending-publication", "completed-publication"] as co
     let { recorded } = fixture;
     if (condition === "pending-publication") {
       await fs.mkdir(
-        path.join(path.dirname(resolveAurotroneStateSqlitePath(env)), ".aurotrone-restore-fixture"),
+        path.join(path.dirname(resolveMaxStateSqlitePath(env)), ".max-restore-fixture"),
       );
     }
     const failure =

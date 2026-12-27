@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createApiKeyCredential as apiKey,
@@ -40,7 +40,7 @@ async function resolveAuth(
   return resolveApiKeyForProviderCore({ provider: "openai", store, ...request });
 }
 
-function resolver(mode?: "api_key" | "oauth" | "token", cfg: AurotroneConfig = {}, complete = true) {
+function resolver(mode?: "api_key" | "oauth" | "token", cfg: MaxConfig = {}, complete = true) {
   mockRouteResolverFactory(routeResolverFactory(dualRoutes));
   return createModelAuthAvailabilityResolver({
     cfg,
@@ -64,7 +64,7 @@ it.each([
   });
   expect([
     auth.evaluateModelAuth("openai", { modelId: "gpt-5.4" }).availability,
-    auth.evaluateRuntimeModelAuth("openai", { ...modelRef, runtimeId: "aurotrone" }).availability,
+    auth.evaluateRuntimeModelAuth("openai", { ...modelRef, runtimeId: "max" }).availability,
   ]).not.toContain(true);
 });
 

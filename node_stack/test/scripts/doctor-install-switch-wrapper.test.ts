@@ -11,15 +11,15 @@ const run = (script: string, args: string[]) =>
   spawnSync(process.execPath, [script, ...args], { encoding: "utf8", env: { ...process.env } });
 const runExecStartAssertion = (args: string[]) => run(EXEC_START_ASSERTION_PATH, args);
 function makeUnit(command: string) {
-  const root = tempDirs.make("aurotrone-doctor-exec-start-");
-  const unitPath = path.join(root, "aurotrone-gateway.service");
+  const root = tempDirs.make("max-doctor-exec-start-");
+  const unitPath = path.join(root, "max-gateway.service");
   const entrypoint = path.join(root, "index with spaces.js");
   writeFileSync(unitPath, `[Service]\nExecStart=${command.replace("ENTRY", entrypoint)}\n`);
   return { unitPath, entrypoint };
 }
 
 it("writes an executable wrapper that preserves quoted paths and arguments", () => {
-  const root = tempDirs.make("aurotrone-doctor-wrapper-");
+  const root = tempDirs.make("max-doctor-wrapper-");
   const npmDir = path.join(root, "bin with ' quote");
   mkdirSync(npmDir);
 
@@ -35,7 +35,7 @@ fs.writeFileSync(${JSON.stringify(forwardedArgsPath)}, JSON.stringify(process.ar
   );
   chmodSync(fakeNpm, 0o755);
 
-  const wrapperPath = path.join(root, "aurotrone wrapper");
+  const wrapperPath = path.join(root, "max wrapper");
   const wrapperLogPath = path.join(root, "wrapper log with ' quote.txt");
   const writeResult = run(SCRIPT_PATH, [wrapperPath, fakeNpm, wrapperLogPath]);
 

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ChannelMessageActionName } from "../../channels/plugins/types.public.js";
 import { sha256Base64UrlPrefix } from "../../infra/crypto-digest.js";
 

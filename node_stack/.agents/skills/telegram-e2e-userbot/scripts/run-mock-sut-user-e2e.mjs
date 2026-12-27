@@ -35,7 +35,7 @@ const CHILD_ENV_DENIED_PREFIXES = [
   "CRABFLEET_",
   "GH_",
   "GITHUB_",
-  "AUROTRONE_QA_CONVEX_",
+  "MAX_QA_CONVEX_",
 ];
 const CHILD_ENV_DENIED_KEYS = new Set(["TELEGRAM_E2E_STATE_DIR", "TELEGRAM_USER_DRIVER_STATE_DIR"]);
 const CHILD_ENV_SECRET_KEY =
@@ -56,8 +56,8 @@ export function sanitizeChildEnvironment(env = process.env) {
 function createControlEnvironment({ baseEnv = process.env, configPath, stateDir }) {
   return {
     ...sanitizeChildEnvironment(baseEnv),
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
   };
 }
 
@@ -84,9 +84,9 @@ export function summarizeScenarioCommand({ action, result, elapsedMs, durationMs
 export function createGatewayEnvironment({ baseEnv = process.env, configPath, stateDir }) {
   return {
     ...sanitizeChildEnvironment(baseEnv),
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
-    OPENAI_API_KEY: "aurotrone-e2e-mock-key",
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
+    OPENAI_API_KEY: "max-e2e-mock-key",
   };
 }
 
@@ -104,7 +104,7 @@ function removeRunnerScratch(root) {
 
 function parseArgs(argv) {
   const args = {
-    text: "@{sut} Please answer with AUROTRONE_E2E_OK only.",
+    text: "@{sut} Please answer with MAX_E2E_OK only.",
     textProvided: false,
     photos: [],
     caption: "",
@@ -242,15 +242,15 @@ function parseArgs(argv) {
       throw new Error("--create-dm-topic sends every scenario message to its created topic.");
     }
   }
-  if (!args.expectPassed) args.expect.push("AUROTRONE_E2E_OK");
+  if (!args.expectPassed) args.expect.push("MAX_E2E_OK");
   return args;
 }
 
 function printHelp() {
   console.log(`Usage:
   node .agents/skills/telegram-e2e-userbot/scripts/run-mock-sut-user-e2e.mjs \\
-    --text '@{sut} Please answer with AUROTRONE_E2E_OK only.' \\
-    --expect AUROTRONE_E2E_OK
+    --text '@{sut} Please answer with MAX_E2E_OK only.' \\
+    --expect MAX_E2E_OK
 
   node .agents/skills/telegram-e2e-userbot/scripts/run-mock-sut-user-e2e.mjs \\
     --text '@{sut} <prompt>' --record /tmp/events.ndjson \\
@@ -291,14 +291,14 @@ Chat selection:
 
 Backends:
   --backend mock          (default) basic deterministic mock-openai
-  --backend qa-mock       Aurotrone QA mock with tool and delayed-response fixtures
+  --backend qa-mock       Max QA mock with tool and delayed-response fixtures
   --backend claude-cli    real Claude CLI backend; no mock provider, uses your Claude
                         CLI credentials. Model via E2E_TELEGRAM_CLI_MODEL
                         (default claude-haiku-4-5).
 
 Credentials are acquired and released through the shared Convex pool.
 
-Run from the Aurotrone repo under test. The runner restores one bot and
+Run from the Max repo under test. The runner restores one bot and
 independent TDLib session. It starts mock-openai and a temporary SUT
 gateway, drives the bot as the real QA user, then removes credential state.
 Recording captures evidence without applying probe expectations.`);
@@ -425,7 +425,7 @@ const PROVIDER_API = process.env.E2E_TELEGRAM_PROVIDER_API || "openai-responses"
 
 export function writeConfig(params) {
   const root = fs.mkdtempSync(
-    path.join(params.driverEnv?.TMPDIR || os.tmpdir(), "aurotrone-tg-user-mock-sut-"),
+    path.join(params.driverEnv?.TMPDIR || os.tmpdir(), "max-tg-user-mock-sut-"),
   );
   currentTelegramRun().ownScratch(root, removeRunnerScratch);
   const stateDir = path.join(root, "state");
@@ -434,7 +434,7 @@ export function writeConfig(params) {
   fs.mkdirSync(workspace, { recursive: true, mode: 0o700 });
   const tokenFile = path.join(root, "telegram-bot-token");
   fs.writeFileSync(tokenFile, params.sutToken, { mode: 0o600 });
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   // The Claude CLI backend authenticates through the operator's own Claude CLI
   // credentials and needs no model provider entry; it also must not point at
   // mock-openai, or the CLI would talk to the mock instead of Anthropic.
@@ -474,7 +474,7 @@ export function writeConfig(params) {
       auth: { mode: "none" },
       controlUi: { enabled: false },
     },
-    // Scope logs to this run. The default /tmp/aurotrone/<date>.log is shared by
+    // Scope logs to this run. The default /tmp/max/<date>.log is shared by
     // every gateway on the box, so it is useless as evidence. Only the config
     // option works: the gateway reads no log-dir environment variable.
     logging: { file: params.gatewayLog || path.join(root, "gateway.log") },
@@ -706,7 +706,7 @@ async function runCronScenarioAction({
     const added = await runCommand(
       "pnpm",
       [
-        "aurotrone",
+        "max",
         "cron",
         "add",
         "--name",
@@ -737,7 +737,7 @@ async function runCronScenarioAction({
     assertActionsActive();
     const run = await runCommand(
       "pnpm",
-      ["aurotrone", "cron", "run", jobId, "--wait", "--wait-timeout", "1m", "--json"],
+      ["max", "cron", "run", jobId, "--wait", "--wait-timeout", "1m", "--json"],
       { cwd: repoRoot, env: gatewayEnv },
     );
     if (run.status !== 0) {
@@ -748,7 +748,7 @@ async function runCronScenarioAction({
     cronError = error;
   } finally {
     if (jobId && !isStopped()) {
-      const removed = await runCommand("pnpm", ["aurotrone", "cron", "rm", jobId, "--json"], {
+      const removed = await runCommand("pnpm", ["max", "cron", "rm", jobId, "--json"], {
         cwd: repoRoot,
         env: gatewayEnv,
       });
@@ -1009,7 +1009,7 @@ async function main(signal) {
     args.backend === "mock" &&
     !fs.existsSync(path.join(repoRoot, "scripts/e2e/mock-openai-server.mjs"))
   ) {
-    throw new Error("Run from the Aurotrone repo root; missing scripts/e2e/mock-openai-server.mjs.");
+    throw new Error("Run from the Max repo root; missing scripts/e2e/mock-openai-server.mjs.");
   }
 
   const result = await runTelegramTestScenario({ args, repoRoot, signal });
@@ -1184,7 +1184,7 @@ async function driveWithTelegramProxy(args, repoRoot, creds, leaseHealth) {
             ...sanitizeChildEnvironment(driverEnv),
             MOCK_PORT: String(args.mockPort),
             MOCK_REQUEST_LOG: requestLog,
-            SUCCESS_MARKER: process.env.E2E_TELEGRAM_MOCK_RESPONSE ?? "AUROTRONE_E2E_OK",
+            SUCCESS_MARKER: process.env.E2E_TELEGRAM_MOCK_RESPONSE ?? "MAX_E2E_OK",
           },
         },
       );
@@ -1193,7 +1193,7 @@ async function driveWithTelegramProxy(args, repoRoot, creds, leaseHealth) {
       mock = spawnProcess(
         args.sourceGateway ? "pnpm" : process.execPath,
         [
-          args.sourceGateway ? "aurotrone" : "dist/entry.js",
+          args.sourceGateway ? "max" : "dist/entry.js",
           "qa",
           "mock-openai",
           "--host",
@@ -1205,8 +1205,8 @@ async function driveWithTelegramProxy(args, repoRoot, creds, leaseHealth) {
           cwd: repoRoot,
           env: {
             ...sanitizeChildEnvironment(driverEnv),
-            AUROTRONE_BUILD_PRIVATE_QA: "1",
-            AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
+            MAX_BUILD_PRIVATE_QA: "1",
+            MAX_ENABLE_PRIVATE_QA_CLI: "1",
           },
         },
       );
@@ -1254,7 +1254,7 @@ async function driveWithTelegramProxy(args, repoRoot, creds, leaseHealth) {
     if (args.sourceGateway) {
       // Built plugins still load dist core modules; pin their bundled root to the
       // same source tree so the configured Telegram alias merges everywhere.
-      gatewayEnv.AUROTRONE_BUNDLED_PLUGINS_DIR = path.join(repoRoot, "extensions");
+      gatewayEnv.MAX_BUNDLED_PLUGINS_DIR = path.join(repoRoot, "extensions");
     }
     const controlEnv = createControlEnvironment({
       baseEnv: runtimeEnv,
@@ -1533,7 +1533,7 @@ async function driveWithTelegramProxy(args, repoRoot, creds, leaseHealth) {
             } else if (action.type === "systemEvent") {
               const result = await runCommand(
                 "pnpm",
-                ["aurotrone", "system", "event", "--text", action.text, "--mode", "now", "--json"],
+                ["max", "system", "event", "--text", action.text, "--mode", "now", "--json"],
                 { cwd: repoRoot, env: controlEnv, timeoutMs: action.timeoutMs ?? 60_000 },
               );
               if (result.status !== 0 || result.timedOut) {

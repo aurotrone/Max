@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   protectCodexAppServerLiveThread,
@@ -241,8 +241,8 @@ describe("Codex warm subscription cleanup", () => {
       }
       throw new Error(`unexpected method: ${method}`);
     };
-    const firstSkills = "## Aurotrone Skills\n\nweather";
-    const secondSkills = "## Aurotrone Skills\n\nweather\ncalendar";
+    const firstSkills = "## Max Skills\n\nweather";
+    const secondSkills = "## Max Skills\n\nweather\ncalendar";
     const warm = await createFixture(respond);
     const common = {
       client: warm.client,
@@ -307,7 +307,7 @@ describe("Codex warm subscription cleanup", () => {
       ([method]) => method === "thread/inject_items",
     )?.[1];
     for (const text of [
-      "The following thread_policy block replaces earlier Aurotrone",
+      "The following thread_policy block replaces earlier Max",
       firstSkills,
     ]) {
       expect(handoff).toMatchObject({
@@ -365,7 +365,7 @@ describe("Codex warm subscription cleanup", () => {
         }),
       ).resolves.toMatchObject({ threadId, lifecycle: { action: "resumed" } });
       expect(restored.injectedTexts()).toEqual([
-        expect.stringContaining("The following thread_policy block replaces earlier Aurotrone"),
+        expect.stringContaining("The following thread_policy block replaces earlier Max"),
       ]);
       expect(restored.injectedTexts()[0]).toContain("policy A");
       expect(restored.injectedTexts()[0]).not.toContain("policy B");
@@ -382,8 +382,8 @@ describe("Codex warm subscription cleanup", () => {
       const sessionFile = path.join(tempDir, name);
       const params = fixtureParams(name);
       const threadId = `interrupted-warm-refresh-${scenario}`;
-      const firstSkills = "## Aurotrone Skills\n\nweather";
-      const secondSkills = "## Aurotrone Skills\n\nweather\ncalendar";
+      const firstSkills = "## Max Skills\n\nweather";
+      const secondSkills = "## Max Skills\n\nweather\ncalendar";
       const common = { params, userMcpServersEnabled: false, developerInstructions: "policy A" };
       const warm = await createInterruptibleFixture(threadId);
       const started = await startOrResumeThread({
@@ -435,7 +435,7 @@ describe("Codex warm subscription cleanup", () => {
       ).resolves.toMatchObject({ threadId, lifecycle: { action: "resumed" } });
       expect(cold.request.mock.calls.map(([method]) => method)).toContain("thread/resume");
       expect(cold.injectedTexts()).toEqual([
-        expect.stringContaining("The following thread_policy block replaces earlier Aurotrone"),
+        expect.stringContaining("The following thread_policy block replaces earlier Max"),
       ]);
       expect(cold.injectedTexts()[0]).toContain("weather");
       expect(cold.injectedTexts()[0]).not.toContain("calendar");
@@ -487,7 +487,7 @@ describe("Codex warm subscription cleanup", () => {
       const started = await startOrResumeThread({
         ...common,
         client: warm.client,
-        refreshableInstructions: "## Aurotrone Skills\n\nweather",
+        refreshableInstructions: "## Max Skills\n\nweather",
       });
       const held = await readCodexAppServerBinding(sessionFile);
       expect(held?.threadPolicyFingerprint).toMatch(/^sha256:/);
@@ -516,7 +516,7 @@ describe("Codex warm subscription cleanup", () => {
         const refresh = startOrResumeThread({
           ...common,
           client: warm.client,
-          refreshableInstructions: "## Aurotrone Skills\n\nweather\ncalendar",
+          refreshableInstructions: "## Max Skills\n\nweather\ncalendar",
         });
         if (scenario === "conflict") {
           await expect(refresh).rejects.toMatchObject({ name: "CodexThreadBindingConflictError" });
@@ -529,7 +529,7 @@ describe("Codex warm subscription cleanup", () => {
           const retry = await startOrResumeThread({
             ...common,
             client: warm.client,
-            refreshableInstructions: "## Aurotrone Skills\n\nweather",
+            refreshableInstructions: "## Max Skills\n\nweather",
           });
           expect(retry.threadId).toBe(threadId);
           expect(retry.liveThreadOwnership).toBeDefined();

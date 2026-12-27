@@ -2,7 +2,7 @@ import type {
   ControlUiHost,
   ControlUiPage,
   ControlUiViewContext,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import type { AuroRouterPoolResult } from "../pool.ts";

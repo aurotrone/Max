@@ -7,13 +7,13 @@ import type { LoggerProvider } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
-import { asFiniteNumberInRange } from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotronePluginService, PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerUnhandledRejectionHandler } from "aurotrone/plugin-sdk/runtime-env";
+import { asFiniteNumberInRange } from "max/plugin-sdk/number-runtime";
+import type { MaxPluginService, PluginLogger } from "max/plugin-sdk/plugin-entry";
+import { registerUnhandledRejectionHandler } from "max/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { hasPreloadedOtelSdk } from "./service-content-normalization.js";
 import type { ControlUiTelemetryRelay } from "./service-control-ui-relay.js";
 import { createDiagnosticsEventHandler, type DiagnosticHandlers } from "./service-events.js";
@@ -46,7 +46,7 @@ import { createDiagnosticsTraceRuntime } from "./service-traces.js";
 import type { OtelLogsExporter, TelemetryExporterDiagnosticEvent } from "./service-types.js";
 
 const OTLP_HTTP_PROTOBUF_PROTOCOL = "http/protobuf";
-const DEFAULT_SERVICE_NAME = "aurotrone";
+const DEFAULT_SERVICE_NAME = "max";
 const PROVIDER_SHUTDOWN_TIMEOUT_MS = 3_000;
 const OTEL_EXPORTER_OTLP_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT";
 const OTEL_EXPORTER_OTLP_PROTOCOL_ENV = "OTEL_EXPORTER_OTLP_PROTOCOL";
@@ -150,7 +150,7 @@ type DiagnosticsOtelState = {
 
 export function createDiagnosticsOtelService(
   controlUiRelay?: ControlUiTelemetryRelay,
-): AurotronePluginService {
+): MaxPluginService {
   let state: DiagnosticsOtelState = {};
   let preserveExporterRoutesOnNextStop = false;
 
@@ -505,11 +505,11 @@ export function createDiagnosticsOtelService(
       const meter = !metricsActive
         ? createNoopMeter()
         : active.meterProvider
-          ? active.meterProvider.getMeter("aurotrone")
-          : metrics.getMeter("aurotrone");
+          ? active.meterProvider.getMeter("max")
+          : metrics.getMeter("max");
       const tracer = active.traceProvider
-        ? active.traceProvider.getTracer("aurotrone")
-        : trace.getTracer("aurotrone");
+        ? active.traceProvider.getTracer("max")
+        : trace.getTracer("max");
       const diagnosticsTrace = createDiagnosticsTraceRuntime(tracer, { captureContent });
       const diagnosticMetrics = createDiagnosticsMetrics(meter, otel.metricNamePrefix);
 
@@ -531,7 +531,7 @@ export function createDiagnosticsOtelService(
         // Browser spans reuse this exporter pipeline; an external preloaded SDK owns no processor here.
         // A sampler that starts no traces leaves the relay off, so browsers stop tracing too.
         const processor = spanProcessor;
-        const controlUiLogger = diagnosticsLogs.logProvider?.getLogger("aurotrone-control-ui");
+        const controlUiLogger = diagnosticsLogs.logProvider?.getLogger("max-control-ui");
         controlUiRelay?.bind({
           resource: resources.resourceFromAttributes({
             [ATTR_SERVICE_NAME]: `${serviceName}-control-ui`,
@@ -681,5 +681,5 @@ export function createDiagnosticsOtelService(
         preserveExporterRoutes ? { preserveExporterRoutes: true } : undefined,
       );
     },
-  } satisfies AurotronePluginService;
+  } satisfies MaxPluginService;
 }

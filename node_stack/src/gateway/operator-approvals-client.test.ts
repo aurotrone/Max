@@ -155,7 +155,7 @@ describe("withOperatorApprovalsGatewayClient", () => {
 
   it("keeps device identity for env loopback approval clients without runtime authority", async () => {
     bootstrapState.url = "ws://127.0.0.1:18789";
-    bootstrapState.urlSource = "env AUROTRONE_GATEWAY_URL";
+    bootstrapState.urlSource = "env MAX_GATEWAY_URL";
 
     await runOperatorApprovalsGatewayClient();
 

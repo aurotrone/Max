@@ -2,14 +2,14 @@
 summary: "Chrome extension: securely automate signed-in tabs with automatic local pairing"
 read_when:
   - You want an agent to drive your signed-in Chrome without remote-debugging prompts
-  - You are installing, pairing, disabling, or troubleshooting the Aurotrone Chrome extension
+  - You are installing, pairing, disabling, or troubleshooting the Max Chrome extension
   - You need the Chrome native bootstrap security and platform support model
 title: "Chrome Extension"
 ---
 
 # Chrome extension
 
-The Aurotrone Chrome extension lets the browser tool automate eligible tabs in your
+The Max Chrome extension lets the browser tool automate eligible tabs in your
 signed-in Chrome profile, without Chrome's blocking remote-debugging prompt. It has no
 chat. Its popup shows connection state, the access mode, a Pause/Allow action for the
 current tab, and a Settings link.
@@ -17,9 +17,9 @@ current tab, and a Settings link.
 ## Requirements
 
 - Google Chrome, Chrome for Testing, or Chromium
-- Aurotrone, or an Aurotrone browser node, on the same machine as Chrome
+- Max, or an Max browser node, on the same machine as Chrome
 - For browsers other than Google Chrome on macOS, launch the browser at least once first
-- On Windows, the native bootstrap executable `Aurotrone.BrowserBootstrap.exe`. Setup finds
+- On Windows, the native bootstrap executable `Max.BrowserBootstrap.exe`. Setup finds
   the packaged helper or the Windows companion installation; for a portable installation,
   pass its absolute path with `--native-host-executable`
 
@@ -31,19 +31,19 @@ separate setup modes.
 ## Install
 
 Run this on the machine that hosts Chrome, and keep it running while you finish in Chrome.
-See [`aurotrone browser`](/cli/browser) for the full reference.
+See [`max browser`](/cli/browser) for the full reference.
 
 ```bash
-aurotrone browser extension install
+max browser extension install
 ```
 
 - **Google Chrome on macOS:** the command asks Chrome to install the Store extension. Fully
-  quit and reopen Chrome, then approve or enable **Aurotrone** in each profile.
+  quit and reopen Chrome, then approve or enable **Max** in each profile.
 - **Linux, Windows, and other Chromium browsers:** after the command reports success, add
-  [Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig).
+  [Max from the Chrome Web Store](https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig).
 
 Use the Store link too if Chrome does not offer the install or you removed the extension
-before. Aurotrone never restarts Chrome or approves its permission prompt. Once enabled, the
+before. Max never restarts Chrome or approves its permission prompt. Once enabled, the
 extension pairs on its own, with no key to copy.
 
 | Flag         | Effect                                                                                          |
@@ -59,7 +59,7 @@ command.
 Check the connection against the intended Gateway or browser node:
 
 ```bash
-aurotrone browser --browser-profile chrome tabs
+max browser --browser-profile chrome tabs
 ```
 
 ### Desktop apps
@@ -78,9 +78,9 @@ Remote-only desktop connections still need a browser node on the Chrome host.
 ## Shared setup controller
 
 ```bash
-aurotrone browser extension setup --action inspect --json
-aurotrone browser extension setup --action install --json
-aurotrone browser extension setup --action verify --browser-profile chrome --json
+max browser extension setup --action inspect --json
+max browser extension setup --action install --json
+max browser extension setup --action verify --browser-profile chrome --json
 ```
 
 | Action    | Effect                                                                              |
@@ -94,9 +94,9 @@ Setup acts on the machine where the command runs. A TUI over SSH sets up the SSH
 Setup keeps the registered browser profile, state directory, and config file. To change the
 profile, use `setup --action install --browser-profile <name>`. Explicit `inspect` and
 `verify` must match the registered profile. If setup stops because the config differs, rerun
-it with the matching `AUROTRONE_STATE_DIR` and `AUROTRONE_CONFIG_PATH`. On Windows, repair a
+it with the matching `MAX_STATE_DIR` and `MAX_CONFIG_PATH`. On Windows, repair a
 removed or changed registration explicitly, for example
-`aurotrone browser extension setup --action install --browser-profile work`.
+`max browser extension setup --action install --browser-profile work`.
 
 The JSON result contains `action`, a `target` with `kind: "local-host"`, `phase`, `reason`,
 `installation`, `connection`, and `nextAction`. Pending or blocked results exit 0; command
@@ -108,7 +108,7 @@ are eligible tabs.
 Select the built-in `chrome` profile, or make it the default:
 
 ```bash
-aurotrone config set browser.defaultProfile chrome
+max config set browser.defaultProfile chrome
 ```
 
 ```json5
@@ -121,7 +121,7 @@ aurotrone config set browser.defaultProfile chrome
 }
 ```
 
-Keep `aurotrone gateway run` or the managed Gateway service running. The extension connects
+Keep `max gateway run` or the managed Gateway service running. The extension connects
 through the local Gateway's `/browser/extension` route, or to the relay on a browser node.
 
 ### Standalone direct-loopback relay
@@ -152,10 +152,10 @@ Change the mode in the extension's Settings page. Fresh automatic pairings use
 
 - **All tabs** exposes every eligible tab in that Chrome profile. Use **Pause on this tab** and
   **Allow on this tab** in the popup. Pauses end when you restart Chrome.
-- **Selected tabs** exposes only tabs in the **Aurotrone** tab group. Move a tab into the group
+- **Selected tabs** exposes only tabs in the **Max** tab group. Move a tab into the group
   to grant access, or out to revoke it.
 
-Agent-created tabs stay in the Aurotrone group in either mode.
+Agent-created tabs stay in the Max group in either mode.
 
 Not available: incognito tabs, internal pages such as `chrome://` and `chrome-extension://`,
 existing blank tabs, and other tabs without a usable URL. `file://` access also needs Chrome's
@@ -173,33 +173,33 @@ Settings shows relay status and the **Use automatic local setup** switch.
 | ------------------------------------------ | -------------------------------------------------------------------------------- |
 | Switch off                                 | Keeps a valid pairing; stops new automatic setup and relay wake-up.              |
 | **Disconnect and disable automatic setup** | Revokes the pairing, detaches debugger sessions, and saves the opt-out.          |
-| **Use local Aurotrone**                     | Clears the opt-out and retries. Saving a manual pairing also clears the opt-out. |
+| **Use local Max**                     | Clears the opt-out and retries. Saving a manual pairing also clears the opt-out. |
 
 ### Upgrades from the retired tab copilot
 
 If Settings says automation is paused to protect a pre-upgrade copilot session, confirm old
 runs are finished. Click **Disconnect and disable automatic setup**, then **Use local
-Aurotrone**. Until then, the extension blocks all connections and setup.
+Max**. Until then, the extension blocks all connections and setup.
 
 ## Status and removal
 
 ```bash
-aurotrone browser extension status
-aurotrone browser extension status --json
+max browser extension status
+max browser extension status --json
 ```
 
 | JSON field             | Values                                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `storeInstallRequests` | `requested` (verified Aurotrone request), `missing`, `foreign` (unrecognized), `invalid` (cannot be read or validated) |
+| `storeInstallRequests` | `requested` (verified Max request), `missing`, `foreign` (unrecognized), `invalid` (cannot be read or validated) |
 | `storeDiscovered`      | `enabled` and `awaitingApproval`, reported separately                                                                 |
 
 These values, and an `owned` native-host registration, do not prove a working connection. If an
-upgrade removed the registered files, rerun `aurotrone browser extension install`.
+upgrade removed the registered files, rerun `max browser extension install`.
 
 Managed deployments can check registrations without reading Chrome profiles:
 
 ```bash
-aurotrone browser extension repair --dry-run --json
+max browser extension repair --dry-run --json
 ```
 
 Keep every package release listed in `retainedNativeHostPaths`. If `retentionSafe` is `false`,
@@ -207,18 +207,18 @@ leave releases in place and report the warning. To move only the registrations o
 package, run this from the replacement installation:
 
 ```bash
-aurotrone browser extension repair --from /path/to/old/package/dist/extensions/browser/native-host-entry.js --json
+max browser extension repair --from /path/to/old/package/dist/extensions/browser/native-host-entry.js --json
 ```
 
 A failed repair leaves the prior registration usable.
 
 | Command                                      | Removes                                                                                                                            |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone browser extension uninstall-store` | macOS only: Aurotrone's Chrome Store request. Chrome may remove the extension on next start. Native registration and dev copy stay. |
-| `aurotrone browser extension uninstall-host`  | Aurotrone-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
+| `max browser extension uninstall-store` | macOS only: Max's Chrome Store request. Chrome may remove the extension on next start. Native registration and dev copy stay. |
+| `max browser extension uninstall-host`  | Max-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
 | `extension uninstall-host --remove-store`    | Windows: owned Store requests, then owned native registration.                                                                     |
 
-Remove the extension itself in `chrome://extensions`. `aurotrone browser extension path` prints
+Remove the extension itself in `chrome://extensions`. `max browser extension path` prints
 the installed or bundled extension directory.
 
 ## Advanced manual pairing
@@ -227,7 +227,7 @@ Use manual pairing for recovery or unsupported setups. Generate a pairing string
 in **Settings → Advanced manual pairing**:
 
 ```bash
-aurotrone browser extension pair
+max browser extension pair
 ```
 
 <Warning>
@@ -236,13 +236,13 @@ Treat the pairing string as a password. Do not log it.
 
 Without options, the string targets the host-local `/extension` relay, which must be running or
 [startable by the extension](#standalone-direct-loopback-relay).
-`aurotrone browser extension pair --local-gateway --json` returns the local Gateway route instead,
+`max browser extension pair --local-gateway --json` returns the local Gateway route instead,
 for desktop helpers. It needs a local Gateway config and cannot be combined with `--gateway-url`.
 
-For a laptop with Chrome but no Aurotrone or browser node, pair directly to a remote Gateway:
+For a laptop with Chrome but no Max or browser node, pair directly to a remote Gateway:
 
 ```bash
-aurotrone browser extension pair \
+max browser extension pair \
   --gateway-url wss://gateway.example.com
 ```
 
@@ -252,12 +252,12 @@ WebSocket path without a path-rewriting proxy prefix.
 ## External CDP clients
 
 The relay supports Browser Relay Authentication v2 clients such as mcporter. They share the same
-tabs as Aurotrone, so navigation by one client can invalidate another client's refs. Print the
+tabs as Max, so navigation by one client can invalidate another client's refs. Print the
 endpoint metadata, without secrets:
 
 ```bash
-aurotrone browser extension cdp
-aurotrone browser extension cdp --json
+max browser extension cdp
+max browser extension cdp --json
 ```
 
 `cdp --legacy-bearer` prints the legacy credential for clients that cannot use v2. It works only
@@ -271,7 +271,7 @@ while `browser.extensionRelay.allowLegacyAuth=true`.
   replayed. If a detach error keeps a tab from reattaching, restore Chrome access, then retry or
   **Disconnect**.
 
-Keep both the extension and Aurotrone current. Replacing the relay key disconnects its clients:
+Keep both the extension and Max current. Replacing the relay key disconnects its clients:
 re-pair the extension and reconnect them. For a suspected compromise, follow
 [Operator incident response](/gateway/security/operator-incident-response).
 
@@ -287,13 +287,13 @@ It does not request `activeTab`, `contextMenus`, `scripting`, or `sidePanel`.
 
 ## Native bootstrap security
 
-The native host is `ai.aurotrone.browser_bootstrap`. It answers one request, then exits.
+The native host is `ai.max.browser_bootstrap`. It answers one request, then exits.
 
 - It accepts two requests: `{v:1, op:"bootstrap", nonce}` and
   `{v:1, op:"ensure_relay", nonce, relayPort}`, up to 4 KiB each. A request cannot supply a host,
   executable path, or credential.
 - It checks the caller against the installed manifest, which allows the official Store extension
-  and approved Aurotrone-owned development paths.
+  and approved Max-owned development paths.
 - Pairing keys never appear in launcher arguments, manifests, status JSON, or diagnostics. The
   per-host key is never sent during v2 authentication, which uses connection-bound HMAC proofs.
 - On POSIX, the launcher and manifest directory has mode `0700`, and manifests and the key file
@@ -306,9 +306,9 @@ unpacked build gets the same identity and native-host access.
 ## Troubleshooting
 
 ```bash
-aurotrone browser extension status --json
-aurotrone browser doctor --browser-profile chrome
-aurotrone doctor
+max browser extension status --json
+max browser doctor --browser-profile chrome
+max doctor
 ```
 
 - **No native host was pre-registered:** fix the path, ownership, or permission issue reported
@@ -319,8 +319,8 @@ aurotrone doctor
   install flow.
 - **Extension version mismatch:** reload the unpacked extension from `chrome://extensions` and
   rerun browser doctor. Fully restart Chrome if the versions still differ.
-- **Waiting for local Aurotrone:** run `extension status`, then install or repair the native host.
-- **Automatic setup disabled:** enable it in Settings or click **Use local Aurotrone**.
+- **Waiting for local Max:** run `extension status`, then install or repair the native host.
+- **Automatic setup disabled:** enable it in Settings or click **Use local Max**.
 - **Manual setup required:** use [manual pairing](#advanced-manual-pairing). This is expected for
   direct remote Gateway setups. On Windows, first check the native executable and the local CLI.
 - **Relay unavailable:** for `/browser/extension` pairings, confirm the Gateway is running. For

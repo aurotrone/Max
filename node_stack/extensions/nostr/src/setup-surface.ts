@@ -1,9 +1,9 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
 import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input";
-import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/secret-input";
+import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "max/plugin-sdk/setup";
 import {
   createSetupTranslator,
   createTopLevelChannelDmPolicy,
@@ -14,7 +14,7 @@ import {
   parseSetupEntriesWithParser,
   patchTopLevelChannelConfigSection,
   setSetupChannelEnabled,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { getNostrConfig } from "./accounts.js";
 import { DEFAULT_RELAYS } from "./default-relays.js";
 import { normalizePubkey } from "./nostr-key-utils.js";

@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import type { QaGatewayChild } from "../../gateway-child.js";
 
 export async function readLiveQaChannelAccounts(

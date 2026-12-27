@@ -1,5 +1,5 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export type UpdateTimeoutHandoff = {
   completionOwner: "parent";

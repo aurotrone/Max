@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/openai-provider",
+  "name": "@max/openai-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone OpenAI provider plugins",
+  "description": "Max OpenAI provider plugins",
   "type": "module",
   "bundleDependencies": [
     "@shinyoshiaki/binary-data"
@@ -16,9 +16,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],

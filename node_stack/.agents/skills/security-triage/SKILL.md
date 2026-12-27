@@ -1,11 +1,11 @@
 ---
 name: security-triage
-description: "Triage Aurotrone security advisories, drafts, and GHSA reports with shipped-tag and trust-model proof."
+description: "Triage Max security advisories, drafts, and GHSA reports with shipped-tag and trust-model proof."
 ---
 
 # Security Triage
 
-Use when reviewing Aurotrone security advisories, drafts, or GHSA reports.
+Use when reviewing Max security advisories, drafts, or GHSA reports.
 
 Goal: high-confidence maintainers' triage without over-closing real issues or shipping unnecessary regressions.
 
@@ -25,11 +25,11 @@ Do not close only because `main` is fixed. If latest shipped tag or npm release 
 Before answering:
 
 1. Read `SECURITY.md`.
-2. Read the GHSA body with `gh api /repos/aurotrone/aurotrone/security-advisories/<GHSA>`.
+2. Read the GHSA body with `gh api /repos/max/Max/security-advisories/<GHSA>`.
 3. Inspect the exact implicated code paths.
 4. Verify shipped state:
    - `git tag --sort=-creatordate | head`
-   - `npm view aurotrone version --userconfig "$(mktemp)"`
+   - `npm view max version --userconfig "$(mktemp)"`
    - `git tag --contains <fix-commit>`
    - if needed: `git show <tag>:path/to/file`
 5. Search for canonical overlap:
@@ -128,14 +128,14 @@ Tell the user that the clipboard now contains the proposed response for that adv
 ## Useful Commands
 
 ```bash
-gh api /repos/aurotrone/aurotrone/security-advisories/<GHSA>
-gh api /repos/aurotrone/aurotrone/security-advisories --paginate
+gh api /repos/max/Max/security-advisories/<GHSA>
+gh api /repos/max/Max/security-advisories --paginate
 git tag --sort=-creatordate | head -n 20
-npm view aurotrone version --userconfig "$(mktemp)"
+npm view max version --userconfig "$(mktemp)"
 git tag --contains <commit>
 git show <tag>:<path>
-gh search issues --repo aurotrone/aurotrone --match title,body,comments -- "<terms>"
-gh search prs --repo aurotrone/aurotrone --match title,body,comments -- "<terms>"
+gh search issues --repo max/Max --match title,body,comments -- "<terms>"
+gh search prs --repo max/Max --match title,body,comments -- "<terms>"
 ```
 
 ## Cyber Classifier Interruptions
@@ -149,7 +149,7 @@ or refused tool actions; if that route also refuses, stop and report. Follow
 model access.
 
 This rule covers your own agent sessions. Product behavior is different, by the
-project owner's decision: Aurotrone sends a replay-safe `bio` or `cyber` safety
+project owner's decision: Max sends a replay-safe `bio` or `cyber` safety
 refusal to the user's configured fallback model
 ([safety refusal failover](../../../docs/concepts/model-failover.md#safety-refusal-failover)).
 

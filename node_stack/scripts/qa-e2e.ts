@@ -74,9 +74,9 @@ async function main(): Promise<number> {
     process.stdout.write(usage());
     return 0;
   }
-  process.env.AUROTRONE_BUILD_PRIVATE_QA = "1";
-  process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI = "1";
-  process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "0";
+  process.env.MAX_BUILD_PRIVATE_QA = "1";
+  process.env.MAX_ENABLE_PRIVATE_QA_CLI = "1";
+  process.env.MAX_DISABLE_BUNDLED_PLUGINS = "0";
   const { isQaSelfCheckSuccessful, runQaE2eSelfCheck } =
     await import("../extensions/qa-lab/api.js");
   const result = args.outputPath

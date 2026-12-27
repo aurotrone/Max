@@ -20,7 +20,7 @@ type SendTargetScope = Pick<
 
 export function formatUnknownAgentError(agentId: string | undefined, scope?: SendTargetScope) {
   const error = `Agent "${agentId}" not found.`;
-  const nextStep = "Run aurotrone agents list to see configured agents.";
+  const nextStep = "Run max agents list to see configured agents.";
   if (!agentId || !scope || scope.restrictToSpawned) {
     return `${error} ${nextStep}`;
   }

@@ -233,7 +233,7 @@ describe("repository environment preparation", () => {
     );
     const workspace = path.join(
       f.home,
-      ".aurotrone-worker",
+      ".max-worker",
       "prepared",
       "gateway",
       "c".repeat(64),

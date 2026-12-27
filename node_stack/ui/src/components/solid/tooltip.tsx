@@ -108,7 +108,7 @@ type ComponentProps = TooltipPolicyProps &
 export const Tooltip = Object.assign(
   function Tooltip(props: ComponentProps) {
     return (
-      <aurotrone-tooltip
+      <max-tooltip
         {...props}
         prop:content={props.content ?? ""}
         prop:placement={props.placement}

@@ -24,24 +24,24 @@ export async function prepareRemountedPublication(
   published = false,
 ) {
   const configure = async () => {
-    const stage = path.join(root, "stage/lib/node_modules/aurotrone");
+    const stage = path.join(root, "stage/lib/node_modules/max");
     fs.writeFileSync(
       path.join(stage, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.9",
         type: "module",
-        bin: { aurotrone: "./aurotrone.mjs" },
+        bin: { max: "./max.mjs" },
       }),
     );
     fs.mkdirSync(path.join(stage, "dist"), { recursive: true });
     fs.writeFileSync(path.join(stage, "dist/build-info.json"), '{"version":"2026.9.9"}');
-    fs.writeFileSync(path.join(stage, "aurotrone.mjs"), "// candidate launcher target\n");
+    fs.writeFileSync(path.join(stage, "max.mjs"), "// candidate launcher target\n");
     await writePackageDistInventory(stage);
     for (const prefix of launchers === "equal-symlinks" ? ["live", "stage"] : []) {
-      const launcher = path.join(root, prefix, "bin/aurotrone");
+      const launcher = path.join(root, prefix, "bin/max");
       fs.unlinkSync(launcher);
-      fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", launcher);
+      fs.symlinkSync("../lib/node_modules/max/Max.mjs", launcher);
     }
   };
   const prepared = await fixture.prepare(

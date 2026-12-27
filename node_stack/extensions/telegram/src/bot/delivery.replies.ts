@@ -1,27 +1,27 @@
 import type { Bot } from "grammy";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createOutboundPayloadPlan,
   createStructuredOutboundPayloadPlan,
   createMessageReceiptFromOutboundResults,
   projectOutboundPayloadPlanForDelivery,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { MarkdownTableMode, ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeMessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { MarkdownTableMode, ReplyToMode } from "max/plugin-sdk/config-contracts";
+import { normalizeMessagePresentation } from "max/plugin-sdk/interactive-runtime";
 import {
   buildOutboundMediaLoadOptions,
   MediaFetchError,
   probeVideoDimensions,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { appendReplyMediaFailures, type ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
-import { danger, logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { LocalMediaAccessError, loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/media-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
+import type { ChunkMode } from "max/plugin-sdk/reply-chunking";
+import { appendReplyMediaFailures, type ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { isSingleUseReplyToMode } from "max/plugin-sdk/reply-reference";
+import { danger, logVerbose, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { LocalMediaAccessError, loadWebMedia } from "max/plugin-sdk/web-media";
 import { resolveTelegramInlineButtons, type TelegramInlineButtons } from "../button-types.js";
 import {
   canonicalizeTelegramPresentationPayload,
@@ -464,7 +464,7 @@ function createReplyDeliverer(
 
 type DeliverRepliesParams = {
   replies: ReplyPayload[];
-  cfg?: import("aurotrone/plugin-sdk/config-contracts").AurotroneConfig;
+  cfg?: import("max/plugin-sdk/config-contracts").MaxConfig;
   ownerAgentId?: string;
   chatId: string;
   accountId?: string;

@@ -7,7 +7,7 @@ const releasedStart = {
   requester: { channel: "synthetic", senderId: "owner" },
   target: {
     stateDir: "/synthetic/live-state",
-    configPath: "/synthetic/live-state/aurotrone.json",
+    configPath: "/synthetic/live-state/max.json",
     workspaceDir: "/synthetic/workspace",
     installRoot: "/synthetic/install",
   },

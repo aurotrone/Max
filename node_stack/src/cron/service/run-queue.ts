@@ -10,9 +10,9 @@ import { waitForSessionRunIdle } from "../../sessions/session-controller.wait.js
 import { createDeferredCore } from "../../shared/deferred.js";
 import { assertAgentDatabaseAdmitted } from "../../state/agent-database-admission.js";
 import { waitForAgentDatabasePreparation } from "../../state/agent-database-preparation-context.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { CronEventClaimInvalidatedError } from "../event-source.js";
 import { captureCronMutationCommit } from "../mutation-completion.js";
 import { currentPluginCommandHostProcessId } from "../plugin-command-schedule.js";
@@ -133,7 +133,7 @@ export function adoptCronRunRequests(
   state: CronServiceState,
   accepted: CronQueuedRun[],
   options: RunOptions,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
   generation = state.lifecycleGeneration,
 ): RequestedCronRun[] {
   const batch = { notified: false };
@@ -191,7 +191,7 @@ export async function commitCronRunRequests(
     source.assertCurrent();
   };
   const observedRevision = getCronJobsStoreRevision(source.storeKey);
-  const result = await runAurotroneStateWorkerOperation(
+  const result = await runMaxStateWorkerOperation(
     source.context,
     (scope) =>
       scope.execute({
@@ -295,7 +295,7 @@ function cancelUnstartedLaunch(state: CronServiceState, receiptId: string, reaso
 export async function cancelStoppedCronSchedulerResult(
   state: CronServiceState,
   result: CronSchedulerResult,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ) {
   result.promotedReceiptIds?.forEach(releaseCronExtraRunCharge);
   for (const skipped of result.skipped) {
@@ -315,7 +315,7 @@ async function cancelCronRunRequests(
   state: CronServiceState,
   receiptIds: string[],
   reason: string,
-  capturedContext?: AurotroneStateWorkerContext,
+  capturedContext?: MaxStateWorkerContext,
 ) {
   if (receiptIds.length === 0) {
     return;
@@ -323,9 +323,9 @@ async function cancelCronRunRequests(
   const context =
     capturedContext ??
     launchState(state).contexts.get(receiptIds[0]!)?.context ??
-    captureAurotroneStateWorkerContext();
+    captureMaxStateWorkerContext();
   const observedRevision = getCronJobsStoreRevision(state.deps.storeKey);
-  const result = await runAurotroneStateWorkerOperation(context, (scope) =>
+  const result = await runMaxStateWorkerOperation(context, (scope) =>
     scope.execute({
       type: "cron.cancelRequests",
       input: {
@@ -368,7 +368,7 @@ export async function drainCronRunQueue(state: CronServiceState): Promise<void> 
   }
   let retryAfterGuardRefusal = false;
   launchState(state).drain = locked(state, async () => {
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const pendingEvents = [...launchState(state).contexts.values()].filter(
       (pending) => pending.options.event && !pending.started && !pending.eventTransferred,
     );
@@ -384,7 +384,7 @@ export async function drainCronRunQueue(state: CronServiceState): Promise<void> 
       }
     };
     const observedRevision = getCronJobsStoreRevision(state.deps.storeKey);
-    const result = await runAurotroneStateWorkerOperation(
+    const result = await runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -468,7 +468,7 @@ export async function drainCronRunQueue(state: CronServiceState): Promise<void> 
 export async function launchCronRunQueueResult(
   state: CronServiceState,
   result: CronRunQueueOperations["cron.drainQueue"]["output"],
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
   observedRevision = getCronJobsStoreRevision(state.deps.storeKey),
 ): Promise<void> {
   result.promotedReceiptIds?.forEach(releaseCronExtraRunCharge);

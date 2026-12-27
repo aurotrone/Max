@@ -72,18 +72,18 @@ const command: GatewayServiceCommandConfig = {
   programArguments: [
     "/runtime/node",
     "--max-old-space-size=2048",
-    "/global/aurotrone/dist/index.js",
+    "/global/max/dist/index.js",
     "gateway",
     "--port",
     "19999",
   ],
   workingDirectory: "/gateway",
-  environment: { AUROTRONE_STATE_DIR: "/private/state", CUSTOM: "retained" },
-  sourcePath: "/home/user/.config/systemd/user/aurotrone-gateway.service",
+  environment: { MAX_STATE_DIR: "/private/state", CUSTOM: "retained" },
+  sourcePath: "/home/user/.config/systemd/user/max-gateway.service",
 };
 const params = {
-  runningRoot: "/global/aurotrone",
-  launcher: "/private/state/git-install/aurotrone-launcher.mjs",
+  runningRoot: "/global/max",
+  launcher: "/private/state/git-install/max-launcher.mjs",
   env: { HOME: "/home/user" },
   warn: vi.fn(),
 };
@@ -101,14 +101,14 @@ beforeEach(() => {
 it("stages the launcher through the backup owner without restarting, preserving service arguments and environment", async () => {
   await stageReleaseService(params);
   expect(mocks.reconcile).toHaveBeenCalledWith(
-    expect.objectContaining({ command, root: "/global/aurotrone" }),
+    expect.objectContaining({ command, root: "/global/max" }),
   );
   expect(mocks.stage).toHaveBeenCalledWith(
     expect.objectContaining({
       programArguments: [
         "/runtime/node",
         "--max-old-space-size=2048",
-        "/private/state/git-install/aurotrone-launcher.mjs",
+        "/private/state/git-install/max-launcher.mjs",
         "gateway",
         "--port",
         "19999",
@@ -126,23 +126,23 @@ it.each(["npm", "pnpm"] as const)(
   "keeps the named service on its selected release with %s",
   async (manager) => {
     mockProcessPlatform("linux");
-    const home = dirs.make("aurotrone-profile-forwarding-");
-    vi.stubEnv("AUROTRONE_PROFILE", "x");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone-x"));
+    const home = dirs.make("max-profile-forwarding-");
+    vi.stubEnv("MAX_PROFILE", "x");
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max-x"));
     const prefix = resolvePrefix();
-    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
-    const root = path.join(home, "node_modules/aurotrone");
+    const launcher = path.join(prefix, "max-launcher.mjs");
+    const root = path.join(home, "node_modules/max");
     await writePackageRoot(root, "2026.11.8");
     vi.spyOn(systemd, "readSystemdUserGatewayCommand").mockResolvedValue({
-      unitName: "aurotrone-x.service",
+      unitName: "max-x.service",
       command: { programArguments: ["/runtime/node", launcher, "gateway"] },
     });
     await attachLauncher({ runningRoot: root, prefix, env: process.env, convertService: false });
-    await expect(fs.stat(path.join(root, ".aurotrone-launcher"))).rejects.toMatchObject({
+    await expect(fs.stat(path.join(root, ".max-launcher"))).rejects.toMatchObject({
       code: "ENOENT",
     });
 
-    const selected = path.join(prefix, "releases", "selected", "aurotrone");
+    const selected = path.join(prefix, "releases", "selected", "max");
     const version = manager === "npm" ? "2026.11.7" : "2026.11.9";
     await writePackageRoot(selected, version);
     await switchLink(selected, prefix);
@@ -159,7 +159,7 @@ it("replaces an older per-build Bun with the given service runtime and pins it",
     ...command,
     programArguments: [
       "/state/runtime/old-build/bin/bun",
-      "/global/aurotrone/dist/index.js",
+      "/global/max/dist/index.js",
       "gateway",
     ],
   });
@@ -168,7 +168,7 @@ it("replaces an older per-build Bun with the given service runtime and pins it",
     expect.objectContaining({
       programArguments: [
         "/state/runtime/service/bun",
-        "/private/state/git-install/aurotrone-launcher.mjs",
+        "/private/state/git-install/max-launcher.mjs",
         "gateway",
       ],
       runtimePinUpdate: {
@@ -183,7 +183,7 @@ it("replaces an older per-build Bun with the given service runtime and pins it",
 it("leaves system-owned and foreign definitions on their forwarding entries", async () => {
   mocks.readCommand.mockResolvedValue({
     ...command,
-    sourcePath: "/etc/systemd/system/aurotrone.service",
+    sourcePath: "/etc/systemd/system/max.service",
   });
   await stageReleaseService(params);
   mocks.readCommand.mockResolvedValue(command);
@@ -197,17 +197,17 @@ it("keeps refusing a sealed named-profile user service that shares the package",
   mocks.capability.mockResolvedValue({ kind: "sealed", reason: "foreign-owner" });
   mocks.reconcile.mockRejectedValue(new Error("SERVICE_DEFINITION_UNKNOWN: sealed"));
   await expect(
-    stageReleaseService({ ...params, env: { ...params.env, AUROTRONE_PROFILE: "work" } }),
+    stageReleaseService({ ...params, env: { ...params.env, MAX_PROFILE: "work" } }),
   ).rejects.toThrow("SERVICE_DEFINITION_UNKNOWN");
   expect(mocks.reconcile).toHaveBeenCalledOnce();
 });
 
 const foreignMismatch = {
-  unitName: "aurotrone-gateway.service",
-  unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+  unitName: "max-gateway.service",
+  unitPath: "/etc/systemd/system/max-gateway.service",
   serviceUser: "otheraccount",
-  programArguments: ["/runtime/node", "/other/aurotrone/dist/index.js", "gateway"],
-  workingDirectory: "/other/aurotrone",
+  programArguments: ["/runtime/node", "/other/max/dist/index.js", "gateway"],
+  workingDirectory: "/other/max",
 };
 
 it("leaves another account's system unit for a different installation alone", async () => {
@@ -271,12 +271,12 @@ it.each([false, true])(
   "keeps the ownership refusal when the foreign unit's raw tree is the running root (relative=%s)",
   async (relative) => {
     mockProcessPlatform("linux");
-    const shared = dirs.make("aurotrone-convert-shared-");
+    const shared = dirs.make("max-convert-shared-");
     await fs.mkdir(path.join(shared, "dist"), { recursive: true });
     await fs.writeFile(path.join(shared, "dist/index.js"), "// forwarding tree\n");
     await fs.writeFile(
-      path.join(shared, ".aurotrone-launcher"),
-      "/srv/aurotrone/git-install/aurotrone-launcher.mjs\n",
+      path.join(shared, ".max-launcher"),
+      "/srv/max/git-install/max-launcher.mjs\n",
     );
     mocks.readCommand.mockImplementation(async () => {
       throw new SystemdServiceAccountRefusalError({
@@ -297,8 +297,8 @@ it.each([false, true])(
     });
     expect(mocks.reconcile).not.toHaveBeenCalled();
     expect(mocks.stage).not.toHaveBeenCalled();
-    expect(await fs.readFile(path.join(shared, ".aurotrone-launcher"), "utf8")).toBe(
-      "/srv/aurotrone/git-install/aurotrone-launcher.mjs\n",
+    expect(await fs.readFile(path.join(shared, ".max-launcher"), "utf8")).toBe(
+      "/srv/max/git-install/max-launcher.mjs\n",
     );
   },
 );
@@ -317,17 +317,17 @@ it.each([false, true])(
   "converts without a user bus only when there is no installed unit (unit=%s)",
   async (installed) => {
     mockProcessPlatform("linux");
-    const home = dirs.make("aurotrone-convert-no-bus-");
+    const home = dirs.make("max-convert-no-bus-");
     const env = {
       HOME: home,
-      AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-no-bus",
+      MAX_SYSTEMD_UNIT: "max-gateway-no-bus",
       XDG_RUNTIME_DIR: path.join(home, "runtime"),
       DBUS_SESSION_BUS_ADDRESS: `unix:path=${home}/missing-bus`,
     };
-    const unit = path.join(home, ".config/systemd/user/aurotrone-gateway-no-bus.service");
+    const unit = path.join(home, ".config/systemd/user/max-gateway-no-bus.service");
     if (installed) {
       await fs.mkdir(path.dirname(unit), { recursive: true });
-      await fs.writeFile(unit, "[Service]\nExecStart=/global/aurotrone/dist/index.js gateway\n");
+      await fs.writeFile(unit, "[Service]\nExecStart=/global/max/dist/index.js gateway\n");
     }
     vi.spyOn(native, "execFileUtf8").mockResolvedValue({
       code: 1,
@@ -345,7 +345,7 @@ it.each([false, true])(
         message: expect.stringContaining("systemctl --user status"),
       });
       expect(await fs.readFile(unit, "utf8")).toBe(
-        "[Service]\nExecStart=/global/aurotrone/dist/index.js gateway\n",
+        "[Service]\nExecStart=/global/max/dist/index.js gateway\n",
       );
     } else {
       await expect(conversion).resolves.toBeUndefined();
@@ -360,8 +360,8 @@ it
   .each(["active", "missing", "user", "disabled", "pinned"] as const)(
   "keeps the service on its own installer runtime during launcher conversion (%s)",
   async (scenario) => {
-    const home = await fs.realpath(dirs.make("aurotrone-managed-node-"));
-    const tools = path.join(home, ".aurotrone", "tools");
+    const home = await fs.realpath(dirs.make("max-managed-node-"));
+    const tools = path.join(home, ".max", "tools");
     const old = path.join(scenario === "user" ? home : tools, "node-v26.15.0/bin/node");
     const current = path.join(tools, "node-v26.15.1/bin/node");
     for (const executable of [old, current]) {

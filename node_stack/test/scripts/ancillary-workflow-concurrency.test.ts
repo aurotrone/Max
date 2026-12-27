@@ -162,7 +162,7 @@ function refEvent(
   const event: GithubEvent = {};
   return {
     workflow: workflow.name,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     event_name: eventName,
     run_id: runId,
     sha: sha.repeat(40),
@@ -375,7 +375,7 @@ function expectUseful(...results: Admission[]) {
 }
 
 it.each([
-  ["shared-aurotronekit-periphery", "shared_only"],
+  ["shared-maxkit-periphery", "shared_only"],
   ["ios-periphery", "ios_only"],
 ])(
   "keeps the %s manual entrypoint in the canonical graph without self-cancellation",
@@ -462,7 +462,7 @@ describe.each(WORKFLOWS)("ancillary admission: $file", (policy) => {
 
   if (push) {
     it("isolates push admission from PR, hourly and manual work", async () => {
-      const vars = { AUROTRONE_CI_ON_PUSH: "true" };
+      const vars = { MAX_CI_ON_PUSH: "true" };
       const enabled = await admission(workflow, refEvent(workflow, "push", 201), vars);
       const newer = await admission(workflow, refEvent(workflow, "push", 202, "b"), vars);
       expectPolicies([enabled, newer], push.group, push.cancel);

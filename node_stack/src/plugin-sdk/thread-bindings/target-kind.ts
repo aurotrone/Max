@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { BindingTargetKind } from "../../infra/outbound/session-binding.types.js";
 import { isPluginOwnedBindingMetadata } from "../../plugins/conversation-binding-metadata.js";
 import { isAcpSessionKey } from "../../routing/session-key.js";
 
 export async function resolveThreadBindingTargetKind(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   targetSessionKey: string;
   targetKind: BindingTargetKind;
   agentId?: string;

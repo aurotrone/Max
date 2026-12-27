@@ -1,13 +1,13 @@
-import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "../api.js";
+import { resolveDefaultModelForAgent } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "../api.js";
 import type { VoiceCallConfig } from "./config.js";
 
 export function resolveVoiceResponseModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   voiceConfig: VoiceCallConfig;
-  agentRuntime: AurotronePluginApi["runtime"]["agent"];
+  agentRuntime: MaxPluginApi["runtime"]["agent"];
 }): {
   provider: string;
   model: string;

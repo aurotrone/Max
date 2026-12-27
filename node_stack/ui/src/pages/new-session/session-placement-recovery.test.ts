@@ -41,7 +41,7 @@ describe("session placement recovery", () => {
     const gatewayUrl = "ws://gateway.example";
     const recoveryScope = "principal-a";
     const sessionKey = "admin";
-    const scopePrefix = `aurotrone.new-session.session-placement-recovery.v1:${gatewayUrl.length}:${gatewayUrl}:${recoveryScope.length}:${recoveryScope}:`;
+    const scopePrefix = `max.new-session.session-placement-recovery.v1:${gatewayUrl.length}:${gatewayUrl}:${recoveryScope.length}:${recoveryScope}:`;
     expect(sessionPlacementRecoveryExactStorageKey(gatewayUrl, recoveryScope, sessionKey)).toBe(
       `${scopePrefix}${sessionKey.length}:${sessionKey}`,
     );
@@ -68,7 +68,7 @@ describe("session placement recovery", () => {
     };
     expect(writeSessionPlacementRecovery(required)).toBe(true);
     expect(writeSessionPlacementRecovery(optional)).toBe(true);
-    const releasedPrefix = `aurotrone.new-session.session-placement-recovery.v1:${recovery.gatewayUrl.length}:${recovery.gatewayUrl}:${recovery.recoveryScope.length}:${recovery.recoveryScope}:`;
+    const releasedPrefix = `max.new-session.session-placement-recovery.v1:${recovery.gatewayUrl.length}:${recovery.gatewayUrl}:${recovery.recoveryScope.length}:${recovery.recoveryScope}:`;
     const storedKeys = Array.from({ length: sessionStorage.length }, (_, index) =>
       sessionStorage.key(index)!,
     );
@@ -375,8 +375,8 @@ describe("session placement recovery", () => {
   });
 
   it.each([
-    { projectId: "aurotrone", worktree: true as const },
-    { repository: { url: "https://github.com/aurotrone/aurotrone.git", ref: "release/next" } },
+    { projectId: "max", worktree: true as const },
+    { repository: { url: "https://github.com/max/Max.git", ref: "release/next" } },
   ])("requires matching create parameters for a creating recovery: %j", (workspace) => {
     const creating = {
       ...recovery,

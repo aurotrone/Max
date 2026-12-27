@@ -138,10 +138,10 @@ export function defineGitHubPublicationAccountTests({
       await expect
         .poll(() => arrow.evaluate((element) => element === document.activeElement))
         .toBe(true);
-      await showPublicationBranch(gateway, "aurotrone/updated-branch");
+      await showPublicationBranch(gateway, "max/updated-branch");
       await reopenDetails();
       await row
-        .getByText("aurotrone/updated-branch", { exact: true })
+        .getByText("max/updated-branch", { exact: true })
         .waitFor({ state: "attached" });
       await arrow.click();
       await personal.waitFor();
@@ -171,14 +171,14 @@ export function defineGitHubPublicationAccountTests({
             '.sidebar-recent-session[data-session-key="agent:main:other"] a.sidebar-recent-session__link',
           )
           .click();
-        await showPublicationBranch(gateway, "aurotrone/other-publication", "agent:main:other");
+        await showPublicationBranch(gateway, "max/other-publication", "agent:main:other");
         const otherReview = await openChatPublication(page);
         await expect
           .poll(() => otherReview.locator(".github-publication-mobile__branch").textContent())
-          .toContain("aurotrone/other-publication");
+          .toContain("max/other-publication");
         expect(
           await otherReview.locator(".github-publication-mobile__branch").textContent(),
-        ).not.toContain("aurotrone/updated-branch");
+        ).not.toContain("max/updated-branch");
       }
       expect(await gateway.getRequests("sessions.github.publish")).toHaveLength(0);
     },
@@ -209,7 +209,7 @@ export function defineGitHubPublicationAccountTests({
             workspaceResultConflict: conflict
               ? {
                   paths: ["src/example.ts"],
-                  stagedResultRef: "refs/aurotrone/worker-results/test",
+                  stagedResultRef: "refs/max/worker-results/test",
                   totalCount: 1,
                 }
               : undefined,

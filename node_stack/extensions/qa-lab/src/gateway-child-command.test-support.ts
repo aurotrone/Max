@@ -5,7 +5,7 @@ import type { createQaGatewayChild } from "./gateway-child.js";
 import type { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const drainAuthStdin =
-  'if (process.env.AUROTRONE_CLI === "1" && process.argv.includes("paste-api-key")) process.stdin.resume();';
+  'if (process.env.MAX_CLI === "1" && process.argv.includes("paste-api-key")) process.stdin.resume();';
 
 export function buildGatewayEnvironmentCaptureScript(observedEnvPath: string): string {
   return [
@@ -13,16 +13,16 @@ export function buildGatewayEnvironmentCaptureScript(observedEnvPath: string): s
     drainAuthStdin,
     "const env = {",
     "SAFE_VALUE: process.env.SAFE_VALUE,",
-    "AUROTRONE_LIVE_SETUP_TOKEN_VALUE: process.env.AUROTRONE_LIVE_SETUP_TOKEN_VALUE,",
-    "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN: process.env.AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN,",
-    "AUROTRONE_QA_CONVEX_SECRET_CI: process.env.AUROTRONE_QA_CONVEX_SECRET_CI,",
-    "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: process.env.AUROTRONE_QA_CONVEX_SECRET_MAINTAINER,",
+    "MAX_LIVE_SETUP_TOKEN_VALUE: process.env.MAX_LIVE_SETUP_TOKEN_VALUE,",
+    "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN: process.env.MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN,",
+    "MAX_QA_CONVEX_SECRET_CI: process.env.MAX_QA_CONVEX_SECRET_CI,",
+    "MAX_QA_CONVEX_SECRET_MAINTAINER: process.env.MAX_QA_CONVEX_SECRET_MAINTAINER,",
     '"BASH_FUNC_sudo%%": process.env["BASH_FUNC_sudo%%"],',
-    "AUROTRONE_QA_SUT_FORBIDDEN_SENTINEL: process.env.AUROTRONE_QA_SUT_FORBIDDEN_SENTINEL,",
-    "AUROTRONE_QA_TELEGRAM_GROUP_ID: process.env.AUROTRONE_QA_TELEGRAM_GROUP_ID,",
-    "AUROTRONE_QA_TELEGRAM_DRIVER_BOT_TOKEN: process.env.AUROTRONE_QA_TELEGRAM_DRIVER_BOT_TOKEN,",
-    "AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN: process.env.AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN,",
-    "AUROTRONE_DEV_SOURCE_ROOT: process.env.AUROTRONE_DEV_SOURCE_ROOT,",
+    "MAX_QA_SUT_FORBIDDEN_SENTINEL: process.env.MAX_QA_SUT_FORBIDDEN_SENTINEL,",
+    "MAX_QA_TELEGRAM_GROUP_ID: process.env.MAX_QA_TELEGRAM_GROUP_ID,",
+    "MAX_QA_TELEGRAM_DRIVER_BOT_TOKEN: process.env.MAX_QA_TELEGRAM_DRIVER_BOT_TOKEN,",
+    "MAX_QA_TELEGRAM_SUT_BOT_TOKEN: process.env.MAX_QA_TELEGRAM_SUT_BOT_TOKEN,",
+    "MAX_DEV_SOURCE_ROOT: process.env.MAX_DEV_SOURCE_ROOT,",
     "};",
     `fs.writeFileSync(${JSON.stringify(observedEnvPath)}, JSON.stringify(env));`,
   ].join("\n");
@@ -39,7 +39,7 @@ export async function writeRepoCliSourceRootCaptureFixture(
     [
       'import fs from "node:fs";',
       drainAuthStdin,
-      `fs.writeFileSync(${JSON.stringify(observedEnvPath)}, process.env.AUROTRONE_DEV_SOURCE_ROOT ?? "");`,
+      `fs.writeFileSync(${JSON.stringify(observedEnvPath)}, process.env.MAX_DEV_SOURCE_ROOT ?? "");`,
     ].join("\n"),
     "utf8",
   );
@@ -55,8 +55,8 @@ import path from "node:path";
 
 const args = process.argv.slice(2);
 const recordPath = process.env.QA_RECORD_PATH;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const configPath = process.env.MAX_CONFIG_PATH;
+const stateDir = process.env.MAX_STATE_DIR;
 if (!recordPath || !configPath || !stateDir) {
   throw new Error("missing fixture environment");
 }
@@ -75,7 +75,7 @@ if (fixtureVersion) {
     throw new Error("config last written by newer runtime: " + touchedVersion);
   }
 }
-const authDbPath = path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite");
+const authDbPath = path.join(stateDir, "agents", "qa", "agent", "max-agent.sqlite");
 if (args[0] === "models" || (args[0] === "update" && !args.includes("--help"))) {
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   const portProbe = net.createServer();
@@ -105,9 +105,9 @@ if (args[0] === "models") {
     configSymlink: configStat.isSymbolicLink(),
     stateDir,
     env: {
-      AUROTRONE_CLI: process.env.AUROTRONE_CLI,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CLI: process.env.MAX_CLI,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
     },
   });
   fs.mkdirSync(path.dirname(authDbPath), { recursive: true });
@@ -124,7 +124,7 @@ if (args[0] === "models") {
 if (process.env.QA_ASSERT_AUTH_HANDOFF === "1" &&
     (args[0] === "gateway" || (args[0] === "update" && !args.includes("--help")))) {
   const { DatabaseSync } = await import("node:sqlite");
-  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
   try {
     const leases = db.prepare("SELECT owner_pid FROM agent_database_leases").all();
     if (leases.length) throw new Error("staged auth database still leased by parent");
@@ -174,7 +174,7 @@ record({
 const gatewayAttempts = fs.readFileSync(recordPath, "utf8").trim().split("\\n")
   .map((line) => JSON.parse(line)).filter((entry) => entry.kind === "gateway").length;
 if (gatewayAttempts === 1 && process.env.QA_STARTUP_RETRY === "migration") {
-  process.stderr.write("Aurotrone plugin migration inputs changed during startup convergence; refusing readiness.");
+  process.stderr.write("Max plugin migration inputs changed during startup convergence; refusing readiness.");
   process.exit(18);
 }
 process.stderr.write("fixture gateway exit");
@@ -211,8 +211,8 @@ export function registerSourceGatewayHostLifelineTest({
       'const fs = require("node:fs");',
       "const input = fs.fstatSync(0);",
       `fs.writeFileSync(${JSON.stringify(observedEnvPath)}, JSON.stringify({
-        sourceRoot: process.env.AUROTRONE_DEV_SOURCE_ROOT,
-        lifeline: process.env.AUROTRONE_GATEWAY_HOST_LIFELINE,
+        sourceRoot: process.env.MAX_DEV_SOURCE_ROOT,
+        lifeline: process.env.MAX_GATEWAY_HOST_LIFELINE,
         hostPipe: input.isFIFO() || input.isSocket(),
       }));`,
     ].join("\n");
@@ -226,7 +226,7 @@ export function registerSourceGatewayHostLifelineTest({
           argsPrefix: ["--eval", captureScript],
         },
         runtimeEnvPatch: {
-          AUROTRONE_DEV_SOURCE_ROOT: "/repo/caller-override",
+          MAX_DEV_SOURCE_ROOT: "/repo/caller-override",
         },
         transport: {
           requiredPluginIds: [],

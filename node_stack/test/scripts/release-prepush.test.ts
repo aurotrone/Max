@@ -72,7 +72,7 @@ describe("release:prepush", () => {
 
   it.each([false, true])("pushes an audited first cut (shallow: %s)", (shallow) => {
     const root = process.cwd();
-    const repo = mkdtempSync(join(tmpdir(), "aurotrone-release-baseline-"));
+    const repo = mkdtempSync(join(tmpdir(), "max-release-baseline-"));
     const remote = join(repo, "remote.git");
     let checkout = join(repo, "checkout");
     mkdirSync(checkout);
@@ -187,7 +187,7 @@ describe("release:prepush", () => {
     expect(deps.runCommand.mock.calls.every(([command]) => command.cwd === process.cwd())).toBe(
       true,
     );
-    expect(deps.runCommand.mock.calls[0]?.[0].env?.AUROTRONE_RELEASE_CONTEXT_REF).toBeUndefined();
+    expect(deps.runCommand.mock.calls[0]?.[0].env?.MAX_RELEASE_CONTEXT_REF).toBeUndefined();
   });
 
   it("stops at the first failed integrated gate", async () => {
@@ -220,7 +220,7 @@ describe("release:prepush", () => {
     expect(deps.resolveCommit).toHaveBeenCalledWith(explicit ? HEAD_SHA : "HEAD");
     expect(
       deps.runCommand.mock.calls.every(
-        ([command]) => command.env?.AUROTRONE_RELEASE_CONTEXT_REF === "release/2026.10.6",
+        ([command]) => command.env?.MAX_RELEASE_CONTEXT_REF === "release/2026.10.6",
       ),
     ).toBe(true);
     expect(deps.runCommand.mock.calls[0]?.[0].args).toEqual([

@@ -244,7 +244,7 @@ suite.define(() => {
           afterFrame.free();
         }
         expect(allText).not.toContain("Just now");
-        expect(selectedText).not.toContain("Aurotrone");
+        expect(selectedText).not.toContain("Max");
         expect(selectedText).not.toContain("Just now");
         expect(
           selected.elements[1]!.png.equals(unselected.elements[1]!.png),
@@ -293,7 +293,7 @@ suite.define(() => {
           }),
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         const answer = pane.getByText(answerText, { exact: true });
         await answer.waitFor();
         const work = pane.locator(".chat-work-group > .chat-activity-group__summary");

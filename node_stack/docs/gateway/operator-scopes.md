@@ -89,9 +89,9 @@ to review settings or exit if the job disappeared.
 Owners can cancel. **Accept and use my account** preserves the next run without starting one.
 Suspended offers stay visible. Reauthorize before accepting or canceling.
 
-Only the Aurotrone ID owner signed in as **Shared owner** with admin access
+Only the Max ID owner signed in as **Shared owner** with admin access
 can accept for that profile. Tokens and passwords alone don't qualify.
-Choose a personal profile for paused system events or disabled Aurotrone ID.
+Choose a personal profile for paused system events or disabled Max ID.
 For a linked profile, cancel the offer and select that profile.
 
 Without an offer, verified Shared owner admins can take paused agent turns by
@@ -181,7 +181,7 @@ that includes `operator.admin`. The Gateway refuses a role change (a config
 write to `gateway.roles` or `users.setRole`) that would leave the profile making
 it without `operator.admin`, and the Control UI Roles page asks who stays an
 administrator before it sets a default. The gateway owner and shared-token
-connections are never under roles, so `aurotrone config unset gateway.roles.default`
+connections are never under roles, so `max config unset gateway.roles.default`
 on the Gateway host always turns enforcement off.
 
 ```json5
@@ -260,7 +260,7 @@ identity, then `gateway.roles.default`.
   duplicate normalized logins are rejected. Every mapped role must exist.
   Profiles without a cached GitHub identity never match.
 
-Without a default, roles govern only current Aurotrone ID members through their
+Without a default, roles govern only current Max ID members through their
 canonical linked profile. Others keep the access of a Gateway without `roles`;
 `users.setRole` can still save assignments that take effect once a default is
 set.
@@ -391,7 +391,7 @@ The defaults are `read`, `write`, `edit`, `apply_patch`, `ls`, `exec`,
   participant needs deferred tools.
 - A participant with automation access can edit their own automations;
   allowing `automations` lets them create jobs within the invitation.
-- The `aurotrone` tool is always denied. Participants cannot change Gateway
+- The `max` tool is always denied. Participants cannot change Gateway
   config, roles, membership, or plugins, reload plugins, or restart the
   Gateway, even with `"*"`.
 - Participant `sessions_spawn` creates only hidden, same-agent children with
@@ -399,14 +399,14 @@ The defaults are `read`, `write`, `edit`, `apply_patch`, `ls`, `exec`,
   creator.
 - Plugin JavaScript, MCP servers, desktop access, and channel credentials are
   not sandboxed by the tool list.
-- Participant turns require Gateway-local **Aurotrone** execution, not a
+- Participant turns require Gateway-local **Max** execution, not a
   native/CLI harness or remote worker.
 - Tool policy belongs to the role. To give one person different tools,
   duplicate the role and assign them to it.
 
 **Tool access requests.** The participant's turn lists the session's full tool
 catalog; the participant list applies when a tool is called. A tool no
-participant can use (such as `aurotrone`) is refused with
+participant can use (such as `max`) is refused with
 `participation.status: "not_grantable"`. A tool another policy denies keeps
 that refusal. When the invitation is the only reason a listed tool is refused,
 the call is held and the session creator gets an access request in connected
@@ -514,9 +514,9 @@ is a restriction, not a grant: approval scopes and reviewer/device bindings
 still apply. Creators, administrators, role-wide teammates, and device-based
 approvers are unaffected.
 
-### Aurotrone ID member roles
+### Max ID member roles
 
-A member's linked Gateway profile role is the single authority across Aurotrone
+A member's linked Gateway profile role is the single authority across Max
 ID, trusted proxy, Tailscale, and other identified sign-in routes. Invite
 approval assigns the invite's role; an owner or `operator.admin` administrator
 can change it with `users.setRole` or **Settings → Team → Roles**. The
@@ -527,10 +527,10 @@ unassigned profile once and keeps explicit assignments.
 Role changes disconnect the person, including tunnels, and revoke their
 active, queued, child, and resumed runs.
 
-Enabling Aurotrone ID installs missing presets, keeping existing definitions,
+Enabling Max ID installs missing presets, keeping existing definitions,
 defaults, and assignments. Installing presets rewrites the config file as JSON
 and removes JSON5 comments, even with `gateway.reload.mode: "off"`. If the
-saved activation cannot apply at runtime, Aurotrone ID service status asks for a
+saved activation cannot apply at runtime, Max ID service status asks for a
 Gateway restart.
 
 | Preset     | Scopes                                                           | Agents | Other sessions                                  |
@@ -552,13 +552,13 @@ sandboxing but Docker or Podman is unavailable; set up
 [sandboxing](/gateway/sandboxing). Before inviting someone you do not trust
 with the machine, review the [sandbox exclusions](#sandbox-exclusions).
 
-Missing role definitions deny member admission everywhere. With Aurotrone ID
-enabled and a role catalog present, `aurotrone doctor` reports missing member
+Missing role definitions deny member admission everywhere. With Max ID
+enabled and a role catalog present, `max doctor` reports missing member
 definitions, missing presets, unavailable Docker or Podman backends, and stored
 assignments with no effect because the default is absent. Preset repair needs
 confirmation (or `--fix`/`--yes`) and never sets a default or assignments.
 Queued GitHub publication rechecks the member's role before later writes. See
-[Aurotrone ID remote access](/concepts/experimental-features#member-roles).
+[Max ID remote access](/concepts/experimental-features#member-roles).
 
 ### Access program grants
 
@@ -614,7 +614,7 @@ agent's text models. With `allow`, every model must match `allow`, for example
   filtered; an empty result is an error. Removing a model cancels its active
   requests.
 - Uncertified plugin runtimes, including Codex, refuse restricted requests with
-  a compatible-runtime error; the built-in Aurotrone runtime is certified.
+  a compatible-runtime error; the built-in Max runtime is certified.
 - Talk sessions (`talk.client.create`, and `talk.session.create` in realtime or
   streaming transcription mode) refuse a denied model before opening a provider
   session. `image_generate`, `video_generate`, and `music_generate` refuse
@@ -635,22 +635,22 @@ while guests use a per-person sandbox.
 
 Required sandboxes are per authenticated creator: different guests get separate
 environments and workspaces, and one guest's sessions share theirs. If the agent
-sets `workspaceAccess: "rw"`, Aurotrone reduces it to `"ro"` for these sessions
+sets `workspaceAccess: "rw"`, Max reduces it to `"ro"` for these sessions
 and logs an `agent/sandbox` warning.
 
-Creating an Aurotrone ID invite for the role, or changing a member to it, fails
+Creating an Max ID invite for the role, or changing a member to it, fails
 with `sandbox_unavailable` unless every allowed agent has a reachable Docker or
 Podman backend and sandbox image. The **Access** page disables unready roles;
-**Ask Aurotrone to set it up** starts a setup chat, then choose **Check again**.
+**Ask Max to set it up** starts a setup chat, then choose **Check again**.
 SSH and plugin backends do not block. An advisory notice names agents whose
 guests would run without Code Mode; **Turn on for guests…** shows the config
-change and rechecks readiness after saving. `aurotrone doctor` reports a missing
+change and rechecks readiness after saving. `max doctor` reports a missing
 engine or image for existing members and offers to build the default image.
 
 The requirement is recorded before a session first runs, follows forks,
 recovery, cron, Voice Call, and spawned children, and cannot be removed later.
 Blocked overwrites emit a `session-sqlite` warning; inspect them with
-[`aurotrone logs --follow`](/cli/logs). An unavailable backend is an error, not a
+[`max logs --follow`](/cli/logs). An unavailable backend is an error, not a
 fallback to the Gateway or a node. `/elevated`, `exec` host overrides, and
 configured host targets do not bypass it. The chat bash command (`!`, `/bash`)
 runs in the sandbox.
@@ -668,9 +668,9 @@ runs in the sandbox.
 By default, the agent's managed GitHub identity is not injected into sandboxed
 execution: `GH_CONFIG_DIR` is absent, and `GH_TOKEN` and `GITHUB_TOKEN` are
 blanked. Set `agents.entries.<id>.tools.github.allowInSandbox: true` to mount
-it read-only at `/aurotrone/github` in that agent's Docker or Podman sandbox.
+it read-only at `/max/github` in that agent's Docker or Podman sandbox.
 Effective `"shared"` scope refuses this and logs a warning;
-`aurotrone security audit` warns for each opted-in agent. See
+`max security audit` warns for each opted-in agent. See
 [GitHub identity](/gateway/config-tools/github-identity#sandbox-opt-in).
 
 <a id="sandbox-exclusions" />
@@ -746,11 +746,11 @@ validation rejects unknown scope names.
 
 Connection authority is resolved in this order:
 
-1. For trusted-proxy Control UI connections, `x-aurotrone-scopes` caps device
+1. For trusted-proxy Control UI connections, `x-max-scopes` caps device
    enrollment or upgrade requests; device authorization sets the persistent
    scopes. A device-less session contributes no self-declared scopes.
 2. A matching identity grant is unioned with those scopes.
-3. `x-aurotrone-scopes` caps the union. An absent header means no cap; an empty
+3. `x-max-scopes` caps the union. An absent header means no cap; an empty
    header yields no scopes. An `operator.write` grant with an `operator.read`
    cap yields `operator.read`.
 4. An effective named role's ceiling is applied.
@@ -842,7 +842,7 @@ Requests outside the person's role ceiling are denied, not queued. The Gateway
 rechecks the role before returning the token. The Control UI shows the denial
 without **Retry**; an administrator must change the role first.
 
-Exception: the owner profile issued on the Gateway host by `aurotrone dashboard`
+Exception: the owner profile issued on the Gateway host by `max dashboard`
 or graphical onboarding carries a single-use bootstrap for that browser.
 
 | Request                                                                                                                                                                                          | Approver needs                                                |

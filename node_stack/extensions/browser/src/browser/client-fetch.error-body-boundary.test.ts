@@ -64,7 +64,7 @@ describe("fetchHttpJson error body boundary", () => {
       vi.stubEnv(`${scheme.toLowerCase()}_proxy`, "");
     }
 
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
     streams = { large: streamState(), "success-large": streamState() };
     malformedConnectionClosed = new Map(
       MALFORMED_UTF8_STATUSES.map((status) => [status, Promise.withResolvers<void>()]),

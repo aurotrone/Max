@@ -11,7 +11,7 @@ import type {
   ChannelMessagingAdapter,
   ChannelThreadingAdapter,
 } from "../../channels/plugins/types.core.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type {
   AcpRuntime,
   AcpRuntimeEnsureInput,
@@ -69,7 +69,7 @@ export const automaticGroupReplyConfig = {
       visibleReplies: "automatic",
     },
   },
-} as const satisfies AurotroneConfig;
+} as const satisfies MaxConfig;
 
 export const messageToolGroupReplyConfig = {
   messages: {
@@ -77,13 +77,13 @@ export const messageToolGroupReplyConfig = {
       visibleReplies: "message_tool",
     },
   },
-} as const satisfies AurotroneConfig;
+} as const satisfies MaxConfig;
 
 export const automaticDirectReplyConfig = {
   messages: {
     visibleReplies: "automatic",
   },
-} as const satisfies AurotroneConfig;
+} as const satisfies MaxConfig;
 
 export let dispatchReplyFromConfig: typeof import("./dispatch-from-config.js").dispatchReplyFromConfig;
 
@@ -211,7 +211,7 @@ export function createAcpRuntime(events: AcpRuntimeEvent[]): MockAcpRuntime {
 function createMockAcpSessionManager() {
   return {
     resolveSessionAsync: async (params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       sessionKey: string;
       agentId?: string;
     }): Promise<AcpSessionResolution> => {
@@ -434,7 +434,7 @@ export const describe0BeforeEach0 = () => {
         payload,
         hint,
       }: {
-        cfg: AurotroneConfig;
+        cfg: MaxConfig;
         payload: ReplyPayload;
         hint?: { kind?: string; approvalKind?: string; nativeRouteActive?: boolean };
       }) =>

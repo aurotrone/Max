@@ -47,7 +47,7 @@ async function mount(request: (method: string, params?: unknown) => Promise<unkn
     }),
   );
   await settle();
-  const editor = view.container.querySelector<HTMLElement>("aurotrone-cron-scratch-editor")!;
+  const editor = view.container.querySelector<HTMLElement>("max-cron-scratch-editor")!;
   return {
     editor,
     gateway,
@@ -93,7 +93,7 @@ describe("ordinary automation scratch editor", () => {
     {
       action: "Save scratch",
       guidance:
-        "Aurotrone couldn’t confirm the save. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
+        "Max couldn’t confirm the save. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
     },
     {
       action: "Reload scratch",

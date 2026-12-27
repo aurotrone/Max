@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { parseTelegramTargetForTest } from "../../test/helpers/infra/telegram-targets.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -22,15 +22,15 @@ import * as routedReplies from "../auto-reply/reply/route-reply.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { resolveSystemEventQueueKey } from "./system-event-ownership.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "./system-events.js";
@@ -77,8 +77,8 @@ const completionRoutingCases: CompletionRoutingCase[] = [
 it.for(completionRoutingCases)(
   "routes background exec completion through its originating session: $name",
   async (testCase, { signal, onTestFinished }) => {
-    const fixtureWork = withAurotroneTestState(
-      { label: "ordinary-exec-route", env: { AUROTRONE_TEST_FAST: "0" } },
+    const fixtureWork = withMaxTestState(
+      { label: "ordinary-exec-route", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const topic = "telegram:-100155462274:topic:42";
         const accountId = testCase.changeRoute === "account" ? "work" : "default";
@@ -88,14 +88,14 @@ it.for(completionRoutingCases)(
             ? "global"
             : "agent:main:telegram:group:-100155462274:topic:42",
         };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             entries: { main: { workspace: state.workspaceDir } },
             defaults: {
               workspace: state.workspaceDir,
               skipBootstrap: true,
               model: { primary: "mock-openai/gpt-5.6-luna" },
-              models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+              models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
             },
           },
           messages: {
@@ -116,7 +116,7 @@ it.for(completionRoutingCases)(
         };
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         await replaceSessionEntry(scope, {
           sessionId: "topic-conversation",
           lifecycleRevision: "original",
@@ -192,7 +192,7 @@ it.for(completionRoutingCases)(
           await params.onExecutionStarted?.();
           await params.onAgentEvent?.({ stream: "lifecycle", data: { phase: "start" } });
           expect(params.trigger).toBe("event");
-          expect(params.prompt).toContain("[Aurotrone exec completion]");
+          expect(params.prompt).toContain("[Max exec completion]");
           expect(params.prompt).toContain("requested results not yet delivered");
           expect(params.prompt).toContain("duplicate or superseded results");
           expect(params.prompt).toContain("reply NO_REPLY only");
@@ -329,13 +329,13 @@ it.for(completionRoutingCases)(
             );
             if (testCase.providerAuthFailure) {
               const safeFailure =
-                "Aurotrone couldn’t sign in to the model provider. Ask the Gateway owner to check the model provider connection.";
+                "Max couldn’t sign in to the model provider. Ask the Gateway owner to check the model provider connection.";
               expect(sendPrepared.mock.calls[0]?.[0].plan.payload).toMatchObject({
                 isError: true,
                 text: `> ${safeFailure}`,
               });
               expect(sent[0]).toContain(safeFailure);
-              expect(sent[0]).not.toMatch(/\/login|aurotrone configure/u);
+              expect(sent[0]).not.toMatch(/\/login|max configure/u);
               expect(sent[0]).not.toContain(rawProviderAuthFailure);
               expect(sent[0]).not.toContain("Synthetic terminal model failure");
               expect(outcome.delivered).toBe(true);

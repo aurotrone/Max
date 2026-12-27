@@ -167,7 +167,7 @@ export async function beginCronPreparationEffect(params: {
       cause.hasWorkFor(previousRunKey);
     cause.message = previousRunHasWork
       ? "The agent didn’t start because work from the previous run was still active. Wait a moment, then try running it again."
-      : "The agent didn’t start because Aurotrone found conflicting session records for this run. Wait a moment, then try running it again.";
+      : "The agent didn’t start because Max found conflicting session records for this run. Wait a moment, then try running it again.";
     throw cause;
   });
 }

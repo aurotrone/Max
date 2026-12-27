@@ -70,7 +70,7 @@ describeControlUiE2e("catalog install retry", () => {
       const popup = card.locator(".plugin-install-progress");
       let evidence: string | undefined;
       const capture = async (name: string) => {
-        if (touch || process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS !== "1") {
+        if (touch || process.env.MAX_UPDATE_E2E_SCREENSHOTS !== "1") {
           return;
         }
         const targets = name === "hover" ? [button, popup] : [button];

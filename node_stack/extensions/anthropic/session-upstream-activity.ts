@@ -6,9 +6,9 @@ import {
   type SessionCatalogContinueProviderResult,
   type SessionUpstreamActivity,
   type SessionUpstreamProbe,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { readSessionCatalogJsonlActivity } from "aurotrone/plugin-sdk/session-catalog-runtime";
-import { asSafeIntegerInRange, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { readSessionCatalogJsonlActivity } from "max/plugin-sdk/session-catalog-runtime";
+import { asSafeIntegerInRange, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { ClaudeTranscriptItem } from "./session-catalog-transcript.js";
 
 export async function linkContinued(params: {

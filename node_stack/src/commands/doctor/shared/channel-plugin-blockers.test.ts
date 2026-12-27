@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import * as manifestRegistry from "../../../plugins/manifest-registry.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import { createPluginManifestRecordFixture } from "../../../plugins/plugin-metadata.test-support.js";
@@ -49,7 +49,7 @@ function mockManifestPlugins(plugins: manifestRegistry.PluginManifestRecord[]) {
 const discordChannels = { discord: { enabled: true, token: "configured" } };
 const legacyChannels = { "legacy-chat": { token: "configured" } };
 const disabledDiscord = { discord: { enabled: false } };
-const workspaceSource: AurotroneConfig = {
+const workspaceSource: MaxConfig = {
   channels: { "workspace-chat": { enabled: true } },
   plugins: { allow: ["browser"], entries: { "workspace-chat": { enabled: true } } },
 };
@@ -60,10 +60,10 @@ const irc = () =>
 type ScanCase = [
   name: string,
   plugins: manifestRegistry.PluginManifestRecord[],
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   expected: Blocker[],
   env?: NodeJS.ProcessEnv,
-  source?: AurotroneConfig,
+  source?: MaxConfig,
   options?: Parameters<typeof scan>[3],
 ];
 
@@ -252,9 +252,9 @@ describe("channel plugin blockers", () => {
     },
   ])("diagnoses bundled opt-in owner: $reason", ({ plugins, reason, warning }) => {
     mockManifestPlugins([
-      packagePlugin("twitch", "AUROTRONE_TWITCH_ACCESS_TOKEN", { origin: "bundled" }),
+      packagePlugin("twitch", "MAX_TWITCH_ACCESS_TOKEN", { origin: "bundled" }),
     ]);
-    const hits = scan(plugins ? { plugins } : {}, { AUROTRONE_TWITCH_ACCESS_TOKEN: "configured" });
+    const hits = scan(plugins ? { plugins } : {}, { MAX_TWITCH_ACCESS_TOKEN: "configured" });
     expect(hits).toEqual([hit("twitch", reason)]);
     expect(collectConfiguredChannelPluginBlockerWarnings(hits)).toEqual([warning]);
   });

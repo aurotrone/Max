@@ -1,5 +1,5 @@
 import type { AnyChunk, TaskUpdateChunk } from "@slack/types";
-import type { AgentPlanStep, ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AgentPlanStep, ChannelProgressDraftLine } from "max/plugin-sdk/channel-outbound";
 import {
   buildSlackProgressStreamChunks,
   EMPTY_SLACK_NATIVE_STREAM_SNAPSHOT,
@@ -13,7 +13,7 @@ import { SLACK_REASONING_CONTINUED_TITLE } from "../../progress-reasoning.js";
 import { planSlackStreamUpdateFit, SlackStreamMessageLedger } from "../../stream-size.js";
 
 function isSlackTurnScopedTaskId(id: string): boolean {
-  return isSlackPlanStepTaskId(id) || id.startsWith("aurotrone");
+  return isSlackPlanStepTaskId(id) || id.startsWith("max");
 }
 
 function isSlackPlanStepTaskId(id: string): boolean {

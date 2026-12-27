@@ -1,6 +1,6 @@
 import { readBestEffortConfig, resolveGatewayPort } from "../../config/config.js";
 import { createConfigIO } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { mergeGatewayServiceEnv } from "../../daemon/service-env-merge.js";
 import type { GatewayServiceCommandConfig, GatewayServiceEnv } from "../../daemon/service-types.js";
 import { resolveGatewayService, type GatewayService } from "../../daemon/service.js";
@@ -12,13 +12,13 @@ import {
   type UpdateRequester,
 } from "../../infra/update-requester-authority.js";
 import { ignoreNonCleanupCommandError } from "../../process/exec-result.js";
-import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
+import { releaseMaxStateDatabaseCustody } from "../../state/max-state-db-cache.js";
 import { waitForGatewayHealthyRestart } from "./restart-health.js";
 
 export type GatewayLifecycleFacts = {
   command: GatewayServiceCommandConfig | null | undefined;
   env: GatewayServiceEnv;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
 };
 
 export type GatewayLifecycleContext = GatewayLifecycleFacts & {
@@ -52,7 +52,7 @@ export async function resolveGatewayLifecycleContext(
     : await service.readCommand(process.env).catch(ignoreNonCleanupCommandError);
   if (requireEffective && !command) {
     throw new Error(
-      "Updated gateway service could not be inspected; run `aurotrone gateway status --deep`.",
+      "Updated gateway service could not be inspected; run `max gateway status --deep`.",
     );
   }
   const env = mergeGatewayServiceEnv(process.env, command);
@@ -110,7 +110,7 @@ async function releasingHelperStateReaders<T>(check: () => Promise<T>): Promise<
     outcome = { error };
   }
   try {
-    await releaseAurotroneStateDatabaseCustody();
+    await releaseMaxStateDatabaseCustody();
   } catch (cleanupError) {
     throw "error" in outcome
       ? createSqliteLifecycleAggregateError(

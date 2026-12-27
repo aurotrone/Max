@@ -16,30 +16,30 @@ afterEach(() => {
 });
 
 async function convertedInstall() {
-  const home = tempDirs.make("aurotrone-resident-service-");
+  const home = tempDirs.make("max-resident-service-");
   const state = path.join(home, "state");
   const prefix = path.join(state, "git-install");
-  const release = path.join(prefix, "releases", "active", "aurotrone");
-  const npmRoot = path.join(home, "npm", "lib", "node_modules", "aurotrone");
-  const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+  const release = path.join(prefix, "releases", "active", "max");
+  const npmRoot = path.join(home, "npm", "lib", "node_modules", "max");
+  const launcher = path.join(prefix, "max-launcher.mjs");
   await fs.mkdir(path.join(release, "dist"), { recursive: true });
   await fs.writeFile(path.join(release, "dist", "index.js"), "");
-  await fs.symlink(release, path.join(prefix, "aurotrone"), "junction");
+  await fs.symlink(release, path.join(prefix, "max"), "junction");
   await fs.writeFile(launcher, "");
   await fs.mkdir(path.join(npmRoot, "dist"), { recursive: true });
-  await fs.writeFile(path.join(npmRoot, "aurotrone.mjs"), "");
+  await fs.writeFile(path.join(npmRoot, "max.mjs"), "");
   await fs.writeFile(path.join(npmRoot, "dist", "index.js"), "");
   return { home, state, prefix, npmRoot, launcher };
 }
 
-it.each(["aurotrone.mjs", "dist/index.js"])(
+it.each(["max.mjs", "dist/index.js"])(
   "keeps the converted Gateway on its resident launcher through an unmarked npm %s",
   async (entry) => {
     const { home, state, npmRoot, launcher } = await convertedInstall();
     const cliEntrypoint = path.join(npmRoot, entry);
     process.argv = [process.execPath, cliEntrypoint];
     const inputs = {
-      env: { AUROTRONE_STATE_DIR: state },
+      env: { MAX_STATE_DIR: state },
       runtime: "node" as const,
       runtimePath: process.execPath,
       port: 18789,
@@ -51,10 +51,10 @@ it.each(["aurotrone.mjs", "dist/index.js"])(
     const planned = await planCliEntrypoint({
       sourceEntrypoint: cliEntrypoint,
       sourceRoot: npmRoot,
-      packageRoot: path.join(home, "durable", "aurotrone"),
+      packageRoot: path.join(home, "durable", "max"),
       service: "gateway",
     });
-    expect(planned.planned).toBe(path.join(home, "durable", "aurotrone", "dist", "index.js"));
+    expect(planned.planned).toBe(path.join(home, "durable", "max", "dist", "index.js"));
     const fromPlannedCopy = await resolveGatewayProgramArguments({
       ...inputs,
       cliEntrypoint: planned,
@@ -79,19 +79,19 @@ it.each(["aurotrone.mjs", "dist/index.js"])(
     });
     expect(wrapped.programArguments).toEqual([process.execPath, "gateway", "--port", "18789"]);
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: state }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: state }, async () => {
       const node = await resolveNodeProgramArguments({
         runtime: "node",
         runtimePath: process.execPath,
         host: "gateway.example",
         port: 18789,
       });
-      expect(node.programArguments[1]).toBe(path.join(npmRoot, "aurotrone.mjs"));
+      expect(node.programArguments[1]).toBe(path.join(npmRoot, "max.mjs"));
     });
 
     const otherProfile = await resolveGatewayProgramArguments({
       ...inputs,
-      env: { AUROTRONE_STATE_DIR: path.join(home, "other-profile") },
+      env: { MAX_STATE_DIR: path.join(home, "other-profile") },
     });
     expect(otherProfile.programArguments.at(-4)).toBe(path.join(npmRoot, "dist", "index.js"));
   },
@@ -102,7 +102,7 @@ it("requires an existing launcher and a verified release slot", async () => {
   const cliEntrypoint = path.join(npmRoot, "dist", "index.js");
   process.argv = [process.execPath, cliEntrypoint];
   const inputs = {
-    env: { AUROTRONE_STATE_DIR: state },
+    env: { MAX_STATE_DIR: state },
     runtime: "node" as const,
     runtimePath: process.execPath,
     port: 18789,
@@ -112,7 +112,7 @@ it("requires an existing launcher and a verified release slot", async () => {
     cliEntrypoint,
   );
   await fs.writeFile(launcher, "");
-  await fs.unlink(path.join(prefix, "aurotrone"));
+  await fs.unlink(path.join(prefix, "max"));
   expect((await resolveGatewayProgramArguments(inputs)).programArguments.at(-4)).toBe(
     cliEntrypoint,
   );
@@ -120,8 +120,8 @@ it("requires an existing launcher and a verified release slot", async () => {
 
 it("plans a source copy inside a verified release instead of selecting its outside launcher", async () => {
   const { home, prefix } = await convertedInstall();
-  const sourceRoot = path.join(prefix, "aurotrone");
-  const packageRoot = path.join(home, "durable", "aurotrone");
+  const sourceRoot = path.join(prefix, "max");
+  const packageRoot = path.join(home, "durable", "max");
   await expect(
     planCliEntrypoint({
       sourceEntrypoint: path.join(sourceRoot, "dist", "index.js"),

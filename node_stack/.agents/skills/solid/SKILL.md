@@ -1,9 +1,9 @@
 ---
 name: solid
-description: Write, refactor, review, or test Solid 2 UI in Aurotrone (Control UI, plugin views, Canvas hosts), including state ownership, native custom elements, overlays, testing, performance, and lessons learned.
+description: Write, refactor, review, or test Solid 2 UI in Max (Control UI, plugin views, Canvas hosts), including state ownership, native custom elements, overlays, testing, performance, and lessons learned.
 ---
 
-# Solid 2 in Aurotrone
+# Solid 2 in Max
 
 The Control UI and plugin views (`extensions/x`, `extensions/workboard`) render with **Solid 2** (`solid-js`, `@solidjs/web`, `@solidjs/signals`, compiled by `@solidjs/vite-plugin`/`@solidjs/compiler`). Use Solid only for new code on these surfaces, not Lit or Web Awesome. The Canvas hosts also use Solid.
 
@@ -14,7 +14,7 @@ Read [ui/AGENTS.md](../../../ui/AGENTS.md) first; its state-ownership rules appl
 **Before your first edit**, read the installed `ui/node_modules/solid-js/CHEATSHEET.md`, especially its "What changed from 1.x" list. Use the installed Solid 2 API contract rather than assuming React or Solid 1 semantics. For new code or a Solid audit, then read [idioms](references/idioms.md) and [lessons](references/lessons.md); to refactor or review existing code, also use the [refactor checklist](references/refactor-checklist.md). Check `solid-js/types/client/flow.d.ts` and the installed `@solidjs/signals` / `@solidjs/web` types when choosing an API. Solid 2 has no `createAsync`: asynchronous values are ordinary computations returning promises or async iterables. `createDeferred` explicitly permits stale answers during refetch; use it only when that lag is the intended presentation contract.
 
 1. Keep synchronous domain owners in plain TypeScript. Consume one projection per owner/scope and `useApplication()` for context. Derive rather than copy. Skip guards for states the owner excludes. Subscribe to ordered events directly.
-2. Preserve light-DOM `aurotrone-*` tags, classes, and one renderer per region. Use the component returned by `defineSolidBridge` in `ui/src/lib/solid-bridge.ts`; specialized native hosts such as Tooltip retain their wrappers. Give each overlay one lifecycle owner.
+2. Preserve light-DOM `max-*` tags, classes, and one renderer per region. Use the component returned by `defineSolidBridge` in `ui/src/lib/solid-bridge.ts`; specialized native hosts such as Tooltip retain their wrappers. Give each overlay one lifecycle owner.
 3. Production rendering controllers and host updates are gone. Follow the [controller-to-Solid recipe](references/idioms.md#replace-rendering-controllers) and [component skeleton](references/components.md#component-skeleton).
 
 ## Traps that compile but break

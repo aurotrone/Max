@@ -1,8 +1,8 @@
 ---
-summary: "Use OpenRouter's unified API to access many models in Aurotrone"
+summary: "Use OpenRouter's unified API to access many models in Max"
 read_when:
   - You want a single API key for many LLMs
-  - You want to run models via OpenRouter in Aurotrone
+  - You want to run models via OpenRouter in Max
   - You want to use Jev or Parallel for typed decisions through OpenRouter
   - You want to use OpenRouter for image generation
   - You want to use OpenRouter for music generation
@@ -19,14 +19,14 @@ OpenRouter routes requests to many models behind one API and one key.
 - **CLI:** sign in with OAuth, or use a key from [openrouter.ai/keys](https://openrouter.ai/keys):
 
   ```bash
-  aurotrone onboard --auth-choice openrouter-oauth
-  aurotrone onboard --auth-choice openrouter-api-key
+  max onboard --auth-choice openrouter-oauth
+  max onboard --auth-choice openrouter-api-key
   ```
 
 Onboarding defaults to `openrouter/auto`; chat and Control UI login does not choose a model. If your model restrictions hide every OpenRouter model, login adds `openrouter/*` to them. To pick one:
 
 ```bash
-aurotrone models set openrouter/<provider>/<model>
+max models set openrouter/<provider>/<model>
 ```
 
 ## Config example
@@ -54,11 +54,11 @@ Any `openrouter/<provider>/<model>` ref from [OpenRouter's model catalog](https:
 
 You can add the routing suffixes `:nitro`, `:floor`, `:exacto`, and `:online`, alone or combined. Variants such as `:free` and `:thinking` are separate models. See [OpenRouter model variants](https://openrouter.ai/docs/guides/routing/model-variants/overview).
 
-Aurotrone sends no tools to a model whose `supported_parameters` omits `tools`. Tool definitions use `function.strict: false`; set `compat.supportsStrictMode: false` to omit the field.
+Max sends no tools to a model whose `supported_parameters` omits `tools`. Tool definitions use `function.strict: false`; set `compat.supportsStrictMode: false` to omit the field.
 
 ## Spending budget errors
 
-HTTP 403 can mean that a guardrail, workspace, or API-key spending budget is used up. Aurotrone reports this as a billing problem; signing in again does not help. Wait for the reported reset time or ask your administrator to raise the limit. Lifetime workspace budgets do not reset. See OpenRouter's [budget errors](https://openrouter.ai/docs/api_reference/errors-and-debugging#budget-errors) and [workspace budgets](https://openrouter.ai/docs/guides/features/workspaces/workspace-budgets).
+HTTP 403 can mean that a guardrail, workspace, or API-key spending budget is used up. Max reports this as a billing problem; signing in again does not help. Wait for the reported reset time or ask your administrator to raise the limit. Lifetime workspace budgets do not reset. See OpenRouter's [budget errors](https://openrouter.ai/docs/api_reference/errors-and-debugging#budget-errors) and [workspace budgets](https://openrouter.ai/docs/guides/features/workspaces/workspace-budgets).
 
 ## Typed decisions
 
@@ -218,11 +218,11 @@ and returns one reply. It is slower than a single model, so keep the panel small
 }
 ```
 
-Do not set `tool_choice` to `"required"` to force Fusion; it may pick an Aurotrone tool
+Do not set `tool_choice` to `"required"` to force Fusion; it may pick an Max tool
 instead. To test:
 
 ```bash
-aurotrone infer model run --local \
+max infer model run --local \
   --model openrouter/openrouter/fusion \
   --prompt "Reply with exactly: FUSION_OK" \
   --json
@@ -234,17 +234,17 @@ OAuth and manual setup both store an API key in the `openrouter:default` auth pr
 To sign in again or rotate the key:
 
 ```bash
-aurotrone models auth login --provider openrouter --method oauth
-aurotrone models auth login --provider openrouter --method api-key
+max models auth login --provider openrouter --method oauth
+max models auth login --provider openrouter --method api-key
 ```
 
-On `openrouter.ai` requests, Aurotrone adds these app-attribution headers. It does **not**
+On `openrouter.ai` requests, Max adds these app-attribution headers. It does **not**
 send them, or prompt-cache markers, to other base URLs.
 
 | Header                    | Value                      |
 | ------------------------- | -------------------------- |
-| `HTTP-Referer`            | `https://aurotrone.ai`      |
-| `X-OpenRouter-Title`      | `Aurotrone`                 |
+| `HTTP-Referer`            | `https://max.ai`      |
+| `X-OpenRouter-Title`      | `Max`                 |
 | `X-OpenRouter-Categories` | `personal-agent,cli-agent` |
 
 ## Advanced configuration

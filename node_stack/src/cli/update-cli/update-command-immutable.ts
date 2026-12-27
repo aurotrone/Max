@@ -12,7 +12,7 @@ import { quoteCliArg } from "../quote-cli-arg.js";
 import { parseUpdateTimeoutMs, resolveUpdateRoot, type UpdateCommandOptions } from "./shared.js";
 
 const PREPARATION_ONLY =
-  "Preparation only. Enable activation explicitly with aurotrone update adopt-immutable --enable-activation and the installation's original adoption arguments.";
+  "Preparation only. Enable activation explicitly with max update adopt-immutable --enable-activation and the installation's original adoption arguments.";
 
 type ActivationResult = Awaited<
   ReturnType<typeof import("../../infra/update-immutable-activation.js").activateImmutableUpdate>
@@ -21,10 +21,10 @@ type ActivationResult = Awaited<
 const ACTIVATION_MESSAGES: Record<Exclude<ActivationResult["status"], "error">, string> = {
   succeeded: "Immutable activation verified; the recovery record was retired.",
   "rolled-back":
-    "The sealed predecessor is serving. The activation record remains available for aurotrone update recover.",
+    "The sealed predecessor is serving. The activation record remains available for max update recover.",
   "already-current": "The immutable installation has no activation work to recover.",
   pending:
-    "Immutable activation remains pending. Run aurotrone update recover --root <installation-root> to verify the serving generation.",
+    "Immutable activation remains pending. Run max update recover --root <installation-root> to verify the serving generation.",
 };
 
 function activationMessage(result: ActivationResult): string {
@@ -78,7 +78,7 @@ export async function refuseImmutableUpdateActivation(
   );
   if (installation) {
     reportImmutableFailure(
-      "Immutable installations use aurotrone update for preparation and enabled activation, or aurotrone update recover --root <installation-root> for retained recovery. update repair does not own this installation.",
+      "Immutable installations use max update for preparation and enabled activation, or max update recover --root <installation-root> for retained recovery. update repair does not own this installation.",
       opts.json,
       "immutable-repair-unsupported",
     );
@@ -99,7 +99,7 @@ export async function tryRunImmutableUpdateCommand(opts: UpdateCommandOptions): 
   if (!opts.dryRun && (await hasReleaseUpdateOwner())) {
     const command = [
       process.execPath,
-      path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
+      path.join(resolvePrefix(), "max-launcher.mjs"),
       "update",
     ]
       .map(quoteCliArg)
@@ -128,7 +128,7 @@ export async function tryRunImmutableUpdateCommand(opts: UpdateCommandOptions): 
       opts.run
     ) {
       throw new Error(
-        "Immutable updates support official main or --sha only. Use aurotrone update recover --root <installation-root> for retained activation recovery; channel switching and package overrides are unsupported.",
+        "Immutable updates support official main or --sha only. Use max update recover --root <installation-root> for retained activation recovery; channel switching and package overrides are unsupported.",
       );
     }
     timeoutMs = parseUpdateTimeoutMs(opts.timeout);
@@ -257,8 +257,8 @@ export async function updateAdoptImmutableCommand(
   } else {
     defaultRuntime.log(
       installation.activationEnabled
-        ? "Recorded immutable installation ownership with native activation enabled. aurotrone update can prepare, activate, and verify sealed generations."
-        : "Recorded immutable installation ownership. aurotrone update can now prepare sealed generations.",
+        ? "Recorded immutable installation ownership with native activation enabled. max update can prepare, activate, and verify sealed generations."
+        : "Recorded immutable installation ownership. max update can now prepare sealed generations.",
     );
     if (!installation.activationEnabled) {
       defaultRuntime.log(PREPARATION_ONLY);

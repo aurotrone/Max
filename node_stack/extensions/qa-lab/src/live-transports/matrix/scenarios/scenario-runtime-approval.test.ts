@@ -68,7 +68,7 @@ it.each([
               type: "m.room.message",
               content: {
                 body: "Review this request",
-                "com.aurotrone.approval": {
+                "com.max.approval": {
                   id: approvalId,
                   kind,
                   version: 1,

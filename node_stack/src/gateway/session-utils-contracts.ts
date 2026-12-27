@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { findModelCatalogEntry } from "../agents/model-catalog-lookup.js";
 import type { selectModelCatalogRuntimeEntry } from "../agents/model-catalog-view.js";
 import type { resolveSessionModelRef } from "../agents/session-model-ref.js";

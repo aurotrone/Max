@@ -1,5 +1,5 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { AgentDefaultsSchema } from "./zod-schema.agent-defaults.js";
@@ -92,7 +92,7 @@ export const AgentsSchema = z
         code: z.ZodIssueCode.custom,
         path: ["ownership"],
         message:
-          'multi-agent rosters require agents.ownership="explicit" or one legacy default=true marker; add agents.ownership="explicit" or run aurotrone doctor',
+          'multi-agent rosters require agents.ownership="explicit" or one legacy default=true marker; add agents.ownership="explicit" or run max doctor',
       });
     }
   })

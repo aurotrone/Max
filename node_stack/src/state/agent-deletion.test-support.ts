@@ -11,40 +11,40 @@ import { purgeAgentSessionStoreEntries } from "../config/sessions/cleanup-servic
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { purgeDeletedAgentSessionEntries } from "../config/sessions/session-agent-purge.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { assertNoAurotroneAgentDatabaseLeases } from "./aurotrone-agent-db-lease.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
+import { assertNoMaxAgentDatabaseLeases } from "./max-agent-db-lease.js";
+import { registerMaxAgentDatabaseAsyncResource } from "./max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
-import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
+import { captureMaxAgentDatabaseExecution } from "./max-agent-execution.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "./max-state-db.js";
 
 export function useAgentDeletionFixture() {
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       vi.restoreAllMocks();
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       closeAuthProfileReadPool();
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     }),
   );
   return ({ shared = false, retained = false } = {}) => {
     const root = fs.realpathSync(dirs.make("agent-delete-cleanup-"));
-    const env = { AUROTRONE_STATE_DIR: root };
+    const env = { MAX_STATE_DIR: root };
     const options = { agentId: "worker", env };
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       ...options,
       ...(shared ? { agentId: "kept", path: path.join(root, "shared.sqlite") } : {}),
     });
@@ -67,7 +67,7 @@ export function useAgentDeletionFixture() {
       write("before");
     }
     if (!retained) {
-      closeAurotroneAgentDatabaseByPath(database.path);
+      closeMaxAgentDatabaseByPath(database.path);
     }
     const entry = {
       agentId: "worker",
@@ -81,7 +81,7 @@ export function useAgentDeletionFixture() {
     };
     const purgeStore = (
       deletion: Pick<AgentDeletionOperation, "runDatabaseCleanup">,
-      config: AurotroneConfig = cfg,
+      config: MaxConfig = cfg,
     ) =>
       withEnvAsync(env, () =>
         purgeAgentSessionStoreEntries(config, "worker", {
@@ -98,11 +98,11 @@ export function useAgentDeletionFixture() {
       scope,
       write,
       purgeStore,
-      open: () => openAurotroneAgentDatabase(options),
+      open: () => openMaxAgentDatabase(options),
       resource: (close = async () => {}) =>
-        registerAurotroneAgentDatabaseAsyncResource({ ...target, revoke: () => {}, close }),
+        registerMaxAgentDatabaseAsyncResource({ ...target, revoke: () => {}, close }),
       read: () => loadSessionEntryReadOnly(scope)?.sessionId,
-      assertDrained: () => assertNoAurotroneAgentDatabaseLeases("worker", { env }),
+      assertDrained: () => assertNoMaxAgentDatabaseLeases("worker", { env }),
       replaceJournal: () =>
         beginAgentDeletionJournal(
           { ...entry, operationId: "replacement", deleteFiles: true },
@@ -119,11 +119,11 @@ export function useAgentDeletionFixture() {
       withDeletion: <T>(run: (deletion: AgentDeletionOperation) => Promise<T>) =>
         withAgentDeletion("worker", async (begin) => run(await begin(entry)), { env }),
       async retain() {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
         const retainedTarget = { ...target, env };
         return {
           target: retainedTarget,
-          retained: captureAurotroneAgentDatabaseExecution(retainedTarget),
+          retained: captureMaxAgentDatabaseExecution(retainedTarget),
         };
       },
       sharedStore() {
@@ -132,7 +132,7 @@ export function useAgentDeletionFixture() {
           agentId: "kept",
           path: path.join(root, "shared.sqlite"),
         };
-        const sharedDatabase = openAurotroneAgentDatabase(sharedOptions);
+        const sharedDatabase = openMaxAgentDatabase(sharedOptions);
         const workerScope = {
           ...options,
           storePath: sharedDatabase.path,

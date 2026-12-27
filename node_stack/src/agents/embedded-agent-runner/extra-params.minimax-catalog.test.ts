@@ -1,4 +1,4 @@
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveAgentReasoningOption } from "../../../packages/agent-core/src/reasoning.js";
 import { createAnthropicResponse } from "../../../packages/ai/src/provider-transport-parity.test-support.js";
@@ -81,7 +81,7 @@ it.each([undefined, "off", "high"] as const)(
       model: id,
       level: requested,
       catalog: [model],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       providerPolicySource: { providers: [{ provider: plugin }] },
     });
     const level = mapThinkingLevelForProvider(selection.level, model);

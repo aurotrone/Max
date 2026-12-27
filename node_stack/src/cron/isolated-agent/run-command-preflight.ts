@@ -20,9 +20,9 @@ export function resolveCronCommandPromptPreflight(
     `Automation ${job.id} cannot run its requested command because the agent prompt contains ` +
     'a "Command to run:" block but toolsAllow does not grant shell/process access. ' +
     `No command was executed. Recreate it as a command automation with ` +
-    '`aurotrone automations add ... --command "<shell>"`, or explicitly reauthorize this job ' +
+    '`max automations add ... --command "<shell>"`, or explicitly reauthorize this job ' +
     `from a trusted operator shell with ` +
-    `\`aurotrone automations edit ${job.id} --tools exec,process\`.`;
+    `\`max automations edit ${job.id} --tools exec,process\`.`;
   return {
     status: "error",
     error,

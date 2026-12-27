@@ -1,18 +1,18 @@
 import {
   createMeetingBrowserAudioCaptureSource,
   type MeetingBrowserAudioCaptureRequest,
-} from "aurotrone/plugin-sdk/meeting-page-script-runtime";
+} from "max/plugin-sdk/meeting-page-script-runtime";
 import { GOOGLE_MEET_CAPTION_OBSERVER_SOURCE } from "./google-meet-caption-observer-source.js";
 import { normalizeMeetUrlForReuse } from "./google-meet-urls.js";
 
 export function meetAudioCaptureScript(params: MeetingBrowserAudioCaptureRequest): string {
   return createMeetingBrowserAudioCaptureSource({
     ...params,
-    webAudioPlaybackGlobal: "__aurotroneMeetPlayback",
+    webAudioPlaybackGlobal: "__maxMeetPlayback",
     ownershipSource: `
       const expectedUrl = ${JSON.stringify(normalizeMeetUrlForReuse(params.meetingUrl))};
       const currentUrl = new URL(location.href);
-      return Boolean(expectedUrl && window.__aurotroneMeetAudioSession === sessionId &&
+      return Boolean(expectedUrl && window.__maxMeetAudioSession === sessionId &&
         currentUrl.origin + currentUrl.pathname.toLowerCase().replace(/^[/]meet[/]/, "/").replace(/[/]$/, "") === expectedUrl &&
         [...document.querySelectorAll("button")].some((button) =>
           /leave call/i.test(button.getAttribute("aria-label") || button.textContent || "")));
@@ -47,12 +47,12 @@ export function meetStatusScript(params: {
   const pageText = text(document.body).toLowerCase();
   const host = location.hostname.toLowerCase();
   const googleLoginRequired = host === "accounts.google.com" || /use your google account|to continue to google meet|choose an account|sign in to (join|continue)/i.test(pageText);
-  if (!readOnly && host === "meet.google.com" && !googleLoginRequired && allowMicrophone && captionSessionId && !window.__aurotroneMeetPlayback?.early) {
+  if (!readOnly && host === "meet.google.com" && !googleLoginRequired && allowMicrophone && captionSessionId && !window.__maxMeetPlayback?.early) {
     const inCall = buttons().some((button) => /leave call/i.test(buttonLabel(button)));
     // Custom input bridges can adopt active calls without browser capture.
     // Managed capture checks early observation itself before it collects audio.
     if (!inCall) {
-      const reloadKey = "__aurotroneMeetPlaybackReload";
+      const reloadKey = "__maxMeetPlaybackReload";
       if (${JSON.stringify(params.autoJoin)} && sessionStorage.getItem(reloadKey) !== captionSessionId) {
         sessionStorage.setItem(reloadKey, captionSessionId);
         setTimeout(() => location.reload(), 0);
@@ -61,7 +61,7 @@ export function meetStatusScript(params: {
       return JSON.stringify({ inCall, manualAction: manualActionFor("meet-playback-observer-required", "Rejoin this Meet after native WebAudio observation is available."), url: location.href, notes: [] });
     }
   }
-  if (!readOnly && window.__aurotroneMeetPlayback?.early) sessionStorage.removeItem("__aurotroneMeetPlaybackReload");
+  if (!readOnly && window.__maxMeetPlayback?.early) sessionStorage.removeItem("__maxMeetPlaybackReload");
   const buttonLabels = buttons().map(buttonLabel).filter(Boolean);
   const notes = [];
   let audioInputRouted;
@@ -82,7 +82,7 @@ export function meetStatusScript(params: {
     });
   const audioDeviceFamily = (value) => {
     const label = String(value || '');
-    if (/\\bAurotrone Meeting Audio\\b/i.test(label)) return 'aurotrone-meeting-audio';
+    if (/\\bMax Meeting Audio\\b/i.test(label)) return 'max-meeting-audio';
     if (/\\bBlackHole\\s+2ch\\b/i.test(label)) return 'blackhole-2ch';
     return undefined;
   };
@@ -216,7 +216,7 @@ export function meetStatusScript(params: {
         audioInputRouteError = 'A supported virtual microphone was not visible to Meet.';
         return;
       }
-      audioInputDeviceLabel = input.label || 'Aurotrone meeting audio';
+      audioInputDeviceLabel = input.label || 'Max meeting audio';
       const inputFamily = audioDeviceFamily(audioInputDeviceLabel);
       if (audioDeviceFamily(selectedMicrophoneLabel()) === inputFamily) {
         audioInputRouted = true;
@@ -293,14 +293,14 @@ export function meetStatusScript(params: {
   if (join) join.click();
   const inCall = buttons().some((button) => /leave call/i.test(button.getAttribute('aria-label') || text(button)));
   if (!readOnly && inCall && captionSessionId) {
-    const activeCapture = window.__aurotroneMeetingRemoteAudio;
+    const activeCapture = window.__maxMeetingRemoteAudio;
     if (activeCapture && activeCapture.sessionId !== captionSessionId) {
       return JSON.stringify({ inCall: false, manualAction: manualActionFor("meet-session-conflict", "This Meet tab belongs to another active audio session."), url: location.href, notes });
     }
-    window.__aurotroneMeetAudioSession = captionSessionId;
+    window.__maxMeetAudioSession = captionSessionId;
   }
   const routeMeetAudioOutput = async () => {
-    const remoteCapture = window.__aurotroneMeetingRemoteAudio;
+    const remoteCapture = window.__maxMeetingRemoteAudio;
     if (remoteCapture && remoteCapture.sessionId === captionSessionId && remoteCapture.isCurrent()) {
       if (!readOnly) remoteCapture.scan();
       audioOutputRouted = remoteCapture.isCurrent();
@@ -359,7 +359,7 @@ export function meetStatusScript(params: {
         }
       }
       audioOutputRouted = mediaElements.some((element) => element.sinkId === output.deviceId);
-      audioOutputDeviceLabel = output.label || "Aurotrone meeting audio";
+      audioOutputDeviceLabel = output.label || "Max meeting audio";
       if (!readOnly && audioOutputRouted) {
         notes.push(
           routed > 0
@@ -388,20 +388,20 @@ export function meetStatusScript(params: {
     : undefined;
   let manualAction;
   if (!inCall && googleLoginRequired) {
-    manualAction = manualActionFor("google-login-required", "Sign in to Google in the Aurotrone browser profile, then retry the Meet join.");
+    manualAction = manualActionFor("google-login-required", "Sign in to Google in the Max browser profile, then retry the Meet join.");
   } else if (!inCall && joinElsewhere) {
     manualAction = manualActionFor("meet-session-conflict", "Meet is already active in another tab or device. Leave that session or reuse an English-pinned tab before retrying.");
   } else if (!inCall && /asking to be let in|you.?ll join when someone lets you in|waiting to be let in|ask to join/i.test(pageText)) {
-    manualAction = manualActionFor("meet-admission-required", "Admit the Aurotrone browser participant in Google Meet, then retry speech.");
+    manualAction = manualActionFor("meet-admission-required", "Admit the Max browser participant in Google Meet, then retry speech.");
   } else if (permissionNeeded) {
-    manualAction = manualActionFor("meet-permission-required", allowMicrophone ? "Allow microphone/camera/speaker permissions for Meet in the Aurotrone browser profile, then retry." : "Join without microphone/camera permissions in the Aurotrone browser profile, then retry.");
+    manualAction = manualActionFor("meet-permission-required", allowMicrophone ? "Allow microphone/camera/speaker permissions for Meet in the Max browser profile, then retry." : "Join without microphone/camera permissions in the Max browser profile, then retry.");
   } else if (inCall && allowMicrophone && (audioInputRouted !== true || audioOutputRouted !== true)) {
     manualAction = manualActionFor(
       "meet-audio-choice-required",
-      "Select BlackHole 2ch or Aurotrone Meeting Audio as both the Meet microphone and speaker, then retry."
+      "Select BlackHole 2ch or Max Meeting Audio as both the Meet microphone and speaker, then retry."
     );
   } else if (!inCall && (allowMicrophone ? !microphoneChoice : !noMicrophoneChoice) && /do you want people to hear you in the meeting/i.test(pageText)) {
-    manualAction = manualActionFor("meet-audio-choice-required", allowMicrophone ? "Meet is showing the microphone choice. Click Use microphone in the Aurotrone browser profile, then retry." : "Meet is showing the microphone choice. Choose the no-microphone option in the Aurotrone browser profile, then retry.");
+    manualAction = manualActionFor("meet-audio-choice-required", allowMicrophone ? "Meet is showing the microphone choice. Click Use microphone in the Max browser profile, then retry." : "Meet is showing the microphone choice. Choose the no-microphone option in the Max browser profile, then retry.");
   }
   return JSON.stringify({
     clickedJoin: Boolean(join),

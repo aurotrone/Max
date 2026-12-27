@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { intersectExecPolicyCeilings } from "../infra/exec-policy.js";
 import { prepareSandboxFsContext } from "../skills/runtime/refresh.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import type { ExecToolDefaults } from "./bash-tools.exec-types.js";
 import { nodeCommand } from "./bash-tools.lifecycle.test-support.js";
@@ -22,13 +22,13 @@ describe("coding-tool exec working directory", () => {
   let codingRoot: string;
 
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-coding-exec-workdir-");
+    root = tempDirs.make("max-coding-exec-workdir-");
     codingRoot = path.join(root, "workspace");
     fs.mkdirSync(path.join(codingRoot, "nested"), { recursive: true });
     fs.mkdirSync(path.join(codingRoot, "~"));
     fs.mkdirSync(path.join(root, "sibling"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "0");
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "0");
     if (process.platform !== "win32") {
       vi.stubEnv("SHELL", "/bin/sh");
     }
@@ -41,7 +41,7 @@ describe("coding-tool exec working directory", () => {
 
   afterEach(() => {
     resetProcessRegistryForTests();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
   });
 
@@ -169,7 +169,7 @@ describe("coding-tool exec working directory", () => {
     expect(result.details).toMatchObject({ status: "completed", exitCode: 0 });
     const output = result.content.find((entry) => entry.type === "text")?.text;
     const created = JSON.parse(output!);
-    const scratch = path.join(fs.realpathSync(codingRoot), ".aurotrone", "tmp");
+    const scratch = path.join(fs.realpathSync(codingRoot), ".max", "tmp");
     expect(path.dirname(path.dirname(created.file))).toBe(scratch);
     expect(created).toMatchObject({ tmp: scratch, temp: scratch });
     expect(fs.readFileSync(created.file, "utf8")).toBe("scratch");

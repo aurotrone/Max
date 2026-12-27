@@ -14,12 +14,12 @@ it.each([
   { major: 10, onPath: false },
   { major: 10, onPath: true },
 ])("uses the installed pnpm $major home (already on PATH: $onPath)", async ({ major, onPath }) => {
-  await withTestDir({ prefix: "aurotrone-update-pnpm-env-" }, async (base) => {
+  await withTestDir({ prefix: "max-update-pnpm-env-" }, async (base) => {
     const pnpmHome = path.join(base, "pnpm home");
     const binDir = major === 11 ? path.join(pnpmHome, "bin") : pnpmHome;
     const globalRoot = path.join(pnpmHome, "global", major === 11 ? "v11" : "5");
     const projectRoot = major === 11 ? path.join(globalRoot, "project") : globalRoot;
-    const packageRoot = path.join(projectRoot, "node_modules", "aurotrone");
+    const packageRoot = path.join(projectRoot, "node_modules", "max");
     const otherBin = path.join(base, "other-bin");
     if (major === 10) {
       await writePackageRoot(packageRoot, "1.0.0");
@@ -30,10 +30,10 @@ it.each([
     await fs.mkdir(otherBin);
     await fs.writeFile(
       path.join(projectRoot, "package.json"),
-      '{"dependencies":{"aurotrone":"1.0.0"}}',
+      '{"dependencies":{"max":"1.0.0"}}',
     );
     if (major === 11) {
-      await fs.symlink(projectRoot, path.join(globalRoot, "hash-aurotrone"), "dir");
+      await fs.symlink(projectRoot, path.join(globalRoot, "hash-max"), "dir");
     } else {
       await fs.writeFile(path.join(projectRoot, "node_modules", ".modules.yaml"), "");
     }
@@ -98,7 +98,7 @@ console.log(args[0] === "root" ? path.join(project, "5", "node_modules") : bin);
       const result = await validatePnpmIsolatedUpdate({
         ...commandOptions,
         installTarget,
-        packageName: "aurotrone",
+        packageName: "max",
         env,
       });
       expect(result.failedStep).toBeNull();
@@ -114,7 +114,7 @@ console.log(args[0] === "root" ? path.join(project, "5", "node_modules") : bin);
     } else {
       const runStep = vi.fn(async (step: Parameters<typeof packageUpdateStepResult>[0]) => {
         expect(step.argv[0]).toBe(pnpmCommand);
-        expect(step.cwd).toContain(path.join(pnpmHome, ".aurotrone-update-native-"));
+        expect(step.cwd).toContain(path.join(pnpmHome, ".max-update-native-"));
         return packageUpdateStepResult(step, {
           exitCode: 1,
           stderrTail: "proof stopped before install",
@@ -124,8 +124,8 @@ console.log(args[0] === "root" ? path.join(project, "5", "node_modules") : bin);
         ...commandOptions,
         installTarget,
         packageRoot,
-        packageName: "aurotrone",
-        installSpec: "aurotrone@2.0.0",
+        packageName: "max",
+        installSpec: "max@2.0.0",
         env,
         runStep,
       });

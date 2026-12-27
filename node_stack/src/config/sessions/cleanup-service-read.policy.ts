@@ -1,4 +1,4 @@
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { shouldPreserveMaintenanceEntry } from "./store-maintenance.js";
 import type { SessionEntry } from "./types.js";

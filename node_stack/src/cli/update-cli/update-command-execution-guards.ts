@@ -18,7 +18,7 @@ import {
   type UpdateRunWriteOptions,
 } from "../../infra/update-run-write.async.js";
 import { resolveCommandProcessSignal } from "../../process/exec-spawn.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { sleep } from "../../utils/sleep.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type { UpdateCommandExecutionGuards } from "./update-command-execution.types.js";
@@ -135,7 +135,7 @@ export function createUpdateCommandExecutionGuards(
       }
       throw new UpdatePreMutationError(
         "state-maintenance-busy",
-        `Update deferred while waiting for state maintenance. ${formatErrorMessage(maintenance)} Let the maintenance owner finish, then retry aurotrone update.`,
+        `Update deferred while waiting for state maintenance. ${formatErrorMessage(maintenance)} Let the maintenance owner finish, then retry max update.`,
         { cause },
       );
     }
@@ -154,7 +154,7 @@ export function createUpdateCommandExecutionGuards(
     };
     assertAccepting();
     const capturedEnv = cloneEnvWithPlatformSemantics(run?.env ?? process.env);
-    const context = captureAurotroneStateWorkerContext({ env: capturedEnv });
+    const context = captureMaxStateWorkerContext({ env: capturedEnv });
     return {
       env: capturedEnv,
       context,

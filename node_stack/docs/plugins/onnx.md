@@ -19,7 +19,7 @@ examples, and provider-neutral plugin API.
 
 ## Setup
 
-This adapter requires the prepared decision-provider V2 API. Released Aurotrone
+This adapter requires the prepared decision-provider V2 API. Released Max
 `2026.10.4` exposes V1 only. Use a matching source checkout until a supporting
 paired host/plugin release is available. The normal release process aligns
 plugin API and build versions with the host; the older installation floor alone
@@ -28,16 +28,16 @@ package and is not bundled into core.
 
 ### Current development checkout
 
-Until a supporting release is available, use an Aurotrone source checkout that
+Until a supporting release is available, use an Max source checkout that
 contains both the prepared decision-provider V2 API and `extensions/onnx`. Build that
 checkout with `pnpm install --frozen-lockfile` and `pnpm build`, then enable the
 plugin and select its model using the configuration below. Run commands from
 the checkout:
 
 ```sh
-pnpm aurotrone onnx models
-pnpm aurotrone onnx download gliclass-edge-v3.0
-pnpm aurotrone onnx probe gliclass-edge-v3.0
+pnpm max onnx models
+pnpm max onnx download gliclass-edge-v3.0
+pnpm max onnx probe gliclass-edge-v3.0
 ```
 
 The checkout's co-versioned source plugins use the host's development API. This
@@ -49,10 +49,10 @@ V1 decision-provider contract.
 On a compatible host, install the locally built package and prepare a model:
 
 ```sh
-aurotrone plugins install npm-pack:/path/to/aurotrone-onnx.tgz
-aurotrone onnx models
-aurotrone onnx download gliclass-edge-v3.0
-aurotrone onnx probe gliclass-edge-v3.0
+max plugins install npm-pack:/path/to/max-onnx.tgz
+max onnx models
+max onnx download gliclass-edge-v3.0
+max onnx probe gliclass-edge-v3.0
 ```
 
 ### Configuration
@@ -79,7 +79,7 @@ The default artifact directory is `<stateDir>/models/onnx`. Set the plugin's
 `modelDir` to use another directory; the `download`, `verify`, and `probe` commands also
 accept `--model-dir <path>`. Artifacts are grouped by model ID. Downloads use fixed
 repository revisions, sizes, and SHA256 hashes. Existing mismatched files are
-refused rather than overwritten. `aurotrone onnx verify <model>` checks an installation.
+refused rather than overwritten. `max onnx verify <model>` checks an installation.
 Verification and cached-download checks stream the files, so checking a large
 graph does not require a graph-sized memory buffer. Inference still loads
 verified graph bytes into its worker.
@@ -104,17 +104,17 @@ The hosted presets use FP32 graphs. Model licenses and conversion sources are
 linked from the original [GLiClass](https://github.com/Knowledgator/GLiClass),
 [GLiNER2](https://github.com/fastino-ai/GLiNER2), and
 [DeBERTa model](https://huggingface.co/MoritzLaurer/deberta-v3-base-zeroshot-v2.0)
-pages. Downloaded weights remain separate from Aurotrone's package.
+pages. Downloaded weights remain separate from Max's package.
 
 For Instruct models, use the installed plugin's `dist/scripts/export-gliclass-instruct.py`
 helper with the pinned Python packages listed by `--help`. Supply a local copy of
-the exact official checkpoint revision printed by `aurotrone onnx models`:
+the exact official checkpoint revision printed by `max onnx models`:
 
 ```sh
 python export-gliclass-instruct.py --model edge \
   --source /path/to/checkpoint \
   --output /path/to/models/gliclass-instruct-edge-v1.0
-aurotrone onnx verify gliclass-instruct-edge-v1.0 --model-dir /path/to/models
+max onnx verify gliclass-instruct-edge-v1.0 --model-dir /path/to/models
 ```
 
 The helper verifies the source files, runs without remote model code or downloads,

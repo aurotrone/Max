@@ -10,7 +10,7 @@ import { resolveRegisteredRepository } from "./repository-paths.js";
 import { resolveManagedWorktreeRoot } from "./storage-root.js";
 import type { ManagedWorktreeRecord } from "./types.js";
 
-const REMOVING_PREFIX = ".aurotrone-removing-";
+const REMOVING_PREFIX = ".max-removing-";
 
 export function retiredCheckoutName(id: string): string {
   const record = /^[a-zA-Z0-9_-]{1,128}$/u.test(id) ? `${id}.` : "";
@@ -50,7 +50,7 @@ async function existingCanonicalPathKey(target: string): Promise<string | undefi
 }
 
 export function isOwnedScratchRepository(repoRoot: string): boolean {
-  return `${repoRoot}${path.sep}`.includes(`${path.sep}.aurotrone${path.sep}tmp${path.sep}`);
+  return `${repoRoot}${path.sep}`.includes(`${path.sep}.max${path.sep}tmp${path.sep}`);
 }
 
 export function createOrphanPathProtection(
@@ -114,7 +114,7 @@ export function createOrphanPathProtection(
   }
 
   async function protects(target: string, customParent?: string): Promise<boolean> {
-    if (/^\.aurotrone-retiring-[a-f0-9-]{36}$/u.test(path.basename(target))) {
+    if (/^\.max-retiring-[a-f0-9-]{36}$/u.test(path.basename(target))) {
       return true;
     }
     const targetKey = await existingCanonicalPathKey(target);

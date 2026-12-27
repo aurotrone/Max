@@ -64,7 +64,7 @@ vi.mock("../channels/message/runtime.js", async (importOriginal) => {
 });
 
 export function useClientVoiceDigestHarness() {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   let stateDir: string;
   const tempDirs = useAutoCleanupTempDirTracker((remove) => {
     afterEach(async () => {
@@ -80,8 +80,8 @@ export function useClientVoiceDigestHarness() {
   });
 
   beforeEach(async ({ onTestFinished }) => {
-    stateDir = await fs.realpath(tempDirs.make("aurotrone-voice-digest-retry-"));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = await fs.realpath(tempDirs.make("max-voice-digest-retry-"));
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     sendDurableMessageBatch.mockReset().mockResolvedValue({ status: "sent" });
     setRuntimeConfigSnapshot({});
     onTestFinished(clearRuntimeConfigSnapshot);

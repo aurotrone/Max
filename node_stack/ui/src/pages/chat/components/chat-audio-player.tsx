@@ -713,7 +713,7 @@ function ChatAudioPlayerContent(
   );
 }
 
-defineSolidBridge("aurotrone-chat-audio-player", ChatAudioPlayerContent, {
+defineSolidBridge("max-chat-audio-player", ChatAudioPlayerContent, {
   propertyChanged: (host, key) => inputHandlers.get(host)?.(key),
   properties: {
     src: { default: "" },
@@ -734,6 +734,6 @@ defineSolidBridge("aurotrone-chat-audio-player", ChatAudioPlayerContent, {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-audio-player": SolidBridgeElement<ChatAudioPlayerProps>;
+    "max-chat-audio-player": SolidBridgeElement<ChatAudioPlayerProps>;
   }
 }

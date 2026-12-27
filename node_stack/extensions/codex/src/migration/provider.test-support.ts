@@ -3,17 +3,17 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   loadAuthProfileStoreForSecretsRuntime,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/agent-runtime";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import type { CodexAppServerCloseResult } from "../app-server/transport.js";
@@ -166,8 +166,8 @@ function loadTargetAuthStore(fixture: { stateDir: string }, agentId = "main") {
 
 async function createCodexTestRoot(): Promise<string> {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-migrate-codex-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-migrate-codex-",
   });
   tempWorkspaces.push(workspace);
   return workspace.dir;
@@ -186,8 +186,8 @@ async function createCodexFixture(): Promise<{
   const stateDir = path.join(root, "state");
   const workspaceDir = path.join(root, "workspace");
   vi.stubEnv("HOME", homeDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_AGENT_DIR", "");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_AGENT_DIR", "");
   await writeFile(path.join(codexHome, "skills", "tweet-helper", "SKILL.md"), "# Tweet helper\n");
   await writeFile(path.join(codexHome, "skills", ".system", "system-skill", "SKILL.md"));
   await writeFile(path.join(homeDir, ".agents", "skills", "personal-style", "SKILL.md"));
@@ -224,7 +224,7 @@ function createConfigRuntime(
           previousHash: null,
         });
         return {
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           previousHash: null,
           persistedHash: "test-persisted-hash",
           snapshot: {} as never,
@@ -282,9 +282,9 @@ afterEach(async () => {
   sourceAppServerClientScope.mockReset();
   defaultCodexAppInventoryCache.clear();
   for (const workspace of tempWorkspaces) {
-    await closeAurotroneAgentDatabasesAsync(workspace.dir);
+    await closeMaxAgentDatabasesAsync(workspace.dir);
   }
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await Promise.all(tempWorkspaces.splice(0).map((workspace) => workspace.cleanup()));
 });
 

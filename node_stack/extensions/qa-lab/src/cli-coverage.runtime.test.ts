@@ -55,7 +55,7 @@ describe("qa coverage command", () => {
       const repoRoot = await tempDirs.makeTempDir("qa-coverage-input-");
       await fs.copyFile(path.resolve("taxonomy.yaml"), path.join(repoRoot, "taxonomy.yaml"));
       const legacyEvidence = {
-        kind: "aurotrone.qa.evidence-summary",
+        kind: "max.qa.evidence-summary",
         schemaVersion: 2,
         generatedAt: "2026-10-01T00:00:00Z",
         evidenceMode: "slim",
@@ -114,7 +114,7 @@ describe("qa coverage command", () => {
   });
   it.each<[Parameters<typeof runQaCoverageReportCommand>[0], string[], string | undefined]>([
     [{}, ["# QA Coverage Inventory", "session-memory.embedding-search-recall"], undefined],
-    [{ tools: true }, ["# Aurotrone Runtime Tool Coverage", "codex-native-workspace"], undefined],
+    [{ tools: true }, ["# Max Runtime Tool Coverage", "codex-native-workspace"], undefined],
     [
       { repoRoot: process.cwd(), match: ["image roundtrip"] },
       [
@@ -144,7 +144,7 @@ describe("qa coverage command", () => {
     const scenario = summary.scenarios[0];
     scenario.runtimeParity.drift = "tool-call-shape";
     scenario.runtimeParity.driftDetails = "Codex emitted no web_search call";
-    scenario.runtimeParity.cells.aurotrone.toolCalls = [
+    scenario.runtimeParity.cells.max.toolCalls = [
       { tool: "web_search", argsHash: "a", resultHash: "r" },
     ];
     scenario.runtimeParity.cells.codex.toolCalls = [];

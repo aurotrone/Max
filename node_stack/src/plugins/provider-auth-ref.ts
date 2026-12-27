@@ -1,8 +1,8 @@
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.js";
 import { isValidEnvSecretRefId, type SecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { encodeJsonPointerToken } from "../secrets/json-pointer.js";
@@ -41,7 +41,7 @@ export function extractEnvVarFromSourceLabel(source: string): string | undefined
 
 export function resolveDefaultProviderEnvVar(
   provider: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): string | undefined {
   const envVars = getProviderEnvVarsCore(provider, {
     ...(config ? { config } : {}),
@@ -51,7 +51,7 @@ export function resolveDefaultProviderEnvVar(
 }
 
 export function resolveRefFallbackInput(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   preferredEnvVar?: string;
   env?: NodeJS.ProcessEnv;
@@ -84,7 +84,7 @@ export function resolveRefFallbackInput(params: {
 
 export async function promptSecretRefForSetup(params: {
   provider: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   preferredEnvVar?: string;
   copy?: SecretRefSetupPromptCopy;
@@ -107,7 +107,7 @@ export async function promptSecretRefForSetup(params: {
         },
         {
           value: "store",
-          label: "Aurotrone secret store",
+          label: "Max secret store",
           hint: "Reference a team-scoped value in the shared state database",
         },
         {
@@ -164,7 +164,7 @@ export async function promptSecretRefForSetup(params: {
       };
       await prompter.note(
         copy?.envValidatedMessage?.(envVar) ??
-          `Validated environment variable ${envVar}. Aurotrone will store a reference, not the key value.`,
+          `Validated environment variable ${envVar}. Max will store a reference, not the key value.`,
         "Reference validated",
       );
       return { ref, resolvedValue };
@@ -194,7 +194,7 @@ export async function promptSecretRefForSetup(params: {
         env: params.env ?? process.env,
       });
       await params.prompter.note(
-        `Validated store reference ${ref.provider}:${id}. Aurotrone will store a reference, not the value.`,
+        `Validated store reference ${ref.provider}:${id}. Max will store a reference, not the value.`,
         "Reference validated",
       );
       return { ref, resolvedValue };
@@ -306,7 +306,7 @@ export async function promptSecretRefForSetup(params: {
         });
         await prompter.note(
           copy?.providerValidatedMessage?.(selectedProvider, id, providerEntry.source) ??
-            `Validated ${providerEntry.source} reference ${selectedProvider}:${id}. Aurotrone will store a reference, not the key value.`,
+            `Validated ${providerEntry.source} reference ${selectedProvider}:${id}. Max will store a reference, not the key value.`,
           "Reference validated",
         );
         return { ref, resolvedValue };

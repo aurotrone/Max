@@ -1,5 +1,5 @@
-import { classifyAgentRunTerminalOutcome } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { classifyAgentRunTerminalOutcome } from "@max/normalization-core/agent-run-terminal-outcome";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { MAX_PAYLOAD_BYTES } from "../../gateway/payload-limits.js";
 import { toAgentStoreSessionKey } from "../../routing/session-key.js";
 import type { SessionActorMemoryWindow } from "./session-actor-memory-state.js";

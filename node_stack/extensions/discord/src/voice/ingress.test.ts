@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { RealtimeVoiceSelectionHandle } from "aurotrone/plugin-sdk/realtime-voice";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { RealtimeVoiceSelectionHandle } from "max/plugin-sdk/realtime-voice";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type MockIngressInput = {
@@ -21,15 +21,15 @@ type MockIngressInput = {
 const mocks = vi.hoisted(() => ({
   agentContext:
     vi.fn<
-      typeof import("aurotrone/plugin-sdk/realtime-bootstrap-context").resolveRealtimeVoiceAgentContextInstructions
+      typeof import("max/plugin-sdk/realtime-bootstrap-context").resolveRealtimeVoiceAgentContextInstructions
     >(),
   agentCommandFromIngress: vi.fn(async (_input: MockIngressInput) => ({
     payloads: [{ text: "spoken" }],
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-bootstrap-context")>()),
+vi.mock("max/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/realtime-bootstrap-context")>()),
   resolveRealtimeVoiceAgentContextInstructions: mocks.agentContext,
 }));
 
@@ -187,7 +187,7 @@ describe("Discord voice ingress execution correlation", () => {
     "applies the routed conversation's %s tool policy",
     async (kind) => {
       const deny = { deny: ["exec"] };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         channels: {
           discord: {
             guilds: {

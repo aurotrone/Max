@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeThinkLevel } from "../../../auto-reply/thinking.shared.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ResolvedAgentConfig } from "../../agent-scope-config.js";
 
 export function resolveSubagentThinkingOverride(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterAgentConfig?: ResolvedAgentConfig;
   targetAgentConfig?: ResolvedAgentConfig;
   thinkingOverrideRaw?: string;

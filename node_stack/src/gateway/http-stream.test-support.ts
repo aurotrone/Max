@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import OpenAI from "openai";
 import { expect } from "vitest";
 import {
@@ -277,7 +277,7 @@ type BufferedReplacementCase = {
 function bufferedReplacement(
   name: string,
   replacement: BufferedReplacementCase["replacement"],
-  expected = "No response from Aurotrone.",
+  expected = "No response from Max.",
 ): BufferedReplacementCase {
   return { name, replacement, finalText: replacement.text ?? "", expected };
 }
@@ -404,7 +404,7 @@ export function createOpenAiHttpTestClient(port: number): OpenAI {
   return new OpenAI({
     apiKey: "test",
     baseURL: `http://127.0.0.1:${port}/v1`,
-    defaultHeaders: { "x-aurotrone-scopes": "operator.write" },
+    defaultHeaders: { "x-max-scopes": "operator.write" },
     maxRetries: 0,
   });
 }

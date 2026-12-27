@@ -1,12 +1,12 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { findDoctorLegacyConfigIssues } from "./legacy-config-issues.js";
 
 const PLUGIN_CONFIG_ISSUE_RE = /^plugins\.entries\.([^.]+)\.config(?:\.|$)/;
 
-async function scanInvalidPluginConfig(cfg: AurotroneConfig): Promise<Set<string>> {
+async function scanInvalidPluginConfig(cfg: MaxConfig): Promise<Set<string>> {
   const hits = new Set<string>();
   const validation = validateConfigObjectWithPlugins(cfg);
   if (validation.ok) {
@@ -37,8 +37,8 @@ async function scanInvalidPluginConfig(cfg: AurotroneConfig): Promise<Set<string
   return hits;
 }
 
-export async function maybeRepairInvalidPluginConfig(cfg: AurotroneConfig): Promise<{
-  config: AurotroneConfig;
+export async function maybeRepairInvalidPluginConfig(cfg: MaxConfig): Promise<{
+  config: MaxConfig;
   changes: string[];
 }> {
   const hits = await scanInvalidPluginConfig(cfg);

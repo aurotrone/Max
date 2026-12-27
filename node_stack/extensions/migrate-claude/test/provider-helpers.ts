@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
 
 const logger = {
   info() {},
@@ -16,11 +16,11 @@ export async function writeFile(filePath: string, content: string) {
 }
 
 export function makeConfigRuntime(
-  config: AurotroneConfig,
-  onWrite?: (next: AurotroneConfig) => void,
+  config: MaxConfig,
+  onWrite?: (next: MaxConfig) => void,
 ): NonNullable<MigrationProviderContext["runtime"]> {
-  const commitConfig = (next: AurotroneConfig) => {
-    for (const key of Object.keys(config) as Array<keyof AurotroneConfig>) {
+  const commitConfig = (next: MaxConfig) => {
+    for (const key of Object.keys(config) as Array<keyof MaxConfig>) {
       delete config[key];
     }
     Object.assign(config, next);
@@ -35,12 +35,12 @@ export function makeConfigRuntime(
         mutate,
       }: {
         afterWrite?: unknown;
-        mutate: (draft: AurotroneConfig, context: unknown) => Promise<unknown> | void;
+        mutate: (draft: MaxConfig, context: unknown) => Promise<unknown> | void;
       }) => {
         const next = structuredClone(config);
         const result = await mutate(next, {
           snapshot: {
-            path: "/tmp/aurotrone.json",
+            path: "/tmp/max.json",
             exists: true,
             raw: "{}",
             parsed: {},
@@ -68,7 +68,7 @@ export function makeConfigRuntime(
         nextConfig,
       }: {
         afterWrite?: unknown;
-        nextConfig: AurotroneConfig;
+        nextConfig: MaxConfig;
       }) => {
         commitConfig(nextConfig);
         return {
@@ -85,7 +85,7 @@ export function makeContext(params: {
   source: string;
   stateDir: string;
   workspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includeSecrets?: boolean;
   overwrite?: boolean;
   targetAgentId?: string;
@@ -101,7 +101,7 @@ export function makeContext(params: {
           workspace: params.workspaceDir,
         },
       },
-    } as AurotroneConfig);
+    } as MaxConfig);
   return {
     config,
     stateDir: params.stateDir,

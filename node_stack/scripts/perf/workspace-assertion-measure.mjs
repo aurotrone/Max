@@ -8,7 +8,7 @@ import path from "node:path";
 import { setImmediate as immediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { root as safeRoot } from "@aurotrone/fs-safe/root";
+import { root as safeRoot } from "@max/fs-safe/root";
 import { transformSync } from "esbuild";
 
 const { values } = parseArgs({
@@ -56,9 +56,9 @@ const hooks = registerHooks({
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/workspace-assertion-"));
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   HOME: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
 });
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.ts");
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.ts");
@@ -75,17 +75,17 @@ const { replaceSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry.ts");
 const { resolveSessionStorePathCore } = await import("../../src/config/sessions/paths.ts");
 const { seedTeamShapeSessions } = await import("./team-shape-sessions.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.ts");
 await import("../../src/agents/sandbox/local-workspace-quiescence.ts");
-const databasePath = path.join(root, "state", "aurotrone.sqlite");
+const databasePath = path.join(root, "state", "max.sqlite");
 const owner = acquireGatewayStateOwner({
   databasePath,
   payload: {
     pid: process.pid,
     role: "gateway",
     createdAt: new Date().toISOString(),
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     processNamespace: readGatewayLockProcessNamespace(),
   },
 });
@@ -306,8 +306,8 @@ try {
 } finally {
   inspector.disconnect();
   unregister();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   owner.release();
   hooks.deregister();
   fs.rmSync(root, { recursive: true, force: true });

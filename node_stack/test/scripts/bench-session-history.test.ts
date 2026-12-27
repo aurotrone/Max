@@ -61,7 +61,7 @@ it("keeps the source benchmark JSON parseable across all history readers", () =>
     {
       cwd: process.cwd(),
       encoding: "utf8",
-      env: { ...process.env, AUROTRONE_LOG_LEVEL: "info", TSX_DISABLE_CACHE: "1" },
+      env: { ...process.env, MAX_LOG_LEVEL: "info", TSX_DISABLE_CACHE: "1" },
       timeout: 120_000,
     },
   );

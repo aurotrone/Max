@@ -1,4 +1,4 @@
-import { createRetryRunner } from "@aurotrone/retry";
+import { createRetryRunner } from "@max/retry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { postJsonWithRetry } from "./batch-http.js";
 import { withRemoteHttpResponse } from "./remote-http.js";

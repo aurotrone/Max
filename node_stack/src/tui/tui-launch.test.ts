@@ -17,7 +17,7 @@ import { launchTuiCli } from "./tui-launch.js";
 
 const originalArgv = [...process.argv];
 const originalExecArgv = [...process.execArgv];
-const cli = ["/repo/aurotrone.mjs", "tui"];
+const cli = ["/repo/max.mjs", "tui"];
 
 function createChildProcess(pid?: number): ChildProcess {
   return Object.assign(new EventEmitter(), { pid }) as ChildProcess;
@@ -43,7 +43,7 @@ function emitChild(event: "exit" | "error", ...args: unknown[]) {
 describe("launchTuiCli", () => {
   beforeEach(() => {
     process.argv = [...originalArgv];
-    process.argv[1] = "/repo/aurotrone.mjs";
+    process.argv[1] = "/repo/max.mjs";
     process.execArgv.length = 0;
     spawnMock.mockReset();
     emitChild("exit", 0, null);
@@ -88,10 +88,10 @@ describe("launchTuiCli", () => {
     expect(resumeSpy).not.toHaveBeenCalled();
   });
 
-  it.each(["/standalone/runtime/aurotrone.mjs", undefined])(
+  it.each(["/standalone/runtime/max.mjs", undefined])(
     "launches standalone TUI with entry %s",
     async (entry) => {
-      vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///standalone/runtime/");
+      vi.stubGlobal("__maxStandaloneRootUrl", "file:///standalone/runtime/");
       process.argv = entry ? [process.execPath, entry] : [process.execPath];
       process.execArgv.push("--trace-warnings");
       await launchTuiCli({ deliver: false });

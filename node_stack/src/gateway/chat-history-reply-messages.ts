@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import type { ChatMessageGetResult } from "../../packages/gateway-protocol/src/schema/logs-chat.js";
 import type { ChatHistoryPageParams } from "../config/sessions/session-history-types.js";
@@ -18,7 +18,7 @@ export async function projectChatHistoryWithReplies(
 ): Promise<Record<string, unknown>[]> {
   const originals: Record<string, unknown>[] = [];
   const references = messages.map((message) => {
-    const reply = asOptionalRecord(asOptionalRecord(message["__aurotrone"])?.replyToMessage);
+    const reply = asOptionalRecord(asOptionalRecord(message["__max"])?.replyToMessage);
     const original = asOptionalRecord(reply?.message);
     return original ? { reply, index: originals.push(original) - 1 } : undefined;
   });
@@ -32,8 +32,8 @@ export async function projectChatHistoryWithReplies(
     const original = projected[messages.length + reference.index];
     result[index] = {
       ...message,
-      __aurotrone: {
-        ...asOptionalRecord(message["__aurotrone"]),
+      __max: {
+        ...asOptionalRecord(message["__max"]),
         replyToMessage:
           jsonUtf8Bytes(original) > 8 * 1024
             ? { ok: false, unavailableReason: "oversized" }
@@ -47,9 +47,9 @@ export async function projectChatHistoryWithReplies(
 export function readChatHistoryReplyMessageId(message: unknown): string | undefined {
   const record = asOptionalRecord(message);
   return (
-    normalizeOptionalString(asOptionalRecord(record?.["__aurotrone"])?.replyToId) ??
+    normalizeOptionalString(asOptionalRecord(record?.["__max"])?.replyToId) ??
     (record?.role === "assistant"
-      ? normalizeOptionalString(asOptionalRecord(record.aurotroneDelivery)?.replyToId)
+      ? normalizeOptionalString(asOptionalRecord(record.maxDelivery)?.replyToId)
       : undefined)
   );
 }
@@ -72,7 +72,7 @@ export async function attachChatHistoryReplyMessages(
   const result: unknown[] = [];
   for (const message of messages) {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__aurotrone"]);
+    const metadata = asOptionalRecord(record?.["__max"]);
     const messageId = readChatHistoryReplyMessageId(message);
     if (!record || !messageId || !params.sessionId) {
       result.push(message);
@@ -121,7 +121,7 @@ export async function attachChatHistoryReplyMessages(
             : { ok: false, unavailableReason: original.found ? "not_visible" : "not_found" };
       replies.set(messageId, reply);
     }
-    result.push({ ...record, __aurotrone: { ...metadata, replyToMessage: reply } });
+    result.push({ ...record, __max: { ...metadata, replyToMessage: reply } });
   }
   return result;
 }

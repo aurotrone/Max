@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-registry.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import { getPluginValueInstance } from "./plugin-instance-scope.js";
@@ -111,9 +111,9 @@ function writeInstalledManifest(rootDir: string, id: string, setup: boolean) {
     name: `@example/${id}`,
     version: "1.0.0",
     type: "commonjs",
-    aurotrone: { extensions: [source], ...(setup ? { setupEntry: source } : {}) },
+    max: { extensions: [source], ...(setup ? { setupEntry: source } : {}) },
   });
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+  writeJson(path.join(rootDir, "max.plugin.json"), {
     id,
     providers: [id],
     configSchema: { type: "object", properties: {} },
@@ -300,7 +300,7 @@ describe("plugin setup registry artifact lifecycle", () => {
   it.each(["success", "cancel", "failure"] as const)(
     "owns setup authentication through %s after releasing the installation lease",
     async (outcome) => {
-      await withAurotroneTestState({ label: "setup-auth-owner" }, async (state) => {
+      await withMaxTestState({ label: "setup-auth-owner" }, async (state) => {
         const id = "lease-auth";
         const rootDir = state.path("setup-plugin");
         fs.mkdirSync(rootDir);
@@ -396,14 +396,14 @@ describe("plugin setup registry artifact lifecycle", () => {
     "retains bundled setup artifacts from $artifactRootName after metadata refresh (computed: $computed)",
     ({ artifactRootName, computed }) => {
       const packageRoot = fs.realpathSync(
-        makeTrackedTempDir("aurotrone-bundled-setup-lifecycle", tempDirs),
+        makeTrackedTempDir("max-bundled-setup-lifecycle", tempDirs),
       );
       const rootDir = path.join(packageRoot, "extensions", "bundled-setup");
       const artifactRoot = path.join(packageRoot, artifactRootName, "extensions", "bundled-setup");
       fs.mkdirSync(rootDir, { recursive: true });
       fs.mkdirSync(artifactRoot, { recursive: true });
       writeJson(path.join(artifactRoot, "package.json"), {
-        aurotrone: { setupEntry: "./setup-api.js" },
+        max: { setupEntry: "./setup-api.js" },
       });
       const sourcePath = path.join(rootDir, "setup-api.ts");
       const artifactPath = path.join(artifactRoot, "setup-api.js");
@@ -451,7 +451,7 @@ describe("plugin setup module lifecycle", () => {
   const temp = useAutoCleanupTempDirTracker(afterEach);
 
   function fixture(sourceName = "index.cjs") {
-    const rootDir = temp.make("aurotrone-setup-owner-");
+    const rootDir = temp.make("max-setup-owner-");
     const source = path.join(rootDir, sourceName);
     const record = setupRecord("setup-owner", rootDir, source);
     const cache = createPluginCache();
@@ -613,7 +613,7 @@ describe("plugin setup module lifecycle", () => {
 it.each(["available", "failure"] as const)(
   "owns a runtime provider probe through %s after releasing the installation lease",
   async (outcome) => {
-    await withAurotroneTestState({ label: "provider-probe-owner" }, async (state) => {
+    await withMaxTestState({ label: "provider-probe-owner" }, async (state) => {
       const id = "probe-owner";
       const rootDir = state.path("runtime-plugin");
       fs.mkdirSync(rootDir);

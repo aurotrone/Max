@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { listUpdateRuns } from "../infra/update-run-ledger.js";
 import * as cli from "./update-cli.deferred-completion.test-support.js";
@@ -25,9 +25,9 @@ describe("update-cli child-owned deferred completion", () => {
       .runPostCoreCommand(
         { restart: false, json: true },
         {
-          AUROTRONE_UPDATE_RUN_ID: runId,
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
-          AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL: "beta",
+          MAX_UPDATE_RUN_ID: runId,
+          MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
+          MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL: "beta",
         },
       )
       .catch((error: unknown) => error);
@@ -71,7 +71,7 @@ describe("update-cli child-owned deferred completion", () => {
         expect(cli.observeUpdateGatewayReadiness).toHaveBeenCalledOnce();
         const recorded = listUpdateRuns({ limit: 1 })[0];
         const message =
-          "Gateway readiness was not verified; service status: stopped. Check aurotrone gateway status --deep.";
+          "Gateway readiness was not verified; service status: stopped. Check max gateway status --deep.";
         expect(recorded?.status).toBe("failed");
         expect(recorded?.verification).toEqual({
           serviceRunning: false,
@@ -100,12 +100,12 @@ describe("update-cli child-owned deferred completion", () => {
   );
 
   it("reports a completed missing-payload repair instead of the later bulk skip", async () => {
-    const installPath = f.createCaseDir("aurotrone-repaired-plugin-summary");
+    const installPath = f.createCaseDir("max-repaired-plugin-summary");
     fsSync.mkdirSync(installPath, { recursive: true });
     const records = {
       demo: { source: "npm", spec: "@example/demo", installPath, version: "1.0.0" },
     } satisfies Record<string, PluginInstallRecord>;
-    const config = { plugins: { entries: { demo: { enabled: true } } } } satisfies AurotroneConfig;
+    const config = { plugins: { entries: { demo: { enabled: true } } } } satisfies MaxConfig;
     vi.mocked(cli.readConfigFileSnapshot).mockResolvedValue(f.configSnapshot(config));
     cli.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
     f.mockFileBackedPathExists();
@@ -132,9 +132,9 @@ describe("update-cli child-owned deferred completion", () => {
         "package.json": JSON.stringify({
           name: "@example/demo",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         }),
-        "aurotrone.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
+        "max.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
         "index.js": "module.exports = {};\n",
       };
       for (const [file, source] of Object.entries(payload)) {
@@ -161,13 +161,13 @@ describe("update-cli child-owned deferred completion", () => {
       const expired = kind === "expired";
       const ageMs = expired ? 7 * 60 * 60 * 1000 : kind === "pre-attempt" ? 60_000 : 0;
       const startedAgoMs = expired ? 8 * 60 * 60 * 1000 : 0;
-      const snapshot: AurotroneConfig = expired
+      const snapshot: MaxConfig = expired
         ? { channels: { whatsapp: { enabled: true } } }
         : kind === "channel-less"
           ? f.stableConfig()
           : f.stableWhatsAppConfig();
-      const tempDir = f.createCaseDir("aurotrone-update");
-      const configPath = path.join(tempDir, "aurotrone.json");
+      const tempDir = f.createCaseDir("max-update");
+      const configPath = path.join(tempDir, "max.json");
       const postDoctorConfig = f.stableConfig();
       await fs.mkdir(tempDir, { recursive: true });
       const now = Date.now();
@@ -189,7 +189,7 @@ describe("update-cli child-owned deferred completion", () => {
       f.mockPostDoctorSnapshot(configPath, postDoctorConfig, { preserveParsed: expired });
 
       await f.runPostCoreUpdate({
-        AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(now - startedAgoMs),
+        MAX_UPDATE_POST_CORE_STARTED_AT_MS: String(now - startedAgoMs),
       });
 
       expect(f.syncPluginCall()?.config?.channels?.whatsapp).toBeUndefined();

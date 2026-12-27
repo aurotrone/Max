@@ -55,8 +55,8 @@ if [[ "$#" -gt 0 ]]; then
   echo "unexpected plugin npm publish argument: $1" >&2
   exit 2
 fi
-if [[ "${mode}" == "--pack" && -z "${AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR:-}" ]]; then
-  echo "--pack requires AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR" >&2
+if [[ "${mode}" == "--pack" && -z "${MAX_PLUGIN_NPM_PACK_OUTPUT_DIR:-}" ]]; then
+  echo "--pack requires MAX_PLUGIN_NPM_PACK_OUTPUT_DIR" >&2
   exit 2
 fi
 
@@ -82,7 +82,7 @@ import {
 const plan = resolveNpmPublishPlan(
   process.env.PACKAGE_VERSION ?? "",
   process.env.CURRENT_BETA_VERSION,
-  process.env.AUROTRONE_PLUGIN_NPM_PUBLISH_TAG,
+  process.env.MAX_PLUGIN_NPM_PUBLISH_TAG,
 );
 const auth = resolveNpmDistTagMirrorAuth({
   nodeAuthToken: process.env.NODE_AUTH_TOKEN,
@@ -106,7 +106,7 @@ mirror_dist_tags_csv="$(printf '%s\n' "${publish_plan_output}" | sed -n '3p')"
 mirror_auth_source="$(printf '%s\n' "${publish_plan_output}" | sed -n '4p')"
 mirror_auth_requirement="$(printf '%s\n' "${publish_plan_output}" | sed -n '5p')"
 publish_cmd=(npm publish --access public --tag "${publish_tag}")
-if [[ "${AUROTRONE_NPM_PUBLISH_PROVENANCE:-1}" != "0" && "${AUROTRONE_NPM_PUBLISH_PROVENANCE:-1}" != "false" ]]; then
+if [[ "${MAX_NPM_PUBLISH_PROVENANCE:-1}" != "0" && "${MAX_NPM_PUBLISH_PROVENANCE:-1}" != "false" ]]; then
   publish_cmd+=(--provenance)
 fi
 
@@ -122,7 +122,7 @@ log "Mirror dist-tag auth source: ${mirror_auth_source}"
 log "Mirror dist-tag auth requirement: ${mirror_auth_requirement}"
 
 build_package_runtime() {
-  if [[ "${AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "0" || "${AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "false" ]]; then
+  if [[ "${MAX_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "0" || "${MAX_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "false" ]]; then
     log "Package-local runtime build: skipped"
     return
   fi
@@ -137,7 +137,7 @@ check_package_npm_lock() {
   log "Package-local npm package-lock check: ${package_dir}"
   (
     cd "${repo_root}"
-    AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
+    MAX_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
       node "${tooling_root}/scripts/generate-npm-package-lock.mjs" \
         --package-dir "${package_dir}" >&2
   )
@@ -154,7 +154,7 @@ case "${mirror_auth_source}" in
 esac
 publish_auth_token="${mirror_auth_token}"
 publish_auth_source="${mirror_auth_source}"
-if [[ "${AUROTRONE_NPM_PUBLISH_AUTH_MODE:-}" == "trusted-publisher" ]]; then
+if [[ "${MAX_NPM_PUBLISH_AUTH_MODE:-}" == "trusted-publisher" ]]; then
   publish_auth_token=""
   publish_auth_source="trusted-publisher"
 fi
@@ -175,22 +175,22 @@ if [[ "${mirror_auth_requirement}" == "required" && -z "${mirror_auth_token}" ]]
 fi
 
 verify_release_tooling_identity() {
-  if [[ "${AUROTRONE_RELEASE_TOOLING_IDENTITY_REQUIRED:-}" != "true" ]]; then
+  if [[ "${MAX_RELEASE_TOOLING_IDENTITY_REQUIRED:-}" != "true" ]]; then
     return 0
   fi
   identity_args=(
     verify
-    --repository "${AUROTRONE_RELEASE_TOOLING_REPOSITORY:-}"
-    --workflow-ref "${AUROTRONE_RELEASE_TOOLING_REF:-}"
-    --workflow-full-ref "${AUROTRONE_RELEASE_TOOLING_FULL_REF:-}"
-    --workflow-sha "${AUROTRONE_RELEASE_TOOLING_SHA:-}"
-    --release-publish-run-id "${AUROTRONE_RELEASE_PUBLISH_RUN_ID:-}"
-    --release-publish-run-attempt "${AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT:-}"
-    --release-publish-ref "${AUROTRONE_RELEASE_PUBLISH_REF:-}"
-    --release-publish-full-ref "${AUROTRONE_RELEASE_PUBLISH_FULL_REF:-}"
-    --release-publish-parent-state-policy "${AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY:-}"
+    --repository "${MAX_RELEASE_TOOLING_REPOSITORY:-}"
+    --workflow-ref "${MAX_RELEASE_TOOLING_REF:-}"
+    --workflow-full-ref "${MAX_RELEASE_TOOLING_FULL_REF:-}"
+    --workflow-sha "${MAX_RELEASE_TOOLING_SHA:-}"
+    --release-publish-run-id "${MAX_RELEASE_PUBLISH_RUN_ID:-}"
+    --release-publish-run-attempt "${MAX_RELEASE_PUBLISH_RUN_ATTEMPT:-}"
+    --release-publish-ref "${MAX_RELEASE_PUBLISH_REF:-}"
+    --release-publish-full-ref "${MAX_RELEASE_PUBLISH_FULL_REF:-}"
+    --release-publish-parent-state-policy "${MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY:-}"
   )
-  if [[ "${AUROTRONE_RELEASE_TOOLING_ALLOW_PREVALIDATED_REF:-}" == "true" ]]; then
+  if [[ "${MAX_RELEASE_TOOLING_ALLOW_PREVALIDATED_REF:-}" == "true" ]]; then
     identity_args+=(--allow-prevalidated-ref)
   fi
   node "${tooling_root}/scripts/release-tooling-identity.mjs" "${identity_args[@]}"
@@ -211,14 +211,14 @@ if [[ "${mode}" == "--pack" || "${mode}" == "--pack-dry-run" ]]; then
   if [[ "${mode}" == "--pack-dry-run" ]]; then
     pack_args+=(--dry-run)
   else
-    mkdir -p "${AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR}"
-    pack_output_dir="$(cd "${AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR}" && pwd)"
+    mkdir -p "${MAX_PLUGIN_NPM_PACK_OUTPUT_DIR}"
+    pack_output_dir="$(cd "${MAX_PLUGIN_NPM_PACK_OUTPUT_DIR}" && pwd)"
     pack_args+=(--pack-destination "${pack_output_dir}")
   fi
   (
     cd "${repo_root}"
-    AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
-      AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
+    MAX_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
+      MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
       node "${tooling_root}/scripts/lib/plugin-npm-package-manifest.mjs" \
         --run "${package_dir}" -- "${pack_args[@]}"
   )
@@ -231,8 +231,8 @@ fi
   run_with_manifest_overlay() {
     (
       cd "${repo_root}"
-      AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
-        AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
+      MAX_NPM_PACKAGE_LOCK_REPO_ROOT="${repo_root}" \
+        MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
         node "${tooling_root}/scripts/lib/plugin-npm-package-manifest.mjs" \
           --run "${package_dir}" -- "$@"
     )

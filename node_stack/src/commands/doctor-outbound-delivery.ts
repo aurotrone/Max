@@ -1,5 +1,5 @@
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { countPendingDeliveryQueueEntriesReadOnly } from "../infra/delivery-queue-sqlite.js";
 import {
   LEGACY_OUTBOUND_DELIVERY_QUEUE_NAME,
@@ -9,7 +9,7 @@ import {
 import { withLegacyMigrationStateLock } from "../infra/state-migrations.lock.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { hasRetainedPluginRuntimeCloseError } from "../plugins/runtime-close-error.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 
 async function hasPendingLegacyDeliveryQueueEntries(stateEnv: NodeJS.ProcessEnv) {
   return (
@@ -28,7 +28,7 @@ export async function hasDoctorDeliveryQueueWork(params: {
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }): Promise<boolean> {
-  const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const stateEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   const { hasRetiredDoctorStateWork } = await import("./doctor-retired-state-repair.js");
   return (
     hasRetiredDoctorStateWork(stateEnv) || (await hasPendingLegacyDeliveryQueueEntries(stateEnv))
@@ -36,11 +36,11 @@ export async function hasDoctorDeliveryQueueWork(params: {
 }
 
 export async function migrateDoctorDeliveryQueues(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }): Promise<MigrationMessages> {
-  const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const stateEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   const { repairRetiredDoctorState } = await import("./doctor-retired-state-repair.js");
   const retired = await repairRetiredDoctorState(stateEnv);
   if (!(await hasPendingLegacyDeliveryQueueEntries(stateEnv))) {
@@ -94,7 +94,7 @@ export async function migrateDoctorDeliveryQueues(params: {
           workspaceDir,
           env,
         });
-        const maintenance = getAurotroneDatabaseMaintenanceScope();
+        const maintenance = getMaxDatabaseMaintenanceScope();
         if (!maintenance) {
           throw new Error("Outbound migration requires its maintenance resource owner");
         }
@@ -135,7 +135,7 @@ export async function migrateDoctorDeliveryQueues(params: {
             changes: [],
             warnings: [
               ...warnings,
-              `Legacy outbound delivery preparation deferred: ${String(error)}. Run aurotrone doctor --fix after repairing the plugin.`,
+              `Legacy outbound delivery preparation deferred: ${String(error)}. Run max doctor --fix after repairing the plugin.`,
             ],
             warningDisposition: "recoverable",
           };
@@ -173,7 +173,7 @@ export async function migrateDoctorDeliveryQueues(params: {
       }
       if (result.remaining > 0) {
         warnings.push(
-          `${result.remaining} legacy outbound deliveries still require preparation. Run aurotrone doctor --fix to retry.`,
+          `${result.remaining} legacy outbound deliveries still require preparation. Run max doctor --fix to retry.`,
         );
       }
       return {

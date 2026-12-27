@@ -3,7 +3,7 @@ import { classifyToolUseResultPairing } from "../../../packages/agent-core/src/h
 import { isTranscriptArtifactProvider } from "../../../packages/agent-core/src/harness/session/transcript-model.js";
 import type { AgentMessage } from "../../../packages/agent-core/src/types.js";
 import { parseNonNegativeByteSize } from "../../config/byte-size.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveMaxActiveTranscriptBytes } from "../../context-engine/transcript-byte-limit.js";
 import { emitAgentEvent, emitAgentEventForRunContext } from "../../infra/agent-events.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
@@ -26,7 +26,7 @@ const OLDER_TOOL_WORK_VIEW_BYTES = 64_000;
 const TOOL_RESULT_STUB_CHARS = 4_000;
 const MAX_POINTER_IDS = 8;
 
-/** What a request served a switch view records on its replies, as `__aurotrone.contextHandoff`. */
+/** What a request served a switch view records on its replies, as `__max.contextHandoff`. */
 export type ContextHandoffRecord = {
   /** `provider/model` of the last answer before the view. */
   previousModel?: string;
@@ -38,14 +38,14 @@ export type ContextHandoffRecord = {
   promptTokensBefore?: number;
 };
 
-function aurotroneMeta(message: object): Record<string, unknown> | undefined {
-  const meta: unknown = Reflect.get(message, "__aurotrone");
+function maxMeta(message: object): Record<string, unknown> | undefined {
+  const meta: unknown = Reflect.get(message, "__max");
   return meta && typeof meta === "object" ? { ...meta } : undefined;
 }
 
 /** A reply of a request that was served a switch view; the transcript keeps it with the reply. */
 export function withContextHandoff<M extends object>(message: M, record: ContextHandoffRecord): M {
-  return { ...message, __aurotrone: { ...aurotroneMeta(message), contextHandoff: record } };
+  return { ...message, __max: { ...maxMeta(message), contextHandoff: record } };
 }
 
 /**
@@ -75,12 +75,12 @@ export function emitContextHandoff(params: {
 }
 
 function recordsContextHandoff(message: AgentMessage): boolean {
-  const handoff = aurotroneMeta(message)?.contextHandoff;
+  const handoff = maxMeta(message)?.contextHandoff;
   return Boolean(handoff && typeof handoff === "object");
 }
 
 function recordsIdleHandoff(message: AgentMessage): boolean {
-  const meta = "__aurotrone" in message ? message["__aurotrone"] : undefined;
+  const meta = "__max" in message ? message["__max"] : undefined;
   if (
     !meta ||
     typeof meta !== "object" ||
@@ -98,7 +98,7 @@ type ResolvedContextHandoffLimits = {
 };
 
 function resolveContextHandoffLimits(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): ResolvedContextHandoffLimits | undefined {
   const handoff = cfg?.agents?.defaults?.contextHandoff;
   if (!handoff) {
@@ -149,7 +149,7 @@ function handoffMaxBytes(
 
 export function resolveHandoffMaxBytes(params: {
   contextTokens?: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   maxActiveTranscriptBytes?: number;
 }): number {
   const transcriptMaxBytes =
@@ -303,7 +303,7 @@ export function mayUseSwitchView(
 // An attachment that resolved after admission is recorded as its own user row; it continues the
 // admission it belongs to and never opens a request or a turn.
 function isLateMedia(message: AgentMessage): boolean {
-  const meta: unknown = Reflect.get(message, "__aurotrone");
+  const meta: unknown = Reflect.get(message, "__max");
   return typeof meta === "object" && meta !== null && Reflect.get(meta, "lateMedia") === true;
 }
 
@@ -457,7 +457,7 @@ function renderPointer(
 ) {
   const omitted = total - included;
   const key = JSON.stringify(pointer.sessionKey);
-  const head = `[Aurotrone context handoff]${pointer.previousModel ? ` Previous: ${pointer.previousModel}.` : ""} Session ${pointer.sessionKey}.`;
+  const head = `[Max context handoff]${pointer.previousModel ? ` Previous: ${pointer.previousModel}.` : ""} Session ${pointer.sessionKey}.`;
   if (!omitted) {
     const transcript = !pointer.historyTool
       ? ""
@@ -1205,7 +1205,7 @@ export function selectNativeSwitchHistory(params: {
   historyTool: boolean;
   searchTool?: boolean;
   contextTokens?: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   /**
    * The consumer's remaining history allowance. A view that cannot fit it, such as a recorded
    * view whose later turns outgrew it, yields undefined so the consumer keeps its own bounded seed.

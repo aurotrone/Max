@@ -1,10 +1,10 @@
 import "./browser-tool.test-support.js";
-import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { DecisionRuntimeV2 } from "max/plugin-sdk/decisions";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
 import { createBrowserTool } from "./browser-tool.js";
@@ -26,11 +26,11 @@ registerBrowserToolAfterEachReset();
 
 describe("explicit browser judgment", () => {
   it("uses the registered Decision runtime and trusted calling agent", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const evaluateV2 = vi
         .fn<DecisionRuntimeV2["evaluateV2"]>()
         .mockResolvedValue({ status: "unavailable", reason: "not-configured" });
-      const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+      const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
       const api = createTestPluginApi({
         registerTool,
         runtime: createPluginRuntimeMock({
@@ -80,14 +80,14 @@ describe("explicit browser judgment", () => {
         kind: "tab",
         tabId: 1,
         target: "host",
-        profile: "aurotrone",
+        profile: "max",
         targetId: "bound-tab",
       },
     });
     await tool.execute("judge", { action: "judge" });
     expect(browserActionsMocks.browserPageText).toHaveBeenCalledWith(
       undefined,
-      expect.objectContaining({ targetId: "bound-tab", profile: "aurotrone" }),
+      expect.objectContaining({ targetId: "bound-tab", profile: "max" }),
     );
     await expect(
       tool.execute("escape", { action: "judge", targetId: "other-tab" }),
@@ -152,7 +152,7 @@ describe("explicit browser judgment", () => {
       ok: true,
       payload: {
         result: { ok: true, targetId: "node-target", text: "NODE_PAGE", truncated: false },
-        route: { status: "resolved", profile: "node-profile", driver: "aurotrone" },
+        route: { status: "resolved", profile: "node-profile", driver: "max" },
       },
     });
     const result = await tool.execute("judge", {
@@ -207,13 +207,13 @@ describe("explicit browser judgment", () => {
     const decisions: DecisionRuntimeV2 = { evaluate: vi.fn(), evaluateV2 };
     const result = await createBrowserTool({ agentId: "requesting-agent", decisions }).execute(
       "judge",
-      { action: "judge", targetId: "selected-tab", profile: "aurotrone" },
+      { action: "judge", targetId: "selected-tab", profile: "max" },
     );
     expect(browserActionsMocks.browserPageText).toHaveBeenCalledWith(
       undefined,
       expect.objectContaining({
         targetId: "selected-tab",
-        profile: "aurotrone",
+        profile: "max",
         selector: "body",
         maxChars: 6000,
       }),

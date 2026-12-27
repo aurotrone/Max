@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { prepareGatewayRunShutdown } from "../../../gateway/server-run-shutdown.js";
@@ -13,9 +13,9 @@ import {
 } from "../../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "../../../state/aurotrone-state-worker-contract.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "../../../state/max-state-worker-contract.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import type { AdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
@@ -36,7 +36,7 @@ import { testing as spawnTesting } from "./subagent-spawn.test-support.js";
 
 type BoundParent = Awaited<ReturnType<typeof createSpawnBoundaryParent>>;
 type RegistryWrite = Extract<
-  SqliteWorkerCommand<AurotroneStateWorkerOperations>,
+  SqliteWorkerCommand<MaxStateWorkerOperations>,
   { type: "subagents.persistChanges" }
 >;
 
@@ -44,14 +44,14 @@ function interceptChildRegistrationWrite(
   requesterSessionKey: string,
   fail: (
     row: RegistryWrite["input"]["values"][number],
-    context: AurotroneStateWorkerContext,
+    context: MaxStateWorkerContext,
   ) => Promise<never>,
 ) {
   const failure = vi.fn(fail);
-  const runWorkerOperation = stateWorker.runAurotroneStateWorkerOperation;
+  const runWorkerOperation = stateWorker.runMaxStateWorkerOperation;
   let intercepted = false;
   const spy = vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation((workerContext, operation, workerOptions) =>
       runWorkerOperation(
         workerContext,
@@ -60,7 +60,7 @@ function interceptChildRegistrationWrite(
             execute: vi
               .fn()
               .mockImplementation(
-                async (command: SqliteWorkerCommand<AurotroneStateWorkerOperations>) => {
+                async (command: SqliteWorkerCommand<MaxStateWorkerOperations>) => {
                   const row =
                     !intercepted && command.type === "subagents.persistChanges"
                       ? command.input.values.find(

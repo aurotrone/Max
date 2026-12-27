@@ -4,11 +4,11 @@ import { formatCliCommand } from "./command-format.js";
 import { applyCliProfileEnv, parseCliProfileArgs } from "./profile.js";
 
 function inheritedEnv(profile = "main", overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-  const stateDir = `/home/peter/.aurotrone${profile === "default" ? "" : `-${profile}`}`;
+  const stateDir = `/home/peter/.max${profile === "default" ? "" : `-${profile}`}`;
   return {
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_PROFILE: profile,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
     ...overrides,
   };
 }
@@ -18,23 +18,23 @@ function selectProfile(env: NodeJS.ProcessEnv, profile = "work") {
 }
 
 const selectorKeys = [
-  "AUROTRONE_LAUNCHD_LABEL",
-  "AUROTRONE_SYSTEMD_UNIT",
-  "AUROTRONE_WINDOWS_TASK_NAME",
+  "MAX_LAUNCHD_LABEL",
+  "MAX_SYSTEMD_UNIT",
+  "MAX_WINDOWS_TASK_NAME",
 ];
-const gatewaySelectors = ["ai.aurotrone.main", "aurotrone-gateway-main", "Aurotrone Gateway (main)"];
-const nodeSelectors = ["ai.aurotrone.node", "aurotrone-node.service", "Aurotrone Node"];
+const gatewaySelectors = ["ai.max.main", "max-gateway-main", "Max Gateway (main)"];
+const nodeSelectors = ["ai.max.node", "max-node.service", "Max Node"];
 
 function serviceEnv(selectors: string[], kind?: string, port?: string) {
   return inheritedEnv("main", {
     ...Object.fromEntries(selectorKeys.map((key, i) => [key, selectors[i]])),
-    ...(kind ? { AUROTRONE_SERVICE_MARKER: "aurotrone", AUROTRONE_SERVICE_KIND: kind } : {}),
-    ...(port ? { AUROTRONE_GATEWAY_PORT: port } : {}),
+    ...(kind ? { MAX_SERVICE_MARKER: "max", MAX_SERVICE_KIND: kind } : {}),
+    ...(port ? { MAX_GATEWAY_PORT: port } : {}),
   });
 }
 
 describe("parseCliProfileArgs", () => {
-  const argv = (args: string) => ["node", "aurotrone", ...args.split(" ")];
+  const argv = (args: string) => ["node", "max", ...args.split(" ")];
   it.each<[string, string | null, string?]>([
     ["--no-color gateway --dev --allow-unconfigured", null],
     ["qa matrix --profile fast --fail-fast", null],
@@ -88,26 +88,26 @@ describe("parseCliProfileArgs", () => {
 });
 
 describe("applyCliProfileEnv", () => {
-  const workStateDir = path.join(path.resolve("/home/peter"), ".aurotrone-work");
+  const workStateDir = path.join(path.resolve("/home/peter"), ".max-work");
   it.each<[string, NodeJS.ProcessEnv, string, NodeJS.ProcessEnv]>([
     [
       "explicit paths",
-      { AUROTRONE_PROFILE: "prod", AUROTRONE_STATE_DIR: "/custom", AUROTRONE_GATEWAY_PORT: "19099" },
+      { MAX_PROFILE: "prod", MAX_STATE_DIR: "/custom", MAX_GATEWAY_PORT: "19099" },
       "dev",
       {
-        AUROTRONE_PROFILE: "dev",
-        AUROTRONE_STATE_DIR: "/custom",
-        AUROTRONE_GATEWAY_PORT: "19099",
-        AUROTRONE_CONFIG_PATH: path.join("/custom", "aurotrone.json"),
+        MAX_PROFILE: "dev",
+        MAX_STATE_DIR: "/custom",
+        MAX_GATEWAY_PORT: "19099",
+        MAX_CONFIG_PATH: path.join("/custom", "max.json"),
       },
     ],
     [
       "unmarked default profile",
-      inheritedEnv("default", { AUROTRONE_PROFILE: undefined }),
+      inheritedEnv("default", { MAX_PROFILE: undefined }),
       "work",
       inheritedEnv("work", {
-        AUROTRONE_STATE_DIR: workStateDir,
-        AUROTRONE_CONFIG_PATH: path.join(workStateDir, "aurotrone.json"),
+        MAX_STATE_DIR: workStateDir,
+        MAX_CONFIG_PATH: path.join(workStateDir, "max.json"),
       }),
     ],
     ["case-distinct profile", inheritedEnv("Main"), "main", inheritedEnv("main")],
@@ -127,44 +127,44 @@ describe("applyCliProfileEnv", () => {
       kind === "node" ? "19999" : kind === "gateway" ? "18789" : undefined,
     );
     if (kind === "gateway") {
-      env.AUROTRONE_SYSTEMD_UNIT += ".service";
+      env.MAX_SYSTEMD_UNIT += ".service";
     }
     selectProfile(env, profile);
     expect(selectorKeys.map((key) => env[key])).toEqual(
       selectors ?? [undefined, undefined, undefined],
     );
-    expect(env.AUROTRONE_GATEWAY_PORT).toBe(port);
+    expect(env.MAX_GATEWAY_PORT).toBe(port);
     if (kind === "gateway") {
       expect(env).toMatchObject({
-        AUROTRONE_PROFILE: "dev",
-        AUROTRONE_STATE_DIR: "/home/peter/.aurotrone-dev",
+        MAX_PROFILE: "dev",
+        MAX_STATE_DIR: "/home/peter/.max-dev",
       });
-      expect(env.AUROTRONE_CONFIG_PATH).toBeUndefined();
+      expect(env.MAX_CONFIG_PATH).toBeUndefined();
     }
   });
 });
 
 describe("formatCliCommand", () => {
   it.each<[string, NodeJS.ProcessEnv, string?]>([
-    ["aurotrone doctor --fix", { AUROTRONE_PROFILE: "Default" }],
-    ["aurotrone doctor --fix", { AUROTRONE_PROFILE: "bad profile" }],
-    ["aurotrone --dev doctor", { AUROTRONE_PROFILE: "dev" }],
+    ["max doctor --fix", { MAX_PROFILE: "Default" }],
+    ["max doctor --fix", { MAX_PROFILE: "bad profile" }],
+    ["max --dev doctor", { MAX_PROFILE: "dev" }],
     [
-      "aurotrone doctor --fix",
-      { AUROTRONE_PROFILE: "  jbaurotrone  " },
-      "aurotrone --profile jbaurotrone doctor --fix",
+      "max doctor --fix",
+      { MAX_PROFILE: "  jbmax  " },
+      "max --profile jbmax doctor --fix",
     ],
-    ["aurotrone gateway status --deep", { AUROTRONE_CONTAINER_HINT: "demo; rm -rf /" }],
-    ["npx aurotrone@2026.10.1 gateway status", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["aurotrone@2026.10.1 doctor --fix", { AUROTRONE_PROFILE: "work" }],
-    ["aurotrone-2026.10.1 status", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["aurotrone-update --help", { AUROTRONE_PROFILE: "work" }],
-    ["bunx aurotrone@latest doctor", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["pnpm aurotrone@latest doctor", { AUROTRONE_PROFILE: "work" }],
+    ["max gateway status --deep", { MAX_CONTAINER_HINT: "demo; rm -rf /" }],
+    ["npx max@2026.10.1 gateway status", { MAX_CONTAINER_HINT: "demo" }],
+    ["max@2026.10.1 doctor --fix", { MAX_PROFILE: "work" }],
+    ["max-2026.10.1 status", { MAX_CONTAINER_HINT: "demo" }],
+    ["max-update --help", { MAX_PROFILE: "work" }],
+    ["bunx max@latest doctor", { MAX_CONTAINER_HINT: "demo" }],
+    ["pnpm max@latest doctor", { MAX_PROFILE: "work" }],
     [
-      "pnpm aurotrone plugins update telegram",
-      { AUROTRONE_CONTAINER_HINT: "demo", AUROTRONE_PROFILE: "work" },
-      "pnpm aurotrone --container demo plugins update telegram",
+      "pnpm max plugins update telegram",
+      { MAX_CONTAINER_HINT: "demo", MAX_PROFILE: "work" },
+      "pnpm max --container demo plugins update telegram",
     ],
   ])("formats %s with %j", (cmd, env, expected = cmd) => {
     expect(formatCliCommand(cmd, env)).toBe(expected);

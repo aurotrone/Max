@@ -1,8 +1,8 @@
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCrabboxTool } from "./crabbox-tool.js";
 
-const context: AurotronePluginToolContext = {
+const context: MaxPluginToolContext = {
   sessionId: "session-one",
   sessionKey: "agent:main:preview",
   config: {

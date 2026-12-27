@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import { runCommandBuffered } from "../process/exec.js";
@@ -30,21 +30,21 @@ it.each([
       await fs.mkdir(path.dirname(locator), { recursive: true });
       await fs.symlink(plugin, locator, "junction");
     }
-    await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"aurotrone"}');
+    await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"max"}');
     await materializeUpdateCandidateStateWorker(candidateRoot);
     await fs.writeFile(
       path.join(plugin, "package.json"),
       JSON.stringify({
         name: "memory-example",
         type: "module",
-        aurotrone: {
+        max: {
           extensions: ["./index.js"],
           ...(skipped ? { compat: { pluginApi: "not a range" } } : {}),
         },
       }),
     );
     await fs.writeFile(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({
         id: "memory-example",
         kind: "memory",
@@ -53,14 +53,14 @@ it.each([
     );
     const entry = 'export default "private memory payload";';
     await fs.writeFile(path.join(plugin, "index.js"), entry);
-    const config: AurotroneConfig = { plugins: { slots: { memory: "memory-example" } } };
+    const config: MaxConfig = { plugins: { slots: { memory: "memory-example" } } };
     const env = {
       ...process.env,
       HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
-    const validate = (value: AurotroneConfig, selectedEnv: NodeJS.ProcessEnv) => {
+    const validate = (value: MaxConfig, selectedEnv: NodeJS.ProcessEnv) => {
       const manifestRegistry = loadPluginManifestRegistryCore({
         config: value,
         env: selectedEnv,
@@ -79,7 +79,7 @@ it.each([
       env,
     });
     try {
-      const copied: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const copied: MaxConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const validation = validate(copied, rehearsal.env);
       expect(validation, JSON.stringify(validation)).toMatchObject({ ok: true });
       expect(copied.plugins?.load).toBeUndefined();

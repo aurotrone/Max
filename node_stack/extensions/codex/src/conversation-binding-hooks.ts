@@ -1,15 +1,15 @@
-import type { prepareConversationBindingInspections } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { prepareConversationBindingInspections } from "max/plugin-sdk/conversation-binding-inspection-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
   PluginConversationBinding,
   PluginConversationBindingResolvedEvent,
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import type { resolveCodexAppServerAuthProfileIdForAgent } from "./app-server/auth-profile.js";
 import { assertCodexBindingMayBeReplaced } from "./app-server/session-binding-record.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
@@ -25,7 +25,7 @@ import type { resumeCodexCliSessionOnNode } from "./node-cli-sessions.js";
 
 const loadSandboxGuard = createLazyRuntimeModule(() => import("./app-server/sandbox-guard.js"));
 const loadBindingInspection = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/conversation-binding-inspection-runtime"),
+  () => import("max/plugin-sdk/conversation-binding-inspection-runtime"),
 );
 const loadConversationBinding = createLazyRuntimeModule(() => import("./conversation-binding.js"));
 const loadThreadOwnership = createLazyRuntimeModule(
@@ -42,7 +42,7 @@ type CodexConversationRunOptions = {
 };
 
 const getNodeConversationState = defineCodexBuildState(
-  "aurotrone.codex.conversationBinding",
+  "max.codex.conversationBinding",
   () => ({ queue: new KeyedAsyncQueue() }),
 );
 

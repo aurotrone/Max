@@ -5,10 +5,10 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { loadTranscriptEvents } from "./session-accessor.js";
 import { appendTranscriptEvent } from "./session-accessor.sqlite-transcript-write.js";
 import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
@@ -37,7 +37,7 @@ const events = [
 ];
 
 it("appends entry-less raw events off-thread and resolves parents from current writes", () =>
-  withAurotroneTestState({ label: "transcript-events-append-worker" }, async (state) => {
+  withMaxTestState({ label: "transcript-events-append-worker" }, async (state) => {
     const scope = transcriptScope(state.env, "raw-append", state.statePath("transcript.sqlite"));
     const header = { type: "session", id: scope.sessionId, version: 3 };
     const custom = (id: string, parentId: string | null) => ({
@@ -67,10 +67,10 @@ it("appends entry-less raw events off-thread and resolves parents from current w
   }));
 
 it("reads all ordered raw events and byte bounds without caller SQL, including cold target discovery", () =>
-  withAurotroneTestState({ label: "transcript-events-worker" }, async (state) => {
+  withMaxTestState({ label: "transcript-events-worker" }, async (state) => {
     const scope = transcriptScope(state.env, "raw-events", state.statePath("transcript.sqlite"));
     await replaceTranscriptEvents(scope, events);
-    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+    await closeMaxAgentDatabaseByPathAsync(scope.storePath);
     const maxEventBytes = Buffer.byteLength(
       events.map((event) => JSON.stringify(event)).join("\n"),
     );
@@ -89,10 +89,10 @@ it("reads all ordered raw events and byte bounds without caller SQL, including c
   }));
 
 it("preserves SyntaxError across the worker boundary and releases the failed read", () =>
-  withAurotroneTestState({ label: "transcript-events-malformed" }, async (state) => {
+  withMaxTestState({ label: "transcript-events-malformed" }, async (state) => {
     const scope = transcriptScope(state.env, "raw-events", state.statePath("transcript.sqlite"));
     await replaceTranscriptEvents(scope, events);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: scope.agentId,
       env: scope.env,
       path: scope.storePath,
@@ -111,14 +111,14 @@ it("preserves SyntaxError across the worker boundary and releases the failed rea
 it.each(["scope", "physical store"] as const)(
   "captures the %s before target discovery yields",
   (change) =>
-    withAurotroneTestState({ label: "transcript-events-source" }, async (state) => {
+    withMaxTestState({ label: "transcript-events-source" }, async (state) => {
       const scope = transcriptScope(
         { ...state.env },
         "raw-events",
         state.statePath("transcript.sqlite"),
       );
       await replaceTranscriptEvents(scope, events);
-      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+      await closeMaxAgentDatabaseByPathAsync(scope.storePath);
       const held = createTestCheckpoint();
       const release = createDeferred();
       const prepare = preparation.prepareSessionStoreCandidatesInWorker;
@@ -146,7 +146,7 @@ it.each(["scope", "physical store"] as const)(
           scope.sessionKey = "agent:other:replacement";
           scope.agentId = "other";
           scope.storePath = state.statePath("replacement.sqlite");
-          scope.env.AUROTRONE_STATE_DIR = state.path("replacement-state");
+          scope.env.MAX_STATE_DIR = state.path("replacement-state");
           release.resolve();
           await expect(pending).resolves.toEqual(events);
           await expect(fs.stat(scope.storePath)).rejects.toMatchObject({ code: "ENOENT" });

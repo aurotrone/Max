@@ -36,20 +36,20 @@ it("attributes resolved deprecated imports to their plugin", async () => {
       compilerOptions: {
         paths: Object.fromEntries(
           Object.entries(config.compilerOptions.paths)
-            .filter(([name]) => !name.startsWith("aurotrone/"))
+            .filter(([name]) => !name.startsWith("max/"))
             .map(([name, targets]) => [name, targets.map((target) => path.resolve(target))]),
         ),
       },
     }),
   );
-  const legacy = "aurotrone/plugin-sdk/agent-runtime";
-  const active = "aurotrone/plugin-sdk/command-auth-native";
+  const legacy = "max/plugin-sdk/agent-runtime";
+  const active = "max/plugin-sdk/command-auth-native";
   const transcriptionStub = `export async function transcribeOpenAiCompatibleAudio() { return { text: 'bonjour' }; }`;
   writeArtifacts(host, {
     "package.json": {
-      name: "aurotrone",
+      name: "max",
       type: "module",
-      bin: { aurotrone: "./aurotrone.mjs" },
+      bin: { max: "./max.mjs" },
       exports: {
         "./plugin-sdk/agent-runtime": "./dist/plugin-sdk/agent-runtime.js",
         "./plugin-sdk/command-auth-native": "./dist/plugin-sdk/command-auth-native.js",
@@ -58,7 +58,7 @@ it("attributes resolved deprecated imports to their plugin", async () => {
       },
     },
     "dist/plugin-sdk/agent-runtime.js": "export const value = 'deprecated';",
-    "dist/plugin-sdk/command-auth-native.js": `import { value as hostLegacyValue } from 'aurotrone/plugin-sdk/agent-runtime';
+    "dist/plugin-sdk/command-auth-native.js": `import { value as hostLegacyValue } from 'max/plugin-sdk/agent-runtime';
        export const value = hostLegacyValue === 'deprecated' ? 'active' : 'broken';`,
     "dist/plugin-sdk/media-understanding.js": transcriptionStub,
     "dist/plugin-sdk/provider-http.js": transcriptionStub,
@@ -116,7 +116,7 @@ it("attributes resolved deprecated imports to their plugin", async () => {
              assert.equal(api.value, 'deprecated');
              assert.equal(instance.loadModule(entry).value, 'deprecated');
            }
-           assert.deepEqual(getPluginSdkDeprecationUsage(id).map(({ id }) => id), ['aurotrone/plugin-sdk/agent-runtime']);
+           assert.deepEqual(getPluginSdkDeprecationUsage(id).map(({ id }) => id), ['max/plugin-sdk/agent-runtime']);
          }
          assert.deepEqual(getPluginSdkDeprecationUsage('unrelated-plugin'), []);
          console.log('deprecated imports attributed once');
@@ -150,7 +150,7 @@ async function expectCurrentSdkImports(pluginId: string) {
       }
       return (
         name === "package.json" ||
-        name === "aurotrone.plugin.json" ||
+        name === "max.plugin.json" ||
         name.endsWith(".ts") ||
         fs.statSync(source).isDirectory()
       );
@@ -183,9 +183,9 @@ async function expectCurrentSdkImports(pluginId: string) {
   }
   childEnv.HOME = homeDir;
   childEnv.USERPROFILE = homeDir;
-  childEnv.AUROTRONE_HOME = homeDir;
-  childEnv.AUROTRONE_STATE_DIR = stateDir;
-  childEnv.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+  childEnv.MAX_HOME = homeDir;
+  childEnv.MAX_STATE_DIR = stateDir;
+  childEnv.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 
   const probe = writeArtifact(
     path.join(root, "probe.mts"),

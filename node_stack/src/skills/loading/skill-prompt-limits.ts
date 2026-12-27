@@ -50,11 +50,11 @@ export function prepareSkillsForPrompt(params: SkillsPromptParams): {
           format.kind === "compact"
             ? ` (compact format, ${format.descriptionMaxChars > 0 ? "descriptions shortened" : "descriptions omitted"})`
             : "";
-        limitNote = `⚠️ Skills truncated: included ${skills.length} of ${total}${compactDetails}. Run \`aurotrone skills check\` to audit.`;
+        limitNote = `⚠️ Skills truncated: included ${skills.length} of ${total}${compactDetails}. Run \`max skills check\` to audit.`;
       } else if (format.kind === "compact") {
         const compactDetails =
           format.descriptionMaxChars > 0 ? "descriptions shortened" : "descriptions omitted";
-        limitNote = `⚠️ Skills catalog using compact format (${compactDetails}). Run \`aurotrone skills check\` to audit.`;
+        limitNote = `⚠️ Skills catalog using compact format (${compactDetails}). Run \`max skills check\` to audit.`;
       }
     }
     const catalog =

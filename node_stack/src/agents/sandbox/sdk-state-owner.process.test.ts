@@ -13,15 +13,15 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { sdkStateOwnerFixtureEntrypoint } from "./sdk-state-owner-runtime.test-support.js";
 import type { SdkStateOwnerReply } from "./sdk-state-owner.child.test-support.js";
 
@@ -61,7 +61,7 @@ function expectedOutcomes(sandboxed: boolean, workspaceAccess = "rw") {
 }
 
 it("SDK refuses foreign live-owner mutations while preserving disabled and standalone calls", async () => {
-  const root = roots.make("aurotrone-sdk-state-owner-");
+  const root = roots.make("max-sdk-state-owner-");
   vi.stubEnv("HOME", root);
   vi.stubEnv("USERPROFILE", root);
   vi.stubEnv("BUN_RUNTIME_TRANSPILER_CACHE_PATH", "0");
@@ -70,14 +70,14 @@ it("SDK refuses foreign live-owner mutations while preserving disabled and stand
     SystemRoot: process.env.SystemRoot,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_TEST_LOG_FILE: path.join(
-      roots.make("aurotrone-sdk-state-owner-logs-"),
+    MAX_HOME: root,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_TEST_LOG_FILE: path.join(
+      roots.make("max-sdk-state-owner-logs-"),
       "sdk-owner.log",
     ),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
   };
@@ -94,11 +94,11 @@ it("SDK refuses foreign live-owner mutations while preserving disabled and stand
   let consumed = 0;
   try {
     const databases = parentOwner!.run(() => ({
-      state: openAurotroneStateDatabase({ env }).path,
-      agent: openAurotroneAgentDatabase({ env, agentId: "main" }).path,
+      state: openMaxStateDatabase({ env }).path,
+      agent: openMaxAgentDatabase({ env, agentId: "main" }).path,
     }));
-    await closeAurotroneAgentDatabaseByPathAsync(databases.agent, "main");
-    await closeAurotroneStateDatabaseByPathAsync(databases.state);
+    await closeMaxAgentDatabaseByPathAsync(databases.agent, "main");
+    await closeMaxStateDatabaseByPathAsync(databases.state);
     const result = await runCliProcessChild({
       nodeArgs: entrypoint,
       env,
@@ -186,8 +186,8 @@ it("SDK refuses foreign live-owner mutations while preserving disabled and stand
     });
     expect(result.code, result.stderr).toBe(0);
   } finally {
-    await closeAurotroneAgentDatabasesAsync(root);
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+    await closeMaxAgentDatabasesAsync(root);
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     await parentOwner?.release();
   }
 });

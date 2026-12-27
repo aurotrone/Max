@@ -39,13 +39,13 @@ const clean = () =>
   );
 clean();
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-ui-preparation-measure-"));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "max-ui-preparation-measure-"));
 const sourceRoot = path.join(temporary, "source");
 const uiRoot = path.join(sourceRoot, "ui");
 const uiDist = path.join(temporary, "ui-output");
 const installEnv = {
   ...process.env,
-  AUROTRONE_DEV_SOURCE_ROOT: sourceRoot,
+  MAX_DEV_SOURCE_ROOT: sourceRoot,
   BUILD_ALL_CACHE_ROOT: path.join(temporary, "build-cache"),
   COREPACK_ENABLE_NETWORK: "0",
   npm_config_manage_package_manager_versions: "false",
@@ -126,7 +126,7 @@ try {
   await copyWorkerNativeArchiveCache(
     root,
     sourceRoot,
-    path.join(sourceRoot, "node_modules/@aurotrone/fs-safe/package.json"),
+    path.join(sourceRoot, "node_modules/@max/fs-safe/package.json"),
   );
   const require = createRequire(path.join(uiRoot, "package.json"));
   const vite = path.join(path.dirname(require.resolve("vite/package.json")), "bin/vite.js");
@@ -154,12 +154,12 @@ try {
         ...installEnv,
         GIT_BRANCH: "ci/control-ui-performance",
         GIT_COMMIT: "0123456789abcdef0123456789abcdef01234567",
-        AUROTRONE_BUILD_TIMESTAMP: "2026-09-01T00:00:00.000Z",
-        AUROTRONE_CONTROL_UI_BUILD_ID: "control-ui-performance-comparison",
-        AUROTRONE_CONTROL_UI_RELEASE_BUILD: "1",
-        AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1",
-        AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE: workerBundle,
-        AUROTRONE_DEV_SOURCE_ROOT: sourceRoot,
+        MAX_BUILD_TIMESTAMP: "2026-09-01T00:00:00.000Z",
+        MAX_CONTROL_UI_BUILD_ID: "control-ui-performance-comparison",
+        MAX_CONTROL_UI_RELEASE_BUILD: "1",
+        MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1",
+        MAX_BUILD_WORKER_DEPLOY_BUNDLE: workerBundle,
+        MAX_DEV_SOURCE_ROOT: sourceRoot,
         GIT_DIR: path.join(temporary, "git-disabled"),
         NODE_COMPILE_CACHE: path.join(temporary, arm),
       };

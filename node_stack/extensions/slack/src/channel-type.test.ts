@@ -1,14 +1,14 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSlackConversationInfo } from "./channel-type.js";
 
-function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
+function slackConfig(slack: NonNullable<MaxConfig["channels"]>["slack"]): MaxConfig {
   return { channels: { slack } };
 }
 
 function conversation(
   channelId: string,
-  slack: NonNullable<AurotroneConfig["channels"]>["slack"] = { botToken: "xoxb-test" },
+  slack: NonNullable<MaxConfig["channels"]>["slack"] = { botToken: "xoxb-test" },
   options: Partial<Parameters<typeof resolveSlackConversationInfo>[0]> = {},
 ) {
   return resolveSlackConversationInfo({ cfg: slackConfig(slack), channelId, ...options });

@@ -28,7 +28,7 @@ import type { ModelsListResult } from "../packages/gateway-protocol/src/schema/a
 import { asFiniteNumber } from "../packages/normalization-core/src/number-coercion.ts";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import { sliceUtf16Safe } from "../packages/normalization-core/src/utf16-slice.ts";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import type { prepareExactAgentTurnWait } from "../src/gateway/agent-turn/agent-wait.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
 import { createDeferredCore } from "../src/shared/deferred.ts";
@@ -331,10 +331,10 @@ const DEFAULT_ENTRY = "dist/entry.js";
 const DEFAULT_RUNS = 1;
 const DEFAULT_TIMEOUT_MS = 120_000;
 const DEFAULT_WARMUP = 0;
-const POSTGRES_CONNECTION_ENV = "AUROTRONE_BENCH_POSTGRES_CONNECTION";
+const POSTGRES_CONNECTION_ENV = "MAX_BENCH_POSTGRES_CONNECTION";
 const MOCK_RESPONSE_CHUNK_DELAY_MS = 1_000;
-const STREAM_SUCCESS_MARKER = "Aurotrone gateway concurrency benchmark streaming response.";
-const TOOL_SUCCESS_MARKER = "AUROTRONE_E2E_DRAFTPROOF";
+const STREAM_SUCCESS_MARKER = "Max gateway concurrency benchmark streaming response.";
+const TOOL_SUCCESS_MARKER = "MAX_E2E_DRAFTPROOF";
 const MAX_AGENT_COUNT = 128;
 const MAX_CONCURRENCY = 64;
 const MAX_TURNS_PER_SESSION = 100;
@@ -614,7 +614,7 @@ function parseOptions(argv: string[] = process.argv.slice(2)): CliOptions {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone Gateway concurrency benchmark
+  console.log(`Max Gateway concurrency benchmark
 
 Usage:
   pnpm test:gateway:concurrency -- [options]
@@ -724,7 +724,7 @@ function readDiagnosticsTimelineSpans(
       const event: unknown = JSON.parse(line);
       if (
         !isRecord(event) ||
-        event.schemaVersion !== "aurotrone.diagnostics.v1" ||
+        event.schemaVersion !== "max.diagnostics.v1" ||
         typeof event.timestamp !== "string" ||
         !Number.isFinite(Date.parse(event.timestamp))
       ) {
@@ -1133,7 +1133,7 @@ function createTurnEvidence(toolEvents: boolean) {
           [details.status !== "completed", "tool-status-not-completed"],
           [details.exitCode !== 0, "tool-exit-not-zero"],
           [
-            output === undefined || !output.includes("aurotrone-draft-proof"),
+            output === undefined || !output.includes("max-draft-proof"),
             "tool-output-marker-missing",
           ],
         ] as const) {
@@ -1151,7 +1151,7 @@ function createTurnEvidence(toolEvents: boolean) {
         turn.final ||
         !isRecord(terminalReply) ||
         terminalReply.disposition !== "visible" ||
-        terminalReply.text !== "AUROTRONE_E2E_DRAFTPROOF"
+        terminalReply.text !== "MAX_E2E_DRAFTPROOF"
       ) {
         throw new Error("benchmark tool turn did not produce its expected visible final reply");
       }
@@ -1235,7 +1235,7 @@ function buildConfig(
       utilityModelRef: `openai/${UTILITY_MODEL_ID}`,
     });
     if (workspaceStress) {
-      const model = (config as AurotroneConfig).models?.providers?.openai?.models.find(
+      const model = (config as MaxConfig).models?.providers?.openai?.models.find(
         (entry) => entry.id === "gpt-5.6-luna",
       );
       if (!model) {
@@ -1264,14 +1264,14 @@ function buildConfig(
 }
 
 function configurePostgresBenchConfig(configPath: string): void {
-  const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
   config.database = {
     engine: "postgres",
     postgres: {
       connection: { source: "env", provider: "default", id: POSTGRES_CONNECTION_ENV },
       schemaPrefix: `gwbench_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
     },
-  } satisfies NonNullable<AurotroneConfig["database"]>;
+  } satisfies NonNullable<MaxConfig["database"]>;
   writeFileSync(configPath, JSON.stringify(config));
 }
 
@@ -2036,7 +2036,7 @@ async function runGatewaySample(
       throw new Error(`--postgres requires ${POSTGRES_CONNECTION_ENV}`);
     }
     const fixtureRoot = mkdtempSync(
-      path.join(realpathSync(tmpdir()), "aurotrone-gateway-concurrency-"),
+      path.join(realpathSync(tmpdir()), "max-gateway-concurrency-"),
     );
     root = fixtureRoot;
     cleanup.rootRemoved = false;
@@ -2107,7 +2107,7 @@ async function runGatewaySample(
                         name: "exec",
                         arguments: {
                           command:
-                            'for file in owned-directory-*.txt; do cat "$file" >/dev/null; grep -q synthetic "$file" || exit 1; done; sleep 2; echo aurotrone-draft-proof',
+                            'for file in owned-directory-*.txt; do cat "$file" >/dev/null; grep -q synthetic "$file" || exit 1; done; sleep 2; echo max-draft-proof',
                         },
                       },
                     },
@@ -2199,19 +2199,19 @@ async function runGatewaySample(
             caseEnv: {
               ...(options.controlUiLoad
                 ? {
-                    AUROTRONE_BENCH_PARENT_PID: String(process.pid),
-                    AUROTRONE_BENCH_CGROUP: loadResources!.directory,
-                    AUROTRONE_BENCH_WORKERS: workersPath,
+                    MAX_BENCH_PARENT_PID: String(process.pid),
+                    MAX_BENCH_CGROUP: loadResources!.directory,
+                    MAX_BENCH_WORKERS: workersPath,
                     BUN_RUNTIME_TRANSPILER_CACHE_PATH: options.controlUiLoad.transpilerCache,
                   }
                 : {}),
               ...(options.diagnosticsTimeline
                 ? {
-                    AUROTRONE_DIAGNOSTICS: "timeline",
-                    AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
+                    MAX_DIAGNOSTICS: "timeline",
+                    MAX_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
                   }
                 : {}),
-              AUROTRONE_SKIP_CHANNELS: "1",
+              MAX_SKIP_CHANNELS: "1",
               ...(postgresConnection ? { [POSTGRES_CONNECTION_ENV]: postgresConnection } : {}),
             },
           }),
@@ -2527,7 +2527,7 @@ async function runGatewaySample(
             "agents",
             agentId,
             "agent",
-            "aurotrone-agent.sqlite",
+            "max-agent.sqlite",
           );
           const sessions: SessionsListResult[] = [];
           let offset = 0;

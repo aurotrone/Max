@@ -9,14 +9,14 @@ import {
 } from "../../../test/helpers/fixture-receipts.js";
 import { withinTest } from "../../../test/helpers/promise.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import {
   readPersistedInstalledPluginIndexRowSync,
   seedInstalledPluginIndex,
 } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 import {
   prepareCandidateAuthorityRuntime,
@@ -72,19 +72,19 @@ it.for(["healthy", "candidate-owner-replaced", "doctor-owner-replaced"] as const
   "composes migrated candidate, plugin/config publication and fresh Doctor: %s",
   { timeout: 120_000 },
   async (fault, { signal }) => {
-    const stateWork = withAurotroneTestState(
+    const stateWork = withMaxTestState(
       {
         label: `candidate-authority-${fault}`,
         env: {
-          AUROTRONE_PROFILE: undefined,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_TEST_RUNTIME_LOG: "1",
-          AUROTRONE_GATEWAY_TOKEN: "candidate-authority-test-token",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: candidateAuthorityBundledPluginsDir,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-          AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+          MAX_PROFILE: undefined,
+          MAX_NO_RESPAWN: "1",
+          MAX_TEST_RUNTIME_LOG: "1",
+          MAX_GATEWAY_TOKEN: "candidate-authority-test-token",
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: candidateAuthorityBundledPluginsDir,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_UPDATE_RUN_HANDOFF: undefined,
+          MAX_SERVICE_REPAIR_POLICY: "external",
         },
       },
       async (state) => {
@@ -94,9 +94,9 @@ it.for(["healthy", "candidate-owner-replaced", "doctor-owner-replaced"] as const
         fs.mkdirSync(control);
         fs.writeFileSync(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", type: "module", version: VERSION }),
+          JSON.stringify({ name: "max", type: "module", version: VERSION }),
         );
-        vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+        vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
         const currentConfig = {
           plugins: { enabled: false },
           agents: { defaults: { workspace: state.workspaceDir } },
@@ -104,7 +104,7 @@ it.for(["healthy", "candidate-owner-replaced", "doctor-owner-replaced"] as const
             mode: "local",
             auth: {
               mode: "token",
-              token: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" },
+              token: { source: "env", provider: "default", id: "MAX_GATEWAY_TOKEN" },
             },
             nodes: {
               commands: {

@@ -17,7 +17,7 @@ import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { updateRpcSourceSessionId } from "../../sessions/session-controller.rpc-sources.js";
 import { controlTalkAgentRun } from "../../talk/agent-run-control.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { prepareTalkClientControlAuthority } from "./client-agent-consult.js";
@@ -49,14 +49,14 @@ function clientAuthority(client: ReturnType<typeof sharingPolicyClient>) {
 it.each([true, false])(
   "steers a GA chat-owned Talk run captured before backend publication=%s",
   async (beforePublication) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = withFullRuntimeReplyConfig({
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
             skipBootstrap: true,
             model: { primary: "mock-openai/gpt-5.6-luna" },
-            models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+            models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
           },
         },
         plugins: { enabled: false },
@@ -197,7 +197,7 @@ it.each([true, false])(
           BodyForAgent: "Check the repository",
           CommandAuthorized: false,
           CommandInterpretationSuppressed: true,
-          InputProvenance: { kind: "internal_system", sourceTool: "aurotrone_agent_consult" },
+          InputProvenance: { kind: "internal_system", sourceTool: "max_agent_consult" },
         }),
         {
           toolsAllow: authority.toolsAllow,

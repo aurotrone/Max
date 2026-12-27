@@ -36,7 +36,7 @@ describe("isContainerEnvironment", () => {
   it("returns true on Fly Machines without Docker sentinel files", () => {
     mockCgroup("10:cpuset:/\n9:perf_event:/\n8:memory:/\n0::/\n");
     vi.stubEnv("FLY_MACHINE_ID", "3d8d5459a03038");
-    vi.stubEnv("FLY_APP_NAME", "aurotrone-test");
+    vi.stubEnv("FLY_APP_NAME", "max-test");
     expect(isContainerEnvironment()).toBe(true);
   });
 
@@ -54,7 +54,7 @@ describe("isContainerEnvironment", () => {
 describe("resolveContainerPublishedGatewayPort", () => {
   it("ignores a launcher port outside a container", () => {
     mockCgroup("12:memory:/user.slice\n");
-    vi.stubEnv("AUROTRONE_CONTAINER_PUBLISHED_GATEWAY_PORT", "29683");
+    vi.stubEnv("MAX_CONTAINER_PUBLISHED_GATEWAY_PORT", "29683");
     expect(resolveContainerPublishedGatewayPort()).toBeUndefined();
   });
 
@@ -69,7 +69,7 @@ describe("resolveContainerPublishedGatewayPort", () => {
     ["", undefined],
   ])("accepts only localhost-published TCP ports: %s", (raw, expected) => {
     mockCgroup("12:memory:/docker/abc123def456\n");
-    vi.stubEnv("AUROTRONE_CONTAINER_PUBLISHED_GATEWAY_PORT", raw);
+    vi.stubEnv("MAX_CONTAINER_PUBLISHED_GATEWAY_PORT", raw);
     expect(resolveContainerPublishedGatewayPort()).toBe(expected);
   });
 });

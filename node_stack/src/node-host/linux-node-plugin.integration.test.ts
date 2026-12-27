@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { listRegisteredNodeHostCapsAndCommands } from "./plugin-node-host.js";
 import { resetNodeHostPluginRegistry } from "./plugin-node-host.test-support.js";
@@ -45,12 +45,12 @@ it("loads and advertises enabled linux-node commands through the node-host runti
     return originalAccessSync(candidate, mode);
   });
   vi.stubEnv("PATH", `${fakeBinDir}${path.delimiter}${process.env.PATH ?? ""}`);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
 
   const enabled = { enabled: true };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: { nodes: { commands: { allow: ["camera.snap", "camera.clip"] } } },
     nodeHost: { skills: { enabled: false } },
     plugins: {

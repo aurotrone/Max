@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentConfig } from "../config/types.agents.js";
 import type { HumanDelayConfig, IdentityConfig } from "../config/types.base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 import { listAgentEntries, resolveAgentEntry } from "./agent-scope-config.js";
@@ -9,7 +9,7 @@ import { listAgentEntries, resolveAgentEntry } from "./agent-scope-config.js";
 const DEFAULT_ACK_REACTION = "👀";
 
 export function resolveAgentIdentity(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): IdentityConfig | undefined {
   return resolveAgentEntry(cfg, normalizeAgentId(agentId))?.identity;
@@ -22,7 +22,7 @@ export function resolveAgentEntryDisplayName(
 }
 
 export function describeAgentIdForName(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   input: string,
   isTarget: (agentId: string) => boolean,
 ): string | undefined {
@@ -54,7 +54,7 @@ export function describeAgentIdForName(
 }
 
 export function resolveAckReaction(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   opts?: { channel?: string; accountId?: string },
 ): string {
@@ -68,7 +68,7 @@ export function resolveAckReaction(
 }
 
 export function resolveIdentityNamePrefix(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string | undefined {
   const name = resolveAgentIdentity(cfg, agentId)?.name?.trim();
@@ -79,7 +79,7 @@ export function resolveIdentityNamePrefix(
 }
 
 function getChannelConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: string,
 ): Record<string, unknown> | undefined {
   const channels = cfg.channels as Record<string, unknown> | undefined;
@@ -90,7 +90,7 @@ function getChannelConfig(
 }
 
 function resolveChannelMessageSetting(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: "ackReaction" | "responsePrefix",
   opts?: { channel?: string; accountId?: string },
 ): string | undefined {
@@ -117,7 +117,7 @@ function resolveChannelMessageSetting(
 }
 
 export function resolveResponsePrefix(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   opts?: { channel?: string; accountId?: string },
 ): string | undefined {
@@ -126,7 +126,7 @@ export function resolveResponsePrefix(
 }
 
 export function resolveEffectiveMessagesConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   opts?: {
     hasAllowFrom?: boolean;
@@ -139,13 +139,13 @@ export function resolveEffectiveMessagesConfig(
     messagePrefix:
       opts?.hasAllowFrom === true
         ? ""
-        : (resolveIdentityNamePrefix(cfg, agentId) ?? opts?.fallbackMessagePrefix ?? "[aurotrone]"),
+        : (resolveIdentityNamePrefix(cfg, agentId) ?? opts?.fallbackMessagePrefix ?? "[max]"),
     responsePrefix: resolveResponsePrefix(cfg, agentId, opts),
   };
 }
 
 export function resolveHumanDelayConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): HumanDelayConfig | undefined {
   const defaults = cfg.agents?.defaults?.humanDelay;

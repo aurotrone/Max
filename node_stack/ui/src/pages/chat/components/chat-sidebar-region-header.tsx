@@ -147,7 +147,7 @@ export function SidebarPanelLauncher(props: {
           <div class="side-panel-launcher__quick">
             <For each={quick()} keyed={(type) => type.slot}>
               {(type) => (
-                <aurotrone-tooltip prop:content={type().unavailableReason}>
+                <max-tooltip prop:content={type().unavailableReason}>
                   <button
                     type="button"
                     class="side-panel-launcher__card"
@@ -161,7 +161,7 @@ export function SidebarPanelLauncher(props: {
                   >
                     <PanelTypeOption type={type()} />
                   </button>
-                </aurotrone-tooltip>
+                </max-tooltip>
               )}
             </For>
           </div>

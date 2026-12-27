@@ -1,7 +1,7 @@
-import type { GatewayClientRequestOptions } from "@aurotrone/gateway-client";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import type { GatewayClientRequestOptions } from "@max/gateway-client";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { buildAssistantMediaUrl } from "../../app/assistant-media.ts";
@@ -690,7 +690,7 @@ export async function inspectBrowserElementAt(
   return readBrowserInspectedNode(
     await evaluateInBrowser(client, {
       targetId: params.targetId,
-      fn: `() => { ${browserInspectScript}\nreturn aurotroneInspectBrowserElement(${x}, ${y}); }`,
+      fn: `() => { ${browserInspectScript}\nreturn maxInspectBrowserElement(${x}, ${y}); }`,
     }),
   );
 }

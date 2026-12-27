@@ -306,13 +306,13 @@ export class ChatWizardHost {
   ): SystemAgentChatReply {
     if (this.options.surface === "gateway") {
       return {
-        text: "Open Settings to change your model or connect a channel. To change providers from a shell, run `aurotrone onboard` on the machine running Aurotrone.",
+        text: "Open Settings to change your model or connect a channel. To change providers from a shell, run `max onboard` on the machine running Max.",
         action: "none",
       };
     }
     if (!["channels", "search", "gateway"].includes(operation.target)) {
       return {
-        text: "Setup can replace the inference route powering this session. Exit Aurotrone and run `aurotrone onboard`; it saves only a route that passes a live test. Then start Aurotrone again.",
+        text: "Setup can replace the inference route powering this session. Exit Max and run `max onboard`; it saves only a route that passes a live test. Then start Max again.",
         action: "none",
       };
     }
@@ -456,7 +456,7 @@ export class ChatWizardHost {
     }
     const warning = [
       "Before we start: changing the Gateway port, bind address, or auth credential requires a Gateway restart to apply.",
-      "That restart may disconnect this chat, and you may need to sign in to Aurotrone again with the new address or credential.",
+      "That restart may disconnect this chat, and you may need to sign in to Max again with the new address or credential.",
     ].join(" ");
     return { ...result, text: [warning, result.text].filter(Boolean).join("\n\n") };
   }
@@ -598,13 +598,13 @@ export class ChatWizardHost {
         this.bridge = null;
         const target =
           bridge.kind === "channel"
-            ? `Say \`open channel wizard\` to open the masked terminal wizard for ${bridge.label}, or run \`aurotrone channels add --channel ${bridge.label}\` later.`
+            ? `Say \`open channel wizard\` to open the masked terminal wizard for ${bridge.label}, or run \`max channels add --channel ${bridge.label}\` later.`
             : bridge.kind === "gateway"
-              ? "Say `open gateway wizard` to open the masked terminal wizard, or run `aurotrone configure --section gateway` later."
-              : "Say `open search wizard` to open the masked terminal wizard, or run `aurotrone configure --section web` later.";
+              ? "Say `open gateway wizard` to open the masked terminal wizard, or run `max configure --section gateway` later."
+              : "Say `open search wizard` to open the masked terminal wizard, or run `max configure --section web` later.";
         return {
           text: [
-            "Sensitive input is not accepted in the Aurotrone chat because terminal input is visible.",
+            "Sensitive input is not accepted in the Max chat because terminal input is visible.",
             target,
           ].join("\n"),
           configWritten: false,

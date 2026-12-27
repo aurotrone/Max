@@ -17,9 +17,9 @@ import type { SessionToolOverrides } from "../../../src/config/sessions/session-
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -33,7 +33,7 @@ const siblings: SessionToolOverrides = {
   mcpServers: { "synthetic-docs": false },
   mcpToolsDeny: { "synthetic-docs": ["write_note"] },
 };
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let readback: GatewayClient;
 const suite = createControlUiE2eSuite({
   name: "Web search kill switch with matching built Gateway and UI",
@@ -47,7 +47,7 @@ const suite = createControlUiE2eSuite({
         `dist/${RUNTIME_POSTBUILD_STAMP_FILE}`,
       ].map((file) => access(path.join(process.cwd(), file))),
     );
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: "websearch-global-disabled",
       config: {
         gateway: { controlUi: { enabled: true } },

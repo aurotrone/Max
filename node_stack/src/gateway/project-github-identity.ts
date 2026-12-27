@@ -2,7 +2,7 @@ import {
   prepareGitHubReadIdentity,
   resolveConfiguredGitHubToolIdentity,
 } from "../agents/github-tool-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
 import {
   factoryGitHubClientProof,
@@ -17,7 +17,7 @@ import type { GatewayRequestContext } from "./server-methods/types.js";
 export async function prepareGatewayProjectGitHubIdentity(params: {
   agentId: string;
   assertActive: () => void;
-  config: AurotroneConfig;
+  config: MaxConfig;
   context: Pick<GatewayRequestContext, "getRuntimeConfig">;
   client?: GatewayClient | null;
   requestedRepository?: string;

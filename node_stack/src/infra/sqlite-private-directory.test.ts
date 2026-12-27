@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPrivateDirectoryCreationRefused } from "./private-directory-creation.js";
 import { resolvePrivateSqliteSnapshotStagingRoot } from "./sqlite-private-directory.js";
-import * as tmpAurotroneDir from "./tmp-aurotrone-dir.js";
+import * as tmpMaxDir from "./tmp-max-dir.js";
 import {
   createPrivateWindowsDirectory,
   createPrivateWindowsFile,
@@ -32,7 +32,7 @@ it.each([
     const base = selectionDirs.make("sqlite-cache-selection-");
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     const resolveTempRoot = vi
-      .spyOn(tmpAurotroneDir, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tmpMaxDir, "resolvePreferredMaxTmpDir")
       .mockImplementation((options) => options?.preferredDir ?? "");
 
     const resolveRoot = (root: string | undefined) =>
@@ -42,7 +42,7 @@ it.each([
       LOCALAPPDATA: resolveRoot(localAppData),
       XDG_CACHE_HOME: resolveRoot(xdgCacheHome),
     });
-    expect(path.dirname(selected)).toBe(path.join(base, expectedRoot, "aurotrone"));
+    expect(path.dirname(selected)).toBe(path.join(base, expectedRoot, "max"));
     expect(path.basename(selected)).toMatch(/^sqlite-[a-f0-9]{24}$/u);
     expect(resolveTempRoot.mock.calls[0]?.[0]?.tmpdir?.()).toBe(path.join(base, expectedRoot));
   },
@@ -54,11 +54,11 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   it("isolates installations sharing a cache and keeps each namespace stable", () => {
     const root = tempDirs.make("sqlite-install-cache-");
     const env = { XDG_CACHE_HOME: path.join(root, "cache") };
-    const firstEnv = { ...env, AUROTRONE_STATE_DIR: path.join(root, "first") };
+    const firstEnv = { ...env, MAX_STATE_DIR: path.join(root, "first") };
     const first = resolvePrivateSqliteSnapshotStagingRoot(firstEnv);
     const second = resolvePrivateSqliteSnapshotStagingRoot({
       ...env,
-      AUROTRONE_STATE_DIR: path.join(root, "second"),
+      MAX_STATE_DIR: path.join(root, "second"),
     });
     expect(first).not.toBe(second);
     expect(path.dirname(first)).toBe(path.dirname(second));
@@ -72,15 +72,15 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
     const root = tempDirs.make("sqlite-private-state-cache-");
     const env = { XDG_CACHE_HOME: path.join(root, "cache") };
     const resolve = (stateDir: string) =>
-      resolvePrivateSqliteSnapshotStagingRoot({ ...env, AUROTRONE_STATE_DIR: stateDir });
+      resolvePrivateSqliteSnapshotStagingRoot({ ...env, MAX_STATE_DIR: stateDir });
     const first = resolve(path.join(root, "first"));
     const cache = path.dirname(first);
     const copy = [
-      "aurotrone-sqlite-readonly-v2-aB3dE6",
-      "aurotrone-sqlite-readonly-v2-fG7hI9",
+      "max-sqlite-readonly-v2-aB3dE6",
+      "max-sqlite-readonly-v2-fG7hI9",
     ] as const;
-    expect(resolve(path.join(first, ...copy, "aurotrone-state"))).toBe(first);
-    const others = [first, path.join(cache, copy[0], "aurotrone-state")].map(resolve);
+    expect(resolve(path.join(first, ...copy, "max-state"))).toBe(first);
+    const others = [first, path.join(cache, copy[0], "max-state")].map(resolve);
     for (const other of others) {
       expect(path.dirname(other)).toBe(cache);
       expect(path.basename(other)).toMatch(/^sqlite-[a-f0-9]{24}$/u);
@@ -94,7 +94,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   it.each(["parent-file", "existing-directory"] as const)(
     "preserves the semantic %s error and records a confirmed refusal",
     (kind) => {
-      const root = tempDirs.make("aurotrone-private-preflight-");
+      const root = tempDirs.make("max-private-preflight-");
       const parent = path.join(root, "parent");
       const directory = kind === "parent-file" ? path.join(parent, "child") : parent;
       if (kind === "parent-file") {
@@ -116,7 +116,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   );
 
   it("does not call a failed dispatched creation a confirmed refusal", () => {
-    const root = tempDirs.make("aurotrone-private-dispatched-");
+    const root = tempDirs.make("max-private-dispatched-");
     const directory = path.join(root, "created");
     const failure = new Error("creation lost its completion receipt");
     const mkdir = fs.mkdirSync;
@@ -134,7 +134,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   });
 
   it("returns an owned private descriptor and preserves an existing file", () => {
-    const root = tempDirs.make("aurotrone-private-owner-");
+    const root = tempDirs.make("max-private-owner-");
     const file = path.join(root, "private");
     const owner = createPrivateWindowsFile(file);
     try {

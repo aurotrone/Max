@@ -1,11 +1,11 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { isPidAlive, runExec, signalProcessTree } from "aurotrone/plugin-sdk/process-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { isPidAlive, runExec, signalProcessTree } from "max/plugin-sdk/process-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { CODEX_ACP_PACKAGE, LEGACY_CODEX_ACP_PACKAGE } from "./codex-adapter.js";
 import type { AcpxAgentCommand } from "./command-line.js";
-import { resolveAcpxPluginRoot, resolveAurotroneRoot } from "./config.js";
+import { resolveAcpxPluginRoot, resolveMaxRoot } from "./config.js";
 import { readAcpxProcessLeaseIdentity } from "./process-lease.js";
 
 const requireFromHere = createRequire(import.meta.url);
@@ -13,7 +13,7 @@ const GENERATED_WRAPPER_BASENAMES = new Set([
   "codex-acp-wrapper.mjs",
   "claude-agent-acp-wrapper.mjs",
 ]);
-const AUROTRONE_PLUGIN_DEPS_MARKER = "/plugin-runtime-deps/";
+const MAX_PLUGIN_DEPS_MARKER = "/plugin-runtime-deps/";
 const ACPX_PROCESS_LIST_TIMEOUT_MS = 2_000;
 const OWNED_ACP_PACKAGE_NAMES = [
   CODEX_ACP_PACKAGE,
@@ -53,7 +53,7 @@ type AcpxProcessCleanupResult = {
   skippedReason?:
     | "missing-root"
     | "ambiguous-root"
-    | "not-aurotrone-owned"
+    | "not-max-owned"
     | "process-list-unavailable"
     | "unsupported-platform"
     | "unverified-root";
@@ -78,7 +78,7 @@ function resolvePackageRoot(packageName: string): string | undefined {
 
 function resolveOwnedAcpPackageRootCandidates(packageName: string): string[] {
   const pluginRoot = resolveAcpxPluginRoot(import.meta.url);
-  const openAuroRoot = resolveAurotroneRoot(pluginRoot);
+  const openAuroRoot = resolveMaxRoot(pluginRoot);
   return [
     resolvePackageRoot(packageName),
     path.join(pluginRoot, "node_modules", packageName),
@@ -114,7 +114,7 @@ function wrapperPathBelongsToRoot(wrapperPath: string, wrapperRoot: string): boo
   );
 }
 
-export function isAurotroneLeaseAwareAcpxProcessCommand(params: {
+export function isMaxLeaseAwareAcpxProcessCommand(params: {
   command: AcpxAgentCommand | undefined;
   wrapperRoot?: string;
 }): boolean {
@@ -152,7 +152,7 @@ function liveCommandMatchesLeaseIdentity(params: {
   );
 }
 
-function isAurotroneOwnedAcpxProcessCommand(params: {
+function isMaxOwnedAcpxProcessCommand(params: {
   command: string | undefined;
   wrapperRoot?: string;
 }): boolean {
@@ -162,7 +162,7 @@ function isAurotroneOwnedAcpxProcessCommand(params: {
   }
   const normalized = normalizePathLike(command);
   if (
-    isAurotroneLeaseAwareAcpxProcessCommand({
+    isMaxLeaseAwareAcpxProcessCommand({
       command: normalized,
       wrapperRoot: params.wrapperRoot,
     })
@@ -172,7 +172,7 @@ function isAurotroneOwnedAcpxProcessCommand(params: {
   if (commandBelongsToResolvedAcpPackage(normalized)) {
     return true;
   }
-  if (!normalized.includes(AUROTRONE_PLUGIN_DEPS_MARKER)) {
+  if (!normalized.includes(MAX_PLUGIN_DEPS_MARKER)) {
     return false;
   }
   return ACP_PACKAGE_MARKERS.some((marker) => normalized.includes(marker));
@@ -304,7 +304,7 @@ async function terminatePids(
   return terminated;
 }
 
-export async function cleanupAurotroneOwnedAcpxProcessTree(params: {
+export async function cleanupMaxOwnedAcpxProcessTree(params: {
   rootPid?: number;
   rootCommand?: string;
   expectedLeaseId?: string;
@@ -343,7 +343,7 @@ export async function cleanupAurotroneOwnedAcpxProcessTree(params: {
     (!liveCommandWasGeneratedWrapper &&
       (storedCommandWasGeneratedWrapper ||
         !commandsReferToSameRootCommand(rootCommand ?? "", params.rootCommand))) ||
-    !isAurotroneOwnedAcpxProcessCommand({
+    !isMaxOwnedAcpxProcessCommand({
       command: rootCommand,
       wrapperRoot: params.wrapperRoot,
     }) ||
@@ -355,7 +355,7 @@ export async function cleanupAurotroneOwnedAcpxProcessTree(params: {
   ) {
     return {
       terminatedPids: [],
-      skippedReason: "not-aurotrone-owned",
+      skippedReason: "not-max-owned",
     };
   }
 
@@ -365,7 +365,7 @@ export async function cleanupAurotroneOwnedAcpxProcessTree(params: {
   };
 }
 
-export async function cleanupAurotroneOwnedAcpxPendingLease(params: {
+export async function cleanupMaxOwnedAcpxPendingLease(params: {
   leaseId: string;
   gatewayInstanceId: string;
   wrapperRoot: string;
@@ -413,7 +413,7 @@ export async function cleanupAurotroneOwnedAcpxPendingLease(params: {
   };
 }
 
-export async function reapStaleAurotroneOwnedAcpxOrphans(params: {
+export async function reapStaleMaxOwnedAcpxOrphans(params: {
   wrapperRoot: string;
   assertCurrent?: () => void;
 }): Promise<AcpxStartupReapResult> {
@@ -430,7 +430,7 @@ export async function reapStaleAurotroneOwnedAcpxOrphans(params: {
     (processInfo) =>
       processInfo.ppid === 1 &&
       !readAcpxProcessLeaseIdentity(processInfo.command) &&
-      isAurotroneOwnedAcpxProcessCommand({
+      isMaxOwnedAcpxProcessCommand({
         command: processInfo.command,
         wrapperRoot: params.wrapperRoot,
       }),

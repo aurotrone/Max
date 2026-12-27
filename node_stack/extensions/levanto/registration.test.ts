@@ -5,10 +5,10 @@ import {
   type DecisionBatchV2,
   type DecisionQuestionV2,
   type DecisionProviderContextV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/decisions";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { registerLevantoTestProvider } from "./registration.test-support.js";
 
 const batch: DecisionBatchV2 = {

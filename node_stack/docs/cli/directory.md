@@ -1,16 +1,16 @@
 ---
-summary: "CLI reference for `aurotrone directory` (self, peers, groups)"
+summary: "CLI reference for `max directory` (self, peers, groups)"
 read_when:
   - You want to look up contacts/groups/self ids for a channel
   - You are developing a channel directory adapter
 title: "Directory"
 ---
 
-# `aurotrone directory`
+# `max directory`
 
 Directory lookups for channels that support them: contacts/peers, groups, and "me" (self).
 
-Results are meant to be pasted into other commands, especially `aurotrone message send --target ...`.
+Results are meant to be pasted into other commands, especially `max message send --target ...`.
 
 ## Common flags
 
@@ -24,7 +24,7 @@ whitespace-only values fail with `--channel must not be blank` while options are
 before command bootstrap and directory setup or lookup. Scripts that pass an unset shell
 variable must omit the flag to request automatic selection.
 
-If the channel name is unknown, run `aurotrone channels list --all --json`. Use the key
+If the channel name is unknown, run `max channels list --all --json`. Use the key
 under `chat` as the `--channel` ID (for example, `googlechat`, not its label `Google Chat`).
 
 Omit `--account` to select the channel default. Explicitly empty and whitespace-only account
@@ -41,15 +41,15 @@ JSON mode.
 ## Notes
 
 - For many channels, results are config-backed (allowlists / configured groups) rather than a live provider directory.
-- Before a live lookup, Aurotrone resolves configured SecretRefs only for the selected channel and account. Resolved credentials remain runtime-only. Plugin installation and auto-enable writes preserve the authored references without persisting runtime defaults.
+- Before a live lookup, Max resolves configured SecretRefs only for the selected channel and account. Resolved credentials remain runtime-only. Plugin installation and auto-enable writes preserve the authored references without persisting runtime defaults.
 - WhatsApp group listing is live. Gateway lookups reuse its owned connection. A standalone command opens the linked session only when no other process owns that account. Otherwise it reports that live groups are unavailable.
 - An already-installed channel plugin can lack directory support. In that case the command reports the unsupported operation. It does not try to reinstall or upgrade the plugin to add support.
 
 ## Using results with `message send`
 
 ```bash
-aurotrone directory peers list --channel slack --query "U0"
-aurotrone message send --channel slack --target user:U012ABCDEF --message "hello"
+max directory peers list --channel slack --query "U0"
+max message send --channel slack --target user:U012ABCDEF --message "hello"
 ```
 
 ## ID formats by channel
@@ -69,7 +69,7 @@ aurotrone message send --channel slack --target user:U012ABCDEF --message "hello
 ## Self ("me")
 
 ```bash
-aurotrone directory self --channel zalouser
+max directory self --channel zalouser
 ```
 
 A channel may legitimately return no self identity. This is a successful empty result (exit code
@@ -101,17 +101,17 @@ that case by its reason:
 ## Peers (contacts/users)
 
 ```bash
-aurotrone directory peers list --channel zalouser
-aurotrone directory peers list --channel zalouser --query "name"
-aurotrone directory peers list --channel zalouser --limit 50
+max directory peers list --channel zalouser
+max directory peers list --channel zalouser --query "name"
+max directory peers list --channel zalouser --limit 50
 ```
 
 ## Groups
 
 ```bash
-aurotrone directory groups list --channel zalouser
-aurotrone directory groups list --channel zalouser --query "work"
-aurotrone directory groups members --channel zalouser --group-id <id>
+max directory groups list --channel zalouser
+max directory groups list --channel zalouser --query "work"
+max directory groups members --channel zalouser --group-id <id>
 ```
 
 `groups members` requires a non-blank `--group-id`. Empty or whitespace-only IDs fail before plugin setup or lookup.

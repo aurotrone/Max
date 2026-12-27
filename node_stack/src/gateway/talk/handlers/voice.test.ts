@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
@@ -8,9 +8,9 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import { assertNoRetainedSessionSharingReads } from "../../../config/sessions/session-accessor.sqlite-diagnostics.test-support.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { releaseAgentRunDelegatedAuthority } from "../../../infra/agent-run-registry.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import * as clientVoiceSession from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
@@ -18,9 +18,9 @@ import type { RealtimeVoiceBridgeCreateRequest } from "../../../talk/provider-co
 import { makeBridge, makeVoiceProvider } from "../../../talk/session-runtime.test-support.js";
 import { withEnv } from "../../../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../agent-runtime-approval-authority.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
@@ -50,9 +50,9 @@ import {
   voiceRuntimes,
 } from "./voice-rpc.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "talk-voice", scenario: "minimal" });
+  state = await createMaxTestState({ label: "talk-voice", scenario: "minimal" });
 });
 afterEach(() => state.cleanup());
 
@@ -474,8 +474,8 @@ describe("realtime relay close persistence", () => {
       const storePath = state.statePath("finalize-sessions.sqlite");
       const sessionKey = "agent:main:main";
       const agentDbPath = (env = process.env) =>
-        resolveAurotroneAgentSqlitePath({ agentId: "main", env });
-      const cfg: AurotroneConfig = { session: { store: storePath } };
+        resolveMaxAgentSqlitePath({ agentId: "main", env });
+      const cfg: MaxConfig = { session: { store: storePath } };
       setRuntimeConfigSnapshot(cfg);
       await replaceSessionEntry(
         { agentId: "main", sessionKey, storePath },
@@ -570,7 +570,7 @@ describe("realtime relay close persistence", () => {
         if (changeState) {
           successorStateDir = state.statePath("successor");
         }
-        withEnv({ AUROTRONE_STATE_DIR: successorStateDir ?? process.env.AUROTRONE_STATE_DIR }, () => {
+        withEnv({ MAX_STATE_DIR: successorStateDir ?? process.env.MAX_STATE_DIR }, () => {
           if (!silent) {
             finalTranscripts();
           }
@@ -635,7 +635,7 @@ describe("realtime relay close persistence", () => {
       );
       if (successorStateDir) {
         expect(
-          fs.existsSync(agentDbPath({ ...state.env, AUROTRONE_STATE_DIR: successorStateDir })),
+          fs.existsSync(agentDbPath({ ...state.env, MAX_STATE_DIR: successorStateDir })),
         ).toBe(false);
       }
     },

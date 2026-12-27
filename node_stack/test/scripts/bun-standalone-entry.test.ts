@@ -19,18 +19,18 @@ it("preserves the runtime argv prefix through primary and child lazy profile dis
     const runtimeBootstrap = path.join(directory, "bootstrap.mjs");
     fs.writeFileSync(
       runtimeBootstrap,
-      `process.argv[0] = "bun"; Object.defineProperty(process, "execPath", { value: ${JSON.stringify(path.join(directory, "aurotrone"))} });`,
+      `process.argv[0] = "bun"; Object.defineProperty(process, "execPath", { value: ${JSON.stringify(path.join(directory, "max"))} });`,
     );
     fs.writeFileSync(
-      path.join(runtimeRoot, "aurotrone.mjs"),
+      path.join(runtimeRoot, "max.mjs"),
       `import { Command } from ${JSON.stringify(sourceUrl("node_modules/commander/index.js"))};
 import { parseCliProfileArgs } from ${JSON.stringify(sourceUrl("src/cli/profile.ts"))};
 import { registerCommandGroups } from ${JSON.stringify(sourceUrl("src/cli/program/register-command-groups.ts"))};
-process.title = "aurotrone";
+process.title = "max";
 const parsed = parseCliProfileArgs(process.argv);
 if (!parsed.ok) throw new Error(parsed.error);
 process.argv = parsed.argv;
-const program = new Command().name("aurotrone").enablePositionalOptions().exitOverride();
+const program = new Command().name("max").enablePositionalOptions().exitOverride();
 registerCommandGroups(program, [{
   placeholders: [{ name: "doctor", description: "Fixture Doctor" }],
   register: () => program.command("doctor").option("--non-interactive").action((options) => {
@@ -47,12 +47,12 @@ await program.parseAsync(process.argv);
       options: {
         runtimeBootstrap,
         runtimeRoot,
-        workerEntries: kind === "worker" ? ["aurotrone.mjs"] : [],
+        workerEntries: kind === "worker" ? ["max.mjs"] : [],
       },
       argv: [
         "bun",
         launcher,
-        ...(kind === "primary" ? [] : [path.join(runtimeRoot, "aurotrone.mjs")]),
+        ...(kind === "primary" ? [] : [path.join(runtimeRoot, "max.mjs")]),
         "--profile",
         "work",
         "doctor",

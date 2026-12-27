@@ -2,11 +2,11 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { FinalizedMsgContext } from "../auto-reply/templating.js";
 import { normalizeChatType } from "../channels/chat-type.js";
 import { getChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   freezeDiagnosticTraceContext,
   type DiagnosticTraceContext,
@@ -527,8 +527,8 @@ export function toInternalMessageReceivedContext(
 
 export function toInternalMessageTranscribedContext(
   canonical: CanonicalInboundMessageHookContext,
-  cfg: AurotroneConfig,
-): MessageTranscribedHookContext & { cfg: AurotroneConfig } {
+  cfg: MaxConfig,
+): MessageTranscribedHookContext & { cfg: MaxConfig } {
   return {
     ...toInternalInboundMessageHookContextBase(canonical),
     transcript: canonical.transcript ?? "",
@@ -538,8 +538,8 @@ export function toInternalMessageTranscribedContext(
 
 export function toInternalMessagePreprocessedContext(
   canonical: CanonicalInboundMessageHookContext,
-  cfg: AurotroneConfig,
-): MessagePreprocessedHookContext & { cfg: AurotroneConfig } {
+  cfg: MaxConfig,
+): MessagePreprocessedHookContext & { cfg: MaxConfig } {
   return {
     ...toInternalInboundMessageHookContextBase(canonical),
     transcript: canonical.transcript,

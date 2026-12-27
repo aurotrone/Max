@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { writeTextAtomic } from "@aurotrone/fs-safe/atomic";
-import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
-import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
+import { writeTextAtomic } from "@max/fs-safe/atomic";
+import { hasNodeErrorCode } from "@max/fs-safe/path";
+import { sha256HexPrefixCore } from "@max/normalization-core/node-crypto";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
@@ -355,7 +355,7 @@ export async function copyMemoryMigrationFileItem(
     if (replaceExisting) {
       const existing = await safeRoot.read(relativeTarget);
       backupPath = await backupMemoryMigrationTarget(item.target, existing.buffer, reportDir);
-      stagingDir = path.join(".aurotrone-memory-import-staging", crypto.randomUUID());
+      stagingDir = path.join(".max-memory-import-staging", crypto.randomUUID());
       stagedRelative = path.join(stagingDir, path.basename(relativeTarget));
       const plannedRecoveryPath = path.join(safeRoot.rootReal, stagedRelative);
       journalRecoveryPath = plannedRecoveryPath;
@@ -386,7 +386,7 @@ export async function copyMemoryMigrationFileItem(
     }
     if (stagingDir) {
       await safeRoot.remove(stagingDir);
-      await safeRoot.remove(".aurotrone-memory-import-staging").catch(() => undefined);
+      await safeRoot.remove(".max-memory-import-staging").catch(() => undefined);
     }
     if (recoveryRecordPath) {
       try {

@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { useCodexWorkerProvisioningFixture } from "./src/node-app-server-command.test-support.js";
@@ -10,8 +10,8 @@ const provisionWorker = useCodexWorkerProvisioningFixture();
 
 function registerServices(pluginConfig: Record<string, unknown>) {
   const registerService = vi.fn();
-  const registerAgentHarness = vi.fn<AurotronePluginApi["registerAgentHarness"]>();
-  const config: AurotroneConfig = {
+  const registerAgentHarness = vi.fn<MaxPluginApi["registerAgentHarness"]>();
+  const config: MaxConfig = {
     agents: { entries: { main: {} } },
     plugins: { entries: { codex: { enabled: true, config: pluginConfig } } },
   };

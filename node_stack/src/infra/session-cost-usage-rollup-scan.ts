@@ -1,6 +1,6 @@
-import type { ModelCostConfig } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { ModelCostConfig } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sha256Base64Url } from "./crypto-digest.js";
 import {
   selectBilledUsageEntries,

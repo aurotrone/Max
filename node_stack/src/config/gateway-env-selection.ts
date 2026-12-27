@@ -1,32 +1,32 @@
 import { collectConfigRuntimeEnvVars } from "./env-vars.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export const GATEWAY_CONFIG_SELECTION_ENV_KEYS: ReadonlySet<string> = new Set([
   "ANDROID_DATA",
   "HOME",
   "HOMEDRIVE",
   "HOMEPATH",
-  "AUROTRONE_AGENT_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_HOME",
-  "AUROTRONE_INCLUDE_ROOTS",
-  "AUROTRONE_CONFIG_READONLY",
-  "AUROTRONE_NIX_MODE",
-  "AUROTRONE_OAUTH_DIR",
-  "AUROTRONE_PACKAGE_DIR",
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_WORKSPACE_DIR",
+  "MAX_AGENT_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_HOME",
+  "MAX_INCLUDE_ROOTS",
+  "MAX_CONFIG_READONLY",
+  "MAX_NIX_MODE",
+  "MAX_OAUTH_DIR",
+  "MAX_PACKAGE_DIR",
+  "MAX_PROFILE",
+  "MAX_STATE_DIR",
+  "MAX_WORKSPACE_DIR",
   "PI_CODING_AGENT_DIR",
   "PREFIX",
   "USERPROFILE",
 ]);
 
 export function assertGatewayConfigEnvSelectionUnchanged(
-  previousConfig: AurotroneConfig,
-  nextConfig: AurotroneConfig,
+  previousConfig: MaxConfig,
+  nextConfig: MaxConfig,
 ): void {
-  const normalize = (config: AurotroneConfig) =>
+  const normalize = (config: MaxConfig) =>
     new Map(
       Object.entries(collectConfigRuntimeEnvVars(config)).map(([key, value]) => [
         key.toUpperCase(),

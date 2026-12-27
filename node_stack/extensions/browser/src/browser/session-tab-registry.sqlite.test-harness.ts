@@ -1,23 +1,23 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, vi } from "vitest";
 import { registerBrowserPlugin } from "../../plugin-registration.js";
-import type { AurotronePluginApi } from "../../runtime-api.js";
+import type { MaxPluginApi } from "../../runtime-api.js";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
 import type { closeTrackedCdpTarget } from "./cdp.helpers.js";
 import type { RegistryModule } from "./session-tab-registry.sqlite.test-helpers.js";
@@ -39,22 +39,22 @@ vi.mock("./cdp.helpers.js", async (importOriginal) => ({
 export function clearProcessLocalTabState(): void {
   const state = globalThis as Record<symbol, unknown>;
   for (const name of [
-    "aurotrone.browser.session-tabs.volatile",
-    "aurotrone.browser.session-tabs.volatile-cleanup",
-    "aurotrone.browser.session-tabs.active-durable-keys",
-    "aurotrone.browser.session-tabs.cold-native-activity",
-    "aurotrone.browser.session-tabs.interaction-storage-keys",
-    "aurotrone.browser.session-tabs.exact-interaction-storage-keys",
-    "aurotrone.browser.session-tabs.volatile-aliases",
-    "aurotrone.browser.session-tabs.exact-volatile-aliases",
-    "aurotrone.browser.session-tabs.deferred-diagnostics",
+    "max.browser.session-tabs.volatile",
+    "max.browser.session-tabs.volatile-cleanup",
+    "max.browser.session-tabs.active-durable-keys",
+    "max.browser.session-tabs.cold-native-activity",
+    "max.browser.session-tabs.interaction-storage-keys",
+    "max.browser.session-tabs.exact-interaction-storage-keys",
+    "max.browser.session-tabs.volatile-aliases",
+    "max.browser.session-tabs.exact-volatile-aliases",
+    "max.browser.session-tabs.deferred-diagnostics",
   ]) {
     delete state[Symbol.for(name)];
   }
 }
 
 export function installSessionTabRegistrySqliteHarness() {
-  const originalStateDir = process.env.AUROTRONE_STATE_DIR;
+  const originalStateDir = process.env.MAX_STATE_DIR;
   let freshModuleCounter = 0;
 
   function openStore(): PluginStateSyncKeyedStore<unknown> {
@@ -81,7 +81,7 @@ export function installSessionTabRegistrySqliteHarness() {
           state: {
             openKeyedStore,
           },
-        } as unknown as AurotronePluginApi["runtime"],
+        } as unknown as MaxPluginApi["runtime"],
       }),
     );
     await ensureBrowserSessionTabStoreReady();
@@ -98,7 +98,7 @@ export function installSessionTabRegistrySqliteHarness() {
   beforeEach(async () => {
     clearRuntimeConfigSnapshot();
     clearProcessLocalTabState();
-    process.env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-browser-tabs-");
+    process.env.MAX_STATE_DIR = tempDirs.make("max-browser-tabs-");
     resetPluginStateStoreForTests();
     await installRuntime();
     openStore().clear();
@@ -116,9 +116,9 @@ export function installSessionTabRegistrySqliteHarness() {
     clearProcessLocalTabState();
     resetPluginStateStoreForTests();
     if (originalStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = originalStateDir;
+      process.env.MAX_STATE_DIR = originalStateDir;
     }
   });
 
@@ -137,6 +137,6 @@ export function setBrowserProfileConfig(): void {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(config, config);
 }

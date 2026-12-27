@@ -14,9 +14,9 @@ const onUnhandledRejection = (reason: unknown) => {
   unhandledRejections.push(reason);
 };
 beforeEach(() => {
-  target = path.join(tempDirs.make("aurotrone-raw-stream-test-"), "raw.jsonl");
-  vi.stubEnv("AUROTRONE_RAW_STREAM", "true");
-  vi.stubEnv("AUROTRONE_RAW_STREAM_PATH", target);
+  target = path.join(tempDirs.make("max-raw-stream-test-"), "raw.jsonl");
+  vi.stubEnv("MAX_RAW_STREAM", "true");
+  vi.stubEnv("MAX_RAW_STREAM_PATH", target);
   process.on("unhandledRejection", onUnhandledRejection);
 });
 afterEach(() => {
@@ -37,7 +37,7 @@ describe("appendRawStream", () => {
 
   it("snapshots the factory result before appending exact JSONL", async ({ signal }) => {
     target = path.join(path.dirname(target), "nested", "raw.jsonl");
-    vi.stubEnv("AUROTRONE_RAW_STREAM_PATH", target);
+    vi.stubEnv("MAX_RAW_STREAM_PATH", target);
     using mkdir = vi.spyOn(fsPromises, "mkdir");
     using syncMkdir = vi.spyOn(fs, "mkdirSync");
     using append = vi.spyOn(fsSafe, "appendRegularFile");

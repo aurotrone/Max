@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import {
   ProjectCheckoutBusyError,
@@ -9,9 +9,9 @@ import {
 } from "../projects/project-checkout.js";
 import { ProjectCloneError, unshallowProjectCheckout } from "../projects/project-clone-runtime.js";
 import { listProjectRegistry } from "../projects/project-registry.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 
@@ -23,19 +23,19 @@ async function isShallowProjectCheckout(repoRoot: string): Promise<boolean> {
   return (await fs.readdir(path.join(repoRoot, ".git"))).includes("shallow");
 }
 
-async function listClonedProjects(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
+async function listClonedProjects(cfg: MaxConfig, env: NodeJS.ProcessEnv) {
   return (await listProjectRegistry(cfg, { env })).filter((project) => project.source === "cloned");
 }
 
 export async function checkProjectCloneShapePending(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: CloneShapeOptions = {},
 ): Promise<DoctorMaintenancePending> {
   if (!options.repair) {
     return "none";
   }
   const env = options.env ?? process.env;
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(env)], async () => {
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath(env)], async () => {
     for (const project of await listClonedProjects(cfg, env)) {
       if (await isShallowProjectCheckout(project.repoRoot)) {
         return "work";
@@ -46,7 +46,7 @@ export async function checkProjectCloneShapePending(
 }
 
 export async function collectProjectCloneShapeHealthFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: CloneShapeOptions = {},
 ): Promise<readonly HealthFinding[]> {
   const env = options.env ?? process.env;
@@ -55,7 +55,7 @@ export async function collectProjectCloneShapeHealthFindings(
     findings.push({
       checkId: CHECK_ID,
       category: "recommended",
-      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
+      docsUrl: "https://docs.max.ai/cli/doctor/checks",
       ...finding,
     });
   let projects;
@@ -66,7 +66,7 @@ export async function collectProjectCloneShapeHealthFindings(
       severity: "warning",
       category: "fix-now",
       message: "Skipped project clone inspection: the project registry is unreadable.",
-      fixHint: "Restore access to the project registry and rerun aurotrone doctor.",
+      fixHint: "Restore access to the project registry and rerun max doctor.",
     });
     return findings;
   }
@@ -74,7 +74,7 @@ export async function collectProjectCloneShapeHealthFindings(
     const label = `Project clone ${project.displayName} (${project.id})`;
     let fetching = false;
     try {
-      const inspect = async (lease?: AurotroneStateAsyncLeaseContext) => {
+      const inspect = async (lease?: MaxStateAsyncLeaseContext) => {
         const gitDir = path.join(project.repoRoot, ".git");
         if (!(await isShallowProjectCheckout(project.repoRoot))) {
           return;
@@ -115,7 +115,7 @@ export async function collectProjectCloneShapeHealthFindings(
             severity: stillShallow ? "warning" : "info",
             path: project.repoRoot,
             message: stillShallow
-              ? `${label}: still shallow; origin may not have complete history. Restore access to a full-history origin and rerun aurotrone doctor --fix.${followUp}`
+              ? `${label}: still shallow; origin may not have complete history. Restore access to a full-history origin and rerun max doctor --fix.${followUp}`
               : `${label}: unshallowed; blob filtering and existing objects retained.${followUp}`,
           });
         } else {
@@ -123,14 +123,14 @@ export async function collectProjectCloneShapeHealthFindings(
             severity: "warning",
             path: project.repoRoot,
             message: `${label}: shallow history can cause repeated downloads in partial clones.${followUp}`,
-            fixHint: "Run aurotrone doctor --fix to fetch full history while retaining blob:none.",
+            fixHint: "Run max doctor --fix to fetch full history while retaining blob:none.",
           });
         }
       };
       if (options.repair) {
         await withProjectCheckoutLifecycle(
           project.repoRoot,
-          { context: captureAurotroneStateWorkerContext({ env }), waitMs: 0 },
+          { context: captureMaxStateWorkerContext({ env }), waitMs: 0 },
           inspect,
         );
       } else {
@@ -143,11 +143,11 @@ export async function collectProjectCloneShapeHealthFindings(
         path: project.repoRoot,
         message:
           error instanceof ProjectCheckoutBusyError
-            ? `${label}: busy; skipped. Rerun aurotrone doctor --fix when checkout work finishes.`
+            ? `${label}: busy; skipped. Rerun max doctor --fix when checkout work finishes.`
             : fetching && error instanceof ProjectCloneError && error.failure === "auth_required"
               ? `${label}: unshallow requires repository authentication. Doctor has no admitted Control UI/Gateway credential and does not prompt or use checkout credential helpers. Ask the operator to run an approved authenticated unshallow under the project checkout lifecycle lease.`
               : fetching
-                ? `${label}: unshallow failed or timed out. Check origin access, network, and disk space, then rerun aurotrone doctor --fix.`
+                ? `${label}: unshallow failed or timed out. Check origin access, network, and disk space, then rerun max doctor --fix.`
                 : `${label}: skipped; repository is missing or unreadable. Check the clone path and permissions.`,
       });
     }
@@ -156,7 +156,7 @@ export async function collectProjectCloneShapeHealthFindings(
 }
 
 export async function noteProjectCloneShape(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: CloneShapeOptions = {},
 ): Promise<void> {
   for (const finding of await collectProjectCloneShapeHealthFindings(cfg, options)) {

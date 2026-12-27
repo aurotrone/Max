@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { parse as parseToml, type TomlTable } from "smol-toml";
-import type { CodexAppServerManagedApprovalPolicy, AurotroneExecMode } from "./config-contracts.js";
+import type { CodexAppServerManagedApprovalPolicy, MaxExecMode } from "./config-contracts.js";
 import { resolveApprovalPolicy, resolveApprovalsReviewer } from "./config-exec-policy.js";
 import { readNonEmptyString, readRecord } from "./config-utils.js";
 import type { CodexApprovalsReviewer, CodexSandboxMode } from "./protocol.js";
@@ -137,7 +137,7 @@ function normalizeRequirementsApprovalPolicy(
 
 export function selectGuardianApprovalPolicy(
   allowedApprovalPolicies: Set<CodexAppServerManagedApprovalPolicy> | undefined,
-  execModeRequiringPromptingApprovals?: Extract<AurotroneExecMode, "auto" | "ask">,
+  execModeRequiringPromptingApprovals?: Extract<MaxExecMode, "auto" | "ask">,
 ): CodexAppServerManagedApprovalPolicy {
   return selectManagedPolicy(
     allowedApprovalPolicies,
@@ -149,7 +149,7 @@ export function selectGuardianApprovalPolicy(
 
 export function selectGuardianApprovalsReviewer(
   allowedApprovalsReviewers: Set<CodexApprovalsReviewer> | undefined,
-  execModeRequiringAutoReviewer?: Extract<AurotroneExecMode, "auto">,
+  execModeRequiringAutoReviewer?: Extract<MaxExecMode, "auto">,
 ): CodexApprovalsReviewer {
   return selectManagedPolicy(
     allowedApprovalsReviewers,
@@ -161,7 +161,7 @@ export function selectGuardianApprovalsReviewer(
 
 export function selectUserApprovalsReviewer(
   allowedApprovalsReviewers: Set<CodexApprovalsReviewer> | undefined,
-  execModeRequiringUserReviewer?: AurotroneExecMode,
+  execModeRequiringUserReviewer?: MaxExecMode,
 ): CodexApprovalsReviewer {
   if (allowedApprovalsReviewers === undefined || allowedApprovalsReviewers.has("user")) {
     return "user";

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const { createTools, logWarn } = vi.hoisted(() => ({
   createTools: vi.fn(() =>
@@ -14,8 +14,8 @@ const { createTools, logWarn } = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Scope fixture Gateway tools without constructing plugin or channel integrations.
-vi.mock("../agents/aurotrone-tools.js", () => ({
-  createAurotroneToolsAsync: async () => createTools(),
+vi.mock("../agents/max-tools.js", () => ({
+  createMaxToolsAsync: async () => createTools(),
 }));
 
 // mock-isolation: Observe policy warnings without writing to the shared log sink.
@@ -28,7 +28,7 @@ import { resolveGatewayScopedTools } from "./tool-resolution.js";
 
 const NATIVE_CLI_TOOLS = ["read", "write", "edit", "apply_patch", "exec", "process"];
 
-function configWithAgentAllow(allow: string[]): AurotroneConfig {
+function configWithAgentAllow(allow: string[]): MaxConfig {
   return { agents: { entries: { greeter: { tools: { allow } } } } };
 }
 

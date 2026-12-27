@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
 import http, { type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   rawDataToString,
   readRequestBodyWithLimit,
   resolveRequestClientIp,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import {
   rejectWebSocketUpgrade,
   WebSocketServer,
   type WebSocket,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import { EXTENSION_RELAY_MAX_PAYLOAD_BYTES } from "../constants.js";
 import { firstHeader } from "../http-auth.js";
@@ -50,7 +50,7 @@ import {
 export { authenticateExtensionWebSocket } from "./auth-v2-websocket.js";
 
 const log = createSubsystemLogger("browser").child("extension-relay");
-const INTERNAL_CDP_USERNAME = "aurotrone-internal";
+const INTERNAL_CDP_USERNAME = "max-internal";
 const MAX_AUTH_BODY_BYTES = 8 * 1024;
 
 export { EXTENSION_RELAY_MAX_PAYLOAD_BYTES };
@@ -365,7 +365,7 @@ export async function startExtensionRelayServer(params: {
         if (existingState.flow === "cdp" && req.method === "GET" && req.url === "/json/version") {
           if (!bridge.extensionConnected) {
             clearSocketState(socket);
-            rejectHttp(res, 503, "Aurotrone Chrome extension is not connected");
+            rejectHttp(res, 503, "Max Chrome extension is not connected");
             return;
           }
           respond({ stage: "awaiting-upgrade" }, existingState.authority, versionPayload());
@@ -404,7 +404,7 @@ export async function startExtensionRelayServer(params: {
         if (!bridge.extensionConnected) {
           writeJson(res, 503, {
             error:
-              "Aurotrone Chrome extension is not connected. Install the extension and pair it with `aurotrone browser extension pair`.",
+              "Max Chrome extension is not connected. Install the extension and pair it with `max browser extension pair`.",
           });
           return;
         }

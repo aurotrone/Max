@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { TSchema } from "typebox";
 import type { AgentToolUpdateCallback } from "../agents/runtime/index.js";
 import {
@@ -10,7 +10,7 @@ import {
 import { isToolOperationAdmitted } from "../agents/tool-operation-scope.js";
 import { compactToolInputHint } from "../agents/tool-schema-hints.js";
 import { jsonResult } from "../agents/tools/common.js";
-import type { AurotronePluginGatewayEvents } from "../plugins/gateway-events.js";
+import type { MaxPluginGatewayEvents } from "../plugins/gateway-events.js";
 import {
   isPluginJsonValue,
   type PluginJsonValue,
@@ -29,16 +29,16 @@ import type {
 } from "./feature-contract.js";
 import {
   definePluginEntry,
-  type AurotronePluginApi,
-  type AurotronePluginToolContext,
+  type MaxPluginApi,
+  type MaxPluginToolContext,
 } from "./plugin-entry.js";
 import { toolPluginMetadataSymbol, type ToolPluginMetadata } from "./tool-plugin.js";
 
-export type FeatureInvocationContext = { api: AurotronePluginApi } & (
+export type FeatureInvocationContext = { api: MaxPluginApi } & (
   | { source: "session-action"; action: PluginSessionActionContext }
   | {
       source: "tool";
-      tool: AurotronePluginToolContext;
+      tool: MaxPluginToolContext;
       toolCallId: string;
       signal?: AbortSignal;
       onUpdate?: AgentToolUpdateCallback;
@@ -68,10 +68,10 @@ export type DefineFeaturePluginOptions<C extends FeatureContract> = {
   contract: C;
   name: string;
   description: string;
-  setup: (api: AurotronePluginApi, events: FeatureEventEmitter<C>) => FeatureHandlers<C>;
+  setup: (api: MaxPluginApi, events: FeatureEventEmitter<C>) => FeatureHandlers<C>;
   isToolAvailable?: (
     operation: FeatureOperationName<C>,
-    context: AurotronePluginToolContext,
+    context: MaxPluginToolContext,
   ) => boolean;
   toolRoutes?: Partial<{
     [K in FeatureOperationName<C>]: Partial<
@@ -140,7 +140,7 @@ export function defineFeaturePlugin<C extends FeatureContract>(
       if (api.id !== contract.pluginId) {
         throw new Error("Feature contract must belong to the registering plugin");
       }
-      let gatewayEvents: AurotronePluginGatewayEvents | undefined;
+      let gatewayEvents: MaxPluginGatewayEvents | undefined;
       const events: FeatureEventEmitter<C> = {
         emit(event, payload) {
           const schema = contract.events[event];

@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createChannelIngressMonitor,
   type ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { withTimeout } from "max/plugin-sdk/time-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createTwitchIngressTestMessage,
@@ -11,8 +11,8 @@ import {
   type TwitchIngressTestPayload,
 } from "./twitch-ingress.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return { ...actual, createChannelIngressMonitor: vi.fn(actual.createChannelIngressMonitor) };
 });
 

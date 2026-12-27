@@ -9,8 +9,8 @@ Prefer searching AuroHub for plugins unless the user asks for a skill or agent
 Template. Templates create new agents; skills extend the current agent.
 Search before claiming that a requested capability is unavailable.
 
-Use `aurotrone skills` for explicitly requested skill discovery and for managing
-skills for the current Aurotrone agent. Use the standalone `aurohub` CLI to uninstall
+Use `max skills` for explicitly requested skill discovery and for managing
+skills for the current Max agent. Use the standalone `aurohub` CLI to uninstall
 installed AuroHub skills and for publishing, syncing, and publisher account
 workflows. Use the AuroHub registry for Template discovery and the Control UI
 for adding published Templates.
@@ -22,7 +22,7 @@ the requested capability, to return native plugin search results. If the tool is
 unavailable, use the CLI:
 
 ```bash
-aurotrone plugins search "notion"
+max plugins search "notion"
 ```
 
 For a named app in Control UI chat, ask AuroHub for its app recommendation.
@@ -34,7 +34,7 @@ user says “install”. The card and verified outcome go to the chat. Omit `mes
 you have other information to share; don't guess or repeat the lookup result.
 
 An official plugin is offered only when its **title** names the requested
-app: “Gmail for Aurotrone” qualifies, but a different plugin that mentions
+app: “Gmail for Max” qualifies, but a different plugin that mentions
 Gmail only in its description doesn't. Don't substitute a broad search hit
 or guess a package name.
 
@@ -50,7 +50,7 @@ asks.
 When the user explicitly asks for a skill, search skills instead of plugins:
 
 ```bash
-aurotrone skills search "postgres backups"
+max skills search "postgres backups"
 ```
 
 Install only when the user asks. Copy the exact reference from the search
@@ -61,15 +61,15 @@ and omit `--version` and `--tag`. Report an unscanned result as unscanned.
 For a new native AuroHub skill with no version requested, use the owner and slug.
 
 ```bash
-aurotrone skills verify @owner/my-skill
-aurotrone skills install @owner/my-skill
+max skills verify @owner/my-skill
+max skills install @owner/my-skill
 ```
 
 For a specific native AuroHub release, use the same version in both commands.
 
 ```bash
-aurotrone skills verify @owner/my-skill --version 1.2.3
-aurotrone skills install @owner/my-skill --version 1.2.3
+max skills verify @owner/my-skill --version 1.2.3
+max skills install @owner/my-skill --version 1.2.3
 ```
 
 For native skills, `verify` defaults to the installed version if present. For a
@@ -100,19 +100,19 @@ are independent of that setting. Review workspace
 files, skills/plugins, MCP servers, and automations, and complete required
 trust/capability consent. Verify the new agent and report any remaining setup.
 
-For a reviewed local package, use `aurotrone templates inspect <path>`, then
-`aurotrone templates add <path> --dry-run --json` to preview and
-`aurotrone templates add <path>` to apply. The CLI accepts a local package directory
+For a reviewed local package, use `max templates inspect <path>`, then
+`max templates add <path> --dry-run --json` to preview and
+`max templates add <path>` to apply. The CLI accepts a local package directory
 or `AURO.md` path, or a AuroHub Template reference (`@publisher/slug`). See
-[Template review and Add details](https://docs.aurotrone.ai/cli/templates).
+[Template review and Add details](https://docs.max.ai/cli/templates).
 
 ## Manage installed skills
 
 ```bash
-aurotrone skills list
-aurotrone skills check
-aurotrone skills update my-skill
-aurotrone skills update --all
+max skills list
+max skills check
+max skills update my-skill
+max skills update --all
 ```
 
 For skills shared by all local agents, use `--global` with `verify`, `install`
@@ -129,18 +129,18 @@ aurohub uninstall @owner/my-skill
 ```
 
 The CLI asks for confirmation before removing the skill and its lockfile entry.
-Use the original agent workspace for agent-specific skills or the Aurotrone
+Use the original agent workspace for agent-specific skills or the Max
 state directory for skills installed with `--global`:
 
 ```bash
 aurohub --workdir /path/to/agent-workspace uninstall @owner/my-skill
-aurohub --workdir ~/.aurotrone uninstall @owner/my-skill
+aurohub --workdir ~/.max uninstall @owner/my-skill
 ```
 
-If `AUROTRONE_STATE_DIR` is set, use its value instead of `~/.aurotrone`:
+If `MAX_STATE_DIR` is set, use its value instead of `~/.max`:
 
 ```bash
-aurohub --workdir "$AUROTRONE_STATE_DIR" uninstall @owner/my-skill
+aurohub --workdir "$MAX_STATE_DIR" uninstall @owner/my-skill
 ```
 
 The default skills watcher refreshes the available skills on the next agent
@@ -167,6 +167,6 @@ aurohub sync --all
 ## Notes
 
 - Public registry: https://aurohub.ai
-- `aurotrone skills install` installs into the active workspace by default.
+- `max skills install` installs into the active workspace by default.
 - Shared installs use `--global` and are visible to all local agents unless
   agent allowlists narrow them.

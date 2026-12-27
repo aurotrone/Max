@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createAdmittedHostCapabilityTestFixture,
   createPluginRuntimeMock,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { useCodexWorkerProvisioningFixture } from "../node-app-server-command.test-support.js";
 import { codexAppServerStartOptionsKey } from "./config-options.js";
@@ -176,7 +176,7 @@ describe("Codex local tool environment placement", () => {
       try {
         const expected = placement === "local" ? localToolEnv : undefined;
         const ownedLocal = placement === "local" || placement === "unconfigured-local";
-        const scratch = path.join(await fs.realpath(params.workspaceDir), ".aurotrone", "tmp");
+        const scratch = path.join(await fs.realpath(params.workspaceDir), ".max", "tmp");
         expect(connection.shellEnvironment).toEqual(
           ownedLocal ? { ...expected, TMPDIR: scratch, TMP: scratch, TEMP: scratch } : expected,
         );

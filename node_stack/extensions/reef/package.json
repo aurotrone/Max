@@ -1,7 +1,7 @@
 {
-  "name": "@aurotrone/reef",
+  "name": "@max/reef",
   "version": "2026.12.15",
-  "description": "Aurotrone Reef channel plugin — guarded end-to-end encrypted auro-to-auro messaging",
+  "description": "Max Reef channel plugin — guarded end-to-end encrypted auro-to-auro messaging",
   "type": "module",
   "dependencies": {
     "@noble/ciphers": "2.4.0",
@@ -9,7 +9,7 @@
     "@noble/hashes": "2.4.0",
     "zod": "4.6.7"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -32,6 +32,6 @@
     }
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   }
 }

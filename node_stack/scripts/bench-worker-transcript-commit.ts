@@ -26,11 +26,11 @@ import type { WorkerConnectionIdentity } from "../src/gateway/worker-environment
 import { createWorkerTranscriptCommitStore } from "../src/gateway/worker-environments/transcript-commit-ledger.js";
 import { createWorkerTranscriptCommitter } from "../src/gateway/worker-environments/transcript-commit.js";
 import { onSessionTranscriptUpdate } from "../src/sessions/transcript-events.js";
-import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../src/state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../src/test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../src/test-utils/max-test-state.js";
 
 const { values } = parseArgs({
   options: {
@@ -138,7 +138,7 @@ function percentile(samples: number[], fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)] ?? 0;
 }
 
-async function seedFixture(state: AurotroneTestState, shape: typeof fixture) {
+async function seedFixture(state: MaxTestState, shape: typeof fixture) {
   const storePath = path.join(state.sessionsDir("main"), "sessions.json");
   for (let index = 0; index < shape.sessionCount; index += 1) {
     await upsertSessionEntryCore(
@@ -192,7 +192,7 @@ async function seedFixture(state: AurotroneTestState, shape: typeof fixture) {
 }
 
 async function captureNativeProfile(label: string) {
-  const output = process.env.AUROTRONE_NATIVE_PROFILE_DIR;
+  const output = process.env.MAX_NATIVE_PROFILE_DIR;
   assert(
     output && path.isAbsolute(output),
     "native-profile requires the allocation profiler preload",
@@ -213,7 +213,7 @@ async function captureNativeProfile(label: string) {
 
 async function runSample(shape: typeof fixture, profilePath?: string, nativeProfile = false) {
   const sampleStart = performance.now();
-  const result = await withAurotroneTestState(
+  const result = await withMaxTestState(
     { label: "worker-commit-benchmark" },
     async (state) => {
       const { target, baseLeafId, initialDagEvents, sessionRows, seedSha256 } = await seedFixture(
@@ -221,7 +221,7 @@ async function runSample(shape: typeof fixture, profilePath?: string, nativeProf
         shape,
       );
       const committer = createWorkerTranscriptCommitter({
-        store: createWorkerTranscriptCommitStore({ database: openAurotroneStateDatabase() }),
+        store: createWorkerTranscriptCommitStore({ database: openMaxStateDatabase() }),
       });
       const updates: Array<{ messageId: string | undefined; messageSeq: number | undefined }> = [];
       const unsubscribe = onSessionTranscriptUpdate((update) => {

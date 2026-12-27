@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { CronRuntimeAuthority } from "../../cron/runtime-authority.js";
 import type { CronCreatorAuthorityGrant } from "../../gateway/cron-creator-authority-grant.types.js";
 import type { DeliveryContext } from "../../utils/delivery-context.shared.js";
@@ -13,7 +13,7 @@ export type CronCreatorToolAllowlistEntry =
       pluginId?: string;
       ownerUnverified?: true;
       aliasName?: string;
-      execOrigin?: "aurotrone" | "native";
+      execOrigin?: "max" | "native";
       execTarget?: { host: "gateway"; ask?: "always" };
     };
 
@@ -47,7 +47,7 @@ export type CronToolOptions = {
   agentSessionKey?: string;
   agentId?: string;
   agentAccountId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   execSession?: ExecSessionDefaults;
   execOverrides?: ExecPolicyOverrides;
   sandboxed?: boolean;

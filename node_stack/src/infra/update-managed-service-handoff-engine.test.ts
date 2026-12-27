@@ -13,8 +13,8 @@ import {
   cliRecoveryEntrypoints,
   updateExecutorEntrypoints,
 } from "../cli/cli-entrypoint.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { installDatabaseEngineSelection } from "./database-engine/context.js";
@@ -28,10 +28,10 @@ import { useManagedServiceHandoffLifecycleFixture } from "./update-managed-servi
 import { resolveManagedHandoffStateEngine } from "./update-managed-service-handoff-sentinel.js";
 import { readRestartSentinelPayload } from "./update-managed-service-handoff-state.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection =
-  typeof configured === "string" ? configured : process.env.AUROTRONE_HANDOFF_TEST_CONNECTION;
-const { runManagedServiceManagerBoundary, resolvePreferredAurotroneTmpDirMock, spawnMock } =
+  typeof configured === "string" ? configured : process.env.MAX_HANDOFF_TEST_CONNECTION;
+const { runManagedServiceManagerBoundary, resolvePreferredMaxTmpDirMock, spawnMock } =
   useManagedServiceHandoffLifecycleFixture();
 const postgresClientPath = createRequire(import.meta.url).resolve("pg");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
@@ -56,9 +56,9 @@ function expectNoConnection(contents: string) {
 async function writePostgresAnchor(pathname: string) {
   await fs.mkdir(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
-  db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  db.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
   db.exec(
-    "INSERT INTO aurotrone_engine_anchor VALUES ('handoff-fixture', 'postgres', 'handoff_fixture')",
+    "INSERT INTO max_engine_anchor VALUES ('handoff-fixture', 'postgres', 'handoff_fixture')",
   );
 }
 
@@ -66,8 +66,8 @@ it.each(["sqlite", "postgres"] as const)(
   "uses the admitted %s selection without inspecting the state file",
   async (engine) => {
     const root = tempDirs.make("handoff-engine-selection-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-    const pathname = resolveAurotroneStateSqlitePath(env);
+    const env = { ...process.env, MAX_STATE_DIR: root };
+    const pathname = resolveMaxStateSqlitePath(env);
     await fs.mkdir(path.dirname(pathname), { recursive: true });
     await fs.writeFile(pathname, "must not be opened as SQLite");
     installDatabaseEngineSelection({
@@ -79,8 +79,8 @@ it.each(["sqlite", "postgres"] as const)(
 
 it("recognizes an offline PostgreSQL anchor through its inspection worker", async () => {
   const root = tempDirs.make("handoff-engine-anchor-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const pathname = resolveAurotroneStateSqlitePath(env);
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const pathname = resolveMaxStateSqlitePath(env);
   await writePostgresAnchor(pathname);
   await expect(resolveManagedHandoffStateEngine(env)).resolves.toBe("postgres");
 });
@@ -100,7 +100,7 @@ itUnix.for(["transfer", "cancel"] as const)(
     process.stdout.write(JSON.stringify({ status: "skipped", mode: "npm", reason: "already-current" }));
   `,
     );
-    await writePostgresAnchor(path.join(root, "state", "aurotrone.sqlite"));
+    await writePostgresAnchor(path.join(root, "state", "max.sqlite"));
     const parentScript = path.join(root, "parent.mjs");
     await fs.writeFile(
       parentScript,
@@ -132,8 +132,8 @@ itUnix.for(["transfer", "cancel"] as const)(
     const parent = spawn(resolveTestNodeExecPath(), [parentScript], {
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
       },
       stdio: [mode === "cancel" ? "pipe" : "ignore", "ignore", "pipe"],
     });
@@ -174,8 +174,8 @@ itUnix("restores a SQLite runtime that has no engine-aware sentinel method", asy
     updaterNotification: "published",
     updaterResult: failedUpdate,
     async prepareState({ env, recoveryModulePath, sourceRuntimeImport }) {
-      env.AUROTRONE_LOG_LEVEL = "debug";
-      env.AUROTRONE_TEST_CONSOLE = "1";
+      env.MAX_LOG_LEVEL = "debug";
+      env.MAX_TEST_CONSOLE = "1";
       await fs.appendFile(
         recoveryModulePath,
         `
@@ -186,7 +186,7 @@ itUnix("restores a SQLite runtime that has no engine-aware sentinel method", asy
       );
     },
   });
-  expect(result.stdout.split("\n")[0]).toBe("AUROTRONE_UPDATE_HANDOFF_READY");
+  expect(result.stdout.split("\n")[0]).toBe("MAX_UPDATE_HANDOFF_READY");
   expect(result.stderr).toContain("SQLite handoff fixture for synthetic.sqlite");
   expect(result.state).toMatchObject({ restored: true });
   expect(result.sentinel).toMatchObject({ payload: { status: "error" } });
@@ -213,8 +213,8 @@ itUnix.each(["run", "root"] as const)(
               handoffId: "systemd-boundary",
               root:
                 foreignIdentity === "root"
-                  ? path.join(env.AUROTRONE_STATE_DIR!, "other-install")
-                  : env.AUROTRONE_STATE_DIR,
+                  ? path.join(env.MAX_STATE_DIR!, "other-install")
+                  : env.MAX_STATE_DIR,
               ...(foreignIdentity === "run" ? { runId: "another-run" } : {}),
               reason: foreignReason,
               steps: [],
@@ -263,14 +263,14 @@ describe.skipIf(!connection || process.platform === "win32")(
             ...(outcome === "completed" ? { updaterExitCode: 0 } : {}),
             async prepareState({ env, recoveryModulePath }) {
               fixtureEnv = env;
-              const root = env.AUROTRONE_STATE_DIR!;
+              const root = env.MAX_STATE_DIR!;
               env.TMPDIR = root;
-              const leaseDirectory = path.join(root, `aurotrone-${process.getuid?.()}`);
+              const leaseDirectory = path.join(root, `max-${process.getuid?.()}`);
               await fs.mkdir(leaseDirectory, { mode: 0o700 });
-              resolvePreferredAurotroneTmpDirMock.mockReturnValue(leaseDirectory);
-              env.AUROTRONE_HANDOFF_TEST_CONNECTION = connection;
+              resolvePreferredMaxTmpDirMock.mockReturnValue(leaseDirectory);
+              env.MAX_HANDOFF_TEST_CONNECTION = connection;
               await fs.writeFile(
-                env.AUROTRONE_CONFIG_PATH!,
+                env.MAX_CONFIG_PATH!,
                 JSON.stringify({
                   database: {
                     engine: "postgres",
@@ -278,7 +278,7 @@ describe.skipIf(!connection || process.platform === "win32")(
                       connection: {
                         source: "env",
                         provider: "default",
-                        id: "AUROTRONE_HANDOFF_TEST_CONNECTION",
+                        id: "MAX_HANDOFF_TEST_CONNECTION",
                       },
                       schemaPrefix: "handoff_engine",
                     },
@@ -291,9 +291,9 @@ describe.skipIf(!connection || process.platform === "win32")(
                 }),
                 postgres: { connection: connection!, schemaPrefix: "handoff_engine" },
               });
-              anchorPath = resolveAurotroneStateSqlitePath(env);
+              anchorPath = resolveMaxStateSqlitePath(env);
               namespace = withEngineStoreAdmission(() => {
-                const db = openAurotroneStateDatabase({ env }).db;
+                const db = openMaxStateDatabase({ env }).db;
                 return getPostgresPhysicalFacts(db)!.namespace;
               });
               if (outcome !== "unavailable") {
@@ -322,7 +322,7 @@ describe.skipIf(!connection || process.platform === "win32")(
 export async function waitForGatewayUpdateRecovery(...args) {
   const result = await originalRecoveryProbe(...args);
   const { Client } = require(${JSON.stringify(postgresClientPath)});
-  const client = new Client({ connectionString: process.env.AUROTRONE_HANDOFF_TEST_CONNECTION });
+  const client = new Client({ connectionString: process.env.MAX_HANDOFF_TEST_CONNECTION });
   await client.connect();
   try {
     const consumed = await client.query(${JSON.stringify(`DELETE FROM "${namespace}".gateway_restart_sentinel WHERE sentinel_key = 'current'`)});
@@ -336,7 +336,7 @@ export async function waitForGatewayUpdateRecovery(...args) {
               if (outcome === "unavailable") {
                 const unavailable = new URL(connection!);
                 unavailable.port = "1";
-                env.AUROTRONE_HANDOFF_TEST_CONNECTION = unavailable.href;
+                env.MAX_HANDOFF_TEST_CONNECTION = unavailable.href;
               }
             },
             async beforeDisconnect() {
@@ -357,7 +357,7 @@ export async function waitForGatewayUpdateRecovery(...args) {
             using anchor = new DatabaseSync(anchorPath, { readOnly: true });
             expect(
               anchor.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all(),
-            ).toEqual([{ name: "aurotrone_engine_anchor" }]);
+            ).toEqual([{ name: "max_engine_anchor" }]);
           }
           if (outcome === "completed" || outcome === "foreign") {
             expect(result.sentinel).toMatchObject({ payload: published });
@@ -375,10 +375,10 @@ export async function waitForGatewayUpdateRecovery(...args) {
               expect(result.sentinel).toMatchObject({ payload: { status: "error" } });
             }
           }
-          for (const entry of await fs.readdir(fixtureEnv!.AUROTRONE_STATE_DIR!)) {
+          for (const entry of await fs.readdir(fixtureEnv!.MAX_STATE_DIR!)) {
             if (entry.endsWith(".json")) {
               expectNoConnection(
-                await fs.readFile(path.join(fixtureEnv!.AUROTRONE_STATE_DIR!, entry), "utf8"),
+                await fs.readFile(path.join(fixtureEnv!.MAX_STATE_DIR!, entry), "utf8"),
               );
             }
           }

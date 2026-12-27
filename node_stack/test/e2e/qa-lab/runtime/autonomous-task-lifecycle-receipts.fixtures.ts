@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Check } from "typebox/schema";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/src/gateway-child.js";
 import { validateExecutionIdentityContextV1 } from "../../../../packages/gateway-protocol/src/audit-run-validators.js";
@@ -64,11 +64,11 @@ export function parseAuditInspection(raw: string, label: string): AuditRunInspec
 }
 
 export function stateDatabasePath(gateway: QaGatewayChild): string {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  return path.join(stateDir, "state", "aurotrone.sqlite");
+  return path.join(stateDir, "state", "max.sqlite");
 }
 
 export function countExecutionContexts(gateway: QaGatewayChild): number {

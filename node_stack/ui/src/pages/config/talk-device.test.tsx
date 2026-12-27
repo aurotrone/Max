@@ -25,8 +25,8 @@ function installBridge(snapshot: NativeDeviceSettingsSnapshot | null = null) {
   const post = vi
     .fn<(message: { type: string }) => Promise<unknown>>()
     .mockResolvedValue(undefined);
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
-  vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+  vi.stubGlobal("webkit", { messageHandlers: { maxDeviceSettings: { postMessage: post } } });
+  vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
   const capability = createNativeDeviceSettingsCapability()!;
   capabilities.push(capability);
   return { capability, post };
@@ -38,7 +38,7 @@ function change(select: HTMLSelectElement, value: string, bubbles = false) {
 }
 function publish(snapshot: unknown) {
   window.dispatchEvent(
-    new CustomEvent("aurotrone:native-device-settings-changed", { detail: snapshot }),
+    new CustomEvent("max:native-device-settings-changed", { detail: snapshot }),
   );
 }
 
@@ -154,7 +154,7 @@ it("keeps native controls editable and mounted through overlapping writes", asyn
 
 it.each([
   ["rejected", "Synthetic microphone unavailable"],
-  ["unacknowledged", "Aurotrone couldn’t confirm that the app saved this setting."],
+  ["unacknowledged", "Max couldn’t confirm that the app saved this setting."],
 ] as const)(
   "toasts %s microphone edits and keeps the ordinary control",
   async (outcome, message) => {

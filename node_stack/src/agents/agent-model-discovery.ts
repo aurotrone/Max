@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import {
   resolveAgentDiscoveryAuthFacts,
@@ -18,7 +18,7 @@ import { ModelRegistry } from "./sessions/model-registry.core.js";
 const CAPTURED_MODELS_JSON_SOURCE_PATH = "captured:models.json";
 
 type DiscoverModelsOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includePluginCatalogs?: boolean;
   modelsJsonContents?: string | null;
   pluginCatalogs?: readonly PersistedPluginModelCatalog[];
@@ -61,7 +61,7 @@ function prepareModelRegistryOptions(options?: DiscoverModelsOptions) {
   };
 }
 
-function normalizeAurotroneModelRegistry(
+function normalizeMaxModelRegistry(
   registry: ModelRegistry,
   agentDir: string | undefined,
   options?: DiscoverModelsOptions,
@@ -141,7 +141,7 @@ export async function discoverModelsAsync(
     path.join(agentDir, "models.json"),
     prepareModelRegistryOptions(options),
   );
-  return normalizeAurotroneModelRegistry(registry, agentDir, options);
+  return normalizeMaxModelRegistry(registry, agentDir, options);
 }
 
 export function discoverModelsFromCapturedSources(
@@ -153,7 +153,7 @@ export function discoverModelsFromCapturedSources(
     CAPTURED_MODELS_JSON_SOURCE_PATH,
     { ...prepareModelRegistryOptions(options), pluginCatalogs: options.pluginCatalogs },
   );
-  return normalizeAurotroneModelRegistry(registry, undefined, {
+  return normalizeMaxModelRegistry(registry, undefined, {
     ...options,
     normalizeModels: false,
   });

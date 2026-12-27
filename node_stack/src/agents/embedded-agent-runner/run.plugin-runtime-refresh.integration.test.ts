@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { buildReplyPayloads } from "../../auto-reply/reply/agent-runner-payloads.js";
 import { expectCallCount as expectCalls } from "../../test-utils/mock-call-assertions.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { estimateAggregateUsageCost } from "../../utils/usage-format.js";
 import type { BlockReplyPayload } from "../embedded-agent-payloads.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -25,7 +25,7 @@ import {
 import type { CompactionAccountingFact } from "./run/internal-params.js";
 import type { EmbeddedRunAttemptResult } from "./run/types.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let OwnerNotPublishedError: typeof import("../prepared-model-runtime.errors.js").PreparedModelRuntimeOwnerNotPublishedError;
 let runAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 let registerHarness: typeof import("../harness/registry.js").registerAgentHarness;
@@ -87,7 +87,7 @@ function acquireRuntime() {
 function fixtureRunParams() {
   return {
     ...createOverflowRunParams(state),
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     provider: "fixture-provider",
     model: "fixture-model",
     sessionKey: undefined,
@@ -251,7 +251,7 @@ it("publishes the persisted writer before initial model admission can fail", asy
     agentId: "main",
     sessionId: "initial-model-refusal",
     sessionKey: "agent:main:initial-model-refusal",
-    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "max-agent.sqlite"),
   };
   await replaceSessionEntry(target, { sessionId: target.sessionId, updatedAt: 1 });
   const params = {
@@ -670,7 +670,7 @@ it.each([false, true])("requires producer-owned finalization context (%s)", asyn
       ? "Attempt ended without an answer."
       : "Plugin runtime changed, but runtime continuation failed. Do not repeat completed actions.",
   );
-  const finalizedContext = { source: "aurotrone-transcript" as const, messages };
+  const finalizedContext = { source: "max-transcript" as const, messages };
   const finalizer = vi.fn<NonNullable<AgentHarness["finalizeSettledTurn"]>>(
     async ({ settledAttempt }) => {
       expect(settledAttempt.settledTurnFinalizationContext).toEqual(finalizedContext);
@@ -912,7 +912,7 @@ it("bounds prepared model runtime supersession refreshes", async () => {
       currentAttemptReplayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     });
   });
-  buildPayloads.mockReturnValue([{ text: "Aurotrone couldn't finish this reply.", isError: true }]);
+  buildPayloads.mockReturnValue([{ text: "Max couldn't finish this reply.", isError: true }]);
 
   const result = await run({ prompt: "finish the migration" });
   expect(attempt).toHaveBeenCalledTimes(3);

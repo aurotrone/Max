@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import {
   getCurrentPluginMetadataSnapshotRequiredRuntime,

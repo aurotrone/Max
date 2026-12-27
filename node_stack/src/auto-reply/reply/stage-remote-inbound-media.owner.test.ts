@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as mediaRoots from "../../media/channel-inbound-roots.js";
 import * as exec from "../../process/exec.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
-import { withAurotroneTestState as withState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState as withState } from "../../test-utils/max-test-state.js";
 import { stageRemoteInboundMediaIfNeeded } from "./stage-remote-inbound-media.js";
 
 afterEach(() => vi.restoreAllMocks());

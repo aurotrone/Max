@@ -1,4 +1,4 @@
-import { createQaDockerRuntime } from "aurotrone/plugin-sdk/qa-runtime";
+import { createQaDockerRuntime } from "max/plugin-sdk/qa-runtime";
 
 const dockerRuntime = createQaDockerRuntime({
   auditContext: "qa-lab-docker-health-check",

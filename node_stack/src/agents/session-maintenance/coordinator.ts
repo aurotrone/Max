@@ -36,7 +36,7 @@ type SessionMaintenance = {
   wake: Set<() => void>;
 };
 const state = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionMaintenance"),
+  Symbol.for("max.sessionMaintenance"),
   () => ({
     sessions: new Map<string, SessionMaintenance>(),
     current: new AsyncLocalStorage<ReadonlySet<MaintenanceOwner>>(),

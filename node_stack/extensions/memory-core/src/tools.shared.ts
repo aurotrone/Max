@@ -1,6 +1,6 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { AnyAgentTool } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveMemoryToolContext,
   type MemoryToolContract,
@@ -12,7 +12,7 @@ const SESSION_CANONICAL_KEY_MIGRATION_REQUIRED = "SESSION_CANONICAL_KEY_MIGRATIO
 const SESSION_CANONICAL_KEY_MIGRATION_WARNING =
   "Memory search is unavailable because the session catalog requires session-key migration.";
 const SESSION_CANONICAL_KEY_MIGRATION_ACTION =
-  "Stop the Gateway and run aurotrone doctor --fix, then restart the Gateway and retry memory_search.";
+  "Stop the Gateway and run max doctor --fix, then restart the Gateway and retry memory_search.";
 
 type MemorySearchManagerResult = Awaited<
   ReturnType<(typeof import("./memory/index.js"))["getMemorySearchManager"]>
@@ -85,7 +85,7 @@ export function buildMemorySearchUnavailableResult(
   );
   const isSearchDeadline = overrides?.deadline === true;
   const deadlineAction = overrides?.agentId
-    ? `Retry memory_search. If memory-corpus timeouts persist, run: aurotrone memory status --deep --agent ${overrides.agentId}, and rebuild with aurotrone memory index --force --agent ${overrides.agentId} only if it reports the index dirty or incomplete`
+    ? `Retry memory_search. If memory-corpus timeouts persist, run: max memory status --deep --agent ${overrides.agentId}, and rebuild with max memory index --force --agent ${overrides.agentId} only if it reports the index dirty or incomplete`
     : "Retry memory_search. If memory-corpus timeouts persist, inspect this agent's memory index before rebuilding it.";
   const [defaultWarning, defaultAction]: [string, string] =
     overrides?.code === SESSION_CANONICAL_KEY_MIGRATION_REQUIRED
@@ -93,7 +93,7 @@ export function buildMemorySearchUnavailableResult(
       : overrides?.code === "SQLITE_READONLY_WORKER_SCOPE_CLOSED"
         ? [
             "Memory search is unavailable because its storage scope closed.",
-            "Run aurotrone plugins reload memory-core, or restart the Gateway, then retry memory_search.",
+            "Run max plugins reload memory-core, or restart the Gateway, then retry memory_search.",
           ]
         : isBillingInactive || isQuotaError
           ? isBillingInactive
@@ -107,8 +107,8 @@ export function buildMemorySearchUnavailableResult(
               ]
           : isMissingNodeSqlite
             ? [
-                "Memory search is unavailable because this Aurotrone Node runtime does not provide SQLite support.",
-                "Run Aurotrone with a Node runtime that includes node:sqlite, then retry memory_search.",
+                "Memory search is unavailable because this Max Node runtime does not provide SQLite support.",
+                "Run Max with a Node runtime that includes node:sqlite, then retry memory_search.",
               ]
             : isSearchDeadline
               ? ["Memory search did not finish within its time limit.", deadlineAction]

@@ -22,7 +22,7 @@ import {
 } from "./plugin-source-file.js";
 
 export type NativeReferenceProgress = { pluginId: string; completed: number };
-export const nativeReferenceProgress = channel("aurotrone.plugin-native-reference");
+export const nativeReferenceProgress = channel("max.plugin-native-reference");
 let verifiedMembers = 0;
 
 export function linkPluginNativeReference(
@@ -64,8 +64,8 @@ export function linkPluginNativeReference(
 }
 
 function resolveNativeHost(filename: string): string | undefined {
-  for (const modules of createRequire(filename).resolve.paths("aurotrone") ?? []) {
-    const candidate = path.join(modules, "aurotrone");
+  for (const modules of createRequire(filename).resolve.paths("max") ?? []) {
+    const candidate = path.join(modules, "max");
     if (fs.existsSync(candidate)) {
       return fs.realpathSync(candidate);
     }
@@ -146,7 +146,7 @@ export function createPluginNativeReferenceValidator(boundary: string, pluginId:
       if (expectedHost) {
         const resolvedHost = resolveNativeHost(target);
         if (!resolvedHost || !openAuroHostRootsMatch(resolvedHost, expectedHost)) {
-          throw new Error("The native companion directory resolves a different Aurotrone host");
+          throw new Error("The native companion directory resolves a different Max host");
         }
       }
     } catch (cause) {

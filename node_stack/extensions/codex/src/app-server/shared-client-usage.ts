@@ -1,4 +1,4 @@
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-harness-registration";
 import { prepareCodexAppServerAuthBinding } from "./auth-binding.js";
 import {
   resolveCodexAppServerAuthProfileIdForAgent,

@@ -1,7 +1,7 @@
-import { normalizeStringifiedOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeStringifiedOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveCommandConversationResolution } from "../../channels/conversation-resolution.js";
 import { getLoadedChannelPluginForRead } from "../../channels/plugins/registry-loaded.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MsgContext } from "../templating.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
@@ -33,7 +33,7 @@ export function resolveConversationBindingChannelFromMessage(
 
 export function resolveConversationBindingAccountIdFromMessage(params: {
   ctx: BindingMsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   commandChannel?: string | null;
 }): string {
   const channel = resolveConversationBindingChannelFromMessage(params.ctx, params.commandChannel);
@@ -46,7 +46,7 @@ export function resolveConversationBindingAccountIdFromMessage(params: {
 }
 
 export function resolveConversationBindingContextFromMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: BindingMsgContext;
   senderId?: string | null;
   sessionKey?: string | null;

@@ -1,5 +1,5 @@
-import { commonPrefixLength } from "@aurotrone/normalization-core/string-normalization";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { commonPrefixLength } from "@max/normalization-core/string-normalization";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   RealtimeTalkConversationEntry,
   RealtimeTalkConversationRole,

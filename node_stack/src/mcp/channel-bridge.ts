@@ -3,9 +3,9 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayClient } from "../gateway/client.js";
 import type { ChannelApprovalKind } from "../infra/approval-types.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
@@ -51,7 +51,7 @@ const PENDING_CLAUDE_PERMISSION_TTL_MS = 60 * 60 * 1_000;
 const PENDING_APPROVAL_DEFAULT_TTL_MS = 30 * 60 * 1_000;
 const PENDING_SWEEP_INTERVAL_MS = 5 * 60 * 1_000;
 
-export class AurotroneChannelBridge {
+export class MaxChannelBridge {
   private gateway: GatewayClient | null = null;
   private readonly verbose: boolean;
   private readonly claudeChannelMode: ClaudeChannelMode;
@@ -69,7 +69,7 @@ export class AurotroneChannelBridge {
   private readonly readiness = createDeferredCore();
 
   constructor(
-    private readonly cfg: AurotroneConfig,
+    private readonly cfg: MaxConfig,
     private readonly params: {
       gatewayUrl?: string;
       gatewayToken?: string;
@@ -128,7 +128,7 @@ export class AurotroneChannelBridge {
       preauthHandshakeTimeoutMs: bootstrap.preauthHandshakeTimeoutMs,
       tlsFingerprint: bootstrap.tlsFingerprint,
       clientName: GATEWAY_CLIENT_NAMES.CLI,
-      clientDisplayName: "Aurotrone MCP",
+      clientDisplayName: "Max MCP",
       clientVersion: VERSION,
       mode: GATEWAY_CLIENT_MODES.CLI,
       caps: [GATEWAY_CLIENT_CAPS.APPROVALS, GATEWAY_CLIENT_CAPS.SESSION_SCOPED_EVENTS],
@@ -372,7 +372,7 @@ export class AurotroneChannelBridge {
       inputPreview: params.inputPreview,
     });
     if (this.verbose) {
-      process.stderr.write(`aurotrone mcp: pending Claude permission ${params.requestId}\n`);
+      process.stderr.write(`max mcp: pending Claude permission ${params.requestId}\n`);
     }
   }
 
@@ -399,10 +399,10 @@ export class AurotroneChannelBridge {
       if (this.closed) {
         return "unavailable";
       }
-      process.stderr.write(`aurotrone mcp: notification ${notification.method} failed\n`);
+      process.stderr.write(`max mcp: notification ${notification.method} failed\n`);
       if (this.verbose) {
         process.stderr.write(
-          `aurotrone mcp: notification ${notification.method} error: ${String(error)}\n`,
+          `max mcp: notification ${notification.method} error: ${String(error)}\n`,
         );
       }
       return "failed";
@@ -510,10 +510,10 @@ export class AurotroneChannelBridge {
     try {
       await this.handleGatewayEvent(event);
     } catch (error) {
-      process.stderr.write(`aurotrone mcp: gateway event ${event.event} failed\n`);
+      process.stderr.write(`max mcp: gateway event ${event.event} failed\n`);
       if (this.verbose) {
         process.stderr.write(
-          `aurotrone mcp: gateway event ${event.event} error: ${String(error)}\n`,
+          `max mcp: gateway event ${event.event} error: ${String(error)}\n`,
         );
       }
     }

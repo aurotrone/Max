@@ -4,12 +4,12 @@ import { PassThrough } from "node:stream";
 import { expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { authorizeOperatorScopesForMethod, CLI_DEFAULT_OPERATOR_SCOPES } from "./method-scopes.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { MAX_PREAUTH_PAYLOAD_BYTES } from "./server-constants.js";
@@ -65,7 +65,7 @@ const pluginRequest = (headers = {}) => ({
 const roleConfig = (
   defaultRole: string,
   definitions: Record<string, GatewayOperatorRoleDefinition>,
-): AurotroneConfig => ({
+): MaxConfig => ({
   gateway: {
     trustedProxies: [proxyAddress],
     auth: proxyAuth,
@@ -74,10 +74,10 @@ const roleConfig = (
 });
 
 function withRoleConfig(
-  cfg: AurotroneConfig,
-  run: (profile: ReturnType<typeof ensureProfileForEmail>, cfg: AurotroneConfig) => Promise<void>,
+  cfg: MaxConfig,
+  run: (profile: ReturnType<typeof ensureProfileForEmail>, cfg: MaxConfig) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async () => {
+  return withMaxTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail(email);
     try {
       await withTempConfig({ cfg, run: () => run(profile, cfg) });
@@ -185,7 +185,7 @@ it.each(roleCases)(
             ["", []],
           ] as const) {
             const request = pluginRequest(
-              header === undefined ? {} : { "x-aurotrone-scopes": header },
+              header === undefined ? {} : { "x-max-scopes": header },
             );
             const expected = {
               scopes: expectedScopes,

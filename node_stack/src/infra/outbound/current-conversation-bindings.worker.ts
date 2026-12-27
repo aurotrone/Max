@@ -1,5 +1,5 @@
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -31,7 +31,7 @@ function runBindingTransaction<T>(
   update: (db: EngineConnection) => T,
   database = context.open(),
 ): T {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
       const result = withCurrentConversationBindingWorkerReceipt(db, () => update(db));
@@ -109,7 +109,7 @@ export const conversationBindingOperations = {
     input: readonly ConversationRef[],
     { stateOptions },
   ): ReadonlyArray<SessionBindingRecord | null> =>
-    withExistingAurotroneStateDatabaseReadOnly(
+    withExistingMaxStateDatabaseReadOnly(
       ({ db }) => inspectCurrentConversationBindingRecordsInDatabase(db, input),
       stateOptions(),
     ) ?? input.map(() => null),

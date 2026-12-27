@@ -29,7 +29,7 @@ import { resolveSidebarUpdateAttention } from "./sidebar-attention-update.ts";
 import { inboxMention } from "./sidebar-inbox.test-support.ts";
 import "./sidebar-attention.tsx";
 
-const ATTENTION_KEY = 'aurotrone.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
+const ATTENTION_KEY = 'max.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
 
 function cronResponse(id?: string) {
   return { ...cronPage(id), snapshotRevision: "sidebar-attention-cron-fixture" };
@@ -321,7 +321,7 @@ describe("sidebar attention refresh ownership", () => {
     > = {},
   ) {
     const sources = {
-      config: { current: { aurotroneIdEnabled: false }, subscribe: () => () => undefined },
+      config: { current: { maxIdEnabled: false }, subscribe: () => () => undefined },
       gateway: {
         snapshot: { phase: "connected", client: null, hello: null },
         connection: { gatewayUrl: "" },
@@ -343,7 +343,7 @@ describe("sidebar attention refresh ownership", () => {
       ...sources,
       sidebarAttention: store,
     } as unknown as ApplicationContext);
-    const element = document.createElement("aurotrone-sidebar-attention");
+    const element = document.createElement("max-sidebar-attention");
     provider.append(element);
     document.body.append(provider);
 
@@ -366,7 +366,7 @@ describe("sidebar attention refresh ownership", () => {
 
     const panel = issues(element, "panel");
     expect(panel).not.toBeNull();
-    expect(panel?.closest("aurotrone-menu-surface")).not.toBeNull();
+    expect(panel?.closest("max-menu-surface")).not.toBeNull();
     panel!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     flush();
     expect(issues(element, "panel")).toBeNull();
@@ -682,7 +682,7 @@ describe("sidebar attention refresh ownership", () => {
       "cron.list": cronResponse(),
       "exec.approval.list": [],
       "plugin.approval.list": [],
-      "aurotrone.approval.list": [],
+      "max.approval.list": [],
     });
     const harness = createGatewayHarness(mockClient(request));
     harness.update({ selfUser: { id: "alice", name: "Alice" } });
@@ -905,7 +905,7 @@ describe("sidebar attention refresh ownership", () => {
         selfUser: { id: "alice", name: "Alice" },
         hello: {
           auth: { role: "operator", scopes: ["operator.admin"] },
-          features: { methods: ["aurotrone.chat"] },
+          features: { methods: ["max.chat"] },
         },
         assistantAgentId: "main",
         sessionKey: "agent:main:main",
@@ -937,7 +937,7 @@ describe("sidebar attention refresh ownership", () => {
       Array.from(
         panel.querySelectorAll("header button"),
         (button) => button.getAttribute("aria-label") ?? button.textContent,
-      ).some((label) => label?.includes("Ask Aurotrone")),
+      ).some((label) => label?.includes("Ask Max")),
     ).toBe(false);
 
     const { custodianAlertStore } = await import("../pages/custodian/custodian-alert-store.ts");
@@ -946,7 +946,7 @@ describe("sidebar attention refresh ownership", () => {
       const alertAction = panel.querySelector<HTMLButtonElement>(
         '[data-attention-kind="modelAuthExpired"] .sidebar-issues-panel__action:not(.sidebar-issues-panel__action--primary)',
       )!;
-      expect(alertAction.textContent?.trim()).toBe("Ask Aurotrone");
+      expect(alertAction.textContent?.trim()).toBe("Ask Max");
       alertAction.click();
       await waitForFast(() =>
         expect(dispatch).toHaveBeenCalledWith(

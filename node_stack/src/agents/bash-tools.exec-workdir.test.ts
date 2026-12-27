@@ -8,7 +8,7 @@ import type { BashSandboxConfig } from "./bash-tools.shared.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let workspaceDir: string;
 beforeEach(() => {
-  workspaceDir = tempDirs.make("aurotrone-exec-workdir-");
+  workspaceDir = tempDirs.make("max-exec-workdir-");
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -42,7 +42,7 @@ const expectUnavailable = (workdir: string, config = sandbox()) =>
   expect(resolveSandbox(workdir, config)).resolves.toEqual(unavailable(workdir));
 const mount = (containerPath: string, hostPath: string) => ({ containerPath, hostPath });
 async function skillMount() {
-  const root = tempDirs.make("aurotrone-skills-mount-");
+  const root = tempDirs.make("max-skills-mount-");
   const demo = path.join(root, "demo");
   await mkdir(demo);
   return { root, demo };
@@ -92,7 +92,7 @@ it("rejects file sandbox workdirs", async () => {
   ).resolves.toEqual(unavailable("/workspace/not-dir"));
 });
 it.each<[string, () => string, () => BashSandboxConfig]>([
-  ["outside workspace", () => tempDirs.make("aurotrone-outside-"), () => sandbox()],
+  ["outside workspace", () => tempDirs.make("max-outside-"), () => sandbox()],
   ["parent segments", () => "missing/..", () => sandbox()],
   ["outside backend roots", () => "/other/remote/workspace", () => backend()],
   [
@@ -107,7 +107,7 @@ it.each(["host", "backend"] as const)(
   "rejects workspace symlink escape with %s validation",
   async (validation) => {
     const escape = path.join(workspaceDir, "escape");
-    await symlink(tempDirs.make("aurotrone-outside-"), escape, "dir");
+    await symlink(tempDirs.make("max-outside-"), escape, "dir");
     await expectUnavailable(
       validation === "backend" ? escape : "escape",
       validation === "backend" ? backend() : sandbox(),
@@ -115,23 +115,23 @@ it.each(["host", "backend"] as const)(
   },
 );
 it("uses the most specific approved mount regardless of input order", async () => {
-  const broad = tempDirs.make("aurotrone-broad-mount-");
+  const broad = tempDirs.make("max-broad-mount-");
   const { root, demo } = await skillMount();
   await mkdir(path.join(broad, "skills", "demo"), { recursive: true });
   const config = sandbox({
     readOnlyWorkspaceSkillMounts: [
-      mount("/workspace/.aurotrone", broad),
-      mount("/workspace/.aurotrone/skills", root),
+      mount("/workspace/.max", broad),
+      mount("/workspace/.max/skills", root),
     ],
   });
-  await expect(resolveSandbox("/workspace/.aurotrone/skills/demo", config)).resolves.toEqual(
-    resolved(demo, "/workspace/.aurotrone/skills/demo"),
+  await expect(resolveSandbox("/workspace/.max/skills/demo", config)).resolves.toEqual(
+    resolved(demo, "/workspace/.max/skills/demo"),
   );
 });
 it.each(["sibling prefix", "symlink escape"])("rejects approved-mount %s", async (kind) => {
   const { root } = await skillMount();
   if (kind === "symlink escape") {
-    await symlink(tempDirs.make("aurotrone-outside-"), path.join(root, "escape"), "dir");
+    await symlink(tempDirs.make("max-outside-"), path.join(root, "escape"), "dir");
   }
   const config = sandbox({ readOnlyWorkspaceSkillMounts: [mount("/workspace/skills", root)] });
   await expectUnavailable(
@@ -158,7 +158,7 @@ it.each([
 );
 it("prefers backend skill mounts over an overlapping host workspace path", async () => {
   const { root, demo } = await skillMount();
-  const containerRoot = path.join(workspaceDir, ".aurotrone", "skills");
+  const containerRoot = path.join(workspaceDir, ".max", "skills");
   await mkdir(path.join(containerRoot, "demo"), { recursive: true });
   const validateWorkdir = vi.fn(async (cwd: string) => cwd);
   const config = backend({

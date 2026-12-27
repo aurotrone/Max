@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as publication from "./runtime-snapshot-publication.js";
 
 type ExpectedOAuthCredentialFields = {
@@ -24,11 +24,11 @@ export async function withAuthProfileTestState<T>(
   run: (state: AuthProfileTestState) => Promise<T> | T,
   options: { clearOAuthDir?: boolean } = {},
 ): Promise<T> {
-  return withAurotroneTestState(
+  return withMaxTestState(
     {
       prefix,
       layout: "state-only",
-      env: options.clearOAuthDir ? { AUROTRONE_OAUTH_DIR: undefined } : undefined,
+      env: options.clearOAuthDir ? { MAX_OAUTH_DIR: undefined } : undefined,
     },
     async (state) =>
       run({ stateDir: state.stateDir, agentDir: state.agentDir(), agentDirFor: state.agentDir }),

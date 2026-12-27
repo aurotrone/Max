@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 import { beforeEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "../../doctor-contract-api.js";
 import { codexNativeSubagentHistoryConnectionFingerprint } from "../app-server/native-subagent-history-owner.js";
 import type { CodexNativeSubagentPendingAssignment } from "../app-server/native-subagent-pending-assignments.js";
 
 const getSessionEntryByIdAsync = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
+vi.mock("max/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/session-store-runtime")>()),
   getSessionEntryByIdAsync,
   resolveStorePath: () => "/synthetic/sessions.json",
 }));
@@ -100,7 +100,7 @@ function fixture(tasks: unknown[] = [assignment], extra: Fields = {}, state: Evi
     config: {},
     stateDir: "/synthetic",
     oauthDir: "/synthetic/oauth",
-    env: { AUROTRONE_STATE_DIR: "/synthetic" },
+    env: { MAX_STATE_DIR: "/synthetic" },
     context,
     expectState: (changes: Fields = {}) => expect(row.value).toEqual({ ...value, ...changes }),
   };

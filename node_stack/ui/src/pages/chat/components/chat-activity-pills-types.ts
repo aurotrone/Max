@@ -1,4 +1,4 @@
-import type { ProgressCard } from "@aurotrone/gateway-protocol";
+import type { ProgressCard } from "@max/gateway-protocol";
 import type {
   ControlUiSessionPullRequest,
   ControlUiSessionPullRequestSnapshot,

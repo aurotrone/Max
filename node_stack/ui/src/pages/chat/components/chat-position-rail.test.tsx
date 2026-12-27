@@ -619,7 +619,7 @@ describe("conversation position rail", () => {
         ),
         message("next", role === "user" ? "assistant" : "user", "Next turn", 2),
       ];
-      Object.assign(messages[0]!["__aurotrone"], { senderName });
+      Object.assign(messages[0]!["__max"], { senderName });
       const props = threadProps("rail-markdown", "agent:main:markdown", messages);
       props.userName = "Local Viewer";
       if (role === "assistant") {

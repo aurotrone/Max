@@ -4,9 +4,9 @@ import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveWindowsSpawnProgram } from "aurotrone/plugin-sdk/windows-spawn";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveWindowsSpawnProgram } from "max/plugin-sdk/windows-spawn";
 import { ensureRepoBoundDirectory } from "./cli-paths.js";
 import { resolveQaCommandOutputDir } from "./cli-report.js";
 import { resolveQaNodeExecPath } from "./node-exec.js";
@@ -23,8 +23,8 @@ type Cell = { steps: DifferentialStep[] } | { error: string };
 async function identifyPackage(tarball: string) {
   const { stdout } = await run("tar", ["-xOf", tarball, "package/package.json"]);
   const manifest: unknown = JSON.parse(stdout);
-  if (!isRecord(manifest) || manifest.name !== "aurotrone" || typeof manifest.version !== "string") {
-    throw new Error("Expected a packed aurotrone package: " + tarball);
+  if (!isRecord(manifest) || manifest.name !== "max" || typeof manifest.version !== "string") {
+    throw new Error("Expected a packed max package: " + tarball);
   }
   const digest = createHash("sha256");
   for await (const chunk of createReadStream(tarball)) {
@@ -40,7 +40,7 @@ async function packReference(packages: string, version: string) {
     [
       ...npm.leadingArgv,
       "pack",
-      "aurotrone@" + version,
+      "max@" + version,
       "--silent",
       "--ignore-scripts",
       "--min-release-age=0",
@@ -114,7 +114,7 @@ export async function runReleaseDifferential(opts: ReleaseDifferentialOptions) {
         ],
         { cwd: repoRoot, timeout: 120_000 },
       );
-      driverVersion = stdout.trim().replace(/^aurotrone@/u, "");
+      driverVersion = stdout.trim().replace(/^max@/u, "");
       if (!pinnedVersion.test(driverVersion)) {
         throw new Error("Unable to resolve a published predecessor for the update journey");
       }
@@ -126,10 +126,10 @@ export async function runReleaseDifferential(opts: ReleaseDifferentialOptions) {
         await fs.mkdir(outputDir, { recursive: true });
         try {
           const env = { ...process.env };
-          delete env.AUROTRONE_DOCKER_E2E_REPO_ROOT;
+          delete env.MAX_DOCKER_E2E_REPO_ROOT;
           if (side === "baseline") {
-            delete env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
-            delete env.AUROTRONE_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE;
+            delete env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+            delete env.MAX_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE;
           }
           const input = { repoRoot, outputDir, tarball, env };
           const steps =

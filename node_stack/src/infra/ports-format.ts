@@ -1,9 +1,9 @@
 import net from "node:net";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { formatCliCommand } from "../cli/command-format.js";
 import { splitArgsPreservingQuotes } from "../daemon/arg-split.js";
 import { parseWindowsNativeCommandLine } from "../process/windows-command-line.js";
-import { classifyAurotroneArgv } from "./gateway-process-argv.js";
+import { classifyMaxArgv } from "./gateway-process-argv.js";
 import { parseTcpListenerEndpoint } from "./ports-netstat.js";
 import type { PortListener, PortListenerKind, PortUsage } from "./ports-types.js";
 
@@ -17,7 +17,7 @@ export function classifyPortListener(listener: PortListener): PortListenerKind {
       ? (parseWindowsNativeCommandLine(listener.commandLine) ?? [])
       : splitArgsPreservingQuotes(listener.commandLine, { escapeMode: "backslash-quote-only" })
     : [listener.command ?? ""];
-  if (classifyAurotroneArgv(argv, { command: "gateway", pid: listener.pid }).kind === "aurotrone") {
+  if (classifyMaxArgv(argv, { command: "gateway", pid: listener.pid }).kind === "max") {
     return "gateway";
   }
   const executable = normalizeLowercaseStringOrEmpty(argv[0] ?? "");
@@ -152,7 +152,7 @@ export function buildPortHints(listeners: PortListener[], port: number): string[
   const expectedGatewayListeners = isExpectedGatewayListeners(listeners, port);
   if (kinds.has("gateway") && !expectedGatewayListeners) {
     hints.push(
-      `Gateway already running locally. Stop it (${formatCliCommand("aurotrone gateway stop")}) or use a different port.`,
+      `Gateway already running locally. Stop it (${formatCliCommand("max gateway stop")}) or use a different port.`,
     );
   }
   if (kinds.has("ssh")) {

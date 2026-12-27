@@ -6,7 +6,7 @@ import { createDeferred } from "../helpers/promise.js";
 
 const spec = {
   config: "test/a.ts",
-  env: { AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "/cache/original" },
+  env: { MAX_VITEST_FS_MODULE_CACHE_PATH: "/cache/original" },
   watchMode: false,
   cacheAssignment: { kind: "scheduler" as const, root: "/cache" },
 };
@@ -18,7 +18,7 @@ function cacheFixture() {
     const gate = createDeferred<R>();
     let assignedPath = "";
     const done = lease(entry, (assigned) => {
-      assignedPath = assigned.env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH;
+      assignedPath = assigned.env.MAX_VITEST_FS_MODULE_CACHE_PATH;
       return gate.promise;
     });
     const finish = () => {
@@ -43,15 +43,15 @@ function cacheFixture() {
 
 it("preserves an explicit caller leaf alongside a shared root", async () => {
   const env = {
-    AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: "/shared-cache",
-    AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "/caller-owned-leaf",
+    MAX_VITEST_FS_MODULE_CACHE_ROOT: "/shared-cache",
+    MAX_VITEST_FS_MODULE_CACHE_PATH: "/caller-owned-leaf",
   };
   const assigned = applyDefaultVitestCachePaths([{ ...spec, env, cacheAssignment: undefined }], {
     env,
   });
   const lease = createVitestCacheSlots("linux");
   await lease(assigned[0]!, async (entry) => {
-    expect(entry.env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toBe("/caller-owned-leaf");
+    expect(entry.env.MAX_VITEST_FS_MODULE_CACHE_PATH).toBe("/caller-owned-leaf");
     return joined;
   });
 });
@@ -89,7 +89,7 @@ it.each(["child-only", "rejected"])(
     const { lease: run, visit } = cacheFixture();
     let retired: string | undefined;
     const attempt = run(spec, async (assigned) => {
-      retired = assigned.env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH;
+      retired = assigned.env.MAX_VITEST_FS_MODULE_CACHE_PATH;
       if (mode === "rejected") {
         throw new Error("unverified descendants");
       }

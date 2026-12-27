@@ -4,22 +4,22 @@ import { z } from "zod";
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { writeConfigMachineState } from "./config-machine-state-write.js";
 import {
   createOnboardingRecommendationsStore,
   type OnboardingRecommendationMatch,
 } from "./onboarding-recommendations.js";
 import { readOnboardingRecommendationsInDatabase } from "./onboarding-recommendations.kernel.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseReadOnly } from "./max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "./aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { executeMaxStateWorker } from "./max-state-worker-store.js";
 
 const matches: OnboardingRecommendationMatch[] = [
   {
@@ -36,16 +36,16 @@ const matches: OnboardingRecommendationMatch[] = [
   },
 ];
 
-function storeFor(state: AurotroneTestState, workspaceDir = state.workspaceDir) {
+function storeFor(state: MaxTestState, workspaceDir = state.workspaceDir) {
   return createOnboardingRecommendationsStore({ workspaceDir, database: { env: state.env } });
 }
 
 function test(
   name: string,
-  run: (store: ReturnType<typeof storeFor>, state: AurotroneTestState) => Promise<void>,
+  run: (store: ReturnType<typeof storeFor>, state: MaxTestState) => Promise<void>,
 ) {
   it(name, () =>
-    withAurotroneTestState({ label: "onboarding-recommendations" }, (state) =>
+    withMaxTestState({ label: "onboarding-recommendations" }, (state) =>
       run(storeFor(state), state),
     ),
   );
@@ -63,7 +63,7 @@ function writeOffer(
   });
 }
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 test("confines worker writes and deletion to the onboarding namespace", async (_store, state) => {
   const options = { env: state.env };
@@ -72,14 +72,14 @@ test("confines worker writes and deletion to the onboarding namespace", async (_
     profiles: { synthetic: { type: "api_key", provider: "synthetic", key: "synthetic-key" } },
   };
   writeConfigMachineState("authProfiles.store", credentials, options);
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const read = (key: string) => readConfigMachineStateWithMetadata(key, options)?.value;
   const input = {
     workspaceKey: "authProfiles.store",
     configKey: "authProfiles.store",
     params: { inventoryHash: "synthetic", matches: [], answered: false, nowMs: 1 },
   };
-  await executeAurotroneStateWorker(context, {
+  await executeMaxStateWorker(context, {
     type: "onboardingRecommendations.writeOffer",
     input,
   });
@@ -89,7 +89,7 @@ test("confines worker writes and deletion to the onboarding namespace", async (_
     offeredAt: 1,
   });
   expect(
-    await executeAurotroneStateWorker(context, {
+    await executeMaxStateWorker(context, {
       type: "onboardingRecommendations.clear",
       input,
     }),
@@ -98,7 +98,7 @@ test("confines worker writes and deletion to the onboarding namespace", async (_
 });
 
 test("captures the database and offer before asynchronous admission", async (_store, state) => {
-  const originalPath = state.statePath("state", "aurotrone.sqlite");
+  const originalPath = state.statePath("state", "max.sqlite");
   const replacementPath = state.statePath("replacement.sqlite");
   const database = { env: state.env, path: originalPath };
   const store = createOnboardingRecommendationsStore({
@@ -119,7 +119,7 @@ test("captures the database and offer before asynchronous admission", async (_st
   expect(written).toMatchObject({ matches, offeredAt: 1_234, updatedAt: 1_234 });
   expect(await store.read()).toBeNull();
   expect(fs.existsSync(replacementPath)).toBe(false);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const reopened = createOnboardingRecommendationsStore({
     workspaceDir: state.workspaceDir,
     database: { env: state.env, path: originalPath },
@@ -141,7 +141,7 @@ test("isolates offers by workspace", async (_store, state) => {
 test("round-trips the workspace offer and answer timestamps", async (store, state) => {
   const inventory = [{ label: "Chat", bundleId: "com.example.chat" }];
   expect(await store.read()).toBeNull();
-  expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
+  expect(fs.existsSync(state.statePath("state", "max.sqlite"))).toBe(false);
   const written = await writeOffer(store, { inventory, answered: true, nowMs: 1_234 });
   expect(written).toEqual({
     inventoryHash: expect.stringMatching(/^[a-f0-9]{64}$/u),
@@ -201,11 +201,11 @@ test("validates writes once and reads independent canonical records", async (sto
       matches: [{ ...matches[0]!, reason: "Updated recommendation" }],
     });
     expect(validationCount()).toBe(2);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     allocations.mockClear();
     const { workspaceKey } = resolveWorkspaceStateIdentity(state.workspaceDir);
     const read = () =>
-      withExistingAurotroneStateDatabaseReadOnly(
+      withExistingMaxStateDatabaseReadOnly(
         ({ db }) =>
           readOnboardingRecommendationsInDatabase(db, `onboarding.recommendations.${workspaceKey}`),
         { env: state.env },

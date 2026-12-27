@@ -8,7 +8,7 @@ scenario:
     primary:
       - channels.streaming-final-reply
   regressionRefs:
-    - aurotrone/aurotrone#120626
+    - max/Max#120626
   objective: Verify Telegram recovers provider failures in one logical message whether or not a streaming preview became visible.
   successCriteria:
     - One native Telegram message retains the partial and terminal recovery for the current inbound turn.
@@ -72,7 +72,7 @@ flow:
             conversation: { id: telegram-partial-failure-room, kind: group }
             senderId: qa-telegram-recovery-operator
             senderName: Telegram Recovery Operator
-            text: "@aurotrone Telegram visible partial failure QA check"
+            text: "@max Telegram visible partial failure QA check"
           saveAs: visibleInbound
         - call: waitForCondition
           args:
@@ -107,7 +107,7 @@ flow:
             conversation: { id: telegram-partial-failure-room, kind: group }
             senderId: qa-telegram-recovery-operator
             senderName: Telegram Recovery Operator
-            text: "@aurotrone Telegram unsent failure QA check"
+            text: "@max Telegram unsent failure QA check"
           saveAs: unsentInbound
         - call: waitForCondition
           args:

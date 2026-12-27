@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { collectBundledPluginBuildEntries } from "../../scripts/lib/bundled-plugin-build-entries.mjs";
 import { resolveDockerE2ePlan } from "../../scripts/lib/docker-e2e-plan.mts";
@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function workflow(): WorkflowDocument {
   return readWorkflow(
-    ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+    ".github/workflows/max-live-and-e2e-checks-reusable.yml",
   ) as WorkflowDocument;
 }
 
@@ -301,7 +301,7 @@ describe("scripts/plan-release-workflow-matrix.mjs", () => {
     const job = requiredJob(workflow(), "validate_release_live_cache");
     const step = requiredStep(job.steps, stepName);
     for (const code of [0, 23]) {
-      const cwd = tempDirs.make("aurotrone-live-cache-shell-replay-");
+      const cwd = tempDirs.make("max-live-cache-shell-replay-");
       const result = bashRun(
         `timeout() { while [[ "$1" == --* ]]; do shift; done; shift; "$@"; }
 node() { printf '%s\\n' "$*"; return "$HARNESS_EXIT"; }
@@ -360,8 +360,8 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
         label: "Anthropic API key",
         alternatives: {
           ANTHROPIC_API_TOKEN: "synthetic-oauth-token",
-          AUROTRONE_CLAUDE_CREDENTIALS_JSON: "synthetic-claude-credentials",
-          AUROTRONE_CLAUDE_JSON: "synthetic-claude-config",
+          MAX_CLAUDE_CREDENTIALS_JSON: "synthetic-claude-credentials",
+          MAX_CLAUDE_JSON: "synthetic-claude-config",
         },
       },
     ]) {
@@ -417,7 +417,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
   it("builds provider owners used by every direct and Gateway Docker live lane", () => {
     const definition = workflow();
     const bash = process.platform === "darwin" ? resolveWorkflowBash() : "bash";
-    const outputDir = tempDirs.make("aurotrone-live-image-selection-");
+    const outputDir = tempDirs.make("max-live-image-selection-");
     const outputPath = path.join(outputDir, "outputs");
     symlinkSync(path.resolve("scripts"), path.join(outputDir, "scripts"), "dir");
     mkdirSync(path.join(outputDir, ".release-target"));
@@ -428,7 +428,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     );
     const env = {
       PATH: process.env.PATH,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_OUTPUT: outputPath,
       GITHUB_STEP_SUMMARY: path.join(outputDir, "summary"),
       SELECTED_SHA: "a".repeat(40),
@@ -440,7 +440,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     expect(setup.if).toBeUndefined();
     expect(setup.env).toMatchObject({ REQUESTED_NODE_VERSION: "24.24.0" });
     expect(setup.run).toContain("source .github/actions/setup-pnpm-store-cache/ensure-node.sh");
-    expect(setup.run).toContain('aurotrone_ensure_node "$REQUESTED_NODE_VERSION"');
+    expect(setup.run).toContain('max_ensure_node "$REQUESTED_NODE_VERSION"');
     const planner = requiredStep(plannerJob.steps, "Plan shared live image plugins");
     expect(steps.indexOf(setup)).toBeLessThan(steps.indexOf(planner));
     runFixture(bash, ["-c", expectDefined(planner.run, "planner command")], env, outputDir);
@@ -457,7 +457,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     expect(outputs.live_image?.split(":")[1]?.length).toBeLessThanOrEqual(128);
     const builtIds = new Set(
       collectBundledPluginBuildEntries({
-        env: { AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: outputs.live_image_extensions },
+        env: { MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: outputs.live_image_extensions },
       }).map((entry: { id: string }) => entry.id),
     );
     const plan = createReleaseWorkflowMatrixPlan({
@@ -469,7 +469,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     );
     for (const entry of plan.liveDocker.matrix.include) {
       for (const match of JSON.stringify(entry).matchAll(
-        /AUROTRONE_LIVE_GATEWAY_PROVIDERS=([^\s"]+)/gu,
+        /MAX_LIVE_GATEWAY_PROVIDERS=([^\s"]+)/gu,
       )) {
         for (const provider of expectDefined(match[1], "Gateway provider selection").split(",")) {
           providers.add(provider);
@@ -477,7 +477,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
       }
     }
     const manifests = readdirSync("extensions").flatMap((id) => {
-      const manifestPath = path.join("extensions", id, "aurotrone.plugin.json");
+      const manifestPath = path.join("extensions", id, "max.plugin.json");
       return existsSync(manifestPath)
         ? [{ id, manifest: JSON.parse(readFileSync(manifestPath, "utf8")) }]
         : [];
@@ -521,12 +521,12 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
       required: false,
       type: "boolean",
     });
-    expect(definition.env.AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG).toBe(
+    expect(definition.env.MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG).toBe(
       "${{ inputs.allow_unreleased_changelog }}",
     );
     const requiredPackageStep = requiredStep(
       requiredJob(definition, "prepare_docker_e2e_image").steps,
-      "Pack Aurotrone package for Docker E2E",
+      "Pack Max package for Docker E2E",
     );
     expect(requiredPackageStep.env?.ALLOW_UNRELEASED_CHANGELOG).toBe(
       "${{ inputs.allow_unreleased_changelog }}",
@@ -617,7 +617,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     const releaseProfile = "stable";
     const definition = workflow();
     const job = requiredJob(definition, "validate_docker_e2e");
-    const directory = tempDirs.make("aurotrone-release-core-cache-");
+    const directory = tempDirs.make("max-release-core-cache-");
     symlinkSync(process.cwd(), path.join(directory, ".release-harness"), "dir");
     const expressions: Record<string, string> = {
       "inputs.release_test_profile": releaseProfile,
@@ -637,7 +637,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
       const selectors = Object.fromEntries(
         Object.entries({ ...definition.env, ...job.env, ...step.env })
           .filter(([key]) =>
-            /^(?:AUROTRONE_DOCKER_ALL_|DOCKER_E2E_CHUNK$|CHUNK$|INCLUDE_OPENWEBUI$|RELEASE_TEST_PROFILE$)/u.test(
+            /^(?:MAX_DOCKER_ALL_|DOCKER_E2E_CHUNK$|CHUNK$|INCLUDE_OPENWEBUI$|RELEASE_TEST_PROFILE$)/u.test(
               key,
             ),
           )
@@ -651,9 +651,9 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
           GITHUB_WORKSPACE: process.cwd(),
           GITHUB_OUTPUT: path.join(directory, "outputs"),
           TSX_TSCONFIG_PATH: path.resolve("tsconfig.json"),
-          AUROTRONE_DOCKER_E2E_REPO_ROOT: process.cwd(),
+          MAX_DOCKER_E2E_REPO_ROOT: process.cwd(),
           ...selectors,
-          AUROTRONE_DOCKER_ALL_PLAN_JSON: "1",
+          MAX_DOCKER_ALL_PLAN_JSON: "1",
         },
         directory,
       );

@@ -1,19 +1,19 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { readRegularFile } from "aurotrone/plugin-sdk/file-access-runtime";
-import { callGatewayFromCli } from "aurotrone/plugin-sdk/gateway-runtime";
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/memory-host-core";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
+import { readRegularFile } from "max/plugin-sdk/file-access-runtime";
+import { callGatewayFromCli } from "max/plugin-sdk/gateway-runtime";
+import { resolveDefaultAgentId } from "max/plugin-sdk/memory-host-core";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
 import {
   isRecord,
   normalizeStringEntries,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeTerminalText, terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import type { AurotroneConfig } from "../api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeTerminalText, terminalText } from "max/plugin-sdk/terminal-safe-text";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
+import type { MaxConfig } from "../api.js";
 import { applyMemoryWikiMutation } from "./apply.js";
 import {
   importChatGptConversations,
@@ -113,7 +113,7 @@ type WikiCommandOptions = {
 type MemoryWikiCliRegistration = {
   config: ResolvedMemoryWikiConfig;
   resolveConfig?: MemoryWikiConfigResolver;
-  getAppConfig?: () => AurotroneConfig | undefined;
+  getAppConfig?: () => MaxConfig | undefined;
 };
 
 function sanitizeGatewayStringForTerminal(value: string): string {
@@ -405,7 +405,7 @@ function addWikiApplyMutationOptions<T extends Command>(command: T): T {
 
 async function runWikiStatus(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   json?: boolean;
   doctor?: boolean;
@@ -442,7 +442,7 @@ async function runWikiStatus(params: {
 
 async function runWikiBridgeImport(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   json?: boolean;
 }) {
@@ -493,7 +493,7 @@ export function registerWikiCli(program: Command, registration: MemoryWikiCliReg
         ...(agentId ? { agentId } : {}),
       }));
   let commandContext:
-    | { agentId?: string; appConfig?: AurotroneConfig; config: ResolvedMemoryWikiConfig }
+    | { agentId?: string; appConfig?: MaxConfig; config: ResolvedMemoryWikiConfig }
     | undefined;
   const requireCommandContext = () => {
     if (!commandContext) {
@@ -522,7 +522,7 @@ export function registerWikiCli(program: Command, registration: MemoryWikiCliReg
         agentId = resolveDefaultAgentId(currentAppConfig ?? {});
       } catch {
         throw new Error(
-          "No default memory-wiki agent is configured. Pass --agent <id>, or add an agent with `aurotrone agents add`.",
+          "No default memory-wiki agent is configured. Pass --agent <id>, or add an agent with `max agents add`.",
         );
       }
     }

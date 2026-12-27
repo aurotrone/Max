@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import type {
   AgentMessage,
   ContextEngineProjection,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ContextHandoffRecord } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ContextHandoffRecord } from "max/plugin-sdk/agent-harness-session-runtime";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   closeCodexStartupClientBestEffort,

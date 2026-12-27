@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -19,7 +19,7 @@ import type { dispatchInboundMessage } from "../auto-reply/dispatch.js";
 import { readReplySourceInput } from "../auto-reply/reply/reply-source-binding.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { listSessionPendingInputs } from "../config/sessions/session-accessor.pending-inputs.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { captureSessionControllerSettlement } from "../sessions/session-controller.lifecycle.js";
 import { requestRpcSourceCancellation } from "../sessions/session-controller.rpc-sources.js";
@@ -53,7 +53,7 @@ export async function runIndependentCreationInputCase(
   await prepareGatewayReplyRuntimeForTest();
   const baseCfg = context.getRuntimeConfig();
   const guest = boundary === "guest after acceptance";
-  const cfg: AurotroneConfig = guest
+  const cfg: MaxConfig = guest
     ? {
         ...baseCfg,
         gateway: {
@@ -354,15 +354,15 @@ export async function runIndependentCreationInputCase(
     expect(releaseWork).toBeDefined();
     expect((await listSessionPendingInputs(scope)).total).toBe(0);
     expect(recorder.getPersistedMessage?.()).toMatchObject({
-      __aurotrone: { senderId: "agent:main" },
+      __max: { senderId: "agent:main" },
       provenance: {
         kind: "inter_session",
         sourceSessionKey: sourceKey,
         sourceTool: "sessions_spawn",
       },
     });
-    expect(recorder.getPersistedMessage?.()).not.toHaveProperty("__aurotrone.senderIdentity");
-    expect(recorder.getPersistedMessage?.()).not.toHaveProperty("__aurotrone.senderName");
+    expect(recorder.getPersistedMessage?.()).not.toHaveProperty("__max.senderIdentity");
+    expect(recorder.getPersistedMessage?.()).not.toHaveProperty("__max.senderName");
     const committedTranscript = sessionAccessor.loadTranscriptEventsSync(scope);
     const committedReceipt = recorder.getAdmissionReceipt();
     expect(committedReceipt).toBeDefined();
@@ -402,7 +402,7 @@ export async function runIndependentCreationInputCase(
       expect(persisted).toMatchObject({
         message: {
           content: "/reset is an investigation subject, not a command",
-          __aurotrone: { senderId: "agent:main" },
+          __max: { senderId: "agent:main" },
           provenance: { kind: "inter_session" },
         },
       });

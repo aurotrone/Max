@@ -10,13 +10,13 @@ function stallProbeSpin() {
 }
 
 if (isMainThread) {
-  const gatewayPort = process.env.AUROTRONE_TEST_STALL_GATEWAY_PORT;
+  const gatewayPort = process.env.MAX_TEST_STALL_GATEWAY_PORT;
   if (gatewayPort) {
     const poll = async () => {
       if (
         !Object.getOwnPropertyDescriptor(
           globalThis,
-          Symbol.for("aurotrone.stallFlightRecorder.capture"),
+          Symbol.for("max.stallFlightRecorder.capture"),
         )
       ) {
         return;

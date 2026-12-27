@@ -8,7 +8,7 @@ title: "Video generation"
 sidebarTitle: "Video generation"
 ---
 
-Aurotrone agents generate videos from text prompts, reference images, or existing
+Max agents generate videos from text prompts, reference images, or existing
 videos through `video_generate`.
 
 <Note>
@@ -46,7 +46,7 @@ each provider supports.
     `google/gemini-omni-1.2-flash` in each request.
 
     ```bash
-    aurotrone config set agents.defaults.mediaModels.video.primary "google/gemini-omni-1.2-flash"
+    max config set agents.defaults.mediaModels.video.primary "google/gemini-omni-1.2-flash"
     ```
 
   </Step>
@@ -62,17 +62,17 @@ each provider supports.
 ## How async generation works
 
 `video_generate` returns a task id immediately. Generation typically takes 30 seconds
-to several minutes. When the video is ready, Aurotrone wakes the same session and the
-agent posts it. If the session is inactive or the reply omits the media, Aurotrone sends
+to several minutes. When the video is ready, Max wakes the same session and the
+agent posts it. If the session is inactive or the reply omits the media, Max sends
 the media directly.
 
 While a job is in flight, another `video_generate` call in the same chat returns the
 current task status instead of starting a second generation. Outside session-backed agent
 runs, the tool generates inline and returns the media path in the same turn.
 
-Videos are saved in Aurotrone-managed media storage. The default cap is 16MB;
+Videos are saved in Max-managed media storage. The default cap is 16MB;
 `agents.defaults.mediaMaxMb` raises it. If a file is too large to save but the provider also
-returned a hosted URL, Aurotrone delivers that URL.
+returned a hosted URL, Max delivers that URL.
 
 ### Task lifecycle
 
@@ -87,35 +87,35 @@ Status names the selected provider first, then the one that produced the video.
 
 ## Supported providers
 
-<!-- aurotrone-plugin-inventory:video-start -->
+<!-- max-plugin-inventory:video-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve video generation, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer video providers` to see providers on this host.
+Run `max infer video providers` to see providers on this host.
 
 | Provider id      | Plugin                                      | Availability                                                    |
 | ---------------- | ------------------------------------------- | --------------------------------------------------------------- |
-| `alibaba`        | [alibaba](/plugins/reference/alibaba)       | Included in Aurotrone                                            |
+| `alibaba`        | [alibaba](/plugins/reference/alibaba)       | Included in Max                                            |
 | `byteplus`       | [byteplus](/plugins/reference/byteplus)     | [Install separately](/plugins/reference/byteplus#distribution)  |
 | `comfy`          | [comfy](/plugins/reference/comfy)           | [Install separately](/plugins/reference/comfy#distribution)     |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) |
-| `fal`            | [fal](/plugins/reference/fal)               | Included in Aurotrone                                            |
-| `google`         | [google](/plugins/reference/google)         | Included in Aurotrone                                            |
-| `kie`            | [kie](/plugins/reference/kie)               | Included in Aurotrone                                            |
-| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                            |
-| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                            |
+| `fal`            | [fal](/plugins/reference/fal)               | Included in Max                                            |
+| `google`         | [google](/plugins/reference/google)         | Included in Max                                            |
+| `kie`            | [kie](/plugins/reference/kie)               | Included in Max                                            |
+| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Max                                            |
+| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in Max                                            |
 | `novita`         | [novita](/plugins/reference/novita)         | [Install separately](/plugins/reference/novita#distribution)    |
-| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                            |
+| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in Max                                            |
 | `pixverse`       | [pixverse](/plugins/reference/pixverse)     | [Install separately](/plugins/reference/pixverse#distribution)  |
 | `qwen`           | [qwen](/plugins/reference/qwen)             | [Install separately](/plugins/reference/qwen#distribution)      |
-| `runway`         | [runway](/plugins/reference/runway)         | Included in Aurotrone                                            |
-| `together`       | [together](/plugins/reference/together)     | Included in Aurotrone                                            |
+| `runway`         | [runway](/plugins/reference/runway)         | Included in Max                                            |
+| `together`       | [together](/plugins/reference/together)     | Included in Max                                            |
 | `vydra`          | [vydra](/plugins/reference/vydra)           | [Install separately](/plugins/reference/vydra#distribution)     |
-| `xai`            | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            |
+| `xai`            | [xai](/plugins/reference/xai)               | Included in Max                                            |
 | `zai`            | [zai](/plugins/reference/zai)               | [Install separately](/plugins/reference/zai#distribution)       |
 
-<!-- aurotrone-plugin-inventory:video-end -->
+<!-- max-plugin-inventory:video-end -->
 
 Some providers accept other API key env vars. See the [provider pages](#related).
 
@@ -225,7 +225,7 @@ same path starts new work; changed content behind a remote URL does not.
 
 ## Model selection
 
-Aurotrone resolves the model in this order:
+Max resolves the model in this order:
 
 1. **`model` tool parameter** - when set, only this model is tried.
 2. **`agents.defaults.mediaModels.video.primary`** from config.
@@ -266,7 +266,7 @@ each attempt.
     result reports that model.
   </Accordion>
   <Accordion title="BytePlus plugin">
-    Requires `@aurotrone/byteplus-provider`. Provider id: `byteplus`.
+    Requires `@max/byteplus-provider`. Provider id: `byteplus`.
     Models: `seedance-1-0-pro-250528` (default), `seedance-1-5-pro-251215`.
 
     Supports up to 2 input images (`first_frame` + `last_frame`), positional or
@@ -275,7 +275,7 @@ each attempt.
 
   </Accordion>
   <Accordion title="BytePlus Seedance 1.5 and 2.0">
-    Requires the external [`@aurotrone/byteplus-modelark`](https://www.npmjs.com/package/@aurotrone/byteplus-modelark)
+    Requires the external [`@max/byteplus-modelark`](https://www.npmjs.com/package/@max/byteplus-modelark)
     plugin. All inputs must be remote `https://` URLs. `audio: true` enables
     generated audio, and `providerOptions.seed` (number) is forwarded.
 
@@ -388,14 +388,14 @@ When one model accepts more reference inputs than the rest, use `maxInputImagesB
 ## Live tests
 
 ```bash
-AUROTRONE_LIVE_TEST=1 pnpm test:live -- extensions/video-generation-providers.live.test.ts
+MAX_LIVE_TEST=1 pnpm test:live -- extensions/video-generation-providers.live.test.ts
 pnpm test:live:media video # repo wrapper
 pnpm test:live:media video --video-providers fal # fal is opt-in because its queue is slow
 ```
 
 By default the tests run one `generate` smoke per provider except fal, and provider env vars take
-precedence over stored auth profiles. `AUROTRONE_LIVE_VIDEO_GENERATION_TIMEOUT_MS` sets the
-per-provider cap (`180000` by default). `AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES=1` also runs
+precedence over stored auth profiles. `MAX_LIVE_VIDEO_GENERATION_TIMEOUT_MS` sets the
+per-provider cap (`180000` by default). `MAX_LIVE_VIDEO_GENERATION_FULL_MODES=1` also runs
 declared `imageToVideo` and `videoToVideo` modes that work with local media.
 
 ## Related

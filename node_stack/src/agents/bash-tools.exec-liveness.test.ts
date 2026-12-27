@@ -96,7 +96,7 @@ beforeEach(() => {
   });
   vi.setSystemTime(new Date("2026-09-15T00:00:00Z"));
   vi.spyOn(performance, "now").mockImplementation(() => Date.now());
-  vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "0");
+  vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "0");
   mocks.createChildAdapter.mockReset();
   mocks.approve.mockReset().mockResolvedValue({});
   supervisor = createProcessSupervisor();

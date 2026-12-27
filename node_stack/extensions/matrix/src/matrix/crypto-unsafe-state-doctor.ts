@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { FILE_LOCK_TIMEOUT_ERROR_CODE } from "aurotrone/plugin-sdk/file-lock";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { FILE_LOCK_TIMEOUT_ERROR_CODE } from "max/plugin-sdk/file-lock";
 import {
   MATRIX_IDB_SNAPSHOT_FILENAME,
   readMatrixIdbSnapshotJson,
@@ -25,7 +25,7 @@ export async function listMatrixCryptoUnsafeState(
     stateDir,
     (name, depth) =>
       ((depth === 0 || depth === 4) && name === MARKER_NAME) ||
-      (depth === 5 && name === "aurotrone.sqlite"),
+      (depth === 5 && name === "max.sqlite"),
     [0, 4],
   );
   if (failedDirs.length > 0) {
@@ -69,7 +69,7 @@ export async function recoverMatrixCryptoUnsafeState(params: {
   const snapshotPath = path.join(params.storageRootDir, MATRIX_IDB_SNAPSHOT_FILENAME);
   await withMatrixCryptoStoreRecoveryLock(snapshotPath, async () => {
     try {
-      await fs.access(path.join(params.storageRootDir, "state", "aurotrone.sqlite"));
+      await fs.access(path.join(params.storageRootDir, "state", "max.sqlite"));
     } catch (error) {
       if (extractErrorCode(error) === "ENOENT") {
         throw new Error("Matrix crypto SQLite snapshot is absent; refusal remains in place.", {

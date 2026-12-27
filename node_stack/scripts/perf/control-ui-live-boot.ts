@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { loadavg } from "node:os";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import { resolvePlaywrightChromiumExecutablePath } from "../../ui/src/test-helpers/control-ui-e2e.ts";
 import { startEngineMeasurement, type ControlUiEngine } from "../lib/control-ui-engine-metrics.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
@@ -130,8 +130,8 @@ async function createRig(bundle: string, directory: string) {
   const fixtureEnv: NodeJS.ProcessEnv = { ...fixture.env, TMPDIR: process.env.TMPDIR };
   delete fixtureEnv.TMP;
   delete fixtureEnv.TEMP;
-  const configFile = path.join(directory, "state", "aurotrone.json");
-  const config: AurotroneConfig = JSON.parse(await readFile(configFile, "utf8"));
+  const configFile = path.join(directory, "state", "max.json");
+  const config: MaxConfig = JSON.parse(await readFile(configFile, "utf8"));
   config.gateway = {
     ...config.gateway,
     port,
@@ -178,10 +178,10 @@ async function createRig(bundle: string, directory: string) {
   const priorEnv = process.env;
   process.env = fixtureEnv;
   try {
-    const db = await import("../../src/state/aurotrone-agent-db.ts");
+    const db = await import("../../src/state/max-agent-db.ts");
     const transcripts =
       await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.ts");
-    db.runAurotroneAgentWriteTransaction(
+    db.runMaxAgentWriteTransaction(
       (owner) =>
         transcripts.appendTranscriptEventsInTransaction(
           owner,
@@ -201,7 +201,7 @@ async function createRig(bundle: string, directory: string) {
         ),
       { agentId: "main", env: fixtureEnv },
     );
-    await db.closeAurotroneAgentDatabasesAsync();
+    await db.closeMaxAgentDatabasesAsync();
   } finally {
     process.env = priorEnv;
   }
@@ -267,7 +267,7 @@ function probe(profileStyles: boolean, nativeProof: boolean) {
     return;
   }
 
-  const timingKey = "aurotrone-live-boot-navigation-start";
+  const timingKey = "max-live-boot-navigation-start";
   let origin = Number(sessionStorage.getItem(timingKey));
   if (!origin) {
     origin = performance.timeOrigin;
@@ -475,7 +475,7 @@ try {
             );
             await page.goto(
               admission.origin +
-                "/__aurotrone__/session-entry?path=" +
+                "/__max__/session-entry?path=" +
                 encodeURIComponent("/chat/main/interaction-a"),
               { waitUntil: "domcontentloaded" },
             );
@@ -533,7 +533,7 @@ try {
         const { admission } = rigs[variant === "head" ? 1 : 0]!;
         const url =
           admission.origin +
-          "/__aurotrone__/session-entry?path=" +
+          "/__max__/session-entry?path=" +
           encodeURIComponent("/chat/main/interaction-a");
         const context = await browsers
           .get(engine)!
@@ -557,12 +557,12 @@ try {
           console.log("PAGE_ERROR", e.stack ?? e.message);
         });
         await page.goto(admission.origin + "/healthz");
-        await page.evaluate(() => sessionStorage.removeItem("aurotrone-live-boot-navigation-start"));
+        await page.evaluate(() => sessionStorage.removeItem("max-live-boot-navigation-start"));
         try {
           for (const state of ["cold", "warm"]) {
             if (state === "warm") {
               await page.evaluate(() =>
-                sessionStorage.removeItem("aurotrone-live-boot-navigation-start"),
+                sessionStorage.removeItem("max-live-boot-navigation-start"),
               );
             }
             const measurement = process.env.BOOT_TRACE

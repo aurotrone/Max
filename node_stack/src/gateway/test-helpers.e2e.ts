@@ -2,12 +2,12 @@ import { writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   collectNestedErrorCandidates,
   toErrorObject,
-} from "@aurotrone/normalization-core/error-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/error-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.js";
 import { resolvePreauthHandshakeTimeoutMs } from "../../packages/gateway-client/src/timeouts.js";
 import { WebSocket, type RawData } from "../../packages/gateway-client/src/websocket.js";
@@ -82,7 +82,7 @@ export async function connectGatewayClient(params: {
   const role = params.role ?? "operator";
   const scopes = params.scopes ?? (role === "node" ? [] : undefined);
   const platform = params.platform ?? process.platform;
-  const identityRoot = process.env.AUROTRONE_STATE_DIR ?? process.env.HOME ?? os.tmpdir();
+  const identityRoot = process.env.MAX_STATE_DIR ?? process.env.HOME ?? os.tmpdir();
   const deviceIdentity =
     params.deviceIdentity ??
     loadOrCreateDeviceIdentity({
@@ -336,13 +336,13 @@ export async function startGatewayWithClient(
 ) {
   const gatewayStartupEnv = captureEnv([
     ...GATEWAY_STARTUP_MUTATED_ENV_KEYS,
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_CONFIG_PATH",
   ]);
   let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
   let listener: Awaited<ReturnType<typeof reserveGatewayTestListener>> | undefined;
   try {
     await writeFile(params.configPath, `${JSON.stringify(params.cfg, null, 2)}\n`);
-    process.env.AUROTRONE_CONFIG_PATH = params.configPath;
+    process.env.MAX_CONFIG_PATH = params.configPath;
     clearRuntimeConfigSnapshot();
     clearSessionStoreCacheForTest();
 

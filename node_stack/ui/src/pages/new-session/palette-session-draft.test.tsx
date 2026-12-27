@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
 import type { AgentSelectElement } from "../../components/agent-select.tsx";
@@ -42,7 +42,7 @@ async function submit(host: PaletteDraftHost, message: string) {
 }
 
 function agent(host: PaletteDraftHost) {
-  return expectDefined(host.querySelector<AgentSelectElement>("aurotrone-agent-select"), "agent");
+  return expectDefined(host.querySelector<AgentSelectElement>("max-agent-select"), "agent");
 }
 
 async function preservePrompt(host: PaletteDraftHost) {
@@ -194,7 +194,7 @@ describe("PaletteSessionDraft", () => {
       name: "Luna",
       provider: "openai",
       available: true,
-      agentRuntime: { id: "aurotrone", source: "model" },
+      agentRuntime: { id: "max", source: "model" },
       runtimeChoices: [
         {
           agentRuntime: {
@@ -404,7 +404,7 @@ describe("PaletteSessionDraft", () => {
       expect(host.draft.message).toBe("");
       const notice = showToast.mock.calls.at(-1)?.[0];
       expect(notice).toMatchObject({
-        message: "Aurotrone created the session but couldn’t finish starting it.",
+        message: "Max created the session but couldn’t finish starting it.",
         dedupeKey: "session-create:main:agent:main:dashboard:rejected",
         severity: "error",
       });

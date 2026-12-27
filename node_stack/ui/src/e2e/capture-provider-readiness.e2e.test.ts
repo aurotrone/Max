@@ -40,14 +40,14 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/communications?section=transcripts");
         await gateway.waitForRequest("transcripts.status");
-        const capture = page.locator("aurotrone-meeting-capture-settings");
+        const capture = page.locator("max-meeting-capture-settings");
         await capture.getByRole("button", { name: "Edit source 1", exact: true }).click();
         const form = capture.locator("form");
         await form.getByRole("button", { name: "Save source", exact: true }).waitFor();
         const hint = form.getByText("Auto-start setup isn’t available for this provider.", {
           exact: false,
         });
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("capture-provider-readiness");
           const frame = await takeControlUiScreenshotFrame(page, form, [form], {
             animations: "disabled",

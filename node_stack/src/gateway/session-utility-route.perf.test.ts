@@ -13,10 +13,10 @@ import {
 } from "../config/runtime-snapshot.js";
 import { ACTIVITY_SUMMARY_FORMAT_REVISION } from "../config/sessions/activity-summary.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createSessionMessageSubscriberRegistry } from "./server-chat-state.js";
 import { createSessionActivitySummaries } from "./session-activity-summaries.js";
 import * as recapSource from "./session-activity-summary-source.js";
@@ -34,13 +34,13 @@ const variants = [
   },
 ];
 
-it.skipIf(process.env.AUROTRONE_BENCH_SESSION_UTILITY_ROUTE !== "1")(
+it.skipIf(process.env.MAX_BENCH_SESSION_UTILITY_ROUTE !== "1")(
   "profiles reuse of published utility routes by the observer, recap queue, and resident rows",
   { timeout: 180_000 },
   async ({ signal }) =>
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentIds = Array.from({ length: 6 }, (_, index) => `agent-${index}`);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             model: "fixture/chat",

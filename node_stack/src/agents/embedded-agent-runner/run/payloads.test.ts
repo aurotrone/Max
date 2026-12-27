@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import type { InteractiveReply, MessagePresentation } from "../../../interactive/payload.js";
@@ -269,7 +269,7 @@ describe("buildEmbeddedRunPayloads tool-error warnings", () => {
     const payloads = buildPayloads({
       lastToolError: {
         toolName: "gateway_exec",
-        error: "Aurotrone dynamic tool call aborted.",
+        error: "Max dynamic tool call aborted.",
         executionStarted: true,
       },
       runAborted: true,
@@ -284,16 +284,16 @@ describe("buildEmbeddedRunPayloads tool-error warnings", () => {
     const payloads = buildPayloads({
       lastToolError: {
         toolName: "exec",
-        meta: "show last 20 lines of ~/.aurotrone/workspace/memory/2026-06-04.md",
+        meta: "show last 20 lines of ~/.max/workspace/memory/2026-06-04.md",
         error:
-          "tail: cannot open '/home/user/.aurotrone/workspace/memory/2026-06-04.md' for reading: No such file or directory",
+          "tail: cannot open '/home/user/.max/workspace/memory/2026-06-04.md' for reading: No such file or directory",
       },
       verboseLevel: "off",
     });
 
     expectSingleToolErrorPayload(payloads, {
       title: "Exec",
-      absentDetail: "/home/user/.aurotrone/workspace/memory/2026-06-04.md",
+      absentDetail: "/home/user/.max/workspace/memory/2026-06-04.md",
     });
   });
 
@@ -334,13 +334,13 @@ describe("buildEmbeddedRunPayloads tool-error warnings", () => {
 
   it("strips NO_REPLY text but keeps voice media directives", () => {
     const payloads = buildPayloads({
-      assistantTexts: ["NO_REPLY\nMEDIA:/tmp/aurotrone/tts-a/voice-a.opus\n[[audio_as_voice]]"],
+      assistantTexts: ["NO_REPLY\nMEDIA:/tmp/max/tts-a/voice-a.opus\n[[audio_as_voice]]"],
     });
 
     expect(payloads).toMatchObject([
       {
-        mediaUrl: "/tmp/aurotrone/tts-a/voice-a.opus",
-        mediaUrls: ["/tmp/aurotrone/tts-a/voice-a.opus"],
+        mediaUrl: "/tmp/max/tts-a/voice-a.opus",
+        mediaUrls: ["/tmp/max/tts-a/voice-a.opus"],
         audioAsVoice: true,
         text: undefined,
       },
@@ -401,7 +401,7 @@ describe("buildEmbeddedRunPayloads delivery recovery", () => {
         role: "assistant",
         stopReason: "stop",
         content: [{ type: "text", text: "Recovered answer" }],
-        aurotroneDelivery: {
+        maxDelivery: {
           audioAsVoice: true,
           replyToCurrent: true,
           replyToId: "message-7",

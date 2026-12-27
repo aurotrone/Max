@@ -47,9 +47,9 @@ for (const n of [bodyBytes, sessions, transcriptBytes]) {
   assert(Number.isSafeInteger(n) && n >= 0);
 }
 assert(["timing", "allocation"].includes(values.mode));
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_AGENT_DIR = path.join(root, "state", "agents", "main", "agent");
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_AGENT_DIR = path.join(root, "state", "agents", "main", "agent");
 
 const replacements = new Map([
   [
@@ -107,7 +107,7 @@ const [
   { withPluginRuntimeRegistryScope },
   { setRuntimeConfigSnapshot },
   { replaceSessionEntrySync },
-  { resolveAurotroneAgentSqlitePath },
+  { resolveMaxAgentSqlitePath },
   { resolveMemoryAudienceFromEntry },
   { withDiagnosticsTimelineObserver },
   { prepareProjectMemoryBootstrap },
@@ -123,7 +123,7 @@ const [
   import("../../src/plugins/runtime/gateway-request-scope.js"),
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-replace.js"),
-  import("../../src/state/aurotrone-agent-db.paths.js"),
+  import("../../src/state/max-agent-db.paths.js"),
   import("../../src/plugins/memory-audience.js"),
   import("../../src/infra/diagnostics-timeline.js"),
   import("../../src/agents/project-memory-bootstrap.js"),
@@ -153,7 +153,7 @@ if (values["reuse-fixture"]) {
   );
 } else {
   mkdirSync(root, { recursive: true });
-  writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
+  writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(cfg));
   mkdirSync(path.join(vaultRoot, "private"), { recursive: true });
   const vaultId = "11111111-1111-4111-8111-111111111111";
   const publicationId = "22222222-2222-4222-8222-222222222222";
@@ -188,7 +188,7 @@ if (values["reuse-fixture"]) {
     writeFileSync(path.join(vaultRoot, "private", `${metadata.id}.md`), content);
     fixtureBytes += Buffer.byteLength(content);
   }
-  const registrySeed = new StoreRegistry(path.join(process.env.AUROTRONE_STATE_DIR, "knowledge"));
+  const registrySeed = new StoreRegistry(path.join(process.env.MAX_STATE_DIR, "knowledge"));
   registrySeed.adopt("agent:main", {
     vaultId,
     publicationId,
@@ -209,7 +209,7 @@ if (!values["reuse-fixture"]) {
   if (sessions) {
     const { seedTeamShapeSessions } = await import("./team-shape-sessions.ts");
     await seedTeamShapeSessions({
-      stateDir: process.env.AUROTRONE_STATE_DIR,
+      stateDir: process.env.MAX_STATE_DIR,
       sessions,
       retainedRuns: 0,
       transcriptBytes,
@@ -231,7 +231,7 @@ const audience = await resolveMemoryAudienceFromEntry(
     sessionKey,
     sessionId: entry.sessionId,
     senderIsOwner: true,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
   },
   entry,
 );
@@ -467,7 +467,7 @@ try {
           fixtureBytes,
           sessions,
           transcriptBytes,
-          agentDatabaseBytes: statSync(resolveAurotroneAgentSqlitePath({ agentId: "main" })).size,
+          agentDatabaseBytes: statSync(resolveMaxAgentSqlitePath({ agentId: "main" })).size,
           reused: values["reuse-fixture"],
         },
         candidateDelayMs,

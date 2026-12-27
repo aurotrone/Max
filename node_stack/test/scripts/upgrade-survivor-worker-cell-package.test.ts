@@ -33,7 +33,7 @@ describe("worker cell owner exports", () => {
 
 it("derives resident manifest bytes by removing only development dependencies and prepare", () => {
   const packed = {
-    name: "aurotrone",
+    name: "max",
     version: "2026.12.2-first-hop.0",
     devDependencies: { typescript: "7.1.0" },
     scripts: { prepare: "development hook", preprepare: "retain", postinstall: "runtime hook" },
@@ -62,12 +62,12 @@ it.skipIf(process.platform === "win32")(
     const commit = "a".repeat(40);
     const version = "2026.12.5";
     const manifest = Buffer.from(
-      JSON.stringify({ name: "aurotrone", version, devDependencies: { typescript: "7.1.0" } }),
+      JSON.stringify({ name: "max", version, devDependencies: { typescript: "7.1.0" } }),
     );
     mkdirSync(path.join(pkg, "dist"), { recursive: true });
     writeFileSync(manifestPath, manifest);
     writeFileSync(path.join(pkg, "dist/build-info.json"), JSON.stringify({ version, commit }));
-    writeFileSync(path.join(pkg, "aurotrone.mjs"), "export {};");
+    writeFileSync(path.join(pkg, "max.mjs"), "export {};");
     execFileSync("tar", ["-czf", tarball, "-C", root, "package"]);
     const script = fileURLToPath(
       new URL("../../scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs", import.meta.url),
@@ -77,9 +77,9 @@ it.skipIf(process.platform === "win32")(
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-          AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-          AUROTRONE_DOCKER_E2E_SELECTED_SHA: commit,
+          MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+          MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+          MAX_DOCKER_E2E_SELECTED_SHA: commit,
         },
       });
     const expectVerified = (mode: string) => {
@@ -91,12 +91,12 @@ it.skipIf(process.platform === "win32")(
     writeFileSync(manifestPath, residentPackageManifestBytes(manifest));
     expectVerified("installed-resident");
     expect(run("installed").status).toBe(1);
-    writeFileSync(manifestPath, JSON.stringify({ name: "aurotrone", version, license: "MIT" }));
+    writeFileSync(manifestPath, JSON.stringify({ name: "max", version, license: "MIT" }));
     expect(run("installed-resident").stderr).toContain(
       "Installed application payload differs from the frozen tarball",
     );
     writeFileSync(manifestPath, manifest);
-    writeFileSync(path.join(pkg, "aurotrone.mjs"), "export const modified = true;");
+    writeFileSync(path.join(pkg, "max.mjs"), "export const modified = true;");
     expect(run("installed-resident").stderr).toContain(
       "Installed application payload differs from the frozen tarball",
     );

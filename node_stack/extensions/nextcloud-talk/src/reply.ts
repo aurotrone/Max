@@ -3,12 +3,12 @@ import {
   createChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
   type DurableInboundReplyDeliveryParams,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   buildOutboundSessionContext,
   deliverInboundReplyWithMessageSendContext,
   sendDurableMessageBatch,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 
 type ProviderDelivery = ChannelInboundTurnPlan<"provider_message_sending">["delivery"];
 type ReplyParams = Pick<

@@ -1,14 +1,14 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   buildMeetingConfigAudioCommands,
   resolveMeetingChromeConfig,
   resolveMeetingRealtimeConfig,
 } from "../plugin-sdk/meeting-config.js";
-import type { AurotronePluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
+import type { MaxPluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
 import type { RealtimeVoiceAgentConsultToolPolicy } from "../talk/agent-consult-tool.js";
 import type { MeetingAudioBackendSelection } from "./audio-backend.js";
 import type { MeetingRealtimeAudioFormat } from "./realtime-audio-format.js";
@@ -48,7 +48,7 @@ export type MeetingPluginConfig = MeetingRealtimeEngineConfig & {
 const DEFAULT_AUDIO_BUFFER_BYTES = 4_096;
 const DEFAULT_AUDIO_FORMAT: MeetingRealtimeAudioFormat = "pcm16-24khz";
 const DEFAULT_MODE_HELP =
-  "Agent consults Aurotrone, bidi uses direct realtime voice, and transcribe observes only.";
+  "Agent consults Max, bidi uses direct realtime voice, and transcribe observes only.";
 const CHROME_NODE_HELP = "Node id/name/IP that owns Chrome and the native virtual-audio backend.";
 
 function resolveMode(value: unknown): MeetingPluginMode {
@@ -113,7 +113,7 @@ export function createMeetingPluginConfigSchema(options: {
       "realtime.agentId": { label: "Realtime Consult Agent", advanced: true },
       "realtime.toolPolicy": { label: "Realtime Tool Policy", advanced: true },
     },
-  } satisfies AurotronePluginConfigSchema;
+  } satisfies MaxPluginConfigSchema;
   return {
     configSchema,
     defaultAudioInputCommand: defaultAudioRuntime.inputCommand,

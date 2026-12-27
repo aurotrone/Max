@@ -7,7 +7,7 @@ import { expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -17,21 +17,21 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig, GatewayOperatorRolesConfig } from "../config/types.gateway.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { linkCanonicalAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.js";
+import { linkCanonicalMaxIdUserProfile } from "../state/user-profile-max-id.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { checkAuthenticatedHttpUserProfile } from "./http-auth-user-profile.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
-import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { readStoredAuro, writeStoredAuro } from "./max-id/auro-store.js";
+import { linkedAuro } from "./max-id/max-id.test-support.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import { startGatewayServerCore } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
@@ -78,7 +78,7 @@ async function settled<T>(operation: Promise<T>) {
 }
 
 async function fixture(row: Row, column: Column, signal: AbortSignal, password = false) {
-  const state = await createAurotroneTestState(
+  const state = await createMaxTestState(
     kernelGatewayTestStateOptions(`role-scope-${row}-${column}`),
   );
   const clients: Client[] = [];
@@ -109,7 +109,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
       const peerKey = peers.get(req.headers.origin ?? "");
       if (peerKey) {
         markGatewayIngressTransport(req, {
-          kind: "aurotrone-id-tunnel",
+          kind: "max-id-tunnel",
           peerKey,
           clientIp: "fd7a:115c:a1e0::9",
         });
@@ -176,7 +176,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
           model: { primary: model.modelRef },
           models: {
             [model.modelRef]: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "sse", openaiWsWarmup: false },
             },
           },
@@ -195,7 +195,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
         auth,
         tls,
         roles: rolesFor(column),
-        ...(member ? { aurotroneId: { enabled: true } } : {}),
+        ...(member ? { maxId: { enabled: true } } : {}),
         trustedProxies: ["127.0.0.1", "::1"],
         controlUi: { allowedOrigins: [origin, tunnelOrigin, ownerOrigin] },
       },
@@ -205,7 +205,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
     await setCanonicalUserProfileRole(admin.id, "administrator");
     await ensureCanonicalGatewayOwnerProfile("Scope owner");
     if (member) {
-      await linkCanonicalAurotroneIdUserProfile({
+      await linkCanonicalMaxIdUserProfile({
         profileId: target.id,
         accountId: "acct-scope-member",
         email: targetEmail,
@@ -235,8 +235,8 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
     );
     await server.startupSettled;
     if (cloudflare) {
-      delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
-      process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = path.resolve("extensions");
+      delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
+      process.env.MAX_BUNDLED_PLUGINS_DIR = path.resolve("extensions");
     }
     const fetch = globalThis.fetch;
     access =
@@ -273,7 +273,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
             "cf-access-jwt-assertion": `header.${Buffer.from(JSON.stringify({ iss: "https://scope.cloudflareaccess.com", exp: Math.floor(Date.now() / 1000) + 600, email })).toString("base64url")}.signature`,
           }
         : {}),
-      ...(ceiling !== undefined ? { "x-aurotrone-scopes": ceiling } : {}),
+      ...(ceiling !== undefined ? { "x-max-scopes": ceiling } : {}),
     });
     const identity = loadOrCreateDeviceIdentity({
       path: state.statePath("scope-target", "client", "credentials.sqlite"),
@@ -475,7 +475,7 @@ it.for(ROWS.flatMap((row) => COLUMNS.map((column) => ({ row, column }))))(
 );
 
 it.for(COLUMNS)("owner HTTP and Web Push base contract / %s", async (column) => {
-  const state = await createAurotroneTestState({ scenario: "minimal" });
+  const state = await createMaxTestState({ scenario: "minimal" });
   try {
     await ensureCanonicalGatewayOwnerProfile("Scope owner");
     const cfg = { gateway: { roles: rolesFor(column) } };

@@ -53,7 +53,7 @@ describe("routed channels status cold imports", () => {
       const timeoutMs = DEFAULT_RESTART_HEALTH_TIMEOUT_MS;
       const argv = [
         "node",
-        "aurotrone",
+        "max",
         "channels",
         "status",
         "--json",

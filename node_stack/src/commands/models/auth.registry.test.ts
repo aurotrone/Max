@@ -31,7 +31,7 @@ it("keeps the active plugin registry when provider sign-in is declined", async (
   const root = fs.realpathSync(tempDirs.makeTempDir());
   const pluginDir = path.join(root, "provider");
   fs.mkdirSync(pluginDir);
-  writeFixtureJsonSync(path.join(pluginDir, "aurotrone.plugin.json"), {
+  writeFixtureJsonSync(path.join(pluginDir, "max.plugin.json"), {
     id: "auth-registry-fixture",
     providers: ["fixture-provider"],
     configSchema: { type: "object" },
@@ -52,9 +52,9 @@ it("keeps the active plugin registry when provider sign-in is declined", async (
       }
     };`,
   );
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   const registry = createEmptyPluginRegistry();
   setActivePluginRegistry(registry);
   const declined = new Error("Sign-in declined");

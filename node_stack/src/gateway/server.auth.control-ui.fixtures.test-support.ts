@@ -40,9 +40,9 @@ export const REMOTE_BOOTSTRAP_HEADERS = {
 
 export const createOperatorIdentityFixture = async (identityPrefix: string) => {
   const { loadOrCreateDeviceIdentity } = await import("../infra/device-identity.js");
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR must be set by the gateway test hooks");
+    throw new Error("MAX_STATE_DIR must be set by the gateway test hooks");
   }
   const identityPath = path.join(
     stateDir,
@@ -56,7 +56,7 @@ export const createOperatorIdentityFixture = async (identityPrefix: string) => {
 };
 
 export const startControlUiServerWithOperatorIdentity = async (
-  identityPrefix = "aurotrone-device-scope-",
+  identityPrefix = "max-device-scope-",
 ) => {
   const { server, port, prevToken } = await startControlUiServer("secret");
   const { identityPath, identity, client } = await createOperatorIdentityFixture(identityPrefix);

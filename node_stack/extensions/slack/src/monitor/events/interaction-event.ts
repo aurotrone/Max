@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { isAcpSessionKey, normalizeAccountId } from "aurotrone/plugin-sdk/routing";
-import type { ChannelInteractionBindingV1 } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { normalizeSessionKeyForComparison } from "aurotrone/plugin-sdk/session-key-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { isAcpSessionKey, normalizeAccountId } from "max/plugin-sdk/routing";
+import type { ChannelInteractionBindingV1 } from "max/plugin-sdk/session-binding-runtime";
+import { normalizeSessionKeyForComparison } from "max/plugin-sdk/session-key-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   listSlackAccountIds,
   resolveSlackAccount,

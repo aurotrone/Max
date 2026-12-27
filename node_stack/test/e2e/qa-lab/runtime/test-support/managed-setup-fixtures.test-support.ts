@@ -6,8 +6,8 @@ import { createServer } from "node:https";
 import { connect } from "node:net";
 import path from "node:path";
 import { createServer as createTlsServer } from "node:tls";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { withSqliteReadOnlyInspection } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { withSqliteReadOnlyInspection } from "max/plugin-sdk/sqlite-runtime";
 import { Value } from "typebox/value";
 import { WebSocket } from "ws";
 import { z } from "zod";
@@ -21,7 +21,7 @@ import {
 } from "../../../../../src/infra/kysely-sync.js";
 import { runCommandWithTimeout } from "../../../../../src/process/exec.js";
 import { createDeferredCore } from "../../../../../src/shared/deferred.js";
-import { resolveAurotroneStateSqlitePath } from "../../../../../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../../../../src/state/max-state-db.paths.js";
 import { managedSetupPodmanEnv } from "./managed-setup-podman.mjs";
 import {
   SETUP_PROOF_GITHUB_TOKEN as TOKEN,
@@ -254,17 +254,17 @@ export async function effectFixture() {
     files: [
       { path: SOURCE_MARKER, content: "actual committed checkout\n" },
       { path: ".nvmrc", content: "system\n" },
-      { path: ".aurotrone/setup-effect.mjs", content: script },
+      { path: ".max/setup-effect.mjs", content: script },
       {
         path: ".devcontainer/devcontainer.json",
         content: JSON.stringify({
-          onCreateCommand: ["node", ".aurotrone/setup-effect.mjs", "prepare"],
+          onCreateCommand: ["node", ".max/setup-effect.mjs", "prepare"],
         }),
       },
       {
-        path: ".aurotrone/worktree-setup.sh",
+        path: ".max/worktree-setup.sh",
         executable: true,
-        content: "#!/bin/sh\nset -eu\nexec node .aurotrone/setup-effect.mjs checkout\n",
+        content: "#!/bin/sh\nset -eu\nexec node .max/setup-effect.mjs checkout\n",
       },
     ],
     close: async () => {
@@ -300,7 +300,7 @@ export async function preparationFacts(
   env: NodeJS.ProcessEnv,
   environmentId: string,
 ): Promise<unknown> {
-  return await withSqliteReadOnlyInspection(resolveAurotroneStateSqlitePath(env), (database) => {
+  return await withSqliteReadOnlyInspection(resolveMaxStateSqlitePath(env), (database) => {
     const query = getNodeSqliteKysely<{
       worker_environments: { environment_id: string; profile_snapshot_json: string };
     }>(database)

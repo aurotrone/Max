@@ -84,18 +84,18 @@ it("serves OpenAI-compatible, tool invocation, and hook ingress APIs over TCP", 
     const models = await fetchJson(port, "/v1/models", { headers: JSON_HEADERS });
     expect(models.object).toBe("list");
     expect((models.data as Array<{ id?: string }>).map((model) => model.id)).toEqual(
-      expect.arrayContaining(["aurotrone/main", "aurotrone/beta"]),
+      expect.arrayContaining(["max/main", "max/beta"]),
     );
 
     const chat = await post("/v1/chat/completions", {
-      model: "aurotrone/main",
+      model: "max/main",
       stream: false,
       messages: [{ role: "user", content: "qa chat request" }],
     });
     expect(chat).toHaveProperty("choices.0.message.content", "qa chat response");
 
     const responses = await post("/v1/responses", {
-      model: "aurotrone/main",
+      model: "max/main",
       stream: false,
       input: "qa responses request",
     });
@@ -106,7 +106,7 @@ it("serves OpenAI-compatible, tool invocation, and hook ingress APIs over TCP", 
     });
 
     const embeddings = await post("/v1/embeddings", {
-      model: "aurotrone/main",
+      model: "max/main",
       input: ["alpha", "beta"],
     });
     expect(embeddings.data).toEqual([

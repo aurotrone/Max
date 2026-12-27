@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveProviderInstallCatalogEntries } from "../../../plugins/provider-install-catalog.js";
 import { collectConfiguredOfficialProviderPluginIds } from "./configured-provider-plugin-ids.js";
 import { collectConfiguredProviderSelectionIds } from "./configured-provider-selection-ids.js";
 
 export function collectConfiguredProviderPluginIds(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   const selectedProviderIds = collectConfiguredProviderSelectionIds(params.cfg);

@@ -8,7 +8,7 @@ import { readSettingsScope } from "./settings-storage.js";
 const fixtures = createFixtureLifetime();
 
 function settingsFixture(label: string, initial?: string) {
-  const root = fixtures.createTempDir(`aurotrone-settings-${label}-`);
+  const root = fixtures.createTempDir(`max-settings-${label}-`);
   const agentDir = join(root, "agent");
   const settingsPath = join(agentDir, "settings.json");
   if (initial !== undefined) {
@@ -32,8 +32,8 @@ it.each([
   { input: '"invalid"' },
 ])("isolates invalid settings $input to the affected file", ({ input }) => {
   const { root, settingsPath } = settingsFixture("invalid", input);
-  const projectPath = join(root, ".aurotrone", "settings.json");
-  mkdirSync(join(root, ".aurotrone"));
+  const projectPath = join(root, ".max", "settings.json");
+  mkdirSync(join(root, ".max"));
   fs.writeFileSync(projectPath, '{"defaultThinkingLevel":"high"}');
   expect(readSettingsScope(settingsPath)).toEqual({});
   expect(readSettingsScope(projectPath)).toEqual({ defaultThinkingLevel: "high" });
@@ -49,8 +49,8 @@ it.each(["EISDIR", "ENOTDIR"])(
     } else {
       fs.writeFileSync(agentDir, "not a directory");
     }
-    const projectPath = join(root, ".aurotrone", "settings.json");
-    mkdirSync(join(root, ".aurotrone"));
+    const projectPath = join(root, ".max", "settings.json");
+    mkdirSync(join(root, ".max"));
     fs.writeFileSync(projectPath, '{"defaultThinkingLevel":"high"}');
     expect(readSettingsScope(settingsPath)).toEqual({});
     expect(readSettingsScope(projectPath)).toEqual({ defaultThinkingLevel: "high" });
@@ -60,12 +60,12 @@ it.each(["EISDIR", "ENOTDIR"])(
 it("loads absent settings without creating or syncing writer sidecars", () => {
   const { root, agentDir, settingsPath } = settingsFixture("unlocked");
   mkdirSync(agentDir);
-  mkdirSync(join(root, ".aurotrone"));
+  mkdirSync(join(root, ".max"));
   const fsync = vi.spyOn(fs, "fsyncSync");
   syncBuiltinESMExports();
   expect(readSettingsScope(settingsPath)).toEqual({});
-  expect(readSettingsScope(join(root, ".aurotrone", "settings.json"))).toEqual({});
+  expect(readSettingsScope(join(root, ".max", "settings.json"))).toEqual({});
   expect(fsync).not.toHaveBeenCalled();
   expect(fs.readdirSync(agentDir)).toEqual([]);
-  expect(fs.readdirSync(join(root, ".aurotrone"))).toEqual([]);
+  expect(fs.readdirSync(join(root, ".max"))).toEqual([]);
 });

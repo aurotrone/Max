@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { captureEnv } from "aurotrone/plugin-sdk/test-env";
+import { captureEnv } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hasAnyWhatsAppAuth as hasPackagedWhatsAppAuth } from "../auth-presence.js";
 import { hasAnyWhatsAppAuth, listWhatsAppAuthDirs, resolveWhatsAppAuthDir } from "./accounts.js";
@@ -16,9 +16,9 @@ describe("hasAnyWhatsAppAuth", () => {
   };
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["AUROTRONE_OAUTH_DIR"]);
-    tempOauthDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-oauth-"));
-    process.env.AUROTRONE_OAUTH_DIR = tempOauthDir;
+    envSnapshot = captureEnv(["MAX_OAUTH_DIR"]);
+    tempOauthDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-oauth-"));
+    process.env.MAX_OAUTH_DIR = tempOauthDir;
   });
 
   afterEach(() => {

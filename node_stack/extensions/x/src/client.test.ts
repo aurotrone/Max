@@ -1,18 +1,18 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getXApi } from "./client.js";
 import type { XAccountConfig } from "./config-schema.js";
@@ -22,7 +22,7 @@ import { setXTestFetch } from "./test-support/fetch.js";
 const fixture = vi.hoisted(() => {
   return { fetch: vi.fn<(input: string, init?: RequestInit) => Promise<Response>>() };
 });
-let current: AurotroneConfig;
+let current: MaxConfig;
 let stateDir: string;
 let failTokenCommit: "before" | "after" | undefined;
 let failSpendWrite = false;
@@ -34,7 +34,7 @@ const tokenResponse = (attempt: number) =>
   Response.json({ access_token: "access", refresh_token: `rotated-${attempt}`, expires_in: 3600 });
 const tokens = () => refreshes.map(({ token }) => token);
 
-function config(overrides: Partial<XAccountConfig> = {}): AurotroneConfig {
+function config(overrides: Partial<XAccountConfig> = {}): MaxConfig {
   return {
     channels: {
       x: {
@@ -118,10 +118,10 @@ function requestBody(init?: RequestInit): string {
 }
 
 beforeEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   stateDir = mkdtempSync(path.join(os.tmpdir(), "x-oauth-owner-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   current = config();
   failTokenCommit = undefined;
   failSpendWrite = false;
@@ -144,7 +144,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   rmSync(stateDir, { recursive: true, force: true });
@@ -261,7 +261,7 @@ it.each(["lost-response", "http-429", "http-503", "nested-200", "invalid-rotatio
     const api = await getXApi("default", current);
     await expect(api.getMentions({ userId: "9" })).rejects.toThrow();
     await expect(api.getMentions({ userId: "9" })).rejects.toThrow();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     restartRuntime();
     await expect(

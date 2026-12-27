@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 
 export function createSendConfig(
-  imessage: NonNullable<NonNullable<AurotroneConfig["channels"]>["imessage"]>,
+  imessage: NonNullable<NonNullable<MaxConfig["channels"]>["imessage"]>,
 ) {
   return { channels: { imessage } };
 }

@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { readApprovalReactionDeliveryMetadata } from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import { readApprovalReactionDeliveryMetadata } from "max/plugin-sdk/approval-reaction-runtime";
 import { describe, expect, it } from "vitest";
 import { packagedPrivatePluginSdkRuntimeEntrypoints } from "../../scripts/lib/plugin-sdk-entries.mts";
 import { PLUGIN_SDK_PRIVATE_RUNTIME_EXPORT_COMPAT_RECORD } from "../plugins/compat/plugin-sdk-private-runtime-export-record.js";
 
-const SURFACE_PREFIX = "aurotrone/plugin-sdk/";
+const SURFACE_PREFIX = "max/plugin-sdk/";
 
 function readFacadeValueExports(subpath: string): Set<string> {
   const source = readFileSync(new URL(`./${subpath}.ts`, import.meta.url), "utf8")
@@ -27,15 +27,15 @@ function readFacadeValueExports(subpath: string): Set<string> {
 
 describe("shipped private runtime facade exports", () => {
   it("keeps stable and beta Slack runtime imports working after a core update", async () => {
-    const stable = await import("aurotrone/plugin-sdk/agent-control-runtime");
-    const beta = await import("aurotrone/plugin-sdk/interactive-runtime");
+    const stable = await import("max/plugin-sdk/agent-control-runtime");
+    const beta = await import("max/plugin-sdk/interactive-runtime");
     for (const sdk of [stable, beta]) {
       expect(sdk.agentControlText(sdk.stampAgentControlValue("pick"))).toBe("callback_data: pick");
     }
     expect(packagedPrivatePluginSdkRuntimeEntrypoints).toContain("agent-control-runtime");
     for (const commands of [
-      await import("aurotrone/plugin-sdk/command-surface"),
-      await import("aurotrone/plugin-sdk/native-command-registry"),
+      await import("max/plugin-sdk/command-surface"),
+      await import("max/plugin-sdk/native-command-registry"),
     ]) {
       expect(commands.loadCommandArgMenuModelCatalog).toBeTypeOf("function");
     }

@@ -1,9 +1,9 @@
 import {
   buildChannelProgressDraftLine,
   isCompleteAgentPreamble,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { ClickClackClient } from "./http-client.js";
 
 export type ClickClackItemEventPayload = Parameters<NonNullable<GetReplyOptions["onItemEvent"]>>[0];

@@ -8,13 +8,13 @@ import {
   SYSTEM_PROMPT_CACHE_BOUNDARY,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END,
-} from "@aurotrone/ai/internal/shared";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AssistantMessage, AssistantMessageEvent, Context } from "aurotrone/plugin-sdk/llm";
-import { onLlmRequestActivity } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+} from "@max/ai/internal/shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { AssistantMessage, AssistantMessageEvent, Context } from "max/plugin-sdk/llm";
+import { onLlmRequestActivity } from "max/plugin-sdk/provider-stream-shared";
+import { withProviderAcceptanceObserver } from "max/plugin-sdk/provider-transport-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
+import { createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BedrockOptions } from "./bedrock-options.js";
@@ -456,7 +456,7 @@ const cacheContext = () => ({
 });
 const retainedContext = (turn: string, count: string, timestamp: number, extras: string[] = []) =>
   runtimeUser(
-    [`Aurotrone runtime context:\n${turn} request`, `Retained context ${count}`, ...extras].map(
+    [`Max runtime context:\n${turn} request`, `Retained context ${count}`, ...extras].map(
       textBlock,
     ),
     timestamp,
@@ -546,7 +546,7 @@ describe("Bedrock prompt cache ownership", () => {
     ["opaque-deployment", "long", "short", true],
   ] as const)("applies %s retention=%s checkpoints", async (id, retention, mode, force) => {
     vi.stubEnv("AWS_BEDROCK_FORCE_CACHE", force ? "1" : undefined);
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", id === nova ? "long" : undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", id === nova ? "long" : undefined);
     const tools = ["lookup", "calculate"].map((name) => ({
       name,
       description: name,
@@ -589,7 +589,7 @@ describe("Bedrock prompt cache ownership", () => {
   ] as const)(
     "builds Claude checkpoints for profile=%s env=%s explicit=%s",
     async (selected, env, explicit, expected) => {
-      vi.stubEnv("AUROTRONE_CACHE_RETENTION", env);
+      vi.stubEnv("MAX_CACHE_RETENTION", env);
       const target = claudeModel("us.anthropic.claude-opus-4-6-v1:0");
       const payload = await capturePayload(target, cacheContext(), {
         ...(selected && { cacheRetentionDefault: selected }),
@@ -615,7 +615,7 @@ describe("Bedrock prompt cache ownership", () => {
     { id: "anthropic.claude-sonnet-5", provider: "amazon-bedrock-custom" },
     { id: "anthropic.claude-sonnet-5", params: { canonicalModelId: "claude-3-7-sonnet" } },
   ])("keeps existing short checkpoints outside the native class %j", async (overrides) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const payload = await capturePayload(bedrockModel(overrides), cacheContext(), {
       cacheRetentionDefault: "none",
     });
@@ -628,7 +628,7 @@ describe("Bedrock prompt cache ownership", () => {
     "global.anthropic.claude-opus-5",
     "us.anthropic.claude-opus-4.8-v1:0",
   ])("keeps the regional wire ID and native long checkpoints for %s", async (id) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const payload = await capturePayload(claudeModel(id), cacheContext(), {
       cacheRetentionDefault: "long",
     });
@@ -697,7 +697,7 @@ describe("Bedrock prompt cache ownership", () => {
     expect(second[2]?.content).toEqual(first[2]?.content);
     expect(second[4]?.content?.at(-1)).toEqual(checkpoint);
     expect(second[0]?.content).toEqual(
-      ["Aurotrone runtime context:\nFirst request", "Retained context one"].map(wireText),
+      ["Max runtime context:\nFirst request", "Retained context one"].map(wireText),
     );
     expect(second[1]).toEqual(first[1]);
   });
@@ -727,7 +727,7 @@ describe("Bedrock prompt cache ownership", () => {
           { role: "user", content: "stable operator request", timestamp: 0 },
           {
             role: "user",
-            content: "Aurotrone runtime context:\nvolatile current-turn metadata",
+            content: "Max runtime context:\nvolatile current-turn metadata",
             timestamp: 1,
             runtimeContextCarrier: true,
           },
@@ -743,7 +743,7 @@ describe("Bedrock prompt cache ownership", () => {
       { cachePoint: { type: "default", ttl: "1h" } },
     ]);
     expect(messages[1]?.content).toEqual([
-      { text: "Aurotrone runtime context:\nvolatile current-turn metadata" },
+      { text: "Max runtime context:\nvolatile current-turn metadata" },
     ]);
     expect(messages[2]?.content).toEqual([
       wireToolResult("call_follow_up", [{ text: "later stable tool output" }]),

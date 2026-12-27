@@ -33,7 +33,7 @@ env:
 jobs:
   qualify:
     if: >-
-      github.ref == 'refs/heads/main' && github.repository == 'aurotrone/aurotrone' &&
+      github.ref == 'refs/heads/main' && github.repository == 'max/Max' &&
       ((github.event_name == 'schedule' && github.event.schedule == '0 11 * * 1') ||
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'release'))
     permissions:
@@ -48,7 +48,7 @@ jobs:
     needs: qualify
     if: >-
       !cancelled() &&
-      github.ref == 'refs/heads/main' && github.repository == 'aurotrone/aurotrone' &&
+      github.ref == 'refs/heads/main' && github.repository == 'max/Max' &&
       ((github.event_name == 'schedule' && github.event.schedule == '0 7 * * *' && vars.ANDROID_INTERNAL_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'internal') ||
       (needs.qualify.result == 'success' &&
@@ -56,7 +56,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'release'))))
     permissions:
       contents: write
-    runs-on: ${{ vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'boat-xlarge' || 'blacksmith-8vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'boat-xlarge' || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 120
     environment: ${{ ((github.event_name == 'schedule' && github.event.schedule == '0 7 * * *') || inputs.operation == 'internal') && 'android-internal' || 'android-store-release' }}
     steps:
@@ -85,7 +85,7 @@ jobs:
             test -x "$executable"
           done
           apt_source="/etc/apt/sources.list.d/ubuntu.sources"
-          apt_source_parts="$RUNNER_TEMP/aurotrone-android-apt-sourceparts-disabled"
+          apt_source_parts="$RUNNER_TEMP/max-android-apt-sourceparts-disabled"
           test -s "$apt_source"
           if [[ -e "$apt_source_parts" || -L "$apt_source_parts" ]]; then
             echo "::error::Task-private APT source-parts path must remain absent"
@@ -105,7 +105,7 @@ jobs:
           test -x /usr/bin/convert
           test -x /usr/bin/identify
 
-          tool_dir="$RUNNER_TEMP/aurotrone-android-tools"
+          tool_dir="$RUNNER_TEMP/max-android-tools"
           mkdir -p "$tool_dir"
           install -m 700 scripts/android-sips-linux.sh "$tool_dir/android-sips-linux.sh"
 
@@ -149,14 +149,14 @@ jobs:
         with:
           app-id: "2729701"
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
-          owner: aurotrone
+          owner: max
           repositories: apps-signing
           permission-contents: read
 
       - name: Checkout encrypted Android signing assets
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/apps-signing
+          repository: max/apps-signing
           ref: main
           path: apps/android/build/release-signing/apps-signing
           token: ${{ steps.apps-signing-token.outputs.token }}
@@ -176,12 +176,12 @@ jobs:
           FIREBASE_APP_DISTRIBUTION_JSON_KEY_DATA: ${{ secrets.FIREBASE_APP_DISTRIBUTION_JSON_KEY_DATA }}
           FIREBASE_APP_ID: "1:627614795142:android:3daa833ca787ca67959807"
           FIREBASE_TESTER_GROUPS: android-daily
-          GOOGLE_PLAY_PACKAGE_NAME: ai.aurotrone.app
+          GOOGLE_PLAY_PACKAGE_NAME: ai.max.app
           GOOGLE_PLAY_RELEASE_STATUS: completed
           GOOGLE_PLAY_TRACK: internal
           GOOGLE_PLAY_VALIDATE_ONLY: "0"
           ANDROID_SCREENSHOT_DIAGNOSTICS: "1"
-          SIPS: ${{ runner.temp }}/aurotrone-android-tools/android-sips-linux.sh
+          SIPS: ${{ runner.temp }}/max-android-tools/android-sips-linux.sh
         run: |
           set -euo pipefail
           gh auth setup-git
@@ -220,8 +220,8 @@ jobs:
             ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/emulator.log
             ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/emulator-args.txt
             ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/process-status.txt
-            ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/ui-dumps/aurotrone-*.xml
-            ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/activity-start/aurotrone-*.txt
+            ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/ui-dumps/max-*.xml
+            ${{ runner.temp }}/android-release-recovery/source/.artifacts/android-screenshots/latest/*/activity-start/max-*.txt
           if-no-files-found: ignore
           retention-days: 30
 
@@ -247,7 +247,7 @@ jobs:
     needs: [qualify, release]
     if: >-
       always() &&
-      github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' &&
+      github.repository == 'max/Max' && github.ref == 'refs/heads/main' &&
       github.event_name == 'schedule' && github.event.schedule == '0 11 * * 1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

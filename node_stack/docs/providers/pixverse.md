@@ -1,18 +1,18 @@
 ---
-summary: "PixVerse video generation setup in Aurotrone"
+summary: "PixVerse video generation setup in Max"
 title: "PixVerse"
 read_when:
-  - You want to use PixVerse video generation in Aurotrone
+  - You want to use PixVerse video generation in Max
   - You need the PixVerse API key/env setup
   - You want to make PixVerse the default video provider
 ---
 
-Aurotrone provides `pixverse` as an official external plugin for hosted PixVerse video generation. The plugin registers the `pixverse` provider against the `videoGenerationProviders` contract.
+Max provides `pixverse` as an official external plugin for hosted PixVerse video generation. The plugin registers the `pixverse` provider against the `videoGenerationProviders` contract.
 
 | Property           | Value                                                                |
 | ------------------ | -------------------------------------------------------------------- |
 | Provider id        | `pixverse`                                                           |
-| Plugin package     | `@aurotrone/pixverse-provider`                                        |
+| Plugin package     | `@max/pixverse-provider`                                        |
 | Auth env var       | `PIXVERSE_API_KEY`                                                   |
 | Onboarding flag    | `--auth-choice pixverse-api-key`                                     |
 | Direct CLI flag    | `--pixverse-api-key <key>`                                           |
@@ -25,7 +25,7 @@ Aurotrone provides `pixverse` as an official external plugin for hosted PixVerse
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/pixverse-provider
+    max plugins install @max/pixverse-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -34,7 +34,7 @@ Aurotrone provides `pixverse` as an official external plugin for hosted PixVerse
   </Step>
   <Step title="Set the API key">
     ```bash
-    aurotrone onboard --auth-choice pixverse-api-key
+    max onboard --auth-choice pixverse-api-key
     ```
 
     The wizard prompts for the International or CN endpoint (see API region
@@ -48,7 +48,7 @@ Aurotrone provides `pixverse` as an official external plugin for hosted PixVerse
   </Step>
   <Step title="Switch an existing default video provider (optional)">
     ```bash
-    aurotrone config set agents.defaults.mediaModels.video.primary "pixverse/v6"
+    max config set agents.defaults.mediaModels.video.primary "pixverse/v6"
     ```
   </Step>
   <Step title="Generate a video">
@@ -58,7 +58,7 @@ Aurotrone provides `pixverse` as an official external plugin for hosted PixVerse
 
 ## Supported modes and models
 
-The provider exposes PixVerse generation models through Aurotrone's shared video tool.
+The provider exposes PixVerse generation models through Max's shared video tool.
 
 | Mode           | Models               | Reference input         |
 | -------------- | -------------------- | ----------------------- |
@@ -75,7 +75,7 @@ Local image references are uploaded to PixVerse before the image-to-video reques
 | Generated audio | `audio: true`                                                                                                                    |
 
 <Note>
-PixVerse image template generation is not exposed through `image_generate`. That API is template-id driven, while Aurotrone's shared image-generation contract has no PixVerse-specific typed option bag.
+PixVerse image template generation is not exposed through `image_generate`. That API is template-id driven, while Max's shared image-generation contract has no PixVerse-specific typed option bag.
 </Note>
 
 ## Provider options
@@ -92,7 +92,7 @@ The video provider accepts these optional provider-specific keys:
 | `templateId` / `template_id`         | number | Activated PixVerse template id                |
 
 For template requests, `audio` does not override the template's soundtrack.
-Aurotrone omits the generated-audio switch, as required by the
+Max omits the generated-audio switch, as required by the
 [PixVerse template API](https://docs.platform.pixverse.ai/image-to-video-generation-13016633e0)
 (checked December 20, 2026).
 
@@ -123,7 +123,7 @@ Aurotrone omits the generated-audio switch, as required by the
 
     Set `models.providers.pixverse.region` manually when your key belongs to a
     specific PixVerse platform region, or run
-    `aurotrone onboard --auth-choice pixverse-api-key` to choose one in the
+    `max onboard --auth-choice pixverse-api-key` to choose one in the
     setup wizard:
 
     ```json5
@@ -162,7 +162,7 @@ Aurotrone omits the generated-audio switch, as required by the
   </Accordion>
 
   <Accordion title="Task polling">
-    PixVerse returns a `video_id` from the generation request. Aurotrone polls
+    PixVerse returns a `video_id` from the generation request. Max polls
     `/openapi/v2/video/result/{video_id}` every 5 seconds until the task
     succeeds, fails, or hits the timeout (default 5 minutes; override with
     `agents.defaults.mediaModels.video.timeoutMs`).

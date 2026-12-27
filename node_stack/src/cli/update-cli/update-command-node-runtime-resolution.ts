@@ -1,10 +1,10 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import type { NodeRuntimeInstallCommand } from "../../../node-runtime-recovery.mjs";
 import { parseNodeReleaseVersion } from "../../../node-version.mjs";
 import { readResponseWithLimit } from "../../infra/http-response-body.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { nodeVersionSatisfiesEngine } from "../../infra/runtime-guard.js";
 
 export type PackageRuntimeRecovery = {
@@ -17,7 +17,7 @@ export async function resolveTargetNodeRuntime(params: {
   recovery: PackageRuntimeRecovery;
   timeoutMs?: number;
 }): Promise<string | undefined> {
-  const driverRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const driverRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (!driverRoot) {
     return undefined;
   }

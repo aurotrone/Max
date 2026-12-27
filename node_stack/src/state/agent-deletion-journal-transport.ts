@@ -1,10 +1,10 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import type {
   AgentDeletionJournalEntry,
   AgentDeletionJournalInput,
 } from "./agent-deletion-journal.types.js";
-import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { MaxStateLeaseIdentity } from "./max-state-lease.types.js";
 
 export type AgentDeletionInput = Omit<AgentDeletionJournalInput, "operationId" | "deleteFiles"> &
   Partial<Pick<AgentDeletionJournalInput, "deleteFiles">>;
@@ -21,7 +21,7 @@ type AgentDeletionJournalMutation =
 export type AgentDeletionJournalTransport = (
   mutation: AgentDeletionJournalMutation,
   authority: {
-    identity: AurotroneStateLeaseIdentity;
+    identity: MaxStateLeaseIdentity;
     sourceIdentity: DatabasePathIdentity;
     signal: AbortSignal;
     assertCurrent: () => void;

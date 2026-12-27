@@ -11,9 +11,9 @@ import {
   createSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
-import { resolveQuarantineStorePath } from "../../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
+import { resolveQuarantineStorePath } from "../../state/max-state-db.paths.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import {
   sqliteMutationWorkerThreadId,
   terminateSqliteMutationWorker,
@@ -29,7 +29,7 @@ export type SqliteMutationWorkerCoordination = {
 };
 
 export async function withSqliteMutationWorkerCoordination<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   transport: SqliteMutationWorkerTransport,
   operationId: number,
   run: (coordination: SqliteMutationWorkerCoordination) => Promise<T>,
@@ -58,7 +58,7 @@ export async function withSqliteMutationWorkerCoordination<T>(
 }
 
 export async function withSqliteWorkerLifecycleCoordination<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   actorId: string,
   run: (coordination: SqliteMutationWorkerCoordination) => Promise<T>,
   settleFailure: () => Promise<void>,
@@ -156,7 +156,7 @@ export async function withSqliteWorkerLifecycleCoordination<T>(
 
 export async function runWithSqliteMutationWorkerCoordination<
   T,
-  Options extends Pick<AurotroneAgentDatabaseOptions, "env">,
+  Options extends Pick<MaxAgentDatabaseOptions, "env">,
 >(
   coordination: SqliteMutationWorkerCoordination,
   options: Options,

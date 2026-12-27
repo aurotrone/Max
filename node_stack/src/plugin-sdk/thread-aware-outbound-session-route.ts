@@ -2,7 +2,7 @@ import type {
   ChannelMessagingAdapter,
   ChannelOutboundSessionRoute,
 } from "../channels/plugins/types.core.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildOutboundBaseSessionKey } from "../infra/outbound/base-session-key.js";
 import { normalizeOutboundThreadId } from "../infra/outbound/thread-id.js";
 import { resolveThreadSessionKeys } from "../routing/session-key.js";
@@ -16,7 +16,7 @@ export type ChannelOutboundSessionRouteParams = Parameters<
 >[0];
 
 export function buildChannelOutboundSessionRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   channel: string;
   accountId?: string | null;

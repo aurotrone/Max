@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AgentHarnessCompletionCustody } from "max/plugin-sdk/agent-harness-completion";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,

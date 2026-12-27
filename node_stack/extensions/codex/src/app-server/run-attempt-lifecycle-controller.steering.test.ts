@@ -6,7 +6,7 @@ import {
   createProjector,
   registerCodexEventProjectorTestLifecycle,
 } from "./event-projector.test-harness.js";
-import { CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
+import { CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
 import {
   createTerminalReleaseHarness,
   dynamicToolResult,
@@ -54,7 +54,7 @@ describe("Codex steering terminal delivery", () => {
             item: {
               type: "userMessage",
               id: "input-b",
-              clientId: "aurotrone:turn-1:steer:1",
+              clientId: "max:turn-1:steer:1",
               content: [{ type: "text", text: "Second question" }],
             },
           },
@@ -115,10 +115,10 @@ describe("Codex steering terminal delivery", () => {
       const consumed = h.steeringQueue.queue("Second question", { debounceMs: 0 });
       await yieldImmediate();
       await h.notifyRawItem(
-        rawCall("first-answer", "message", CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE),
+        rawCall("first-answer", "message", CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE),
       );
       await h.notifyRawItem(
-        rawCall("authored", "plugin_reply", CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE),
+        rawCall("authored", "plugin_reply", CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE),
       );
       if (withYield) {
         await h.notifyRawCall("call-yield", "sessions_yield");
@@ -142,13 +142,13 @@ describe("Codex steering terminal delivery", () => {
         ...(withYield ? [terminalYieldResult(true)] : []),
       ];
       for (const result of results) {
-        h.pendingAurotroneDynamicToolCompletionIds.add(result.call.callId);
+        h.pendingMaxDynamicToolCompletionIds.add(result.call.callId);
       }
       for (const result of results) {
         h.controller.recordDynamicToolResult(result);
-        h.pendingAurotroneDynamicToolCompletionIds.delete(result.call.callId);
+        h.pendingMaxDynamicToolCompletionIds.delete(result.call.callId);
       }
-      expect(h.steeringQueue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(true);
+      expect(h.steeringQueue.confirmConsumed("max:turn-1:steer:1")).toBe(true);
       await consumed;
       await yieldImmediate();
       expect(h.state.completed).toBe(withYield);
@@ -192,18 +192,18 @@ describe("Codex steering terminal delivery", () => {
           ? ([reply, terminalYieldResult(true)] as const)
           : ([terminalYieldResult(true), reply] as const);
       for (const result of results) {
-        h.pendingAurotroneDynamicToolCompletionIds.add(result.call.callId);
+        h.pendingMaxDynamicToolCompletionIds.add(result.call.callId);
       }
       h.controller.recordDynamicToolResult(results[0]);
-      h.pendingAurotroneDynamicToolCompletionIds.delete(results[0].call.callId);
+      h.pendingMaxDynamicToolCompletionIds.delete(results[0].call.callId);
       expect(h.state.completed).toBe(false);
       h.controller.recordDynamicToolResult(results[1]);
-      h.pendingAurotroneDynamicToolCompletionIds.delete(results[1].call.callId);
+      h.pendingMaxDynamicToolCompletionIds.delete(results[1].call.callId);
       h.controller.scheduleTerminalDynamicToolReleaseCheck();
       await yieldImmediate();
       expect(h.state.completed).toBe(false);
       expect(h.request.mock.calls.some(([method]) => method === "turn/interrupt")).toBe(false);
-      expect(h.steeringQueue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(true);
+      expect(h.steeringQueue.confirmConsumed("max:turn-1:steer:1")).toBe(true);
       await outcome;
       await vi.waitFor(() => expect(h.state.completed).toBe(true));
       expect(h.request.mock.calls.some(([method]) => method === "turn/interrupt")).toBe(true);

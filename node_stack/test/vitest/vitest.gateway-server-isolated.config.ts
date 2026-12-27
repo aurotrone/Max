@@ -15,7 +15,7 @@ export function createGatewayServerIsolatedVitestConfig(
   const sharedTest = sharedVitestConfig.test ?? {};
   const includeFromEnv = intersectIncludePatterns(
     gatewayServerIsolatedTestFiles,
-    loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env),
+    loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env),
     matchesVitestGlob,
   );
   const cliInclude = narrowIncludePatternsForCli(gatewayServerIsolatedTestFiles, options.argv);

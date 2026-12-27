@@ -3,12 +3,12 @@ import {
   resolveCompactionTimeoutMs,
   type AgentHarnessCompactParams,
   type EmbeddedAgentCompactResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { runWithAsyncWorkResources } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { runWithAsyncWorkResources } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { resolveAgentDir } from "max/plugin-sdk/agent-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   closeCodexStartupClientBestEffort,

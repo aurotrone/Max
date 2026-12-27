@@ -1,11 +1,11 @@
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ProviderAppGuidedSetupContext,
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { ensureModelAllowlistEntry } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/plugin-entry";
+import { ensureModelAllowlistEntry } from "max/plugin-sdk/provider-onboard";
 import {
   APPLE_FM_MIN_CONTEXT_WINDOW,
   APPLE_FM_MODEL_REF,
@@ -28,7 +28,7 @@ function requireUsableModel(facts: AppleFmFacts): void {
   if (facts.contextWindow < APPLE_FM_MIN_CONTEXT_WINDOW) {
     throw new Error(
       `${facts.modelName} provides ${facts.contextWindow} context tokens. ` +
-        `Aurotrone's Apple setup option requires at least ${APPLE_FM_MIN_CONTEXT_WINDOW}. ` +
+        `Max's Apple setup option requires at least ${APPLE_FM_MIN_CONTEXT_WINDOW}. ` +
         "Choose another local or cloud model on this Mac.",
     );
   }
@@ -44,7 +44,7 @@ function setupResult(facts: AppleFmFacts): ProviderAuthResult {
       models: { providers: { [APPLE_FM_PROVIDER_ID]: buildAppleFmProviderConfig(facts) } },
       agents: {
         defaults: {
-          models: { [APPLE_FM_MODEL_REF]: { agentRuntime: { id: "aurotrone" } } },
+          models: { [APPLE_FM_MODEL_REF]: { agentRuntime: { id: "max" } } },
         },
       },
     },
@@ -105,7 +105,7 @@ export async function validateAppleFmNonInteractive(
 export async function configureAppleFmNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
   native: AppleFmNative,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const facts = await native.prepare();
   requireUsableModel(facts);
   return ensureModelAllowlistEntry({
@@ -127,7 +127,7 @@ export async function configureAppleFmNonInteractive(
             ...ctx.config.agents?.defaults?.models,
             [APPLE_FM_MODEL_REF]: {
               ...ctx.config.agents?.defaults?.models?.[APPLE_FM_MODEL_REF],
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
             },
           },
         },

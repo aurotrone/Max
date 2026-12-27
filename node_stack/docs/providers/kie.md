@@ -6,7 +6,7 @@ read_when:
   - You need KIE_API_KEY setup or supported video models
 ---
 
-Aurotrone includes the bundled `kie` plugin, enabled by default, for
+Max includes the bundled `kie` plugin, enabled by default, for
 [Kie AI](https://kie.ai) video generation.
 
 | Property        | Value                         |
@@ -23,7 +23,7 @@ Aurotrone includes the bundled `kie` plugin, enabled by default, for
 Run onboarding or set the environment variable:
 
 ```bash
-aurotrone onboard --auth-choice kie-api-key
+max onboard --auth-choice kie-api-key
 ```
 
 ```bash
@@ -68,7 +68,7 @@ Aspect-ratio controls are available for text-only Kling and Grok models,
 and both Seedance modes. Run `video_generate action=list` for the model's
 supported controls. Kling and Seedance default to no generated audio.
 
-Reference images can be remote HTTP(S) URLs or local files. Aurotrone
+Reference images can be remote HTTP(S) URLs or local files. Max
 uploads local images through Kie's base64 file upload API and passes the
 returned URL to generation. This initial plugin supports one image up to
 10 MB: JPEG or PNG for Kling; JPEG, PNG, or WebP for the other models.
@@ -90,7 +90,7 @@ Set the default video model:
 }
 ```
 
-Kie jobs can take several minutes. Aurotrone polls until completion and
+Kie jobs can take several minutes. Max polls until completion and
 waits up to ten minutes by default. Override this with
 `agents.defaults.mediaModels.video.timeoutMs` when needed. Provider error
 messages are surfaced even when Kie returns HTTP 200.
@@ -103,11 +103,11 @@ reconciled before support is added.
 The shared video smoke supports Kie. Allow time for the provider queue:
 
 ```bash
-AUROTRONE_LIVE_VIDEO_GENERATION_TIMEOUT_MS=600000 \
+MAX_LIVE_VIDEO_GENERATION_TIMEOUT_MS=600000 \
   pnpm test:live:media video --video-providers kie
 ```
 
-Set `AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES=1` to also exercise local
+Set `MAX_LIVE_VIDEO_GENERATION_FULL_MODES=1` to also exercise local
 image upload and image-to-video generation.
 
 ## Related

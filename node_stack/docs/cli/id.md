@@ -1,16 +1,16 @@
 ---
-summary: "CLI reference for `aurotrone id` (Aurotrone ID remote access status, moving a auro to new keys, unlinking, publishing)"
+summary: "CLI reference for `max id` (Max ID remote access status, moving a auro to new keys, unlinking, publishing)"
 read_when:
-  - Aurotrone ID remote access is off because a key file is missing or replaced
+  - Max ID remote access is off because a key file is missing or replaced
   - You want to move a auro to new connection keys with its recovery kit
-  - You want to take a auro off Aurotrone ID for good
-title: "Aurotrone ID"
+  - You want to take a auro off Max ID for good
+title: "Max ID"
 ---
 
-# `aurotrone id`
+# `max id`
 
-Aurotrone ID remote access of the Gateway on this machine (an experimental Lab, see
-[Remote access with Aurotrone ID](/concepts/experimental-features#make-a-auro-reachable)).
+Max ID remote access of the Gateway on this machine (an experimental Lab, see
+[Remote access with Max ID](/concepts/experimental-features#make-a-auro-reachable)).
 Run these commands on the computer that runs the auro: the Gateway accepts `rebind`, `reset` and
 `unlink` only from a direct-loopback client, never over the tunnel or another network.
 
@@ -24,7 +24,7 @@ Run these commands on the computer that runs the auro: the Gateway accepts `rebi
 ## Status
 
 ```bash
-aurotrone id status
+max id status
 ```
 
 Shows whether remote access is on, the auro's hostname, its binding number with the one
@@ -44,26 +44,26 @@ When a key file is missing or holds a different key, status says so:
 
 The Gateway keeps running for everything on this computer. Only remote access is off, and
 no new key is created on its own: restore the original files under
-`<state dir>/aurotrone-id/`, or move the auro to new keys.
+`<state dir>/max-id/`, or move the auro to new keys.
 
 ## Reset all remote access
 
 On a v2 auro, use **Reset remote access** in the local Control UI account menu or run:
 
 ```bash
-aurotrone id reset
-aurotrone id reset --status
-aurotrone id reset --cancel
+max id reset
+max id reset --status
+max id reset --cancel
 ```
 
 Review the impact and type the hostname. `--yes` skips typing the hostname, not owner
-approval. On another device, open the displayed URL, sign in with the owner's Aurotrone ID,
+approval. On another device, open the displayed URL, sign in with the owner's Max ID,
 enter the code and compare the counts with the local preview before you save the new
 recovery kit and approve the reset. The approval page estimates how many active jobs
 will pause or continue. **Unknown** means the Gateway couldn't count them. The reset
 signature doesn't cover these estimates.
 
-All Aurotrone ID devices lose access, including yours. Memberships, old kits, invites,
+All Max ID devices lose access, including yours. Memberships, old kits, invites,
 pending approvals, nodes and ID sessions become invalid. Scheduled work that relies on
 those permissions stops. The address, data and local access stay in place.
 
@@ -73,7 +73,7 @@ access stays closed. After publication, set up a device again with the new kit.
 
 In the local Control UI or on your new device, open **Automations** and review the list
 of automations the reset paused. Choose **Turn all back on** and confirm. Automations
-that were off stay off. The result lists any automations Aurotrone skipped, including
+that were off stay off. The result lists any automations Max skipped, including
 ones that changed while you reviewed them. Each member must rejoin and review their own
 automations.
 
@@ -83,22 +83,22 @@ cancellation. With `--json`, starting requires `--yes` and each update is one JS
 ## Move to new keys
 
 ```bash
-aurotrone id rebind
-aurotrone id rebind --code <link-code> --kit-stdin --yes < kit.txt
-aurotrone id rebind --cancel
+max id rebind
+max id rebind --code <link-code> --kit-stdin --yes < kit.txt
+max id rebind --cancel
 ```
 
 Moves this auro to a new endpoint key and Gateway key with its recovery kit (`OCK1-…`).
 Use it when a key file was lost or may have leaked, after a move to a new computer without
 the key files, or to rotate keys. In the Control UI on this computer the same action is
-**Move to new keys** in the account menu, once you're signed in with Aurotrone ID: it takes the
+**Move to new keys** in the account menu, once you're signed in with Max ID: it takes the
 link code from your account, you type the recovery code in the browser, which signs the binding
 and checks Discovery's in place of the CLI, and you confirm the same fingerprints. The account
 menu also warns when a key file is missing or doesn't match, when Discovery lists newer keys
 (`binding_superseded`), and when new keys still need publishing (`needs_link_code`, with
 **Publish new keys**).
 
-1. You give a link code from your Aurotrone ID account (the **Add a auro** page at
+1. You give a link code from your Max ID account (the **Add a auro** page at
    `https://auros.<loaderDomain>/link`), at the prompt or with `--code`. Discovery moves a auro
    to new keys only with a code from the owner's account.
 2. The Gateway prepares two new keys next to the current ones and reads the auro's published
@@ -124,27 +124,27 @@ signed. You can then pass `--binding-seq <n>` with a number above every binding 
 a number at or below a verified binding is refused.
 
 If the Gateway restarts before Discovery confirmed the new keys, or the code expires (codes
-last ten minutes), `aurotrone id status` says the new keys wait for a link code; run
-`aurotrone id publish --code <link-code>`.
+last ten minutes), `max id status` says the new keys wait for a link code; run
+`max id publish --code <link-code>`.
 
 `--yes` skips the confirmation and needs `--kit-stdin` and `--code`.
 
 If the Gateway stored the new binding but restarting remote access fails, the command
-reports `moved: true`, `published: null`, `followUpError`, and `nextStep: "aurotrone id status"`,
+reports `moved: true`, `published: null`, `followUpError`, and `nextStep: "max id status"`,
 with warning exit code **2**. Check status and follow its recovery advice; do not repeat
 `rebind`, because the keys have already moved.
 
 If the Gateway accepted the move but the CLI cannot read publication status, the command
 prints that the move **committed** and exits normally with warning code **2**, rather than
 throwing an error. With `--json`, it reports `moved: true`, the committed `bindingSeq`,
-`published: null` (unknown), `publicationError`, and `nextStep: "aurotrone id status"`.
-Run `aurotrone id status` to check the result; do not automatically repeat `rebind`.
+`published: null` (unknown), `publicationError`, and `nextStep: "max id status"`.
+Run `max id status` to check the result; do not automatically repeat `rebind`.
 Repeating the whole command after a committed move prepares another rotation, not a replay
 of the previous commit. A refused commit still reports an error, not `moved: true`.
 
-If `aurotrone id status` says Discovery lists newer keys for this auro that this computer
+If `max id status` says Discovery lists newer keys for this auro that this computer
 doesn't have, either this computer was restored from an older backup, or someone with your
-recovery kit moved the auro. Either way, run `aurotrone id rebind`: it signs above the binding
+recovery kit moved the auro. Either way, run `max id rebind`: it signs above the binding
 Discovery publishes. If you didn't restore a backup, do it now. If that fails because your
 account is also compromised, relink this auro as a new auro from this computer. `--cancel` deletes the keys staged
 by a move you did not finish; running `rebind` again reuses them. If the Gateway stops after
@@ -155,10 +155,10 @@ devices** and **People**.
 
 ## Unlink
 
-On v2, choose **Unlink** in your Aurotrone ID account. Sign in again and confirm the
+On v2, choose **Unlink** in your Max ID account. Sign in again and confirm the
 auro's address. This works even if the computer is offline or you lost both the computer
-and kit. The local **Unlink from Aurotrone ID** menu item opens the same account page.
-`aurotrone id unlink` prints the link. `--yes` cannot bypass account confirmation.
+and kit. The local **Unlink from Max ID** menu item opens the same account page.
+`max id unlink` prints the link. `--yes` cannot bypass account confirmation.
 
 The old auro ID is retired. When the Gateway next checks its registration, it stops the
 tunnel and forgets remote access. Local data, settings and automations stay on the
@@ -169,11 +169,11 @@ longer work. Invite people and pair nodes again.
 ### Unlink a v1 auro
 
 ```bash
-aurotrone id unlink
-aurotrone id unlink --yes
+max id unlink
+max id unlink --yes
 ```
 
-Ends this auro's link to Aurotrone ID for good. Before anything changes, the command shows
+Ends this auro's link to Max ID for good. Before anything changes, the command shows
 what you lose and asks you to confirm (`--yes` skips the question):
 
 - how many people and devices lose access now (owner devices, member devices and nodes).
@@ -191,7 +191,7 @@ auro's address afterwards shows "This auro was unlinked by its owner."
 
 If Discovery can't be reached, the auro is still unlinked on this computer. The Gateway keeps
 the signed unlink and sends it as soon as Discovery answers, also after a restart;
-`aurotrone id status` shows `Unlink pending` until then, also after you link this computer
+`max id status` shows `Unlink pending` until then, also after you link this computer
 again. Until Discovery has it, the address may still be listed, but this computer no longer
 accepts anyone through it. If Discovery refuses the unlink for good, status shows
 `Unlink refused` with Discovery's reason and the Gateway does not send it again.
@@ -202,12 +202,12 @@ nothing stays pending, the command exits 0 and reports `discovery: "local_only"`
 registration has been sent, Discovery may hold the auro even if this computer never got its
 answer, so the unlink is sent and waits for Discovery as above.
 
-In the Control UI on this computer the same action is **Unlink from Aurotrone ID** in the
-account menu, with the same warning. It needs no Aurotrone ID sign-in, so it stays available
+In the Control UI on this computer the same action is **Unlink from Max ID** in the
+account menu, with the same warning. It needs no Max ID sign-in, so it stays available
 when the account session has expired. Neither is offered over the tunnel, and the Gateway
 refuses an unlink that arrives over it (`not_local_operator`). An unlink is refused with
 `binding_unpublished` while a move to new keys is not yet published: publish it first
-(`aurotrone id publish --code <link-code>`). With `--json` the command needs `--yes`, and
+(`max id publish --code <link-code>`). With `--json` the command needs `--yes`, and
 reports `discovery: "confirmed"`, `"local_only"`, `"pending"`, `"refused"` or `"unconfigured"` with the counts it
 removed. If another unlink or link changes the auro while the warning is open, the unlink is
 refused with `auro_changed`; run it again to see the new warning.
@@ -218,8 +218,8 @@ auro.
 ## Publish
 
 ```bash
-aurotrone id publish
-aurotrone id publish --code <link-code>
+max id publish
+max id publish --code <link-code>
 ```
 
 Publishes the auro's descriptor and membership to Discovery now. The Gateway also retries on

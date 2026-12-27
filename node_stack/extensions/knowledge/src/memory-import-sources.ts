@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import path from "node:path";
-import { openRootFile, root } from "aurotrone/plugin-sdk/file-access-runtime";
-import { memoryImportSourceForPath } from "aurotrone/plugin-sdk/memory-host-markdown";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe, truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { openRootFile, root } from "max/plugin-sdk/file-access-runtime";
+import { memoryImportSourceForPath } from "max/plugin-sdk/memory-host-markdown";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe, truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 import type { Static } from "typebox";
 import { Check } from "typebox/value";
 import type { VaultAccess } from "./access.js";
@@ -297,7 +297,7 @@ export async function reconcileImportDates(
   }
 }
 
-function memoryImportReadRoot(workspace: string, file: string, tool: AurotronePluginToolContext) {
+function memoryImportReadRoot(workspace: string, file: string, tool: MaxPluginToolContext) {
   const permitted = [
     tool.fsPolicy?.root ?? workspace,
     ...(tool.fsPolicy?.readOnlyRoots ?? []),
@@ -316,14 +316,14 @@ function memoryImportReadRoot(workspace: string, file: string, tool: AurotronePl
   );
 }
 
-export function memoryImportWorkspaceDir(tool: AurotronePluginToolContext) {
+export function memoryImportWorkspaceDir(tool: MaxPluginToolContext) {
   return hasMemorySourceSelection(tool.toolBindings?.knowledge_scribe)
     ? (tool.workspaceDir ?? tool.fsPolicy?.root)
     : (tool.fsPolicy?.root ?? tool.workspaceDir);
 }
 
 export async function listMemoryImportPaths(
-  tool: AurotronePluginToolContext,
+  tool: MaxPluginToolContext,
   signal?: AbortSignal,
 ): Promise<string[] | undefined> {
   const selection = tool.toolBindings?.knowledge_scribe;
@@ -338,9 +338,9 @@ export async function listMemoryImportPaths(
     { listMemoryFiles, normalizeExtraMemoryPathEntries, shouldSkipMemorySearchPath },
     { getAgentWorkspaceAccess },
   ] = await Promise.all([
-    import("aurotrone/plugin-sdk/memory-core-host-runtime-core"),
-    import("aurotrone/plugin-sdk/memory-core-host-engine-fs"),
-    import("aurotrone/plugin-sdk/agent-workspace-runtime"),
+    import("max/plugin-sdk/memory-core-host-runtime-core"),
+    import("max/plugin-sdk/memory-core-host-engine-fs"),
+    import("max/plugin-sdk/agent-workspace-runtime"),
   ]);
   const config = tool.getRuntimeConfig?.() ?? tool.runtimeConfig ?? tool.config ?? {};
   const settings = resolveMemorySearchSourceConfig(config, tool.agentId ?? "main");
@@ -467,7 +467,7 @@ export async function selectedMemoryFilePage(
 
 export async function resolveMemoryImportFile(
   file: { path: string; sha256?: string },
-  tool: AurotronePluginToolContext,
+  tool: MaxPluginToolContext,
   signal?: AbortSignal,
   excerpt?: string,
 ): Promise<{ path: string; sha256?: string; offset?: number } | undefined> {
@@ -523,7 +523,7 @@ sha256sum < "$1"
   }
   const absolutePath = path.resolve(workspace, file.path);
   const rootPath = memoryImportReadRoot(workspace, absolutePath, tool);
-  const { getAgentWorkspaceAccess } = await import("aurotrone/plugin-sdk/agent-workspace-runtime");
+  const { getAgentWorkspaceAccess } = await import("max/plugin-sdk/agent-workspace-runtime");
   const access = getAgentWorkspaceAccess(workspace);
   let input: Buffer[] | ReturnType<typeof createReadStream>;
   if (access) {
@@ -587,7 +587,7 @@ sha256sum < "$1"
 }
 
 export async function verifyMemoryImportSource(
-  tool: AurotronePluginToolContext,
+  tool: MaxPluginToolContext,
   file: { path: string; sha256?: string },
   excerpt: string | undefined,
   signal?: AbortSignal,
@@ -867,7 +867,7 @@ async function publishPage(
 }
 
 export async function importLanceDbMemories(
-  tool: AurotronePluginToolContext,
+  tool: MaxPluginToolContext,
   runtime: StoreRuntime,
   access: VaultAccess,
   signal?: AbortSignal,

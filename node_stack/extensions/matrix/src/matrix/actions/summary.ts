@@ -1,4 +1,4 @@
-import { asNullableObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNullableObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { isMatrixNotFoundError } from "../errors.js";
 import { resolveMatrixReplacementContent, resolveMatrixMessageAttachment } from "../media-text.js";
 import { fetchMatrixPollMessageSummary } from "../poll-summary.js";

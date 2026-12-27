@@ -3,7 +3,7 @@ import { once } from "node:events";
 import {
   rawDataToString,
   type RealtimeVoiceBridge,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import { describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { openAIRealtimeHost } from "./realtime-host.js";

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { AuroHubRequestError } from "../infra/aurohub-client.js";
@@ -27,7 +27,7 @@ function formatPackageSearchLine(entry: AuroHubPackageSearchResult): string {
     pkg.latestVersion ? formatVersionLabel(pkg.latestVersion) : undefined,
   ].filter(Boolean);
   const summary = pkg.summary ? theme.muted(terminalText` — ${pkg.summary}`) : "";
-  return `${terminalText`${pkg.name}`}  ${theme.muted(terminalText`${flags.join(" | ")}`)}${summary}\n  ${theme.muted(`Install: ${formatCliCommand(terminalText`aurotrone plugins install ${installSpec}`)}`)}`;
+  return `${terminalText`${pkg.name}`}  ${theme.muted(terminalText`${flags.join(" | ")}`)}${summary}\n  ${theme.muted(`Install: ${formatCliCommand(terminalText`max plugins install ${installSpec}`)}`)}`;
 }
 
 export async function runPluginsSearchCommand(
@@ -39,7 +39,7 @@ export async function runPluginsSearchCommand(
     Array.isArray(queryParts) ? queryParts.join(" ") : queryParts,
   );
   if (!query) {
-    throwExpectedCliError("Usage: aurotrone plugins search <query>");
+    throwExpectedCliError("Usage: max plugins search <query>");
   }
 
   const signal = getAsyncWorkSignal();

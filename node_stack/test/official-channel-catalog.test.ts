@@ -9,25 +9,25 @@ import { writeJsonFile } from "./helpers/temp-repo.js";
 const tempDirs: string[] = [];
 let repoRoot: string;
 beforeEach(() => {
-  repoRoot = makeTempRepoRoot(tempDirs, "aurotrone-channel-catalog-");
+  repoRoot = makeTempRepoRoot(tempDirs, "max-channel-catalog-");
 });
 
 type OfficialChannelCatalogEntry = ReturnType<
   typeof buildOfficialChannelCatalog
 >["entries"][number];
-type OfficialChannelInstall = OfficialChannelCatalogEntry["aurotrone"]["install"];
+type OfficialChannelInstall = OfficialChannelCatalogEntry["max"]["install"];
 
 function writeChannelPackage(directory: string, install: OfficialChannelInstall) {
   writeJsonFile(path.join(repoRoot, "extensions", directory, "package.json"), {
-    name: `@aurotrone/${directory}`,
-    aurotrone: {
+    name: `@max/${directory}`,
+    max: {
       channel: { id: directory },
       install,
       release: { publishToNpm: true },
     },
   });
   const entry = buildOfficialChannelCatalog({ repoRoot }).entries.find(
-    (candidate) => candidate.aurotrone.channel.id === directory,
+    (candidate) => candidate.max.channel.id === directory,
   );
   assert(entry, "expected official channel catalog entry");
   return entry;
@@ -38,12 +38,12 @@ afterEach(() => cleanupTempDirs(tempDirs));
 describe("buildOfficialChannelCatalog", () => {
   it("keeps third-party official external catalog install sources pinned", () => {
     const entries = buildOfficialChannelCatalog({ repoRoot }).entries.filter(
-      (entry) => entry.source === "external" && !entry.name?.startsWith("@aurotrone/"),
+      (entry) => entry.source === "external" && !entry.name?.startsWith("@max/"),
     );
 
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
-      const install = entry.aurotrone.install;
+      const install = entry.max.install;
       const installSource = describePluginInstallSource(install);
       expect(installSource.warnings).toStrictEqual([]);
       if (install.npmSpec) {
@@ -56,20 +56,20 @@ describe("buildOfficialChannelCatalog", () => {
     }
   });
 
-  it("allows official Aurotrone channel npm specs without integrity during launch", () => {
+  it("allows official Max channel npm specs without integrity during launch", () => {
     const twitch = writeChannelPackage("twitch", {
-      npmSpec: "@aurotrone/twitch",
+      npmSpec: "@max/twitch",
       defaultChoice: "npm",
       minHostVersion: ">=2026.4.10",
     });
 
-    expect(twitch?.name).toBe("@aurotrone/twitch");
-    expect(twitch?.aurotrone.install).toEqual({
-      npmSpec: "@aurotrone/twitch",
+    expect(twitch?.name).toBe("@max/twitch");
+    expect(twitch?.max.install).toEqual({
+      npmSpec: "@max/twitch",
       defaultChoice: "npm",
       minHostVersion: ">=2026.4.10",
     });
-    expect(describePluginInstallSource(twitch.aurotrone.install)).toMatchObject({
+    expect(describePluginInstallSource(twitch.max.install)).toMatchObject({
       npm: { pinState: "floating-without-integrity" },
       warnings: ["npm-spec-floating", "npm-spec-missing-integrity"],
     });
@@ -77,14 +77,14 @@ describe("buildOfficialChannelCatalog", () => {
 
   it("preserves AuroHub specs when generating publishable channel catalog entries", () => {
     const entry = writeChannelPackage("storepack-chat", {
-      aurohubSpec: "aurohub:@aurotrone/storepack-chat",
-      npmSpec: "@aurotrone/storepack-chat",
+      aurohubSpec: "aurohub:@max/storepack-chat",
+      npmSpec: "@max/storepack-chat",
       defaultChoice: "aurohub",
     });
 
-    expect(entry.aurotrone.install).toEqual({
-      aurohubSpec: "aurohub:@aurotrone/storepack-chat",
-      npmSpec: "@aurotrone/storepack-chat",
+    expect(entry.max.install).toEqual({
+      aurohubSpec: "aurohub:@max/storepack-chat",
+      npmSpec: "@max/storepack-chat",
       defaultChoice: "aurohub",
     });
   });

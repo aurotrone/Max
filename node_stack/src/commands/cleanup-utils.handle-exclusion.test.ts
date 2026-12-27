@@ -14,19 +14,19 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { removeStateAndLinkedPaths } from "./cleanup-utils.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function cleanupFixture() {
-  const stateDir = tempDirs.make("aurotrone-cleanup-handle-");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const stateDir = tempDirs.make("max-cleanup-handle-");
+  const configPath = path.join(stateDir, "max.json");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   fs.writeFileSync(configPath, "{}\n");
-  const options = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  const options = { env: { ...process.env, MAX_STATE_DIR: stateDir } };
   const paths = {
     stateDir,
     configPath,
@@ -157,11 +157,11 @@ it("refuses state removal while a peer owns a cached database, then removes afte
   const moduleUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase);
   const { child, closed, receive } = startPeer(
     `
-    import { openAurotroneStateDatabase, closeAurotroneStateDatabase } from ${JSON.stringify(moduleUrl.href)};
-    const owner = openAurotroneStateDatabase();
+    import { openMaxStateDatabase, closeMaxStateDatabase } from ${JSON.stringify(moduleUrl.href)};
+    const owner = openMaxStateDatabase();
     process.send({ ready: true, path: owner.path });
     process.once("message", () => {
-      closeAurotroneStateDatabase();
+      closeMaxStateDatabase();
       process.disconnect();
     });
   `,
@@ -173,7 +173,7 @@ it("refuses state removal while a peer owns a cached database, then removes afte
     const [ready] = await receive(signal, "readiness");
     expect(ready).toMatchObject({ ready: true });
     await expect(remove()).rejects.toThrow(
-      "Cannot remove Aurotrone state directory while another SQLite connection is active",
+      "Cannot remove Max state directory while another SQLite connection is active",
     );
     expect(fs.readFileSync(configPath, "utf8")).toBe("{}\n");
     expect(fs.existsSync(databasePath)).toBe(true);
@@ -188,7 +188,7 @@ it("refuses state removal while a peer owns a cached database, then removes afte
 
 it("drains the local cache and excludes reopening throughout awaited removal", async () => {
   const { stateDir, configPath, options, remove: removeState } = cleanupFixture();
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const retainedStatement = database.db.prepare("PRAGMA data_version");
   retainedStatement.get();
   const unlinked = createDeferred();
@@ -221,14 +221,14 @@ it("drains the local cache and excludes reopening throughout awaited removal", a
     expect(database.db.isOpen).toBe(false);
     expect(() => retainedStatement.get()).toThrow(/finalized|database is not open/);
     const before = fs.statSync(database.path, { bigint: true });
-    expect(() => openAurotroneStateDatabase(options)).toThrow(
+    expect(() => openMaxStateDatabase(options)).toThrow(
       "without an active schema lease or maintenance scope",
     );
     expect(fs.statSync(database.path, { bigint: true })).toEqual(before);
     removal.resume();
     await expectFirst("unlinked", { unlinked: unlinked.promise, removed: deleting });
     expect([database.path, path.dirname(database.path)].map(fs.existsSync)).toEqual([false, false]);
-    expect(() => openAurotroneStateDatabase(options)).toThrow(
+    expect(() => openMaxStateDatabase(options)).toThrow(
       "without an active schema lease or maintenance scope",
     );
     expect([database.path, path.dirname(database.path)].map(fs.existsSync)).toEqual([false, false]);
@@ -238,11 +238,11 @@ it("drains the local cache and excludes reopening throughout awaited removal", a
     await deleting.finally(() => {
       removal.restore();
       discovery.mockRestore();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     });
   }
   expect(fs.existsSync(stateDir)).toBe(false);
-  const reopened = openAurotroneStateDatabase(options);
+  const reopened = openMaxStateDatabase(options);
   expect(reopened.db.isOpen).toBe(true);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });

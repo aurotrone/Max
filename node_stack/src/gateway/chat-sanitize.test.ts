@@ -38,7 +38,7 @@ describe("stripEnvelopeFromMessages", () => {
       sparseAssistant([
         {
           type: "output_text",
-          text: 'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
+          text: 'Conversation info: ⟦max:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
         },
       ]),
     ])[0] as { content?: Array<{ text?: string }> };
@@ -52,7 +52,7 @@ describe("stripEnvelopeFromMessages", () => {
       sparseAssistant([
         {
           type: "input_text",
-          text: 'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
+          text: 'Conversation info: ⟦max:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
         },
       ]),
     ])[0] as { content?: Array<{ text?: string }> };
@@ -64,7 +64,7 @@ describe("stripEnvelopeFromMessages", () => {
     const input = {
       role: "assistant",
       content:
-        'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
+        'Conversation info: ⟦max:ctx⟧\n```json\n{"message_id":"123"}\n```\n\nAssistant body',
     };
     const result = stripEnvelopeFromMessages([input])[0] as { content?: string };
     expect(result.content).toBe("Assistant body");
@@ -74,7 +74,7 @@ describe("stripEnvelopeFromMessages", () => {
     const input = {
       role: "user",
       content:
-        'Thread starter: ⟦aurotrone:ctx⟧\n```json\n{"seed": 1}\n```\n\nSender: ⟦aurotrone:ctx⟧\n```json\n{"name": "alice"}\n```\n\nActual user message',
+        'Thread starter: ⟦max:ctx⟧\n```json\n{"seed": 1}\n```\n\nSender: ⟦max:ctx⟧\n```json\n{"name": "alice"}\n```\n\nActual user message',
     };
     const result = stripEnvelopeFromMessages([input])[0] as {
       content?: string;

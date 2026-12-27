@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-const entry = import.meta.resolve("@aurotrone/crabline");
+const entry = import.meta.resolve("@max/crabline");
 const { encodeFeishuFrame, decodeFeishuFrame, feishuHeader } = await import(
   new URL("./servers/feishu-wire.js", entry).href
 );

@@ -44,7 +44,7 @@ export function createControlUiMockResponses(
       startupPendingResponses.set(method, pendingResponses - 1);
       const agentId = input.defaultAgentId;
       const reason = `Agent ${agentId} has not completed startup inspection and preparation. The 5 second foreground startup budget elapsed; inspection continues.`;
-      const repairHint = "Stop the Gateway, run aurotrone doctor --fix, and restart.";
+      const repairHint = "Stop the Gateway, run max doctor --fix, and restart.";
       return {
         __mockError: {
           code: "UNAVAILABLE",
@@ -54,7 +54,7 @@ export function createControlUiMockResponses(
           details: {
             code: "agent-database-inspection-pending",
             agentId,
-            paths: [`/mock/state/agents/${agentId}/aurotrone-agent.sqlite`],
+            paths: [`/mock/state/agents/${agentId}/max-agent.sqlite`],
             reason,
             repairHint,
           },

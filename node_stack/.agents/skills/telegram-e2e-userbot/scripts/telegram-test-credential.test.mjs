@@ -15,8 +15,8 @@ import {
 import { checkTelegramTestCredential } from "./telegram-test-doctor.mjs";
 
 const brokerEnv = {
-  AUROTRONE_QA_CONVEX_SITE_URL: "https://broker.example.test",
-  AUROTRONE_QA_CONVEX_SECRET_CI: "ci-secret",
+  MAX_QA_CONVEX_SITE_URL: "https://broker.example.test",
+  MAX_QA_CONVEX_SECRET_CI: "ci-secret",
 };
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 function makeCredential(context) {
@@ -41,7 +41,7 @@ test("validates and restores one isolated Test Server credential", (context) => 
   assert.equal(JSON.stringify(restored.driverEnv).includes(payload.sutToken), false);
   for (const key of [
     "HOME",
-    "AUROTRONE_HOME",
+    "MAX_HOME",
     "TMPDIR",
     "TMP",
     "TEMP",

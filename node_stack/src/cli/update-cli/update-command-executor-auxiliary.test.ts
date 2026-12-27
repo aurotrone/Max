@@ -271,7 +271,7 @@ it("keeps B extra-child custody after partial preflight release without reactiva
   try {
     await withOwner(async (fence) => {
       const store = createManagedHandoffLeaseStore();
-      const acquired = store.acquire(`${root}/.aurotrone-update-child-extra`, "extra-child", {
+      const acquired = store.acquire(`${root}/.max-update-child-extra`, "extra-child", {
         kind: "update",
       });
       assert(acquired.kind === "acquired");

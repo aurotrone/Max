@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const sendDurableMessageBatchCore = vi.hoisted(() => vi.fn());
 
@@ -11,7 +11,7 @@ vi.mock("../../channels/message/runtime.js", () => ({
 
 import { createChannelQuestionPromptDelivery } from "./channel-question-prompt-delivery.js";
 
-const cfg = {} as AurotroneConfig;
+const cfg = {} as MaxConfig;
 const receipt = {
   platformMessageIds: ["m1"],
   parts: [],

@@ -1,7 +1,7 @@
-import { validateDottedDecimalIPv4Input } from "@aurotrone/net-policy/ipv4";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { validateDottedDecimalIPv4Input } from "@max/net-policy/ipv4";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveSecretInputRef } from "../../../config/types.secrets.js";
 import { provisionGatewayTokenStoreRef } from "../../../gateway/auth-token-store-ref.js";
 import type { RuntimeEnv } from "../../../runtime.js";
@@ -11,12 +11,12 @@ import { rejectOnboardingOption } from "../../onboard-options.js";
 import type { OnboardOptions } from "../../onboard-types.js";
 
 export async function applyNonInteractiveGatewayConfig(params: {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   opts: OnboardOptions;
   runtime: RuntimeEnv;
   defaultPort: number;
 }): Promise<{
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   port: number;
   bind: string;
   authMode: string;
@@ -54,8 +54,8 @@ export async function applyNonInteractiveGatewayConfig(params: {
       normalizeOptionalString(existingGateway?.customBindHost ?? ""),
     );
     if (customBindHostIssue) {
-      const setCommand = formatCliCommand("aurotrone config set gateway.customBindHost <ipv4>");
-      const interactiveCommand = formatCliCommand("aurotrone onboard");
+      const setCommand = formatCliCommand("max config set gateway.customBindHost <ipv4>");
+      const interactiveCommand = formatCliCommand("max onboard");
       return reject(
         `--gateway-bind custom requires gateway.customBindHost: ${customBindHostIssue}. Set it with ${setCommand} and rerun, or run ${interactiveCommand} interactively to be prompted for it.`,
       );
@@ -79,7 +79,7 @@ export async function applyNonInteractiveGatewayConfig(params: {
   const nextConfig = params.nextConfig;
   let auth = existingGateway?.auth;
   const explicitGatewayToken = normalizeGatewayTokenInput(opts.gatewayToken);
-  const envGatewayToken = normalizeGatewayTokenInput(process.env.AUROTRONE_GATEWAY_TOKEN);
+  const envGatewayToken = normalizeGatewayTokenInput(process.env.MAX_GATEWAY_TOKEN);
   const existingTokenInput = nextConfig.gateway?.auth?.token;
   const existingTokenRef = resolveSecretInputRef({
     value: existingTokenInput,
@@ -96,7 +96,7 @@ export async function applyNonInteractiveGatewayConfig(params: {
       const resolvedFromEnv = process.env[gatewayTokenRefEnv]?.trim();
       if (!resolvedFromEnv) {
         return reject(
-          `Environment variable "${gatewayTokenRefEnv}" is missing or empty. Export it first, then rerun ${formatCliCommand("aurotrone onboard --non-interactive")}.`,
+          `Environment variable "${gatewayTokenRefEnv}" is missing or empty. Export it first, then rerun ${formatCliCommand("max onboard --non-interactive")}.`,
         );
       }
       auth.token = createGatewayEnvSecretRef(nextConfig, gatewayTokenRefEnv);
@@ -104,7 +104,7 @@ export async function applyNonInteractiveGatewayConfig(params: {
       if (opts.secretInputMode !== "ref") {
         auth.token = gatewayToken ?? randomToken();
       } else if (!explicitGatewayToken && !existingPlaintextToken && envGatewayToken) {
-        auth.token = createGatewayEnvSecretRef(nextConfig, "AUROTRONE_GATEWAY_TOKEN");
+        auth.token = createGatewayEnvSecretRef(nextConfig, "MAX_GATEWAY_TOKEN");
       } else {
         auth.token = (
           await provisionGatewayTokenStoreRef({
@@ -121,7 +121,7 @@ export async function applyNonInteractiveGatewayConfig(params: {
     const password =
       input === undefined
         ? (nextConfig.gateway?.auth?.password ??
-          normalizeOptionalString(process.env.AUROTRONE_GATEWAY_PASSWORD))
+          normalizeOptionalString(process.env.MAX_GATEWAY_PASSWORD))
         : normalizeOptionalString(input);
     if (!password) {
       return reject(
@@ -135,7 +135,7 @@ export async function applyNonInteractiveGatewayConfig(params: {
         ? {
             password:
               opts.secretInputMode === "ref"
-                ? createGatewayEnvSecretRef(nextConfig, "AUROTRONE_GATEWAY_PASSWORD")
+                ? createGatewayEnvSecretRef(nextConfig, "MAX_GATEWAY_PASSWORD")
                 : password,
           }
         : {}),

@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   CommandProcessCleanupError,
@@ -122,7 +122,7 @@ it.each([false, true])(
       {
         ...(uncertain ? { cause: new CommandProcessCleanupError() } : {}),
         recoverySteps: [
-          { kind: "continue-update", command: "node /synthetic/aurotrone.mjs update" },
+          { kind: "continue-update", command: "node /synthetic/max.mjs update" },
         ],
       },
     );

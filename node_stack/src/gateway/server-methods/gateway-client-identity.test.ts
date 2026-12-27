@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveSessionToolListingClientCaps } from "../../agents/aurotrone-tools.client-caps.js";
+import { resolveSessionToolListingClientCaps } from "../../agents/max-tools.client-caps.js";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { resolveCommandAuthorization } from "../../auto-reply/command-auth.js";
 import { finalizeInboundContext } from "../../auto-reply/reply/inbound-context.js";
@@ -79,7 +79,7 @@ describe("gateway client identity", () => {
   });
 
   it("reports unavailable profiles without loading the GitHub plugin surface", () => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     for (const cause of [undefined, new Error("profile store unavailable")]) {
       expect(authenticatedProfileUnavailableError(cause)).toMatchObject({
         code: "UNAVAILABLE",

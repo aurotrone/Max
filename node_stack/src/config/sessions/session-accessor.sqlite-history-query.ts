@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
 import type { SessionTranscriptMessageByIdOptions } from "../../gateway/session-transcript-read.types.js";
 import {
   resolveTranscriptStandInThresholdBytes,
@@ -63,7 +63,7 @@ import { resolveSessionTranscriptReadFence } from "./session-transcript-read-fen
 import { readTranscriptPayload } from "./transcript-payload.js";
 
 const recentHistory = {
-  pressure: channel("aurotrone.memory.critical"),
+  pressure: channel("max.memory.critical"),
   windows: new Map<
     string,
     {

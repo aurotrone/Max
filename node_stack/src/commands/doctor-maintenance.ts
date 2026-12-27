@@ -2,7 +2,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { allListenersOwnedByRuntimePid } from "../cli/daemon-cli/restart-port-ownership.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   findServiceOwnershipRefusal,
   hasGatewayServiceStopUnsafeError,
@@ -163,7 +163,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
   const release = async (assertCustody?: () => void) =>
     throwSettledFailure(await releaseAndRestoreAutoStart(assertCustody));
   const restoreGateway = async (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     assertCustody?: () => void,
     writeConfig?: DoctorConfigWriter,
     assertRestoreAdmission = assertUpdateAdmissionCurrent,
@@ -252,7 +252,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
         (health.outcome !== "ready" && health.runtime.status === "running")
       ) {
         warn(
-          `Warning: Gateway started after Doctor maintenance, but readiness was not verified. ${renderRestartDiagnostics(health).join(" ")} Run \`${formatCliCommand("aurotrone gateway status --deep", state.env)}\` or \`${formatCliCommand("aurotrone gateway diagnostics export", state.env)}\`.`,
+          `Warning: Gateway started after Doctor maintenance, but readiness was not verified. ${renderRestartDiagnostics(health).join(" ")} Run \`${formatCliCommand("max gateway status --deep", state.env)}\` or \`${formatCliCommand("max gateway diagnostics export", state.env)}\`.`,
         );
         return;
       }
@@ -309,7 +309,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
     }
   };
   const finish = async (
-    initialConfig: AurotroneConfig | undefined,
+    initialConfig: MaxConfig | undefined,
     assertCustody?: () => void,
     writeConfig?: DoctorConfigWriter,
     assertRestoreAdmission?: () => void,
@@ -360,7 +360,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
         } catch (ownershipError) {
           const warning =
             ownershipError instanceof GatewayStateOwnerContentionError
-              ? `Warning: The stopped Gateway still holds state ownership after the service stop deadline. Shared-state repair is unsafe while that writer remains active. Restoring its service; run ${formatCliCommand("aurotrone gateway status --deep", env)}, then retry ${formatCliCommand("aurotrone doctor --fix", env)} after shutdown completes.`
+              ? `Warning: The stopped Gateway still holds state ownership after the service stop deadline. Shared-state repair is unsafe while that writer remains active. Restoring its service; run ${formatCliCommand("max gateway status --deep", env)}, then retry ${formatCliCommand("max doctor --fix", env)} after shutdown completes.`
               : `Warning: Doctor could not reacquire maintenance ownership: ${String(ownershipError)} Restoring its service without repairing shared state.`;
           warn(warning);
         }
@@ -398,15 +398,15 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
       error.cause.legacyLock;
     const updateHint =
       legacyLock && updateRepair
-        ? `The update didn't finish. Keep the Gateway stopped and retry the same update. When it succeeds, start the Gateway with ${formatCliCommand("aurotrone gateway", env)}.\n`
+        ? `The update didn't finish. Keep the Gateway stopped and retry the same update. When it succeeds, start the Gateway with ${formatCliCommand("max gateway", env)}.\n`
         : "";
     const refusal =
       error instanceof DoctorMaintenanceRefusalError
         ? error
         : new DoctorMaintenanceRefusalError(
             taskSuspensionDenied
-              ? `Doctor could not enter maintenance. Windows Task Scheduler denied access while suspending Gateway task autostart. Config migration has not started. Rerun ${formatCliCommand("aurotrone doctor --fix", env)} from an elevated terminal (Run as administrator), keeping the same account, installation, profile, and state/config paths.`
-              : `Doctor could not enter maintenance. ${updateHint}${error instanceof GatewayLockError ? formatGatewayLockFailure(error) : String(error)}${newerSchema || legacyLock || hasGatewayServiceStopUnsafeError(error) ? "" : ` Stop the Gateway service and other Aurotrone processes using this state, then run ${formatCliCommand("aurotrone doctor --fix", env)} from an independent shell.`}`,
+              ? `Doctor could not enter maintenance. Windows Task Scheduler denied access while suspending Gateway task autostart. Config migration has not started. Rerun ${formatCliCommand("max doctor --fix", env)} from an elevated terminal (Run as administrator), keeping the same account, installation, profile, and state/config paths.`
+              : `Doctor could not enter maintenance. ${updateHint}${error instanceof GatewayLockError ? formatGatewayLockFailure(error) : String(error)}${newerSchema || legacyLock || hasGatewayServiceStopUnsafeError(error) ? "" : ` Stop the Gateway service and other Max processes using this state, then run ${formatCliCommand("max doctor --fix", env)} from an independent shell.`}`,
             classifyDoctorMaintenanceRefusal(error),
             {
               cause: error,
@@ -753,7 +753,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
       }
     },
     async finish(
-      initialConfig: AurotroneConfig | undefined,
+      initialConfig: MaxConfig | undefined,
       writeConfig?: DoctorConfigWriter,
       failure?: unknown,
     ) {

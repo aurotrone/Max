@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it } from "vitest";
 import {
   createQaBusState,
@@ -200,7 +200,7 @@ function writeToolCall(
   ]);
 }
 
-function withModels(config: AurotroneConfig): AurotroneConfig {
+function withModels(config: MaxConfig): MaxConfig {
   return {
     ...config,
     logging: { ...config.logging, level: "debug" },

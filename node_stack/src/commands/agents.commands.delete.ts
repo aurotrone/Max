@@ -107,7 +107,7 @@ export async function agentsDeleteCommand(opts: AgentsDeleteOptions) {
   const input = opts.id?.trim();
   if (!input) {
     failAgentsDelete(
-      `Agent id is required. Run ${formatCliCommand("aurotrone agents list")} to choose one.`,
+      `Agent id is required. Run ${formatCliCommand("max agents list")} to choose one.`,
     );
     return;
   }
@@ -115,7 +115,7 @@ export async function agentsDeleteCommand(opts: AgentsDeleteOptions) {
   const agentId = resolveAgentIdForDeletion(input);
   if (!agentId) {
     failAgentsDelete(
-      `Agent "${input}" not found. Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+      `Agent "${input}" not found. Run ${formatCliCommand("max agents list")} to see configured agents.`,
     );
     return;
   }
@@ -128,7 +128,7 @@ export async function agentsDeleteCommand(opts: AgentsDeleteOptions) {
   let existingJournal = configured ? undefined : await readAgentDeletionJournalAsync(agentId);
   if (!configured && !retired && (!existingJournal || existingJournal.cleanupCompleted)) {
     failAgentsDelete(
-      `Agent "${agentId}" not found. Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+      `Agent "${agentId}" not found. Run ${formatCliCommand("max agents list")} to see configured agents.`,
     );
     return;
   }

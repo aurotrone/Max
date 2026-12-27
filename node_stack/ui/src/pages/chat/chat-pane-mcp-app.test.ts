@@ -267,7 +267,7 @@ describe("MCP app pane actions", () => {
     expect(await sent.receipt.promise).toBe(false);
     expect(f.state.handleSendChat).not.toHaveBeenCalled();
     expect(notice).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ message: "Aurotrone can’t attach empty files." }),
+      expect.objectContaining({ message: "Max can’t attach empty files." }),
     );
   });
 

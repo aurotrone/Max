@@ -1,9 +1,9 @@
 import type { Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory, type WalkDirectoryEntry } from "@aurotrone/fs-safe/walk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { walkDirectory, type WalkDirectoryEntry } from "@max/fs-safe/walk";
+import { expectDefined } from "@max/normalization-core";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { hasErrnoCode } from "../../infra/errors.js";
 import { FsSafeError, readLocalFileSafely } from "../../infra/fs-safe.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";

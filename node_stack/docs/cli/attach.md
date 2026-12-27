@@ -1,15 +1,15 @@
 ---
-summary: "CLI reference for `aurotrone attach` (launch Claude Code with a scoped Gateway MCP grant)"
+summary: "CLI reference for `max attach` (launch Claude Code with a scoped Gateway MCP grant)"
 read_when:
-  - You want Claude Code to use Aurotrone Gateway MCP tools
+  - You want Claude Code to use Max Gateway MCP tools
   - You need a temporary session-bound MCP grant for an external harness
 title: "Attach CLI"
 ---
 
-`aurotrone attach` launches Claude Code with a strict temporary MCP config bound to one Gateway session.
+`max attach` launches Claude Code with a strict temporary MCP config bound to one Gateway session.
 
 ```sh
-aurotrone attach [target]
+max attach [target]
 ```
 
 `target` accepts a Control UI session URL, a compact `host/agent/ref`, a bare
@@ -18,11 +18,11 @@ authoritatively selects that Gateway; a bare reference uses the configured or
 default Gateway.
 
 ```sh
-aurotrone attach
-aurotrone attach https://gateway.example/dashboard/main/movies-a1166b81
-aurotrone attach movies-a1166b81
-aurotrone attach --session agent:main:telegram:123 --ttl 600000
-aurotrone attach --print-config
+max attach
+max attach https://gateway.example/dashboard/main/movies-a1166b81
+max attach movies-a1166b81
+max attach --session agent:main:telegram:123 --ttl 600000
+max attach --print-config
 ```
 
 Options:
@@ -41,7 +41,7 @@ resolved before the scoped attach grant is minted; a missing session is never
 created implicitly.
 
 A URL or host target never reuses configured credentials or
-`AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD`. It uses the stored
+`MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD`. It uses the stored
 device token for that exact Gateway origin, or explicit `--token`/`--password`
 credentials. On first contact, pass one of those credentials once, approve the
 pairing request in that Gateway's Control UI, and retry; see
@@ -50,9 +50,9 @@ sensitive query or fragment parameters such as `token` and `password` are
 rejected.
 
 Target resolution uses the same [session target error matrix](/cli/tui#session-target-errors)
-as `aurotrone tui`.
+as `max tui`.
 
-The bearer token is passed through environment variables, not argv. Aurotrone launches Claude Code with `--strict-mcp-config --mcp-config <path>` so ambient Claude MCP servers do not join the attached session. Normal launches (without `--print-config`) revoke the grant when the Claude Code process exits.
+The bearer token is passed through environment variables, not argv. Max launches Claude Code with `--strict-mcp-config --mcp-config <path>` so ambient Claude MCP servers do not join the attached session. Normal launches (without `--print-config`) revoke the grant when the Claude Code process exits.
 
 The local MCP HTTP listener accepts JSON requests with a case-insensitive media type,
 such as `application/json` or `Application/JSON`. Unsupported media types such as `Application/XML` return HTTP 415.
@@ -63,7 +63,7 @@ and exit with code 1. The CLI attempts to revoke any returned token before exiti
 
 If an attached tool asks a structured question, answer it through the question
 controls in the Control UI or native app. An attach grant scopes tools to a
-session but does not identify an active Aurotrone run or its original caller
+session but does not identify an active Max run or its original caller
 permissions, so ordinary channel text cannot claim that question. See
 [Ask user](/tools/ask-user).
 

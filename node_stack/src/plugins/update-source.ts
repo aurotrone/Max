@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { AuroHubTrustErrorCode } from "../infra/aurohub-install-trust.js";
 import {
@@ -9,7 +9,7 @@ import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { unscopedPackageName } from "../infra/install-safe-path.js";
 import { resolveNpmSpecMetadata } from "../infra/install-source-utils.js";
 import {
-  compareAurotroneReleaseVersions,
+  compareMaxReleaseVersions,
   isExactSemverVersion,
   isPrereleaseSemverVersion,
   isPrereleaseResolutionAllowed,
@@ -117,7 +117,7 @@ export function createOperatorManagedPluginUpdateOutcome(
   const shadowed = shadowedInstallRecord
     ? ` It shadows the ${shadowedInstallRecord.source} install ${shadowedInstallRecord.spec ?? pluginId}${shadowedInstallRecord.installPath ? ` at ${shadowedInstallRecord.installPath}` : ""}.`
     : "";
-  const guidance = `This copy was not updated; verify it against ${coreVersion ?? "the updated Aurotrone version"} or remove it from plugins.load.paths.`;
+  const guidance = `This copy was not updated; verify it against ${coreVersion ?? "the updated Max version"} or remove it from plugins.load.paths.`;
   return {
     pluginId,
     status: "skipped",
@@ -132,7 +132,7 @@ export function createOperatorManagedPluginUpdateOutcome(
 }
 
 export type PluginUpdateSummary = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changed: boolean;
   outcomes: PluginUpdateOutcome[];
 };
@@ -148,7 +148,7 @@ export type PluginUpdateIntegrityDriftParams = {
 };
 
 export type UpdateInstalledPluginsParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   logger?: PluginUpdateLogger;
   pluginIds?: string[];
   skipIds?: Set<string>;
@@ -433,13 +433,13 @@ function resolveUnpinnedOfficialReleaseSpec(params: {
   if (
     recorded?.selectorKind !== "exact-version" ||
     !pinnedVersion ||
-    !official?.name.startsWith("@aurotrone/") ||
+    !official?.name.startsWith("@max/") ||
     recorded.name !== official.name ||
     !coreVersion
   ) {
     return undefined;
   }
-  const order = compareAurotroneReleaseVersions(pinnedVersion, coreVersion);
+  const order = compareMaxReleaseVersions(pinnedVersion, coreVersion);
   return order !== null && order <= 0 ? official.raw : undefined;
 }
 

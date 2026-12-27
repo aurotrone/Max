@@ -17,9 +17,9 @@ import { openNodeSqliteDatabase } from "../../src/infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../src/infra/sqlite-schema-facts.js";
 import { configureSqliteConnectionPragmas } from "../../src/infra/sqlite-wal.js";
 import {
-  readAurotroneAgentDatabaseIdentity,
-  registerAurotroneAgentDatabaseIdentity,
-} from "../../src/state/aurotrone-agent-db-identity.js";
+  readMaxAgentDatabaseIdentity,
+  registerMaxAgentDatabaseIdentity,
+} from "../../src/state/max-agent-db-identity.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.js";
 
 const { values } = parseArgs({
@@ -105,7 +105,7 @@ using db = openNodeSqliteDatabase(fixture, { allowExtension: true });
 db.loadExtension(extension, "sqlite3_bufprobe_init");
 admitSqliteSchema(db);
 enableNodeSqliteKyselyStatementCache(db);
-registerAurotroneAgentDatabaseIdentity(db);
+registerMaxAgentDatabaseIdentity(db);
 const maintenance = configureSqliteConnectionPragmas(db, {
   databasePath: fixture,
   autoCheckpointPages: 0,
@@ -127,7 +127,7 @@ const sqlitePragmas = Object.fromEntries(
   ].map((name) => [name, db.prepare(`PRAGMA ${name}`).get()]),
 );
 const database = { agentId: "main", path: fixture, db, walMaintenance: maintenance };
-const identity = readAurotroneAgentDatabaseIdentity(database);
+const identity = readMaxAgentDatabaseIdentity(database);
 const target = {
   sessionKey: `agent:main:${values.session}`,
   database: {
@@ -212,7 +212,7 @@ function openFreshReader() {
   reader.loadExtension(extension, "sqlite3_bufprobe_init");
   admitSqliteSchema(reader);
   enableNodeSqliteKyselyStatementCache(reader);
-  registerAurotroneAgentDatabaseIdentity(reader);
+  registerMaxAgentDatabaseIdentity(reader);
   reader.exec("PRAGMA mmap_size=0; PRAGMA cache_size=-2048");
   return reader;
 }

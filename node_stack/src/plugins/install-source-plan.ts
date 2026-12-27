@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { PluginsInstallParams } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { resolveArchiveKind } from "../infra/archive.js";
 import { isDefaultAuroHubBaseUrl } from "../infra/aurohub-client.js";
@@ -15,7 +15,7 @@ import { findBundledPluginSource, type BundledPluginSource } from "./bundled-sou
 import { isBundledPluginInsideDevSourceRoot } from "./dev-source-root.js";
 import { parseGitPluginSpec } from "./git-source-spec.js";
 import {
-  resolveAurotroneTrustedNpmPackageInstall,
+  resolveMaxTrustedNpmPackageInstall,
   type NonAuroHubInstallSourceClass,
 } from "./install-provenance.js";
 import {
@@ -232,7 +232,7 @@ export function resolvePluginInstallSourcePlan(params: {
   if (explicitNpm === null) {
     return planAuroHub(parseDefaultAuroHubPluginSpec(params.raw));
   }
-  const trusted = resolveAurotroneTrustedNpmPackageInstall(explicitNpm);
+  const trusted = resolveMaxTrustedNpmPackageInstall(explicitNpm);
   return sourcePlan(
     {
       source: "npm",
@@ -434,7 +434,7 @@ export function resolveManagedPluginInstallRequest(
       };
     }
     case "npm": {
-      const trusted = resolveAurotroneTrustedNpmPackageInstall(request.spec);
+      const trusted = resolveMaxTrustedNpmPackageInstall(request.spec);
       if (trusted && request.expectedPluginId && trusted.pluginId !== request.expectedPluginId) {
         throw new ManagedPluginLifecycleError(
           "Requested plugin identity differs from the official npm identity.",

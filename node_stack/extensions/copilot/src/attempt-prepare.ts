@@ -1,13 +1,13 @@
 import fsp from "node:fs/promises";
-import type { SandboxContext } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { SandboxContext } from "max/plugin-sdk/agent-harness-runtime";
 import {
   buildAgentHookContextChannelFields,
   buildEmbeddedForegroundPromptContext,
   isHostScopedAgentToolActive,
   resolveAgentDir,
   resolveSandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
 import { readNonEmptyString, readResolvedAttemptPath, resolveModelRef } from "./attempt-config.js";
 import type {
   AttemptParamsLike,
@@ -67,11 +67,11 @@ export function prepareCopilotAttemptContext(
         }
       : prepareOrdinaryAttempt(params)
   ) as AttemptParamsLike;
-  const hostSystemAgentActive = isHostScopedAgentToolActive("aurotrone");
+  const hostSystemAgentActive = isHostScopedAgentToolActive("max");
   const ringZeroSystemAgentRun =
     hostSystemAgentActive &&
     input.toolsAllow?.length === 1 &&
-    input.toolsAllow[0]?.trim().toLowerCase() === "aurotrone";
+    input.toolsAllow[0]?.trim().toLowerCase() === "max";
   const messages = [...(input.messages ?? [])];
   const modelRef = resolveModelRef(input);
   const resolvedWorkspaceForSandbox =

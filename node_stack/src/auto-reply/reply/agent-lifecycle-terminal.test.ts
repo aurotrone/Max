@@ -341,13 +341,13 @@ describe("createAgentLifecycleTerminalBackstop", () => {
       [
         kind,
         "selected_auth_profile_unavailable",
-        "This saved login isn't available. Choose another login under Models in the Aurotrone app or run `aurotrone configure`.",
+        "This saved login isn't available. Choose another login under Models in the Max app or run `max configure`.",
       ],
       [
         kind,
         AUTH_PROFILE_COOLDOWN_ERROR_CODE,
         kind === "typed"
-          ? "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`."
+          ? "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`."
           : "⚠️ The AI service needs a short break. Please try again in a few minutes.",
       ],
     ]),

@@ -69,12 +69,12 @@ describe("wrapNoteMessage", () => {
   it("widens note output columns so clack does not re-wrap copy-sensitive lines", () => {
     const message = [
       "- Found 1 session lock file.",
-      "- ~/.aurotrone/agents/main/sessions/9c2acae5-841f-4aea-936b-fdb513b60202.jsonl.lock pid=86519 (alive) age=2m47s stale=no",
+      "- ~/.max/agents/main/sessions/9c2acae5-841f-4aea-936b-fdb513b60202.jsonl.lock pid=86519 (alive) age=2m47s stale=no",
     ].join("\n");
     const rendered = renderNote(message);
     expect(rendered).not.toContain(".js\n");
     expect(rendered).toContain(
-      "- ~/.aurotrone/agents/main/sessions/9c2acae5-841f-4aea-936b-fdb513b60202.jsonl.lock",
+      "- ~/.max/agents/main/sessions/9c2acae5-841f-4aea-936b-fdb513b60202.jsonl.lock",
     );
   });
 

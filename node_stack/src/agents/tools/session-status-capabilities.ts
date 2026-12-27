@@ -68,7 +68,7 @@ export async function resolveSessionCapabilities(params: {
 
 export function formatSessionCapabilities(capabilities: SessionCapabilities): string {
   if (capabilities.checked === "unavailable") {
-    return `Capabilities: could not be checked (${capabilities.error ?? "unknown error"}). This is not evidence that Aurotrone lacks a capability.`;
+    return `Capabilities: could not be checked (${capabilities.error ?? "unknown error"}). This is not evidence that Max lacks a capability.`;
   }
   return [
     "Capabilities (this session only; other sessions, agents, or config can differ):",

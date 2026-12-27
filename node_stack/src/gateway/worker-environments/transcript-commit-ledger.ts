@@ -1,5 +1,5 @@
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { createPlacementWorkerMutation } from "./placement-worker-mutation.js";
 import {
   isWorkerTranscriptCommitBeginResult,
@@ -15,9 +15,9 @@ export type {
 } from "./transcript-commit-store.worker-contract.js";
 
 export function createWorkerTranscriptCommitStore(
-  options: { database?: AurotroneStateDatabase } = {},
+  options: { database?: MaxStateDatabase } = {},
 ) {
-  const context = captureAurotroneStateWorkerContext({ path: options.database?.path });
+  const context = captureMaxStateWorkerContext({ path: options.database?.path });
   const execute = <Key extends keyof WorkerTranscriptCommitOperations>(
     command: { type: Key; input: WorkerTranscriptCommitOperations[Key]["input"] },
     readReceipt: (facts: unknown) => WorkerTranscriptCommitOperations[Key]["output"] | undefined,

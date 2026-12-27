@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { z } from "zod";
 import { validateSystemRunExecutionContext } from "../../packages/gateway-protocol/src/system-run-execution-context.js";
 import {
@@ -49,7 +49,7 @@ import {
 import { stageTerminalUpload } from "../infra/terminal-file-upload.js";
 import { logWarn } from "../logger.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../shared/node-desktop-stream.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { createNodeInvokeResponder, type NodeHostClient } from "./client.js";
 import { invokeNodeWorkerComputerCommand, type NodeWorkerComputer } from "./computer-command.js";
 import { invokeNodeDesktopStream } from "./desktop-stream-command.js";
@@ -387,9 +387,9 @@ export async function handleInvoke(
       }
 
       let snapshot: ExecApprovalsSnapshot;
-      let context: ReturnType<typeof captureAurotroneStateWorkerContext>;
+      let context: ReturnType<typeof captureMaxStateWorkerContext>;
       try {
-        context = captureAurotroneStateWorkerContext();
+        context = captureMaxStateWorkerContext();
         snapshot = await readExecApprovalsSnapshotAsync(context);
         assertCurrent();
       } catch (err) {

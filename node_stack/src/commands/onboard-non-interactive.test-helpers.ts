@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect } from "vitest";
 import { listAgentEntries, resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 
@@ -74,21 +74,21 @@ export function readOnboardFirstMockCall(mock: unknown, label: string): unknown[
 }
 
 export function createOnboardTestConfigStore() {
-  const configStore = new Map<string, AurotroneConfig>();
+  const configStore = new Map<string, MaxConfig>();
 
   function resolveConfigPath() {
-    const override = process.env.AUROTRONE_CONFIG_PATH?.trim();
+    const override = process.env.MAX_CONFIG_PATH?.trim();
     if (override) {
       return override;
     }
-    const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
+    const stateDir = process.env.MAX_STATE_DIR?.trim();
     if (!stateDir) {
-      throw new Error("AUROTRONE_STATE_DIR must be set before config IO in this test");
+      throw new Error("MAX_STATE_DIR must be set before config IO in this test");
     }
-    return path.join(stateDir, "aurotrone.json");
+    return path.join(stateDir, "max.json");
   }
 
-  function readConfig(): AurotroneConfig {
+  function readConfig(): MaxConfig {
     return configStore.get(resolveConfigPath()) ?? {};
   }
 
@@ -125,8 +125,8 @@ export function createOnboardStateDirHarness(getTempHome: () => string | undefin
       throw new Error("temp home not initialized");
     }
     const stateDir = await fs.realpath(await fs.mkdtemp(path.join(tempHome, prefix)));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    deleteTestEnvValue("AUROTRONE_CONFIG_PATH");
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    deleteTestEnvValue("MAX_CONFIG_PATH");
     try {
       await run(stateDir);
     } finally {
@@ -139,25 +139,25 @@ export function createOnboardStateDirHarness(getTempHome: () => string | undefin
 
 export function prepareOnboardGatewayTestEnv() {
   const skipKeys = [
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_GMAIL_WATCHER",
-    "AUROTRONE_SKIP_CRON",
-    "AUROTRONE_SKIP_CANVAS_HOST",
-    "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_GMAIL_WATCHER",
+    "MAX_SKIP_CRON",
+    "MAX_SKIP_CANVAS_HOST",
+    "MAX_SKIP_BROWSER_CONTROL_SERVER",
   ];
   const snapshot = captureEnv([
     "HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
     ...skipKeys,
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
   ]);
   for (const key of skipKeys) {
     setTestEnvValue(key, "1");
   }
-  deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-  deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
+  deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+  deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
   return snapshot;
 }
 
@@ -165,7 +165,7 @@ export function createOnboardLocalDaemonOptions(stateDir: string) {
   return {
     nonInteractive: true,
     mode: "local" as const,
-    workspace: path.join(stateDir, "aurotrone"),
+    workspace: path.join(stateDir, "max"),
     authChoice: "skip" as const,
     skipSkills: true,
     skipHealth: false,
@@ -188,8 +188,8 @@ export async function expectOnboardLocalJsonSetupFailure(params: {
 }
 
 export async function mockOnboardingAgent(params: {
-  config: AurotroneConfig;
-  baseConfig?: AurotroneConfig;
+  config: MaxConfig;
+  baseConfig?: MaxConfig;
   workspace: string;
 }) {
   const bootstrapPending = listAgentEntries(params.config).length === 0;

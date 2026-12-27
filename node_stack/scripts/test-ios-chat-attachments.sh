@@ -6,7 +6,7 @@ cd "$root"
 baseline="${1:-}"
 output="$root/apps/ios/build/LifecycleTestResults"
 mkdir -p "$output"
-scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/aurotrone-attachments.XXXXXX")"
+scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/max-attachments.XXXXXX")"
 fixture_pid=""
 simulator=""
 before_checkout=""
@@ -38,23 +38,23 @@ printf 'Candidate: %s\nBaseline: %s\nDevice: %s\nRuntime: %s\n' \
   "$(git rev-parse HEAD)" "$baseline" "$device" "$runtime" > "$output/Attachment-provenance.txt"
 shasum -a 256 apps/ios/Tests/Fixtures/managed-document-message.json >> "$output/Attachment-provenance.txt"
 
-export TEST_RUNNER_AUROTRONE_IOS_LIVE_GATEWAY=1
-export TEST_RUNNER_AUROTRONE_IOS_LIVE_SETUP_CODE='{"url":"ws://127.0.0.1:19876","token":"synthetic-navigation-token"}'
-export TEST_RUNNER_AUROTRONE_IOS_ATTACHMENT_FIXTURE_URL=http://127.0.0.1:19876
+export TEST_RUNNER_MAX_IOS_LIVE_GATEWAY=1
+export TEST_RUNNER_MAX_IOS_LIVE_SETUP_CODE='{"url":"ws://127.0.0.1:19876","token":"synthetic-navigation-token"}'
+export TEST_RUNNER_MAX_IOS_ATTACHMENT_FIXTURE_URL=http://127.0.0.1:19876
 
 run_test() {
   local tree="$1" stage="$2" suite="$3" expected_marker="$4"
-  local scheme=Aurotrone result="$output/Attachment-${stage}-${suite}.xcresult"
+  local scheme=Max result="$output/Attachment-${stage}-${suite}.xcresult"
   local log="$output/Attachment-${stage}-${suite}.log" status=0
-  local tests=(-only-testing:AurotroneTests/ManagedDocumentEnvelopeTests)
+  local tests=(-only-testing:MaxTests/ManagedDocumentEnvelopeTests)
   if [[ "$suite" == ui ]]; then
-    scheme=AurotroneUITests
-    tests=(-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testManagedDocumentDownloadAndSystemShare)
+    scheme=MaxUITests
+    tests=(-only-testing:MaxUITests/MaxSnapshotUITests/testManagedDocumentDownloadAndSystemShare)
   elif [[ "$stage" == after ]]; then
-    tests+=(-only-testing:AurotroneTests/IOSMediaArtifactLoaderTests -only-testing:AurotroneTests/AurotroneTypographyTests)
+    tests+=(-only-testing:MaxTests/IOSMediaArtifactLoaderTests -only-testing:MaxTests/MaxTypographyTests)
   fi
   local test_action=test
-  local project_args=(-project "$tree/apps/ios/Aurotrone.xcodeproj")
+  local project_args=(-project "$tree/apps/ios/Max.xcodeproj")
   if [[ "$stage" == after && "${IOS_TEST_BUILD_PREPARED:-false}" == true ]]; then
     test_action=test-without-building
     project_args+=(-clonedSourcePackagesDirPath "$root/apps/ios/build/SourcePackages")
@@ -84,7 +84,7 @@ run_test() {
 
 run_revision() {
   local tree="$1" stage="$2"
-  simulator="$(xcrun simctl create "Aurotrone attachments $stage $$" "$device" "$runtime")"
+  simulator="$(xcrun simctl create "Max attachments $stage $$" "$device" "$runtime")"
   xcrun simctl boot "$simulator"
   xcrun simctl bootstatus "$simulator" -b
   xcrun simctl status_bar "$simulator" override --time 09:41 --batteryState charged --batteryLevel 100
@@ -102,11 +102,11 @@ run_revision() {
   node "$root/scripts/test-ios-shell-gateway.mjs" --attachments > "$output/Attachment-$stage-gateway.log" 2>&1 &
   fixture_pid=$!
   if [[ "$stage" == before ]]; then
-    export TEST_RUNNER_AUROTRONE_IOS_ATTACHMENT_BASELINE=1
+    export TEST_RUNNER_MAX_IOS_ATTACHMENT_BASELINE=1
     run_test "$tree" "$stage" envelope MANAGED_DOCUMENT_METADATA_LOST
     run_test "$tree" "$stage" ui MANAGED_DOCUMENT_DOWNLOAD_MISSING
   else
-    unset TEST_RUNNER_AUROTRONE_IOS_ATTACHMENT_BASELINE
+    unset TEST_RUNNER_MAX_IOS_ATTACHMENT_BASELINE
     run_test "$tree" "$stage" envelope ""
     run_test "$tree" "$stage" ui ""
   fi
@@ -123,17 +123,17 @@ if [[ -n "$baseline" ]]; then
   GIT_NO_LAZY_FETCH=1 git cat-file -e "$baseline^{commit}" || git -c gc.auto=0 fetch --no-tags origin "$baseline"
 
 
-  if ! git cat-file -e "$baseline:apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatFileAttachment.swift" 2>/dev/null; then
+  if ! git cat-file -e "$baseline:apps/shared/MaxKit/Sources/MaxChatUI/ChatFileAttachment.swift" 2>/dev/null; then
     before_checkout="$scratch/before"
     git worktree add --detach "$before_checkout" "$baseline"
     mkdir -p "$before_checkout/apps/ios/Tests/Fixtures"
     cp apps/ios/Tests/ManagedDocumentEnvelopeTests.swift "$before_checkout/apps/ios/Tests/"
     cp apps/ios/Tests/Fixtures/managed-document-message.json "$before_checkout/apps/ios/Tests/Fixtures/"
-    cp apps/ios/UITests/AurotroneSnapshotUITests.swift "$before_checkout/apps/ios/UITests/"
+    cp apps/ios/UITests/MaxSnapshotUITests.swift "$before_checkout/apps/ios/UITests/"
     (cd "$before_checkout" && pnpm install --frozen-lockfile)
-    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/AurotroneKit/Sources
+    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/MaxKit/Sources
     run_revision "$before_checkout" before
-    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/AurotroneKit/Sources
+    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/MaxKit/Sources
   fi
 fi
 run_revision "$root" after

@@ -1,13 +1,13 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   hasNonEmptyString,
   normalizeOptionalLowercaseString as normalizeEvidenceStatus,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { hasAnyNonEmptyString as hasNonEmptyStringArray } from "../delivery-evidence-values.js";
 import type { ReplyDeliveryState } from "../reply-completion.js";
 import { hasVisibleAgentPayload } from "./message-visibility.js";

@@ -11,8 +11,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("setup migration target lock", () => {
   it("rejects a concurrent profile operation with the active holder", async () => {
-    await withEnvAsync({ AUROTRONE_PROFILE: "lock-test" }, async () => {
-      const stateDir = tempDirs.make("aurotrone-setup-target-lock-");
+    await withEnvAsync({ MAX_PROFILE: "lock-test" }, async () => {
+      const stateDir = tempDirs.make("max-setup-target-lock-");
       const firstAcquiredGate = createEnteredGate();
       const first = withSetupMigrationTargetLock(stateDir, firstAcquiredGate.wait);
       await firstAcquiredGate.entered;

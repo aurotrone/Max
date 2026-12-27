@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveExtraParams } from "./extra-params.js";
 import { createRunEntryCandidatePlanner } from "./run-entry-runtime.js";
 
 const requested = { provider: "openai", model: "gpt-5.4" };
 
 function planner(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessionEntry?: Parameters<typeof createRunEntryCandidatePlanner>[0]["sessionEntry"],
 ) {
   return createRunEntryCandidatePlanner({ cfg, requested, agentId: "main", sessionEntry });
@@ -18,7 +18,7 @@ describe("central candidate planner profile selection", () => {
     async (modelId) => {
       const { resolveInitialThinkLevel } = await import("./run/runtime-resolution.js");
       const provider = "zai";
-      const cfg = { agents: { defaults: { modelProfile: "aurotrone/zai-glm-5-3" } } };
+      const cfg = { agents: { defaults: { modelProfile: "max/zai-glm-5-3" } } };
       const row = { provider, id: "glm-5.2", reasoning: true };
       const plan = createRunEntryCandidatePlanner({
         cfg,
@@ -26,9 +26,9 @@ describe("central candidate planner profile selection", () => {
         agentId: "main",
         thinking: { catalog: [row] },
       });
-      const result = await plan(provider, modelId, "aurotrone");
+      const result = await plan(provider, modelId, "max");
       expect(result.preparedModelProfile?.modelProfile.resolved).toMatchObject({
-        profileId: "aurotrone/zai-glm-5-3",
+        profileId: "max/zai-glm-5-3",
         context: { canonicalModelId: modelId, wireModelId: row.id },
       });
       const input = {
@@ -36,7 +36,7 @@ describe("central candidate planner profile selection", () => {
         provider,
         modelId,
         model: row,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         preparedModelProfile: result.preparedModelProfile,
       };
       expect(resolveInitialThinkLevel(input)).toBe("max");
@@ -46,7 +46,7 @@ describe("central candidate planner profile selection", () => {
   );
 
   it("keeps automatic provider policy without configured selection", async () => {
-    const result = await planner({})(requested.provider, requested.model, "aurotrone");
+    const result = await planner({})(requested.provider, requested.model, "max");
     expect(result.preparedModelProfile).toBeDefined();
     expect(result.preparedModelProfile?.modelProfile.resolved.selection.source).toBe("class");
   });
@@ -56,11 +56,11 @@ describe("central candidate planner profile selection", () => {
     const modelId = requested.model;
     const defaults = { parallel_tool_calls: true, text_verbosity: "low" };
     for (const [provider, profileId, expected] of [
-      ["openai", "aurotrone/openai-gpt-5", defaults],
-      ["azure-openai-responses", "aurotrone/gpt-5", undefined],
-      ["openai", "aurotrone/openai-gpt-5", defaults],
+      ["openai", "max/openai-gpt-5", defaults],
+      ["azure-openai-responses", "max/gpt-5", undefined],
+      ["openai", "max/openai-gpt-5", defaults],
     ] as const) {
-      const { preparedModelProfile: prepared } = await plan(provider, modelId, "aurotrone");
+      const { preparedModelProfile: prepared } = await plan(provider, modelId, "max");
       expect(prepared?.modelProfile.resolved).toMatchObject({
         profileId,
         context: { providerId: provider, canonicalModelId: modelId },
@@ -82,9 +82,9 @@ describe("central candidate planner profile selection", () => {
     const row = { provider: target.provider, id: target.model, contextWindow: 128_000 };
     const input = { cfg: {}, requested: target, agentId: "main" };
     const plan = createRunEntryCandidatePlanner({ ...input, thinking: { catalog: [row] } });
-    const initial = await plan(target.provider, target.model, "aurotrone");
+    const initial = await plan(target.provider, target.model, "max");
     expect(initial.preparedModelProfile?.modelProfile.resolved).toMatchObject({
-      profileId: "aurotrone/zai-glm-5-2",
+      profileId: "max/zai-glm-5-2",
       selection: { source: "model" },
     });
     expect(initial.preparedModelProfile?.modelProfile.resolved.context).not.toHaveProperty(
@@ -99,20 +99,20 @@ describe("central candidate planner profile selection", () => {
         loadCatalog: async () => [{ ...row, parameterCount: 20_000_000_001 }],
       },
     });
-    const next = await refresh(target.provider, target.model, "aurotrone");
+    const next = await refresh(target.provider, target.model, "max");
     expect(next.preparedModelProfile).not.toBe(initial.preparedModelProfile);
     expect(next.preparedModelProfile?.modelProfile.resolved).toMatchObject({
-      profileId: "aurotrone/zai-glm-5-2",
+      profileId: "max/zai-glm-5-2",
       selection: { source: "model" },
       context: { modelSizeClass: "medium" },
     });
   });
 
   it("honors configured selection and reuses the unchanged prepared profile", async () => {
-    const plan = planner({ agents: { defaults: { modelProfile: "aurotrone/base" } } });
-    const first = await plan(requested.provider, requested.model, "aurotrone");
-    const second = await plan(requested.provider, requested.model, "aurotrone");
-    expect(first.preparedModelProfile?.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    const plan = planner({ agents: { defaults: { modelProfile: "max/base" } } });
+    const first = await plan(requested.provider, requested.model, "max");
+    const second = await plan(requested.provider, requested.model, "max");
+    expect(first.preparedModelProfile?.modelProfile.resolved.profileId).toBe("max/base");
     expect(first.preparedModelProfile?.modelProfile.resolved.selection.source).toBe(
       "defaults-explicit",
     );
@@ -122,31 +122,31 @@ describe("central candidate planner profile selection", () => {
   it("lets agent auto mask a named default", async () => {
     const plan = planner({
       agents: {
-        defaults: { modelProfile: "aurotrone/base" },
+        defaults: { modelProfile: "max/base" },
         entries: { main: { modelProfile: "auto" } },
       },
     });
-    const result = await plan(requested.provider, requested.model, "aurotrone");
-    const automatic = await planner({})(requested.provider, requested.model, "aurotrone");
+    const result = await plan(requested.provider, requested.model, "max");
+    const automatic = await planner({})(requested.provider, requested.model, "max");
     expect(result.preparedModelProfile?.modelProfile.resolved.profileId).toBe(
       automatic.preparedModelProfile?.modelProfile.resolved.profileId,
     );
-    expect(result.preparedModelProfile?.modelProfile.resolved.profileId).not.toBe("aurotrone/base");
+    expect(result.preparedModelProfile?.modelProfile.resolved.profileId).not.toBe("max/base");
     expect(result.preparedModelProfile?.modelProfile.resolved.selection.source).toBe("class");
   });
 
   it("defers a profile that does not apply until concrete routing", async () => {
     const result = await planner({
-      agents: { defaults: { modelProfile: "aurotrone/google-gemini-3-5-flash" } },
-    })(requested.provider, requested.model, "aurotrone");
+      agents: { defaults: { modelProfile: "max/google-gemini-3-5-flash" } },
+    })(requested.provider, requested.model, "max");
     expect(result.preparedModelProfile).toBeUndefined();
   });
 
   it("defers pinned native preparation", async () => {
     const result = await planner(
-      { agents: { defaults: { modelProfile: "aurotrone/base" } } },
+      { agents: { defaults: { modelProfile: "max/base" } } },
       { agentHarnessId: "codex", modelSelectionLocked: true },
-    )(requested.provider, requested.model, "aurotrone");
+    )(requested.provider, requested.model, "max");
     expect(result.preparedModelProfile).toBeUndefined();
   });
 
@@ -155,10 +155,10 @@ describe("central candidate planner profile selection", () => {
     { agentHarnessId: "codex", modelSelectionLocked: true, pluginOwnerId: "plugin" },
   ])("does not pin an unlocked or plugin-owned session: %o", async (sessionEntry) => {
     const result = await planner(
-      { agents: { defaults: { modelProfile: "aurotrone/base" } } },
+      { agents: { defaults: { modelProfile: "max/base" } } },
       sessionEntry,
-    )(requested.provider, requested.model, "aurotrone");
-    expect(result.preparedModelProfile?.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    )(requested.provider, requested.model, "max");
+    expect(result.preparedModelProfile?.modelProfile.resolved.profileId).toBe("max/base");
   });
 
   it("does not defer an unknown profile error", async () => {
@@ -166,7 +166,7 @@ describe("central candidate planner profile selection", () => {
       planner({ agents: { defaults: { modelProfile: "unknown/missing" } } })(
         requested.provider,
         requested.model,
-        "aurotrone",
+        "max",
       ),
     ).rejects.toThrow("Unknown profile: unknown/missing");
   });

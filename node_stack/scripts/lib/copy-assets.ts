@@ -12,7 +12,7 @@ export function resolveBuildCopyContext(importMetaUrl: string): BuildCopyContext
   return {
     prefix: `[${path.basename(filePath, path.extname(filePath))}]`,
     projectRoot: path.resolve(path.dirname(filePath), ".."),
-    verbose: process.env.AUROTRONE_BUILD_VERBOSE === "1",
+    verbose: process.env.MAX_BUILD_VERBOSE === "1",
   };
 }
 

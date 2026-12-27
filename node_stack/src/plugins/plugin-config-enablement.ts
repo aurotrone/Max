@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { omitRetiredDreamingConfig } from "./config-normalization-shared.js";
 import { normalizePluginId, normalizePluginsConfig } from "./config-state.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
@@ -10,7 +10,7 @@ export type PluginConfigEnablement =
   | { mode: "invalid"; error: string };
 
 export function resolvePluginConfigEnablement(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   manifest?: PluginManifestRecord;
 }): PluginConfigEnablement {

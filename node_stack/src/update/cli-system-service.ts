@@ -247,7 +247,7 @@ export async function updateSystemServicePackage(
   }
   if (!path.isAbsolute(executable) || (!bun && !isNodeRuntime(executable))) {
     throw new Error(
-      `The recorded executable ${JSON.stringify(executable)} is not an absolute Node/Bun runtime. Use a direct runtime command, for example ExecStart=/usr/bin/node /usr/lib/node_modules/aurotrone/aurotrone.mjs gateway run (or an absolute compatible Bun path), not ExecStart=/usr/bin/aurotrone gateway run. Preserve the unit's existing arguments and selectors. ${nextStep}`,
+      `The recorded executable ${JSON.stringify(executable)} is not an absolute Node/Bun runtime. Use a direct runtime command, for example ExecStart=/usr/bin/node /usr/lib/node_modules/max/Max.mjs gateway run (or an absolute compatible Bun path), not ExecStart=/usr/bin/max gateway run. Preserve the unit's existing arguments and selectors. ${nextStep}`,
     );
   }
   const failed = (check: string) => (cause: unknown) => {
@@ -283,8 +283,8 @@ export async function updateSystemServicePackage(
   const env = await createGlobalInstallEnv(
     {
       ...process.env,
-      AUROTRONE_UPDATE_RUN_ID: undefined,
-      AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
+      MAX_UPDATE_RUN_ID: undefined,
+      MAX_UPDATE_RUN_HANDOFF: undefined,
     },
     installTarget,
   );
@@ -292,7 +292,7 @@ export async function updateSystemServicePackage(
   const installed = await runGlobalPackageUpdateSteps({
     installTarget,
     installSpec: target.spec,
-    packageName: "aurotrone",
+    packageName: "max",
     packageRoot: root,
     runCommand: (argv, options) =>
       runCommandWithTimeout(argv, {
@@ -335,12 +335,12 @@ export async function updateSystemServicePackage(
     }
     if (installed.recovery.packageRollbackVerified !== true) {
       throw new Error(
-        `aurotrone ${target.version} did not start: ${start.stderrTail} The previous package could not be verified as restored; ${unit.unitName} needs manual recovery. Check: ${checks}`,
+        `max ${target.version} did not start: ${start.stderrTail} The previous package could not be verified as restored; ${unit.unitName} needs manual recovery. Check: ${checks}`,
       );
     }
     const restored = await restartUntilStarted(unit.unitName, TRIAL_BUDGET_MS);
     throw new Error(
-      `aurotrone ${target.version} did not start: ${start.stderrTail} Restored aurotrone ${VERSION}; ${"port" in restored ? `${unit.unitName} serves a started Gateway on port ${restored.port} again.` : `${unit.unitName} did not restart on it: ${restored.failure}`} State the new version already migrated stays migrated. Check: ${checks}`,
+      `max ${target.version} did not start: ${start.stderrTail} Restored max ${VERSION}; ${"port" in restored ? `${unit.unitName} serves a started Gateway on port ${restored.port} again.` : `${unit.unitName} did not restart on it: ${restored.failure}`} State the new version already migrated stays migrated. Check: ${checks}`,
     );
   }
   const alreadyCurrent = installed.reason === "already-current";

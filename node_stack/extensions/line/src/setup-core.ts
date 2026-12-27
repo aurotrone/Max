@@ -1,14 +1,14 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
 import type {
   ChannelSetupAdapter,
   ChannelSetupInput,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
+  MaxConfig,
+} from "max/plugin-sdk/setup";
 import {
   createSetupInputPresenceValidator,
   patchScopedAccountConfig,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { hasLineCredentials } from "./account-helpers.js";
 import { resolveLineAccount } from "./accounts.js";
 
@@ -19,12 +19,12 @@ type LineSetupInput = ChannelSetupInput & {
 };
 
 export function patchLineAccountConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   patch: Record<string, unknown>;
   clearFields?: string[];
   enabled?: boolean;
-}): AurotroneConfig {
+}): MaxConfig {
   return patchScopedAccountConfig({
     cfg: params.cfg,
     channelKey: "line",
@@ -40,7 +40,7 @@ export function patchLineAccountConfig(params: {
   });
 }
 
-export function isLineConfigured(cfg: AurotroneConfig, accountId: string): boolean {
+export function isLineConfigured(cfg: MaxConfig, accountId: string): boolean {
   return hasLineCredentials(resolveLineAccount({ cfg, accountId }));
 }
 

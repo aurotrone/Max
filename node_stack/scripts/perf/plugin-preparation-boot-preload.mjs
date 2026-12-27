@@ -3,8 +3,8 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import workerThreads from "node:worker_threads";
 
-const key = "aurotrone.plugin-preparation-boot";
-const output = workerThreads.getEnvironmentData(key) ?? process.env.AUROTRONE_PLUGIN_BOOT_OUTPUT;
+const key = "max.plugin-preparation-boot";
+const output = workerThreads.getEnvironmentData(key) ?? process.env.MAX_PLUGIN_BOOT_OUTPUT;
 if (!output) {
   throw new Error("Plugin boot preload requires its isolated output directory");
 }

@@ -142,7 +142,7 @@ function main([command, artifacts, ...args]) {
       );
     const anchor = path.join(
       path.dirname(root),
-      `.aurotrone.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
+      `.max.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
     );
     const candidate = {
       version: packed("package.json").version,
@@ -188,7 +188,7 @@ function main([command, artifacts, ...args]) {
     assert.deepEqual(actual.build, value.candidate.build);
     if (value.interruption?.candidateTreeDigest) {
       assert.equal(
-        treeDigest(value.root, ".aurotrone-launcher"),
+        treeDigest(value.root, ".max-launcher"),
         value.interruption.candidateTreeDigest,
         "candidate package tree changed",
       );
@@ -262,7 +262,7 @@ function main([command, artifacts, ...args]) {
       helperPreserved: true,
       previousManifest,
       previousTreeDigest: treeDigest(path.join(value.anchor, "previous")),
-      candidateTreeDigest: treeDigest(value.root, ".aurotrone-launcher"),
+      candidateTreeDigest: treeDigest(value.root, ".max-launcher"),
       previousIdentity: identity(path.join(value.anchor, "previous")),
       cut: fault.cut,
     };
@@ -328,7 +328,7 @@ function main([command, artifacts, ...args]) {
       repairRunId: read(path.join(artifacts, "repair-status.json")).lastRun.runId,
       serving: packageIdentity(value.root),
       servingUnchanged:
-        treeDigest(value.root, ".aurotrone-launcher") === value.interruption.candidateTreeDigest,
+        treeDigest(value.root, ".max-launcher") === value.interruption.candidateTreeDigest,
       retainedBytesPreserved: preserved(),
       settingsPreserved: assertSettings(),
     };

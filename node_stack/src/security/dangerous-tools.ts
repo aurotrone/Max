@@ -22,7 +22,7 @@ export const DEFAULT_GATEWAY_HTTP_TOOL_DENY = [
   "nodes",
   "computer",
   "mobile_ui",
-  "aurotrone",
+  "max",
 ] as const;
 
 export const GATEWAY_CONTROL_PLANE_TOOLS = [AUTOMATIONS_TOOL_NAME, "gateway", "plugins"] as const;
@@ -39,7 +39,7 @@ export const GATEWAY_OWNER_ONLY_CORE_TOOLS = [
   "nodes",
   "computer",
   "mobile_ui",
-  "aurotrone",
+  "max",
   "intent",
 ] as const;
 

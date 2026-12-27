@@ -19,9 +19,9 @@ export async function fetchXService(
     };
   const [{ fetchWithSsrFGuard }, { responseWithRelease }, { fetchWithRuntimeDispatcher }] =
     await Promise.all([
-      import("aurotrone/plugin-sdk/ssrf-runtime"),
-      import("aurotrone/plugin-sdk/fetch-runtime"),
-      import("aurotrone/plugin-sdk/runtime-fetch"),
+      import("max/plugin-sdk/ssrf-runtime"),
+      import("max/plugin-sdk/fetch-runtime"),
+      import("max/plugin-sdk/runtime-fetch"),
     ]);
   const guarded = await fetchWithSsrFGuard({
     url,

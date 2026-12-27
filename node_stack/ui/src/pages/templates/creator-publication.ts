@@ -3,7 +3,7 @@ import type {
   TemplatesDraftsPublishResult,
   TemplatesDraftsReviewResult,
   TemplatesDraftsSignInResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { createChangeListeners } from "../../../../src/shared/listeners.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationContext } from "../../app/context.ts";

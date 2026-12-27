@@ -8,11 +8,11 @@ import {
   createFakeThreadStartResponse,
 } from "../../../../scripts/e2e/lib/codex-app-server-fixture.mjs";
 
-const requestLog = process.env.AUROTRONE_QA_CODEX_HEARTBEAT_LOG;
-const appServerVersion = process.env.AUROTRONE_QA_CODEX_APP_SERVER_VERSION;
-const compactMode = process.env.AUROTRONE_QA_CODEX_HEARTBEAT_COMPACT_MODE;
-const providerBaseUrl = process.env.AUROTRONE_QA_CODEX_HEARTBEAT_PROVIDER_BASE_URL;
-const proofMode = process.env.AUROTRONE_QA_CODEX_HEARTBEAT_PROOF_MODE;
+const requestLog = process.env.MAX_QA_CODEX_HEARTBEAT_LOG;
+const appServerVersion = process.env.MAX_QA_CODEX_APP_SERVER_VERSION;
+const compactMode = process.env.MAX_QA_CODEX_HEARTBEAT_COMPACT_MODE;
+const providerBaseUrl = process.env.MAX_QA_CODEX_HEARTBEAT_PROVIDER_BASE_URL;
+const proofMode = process.env.MAX_QA_CODEX_HEARTBEAT_PROOF_MODE;
 const appServerMode = process.argv.includes("--app-server");
 
 const threadId = "thread-qa-codex-heartbeat";
@@ -131,9 +131,9 @@ function runAppServer() {
         sendResult(
           message.id,
           createFakeInitializeResponse({
-            name: "aurotrone-qa-codex-heartbeat",
+            name: "max-qa-codex-heartbeat",
             version: appServerVersion,
-            userAgent: `aurotrone/${appServerVersion} (test)`,
+            userAgent: `max/${appServerVersion} (test)`,
           }),
         );
         return;
@@ -269,7 +269,7 @@ async function installProviderRedirect() {
       );
     }
     const compactionUrl = pathToFileURL(path.join(distDir, compactionChunks[0])).href;
-    const holdKey = "aurotrone.qa.codex-heartbeat-host-compaction-commit";
+    const holdKey = "max.qa.codex-heartbeat-host-compaction-commit";
     globalThis[Symbol.for(holdKey)] = async ({ sessionId, sessionKey }) => {
       const response = await originalFetch(`${providerBaseUrl}/qa/host-compaction-commit`, {
         method: "POST",
@@ -315,7 +315,7 @@ async function installProviderRedirect() {
     throw new Error(`expected one built AI transport host chunk, found ${hostChunks.length}`);
   }
   await import(pathToFileURL(path.join(distDir, hostChunks[0])).href);
-  const { configureAiTransportHost, getAiTransportHost } = await import("@aurotrone/ai");
+  const { configureAiTransportHost, getAiTransportHost } = await import("@max/ai");
   const host = getAiTransportHost();
   const buildModelFetch = host.buildModelFetch;
   configureAiTransportHost({

@@ -1,4 +1,4 @@
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   loadDeliveryQueueEntryInDatabase,
   type DeliveryQueueReadMode,
@@ -21,7 +21,7 @@ export function loadDeliveryQueueEntry(
   context?: DeliveryQueueStateContext,
 ) {
   return loadDeliveryQueueEntryInDatabase(
-    openAurotroneStateDatabase({ env: resolveDeliveryQueueStateEnv(stateDir, context) }),
+    openMaxStateDatabase({ env: resolveDeliveryQueueStateEnv(stateDir, context) }),
     queueName,
     id,
     mode,
@@ -30,7 +30,7 @@ export function loadDeliveryQueueEntry(
 
 export function getDeliveryQueueEntryStatus(queueName: string, id: string, stateDir?: string) {
   return getDeliveryQueueEntryOwnersInDatabase(
-    openAurotroneStateDatabase({ env: resolveDeliveryQueueStateEnv(stateDir) }),
+    openMaxStateDatabase({ env: resolveDeliveryQueueStateEnv(stateDir) }),
     [queueName],
     id,
   ).get(queueName)?.status;
@@ -39,6 +39,6 @@ export function getDeliveryQueueEntryStatus(queueName: string, id: string, state
 export function seedDeliveryQueueEntry(params: UpsertDeliveryQueueEntryParams): boolean {
   return upsertDeliveryQueueEntryInDatabase(
     params,
-    openAurotroneStateDatabase({ env: resolveDeliveryQueueStateEnv(params.stateDir) }),
+    openMaxStateDatabase({ env: resolveDeliveryQueueStateEnv(params.stateDir) }),
   );
 }

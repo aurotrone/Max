@@ -9,9 +9,9 @@ import {
   requireVisitorPublicationPolicy,
 } from "./github-publication-requester.test-support.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 
 export async function createPublicationMemberFixture() {
   return configurePublicationMember(await createRequesterPolicyFixture());
@@ -20,7 +20,7 @@ export async function createPublicationMemberFixture() {
 export async function configurePublicationMember<
   T extends Awaited<ReturnType<typeof createRequesterPolicyFixture>>,
 >(f: T) {
-  f.config.gateway!.aurotroneId = { enabled: true };
+  f.config.gateway!.maxId = { enabled: true };
   f.config.gateway!.roles!.definitions.operator = {
     scopes: ["operator.read", "operator.write"],
     agents: "*",
@@ -33,8 +33,8 @@ export async function configurePublicationMember<
     role: "operator",
     authority: { auroId: "publication-auro", rootPub: "publication-root", listedSeq: 1 },
   };
-  let current: AurotroneIdTunnelPrincipal | undefined = principal;
-  setAurotroneIdTunnelPrincipalLookup(() => current);
+  let current: MaxIdTunnelPrincipal | undefined = principal;
+  setMaxIdTunnelPrincipalLookup(() => current);
   const config = requireVisitorPublicationPolicy(f);
   await setCanonicalUserProfileRole(f.guestProfile, "operator");
   const capture = () =>
@@ -42,7 +42,7 @@ export async function configurePublicationMember<
       profileId: f.guestProfile,
       scopes: guestScopes,
       ...f.guestSource.session,
-      aurotroneIdPrincipal: principal,
+      maxIdPrincipal: principal,
     });
   return {
     ...f,
@@ -92,7 +92,7 @@ export function memberRetryMismatchCases() {
     },
     origin,
   };
-  const member = { ...historical, aurotroneIdPrincipal: principal, grant: null };
+  const member = { ...historical, maxIdPrincipal: principal, grant: null };
   type Case = {
     change: string;
     original: GitHubPublicationRequesterSnapshot;
@@ -107,7 +107,7 @@ export function memberRetryMismatchCases() {
     ["another session id", { origin: { ...origin, sessionId: "other" } }],
     ["another session lifecycle", { origin: { ...origin, lifecycleRevision: "other" } }],
     ["missing source session", { origin: undefined }],
-    ["a non-member losing its grant", { aurotroneIdPrincipal: undefined }],
+    ["a non-member losing its grant", { maxIdPrincipal: undefined }],
     [
       "a different member grant",
       { grant: { ...historical.grant!, grantId: "22222222-2222-4222-8222-222222222222" } },
@@ -130,7 +130,7 @@ export function memberRetryMismatchCases() {
     {
       change: "missing accepted member principal",
       original: member,
-      current: { ...member, aurotroneIdPrincipal: undefined },
+      current: { ...member, maxIdPrincipal: undefined },
     },
   );
   for (const [change, currentPrincipal] of [
@@ -144,7 +144,7 @@ export function memberRetryMismatchCases() {
     cases.push({
       change,
       original: member,
-      current: { ...member, aurotroneIdPrincipal: currentPrincipal },
+      current: { ...member, maxIdPrincipal: currentPrincipal },
     });
   }
   return cases;

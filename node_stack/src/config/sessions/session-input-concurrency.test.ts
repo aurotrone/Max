@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { listSessionPendingInputs } from "./session-accessor.pending-inputs.js";
 import { patchSessionEntryCore, replaceSessionEntry } from "./session-accessor.sqlite-entry.js";
@@ -24,7 +24,7 @@ import { buildSessionTranscriptTurnExpectedState } from "./session-transcript-tu
 it("acquires a captured input actor outside unrelated writer work and checks authority before writing", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const warmed = expectDefined(
@@ -43,7 +43,7 @@ it("acquires a captured input actor outside unrelated writer work and checks aut
         throw new Error("Input authority revoked while waiting for the writer");
       }
     };
-    const heldWriter = runAurotroneAgentWriteAdmission(
+    const heldWriter = runMaxAgentWriteAdmission(
       { agentId: f.scope.agentId, path: f.database.path },
       enteredGate.wait,
     );
@@ -82,7 +82,7 @@ it("acquires a captured input actor outside unrelated writer work and checks aut
 });
 
 it("accepts input through a captured path alias using the native owner's canonical identity", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const alias = path.join(path.dirname(f.database.path), "input-alias");
@@ -132,7 +132,7 @@ it("accepts input through a captured path alias using the native owner's canonic
 });
 
 it("stages input from published entry facts without fetching a full actor snapshot", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const authority = { assertCurrent() {}, authorize() {} };
@@ -178,7 +178,7 @@ it("stages input from published entry facts without fetching a full actor snapsh
 it.each(["before", "after"] as const)(
   "checks input staging lifecycle changes %s writer admission",
   async (timing) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = createSessionCompoundWorkerFixture();
       const input = expectDefined(
@@ -204,7 +204,7 @@ it.each(["before", "after"] as const)(
               .spyOn(actorScope, "runSessionActorCommand")
               .mockImplementationOnce(async (...args) => {
                 const completed = runOutsideStoreWriterContext(() =>
-                  runAurotroneAgentWriteAdmission(
+                  runMaxAgentWriteAdmission(
                     { agentId: "main", path: f.database.path },
                     completePrevious,
                   ),
@@ -250,9 +250,9 @@ it.each(["before", "after"] as const)(
 it.each(["stage", "acceptInput", "adoptRun"] as const)(
   "persists concurrent initial inputs exactly once with participant writes queued around %s admission",
   async (phase) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const outcomes = await Promise.allSettled(
         Array.from({ length: 8 }, async (_, index) => {
           const scope = {
@@ -357,7 +357,7 @@ it.each([
 ] as const)(
   "preserves input persistence and authority when $change changes before $phase admission",
   async ({ phase, change }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = createSessionCompoundWorkerFixture();
       let current = true;

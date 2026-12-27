@@ -1,4 +1,4 @@
-import type { GatewaySessionMessageSubscriptionOptions } from "@aurotrone/gateway-client/browser";
+import type { GatewaySessionMessageSubscriptionOptions } from "@max/gateway-client/browser";
 import { takeEarlyGatewaySubscription } from "../../api/gateway-boot.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type {

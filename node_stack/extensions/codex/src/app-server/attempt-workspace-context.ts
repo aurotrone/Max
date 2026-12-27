@@ -2,16 +2,16 @@ import path from "node:path";
 import {
   resolveAgentWorkspaceMemoryRouting,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   buildAgentWorkspaceInstructionSnapshot,
   buildBootstrapContextForFiles,
   prepareAgentWorkspaceContext,
   embeddedAgentLog,
   type EmbeddedContextFile,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveBootstrapFilesForPreparation } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveBootstrapFilesForPreparation } from "max/plugin-sdk/codex-mcp-projection";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isMessageOnlyCodexSourceReply } from "./dynamic-tool-profile.js";
 import { flattenCodexDynamicToolFunctions, type CodexDynamicToolSpec } from "./protocol.js";
@@ -88,16 +88,16 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
   );
   const executionWorkspace = params.executionWorkspace ?? params.resolvedWorkspace;
   const inheritsAgentWorkspace = executionWorkspace !== params.resolvedWorkspace;
-  const injectAurotroneContext = shouldIncludeAgentHarnessRuntimeContext(params.params);
-  const restrictedProjectDocNeedsAurotroneCarrier =
+  const injectMaxContext = shouldIncludeAgentHarnessRuntimeContext(params.params);
+  const restrictedProjectDocNeedsMaxCarrier =
     params.params.pluginHarnessToolPolicyRestricted === true &&
     !params.params.disableTools &&
     !isMessageOnlyCodexSourceReply(params.params) &&
     params.params.bootstrapContextMode !== "lightweight";
   const includeAgentWorkspaceInstructions =
-    injectAurotroneContext &&
+    injectMaxContext &&
     !params.ringZeroActive &&
-    (inheritsAgentWorkspace || restrictedProjectDocNeedsAurotroneCarrier);
+    (inheritsAgentWorkspace || restrictedProjectDocNeedsMaxCarrier);
   try {
     const promptWorkspace = inheritsAgentWorkspace
       ? params.resolvedWorkspace
@@ -129,7 +129,7 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
       memoryToolRouted,
       onMemoryPreparationError: (error) =>
         embeddedAgentLog.warn("failed to prepare codex memory recall instructions", { error }),
-      memoryTools: injectAurotroneContext
+      memoryTools: injectMaxContext
         ? {
             toolNames: [...availableToolNames, ...params.nativeFileTools],
             citationsMode: params.params.config?.memory?.citations,
@@ -151,7 +151,7 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
     const threadDeveloperInstructionFiles = includeAgentWorkspaceInstructions
       ? instructionSnapshot.files
       : [];
-    const personaFiles = injectAurotroneContext ? prepared.personaFiles : [];
+    const personaFiles = injectMaxContext ? prepared.personaFiles : [];
     return {
       bootstrapFiles,
       contextFiles,
@@ -168,16 +168,16 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
         ? instructionSnapshot.instructions || params.agentWorkspaceDeveloperInstructions || ""
         : undefined,
       sessionProjectGuidance:
-        injectAurotroneContext && availableToolNames.has("session_project")
+        injectMaxContext && availableToolNames.has("session_project")
           ? await params.params.prepareSessionProjectGuidance?.()
           : undefined,
-      sharedPersonaInstructions: injectAurotroneContext
+      sharedPersonaInstructions: injectMaxContext
         ? prepared.sharedPersonaInstructions
         : undefined,
-      personalPersonaInstructions: injectAurotroneContext
+      personalPersonaInstructions: injectMaxContext
         ? prepared.personalPersonaInstructions
         : undefined,
-      memoryInstructions: injectAurotroneContext
+      memoryInstructions: injectMaxContext
         ? renderCodexWorkspaceMemoryInstructions({
             files: memoryReferenceFiles,
             toolNames: memoryToolNames,
@@ -204,7 +204,7 @@ function renderCodexWorkspaceBootstrapPromptContext(
     return undefined;
   }
   return [
-    "Aurotrone loaded these user-editable workspace files for the current turn. Codex loads project-local AGENTS.md natively. When execution uses another folder, Aurotrone supplies the agent workspace AGENTS.md as thread-level developer instructions. SOUL.md, IDENTITY.md, and USER.md are prepared separately from user input and are not repeated here.",
+    "Max loaded these user-editable workspace files for the current turn. Codex loads project-local AGENTS.md natively. When execution uses another folder, Max supplies the agent workspace AGENTS.md as thread-level developer instructions. SOUL.md, IDENTITY.md, and USER.md are prepared separately from user input and are not repeated here.",
     "",
     "# Project Context",
     "",
@@ -234,9 +234,9 @@ function renderCodexWorkspaceMemoryInstructions(params: {
       : Array.from(CODEX_MEMORY_TOOL_NAMES);
     sections.push(
       [
-        "## Aurotrone Workspace Memory",
+        "## Max Workspace Memory",
         "",
-        `MEMORY.md exists in the active agent workspace as a memory file, not an instruction file. Aurotrone does not paste its contents into native Codex turns; use ${toolNames.join(" or ")} when durable memory is relevant and the tools are available.`,
+        `MEMORY.md exists in the active agent workspace as a memory file, not an instruction file. Max does not paste its contents into native Codex turns; use ${toolNames.join(" or ")} when durable memory is relevant and the tools are available.`,
         "",
         ...params.files.map((file) => `- ${file.path}`),
       ]

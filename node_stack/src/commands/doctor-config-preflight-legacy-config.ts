@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import {
@@ -86,7 +86,7 @@ export async function migrateLegacyDoctorConfig(params: {
 }
 
 export function formatUnparseableConfigNextSteps(): string {
-  return `Inspect the exact parse error with ${formatCliCommand("aurotrone config validate")}, then hand-edit the file; or move it aside and run ${formatCliCommand("aurotrone onboard")} to generate a fresh config.`;
+  return `Inspect the exact parse error with ${formatCliCommand("max config validate")}, then hand-edit the file; or move it aside and run ${formatCliCommand("max onboard")} to generate a fresh config.`;
 }
 
 export async function hasDoctorConfigRecoveryWork(snapshot: ConfigFileSnapshot): Promise<boolean> {
@@ -178,7 +178,7 @@ export async function prepareDoctorConfigRecovery(params: {
           }).recoverConfigFromJsonRootSuffix
         : recoverConfigFromJsonRootSuffix;
     if (!activeConfigRepair && (await recoverPrefix(snapshot, assertSupportedConfig))) {
-      note("Removed non-JSON prefix from aurotrone.json.", "Config");
+      note("Removed non-JSON prefix from max.json.", "Config");
       configRepaired = true;
     } else if (!activeConfigRepair && params.databaseAccess !== "none") {
       const context = createConfigIoContext(
@@ -197,7 +197,7 @@ export async function prepareDoctorConfigRecovery(params: {
         })
       ) {
         note(
-          "Restored aurotrone.json from last-known-good; original saved as .clobbered.*.",
+          "Restored max.json from last-known-good; original saved as .clobbered.*.",
           "Config",
         );
         configRepaired = true;
@@ -222,7 +222,7 @@ export async function prepareDoctorConfigRecovery(params: {
 }
 
 const legacyConfigFileDir = (env: NodeJS.ProcessEnv) =>
-  env.AUROTRONE_STATE_DIR?.trim() || env.AUROTRONE_HOME?.trim() || env.AUROTRONE_CONFIG_PATH?.trim()
+  env.MAX_STATE_DIR?.trim() || env.MAX_HOME?.trim() || env.MAX_CONFIG_PATH?.trim()
     ? undefined
     : path.dirname(resolveCanonicalConfigPath(env));
 

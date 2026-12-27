@@ -16,7 +16,7 @@ import { defaultRuntime, restoreRuntimeTerminalState } from "../runtime.js";
 import {
   UpdateSchemaRefusalError,
   type UpdateSchemaRefusalDatabase,
-} from "../state/aurotrone-update-schema-refusal.js";
+} from "../state/max-update-schema-refusal.js";
 import { formatCliCommand } from "./command-format.js";
 import type { CronCliJobMatch } from "./cron-cli/cron-cli-error.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
@@ -56,7 +56,7 @@ export function handleCliUncaughtException(
   }
   if (isBenignUncaughtExceptionError(error)) {
     console.warn(
-      "[aurotrone] Non-fatal uncaught exception (continuing):",
+      "[max] Non-fatal uncaught exception (continuing):",
       formatUncaughtError(error),
     );
     return;
@@ -65,14 +65,14 @@ export function handleCliUncaughtException(
     defaultRuntime.writeJson(formatCliJsonFailure(error));
   }
   for (const line of formatCliFailureLines({
-    title: "Aurotrone hit an unexpected runtime error.",
+    title: "Max hit an unexpected runtime error.",
     error,
     argv,
   })) {
     console.error(line);
   }
   for (const message of runFatalErrorHooks({ reason: "uncaught_exception", error })) {
-    console.error("[aurotrone]", message);
+    console.error("[max]", message);
   }
   restoreRuntimeTerminalState("uncaught exception");
   exitAfterSignalExitBarriers(1, "uncaught exception");
@@ -234,7 +234,7 @@ export function shouldShowDebugDetails(
       return true;
     }
   }
-  return isTruthyEnvValue(env.AUROTRONE_DEBUG);
+  return isTruthyEnvValue(env.MAX_DEBUG);
 }
 
 export function formatCliOperatorError(
@@ -263,7 +263,7 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
   const isUpdateCommand = commandPath[0] === "update";
   const isPluginUpdateCommand = commandPath[0] === "plugins" && commandPath[1] === "update";
   const isNodeRunCommand = commandPath[0] === "node" && commandPath[1] === "run";
-  const showUpdateDiagnostics = ["0", "1"].includes(env.AUROTRONE_UPDATE_IN_PROGRESS ?? "");
+  const showUpdateDiagnostics = ["0", "1"].includes(env.MAX_UPDATE_IN_PROGRESS ?? "");
   if (
     isGatewayTransportError(options.error) &&
     !showDebugDetails &&
@@ -273,14 +273,14 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
     const error = options.error;
     return [
       error.kind === "timeout"
-        ? "Aurotrone took too long to respond."
+        ? "Max took too long to respond."
         : error.requestDispatched
-          ? "Lost the connection to Aurotrone."
-          : "Couldn't connect to Aurotrone.",
+          ? "Lost the connection to Max."
+          : "Couldn't connect to Max.",
       ...(error.requestDispatched
         ? ["Your request may have completed. Check its result before trying again."]
         : []),
-      `Check the Control UI or run \`${formatCliCommand("aurotrone gateway status", options.env)}\` in your terminal.`,
+      `Check the Control UI or run \`${formatCliCommand("max gateway status", options.env)}\` in your terminal.`,
     ];
   }
   if (isExpectedCliError(options.error)) {
@@ -296,7 +296,7 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
     (error) => error instanceof Error && error.name === "ClientCredentialBusyError",
   );
   const credentialBusyHint =
-    "[aurotrone] Another Aurotrone process is using the local client credentials. Wait for it to finish before trying again.";
+    "[max] Another Max process is using the local client credentials. Wait for it to finish before trying again.";
   const stateRefusal =
     findStartupMaintenanceRequiredError(options.error) ??
     errors.find(
@@ -306,21 +306,21 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
           error.name === "StateDatabaseMaintenanceScopeError"),
     );
   const reason = (error: unknown) =>
-    `[aurotrone] Reason: ${formatCliOperatorError(error, { argv, env })}`;
+    `[max] Reason: ${formatCliOperatorError(error, { argv, env })}`;
   if (!showDebugDetails && !showUpdateDiagnostics) {
     if (
       options.error instanceof UpdateSchemaRefusalError ||
       (options.error instanceof Error &&
         (options.error.name === "DoctorUnreadableStateDatabaseError" ||
-          options.error.name === "AurotroneDatabaseSchemaPreflightError"))
+          options.error.name === "MaxDatabaseSchemaPreflightError"))
     ) {
-      return ["[aurotrone] Aurotrone needs a manual recovery step.", reason(options.error)];
+      return ["[max] Max needs a manual recovery step.", reason(options.error)];
     }
     if (stateRefusal) {
-      return [`[aurotrone] ${options.title}`, reason(stateRefusal)];
+      return [`[max] ${options.title}`, reason(stateRefusal)];
     }
     if (extractErrorCode(options.error) === "CONFIG_READ_FAILED") {
-      return [`[aurotrone] ${options.title}`, reason(options.error)];
+      return [`[max] ${options.title}`, reason(options.error)];
     }
     const showReason = isInvalidConfigError(options.error)
       ? !options.error.diagnosticEmitted
@@ -332,36 +332,36 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
           commandPath[1] === "start") ||
         commandPath[0] === "connect" ||
         isForegroundGatewayRunArgv(argv);
-    let nextStep = `[aurotrone] For help, run \`${formatCliCommand("aurotrone doctor", env)}\`.`;
+    let nextStep = `[max] For help, run \`${formatCliCommand("max doctor", env)}\`.`;
     if (stateBusy) {
       nextStep =
-        "[aurotrone] Another Aurotrone process is using your data. Wait for it to finish before trying again.";
+        "[max] Another Max process is using your data. Wait for it to finish before trying again.";
     } else if (credentialBusy) {
       nextStep = credentialBusyHint;
     }
     return [
-      `[aurotrone] ${options.title}`,
+      `[max] ${options.title}`,
       ...(showReason ? [reason(options.error)] : []),
       nextStep,
     ];
   }
-  const lines = [`[aurotrone] ${options.title}`, reason(options.error)];
+  const lines = [`[max] ${options.title}`, reason(options.error)];
 
   if (showDebugDetails) {
-    lines.push("[aurotrone] Stack:");
+    lines.push("[max] Stack:");
     for (const line of formatUncaughtError(options.error).split("\n")) {
       if (line.trim().length > 0) {
-        lines.push(`[aurotrone] ${line}`);
+        lines.push(`[max] ${line}`);
       }
     }
   }
 
   if (!stateBusy && !credentialBusy) {
-    lines.push(`[aurotrone] Try: ${formatCliCommand("aurotrone doctor", env)}`);
+    lines.push(`[max] Try: ${formatCliCommand("max doctor", env)}`);
   }
   if (credentialBusy) {
     lines.push(credentialBusyHint);
   }
-  lines.push(`[aurotrone] Help: ${formatCliCommand("aurotrone --help", env)}`);
+  lines.push(`[max] Help: ${formatCliCommand("max --help", env)}`);
   return lines;
 }

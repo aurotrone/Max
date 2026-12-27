@@ -9,7 +9,7 @@ import {
 import { whatsappDoctor } from "./doctor.js";
 
 async function createAuthDir(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-wa-owner-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-wa-owner-"));
   onTestFinished(async () => {
     await fs.rm(dir, { recursive: true, force: true });
   });
@@ -26,7 +26,7 @@ describe("WhatsApp connection owner", () => {
     await expect(acquireWhatsAppStandaloneConnectionOwner(authDir)).rejects.toMatchObject({
       code: "whatsapp_connection_owner_busy",
       authDir,
-      message: expect.stringContaining("aurotrone doctor"),
+      message: expect.stringContaining("max doctor"),
     });
 
     await gatewayOwner.release();
@@ -95,7 +95,7 @@ describe("WhatsApp connection owner", () => {
     const cfg = { channels: { whatsapp: { accounts: { default: { authDir } } } } };
     const warnings = await whatsappDoctor.collectPreviewWarnings?.({
       cfg,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     expect(warnings).toEqual(warns ? [expect.stringContaining("Stop every process")] : []);
     if (warnings?.length) {

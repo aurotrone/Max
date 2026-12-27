@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { inspectConversationBindingAsync } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { inspectConversationBindingAsync } from "max/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   getSessionBindingService,
   testing as sessionBindingTesting,
-} from "aurotrone/plugin-sdk/session-binding-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-binding-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { slackPlugin } from "./channel.js";
 import { slackConversationRouteOwners } from "./conversation-route-owner.js";
@@ -36,7 +36,7 @@ function capabilities(enabled: boolean) {
   };
 }
 
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let service: ReturnType<typeof getSessionBindingService>;
 let testStateDir = "";
 let installationState: ReturnType<typeof registerSlackInstallationState>;
@@ -47,8 +47,8 @@ const bind = (
 const unbind = (bindingId: string) => service.unbind({ bindingId, reason: "test cleanup" });
 
 beforeEach(async () => {
-  testStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-slack-bindings-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", testStateDir);
+  testStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-slack-bindings-"));
+  vi.stubEnv("MAX_STATE_DIR", testStateDir);
   cfg = { channels: { slack: {} } };
   setSlackRuntime({ config: { current: () => cfg } } as never);
   setActivePluginRegistry(
@@ -62,7 +62,7 @@ beforeEach(async () => {
 afterEach(async () => {
   installationState.release();
   sessionBindingTesting.resetSessionBindingAdaptersForTests();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   setSlackRuntime(null as never);
   vi.unstubAllEnvs();
   await fs.rm(testStateDir, { recursive: true, force: true });

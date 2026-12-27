@@ -1,9 +1,9 @@
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
 import { resolveEffectiveCompactionReserveTokens } from "../../agents/agent-compaction-constants.js";
 import type { AgentRunTerminalReplySnapshot } from "../../agents/agent-run-terminal-reply.types.js";
 import { DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR } from "../../agents/agent-settings.js";
 import { parseNonNegativeByteSize } from "../../config/byte-size.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
   resolveMemoryFlushPlan,
@@ -29,7 +29,7 @@ export type MemoryFlushPlanForRunResolution = Omit<MemoryFlushPlanResolution, "p
 };
 
 function resolveMemoryFlushTiming(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   contextWindowTokens?: number;
 }): MemoryFlushTiming | null {
   const defaults = params.cfg?.agents?.defaults?.compaction?.memoryFlush;

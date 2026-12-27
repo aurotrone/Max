@@ -1,8 +1,8 @@
 ---
-summary: "Use the cloud-hosted Agents API harness, powered by Codex, with Aurotrone"
+summary: "Use the cloud-hosted Agents API harness, powered by Codex, with Max"
 doc-schema-version: 1
 read_when:
-  - You want to set up Agents API as your Aurotrone agent runtime
+  - You want to set up Agents API as your Max agent runtime
   - You want hosted execution with your chat channels, instructions, and tools
 title: "Agents API"
 ---
@@ -12,12 +12,12 @@ title: "Agents API"
 
 ## What is Agents API?
 
-The bundled `agentsapi` plugin replaces Aurotrone's built-in agent harness with
+The bundled `agentsapi` plugin replaces Max's built-in agent harness with
 the Agents API harness, which uses the Codex harness under the hood. **The agent
 harness runs in OpenAI's cloud.** It manages the conversation and the loop of
 calling the model, using tools, and continuing a task.
 
-Aurotrone connects that harness to your chat channels, personal instructions,
+Max connects that harness to your chat channels, personal instructions,
 memory, and configured tools. You keep interacting with your assistant through
 the same channels, with progress, replies, and generated files delivered back to
 the conversation.
@@ -36,10 +36,10 @@ messages without provisioning a separate execution machine.
 - **Work with files in chat.** Send a document or data file, ask the agent to
   transform it, and download the finished output from its reply.
 - **Research and use connected tools.** Combine built-in web search with your
-  enabled Aurotrone tools, memory, and connected MCP servers.
+  enabled Max tools, memory, and connected MCP servers.
 - **Keep working through follow-ups.** Refine a result, add another file, or
   redirect work while it is running, all in the same conversation.
-- **Keep your assistant's context.** New sessions receive your Aurotrone persona
+- **Keep your assistant's context.** New sessions receive your Max persona
   and instructions, so the agent can work with your preferences from the start.
 
 The hosted setup is intended for a personal, single-user Gateway. If you want
@@ -48,7 +48,7 @@ commands to run on infrastructure you manage, see
 
 ## Set up Agents API
 
-Start with a working Aurotrone Gateway and a chat channel. You will also need an
+Start with a working Max Gateway and a chat channel. You will also need an
 OpenAI API key and a model available to your Agents API project.
 
 ### 1. Sign in with an API key
@@ -56,7 +56,7 @@ OpenAI API key and a model available to your Agents API project.
 Run:
 
 ```bash
-aurotrone models auth login --provider openai --method api-key
+max models auth login --provider openai --method api-key
 ```
 
 Use a key with Agents and Responses read/write plus Models read permission. The
@@ -64,13 +64,13 @@ runtime uses the official `https://api.openai.com/v1` endpoint with the
 `openai-responses` adapter. See
 [OpenAI setup](/providers/openai/setup#getting-started) for authentication help.
 
-Requests identify Aurotrone with `User-Agent: aurotrone/<version>`,
-`originator: aurotrone`, and `version: <version>`, using the same attribution
+Requests identify Max with `User-Agent: max/<version>`,
+`originator: max`, and `version: <version>`, using the same attribution
 headers as other native OpenAI requests.
 
 ### 2. Enable the plugin and choose your model
 
-Merge this into your existing `aurotrone.json`, keeping your channel settings and
+Merge this into your existing `max.json`, keeping your channel settings and
 other plugins. Replace `YOUR_MODEL_ID` in both places with a model available to
 your Agents API project.
 
@@ -99,7 +99,7 @@ for provider and per-agent model settings.
 
 ### Shared model tuning
 
-Agents API uses its own native context management; Aurotrone compaction settings
+Agents API uses its own native context management; Max compaction settings
 do not control hosted compaction. Model capability metadata such
 as `supportsTemperature` and `codeMode` also does not require an exact native
 implementation.
@@ -136,7 +136,7 @@ generated files in [Work with files and tools](/plugins/agentsapi#work-with-file
 ## Continue a task
 
 Follow-up messages use the same Agents API session. When switching an existing
-Aurotrone conversation to Agents API, the new native session receives bounded,
+Max conversation to Agents API, the new native session receives bounded,
 quoted prior conversation context, including recorded tool outcomes. Returning
 to a retained Agents API session also supplies work recorded outside that native
 session since its last completed reply. This context does not replay tools or
@@ -152,10 +152,10 @@ until that continuation succeeds. If they no longer match, the plugin retains
 the binding and explains how to restore them or explicitly reset with a key
 that can settle the original native session. A failed upgrade never silently
 creates a replacement conversation. See the [saved-session upgrade
-notes](https://github.com/aurotrone/aurotrone/blob/main/extensions/agentsapi/README.md#upgrading-saved-sessions)
+notes](https://github.com/max/Max/blob/main/extensions/agentsapi/README.md#upgrading-saved-sessions)
 for key rotation and rollback.
 
-New sessions receive your Aurotrone instructions and persona, including
+New sessions receive your Max instructions and persona, including
 `AGENTS.md`, `SOUL.md`, and your user context. After editing those instructions,
 send `/new` or `/reset` to start a conversation with the updated context. Your
 enabled memory tools can also search and recall information through the Gateway.
@@ -179,7 +179,7 @@ Built-in web search is available in new sessions unless disabled globally with
 `tools.web.search.enabled: false` or through the session’s **Web search** control.
 Changing the effective search setting requires `/new` or `/reset`; an existing
 session refuses to continue with a different native search policy.
-By default, your enabled Aurotrone and plugin tools remain available under your
+By default, your enabled Max and plugin tools remain available under your
 configured tool policies, including memory search and recall. You can disable
 [Gateway tool and MCP forwarding](/plugins/agentsapi#forwarding-controls) separately
 without disabling hosted commands, files, or attachments. You can also connect
@@ -229,7 +229,7 @@ configured MCP servers, merge this into your existing configuration:
 
 Both settings default to `true` and are independent:
 
-- `gatewayTools: false` skips constructing Aurotrone and plugin tools for Gateway
+- `gatewayTools: false` skips constructing Max and plugin tools for Gateway
   function callbacks. No Gateway functions are declared, and unexpected remote
   function calls are rejected without invoking a tool or its execution hooks.
 - `mcpServers: false` skips loading configured and plugin-bundled MCP servers,
@@ -255,7 +255,7 @@ you reset it. Reset and deletion can still settle the saved native session under
 the new policy; the plugin never silently creates a replacement conversation.
 
 This is **tool-exposure isolation, not full Gateway prompt or persona isolation**.
-Aurotrone instructions, persona, and ordinary prompt/lifecycle hooks still apply.
+Max instructions, persona, and ordinary prompt/lifecycle hooks still apply.
 Tool-authorized prompt hooks receive only the exposed Gateway function names,
 which are empty when Gateway tool forwarding is disabled.
 
@@ -268,7 +268,7 @@ refers to the hosted environment.
 
 Start a new conversation with `/new` or `/reset` after changing MCP configuration
 or credentials. The
-[plugin reference](https://github.com/aurotrone/aurotrone/blob/main/extensions/agentsapi/README.md)
+[plugin reference](https://github.com/max/Max/blob/main/extensions/agentsapi/README.md)
 has connection settings, header references, and tool filters.
 
 ### Hosted network policy
@@ -277,7 +277,7 @@ has connection settings, header references, and tool filters.
 `openai_hosted` sessions. `access` is `enabled`, `disabled`, or `restricted`;
 `restricted` allows only the exact hosts in `allowed_domains`. Hosted stdio MCP
 servers need `enabled`. After a change, run `/new` or `/reset`. See the
-[plugin reference](https://github.com/aurotrone/aurotrone/blob/main/extensions/agentsapi/README.md)
+[plugin reference](https://github.com/max/Max/blob/main/extensions/agentsapi/README.md)
 and the [OpenAI guide](https://developers.openai.com/api/docs/guides/agents-api/environments/openai-hosted#control-network-access).
 
 ### Self-hosted execution
@@ -301,7 +301,7 @@ separate environments according to your isolation and persistence needs.
 For example, two conversations can have this layout:
 
 ```text
-Aurotrone Gateway                 One persistent remote host
+Max Gateway                 One persistent remote host
   Conversation A -> Session A -> Executor A --+--> /srv/agent/workspace
   Conversation B -> Session B -> Executor B --+
 ```
@@ -333,7 +333,7 @@ Use an external lifecycle owner, for example through the
 [Agents API webhook lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle#start-compute-from-webhooks).
 It owns session-scoped startup, reconnection, and cleanup. It must authenticate
 API reads, handle only its intended sessions, and use each session's environment
-ID and unchanged remote URL. The workspace path sent by Aurotrone must already
+ID and unchanged remote URL. The workspace path sent by Max must already
 exist at the same absolute path on the executor. Choose one lifecycle owner for
 each session.
 
@@ -372,19 +372,19 @@ Merge this into your existing configuration and keep your model's
 
 Optionally set `plugins.entries.agentsapi.config.hostExecutorSkillDirectories`
 to absolute skill-directory paths on the execution host. Provision their files
-and dependencies yourself. Aurotrone forwards the paths for native discovery; it
+and dependencies yourself. Max forwards the paths for native discovery; it
 does not copy Gateway skills to the host.
 
 Apply the configuration and start a fresh conversation with `/new` or `/reset`.
 Changing the environment or workspace for an existing conversation requires a
-reset. It does not migrate files between hosts. Aurotrone settles native work
+reset. It does not migrate files between hosts. Max settles native work
 before reset or deletion removes the local session binding; your external owner
 remains responsible for stopping the session's executor.
 
 #### Upgrading from a controller plugin
 
 `executorController` and `api.registerAgentExecutorController` are no longer
-supported. Before upgrading, use the previous Aurotrone version with the original
+supported. Before upgrading, use the previous Max version with the original
 controller plugin to retire every controlled session and verify its executor has
 stopped. Then remove `executorController` and configure an external lifecycle
 owner before starting new self-hosted sessions. This is a deployment migration,
@@ -412,7 +412,7 @@ provider with attachment staging. External executor management does not add auto
 self-hosted output transfer. Configure the appropriate workspace/file integration
 for your deployment, or use the hosted environment for its built-in transfers.
 Gateway memory and tools retain their own storage and permissions. See the
-[package reference](https://github.com/aurotrone/aurotrone/blob/main/extensions/agentsapi/README.md)
+[package reference](https://github.com/max/Max/blob/main/extensions/agentsapi/README.md)
 for these boundaries and upgrade notes.
 
 ### Session settings and diagnostics
@@ -429,20 +429,20 @@ files. Rewinding or switching a local transcript branch also invalidates its old
 native binding after the local change commits. External executor cleanup remains
 the responsibility of its lifecycle owner.
 
-Aurotrone shows progress and records conversation and tool history in its normal
+Max shows progress and records conversation and tool history in its normal
 transcript. Channel settings control progress and reasoning visibility. Token
 usage is reported when available from the API; it measures usage rather than
 remaining context capacity.
 
 For an end-to-end setup check, use the Python calculation above.
-`aurotrone models status --probe` checks model authentication, not a complete
+`max models status --probe` checks model authentication, not a complete
 Agents API session.
 
 <a id="current-limits-and-other-environments" />
 
 ### Current limitations
 
-These limits describe the current Aurotrone integration and may change as support
+These limits describe the current Max integration and may change as support
 expands.
 
 - **Authentication:** ChatGPT subscription authentication, custom endpoints, and
@@ -476,6 +476,6 @@ expands.
   Web-search activity is visible without result bodies or snippets. Command exit
   facts can be unavailable, and token usage does not establish remaining context
   capacity.
-- **Retries:** Aurotrone can continue the existing session after a transient
+- **Retries:** Max can continue the existing session after a transient
   provider failure. It does not automatically replay an admitted turn because
   commands or tools may already have run.

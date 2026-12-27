@@ -1,6 +1,6 @@
 import { describe, expect, it as baseIt, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -45,7 +45,7 @@ async function expectStopPending(stop: () => Promise<void>) {
   expect(stopped).toBe(false);
   return { stopping };
 }
-function runtimeFixture(context: AurotroneStateWorkerContext) {
+function runtimeFixture(context: MaxStateWorkerContext) {
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   const clock = createGatewaySchedulerClock(Date.now());
   const scheduler = createTestGatewayScheduler(clock.clock);

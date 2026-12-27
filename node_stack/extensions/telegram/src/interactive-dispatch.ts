@@ -4,7 +4,7 @@ import {
   type PluginConversationBindingRequestParams,
   type PluginConversationBindingRequestResult,
   type PluginInteractiveRegistration,
-} from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/plugin-runtime";
 import type { TelegramCallbackButton } from "./button-types.js";
 
 type TelegramInteractiveButtons = TelegramCallbackButton[][];

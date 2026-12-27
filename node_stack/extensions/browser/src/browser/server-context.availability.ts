@@ -29,10 +29,10 @@ import {
   isChromeCdpOwnedByPid,
   isChromeCdpReady,
   isChromeReachable,
-  launchAurotroneChrome,
+  launchMaxChrome,
   ManagedChromeCleanupError,
   type RunningChrome,
-  stopAurotroneChrome,
+  stopMaxChrome,
 } from "./chrome.js";
 import { isLocalManagedProfile, type ResolvedBrowserProfile } from "./config.js";
 import { BROWSER_STARTUP_TIMEOUT_MS } from "./constants.js";
@@ -88,16 +88,16 @@ const MANAGED_LAUNCH_COOLDOWN_MAX_MS = 5 * 60_000;
 
 function formatLocalPortOwnershipHint(profile: ResolvedBrowserProfile): string {
   const resetHint =
-    `If Aurotrone should own this local profile, run action=reset-profile profile=${profile.name} ` +
+    `If Max should own this local profile, run action=reset-profile profile=${profile.name} ` +
     "to stop the conflicting process.";
   if (!profile.cdpIsLoopback) {
     return resetHint;
   }
   return (
     `${resetHint} If this port is an externally managed CDP service such as Browserless, ` +
-    `set browser.profiles.${profile.name}.attachOnly=true so Aurotrone attaches without trying ` +
+    `set browser.profiles.${profile.name}.attachOnly=true so Max attaches without trying ` +
     "to manage the local process. For Browserless Docker, set EXTERNAL to the same WebSocket " +
-    "endpoint Aurotrone can reach via browser.profiles.<name>.cdpUrl."
+    "endpoint Max can reach via browser.profiles.<name>.cdpUrl."
   );
 }
 
@@ -155,7 +155,7 @@ export function createProfileAvailability({
 }: AvailabilityDeps): AvailabilityOps {
   const actor = getProfileLifecycle(runtime);
   const managed = isLocalManagedProfile(profile);
-  const attachOnlyCdp = profile.attachOnly && profile.driver === "aurotrone";
+  const attachOnlyCdp = profile.attachOnly && profile.driver === "max";
   const redactedProfileCdpUrl = redactCdpUrl(profile.cdpUrl) ?? profile.cdpUrl;
   const capabilities = getBrowserProfileCapabilities(profile);
   const resolveTimeouts = (timeoutMs: number | undefined) =>
@@ -326,7 +326,7 @@ export function createProfileAvailability({
 
   const stopExactRunning = async (running: RunningChrome) => {
     try {
-      await stopAurotroneChrome(running);
+      await stopMaxChrome(running);
       releaseProfileHandle(runtime, running);
     } catch (err) {
       actor.blockedReason = "managed Chrome cleanup failed";
@@ -366,7 +366,7 @@ export function createProfileAvailability({
       return (
         `Chrome MCP existing-session attach for profile "${profile.name}" could not connect to Chrome. ` +
         "Enable remote debugging in the browser inspect page, keep the browser open, approve the attach prompt, and retry. " +
-        'If you do not need your signed-in browser session, use the managed "aurotrone" profile instead.' +
+        'If you do not need your signed-in browser session, use the managed "max" profile instead.' +
         detail
       );
     }
@@ -436,7 +436,7 @@ export function createProfileAvailability({
   ) => {
     assertManagedLaunchNotCoolingDown(profile.name, runtime);
     try {
-      return await launchAurotroneChrome(current.resolved, profile, {
+      return await launchMaxChrome(current.resolved, profile, {
         ...(typeof options?.headless === "boolean" ? { headlessOverride: options.headless } : {}),
         signal,
       });
@@ -540,7 +540,7 @@ export function createProfileAvailability({
         if (capabilities.mode === "local-extension") {
           const { EXTENSION_PAIRING_HINT } = await getExtensionRelayModule();
           throw new BrowserProfileUnavailableError(
-            `The Aurotrone Chrome extension is not connected for profile "${profile.name}". ` +
+            `The Max Chrome extension is not connected for profile "${profile.name}". ` +
               `Open Chrome on this machine and check the extension popup shows "Connected". ${EXTENSION_PAIRING_HINT}`,
           );
         }
@@ -610,7 +610,7 @@ export function createProfileAvailability({
       if (capabilities.mode === "local-extension") {
         const { EXTENSION_PAIRING_HINT } = await getExtensionRelayModule();
         throw new BrowserProfileUnavailableError(
-          `The extension relay for profile "${profile.name}" is running but the Aurotrone Chrome extension is not connected. ${EXTENSION_PAIRING_HINT}`,
+          `The extension relay for profile "${profile.name}" is running but the Max Chrome extension is not connected. ${EXTENSION_PAIRING_HINT}`,
         );
       }
       const detail = await describeCdpFailure(PROFILE_ATTACH_RETRY_TIMEOUT_MS, signal);
@@ -623,7 +623,7 @@ export function createProfileAvailability({
 
     const detail = await describeCdpFailure(PROFILE_ATTACH_RETRY_TIMEOUT_MS, signal);
     throw new BrowserProfileUnavailableError(
-      `Port ${profile.cdpPort} is in use for profile "${profile.name}" but not by aurotrone. ` +
+      `Port ${profile.cdpPort} is in use for profile "${profile.name}" but not by max. ` +
         `${formatLocalPortOwnershipHint(profile)} ${detail}`,
     );
   };

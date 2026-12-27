@@ -2,8 +2,8 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { withClientVoiceSessionResources } from "./client-voice-session-lifecycle.js";
 import {
   type ClientVoiceSessionSource,
@@ -18,14 +18,14 @@ import {
 
 export async function lookupClientVoiceSessions(
   request: VoiceSessionLookup,
-  source?: Pick<AurotroneAgentDatabaseOptions, "env" | "path">,
+  source?: Pick<MaxAgentDatabaseOptions, "env" | "path">,
 ): Promise<VoiceSessionMatch[]> {
   const env = cloneEnvWithPlatformSemantics(source?.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const options = {
     agentId: request.agentId,
     env,
-    path: resolveAurotroneAgentSqlitePath({ agentId: request.agentId, env, path: source?.path }),
+    path: resolveMaxAgentSqlitePath({ agentId: request.agentId, env, path: source?.path }),
   };
   return withSessionHistoryWorkerDatabase(options, async (owner) => {
     const result = await owner.readVoiceSessions({ request, env });
@@ -44,7 +44,7 @@ export async function resolveClientVoiceAgentSessionId(params: {
 
 export async function resolveOpenClientVoiceSessionId(
   params: { agentId: string; sessionKey: string },
-  source?: Pick<AurotroneAgentDatabaseOptions, "env" | "path">,
+  source?: Pick<MaxAgentDatabaseOptions, "env" | "path">,
 ): Promise<string | undefined> {
   const matches = await lookupClientVoiceSessions({ kind: "legacy", ...params }, source);
   return matches.length === 1 ? matches[0]?.voiceSessionId : undefined;

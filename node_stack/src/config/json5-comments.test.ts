@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { warnIfJSON5CommentsWillBeStripped } from "./json5-comments.js";
 
 it("warns per write only for actual comments in generated JSON5 documents", () => {
-  const filePath = "/tmp/aurotrone.json";
+  const filePath = "/tmp/max.json";
   const message = `Config write will strip JSON5 comments from ${filePath}.`;
   for (const quote of ['"', "'"]) {
     for (let backslashes = 0; backslashes < 4; backslashes++) {

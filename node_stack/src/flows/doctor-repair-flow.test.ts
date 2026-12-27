@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runDoctorHealthRepairs } from "./doctor-repair-flow.js";
 import { normalizeHealthCheck } from "./health-check-adapter.js";
 import type { DoctorHealthCheck } from "./health-check-runner-types.js";
 import type { HealthFinding, HealthRepairContext } from "./health-checks.js";
 
-function ctx(cfg: AurotroneConfig): HealthRepairContext {
+function ctx(cfg: MaxConfig): HealthRepairContext {
   return { mode: "fix", runtime: { log() {}, error() {}, exit() {} }, cfg };
 }
 
@@ -104,8 +104,8 @@ describe("runDoctorHealthRepairs", () => {
             checkId: unresolvedId,
             category: "fix-now",
             message: "Doctor could not complete unresolved split check: inspection unavailable",
-            fixHint: expect.stringContaining("rerun aurotrone doctor"),
-            docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#understanding-findings",
+            fixHint: expect.stringContaining("rerun max doctor"),
+            docsUrl: "https://docs.max.ai/cli/doctor/running#understanding-findings",
           },
         ]);
         expect(result.warnings).toEqual([`${unresolvedId} detect failed: inspection unavailable`]);

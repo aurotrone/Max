@@ -20,9 +20,9 @@ const root = resolve(directory);
 mkdirSync(root, { recursive: true });
 Object.assign(process.env, {
   HOME: root,
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: resolve(root, "state"),
-  AUROTRONE_CONFIG_PATH: resolve(root, "aurotrone.json"),
+  MAX_HOME: root,
+  MAX_STATE_DIR: resolve(root, "state"),
+  MAX_CONFIG_PATH: resolve(root, "max.json"),
 });
 const { createGatewayBroadcaster } = await import("../../src/gateway/server-broadcast.js");
 const {
@@ -155,7 +155,7 @@ for (const clientCount of clientList.split(",").map(Number)) {
       connect: {
         minProtocol: 3,
         maxProtocol: 3,
-        client: { id: "aurotrone-control-ui", version: "synthetic", platform: "node", mode: "ui" },
+        client: { id: "max-control-ui", version: "synthetic", platform: "node", mode: "ui" },
         role: "operator",
         scopes: ["operator.admin"],
         caps: [

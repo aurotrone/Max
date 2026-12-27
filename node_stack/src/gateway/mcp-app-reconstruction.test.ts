@@ -198,7 +198,7 @@ describe("MCP App transcript reconstruction", () => {
       mocks.loadSessionEntry.mockReturnValue({
         canonicalKey: sessionKey,
         entry: { sessionId: "session-1" },
-        storePath: "/tmp/aurotrone-agent.sqlite",
+        storePath: "/tmp/max-agent.sqlite",
       });
       mocks.visitSessionMessagesAsync.mockImplementation(
         (_scope: unknown, visit: (message: unknown) => void) => {

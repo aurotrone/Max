@@ -1,4 +1,4 @@
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import type { SubagentLifecycleCommonContext } from "./subagent-registry-lifecycle-context.js";
 import { getCurrentSubagentRunOwner } from "./subagent-registry-memory.js";
 import {
@@ -19,7 +19,7 @@ export async function commitSubagentLifecycleMutation(
   context: SubagentLifecycleCommonContext,
   args: {
     entry: SubagentRunRecord;
-    stateContext: AurotroneStateWorkerContext;
+    stateContext: MaxStateWorkerContext;
     assertCurrent: (current: SubagentRunRecord) => void;
     mutate: (draft: SubagentRunRecord, current: SubagentRunRecord) => void | false;
     retire?: boolean | ((entry: SubagentRunRecord) => boolean);

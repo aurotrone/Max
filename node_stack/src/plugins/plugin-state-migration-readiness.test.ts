@@ -10,12 +10,12 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import * as reads from "../state/aurotrone-state-db-readonly.js";
+import * as reads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
@@ -29,12 +29,12 @@ afterEach(closeStateDatabaseForTest);
 afterEach(() => vi.restoreAllMocks());
 
 it("retains settled readiness until a migration commits, independently of database and engine", async () => {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("plugin-readiness-") };
-  const other = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("plugin-readiness-other-") };
+  const env = { ...process.env, MAX_STATE_DIR: dirs.make("plugin-readiness-") };
+  const other = { ...process.env, MAX_STATE_DIR: dirs.make("plugin-readiness-other-") };
   const migration = {
     pluginId: "fixture",
     reason: "Retained data needs migration",
-    command: "aurotrone doctor --fix",
+    command: "max doctor --fix",
     requiresStateMigration: true as const,
   };
   writeConfigMachineState("fixture.unrelated", true, { env });
@@ -47,7 +47,7 @@ it("retains settled readiness until a migration commits, independently of databa
       resolvedPluginIds: [migration.pluginId],
     });
   }
-  const operations = vi.spyOn(reads, "executeExistingAurotroneStateRead");
+  const operations = vi.spyOn(reads, "executeExistingMaxStateRead");
   const backup = vi.spyOn(requireNodeSqlite(), "backup");
   const warn = vi.fn();
   const signal = new AbortController().signal;
@@ -74,7 +74,7 @@ it("retains settled readiness until a migration commits, independently of databa
   expect(await withDatabaseEngineSelection(selection, () => read({ env }))).toEqual([]);
   expect(operations).not.toHaveBeenCalled();
 
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => recordDeferredPluginMigrationsInTransaction(db, { pending: [migration] }),
     { env },
   );
@@ -91,7 +91,7 @@ it("retains settled readiness until a migration commits, independently of databa
   expect(operations).toHaveBeenCalledOnce();
   operations.mockClear();
   expect(() =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         recordDeferredPluginMigrationsInTransaction(db, { pending: [migration] });
         throw new Error("rollback migration");
@@ -105,7 +105,7 @@ it("retains settled readiness until a migration commits, independently of databa
   await reads.withArtifactPreservingStateReads(() => read({ env }));
   expect(operations).toHaveBeenCalledOnce();
 
-  await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+  await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
   operations.mockClear();
   expect(await read({ env })).toEqual([]);
   expect(operations).toHaveBeenCalledOnce();
@@ -118,8 +118,8 @@ it("retains settled readiness until a migration commits, independently of databa
 it.each([false, true])(
   "retains unpublished readiness without receipt discovery (existing=%s)",
   async (existing) => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("plugin-readiness-missing-") };
-    const pathname = resolveAurotroneStateSqlitePath(env);
+    const env = { ...process.env, MAX_STATE_DIR: dirs.make("plugin-readiness-missing-") };
+    const pathname = resolveMaxStateSqlitePath(env);
     if (existing) {
       writeConfigMachineState("fixture.unrelated", true, { env });
     }
@@ -136,7 +136,7 @@ it.each([false, true])(
           receiptLookups += filesystem.count() - before;
         }
       });
-    const operations = vi.spyOn(reads, "executeExistingAurotroneStateRead");
+    const operations = vi.spyOn(reads, "executeExistingMaxStateRead");
     expect(await read({ env })).toEqual([]);
     expect(await read({ env })).toEqual([]);
     expect(operations).toHaveBeenCalledOnce();

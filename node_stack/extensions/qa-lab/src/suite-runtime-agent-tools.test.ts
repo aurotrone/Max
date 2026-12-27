@@ -40,7 +40,7 @@ import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const { cleanup, makeTempDir } = createTempDirHarness();
 
-function callMcp(toolName = "plugin.echo", args = {}, root = "/repo/aurotrone") {
+function callMcp(toolName = "plugin.echo", args = {}, root = "/repo/max") {
   return callPluginToolsMcp({
     env: {
       gateway: { runtimeEnv: { PATH: "/usr/bin" } },
@@ -147,9 +147,9 @@ it.each([
   ],
   [
     "startup",
-    "Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@aurotrone/example'\n",
+    "Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@max/example'\n",
     "MCP error -32000: Connection closed",
-    ["Cannot find package '@aurotrone/example'"],
+    ["Cannot find package '@max/example'"],
   ],
 ] as const)(
   "preserves bounded MCP stderr on %s failures",

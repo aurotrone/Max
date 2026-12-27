@@ -1,4 +1,4 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { isIntermediateAssistantTranscriptMessage } from "../agents/embedded-agent-runner/message-visibility.js";
 import { extractStoredAssistantText } from "../agents/tools/chat-history-text.js";
 import type { SessionTranscriptEventMatch } from "../config/sessions/session-history-read.types.js";
@@ -7,7 +7,7 @@ import {
   readTerminalSourceReplyDeliveryMirror,
 } from "../shared/chat-message-content.js";
 import { MODEL_FALLBACK_NOTICE_KIND } from "../shared/model-fallback-notice.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { readNestedToolActivity } from "./nested-tool-activity.js";
 import {
   readSessionTranscriptRunId,
@@ -25,7 +25,7 @@ export function isAssistantResultEventForRun(event: unknown, runId: string): boo
   ) {
     return false;
   }
-  const mirror = event.message.aurotroneDeliveryMirror;
+  const mirror = event.message.maxDeliveryMirror;
   if (
     isRecord(mirror) &&
     (mirror.kind === MODEL_FALLBACK_NOTICE_KIND ||
@@ -121,7 +121,7 @@ export function matchesTranscriptEvent(
       (match.runId === undefined || readSessionTranscriptRunId(message) === match.runId) &&
       (projection === "navigation" ||
         !match.deliveryMirror ||
-        isAurotroneDeliveryMirrorAssistantMessage(message))
+        isMaxDeliveryMirrorAssistantMessage(message))
     );
   }
   return message?.role === "assistant" && readSessionTranscriptRunId(message) === match.runId;

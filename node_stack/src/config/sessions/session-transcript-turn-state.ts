@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionLifecycleRevisionExpectation,
   SessionTranscriptTurnExpectedState,
@@ -72,7 +72,7 @@ export function buildExpectedTranscriptTurnSessionPatch(params: {
     ) {
       continue;
     }
-    const metadata = asOptionalRecord(message["__aurotrone"]);
+    const metadata = asOptionalRecord(message["__max"]);
     if (metadata?.lateMedia === true || metadata?.beforeAgentRunBlocked !== undefined) {
       continue;
     }

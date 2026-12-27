@@ -5,10 +5,10 @@ import {
   flatMapRetainedOperation,
   mapRetainedOperation,
   type RetainedOperation,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
+import type { MaxStateWorkerErrorPayload } from "../state/max-state-worker-error.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import { captureRuntimeWorkerSource } from "./runtime-worker-generation.js";
 import {
@@ -71,7 +71,7 @@ function createStagingOwner(workerUrl: URL, nativeSource: RetainedNativeWorkerSo
       databaseAccess: "read-only",
       decodeResourceError: (payload) =>
         // SAFETY: The paired staging worker emits the SQLite codec in this opaque envelope.
-        decodeSqliteSnapshotStagingError(payload as AurotroneStateWorkerErrorPayload | undefined),
+        decodeSqliteSnapshotStagingError(payload as MaxStateWorkerErrorPayload | undefined),
     },
   );
   const directories = new Map<string, SqliteSnapshotStagingDirectory>();
@@ -382,7 +382,7 @@ export function captureSqliteSnapshotStagingOwner() {
   );
   const nativeSource = captureRetainedNativeWorkerSource({ runtimeGeneration });
   const owners = resolveGlobalSingleton(
-    Symbol.for("aurotrone.sqliteSnapshotStagingOwner"),
+    Symbol.for("max.sqliteSnapshotStagingOwner"),
     () => new WeakMap<RetainedNativeWorkerSource, ReturnType<typeof createStagingOwner>>(),
   );
   let owner = owners.get(nativeSource);

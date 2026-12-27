@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import rootPackageJson from "../../package.json" with { type: "json" };
 import officialExternalProviderCatalog from "../../scripts/lib/official-external-provider-catalog.json" with { type: "json" };
@@ -15,7 +15,7 @@ function listExtensionManifests() {
     if (!entry.isDirectory()) {
       return [];
     }
-    const manifestPath = path.join(extensionsDir, entry.name, "aurotrone.plugin.json");
+    const manifestPath = path.join(extensionsDir, entry.name, "max.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       return [];
     }
@@ -38,14 +38,14 @@ function expectEndpoints(
 ) {
   expect(
     catalog?.providerEndpoints,
-    `catalog must mirror extensions/${dirName}/aurotrone.plugin.json`,
+    `catalog must mirror extensions/${dirName}/max.plugin.json`,
   ).toEqual(manifest.providerEndpoints);
 }
 
 describe("official external provider endpoint catalog mirror", () => {
   const extensionManifests = listExtensionManifests();
   const catalogManifestsByPluginId = new Map<string, Record<string, unknown>>(
-    officialExternalProviderCatalog.entries.map(({ aurotrone }) => [aurotrone.plugin.id, aurotrone]),
+    officialExternalProviderCatalog.entries.map(({ max }) => [max.plugin.id, max]),
   );
 
   it("mirrors providerEndpoints for every dist-excluded plugin manifest that declares them", () => {

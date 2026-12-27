@@ -38,9 +38,9 @@ describe("runtime context prompt submission", () => {
     expect(
       resolveRuntimeContextPromptParts({
         effectivePrompt: "Check the deployment.",
-        transcriptPrompt: "[Aurotrone heartbeat poll]",
+        transcriptPrompt: "[Max heartbeat poll]",
       }),
-    ).toEqual({ prompt: "[Aurotrone heartbeat poll]", modelPrompt: "Check the deployment." });
+    ).toEqual({ prompt: "[Max heartbeat poll]", modelPrompt: "Check the deployment." });
   });
 
   it("requires producer context for the runtime-only continuation prompt", () => {
@@ -52,7 +52,7 @@ describe("runtime context prompt submission", () => {
       transcriptPrompt: "",
       fragments,
     });
-    expect(parts.prompt).toBe("Continue the Aurotrone runtime event.");
+    expect(parts.prompt).toBe("Continue the Max runtime event.");
     expect(parts.runtimeOnly).toBe(true);
     expect(
       resolveRuntimeContextPromptParts({ effectivePrompt: "ordinary input", transcriptPrompt: "" }),
@@ -123,9 +123,9 @@ describe("runtime context prompt submission", () => {
     const message = buildRuntimeContextCustomMessage(text, fragments)!;
     expect(message).toMatchObject({
       role: "custom",
-      customType: "aurotrone.runtime-context",
+      customType: "max.runtime-context",
       display: false,
-      details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true, fragments },
+      details: { source: "max-runtime-context", runtimeContextCarrier: true, fragments },
     });
     expect(message.content).toBe(text);
     expect(message.content).not.toContain(INTERNAL_RUNTIME_CONTEXT_BEGIN);
@@ -135,7 +135,7 @@ describe("runtime context prompt submission", () => {
   it("binds steering context to its generic user turn without changing user bytes", () => {
     const user = {
       role: "user" as const,
-      content: "Continue the Aurotrone runtime event.",
+      content: "Continue the Max runtime event.",
       timestamp: 1,
     };
     let reads = 0;
@@ -161,6 +161,6 @@ describe("runtime context prompt submission", () => {
       display: false,
     });
     expect(projected[1]).toBe(user);
-    expect(user.content).toBe("Continue the Aurotrone runtime event.");
+    expect(user.content).toBe("Continue the Max runtime event.");
   });
 });

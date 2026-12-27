@@ -1,6 +1,6 @@
-import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { DiscordAccountConfig } from "max/plugin-sdk/config-contracts";
+import type { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { ChannelType } from "../internal/discord.js";
 import type { VoiceCaptureState } from "./capture-state.js";
 import type { DiscordRealtimeRecordingInput } from "./realtime-recording.js";
@@ -65,7 +65,7 @@ export type VoiceRealtimeAgentTurnParams = {
   userId: string;
   isCurrent: () => boolean;
   signal?: AbortSignal;
-  voiceSelection?: import("aurotrone/plugin-sdk/realtime-voice").RealtimeVoiceSelectionHandle;
+  voiceSelection?: import("max/plugin-sdk/realtime-voice").RealtimeVoiceSelectionHandle;
 };
 
 export type VoiceRealtimeSpeakerTurn = {
@@ -112,7 +112,7 @@ export type VoiceSessionEntry = {
   processingQueue: Promise<void>;
   conversations: import("./voice-conversation-input.js").DiscordVoiceConversationQueue;
   readAudioInputBudget: ReturnType<
-    typeof import("aurotrone/plugin-sdk/media-understanding-runtime").createAudioInputBudgetReader
+    typeof import("max/plugin-sdk/media-understanding-runtime").createAudioInputBudgetReader
   >;
   ttsStreamFallbackWarned: boolean;
   capture: VoiceCaptureState;

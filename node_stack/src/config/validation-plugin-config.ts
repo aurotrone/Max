@@ -30,7 +30,7 @@ import { hasKind } from "../plugins/slots.js";
 import { isRecord } from "../utils.js";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "./bundled-channel-config-metadata.generated.js";
 import { shouldSuppressMissingCodexPluginDiagnostics } from "./codex-plugin-diagnostics.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 import { mapJsonSchemaIssueToConfigIssue } from "./validation-issues.js";
 import {
   validatePreparedPluginSchemaValue,
@@ -51,7 +51,7 @@ export function resolveDeferredChannelConfigWarning(params: {
   return pluginId && params.deferredPluginIds.has(normalizePluginId(pluginId))
     ? {
         path: `channels.${params.channelId}`,
-        message: `Plugin "${pluginId}" channel settings cannot be checked until its data/settings upgrade finishes. Your existing settings have been kept. Run "aurotrone update status" for repair details.`,
+        message: `Plugin "${pluginId}" channel settings cannot be checked until its data/settings upgrade finishes. Your existing settings have been kept. Run "max update status" for repair details.`,
       }
     : undefined;
 }
@@ -75,14 +75,14 @@ function formatMissingOfficialExternalPluginWarning(
   const installSpec =
     installSource.source === "npm" ? `npm:${installSource.spec}` : installSource.spec;
   if (pluginId === "memory-lancedb" && opts?.selectedMissingMemorySlot) {
-    return `plugin not installed: ${pluginId} — gateway will run without persistent memory until installed; install the official external plugin with: aurotrone plugins install ${installSpec}`;
+    return `plugin not installed: ${pluginId} — gateway will run without persistent memory until installed; install the official external plugin with: max plugins install ${installSpec}`;
   }
-  return `plugin not installed: ${pluginId} — install the official external plugin with: aurotrone plugins install ${installSpec}`;
+  return `plugin not installed: ${pluginId} — install the official external plugin with: max plugins install ${installSpec}`;
 }
 
 export function validateExplicitPluginConfig(params: {
   raw: unknown;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   applyDefaults: boolean;
   registry: PluginManifestRegistry;
@@ -133,7 +133,7 @@ export function validateExplicitPluginConfig(params: {
       deferredPluginWarningIds.add(normalized);
       warnings.push({
         path: issuePath,
-        message: `Plugin "${pluginId}" settings cannot be checked until its data/settings upgrade finishes. Your existing settings have been kept. Run "aurotrone update status" for repair details.`,
+        message: `Plugin "${pluginId}" settings cannot be checked until its data/settings upgrade finishes. Your existing settings have been kept. Run "max update status" for repair details.`,
       });
     }
     return true;
@@ -167,7 +167,7 @@ export function validateExplicitPluginConfig(params: {
       shouldSuppressMissingCodexPluginDiagnostics(
         config,
         env ?? process.env,
-        isRecord(raw) ? (raw as AurotroneConfig) : undefined,
+        isRecord(raw) ? (raw as MaxConfig) : undefined,
       )
     ) {
       return;

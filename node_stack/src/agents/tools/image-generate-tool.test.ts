@@ -11,15 +11,15 @@ vi.mock("../media-generation-activity.js", async (importOriginal) => {
     listOperations: mediaActivityMocks.listOperations,
   });
 });
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ImageGenerationProvider } from "../../image-generation/provider-types.js";
 import { encodePngRgba } from "../../media/png-encode.js";
 import { formatMediaSize } from "../../media/store.shared.js";
@@ -812,7 +812,7 @@ describe("createImageGenerateTool", () => {
       images: [imageAsset("png-out", "foundry.png")],
     });
     vi.spyOn(mediaStore, "saveMediaBuffer").mockResolvedValue(savedMedia("foundry.png", 7));
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           mediaModels: { image: { primary: "bootstrap/unused" } },
@@ -1707,7 +1707,7 @@ describe("createImageGenerateTool", () => {
       images: [imageAsset("jpg-data", "kodo_sawaki_zazen.jpg", "image/jpeg")],
     });
     vi.spyOn(mediaStore, "saveMediaBuffer").mockResolvedValueOnce({
-      path: "/home/aurotrone/.aurotrone/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg",
+      path: "/home/max/.max/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg",
       id: "kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg",
       size: 8,
       contentType: "image/jpeg",
@@ -1719,12 +1719,12 @@ describe("createImageGenerateTool", () => {
     const text = resultText(result);
 
     expect(text).toContain(
-      'path="/home/aurotrone/.aurotrone/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg"',
+      'path="/home/max/.max/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg"',
     );
     const details = resultDetails(result);
     const media = requireRecord(details.media, "media details");
     expect(media.mediaUrls).toEqual([
-      "/home/aurotrone/.aurotrone/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg",
+      "/home/max/.max/media/tool-image-generation/kodo_sawaki_zazen---3337a0ed-898a-4572-8950-0d288719f4f8.jpg",
     ]);
   });
 
@@ -2065,7 +2065,7 @@ describe("createImageGenerateTool", () => {
     expect(text).not.toMatch(/^\s+models:/m);
     expect(text).toContain("auth: set GEMINI_API_KEY / GOOGLE_API_KEY to use google/*");
     expect(text).toContain(
-      "auth: set OPENAI_API_KEY or configure an Aurotrone Codex login OAuth profile (not SIWC) for openai/gpt-image-2",
+      "auth: set OPENAI_API_KEY or configure an Max Codex login OAuth profile (not SIWC) for openai/gpt-image-2",
     );
     expect(text).toContain("editing up to 5 refs");
     expect(text).toContain("aspect ratios 1:1, 16:9");

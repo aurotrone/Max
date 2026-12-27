@@ -38,7 +38,7 @@ function requireEvidence(condition, message) {
   }
 }
 
-function requireRestSupport(condition, message, code = "AUROTRONE_REST_UNSUPPORTED") {
+function requireRestSupport(condition, message, code = "MAX_REST_UNSUPPORTED") {
   if (!condition) {
     const error = new Error(`REST merge: ${message}.`);
     error.code = code;
@@ -434,7 +434,7 @@ function validatePullRequest(repo, authority, pr, response) {
   requireRestSupport(
     !record.merged || record.state !== "closed" || Object.hasOwn(record, "merge_commit_sha"),
     "merged PR commit requires GraphQL observation",
-    "AUROTRONE_REST_MERGED_RECEIPT_UNAVAILABLE",
+    "MAX_REST_MERGED_RECEIPT_UNAVAILABLE",
   );
   requireEvidence(
     !record.merged || (record.state === "closed" && OID.test(record.merge_commit_sha ?? "")),
@@ -1276,7 +1276,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
     await main(process.argv.slice(2));
   } catch (error) {
     console.error(
-      error.code === "AUROTRONE_GH_ACCESS"
+      error.code === "MAX_GH_ACCESS"
         ? error.message
         : String(error.stderr || error.message).trim(),
     );
@@ -1289,9 +1289,9 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
         "preview",
         "projection",
       ].includes(process.argv[2]) &&
-      (error.code === "AUROTRONE_REST_MERGED_RECEIPT_UNAVAILABLE" ||
+      (error.code === "MAX_REST_MERGED_RECEIPT_UNAVAILABLE" ||
         (process.argv[2] !== "observe-prior-ci" &&
-          (error.coreQuotaExhausted || error.code === "AUROTRONE_REST_UNSUPPORTED")))
+          (error.coreQuotaExhausted || error.code === "MAX_REST_UNSUPPORTED")))
     ) {
       process.stdout.write('{"restUnavailable":true}\n');
     } else {

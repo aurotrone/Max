@@ -5,8 +5,8 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { createServer } from "node:tls";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { bundledPluginFileAt } from "aurotrone/plugin-sdk/test-fixtures";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { bundledPluginFileAt } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import type { NativeSubagentsSnapshot } from "../../packages/gateway-protocol/src/index.js";
 import type { ModelsListResult } from "../../packages/gateway-protocol/src/schema/model-catalog.js";
@@ -25,7 +25,7 @@ import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixt
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
@@ -37,7 +37,7 @@ import type { OperatorScope } from "./operator-scopes.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 
 const describeLive =
-  isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_CODEX_HARNESS_PERSONAL_STOP)
+  isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_CODEX_HARNESS_PERSONAL_STOP)
     ? describe
     : describe.skip;
 const WAIT_MS = 180_000;
@@ -67,20 +67,20 @@ describeLive("gateway live (personal native descendant Stop)", () => {
     signal,
     annotate,
   }) => {
-    if (process.env.AUROTRONE_LIVE_CODEX_HARNESS_AUTH !== "api-key") {
-      throw new Error("This native witness requires AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key");
+    if (process.env.MAX_LIVE_CODEX_HARNESS_AUTH !== "api-key") {
+      throw new Error("This native witness requires MAX_LIVE_CODEX_HARNESS_AUTH=api-key");
     }
     if (!process.env.OPENAI_API_KEY?.trim()) {
       throw new Error("This native witness requires the approved live OPENAI_API_KEY");
     }
-    const modelKey = process.env.AUROTRONE_LIVE_CODEX_HARNESS_MODEL?.trim();
+    const modelKey = process.env.MAX_LIVE_CODEX_HARNESS_MODEL?.trim();
     if (!modelKey || parseCodexHarnessModelKey(modelKey).provider !== "openai") {
-      throw new Error("Set AUROTRONE_LIVE_CODEX_HARNESS_MODEL to the approved openai model");
+      throw new Error("Set MAX_LIVE_CODEX_HARNESS_MODEL to the approved openai model");
     }
-    const thinkingText = process.env.AUROTRONE_LIVE_CODEX_HARNESS_THINKING;
+    const thinkingText = process.env.MAX_LIVE_CODEX_HARNESS_THINKING;
     const thinking = thinkingText ? normalizeThinkLevel(thinkingText) : undefined;
     if (thinkingText && !thinking) {
-      throw new Error("Invalid AUROTRONE_LIVE_CODEX_HARNESS_THINKING");
+      throw new Error("Invalid MAX_LIVE_CODEX_HARNESS_THINKING");
     }
     const codexPackage = bundledPluginFileAt(
       path.resolve(import.meta.dirname, "../.."),
@@ -120,14 +120,14 @@ describeLive("gateway live (personal native descendant Stop)", () => {
     await runQaGatewayFixture(
       async () => {
         instance.state.applyEnv();
-        delete instance.env.AUROTRONE_GATEWAY_TOKEN;
+        delete instance.env.MAX_GATEWAY_TOKEN;
         delete instance.env.CODEX_API_KEY;
-        delete instance.env.AUROTRONE_CODEX_APP_SERVER_BIN;
-        delete instance.env.AUROTRONE_CODEX_APP_SERVER_ARGS;
+        delete instance.env.MAX_CODEX_APP_SERVER_BIN;
+        delete instance.env.MAX_CODEX_APP_SERVER_ARGS;
         const workspace = instance.state.workspaceDir;
         await createCodexHarnessWorkspace(workspace);
         const scopes: OperatorScope[] = ["operator.read", "operator.write"];
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: {
             mode: "local",
             port: instance.port,

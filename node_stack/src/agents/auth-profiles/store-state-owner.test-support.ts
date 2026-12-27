@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearSecretsRuntimeSnapshotState } from "../../secrets/runtime-state.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import * as stateDatabase from "../../state/max-state-db.js";
 import { withEnv } from "../../test-utils/env.js";
 import { clearAuthProfileMigrationDiagnostics } from "./legacy-source-diagnostic.js";
 import { resolveSharedAuthStorePath } from "./path-resolve.js";
@@ -30,16 +30,16 @@ export function createAuthOwnerTestFixtures() {
     clearSecretsRuntimeSnapshotState();
     clearRuntimeAuthProfileStoreSnapshots();
     clearAuthProfileMigrationDiagnostics();
-    closeAurotroneAgentDatabasesForTest();
-    await stateDatabase.closeAurotroneStateDatabaseAsync();
-    stateDatabase.closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await stateDatabase.closeMaxStateDatabaseAsync();
+    stateDatabase.closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     tempDirs.cleanup();
   });
 
   function unreadableOuter(kind: "future" | "invalid") {
-    const stateDir = tempDirs.make("aurotrone-auth-owner-outer-");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const stateDir = tempDirs.make("max-auth-owner-outer-");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     if (kind === "future") {
       const database = new DatabaseSync(databasePath);
@@ -50,7 +50,7 @@ export function createAuthOwnerTestFixtures() {
     }
     const original = fs.readFileSync(databasePath);
     const relocated = path.join(stateDir, "unrelated-relocated-agent");
-    const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: relocated };
+    const env = { MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: relocated };
     Object.entries(env).forEach(([name, value]) => vi.stubEnv(name, value));
     return () => {
       expect(fs.readFileSync(databasePath)).toEqual(original);
@@ -60,9 +60,9 @@ export function createAuthOwnerTestFixtures() {
   }
 
   async function seedRoot(key: string) {
-    const stateDir = tempDirs.make("aurotrone-auth-owner-root-");
-    const agentDir = tempDirs.make("aurotrone-auth-owner-custom-agent-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: undefined };
+    const stateDir = tempDirs.make("max-auth-owner-root-");
+    const agentDir = tempDirs.make("max-auth-owner-custom-agent-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: undefined };
     for (const dir of [undefined, agentDir]) {
       const profileId = dir === undefined ? "shared" : "local";
       const credential = apiKey(dir === undefined ? key : `${key}-local`);

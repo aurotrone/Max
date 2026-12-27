@@ -15,18 +15,18 @@ on:
       - "pnpm-workspace.yaml"
       - "patches/chrome-devtools-mcp@*.patch"
       - "src/plugin-sdk/process-runtime.ts"
-      - "scripts/check-aurotrone-package-tarball.mts"
+      - "scripts/check-max-package-tarball.mts"
       - "scripts/lib/package-bundled-dependencies.mts"
       - "scripts/ensure-playwright-chromium.mts"
       - "scripts/run-vitest.mjs"
-      - "test/scripts/check-aurotrone-package-tarball.bundled-mcp.test.ts"
+      - "test/scripts/check-max-package-tarball.bundled-mcp.test.ts"
       - "test/scripts/package-tarball-fixture.ts"
       - "test/vitest/vitest.extension-browser.config.ts"
       - "test/vitest/vitest.tooling.config.ts"
       - ".github/actions/setup-node-env/**"
       - ".github/actions/setup-test-bun/**"
-      - "scripts/lib/aurotrone-bun.json"
-      - "scripts/stage-aurotrone-bun.sh"
+      - "scripts/lib/max-bun.json"
+      - "scripts/stage-max-bun.sh"
       - ".github/workflows/browser-mcp-contract.yml"
   workflow_dispatch:
 
@@ -77,11 +77,11 @@ jobs:
       - uses: ./.github/actions/setup-test-bun
       - name: Exercise the pinned MCP server in Chromium on Bun
         env:
-          AUROTRONE_VITEST_RUNTIME: bun
-          AUROTRONE_BROWSER_MCP_E2E: "1"
-          AUROTRONE_BROWSER_WAIT_E2E: "1"
-          AUROTRONE_BROWSER_OPERATOR_PAGES_E2E: "1"
-          AUROTRONE_VITEST_MAX_WORKERS: "1"
+          MAX_VITEST_RUNTIME: bun
+          MAX_BROWSER_MCP_E2E: "1"
+          MAX_BROWSER_WAIT_E2E: "1"
+          MAX_BROWSER_OPERATOR_PAGES_E2E: "1"
+          MAX_VITEST_MAX_WORKERS: "1"
         run: |
           node --import ./scripts/tsx.mjs scripts/ensure-playwright-chromium.mts --require-playwright-chromium
           node scripts/run-vitest.mjs \

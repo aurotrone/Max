@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { WorkerTaskError } from "@max/worker-runtime";
 import {
   getSessionActorStorageBinding,
   captureSessionActorStorageOwner,
 } from "../config/sessions/session-actor-storage-binding.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getMainThreadTaskName, runWithMainThreadTask } from "../infra/main-thread-stall.js";
 import {
   DEFAULT_WORKER_PENDING_BYTES,
@@ -299,11 +299,11 @@ export function createSessionRowPlacementProjection(
     async withPreparedRows<T>(
       projection: SessionRowReadView & {
         isCurrent(row: Row): boolean;
-        getPolicyConfig(): AurotroneConfig;
+        getPolicyConfig(): MaxConfig;
       },
       isActive: () => boolean,
       lookup: (query: Lookup) => Row | undefined,
-      queries: (config: AurotroneConfig) => readonly Lookup[],
+      queries: (config: MaxConfig) => readonly Lookup[],
       prepareRows: (
         queries: readonly Lookup[],
         rows: readonly (Row | undefined)[],
@@ -328,7 +328,7 @@ export function createSessionRowPlacementProjection(
       let selectedIds: readonly string[] = [];
       const privateRepositories = new Map<string, PreparedPrivateSessionRepository>();
       let privateSelections: Array<{ key: string; row: Row; workspaceId: string }> = [];
-      let selectedConfig: AurotroneConfig | undefined;
+      let selectedConfig: MaxConfig | undefined;
       const selectRows = () => {
         const cfg = projection.state.cfg;
         if (selectedConfig !== cfg) {

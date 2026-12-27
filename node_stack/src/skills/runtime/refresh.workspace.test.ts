@@ -65,7 +65,7 @@ beforeEach(async () => {
   fixtureRoot = temporary.make("skills-workspace-");
   workspaceDir = path.join(fixtureRoot, "workspace");
   await mkdir("workspace/skills");
-  vi.stubEnv("AUROTRONE_STATE_DIR", await mkdir("state"));
+  vi.stubEnv("MAX_STATE_DIR", await mkdir("state"));
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 });
 

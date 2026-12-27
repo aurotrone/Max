@@ -17,17 +17,17 @@ describe("voice-call CLI output mode", () => {
     "status",
     "tail",
   ])("detects %s as machine output", (command) => {
-    expect(isMachineOutput({ argv: ["node", "aurotrone", "voicecall", command] })).toBe(true);
+    expect(isMachineOutput({ argv: ["node", "max", "voicecall", command] })).toBe(true);
   });
 
   it("leaves setup human-readable without --json", () => {
-    expect(isMachineOutput({ argv: ["node", "aurotrone", "voicecall", "setup"] })).toBe(false);
+    expect(isMachineOutput({ argv: ["node", "max", "voicecall", "setup"] })).toBe(false);
   });
 
   it("accepts a post-root log level", () => {
     expect(
       isMachineOutput({
-        argv: ["node", "aurotrone", "voicecall", "--log-level", "debug", "status"],
+        argv: ["node", "max", "voicecall", "--log-level", "debug", "status"],
       }),
     ).toBe(true);
   });

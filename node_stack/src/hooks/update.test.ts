@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   copyPackageDirInstallTransactionRequest,
   installPackageDir,
@@ -13,11 +13,11 @@ import {
   type PluginInstallTransaction,
 } from "../plugins/install-transaction.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import type { installHooksFromNpmSpec } from "./install.js";
 import { readHookInstalls, recordHookInstall } from "./installs.js";
@@ -60,11 +60,11 @@ function configFor(
     integrity?: string;
     installPath?: string;
   } = {},
-): AurotroneConfig {
+): MaxConfig {
   recordHookInstall({
     hookId: "demo-hooks",
     source: "npm",
-    spec: params.spec ?? "@aurotrone/demo-hooks",
+    spec: params.spec ?? "@max/demo-hooks",
     installPath: params.installPath ?? "/tmp/hooks/demo-hooks",
     ...(params.integrity ? { integrity: params.integrity } : {}),
   });
@@ -78,24 +78,24 @@ function installedPack(version: string, targetDir = "/tmp/hooks/demo-hooks") {
 const tempDirs = createTrackedTempDirs();
 
 async function packDir(version: string): Promise<string> {
-  const dir = await tempDirs.make("aurotrone-hook-pack-");
+  const dir = await tempDirs.make("max-hook-pack-");
   await fs.writeFile(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: "@aurotrone/demo-hooks", version }),
+    JSON.stringify({ name: "@max/demo-hooks", version }),
   );
   return dir;
 }
 
 describe("updateNpmInstalledHookPacks", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
     installNpm.mockReset();
-    state = await createAurotroneTestState({ label: "hook-update" });
+    state = await createMaxTestState({ label: "hook-update" });
   });
 
   afterEach(async () => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await state.cleanup();
     await tempDirs.cleanup();
   });
@@ -126,10 +126,10 @@ describe("updateNpmInstalledHookPacks", () => {
     ["latest", false],
   ])("enforces integrity only for npm version selectors (%s)", async (selector, pinned) => {
     const warn = vi.fn();
-    const spec = `@aurotrone/demo-hooks@${selector}`;
+    const spec = `@max/demo-hooks@${selector}`;
     const resolution = {
       integrity: "sha512-new",
-      resolvedSpec: "@aurotrone/demo-hooks@1.0.0",
+      resolvedSpec: "@max/demo-hooks@1.0.0",
       version: "1.0.0",
     };
     installNpm.mockImplementation(async (params: Parameters<typeof installHooksFromNpmSpec>[0]) => {
@@ -183,9 +183,9 @@ describe("updateNpmInstalledHookPacks", () => {
     const config = configFor({ installPath });
     const previous = readHookInstalls();
     const resolution = {
-      name: "@aurotrone/demo-hooks",
+      name: "@max/demo-hooks",
       version: next,
-      resolvedSpec: `@aurotrone/demo-hooks@${next}`,
+      resolvedSpec: `@max/demo-hooks@${next}`,
       integrity: "sha512-new",
       shasum: "abc123",
       resolvedAt: "2026-05-11T20:00:00.000Z",
@@ -228,7 +228,7 @@ describe("updateNpmInstalledHookPacks", () => {
     } else {
       expect(readHookInstalls()["demo-hooks"]).toEqual({
         source: "npm",
-        spec: "@aurotrone/demo-hooks",
+        spec: "@max/demo-hooks",
         installPath,
         version: next,
         resolvedName: resolution.name,

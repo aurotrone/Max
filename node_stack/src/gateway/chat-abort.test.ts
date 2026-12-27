@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -650,7 +650,7 @@ describe("abortChatRunById", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "  Partial reply  " }],
-        __aurotrone: { runId, idempotencyKey: `${runId}:assistant` },
+        __max: { runId, idempotencyKey: `${runId}:assistant` },
         timestamp: now.getTime(),
       },
     });
@@ -802,7 +802,7 @@ describe("abortChatRunById", () => {
           kind: "canvas",
           surface: "assistant_message",
           render: "url",
-          url: "/__aurotrone__/canvas/documents/finished/index.html",
+          url: "/__max__/canvas/documents/finished/index.html",
           viewId: "finished",
           sandbox: "scripts",
         },
@@ -858,7 +858,7 @@ describe("stopped reply presentation", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "Saved.\n\nTail." }],
-        aurotroneDisplayContent: [{ type: "text", text: "Tail." }],
+        maxDisplayContent: [{ type: "text", text: "Tail." }],
         timestamp: now.getTime(),
       },
     });

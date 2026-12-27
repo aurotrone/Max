@@ -1,6 +1,6 @@
 import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   DEFAULT_COMPACTION_SETTINGS,
@@ -18,9 +18,9 @@ import { onAgentRuntimeEvent, type AgentEventPayload } from "../../infra/agent-e
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { compactEmbeddedAgentSessionDirect as compactSession } from "../embedded-agent-runner/compact.js";
 import { readCompactionAccountingRecorder } from "../embedded-agent-runner/run/compaction-accounting-bridge.js";
 import { resolveCompactionRetentionBudgetFromTokens } from "../sessions/compaction/request-budget.js";
@@ -38,7 +38,7 @@ vi.mock("../embedded-agent-runner/compact.js", () => ({
 }));
 
 async function seedFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionId: string,
   entry: Parameters<typeof upsertSessionEntryCore>[1] = {},
 ) {
@@ -144,7 +144,7 @@ it.each<SeedCase>([
     abortAt,
     summaryThrows,
   }) =>
-    withAurotroneTestState({ label: "native-seed" }, async (state) => {
+    withMaxTestState({ label: "native-seed" }, async (state) => {
       const fixture = await seedFixture(state, "seed", {
         agentHarnessId: "codex",
         modelSelectionLocked: true,
@@ -323,7 +323,7 @@ it.each<SeedCase>([
 );
 
 it.each([false, true])("preserves the admitted task only for a refresh seed (%s)", (refresh) =>
-  withAurotroneTestState({ label: "native-refresh-seed" }, async (state) => {
+  withMaxTestState({ label: "native-refresh-seed" }, async (state) => {
     const fixture = await seedFixture(state, "refresh");
     const manager = await fixture.open();
     await manager.appendMessageAsync(makeUserMessage("Earlier history".repeat(600), 1));
@@ -357,7 +357,7 @@ it.each([false, true])("preserves the admitted task only for a refresh seed (%s)
 );
 
 it("charges restored assistant images before selecting the bounded seed", () =>
-  withAurotroneTestState({ label: "assistant-media-seed" }, async (state) => {
+  withMaxTestState({ label: "assistant-media-seed" }, async (state) => {
     const fixture = await seedFixture(state, "assistant-media");
     const manager = await fixture.open();
     await manager.appendMessageAsync(assistant("Saved badge"));
@@ -384,7 +384,7 @@ it("charges restored assistant images before selecting the bounded seed", () =>
   }));
 
 it("bounds restored image bytes even when their image-token estimates fit", () =>
-  withAurotroneTestState({ label: "native-media-byte-seed" }, async (state) => {
+  withMaxTestState({ label: "native-media-byte-seed" }, async (state) => {
     const fixture = await seedFixture(state, "media-bytes");
     const manager = await fixture.open();
     await appendUser(manager, "Earlier image question", 1);
@@ -427,7 +427,7 @@ it("bounds restored image bytes even when their image-token estimates fit", () =
   }));
 
 it.each([1, 2])("bounds restored images and reuses their prepared snapshot (%s)", (imageCount) =>
-  withAurotroneTestState({ label: "native-media-seed" }, async (state) => {
+  withMaxTestState({ label: "native-media-seed" }, async (state) => {
     const fixture = await seedFixture(state, "media");
     const paths = Array.from({ length: imageCount }, (_, index) =>
       path.join(state.workspaceDir, `image-${index}.png`),
@@ -440,7 +440,7 @@ it.each([1, 2])("bounds restored images and reuses their prepared snapshot (%s)"
     const manager = await fixture.open();
     const imageTurn: PersistedUserTurnMessage = {
       ...makeUserMessage("Stored image question", 1),
-      __aurotrone: {
+      __max: {
         media: paths.map((file) => ({ path: file, contentType: "image/png", kind: "image" })),
       },
     };
@@ -505,7 +505,7 @@ it.each([1, 2])("bounds restored images and reuses their prepared snapshot (%s)"
 it.each(["throws", "rejects"] as const)(
   "returns the bounded seed when the context observer %s",
   (failure) =>
-    withAurotroneTestState({ label: "native-seed-observer" }, async (state) => {
+    withMaxTestState({ label: "native-seed-observer" }, async (state) => {
       const fixture = await seedFixture(state, "observer");
       const manager = await fixture.open();
       await appendUser(manager, "old".repeat(1000), 1);

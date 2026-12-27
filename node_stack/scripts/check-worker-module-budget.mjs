@@ -24,7 +24,7 @@ const forbiddenCompactionImports = new Set([
   "src/config/sessions/session-transcript-reconcile.ts",
   "src/config/sessions/session-actor-replica.ts",
   "src/config/sessions/session-transcript-worker-resources.ts",
-  "src/state/aurotrone-agent-execution.ts",
+  "src/state/max-agent-execution.ts",
   "packages/ai/src/host.ts",
   "packages/ai/src/internal/default-runtime.ts",
   "packages/ai/src/providers/register-builtins.ts",
@@ -37,7 +37,7 @@ const forbiddenCompactionImports = new Set([
  * @param {{sourceCompaction?: boolean}} options
  */
 export async function checkWorkerModuleBudget(packageRoot, options = {}) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-worker-budget-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-worker-budget-"));
   try {
     const source = options.sourceCompaction === true;
     for (const [entry, budget] of Object.entries(source ? compactionSourceBudgets : budgets)) {
@@ -125,7 +125,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
   const sourceCompaction = args.includes("--source-compaction");
   const { packageRoot } = parsePackageRootArg(
     args.filter((arg) => arg !== "--source-compaction"),
-    "AUROTRONE_WORKER_BUDGET_ROOT",
+    "MAX_WORKER_BUDGET_ROOT",
   );
   await checkWorkerModuleBudget(packageRoot, { sourceCompaction });
 }

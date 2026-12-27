@@ -13,8 +13,8 @@ import {
   withMcpOAuthTestLease,
 } from "../agents/mcp-oauth.test-support.js";
 import { registerManagedRuntimeConfigWriteOwner } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resolvePluginInstallDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
@@ -33,13 +33,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
-async function installMcpPlugin(params: { enabled: boolean; servers?: AurotroneConfig["mcp"] }) {
+async function installMcpPlugin(params: { enabled: boolean; servers?: MaxConfig["mcp"] }) {
   const root = tempDirs.make("managed-uninstall-mcp-oauth-");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const stateDir = path.join(root, "state");
   const pluginRoot = resolvePluginInstallDir("docs-plugin", path.join(stateDir, "extensions"));
   mkdirSafeDir(pluginRoot);
@@ -54,7 +54,7 @@ async function installMcpPlugin(params: { enabled: boolean; servers?: AurotroneC
       mcpServers: { docs: { url: docsUrl, transport: "streamable-http", auth: "oauth" } },
     },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       entries: { [fixture.pluginId]: { enabled: params.enabled } },
       load: { paths: [pluginRoot] },
@@ -62,10 +62,10 @@ async function installMcpPlugin(params: { enabled: boolean; servers?: AurotroneC
     ...(params.servers ? { mcp: params.servers } : {}),
   };
   fs.writeFileSync(configPath, JSON.stringify(config));
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   onTestFinished(registerManagedRuntimeConfigWriteOwner(configPath));
   await writePersistedInstalledPluginIndex(
     loadInstalledPluginIndex({

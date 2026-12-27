@@ -1,4 +1,4 @@
-import { normalizeAgentIdStrict } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentIdStrict } from "@max/normalization-core/agent-id";
 import { z } from "zod";
 import { MANAGED_GITHUB_PROFILE_ID_PATTERN } from "../../config/github-identity-profile-id.js";
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   attachInternalToolResultContentSource,
   copyInternalToolResultState,
@@ -108,7 +108,7 @@ async function validateCatalogSchemaValue(
       ? resolveAgentToolExecutionSchema(entry.tool, entry.parameters)
       : entry.outputSchema;
   const mcpInput = entry.source === "mcp" && schemaName === "inputSchema";
-  if (entry.source !== "aurotrone" && !mcpInput) {
+  if (entry.source !== "max" && !mcpInput) {
     return undefined;
   }
   try {
@@ -195,7 +195,7 @@ function entryTaintsDiscovery(entry: ToolSearchCatalogEntry): boolean {
   if (entry.source === "mcp" && entry.mcp?.closedWorld) {
     return Boolean(entry.mcp.instructions);
   }
-  return entry.source !== "aurotrone";
+  return entry.source !== "max";
 }
 
 export class ToolSearchRuntime {
@@ -227,7 +227,7 @@ export class ToolSearchRuntime {
     const { agentId, sessionId, sessionKey, runId } = ctx;
     this.resultBudget = resolveToolResultBudget(ctx.modelContextWindowTokens);
     this.applyToolResultMiddleware = createAgentToolResultMiddlewareApplier({
-      runtime: "aurotrone",
+      runtime: "max",
       agentId,
       sessionId,
       sessionKey,
@@ -555,7 +555,7 @@ export class ToolSearchRuntime {
   ) => {
     this.pluginRuntimeRefresh.assertCurrent();
     catalog.callCount += 1;
-    const validateInput = this.options.validateInput && entry.source === "aurotrone";
+    const validateInput = this.options.validateInput && entry.source === "max";
     const validateMcpInput = this.options.validateInput && entry.source === "mcp";
     const normalizedInput = validateInput
       ? coerceToolExecutionArguments(
@@ -572,7 +572,7 @@ export class ToolSearchRuntime {
     bindJoinedCollectorInvocation(entry.tool, toolCallId);
     await assertCatalogOutputSchemaIsValid(entry);
     const outputVariants =
-      entry.source === "aurotrone" ? readToolOutputSchemaVariants(entry.outputSchema) : undefined;
+      entry.source === "max" ? readToolOutputSchemaVariants(entry.outputSchema) : undefined;
     const callerOutputSelection = outputVariants
       ? captureToolOutputSelection(outputVariants.inputProperty, normalizedInput)
       : undefined;
@@ -664,10 +664,10 @@ export class ToolSearchRuntime {
       validateInput: validateExecution,
     });
     const signal = options?.signal ?? this.ctx.abortSignal;
-    const pluginMeta = entry.source === "aurotrone" ? getPluginToolMeta(entry.tool) : undefined;
+    const pluginMeta = entry.source === "max" ? getPluginToolMeta(entry.tool) : undefined;
     const replaySafe = pluginMeta
       ? !pluginMeta.mcp && pluginMeta.replaySafe === true && pluginMeta.sideEffecting !== true
-      : entry.source === "aurotrone" &&
+      : entry.source === "max" &&
         !getChannelAgentToolMeta(entry.tool as never) &&
         isAgentToolReplaySafe(entry.tool);
     const invocation = Object.freeze({

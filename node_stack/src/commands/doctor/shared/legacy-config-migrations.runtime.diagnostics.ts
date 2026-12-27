@@ -15,7 +15,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_DIAGNOSTICS: LegacyConfigMigration
       {
         path: ["diagnostics", "otel", "protocol"],
         message:
-          'diagnostics.otel.protocol = "grpc" is no longer accepted because gRPC export is not implemented. Run "aurotrone doctor --fix", then configure an OTLP/HTTP collector before re-enabling telemetry.',
+          'diagnostics.otel.protocol = "grpc" is no longer accepted because gRPC export is not implemented. Run "max doctor --fix", then configure an OTLP/HTTP collector before re-enabling telemetry.',
         match: (value) => value === "grpc",
       },
     ],

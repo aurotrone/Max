@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
-import type { DecisionProviderV1 } from "aurotrone/plugin-sdk/decisions";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { DecisionProviderV1 } from "max/plugin-sdk/decisions";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { expect, it, vi } from "vitest";
 import plugin from "../index.js";
 
 // mock-isolation: The live adapter test supplies its protected key without opening host secret state.
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: () => ({ revision: 1, value: process.env.SUBQ_API_KEY }),
 }));
 
 const model = process.env.SUBQ_DECISION_MODEL;
-it.runIf(process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env.SUBQ_API_KEY && model))(
+it.runIf(process.env.MAX_LIVE_TEST === "1" && Boolean(process.env.SUBQ_API_KEY && model))(
   "evaluates a mixed synthetic batch through the registered SubQ endpoint",
   async () => {
     let provider: DecisionProviderV1 | undefined;

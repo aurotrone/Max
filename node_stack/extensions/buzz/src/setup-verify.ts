@@ -1,4 +1,4 @@
-import { sleep, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { sleep, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
 
 const GATEWAY_RELOAD_WAIT_MS = 15_000;
 const GATEWAY_RELOAD_POLL_MS = 500;
@@ -40,7 +40,7 @@ export async function verifyBuzzAfterSetup(params: {
   runtime: RuntimeEnv;
 }): Promise<void> {
   try {
-    const { callGatewayFromCli } = await import("aurotrone/plugin-sdk/gateway-runtime");
+    const { callGatewayFromCli } = await import("max/plugin-sdk/gateway-runtime");
     const reloadDeadline = performance.now() + GATEWAY_RELOAD_WAIT_MS;
     let reloadPending = false;
     while (true) {
@@ -85,7 +85,7 @@ export async function verifyBuzzAfterSetup(params: {
     );
     if (!hasSuccessfulBuzzProbe(status, params.accountId, params.target)) {
       params.runtime.log(
-        `Buzz config was saved and applied, but the Gateway did not confirm authenticated membership in ${params.target}. Run \`aurotrone channels status --probe\` before sending.`,
+        `Buzz config was saved and applied, but the Gateway did not confirm authenticated membership in ${params.target}. Run \`max channels status --probe\` before sending.`,
       );
       return;
     }
@@ -94,12 +94,12 @@ export async function verifyBuzzAfterSetup(params: {
     );
   } catch (error) {
     if (isGatewayNotRunningError(error)) {
-      params.runtime.log("Buzz config was saved. Start Aurotrone to connect: aurotrone gateway");
+      params.runtime.log("Buzz config was saved. Start Max to connect: max gateway");
       return;
     }
     const message = error instanceof Error ? error.message : String(error);
     params.runtime.log(
-      `Buzz config was saved, but post-setup verification did not complete: ${message}. Run \`aurotrone channels status --probe\` after the Gateway reloads.`,
+      `Buzz config was saved, but post-setup verification did not complete: ${message}. Run \`max channels status --probe\` after the Gateway reloads.`,
     );
   }
 }

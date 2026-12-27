@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isHardlinkFallbackError, publishFileExclusive } from "@aurotrone/fs-safe/durability";
+import { isHardlinkFallbackError, publishFileExclusive } from "@max/fs-safe/durability";
 import {
   probePathSuffixAliasesSync,
   sameFileIdentity,
   sha256File,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { hasNodeErrorCode, lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/file-access-runtime";
+import { hasNodeErrorCode, lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import pLimit from "p-limit";
 
 export const DEFAULT_OPEN_SHELL_MIRROR_EXCLUDE_DIRS = ["hooks", "git-hooks", ".git"] as const;
-const MIRROR_OWNER_DIR = ".aurotrone-mirror-owner";
+const MIRROR_OWNER_DIR = ".max-mirror-owner";
 const NESTED_GIT_EXCLUDE_DIRS = [".git"] as const;
 const COPY_TREE_FS_CONCURRENCY = 16;
 type PreservedEntry = "none" | "other" | "metadata";
@@ -258,7 +258,7 @@ async function publishMirrorFile(params: {
   prepareDirectory?: () => Promise<PreservedEntry | "conflict">;
 }): Promise<PreservedEntry | "conflict"> {
   const stage = await runLimitedFs(() =>
-    fs.mkdtemp(path.join(path.dirname(params.target), ".aurotrone-mirror-")),
+    fs.mkdtemp(path.join(path.dirname(params.target), ".max-mirror-")),
   );
   const incoming = path.join(stage, "incoming");
   const ready = path.join(stage, "ready");
@@ -362,7 +362,7 @@ async function reportMirrorFailure(
 ): Promise<never> {
   let detail = "The sandbox deleted this path.";
   if (sourceDir || sourceFile) {
-    const backup = await fs.mkdtemp(path.join(recoveryRoot, "aurotrone-openshell-conflict-"));
+    const backup = await fs.mkdtemp(path.join(recoveryRoot, "max-openshell-conflict-"));
     const version = path.join(backup, "sandbox-version");
     if (sourceDir) {
       await replaceDirectoryContents({

@@ -38,8 +38,8 @@ import { createSidebarScroll } from "./sidebar-context-controller.ts";
 import { equalSidebarContext, selectSidebarContext } from "./sidebar-context-state.ts";
 import { createSidebarPeople } from "./sidebar-people.ts";
 
-const AurotroneIdNotifications = lazy(() => import("./aurotrone-id/notifications.tsx"), {
-  export: "AurotroneIdNotifications",
+const MaxIdNotifications = lazy(() => import("./max-id/notifications.tsx"), {
+  export: "MaxIdNotifications",
 });
 
 export { AppSidebarOwner } from "./app-sidebar-owner.tsx";
@@ -232,7 +232,7 @@ function AppSidebarContent(
           current.hiddenSessionCatalogIds = loadStoredHiddenSessionCatalogIds();
           current.invalidate();
         }),
-        listen(window, "aurotrone:native-gateways-changed", () => {
+        listen(window, "max:native-gateways-changed", () => {
           if (current.isConnected) {
             current.sidebarMenus.closeSessionMenu();
             notify();
@@ -456,9 +456,9 @@ function AppSidebarContent(
   return (
     <>
       {content}
-      <Show when={applicationConfig.read().aurotroneIdEnabled}>
+      <Show when={applicationConfig.read().maxIdEnabled}>
         <Loading>
-          <AurotroneIdNotifications />
+          <MaxIdNotifications />
         </Loading>
       </Show>
     </>
@@ -478,7 +478,7 @@ export type AppSidebarMethods = {
 export type AppSidebarElement = SolidBridgeElement<AppSidebarProps, AppSidebarMethods>;
 
 export const AppSidebar = defineSolidBridge<AppSidebarProps, AppSidebarMethods>(
-  "aurotrone-app-sidebar",
+  "max-app-sidebar",
   (props, host) => (useOptionalApplication() ? AppSidebarContent(props, host) : props.children),
   {
     properties: appSidebarProperties,

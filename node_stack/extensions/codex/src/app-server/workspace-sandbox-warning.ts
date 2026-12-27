@@ -74,8 +74,8 @@ export function createWorkspaceSandboxWarning(params: {
         (probe) =>
           probe.exitCode === 1 && findCodexBwrapDenial(probe.stderr)
             ? namespaceOnly
-              ? "A separate read-only check confirmed that the host denied Bubblewrap permission to create a namespace or configure loopback. The check did not test or change this turn’s network proxy. Run aurotrone doctor on the Gateway host for repair steps."
-              : "A separate check confirmed that Codex cannot start its workspace sandbox. The host denied Bubblewrap permission to create a namespace or configure loopback. Run aurotrone doctor on the Gateway host for repair steps."
+              ? "A separate read-only check confirmed that the host denied Bubblewrap permission to create a namespace or configure loopback. The check did not test or change this turn’s network proxy. Run max doctor on the Gateway host for repair steps."
+              : "A separate check confirmed that Codex cannot start its workspace sandbox. The host denied Bubblewrap permission to create a namespace or configure loopback. Run max doctor on the Gateway host for repair steps."
             : undefined,
         () => undefined,
       );

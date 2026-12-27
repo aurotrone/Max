@@ -96,7 +96,7 @@ export async function measureCodeModeMaintenance(options: Options) {
     : await mkdtemp(path.resolve(".local/maintenance-store-"));
   const manifestPath = path.join(root, "maintenance-fixture.json");
   const manifest = {
-    format: "aurotrone-transcript-maintenance-v3",
+    format: "max-transcript-maintenance-v3",
     history: options.history,
     payload: options.payload,
     events: options.events,
@@ -197,7 +197,7 @@ export async function measureCodeModeMaintenance(options: Options) {
       checkpoint?: SessionTranscriptMaintenanceCheckpoint,
     ): SessionTranscriptMaintenanceRead =>
       options.variant === "baseline"
-        ? { operation: "custom-branch", customType: "aurotrone.code-mode-store", leafEntryId }
+        ? { operation: "custom-branch", customType: "max.code-mode-store", leafEntryId }
         : { operation: "code-mode-store", leafEntryId, checkpoint };
     await call({ kind: "read", request: request(leaf) });
     const {
@@ -362,13 +362,13 @@ async function runWorker() {
       },
     });
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root };
-  Object.assign(process.env, { AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root });
+  const env = { ...process.env, MAX_STATE_DIR: root, MAX_HOME: root };
+  Object.assign(process.env, { MAX_STATE_DIR: root, MAX_HOME: root });
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
   setRuntimeConfigSnapshot({
     logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
   });
-  const agent = await import("../../src/state/aurotrone-agent-db.js");
+  const agent = await import("../../src/state/max-agent-db.js");
   const { runWithSqliteWorkerStateContext } =
     await import("../../src/infra/sqlite-worker-state-context.js");
   const { replaceSessionEntryInDatabase } =
@@ -381,7 +381,7 @@ async function runWorker() {
   const { requireNodeSqlite } = await import("../../src/infra/node-sqlite.js");
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const location = { agentId: "main", env, path: path.join(root, fixtureDatabaseName) };
-    const database = agent.openAurotroneAgentDatabase(location);
+    const database = agent.openMaxAgentDatabase(location);
     const target = {
       ...location,
       storePath: database.path,
@@ -415,7 +415,7 @@ async function runWorker() {
       timestamp,
       cwd: "/synthetic",
     });
-    const storeType = "aurotrone.code-mode-store";
+    const storeType = "max.code-mode-store";
     const storeEvent = (
       step: number,
       id: string,
@@ -475,7 +475,7 @@ async function runWorker() {
     const expectedStore = matchingEntries.at(-1);
     assert(expectedStore);
     const entries = [header(target.sessionId), ...customEntries];
-    agent.runAurotroneAgentWriteTransaction(() => {
+    agent.runMaxAgentWriteTransaction(() => {
       replaceSessionEntryInDatabase(database, target.sessionKey, {
         sessionId: target.sessionId,
         updatedAt: 1,
@@ -523,7 +523,7 @@ async function runWorker() {
           data: { payload: randomBody(32768) },
         })),
       ];
-      agent.runAurotroneAgentWriteTransaction(() => {
+      agent.runMaxAgentWriteTransaction(() => {
         replaceSessionEntryInDatabase(database, scope.sessionKey, { sessionId, updatedAt: 1 });
         replaceSqliteTranscriptEventsInTransaction(database, scope, background, {
           rebuildProjectionSynchronously: true,
@@ -563,14 +563,14 @@ async function runWorker() {
       const [command] = (await once(parentPort!, "message")) as [Command];
       try {
         if (command.kind === "close") {
-          await agent.closeAurotroneAgentDatabasesAsync(root);
-          const { closeAurotroneStateDatabaseAsync } =
-            await import("../../src/state/aurotrone-state-db.js");
-          await closeAurotroneStateDatabaseAsync();
+          await agent.closeMaxAgentDatabasesAsync(root);
+          const { closeMaxStateDatabaseAsync } =
+            await import("../../src/state/max-state-db.js");
+          await closeMaxStateDatabaseAsync();
           done = true;
         } else if (command.kind === "append") {
           const appended = storeEvent(options.events, "appended-store", "cron-turn");
-          agent.runAurotroneAgentWriteTransaction(
+          agent.runMaxAgentWriteTransaction(
             () =>
               appendTranscriptEventsInTransaction(
                 database,
@@ -637,7 +637,7 @@ async function runWorker() {
           const startReplayBodyRead = (statement: StatementSync) => {
             const sql = statement.sourceSQL;
             const readsReplayBody =
-              sql.includes("aurotrone_transcript_payload_decode") &&
+              sql.includes("max_transcript_payload_decode") &&
               /\bfrom "transcript_events" where "session_id" = \? and (?:"seq" = \?|"seq" >= \? and "seq" <= \? order by "seq" asc)$/u.test(
                 sql,
               );

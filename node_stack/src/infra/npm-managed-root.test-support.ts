@@ -22,7 +22,7 @@ export async function readManifest(root: string): Promise<unknown> {
 }
 
 export function useManagedNpmRootFixture() {
-  const tracker = createSuiteTempRootTracker({ prefix: "aurotrone-npm-managed-root-" });
+  const tracker = createSuiteTempRootTracker({ prefix: "max-npm-managed-root-" });
   const tempDirs: string[] = [];
   let snapshot: ReturnType<typeof captureEnv> | undefined;
   beforeAll(async () => {

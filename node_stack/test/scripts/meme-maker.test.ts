@@ -16,9 +16,9 @@ const scriptPath = path.join(skillRoot, "scripts/meme.mjs");
 const template = templates.find((entry) => entry.id === "two-buttons")!;
 
 function renderFixture(format: "svg" | "png", isolated = false) {
-  const root = createTempDir("aurotrone-meme-maker-");
+  const root = createTempDir("max-meme-maker-");
   const cache = path.join(root, "cache");
-  const imageDir = path.join(cache, "aurotrone/meme-maker");
+  const imageDir = path.join(cache, "max/meme-maker");
   fs.mkdirSync(imageDir, { recursive: true });
   const image = createSolidPngBuffer(32, 24, { r: 24, g: 160, b: 96 });
   fs.writeFileSync(path.join(imageDir, `${template.id}-${template.imgflipId}.jpg`), image);
@@ -71,7 +71,7 @@ describe("meme-maker local rendering", () => {
     expect(fs.existsSync(out)).toBe(false);
   });
 
-  it.runIf(process.env.AUROTRONE_LIVE_TEST === "1")(
+  it.runIf(process.env.MAX_LIVE_TEST === "1")(
     "renders a PNG at the template dimensions without Sharp",
     async () => {
       const { out, result } = renderFixture("png");

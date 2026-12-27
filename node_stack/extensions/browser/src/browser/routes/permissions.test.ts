@@ -140,14 +140,14 @@ describe("browser permission routes", () => {
     const metadata: BrowserNoDisplayErrorMetadata = {
       reason: BROWSER_ERROR_REASONS.noDisplayForHeadedProfile,
       details: {
-        profile: "aurotrone",
+        profile: "max",
         requestedHeadless: false,
         headlessSource: "config",
         displayPresent: false,
       },
     };
     const error = new BrowserProfileUnavailableError(
-      'Managed browser profile "aurotrone" requires a display.',
+      'Managed browser profile "max" requires a display.',
       { metadata },
     );
     const { response } = await callGrant(

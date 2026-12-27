@@ -9,11 +9,11 @@ const enabled = createControlUiE2eSuite({
 });
 
 const guidance = (page: Page) =>
-  page.getByRole("heading", { name: "Update your browser to use Aurotrone" });
+  page.getByRole("heading", { name: "Update your browser to use Max" });
 function watchRequests(page: Page) {
   const counts = { recovery: 0 };
   page.on("request", (request) => {
-    if (new URL(request.url()).searchParams.has("aurotrone_mount_recovery")) {
+    if (new URL(request.url()).searchParams.has("max_mount_recovery")) {
       counts.recovery++;
     }
   });
@@ -59,13 +59,13 @@ enabled.define(() => {
         await setUnsupportedBrowser(page);
         if (native) {
           await page.addInitScript(() => {
-            const aurotroneLink = {
+            const maxLink = {
               postMessage: (message: unknown) => {
                 document.documentElement.dataset.nativeLink = JSON.stringify(message);
               },
             };
             Object.defineProperty(window, "webkit", {
-              value: { messageHandlers: { aurotroneLink } },
+              value: { messageHandlers: { maxLink } },
             });
           });
         }
@@ -75,7 +75,7 @@ enabled.define(() => {
         await page.goto(url);
         const heading = guidance(page);
         await heading.waitFor();
-        expect(await page.locator("aurotrone-app").count()).toBe(0);
+        expect(await page.locator("max-app").count()).toBe(0);
         expect(await gateway.getRequests()).toEqual([]);
         const open = page.getByRole("button", { name: "Open in browser", exact: true });
         expect(await open.isVisible()).toBe(native);

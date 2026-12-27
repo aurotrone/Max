@@ -1,6 +1,6 @@
 # Temp workspaces
 
-`@aurotrone/fs-safe/temp` is the stable temp surface: private temp **workspaces** with auto-cleanup plus the secure per-user temp root the helpers default to.
+`@max/fs-safe/temp` is the stable temp surface: private temp **workspaces** with auto-cleanup plus the secure per-user temp root the helpers default to.
 
 ```ts
 import {
@@ -9,7 +9,7 @@ import {
   tempWorkspaceSync,
   withTempWorkspaceSync,
   resolveSecureTempRoot,
-} from "@aurotrone/fs-safe/temp";
+} from "@max/fs-safe/temp";
 ```
 
 ## Private temp workspaces
@@ -149,7 +149,7 @@ type TempWorkspace = {
 ```
 
 ```ts
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 
 await using workspace = await tempWorkspace({ rootDir: "/tmp/my-app", prefix: "build-" });
 const inputPath = await workspace.write("input.txt", "data");
@@ -298,7 +298,7 @@ types and a `FileStoreSync` at `workspace.store`.
 The recommended shape. Attempts cleanup on every exit path:
 
 ```ts
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 
 const result = await withTempWorkspace({ rootDir: "/tmp/my-app", prefix: "build-" }, async (workspace) => {
   await workspace.write("input.txt", "data");
@@ -340,7 +340,7 @@ valid.
 ## Advanced temp primitives
 
 When you don't need the stable workspace abstraction, the lower-level temp-file
-and sibling-temp helpers live behind `@aurotrone/fs-safe/advanced`. They are
+and sibling-temp helpers live behind `@max/fs-safe/advanced`. They are
 composition primitives for stores and atomic writers, not the primary API.
 `tempWorkspace()` carries the stable lifetime contract for application code;
 `tempFile()` is a one-shot building block whose options may move as store and
@@ -349,7 +349,7 @@ archive internals evolve.
 ### `tempFile`
 
 ```ts
-import { tempFile } from "@aurotrone/fs-safe/advanced";
+import { tempFile } from "@max/fs-safe/advanced";
 
 const target = await tempFile({ fileName: "report.pdf", prefix: "render-" });
 try {
@@ -414,7 +414,7 @@ applies.
 Same shape with auto-cleanup:
 
 ```ts
-import { withTempFile } from "@aurotrone/fs-safe/advanced";
+import { withTempFile } from "@max/fs-safe/advanced";
 
 await withTempFile({ fileName: "out.zip", prefix: "pack-" }, async (filePath) => {
   await pack(filePath);
@@ -429,7 +429,7 @@ When you want to write to a temp file in **the same directory** as a future dest
 ### `writeSiblingTempFile`
 
 ```ts
-import { writeSiblingTempFile } from "@aurotrone/fs-safe/advanced";
+import { writeSiblingTempFile } from "@max/fs-safe/advanced";
 
 const result = await writeSiblingTempFile<string>({
   dir: "/srv/workspace",
@@ -576,7 +576,7 @@ a private temp path, then the helper copies the result into `targetPath` through
 the root boundary:
 
 ```ts
-import { writeViaSiblingTempPath } from "@aurotrone/fs-safe/advanced";
+import { writeViaSiblingTempPath } from "@max/fs-safe/advanced";
 
 await writeViaSiblingTempPath({
   rootDir: "/srv/workspace",
@@ -614,7 +614,7 @@ pathname above.
 The `resolveSecureTempRoot()` helper picks a per-user directory under the system temp dir, creates it at mode `0o700` if missing, and returns the absolute path. The other helpers in this module call it by default; you can call it directly if you need to materialize the root yourself.
 
 ```ts
-import { resolveSecureTempRoot } from "@aurotrone/fs-safe/temp";
+import { resolveSecureTempRoot } from "@max/fs-safe/temp";
 
 const tempRoot = resolveSecureTempRoot({ fallbackPrefix: "my-app" });
 // e.g. /tmp/my-app-501
@@ -627,7 +627,7 @@ import {
   resolveSecureTempRoot,
   type ResolveSecureTempRootOptions,
   type SecureTempRootDescriptorAdapter,
-} from "@aurotrone/fs-safe/secure-temp-root";
+} from "@max/fs-safe/secure-temp-root";
 ```
 
 This entry excludes the temp workspace and store implementations from the
@@ -739,7 +739,7 @@ when other processes can mutate it.
 ### Build something, atomically place it
 
 ```ts
-import { replaceDirectoryAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceDirectoryAtomic } from "@max/fs-safe/atomic";
 
 await withTempWorkspace({ rootDir: "/srv/site/tmp", prefix: "build-" }, async (ws) => {
   await runCompiler({ outDir: ws.dir });
@@ -753,7 +753,7 @@ await withTempWorkspace({ rootDir: "/srv/site/tmp", prefix: "build-" }, async (w
 ### Stream a download to a sibling temp, then commit
 
 ```ts
-import { writeSiblingTempFile } from "@aurotrone/fs-safe/advanced";
+import { writeSiblingTempFile } from "@max/fs-safe/advanced";
 import fs from "node:fs/promises";
 
 const r = await writeSiblingTempFile({
@@ -777,7 +777,7 @@ console.log(`downloaded ${r.filePath}`);
 ### Per-call private scratch in a test
 
 ```ts
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 
 it("processes a fixture", async () => {
   await withTempWorkspace({ rootDir: "/tmp/my-tests", prefix: "test-" }, async (ws) => {

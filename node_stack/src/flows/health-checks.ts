@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 
 export type HealthFindingSeverity = "info" | "warning" | "error";
@@ -50,7 +50,7 @@ type HealthCheckMode = "doctor" | "lint" | "fix";
 export interface HealthCheckContext {
   readonly mode: HealthCheckMode;
   readonly runtime: RuntimeEnv;
-  readonly cfg: AurotroneConfig;
+  readonly cfg: MaxConfig;
   readonly env?: NodeJS.ProcessEnv;
   readonly cwd?: string;
   readonly configPath?: string;
@@ -81,7 +81,7 @@ export interface HealthRepairEffect {
 export interface HealthRepairResult {
   readonly status?: "repaired" | "skipped" | "failed";
   readonly reason?: string;
-  readonly config?: AurotroneConfig;
+  readonly config?: MaxConfig;
   readonly changes: readonly string[];
   readonly warnings?: readonly string[];
   readonly diffs?: readonly HealthRepairDiff[];

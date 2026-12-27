@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { type Page, webkit } from "playwright";
 import { expect, it, onTestFinished } from "vitest";
 import { persistColdLoadWarmState } from "../../../scripts/lib/control-ui-bench-warm-state.ts";
@@ -11,7 +11,7 @@ import {
   patchSessionEntryCore,
 } from "../../../src/config/sessions/session-accessor.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ConfigSnapshot } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -26,7 +26,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const sessionKey = "agent:main:completed-history-proof";
 const viewport = { width: 1280, height: 900 };
-const captureMedia = Boolean(process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR);
+const captureMedia = Boolean(process.env.MAX_UI_E2E_ARTIFACT_DIR);
 const prompt = "Compare the saved evidence.";
 const reasoning = ["Check the first source.", "Compare the second source."] as const;
 const commentary = "The first source is checked.";
@@ -36,8 +36,8 @@ const expectedIds = ["question", "reasoning-one", "commentary", "reasoning-two",
 const visibleOrder = [reasoning[0], commentary, reasoning[1], answer];
 const text = (value: string) => ({ type: "text", text: value });
 const messageId = (message: unknown) =>
-  asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
-let instance: AurotroneTestInstance;
+  asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
   name: "Completed assistant history through a real Gateway",
@@ -144,7 +144,7 @@ suite.define(() => {
             message: {
               role: "user",
               content: [text(latest)],
-              __aurotrone: { replyToId: "trip-budget" },
+              __max: { replyToId: "trip-budget" },
             },
           },
         ],
@@ -281,7 +281,7 @@ suite.define(() => {
                 role: "assistant",
                 stopReason: "stop",
                 content: [text(reply)],
-                __aurotrone: { runId },
+                __max: { runId },
               },
             },
           ],
@@ -469,7 +469,7 @@ suite.define(() => {
             .poll(() =>
               thread.evaluate((el) => {
                 const bounds = el.getBoundingClientRect();
-                return Array.from(CSS.highlights.get("aurotrone-chat-search") ?? [], (range) => {
+                return Array.from(CSS.highlights.get("max-chat-search") ?? [], (range) => {
                   const box = (range as Range).getBoundingClientRect();
                   return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom;
                 });
@@ -535,7 +535,7 @@ suite.define(() => {
       },
     );
     const browser =
-      process.env.AUROTRONE_CONTROL_UI_E2E_BROWSER === "webkit"
+      process.env.MAX_CONTROL_UI_E2E_BROWSER === "webkit"
         ? await webkit.launch()
         : suite.browser;
     const context = await browser.newContext({
@@ -612,7 +612,7 @@ suite.define(() => {
     const append = (id: string, role: string, content: string) =>
       appendTranscriptMessages(scope, {
         messages: [
-          { eventId: id, message: { role, content: [text(content)], __aurotrone: { runId: id } } },
+          { eventId: id, message: { role, content: [text(content)], __max: { runId: id } } },
         ],
       });
     const report = (runId: string, content: string, childRunId?: string) =>
@@ -706,7 +706,7 @@ suite.define(() => {
       role: "assistant",
       content,
       stopReason,
-      __aurotrone: { runId: "saved-evidence" },
+      __max: { runId: "saved-evidence" },
     });
     await appendTranscriptMessages(
       { agentId: "main", sessionKey, sessionId: created.sessionId, env: instance.env },
@@ -912,7 +912,7 @@ suite.define(() => {
         await page.unroute(resetUrl);
         await page.evaluate(async (record) => {
           const database = await new Promise<IDBDatabase>((resolve, reject) => {
-            const request = indexedDB.open("aurotrone-chat-snapshots");
+            const request = indexedDB.open("max-chat-snapshots");
             request.addEventListener("success", () => resolve(request.result));
             request.addEventListener("error", () =>
               reject(request.error ?? new Error("Snapshot open failed")),

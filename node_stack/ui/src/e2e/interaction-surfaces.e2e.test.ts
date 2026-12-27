@@ -14,7 +14,7 @@ import { themeConfigResponse } from "./theme-typography.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Control UI interaction surfaces" });
 const key = "agent:main:surface-states";
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 async function background(locator: Locator, pseudo: string | null = null) {
   await locator.evaluate(finishElementAnimations);

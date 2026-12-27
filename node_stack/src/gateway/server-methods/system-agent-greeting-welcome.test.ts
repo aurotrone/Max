@@ -1,5 +1,5 @@
 import "./system-agent-transcript.mocks.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
@@ -69,7 +69,7 @@ const defaultClient = {
 
 let sessions: Map<string, SystemAgentChatSession>;
 let context: GatewayRequestContext;
-const chatHandler = expectDefined(systemAgentHandlers["aurotrone.chat"], "aurotrone.chat handler");
+const chatHandler = expectDefined(systemAgentHandlers["max.chat"], "max.chat handler");
 
 async function callChat(
   params: Record<string, unknown>,
@@ -82,7 +82,7 @@ async function callChat(
     calls.push({ ok, payload, error });
   };
   await chatHandler({
-    req: gatewayRequest("greeting", "aurotrone.chat", params),
+    req: gatewayRequest("greeting", "max.chat", params),
     params,
     respond,
     context,
@@ -121,7 +121,7 @@ beforeEach(() => {
     recentExternalEdit: false,
     auditSequence: 0,
   });
-  greetingMocks.resolveSystemAgentGreeting.mockResolvedValue("I'm Aurotrone. All systems nominal.");
+  greetingMocks.resolveSystemAgentGreeting.mockResolvedValue("I'm Max. All systems nominal.");
   greetingMocks.buildSystemAgentGreetingQuestion.mockReturnValue(quickActions);
   onboardingWelcomeMocks.buildOnboardingWelcome.mockImplementation(
     async ({ engine }: { engine: { noteAssistantMessage: (text: string) => void } }) => {
@@ -138,7 +138,7 @@ afterEach(() => {
   resetCommandQueueStateForTest();
 });
 
-describe("aurotrone.chat caretaker welcome", () => {
+describe("max.chat caretaker welcome", () => {
   it.each(["request", "tool"] as const)(
     "honors a %s Stop during greeting inference without publishing the session",
     async (source) => {
@@ -157,7 +157,7 @@ describe("aurotrone.chat caretaker welcome", () => {
         },
         () =>
           chatHandler({
-            req: gatewayRequest("stop-greeting", "aurotrone.chat", params),
+            req: gatewayRequest("stop-greeting", "max.chat", params),
             params,
             respond,
             context,
@@ -297,7 +297,7 @@ describe("aurotrone.chat caretaker welcome", () => {
 
   it("does not plan a greeting when a fresh session is created with a message", async () => {
     greetingMocks.resolveSystemAgentGreeting.mockResolvedValueOnce(
-      "Hi, I'm Aurotrone — caretaker of this gateway, config, channels, and agents.",
+      "Hi, I'm Max — caretaker of this gateway, config, channels, and agents.",
     );
 
     const call = await callChat({ sessionId: "fresh-with-message", message: "status" });
@@ -312,7 +312,7 @@ describe("aurotrone.chat caretaker welcome", () => {
     expect(sessions.get("fresh-with-message")?.welcomeAuditSequence).toBe(0);
     const welcome = await callChat({ sessionId: "fresh-with-message" });
     expect(welcome.payload).toMatchObject({
-      reply: "Hi, I'm Aurotrone — caretaker of this gateway, config, channels, and agents.",
+      reply: "Hi, I'm Max — caretaker of this gateway, config, channels, and agents.",
     });
     expect(greetingMocks.acknowledgeSystemAgentGreetingDelivery).toHaveBeenCalledWith(
       expect.objectContaining({ auditSequence: 0 }),
@@ -400,7 +400,7 @@ describe("aurotrone.chat caretaker welcome", () => {
     expect(greetingMocks.resolveSystemAgentGreeting).not.toHaveBeenCalled();
     expect(greetingMocks.acknowledgeSystemAgentGreetingDelivery).not.toHaveBeenCalled();
     expect(call.payload).toMatchObject({
-      reply: expect.stringContaining("你好，我是 Aurotrone — 我們來孵化你的智慧代理吧。"),
+      reply: expect.stringContaining("你好，我是 Max — 我們來孵化你的智慧代理吧。"),
       question: {
         options: expect.arrayContaining([
           expect.objectContaining({ label: "是的 — 開始設定", reply: "yes" }),

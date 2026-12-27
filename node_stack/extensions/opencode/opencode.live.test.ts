@@ -1,6 +1,6 @@
-import { completeSimple, streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { completeSimple, streamSimple, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import {
   createLiveValueTool,
@@ -17,7 +17,7 @@ import {
 const OPENCODE_ZEN_MODELS_URL = "https://opencode.ai/zen/v1/models";
 const OPENCODE_API_KEY =
   process.env.OPENCODE_API_KEY?.trim() || process.env.OPENCODE_ZEN_API_KEY?.trim() || "";
-const LIVE_MODEL_ID = process.env.AUROTRONE_LIVE_OPENCODE_MODEL?.trim() || "deepseek-v4-flash";
+const LIVE_MODEL_ID = process.env.MAX_LIVE_OPENCODE_MODEL?.trim() || "deepseek-v4-flash";
 const LIVE = isLiveTestEnabled(["OPENCODE_LIVE_TEST"]) && OPENCODE_API_KEY.length > 0;
 const describeLive = LIVE ? describe : describe.skip;
 
@@ -172,7 +172,7 @@ describeLive("opencode plugin live", () => {
         },
         {
           apiKey: OPENCODE_API_KEY,
-          sessionId: `aurotrone-kimi-live-${reasoning}`,
+          sessionId: `max-kimi-live-${reasoning}`,
           reasoning,
           maxTokens: 1024,
           onPayload: (payload) => {

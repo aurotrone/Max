@@ -4,9 +4,9 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocket, type RawData } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocket, type RawData } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import {
@@ -257,16 +257,16 @@ describe("extension relay HTTP auth v2", { concurrent: false }, () => {
     return connection;
   }
   const internalHeaders = () => ({
-    Authorization: `Basic ${Buffer.from(`aurotrone-internal:${handle!.internalToken}`).toString("base64")}`,
+    Authorization: `Basic ${Buffer.from(`max-internal:${handle!.internalToken}`).toString("base64")}`,
   });
   async function versionStatus(connection: RawHttpConnection) {
     return (await connection.request("GET", "/json/version", "", internalHeaders())).status;
   }
 
   beforeEach(async () => {
-    previousStateDir = process.env.AUROTRONE_STATE_DIR;
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-relay-auth-v2-"));
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    previousStateDir = process.env.MAX_STATE_DIR;
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-relay-auth-v2-"));
+    process.env.MAX_STATE_DIR = stateDir;
     await fs.mkdir(path.join(stateDir, "credentials"), { recursive: true });
     await fs.writeFile(
       path.join(stateDir, "credentials", "browser-extension-relay.secret"),
@@ -281,9 +281,9 @@ describe("extension relay HTTP auth v2", { concurrent: false }, () => {
     handle = null;
     invalidateBrowserRelayAuthV2Authority();
     if (previousStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = previousStateDir;
+      process.env.MAX_STATE_DIR = previousStateDir;
     }
     await fs.rm(stateDir, { recursive: true, force: true });
   });
@@ -298,7 +298,7 @@ describe("extension relay HTTP auth v2", { concurrent: false }, () => {
       process.execPath,
       ["--import", path.resolve("scripts/tsx.mjs"), "--input-type=module", "-e", script],
       {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
         stdio: ["ignore", "pipe", "inherit"],
       },
     );
@@ -542,8 +542,8 @@ describe("extension relay HTTP auth v2", { concurrent: false }, () => {
   it("keeps an active extension at the pending source limit and recovers after release", async () => {
     handle = await startExtensionRelayServer({ port: 0, token: KEY, allowLegacyAuth: true });
     const active = await openExtensionSocket(handle, [
-      "aurotrone-extension-relay",
-      `aurotrone-extension-token.${KEY}`,
+      "max-extension-relay",
+      `max-extension-token.${KEY}`,
     ]);
     sendJson(active, hello([]));
     await vi.waitFor(() => expect(handle?.bridge.extensionConnected).toBe(true));

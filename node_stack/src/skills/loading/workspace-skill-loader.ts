@@ -1,6 +1,6 @@
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -57,7 +57,7 @@ type WorkspaceSkillLoadOptions = {
   executionWorkspaceDir?: string;
   executionWorkspaceFileHost?: "gateway";
   librarySelections?: SkillSnapshot["librarySelections"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   managedSkillsDir?: string;
   bundledSkillsDir?: string;
   pluginSkillsDir?: string;

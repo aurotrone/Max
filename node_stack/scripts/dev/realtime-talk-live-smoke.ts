@@ -13,8 +13,8 @@ import { CliArgumentError } from "../lib/error-format.mts";
 import { sleep as delay } from "../lib/sleep.mjs";
 
 const OPENAI_REALTIME_MODEL =
-  process.env.AUROTRONE_REALTIME_OPENAI_MODEL?.trim() || "gpt-realtime-2.1";
-const OPENAI_REALTIME_VOICE = process.env.AUROTRONE_REALTIME_OPENAI_VOICE?.trim() || "alloy";
+  process.env.MAX_REALTIME_OPENAI_MODEL?.trim() || "gpt-realtime-2.1";
+const OPENAI_REALTIME_VOICE = process.env.MAX_REALTIME_OPENAI_VOICE?.trim() || "alloy";
 const DEFAULT_OPENAI_HTTP_TIMEOUT_MS = 30_000;
 const OPENAI_HTTP_RESPONSE_MAX_BYTES = 256 * 1024;
 const DEFAULT_OPENAI_AUDIO_CYCLES = 1;
@@ -26,8 +26,8 @@ const OPENAI_AUDIO_TRAILING_SILENCE_MS = 750;
 const OPENAI_BROWSER_SPEECH_MIN_RMS = 10 ** (-50 / 20);
 const OPENAI_BROWSER_SPEECH_MIN_SECONDS = 0.1;
 const GOOGLE_REALTIME_MODEL =
-  process.env.AUROTRONE_REALTIME_GOOGLE_MODEL?.trim() || "gemini-3.1-flash-live-preview";
-const GOOGLE_REALTIME_VOICE = process.env.AUROTRONE_REALTIME_GOOGLE_VOICE?.trim() || "Kore";
+  process.env.MAX_REALTIME_GOOGLE_MODEL?.trim() || "gemini-3.1-flash-live-preview";
+const GOOGLE_REALTIME_VOICE = process.env.MAX_REALTIME_GOOGLE_VOICE?.trim() || "Kore";
 const GOOGLE_LIVE_WS_URL =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
 
@@ -54,7 +54,7 @@ type OpenAIHttpOptions = {
 };
 
 type OpenAIWebRtcSmokeGlobal = typeof globalThis & {
-  aurotroneReadBoundedRealtimeResponseText?: typeof readOpenAIRealtimeBrowserResponseText;
+  maxReadBoundedRealtimeResponseText?: typeof readOpenAIRealtimeBrowserResponseText;
 };
 
 function usage(): string {
@@ -126,11 +126,11 @@ async function readBoundedText(
 }
 
 function resolveOpenAIHttpTimeoutMs(
-  raw = process.env.AUROTRONE_REALTIME_OPENAI_HTTP_TIMEOUT_MS,
+  raw = process.env.MAX_REALTIME_OPENAI_HTTP_TIMEOUT_MS,
 ): number {
   return parseStrictIntegerOption({
     fallback: DEFAULT_OPENAI_HTTP_TIMEOUT_MS,
-    label: "AUROTRONE_REALTIME_OPENAI_HTTP_TIMEOUT_MS",
+    label: "MAX_REALTIME_OPENAI_HTTP_TIMEOUT_MS",
     min: 1,
     raw,
   });
@@ -266,7 +266,7 @@ async function readOpenAIRealtimeBrowserResponseText(
 }
 
 function openAIRealtimeBrowserResponseReaderInitScript(): string {
-  return `globalThis.aurotroneReadBoundedRealtimeResponseText = ${readOpenAIRealtimeBrowserResponseText.toString()};`;
+  return `globalThis.maxReadBoundedRealtimeResponseText = ${readOpenAIRealtimeBrowserResponseText.toString()};`;
 }
 
 async function createOpenAIClientSecret(
@@ -344,7 +344,7 @@ async function smokeOpenAIBackendBridge(apiKey: string): Promise<SmokeResult> {
       model: OPENAI_REALTIME_MODEL,
       voice: OPENAI_REALTIME_VOICE,
     },
-    instructions: "Aurotrone backend realtime live smoke. Do not speak yet.",
+    instructions: "Max backend realtime live smoke. Do not speak yet.",
     onAudio: () => {},
     onClearAudio: () => {},
     onEvent: (event) => {
@@ -588,7 +588,7 @@ async function smokeOpenAIWebRtc(browser: Browser, apiKey: string): Promise<Smok
           minSpeechSeconds,
         }) => {
           const readBoundedTextLocal = (globalThis as OpenAIWebRtcSmokeGlobal)
-            .aurotroneReadBoundedRealtimeResponseText;
+            .maxReadBoundedRealtimeResponseText;
           if (!readBoundedTextLocal) {
             throw new Error("OpenAI Realtime bounded response reader was not installed");
           }
@@ -827,7 +827,7 @@ async function smokeGoogleLiveBrowserWs(browser: Browser, apiKey: string): Promi
       model: GOOGLE_REALTIME_MODEL,
       voice: GOOGLE_REALTIME_VOICE,
       instructions:
-        "Aurotrone browser Video Talk live smoke. After receiving a visual frame and request, call describe_view exactly once.",
+        "Max browser Video Talk live smoke. After receiving a visual frame and request, call describe_view exactly once.",
       tools: [REALTIME_VOICE_DESCRIBE_VIEW_TOOL],
     });
     if (
@@ -1014,7 +1014,7 @@ async function smokeGoogleLiveBrowserWs(browser: Browser, apiKey: string): Promi
 
 async function smokeGatewayRelayBrowser(browser: Browser): Promise<SmokeResult> {
   let server: ViteDevServer | undefined;
-  const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-realtime-talk-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "max-realtime-talk-"));
   try {
     const { createServer } = await import("vite");
     const repoRoot = process.cwd();
@@ -1116,7 +1116,7 @@ try {
       relaySessionId: "relay-live-smoke",
       type: "toolCall",
       callId: "call-smoke",
-      name: "aurotrone_agent_consult",
+      name: "max_agent_consult",
       args: { question: "confirm relay consult path" },
     },
   });

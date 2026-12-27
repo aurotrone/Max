@@ -50,12 +50,12 @@ function childEnv(): NodeJS.ProcessEnv {
   const env = createRunnerFixtureEnv();
   delete env.FORCE_COLOR;
   env.NO_COLOR = "1";
-  delete env.AUROTRONE_SKIP_CHANNELS;
-  delete env.AUROTRONE_SKIP_CRON;
-  delete env.AUROTRONE_TEST_MINIMAL_GATEWAY;
-  delete env.AUROTRONE_GATEWAY_TOKEN;
-  delete env.AUROTRONE_SKIP_PROVIDERS;
-  delete env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+  delete env.MAX_SKIP_CHANNELS;
+  delete env.MAX_SKIP_CRON;
+  delete env.MAX_TEST_MINIMAL_GATEWAY;
+  delete env.MAX_GATEWAY_TOKEN;
+  delete env.MAX_SKIP_PROVIDERS;
+  delete env.MAX_DISABLE_BUNDLED_PLUGINS;
   return env;
 }
 
@@ -179,7 +179,7 @@ export default class FixtureRunner extends Runner {
     expect(vi.resetModules, "file cleanup restores the native module reset").toBe(resetModules);
     if (files.some(file => file.filepath.includes("00-resource-free-"))) {
       for (const name of ["agentDatabaseReaders", "agentDatabaseAsyncResources"]) {
-        expect(Object.hasOwn(globalThis, Symbol.for("aurotrone." + name)), "empty file cleanup must not initialize " + name).toBe(false);
+        expect(Object.hasOwn(globalThis, Symbol.for("max." + name)), "empty file cleanup must not initialize " + name).toBe(false);
       }
     }
   }
@@ -187,27 +187,27 @@ export default class FixtureRunner extends Runner {
 `,
     "00-cold-mock.test.ts": `import path from "node:path";
 import { expect, it, vi } from "vitest";
-const root = path.join(path.parse(process.cwd()).root, "__aurotrone_runner_cold__");
+const root = path.join(path.parse(process.cwd()).root, "__max_runner_cold__");
 const readPackage = (file: string) => {
-  if (file === path.join(root, "package.json")) return '{"name":"aurotrone"}';
+  if (file === path.join(root, "package.json")) return '{"name":"max"}';
   throw new Error("ENOENT");
 };
-vi.mock(${sourcePath("infra/aurotrone-root.fs.runtime.ts")}, () => ({
+vi.mock(${sourcePath("infra/max-root.fs.runtime.ts")}, () => ({
   openAuroRootFsSync: { readFileSync: readPackage },
   openAuroRootFs: { readFile: async (file: string) => readPackage(file) },
 }));
 it("applies the first file's mock before loading its production importer", async () => {
-  const { resolveAurotronePackageRootSync, resolveAurotronePackageRoot } =
-    await import(${sourcePath("infra/aurotrone-root.ts")});
-  expect(resolveAurotronePackageRootSync({ cwd: root })).toBe(root);
-  await expect(resolveAurotronePackageRoot({ cwd: root })).resolves.toBe(root);
+  const { resolveMaxPackageRootSync, resolveMaxPackageRoot } =
+    await import(${sourcePath("infra/max-root.ts")});
+  expect(resolveMaxPackageRootSync({ cwd: root })).toBe(root);
+  await expect(resolveMaxPackageRoot({ cwd: root })).resolves.toBe(root);
 });
 `,
     "00-resource-free-node.test.ts": `/* @vitest-environment node */
 import { expect, it } from "vitest";
 it("runs a node file without initializing agent database owners", () => {
   for (const name of ["agentDatabaseReaders", "agentDatabaseAsyncResources"]) {
-    expect(Object.hasOwn(globalThis, Symbol.for("aurotrone." + name))).toBe(false);
+    expect(Object.hasOwn(globalThis, Symbol.for("max." + name))).toBe(false);
   }
 });
 `,
@@ -215,7 +215,7 @@ it("runs a node file without initializing agent database owners", () => {
 import { expect, it } from "vitest";
 it("runs a jsdom file without initializing agent database owners", () => {
   for (const name of ["agentDatabaseReaders", "agentDatabaseAsyncResources"]) {
-    expect(Object.hasOwn(globalThis, Symbol.for("aurotrone." + name))).toBe(false);
+    expect(Object.hasOwn(globalThis, Symbol.for("max." + name))).toBe(false);
   }
 });
 `,
@@ -228,7 +228,7 @@ export function describeFlavor(): string {
     "01-a-crash.test.ts": `import "./01-mid.js";
 import { expect } from "vitest";
 await import(${sourcePath("logging/secret-redaction-registry.ts")});
-expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.secretRedactionRegistryTestApi"))).toBe(true);
+expect(Object.hasOwn(globalThis, Symbol.for("max.secretRedactionRegistryTestApi"))).toBe(true);
 await import(${sourcePath("logging/diagnostic-run-activity.ts")});
 throw new Error("synthetic collect failure");
 `,
@@ -236,30 +236,30 @@ throw new Error("synthetic collect failure");
 vi.mock("./01-dep.js", () => ({ flavor: () => "mocked" }));
 const { describeFlavor } = await import("./01-mid.js");
 it("applies mocks after a sibling collection failure", () => {
-  expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.secretRedactionRegistryTestApi"))).toBe(false);
-  expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.diagnosticRunActivityTestApi"))).toBe(false);
+  expect(Object.hasOwn(globalThis, Symbol.for("max.secretRedactionRegistryTestApi"))).toBe(false);
+  expect(Object.hasOwn(globalThis, Symbol.for("max.diagnosticRunActivityTestApi"))).toBe(false);
   expect(describeFlavor()).toBe("flavor:mocked");
 });
 `,
     "02-a-gateway-env.test.ts": `import ${sourcePath("gateway/test-helpers.mocks.ts")};
 import { expect, it } from "vitest";
 it("seeds gateway helper env", () => {
-  expect(process.env.AUROTRONE_SKIP_CHANNELS).toBe("1");
-  expect(process.env.AUROTRONE_SKIP_CRON).toBe("1");
+  expect(process.env.MAX_SKIP_CHANNELS).toBe("1");
+  expect(process.env.MAX_SKIP_CRON).toBe("1");
 });
 `,
     "02-b-gateway-env.test.ts": `import { expect, it } from "vitest";
 it("restores gateway helper env", () => {
-  expect(process.env.AUROTRONE_SKIP_CHANNELS).toBeUndefined();
-  expect(process.env.AUROTRONE_SKIP_CRON).toBeUndefined();
+  expect(process.env.MAX_SKIP_CHANNELS).toBeUndefined();
+  expect(process.env.MAX_SKIP_CRON).toBeUndefined();
 });
 `,
     "02-c-agent-env.test.ts": `import { setTestEnvValue } from ${sourcePath("test-utils/env.ts")};
 import { expect, it, vi } from "vitest";
 it("leaves agent selectors for file-completion env unstub", () => {
-  expect(process.env.HOME).toBe(process.env.AUROTRONE_TEST_HOME);
-  expect(process.env.AUROTRONE_TEST_HOME).toBeTruthy();
-  for (const key of ["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"]) {
+  expect(process.env.HOME).toBe(process.env.MAX_TEST_HOME);
+  expect(process.env.MAX_TEST_HOME).toBeTruthy();
+  for (const key of ["MAX_AGENT_DIR", "PI_CODING_AGENT_DIR"]) {
     setTestEnvValue(key, \`/tmp/inherited-\${key}\`);
     vi.stubEnv(key, undefined);
     expect(process.env[key]).toBeUndefined();
@@ -268,21 +268,21 @@ it("leaves agent selectors for file-completion env unstub", () => {
 `,
     "02-d-agent-env.test.ts": `import { expect, it } from "vitest";
 it("clears restored agent selectors before the next file", () => {
-  expect(process.env.HOME).toBe(process.env.AUROTRONE_TEST_HOME);
-  expect(process.env.AUROTRONE_AGENT_DIR).toBeUndefined();
+  expect(process.env.HOME).toBe(process.env.MAX_TEST_HOME);
+  expect(process.env.MAX_AGENT_DIR).toBeUndefined();
   expect(process.env.PI_CODING_AGENT_DIR).toBeUndefined();
 });
 `,
     "02-e-gateway-suite-env.test.ts": `import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { installGatewayTestHooks } from ${sourcePath("gateway/test-helpers.server.ts")};
-beforeAll(() => vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "outer-fixture-token"));
+beforeAll(() => vi.stubEnv("MAX_GATEWAY_TOKEN", "outer-fixture-token"));
 afterAll(() => {
-  expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("outer-fixture-token");
+  expect(process.env.MAX_GATEWAY_TOKEN).toBe("outer-fixture-token");
 });
 describe("Gateway suite", () => {
   installGatewayTestHooks({ scope: "suite", prepareServer: false });
   it("temporarily overrides the Gateway suite modes", () => {
-    for (const key of ["AUROTRONE_TEST_MINIMAL_GATEWAY", "AUROTRONE_SKIP_PROVIDERS", "AUROTRONE_DISABLE_BUNDLED_PLUGINS"]) {
+    for (const key of ["MAX_TEST_MINIMAL_GATEWAY", "MAX_SKIP_PROVIDERS", "MAX_DISABLE_BUNDLED_PLUGINS"]) {
       expect(process.env[key]).toBe("1");
       vi.stubEnv(key, "0");
     }
@@ -291,12 +291,12 @@ describe("Gateway suite", () => {
 `,
     "02-f-gateway-suite-env.test.ts": `import { expect, it } from "vitest";
 it("restores the environment before the next file after a Gateway suite override", () => {
-  expect(process.env.AUROTRONE_TEST_MINIMAL_GATEWAY).toBeUndefined();
-  expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-  expect(process.env.AUROTRONE_SKIP_PROVIDERS).toBeUndefined();
-  expect(process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS).toBeUndefined();
-  expect(process.env.AUROTRONE_SKIP_CHANNELS).toBeUndefined();
-  expect(process.env.AUROTRONE_SKIP_CRON).toBeUndefined();
+  expect(process.env.MAX_TEST_MINIMAL_GATEWAY).toBeUndefined();
+  expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
+  expect(process.env.MAX_SKIP_PROVIDERS).toBeUndefined();
+  expect(process.env.MAX_DISABLE_BUNDLED_PLUGINS).toBeUndefined();
+  expect(process.env.MAX_SKIP_CHANNELS).toBeUndefined();
+  expect(process.env.MAX_SKIP_CRON).toBeUndefined();
 });
 `,
     "03-a-runtime-store.test.ts": `import { createPluginRuntimeStore } from ${sourcePath("plugin-sdk/runtime-store.ts")};
@@ -316,7 +316,7 @@ it("clears named runtime slots", () => {
 `,
     "04-a-session-suspension.test.ts": `import { fenceSessionSuspensionWritesForGatewayShutdown } from ${sourcePath("agents/session-suspension.ts")};
 import { expect, it } from "vitest";
-const testApi = (globalThis as Record<PropertyKey, { isSessionSuspensionWriteCleanupActiveForTest(): boolean }>)[Symbol.for("aurotrone.sessionSuspensionTestApi")];
+const testApi = (globalThis as Record<PropertyKey, { isSessionSuspensionWriteCleanupActiveForTest(): boolean }>)[Symbol.for("max.sessionSuspensionTestApi")];
 it("seeds the session suspension shutdown fence", () => {
   fenceSessionSuspensionWritesForGatewayShutdown();
   expect(testApi?.isSessionSuspensionWriteCleanupActiveForTest()).toBe(true);
@@ -324,7 +324,7 @@ it("seeds the session suspension shutdown fence", () => {
 `,
     "04-b-session-suspension.test.ts": `import ${sourcePath("agents/session-suspension.ts")};
 import { expect, it } from "vitest";
-const testApi = (globalThis as Record<PropertyKey, { isSessionSuspensionWriteCleanupActiveForTest(): boolean }>)[Symbol.for("aurotrone.sessionSuspensionTestApi")];
+const testApi = (globalThis as Record<PropertyKey, { isSessionSuspensionWriteCleanupActiveForTest(): boolean }>)[Symbol.for("max.sessionSuspensionTestApi")];
 it("clears the session suspension shutdown fence", () => {
   expect(testApi?.isSessionSuspensionWriteCleanupActiveForTest()).toBe(false);
 });
@@ -881,7 +881,7 @@ export default defineConfig({
     );
     const env = {
       ...childEnv(),
-      AUROTRONE_VITEST_MAX_WORKERS: "1",
+      MAX_VITEST_MAX_WORKERS: "1",
       GATEWAY_LIFETIME_PROBE_ROOT: root,
     };
     const { child, completion, canonicalRoot, reportPath } = await runFixture(

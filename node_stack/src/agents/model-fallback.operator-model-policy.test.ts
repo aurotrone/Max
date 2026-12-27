@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { FailoverError } from "./failover-error.js";
 import { runWithModelFallback } from "./model-fallback-runner.js";
@@ -62,7 +62,7 @@ it("rejects a denied alias before provider or harness preparation", async () => 
 });
 
 it("lets the next turn retry a cooled-down model after its dispatch policy check refuses it", async () => {
-  await withAurotroneTestState({ label: "model-policy-probe" }, async (state) => {
+  await withMaxTestState({ label: "model-policy-probe" }, async (state) => {
     using clock = vi.spyOn(Date, "now");
     clock.mockReturnValue(Date.now());
     await state.writeAuthProfiles({

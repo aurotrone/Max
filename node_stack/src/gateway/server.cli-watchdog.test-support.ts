@@ -4,7 +4,7 @@ import { expect, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveRuntimeCliBackends } from "../plugins/cli-backends.runtime.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createClaudeCliGatewayConfig,
   createClaudeCliGatewayEnv,
@@ -97,11 +97,11 @@ const { createConnection } = require("node:net");
 const { createInterface } = require("node:readline");
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\n");
 const publish = (name, value) => {
-  const target = path.join(process.env.AUROTRONE_TEST_CLI_RECEIPTS, name);
+  const target = path.join(process.env.MAX_TEST_CLI_RECEIPTS, name);
   fs.writeFileSync(target + ".tmp", JSON.stringify(value));
   fs.renameSync(target + ".tmp", target);
   // Filesystem notifications can coalesce or disappear; signal this completed publication directly.
-  const socket = createConnection({ host: "127.0.0.1", port: Number(process.env.AUROTRONE_TEST_CLI_RECEIPT_PORT) });
+  const socket = createConnection({ host: "127.0.0.1", port: Number(process.env.MAX_TEST_CLI_RECEIPT_PORT) });
   socket.on("error", (error) => { console.error(error); process.exit(1); });
   socket.end(name);
 };
@@ -110,7 +110,7 @@ if (process.argv.includes("auth")) { send({ loggedIn: true }); process.exit(0); 
 let sessionId;
 let turns = 0;
 let resumed = false;
-const behavior = process.env.AUROTRONE_TEST_CLI_BEHAVIOR;
+const behavior = process.env.MAX_TEST_CLI_BEHAVIOR;
 const reply = (text = "Preserved reply.") => send({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } });
 const complete = (result) => send({ type: "result", subtype: "success", is_error: false, result, session_id: sessionId });
 process.on("SIGCONT", () => {
@@ -143,7 +143,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });`;
 
 export async function createWatchdogFixture() {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "cli-freeze",
     env: createClaudeCliGatewayEnv(),
   });

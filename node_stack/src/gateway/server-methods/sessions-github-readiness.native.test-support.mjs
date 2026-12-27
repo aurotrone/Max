@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
-const key = "aurotrone.test.readinessNativeReads";
+const key = "max.test.readinessNativeReads";
 const { entry, source, counts: buffer } = getEnvironmentData(key);
 setEnvironmentData(key, undefined);
 const counts = new Int32Array(buffer);

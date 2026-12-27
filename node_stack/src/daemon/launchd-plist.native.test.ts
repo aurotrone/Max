@@ -26,7 +26,7 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
 <key>LITERAL</key><string>&lt;data&gt;literal&lt;/data&gt;</string>
 </dict>
 <key>Label</key><string>org.synthetic.a&amp;b</string>
-<key>ProgramArguments</key><array><string>/usr/bin/aurotrone</string><string>gateway</string></array>
+<key>ProgramArguments</key><array><string>/usr/bin/max</string><string>gateway</string></array>
 <key>Payload</key><data>c3ludGhldGlj</data>
 <key>Created</key><date>2026-09-17T00:00:00Z</date>
 </dict></plist>`,
@@ -34,13 +34,13 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
       execFileSync("/usr/bin/plutil", ["-convert", format, "--", plistPath]);
 
       expect(await findExtraGatewayServices({ HOME: home })).toEqual({
-        services: [expect.objectContaining({ label: "org.synthetic.a&b", marker: "aurotrone" })],
+        services: [expect.objectContaining({ label: "org.synthetic.a&b", marker: "max" })],
         errors: [],
       });
       await expect(
         readLaunchAgentProgramArgumentsFromFile(plistPath, { requireEffective: true }),
       ).resolves.toMatchObject({
-        programArguments: ["/usr/bin/aurotrone", "gateway"],
+        programArguments: ["/usr/bin/max", "gateway"],
         environment: { Label: "nested-label", LITERAL: "<data>literal</data>" },
       });
     },
@@ -55,7 +55,7 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
     await fs.writeFile(
       plistPath,
       `<plist><dict><key>Label</key><string>${label}</string>
-<key>ProgramArguments</key><array><string>/usr/bin/aurotrone</string><string>--verbose</string></array>
+<key>ProgramArguments</key><array><string>/usr/bin/max</string><string>--verbose</string></array>
 <key>Created</key><date>2026-09-17T00:00:00Z</date></dict></plist>`,
     );
     const printJob = (source: string) =>
@@ -65,9 +65,9 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
 /bin/cat <<'JOB'
 gui/${process.getuid?.()}/${label} = {
 \tpath = ${source}
-\tprogram = /usr/bin/aurotrone
+\tprogram = /usr/bin/max
 \targuments = {
-\t\t/usr/bin/aurotrone
+\t\t/usr/bin/max
 \t}
 }
 JOB
@@ -76,7 +76,7 @@ JOB
       );
     const needsReload = () =>
       withEnv({ PATH: home }, () =>
-        launchAgentNeedsReloadSync({ HOME: home, AUROTRONE_LAUNCHD_LABEL: label }),
+        launchAgentNeedsReloadSync({ HOME: home, MAX_LAUNCHD_LABEL: label }),
       );
     await printJob(plistPath);
     expect(needsReload()).toBe(true);
@@ -114,7 +114,7 @@ JOB
     const value = scalar === "data" ? "c3ludGhldGlj" : "2026-09-17T00:00:00Z";
     for (const field of ["ProgramArguments", "WorkingDirectory", "EnvironmentVariables"]) {
       const fields = new Map([
-        ["ProgramArguments", "<array><string>aurotrone</string><string>gateway</string></array>"],
+        ["ProgramArguments", "<array><string>max</string><string>gateway</string></array>"],
         [field, `<${scalar}>${value}</${scalar}>`],
       ]);
       await fs.writeFile(

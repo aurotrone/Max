@@ -64,7 +64,7 @@ const execFileAsync = promisify(execFile);
 const THREAD_BINDINGS_NAMESPACE = "thread-bindings";
 const THREAD_BINDINGS_MAX_ENTRIES = 10_000;
 
-type DriverMode = "token" | "webhook" | "aurotrone";
+type DriverMode = "token" | "webhook" | "max";
 
 type Args = {
   channelId: string;
@@ -79,7 +79,7 @@ type Args = {
   mentionUserId?: string;
   instruction?: string;
   stateDir: string;
-  aurotroneBin: string;
+  maxBin: string;
   json: boolean;
 };
 
@@ -130,7 +130,7 @@ type FailureResult = {
 
 const DISCORD_API_BASE = "https://discord.com/api/v10";
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
-const DEFAULT_AUROTRONE_CLI_TIMEOUT_MS = 60_000;
+const DEFAULT_MAX_CLI_TIMEOUT_MS = 60_000;
 const DISCORD_RESPONSE_BODY_MAX_BYTES = 1024 * 1024;
 const WEBHOOK_CLEANUP_TIMEOUT_MS = 10_000;
 const BOOLEAN_OPTIONS = new Set(["--help", "-h", "--json"]);
@@ -147,7 +147,7 @@ const VALUE_OPTIONS = new Set([
   "--timeout-ms",
   "--poll-ms",
   "--state-dir",
-  "--aurotrone-bin",
+  "--max-bin",
 ]);
 
 function remainingTimeoutMs(
@@ -225,7 +225,7 @@ async function readDiscordResponseJson(params: DiscordResponseRead): Promise<unk
 }
 
 function resolveStateDir(): string {
-  const override = process.env.AUROTRONE_STATE_DIR?.trim();
+  const override = process.env.MAX_STATE_DIR?.trim();
   if (override) {
     if (override === "~") {
       return path.resolve(process.env.HOME || "");
@@ -235,8 +235,8 @@ function resolveStateDir(): string {
     }
     return path.resolve(override);
   }
-  const home = process.env.AUROTRONE_HOME?.trim() || process.env.HOME || "";
-  return path.join(home, ".aurotrone");
+  const home = process.env.MAX_HOME?.trim() || process.env.HOME || "";
+  return path.join(home, ".max");
 }
 
 function resolveArg(flag: string, argv: string[]): string | undefined {
@@ -281,11 +281,11 @@ function validateCliArgs(argv: string[]): void {
 
 function parseDriverMode(raw: string): DriverMode {
   const normalized = raw.trim().toLowerCase();
-  if (normalized === "token" || normalized === "webhook" || normalized === "aurotrone") {
+  if (normalized === "token" || normalized === "webhook" || normalized === "max") {
     return normalized;
   }
   throw new Error(
-    `Invalid --driver value ${JSON.stringify(raw)}; expected token, webhook, or aurotrone.`,
+    `Invalid --driver value ${JSON.stringify(raw)}; expected token, webhook, or max.`,
   );
 }
 
@@ -303,13 +303,13 @@ function safeErrorMessage(error: unknown): string {
 function usage(): string {
   return (
     "Usage: bun scripts/dev/discord-acp-plain-language-smoke.ts " +
-    "--channel <discord-channel-id> [--token <driver-token> | --driver webhook --bot-token <bot-token> | --driver aurotrone] [options]\n\n" +
+    "--channel <discord-channel-id> [--token <driver-token> | --driver webhook --bot-token <bot-token> | --driver max] [options]\n\n" +
     "Manual live smoke only (not CI). Sends a plain-language instruction in Discord and verifies:\n" +
-    "1) Aurotrone spawned an ACP thread binding\n" +
+    "1) Max spawned an ACP thread binding\n" +
     "2) agent replied in that bound thread with the expected ACK token\n\n" +
     "Options:\n" +
     "  --channel <id>               Parent Discord channel id (required)\n" +
-    "  --driver <token|webhook|aurotrone> Driver transport mode (default: token)\n" +
+    "  --driver <token|webhook|max> Driver transport mode (default: token)\n" +
     "  --token <token>              Driver Discord token (required for driver=token)\n" +
     "  --token-prefix <prefix>      Auth prefix for --token (default: Bot)\n" +
     "  --bot-token <token>          Bot token for webhook driver mode\n" +
@@ -319,30 +319,30 @@ function usage(): string {
     "  --instruction <text>         Custom instruction template (optional)\n" +
     "  --timeout-ms <n>             Total timeout in ms (default: 240000)\n" +
     "  --poll-ms <n>                Poll interval in ms (default: 1500)\n" +
-    "  --state-dir <p>              Override Aurotrone state dir for plugin-state polling\n" +
-    "  --aurotrone-bin <path>        Aurotrone CLI binary for driver=aurotrone (default: aurotrone)\n" +
+    "  --state-dir <p>              Override Max state dir for plugin-state polling\n" +
+    "  --max-bin <path>        Max CLI binary for driver=max (default: max)\n" +
     "  --json                       Emit JSON output\n" +
     "\n" +
     "Environment fallbacks:\n" +
-    "  AUROTRONE_DISCORD_SMOKE_CHANNEL_ID\n" +
-    "  AUROTRONE_DISCORD_SMOKE_DRIVER\n" +
-    "  AUROTRONE_DISCORD_SMOKE_DRIVER_TOKEN\n" +
-    "  AUROTRONE_DISCORD_SMOKE_DRIVER_TOKEN_PREFIX\n" +
-    "  AUROTRONE_DISCORD_SMOKE_BOT_TOKEN\n" +
-    "  AUROTRONE_DISCORD_SMOKE_BOT_TOKEN_PREFIX\n" +
-    "  AUROTRONE_DISCORD_SMOKE_AGENT\n" +
-    "  AUROTRONE_DISCORD_SMOKE_MENTION_USER_ID\n" +
-    "  AUROTRONE_DISCORD_SMOKE_TIMEOUT_MS\n" +
-    "  AUROTRONE_DISCORD_SMOKE_POLL_MS\n" +
-    "  AUROTRONE_STATE_DIR\n" +
-    "  AUROTRONE_DISCORD_SMOKE_AUROTRONE_BIN"
+    "  MAX_DISCORD_SMOKE_CHANNEL_ID\n" +
+    "  MAX_DISCORD_SMOKE_DRIVER\n" +
+    "  MAX_DISCORD_SMOKE_DRIVER_TOKEN\n" +
+    "  MAX_DISCORD_SMOKE_DRIVER_TOKEN_PREFIX\n" +
+    "  MAX_DISCORD_SMOKE_BOT_TOKEN\n" +
+    "  MAX_DISCORD_SMOKE_BOT_TOKEN_PREFIX\n" +
+    "  MAX_DISCORD_SMOKE_AGENT\n" +
+    "  MAX_DISCORD_SMOKE_MENTION_USER_ID\n" +
+    "  MAX_DISCORD_SMOKE_TIMEOUT_MS\n" +
+    "  MAX_DISCORD_SMOKE_POLL_MS\n" +
+    "  MAX_STATE_DIR\n" +
+    "  MAX_DISCORD_SMOKE_MAX_BIN"
   );
 }
 
 function parseArgs(argv = process.argv.slice(2)): Args {
   validateCliArgs(argv);
   const option = (flag: string, env: string, fallback = "") =>
-    resolveArg(flag, argv) || process.env[`AUROTRONE_DISCORD_SMOKE_${env}`] || fallback;
+    resolveArg(flag, argv) || process.env[`MAX_DISCORD_SMOKE_${env}`] || fallback;
   const args: Args = {
     channelId: option("--channel", "CHANNEL_ID"),
     driverMode: parseDriverMode(option("--driver", "DRIVER", "token")),
@@ -356,7 +356,7 @@ function parseArgs(argv = process.argv.slice(2)): Args {
     timeoutMs: parseNumber(option("--timeout-ms", "TIMEOUT_MS"), 240_000, "--timeout-ms"),
     pollMs: parseNumber(option("--poll-ms", "POLL_MS"), 1_500, "--poll-ms"),
     stateDir: path.resolve(resolveArg("--state-dir", argv) || resolveStateDir()),
-    aurotroneBin: option("--aurotrone-bin", "AUROTRONE_BIN", "aurotrone"),
+    maxBin: option("--max-bin", "MAX_BIN", "max"),
     json: argv.includes("--json"),
   };
   if (
@@ -369,20 +369,20 @@ function parseArgs(argv = process.argv.slice(2)): Args {
   return args;
 }
 
-async function aurotroneCliJson<T>(params: {
-  aurotroneBin: string;
+async function maxCliJson<T>(params: {
+  maxBin: string;
   args: string[];
   timeoutMs?: number;
 }): Promise<T> {
-  const result = await execFileAsync(params.aurotroneBin, params.args, {
+  const result = await execFileAsync(params.maxBin, params.args, {
     maxBuffer: 8 * 1024 * 1024,
     env: process.env,
-    timeout: params.timeoutMs ?? DEFAULT_AUROTRONE_CLI_TIMEOUT_MS,
+    timeout: params.timeoutMs ?? DEFAULT_MAX_CLI_TIMEOUT_MS,
     killSignal: "SIGKILL",
   });
   const stdout = (result.stdout || "").trim();
   if (!stdout) {
-    throw new Error(`aurotrone ${params.args.join(" ")} returned empty stdout`);
+    throw new Error(`max ${params.args.join(" ")} returned empty stdout`);
   }
   return JSON.parse(stdout) as T;
 }
@@ -595,9 +595,9 @@ async function loadMessages(params: {
   limit: number;
   timeoutMs?: number;
 }): Promise<DiscordMessage[]> {
-  if (params.args.driverMode === "aurotrone") {
-    const response = await aurotroneCliJson<{ payload?: { messages?: DiscordMessage[] } }>({
-      aurotroneBin: params.args.aurotroneBin,
+  if (params.args.driverMode === "max") {
+    const response = await maxCliJson<{ payload?: { messages?: DiscordMessage[] } }>({
+      maxBin: params.args.maxBin,
       args: [
         "message",
         "read",
@@ -690,7 +690,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
   const bindingsStore = createPluginStateKeyedStore<ThreadBindingRecord>("discord", {
     namespace: THREAD_BINDINGS_NAMESPACE,
     maxEntries: THREAD_BINDINGS_MAX_ENTRIES,
-    env: { ...process.env, AUROTRONE_STATE_DIR: args.stateDir },
+    env: { ...process.env, MAX_STATE_DIR: args.stateDir },
   });
   const smokeId = `acp-smoke-${Date.now()}-${randomUUID().slice(0, 8)}`;
   const startedAt = Date.now();
@@ -712,7 +712,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
   let webhookForCleanup: WebhookForCleanup | undefined;
 
   try {
-    if (args.driverMode !== "aurotrone") {
+    if (args.driverMode !== "max") {
       readAuthHeader = resolveAuthorizationHeader({
         token: args.driverMode === "token" ? args.driverToken : args.botToken,
         tokenPrefix: args.driverMode === "token" ? args.driverTokenPrefix : args.botTokenPrefix,
@@ -751,7 +751,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
         authHeader: readAuthHeader,
         timeoutMs: remainingTimeoutMs(deadline),
         body: {
-          name: `aurotrone-acp-smoke-${smokeId.slice(-8)}`,
+          name: `max-acp-smoke-${smokeId.slice(-8)}`,
         },
       });
       if (!webhook.id || !webhook.token) {
@@ -778,14 +778,14 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
       senderAuthorId = sent.author?.id;
     } else {
       minBindingBoundAt = Date.now() - 3_000;
-      const sent = await aurotroneCliJson<{
+      const sent = await maxCliJson<{
         payload?: {
           result?: {
             messageId?: string;
           };
         };
       }>({
-        aurotroneBin: args.aurotroneBin,
+        maxBin: args.maxBin,
         args: [
           "message",
           "send",
@@ -801,7 +801,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
       });
       sentMessageId = sent.payload?.result?.messageId || "";
       if (!sentMessageId) {
-        throw new Error("aurotrone message send did not return payload.result.messageId");
+        throw new Error("max message send did not return payload.result.messageId");
       }
     }
   } catch (err) {
@@ -898,7 +898,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
         ok: false,
         stage: "wait-ack",
         smokeId,
-        error: `Thread bound (${threadId}) but timed out waiting for ACK token "${ackToken}" from Aurotrone.`,
+        error: `Thread bound (${threadId}) but timed out waiting for ACK token "${ackToken}" from Max.`,
         diagnostics: await diagnostics([winningBinding]),
       };
     }

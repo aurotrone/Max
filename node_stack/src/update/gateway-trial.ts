@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isGatewayProtocolResponseError } from "../../packages/gateway-client/src/protocol-request.js";
 import { settleOwedServiceDefinition } from "../cli/update-cli/update-command-owed.js";
 import { wakeUpdateRunWatcher } from "../gateway/update-run-watcher.js";
 import { servingGitReleaseSlot } from "../infra/git-release-paths.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import type { UpdateRunStepInput } from "../infra/update-run-mutation.types.js";
 import { createPluginMaintenanceRetry } from "../infra/update-run-notice.js";
 import { getUpdateRunAsync, getUpdateRunStatusAsync } from "../infra/update-run-reader.js";
@@ -58,7 +58,7 @@ export function schedulePluginMaintenance(observer: { pluginMaintenanceRunning?:
           import("../cli/plugins-lifecycle-client.js"),
           import("../cli/update-cli/update-command-plugins-internals.js"),
         ]);
-        const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+        const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
         if (!root) {
           throw new Error("Running release root not found");
         }
@@ -159,7 +159,7 @@ async function attachInstallerGitWrapper(previous: string, prefix: string): Prom
   try {
     const { error } = await retireStandaloneGitWrapper({
       previousRoot: path.resolve(prefix, previous),
-      replacementRoot: path.join(prefix, "aurotrone"),
+      replacementRoot: path.join(prefix, "max"),
     });
     if (error) {
       log.warn(error);
@@ -251,12 +251,12 @@ export async function observeLegacyTrialReadiness(
 }
 
 export async function announceReady(buildId: string | null): Promise<void> {
-  if (process.env.AUROTRONE_LAUNCHER_IPC !== "1" || !process.send || !process.connected) {
+  if (process.env.MAX_LAUNCHER_IPC !== "1" || !process.send || !process.connected) {
     return await settleRunFromTrial(await readTrial());
   }
   const { promise, resolve, reject } = Promise.withResolvers<Trial | null>();
   const onMessage = (message: unknown) => {
-    if (isRecord(message) && message.type === "aurotrone.trial" && "trial" in message) {
+    if (isRecord(message) && message.type === "max.trial" && "trial" in message) {
       // SAFETY: the launcher is the only peer on this private Node IPC channel and sends its trial record.
       resolve(message.trial as Trial | null);
     }
@@ -265,7 +265,7 @@ export async function announceReady(buildId: string | null): Promise<void> {
   process.on("message", onMessage);
   process.once("disconnect", onDisconnect);
   try {
-    process.send({ type: "aurotrone.ready", buildId }, (error) => {
+    process.send({ type: "max.ready", buildId }, (error) => {
       if (error) {
         reject(error);
       }

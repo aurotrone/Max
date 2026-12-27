@@ -53,7 +53,7 @@ async function mount(
     },
     { container: mountTarget },
   );
-  const picker = container.querySelector("aurotrone-select-picker")!;
+  const picker = container.querySelector("max-select-picker")!;
   const next = document.createElement("button");
   next.id = "next";
   next.textContent = "Next";

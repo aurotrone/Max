@@ -29,7 +29,7 @@ const reply = (promptTokens: number) => ({
 });
 
 it("names the model that answered, not a transcript notice saved after it", () => {
-  const notice = { provider: "aurotrone", model: "delivery-mirror", usage: { input: 0 } };
+  const notice = { provider: "max", model: "delivery-mirror", usage: { input: 0 } };
   expect(extractGroupMeta(group(reply(500), notice), 1000)).toMatchObject({
     model: "claude-opus-5",
     input: 10,
@@ -40,7 +40,7 @@ it("names the model that answered, not a transcript notice saved after it", () =
 
 it("reports unavailable usage for an interrupted partial saved after a reply", () => {
   const partial = {
-    provider: "aurotrone",
+    provider: "max",
     model: "gateway-injected",
     usage: { usageReport: { state: "unavailable" }, contextUsage: { state: "unavailable" } },
   };

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { WORKER_PROTOCOL_MAX_IDENTIFIER_LENGTH } from "../../packages/gateway-protocol/src/schema/worker-protocol-constants.js";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
@@ -46,7 +46,7 @@ type PluginHostRuntimeState = {
   terminalEventCleanupExpiredRunIds: Set<string>;
 };
 
-const PLUGIN_HOST_RUNTIME_STATE_KEY = Symbol.for("aurotrone.pluginHostRuntimeState");
+const PLUGIN_HOST_RUNTIME_STATE_KEY = Symbol.for("max.pluginHostRuntimeState");
 const TRACKED_RUN_IDS_MAX = 512;
 const PLUGIN_TERMINAL_EVENT_CLEANUP_WAIT_MS = 5_000;
 const PLUGIN_AGENT_EVENT_BACKLOG_WARNING_THRESHOLD = 100;

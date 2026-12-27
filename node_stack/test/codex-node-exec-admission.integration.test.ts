@@ -5,29 +5,29 @@ import {
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { bundledPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import codexPlugin from "../extensions/codex/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { saveExecApprovals } from "../src/infra/exec-approvals-store.test-support.js";
 import { invokeRegisteredNodeHostCommand } from "../src/node-host/plugin-node-host.js";
 import { loadPluginManifest } from "../src/plugins/manifest.js";
 import { createRuntimeTestRegistry } from "../src/plugins/registry-runtime.test-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../src/state/max-state-db.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const command = "codex.cli.session.resume";
 const processRun = vi.hoisted(() => vi.fn<(argv: string[]) => Promise<unknown>>());
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandBuffered: processRun,
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -36,8 +36,8 @@ let root: string;
 beforeEach(async () => {
   root = tempDirs.make("codex-node-exec-admission-");
   vi.stubEnv("CODEX_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   setRuntimeConfigSnapshot({});
   saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" } });
   processRun.mockReset().mockImplementation(async (argv) => {
@@ -71,8 +71,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   resetPluginRuntimeStateForTest();
   vi.restoreAllMocks();
@@ -93,7 +93,7 @@ function resume(sessionKey = "agent:main:chat") {
 }
 
 it("uses current node and per-agent policy for every new continuation", async () => {
-  const denied: AurotroneConfig[] = [
+  const denied: MaxConfig[] = [
     { tools: { exec: { mode: "deny" } } },
     { tools: { exec: { mode: "ask" } } },
     { tools: { exec: { security: "allowlist", ask: "off" } } },

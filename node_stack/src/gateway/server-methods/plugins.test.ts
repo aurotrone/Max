@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Compile } from "typebox/compile";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -96,7 +96,7 @@ function inventory(plugins: unknown[] = [], mutationAllowed = true) {
 }
 const memoryBundle = {
   ...uninstalledPlugin("memory-bundle", "Memory Bundle"),
-  packageName: "@aurotrone/memory-bundle",
+  packageName: "@max/memory-bundle",
   origin: "bundled",
 };
 
@@ -110,7 +110,7 @@ describe("plugin management Gateway handlers", () => {
   it("returns observed SDK compatibility per plugin without changing runtime state", async () => {
     const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
     try {
-      const pending = "aurotrone/plugin-sdk/agent-runtime";
+      const pending = "max/plugin-sdk/agent-runtime";
       recordPluginSdkDeprecatedImport("deprecated-sdk-fixture", pending);
       withPluginRuntimePluginScope({ pluginId: "deprecated-sdk-fixture" }, () =>
         warnPluginSdkDeprecation({
@@ -123,7 +123,7 @@ describe("plugin management Gateway handlers", () => {
         {
           ...workboard,
           id: "deprecated-sdk-fixture",
-          aurohubPackage: "@aurotrone/workboard",
+          aurohubPackage: "@max/workboard",
         },
         { ...workboard, id: "local-only" },
       ]);
@@ -133,7 +133,7 @@ describe("plugin management Gateway handlers", () => {
         plugins: [
           {
             id: "deprecated-sdk-fixture",
-            aurohubPackage: "@aurotrone/workboard",
+            aurohubPackage: "@max/workboard",
             catalogId: "ch_QG9wZW5jbGF3L3dvcmtib2FyZA",
             runtime: { state: "unloaded" },
             compatibilityNotices: [
@@ -248,7 +248,7 @@ describe("plugin management Gateway handlers", () => {
       score: 0.91,
       query: { query: "diff", limit: 12 },
       expected: {
-        name: "@aurotrone/diffs",
+        name: "@max/diffs",
         displayName: "Diffs",
         family: "code-plugin",
         channel: "official",
@@ -277,7 +277,7 @@ describe("plugin management Gateway handlers", () => {
   ])("maps $label to the public DTO", async ({ score, query, expected, stats }) => {
     const { downloads: _downloads, ...fields } = expected;
     searchMock.mockResolvedValue([
-      { score, package: { ...fields, ownerHandle: "aurotrone", stats } },
+      { score, package: { ...fields, ownerHandle: "max", stats } },
     ]);
     expect((await callHandler("plugins.search", query)).response).toEqual({
       results: [{ score, package: expected }],
@@ -442,7 +442,7 @@ describe("plugin management Gateway handlers", () => {
     ])(
       "keeps identity but withholds reinstall: %j",
       async ({ scope, readOnlyGateway, unavailable }) => {
-        vi.stubEnv("AUROTRONE_CONFIG_READONLY", readOnlyGateway ? "1" : undefined);
+        vi.stubEnv("MAX_CONFIG_READONLY", readOnlyGateway ? "1" : undefined);
         try {
           catalogMocks.browse.mockResolvedValue({
             items: [],
@@ -655,8 +655,8 @@ describe("plugin management Gateway handlers", () => {
     const provider = {
       id: "novita",
       name: "Novita",
-      packageName: "@aurotrone/novita",
-      aurohubPackage: "@aurotrone/novita",
+      packageName: "@max/novita",
+      aurohubPackage: "@max/novita",
       origin: "bundled",
       installed: true,
       enabled: true,
@@ -733,7 +733,7 @@ describe("plugin management Gateway handlers", () => {
 
   it.each([
     { intent: "all", searchSource: undefined },
-    { intent: "all", searchSource: "aurotrone-control-ui" },
+    { intent: "all", searchSource: "max-control-ui" },
     { intent: "bundled", searchSource: undefined },
   ])(
     "keeps local results private in $intent search with attribution $searchSource",
@@ -773,7 +773,7 @@ describe("plugin management Gateway handlers", () => {
   it("resolves and inspects an uninstalled official discovery candidate locally", async () => {
     const localOnly = {
       ...uninstalledPlugin("workboard", "Workboard"),
-      packageName: "@aurotrone/workboard",
+      packageName: "@max/workboard",
       origin: "official" as const,
       categories: ["tools"],
       install: { source: "official" as const, pluginId: "workboard" },
@@ -824,7 +824,7 @@ describe("plugin management Gateway handlers", () => {
         contracts: { tools: ["workboard_read"] },
         channels: ["workboard-chat"],
         providers: ["workboard-models"],
-        packageName: "@aurotrone/workboard",
+        packageName: "@max/workboard",
         mcpServers: [],
         skills: [],
       },

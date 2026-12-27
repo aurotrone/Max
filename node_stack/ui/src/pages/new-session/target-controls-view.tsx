@@ -46,7 +46,7 @@ export function AgentSelect(props: {
 }) {
   return (
     <span class="new-session-page__select new-session-page__select--agent" ref={props.ref}>
-      <aurotrone-agent-select
+      <max-agent-select
         ref={(element) => {
           element.focusTargetsRef = props.focusTargetsRef;
           element.interactionRef = props.interactionRef;

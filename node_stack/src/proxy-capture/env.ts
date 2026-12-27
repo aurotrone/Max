@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Agent } from "node:http";
 import path from "node:path";
 import process from "node:process";
-import { isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
+import { isLoopbackIpAddress } from "@max/net-policy/ip";
 import { resolveStateDir } from "../config/paths.js";
 import { normalizeHostname } from "../infra/net/hostname.js";
 import { loadProxyline } from "../infra/net/proxyline-runtime.js";
@@ -15,16 +15,16 @@ function resolveDebugProxyCertDir(env: NodeJS.ProcessEnv = process.env): string 
   return path.join(resolveDebugProxyRootDir(env), "certs");
 }
 
-const AUROTRONE_DEBUG_PROXY_ENABLED = "AUROTRONE_DEBUG_PROXY_ENABLED";
-const AUROTRONE_DEBUG_PROXY_URL = "AUROTRONE_DEBUG_PROXY_URL";
-const AUROTRONE_DEBUG_PROXY_CERT_DIR = "AUROTRONE_DEBUG_PROXY_CERT_DIR";
-const AUROTRONE_DEBUG_PROXY_SESSION_ID = "AUROTRONE_DEBUG_PROXY_SESSION_ID";
-const AUROTRONE_DEBUG_PROXY_REQUIRE = "AUROTRONE_DEBUG_PROXY_REQUIRE";
-const AUROTRONE_DEBUG_PROXY_UPSTREAM = "AUROTRONE_DEBUG_PROXY_UPSTREAM";
-export const DEBUG_PROXY_CHILD_CAPTURE_USERNAME = "aurotrone-capture";
+const MAX_DEBUG_PROXY_ENABLED = "MAX_DEBUG_PROXY_ENABLED";
+const MAX_DEBUG_PROXY_URL = "MAX_DEBUG_PROXY_URL";
+const MAX_DEBUG_PROXY_CERT_DIR = "MAX_DEBUG_PROXY_CERT_DIR";
+const MAX_DEBUG_PROXY_SESSION_ID = "MAX_DEBUG_PROXY_SESSION_ID";
+const MAX_DEBUG_PROXY_REQUIRE = "MAX_DEBUG_PROXY_REQUIRE";
+const MAX_DEBUG_PROXY_UPSTREAM = "MAX_DEBUG_PROXY_UPSTREAM";
+export const DEBUG_PROXY_CHILD_CAPTURE_USERNAME = "max-capture";
 
 export function readDebugProxyChildEndpoint(env: NodeJS.ProcessEnv = process.env): URL | undefined {
-  const endpoint = URL.parse(env[AUROTRONE_DEBUG_PROXY_URL]?.trim() ?? "");
+  const endpoint = URL.parse(env[MAX_DEBUG_PROXY_URL]?.trim() ?? "");
   return endpoint?.username === DEBUG_PROXY_CHILD_CAPTURE_USERNAME ? endpoint : undefined;
 }
 
@@ -56,7 +56,7 @@ export function readDebugProxyChildUpstreamEnv(
   let originalHttp: string | undefined;
   let originalHttps: string | undefined;
   try {
-    const upstream: unknown = JSON.parse(env[AUROTRONE_DEBUG_PROXY_UPSTREAM] ?? "null");
+    const upstream: unknown = JSON.parse(env[MAX_DEBUG_PROXY_UPSTREAM] ?? "null");
     if (
       Array.isArray(upstream) &&
       upstream.length === 2 &&
@@ -99,26 +99,26 @@ function isTruthy(value: string | undefined): boolean {
 export function resolveDebugProxySettings(
   env: NodeJS.ProcessEnv = process.env,
 ): DebugProxySettings {
-  const enabled = isTruthy(env[AUROTRONE_DEBUG_PROXY_ENABLED]);
-  const explicitSessionId = env[AUROTRONE_DEBUG_PROXY_SESSION_ID]?.trim() || undefined;
+  const enabled = isTruthy(env[MAX_DEBUG_PROXY_ENABLED]);
+  const explicitSessionId = env[MAX_DEBUG_PROXY_SESSION_ID]?.trim() || undefined;
   const childEndpoint = readDebugProxyChildEndpoint(env);
   const sessionId = explicitSessionId ?? (cachedImplicitSessionId ??= randomUUID());
   return {
     enabled,
-    required: isTruthy(env[AUROTRONE_DEBUG_PROXY_REQUIRE]),
-    proxyUrl: childEndpoint?.origin ?? (env[AUROTRONE_DEBUG_PROXY_URL]?.trim() || undefined),
+    required: isTruthy(env[MAX_DEBUG_PROXY_REQUIRE]),
+    proxyUrl: childEndpoint?.origin ?? (env[MAX_DEBUG_PROXY_URL]?.trim() || undefined),
     dbPath: path.join(resolveDebugProxyRootDir(env), "capture.sqlite"),
     blobDir: path.join(resolveDebugProxyRootDir(env), "blobs"),
-    certDir: env[AUROTRONE_DEBUG_PROXY_CERT_DIR]?.trim() || resolveDebugProxyCertDir(env),
+    certDir: env[MAX_DEBUG_PROXY_CERT_DIR]?.trim() || resolveDebugProxyCertDir(env),
     sessionId,
-    sourceProcess: "aurotrone",
+    sourceProcess: "max",
   };
 }
 
 export function resolveEnabledDebugProxySettings(
   resolved?: DebugProxySettings,
 ): DebugProxySettings | undefined {
-  if (!(resolved?.enabled ?? isTruthy(process.env[AUROTRONE_DEBUG_PROXY_ENABLED]))) {
+  if (!(resolved?.enabled ?? isTruthy(process.env[MAX_DEBUG_PROXY_ENABLED]))) {
     return undefined;
   }
   return resolved ?? resolveDebugProxySettings();
@@ -134,12 +134,12 @@ export function applyDebugProxyEnv(
 ): NodeJS.ProcessEnv {
   return {
     ...env,
-    [AUROTRONE_DEBUG_PROXY_ENABLED]: "1",
-    [AUROTRONE_DEBUG_PROXY_REQUIRE]: "1",
-    [AUROTRONE_DEBUG_PROXY_URL]: params.proxyUrl,
-    [AUROTRONE_DEBUG_PROXY_CERT_DIR]: params.certDir ?? resolveDebugProxyCertDir(env),
-    [AUROTRONE_DEBUG_PROXY_SESSION_ID]: params.sessionId,
-    [AUROTRONE_DEBUG_PROXY_UPSTREAM]: JSON.stringify([env.HTTP_PROXY ?? "", env.HTTPS_PROXY ?? ""]),
+    [MAX_DEBUG_PROXY_ENABLED]: "1",
+    [MAX_DEBUG_PROXY_REQUIRE]: "1",
+    [MAX_DEBUG_PROXY_URL]: params.proxyUrl,
+    [MAX_DEBUG_PROXY_CERT_DIR]: params.certDir ?? resolveDebugProxyCertDir(env),
+    [MAX_DEBUG_PROXY_SESSION_ID]: params.sessionId,
+    [MAX_DEBUG_PROXY_UPSTREAM]: JSON.stringify([env.HTTP_PROXY ?? "", env.HTTPS_PROXY ?? ""]),
     HTTP_PROXY: params.proxyUrl,
     HTTPS_PROXY: params.proxyUrl,
     ALL_PROXY: params.proxyUrl,

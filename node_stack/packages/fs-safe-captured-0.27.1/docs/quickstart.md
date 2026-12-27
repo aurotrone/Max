@@ -9,7 +9,7 @@ If you have used Go's `os.Root` / `OpenInRoot` or Rust's [`cap-std`](https://git
 ## 1. Build a root
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const fs = await root("/srv/jobs/incoming", {
   hardlinks: "reject",  // refuse files that are hardlinks of out-of-tree inodes
@@ -96,7 +96,7 @@ const entries = await fs.list("state", { withFileTypes: true }); // DirEntry[]
 ## 6. Catch escapes
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe";
+import { FsSafeError } from "@max/fs-safe";
 
 try {
   await fs.write("../escape.txt", "x");
@@ -114,7 +114,7 @@ Error codes are a closed union — branch on `err.code` instead of matching mess
 ## 7. Replace a config file atomically
 
 ```ts
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 
 await replaceFileAtomic({
   filePath: "/srv/jobs/incoming/state/config.json",
@@ -130,7 +130,7 @@ Use `replaceFileAtomic` directly when you have an absolute path you trust and wa
 ## 8. Unpack a ZIP
 
 ```ts
-import { extractArchive, resolveArchiveKind } from "@aurotrone/fs-safe/archive";
+import { extractArchive, resolveArchiveKind } from "@max/fs-safe/archive";
 
 const kind = resolveArchiveKind("upload.zip");
 if (!kind) throw new Error("unsupported archive");
@@ -157,7 +157,7 @@ Extraction stages into a private dir and merges through the same boundary used b
 ## 9. Get a private scratch directory
 
 ```ts
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 
 await withTempWorkspace({ rootDir: "/srv/jobs/tmp", prefix: "build-" }, async (workspace) => {
   await workspace.copyIn("input.bin", "/tmp/source.bin");

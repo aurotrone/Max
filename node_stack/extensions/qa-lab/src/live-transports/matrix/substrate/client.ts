@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { uniqueValues } from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildMatrixQaMediaMessageContent,
   buildMatrixQaMessageContent,
@@ -402,9 +402,9 @@ export async function provisionMatrixQaRoom(params: {
       registrationToken: params.registrationToken,
     });
   const [driver, sut, observer] = await Promise.all([
-    registerActor("driver", "Aurotrone Matrix QA Driver"),
-    registerActor("sut", "Aurotrone Matrix QA SUT"),
-    registerActor("observer", "Aurotrone Matrix QA Observer"),
+    registerActor("driver", "Max Matrix QA Driver"),
+    registerActor("sut", "Max Matrix QA SUT"),
+    registerActor("observer", "Max Matrix QA Observer"),
   ]);
   const accounts = { driver, observer, sut };
   const baseUrl = params.baseUrl;
@@ -479,7 +479,7 @@ export async function provisionMatrixQaRoom(params: {
   const topology = await provisionMatrixQaTopology();
   const createObservationAccount = (account: MatrixQaRegisteredAccount) =>
     anonClient.loginWithPassword({
-      deviceName: "Aurotrone Matrix QA Room Observation",
+      deviceName: "Max Matrix QA Room Observation",
       password: account.password,
       userId: account.userId,
     });

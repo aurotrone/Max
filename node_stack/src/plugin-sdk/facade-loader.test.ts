@@ -6,7 +6,7 @@ import { z } from "zod";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { captureEnv } from "../test-utils/env.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 import {
   createLazyFacadeObjectValue,
   listImportedBundledPluginFacadeIds,
@@ -19,10 +19,10 @@ import { createPluginSdkTestHarness } from "./test-helpers.js";
 
 const { createTempDirSync } = createPluginSdkTestHarness();
 const originalEnv = captureEnv([
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ]);
-const FACADE_LOADER_GLOBAL = "__aurotroneTestLoadBundledPluginPublicSurfaceModuleSync";
+const FACADE_LOADER_GLOBAL = "__maxTestLoadBundledPluginPublicSurfaceModuleSync";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const trustedBundledPluginFixtureRoots: string[] = [];
 let trustedPluginIdCounter = 0;
@@ -36,12 +36,12 @@ const writeFixturePackageJson = (pluginRoot: string) =>
 
 function createPluginFixture(files: (pluginId: string) => Record<string, string>, source = false) {
   const bundledPluginsDir = path.join(packageRoot, ...(source ? [] : ["dist"]), "extensions");
-  const pluginId = nextTrustedPluginId("aurotrone-facade-fixture-");
+  const pluginId = nextTrustedPluginId("max-facade-fixture-");
   const pluginRoot = path.join(bundledPluginsDir, pluginId);
   fs.mkdirSync(pluginRoot, { recursive: true });
   trustedBundledPluginFixtureRoots.push(pluginRoot);
   writeFixturePackageJson(pluginRoot);
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
   for (const [name, content] of Object.entries(files(pluginId))) {
     fs.writeFileSync(path.join(pluginRoot, name), content, "utf8");
   }
@@ -66,7 +66,7 @@ function createBundledChannelConfigFixtures(): string {
   const bundledPluginsDir = path.join(
     packageRoot,
     "dist",
-    nextTrustedPluginId("aurotrone-channel-config-fixtures-"),
+    nextTrustedPluginId("max-channel-config-fixtures-"),
   );
   trustedBundledPluginFixtureRoots.push(bundledPluginsDir);
   for (const [pluginId, exportName] of [
@@ -172,12 +172,12 @@ describe("plugin-sdk facade loader", () => {
   });
 
   it("resolves channel config facades lazily from generated plugin fixtures", async () => {
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = createBundledChannelConfigFixtures();
+    process.env.MAX_BUNDLED_PLUGINS_DIR = createBundledChannelConfigFixtures();
     const { IMessageConfigSchema, TelegramConfigSchema } =
       await import("./bundled-channel-config-schema.js");
 
     expect(listImportedBundledPluginFacadeIds()).toEqual([]);
-    type ChannelConfig = NonNullable<AurotroneConfig["channels"]>;
+    type ChannelConfig = NonNullable<MaxConfig["channels"]>;
     const telegramResult: z.ZodSafeParseResult<NonNullable<ChannelConfig["telegram"]>> =
       TelegramConfigSchema.safeParse({ dmPolicy: "pairing" });
     expect(telegramResult.success).toBe(true);
@@ -194,14 +194,14 @@ describe("plugin-sdk facade loader", () => {
 
   it("falls back to package source surfaces when an override dir lacks a bundled plugin", () => {
     const fixture = createMarkerFixture("source-fallback", true);
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = createTempDirSync("aurotrone-facade-loader-empty-");
+    process.env.MAX_BUNDLED_PLUGINS_DIR = createTempDirSync("max-facade-loader-empty-");
 
     expect(loadFixture(fixture.pluginId).marker).toBe("source-fallback");
   });
 
   it("keeps bundled facade loads disabled when bundled plugins are disabled", () => {
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-    delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+    delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 
     const load = () =>
       loadBundledPluginPublicSurfaceModuleSyncCore({
@@ -218,7 +218,7 @@ describe("plugin-sdk facade loader", () => {
   });
 
   it("open failures are not classified as MissingPublicSurfaceError", () => {
-    const tempRoot = createTempDirSync("aurotrone-facade-loader-boundary-fail-");
+    const tempRoot = createTempDirSync("max-facade-loader-boundary-fail-");
     const boundaryRoot = path.join(tempRoot, "plugin");
     const outsidePath = path.join(tempRoot, "outside.js");
     fs.mkdirSync(boundaryRoot, { recursive: true });
@@ -242,7 +242,7 @@ describe("plugin-sdk facade loader", () => {
   ] as const)(
     "preserves $kind facade code policy after metadata refresh",
     ({ origin, expected }) => {
-      const pluginRoot = fs.realpathSync(createTempDirSync("aurotrone-facade-replacement-"));
+      const pluginRoot = fs.realpathSync(createTempDirSync("max-facade-replacement-"));
       const modulePath = path.join(pluginRoot, "api.js");
       const dependencyPath = path.join(pluginRoot, "dependency.js");
       fs.writeFileSync(path.join(pluginRoot, "package.json"), '{"type":"commonjs"}\n', "utf8");
@@ -279,7 +279,7 @@ describe("plugin-sdk facade loader", () => {
   });
 
   it("loads a facade when Windows reports the root and module through physical aliases", () => {
-    const tempRoot = createTempDirSync("aurotrone-facade-loader-root-alias-");
+    const tempRoot = createTempDirSync("max-facade-loader-root-alias-");
     const physicalRoot = path.join(tempRoot, "physical-root");
     const admittedRoot = path.join(tempRoot, "admitted-root");
     const modulePath = path.join(physicalRoot, "api.js");

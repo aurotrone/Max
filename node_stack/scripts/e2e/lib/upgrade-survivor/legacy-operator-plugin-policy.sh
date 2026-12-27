@@ -25,21 +25,21 @@ legacy_operator_plugin_policy() (
   fi
   ARTIFACT_ROOT="$source_artifacts/webhooks-only-policy"
   mkdir -p "$ARTIFACT_ROOT" "$probe/home" "$probe/state"
-  export HOME="$probe/home" USERPROFILE="$probe/home" AUROTRONE_HOME="$probe/home"
-  export AUROTRONE_STATE_DIR="$probe/state" AUROTRONE_CONFIG_PATH="$probe/state/aurotrone.json"
-  export AUROTRONE_TEST_WORKSPACE_DIR="$probe/state/workspace" AUROTRONE_GATEWAY_PORT=18789
-  unset AUROTRONE_PROFILE AUROTRONE_AGENT_DIR PI_CODING_AGENT_DIR
+  export HOME="$probe/home" USERPROFILE="$probe/home" MAX_HOME="$probe/home"
+  export MAX_STATE_DIR="$probe/state" MAX_CONFIG_PATH="$probe/state/max.json"
+  export MAX_TEST_WORKSPACE_DIR="$probe/state/workspace" MAX_GATEWAY_PORT=18789
+  unset MAX_PROFILE MAX_AGENT_DIR PI_CODING_AGENT_DIR
   export npm_config_prefix="$probe/npm-prefix" NPM_CONFIG_PREFIX="$probe/npm-prefix"
   export PATH="$npm_config_prefix/bin:$PATH"
-  export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
-  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/aurotrone"
+  export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
+  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/max"
   UPDATE_JSON="$ARTIFACT_ROOT/update.json"
   UPDATE_ERR="$ARTIFACT_ROOT/update.err"
   POST_UPDATE_VALIDATE_JSON="$ARTIFACT_ROOT/post-update-validate.json"
   POST_UPDATE_VALIDATE_ERR="$ARTIFACT_ROOT/post-update-validate.err"
   GATEWAY_LOG="$ARTIFACT_ROOT/gateway.log"
   SYSTEMCTL_SHIM_PID_FILE="$ARTIFACT_ROOT/systemctl-shim.pid"
-  export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
+  export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
   gateway_pid=""
   UPDATE_RESTART_MODE=manual
   update_repair_required=0

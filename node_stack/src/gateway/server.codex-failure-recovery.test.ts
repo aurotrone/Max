@@ -7,7 +7,7 @@ import { createRequire, syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import nodeProcess from "node:process";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import * as gatewayFixture from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -62,7 +62,7 @@ async function startNativeGatewayWithClient(
     "cfg" | "configPath" | "token" | "onEvent"
   >,
 ) {
-  const startupEnv = captureEnv([...GATEWAY_STARTUP_MUTATED_ENV_KEYS, "AUROTRONE_CONFIG_PATH"]);
+  const startupEnv = captureEnv([...GATEWAY_STARTUP_MUTATED_ENV_KEYS, "MAX_CONFIG_PATH"]);
   let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
   const close = async () => {
     await server?.close();
@@ -70,7 +70,7 @@ async function startNativeGatewayWithClient(
   };
   try {
     await fs.writeFile(params.configPath, `${JSON.stringify(params.cfg, null, 2)}\n`);
-    process.env.AUROTRONE_CONFIG_PATH = params.configPath;
+    process.env.MAX_CONFIG_PATH = params.configPath;
     clearRuntimeConfigSnapshot();
     clearSessionStoreCacheForTest();
     const claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
@@ -145,7 +145,7 @@ it.for(cases)(
     const instruction = path.join(root, "instructions.txt");
     await fs.writeFile(instruction, "INITIAL_POLICY");
     await fs.writeFile(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({
         id: "recovery-instructions",
         activation: { onStartup: true },
@@ -274,21 +274,21 @@ module.exports = {
       HOME: root,
       USERPROFILE: root,
       CODEX_HOME: path.join(root, ".codex"),
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-recovery-token",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_AGENT_RUNTIME: "codex",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "0",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist/extensions"),
-      AUROTRONE_DEV_SOURCE_ROOT: process.cwd(),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: path.join(state, "max.json"),
+      MAX_GATEWAY_TOKEN: "synthetic-recovery-token",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_AGENT_RUNTIME: "codex",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "0",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist/extensions"),
+      MAX_DEV_SOURCE_ROOT: process.cwd(),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       HTTP_PROXY: "http://127.0.0.1:9",
       HTTPS_PROXY: "http://127.0.0.1:9",
       ALL_PROXY: "http://127.0.0.1:9",
@@ -301,7 +301,7 @@ module.exports = {
     const cfg = {
       gateway: {
         mode: "local",
-        auth: { mode: "token", token: values.AUROTRONE_GATEWAY_TOKEN },
+        auth: { mode: "token", token: values.MAX_GATEWAY_TOKEN },
         controlUi: { enabled: false },
       },
       agents: {
@@ -359,8 +359,8 @@ module.exports = {
     const abortedRuns = new Set<string>();
     const gateway = await startNativeGatewayWithClient({
       cfg,
-      configPath: values.AUROTRONE_CONFIG_PATH,
-      token: values.AUROTRONE_GATEWAY_TOKEN,
+      configPath: values.MAX_CONFIG_PATH,
+      token: values.MAX_GATEWAY_TOKEN,
       onEvent: ({ event, payload }) => {
         if (!isRecord(payload) || typeof payload.runId !== "string") {
           return;
@@ -771,12 +771,12 @@ module.exports = {
         const failureNotices = failedHistory.messages.filter(
           (message) =>
             isRecord(message) &&
-            isRecord(message.aurotroneRunError) &&
-            message.aurotroneRunError.runId === continued.runId,
+            isRecord(message.maxRunError) &&
+            message.maxRunError.runId === continued.runId,
         );
         expect(failureNotices).toMatchObject([
           {
-            aurotroneRunError: {
+            maxRunError: {
               runId: continued.runId,
               summary: SHUTDOWN_FAILURE_DETAIL,
               summaryAsTitle: true,

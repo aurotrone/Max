@@ -57,7 +57,7 @@ export function pushClient(
     connect: {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
-      client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
+      client: { id: "max-control-ui", version: "test", platform: "web", mode: "webchat" },
       role: "operator",
       scopes,
       device: {

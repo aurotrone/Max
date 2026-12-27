@@ -4,13 +4,13 @@ import path from "node:path";
 
 export const podmanEntrypoints = {
   seed: "scripts/podman/setup.sh",
-  sync: "scripts/run-aurotrone-podman.sh",
+  sync: "scripts/run-max-podman.sh",
 } as const;
 
 export function podmanFixture(root: string, tools: string[] = []) {
   const bin = path.join(root, "bin");
   const home = path.join(root, "home");
-  const config = path.join(home, ".aurotrone");
+  const config = path.join(home, ".max");
   [bin, home].forEach((dir) => fs.mkdirSync(dir));
   for (const relative of [
     ...Object.values(podmanEntrypoints),
@@ -43,10 +43,10 @@ export function podmanFixture(root: string, tools: string[] = []) {
       env: {
         HOME: home,
         PATH: bin,
-        AUROTRONE_REPO_PATH: root,
-        AUROTRONE_CONFIG_DIR: config,
-        AUROTRONE_IMAGE: "fixture:local",
-        AUROTRONE_BUILD_TIMESTAMP: "2026-09-28T12:00:00Z",
+        MAX_REPO_PATH: root,
+        MAX_CONFIG_DIR: config,
+        MAX_IMAGE: "fixture:local",
+        MAX_BUILD_TIMESTAMP: "2026-09-28T12:00:00Z",
         ...env,
       },
     });

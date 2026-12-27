@@ -54,7 +54,7 @@ suite.define(() => {
       async ({ page }) => {
         await page.addInitScript(() =>
           Object.assign(window, {
-            __AUROTRONE_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" },
+            __MAX_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" },
           }),
         );
         await installNativePluginMockGateway(page, {
@@ -169,7 +169,7 @@ suite.define(() => {
           reports: [{ pluginId: "x", status: "activated" }],
         });
 
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           for (const viewport of [desktop, { width: 390, height: 844 }]) {
             const frame = await takeControlUiScreenshotFrame(page, surface, [handle, guestMode], {
               animations: "disabled",
@@ -196,7 +196,7 @@ suite.define(() => {
         await expect
           .poll(() => invalidHandle.textContent())
           .toBe(
-            "Aurotrone didn’t add the account. Enter an X handle with up to 15 letters, numbers, or underscores.",
+            "Max didn’t add the account. Enter an X handle with up to 15 letters, numbers, or underscores.",
           );
         await expect.poll(() => handle.inputValue()).toBe("@example-bad");
 

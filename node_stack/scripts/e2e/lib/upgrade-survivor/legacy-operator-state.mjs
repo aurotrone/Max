@@ -27,7 +27,7 @@ function requiredEnv(name) {
 }
 
 function artifact(name) {
-  return path.join(requiredEnv("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
+  return path.join(requiredEnv("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
 }
 
 function writeJson(file, value) {
@@ -36,7 +36,7 @@ function writeJson(file, value) {
 }
 
 function cli(args, label, { json = false, privateOutput = false, env = process.env } = {}) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     env,
     timeout: 120_000,
@@ -123,8 +123,8 @@ export function seedLegacyOperatorState() {
   );
   const workshopAutonomousField = hasEnabled ? "enabled" : "mode";
   prepareLegacyOperatorAuth();
-  const workspace = requiredEnv("AUROTRONE_TEST_WORKSPACE_DIR");
-  const mockPort = readTcpPortEnv("AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT");
+  const workspace = requiredEnv("MAX_TEST_WORKSPACE_DIR");
+  const mockPort = readTcpPortEnv("MAX_UPGRADE_SURVIVOR_MOCK_PORT");
   const set = (key, value) =>
     cli(
       ["config", "set", key, JSON.stringify(value), "--strict-json"],
@@ -143,7 +143,7 @@ export function seedLegacyOperatorState() {
   set("models.providers.survivor", {
     baseUrl: `http://127.0.0.1:${mockPort}/v1`,
     api: "openai-completions",
-    apiKey: { source: "env", provider: "default", id: "AUROTRONE_UPGRADE_SURVIVOR_API_KEY" },
+    apiKey: { source: "env", provider: "default", id: "MAX_UPGRADE_SURVIVOR_API_KEY" },
     models: [
       {
         id: "gpt-5.6-luna",
@@ -196,7 +196,7 @@ function seedLegacyOperatorWebhooks(set) {
     json: true,
   });
   const supported = inventory.plugins?.some((plugin) => plugin.id === "webhooks") === true;
-  const baselineVersion = requiredEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION");
+  const baselineVersion = requiredEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION");
   if (baselineVersion === "2026.9.2") {
     assert(supported, "the 2026.9.2 Webhooks retirement cell must seed the published plugin");
   }
@@ -222,7 +222,7 @@ function seedLegacyOperatorWebhooks(set) {
     path: "/survivor-hooks",
     token: "synthetic-survivor-hook-token",
   };
-  const prior = readJson(requiredEnv("AUROTRONE_CONFIG_PATH")).plugins ?? {};
+  const prior = readJson(requiredEnv("MAX_CONFIG_PATH")).plugins ?? {};
   const allow =
     prior.allow ??
     Object.entries(prior.entries ?? {})
@@ -235,7 +235,7 @@ function seedLegacyOperatorWebhooks(set) {
     entries: { ...prior.entries, webhooks: entry },
   });
   set("hooks", hooks);
-  const config = readJson(requiredEnv("AUROTRONE_CONFIG_PATH"));
+  const config = readJson(requiredEnv("MAX_CONFIG_PATH"));
   assert.deepEqual(config.plugins?.entries?.webhooks, entry, "baseline Webhooks entry changed");
   assert(config.plugins.allow.includes("webhooks"), "baseline Webhooks allow reference missing");
   assert(config.plugins.deny.includes("webhooks"), "baseline Webhooks deny reference missing");
@@ -262,7 +262,7 @@ export function seedLegacyOperatorExternalPlugin() {
     config: { webSearch: { region: "us-en", safeSearch: "moderate" } },
   };
   if (bundled) {
-    const allow = readJson(requiredEnv("AUROTRONE_CONFIG_PATH")).plugins?.allow;
+    const allow = readJson(requiredEnv("MAX_CONFIG_PATH")).plugins?.allow;
     if (Array.isArray(allow) && !allow.includes("duckduckgo")) {
       cli(
         [
@@ -291,7 +291,7 @@ export function seedLegacyOperatorExternalPlugin() {
       !inventory.plugins?.some((plugin) => plugin.id === "duckduckgo"),
       "baseline DuckDuckGo already installed",
     );
-    const configPath = requiredEnv("AUROTRONE_CONFIG_PATH");
+    const configPath = requiredEnv("MAX_CONFIG_PATH");
     const config = readJson(configPath);
     config.plugins ??= {};
     config.plugins.entries ??= {};
@@ -305,12 +305,12 @@ export function seedLegacyOperatorExternalPlugin() {
     writeJson(configPath, config);
   }
   const records = readPluginInstallIndex({
-    stateDir: requiredEnv("AUROTRONE_STATE_DIR"),
+    stateDir: requiredEnv("MAX_STATE_DIR"),
   }).installRecords;
   assert(!records?.duckduckgo, "formerly bundled plugin must have no baseline install record");
   writeJson(artifact("legacy-operator-external-plugin.json"), {
     pluginId: "duckduckgo",
-    packageName: "@aurotrone/duckduckgo-plugin",
+    packageName: "@max/duckduckgo-plugin",
     baselineState: bundled ? "bundled" : "missing",
     installRecord: null,
   });
@@ -412,22 +412,22 @@ function seedLegacyOperatorApprovals() {
     ...readJson(artifact("legacy-operator-baseline.json")),
     approvals: policy,
     approvalsJsonEra: fs.existsSync(
-      path.join(requiredEnv("AUROTRONE_STATE_DIR"), "exec-approvals.json"),
+      path.join(requiredEnv("MAX_STATE_DIR"), "exec-approvals.json"),
     ),
   });
 }
 
 function unsetSystemAgent() {
-  const config = readJson(requiredEnv("AUROTRONE_CONFIG_PATH"));
+  const config = readJson(requiredEnv("MAX_CONFIG_PATH"));
   if (config.agents?.defaults?.systemAgent !== undefined) {
     cli(["config", "unset", "agents.defaults.systemAgent"], "legacy-operator-unset-system-agent");
   }
 }
 
 function seedCronJob(job) {
-  const seedNativeHistory = process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.9.6";
+  const seedNativeHistory = process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.9.6";
   const transcriptMarker = seedNativeHistory
-    ? `AUROTRONE_E2E_LEGACY_OPERATOR_CRON_${job.agentId.toUpperCase()}`
+    ? `MAX_E2E_LEGACY_OPERATOR_CRON_${job.agentId.toUpperCase()}`
     : undefined;
   const created = cli(
     [
@@ -508,7 +508,7 @@ export function seedLegacyOperatorAgent() {
       "add",
       "ops",
       "--workspace",
-      path.join(requiredEnv("AUROTRONE_TEST_WORKSPACE_DIR"), "ops"),
+      path.join(requiredEnv("MAX_TEST_WORKSPACE_DIR"), "ops"),
       "--non-interactive",
       "--model",
       MODEL,
@@ -525,8 +525,8 @@ export function seedLegacyOperatorGatewayState() {
   const seeded = readJson(artifact("legacy-operator-baseline.json"));
   assert.equal(seeded.jobs?.length, 1, "baseline default-owner cron seed missing");
   seeded.jobs.push(seedCronJob(JOBS[1]));
-  if (process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.12.1") {
-    const { agents } = readJson(requiredEnv("AUROTRONE_CONFIG_PATH"));
+  if (process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.12.1") {
+    const { agents } = readJson(requiredEnv("MAX_CONFIG_PATH"));
     assert.equal(agents?.ownership, "explicit", "expected an explicit baseline roster");
     assert.equal(agents.defaults?.systemAgent, undefined, "baseline has a cron fallback owner");
     seeded.defaultCronOwner = null;
@@ -546,7 +546,7 @@ export function seedLegacyOperatorGatewayState() {
 
 export function seedLegacyOperatorPendingDelivery() {
   const storePath = path.join(
-    requiredEnv("AUROTRONE_STATE_DIR"),
+    requiredEnv("MAX_STATE_DIR"),
     "agents/ops/sessions/sessions.json",
   );
   const store = fs.existsSync(storePath) ? readJson(storePath) : {};
@@ -572,9 +572,9 @@ export function seedLegacyOperatorPendingDelivery() {
 }
 
 export function assertLegacyOperatorConfig(stage) {
-  const config = readJson(requiredEnv("AUROTRONE_CONFIG_PATH"));
+  const config = readJson(requiredEnv("MAX_CONFIG_PATH"));
   const webhooks = readJson(artifact("legacy-operator-webhooks.json"));
-  assert.equal(webhooks.baselineVersion, requiredEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION"));
+  assert.equal(webhooks.baselineVersion, requiredEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION"));
   if (webhooks.baselineVersion === "2026.9.2") {
     assert.equal(webhooks.seeded, true, "the 2026.9.2 Webhooks specimen was not seeded");
   }
@@ -649,7 +649,7 @@ export function assertLegacyOperatorConfig(stage) {
   assert.equal(
     fs.readFileSync(
       path.join(
-        requiredEnv("AUROTRONE_TEST_WORKSPACE_DIR"),
+        requiredEnv("MAX_TEST_WORKSPACE_DIR"),
         "skills",
         "survivor-workspace",
         "SKILL.md",
@@ -662,14 +662,14 @@ export function assertLegacyOperatorConfig(stage) {
 }
 
 export function assertLegacyOperatorApprovals(stage) {
-  const stateDir = requiredEnv("AUROTRONE_STATE_DIR");
+  const stateDir = requiredEnv("MAX_STATE_DIR");
   const baseline = readJson(artifact("legacy-operator-baseline.json"));
   const legacyPath = path.join(stateDir, "exec-approvals.json");
   let policy;
   if (stage === "baseline" && baseline.approvalsJsonEra) {
     policy = readJson(legacyPath);
   } else {
-    const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const dbPath = path.join(stateDir, "state", "max.sqlite");
     assert(fs.existsSync(dbPath), "legacy operator approvals database missing");
     readDatabase(dbPath, (db) => {
       const row = db
@@ -695,7 +695,7 @@ export function assertLegacyOperatorGatewayState(stage) {
   const observation =
     baseline.defaultCronOwner === null
       ? {
-          config: readJson(requiredEnv("AUROTRONE_CONFIG_PATH")),
+          config: readJson(requiredEnv("MAX_CONFIG_PATH")),
           defaultCronJob: readLegacyOperatorDefaultCronJob(baseline.jobs[0].id),
         }
       : {};
@@ -851,23 +851,23 @@ function assertLegacyOperatorCronTranscript(stage, index, entry, marker) {
     "Cron transcript selected another run's scheduled prompt",
   );
   assert.equal(previous.senderSession?.sessionKey, entry.sessionKey);
-  assert.equal(previous["__aurotrone"]?.turnBoundary, true);
+  assert.equal(previous["__max"]?.turnBoundary, true);
   assert(text(latest).includes(marker), "Cron transcript selected another run's reply");
   assert(
     text(previous).includes(`Reply with exactly ${marker}.`),
     "Cron transcript selected another run's prompt",
   );
   for (const message of [latest, previous]) {
-    assert(message["__aurotrone"]?.id?.trim(), "Cron transcript omitted retained message identity");
-    assert(Number.isSafeInteger(message["__aurotrone"].seq));
+    assert(message["__max"]?.id?.trim(), "Cron transcript omitted retained message identity");
+    assert(Number.isSafeInteger(message["__max"].seq));
   }
   assert.notEqual(
-    previous["__aurotrone"].id,
-    latest["__aurotrone"].id,
+    previous["__max"].id,
+    latest["__max"].id,
     "Cron transcript repeated a page",
   );
   assert(
-    previous["__aurotrone"].seq < latest["__aurotrone"].seq,
+    previous["__max"].seq < latest["__max"].seq,
     "Cron transcript page did not move earlier",
   );
   return { sessionId: entry.sessionId, sessionKey: entry.sessionKey, recent, earlier };
@@ -875,7 +875,7 @@ function assertLegacyOperatorCronTranscript(stage, index, entry, marker) {
 
 function readLegacyOperatorDefaultCronJob(jobId) {
   let row;
-  readDatabase(path.join(requiredEnv("AUROTRONE_STATE_DIR"), "state/aurotrone.sqlite"), (db) => {
+  readDatabase(path.join(requiredEnv("MAX_STATE_DIR"), "state/max.sqlite"), (db) => {
     row = db
       .prepare(
         "SELECT agent_id, job_json, grant_definition_revision FROM cron_jobs WHERE job_id = ?",
@@ -920,7 +920,7 @@ export function assertLegacyOperatorCronOwners(listing, baseline, { config, defa
 
 export function runLegacyOperatorTurn(stage) {
   assert(["baseline", "candidate"].includes(stage), "unknown legacy operator turn stage");
-  const marker = `AUROTRONE_E2E_LEGACY_OPERATOR_${stage.toUpperCase()}`;
+  const marker = `MAX_E2E_LEGACY_OPERATOR_${stage.toUpperCase()}`;
   const label = `legacy-operator-${stage}-turn`;
   const log = artifact("legacy-operator-requests.jsonl");
   const priorBytes = fs.existsSync(log) ? fs.statSync(log).size : 0;

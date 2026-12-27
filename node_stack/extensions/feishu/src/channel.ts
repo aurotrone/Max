@@ -1,49 +1,49 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-resolution";
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
-import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-resolution";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import { formatAllowFromLowercase } from "max/plugin-sdk/allow-from";
+import { ToolAuthorizationError } from "max/plugin-sdk/channel-actions";
 import {
   adaptScopedAccountAccessor,
   createHybridChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/channel-config-helpers";
 import type {
   ChannelMessageActionContext,
   ChannelOutboundAdapter,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
 import {
   createAllowlistProviderGroupPolicyWarningCollector,
   createConditionalWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+} from "max/plugin-sdk/channel-policy";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveLegacyInteractiveTextFallback } from "aurotrone/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/directory-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { resolveLegacyInteractiveTextFallback } from "max/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeNamedExport } from "max/plugin-sdk/lazy-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { patchTopLevelChannelConfigSection } from "max/plugin-sdk/setup";
 import {
   buildProbeChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
-import { jsonResult as jsonActionResult } from "aurotrone/plugin-sdk/tool-results";
-import type { ChannelMeta, ChannelPlugin, AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
+import { jsonResult as jsonActionResult } from "max/plugin-sdk/tool-results";
+import type { ChannelMeta, ChannelPlugin, MaxConfig } from "../runtime-api.js";
 import {
   listFeishuAccountIds,
   resolveDefaultFeishuAccountId,
@@ -335,7 +335,7 @@ async function createFeishuActionClient(account: ResolvedFeishuAccount) {
 }
 
 const collectFeishuSecurityWarnings = createAllowlistProviderGroupPolicyWarningCollector<{
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }>({
   providerConfigPresent: (cfg) => cfg.channels?.feishu !== undefined,
@@ -1415,8 +1415,8 @@ export const feishuPlugin: ChannelPlugin<ResolvedFeishuAccount, FeishuProbeResul
       },
       auth: {
         login: async ({ cfg }) => {
-          const { createClackPrompter } = await import("aurotrone/plugin-sdk/setup-runtime");
-          const { replaceConfigFile } = await import("aurotrone/plugin-sdk/config-mutation");
+          const { createClackPrompter } = await import("max/plugin-sdk/setup-runtime");
+          const { replaceConfigFile } = await import("max/plugin-sdk/config-mutation");
           const prompter = createClackPrompter();
           const nextCfg = await runFeishuLogin({ cfg, prompter });
           if (nextCfg !== cfg) {

@@ -6,16 +6,16 @@ import { loadSessionTranscriptEvents as loadTranscriptEvents } from "../../confi
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { recordGatewaySessionRunFailure } from "../../sessions/session-run-error.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { SessionManager } from "./session-manager.js";
 
 it("persists storage worker memory guidance for a native worker OOM", async () => {
-  await withAurotroneTestState({ label: "storage-worker-memory" }, async (state) => {
+  await withMaxTestState({ label: "storage-worker-memory" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "storage-worker-memory",
       sessionKey: "agent:main:storage-worker-memory",
-      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const nativeOom = Object.assign(
@@ -41,7 +41,7 @@ it("persists storage worker memory guidance for a native worker OOM", async () =
         customType: "run-failed-before-reply",
         display: true,
         content:
-          "⚠️ Aurotrone's storage worker ran out of memory. Ask the Gateway operator to check the logs and address memory or resource pressure before trying again. Restarting this session alone will not fix the underlying problem. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.",
+          "⚠️ Max's storage worker ran out of memory. Ask the Gateway operator to check the logs and address memory or resource pressure before trying again. Restarting this session alone will not fix the underlying problem. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal.",
       }),
     );
   });
@@ -50,12 +50,12 @@ it("persists storage worker memory guidance for a native worker OOM", async () =
 it.each([{ generation: "new" }, { generation: "existing" }])(
   "keeps a $generation run failure visible without replaying it as user context",
   async ({ generation }) => {
-    await withAurotroneTestState({ label: "failure-notice-context" }, async (state) => {
+    await withMaxTestState({ label: "failure-notice-context" }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "failure-notice-context",
         sessionKey: "agent:main:failure-notice-context",
-        storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
       };
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
       const source = await SessionManager.openAsync(scope);

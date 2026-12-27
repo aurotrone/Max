@@ -46,7 +46,7 @@ export function PluginInlineView(props: {
     },
   );
   const nativeTemplate = () =>
-    props.block.pluginId === "aurotrone" &&
+    props.block.pluginId === "max" &&
     props.block.viewId === "template-review" &&
     props.block.version === 1 &&
     props.block.toolName === "screen";

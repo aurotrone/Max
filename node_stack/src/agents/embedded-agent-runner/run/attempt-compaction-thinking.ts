@@ -11,7 +11,7 @@ export function createAttemptCompactionThinkingResolver(
 ): NonNullable<AgentSessionConfig["resolveCompactionThinkingLevel"]> {
   return (model) => {
     const catalog = [projectRuntimeThinkingEntry(model)];
-    const route = { provider: model.provider, catalog, agentRuntime: "aurotrone" } as const;
+    const route = { provider: model.provider, catalog, agentRuntime: "max" } as const;
     const level = resolveEmbeddedCompactionThinkingLevel({
       ...route,
       config: attempt.config,

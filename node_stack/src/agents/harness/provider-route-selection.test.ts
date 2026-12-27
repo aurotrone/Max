@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -48,11 +48,11 @@ function registerHarness(id: string, supports: AgentHarness["supports"], ownerPl
   );
 }
 
-function selection(cfg: AurotroneConfig, modelId = "gpt-5.5", provider = "openai") {
+function selection(cfg: MaxConfig, modelId = "gpt-5.5", provider = "openai") {
   return { provider, modelId, agentId: "assistant", config: cfg };
 }
 
-function config(pinPrimary: boolean): AurotroneConfig {
+function config(pinPrimary: boolean): MaxConfig {
   return {
     ...providerConfig("openai", {
       baseUrl: "https://api.openai.com/v1",
@@ -80,7 +80,7 @@ function authStore(subscription: boolean) {
 describe("registered provider route selection", () => {
   it.each([
     ["Model", "custom-responses"],
-    ["custom/Model", "aurotrone"],
+    ["custom/Model", "max"],
   ] as const)("uses the selected model transport for %s", (modelId, harness) => {
     registerHarness("custom-responses", ({ modelProvider }) =>
       modelProvider?.api === "openai-responses" &&
@@ -106,8 +106,8 @@ describe("registered provider route selection", () => {
 
   it.each([
     ["Codex primary", true, true, "gpt-5.5", "codex", "openai:chatgpt", "subscription"],
-    ["API Completions", false, false, "gpt-5.5", "aurotrone", "openai:platform", "api-key"],
-    ["heartbeat", true, true, "gpt-5.4-mini", "aurotrone", "openai:chatgpt", "subscription"],
+    ["API Completions", false, false, "gpt-5.5", "max", "openai:platform", "api-key"],
+    ["heartbeat", true, true, "gpt-5.4-mini", "max", "openai:chatgpt", "subscription"],
   ] as const)(
     "keeps %s on its supported route",
     (_label, pinPrimary, subscription, modelId, harness, profile, requirement) => {

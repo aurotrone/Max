@@ -14,13 +14,13 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 type CapturedRequest = { input?: unknown[] };
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const modelServers: OpenAiResponsesModelServer[] = [];
 
 afterEach(async () => {
@@ -47,7 +47,7 @@ async function setupResponsesProof(
     },
   });
   modelServers.push(server);
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: options.name,
     config: createOpenAiResponsesModelConfig({
       baseUrl: server.baseUrl,
@@ -57,8 +57,8 @@ async function setupResponsesProof(
       toolProfile: options.toolProfile,
     }),
     env: {
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     },
   });
   instances.push(instance);
@@ -95,7 +95,7 @@ it(
         }
       },
     });
-    const notePath = path.join(instance.homeDir, ".aurotrone", "workspace", "note.txt");
+    const notePath = path.join(instance.homeDir, ".max", "workspace", "note.txt");
     await fs.mkdir(path.dirname(notePath), { recursive: true });
     await fs.writeFile(notePath, "done\n", "utf8");
     await instance.startGateway();

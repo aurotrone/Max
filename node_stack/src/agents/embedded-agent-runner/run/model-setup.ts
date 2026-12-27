@@ -16,7 +16,7 @@ import {
   sessionChangeAffectsStoredRow,
 } from "../../../sessions/session-row-facts.js";
 import { isIncognitoSessionKey } from "../../../shared/incognito-session-key.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import {
   assertOperatorModelAllowed,
   readRunOperatorAuthority,
@@ -88,7 +88,7 @@ async function prepareNativeSessionRuntime(
     const publication = prepareSessionRowPublicationScope([
       admission.storePath,
       ...(isIncognitoSessionKey(admission.sessionKey)
-        ? [resolveIncognitoAurotroneAgentSqlitePath({ agentId: sessionAgentId })]
+        ? [resolveIncognitoMaxAgentSqlitePath({ agentId: sessionAgentId })]
         : []),
     ]);
     const consume = async (current: SessionEntry | undefined, assertReadCurrent: () => void) => {
@@ -358,7 +358,7 @@ export async function resolveEmbeddedRunModelSetup(params: {
       () => describeAgentHarnessToolPolicyBlock(toolPolicies, agentHarness),
     );
   }
-  const pluginHarnessOwnsTransport = agentHarness.id !== "aurotrone";
+  const pluginHarnessOwnsTransport = agentHarness.id !== "max";
   const expectedHarnessArtifact = runParams.expectedAgentHarnessRuntimeArtifact;
   if (expectedHarnessArtifact && expectedHarnessArtifact.harnessId !== agentHarness.id) {
     throw new Error(

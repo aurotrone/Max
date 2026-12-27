@@ -1,6 +1,6 @@
-import type { createAccountStatusSink } from "aurotrone/plugin-sdk/channel-outbound";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
+import type { createAccountStatusSink } from "max/plugin-sdk/channel-outbound";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import { listEnabledFeishuAccounts, resolveFeishuRuntimeAccount } from "./accounts.js";
 import { fetchBotIdentityForMonitor } from "./monitor.startup.js";
 
@@ -9,7 +9,7 @@ export type FeishuStatusSink = ReturnType<typeof createAccountStatusSink>;
 const loadMonitorAccountRuntime = createLazyRuntimeModule(() => import("./monitor.account.js"));
 
 export async function monitorFeishuProvider(opts: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime?: RuntimeEnv;
   channelRuntime?: PluginRuntime["channel"];
   abortSignal?: AbortSignal;

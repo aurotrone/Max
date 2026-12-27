@@ -12,7 +12,7 @@ import {
   setRuntimeConfigSourceSnapshotIfCurrent as setSourceIfCurrent,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
-import type { AurotroneConfig as Config } from "./types.aurotrone.js";
+import type { MaxConfig as Config } from "./types.max.js";
 
 const unregister: Array<() => void> = [];
 const sidebar = (): Config => ({ ui: { prefs: { sidebarEntries: ["sessions"] } } });

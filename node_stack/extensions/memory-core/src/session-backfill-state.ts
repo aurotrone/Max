@@ -1,8 +1,8 @@
-import { asNonNegativeFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { asNonNegativeFiniteNumber } from "max/plugin-sdk/number-runtime";
 import {
   asNullableRecord,
   normalizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   SESSION_BACKFILL_FILES_NAMESPACE,
   SESSION_BACKFILL_SEEN_NAMESPACE,

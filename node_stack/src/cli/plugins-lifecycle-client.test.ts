@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core";
+import { isRecord } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayPendingRequests } from "../../packages/gateway-client/src/pending-request.js";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
@@ -201,7 +201,7 @@ describe("plugin lifecycle CLI transport", () => {
       mocks.lock.mockImplementation((options) =>
         readActiveGatewayLockIdentity({
           ...options,
-          env: { AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: path.join(dir, "aurotrone.json") },
+          env: { MAX_STATE_DIR: dir, MAX_CONFIG_PATH: path.join(dir, "max.json") },
           lockDir: dir,
         }),
       );

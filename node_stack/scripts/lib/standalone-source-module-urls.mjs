@@ -146,7 +146,7 @@ export function createStandaloneSourceModuleUrlPlugin({ rootDir }) {
   let declaredEntries;
   let namedEntries;
   return {
-    name: "aurotrone:standalone-source-module-urls",
+    name: "max:standalone-source-module-urls",
     outputOptions(options) {
       const nameEntry = options.entryFileNames;
       namedEntries = [];

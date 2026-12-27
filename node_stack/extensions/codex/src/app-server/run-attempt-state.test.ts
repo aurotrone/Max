@@ -1,4 +1,4 @@
-import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { createNativeSessionBindingScope } from "max/plugin-sdk/agent-harness-session-runtime";
 import { describe, expect, it } from "vitest";
 import {
   clearCodexBindingAfterInvalidImagePayload,

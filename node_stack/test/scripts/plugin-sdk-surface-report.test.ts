@@ -10,7 +10,7 @@ type SurfaceReport = Awaited<ReturnType<typeof collectPluginSdkSurfaceReport>>;
 let baseReport: SurfaceReport;
 let surfaceReport: SurfaceReport;
 function failures(budget?: string, value: number | Record<string, number> = 0) {
-  const env = budget ? { [`AUROTRONE_PLUGIN_SDK_MAX_${budget}`]: JSON.stringify(value) } : {};
+  const env = budget ? { [`MAX_PLUGIN_SDK_MAX_${budget}`]: JSON.stringify(value) } : {};
   return evaluatePluginSdkSurfaceReport(surfaceReport, readPluginSdkSurfaceBudgets(env));
 }
 

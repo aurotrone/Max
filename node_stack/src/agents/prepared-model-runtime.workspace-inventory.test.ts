@@ -2,7 +2,7 @@
 import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-harness.js";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import {
   acquireAgentRunPreparedModelRuntime,
@@ -15,7 +15,7 @@ const { mocks } = fixture;
 
 const ready = { provider: "fixture", status: "ready" as const };
 
-function config(apiKey: string | undefined): AurotroneConfig {
+function config(apiKey: string | undefined): MaxConfig {
   return {
     agents: { entries: { pro: {} } },
     models: {
@@ -40,7 +40,7 @@ function config(apiKey: string | undefined): AurotroneConfig {
   };
 }
 
-const agentInput = (cfg: AurotroneConfig) => ({
+const agentInput = (cfg: MaxConfig) => ({
   config: cfg,
   agentId: "pro",
   agentDir: fixture.state.agentDir("pro"),
@@ -55,7 +55,7 @@ function outcomesOf(snapshot: {
 
 const storedAccount = (key: string) => ({ fixture: { type: "api_key" as const, key } });
 
-async function publishMainCatalog(main: AurotroneConfig) {
+async function publishMainCatalog(main: MaxConfig) {
   mocks.configuredAgentIds = ["pro"];
   mocks.runPreparedModelCatalogWorker.mockImplementation(async () => ({
     entries: [{ provider: "fixture", id: "fixture-model", name: "fixture-model" }],
@@ -79,7 +79,7 @@ async function publishMainCatalog(main: AurotroneConfig) {
 }
 
 function acquireWorktree(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginGeneration: Awaited<ReturnType<typeof publishMainCatalog>>["dispatch"]["pluginGeneration"],
   name: string,
 ) {

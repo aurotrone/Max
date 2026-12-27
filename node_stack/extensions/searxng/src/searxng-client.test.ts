@@ -1,8 +1,8 @@
 import type { LookupAddress, LookupAllOptions } from "node:dns";
 import dns from "node:dns/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, expect, it, vi } from "vitest";
 import { runSearxngSearch } from "./searxng-client.js";
 
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const baseUrl = "http://127.0.0.1:8888";
-const requestUrl = `${baseUrl}/search?q=aurotrone&format=json`;
+const requestUrl = `${baseUrl}/search?q=max&format=json`;
 function searchConfig(endpoint: unknown, categories?: string, language?: string) {
   const webSearch = { baseUrl: endpoint, categories, language };
   return { plugins: { entries: { searxng: { config: { webSearch } } } } };
@@ -23,7 +23,7 @@ function searchConfig(endpoint: unknown, categories?: string, language?: string)
 function search(params: Partial<Parameters<typeof runSearxngSearch>[0]> = {}) {
   params.config ??= searchConfig(baseUrl);
   params.config.tools = { web: { search: { cacheTtlMinutes: 0 } } };
-  return runSearxngSearch({ query: "aurotrone", ...params });
+  return runSearxngSearch({ query: "max", ...params });
 }
 
 function mockFetch(...bodies: (Response | unknown[])[]) {
@@ -51,10 +51,10 @@ it.each([
   vi.stubEnv("SEARXNG_BASE_URL", endpoint);
   const fetch = mockFetch([]);
   await search({ config, categories: "general" });
-  expectRequests(fetch, `${target}/search?q=aurotrone&format=json&categories=general`);
+  expectRequests(fetch, `${target}/search?q=max&format=json&categories=general`);
 });
 
-const blockedConfig: AurotroneConfig = {
+const blockedConfig: MaxConfig = {
   ...searchConfig({ ...envRef, provider: "restricted" }),
   secrets: { providers: { restricted: { source: "env", allowlist: [] } } },
 };
@@ -186,7 +186,7 @@ it.each([
     });
 
     const fetch = mockFetch([row("after-dns")]);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...searchConfig(`${protocol}://search.example.test`),
       tools: { web: { search: { cacheTtlMinutes: 0, timeoutSeconds: 1 } } },
     };

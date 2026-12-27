@@ -27,8 +27,8 @@ beforeEach(() => {
   }
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(home, "state", "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(home, "state", "max.json"));
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
 });
@@ -42,7 +42,7 @@ afterEach(() => {
 async function invoke() {
   const program = new Command().exitOverride();
   registerUpdateCli(program);
-  await program.parseAsync(["node", "aurotrone", "update", "preflight", "--json"]);
+  await program.parseAsync(["node", "max", "update", "preflight", "--json"]);
 }
 
 it.each([
@@ -67,7 +67,7 @@ it.each([
 });
 
 it("refuses inherited updater authority before inspecting the profile", async () => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
 
   await invoke();
 

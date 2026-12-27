@@ -1,10 +1,10 @@
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  registerAurotroneStateDatabaseLifecycleListener,
-  requireAurotroneStateDatabaseIdentity,
-} from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+  registerMaxStateDatabaseLifecycleListener,
+  requireMaxStateDatabaseIdentity,
+} from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { createWorkerSessionPlacementStore } from "./worker-environments/placement-store.js";
 import type { SessionWorkerPlacementContext } from "./worker-environments/session-placement-lifecycle.js";
@@ -12,7 +12,7 @@ import type { SessionWorkerPlacementContext } from "./worker-environments/sessio
 export type { SessionWorkerPlacementContext } from "./worker-environments/session-placement-lifecycle.js";
 
 const localPlacementState = resolveGlobalSingleton(
-  Symbol.for("aurotrone.localSessionWorkerPlacementContext"),
+  Symbol.for("max.localSessionWorkerPlacementContext"),
   (): {
     placement?: {
       store: ReturnType<typeof createWorkerSessionPlacementStore>;
@@ -25,7 +25,7 @@ const localPlacementState = resolveGlobalSingleton(
   },
 );
 
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   const placement = localPlacementState.placement;
   if (
     placement &&
@@ -45,11 +45,11 @@ export function resolveSessionWorkerPlacementContext(
     return gatewayContext;
   }
   if (!localPlacementState.placement) {
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     localPlacementState.placement = {
       store: createWorkerSessionPlacementStore({ database }),
       path: database.path,
-      identityKey: requireAurotroneStateDatabaseIdentity(database).key,
+      identityKey: requireMaxStateDatabaseIdentity(database).key,
     };
   }
   return { workerSessionPlacementService: localPlacementState.placement.store };

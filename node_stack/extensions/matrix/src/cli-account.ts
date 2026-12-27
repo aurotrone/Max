@@ -1,11 +1,11 @@
 import type { Command } from "commander";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import * as cli from "./cli-shared.js";
 import { resolveMatrixAccountConfig } from "./matrix/accounts.js";
 import { listMatrixOwnDevices } from "./matrix/actions/devices.js";
 import { updateMatrixOwnProfile } from "./matrix/actions/profile.js";
 import { resolveMatrixConfigPath, updateMatrixAccountConfig } from "./matrix/config-update.js";
-import { listStaleAurotroneMatrixDevices } from "./matrix/device-health.js";
+import { listStaleMaxMatrixDevices } from "./matrix/device-health.js";
 import type { MatrixProfileSyncResult } from "./matrix/profile.js";
 import { getMatrixRuntime } from "./runtime.js";
 import type { maybeBootstrapNewEncryptedMatrixAccount } from "./setup-bootstrap.js";
@@ -20,7 +20,7 @@ type MatrixCliAccountAddResult = {
   encryptionEnabled: boolean;
   deviceHealth: {
     currentDeviceId: string | null;
-    staleAurotroneDeviceIds: string[];
+    staleMaxDeviceIds: string[];
     error?: string;
   };
   verificationBootstrap: Awaited<ReturnType<typeof maybeBootstrapNewEncryptedMatrixAccount>>;
@@ -194,14 +194,14 @@ export function registerMatrixAccountCommands(root: Command): void {
                 const addedDevices = await listMatrixOwnDevices({ accountId, cfg: updated });
                 deviceHealth = {
                   currentDeviceId: addedDevices.find((device) => device.current)?.deviceId ?? null,
-                  staleAurotroneDeviceIds: listStaleAurotroneMatrixDevices(addedDevices).map(
+                  staleMaxDeviceIds: listStaleMaxMatrixDevices(addedDevices).map(
                     (device) => device.deviceId,
                   ),
                 };
               } catch (err) {
                 deviceHealth = {
                   currentDeviceId: null,
-                  staleAurotroneDeviceIds: [],
+                  staleMaxDeviceIds: [],
                   error: formatErrorMessage(err),
                 };
               }
@@ -253,12 +253,12 @@ export function registerMatrixAccountCommands(root: Command): void {
               console.error(
                 `Matrix device health warning: ${cli.formatMatrixCliText(result.deviceHealth.error)}`,
               );
-            } else if (result.deviceHealth.staleAurotroneDeviceIds.length > 0) {
-              const staleDeviceIds = result.deviceHealth.staleAurotroneDeviceIds
+            } else if (result.deviceHealth.staleMaxDeviceIds.length > 0) {
+              const staleDeviceIds = result.deviceHealth.staleMaxDeviceIds
                 .map((deviceId) => cli.formatMatrixCliText(deviceId))
                 .join(", ");
               console.log(
-                `Matrix device hygiene warning: stale Aurotrone devices detected (${staleDeviceIds}). Run ${cli.formatMatrixCliCommand("devices prune-stale", result.accountId)}.`,
+                `Matrix device hygiene warning: stale Max devices detected (${staleDeviceIds}). Run ${cli.formatMatrixCliCommand("devices prune-stale", result.accountId)}.`,
               );
             }
             if (result.profile.attempted) {
@@ -278,7 +278,7 @@ export function registerMatrixAccountCommands(root: Command): void {
               }
             }
             console.log(
-              `Bind this account to an agent: aurotrone agents bind --agent <id> --bind matrix:${result.accountId}`,
+              `Bind this account to an agent: max agents bind --agent <id> --bind matrix:${result.accountId}`,
             );
           },
           errorPrefix: "Account setup failed",

@@ -1,9 +1,9 @@
 import { realpath } from "node:fs/promises";
-import { readDirectoryIdentity, sameFileIdentity } from "@aurotrone/fs-safe/advanced";
+import { readDirectoryIdentity, sameFileIdentity } from "@max/fs-safe/advanced";
 import { measureCliCommandStartup } from "../cli/command-startup-timing.js";
 import type { BestEffortConfigSnapshot } from "../config/io.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
 import type { collectChannelStatusIssues as collectChannelStatusIssuesFn } from "../infra/channels-status-issues.js";
 import { resolveOsSummary } from "../infra/os-summary.js";
@@ -32,8 +32,8 @@ export type StatusScanOverviewResult = {
   recoveryCopies?: import("./recovery-disk-usage.js").RecoveryDiskUsage;
   env?: NodeJS.ProcessEnv;
   skipColdStartNetworkChecks: boolean;
-  cfg: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  cfg: MaxConfig;
+  sourceConfig: MaxConfig;
   configDiagnostics: BestEffortConfigSnapshot["configDiagnostics"];
   secretDiagnostics: string[];
   osSummary: ReturnType<typeof resolveOsSummary>;
@@ -77,14 +77,14 @@ async function resolveDifferentGatewayFolders(
   budget: StatusGatewayProbeBudget,
 ) {
   if (
-    !env.AUROTRONE_STATE_DIR?.trim() ||
+    !env.MAX_STATE_DIR?.trim() ||
     !gatewayReachable ||
     gatewayConnection.urlSource !== "local loopback"
   ) {
     return undefined;
   }
   const cli = resolveStateDir(env);
-  const profileEnv = { ...env, AUROTRONE_STATE_DIR: undefined, AUROTRONE_CONFIG_PATH: undefined };
+  const profileEnv = { ...env, MAX_STATE_DIR: undefined, MAX_CONFIG_PATH: undefined };
   const timeoutMs = Math.min(1000, resolveStatusGatewayProbeTimeoutMs(budget));
   if (!timeoutMs || cli === resolveStateDir(profileEnv)) {
     return undefined;
@@ -133,8 +133,8 @@ export async function collectStatusScanOverview(params: {
   fetchGitUpdate?: boolean;
   includeRegistryUpdate?: boolean;
   resolveHasConfiguredChannels?: (
-    cfg: AurotroneConfig,
-    sourceConfig: AurotroneConfig,
+    cfg: MaxConfig,
+    sourceConfig: MaxConfig,
   ) => boolean | Promise<boolean>;
   includeChannelsData?: boolean;
   includeLiveChannelStatus?: boolean;

@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginMetadataSnapshotAsync } from "../plugins/plugin-metadata-snapshot.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -56,14 +56,14 @@ export type ToolAvailabilityReport = {
 };
 
 export type ExplainToolAvailabilityParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   toolNames: readonly string[];
   pluginId?: string;
 };
 
-function findAgentPath(config: AurotroneConfig, agentId: string): string | undefined {
+function findAgentPath(config: MaxConfig, agentId: string): string | undefined {
   const listed = listAgentEntriesWithSource(config).find(
     ({ entry }) => normalizeAgentId(entry.id) === agentId,
   );
@@ -77,7 +77,7 @@ function findAgentPath(config: AurotroneConfig, agentId: string): string | undef
       : `agents.list[${listed.source.index}]`;
 }
 
-function describeSandbox(config: AurotroneConfig, agentId: string): ToolAvailabilitySandbox {
+function describeSandbox(config: MaxConfig, agentId: string): ToolAvailabilitySandbox {
   const agentPath = findAgentPath(config, agentId);
   const ownsMode = Boolean(resolveAgentConfig(config, agentId)?.sandbox?.mode);
   return {
@@ -101,7 +101,7 @@ function probeTool(name: string, pluginId: string | undefined): AnyAgentTool {
 }
 
 function profileGrantOwner(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profile: ResolvedConversationCapabilityProfile,
   provider: boolean,
   profilePath: string | undefined,
@@ -137,7 +137,7 @@ function profileGrantOwner(
 }
 
 function describePolicyBlock(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   profile: ResolvedConversationCapabilityProfile;
   event: ToolPolicyFilterEvent;
   denied: boolean;
@@ -195,7 +195,7 @@ function describePolicyBlock(params: {
 }
 
 export function explainToolPolicyAvailability(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   conversationCapabilityProfile: ResolvedConversationCapabilityProfile;
   toolNames: readonly string[];
   pluginId?: string;

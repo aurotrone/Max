@@ -25,7 +25,7 @@ suite.define(() => {
             "atlas-pro",
             "openai",
             "Atlas Pro Extended",
-            ["aurotrone", "codex", "agentsapi"],
+            ["max", "codex", "agentsapi"],
             {
               contextTokens: 921_600,
               contextWindow: 1_000_000,
@@ -52,7 +52,7 @@ suite.define(() => {
       await polledVisible(agents).toBe(true);
       const menu = picker.locator(".chat-controls__model-menu");
       await waitForControlUiProofSurface(menu, [agents, codex]);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, menu, [agents, codex, trigger], {
           animations: "disabled",
           elements: [menu],
@@ -69,7 +69,7 @@ suite.define(() => {
       if (width === 1280) {
         expect(menuBox.width).toBeCloseTo(416, 0);
       }
-      for (const id of ["aurotrone", "agentsapi", "codex"]) {
+      for (const id of ["max", "agentsapi", "codex"]) {
         await picker
           .locator(`.chat-controls__runtime-option[data-chat-model-runtime="${id}"]`)
           .click();

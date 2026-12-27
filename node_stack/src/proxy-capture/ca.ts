@@ -1,7 +1,7 @@
 import { createHash, createPrivateKey, randomBytes, X509Certificate } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { parseCanonicalIpAddress } from "@aurotrone/net-policy/ip";
+import { parseCanonicalIpAddress } from "@max/net-policy/ip";
 import { type FileLockOptions, withFileLock } from "../infra/file-lock.js";
 import { resolveSystemBin } from "../infra/resolve-system-bin.js";
 import { KeyedAsyncQueue } from "../plugin-sdk/keyed-async-queue.js";
@@ -141,7 +141,7 @@ export async function ensureDebugProxyCa(certDir: string): Promise<{
   keyPath: string;
 }> {
   return await ensureLocalProxyCa(certDir, {
-    commonName: "Aurotrone Debug Proxy",
+    commonName: "Max Debug Proxy",
     purpose: "debug proxy",
     validityDays: 7,
   });
@@ -149,7 +149,7 @@ export async function ensureDebugProxyCa(certDir: string): Promise<{
 
 export async function ensureSecretEgressProxyCa(certDir: string): Promise<LocalProxyCaPair> {
   return await ensureLocalProxyCa(certDir, {
-    commonName: "Aurotrone Secret Egress Proxy",
+    commonName: "Max Secret Egress Proxy",
     purpose: "secret egress proxy",
     validityDays: 3650,
   });
@@ -211,7 +211,7 @@ async function generateLocalProxyLeafQueued(params: {
         "-key",
         leafKeyPath,
         "-subj",
-        "/CN=Aurotrone Secret Egress Proxy Leaf",
+        "/CN=Max Secret Egress Proxy Leaf",
         "-out",
         csrPath,
       ],

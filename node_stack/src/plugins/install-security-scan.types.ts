@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { InstallPolicyFinding } from "../security/install-policy.js";
 import type { SkillInstallSpec } from "../skills/types.js";
 
@@ -17,7 +17,7 @@ export type InstallPolicyWarningAcknowledgementRequest = InstallPolicyWarningDet
 type InstallPolicyWarningAcknowledgementResult = { status: "approved" } | { status: "declined" };
 
 export type InstallSafetyOverrides = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   onInstallPolicyWarning?: (
     request: InstallPolicyWarningAcknowledgementRequest,
   ) => Promise<InstallPolicyWarningAcknowledgementResult>;

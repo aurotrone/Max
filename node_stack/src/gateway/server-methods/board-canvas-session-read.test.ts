@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import * as canvasDocuments from "../../canvas/documents.js";
 import { createShowWidgetTool } from "../../canvas/widget-tool.js";
@@ -10,7 +10,7 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { boardStore } from "../board-store.js";
 import {
   dispatchAuthorizationRequest,
@@ -23,7 +23,7 @@ import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 afterEach(() => vi.restoreAllMocks());
 
 async function withCanvasBoard(run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { hashConfigIncludeRaw } from "./includes.js";
@@ -211,7 +211,7 @@ it("does not swallow a transient assertion failure during awaited backup prepara
   const open = fsp.open;
   vi.spyOn(fsp, "open").mockImplementation(async (...args) => {
     const handle = await open(...args);
-    if (String(args[0]).includes("aurotrone-config-backup")) {
+    if (String(args[0]).includes("max-config-backup")) {
       failNext = true;
     }
     return handle;

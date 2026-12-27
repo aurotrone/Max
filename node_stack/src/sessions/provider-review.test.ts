@@ -238,8 +238,8 @@ it("rejects changed runtimes, API-key and incognito continuation", async () => {
     "keep the reviewed runtime and model",
   );
   for (const [review, sessionKey, allowed] of [
-    [{ ...refusal, runtimeId: "aurotrone", api: "openai-responses" }, target.sessionKey, false],
-    [{ ...refusal, runtimeId: "aurotrone" }, target.sessionKey, true],
+    [{ ...refusal, runtimeId: "max", api: "openai-responses" }, target.sessionKey, false],
+    [{ ...refusal, runtimeId: "max" }, target.sessionKey, true],
     [{ ...refusal, api: undefined, nativeTurnId: undefined }, target.sessionKey, false],
     [refusal, "agent:main:dashboard:incognito-review", false],
   ] as const) {

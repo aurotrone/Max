@@ -86,7 +86,7 @@ export function registerPreparedCoordinatorAdmissionTest(params: {
           parentPid: process.pid,
           execPath: testNodeExecPath,
           argv1: updaterPath,
-          env: { ...process.env, AUROTRONE_STATE_DIR: root },
+          env: { ...process.env, MAX_STATE_DIR: root },
           meta: {},
         });
       let originalStore: ReturnType<typeof createManagedHandoffLeaseStore> | undefined;
@@ -360,7 +360,7 @@ export function signalMockManagedUpdateHandoffReady(params: {
     cleanups.add(cleanup);
     child.once("exit", cleanup);
   }
-  child.stdout.write("AUROTRONE_UPDATE_HANDOFF_READY\n");
+  child.stdout.write("MAX_UPDATE_HANDOFF_READY\n");
 }
 
 export async function writeConcurrentManagedHandoffParams(

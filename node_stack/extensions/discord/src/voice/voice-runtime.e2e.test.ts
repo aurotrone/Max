@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createMaxCodingTools } from "max/plugin-sdk/agent-harness";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { vi } from "vitest";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -65,12 +65,12 @@ defineDiscordVoiceTests(
       if (typeof senderId !== "string") {
         throw new Error("expected agent command sender identity");
       }
-      return createAurotroneCodingTools({
+      return createMaxCodingTools({
         config: {},
         senderIsOwner: senderId === "100000000000000001",
         messageProvider: "discord",
-        workspaceDir: "/tmp/aurotrone-discord-voice-tools",
-        agentDir: "/tmp/aurotrone-discord-voice-agent",
+        workspaceDir: "/tmp/max-discord-voice-tools",
+        agentDir: "/tmp/max-discord-voice-agent",
       });
     };
 
@@ -157,7 +157,7 @@ defineDiscordVoiceTests(
             client,
           ),
         expectedOwner: false,
-        toolNames: { include: ["exec"], ownerGated: ["gateway", "nodes", "aurotrone"] },
+        toolNames: { include: ["exec"], ownerGated: ["gateway", "nodes", "max"] },
       },
       ...["*", " * "].map((allowFrom, index) => ({
         name:
@@ -189,7 +189,7 @@ defineDiscordVoiceTests(
             },
           ),
         expectedOwner: true,
-        toolNames: { include: ["gateway", "nodes", "aurotrone"], ownerGated: [] },
+        toolNames: { include: ["gateway", "nodes", "max"], ownerGated: [] },
       },
       {
         name: "admits the Discord command-owner wildcard without owner voice authority",
@@ -204,7 +204,7 @@ defineDiscordVoiceTests(
             },
           ),
         expectedOwner: false,
-        toolNames: { include: ["exec"], ownerGated: ["gateway", "nodes", "aurotrone"] },
+        toolNames: { include: ["exec"], ownerGated: ["gateway", "nodes", "max"] },
       },
       {
         name: "does not use another provider's command owners for Discord voice",
@@ -273,7 +273,7 @@ defineDiscordVoiceTests(
             );
             const result = await tool.execute("voice-non-owner-" + name, {});
             expect(result.details).toMatchObject({ gated: true });
-            expect(JSON.stringify(result.content)).toContain(`Aurotrone did not run ${name}.`);
+            expect(JSON.stringify(result.content)).toContain(`Max did not run ${name}.`);
           }
         }
       },
@@ -350,7 +350,7 @@ defineDiscordVoiceTests(
 
     it("passes speech to the Discord voice agent and plays its reply", async ({ signal }) => {
       transcribeAudioFileMock.mockResolvedValueOnce({ text: "Can you hear me?" });
-      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-voice-"));
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-discord-voice-"));
       const audioPath = path.join(tempDir, "reply.mp3");
       await fs.writeFile(audioPath, "voice");
       textToSpeechMock.mockResolvedValueOnce({ success: true, audioPath });
@@ -803,7 +803,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-stale-consult",
           callId: "call-stale-consult",
-          name: "aurotrone_agent_consult",
+          name: "max_agent_consult",
           args: { question: "check stale state" },
         },
         realtimeSessionMock,

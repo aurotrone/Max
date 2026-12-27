@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/zalouser",
+  "name": "@max/zalouser",
   "version": "2026.12.15",
-  "description": "Aurotrone Zalo Personal Account plugin via native zca-js integration.",
+  "description": "Max Zalo Personal Account plugin via native zca-js integration.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -13,18 +13,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -63,8 +63,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/zalouser",
-      "npmSpec": "@aurotrone/zalouser",
+      "aurohubSpec": "aurohub:@max/zalouser",
+      "npmSpec": "@max/zalouser",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10"
     },
@@ -72,7 +72,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

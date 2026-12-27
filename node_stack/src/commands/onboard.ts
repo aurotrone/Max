@@ -1,10 +1,10 @@
 import path from "node:path";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveGatewayPort } from "../config/config.js";
 import { isConfigReadFailure } from "../config/io.invalid-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput, isValidEnvSecretRefId } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { assertSupportedRuntime } from "../infra/runtime-guard.js";
@@ -41,7 +41,7 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
   const reject = (message: string) => rejectOption(opts, runtime, message);
   if (opts.mode !== undefined && opts.mode !== "local" && opts.mode !== "remote") {
     return reject(
-      `Invalid --mode "${String(opts.mode)}". Use "local" or "remote", or run ${formatCliCommand("aurotrone onboard")} for interactive setup.`,
+      `Invalid --mode "${String(opts.mode)}". Use "local" or "remote", or run ${formatCliCommand("max onboard")} for interactive setup.`,
     );
   }
   const remoteOnlyFlags = [
@@ -83,9 +83,9 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
   }
   if (opts.nonInteractive && opts.secretInputMode === "ref") {
     const gatewayCredentials = [
-      ["--gateway-password", opts.gatewayPassword, "AUROTRONE_GATEWAY_PASSWORD"],
-      ["--remote-token", opts.remoteToken, "AUROTRONE_GATEWAY_TOKEN"],
-      ["--remote-password", opts.remotePassword, "AUROTRONE_GATEWAY_PASSWORD"],
+      ["--gateway-password", opts.gatewayPassword, "MAX_GATEWAY_PASSWORD"],
+      ["--remote-token", opts.remoteToken, "MAX_GATEWAY_TOKEN"],
+      ["--remote-password", opts.remotePassword, "MAX_GATEWAY_PASSWORD"],
     ] as const;
     for (const [flag, value, envName] of gatewayCredentials) {
       if (value === undefined) {
@@ -111,7 +111,7 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
     const gatewayTokenRefEnv = opts.gatewayTokenRefEnv.trim();
     if (!isValidEnvSecretRefId(gatewayTokenRefEnv)) {
       return reject(
-        "Invalid --gateway-token-ref-env. Use an environment variable name like AUROTRONE_GATEWAY_TOKEN.",
+        "Invalid --gateway-token-ref-env. Use an environment variable name like MAX_GATEWAY_TOKEN.",
       );
     }
     if (opts.gatewayToken !== undefined) {
@@ -121,13 +121,13 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
     }
     if (!process.env[gatewayTokenRefEnv]?.trim()) {
       return reject(
-        `Environment variable "${gatewayTokenRefEnv}" is missing or empty. Export it first, then rerun ${formatCliCommand("aurotrone onboard")}.`,
+        `Environment variable "${gatewayTokenRefEnv}" is missing or empty. Export it first, then rerun ${formatCliCommand("max onboard")}.`,
       );
     }
   }
   if (opts.nonInteractive && opts.mode === "remote" && !opts.remoteUrl?.trim()) {
     return reject(
-      `Missing --remote-url for remote mode. Example: ${formatCliCommand("aurotrone onboard --non-interactive --accept-risk --mode remote --remote-url ws://127.0.0.1:3000")}.`,
+      `Missing --remote-url for remote mode. Example: ${formatCliCommand("max onboard --non-interactive --accept-risk --mode remote --remote-url ws://127.0.0.1:3000")}.`,
     );
   }
   if (opts.nonInteractive && opts.mode === "remote" && opts.remoteUrl?.trim()) {
@@ -142,7 +142,7 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
     !opts.importFrom?.trim()
   ) {
     return reject(
-      `--import-from is required for non-interactive migration import. Run ${formatCliCommand("aurotrone migrate list")} to choose a provider.`,
+      `--import-from is required for non-interactive migration import. Run ${formatCliCommand("max migrate list")} to choose a provider.`,
     );
   }
   return true;
@@ -151,8 +151,8 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
 async function validateResetAuthChoice(params: {
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: AurotroneConfig;
-  discoveryConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
+  discoveryConfig: MaxConfig;
   workspaceDir: string;
   resetScope: ResetScope;
 }): Promise<boolean> {
@@ -192,7 +192,7 @@ async function validateResetAuthChoice(params: {
   );
   if (!availableChoices.has(authChoice)) {
     return reject(
-      `Auth choice "${authChoice}" was not matched to a provider setup flow. Run ${formatCliCommand("aurotrone onboard")} to choose interactively.`,
+      `Auth choice "${authChoice}" was not matched to a provider setup flow. Run ${formatCliCommand("max onboard")} to choose interactively.`,
     );
   }
   const providerLookup = {
@@ -511,20 +511,20 @@ export async function setupWizardCommand(
     normalizedOpts.secretInputMode !== "ref" // pragma: allowlist secret
   ) {
     reject(
-      `Invalid --secret-input-mode. Use "plaintext" or "ref", or run ${formatCliCommand("aurotrone onboard")} for the interactive setup.`,
+      `Invalid --secret-input-mode. Use "plaintext" or "ref", or run ${formatCliCommand("max onboard")} for the interactive setup.`,
     );
     return;
   }
 
   if (normalizedOpts.resetScope && !VALID_RESET_SCOPES.has(normalizedOpts.resetScope)) {
     reject(
-      `Invalid --reset-scope. Use "config", "config+creds+sessions", or "full". Run ${formatCliCommand("aurotrone onboard --reset --reset-scope config")} for a config-only reset.`,
+      `Invalid --reset-scope. Use "config", "config+creds+sessions", or "full". Run ${formatCliCommand("max onboard --reset --reset-scope config")} for a config-only reset.`,
     );
     return;
   }
   if (normalizedOpts.resetScope && !normalizedOpts.reset) {
     reject(
-      `--reset-scope requires --reset. Re-run with ${formatCliCommand(`aurotrone onboard --reset --reset-scope ${normalizedOpts.resetScope}`)}.`,
+      `--reset-scope requires --reset. Re-run with ${formatCliCommand(`max onboard --reset --reset-scope ${normalizedOpts.resetScope}`)}.`,
     );
     return;
   }
@@ -533,8 +533,8 @@ export async function setupWizardCommand(
     reject(
       [
         "Non-interactive setup requires explicit risk acknowledgement.",
-        "Read: https://docs.aurotrone.ai/gateway/security",
-        `Re-run with: ${formatCliCommand("aurotrone onboard --non-interactive --accept-risk ...")}`,
+        "Read: https://docs.max.ai/gateway/security",
+        `Re-run with: ${formatCliCommand("max onboard --non-interactive --accept-risk ...")}`,
       ].join("\n"),
     );
     return;
@@ -548,10 +548,10 @@ export async function setupWizardCommand(
   if (process.platform === "win32") {
     runtime.log(
       [
-        "Windows detected - Aurotrone runs great on WSL2!",
+        "Windows detected - Max runs great on WSL2!",
         "Native Windows might be trickier.",
         "Quick setup: wsl --install (one command, one reboot)",
-        "Guide: https://docs.aurotrone.ai/platforms/windows",
+        "Guide: https://docs.max.ai/platforms/windows",
       ].join("\n"),
     );
   }
@@ -595,18 +595,18 @@ export async function setupWizardCommand(
         snapshot.issues.some((issue) => issue.errorCode === "CONFIG_SOURCE_INVALID")
       ) {
         reject(
-          "Cannot determine the source database from an unreadable config. Repair the config before using onboard --reset. For a file-only reset without onboarding, use aurotrone reset --scope config.",
+          "Cannot determine the source database from an unreadable config. Repair the config before using onboard --reset. For a file-only reset without onboarding, use max reset --scope config.",
         );
         return;
       }
       if (Object.values(resolveDatabaseFamilyEngines(snapshot.config)).includes("postgres")) {
         reject(
-          "Onboarding reset retains database state and cannot discard its PostgreSQL routing. Rerun without --reset, or use aurotrone database port --to sqlite before resetting.",
+          "Onboarding reset retains database state and cannot discard its PostgreSQL routing. Rerun without --reset, or use max database port --to sqlite before resetting.",
         );
         return;
       }
       const baseConfig = snapshot.sourceConfig ?? (snapshot.valid ? snapshot.config : {});
-      const setupBaseConfig: AurotroneConfig = {};
+      const setupBaseConfig: MaxConfig = {};
       const setupWorkspaceDir = resolveUserPath(normalizedOpts.workspace ?? DEFAULT_WORKSPACE);
       const configuredWorkspace: unknown =
         normalizedOpts.workspace ?? baseConfig.agents?.defaults?.workspace;
@@ -662,7 +662,7 @@ export async function setupWizardCommand(
       }
       await handleReset(resetScope, workspaceDir, runtime);
       const { prepareCliDatabaseEngine } = await import("../cli/database-engine-selection.js");
-      await prepareCliDatabaseEngine(["node", "aurotrone", "onboard"]);
+      await prepareCliDatabaseEngine(["node", "max", "onboard"]);
     }
 
     await runSetup(normalizedOpts, runtime);

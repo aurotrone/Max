@@ -21,7 +21,7 @@ const model: ModelCatalogEntry = {
   name: "GPT-5.6 Sol",
   provider: "openai",
   available: true,
-  agentRuntime: { id: "aurotrone", source: "model" },
+  agentRuntime: { id: "max", source: "model" },
   runtimeChoices: [codexChoice],
 };
 type RuntimeChoice = NonNullable<ModelCatalogEntry["runtimeChoices"]>[number];
@@ -146,7 +146,7 @@ describe("chat model runtime choices", () => {
   it("keeps an automatic-only model's name on a runtime reset", async () => {
     const container = await renderRuntimeModel(
       { id: "automatic", name: "Automatic", provider: "fixture", manualSelectionAllowed: false },
-      "aurotrone",
+      "max",
     );
     expect(container.querySelector("[data-chat-model-default]")).not.toBeNull();
     expect(triggerLabel(container)).toBe("Automatic");
@@ -159,7 +159,7 @@ describe("chat model runtime choices", () => {
         id: "gpt-5.6-luna",
         name: "GPT-5.6 Luna",
         provider: "openai",
-        agentRuntime: { id: "aurotrone", source: "model" },
+        agentRuntime: { id: "max", source: "model" },
       };
       const customModel: ModelCatalogEntry = {
         ...model,
@@ -220,7 +220,7 @@ describe("chat model runtime choices", () => {
       ...unknownRuntimeModel,
       runtimeChoices: [
         codexChoice,
-        { agentRuntime: { id: "aurotrone", source: "model" }, available: true },
+        { agentRuntime: { id: "max", source: "model" }, available: true },
       ],
     });
     const count = (selector: string) => container.querySelectorAll(selector).length;
@@ -244,7 +244,7 @@ describe("chat model runtime choices", () => {
   it("labels an observed Codex default with an alternate runtime", async () => {
     const container = await renderRuntimeModel(
       withChoice(
-        { agentRuntime: { id: "aurotrone", source: "model" } },
+        { agentRuntime: { id: "max", source: "model" } },
         { agentRuntime: { id: "codex", source: "implicit" } },
       ),
       "codex",

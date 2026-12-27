@@ -5,15 +5,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetModelsJsonReadyCacheForTest } from "../agents/models-config-state.test-support.js";
 import { CUSTOM_PROXY_MODELS_CONFIG } from "../agents/models-config.e2e-harness.js";
-import { ensureAurotroneModelsJson } from "../agents/models-config.js";
+import { ensureMaxModelsJson } from "../agents/models-config.js";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   makeProvenancePlan,
   seedLegacyTemplateInstall,
@@ -23,8 +23,8 @@ import { resolveTemplateToolPolicyConsent } from "../templates/tool-policy-runti
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     resetModelsJsonReadyCacheForTest();
     vi.unstubAllEnvs();
@@ -39,13 +39,13 @@ async function fixture() {
   await fs.mkdir(bundled);
   for (const [key, value] of Object.entries({
     HOME: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_AGENT_DIR: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-    AUROTRONE_LOAD_SHELL_ENV: undefined,
+    MAX_HOME: undefined,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: undefined,
+    MAX_PROFILE: undefined,
+    MAX_AGENT_DIR: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_LOAD_SHELL_ENV: undefined,
   })) {
     vi.stubEnv(key, value);
   }
@@ -59,8 +59,8 @@ async function fixture() {
     ...CUSTOM_PROXY_MODELS_CONFIG,
     agents: { entries: { [id]: agent } },
   };
-  await fs.writeFile(path.join(state, "aurotrone.json"), JSON.stringify(config));
-  await closeAurotroneStateDatabaseAsync();
+  await fs.writeFile(path.join(state, "max.json"), JSON.stringify(config));
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   const agentDir = path.join(state, "agents", "worker", "agent");
   return { config, agentDir, state };
@@ -73,7 +73,7 @@ it("loads cold config and Template consent without host provenance SQL", async (
   const { agentDir } = await fixture();
   const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
   const contents = await withPluginCache(createPluginCache(), async () => {
-    await ensureAurotroneModelsJson(undefined, agentDir);
+    await ensureMaxModelsJson(undefined, agentDir);
     return readModels(agentDir);
   });
   expect(contents).toEqual({
@@ -100,7 +100,7 @@ it("keeps source secret markers when the same runtime is republished before cont
     return { ...config, models: { providers: { "custom-proxy": { ...provider, apiKey } } } };
   };
   setRuntimeConfigSnapshot(config, sourceFor("MODEL_ORIGINAL_KEY"));
-  const pending = ensureAurotroneModelsJson(undefined, agentDir);
+  const pending = ensureMaxModelsJson(undefined, agentDir);
   setRuntimeConfigSnapshot(config, sourceFor("MODEL_REPLACEMENT_KEY"));
   await pending;
   expect((await readModels(agentDir)).providers["custom-proxy"].apiKey).toBe("MODEL_ORIGINAL_KEY");
@@ -109,8 +109,8 @@ it("keeps source secret markers when the same runtime is republished before cont
 it("retains the pinned model directory after an environment change", async () => {
   const { config, agentDir, state } = await fixture();
   setRuntimeConfigSnapshot(config);
-  const pending = ensureAurotroneModelsJson();
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(state, "replacement-state"));
+  const pending = ensureMaxModelsJson();
+  vi.stubEnv("MAX_STATE_DIR", path.join(state, "replacement-state"));
   await pending;
   expect(await readModels(agentDir)).toEqual({ providers: config.models?.providers });
   const replacementAgentDir = path.join(state, "replacement-state", "agents", "worker", "agent");

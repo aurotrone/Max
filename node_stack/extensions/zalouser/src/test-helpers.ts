@@ -1,4 +1,4 @@
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import type { ResolvedZalouserAccount, ZaloInboundMessage } from "./types.js";
 
 export function createZalouserRuntimeEnv(): RuntimeEnv {

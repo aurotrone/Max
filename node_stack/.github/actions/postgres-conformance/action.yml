@@ -23,13 +23,13 @@ runs:
         docker_config="$(mktemp -d)"
         trap 'rm -rf "$docker_config"' EXIT
         printf '{"auths":{"https://index.docker.io/v1/":{}}}\n' > "$docker_config/config.json"
-        DOCKER_AUTH_CONFIG= docker --config "$docker_config" run --detach --name aurotrone-postgres --publish 127.0.0.1:5432:5432 \
+        DOCKER_AUTH_CONFIG= docker --config "$docker_config" run --detach --name max-postgres --publish 127.0.0.1:5432:5432 \
           --shm-size=1g --user postgres "$POSTGRES_IMAGE" bash -ec \
-          'initdb -A trust -U postgres -D /tmp/aurotrone-pg >/dev/null;
-           echo "host all all all trust" >> /tmp/aurotrone-pg/pg_hba.conf;
-           exec postgres -D /tmp/aurotrone-pg -h 0.0.0.0 -c max_locks_per_transaction=512'
-        timeout 60s docker exec aurotrone-postgres bash -c 'until pg_isready -U postgres; do sleep 1; done'
-        docker exec aurotrone-postgres psql -U postgres -v ON_ERROR_STOP=1 -c \
+          'initdb -A trust -U postgres -D /tmp/max-pg >/dev/null;
+           echo "host all all all trust" >> /tmp/max-pg/pg_hba.conf;
+           exec postgres -D /tmp/max-pg -h 0.0.0.0 -c max_locks_per_transaction=512'
+        timeout 60s docker exec max-postgres bash -c 'until pg_isready -U postgres; do sleep 1; done'
+        docker exec max-postgres psql -U postgres -v ON_ERROR_STOP=1 -c \
           'CREATE EXTENSION unaccent WITH SCHEMA public; CREATE EXTENSION pg_trgm WITH SCHEMA public; CREATE EXTENSION vector WITH SCHEMA public;'
     - name: Run PostgreSQL conformance
       shell: bash
@@ -48,4 +48,4 @@ runs:
     - name: Stop PostgreSQL service
       if: always()
       shell: bash
-      run: docker rm --force aurotrone-postgres
+      run: docker rm --force max-postgres

@@ -1,5 +1,5 @@
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../packages/gateway-protocol/src/capability-consent-error-details.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { readInstalledPackageVersion } from "../infra/package-update-utils.js";
@@ -65,13 +65,13 @@ type PluginChannelSyncSummary = {
 };
 
 export type PluginChannelSyncResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changed: boolean;
   summary: PluginChannelSyncSummary;
 };
 
 export async function syncPluginsForUpdateChannel(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   channel: UpdateChannel;
   coreVersion?: string;
   timeoutMs?: number;
@@ -396,7 +396,7 @@ async function syncPluginsForUpdateChannelWithLease(
                 phase: "update",
                 result,
               });
-        const message = `${failure}\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "aurotrone update repair".`;
+        const message = `${failure}\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "max update repair".`;
         summary.errors.push({ pluginId: targetPluginId, message, code: result.code });
         logger.error?.(message);
         continue;

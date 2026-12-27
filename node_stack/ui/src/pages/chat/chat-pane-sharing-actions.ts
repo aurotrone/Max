@@ -1,4 +1,4 @@
-import { buildControlUiSessionPath } from "@aurotrone/session-url-contract";
+import { buildControlUiSessionPath } from "@max/session-url-contract";
 import type { SessionMemberPermissionLevel } from "../../../../packages/gateway-protocol/src/schema/sessions-sharing.js";
 import { isIncognitoSessionKey } from "../../../../src/shared/incognito-session-key.js";
 import type {
@@ -13,7 +13,7 @@ import { withoutMemberInvitations } from "../../lib/chat/human-mentions.ts";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { formatUiError } from "../../lib/format-error.ts";
 import { isGatewayMethodAdvertised } from "../../lib/gateway-methods.ts";
-import { canInviteNewFromMentions } from "../../lib/aurotrone-id/mention-invite-availability.ts";
+import { canInviteNewFromMentions } from "../../lib/max-id/mention-invite-availability.ts";
 import { readSessionMethodAccess } from "../../lib/session-method-access.ts";
 import {
   areUiSessionKeysEquivalent,

@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { assertNotUpdateCapturePath } from "./update-capture-paths.js";
 
-const markerName = ".aurotrone-private-update-capture";
-const markerContent = "aurotrone-private-update-capture-v1\n";
+const markerName = ".max-private-update-capture";
+const markerContent = "max-private-update-capture-v1\n";
 const directoryLink = process.platform === "win32" ? "junction" : "dir";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 

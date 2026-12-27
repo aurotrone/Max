@@ -18,9 +18,9 @@ export function createMockCronService(
     status: vi.fn(async () => ({
       enabled: true,
       triggersEnabled: true,
-      storePath: "/tmp/aurotrone-test-cron.json",
+      storePath: "/tmp/max-test-cron.json",
       storage: "sqlite" as const,
-      sqlitePath: "/tmp/aurotrone-test-state/state/aurotrone.sqlite",
+      sqlitePath: "/tmp/max-test-state/state/max.sqlite",
       jobs: 0,
       reauthorizationRequired: 0,
       nextWakeAtMs: null,

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import * as cliShim from "../infra/aurotrone-cli-shim.js";
+import type { MaxConfig } from "../config/types.max.js";
+import * as cliShim from "../infra/max-cli-shim.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import {
@@ -57,7 +57,7 @@ async function fixture(
   },
 ) {
   const stateDir = tempDirs.make("sandbox-github-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const profileDir = resolveManagedGitHubProfileDir({
     agentId: "release",
     scope: "agent",
@@ -67,7 +67,7 @@ async function fixture(
     login: "release-bot",
     token: "synthetic-token",
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: {
@@ -89,7 +89,7 @@ async function fixture(
   return { config, profileDir };
 }
 
-function resolve(config: AurotroneConfig, agentId = "release", required = false, creator = "alice") {
+function resolve(config: MaxConfig, agentId = "release", required = false, creator = "alice") {
   const sessionKey = `agent:${agentId}:task`;
   return resolveSandboxContext({
     config,
@@ -109,14 +109,14 @@ it.each([false, true])("isolates read-only identity (role required=%s)", async (
   const { config, profileDir } = await fixture({ required, allowInSandbox: true });
   const sandbox = expectDefined(await resolve(config, "release", required), "sandbox");
   expect(sandbox.docker.env).toMatchObject({
-    GH_CONFIG_DIR: "/aurotrone/github",
+    GH_CONFIG_DIR: "/max/github",
     GH_TOKEN: "",
     GITHUB_TOKEN: "",
     GIT_AUTHOR_NAME: "Release Bot",
     GIT_COMMITTER_EMAIL: "release@example.test",
   });
   expect(sandbox.readOnlyResourceMounts).toEqual([
-    { hostPath: await fs.realpath(profileDir), containerPath: "/aurotrone/github" },
+    { hostPath: await fs.realpath(profileDir), containerPath: "/max/github" },
   ]);
   const mounts = resolveSandboxMountSelection({
     workspaceDir: sandbox.workspaceDir,
@@ -124,10 +124,10 @@ it.each([false, true])("isolates read-only identity (role required=%s)", async (
     workdir: "/workspace",
     workspaceAccess: sandbox.workspaceAccess,
     readOnlyResourceMounts: sandbox.readOnlyResourceMounts,
-    binds: ["/unrelated:/aurotrone/github:rw"],
+    binds: ["/unrelated:/max/github:rw"],
   });
   expect(mounts.mounts).toContainEqual(
-    expect.objectContaining({ containerPath: "/aurotrone/github", readOnly: true }),
+    expect.objectContaining({ containerPath: "/max/github", readOnly: true }),
   );
   expect(mounts.custom).toEqual([]);
   const sibling = await resolve(config, "other", required);
@@ -171,7 +171,7 @@ it.skipIf(process.platform === "win32")(
     const sandbox = expectDefined(await resolve(config), "sandbox");
     expect(sandbox.docker.env).not.toHaveProperty("GH_CONFIG_DIR");
     expect(sandbox.readOnlyResourceMounts).toEqual([
-      { hostPath: gitBinDir, containerPath: "/aurotrone/git-tools" },
+      { hostPath: gitBinDir, containerPath: "/max/git-tools" },
     ]);
     const mounts = resolveSandboxMountSelection({
       workspaceDir: sandbox.workspaceDir,
@@ -179,10 +179,10 @@ it.skipIf(process.platform === "win32")(
       workdir: "/workspace",
       workspaceAccess: sandbox.workspaceAccess,
       readOnlyResourceMounts: sandbox.readOnlyResourceMounts,
-      binds: ["/unrelated:/aurotrone/git-tools:rw"],
+      binds: ["/unrelated:/max/git-tools:rw"],
     });
     expect(mounts.mounts).toContainEqual(
-      expect.objectContaining({ containerPath: "/aurotrone/git-tools", readOnly: true }),
+      expect.objectContaining({ containerPath: "/max/git-tools", readOnly: true }),
     );
     expect(mounts.custom).toEqual([]);
   },

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-ZIP=${1:?"Usage: $0 Aurotrone-<ver>.zip"}
-FEED_URL=${2:-"https://raw.githubusercontent.com/aurotrone/aurotrone/main/appcast.xml"}
+ZIP=${1:?"Usage: $0 Max-<ver>.zip"}
+FEED_URL=${2:-"https://raw.githubusercontent.com/max/Max/main/appcast.xml"}
 PRIVATE_KEY_FILE=${SPARKLE_PRIVATE_KEY_FILE:-}
 
 find_generate_appcast() {
@@ -53,7 +53,7 @@ ZIP_BASE="${ZIP_NAME%.zip}"
 VERSION=${SPARKLE_RELEASE_VERSION:-}
 if [[ -z "$VERSION" ]]; then
 
-  if [[ "$ZIP_NAME" =~ ^Aurotrone-([0-9]+(\.[0-9]+){1,2}([-.][0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?)\.zip$ ]]; then
+  if [[ "$ZIP_NAME" =~ ^Max-([0-9]+(\.[0-9]+){1,2}([-.][0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?)\.zip$ ]]; then
     VERSION="${BASH_REMATCH[1]}"
   else
     echo "Could not infer version from $ZIP_NAME; set SPARKLE_RELEASE_VERSION." >&2
@@ -96,7 +96,7 @@ else
 fi
 cp -f "$NOTES_HTML" "$TMP_DIR/${ZIP_BASE}.html"
 
-DOWNLOAD_URL_PREFIX=${SPARKLE_DOWNLOAD_URL_PREFIX:-"https://github.com/aurotrone/aurotrone/releases/download/v${VERSION}/"}
+DOWNLOAD_URL_PREFIX=${SPARKLE_DOWNLOAD_URL_PREFIX:-"https://github.com/max/Max/releases/download/v${VERSION}/"}
 
 GENERATE_APPCAST="$(find_generate_appcast)"
 if [[ -z "$GENERATE_APPCAST" ]]; then

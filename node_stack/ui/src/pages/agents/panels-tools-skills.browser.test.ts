@@ -89,7 +89,7 @@ async function settleGitHubIdentity(container: HTMLElement) {
   if (!container.isConnected) {
     mountConnected(() => container);
   }
-  const bridge = container.querySelector<SolidBridgeElement<object>>("aurotrone-github-identity");
+  const bridge = container.querySelector<SolidBridgeElement<object>>("max-github-identity");
   assert(bridge, "Missing GitHub identity bridge");
   await bridge.updateComplete;
 }
@@ -286,7 +286,7 @@ describe("agents tools panel (browser)", () => {
       });
       await settleGitHubIdentity(container);
 
-      const section = container.querySelector("aurotrone-github-identity");
+      const section = container.querySelector("max-github-identity");
       assert(section, "Missing GitHub identity section");
       expect(section.textContent).toContain(inherited ? "@system-user" : "@octocat");
       expect(content(section, ".settings-status")).toBe("Verified");
@@ -379,11 +379,11 @@ describe("agents tools panel (browser)", () => {
     expect(container.textContent).toContain(
       "“Full” includes all tools, but doesn’t grant command permissions.",
     );
-    const toggle = toolSwitch(container, "aurotrone");
+    const toggle = toolSwitch(container, "max");
     expect(toggle.checked).toBe(false);
     toggle.checked = true;
     toggle.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(onOverridesChange).toHaveBeenCalledExactlyOnceWith("main", ["aurotrone"], []);
+    expect(onOverridesChange).toHaveBeenCalledExactlyOnceWith("main", ["max"], []);
     expect(onProfileChange).not.toHaveBeenCalled();
     button(container, "Inherit").click();
     expect(onProfileChange).toHaveBeenCalledExactlyOnceWith("main", null, false);

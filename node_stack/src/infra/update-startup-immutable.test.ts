@@ -37,7 +37,7 @@ beforeEach(async () => {
   await importUpdateFixtureModules();
   vi.clearAllMocks();
   vi.spyOn(autoRun, "runAutoUpdateCommand").mockImplementation(mocks.runAutoUpdate);
-  vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", "");
+  vi.stubEnv("MAX_NO_AUTO_UPDATE", "");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
 });
 afterEach(async () => {
@@ -52,9 +52,9 @@ it.each(["stable", "dev"] as const)(
   "keeps immutable preparation outside automatic activation on %s",
   async (channel) => {
     const immutable = {
-      root: "/opt/aurotrone",
+      root: "/opt/max",
       currentSha: "a".repeat(40),
-      currentPath: `/opt/aurotrone/releases/${"a".repeat(40)}`,
+      currentPath: `/opt/max/releases/${"a".repeat(40)}`,
     };
     lifecycle.installStatus = {
       root: immutable.currentPath,

@@ -27,7 +27,7 @@ import {
 
 export type { PostgresPhysicalFacts } from "./physical-facts-contract.js";
 const recovery =
-  "Use the matching Aurotrone version or restore the matching PostgreSQL schema and anchor.";
+  "Use the matching Max version or restore the matching PostgreSQL schema and anchor.";
 
 export function getPostgresPhysicalFacts(db: EngineConnection, options?: { refresh?: boolean }) {
   if (isPostgresSqlConnection(db) && db.isTransaction && !options?.refresh) {

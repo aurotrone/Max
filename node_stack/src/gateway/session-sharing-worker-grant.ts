@@ -2,7 +2,7 @@ import {
   releaseSessionSourceAuthorities,
   type SessionSourceTransactionGrant,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAuthorizationFactReporter } from "../logging/authorization-facts.js";
 import { authorizeGatewaySessionCreation } from "./operator-role-policy.js";
 import { SessionMutationAuthorizationChangedError } from "./session-mutation-authorization-error.js";
@@ -29,13 +29,13 @@ import { prepareSessionSharingSource } from "./session-sharing-source.js";
 export async function prepareSessionSharingWorkerGrant(params: {
   targets: readonly AuthorizedSessionMutationTarget[];
   request: SessionMutationAuthorizationParams;
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
   authorizesAgentRun: boolean;
   transactionFacts?: boolean;
   transactionSource?: Omit<SessionSourceTransactionGrant, "assertCurrent">;
   consume: (
     expected: AuthorizedSessionMutationTarget,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     facts: PreparedMutationSharing,
     profiles: PreparedSessionSharingProfiles,
   ) => void;

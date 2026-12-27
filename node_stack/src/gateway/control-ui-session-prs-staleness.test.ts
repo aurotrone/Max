@@ -7,12 +7,12 @@ import { deleteSessionEntryLifecycle } from "../config/sessions.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import * as gitWorker from "../infra/git-worker.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { readSessionPullRequestMetadata } from "./control-ui-session-pr-metadata.js";
 import { prepareSessionPullRequestGitHubRead } from "./control-ui-session-pr-request.js";
 import {
@@ -57,7 +57,7 @@ it.each(["list", "warm metadata", "cold metadata"])(
   "marks PR data unavailable after a %s failure, then retries after 30 seconds",
   async (failure) => {
     vi.useRealTimers();
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const sessionKey = "agent:main:stale-preview";
       await upsertSessionEntryCore(
@@ -69,7 +69,7 @@ it.each(["list", "warm metadata", "cold metadata"])(
         let failed = false;
         const metadata = failure !== "list";
         const number = failure === "list" ? 103469 : failure === "warm metadata" ? 103470 : 103471;
-        const detailUrl = `https://api.github.com/repos/aurotrone/aurotrone/pulls/${number}`;
+        const detailUrl = `https://api.github.com/repos/max/Max/pulls/${number}`;
         const fetchImpl = routedFetch([
           {
             match: "/pulls?head=",
@@ -79,7 +79,7 @@ it.each(["list", "warm metadata", "cold metadata"])(
                 : githubJson([
                     pullListItem({
                       number,
-                      html_url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+                      html_url: `https://github.com/max/Max/pull/${number}`,
                       ...(metadata ? {} : { state: "closed", merged_at: "2026-09-01T00:00:00Z" }),
                     }),
                   ]),
@@ -106,7 +106,7 @@ it.each(["list", "warm metadata", "cold metadata"])(
         if (metadata) {
           await expect(
             readSessionPullRequestMetadata(
-              { owner: "aurotrone", repo: "aurotrone", number },
+              { owner: "max", repo: "max", number },
               prepareSessionPullRequestGitHubRead("github.com", () => {}),
               async (transport) => {
                 await transport.request(detailUrl);
@@ -140,7 +140,7 @@ it.each(["replacement", "metadata"] as const)(
   "keeps PR reads and warm caches bound to the session across %s updates",
   async (change) => {
     vi.useRealTimers();
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const replaced = change === "replacement";
       const owner = replaced ? ensureProfileForEmail("original-pr-reader@example.test") : undefined;
@@ -237,14 +237,14 @@ it.each(["replacement", "metadata"] as const)(
 
 it("retires a repository-only target without falling back to its local workspace", async () => {
   vi.useRealTimers();
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const sessionKey = "agent:main:repository-only";
     const repositories = getSessionRepositoryWorkspaceStore();
     const repository = await repositories.create({
       agentId: "main",
       sessionKey,
-      url: "https://github.com/aurotrone/aurotrone",
+      url: "https://github.com/max/Max",
       branch: "repository-only",
       assertCurrent: () => {},
     });
@@ -275,7 +275,7 @@ it("retires a repository-only target without falling back to its local workspace
       const result = await loadControlUiSessionPullRequests({ sessionKey }, {});
       expect(result.pullRequests).toMatchObject([{ number: 103469, state: "closed" }]);
       expect(new URL(requestUrl(fetchImpl.mock.calls[0]?.[0])).searchParams.get("head")).toBe(
-        "aurotrone:repository-only",
+        "max:repository-only",
       );
       expect(git).not.toHaveBeenCalled();
       const fetched = fetchImpl.mock.calls.length;
@@ -294,7 +294,7 @@ it("retires a repository-only target without falling back to its local workspace
 
 it("discards pending PR work after same-file reopen even when persisted rows are identical", async () => {
   vi.useRealTimers();
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:physical-pr-source";
     const original = state.statePath("original", "sessions.sqlite");
     const aliasDirectory = state.statePath("selected");
@@ -303,7 +303,7 @@ it("discards pending PR work after same-file reopen even when persisted rows are
       { agentId: "main", storePath: original, sessionKey },
       { sessionId: "identical-pr-session", updatedAt: 1, spawnedCwd: state.workspaceDir },
     );
-    await closeAurotroneAgentDatabaseByPathAsync(original);
+    await closeMaxAgentDatabaseByPathAsync(original);
     fs.symlinkSync(state.statePath("original"), aliasDirectory, "junction");
     const cfg = {
       session: { store: alias },
@@ -325,8 +325,8 @@ it("discards pending PR work after same-file reopen even when persisted rows are
           throw new Error("PR read settled before source capture");
         }),
       ]);
-      await closeAurotroneAgentDatabaseByPathAsync(original);
-      openAurotroneAgentDatabase({ agentId: "main", path: original });
+      await closeMaxAgentDatabaseByPathAsync(original);
+      openMaxAgentDatabase({ agentId: "main", path: original });
       release.resolve();
       expect(await pending).toBe(false);
       expect(fetchImpl).not.toHaveBeenCalled();

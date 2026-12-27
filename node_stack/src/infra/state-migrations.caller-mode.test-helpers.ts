@@ -11,7 +11,7 @@ import type {
 export function createCallerModeExecutionFixture(root: string, copied = false) {
   const homeDir = path.join(root, "home");
   const stateDir = path.join(root, copied ? "copied-state" : "state");
-  const configPath = path.join(root, copied ? "copied-aurotrone.json" : "aurotrone.json");
+  const configPath = path.join(root, copied ? "copied-max.json" : "max.json");
   fs.mkdirSync(homeDir, { recursive: true });
   fs.mkdirSync(stateDir, { recursive: true });
   fs.symlinkSync(
@@ -23,10 +23,10 @@ export function createCallerModeExecutionFixture(root: string, copied = false) {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: homeDir,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
   };
   return { root, homeDir, stateDir, configPath, env };
 }

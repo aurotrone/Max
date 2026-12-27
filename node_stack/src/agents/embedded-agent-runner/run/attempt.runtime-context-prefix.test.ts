@@ -1,4 +1,4 @@
-import { streamOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import { streamOpenAICompletions } from "@max/ai/internal/openai";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {
@@ -212,7 +212,7 @@ describe("persisted runtime context request prefixes", () => {
           .getEntries()
           .filter(
             (entry) =>
-              entry.type === "custom_message" && entry.customType === "aurotrone.runtime-context",
+              entry.type === "custom_message" && entry.customType === "max.runtime-context",
           ),
       ).toHaveLength(3);
     },

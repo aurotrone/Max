@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import type { GeolocationDatabase } from "./database-store.js";
@@ -15,7 +15,7 @@ vi.mock("./database-store.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./database-store.js")>()),
   createGeolocationDatabaseStore: () => ({ load: loadDatabase }),
 }));
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", () => ({
+vi.mock("max/plugin-sdk/plugin-runtime", () => ({
   getPluginRuntimeGatewayRequestScope: () => ({ revalidate }),
 }));
 
@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 async function lookup(ip = "8.8.8.8") {
-  const registerHttpRoute = vi.fn<AurotronePluginApi["registerHttpRoute"]>();
+  const registerHttpRoute = vi.fn<MaxPluginApi["registerHttpRoute"]>();
   const api = createTestPluginApi({ registerHttpRoute });
   plugin.register({
     ...api,

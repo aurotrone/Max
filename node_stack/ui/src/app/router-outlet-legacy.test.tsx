@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { afterEach, expect, it, vi } from "vitest";
 import type { RouteId } from "../app-route-paths.ts";
 import { ApplicationProvider } from "../lib/reactive/context.ts";
@@ -59,21 +59,21 @@ it("mounts one pane for the native chat route and retains it through revalidatio
   try {
     await router.navigate("chat", context);
     const outlet =
-      view.container.querySelector<ControlUiReadinessOutlet>("aurotrone-router-outlet")!;
+      view.container.querySelector<ControlUiReadinessOutlet>("max-router-outlet")!;
     await settleRouterOutlet(outlet);
-    const page = outlet.querySelector("aurotrone-chat-page")!;
+    const page = outlet.querySelector("max-chat-page")!;
     expect(page).not.toBeNull();
     await settleChatPage(page);
-    const pane = page.querySelector<HTMLElement & { sessionKey: string }>("aurotrone-chat-pane")!;
-    expect(page.querySelectorAll("aurotrone-chat-pane")).toHaveLength(1);
+    const pane = page.querySelector<HTMLElement & { sessionKey: string }>("max-chat-pane")!;
+    expect(page.querySelectorAll("max-chat-pane")).toHaveLength(1);
     expect(pane.sessionKey).toBe(sessionKey);
 
     await router.navigate("chat", context, { revalidate: true });
     await settleRouterOutlet(outlet);
     await settleChatPage(page);
-    expect(outlet.querySelector("aurotrone-chat-page")).toBe(page);
-    expect(page.querySelectorAll("aurotrone-chat-pane")).toHaveLength(1);
-    expect(page.querySelector("aurotrone-chat-pane")).toBe(pane);
+    expect(outlet.querySelector("max-chat-page")).toBe(page);
+    expect(page.querySelectorAll("max-chat-pane")).toHaveLength(1);
+    expect(page.querySelector("max-chat-pane")).toBe(pane);
     expect(pane.sessionKey).toBe(sessionKey);
   } finally {
     view.unmount();

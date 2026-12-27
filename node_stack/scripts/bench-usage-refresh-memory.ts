@@ -39,10 +39,10 @@ const maxHeapBytes =
     label: "--max-heap-mib",
   });
 assert.ok(payloadBytes < 4 * 1024 * 1024 - 1024, "Each event must fit the production 4 MiB limit");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-usage-memory-"));
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, "{}\n");
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-usage-memory-"));
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+fs.writeFileSync(process.env.MAX_CONFIG_PATH, "{}\n");
 const agentId = "usage-memory-benchmark";
 const sessionId = "synthetic-large-session";
 const timestamp = "2026-09-23T12:00:00.000Z";
@@ -96,9 +96,9 @@ function errorChain(error: unknown): string {
   return `${error.name}: ${code ?? ""} ${error.message}${error.cause ? `; ${errorChain(error.cause)}` : ""}${error instanceof AggregateError ? error.errors.map(errorChain).join("; ") : ""}`;
 }
 
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../src/state/aurotrone-state-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../src/state/max-state-db.js");
 const { retireFileLogForStateRemoval } = await import("../src/logging/logger.js");
 const { prepareTranscriptPayload } = await import("../src/config/sessions/transcript-payload.js");
 const { createSessionEntryWithTranscript } =
@@ -120,7 +120,7 @@ const { rotateDatabaseWorkers, costRefreshLane } =
   await import("../src/config/sessions/session-transcript-worker-resources.js");
 
 try {
-  const database = openAurotroneAgentDatabase({ agentId });
+  const database = openMaxAgentDatabase({ agentId });
   const sessionKey = `agent:${agentId}:benchmark`;
   const created = await createSessionEntryWithTranscript(
     { agentId, sessionKey, storePath: database.path },
@@ -313,8 +313,8 @@ try {
 } finally {
   process.off("worker", observeWorker);
   await closeSessionTranscriptReconcileWorkerPool();
-  await closeAurotroneAgentDatabasesAsync(root);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(root);
+  await closeMaxStateDatabaseAsync();
   await retireFileLogForStateRemoval(root, root);
   fs.rmSync(root, { recursive: true, force: true });
 }

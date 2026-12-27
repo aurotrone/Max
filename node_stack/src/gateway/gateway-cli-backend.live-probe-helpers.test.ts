@@ -107,7 +107,7 @@ describe("gateway CLI backend live probe helpers", () => {
     );
     const startedAt = Date.now();
     try {
-      await expect(preflight({ AUROTRONE_MCP_LOOPBACK_PROBE_TIMEOUT_MS: "100" })).rejects.toThrow(
+      await expect(preflight({ MAX_MCP_LOOPBACK_PROBE_TIMEOUT_MS: "100" })).rejects.toThrow(
         /aborted|AbortError/iu,
       );
       expect(Date.now() - startedAt).toBeLessThan(2_500);
@@ -123,7 +123,7 @@ describe("gateway CLI backend live probe helpers", () => {
         response.end("x".repeat(256));
       }),
     );
-    await expect(preflight({ AUROTRONE_MCP_LOOPBACK_PROBE_MAX_BODY_BYTES: "64" })).rejects.toThrow(
+    await expect(preflight({ MAX_MCP_LOOPBACK_PROBE_MAX_BODY_BYTES: "64" })).rejects.toThrow(
       "mcp loopback response body exceeded 64 bytes",
     );
   });
@@ -143,7 +143,7 @@ describe("gateway CLI backend live probe helpers", () => {
     process.on("unhandledRejection", onUnhandledRejection);
 
     try {
-      await expect(preflight({ AUROTRONE_MCP_LOOPBACK_PROBE_MAX_BODY_BYTES: "64" })).rejects.toThrow(
+      await expect(preflight({ MAX_MCP_LOOPBACK_PROBE_MAX_BODY_BYTES: "64" })).rejects.toThrow(
         "mcp loopback response body exceeded 64 bytes",
       );
       expect(cancel).toHaveBeenCalledOnce();

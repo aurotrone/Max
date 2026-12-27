@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { isCompactionSummaryRequest } from "../../../test/helpers/compaction-summary-request.js";
 import { writeOpenAiResponsesItem } from "../../../test/helpers/openai-responses-item.test-support.js";
@@ -22,17 +22,17 @@ import {
   loadTranscriptEvents,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { runReplyAgent } from "./agent-runner-run.js";
 import { createTestFollowupRun } from "./agent-runner.test-fixtures.js";
 import { createReplyParams } from "./test-helpers.js";
 import { createTypingController } from "./typing.js";
 
 it("answers after compaction without repeating it next turn", async () => {
-  await withAurotroneTestState({ label: "compaction-summary-fallback" }, async (state) => {
+  await withMaxTestState({ label: "compaction-summary-fallback" }, async (state) => {
     let summaryRequests = 0;
     let answers = 0;
     let toolRounds = 0;
@@ -138,7 +138,7 @@ it("answers after compaction without repeating it next turn", async () => {
     const sessionId = "compaction-summary-fallback";
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const scope = { agentId: "main", sessionKey, sessionId, storePath };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { allow: ["acpx", "openai"], entries: { acpx: { enabled: true } } },
       agents: {
         entries: { main: { workspace: state.workspaceDir } },

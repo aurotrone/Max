@@ -11,10 +11,10 @@ import { nativeProcessTestEntrypoints } from "../infra/native-process-runtime.te
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = createTempDirTracker();
-const DSN_ENV = "AUROTRONE_TEST_TOOLS_SERVE_DSN";
+const DSN_ENV = "MAX_TEST_TOOLS_SERVE_DSN";
 const prefix = `tools_serve_${process.pid}_${Date.now().toString(36)}`;
 const ALLOWED = ["memory_search", "memory_get", "automations"];
 
@@ -40,7 +40,7 @@ afterAll(async () => {
 
 function writeState(engine: "postgres" | "sqlite") {
   const root = tempDirs.make(`tools-serve-${engine}-`);
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   fs.writeFileSync(
     configPath,
     JSON.stringify({
@@ -64,9 +64,9 @@ function writeState(engine: "postgres" | "sqlite") {
   return {
     PATH: process.env.PATH,
     HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_DISABLE_BONJOUR: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: configPath,
+    MAX_DISABLE_BONJOUR: "1",
     ...(engine === "postgres" ? { [DSN_ENV]: connection } : {}),
   };
 }
@@ -92,17 +92,17 @@ async function bootstrapPostgresState(env: NodeJS.ProcessEnv) {
 }
 
 async function listServeTools(
-  entry: "pluginToolsServe" | "aurotroneToolsServe",
+  entry: "pluginToolsServe" | "maxToolsServe",
   env: NodeJS.ProcessEnv,
 ) {
   const argv = [
     ...resolveRuntimeWorkerArgv(resolveRuntimeProcessEntrypointUrl(entry)),
-    "--aurotrone-agent-id",
+    "--max-agent-id",
     "scoped",
   ];
   const { child, stderr } = runNode(argv, {
     ...env,
-    AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY: "agent:scoped:main",
+    MAX_TOOLS_MCP_AGENT_SESSION_KEY: "agent:scoped:main",
   });
   const send = (message: object) =>
     child.stdin?.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
@@ -132,12 +132,12 @@ async function listServeTools(
 }
 
 describe.skipIf(!connection)("tool MCP serves select the configured database engine", () => {
-  it.each(["pluginToolsServe", "aurotroneToolsServe"] as const)(
+  it.each(["pluginToolsServe", "maxToolsServe"] as const)(
     "%s serves an allowlisted agent the same tools from PostgreSQL as from SQLite",
     async (entry) => {
       const sqlite = await listServeTools(entry, writeState("sqlite"));
       expect(sqlite.tools, sqlite.stderr).toBeDefined();
-      if (entry === "aurotroneToolsServe") {
+      if (entry === "maxToolsServe") {
         expect(sqlite.tools).toEqual(["automations"]);
       }
       const env = writeState("postgres");

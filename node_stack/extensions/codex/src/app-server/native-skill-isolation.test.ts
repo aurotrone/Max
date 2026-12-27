@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTempHomeEnv, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTempHomeEnv, withEnvAsync } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { createFakeCodexAppServerClient } from "./codex-app-server.test-fixtures.js";
 import {
@@ -11,10 +11,10 @@ import {
 import type { CodexSkillsListResponse } from "./protocol-control-plane.js";
 
 async function withNativeSkillHome(run: (home: string) => Promise<void>): Promise<void> {
-  const tempHome = await createTempHomeEnv("aurotrone-codex-native-skills-");
+  const tempHome = await createTempHomeEnv("max-codex-native-skills-");
   try {
     const home = await fs.realpath(tempHome.home);
-    await withEnvAsync({ HOME: home, AUROTRONE_STATE_DIR: path.join(home, "scratch-state") }, () =>
+    await withEnvAsync({ HOME: home, MAX_STATE_DIR: path.join(home, "scratch-state") }, () =>
       run(home),
     );
   } finally {
@@ -254,7 +254,7 @@ it("disables native user-scope skills only for non-default state directories", a
     );
     const params = { codexHome: customCodexHome, cwd: workspace };
     await expect(
-      withEnvAsync({ HOME: home, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") }, () =>
+      withEnvAsync({ HOME: home, MAX_STATE_DIR: path.join(home, ".max") }, () =>
         load(params),
       ),
     ).resolves.toBe(undefined);
@@ -263,7 +263,7 @@ it("disables native user-scope skills only for non-default state directories", a
     const isolation = await withEnvAsync(
       {
         HOME: path.join(home, "gateway-home"),
-        AUROTRONE_STATE_DIR: path.join(home, "scratch-state"),
+        MAX_STATE_DIR: path.join(home, "scratch-state"),
       },
       () => load({ ...params, home }),
     );
@@ -339,7 +339,7 @@ it("disables renderer-incompatible Codex skills via legacy cache identity with i
     );
 
     const isolation = await withEnvAsync(
-      { CODEX_HOME: undefined, HOME: home, AUROTRONE_STATE_DIR: undefined },
+      { CODEX_HOME: undefined, HOME: home, MAX_STATE_DIR: undefined },
       () => load(),
     );
     const config = {
@@ -376,7 +376,7 @@ it("retries error-bearing default-state skill discovery responses", async () => 
     const { load } = skillClient(home, request);
 
     await withEnvAsync(
-      { CODEX_HOME: undefined, HOME: home, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") },
+      { CODEX_HOME: undefined, HOME: home, MAX_STATE_DIR: path.join(home, ".max") },
       async () => {
         await expect(load()).resolves.toBe(undefined);
         const recovered = await load();
@@ -396,7 +396,7 @@ it("preserves direct skills under a state-owned default Codex home", async () =>
       skillResponse(stateHome, [skill("state-owned", skillRealPath, "user", "State owned")]),
     );
 
-    const isolation = await withEnvAsync({ HOME: stateHome, AUROTRONE_STATE_DIR: stateHome }, () =>
+    const isolation = await withEnvAsync({ HOME: stateHome, MAX_STATE_DIR: stateHome }, () =>
       load(),
     );
     expect(isolation?.disabledUserSkillPaths).toEqual([]);

@@ -32,7 +32,7 @@ fixtures.describeControlUiE2e("Control UI plugin runtime actions", () => {
     await page.goto(fixtures.server.baseUrl + "settings/plugins");
     await page.getByRole("link", { name: /Calendar Studio/ }).waitFor();
     await page.getByRole("tab", { name: "Advanced" }).click();
-    const manager = page.locator("aurotrone-plugin-manager");
+    const manager = page.locator("max-plugin-manager");
     const rows = manager.locator(".settings-row[role]");
     await rows.last().waitFor();
     expect(await rows.locator(".settings-row__title").allTextContents()).toEqual([
@@ -101,7 +101,7 @@ fixtures.describeControlUiE2e("Control UI plugin runtime actions", () => {
     expect(await consent.textContent()).toContain("Modify prompts");
     expect(await consent.textContent()).toContain("Only allow this for plugins you trust.");
     expect(await consent.textContent()).toContain("Allowed (default)");
-    if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1") {
+    if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1") {
       const dir = createControlUiE2eArtifactDir("prompt-permission-consent");
       for (const width of [1440, 393]) {
         const frame = await takeControlUiScreenshotFrame(page, consent, [accept], {
@@ -179,7 +179,7 @@ fixtures.describeControlUiE2e("Control UI plugin runtime actions", () => {
     expect(failureBounds!.x + failureBounds!.width).toBeLessThanOrEqual(mobileViewport.width);
     await gateway.setMethodResponse("plugins.list", fixtures.inventory([], 3));
     await button("Uninstall Calendar Plus").click();
-    const confirmation = page.locator("aurotrone-modal-dialog");
+    const confirmation = page.locator("max-modal-dialog");
     await confirmation.waitFor();
     expect(await confirmation.textContent()).toContain("all of its entries");
     expect(await gateway.getRequests("plugins.uninstall")).toHaveLength(0);

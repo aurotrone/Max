@@ -1,5 +1,5 @@
 import { createServer, type ServerResponse } from "node:http";
-import type { Context, StreamFn } from "@aurotrone/llm-core";
+import type { Context, StreamFn } from "@max/llm-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeOpenAIProviderModel } from "../../packages/ai/src/providers/openai-provider.test-support.js";
 import { createOpenAIResponsesTransportStreamFn } from "../../packages/ai/src/transports/openai-responses-client.js";
@@ -157,7 +157,7 @@ function createModel(baseUrl: string, provider: string, id: string) {
       provider,
       baseUrl,
     }),
-    { [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
+    { [Symbol.for("max.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
   );
 }
 

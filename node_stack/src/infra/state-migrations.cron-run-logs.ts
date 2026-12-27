@@ -1,11 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
-import { safeParseJson } from "@aurotrone/normalization-core";
+import { safeParseJson } from "@max/normalization-core";
 import {
   cronRunLogEntryToDetail,
   cronRunStorageStatus,
   parseCronRunLogEntryObject,
 } from "../cron/run-history-detail.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { jsonPathValue, jsonType, jsonValid } from "./database-engine/json-values.js";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "./kysely-sync.js";
 import { coerceRequiredSqliteNumber, normalizeSqliteNumber } from "./sqlite-number.js";

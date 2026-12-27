@@ -1,4 +1,4 @@
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   cleanAgentActivityItem,
   isAgentActivityItem,

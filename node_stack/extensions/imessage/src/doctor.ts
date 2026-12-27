@@ -1,4 +1,4 @@
-import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelDoctorAdapter } from "max/plugin-sdk/channel-contract";
 import { collectIMessageDuplicateAccountSourceWarnings } from "./accounts.js";
 
 export const imessageDoctor: ChannelDoctorAdapter = {

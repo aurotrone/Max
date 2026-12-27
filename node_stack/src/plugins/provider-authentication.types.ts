@@ -10,7 +10,7 @@ import type {
   ModelProviderConfigInput,
   SecretInput,
 } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import type { PluginManifestOnboardingScope } from "./manifest-types.js";
@@ -39,8 +39,8 @@ type HeaderPatch<T> = Omit<T, "headers"> & {
 
 export type ProviderAuthResult = {
   profiles: ProviderAuthProfile[];
-  configPatch?: Omit<Partial<AurotroneConfig>, "models"> & {
-    models?: Omit<NonNullable<AurotroneConfig["models"]>, "providers"> & {
+  configPatch?: Omit<Partial<MaxConfig>, "models"> & {
+    models?: Omit<NonNullable<MaxConfig["models"]>, "providers"> & {
       providers?: Record<
         string,
         Omit<HeaderPatch<ModelProviderConfigInput>, "request" | "models"> & {
@@ -59,7 +59,7 @@ export type ProviderAuthResult = {
 };
 
 export type ProviderAuthContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   existingProfiles?: readonly ProviderAuthProfile[];
   credentialOnly?: boolean;
   env?: NodeJS.ProcessEnv;
@@ -95,8 +95,8 @@ export type ProviderAuthContext = {
 
 export type ProviderAuthMethodNonInteractiveContext = {
   authChoice: string;
-  config: AurotroneConfig;
-  baseConfig: AurotroneConfig;
+  config: MaxConfig;
+  baseConfig: MaxConfig;
   opts: ProviderAuthOptionBag;
   runtime: RuntimeEnv;
   agentDir?: string;
@@ -110,7 +110,7 @@ export type ProviderAuthMethodNonInteractiveContext = {
 };
 
 export type ProviderAppGuidedSetupContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   workspaceDir?: string;
   signal?: AbortSignal;
@@ -132,7 +132,7 @@ export type ProviderAppGuidedSetup = {
 type ProviderAuthRevokeContext = {
   profileId: string;
   credential: OAuthCredential;
-  config: AurotroneConfig;
+  config: MaxConfig;
   signal: AbortSignal;
 };
 
@@ -160,7 +160,7 @@ export type ProviderAuthMethod = {
   run: (ctx: ProviderAuthContext) => Promise<ProviderAuthResult>;
   runNonInteractive?: (
     ctx: ProviderAuthMethodNonInteractiveContext,
-  ) => Promise<AurotroneConfig | null>;
+  ) => Promise<MaxConfig | null>;
   validateNonInteractive?: (
     ctx: Omit<ProviderAuthMethodNonInteractiveContext, "toApiKeyCredential">,
   ) => Promise<boolean>;
@@ -213,7 +213,7 @@ export type ProviderOAuthProfileIdRepair = {
 };
 
 export type ProviderModelSelectedContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   modelIdsBeforeSetup?: readonly string[];
   model: string;
   prompter: WizardPrompter;
@@ -222,14 +222,14 @@ export type ProviderModelSelectedContext = {
 };
 
 export type ProviderDeferSyntheticProfileAuthContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   providerConfig?: ModelProviderConfig;
   resolvedApiKey?: string;
 };
 
 export type ProviderSystemPromptContributionContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   provider: string;

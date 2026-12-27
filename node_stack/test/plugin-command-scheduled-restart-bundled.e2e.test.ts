@@ -7,7 +7,7 @@ import {
   createOpenAiResponsesModelConfig,
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createScheduledRestartConnector } from "./plugin-command-scheduled-restart.test-support.js";
 
 const PLUGIN_ID = "scheduled-restart-bundled-proof";
@@ -54,7 +54,7 @@ async function replaceFile(file: string, content: string) {
 }
 
 async function stagePackage(root: string, tickFile: string, signal: AbortSignal) {
-  const packageRoot = path.join(root, "aurotrone");
+  const packageRoot = path.join(root, "max");
   await withDistArtifactOwnership(
     repoRoot,
     async () => {
@@ -90,15 +90,15 @@ async function stagePackage(root: string, tickFile: string, signal: AbortSignal)
     await fs.writeFile(
       path.join(pluginDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/" + PLUGIN_ID,
+        name: "@max/" + PLUGIN_ID,
         version: "1.0.0",
         private: true,
         type: "module",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -206,17 +206,17 @@ it.skipIf(process.platform === "win32")(
       toolSearch: false,
     };
     config.cron = { enabled: true };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "plugin-scheduled-restart-bundled",
       cwd: pkg.packageRoot,
       entrypoint: [path.join(pkg.packageRoot, "dist", "index.js")],
       config,
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_SKIP_CRON: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_SKIP_CRON: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
       },
       startTimeoutMs: 300_000,
     });

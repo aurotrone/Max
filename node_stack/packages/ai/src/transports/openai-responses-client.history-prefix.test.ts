@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import type { Context } from "@aurotrone/llm-core";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { Context } from "@max/llm-core";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   assertStableProviderPrefix,

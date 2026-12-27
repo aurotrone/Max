@@ -6,8 +6,8 @@ import {
 
 describe("OpenAI image auth Docker client mock server", () => {
   it("rejects oversized request bodies before recording them", async () => {
-    const previousLimit = process.env.AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES;
-    process.env.AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES = "4";
+    const previousLimit = process.env.MAX_MOCK_OPENAI_REQUEST_MAX_BYTES;
+    process.env.MAX_MOCK_OPENAI_REQUEST_MAX_BYTES = "4";
     const records: RequestRecord[] = [];
     const server = await startMockServer(records);
     try {
@@ -24,9 +24,9 @@ describe("OpenAI image auth Docker client mock server", () => {
     } finally {
       await server.close();
       if (previousLimit === undefined) {
-        delete process.env.AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES;
+        delete process.env.MAX_MOCK_OPENAI_REQUEST_MAX_BYTES;
       } else {
-        process.env.AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES = previousLimit;
+        process.env.MAX_MOCK_OPENAI_REQUEST_MAX_BYTES = previousLimit;
       }
     }
   });

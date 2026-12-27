@@ -1,13 +1,13 @@
 ---
-summary: "Run Aurotrone with Ollama (cloud and local models)"
+summary: "Run Max with Ollama (cloud and local models)"
 read_when:
-  - You want to run Aurotrone with cloud or local models via Ollama
+  - You want to run Max with cloud or local models via Ollama
   - You need Ollama setup and configuration guidance
   - You want Ollama vision models for image understanding
 title: "Ollama"
 ---
 
-Aurotrone talks to Ollama's native API (`/api/chat`), not the OpenAI-compatible
+Max talks to Ollama's native API (`/api/chat`), not the OpenAI-compatible
 `/v1` endpoint. Three setups are supported:
 
 | Setup         | What it uses                                                                     |
@@ -24,7 +24,7 @@ cloud routing separate from the local `ollama` provider.
 Do not use the `/v1` OpenAI-compatible URL (`http://host:11434/v1`). It breaks tool calling and models can emit raw tool-call JSON as plain text. Use the native URL: `baseUrl: "http://host:11434"` (no `/v1`).
 </Warning>
 
-In `aurotrone.json`, use `baseUrl` for `models.providers.ollama`. The `baseURL`
+In `max.json`, use `baseUrl` for `models.providers.ollama`. The `baseURL`
 spelling is rejected by config validation.
 
 This page is an index. Ollama is documented on nine pages, one per reader
@@ -128,7 +128,7 @@ Each entry points at the page that now holds the content.
 - <a id="ollama-not-detected" />[Ollama not detected](/providers/ollama/troubleshooting#ollama-not-detected)
 - <a id="no-models-available" />[No models available](/providers/ollama/troubleshooting#no-models-available)
 - <a id="connection-refused" />[Connection refused](/providers/ollama/troubleshooting#connection-refused)
-- <a id="remote-host-works-with-curl-but-not-aurotrone" />[Remote host works with curl but not Aurotrone](/providers/ollama/troubleshooting#remote-host-works-with-curl-but-not-aurotrone)
+- <a id="remote-host-works-with-curl-but-not-max" />[Remote host works with curl but not Max](/providers/ollama/troubleshooting#remote-host-works-with-curl-but-not-max)
 - <a id="model-outputs-tool-json-as-text" />[Model outputs tool calls as text](/providers/ollama/troubleshooting#model-outputs-tool-calls-as-text)
 - <a id="kimi-or-glm-returns-garbled-symbols" />[Kimi or GLM returns garbled symbols](/providers/ollama/troubleshooting#kimi-or-glm-returns-garbled-symbols)
 - <a id="cold-local-model-times-out" />[Cold local model times out](/providers/ollama/troubleshooting#cold-local-model-times-out)

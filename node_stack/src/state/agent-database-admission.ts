@@ -8,7 +8,7 @@ import {
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -30,10 +30,10 @@ import { sessionChanges } from "../sessions/session-row-changes.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { resolveAgentCreationClaimAgentId } from "./agent-creation-claim.js";
 import { AgentDatabaseStartupPublicationError } from "./agent-database-admission-error.js";
-import { agentDatabaseTerminalOpens } from "./aurotrone-agent-db-terminal.js";
-import { isSameAurotroneAgentDatabasePath } from "./aurotrone-agent-db.paths.js";
-import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { agentDatabaseTerminalOpens } from "./max-agent-db-terminal.js";
+import { isSameMaxAgentDatabasePath } from "./max-agent-db.paths.js";
+import { openAuroStateDatabaseCache } from "./max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 export type AgentDatabaseAdmissionRefusal = {
   agentId: string;
@@ -152,12 +152,12 @@ export function createAgentDatabaseInspectionRefusal(params: {
         : candidateSnapshotCapacity
           ? "Free space in the reported snapshot cache, then retry the update. This candidate snapshot failure does not require repairing the serving database."
           : serializationFailure
-            ? "A worker request could not be serialized. Update Aurotrone and restart the Gateway; repeating database migration will not repair this request."
+            ? "A worker request could not be serialized. Update Max and restart the Gateway; repeating database migration will not repair this request."
             : publicationFailure
               ? "Sessions remain unavailable because newer config or plugin changes kept replacing this agent's runtime preparation. Restart the Gateway to retry admission. This failure does not require database repair."
               : params.pending
                 ? "Startup preparation is in progress or waiting for capacity. Retry the request after startup preparation finishes. Pending startup does not indicate a database failure."
-                : `Sessions remain unavailable. ${formatAgentDatabaseCorruptionRepairHint(params.agentId, params.cause) ?? 'Stop the Gateway, run "aurotrone doctor --fix" to inspect and repair this agent database, and restart.'}`,
+                : `Sessions remain unavailable. ${formatAgentDatabaseCorruptionRepairHint(params.agentId, params.cause) ?? 'Stop the Gateway, run "max doctor --fix" to inspect and repair this agent database, and restart.'}`,
   };
   refusalCauses.set(refusal, params.cause);
   return refusal;
@@ -186,7 +186,7 @@ export function skipUnownedAgentDatabaseCorruption(
   error: unknown,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  const message = `Skipped corrupt database ${pathname}: no single configured agent uses it. Move it out of ${resolveStateDir(env)} or run aurotrone doctor to inspect retained data.`;
+  const message = `Skipped corrupt database ${pathname}: no single configured agent uses it. Move it out of ${resolveStateDir(env)} or run max doctor to inspect retained data.`;
   if (!agentDatabaseTerminalOpens.peek(pathname)) {
     agentDatabaseTerminalOpens.record(
       pathname,
@@ -243,15 +243,15 @@ function currentAdmissionRefusal(
 }
 
 function stateKey(options: AdmissionOptions): string {
-  return resolveAurotroneStateSqlitePath(options.env ?? process.env);
+  return resolveMaxStateSqlitePath(options.env ?? process.env);
 }
 
 function sameKnownState(left: string, right: string): boolean {
   if (left === right) {
     return true;
   }
-  const leftIdentity = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(left);
-  const rightIdentity = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(right);
+  const leftIdentity = openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(left);
+  const rightIdentity = openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(right);
   return Boolean(leftIdentity && rightIdentity && leftIdentity.key === rightIdentity.key);
 }
 
@@ -278,7 +278,7 @@ export function createAgentDatabaseHeldRefusal(
     code: "agent-database-held",
     reason: `Agent ${agentId} database is held for explicit restoration.`,
     repairHint:
-      "Run aurotrone doctor --fix for restoration guidance, then restore the preserved store with agents add. Held databases are not live agents.",
+      "Run max doctor --fix for restoration guidance, then restore the preserved store with agents add. Held databases are not live agents.",
   };
 }
 
@@ -298,7 +298,7 @@ export function releaseAgentDatabaseHeldAdmission(
       }
       const kept = part.paths.filter(
         (pathname) =>
-          !paths.some((released) => isSameAurotroneAgentDatabasePath(pathname, released)),
+          !paths.some((released) => isSameMaxAgentDatabasePath(pathname, released)),
       );
       if (kept.length === part.paths.length) {
         return [part];
@@ -325,7 +325,7 @@ export function captureAgentDatabasePreparationDeletionForIdentity(
 ): () => void {
   const id = normalizeAgentId(agentId);
   const captured = [...refusalsByState].flatMap(([key, owner]) => {
-    const known = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(key);
+    const known = openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(key);
     const refusal = owner.refusals.get(id);
     return (key === databasePath || known?.key === identityKey) &&
       refusal?.code === "agent-database-inspection-pending"
@@ -334,7 +334,7 @@ export function captureAgentDatabasePreparationDeletionForIdentity(
   });
   return () => {
     if (
-      openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(databasePath)?.key !==
+      openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(databasePath)?.key !==
       identityKey
     ) {
       return;
@@ -402,7 +402,7 @@ export function inspectAgentDatabaseAdmission(params: {
 }
 
 export function failsAgentDatabaseReadiness(
-  config: AurotroneConfig,
+  config: MaxConfig,
   refusal: AgentDatabaseAdmissionRefusal,
 ): boolean {
   return (
@@ -413,7 +413,7 @@ export function failsAgentDatabaseReadiness(
   );
 }
 
-export function canIsolateAgentDatabase(config: AurotroneConfig, agentId: string): boolean {
+export function canIsolateAgentDatabase(config: MaxConfig, agentId: string): boolean {
   return (
     listAgentIds(config).includes(agentId) &&
     !isReservedSystemAgentId(agentId) &&
@@ -821,14 +821,14 @@ export function captureAgentDatabaseAdmission(
 }
 
 export async function evaluateAgentDatabaseAdmissions(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: AdmissionOptions = {},
 ): Promise<AgentDatabaseAdmissionRefusal[]> {
-  const { preflightAurotroneDatabaseSchemas } = await import("./aurotrone-database-preflight.js");
+  const { preflightMaxDatabaseSchemas } = await import("./max-database-preflight.js");
   const { resolveConfiguredAgentDatabaseCandidates } =
     await import("../config/sessions/targets.js");
   const env = options.env ?? process.env;
-  const result = await preflightAurotroneDatabaseSchemas(
+  const result = await preflightMaxDatabaseSchemas(
     {
       env,
       configuredAgentDatabaseTargets: [],

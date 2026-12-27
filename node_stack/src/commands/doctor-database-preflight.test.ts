@@ -4,27 +4,27 @@ import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { readUpdatePhysicalDatabaseGenerations } from "../infra/update-physical-database-generations.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareDoctorDatabasePreflight } from "./doctor-database-preflight.js";
 
-const oldVersion = AUROTRONE_AGENT_SCHEMA_VERSION - 1;
+const oldVersion = MAX_AGENT_SCHEMA_VERSION - 1;
 
 it.skipIf(process.platform === "win32")(
   "reports a real sync child's SIGTERM as interrupted and refuses Doctor repair",
   async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
-      const source = openAurotroneStateDatabase({ env: state.env }).path;
+      const source = openMaxStateDatabase({ env: state.env }).path;
       await closeStateDatabaseForTest();
       const original = fs.readFileSync(source);
       const preload = state.path("interrupt-read.mjs");
@@ -65,9 +65,9 @@ fs.readSync = (fd, ...args) => {
 it.skipIf(process.platform === "win32").each(["shared", "separate"] as const)(
   "names an unsafe update temp directory and its chmod fix instead of asking for a rerun (%s state root)",
   async (layout) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
-      const source = openAurotroneStateDatabase({ env: state.env }).path;
+      const source = openMaxStateDatabase({ env: state.env }).path;
       await closeStateDatabaseForTest();
       const original = fs.readFileSync(source);
       const unsafe = layout === "shared" ? state.root : path.join(state.root, "shared-tmp");
@@ -78,7 +78,7 @@ it.skipIf(process.platform === "win32").each(["shared", "separate"] as const)(
         fs.rmSync(path.join(state.stateDir, "tmp"), { recursive: true, force: true });
         fs.writeFileSync(path.join(state.stateDir, "tmp"), "");
       }
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
       vi.stubEnv("TMPDIR", updateTmp);
       onTestFinished(() => {
         vi.unstubAllEnvs();
@@ -100,10 +100,10 @@ it.skipIf(process.platform === "win32").each(["shared", "separate"] as const)(
 it.each([false, true])(
   "keeps an idle WAL agent store's update generation when preserving sources: %s",
   async (preserveSourceArtifacts) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({ agents: { entries: { main: {} } }, plugins: { enabled: false } });
-      const agentPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
-      await closeAurotroneAgentDatabasesAsync();
+      const agentPath = openMaxAgentDatabase({ agentId: "main", env: state.env }).path;
+      await closeMaxAgentDatabasesAsync();
       await closeStateDatabaseForTest();
       const family = state.path("exited-writer");
       fs.mkdirSync(family);
@@ -137,11 +137,11 @@ it.each([false, true])(
 it.each([true, false])(
   "preserves an unregistered custom WAL store before repair (known history: %s)",
   async (knownHistory) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const sharedStatePath = knownHistory
-        ? openAurotroneStateDatabase({ env: state.env }).path
+        ? openMaxStateDatabase({ env: state.env }).path
         : undefined;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const storeDir = state.path("custom-store");
       fs.mkdirSync(storeDir);
       const pathname = path.join(storeDir, "sessions.sqlite");

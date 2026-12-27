@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { completeComposerPrediction } from "./composer-prediction-completion.js";
 
 const { completion, route } = vi.hoisted(() => ({ completion: vi.fn(), route: vi.fn() }));
@@ -19,7 +19,7 @@ const modelWithFallbacks = (primary: string, ...fallbacks: string[]) => ({ prima
 const runtime = (selectedHarnessId: string) => ({ selection: { selectedHarnessId } });
 function input(
   choice: "utility" | "default" | "conversation",
-  models: NonNullable<AurotroneConfig["agents"]>["defaults"] = defaults,
+  models: NonNullable<MaxConfig["agents"]>["defaults"] = defaults,
 ) {
   return {
     cfg: { agents: { defaults: models } },
@@ -39,7 +39,7 @@ function input(
 }
 beforeEach(() => {
   completion.mockReset().mockResolvedValue({ text: "What should I check next?" });
-  route.mockReset().mockResolvedValue(runtime("aurotrone"));
+  route.mockReset().mockResolvedValue(runtime("max"));
 });
 
 it.each([
@@ -58,7 +58,7 @@ it.each([
       answerTokenBudget: 160,
       timeoutMs: 8_000,
       prompt: params.conversation,
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
       systemPrompt: expect.stringMatching(/\S/),
       authProfileId: choice === "conversation" ? "profile:chosen" : undefined,
     }),
@@ -66,7 +66,7 @@ it.each([
 });
 
 it.each([
-  [{ ...defaults, utilityModel: "" }, "aurotrone", "No utility model"],
+  [{ ...defaults, utilityModel: "" }, "max", "No utility model"],
   [defaults, "agentsapi", "tool-free"],
 ] as const)("rejects %s via %s: %s", async (configuration, harness, error) => {
   route.mockResolvedValueOnce(runtime(harness));
@@ -80,7 +80,7 @@ it("checks the zero-tool contract again for utility fallback runtimes", async ()
     utilityModel: modelWithFallbacks("example/small", "example/service-tools", "example/backup"),
   });
   completion.mockRejectedValueOnce(new Error("503 service unavailable"));
-  for (const harness of ["aurotrone", "agentsapi", "aurotrone"]) {
+  for (const harness of ["max", "agentsapi", "max"]) {
     route.mockResolvedValueOnce(runtime(harness));
   }
 

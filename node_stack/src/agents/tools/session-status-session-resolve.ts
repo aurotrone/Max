@@ -1,7 +1,7 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveSessionEntryCandidateTarget, type SessionEntry } from "../../config/sessions.js";
 import { resolveSessionEntryCandidateTargetForRuntime } from "../../config/sessions/session-accessor.entry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildAgentMainSessionKey, parseAgentSessionKey } from "../../routing/session-key.js";
 import { resolveInternalSessionKey } from "./sessions-helpers.js";
 
@@ -24,7 +24,7 @@ function projectStatusEntry(
 export async function resolveSessionStatusEntry(params: {
   agentId: string;
   alias: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   includeAliasFallback?: boolean;
   keyRaw: string;
   mainKey: string;
@@ -84,7 +84,7 @@ export function resolveStoreScopedRequesterKey(params: {
 export function resolveImplicitCurrentSessionFallback(params: {
   agentId: string;
   allowFallback: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   fallbackKey: string;
 }): ResolvedStatusSessionEntry | null {
   const fallbackKey = params.fallbackKey.trim();

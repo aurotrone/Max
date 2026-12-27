@@ -10,7 +10,7 @@ function savedConfigThen(status: unknown) {
     .mockResolvedValueOnce(status);
 }
 
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/gateway-runtime", () => ({
   callGatewayFromCli: mocks.callGatewayFromCli,
 }));
 
@@ -58,7 +58,7 @@ describe("verifyBuzzAfterSetup", () => {
   it.each([
     {
       message: "gateway closed (1006): no listener",
-      expected: "Buzz config was saved. Start Aurotrone to connect: aurotrone gateway",
+      expected: "Buzz config was saved. Start Max to connect: max gateway",
     },
     {
       message: "gateway connection dropped during verification",

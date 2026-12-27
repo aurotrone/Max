@@ -8,7 +8,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { UpdateRequesterRevokedError } from "../../infra/update-requester-authority.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { UpdateRecoveryRequiredError } from "../../infra/update-run-recovery.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import * as sleeping from "../../utils/sleep.js";
 import { createGatewayRestartDeadline } from "../daemon-cli/restart-health-deadline.js";
@@ -65,7 +65,7 @@ beforeAll(async () => {
        });`,
     ],
     {
-      env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, HOME: root, MAX_STATE_DIR: root },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
     },
   );
@@ -74,7 +74,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   child?.send({ exit: true });
   await exited;
 });
@@ -87,9 +87,9 @@ afterEach(async () => {
 
 async function fixture() {
   const root = temporary.make("update-maintenance-state-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const { runId } = createUpdateRun({ trigger: "cli" }, { env });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const opts: UpdateCommandOptions = { json: true, run: { runId, env } };
   currentOptions = opts;
   const guard = createUpdateCommandExecutionGuards(opts, root);
@@ -112,7 +112,7 @@ it.each(["held", "released"] as const)(
     let mutated = false;
     mocks.runGitUpdate.mockImplementation(async (options) => {
       await options.validateCandidate("/candidate");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await request({ acquire: f.env });
       expect(() => f.guard.assertCurrent()).toThrow("undergoing offline maintenance");
       await options.beforeGitMutation({});
@@ -137,7 +137,7 @@ it.each(["held", "released"] as const)(
         recovery: { serviceRestartSafe: true },
       });
       expect(result?.failure?.detail).toContain(`sqlite-maintenance process ${child.pid}`);
-      expect(result?.failure?.detail).toContain("retry aurotrone update");
+      expect(result?.failure?.detail).toContain("retry max update");
       expect(mocks.serviceStopped).toBe(false);
     }
     expect(wait).toHaveBeenCalled();

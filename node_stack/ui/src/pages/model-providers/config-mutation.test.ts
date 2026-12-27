@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { applyMergePatch } from "../../../../src/config/merge-patch.js";
 import { GatewayPageBinding } from "../../lib/gateway-page-binding.ts";
@@ -82,7 +82,7 @@ describe("model provider config patches", () => {
         models: {
           [model]: {
             alias: "Favorite",
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             pickerRuntimes: ["codex"],
           },
           "fixture/last": { streaming: false },
@@ -90,8 +90,8 @@ describe("model provider config patches", () => {
       };
       let config: Record<string, unknown> = { agents: { defaults: original } };
       for (const [id, base] of [
-        ["codex", "aurotrone"],
-        ["aurotrone", "codex"],
+        ["codex", "max"],
+        ["max", "codex"],
       ] as const) {
         let draft: DefaultsDraft = {
           ...readModelProviderConfig(config).defaults,

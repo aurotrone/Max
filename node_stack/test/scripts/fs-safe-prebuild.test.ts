@@ -6,7 +6,7 @@ import { beforeEach, expect, it } from "vitest";
 import { createScriptTestHarness } from "./test-helpers.js";
 
 const { createTempDirAsync } = createScriptTestHarness();
-const NATIVE_NAME = "@aurotrone/fs-safe-linux-x64-musl";
+const NATIVE_NAME = "@max/fs-safe-linux-x64-musl";
 const NATIVE_VERSION = "1.2.3";
 const NATIVE_SPEC = `${NATIVE_NAME}@${NATIVE_VERSION}`;
 const nativeManifest = { name: NATIVE_NAME, version: NATIVE_VERSION };
@@ -24,9 +24,9 @@ async function expectAbsent(file: string) {
 }
 
 async function createFixture() {
-  const packageRoot = await createTempDirAsync("aurotrone-prebuild-");
+  const packageRoot = await createTempDirAsync("max-prebuild-");
   const local = (file: string) => path.join(packageRoot, file);
-  const fsSafeRoot = local("node_modules/@aurotrone/fs-safe");
+  const fsSafeRoot = local("node_modules/@max/fs-safe");
   const script = local("scripts/postinstall-bundled-plugins.mjs");
   const callsPath = local("npm-calls.jsonl");
   const npmCli = local("npm-cli.js");
@@ -43,11 +43,11 @@ async function createFixture() {
   }
   await write(local("package.json"), {
     type: "module",
-    dependencies: { "@aurotrone/fs-safe": "1.2.3" },
+    dependencies: { "@max/fs-safe": "1.2.3" },
   });
-  await write(local(".aurotrone-lifecycle-pending"), "pending\n");
+  await write(local(".max-lifecycle-pending"), "pending\n");
   await write(path.join(fsSafeRoot, "package.json"), {
-    name: "@aurotrone/fs-safe",
+    name: "@max/fs-safe",
     type: "module",
     exports: {
       ".": "./copy.js",
@@ -56,7 +56,7 @@ async function createFixture() {
       "./copy": "./copy.js",
     },
     optionalDependencies: {
-      "@aurotrone/fs-safe-linux-x64-gnu": "1.2.4",
+      "@max/fs-safe-linux-x64-gnu": "1.2.4",
       [NATIVE_NAME]: NATIVE_VERSION,
       jszip: "^3.10.2",
     },
@@ -106,11 +106,11 @@ async function createFixture() {
   const env = {
     ...process.env,
     FS_SAFE_NATIVE_MODE: "auto",
-    AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "",
+    MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "",
     npm_execpath: npmCli,
     npm_config_omit: "optional",
-    npm_config_allow_scripts: "aurotrone",
-    NPM_CONFIG_ALLOW_SCRIPTS: "aurotrone",
+    npm_config_allow_scripts: "max",
+    NPM_CONFIG_ALLOW_SCRIPTS: "max",
     npm_config_global: "true",
     npm_config_prefix: local("other-install"),
     FIXTURE_CALLS: callsPath,
@@ -124,9 +124,9 @@ async function createFixture() {
     });
     expect(result.status, result.stderr).toBe(0);
     if (completed) {
-      await expectAbsent(local(".aurotrone-lifecycle-pending"));
+      await expectAbsent(local(".max-lifecycle-pending"));
       expect(
-        (await fs.readdir(packageRoot)).filter((entry) => entry.startsWith(".aurotrone-prebuild-")),
+        (await fs.readdir(packageRoot)).filter((entry) => entry.startsWith(".max-prebuild-")),
       ).toEqual([]);
     }
     return result;
@@ -193,7 +193,7 @@ it.each([
 it.each([
   ["disabled native mode", { FS_SAFE_NATIVE_MODE: "off" }, false, false],
   ["unsupported platform", { FIXTURE_UNSUPPORTED: "1" }, true, false],
-  ["disabled postinstall", { AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" }, false, false],
+  ["disabled postinstall", { MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1" }, false, false],
   ["source checkout", {}, false, true],
 ] satisfies Array<[string, NodeJS.ProcessEnv, boolean, boolean]>)(
   "makes no npm request for %s",
@@ -277,7 +277,7 @@ it.skipIf(process.platform === "win32").each([
 it.each(["dependency", "node_modules"])(
   "does not repair through a symlinked %s owner",
   async (owner) => {
-    const externalRoot = await createTempDirAsync("aurotrone-prebuild-other-owner-");
+    const externalRoot = await createTempDirAsync("max-prebuild-other-owner-");
     const externalDependency = path.join(externalRoot, "fs-safe");
     const linkPath =
       owner === "dependency" ? fixture.fsSafeRoot : path.join(fixture.fsSafeRoot, "node_modules");
@@ -302,7 +302,7 @@ it.each([
   [
     "missing transitive platform package",
     "index.cjs",
-    "require('@aurotrone/fs-safe-linux-x64-gnu');",
+    "require('@max/fs-safe-linux-x64-gnu');",
   ],
   [
     "native operation failure",

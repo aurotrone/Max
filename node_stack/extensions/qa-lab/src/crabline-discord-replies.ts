@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import { createServer, request, type IncomingMessage } from "node:http";
 import { pipeline } from "node:stream/promises";
-import type { StartedAurotroneCrablineCorrelatedAdapter } from "@aurotrone/crabline";
+import type { StartedMaxCrablineCorrelatedAdapter } from "@max/crabline";
 import type {
   QaBusInboundMessageInput,
   QaBusMessage,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/qa-channel-protocol";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord, readStringValue } from "max/plugin-sdk/string-coerce-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import WebSocket, { WebSocketServer } from "ws";
 import { closeQaHttpServer, dispatchQaHttpRequest } from "./bus-server.js";
 import { readQaJsonResponse } from "./ignored-response-body.js";
@@ -21,7 +21,7 @@ import {
 import { extractQaFailureReplyText } from "./reply-failure.js";
 
 export async function startCrablineDiscordReplies(params: {
-  adapter: StartedAurotroneCrablineCorrelatedAdapter;
+  adapter: StartedMaxCrablineCorrelatedAdapter;
   state: QaTransportState;
   targets: ReadonlyMap<string, Pick<QaBusInboundMessageInput, "conversation" | "threadId">>;
 }) {

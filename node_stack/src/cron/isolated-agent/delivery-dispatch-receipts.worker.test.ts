@@ -6,7 +6,7 @@ import {
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { seedDeliveryQueueEntry } from "../../infra/delivery-queue-sqlite.test-support.js";
 import { OUTBOUND_DELIVERY_QUEUE_NAME } from "../../infra/outbound/delivery-queue-namespaces.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import {
   readDirectCronDeliveryReceipt,
   waitForCompletedDirectCronDelivery,
@@ -14,7 +14,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -22,7 +22,7 @@ it.each([OUTBOUND_DELIVERY_QUEUE_NAME, "outbound-session-generation-v1"])(
   "selects cron receipts in %s without caller SQL",
   async (queueName) => {
     const stateDir = tempDirs.make("cron-receipt-worker-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const now = Date.now();
     const nativeReceipt = {
       receiptId: "native-receipt",
@@ -70,7 +70,7 @@ it.each([OUTBOUND_DELIVERY_QUEUE_NAME, "outbound-session-generation-v1"])(
       expect(await wait("completed")).toMatchObject({ status: "completed" });
       expect(await wait("abandoned")).toBeUndefined();
       expect(await wait("missing")).toBeUndefined();
-      vi.stubEnv("AUROTRONE_STATE_DIR", otherStateDir);
+      vi.stubEnv("MAX_STATE_DIR", otherStateDir);
       const foreign = await read("confirmed");
       expect(foreign.status).toBe("completed");
       expect(foreign.cronRunReceipt).toBeUndefined();

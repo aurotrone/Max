@@ -8,9 +8,9 @@ import {
 import {
   formatMediaPlaceholderText,
   type MediaPlaceholderTextFact,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/channel-inbound";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import { jidToE164 } from "./targets-runtime.js";
 
 type QuotedMeta = {

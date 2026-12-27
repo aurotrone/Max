@@ -1,9 +1,9 @@
 import { lstatSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import {
   discardLegacyRegistryWorktrees,
@@ -15,7 +15,7 @@ import type { ChannelId } from "../channels/plugins/types.public.js";
 import { resolveDoctorAgentMigrationTargets } from "../commands/doctor-relative-session-store-paths.js";
 import { createConfigRuntimeEnv } from "../config/config-env-vars.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { resolveConfigPath, resolveOAuthDir, resolveStateDir } from "../config/paths.js";
 import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-session-migration.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -23,7 +23,7 @@ import {
   listConfiguredSessionStoreAgentIds,
   resolveConfiguredAgentDatabaseTargets,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   prepareLivePluginDoctorStateMigrationInventory,
   preparePluginDoctorSessionStoreAgentIds,
@@ -52,15 +52,15 @@ import {
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry.js";
-import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "../state/aurotrone-state-db-contract.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry.js";
+import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "../state/max-state-db-contract.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
-import { detectAurotroneStateDatabaseSchemaMigrationsAsync } from "../state/aurotrone-state-db-schema-discovery.js";
-import { detectAurotroneStateDatabaseSchemaMigrations } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  getActiveMaxStateDatabaseReadSnapshotAsync,
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
+import { detectMaxStateDatabaseSchemaMigrationsAsync } from "../state/max-state-db-schema-discovery.js";
+import { detectMaxStateDatabaseSchemaMigrations } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { listLegacyPairingStoreFiles } from "./pairing-files.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
@@ -227,10 +227,10 @@ import {
 const autoMigrateChecked = new Set<string>();
 
 type LegacyStateDetectionParams = {
-  cfg: AurotroneConfigWithLegacyRoster;
-  sourceConfigBeforeMigrations?: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
+  sourceConfigBeforeMigrations?: MaxConfigWithLegacyRoster;
   mode?: "automatic" | "doctor";
-  pluginDoctorConfig?: AurotroneConfig;
+  pluginDoctorConfig?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
   pluginSessionStoreAgentIds?: readonly string[];
@@ -258,12 +258,12 @@ export async function detectLegacyStateMigrations(
   const env = params.env ?? process.env;
   const readEnv = {
     ...env,
-    AUROTRONE_STATE_DIR: resolveStateDir(env, params.homedir ?? os.homedir),
+    MAX_STATE_DIR: resolveStateDir(env, params.homedir ?? os.homedir),
   };
   const inspect = () =>
-    withAurotroneStateDatabaseReadSnapshot(
+    withMaxStateDatabaseReadSnapshot(
       async () => {
-        await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env: readEnv });
+        await getActiveMaxStateDatabaseReadSnapshotAsync({ env: readEnv });
         return detect();
       },
       { env: readEnv, signal: resolveSqliteInspectionSignal() },
@@ -394,7 +394,7 @@ async function detectLegacyStateMigrationsInReadSnapshot(
           ? lstatSync(source.legacyDir, { throwIfNoEntry: false })
             ? {
                 status: "failed" as const,
-                warning: `Legacy agent source is outside the copied state snapshot: ${source.legacyDir}. Run aurotrone doctor --fix on the original installation.`,
+                warning: `Legacy agent source is outside the copied state snapshot: ${source.legacyDir}. Run max doctor --fix on the original installation.`,
               }
             : { status: "empty" as const }
           : await inspectLegacyAgentDirSource(source.legacyDir);
@@ -417,10 +417,10 @@ async function detectLegacyStateMigrationsInReadSnapshot(
   const pluginInstallIndexPath = resolveLegacyInstalledPluginIndexStorePath({ stateDir });
   const hasPluginInstallIndex = safeStatSync(pluginInstallIndexPath)?.isFile() === true;
   const debugProxyCaptureSidecar = detectLegacyDebugProxyCaptureSidecar(stateDir, env);
-  const stateSchemaOptions = { env: { ...env, AUROTRONE_STATE_DIR: stateDir } };
+  const stateSchemaOptions = { env: { ...env, MAX_STATE_DIR: stateDir } };
   const stateSchemaMigrations = asyncInspection
-    ? await detectAurotroneStateDatabaseSchemaMigrationsAsync(stateSchemaOptions)
-    : detectAurotroneStateDatabaseSchemaMigrations(stateSchemaOptions);
+    ? await detectMaxStateDatabaseSchemaMigrationsAsync(stateSchemaOptions)
+    : detectMaxStateDatabaseSchemaMigrations(stateSchemaOptions);
   const worktrees = await detectManagedWorktreeStateMigration({
     env,
     stateDir,
@@ -812,7 +812,7 @@ function buildUnresolvedBlockedMigrationSteps(params: {
   return unresolvedMigrationStepLayout.flatMap(([id, phase, scope]) => {
     const included =
       scope === "all" ||
-      (id === "agent-dir" && Boolean(params.env.AUROTRONE_AGENT_DIR)) ||
+      (id === "agent-dir" && Boolean(params.env.MAX_AGENT_DIR)) ||
       (scope === "doctor" && params.mode === "doctor") ||
       (scope === "automatic" && params.mode === "automatic") ||
       (scope === "doctor-agent" && params.mode === "doctor" && !params.skipAgentScopedMigrations) ||
@@ -873,9 +873,9 @@ function createRetiredCoreStateStep(params: {
     target: [
       {
         kind: "sqlite",
-        path: resolveAurotroneStateSqlitePath({
+        path: resolveMaxStateSqlitePath({
           ...params.env,
-          AUROTRONE_STATE_DIR: params.stateDir,
+          MAX_STATE_DIR: params.stateDir,
         }),
       },
     ],
@@ -888,7 +888,7 @@ function createRetiredCoreStateStep(params: {
           warnings:
             paths.length > 0
               ? [
-                  "Retired state requires aurotrone doctor --fix; original files were left unchanged.",
+                  "Retired state requires max doctor --fix; original files were left unchanged.",
                 ]
               : [],
           warningDisposition: "recoverable",
@@ -896,7 +896,7 @@ function createRetiredCoreStateStep(params: {
       }
       const { repairRetiredDoctorState } =
         await import("../commands/doctor-retired-state-repair.js");
-      return repairRetiredDoctorState({ ...params.env, AUROTRONE_STATE_DIR: params.stateDir });
+      return repairRetiredDoctorState({ ...params.env, MAX_STATE_DIR: params.stateDir });
     },
   };
 }
@@ -957,7 +957,7 @@ function createSessionTargetOutsideSnapshotRefusal(
 }
 
 function createDeferredPluginSessionStoreEndpoints(
-  config: AurotroneConfig,
+  config: MaxConfig,
   inventory: PluginDoctorStateMigrationInventory,
 ): LegacyStateMigrationEndpoint[] {
   const knownPluginIds = new Set(inventory.knownPluginIds);
@@ -988,7 +988,7 @@ function createPluginMigrationPreparationRefusal(params: {
 }
 
 function resolveConfiguredSessionStoreEndpoints(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): LegacyStateMigrationEndpoint[] {
   return uniqueMigrationEndpoints(
@@ -1038,8 +1038,8 @@ type LegacyStateMigrationExecutionPlan = {
   mode: LegacyStateMigrationMode;
   integrityCheck?: "quick" | "full";
   detected: LegacyStateDetection;
-  config: AurotroneConfig;
-  sessionConfig?: AurotroneConfig;
+  config: MaxConfig;
+  sessionConfig?: MaxConfig;
   env: NodeJS.ProcessEnv;
   now?: () => number;
   agentDatabaseEndpoints?: LegacyStateMigrationEndpoint[];
@@ -1049,7 +1049,7 @@ type LegacyStateMigrationExecutionPlan = {
   pluginStateMigrationInventory?: PluginDoctorStateMigrationInventory;
   deferPostSessionPluginMigrations?: boolean;
   legacySessionSurfaces: PreparedLegacySessionSurfaces;
-  beforeWorkspaceStateMigration?: (config: AurotroneConfig) => Promise<void>;
+  beforeWorkspaceStateMigration?: (config: MaxConfig) => Promise<void>;
 };
 
 function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPlan): {
@@ -1060,7 +1060,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
   const stateDir = detected.stateDir;
   const stateDatabase: LegacyStateMigrationEndpoint = {
     kind: "sqlite",
-    path: resolveAurotroneStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: stateDir }),
+    path: resolveMaxStateSqlitePath({ ...env, MAX_STATE_DIR: stateDir }),
   };
   const now = params.now ?? (() => Date.now());
   const isDoctor = params.mode === "doctor";
@@ -1249,7 +1249,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
 
   const managedWorktreePrelude: LegacyStateMigrationStep[] = [
     sharedStep("managed-worktrees", () => {
-      const stateEnv = { ...env, AUROTRONE_STATE_DIR: stateDir };
+      const stateEnv = { ...env, MAX_STATE_DIR: stateDir };
       const discardedWorktrees =
         isDoctor && detected.worktrees.hasLegacy
           ? discardLegacyRegistryWorktrees(stateEnv, detected.worktrees.legacyIds)
@@ -1418,7 +1418,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
                 await import("../commands/doctor-skill-workshop-retire-proposals.js");
               return retireSkillWorkshopProposals({
                 config: params.sessionConfig ?? params.config,
-                env: { ...env, AUROTRONE_STATE_DIR: stateDir },
+                env: { ...env, MAX_STATE_DIR: stateDir },
               });
             }),
             runWithoutFileDetection: true,
@@ -1430,7 +1430,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
               : () =>
                   migrateLegacyChannelPairingState({
                     detected: detected.channelPairing,
-                    env: { ...env, AUROTRONE_STATE_DIR: stateDir },
+                    env: { ...env, MAX_STATE_DIR: stateDir },
                   }),
             false,
             channelPairingRefusal,
@@ -1499,7 +1499,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
       ...finalStep("acp-session-metadata", () =>
         migrateLegacyAcpSessionMetadata({
           cfg: params.sessionConfig ?? params.config,
-          env: isDoctor ? { ...env, AUROTRONE_STATE_DIR: stateDir } : env,
+          env: isDoctor ? { ...env, MAX_STATE_DIR: stateDir } : env,
           now,
           pluginSessionStoreAgentIds,
           legacySessionSurfaces: params.legacySessionSurfaces,
@@ -1508,7 +1508,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
       runWithoutFileDetection: true,
     });
   }
-  if (!params.skipAgentScopedMigrations || env.AUROTRONE_AGENT_DIR) {
+  if (!params.skipAgentScopedMigrations || env.MAX_AGENT_DIR) {
     finalSteps.push(finalStep("agent-dir", () => migrateLegacyAgentDir(detected, now)));
   }
   if (
@@ -1574,9 +1574,9 @@ export async function planLegacyStateMigrationsReadOnly(params: {
     env: params.env,
     snapshot: requestedSnapshot,
   });
-  const rawOAuthDir = (params.env ?? process.env).AUROTRONE_OAUTH_DIR?.trim();
+  const rawOAuthDir = (params.env ?? process.env).MAX_OAUTH_DIR?.trim();
   const callerOAuthDir = rawOAuthDir
-    ? resolveOAuthDir({ ...callerEnv, AUROTRONE_OAUTH_DIR: rawOAuthDir }, requestedSnapshot.stateDir)
+    ? resolveOAuthDir({ ...callerEnv, MAX_OAUTH_DIR: rawOAuthDir }, requestedSnapshot.stateDir)
     : undefined;
   const oauthDirOutsideSnapshot =
     callerOAuthDir !== undefined && !isPathInside(requestedSnapshot.stateDir, callerOAuthDir);
@@ -1590,7 +1590,7 @@ export async function planLegacyStateMigrationsReadOnly(params: {
     snapshot: requestedSnapshot,
   });
   if (callerOAuthDir && !oauthDirOutsideSnapshot) {
-    env.AUROTRONE_OAUTH_DIR = callerOAuthDir;
+    env.MAX_OAUTH_DIR = callerOAuthDir;
   }
   const configBefore = await readLegacyStateMigrationPlanConfig({
     configPath: requestedSnapshot.configPath,
@@ -1801,7 +1801,7 @@ export async function planLegacyStateMigrationsReadOnly(params: {
   let agentTargetRefusal: PreparedLegacyStateMigrationStep["refusal"];
   let agentTargetRefusalEndpoints: LegacyStateMigrationEndpoint[] = [];
   try {
-    registeredDatabases = await inspectAurotroneRegisteredAgentDatabases({
+    registeredDatabases = await inspectMaxRegisteredAgentDatabases({
       env,
       includeIncompatibleSchemaVersions: true,
     });
@@ -2051,7 +2051,7 @@ export async function prepareLegacyStateDatabaseSchema(
 export async function runLegacyStateMigrations(params: {
   detected: LegacyStateDetection;
   integrityCheck?: "quick" | "full";
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
   onStepReceipt?: (receipt: LegacyStateMigrationStepReceipt) => void;
@@ -2071,7 +2071,7 @@ export async function runLegacyStateMigrations(params: {
   };
   const detected = params.detected;
   const env = params.env ?? process.env;
-  const config = params.config ?? ({} as AurotroneConfig);
+  const config = params.config ?? ({} as MaxConfig);
   const buildSteps = (pluginStateMigrationInventory?: PluginDoctorStateMigrationInventory) =>
     buildLegacyStateMigrationSteps({
       mode: "doctor",
@@ -2258,7 +2258,7 @@ async function executeLegacyStateMigrations(
   if (useStartupOnceCache) {
     autoMigrateChecked.add(`${path.resolve(stateDir)}\0${mode}`);
   }
-  const stateEnv = { ...env, AUROTRONE_STATE_DIR: stateDir };
+  const stateEnv = { ...env, MAX_STATE_DIR: stateDir };
   let agentDatabaseMigrationDiscovery = params.agentDatabaseMigrationDiscovery;
   const stateSchemaOptions = { env: stateEnv };
   const configPath = resolveConfigPath(env, stateDir, homedir);
@@ -2523,8 +2523,8 @@ async function executeLegacyStateMigrations(
   try {
     const stateSchemaMigrations =
       mode === "automatic" && !isArtifactPreservingStateRead() && !hasUpdateDoctorMigrationCapture()
-        ? detectAurotroneStateDatabaseSchemaMigrations(stateSchemaOptions)
-        : await detectAurotroneStateDatabaseSchemaMigrationsAsync(stateSchemaOptions);
+        ? detectMaxStateDatabaseSchemaMigrations(stateSchemaOptions)
+        : await detectMaxStateDatabaseSchemaMigrationsAsync(stateSchemaOptions);
     if (stateSchemaMigrations.length > 0) {
       stateSchemaStep = createStateSchemaMigrationStep({
         stateDir,

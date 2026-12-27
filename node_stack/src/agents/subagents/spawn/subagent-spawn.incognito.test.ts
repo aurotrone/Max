@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { patchSessionEntryCore } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../../../config/sessions/session-actor-storage-binding.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { normalizeSessionDeliveryState } from "../../../utils/delivery-context.shared.js";
 import { createSubagentControllerRead } from "../registry/subagent-controller-read.js";
 import {
@@ -35,11 +35,11 @@ let parent: MemoryOwner;
 let sibling: MemoryOwner;
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/subagent-capabilities");
+  vi.stubEnv("MAX_STATE_DIR", "/synthetic/subagent-capabilities");
   const owner = (agentId: string) =>
     memorySessionActorOwners.get({
       agentId,
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId }),
     });
   parent = owner("main");
   sibling = owner("research");

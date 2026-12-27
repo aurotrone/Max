@@ -1,6 +1,6 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { jsonUtf8Bytes } from "../infra/json-utf8-bytes.js";
 import { TRANSCRIPT_OVERSIZED_MESSAGE_PLACEHOLDER } from "../sessions/transcript-display-row.js";
 
@@ -83,7 +83,7 @@ function recoverOversizedMultimodalTranscriptRecord(
   line: string,
   byteLength: number,
 ): Record<string, unknown> | undefined {
-  const markerPrefix = "__aurotrone_omitted_image_";
+  const markerPrefix = "__max_omitted_image_";
   if (line.includes(markerPrefix)) {
     return undefined;
   }
@@ -286,7 +286,7 @@ export function parseTranscriptRecord(line: string): TranscriptRecord | null {
       role,
       ...(idempotencyKey ? { idempotencyKey } : {}),
       content: [{ type: "text", text: TRANSCRIPT_OVERSIZED_MESSAGE_PLACEHOLDER }],
-      __aurotrone: { truncated: true, reason: "oversized" },
+      __max: { truncated: true, reason: "oversized" },
     },
   };
   return {

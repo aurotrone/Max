@@ -1,12 +1,12 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntriesLower } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntriesLower } from "@max/normalization-core/string-normalization";
 import type { ChatType } from "../channels/chat-type.js";
 import { supportsThreadBindingSpawn } from "../channels/conversation-resolution.js";
 import { getChannelPlugin } from "../channels/plugins/index.js";
 import { resolveThreadBindingSpawnPolicy } from "../channels/thread-bindings-policy.js";
 import { resolveChannelCapabilities } from "../config/channel-capabilities.js";
 import type { SessionDeliveryState } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel-constants.js";
 import { normalizeMessageChannel } from "../utils/message-channel-normalize.js";
 import {
@@ -42,7 +42,7 @@ function mergeRuntimeCapabilities(
 }
 
 export function collectRuntimeChannelCapabilities(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   channel?: string | null;
   accountId?: string | null;
   requester?: SpawnRequesterConversationSource;

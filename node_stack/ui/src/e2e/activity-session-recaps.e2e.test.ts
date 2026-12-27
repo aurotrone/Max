@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { pauseVirtualClock } from "../test-helpers/control-ui-e2e.ts";
@@ -8,7 +8,7 @@ import { chatSessionListResponse, installMockGateway } from "./chat-flow.test-su
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Rolling Activity recaps" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const ensureMethod = "sessions.activitySummary.ensure";
 const key = "agent:main:activity-recap";
 const oldText = "Duplicate notification repair needs verification.";

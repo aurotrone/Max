@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import JSON5 from "json5";
 import { z } from "zod";
 
@@ -143,7 +143,7 @@ export async function resolveEnvironmentRecipe(
       return parseDevcontainer(entry, file);
     }
   }
-  const scriptFile = ".aurotrone/worktree-setup.sh";
+  const scriptFile = ".max/worktree-setup.sh";
   const script = await readEntry(scriptFile);
   if (script?.executable) {
     return {
@@ -151,7 +151,7 @@ export async function resolveEnvironmentRecipe(
       identity: script.blob,
       inputs: { [scriptFile]: script.blob },
       env: {},
-      onCreate: ["./.aurotrone/worktree-setup.sh"],
+      onCreate: ["./.max/worktree-setup.sh"],
     };
   }
   for (const file of [
@@ -185,7 +185,7 @@ export async function resolveEnvironmentRecipe(
       detectedInstall = ["npm", "ci"];
     } else {
       detectedInstall =
-        'if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else printf "%s\\n" "Aurotrone: bun install skipped because bun is not on PATH" >&2; fi';
+        'if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else printf "%s\\n" "Max: bun install skipped because bun is not on PATH" >&2; fi';
     }
     return {
       source: "detected",

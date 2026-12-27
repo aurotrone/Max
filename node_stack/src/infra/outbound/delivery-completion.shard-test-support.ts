@@ -39,7 +39,7 @@ export function installRecoveryHooks(register = true, stubState = true) {
   });
   beforeEach(() => {
     if (stubState) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tmpDir());
+      vi.stubEnv("MAX_STATE_DIR", tmpDir());
     }
     if (register) {
       registerMatrix();

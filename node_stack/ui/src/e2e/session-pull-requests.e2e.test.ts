@@ -60,10 +60,10 @@ suite.define(() => {
             pullRequests: [
               {
                 number: 123,
-                owner: "aurotrone",
-                repo: "aurotrone",
+                owner: "max",
+                repo: "max",
                 title: "Synthetic subscription recovery",
-                url: "https://github.com/aurotrone/aurotrone/pull/123",
+                url: "https://github.com/max/Max/pull/123",
                 state: "open",
               },
             ],

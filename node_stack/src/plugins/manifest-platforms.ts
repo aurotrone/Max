@@ -1,4 +1,4 @@
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { PluginManifestDefaultPlatform } from "./manifest-types.js";
 
 const MANIFEST_PLATFORMS: ReadonlySet<string> = new Set<PluginManifestDefaultPlatform>([

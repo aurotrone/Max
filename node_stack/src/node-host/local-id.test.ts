@@ -6,31 +6,31 @@ import {
   loadOrCreateDeviceIdentity,
 } from "../infra/device-identity.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { configureNodeHost } from "./config.js";
 import { resolveLocalNodeId } from "./local-id.js";
 
-const states: AurotroneTestState[] = [];
+const states: MaxTestState[] = [];
 
 async function createState(label: string) {
-  const state = await createAurotroneTestState({ label, layout: "state-only", applyEnv: false });
+  const state = await createMaxTestState({ label, layout: "state-only", applyEnv: false });
   states.push(state);
   return state;
 }
 
-const configure = (state: AurotroneTestState, nodeId?: string) =>
+const configure = (state: MaxTestState, nodeId?: string) =>
   configureNodeHost({ fallbackDisplayName: "Gateway node", gateway: {}, env: state.env, nodeId });
-const concurrentReads = (state: AurotroneTestState) =>
+const concurrentReads = (state: MaxTestState) =>
   Promise.all(Array.from({ length: 6 }, () => resolveLocalNodeId(state.env)));
 const closeDatabase = async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 };
 
 afterEach(async () => {
@@ -92,7 +92,7 @@ it("retries after a failed canonical identity read", async () => {
     expect(result).toMatchObject({
       status: "rejected",
       reason: expect.objectContaining({
-        message: expect.stringContaining("aurotrone doctor --fix"),
+        message: expect.stringContaining("max doctor --fix"),
       }),
     });
   }

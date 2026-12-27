@@ -2,7 +2,7 @@ import type {
   EffectiveSessionCommunicationPolicy,
   SessionCommunicationPolicy,
 } from "../../packages/gateway-protocol/src/session-communication.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type {
   EffectiveSessionCommunicationPolicy,
@@ -10,7 +10,7 @@ export type {
 } from "../../packages/gateway-protocol/src/session-communication.js";
 
 export function resolveSessionCommunicationPolicy(params: {
-  config: Pick<AurotroneConfig, "session">;
+  config: Pick<MaxConfig, "session">;
   entry?: { communication?: SessionCommunicationPolicy };
 }): EffectiveSessionCommunicationPolicy {
   const defaults = params.config.session?.communication;

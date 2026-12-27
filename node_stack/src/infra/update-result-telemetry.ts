@@ -2,15 +2,15 @@ import { resolveConfigPath, resolveIsNixMode } from "../config/paths.js";
 import { isTruthyEnvValue } from "./env.js";
 import type { UpdateResultPayload } from "./update-result-payload.js";
 
-const DEFAULT_ENDPOINT = "https://telemetry.aurotrone.ai/api/latest-version";
+const DEFAULT_ENDPOINT = "https://telemetry.max.ai/api/latest-version";
 const REQUEST_TIMEOUT_MS = 3000;
-const USER_AGENT = "aurotrone-update-result/1";
+const USER_AGENT = "max-update-result/1";
 
 export async function readUpdateResultPolicy(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (
-    isTruthyEnvValue(env.AUROTRONE_NO_AUTO_UPDATE) ||
+    isTruthyEnvValue(env.MAX_NO_AUTO_UPDATE) ||
     isTruthyEnvValue(env.CI) ||
     resolveIsNixMode(env)
   ) {
@@ -34,7 +34,7 @@ export async function sendUpdateResultTelemetry(
     if (process.env.VITEST !== undefined || process.env.NODE_ENV === "test") {
       return;
     }
-    const endpoint = env.AUROTRONE_TELEMETRY_ENDPOINT?.trim() || DEFAULT_ENDPOINT;
+    const endpoint = env.MAX_TELEMETRY_ENDPOINT?.trim() || DEFAULT_ENDPOINT;
     const url = new URL(endpoint);
     if (url.username || url.password || !["https:", "http:"].includes(url.protocol)) {
       return;
@@ -55,7 +55,7 @@ export async function sendUpdateResultTelemetry(
     await capability.body?.cancel();
     if (
       capability.status !== 204 ||
-      capability.headers.get("Aurotrone-Update-Results") !== "2" ||
+      capability.headers.get("Max-Update-Results") !== "2" ||
       !(await readUpdateResultPolicy(env))
     ) {
       return;

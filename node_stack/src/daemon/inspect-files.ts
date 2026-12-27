@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { hasErrnoCode } from "../infra/errno.js";
 import { resolveGatewaySystemdServiceName, isNodeLaunchAgentLabel } from "./constants.js";
 import { detectMarkerLineWithGateway, hasGatewayServiceMarker } from "./inspect-markers.js";
@@ -12,7 +12,7 @@ export type ExtraGatewayService = {
   detail: string;
   sourcePath?: string;
   scope: "user" | "system";
-  marker?: "aurotrone" | "aurotrone";
+  marker?: "max" | "max";
   legacy?: boolean;
   windowsStartupEntry?: string;
 };
@@ -27,9 +27,9 @@ export function isPotentialGatewayServiceName(
   return (
     name === selected ||
     (platform === "darwin"
-      ? (name.startsWith("ai.aurotrone.") && !isNodeLaunchAgentLabel(name)) ||
-        /aurotrone.*gateway/.test(name)
-      : /^(?:aurotrone|aurotrone)(?:$|@|-gateway(?:$|[-.@]))/.test(name))
+      ? (name.startsWith("ai.max.") && !isNodeLaunchAgentLabel(name)) ||
+        /max.*gateway/.test(name)
+      : /^(?:max|max)(?:$|@|-gateway(?:$|[-.@]))/.test(name))
   );
 }
 
@@ -84,7 +84,7 @@ export async function collectServiceFiles(params: {
 
 export function isLegacyLabel(label: string): boolean {
   const lower = normalizeLowercaseStringOrEmpty(label);
-  return lower.includes("aurotrone");
+  return lower.includes("max");
 }
 
 export async function scanSystemdDir(params: {
@@ -108,7 +108,7 @@ export async function scanSystemdDir(params: {
   for (const { entry, name, fullPath, contents: bytes } of candidates) {
     const contents = bytes.toString("utf8");
     const serviceMarker = hasGatewayServiceMarker(parseSystemdInlineEnvironment(contents));
-    const marker = serviceMarker ? "aurotrone" : detectMarkerLineWithGateway(contents);
+    const marker = serviceMarker ? "max" : detectMarkerLineWithGateway(contents);
     if (!marker) {
       continue;
     }
@@ -119,18 +119,18 @@ export async function scanSystemdDir(params: {
       sourcePath: fullPath,
       scope: params.scope,
       marker,
-      legacy: marker !== "aurotrone",
-      managedGateway: marker === "aurotrone",
+      legacy: marker !== "max",
+      managedGateway: marker === "max",
       extra:
         name !== resolveGatewaySystemdServiceName() &&
         !(
-          marker === "aurotrone" &&
+          marker === "max" &&
           !isLegacyLabel(name) &&
           params.scope === "user" &&
           name === params.selectedName
         ) &&
         !serviceMarker &&
-        !(marker === "aurotrone" && name.startsWith("aurotrone-gateway")),
+        !(marker === "max" && name.startsWith("max-gateway")),
     });
   }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import {
   isAssistantRunEvent,
   isTerminalRunEvent,
@@ -31,8 +31,8 @@ import type {
   EnvironmentsListResult,
   GatewayEvent,
   GatewayRequestOptions,
-  AurotroneEvent,
-  AurotroneTransport,
+  MaxEvent,
+  MaxTransport,
   RunCreateParams,
   RunResult,
   SessionCreateParams,
@@ -43,18 +43,18 @@ import type {
   ToolInvokeResult,
 } from "./types.js";
 
-export type AurotroneOptions = {
+export type MaxOptions = {
   gateway?: "auto" | (string & {});
   url?: string;
   token?: string;
   password?: string;
   requestTimeoutMs?: number;
-  transport?: AurotroneTransport;
+  transport?: MaxTransport;
 };
 
 type RunTerminalSource =
   | { kind: "canonical" }
-  | { kind: "chat" | "recovery"; eventType: AurotroneEvent["type"] };
+  | { kind: "chat" | "recovery"; eventType: MaxEvent["type"] };
 
 function normalizeTimeoutMs(timeoutMs: number | undefined): number | undefined {
   if (timeoutMs === undefined) {
@@ -78,7 +78,7 @@ function requireArtifactQueryScope(api: string, params: ArtifactQuery): Artifact
   return params;
 }
 
-export class Aurotrone {
+export class Max {
   readonly agents: AgentsNamespace;
   readonly sessions: SessionsNamespace;
   readonly runs: RunsNamespace;
@@ -88,7 +88,7 @@ export class Aurotrone {
   readonly approvals: ApprovalsNamespace;
   readonly environments: EnvironmentsNamespace;
 
-  private readonly transport: AurotroneTransport;
+  private readonly transport: MaxTransport;
   private readonly replay = new SdkRunReplay();
   private readonly stopReconnectObserver: () => void;
   private connected = false;
@@ -97,7 +97,7 @@ export class Aurotrone {
   private eventPumpReady: Promise<void> | null = null;
   private closePromise: Promise<void> | null = null;
 
-  constructor(options: AurotroneOptions = {}) {
+  constructor(options: MaxOptions = {}) {
     this.transport =
       options.transport ??
       new GatewayClientTransport({
@@ -186,8 +186,8 @@ export class Aurotrone {
 
   runEvents(
     runId: string,
-    filter?: (event: AurotroneEvent) => boolean,
-  ): AsyncIterable<AurotroneEvent> {
+    filter?: (event: MaxEvent) => boolean,
+  ): AsyncIterable<MaxEvent> {
     return {
       [Symbol.asyncIterator]: () => {
         const controller = new AbortController();
@@ -210,11 +210,11 @@ export class Aurotrone {
 
   private assertOpen(): void {
     if (this.closed) {
-      throw new Error("Aurotrone SDK client is closed");
+      throw new Error("Max SDK client is closed");
     }
   }
 
-  async *events(filter?: (event: AurotroneEvent) => boolean): AsyncIterable<AurotroneEvent> {
+  async *events(filter?: (event: MaxEvent) => boolean): AsyncIterable<MaxEvent> {
     await this.connect();
     this.assertOpen();
     for await (const event of this.replay.events.stream(filter)) {
@@ -224,9 +224,9 @@ export class Aurotrone {
 
   private async *iterateRunEvents(
     runId: string,
-    filter?: (event: AurotroneEvent) => boolean,
+    filter?: (event: MaxEvent) => boolean,
     signal?: AbortSignal,
-  ): AsyncGenerator<AurotroneEvent> {
+  ): AsyncGenerator<MaxEvent> {
     await this.connect();
     this.assertOpen();
     if (signal?.aborted) {
@@ -240,7 +240,7 @@ export class Aurotrone {
         ? { kind: "canonical" }
         : undefined;
       let previousChatProjectionText: string | undefined;
-      const toRunStreamEvent = (event: AurotroneEvent): AurotroneEvent | undefined => {
+      const toRunStreamEvent = (event: MaxEvent): MaxEvent | undefined => {
         const data = asRecord(event.data);
         if (
           !event.raw &&
@@ -382,7 +382,7 @@ export class Aurotrone {
 
 export class Agent {
   constructor(
-    private readonly client: Aurotrone,
+    private readonly client: Max,
     readonly id: string,
   ) {}
 
@@ -402,12 +402,12 @@ export class Agent {
 
 export class Run {
   constructor(
-    private readonly client: Aurotrone,
+    private readonly client: Max,
     readonly id: string,
     readonly sessionKey?: string,
   ) {}
 
-  events(filter?: (event: AurotroneEvent) => boolean): AsyncIterable<AurotroneEvent> {
+  events(filter?: (event: MaxEvent) => boolean): AsyncIterable<MaxEvent> {
     return this.client.runEvents(this.id, filter);
   }
 
@@ -446,7 +446,7 @@ export class Run {
 
 export class Session {
   constructor(
-    private readonly client: Aurotrone,
+    private readonly client: Max,
     readonly key: string,
     readonly info?: unknown,
   ) {}
@@ -491,7 +491,7 @@ export class Session {
 }
 
 export class AgentsNamespace {
-  constructor(private readonly client: Aurotrone) {}
+  constructor(private readonly client: Max) {}
 
   async list(params?: Record<string, unknown>): Promise<unknown> {
     return await this.client.request("agents.list", params === undefined ? {} : params);
@@ -515,7 +515,7 @@ export class AgentsNamespace {
 }
 
 export class SessionsNamespace {
-  constructor(private readonly client: Aurotrone) {}
+  constructor(private readonly client: Max) {}
 
   async list(params?: Record<string, unknown>): Promise<unknown> {
     return await this.client.request("sessions.list", params === undefined ? {} : params);
@@ -547,7 +547,7 @@ export class SessionsNamespace {
 }
 
 export class RunsNamespace {
-  constructor(private readonly client: Aurotrone) {}
+  constructor(private readonly client: Max) {}
 
   async create(params: RunCreateParams): Promise<Run> {
     const timeoutMs = normalizeTimeoutMs(params.timeoutMs);
@@ -559,7 +559,7 @@ export class RunsNamespace {
     ].filter((value): value is string => Boolean(value));
     if (unsupported.length > 0) {
       throw new Error(
-        `Aurotrone Gateway does not support per-run SDK option${
+        `Max Gateway does not support per-run SDK option${
           unsupported.length === 1 ? "" : "s"
         } yet: ${unsupported.join(", ")}`,
       );
@@ -604,7 +604,7 @@ export class RunsNamespace {
     return new Run(this.client, runId);
   }
 
-  events(runId: string): AsyncIterable<AurotroneEvent> {
+  events(runId: string): AsyncIterable<MaxEvent> {
     return new Run(this.client, runId).events();
   }
 
@@ -619,7 +619,7 @@ export class RunsNamespace {
 
 class RpcNamespace {
   constructor(
-    protected readonly client: Aurotrone,
+    protected readonly client: Max,
     private readonly prefix: string,
   ) {}
 
@@ -633,7 +633,7 @@ class RpcNamespace {
 }
 
 export class ModelsNamespace extends RpcNamespace {
-  constructor(client: Aurotrone) {
+  constructor(client: Max) {
     super(client, "models");
   }
 
@@ -647,7 +647,7 @@ export class ModelsNamespace extends RpcNamespace {
 }
 
 export class ToolsNamespace extends RpcNamespace {
-  constructor(client: Aurotrone) {
+  constructor(client: Max) {
     super(client, "tools");
   }
 
@@ -677,7 +677,7 @@ export class ToolsNamespace extends RpcNamespace {
 }
 
 export class ArtifactsNamespace extends RpcNamespace {
-  constructor(client: Aurotrone) {
+  constructor(client: Max) {
     super(client, "artifacts");
   }
 
@@ -701,7 +701,7 @@ export class ArtifactsNamespace extends RpcNamespace {
 }
 
 export class ApprovalsNamespace {
-  constructor(private readonly client: Aurotrone) {}
+  constructor(private readonly client: Max) {}
 
   async list(params?: unknown): Promise<unknown> {
     return await this.client.request("exec.approval.list", params === undefined ? {} : params);
@@ -716,7 +716,7 @@ export class ApprovalsNamespace {
 }
 
 export class EnvironmentsNamespace extends RpcNamespace {
-  constructor(client: Aurotrone) {
+  constructor(client: Max) {
     super(client, "environments");
   }
 
@@ -738,6 +738,6 @@ export class EnvironmentsNamespace extends RpcNamespace {
 
   async delete(environmentId: string): Promise<unknown> {
     void environmentId;
-    throw new Error("oc.environments.delete is not supported by the current Aurotrone Gateway yet");
+    throw new Error("oc.environments.delete is not supported by the current Max Gateway yet");
   }
 }

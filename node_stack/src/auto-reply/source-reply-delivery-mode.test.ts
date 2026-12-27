@@ -31,7 +31,7 @@ describe("buildHarnessVisibleReplyGuidance", () => {
         messageToolAvailable: true,
         currentConversation: { agentSessionKey: "agent:main:operator" },
       }),
-    ).toContain("Aurotrone delivers your final response automatically to the caller");
+    ).toContain("Max delivers your final response automatically to the caller");
   });
 
   it.each(["agent:main:main", "agent:main:dashboard:operator"])(
@@ -64,7 +64,7 @@ describe("buildHarnessVisibleReplyGuidance", () => {
         requireExplicitMessageTarget: false,
       }),
     ).toBe(
-      "Use `message` with `final=false` for progress. A send to this conversation (`final=true`, or omitted on a solo send) or an added reaction with `final=true` is your complete reply. Do not repeat it. Otherwise Aurotrone delivers your final response automatically.\n\n" +
+      "Use `message` with `final=false` for progress. A send to this conversation (`final=true`, or omitted on a solo send) or an added reaction with `final=true` is your complete reply. Do not repeat it. Otherwise Max delivers your final response automatically.\n\n" +
         "`send`: `message`; current source is default target. Set `target` only elsewhere.\n\n" +
         "Commentary is optional progress and may be hidden. Answer user questions or status requests received during ongoing work with `message(action=send, final=false)`, then continue the task. Before finishing, deliver every still-pending answer through this turn's visible-reply route. Do not repeat answers already delivered.",
     );

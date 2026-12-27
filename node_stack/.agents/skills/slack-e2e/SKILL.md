@@ -11,7 +11,7 @@ description: Test Slack with Convex-leased user OAuth or QA bots; check credenti
 | --------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------ |
 | Check shared user OAuth                                   | Read-only command below     | User/workspace identity and channel history; no Gateway            |
 | Exercise user-authored text                               | Same command with `--smoke` | Create, read, edit, delete, verify absence; no Gateway reply claim |
-| Prove Aurotrone ingress, replies, tools, files, or restart | Existing QA Lab lane below  | Leased driver/SUT bots and an isolated Gateway                     |
+| Prove Max ingress, replies, tools, files, or restart | Existing QA Lab lane below  | Leased driver/SUT bots and an isolated Gateway                     |
 | Prove real clicks, slash commands, or rendering           | Authorized Slack client     | Actual client observation, not reconstructed API data              |
 
 Start from a source checkout with normal dependencies and an existing Convex
@@ -38,8 +38,8 @@ QA Lab owns the leased bot pair, temporary Gateway, native receipts and private 
 2. Inspect the available scenarios and run readiness:
 
    ```bash
-   pnpm aurotrone qa slack --list-scenarios
-   pnpm aurotrone qa slack --doctor --output-dir .artifacts/qa-e2e/slack-doctor
+   pnpm max qa slack --list-scenarios
+   pnpm max qa slack --doctor --output-dir .artifacts/qa-e2e/slack-doctor
    ```
 
    Doctor checks distinct bots in one workspace, channel access, the Gateway connection and advertised scopes on the actual lease. Missing metadata means unverified capability. Known missing scopes fail the affected operation before dispatch and name the actor and scope; missing file/reaction scopes do not block text-only flows. Distinguish full lifecycle capability from connection readiness. Every run checks its own lease. Refer access failures to the owner; never cycle credentials.
@@ -47,7 +47,7 @@ QA Lab owns the leased bot pair, temporary Gateway, native receipts and private 
 3. Run the native lifecycle recipe:
 
    ```bash
-   pnpm aurotrone qa slack \
+   pnpm max qa slack \
      --scenario-file qa/scenarios/channels/slack-e2e-lifecycle.yaml \
      --output-dir .artifacts/qa-e2e/slack-lifecycle
    ```

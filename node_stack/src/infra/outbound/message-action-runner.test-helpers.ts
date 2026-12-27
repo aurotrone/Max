@@ -6,7 +6,7 @@ import type {
   ChannelMessageActionName,
   ChannelPlugin,
 } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
@@ -396,7 +396,7 @@ export function expectRecordFields(
   }
 }
 
-export const createEnabledMessageActionConfig = (channel: string): AurotroneConfig => ({
+export const createEnabledMessageActionConfig = (channel: string): MaxConfig => ({
   channels: { [channel]: { enabled: true } },
 });
 

@@ -3,11 +3,11 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import type { Model, ProviderContext } from "aurotrone/plugin-sdk/llm";
-import { onLlmRequestActivity } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { toErrorObject as toLintErrorObject } from "max/plugin-sdk/error-runtime";
+import type { Model, ProviderContext } from "max/plugin-sdk/llm";
+import { onLlmRequestActivity } from "max/plugin-sdk/provider-stream-shared";
+import { withProviderAcceptanceObserver } from "max/plugin-sdk/provider-transport-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { resetGoogleVertexAdcState } from "./google-oauth.test-support.js";
@@ -31,7 +31,7 @@ const {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: buildGuardedModelFetchMock,
 }));
@@ -46,7 +46,7 @@ let createGoogleVertexTransportStreamFn: typeof import("./transport-stream.js").
 let resolveGoogleVertexAuthorizedUserHeaders: typeof import("./vertex-adc.js").resolveGoogleVertexAuthorizedUserHeaders;
 
 const MODEL_PROVIDER_REQUEST_TRANSPORT_SYMBOL = Symbol.for(
-  "aurotrone.modelProviderRequestTransport",
+  "max.modelProviderRequestTransport",
 );
 
 function attachModelProviderRequestTransport<TModel extends object>(
@@ -155,7 +155,7 @@ async function useGoogleAuthorizedUserCredentials(
   refreshToken: string,
   quotaProjectId?: string,
 ) {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-google-vertex-${label}-`));
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), `max-google-vertex-${label}-`));
   const credentialsPath = path.join(tempDir, "application_default_credentials.json");
   await writeFile(
     credentialsPath,
@@ -173,7 +173,7 @@ async function useGoogleAuthorizedUserCredentials(
 }
 
 async function useGoogleAuthLibraryCredentials(label: string, token?: string): Promise<void> {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-google-vertex-${label}-`));
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), `max-google-vertex-${label}-`));
   vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", "");
   vi.stubEnv("CLOUDSDK_CONFIG", "");
   vi.stubEnv("HOME", path.join(tempDir, "home"));
@@ -455,7 +455,7 @@ describe("google transport stream", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("aurotrone/plugin-sdk/provider-transport-runtime");
+    vi.doUnmock("max/plugin-sdk/provider-transport-runtime");
     vi.doUnmock("google-auth-library");
     vi.resetModules();
   });
@@ -1058,7 +1058,7 @@ describe("google transport stream", () => {
       "x-goog-api-key": "gemini-api-key",
       "X-Provider": "google",
     });
-    expect(new Headers(init.headers).get("x-goog-api-client")).toMatch(/^aurotrone\//u);
+    expect(new Headers(init.headers).get("x-goog-api-client")).toMatch(/^max\//u);
 
     const payload = parseRequestJsonBody(init);
     expect(payload.cachedContent).toBe("cachedContents/request-cache");
@@ -1425,7 +1425,7 @@ describe("google transport stream", () => {
     { provider: "google", ending: "empty" },
   ])("rejects a $provider stream with $ending terminal output", async ({ provider, ending }) => {
     if (ending === "empty") {
-      vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+      vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     }
     guardedFetchMock.mockResolvedValueOnce(
       ending === "empty"
@@ -1498,7 +1498,7 @@ describe("google transport stream", () => {
   );
 
   it("rotates Gemini LLM API keys when a pre-stream request is rate limited", async () => {
-    vi.stubEnv("AUROTRONE_LIVE_GEMINI_KEY", "");
+    vi.stubEnv("MAX_LIVE_GEMINI_KEY", "");
     vi.stubEnv("GEMINI_API_KEYS", "gemini-key-2");
     guardedFetchMock.mockResolvedValueOnce(buildRateLimitResponse());
     mockGoogleTextResponse("recovered");
@@ -1565,7 +1565,7 @@ describe("google transport stream", () => {
         "http://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:streamGenerateContent?alt=sse",
     },
   ])("$name", async ({ model, options, expectedHeaders, expectedUrl, omitApiKeyHeader }) => {
-    vi.stubEnv("AUROTRONE_LIVE_GEMINI_KEY", "");
+    vi.stubEnv("MAX_LIVE_GEMINI_KEY", "");
     vi.stubEnv("GEMINI_API_KEYS", "gemini-env-key");
     guardedFetchMock.mockResolvedValueOnce(buildRateLimitResponse());
 
@@ -1813,7 +1813,7 @@ describe("google transport stream", () => {
   )(
     "retries $modelId with $retryThinkingLevel thinking when the first $stalledPhase stalls",
     async ({ modelId, retryThinkingLevel, stalledPhase }) => {
-      vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+      vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
       guardedFetchMock.mockImplementationOnce((_url: string, init?: RequestInit) =>
         stalledPhase === "response body"
           ? Promise.resolve(
@@ -1871,7 +1871,7 @@ describe("google transport stream", () => {
   );
 
   it("does not retry when provider acceptance observation fails", async () => {
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     let cancelCalled = false;
     guardedFetchMock.mockResolvedValueOnce(
       buildOpenRawSseResponse({
@@ -1899,7 +1899,7 @@ describe("google transport stream", () => {
   });
 
   it("aborts a pending response callback without retrying", async () => {
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "1000");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "1000");
     const controller = new AbortController();
     const cancel = vi.fn();
     guardedFetchMock.mockResolvedValueOnce(
@@ -1941,7 +1941,7 @@ describe("google transport stream", () => {
 
   it("retries when a pending response callback reaches the Gemini first-response deadline", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     const cancel = vi.fn();
     guardedFetchMock.mockResolvedValueOnce(
       buildOpenRawSseResponse({
@@ -1975,7 +1975,7 @@ describe("google transport stream", () => {
   });
 
   it("keeps oversized-video shedding in the Gemini 3 retry payload", async () => {
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     guardedFetchMock.mockResolvedValueOnce(
       new Response(new ReadableStream<Uint8Array>(), {
         headers: { "content-type": "text/event-stream" },
@@ -2014,7 +2014,7 @@ describe("google transport stream", () => {
   });
 
   it("does not retry when an external abort interrupts a stalled Gemini 3 response body", async () => {
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "1000");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "1000");
     const controller = new AbortController();
     const { promise: bodyRead, resolve: resolveBodyRead } = Promise.withResolvers<void>();
     const cancel = vi.fn();
@@ -2047,7 +2047,7 @@ describe("google transport stream", () => {
   });
 
   it("keeps streaming after the first Gemini 3 chunk arrives before the retry deadline", async () => {
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     guardedFetchMock.mockResolvedValueOnce(
       buildDelayedSecondSseResponse({
         first: {
@@ -2100,7 +2100,7 @@ describe("google transport stream", () => {
   );
 
   it("never refreshes stale home ADC when the selected Cloud SDK directory has no credentials", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-stale-home-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "max-google-vertex-stale-home-"));
     const homeCredentialsDir = path.join(tempDir, "home", ".config", "gcloud");
     await mkdir(homeCredentialsDir, { recursive: true });
     await writeFile(
@@ -2131,7 +2131,7 @@ describe("google transport stream", () => {
   });
 
   it("bounds Google Vertex ADC files before google-auth-library reads them", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-adc-file-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "max-google-vertex-adc-file-"));
     const credentialsPath = path.join(tempDir, "application_default_credentials.json");
     const credentials = {
       type: "service_account",
@@ -2252,7 +2252,7 @@ describe("google transport stream", () => {
         );
       } else if (credentialType === "service_account") {
         const tempDir = await mkdtemp(
-          path.join(os.tmpdir(), "aurotrone-google-vertex-quota-service-"),
+          path.join(os.tmpdir(), "max-google-vertex-quota-service-"),
         );
         const credentialsPath = path.join(tempDir, "application_default_credentials.json");
         await writeFile(
@@ -2268,7 +2268,7 @@ describe("google transport stream", () => {
         googleAuthGetAccessTokenMock.mockResolvedValueOnce("fixture-vertex-token");
       } else {
         const tempDir = await mkdtemp(
-          path.join(os.tmpdir(), "aurotrone-google-vertex-quota-metadata-"),
+          path.join(os.tmpdir(), "max-google-vertex-quota-metadata-"),
         );
         vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", "");
         vi.stubEnv("HOME", path.join(tempDir, "home"));
@@ -2396,7 +2396,7 @@ describe("google transport stream", () => {
   });
 
   it("refreshes authorized_user ADC from the Windows APPDATA fallback for Google Vertex requests", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-appdata-adc-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "max-google-vertex-appdata-adc-"));
     const homeDir = path.join(tempDir, "home");
     const appDataDir = path.join(tempDir, "AppData", "Roaming");
     const fallbackDir = path.join(appDataDir, "gcloud");
@@ -2442,7 +2442,7 @@ describe("google transport stream", () => {
     {
       name: "treats the Google transport alias as the same route for signature replay",
       modelId: "gemini-3.1-pro-preview",
-      api: "aurotrone-google-generative-ai-transport",
+      api: "max-google-generative-ai-transport",
       signature: "Y2FsbF9zaWdfYWxpYXNfMQ==",
       messages: [
         googleToolCallAssistantTurn({ thoughtSignature: "Y2FsbF9zaWdfYWxpYXNfMQ==" }),
@@ -2490,8 +2490,8 @@ describe("google transport stream", () => {
         id: "gemini-3.1-pro-preview",
         name: "Gemini 3.1 Pro Preview",
       }),
-      api: "aurotrone-google-generative-ai-transport",
-    } as Model<"aurotrone-google-generative-ai-transport">;
+      api: "max-google-generative-ai-transport",
+    } as Model<"max-google-generative-ai-transport">;
 
     const params = buildGoogleGenerativeAiParams(model, {
       messages: [

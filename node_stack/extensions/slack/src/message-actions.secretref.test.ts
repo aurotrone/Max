@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { listSlackMessageActions } from "./message-actions.js";
 
@@ -11,14 +11,14 @@ describe("Slack message actions with an unavailable account SecretRef", () => {
             botToken: {
               source: "env",
               provider: "default",
-              id: "AUROTRONE_TEST_MISSING_SLACK_BOT_TOKEN",
+              id: "MAX_TEST_MISSING_SLACK_BOT_TOKEN",
             },
           },
           healthy: { botToken: "xoxb-healthy" },
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 
   it("keeps healthy account actions discoverable", () => {
     expect(listSlackMessageActions(cfg)).toContain("send");

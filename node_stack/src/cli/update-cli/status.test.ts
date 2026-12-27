@@ -34,12 +34,12 @@ import * as reportHealth from "../../infra/update-run-report-health.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { captureRetainedNativeWorkerSource } from "../../infra/worker-native-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync as closeState,
-  closeAurotroneStateDatabaseForTest as closeStateForTest,
-  openAurotroneStateDatabase as openState,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath as statePathFor } from "../../state/aurotrone-state-db.paths.js";
-import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
+  closeMaxStateDatabaseAsync as closeState,
+  closeMaxStateDatabaseForTest as closeStateForTest,
+  openMaxStateDatabase as openState,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath as statePathFor } from "../../state/max-state-db.paths.js";
+import { claimMaxStateOwnership } from "../../state/max-state-ownership-operations.js";
 import * as packageWriteAccess from "../../update/package-write-access.js";
 import { VERSION } from "../../version.js";
 import * as restartHealthProbe from "../daemon-cli/restart-health-probe.js";
@@ -91,7 +91,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 vi.mock("../../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../infra/update-check.js")>()),
   checkUpdateStatus: async () => ({
-    root: "/fixture/aurotrone",
+    root: "/fixture/max",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "2026.9.2" },
@@ -99,7 +99,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
-  resolveUpdateRoot: async () => "/fixture/aurotrone",
+  resolveUpdateRoot: async () => "/fixture/max",
 }));
 
 const tempDirs = createTempDirTracker();
@@ -135,9 +135,9 @@ beforeEach(() => {
   callGateway.mockReset().mockRejectedValue(new Error("Gateway unavailable"));
   service.readCommand.mockResolvedValue(null);
   service.audit.mockResolvedValue({ ok: true, issues: [] });
-  const stateDir = tempDirs.make("aurotrone-update-status-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  const stateDir = tempDirs.make("max-update-status-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
 });
 
 it("names the service-account write refusal and the selected root update command", async () => {
@@ -151,7 +151,7 @@ it("names the service-account write refusal and the selected root update command
   expectOutput(
     "Automatic core updates cannot apply",
     "package is not writable by the service account",
-    "sudo aurotrone update --yes --tag beta",
+    "sudo max update --yes --tag beta",
   );
 });
 
@@ -166,10 +166,10 @@ it.each([
   { name: "app-owned pending", selected: "0.0.1", build: "resident-build", phase: "pending" },
 ] as const)("separates CLI, selected release and observed Gateway: $name", async (variant) => {
   const fixture = { phase: undefined, remote: false, ...variant };
-  const state = process.env.AUROTRONE_STATE_DIR!;
+  const state = process.env.MAX_STATE_DIR!;
   const prefix = path.join(state, "git-install");
-  const selected = path.join(prefix, "releases", "resident", "aurotrone");
-  const cli = path.join(state, "npm", "aurotrone");
+  const selected = path.join(prefix, "releases", "resident", "max");
+  const cli = path.join(state, "npm", "max");
   for (const [root, version, buildId] of [
     [cli, VERSION, "cli-build"],
     [selected, fixture.selected, fixture.build],
@@ -177,19 +177,19 @@ it.each([
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version }),
+      JSON.stringify({ name: "max", version }),
     );
     await fs.writeFile(path.join(root, "dist", "build-info.json"), JSON.stringify({ buildId }));
   }
-  await fs.symlink(selected, path.join(prefix, "aurotrone"), "dir");
+  await fs.symlink(selected, path.join(prefix, "max"), "dir");
   if (fixture.name.startsWith("app-owned")) {
     await fs.writeFile(
-      path.join(selected, "aurotrone-install-owner.json"),
+      path.join(selected, "max-install-owner.json"),
       JSON.stringify({
         schemaVersion: 1,
         owner: "macos-app",
-        displayName: "Aurotrone.app",
-        updateHint: "Update Aurotrone.app to update this Gateway.",
+        displayName: "Max.app",
+        updateHint: "Update Max.app to update this Gateway.",
       }),
     );
   }
@@ -198,7 +198,7 @@ it.each([
         v: 2,
         runId: "fixture-trial",
         phase: fixture.phase,
-        target: path.join(state, "checkout", "aurotrone"),
+        target: path.join(state, "checkout", "max"),
         previous: selected,
         version: "9999.0.1",
         buildId: "candidate-build",
@@ -224,7 +224,7 @@ it.each([
       gateway: { mode: "remote" },
     });
   }
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
+  vi.stubEnv("MAX_PROFILE", "work");
   if (fixture.name === "app-owned" || fixture.name === "app-owned pending") {
     vi.mocked(packageWriteAccess.canWriteUpdatePackage).mockResolvedValue(false);
   }
@@ -246,7 +246,7 @@ it.each([
   expect(outputText()).not.toMatch(/up to date/i);
   if (fixture.name === "older npm") {
     expect(result.releaseStatus.notice).toContain(
-      `aurotrone --profile work update --tag ${VERSION}`,
+      `max --profile work update --tag ${VERSION}`,
     );
     expectOutput("not downgraded");
   } else if (fixture.name === "app-owned pending") {
@@ -254,15 +254,15 @@ it.each([
       `${VERSION} is installed but is not selected by the resident launcher.`,
     );
     expect(result.releaseStatus.releaseOwner).toMatchObject({ owner: "macos-app" });
-    expect(outputText()).not.toContain("sudo aurotrone update");
-    expect(outputText()).not.toContain("Run: aurotrone --profile work update");
+    expect(outputText()).not.toContain("sudo max update");
+    expect(outputText()).not.toContain("Run: max --profile work update");
   } else if (fixture.name.startsWith("app-owned")) {
     expect(result.releaseStatus.notice).toBe(
-      "Aurotrone.app selected the active release, so this CLI cannot update it. To hand Gateway updates to this installation, follow https://docs.aurotrone.ai/platforms/mac/switch-to-npm",
+      "Max.app selected the active release, so this CLI cannot update it. To hand Gateway updates to this installation, follow https://docs.max.ai/platforms/mac/switch-to-npm",
     );
-    expect(outputText()).not.toContain("sudo aurotrone update");
+    expect(outputText()).not.toContain("sudo max update");
   } else if (fixture.name === "newer npm" || fixture.name === "unknown build") {
-    expect(result.releaseStatus.notice).toContain("aurotrone --profile work update");
+    expect(result.releaseStatus.notice).toContain("max --profile work update");
   }
   if (fixture.phase) {
     expectOutput("Release trial", "9999.0.1 · Git build of", fixture.phase);
@@ -278,19 +278,19 @@ it.each([
 });
 
 it("names the selected release directory once when the resident launcher reports a selection", async () => {
-  const state = process.env.AUROTRONE_STATE_DIR!;
+  const state = process.env.MAX_STATE_DIR!;
   const prefix = path.join(state, "git-install");
-  const resident = path.join(prefix, "releases", "resident", "aurotrone");
+  const resident = path.join(prefix, "releases", "resident", "max");
   await fs.mkdir(path.join(resident, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(resident, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: VERSION }),
+    JSON.stringify({ name: "max", version: VERSION }),
   );
   await fs.writeFile(
     path.join(resident, "dist", "build-info.json"),
     JSON.stringify({ buildId: "resident-build" }),
   );
-  await fs.symlink(resident, path.join(prefix, "aurotrone"), "dir");
+  await fs.symlink(resident, path.join(prefix, "max"), "dir");
 
   const releases = createPackageReleasePrefixFixture(tempDirs.make("update-status-releases-"));
   releases.addRelease("selected-release", VERSION, "resident-build");
@@ -306,7 +306,7 @@ it("names the selected release directory once when the resident launcher reports
     unavailablePlugins: [],
     channelProbeErrors: [],
   });
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
+  vi.stubEnv("MAX_PROFILE", "work");
 
   const output = await textStatus();
   expect(output.match(/Active release/g) ?? []).toHaveLength(1);
@@ -339,7 +339,7 @@ it.each([
       trigger: "chat",
       target: { kind: "git", channel: "dev" },
       before: { version: installed },
-      origin: { nextAction: "Run aurotrone update." },
+      origin: { nextAction: "Run max update." },
     });
     if (recorded) {
       recordUpdateRunVerification(run.runId, { serviceRunning: true, runningVersion: recorded });
@@ -352,9 +352,9 @@ it.each([
     await updateStatus({});
     if (historical) {
       expectOutput("Last update run failed (preflight-no-good-commit)");
-      expect(outputText()).not.toContain("Run aurotrone update.");
+      expect(outputText()).not.toContain("Run max update.");
     } else {
-      expectOutput("Aurotrone couldn't finish updating", "Run aurotrone update.");
+      expectOutput("Max couldn't finish updating", "Run max update.");
     }
   },
 );
@@ -450,7 +450,7 @@ it.each(["late failure", "already reported", "not applicable"] as const)(
   "reports refused restart recovery inspection once (%s)",
   async (outcome) => {
     const message = "Effective LaunchAgent service command could not be inspected.";
-    const nextAction = "Run aurotrone triage to investigate the service.";
+    const nextAction = "Run max triage to investigate the service.";
     const { runId } = createUpdateRun({ trigger: "cli" });
     finishUpdateRun(runId, { status: "failed", reason: "service-revalidation-failed", nextAction });
     const recovery = vi.spyOn(refusedRestartRecovery, "resolveRefusedRestartRecovery");
@@ -476,7 +476,7 @@ it.each(["late failure", "already reported", "not applicable"] as const)(
         : [
             (outcome === "already reported"
               ? "service command unavailable: "
-              : "Aurotrone couldn’t check how to restart the Gateway: ") + message,
+              : "Max couldn’t check how to restart the Gateway: ") + message,
           ],
     );
   },
@@ -484,12 +484,12 @@ it.each(["late failure", "already reported", "not applicable"] as const)(
 
 it.each([false, true])("immutable coverage, not package updates (JSON: %s)", async (json) => {
   const immutable = {
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     currentSha: "a".repeat(40),
-    currentPath: `/opt/aurotrone/releases/${"a".repeat(40)}`,
+    currentPath: `/opt/max/releases/${"a".repeat(40)}`,
     prepared: {
       sha: "b".repeat(40),
-      path: `/opt/aurotrone/releases/${"b".repeat(40)}`,
+      path: `/opt/max/releases/${"b".repeat(40)}`,
       buildDigest: "c".repeat(64),
       preparedAtMs: 123,
     },
@@ -514,7 +514,7 @@ it.each([false, true])("immutable coverage, not package updates (JSON: %s)", asy
     return;
   }
   expectOutput(
-    "immutable (/opt/aurotrone)",
+    "immutable (/opt/max)",
     "aaaaaaaaaaaa",
     "prepared bbbbbbbbbbbb",
     "activation unavailable",
@@ -602,7 +602,7 @@ it.each([true, false])(
     await closeState();
     closeStateForTest();
     const workerThreads = process.getBuiltinModule("node:worker_threads");
-    const admissionKey = "aurotrone.sqliteNativeRuntimeAdmission";
+    const admissionKey = "max.sqliteNativeRuntimeAdmission";
     const inheritedAdmission = workerThreads.getEnvironmentData(admissionKey);
     onTestFinished(() => workerThreads.setEnvironmentData(admissionKey, inheritedAdmission));
     workerThreads.setEnvironmentData(admissionKey, undefined);
@@ -635,8 +635,8 @@ it.each([true, false])(
     });
     const command = await import("./status.js");
     const ledger = await import("../../infra/update-run-ledger.js");
-    const readOwner = await import("../../state/aurotrone-state-db-readonly.js");
-    const workerRead = vi.spyOn(readOwner, "executeExistingAurotroneStateRead");
+    const readOwner = await import("../../state/max-state-db-readonly.js");
+    const workerRead = vi.spyOn(readOwner, "executeExistingMaxStateRead");
     let nativeFailure: unknown;
     expect(() => {
       try {
@@ -665,7 +665,7 @@ it.each([true, false])(
       expect(result).not.toHaveProperty("abandonedRun");
     } else {
       expectOutput(
-        "Aurotrone update status",
+        "Max update status",
         "Update run status unavailable:",
         "SQLite 3.51.2",
         "nvm install 26",
@@ -686,7 +686,7 @@ it.each([
     versions: { ...process.versions, node: "26.12.1" },
   });
   service.readCommand.mockResolvedValue({
-    programArguments: ["/fixture/node", "aurotrone.mjs", "gateway"],
+    programArguments: ["/fixture/node", "max.mjs", "gateway"],
   });
   service.resolveNodeRuntimeInfo.mockResolvedValue({
     status: state === "unsupported" ? "unsupported" : "supported",
@@ -702,7 +702,7 @@ it.each([
           source: "gateway-service",
           message: expect.stringContaining(version),
           requirement: expect.stringContaining(">=24.16.0 <25, or >=26.1.0"),
-          fixHint: expect.stringContaining("https://aurotrone.ai/install.sh"),
+          fixHint: expect.stringContaining("https://max.ai/install.sh"),
         },
       ],
     });
@@ -730,7 +730,7 @@ it.each([false, true])(
   "prioritizes an active update over availability (finished=%s)",
   async (finished) => {
     vi.spyOn(updateCheck, "checkUpdateStatus").mockResolvedValue({
-      root: "/fixture/aurotrone",
+      root: "/fixture/max",
       installKind: "package",
       packageManager: "npm",
       registry: { latestVersion: "9999.0.0" },
@@ -741,7 +741,7 @@ it.each([false, true])(
         {
           pluginId: "sample",
           reason: "Plugin upgrade did not complete.",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
         },
       ],
     });
@@ -755,7 +755,7 @@ it.each([false, true])(
     expect(output.includes("Let the current update or repair finish")).toBe(!finished);
     if (!finished) {
       expect(output).toContain("in progress · validating");
-      expect(output.trim()).toMatch(/run `aurotrone update status` in your terminal\.$/);
+      expect(output.trim()).toMatch(/run `max update status` in your terminal\.$/);
     }
     expect(await jsonStatus()).toMatchObject({
       availability: { available: true },
@@ -765,7 +765,7 @@ it.each([false, true])(
 
 it.each([true, false])("unreadable migration preserves availability (JSON: %s)", async (json) => {
   const storePath = path.join(
-    process.env.AUROTRONE_STATE_DIR!,
+    process.env.MAX_STATE_DIR!,
     "agents",
     "main",
     "sessions",
@@ -776,11 +776,11 @@ it.each([true, false])("unreadable migration preserves availability (JSON: %s)",
       agentId: "main",
       storePath,
       sqlitePath: path.join(
-        process.env.AUROTRONE_STATE_DIR!,
+        process.env.MAX_STATE_DIR!,
         "agents",
         "main",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       ),
     },
   ]);
@@ -794,7 +794,7 @@ it.each([true, false])("unreadable migration preserves availability (JSON: %s)",
       {
         pluginId: "codex",
         reason: "The configured plugin package is missing.",
-        command: "aurotrone plugins install @aurotrone/codex",
+        command: "max plugins install @max/codex",
       },
     ],
   });
@@ -811,7 +811,7 @@ it.each([true, false])("unreadable migration preserves availability (JSON: %s)",
     expect(result.migrationWarnings).toEqual([`${storePath}: [entry_invalid] Missing sessionId.`]);
   } else {
     expectOutput(
-      "Aurotrone update status",
+      "Max update status",
       "Pending migration status unavailable:",
       "Missing sessionId.",
     );
@@ -819,11 +819,11 @@ it.each([true, false])("unreadable migration preserves availability (JSON: %s)",
 });
 
 it("separates validated import notices from current warnings without changing retained evidence", async () => {
-  const stateDir = process.env.AUROTRONE_STATE_DIR!;
+  const stateDir = process.env.MAX_STATE_DIR!;
   const targets = ["main", "other"].map((agentId) => ({
     agentId,
     storePath: path.join(stateDir, "agents", agentId, "sessions", "sessions.json"),
-    sqlitePath: path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    sqlitePath: path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"),
   }));
   const warnings = [
     { code: "entry_invalid", message: "Missing sessionId.", sessionKey: "agent:main:invalid" },
@@ -882,10 +882,10 @@ it("preserves readable history when reconciliation is refused", async () => {
   const clock = vi.spyOn(Date, "now").mockReturnValue(now - 25 * 60 * 60_000);
   const run = createUpdateRun({ trigger: "cli" });
   clock.mockReturnValue(now);
-  claimAurotroneStateOwnership("test-supervisor", {
-    env: { ...process.env, AUROTRONE_SUPERVISOR_MODE: "external" },
+  claimMaxStateOwnership("test-supervisor", {
+    env: { ...process.env, MAX_SUPERVISOR_MODE: "external" },
   });
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
+  vi.stubEnv("MAX_SUPERVISOR_MODE", "");
   await textStatus();
   expectOutput(run.runId, "Update run reconciliation failed:");
   expect(outputText()).not.toContain("Update run status unavailable:");
@@ -919,7 +919,7 @@ it.each(["none", "active"])(
     expect(output).toContain("treated as abandoned after 24 h");
     expect(output.includes("Historical update:")).toBe(laterRun !== "none");
     expect(output.includes("Last recorded update (")).toBe(laterRun !== "active");
-    expect(output.includes("run `aurotrone update` to retry.")).toBe(laterRun === "none");
+    expect(output.includes("run `max update` to retry.")).toBe(laterRun === "none");
     expect(findActiveUpdateRun()?.runId).toBe(laterRun === "active" ? currentRunId : undefined);
     const result = await jsonStatus();
     expect((result.activeRun ?? result.lastRun)?.runId).toBe(currentRunId);
@@ -936,16 +936,16 @@ it.each(["none", "active"])(
 
 it("reports temporarily unavailable progress during offline maintenance", async () => {
   vi.spyOn(updateCheck, "checkUpdateStatus").mockResolvedValue({
-    root: "/fixture/aurotrone",
+    root: "/fixture/max",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "9999.0.0" },
   });
-  const selected = path.join(process.env.AUROTRONE_STATE_DIR!, "git-install", "aurotrone");
+  const selected = path.join(process.env.MAX_STATE_DIR!, "git-install", "max");
   await fs.mkdir(selected, { recursive: true });
   await fs.writeFile(
     path.join(selected, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "9999.0.1" }),
+    JSON.stringify({ name: "max", version: "9999.0.1" }),
   );
   const run = createUpdateRun({ trigger: "cli" });
   recordUpdateRunPhase(run.runId, "validating");
@@ -955,7 +955,7 @@ it("reports temporarily unavailable progress during offline maintenance", async 
   const owner = await captureRetainedNativeWorkerSource({
     runtimeGeneration: undefined,
   }).captureIndependentResource(
-    new URL("../../state/aurotrone-state-read-maintenance.test-support.ts", import.meta.url),
+    new URL("../../state/max-state-read-maintenance.test-support.ts", import.meta.url),
     { databasePath, kind: "offline" },
   );
   let report;
@@ -1021,7 +1021,7 @@ it("does not publish partial history when the latest terminal row is unreadable"
 });
 
 it.each([undefined, "work"])("abandoned history stays read-only (profile=%s)", async (profile) => {
-  vi.stubEnv("AUROTRONE_PROFILE", profile);
+  vi.stubEnv("MAX_PROFILE", profile);
   const now = Date.now();
   const lastActivity = now - ABANDONED_UPDATE_RUN_MS - 10;
   const driver = readUpdateRunDriver();
@@ -1040,7 +1040,7 @@ it.each([undefined, "work"])("abandoned history stays read-only (profile=%s)", a
   vi.mocked(Date.now).mockReturnValue(now);
   await updateStatus({});
   expect(getUpdateRun(created.runId)).toEqual(recorded);
-  const cli = `aurotrone${profile ? " --profile work" : ""}`;
+  const cli = `max${profile ? " --profile work" : ""}`;
   expectOutput(
     "Abandoned update detected;",
     `Stop the Gateway first (${cli} gateway stop --force)`,

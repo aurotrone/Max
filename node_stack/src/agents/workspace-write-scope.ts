@@ -6,7 +6,7 @@ import {
   readFileHandleBounded,
   resolvePathPrefix,
   resolvePathPrefixSync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import { readGitMetadataFile } from "../infra/git-root.js";
 import {
   hasNodeErrorCode,

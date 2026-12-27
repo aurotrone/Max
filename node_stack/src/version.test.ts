@@ -14,7 +14,7 @@ import {
   resolveUsableRuntimeVersion,
 } from "./version.js";
 
-const versionFixtureRoot = createSuiteTempRootTracker({ prefix: "aurotrone-version-" });
+const versionFixtureRoot = createSuiteTempRootTracker({ prefix: "max-version-" });
 
 beforeAll(() => versionFixtureRoot.setup());
 afterAll(() => versionFixtureRoot.cleanup());
@@ -28,7 +28,7 @@ async function versionFixture(files: Record<string, unknown>) {
   return pathToFileURL(path.join(root, "dist/plugin-sdk/core.js")).href;
 }
 
-const sourcePackage = { name: "aurotrone", version: "2" };
+const sourcePackage = { name: "max", version: "2" };
 it.each([
   [{ "package.json": sourcePackage, "build-info.json": { version: "1" } }, "1"],
   [{ "package.json": sourcePackage }, "2"],
@@ -90,8 +90,8 @@ it.each([
   [false, "2026.4.8", "2026.4.8"],
 ] as const)("selects compatibility version (%s, %s)", (useProcess, override, expected) => {
   const env = {
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: override,
-    AUROTRONE_VERSION: "2026.3.99",
+    MAX_COMPATIBILITY_HOST_VERSION: override,
+    MAX_VERSION: "2026.3.99",
     npm_package_version: "2026.3.97",
   };
   withEnv(env, () =>
@@ -106,8 +106,8 @@ it("normalizes runtime version candidate for fallback handling", () => {
 });
 
 it("prefers runtime VERSION over package markers and ignores unusable env values", () => {
-  const resolve = (AUROTRONE_VERSION: string, npm_package_version: string, fallback?: string) =>
-    resolveRuntimeServiceVersion({ AUROTRONE_VERSION, npm_package_version }, fallback);
+  const resolve = (MAX_VERSION: string, npm_package_version: string, fallback?: string) =>
+    resolveRuntimeServiceVersion({ MAX_VERSION, npm_package_version }, fallback);
   expect(resolve("   ", "1.0.0", "fallback")).toBe(VERSION);
   expect(resolve("undefined", "1.0.0-package")).toBe(VERSION);
 });

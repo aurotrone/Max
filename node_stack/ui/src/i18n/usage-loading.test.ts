@@ -61,7 +61,7 @@ describe("Usage English loading", () => {
     );
     expect(manager.t("usage.export.label")).toBe("Export");
     expect(manager.t("usage.export.changed")).toBe(
-      "Aurotrone couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
+      "Max couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
     );
   });
 });

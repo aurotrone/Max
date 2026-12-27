@@ -3,18 +3,18 @@ import { createServer } from "node:http";
 import { createConnection, type AddressInfo } from "node:net";
 import { text } from "node:stream/consumers";
 import { promisify } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromDangerouslyAllowPrivateNetwork,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/ssrf-runtime";
+import { canonicalizeWebhookRouteKey } from "max/plugin-sdk/webhook-ingress";
 import { afterAll, expect, onTestFinished, vi } from "vitest";
-import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
+import type { MaxConfig, RuntimeEnv } from "../runtime-api.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { FeishuStatusSink, monitorFeishuProvider } from "./monitor.js";
 import type { ResolvedFeishuAccount } from "./types.js";
@@ -191,7 +191,7 @@ export async function sendRawSignedFeishuRequest(params: {
   return text(socket);
 }
 
-export function buildWebhookConfig(params: WebhookConfigParams): AurotroneConfig {
+export function buildWebhookConfig(params: WebhookConfigParams): MaxConfig {
   const accounts = {
     [params.accountId]: {
       ...webhookDefaults,
@@ -202,7 +202,7 @@ export function buildWebhookConfig(params: WebhookConfigParams): AurotroneConfig
       verificationToken: params.verificationToken,
     },
   };
-  return { channels: { feishu: { enabled: true, accounts } } } as AurotroneConfig;
+  return { channels: { feishu: { enabled: true, accounts } } } as MaxConfig;
 }
 
 export async function withRunningWebhookMonitor(

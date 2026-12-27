@@ -55,7 +55,7 @@ describe("CLI startup benchmark script spawners", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function budgetFixture() {
-    const tmpDir = tempDirs.make("aurotrone-bench-budget-");
+    const tmpDir = tempDirs.make("max-bench-budget-");
     const baselinePath = path.join(tmpDir, "baseline.json");
     const reportPath = path.join(tmpDir, "current.json");
     return {
@@ -78,7 +78,7 @@ describe("CLI startup benchmark script spawners", () => {
     fs.writeFileSync(
       entryPath,
       [
-        'if (process.env.AUROTRONE_BENCH_MEMORY) throw new Error("unexpected runtime RSS sidecar");',
+        'if (process.env.MAX_BENCH_MEMORY) throw new Error("unexpected runtime RSS sidecar");',
         "const usage = process.resourceUsage();",
         "process.resourceUsage = () => ({ ...usage, maxRSS: Number(process.env.FIXTURE_RSS_MB) * 1024 });",
         'console.log("ready");',
@@ -105,8 +105,8 @@ describe("CLI startup benchmark script spawners", () => {
       expect(report.primary.cases[0].samples[0].maxRssMb).toBe(rss);
       const checked = checkBudget(["--preset", "startup"], {
         ...process.env,
-        AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
-        AUROTRONE_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20",
+        MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
+        MAX_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20",
       });
       expect(checked.status, checked.stderr).toBe(rss === 10 ? 0 : 1);
       if (rss === 13) {
@@ -136,8 +136,8 @@ describe("CLI startup benchmark script spawners", () => {
       checkBudget(["--preset", "startup", ...(skipBaseline ? ["--skip-baseline"] : [])], {
         ...process.env,
         GITHUB_ACTIONS: actions ? "true" : "",
-        AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
-        AUROTRONE_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20",
+        MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
+        MAX_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20",
       });
     fs.writeFileSync(baselinePath, JSON.stringify(makeReport(10)));
     fs.writeFileSync(reportPath, JSON.stringify(makeReport(10, "cli-runtime-max-rss-v1")));
@@ -211,14 +211,14 @@ describe("CLI startup benchmark script spawners", () => {
   });
 
   it("reuses warm state for gateway health while isolating fresh-state samples", () => {
-    const tmpDir = tempDirs.make("aurotrone-bench-state-scope-test-");
+    const tmpDir = tempDirs.make("max-bench-state-scope-test-");
     const fixturePath = path.join(tmpDir, "record-home.mjs");
     const homeLogPath = path.join(tmpDir, "homes.log");
     fs.writeFileSync(
       fixturePath,
       [
         'import { appendFileSync } from "node:fs";',
-        "appendFileSync(process.env.AUROTRONE_BENCH_HOME_LOG, `${process.env.HOME}\\n`);",
+        "appendFileSync(process.env.MAX_BENCH_HOME_LOG, `${process.env.HOME}\\n`);",
         "console.log('{\"ok\":true}');",
         "",
       ].join("\n"),
@@ -240,7 +240,7 @@ describe("CLI startup benchmark script spawners", () => {
         "--output",
         reportPath,
       ],
-      { ...process.env, AUROTRONE_BENCH_HOME_LOG: homeLogPath },
+      { ...process.env, MAX_BENCH_HOME_LOG: homeLogPath },
     );
     expect(generated.status, generated.stderr).toBe(0);
     const homes = fs.readFileSync(homeLogPath, "utf8").trim().split("\n");
@@ -269,7 +269,7 @@ describe("CLI startup benchmark script spawners", () => {
   });
 
   it("requires authenticated gateway health probes to exit successfully", () => {
-    const tmpDir = tempDirs.make("aurotrone-bench-connected-test-");
+    const tmpDir = tempDirs.make("max-bench-connected-test-");
     const fixturePath = path.join(tmpDir, "transport-error.mjs");
     fs.writeFileSync(
       fixturePath,
@@ -309,7 +309,7 @@ describe("CLI startup benchmark script spawners", () => {
     expect(
       checkBudget(["--preset", "all"], {
         ...process.env,
-        AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
+        MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
       }).status,
     ).not.toBe(0);
   });
@@ -332,7 +332,7 @@ describe("CLI startup benchmark script spawners", () => {
     );
     const result = checkBudget(["--preset", "real"], {
       ...process.env,
-      AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
+      MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1",
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
@@ -681,7 +681,7 @@ describe("CLI startup benchmark script spawners", () => {
           "real",
           ...(skipBudgets ? ["--skip-baseline", "--skip-response-budgets"] : []),
         ],
-        { ...process.env, AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1" },
+        { ...process.env, MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH: "1" },
       );
       expect(checked.status, checked.stderr).toBe(0);
       if (!skipBudgets) {
@@ -702,12 +702,12 @@ describe("CLI startup benchmark script spawners", () => {
   it("rejects malformed startup budget env vars before reading reports", () => {
     const result = runBudget([], {
       ...process.env,
-      AUROTRONE_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20pct",
+      MAX_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT: "20pct",
     });
 
     expectInputError(
       result,
-      "AUROTRONE_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT must be a non-negative number",
+      "MAX_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT must be a non-negative number",
     );
   });
 

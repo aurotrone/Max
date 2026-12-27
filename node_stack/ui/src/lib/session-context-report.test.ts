@@ -2,8 +2,8 @@
 import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { SessionSystemPromptReport } from "../../../src/config/sessions/session-system-prompt-report.js";
 import { createDeferredCore } from "../../../src/shared/deferred.js";

@@ -11,7 +11,7 @@ import { retainPreparedSessionEntryPredicate } from "../config/sessions/session-
 import { resolveSqliteSessionKey } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { canChannelEnforcePluginReviewerPolicy } from "../infra/approval-channel-policy-support.js";
 import {
   doesApprovalRequestSelectChannelAccountFromDelivery,
@@ -38,8 +38,8 @@ function sameDelivery(
 }
 
 export function prepareApprovalChannelCustody(params: {
-  cfg: AurotroneConfig;
-  getCfg?: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getCfg?: () => MaxConfig;
   assertCurrent?: () => void;
   approvalKind: ChannelApprovalKind;
   reviewer: ApprovalChannelReviewer;

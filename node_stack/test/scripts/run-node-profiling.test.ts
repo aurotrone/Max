@@ -10,7 +10,7 @@ it("retains separate launcher, respawned main, and worker profiles", async ({ tm
   const filesToWrite = {
     "package.json": '{"type":"module"}',
     "dist/entry.js": "export {};",
-    "aurotrone.mjs": `import { spawnSync } from "node:child_process";
+    "max.mjs": `import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
 if (!process.env.PROFILE_CHILD) {
@@ -39,10 +39,10 @@ if (!process.env.PROFILE_CHILD) {
     cwd: tmp,
     args: ["gateway", "stop"],
     env: {
-      AUROTRONE_RUN_NODE_CPU_PROF_DIR: "profiles",
-      AUROTRONE_RUN_NODE_OUTPUT_LOG: output,
-      AUROTRONE_VITEST_RUNTIME: "node",
-      AUROTRONE_RUNNER_LOG: "0",
+      MAX_RUN_NODE_CPU_PROF_DIR: "profiles",
+      MAX_RUN_NODE_OUTPUT_LOG: output,
+      MAX_VITEST_RUNTIME: "node",
+      MAX_RUNNER_LOG: "0",
     },
     spawn,
     stdout: { write: vi.fn() },
@@ -71,11 +71,11 @@ if (!process.env.PROFILE_CHILD) {
 it("rotates only native profiles belonging to the selected command", async ({ tmp }) => {
   const files = [
     "dist/entry.js",
-    "profiles/aurotrone-gateway/CPU.older.cpuprofile",
-    "profiles/aurotrone-gateway/CPU.newer.cpuprofile",
-    "profiles/aurotrone-gateway/notes.txt",
-    "profiles/aurotrone-agent/CPU.keep.cpuprofile",
-    "profiles/aurotrone-gateway-legacy.cpuprofile",
+    "profiles/max-gateway/CPU.older.cpuprofile",
+    "profiles/max-gateway/CPU.newer.cpuprofile",
+    "profiles/max-gateway/notes.txt",
+    "profiles/max-agent/CPU.keep.cpuprofile",
+    "profiles/max-gateway-legacy.cpuprofile",
   ];
   for (const name of files) {
     const file = path.join(tmp, name);
@@ -89,10 +89,10 @@ it("rotates only native profiles belonging to the selected command", async ({ tm
       cwd: tmp,
       args: ["gateway", "stop"],
       env: {
-        AUROTRONE_RUN_NODE_CPU_PROF_DIR: "profiles",
-        AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES: "2",
-        AUROTRONE_VITEST_RUNTIME: "node",
-        AUROTRONE_RUNNER_LOG: "0",
+        MAX_RUN_NODE_CPU_PROF_DIR: "profiles",
+        MAX_RUN_NODE_CPU_PROF_MAX_FILES: "2",
+        MAX_VITEST_RUNTIME: "node",
+        MAX_RUNNER_LOG: "0",
       },
       spawn: () => createExitedProcess(0),
     }),

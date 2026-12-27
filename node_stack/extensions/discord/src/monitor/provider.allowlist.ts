@@ -4,12 +4,12 @@ import {
   canonicalizeAllowlistWithResolvedIds,
   patchAllowlistUsersInConfigEntries,
   summarizeMapping,
-} from "aurotrone/plugin-sdk/allow-from";
-import type { DiscordAccountConfig, DiscordGuildEntry } from "aurotrone/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/allow-from";
+import type { DiscordAccountConfig, DiscordGuildEntry } from "max/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   setDiscordPolicyBindings,
   type DiscordChannelPolicyBinding,

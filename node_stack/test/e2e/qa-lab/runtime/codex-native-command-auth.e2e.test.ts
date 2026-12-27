@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import https from "node:https";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   PROXY_FIXTURE_CERTIFICATE,
@@ -15,7 +15,7 @@ import { reserveTestPortListener } from "../../../../src/test-utils/port-claims.
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
 import { withNativeSecretService } from "../../../helpers/native-secret-service.js";
 import { writeOpenAiResponsesText } from "../../../helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 
 const PROVIDER = "command-fixture";
@@ -117,15 +117,15 @@ for (const combined of [false, true]) {
         });
         const baseUrl = "https://127.0.0.1:" + reserved.claim.port + "/v1";
         const profile = "p5-native-command-proof";
-        const instance = await createAurotroneTestInstance({
+        const instance = await createMaxTestInstance({
           name: profile,
           signal,
           entrypoint: ["dist/index.js", "--profile", profile],
           env: {
             ...secretEnv,
-            AUROTRONE_PROFILE: profile,
-            AUROTRONE_SKIP_PROVIDERS: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_PROFILE: profile,
+            MAX_SKIP_PROVIDERS: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
             OPENAI_API_KEY: undefined,
             CODEX_API_KEY: undefined,
             CODEX_ACCESS_TOKEN: undefined,
@@ -186,7 +186,7 @@ for (const combined of [false, true]) {
         });
         await runQaGatewayFixture(
           async () => {
-            instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+            instance.env.MAX_GATEWAY_PORT = String(instance.port);
             const ca = instance.state.path("fixture-ca.pem");
             await fs.writeFile(ca, PROXY_FIXTURE_CERTIFICATE);
             instance.env.SSL_CERT_FILE = ca;

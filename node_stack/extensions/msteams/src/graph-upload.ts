@@ -1,11 +1,11 @@
-import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { responseWithRelease } from "aurotrone/plugin-sdk/fetch-runtime";
+import { bufferToBlobPart } from "max/plugin-sdk/blob-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { responseWithRelease } from "max/plugin-sdk/fetch-runtime";
 import {
   createProviderHttpError,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import { resolveGraphOrigin } from "./attachments/shared.js";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import type { MSTeamsSdkCloudOptions } from "./cloud.js";
@@ -208,7 +208,7 @@ export async function uploadAndShareSharePoint(
     usePerUserSharing?: boolean;
   } & MSTeamsSendHandoff,
 ) {
-  const uploadPath = `/AurotroneShared/${encodeURIComponent(params.filename)}`;
+  const uploadPath = `/MaxShared/${encodeURIComponent(params.filename)}`;
   const timeoutMs = resolveMSTeamsSharePointUploadTimeoutMs(params.buffer.length);
   const data = await requestSharePointJson<{ id?: string }>(params, {
     path: `/sites/${params.siteId}/drive/root:${uploadPath}:/content?@microsoft.graph.conflictBehavior=rename`,

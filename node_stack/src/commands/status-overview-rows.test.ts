@@ -35,7 +35,7 @@ const value = (item: string) => findRowValue(buildStatusCommandOverviewRows(para
 function allRows(overrides: Partial<Parameters<typeof buildStatusAllOverviewRows>[0]> = {}) {
   return buildStatusAllOverviewRows({
     ...params,
-    configPath: "/fixture/aurotrone.json",
+    configPath: "/fixture/max.json",
     secretDiagnosticsCount: 0,
     ...overrides,
   });
@@ -154,7 +154,7 @@ it("redacts both load and runtime service inspection errors", () => {
 it.each([
   [{}, "ok(enabled · anonymous feature stats)"],
   [{ DO_NOT_TRACK: " TRUE " }, "muted(disabled (DO_NOT_TRACK))"],
-  [{ AUROTRONE_NIX_MODE: "1" }, "muted(disabled · update checks off)"],
+  [{ MAX_NIX_MODE: "1" }, "muted(disabled · update checks off)"],
 ] as const)("shows telemetry state for %j", (env, expected) => {
   params.env = { ...params.env, ...env };
   params.surface.cfg = {
@@ -253,7 +253,7 @@ it("builds status-all overview rows from the shared surface", () => {
         },
       ],
     },
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     secretDiagnosticsCount: 2,
     updateRows: [{ Item: "Update restart", Value: "restart pending health verification" }],
   });
@@ -261,11 +261,11 @@ it("builds status-all overview rows from the shared surface", () => {
   expect(Object.fromEntries(rows.map(({ Item, Value }) => [Item, Value]))).toMatchObject({
     Version: VERSION,
     OS: "macOS",
-    Config: "/tmp/aurotrone.json",
+    Config: "/tmp/max.json",
     "Gateway self": "gateway app 1.2.3",
     Update: expect.stringContaining("behind 2"),
     "Update restart": "restart pending health verification",
-    Security: "Run: aurotrone security audit --deep",
+    Security: "Run: max security audit --deep",
     "Secret egress proxy": "Check OpenSSL, then retry the request.",
     "Degraded secrets":
       "1 degraded · cold capability:tts (tts.providers.elevenlabs.apiKey): secret reference was not found",

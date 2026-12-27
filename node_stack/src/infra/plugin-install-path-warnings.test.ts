@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
-import { repoInstallSpec } from "aurotrone/plugin-sdk/test-fixtures";
+import { withTempHome } from "max/plugin-sdk/test-env";
+import { repoInstallSpec } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import {
   detectPluginInstallPathIssue,
   formatPluginInstallPathIssue,
 } from "./plugin-install-path-warnings.js";
 
-const MATRIX_REPO_INSTALL_COMMAND = `aurotrone plugins install ${repoInstallSpec("matrix")}`;
-const missingPath = "/tmp/aurotrone-matrix-missing";
+const MATRIX_REPO_INSTALL_COMMAND = `max plugins install ${repoInstallSpec("matrix")}`;
+const missingPath = "/tmp/max-matrix-missing";
 const detect = (sourcePath: string, installPath = sourcePath) =>
   detectPluginInstallPathIssue({
     pluginId: "matrix",
@@ -22,7 +22,7 @@ const format = (
   formatPluginInstallPathIssue({
     issue,
     pluginLabel: "Matrix",
-    defaultInstallCommand: "aurotrone plugins install @aurotrone/matrix",
+    defaultInstallCommand: "max plugins install @max/matrix",
     repoInstallCommand: MATRIX_REPO_INSTALL_COMMAND,
     ...options,
   });
@@ -40,11 +40,11 @@ describe("plugin install path warnings", () => {
     expect(issue).toEqual({
       kind: "missing-path",
       pluginId: "matrix",
-      path: "/tmp/aurotrone-matrix-missing",
+      path: "/tmp/max-matrix-missing",
     });
     expect(format(issue!)).toEqual([
-      "Matrix is installed from a custom path that no longer exists: /tmp/aurotrone-matrix-missing",
-      'Reinstall with "aurotrone plugins install @aurotrone/matrix".',
+      "Matrix is installed from a custom path that no longer exists: /tmp/max-matrix-missing",
+      'Reinstall with "max plugins install @max/matrix".',
       `If you are running from a repo checkout, you can also use "${MATRIX_REPO_INSTALL_COMMAND}".`,
     ]);
   });
@@ -70,7 +70,7 @@ describe("plugin install path warnings", () => {
     ).toEqual([
       "Matrix is installed from a custom path: /tmp/matrix-plugin",
       "Main updates will not automatically replace that plugin with the repo's default Matrix package.",
-      'Reinstall with "<aurotrone plugins install @aurotrone/matrix>" when you want to return to the standard Matrix plugin.',
+      'Reinstall with "<max plugins install @max/matrix>" when you want to return to the standard Matrix plugin.',
       `If you are intentionally running from a repo checkout, reinstall that checkout explicitly with "<${MATRIX_REPO_INSTALL_COMMAND}>" after updates.`,
     ]);
   });
@@ -82,8 +82,8 @@ describe("plugin install path warnings", () => {
         { repoInstallCommand: null },
       ),
     ).toEqual([
-      "Matrix is installed from a custom path that no longer exists: /tmp/aurotrone-matrix-missing",
-      'Reinstall with "aurotrone plugins install @aurotrone/matrix".',
+      "Matrix is installed from a custom path that no longer exists: /tmp/max-matrix-missing",
+      'Reinstall with "max plugins install @max/matrix".',
     ]);
   });
 });

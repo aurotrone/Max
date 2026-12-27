@@ -68,7 +68,7 @@ export function SystemsMachinePage(props: {
   now: number;
   presented: boolean;
   loading: boolean;
-  onDesktopPanel: (panel: HTMLElementTagNameMap["aurotrone-desktop-panel"] | undefined) => void;
+  onDesktopPanel: (panel: HTMLElementTagNameMap["max-desktop-panel"] | undefined) => void;
 }) {
   const controller = () => props.controller;
   const [cursor, setCursor] = createSignal<number | null>(null);
@@ -180,13 +180,13 @@ export function SystemsMachinePage(props: {
     ].filter((value): value is string => Boolean(value)),
   );
   const Desktop = () => {
-    let panel!: HTMLElementTagNameMap["aurotrone-desktop-panel"];
+    let panel!: HTMLElementTagNameMap["max-desktop-panel"];
     onSettled(() => {
       props.onDesktopPanel(panel);
       return () => props.onDesktopPanel(undefined);
     });
     return (
-      <aurotrone-desktop-panel
+      <max-desktop-panel
         ref={(element) => (panel = element)}
         embedded
         data-chat-autotype-exempt

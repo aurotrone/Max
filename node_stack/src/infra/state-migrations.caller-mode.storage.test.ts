@@ -5,24 +5,24 @@ import { afterEach, expect, it, vi } from "vitest";
 import { getAgentDir } from "../agents/config.js";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
 import { readCurrentConfigForResolution } from "../config/io.runtime.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { deriveMeetingTranscriptSessionColumns } from "../transcripts/store-columns.js";
 import { meetingTranscriptDb } from "../transcripts/store-sqlite.js";
@@ -41,19 +41,19 @@ import { buildUpdateRehearsalPathEnv } from "./update-rehearsal-paths.js";
 
 const tempDirs = createTrackedTempDirs();
 
-function migrationOptions(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, home: string) {
+function migrationOptions(cfg: MaxConfig, env: NodeJS.ProcessEnv, home: string) {
   return { cfg, env, homedir: () => home, legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES };
 }
 
 function withState(
-  run: Parameters<typeof withAurotroneTestState>[1],
+  run: Parameters<typeof withMaxTestState>[1],
   layout: "split" | "home" = "split",
 ) {
-  return withAurotroneTestState({ layout, agentEnv: "clear" }, run);
+  return withMaxTestState({ layout, agentEnv: "clear" }, run);
 }
 
 async function makeFixture() {
-  const root = await tempDirs.make("aurotrone-doctor-caller-mode-");
+  const root = await tempDirs.make("max-doctor-caller-mode-");
   const bundledRoot = path.join(root, "extensions");
   const pluginRoot = path.join(bundledRoot, "candidate-plugin");
   fs.mkdirSync(pluginRoot, { recursive: true });
@@ -85,8 +85,8 @@ function installCase(
 }
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.restoreAllMocks();
 });
@@ -97,7 +97,7 @@ it("reports legacy-main session repairs without migrating when other detectors a
     const source = { agentId: "main", env: state.env, sessionKey: "agent:main:chat" };
     const destination = { agentId: "worker", env: state.env, sessionKey: "agent:worker:chat" };
     const entry = { sessionId: "legacy-main-session", updatedAt: 100 };
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         writeSessionEntry(database, source.sessionKey, entry, {
           allowStoredAliases: true,
@@ -109,7 +109,7 @@ it("reports legacy-main session repairs without migrating when other detectors a
     const result = await autoMigrateLegacyState(migrationOptions(cfg, state.env, state.home));
 
     expect(result.changes).not.toContain("Migrated legacy main session claim agent:worker:chat.");
-    expect(result.notices).toContainEqual(expect.stringContaining("aurotrone doctor --fix"));
+    expect(result.notices).toContainEqual(expect.stringContaining("max doctor --fix"));
     expect(loadExactSessionEntryReadOnly(source)?.entry).toMatchObject(entry);
     expect(loadExactSessionEntryReadOnly(destination)).toBeUndefined();
   });
@@ -119,7 +119,7 @@ it.each([undefined, "missing"])(
   "keeps raw migration ownership separate from runtime selection with system owner %s",
   async (systemAgentId) => {
     await withState(async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           defaults: systemAgentId ? { systemAgent: { agentId: systemAgentId } } : {},
@@ -128,7 +128,7 @@ it.each([undefined, "missing"])(
       };
       const runtime = { env: state.env, homedir: () => state.home };
       const resolution = resolveInstallAgentDir(cfg, runtime);
-      const locatorConfig: AurotroneConfigWithLegacyRoster = {
+      const locatorConfig: MaxConfigWithLegacyRoster = {
         agents: { list: [{ id: "main" }, { id: "worker", default: true }] },
       };
       const migration = resolveLegacyStateMigrationOwner({
@@ -163,7 +163,7 @@ it.each([
     const { malformed } = testCase;
     await withState(
       async (state) => {
-        const legacyDir = path.join(state.home, ".aurotrone", "agent");
+        const legacyDir = path.join(state.home, ".max", "agent");
         const configuredDir = testCase.custom
           ? state.path("configured-agent")
           : state.agentDir(testCase.agentId);
@@ -192,19 +192,19 @@ it.each([
         const binary = process.platform === "win32" ? "fd.exe" : "fd";
         writeFile(path.join(legacyDir, "bin", binary), "legacy binary");
         writeFile(path.join(legacyDir, "settings.json"), "SDK settings");
-        const legacyDatabase = path.join(legacyDir, "aurotrone-agent.sqlite");
+        const legacyDatabase = path.join(legacyDir, "max-agent.sqlite");
         if (testCase.sqlite) {
-          openAurotroneAgentDatabase({ agentId: "main", env: state.env, path: legacyDatabase });
-          closeAurotroneAgentDatabasesForTest();
+          openMaxAgentDatabase({ agentId: "main", env: state.env, path: legacyDatabase });
+          closeMaxAgentDatabasesForTest();
         }
         if (targetDir !== legacyDir) {
           writeFile(path.join(targetDir, "bin", binary), "current binary");
         }
         await withEnvAsync(
           {
-            AUROTRONE_AGENT_DIR: testCase.override === "tilde" ? "~/.aurotrone/agent" : overrideDir,
-            AUROTRONE_PROFILE: testCase.override === "tilde" ? "isolated" : undefined,
-            AUROTRONE_OFFLINE: "1",
+            MAX_AGENT_DIR: testCase.override === "tilde" ? "~/.max/agent" : overrideDir,
+            MAX_PROFILE: testCase.override === "tilde" ? "isolated" : undefined,
+            MAX_OFFLINE: "1",
             SDK_FIXTURE_AGENT_DIR: undefined,
           },
           async () => {
@@ -234,14 +234,14 @@ it.each([
                   {
                     database: legacyDatabase,
                     files: expect.arrayContaining([legacyDatabase]),
-                    destination: path.join(targetDir, "aurotrone-agent.sqlite"),
+                    destination: path.join(targetDir, "max-agent.sqlite"),
                     outcome: "deferred",
                     reason: "sqlite-family",
                   },
                 ],
               });
               expect(fs.existsSync(legacyDatabase)).toBe(true);
-              expect(fs.existsSync(path.join(targetDir, "aurotrone-agent.sqlite"))).toBe(false);
+              expect(fs.existsSync(path.join(targetDir, "max-agent.sqlite"))).toBe(false);
               expect(fs.existsSync(path.join(targetDir, ".legacy-agent-dir-migration.json"))).toBe(
                 false,
               );
@@ -276,7 +276,7 @@ it.each(["before detection", "after detection"])(
   "keeps rehearsal state-root sources confined when an ancestor symlink escapes %s",
   async (timing) => {
     const fixture = await makeFixture();
-    const externalParent = path.join(fixture.homeDir, ".aurotrone", "agent");
+    const externalParent = path.join(fixture.homeDir, ".max", "agent");
     const externalBinary = path.join(externalParent, "bin/fd");
     writeFile(externalBinary, "uncopied SDK binary");
     const copiedParent = path.join(fixture.stateDir, "agent");
@@ -289,11 +289,11 @@ it.each(["before detection", "after detection"])(
     const env = {
       ...fixture.env,
       ...buildUpdateRehearsalPathEnv(fixture.stateDir),
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
     };
     const detected = await detectLegacyStateMigrations(
       migrationOptions(
@@ -328,18 +328,18 @@ it.each(["before detection", "after detection"])(
 
 it("binds WAL-backed shared-auth and meeting-transcript inputs as SQLite", async () => {
   const fixture = await makeFixture();
-  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  const cfg: MaxConfig = { agents: { entries: { main: {} } } };
   fs.writeFileSync(fixture.configPath, `${JSON.stringify(cfg)}\n`);
-  const agentDatabasePath = path.join(fixture.stateDir, "agents/main/agent/aurotrone-agent.sqlite");
-  const stateDatabasePath = resolveAurotroneStateSqlitePath(fixture.env);
-  openAurotroneStateDatabase({ env: fixture.env });
-  openAurotroneAgentDatabase({
+  const agentDatabasePath = path.join(fixture.stateDir, "agents/main/agent/max-agent.sqlite");
+  const stateDatabasePath = resolveMaxStateSqlitePath(fixture.env);
+  openMaxStateDatabase({ env: fixture.env });
+  openMaxAgentDatabase({
     agentId: "main",
     env: fixture.env,
     path: agentDatabasePath,
   });
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   const agentDatabase = new DatabaseSync(agentDatabasePath);
   const stateDatabase = new DatabaseSync(stateDatabasePath);
   let plan: LegacyStateMigrationPlan;
@@ -413,7 +413,7 @@ it("binds WAL-backed shared-auth and meeting-transcript inputs as SQLite", async
 
 it("plans managed-worktree owners that remain after state-schema repair", async () => {
   const fixture = await makeFixture();
-  const stateDatabase = openAurotroneStateDatabase({ env: fixture.env });
+  const stateDatabase = openMaxStateDatabase({ env: fixture.env });
   stateDatabase.db
     .prepare(`
         INSERT INTO worktrees (
@@ -426,14 +426,14 @@ it("plans managed-worktree owners that remain after state-schema repair", async 
       "legacy-fingerprint",
       fixture.root,
       path.join(fixture.stateDir, "worktrees", "legacy-after-schema"),
-      "aurotrone/legacy-after-schema",
+      "max/legacy-after-schema",
       "HEAD",
       "session",
       1,
       1,
     );
   const stateDatabasePath = stateDatabase.path;
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   const legacy = new DatabaseSync(stateDatabasePath);
   try {
     legacy.exec("PRAGMA user_version = 1;");

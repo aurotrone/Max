@@ -4,7 +4,7 @@ import { resolveSandboxAgentId } from "./shared.js";
 import type { SandboxScope } from "./types.js";
 
 function formatSandboxRecreateHint(params: Parameters<typeof handleHotSandboxConfigMismatch>[0]) {
-  const command = `aurotrone sandbox recreate${params.browser ? " --browser" : ""}`;
+  const command = `max sandbox recreate${params.browser ? " --browser" : ""}`;
   if (params.scope === "session") {
     return formatCliCommand(`${command} --session ${params.sessionKey}`);
   }

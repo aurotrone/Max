@@ -13,9 +13,9 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as archiveCompression from "./archive-compression.js";
 import { deleteSessionEntryLifecycle, findTranscriptEvent } from "./session-accessor.js";
 import { withSqliteTranscriptArchiveSession } from "./session-accessor.sqlite-archive-session.js";
@@ -38,7 +38,7 @@ function assistantMessage<T>(id: string | undefined, content: T, runId: string, 
   return {
     type: "message",
     ...(id === undefined ? {} : { id }),
-    message: { role: "assistant", content, ...(display ? { display } : {}), __aurotrone: { runId } },
+    message: { role: "assistant", content, ...(display ? { display } : {}), __max: { runId } },
   };
 }
 
@@ -63,13 +63,13 @@ function archiveRow(
 }
 
 function createArchiveStore(label: string, filename = "archive.sqlite") {
-  const env = { AUROTRONE_STATE_DIR: autoTempDirs.make(label) };
-  const storePath = path.join(env.AUROTRONE_STATE_DIR, filename);
+  const env = { MAX_STATE_DIR: autoTempDirs.make(label) };
+  const storePath = path.join(env.MAX_STATE_DIR, filename);
   const options = { agentId: "main", env, path: storePath };
-  const database = agentDb.openAurotroneAgentDatabase(options);
+  const database = agentDb.openMaxAgentDatabase(options);
   const sql = getSessionKysely(database.db);
   const write = (query: Parameters<typeof executeSqliteQuerySync>[1]) =>
-    agentDb.runAurotroneAgentWriteTransaction(
+    agentDb.runMaxAgentWriteTransaction(
       () => executeSqliteQuerySync(database.db, query),
       options,
     );
@@ -92,13 +92,13 @@ function createArchiveStore(label: string, filename = "archive.sqlite") {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  agentDb.closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  agentDb.closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it("pages the unique run generation and rejects replaced, deleted, corrupt, or ambiguous continuations", async () => {
   const { env, storePath, options, insert, update, remove } = createArchiveStore(
-    "aurotrone-archive-page-read-",
+    "max-archive-page-read-",
   );
   const sessionId = "reused-session";
   const sessionKey = "agent:main:completed";
@@ -116,7 +116,7 @@ it("pages the unique run generation and rejects replaced, deleted, corrupt, or a
   const answer = assistantMessage("answer", "Original answer", runId);
   const answerFor = (nextRunId: string, content = answer.message.content) => ({
     ...answer,
-    message: { ...answer.message, content, __aurotrone: { runId: nextRunId } },
+    message: { ...answer.message, content, __max: { runId: nextRunId } },
   });
   const successorAnswer = (content = "Original answer") => ({
     ...answerFor("next-run", content),
@@ -288,11 +288,11 @@ it("pages the unique run generation and rejects replaced, deleted, corrupt, or a
       [`{${" ".repeat(2048)}\n${smallAnswer.slice(1)}`, false],
       [`{"message":{"content":"${largeText}"},${smallAnswer.slice(1)}`, false],
       [
-        `{"type":"message","id":"answer","message":{"role":"assistant","content":[{"type":"text","text":"${largeText}","text":"Original answer"}],"__aurotrone":{"runId":"original-run"}}}`,
+        `{"type":"message","id":"answer","message":{"role":"assistant","content":[{"type":"text","text":"${largeText}","text":"Original answer"}],"__max":{"runId":"original-run"}}}`,
         false,
       ],
       [
-        `{"discarded":"${largeText}","discarded":null,"type":"message","id":"answer","m\\u0065ssage":{"role":"assistant","content":"Original answer","__aurotrone":{"runId":"wrong","runId":"original-run"}}}`,
+        `{"discarded":"${largeText}","discarded":null,"type":"message","id":"answer","m\\u0065ssage":{"role":"assistant","content":"Original answer","__max":{"runId":"wrong","runId":"original-run"}}}`,
         false,
       ],
       [JSON.stringify({ ...answer, opaque: largeText }), true],
@@ -334,7 +334,7 @@ it("pages the unique run generation and rejects replaced, deleted, corrupt, or a
 });
 
 it("reads a pre-archive store without creating its optional archive table", async () => {
-  await withAurotroneTestState({ label: "optional-archive-read" }, async (state) => {
+  await withMaxTestState({ label: "optional-archive-read" }, async (state) => {
     const options = { agentId: "main", env: state.env };
     const missingPath = state.statePath("missing.sqlite");
     await expect(
@@ -344,10 +344,10 @@ it("reads a pre-archive store without creating its optional archive table", asyn
       ),
     ).resolves.toBeUndefined();
     expect(fs.existsSync(missingPath)).toBe(false);
-    const database = agentDb.openAurotroneAgentDatabase(options);
+    const database = agentDb.openMaxAgentDatabase(options);
     database.db.exec("DROP TABLE session_transcript_archives");
     const storePath = database.path;
-    agentDb.closeAurotroneAgentDatabasesForTest();
+    agentDb.closeMaxAgentDatabasesForTest();
     const before = fs.readFileSync(storePath);
     const scope = {
       ...options,
@@ -370,7 +370,7 @@ it.each([false, true])(
   "reads committed archive blobs before file publication (compressed=%s)",
   async (compressed) => {
     const { env, storePath, database, insert, update } = createArchiveStore(
-      "aurotrone-archive-blob-read-",
+      "max-archive-blob-read-",
       "shared.sqlite",
     );
     const sessionKey = "agent:ops:completed";
@@ -423,7 +423,7 @@ it.each([false, true])(
         runId,
       );
     const files = () =>
-      listDirectoryTreeStrictSync(env.AUROTRONE_STATE_DIR)
+      listDirectoryTreeStrictSync(env.MAX_STATE_DIR)
         .map((walkEntry) => walkEntry.relativePath)
         .toSorted((left, right) => left.localeCompare(right));
     const filesBefore = files();
@@ -488,7 +488,7 @@ it.each([false, true])(
             };
           });
       }
-      await agentDb.closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+      await agentDb.closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
       fs.copyFileSync(storePath, replacementPath);
       const scopeOwner = await import("./session-accessor.sqlite-scope.js");
       const prepare = scopeOwner.prepareSqliteScope;
@@ -519,7 +519,7 @@ it.each([false, true])(
         fs.renameSync(replacementPath, storePath);
         replacementMoved = true;
       } else {
-        closing = agentDb.closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+        closing = agentDb.closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
       }
       release.resolve();
       expect(await outcome).toMatchObject({
@@ -530,7 +530,7 @@ it.each([false, true])(
       release.resolve();
       await Promise.allSettled([outcome, closing]);
       if (compressed) {
-        await agentDb.closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+        await agentDb.closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
         if (replacementMoved) {
           fs.renameSync(storePath, replacementPath);
         }
@@ -544,7 +544,7 @@ it.each([false, true])(
 );
 
 it("retains exact multiline imported events through deletion and final-answer lookup", async () => {
-  await withAurotroneTestState({ label: "archive-multiline" }, async (state) => {
+  await withMaxTestState({ label: "archive-multiline" }, async (state) => {
     const sessionId = "imported-child";
     const sessionKey = "agent:main:subagent:imported-child";
     const runId = "imported-child-run";
@@ -603,7 +603,7 @@ it("retains exact multiline imported events through deletion and final-answer lo
 });
 
 it("reads a short final answer beyond the runtime string limit while the caller stays responsive", async () => {
-  const { env, storePath, insert } = createArchiveStore("aurotrone-large-archive-read-");
+  const { env, storePath, insert } = createArchiveStore("max-large-archive-read-");
   const sessionId = "large-archive";
   const sessionKey = "agent:main:completed";
   const answer = assistantMessage(undefined, "Complete final answer.", "completed-run");
@@ -638,7 +638,7 @@ it("reads a short final answer beyond the runtime string limit while the caller 
       ),
     ).resolves.toEqual({ event: answer });
     expect(heartbeats).toBeGreaterThan(0);
-    expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "large.jsonl.zst"))).toBe(false);
+    expect(fs.existsSync(path.join(env.MAX_STATE_DIR, "large.jsonl.zst"))).toBe(false);
   } finally {
     clearInterval(heartbeat);
   }

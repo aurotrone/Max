@@ -1,6 +1,6 @@
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { isDispatchedUserTurnFallback } from "../../../sessions/user-turn-transcript-admission.js";
-import { agentHarnessExposesAurotroneTools } from "../../harness/tool-surface.js";
+import { agentHarnessExposesMaxTools } from "../../harness/tool-surface.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
   withGatewayToolCallerIdentity,
@@ -39,7 +39,7 @@ export function withPreparedEmbeddedGatewayTools<T>(
     agentId: attempt.agentId,
     sessionKey: attempt.sessionKey,
     userTurnEntryId:
-      attempt.agentHarnessId === "aurotrone" &&
+      attempt.agentHarnessId === "max" &&
       (!attempt.suppressNextUserMessagePersistence ||
         (attempt.modelRun !== true &&
           attempt.promptMode !== "none" &&
@@ -66,7 +66,7 @@ export function withPreparedEmbeddedGatewayTools<T>(
     if (
       !attempt.disableTools &&
       attempt.sessionPersistence !== "detached" &&
-      agentHarnessExposesAurotroneTools(attempt.agentHarnessId) &&
+      agentHarnessExposesMaxTools(attempt.agentHarnessId) &&
       gateway &&
       !gateway.localEmbedded
     ) {

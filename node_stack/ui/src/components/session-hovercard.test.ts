@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { ProgressCard } from "@aurotrone/gateway-protocol";
+import type { ProgressCard } from "@max/gateway-protocol";
 import { createComponent, createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -24,9 +24,9 @@ function row(overrides: Partial<SidebarRecentSession> = {}): SidebarRecentSessio
     },
     workContext: {
       kind: "project",
-      name: "aurotrone",
-      path: "/repo/aurotrone",
-      cwd: "/work/aurotrone",
+      name: "max",
+      path: "/repo/max",
+      cwd: "/work/max",
       branch: "feature/session-hovercard",
     },
     children: [],
@@ -134,7 +134,7 @@ describe("session hovercard", () => {
       if (!authReady) {
         document.body.appendChild(container);
       }
-      const channelAvatarUrl = `/__aurotrone__/channel-avatar/${suffix}`;
+      const channelAvatarUrl = `/__max__/channel-avatar/${suffix}`;
       renderCard(
         { row: row({ channelAvatarUrl }), avatarAuth: { authTokens, authReady } },
         container,
@@ -147,14 +147,14 @@ describe("session hovercard", () => {
           authReady: boolean;
           updateComplete: Promise<boolean>;
         }
-      >("aurotrone-channel-avatar.session-hovercard__creator-avatar");
+      >("max-channel-avatar.session-hovercard__creator-avatar");
       expect(avatar).not.toBeNull();
       expect(avatar?.routeUrl).toBe(channelAvatarUrl);
       expect(avatar?.authTokens).toEqual(authTokens);
       expect(avatar?.authReady).toBe(authReady);
-      expect(container.querySelector("aurotrone-viewer-avatar")).toBeNull();
+      expect(container.querySelector("max-viewer-avatar")).toBeNull();
       if (!authReady) {
-        await customElements.whenDefined("aurotrone-channel-avatar");
+        await customElements.whenDefined("max-channel-avatar");
         await avatar?.updateComplete;
         await vi.waitFor(() => {
           expect(
@@ -178,7 +178,7 @@ describe("session hovercard", () => {
           container,
         );
         await avatar?.updateComplete;
-        expect(container.querySelector("aurotrone-channel-avatar")).toBe(avatar);
+        expect(container.querySelector("max-channel-avatar")).toBe(avatar);
         expect(
           avatar?.querySelector(".session-hovercard__creator-avatar-fallback")?.textContent,
         ).toBe("CD");
@@ -301,11 +301,11 @@ describe("session hovercard", () => {
     const request = (number: number, checks?: ControlUiSessionPullRequest["checks"]) =>
       ({
         number,
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         branch: "feature",
         title: `Request ${number}`,
-        url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+        url: `https://github.com/max/Max/pull/${number}`,
         state: "open",
         checks,
       }) satisfies ControlUiSessionPullRequest;
@@ -334,12 +334,12 @@ describe("session hovercard", () => {
     "explains %s GitHub lookups with or without retained work and clears the warning after recovery",
     (status) => {
       const container = document.createElement("div");
-      const branch = { owner: "aurotrone", repo: "aurotrone", branch: "feature" };
+      const branch = { owner: "max", repo: "max", branch: "feature" };
       const pullRequest = {
         ...branch,
         number: 101,
         title: "Retained pull request",
-        url: "https://github.com/aurotrone/aurotrone/pull/101",
+        url: "https://github.com/max/Max/pull/101",
         state: "open" as const,
       };
       for (const work of [{}, { branch }, { pullRequests: [pullRequest] }]) {
@@ -374,15 +374,15 @@ describe("session hovercard", () => {
       changedFiles: 3,
       additions: 12,
       deletions: 4,
-      createUrl: "https://github.com/aurotrone/aurotrone/pull/new/feature",
+      createUrl: "https://github.com/max/Max/pull/new/feature",
     },
     { branch: "local-only", changedFiles: 2, additions: 18, deletions: 1, createUrl: undefined },
   ])("keeps branch changes on the location row without a create action: $branch", (branch) => {
     const container = renderCard({
       row: branch.createUrl
-        ? row({ workSession: true, subtitle: "aurotrone/aurotrone · feature" })
+        ? row({ workSession: true, subtitle: "max/Max · feature" })
         : undefined,
-      pullRequests: snapshot({ branch: { owner: "aurotrone", repo: "aurotrone", ...branch } }),
+      pullRequests: snapshot({ branch: { owner: "max", repo: "max", ...branch } }),
     });
     expect(container.querySelector(".session-hovercard__additions")?.textContent).toBe(
       `+${branch.additions}`,
@@ -555,7 +555,7 @@ describe("session hovercard", () => {
       );
 
       const facepile = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-        "aurotrone-viewer-facepile",
+        "max-viewer-facepile",
       );
       await facepile?.updateComplete;
       if (!expanded) {
@@ -567,7 +567,7 @@ describe("session hovercard", () => {
       }
       expect(attributionSummary(container)).toBe("Alice Baker & 4 others");
       const participantLinks = [
-        ...container.querySelectorAll<HTMLAnchorElement>("aurotrone-viewer-facepile a"),
+        ...container.querySelectorAll<HTMLAnchorElement>("max-viewer-facepile a"),
       ];
       expect(participantLinks.map((link) => link.getAttribute("href"))).toEqual([
         "/activity/mira",
@@ -578,7 +578,7 @@ describe("session hovercard", () => {
 
       const participantsTooltip = container.querySelector<
         HTMLElement & { updateComplete: Promise<boolean> }
-      >("aurotrone-tooltip.session-hovercard__participants-tooltip");
+      >("max-tooltip.session-hovercard__participants-tooltip");
       await participantsTooltip?.updateComplete;
       expect(participantsTooltip?.hasAttribute("open-on-click")).toBe(true);
       const participantTrigger = participantsTooltip?.querySelector<HTMLButtonElement>(
@@ -624,7 +624,7 @@ describe("session hovercard", () => {
     };
     renderCard(input, container);
     const tooltip = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "aurotrone-tooltip.session-hovercard__participants-tooltip",
+      "max-tooltip.session-hovercard__participants-tooltip",
     )!;
     await tooltip.updateComplete;
     const trigger = tooltip.querySelector<HTMLButtonElement>(

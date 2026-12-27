@@ -4,8 +4,8 @@ import fsp from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CloudflareAccessCredentials } from "../../packages/gateway-client/src/cloudflare-access.js";
 import {
   validateWorkerAdmissionHandshake,
@@ -14,7 +14,7 @@ import {
 import { resolveStateDir } from "../config/paths.js";
 import { extractErrorCode, hasErrnoCode, isMissingPathError } from "../infra/errors.js";
 import { FsSafeError, root as fsSafeRoot } from "../infra/fs-safe.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
   resolveRuntimeDeployEntrypointUrl,
@@ -174,7 +174,7 @@ async function acquireBundle(
     if (
       BUNDLE_HASH_PATTERN.test(path.basename(runtime)) &&
       path.basename(runtimes) === "node-runtimes" &&
-      path.basename(path.dirname(runtimes)) === ".aurotrone-worker"
+      path.basename(path.dirname(runtimes)) === ".max-worker"
     ) {
       for (const entry of await fsp.readdir(runtimes, { withFileTypes: true })) {
         if (
@@ -182,7 +182,7 @@ async function acquireBundle(
           BUNDLE_HASH_PATTERN.test(entry.name) &&
           entry.name !== path.basename(runtime)
         ) {
-          packageRoots.push(path.join(runtimes, entry.name, "node_modules", "aurotrone"));
+          packageRoots.push(path.join(runtimes, entry.name, "node_modules", "max"));
         }
       }
     }
@@ -282,8 +282,8 @@ async function downloadBundle(params: BundleDownloadParams): Promise<"archive" |
           token: params.input.archive.token,
           headers: {
             ...(offset ? { range: `bytes=${offset}-` } : {}),
-            ...(params.representation ? { "x-aurotrone-artifact": params.representation.kind } : {}),
-            ...(body ? { "x-aurotrone-artifact-compression": "zstd" } : {}),
+            ...(params.representation ? { "x-max-artifact": params.representation.kind } : {}),
+            ...(body ? { "x-max-artifact-compression": "zstd" } : {}),
             ...(body ? { "content-length": String(body.length) } : {}),
           },
           ...(body ? { writeBody: async (write) => write(body) } : {}),
@@ -293,7 +293,7 @@ async function downloadBundle(params: BundleDownloadParams): Promise<"archive" |
           const status = response.statusCode;
           if (!representationPrepared && (status === 200 || status === 206)) {
             const bytes = Number(response.headers["content-length"]);
-            const sha256 = response.headers["x-aurotrone-content-sha256"];
+            const sha256 = response.headers["x-max-content-sha256"];
             if (
               !Number.isSafeInteger(bytes) ||
               bytes < 1 ||
@@ -455,7 +455,7 @@ export class NodeWorkerBundleInstaller {
   constructor(options: { root?: string; env?: NodeJS.ProcessEnv } = {}) {
     const env = options.env ?? process.env;
     this.#root = path.resolve(options.root ?? path.join(resolveStateDir(env), "node-host"));
-    this.#packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+    this.#packageRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
     this.#workerEnv = snapshotNodeWorkerEnv(env);
   }
 

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 import { cleanupAmbientCommentTypingReaction } from "./comment-reaction.js";
@@ -6,7 +6,7 @@ import { parseFeishuCommentTarget } from "./comment-target.js";
 import { deliverCommentThreadText } from "./drive.js";
 
 export async function sendCommentThreadReply(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   text: string;
   replyId?: string;

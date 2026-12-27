@@ -51,8 +51,8 @@ function options() {
       ...resolveBrowserConfig({
         evaluateEnabled: false,
         attachOnly: true,
-        defaultProfile: "aurotrone",
-        profiles: { aurotrone: { cdpPort: 1 } },
+        defaultProfile: "max",
+        profiles: { max: { cdpPort: 1 } },
       }),
       controlPort: 0,
     },

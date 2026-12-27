@@ -63,17 +63,17 @@ if (isMainThread) {
   if (!process.send) {
     throw new Error("Gateway profiling requires the benchmark IPC channel");
   }
-  if (process.env.AUROTRONE_BENCH_DISABLE_INLINING === "1") {
+  if (process.env.MAX_BENCH_DISABLE_INLINING === "1") {
     v8.setFlagsFromString("--no-turbo-inlining --no-maglev-inlining");
   }
-  const broadcastTiming = process.env.AUROTRONE_BENCH_BROADCAST_TIMING === "1";
-  const workerAttribution = process.env.AUROTRONE_BENCH_WORKER_ATTRIBUTION === "1";
+  const broadcastTiming = process.env.MAX_BENCH_BROADCAST_TIMING === "1";
+  const workerAttribution = process.env.MAX_BENCH_WORKER_ATTRIBUTION === "1";
   const workerAttributionSourceHooks = new Set<string>();
-  const sessionProjectionCounts = process.env.AUROTRONE_BENCH_SESSION_PROJECTION_COUNTS === "1";
-  const sessionProjectionSource = process.env.AUROTRONE_BENCH_SESSION_PROJECTION_SOURCE;
-  const historySource = process.env.AUROTRONE_BENCH_HISTORY_SOURCE;
-  const retainToolContext = process.env.AUROTRONE_BENCH_RETAIN_TOOL_CONTEXT === "1";
-  const toolExecutionSource = process.env.AUROTRONE_BENCH_TOOL_EXECUTION_SOURCE;
+  const sessionProjectionCounts = process.env.MAX_BENCH_SESSION_PROJECTION_COUNTS === "1";
+  const sessionProjectionSource = process.env.MAX_BENCH_SESSION_PROJECTION_SOURCE;
+  const historySource = process.env.MAX_BENCH_HISTORY_SOURCE;
+  const retainToolContext = process.env.MAX_BENCH_RETAIN_TOOL_CONTEXT === "1";
+  const toolExecutionSource = process.env.MAX_BENCH_TOOL_EXECUTION_SOURCE;
   let broadcastTimingInstalled = false;
   let sessionProjectionCountsInstalled = false;
   if (
@@ -251,7 +251,7 @@ ${returnAnchor}`,
             source = source.replace(anchor, replacement);
           }
           source = `import { channel as benchmarkProjectionDiagnosticChannel } from "node:diagnostics_channel";
-const benchmarkSessionProjectionChannel = benchmarkProjectionDiagnosticChannel("aurotrone.benchmark.session-projection");
+const benchmarkSessionProjectionChannel = benchmarkProjectionDiagnosticChannel("max.benchmark.session-projection");
 ${source}`;
           sessionProjectionCountsInstalled = true;
           return { ...loaded, format: "module-typescript", source };
@@ -292,7 +292,7 @@ ${source}`;
   const broadcast: GatewayBroadcastFn`,
           );
         source = `import { channel as benchmarkBroadcastDiagnosticChannel } from "node:diagnostics_channel";
-const benchmarkBroadcastChannel = benchmarkBroadcastDiagnosticChannel("aurotrone.benchmark.broadcast");
+const benchmarkBroadcastChannel = benchmarkBroadcastDiagnosticChannel("max.benchmark.broadcast");
 ${source}`;
         broadcastTimingInstalled = true;
         return { ...loaded, format: "module-typescript", source };
@@ -300,7 +300,7 @@ ${source}`;
     });
   }
   const { getWorkerMessageMetrics } = await import("../../src/infra/worker-message-metrics.ts");
-  if (process.env.AUROTRONE_BENCH_FIRST_TEXT === "1") {
+  if (process.env.MAX_BENCH_FIRST_TEXT === "1") {
     const { onAgentEvent } = await import("../../src/infra/agent-events.js");
     onAgentEvent((event) => {
       if (event.stream === "assistant" && (event.data.delta || event.data.text)) {
@@ -329,7 +329,7 @@ ${source}`;
   });
   let inspectorConnected = false;
   const traceGc =
-    process.env.AUROTRONE_BENCH_TRACE_GC === "1" || process.execArgv.includes("--trace-gc-nvp");
+    process.env.MAX_BENCH_TRACE_GC === "1" || process.execArgv.includes("--trace-gc-nvp");
   if (traceGc) {
     v8.setFlagsFromString("--trace-gc-nvp");
   }

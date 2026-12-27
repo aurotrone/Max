@@ -171,8 +171,8 @@ describe("configSecretFields", () => {
     });
 
     it.each([
-      ["a stored secret", "__AUROTRONE_REDACTED__"],
-      ["a SecretRef", { source: "env", provider: "default", id: "__AUROTRONE_REDACTED__" }],
+      ["a stored secret", "__MAX_REDACTED__"],
+      ["a SecretRef", { source: "env", provider: "default", id: "__MAX_REDACTED__" }],
       ["a ${VAR} the field wasn't showing", "${GATEWAY_TOKEN}"],
       ["a template the field wasn't showing", "Bearer ${GATEWAY_TOKEN}"],
     ])("drops the edit and never writes over %s", async (_name, saved) => {
@@ -191,8 +191,8 @@ describe("configSecretFields", () => {
     });
 
     it.each([
-      ["a stored secret", "__AUROTRONE_REDACTED__"],
-      ["a SecretRef", { source: "env", provider: "default", id: "__AUROTRONE_REDACTED__" }],
+      ["a stored secret", "__MAX_REDACTED__"],
+      ["a SecretRef", { source: "env", provider: "default", id: "__MAX_REDACTED__" }],
       ["a ${VAR} the field wasn't showing", "${GATEWAY_TOKEN}"],
     ])("checks again on Save, before the patch goes out, for %s", async (_name, saved) => {
       const { context, fields, request } = fixture();

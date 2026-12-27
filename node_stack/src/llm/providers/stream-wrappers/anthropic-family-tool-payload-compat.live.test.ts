@@ -1,7 +1,7 @@
 import OpenAI from "openai";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model } from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { isLiveTestEnabled } from "../../../agents/live-test-helpers.js";
 import { createOpenAIAnthropicToolPayloadCompatibilityWrapper } from "./anthropic-family-tool-payload-compat.js";
@@ -12,7 +12,7 @@ const describeLive = LIVE ? describe : describe.skip;
 
 describeLive("OpenAI-compatible Anthropic tool payload wrapper live", () => {
   it("projects and sends a custom pinned tool after quarantining an unreadable sibling", async () => {
-    const liveModelId = process.env.AUROTRONE_LIVE_OPENAI_CHAT_TOOL_MODEL || "gpt-5.6-luna";
+    const liveModelId = process.env.MAX_LIVE_OPENAI_CHAT_TOOL_MODEL || "gpt-5.6-luna";
     let projectedPayload: Record<string, unknown> | undefined;
     const baseStreamFn: StreamFn = (model, context, options) => {
       const payload: Record<string, unknown> = {

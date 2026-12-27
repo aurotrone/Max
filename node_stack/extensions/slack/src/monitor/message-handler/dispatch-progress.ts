@@ -1,4 +1,4 @@
-import type { AgentRunTerminalOutcome } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AgentRunTerminalOutcome } from "max/plugin-sdk/channel-inbound";
 import {
   type AgentPlanStep,
   buildChannelProgressDraftLineForEntry,
@@ -11,17 +11,17 @@ import {
   type ChannelProgressDraftCompositorSnapshot,
   type ChannelProgressDraftLine,
   type LivePreviewDeliveryResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import type {
   GetReplyOptions,
   ReplyDispatchKind,
   ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-runtime";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/reply-runtime";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   sanitizeAssistantVisibleText,
   stripInlineDirectiveTagsForDelivery,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 import { createSlackDraftStream } from "../../draft-stream.js";
 import { formatSlackError } from "../../errors.js";
 import { SLACK_TEXT_LIMIT } from "../../limits.js";

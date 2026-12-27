@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { type ReplyPayload, setReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import type { VerboseLevel } from "../../../auto-reply/thinking.js";
 import { formatToolAggregateParts } from "../../../auto-reply/tool-meta.js";
@@ -175,7 +175,7 @@ const LITERAL_RUN_SUMMARY_PREFIXES = new Set([
   "pnpm",
   "yarn",
   "bun",
-  "aurotrone",
+  "max",
   "make",
   "cargo",
   "go",

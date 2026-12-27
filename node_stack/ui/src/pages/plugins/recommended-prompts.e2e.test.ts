@@ -55,7 +55,7 @@ const methods = [
   "chat.history",
   "users.mentionable",
 ];
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const recommendation = (page: Page) => page.locator(".plugin-recommended-prompts__prompt");
 const composer = (page: Page) => page.getByRole("textbox", { name: "Chat composer", exact: true });
 const catalogPath = `/plugins/${calendarDiscoveryPlugin.id}`;
@@ -554,7 +554,7 @@ describeControlUiE2e("recommended plugin prompts (mock Gateway boundary)", () =>
       await page.evaluate(() => {
         const get = customElements.get.bind(customElements);
         customElements.get = function (tag) {
-          if (tag !== "aurotrone-modal-dialog") {
+          if (tag !== "max-modal-dialog") {
             return get(tag);
           }
           customElements.get = get;

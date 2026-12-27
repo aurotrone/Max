@@ -2,13 +2,13 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
+} from "max/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "max/plugin-sdk/decisions-http-runtime";
 import {
   evaluateOpenAICompatibleDecision,
   supportsOpenAIDecisionBatch,
-} from "aurotrone/plugin-sdk/decisions-openai-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/decisions-openai-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterRootUrl } from "./base-url.js";
 import { grantsLuna } from "./decision-catalog.js";
 

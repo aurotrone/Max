@@ -6,12 +6,12 @@ import net from "node:net";
 import path from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { describe, expect, it } from "vitest";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
@@ -162,7 +162,7 @@ describeLive("quiet steering with real caller authority", () => {
   }) => {
     const relay = await providerRelay(signal);
     const profile = "quiet-proof-" + randomUUID().slice(0, 8);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
       signal,
       startTimeoutMs: 180_000,
@@ -175,17 +175,17 @@ describeLive("quiet steering with real caller authority", () => {
         OPENAI_API_KEY: process.env.OPENAI_API_KEY,
         OPENAI_BASE_URL: undefined,
         OPENAI_API_BASE: undefined,
-        AUROTRONE_PROFILE: profile,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_AGENT_RUNTIME: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_PROFILE: profile,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_AGENT_RUNTIME: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
       },
     });
-    instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+    instance.env.MAX_GATEWAY_PORT = String(instance.port);
     const clients: GatewayClient[] = [];
     const events: Array<{ event?: string; payload?: unknown }> = [];
     const terminals = new Map<string, ReturnType<typeof createDeferred<{ state: string }>>>();
@@ -218,7 +218,7 @@ describeLive("quiet steering with real caller authority", () => {
       "low@quiet.example.test",
       "third@quiet.example.test",
     ];
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: {
         mode: "local",
         port: instance.port,
@@ -255,7 +255,7 @@ describeLive("quiet steering with real caller authority", () => {
           modelPolicy: { allow: [MODEL] },
           models: {
             [MODEL]: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "sse", openaiWsWarmup: false },
             },
           },
@@ -290,8 +290,8 @@ describeLive("quiet steering with real caller authority", () => {
       },
     };
     const ledger: Array<{ name: string; outcome: string; facts?: unknown }> = [];
-    const selectedCases = process.env.AUROTRONE_QUIET_STEERING_CASES
-      ? new RegExp(process.env.AUROTRONE_QUIET_STEERING_CASES)
+    const selectedCases = process.env.MAX_QUIET_STEERING_CASES
+      ? new RegExp(process.env.MAX_QUIET_STEERING_CASES)
       : undefined;
     const safeAssistantText = (message: unknown) => {
       const text = extractAssistantPhaseText(message) ?? "";

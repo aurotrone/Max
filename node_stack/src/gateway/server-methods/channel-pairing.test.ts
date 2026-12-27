@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { resolveUserChannelIdentity } from "../../state/user-channel-identities.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { gatewayProfile } from "../server/client-fixtures.test-support.js";
 import {
   expectRpcError as expectError,
@@ -288,7 +288,7 @@ it("dismisses a request without approving the sender", async () => {
 });
 
 it("links the approved sender to the person the administrator names, without reopening links", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const admin = ensureProfileForEmail("admin@example.test");
     setUserProfileRole(admin.id, "admin");
     const other = ensureProfileForEmail("other@example.test");
@@ -329,7 +329,7 @@ it("links the approved sender to the person the administrator names, without reo
 });
 
 it("refuses to link from a non-administrator before approving the sender", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const member = ensureProfileForEmail("member@example.test");
     mocks.approve.mockResolvedValue(approved());
     const respond = await invoke(

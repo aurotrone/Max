@@ -6,11 +6,11 @@ import {
   runFakeCodexAppServer,
 } from "../../../../scripts/e2e/lib/codex-app-server-fixture.mjs";
 
-const requestLog = process.env.AUROTRONE_QA_CODEX_REFUSAL_APP_SERVER_LOG;
-const appServerVersion = process.env.AUROTRONE_QA_CODEX_APP_SERVER_VERSION;
-const failureKind = process.env.AUROTRONE_QA_CODEX_FAILURE_KIND;
+const requestLog = process.env.MAX_QA_CODEX_REFUSAL_APP_SERVER_LOG;
+const appServerVersion = process.env.MAX_QA_CODEX_APP_SERVER_VERSION;
+const failureKind = process.env.MAX_QA_CODEX_FAILURE_KIND;
 // Optional provider steer makes a misalignment pause continuable.
-const misalignmentSteer = process.env.AUROTRONE_QA_CODEX_MISALIGNMENT_STEER;
+const misalignmentSteer = process.env.MAX_QA_CODEX_MISALIGNMENT_STEER;
 const failures = {
   bio: {
     message: "This content was flagged for possible biological risk. Synthetic detail.",
@@ -43,9 +43,9 @@ runFakeCodexAppServer({
     initialize: ({ sendResult }) =>
       sendResult(
         createFakeInitializeResponse({
-          name: "aurotrone-qa-codex-refusal",
+          name: "max-qa-codex-refusal",
           version: appServerVersion,
-          userAgent: `aurotrone/${appServerVersion} (test)`,
+          userAgent: `max/${appServerVersion} (test)`,
         }),
       ),
     "account/login/start": ({ params, sendResult }) => sendResult({ type: params?.type }),

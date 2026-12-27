@@ -25,8 +25,8 @@ function fixture() {
   const { write } = f;
   const writeJson = (name: string, value: unknown) => f.write(name, JSON.stringify(value));
   appendFileSync(join(f.repoDir, ".git/info/exclude"), "\n.local/\n");
-  f.env.AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH = "";
-  f.env.AUROTRONE_PR_PUSH_MODE = "graphql";
+  f.env.MAX_ALLOW_UNSIGNED_GIT_PUSH = "";
+  f.env.MAX_PR_PUSH_MODE = "graphql";
   const metadata = { ...f.observation, baseRefOid: f.base, files: [{ path: "reviewed.txt" }] };
   writeJson("pr-meta.json", metadata);
   writeJson("remote-observation.json", metadata);
@@ -84,7 +84,7 @@ function runCorrection(
     "}",
     "pr_gh_writer_login() { echo fixture; }",
     "pr_gh_plain() {",
-    '  if [ "$1" = api ] && [ "$2" = orgs/aurotrone/memberships/fixture ]; then',
+    '  if [ "$1" = api ] && [ "$2" = orgs/max/memberships/fixture ]; then',
     '    printf \'{"state":"active","role":"admin"}\\n\'',
     '  else fixture_gh_plain "$@"; fi',
     "}",
@@ -92,7 +92,7 @@ function runCorrection(
     '  [ "$3" = node ] && [ "$4" = "$script_parent_dir/pr-lib/ci-dispatch.mjs" ] || return 97',
     "  echo proof >> .local/events",
     options.duringProof ?? ":",
-    '  jq -nc --arg head "$7" --arg base "$8" \'{backend:"crabbox",provider:"aws",target:"linux",headSha:$head,baseSha:$base,workflowSha:$base,runId:"run_fixture",leaseId:"cbx_fixture",actionsRunUrl:"https://github.com/aurotrone/aurotrone/actions/runs/1",actionsRunAttempt:1}\' > "$2"',
+    '  jq -nc --arg head "$7" --arg base "$8" \'{backend:"crabbox",provider:"aws",target:"linux",headSha:$head,baseSha:$base,workflowSha:$base,runId:"run_fixture",leaseId:"cbx_fixture",actionsRunUrl:"https://github.com/max/Max/actions/runs/1",actionsRunAttempt:1}\' > "$2"',
     "}",
     ...(options.setup ?? []),
   ]);

@@ -3,10 +3,10 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   closeSessionTranscriptReconcileWorkerPool,
@@ -23,7 +23,7 @@ it("drains deferred reconciliation after the caller retires its timer queue", as
   onTestFinished,
   signal,
 }) => {
-  const stateDir = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-reconcile-clock-");
+  const stateDir = useAutoCleanupTempDirTracker(onTestFinished).make("max-reconcile-clock-");
   const { options, scope } = fixtures.reconcileScope(stateDir, "deferred");
   let releaseYield: (() => void) | undefined;
   const release = () => {
@@ -34,15 +34,15 @@ it("drains deferred reconciliation after the caller retires its timer queue", as
     signal.removeEventListener("abort", release);
     release();
     await closeSessionTranscriptReconcileWorkerPool();
-    await closeAurotroneAgentDatabasesAsync(stateDir);
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync(stateDir);
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
   });
   setRuntimeConfigSnapshot({});
   await fixtures.seedTranscript(scope, "message", "Deferred repair");
   await waitForSessionTranscriptIndexReconcile(options);
   await closeSessionTranscriptReconcileWorkerPool();
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   database.db.prepare("DELETE FROM session_transcript_fts").run();
   fixtures.markRebuild(database.db);
 
@@ -75,16 +75,16 @@ it("drains deferred reconciliation after the caller retires its timer queue", as
 }, 30_000);
 
 it("keeps a missing projection store absent", async ({ onTestFinished }) => {
-  const stateDir = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-reconcile-missing-");
+  const stateDir = useAutoCleanupTempDirTracker(onTestFinished).make("max-reconcile-missing-");
   const options = {
     agentId: "main",
     path: path.join(stateDir, "missing.sqlite"),
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   };
   onTestFinished(async () => {
     await closeSessionTranscriptReconcileWorkerPool();
-    await closeAurotroneAgentDatabasesAsync(stateDir);
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync(stateDir);
+    closeMaxStateDatabaseForTest();
   });
   await expect(reconcileSessionTranscriptIndexes(options)).resolves.toEqual({
     reconciledSessions: 0,

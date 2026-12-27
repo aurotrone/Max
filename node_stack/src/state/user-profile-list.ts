@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { ok, type Result } from "@aurotrone/normalization-core/result";
+import { ok, type Result } from "@max/normalization-core/result";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
@@ -8,11 +8,11 @@ import {
 } from "../infra/sqlite-post-commit.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import {
-  registerAurotroneStateDatabaseLifecycleListener,
-  requireAurotroneStateDatabaseIdentity,
-} from "./aurotrone-state-db-cache.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+  registerMaxStateDatabaseLifecycleListener,
+  requireMaxStateDatabaseIdentity,
+} from "./max-state-db-cache.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import {
   applyCatalogEmailBinding,
   getCatalogEmailBindings,
@@ -54,12 +54,12 @@ import type {
 
 export { projectUserProfileDisplay } from "./user-profiles-internal.js";
 
-export const hasMultipleSessionSharingIdentities = (options: AurotroneStateDatabaseOptions = {}) =>
+export const hasMultipleSessionSharingIdentities = (options: MaxStateDatabaseOptions = {}) =>
   readProfileCatalog(options, projectHasMultipleSessionSharingIdentities) ?? false;
 
 export function readUserProfileIdentity(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   return readProfileCatalog(options, (resident) =>
     projectCatalogUserProfileIdentity(resident, profileId),
@@ -75,11 +75,11 @@ export function readUserProfileGitHubIdentity(profileId: string) {
 
 export const readUserProfileAliases = (
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): ReadonlySet<string> =>
   new Set([profileId, ...(readUserProfileIdentity(profileId, options)?.aliases ?? [])]);
 
-function requireResidentProfileCatalog(options: AurotroneStateDatabaseOptions) {
+function requireResidentProfileCatalog(options: MaxStateDatabaseOptions) {
   const catalog = profileCatalogs.get(profileCatalogPath(options));
   if (!catalog?.valid) {
     throw new Error("User profile catalog is not ready");
@@ -89,27 +89,27 @@ function requireResidentProfileCatalog(options: AurotroneStateDatabaseOptions) {
 
 export function readResidentUserProfileIdentity(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   return projectCatalogUserProfileIdentity(requireResidentProfileCatalog(options), profileId);
 }
 
 export function hasMultipleResidentSessionSharingIdentities(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): boolean {
   return projectHasMultipleSessionSharingIdentities(requireResidentProfileCatalog(options));
 }
 
 export function readResidentUserProfileId(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): string | undefined {
   return resolveCatalogProfile(requireResidentProfileCatalog(options), profileId)?.id;
 }
 
 export function readResidentUserProfileAliases(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): ReadonlySet<string> {
   const identity = readResidentUserProfileIdentity(profileId, options);
   return new Set([profileId, ...(identity?.aliases ?? [])]);
@@ -117,7 +117,7 @@ export function readResidentUserProfileAliases(
 
 export function captureResidentUserProfileAccess(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const pathname = profileCatalogPath(options);
   const catalog = profileCatalogs.get(pathname);
@@ -146,9 +146,9 @@ export function captureResidentUserProfileAccess(
         profileId: profile.id,
         emails: [...(bindings.emailsByProfile.get(profile.id) ?? [])].toSorted(),
         ...projectUserProfileGitHubFacts(profile),
-        ...(profile.hasAurotroneIdIdentity ? { hasAurotroneIdIdentity: true } : {}),
-        ...(profile.aurotroneIdAccountIds
-          ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+        ...(profile.hasMaxIdIdentity ? { hasMaxIdIdentity: true } : {}),
+        ...(profile.maxIdAccountIds
+          ? { maxIdAccountIds: profile.maxIdAccountIds }
           : {}),
         assignedRole: profile.role ?? null,
         githubLogin: profile.githubLogin ?? null,
@@ -191,7 +191,7 @@ export function readResidentUserProfileForEmail(email: string, pathname: string)
   return undefined;
 }
 
-export function listResidentUserProfileDisplayFacts(options: AurotroneStateDatabaseOptions = {}) {
+export function listResidentUserProfileDisplayFacts(options: MaxStateDatabaseOptions = {}) {
   const catalog = profileCatalogs.get(profileCatalogPath(options));
   const bindings = catalog && getCatalogEmailBindings(catalog.rows);
   if (!catalog?.valid || !bindings) {
@@ -252,7 +252,7 @@ function publishProfileSharingChange(
     previous?.merged_into !== next?.merged_into ||
     (previous?.role ?? null) !== (next?.role ?? null) ||
     (previous?.githubLogin ?? null) !== (next?.githubLogin ?? null) ||
-    !isDeepStrictEqual(previous?.aurotroneIdAccountIds, next?.aurotroneIdAccountIds)
+    !isDeepStrictEqual(previous?.maxIdAccountIds, next?.maxIdAccountIds)
   ) {
     profileSharingRevisions.set(rows, {});
   }
@@ -278,7 +278,7 @@ function supersedeBindingPublications(
 
 function observeEmailBindings(): void {
   stopBindingEvents ??= onUserProfileEmailBindingChanged(({ db, email, binding }) => {
-    supersedeBindingPublications(requireAurotroneStateDatabaseIdentity({ db }), email);
+    supersedeBindingPublications(requireMaxStateDatabaseIdentity({ db }), email);
     const rows = profileCatalogHandles.get(db);
     if (rows) {
       applyCatalogEmailBinding(rows, email, binding);
@@ -287,7 +287,7 @@ function observeEmailBindings(): void {
 }
 
 function readProfileCatalog<T>(
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
   resident: (rows: Map<string, ProfileDisplayRow>) => T,
 ): T | undefined {
   const catalog = profileCatalogs.get(profileCatalogPath(options));
@@ -485,7 +485,7 @@ function observeProfileCatalogs(refresh = false): void {
     return;
   }
   stopCatalogEvents?.();
-  stopCatalogEvents = registerAurotroneStateDatabaseLifecycleListener((event) => {
+  stopCatalogEvents = registerMaxStateDatabaseLifecycleListener((event) => {
     let changed = false;
     for (const [locator, current] of profileCatalogs) {
       if (event.kind === "opened") {
@@ -518,8 +518,8 @@ function observeProfileCatalogs(refresh = false): void {
   });
 }
 
-async function acquireUserProfileCatalog(options: AurotroneStateDatabaseOptions = {}) {
-  const context = captureAurotroneStateWorkerContext(options);
+async function acquireUserProfileCatalog(options: MaxStateDatabaseOptions = {}) {
+  const context = captureMaxStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission);
   const pathname = context.admission.databasePath;
   let refreshObserver = false;
@@ -627,7 +627,7 @@ async function acquireUserProfileCatalog(options: AurotroneStateDatabaseOptions 
   };
 }
 
-export async function prepareUserProfileCatalog(options: AurotroneStateDatabaseOptions = {}) {
+export async function prepareUserProfileCatalog(options: MaxStateDatabaseOptions = {}) {
   const catalog = await acquireUserProfileCatalog(options);
   return {
     hasMultipleSessionSharingIdentities(this: void) {
@@ -651,7 +651,7 @@ export async function prepareUserProfileCatalog(options: AurotroneStateDatabaseO
 
 export async function readUserProfileSnapshot(
   githubAccountIds?: readonly number[],
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const catalog = await acquireUserProfileCatalog(options);
   try {
@@ -666,7 +666,7 @@ export async function readUserProfileSnapshot(
 
 export async function prepareUserProfileIdentity(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   emailTargets?: readonly string[],
 ): Promise<PreparedUserProfileIdentity> {
   const capturedEmails = emailTargets?.slice();
@@ -702,7 +702,7 @@ export function publishUserProfilesChange(db: EngineConnection, ...profileIds: s
 
 export function getUserProfileDisplay(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const profile = readProfileCatalog(options, (resident) =>
     resolveCatalogProfile(resident, profileId),
@@ -715,7 +715,7 @@ export function getUserProfileDisplay(
 
 export function getResidentUserProfileDisplay(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const profile = resolveCatalogProfile(requireResidentProfileCatalog(options), profileId);
   if (!profile) {
@@ -726,7 +726,7 @@ export function getResidentUserProfileDisplay(
 
 export function resolveUserProfileReference(
   reference: string,
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     allowedProfileIds?: Pick<ReadonlySet<string>, "has"> & { readonly size?: number };
   } = {},
 ): Result<string | undefined, "ambiguous"> {

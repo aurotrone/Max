@@ -5,8 +5,8 @@ import * as personalCatalogReads from "../../agents/auth-profiles/sqlite-read.js
 import { createPreparedAccountCatalogAccess } from "../../agents/prepared-model-runtime.catalog-auth.js";
 import { resolveStatusUtilityModel } from "../../commands/models/list.status-utility.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
@@ -19,7 +19,7 @@ import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearAndRestoreTimers } from "../../test-utils/mock-cleanup.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readPreparedCatalog,
   registerGatewayModelCatalogPrivateAccess,
@@ -40,9 +40,9 @@ const luna = "gpt-5.6-luna";
 const sol = "gpt-5.6-sol";
 const sonnet = "claude-sonnet-4-6";
 
-const withState = (run: (state: AurotroneTestState) => Promise<void>, withoutAuth = false) =>
+const withState = (run: (state: MaxTestState) => Promise<void>, withoutAuth = false) =>
   withModelsListState(run, withoutAuth ? { env: WITHOUT_OPENAI_ENV_AUTH } : {});
-const configuredList = (state: AurotroneTestState, params: Parameters<typeof listModels>[0]) =>
+const configuredList = (state: MaxTestState, params: Parameters<typeof listModels>[0]) =>
   listModels({
     agentDir: state.agentDir(),
     workspaceDir: state.workspaceDir,
@@ -51,10 +51,10 @@ const configuredList = (state: AurotroneTestState, params: Parameters<typeof lis
     ...params,
   });
 function agentConfig(
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
-  rest: Omit<AurotroneConfig, "agents"> = {},
-  entries?: NonNullable<AurotroneConfig["agents"]>["entries"],
-): AurotroneConfig {
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"],
+  rest: Omit<MaxConfig, "agents"> = {},
+  entries?: NonNullable<MaxConfig["agents"]>["entries"],
+): MaxConfig {
   return { ...rest, agents: { defaults, ...(entries ? { entries } : {}) } };
 }
 function utilityConfig(
@@ -62,7 +62,7 @@ function utilityConfig(
   model: string,
   runtime: string,
   primary = model,
-): AurotroneConfig {
+): MaxConfig {
   const ref = `${provider}/${model}`;
   return agentConfig(
     {
@@ -130,7 +130,7 @@ it("projects utility runtimes for API, subscription, unavailable, and disabled s
     const cfg = utilityConfig("openai", "gpt-5.5", "codex");
     cfg.plugins = { allow: ["codex"], entries: { codex: { enabled: true } } };
     setRuntimeConfigSnapshot(cfg);
-    const pluginRegistry = loadAurotronePlugins({
+    const pluginRegistry = loadMaxPlugins({
       config: cfg,
       onlyPluginIds: ["codex"],
       activate: false,

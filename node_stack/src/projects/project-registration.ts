@@ -1,7 +1,7 @@
 import path from "node:path";
 import { runGit } from "../agents/worktrees/git.js";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { ProjectCheckoutError, resolveProjectCheckout } from "./project-checkout.js";
 import type { ProjectRegistryRecord } from "./project-registry.types.js";
 
@@ -33,8 +33,8 @@ export async function prepareProjectRegistration(input: ProjectRegistrationInput
 
 export async function registerPreparedProjectRegistry(
   prepared: PreparedProjectRegistration,
-  leases: readonly [AurotroneStateAsyncLeaseContext, ...AurotroneStateAsyncLeaseContext[]],
-  context: AurotroneStateWorkerContext,
+  leases: readonly [MaxStateAsyncLeaseContext, ...MaxStateAsyncLeaseContext[]],
+  context: MaxStateWorkerContext,
   onRegistered?: () => void,
   assertCurrent?: () => void,
 ): Promise<ProjectRegistryRecord> {
@@ -44,9 +44,9 @@ export async function registerPreparedProjectRegistry(
       `project checkout changed while registering: ${prepared.requestedPath}`,
     );
   }
-  const { runWithAurotroneStateLeasesWorker } =
-    await import("../state/aurotrone-state-lease-worker-operation.js");
-  return await runWithAurotroneStateLeasesWorker(
+  const { runWithMaxStateLeasesWorker } =
+    await import("../state/max-state-lease-worker-operation.js");
+  return await runWithMaxStateLeasesWorker(
     leases,
     context,
     async (scope, identities) => {

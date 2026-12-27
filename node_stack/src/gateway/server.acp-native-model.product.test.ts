@@ -5,11 +5,11 @@ import { readRequestText, respondJson } from "../../test/helpers/gateway-integra
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { getAcpSessionManager } from "../acp/control-plane/manager.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { flushLogger, setLoggerOverride } from "../logging/logger.js";
 import { parseLogLine } from "../logging/parse-log-line.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { createGatewayBackgroundTestEnv } from "./test-helpers.env.js";
@@ -35,13 +35,13 @@ type ChatEvent = {
 };
 
 it("preserves ACP across native policy, overrides and failures", { timeout: 120_000 }, async () => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "acp-native-model",
     env: {
       ...createGatewayBackgroundTestEnv(TOKEN),
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
     },
   });
   const requests: Array<{ model: string; input: unknown }> = [];
@@ -97,10 +97,10 @@ it("preserves ACP across native policy, overrides and failures", { timeout: 120_
   await state.writeJson("acp-plugin/package.json", {
     name: BACKEND_ID,
     type: "commonjs",
-    peerDependencies: { aurotrone: ">=2026.9.5" },
-    aurotrone: { extensions: ["./index.cjs"] },
+    peerDependencies: { max: ">=2026.9.5" },
+    max: { extensions: ["./index.cjs"] },
   });
-  await state.writeJson("acp-plugin/aurotrone.plugin.json", {
+  await state.writeJson("acp-plugin/max.plugin.json", {
     id: BACKEND_ID,
     activation: { onStartup: true },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -111,7 +111,7 @@ it("preserves ACP across native policy, overrides and failures", { timeout: 120_
   registerAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} = require("aurotrone/plugin-sdk/acp-runtime");
+} = require("max/plugin-sdk/acp-runtime");
 module.exports = {
   id: ${JSON.stringify(BACKEND_ID)},
   register(api) {
@@ -175,11 +175,11 @@ module.exports = {
 `,
   );
   const nativeModelSettings = {
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     params: { transport: "sse", openaiWsWarmup: false },
   };
   const acpRuntime = { type: "acp", acp: { agent: "cursor", backend: BACKEND_ID } } as const;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: {

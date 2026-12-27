@@ -2,7 +2,7 @@ import {
   resolveAgentWorkspaceDir,
   tryResolveAmbientOwnerAgentId,
 } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
 
 const PLUGIN_WORKSPACE_SCOPE_OMITTED_DIAGNOSTIC_CODE = "workspace-scope-omitted" as const;
@@ -15,7 +15,7 @@ type PluginControlPlaneWorkspaceResolution = {
 };
 
 export function resolvePluginControlPlaneWorkspace(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): PluginControlPlaneWorkspaceResolution {

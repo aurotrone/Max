@@ -21,7 +21,7 @@ it.skipIf(process.platform === "win32")(
     const alias = path.join(tempDirs.make("sandbox-launch-selection-"), "selected");
     const marker = path.join(first, "effect");
     await fs.symlink(first, alias, "dir");
-    vi.stubEnv("AUROTRONE_STATE_DIR", alias);
+    vi.stubEnv("MAX_STATE_DIR", alias);
     using owner = acquireSandboxGatewayOwner(first);
     const captured = await captureSandboxStateOwner();
     const finalized: string[] = [];

@@ -15,15 +15,15 @@ type PackageIdentityOptions = {
 } & Partial<Record<`${Manager}${"Cli" | "Manifest"}`, string>>;
 const mismatches = [
   ["Manifest", "11.2.30", "installed manifest version '11.2.30' != artifact '1.2.3'"],
-  ["Cli", "Aurotrone 11.2.30 (wrong)", "CLI output parses to '11.2.30'"],
+  ["Cli", "Max 11.2.30 (wrong)", "CLI output parses to '11.2.30'"],
 ] as const;
 
 function runPackageIdentity(options: PackageIdentityOptions) {
-  const root = tempDirs.make("aurotrone-docker-package-identity-");
+  const root = tempDirs.make("max-docker-package-identity-");
   const binDir = join(root, "bin");
   const packageTgz = writePackageTarball(
     root,
-    "aurotrone",
+    "max",
     options.artifactVersion,
     "candidate.tgz",
   );
@@ -44,13 +44,13 @@ if (!container) { console.error('missing container'); process.exit(1); }
 const text = parts.join(' ');
 const manager = container.toUpperCase();
 const bunFields = {
-  installedPackageRoot: '/fake/bun/aurotrone', installedPackageVersion: process.env.FAKE_BUN_MANIFEST,
-  aurotroneVersion: process.env.FAKE_BUN_CLI, aurotronePath: '/fake/bun/bin/aurotrone',
+  installedPackageRoot: '/fake/bun/max', installedPackageVersion: process.env.FAKE_BUN_MANIFEST,
+  maxVersion: process.env.FAKE_BUN_CLI, maxPath: '/fake/bun/bin/max',
 };
 const responses = [
-  [text === 'cat /tmp/aurotrone-package-root', '/fake/pnpm/aurotrone'],
-  [text === 'cat /tmp/aurotrone-version', manager && process.env['FAKE_' + manager + '_CLI']],
-  [text.includes('/tmp/aurotrone-bun-proof.json'), Object.entries(bunFields).find(([field]) => text.includes(field))?.[1]],
+  [text === 'cat /tmp/max-package-root', '/fake/pnpm/max'],
+  [text === 'cat /tmp/max-version', manager && process.env['FAKE_' + manager + '_CLI']],
+  [text.includes('/tmp/max-bun-proof.json'), Object.entries(bunFields).find(([field]) => text.includes(field))?.[1]],
   [text.includes('package.json'), manager && process.env['FAKE_' + manager + '_MANIFEST']],
 ];
 const response = responses.find(([matches]) => matches);
@@ -67,13 +67,13 @@ process.stdout.write(response[1]);
       encoding: "utf8",
       env: {
         ...process.env,
-        FAKE_BUN_CLI: options.bunCli ?? `Aurotrone ${options.artifactVersion}`,
+        FAKE_BUN_CLI: options.bunCli ?? `Max ${options.artifactVersion}`,
         FAKE_BUN_MANIFEST: options.bunManifest ?? options.artifactVersion,
-        FAKE_NPM_CLI: options.npmCli ?? `Aurotrone ${options.artifactVersion}`,
+        FAKE_NPM_CLI: options.npmCli ?? `Max ${options.artifactVersion}`,
         FAKE_NPM_MANIFEST: options.npmManifest ?? options.artifactVersion,
-        FAKE_PNPM_CLI: options.pnpmCli ?? `Aurotrone ${options.artifactVersion}`,
+        FAKE_PNPM_CLI: options.pnpmCli ?? `Max ${options.artifactVersion}`,
         FAKE_PNPM_MANIFEST: options.pnpmManifest ?? options.artifactVersion,
-        AUROTRONE_FS_SAFE_NATIVE_CONTRACT: options.nativeContract ?? "required",
+        MAX_FS_SAFE_NATIVE_CONTRACT: options.nativeContract ?? "required",
         PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}`,
       },
     },
@@ -112,7 +112,7 @@ describe.skipIf(process.platform === "win32")("Docker package identity report", 
       mkdirSync(packageDir, { recursive: true });
       writeFileSync(
         join(packageDir, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+        JSON.stringify({ name: "max", version: "1.0.0" }),
       );
       writeFileSync(join(packageDir, "cli.js"), payload);
       chmodSync(join(packageDir, "cli.js"), 0o755);
@@ -158,9 +158,9 @@ describe.skipIf(process.platform === "win32")("Docker package identity report", 
         fsSafeNative: nativeContract === "required" ? "passed" : "not-applicable",
       });
       for (const [role, installedPackageRoot] of [
-        ["npm", "/usr/local/lib/node_modules/aurotrone"],
-        ["pnpm", "/fake/pnpm/aurotrone"],
-        ["bun", "/fake/bun/aurotrone"],
+        ["npm", "/usr/local/lib/node_modules/max"],
+        ["pnpm", "/fake/pnpm/max"],
+        ["bun", "/fake/bun/max"],
       ] as const) {
         container(role, {
           installedPackageRoot,

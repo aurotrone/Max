@@ -8,63 +8,63 @@ describe("command-registration-policy", () => {
   it("matches plugin registration skip policy", () => {
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "--help"],
+        argv: ["node", "max", "--help"],
         primary: null,
         hasBuiltinPrimary: false,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "config", "--help"],
+        argv: ["node", "max", "config", "--help"],
         primary: "config",
         hasBuiltinPrimary: true,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "voicecall", "--help"],
+        argv: ["node", "max", "voicecall", "--help"],
         primary: "voicecall",
         hasBuiltinPrimary: false,
       }),
     ).toBe(false);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "help", "--help"],
+        argv: ["node", "max", "help", "--help"],
         primary: "help",
         hasBuiltinPrimary: false,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "help", "voicecall"],
+        argv: ["node", "max", "help", "voicecall"],
         primary: "help",
         hasBuiltinPrimary: false,
       }),
     ).toBe(false);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "auth", "login"],
+        argv: ["node", "max", "auth", "login"],
         primary: "auth",
         hasBuiltinPrimary: false,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "tool", "image_generate"],
+        argv: ["node", "max", "tool", "image_generate"],
         primary: "tool",
         hasBuiltinPrimary: false,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "tools", "effective"],
+        argv: ["node", "max", "tools", "effective"],
         primary: "tools",
         hasBuiltinPrimary: true,
       }),
     ).toBe(true);
     expect(
       shouldSkipPluginCommandRegistration({
-        argv: ["node", "aurotrone", "googlemeet", "login"],
+        argv: ["node", "max", "googlemeet", "login"],
         primary: "googlemeet",
         hasBuiltinPrimary: false,
       }),
@@ -72,7 +72,7 @@ describe("command-registration-policy", () => {
   });
 
   it("matches lazy subcommand registration policy", () => {
-    expect(shouldEagerRegisterSubcommands({ AUROTRONE_DISABLE_LAZY_SUBCOMMANDS: "1" })).toBe(true);
-    expect(shouldEagerRegisterSubcommands({ AUROTRONE_DISABLE_LAZY_SUBCOMMANDS: "0" })).toBe(false);
+    expect(shouldEagerRegisterSubcommands({ MAX_DISABLE_LAZY_SUBCOMMANDS: "1" })).toBe(true);
+    expect(shouldEagerRegisterSubcommands({ MAX_DISABLE_LAZY_SUBCOMMANDS: "0" })).toBe(false);
   });
 });

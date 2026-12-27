@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createAgentHarnessToolSurfaceRuntimeCore } from "./harness/tool-surface-bridge.js";
 import { prepareCandidateModelProfile } from "./model-profile-selection.js";
@@ -36,7 +36,7 @@ it.each<
     string,
     string,
     "tools" | false | undefined,
-    NonNullable<AurotroneConfig["tools"]>["toolSearch"],
+    NonNullable<MaxConfig["tools"]>["toolSearch"],
     boolean,
   ]
 >([
@@ -117,7 +117,7 @@ it("preserves the deferred web and memory tools in prepared worker presentations
 
 function smallModelPlan() {
   const { modelProfile } = prepareCandidateModelProfile({
-    runtime: "aurotrone",
+    runtime: "max",
     provider: "fixture",
     modelId: "unnamed",
     selectedModel: { parameterCount: 596_049_920 },
@@ -140,7 +140,7 @@ it("defers optional direct schemas for small models on the host and worker", () 
     searchDefaultLimit: 5,
     maxSearchLimit: 10,
   });
-  expect(plan.toolSearchOrigins.enabled).toMatchObject({ profileId: "aurotrone/small" });
+  expect(plan.toolSearchOrigins.enabled).toMatchObject({ profileId: "max/small" });
   const presentation = prepareAgentToolSurfacePresentation(inputs);
   const optional = createStubTool("scheduled_plugin");
   setPluginToolMeta(optional, { pluginId: "fixture", optional: true, alwaysLoadedRank: 1 });

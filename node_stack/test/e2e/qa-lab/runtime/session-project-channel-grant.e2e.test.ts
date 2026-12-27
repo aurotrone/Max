@@ -123,7 +123,7 @@ it(
           providerMode: "mock-openai",
           primaryModel: `mock-openai/${modelId}`,
           alternateModel: `mock-openai/${modelId}`,
-          forcedRuntime: "aurotrone",
+          forcedRuntime: "max",
           controlUiEnabled: false,
           mutateConfig: (cfg) => ({
             ...cfg,
@@ -197,7 +197,7 @@ it(
         expect(guest, "guest results").toHaveLength(1);
         expect(guest[0]).not.toContain(projectId);
         expect(guest[0]).toContain(
-          "Aurotrone did not run session_project. It needs the Gateway owner's authority",
+          "Max did not run session_project. It needs the Gateway owner's authority",
         );
       },
       () => stopQaGatewayFixture(owner),

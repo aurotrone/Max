@@ -7,7 +7,7 @@ read_when:
 title: "Plugin SDK subpaths"
 ---
 
-Catalog of the subpaths under `aurotrone/plugin-sdk/`. For the authoring guide, see [Plugin SDK overview](/plugins/sdk-overview).
+Catalog of the subpaths under `max/plugin-sdk/`. For the authoring guide, see [Plugin SDK overview](/plugins/sdk-overview).
 
 Subpaths listed under **Private-local** are excluded from the typed public SDK.
 They serve bundled and separately published official plugins, some as
@@ -38,7 +38,7 @@ host and view types). The contract and Control UI subpaths are browser safe;
 
 ### Control UI conversation dock
 
-`ControlUiHost` from `aurotrone/plugin-sdk/control-ui` has this optional member:
+`ControlUiHost` from `max/plugin-sdk/control-ui` has this optional member:
 
 ```typescript
 dock?: {
@@ -55,7 +55,7 @@ dock?: {
 ```
 
 - Check `host.dock` before presenting a dock action. `label` is the dock tab title.
-- `openSession` replaces Home, Ask Aurotrone, or a previously docked conversation. `close()` does not restore it.
+- `openSession` replaces Home, Ask Max, or a previously docked conversation. `close()` does not restore it.
 - Navigation keeps the dock open, but it hides while the same session and agent are open as the Chat or Dashboard page.
 - `openSessionKey` is the visible plugin-opened session key, or `null`, including while hidden. `host.subscribe(...)` listeners fire when it changes.
 - Disposing a view keeps the dock open. Disposing the plugin activation closes it only if that activation still owns it.
@@ -72,10 +72,10 @@ until the operator removes it.
 ### Capability catalog entry
 
 A manifest's `capabilityCatalogEntry` default export satisfies
-`PluginCapabilityCatalogEntry` from `aurotrone/plugin-sdk/plugin-entry`:
+`PluginCapabilityCatalogEntry` from `max/plugin-sdk/plugin-entry`:
 
 ```ts
-import type { PluginCapabilityCatalogEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogEntry } from "max/plugin-sdk/plugin-entry";
 import { buildSpeechProvider } from "./speech-provider.js";
 
 export default {
@@ -178,7 +178,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | --- | --- |
     | `plugin-sdk/json-schema-runtime` | Cached JSON Schema validation helper for plugin-owned schemas |
     | `plugin-sdk/access-groups` | Access-group allowlist parsing and redacted group diagnostics helpers |
-    | `plugin-sdk/bundled-channel-config-schema` | Bundled Aurotrone channel config schemas for maintained bundled plugins only |
+    | `plugin-sdk/bundled-channel-config-schema` | Bundled Max channel config schemas for maintained bundled plugins only |
     | `plugin-sdk/chat-channel-ids` | `BUNDLED_CHAT_CHANNEL_IDS`, `BUNDLED_CHAT_CHANNEL_ENVELOPE_PREFIXES`, `ChatChannelId` |
     | `plugin-sdk/outbound-media` | Shared outbound media loading and hosted-media state helpers |
     | `plugin-sdk/poll-runtime` | Narrow poll normalization helpers |
@@ -194,7 +194,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
   <Accordion title="Provider subpaths">
     | Subpath | Key exports |
     | --- | --- |
-    | `plugin-sdk/provider-auth` | `createProviderApiKeyAuthMethod`, `ensureApiKeyFromOptionEnvOrPrompt`, `upsertAuthProfile`, `upsertApiKeyProfile`, `writeOAuthCredentials`, OpenAI Codex auth-import helpers; `resolveAurotroneAgentDir` is deprecated |
+    | `plugin-sdk/provider-auth` | `createProviderApiKeyAuthMethod`, `ensureApiKeyFromOptionEnvOrPrompt`, `upsertAuthProfile`, `upsertApiKeyProfile`, `writeOAuthCredentials`, OpenAI Codex auth-import helpers; `resolveMaxAgentDir` is deprecated |
     | `plugin-sdk/vendor-model-row-runtime` | `resolveVendorModelRow`, `VendorModelRow`: the vendor's bundled row for a model a provider serves under its own id |
     | `plugin-sdk/provider-catalog-runtime` | Provider catalog augmentation runtime hook and plugin-provider registry interfaces for contract tests |
     | `plugin-sdk/provider-binary-stream` | Bounded binary streams; see [Provider streams and OAuth helpers](#provider-streams-and-oauth-helpers) |
@@ -296,7 +296,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/gateway-request-authority` | [Caller scopes, identity, attribution, and live guards](/plugins/sdk-runtime/gateway-and-nodes#request-authority) |
     | `plugin-sdk/gateway-runtime` | Gateway client, client start helper, CLI RPC, protocol errors, advertised LAN host resolution, and channel-status patches |
     | `plugin-sdk/websocket-runtime` | Node-compatible `WebSocket`, `WebSocketServer`, and `createWebSocketStream` from the `ws` package, plus observer tickets, keepalive, and upgrade rejection |
-    | `plugin-sdk/config-contracts` | Config types such as `AurotroneConfig`, and `resolveGatewayPublicOrigin(cfg)`, which returns the normalized `gateway.publicOrigin` or `undefined` |
+    | `plugin-sdk/config-contracts` | Config types such as `MaxConfig`, and `resolveGatewayPublicOrigin(cfg)`, which returns the normalized `gateway.publicOrigin` or `undefined` |
     | `plugin-sdk/plugin-config-runtime` | Deprecated facade; new plugins use `api.pluginConfig` plus the config contract, snapshot, and mutation subpaths |
     | `plugin-sdk/config-mutation` | Transactional config mutation helpers such as `mutateConfigFile`, `replaceConfigFile`, and `logConfigUpdated` |
     | `plugin-sdk/runtime-config-snapshot` | `getRuntimeConfig`, `getRuntimeConfigSnapshot`, and test snapshot setters |
@@ -310,7 +310,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/session-discussion` | External session discussion provider contracts, registration, and Control UI session paths |
     | `plugin-sdk/context-engine-transcript-runtime` | `readSessionTranscriptVisibleMessageDelta`, `readSessionTranscriptReplayGroups`, `SessionTranscriptMessageEntry`, `SessionTranscriptReadFenceError`; see [transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor) and [replay groups](/plugins/sdk-runtime/agent#canonical-replay-groups) |
     | `plugin-sdk/cron-tool-defaults` | `resolveCronToolDefaults({ toolsAllow, defaultTools, mode })` unions nonempty selections with configured defaults; `mode: "exact"`, empty, omitted, and null selections are unchanged. Call it before approval, never on an approved shape. It grants no authority |
-    | `plugin-sdk/state-paths` | Config/state/OAuth paths, `resolveUserPath`, `resolveStateDir()` (session data), `resolveManagedResourceStateDir()` (shared model caches and managed binaries), and `resolveConfigPath(env?, stateDir?, homedir?)`, which honors `AUROTRONE_CONFIG_PATH` without loading config |
+    | `plugin-sdk/state-paths` | Config/state/OAuth paths, `resolveUserPath`, `resolveStateDir()` (session data), `resolveManagedResourceStateDir()` (shared model caches and managed binaries), and `resolveConfigPath(env?, stateDir?, homedir?)`, which honors `MAX_CONFIG_PATH` without loading config |
     | `plugin-sdk/routing` | `resolveAgentRoute`, `buildAgentSessionKey`, `resolveDefaultAgentBoundAccountId`. `normalizeAgentId` resolves omitted input to `main`; `normalizeAgentIdStrict` returns a Result and never falls back |
     | `plugin-sdk/status-helpers` | Shared channel/account status summary helpers, runtime-state defaults, and issue metadata helpers |
     | `plugin-sdk/run-command` | Timed command runner with normalized stdout/stderr results |
@@ -340,7 +340,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/proxy-capture` | Debug proxy configuration, [async capture](/plugins/sdk-subpaths#asynchronous-proxy-capture), lifecycle helpers, and deprecated synchronous APIs |
     | `plugin-sdk/string-coerce-runtime` | Browser-safe coercion, normalization, timestamps, UTF-16 slicing/truncation, and `safeParseJsonRecord` |
     | `plugin-sdk/widget-html` | Widget CDN origins, complete-document detection, size validation, and tool input errors |
-    | `plugin-sdk/agent-runtime` | Deprecated broad barrel, including `resolveAgentDir`, `resolveDefaultAgentDir`, and the deprecated `resolveAurotroneAgentDir`; prefer focused subpaths |
+    | `plugin-sdk/agent-runtime` | Deprecated broad barrel, including `resolveAgentDir`, `resolveDefaultAgentDir`, and the deprecated `resolveMaxAgentDir`; prefer focused subpaths |
     | `plugin-sdk/directory-runtime` | Config-backed directory query/dedup |
 
     **Private-local**
@@ -364,7 +364,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/text-autolink-runtime` | File-reference autolink detection |
     | `plugin-sdk/reply-reference` | `createReplyReferencePlanner` |
     | `plugin-sdk/session-transcript-runtime` | [Transcript identity, reads, writes, and catalog pages](/plugins/sdk-runtime/agent#agent-and-session-namespaces) |
-    | `plugin-sdk/sqlite-runtime` | Agent storage through `openAurotroneAgentSqliteWorkerStoreV2`. Writable native handles and host SQL/callback helpers are deprecated through 2026-12-31 and removed in the first January 2027 stable release. Also `Generated` and `Selectable` types, `compileSqliteQueryBindings`, `iterateSqliteQuerySync` (consume before closing the database), `sqliteStringSet`, `borrowAurotroneAgentDatabase` (returns `{ db, release }`), and `withAurotroneAgentDatabaseAsync` |
+    | `plugin-sdk/sqlite-runtime` | Agent storage through `openMaxAgentSqliteWorkerStoreV2`. Writable native handles and host SQL/callback helpers are deprecated through 2026-12-31 and removed in the first January 2027 stable release. Also `Generated` and `Selectable` types, `compileSqliteQueryBindings`, `iterateSqliteQuerySync` (consume before closing the database), `sqliteStringSet`, `borrowMaxAgentDatabase` (returns `{ db, release }`), and `withMaxAgentDatabaseAsync` |
     | `plugin-sdk/sqlite-worker-runtime` | Primitives for worker backends only: `runSqliteDeferredTransactionSync` (its callback must not return a Promise), `admitSqliteSchema`, `tableExists`, `getSqliteDatabaseAdmission`, `publishSqliteDatabaseAdmission` (mark schema-dependent facts with `schemaDependent: true`), `SqliteDatabaseAdmissionKey`, and `hasSqliteWorkerOutcomeUnknown` |
     | `plugin-sdk/cron-store-runtime` | Cron store path/load/save helpers |
     | `plugin-sdk/plugin-state-runtime` | Keyed-state and BLOB contracts, connection pragma, WAL maintenance, and STRICT-schema migration helpers. Plugin-state leases were removed; use SQLite transactions and keyed stores |
@@ -383,7 +383,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/dangerous-name-runtime` | Dangerous-name matching resolution helpers |
     | `plugin-sdk/skill-authoring-runtime` | Write skills in a plugin-owned per-agent root (manifest `agentSkillsDir`); dispatches `skill_changed`. See [Skill authoring](/plugins/sdk-entrypoints#skill-authoring) |
     | `plugin-sdk/skill-workshop-host-runtime` | Host facts and change rows for the Skill Workshop plugin |
-    | `plugin-sdk/skill-workshop-host-cli` | CLI helpers, including `displayPath`, for `aurotrone skills workshop` |
+    | `plugin-sdk/skill-workshop-host-cli` | CLI helpers, including `displayPath`, for `max skills workshop` |
     | `plugin-sdk/async-lock-runtime` | Process-local async lock helper for small runtime state files |
     | `plugin-sdk/channel-activity-runtime` | Channel activity telemetry helper |
     | `plugin-sdk/concurrency-runtime` | `runTasksWithConcurrency`, `createPermitPool`, and `AsyncWorkScope`. Owners await `drain()` before releasing resources |
@@ -408,7 +408,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/text-grapheme` | `findGraphemeChunkEnd` |
     | `plugin-sdk/text-utility-runtime` | Text and path helpers, grapheme chunk selection, UTF-8 truncation, HTML escaping, and `formatInternationalPhoneNumber` |
     | `plugin-sdk/simple-completion-runtime` | Prepared simple-completion model helpers and assistant text extraction |
-    | `plugin-sdk/status-page` | `renderAurotroneMascot`, `openAuroMascotStyles`, `openAuroWordmarkTextSvg`, `escapeHtml`. Use fixed, plugin-owned gradient IDs and CSS selectors |
+    | `plugin-sdk/status-page` | `renderMaxMascot`, `openAuroMascotStyles`, `openAuroWordmarkTextSvg`, `escapeHtml`. Use fixed, plugin-owned gradient IDs and CSS selectors |
     | `plugin-sdk/host-runtime` | Hostname and SCP host normalization helpers |
     | `plugin-sdk/retry-runtime` | Retry config and retry runner helpers |
     | `plugin-sdk/keyed-async-queue` | `KeyedAsyncQueue` |
@@ -498,7 +498,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | --- | --- |
     | `plugin-sdk/codex-mcp-projection` | Bundled Codex: project user MCP server config into Codex thread config |
     | `plugin-sdk/codex-session-transcript-runtime` | Bundled Codex: transcript-mirror writes and owner-bound context reads |
-    | `plugin-sdk/ssrf-runtime-internal` | Configured loopback requests from bundled Ollama/browser and the official `@aurotrone/llama-cpp-provider` package |
+    | `plugin-sdk/ssrf-runtime-internal` | Configured loopback requests from bundled Ollama/browser and the official `@max/llama-cpp-provider` package |
 
   </Accordion>
 </AccordionGroup>
@@ -506,8 +506,8 @@ classification and transcript filename parsing) and `node-crypto-runtime`
 ### Provider streams and OAuth helpers
 
 Official plugins using the JavaScript-only provider helpers should import
-`generateOAuthState` from `aurotrone/plugin-sdk/provider-oauth-runtime`, not
-`aurotrone/plugin-sdk/provider-auth-runtime`. Replace `parseOAuthCallbackInput` with
+`generateOAuthState` from `max/plugin-sdk/provider-oauth-runtime`, not
+`max/plugin-sdk/provider-auth-runtime`. Replace `parseOAuthCallbackInput` with
 `parseOAuthAuthorizationInput(input, { state })` from the same module. It also
 accepts a bare code, and throws where the old helper returned `{ error }`. If your
 flow requires the full redirect URL and a returned state, keep both checks. The
@@ -529,8 +529,8 @@ data.
 
 ### Sensitive text redaction
 
-The `aurotrone/plugin-sdk/security-runtime` export and its
-`@aurotrone/plugin-sdk/security-runtime` package facade expose
+The `max/plugin-sdk/security-runtime` export and its
+`@max/plugin-sdk/security-runtime` package facade expose
 `redactSensitiveText(text, options?)`, which returns the redacted string. Without
 `options`, it uses logging configuration.
 
@@ -601,7 +601,7 @@ tables returned by `markdownToIRWithMeta(text, { tableMode: "block" })`. It retu
 
 Use `initializeDebugProxyCaptureAsync`, `captureHttpExchangeAsync`,
 `captureWsEventAsync`, and `finalizeDebugProxyCaptureAsync` from
-`aurotrone/plugin-sdk/proxy-capture` for runtime capture.
+`max/plugin-sdk/proxy-capture` for runtime capture.
 
 - Await initialization, store operations, and capture calls where the flow permits. HTTP capture reads a cloned response body; do not delay handing the original response to its caller.
 - The 2026.9.6 host does not expose these operations. Plugins supporting it must check availability on the module namespace before calling them, and must not fall back to synchronous writes. Features that need capture storage or readback must report it as unavailable.

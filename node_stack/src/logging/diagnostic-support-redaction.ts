@@ -1,9 +1,9 @@
 import { constants } from "node:os";
 import path from "node:path";
 import { getSystemErrorMap } from "node:util";
-import { isSensitiveUrlQueryParamName } from "@aurotrone/net-policy/redact-sensitive-url";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isSensitiveUrlQueryParamName } from "@max/net-policy/redact-sensitive-url";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { valid as validVersion } from "semver";
 import { sanitizeForLog, stripAnsi } from "../../packages/terminal-core/src/ansi-strip.js";
 import { isSensitiveArgvFlag } from "../config/redact-argv.js";
@@ -44,7 +44,7 @@ const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
 const MATRIX_USER_ID_RE = /@[A-Za-z0-9._=-]+:[A-Za-z0-9.-]+/gu;
 const MATRIX_ROOM_ID_RE = /![A-Za-z0-9._=-]+:[A-Za-z0-9.-]+/gu;
 const MATRIX_EVENT_ID_RE = /\$[A-Za-z0-9_-]{16,}/gu;
-const HANDLE_RE = /(^|[^\w:/])@(?!aurotrone\/[a-z0-9])[A-Za-z0-9_]{5,}\b(?!\.)/gu;
+const HANDLE_RE = /(^|[^\w:/])@(?!max\/[a-z0-9])[A-Za-z0-9_]{5,}\b(?!\.)/gu;
 const LONG_DECIMAL_ID_RE = /\b\d{9,}\b/gu;
 const MAX_SUPPORT_STRING_LENGTH = 2000;
 const MAX_SUPPORT_SNAPSHOT_DEPTH = 10;
@@ -197,7 +197,7 @@ function pathRedactionPrefixes(options: SupportRedactionContext): PathRedactionP
 function buildPathRedactionPrefixes(options: SupportRedactionContext): PathRedactionPrefix[] {
   const prefixes = new Map<string, PathRedactionPrefix>();
   for (const [value, label] of [
-    [options.stateDir, "$AUROTRONE_STATE_DIR"],
+    [options.stateDir, "$MAX_STATE_DIR"],
     [options.env.HOME, "~"],
     [options.env.USERPROFILE, "~"],
   ] as const) {
@@ -345,7 +345,7 @@ export function redactTextForSupport(value: string): string {
     .replace(MATRIX_USER_ID_RE, "<redacted-matrix-user>")
     .replace(MATRIX_ROOM_ID_RE, "<redacted-matrix-room>")
     .replace(MATRIX_EVENT_ID_RE, (eventId) =>
-      eventId === "$AUROTRONE_STATE_DIR" ? eventId : "<redacted-matrix-event>",
+      eventId === "$MAX_STATE_DIR" ? eventId : "<redacted-matrix-event>",
     )
     .replace(EMAIL_RE, "<redacted-email>")
     .replace(HANDLE_RE, "$1<redacted-handle>")
@@ -383,7 +383,7 @@ export function redactSupportDiagnosticLine(
   const paths = redacted.replace(
     context.redactRelativePaths
       ? /^.*[\\/].*/u
-      : /["'`]?(?:file:\/\/|\$AUROTRONE_STATE_DIR|(?:^|(?<=[\s=(:["'`]))(?:~[\\/]|[A-Za-z]:[\\/]|\/+|\\+)).*/gu,
+      : /["'`]?(?:file:\/\/|\$MAX_STATE_DIR|(?:^|(?<=[\s=(:["'`]))(?:~[\\/]|[A-Za-z]:[\\/]|\/+|\\+)).*/gu,
     "[redacted-path]",
   );
   const commandRedacted = paths.replace(
@@ -539,10 +539,10 @@ export function redactPublicSupportDiagnosticLine(
       line,
     )?.[1];
   if (gatewayStatus) {
-    return `Gateway readiness was not verified; service status: ${gatewayStatus}. Check aurotrone gateway status --deep.`;
+    return `Gateway readiness was not verified; service status: ${gatewayStatus}. Check max gateway status --deep.`;
   }
   if (
-    /^Package recovery (?:anchor|control|journal|helper|rollback-journal) "[A-Za-z0-9_.-]{1,64}" unsafe: mode=[0-7]{4} nlink=\d{1,8} uid=\d{1,8}; expected owner-only mode(?: nlink=1)?\.(?: Run aurotrone doctor --fix\.)?$/u.test(
+    /^Package recovery (?:anchor|control|journal|helper|rollback-journal) "[A-Za-z0-9_.-]{1,64}" unsafe: mode=[0-7]{4} nlink=\d{1,8} uid=\d{1,8}; expected owner-only mode(?: nlink=1)?\.(?: Run max doctor --fix\.)?$/u.test(
       line,
     )
   ) {
@@ -558,7 +558,7 @@ export function redactPublicSupportDiagnosticLine(
     !packagePath.startsWith("/") &&
     packagePath
       .split("/")
-      .every((part) => part !== ".." && (!part.includes("@") || part === "@aurotrone"))
+      .every((part) => part !== ".." && (!part.includes("@") || part === "@max"))
   ) {
     return line;
   }
@@ -571,7 +571,7 @@ export function redactPublicSupportDiagnosticLine(
   if (
     [
       "The npm global install layout cannot stage a candidate. Reinstall with npm into its default global layout, then retry the update.",
-      "Cannot locate the installed updater; run `aurotrone doctor` before retrying.",
+      "Cannot locate the installed updater; run `max doctor` before retrying.",
       "Managed update handoff requires a user-scope systemd unit; perform a manual system-service update.",
       "managed update handoff requires a finite restart deadline",
       "systemd-run is required to launch a transient user scope",
@@ -582,7 +582,7 @@ export function redactPublicSupportDiagnosticLine(
       "managed update ownership transfer failed",
       "requester-revoked",
       "interrupted",
-      "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Aurotrone processes or reboot, then rerun aurotrone doctor --fix.",
+      "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Max processes or reboot, then rerun max doctor --fix.",
     ].includes(line)
   ) {
     return line;
@@ -594,23 +594,23 @@ export function redactPublicSupportDiagnosticLine(
   if (maintenance) {
     return maintenance[0];
   }
-  const requirement = /^Required: aurotrone@(\S+) (.*); detected: Node (\S+) at /u.exec(line);
+  const requirement = /^Required: max@(\S+) (.*); detected: Node (\S+) at /u.exec(line);
   if (requirement) {
     const [, target = "", required = "", detected = ""] = requirement;
     const engine = /^(?:Node [0-9.<>=|^~* +]+|a working Node runtime)$/u.test(required)
       ? required
       : "[redacted-requirement]";
     return truncateUtf16Safe(
-      `Target package: aurotrone@${redactPublicSupportVersion(target)}; Required runtime: ${engine}; Running Node: ${redactPublicSupportVersion(detected)}`,
+      `Target package: max@${redactPublicSupportVersion(target)}; Required runtime: ${engine}; Running Node: ${redactPublicSupportVersion(detected)}`,
       200,
     );
   }
   const runtime =
-    /^Target package: aurotrone@(\S+); Minimum Node engine: (\S+); Running Node: (\S+)$/u.exec(line);
+    /^Target package: max@(\S+); Minimum Node engine: (\S+); Running Node: (\S+)$/u.exec(line);
   if (runtime) {
     const [target, minimum, running] = runtime.slice(1).map(redactPublicSupportVersion);
     return truncateUtf16Safe(
-      `Target package: aurotrone@${target}; Minimum Node engine: ${minimum}; Running Node: ${running}`,
+      `Target package: max@${target}; Minimum Node engine: ${minimum}; Running Node: ${running}`,
       200,
     );
   }

@@ -1,20 +1,20 @@
 ---
-summary: "Index of the Aurotrone browser documentation, one page per reader job"
+summary: "Index of the Max browser documentation, one page per reader job"
 read_when:
   - Adding agent-controlled browser automation
-  - Debugging why aurotrone is interfering with your own Chrome
+  - Debugging why max is interfering with your own Chrome
   - Implementing browser settings + lifecycle in the macOS app
   - You are looking for the Browser page that matches your task
-title: "Browser (Aurotrone-managed)"
+title: "Browser (Max-managed)"
 ---
 
-Aurotrone can run a **dedicated Chrome/Brave/Edge/Chromium profile** that the agent controls. It runs through a small local control service inside the Gateway (loopback only) and is isolated from your personal browser.
+Max can run a **dedicated Chrome/Brave/Edge/Chromium profile** that the agent controls. It runs through a small local control service inside the Gateway (loopback only) and is isolated from your personal browser.
 
-- Think of it as a **separate, agent-only browser**. The `aurotrone` profile never touches your personal browser profile.
+- Think of it as a **separate, agent-only browser**. The `max` profile never touches your personal browser profile.
 - The agent opens tabs, reads pages, clicks, and types in this isolated lane.
 - The built-in `user` profile attaches to your real signed-in Chrome session instead, via Chrome DevTools MCP.
 
-If you already use [OpenCode Browse with Chrome](/cli/mcp/registry#opencode-browse-with-chrome), connect it separately as an MCP server. It does not use Aurotrone's browser profiles or Browser panel.
+If you already use [OpenCode Browse with Chrome](/cli/mcp/registry#opencode-browse-with-chrome), connect it separately as an MCP server. It does not use Max's browser profiles or Browser panel.
 
 This page is an index. Open the page that matches your task.
 
@@ -32,7 +32,7 @@ This page is an index. Open the page that matches your task.
 
 ## What you get
 
-- A separate browser profile named **aurotrone** (orange accent by default).
+- A separate browser profile named **max** (orange accent by default).
 - Direct tab control (list/open/focus/close).
 - Agent actions (click/type/drag/select), snapshots, screenshots, PDFs.
 - Question answering over readable page text without returning a full snapshot.
@@ -42,12 +42,12 @@ This page is an index. Open the page that matches your task.
   stable-tab, stale-ref, and manual-blocker recovery loop when the browser
   plugin is enabled.
 - Live Control UI Browser panel with [Browser handoff](/tools/browser/profiles#browser-handoff) (**Take control** / **Release control**) so you can pause agent input for sign-ins, 2FA, CAPTCHAs, or private Chrome settings and password management.
-- Optional multi-profile support (`aurotrone`, `work`, `remote`, ...).
+- Optional multi-profile support (`max`, `work`, `remote`, ...).
 
 This browser is **not** your daily driver. It is a safe, isolated surface for
 agent automation and verification.
 
-On macOS, you can explicitly copy cookies from a Chrome-family system profile into a separate managed profile. The managed browser still uses its own user data directory. Only the selected cookies are copied, and local storage and IndexedDB stay behind. See [Profiles](/tools/browser/existing-session#profiles-multi-browser) or the [`aurotrone browser` CLI reference](/cli/browser) for import commands and limitations.
+On macOS, you can explicitly copy cookies from a Chrome-family system profile into a separate managed profile. The managed browser still uses its own user data directory. Only the selected cookies are copied, and local storage and IndexedDB stay behind. See [Profiles](/tools/browser/existing-session#profiles-multi-browser) or the [`max browser` CLI reference](/cli/browser) for import commands and limitations.
 
 ## Where each section moved
 
@@ -59,7 +59,7 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="plugin-control" />[Plugin control](/tools/browser/setup#plugin-control)
 - <a id="agent-guidance" />[Agent guidance](/tools/browser/setup#agent-guidance)
 - <a id="missing-browser-command-or-tool" />[Missing browser command or tool](/tools/browser/setup#missing-browser-command-or-tool)
-- <a id="profiles%3A-aurotrone%2C-user%2C-chrome" /><a id="profiles-aurotrone-user-chrome" />[Profiles: `aurotrone`, `user`, `chrome`](/tools/browser/profiles)
+- <a id="profiles%3A-max%2C-user%2C-chrome" /><a id="profiles-max-user-chrome" />[Profiles: `max`, `user`, `chrome`](/tools/browser/profiles)
 - <a id="browser-panel-in-the-control-ui" />[Browser panel in the Control UI](/tools/browser/profiles#browser-panel-in-the-control-ui)
 - <a id="browser-handoff" />[Browser handoff (Take control)](/tools/browser/profiles#browser-handoff)
 - <a id="configuration" />[Configuration](/tools/browser/configuration#configuration)

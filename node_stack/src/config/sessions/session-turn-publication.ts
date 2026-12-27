@@ -1,6 +1,6 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
 import type { retainSessionEntryWorkerPublication } from "./session-accessor.sqlite-entry-worker-publication.js";
 import { publishCommittedSessionIdentity } from "./session-accessor.sqlite-identity.js";
 import type { captureSessionPendingInputWorkerCustody } from "./session-accessor.sqlite-pending-inputs.js";
@@ -23,11 +23,11 @@ export function publishCommittedSessionTurn(
     inputActor,
   }: {
     scope: ResolvedTranscriptScope;
-    database: AurotroneAgentDatabaseOptions & { path: string };
+    database: MaxAgentDatabaseOptions & { path: string };
     options: Pick<SqliteSessionTurnOptions, "onMessageCommitted" | "onCommittedSource">;
     custody: ReturnType<typeof captureSessionPendingInputWorkerCustody>;
     committedCompletions: Promise<void>[];
-    execution: Pick<AurotroneAgentDatabaseExecution, "fileIdentity"> | undefined;
+    execution: Pick<MaxAgentDatabaseExecution, "fileIdentity"> | undefined;
     inputActor: { target: SessionEntryTargetPatchScope } | undefined;
   },
 ): void {

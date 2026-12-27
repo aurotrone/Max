@@ -3,7 +3,7 @@ import { validateQualificationBaselines } from "./release-upgrade-baseline.mjs";
 const purposes = ["publish", "main-qualification", "postpublish-confidence"];
 const maximumBytes = 128 * 1024;
 const sha = /^[a-f0-9]{40}$/u;
-const packageName = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
+const packageName = /^@max\/[a-z0-9][a-z0-9._-]*$/u;
 
 function object(value, keys, label) {
   if (

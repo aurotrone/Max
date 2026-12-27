@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveAgentConfig } from "../../agents/agent-scope-config.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { resolveChannelMessageActionFacts } from "../../channels/plugins/message-action-names.js";
@@ -8,7 +8,7 @@ import type {
   ChannelMessageActionName,
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MessageToolsConfig } from "../../config/types.tools.js";
 import type { MessagePresentation } from "../../interactive/payload.js";
 import { MessageActionDeniedError } from "./message-action-denial.js";
@@ -61,7 +61,7 @@ function mergeMessagePolicy<T extends object>(global: T | undefined, agent: T | 
 }
 
 export function resolveEffectiveMessageToolsConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string | null;
 }): MessageToolsConfig | undefined {
   const { cfg, agentId } = params;
@@ -93,7 +93,7 @@ export function resolveEffectiveMessageToolsConfig(params: {
 }
 
 export function resolveAllowedMessageActions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string | null;
 }): string[] | undefined {
   const allow = resolveEffectiveMessageToolsConfig(params)?.actions?.allow;
@@ -105,7 +105,7 @@ export function resolveAllowedMessageActions(params: {
 }
 
 export function enforceMessageActionAllowlist(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string | null;
   action: ChannelMessageActionName;
 }): void {
@@ -125,7 +125,7 @@ export function enforceCrossContextPolicy(params: {
   action: ChannelMessageActionName;
   args: Record<string, unknown>;
   toolContext?: ChannelThreadingToolContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string | null;
 }): void {
   if (!resolveChannelMessageActionFacts(params.action)?.crossContext) {
@@ -221,7 +221,7 @@ export function enforceCrossContextPolicy(params: {
 }
 
 export async function buildCrossContextDecoration(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   target: string;
   toolContext?: ChannelThreadingToolContext;

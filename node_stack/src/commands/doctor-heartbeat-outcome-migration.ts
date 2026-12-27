@@ -18,7 +18,7 @@ import {
 import { SessionCanonicalKeyMigrationRequiredError } from "../config/sessions/session-canonical-key-error.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import {
   listExistingAgentDatabaseTargets,
@@ -27,12 +27,12 @@ import {
 } from "../infra/session-sqlite-migration-readers.js";
 import { prepareArtifactPreservingSqliteRead } from "../infra/sqlite-snapshot-source.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import { deliveryContextFromSession } from "../utils/delivery-context.read.js";
 import { withDoctorSqliteMaintenanceLock } from "./doctor-sqlite-maintenance-lock.js";
 
@@ -41,7 +41,7 @@ async function readPendingHeartbeatOutcomes(
   env: NodeJS.ProcessEnv,
 ) {
   await prepareArtifactPreservingSqliteRead(target.sqlitePath);
-  return withAurotroneAgentDatabaseReadOnly(
+  return withMaxAgentDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQuerySync(
         db,
@@ -68,7 +68,7 @@ export async function hasPendingHeartbeatOutcomes(
 }
 
 export async function migrateHeartbeatOutcomes(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {
   try {
@@ -91,7 +91,7 @@ export async function migrateHeartbeatOutcomes(
   }
 }
 
-async function importHeartbeatOutcomes(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
+async function importHeartbeatOutcomes(cfg: MaxConfig, env: NodeJS.ProcessEnv) {
   for (const target of listExistingAgentDatabaseTargets(cfg, env)) {
     const read = await readPendingHeartbeatOutcomes(target, env);
     if (!read.found) {
@@ -140,7 +140,7 @@ async function importHeartbeatOutcomes(cfg: AurotroneConfig, env: NodeJS.Process
       }
       const options = toDatabaseOptions(resolveSqliteScope(scope));
       const assertOriginal = () => {
-        const { db } = openAurotroneAgentDatabase(options);
+        const { db } = openMaxAgentDatabase(options);
         const current = executeSqliteQuerySync(
           db,
           getNodeSqliteKysely<Pick<DB, "heartbeat_outcomes">>(db)
@@ -181,7 +181,7 @@ async function importHeartbeatOutcomes(cfg: AurotroneConfig, env: NodeJS.Process
       if (result.rejectedReason) {
         throw new Error("Session changed before its migrated heartbeat context could be recorded");
       }
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           assertOriginal();
           executeSqliteQuerySync(

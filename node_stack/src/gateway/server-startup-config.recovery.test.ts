@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import type { ModelProviderConfigInput } from "../config/types.models.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { loadGatewayStartupConfigSnapshot } from "./server-startup-config.js";
 import { buildTestConfigSnapshot } from "./test-helpers.config-snapshots.js";
 
 const applyPluginAutoEnable = vi.hoisted(() =>
-  vi.fn((params: { config: AurotroneConfig }) => ({
+  vi.fn((params: { config: MaxConfig }) => ({
     config: params.config,
     changes: [] as string[],
     autoEnabledReasons: {} as Record<string, string[]>,
@@ -23,25 +23,25 @@ vi.mock("../config/paths.js", () => ({
   get isNixMode() {
     return configMode.nix;
   },
-  resolveStateDir: vi.fn(() => "/tmp/aurotrone-state"),
+  resolveStateDir: vi.fn(() => "/tmp/max-state"),
 }));
 vi.mock("../config/runtime-overrides.js", () => ({
-  applyConfigOverrides: vi.fn((config: AurotroneConfig) => config),
+  applyConfigOverrides: vi.fn((config: MaxConfig) => config),
 }));
 vi.mock("../config/mutate.js", () => ({ replaceConfigFile: vi.fn() }));
 vi.mock("../config/plugin-auto-enable.js", () => ({
-  applyPluginAutoEnable: (params: { config: AurotroneConfig }) => applyPluginAutoEnable(params),
+  applyPluginAutoEnable: (params: { config: MaxConfig }) => applyPluginAutoEnable(params),
 }));
 
 let configIo: typeof import("../config/io.js");
 let configMutate: typeof import("../config/mutate.js");
 const pluginMetadataSnapshot = createPluginMetadataSnapshotFixture();
-const configPath = "/tmp/aurotrone-startup-recovery.json";
-const validConfig: AurotroneConfig = { gateway: { mode: "local" } };
+const configPath = "/tmp/max-startup-recovery.json";
+const validConfig: MaxConfig = { gateway: { mode: "local" } };
 const autoEnableChange = "Telegram configured, enabled automatically.";
 
 function snapshot(
-  config: AurotroneConfig = validConfig,
+  config: MaxConfig = validConfig,
   overrides: Partial<ConfigFileSnapshot> = {},
 ): ConfigFileSnapshot {
   return {
@@ -66,7 +66,7 @@ function mockSnapshot(value: ConfigFileSnapshot) {
   });
 }
 
-function autoEnable(config: AurotroneConfig) {
+function autoEnable(config: MaxConfig) {
   applyPluginAutoEnable.mockReturnValueOnce({
     config,
     changes: [autoEnableChange],
@@ -85,7 +85,7 @@ function loadStartup(
   });
 }
 
-function expectAutoEnableSource(config: AurotroneConfig) {
+function expectAutoEnableSource(config: MaxConfig) {
   expect(applyPluginAutoEnable).toHaveBeenCalledWith({
     config,
     env: process.env,
@@ -144,8 +144,8 @@ describe("gateway startup config validation", () => {
       },
       models: { providers: { anthropic: overlay } },
       channels: { telegram: { botToken: "test-token" } },
-    } as AurotroneConfig;
-    const runtimeConfig: AurotroneConfig = {
+    } as MaxConfig;
+    const runtimeConfig: MaxConfig = {
       ...sourceConfig,
       agents: { defaults: { ...sourceConfig.agents?.defaults, compaction: { enabled: true } } },
       models: { providers: { anthropic: { baseUrl: "", models: [], apiKey: "test-api-key" } } },
@@ -204,7 +204,7 @@ describe("gateway startup config validation", () => {
   it.each([false, true])(
     "selects packaging recovery guidance (core invalidity: %s)",
     async (coreInvalid) => {
-      const config: AurotroneConfig = { plugins: { slots: { memory: "source-only-pack" } } };
+      const config: MaxConfig = { plugins: { slots: { memory: "source-only-pack" } } };
       mockSnapshot(
         snapshot(config, {
           valid: false,
@@ -225,12 +225,12 @@ describe("gateway startup config validation", () => {
       );
       const start = loadStartup();
       if (coreInvalid) {
-        await expect(start).rejects.toThrow('Run "aurotrone doctor --fix" to repair, then retry.');
+        await expect(start).rejects.toThrow('Run "max doctor --fix" to repair, then retry.');
       } else {
         await expect(start).rejects.toThrow(
           `Invalid config at ${configPath}:\nplugins.slots.memory: plugin not found: source-only-pack\nThis is a plugin packaging issue, not a local config problem.\nUpdate or reinstall the plugin after the publisher ships compiled JavaScript, or disable/uninstall the plugin until then.`,
         );
-        await expect(start).rejects.not.toThrow("aurotrone doctor --fix");
+        await expect(start).rejects.not.toThrow("max doctor --fix");
       }
     },
   );
@@ -240,7 +240,7 @@ describe("gateway startup config validation", () => {
       {
         path: "session.typingMode",
         message:
-          'session.typingMode moved to agents.defaults.typingMode. Run "aurotrone doctor --fix".',
+          'session.typingMode moved to agents.defaults.typingMode. Run "max doctor --fix".',
       },
     ];
     mockSnapshot(

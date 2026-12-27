@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { CatalogExportItem, SessionCatalogLocator } from "aurotrone/plugin-sdk/session-catalog";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { CatalogExportItem, SessionCatalogLocator } from "max/plugin-sdk/session-catalog";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { BeamCleanCandidate } from "./cleaner.js";
 import type { BeamSourceModel } from "./types.js";
 

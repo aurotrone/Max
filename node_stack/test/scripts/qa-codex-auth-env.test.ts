@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import {
-  AUROTRONE_QA_CODEX_API_KEY_HANDOFF,
+  MAX_QA_CODEX_API_KEY_HANDOFF,
   resolveQaCodexApiKeyEnvPatch as resolveHandoff,
 } from "../../scripts/lib/qa-codex-auth-env.mts";
 import { runNodeMain } from "./run-node-boundary.test-support.js";
@@ -14,7 +14,7 @@ import {
 } from "./run-node.test-support.js";
 
 const liveSuiteArgs = ["qa", "suite", "--provider-mode", "live-frontier"] as const;
-const callerEnv = { CODEX_HOME: "/host/.codex", AUROTRONE_RUNNER_LOG: "0" };
+const callerEnv = { CODEX_HOME: "/host/.codex", MAX_RUNNER_LOG: "0" };
 const apiKey = "synthetic-qa-api-key";
 const keyReader = () =>
   vi.fn(() => ({ type: "api_key" as const, provider: "openai" as const, key: apiKey }));
@@ -34,7 +34,7 @@ it.each([
 ] as const)("recognizes a live suite with a %s between command tokens", (_name, args) => {
   const readCodexApiKey = keyReader();
   expect(resolveHandoff({ args, env: callerEnv, readCodexApiKey })).toEqual({
-    [AUROTRONE_QA_CODEX_API_KEY_HANDOFF]: apiKey,
+    [MAX_QA_CODEX_API_KEY_HANDOFF]: apiKey,
   });
   expect(readCodexApiKey).toHaveBeenCalledOnce();
 });
@@ -83,9 +83,9 @@ fixtureIt(
         runRuntimePostBuild: async () => {},
       }),
     ).resolves.toBe(0);
-    expect(launchedEnv?.[AUROTRONE_QA_CODEX_API_KEY_HANDOFF]).toBe(apiKey);
+    expect(launchedEnv?.[MAX_QA_CODEX_API_KEY_HANDOFF]).toBe(apiKey);
     expect(launchedEnv).not.toHaveProperty("CODEX_API_KEY");
-    expect(callerEnv).toEqual({ CODEX_HOME: "/host/.codex", AUROTRONE_RUNNER_LOG: "0" });
+    expect(callerEnv).toEqual({ CODEX_HOME: "/host/.codex", MAX_RUNNER_LOG: "0" });
     expect(readCodexApiKey).toHaveBeenCalledExactlyOnceWith(readOptions);
   },
 );

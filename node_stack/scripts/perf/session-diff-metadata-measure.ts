@@ -18,7 +18,7 @@ import {
   type SessionEntryProjection,
 } from "../../src/config/sessions/session-entry-snapshot-values.js";
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayRequestHandlerOptions } from "../../src/gateway/server-methods/types.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -46,12 +46,12 @@ const integer = (name: "iterations" | "clients") =>
 const iterations = integer("iterations");
 const clients = integer("clients");
 const sourceRoot = fileURLToPath(new URL("../../", import.meta.url));
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
 fs.mkdirSync(path.join(sourceRoot, ".local"), { recursive: true });
 const scratch = fs.mkdtempSync(path.join(sourceRoot, ".local/diff-metadata-measure-"));
-process.env = createGatewayBenchEnv(scratch, path.join(scratch, "aurotrone.json"), {
+process.env = createGatewayBenchEnv(scratch, path.join(scratch, "max.json"), {
   startupTrace: false,
-  caseEnv: { AUROTRONE_STATE_DIR: path.join(scratch, "state") },
+  caseEnv: { MAX_STATE_DIR: path.join(scratch, "state") },
 });
 const ownerFiles = [
   "src/gateway/server-methods/sessions-diff.ts",
@@ -113,7 +113,7 @@ const hook = registerHooks({
     };
   },
 });
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     defaults: { sandbox: { mode: "off" } },
     entries: Object.fromEntries(

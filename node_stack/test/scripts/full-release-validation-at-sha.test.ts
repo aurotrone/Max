@@ -443,7 +443,7 @@ describe("full-release-validation-at-sha", () => {
       "refs/tags/release/2026.7.1",
       "refs/heads/v2026.7.1",
     ]) {
-      rejectArgs(["--target-ref", ref], "canonical Aurotrone release branch or tag");
+      rejectArgs(["--target-ref", ref], "canonical Max release branch or tag");
     }
     expect(parseArgs(["--target-ref", "release/2026.7.1"])).toMatchObject({
       trustedWorkflowRef: "candidate",
@@ -649,7 +649,7 @@ describe("full-release-validation-at-sha", () => {
         "--include",
         "--method",
         "POST",
-        "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/dispatches",
+        "repos/max/Max/actions/workflows/full-release-validation.yml/dispatches",
         "--hostname",
         "github.com",
         "--input",
@@ -920,9 +920,9 @@ describe("full-release-validation-at-sha", () => {
         expect(args).toContain("Cache-Control: max-age=0");
         expect(args).not.toContain("--include");
       }
-      expect(ghApiEndpoint(reads[0].args)).toBe("repos/aurotrone/aurotrone/actions/artifacts/9001");
+      expect(ghApiEndpoint(reads[0].args)).toBe("repos/max/Max/actions/artifacts/9001");
       expect(ghApiEndpoint(reads[1].args)).toBe(
-        "repos/aurotrone/aurotrone/actions/artifacts/9001/zip",
+        "repos/max/Max/actions/artifacts/9001/zip",
       );
       expect(reads[1].args).toContain("--allow-escape-sequences");
       expect(fixture.readCalls(fixture.pathGhCallsPath)).toEqual(ghRoute === "path" ? calls : []);
@@ -1100,7 +1100,7 @@ describe("full-release-validation-at-sha", () => {
     expect(result.stdout).not.toContain("validation/target-");
     const fetch = fixture
       .gitCalls()
-      .find((args) => args.includes("https://github.com/aurotrone/aurotrone.git"));
+      .find((args) => args.includes("https://github.com/max/Max.git"));
     expect(fetch).toEqual([
       "-C",
       expect.any(String),
@@ -1108,7 +1108,7 @@ describe("full-release-validation-at-sha", () => {
       "--no-tags",
       "--depth=1",
       "--filter=blob:none",
-      "https://github.com/aurotrone/aurotrone.git",
+      "https://github.com/max/Max.git",
       fixture.targetSha,
     ]);
     expect(fetch![1]).not.toBe(fixture.checkout);
@@ -1121,7 +1121,7 @@ describe("full-release-validation-at-sha", () => {
 
   it("binds release decisions to the exact parent attempt and tooling SHA", () => {
     const payload = {
-      kind: "aurotrone.full-release-decision",
+      kind: "max.full-release-decision",
       mode: "decision",
       parentRunAttempt: 2,
       sourceParentRunAttempt: 1,
@@ -1317,7 +1317,7 @@ describe("full-release-validation-at-sha", () => {
     });
     expect(fixture.gitCalls().filter((args) => args[0] === "push")).toEqual([]);
     expect(fixture.calls("DELETE").map(ghApiEndpoint)).toEqual([
-      `repos/aurotrone/aurotrone/git/refs/${branch.slice("refs/".length)}`,
+      `repos/max/Max/git/refs/${branch.slice("refs/".length)}`,
     ]);
     expect(runGit(fixture.origin, ["for-each-ref", "--format=%(refname)", "refs/heads"])).toBe(
       ["refs/heads/main", `refs/heads/${fixture.releaseRef}`, `refs/heads/${releaseRef}`].join(
@@ -1362,7 +1362,7 @@ describe("full-release-validation-at-sha", () => {
       const gitCalls = fixture.gitCalls();
       expect(gitCalls.filter((args) => args[0] === "push")).toEqual([]);
       const fetch = gitCalls.find((args) =>
-        args.includes("https://github.com/aurotrone/aurotrone.git"),
+        args.includes("https://github.com/max/Max.git"),
       );
       expect(fetch).toBeDefined();
       expect(existsSync(fetch![1]!)).toBe(false);
@@ -1666,13 +1666,13 @@ describe("full-release-validation-at-sha", () => {
   );
 
   it("supports current and legacy verifier locations in trusted workflow checkouts", () => {
-    const root = mkdtempSync(join(tmpdir(), "aurotrone-release-verifier-path-"));
+    const root = mkdtempSync(join(tmpdir(), "max-release-verifier-path-"));
     try {
       const legacy = join(
         root,
         ".agents",
         "skills",
-        "release-aurotrone-ci",
+        "release-max-ci",
         "scripts",
         "release-ci-summary.mjs",
       );

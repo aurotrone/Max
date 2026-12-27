@@ -115,10 +115,10 @@ describe("safeRemoveAttachmentsDir", () => {
   });
 
   it("removes only the generated directory under the host-owned root", async () => {
-    const stateDir = tempDirs.make("aurotrone-attachment-state-");
+    const stateDir = tempDirs.make("max-attachment-state-");
     const attachmentId = "2d4a8398-4d5a-4c20-9c16-0a5f6627cf92";
     const childSessionKey = "agent:main:subagent:child";
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const attachmentDir = path.join(
       resolveSubagentSessionAttachmentRootDir({
         agentId: "main",
@@ -142,13 +142,13 @@ describe("safeRemoveAttachmentsDir", () => {
   });
 
   it("ignores legacy workspace paths through an external symlink", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-attachment-root-");
-    const externalDir = tempDirs.make("aurotrone-attachment-external-");
-    const relDir = ".aurotrone/attachments/run-1";
+    const workspaceDir = tempDirs.make("max-attachment-root-");
+    const externalDir = tempDirs.make("max-attachment-external-");
+    const relDir = ".max/attachments/run-1";
     const externalSentinel = path.join(externalDir, "sentinel.txt");
-    await fs.mkdir(path.join(workspaceDir, ".aurotrone"));
+    await fs.mkdir(path.join(workspaceDir, ".max"));
     await fs.writeFile(externalSentinel, "must-survive");
-    await fs.symlink(externalDir, path.join(workspaceDir, ".aurotrone", "attachments"));
+    await fs.symlink(externalDir, path.join(workspaceDir, ".max", "attachments"));
 
     await expect(
       safeRemoveAttachmentsDir(

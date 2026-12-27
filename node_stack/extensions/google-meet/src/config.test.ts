@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   resolveGoogleMeetConfig as resolveConfig,
@@ -6,22 +6,22 @@ import {
 } from "./config.js";
 
 const envFallbacks = {
-  AUROTRONE_GOOGLE_MEET_CLIENT_ID: "client-id",
+  MAX_GOOGLE_MEET_CLIENT_ID: "client-id",
   GOOGLE_MEET_CLIENT_SECRET: "client-secret",
-  AUROTRONE_GOOGLE_MEET_REFRESH_TOKEN: "refresh-token",
+  MAX_GOOGLE_MEET_REFRESH_TOKEN: "refresh-token",
   GOOGLE_MEET_ACCESS_TOKEN: "access-token",
-  AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT: "123456",
+  MAX_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT: "123456",
   GOOGLE_MEET_DEFAULT_MEETING: "https://meet.google.com/abc-defg-hij",
-  AUROTRONE_GOOGLE_MEET_PREVIEW_ACK: "true",
+  MAX_GOOGLE_MEET_PREVIEW_ACK: "true",
 };
 function resolveGoogleMeetConfigFromTestEnv(expiry: string) {
   for (const [key, value] of Object.entries(envFallbacks)) {
-    const name = key.replace(/^AUROTRONE_/, "");
-    vi.stubEnv(`AUROTRONE_${name}`, undefined);
+    const name = key.replace(/^MAX_/, "");
+    vi.stubEnv(`MAX_${name}`, undefined);
     vi.stubEnv(name, undefined);
     vi.stubEnv(key, value);
   }
-  vi.stubEnv("AUROTRONE_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT", expiry);
+  vi.stubEnv("MAX_GOOGLE_MEET_ACCESS_TOKEN_EXPIRES_AT", expiry);
   return resolveConfig({});
 }
 

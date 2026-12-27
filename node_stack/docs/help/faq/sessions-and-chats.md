@@ -35,7 +35,7 @@ read_when:
 
   </Accordion>
 
-  <Accordion title="Is there a way to make a team of Aurotrone instances (one CEO and many agents)?">
+  <Accordion title="Is there a way to make a team of Max instances (one CEO and many agents)?">
     Yes, via **multi-agent routing** and **sub-agents**: one coordinator agent plus several worker agents with their own workspaces and models.
 
     This is best seen as a fun experiment - it is token-heavy and often less efficient than one bot with separate sessions. The typical model is one bot you talk to, with different sessions for parallel work, spawning sub-agents when needed.
@@ -55,24 +55,24 @@ read_when:
 
   </Accordion>
 
-  <Accordion title="How do I completely reset Aurotrone but keep it installed?">
+  <Accordion title="How do I completely reset Max but keep it installed?">
     ```bash
-    aurotrone reset
+    max reset
     ```
 
     Non-interactive full reset:
 
     ```bash
-    aurotrone reset --scope full --yes --non-interactive
+    max reset --scope full --yes --non-interactive
     ```
 
     Then re-run setup:
 
     ```bash
-    aurotrone onboard --install-daemon
+    max onboard --install-daemon
     ```
 
-    To reset and immediately re-run onboarding, pass `aurotrone onboard --reset`; reset is a command flag, not a **Setup mode** menu choice. See [Onboarding](/start/onboarding#cli-onboarding). If you used profiles (`--profile` / `AUROTRONE_PROFILE`), reset each state dir (default `~/.aurotrone-<profile>`). Dev-only reset: `aurotrone gateway --dev --reset` wipes dev config, credentials, sessions, and workspace.
+    To reset and immediately re-run onboarding, pass `max onboard --reset`; reset is a command flag, not a **Setup mode** menu choice. See [Onboarding](/start/onboarding#cli-onboarding). If you used profiles (`--profile` / `MAX_PROFILE`), reset each state dir (default `~/.max-<profile>`). Dev-only reset: `max gateway --dev --reset` wipes dev config, credentials, sessions, and workspace.
 
   </Accordion>
 
@@ -99,13 +99,13 @@ read_when:
     or disable it. From the CLI:
 
     ```bash
-    aurotrone cron list --all
-    aurotrone cron edit <job-id> --every 2h
-    aurotrone cron disable <job-id>
+    max cron list --all
+    max cron edit <job-id> --every 2h
+    max cron disable <job-id>
     ```
 
     If your config still has `agents.defaults.heartbeat` or
-    `agents.entries.*.heartbeat`, run `aurotrone doctor --fix` to migrate supported
+    `agents.entries.*.heartbeat`, run `max doctor --fix` to migrate supported
     July 2026 or newer settings and remove those blocks. The converted job
     preserves the schedule, session, active hours, delivery, and scratch checklist.
     Job edits then become authoritative; deleting the job does not cause it to
@@ -117,7 +117,7 @@ read_when:
   </Accordion>
 
   <Accordion title='Do I need to add a "bot account" to a WhatsApp group?'>
-    No. Aurotrone runs on **your own account** - if you are in the group, Aurotrone can see it. By default, group replies are blocked until you allow senders (`groupPolicy: "allowlist"`).
+    No. Max runs on **your own account** - if you are in the group, Max can see it. By default, group replies are blocked until you allow senders (`groupPolicy: "allowlist"`).
 
     To restrict group replies to only you:
 
@@ -138,7 +138,7 @@ read_when:
     Fastest: tail logs and send a test message in the group.
 
     ```bash
-    aurotrone logs --follow --json
+    max logs --follow --json
     ```
 
     Look for `chatId` (or `from`) ending in `@g.us`, like `1234567890-1234567890@g.us`.
@@ -146,14 +146,14 @@ read_when:
     If already configured/allowlisted, list groups from config:
 
     ```bash
-    aurotrone directory groups list --channel whatsapp
+    max directory groups list --channel whatsapp
     ```
 
     Docs: [WhatsApp](/channels/whatsapp), [Directory](/cli/directory), [Logs](/cli/logs).
 
   </Accordion>
 
-  <Accordion title="Why does Aurotrone not reply in a group?">
+  <Accordion title="Why does Max not reply in a group?">
     Two common causes: mention gating is on by default (you must @mention the bot, or match `mentionPatterns`), or you configured `channels.whatsapp.groups` without `"*"` and the group is not allowlisted.
 
     See [Groups](/channels/groups) and [Group messages](/channels/group-messages).
@@ -167,11 +167,11 @@ read_when:
   <Accordion title="How many workspaces and agents can I create?">
     No hard limits - dozens or even hundreds are fine, but watch:
 
-    - **Disk growth**: active sessions and transcripts live in the per-agent SQLite database; legacy/archive artifacts can still accumulate under `~/.aurotrone/agents/<agentId>/sessions/`.
+    - **Disk growth**: active sessions and transcripts live in the per-agent SQLite database; legacy/archive artifacts can still accumulate under `~/.max/agents/<agentId>/sessions/`.
     - **Token cost**: more agents means more concurrent model usage.
     - **Ops overhead**: per-agent auth profiles, workspaces, and channel routing.
 
-    Keep one **active** workspace per agent (`agents.defaults.workspace`), prune old sessions with `aurotrone sessions cleanup` if disk grows (do not edit active SQLite state by hand), and use `aurotrone doctor` to spot stray workspaces and profile mismatches.
+    Keep one **active** workspace per agent (`agents.defaults.workspace`), prune old sessions with `max sessions cleanup` if disk grows (do not edit active SQLite state by hand), and use `max doctor` to spot stray workspaces and profile mismatches.
 
   </Accordion>
 

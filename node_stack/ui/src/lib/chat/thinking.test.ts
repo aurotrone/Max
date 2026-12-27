@@ -22,7 +22,7 @@ const model = (overrides: Partial<ModelCatalogEntry> = {}): ModelCatalogEntry =>
   id: "no-effort",
   name: "No selectable effort",
   reasoning: true,
-  agentRuntime: { id: "aurotrone", source: "model" },
+  agentRuntime: { id: "max", source: "model" },
   ...overrides,
 });
 const sessionFor = (entry: ModelCatalogEntry) => ({

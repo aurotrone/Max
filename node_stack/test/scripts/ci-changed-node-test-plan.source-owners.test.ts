@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildChildEnv } from "../../scripts/ci-run-node-test-shard.mts";
 import {
@@ -177,7 +177,7 @@ describe("CI changed Node test plan", () => {
   it("packs the native inventory reader without a whole tooling family", () => {
     const reader = "test/scripts/native-app-i18n.test.ts";
     const shards = createChangedNodeTestShards(
-      ["apps/macos/Sources/Aurotrone/DebugSettings.swift"],
+      ["apps/macos/Sources/Max/DebugSettings.swift"],
       {
         selectionMode: "aggressive",
         includePrExemptRuntimeTests: false,
@@ -213,14 +213,14 @@ describe("CI changed Node test plan", () => {
   });
 
   it.each([
-    ["extensions/ollama/aurotrone.plugin.json", "src/config/defaults.ollama-output-cap.test.ts"],
+    ["extensions/ollama/max.plugin.json", "src/config/defaults.ollama-output-cap.test.ts"],
     ["test/fixtures/hooks-install/tar-evil-id.tar", "src/hooks/install.test.ts"],
     [
-      "test/fixtures/sqlite/aurotrone-agent-schema-v21.sql",
-      "src/state/aurotrone-agent-db.storage-migration.test.ts",
+      "test/fixtures/sqlite/max-agent-schema-v21.sql",
+      "src/state/max-agent-db.storage-migration.test.ts",
     ],
     [
-      "test/fixtures/sqlite/aurotrone-agent-schema-v26.sql",
+      "test/fixtures/sqlite/max-agent-schema-v26.sql",
       "src/commands/doctor-historical-imports.process.test.ts",
     ],
     ...["test/state-upgrade.e2e.test.ts"].flatMap((reader) =>
@@ -270,7 +270,7 @@ describe("CI changed Node test plan", () => {
     ["extensions/copilot/index.ts", ["extensions/copilot/index.test.ts"]],
     ["extensions/copilot/harness.ts", ["extensions/copilot/harness.test.ts"]],
     [
-      "extensions/copilot/aurotrone.plugin.json",
+      "extensions/copilot/max.plugin.json",
       ["extensions/copilot/index.test.ts", "extensions/copilot/harness.test.ts"],
     ],
   ] as const)("keeps host discovery proof when only %s changes", (changedPath, pluginTests) => {
@@ -333,7 +333,7 @@ describe("CI changed Node test plan", () => {
       ],
     },
     {
-      source: "extensions/anthropic/aurotrone.plugin.json",
+      source: "extensions/anthropic/max.plugin.json",
       targets: [
         "src/agents/model-ref-shared.test.ts",
         "src/plugins/bundled-plugin-icons.test.ts",
@@ -501,7 +501,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("requires dedicated config ownership and retains independent source scanners", () => {
-    const cwd = argvTempDirs.make("aurotrone-contract-coverage-");
+    const cwd = argvTempDirs.make("max-contract-coverage-");
     const target = "src/plugins/contracts/fixture.test.ts";
     const source = "src/test-utils/fixture.ts";
     const unrelated = [
@@ -796,7 +796,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("keeps mixed native changes with concrete readers independently of native jobs", () => {
-    const swift = "apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift";
+    const swift = "apps/shared/MaxKit/Sources/MaxKit/Example.swift";
     const android = "apps/android/app/src/main/java/Example.kt";
     const runtime = "src/example/runtime.ts";
     const runtimeConsumer = "src/example/runtime-consumer.test.ts";
@@ -927,7 +927,7 @@ describe("CI changed Node test plan", () => {
     "retains explicit policy guards for $changedPath in automatic CI",
     ({ changedPath, expected }) => {
       const importer = "src/agents/live-model-filter.test.ts";
-      const deferred = "src/state/aurotrone-database-preflight.lifecycle.test.ts";
+      const deferred = "src/state/max-database-preflight.lifecycle.test.ts";
       const consumers = [importer, deferred];
       vi.spyOn(testProjects, "resolveAffectedTestsFromImportGraph").mockImplementation((paths) =>
         paths.length ? consumers : [],
@@ -982,16 +982,16 @@ describe("CI changed Node test plan", () => {
   it.each([
     {
       source: "packages/example/src/value.ts",
-      specifier: "@aurotrone/example/value",
+      specifier: "@max/example/value",
       manifest: "packages/example/package.json",
-      document: { name: "@aurotrone/example", exports: { "./value": "./src/value.ts" } },
+      document: { name: "@max/example", exports: { "./value": "./src/value.ts" } },
     },
     {
       source: "src/plugin-sdk/example.ts",
-      specifier: "aurotrone/plugin-sdk/example",
+      specifier: "max/plugin-sdk/example",
       manifest: "tsconfig.json",
       document: {
-        compilerOptions: { paths: { "aurotrone/plugin-sdk/*": ["src/plugin-sdk/*.ts"] } },
+        compilerOptions: { paths: { "max/plugin-sdk/*": ["src/plugin-sdk/*.ts"] } },
       },
     },
   ])("selects consumers of $specifier without a package-wide fallback", (fixture) => {
@@ -1026,7 +1026,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("runs only the boundary shard when a diff deletes a test", () => {
-    const cwd = argvTempDirs.make("aurotrone-ci-deleted-test-");
+    const cwd = argvTempDirs.make("max-ci-deleted-test-");
     expect(createChangedNodeTestShards(["src/gone.test.ts"], { cwd })).toEqual([
       {
         checkName: "checks-node-changed-boundary",
@@ -1099,35 +1099,35 @@ describe("CI changed Node test plan", () => {
         expect(
           Object.fromEntries(
             Object.entries(selectedJob.env ?? {}).filter(
-              ([key]) => key !== "AUROTRONE_VITEST_MAX_WORKERS",
+              ([key]) => key !== "MAX_VITEST_MAX_WORKERS",
             ),
           ),
           `${group.shard_name} job environment`,
         ).toEqual(
           Object.fromEntries(
             Object.entries(ownerJob.env ?? {}).filter(
-              ([key]) => key !== "AUROTRONE_VITEST_MAX_WORKERS",
+              ([key]) => key !== "MAX_VITEST_MAX_WORKERS",
             ),
           ),
         );
         const childWorkers = buildChildEnv(
           { kind: "group", name: group.shard_name, plan: group },
           {
-            AUROTRONE_VITEST_MAX_WORKERS: selectedJob.planConcurrency === 1 ? "8" : "2",
+            MAX_VITEST_MAX_WORKERS: selectedJob.planConcurrency === 1 ? "8" : "2",
             ...selectedJob.env,
           },
           envScratch,
           0,
-        ).AUROTRONE_VITEST_MAX_WORKERS;
+        ).MAX_VITEST_MAX_WORKERS;
         const ownerChildWorkers = buildChildEnv(
           { kind: "group", name: ownerGroup.shard_name, plan: ownerGroup },
           {
-            AUROTRONE_VITEST_MAX_WORKERS: ownerJob.planConcurrency === 1 ? "8" : "2",
+            MAX_VITEST_MAX_WORKERS: ownerJob.planConcurrency === 1 ? "8" : "2",
             ...ownerJob.env,
           },
           envScratch,
           0,
-        ).AUROTRONE_VITEST_MAX_WORKERS;
+        ).MAX_VITEST_MAX_WORKERS;
         expect(childWorkers, `${group.shard_name} child worker ceiling`).toBe(ownerChildWorkers);
       }
       const configs = groups.flatMap((group) => group.configs);
@@ -1151,7 +1151,7 @@ describe("CI changed Node test plan", () => {
   });
   it.each([
     [
-      "extensions/new-provider/aurotrone.plugin.json",
+      "extensions/new-provider/max.plugin.json",
       ["src/plugins/bundled-plugin-icons.test.ts", "src/plugins/bundled-plugin-categories.test.ts"],
     ],
     ["extensions/new-provider/assets/icon.png", ["src/plugins/bundled-plugin-icons.test.ts"]],

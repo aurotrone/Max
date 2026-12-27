@@ -9,7 +9,7 @@ import { chatMessage } from "./chat-flow.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Control UI goal elapsed time" });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let artifactDir: string;
 beforeEach(() => {
   if (captureProof) {

@@ -104,7 +104,7 @@ describe("pruneEmptyConfigForm", () => {
       gateway: {
         mode: "remote",
         remote: {
-          token: "__AUROTRONE_REDACTED__",
+          token: "__MAX_REDACTED__",
         },
       },
     };
@@ -117,7 +117,7 @@ describe("pruneEmptyConfigForm", () => {
     const form = {
       gateway: {
         remote: {
-          token: "__AUROTRONE_REDACTED__",
+          token: "__MAX_REDACTED__",
         },
       },
     };
@@ -147,12 +147,12 @@ describe("pruneEmptyConfigForm", () => {
   });
 
   it("does not reindex arrays containing redacted sentinels", () => {
-    const form = { tokens: ["__AUROTRONE_REDACTED__", "second-token"] };
+    const form = { tokens: ["__MAX_REDACTED__", "second-token"] };
     expect(pruneEmptyConfigForm(form, structuredClone(form))).toEqual(form);
   });
 
   it("leaves the form unchanged without an authored original", () => {
-    const form = { token: "__AUROTRONE_REDACTED__" };
+    const form = { token: "__MAX_REDACTED__" };
     expect(pruneEmptyConfigForm(form, null)).toBe(form);
   });
 });

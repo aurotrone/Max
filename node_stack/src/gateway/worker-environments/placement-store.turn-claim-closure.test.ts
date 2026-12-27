@@ -5,9 +5,9 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { readWorkerSessionPlacementProjectionInDatabase } from "./placement-read-projection.js";
@@ -24,14 +24,14 @@ const SESSION: WorkerSessionPlacementIdentity = {
   sessionKey: "agent:main:placement-claim-close",
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-placement-claim-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-placement-claim-");
 let root: string;
-let database: AurotroneStateDatabase;
+let database: MaxStateDatabase;
 let store: WorkerSessionPlacementStore;
 
 beforeEach(async () => {
   root = sessionDirs.make();
-  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
   store = createWorkerSessionPlacementStore({ database });
 });
 
@@ -73,7 +73,7 @@ it("projects worker-turn workspace reconciliation at its owned boundary", async 
   const readReconciling = async () =>
     (await store.readProjection([active.sessionId])).workspaceResultReconcilingSessionIds;
   expect((await readReconciling()).has(active.sessionId)).toBe(true);
-  const stagedResultRef = `refs/aurotrone/worker-results/${claim.claimId}`;
+  const stagedResultRef = `refs/max/worker-results/${claim.claimId}`;
   await store.recordStagedWorkspaceResult(claim, stagedResultRef);
   expect(await readReconciling()).toEqual(new Set([active.sessionId]));
   store.recordWorkspaceResultConflict(claim, { paths: ["conflict.txt"], stagedResultRef });

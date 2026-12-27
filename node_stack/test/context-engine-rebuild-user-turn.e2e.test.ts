@@ -40,7 +40,7 @@ it(
   "sends the user message after a model switch retires a prompt update",
   { timeout: 240_000 },
   async () => {
-    const fixture = await createFixture("aurotrone-engine-rebuild-", TOKEN);
+    const fixture = await createFixture("max-engine-rebuild-", TOKEN);
     const requests: Array<{ wire: WireRequest; model: unknown }> = [];
     let ordinal = 0;
     const server = createServer((request, response) => {
@@ -66,8 +66,8 @@ it(
       });
     });
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
-    const assertSetting = process.env.AUROTRONE_PROMPT_CACHE_ASSERT;
-    process.env.AUROTRONE_PROMPT_CACHE_ASSERT = "0";
+    const assertSetting = process.env.MAX_PROMPT_CACHE_ASSERT;
+    process.env.MAX_PROMPT_CACHE_ASSERT = "0";
     try {
       const origin = await listenProofProvider(server);
       const provider = buildFakeProvider(api, origin);
@@ -79,11 +79,11 @@ it(
         JSON.stringify({
           name: ENGINE_ID,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: ENGINE_ID,
           activation: { onStartup: true },
@@ -145,7 +145,7 @@ it(
       ).not.toContain(UPDATE_HEADER);
       expect(latestInput(third.wire)).toContain("THIRD turn after the switch");
     } finally {
-      process.env.AUROTRONE_PROMPT_CACHE_ASSERT = assertSetting;
+      process.env.MAX_PROMPT_CACHE_ASSERT = assertSetting;
       await fixture.close(gateway, server, true);
     }
   },

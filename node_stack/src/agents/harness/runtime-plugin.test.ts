@@ -3,7 +3,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createInstalledPluginIndexFixture } from "../../plugins/gateway-startup.test-helpers.js";
 import * as installedManifests from "../../plugins/manifest-registry-installed.js";
 import { restorePluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
@@ -82,7 +82,7 @@ async function unavailable(overrides: Parameters<typeof ensureHarness>[0]) {
 }
 
 function preparedRegistry(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   manifestRegistry: ReturnType<typeof makeRegistry> = makeRegistry([]),
 ) {
   const registry = createEmptyPluginRegistry();
@@ -183,10 +183,10 @@ describe("harness runtime plugins", () => {
     });
     expect(error).toContain("(reason=owner-plugin-not-activatable, ownerPluginId=codex)");
     expect(error).toContain('Owner plugin "codex" is absent from this prepared plugin generation.');
-    expect(error).toContain('Run "aurotrone doctor --fix"');
+    expect(error).toContain('Run "max doctor --fix"');
   });
 
-  it.each<[NonNullable<AurotroneConfig["plugins"]>, string]>([
+  it.each<[NonNullable<MaxConfig["plugins"]>, string]>([
     [{ deny: ["codex"] }, "blocked by denylist"],
     [{ entries: { codex: { enabled: false } } }, "disabled in config"],
   ])("reports %j as %s without a prepared registry context", async (plugins, expectedReason) => {
@@ -203,7 +203,7 @@ describe("harness runtime plugins", () => {
   it("reports a missing activatable owner as degraded beyond the displayed owner limit", async () => {
     const config = {
       plugins: { allow: ["ready-owner"], entries: { "ready-owner": { enabled: true } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const pluginRegistry = preparedRegistry(
       config,
       harnessManifests(
@@ -235,7 +235,7 @@ describe("harness runtime plugins", () => {
         : 'Owner plugin "custom-owner" loaded but did not register agent harness "custom-harness".',
     );
     expect(error).not.toContain("not in allowlist");
-    expect(error).toContain('Run "aurotrone plugins inspect custom-owner --runtime --json"');
+    expect(error).toContain('Run "max plugins inspect custom-owner --runtime --json"');
     expect(error).not.toContain("registration exploded");
   });
 
@@ -282,12 +282,12 @@ describe("harness runtime plugins", () => {
     expect(error).toContain("Enable or reinstall the plugin that provides this runtime");
   });
 
-  it("keeps the built-in Aurotrone harness independent from plugin registration", async () => {
+  it("keeps the built-in Max harness independent from plugin registration", async () => {
     await expect(
       ensureHarness({
         provider: "openai",
         modelId: "gpt-5.5",
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         pluginRegistry: preparedRegistry({ plugins: { enabled: false } }),
       }),
     ).resolves.toBeUndefined();
@@ -304,7 +304,7 @@ describe("harness runtime plugins", () => {
         },
       },
     ];
-    const selections = [{ provider: "fixture-provider", modelId: "model", runtime: "aurotrone" }];
+    const selections = [{ provider: "fixture-provider", modelId: "model", runtime: "max" }];
     expect(resolveScope({ selections }, plugins)).toEqual(["fixture-provider"]);
     expect(readEngineIds).not.toHaveBeenCalled();
 
@@ -321,18 +321,18 @@ describe("harness runtime plugins", () => {
   });
 
   it("includes the configured picker harness in metadata and activation preparation", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: "openai/gpt-5.6-sol",
           models: {
-            "openai/gpt-5.6-sol": { agentRuntime: { id: "aurotrone" }, pickerRuntimes: ["codex"] },
+            "openai/gpt-5.6-sol": { agentRuntime: { id: "max" }, pickerRuntimes: ["codex"] },
           },
         },
       },
       plugins: { slots: { memory: "none" } },
     };
-    const selections = [{ provider: "openai", modelId: "gpt-5.6-sol", runtime: "aurotrone" }];
+    const selections = [{ provider: "openai", modelId: "gpt-5.6-sol", runtime: "max" }];
     expect(
       resolveScope({ config, selections }, [
         installedProviderRecord("openai", { providers: ["openai"] }),
@@ -352,7 +352,7 @@ describe("harness runtime plugins", () => {
       name: "scopes cold metadata to selected runtime candidates",
       input: {
         selections: [
-          { provider: "selected-provider", modelId: "selected-model", runtime: "aurotrone" },
+          { provider: "selected-provider", modelId: "selected-model", runtime: "max" },
         ],
       },
       plugins: [
@@ -405,7 +405,7 @@ describe("harness runtime plugins", () => {
     [["catalog-provider"], ["catalog-provider"], ["catalog-provider"]],
     [["catalog-provider"], ["other-provider"], []],
   ])("keeps catalog scope %j within allowlist %j", (basePluginIds, allowed, expected) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: [...allowed, "memory-lancedb", "custom-context-engine", "codex"],
         slots: { memory: "memory-lancedb", contextEngine: "custom-context-engine" },
@@ -440,7 +440,7 @@ describe("harness runtime plugins", () => {
     expect(plan.config?.plugins?.entries?.[pluginId]).toEqual({ enabled: true });
   });
 
-  it.each<[AurotroneConfig["plugins"], string[]]>([
+  it.each<[MaxConfig["plugins"], string[]]>([
     [undefined, []],
     [{ slots: { memory: "memory-core" } }, ["memory-core"]],
     [{ entries: { "memory-core": { enabled: true } } }, ["memory-core"]],
@@ -457,7 +457,7 @@ describe("harness runtime plugins", () => {
   });
 
   it("reuses prepared memory aliases while applying current activation policy", () => {
-    const config: AurotroneConfig = { plugins: { slots: { memory: "fixture-memory" } } };
+    const config: MaxConfig = { plugins: { slots: { memory: "fixture-memory" } } };
     const snapshot = createPluginMetadataSnapshotFixture({
       plugins: [{ id: "fixture-memory", origin: "config", providers: ["memory-alias"] }],
     });
@@ -508,7 +508,7 @@ describe("harness runtime plugins", () => {
     expect(plan.config?.plugins?.entries?.["custom-harness-plugin"]).toEqual({ enabled: true });
   });
 
-  it.each<[NonNullable<AurotroneConfig["plugins"]>, string[], string[]]>([
+  it.each<[NonNullable<MaxConfig["plugins"]>, string[], string[]]>([
     [
       { slots: { memory: "memory-core" } },
       ["codex", "memory-core", "telegram"],

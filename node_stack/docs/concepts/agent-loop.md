@@ -13,7 +13,7 @@ execution, streaming, persistence.
 ## Entry points
 
 - Gateway RPC: `agent` and `agent.wait`.
-- CLI: `aurotrone agent`.
+- CLI: `max agent`.
 
 ## Run sequence
 
@@ -51,7 +51,7 @@ Search's `tools` mode). A repeated unexecuted attempt can fail visibly.
 
 Turns in one session run one at a time. Messaging channels choose a queue mode (steer/followup/collect/interrupt). See [Command Queue](/concepts/queue).
 
-Each run records a durable writer claim, `activeWriterRunId`, before streaming. Every transcript write supplies `expectedWriterRunId` and is rejected if the claim has changed, so a superseded run cannot commit stale data. The Gateway state-directory lock prevents another Gateway or `aurotrone agent --local` process from using the same state directory at the same time.
+Each run records a durable writer claim, `activeWriterRunId`, before streaming. Every transcript write supplies `expectedWriterRunId` and is rejected if the claim has changed, so a superseded run cannot commit stale data. The Gateway state-directory lock prevents another Gateway or `max agent --local` process from using the same state directory at the same time.
 
 ## Session and workspace preparation
 
@@ -63,7 +63,7 @@ Each run records a durable writer claim, `activeWriterRunId`, before streaming. 
 
 ## Prompt assembly
 
-The system prompt combines Aurotrone's base prompt, skills prompt, bootstrap context, and per-run overrides. Model-specific limits and compaction reserve tokens are enforced. See [System prompt](/concepts/system-prompt).
+The system prompt combines Max's base prompt, skills prompt, bootstrap context, and per-run overrides. Model-specific limits and compaction reserve tokens are enforced. See [System prompt](/concepts/system-prompt).
 
 The Codex runtime accepts at most 1,048,576 characters of text per turn. When a request is larger, the model sees its start and end, with a marker in place of the middle:
 
@@ -74,7 +74,7 @@ The transcript keeps the complete request, and the Gateway logs `current input o
 
 ## Hooks
 
-Aurotrone has two in-process hook systems:
+Max has two in-process hook systems:
 
 - **Internal hooks**: `HOOK.md` scripts for command and lifecycle events such as `command:new`.
 - **Plugin hooks**: typed `api.on(...)` handlers inside the agent/tool lifecycle and Gateway pipeline, such as `before_tool_call`.
@@ -99,7 +99,7 @@ See [Hooks](/automation/hooks) for setup and examples.
 | `before_compaction` / `after_compaction`                | Around compaction. Observe only.                                                                                                                                                                                           |
 | `before_tool_call` / `after_tool_call`                  | Around tool calls. Intercept params/results.                                                                                                                                                                               |
 | `before_install`                                        | After operator install policy, on staged skill/plugin install material, when plugin hooks are loaded in the current process.                                                                                               |
-| `tool_result_persist`                                   | Synchronously, before a tool result is written to an Aurotrone-owned transcript. Transforms the result.                                                                                                                     |
+| `tool_result_persist`                                   | Synchronously, before a tool result is written to an Max-owned transcript. Transforms the result.                                                                                                                     |
 | `message_received` / `message_sending` / `message_sent` | Inbound and outbound messages.                                                                                                                                                                                             |
 | `session_start` / `session_end`                         | Session lifecycle boundaries.                                                                                                                                                                                              |
 | `gateway_start` / `gateway_stop`                        | Gateway lifecycle events.                                                                                                                                                                                                  |
@@ -110,7 +110,7 @@ Hook decision rules:
 - `message_sending`: `{ cancel: true }` is terminal and stops lower-priority handlers. `{ cancel: false }` is a no-op and does not clear a prior cancel.
 - Use `security.installPolicy`, not `before_install`, for operator-owned install decisions that must cover CLI install and update paths.
 
-See [Plugin hooks](/plugins/hooks) for the hook API and registration. The Codex app-server harness mirrors documented Aurotrone plugin hooks; Codex native hooks are a separate mechanism.
+See [Plugin hooks](/plugins/hooks) for the hook API and registration. The Codex app-server harness mirrors documented Max plugin hooks; Codex native hooks are a separate mechanism.
 
 ## Streaming
 
@@ -143,14 +143,14 @@ Final payloads combine assistant text, optional reasoning, inline tool summaries
 
 **Empty finals.** An empty, whitespace-only, or reasoning-only final is not silence:
 
-- If a required-reply turn ends after finished tools without an answer, Aurotrone can make one tool-free finalization pass from the tool results. It does not repeat completed tools. If a tool failed and was never retried successfully, the pass must report the failure.
+- If a required-reply turn ends after finished tools without an answer, Max can make one tool-free finalization pass from the tool results. It does not repeat completed tools. If a tool failed and was never retried successfully, the pass must report the failure.
 - If recovery also fails, the run is recorded as failed, and a user request receives a short system notice that no answer was returned. Background and internal turns record the failure without posting the notice.
 - Reasoning cut off at the output token limit gets no same-model continuation. A configured fallback model can still be tried when replay is safe.
 - Fatal automation failures, including denied execution, remain failures even when finalization produces an answer.
 
 **Tool errors.** A fallback warning appears only when a run ends with a tool failure and the user would otherwise get no reply. This is not configurable. On completed interactive ACP turns, an explicit `NO_REPLY` stays silent after a failed tool.
 
-**Untested changes.** When no one is waiting live (`aurotrone agent --local` runs, subagents, scheduled and other background runs), the built-in harness checks whether `write`, `edit` or `apply_patch` changed files after the last shell command that ran to exit. If so, the model gets one hidden notice that lists those files and asks it to re-run its check or say the changes are untested. The notice appears at most once per run, and never when no command ran in the turn.
+**Untested changes.** When no one is waiting live (`max agent --local` runs, subagents, scheduled and other background runs), the built-in harness checks whether `write`, `edit` or `apply_patch` changed files after the last shell command that ran to exit. If so, the model gets one hidden notice that lists those files and asks it to re-run its check or say the changes are untested. The notice appears at most once per run, and never when no command ran in the turn.
 
 **Node worker turns** use the same recovery and the same notices as the Gateway host. Background commands started by a worker turn keep running after it ends. A partial answer cut off at the output limit is kept, followed by a truncation notice. A scheduled worker turn that ends with `NO_REPLY` after an unanswered tool failure still shows the tool warning, unless it delivered a visible message or recorded a meaningful scheduled result.
 
@@ -222,7 +222,7 @@ Other timeout behavior:
 - A timed-out turn is a failed turn, even when it produced progress messages or tool media. Completed tool results stay in the transcript.
 - A timeout with `timeoutPhase: "tool_execution"` means the tool's outcome is unknown. Inspect current state before repeating the operation. Continuing is a new input, not a replay of the tool.
 
-The model idle and provider HTTP rows describe the built-in Aurotrone model path.
+The model idle and provider HTTP rows describe the built-in Max model path.
 Codex owns its native stream deadlines and network retries; see
 [Codex timeouts](/plugins/codex-harness/timeouts#timeouts).
 

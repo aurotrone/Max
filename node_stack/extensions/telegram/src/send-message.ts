@@ -1,19 +1,19 @@
 import type { Message } from "grammy/types";
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
 import {
   buildOutboundMediaLoadOptions,
   getImageMetadata,
   probeVideoDimensions,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/media-runtime";
+import { isSingleUseReplyToMode } from "max/plugin-sdk/reply-reference";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { telegramCaptionDeliveryMetadata } from "./caption.js";
 import { buildInlineKeyboard } from "./inline-keyboard.js";
 import { planTelegramMediaBatches } from "./outbound-media-batches.js";

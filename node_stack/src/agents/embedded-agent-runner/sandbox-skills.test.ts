@@ -19,17 +19,17 @@ import {
 import { prepareRuntimeSkillEntries, resolveRuntimeSkillsPrompt } from "./skills-prompt.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
-const hostSkillPath = "/usr/lib/node_modules/aurotrone/skills/demo/SKILL.md";
-const hostSkillBaseDir = "/usr/lib/node_modules/aurotrone/skills/demo";
+const hostSkillPath = "/usr/lib/node_modules/max/skills/demo/SKILL.md";
+const hostSkillBaseDir = "/usr/lib/node_modules/max/skills/demo";
 const workspaceSkill = recordSkillFileHost(
   {
     name: "demo",
     description: "Demo skill",
     filePath: hostSkillPath,
     baseDir: hostSkillBaseDir,
-    source: "aurotrone-bundled",
+    source: "max-bundled",
     sourceInfo: createSyntheticSourceInfo(hostSkillPath, {
-      source: "aurotrone-bundled",
+      source: "max-bundled",
       baseDir: hostSkillBaseDir,
     }),
     disableModelInvocation: false,
@@ -43,7 +43,7 @@ const snapshot: SkillSnapshot = {
   discoverySkills: [workspaceSkill],
 };
 const deliveredPath = (name: string, file = "SKILL.md") =>
-  `/workspace/.aurotrone/sandbox-skills/skills/${name}/${file}`;
+  `/workspace/.max/sandbox-skills/skills/${name}/${file}`;
 
 function usagePath(name: string, skillFile = hostSkillPath) {
   return {
@@ -196,13 +196,13 @@ describe("resolveSandboxSkillRuntimeInputs", () => {
       skillsSnapshot: { prompt: "", skills: [] },
     },
   ])("$label", async ({ skillsSnapshot }) => {
-    const root = temps.make("aurotrone-sandbox-skills-");
+    const root = temps.make("max-sandbox-skills-");
     const materializedWorkspace = path.join(root, "state", "sandbox-skills");
     const skillDir = path.join(materializedWorkspace, "skills", "demo");
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(
       path.join(skillDir, "SKILL.md"),
-      '---\nname: demo\ndescription: demo\naurotrone: {"requires":{"anyBins":["sandboxbin"]}}\n---\n# demo\n',
+      '---\nname: demo\ndescription: demo\nmax: {"requires":{"anyBins":["sandboxbin"]}}\n---\n# demo\n',
       "utf8",
     );
     const skillsEligibility = remoteEligibility("linux", "sandbox", (bins) =>

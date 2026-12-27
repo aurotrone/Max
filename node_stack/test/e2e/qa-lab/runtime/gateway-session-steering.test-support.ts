@@ -8,7 +8,7 @@ import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { CHECKPOINT_INSTRUCTION_MARKER } from "../../../../src/agents/sessions/compaction/checkpoint.js";
 import { checkpointText } from "../../../../src/agents/sessions/compaction/checkpoint.test-support.js";
 import type { QueueConfig } from "../../../../src/config/types.messages.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import type { GatewayClient } from "../../../../src/gateway/client.js";
 import {
   connectGatewayClient,
@@ -278,7 +278,7 @@ type ChatEventPayload = {
   message?: { content?: unknown };
 };
 
-function applySteeringConfig(config: AurotroneConfig, model: ScriptedModel): AurotroneConfig {
+function applySteeringConfig(config: MaxConfig, model: ScriptedModel): MaxConfig {
   const scripted = createOpenAiResponsesModelConfig({
     baseUrl: model.baseUrl,
     providerId: "mock-openai",
@@ -298,7 +298,7 @@ function applySteeringConfig(config: AurotroneConfig, model: ScriptedModel): Aur
         ...scripted.agents?.defaults,
         models: {
           [`mock-openai/${MODEL_ID}`]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         },
@@ -478,7 +478,7 @@ export async function startSteeringGateway() {
       controlUiEnabled: false,
       fastMode: true,
       useRepoCli: false,
-      runtimeEnvPatch: { AUROTRONE_SKIP_CHANNELS: "1", AUROTRONE_TEST_MINIMAL_GATEWAY: "1" },
+      runtimeEnvPatch: { MAX_SKIP_CHANNELS: "1", MAX_TEST_MINIMAL_GATEWAY: "1" },
       mutateConfig: (config) => {
         const steering = applySteeringConfig(config, model);
         return {
@@ -536,8 +536,8 @@ export async function withPeopleGateway(
     },
   ) => Promise<void>,
 ): Promise<void> {
-  const home = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-steering-"));
-  const stateDir = path.join(home, ".aurotrone");
+  const home = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-steering-"));
+  const stateDir = path.join(home, ".max");
   const workspaceDir = path.join(home, "workspace");
   const bundledPluginsDir = path.join(home, "empty-bundled-plugins");
   await Promise.all(
@@ -550,12 +550,12 @@ export async function withPeopleGateway(
   const env = {
     ...isolatedGatewayEnv,
     HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_GATEWAY_TOKEN: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-    AUROTRONE_CONFIG_PATH: undefined,
-    AUROTRONE_GATEWAY_URL: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_STATE_DIR: stateDir,
+    MAX_GATEWAY_TOKEN: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+    MAX_CONFIG_PATH: undefined,
+    MAX_GATEWAY_URL: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
     ALL_PROXY: undefined,
     HTTP_PROXY: undefined,
     HTTPS_PROXY: undefined,
@@ -578,7 +578,7 @@ export async function withPeopleGateway(
         config.messages!.queue!.allowCollaborativeSteering = options.allowCollaborativeSteering;
         config.messages!.queue!.collaborativeSteeringFallback =
           options.collaborativeSteeringFallback;
-        const gatewayConfig: NonNullable<AurotroneConfig["gateway"]> = {
+        const gatewayConfig: NonNullable<MaxConfig["gateway"]> = {
           trustedProxies: ["127.0.0.1"],
           auth: {
             mode: "trusted-proxy",
@@ -596,7 +596,7 @@ export async function withPeopleGateway(
         config.gateway = gatewayConfig;
         gateway = await startGatewayWithClient({
           cfg: config,
-          configPath: path.join(stateDir, "aurotrone.json"),
+          configPath: path.join(stateDir, "max.json"),
           auth: gatewayConfig.auth,
           edgeAuthHeaders: personHeaders(ALICE),
           secure: true,

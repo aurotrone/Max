@@ -1,7 +1,7 @@
 import {
   applyOpenAIResponsesPayloadPolicy as apply,
   resolveOpenAIResponsesPayloadPolicy as resolve,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import { describe, expect, it } from "vitest";
 
 function policy(model: Parameters<typeof resolve>[0], options?: Parameters<typeof resolve>[1]) {

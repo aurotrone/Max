@@ -1,5 +1,5 @@
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { createPayloadPatchStreamWrapper } from "max/plugin-sdk/provider-stream-shared";
 
 export function createLongCatThinkingWrapper(
   baseStreamFn: ProviderWrapStreamFnContext["streamFn"],

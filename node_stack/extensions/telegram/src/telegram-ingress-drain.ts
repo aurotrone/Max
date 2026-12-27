@@ -5,10 +5,10 @@ import {
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
   type ChannelIngressQueueRecord,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { clampPositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { clampPositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   fitsTelegramCallbackData,
   hasTelegramApprovalCallbackPrefix,
@@ -60,7 +60,7 @@ import {
   recordPreparedTelegramWidgetQuery,
 } from "./widgets/widget-query-context.js";
 
-const TELEGRAM_SPOOLED_HANDLER_TIMEOUT_ENV = "AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS";
+const TELEGRAM_SPOOLED_HANDLER_TIMEOUT_ENV = "MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS";
 const TELEGRAM_SPOOLED_DRAIN_START_LIMIT = 100;
 const TELEGRAM_SPOOLED_DRAIN_SCAN_LIMIT = TELEGRAM_SPOOLED_DRAIN_START_LIMIT * 10;
 const TELEGRAM_SPOOLED_DRAIN_POLL_INTERVAL_MS = 500;
@@ -320,7 +320,7 @@ type TelegramIngressDrainDispatch = (
 
 type CreateTelegramIngressMonitorParams = {
   queue: ChannelIngressQueue<TelegramSpooledUpdatePayload>;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   accountId: string;
   botInfo?: TelegramBotInfo;
   nativeCommandNames?: ReadonlyMap<string, string>;

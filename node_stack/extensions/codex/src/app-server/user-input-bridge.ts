@@ -4,8 +4,8 @@ import {
   emptyAgentHarnessUserInputAnswers,
   type AgentHarnessUserInputOption,
   type AgentHarnessUserInputQuestion,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { formatCodexDisplayText } from "../command-formatters.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { createCodexElicitationResponse } from "./elicitation-response.js";
@@ -172,7 +172,7 @@ export function createCodexUserInputBridge(params: {
             kind: "compiled" as const,
             input: {
               kind: "unsupported" as const,
-              message: "Aurotrone declined a malformed or over-limit MCP elicitation request.",
+              message: "Max declined a malformed or over-limit MCP elicitation request.",
             },
           };
       if (compiled.kind === "ignored") {
@@ -183,7 +183,7 @@ export function createCodexUserInputBridge(params: {
       return await enqueue(
         {
           cancelValue,
-          failureValue: declineElicitation("Aurotrone could not handle this elicitation."),
+          failureValue: declineElicitation("Max could not handle this elicitation."),
           run: async (signal) => {
             const resource =
               params.prepareResourceContext && requestSnapshot && hasResourceInput(requestSnapshot)

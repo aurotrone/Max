@@ -1,10 +1,10 @@
 import { text } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ProviderPlugin, ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ProviderPlugin, ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { createModel } from "./model.test-support.js";
@@ -78,7 +78,7 @@ it.each([
               provider: providerId,
               baseUrl: authored ? rightUrl : wrongUrl,
             };
-            const config: AurotroneConfig = {
+            const config: MaxConfig = {
               models: {
                 providers: {
                   [providerId]: {
@@ -152,7 +152,7 @@ it.each([
         const { provider } = registeredOllama();
         const selected = createModel(id, id);
         const model: ProviderRuntimeModel = { ...selected, api: "ollama", provider: name, baseUrl };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           models: {
             providers: {
               [name]: { api: "ollama", baseUrl, models: [createModel(short, short), selected] },

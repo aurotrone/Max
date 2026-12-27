@@ -8,7 +8,7 @@ import {
   appendTranscriptEventsInTransaction,
 } from "../../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { createTranscriptEventInserter } from "../../config/sessions/transcript-payload.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -29,7 +29,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     useMixedAgentPair(engine, engine);
 
     function fixture(name: string) {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const scope = {
         agentId: "main",
         path: database.path,

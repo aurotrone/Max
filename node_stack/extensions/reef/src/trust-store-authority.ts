@@ -1,7 +1,7 @@
 import type {
   PluginStateKeyedStore,
   PluginStateOperationReceipt,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   matchesReefPeerIdentity,
   type ReefAutonomy,

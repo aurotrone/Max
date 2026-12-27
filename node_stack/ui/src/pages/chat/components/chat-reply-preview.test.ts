@@ -13,7 +13,7 @@ function preview(
     loaded.set("source", { message: source, messageId: "source-row", senderLabel });
   }
   return createReplyPreviewResolver(loaded, {
-    assistantName: "Aurotrone",
+    assistantName: "Max",
     ...props,
     replyMessageAccess: { read: () => (location === "fetched" ? source : undefined) },
   })("source");
@@ -28,16 +28,16 @@ const attachment = {
 };
 const documentSource = {
   role: "assistant",
-  __aurotrone: { id: "source" },
+  __max: { id: "source" },
   content: [{ type: "attachment", attachment }],
 };
 const photoSource = {
   role: "user",
   content: [],
-  __aurotrone: { id: "source", senderId: "mira", senderName: "Mira", senderIdentity: identity },
+  __max: { id: "source", senderId: "mira", senderName: "Mira", senderIdentity: identity },
 };
 it.each([
-  ["loaded", documentSource, "Aurotrone", "report.pdf"] as const,
+  ["loaded", documentSource, "Max", "report.pdf"] as const,
   ["fetched", photoSource, "Mira", ""] as const,
   ["fetched", { role: "user", content: [] }, "", undefined] as const,
 ])("keeps textless persisted sources (%s, %j, %s)", (location, source, senderLabel, text) => {
@@ -59,7 +59,7 @@ function agentSource(agentId?: string, metadata: Record<string, unknown> = {}) {
     role: "assistant",
     content: "The original answer",
     ...(agentId ? { senderSession: { sessionKey: `agent:${agentId}:main`, agentId } } : {}),
-    __aurotrone: { id: "source", ...metadata },
+    __max: { id: "source", ...metadata },
   };
 }
 const reviewer = {

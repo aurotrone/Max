@@ -1,6 +1,6 @@
 import type { Message, User } from "grammy/types";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { questionGatewayRuntime } from "max/plugin-sdk/question-gateway-runtime";
 import type { RegisterTelegramHandlerParams } from "./bot-handlers.types.js";
 import { buildTelegramThreadParams, type TelegramThreadSpec } from "./bot/helpers.js";
 import type { TelegramCallbackButton } from "./button-types.js";

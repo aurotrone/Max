@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { randomToken } from "../commands/random-token.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import { resolveDefaultSecretProviderAlias } from "../secrets/ref-contract.js";
@@ -8,7 +8,7 @@ import {
   writeSecretStoreEntry,
 } from "../secrets/store/secret-store.js";
 
-const GATEWAY_AUTH_TOKEN_STORE_NAME = "AUROTRONE_GATEWAY_TOKEN";
+const GATEWAY_AUTH_TOKEN_STORE_NAME = "MAX_GATEWAY_TOKEN";
 
 const GATEWAY_AUTH_TOKEN_STORE_SCOPE = { kind: "team" } as const;
 

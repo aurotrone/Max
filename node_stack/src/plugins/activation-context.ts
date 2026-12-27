@@ -1,7 +1,7 @@
 import { getPublishedConfigRuntimeEnvState } from "../config/config-env-vars.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import { withBundledPluginEnablementCompat } from "./bundled-compat.js";
 import { createPluginActivationSource, normalizePluginsConfig } from "./config-state.js";
@@ -14,8 +14,8 @@ import type { PluginManifestRegistry } from "./manifest-registry.js";
 import { getPluginMetadataSnapshotCache } from "./plugin-cache.js";
 
 type PluginActivationParams = {
-  rawConfig?: AurotroneConfig;
-  resolvedConfig?: AurotroneConfig;
+  rawConfig?: MaxConfig;
+  resolvedConfig?: MaxConfig;
   autoEnabledReasons?: Record<string, string[]>;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
@@ -28,7 +28,7 @@ type BundledCompatActivationParams = PluginActivationParams & {
   activation?: "defaults" | "selected";
   onlyPluginIds?: readonly string[];
   resolveBundledPluginIds: (params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
     onlyPluginIds?: readonly string[];
@@ -37,9 +37,9 @@ type BundledCompatActivationParams = PluginActivationParams & {
 };
 
 export function withActivatedPluginIds(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   pluginIds: readonly string[];
-}): AurotroneConfig | undefined {
+}): MaxConfig | undefined {
   if (params.pluginIds.length === 0) {
     return params.config;
   }

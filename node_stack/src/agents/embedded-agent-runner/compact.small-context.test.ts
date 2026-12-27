@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
-import type { StreamFn } from "@aurotrone/llm-core";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
+import type { StreamFn } from "@max/llm-core";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { requestBody } from "../../../packages/ai/src/transports/openai-responses-prompt-observer.test-support.js";
 import { providerResponse } from "../embedded-agent-runner.wire.test-support.js";
@@ -21,7 +21,7 @@ import { transformTransportMessages } from "../transport-message-transform.js";
 import { useCompactHooksSessionFixture } from "./compact.hooks.fixture.test-support.js";
 import {
   buildConfiguredAgentSystemPromptMock,
-  createAurotroneCodingToolsMock,
+  createMaxCodingToolsMock,
   getApiKeyForModelMock,
   limitHistoryTurnsMock,
   loadCompactHooksHarness,
@@ -81,12 +81,12 @@ async function compactWithSentTools(
   const manager = SessionManager.inMemory(prepared.workspaceDir);
   const sent = { name: "tool_search", description: "Search deferred tools.", parameters: {} };
   if (checkpoint === "current") {
-    await manager.appendCustomEntryAsync("aurotrone.system-prompt", { tools: [sent] });
+    await manager.appendCustomEntryAsync("max.system-prompt", { tools: [sent] });
   }
   const deferred = { ...sent, description: "d".repeat(3_000), label: "", execute: vi.fn() };
   const registry = Array.from({ length: 40 }, (_, index) => ({ ...deferred, name: `d${index}` }));
   if (supportsTools !== false && !disableTools) {
-    createAurotroneCodingToolsMock.mockReturnValueOnce([sent, ...registry] as never);
+    createMaxCodingToolsMock.mockReturnValueOnce([sent, ...registry] as never);
   }
   for (let turn = 0; turn < 8; turn++) {
     await manager.appendMessageAsync({
@@ -322,14 +322,14 @@ it.each(["manual", "overflow"] as const)("omits unpinned schemas on %s", async (
 
 it("retains only the pinned prefix with tool choice disabled on a tool-free recovery", async () => {
   await compactWithSentTools("overflow", { disableTools: true, checkpoint: "routed" });
-  expect(createAurotroneCodingToolsMock).not.toHaveBeenCalled();
+  expect(createMaxCodingToolsMock).not.toHaveBeenCalled();
   const { createAgentSession } = await import("../sessions/sdk.js");
   expect(vi.mocked(createAgentSession).mock.calls[0]?.[0]?.callableToolNames).toEqual(new Set());
 });
 
 it("omits pinned schemas when the current model cannot use tools", async () => {
   await compactWithSentTools("manual", { supportsTools: false });
-  expect(createAurotroneCodingToolsMock).not.toHaveBeenCalled();
+  expect(createMaxCodingToolsMock).not.toHaveBeenCalled();
 });
 
 it("allows a manual checkpoint with automatic compaction off", async () => {

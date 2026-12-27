@@ -134,7 +134,7 @@ async function buildTtsAudioReply(params: {
   log.warn(`Audio generation failed: ${result.error ?? "unknown error"}`);
   return {
     error: stopWithText(
-      "⚠️ Couldn't create the audio. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "⚠️ Couldn't create the audio. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
     ),
   };
 }

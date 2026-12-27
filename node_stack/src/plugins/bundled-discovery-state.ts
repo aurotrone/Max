@@ -1,12 +1,12 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshot,
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  getActiveMaxStateDatabaseReadSnapshot,
+  getActiveMaxStateDatabaseReadSnapshotAsync,
   isArtifactPreservingStateRead,
-} from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+} from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   hasActivePluginInstallRoots,
   resolveActivePluginInstallRoots,
@@ -28,21 +28,21 @@ function parseBundledDiscoveryMode(value: unknown): BundledDiscoveryMode {
 }
 
 function resolveBundledDiscoveryOptions(
-  options: AurotroneStateDatabaseOptions,
-): AurotroneStateDatabaseOptions {
+  options: MaxStateDatabaseOptions,
+): MaxStateDatabaseOptions {
   return options.path || options.database || !hasActivePluginInstallRoots()
     ? options
     : {
         ...options,
         env: {
           ...(options.env ?? process.env),
-          AUROTRONE_STATE_DIR: resolveActivePluginInstallRoots(options.env).stateDir,
+          MAX_STATE_DIR: resolveActivePluginInstallRoots(options.env).stateDir,
         },
       };
 }
 
 export function readBundledDiscoveryMode(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): "compat" | "allowlist" | undefined {
   const resolvedOptions = resolveBundledDiscoveryOptions(options);
@@ -57,7 +57,7 @@ export function readBundledDiscoveryMode(
 const discoveryState = resolveGlobalSingleton<{
   memoized?: { key: string; value: BundledDiscoveryMode };
   snapshotModes: WeakMap<object, { value: BundledDiscoveryMode }>;
-}>(Symbol.for("aurotrone.bundledDiscoveryMode"), () => ({
+}>(Symbol.for("max.bundledDiscoveryMode"), () => ({
   snapshotModes: new WeakMap(),
 }));
 
@@ -67,9 +67,9 @@ registerPluginMetadataProcessMemoLifecycleClear(() => {
 
 function resolveBundledDiscoveryMemoKey(env: NodeJS.ProcessEnv): string {
   const scopedEnv = hasActivePluginInstallRoots()
-    ? { ...env, AUROTRONE_STATE_DIR: resolveActivePluginInstallRoots(env).stateDir }
+    ? { ...env, MAX_STATE_DIR: resolveActivePluginInstallRoots(env).stateDir }
     : env;
-  return resolveAurotroneStateSqlitePath(scopedEnv);
+  return resolveMaxStateSqlitePath(scopedEnv);
 }
 
 export function readBundledDiscoveryModeMemoized(
@@ -80,7 +80,7 @@ export function readBundledDiscoveryModeMemoized(
   const options = env === process.env ? {} : { env };
   const snapshot =
     behavior.artifactPreservingReadOnly || isArtifactPreservingStateRead()
-      ? getActiveAurotroneStateDatabaseReadSnapshot(resolveBundledDiscoveryOptions(options))
+      ? getActiveMaxStateDatabaseReadSnapshot(resolveBundledDiscoveryOptions(options))
       : undefined;
   if (snapshot || behavior.artifactPreservingReadOnly) {
     const prepared = snapshot && discoveryState.snapshotModes.get(snapshot);
@@ -120,7 +120,7 @@ export async function prepareBundledDiscoveryMode(
   const key = resolveBundledDiscoveryMemoKey(env);
   const options = resolveBundledDiscoveryOptions({ env });
   const snapshot = isArtifactPreservingStateRead()
-    ? await getActiveAurotroneStateDatabaseReadSnapshotAsync(options)
+    ? await getActiveMaxStateDatabaseReadSnapshotAsync(options)
     : undefined;
   if (snapshot) {
     const existing = discoveryState.snapshotModes.get(snapshot);

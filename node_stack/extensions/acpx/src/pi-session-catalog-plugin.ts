@@ -1,14 +1,14 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/lazy-runtime";
+import { resolveNodeHostExecutable } from "max/plugin-sdk/node-host";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createSessionCatalogNodeHostBindings,
   type SessionCatalogProvider,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   PI_LOCAL_SESSION_HOST_ID,
   PI_SESSIONS_CAPABILITY,
@@ -81,7 +81,7 @@ function createPiSessionNodeHostBindings() {
   });
 }
 
-export function registerPiSessionCatalog(api: AurotronePluginApi): void {
+export function registerPiSessionCatalog(api: MaxPluginApi): void {
   if (!isPiSessionCatalogEnabled(api.pluginConfig)) {
     return;
   }

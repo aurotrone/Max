@@ -5,7 +5,7 @@ import { recordModelFallbackStop } from "../model-fallback-stop.js";
 import type { ModelChangeEntry, ThinkingLevelChangeEntry } from "./session-manager-types.js";
 
 export const SessionMetadataCommittedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionMetadataCommittedError"),
+  Symbol.for("max.sessionMetadataCommittedError"),
   () =>
     class CommittedMetadataError extends Error {
       readonly committedTarget?: SessionTranscriptTargetBinding;

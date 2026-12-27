@@ -2,9 +2,9 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PassThrough, Readable } from "node:stream";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import JSZip from "jszip";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { isPathWithinBase } from "../../test/helpers/paths.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -15,11 +15,11 @@ import { createTempHomeEnv, type TempHomeEnv } from "../test-utils/temp-home.js"
 const binaryMime = "application/octet-stream";
 const streamDir = "stream-inbound";
 
-type FileStore = ReturnType<(typeof import("@aurotrone/fs-safe/store"))["fileStore"]>;
+type FileStore = ReturnType<(typeof import("@max/fs-safe/store"))["fileStore"]>;
 
 function mockFileStore(wrap: (store: FileStore) => Partial<FileStore>) {
-  vi.doMock("@aurotrone/fs-safe/store", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@aurotrone/fs-safe/store")>();
+  vi.doMock("@max/fs-safe/store", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("@max/fs-safe/store")>();
     return {
       ...actual,
       fileStore: (options: Parameters<typeof actual.fileStore>[0]) => {
@@ -49,7 +49,7 @@ describe("media store", () => {
   let tempHome: TempHomeEnv;
 
   beforeAll(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-test-home-");
+    tempHome = await createTempHomeEnv("max-test-home-");
     home = tempHome.home;
     store = await import("./store.js");
   });
@@ -272,7 +272,7 @@ describe("media store", () => {
     async ({ mode, options, removed }) => {
       const mediaDir = await store.ensureMediaDir();
       expect(isPathWithinBase(home, mediaDir)).toBe(true);
-      expect(path.normalize(mediaDir)).toContain(`${path.sep}.aurotrone${path.sep}media`);
+      expect(path.normalize(mediaDir)).toContain(`${path.sep}.max${path.sep}media`);
       expect((await fs.stat(mediaDir)).isDirectory()).toBe(true);
       const files = await Promise.all(
         ["", "inbound", "cache/session/images", "cache/session/docs", "prune/session/images"].map(
@@ -400,7 +400,7 @@ describe("media store", () => {
 describe("media store filesystem faults", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   function freshStore(scope: string) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make(scope));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make(scope));
     return importFreshModule<typeof import("./store.js")>(
       import.meta.url,
       `./store.js?scope=${scope}`,
@@ -409,7 +409,7 @@ describe("media store filesystem faults", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    vi.doUnmock("@aurotrone/fs-safe/store");
+    vi.doUnmock("@max/fs-safe/store");
     vi.doUnmock("../infra/fs-safe-filesystem-worker.js");
     vi.unstubAllEnvs();
     vi.resetModules();

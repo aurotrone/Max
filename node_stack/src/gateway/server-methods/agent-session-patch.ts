@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { clearAllCliSessions } from "../../agents/cli-session.js";
 import { clearRotatedSessionMetadata } from "../../agents/session-reset-metadata.js";
 import { evaluateSessionFreshness, type SessionFreshness } from "../../config/sessions.js";
@@ -9,7 +9,7 @@ import { resolveTerminalMainSessionTranscriptRegistryCheck } from "../../config/
 import { readSessionTranscriptAnchorsAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { isRecoverableTerminalSessionStatus } from "../../config/sessions/terminal-status.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   isAcpSessionKey,
   isCronSessionKey,
@@ -38,7 +38,7 @@ import {
 
 export async function buildAgentSessionPatch(params: {
   freshEntry: SessionEntry | undefined;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionAgentId: string;
   canonicalSessionKey: string;
   storePath: string;

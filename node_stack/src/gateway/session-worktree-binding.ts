@@ -28,7 +28,7 @@ export function readableFirstPublicationBranch(
     entry?.label?.trim() || (groupNamed ? undefined : entry?.displayName?.trim()),
   );
   return slug && !isCrustaceanSlug(slug)
-    ? `aurotrone/${appendWorktreeIdSuffix(slug, worktree.id)}`
+    ? `max/${appendWorktreeIdSuffix(slug, worktree.id)}`
     : undefined;
 }
 

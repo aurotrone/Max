@@ -40,7 +40,7 @@ beforeEach(() => {
 function run(adapter: "packaged" | "installed" = "packaged") {
   const params = { env, label: "probe", logPath };
   return adapter === "installed"
-    ? runInstalledAgentTurn({ ...params, cliPath: join(dir, "aurotrone"), cwd: dir })
+    ? runInstalledAgentTurn({ ...params, cliPath: join(dir, "max"), cwd: dir })
     : runAgentTurn({
         ...params,
         lane: makeReleaseLane(dir, {
@@ -56,10 +56,10 @@ function run(adapter: "packaged" | "installed" = "packaged") {
 it.each(["packaged", "installed"] as const)("uses the exact %s invocation", async (adapter) => {
   await expect(run(adapter)).resolves.toBe(success);
   const prefix = process.platform === "win32" ? "prefix" : "prefix/lib";
-  const entry = join(dir, prefix, "node_modules/aurotrone/aurotrone.mjs");
+  const entry = join(dir, prefix, "node_modules/max/Max.mjs");
   expect(runCommand).toHaveBeenCalledExactlyOnceWith(
     {
-      command: adapter === "packaged" ? process.execPath : join(dir, "aurotrone"),
+      command: adapter === "packaged" ? process.execPath : join(dir, "max"),
       shell: false,
       args: [
         ...(adapter === "packaged" ? [entry] : []),

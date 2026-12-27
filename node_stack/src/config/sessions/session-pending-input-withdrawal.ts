@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
@@ -77,7 +77,7 @@ async function withdrawSessionPendingInputs(
     );
   }
   const env = cloneEnvWithPlatformSemantics(scope.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const target = { ...scope, env };
   const logical = resolveSqliteScope({ ...target, storePath: undefined });
   const input: SessionPendingInputWithdrawal = {
@@ -173,7 +173,7 @@ async function withdrawSessionPendingInputs(
     }
   };
   return writeAdmission
-    ? runAurotroneAgentWriteAdmission(toDatabaseOptions(writeAdmission), withdraw, true)
+    ? runMaxAgentWriteAdmission(toDatabaseOptions(writeAdmission), withdraw, true)
     : withdraw();
 }
 

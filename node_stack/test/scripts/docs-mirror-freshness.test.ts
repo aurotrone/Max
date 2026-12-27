@@ -53,7 +53,7 @@ it("runs the mirror check with only its script and the sync workflow", () => {
 
 function runScenario(options: Scenario) {
   const scenario = { mirror: baseSha, history: {}, grace: 60, active: 0, files: {}, ...options };
-  const root = createTempDir("aurotrone-docs-mirror-");
+  const root = createTempDir("max-docs-mirror-");
   const { write, read } = fixtureFiles(root);
   write(script, source.read(script));
   write(
@@ -74,7 +74,7 @@ import { syncBuiltinESMExports } from "node:module";
 const rejectNetwork = () => { throw new Error("Unexpected network connection"); };
 net.connect = net.createConnection = net.Socket.prototype.connect = rejectNetwork;
 syncBuiltinESMExports();
-const scenario = JSON.parse(process.env.AUROTRONE_DOCS_TEST_SCENARIO);
+const scenario = JSON.parse(process.env.MAX_DOCS_TEST_SCENARIO);
 const now = Date.parse("2026-09-09T12:00:00Z");
 Date.now = () => now;
 globalThis.fetch = async (input, init = {}) => {
@@ -82,9 +82,9 @@ globalThis.fetch = async (input, init = {}) => {
   const method = init.method ?? "GET";
   assert.equal(url.origin, "https://api.github.com");
   assert.equal(new Headers(init.headers).has("authorization"), false);
-  fs.appendFileSync(process.env.AUROTRONE_DOCS_TEST_REQUESTS, JSON.stringify({ method, pathname: url.pathname, search: url.search }) + "\n");
+  fs.appendFileSync(process.env.MAX_DOCS_TEST_REQUESTS, JSON.stringify({ method, pathname: url.pathname, search: url.search }) + "\n");
   let body;
-  if (method === "GET" && url.pathname === "/repos/aurotrone/aurotrone/commits") {
+  if (method === "GET" && url.pathname === "/repos/max/Max/commits") {
     assert.equal(url.searchParams.get("sha"), "main");
     const watchedPath = url.searchParams.get("path");
     const perPage = Number(url.searchParams.get("per_page"));
@@ -94,21 +94,21 @@ globalThis.fetch = async (input, init = {}) => {
       .map(entry => ({ sha: entry.sha, commit: { committer: { date: new Date(now - entry.minutes * 60000).toISOString() } } }))
       .filter(entry => !until || Date.parse(entry.commit.committer.date) <= Date.parse(until));
     body = entries.slice((page - 1) * perPage, page * perPage);
-  } else if (method === "GET" && /^\/repos\/aurotrone\/aurotrone\/commits\/[a-f0-9]{40}$/.test(url.pathname)) {
+  } else if (method === "GET" && /^\/repos\/max\/max\/commits\/[a-f0-9]{40}$/.test(url.pathname)) {
     const sha = url.pathname.split("/").at(-1);
     assert.ok(Object.hasOwn(scenario.files, sha), "unexpected commit inspection: " + sha);
     body = scenario.files[sha] === null ? { sha } : { sha, files: scenario.files[sha] };
-  } else if (method === "GET" && url.pathname === "/repos/aurotrone/docs/contents/.aurotrone-sync/source.json") {
+  } else if (method === "GET" && url.pathname === "/repos/max/docs/contents/.max-sync/source.json") {
     assert.equal(url.searchParams.get("ref"), "main");
     body = { content: Buffer.from(JSON.stringify({ sha: scenario.mirror })).toString("base64") };
-  } else if (method === "GET" && url.pathname.startsWith("/repos/aurotrone/aurotrone/compare/")) {
+  } else if (method === "GET" && url.pathname.startsWith("/repos/max/Max/compare/")) {
     const [from, to] = url.pathname.split("/").at(-1).split("...");
     const order = scenario.ancestry;
     assert.ok(order.includes(from) && order.includes(to));
     body = { status: from === to ? "identical" : order.indexOf(to) > order.indexOf(from) ? "ahead" : "behind" };
-  } else if (method === "GET" && url.pathname === "/repos/aurotrone/aurotrone/actions/workflows/docs-sync-publish.yml/runs") {
+  } else if (method === "GET" && url.pathname === "/repos/max/Max/actions/workflows/docs-sync-publish.yml/runs") {
     body = { total_count: url.searchParams.get("status") === "queued" ? scenario.active : 0 };
-  } else if (method === "POST" && url.pathname === "/repos/aurotrone/aurotrone/actions/workflows/docs-sync-publish.yml/dispatches") {
+  } else if (method === "POST" && url.pathname === "/repos/max/Max/actions/workflows/docs-sync-publish.yml/dispatches") {
     assert.deepEqual(JSON.parse(init.body), { ref: "main" });
     return new Response(null, { status: 204 });
   } else {
@@ -126,8 +126,8 @@ globalThis.fetch = async (input, init = {}) => {
       SystemRoot: process.env.SystemRoot,
       WINDIR: process.env.WINDIR,
       DOCS_MIRROR_STALE_MINUTES: String(scenario.grace),
-      AUROTRONE_DOCS_TEST_REQUESTS: requestsPath,
-      AUROTRONE_DOCS_TEST_SCENARIO: JSON.stringify({
+      MAX_DOCS_TEST_REQUESTS: requestsPath,
+      MAX_DOCS_TEST_SCENARIO: JSON.stringify({
         ...scenario,
         ancestry: [baseSha, oldSha, newestSha],
       }),

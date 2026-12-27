@@ -3,7 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createBoundedChildOutput } from "../../../test/helpers/bounded-child-output.js";
 import { stopChildProcess } from "../../../test/helpers/stop-child-process.js";
@@ -12,7 +12,7 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import type { SqliteWorkerRequest } from "../../infra/sqlite-worker-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cronOwnerHardeningEntrypoints } from "../owner-hardening-runtime.test-support.js";
 import { CronService } from "../service.js";
@@ -65,7 +65,7 @@ function addJob(cron: CronService, name: string, target = false) {
 const schedulerChildScript = String.raw`
 import { CronService } from ${JSON.stringify(serviceUrl.href)};
 import { createTestGatewayScheduler } from ${JSON.stringify(schedulerClockUrl.href)};
-const runs = JSON.parse(process.env.AUROTRONE_CRON_SHARED_STORE_RUNS);
+const runs = JSON.parse(process.env.MAX_CRON_SHARED_STORE_RUNS);
 const log = { debug() {}, info() {}, warn() {}, error() {} };
 for (const run of runs) {
   const cron = new CronService({
@@ -99,7 +99,7 @@ async function runSchedulerChild(runs: Array<{ storePath: string; jobId: string 
     ],
     {
       cwd: process.cwd(),
-      env: { ...process.env, AUROTRONE_CRON_SHARED_STORE_RUNS: JSON.stringify(runs) },
+      env: { ...process.env, MAX_CRON_SHARED_STORE_RUNS: JSON.stringify(runs) },
       stdio: ["ignore", "ignore", "pipe"],
     },
   );
@@ -143,7 +143,7 @@ it("cannot overwrite runtime committed by a scheduler process", async () => {
     }),
   );
 
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await runSchedulerChild(cases.map(({ canary, storePath }) => ({ jobId: canary.id, storePath })));
 
   for (const { storePath, canary, cron, operation, target } of cases) {

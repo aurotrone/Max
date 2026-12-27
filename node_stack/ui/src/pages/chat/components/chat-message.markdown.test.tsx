@@ -58,7 +58,7 @@ describe("grouped chat rendering", () => {
       const fullMessage = createAssistantMessage(fullText, { timestamp: 1000 });
       const message = createAssistantMessage("Loading preview", {
         timestamp: 1000,
-        __aurotrone: { id: "media-recovery", seq: 1, truncated: true },
+        __max: { id: "media-recovery", seq: 1, truncated: true },
       });
       markdownRenderMock.withImplementation(renderMarkdownHtml, () => {
         renderAssistantEntry("media-order", message, {
@@ -145,10 +145,10 @@ describe("grouped chat rendering", () => {
 
   it("keeps literal media-marker text distinct from assistant image positions", async () => {
     renderMarkdownAssistant(
-      "Literal AUROTRONEMEDIASLOT0END\n\nMEDIA:https://example.com/real.png\n\nDone",
+      "Literal MAXMEDIASLOT0END\n\nMEDIA:https://example.com/real.png\n\nDone",
     );
-    expect(harness.view.textContent).toContain("Literal AUROTRONEMEDIASLOT0END");
-    expect(harness.view.textContent).not.toContain("AUROTRONEMEDIASLOTX");
+    expect(harness.view.textContent).toContain("Literal MAXMEDIASLOT0END");
+    expect(harness.view.textContent).not.toContain("MAXMEDIASLOTX");
     await vi.dynamicImportSettled();
     await waitForSolid(() => expectCount(".chat-message-image", 1));
   });
@@ -197,7 +197,7 @@ describe("grouped chat rendering", () => {
   ) {
     renderAssistantMessage(
       createAssistantMessage(text, {
-        __aurotrone: { id: "assistant-disclosure-actions", seq: 1, truncated: true },
+        __max: { id: "assistant-disclosure-actions", seq: 1, truncated: true },
         ...message,
       }),
       {
@@ -238,7 +238,7 @@ describe("grouped chat rendering", () => {
     ).click();
     expect(onReply).toHaveBeenCalledWith({
       messageId: "assistant-message",
-      senderLabel: "Aurotrone",
+      senderLabel: "Max",
       sourceMessageId: "assistant-disclosure-actions",
       text: "a".repeat(499),
     });
@@ -280,7 +280,7 @@ describe("grouped chat rendering", () => {
     renderAssistantMessages(
       previews.map((text) =>
         createAssistantMessage(text, {
-          __aurotrone: { id: "shared-source", truncated: true },
+          __max: { id: "shared-source", truncated: true },
         }),
       ),
       {
@@ -314,7 +314,7 @@ describe("grouped chat rendering", () => {
         getAssistantMessageExpansion: () => undefined,
         onToggleAssistantMessageExpanded,
       },
-      { aurotroneMessageToolMirror: { toolName: "message", toolCallId: "call-1" } },
+      { maxMessageToolMirror: { toolName: "message", toolCallId: "call-1" } },
       "mirrored text\n...(truncated)...",
     );
 
@@ -330,7 +330,7 @@ describe("grouped chat rendering", () => {
         getAssistantMessageExpansion: () => ({ status: "error", revision: 6 }),
         onToggleAssistantMessageExpanded,
       },
-      { __aurotrone: { id: "oversized-assistant-error", truncated: true, reason: "oversized" } },
+      { __max: { id: "oversized-assistant-error", truncated: true, reason: "oversized" } },
       "[chat.history omitted: message too large]",
     );
 

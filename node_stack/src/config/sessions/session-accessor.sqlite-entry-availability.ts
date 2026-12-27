@@ -2,11 +2,11 @@ import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { chunkItems } from "../../utils/chunk-items.js";
 import type { ExactSessionEntry, SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
@@ -48,7 +48,7 @@ export function loadExactSessionEntryReadOnlyResult(
     | { found: true; value: { entry: SessionEntry | undefined; rowExists: boolean } }
     | { found: false; reason: "database-missing" | "schema-missing" };
   try {
-    result = withAurotroneAgentDatabaseReadOnly((database) => {
+    result = withMaxAgentDatabaseReadOnly((database) => {
       const entry = readExactSessionEntryRowValidated(database, sessionKey)?.entry;
       const rowExists = entry
         ? true
@@ -106,7 +106,7 @@ type SessionIdentityEvidenceRow = {
 };
 
 export function readSessionIdentityEvidenceInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db">,
   items: readonly SessionIdentityEvidenceIdentity[],
 ): SessionIdentityEvidenceResult[] {
   assertCanonicalSqliteSessionKeysCurrent(database);
@@ -187,7 +187,7 @@ export function readSessionIdentityEvidenceBatch(
     try {
       const resolved = resolveSqliteReadScope(probe, targetCache);
       const options = toDatabaseOptions(resolved);
-      const databasePath = resolveAurotroneAgentSqlitePath(options);
+      const databasePath = resolveMaxAgentSqlitePath(options);
       const group = groups.get(databasePath) ?? { items: [], options };
       group.items.push({
         index,
@@ -202,7 +202,7 @@ export function readSessionIdentityEvidenceBatch(
       | { found: true; value: SessionIdentityEvidenceResult[] }
       | { found: false; reason: "database-missing" | "schema-missing" };
     try {
-      read = withAurotroneAgentDatabaseReadOnly(
+      read = withMaxAgentDatabaseReadOnly(
         (database) => readSessionIdentityEvidenceInDatabase(database, group.items),
         group.options,
       );

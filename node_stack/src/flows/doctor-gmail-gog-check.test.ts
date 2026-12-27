@@ -13,7 +13,7 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 function fixture(options: { inconclusive?: boolean; missing?: boolean } = {}) {
-  const root = directories.make("aurotrone-doctor-gmail-gog-");
+  const root = directories.make("max-doctor-gmail-gog-");
   const bin = path.join(root, "bin");
   const rack = path.join(root, "Cellar", "gogcli");
   const executable = path.join(rack, "0.47.1", "bin", "gog");
@@ -58,10 +58,10 @@ default: process.exit(64);
     ...process.env,
     PATH: bin,
     GOG_FIXTURE_ROOT: root,
-    AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+    MAX_UPDATE_IN_PROGRESS: undefined,
   };
   vi.stubEnv("PATH", bin);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
   const context = createDoctorHealthFlowContext({
     cfg: { hooks: { enabled: true, gmail: { account: "fixture@example.invalid" } } },
     env,
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === "win32")("Gmail Gog Doctor contribution", (
   });
 
   it.each(["context", "process"] as const)(
-    "preserves Gog during the Aurotrone updater's internal repair (%s env)",
+    "preserves Gog during the Max updater's internal repair (%s env)",
     async (source) => {
       const test = fixture();
       test.context.prompter = createDoctorPrompterFixture(true);
@@ -149,9 +149,9 @@ describe.skipIf(process.platform === "win32")("Gmail Gog Doctor contribution", (
         json: true,
       };
       if (source === "context") {
-        test.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+        test.env.MAX_UPDATE_IN_PROGRESS = "1";
       } else {
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
       }
       await initialDoctorHealthContribution("doctor:gmail-gog").run(test.context);
 
@@ -159,7 +159,7 @@ describe.skipIf(process.platform === "win32")("Gmail Gog Doctor contribution", (
       expect(test.upgraded()).toBe(false);
       expect(test.context.healthFindings).toHaveLength(1);
       expect(test.context.updateWarnings).toContainEqual(
-        expect.stringContaining("Run `aurotrone doctor --repair` separately"),
+        expect.stringContaining("Run `max doctor --repair` separately"),
       );
     },
   );

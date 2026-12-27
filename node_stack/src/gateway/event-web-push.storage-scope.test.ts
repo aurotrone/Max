@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn, setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
@@ -24,10 +24,10 @@ import { SQLITE_WORKER_MAX_REQUESTS_PER_WORKER } from "../infra/sqlite-worker-br
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  captureMaxStateDatabaseReadAdmission,
+  closeMaxStateDatabaseByPathAsync,
+} from "../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { createWebPushNotificationDestination } from "./event-web-push.js";
 import { createNotificationDelivery } from "./notification-delivery.js";
 import { withCurrentWebPushAuthority } from "./web-push-authority.js";
@@ -54,7 +54,7 @@ vi.mock("../shared/keyed-fifo-lease.js", async (importOriginal) => {
     ...actual,
     createKeyedFifoLeaseRegistry: (key: symbol) => {
       const registry = actual.createKeyedFifoLeaseRegistry(key);
-      if (key !== Symbol.for("aurotrone.webPushStoreLeases")) {
+      if (key !== Symbol.for("max.webPushStoreLeases")) {
         return registry;
       }
       return {
@@ -85,16 +85,16 @@ vi.mock("node:sqlite", async (importOriginal) => ({
   },
 }));
 
-vi.mock("../state/aurotrone-state-worker-context.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-context.js")>()),
-  captureAurotroneStateWorkerContext: mocks.captureContext,
-  captureAurotroneStateReadContext: mocks.captureContext,
+vi.mock("../state/max-state-worker-context.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-worker-context.js")>()),
+  captureMaxStateWorkerContext: mocks.captureContext,
+  captureMaxStateReadContext: mocks.captureContext,
 }));
 // mock-isolation: Exercise ordering with a synthetic worker context and no real state database.
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  executeAurotroneStateWorker: mocks.executeWorker,
-  runAurotroneStateWorkerOperation: async (
-    captured: AurotroneStateWorkerContext,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  executeMaxStateWorker: mocks.executeWorker,
+  runMaxStateWorkerOperation: async (
+    captured: MaxStateWorkerContext,
     operation: (scope: { execute: (command: WebPushCommand) => Promise<unknown> }) => unknown,
   ) =>
     operation({
@@ -160,9 +160,9 @@ afterEach(() => expect(mocks.nativeDatabaseOpen).not.toHaveBeenCalled());
 
 function mockCapturedContext() {
   const stateDir = `/synthetic/webpush-storage-scope-${randomUUID()}`;
-  const databasePath = `${stateDir}/aurotrone.sqlite`;
-  const context: AurotroneStateWorkerContext = {
-    environment: { AUROTRONE_STATE_DIR: stateDir },
+  const databasePath = `${stateDir}/max.sqlite`;
+  const context: MaxStateWorkerContext = {
+    environment: { MAX_STATE_DIR: stateDir },
     admission: {
       coordinationKey: `path:${databasePath}`,
       databasePath,
@@ -210,7 +210,7 @@ function mockStore(
     return current;
   });
   mocks.executeWorker.mockImplementation(
-    async (_context: AurotroneStateWorkerContext, command: WebPushCommand) => {
+    async (_context: MaxStateWorkerContext, command: WebPushCommand) => {
       const read = reads[command.type];
       if (!read) {
         throw new Error(`unexpected synthetic worker command: ${command.type}`);
@@ -590,11 +590,11 @@ it.each(["read rejection", "preparation exception"] as const)(
 
 it("canonical close seals retained and new admissions and joins the held binding read", async () => {
   const { selected, releaseReply } = prepareQueuedRead();
-  const stateDir = path.join(os.tmpdir(), `aurotrone-webpush-close-${randomUUID()}`);
+  const stateDir = path.join(os.tmpdir(), `max-webpush-close-${randomUUID()}`);
   const databasePath = path.join(stateDir, "state.sqlite");
-  mocks.captureContext.mockImplementation((): AurotroneStateWorkerContext => ({
-    environment: { AUROTRONE_STATE_DIR: stateDir },
-    admission: captureAurotroneStateDatabaseReadAdmission(databasePath),
+  mocks.captureContext.mockImplementation((): MaxStateWorkerContext => ({
+    environment: { MAX_STATE_DIR: stateDir },
+    admission: captureMaxStateDatabaseReadAdmission(databasePath),
   }));
   const start = vi.fn();
   const read = withBoundWebPushSubscriptions(stateDir, () => ({ start }));
@@ -603,7 +603,7 @@ it("canonical close seals retained and new admissions and joins the held binding
   const queuedMutation = upsertBinding(stateDir, "profile-b", 2);
   const mutationResult = outcome(queuedMutation);
   const closed = vi.fn();
-  const closing = closeAurotroneStateDatabaseByPathAsync(databasePath).then(closed);
+  const closing = closeMaxStateDatabaseByPathAsync(databasePath).then(closed);
   const postSealMutation = upsertBinding(stateDir, "profile-c", 3);
   try {
     await expect(postSealMutation).rejects.toMatchObject({
@@ -631,7 +631,7 @@ it("canonical close seals retained and new admissions and joins the held binding
   }
 });
 
-it.runIf(process.env.AUROTRONE_WEB_PUSH_MEASURE === "1").each([1, 50])(
+it.runIf(process.env.MAX_WEB_PUSH_MEASURE === "1").each([1, 50])(
   "measures 200 events per second with %i bindings",
   async (fanout) => {
     const stateDir = mockCapturedContext();

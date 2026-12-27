@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeFailoverError } from "../failover-error.js";
 import {
@@ -109,7 +109,7 @@ describe("runIsolatedCompletion native authorization", () => {
       } else {
         await expect(pending).rejects.toMatchObject({
           reason: "model_not_found",
-          message: expect.stringContaining("aurotrone doctor --fix"),
+          message: expect.stringContaining("max doctor --fix"),
         });
         expect(runIsolatedCompletionV2).not.toHaveBeenCalled();
         expect(mocks.prepareSimpleCompletionModel).not.toHaveBeenCalled();

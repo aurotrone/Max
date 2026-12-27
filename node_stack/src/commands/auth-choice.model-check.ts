@@ -1,4 +1,4 @@
-import { normalizeProviderIdForAuth } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderIdForAuth } from "@max/model-catalog-core/provider-id";
 import { ensureAuthProfileStoreAsync } from "../agents/auth-profiles.js";
 import { createModelAuthAvailabilityResolver } from "../agents/model-auth-availability.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
@@ -8,7 +8,7 @@ import {
 } from "../agents/model-selection.js";
 import { buildProviderAuthRecoveryHint } from "../agents/provider-auth-recovery-hint.js";
 import { canonicalizeProviderModelId } from "../agents/provider-model-route.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderModelRouteAuthRequirement,
   ProviderModelRouteSource as ModelRouteObservation,
@@ -40,7 +40,7 @@ type DefaultModelAuthStatus =
     ));
 
 export async function resolveDefaultModelAuthStatus(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options?: DefaultModelAuthOptions,
 ): Promise<DefaultModelAuthStatus> {
   const ref = resolveDefaultModelForAgent({
@@ -118,7 +118,7 @@ type DefaultModelCatalogFacts = {
 };
 
 export function resolveDefaultModelCatalogFacts(
-  config: AurotroneConfig,
+  config: MaxConfig,
   catalog: readonly ModelCatalogEntry[],
   options?: { agentId?: string; routeVariants?: readonly ModelCatalogEntry[] },
 ): DefaultModelCatalogFacts {
@@ -140,7 +140,7 @@ export function resolveDefaultModelCatalogFacts(
 }
 
 export async function warnIfModelConfigLooksOff(
-  config: AurotroneConfig,
+  config: MaxConfig,
   prompter: WizardPrompter,
   options?: DefaultModelAuthOptions,
 ) {

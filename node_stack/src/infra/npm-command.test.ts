@@ -26,14 +26,14 @@ describe("npm invocation", () => {
     "resolves standalone npm and its Bun environment for %s artifacts",
     async (mode) => {
       vi.resetModules();
-      vi.stubGlobal("__aurotroneStandaloneBuildInfo", { mode });
+      vi.stubGlobal("__maxStandaloneBuildInfo", { mode });
       const { resolveNpmCommand: resolveStandaloneNpmCommand } = await import("./npm-command.js");
       const root = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-npm-command-"));
       try {
         const entry = path.join(root, "npm", "bin", "npm-cli.js");
         fs.mkdirSync(path.dirname(entry), { recursive: true });
         fs.writeFileSync(entry, "// packaged npm entry");
-        vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(root + path.sep).href);
+        vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL(root + path.sep).href);
         Object.defineProperty(process, "versions", {
           value: { ...originalVersions, bun: "1.4.3" },
         });
@@ -58,7 +58,7 @@ describe("npm invocation", () => {
   );
 
   it.each([
-    { bun: undefined, args: ["view", "@aurotrone/irc", "version"], command: ["npm"] },
+    { bun: undefined, args: ["view", "@max/irc", "version"], command: ["npm"] },
     { bun: "1.4.3", args: ["install", "--ignore-scripts"], command: [process.execPath, cliPath] },
   ])("preserves npm arguments with Bun version $bun", ({ bun, args, command }) => {
     Object.defineProperty(process, "versions", { value: { ...originalVersions, bun } });

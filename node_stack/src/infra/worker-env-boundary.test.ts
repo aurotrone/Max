@@ -15,7 +15,7 @@ const boundary = vi.hoisted(() => ({
 
 // mock-isolation: Exercise the production payload producers at the native clone boundary without workers.
 vi.mock("./worker-task-pool.js", async () => {
-  const { WorkerTaskError } = await import("@aurotrone/worker-runtime");
+  const { WorkerTaskError } = await import("@max/worker-runtime");
   const { createOwnedWorkerTaskPoolMock } = await import("./worker-task-pool.mock.test-support.js");
   return {
     WorkerTaskPool: class {
@@ -33,7 +33,7 @@ afterEach(() => vi.clearAllMocks());
 
 it("snapshots Proxy environments before backup, update, and Doctor worker dispatch", async () => {
   const stateDir = tempDirs.make("worker-env-boundary-");
-  const env = new Proxy({ AUROTRONE_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
+  const env = new Proxy({ MAX_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
   expect(() => structuredClone(env)).toThrow(expect.objectContaining({ name: "DataCloneError" }));
   const payloads: unknown[] = [];
   boundary.run.mockImplementation(async (input) => {
@@ -58,7 +58,7 @@ it("snapshots Proxy environments before backup, update, and Doctor worker dispat
 
 it("keeps the prepared usage worker location cloneable with a Proxy environment", () => {
   const stateDir = tempDirs.make("usage-worker-env-boundary-");
-  const env = new Proxy({ AUROTRONE_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
+  const env = new Proxy({ MAX_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
   const prepared = prepareUsageCostWorker({
     agentId: "main",
     agentDir: path.join(stateDir, "agent"),
@@ -71,7 +71,7 @@ it("keeps the prepared usage worker location cloneable with a Proxy environment"
 
 it("snapshots both SQLite worker state environments", () => {
   const stateDir = tempDirs.make("sqlite-worker-env-boundary-");
-  const env = new Proxy({ AUROTRONE_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
+  const env = new Proxy({ MAX_STATE_DIR: stateDir, SYNTHETIC_ENV: "fixture" }, {});
   const captured = captureSqliteWorkerStateContext({
     environment: env,
     initializationEnvironment: env,

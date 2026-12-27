@@ -1,6 +1,6 @@
 ---
 name: visualize
-description: "Create inline visuals for code and explanations, or author persistent Aurotrone dashboard widgets with show_widget."
+description: "Create inline visuals for code and explanations, or author persistent Max dashboard widgets with show_widget."
 ---
 
 # Visualize
@@ -38,7 +38,7 @@ widgets; follow the current tool schema instead of earlier delivery instructions
 ## Author the content
 
 Send the markup itself in `widget_code`. Use an HTML or SVG fragment, optionally
-including `<style>` and `<script>`; Aurotrone supplies the document shell, theme,
+including `<style>` and `<script>`; Max supplies the document shell, theme,
 and host bridges. Do not send a file path, Markdown fence, full HTML document, or
 another application's visualization directive. `title` is host metadata: start
 with useful content rather than repeating the title or drawing dashboard chrome.
@@ -111,7 +111,7 @@ they affect interpretation. Preserve the last successful data when refresh fails
 Use a mockup's product context for its inner controls while retaining the host's
 theme for the surrounding surface.
 
-Aurotrone styles native headings, controls, tables, and code. It provides `.card`,
+Max styles native headings, controls, tables, and code. It provides `.card`,
 `.row`, `.metric`, `.muted`, `.badge` with `.ok`/`.warn`/`.danger`/`.info`, and
 `button.primary`. Use these when they fit; do not assume another host's classes.
 Colors and typography use `--text`, `--text-strong`, `--muted`, `--surface`,
@@ -131,7 +131,7 @@ labels, keyboard operation, and touch targets. Honor reduced-motion preferences.
 ## Conversation and dashboard actions
 
 Keep presentation-only changes local. A clearly labeled user-clicked control can
-call `aurotrone.prompt.send(text)` to ask the agent to investigate selected values.
+call `max.prompt.send(text)` to ask the agent to investigate selected values.
 Include those values and the requested action. In the Control UI, prompts need a
 real user activation in the visible, focused widget; text must be nonempty, at
 most 4,000 characters, and cannot start with `/`. Do not trigger prompts on load
@@ -140,10 +140,10 @@ Native renderers do not provide the Control UI conversation bridge.
 
 Only pinned dashboard widgets have the ticket-bound data and action APIs:
 
-- `aurotrone.data.read(bindingId, params?)` reads an advertised Gateway binding.
-- `aurotrone.action.run(actionId, params?)` invokes an advertised action.
-- `aurotrone.cron.trigger(jobId)` requires `cron.trigger:<jobId>`.
-- `aurotrone.state.emit(payload)` emits a bounded session notice.
+- `max.data.read(bindingId, params?)` reads an advertised Gateway binding.
+- `max.action.run(actionId, params?)` invokes an advertised action.
+- `max.cron.trigger(jobId)` requires `cron.trigger:<jobId>`.
+- `max.state.emit(payload)` emits a bounded session notice.
 
 Use the current tool schema for binding/action IDs and their parameter shapes.
 Declare required grants in `capabilities.tools`. For browser API fetches, declare
@@ -155,5 +155,5 @@ Updated content may require approval again.
 
 Use normal dashboard links with `target="_blank" rel="noopener noreferrer"`.
 `window.open` and nested external iframes do not work. For Control UI links,
-read `aurotrone.host.controlUiBaseUrl` at click time; it is null before dashboard
+read `max.host.controlUiBaseUrl` at click time; it is null before dashboard
 initialization and outside that host.

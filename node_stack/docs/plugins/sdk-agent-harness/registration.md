@@ -12,18 +12,18 @@ The registration call itself, and the two optional capabilities a registered har
 
 ## Register a harness
 
-**Import:** `aurotrone/plugin-sdk/agent-harness`
+**Import:** `max/plugin-sdk/agent-harness`
 
 For an ephemeral `/btw` answer, a native `runSideQuestion` hook can fork its own
 thread. A harness without a native fork can call
-`params.prepareIsolatedSideQuestion()`: the host runs the question as an Aurotrone
+`params.prepareIsolatedSideQuestion()`: the host runs the question as an Max
 fork of the session and returns `kind: "handled"` with the answer. Return its
 `result`. Do not persist it in the parent conversation or reuse the preparer after
 the hook returns.
 
 ```typescript
-import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AgentHarnessV2 } from "max/plugin-sdk/agent-harness";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 const myHarness: AgentHarnessV2 = {
   id: "my-harness",
@@ -100,7 +100,7 @@ self-hosted execution, configure an external lifecycle owner for session-scoped
 startup, reconnection, and cleanup; see the
 [self-hosted execution guide](/plugins/agentsapi#self-hosted-execution).
 This does not automatically replace an existing controller plugin. Before
-upgrading, retire its controlled sessions using the previous Aurotrone version
+upgrading, retire its controlled sessions using the previous Max version
 and original plugin, verify their executors stopped, then remove
 `executorController` configuration. Saved controlled bindings are retained and
 refused until that cleanup is complete.
@@ -111,7 +111,7 @@ The published `AgentExecutorController`, `AgentExecutorBinding`, and
 been removed; it cannot resolve an active executor controller.
 
 A harness whose `reset` cannot settle required native work throws
-`AgentHarnessSessionCleanupError` from `aurotrone/plugin-sdk/agent-harness-runtime`.
+`AgentHarnessSessionCleanupError` from `max/plugin-sdk/agent-harness-runtime`.
 The host waits for the other cleanup callbacks, then rejects the reset before
 replacing the local session. Ordinary reset-hook errors remain best effort.
 Reply-driven resets use the same required-cleanup check before committing their
@@ -166,7 +166,7 @@ attach tools, invoke agent lifecycle hooks, or deliver output.
 
 To report the same execution route in utility-model settings, a harness may add
 `resolveIsolatedCompletionRuntime({ authorizationOwner })`, where the owner is
-`"host"` or `"harness"`. Return `"aurotrone"` when that authorization owner uses the
+`"host"` or `"harness"`. Return `"max"` when that authorization owner uses the
 shared host-prepared completion helper,
 or `"self"` when the harness executes the call. Without this hook, the settings
 report the harness itself. Keep the selector synchronous and side-effect-free,
@@ -193,7 +193,7 @@ restore provenance that a harness already discarded, so this is not a universal
 reasoning-privacy guarantee. Except for the documented Agents API limitation,
 if the harness cannot enforce isolation, omit the capability.
 Callers that require isolated completion then reject the run before invoking that
-harness; Aurotrone does not replay the request through another runtime.
+harness; Max does not replay the request through another runtime.
 
 `outputSchema`, when present, carries an advisory JSON Schema for native
 final-output constraint. The host forwards the schema by reference only when
@@ -211,19 +211,19 @@ API.
 
 The deprecated `runIsolatedCompletion(params)` accepts only host authentication.
 Migrate to `runIsolatedCompletionV2` and read `params.authorization` to
-distinguish host and harness ownership. Aurotrone never invents a host credential
+distinguish host and harness ownership. Max never invents a host credential
 when only the legacy capability is present.
 
-Native agent servers often have ambient built-in tools even when Aurotrone sends
+Native agent servers often have ambient built-in tools even when Max sends
 an empty tool list. Disable and attest those native capabilities for the fresh
 turn, use a separate transport that can serialize a true zero-tool request, or
 leave the capability unsupported. Agents API retains the documented exception
 above until its service can enforce that boundary.
 
-Audit evidence follows the same boundary. Aurotrone can record registered plugin
+Audit evidence follows the same boundary. Max can record registered plugin
 ownership and run admission, but it cannot claim an external native side effect
 from an ACP update or transcript. A side effect wholly inside that runtime is
-`unsupported` unless an adapter invokes an Aurotrone-owned callback before the
+`unsupported` unless an adapter invokes an Max-owned callback before the
 action. Do not reconstruct the callback from native tool status events.
 
 ### Delegated execution
@@ -233,7 +233,7 @@ plugins that need to execute an existing model-locked session, such as a voice
 transport continuing a Codex-backed conversation. This is static owner consent,
 not a core allowlist. Keep it narrow.
 
-Delegates receive only work admission and embedded execution. Aurotrone requires
+Delegates receive only work admission and embedded execution. Max requires
 the exact stored session key, store path, and session id; `modelSelectionLocked:
 true`; and matching `agentHarnessId` and `agentHarnessRuntimeOverride` values.
 The run is then scoped through the harness owner. Session creation, patching,

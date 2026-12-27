@@ -1,10 +1,10 @@
 import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDirectorySync, createFileSync } from "@aurotrone/fs-safe/advanced";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createDirectorySync, createFileSync } from "@max/fs-safe/advanced";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import {
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
   GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
@@ -16,17 +16,17 @@ import * as nodeSqlite from "../infra/node-sqlite.js";
 import * as packageJson from "../infra/package-json.js";
 import * as sqliteHeaderProbe from "../infra/sqlite-header-probe.js";
 import { SUPERVISOR_HINT_ENV_VARS } from "../infra/supervisor-markers.js";
-import * as updateTempRoot from "../infra/tmp-aurotrone-dir.js";
+import * as updateTempRoot from "../infra/tmp-max-dir.js";
 import * as stateMetadata from "../infra/update-candidate-state.sizes.js";
 import * as updateDatabaseRestore from "../infra/update-database-restore.js";
 import * as updateRecoveryBaseline from "../infra/update-recovery-baseline-capture.js";
 import * as windowsPrivateDirectory from "../infra/windows-private-directory.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
 import * as resourceAuthority from "../process/spawn-broker/resource-authority.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createCommandResult as commandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { TempHomeEnv } from "../test-utils/temp-home.js";
@@ -94,22 +94,22 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     process.chdir(checkoutRoot);
     process.exitCode = undefined;
     const { createTempHomeEnv } = await import("../test-utils/temp-home.js");
-    tempHome = await createTempHomeEnv("aurotrone-update-cli-home-");
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = path.join(checkoutRoot, "extensions");
-    process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
-    mocks.commandTransport.npmPrefix = fixture.tempDirs.make("aurotrone-cli-npm-prefix-");
+    tempHome = await createTempHomeEnv("max-update-cli-home-");
+    process.env.MAX_BUNDLED_PLUGINS_DIR = path.join(checkoutRoot, "extensions");
+    process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+    mocks.commandTransport.npmPrefix = fixture.tempDirs.make("max-cli-npm-prefix-");
     process.env.NPM_CONFIG_GLOBALCONFIG = fixture.globalNpmConfig;
     process.env.npm_config_globalconfig = fixture.globalNpmConfig;
     const executorTmp = fixture.tempDirs.make("update-cli-owner-");
     mocks.serviceFixtureState.absentServicePort = await getFreePort();
-    delete process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION;
-    delete process.env.AUROTRONE_SERVICE_MARKER;
-    delete process.env.AUROTRONE_SERVICE_KIND;
+    delete process.env.MAX_COMPATIBILITY_HOST_VERSION;
+    delete process.env.MAX_SERVICE_MARKER;
+    delete process.env.MAX_SERVICE_KIND;
     delete process.env[GATEWAY_SERVICE_RUNTIME_PID_ENV];
     for (const key of [
       ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
       ...SUPERVISOR_HINT_ENV_VARS,
-      "AUROTRONE_UPDATE_RUN_HANDOFF",
+      "MAX_UPDATE_RUN_HANDOFF",
     ]) {
       delete process.env[key];
     }
@@ -154,7 +154,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     vi.spyOn(nodeSqlite, "resolveImmutableSqliteFileUri").mockImplementation((file) =>
       mocks.immutableHostUri(file, mocks.sqliteHostPlatform),
     );
-    vi.spyOn(updateTempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(executorTmp);
+    vi.spyOn(updateTempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(executorTmp);
     const pidAlive = await import("../shared/pid-alive.js");
     const readHostProcessStartTime = pidAlive.getFileLockProcessStartTime;
     vi.spyOn(pidAlive, "getFileLockProcessStartTime").mockImplementation((...args) => {
@@ -173,8 +173,8 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     mocks.candidateCheck.mockResolvedValue({
       status: "ok",
       candidateSchemaVersions: {
-        state: AUROTRONE_STATE_SCHEMA_VERSION,
-        agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+        state: MAX_STATE_SCHEMA_VERSION,
+        agent: MAX_AGENT_SCHEMA_VERSION,
       },
       steps: [candidateCheckStep("/candidate")],
     });
@@ -182,9 +182,9 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
 
     mocks.stateSchemaVersions.mockImplementation(
       async ({ stateDir, env }: { stateDir: string; env?: NodeJS.ProcessEnv }) => [
-        { path: resolveAurotroneStateSqlitePath(env), userVersion: AUROTRONE_STATE_SCHEMA_VERSION },
+        { path: resolveMaxStateSqlitePath(env), userVersion: MAX_STATE_SCHEMA_VERSION },
         {
-          path: path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+          path: path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
           userVersion: null,
         },
       ],
@@ -208,11 +208,11 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
       return child;
     });
     vi.mocked(update.defaultRuntime.exit).mockImplementation(() => {});
-    mocks.databasePreflightMocks.preflightAurotroneDatabaseSchemas.mockReturnValue({
+    mocks.databasePreflightMocks.preflightMaxDatabaseSchemas.mockReturnValue({
       incompatible: [],
       indeterminate: [],
     });
-    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(process.cwd());
+    vi.mocked(update.resolveMaxPackageRoot).mockResolvedValue(process.cwd());
     vi.mocked(update.readConfigFileSnapshot).mockResolvedValue(fixture.baseSnapshot);
     vi.mocked(update.readSourceConfigBestEffort).mockResolvedValue(fixture.baseSnapshot.config);
     setupConfigMutationWithRetryMock();
@@ -229,7 +229,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
       selector: "extended-stable",
       version: "2026.6.33",
       nodeEngine: ">=22.19.0",
-      packageSpec: "aurotrone@2026.6.33",
+      packageSpec: "max@2026.6.33",
     });
     fixture.primeNpmChannelTag("latest", "9999.0.0");
     mocks.nodeVersionSatisfiesEngine.mockReturnValue(true);
@@ -257,7 +257,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
       if (argv[0] === "npm" && argv[1] === "pack") {
         const destination = argv[argv.indexOf("--pack-destination") + 1];
         if (destination) {
-          await fs.writeFile(path.join(destination, "aurotrone-9999.0.0.tgz"), "packed\n", "utf8");
+          await fs.writeFile(path.join(destination, "max-9999.0.0.tgz"), "packed\n", "utf8");
         }
       }
       return commandResult();
@@ -267,7 +267,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     vi.spyOn(update.updateCliShared, "resolveGlobalManager").mockImplementation(
       mocks.resolveGlobalManager,
     );
-    mocks.readPackageName.mockResolvedValue("aurotrone");
+    mocks.readPackageName.mockResolvedValue("max");
     mocks.readPackageVersion.mockResolvedValue("1.0.0");
     mocks.resolveGlobalManager.mockResolvedValue("npm");
     mocks.serviceStart.mockResolvedValue(undefined);
@@ -279,7 +279,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     mocks.resumeScheduledTaskAutoStartAfterUpdate.mockResolvedValue(false);
     mocks.serviceLoaded.mockResolvedValue(false);
     mocks.serviceReadCommand.mockImplementation(async () =>
-      (await mocks.serviceLoaded()) ? { programArguments: ["aurotrone", "gateway", "run"] } : null,
+      (await mocks.serviceLoaded()) ? { programArguments: ["max", "gateway", "run"] } : null,
     );
     mocks.serviceReadRuntime.mockImplementation(async () =>
       (await mocks.serviceLoaded())
@@ -290,7 +290,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     mocks.inspectPortUsage.mockResolvedValue({
       port: 18789,
       status: "busy",
-      listeners: [{ pid: mocks.gatewayFixturePid, command: "aurotrone-gateway" }],
+      listeners: [{ pid: mocks.gatewayFixturePid, command: "max-gateway" }],
       hints: [],
     });
     mocks.classifyPortListener.mockReturnValue("gateway");
@@ -318,7 +318,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
       shell: "zsh",
       profileInstalled: false,
       cacheExists: false,
-      cachePath: "/tmp/aurotrone-completion.zsh",
+      cachePath: "/tmp/max-completion.zsh",
       usesSlowPattern: false,
     });
     mocks.ensureCompletionCacheExists.mockResolvedValue(true);
@@ -332,7 +332,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
         repaired: false,
       }),
     );
-    mocks.launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob.mockResolvedValue(false);
+    mocks.launchdUpdateCleanupMocks.disableCurrentMaxUpdateLaunchdJob.mockResolvedValue(false);
     mocks.confirm.mockResolvedValue(false);
     mocks.select.mockResolvedValue("stable");
     vi.mocked(update.updateGitRelease).mockImplementation(
@@ -340,7 +340,7 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     );
     fixture.setTty(false);
     fixture.setStdoutTty(false);
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
   });
 
   afterAll(async () => {
@@ -353,8 +353,8 @@ export function registerUpdateCliLifecycle(fixture: UpdateCliLifecycleFixture): 
     vi.restoreAllMocks();
     process.chdir(invocationCwd);
     process.exitCode = undefined;
-    await update.closeAurotroneStateDatabaseAsync();
-    update.closeAurotroneStateDatabaseForTest();
+    await update.closeMaxStateDatabaseAsync();
+    update.closeMaxStateDatabaseForTest();
     try {
       await tempHome?.restore();
     } catch (error) {

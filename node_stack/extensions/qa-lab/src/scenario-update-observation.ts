@@ -3,8 +3,8 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isGatewayClientRequestError } from "aurotrone/plugin-sdk/gateway-runtime";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { isGatewayClientRequestError } from "max/plugin-sdk/gateway-runtime";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
 import { z } from "zod";
 import { assertServingUpdate } from "../update-oracle.js";
 import { waitForQaTransportCondition } from "./qa-transport.js";
@@ -75,7 +75,7 @@ export async function observeQaGatewayUpdate(
     "runtimeEnv" | "call" | "evidenceIdentity" | "acceptedUpdateRunIds" | "readUpdateTrial"
   >,
 ) {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   assert(stateDir, "No isolated Gateway state directory for update verification");
   const readTrial = async (deadlineMs?: number) => {
     const readRemote = gateway.readUpdateTrial;
@@ -185,7 +185,7 @@ export async function observeQaGatewayUpdate(
     if (options.expected !== "rollback") {
       assert.notEqual(trial?.phase, "rolled-back", "Update trial rolled back");
     }
-    const archive = gateway.runtimeEnv.AUROTRONE_CURRENT_PACKAGE_TGZ;
+    const archive = gateway.runtimeEnv.MAX_CURRENT_PACKAGE_TGZ;
     assert(archive, "Cannot verify this update without the selected candidate package");
     const { stdout } = await promisify(execFile)(
       "tar",

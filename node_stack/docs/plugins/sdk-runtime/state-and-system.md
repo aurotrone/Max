@@ -14,7 +14,7 @@ The runtime config snapshot, durable plugin-scoped storage, system utilities, ev
 ## SQLite maintenance lifetime
 
 Plugin worker stores using `configureSqliteConnectionPragmas` from
-`aurotrone/plugin-sdk/plugin-state-runtime` receive a maintenance handle with
+`max/plugin-sdk/plugin-state-runtime` receive a maintenance handle with
 `stop(): Promise<void>`. Await `stop()` before calling `close()` and closing the
 native database handle. `stop()` ends scheduled maintenance and waits for running
 maintenance; it does not close the database. Synchronous `close()` remains
@@ -94,8 +94,8 @@ available for failed-open and process-exit cleanup.
     `2026.12.10` release, can accept the call while ignoring `presentation`
     and `idempotencyKey`, making the event visible and allowing duplicate runs.
     If your plugin requires internal events, set the [package compatibility
-    floors](/plugins/manifest/package-json) `aurotrone.compat.pluginApi` and
-    `aurotrone.install.minHostVersion` to the first host release that supports
+    floors](/plugins/manifest/package-json) `max.compat.pluginApi` and
+    `max.install.minHostVersion` to the first host release that supports
     internal presentation. If you support older hosts, skip the event when
     support is absent or uncertain; do not probe by sending it or fall back to an
     ordinary event. The presence of `enqueueSessionEvent` does not prove support.
@@ -123,7 +123,7 @@ available for failed-open and process-exit cleanup.
     Pass a resolved `agentId` with `sessionKey` to
     `api.runtime.system.enqueueSystemEvent(...)`. Standalone callers can use
     `enqueueRoutedSystemEvent(text, { agentId, sessionKey })` from
-    `aurotrone/plugin-sdk/system-event-runtime`, and read the same queue with
+    `max/plugin-sdk/system-event-runtime`, and read the same queue with
     `peekSystemEventEntries(sessionKey, agentId)`, which keeps `global` queues
     separate per agent. Without an explicit agent, configured aliases resolve the
     owner and ambiguous selection is rejected. An explicit owner that is not a
@@ -182,7 +182,7 @@ available for failed-open and process-exit cleanup.
     Logging.
 
     Generate private transport tokens with `generateSecureToken({ bytes: 32, redact: true })`
-    from `aurotrone/plugin-sdk/secure-random-runtime`. The object form requires at least
+    from `max/plugin-sdk/secure-random-runtime`. The object form requires at least
     16 bytes and registers the value for redaction in diagnostics. Numeric calls
     return an ordinary ID.
 
@@ -227,10 +227,10 @@ available for failed-open and process-exit cleanup.
     When the Gateway closes, it finishes accepted work, then rejects new state
     operations with `STATE_DATABASE_READ_ADMISSION_INVALIDATED`. SDK retry runners
     do not retry this error; custom retry loops can stop on it with
-    `isStateDatabaseAdmissionClosedError` from `aurotrone/plugin-sdk/retry-runtime`.
+    `isStateDatabaseAdmissionClosedError` from `max/plugin-sdk/retry-runtime`.
 
     Keyed stores use the configured `state` database engine. To open another
-    state root, pass `env: { ...process.env, AUROTRONE_STATE_DIR: root }` in the
+    state root, pass `env: { ...process.env, MAX_STATE_DIR: root }` in the
     store options; on PostgreSQL each root gets its own namespace. Declare the
     root through [`backupResources`](/plugins/manifest/surfaces#backupresources-reference)
     with `databaseFamily: "state"` so backup, update, and Doctor can find it.
@@ -280,7 +280,7 @@ available for failed-open and process-exit cleanup.
     These two methods are optional in the public store type. A plugin that needs retained storage must require them; do not fall back to an evicting store or retry failed reads another way. Handles reject after the plugin unloads.
 
     <Warning>
-    Older Aurotrone versions apply older limits and must not write to retained state. Before downgrading, restore a compatible pre-update backup.
+    Older Max versions apply older limits and must not write to retained state. Before downgrading, restore a compatible pre-update backup.
     </Warning>
 
     `lookupMany(keys)` reads up to 10,000 exact keys in one consistent read. Results match the input length and order, including duplicates. Each entry is `{ ok: true, value }` (with `value: undefined` for missing or expired keys) or `{ ok: false, error }` for corrupt stored JSON. An empty request returns `[]`. Keys follow the `lookup` rules (trimmed, at most 512 bytes UTF-8); invalid keys or too many keys fail with `PLUGIN_STATE_INVALID_INPUT` and operation `lookup`. Database errors fail the whole call. Check each result when you reach it and throw `result.error` if not `ok`, so an earlier missing chunk can stop the read before a later error. Separate calls are not one snapshot; chunked formats need their own generation or digest checks.
@@ -325,7 +325,7 @@ available for failed-open and process-exit cleanup.
 ## Prepared keyed-state effect guards
 
 `preparePluginStateRead(store, key)` from
-`aurotrone/plugin-sdk/plugin-state-runtime` prepares a current read for
+`max/plugin-sdk/plugin-state-runtime` prepares a current read for
 host-created stores. It returns `{ read, release }`; call `read()` right before a
 tool call, disclosure, or external send, and call `release()` in `finally`. The
 read reflects committed replacements, deletions, expiry, and plugin unload.
@@ -364,7 +364,7 @@ and await its operations. The opener still returns a store synchronously. Both
 use the same data, so no data migration is needed.
 
 Deferred runtime code without a plugin API can import
-`createPluginStateKeyedStoreV2` from `aurotrone/plugin-sdk/plugin-state-store-runtime`.
+`createPluginStateKeyedStoreV2` from `max/plugin-sdk/plugin-state-store-runtime`.
 Pass the plugin ID, the namespace options, and the required `{ assertCurrent }`
 capability, and await each operation. Import it lazily, because it loads the
 state database runtime.
@@ -411,7 +411,7 @@ A refusal before commit rolls back the write. Once a write is committed, later
 revocation does not undo it; recheck authority before the next external effect.
 Never retry a committed or unknown write. Adapters can detect unknown outcomes
 with `hasSqliteWorkerOutcomeUnknown(error)` from
-`aurotrone/plugin-sdk/sqlite-runtime`; discard any cached view instead of
+`max/plugin-sdk/sqlite-runtime`; discard any cached view instead of
 rereading.
 
 The async store's `update` updater and `deleteIf` predicate are deprecated. They
@@ -427,7 +427,7 @@ updater leaves the entry unchanged. `update`, `deleteIf`, `lookupMany`, and
 hosts and third-party adapters.
 
 Thread-binding adapters that keep deprecated cache mutations can call
-`warnPluginSdkDeprecation` from `aurotrone/plugin-sdk/thread-bindings-session-runtime`
+`warnPluginSdkDeprecation` from `max/plugin-sdk/thread-bindings-session-runtime`
 at the legacy operation, with static `family`, `method`, and `replacement`
 strings, the `pluginId`, and an accurate `compatibility` description. A cache
 mutation that persists later must say so instead of claiming the write
@@ -546,7 +546,7 @@ reads and deletes atomically and rolls back on a decode failure.
 
 Worker errors keep their `PluginStateStoreError` code, operation, and path,
 plus bounded cause messages, codes, and numeric `errno`. File logs include the
-process ID, thread ID, and Aurotrone version in `owner`, and native cause codes as
+process ID, thread ID, and Max version in `owner`, and native cause codes as
 `errorCode`. Custom properties and original stacks are not preserved.
 `PLUGIN_STATE_OPEN_FAILED` can mean the open was refused before SQLite started;
 check the cause and owner before assuming a file error.
@@ -554,7 +554,7 @@ check the cause and owner before assuming a file error.
 ## Per-agent SQLite writes
 
 Bundled and official plugins that use the private `sqlite-runtime` facade write
-through `openAurotroneAgentSqliteWorkerStoreV2`. This is not a public SDK
+through `openMaxAgentSqliteWorkerStoreV2`. This is not a public SDK
 entrypoint for third-party plugins. See the
 [native SQLite migration](/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes)
 and [Database schemas](/reference/database-schemas).

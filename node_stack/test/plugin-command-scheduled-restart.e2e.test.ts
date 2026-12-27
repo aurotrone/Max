@@ -6,7 +6,7 @@ import {
   createOpenAiResponsesModelConfig,
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createScheduledRestartConnector } from "./plugin-command-scheduled-restart.test-support.js";
 
 const PLUGIN_ID = "scheduled-restart-proof";
@@ -85,7 +85,7 @@ it.skipIf(process.platform === "win32")(
     const pluginDir = path.join(root, "plugins", PLUGIN_ID);
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -117,13 +117,13 @@ it.skipIf(process.platform === "win32")(
       toolSearch: false,
     };
     config.cron = { enabled: true };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "plugin-scheduled-restart",
       config,
       env: {
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_SKIP_CRON: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_SKIP_CRON: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       startTimeoutMs: 300_000,
     });

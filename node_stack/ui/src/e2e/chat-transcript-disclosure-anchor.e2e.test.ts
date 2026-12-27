@@ -151,11 +151,11 @@ suite.define(() => {
     "remeasures recovered assistant text after interrupted scrolling ($reducedMotion, $interruption, $recoveryPosition)",
     async ({ reducedMotion, interruption, recoveryPosition }) => {
       const artifactDir =
-        process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+        process.env.MAX_CAPTURE_UI_PROOF === "1"
           ? path.join(
               createControlUiE2eArtifactDir(
                 "virtual-sizing",
-                process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR,
+                process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR,
               ),
               "after",
               `${reducedMotion}-${interruption}-${recoveryPosition}`,
@@ -178,7 +178,7 @@ suite.define(() => {
                   ? "Assistant preview awaiting full text."
                   : `Transcript message ${index}. ${"Keep this conversation scrollable. ".repeat(6)}`,
               timestamp: 1000 + index,
-              __aurotrone: {
+              __max: {
                 id: `sizing-message-${index}`,
                 seq: index + 1,
                 ...(index % 2 === 1 ? { truncated: true, reason: "display-cap" } : {}),
@@ -555,7 +555,7 @@ suite.define(() => {
   );
 
   it("keeps completed-work and tool disclosures anchored on every expand and collapse frame", async () => {
-    const artifactDirParent = process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
+    const artifactDirParent = process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
     const artifactDir = artifactDirParent
       ? createControlUiE2eArtifactDir("chat-transcript-disclosure-anchor", artifactDirParent)
       : undefined;

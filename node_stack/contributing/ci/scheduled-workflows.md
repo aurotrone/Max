@@ -31,7 +31,7 @@ and independent native localization checks keep their existing PR selection.
 
 This moves frequent PR critical paths to their existing later tiers without
 changing what the jobs execute. Failures unique to those jobs can therefore
-appear after merge. `aurotrone/ci-gate` requires only the jobs the manifest
+appear after merge. `max/ci-gate` requires only the jobs the manifest
 selected; its required-check identity and repository protection are unchanged.
 See [scope selection](scope-and-routing/selection.md#pr-vs-hourly-vs-release)
 for the tier table and owner boundaries.
@@ -89,13 +89,13 @@ A main-tier run does not emit the full-validation revision confirmation.
 Docs Agent's automatic write gate requires that full-tier receipt; its explicit
 manual dispatch remains available.
 
-Inspect the scheduled `CI` run and its `aurotrone/ci-gate` job directly.
+Inspect the scheduled `CI` run and its `max/ci-gate` job directly.
 Each scheduled run starts independently so an older iOS simulator phase cannot
 hold the next hourly core checks. Only scheduled `ios-build` jobs share a
 non-canceling slot: the active proof finishes while GitHub replaces a pending
 iOS job when another arrives. Arrival order need not match revision order.
-At the aggregate owner, `aurotrone/ci-gate` accepts a selected `ios-build` result
-of `cancelled` only for scheduled `aurotrone/aurotrone` runs on `main`, and emits
+At the aggregate owner, `max/ci-gate` accepts a selected `ios-build` result
+of `cancelled` only for scheduled `max/Max` runs on `main`, and emits
 an “Hourly iOS proof coalesced” notice. A real iOS failure or unexpected skip
 still fails the gate, as does cancellation of another selected lane. Manual
 and PR iOS cancellations retain their existing failure policy. A passing gate
@@ -104,7 +104,7 @@ validate iOS at the canceled revision. GitHub's workflow-level conclusion can
 still be `cancelled` even when the aggregate succeeds.
 Manual/release CI stays independent, and security-only pushes cannot cancel
 scheduled work. CI remains available during release validation;
-`AUROTRONE_RELEASE_PRIORITY_RUN` does not control admission.
+`MAX_RELEASE_PRIORITY_RUN` does not control admission.
 
 Hourly CI owns docs checks, including RunsOn routing. The standalone Docs workflow
 retains manual and opted-in push runs.
@@ -128,7 +128,7 @@ and publishes as usual. The warmer runs independently of CI.
 
 ### Restore per-push CI
 
-Set the **repository Actions variable** `AUROTRONE_CI_ON_PUSH` to `true` under
+Set the **repository Actions variable** `MAX_CI_ON_PUSH` to `true` under
 **Settings → Secrets and variables → Actions → Variables**. This restores the
 previous path-filtered full main-push admission in CI, the standalone checks,
 plugin artifact preview, and cache warming. GitHub string comparisons are
@@ -179,14 +179,14 @@ dispatch closeout after Release Publish succeeds and main carries the shipped
 version and changelog:
 
 ```bash
-gh workflow run aurotrone-stable-main-closeout.yml --ref main -f tag=vYYYY.M.PATCH
+gh workflow run max-stable-main-closeout.yml --ref main -f tag=vYYYY.M.PATCH
 ```
 
 Unrelated source pushes no longer poll for release completion. Manual recovery
 retains its existing evidence checks.
 Docs Agent verifies the exact successful full-tier CI attempt before admitting
 its automatic write job. Opted-in full main pushes qualify; hourly main-tier
-runs and security-only pushes do not. With `AUROTRONE_CI_ON_PUSH` unset,
+runs and security-only pushes do not. With `MAX_CI_ON_PUSH` unset,
 automatic Docs Agent writes are therefore disabled. Explicit non-bot Docs Agent
 dispatch remains available, and its current-main and hourly cadence guards remain
 in place for eligible workflow-run invocations.
@@ -271,7 +271,7 @@ uses that SHA as both Validation and Tooling SHA and dispatches from an immutabl
 workflow ref. A still-active parent for the same SHA shares the SHA-specific
 Full Release Validation concurrency group and queues this dispatch; a completed
 one is validated again and adopts its own exact-target evidence through reuse.
-The parent automatically uses `AUROTRONE_RELEASE_RUNNER_GROUP` when configured.
+The parent automatically uses `MAX_RELEASE_RUNNER_GROUP` when configured.
 The scheduled job runs on the same runner selection and 720-minute budget as the
 parent's `release_decision` waiter, matching the helper's 720-minute watch.
 
@@ -295,16 +295,16 @@ gh run list --workflow full-release-validation.yml --event workflow_dispatch \
   --jq '.[] | select(.headBranch | startswith("release-ci/"))'
 ```
 
-## Aurotrone Performance
+## Max Performance
 
-`Aurotrone Performance` is the product/runtime performance workflow. It runs daily on `main` and can be dispatched manually:
+`Max Performance` is the product/runtime performance workflow. It runs daily on `main` and can be dispatched manually:
 
 ```bash
-gh workflow run aurotrone-performance.yml --ref main -f mode=qa-lab -f profile=diagnostic -f repeat=3
-gh workflow run aurotrone-performance.yml --ref main -f mode=qa-lab -f profile=smoke -f repeat=1 -f deep_profile=true -f live_openai_candidate=true
+gh workflow run max-performance.yml --ref main -f mode=qa-lab -f profile=diagnostic -f repeat=3
+gh workflow run max-performance.yml --ref main -f mode=qa-lab -f profile=smoke -f repeat=1 -f deep_profile=true -f live_openai_candidate=true
 ```
 
-Manual dispatch normally benchmarks the workflow ref. Set `target_ref` to benchmark another candidate with the current workflow implementation. Candidates must support the current QA fixture contract; this does not provide a compatibility harness for historical release tags. QA Lab owns the performance workloads, resource collection, report construction, and acceptance policy inside this repository. The trusted harness revision and tested Aurotrone revision are recorded separately; there is no separately pinned performance evaluator.
+Manual dispatch normally benchmarks the workflow ref. Set `target_ref` to benchmark another candidate with the current workflow implementation. Candidates must support the current QA fixture contract; this does not provide a compatibility harness for historical release tags. QA Lab owns the performance workloads, resource collection, report construction, and acceptance policy inside this repository. The trusted harness revision and tested Max revision are recorded separately; there is no separately pinned performance evaluator.
 
 The `qa-lab` mode runs three lanes:
 
@@ -314,9 +314,9 @@ The `qa-lab` mode runs three lanes:
 
 QA performance evidence records selected scenario/fixture coverage, every requested repeat, phase-scoped raw samples, process roles, target and harness identities, and cleanup outcomes. Missing required measurements or incomplete execution cannot become a passing result. Local agent CLI turns and Gateway session turns remain separate workloads.
 
-Aurotrone-native source checks run in the separate `source_performance` job, alongside the QA lanes after `resolve_target`: Gateway boot timing and memory across default, skipped-channel, internal-hook, and fifty-plugin startup cases; bundled plugin import RSS, repeated mock-provider `channel-chat-baseline` hello loops, CLI startup commands against the booted Gateway, and the SQLite state smoke performance check. Source comparisons retain their advisory interpretation and are not substituted for a required QA workload.
+Max-native source checks run in the separate `source_performance` job, alongside the QA lanes after `resolve_target`: Gateway boot timing and memory across default, skipped-channel, internal-hook, and fifty-plugin startup cases; bundled plugin import RSS, repeated mock-provider `channel-chat-baseline` hello loops, CLI startup commands against the booted Gateway, and the SQLite state smoke performance check. Source comparisons retain their advisory interpretation and are not substituted for a required QA workload.
 
-Every selected lane retains its native QA report and diagnostic artifacts. A separate publisher consumes the completed artifacts and publishes reports to `aurotrone/aurogrit-reports` through the existing report-PR transport. Report paths retain the tested ref and workflow run/attempt. Current QA measurements start a new baseline series; historical external-evaluator results are not relabeled as QA measurements.
+Every selected lane retains its native QA report and diagnostic artifacts. A separate publisher consumes the completed artifacts and publishes reports to `max/aurogrit-reports` through the existing report-PR transport. Report paths retain the tested ref and workflow run/attempt. Current QA measurements start a new baseline series; historical external-evaluator results are not relabeled as QA measurements.
 
 All explicit workflow Git operations continue through the existing Git lifecycle owner. Target/harness resolution, source-baseline access, artifact consumers, report preparation, and publication retain their existing process-settlement and transport controls.
 
@@ -348,7 +348,7 @@ The manual `gateway-concurrency` mode measures a busy isolated Gateway and retai
 its results as Actions artifacts:
 
 ```bash
-gh workflow run aurotrone-performance.yml --ref main \
+gh workflow run max-performance.yml --ref main \
   -f mode=gateway-concurrency -f live_openai_candidate=true
 ```
 
@@ -365,7 +365,7 @@ Live execution requires the default-branch workflow and the tested SHA to equal
 the workflow SHA. A requested live run fails if that condition or
 `OPENAI_API_KEY` is missing. Omit `live_openai_candidate` for mock-only evidence.
 This mode runs no QA performance lanes, source-check jobs, or report publication, and is not
-selected by the daily schedule. See [Gateway concurrency](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/performance.md#benchmarks)
+selected by the daily schedule. See [Gateway concurrency](https://github.com/max/Max/blob/main/contributing/reference/test/performance.md#benchmarks)
 for local invocation and result interpretation.
 
 ### Vitest paired benchmark
@@ -374,7 +374,7 @@ The manual-only `vitest-pair` mode compares two exact commits with the workflow
 implementation from the candidate commit:
 
 ```bash
-gh workflow run aurotrone-performance.yml \
+gh workflow run max-performance.yml \
   --ref <candidate-branch> \
   -f mode=vitest-pair \
   -f baseline_ref=<40-character-baseline-sha> \
@@ -457,7 +457,7 @@ For a hosted check, select the branch containing the helper and bind `target_ref
 to that branch's exact commit:
 
 ```bash
-gh workflow run aurotrone-performance.yml --ref <branch> \
+gh workflow run max-performance.yml --ref <branch> \
   -f mode=node-cache-diagnostics \
   -f target_ref=<exact-40-character-sha> \
   -f publish_reports=false
@@ -479,7 +479,7 @@ The result contains runtime identities, source and log digests, four control
 observations, complete logs, and a terminal manifest. Owned scratch is removed
 after child processes settle; uncertain child ownership retains it. This is
 synthetic diagnostic proof. It does not establish cache acceptance for an
-Aurotrone workload, run paired measurements, or change the scheduled workflow.
+Max workload, run paired measurements, or change the scheduled workflow.
 
 #### Prepared workload disabled control
 
@@ -532,7 +532,7 @@ These controls qualify launcher cache behavior for the supplied workload only.
 They do not prove descendant-module acceptance or provide timing admission;
 `timingAdmission` remains `false`, and the runner produces no paired analysis.
 
-The Aurotrone Performance workflow exposes this as the manual-only
+The Max Performance workflow exposes this as the manual-only
 `node-cache-workload-qualification` mode. It uses the event SHA as the harness
 and the fixed workload commit `8cfbac51a27a1195176a3564f6d7cfd7d6994c85`.
 Leave `target_ref` empty or set it to the event SHA; dispatch a fresh run instead
@@ -675,7 +675,7 @@ three hours before the window relies on its own completion delivery; if that is
 lost, a new push or a Security Review rerun recovers it.
 
 Wholly skipped CI runs are ignored. The resolver reads status history in reverse
-chronological order and uses only the newest `aurotrone/ci-gate` status from
+chronological order and uses only the newest `max/ci-gate` status from
 `github-actions[bot]` with creator type `Bot`. Other publishers are ignored.
 Normal review runs only when that Actions-owned status is missing, older than
 CI completion, or pending. Only a
@@ -699,7 +699,7 @@ QA Lab has dedicated CI lanes outside the main smart-scoped workflow. Agentic pa
 
 Scheduled, manual, and release Matrix checks use the fixed-response mock provider so the live transport contract is isolated from model latency and normal provider-plugin startup. Telegram release checks use the same fixed-response model setup. The live transport gateway disables memory search because QA parity covers memory behavior separately; provider connectivity is covered by the separate live model, native provider, and Docker provider suites.
 
-`Aurotrone Release Checks` also runs the release-critical QA Lab lanes before release approval; its QA parity gate runs the candidate and baseline packs as parallel lane jobs, then downloads both artifacts into a small report job for the final parity comparison.
+`Max Release Checks` also runs the release-critical QA Lab lanes before release approval; its QA parity gate runs the candidate and baseline packs as parallel lane jobs, then downloads both artifacts into a small report job for the final parity comparison.
 
 For normal PRs, follow scoped CI/check evidence instead of treating parity as a required status.
 
@@ -828,15 +828,15 @@ Both release CI and this strict audit publish the outcome, package count,
 duration, timestamp, and bounded failure reason in the job summary. A completed
 npm check covers npm bulk advisories only, not every upstream advisory source.
 
-The triage owner is **@aurotrone**, set on 2026-09-03 in
-[#137960](https://github.com/aurotrone/aurotrone/pull/137960). No `.github/CODEOWNERS`
+The triage owner is **@max**, set on 2026-09-03 in
+[#137960](https://github.com/max/Max/pull/137960). No `.github/CODEOWNERS`
 rule covers `.github/workflows/dependency-audit.yml`, so this line is the only
 record of that ownership.
 Investigate failed scheduled runs and rerun the strict workflow to confirm
 recovery:
 
 ```bash
-gh workflow run dependency-audit.yml --repo aurotrone/aurotrone --ref main
+gh workflow run dependency-audit.yml --repo max/Max --ref main
 ```
 
 GitHub sends scheduled-run notifications to the workflow creator or the latest
@@ -861,7 +861,7 @@ remain warnings.
 ### Docs Sync Publish Repo
 
 `Docs Sync Publish Repo` assembles English, AuroHub, and preserved translated
-pages in `aurotrone/docs`. After each final rebase and before pushing, it installs
+pages in `max/docs`. After each final rebase and before pushing, it installs
 the publisher's existing npm lock with `npm ci` and checks the resulting docs
 tree. Push retries reuse that install unless the publisher manifest or lock
 changes. The checker runs natively on Node 24; no separate checker dependency
@@ -879,7 +879,7 @@ site renderer or cross-page link validation.
 
 ### Docs Agent
 
-The `Docs Agent` workflow keeps existing docs aligned with recently landed changes. It has no pure schedule. An opted-in full main-push CI run can admit automatic writes; hourly main-tier CI cannot. With `AUROTRONE_CI_ON_PUSH` unset, use explicit non-bot Docs Agent dispatch to run it. A read-only job verifies the upstream CI workflow, exact completed run attempt, current main SHA, successful aggregate, and successful revision-confirmation step before the agent is admitted. That producer step is absent/skipped for main-tier runs, security-only pushes, failed full CI, and manual validation of another target or reduced scope. Ordinary bot pushes remain excluded.
+The `Docs Agent` workflow keeps existing docs aligned with recently landed changes. It has no pure schedule. An opted-in full main-push CI run can admit automatic writes; hourly main-tier CI cannot. With `MAX_CI_ON_PUSH` unset, use explicit non-bot Docs Agent dispatch to run it. A read-only job verifies the upstream CI workflow, exact completed run attempt, current main SHA, successful aggregate, and successful revision-confirmation step before the agent is admitted. That producer step is absent/skipped for main-tier runs, security-only pushes, failed full CI, and manual validation of another target or reduced scope. Ordinary bot pushes remain excluded.
 
 The agent and the write token never share a runner. `update-docs` runs Codex in its workspace-write sandbox with `contents: read` and uploads only the diff of tracked files as an artifact. `commit-docs` holds `contents: write` on a fresh runner and checkout of the main SHA supplied by the trusted verification job, and treats that patch as untrusted: it stages the patch in the index, rejects anything other than content edits to existing regular files under `docs/**`, `README.md`, and exact `CHANGELOG/<version>.md` mirror regenerations, and only then writes those files, runs `pnpm check:docs`, commits, and pushes. The write job installs its own dependencies without restoring CI caches. Ignored files such as `node_modules/`, temporary files, and processes left by the agent stay on the review runner. `commit-docs` is skipped when the agent leaves no diff.
 
@@ -912,7 +912,7 @@ for the weekly burst separately from PR and main admission.
 
 ## AuroSweeper activity forwarding
 
-`.github/workflows/aurosweeper-dispatch.yml` is the target-side bridge from Aurotrone repository activity into AuroSweeper. It does not check out or execute untrusted pull request code. The workflow creates a GitHub App token from `AUROSWEEPER_APP_PRIVATE_KEY`, then dispatches compact `repository_dispatch` payloads to `aurotrone/aurosweeper`.
+`.github/workflows/aurosweeper-dispatch.yml` is the target-side bridge from Max repository activity into AuroSweeper. It does not check out or execute untrusted pull request code. The workflow creates a GitHub App token from `AUROSWEEPER_APP_PRIVATE_KEY`, then dispatches compact `repository_dispatch` payloads to `max/aurosweeper`.
 
 Dispatch API calls retry rate-limit failures for up to five attempts with quadratic backoff. Other API errors stop immediately, and exhausted retries preserve the final API exit code. Dispatch callers warn and continue on failure rather than reporting a successful dispatch.
 
@@ -922,7 +922,7 @@ The workflow has three lanes:
 - `aurosweeper_comment` for explicit AuroSweeper commands in issue comments;
 - `github_activity` for general GitHub activity that the AuroSweeper agent may inspect.
 
-The `github_activity` lane forwards normalized metadata only: event type, action, actor, repository, item number, URL, title, state, and short excerpts for comments or reviews when present. It intentionally avoids forwarding the full webhook body. The receiving workflow in `aurotrone/aurosweeper` is `.github/workflows/github-activity.yml`, which posts the normalized event to the Aurotrone Gateway hook for the AuroSweeper agent.
+The `github_activity` lane forwards normalized metadata only: event type, action, actor, repository, item number, URL, title, state, and short excerpts for comments or reviews when present. It intentionally avoids forwarding the full webhook body. The receiving workflow in `max/aurosweeper` is `.github/workflows/github-activity.yml`, which posts the normalized event to the Max Gateway hook for the AuroSweeper agent.
 
 Main pushes remain `github_activity` observations. They do not produce hosted per-commit reports or commit Check Runs.
 
@@ -996,5 +996,5 @@ that a production canary has closed. Never adopt a manual warning or shorten gra
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

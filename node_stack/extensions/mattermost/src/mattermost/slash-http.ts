@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { sendJson } from "max/plugin-sdk/http-response-runtime";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { recordDeliveredCommandExchange } from "max/plugin-sdk/session-transcript-runtime";
 import type { ResolvedMattermostAccount } from "../mattermost/accounts.js";
 import { getMattermostRuntime } from "../runtime.js";
 import {
@@ -34,7 +34,7 @@ import {
   logTypingFailure,
   readRequestBodyWithLimit,
   sendHttpRequestRejection,
-  type AurotroneConfig,
+  type MaxConfig,
   type RuntimeEnv,
 } from "./runtime-api.js";
 import { sendMessageMattermost } from "./send.js";
@@ -52,7 +52,7 @@ import {
 
 type SlashHttpHandlerParams = {
   account: ResolvedMattermostAccount;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   registeredCommands: readonly MattermostRegisteredCommand[];
   triggerMap?: ReadonlyMap<string, string>;

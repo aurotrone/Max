@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
-export AUROTRONE_SKIP_CHANNELS=1
-export AUROTRONE_SKIP_GMAIL_WATCHER=1
-export AUROTRONE_SKIP_CRON=1
-export AUROTRONE_SKIP_CANVAS_HOST=1
-export AUROTRONE_SKIP_BROWSER_CONTROL_SERVER=1
-export AUROTRONE_SKIP_ACPX_RUNTIME=1
-export AUROTRONE_SKIP_ACPX_RUNTIME_PROBE=1
+source scripts/lib/max-e2e-instance.sh
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
+export MAX_SKIP_CHANNELS=1
+export MAX_SKIP_GMAIL_WATCHER=1
+export MAX_SKIP_CRON=1
+export MAX_SKIP_CANVAS_HOST=1
+export MAX_SKIP_BROWSER_CONTROL_SERVER=1
+export MAX_SKIP_ACPX_RUNTIME=1
+export MAX_SKIP_ACPX_RUNTIME_PROBE=1
 
 PORT="${PORT:?missing PORT}"
 MOCK_PORT="${MOCK_PORT:?missing MOCK_PORT}"
-TOKEN="${AUROTRONE_GATEWAY_TOKEN:?missing AUROTRONE_GATEWAY_TOKEN}"
-SUCCESS_MARKER="AUROTRONE_SCHEMA_E2E_OK"
+TOKEN="${MAX_GATEWAY_TOKEN:?missing MAX_GATEWAY_TOKEN}"
+SUCCESS_MARKER="MAX_SCHEMA_E2E_OK"
 RAW_SCHEMA_ERROR="400 The following tools cannot be used with reasoning.effort 'minimal': web_search."
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-openai-web-search-minimal.XXXXXX")"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/max-openai-web-search-minimal.XXXXXX")"
 MOCK_REQUEST_LOG="$scenario_tmp/requests.jsonl"
 GATEWAY_LOG="$scenario_tmp/gateway.log"
 MOCK_LOG="$scenario_tmp/mock.log"
@@ -33,8 +33,8 @@ mock_pid=""
 gateway_pid=""
 
 cleanup() {
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
-  aurotrone_e2e_stop_process "${mock_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_stop_process "${mock_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -49,23 +49,23 @@ dump_debug_logs() {
     "$CLIENT_SUCCESS_LOG" \
     "$CLIENT_REJECT_LOG" \
     "$MOCK_REQUEST_LOG" \
-    "$AUROTRONE_STATE_DIR/aurotrone.json"; do
+    "$MAX_STATE_DIR/max.json"; do
     if [ -f "$file" ]; then
       echo "--- $file ---" >&2
-      AUROTRONE_E2E_LOG_TAIL_BYTES=8192 aurotrone_e2e_print_log "$file" >&2
+      MAX_E2E_LOG_TAIL_BYTES=8192 max_e2e_print_log "$file" >&2
     fi
   done
   echo "OpenAI web_search minimal failed command: $failed_command" >&2
 }
-aurotrone_e2e_enable_failure_diagnostics
+max_e2e_enable_failure_diagnostics
 
-entry="$(aurotrone_e2e_resolve_entrypoint)"
-mkdir -p "$AUROTRONE_STATE_DIR" "$TLS_DIR"
+entry="$(max_e2e_resolve_entrypoint)"
+mkdir -p "$MAX_STATE_DIR" "$TLS_DIR"
 
 node scripts/e2e/lib/fixture.mjs openai-web-search-minimal-config
 
 openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 \
-  -subj "/CN=Aurotrone E2E CA" \
+  -subj "/CN=Max E2E CA" \
   -addext "basicConstraints=critical,CA:TRUE" \
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
   -keyout "$TLS_CA_KEY" \
@@ -100,21 +100,21 @@ MOCK_PORT="$MOCK_PORT" \
   node scripts/e2e/lib/openai-web-search-minimal/mock-server.mjs >"$MOCK_LOG" 2>&1 &
 mock_pid="$!"
 
-aurotrone_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "https://api.openai.com:$MOCK_PORT"
+max_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "https://api.openai.com:$MOCK_PORT"
 
-gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$GATEWAY_LOG")"
-aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" 360 "$PORT"
+gateway_pid="$(max_e2e_start_gateway "$entry" "$PORT" "$GATEWAY_LOG")"
+max_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" 360 "$PORT"
 node "$entry" gateway health \
   --url "ws://127.0.0.1:$PORT" \
   --token "$TOKEN" \
   --timeout 120000 \
   --json >/dev/null
 
-PORT="$PORT" AUROTRONE_GATEWAY_TOKEN="$TOKEN" node scripts/e2e/lib/openai-web-search-minimal/client.mjs success >"$CLIENT_SUCCESS_LOG" 2>&1
+PORT="$PORT" MAX_GATEWAY_TOKEN="$TOKEN" node scripts/e2e/lib/openai-web-search-minimal/client.mjs success >"$CLIENT_SUCCESS_LOG" 2>&1
 
 node scripts/e2e/lib/openai-web-search-minimal/assertions.mjs assert-success-request "$MOCK_REQUEST_LOG"
 
-PORT="$PORT" AUROTRONE_GATEWAY_TOKEN="$TOKEN" node scripts/e2e/lib/openai-web-search-minimal/client.mjs reject >"$CLIENT_REJECT_LOG" 2>&1
+PORT="$PORT" MAX_GATEWAY_TOKEN="$TOKEN" node scripts/e2e/lib/openai-web-search-minimal/client.mjs reject >"$CLIENT_REJECT_LOG" 2>&1
 
 for _ in $(seq 1 80); do
   if grep -Fq '[provider-error] Model request failed sessionKey="agent:main:openai-web-search-minimal:reject" runId="schema-reject"' "$GATEWAY_LOG"; then

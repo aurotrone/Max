@@ -23,7 +23,7 @@ or output size. Reassess the allowance if the live heap has grown.
 From the operator's existing authenticated CLI environment, run once:
 
 ```bash
-aurotrone gateway call diagnostics.heapSnapshot \
+max gateway call diagnostics.heapSnapshot \
   --params '{"reason":"retention analysis before planned restart"}' \
   --timeout 180000 --json
 ```
@@ -65,11 +65,11 @@ synthetic paths for the client and require the expected destination:
 ```bash
 HEAP_FIXTURE=/path/to/new-synthetic-state
 HOME="$HEAP_FIXTURE/home" \
-AUROTRONE_HOME="$HEAP_FIXTURE/home" \
-AUROTRONE_STATE_DIR="$HEAP_FIXTURE" \
-AUROTRONE_CONFIG_PATH="$HEAP_FIXTURE/aurotrone.json" \
+MAX_HOME="$HEAP_FIXTURE/home" \
+MAX_STATE_DIR="$HEAP_FIXTURE" \
+MAX_CONFIG_PATH="$HEAP_FIXTURE/max.json" \
 TMPDIR="$HEAP_FIXTURE/tmp" \
-pnpm aurotrone gateway call diagnostics.heapSnapshot \
+pnpm max gateway call diagnostics.heapSnapshot \
   --port 41667 --expect-url ws://127.0.0.1:41667 \
   --params '{"reason":"synthetic retention validation"}' \
   --timeout 180000 --json

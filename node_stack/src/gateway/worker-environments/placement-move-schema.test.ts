@@ -1,9 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { assertSqliteSchemaContains } from "../../infra/sqlite-schema-contract.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { getAurotroneStateRuntimeSchema } from "../../state/aurotrone-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { getMaxStateRuntimeSchema } from "../../state/max-state-schema-compatibility.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
@@ -12,8 +12,8 @@ import { writePlacementEnvironmentFixture } from "./placement-test-fixtures.js";
 const tempDirs = useStateDatabaseTempDirs();
 
 it("worker placement move schema survives a same-version previous reader and candidate reopen", async () => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("placement-move-schema-") } };
-  const database = openAurotroneStateDatabase(options);
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("placement-move-schema-") } };
+  const database = openMaxStateDatabase(options);
   const schemaMetadata = (db: typeof database.db) => ({
     version: db.prepare("PRAGMA user_version").get(),
     metadata: db
@@ -21,7 +21,7 @@ it("worker placement move schema survives a same-version previous reader and can
       .get(),
   });
   const metadataBefore = schemaMetadata(database.db);
-  const previousMoveTable = AUROTRONE_STATE_SCHEMA_SQL.match(
+  const previousMoveTable = MAX_STATE_SCHEMA_SQL.match(
     /CREATE TABLE IF NOT EXISTS worker_session_placement_moves \([\s\S]*?\) STRICT;/u,
   )![0].replace(/^\s*(?:target_machine_class|target_os|abandon_source)\s+[^\n]*\n/gmu, "");
   writePlacementEnvironmentFixture(database, {
@@ -75,7 +75,7 @@ it("worker placement move schema survives a same-version previous reader and can
   assertSqliteSchemaContains(
     previousReader,
     "previous state schema",
-    getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
+    getMaxStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
   );
   expect(
     previousReader
@@ -84,7 +84,7 @@ it("worker placement move schema survives a same-version previous reader and can
   ).toEqual({ state: "draining", transition_generation: 5 });
   previousReader.close();
 
-  const reopened = openAurotroneStateDatabase(options);
+  const reopened = openMaxStateDatabase(options);
   const reopenedStore = createWorkerSessionPlacementStore({ database: reopened });
   expect(await reopenedStore.getPlacementMoveAsync("session-move")).toEqual(begun.intent);
   expect((await reopenedStore.readProjection(["session-move"])).moves.get("session-move")).toEqual(

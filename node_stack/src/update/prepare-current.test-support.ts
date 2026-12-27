@@ -10,10 +10,10 @@ import {
   recordUpdateRunStepAsync,
 } from "../infra/update-run-write.async.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { node, repository, root } from "./prepare.test-support.js";
 import { prepareUpdate } from "./run.js";
 
@@ -78,7 +78,7 @@ export function registerAlreadyCurrentUpdateTests() {
         detail: undefined,
         exitCode: 0,
       },
-      ...["an Aurotrone peer-link repair", "a stale npm-over-bundled removal"].map((name) => ({
+      ...["an Max peer-link repair", "a stale npm-over-bundled removal"].map((name) => ({
         name,
         result: pluginResult({ changed: true, reloadTargets: [] }),
         changed: true,
@@ -120,27 +120,27 @@ export function registerAlreadyCurrentUpdateTests() {
         result: pluginResult({ status: "error" }),
         changed: false,
         detail:
-          "Aurotrone refused shared state schema mutation because another Gateway owns that state directory.",
+          "Max refused shared state schema mutation because another Gateway owns that state directory.",
         exitCode: 1,
       },
     ])("still maintains plugins with the serving code and records $name", async (expected) => {
       const { checkout, sha } = await repository();
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       vi.stubEnv("GIT_COMMIT", sha);
       await fs.writeFile(
-        path.join(checkout, "aurotrone.mjs"),
+        path.join(checkout, "max.mjs"),
         [
           "import fs from 'node:fs';",
           "fs.writeFileSync('plugins-argv.json', JSON.stringify(process.argv.slice(2)));",
-          "process.stderr.write('aurotrone: SECURITY WARNING: upgrade Node to the recommended security patch level.\\n');",
+          "process.stderr.write('max: SECURITY WARNING: upgrade Node to the recommended security patch level.\\n');",
           expected.exitCode === 0
             ? `console.log(${JSON.stringify(JSON.stringify(expected.result))});`
-            : "process.stderr.write('[aurotrone] The CLI command failed.\\n[aurotrone] Reason: Aurotrone refused shared state schema mutation because another Gateway owns that state directory.\\n[aurotrone] Another Aurotrone process is using your data. Wait for it to finish before trying again.\\n');",
+            : "process.stderr.write('[max] The CLI command failed.\\n[max] Reason: Max refused shared state schema mutation because another Gateway owns that state directory.\\n[max] Another Max process is using your data. Wait for it to finish before trying again.\\n');",
           `process.exitCode = ${expected.exitCode};`,
         ].join("\n"),
       );
       try {
-        openAurotroneStateDatabase({ env: process.env });
+        openMaxStateDatabase({ env: process.env });
         const prior = await createUpdateRunAsync({ trigger: "cli" });
         await finishUpdateRunAsync(prior.runId, { status: "succeeded" });
         await recordUpdateRunStepAsync(prior.runId, { step: "plugins", status: "failed" });
@@ -183,12 +183,12 @@ export function registerAlreadyCurrentUpdateTests() {
         if (expected.result.status === "error") {
           expect(record?.origin.nextAction).toBeUndefined();
           expect(plugins?.failureFacts).toContainEqual(
-            expect.objectContaining({ message: "Run `aurotrone plugins update --all` to retry." }),
+            expect.objectContaining({ message: "Run `max plugins update --all` to retry." }),
           );
         }
       } finally {
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     });
   });

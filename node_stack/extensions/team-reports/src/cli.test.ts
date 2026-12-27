@@ -1,10 +1,10 @@
 import { Command } from "commander";
-import { callGatewayFromCli } from "aurotrone/plugin-sdk/gateway-runtime";
+import { callGatewayFromCli } from "max/plugin-sdk/gateway-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerTeamReportsCli } from "./cli.js";
 
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => {
-  const original = await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>();
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => {
+  const original = await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>();
   return { ...original, callGatewayFromCli: vi.fn() };
 });
 

@@ -82,7 +82,7 @@ function mockTelegramShadowFallback(params: {
     }),
     fallback: createCatalogEntry({
       id: "telegram",
-      pluginId: "@aurotrone/telegram",
+      pluginId: "@max/telegram",
       origin: "bundled",
       label: "Telegram",
       localPath: "./bundled/telegram",
@@ -357,7 +357,7 @@ describe("trusted-catalog load-path discovery", () => {
       }),
     ).toMatchObject({
       id: "telegram",
-      pluginId: "@aurotrone/telegram",
+      pluginId: "@max/telegram",
       origin: "bundled",
     });
   });
@@ -380,7 +380,7 @@ describe("trusted-catalog load-path discovery", () => {
       }),
     ).toMatchObject({
       id: "telegram",
-      pluginId: "@aurotrone/telegram",
+      pluginId: "@max/telegram",
       origin: "bundled",
     });
   });
@@ -406,7 +406,7 @@ describe("trusted-catalog load-path discovery", () => {
       }),
     ).toMatchObject({
       id: "telegram",
-      pluginId: "@aurotrone/telegram",
+      pluginId: "@max/telegram",
       origin: "bundled",
     });
   });
@@ -418,22 +418,22 @@ describe("trusted-catalog load-path discovery", () => {
       cfg: {
         plugins: {
           load: {
-            paths: ["$AUROTRONE_HOME/custom-plugin"],
+            paths: ["$MAX_HOME/custom-plugin"],
           },
         },
       },
       env: {
         ...process.env,
-        AUROTRONE_HOME: "/tmp/custom-home",
+        MAX_HOME: "/tmp/custom-home",
       },
       workspaceDir: "/tmp/workspace",
     });
 
     expect(getChannelPluginCatalogEntry).toHaveBeenCalledWith("e2e-load-paths", {
       env: expect.objectContaining({
-        AUROTRONE_HOME: "/tmp/custom-home",
+        MAX_HOME: "/tmp/custom-home",
       }),
-      extraPaths: ["$AUROTRONE_HOME/custom-plugin"],
+      extraPaths: ["$MAX_HOME/custom-plugin"],
       workspaceDir: "/tmp/workspace",
     });
   });

@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { describe, expect, it, vi } from "vitest";
 import { resolveDoctorUpdateAdmission } from "../commands/doctor-maintenance-admission.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { StateDatabaseOfflineMaintenanceError } from "../infra/gateway-state-owner-errors.js";
 import * as gatewayStateOwner from "../infra/gateway-state-owner.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   GATEWAY_OWNER,
   GATEWAY_PORT,
@@ -114,9 +114,9 @@ function mockGatewayProcess(
 }
 
 function prepareDoctorAdmission(env: GatewayFixture["env"]) {
-  env.AUROTRONE_STATE_DIR = path.join(expectDefined(env.USERPROFILE, "fixture home"), ".aurotrone");
-  openAurotroneStateDatabase({ env });
-  closeAurotroneStateDatabaseForTest();
+  env.MAX_STATE_DIR = path.join(expectDefined(env.USERPROFILE, "fixture home"), ".max");
+  openMaxStateDatabase({ env });
+  closeMaxStateDatabaseForTest();
   return resolveDoctorUpdateAdmission(env);
 }
 
@@ -145,7 +145,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
         ),
       ).resolves.toMatchObject({ outcome: "completed" });
 
-      expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Aurotrone Gateway"]);
+      expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Max Gateway"]);
       expect(schtasksCalls.filter(([action]) => action === "/End")).toHaveLength(1);
       expect(() => admission.assertCurrent()).not.toThrow();
     });
@@ -165,13 +165,13 @@ describe("Scheduled Task stop/restart cleanup", () => {
           return captured.exclusion;
         },
       );
-      let resources: ReturnType<typeof getAurotroneDatabaseMaintenanceScope>;
+      let resources: ReturnType<typeof getMaxDatabaseMaintenanceScope>;
       let failCleanup = true;
       const stopFailure = new Error("native stop authority refused");
       const cleanupFailure = new Error("native state close failed");
       const assertCurrent = () => {
         admission.assertCurrent();
-        const currentScope = getAurotroneDatabaseMaintenanceScope();
+        const currentScope = getMaxDatabaseMaintenanceScope();
         if (currentScope && !resources) {
           resources = currentScope;
           resources.own({}, "shared-resources", () => {
@@ -196,7 +196,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
           expect(errors).toContain(stopFailure);
         }
         expect(errors).toContain(cleanupFailure);
-        expect(schtasksCalls).not.toContainEqual(["/Run", "/TN", "Aurotrone Gateway"]);
+        expect(schtasksCalls).not.toContainEqual(["/Run", "/TN", "Max Gateway"]);
         expect(() => admission.assertCurrent()).toThrow(
           "without an active schema lease or maintenance scope",
         );
@@ -243,8 +243,8 @@ describe("Scheduled Task stop/restart cleanup", () => {
         await expect(stopped).resolves.toBeUndefined();
         expect(schtasksCalls).toEqual([
           ["/Query"],
-          ["/Query", "/TN", "Aurotrone Gateway"],
-          ["/End", "/TN", "Aurotrone Gateway"],
+          ["/Query", "/TN", "Max Gateway"],
+          ["/End", "/TN", "Max Gateway"],
         ]);
         expect(onMutation).toHaveBeenCalledWith({ mode: "schtasks-stop" });
       } else {
@@ -275,7 +275,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
   });
 
   taskTest("does not adopt a portless arbitrary task action", async ({ env }) => {
-    delete env.AUROTRONE_GATEWAY_PORT;
+    delete env.MAX_GATEWAY_PORT;
     const scriptPath = resolveTaskScriptPath(env);
     await fs.writeFile(
       scriptPath,
@@ -388,7 +388,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
       expect(readWindowsProcessStartTimeSync).toHaveBeenCalledWith(4242, 5_000, {
         USERPROFILE: env.USERPROFILE,
         APPDATA: env.APPDATA,
-        AUROTRONE_GATEWAY_PORT: String(GATEWAY_PORT),
+        MAX_GATEWAY_PORT: String(GATEWAY_PORT),
       });
 
       expectForcedTermination();
@@ -497,7 +497,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
         {
           ProcessId: 3131,
           CommandLine:
-            '"C:\\Program Files\\nodejs\\node.exe" "C:\\other-aurotrone.cjs" gateway --port 18789',
+            '"C:\\Program Files\\nodejs\\node.exe" "C:\\other-max.cjs" gateway --port 18789',
         },
         ...(!forced
           ? [
@@ -538,7 +538,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
       }),
     ).resolves.toBeUndefined();
 
-    expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Aurotrone Gateway"]);
+    expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Max Gateway"]);
     expect(onMutation).toHaveBeenCalledWith({ mode: "schtasks-start" });
     expect(
       expectDefined(onMutation.mock.invocationCallOrder[0], "start audit call order"),
@@ -586,7 +586,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
     const foreignRoot = path.join(expectDefined(env.USERPROFILE, "fixture home"), "other-%%-^!");
     const foreignScript = path.join(foreignRoot, "dist", "index.js");
     await fs.mkdir(path.dirname(foreignScript), { recursive: true });
-    await fs.writeFile(path.join(foreignRoot, "package.json"), '{"name":"aurotrone"}');
+    await fs.writeFile(path.join(foreignRoot, "package.json"), '{"name":"max"}');
     await fs.writeFile(foreignScript, "");
     const foreignGatewayCommandLine = `"C:\\Program Files\\nodejs\\node.exe" "${foreignScript}" gateway --port 18789`;
     inspectPortUsageMock.mockResolvedValue(
@@ -597,7 +597,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
 
     expect(String(failure)).toContain("remaining listener ownership could not be verified");
     expect(String(failure)).toContain("pid 6262");
-    expect(String(failure)).toContain("pid 6262 (node.exe, aurotrone gateway)");
+    expect(String(failure)).toContain("pid 6262 (node.exe, max gateway)");
     expect(killProcessTreeMock).not.toHaveBeenCalled();
     expect(taskkillPids()).not.toContain(6262);
   });
@@ -615,8 +615,8 @@ describe("Scheduled Task stop/restart cleanup", () => {
 
   taskTest("preserves gateway listeners during node task restart", async ({ env, stdout }) => {
     pushSuccessfulSchtasksResponses(4);
-    env.AUROTRONE_SERVICE_KIND = "node";
-    env.AUROTRONE_WINDOWS_TASK_NAME = "Aurotrone Node";
+    env.MAX_SERVICE_KIND = "node";
+    env.MAX_WINDOWS_TASK_NAME = "Max Node";
     findVerifiedGatewayListenerPidsOnPortSync.mockReturnValue([4242]);
     inspectPortUsageMock.mockResolvedValue(busyPortUsage(4242));
 
@@ -629,9 +629,9 @@ describe("Scheduled Task stop/restart cleanup", () => {
     expect(killProcessTreeMock).not.toHaveBeenCalled();
     expect(schtasksCalls).toEqual([
       ["/Query"],
-      ["/Query", "/TN", "Aurotrone Node"],
-      ["/End", "/TN", "Aurotrone Node"],
-      ["/Run", "/TN", "Aurotrone Node"],
+      ["/Query", "/TN", "Max Node"],
+      ["/End", "/TN", "Max Node"],
+      ["/Run", "/TN", "Max Node"],
     ]);
   });
 
@@ -658,7 +658,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
     ).rejects.toThrow("repair continuation retired");
 
     expect(schtasksCalls.filter(([action]) => action === "/End" || action === "/Run")).toEqual(
-      process.platform === "win32" ? [] : [["/End", "/TN", "Aurotrone Gateway"]],
+      process.platform === "win32" ? [] : [["/End", "/TN", "Max Gateway"]],
     );
     expect(killProcessTreeMock).not.toHaveBeenCalled();
   });

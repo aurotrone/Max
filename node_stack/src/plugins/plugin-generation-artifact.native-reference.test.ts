@@ -3,10 +3,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { hasErrnoCode } from "../infra/errno.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -25,7 +25,7 @@ import {
   preparePluginNativeAdmissions,
   settlePluginNativeAdmissions,
 } from "./plugin-native-admission-state.js";
-import { linkAurotronePeerDependencies } from "./plugin-peer-link.js";
+import { linkMaxPeerDependencies } from "./plugin-peer-link.js";
 import { withPluginSourceCaptureStorage } from "./plugin-source-capture-context.js";
 import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 
@@ -48,19 +48,19 @@ function nativeInode(artifact: Artifact, source: string) {
 }
 
 it("records a native host mismatch while preserving unrelated channel accounts", async () => {
-  await withAurotroneTestState({ label: "native-host-load-failure" }, async (state) => {
+  await withMaxTestState({ label: "native-host-load-failure" }, async (state) => {
     const fixture = createFixture(state.path("installed"), true);
     const wrongHost = state.path("wrong-host");
     fs.mkdirSync(wrongHost);
-    await linkAurotronePeerDependencies({
+    await linkMaxPeerDependencies({
       installedDir: fixture.installRoot,
-      peerDependencies: { aurotrone: "*" },
+      peerDependencies: { max: "*" },
       hostRoot: wrongHost,
       logger: {},
     });
     const healthy = state.path("healthy");
     writeTree(healthy, {
-      "aurotrone.plugin.json": {
+      "max.plugin.json": {
         id: "healthy",
         channels: ["healthy-chat"],
         configSchema: { type: "object" },
@@ -97,7 +97,7 @@ it("records a native host mismatch while preserving unrelated channel accounts",
           logger: { info() {}, warn() {}, error, debug() {} },
         }),
       );
-      const reason = `${path.join(fixture.installRoot, "node_modules", "aurotrone")} resolves to ${wrongHost}`;
+      const reason = `${path.join(fixture.installRoot, "node_modules", "max")} resolves to ${wrongHost}`;
       expect(registry.plugins).toContainEqual(
         expect.objectContaining({
           id: "fixture",
@@ -112,7 +112,7 @@ it("records a native host mismatch while preserving unrelated channel accounts",
           message: expect.stringContaining(reason),
         }),
       );
-      expect(error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
       expect(registry.plugins).toContainEqual(
         expect.objectContaining({ id: "healthy", status: "loaded" }),
       );
@@ -125,7 +125,7 @@ it("records a native host mismatch while preserving unrelated channel accounts",
 });
 
 it.each(["hardlink", "copy"] as const)("validates %s placements through recovery", async (kind) => {
-  await withAurotroneTestState({ label: "native-reference-verdict" }, async (state) => {
+  await withMaxTestState({ label: "native-reference-verdict" }, async (state) => {
     const root = state.path("plugin");
     writeTree(root, {
       "package.json": '{"name":"native-reference-fixture"}',
@@ -211,7 +211,7 @@ it.each([
 ] as const)(
   "handles cross-device $source native artifacts (hoisted: $hoisted, aliased: $aliased)",
   async ({ source, hoisted, aliased }) => {
-    await withAurotroneTestState({ label: `native-link-${source}` }, async (state) => {
+    await withMaxTestState({ label: `native-link-${source}` }, async (state) => {
       const fixture = createFixture(state.path("installed"), true);
       fixture.index.installRecords = {
         "fixture-package": { source, installPath: fixture.installRoot },
@@ -237,7 +237,7 @@ it.each([
         });
       }
       writeTree(fixture.root, {
-        "child.cjs": "module.exports = require('aurotrone/plugin-sdk/identity');",
+        "child.cjs": "module.exports = require('max/plugin-sdk/identity');",
       });
       const hosts = ["first", "second"].map((id) =>
         createSdkHost(state.path(`fallback-host-${id}`), id),
@@ -246,12 +246,12 @@ it.each([
         "package.json": {
           name: "fixture-package",
           version: "1.0.0",
-          peerDependencies: { aurotrone: "*" },
+          peerDependencies: { max: "*" },
         },
       });
-      await linkAurotronePeerDependencies({
+      await linkMaxPeerDependencies({
         installedDir: fixture.installRoot,
-        peerDependencies: { aurotrone: "*" },
+        peerDependencies: { max: "*" },
         hostRoot: hosts[0],
         logger: {},
       });
@@ -277,7 +277,7 @@ it.each([
           const peer = path.join(
             hoisted ? path.dirname(nativeFilename) : fixture.installRoot,
             "node_modules",
-            "aurotrone",
+            "max",
           );
           if (hoisted) {
             fs.mkdirSync(path.dirname(peer));
@@ -285,9 +285,9 @@ it.each([
           }
           const selectedHost = hosts[hoisted ? 0 : 1]!;
           expect(() => successor.linkHost(selectedHost)).toThrow(
-            `does not resolve the selected Aurotrone host ${selectedHost}: ${peer} resolves to ${hosts[hoisted ? 1 : 0]}`,
+            `does not resolve the selected Max host ${selectedHost}: ${peer} resolves to ${hosts[hoisted ? 1 : 0]}`,
           );
-          expect(fs.realpathSync(path.join(fixture.installRoot, "node_modules", "aurotrone"))).toBe(
+          expect(fs.realpathSync(path.join(fixture.installRoot, "node_modules", "max"))).toBe(
             fs.realpathSync(hosts[0]!),
           );
         }
@@ -299,13 +299,13 @@ it.each([
 );
 
 it("captures native companions into state on another filesystem", async ({ skip }) => {
-  await withAurotroneTestState({ label: "native-cross-device" }, async (state) => {
+  await withMaxTestState({ label: "native-cross-device" }, async (state) => {
     const fixture = createFixture(state.path("image"), true);
     let captureState: string | undefined;
     for (const parent of ["/dev/shm", "/tmp", "/var/tmp"]) {
       try {
         if (fs.statSync(parent).dev !== fs.statSync(fixture.root).dev) {
-          captureState = fs.mkdtempSync(path.join(parent, "aurotrone-native-state-"));
+          captureState = fs.mkdtempSync(path.join(parent, "max-native-state-"));
           break;
         }
       } catch (error) {
@@ -352,7 +352,7 @@ it("captures native companions into state on another filesystem", async ({ skip 
 });
 
 it("keeps temporary native inspections from hardlinking rehearsal companions", async () => {
-  await withAurotroneTestState({ label: "native-rehearsal-companions" }, async (state) => {
+  await withMaxTestState({ label: "native-rehearsal-companions" }, async (state) => {
     const fixture = createFixture(state.path("installed"), true);
     const companion = path.join(fixture.root, "versions.json");
     fs.writeFileSync(companion, '{"vips":"fixture"}');
@@ -388,7 +388,7 @@ it.each([
 ] as const)(
   "keeps native admission in its selected %s within one cache",
   async (change, persistedCaptureIndexes) => {
-    await withAurotroneTestState({ label: "native-admission-storage" }, async (state) => {
+    await withMaxTestState({ label: "native-admission-storage" }, async (state) => {
       const runtimeTemp = state.path("capture-temp");
       fs.mkdirSync(runtimeTemp);
       await withEnvAsync({ TMPDIR: runtimeTemp, TMP: runtimeTemp, TEMP: runtimeTemp }, async () => {
@@ -455,8 +455,8 @@ it.each([
           expectBytes(capturedPaths[0]!, fixture.bytes);
         } finally {
           for (const stateDir of publicationRoots) {
-            await closeAurotroneStateDatabaseByPathAsync(
-              resolveAurotroneStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: stateDir }),
+            await closeMaxStateDatabaseByPathAsync(
+              resolveMaxStateSqlitePath({ ...state.env, MAX_STATE_DIR: stateDir }),
             );
           }
         }

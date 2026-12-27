@@ -17,7 +17,7 @@ import {
   statRegularFileSync,
   type AppendRegularFileOptions,
   type RegularFileStatResult,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 ## Stat
@@ -36,7 +36,7 @@ A non-regular file (directory, FIFO, symlink, …) throws. Missing paths return
 `{ missing: true }`; existing regular files return `{ missing: false, stat }`.
 
 ```ts
-import { statRegularFile } from "@aurotrone/fs-safe/advanced";
+import { statRegularFile } from "@max/fs-safe/advanced";
 
 const r = await statRegularFile("/var/log/app.log");
 if (r.missing) return;
@@ -54,7 +54,7 @@ Synchronous variant. Same shape.
 Async. Reads the entire file into a Buffer if it is a regular file, with `maxBytes` enforcement.
 
 ```ts
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 
 const result = await readRegularFile({
   filePath: "/var/log/app.log",
@@ -85,7 +85,7 @@ Synchronous variant. Same shape; the only required field is `filePath`. `maxByte
 Async. Opens the file in append mode, writes data, closes. Refuses non-regular targets:
 
 ```ts
-import { appendRegularFile } from "@aurotrone/fs-safe/advanced";
+import { appendRegularFile } from "@max/fs-safe/advanced";
 
 await appendRegularFile({
   filePath: "/var/log/app.log",
@@ -140,7 +140,7 @@ plus `O_NOFOLLOW` where the platform provides it and `O_NONBLOCK` on POSIX
 where available. Windows flags are unchanged:
 
 ```ts
-import { resolveRegularFileAppendFlags } from "@aurotrone/fs-safe/advanced";
+import { resolveRegularFileAppendFlags } from "@max/fs-safe/advanced";
 
 const flags = resolveRegularFileAppendFlags();
 ```

@@ -145,7 +145,7 @@ export async function runControlUiFirstRunPluginVisits(
           definition.pluginId,
           definition.pageId,
           "application-route",
-          page.locator("aurotrone-plugin-view").filter({ has: page.locator(definition.ready) }),
+          page.locator("max-plugin-view").filter({ has: page.locator(definition.ready) }),
         );
       },
       definition.ready,

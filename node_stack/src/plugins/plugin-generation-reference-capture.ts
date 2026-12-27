@@ -133,8 +133,8 @@ export function createPluginGenerationReferenceCapture({
       const input = resolved?.startsWith("file:") ? fileURLToPath(resolved) : resolved;
       if (
         resolution.get(source).options.tsconfigPaths &&
-        name !== "aurotrone" &&
-        name !== "@aurotrone/plugin-sdk" &&
+        name !== "max" &&
+        name !== "@max/plugin-sdk" &&
         resolved?.startsWith("file:") &&
         input
       ) {

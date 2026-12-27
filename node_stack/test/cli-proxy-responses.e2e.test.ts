@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { createServer } from "node:https";
 import path from "node:path";
 import { promisify } from "node:util";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { resolveNodeCompilerArgs } from "../scripts/lib/vitest-node-args.mts";
 import { resolveSystemBin } from "../src/infra/resolve-system-bin.js";
@@ -52,7 +52,7 @@ it.skipIf(!resolveSystemBin("openssl"))(
       });
       try {
         const origin = await listenLoopback(server, "https");
-        const configPath = path.join(home, "aurotrone.json");
+        const configPath = path.join(home, "max.json");
         const parent = path.join(home, "parent");
         const child = path.join(home, "child");
         await fs.writeFile(
@@ -82,18 +82,18 @@ it.skipIf(!resolveSystemBin("openssl"))(
           SystemRoot: process.env.SystemRoot,
           HOME: home,
           USERPROFILE: home,
-          AUROTRONE_STATE_DIR: parent,
-          AUROTRONE_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: parent,
+          MAX_CONFIG_PATH: configPath,
           NODE_EXTRA_CA_CERTS: ca.certPath,
         };
         const node = resolveTestNodeExecPath();
         const nodeArgs = resolveNodeCompilerArgs(env);
-        const cli = path.resolve("aurotrone.mjs");
+        const cli = path.resolve("max.mjs");
         const run = (args: string[]) =>
           promisify(execFile)(node, [...nodeArgs, cli, ...args], { env, timeout: 30_000 });
         const childEnv =
           "data:text/javascript," +
-          encodeURIComponent("process.env.AUROTRONE_STATE_DIR = " + JSON.stringify(child));
+          encodeURIComponent("process.env.MAX_STATE_DIR = " + JSON.stringify(child));
         const result = await run([
           "proxy",
           "run",

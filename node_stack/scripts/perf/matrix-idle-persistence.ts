@@ -12,7 +12,7 @@ import {
 } from "../../extensions/matrix/src/matrix/sdk/idb-persistence.test-helpers.js";
 import { onWorkerRequestMetrics } from "../../src/infra/worker-request-diagnostics.js";
 import { createPluginStateKeyedStoreV2 } from "../../src/plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -27,9 +27,9 @@ assert(values["state-dir"] && global.gc, "Pass --state-dir and run with --expose
 const root = path.resolve(values["state-dir"]);
 assert(!existsSync(root), "State directory must not exist");
 mkdirSync(root, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const iterations = parseStrictIntegerOption({
   raw: values.iterations,
   label: "--iterations",
@@ -108,7 +108,7 @@ try {
   unsubscribe();
   lifetime.abort();
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   for (const account of accounts) {
     await clearAllIndexedDbState({ databasePrefix: account.databasePrefix });
   }

@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 
 export const teamsMeetingStatusPrelude: Parameters<
   typeof MeetingPlatformAdapter.createPageScripts
@@ -72,7 +72,7 @@ ${sources.preservedIdentity}
   }
   if (canMutateSession && !inCall && !identityAwaitingRerender) retireOwnedAudioBridges();
   if (canMutateSession && (identityVerifiedBeforeCall || identityPreservedInCall)) {
-    window.__aurotroneTeamsMeeting = {
+    window.__maxTeamsMeeting = {
       ...(priorMeeting?.identity === expectedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -86,7 +86,7 @@ ${sources.preservedIdentity}
     !identityAwaitingRerender &&
     (priorMeeting.inCallControl || markerAgeMs >= identityRetentionMs)
   ) {
-    delete window.__aurotroneTeamsMeeting;
+    delete window.__maxTeamsMeeting;
   }
   const microphone = first(selectors.microphone) || findTextButton(/mute|unmute|microphone/i);
   let microphoneState = identityVerified ? toggleState(microphone, "microphone") : undefined;
@@ -112,7 +112,7 @@ ${sources.preservedIdentity}
     controlManualAction = manualActionFor("teams-camera-required", "Turn the Teams camera off and verify the camera control shows it is off, then retry joining.");
   }
 ${sources.virtualAudioInput({
-  selectionSource: `      const preparedInput = window.__aurotroneTeamsMeeting;
+  selectionSource: `      const preparedInput = window.__maxTeamsMeeting;
       const preparedSelection = Boolean(
         readOnly &&
         preparedInput?.identity === expectedIdentity &&
@@ -120,13 +120,13 @@ ${sources.virtualAudioInput({
         preparedInput?.audioInputDeviceId === input.deviceId
       );
       let selected = Boolean(selectedMicrophoneLabel()) || preparedSelection;`,
-  afterSelectionSource: `      if (selected && window.__aurotroneTeamsMeeting?.identity === expectedIdentity) {
-        window.__aurotroneTeamsMeeting.audioInputDeviceId = input.deviceId;
+  afterSelectionSource: `      if (selected && window.__maxTeamsMeeting?.identity === expectedIdentity) {
+        window.__maxTeamsMeeting.audioInputDeviceId = input.deviceId;
       }
 `,
 })}
 ${sources.prejoinMicrophone({
-  unroutedSource: `      controlManualAction = manualActionFor("teams-audio-choice-required", "Select the Aurotrone virtual audio device as the Teams microphone and verify it is selected before enabling talk-back.");`,
+  unroutedSource: `      controlManualAction = manualActionFor("teams-audio-choice-required", "Select the Max virtual audio device as the Teams microphone and verify it is selected before enabling talk-back.");`,
   afterRoutedSource: `    if (audioInputRouted && microphoneState !== "on") {
       controlManualAction = manualActionFor("teams-microphone-required", "Unmute the Teams microphone and verify the microphone control shows it is on, then retry joining.");
     }
@@ -141,7 +141,7 @@ ${sources.inCallMicrophone}
     if (!microphone) {
       controlManualAction = manualActionFor("teams-microphone-required", "Open Teams device settings and verify the microphone control before enabling talk-back.");
     } else if (audioInputRouted !== true) {
-      controlManualAction = manualActionFor("teams-audio-choice-required", "Select the Aurotrone virtual audio device as the Teams microphone and verify it is selected before enabling talk-back.");
+      controlManualAction = manualActionFor("teams-audio-choice-required", "Select the Max virtual audio device as the Teams microphone and verify it is selected before enabling talk-back.");
     } else if (microphoneState !== "on") {
       controlManualAction = manualActionFor("teams-microphone-required", "Unmute the Teams microphone and verify the microphone control shows it is on, then retry joining.");
     }

@@ -18,21 +18,21 @@ await observer.qualifyNativeBindings().catch((error: unknown) => {
 const { DatabaseSync } = await import("node:sqlite");
 const integrity = await import("../../src/infra/sqlite-integrity.js");
 const worker = await import("../../src/infra/sqlite-integrity-worker.js");
-const helpers = await import("../../src/state/aurotrone-agent-db-schema-helpers.js");
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
-const { AUROTRONE_AGENT_SCHEMA_VERSION: target } =
-  await import("../../src/state/aurotrone-agent-db-contract.js");
+const helpers = await import("../../src/state/max-agent-db-schema-helpers.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
+const { MAX_AGENT_SCHEMA_VERSION: target } =
+  await import("../../src/state/max-agent-db-contract.js");
 const { withAgentDatabaseMaintenanceLease } =
-  await import("../../src/state/aurotrone-agent-db-maintenance-lease.js");
-const { migrateAurotroneAgentDatabaseForMaintenance } =
-  await import("../../src/state/aurotrone-agent-db-maintenance.js");
-const { resolveAurotroneAgentSqlitePath } = await import("../../src/state/aurotrone-agent-db.js");
-const { getAurotroneAgentMigrationSchema } =
-  await import("../../src/state/aurotrone-agent-schema-history.js");
+  await import("../../src/state/max-agent-db-maintenance-lease.js");
+const { migrateMaxAgentDatabaseForMaintenance } =
+  await import("../../src/state/max-agent-db-maintenance.js");
+const { resolveMaxAgentSqlitePath } = await import("../../src/state/max-agent-db.js");
+const { getMaxAgentMigrationSchema } =
+  await import("../../src/state/max-agent-schema-history.js");
 const { seedVersion } = await import("../../src/state/schema-migration.test-support.js");
-const { normalizeSqliteText } = await import("../../src/state/aurotrone-state-db-schema-repair.js");
-const { createAurotroneDatabaseMaintenanceScope, runOutsideAurotroneDatabaseMaintenanceScope } =
-  await import("../../src/state/aurotrone-state-db-async-lifecycle.js");
+const { normalizeSqliteText } = await import("../../src/state/max-state-db-schema-repair.js");
+const { createMaxDatabaseMaintenanceScope, runOutsideMaxDatabaseMaintenanceScope } =
+  await import("../../src/state/max-state-db-async-lifecycle.js");
 const original = {
   ...integrity,
   ...worker,
@@ -40,7 +40,7 @@ const original = {
   ensureSessionReactionsSchemaInTransaction: helpers.ensureSessionReactionsSchemaInTransaction,
 };
 const configuredBaseline = Number(
-  process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE ?? target - 1,
+  process.env.MAX_UPGRADE_SURVIVOR_BULK_BASELINE ?? target - 1,
 );
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 type FixtureStep = "step" | "callback" | "unsupported" | "same-version";
@@ -49,24 +49,24 @@ let sameVersionRepairObserved = false;
 const forbiddenSql = "UPDATE transcript_events SET event_json=event_json WHERE 0";
 
 function readBaselineSchema(version: number): string {
-  const filename = process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA;
+  const filename = process.env.MAX_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA;
   if (filename) {
     return fs.readFileSync(filename, "utf8");
   }
-  if (process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE) {
+  if (process.env.MAX_UPGRADE_SURVIVOR_BULK_BASELINE) {
     throw new Error("Selected migration qualification requires frozen fork-point DDL");
   }
-  return getAurotroneAgentMigrationSchema(version);
+  return getMaxAgentMigrationSchema(version);
 }
 
 function writeMigrationReceipt(facts: Record<string, unknown>) {
-  const filename = process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_RECEIPT;
+  const filename = process.env.MAX_UPGRADE_SURVIVOR_BULK_RECEIPT;
   if (filename) {
     fs.writeFileSync(
       filename,
       JSON.stringify(
         {
-          previousSource: process.env.AUROTRONE_SCHEMA_DOWNGRADE_BASE_SHA,
+          previousSource: process.env.MAX_SCHEMA_DOWNGRADE_BASE_SHA,
           candidateSource: process.env.GIT_COMMIT,
           ...facts,
         },
@@ -165,9 +165,9 @@ async function migrate(bulk: FixtureStep | undefined, baseline: number, schemaSq
   fixtureBulkStep = bulk;
   sameVersionRepairObserved = false;
   expect(Number.isInteger(baseline) && baseline > 0 && baseline <= target).toBe(true);
-  return withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  return withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const pathname = resolveAurotroneAgentSqlitePath(options);
+    const pathname = resolveMaxAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using db = new DatabaseSync(pathname);
@@ -183,16 +183,16 @@ async function migrate(bulk: FixtureStep | undefined, baseline: number, schemaSq
     let observation: SqliteMigrationObservation;
     try {
       ({ observation } = await withAgentDatabaseMaintenanceLease(options, async (maintenance) => {
-        const scope = createAurotroneDatabaseMaintenanceScope({
+        const scope = createMaxDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: () =>
-            runOutsideAurotroneDatabaseMaintenanceScope(() => maintenance.assertOwned()),
+            runOutsideMaxDatabaseMaintenanceScope(() => maintenance.assertOwned()),
         });
         try {
           return await scope.run(() =>
             observer.observe(() =>
               // Doctor requests the check; automatic migrations no longer scan.
-              migrateAurotroneAgentDatabaseForMaintenance(
+              migrateMaxAgentDatabaseForMaintenance(
                 { ...options, pathname, integrityCheck: "quick" },
                 maintenance,
               ),
@@ -244,7 +244,7 @@ async function migrate(bulk: FixtureStep | undefined, baseline: number, schemaSq
 }
 it("enforces bulk-data access on the real main migration chain with its integrity checks", async () => {
   const { observation, range, receipt } = await migrate(
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_FIXTURE_STEP === "1" ? "step" : undefined,
+    process.env.MAX_UPGRADE_SURVIVOR_BULK_FIXTURE_STEP === "1" ? "step" : undefined,
     configuredBaseline,
     readBaselineSchema(configuredBaseline),
   );
@@ -291,7 +291,7 @@ it.each(["step", "callback"] as const)(
     const { observation, range, receipt } = await migrate(
       location,
       target - 1,
-      getAurotroneAgentMigrationSchema(target - 1),
+      getMaxAgentMigrationSchema(target - 1),
     );
     expect(receipt.violations).toEqual(
       expect.arrayContaining([
@@ -304,11 +304,11 @@ it.each(["step", "callback"] as const)(
 
 it("retains sanitized coverage evidence and rethrows the original observation failure", async () => {
   const filename = path.join(tempDirs.make("bulk-coverage-"), "receipt.json");
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BULK_RECEIPT", filename);
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_BULK_RECEIPT", filename);
   const failure = await migrate(
     "unsupported",
     target - 1,
-    getAurotroneAgentMigrationSchema(target - 1),
+    getMaxAgentMigrationSchema(target - 1),
   ).then(
     () => undefined,
     (error: unknown) => error,
@@ -339,7 +339,7 @@ it("rejects bulk work in a same-version additive repair from frozen baseline DDL
   const filename = path.join(tempDirs.make("same-version-baseline-"), "schema.sql");
   {
     using previous = new DatabaseSync(":memory:");
-    previous.exec(getAurotroneAgentMigrationSchema(target));
+    previous.exec(getMaxAgentMigrationSchema(target));
     previous.exec("DROP TABLE session_reactions");
     const shadows = new Set(
       previous
@@ -364,7 +364,7 @@ it("rejects bulk work in a same-version additive repair from frozen baseline DDL
       .join(";\n");
     fs.writeFileSync(filename, `${ddl};\n`);
   }
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA", filename);
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA", filename);
   const { observation, range, receipt } = await migrate(
     "same-version",
     target,

@@ -1,8 +1,8 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { MAX_PLUGIN_RELOAD_TARGETS } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "../plugins/config-state.js";
 import {
   PluginInstallRuntimeBatch,
@@ -16,12 +16,12 @@ import {
 } from "../plugins/plugin-lifecycle-lease.js";
 import { readPluginMetadataStateRow } from "../plugins/plugin-metadata-state-worker.js";
 import { defaultRuntime, type RuntimeEnv } from "../runtime.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 
-export type TemplatePluginRuntimeOptions = AurotroneStateDatabaseOptions & {
+export type TemplatePluginRuntimeOptions = MaxStateDatabaseOptions & {
   reloadPlugins?: PluginInstallBatchReload;
-  config?: AurotroneConfig;
-  getCurrentConfig?: () => AurotroneConfig;
+  config?: MaxConfig;
+  getCurrentConfig?: () => MaxConfig;
   onPluginRuntimeReady?: (assertCurrent: () => Promise<void>) => void;
   prepareEffect?: () => Promise<void>;
   assertForwardCurrent?: () => void;
@@ -31,7 +31,7 @@ export type TemplatePluginRuntimeOptions = AurotroneStateDatabaseOptions & {
 
 export function assertTemplatePluginRequirementsEnabled(
   pluginIds: readonly string[],
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): void {
   const plugins = normalizePluginsConfig(config.plugins);
   for (const pluginId of new Set(pluginIds)) {

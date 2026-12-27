@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQueryTakeFirstSync,
   iterateSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { scanSessionTranscriptNavigationTree } from "./session-accessor.sqlite-branch-summaries.js";
 import { selectActiveCompactionMarkers } from "./session-accessor.sqlite-compaction-selection.js";
 import { commitSqliteSessionDeletion } from "./session-accessor.sqlite-deletion.js";
@@ -51,7 +51,7 @@ type MessageCutProjection = {
 };
 
 function createSessionMessageCutReader(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): SessionMessageCutReader {
   reconcileSessionTranscriptIndexInTransaction(database.db, sessionId);
@@ -262,7 +262,7 @@ function createSessionMessageCutReader(
 }
 
 export function refuseInPlaceSessionMessageCutInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   entry: SessionEntry,
   intent: SessionMessageCutIntent & { mode: "rewind" | "switch" },
@@ -278,14 +278,14 @@ export function refuseInPlaceSessionMessageCutInDatabase(
 }
 
 export function inPlaceSessionMessageCutPreflightNeedsWrite(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): boolean {
   return sessionTranscriptIndexNeedsReconcile(database.db, sessionId);
 }
 
 export function installInPlaceSessionMessageCut(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: SessionMessageCutIntent & { mode: "rewind" | "switch" },
   currentEntry: SessionEntry | undefined,
@@ -338,7 +338,7 @@ export function installInPlaceSessionMessageCut(
 }
 
 function readTranscriptOwnerSessionKey(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
 ): string | undefined {
   return executeSqliteQueryTakeFirstSync(

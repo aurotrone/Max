@@ -88,7 +88,7 @@ export async function startWarmReloadAdmission(options: {
         name === "forwarded" ||
         name.startsWith("x-forwarded-") ||
         name === "x-real-ip" ||
-        name === "x-aurotrone-scopes" ||
+        name === "x-max-scopes" ||
         name === "authorization"
       ) {
         delete headers[name];

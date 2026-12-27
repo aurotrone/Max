@@ -3,14 +3,14 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { clean } from "semver";
 import { listenLoopback } from "../../../test/helpers/gateway-integration-fixtures.js";
 import type { Deferred } from "../../shared/deferred.js";
 
 type PackageMetadata = {
   dependencies?: Record<string, string>;
-  aurotrone?: Record<string, unknown>;
+  max?: Record<string, unknown>;
   optionalDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   peerDependenciesMeta?: Record<string, { optional?: boolean }>;
@@ -54,17 +54,17 @@ export async function packPlugins(rootDir: string, packages: PackageInputs) {
       version,
       type: "module",
       ...metadata,
-      aurotrone:
-        metadata.aurotrone ??
+      max:
+        metadata.max ??
         (hookName ? { hooks: [`./hooks/${hookName}`] } : { extensions: ["./dist/index.js"] }),
     });
     if (hookName) {
       const hookDir = path.join(packageDir, "hooks", hookName);
-      const hookManifest = `---\nname: ${hookName}\ndescription: Install cancellation fixture\nmetadata: {"aurotrone":{"events":["command:new"]}}\n---\n`;
+      const hookManifest = `---\nname: ${hookName}\ndescription: Install cancellation fixture\nmetadata: {"max":{"events":["command:new"]}}\n---\n`;
       await writeFixture(hookDir, "HOOK.md", hookManifest);
       await writeFixture(hookDir, "handler.js", "export default async () => {};\n");
     } else {
-      await writeFixture(packageDir, "aurotrone.plugin.json", {
+      await writeFixture(packageDir, "max.plugin.json", {
         id: pluginId,
         name: pluginId,
         configSchema: { type: "object" },

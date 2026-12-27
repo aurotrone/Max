@@ -15,8 +15,8 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
 import type { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -175,7 +175,7 @@ const worktree: ManagedWorktreeRecord = {
   path: "/synthetic/publication",
   repoRoot: "/synthetic/repo",
   repoFingerprint: "synthetic-fingerprint",
-  branch: "aurotrone/publication",
+  branch: "max/publication",
   baseRef: "main",
   ownerKind: "session",
   ownerId: session.sessionKey,
@@ -196,7 +196,7 @@ const baseEntry = { sessionId: session.sessionId, lifecycleRevision: "lifecycle"
 const setWorktree = (entry: ReturnType<typeof worktreeEntry> | undefined) =>
   mocks.session.mockReturnValue({ ...mocks.session(), entry: { ...baseEntry, worktree: entry } });
 const retargetStore = () =>
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("publication-other-store-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("publication-other-store-"));
 const rejectHostRead = () => {
   throw new Error("Private authority must not read host session SQL");
 };
@@ -206,7 +206,7 @@ async function memoryFixture(sessionKey: string, activeWriterRunId?: string) {
   const authority = { assertCurrent() {}, authorize() {} };
   const location = {
     agentId: selected.agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: selected.agentId }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: selected.agentId }),
   };
   const owner = memorySessionActorOwners.get(location);
   const actor = await owner.acquire(
@@ -236,7 +236,7 @@ async function memoryFixture(sessionKey: string, activeWriterRunId?: string) {
 }
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("publication-worktree-read-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("publication-worktree-read-"));
   mocks.config.mockReset().mockReturnValue({});
   vi.spyOn(configIo, "getRuntimeConfig").mockImplementation(mocks.config);
   mocks.session.mockReset().mockReturnValue({
@@ -255,7 +255,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -279,8 +279,8 @@ it.each([true, false])(
 );
 
 it("rejects an unbound session without dispatching a worktree read", async () => {
-  const worker = await import("../state/aurotrone-state-worker-store.js");
-  const execute = vi.spyOn(worker, "executeAurotroneStateWorker");
+  const worker = await import("../state/max-state-worker-store.js");
+  const execute = vi.spyOn(worker, "executeMaxStateWorker");
   setWorktree(undefined);
   expect(await prepareGitHubPublicationAvailability(session)).toBe(false);
   expect(execute).not.toHaveBeenCalled();
@@ -334,7 +334,7 @@ it("keeps an admitted stored main alias under its canonical publication owner", 
     ...worktree,
     id: "publication-global-worktree",
     path: "/synthetic/global-publication",
-    branch: "aurotrone/global-publication",
+    branch: "max/global-publication",
     ownerId: "global",
   };
   await insertRegistryWorktree(process.env, aliasWorktree);

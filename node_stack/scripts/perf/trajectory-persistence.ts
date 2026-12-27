@@ -44,8 +44,8 @@ assert(turns <= 1000, "Use at most 1000 turns per process");
 const root = path.resolve(values["state-dir"]);
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const runtimeRelativePath = "src/trajectory/runtime.ts";
-const overlayRuntime = process.env.AUROTRONE_BENCH_BASELINE_DIR
-  ? path.join(process.env.AUROTRONE_BENCH_BASELINE_DIR, runtimeRelativePath)
+const overlayRuntime = process.env.MAX_BENCH_BASELINE_DIR
+  ? path.join(process.env.MAX_BENCH_BASELINE_DIR, runtimeRelativePath)
   : undefined;
 const runtimeSource =
   overlayRuntime && fs.existsSync(overlayRuntime)
@@ -60,18 +60,18 @@ fs.mkdirSync(path.join(root, "home"));
 fs.mkdirSync(path.join(root, "tmp"));
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_TRAJECTORY: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_TRAJECTORY: "1",
   TMPDIR: path.join(root, "tmp"),
 });
 const { replaceSessionEntry, patchSessionEntryCore } =
   await import("../../src/config/sessions/session-accessor.js");
 const { createTrajectoryRuntimeRecorder } = await import("../../src/trajectory/runtime.js");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { loadSqliteTrajectoryRuntimeEventRowsSync } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 
@@ -175,7 +175,7 @@ async function measureGuardedRoll(cold: boolean) {
     agentId: "main",
     sessionId: "long",
     sessionKey: "agent:main:long",
-    storePath: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
+    storePath: path.join(root, "agents/main/agent/max-agent.sqlite"),
   };
   const file = trajectoryLogPath(target.storePath, target.sessionId);
   setRuntimeConfigSnapshot({ session: { maintenance: { trajectoryArchiveGuard: true } } });
@@ -417,8 +417,8 @@ async function measureIndependentTurns() {
   const memoryBefore = process.memoryUsage();
   observer.observe({ entryTypes: ["gc"] });
   const holds: Record<string, { calls: number; holdMs: number; waitMs: number }> = {};
-  const diagnostic = channel("aurotrone.agent-database.reservation");
-  const sessionWrites = channel("aurotrone.session.write");
+  const diagnostic = channel("max.agent-database.reservation");
+  const sessionWrites = channel("max.session.write");
   const observe = (message: unknown) => {
     const { operation, workerOperations, writerExecutionMs, queueWaitMs } = message as {
       operation: string;
@@ -506,7 +506,7 @@ async function measureIndependentTurns() {
       samplingInterval: 8192,
     };
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const persisted = work.flatMap(({ target }) => loadSqliteTrajectoryRuntimeEventRowsSync(target));
   assert.equal(persisted.length, turns * 10, "Every phase must reach the persisted trajectory");
   const normalized =
@@ -589,6 +589,6 @@ try {
     await inspector.post("HeapProfiler.stopSampling");
     inspector.disconnect();
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

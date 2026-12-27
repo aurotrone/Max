@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { globSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import * as ts from "typescript/ast";
 import { expect } from "vitest";
 import {
@@ -32,7 +32,7 @@ export function assertControlUiE2eOwnership(
       ":(glob)extensions/*/browser/**/*.e2e.test.ts",
       "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
       "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-      "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
+      "extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts",
       "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
     ],
     { encoding: "utf8" },
@@ -56,7 +56,7 @@ export function assertControlUiE2eOwnership(
           callName === "createModelGatewayFixture" ||
           (inSuiteServer &&
             [
-              "createAurotroneTestInstance",
+              "createMaxTestInstance",
               "createChatGatewayInstance",
               "createBackgroundWorkInstance",
               "createDesktopResizeProxy",
@@ -183,7 +183,7 @@ export function assertControlUiE2eOwnership(
   expect(localSelected[0]).toContain("ui/src/e2e/memory-overview-plugin.e2e.test.ts");
   expect(localSelected[3]).toContain("ui/src/e2e/memory-overview-source.e2e.test.ts");
 
-  const ordinaryConfig = createUiE2eVitestConfig({ AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "1" }, []);
+  const ordinaryConfig = createUiE2eVitestConfig({ MAX_UI_E2E_SKIP_REAL_GATEWAY: "1" }, []);
   const ordinarySelected = select(ordinaryConfig);
   expect(ordinarySelected.flat()).not.toContain(readonlyHome);
   expect(selectedFiles(ordinaryConfig.test as typeof rootTest)).toEqual(ordinary);
@@ -196,7 +196,7 @@ export function assertControlUiE2eOwnership(
     "ui/src/e2e/template-chat-review.e2e.test.ts",
   ];
   const delegated = createUiE2eVitestConfig(
-    { AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "1", AUROTRONE_UI_E2E_SKIP_PRODUCTION_ARTIFACT: "1" },
+    { MAX_UI_E2E_SKIP_REAL_GATEWAY: "1", MAX_UI_E2E_SKIP_PRODUCTION_ARTIFACT: "1" },
     [],
   );
   assertPartition(
@@ -204,7 +204,7 @@ export function assertControlUiE2eOwnership(
     ordinary.filter((file) => !productionArtifactFiles.includes(file)),
   );
   const production = createUiE2eVitestConfig(
-    { AUROTRONE_UI_E2E_PRODUCTION_ARTIFACT_ROOT: "/fixture/production-ui" },
+    { MAX_UI_E2E_PRODUCTION_ARTIFACT_ROOT: "/fixture/production-ui" },
     [],
   );
   expect(select(production)).toEqual([[], productionArtifactFiles, [], []]);
@@ -237,12 +237,12 @@ export function assertControlUiE2eOwnership(
     [serialFile],
   ]);
 
-  const includeDir = makeTempDirectory("aurotrone-ui-e2e-project-includes-");
+  const includeDir = makeTempDirectory("max-ui-e2e-project-includes-");
   const includeFile = path.join(includeDir, "include.json");
   writeFileSync(includeFile, JSON.stringify([bundledFile, serialFile]));
   const includeEnv = {
-    AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "1",
-    AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
+    MAX_UI_E2E_SKIP_REAL_GATEWAY: "1",
+    MAX_VITEST_INCLUDE_FILE: includeFile,
   };
   const selectIncludeFile = () => select(createUiE2eVitestConfig(includeEnv, []));
   expect(selectIncludeFile()).toEqual([[bundledFile], [], [], [serialFile]]);
@@ -290,6 +290,6 @@ export const frozenRealGatewayFiles = [
   "ui/src/e2e/worker-initial-setup.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-  "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
+  "extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
 ] as const;

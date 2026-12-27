@@ -15,7 +15,7 @@ describe("createPreauthConnectionBudget", () => {
 
   it("shares one capped bucket for missing client IPs", () => {
     const budget = withEnv(
-      { AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "2" },
+      { MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "2" },
       createPreauthConnectionBudget,
     );
 
@@ -26,7 +26,7 @@ describe("createPreauthConnectionBudget", () => {
   });
 
   it("accepts strict plus-signed env limits", () => {
-    withEnv({ AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "+02" }, () => {
+    withEnv({ MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "+02" }, () => {
       const budget = createPreauthConnectionBudget();
 
       expect(budget.acquire("127.0.0.1")).toBe(true);
@@ -39,7 +39,7 @@ describe("createPreauthConnectionBudget", () => {
   });
 
   it("ignores non-decimal env limits", () => {
-    withEnv({ AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "0x2" }, () => {
+    withEnv({ MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "0x2" }, () => {
       const budget = createPreauthConnectionBudget();
 
       for (let i = 0; i < 128; i += 1) {

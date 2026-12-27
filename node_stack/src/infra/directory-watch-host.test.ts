@@ -235,8 +235,8 @@ describe("directory watch host", () => {
     });
     try {
       const paths = [
-        String.raw`C:\Users\RUNNER~1\AppData\Local\Temp\aurotrone-planner`,
-        `${longBase}\\aurotrone-root`,
+        String.raw`C:\Users\RUNNER~1\AppData\Local\Temp\max-planner`,
+        `${longBase}\\max-root`,
       ];
       helper.stdin.write(paths.map((p, id) => `${JSON.stringify({ id, path: p })}\n`).join(""));
       await processed.promise;
@@ -244,7 +244,7 @@ describe("directory watch host", () => {
         .trim()
         .split("\n")
         .map((line) => JSON.parse(line));
-      for (const [id, name] of ["aurotrone-planner", "aurotrone-root"].entries()) {
+      for (const [id, name] of ["max-planner", "max-root"].entries()) {
         expect(events.filter((event) => event.id === id)).toEqual([
           { id, event: "change" },
           { id, event: "rename", filename: `${extended}${longBase}\\${name}-sibling` },
@@ -406,11 +406,11 @@ describe("directory watch host", () => {
   ] as const)(
     "makes the helper the preferred OOM victim unless opted out (%s)",
     async (optOut, expected) => {
-      const previous = process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+      const previous = process.env.MAX_CHILD_OOM_SCORE_ADJ;
       if (optOut === undefined) {
-        delete process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+        delete process.env.MAX_CHILD_OOM_SCORE_ADJ;
       } else {
-        process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ = optOut;
+        process.env.MAX_CHILD_OOM_SCORE_ADJ = optOut;
       }
       const spawned = vi.spyOn(childProcess, "spawn");
       syncBuiltinESMExports();
@@ -427,9 +427,9 @@ describe("directory watch host", () => {
       } finally {
         watch.close();
         if (previous === undefined) {
-          delete process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+          delete process.env.MAX_CHILD_OOM_SCORE_ADJ;
         } else {
-          process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ = previous;
+          process.env.MAX_CHILD_OOM_SCORE_ADJ = previous;
         }
       }
     },

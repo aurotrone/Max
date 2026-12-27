@@ -1,14 +1,14 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { prerelease as parseSemverPrerelease, valid as validSemver } from "semver";
 import {
-  compareAurotroneReleaseVersions,
+  compareMaxReleaseVersions,
   compareValidSemver,
-  isAurotroneCorrectionSemver,
+  isMaxCorrectionSemver,
   normalizeLegacyDotBetaVersion,
-  parseAurotroneReleaseVersion,
+  parseMaxReleaseVersion,
 } from "./semver.js";
 
-export { compareAurotroneReleaseVersions };
+export { compareMaxReleaseVersions };
 export { resolveNpmJsonEntries } from "../../scripts/lib/npm-json-output.mts";
 
 export type NpmSpecResolution = {
@@ -18,7 +18,7 @@ export type NpmSpecResolution = {
   integrity?: string;
   shasum?: string;
   resolvedAt?: string;
-  packageAurotrone?: Record<string, unknown>;
+  packageMax?: Record<string, unknown>;
 };
 
 type NpmResolutionFields = {
@@ -111,7 +111,7 @@ export function parseRegistryNpmSpecResult(
       selectorIsPrerelease:
         exactVersion !== null &&
         parseSemverPrerelease(exactVersion) !== null &&
-        !isAurotroneStableCorrectionVersion(selector),
+        !isMaxStableCorrectionVersion(selector),
     },
   };
 }
@@ -134,22 +134,22 @@ export function isExactRegistryVersion(value: string): boolean {
   return isExactSemverVersion(value) && !/\.(?:tgz|tar\.gz|tar)$/iu.test(value.trim());
 }
 
-function isAurotroneStableCorrectionVersion(value: string): boolean {
-  const parsed = parseAurotroneReleaseVersion(value);
-  return parsed !== null && isAurotroneCorrectionSemver(parsed);
+function isMaxStableCorrectionVersion(value: string): boolean {
+  const parsed = parseMaxReleaseVersion(value);
+  return parsed !== null && isMaxCorrectionSemver(parsed);
 }
 
-export function resolveAurotroneReleaseCohortVersion(value: string): string {
+export function resolveMaxReleaseCohortVersion(value: string): string {
   const trimmed = value.trim();
-  const parsed = parseAurotroneReleaseVersion(trimmed);
-  return parsed && isAurotroneCorrectionSemver(parsed)
+  const parsed = parseMaxReleaseVersion(trimmed);
+  return parsed && isMaxCorrectionSemver(parsed)
     ? `${parsed.major}.${parsed.minor}.${parsed.patch}`
     : trimmed;
 }
 
 export function compareSemverStrings(a: string | null, b: string | null): number | null {
   if (a && b) {
-    const openAuroReleaseCmp = compareAurotroneReleaseVersions(a, b);
+    const openAuroReleaseCmp = compareMaxReleaseVersions(a, b);
     if (openAuroReleaseCmp != null) {
       return openAuroReleaseCmp;
     }
@@ -161,7 +161,7 @@ export function compareSemverStrings(a: string | null, b: string | null): number
 
 export function isPrereleaseSemverVersion(value: string): boolean {
   const trimmed = value.trim();
-  return parseSemverPrerelease(trimmed) !== null && !isAurotroneStableCorrectionVersion(trimmed);
+  return parseSemverPrerelease(trimmed) !== null && !isMaxStableCorrectionVersion(trimmed);
 }
 
 export function isPrereleaseResolutionAllowed(params: {

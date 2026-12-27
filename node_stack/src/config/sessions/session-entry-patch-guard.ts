@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import { readCurrentProjectionSnapshot } from "./session-accessor.sqlite-projection-read.js";
 import { isOnActivePathInProjection } from "./session-accessor.sqlite-transcript-anchor.js";
 import { readSessionTranscriptWatermarkInDatabase } from "./session-accessor.sqlite-transcript-watermark.js";
@@ -8,7 +8,7 @@ import type {
 } from "./session-entry-patch.types.js";
 
 export function readSessionEntryPatchPredicate(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   predicate: SessionEntryPatchGuard["shouldCommitIf"],
   committedTranscript?: SessionEntryPatchCommitted["transcriptPredicate"],

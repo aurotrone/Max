@@ -1,17 +1,17 @@
 import { formatErrorMessage } from "../infra/errors.js";
-import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import {
-  executeExistingAurotroneStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  executeExistingMaxStateRead,
+  getActiveMaxStateDatabaseReadSnapshotAsync,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import {
   prepareConfigHealthPatch,
   readConfigHealthReceipt,
@@ -28,9 +28,9 @@ import { setBoundedConfigIoWarningEntry } from "./io.state.js";
 
 const loggedHealthWriteFailures = new Map<string, string>();
 const healthSnapshots = new WeakMap<
-  AurotroneStateWorkerContext["admission"],
+  MaxStateWorkerContext["admission"],
   Map<
-    AurotroneStateWorkerContext["databaseEngineSelection"],
+    MaxStateWorkerContext["databaseEngineSelection"],
     { receipt: object; snapshot: ConfigHealthSnapshot }
   >
 >();
@@ -42,14 +42,14 @@ type ConfigHealthStateDeps = {
 };
 
 function resolveConfigHealthStateEnv(deps: ConfigHealthStateDeps): NodeJS.ProcessEnv {
-  if (deps.env.AUROTRONE_HOME || deps.env.HOME || deps.env.USERPROFILE || deps.env.PREFIX) {
+  if (deps.env.MAX_HOME || deps.env.HOME || deps.env.USERPROFILE || deps.env.PREFIX) {
     return deps.env;
   }
   return { ...deps.env, HOME: deps.homedir() };
 }
 
 function handleHealthReadFailure(error: unknown): ConfigHealthState {
-  if (error instanceof AurotroneStateOwnershipError) {
+  if (error instanceof MaxStateOwnershipError) {
     throw error;
   }
   return {};
@@ -60,7 +60,7 @@ function handleHealthWriteFailure(
   databasePath: string,
   error: unknown,
 ): void {
-  if (error instanceof AurotroneStateOwnershipError || findStartupMaintenanceRequiredError(error)) {
+  if (error instanceof MaxStateOwnershipError || findStartupMaintenanceRequiredError(error)) {
     throw error;
   }
   const message = formatErrorMessage(error);
@@ -74,7 +74,7 @@ function handleHealthWriteFailure(
 export function readConfigHealthStateFromStore(deps: ConfigHealthStateDeps): ConfigHealthState {
   try {
     return (
-      withExistingAurotroneStateDatabaseReadOnly(({ db }) => readConfigHealthStateInDatabase(db), {
+      withExistingMaxStateDatabaseReadOnly(({ db }) => readConfigHealthStateInDatabase(db), {
         env: resolveConfigHealthStateEnv(deps),
       }) ?? {}
     );
@@ -89,14 +89,14 @@ export function patchConfigHealthEntryToStore(
   changes: ConfigHealthEntryChanges,
 ): void {
   const env = resolveConfigHealthStateEnv(deps);
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   try {
     const patch = prepareConfigHealthPatch(changes);
     if (Object.keys(patch).length === 0) {
       return;
     }
     const updatedAtMs = Date.now();
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         writeConfigHealthPatchInDatabase(db, configPath, patch, updatedAtMs);
         const publish = () => {
@@ -132,12 +132,12 @@ export function captureConfigHealthStateStore(
   assertAdmissionCurrent?: () => void,
 ): ConfigHealthStateStore {
   const env = resolveConfigHealthStateEnv(deps);
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   let captured:
-    | { context: ReturnType<typeof captureAurotroneStateWorkerContext> }
+    | { context: ReturnType<typeof captureMaxStateWorkerContext> }
     | { error: unknown };
   try {
-    captured = { context: captureAurotroneStateWorkerContext({ path: databasePath, env }) };
+    captured = { context: captureMaxStateWorkerContext({ path: databasePath, env }) };
   } catch (error) {
     captured = { error };
   }
@@ -160,7 +160,7 @@ export function captureConfigHealthStateStore(
         const options = { path: databasePath, env: context.environment };
         const sharedOwner = !context.maintenanceScope && !context.existingSchemaPath;
         const readSource = sharedOwner
-          ? await getActiveAurotroneStateDatabaseReadSnapshotAsync(options)
+          ? await getActiveMaxStateDatabaseReadSnapshotAsync(options)
           : undefined;
         const receipt =
           sharedOwner &&
@@ -175,7 +175,7 @@ export function captureConfigHealthStateStore(
         if (receipt && cached?.receipt === receipt) {
           return cached.snapshot;
         }
-        const reply = await executeExistingAurotroneStateRead(
+        const reply = await executeExistingMaxStateRead(
           options,
           { type: "config.health.read", input: undefined },
           { context: captured.context, snapshotPreparation: "awaited" },
@@ -205,7 +205,7 @@ export function captureConfigHealthStateStore(
         const prior = previous.basis?.[configPath];
         const expected = previous.basis === null ? undefined : (prior ?? null);
         const updatedAtMs = Date.now();
-        const applied = await runAurotroneStateWorkerOperation(
+        const applied = await runMaxStateWorkerOperation(
           captured.context,
           (scope) =>
             scope.execute({
@@ -221,7 +221,7 @@ export function captureConfigHealthStateStore(
         return { status: expected === undefined ? "unavailable" : "conflict" };
       } catch (error) {
         if (
-          error instanceof AurotroneStateOwnershipError ||
+          error instanceof MaxStateOwnershipError ||
           findStartupMaintenanceRequiredError(error)
         ) {
           throw error;

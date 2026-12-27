@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolvePluginConfigContractsById } from "../plugins/config-contracts.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { collectEnabledInsecureOrDangerousFlagsFromCurrentSnapshot } from "./dangerous-config-flags-current.js";
@@ -21,8 +21,8 @@ vi.mock("../plugins/config-contracts.js", async () => {
   };
 });
 
-function asConfig(value: unknown): AurotroneConfig {
-  return value as AurotroneConfig;
+function asConfig(value: unknown): MaxConfig {
+  return value as MaxConfig;
 }
 
 describe("collectEnabledInsecureOrDangerousFlags current metadata snapshot", () => {

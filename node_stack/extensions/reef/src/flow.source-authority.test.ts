@@ -4,12 +4,12 @@ import path from "node:path";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateIdentity } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";
@@ -52,8 +52,8 @@ describe("Reef captured source authority", () => {
     async (direction) => {
       const directory = fs.mkdtempSync(path.join(os.tmpdir(), "reef-source-authority-"));
       directories.push(directory);
-      const originalEnv = { AUROTRONE_STATE_DIR: path.join(directory, "original") };
-      const alternateEnv = { AUROTRONE_STATE_DIR: path.join(directory, "alternate") };
+      const originalEnv = { MAX_STATE_DIR: path.join(directory, "original") };
+      const alternateEnv = { MAX_STATE_DIR: path.join(directory, "alternate") };
       const movingEnv = { ...originalEnv };
       const cfg = config();
       const peer = generateIdentity();
@@ -74,7 +74,7 @@ describe("Reef captured source authority", () => {
       };
       const revokeAndReroute = async () => {
         await original.remove("alice");
-        movingEnv.AUROTRONE_STATE_DIR = alternateEnv.AUROTRONE_STATE_DIR;
+        movingEnv.MAX_STATE_DIR = alternateEnv.MAX_STATE_DIR;
       };
       const flow = new ReefMessageFlow({
         config: cfg,
@@ -108,7 +108,7 @@ describe("Reef captured source authority", () => {
         const delivery = (await trust.readOutboundDelivery("alice", id))!;
         await delivery.reject("guard_deny");
         const { recovery } = delivery;
-        movingEnv.AUROTRONE_STATE_DIR = alternateEnv.AUROTRONE_STATE_DIR;
+        movingEnv.MAX_STATE_DIR = alternateEnv.MAX_STATE_DIR;
         const notice = { lastRejectionAt: 10_000 };
         await expect(recovery.reserve(notice)).resolves.toEqual({ kind: "reserved" });
         expect(

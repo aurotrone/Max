@@ -8,12 +8,12 @@ import {
 import { isPathInside } from "../infra/path-guards.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { resolveUserPath } from "../utils.js";
 
 const agentIdsByDir = new Map<string, Set<string>>();
 const preparedPaths = resolveGlobalMap<string, { key: string; close(): void }>(
-  Symbol.for("aurotrone.agentDirPreparedPaths"),
+  Symbol.for("max.agentDirPreparedPaths"),
   (paths) => {
     for (const prepared of paths.values()) {
       prepared.close();
@@ -39,7 +39,7 @@ function registryPath(
   preparedKey?: string,
 ): string {
   const pathname = path.resolve(resolveUserPath(agentDir, env));
-  const maintenance = getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true;
+  const maintenance = getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true;
   const cached = maintenance ? undefined : preparedPaths.get(pathname);
   if (cached) {
     return cached.key;
@@ -141,7 +141,7 @@ export async function resolveRegisteredAgentIdForDirAsync(
 ): Promise<string | undefined> {
   const pathname = path.resolve(resolveUserPath(agentDir, env));
   const cached =
-    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true
+    getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true
       ? undefined
       : preparedPaths.get(pathname);
   const key = cached?.key ?? (await resolveIdentityPathViaExistingAncestor(pathname));

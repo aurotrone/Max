@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -202,7 +202,7 @@ it.each([
 
 describe("setup routing", () => {
   const runSetup = (args: string | string[]) => runCli(args, "setup");
-  const configPath = "/tmp/aurotrone.json";
+  const configPath = "/tmp/max.json";
   function configSnapshot(sourceConfig = {}, exists = true) {
     config.mockResolvedValue({ exists, valid: true, path: configPath, sourceConfig });
   }
@@ -213,14 +213,14 @@ describe("setup routing", () => {
   beforeEach(() => configSnapshot({}, false));
 
   it("explains only the explicit offline request without reading setup config", async () => {
-    const args = ["--json", "--explain-error", "Aurotrone config is invalid"];
+    const args = ["--json", "--explain-error", "Max config is invalid"];
     await runSetup(args);
     const call = expectDefined(runtime.log.mock.calls[0], "offline JSON reply");
     expect(JSON.parse(call[0])).toEqual({
-      reply: expect.stringContaining("aurotrone config validate"),
+      reply: expect.stringContaining("max config validate"),
     });
     expectNoCalls(config, setup, wizard, systemAgent);
-    const argv = ["node", "aurotrone", "setup"];
+    const argv = ["node", "max", "setup"];
     expect(
       await isOfflineSetupExplanation({
         primary: "setup",
@@ -237,17 +237,17 @@ describe("setup routing", () => {
     async (homeKind) => {
       const customHome = homeKind !== "default";
       const configured = homeKind === "configured";
-      const home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-desktop-path-"));
+      const home = await fs.mkdtemp(path.join(os.tmpdir(), "max-desktop-path-"));
       try {
         const operatorHome = path.join(home, "operator-home");
         const stateDir = path.join(operatorHome, "state");
-        const configFile = path.join(stateDir, "aurotrone.json");
+        const configFile = path.join(stateDir, "max.json");
         const configBytes = Buffer.from(' {"gateway":{"mode":"remote"}}\n');
         if (configured) {
           await fs.mkdir(stateDir, { recursive: true });
           await fs.writeFile(configFile, configBytes);
         }
-        const launcher = path.join(home, ".aurotrone/bin/aurotrone");
+        const launcher = path.join(home, ".max/bin/max");
         await fs.mkdir(path.dirname(launcher), { recursive: true });
         const marker = {
           purpose: "gateway",
@@ -256,7 +256,7 @@ describe("setup routing", () => {
         };
         await fs.writeFile(
           launcher,
-          `#!/bin/sh\n# Aurotrone-Tauri runtime v1 ${JSON.stringify(marker)}\nprintf '%s\\n' "$HOME" "$AUROTRONE_HOME" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH"\nprintf 'desktop:%s:%s\\n' "$AUROTRONE_PROFILE" "$*"\n`,
+          `#!/bin/sh\n# Max-Tauri runtime v1 ${JSON.stringify(marker)}\nprintf '%s\\n' "$HOME" "$MAX_HOME" "$MAX_STATE_DIR" "$MAX_CONFIG_PATH"\nprintf 'desktop:%s:%s\\n' "$MAX_PROFILE" "$*"\n`,
           { mode: 0o755 },
         );
         const launcherBytes = await fs.readFile(launcher);
@@ -267,21 +267,21 @@ describe("setup routing", () => {
         );
         const env = {
           HOME: home,
-          AUROTRONE_HOME: customHome ? operatorHome : undefined,
-          AUROTRONE_PROFILE: configured ? "operator" : undefined,
-          AUROTRONE_STATE_DIR: configured ? stateDir : undefined,
-          AUROTRONE_CONFIG_PATH: configured ? configFile : undefined,
+          MAX_HOME: customHome ? operatorHome : undefined,
+          MAX_PROFILE: configured ? "operator" : undefined,
+          MAX_STATE_DIR: configured ? stateDir : undefined,
+          MAX_CONFIG_PATH: configured ? configFile : undefined,
           SHELL: "/bin/bash",
           PATH: "/usr/bin:/bin",
         };
         expect(
-          resolveCliNetworkProxyPolicy(["node", "aurotrone", "setup", "--terminal-path", launcher]),
+          resolveCliNetworkProxyPolicy(["node", "max", "setup", "--terminal-path", launcher]),
         ).toBe("bypass");
-        expect(resolveCliNetworkProxyPolicy(["node", "aurotrone", "setup"])).toBe("default");
+        expect(resolveCliNetworkProxyPolicy(["node", "max", "setup"])).toBe("default");
         expect(
           resolveCliNetworkProxyPolicy([
             "node",
-            "aurotrone",
+            "max",
             "setup",
             "--",
             "--terminal-path",
@@ -299,24 +299,24 @@ describe("setup routing", () => {
         });
         const output = execFileSync(
           "/bin/bash",
-          ["--noprofile", "--norc", "-c", ". \"$HOME/.bashrc\"; aurotrone qr 'literal argument'"],
+          ["--noprofile", "--norc", "-c", ". \"$HOME/.bashrc\"; max qr 'literal argument'"],
           {
-            env: { ...env, AUROTRONE_PROFILE: "operator" },
+            env: { ...env, MAX_PROFILE: "operator" },
             encoding: "utf8",
           },
         );
         expect(output.trimEnd().split("\n")).toEqual([
           home,
-          env.AUROTRONE_HOME ?? "",
-          env.AUROTRONE_STATE_DIR ?? "",
-          env.AUROTRONE_CONFIG_PATH ?? "",
+          env.MAX_HOME ?? "",
+          env.MAX_STATE_DIR ?? "",
+          env.MAX_CONFIG_PATH ?? "",
           "desktop:operator:qr literal argument",
         ]);
         expect(await fs.readFile(launcher)).toEqual(launcherBytes);
         if (configured) {
           expect(await fs.readFile(configFile)).toEqual(configBytes);
           expect(await fs.readdir(operatorHome)).toEqual(["state"]);
-          expect(await fs.readdir(stateDir)).toEqual(["aurotrone.json"]);
+          expect(await fs.readdir(stateDir)).toEqual(["max.json"]);
         } else {
           await expect(fs.lstat(operatorHome)).rejects.toMatchObject({ code: "ENOENT" });
         }
@@ -326,11 +326,11 @@ describe("setup routing", () => {
         ).toHaveLength(1);
         expect((await fs.readdir(home)).toSorted()).toEqual([
           ".bashrc",
-          ".aurotrone",
+          ".max",
           ".profile",
           ...(configured ? ["operator-home"] : []),
         ]);
-        expect(await fs.readdir(path.join(home, ".aurotrone"))).toEqual(["bin"]);
+        expect(await fs.readdir(path.join(home, ".max"))).toEqual(["bin"]);
       } finally {
         await fs.rm(home, { recursive: true, force: true });
       }
@@ -340,7 +340,7 @@ describe("setup routing", () => {
   it.each(["--baseline", "--mode remote", "--message status", "--json"])(
     "rejects terminal-only setup combined with %s before reading config",
     async (other) => {
-      await runSetup(["--terminal-path", "/missing/aurotrone", ...other.split(" ")]);
+      await runSetup(["--terminal-path", "/missing/max", ...other.split(" ")]);
       expectNoCalls(config, setup, wizard, systemAgent);
       expect(runtime.error).toHaveBeenCalledWith(
         expect.stringContaining("--terminal-path cannot be combined"),
@@ -360,7 +360,7 @@ describe("setup routing", () => {
       await withCliTty(true, async () => {
         await runSetup([]);
         expect(onboardingState.mock.calls).toEqual(
-          name === "pending inference" ? [["/tmp/aurotrone.json", sourceConfig]] : [],
+          name === "pending inference" ? [["/tmp/max.json", sourceConfig]] : [],
         );
         if (onboarding) {
           expectWizard({ json: false });
@@ -381,8 +381,8 @@ describe("setup routing", () => {
   });
 
   it("registers the hidden retired-name alias through lazy registration", async () => {
-    const program = new Command().name("aurotrone");
-    registerCoreCliCommands(program, createProgramContext(), ["node", "aurotrone", "--help"]);
+    const program = new Command().name("max");
+    registerCoreCliCommands(program, createProgramContext(), ["node", "max", "--help"]);
     expect(program.helpInformation()).not.toContain("crestodian");
     await program.parseAsync(["crestodian", "--message", "status"], { from: "user" });
     expect(systemAgent).toHaveBeenCalledWith(

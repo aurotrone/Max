@@ -38,14 +38,14 @@ vi.mock("./models-config.providers.implicit.js", async (importOriginal) => ({
 installModelsConfigTestHooks();
 
 let setRuntimeConfigSnapshot: typeof import("../config/io.js").setRuntimeConfigSnapshot;
-let ensureAurotroneModelsJson: typeof import("./models-config.js").ensureAurotroneModelsJson;
+let ensureMaxModelsJson: typeof import("./models-config.js").ensureMaxModelsJson;
 let planModelsJsonForTest: typeof import("./models-config.plan.test-support.js").planModelsJsonForTest;
 let readGeneratedModelsJson: typeof import("./models-config.test-utils.js").readGeneratedModelsJson;
-const fixtureSuite = createFixtureSuite("aurotrone-models-runtime-source-");
+const fixtureSuite = createFixtureSuite("max-models-runtime-source-");
 beforeAll(async () => {
   await fixtureSuite.setup();
   ({ setRuntimeConfigSnapshot } = await import("../config/io.js"));
-  ({ ensureAurotroneModelsJson } = await import("./models-config.js"));
+  ({ ensureMaxModelsJson } = await import("./models-config.js"));
   ({ planModelsJsonForTest } = await import("./models-config.plan.test-support.js"));
   ({ readGeneratedModelsJson } = await import("./models-config.test-utils.js"));
 });
@@ -98,21 +98,21 @@ it("invalidates cached readiness when projected config changes under the same ru
   await withTempEnv(MODELS_CONFIG_IMPLICIT_ENV_VARS, async () => {
     unsetEnv(MODELS_CONFIG_IMPLICIT_ENV_VARS);
     const candidate = (baseUrl: string, value: string) => {
-      const headers = { ...runtime.headers, "X-Aurotrone-Test": value };
+      const headers = { ...runtime.headers, "X-Max-Test": value };
       return config({ openai: { ...runtime, baseUrl, headers } });
     };
     setRuntimeConfigSnapshot(config({ openai: runtime }), config({ openai: source }));
-    await ensureAurotroneModelsJson(candidate(runtime.baseUrl!, "one"), agentDir);
+    await ensureMaxModelsJson(candidate(runtime.baseUrl!, "one"), agentDir);
     const expectProtectedProvider = async (value: string) => {
       const { providers } = await readGeneratedModelsJson<ModelsJson>(agentDir);
       expect(providers.openai).toMatchObject({
         ...protectedSecrets,
         baseUrl: runtime.baseUrl,
-        headers: { ...protectedSecrets.headers, "X-Aurotrone-Test": value },
+        headers: { ...protectedSecrets.headers, "X-Max-Test": value },
       });
     };
     await expectProtectedProvider("one");
-    await ensureAurotroneModelsJson(candidate("https://mirror.example/v1", "two"), agentDir);
+    await ensureMaxModelsJson(candidate("https://mirror.example/v1", "two"), agentDir);
     await expectProtectedProvider("two");
   });
 });
@@ -125,7 +125,7 @@ it.each<Providers>([
   const plan = await planModelsJsonForTest({
     cfg: config({ openai: runtime }),
     sourceConfigForSecrets: config(providers),
-    agentDir: "/tmp/aurotrone-models-plan",
+    agentDir: "/tmp/max-models-plan",
     env: {},
   });
   assert(plan.action === "write");

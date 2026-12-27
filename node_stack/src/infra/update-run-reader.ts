@@ -1,21 +1,21 @@
 import fs from "node:fs";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import type {
-  AurotroneStateDatabaseOptions,
-  AurotroneStateSchemaReadAdmission,
-} from "../state/aurotrone-state-db-contract.js";
-import { createAurotroneStateCurrentWarmReader } from "../state/aurotrone-state-db-current-reader.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+  MaxStateDatabaseOptions,
+  MaxStateSchemaReadAdmission,
+} from "../state/max-state-db-contract.js";
+import { createMaxStateCurrentWarmReader } from "../state/max-state-db-current-reader.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-  readCurrentAurotroneStateDatabaseContentVersion,
-  resolveAurotroneStateReadPath,
-} from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { allowsMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
-import type { AurotroneStateReadOptions } from "../state/aurotrone-state-read.types.js";
+  readCurrentMaxStateDatabaseContentVersion,
+  resolveMaxStateReadPath,
+} from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { allowsMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
+import type { MaxStateReadOptions } from "../state/max-state-read.types.js";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "./kysely-sync.js";
 import { hasVerifiedLiveSqliteOwner } from "./sqlite-live-owner.js";
 import { withUpdateRunRead } from "./update-run-read-admission.js";
@@ -34,7 +34,7 @@ import {
 
 export function getUpdateRun(
   runId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UpdateRunRecord | undefined {
   return withUpdateRunRead(
     ({ db }) => (tableExists(db, "update_runs") ? readUpdateRunRecord(db, runId) : undefined),
@@ -43,12 +43,12 @@ export function getUpdateRun(
 }
 
 export function findActiveUpdateRun(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UpdateRunRecord | undefined {
   return withUpdateRunRead(({ db }) => readActiveUpdateRun(db), options);
 }
 
-export function readUpdateRunResolutionHistory(options: AurotroneStateDatabaseOptions = {}): {
+export function readUpdateRunResolutionHistory(options: MaxStateDatabaseOptions = {}): {
   failure?: UpdateRunRecord;
   outcome?: UpdateRunRecord;
 } {
@@ -79,7 +79,7 @@ export function readUpdateRunResolutionHistory(options: AurotroneStateDatabaseOp
 
 export async function getUpdateRunAsync(
   runId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<UpdateRunRecord | undefined> {
   return await withArtifactPreservingStateReads(() =>
     readUpdateRunAsync(runId, options, { preferIndependentWarmRead: true }),
@@ -88,7 +88,7 @@ export async function getUpdateRunAsync(
 
 export function getUpdateRunForProgressAsync(
   runId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   signal?: AbortSignal,
 ): Promise<UpdateRunRecord | undefined> {
   return readUpdateRunAsync(runId, options, { live: true, signal });
@@ -96,10 +96,10 @@ export function getUpdateRunForProgressAsync(
 
 async function readUpdateRunAsync(
   runId: string,
-  options: AurotroneStateDatabaseOptions,
-  readOptions: AurotroneStateReadOptions,
+  options: MaxStateDatabaseOptions,
+  readOptions: MaxStateReadOptions,
 ): Promise<UpdateRunRecord | undefined> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "updateRuns.get", runId },
     readOptions,
@@ -112,8 +112,8 @@ async function readUpdateRunAsync(
 
 export function listUpdateRuns(
   input: UpdateRunListInput = {},
-  options: AurotroneStateDatabaseOptions & { allowNativeRead?: true } = {},
-  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
+  options: MaxStateDatabaseOptions & { allowNativeRead?: true } = {},
+  openStateSchemaReadAdmission?: MaxStateSchemaReadAdmission,
 ): UpdateRunRecord[] {
   return (
     withUpdateRunRead(
@@ -126,10 +126,10 @@ export function listUpdateRuns(
 
 export function createUpdateRunAdmissionReader(
   input: UpdateRunListInput,
-  options: AurotroneStateDatabaseOptions,
-  openStateSchemaReadAdmission: AurotroneStateSchemaReadAdmission,
+  options: MaxStateDatabaseOptions,
+  openStateSchemaReadAdmission: MaxStateSchemaReadAdmission,
 ): () => UpdateRunRecord[] {
-  const readWarm = createAurotroneStateCurrentWarmReader(
+  const readWarm = createMaxStateCurrentWarmReader(
     ({ db }) => readUpdateRuns(db, input),
     options,
     openStateSchemaReadAdmission,
@@ -145,8 +145,8 @@ export function createUpdateRunAdmissionReader(
       previous = undefined;
       return warm.value;
     }
-    const pathname = resolveAurotroneStateReadPath(options);
-    const scope = getAurotroneDatabaseMaintenanceScope();
+    const pathname = resolveMaxStateReadPath(options);
+    const scope = getMaxDatabaseMaintenanceScope();
     if (
       (scope && allowsMaintenanceLiveAuthorityReads(scope, pathname)) ||
       (fs.existsSync(`${pathname}-wal`) &&
@@ -160,7 +160,7 @@ export function createUpdateRunAdmissionReader(
         openStateSchemaReadAdmission,
       );
     }
-    const version = readCurrentAurotroneStateDatabaseContentVersion(options);
+    const version = readCurrentMaxStateDatabaseContentVersion(options);
     if (version !== undefined && previous?.version === version) {
       return previous.runs;
     }
@@ -168,7 +168,7 @@ export function createUpdateRunAdmissionReader(
     const runs = listUpdateRuns(input, options, openStateSchemaReadAdmission);
     if (
       version !== undefined &&
-      version === readCurrentAurotroneStateDatabaseContentVersion(options)
+      version === readCurrentMaxStateDatabaseContentVersion(options)
     ) {
       previous = { version, runs };
     }
@@ -177,14 +177,14 @@ export function createUpdateRunAdmissionReader(
 }
 
 export async function getUpdateRunStatusAsync(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<{ activeRun?: UpdateRunRecord; lastRun?: UpdateRunRecord }> {
   return readUpdateRunStatusAsync("updateRuns.status", options);
 }
 
 export async function getUpdateRunHistoryStatusAsync(
-  options: AurotroneStateDatabaseOptions = {},
-  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
+  options: MaxStateDatabaseOptions = {},
+  readOptions: Pick<MaxStateReadOptions, "current"> = {},
 ): Promise<{
   activeRun?: UpdateRunRecord;
   lastRun?: UpdateRunRecord;
@@ -195,10 +195,10 @@ export async function getUpdateRunHistoryStatusAsync(
 
 async function readUpdateRunStatusAsync(
   type: "updateRuns.status" | "updateRuns.historyStatus",
-  options: AurotroneStateDatabaseOptions,
-  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
+  options: MaxStateDatabaseOptions,
+  readOptions: Pick<MaxStateReadOptions, "current"> = {},
 ) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type },
     { ...readOptions, preferIndependentWarmRead: true },
@@ -208,11 +208,11 @@ async function readUpdateRunStatusAsync(
 
 export async function listUpdateRunsAsync(
   input: UpdateRunListInput = {},
-  options: AurotroneStateDatabaseOptions = {},
-  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
+  options: MaxStateDatabaseOptions = {},
+  readOptions: Pick<MaxStateReadOptions, "current"> = {},
 ): Promise<UpdateRunRecord[]> {
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingAurotroneStateRead(
+    executeExistingMaxStateRead(
       options,
       { type: "updateRuns.list", input: { ...input } },
       { ...readOptions, preferIndependentWarmRead: true },
@@ -225,7 +225,7 @@ export async function listUpdateRunsAsync(
 }
 
 export function getLatestUpdateFetchFailure(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UpdateFetchFailure | undefined {
   return withUpdateRunRead(({ db }) => {
     if (!tableExists(db, "update_runs")) {

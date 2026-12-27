@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: zai-glm-binary
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/da21ab6a7ec10e3de4d17a481c136dc37e9e910e/extensions/zai/provider-policy-api.ts
+    - uri: https://github.com/max/Max/blob/da21ab6a7ec10e3de4d17a481c136dc37e9e910e/extensions/zai/provider-policy-api.ts
       revision: da21ab6a7ec10e3de4d17a481c136dc37e9e910e
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [zai]
   runtimes: [embedded]

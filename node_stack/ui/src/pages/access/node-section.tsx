@@ -153,8 +153,8 @@ export function NodeSection(props: {
       </div>
       <Show when={!props.onlyInvite}>
         <p class="ocid-access__hint">
-          Computers connected through Aurotrone ID. Removing only their pairing in Devices makes the
-          next pairing manual; it does not remove Aurotrone ID access.
+          Computers connected through Max ID. Removing only their pairing in Devices makes the
+          next pairing manual; it does not remove Max ID access.
         </p>
       </Show>
       <ul class="ocid-access__list">

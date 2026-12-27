@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   assertOperatorModelAllowed,
   createOperatorModelSelectionAssertion,
@@ -19,7 +19,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { prepareUserModelAccountAuthority } from "../../state/user-model-account-operations.js";
@@ -67,7 +67,7 @@ async function resolveStoredNumericProfileModelDirective(
 
 export async function resolveModelSelectionFromDirective(params: {
   directives: InlineDirectives;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   defaultProvider: string;
   defaultModel: string | undefined;

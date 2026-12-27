@@ -10,7 +10,7 @@ const manualUpdateMessage = "Install the latest system package from the release 
 const manualUpdatePayload = {
   version: "2026.9.10",
   notes: null,
-  releaseUrl: "https://github.com/aurotrone/aurotrone/releases/latest",
+  releaseUrl: "https://github.com/max/Max/releases/latest",
 };
 type Payload = Record<string, unknown>;
 const settle = (pending: Promise<unknown>) => pending.then(yieldToDashboard);
@@ -122,7 +122,7 @@ test("automatic setup failure returns to Gateway choices with the native error",
 test("missing CLI mode offers installation without retrying bootstrap", async () => {
   const h = await mountDashboard("?mode=missingCli");
 
-  assert.equal(h.text("#title"), "Aurotrone needs the CLI");
+  assert.equal(h.text("#title"), "Max needs the CLI");
   assert.equal(h.hidden("#install-controls"), false);
   assert.equal(h.called("bootstrap"), false);
 });
@@ -146,7 +146,7 @@ test.each([
   const h = await mountDashboard("?mode=missingCli");
   h.emit(event, {
     ...payload,
-    notes: "<!-- aurotrone-release-publication:docs-v1 -->\n## Changes\n\n- A release fix.",
+    notes: "<!-- max-release-publication:docs-v1 -->\n## Changes\n\n- A release fix.",
   });
 
   assert.equal(h.text("#update-message"), message);
@@ -165,7 +165,7 @@ test("failed release-page opening retains a retry that clears the error on succe
   opening.reject(new Error("Browser unavailable"));
   await settle(opening.promise.catch(() => {}));
 
-  assert.equal(h.text("#update-title"), "Aurotrone couldn’t open the release page");
+  assert.equal(h.text("#update-title"), "Max couldn’t open the release page");
   assert.equal(
     h.text("#update-message"),
     `In your browser, go to ${manualUpdatePayload.releaseUrl}`,
@@ -297,7 +297,7 @@ test.each([
   "%s %s describes service ownership (release: %s)",
   async (platform, phase, releaseBuild) => {
     const externalService = platform === "freebsd";
-    const installFailure = "Fixture: start the Gateway with aurotrone gateway run, then retry.";
+    const installFailure = "Fixture: start the Gateway with max gateway run, then retry.";
     const h = await mountDashboard("", undefined, undefined, async (command) => {
       if (command === "discover_gateways") {
         return [];
@@ -314,15 +314,15 @@ test.each([
     const description = h.text("#description") ?? "";
     const subtitle = h.text("#local-subtitle") ?? "";
     if (externalService) {
-      assert.match(description, /aurotrone package service/);
-      assert.match(description, /aurotrone gateway run/);
+      assert.match(description, /max package service/);
+      assert.match(description, /max gateway run/);
       assert.match(description, /same account you used for onboarding/);
       assert.match(subtitle, /Gateway you start/);
       assert.doesNotMatch(`${description} ${subtitle}`, /starts automatically|installs everything/);
     } else {
       assert.equal(
         description,
-        "Most people choose this computer. Aurotrone installs everything and keeps your assistant running in the background.",
+        "Most people choose this computer. Max installs everything and keeps your assistant running in the background.",
       );
       assert.equal(subtitle, "Private to this computer. Installs and starts automatically.");
     }
@@ -331,8 +331,8 @@ test.each([
     assert.equal(
       h.text("#install-hint"),
       externalService
-        ? "Installs the CLI in ~/.aurotrone using your system Node.js and npm."
-        : "Installs Aurotrone and its managed runtime in ~/.aurotrone.",
+        ? "Installs the CLI in ~/.max using your system Node.js and npm."
+        : "Installs Max and its managed runtime in ~/.max.",
     );
     if (phase === "unconfigured") {
       assert.deepEqual(
@@ -353,7 +353,7 @@ test.each([
       await h.actions.install();
     }
     if (phase === "missingCli") {
-      assert.equal(h.text("#title"), "Aurotrone needs attention");
+      assert.equal(h.text("#title"), "Max needs attention");
       assert.equal(h.text("#description"), installFailure);
       assert.equal(h.text("#log-status"), "FAILED");
       assert.equal(h.hidden("#install-controls"), false);

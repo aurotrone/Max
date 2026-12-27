@@ -289,7 +289,7 @@ describe("runReplyAgent media path normalization", () => {
   }
 
   async function nativeImage() {
-    const tmpDir = tempDirs.make("aurotrone-native-agent-media-");
+    const tmpDir = tempDirs.make("max-native-agent-media-");
     const imagePath = path.join(tmpDir, "photo.png");
     await writeFile(
       imagePath,
@@ -381,7 +381,7 @@ describe("runReplyAgent media path normalization", () => {
     expect(call?.images?.[0]?.data).toHaveLength(92);
   });
 
-  it("does not pass recent history images as unlabeled native Aurotrone images", async () => {
+  it("does not pass recent history images as unlabeled native Max images", async () => {
     const { imagePath } = await nativeImage();
 
     await runTurn(

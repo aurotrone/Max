@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../packages/ai/src/utils/system-prompt-cache-boundary.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildAgentRuntimePlan } from "./runtime-plan/build.js";
 import { buildAgentSystemPrompt } from "./system-prompt.js";
 import { resolveAgentToolSurfacePlan } from "./tool-surface-model-plan.js";
@@ -26,7 +26,7 @@ function readRenderedProviderBlocks(stable: string, style?: string, behavior?: s
 }
 
 function preparedToolSettings(
-  tools?: AurotroneConfig["tools"],
+  tools?: MaxConfig["tools"],
   model?: Parameters<typeof resolveAgentToolSurfacePlan>[0]["model"],
 ) {
   const plan = resolveAgentToolSurfacePlan({
@@ -51,7 +51,7 @@ const routes = [
     modelId: "gpt-5.4",
     api: "openai-responses",
     baseUrl: "https://api.openai.com/v1",
-    runtime: "aurotrone",
+    runtime: "max",
     authMode: "api-key",
     authRequirement: "api-key",
     personality: "friendly",
@@ -79,7 +79,7 @@ const routes = [
     modelId: "openai/gpt-5.4",
     api: "openai-completions",
     baseUrl: "https://openrouter.ai/api/v1",
-    runtime: "aurotrone",
+    runtime: "max",
     authMode: "api-key",
     authRequirement: "api-key",
     personality: "off",
@@ -93,7 +93,7 @@ const routes = [
     modelId: "openai-gpt-56-sol",
     api: "openai-completions",
     baseUrl: "https://api.venice.ai/api/v1",
-    runtime: "aurotrone",
+    runtime: "max",
     authMode: "api-key",
     authRequirement: "api-key",
     personality: "off",
@@ -107,7 +107,7 @@ const routes = [
     modelId: "gpt-6-luna",
     api: "openai-responses",
     baseUrl: "https://api.openai.com/v1",
-    runtime: "aurotrone",
+    runtime: "max",
     authMode: "api-key",
     authRequirement: "api-key",
     personality: "friendly",
@@ -121,7 +121,7 @@ describe("model profile parity at attempt preparation", () => {
   it.each(routes)("preserves the prepared $name route and provider defaults", (row) => {
     const { provider, modelId, api, baseUrl, runtime, authMode, authRequirement, personality } =
       row;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false, entries: { openai: { config: { personality } } } },
     };
     const modelRoute = {

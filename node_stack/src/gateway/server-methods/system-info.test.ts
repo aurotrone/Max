@@ -1,5 +1,5 @@
 import os from "node:os";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { validateSystemInfoResult } from "../../../packages/gateway-protocol/src/index.js";
 import * as diskSpace from "../../infra/disk-space.js";
@@ -262,7 +262,7 @@ describe("system.info", () => {
   ])(
     "bounds state-volume reads across clock steps and path changes ($unavailable, $wallClockStep)",
     async ({ unavailable, wallClockStep }) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", "/system-info-first");
+      vi.stubEnv("MAX_STATE_DIR", "/system-info-first");
       vi.spyOn(process, "uptime").mockReturnValue(123);
       vi.spyOn(os, "uptime").mockReturnValue(456);
       vi.spyOn(process, "memoryUsage").mockReturnValue(process.memoryUsage());
@@ -304,7 +304,7 @@ describe("system.info", () => {
         diskAvailableBytes: 256,
         diskPath: "/system-info-first",
       });
-      vi.stubEnv("AUROTRONE_STATE_DIR", "/system-info-second");
+      vi.stubEnv("MAX_STATE_DIR", "/system-info-second");
       await request();
       expect(readDisk).toHaveBeenCalledTimes(3);
       expect(respond.mock.calls[3]?.[1]).toMatchObject({ diskPath: "/system-info-second" });
@@ -341,7 +341,7 @@ describe("system.info", () => {
   );
 
   it("withholds host paths from read-only callers while keeping state-volume capacity", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/home/operator/.aurotrone-private");
+    vi.stubEnv("MAX_STATE_DIR", "/home/operator/.max-private");
     vi.spyOn(diskSpace, "tryReadDiskSpace").mockImplementation((targetPath) => ({
       targetPath,
       checkedPath: targetPath,
@@ -369,8 +369,8 @@ describe("system.info", () => {
     expect(readOnly.disks).toBeUndefined();
     expect(readOnly).toMatchObject({ diskTotalBytes: 4096, diskAvailableBytes: 1024 });
     expect(admin).toMatchObject({
-      diskPath: "/home/operator/.aurotrone-private",
-      disks: [{ path: "/home/operator/.aurotrone-private", totalBytes: 4096, availableBytes: 1024 }],
+      diskPath: "/home/operator/.max-private",
+      disks: [{ path: "/home/operator/.max-private", totalBytes: 4096, availableBytes: 1024 }],
     });
   });
 });

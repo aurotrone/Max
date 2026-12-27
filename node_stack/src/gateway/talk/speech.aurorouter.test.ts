@@ -1,6 +1,6 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { withServer, withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { invokeTalkSpeakDirect } from "./test-helpers.js";
@@ -90,7 +90,7 @@ describe("Talk catalog-selected AuroRouter speech", () => {
             );
           },
           async (baseUrl) => {
-            const cfg: AurotroneConfig = {
+            const cfg: MaxConfig = {
               plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
               models: {
                 providers: {

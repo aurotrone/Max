@@ -1,7 +1,7 @@
-import { formatByteSize } from "@aurotrone/normalization-core";
+import { formatByteSize } from "@max/normalization-core";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
-import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AurotroneConfig } from "../types.js";
+import { isIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { MaxConfig } from "../types.js";
 import { withSessionColdStorageInventory } from "./session-cold-storage-targets.js";
 import { withSessionHistoryWorkerDatabases } from "./session-transcript-worker-runtime.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
@@ -16,7 +16,7 @@ function formatBytes(bytes: number): string {
 }
 
 export async function readSessionMaintenanceWarnings(
-  config: AurotroneConfig,
+  config: MaxConfig,
   signal = getAsyncWorkSignal(),
 ) {
   const maintenance = resolveMaintenanceConfigFromInput(config.session?.maintenance);
@@ -35,7 +35,7 @@ export async function readSessionMaintenanceWarnings(
               .filter(
                 ({ database, readIdentity }) =>
                   readIdentity.key.startsWith("file:") &&
-                  !isIncognitoAurotroneAgentSqlitePath(database.path, {
+                  !isIncognitoMaxAgentSqlitePath(database.path, {
                     agentId: database.agentId,
                     env,
                   }),
@@ -87,7 +87,7 @@ export async function readSessionMaintenanceWarnings(
               }
               if (limits.length > 0) {
                 warnings.push(
-                  `${database.agentId}: ${limits.join(" ")} Warn mode does not apply this cleanup; protected data can keep the store over its limits. Preview without changes: aurotrone sessions cleanup --dry-run --enforce --agent ${database.agentId}`,
+                  `${database.agentId}: ${limits.join(" ")} Warn mode does not apply this cleanup; protected data can keep the store over its limits. Preview without changes: max sessions cleanup --dry-run --enforce --agent ${database.agentId}`,
                 );
               }
             }

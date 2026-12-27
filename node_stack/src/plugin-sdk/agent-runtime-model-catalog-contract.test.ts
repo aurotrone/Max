@@ -18,7 +18,7 @@ import {
   loadModelCatalog,
   loadPreparedModelCatalog,
   resolveThinkingDefaultWithRuntimeCatalog,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 
 beforeEach(() => {
   mocks.getSnapshot.mockReset().mockReturnValue({ entries, routeVariants: [] });
@@ -77,7 +77,7 @@ it("accepts legacy options without overriding lifecycle metadata", async () => {
   const options = {
     agentDir: "/tmp/plugin-agent",
     config: {},
-    env: { AUROTRONE_STATE_DIR: "/tmp/plugin-state" },
+    env: { MAX_STATE_DIR: "/tmp/plugin-state" },
     readOnly: true,
     workspaceDir: "/tmp/plugin-workspace",
   };

@@ -1,6 +1,6 @@
 import { setConfigValueAtPath } from "../../../config/config-paths.js";
 import type { LegacyConfigMigrationContext } from "../../../config/legacy.shared.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { LEGACY_CONFIG_MIGRATIONS } from "./legacy-config-migrations.js";
 
 export function configAt(paths: Record<string, unknown>) {
@@ -15,7 +15,7 @@ export function migrateLegacyConfigForTest(
   raw: unknown,
   context?: LegacyConfigMigrationContext,
 ): {
-  config: AurotroneConfig | null;
+  config: MaxConfig | null;
   changes: string[];
 } {
   if (!raw || typeof raw !== "object") {
@@ -31,5 +31,5 @@ export function migrateLegacyConfigForTest(
   );
   return visibleChanges.length === 0
     ? { config: null, changes: visibleChanges }
-    : { config: next as AurotroneConfig, changes: visibleChanges };
+    : { config: next as MaxConfig, changes: visibleChanges };
 }

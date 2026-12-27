@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, it } from "vitest";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -25,7 +25,7 @@ it("registers static nodeHostCommands without activation", () => {
     };`,
   });
 
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     cache: false,
     activate: false,
     workspaceDir: plugin.dir,

@@ -10,7 +10,7 @@ The Gateway serves a small **browser Control UI** (Vite + Lit) from the same por
 
 - default: `http://<host>:18789/`
 - with `gateway.tls.enabled: true`: `https://<host>:18789/`
-- optional prefix: set `gateway.controlUi.basePath` (e.g. `/aurotrone`)
+- optional prefix: set `gateway.controlUi.basePath` (e.g. `/max`)
 
 Capabilities live in [Control UI](/web/control-ui). This page covers bind modes, security, and other web-facing surfaces.
 
@@ -21,7 +21,7 @@ Control UI is **enabled by default** when assets are present (`dist/control-ui`)
 ```json5
 {
   gateway: {
-    controlUi: { enabled: true, basePath: "/aurotrone" }, // basePath optional
+    controlUi: { enabled: true, basePath: "/max" }, // basePath optional
   },
 }
 ```
@@ -52,7 +52,7 @@ When `hooks.enabled=true`, the Gateway also exposes a webhook endpoint on the sa
     Start the gateway:
 
     ```bash
-    aurotrone gateway
+    max gateway
     ```
 
     Open `https://<magicdns>/` (or your configured `gateway.controlUi.basePath`).
@@ -64,7 +64,7 @@ When `hooks.enabled=true`, the Gateway also exposes a webhook endpoint on the sa
       gateway: {
         bind: "loopback",
         tailscale: { mode: "funnel" },
-        auth: { mode: "password" }, // or AUROTRONE_GATEWAY_PASSWORD
+        auth: { mode: "password" }, // or MAX_GATEWAY_PASSWORD
       },
     }
     ```

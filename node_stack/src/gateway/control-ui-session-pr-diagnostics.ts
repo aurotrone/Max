@@ -1,6 +1,6 @@
 import { channel } from "node:diagnostics_channel";
 
-const diagnostics = channel("aurotrone.gateway.session-pr");
+const diagnostics = channel("max.gateway.session-pr");
 
 export function recordSessionPrDiagnostic(
   phase: string,

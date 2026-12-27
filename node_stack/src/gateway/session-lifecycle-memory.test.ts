@@ -15,7 +15,7 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory session lifecycle opened SQLite")
 vi.mock("node:worker_threads", memoryIO.worker("Memory session lifecycle allocated a worker"));
 
 const key = "agent:main:dashboard:incognito-lifecycle";
-const path = "/synthetic/lifecycle/agents/main/agent/incognito-aurotrone-agent.sqlite";
+const path = "/synthetic/lifecycle/agents/main/agent/incognito-max-agent.sqlite";
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 
@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 async function fixture() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/lifecycle");
+  vi.stubEnv("MAX_STATE_DIR", "/synthetic/lifecycle");
   const owner = memorySessionActorOwners.get({ agentId: "main", path });
   const actor = await owner.acquire({ database: owner.identity, sessionKey: key }, lifetime);
   const storage = actor.storage!;

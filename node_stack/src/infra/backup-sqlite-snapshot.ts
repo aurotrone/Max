@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { isMainThread } from "node:worker_threads";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
 import {
   sealBackupResourceInventory,
   createBackupResourcePlan,
@@ -13,27 +13,27 @@ import {
 } from "../commands/backup-resource-inventory.js";
 import type { BackupManifestPostgresAnchor } from "../commands/backup-verify-manifest.js";
 import { prepareSessionArchiveSnapshot } from "../config/sessions/session-cold-storage-backup.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { capturePostgresBackup, readBackupEngineImage } from "../snapshot/database-backup.js";
 import { listDefaultAgentDatabasePaths } from "../state/agent-database-path-discovery.js";
-import type { AurotroneRegisteredAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
-import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
-import { readAurotroneAgentDatabaseRegistryRows } from "../state/aurotrone-agent-db-registry.read.js";
-import { assertAurotroneStateDatabaseOwner } from "../state/aurotrone-state-db-maintenance.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { MaxRegisteredAgentDatabase } from "../state/max-agent-db-contract.js";
+import { assertMaxAgentDatabaseOwner } from "../state/max-agent-db-maintenance.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
+import { readMaxAgentDatabaseRegistryRows } from "../state/max-agent-db-registry.read.js";
+import { assertMaxStateDatabaseOwner } from "../state/max-state-db-maintenance.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  resolveAurotroneRegisteredAgentDatabasePath,
-  resolveAurotroneStateSqlitePath,
+  resolveMaxRegisteredAgentDatabasePath,
+  resolveMaxStateSqlitePath,
   resolveQuarantineStorePath,
-} from "../state/aurotrone-state-db.paths.js";
+} from "../state/max-state-db.paths.js";
 import {
-  sanitizeAurotroneGlobalStateSnapshot,
-  sanitizeAurotroneStateLeaseRows,
-} from "../state/aurotrone-state-snapshot-sanitizer.js";
+  sanitizeMaxGlobalStateSnapshot,
+  sanitizeMaxStateLeaseRows,
+} from "../state/max-state-snapshot-sanitizer.js";
 import type { ReportBackupProgress, BackupProgressStage } from "./backup-progress.js";
 import { createBackupSqliteDiscovery } from "./backup-sqlite-discovery.js";
 import {
@@ -87,9 +87,9 @@ function findLegacyAuditBackupStateChange(
 
 export async function discoverBackupDatabasePaths(params: {
   stateDir: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
-  agentRegistry?: readonly AurotroneRegisteredAgentDatabase[];
+  agentRegistry?: readonly MaxRegisteredAgentDatabase[];
 }): Promise<string[]> {
   if (
     isMainThread &&
@@ -171,11 +171,11 @@ export async function createBackupSqliteSnapshotPlan(params: {
   let sharedDatabaseSourcePath: string | undefined;
   let capturedAgents: Array<{ role: "agent"; agentId: string; sourcePath: string }> = [];
   function captureAgentRegistry(database: DatabaseSync, archiveSourcePath: string) {
-    capturedAgents = readAurotroneAgentDatabaseRegistryRows(database, archiveSourcePath).map(
+    capturedAgents = readMaxAgentDatabaseRegistryRows(database, archiveSourcePath).map(
       (row) => ({
         role: "agent" as const,
         agentId: normalizeAgentId(row.agent_id),
-        sourcePath: resolveAurotroneRegisteredAgentDatabasePath(archiveSourcePath, row.path),
+        sourcePath: resolveMaxRegisteredAgentDatabasePath(archiveSourcePath, row.path),
       }),
     );
   }
@@ -199,7 +199,7 @@ export async function createBackupSqliteSnapshotPlan(params: {
     const sourceDatabasePath = sourceGroup.sourcePath;
     assertNotUpdateCapturePath(archiveSourcePath, params.resources.stateDir);
     assertNotUpdateCapturePath(sourceDatabasePath, params.resources.stateDir);
-    const sourcePath = path.join(params.tempDir, `aurotrone-state-db-${snapshots.length}.sqlite`);
+    const sourcePath = path.join(params.tempDir, `max-state-db-${snapshots.length}.sqlite`);
     const stages = {
       "source-acquisition": "sqlite-source-acquisition",
       "source-integrity": "sqlite-source-integrity",
@@ -266,9 +266,9 @@ export async function createBackupSqliteSnapshotPlan(params: {
                   return;
                 }
                 if (canonicalSource.role === "global") {
-                  assertAurotroneStateDatabaseOwner(database, { pathname });
+                  assertMaxStateDatabaseOwner(database, { pathname });
                 } else if (canonicalSource.role === "agent") {
-                  assertAurotroneAgentDatabaseOwner(database, {
+                  assertMaxAgentDatabaseOwner(database, {
                     agentId: canonicalSource.agentId,
                     pathname,
                   });
@@ -293,10 +293,10 @@ export async function createBackupSqliteSnapshotPlan(params: {
                   "Legacy audit database rows changed during SQLite backup",
                 );
               }
-              sanitizeAurotroneGlobalStateSnapshot(database);
+              sanitizeMaxGlobalStateSnapshot(database);
               rewriteLegacyAuditBackupCheckpoints(database, params.legacyAuditSnapshots);
             } else if (canonicalSource?.role === "agent") {
-              sanitizeAurotroneStateLeaseRows(database);
+              sanitizeMaxStateLeaseRows(database);
             } else if (
               canonicalSource?.role === "client" &&
               tableExists(database, "native_exec_socket_credentials")
@@ -356,8 +356,8 @@ export async function createBackupSqliteSnapshotPlan(params: {
       });
       if (canonicalSource?.role === "global") {
         capturedAgents = (
-          await inspectAurotroneRegisteredAgentDatabases({
-            env: { ...process.env, AUROTRONE_STATE_DIR: params.resources.stateDir },
+          await inspectMaxRegisteredAgentDatabases({
+            env: { ...process.env, MAX_STATE_DIR: params.resources.stateDir },
             includeIncompatibleSchemaVersions: true,
           })
         ).map(({ agentId, path: registeredPath }) => ({
@@ -423,9 +423,9 @@ export async function createBackupSqliteSnapshotPlan(params: {
   const headerIndexPath = path.join(params.tempDir, "sqlite-header-index");
   using headerIndex = openNodeSqliteDatabase(headerIndexPath);
   const discovery = createBackupSqliteDiscovery({ headerIndex, onProgress: params.onProgress });
-  const globalPath = resolveAurotroneStateSqlitePath({
+  const globalPath = resolveMaxStateSqlitePath({
     ...process.env,
-    AUROTRONE_STATE_DIR: params.resources.stateDir,
+    MAX_STATE_DIR: params.resources.stateDir,
   });
   const globalEntry = await fs.lstat(globalPath, { bigint: true }).catch(ignoreMissingSource);
   let globalIdentity: BigIntStats | undefined;
@@ -477,20 +477,20 @@ export async function createBackupSqliteSnapshotPlan(params: {
     {
       role: "client",
       sourcePath: resolveClientCredentialStorePath({
-        AUROTRONE_STATE_DIR: params.resources.stateDir,
+        MAX_STATE_DIR: params.resources.stateDir,
       }),
     },
     {
       role: "services",
       sourcePath: resolveDaemonRuntimePinStorePath({
-        AUROTRONE_STATE_DIR: params.resources.stateDir,
+        MAX_STATE_DIR: params.resources.stateDir,
       }),
     },
     {
       role: "quarantine" as const,
       sourcePath: resolveQuarantineStorePath({
         ...process.env,
-        AUROTRONE_STATE_DIR: params.resources.stateDir,
+        MAX_STATE_DIR: params.resources.stateDir,
       }),
     },
     ...capturedAgents,

@@ -54,7 +54,7 @@ Client replies with `connect`:
     "permissions": {},
     "auth": { "token": "…" },
     "locale": "en-US",
-    "userAgent": "aurotrone-cli/1.2.3",
+    "userAgent": "max-cli/1.2.3",
     "device": {
       "id": "device_fingerprint",
       "publicKey": "…",
@@ -85,13 +85,13 @@ The default connect deadline is 30 seconds, allowing authentication and profile
 preparation to finish on busy or slower hosts. It is a total deadline, not an idle
 timeout: progress does not extend it. The client connect watchdog and server
 preauth timeout share this default. Operators can override the server budget with
-`AUROTRONE_HANDSHAKE_TIMEOUT_MS`; configure connecting clients with the same budget.
+`MAX_HANDSHAKE_TIMEOUT_MS`; configure connecting clients with the same budget.
 
 When the Gateway already holds a named canonical owner and its local-owner
 binding, initial connections and reconnects reuse those profile facts. Committed
 profile writes update the retained catalog; creating an owner, adopting a missing
 name, or restoring an absent binding still uses the profile writer. Merged or
-misbound owners require `aurotrone doctor --fix` before reconnecting. Every
+misbound owners require `max doctor --fix` before reconnecting. Every
 connection retains its authentication, device authorization, role, and visibility
 checks.
 
@@ -199,7 +199,7 @@ Validating before send:
 
 ### Connection lifecycle and credentials
 
-`aurotrone.setup.verify` checks active config/restart state before and after live
+`max.setup.verify` checks active config/restart state before and after live
 inference. It returns `{ ok: false, status: "unavailable", error }` while saved
 settings are unapplied, restart work remains, or the verified runtime changes.
 Preserve the selected model and retry after application/restart. Standalone CLI
@@ -278,9 +278,9 @@ existing token's role and scopes before any local-backend pairing exception.
 ### Worker role and closed protocol
 
 A Gateway-owned launcher starts the worker process through
-[`aurotrone worker`](/cli/worker); it is not a manual registration command.
+[`max worker`](/cli/worker); it is not a manual registration command.
 Workers use a closed protocol through either the public
-`/__aurotrone__/worker` WebSocket path on the main TLS endpoint or the dedicated
+`/__max__/worker` WebSocket path on the main TLS endpoint or the dedicated
 loopback ingress reached through the gateway-owned, host-key-pinned SSH tunnel.
 The route selects worker mode before reading frames, so it never dispatches
 general auth, node events, operator RPCs, or plugin methods. Public admission
@@ -440,7 +440,7 @@ Capabilities do not grant authorization. For tools that require client capabilit
     "permissions": { "camera.capture": true, "screen.record": false },
     "auth": { "token": "…" },
     "locale": "en-US",
-    "userAgent": "aurotrone-ios/1.2.3",
+    "userAgent": "max-ios/1.2.3",
     "device": {
       "id": "device_fingerprint",
       "publicKey": "…",

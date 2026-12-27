@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
 import { guardModelFixtureAuth, guardModelFixtureWorkspace } from "./model.fixture.test-support.js";
 
@@ -49,7 +49,7 @@ vi.mock("../../plugins/provider-runtime.js", () => hooks);
 import { resolveModelAsync as resolve } from "./model.js";
 
 it("resolveModelAsync skipAgentDiscovery uses only target-provider dynamic hooks", async () => {
-  const state = await createAurotroneTestState({ label: "skip-agent-discovery" });
+  const state = await createMaxTestState({ label: "skip-agent-discovery" });
   const auth = guardModelFixtureAuth(state.root),
     workspace = guardModelFixtureWorkspace(state.root);
   vi.clearAllMocks();

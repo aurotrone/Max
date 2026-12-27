@@ -1,15 +1,15 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeControlUiBuildInfo } from "./build-info-normalizers.ts";
 import type { ControlUiBuildInfo } from "./build-info-types.ts";
 
 export type { ControlUiBuildInfo } from "./build-info-types.ts";
 
 declare global {
-  var AUROTRONE_CONTROL_UI_BUILD_INFO: ControlUiBuildInfo | undefined;
+  var MAX_CONTROL_UI_BUILD_INFO: ControlUiBuildInfo | undefined;
 }
 
 export const CONTROL_UI_BUILD_INFO =
-  globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO ?? normalizeControlUiBuildInfo(undefined);
+  globalThis.MAX_CONTROL_UI_BUILD_INFO ?? normalizeControlUiBuildInfo(undefined);
 
 export function controlUiWorkerActivationRetires(message: unknown): boolean {
   return (

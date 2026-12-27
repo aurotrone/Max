@@ -1,4 +1,4 @@
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import { z } from "zod";
 import type { VisitorAccessConfig } from "./config.js";
 import { VisitorAccessError } from "./errors.js";

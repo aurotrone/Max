@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { filterStringRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { filterStringRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { raceWithTimeout } from "@max/retry";
 import { resolveConfiguredMcpTransport } from "../config/mcp-config-normalize.js";
 import { logWarn } from "../logger.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
@@ -10,7 +10,7 @@ import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-
 import type {
   McpServerConnectionResolved,
   McpServerConnectionResolveContext,
-  AurotronePluginMcpServerConnectionResolver,
+  MaxPluginMcpServerConnectionResolver,
 } from "../plugins/types.js";
 import { McpConnectionAuthorityError } from "./mcp-connection-authority-error.js";
 import type { McpConnectionAuthority } from "./mcp-connection-authority.types.js";
@@ -85,7 +85,7 @@ function releaseResolverObservation(value: McpServerConnectionResolved | null): 
   }
 }
 
-type McpServerConnectionResolverEntry = AurotronePluginMcpServerConnectionResolver & {
+type McpServerConnectionResolverEntry = MaxPluginMcpServerConnectionResolver & {
   pluginId: string;
 };
 

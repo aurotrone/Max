@@ -28,9 +28,9 @@ import * as snapshots from "../infra/sqlite-snapshot.js";
 import { deleteSessionEntry } from "../plugin-sdk/session-store-runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { readTrajectoryLog, trajectoryLogPath } from "../trajectory/runtime-log.js";
 import * as retention from "../trajectory/runtime-retention.js";
 import { loadSqliteTrajectoryRuntimeEventRowsSync } from "../trajectory/runtime-store.sqlite.js";
@@ -43,7 +43,7 @@ import { restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { createGitBackup } from "./git-backup.js";
 import { createLocalSqliteSnapshotProvider } from "./local-repository.js";
 
-const states: AurotroneTestState[] = [];
+const states: MaxTestState[] = [];
 const sessionKey = "agent:main:backup-cold-history";
 const identity = { role: "agent", agentId: "main" } as const;
 
@@ -54,12 +54,12 @@ afterEach(async () => {
 });
 
 async function createColdFixture(custom = false) {
-  const state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
+  const state = await createMaxTestState({ layout: "state-only", scenario: "minimal" });
   states.push(state);
   const { root, stateDir } = state;
   const sourcePath = custom
     ? path.join(stateDir, "sessions", "shared.sqlite")
-    : path.join(state.agentDir(), "aurotrone-agent.sqlite");
+    : path.join(state.agentDir(), "max-agent.sqlite");
   const transcript = await createSessionColdStorageFixture(sourcePath, sessionKey);
   const database = transcript.database();
   expect(
@@ -134,9 +134,9 @@ async function captureFixture(
     const repositoryPath = path.join(root, "git-backups");
     await withEnvAsync(
       {
-        GIT_AUTHOR_NAME: "Aurotrone Backup Test",
+        GIT_AUTHOR_NAME: "Max Backup Test",
         GIT_AUTHOR_EMAIL: "backup@example.invalid",
-        GIT_COMMITTER_NAME: "Aurotrone Backup Test",
+        GIT_COMMITTER_NAME: "Max Backup Test",
         GIT_COMMITTER_EMAIL: "backup@example.invalid",
       },
       () =>

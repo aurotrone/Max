@@ -246,8 +246,8 @@ export function registerWorkerPromptTests({ setup, modelRef: MODEL_REF }: Worker
       expect(gateway.transcriptRequests.flatMap((request) => request.messages)[1]).toMatchObject({
         role: "custom",
         display: false,
-        customType: "aurotrone.runtime-context",
-        details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+        customType: "max.runtime-context",
+        details: { source: "max-runtime-context", runtimeContextCarrier: true },
       });
       const lastTranscript = gateway.transcriptRequests.at(-1);
       expect(result).toMatchObject({
@@ -293,7 +293,7 @@ export function registerWorkerPromptTests({ setup, modelRef: MODEL_REF }: Worker
   it.each([false, true])("uses only prepared prompt inputs (Gateway extra: %s)", async (extra) => {
     const { gateway, workspaceDir, launch } = await setup();
     const canonicalWorkspaceDir = await realpath(workspaceDir);
-    const promptDir = path.join(workspaceDir, ".aurotrone");
+    const promptDir = path.join(workspaceDir, ".max");
     const literalPrompt = path.join(workspaceDir, "not-a-prompt-file.md");
     await mkdir(promptDir);
     await writeFile(path.join(workspaceDir, "AGENTS.md"), "prepared-worker-context");

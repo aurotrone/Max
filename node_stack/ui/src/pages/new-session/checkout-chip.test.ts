@@ -48,7 +48,7 @@ function waitForOpen(container: Element) {
 function checkoutDefaults() {
   return {
     remotePlacement: false,
-    folderLabel: "Aurotrone",
+    folderLabel: "Max",
     worktree: true,
     worktreeAvailable: true,
     baseRef: "main",
@@ -219,7 +219,7 @@ describe("Checkout chip state", () => {
         afterHide(container);
         expect(onConfirm).toHaveBeenCalledOnce();
         expect(container.textContent).toContain(
-          "Clones Aurotrone on the selected device. No checkout is created on this computer.",
+          "Clones Max on the selected device. No checkout is created on this computer.",
         );
         return;
       }
@@ -242,7 +242,7 @@ describe("Checkout chip state", () => {
       );
 
       expect(container.querySelectorAll("input")).toHaveLength(worktree ? 2 : 0);
-      expect(container.textContent?.includes("Syncs Aurotrone to the selected device")).toBe(
+      expect(container.textContent?.includes("Syncs Max to the selected device")).toBe(
         remotePlacement,
       );
     },
@@ -449,15 +449,15 @@ describe("Checkout chip state", () => {
     expect(name.getAttribute("aria-invalid")).toBe("true");
     expect(descriptions()).toEqual([
       "Use 1–64 characters: a–z, 0–9, or hyphens. Start with a letter or number, or leave the name blank.",
-      "Creates branch aurotrone/-task in a separate checkout.",
+      "Creates branch max/-task in a separate checkout.",
     ]);
-    const tooltip = name.closest("aurotrone-tooltip");
-    expect(tooltip?.content).toBe("Creates branch aurotrone/-task in a separate checkout.");
+    const tooltip = name.closest("max-tooltip");
+    expect(tooltip?.content).toBe("Creates branch max/-task in a separate checkout.");
 
     input(name, "task");
     expect(name.getAttribute("aria-invalid")).toBeNull();
-    expect(descriptions()).toEqual(["Creates branch aurotrone/task in a separate checkout."]);
-    expect(tooltip?.content).toBe("Creates branch aurotrone/task in a separate checkout.");
+    expect(descriptions()).toEqual(["Creates branch max/task in a separate checkout."]);
+    expect(tooltip?.content).toBe("Creates branch max/task in a separate checkout.");
     expect(document.activeElement).toBe(name);
     input(name, "");
     expect(name.getAttribute("aria-invalid")).toBeNull();
@@ -522,8 +522,8 @@ describe("Checkout chip state", () => {
     onPopoverShow.mockClear();
     onPopoverHide.mockClear();
 
-    expect(name.closest("aurotrone-tooltip")?.content).toBe(
-      "Creates branch aurotrone/picker-fixes in a separate checkout.",
+    expect(name.closest("max-tooltip")?.content).toBe(
+      "Creates branch max/picker-fixes in a separate checkout.",
     );
     const suggestionPopup = container.querySelector(".new-session-page__branch-popup")!;
     for (const type of ["overlay-show", "overlay-hide", "overlay-after-hide"]) {

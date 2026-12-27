@@ -1,4 +1,4 @@
-import { hasOpenAICompatibleConversationTurn } from "@aurotrone/ai/transports";
+import { hasOpenAICompatibleConversationTurn } from "@max/ai/transports";
 import { describe, expect, it } from "vitest";
 
 describe("hasOpenAICompatibleConversationTurn", () => {

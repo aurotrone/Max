@@ -60,7 +60,7 @@ describe("custom theme localized validation", () => {
   });
 
   it.each([
-    ["fictional-peach", "Aurotrone can’t use the theme’s background value."],
+    ["fictional-peach", "Max can’t use the theme’s background value."],
     [" ", "The theme is missing a required value: background."],
   ])(
     "localizes the reason for unusable background %j without echoing it",
@@ -203,7 +203,7 @@ describe("custom theme import helpers", () => {
   ])("explains a malformed tweakcn theme ID before fetching %s", async (input) => {
     await expect(importCustomThemeFromUrl(input)).rejects.toHaveProperty(
       "message",
-      "Aurotrone can’t read the theme ID in this link. Copy the theme’s Share link from tweakcn.",
+      "Max can’t read the theme ID in this link. Copy the theme’s Share link from tweakcn.",
     );
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -337,12 +337,12 @@ describe("custom theme import helpers", () => {
     [
       "a response that is not JSON",
       "<html>Not a theme</html>",
-      "tweakcn sent a response in a format Aurotrone couldn’t read. Try a different theme.",
+      "tweakcn sent a response in a format Max couldn’t read. Try a different theme.",
     ],
     [
       "JSON without theme settings",
       '{"name":"Not a usable theme"}',
-      "The theme file doesn’t have the settings Aurotrone expects. Try a different theme.",
+      "The theme file doesn’t have the settings Max expects. Try a different theme.",
     ],
   ])("explains a successful download containing %s", async (_description, body, message) => {
     vi.mocked(fetch).mockResolvedValue(createResponse(body, { status: 200 }));
@@ -379,7 +379,7 @@ describe("custom theme import helpers", () => {
 
     await expect(
       importCustomThemeFromUrl("https://tweakcn.com/themes/cmlhfpjhw000004l4f4ax3m7z"),
-    ).rejects.toHaveProperty("message", `Aurotrone can’t use the theme’s ${key} value.`);
+    ).rejects.toHaveProperty("message", `Max can’t use the theme’s ${key} value.`);
   });
 
   it("validates imported font families without regex backtracking", async () => {
@@ -389,7 +389,7 @@ describe("custom theme import helpers", () => {
 
     await expect(
       importCustomThemeFromUrl("https://tweakcn.com/themes/cmlhfpjhw000004l4f4ax3m7z"),
-    ).rejects.toHaveProperty("message", "Aurotrone can’t use the theme’s font-sans value.");
+    ).rejects.toHaveProperty("message", "Max can’t use the theme’s font-sans value.");
   });
 
   it("parses stored imported themes and rejects malformed records", () => {
@@ -419,7 +419,7 @@ describe("custom theme import helpers", () => {
     syncCustomThemeStyleTag(createImportedTheme());
 
     expect(appendChild).toHaveBeenCalledWith(style);
-    expect(style.id).toBe("aurotrone-custom-theme");
+    expect(style.id).toBe("max-custom-theme");
     expect(style.textContent).toContain(':root[data-theme="custom"]');
 
     vi.stubGlobal("document", {

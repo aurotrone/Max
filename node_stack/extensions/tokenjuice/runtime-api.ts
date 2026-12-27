@@ -1,1 +1,1 @@
-export { createTokenjuiceAurotroneEmbeddedExtension } from "tokenjuice/aurotrone";
+export { createTokenjuiceMaxEmbeddedExtension } from "tokenjuice/max";

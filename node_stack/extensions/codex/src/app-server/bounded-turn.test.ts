@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AgentHarnessModelRequestPolicyError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { AgentHarnessModelRequestPolicyError } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import { runBoundedCodexAppServerTurn } from "./bounded-turn.js";
@@ -369,7 +369,7 @@ it("returns an explicit unsupported decline for interactive MCP input", async ()
   ).resolves.toEqual({
     action: "decline",
     content: null,
-    _meta: { message: "Aurotrone Codex hosted search does not support interactive input." },
+    _meta: { message: "Max Codex hosted search does not support interactive input." },
   });
 
   await fake.notify(completedNotification());

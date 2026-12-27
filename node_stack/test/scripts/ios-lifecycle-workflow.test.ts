@@ -61,7 +61,7 @@ function runSimulatorStep(
   steps: (Step | undefined)[],
   env: Record<string, string> = {},
 ) {
-  const root = tempDirs.make("aurotrone-watch-workflow-");
+  const root = tempDirs.make("max-watch-workflow-");
   const bin = path.join(root, "bin");
   const harnessLib = path.join(root, ".ci-harness", "scripts", "lib");
   mkdirSync(bin, { recursive: true });
@@ -160,7 +160,7 @@ exec '${pythonExecutable}' "$@"
       PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
       RUNNER_TEMP: root,
       CI: "true",
-      AUROTRONE_CI_SIMSLIM_BINARY: "",
+      MAX_CI_SIMSLIM_BINARY: "",
       WATCH_FIXTURE_ROOT: root,
       WATCH_FIXTURE_MODE: mode,
       GITHUB_ENV: environmentFile,
@@ -211,10 +211,10 @@ describe.skipIf(process.platform === "win32")("iOS Access simulator workflow", (
       "-collect-test-diagnostics",
       "never",
       "-resultBundlePath",
-      resultBundle("AurotroneLifecycleTests"),
-      "-only-testing:AurotroneTests/ChatComposerTextViewIOSTests",
+      resultBundle("MaxLifecycleTests"),
+      "-only-testing:MaxTests/ChatComposerTextViewIOSTests",
     ]);
-    const lifecycleSelectors = selectors("AurotroneTests", [
+    const lifecycleSelectors = selectors("MaxTests", [
       "CloudflareAccessClientTests",
       "CloudflareAccessBrowserPresenterTests",
       "CloudflareAccessTransferTests",
@@ -240,8 +240,8 @@ describe.skipIf(process.platform === "win32")("iOS Access simulator workflow", (
     }
     expectArgs(tests[0]?.args, [
       ...lifecycleSelectors,
-      "-only-testing:AurotroneLogicTests/WatchVoiceTurnTrackerTests",
-      "-only-testing:AurotroneTests/NodeAppModelInvokeTests",
+      "-only-testing:MaxLogicTests/WatchVoiceTurnTrackerTests",
+      "-only-testing:MaxTests/NodeAppModelInvokeTests",
     ]);
     const restart = commands.findIndex((command) => command.tool === "python3");
     expect(restart).toBeGreaterThan(commands.indexOf(tests[0]!));
@@ -263,7 +263,7 @@ it.skipIf(process.platform === "win32")(
     const builds = argsFor(commands, "xcodebuild").filter((args) =>
       args.includes("build-for-testing"),
     );
-    expect(builds.map((args) => args[args.indexOf("-scheme") + 1])).toEqual(["Aurotrone"]);
+    expect(builds.map((args) => args[args.indexOf("-scheme") + 1])).toEqual(["Max"]);
     for (const args of builds) {
       expect(args).toContain("generic/platform=iOS Simulator");
     }
@@ -295,7 +295,7 @@ it.skipIf(process.platform === "win32")(
   "does not publish prepared products after app preparation fails",
   () => {
     const { result, commands, environment } = runSimulatorStep(
-      "voice-build-failed-Aurotrone",
+      "voice-build-failed-Max",
       [...configuredSteps, voiceStep, iosStep],
       { IOS_CI_PHASE: "tests" },
     );
@@ -304,7 +304,7 @@ it.skipIf(process.platform === "win32")(
       argsFor(commands, "xcodebuild")
         .filter((args) => args.includes("build-for-testing"))
         .map((args) => args[args.indexOf("-scheme") + 1]),
-    ).toEqual(["Aurotrone"]);
+    ).toEqual(["Max"]);
     expect(environment).not.toContain("IOS_TEST_BUILD_PREPARED=true");
     expect(commands.filter(isTestCommand)).toHaveLength(0);
   },
@@ -314,9 +314,9 @@ describe("iOS simulator owner selection", () => {
   it.each([
     "apps/swabble/Sources/SwabbleKit/Speech.swift",
     "scripts/lib/swift-toolchain.sh",
-    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatComposer.swift",
-    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatComposer+CleanControls.swift",
-    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatCameraFlipButton.swift",
+    "apps/shared/MaxKit/Sources/MaxChatUI/ChatComposer.swift",
+    "apps/shared/MaxKit/Sources/MaxChatUI/ChatComposer+CleanControls.swift",
+    "apps/shared/MaxKit/Sources/MaxChatUI/ChatCameraFlipButton.swift",
   ])("selects both groups for shared owner %s", (file) => {
     const selected = resolveIosSimulatorTestSelection([file]);
     expect(selected).toMatchObject({ voice: { selected: true }, lifecycle: { selected: true } });
@@ -355,7 +355,7 @@ function admittedSimulatorSteps(selection: ReturnType<typeof resolveIosSimulator
     }
     const expression = step.if.startsWith("${{") ? step.if : `\${{ ${step.if} }}`;
     const selected = evaluateWorkflowExpression(expression, {
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       eventName: "pull_request",
       runAttempt: 1,
       matrix: { phase: "smoke" },
@@ -380,21 +380,21 @@ it.skipIf(process.platform === "win32").each([
   { owner: "apps/ios/Tests/ChatSendHydrationTests.swift", groups: ["lifecycle"] },
   { owner: "apps/ios/Tests/ChatTypingFocusTests.swift", groups: ["lifecycle"] },
   {
-    owner: "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatSessionsCodingTests.swift",
+    owner: "apps/shared/MaxKit/Tests/MaxKitTests/ChatSessionsCodingTests.swift",
     groups: ["lifecycle"],
   },
   {
-    owner: "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ToolResultIngestionTransport.swift",
+    owner: "apps/shared/MaxKit/Tests/MaxKitTests/ToolResultIngestionTransport.swift",
     groups: ["lifecycle"],
   },
-  { owner: "apps/ios/UITests/AurotroneSnapshotUITests+Chat.swift", groups: ["lifecycle"] },
+  { owner: "apps/ios/UITests/MaxSnapshotUITests+Chat.swift", groups: ["lifecycle"] },
   { owner: "apps/ios/ThirdParty/ESPProvision/ESPProvision/ESPDevice.swift", groups: [] },
   { owner: "apps/ios/Tests/ESPSetupWireTests.swift", groups: [] },
   { owner: "apps/ios/Tests/ESPSetupSessionTests.swift", groups: [] },
   { owner: "apps/ios/Tests/ESPSetupGatewayPreviewTests.swift", groups: [] },
   { owner: "apps/ios/Tests/QRScannerResultHandoffTests.swift", groups: ["lifecycle"] },
   {
-    owner: "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatComposerTextViewIOSTests.swift",
+    owner: "apps/shared/MaxKit/Tests/MaxKitTests/ChatComposerTextViewIOSTests.swift",
     groups: ["lifecycle"],
   },
 ])("builds the app and runs only selected groups for $owner", ({ owner, groups }) => {
@@ -423,18 +423,18 @@ it.skipIf(process.platform === "win32").each([
     expect(test.args).not.toContain("test");
     expect(test.args).toContain(
       groups[0] === "voice"
-        ? "-only-testing:AurotroneTests/TalkRealtimeVoiceSessionCleanupTests"
-        : "-only-testing:AurotroneTests/ChatTypingFocusTests",
+        ? "-only-testing:MaxTests/TalkRealtimeVoiceSessionCleanupTests"
+        : "-only-testing:MaxTests/ChatTypingFocusTests",
     );
     if (owner.endsWith("/ChatComposerTextViewIOSTests.swift")) {
-      expect(test.args).toContain("-only-testing:AurotroneTests/ChatComposerTextViewIOSTests");
+      expect(test.args).toContain("-only-testing:MaxTests/ChatComposerTextViewIOSTests");
     }
     if (
       owner.endsWith("/ChatSessionsCodingTests.swift") ||
       owner.endsWith("/ToolResultIngestionTransport.swift") ||
-      owner.endsWith("/AurotroneSnapshotUITests+Chat.swift")
+      owner.endsWith("/MaxSnapshotUITests+Chat.swift")
     ) {
-      expect(test.args).toContain("-only-testing:AurotroneTests/ChatSessionsCodingTests");
+      expect(test.args).toContain("-only-testing:MaxTests/ChatSessionsCodingTests");
     }
   }
   if (!groups.length) {
@@ -445,7 +445,7 @@ it.skipIf(process.platform === "win32").each([
 });
 
 function runRestartProof(mode = "ready", format = 1, prepared = false) {
-  const root = tempDirs.make("aurotrone-access-restart-");
+  const root = tempDirs.make("max-access-restart-");
   const result = spawnSync(
     "python3",
     [
@@ -462,25 +462,25 @@ spec = importlib.util.spec_from_file_location("restart_proof", helper)
 proof = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(proof)
 products = root / "Build Products"
-app = products / "Debug-iphonesimulator/Aurotrone.app"
-tests = app / "PlugIns/AurotroneTests.xctest"
+app = products / "Debug-iphonesimulator/Max.app"
+tests = app / "PlugIns/MaxTests.xctest"
 data = root / "app data"
 data.mkdir()
-for bundle, identifier in [(app, "test.aurotrone.app"), (tests, "test.aurotrone.tests")]:
+for bundle, identifier in [(app, "test.max.app"), (tests, "test.max.tests")]:
     bundle.mkdir(parents=True, exist_ok=True)
     (bundle / "fixture").write_bytes(b"unchanged executable")
     (bundle / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "fixture", "CFBundleIdentifier": identifier}))
-target = {"BlueprintName": "AurotroneTests", "TestHostPath": "__TESTROOT__/Debug-iphonesimulator/Aurotrone.app",
-     "TestBundlePath": "__TESTHOST__/PlugIns/AurotroneTests.xctest", "UITargetAppPath": "unused",
+target = {"BlueprintName": "MaxTests", "TestHostPath": "__TESTROOT__/Debug-iphonesimulator/Max.app",
+     "TestBundlePath": "__TESTHOST__/PlugIns/MaxTests.xctest", "UITargetAppPath": "unused",
      "OnlyTestIdentifiers": ["OldSelection"], "SkipTestIdentifiers": ["AnotherSelection"],
      "TestingEnvironmentVariables": {"DYLD_FRAMEWORK_PATH": "__TESTROOT__/Debug-iphonesimulator"}}
-document = {"AurotroneTests": target, "AurotroneLogicTests": {"BlueprintName": "AurotroneLogicTests"}}
+document = {"MaxTests": target, "MaxLogicTests": {"BlueprintName": "MaxLogicTests"}}
 if format == 2:
     document = {"TestConfigurations": [{"Name": "Default", "IsEnabled": True, "TestTargets": [
-        {"BlueprintName": "AurotroneLogicTests"}, target]}]}
+        {"BlueprintName": "MaxLogicTests"}, target]}]}
 if format != 0:
     document["__xctestrun_metadata__"] = {"FormatVersion": format}
-(products / "Aurotrone_iphonesimulator.xctestrun").write_bytes(plistlib.dumps(document))
+(products / "Max_iphonesimulator.xctestrun").write_bytes(plistlib.dumps(document))
 commands, runs, boot_timeouts = [], [], []
 booted = True
 receipt = None
@@ -491,7 +491,7 @@ def run(args, capture=False, env=None, timeout=None):
     if args[0] == "git":
         return source
     if "-showBuildSettings" in args:
-        return json.dumps([{"target": "Aurotrone", "buildSettings": {
+        return json.dumps([{"target": "Max", "buildSettings": {
             "BUILD_DIR": str(products), "TARGET_BUILD_DIR": str(app.parent), "FULL_PRODUCT_NAME": app.name}}])
     if "test-without-building" in args:
         result_bundle = pathlib.Path(args[args.index("-resultBundlePath") + 1])
@@ -499,8 +499,8 @@ def run(args, capture=False, env=None, timeout=None):
         booted = mode == "already-booted"
         config = plistlib.loads(pathlib.Path(args[args.index("-xctestrun") + 1]).read_bytes())
         runs.append({"config": config, "environment": {key: value for key, value in env.items()
-            if key.startswith("TEST_RUNNER_AUROTRONE_ACCESS_RESTART_")}})
-        nonce = env["TEST_RUNNER_AUROTRONE_ACCESS_RESTART_NONCE"]
+            if key.startswith("TEST_RUNNER_MAX_ACCESS_RESTART_")}})
+        nonce = env["TEST_RUNNER_MAX_ACCESS_RESTART_NONCE"]
         receipt = data / "Library/Application Support" / ("access-restart-" + nonce + ".plist")
         if mode != "missing-handoff":
             receipt.parent.mkdir(parents=True, exist_ok=True)
@@ -567,12 +567,12 @@ def run(args, capture=False, env=None, timeout=None):
         identifier = "WrongCase" if mode == "wrong-case" else identifier
         if mode == "tree-repetition-mismatch": repetitions[1]["nodeIdentifier"] = "foreign"
         case = {"nodeType": "Test Case", "nodeIdentifier": identifier, "result": "Passed", "children": repetitions}
-        bundle = {"nodeType": "Unit test bundle", "name": "WrongBundle" if mode == "wrong-bundle" else "AurotroneTests",
+        bundle = {"nodeType": "Unit test bundle", "name": "WrongBundle" if mode == "wrong-bundle" else "MaxTests",
             "children": [{"nodeType": "Test Suite", "name": "GatewayAccessRestartTests",
                 "children": [case] * (2 if mode == "extra-case" else 1)}]}
         if mode == "wrong-tree-device": device["deviceId"] = "foreign"
         if mode == "wrong-tree-configuration": configuration["configurationId"] = "foreign"
-        return json.dumps({"testNodes": [{"nodeType": "Test Plan", "name": "Aurotrone", "children": [bundle]}],
+        return json.dumps({"testNodes": [{"nodeType": "Test Plan", "name": "Max", "children": [bundle]}],
             "devices": [device], "testPlanConfigurations": [configuration]})
     if "bootstatus" in args:
         assert args == ["xcrun", "simctl", "bootstatus", "simulator-fixture", "-b"]
@@ -614,8 +614,8 @@ print(json.dumps({"error": error, "commands": commands, "runs": runs, "bootTimeo
     runs: {
       environment: Record<string, string>;
       config: {
-        AurotroneTests?: Record<string, unknown>;
-        AurotroneLogicTests?: Record<string, unknown>;
+        MaxTests?: Record<string, unknown>;
+        MaxLogicTests?: Record<string, unknown>;
         TestConfigurations?: { TestTargets: Record<string, unknown>[] }[];
         __xctestrun_metadata__?: { FormatVersion: number };
       };
@@ -637,22 +637,22 @@ describe("iOS Access process restart proof", () => {
     expect(runs).toHaveLength(1);
     const { config, environment } = runs[0]!;
     expect(config["__xctestrun_metadata__"]?.FormatVersion).toBe(format || undefined);
-    expect(config).not.toHaveProperty("AurotroneLogicTests");
+    expect(config).not.toHaveProperty("MaxLogicTests");
     const targets =
-      format === 2 ? config.TestConfigurations![0]!.TestTargets : [config.AurotroneTests!];
+      format === 2 ? config.TestConfigurations![0]!.TestTargets : [config.MaxTests!];
     expect(targets).toHaveLength(1);
     expect(targets[0]).toMatchObject({
-      BlueprintName: "AurotroneTests",
-      TestHostPath: "__TESTROOT__/Debug-iphonesimulator/Aurotrone.app",
-      TestBundlePath: "__TESTHOST__/PlugIns/AurotroneTests.xctest",
+      BlueprintName: "MaxTests",
+      TestHostPath: "__TESTROOT__/Debug-iphonesimulator/Max.app",
+      TestBundlePath: "__TESTHOST__/PlugIns/MaxTests.xctest",
       UITargetAppPath: "unused",
       TestingEnvironmentVariables: { DYLD_FRAMEWORK_PATH: "__TESTROOT__/Debug-iphonesimulator" },
     });
     for (const key of ["OnlyTestIdentifiers", "SkipTestIdentifiers", "UseDestinationArtifacts"]) {
       expect(targets[0]).not.toHaveProperty(key);
     }
-    expect(environment.TEST_RUNNER_AUROTRONE_ACCESS_RESTART_DEVICE).toBe("simulator-fixture");
-    expect(environment).not.toHaveProperty("TEST_RUNNER_AUROTRONE_ACCESS_RESTART_PHASE");
+    expect(environment.TEST_RUNNER_MAX_ACCESS_RESTART_DEVICE).toBe("simulator-fixture");
+    expect(environment).not.toHaveProperty("TEST_RUNNER_MAX_ACCESS_RESTART_PHASE");
     const invocations = commands.filter((args) => args.includes("test-without-building"));
     expect(invocations).toHaveLength(1);
     expectArgs(invocations[0], [
@@ -663,7 +663,7 @@ describe("iOS Access process restart proof", () => {
       "-parallel-testing-enabled",
       "NO",
       "platform=iOS Simulator,id=simulator-fixture",
-      "-only-testing:AurotroneTests/GatewayAccessRestartTests/testAcknowledgedSignOutSurvivesProcessRestart",
+      "-only-testing:MaxTests/GatewayAccessRestartTests/testAcknowledgedSignOutSurvivesProcessRestart",
     ]);
     expect(commands.filter((args) => args.includes("build-for-testing"))).toHaveLength(
       prepared ? 0 : 1,

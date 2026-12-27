@@ -1,7 +1,7 @@
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { registerMaxStateDatabaseAsyncResource } from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type {
   PairedDeviceTokenIdentity,
   RevokeDeviceTokenResult,
@@ -121,7 +121,7 @@ export async function revokeDeviceToken(params: {
   );
 }
 
-const uses = resolveGlobalSingleton(Symbol.for("aurotrone.deviceTokenUses"), () => {
+const uses = resolveGlobalSingleton(Symbol.for("max.deviceTokenUses"), () => {
   const pending = new Map<
     string,
     {
@@ -129,7 +129,7 @@ const uses = resolveGlobalSingleton(Symbol.for("aurotrone.deviceTokenUses"), () 
       done: Promise<void>;
     }
   >();
-  registerAurotroneStateDatabaseAsyncResource({
+  registerMaxStateDatabaseAsyncResource({
     async close(identity) {
       await Promise.all(
         [...pending].flatMap(([key, entry]) =>
@@ -146,8 +146,8 @@ function recordDeviceTokenUse(
   input: Parameters<typeof verifyPairedDeviceToken>[1] & { deviceId: string },
   baseDir?: string,
 ): void {
-  const context = captureAurotroneStateWorkerContext(
-    baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {},
+  const context = captureMaxStateWorkerContext(
+    baseDir ? { env: { ...process.env, MAX_STATE_DIR: baseDir } } : {},
   );
   const key = `${context.admission.identity.key}:${input.deviceId.trim()}:${input.role.trim()}`;
   const latest = { ...input, nowMs: Date.now() };

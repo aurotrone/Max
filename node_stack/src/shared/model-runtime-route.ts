@@ -9,7 +9,7 @@ export function resolveModelRuntimeRoute(
     return "claudeCli";
   }
   if (provider === "anthropic") {
-    if (runtimeId === "aurotrone") {
+    if (runtimeId === "max") {
       return "anthropicApi";
     }
     if (!runtimeId) {

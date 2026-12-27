@@ -15,7 +15,7 @@ import panelStyles from "./panel-tab-strip.css?inline";
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-panel-tab-strip": HTMLAttributes<HTMLElement>;
+      "max-panel-tab-strip": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -39,7 +39,7 @@ export type PanelTabStripProps<T extends SolidPanelTabStripTab> = {
   onReorder?: (sourceId: string, targetId: string, placement: "before" | "after") => void;
 };
 
-const PANEL_TAB_DRAG_TYPE = "application/x-aurotrone-panel-tab";
+const PANEL_TAB_DRAG_TYPE = "application/x-max-panel-tab";
 const keyboardCloseActivations = new WeakSet<Element>();
 
 function dropPlacement(event: DragEvent, target: Element): "before" | "after" {

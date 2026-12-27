@@ -6,18 +6,18 @@ import * as service from "./service.js";
 export function mockSiblingSystemdGateway(params: { prefix: string; unitDir: string }) {
   const sibling = { live: true };
   const units: Record<string, { profile: string; entrypoint: string; live: () => boolean }> = {
-    "aurotrone-gateway.service": {
+    "max-gateway.service": {
       profile: "default",
-      entrypoint: path.join(params.prefix, "aurotrone-launcher.mjs"),
+      entrypoint: path.join(params.prefix, "max-launcher.mjs"),
       live: () => true,
     },
-    "aurotrone-gateway-sibling.service": {
+    "max-gateway-sibling.service": {
       profile: "sibling",
-      entrypoint: path.join(params.prefix, "aurotrone", "dist", "index.js"),
+      entrypoint: path.join(params.prefix, "max", "dist", "index.js"),
       live: () => sibling.live,
     },
   };
-  vi.spyOn(inspect, "listManagedAurotroneGatewayServices").mockResolvedValue({
+  vi.spyOn(inspect, "listManagedMaxGatewayServices").mockResolvedValue({
     services: Object.keys(units).map((label) => ({
       platform: "linux" as const,
       label,
@@ -42,7 +42,7 @@ export function mockSiblingSystemdGateway(params: { prefix: string; unitDir: str
       env: input?.env ?? {},
       command: {
         programArguments: [process.execPath, entrypoint, "gateway"],
-        environment: { AUROTRONE_PROFILE: profile },
+        environment: { MAX_PROFILE: profile },
         sourcePath: unitPath,
       },
       runtime: { status: live() ? "running" : "stopped" },

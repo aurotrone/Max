@@ -22,7 +22,7 @@ env:
 jobs:
   build:
     name: Build live media runner image
-    runs-on: ${{ vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -46,8 +46,8 @@ jobs:
           file: .github/images/live-media-runner/Dockerfile
           platforms: linux/amd64
           tags: |
-            ghcr.io/aurotrone/aurotrone-live-media-runner:ubuntu-24.04
-            ghcr.io/aurotrone/aurotrone-live-media-runner:${{ github.sha }}
+            ghcr.io/max/Max-live-media-runner:ubuntu-24.04
+            ghcr.io/max/Max-live-media-runner:${{ github.sha }}
           sbom: true
           provenance: mode=max
           push: true

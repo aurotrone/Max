@@ -3,18 +3,18 @@ import fs from "node:fs";
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
-  openAurotroneAgentDatabase as openDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync as closeDatabase,
+  openMaxAgentDatabase as openDatabase,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { retainGatewaySessionEntryReadOnly as retainRead } from "./session-utils-read-lifetime.js";
 
 it.each(["alias replacement", "cold-store close", "same-file reopen"] as const)(
   "rejects a retained metadata read after %s",
   async (change) => {
-    await withAurotroneTestState({ label: "metadata-read-owner" }, async (state) => {
+    await withMaxTestState({ label: "metadata-read-owner" }, async (state) => {
       const originalDirectory = state.statePath("original");
       const replacementDirectory = state.statePath("replacement");
       const aliasDirectory = state.statePath("selected");
@@ -61,7 +61,7 @@ it.each(["alias replacement", "cold-store close", "same-file reopen"] as const)(
       }
       expect(read.isCurrent()).toBe(false);
       await closeDatabase(read.readSource!.path);
-      expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+      expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
     });
   },
 );

@@ -6,7 +6,7 @@ import type {
   ControlUiSettingsContext,
   ControlUiSettingsComponents,
   DoctorMemoryStatusPayload,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -238,7 +238,7 @@ describe("MemoryOverview", () => {
     payload.embedding = {
       ok: false,
       checked: false,
-      error: "run `aurotrone memory status --deep` to probe",
+      error: "run `max memory status --deep` to probe",
     };
     const onProbeEmbeddings = vi.fn();
     const container = renderOverview({ kind: "ready", payload }, undefined, {
@@ -249,7 +249,7 @@ describe("MemoryOverview", () => {
     expect(container.textContent).toContain(
       "Results expire after 30 seconds. Click Test to check readiness.",
     );
-    expect(container.textContent).not.toContain("aurotrone memory status --deep");
+    expect(container.textContent).not.toContain("max memory status --deep");
     const testButton = findButton(container, /^Test$/);
     expect(testButton?.disabled).toBe(false);
     testButton?.click();
@@ -361,11 +361,11 @@ describe("Memory overview request presentation", () => {
 
   it("deduplicates ordinary reads and retains cards while an explicit embedding test runs", async () => {
     const f = fixture();
-    f.update({ engine: { ...f.context.props.engine, label: "Aurotrone Memory" } });
+    f.update({ engine: { ...f.context.props.engine, label: "Max Memory" } });
     expect(f.request).toHaveBeenCalledTimes(1);
     expect(f.request).toHaveBeenLastCalledWith("doctor.memory.status", { agentId: "main" });
     await settle(f, 0, "accepted-engine");
-    expect(f.container.textContent).toContain("Aurotrone Memory · hybrid search");
+    expect(f.container.textContent).toContain("Max Memory · hybrid search");
     const button = findButton(f.container, /^Test$/)!;
     button.click();
     await waitForSolid(() => expect(button.getAttribute("aria-disabled")).toBe("true"));

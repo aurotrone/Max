@@ -7,10 +7,10 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -50,7 +50,7 @@ export function readUserChannelIdentityResult<T>(operation: () => T): UserChanne
 
 export function executeUserChannelIdentityChange(
   input: UserChannelIdentityWorkerOperations["userProfiles.channelIdentity.change"]["input"],
-  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
+  options: MaxStateDatabaseOptions & { database: MaxStateDatabase },
 ): UserChannelIdentityWorkerOperations["userProfiles.channelIdentity.change"]["output"] {
   const subject = "identity" in input ? userChannelIdentitySubject(input.identity) : undefined;
   if (input.action !== "policy") {
@@ -79,7 +79,7 @@ export function executeUserChannelIdentityChange(
         deadlineMs: SQLITE_WORKER_ADMISSION_DEADLINE_MS,
       });
       return readUserChannelIdentityResult(() =>
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             if (input.action === "policy" || input.action === "authorize") {
               mutationOptions.beforeChange();
@@ -133,7 +133,7 @@ export function executeUserChannelIdentityChange(
     {
       maxAttempts: CHANNEL_IDENTITY_ADMISSION_ATTEMPTS,
       database: options.database.db,
-      exhaustedMessage: `Channel identity ${input.action} could not obtain database admission after ${CHANNEL_IDENTITY_ADMISSION_ATTEMPTS} attempts. Check \`aurotrone gateway status --deep\`, then retry the operation.`,
+      exhaustedMessage: `Channel identity ${input.action} could not obtain database admission after ${CHANNEL_IDENTITY_ADMISSION_ATTEMPTS} attempts. Check \`max gateway status --deep\`, then retry the operation.`,
     },
   );
 }

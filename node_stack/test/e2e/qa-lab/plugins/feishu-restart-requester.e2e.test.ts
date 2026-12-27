@@ -4,7 +4,7 @@ import { Agent, request } from "node:https";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { startFeishuServer, type ServerRequestEvent } from "@aurotrone/crabline";
+import { startFeishuServer, type ServerRequestEvent } from "@max/crabline";
 import { expect, it } from "vitest";
 import {
   createQaGatewayChild,
@@ -143,7 +143,7 @@ it("resumes an interrupted Feishu owner DM under its saved sender after a proces
     providerMode: "mock-openai",
     primaryModel: model,
     alternateModel: model,
-    forcedRuntime: "aurotrone",
+    forcedRuntime: "max",
     controlUiEnabled: false,
     enabledPluginIds: ["feishu"],
     runtimeEnvPatch: { NODE_EXTRA_CA_CERTS: caPath },
@@ -215,7 +215,7 @@ it("resumes an interrupted Feishu owner DM under its saved sender after a proces
   const oldPid = gateway.pid;
   let savedEntry: unknown;
   await gateway.restartAfterStateMutation(async ({ stateDir }) => {
-    const db = new DatabaseSync(path.join(stateDir, "agents/qa/agent/aurotrone-agent.sqlite"), {
+    const db = new DatabaseSync(path.join(stateDir, "agents/qa/agent/max-agent.sqlite"), {
       readOnly: true,
     });
     try {

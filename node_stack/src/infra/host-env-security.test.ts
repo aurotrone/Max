@@ -1,8 +1,8 @@
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { expectDefined } from "@max/normalization-core";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { describe, expect, it } from "vitest";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { loadHostEnvSecurityPolicy } from "./host-env-security-policy.js";
@@ -15,7 +15,7 @@ import {
 } from "./host-env-security.js";
 
 function expectEnv(baseEnv: NodeJS.ProcessEnv, expected: NodeJS.ProcessEnv) {
-  expect(sanitizeHostExecEnv({ baseEnv })).toEqual({ AUROTRONE_CLI: "1", ...expected });
+  expect(sanitizeHostExecEnv({ baseEnv })).toEqual({ MAX_CLI: "1", ...expected });
 }
 
 function findSystemCommandPath(command: string) {
@@ -56,12 +56,12 @@ async function runGitCommandExitCode(
 describe("sanitizeHostExecEnv", () => {
   it("preserves Gateway identity for child commands that need their custom service", () => {
     const serviceEnv = {
-      AUROTRONE_SERVICE_KIND: "gateway",
-      AUROTRONE_SERVICE_MARKER: "aurotrone",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.custom",
-      AUROTRONE_SYSTEMD_UNIT: "custom-gateway.service",
-      AUROTRONE_WINDOWS_TASK_NAME: "Custom Gateway",
-      AUROTRONE_GATEWAY_SERVICE_PID: "12345",
+      MAX_SERVICE_KIND: "gateway",
+      MAX_SERVICE_MARKER: "max",
+      MAX_LAUNCHD_LABEL: "ai.max.custom",
+      MAX_SYSTEMD_UNIT: "custom-gateway.service",
+      MAX_WINDOWS_TASK_NAME: "Custom Gateway",
+      MAX_GATEWAY_SERVICE_PID: "12345",
     };
     expectEnv(serviceEnv, serviceEnv);
   });
@@ -69,27 +69,27 @@ describe("sanitizeHostExecEnv", () => {
   it("withholds the env sources of Gateway credentials from inherited host exec env", () => {
     const baseEnv = {
       PATH: "/usr/bin:/bin",
-      AUROTRONE_HOOK_TOKEN: "synthetic-hook-token",
+      MAX_HOOK_TOKEN: "synthetic-hook-token",
       OK: "1",
     };
     try {
-      setGatewayCredentialEnvKeys("test", ["aurotrone_hook_token"]);
+      setGatewayCredentialEnvKeys("test", ["max_hook_token"]);
       expectEnv(baseEnv, { PATH: "/usr/bin:/bin", OK: "1" });
       expect(
-        sanitizeHostExecEnv({ baseEnv, overrides: { AUROTRONE_HOOK_TOKEN: "requested" } })
-          .AUROTRONE_HOOK_TOKEN,
+        sanitizeHostExecEnv({ baseEnv, overrides: { MAX_HOOK_TOKEN: "requested" } })
+          .MAX_HOOK_TOKEN,
       ).toBe("requested");
       setGatewayCredentialEnvKeys("other", ["OK"]);
       setGatewayCredentialEnvKeys("test", []);
       expectEnv(baseEnv, {
         PATH: "/usr/bin:/bin",
-        AUROTRONE_HOOK_TOKEN: "synthetic-hook-token",
+        MAX_HOOK_TOKEN: "synthetic-hook-token",
       });
     } finally {
       setGatewayCredentialEnvKeys("test", []);
       setGatewayCredentialEnvKeys("other", []);
     }
-    expect(sanitizeHostExecEnv({ baseEnv }).AUROTRONE_HOOK_TOKEN).toBe("synthetic-hook-token");
+    expect(sanitizeHostExecEnv({ baseEnv }).MAX_HOOK_TOKEN).toBe("synthetic-hook-token");
   });
 
   it("drops non-string inherited values while preserving non-portable inherited keys", () => {
@@ -129,7 +129,7 @@ it("normalizes and validates keys", () => {
 
 describe("sanitizeSystemRunEnvOverrides", () => {
   it.each([
-    [false, { AUROTRONE_TEST: "1", TOKEN: "abc", LANG: "C", LC_ALL: "C", LC_TIME: "C" }],
+    [false, { MAX_TEST: "1", TOKEN: "abc", LANG: "C", LC_ALL: "C", LC_TIME: "C" }],
     [true, { LANG: "C", LC_ALL: "C", LC_TIME: "C" }],
   ] as const)(
     "filters shell-wrapper overrides only when enabled (%s)",
@@ -137,7 +137,7 @@ describe("sanitizeSystemRunEnvOverrides", () => {
       expect(
         sanitizeSystemRunEnvOverrides({
           shellWrapper,
-          overrides: { AUROTRONE_TEST: "1", TOKEN: "abc", LANG: "C", LC_ALL: "C", LC_TIME: "C" },
+          overrides: { MAX_TEST: "1", TOKEN: "abc", LANG: "C", LC_ALL: "C", LC_TIME: "C" },
         }),
       ).toEqual(expected);
     },
@@ -164,7 +164,7 @@ async function withGitWorkspace(run: (fixture: GitFixture) => Promise<void>) {
   }
   const git = (args: string[], env?: NodeJS.ProcessEnv) =>
     runGitCommandExitCode(gitPath, args, env);
-  await withTestDir({ prefix: "aurotrone-git-protocol-" }, (root) => run({ git, root }));
+  await withTestDir({ prefix: "max-git-protocol-" }, (root) => run({ git, root }));
 }
 
 async function withGitRepo(run: (fixture: GitFixture & { repoDir: string }) => Promise<void>) {
@@ -176,7 +176,7 @@ async function withGitRepo(run: (fixture: GitFixture & { repoDir: string }) => P
         "-C",
         repoDir,
         "-c",
-        "user.name=Aurotrone Test",
+        "user.name=Max Test",
         "-c",
         "user.email=test@example.com",
         "commit",
@@ -245,7 +245,7 @@ describe("perl env exploit regression", () => {
     if (!perlPath) {
       return;
     }
-    await withTestDir({ prefix: "aurotrone-perllib-" }, async (root) => {
+    await withTestDir({ prefix: "max-perllib-" }, async (root) => {
       fs.mkdirSync(path.join(root, "vendor"));
       fs.writeFileSync(
         path.join(root, "vendor", "strict.pm"),
@@ -394,11 +394,11 @@ it("keeps generated macOS host env policy in sync with shared JSON policy", () =
   const policy = loadHostEnvSecurityPolicy(rawPolicy);
   const generatedSource = readRepoFile(
     repoRoot,
-    "apps/macos/Sources/Aurotrone/HostEnvSecurityPolicy.generated.swift",
+    "apps/macos/Sources/Max/HostEnvSecurityPolicy.generated.swift",
   );
   const sanitizerSource = readRepoFile(
     repoRoot,
-    "apps/macos/Sources/Aurotrone/HostEnvSanitizer.swift",
+    "apps/macos/Sources/Max/HostEnvSanitizer.swift",
   );
 
   const fields = [

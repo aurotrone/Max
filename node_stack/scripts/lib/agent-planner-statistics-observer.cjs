@@ -24,7 +24,7 @@ if (!isMainThread && process.env.PLANNER_MEASURE_LOG) {
   if (process.env.PLANNER_MEASURE_SOURCE) {
     registerHooks({
       load(url, context, nextLoad) {
-        if (url.endsWith("/src/state/aurotrone-agent-execution.worker.ts")) {
+        if (url.endsWith("/src/state/max-agent-execution.worker.ts")) {
           return {
             source: fs.readFileSync(process.env.PLANNER_MEASURE_SOURCE, "utf8"),
             format: "module-typescript",

@@ -3,8 +3,8 @@ import {
   ArchiveLimitError,
   inspectTarArchive,
   type ExtractArchiveOptions,
-} from "aurotrone/plugin-sdk/archive";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/archive";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
 import { DIR_FETCH_ARCHIVE_LIMITS } from "./dir-fetch-limits.js";
 
 export const DIR_FETCH_ARCHIVE_POLICY = {
@@ -18,7 +18,7 @@ export async function inspectDirFetchArchive(bytes: Buffer, timeoutMs: number): 
     throw new ArchiveLimitError(ARCHIVE_LIMIT_ERROR_CODE.ARCHIVE_SIZE_EXCEEDS_LIMIT);
   }
   return await withTempWorkspace(
-    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-dir-fetch-" },
+    { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-dir-fetch-" },
     async (workspace) => {
       const archivePath = await workspace.write("archive.tar.gz", bytes);
       const entries = await inspectTarArchive({

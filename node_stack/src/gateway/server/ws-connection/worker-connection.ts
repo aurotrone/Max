@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { RawData, WebSocket } from "ws";
 import {
   ErrorCodes,

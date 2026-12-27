@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import { readOwnNestedToolActivity } from "../../src/sessions/nested-tool-activity.ts";
 import { GatewaySessionRowEvents } from "../../ui/src/api/gateway-session-row-events.ts";
 
 export async function createTeamStressCommittedReceiptReader(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ) {
   const [
@@ -148,7 +148,7 @@ function classifyMessageReceipt(
   if (!isRecord(message)) {
     return Object.hasOwn(payload, "message") ? "malformed" : "body-omitted";
   }
-  const nested = message.role === "custom" && message.customType === "aurotrone.nested-tool.v1";
+  const nested = message.role === "custom" && message.customType === "max.nested-tool.v1";
   const projected = nested && !committed && !Object.hasOwn(message, "details");
   if (projected) {
     if (!Array.isArray(message.content) || message.content.length !== 2) {

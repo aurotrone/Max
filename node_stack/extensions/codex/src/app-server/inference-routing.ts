@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
@@ -26,7 +26,7 @@ import { CODEX_RESPONSES_OAUTH_PROVIDER, type CodexResponsesOAuth } from "./resp
 import type { CodexBindingAuthority, CodexAppServerThreadBinding } from "./session-binding.js";
 import { resolveCodexAppServerSpawnEnv } from "./transport-stdio.js";
 
-const loadSsrfRuntime = createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/ssrf-runtime"));
+const loadSsrfRuntime = createLazyRuntimeModule(() => import("max/plugin-sdk/ssrf-runtime"));
 const loadInferenceProxy = createLazyRuntimeModule(() => import("./inference-proxy.js"));
 const loadNativeSubagentMonitor = createLazyRuntimeModule(
   () => import("./native-subagent-monitor.js"),
@@ -55,7 +55,7 @@ type Owner = {
   oauth?: CodexResponsesOAuth;
 };
 const owners = defineCodexBuildState(
-  "aurotrone.codexAppServerInferenceOwners",
+  "max.codexAppServerInferenceOwners",
   () => new WeakMap<CodexAppServerClient, Owner>(),
 )();
 const MAX_ROUTES = 8;
@@ -197,7 +197,7 @@ async function prepareCodexInferenceRoute(params: {
     readProviderField(params.config, provider, field) ??
     readProviderField(snapshot.config, provider, field);
   const nativeProviderName = owner.oauth
-    ? "Aurotrone subscription sharing"
+    ? "Max subscription sharing"
     : customProvider
       ? providerField("name")
       : "OpenAI";
@@ -503,7 +503,7 @@ export async function prepareCodexInferenceThreadConfig(params: {
 
 function responsesOAuthProvider(route: CodexInferenceProxy): JsonObject {
   return {
-    name: "Aurotrone subscription sharing",
+    name: "Max subscription sharing",
     base_url: route.baseUrl,
     wire_api: "responses",
     requires_openai_auth: true,

@@ -1,13 +1,13 @@
-import type { AurotroneConfig as RuntimeAurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-export type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-export type { ChannelMessageActionAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { MaxConfig as RuntimeMaxConfig } from "max/plugin-sdk/config-contracts";
+export type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+export type { ChannelMessageActionAdapter } from "max/plugin-sdk/channel-contract";
 export type { TelegramApiOverride } from "./src/send.js";
 export type {
-  AurotronePluginService,
-  AurotronePluginServiceContext,
+  MaxPluginService,
+  MaxPluginServiceContext,
   PluginLogger,
-} from "aurotrone/plugin-sdk/plugin-entry";
-export type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/plugin-entry";
+export type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 export type {
   AcpRuntime,
   AcpRuntimeCapabilities,
@@ -19,23 +19,23 @@ export type {
   AcpRuntimeTurnInput,
   AcpRuntimeErrorCode,
   AcpSessionUpdateTag,
-} from "aurotrone/plugin-sdk/acp-runtime";
-export { AcpRuntimeError } from "aurotrone/plugin-sdk/acp-runtime";
+} from "max/plugin-sdk/acp-runtime";
+export { AcpRuntimeError } from "max/plugin-sdk/acp-runtime";
 
 export {
   emptyPluginConfigSchema,
   formatPairingApproveHint,
   getChatChannelMeta,
-} from "aurotrone/plugin-sdk/channel-plugin-common";
-export { clearAccountEntryFields } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-plugin-common";
+export { clearAccountEntryFields } from "max/plugin-sdk/channel-core";
 export { buildChannelConfigSchema, TelegramConfigSchema } from "./config-api.js";
-export { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+export { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
 export {
   PAIRING_APPROVED_MESSAGE,
   buildTokenChannelStatusSummary,
   projectCredentialSnapshotFields,
   resolveConfiguredFromCredentialStatuses,
-} from "aurotrone/plugin-sdk/channel-status";
+} from "max/plugin-sdk/channel-status";
 export {
   jsonResult,
   readNumberParam,
@@ -44,7 +44,7 @@ export {
   readStringOrNumberParam,
   readStringParam,
   resolvePollMaxSelections,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 export type { TelegramProbe } from "./src/probe.js";
 export { auditTelegramGroupMembership, collectTelegramUnmentionedGroupIds } from "./src/audit.js";
 export { resolveTelegramRuntimeGroupPolicy } from "./src/group-access.js";
@@ -60,7 +60,7 @@ export {
   resolveTelegramTransport,
   shouldRetryTelegramTransportFallback,
 } from "./src/fetch.js";
-export { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+export { makeProxyFetch } from "max/plugin-sdk/fetch-runtime";
 export {
   createForumTopicTelegram,
   deleteMessageTelegram,
@@ -86,10 +86,10 @@ export {
 } from "./src/thread-bindings.js";
 export { resolveTelegramToken } from "./src/token.js";
 export { setTelegramRuntime } from "./src/runtime.js";
-export type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+export type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+export type { MaxConfig } from "max/plugin-sdk/config-contracts";
 export type TelegramAccountConfig = NonNullable<
-  NonNullable<RuntimeAurotroneConfig["channels"]>["telegram"]
+  NonNullable<RuntimeMaxConfig["channels"]>["telegram"]
 >;
 export type TelegramActionConfig = NonNullable<TelegramAccountConfig["actions"]>;
 export type TelegramNetworkConfig = NonNullable<TelegramAccountConfig["network"]>;

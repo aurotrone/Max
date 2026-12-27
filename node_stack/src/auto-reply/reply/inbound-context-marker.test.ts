@@ -22,7 +22,7 @@ describe("inbound context marker", () => {
 
   it("matches the Swift copy", () => {
     const swift = readRepoFile(
-      "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatMarkdownPreprocessor.swift",
+      "apps/shared/MaxKit/Sources/MaxChatUI/ChatMarkdownPreprocessor.swift",
     );
     const declaration = /inboundContextMarker\s*=\s*"([^"]+)"/.exec(swift);
     expect(declaration).not.toBeNull();

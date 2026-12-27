@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfig } from "../config/io.js";
 import { parseSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -16,7 +16,7 @@ import {
 } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntrySummariesInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolvePersistedSessionStoreOwnerForTarget } from "../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey, toAgentStoreSessionKey } from "../routing/session-key.js";
 import { resolvePreferredSessionKeyForSessionIdMatches } from "../sessions/session-id-resolution.js";
 import { resolveSessionAgentId } from "./agent-scope.js";
@@ -40,7 +40,7 @@ class AgentRunSessionTargetResolutionError extends Error {
 export async function resolveAgentRunSessionTarget(
   input: {
     agentId?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     missingSessionKey: "create" | "resolve-existing";
     sessionId: string;
     sessionFile?: string;

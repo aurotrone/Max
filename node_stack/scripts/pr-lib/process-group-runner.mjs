@@ -37,8 +37,8 @@ if (process.platform === "win32") {
 
 const repoRoot = resolve(repoRootArg);
 const ownedAnchor = claimMaterializedAnchor(script);
-delete process.env.AUROTRONE_PR_ANCHOR_CREATOR_PID;
-delete process.env.AUROTRONE_PR_ANCHOR_FD;
+delete process.env.MAX_PR_ANCHOR_CREATOR_PID;
+delete process.env.MAX_PR_ANCHOR_FD;
 // Startup failures have no operation child whose code could still be in use.
 let operationStarted = false;
 let operationFullyDrained = false;
@@ -47,7 +47,7 @@ process.once("exit", () => {
     retireMaterializedAnchor(ownedAnchor);
   }
 });
-const workflowContext = process.env.AUROTRONE_PR_WORKFLOW_CONTEXT;
+const workflowContext = process.env.MAX_PR_WORKFLOW_CONTEXT;
 if (workflowContext) {
   // Exec preserves the verified producer PID; only its child receives this FD.
   // The child validates the repository/PR/source again before loading helpers.
@@ -112,7 +112,7 @@ if (process.platform === "darwin") {
     process.exit(1);
   }
 }
-const lockSnapshotDir = mkdtempSync(join(tmpdir(), "aurotrone-pr-lock-release-"));
+const lockSnapshotDir = mkdtempSync(join(tmpdir(), "max-pr-lock-release-"));
 const lockScriptSnapshot = join(lockSnapshotDir, "operation-lock.sh");
 process.once("exit", () => {
   // Descendants inherit this Git/GH context even when their operation lock can
@@ -149,7 +149,7 @@ for (const relative of [
 }
 // Imported Git owners and package-manager children use PATH. Keep the selected
 // binary available even after merge cleanup removes the wrapper's worktree.
-const selectedGit = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC;
+const selectedGit = process.env.MAX_PR_GIT || process.env.GIT_EXEC;
 const gitInvocation = selectedGit
   ? bindGitInvocation(lockSnapshotDir, selectedGit)
   : { executable: "git", env: process.env };
@@ -347,10 +347,10 @@ const child = spawn(script, args, {
   env: {
     ...gitInvocation.env,
     GIT_CONFIG_PARAMETERS: gitConfigParameters,
-    AUROTRONE_PR_DEDICATED_PROCESS_GROUP: "1",
-    AUROTRONE_PR_LOCK_NOTIFY_FD: "3",
-    AUROTRONE_PR_LOCK_SUPERVISOR_PID: String(process.pid),
-    AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT: lockSnapshotDir,
+    MAX_PR_DEDICATED_PROCESS_GROUP: "1",
+    MAX_PR_LOCK_NOTIFY_FD: "3",
+    MAX_PR_LOCK_SUPERVISOR_PID: String(process.pid),
+    MAX_PR_GITHUB_SNAPSHOT_ROOT: lockSnapshotDir,
   },
   stdio: workflowContext
     ? ["inherit", "inherit", "inherit", "pipe", "ignore", "ignore", "ignore", "ignore", 8]
@@ -413,7 +413,7 @@ function consumeNotificationLine(line) {
   const [lockRef, ownerOid, extra] = line.split("\t");
   if (
     extra !== undefined ||
-    !/^refs\/aurotrone\/pr-operation-locks\/[1-9][0-9]*$/u.test(lockRef ?? "") ||
+    !/^refs\/max\/pr-operation-locks\/[1-9][0-9]*$/u.test(lockRef ?? "") ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(ownerOid ?? "")
   ) {
     notificationFailure ??= new Error("scripts/pr emitted malformed operation-lock metadata");
@@ -619,7 +619,7 @@ async function waitForOperationDrain() {
 
 function releaseLock({ lockRef, ownerOid }) {
   const env = { ...gitInvocation.env };
-  delete env.AUROTRONE_PR_LOCK_NOTIFY_FD;
+  delete env.MAX_PR_LOCK_NOTIFY_FD;
   const result = spawnSync(
     bash,
     [

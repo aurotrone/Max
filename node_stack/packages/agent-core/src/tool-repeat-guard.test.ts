@@ -247,7 +247,7 @@ describe("agent loop repeat guard", () => {
       content: [
         {
           type: "text",
-          text: "Aurotrone stopped this turn: the model called read with the same arguments 20 times in a row. Send a new message to continue.",
+          text: "Max stopped this turn: the model called read with the same arguments 20 times in a row. Send a new message to continue.",
         },
       ],
     });

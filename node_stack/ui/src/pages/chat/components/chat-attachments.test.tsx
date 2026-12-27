@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createStore } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
@@ -218,14 +218,14 @@ function mockResizeWorker(start: (worker: ResizeWorker) => void, created = vi.fn
 }
 
 describe("chat attachment read failures", () => {
-  let toastHost: HTMLElementTagNameMap["aurotrone-toast-host"];
+  let toastHost: HTMLElementTagNameMap["max-toast-host"];
 
   beforeEach(() => {
     vi.stubGlobal("FileReader", StubFileReader as unknown as typeof FileReader);
     StubFileReader.failNames = new Set();
     StubFileReader.heldNames = new Set();
     StubFileReader.heldReads = [];
-    toastHost = document.createElement("aurotrone-toast-host");
+    toastHost = document.createElement("max-toast-host");
     document.body.append(toastHost);
   });
 
@@ -480,7 +480,7 @@ describe("chat attachment read failures", () => {
       });
       await toastHost.updateComplete;
       await expectFileToast(
-        name === "empty.png" ? "Aurotrone can’t attach empty files." : "Over the size limit.",
+        name === "empty.png" ? "Max can’t attach empty files." : "Over the size limit.",
         name === "empty.png" ? null : "Try a smaller file.",
       );
       if (accepted) {
@@ -693,7 +693,7 @@ describe("attachment removal names", () => {
     document.body.append(container);
     onTestFinished(() => container.remove());
     const first = expectDefined(
-      container.querySelector<HTMLElement>("aurotrone-chat-pasted-text"),
+      container.querySelector<HTMLElement>("max-chat-pasted-text"),
       "pasted text attachment",
     );
     flush();

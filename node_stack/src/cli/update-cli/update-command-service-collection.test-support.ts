@@ -48,15 +48,15 @@ export function registerServiceCollectionTests() {
               },
             }),
         );
-        const root = path.join(home, ".npm-global", "lib", "node_modules", "aurotrone");
+        const root = path.join(home, ".npm-global", "lib", "node_modules", "max");
         await writePackageRoot(root, "1.0.0");
-        const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(home, ".max", "max.json");
         await fs.mkdir(path.dirname(configPath), { recursive: true });
         await fs.writeFile(configPath, "{}");
         const command = {
           programArguments: [process.execPath, path.join(root, "dist", "index.js"), "gateway"],
           environment: { HOME: home },
-          sourcePath: path.join(home, ".config", "systemd", "user", "aurotrone-gateway.service"),
+          sourcePath: path.join(home, ".config", "systemd", "user", "max-gateway.service"),
         };
         const params = {
           ...executionParams("package"),

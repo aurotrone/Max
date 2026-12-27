@@ -1,8 +1,8 @@
 import { stripVTControlCharacters } from "node:util";
-import { parseFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { parseFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { BrowserActionError, BrowserError } from "./errors.js";
 import { parseRoleRef } from "./pw-role-snapshot.js";
 

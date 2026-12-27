@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const isSha = (value) => /^[0-9a-f]{40}$/u.test(value ?? "");
 const NATIVE_MARKER =
-  /\b(?:configureFsSafeNative|getFsSafeNativeConfig|getNativeBinding)\b|@aurotrone\/fs-safe\/native/u;
+  /\b(?:configureFsSafeNative|getFsSafeNativeConfig|getNativeBinding)\b|@max\/fs-safe\/native/u;
 function hasBundledNativeBinding(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version ?? "");
   if (!match) {
@@ -57,7 +57,7 @@ export function resolveFsSafeNativeContract({
     throw new Error("missing fs-safe package source");
   }
   const packageJson = JSON.parse(packageSource);
-  const fsSafeVersion = packageJson.dependencies?.["@aurotrone/fs-safe"];
+  const fsSafeVersion = packageJson.dependencies?.["@max/fs-safe"];
   const bundledNative = hasBundledNativeBinding(fsSafeVersion);
   if (!bundledNative) {
     return "required";

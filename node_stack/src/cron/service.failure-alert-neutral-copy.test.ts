@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { coerceToFailoverError, FailoverError } from "../agents/failover-error.js";
 import { makeIsolatedAgentParamsFixture } from "./isolated-agent/job-fixtures.js";
@@ -16,7 +16,7 @@ const inputs = {
   auth: [
     { status: 401, message: "Unauthorized" },
     "auth",
-    "Aurotrone didn’t have the access this automation needed.",
+    "Max didn’t have the access this automation needed.",
   ],
   proxy: [
     new Error("Proxy notice: Status: Internal Server Error; code:500"),
@@ -31,7 +31,7 @@ const inputs = {
   unavailable: [
     { status: 404, message: "Not Found" },
     "model_not_found",
-    "Aurotrone couldn’t use this automation’s model.",
+    "Max couldn’t use this automation’s model.",
   ],
   limited: [
     { status: 429, message: "Too Many Requests" },
@@ -41,12 +41,12 @@ const inputs = {
   certificate: [
     new FailoverError("Synthetic certificate failure", { reason: "tls_certificate" }),
     "tls_certificate",
-    "Aurotrone couldn’t verify the model provider’s security certificate.",
+    "Max couldn’t verify the model provider’s security certificate.",
   ],
   format: [
     new FailoverError("Synthetic unusable reply", { reason: "format" }),
     "format",
-    "Aurotrone couldn’t get a usable reply.",
+    "Max couldn’t get a usable reply.",
   ],
   missing_detail: [
     new Error("Unknown error (no error details in response)"),
@@ -265,7 +265,7 @@ it("uses only supported access and interruption facts in real failure alerts", a
         expect(notice.nextRunAtMs).toBeNull();
         expect(notice.text).not.toContain("Next run:");
         expect(notice.text).toContain("Check automation history to see where it stopped.");
-        expect(notice.text).not.toMatch(/retry|run it again|Aurotrone will/i);
+        expect(notice.text).not.toMatch(/retry|run it again|Max will/i);
       }
     }
     if (notice.id.startsWith("proxy_")) {

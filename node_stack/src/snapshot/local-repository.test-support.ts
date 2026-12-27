@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import * as directoryDurability from "@aurotrone/fs-safe/durability";
+import * as directoryDurability from "@max/fs-safe/durability";
 import { expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
@@ -109,7 +109,7 @@ export function useLocalRepositoryFixtures(
   const tempDirs = useAutoCleanupTempDirTracker(registerCleanup);
 
   async function createTempDir(): Promise<string> {
-    let tempDir = tempDirs.make("aurotrone-snapshot-repository-");
+    let tempDir = tempDirs.make("max-snapshot-repository-");
     if (process.platform === "win32") {
       tempDir = path.join(tempDir, "private");
       await createPrivateSqliteDirectory(tempDir);

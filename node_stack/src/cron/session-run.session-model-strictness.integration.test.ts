@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
-import { getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { resolveCompactionThreshold } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { resolveCompactionThreshold } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isCompactionSummaryRequest } from "../../test/helpers/compaction-summary-request.js";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
@@ -21,7 +21,7 @@ import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import "../llm/ai-transport-host.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
@@ -42,7 +42,7 @@ import {
 } from "../sessions/session-controller.lifecycle.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
 import { createCronAgentWatchdog } from "./service/agent-watchdog.js";
@@ -157,7 +157,7 @@ function stubProvider(baseUrl: string, model: string) {
   return {
     api: "openai-responses" as const,
     baseUrl,
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     models: [modelDefinition(model, { reasoning: false, contextWindow: 128_000, maxTokens: 1024 })],
   };
 }
@@ -178,7 +178,7 @@ afterEach(async () => {
 
 describe("stored session model selections in scheduled session turns", () => {
   const invalidApiKeyMessage =
-    "The model provider rejected your API key. Check or replace the key Aurotrone uses.";
+    "The model provider rejected your API key. Check or replace the key Max uses.";
 
   const userSelection = { modelOverrideSource: "user" } as const;
   const pinned = { provider: "pinned", model: "model-x" };
@@ -222,7 +222,7 @@ describe("stored session model selections in scheduled session turns", () => {
     modelAllow?: string[];
     retargetWhileAdmitting?: { pin: { provider: string; model: string } | null; blocked?: boolean };
   }) {
-    return await withAurotroneTestState({ label: "cron-session-turn-model" }, async (state) => {
+    return await withMaxTestState({ label: "cron-session-turn-model" }, async (state) => {
       installPrivateUpdateHandoffStore(state.root);
       const requests: string[] = [];
       const controller = new AbortController();
@@ -360,13 +360,13 @@ describe("stored session model selections in scheduled session turns", () => {
       };
       vi.spyOn(globalThis, "fetch").mockImplementation(providerFetch);
       vi.spyOn(getAiTransportHost(), "buildModelFetch").mockReturnValue(providerFetch);
-      const routeParams = { agentRuntime: { id: "aurotrone" }, params: { transport: "sse" } };
+      const routeParams = { agentRuntime: { id: "max" }, params: { transport: "sse" } };
       const modelAllow =
         params.modelAllow ??
         (params.reload === "provider-setup-sequence" || params.reload === "selected-model-denied"
           ? ["primary/model-a"]
           : undefined);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: {
@@ -402,8 +402,8 @@ describe("stored session model selections in scheduled session turns", () => {
         tools: { deny: ["*"] },
         channels: { discord: { enabled: true, guilds: {} }, slack: { enabled: true } },
       };
-      const next: AurotroneConfig = { ...cfg };
-      const hotReloadConfigs: AurotroneConfig[] = [];
+      const next: MaxConfig = { ...cfg };
+      const hotReloadConfigs: MaxConfig[] = [];
       if (params.reload === "logging-only") {
         hotReloadConfigs.push({ ...cfg, logging: { level: "debug" } });
       } else if (params.reload?.startsWith("unrelated-mcp")) {

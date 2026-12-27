@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   PluginWebSearchProviderEntry,
   WebSearchProviderPlugin,
@@ -27,7 +27,7 @@ vi.mock("./web-guarded-fetch.js", () => ({ withTrustedWebToolsEndpoint: mocks.en
 
 const API_KEY = "pplx-synthetic-search-status-key";
 const BODY = `private upstream diagnostic for ${API_KEY}`;
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   tools: { web: { search: { provider: "perplexity", cacheTtlMinutes: 0 } } },
   plugins: { entries: { perplexity: { config: { webSearch: { apiKey: API_KEY } } } } },
 };
@@ -107,7 +107,7 @@ it.each([
       }),
     );
     const serialized = await expectFailure(
-      `Search failed: this search provider's xai sign-in ${state}. The Gateway owner can fix it by sending \`/login xai\` in a private chat or Control UI session, or by running \`aurotrone models auth login --provider xai\`. Other routes, such as web_fetch, may still work.`,
+      `Search failed: this search provider's xai sign-in ${state}. The Gateway owner can fix it by sending \`/login xai\` in a private chat or Control UI session, or by running \`max models auth login --provider xai\`. Other routes, such as web_fetch, may still work.`,
     );
     expect(serialized).not.toContain("configuration and connection");
     expect(serialized).not.toContain("tell the user");

@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/elevenlabs-speech",
+  "name": "@max/elevenlabs-speech",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone ElevenLabs speech plugin",
+  "description": "Max ElevenLabs speech plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

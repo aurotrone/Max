@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
@@ -54,7 +54,7 @@ const configSchema = createMeetingPluginConfigSchema({
 });
 const config = configSchema.resolveConfig({
   chrome: {
-    guestName: "Aurotrone",
+    guestName: "Max",
     joinTimeoutMs: 1_000,
     waitForInCallMs: 1_000,
   },
@@ -334,7 +334,7 @@ describe("meeting Chrome transport", () => {
     expect(
       Reflect.get(
         nodeAudioTransport,
-        Symbol.for("aurotrone.internal.meeting-node-output-generation.v1"),
+        Symbol.for("max.internal.meeting-node-output-generation.v1"),
       ),
     ).toBe(true);
   });

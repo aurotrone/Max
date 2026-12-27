@@ -1,7 +1,7 @@
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { MEET_URL, meetLaunchedTab } from "./src/test-support/fixtures.test-helpers.js";
@@ -21,7 +21,7 @@ const setupWithSqlite = (stateEnv: NodeJS.ProcessEnv) =>
 afterEach(() => vi.restoreAllMocks());
 
 it("persists unsupported results and replays them without restoring ended session authority", () =>
-  withAurotroneTestState(
+  withMaxTestState(
     { label: "google-meet-participation-registration", applyEnv: false },
     async (state) => {
       const launched = meetLaunchedTab("participation-tab");
@@ -69,7 +69,7 @@ it("persists unsupported results and replays them without restoring ended sessio
         await expectEnded(harness, "request-after-leave");
         expect(harness.runCommandWithTimeout).not.toHaveBeenCalled();
 
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         resetPluginStateStoreForTests();
         const restarted = setupWithSqlite(state.env);
         await expectEnded(restarted, "request-after-restart");
@@ -79,7 +79,7 @@ it("persists unsupported results and replays them without restoring ended sessio
         if (sessionId) {
           await harness.gatewayRequest("googlemeet.leave", { sessionId });
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         resetPluginStateStoreForTests();
       }
     },

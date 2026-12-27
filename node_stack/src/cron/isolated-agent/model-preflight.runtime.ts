@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import net from "node:net";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { isLocalProviderBaseUrl } from "../../agents/model-provider-local.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { isManagedProxyActive } from "../../infra/net/fetch-guard.js";
 import { shouldUseEnvHttpProxyForUrl } from "../../infra/net/proxy-env.js";
@@ -53,7 +53,7 @@ type CachedEndpointPreflightResult = {
 const preflightCache = new Map<string, CachedEndpointPreflightResult>();
 
 function resolveProviderConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
 ): ModelProviderConfig | undefined {
   const providers = cfg.models?.providers;
@@ -131,7 +131,7 @@ function buildUnavailableResult(params: {
     retryAfterMs: PREFLIGHT_CACHE_TTL_MS,
     reason: [
       `This automation uses ${params.provider}/${params.model} but the local provider preflight failed at ${params.baseUrl}.`,
-      `Start the local provider or correct its configured endpoint; Aurotrone will retry its provider preflight on a later scheduled run.`,
+      `Start the local provider or correct its configured endpoint; Max will retry its provider preflight on a later scheduled run.`,
       `Last error: ${formatPreflightError(params.error)}`,
     ].join(" "),
   };
@@ -172,7 +172,7 @@ async function probeLocalProviderEndpoint(baseUrl: string): Promise<void> {
 }
 
 export async function preflightCronModelProvider(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
   nowMs?: number;

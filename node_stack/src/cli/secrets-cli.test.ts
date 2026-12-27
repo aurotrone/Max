@@ -15,7 +15,7 @@ import {
 import { registerSecretsCli } from "./secrets-cli.js";
 
 const execFileAsync = promisify(execFile);
-const missingPlan = path.join(os.tmpdir(), "aurotrone-secrets-cli-missing-plan.json");
+const missingPlan = path.join(os.tmpdir(), "max-secrets-cli-missing-plan.json");
 
 const mocks = await vi.hoisted(async () => {
   const { createCliRuntimeMock } = await import("./test-runtime-mock.js");
@@ -97,7 +97,7 @@ function createConfigureInteractiveResult(options?: {
       version: 1,
       protocolVersion: 1,
       generatedAt: "2026-02-26T00:00:00.000Z",
-      generatedBy: "aurotrone secrets configure",
+      generatedBy: "max secrets configure",
       targets: options?.targets ?? [],
     },
     preflight: createSecretsApplyResult({
@@ -164,7 +164,7 @@ function createSecretsApplyResult(options?: {
   return {
     mode: options?.mode ?? "dry-run",
     changed: options?.changed ?? false,
-    changedFiles: options?.changed ? ["/tmp/aurotrone.json"] : [],
+    changedFiles: options?.changed ? ["/tmp/max.json"] : [],
     checks: {
       resolvability: true,
       resolvabilityComplete: options?.resolvabilityComplete ?? true,
@@ -182,7 +182,7 @@ async function withPlanFile(
 ) {
   const planPath = path.join(
     os.tmpdir(),
-    `aurotrone-secrets-cli-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+    `max-secrets-cli-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
   );
   try {
     await fs.writeFile(planPath, contents, "utf8");
@@ -264,7 +264,7 @@ describe("secrets CLI", () => {
   it("explains Gateway reload failures without duplicate doctor noise", async () => {
     callGatewayFromCli.mockRejectedValue(
       new Error(
-        "gateway closed (1006 abnormal closure). Gateway target: ws://127.0.0.1:18789 Source: local loopback Config: /tmp/aurotrone.json Bind: loopback Possible causes: - Gateway not yet ready. Run `aurotrone doctor` for diagnostics.",
+        "gateway closed (1006 abnormal closure). Gateway target: ws://127.0.0.1:18789 Source: local loopback Config: /tmp/max.json Bind: loopback Possible causes: - Gateway not yet ready. Run `max doctor` for diagnostics.",
       ),
     );
 
@@ -273,7 +273,7 @@ describe("secrets CLI", () => {
     expect(runtimeErrors.at(-1)).toContain(
       "Could not reload secrets because the Gateway did not respond: gateway closed (1006 abnormal closure).",
     );
-    expect(runtimeErrors.at(-1)).toContain("aurotrone gateway status --deep");
+    expect(runtimeErrors.at(-1)).toContain("max gateway status --deep");
     expect(runtimeErrors.at(-1)).not.toContain("Gateway target:");
     expect(runtimeErrors.at(-1)).not.toContain("diagnostics..");
   });
@@ -426,7 +426,7 @@ describe("secrets CLI", () => {
   it("writes generated secrets plan files at the apply limit", async () => {
     const planPath = path.join(
       os.tmpdir(),
-      `aurotrone-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+      `max-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
     );
     runSecretsConfigureInteractive.mockResolvedValue(
       createConfigureInteractiveResultWithPlanBytes(16 * 1024 * 1024),
@@ -447,7 +447,7 @@ describe("secrets CLI", () => {
   it("rejects generated secrets plan files that exceed the apply limit", async () => {
     const planPath = path.join(
       os.tmpdir(),
-      `aurotrone-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+      `max-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
     );
     runSecretsConfigureInteractive.mockResolvedValue(
       createConfigureInteractiveResultWithPlanBytes(16 * 1024 * 1024 + 1),
@@ -555,7 +555,7 @@ describe("secrets CLI", () => {
       runtimeLogs.length = 0;
       runtimeErrors.length = 0;
 
-      const tmpDir = tempDirs.make("aurotrone-secrets-cli-fifo-");
+      const tmpDir = tempDirs.make("max-secrets-cli-fifo-");
       const fifoPath = path.join(tmpDir, "plan.json");
       await execFileAsync("mkfifo", [fifoPath]);
 

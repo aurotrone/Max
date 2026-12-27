@@ -5,7 +5,7 @@ import type {
   ResponseFrame,
   errorShape,
 } from "../../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { CloudWorkerSetupMutationAdmission } from "../../../infra/device-bootstrap.worker-types.js";
 import type { DeviceAuthToken } from "../../../infra/device-pairing.types.js";
 import type { createSubsystemLogger } from "../../../logging/subsystem.js";
@@ -122,7 +122,7 @@ export type GatewayConnectPhaseContext = {
   handler: GatewayWsMessageHandlerParams;
   frame: RequestFrame;
   connectParams: ConnectParams;
-  configSnapshot: AurotroneConfig;
+  configSnapshot: MaxConfig;
   trustedProxies: string[];
   allowRealIpFallback: boolean;
   peerLabel: string;

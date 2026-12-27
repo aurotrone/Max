@@ -3,12 +3,12 @@ import {
   type AgentHarnessSessionDeletionMutation,
   type AgentHarnessSessionDeletionParams,
   type AgentHarness,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   wrapNativeSessionDeletionMutation,
   isNativeSessionDeletionUnresolved,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   closeCodexStartupClientBestEffort,

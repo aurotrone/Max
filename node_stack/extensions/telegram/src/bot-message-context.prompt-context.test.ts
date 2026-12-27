@@ -1,20 +1,20 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Message, Update } from "grammy/types";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/conversation-runtime";
 import {
   getSessionEntry,
   resolveAmbientTranscriptWatermarkKey,
   updateAmbientTranscriptWatermark,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it } from "vitest";
 import { createTelegramMessageContextRuntime } from "./bot-handlers.message-context.js";
 import { buildTelegramMessageContextForTest } from "./bot-message-context.test-harness.js";
@@ -76,7 +76,7 @@ function chatWindow(
   ];
 }
 
-function config(storePath = createStorePath()): AurotroneConfig {
+function config(storePath = createStorePath()): MaxConfig {
   return {
     session: { store: storePath },
     channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
@@ -253,10 +253,10 @@ describe("Telegram prompt composition", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "Time for your weigh-in." }],
-        api: "aurotrone-transcript-artifact",
-        provider: "aurotrone",
+        api: "max-transcript-artifact",
+        provider: "max",
         model: "delivery-mirror",
-        aurotroneDeliveryMirror: { kind: "cron-direct-delivery-context" },
+        maxDeliveryMirror: { kind: "cron-direct-delivery-context" },
         usage: {
           input: 0,
           output: 0,
@@ -288,7 +288,7 @@ describe("Telegram prompt composition", () => {
         source: "session",
         type: "chat_window",
         payload: {
-          messages: [{ sender: "Aurotrone", body: "Time for your weigh-in." }],
+          messages: [{ sender: "Max", body: "Time for your weigh-in." }],
         },
       },
     ]);
@@ -308,7 +308,7 @@ describe("Telegram prompt composition", () => {
       totalTokens: 0,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
     };
-    const topicConfig = (): AurotroneConfig => ({
+    const topicConfig = (): MaxConfig => ({
       session: { store: createStorePath() },
       messages: { groupChat: { unmentionedInbound: "user_request" } },
       channels: {
@@ -376,17 +376,17 @@ describe("Telegram prompt composition", () => {
         message: {
           role: "assistant",
           content: [{ type: "text", text: `${label} cron announcement` }],
-          api: "aurotrone-transcript-artifact",
-          provider: "aurotrone",
+          api: "max-transcript-artifact",
+          provider: "max",
           model: "delivery-mirror",
-          aurotroneDeliveryMirror: { kind: "cron-direct-delivery-context" },
+          maxDeliveryMirror: { kind: "cron-direct-delivery-context" },
           usage,
           stopReason: "stop",
           timestamp: startMs + 3_000,
         },
       });
     }
-    async function deliverTopicMessage(cfg: AurotroneConfig, current: object) {
+    async function deliverTopicMessage(cfg: MaxConfig, current: object) {
       const bot = await createBot(true, true, cfg);
       await deliverTelegramUpdate(bot, { update_id: 1, message: current });
       expect(harness.replySpy).toHaveBeenCalledOnce();
@@ -409,7 +409,7 @@ describe("Telegram prompt composition", () => {
         {
           source: "session",
           type: "chat_window",
-          payload: { messages: [{ sender: "Aurotrone", body: "earlier cron announcement" }] },
+          payload: { messages: [{ sender: "Max", body: "earlier cron announcement" }] },
         },
       ]);
       const structuredJson = JSON.stringify(observed.ChannelStructuredContext);
@@ -511,7 +511,7 @@ describe("Telegram prompt composition", () => {
     await runtime.recordMessageForReplyChain(message(10, "older DM"));
     const latestReply = {
       ...message(11, "latest DM", { from: telegramBotInfoForTest }),
-      aurotrone_prompt_context_timestamp_ms: 1_700_000_011_000,
+      max_prompt_context_timestamp_ms: 1_700_000_011_000,
     };
     await runtime.recordMessageForReplyChain(latestReply);
     const current = message(12, "continue");
@@ -595,12 +595,12 @@ describe("Telegram prompt composition", () => {
       promptContext: chatWindow([
         {
           message_id: "9",
-          sender: "Aurotrone (you)",
+          sender: "Max (you)",
           body: "explicit older reply",
           is_reply_target: true,
         },
         { message_id: "10", body: "before self marker" },
-        { message_id: "11", sender: "Aurotrone (you)", body: "self marker body" },
+        { message_id: "11", sender: "Max (you)", body: "self marker body" },
         { message_id: "12", body: "after self marker" },
       ]),
     });
@@ -794,7 +794,7 @@ describe("Telegram registered topic recovery", () => {
         date: now,
         entities: [],
       };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { store: storePath },
         bindings: [{ agentId: "main", match: { channel: "telegram", accountId } }],
         messages: {

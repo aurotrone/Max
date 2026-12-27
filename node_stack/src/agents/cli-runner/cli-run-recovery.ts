@@ -1,4 +1,4 @@
-import { racePromiseWithAbortSignal } from "@aurotrone/retry";
+import { racePromiseWithAbortSignal } from "@max/retry";
 import { formatErrorMessageForDisplay } from "../../infra/error-diagnostics.js";
 import { buildTimeoutAbortSignal } from "../../utils/fetch-timeout.js";
 import {

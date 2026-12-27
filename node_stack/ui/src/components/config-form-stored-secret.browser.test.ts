@@ -6,7 +6,7 @@ import { flush } from "../test-helpers/solid-settle.ts";
 import { resolveConfigObjectFields } from "./config-form.node.collection.ts";
 import type { JsonSchema } from "./config-form.shared.ts";
 
-const REDACTED = "__AUROTRONE_REDACTED__";
+const REDACTED = "__MAX_REDACTED__";
 const schema: JsonSchema = { type: "string" };
 const path = ["channels", "telegram", "botToken"];
 const hints = { "channels.telegram.botToken": { sensitive: true, label: "Bot Token" } };

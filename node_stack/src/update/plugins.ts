@@ -1,15 +1,15 @@
 import { preparePostCorePluginConfig } from "../cli/update-cli/update-command-config.js";
 import { createPostCorePluginUpdateResult } from "../cli/update-cli/update-command-plugins-internals.js";
 import { updatePluginsAfterCoreUpdate } from "../cli/update-cli/update-command-plugins.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { readStateSchemaContentVersion } from "../state/max-state-db-schema-version.js";
 import { readTrial } from "./store.js";
 
 export async function maintainPlugins(
@@ -20,10 +20,10 @@ export async function maintainPlugins(
   },
   bootInput?: NodeJS.ReadableStream,
 ) {
-  const schemaVersion = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const schemaVersion = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => readStateSchemaContentVersion(db),
   );
-  if (schemaVersion !== undefined && schemaVersion < AUROTRONE_STATE_SCHEMA_VERSION) {
+  if (schemaVersion !== undefined && schemaVersion < MAX_STATE_SCHEMA_VERSION) {
     const phase = (await readTrial())?.phase;
     if (phase !== "pending" && phase !== "trial" && phase !== "restoring") {
       return createPostCorePluginUpdateResult({
@@ -39,7 +39,7 @@ export async function maintainPlugins(
       });
     }
   }
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),

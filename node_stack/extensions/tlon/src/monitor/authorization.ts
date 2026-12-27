@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { TlonSettingsStore } from "../settings.js";
 
 type ChannelAuthorization = NonNullable<TlonSettingsStore["channelRules"]>[string];
 
 export function resolveChannelAuthorization(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelNest: string,
   settings?: TlonSettingsStore,
 ): { mode: "restricted" | "open"; allowedShips: string[]; requireMentionInBotThreads?: boolean } {

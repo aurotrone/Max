@@ -122,9 +122,9 @@ it.for([
       SystemRoot: process.env.SystemRoot,
       HOME: at("home"),
       USERPROFILE: at("home"),
-      AUROTRONE_HOME: at("home"),
-      AUROTRONE_STATE_DIR: at("state"),
-      AUROTRONE_CONFIG_PATH: at("state/aurotrone.json"),
+      MAX_HOME: at("home"),
+      MAX_STATE_DIR: at("state"),
+      MAX_CONFIG_PATH: at("state/max.json"),
       TMPDIR: at("tmp"),
       TMP: at("tmp"),
       TEMP: at("tmp"),
@@ -138,15 +138,15 @@ it.for([
       CI: "1",
       NO_COLOR: "1",
       FORCE_COLOR: "0",
-      AUROTRONE_TEST_PROJECTS_TIMINGS: "0",
-      AUROTRONE_VITEST_MAX_WORKERS: "1",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: at("module-cache"),
-      ...(scenario.parallel ? { AUROTRONE_TEST_PROJECTS_PARALLEL: "2" } : {}),
+      MAX_TEST_PROJECTS_TIMINGS: "0",
+      MAX_VITEST_MAX_WORKERS: "1",
+      MAX_VITEST_FS_MODULE_CACHE_PATH: at("module-cache"),
+      ...(scenario.parallel ? { MAX_TEST_PROJECTS_PARALLEL: "2" } : {}),
     };
     for (const name of ["home", "state", "tmp", "cache", "config"]) {
       fs.mkdirSync(at(name));
     }
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH!, "{}");
+    fs.writeFileSync(env.MAX_CONFIG_PATH!, "{}");
     const runFixtureCommand = (bin: string, commandArgs: string[]) =>
       lifetime.track(
         runManagedCommand({

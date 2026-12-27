@@ -111,7 +111,7 @@ const applications = {
     },
   },
   "heartbeat-sqlite": {
-    entry: "dist/state/aurotrone-state-lease-heartbeat.worker.js",
+    entry: "dist/state/max-state-lease-heartbeat.worker.js",
     entrySha256: "a068f87cf96505f8fcf3bf7f114400da69fc044f4232dfd045bacc3fb665317b",
     sha256: "923760e3e28f74f1e672a3712e414451368a137cab263ce9f3f1ae8486685762",
     dynamic: {},
@@ -220,7 +220,7 @@ export function readInstalledTerminalMetadata(root, identity) {
   }
   const manifest = JSON.parse(contents["package.json"].toString("utf8"));
   const build = JSON.parse(contents["dist/build-info.json"].toString("utf8"));
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   assert.equal(manifest.version, identity.version);
   assert.deepEqual(build, identity.buildInfo);
   return { version: manifest.version, build, files };

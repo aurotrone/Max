@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { getPluginCliCommandDescriptors } from "./cli-root-descriptors.js";
 
 const mocks = vi.hoisted(() => ({ load: vi.fn(), snapshot: vi.fn() }));
@@ -8,14 +8,14 @@ vi.mock("./loader-shared.js", () => {
   throw new Error("Manifest CLI help imported the plugin runtime loader");
 });
 // mock-isolation: CLI discovery uses fixture registries without loading plugin runtimes.
-vi.mock("./loader.js", () => ({ loadAurotronePluginCliRegistry: mocks.load }));
+vi.mock("./loader.js", () => ({ loadMaxPluginCliRegistry: mocks.load }));
 // mock-isolation: Metadata selection uses the fixture snapshot, never host config or plugin state.
 vi.mock("../config/io.plugin-metadata.js", () => ({
   resolveConfigWidePluginMetadataSnapshot: mocks.snapshot,
 }));
 // mock-isolation: Explicit fixture enablement keeps auto-detection outside descriptor discovery proof.
 vi.mock("../config/plugin-auto-enable.js", () => ({
-  applyPluginAutoEnable: ({ config }: { config: AurotroneConfig }) => ({
+  applyPluginAutoEnable: ({ config }: { config: MaxConfig }) => ({
     config,
     changes: [],
     autoEnabledReasons: {},
@@ -36,10 +36,10 @@ const descriptor = (name: string, description: string) => ({
 const matrixPlugin = {
   id: "matrix",
   origin: "bundled",
-  format: "aurotrone",
+  format: "max",
   cliCommands: [descriptor("matrix", "Matrix channel utilities")],
 };
-const legacyPlugin = { id: "legacy-cli", origin: "config", format: "aurotrone" };
+const legacyPlugin = { id: "legacy-cli", origin: "config", format: "max" };
 function snapshot(
   ...plugins: Array<{
     id: string;
@@ -76,7 +76,7 @@ it("loads manifest root help without plugin code and respects enabled policy", a
   const sibling = {
     id: "external-cli",
     origin: "global",
-    format: "aurotrone",
+    format: "max",
     cliCommands: [{ ...descriptor("external-cli", "External utilities"), hasSubcommands: false }],
   };
   const metadata = snapshot(matrixPlugin, sibling);
@@ -87,7 +87,7 @@ it("loads manifest root help without plugin code and respects enabled policy", a
     origin: "bundled",
   });
   mocks.snapshot.mockReturnValue(metadata);
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { matrix: { enabled: true }, "external-cli": { enabled: false } } },
   };
   await expect(getPluginCliCommandDescriptors(config)).resolves.toEqual(matrixPlugin.cliCommands);
@@ -108,7 +108,7 @@ it("preserves deduplicated manifest root help alongside a legacy plugin", async 
       legacyPlugin,
     ),
   );
-  const config: AurotroneConfig = { plugins: { entries: { "legacy-cli": { enabled: true } } } };
+  const config: MaxConfig = { plugins: { entries: { "legacy-cli": { enabled: true } } } };
   await expect(getPluginCliCommandDescriptors(config)).resolves.toEqual(matrixPlugin.cliCommands);
   expect(stderr).not.toHaveBeenCalled();
   expect(mocks.load).not.toHaveBeenCalled();

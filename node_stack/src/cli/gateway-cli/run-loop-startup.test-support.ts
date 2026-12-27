@@ -35,7 +35,7 @@ export function registerGatewayStartupFailureTests(
     async (failureDrain) => {
       const env = isolateSupervisorEnv();
       setPlatform("linux");
-      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+      setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
       try {
         await withIsolatedSignals(async () => {
           const { TailscaleBackendAuthenticationRequiredError } =
@@ -136,7 +136,7 @@ export function registerGatewayStartupFailureTests(
   const runTrackedStartupStop = async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     try {
       await withIsolatedSignals(async ({ captureSignal }) => {
         const {
@@ -312,7 +312,7 @@ export function registerGatewayStartupFailureTests(
     async (_kind, recoveryError) => {
       const env = isolateSupervisorEnv();
       setPlatform("linux");
-      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+      setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
       try {
         await withIsolatedSignals(async () => {
           const { TailscaleBackendAuthenticationRequiredError } =
@@ -396,7 +396,7 @@ export function registerGatewayStartupFailureTests(
   it("parks supervised Serve startup after clean close and retries once after Running", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     try {
       await withIsolatedSignals(async ({ captureSignal }) => {
         const { TailscaleBackendAuthenticationRequiredError } =
@@ -502,7 +502,7 @@ export function registerGatewayStartupFailureTests(
           expect(releaseRestartLock).not.toHaveBeenCalled();
           expect(secondClose).not.toHaveBeenCalled();
           expect(gatewayLog.error).not.toHaveBeenCalledWith(
-            expect.stringContaining("aurotrone doctor --fix"),
+            expect.stringContaining("max doctor --fix"),
           );
 
           secondStartup.resolve();
@@ -540,7 +540,7 @@ export function registerGatewayStartupFailureTests(
   it("keeps cleanup failures as startup failures instead of parking them", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     try {
       await withIsolatedSignals(async () => {
         const { TailscaleBackendAuthenticationRequiredError } =
@@ -592,7 +592,7 @@ export function registerGatewayStartupFailureTests(
   it("releases parked custody before a contended normal restart reacquire", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     try {
       await withIsolatedSignals(async () => {
         const { TailscaleBackendAuthenticationRequiredError } =

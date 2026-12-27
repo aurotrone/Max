@@ -1,25 +1,25 @@
-import { readGatewayToolOperatorScopes } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readGatewayToolOperatorScopes } from "max/plugin-sdk/agent-harness-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginServiceContextV3,
-  AurotronePluginToolFactory,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginServiceContextV3,
+  MaxPluginToolFactory,
+} from "max/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import type {
   PluginHookBeforeToolCallEvent,
   PluginHookBeforeToolCallResult,
   PluginHookToolContext,
-} from "aurotrone/plugin-sdk/types";
+} from "max/plugin-sdk/types";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { consoleTools } from "./catalog.js";
 import { runCli } from "./process.js";
 import { registerConsole } from "./register.js";
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>()),
   readGatewayToolOperatorScopes: vi.fn(),
 }));
 vi.mock("./process.js", async (importOriginal) => ({
@@ -39,8 +39,8 @@ type BeforeToolCall = (
 ) => void | PluginHookBeforeToolCallResult | Promise<void | PluginHookBeforeToolCallResult>;
 
 function capture(consoleConfig?: unknown) {
-  const tools = new Map<string, AurotronePluginToolFactory<2>>();
-  const service = vi.fn<AurotronePluginApi["registerService"]>();
+  const tools = new Map<string, MaxPluginToolFactory<2>>();
+  const service = vi.fn<MaxPluginApi["registerService"]>();
   let beforeToolCall: BeforeToolCall | undefined;
   const method = vi.fn();
   const api = createTestPluginApi({
@@ -188,7 +188,7 @@ it.each(["cli", "coordinator"] as const)(
       const service = registered.service.mock.calls[0]?.[0];
       assert(service?.apiVersion === 3);
       const scheduler = createTestPluginServiceScheduler();
-      const serviceContext: AurotronePluginServiceContextV3 = {
+      const serviceContext: MaxPluginServiceContextV3 = {
         config: {},
         stateDir: process.cwd(),
         logger: registered.api.logger,

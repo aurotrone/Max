@@ -1,6 +1,6 @@
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import type { runUpdateRepairTurn } from "./update-repair-agent.runtime.js";
 
 type Turn = Parameters<typeof runUpdateRepairTurn>[0];
@@ -19,7 +19,7 @@ export async function createRepairAuthRuntime() {
 
 export function repairRoute(
   agentDir: string,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   authProfileId?: string,
 ): Turn["route"] {
   return {
@@ -36,12 +36,12 @@ export function repairRoute(
 }
 
 export function repairTurnInput(
-  state: AurotroneTestState,
+  state: MaxTestState,
   {
     config = { plugins: { enabled: false } },
     authProfileId,
     ...overrides
-  }: Partial<Turn> & { config?: AurotroneConfig; authProfileId?: string } = {},
+  }: Partial<Turn> & { config?: MaxConfig; authProfileId?: string } = {},
 ): Turn {
   return {
     target: { ...state, installRoot: state.workspaceDir },

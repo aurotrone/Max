@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 import {
   escapeInternalRuntimeContextDelimiters,
   type RuntimeContextFragment,
@@ -18,7 +18,7 @@ import {
 } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { applySessionEntryLifecycleMutation } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -112,7 +112,7 @@ async function loadBootFile(
 }
 
 export async function runBootOnce(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   deps: CliDeps;
   workspaceDir: string;
   agentId?: string;

@@ -7,8 +7,8 @@ import * as fsSafe from "../infra/fs-safe.js";
 import * as eventStore from "../memory-host-sdk/event-store.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { clearMemoryPluginState } from "../plugins/memory-state.test-fixtures.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { listMemoryHostPublicArtifacts } from "./memory-host-core.js";
 import {
   memoryHostEventExportOwnerContent,
@@ -27,12 +27,12 @@ const workspaceConfig = (workspace: string) => ({ agents: { entries: { main: { w
 const sha256 = (content: string) => createHash("sha256").update(content).digest("hex");
 
 describe("memory host event export recovery", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let workspaceDir: string;
   let cfg: ReturnType<typeof workspaceConfig>;
   const event = recallEvent("first");
   beforeEach(async () => {
-    state = await createAurotroneTestState({ layout: "state-only", prefix: "memory-host-export-" });
+    state = await createMaxTestState({ layout: "state-only", prefix: "memory-host-export-" });
     workspaceDir = state.workspaceDir;
     cfg = workspaceConfig(workspaceDir);
   });
@@ -52,7 +52,7 @@ describe("memory host event export recovery", () => {
     const workspaceHash = sha256(await fs.realpath(workspaceDir)).slice(0, 32);
     const exportDir = path.join(workspaceDir, "memory", "events", stateHash);
     const exportPath = path.join(exportDir, "memory-host-events.jsonl");
-    const ownerPath = path.join(exportDir, ".aurotrone-memory-host-events-owner.json");
+    const ownerPath = path.join(exportDir, ".max-memory-host-events-owner.json");
     const expectedContent = `${JSON.stringify(event)}\n`;
     await fs.mkdir(exportDir, { recursive: true });
     await fs.writeFile(exportPath, "", { mode: 0o600 });
@@ -61,7 +61,7 @@ describe("memory host event export recovery", () => {
       ownerPath,
       `${JSON.stringify({
         schemaVersion: inodeOwned ? 4 : 3,
-        kind: "aurotrone-memory-host-events-export",
+        kind: "max-memory-host-events-export",
         stateHash,
         workspaceHash,
         pendingContentSha256: sha256(expectedContent),
@@ -75,7 +75,7 @@ describe("memory host event export recovery", () => {
   afterEach(async () => {
     await state.cleanup();
     clearMemoryPluginState();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -125,7 +125,7 @@ describe("memory host event export recovery", () => {
       const artifact = await initialExport();
       const ownerPath = path.join(
         path.dirname(artifact.absolutePath),
-        ".aurotrone-memory-host-events-owner.json",
+        ".max-memory-host-events-owner.json",
       );
       const marker = JSON.parse(await fs.readFile(ownerPath, "utf8"));
       expect(marker).toMatchObject({
@@ -229,7 +229,7 @@ describe("memory host event export recovery", () => {
   it("does not finalize an initial export changed through the published inode", async () => {
     const fixtureRoot = state.root;
     const relativePath = "memory/events/state/memory-host-events.jsonl";
-    const ownerRelativePath = "memory/events/state/.aurotrone-memory-host-events-owner.json";
+    const ownerRelativePath = "memory/events/state/.max-memory-host-events-owner.json";
     const absolutePath = path.join(workspaceDir, relativePath);
     const owner = {
       queueKey: "state\0workspace",

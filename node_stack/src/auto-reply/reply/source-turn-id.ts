@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { isInternalMessageChannel } from "../../utils/message-channel.js";
 
 const CHANNEL_SOURCE_TURN_ID_PREFIX = "channel-user:v1:";
-const CHANNEL_SOURCE_TURN_ID = Symbol.for("aurotrone.channelSourceTurnId");
+const CHANNEL_SOURCE_TURN_ID = Symbol.for("max.channelSourceTurnId");
 const CHANNEL_SOURCE_TURN_SAME_THREAD_REQUIRED = Symbol.for(
-  "aurotrone.channelSourceTurnSameThreadRequired",
+  "max.channelSourceTurnSameThreadRequired",
 );
 
 type ChannelSourceTurnContext = object & {

@@ -97,10 +97,10 @@ beforeEach(async () => {
   mocks.readRun.mockReset().mockResolvedValue(undefined);
   root = tempDirs.make("update-status-recovery-");
   stateDir = path.join(root, "state");
-  configPath = path.join(stateDir, "aurotrone.json");
+  configPath = path.join(stateDir, "max.json");
   await fs.mkdir(stateDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -112,7 +112,7 @@ async function inspect() {
   return result();
 }
 async function capture(runId = firstId) {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const manifest = {
     schemaVersion: 2,
     kind: "update-recovery",
@@ -202,7 +202,7 @@ it.each([
       message: expect.stringContaining("update history is temporarily unavailable"),
       nextAction: expect.stringMatching(/holder PID 123.*Retry after maintenance finishes/),
     });
-    expect(JSON.stringify(set)).not.toMatch(/stop it first|aurotrone update status/i);
+    expect(JSON.stringify(set)).not.toMatch(/stop it first|max update status/i);
   }
   expect(readRun).toHaveBeenCalledExactlyOnceWith(c.manifest.runId);
   expect(mocks.readRun).not.toHaveBeenCalled();
@@ -360,7 +360,7 @@ it.each([
   "durable-binding",
 ])("refuses %s without hiding normal status", async (fault) => {
   const c = await capture(
-    fault === "canary-manifest" ? "aurotrone-update-canary-aB12cD" : undefined,
+    fault === "canary-manifest" ? "max-update-canary-aB12cD" : undefined,
   );
   const malformed = fault.startsWith("malformed-") || fault === "canary-manifest";
   if (malformed) {
@@ -412,7 +412,7 @@ it.each([
     );
     expect(unreadable).toMatchObject({ directory, message: expect.stringMatching(/[\s\S]/) });
     if (fault === "foreign-state" || fault === "wrong-run-directory") {
-      expect(unreadable.nextAction).toBe("aurotrone update cleanup --dry-run");
+      expect(unreadable.nextAction).toBe("max update cleanup --dry-run");
     }
     for (const field of ["ref", "manifestPath", "manifestSha256", "runId"]) {
       expect(unreadable).not.toHaveProperty(field);
@@ -436,7 +436,7 @@ it("names a foreign capture's recorded state and points to cleanup", async () =>
   expect(set.message).toContain(foreignState);
   expect(set.message).toContain("records run");
   expect(set.message).not.toContain("..");
-  expect(set.nextAction).toBe("aurotrone update cleanup --dry-run");
+  expect(set.nextAction).toBe("max update cleanup --dry-run");
   expect(await text(c.manifestPath)).toBe(
     JSON.stringify({ ...c.manifest, stateDir: foreignState }),
   );
@@ -457,7 +457,7 @@ it("names the mismatched configuration when only the config path differs", async
   expect(set).toMatchObject({ directory: c.directory, status: "unreadable" });
   expect(set.message).toContain(otherConfig);
   expect(set.message).toContain("configuration");
-  expect(set.nextAction).toBe("aurotrone update cleanup --dry-run");
+  expect(set.nextAction).toBe("max update cleanup --dry-run");
 });
 it.each(["unreadable", "orphan"] as const)(
   "keeps failed recovery ambiguous beside %s marked evidence",
@@ -542,11 +542,11 @@ it("reports one failed set as unresolved and multiple failed sets as ambiguous",
   expect(unresolved.nextAction).toContain(c.manifestPath);
   expect(unresolved.nextAction).toMatch(/preserve current state/i);
   expect(unresolved.nextAction).toContain(
-    "https://docs.aurotrone.ai/cli/update/repair-and-recovery#original-state-captures",
+    "https://docs.max.ai/cli/update/repair-and-recovery#original-state-captures",
   );
   expect(unresolved.message).toMatch(/retained original.*manual inspection/i);
   for (const guidance of [unresolved.nextAction, unresolved.message]) {
-    expect(guidance).not.toContain("aurotrone update status --json");
+    expect(guidance).not.toContain("max update status --json");
     expect(guidance).not.toContain("doctor --fix");
   }
   const second = await capture(secondId);
@@ -571,7 +571,7 @@ it("reports a set from a failure that never activated as stale and directs it to
   ] as const;
   mocks.readRun.mockResolvedValue({ ...failed, steps: [...validated] });
   const [set] = (await inspect()).recoverySets;
-  expect(set).toMatchObject({ status: "stale", nextAction: "aurotrone update cleanup" });
+  expect(set).toMatchObject({ status: "stale", nextAction: "max update cleanup" });
   expect(set.message).toContain("failed before changing the installation or state");
   expect(set.message).not.toMatch(/manual inspection/i);
   mocks.readRun.mockResolvedValue({
@@ -619,7 +619,7 @@ it.each(["committed", "restored", "never-activated", "superseded"] as const)(
     const sets = (await inspect()).recoverySets;
     expect(sets.find((set: { runId: string }) => set.runId === firstId)).toMatchObject(
       outcome === "superseded"
-        ? { status: "warning", nextAction: "aurotrone update cleanup --dry-run" }
+        ? { status: "warning", nextAction: "max update cleanup --dry-run" }
         : {
             status: "unresolved",
             nextAction: expect.stringContaining(failed.manifestPath),
@@ -658,7 +658,7 @@ it("validates forward resolution against retained generations without writing", 
       artifact: {
         rootIdentity: "1:2",
         module: "doctor.js",
-        entry: "aurotrone.mjs",
+        entry: "max.mjs",
         inventorySha256: "b".repeat(64),
         executableIdentity: "1:3",
         executableSha256: "c".repeat(64),

@@ -1,4 +1,4 @@
-import { parseCanonicalIpAddress } from "@aurotrone/net-policy/ip";
+import { parseCanonicalIpAddress } from "@max/net-policy/ip";
 import type { ControlUiLinkReaderPreview } from "../../../src/shared/control-ui-link-reader.js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import {
@@ -46,8 +46,8 @@ export function safePreviewImage(value: string | undefined): string | undefined 
     : undefined;
 }
 
-export const LINK_READER_METADATA_UPDATED_EVENT = "aurotrone:link-reader-metadata-updated";
-export const LINK_READER_METADATA_REQUEST_EVENT = "aurotrone:link-reader-metadata-request";
+export const LINK_READER_METADATA_UPDATED_EVENT = "max:link-reader-metadata-updated";
+export const LINK_READER_METADATA_REQUEST_EVENT = "max:link-reader-metadata-request";
 export type LinkReaderMetadataUpdate = {
   client: GatewayBrowserClient;
   agentId: string | undefined;
@@ -57,6 +57,6 @@ export type LinkReaderMetadataUpdate = {
 };
 declare global {
   interface WindowEventMap {
-    "aurotrone:link-reader-metadata-updated": CustomEvent<LinkReaderMetadataUpdate>;
+    "max:link-reader-metadata-updated": CustomEvent<LinkReaderMetadataUpdate>;
   }
 }

@@ -8,20 +8,20 @@ import {
 describe("session panel toggle buffer", () => {
   it("lets a buffered close cancel all earlier reader opens", () => {
     const open = (url: string) =>
-      new CustomEvent("aurotrone:link-reader-toggle", { detail: { url, open: true } });
+      new CustomEvent("max:link-reader-toggle", { detail: { url, open: true } });
     rememberSessionPanelToggle("link-reader", open("https://forge.example/items/1"));
     rememberSessionPanelToggle("link-reader", open("https://forge.example/items/2"));
-    const close = new CustomEvent("aurotrone:link-reader-toggle", { detail: { open: false } });
+    const close = new CustomEvent("max:link-reader-toggle", { detail: { open: false } });
     rememberSessionPanelToggle("link-reader", close);
     expect(takeSessionPanelToggle("link-reader")).toBe(close);
     expect(takeSessionPanelToggle("link-reader")).toBeNull();
   });
 
   it("keeps each conversation's target until that conversation claims it", () => {
-    const first = new CustomEvent("aurotrone:portal-toggle", {
+    const first = new CustomEvent("max:portal-toggle", {
       detail: { sessionKey: "agent:main:first", open: true, portalId: "first-app" },
     });
-    const second = new CustomEvent("aurotrone:portal-toggle", {
+    const second = new CustomEvent("max:portal-toggle", {
       detail: { sessionKey: "agent:main:second", open: true, portalId: "second-app" },
     });
     rememberSessionPanelToggle("portal", first);
@@ -33,7 +33,7 @@ describe("session panel toggle buffer", () => {
   });
 
   it("keeps an early route-startup intent until the pane claims it", () => {
-    const event = new CustomEvent("aurotrone:desktop-toggle", {
+    const event = new CustomEvent("max:desktop-toggle", {
       detail: { open: true, environmentId: "worker-desktop-1" },
     });
     rememberSessionPanelToggle("desktop", event);
@@ -43,8 +43,8 @@ describe("session panel toggle buffer", () => {
   });
 
   it("does not let an older direct delivery clear a newer intent", () => {
-    const older = new Event("aurotrone:browser-toggle");
-    const newer = new Event("aurotrone:browser-toggle");
+    const older = new Event("max:browser-toggle");
+    const newer = new Event("max:browser-toggle");
     rememberSessionPanelToggle("browser", older);
     rememberSessionPanelToggle("browser", newer);
 

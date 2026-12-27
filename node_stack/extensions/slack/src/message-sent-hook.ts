@@ -6,8 +6,8 @@ import {
   toPluginMessageContext,
   toPluginMessageSentEvent,
   triggerInternalHook,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
 
 type EmitSlackMessageSentHookParams = Pick<
   Parameters<typeof buildCanonicalSentMessageHookContext>[0],

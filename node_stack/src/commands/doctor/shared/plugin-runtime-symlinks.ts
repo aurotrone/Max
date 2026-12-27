@@ -1,14 +1,14 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { walkDirectory } from "@max/fs-safe/walk";
 import { note } from "../../../../packages/terminal-core/src/note.js";
 import type { HealthFinding } from "../../../flows/health-checks.js";
 import { hasErrnoCode } from "../../../infra/errno.js";
 import { capturePathRemovalGuard, removePathWithinRoot } from "../../../infra/fs-safe-remove.js";
 import { readInstallOwner } from "../../../infra/install-owner.js";
-import { resolveAurotronePackageRootSync } from "../../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../../infra/max-root.js";
 import { shortenHomePath } from "../../../utils.js";
 
 const PLUGIN_RUNTIME_DEPS_MARKER = "plugin-runtime-deps";
@@ -22,7 +22,7 @@ interface StalePluginRuntimeSymlink {
 }
 
 async function collectStalePluginRuntimeSymlinks(
-  packageRoot: string | null = resolveAurotronePackageRootSync({
+  packageRoot: string | null = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -68,7 +68,7 @@ export async function collectStalePluginRuntimeSymlinkHealthFindings(
       path: item.path,
       target: item.path,
       requirement: "stale-plugin-runtime-symlink-removed",
-      fixHint: "Run `aurotrone doctor --fix` to remove stale plugin-runtime symlinks.",
+      fixHint: "Run `max doctor --fix` to remove stale plugin-runtime symlinks.",
     }),
   );
 }
@@ -83,7 +83,7 @@ export async function noteStalePluginRuntimeSymlinks(
 
   const lines = [
     "- Plugin-runtime symlinks under the global Node prefix point at pruned",
-    `  ${PLUGIN_RUNTIME_DEPS_MARKER} directories from a previous Aurotrone install.`,
+    `  ${PLUGIN_RUNTIME_DEPS_MARKER} directories from a previous Max install.`,
     "- Bundled plugin ESM imports can fail with ERR_MODULE_NOT_FOUND until repaired.",
   ];
   for (const item of stale.slice(0, MAX_REPORTED)) {
@@ -92,7 +92,7 @@ export async function noteStalePluginRuntimeSymlinks(
   if (stale.length > MAX_REPORTED) {
     lines.push(`  - ...and ${stale.length - MAX_REPORTED} more`);
   }
-  lines.push("- Repair: run `aurotrone doctor --fix` to remove the dangling symlinks.");
+  lines.push("- Repair: run `max doctor --fix` to remove the dangling symlinks.");
   note(lines.join("\n"), "Plugin-runtime symlinks");
 }
 

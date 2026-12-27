@@ -2,7 +2,7 @@ import { afterEach, assert, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { SessionActorStorageCommand } from "../config/sessions/session-actor-storage-contract.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   captureCodexSessionContextReader,
   readCodexSessionContext,
@@ -14,10 +14,10 @@ const memoryIO = await vi.hoisted(
 );
 vi.mock("node:sqlite", memoryIO.sqlite("Memory SDK context opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory SDK context allocated a worker"));
-const env = { AUROTRONE_STATE_DIR: "/synthetic/sdk-context" };
+const env = { MAX_STATE_DIR: "/synthetic/sdk-context" };
 const ownerScope = {
   agentId: "main",
-  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 afterEach(() => memorySessionActorOwners.closeDatabase(ownerScope));
 

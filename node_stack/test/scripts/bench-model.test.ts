@@ -50,7 +50,7 @@ describe("scripts/bench-model", () => {
     const result = runBenchModel(["--help"]);
 
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("Aurotrone model latency benchmark");
+    expect(result.stdout).toContain("Max model latency benchmark");
     expect(result.stderr).toBe("");
   });
 });

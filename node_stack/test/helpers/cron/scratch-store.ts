@@ -9,9 +9,9 @@ import { getCronStoreKysely } from "../../../src/cron/store/schema.js";
 import { executeSqliteQuerySync } from "../../../src/infra/kysely-sync.js";
 import { deferSqlitePostCommitPublication } from "../../../src/infra/sqlite-post-commit.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../../../src/state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../../../src/state/max-state-db.js";
 
 export function writeCronJobScratchForMaintenance(params: {
   storePath: string;
@@ -20,7 +20,7 @@ export function writeCronJobScratchForMaintenance(params: {
   expectedRevision?: number;
   sourceSha256?: string;
   nowMs?: number;
-  options?: AurotroneStateDatabaseOptions;
+  options?: MaxStateDatabaseOptions;
 }): CronJobScratchWriteResult {
   if (params.content !== null) {
     assertCronJobScratchContent(params.content);
@@ -33,7 +33,7 @@ export function writeCronJobScratchForMaintenance(params: {
     nowMs: params.nowMs ?? Date.now(),
   };
   const markCommitted = captureCronMutationCommit("cron.scratch.set");
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const outcome = writeCronJobScratchInDatabase(db, {
         ...input,
@@ -52,10 +52,10 @@ export function writeCronJobScratchForMaintenance(params: {
 export function deleteCronJobScratch(
   storePath: string,
   jobId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   guard?: { expectedRevision: number },
 ): boolean {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, options.env);
       const cronDb = getCronStoreKysely(db);

@@ -13,7 +13,7 @@ import {
   withPluginCache,
 } from "../plugins/plugin-cache.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { execNodeEvalSync } from "../test-utils/node-process.js";
 import { collectForRetentionCheck, expectCollected, forceFullGc } from "../test-utils/retention.js";
 import { retireAgentDeleteRuntime } from "./agent-delete-databases.js";
@@ -214,7 +214,7 @@ describe("retired owner publication", () => {
           deleteFiles: false,
         });
         await deletion.assertCurrentAsync();
-        const replaceJournal = openAurotroneStateDatabase(options).db.prepare(
+        const replaceJournal = openMaxStateDatabase(options).db.prepare(
           "UPDATE agent_deletion_journal SET operation_id = ? WHERE agent_id = ?",
         );
         replaceJournal.run("replacement", input.agentId);

@@ -6,7 +6,7 @@ import { buildItems } from "./chat-thread.test-support.ts";
 import { coalesceActivityRuns } from "./chat-turn-presentation.ts";
 
 function marker(id: string, runId?: string, itemId?: string, timestamp = 2000) {
-  return { role: "system", timestamp, __aurotrone: { kind: "compaction", id, runId, itemId } };
+  return { role: "system", timestamp, __max: { kind: "compaction", id, runId, itemId } };
 }
 const rows = (items: ReturnType<typeof buildItems>) =>
   items.flatMap((item) => (item.kind === "group" && item.compaction ? [item.compaction] : []));
@@ -22,13 +22,13 @@ it("keeps two compactions in their run with distinct keys across live, settlemen
       timestamp: 1500,
       stopReason: "toolUse",
       content: [{ type: "toolCall", id: "read", name: "read", arguments: {} }],
-      __aurotrone: { runId },
+      __max: { runId },
     },
     marker("prior", runId, "prior-item"),
   ];
   const persisted = marker("persisted", runId, itemId, startedAt);
   const savings = { tokensBefore: 756_078, tokensAfter: 80_609 };
-  Object.assign(persisted["__aurotrone"], savings);
+  Object.assign(persisted["__max"], savings);
   const terminal = [...messages, persisted];
   const complete = { phase: "complete" as const, runId, itemId, startedAt, completedAt: 4000 };
   const live = buildItems({
@@ -144,7 +144,7 @@ it("renders a legacy context event without changing adjacent messages", () => {
     messages: [
       message("user", "do it", 1000),
       message("custom", "Context compacted", 2000, {
-        customType: "aurotrone.context-compaction",
+        customType: "max.context-compaction",
         display: true,
         excludeFromContext: true,
       }),

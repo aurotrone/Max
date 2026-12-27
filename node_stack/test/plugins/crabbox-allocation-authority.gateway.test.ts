@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import crabboxPlugin from "../../extensions/crabbox/index.js";
 import { ensureSessionEntrySync } from "../../src/config/sessions/session-accessor.js";
@@ -16,9 +16,9 @@ import {
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 import * as processRuntime from "../../src/plugin-sdk/process-runtime.js";
 import { createPluginRuntimeMock } from "../../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { AurotronePluginApi, WorkerProvider } from "../../src/plugins/types.js";
+import type { MaxPluginApi, WorkerProvider } from "../../src/plugins/types.js";
 import { createDeferredCore } from "../../src/shared/deferred.js";
-import { closeAurotroneAgentDatabases } from "../../src/state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../../src/state/max-agent-db-lifecycle.js";
 
 support.setupWorkerEnvironmentServiceSuite();
 const identity = {
@@ -27,7 +27,7 @@ const identity = {
   agentId: "main",
 };
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", support.testState.root);
+  vi.stubEnv("MAX_STATE_DIR", support.testState.root);
   support.testState.config.session = {
     store: path.join(support.testState.root, "sessions.json"),
   };
@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeAurotroneAgentDatabases();
+  closeMaxAgentDatabases();
   resetPluginStateStoreForTests();
 });
 
@@ -63,7 +63,7 @@ it.each([
             "crabbox",
             {
               ...options,
-              env: { AUROTRONE_STATE_DIR: support.testState.root },
+              env: { MAX_STATE_DIR: support.testState.root },
             },
             { assertCurrent() {} },
           );
@@ -165,7 +165,7 @@ it.each([
         return result();
       });
     const providers: WorkerProvider[] = [];
-    const lifecycles: Parameters<AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
+    const lifecycles: Parameters<MaxPluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
       [];
     const api = createTestPluginApi({
       id: "crabbox",
@@ -197,7 +197,7 @@ it.each([
           mode: "connect",
           setupCode: "synthetic-setup",
           setupId: enrolled.nodeSetupId,
-          aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
+          maxVersion: support.NODE_BOOTSTRAP.maxVersion,
           displayName: "Synthetic worker",
           nodeBootstrap: support.NODE_BOOTSTRAP,
           waitForDeviceId: async () => "node-authority",

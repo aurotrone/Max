@@ -1,16 +1,16 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import type { ProgressCard, ProgressCardStep } from "../../packages/gateway-protocol/src/index.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../infra/sqlite-database-admission.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import { ensureAurotroneAgentProgressCardSchemaInTransaction } from "../state/aurotrone-agent-progress-card-schema.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import { ensureMaxAgentProgressCardSchemaInTransaction } from "../state/max-agent-progress-card-schema.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import { normalizeProgressCardWrite } from "./progress-card-values.js";
 
-type ProgressCardDatabase = Pick<AurotroneAgentKyselyDatabase, "session_progress_cards">;
+type ProgressCardDatabase = Pick<MaxAgentKyselyDatabase, "session_progress_cards">;
 type StoredProgressCardRow = Selectable<ProgressCardDatabase["session_progress_cards"]>;
 
 function selectProgressCard(
@@ -150,7 +150,7 @@ export function writePreparedSessionProgressCard(
   input: ReturnType<typeof prepareSessionProgressCardWrite>,
 ): { card: ProgressCard | null } | { cleared: true } {
   const write = (): { card: ProgressCard | null } | { cleared: true } => {
-    ensureAurotroneAgentProgressCardSchemaInTransaction(db);
+    ensureMaxAgentProgressCardSchemaInTransaction(db);
     const kysely = getNodeSqliteKysely<ProgressCardDatabase>(db);
     const { markdown, steps, stepsJson } = input;
     if (!markdown && !steps) {

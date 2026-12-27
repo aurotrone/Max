@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/msteams",
+  "name": "@max/msteams",
   "version": "2026.12.15",
-  "description": "Aurotrone Microsoft Teams channel plugin for bot conversations.",
+  "description": "Max Microsoft Teams channel plugin for bot conversations.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -17,19 +17,19 @@
   },
   "devDependencies": {
     "@microsoft/teams.common": "2.1.1",
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "jose": "6.2.18",
-    "aurotrone": "workspace:*"
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -118,8 +118,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/msteams",
-      "npmSpec": "@aurotrone/msteams",
+      "aurohubSpec": "aurohub:@max/msteams",
+      "npmSpec": "@max/msteams",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10"
     },
@@ -127,7 +127,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "runtimeFormat": "cjs"
     },
     "release": {

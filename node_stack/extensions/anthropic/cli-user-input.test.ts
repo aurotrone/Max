@@ -1,4 +1,4 @@
-import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
+import type { CliBackendExecuteContextV2 } from "max/plugin-sdk/cli-backend";
 import { expect, it, vi } from "vitest";
 import { createClaudeCliUserInputAuthorizer } from "./cli-user-input.js";
 
@@ -60,7 +60,7 @@ const withDescription = (description: string) => [
 ];
 const rejectedQuestions = (detail: string) => ({
   behavior: "deny",
-  message: `Aurotrone rejected malformed Claude user questions: ${detail}. Correct the invalid field and retry AskUserQuestion.`,
+  message: `Max rejected malformed Claude user questions: ${detail}. Correct the invalid field and retry AskUserQuestion.`,
 });
 function ask(
   authorizer: ReturnType<typeof authorizerFor>,

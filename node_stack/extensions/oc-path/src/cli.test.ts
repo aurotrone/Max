@@ -10,8 +10,8 @@ import {
   writeSync,
 } from "node:fs";
 import { join } from "node:path";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import plugin from "../index.js";
@@ -48,7 +48,7 @@ const isPathMachineOutput = (() => {
   return resolver;
 })();
 
-describe("aurotrone path CLI", () => {
+describe("max path CLI", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function fileFixture(filename: string) {
@@ -57,7 +57,7 @@ describe("aurotrone path CLI", () => {
   }
 
   it("reports its TTY-aware machine-output mode to the CLI", () => {
-    const argv = ["node", "aurotrone", "path", "validate", "oc://AGENTS.md"];
+    const argv = ["node", "max", "path", "validate", "oc://AGENTS.md"];
     expect(isPathMachineOutput({ argv, stdoutIsTTY: false })).toBe(true);
     expect(isPathMachineOutput({ argv, stdoutIsTTY: true })).toBe(false);
     expect(isPathMachineOutput({ argv: [...argv, "--json"], stdoutIsTTY: true })).toBe(true);
@@ -629,7 +629,7 @@ describe("aurotrone path CLI", () => {
 
     describe.each(["\n", "\r\n"])("Markdown source preservation with %j", (ending) => {
       const frontmatter =
-        '\uFEFF---\n# Keep the authored metadata.\nname: &shared "example"\ncopy: *shared\nempty: &empty # Keep empty anchor.\nempty_copy: *empty\nvacant: # Keep empty value.\n\ndescription: |\n  First line.\n  Second line.\n# Keep the next-line comment.\nmetadata:\n  aurotrone:\n    requires:\n      bins: [gh]\n---\n';
+        '\uFEFF---\n# Keep the authored metadata.\nname: &shared "example"\ncopy: *shared\nempty: &empty # Keep empty anchor.\nempty_copy: *empty\nvacant: # Keep empty value.\n\ndescription: |\n  First line.\n  Second line.\n# Keep the next-line comment.\nmetadata:\n  max:\n    requires:\n      bins: [gh]\n---\n';
       const body = '\n# Title\n\n## Tools ##\n- command: old\n\n## Other\n* untouched: "quoted"';
       const before = frontmatter + body;
       it.each([
@@ -681,7 +681,7 @@ describe("aurotrone path CLI", () => {
           "[frontmatter]/metadata",
           "plain",
           before.replace(
-            "metadata:\n  aurotrone:\n    requires:\n      bins: [gh]",
+            "metadata:\n  max:\n    requires:\n      bins: [gh]",
             "metadata: plain",
           ),
         ],
@@ -910,7 +910,7 @@ describe("aurotrone path CLI", () => {
     });
 
     it("CLI-S08 sets slash-deep JSONC paths and parsed JSON values", async () => {
-      const { workspaceDir, filePath } = fileFixture("aurotrone.json");
+      const { workspaceDir, filePath } = fileFixture("max.json");
       writeFileSync(
         filePath,
         '{ "agents": { "entries": { "main": { "tools": { "exec": { "security": "deny" } } } } }, "gateway": { "auth": { "token": "${TOKEN}" } } }\n',
@@ -919,7 +919,7 @@ describe("aurotrone path CLI", () => {
       const rt = createTestRuntime();
 
       await pathSetCommand(
-        "oc://aurotrone.json/gateway/auth/token",
+        "oc://max.json/gateway/auth/token",
         '{"source":"file","provider":"secrets","id":"/test"}',
         { cwd: workspaceDir, json: true, valueJson: true },
         rt,
@@ -934,7 +934,7 @@ describe("aurotrone path CLI", () => {
 
       const rt2 = createTestRuntime();
       await pathSetCommand(
-        "oc://aurotrone.json/agents/entries/main/tools/exec/security",
+        "oc://max.json/agents/entries/main/tools/exec/security",
         "allowlist",
         { cwd: workspaceDir, json: true },
         rt2,
@@ -970,14 +970,14 @@ describe("aurotrone path CLI", () => {
         "AGENTS.md",
         "---\nname: x\n---\n",
         "[frontmatter]/+note",
-        "before__AUROTRONE_REDACTED__after",
+        "before__MAX_REDACTED__after",
       ],
-      ["gateway.jsonc", '{ "token": "x" }', "token", "__AUROTRONE_REDACTED__"],
-      ["data.jsonc", '{"items":[]}', "items/+", '{"__AUROTRONE_REDACTED__":1}'],
-      ["data.jsonc", '{"items":{}}', "items/+__AUROTRONE_REDACTED__", "1"],
-      ["data.jsonc", '{"items":{}}', "items/+pre__AUROTRONE_REDACTED__post", "1"],
-      ["data.jsonl", '{"old":1}\n', "+", '{"__AUROTRONE_REDACTED__":1}'],
-      ["data.yaml", "items: []\n", "items/+", '{"__AUROTRONE_REDACTED__":1}'],
+      ["gateway.jsonc", '{ "token": "x" }', "token", "__MAX_REDACTED__"],
+      ["data.jsonc", '{"items":[]}', "items/+", '{"__MAX_REDACTED__":1}'],
+      ["data.jsonc", '{"items":{}}', "items/+__MAX_REDACTED__", "1"],
+      ["data.jsonc", '{"items":{}}', "items/+pre__MAX_REDACTED__post", "1"],
+      ["data.jsonl", '{"old":1}\n', "+", '{"__MAX_REDACTED__":1}'],
+      ["data.yaml", "items: []\n", "items/+", '{"__MAX_REDACTED__":1}'],
     ])("CLI-S03 refuses sentinel content for %s at %s", async (file, before, suffix, value) => {
       const { workspaceDir, filePath } = fileFixture(file);
       writeFileSync(filePath, before, "utf-8");

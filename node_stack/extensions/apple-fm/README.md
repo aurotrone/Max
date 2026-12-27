@@ -1,7 +1,7 @@
 # Apple Foundation Models provider
 
-Bundled on-device Apple Intelligence inference for Aurotrone setup and utility tasks.
-Choose **Apple Foundation Models** during `aurotrone onboard` on a Mac. No API key
+Bundled on-device Apple Intelligence inference for Max setup and utility tasks.
+Choose **Apple Foundation Models** during `max onboard` on a Mac. No API key
 or third-party model server is required.
 
 Requires macOS 27 on Apple silicon, Apple Intelligence enabled with its model
@@ -15,4 +15,4 @@ Apple's native Foundation Models API. Onboarding sets `utilityModel`, preserving
 the primary model. A fresh installation uses Apple for its setup assistant and
 asks for a separate primary model before regular agent chat.
 
-See the [provider guide](https://docs.aurotrone.ai/plugins/apple-fm).
+See the [provider guide](https://docs.max.ai/plugins/apple-fm).

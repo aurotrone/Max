@@ -14,7 +14,7 @@ import type { ChatEvent, EventFrame } from "../packages/gateway-protocol/src/ind
 import { buildAcpDatabaseSessionKey } from "../src/acp/runtime/session-meta-keys.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import { connectTestGatewayClient } from "../src/gateway/gateway-cli-backend.live-helpers.js";
-import { createAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../src/test-utils/max-test-state.js";
 import { getFreePortBlockWithPermissionFallback } from "../src/test-utils/ports.js";
 import { sleep } from "../src/utils/sleep.js";
 
@@ -158,7 +158,7 @@ function readAcpMetadataRow(
   stateDir: string,
   sessionKey: string,
 ): Record<string, unknown> | undefined {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   try {
     const database = new DatabaseSync(databasePath, { readOnly: true });
     try {
@@ -198,7 +198,7 @@ function readAgentSessionRows(stateDir: string, sessionKey: string): Record<stri
     "agents",
     PROOF_ACP_AGENT,
     "agent",
-    "aurotrone-agent.sqlite",
+    "max-agent.sqlite",
   );
   try {
     const database = new DatabaseSync(databasePath, { readOnly: true });
@@ -562,7 +562,7 @@ async function runScenario(params: {
     fallbackBase: 43_000,
   });
   const gatewayToken = `acp-reset-proof-${randomUUID()}`;
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: `acp-reset-${params.scenario}`,
     layout: "home",
     applyEnv: false,
@@ -611,18 +611,18 @@ async function runScenario(params: {
   });
   const gatewayEnv: NodeJS.ProcessEnv = {
     ...state.env,
-    AUROTRONE_GATEWAY_TOKEN: "",
-    AUROTRONE_GATEWAY_PASSWORD: "",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-    AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "0",
-    AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(params.runtimeRoot, "dist", "extensions"),
+    MAX_GATEWAY_TOKEN: "",
+    MAX_GATEWAY_PASSWORD: "",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_TEST_MINIMAL_GATEWAY: "0",
+    MAX_ACPX_RUNTIME_STARTUP_PROBE: "0",
+    MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
+    MAX_BUNDLED_PLUGINS_DIR: path.join(params.runtimeRoot, "dist", "extensions"),
   };
   const gatewayStdout: string[] = [];
   const gatewayStderr: string[] = [];
@@ -1026,7 +1026,7 @@ async function runScenario(params: {
 }
 
 async function createBuiltGatewayRuntime(repoRoot: string): Promise<string> {
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-reset-proof-runtime-"));
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-acp-reset-proof-runtime-"));
   try {
     await fs.copyFile(path.join(repoRoot, "package.json"), path.join(runtimeRoot, "package.json"));
     await fs.cp(path.join(repoRoot, "dist"), path.join(runtimeRoot, "dist"), { recursive: true });
@@ -1104,7 +1104,7 @@ async function main(): Promise<void> {
   }
   const summary = {
     claim:
-      "After ACP reset cleanup exceeds its production deadline, Aurotrone discards old runtime ownership, creates a fresh ACP session without restarting Gateway, and rejects late old cancel/close/turn/runtime-option completion from replacing the fresh runtime.",
+      "After ACP reset cleanup exceeds its production deadline, Max discards old runtime ownership, creates a fresh ACP session without restarting Gateway, and rejects late old cancel/close/turn/runtime-option completion from replacing the fresh runtime.",
     revision,
     startedAt,
     completedAt: new Date().toISOString(),

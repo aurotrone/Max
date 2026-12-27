@@ -3,7 +3,7 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { installGuardClock } from "./github-guard-clock.mjs";
 
-const fixture = JSON.parse(readFileSync(process.env.AUROTRONE_GUARD_TEST_FIXTURE, "utf8"));
+const fixture = JSON.parse(readFileSync(process.env.MAX_GUARD_TEST_FIXTURE, "utf8"));
 const advanceClock = fixture.clock ? installGuardClock(fixture.logPath) : undefined;
 const publishedStatuses = new Map();
 const publishedComments = new Map();

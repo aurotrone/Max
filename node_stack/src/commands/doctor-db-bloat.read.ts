@@ -1,15 +1,15 @@
 import fs from "node:fs";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import type { SqlConnection } from "../infra/sql-connection.js";
 import { SqliteSnapshotCleanupError } from "../infra/sqlite-lifecycle-errors.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
-import { readRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
-import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
+import { readRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
+import { openMaxStateReadConnection } from "../state/max-state-db-read-connection.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import { BLOAT_MIN_FILE_BYTES } from "./doctor-db-bloat.constants.js";
 
 export type SqliteBloatStats = {
@@ -112,14 +112,14 @@ async function readSqliteBloatStats(
   }
   let stats: SqliteBloatStats | null = null;
   let failure: { error: unknown } | undefined;
-  let connection: ReturnType<typeof openAurotroneStateReadConnection> | undefined;
+  let connection: ReturnType<typeof openMaxStateReadConnection> | undefined;
   let snapshot: Awaited<ReturnType<typeof prepareSqliteReadOnlyLocation>> | undefined;
   try {
     snapshot = await prepareSqliteReadOnlyLocation(pathname, {
       preserveSourceArtifacts: true,
       signal,
     });
-    connection = openAurotroneStateReadConnection(pathname, snapshot.location);
+    connection = openMaxStateReadConnection(pathname, snapshot.location);
     const db = connection.database.db;
     const pageSize = readPragmaNumber(db, "page_size") ?? 4096;
     const freelistCount = readPragmaNumber(db, "freelist_count") ?? 0;
@@ -164,7 +164,7 @@ export async function readSqliteDatabaseBloat(params: {
     results.push({ label: "state DB", stats: stateStats });
   }
   const registered = await withArtifactPreservingStateReads(() =>
-    withAurotroneStateDatabaseReadSnapshot(async () => readRegisteredAgentDatabases(params, false), {
+    withMaxStateDatabaseReadSnapshot(async () => readRegisteredAgentDatabases(params, false), {
       ...params,
       signal,
       preferLiveOwner: true,

@@ -1,7 +1,7 @@
 import type {
   SessionProjectionEntry,
   SessionProjectionEvent,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { isIncognitoSessionKey } from "../../../../src/shared/incognito-session-key.js";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
 import type { StoredChatOutboxScope } from "../../lib/chat/outbox-store-scope.ts";

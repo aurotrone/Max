@@ -84,11 +84,11 @@ for (let index = 0; index < count; index++) {
       name: id,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     }),
   );
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -120,7 +120,7 @@ export default {id:${JSON.stringify(id)}, register(api) {
     const ready=once(worker,'message');
     child=spawn(process.execPath,['-e',"console.log('ready');setInterval(()=>{},10000)"],{stdio:['ignore','pipe','ignore']});
     await Promise.all([ready,once(child.stdout,'data')]);
-    fs.writeFileSync(path.join(process.env.AUROTRONE_STATE_DIR,${JSON.stringify(id + ".ready")}),'ready');
+    fs.writeFileSync(path.join(process.env.MAX_STATE_DIR,${JSON.stringify(id + ".ready")}),'ready');
     globalThis.exitTailReady=(globalThis.exitTailReady??0)+1;
     if(globalThis.exitTailReady===${count}) console.log('[exit-tail] workload ready');
   }, async stop() {
@@ -157,14 +157,14 @@ for (let sample = 0; sample < Number(values.samples); sample++) {
     agents: { defaults: { workspace: path.join(directory, "workspace") } },
     logging: { file: path.join(directory, "gateway.jsonl"), level: "info", consoleLevel: "info" },
   };
-  const configPath = path.join(directory, "aurotrone.json");
+  const configPath = path.join(directory, "max.json");
   const events = path.join(directory, "events.jsonl");
   await fs.writeFile(configPath, JSON.stringify(config));
   const log = await fs.open(path.join(directory, "gateway.log"), "w");
   const started = performance.timeOrigin + performance.now();
   const child = spawn(
     process.execPath,
-    ["aurotrone.mjs", "gateway", "run", "--allow-unconfigured"],
+    ["max.mjs", "gateway", "run", "--allow-unconfigured"],
     {
       stdio: ["ignore", log.fd, log.fd],
       detached: process.platform !== "win32",
@@ -172,13 +172,13 @@ for (let sample = 0; sample < Number(values.samples); sample++) {
         PATH: process.env.PATH,
         HOME: directory,
         TMPDIR: process.env.TMPDIR,
-        AUROTRONE_STATE_DIR: directory,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_STATE_DIR: directory,
+        MAX_CONFIG_PATH: configPath,
+        MAX_NO_RESPAWN: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
         EXIT_TAIL_EVENTS: events,
         NODE_OPTIONS: `${process.env.EXIT_TAIL_PROOF_NODE_OPTIONS ?? ""} --import=${preload}`,
       },

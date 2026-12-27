@@ -19,7 +19,7 @@ export function createUnitFastFakeTimersVitestConfig(
 ) {
   const sharedTest = sharedVitestConfig.test ?? {};
   const sharedSequence = (sharedTest as { sequence?: { groupOrder?: number } }).sequence;
-  const selectedPatterns = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const selectedPatterns = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const discoveryPatterns =
     selectedPatterns ?? narrowIncludePatternsForCli(unitTestIncludePatterns, options.argv);
   const unitFastTimerTestFiles = getUnitFastTimerTestFiles(discoveryPatterns);

@@ -1,5 +1,5 @@
-import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-ingress";
+import { resetPluginRuntimeStateForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { registerPluginHttpRoute } from "max/plugin-sdk/webhook-ingress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { a2aChannelPlugin } from "./channel.js";
 import { createA2aGatewayFixture } from "./gateway.test-support.js";

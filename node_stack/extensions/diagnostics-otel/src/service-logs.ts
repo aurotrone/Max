@@ -5,7 +5,7 @@ import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import {
   assignOtelLogAttribute,
   assignOtelLogEventAttributes,
@@ -87,7 +87,7 @@ export function createDiagnosticsLogExporter(params: {
       resource,
       processors: [logProcessor],
     });
-    otelLogger = logProvider.getLogger("aurotrone");
+    otelLogger = logProvider.getLogger("max");
   }
 
   const reportLogExportFailure = (
@@ -129,14 +129,14 @@ export function createDiagnosticsLogExporter(params: {
         body = captureContent
           ? normalizeOtelLogString(evt.message || "log", MAX_OTEL_LOG_BODY_CHARS)
           : "log";
-        assignOtelLogAttribute(attributes, "aurotrone.log.level", severityText);
+        assignOtelLogAttribute(attributes, "max.log.level", severityText);
         if (evt.loggerName) {
-          assignOtelLogAttribute(attributes, "aurotrone.logger", evt.loggerName);
+          assignOtelLogAttribute(attributes, "max.logger", evt.loggerName);
         }
         if (evt.loggerParents?.length) {
           assignOtelLogAttribute(
             attributes,
-            "aurotrone.logger.parents",
+            "max.logger.parents",
             evt.loggerParents.join("."),
           );
         }
@@ -149,12 +149,12 @@ export function createDiagnosticsLogExporter(params: {
         }
       } else {
         severityText = securitySeverityText(evt.severity);
-        body = "aurotrone.security.event";
+        body = "max.security.event";
         assignOtelSecurityAttributes(attributes, evt);
       }
       const traceContext = normalizedTrustedTraceContext(evt, metadata);
       if (evt.type === "log.record" && traceContext?.traceFlags) {
-        attributes["aurotrone.traceFlags"] = traceContext.traceFlags;
+        attributes["max.traceFlags"] = traceContext.traceFlags;
       }
       const logRecord: LogRecord = {
         body,

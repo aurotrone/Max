@@ -1,4 +1,4 @@
-import type { MSTeamsConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MSTeamsConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./config-doctor-api.js";
 import { MSTeamsConfigSchema } from "./src/config-schema.js";
@@ -32,7 +32,7 @@ it.each([undefined, false] as const)("migrates config with opt-out %j", (legacy)
 });
 
 it.each([undefined, pinnedListener, false] as const)("aligns runtime and Doctor: %j", (pin) => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: { port: 19001 },
     channels: { msteams: { webhook, legacyWebhook: pin } },
   };
@@ -43,7 +43,7 @@ it.each([undefined, pinnedListener, false] as const)("aligns runtime and Doctor:
   expect(resolveMSTeamsLegacyWebhook(channel)).toEqual(pin || undefined);
   const notes = msteamsDoctor.runConfigSequence({
     cfg,
-    env: { AUROTRONE_GATEWAY_PORT: "19002" },
+    env: { MAX_GATEWAY_PORT: "19002" },
   });
   expect(notes.warningNotes).toEqual([]);
   const message = notes.infoNotes?.join(" ");

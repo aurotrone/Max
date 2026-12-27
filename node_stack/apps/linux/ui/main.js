@@ -102,17 +102,17 @@ function render({
     elements.activityLabel.textContent = activity;
   }
   const bundled = bundledRuntimeLabel();
-  elements.installButton.textContent = bundled ? "Install bundled Aurotrone" : "Install Aurotrone";
+  elements.installButton.textContent = bundled ? "Install bundled Max" : "Install Max";
   elements.bundledInstall.textContent = bundled
     ? `Bundled with app v${firstRunBuild.version} · ${bundled}` : "";
   show(elements.bundledInstall, Boolean(bundled));
   show(elements.channelLabel, !bundled);
   show(elements.channelField, !bundled);
   elements.installHint.textContent = bundled
-    ? "Installs this app's bundled Aurotrone runtime in ~/.aurotrone. Update the desktop app to change versions."
+    ? "Installs this app's bundled Max runtime in ~/.max. Update the desktop app to change versions."
     : firstRunBuild?.platform === "freebsd"
-      ? "Installs the CLI in ~/.aurotrone using your system Node.js and npm."
-      : "Installs Aurotrone and its managed runtime in ~/.aurotrone.";
+      ? "Installs the CLI in ~/.max using your system Node.js and npm."
+      : "Installs Max and its managed runtime in ~/.max.";
   show(elements.installControls, showInstall);
   show(elements.actionControls, false);
   show(elements.editConnection, false);
@@ -149,7 +149,7 @@ function formatInstallLine(line) {
     {
       node: "Node runtime",
       git: "Git checkout",
-      aurotrone: "Aurotrone CLI",
+      max: "Max CLI",
       "gateway-service": "Gateway service",
       "control-ui": "Control UI build",
       "cli-build": "CLI build",
@@ -201,7 +201,7 @@ function friendlyError(error) {
   if (typeof error === "string") {
     return error;
   }
-  return error?.message || "Aurotrone could not complete the operation.";
+  return error?.message || "Max could not complete the operation.";
 }
 
 function gatewayHost(gateway) {
@@ -217,7 +217,7 @@ function renderGateways(gateways) {
   if (!gateways.length) {
     const empty = document.createElement("p");
     empty.className = "discovery-empty";
-    empty.textContent = "Looking for nearby Aurotrone gateways…";
+    empty.textContent = "Looking for nearby Max gateways…";
     elements.gatewayList.append(empty);
     return;
   }
@@ -301,13 +301,13 @@ async function refreshGateways() {
 async function connect(action) {
   render(action ? {
     activity: `${action === "restart" ? "Restarting" : "Starting"} gateway…`,
-    description: "Aurotrone is waiting for the local gateway to become healthy.",
+    description: "Max is waiting for the local gateway to become healthy.",
     eyebrow: "GATEWAY",
     title: "One moment",
   } : {
     activity: "Checking local services…",
-    description: "Finding your gateway and preparing Aurotrone.",
-    title: "Connecting to Aurotrone",
+    description: "Finding your gateway and preparing Max.",
+    title: "Connecting to Max",
   });
   try {
     if (action) {
@@ -339,7 +339,7 @@ function renderWelcome() {
       "Your personal AI assistant, living wherever you choose. It answers questions, works with your files and apps, and can chat with you wherever you are.",
     dot: "idle",
     eyebrow: "WELCOME",
-    title: "Welcome to Aurotrone",
+    title: "Welcome to Max",
   });
   show(elements.discovery, false);
   show(elements.welcomeScreen, true);
@@ -354,8 +354,8 @@ function renderConnectionChoices(error = null) {
     : "Private to this computer. Installs and starts automatically.";
   render({
     description: error || (freebsd
-      ? "On FreeBSD, install the CLI if needed, then start your Gateway with the aurotrone package service or run aurotrone gateway run in a terminal. Connect here using the same account you used for onboarding."
-      : "Most people choose this computer. Aurotrone installs everything and keeps your assistant running in the background."),
+      ? "On FreeBSD, install the CLI if needed, then start your Gateway with the max package service or run max gateway run in a terminal. Connect here using the same account you used for onboarding."
+      : "Most people choose this computer. Max installs everything and keeps your assistant running in the background."),
     dot: error ? "error" : "idle",
     eyebrow: "CHOOSE YOUR GATEWAY",
     title: "Where should your assistant live?",
@@ -379,7 +379,7 @@ function selectConnection(connection) {
   show(elements.remoteDetails, isRemote);
   show(elements.setupContinue, !isRemote && !editingConnection);
   elements.setupContinue.textContent = bundledRuntimeLabel() && firstRunPhase === "missingCli"
-    ? "Install bundled Aurotrone" : "Continue";
+    ? "Install bundled Max" : "Continue";
   show(elements.discovery, isRemote);
   if (isRemote) {
     void refreshGateways();
@@ -424,7 +424,7 @@ async function continueLocalSetup() {
         firstRunBuild?.platform === "freebsd"
           ? "Connecting to your local Gateway…"
           : "Starting your local Gateway…",
-      description: "Aurotrone is preparing your assistant on this computer.",
+      description: "Max is preparing your assistant on this computer.",
       eyebrow: "FIRST-RUN SETUP",
       title: "Preparing your companion",
     });
@@ -439,8 +439,8 @@ async function continueLocalSetup() {
     render({
       description:
         firstRunBuild?.platform === "freebsd"
-          ? "Install a compatible system Node.js and npm before installing the CLI. Then start your Gateway with the package service or aurotrone gateway run."
-          : "This development build works best with a matching Aurotrone release channel.",
+          ? "Install a compatible system Node.js and npm before installing the CLI. Then start your Gateway with the package service or max gateway run."
+          : "This development build works best with a matching Max release channel.",
       eyebrow: "FIRST-RUN SETUP",
       showInstall: true,
       title: "Choose a release channel",
@@ -613,13 +613,13 @@ async function install() {
   elements.logStatus.textContent = "RUNNING";
   show(elements.logWrap, true);
   render({
-    activity: "Installing Aurotrone…",
+    activity: "Installing Max…",
     description:
       bundledRuntimeLabel()
-        ? "This app's bundled Aurotrone runtime is being installed in your home directory."
+        ? "This app's bundled Max runtime is being installed in your home directory."
         : firstRunBuild?.platform === "freebsd"
         ? "Installing the CLI requires a compatible system Node.js and npm. Start the Gateway with the package service or in a terminal after installation."
-        : "Aurotrone and its managed runtime are being installed in your home directory.",
+        : "Max and its managed runtime are being installed in your home directory.",
     eyebrow: "INSTALLING",
     title: "Preparing your companion",
   });
@@ -635,7 +635,7 @@ async function install() {
       dot: "error",
       eyebrow: "SETUP ISSUE",
       showInstall: true,
-      title: "Aurotrone needs attention",
+      title: "Max needs attention",
     });
   } finally {
     elements.installButton.disabled = false;
@@ -654,7 +654,7 @@ function renderRetry(message) {
       // A broken managed CLI can only be replaced by reinstalling; retry alone
       // must never be the sole exit from a connection failure.
       showInstall: true,
-      title: "Aurotrone needs attention",
+      title: "Max needs attention",
     },
     connect,
   );
@@ -717,7 +717,7 @@ await listen("install-progress", ({ payload }) => appendLog(payload.line));
 await listen("updater://not-available", () => {
   renderUpdate({
     message: "No update is available.",
-    title: "Aurotrone is up to date",
+    title: "Max is up to date",
   });
 });
 await listen("updater://available", ({ payload }) => {
@@ -760,7 +760,7 @@ await listen("updater://available-manual", ({ payload }) => {
       result = {
         actionLabel: "Try again",
         message: `In your browser, go to ${payload.releaseUrl}`,
-        title: "Aurotrone couldn’t open the release page",
+        title: "Max couldn’t open the release page",
       };
     }
     if (updateAction !== openDownloadPage || elements.updateBanner.classList.contains("hidden")) {
@@ -795,7 +795,7 @@ if (firstRunBuild?.runtimeFlavor === "jit" || firstRunBuild?.runtimeFlavor === "
   if (firstRunBuild.testProfile) {
     elements.runtimeFlavor.textContent += ` · PROFILE ${firstRunBuild.testProfile.toUpperCase()}`;
   }
-  elements.runtimeFlavor.title = `Aurotrone ${firstRunBuild.version}`;
+  elements.runtimeFlavor.title = `Max ${firstRunBuild.version}`;
   show(elements.runtimeFlavor, true);
   show(elements.runtimeSeparator, true);
 }
@@ -805,17 +805,17 @@ if (mode === "connectionSettings") {
   renderRemoteRetry();
 } else if (mode === "missingCli") {
   render({
-    description: "Install the Aurotrone CLI to connect to a local Gateway.",
+    description: "Install the Max CLI to connect to a local Gateway.",
     dot: "idle",
     eyebrow: "CLI REQUIRED",
     showInstall: true,
-    title: "Aurotrone needs the CLI",
+    title: "Max needs the CLI",
   });
 } else if (mode === "reconnecting") {
   render({
     activity: "Retrying every few seconds…",
     description:
-      "The gateway connection dropped. Aurotrone will reconnect automatically.",
+      "The gateway connection dropped. Max will reconnect automatically.",
     eyebrow: "GATEWAY OFFLINE",
     title: "Reconnecting",
   });
@@ -827,7 +827,7 @@ if (mode === "connectionSettings") {
         "The gateway is stopped. The desktop companion will remain available in the tray.",
       dot: "idle",
       eyebrow: "GATEWAY STOPPED",
-      title: "Aurotrone is standing by",
+      title: "Max is standing by",
     },
     () => connect("start"),
   );

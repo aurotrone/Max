@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { raceWithTimeout } from "@max/retry";
 import {
   getAgentRunContext,
   hasAgentRunContextExecutionOwner,

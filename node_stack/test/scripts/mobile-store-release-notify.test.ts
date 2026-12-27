@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const webhook = "https://discord.com/api/webhooks/123/synthetic-webhook-token";
-const jobsPath = "/repos/aurotrone/aurotrone/actions/runs/123/attempts/1/jobs?per_page=100&page=1";
+const jobsPath = "/repos/max/Max/actions/runs/123/attempts/1/jobs?per_page=100&page=1";
 const releaseName = "Prepare and upload iOS release";
 type Step = { name: string; conclusion: string };
 const makeStep = (conclusion = "success", name = releaseName): Step => ({ name, conclusion });
@@ -66,7 +66,7 @@ function evaluate(options: Options = {}) {
   writeFileSync(
     eventFile,
     JSON.stringify({
-      repository: { full_name: "aurotrone/aurotrone" },
+      repository: { full_name: "max/Max" },
       schedule: "0 11 * * 1",
       ...options.event,
     }),
@@ -103,9 +103,9 @@ globalThis.fetch = async (url, options = {}) => {
       env: {
         PATH: process.env.PATH,
         GITHUB_EVENT_NAME: "schedule",
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_REF: "refs/heads/main",
-        GITHUB_WORKFLOW_REF: `aurotrone/aurotrone/.github/workflows/${platform.toLowerCase()}-store-release.yml@refs/heads/main`,
+        GITHUB_WORKFLOW_REF: `max/Max/.github/workflows/${platform.toLowerCase()}-store-release.yml@refs/heads/main`,
         GITHUB_RUN_ID: "123",
         GITHUB_RUN_ATTEMPT: "1",
         RELEASE_QUALIFICATION_RESULT: "success",
@@ -166,7 +166,7 @@ describe("scheduled mobile store release notifications", () => {
       expect(notify.permissions).toEqual({ contents: "read", actions: "read" });
       const github = {
         sha: "a".repeat(40),
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         ref: "refs/heads/main",
         event_name: "schedule",
         event: { schedule: "0 11 * * 1" },
@@ -194,7 +194,7 @@ describe("scheduled mobile store release notifications", () => {
       for (const overrides of [
         { event_name: "workflow_dispatch" },
         { event: { schedule: "0 7 * * *" } },
-        { repository: "contributor/aurotrone" },
+        { repository: "contributor/max" },
         { ref: "refs/heads/feature" },
       ]) {
         expect(
@@ -228,7 +228,7 @@ describe("scheduled mobile store release notifications", () => {
       redirect: "error",
       abortable: true,
       body: {
-        content: `✅ **${platform} release uploaded successfully**\n${detail}\n[**View run ↗**](https://github.com/aurotrone/aurotrone/actions/runs/123/attempts/1)`,
+        content: `✅ **${platform} release uploaded successfully**\n${detail}\n[**View run ↗**](https://github.com/max/Max/actions/runs/123/attempts/1)`,
         flags: 4,
         allowed_mentions: { parse: [] },
       },
@@ -241,9 +241,9 @@ describe("scheduled mobile store release notifications", () => {
     { env: { GITHUB_EVENT_NAME: "workflow_run" } },
     { event: { schedule: "0 7 * * *" } },
     { env: { GITHUB_REF: "refs/heads/feature" } },
-    { env: { GITHUB_REPOSITORY: "contributor/aurotrone" } },
+    { env: { GITHUB_REPOSITORY: "contributor/max" } },
     {
-      env: { GITHUB_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/other.yml@refs/heads/main" },
+      env: { GITHUB_WORKFLOW_REF: "max/Max/.github/workflows/other.yml@refs/heads/main" },
     },
   ])("does not notify an ineligible run: %j", (options) => {
     const result = evaluate(options);
@@ -339,7 +339,7 @@ describe("scheduled mobile store release notifications", () => {
     });
     expect(result.status, result.output).toBe(0);
     expect(result.posts[0]?.body?.content).toBe(
-      "⚠️ **Android release needs attention**\nThe workflow failed during Qualify phone and controlled Wear boundary. The store release job was skipped; upload was not started.\n[**View run ↗**](https://github.com/aurotrone/aurotrone/actions/runs/123/attempts/1)",
+      "⚠️ **Android release needs attention**\nThe workflow failed during Qualify phone and controlled Wear boundary. The store release job was skipped; upload was not started.\n[**View run ↗**](https://github.com/max/Max/actions/runs/123/attempts/1)",
     );
   });
 

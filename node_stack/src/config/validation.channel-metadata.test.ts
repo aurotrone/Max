@@ -27,7 +27,7 @@ const objectSchema = (
   options: Record<string, unknown> = {},
 ) => ({ type: "object", properties, additionalProperties: false, ...options });
 
-function feishuPlugin(schema: Record<string, unknown> = objectSchema({}), id = "aurotrone-lark") {
+function feishuPlugin(schema: Record<string, unknown> = objectSchema({}), id = "max-lark") {
   return plugin({
     id,
     origin: "global",
@@ -89,7 +89,7 @@ vi.mock("../channels/plugins/legacy-config.js", () => ({
   collectChannelLegacyConfigRules: () => [],
 }));
 vi.mock("./zod-schema.js", () => ({
-  AurotroneSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
+  MaxSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
 }));
 
 beforeEach(() => {
@@ -164,7 +164,7 @@ describe("config validation metadata", () => {
 
   it("keeps schema ownership when closer root metadata shadows a later schema", () => {
     install(
-      feishuPlugin(objectSchema({}), "aurotrone" + String.fromCharCode(10, 27) + "[31m-lark"),
+      feishuPlugin(objectSchema({}), "max" + String.fromCharCode(10, 27) + "[31m-lark"),
       plugin({ id: "workspace-channel-labels", origin: "workspace", channels: ["feishu"] }),
       feishuPlugin(objectSchema({ otherField: { type: "string" } }), "other-global-feishu"),
     );
@@ -174,9 +174,9 @@ describe("config validation metadata", () => {
       expect.objectContaining({
         path: "channels.feishu",
         pathSegments: ["channels", "feishu"],
-        unknownSettings: { keys: ["unsupportedField"], pluginId: "aurotrone-lark" },
+        unknownSettings: { keys: ["unsupportedField"], pluginId: "max-lark" },
         message:
-          'invalid config for plugin aurotrone-lark: must not have additional properties: "unsupportedField"',
+          'invalid config for plugin max-lark: must not have additional properties: "unsupportedField"',
       }),
     );
     expect(result.issues.map((issue) => issue.message)).not.toContain(

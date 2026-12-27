@@ -8,9 +8,9 @@ export const UPGRADE_SURVIVOR_PATHS_HELPER = path.resolve(
 
 export function readUpgradeSurvivorPaths(root: string, overrides: NodeJS.ProcessEnv = {}) {
   const env = {
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "base",
-    AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
-    AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
+    MAX_UPGRADE_SURVIVOR_SCENARIO: "base",
+    MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
+    MAX_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
     ...overrides,
   };
   const values = execFileSync(

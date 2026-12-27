@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { recordAgentRunTerminalOutcome } from "../channels/turn/agent-run-terminal-outcome.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createLocalTemplateConversationAdapters } from "./templates-agent-conversation.js";
@@ -65,7 +65,7 @@ function fixture() {
     }),
   };
 }
-let config: AurotroneConfig;
+let config: MaxConfig;
 beforeEach(() => {
   vi.clearAllMocks();
   config = { agents: { defaults: { model: { primary: "openai/gpt-5.4" } } } };
@@ -85,7 +85,7 @@ beforeEach(() => {
   );
   mocks.modelChoice.mockReset().mockResolvedValue({
     kind: "ready",
-    runtimeId: "aurotrone",
+    runtimeId: "max",
     validate: () => undefined,
   });
   mocks.turn.mockReset().mockResolvedValue(visible());

@@ -10,7 +10,7 @@ import {
   makeContextParams,
   makeCronState,
 } from "../../gateway/server-request-context.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 
 const mocks = await vi.hoisted(async () => ({
   runtime: (await import("../test-runtime-mock.js")).createInertRuntime(vi),
@@ -27,8 +27,8 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 const { registerCronCli } = await import("../cron-cli.js");
 
 it("warns only about dropped command environment keys after a successful edit", async () => {
-  await withAurotroneTestState(
-    { layout: "home", prefix: "aurotrone-command-env-" },
+  await withMaxTestState(
+    { layout: "home", prefix: "max-command-env-" },
     async (state) => {
       await state.writeConfig({});
       const storePath = state.statePath("cron", "jobs.json");

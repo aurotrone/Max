@@ -57,7 +57,7 @@ async function openBackupLocation(name: string, namespace?: string): Promise<Sto
     if (probe.state !== "ok") {
       throw new Error(
         probe.message ??
-          `Storage location ${name}: ${probe.state}. Run \`aurotrone storage test ${name}\`.`,
+          `Storage location ${name}: ${probe.state}. Run \`max storage test ${name}\`.`,
       );
     }
     return location.scope(namespace === undefined ? "backups" : `backups/${namespace}`);
@@ -138,7 +138,7 @@ export async function createOffsiteBackupArchive(
       stored.storedBytes !== uploaded.storedBytes
     ) {
       throw new Error(
-        `Stored backup size could not be confirmed for ${opts.to}/${namespace}/${key}. Run \`aurotrone storage test ${opts.to}\`.`,
+        `Stored backup size could not be confirmed for ${opts.to}/${namespace}/${key}. Run \`max storage test ${opts.to}\`.`,
       );
     }
     const description = location.describe();
@@ -245,7 +245,7 @@ async function withDownloadedBackup<T>(
   const namespace = resolveBackupNamespace(opts.namespace);
   if (opts.archive !== "latest" && parseRemoteBackupTimestamp(opts.archive) === undefined) {
     throw new Error(
-      "Expected a backup key from `aurotrone backup list --from <location>` or latest.",
+      "Expected a backup key from `max backup list --from <location>` or latest.",
     );
   }
   const location = await openBackupLocation(opts.from, namespace);

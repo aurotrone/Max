@@ -1,7 +1,7 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
-import { resolveThreadBindingSpawnPolicy } from "aurotrone/plugin-sdk/conversation-runtime";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { ConversationBindingInspection } from "max/plugin-sdk/conversation-binding-inspection-runtime";
+import { resolveThreadBindingSpawnPolicy } from "max/plugin-sdk/conversation-runtime";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
 import { listDiscordAccountIds, resolveDiscordAccountConfig } from "./accounts.js";
 import { resolveDiscordRuntimeBindingConversationId } from "./conversation-identity.js";
 import { resolveDiscordConversationBindingRoute } from "./monitor/conversation-binding-route.js";

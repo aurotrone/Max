@@ -144,7 +144,7 @@ const updateRun = (env: NodeJS.ProcessEnv) => ({
 });
 const stateEnv = (prefix: string) => ({
   ...process.env,
-  AUROTRONE_STATE_DIR: tempDirs.make(prefix),
+  MAX_STATE_DIR: tempDirs.make(prefix),
 });
 async function installedRoot(prefix: string, version = "1.0.0") {
   const root = tempDirs.make(prefix);
@@ -203,7 +203,7 @@ async function finishFailedUpdate(
       result,
       root: originalRoot ?? result.root ?? "/repo",
       configSnapshot: options.configSnapshot ?? {
-        path: "/fixture/aurotrone.json",
+        path: "/fixture/max.json",
         exists: false,
         raw: null,
         parsed: {},
@@ -382,14 +382,14 @@ describe("failed update recovery restart", () => {
     const original = new ScheduledTaskAutoStartRecoveryError(
       [new Error("service stop failed"), restoreError],
       "Native preparation and compensation failed",
-      { AUROTRONE_STATE_DIR: "/fixture/state" },
+      { MAX_STATE_DIR: "/fixture/state" },
     );
     const detail = formatErrorMessage(original);
     const failure = await finishFailedUpdate(
       {
         ...failedResult({ serviceRestartSafe: false, reason: "runtime-verification-failed" }),
         reason: "update-failed",
-        steps: [updateStep("update", { command: "aurotrone update", stderrTail: detail })],
+        steps: [updateStep("update", { command: "max update", stderrTail: detail })],
       },
       { failure: { cause: original, detail } },
     );
@@ -420,7 +420,7 @@ describe("failed update recovery restart", () => {
   );
 
   it("requires a mutation-owner recovery verdict to restart", async () => {
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "1");
+    vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "1");
     const failure = await finishFailedUpdate(failedResult(undefined), {
       json: true,
       stopped: false,
@@ -438,7 +438,7 @@ describe("failed update recovery restart", () => {
   ] as const)(
     "preserves restart verdict (handoff=%s, restoreFails=%s, safe=%s, stopped=%s)",
     async (handoff, restoreFails, safe, stopped, expected, mutationFailed) => {
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", handoff ? "1" : undefined);
+      vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", handoff ? "1" : undefined);
       const restoreError = new Error("restore failed");
       if (restoreFails) {
         mocks.restoreWindowsAutoStart.mockRejectedValueOnce(restoreError);
@@ -489,7 +489,7 @@ describe("failed update recovery restart", () => {
 
   it("does not activate when pre-restart convergence exits 80", async () => {
     mocks.restartCandidate.mockResolvedValueOnce("ok");
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "1");
+    vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "1");
     const detail = "Fresh Doctor could not persist the migrated config.";
     mocks.freshProcess.mockResolvedValueOnce({ resumed: false, exitCode: 80, error: detail });
     const failure = await finishFailedUpdate(updateResult({ root: "/repo" }), {
@@ -513,7 +513,7 @@ describe("failed update recovery restart", () => {
     async (stopped) => {
       const env = {
         ...stateEnv("update-report-recovery-"),
-        AUROTRONE_PROFILE: "work",
+        MAX_PROFILE: "work",
       };
       const run = updateRun(env);
       mocks.readRuntime.mockResolvedValue({ status: stopped ? "stopped" : "unknown" });
@@ -524,9 +524,9 @@ describe("failed update recovery restart", () => {
 
       const nextAction = getUpdateRun(run.runId, { env })?.origin.nextAction;
       expect(mocks.restart).not.toHaveBeenCalled();
-      expect(nextAction).toContain("Run `aurotrone --profile work triage`");
-      expect(nextAction).toContain("aurotrone --profile work update repair");
-      expect(nextAction).toContain("aurotrone --profile work gateway status --deep");
+      expect(nextAction).toContain("Run `max --profile work triage`");
+      expect(nextAction).toContain("max --profile work update repair");
+      expect(nextAction).toContain("max --profile work gateway status --deep");
       expect(nextAction).not.toMatch(/keep the gateway stopped/i);
       expect(mocks.printResult.mock.lastCall?.[2]).toEqual({ nextAction });
     },
@@ -626,7 +626,7 @@ describe("failed package update recovery safety", () => {
     const transaction = retained;
     expect(result).toMatchObject({ status: "failed", activePackageRoot: null });
     const backupRuntime = path.join(transaction.backupRoot, "dist", "index.js");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(base, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(base, "state") };
     const run = updateRun(env);
     await expect(fs.readFile(backupRuntime, "utf8")).resolves.toBe("export {};\n");
 
@@ -662,11 +662,11 @@ describe("failed package update recovery safety", () => {
     "settles Doctor-rewritten config (operator edit=%s)",
     async (operatorEdit) => {
       const stateDir = tempDirs.make("update-managed-rollback-");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const env = {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
       };
       const config = {
         gateway: { mode: "local" },
@@ -710,7 +710,7 @@ describe("failed package update recovery safety", () => {
       }
       const run = updateRun(env);
       const schemaVersions = await readUpdateStateSchemaVersions({
-        stateDir: env.AUROTRONE_STATE_DIR,
+        stateDir: env.MAX_STATE_DIR,
         config: {},
         env,
       });
@@ -762,7 +762,7 @@ describe("failed package update recovery safety", () => {
       if (operatorEdit) {
         expect(failure.result.reason).toBe("state-migrated-no-rollback");
         expect(recorded.status).toBe("failed");
-        expect(recorded.origin.nextAction).toContain("aurotrone.json");
+        expect(recorded.origin.nextAction).toContain("max.json");
         expect(await fs.readFile(configPath, "utf8")).toBe(current);
         expectIdle(rollback, mocks.restartCandidate);
         return;
@@ -792,7 +792,7 @@ describe("failed package update recovery safety", () => {
         reason: "doctor-failed",
         steps: [
           updateStep("package-install", { command: "npm", cwd: "/", exitCode: 0 }),
-          updateStep("aurotrone doctor", { command: "doctor", cwd: "/" }),
+          updateStep("max doctor", { command: "doctor", cwd: "/" }),
         ],
         recovery: {
           serviceRestartSafe: false,

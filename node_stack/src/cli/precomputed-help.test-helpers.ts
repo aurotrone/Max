@@ -30,7 +30,7 @@ export function runWithPrecomputedHelpMocks(
   },
 ) {
   if (setup.env) {
-    for (const name of ["AUROTRONE_CONTAINER", "AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH"]) {
+    for (const name of ["MAX_CONTAINER", "MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH"]) {
       vi.stubEnv(name, setup.env[name]);
     }
   }

@@ -1,4 +1,4 @@
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 import {
   Errored,
   Loading,
@@ -508,7 +508,7 @@ function ChatCiAutomationContent(props: Props, host: SolidBridgeElement<Props>) 
 }
 
 export const ChatCiAutomationControl = defineSolidBridge<Props>(
-  "aurotrone-chat-ci-automation",
+  "max-chat-ci-automation",
   ChatCiAutomationContent,
   {
     propertyChanged: (host, key) => inputHandlers.get(host)?.(key),

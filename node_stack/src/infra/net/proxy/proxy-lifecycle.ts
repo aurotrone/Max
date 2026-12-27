@@ -1,10 +1,10 @@
-import { isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
-import { isHttpUrl, isWebSocketUrl } from "@aurotrone/net-policy/url-protocol";
+import { isLoopbackIpAddress } from "@max/net-policy/ip";
+import { isHttpUrl, isWebSocketUrl } from "@max/net-policy/url-protocol";
 import type {
   ProxylineBypassPolicy,
   ProxylineHandle,
   ProxylineUndiciOptions,
-} from "@aurotrone/proxyline";
+} from "@max/proxyline";
 import type { ProxyConfig } from "../../../config/zod-schema.proxy.js";
 import { logInfo, logWarn } from "../../../logger.js";
 import { applyProcessEnvKeys } from "../../process-env.js";
@@ -36,9 +36,9 @@ const LOOPBACK_NO_PROXY = "127.0.0.1,localhost,localhost.,::1,127.0.0.0/8";
 const managedLoopbackBypassPolicy: ProxylineBypassPolicy = ({ url }) =>
   getActiveManagedProxyLoopbackMode() === "gateway-only" && isLoopbackProxyUrl(url);
 const PROXY_ACTIVE_KEYS = [
-  "AUROTRONE_PROXY_ACTIVE",
-  "AUROTRONE_PROXY_LOOPBACK_MODE",
-  "AUROTRONE_PROXY_CA_FILE",
+  "MAX_PROXY_ACTIVE",
+  "MAX_PROXY_LOOPBACK_MODE",
+  "MAX_PROXY_CA_FILE",
 ] as const;
 const ALL_PROXY_ENV_KEYS = [...PROXY_ENV_KEYS, ...NO_PROXY_ENV_KEYS, ...PROXY_ACTIVE_KEYS] as const;
 type ProxyEnvKey = (typeof ALL_PROXY_ENV_KEYS)[number];
@@ -57,9 +57,9 @@ function captureProxyEnv(): ProxyEnvSnapshot {
     HTTPS_PROXY: process.env["HTTPS_PROXY"],
     no_proxy: process.env["no_proxy"],
     NO_PROXY: process.env["NO_PROXY"],
-    AUROTRONE_PROXY_ACTIVE: process.env["AUROTRONE_PROXY_ACTIVE"],
-    AUROTRONE_PROXY_LOOPBACK_MODE: process.env["AUROTRONE_PROXY_LOOPBACK_MODE"],
-    AUROTRONE_PROXY_CA_FILE: process.env["AUROTRONE_PROXY_CA_FILE"],
+    MAX_PROXY_ACTIVE: process.env["MAX_PROXY_ACTIVE"],
+    MAX_PROXY_LOOPBACK_MODE: process.env["MAX_PROXY_LOOPBACK_MODE"],
+    MAX_PROXY_CA_FILE: process.env["MAX_PROXY_CA_FILE"],
   };
 }
 
@@ -71,12 +71,12 @@ function applyProxyEnv(
   for (const key of PROXY_ENV_KEYS) {
     process.env[key] = proxyUrl;
   }
-  process.env["AUROTRONE_PROXY_ACTIVE"] = "1";
-  process.env["AUROTRONE_PROXY_LOOPBACK_MODE"] = loopbackMode;
+  process.env["MAX_PROXY_ACTIVE"] = "1";
+  process.env["MAX_PROXY_LOOPBACK_MODE"] = loopbackMode;
   if (proxyCaFile) {
-    process.env["AUROTRONE_PROXY_CA_FILE"] = proxyCaFile;
+    process.env["MAX_PROXY_CA_FILE"] = proxyCaFile;
   } else {
-    delete process.env["AUROTRONE_PROXY_CA_FILE"];
+    delete process.env["MAX_PROXY_CA_FILE"];
   }
   for (const key of NO_PROXY_ENV_KEYS) {
     process.env[key] = loopbackMode === "gateway-only" ? LOOPBACK_NO_PROXY : "";
@@ -119,17 +119,17 @@ function createProxyHandle(
 }
 
 function resolveProxyUrl(config: ProxyConfig | undefined): string {
-  const candidate = config?.proxyUrl?.trim() || process.env["AUROTRONE_PROXY_URL"]?.trim();
+  const candidate = config?.proxyUrl?.trim() || process.env["MAX_PROXY_URL"]?.trim();
   if (!candidate) {
     throw new Error(
       "proxy: enabled but no HTTP proxy URL is configured; set proxy.proxyUrl " +
-        "or AUROTRONE_PROXY_URL to an http:// or https:// forward proxy.",
+        "or MAX_PROXY_URL to an http:// or https:// forward proxy.",
     );
   }
   if (!isHttpUrl(candidate)) {
     throw new Error(
       "proxy: enabled but proxy URL is invalid; set proxy.proxyUrl " +
-        "or AUROTRONE_PROXY_URL to an http:// or https:// forward proxy.",
+        "or MAX_PROXY_URL to an http:// or https:// forward proxy.",
     );
   }
   return candidate;
@@ -140,7 +140,7 @@ function redactProxyUrlForLog(value: string): string {
 }
 
 export function ensureInheritedManagedProxyRoutingActive(): void {
-  if (process.env["AUROTRONE_PROXY_ACTIVE"] !== "1") {
+  if (process.env["MAX_PROXY_ACTIVE"] !== "1") {
     return;
   }
   const proxyUrl = process.env["HTTP_PROXY"];
@@ -149,7 +149,7 @@ export function ensureInheritedManagedProxyRoutingActive(): void {
   }
   const proxyCaFile = resolveManagedProxyCaFileForUrl({
     proxyUrl,
-    caFileOverride: process.env["AUROTRONE_PROXY_CA_FILE"],
+    caFileOverride: process.env["MAX_PROXY_CA_FILE"],
   });
   const proxyTls = loadManagedProxyTlsOptionsSync(proxyCaFile);
   applyProxyEnv(proxyUrl, getActiveManagedProxyLoopbackMode() ?? "gateway-only", proxyCaFile);
@@ -167,7 +167,7 @@ export function ensureInheritedManagedProxyRoutingActive(): void {
 export async function startProxy(config: ProxyConfig | undefined): Promise<ProxyHandle | null> {
   if (
     config?.enabled === false ||
-    (!config?.proxyUrl?.trim() && !process.env["AUROTRONE_PROXY_URL"]?.trim())
+    (!config?.proxyUrl?.trim() && !process.env["MAX_PROXY_URL"]?.trim())
   ) {
     return null;
   }
@@ -231,7 +231,7 @@ function assertManagedProxyAllowsLoopback(url: string, surface: string): void {
   if (isLoopbackProxyUrl(url) && getActiveManagedProxyLoopbackMode() === "block") {
     throw new Error(
       `proxy: ${surface} connections are blocked by proxy.loopbackMode; ` +
-        "run aurotrone config set proxy.loopbackMode gateway-only to allow local runtime traffic.",
+        "run max config set proxy.loopbackMode gateway-only to allow local runtime traffic.",
     );
   }
 }

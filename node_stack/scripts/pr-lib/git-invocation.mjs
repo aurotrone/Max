@@ -90,7 +90,7 @@ function windowsGitInvocation(selectedGit, env, cwd) {
         ? `Windows PATH Git resolves to bare ${observedName}, which GitHub CLI searches again. Use an absolute PATH directory for the selected policy executable or use WSL.`
         : `Selected Git ${target ?? selectedGit} does not match Windows PATH Git ${observed ?? "(not found)"}. Make the selected policy executable the actual PATH Git or use WSL.`,
     ),
-    { code: "AUROTRONE_PR_GIT_CAPABILITY", status: 78 },
+    { code: "MAX_PR_GIT_CAPABILITY", status: 78 },
   );
 }
 
@@ -117,7 +117,7 @@ export function bindGitInvocation(directory, selectedGit, env = process.env, cwd
     env: {
       ...env,
       PATH: path === undefined ? root : `${root}${delimiter}${path}`,
-      AUROTRONE_PR_GIT: executable,
+      MAX_PR_GIT: executable,
       GIT_EXEC: executable,
     },
   };

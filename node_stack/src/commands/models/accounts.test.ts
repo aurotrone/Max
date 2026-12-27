@@ -10,7 +10,7 @@ import type {
   UsersListModelAccountsResult,
   UsersSelfResult,
 } from "../../../packages/gateway-protocol/src/schema/users.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   buildMinimalGatewayHelloOkPayload,
   closeMinimalGatewayServer,
@@ -20,7 +20,7 @@ import {
 } from "../../gateway/minimal-gateway.test-helpers.js";
 import { ExitError } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { DEVICE_CODE_PHISHING_WARNING } from "../../wizard/prompts.js";
 import { sanitizeWizardStepForClient, WizardSession } from "../../wizard/session.js";
 import {
@@ -110,9 +110,9 @@ async function withGateway(
     upgradeHeaders: IncomingHttpHeaders[];
     close: () => Promise<void>;
   }) => Promise<void>,
-  options: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {},
+  options: { config?: MaxConfig; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "personal-account-cli", scenario: "minimal", env: options.env },
     async (state) => {
       const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
@@ -339,8 +339,8 @@ describe("personal model account CLI over an identified Gateway connection", () 
       },
       {
         env: {
-          AUROTRONE_GATEWAY_TOKEN: "ambient-shared-token",
-          AUROTRONE_GATEWAY_PASSWORD: "ambient-shared-password",
+          MAX_GATEWAY_TOKEN: "ambient-shared-token",
+          MAX_GATEWAY_PASSWORD: "ambient-shared-password",
         },
         config: {
           gateway: {

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import type http from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { closeHttpServer } from "../../test/helpers/gateway-integration-fixtures.js";
 import { preparePostCorePluginConfig } from "../cli/update-cli/update-command-config.js";
@@ -11,7 +11,7 @@ import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as processExecution from "../process/exec.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import { withPluginInstallRoots } from "./install-root-context.js";
 import { installPluginFromNpmSpec } from "./install.js";
@@ -45,12 +45,12 @@ it.each([
   async (payload, workTimeoutMs) => {
     const expectedTimeoutMs = workTimeoutMs === null ? undefined : (workTimeoutMs ?? 120_000);
     const credentialKeys = listKnownProviderAuthEnvVarNamesCore({ config: {}, env: process.env });
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: `post-core-dependency-${payload}`,
         env: {
           ...Object.fromEntries(credentialKeys.map((key) => [key, undefined])),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       },
       async (state) => {
@@ -92,7 +92,7 @@ it.each([
           const projectRoot = resolvePluginNpmProjectDir({ npmDir, packageName });
           const protectedFiles = [
             ...["package.json", "package-lock.json"].map((file) => path.join(projectRoot, file)),
-            ...["package.json", "aurotrone.plugin.json", "dist/index.js"].map((file) =>
+            ...["package.json", "max.plugin.json", "dist/index.js"].map((file) =>
               path.join(installed.targetDir, file),
             ),
           ];

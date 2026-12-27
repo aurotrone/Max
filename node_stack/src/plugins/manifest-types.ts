@@ -1,6 +1,6 @@
-import type { ModelPricingProvider } from "@aurotrone/model-catalog-core/model-catalog-pricing";
-import type { ModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-types";
-import type { ManifestModelIdNormalizationProvider } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import type { ModelPricingProvider } from "@max/model-catalog-core/model-catalog-pricing";
+import type { ModelCatalog } from "@max/model-catalog-core/model-catalog-types";
+import type { ManifestModelIdNormalizationProvider } from "@max/model-catalog-core/provider-model-id-normalization";
 import type { PluginUiCapability } from "../../packages/gateway-protocol/src/plugin-ui-capabilities.js";
 import type { MediaUnderstandingProviderMetadata } from "../../packages/media-understanding-common/src/types.js";
 import type { PluginCategorySlug } from "../../packages/plugin-package-contract/src/index.js";
@@ -39,7 +39,7 @@ export type PluginManifestTheme = {
   backgrounds?: Partial<Record<"light" | "dark", string>>;
 };
 
-export type PluginFormat = "aurotrone" | "bundle";
+export type PluginFormat = "max" | "bundle";
 
 export type PluginBundleFormat = "agent" | "codex" | "claude" | "cursor";
 
@@ -71,7 +71,7 @@ export type PluginDiagnostic = {
   sdkCompatibility?: {
     seam: string;
     coreVersion: string;
-    builtWithAurotroneVersion?: string;
+    builtWithMaxVersion?: string;
     nestedSdk: boolean;
   };
 };
@@ -207,7 +207,7 @@ export type PluginManifestDoctorContract = {
   resolveSessionStoreAgentIds?: boolean;
   /**
    * @deprecated Declare static ownership in top-level sessionRouteStateOwners instead.
-   * Removal plan: remove the module fallback in Aurotrone 2027.1 after external plugins migrate.
+   * Removal plan: remove the module fallback in Max 2027.1 after external plugins migrate.
    */
   sessionRouteStateOwners?: boolean;
   stateMigrations?:

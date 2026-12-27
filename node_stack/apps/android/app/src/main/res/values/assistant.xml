@@ -1,7 +1,7 @@
 <resources>
-    <string-array name="ask_aurotrone_query_patterns">
-        <item>ask Aurotrone $prompt</item>
-        <item>tell Aurotrone to $prompt</item>
-        <item>open Aurotrone and ask $prompt</item>
+    <string-array name="ask_max_query_patterns">
+        <item>ask Max $prompt</item>
+        <item>tell Max to $prompt</item>
+        <item>open Max and ask $prompt</item>
     </string-array>
 </resources>

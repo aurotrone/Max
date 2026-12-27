@@ -10,7 +10,7 @@ function findNativeOwnedCatalogEntry(params: {
   runtimeId: string | undefined;
 }) {
   const { catalog, provider, modelId, runtimeId } = params;
-  if (!catalog || !runtimeId || runtimeId === "aurotrone") {
+  if (!catalog || !runtimeId || runtimeId === "max") {
     return undefined;
   }
   const owned = (entry: ModelCatalogSnapshot["entries"][number]) =>

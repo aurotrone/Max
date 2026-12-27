@@ -1,9 +1,9 @@
 import {
   CHARS_PER_TOKEN_ESTIMATE,
   estimateStringChars,
-} from "@aurotrone/normalization-core/cjk-chars";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/cjk-chars";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { EmbeddingInput } from "./embedding-inputs.js";
 import type { MemoryEntryProvenance } from "./types.js";
 

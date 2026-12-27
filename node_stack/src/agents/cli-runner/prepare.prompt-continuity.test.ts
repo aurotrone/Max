@@ -42,7 +42,7 @@ beforeEach(() => {
     makeBootstrapWarn: () => () => undefined,
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
     getActiveMcpLoopbackRuntime: () => undefined,
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],

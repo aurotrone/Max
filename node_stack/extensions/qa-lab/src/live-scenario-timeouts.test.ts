@@ -1,5 +1,5 @@
 import { Script } from "node:vm";
-import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
+import { extractToolPayload as extractQaToolPayload } from "max/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { nestedToolHistoryFixture } from "../test/nested-tool-activity-fixture.js";
 import { createQaBusState } from "./bus-state.js";
@@ -96,7 +96,7 @@ function runCompletionPolicyFlow(
     sessions_yield: 1,
     exec: 1,
   };
-  const spawnTool = { id: "aurotrone:core:sessions_spawn", name: "sessions_spawn" };
+  const spawnTool = { id: "max:core:sessions_spawn", name: "sessions_spawn" };
   const directoryCalls = params.spawnDirectory
     ? [
         {
@@ -112,7 +112,7 @@ function runCompletionPolicyFlow(
         {
           toolName: "dispatch_action",
           toolCallId: "dispatch",
-          input: { id: " aurotrone:core:sessions_spawn " },
+          input: { id: " max:core:sessions_spawn " },
           result: { details: { tool: spawnTool } },
           successful: true,
         },
@@ -229,7 +229,7 @@ function runCompletionPolicyFlow(
                         input: execToolCall.arguments,
                         text: completionProofMarker,
                       }),
-                      customType: params.parentExecCustomType ?? "aurotrone.nested-tool.v1",
+                      customType: params.parentExecCustomType ?? "max.nested-tool.v1",
                     },
                   ]
                 : [{ role: "assistant", content: [execToolCall] }];
@@ -242,20 +242,20 @@ function runCompletionPolicyFlow(
                         role: parentReply.role ?? "assistant",
                         ...(parentReply.phase ? { phase: parentReply.phase } : {}),
                         ...(parentReply.mirror === "delivery"
-                          ? { model: "delivery-mirror", provider: "aurotrone" }
+                          ? { model: "delivery-mirror", provider: "max" }
                           : {}),
                         ...(parentReply.mirror === "delivery-marker"
-                          ? { aurotroneDeliveryMirror: { kind: "channel-final" } }
+                          ? { maxDeliveryMirror: { kind: "channel-final" } }
                           : {}),
                         ...(parentReply.mirror === "gateway-injected"
-                          ? { model: "gateway-injected", provider: "aurotrone" }
+                          ? { model: "gateway-injected", provider: "max" }
                           : {}),
                         ...(parentReply.mirror === "message-tool"
-                          ? { aurotroneMessageToolMirror: { toolName: "message" } }
+                          ? { maxMessageToolMirror: { toolName: "message" } }
                           : {}),
                         ...(parentReply.providerIdentity
                           ? {
-                              __aurotrone: { mirrorIdentity: "completion:assistant" },
+                              __max: { mirrorIdentity: "completion:assistant" },
                               model: "gpt-5.4",
                               provider: "openai",
                             }

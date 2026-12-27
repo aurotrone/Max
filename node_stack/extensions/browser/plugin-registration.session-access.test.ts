@@ -1,13 +1,13 @@
-import type { PluginControlUiDescriptor } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { PluginControlUiDescriptor } from "max/plugin-sdk/plugin-entry";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import browserPlugin from "./index.js";
 
 it("declares a session-writer dashboard while preserving the global admin method", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const descriptors: PluginControlUiDescriptor[] = [];
     const methods = new Map<string, unknown>();
     browserPlugin.register(

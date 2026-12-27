@@ -1,21 +1,21 @@
 {
-  "name": "@aurotrone/apple-fm-provider",
+  "name": "@max/apple-fm-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone on-device Apple Foundation Models provider",
+  "description": "Max on-device Apple Foundation Models provider",
   "type": "module",
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "staticAssets": [
         {
           "source": "./assets/AppleFoundationModels.swift",

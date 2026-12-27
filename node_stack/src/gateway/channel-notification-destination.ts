@@ -1,9 +1,9 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
 import type { ChannelDirectTarget } from "../channels/plugins/types.core.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   hasActiveNativeApprovalRoute,
   type ApprovalNativeRouteCoordinator,
@@ -121,7 +121,7 @@ function forwardTargetMatches(
 }
 
 function isApprovalAlreadyForwarded(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   approval: ApprovalDelivery;
   identity: UserChannelIdentity;
   target: ChannelDirectTarget;
@@ -164,7 +164,7 @@ function isApprovalAlreadyForwarded(params: {
 }
 
 export function createChannelNotificationDestination(params: {
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   isViewedByProfile?: (profileId: string, sessionKey: string) => boolean;
   getSessionRowProjection?: () => Pick<SessionRowProjection, "readCapabilityEntry"> | undefined;
   getNativeApprovalRouteCoordinator?: () => ApprovalNativeRouteCoordinator | undefined;

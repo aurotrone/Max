@@ -1,7 +1,7 @@
 import fs, { existsSync, readFileSync, writeFileSync } from "node:fs";
 import os, { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -42,10 +42,10 @@ const ensureTool = async (tool: "fd" | "rg") =>
 
 function stubHome(home: string, stateDir = home) {
   vi.spyOn(os, "homedir").mockReturnValue(home);
-  for (const key of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
+  for (const key of ["HOME", "USERPROFILE", "MAX_HOME"]) {
     vi.stubEnv(key, home);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 }
 
 function guardedResponse(response: Response, release = vi.fn(async () => {})) {
@@ -93,10 +93,10 @@ function mockDownload(response: Response, release = vi.fn(async () => {})) {
 }
 
 beforeEach(() => {
-  tempAgentDir = fs.mkdtempSync(join(tmpdir(), "aurotrone-tools-manager-"));
+  tempAgentDir = fs.mkdtempSync(join(tmpdir(), "max-tools-manager-"));
   stubHome(tempAgentDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", join(tempAgentDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_AGENT_DIR", tempAgentDir);
+  vi.stubEnv("MAX_CONFIG_PATH", join(tempAgentDir, "max.json"));
+  vi.stubEnv("MAX_AGENT_DIR", tempAgentDir);
   fetchWithSsrFGuardMock.mockReset();
   extractArchiveMock.mockReset();
   withFileLockMock.mockReset().mockImplementation(runLocked);
@@ -114,8 +114,8 @@ afterEach(() => {
 
 it("uses system tools and shell env without an owner", async () => {
   const home = tempAgentDir;
-  const configPath = join(home, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_AGENT_DIR", "");
+  const configPath = join(home, "max.json");
+  vi.stubEnv("MAX_AGENT_DIR", "");
   writeFileSync(
     configPath,
     JSON.stringify({ agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } } }),
@@ -137,11 +137,11 @@ it("uses system tools and shell env without an owner", async () => {
 it.each(["empty legacy", "partial", "other-source", "other-target"])(
   "selects the bin directory for %s",
   async (receipt) => {
-    const stateDir = join(tempAgentDir, ".aurotrone");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_PROFILE", "");
-    vi.stubEnv("AUROTRONE_AGENT_DIR", "");
-    vi.stubEnv("AUROTRONE_OFFLINE", "1");
+    const stateDir = join(tempAgentDir, ".max");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_PROFILE", "");
+    vi.stubEnv("MAX_AGENT_DIR", "");
+    vi.stubEnv("MAX_OFFLINE", "1");
     const canonicalDir = join(stateDir, "agents", "main", "agent");
     const legacyDir = join(stateDir, "agent");
     const binary = binaryName("fd");
@@ -170,12 +170,12 @@ it.each(["empty legacy", "partial", "other-source", "other-target"])(
 );
 
 it("finds installed tools across config failure and repair", async () => {
-  const configPath = join(tempAgentDir, "aurotrone.json");
+  const configPath = join(tempAgentDir, "max.json");
   const firstDir = join(tempAgentDir, "first-agent");
   const secondDir = join(tempAgentDir, "second-agent");
   const defaultDir = join(tempAgentDir, "agents/main/agent");
-  vi.stubEnv("AUROTRONE_AGENT_DIR", firstDir);
-  vi.stubEnv("AUROTRONE_OFFLINE", "1");
+  vi.stubEnv("MAX_AGENT_DIR", firstDir);
+  vi.stubEnv("MAX_OFFLINE", "1");
   fs.mkdirSync(configPath);
   const binary = binaryName("fd");
   for (const agentDir of [defaultDir, firstDir, secondDir]) {
@@ -188,7 +188,7 @@ it("finds installed tools across config failure and repair", async () => {
   read.mockClear();
   await expect(ensureTool("fd")).resolves.toBe(binPath(binary, firstDir));
   expect(read.mock.calls.some(([file]) => file === configPath)).toBe(false);
-  vi.stubEnv("AUROTRONE_AGENT_DIR", "");
+  vi.stubEnv("MAX_AGENT_DIR", "");
   const beforeEnv = { ...process.env };
   await expect(ensureTool("fd")).resolves.toBe(binPath(binary, defaultDir));
   expect(process.env).toEqual(beforeEnv);

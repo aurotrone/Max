@@ -1,5 +1,5 @@
 import nodePath from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
@@ -11,7 +11,7 @@ import { describeCodexNativeWebSearch } from "../agents/codex-native-web-search.
 import { formatCliCommand } from "../cli/command-format.js";
 import { readConfigFileSnapshotForWrite, resolveGatewayPort } from "../config/config.js";
 import { logConfigUpdated } from "../config/logging.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createChannelSetupHooks, setupChannels } from "../flows/channel-setup.js";
 import { validateGatewayPortInput } from "../gateway/gateway-config-prompts.shared.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
@@ -60,10 +60,10 @@ type ConfigureSectionChoice = WizardSection | "__continue";
 const GATEWAY_HINT_PROBE_TIMEOUT_MS = 300;
 
 async function promptWebToolsConfig(
-  nextConfig: AurotroneConfig,
+  nextConfig: MaxConfig,
   prompter: ReturnType<typeof createClackPrompter>,
-): Promise<AurotroneConfig> {
-  type WebSearchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"];
+): Promise<MaxConfig> {
+  type WebSearchConfig = NonNullable<NonNullable<MaxConfig["tools"]>["web"]>["search"];
   const existingSearch = nextConfig.tools?.web?.search;
   const existingFetch = nextConfig.tools?.web?.fetch;
   const { isCodexNativeWebSearchRelevant } = await import("../agents/codex-native-web-search.js");
@@ -79,7 +79,7 @@ async function promptWebToolsConfig(
       "Web search lets your agent look things up online using the `web_search` tool.",
       "Codex-capable models can use native Codex web search.",
       "Other models use a separate web search provider, which you can configure here.",
-      "Docs: https://docs.aurotrone.ai/tools/web",
+      "Docs: https://docs.max.ai/tools/web",
     ].join("\n"),
     "Web search",
   );
@@ -104,7 +104,7 @@ async function promptWebToolsConfig(
         [
           "Codex-capable models can use native Codex web search instead of a separate provider.",
           "Other models need a separate web search provider.",
-          "If you do not choose one, Aurotrone can select a provider from available credentials; otherwise other models may not have web search.",
+          "If you do not choose one, Max can select a provider from available credentials; otherwise other models may not have web search.",
           ...(describeCodexNativeWebSearch(nextConfig)
             ? [describeCodexNativeWebSearch(nextConfig)!]
             : []),
@@ -162,7 +162,7 @@ async function promptWebToolsConfig(
           [
             "No web search providers are currently available under this plugin policy.",
             "Enable plugins or remove deny rules, then rerun configure.",
-            "Docs: https://docs.aurotrone.ai/tools/web",
+            "Docs: https://docs.max.ai/tools/web",
           ].join("\n"),
           "Web search",
         );
@@ -224,7 +224,7 @@ async function promptWebToolsConfig(
 
 export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
   try {
-    intro("Aurotrone configure");
+    intro("Max configure");
     const prompter = createClackPrompter();
 
     const prepared = await readConfigFileSnapshotForWrite();
@@ -237,7 +237,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
       ownedConfigPathForWrite: prepared.writeOptions.ownedConfigPathForWrite,
     };
     const currentBaseHash = snapshot.hash;
-    const baseConfig: AurotroneConfig = snapshot.valid
+    const baseConfig: MaxConfig = snapshot.valid
       ? (snapshot.sourceConfig ?? snapshot.config)
       : {};
 
@@ -249,14 +249,14 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
           [
             ...snapshot.issues.map((iss) => terminalText`- ${iss.path}: ${iss.message}`),
             "",
-            "Docs: https://docs.aurotrone.ai/gateway/configuration",
+            "Docs: https://docs.max.ai/gateway/configuration",
           ].join("\n"),
           "Config issues",
         );
       }
       if (!snapshot.valid) {
         outro(
-          `Config invalid. Run \`${formatCliCommand("aurotrone doctor --fix")}\` to apply supported repairs, then re-run configure.`,
+          `Config invalid. Run \`${formatCliCommand("max doctor --fix")}\` to apply supported repairs, then re-run configure.`,
         );
         runtime.exit(1);
         return;
@@ -473,7 +473,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
           {
             value: "remove",
             label: "Remove channel config",
-            hint: "Delete channel tokens/settings from aurotrone.json",
+            hint: "Delete channel tokens/settings from max.json",
           },
         ],
         initialValue: "configure",
@@ -641,7 +641,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
       const remoteUrl = normalizeOptionalString(nextConfig.gateway?.remote?.url);
       if (remoteUrl) {
         note(
-          ["Remote Gateway:", remoteUrl, "Docs: https://docs.aurotrone.ai/gateway/remote"].join(
+          ["Remote Gateway:", remoteUrl, "Docs: https://docs.max.ai/gateway/remote"].join(
             "\n",
           ),
           "Gateway",
@@ -709,7 +709,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
         terminalText`Gateway WS: ${displayLinks.wsUrl}`,
         gatewayStatusLine,
         ...windowsFirewallLines,
-        "Docs: https://docs.aurotrone.ai/web/control-ui",
+        "Docs: https://docs.max.ai/web/control-ui",
       ].join("\n"),
       "Control UI",
     );

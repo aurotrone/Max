@@ -16,8 +16,8 @@ export function validateAotManifest(manifest, target, version) {
   assert.equal(manifest.schemaVersion, 1, "Unsupported standalone manifest schema");
   assert.equal(manifest.mode, "aot", "AOT desktop builds require an AOT standalone artifact");
   assert.deepEqual(manifest.target, target, "Standalone artifact target differs from the desktop target");
-  assert.equal(manifest.aurotrone?.version, version, "Standalone Aurotrone version differs from the desktop version");
-  assert.match(manifest.aurotrone?.commit ?? "", /^[a-f0-9]{40}$/, "Standalone Aurotrone source commit is missing");
+  assert.equal(manifest.max?.version, version, "Standalone Max version differs from the desktop version");
+  assert.match(manifest.max?.commit ?? "", /^[a-f0-9]{40}$/, "Standalone Max source commit is missing");
   assert.match(manifest.bun?.commit ?? "", /^[a-f0-9]{40}$/, "Standalone Bun compiler commit is missing");
   assert.ok(typeof manifest.bun?.revision === "string" && manifest.bun.revision.length > 0,
     "Standalone Bun compiler revision is missing");
@@ -79,7 +79,7 @@ function verifyMacosSignature(executable) {
 
 /** Consume the immutable executable/sidecar contract; this never invokes the compiler. */
 export async function stageAotRuntime(work, target, artifact, version) {
-  assert.ok(artifact, "Set AUROTRONE_DESKTOP_AOT_ARTIFACT to a prebuilt standalone artifact directory");
+  assert.ok(artifact, "Set MAX_DESKTOP_AOT_ARTIFACT to a prebuilt standalone artifact directory");
   assert.ok(target && ["linux", "darwin"].includes(target.platform), "Desktop AOT supports Linux glibc and macOS arm64");
   const source = path.resolve(artifact);
   assert.ok(fs.lstatSync(source).isDirectory(), "Standalone artifact must be a directory");

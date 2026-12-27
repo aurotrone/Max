@@ -13,11 +13,11 @@ import { pickerValue as modelPickerValue } from "../test-helpers/select-picker-e
 
 const chromiumExecutablePath = resolvePlaywrightChromiumExecutablePath(chromium.executablePath());
 const chromiumAvailable = canRunPlaywrightChromium(chromiumExecutablePath);
-const allowMissingChromium = process.env.AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
+const allowMissingChromium = process.env.MAX_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
 const describeControlUiE2e = chromiumAvailable || !allowMissingChromium ? describe : describe.skip;
 
 const NOW = Date.now();
-const recordVisuals = process.env.AUROTRONE_UI_E2E_RECORD === "1";
+const recordVisuals = process.env.MAX_UI_E2E_RECORD === "1";
 let utilityHelpArtifactDir: string;
 beforeEach(() => {
   if (recordVisuals) {
@@ -103,13 +103,13 @@ describeControlUiE2e("Control UI Models help mocked Gateway E2E", () => {
         await utilityField.waitFor();
         expect(await utilityLabel.evaluate((node) => getComputedStyle(node).columnGap)).toBe("8px");
         await expect
-          .poll(() => modelPickerValue(utilityField.locator("aurotrone-select-picker")))
-          .toBe("__aurotrone_automatic_utility__");
+          .poll(() => modelPickerValue(utilityField.locator("max-select-picker")))
+          .toBe("__max_automatic_utility__");
         await utilityField.locator(".picker-select__trigger").click();
         await expect
           .poll(() =>
             utilityField
-              .locator('[role="option"][data-value="__aurotrone_automatic_utility__"]')
+              .locator('[role="option"][data-value="__max_automatic_utility__"]')
               .textContent()
               .then((value) => value?.trim()),
           )

@@ -20,15 +20,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const self = fileURLToPath(import.meta.url);
 const owner = resolve("scripts/pr-lib/cache-lifetime.mjs");
-const flag = "AUROTRONE_PR_DEFER_CACHE_COLLECTION";
+const flag = "MAX_PR_DEFER_CACHE_COLLECTION";
 
 function fixture(t, value) {
-  // aurotrone-temp-dir: allow dependency-free subprocess fixtures own HOME and cleanup.
+  // max-temp-dir: allow dependency-free subprocess fixtures own HOME and cleanup.
   const root = realpathSync(mkdtempSync(join(tmpdir(), "pr-cache-deferral-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const env = { ...process.env, HOME: root, TMPDIR: root, TMP: root, TEMP: root };
   for (const key of Object.keys(env)) {
-    if (key.startsWith("AUROTRONE_PR_")) {
+    if (key.startsWith("MAX_PR_")) {
       delete env[key];
     }
   }
@@ -53,7 +53,7 @@ function succeeded(result) {
 
 async function operation() {
   const [mode, anchorPath] = process.argv.slice(3);
-  const cache = join(process.env.HOME, ".cache/aurotrone/pr-dependencies/v3");
+  const cache = join(process.env.HOME, ".cache/max/pr-dependencies/v3");
   let retirements = 0;
   let collectionQueries = 0;
   let collecting = false;
@@ -140,8 +140,8 @@ process.exitCode = result.status ?? 2;
       ["--input-type=module", "-", refusingHelper, process.env.HOME, destination, "", owner],
       {
         ...process.env,
-        AUROTRONE_PR_GIT: "git",
-        AUROTRONE_PR_CACHE_COLLECTION_PID: String(process.pid),
+        MAX_PR_GIT: "git",
+        MAX_PR_CACHE_COLLECTION_PID: String(process.pid),
         GIT_CONFIG_GLOBAL: "/dev/null",
         GIT_CONFIG_NOSYSTEM: "1",
       },
@@ -220,7 +220,7 @@ if (process.argv[2] === "operation") {
         assert.notEqual(result.status, 0);
         assert.match(
           result.stderr,
-          value === undefined ? /ENOENT/ : /AUROTRONE_PR_DEFER_CACHE_COLLECTION/,
+          value === undefined ? /ENOENT/ : /MAX_PR_DEFER_CACHE_COLLECTION/,
         );
       }
     }
@@ -261,7 +261,7 @@ if (process.argv[2] === "operation") {
       { skip: process.platform === "win32" },
       (t) => {
         const f = fixture(t, value);
-        const anchor = join(f.root, `aurotrone-pr-anchor-v3.${process.pid}.fixture`);
+        const anchor = join(f.root, `max-pr-anchor-v3.${process.pid}.fixture`);
         mkdirSync(anchor, { mode: 0o700 });
         const fd = openSync(anchor, "r");
         const stdio = ["ignore", "pipe", "pipe", ...Array(6).fill("ignore"), fd];
@@ -274,7 +274,7 @@ if (process.argv[2] === "operation") {
             succeeded(created);
             leaseFd = openSync(created.stdout, "r+");
             stdio[7] = leaseFd;
-            f.env.AUROTRONE_PR_LIFETIME_FILE = created.stdout;
+            f.env.MAX_PR_LIFETIME_FILE = created.stdout;
             succeeded(
               spawnSync(
                 "python3",

@@ -1,6 +1,6 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { OutboundSendDeps } from "../../infra/outbound/send-deps.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
 import type { PollInput } from "../../polls.js";
@@ -155,7 +155,7 @@ export type MessageSendContext<TPayload = unknown, TSendResult = unknown> = {
   fail(error: unknown): Promise<void>;
 };
 
-export type ChannelMessageSendTextContext<TConfig = AurotroneConfig> = {
+export type ChannelMessageSendTextContext<TConfig = MaxConfig> = {
   cfg: TConfig;
   to: string;
   text: string;
@@ -185,7 +185,7 @@ export type ChannelMessageSendTextContext<TConfig = AurotroneConfig> = {
   onDeliveryResult?: (result: ChannelMessageSendResult) => Promise<void> | void;
 };
 
-export type ChannelMessageSendMediaContext<TConfig = AurotroneConfig> =
+export type ChannelMessageSendMediaContext<TConfig = MaxConfig> =
   ChannelMessageSendTextContext<TConfig> & {
     mediaUrl: string;
     mediaAccess?: OutboundMediaAccess;
@@ -196,7 +196,7 @@ export type ChannelMessageSendMediaContext<TConfig = AurotroneConfig> =
     forceDocument?: boolean;
   };
 
-export type ChannelMessageSendPayloadContext<TConfig = AurotroneConfig> = Omit<
+export type ChannelMessageSendPayloadContext<TConfig = MaxConfig> = Omit<
   ChannelMessageSendMediaContext<TConfig>,
   "mediaUrl"
 > & {
@@ -204,7 +204,7 @@ export type ChannelMessageSendPayloadContext<TConfig = AurotroneConfig> = Omit<
   mediaUrl?: string;
 };
 
-export type ChannelMessageSendPollContext<TConfig = AurotroneConfig> = Omit<
+export type ChannelMessageSendPollContext<TConfig = MaxConfig> = Omit<
   ChannelMessageSendTextContext<TConfig>,
   "text" | "threadId"
 > & {
@@ -232,27 +232,27 @@ export const unknownSendReconciliationKinds = [
 
 type UnknownSendReconciliationKind = (typeof unknownSendReconciliationKinds)[number];
 
-export type ChannelMessageSendAttemptContext<TConfig = AurotroneConfig> =
+export type ChannelMessageSendAttemptContext<TConfig = MaxConfig> =
   | (ChannelMessageSendTextContext<TConfig> & { kind: "text" })
   | (ChannelMessageSendMediaContext<TConfig> & { kind: "media" })
   | (ChannelMessageSendPayloadContext<TConfig> & { kind: "payload" })
   | (ChannelMessageSendPollContext<TConfig> & { kind: "poll" });
 
 export type ChannelMessageSendCommitContext<
-  TConfig = AurotroneConfig,
+  TConfig = MaxConfig,
   TSendResult extends ChannelMessageSendResult = ChannelMessageSendResult,
 > = ChannelMessageSendAttemptContext<TConfig> & {
   result: TSendResult;
   attemptToken?: unknown;
 };
 
-type ChannelMessageSendFailureContext<TConfig = AurotroneConfig> =
+type ChannelMessageSendFailureContext<TConfig = MaxConfig> =
   ChannelMessageSendAttemptContext<TConfig> & {
     error: unknown;
     attemptToken?: unknown;
   };
 
-export type ChannelMessageUnknownSendContext<TConfig = AurotroneConfig> = {
+export type ChannelMessageUnknownSendContext<TConfig = MaxConfig> = {
   cfg: TConfig;
   queueId: string;
   channel: string;
@@ -289,7 +289,7 @@ export type ChannelMessageDeferredDeliveryAdmissionResult =
   | { status: "allowed" }
   | { status: "permanent_rejection"; reason: string };
 
-export type ChannelMessageDeferredDeliveryAdmissionContext<TConfig = AurotroneConfig> = {
+export type ChannelMessageDeferredDeliveryAdmissionContext<TConfig = MaxConfig> = {
   cfg: TConfig;
   channel: string;
   to: string;
@@ -298,7 +298,7 @@ export type ChannelMessageDeferredDeliveryAdmissionContext<TConfig = AurotroneCo
 };
 
 type ChannelMessageSendLifecycleAdapter<
-  TConfig = AurotroneConfig,
+  TConfig = MaxConfig,
   TSendResult extends ChannelMessageSendResult = ChannelMessageSendResult,
 > = {
   beforeSendAttempt?: (ctx: ChannelMessageSendAttemptContext<TConfig>) => unknown;
@@ -312,7 +312,7 @@ type ChannelMessageSendLifecycleAdapter<
 };
 
 type ChannelMessageSendAdapter<
-  TConfig = AurotroneConfig,
+  TConfig = MaxConfig,
   TSendResult extends ChannelMessageSendResult = ChannelMessageSendResult,
 > = {
   text?: (ctx: ChannelMessageSendTextContext<TConfig>) => Promise<TSendResult>;
@@ -384,7 +384,7 @@ export type ChannelMessageReceiveAdapterShape = {
 };
 
 export type ChannelMessageAdapterShape<
-  TConfig = AurotroneConfig,
+  TConfig = MaxConfig,
   TSendResult extends ChannelMessageSendResult = ChannelMessageSendResult,
 > = {
   id?: string;

@@ -8,11 +8,11 @@ import {
 
 describe("native UI operator recovery", () => {
   it.each([
-    "aurotrone-control-ui",
-    "aurotrone-macos",
-    "aurotrone-linux",
-    "aurotrone-ios",
-    "aurotrone-android",
+    "max-control-ui",
+    "max-macos",
+    "max-linux",
+    "max-ios",
+    "max-android",
   ] as const)(
     "keeps admitted %s delegation after token rotation and refuses the next restoration",
     (id) =>

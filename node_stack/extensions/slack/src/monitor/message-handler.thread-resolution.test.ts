@@ -7,8 +7,8 @@ import {
   WebAPIRateLimitedError,
   WebAPIRequestError,
 } from "@slack/web-api";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import type { SlackMessageEvent } from "../types.js";
 import type { SlackIngressTurnLifecycle } from "./ingress.types.js";
@@ -24,8 +24,8 @@ const threadMessage: SlackMessageEvent = {
 const historyResult = { messages: [{ ts: "1", thread_ts: "9" }] };
 const enqueue = vi.hoisted(() => vi.fn(async (_entry: unknown) => {}));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   createChannelInboundDebouncer: () => ({
     debounceMs: 0,
     debouncer: {

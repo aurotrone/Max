@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { hashText } from "max/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it } from "vitest";
 import { keepPublishedCacheDuplicates } from "./manager-cache-retention.test-support.js";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";

@@ -16,7 +16,7 @@ export function runSpawnAccessFixture({ requestLog, outcome, version }) {
           createFakeInitializeResponse({
             name: "spawn-access-proof",
             version,
-            userAgent: `aurotrone/${version} (test)`,
+            userAgent: `max/${version} (test)`,
           }),
         ),
       "account/login/start": ({ params, sendResult }) => {

@@ -1,5 +1,5 @@
 import "../lib/toast-host.tsx";
-import type { ControlUiFocusTarget } from "@aurotrone/session-url-contract";
+import type { ControlUiFocusTarget } from "@max/session-url-contract";
 import { render, type JSX as SolidJSX } from "@solidjs/web";
 import {
   Errored,
@@ -79,7 +79,7 @@ const BrowserDocument = lazy(() => import("../components/browser/browser-documen
   export: "BrowserDocument",
 });
 const BoardDocument = lazy(() => import("../components/board/board-document.tsx"), {
-  export: "AurotroneBoardDocument",
+  export: "MaxBoardDocument",
 });
 const ApprovalPage = lazy(() => import("../pages/approval/approval-page.tsx"), {
   export: "ApprovalPage",
@@ -92,16 +92,16 @@ const LoginGate = lazy(() => import("../components/login-gate-solid.tsx"), {
 });
 const NoAccess = lazy(() => import("./app-root-no-access.tsx"), { export: "NoAccess" });
 
-export function mountAurotroneApp(host: HTMLElement, runtime = bootstrapApplication()): () => void {
+export function mountMaxApp(host: HTMLElement, runtime = bootstrapApplication()): () => void {
   adoptBootComposer(runtime.documentMode === null && runtime.focusLocation === null);
   if (!runtime.warmBoot) {
     finishBootFrame();
   }
   host.replaceChildren();
-  return render(() => AurotroneApp(host, runtime), host);
+  return render(() => MaxApp(host, runtime), host);
 }
 
-function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element {
+function MaxApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element {
   const context = runtime.context;
   let readiness: ControlUiReadiness | undefined;
   let readinessLoad: Promise<void> | undefined;
@@ -230,7 +230,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
   function readinessFailed(error: unknown): void {
     if (active) {
       readinessLoad = undefined;
-      console.error("[aurotrone] automation readiness could not load", error);
+      console.error("[max] automation readiness could not load", error);
     }
   }
   const window = host.ownerDocument.defaultView;
@@ -255,7 +255,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
     const disconnectTooltips = installTitleTooltips(host.ownerDocument);
     const embedHost = nativeEmbedHost();
     host.ownerDocument.documentElement.classList.toggle(
-      "aurotrone-native-embed",
+      "max-native-embed",
       embedHost !== null,
     );
     host.toggleAttribute(
@@ -269,7 +269,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
     }
     void import("../components/session-progress-hovercard-registration.ts");
     if (window) {
-      Object.defineProperty(window, "aurotroneControlUi", {
+      Object.defineProperty(window, "maxControlUi", {
         configurable: true,
         get: loadReadiness,
       });
@@ -287,7 +287,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
       const component = runtime.documentMode.kind === "approval" ? ApprovalPage : QuestionPage;
       void component.preload().catch(() => {});
     }
-    globalThis.dispatchEvent(new Event("aurotrone-control-ui-rendered"));
+    globalThis.dispatchEvent(new Event("max-control-ui-rendered"));
     void runtime
       .start()
       .finally(() => {
@@ -307,15 +307,15 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
           }
         }
       })
-      .catch((error: unknown) => console.error("[aurotrone] application start failed", error));
+      .catch((error: unknown) => console.error("[max] application start failed", error));
     return () => {
       active = false;
       readiness?.disconnect();
       if (
         window &&
-        Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")?.get === loadReadiness
+        Object.getOwnPropertyDescriptor(window, "maxControlUi")?.get === loadReadiness
       ) {
-        delete window.aurotroneControlUi;
+        delete window.maxControlUi;
       }
       disconnectViewport();
       disconnectTooltips();
@@ -335,17 +335,17 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
   }
   function Splash(): SolidJSX.Element {
     return (
-      <aurotrone-route-fragment style={{ display: "contents" }}>
+      <max-route-fragment style={{ display: "contents" }}>
         <ConnectingSplash status={startupStatus()} />
-      </aurotrone-route-fragment>
+      </max-route-fragment>
     );
   }
   function DocumentLoading(): SolidJSX.Element {
     return (
       <main class="connect-splash">
-        <aurotrone-route-fragment style={{ display: "contents" }}>
+        <max-route-fragment style={{ display: "contents" }}>
           <LoadingState />
-        </aurotrone-route-fragment>
+        </max-route-fragment>
       </main>
     );
   }
@@ -376,7 +376,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
       }
     };
     const content = () => (
-      <aurotrone-route-fragment style={{ display: "contents" }}>
+      <max-route-fragment style={{ display: "contents" }}>
         <LazyViewError
           actionLabel={props.label ? t("common.retry") : undefined}
           error={props.error}
@@ -392,7 +392,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
               : undefined
           }
         />
-      </aurotrone-route-fragment>
+      </max-route-fragment>
     );
     return <>{props.label ? <main class="connect-splash">{content()}</main> : content()}</>;
   }
@@ -488,7 +488,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
               themeMode={themeMode()}
               fullscreen={true}
             />
-            <aurotrone-toast-host />
+            <max-toast-host />
           </Show>
         </LazyRootBoundary>
         <Show when={!connected() && snapshot().lastError === null}>
@@ -564,14 +564,14 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
   }
   function Shell(): SolidJSX.Element {
     return (
-      <aurotrone-link-reader-hovercard-provider
+      <max-link-reader-hovercard-provider
         prop:client={snapshot().client}
         prop:readers={availableLinkPreviewReaders(snapshot())}
         prop:claimedReaders={availableLinkReaders(snapshot())}
         prop:pagePreviewContext={context}
         prop:agentId={selection.read().state.selectedId ?? snapshot().assistantAgentId ?? undefined}
       >
-        <aurotrone-session-progress-hovercard-provider
+        <max-session-progress-hovercard-provider
           prop:client={snapshot().client}
           prop:context={context}
           prop:gateway={context.gateway}
@@ -590,8 +590,8 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
             onboarding={onboarding}
             fallback={<Splash />}
           />
-        </aurotrone-session-progress-hovercard-provider>
-      </aurotrone-link-reader-hovercard-provider>
+        </max-session-progress-hovercard-provider>
+      </max-link-reader-hovercard-provider>
     );
   }
   return (
@@ -612,7 +612,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
           return null;
         }}
       </Show>
-      <aurotrone-tooltip-provider>
+      <max-tooltip-provider>
         <Switch>
           <Match when={runtime.focusLocation?.status === "unsupported"}>
             <main class="connect-splash" role="alert">
@@ -672,7 +672,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
               <Show when={!(documentMode.kind === "approval" && pendingGatewayUrl())}>
                 <LazyRootBoundary
                   label={
-                    documentMode.kind === "approval" ? "approval page" : "aurotrone-question-page"
+                    documentMode.kind === "approval" ? "approval page" : "max-question-page"
                   }
                   fallback={<DocumentLoading />}
                   onClose={closeDocument}
@@ -723,7 +723,7 @@ function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.
             </Errored>
           )}
         </Show>
-      </aurotrone-tooltip-provider>
+      </max-tooltip-provider>
     </ApplicationProvider>
   );
 }

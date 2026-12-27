@@ -1,30 +1,30 @@
 {
-  "name": "@aurotrone/knowledge",
+  "name": "@max/knowledge",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone evidence-backed knowledge vault and memory provider",
+  "description": "Max evidence-backed knowledge vault and memory provider",
   "type": "module",
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "dompurify": "3.5.0",
     "marked": "18.3.0",
     "typebox": "1.4.5",
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "esbuild": "0.28.2",
-    "aurotrone": "workspace:*"
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -89,7 +89,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/knowledge",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/knowledge --copy",
       "buildOutputs": [
-        "dist/aurotrone.plugin.json"
+        "dist/max.plugin.json"
       ]
     }
   }

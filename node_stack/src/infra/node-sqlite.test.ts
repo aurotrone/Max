@@ -76,7 +76,7 @@ function expectedUnsafeSqliteError(version: string, shared: boolean): string {
     : "Upgrade to Node 24.24.0+ or 26.15.1+ before retrying.";
   return (
     "SQLite support is unavailable or unsafe in this Node runtime. " +
-    "Aurotrone requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x for WAL safety; " +
+    "Max requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x for WAL safety; " +
     `Node ${process.versions.node} ${wording} SQLite ${version}, which is affected by the upstream WAL-reset ` +
     `database corruption bug. ${remediation}`
   );
@@ -146,7 +146,7 @@ describe("node SQLite locations", () => {
   );
 
   it("preserves Windows long paths in non-creating writable URIs", () => {
-    const pathname = String.raw`C:\deep state\aurotrone.sqlite`;
+    const pathname = String.raw`C:\deep state\max.sqlite`;
     expect(resolveExistingSqliteFileUri(pathname, "win32")).toBe(
       `file:${encodeURIComponent(path.win32.toNamespacedPath(pathname))}?mode=rw`,
     );
@@ -155,7 +155,7 @@ describe("node SQLite locations", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["", ":memory:", "file:///tmp/aurotrone.sqlite?mode=ro&immutable=1"])(
+  it.each(["", ":memory:", "file:///tmp/max.sqlite?mode=ro&immutable=1"])(
     "preserves special location %j",
     (location) => {
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -165,7 +165,7 @@ describe("node SQLite locations", () => {
 
   it("keeps ordinary filesystem paths unchanged outside Windows", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    expect(resolveNodeSqliteLocation("relative/aurotrone.sqlite")).toBe("relative/aurotrone.sqlite");
+    expect(resolveNodeSqliteLocation("relative/max.sqlite")).toBe("relative/max.sqlite");
   });
 
   it.each([
@@ -195,34 +195,34 @@ describe("node SQLite locations", () => {
 
   it("normalizes ordinary filesystem paths through the Windows VFS boundary", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    const resolveSpy = vi.spyOn(path, "resolve").mockReturnValue("resolved-aurotrone.sqlite");
+    const resolveSpy = vi.spyOn(path, "resolve").mockReturnValue("resolved-max.sqlite");
     const namespacedSpy = vi
       .spyOn(path, "toNamespacedPath")
-      .mockReturnValue(String.raw`\\?\C:\resolved-aurotrone.sqlite`);
+      .mockReturnValue(String.raw`\\?\C:\resolved-max.sqlite`);
 
-    expect(resolveNodeSqliteLocation("relative/aurotrone.sqlite")).toBe(
-      String.raw`\\?\C:\resolved-aurotrone.sqlite`,
+    expect(resolveNodeSqliteLocation("relative/max.sqlite")).toBe(
+      String.raw`\\?\C:\resolved-max.sqlite`,
     );
-    expect(resolveSpy).toHaveBeenCalledWith("relative/aurotrone.sqlite");
-    expect(namespacedSpy).toHaveBeenCalledWith("resolved-aurotrone.sqlite");
+    expect(resolveSpy).toHaveBeenCalledWith("relative/max.sqlite");
+    expect(namespacedSpy).toHaveBeenCalledWith("resolved-max.sqlite");
   });
 
   it("keeps UNC and namespaced Windows paths on the Windows VFS path boundary", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     const resolvedPaths = new Map([
       [
-        String.raw`\\server\share\state\aurotrone.sqlite`,
-        String.raw`\\server\share\state\aurotrone.sqlite`,
+        String.raw`\\server\share\state\max.sqlite`,
+        String.raw`\\server\share\state\max.sqlite`,
       ],
-      ["//server/share/state/aurotrone.sqlite", String.raw`\\server\share\state\aurotrone.sqlite`],
-      ["relative/aurotrone.sqlite", String.raw`\\server\share\workdir\relative\aurotrone.sqlite`],
+      ["//server/share/state/max.sqlite", String.raw`\\server\share\state\max.sqlite`],
+      ["relative/max.sqlite", String.raw`\\server\share\workdir\relative\max.sqlite`],
       [
-        String.raw`\\?\C:\deep\state\aurotrone.sqlite`,
-        String.raw`\\?\C:\deep\state\aurotrone.sqlite`,
+        String.raw`\\?\C:\deep\state\max.sqlite`,
+        String.raw`\\?\C:\deep\state\max.sqlite`,
       ],
       [
-        String.raw`\\?\UNC\server\share\state\aurotrone.sqlite`,
-        String.raw`\\?\UNC\server\share\state\aurotrone.sqlite`,
+        String.raw`\\?\UNC\server\share\state\max.sqlite`,
+        String.raw`\\?\UNC\server\share\state\max.sqlite`,
       ],
     ]);
     const resolveSpy = vi.spyOn(path, "resolve").mockImplementation((pathname) => {
@@ -240,8 +240,8 @@ describe("node SQLite locations", () => {
   });
 
   it("preserves the Windows long-path namespace in immutable SQLite URIs", () => {
-    const pathname = String.raw`C:\deep state\aurotrone.sqlite`;
-    const namespacedPath = String.raw`\\?\C:\deep state\aurotrone.sqlite`;
+    const pathname = String.raw`C:\deep state\max.sqlite`;
+    const namespacedPath = String.raw`\\?\C:\deep state\max.sqlite`;
 
     expect(resolveImmutableSqliteFileUri(pathname, "win32")).toBe(
       `file:${encodeURIComponent(namespacedPath)}?mode=ro&immutable=1`,
@@ -256,15 +256,15 @@ describe("node SQLite safety", () => {
   let inheritedAdmission: Parameters<typeof setEnvironmentData>[1];
   beforeEach(() => {
     const workerThreads = process.getBuiltinModule("node:worker_threads");
-    inheritedAdmission = workerThreads.getEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission");
-    workerThreads.setEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission", undefined);
+    inheritedAdmission = workerThreads.getEnvironmentData("max.sqliteNativeRuntimeAdmission");
+    workerThreads.setEnvironmentData("max.sqliteNativeRuntimeAdmission", undefined);
     vi.resetModules();
   });
 
   afterEach(() => {
     process
       .getBuiltinModule("node:worker_threads")
-      .setEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission", inheritedAdmission);
+      .setEnvironmentData("max.sqliteNativeRuntimeAdmission", inheritedAdmission);
     vi.restoreAllMocks();
   });
 
@@ -368,7 +368,7 @@ describe("node SQLite safety", () => {
       parent.requireNodeSqlite();
       const admission = parent.captureSqliteNativeRuntimeAdmission();
       parent.prepare.mockRestore();
-      const receiptKey = "aurotrone.sqliteNativeRuntimeAdmission";
+      const receiptKey = "max.sqliteNativeRuntimeAdmission";
       const receipt = native.environment.get(receiptKey);
       if (changed !== "unchanged") {
         const value = receipt && typeof receipt === "object" ? receipt : {};
@@ -432,7 +432,7 @@ describe("node SQLite safety", () => {
     const parent = await loadNodeSqliteWithVersion("3.53.4", 0);
     parent.requireNodeSqlite();
     parent.prepare.mockRestore();
-    const receiptKey = "aurotrone.sqliteNativeRuntimeAdmission";
+    const receiptKey = "max.sqliteNativeRuntimeAdmission";
     const receipt = native.environment.get(receiptKey);
     const unsafeAdmission = {
       ...(receipt && typeof receipt === "object" ? receipt : {}),
@@ -477,7 +477,7 @@ describe("Bun SQLite library selection", () => {
     { explicitPath: "/parent/sqlite.dylib", expected: "/parent/sqlite.dylib" },
   ])("honors explicit then environment priority ($expected)", ({ explicitPath, expected }) => {
     const f = fixture({
-      env: { AUROTRONE_SQLITE_LIBRARY: "  /env/sqlite.dylib  " },
+      env: { MAX_SQLITE_LIBRARY: "  /env/sqlite.dylib  " },
       ...standalone,
     });
     expect(f.ensure({ explicitPath })).toEqual({ source: "env", path: expected, ...safeProbe });
@@ -494,7 +494,7 @@ describe("Bun SQLite library selection", () => {
     expect(f.probe).toHaveBeenCalledExactlyOnceWith(bundled);
     expect(f.select).toHaveBeenCalledExactlyOnceWith(bundled);
     expect(f.publish).toHaveBeenCalledExactlyOnceWith(
-      "aurotrone.bunSqliteLibrarySelection",
+      "max.bunSqliteLibrarySelection",
       selected,
     );
   });
@@ -528,7 +528,7 @@ describe("Bun SQLite library selection", () => {
       ...safeProbe,
     };
     const f = fixture({ isMainThread: false });
-    f.environment.set("aurotrone.bunSqliteLibrarySelection", selected);
+    f.environment.set("max.bunSqliteLibrarySelection", selected);
     expect(f.ensure()).toEqual(selected);
     expect(f.probe).not.toHaveBeenCalled();
     expect(f.select).not.toHaveBeenCalled();
@@ -552,10 +552,10 @@ describe("Bun SQLite library selection", () => {
       const f = fixture({
         exists: () => false,
         probe: unloadable,
-        env: source === "env" ? { AUROTRONE_SQLITE_LIBRARY: libraryPath } : {},
+        env: source === "env" ? { MAX_SQLITE_LIBRARY: libraryPath } : {},
       });
       expect(() => f.ensure(source === "explicit" ? { explicitPath: libraryPath } : {})).toThrow(
-        `Cannot use SQLite library ${libraryPath}: missing file. Fix or unset AUROTRONE_SQLITE_LIBRARY; install a supported library with brew install sqlite.`,
+        `Cannot use SQLite library ${libraryPath}: missing file. Fix or unset MAX_SQLITE_LIBRARY; install a supported library with brew install sqlite.`,
       );
       expect(f.probe).toHaveBeenCalledExactlyOnceWith(libraryPath);
       expect(f.select).not.toHaveBeenCalled();
@@ -566,7 +566,7 @@ describe("Bun SQLite library selection", () => {
     const f = fixture({
       exists: () => false,
       probe: () => ({ ...safeProbe, extensionLoadingSupported: false }),
-      env: { AUROTRONE_SQLITE_LIBRARY: "/usr/lib/libsqlite3.dylib" },
+      env: { MAX_SQLITE_LIBRARY: "/usr/lib/libsqlite3.dylib" },
     });
     expect(() => f.ensure()).toThrow(
       "Cannot use SQLite library /usr/lib/libsqlite3.dylib: built with SQLITE_OMIT_LOAD_EXTENSION",
@@ -590,7 +590,7 @@ describe("Bun SQLite library selection", () => {
       reason: "built with SQLITE_OMIT_LOAD_EXTENSION",
     },
   ])("reports override validation failure: $reason", ({ probe, reason }) => {
-    const f = fixture({ env: { AUROTRONE_SQLITE_LIBRARY: "/custom/sqlite.dylib" }, probe });
+    const f = fixture({ env: { MAX_SQLITE_LIBRARY: "/custom/sqlite.dylib" }, probe });
     expect(() => f.ensure()).toThrow(`Cannot use SQLite library /custom/sqlite.dylib: ${reason}`);
     expect(f.select).not.toHaveBeenCalled();
   });
@@ -637,12 +637,12 @@ describe("Bun SQLite library selection", () => {
     const f = fixture({
       exists: () => false,
       probe: unloadable,
-      env: { AUROTRONE_SQLITE_LIBRARY: "  " },
+      env: { MAX_SQLITE_LIBRARY: "  " },
     });
     const refusal =
       `No supported SQLite library for Bun on macOS (${process.arch}). ` +
-      "Apple's system SQLite fails Aurotrone's read-only database connections. " +
-      `Install one with brew install sqlite, or set AUROTRONE_SQLITE_LIBRARY to a libsqlite3.dylib built for ${process.arch}.`;
+      "Apple's system SQLite fails Max's read-only database connections. " +
+      `Install one with brew install sqlite, or set MAX_SQLITE_LIBRARY to a libsqlite3.dylib built for ${process.arch}.`;
     expect(() => f.ensure()).toThrow(refusal);
     expect(() => f.ensure()).toThrow(refusal);
     expect(f.exists).toHaveBeenCalledTimes(3);
@@ -684,11 +684,11 @@ describe("Bun SQLite library selection", () => {
     { isBun: true, platform: "linux" },
     { isBun: true, platform: "win32" },
   ])("leaves unsupported runtimes untouched (%j)", (runtime) => {
-    for (const env of [{}, { AUROTRONE_SQLITE_LIBRARY: "/custom/sqlite.dylib" }]) {
+    for (const env of [{}, { MAX_SQLITE_LIBRARY: "/custom/sqlite.dylib" }]) {
       const f = fixture({ ...runtime, env });
       expect(f.ensure()).toEqual(
-        env.AUROTRONE_SQLITE_LIBRARY
-          ? { source: "runtime", ignoredOverride: "AUROTRONE_SQLITE_LIBRARY requires Bun on macOS" }
+        env.MAX_SQLITE_LIBRARY
+          ? { source: "runtime", ignoredOverride: "MAX_SQLITE_LIBRARY requires Bun on macOS" }
           : { source: "runtime" },
       );
       expect(f.exists).not.toHaveBeenCalled();

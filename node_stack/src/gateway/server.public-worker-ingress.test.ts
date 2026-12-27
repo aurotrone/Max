@@ -2,7 +2,7 @@ import { once } from "node:events";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { promisify } from "node:util";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { expect, it, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import {
@@ -50,10 +50,10 @@ import type {
 
 const BUILD = {
   bundleHash: "a".repeat(64),
-  aurotroneVersion: "2026.8.12",
+  maxVersion: "2026.8.12",
   protocolFeatures: ["worker-heartbeat-v1"],
 } as const;
-const WORKER_GATEWAY_PATH = "/__aurotrone__/worker";
+const WORKER_GATEWAY_PATH = "/__max__/worker";
 const RESOLVED_AUTH: ResolvedGatewayAuth = { mode: "none", allowTailscale: false };
 
 type PayloadLimited = {
@@ -89,7 +89,7 @@ function workerConnect(credential: string): WorkerConnectParams {
     maxProtocol: PROTOCOL_VERSION,
     client: {
       id: GATEWAY_CLIENT_IDS.WORKER,
-      version: BUILD.aurotroneVersion,
+      version: BUILD.maxVersion,
       platform: "linux",
       mode: GATEWAY_CLIENT_MODES.WORKER,
     },
@@ -168,7 +168,7 @@ class PublicWorkerHarness {
     perMessageDeflate: false,
   });
   readonly preauthBudget = withEnv(
-    { AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "8" },
+    { MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "8" },
     createPreauthConnectionBudget,
   );
   readonly publicRateLimiter: ReturnType<typeof createGatewayAuthRateLimiter>;
@@ -239,7 +239,7 @@ class PublicWorkerHarness {
     if (options.tunnel) {
       this.httpServer.prependListener("upgrade", (req) => {
         markGatewayIngressTransport(req, {
-          kind: "aurotrone-id-tunnel",
+          kind: "max-id-tunnel",
           peerKey: `iroh:${"a3".repeat(32)}`,
           clientIp: "fd69:726f:6800::3",
         });
@@ -305,7 +305,7 @@ async function withHarness(
 ): Promise<void> {
   await withTempConfig({
     cfg: {},
-    prefix: "aurotrone-public-worker-ingress-",
+    prefix: "max-public-worker-ingress-",
     run: async () => {
       const harness = new PublicWorkerHarness(options);
       try {
@@ -411,7 +411,7 @@ it("reserves the worker namespace for non-upgrade requests and scoped aliases", 
     await expect(
       requestUpgradeRejection(
         harness.port,
-        `/__aurotrone__/cap/${"a".repeat(32)}${WORKER_GATEWAY_PATH}`,
+        `/__max__/cap/${"a".repeat(32)}${WORKER_GATEWAY_PATH}`,
       ),
     ).resolves.toEqual({ status: 404, body: "" });
     expect(harness.handlePluginUpgrade).not.toHaveBeenCalled();

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { walkRootDirectory } from "aurotrone/plugin-sdk/root-walk";
-import { root } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { walkRootDirectory } from "max/plugin-sdk/root-walk";
+import { root } from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type ArtifactRoot = Awaited<ReturnType<typeof root>>;
 type ApprovalIdentity = { approvalId: string; channelId: string; messageTs: string };

@@ -1,11 +1,11 @@
 import {
   listModelRefsFromConfigValue,
   visitModelSelectorRefs,
-} from "@aurotrone/model-catalog-core/configured-model-refs";
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/model-catalog-core/configured-model-refs";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { normalizeOptionalAgentRuntimeId } from "../../../agents/agent-runtime-id.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   isBlockedLegacyCodexModelRef,
   toCanonicalOpenAIModelRef,
@@ -14,7 +14,7 @@ import {
 import type { CodexRouteHit, MutableRecord } from "./codex-route-types.js";
 
 export function visitChannelModelSlots(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   visit: (slot: { container: MutableRecord; key: string; path: string }) => void,
 ): void {
   const modelByChannel = asMutableRecord(cfg.channels?.modelByChannel);
@@ -30,7 +30,7 @@ export function visitChannelModelSlots(
 }
 
 export function visitNonAgentModelSlots(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   visit: (slot: { container: MutableRecord; key: string; path: string }) => void,
 ): void {
   visitChannelModelSlots(cfg, visit);

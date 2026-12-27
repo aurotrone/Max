@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { waitForGatewayHealthyRestart } from "../cli/daemon-cli/restart-health.js";
 import { nativeExit } from "../daemon/systemd-exec.test-support.js";
 import { getSelfAndAncestorPidsSync } from "../infra/restart-stale-pids.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { doctorMaintenanceTestEnv } from "./doctor-maintenance.admission.test-support.js";
@@ -46,8 +46,8 @@ vi.mock("../daemon/systemd-peer-native.js", async (original) => ({
   openSystemdBroker: native.open,
 }));
 vi.mock("../infra/container-environment.js", () => ({ isContainerEnvironment: () => false }));
-vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: () => native.directory,
+vi.mock("../infra/tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: () => native.directory,
 }));
 vi.mock("../cli/daemon-cli/restart-health.js", async (original) => ({
   ...(await original<typeof import("../cli/daemon-cli/restart-health.js")>()),
@@ -56,9 +56,9 @@ vi.mock("../cli/daemon-cli/restart-health.js", async (original) => ({
 }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const unitName = "aurotrone-gateway.service";
+const unitName = "max-gateway.service";
 const unitFile = `/etc/systemd/system/${unitName}`;
-const unitObject = "/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice";
+const unitObject = "/org/freedesktop/systemd1/unit/max_2dgateway_2eservice";
 const refusalCases = [
   ["account-refused", "systemd-account-refused"],
   ["account-reassigned-at-activation", "systemd-account-refused"],
@@ -90,12 +90,12 @@ beforeEach(() => {
   }));
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 async function repair(scenario: Scenario) {
-  const home = tempDirs.make("aurotrone-doctor-native-");
+  const home = tempDirs.make("max-doctor-native-");
   native.directory = home;
   const port = await getFreePort();
   const fixtureUnit = path.join(home, unitName);
@@ -150,7 +150,7 @@ async function repair(scenario: Scenario) {
     if (args[0] === "get-property") {
       const command = [
         process.execPath,
-        path.join(process.cwd(), "aurotrone.mjs"),
+        path.join(process.cwd(), "max.mjs"),
         "gateway",
         "--port",
         String(port),
@@ -165,7 +165,7 @@ async function repair(scenario: Scenario) {
           UnitFileState: "enabled",
           Result: "success",
           KillMode: "control-group",
-          ControlGroup: "/system.slice/aurotrone-gateway.service",
+          ControlGroup: "/system.slice/max-gateway.service",
           WorkingDirectory: "",
           User: serviceUser,
         },
@@ -239,7 +239,7 @@ async function repair(scenario: Scenario) {
       ...doctorMaintenanceTestEnv,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+      MAX_STATE_DIR: path.join(home, ".max"),
       DBUS_SYSTEM_BUS_ADDRESS: "unix:path=/synthetic-doctor-native/bus",
     },
     async () => {

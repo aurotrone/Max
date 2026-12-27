@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { readDirectoryEntriesSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { readDirectoryEntriesSync } from "max/plugin-sdk/path-existence-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   isMatrixActiveTokenRootDirectory,
@@ -60,7 +60,7 @@ function resolveStorageRootMtimeMs(rootDir: string): number {
 
 async function readStoredRootMetadata(rootDir: string): Promise<MatrixStorageMetadata> {
   await assertMatrixSupportedStateFile(path.join(rootDir, STORAGE_META_FILENAME));
-  if (fs.existsSync(path.join(rootDir, "state", "aurotrone.sqlite"))) {
+  if (fs.existsSync(path.join(rootDir, "state", "max.sqlite"))) {
     try {
       const stored = normalizeMatrixStorageMetadata(
         await openStorageMetaStore(rootDir).lookup(STORAGE_META_STATE_KEY),
@@ -271,7 +271,7 @@ export async function maybeMigrateLegacyStorage({
     return;
   }
   const syncCache = await import("./sync-cache-state.js");
-  const { Utf8InputError } = await import("aurotrone/plugin-sdk/runtime-doctor-migrations");
+  const { Utf8InputError } = await import("max/plugin-sdk/runtime-doctor-migrations");
   const logger = getMatrixRuntime().logging.getChildLogger({ module: "matrix-storage" });
   let persisted;
   try {

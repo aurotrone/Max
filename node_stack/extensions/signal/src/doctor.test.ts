@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { signalDoctor } from "./doctor.js";
 
@@ -6,16 +6,16 @@ const proxyEnv: NodeJS.ProcessEnv = {
   PATH: "/usr/bin",
   https_proxy: ["http://synthetic-user", "synthetic-pass@proxy.invalid:3128"].join(":"),
   NODE_EXTRA_CA_CERTS: "/srv/synthetic-ca/bundle.pem",
-  AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
+  MAX_GATEWAY_TOKEN: "synthetic-gateway-token",
   OPENAI_API_KEY: "synthetic-provider-key",
 };
 
-function signalConfig(signal: Record<string, unknown>): AurotroneConfig {
-  return { channels: { signal } } as AurotroneConfig;
+function signalConfig(signal: Record<string, unknown>): MaxConfig {
+  return { channels: { signal } } as MaxConfig;
 }
 
 async function collectSignalDaemonEnvNotes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const result = await signalDoctor.runConfigSequence?.({ ...params, shouldRepair: false });
@@ -38,9 +38,9 @@ describe("signal doctor managed daemon environment note", () => {
     expect(note).toContain("channels.signal:");
     expect(note).toContain("NODE_EXTRA_CA_CERTS, https_proxy");
     expect(note).toContain("JAVA_TOOL_OPTIONS");
-    expect(note).toContain("https://docs.aurotrone.ai/channels/signal#managed-daemon-environment");
+    expect(note).toContain("https://docs.max.ai/channels/signal#managed-daemon-environment");
     expect(note).not.toContain("synthetic-");
-    expect(note).not.toContain("AUROTRONE_GATEWAY_TOKEN");
+    expect(note).not.toContain("MAX_GATEWAY_TOKEN");
     expect(note).not.toContain("OPENAI_API_KEY");
   });
 
@@ -56,7 +56,7 @@ describe("signal doctor managed daemon environment note", () => {
   it("stays quiet when no proxy or CA variables are set", async () => {
     const result = await collectSignalDaemonEnvNotes({
       cfg: signalConfig({ account: "+15550000001", transport: { kind: "managed-native" } }),
-      env: { PATH: "/usr/bin", HTTPS_PROXY: "", AUROTRONE_GATEWAY_TOKEN: "synthetic" },
+      env: { PATH: "/usr/bin", HTTPS_PROXY: "", MAX_GATEWAY_TOKEN: "synthetic" },
     });
 
     expect(result.warningNotes).toEqual([]);
@@ -64,7 +64,7 @@ describe("signal doctor managed daemon environment note", () => {
 
   it("stays quiet when Signal does not run a managed daemon", async () => {
     for (const cfg of [
-      {} as AurotroneConfig,
+      {} as MaxConfig,
       signalConfig({
         account: "+15550000001",
         transport: { kind: "external-native", url: "http://127.0.0.1:8080" },

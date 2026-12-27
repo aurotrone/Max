@@ -4,8 +4,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { resolveStateDir } from "../config/paths.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import { escapeXml } from "../shared/xml.js";
@@ -105,7 +105,7 @@ export function removeTree(dir: string) {
 }
 
 export const legacyLinkPath = (plan: Pick<RecoveryPlan, "prefix">) =>
-  path.join(plan.prefix, "lib", "node_modules", "aurotrone");
+  path.join(plan.prefix, "lib", "node_modules", "max");
 
 type RunnerDeps = {
   run: RunCommand;
@@ -126,7 +126,7 @@ type RunnerDeps = {
 type FinishFacts = { downtimeMs?: number; runId?: string };
 
 const REBUILD = "pnpm install --frozen-lockfile && pnpm build";
-const FINISH = `${REBUILD} && aurotrone gateway install --force`;
+const FINISH = `${REBUILD} && max gateway install --force`;
 const savedPath = (file: string) => `${file}.before-update-recovery`;
 
 function realpath(file: string): string {
@@ -153,7 +153,7 @@ export async function runEarlyGitReleaseRecovery(
   const unitPort = () =>
     Number(/--port(?:\s+|<\/string>\s*<string>)(\d+)/u.exec(definition())?.[1]) || null;
   const cli = (root: string, ...args: string[]) =>
-    run([process.execPath, path.join(root, "aurotrone.mjs"), ...args], {
+    run([process.execPath, path.join(root, "max.mjs"), ...args], {
       cwd: root,
       stream: true,
       timeoutMs: 15 * 60_000,
@@ -249,7 +249,7 @@ export async function runEarlyGitReleaseRecovery(
       ? ` The checkout's branch was fast-forwarded to ${plan.target.slice(0, 11)} but not rebuilt; the Gateway still serves the previous build.`
       : "";
     log(
-      `stopped before changing the Gateway: ${why}.${moves} The next \`aurotrone update\` tries again.`,
+      `stopped before changing the Gateway: ${why}.${moves} The next \`max update\` tries again.`,
     );
     restoreLegacyLink();
     dropUnchangedCopies();
@@ -299,7 +299,7 @@ export async function runEarlyGitReleaseRecovery(
           await removeRelease();
         }
         const next = back
-          ? `see ${service.describe} and ${plan.follow} for why the new release stopped, fix that, then run \`aurotrone update\` again`
+          ? `see ${service.describe} and ${plan.follow} for why the new release stopped, fix that, then run \`max update\` again`
           : `see ${service.describe} for why the previous build does not start`;
         const detail = `${why}. Nothing was migrated, so the Gateway service starts the previous build again${back ? " and it serves" : `, which did not report ready either; the new release stays at ${path.dirname(plan.release)}`}.`;
         if (heldRun) {
@@ -313,7 +313,7 @@ export async function runEarlyGitReleaseRecovery(
           });
         }
         log(
-          `${detail}${heldRun ? "" : " This is not recorded for `aurotrone update status`, because recording through the new release would migrate the databases the previous build uses."} Next step: ${next}.`,
+          `${detail}${heldRun ? "" : " This is not recorded for `max update status`, because recording through the new release would migrate the databases the previous build uses."} Next step: ${next}.`,
         );
         return false;
       }
@@ -341,7 +341,7 @@ export async function runEarlyGitReleaseRecovery(
   const recover = async (): Promise<boolean> => {
     if (realpath(deps.stateDir()) !== realpath(plan.stateDir)) {
       log(
-        `stopped before changing the Gateway: this job resolves the state directory ${deps.stateDir()}, not the service's ${plan.stateDir}. Next step: run \`aurotrone update\` again from the checkout.`,
+        `stopped before changing the Gateway: this job resolves the state directory ${deps.stateDir()}, not the service's ${plan.stateDir}. Next step: run \`max update\` again from the checkout.`,
       );
       if (!servesRelease()) {
         await removeRelease();
@@ -454,7 +454,7 @@ export async function runEarlyGitReleaseRecovery(
       if (!ok(built)) {
         return fail(
           "early-release-recovery-build-failed",
-          `The Gateway serves Aurotrone ${VERSION} from the release the update built. \`${argv.join(" ")}\` failed in the checkout (${commandTail(built)}). ${kept()} ${leftovers}`,
+          `The Gateway serves Max ${VERSION} from the release the update built. \`${argv.join(" ")}\` failed in the checkout (${commandTail(built)}). ${kept()} ${leftovers}`,
           `fix the cause, then from the checkout run \`${FINISH}\``,
         );
       }
@@ -560,7 +560,7 @@ export async function finishEarlyGitReleaseRecovery(
       .filter(
         (id) =>
           !id.startsWith(".") &&
-          fs.existsSync(path.join(releases, id, "lib", "node_modules", "aurotrone")),
+          fs.existsSync(path.join(releases, id, "lib", "node_modules", "max")),
       )
       .map((id) => path.join(releases, id)),
     path.dirname(plan.release),
@@ -586,7 +586,7 @@ export async function finishEarlyGitReleaseRecovery(
     .filter(
       ({ pid, argv }) =>
         Number(pid) !== process.pid &&
-        argv.includes(`${plan.checkout}/aurotrone.mjs`) &&
+        argv.includes(`${plan.checkout}/max.mjs`) &&
         / node (run|start)\b/u.test(argv),
     )
     .map(({ pid }) => pid);
@@ -641,14 +641,14 @@ export function readEarlyGitReleaseRecoveryArgs(argv: readonly string[]) {
 }
 
 const log = (line: string) =>
-  process.stdout.write(`[${new Date().toISOString()}] [aurotrone update recovery] ${line}\n`);
+  process.stdout.write(`[${new Date().toISOString()}] [max update recovery] ${line}\n`);
 
 const record = async (outcome: RecoveryOutcome) => {
   try {
     await recordOutcome(outcome);
   } catch (error) {
     log(
-      `the outcome could not be recorded for \`aurotrone update status\`: ${formatErrorMessage(error)}`,
+      `the outcome could not be recorded for \`max update status\`: ${formatErrorMessage(error)}`,
     );
   }
 };

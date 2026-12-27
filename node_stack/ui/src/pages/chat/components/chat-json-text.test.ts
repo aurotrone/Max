@@ -224,7 +224,7 @@ function renderJsonMessageGroup(
     options: {
       showReasoning: true,
       showToolCalls: true,
-      assistantName: "Aurotrone",
+      assistantName: "Max",
       assistantAvatar: null,
       ...opts,
     },

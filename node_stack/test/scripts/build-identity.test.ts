@@ -39,15 +39,15 @@ function readGitCommitInChild(cwd: string, env: NodeJS.ProcessEnv = process.env,
 }
 
 it("reads HEAD from the selected cwd and returns null when Git cannot resolve it", () => {
-  const root = tempDirs.make("aurotrone-build-identity-");
+  const root = tempDirs.make("max-build-identity-");
   const repo = join(root, "repo");
   const outsideRepo = join(root, "outside");
   mkdirSync(repo);
   mkdirSync(outsideRepo);
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
   git("init", "-q");
-  git("config", "user.name", "Aurotrone Tests");
-  git("config", "user.email", "aurotrone-tests@example.invalid");
+  git("config", "user.name", "Max Tests");
+  git("config", "user.email", "max-tests@example.invalid");
   git("commit", "--allow-empty", "-qm", "fixture");
   const expected = git("rev-parse", "HEAD").trim();
 
@@ -70,9 +70,9 @@ it.each([
   [{ GIT_SHA: sha("B"), GITHUB_SHA: sha("c") }, sha("D"), { GIT_COMMIT: sha("b") }, 0],
   [{ GITHUB_SHA: sha("c") }, sha("D"), { GIT_COMMIT: sha("d") }, 1],
   [
-    { GITHUB_SHA: "e".repeat(40), AUROTRONE_BUILD_TIMESTAMP: " 2026-07-10T01:02:03.000Z " },
+    { GITHUB_SHA: "e".repeat(40), MAX_BUILD_TIMESTAMP: " 2026-07-10T01:02:03.000Z " },
     null,
-    { GIT_COMMIT: "e".repeat(40), AUROTRONE_BUILD_TIMESTAMP: "2026-07-10T01:02:03.000Z" },
+    { GIT_COMMIT: "e".repeat(40), MAX_BUILD_TIMESTAMP: "2026-07-10T01:02:03.000Z" },
     1,
   ],
   [

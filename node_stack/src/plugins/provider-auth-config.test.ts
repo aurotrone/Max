@@ -3,9 +3,9 @@ import { expect, it } from "vitest";
 import { configForProviders } from "../agents/model-auth.fixtures.test-support.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { writeProviderAuthConfig } from "./provider-auth-config.js";
 
 it.each([
@@ -14,7 +14,7 @@ it.each([
 ])(
   "saves one canonical provider after applying $patchKey auth to $sourceKey",
   async ({ sourceKey, patchKey, canonicalKey }) => {
-    await withAurotroneTestState({ label: "provider-auth-canonical" }, async (state) => {
+    await withMaxTestState({ label: "provider-auth-canonical" }, async (state) => {
       const provider: ModelProviderConfig = {
         baseUrl: "http://127.0.0.1:4000/v1",
         api: "openai-completions",
@@ -54,7 +54,7 @@ it.each([
         credentialsSaved: false,
       });
 
-      const saved: AurotroneConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
+      const saved: MaxConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
       expect(saved.models?.providers).toEqual({
         [canonicalKey]: {
           ...provider,

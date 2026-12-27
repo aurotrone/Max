@@ -123,7 +123,7 @@ export function hasRegisteredRunInput(
     false,
     false,
     ({ committed }) =>
-      committed?.idempotencyKey === wireKey && committed["__aurotrone"]?.steerTargetRunId == null,
+      committed?.idempotencyKey === wireKey && committed["__max"]?.steerTargetRunId == null,
     { registeredRun },
   );
 }

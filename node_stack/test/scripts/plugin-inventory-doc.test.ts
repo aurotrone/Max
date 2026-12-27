@@ -25,7 +25,7 @@ function createInventoryRepository() {
     execFileSync("git", [...gitOptions, ...args], { cwd: root, env, encoding: "utf8" }).trim();
   const write = (file: string, value: unknown) => writeJsonFile(path.join(root, file), value);
   const manifest = (dir: string, value: unknown) =>
-    write(`extensions/${dir}/aurotrone.plugin.json`, value);
+    write(`extensions/${dir}/max.plugin.json`, value);
   const commit = () => {
     git("add", ".");
     git("commit", "-qm", "fixture");
@@ -38,7 +38,7 @@ function createInventoryRepository() {
   manifest("external", { id: "external", providers: ["fixture"] });
   write("extensions/external/package.json", {
     name: "@fixture/external",
-    aurotrone: { install: { npmSpec: "@fixture/external" } },
+    max: { install: { npmSpec: "@fixture/external" } },
   });
   manifest("source", {});
   write("scripts/lib/official-external-channel-seed.json", { entries: [{ id: "docs-only" }] });
@@ -123,15 +123,15 @@ it("rejects duplicate IDs, malformed JSON and unavailable or non-commit identiti
   manifest("source", { id: "core" });
   commit();
   expect(() => read()).toThrow("duplicate manifest ids: core");
-  fs.writeFileSync(path.join(root, "extensions/source/aurotrone.plugin.json"), "{");
+  fs.writeFileSync(path.join(root, "extensions/source/max.plugin.json"), "{");
   commit();
   expect(() => read()).toThrow(SyntaxError);
 });
 
 it("rejects non-regular metadata instead of following its working-tree target", () => {
   const { git, read } = createInventoryRepository();
-  const oid = git("rev-parse", "HEAD:extensions/core/aurotrone.plugin.json");
-  git("update-index", "--cacheinfo", `120000,${oid},extensions/core/aurotrone.plugin.json`);
+  const oid = git("rev-parse", "HEAD:extensions/core/max.plugin.json");
+  git("update-index", "--cacheinfo", `120000,${oid},extensions/core/max.plugin.json`);
   git("commit", "-qm", "non-regular metadata");
   expect(() => read()).toThrow("regular Git blob");
 });
@@ -171,7 +171,7 @@ it.each<[string, Parameters<typeof doc.resolvePluginSurface>[0], string[]]>([
     [
       "Channels: `discord`",
       "Providers: `openai`",
-      "CLI commands: `aurotrone browser`, `aurotrone voicecall`",
+      "CLI commands: `max browser`, `max voicecall`",
       "Slash commands: `/voice`",
       "Contracts: `tools`, `webSearchProviders`",
       "Dashboard data bindings: `example.items.list`",
@@ -210,7 +210,7 @@ it("generates capability regions from contracts and rejects stale docs or manife
   expect(externalRow).toContain("[Install separately](/plugins/reference/external#distribution)");
   const coreRow = image.split("\n").find((line) => line.includes("`z-image`"));
   expect(coreRow).toContain("[core](/plugins/reference/core)");
-  expect(coreRow).toContain("Included in Aurotrone");
+  expect(coreRow).toContain("Included in Max");
   expect(image).not.toContain("source-image");
   const audioPath = path.join(root, "docs/nodes/audio.md");
   const audio = fs.readFileSync(audioPath, "utf8");
@@ -275,7 +275,7 @@ it("skips reference pages for plugins with a hand-written plugin page", () => {
 
   fs.writeFileSync(
     page("reference/external.md"),
-    "<!-- aurotrone-plugin-reference:manual-start -->\nAuthored\n<!-- aurotrone-plugin-reference:manual-end -->\n",
+    "<!-- max-plugin-reference:manual-start -->\nAuthored\n<!-- max-plugin-reference:manual-end -->\n",
   );
   const manual = run("--write");
   expect(manual.status).toBe(1);

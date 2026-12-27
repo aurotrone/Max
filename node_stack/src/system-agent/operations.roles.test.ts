@@ -9,10 +9,10 @@ import {
 } from "../agents/tools/system-agent-tool.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as agentProvenance from "../state/agent-provenance.js";
 import { readAgentProvenance } from "../test-utils/agent-provenance.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { listSystemAgentAuditEntriesForTests } from "./audit.test-support.js";
 import {
   describeSystemAgentPersistentOperation,
@@ -47,12 +47,12 @@ type State = ReturnType<typeof createSystemAgentTestRuntime> & {
   original: string;
 };
 function withState(run: (state: State) => Promise<void>): Promise<void> {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { label: "custodian-roles", layout: "state-only", applyEnv: false },
     async (state) => {
       const root = state.stateDir;
       const { configPath } = state;
-      Object.assign(state.envVars, { AUROTRONE_HOME: root, AUROTRONE_WORKSPACE_DIR: undefined });
+      Object.assign(state.envVars, { MAX_HOME: root, MAX_WORKSPACE_DIR: undefined });
       state.applyEnv();
       const original = JSON.stringify({
         agents: {
@@ -66,7 +66,7 @@ function withState(run: (state: State) => Promise<void>): Promise<void> {
   );
 }
 
-async function readConfig(): Promise<AurotroneConfig> {
+async function readConfig(): Promise<MaxConfig> {
   const snapshot = await readConfigFileSnapshot();
   expect(snapshot.valid).toBe(true);
   return snapshot.sourceConfig ?? snapshot.config;

@@ -9,7 +9,7 @@ import { runWithLocalStateOwner } from "./local-state-owner.js";
 import { installCliSignalExitHandlers } from "./signal-exit-barrier.js";
 import { registerWorktreesCli } from "./worktrees-cli.js";
 
-const root = process.env.AUROTRONE_HOME!;
+const root = process.env.MAX_HOME!;
 const control = path.join(root, "control");
 fs.mkdirSync(control, { recursive: true });
 registerSealedRuntime({ json5, resolveSecureTempRoot: () => control });
@@ -91,22 +91,22 @@ try {
     });
   } else if (process.argv[2] === "settlement") {
     const { ManagedWorktreeService } = await import("../agents/worktrees/service.js");
-    const { getAurotroneDatabaseMaintenanceScope } =
-      await import("../state/aurotrone-state-db-async-lifecycle.js");
-    const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
+    const { getMaxDatabaseMaintenanceScope } =
+      await import("../state/max-state-db-async-lifecycle.js");
+    const { openMaxStateDatabase } = await import("../state/max-state-db.js");
     const repoRoot = process.argv[3]!;
-    let database: ReturnType<typeof openAurotroneStateDatabase> | undefined;
+    let database: ReturnType<typeof openMaxStateDatabase> | undefined;
     await runWithLocalStateOwner({
       method: "worktrees.create",
       params: { repoRoot, name: "settled" },
       target: repoRoot,
       runLocal: async ({ env, config, signal, assertCurrent }) => {
-        const scope = getAurotroneDatabaseMaintenanceScope();
+        const scope = getMaxDatabaseMaintenanceScope();
         if (!scope) {
           throw new Error("Offline operation has no retained resource scope");
         }
         signal.addEventListener("abort", () => process.stdout.write("interrupted\n"));
-        database = openAurotroneStateDatabase({ env });
+        database = openMaxStateDatabase({ env });
         void scope.run(async () => {
           process.stdout.write(`pending:${scope.ownsSchemaMaintenance}\n`);
           await once(process.stdin, "data");
@@ -189,14 +189,14 @@ try {
     const { runCliWithExitFinalization } = await import("./one-shot-exit.js");
     const runCommand = async () => {
       if (process.argv[2] === "config-only-denial") {
-        const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
+        const { openMaxStateDatabase } = await import("../state/max-state-db.js");
         await runWithLocalStateOwner({
           method: "config set",
           params: {},
           target: "database",
           databaseAccess: "none",
           runLocal: async ({ env }) => {
-            openAurotroneStateDatabase({ env });
+            openMaxStateDatabase({ env });
           },
         });
         return;
@@ -225,11 +225,11 @@ try {
           throw new Error("Config unset route was not selected");
         }
       } else if (process.argv[2] === "ownership-claim-direct") {
-        const { claimAurotroneStateOwnership } =
-          await import("../state/aurotrone-state-ownership-operations.js");
-        writeJson({ ownership: claimAurotroneStateOwnership("supervisor") });
+        const { claimMaxStateOwnership } =
+          await import("../state/max-state-ownership-operations.js");
+        writeJson({ ownership: claimMaxStateOwnership("supervisor") });
       } else {
-        const program = new Command().name("aurotrone").exitOverride();
+        const program = new Command().name("max").exitOverride();
         registerWorktreesCli(program);
         const command = process.argv[2]!;
         const register = await registrations[command]?.();

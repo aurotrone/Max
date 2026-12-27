@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isToolResultBlock } from "../chat/tool-content.js";
 import { ASSISTANT_DISPLAY_CONTENT_FIELD } from "../shared/assistant-display-content.js";
 import {
@@ -65,7 +65,7 @@ export function isCliAssistantAggregateMessage(
   const record = asOptionalRecord(message);
   const key =
     normalizeOptionalString(record?.idempotencyKey) ??
-    normalizeOptionalString(asOptionalRecord(record?.["__aurotrone"])?.idempotencyKey);
+    normalizeOptionalString(asOptionalRecord(record?.["__max"])?.idempotencyKey);
   return role === "assistant" && key?.startsWith(CLI_ASSISTANT_IDEMPOTENCY_PREFIX) === true;
 }
 
@@ -84,7 +84,7 @@ export function cliAssistantAggregateOwnsCanonicalAttachments(message: unknown):
   if (hasTranscriptMediaFacts(record)) {
     return true;
   }
-  const mediaUrls = asOptionalRecord(record.aurotroneDelivery)?.mediaUrls;
+  const mediaUrls = asOptionalRecord(record.maxDelivery)?.mediaUrls;
   return (
     Array.isArray(mediaUrls) &&
     mediaUrls.some((url) => typeof url === "string" && url.trim().length > 0)

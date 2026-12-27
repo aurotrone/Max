@@ -14,7 +14,7 @@ import path from "node:path";
 import type { Duplex } from "node:stream";
 import type { TLSSocket } from "node:tls";
 import { gzipSync } from "node:zlib";
-import { installGlobalProxy } from "@aurotrone/proxyline";
+import { installGlobalProxy } from "@max/proxyline";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -195,7 +195,7 @@ describe("node worker transfer client", () => {
         fs.readFile(
           path.join(
             root,
-            ".aurotrone-worker",
+            ".max-worker",
             "manifests",
             `${manifestRef.slice("sha256:".length)}.json`,
           ),

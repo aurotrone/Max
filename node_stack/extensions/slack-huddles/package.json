@@ -1,31 +1,31 @@
 {
-  "name": "@aurotrone/slack-huddles",
+  "name": "@max/slack-huddles",
   "version": "2026.12.15",
-  "description": "Aurotrone Slack huddle browser meeting participant plugin.",
+  "description": "Max Slack huddle browser meeting participant plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/slack-huddles",
-      "npmSpec": "@aurotrone/slack-huddles",
+      "aurohubSpec": "aurohub:@max/slack-huddles",
+      "npmSpec": "@max/slack-huddles",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.8"
     },
@@ -33,7 +33,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

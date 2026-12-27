@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareAgyContainedLaunch, withAgyThrowawayGeminiDir } from "./agy-contained.js";
 
@@ -53,7 +53,7 @@ describe.skipIf(process.platform === "win32")("prepareAgyContainedLaunch", () =>
       geminiDir: path.join(contained, "gemini"),
     });
     expect(JSON.parse(await fs.readFile(hooks, "utf8"))).toEqual({
-      "aurotrone-contained": {
+      "max-contained": {
         PreToolUse: [
           {
             matcher: "*",
@@ -104,10 +104,10 @@ describe.skipIf(process.platform === "win32")("prepareAgyContainedLaunch", () =>
   it("checks the CLI version without the Gateway's environment", async () => {
     await fs.writeFile(
       cli,
-      '#!/bin/sh\nif [ -n "$AUROTRONE_GATEWAY_TOKEN" ]; then echo 0.0.1; else echo 1.5.25; fi\n',
+      '#!/bin/sh\nif [ -n "$MAX_GATEWAY_TOKEN" ]; then echo 0.0.1; else echo 1.5.25; fi\n',
       { mode: 0o755 },
     );
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "secret");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "secret");
     await expect(
       prepareAgyContainedLaunch({ stateDir: path.join(root, "state"), command: [cli, "acp"] }),
     ).resolves.toMatchObject({ cwd: expect.any(String) });
@@ -234,24 +234,24 @@ describe.skipIf(process.platform === "win32")("contained deny hook", () => {
     ],
     [JSON.stringify({ toolCall: { name: "call_mcp_tool" } }), "call_mcp_tool"],
     [
-      JSON.stringify({ toolCall: { name: "list_resources", args: { ServerName: "aurotrone" } } }),
+      JSON.stringify({ toolCall: { name: "list_resources", args: { ServerName: "max" } } }),
       "list_resources",
     ],
     ["not json", "tool"],
   ])("denies %s", async (stdin, name) => {
     await expect(decide(stdin)).resolves.toEqual({
       decision: "deny",
-      reason: `Aurotrone denies native ${name} in this conversation; use Aurotrone tools`,
+      reason: `Max denies native ${name} in this conversation; use Max tools`,
     });
   });
 
   it.each([
-    [{ name: "mcp_aurotrone_message" }, "allow"],
+    [{ name: "mcp_max_message" }, "allow"],
     [
-      { name: "call_mcp_tool", args: { ServerName: "aurotrone", ToolName: "read", Arguments: {} } },
+      { name: "call_mcp_tool", args: { ServerName: "max", ToolName: "read", Arguments: {} } },
       "auto_approve",
     ],
-  ])("allows Aurotrone's own MCP tools: %j", async (toolCall, decision) => {
+  ])("allows Max's own MCP tools: %j", async (toolCall, decision) => {
     await expect(decide(JSON.stringify({ toolCall }))).resolves.toEqual({ decision });
   });
 });

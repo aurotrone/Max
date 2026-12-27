@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const workspaceOnly = process.argv.includes("--workspace-only");
 const [stateDir, workspace] = process.argv.slice(2).filter((arg) => arg !== "--workspace-only");
-if (!stateDir || !workspace || !fs.existsSync(path.join(stateDir, "aurotrone.json"))) {
+if (!stateDir || !workspace || !fs.existsSync(path.join(stateDir, "max.json"))) {
   throw new Error("Supply a disposable initialized state directory and workspace directory.");
 }
 const block = Buffer.alloc(1024 * 1024, 32);
@@ -20,7 +20,7 @@ const stores = workspaceOnly
       ["research", 512],
     ];
 for (const [agent, rows] of stores) {
-  const file = path.join(stateDir, "agents", agent, "agent", "aurotrone-agent.sqlite");
+  const file = path.join(stateDir, "agents", agent, "agent", "max-agent.sqlite");
   if (!fs.existsSync(file)) {
     throw new Error(`Initialize the agent before inflation: ${file}`);
   }

@@ -45,8 +45,8 @@ afterEach(async () => {
 });
 
 async function createWorkspaceBundle(settings: unknown) {
-  const workspaceDir = await tempDirs.make("aurotrone-workspace-");
-  const pluginRoot = path.join(workspaceDir, ".aurotrone", "extensions", "claude-bundle");
+  const workspaceDir = await tempDirs.make("max-workspace-");
+  const pluginRoot = path.join(workspaceDir, ".max", "extensions", "claude-bundle");
   await fs.mkdir(pluginRoot, { recursive: true });
   const pluginMetadataSnapshot = {
     ...createPluginMetadataSnapshotFixture({

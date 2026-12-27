@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { classifySessionKind } from "../../../../../src/sessions/classify-session-kind.js";
 import {
   normalizeRoleForGrouping,
@@ -65,7 +65,7 @@ export function resolveTranscriptParticipants(
               return false;
             }
             const sender = resolveMessageSender(
-              asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]),
+              asOptionalRecord(asOptionalRecord(message)?.["__max"]),
             );
             return Boolean(
               sender &&

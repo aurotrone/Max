@@ -1,28 +1,28 @@
 ---
-summary: "Run Aurotrone embedded agent turns for Meta models through the Muse Code CLI"
+summary: "Run Max embedded agent turns for Meta models through the Muse Code CLI"
 title: "Muse Code agent runtime"
 read_when:
   - You want an agent to run Meta Muse Spark models through the Muse Code CLI
   - You need configuration examples for the `muse` runtime
-  - You are deciding between the built-in Aurotrone runtime and Muse Code for `meta/*` models
+  - You are deciding between the built-in Max runtime and Muse Code for `meta/*` models
 ---
 
-The external `@aurotrone/muse` plugin runs embedded agent turns for `meta/*`
+The external `@max/muse` plugin runs embedded agent turns for `meta/*`
 models through [Muse Code](https://dev.meta.ai/docs/muse-code), Meta's coding
 agent CLI. The plugin starts `muse serve` and talks to it over the Muse Session
 Protocol (MSP) with the official `@muse-code/sdk` client.
 
 Muse Code owns the low-level agent loop: native shell, file read/write/edit
-tools, its OS sandbox, and its session state. Aurotrone still owns chat
+tools, its OS sandbox, and its session state. Max still owns chat
 channels, model selection, approvals, the visible chat transcript, and the
-mapping from Aurotrone sessions to Muse sessions.
+mapping from Max sessions to Muse sessions.
 
 For the broader model/provider/runtime split, start with
 [Agent runtimes](/concepts/agent-runtimes).
 
 ## Requirements
 
-- Aurotrone. Models can install and enable the `@aurotrone/muse` plugin.
+- Max. Models can install and enable the `@max/muse` plugin.
 - If your config uses `plugins.allow`, allow `muse` (the manifest id), not the
   npm package name.
 - The Muse Code CLI installed separately, with a `muse` binary on `PATH` or a
@@ -34,7 +34,7 @@ For the broader model/provider/runtime split, start with
   ```
 
 - A Meta credential: a Muse Code browser sign-in, a stored key, or a `meta`
-  auth profile in Aurotrone (see [Auth](#auth)).
+  auth profile in Max (see [Auth](#auth)).
 
 ## Install
 
@@ -42,7 +42,7 @@ Models installs the plugin when you choose **Muse Code**. To install it
 manually instead:
 
 ```bash
-aurotrone plugins install @aurotrone/muse
+max plugins install @max/muse
 ```
 
 The plugin does not install or update the `muse` binary. It sets
@@ -55,9 +55,9 @@ itself in the middle of a Gateway run. Update Muse with its own installer.
 2. In **AI Setup**, choose **Connect provider**, then **Meta → Muse Code**.
 3. Start sign-in, confirm the displayed device code in the browser, and approve it.
 4. Accept **Use Muse Code’s native permissions?** to finish setup for the selected
-   Aurotrone agent.
+   Max agent.
 
-Aurotrone enables the Muse plugin and selects `meta/muse-spark-1.3` with the
+Max enables the Muse plugin and selects `meta/muse-spark-1.3` with the
 `muse` runtime by default. If you choose another Meta model during setup,
 that model uses Muse instead. No terminal login or manual runtime configuration
 is needed.
@@ -108,7 +108,7 @@ calls Meta itself.
 ### Model identities and names
 
 Muse's `model/list` response owns account availability and executable
-`modelId` values. Aurotrone sends the selected ID unchanged to Muse. Display
+`modelId` values. Max sends the selected ID unchanged to Muse. Display
 names are metadata, never routing aliases. Exact same-provider API metadata
 can supply a readable name without transferring API capabilities or credentials
 to the native offering. The Muse adapter corrects known raw or incorrect labels
@@ -135,58 +135,58 @@ guessed relationships or inherited recommendations.
 
 Use **Models → Meta → Muse Code** in either **Provider Access** or **AI Setup**
 in the Control UI for browser sign-in.
-The credential is saved in a Muse credential file under the Aurotrone state
+The credential is saved in a Muse credential file under the Max state
 directory, separate from the default sign-in that the `muse` CLI uses on the
-same host; Aurotrone does not copy it into an auth profile. This sign-in
+same host; Max does not copy it into an auth profile. This sign-in
 authorizes the Muse runtime, not the direct Meta API route.
 
 Keep the sign-in dialog open while it shows **Waiting for approval in your
 browser…**. The device code and **Open sign-in** link remain available during
-the wait. After approval, Aurotrone checks access before showing **Muse Code is
+the wait. After approval, Max checks access before showing **Muse Code is
 connected**; you can then start a new chat or close the dialog.
 
 Setup shows **Testing your AI connection…** while checking model access, then
 **Turning on your AI connection…** while enabling the runtime and applying the
 Gateway configuration. The connection is ready when that application completes.
 
-For Muse-owned sign-ins, Aurotrone checks that Muse can fetch the candidate model
+For Muse-owned sign-ins, Max checks that Muse can fetch the candidate model
 from Meta's live catalog. It does not run a model turn or expose native tools
 during verification. The same check runs again before activation is committed.
 The read-only Muse host is reused while its credential binding stays unchanged;
 the pre-commit check still requests the live catalog and rechecks caller authority.
 Canceling sign-in stops its verification wait. During startup, cancellation closes
 the starting verification host. Once the host is initialized, other catalog readers
-sharing it continue; Aurotrone closes the canceled verification host after its last
+sharing it continue; Max closes the canceled verification host after its last
 reader finishes.
 **AI Setup** selects that model; **Provider Access** preserves the active model.
 
 Gateway-driven sign-in always uses Muse's file credential backend under the
-Aurotrone state directory (`muse/muse/auth.json`). It needs one browser approval
+Max state directory (`muse/muse/auth.json`). It needs one browser approval
 and does not access the macOS Keychain. Verification and chat use that same
 credential directory when its credential file exists.
 
-Before the first sign-in for an agent, Aurotrone asks you to accept Muse Code's
+Before the first sign-in for an agent, Max asks you to accept Muse Code's
 native permissions. Continuing remembers this choice for that agent, so future
 Muse chats do not ask again, including your own channel chats. Other senders
 still need a chat set to Full access. Muse runs on the Gateway host with its own tools;
-Aurotrone's optional native tool and sandbox restrictions do not apply to it.
-Aurotrone-hosted tools retain their policy checks. Revoke consent by removing
+Max's optional native tool and sandbox restrictions do not apply to it.
+Max-hosted tools retain their policy checks. Revoke consent by removing
 `muse` from the agent's **Remembered native runtime permissions** setting.
 
 Alternatively, run `muse login` on the Gateway host and approve the browser
 code, or store an API key with `muse auth set`. When no Gateway-managed credential
 file exists, the harness uses Muse's own default credential store, including its
-native Keychain support, without an Aurotrone auth profile.
+native Keychain support, without an Max auth profile.
 
 The harness picks one credential per attempt, in this order:
 
-1. The API key Aurotrone resolved for the attempt's selected `meta` auth profile.
+1. The API key Max resolved for the attempt's selected `meta` auth profile.
 2. The API key from the exact selected `meta:` auth profile, resolved through
    the provider auth runtime.
 3. `META_API_KEY` in the Gateway environment, followed by the Gateway-managed
    Muse credential file when present; otherwise Muse's own default credential store.
 
-When Aurotrone selects a key, the harness gives it to Muse as `META_API_KEY`.
+When Max selects a key, the harness gives it to Muse as `META_API_KEY`.
 The Meta provider's `MODEL_API_KEY` is not passed to Muse; Muse does not read
 it.
 
@@ -196,7 +196,7 @@ Switching between native and Gateway-managed credentials, or changing the
 managed credential file, retires the pooled process and starts a fresh session.
 
 If Muse rejects the credential, or finds none, the turn fails. Chat shows
-Aurotrone's generic failure notice; the Gateway log (`aurotrone logs --follow`)
+Max's generic failure notice; the Gateway log (`max logs --follow`)
 carries the actionable cause, for example "Muse Code is not signed in on the
 Gateway host ... Run `muse login` there, or set META_API_KEY for the Gateway",
 plus the last lines of Muse's stderr (an invalid `META_API_KEY` appears only
@@ -221,7 +221,7 @@ there).
 }
 ```
 
-Model choice comes from the Aurotrone model ref. The thinking level maps to
+Model choice comes from the Max model ref. The thinking level maps to
 Muse's reasoning effort: `off` becomes `minimal` (Muse Spark does not accept
 `none`), and `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`
 pass through. `adaptive` is refused because Muse has no adaptive mode.
@@ -239,33 +239,33 @@ and ask floors; `tools.exec.mode: "full"` does not bypass them. Only an explicit
 full-session elevation can bypass those floors while its effective security
 remains full. The effective policy maps to Muse's approval mode and sandbox posture:
 
-| Aurotrone exec policy                 | Muse behavior                                                                                 |
+| Max exec policy                 | Muse behavior                                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------------------- |
 | `security: "deny"`                   | `muse serve --disable-shell --disable-write`, approval mode `denyUnmatched`.                  |
 | `security: "full"` with `ask: "off"` | Approval mode `allowAll`.                                                                     |
-| Default and other combinations       | Approval mode `promptUnmatched`: Muse applies its own rules and asks Aurotrone about the rest. |
-| `security: "allowlist"`              | Refused. Muse cannot enforce Aurotrone's exec allowlist.                                       |
+| Default and other combinations       | Approval mode `promptUnmatched`: Muse applies its own rules and asks Max about the rest. |
+| `security: "allowlist"`              | Refused. Muse cannot enforce Max's exec allowlist.                                       |
 | `ask: "always"`                      | Refused. Muse cannot guarantee an approval prompt for every native command.                   |
 
-When Muse asks for approval, Aurotrone shows its normal approval prompt with
+When Muse asks for approval, Max shows its normal approval prompt with
 **Allow once** and **Deny** to approval surfaces watching the session, such as
 the Control UI. The harness answers with a choice that Muse offered. A denied,
 expired, or cancelled approval sends a deny choice, and so does an approval
 with no surface to show it. Each approval waits up to two minutes. The harness
 never grants persistent approvals.
 
-The harness also refuses an attempt when Aurotrone requires an Aurotrone sandbox
+The harness also refuses an attempt when Max requires an Max sandbox
 or workspace-only file access. Muse runs on the Gateway host and cannot enforce
-those boundaries. Select the `aurotrone` runtime for those agents or sessions.
+those boundaries. Select the `max` runtime for those agents or sessions.
 
 A conversation tool policy (for example `tools.deny`) does not block Muse once
-you accept the native-runtime prompt. Muse does not receive Aurotrone's agent
+you accept the native-runtime prompt. Muse does not receive Max's agent
 tools, so the policy has nothing to filter, and its own tools follow the
-approval mode above. Without that consent, Aurotrone refuses the turn.
+approval mode above. Without that consent, Max refuses the turn.
 
 **Provider Access** and **AI Setup** ask for this permission once, after browser
 sign-in and before verification. Successful setup remembers your choice for the
-selected Aurotrone agent, including when you connect Muse without changing the
+selected Max agent, including when you connect Muse without changing the
 active model. New chats using Muse then start with **Full access** and optional
 sandboxing off, without repeating the prompt.
 
@@ -281,7 +281,7 @@ names the setting.
 
 ## Sessions
 
-The plugin stores one binding per Aurotrone session in its plugin state: the
+The plugin stores one binding per Max session in its plugin state: the
 Muse session id plus a fingerprint of the workspace, model, credential,
 read-only posture, and approval mode. The binding is saved only after Muse
 accepts the turn. The next turn resumes that Muse session when the fingerprint
@@ -291,35 +291,35 @@ MCP configuration do not start a new session.
 
 If Muse refuses to resume the stored session, the harness starts a new Muse
 session and logs why. Muse runs nothing when it refuses a resume, and the
-Aurotrone transcript keeps the conversation. This covers a session that no
+Max transcript keeps the conversation. This covers a session that no
 longer exists and a retained session Muse can no longer open (for example, one
 created with a permission profile that needs the subscription's automated
 reviewer after `muse logout`). Transport failures, and sessions Muse reports as
 in use or overloaded, fail the turn instead, so a turn that may still be
 running is never repeated.
 
-Every fresh Muse session receives the retained Aurotrone conversation branch
+Every fresh Muse session receives the retained Max conversation branch
 before the current prompt, including after a model change, a refused resume, or
-a committed history reset. This transfer is bounded by Aurotrone's model-context
+a committed history reset. This transfer is bounded by Max's model-context
 reader. If the retained context cannot be read safely within that bound, the
 turn fails instead of silently starting without its history; compact the
-session or switch to the `aurotrone` runtime.
+session or switch to the `max` runtime.
 
-Fresh sessions also receive Aurotrone workspace bootstrap context, such as
+Fresh sessions also receive Max workspace bootstrap context, such as
 `SOUL.md`, `USER.md`, and `MEMORY.md`, with the normal session, channel, and
 bootstrap-mode filters. MSP has no system-message or history-import field, so
 the harness prefixes this context to the first native user input. Resumed
 sessions do not repeat that prefix.
 
 `/new` and `/reset` stop an active Muse turn and delete the binding.
-Rewinding or switching branches within the same Aurotrone session also
+Rewinding or switching branches within the same Max session also
 invalidates the binding, but only after the history change commits.
 
 Stopping a turn waits for Muse's terminal event, not just its interrupt
 acknowledgement. If Muse does not settle within five seconds, the harness
 closes the host before releasing the attempt.
 
-`muse serve` processes are pooled per Aurotrone session, workspace, credential,
+`muse serve` processes are pooled per Max session, workspace, credential,
 and read-only posture, and shut down after five idle minutes. Turns within one
 session reuse its host; closing a stuck host does not interrupt sibling sessions.
 Catalog reads continue to share a separate read-only host.
@@ -327,19 +327,19 @@ Catalog reads continue to share a separate read-only host.
 ## Transcript
 
 Each completed Muse item (assistant text, reasoning, tool calls, and tool
-results) is written to the Aurotrone session transcript as soon as Muse
+results) is written to the Max session transcript as soon as Muse
 finishes it, keyed by the Muse session and item id so a retried write cannot
 duplicate entries. A transcript write failure stops the turn.
 
 ## MCP servers
 
-Muse owns its MCP configuration. Add MCP servers in Muse itself; Aurotrone's
+Muse owns its MCP configuration. Add MCP servers in Muse itself; Max's
 `mcp.servers` are not passed to Muse sessions.
 
 ## Limitations
 
-- Aurotrone's own agent tools (messaging, `sessions_spawn`, browser, and other
-  Aurotrone tools) are not available to Muse. MSP has no client-tool contract.
+- Max's own agent tools (messaging, `sessions_spawn`, browser, and other
+  Max tools) are not available to Muse. MSP has no client-tool contract.
   Muse uses its native tools and its own MCP servers. Replies go back to the
   channel from the final turn text.
 - No live steering: a message sent during an active turn waits for the turn to
@@ -348,9 +348,9 @@ Muse owns its MCP configuration. Add MCP servers in Muse itself; Aurotrone's
   Muse. `/btw` uses the configured model provider directly, as on other
   non-Codex runtimes.
 - No `ask_user`-style questions from Muse.
-- MSP has no system-instruction field. Aurotrone's extra system prompt is
+- MSP has no system-instruction field. Max's extra system prompt is
   prepended to the user message of each turn.
-- Muse runs on the Gateway host only. It is not available with Aurotrone
+- Muse runs on the Gateway host only. It is not available with Max
   sandboxes or remote node execution.
 - Muse's built-in `echo` provider is not available over `muse serve`, so the
   runtime always needs a working Meta credential.
@@ -364,15 +364,15 @@ Muse owns its MCP configuration. Add MCP servers in Muse itself; Aurotrone's
 
 ```bash
 # Real `muse` binary, no credentials: handshake, start/resume, auth error, interrupt, exit
-AUROTRONE_MUSE_LIVE_HOST=1 node scripts/run-vitest.mjs \
+MAX_MUSE_LIVE_HOST=1 node scripts/run-vitest.mjs \
   --config test/vitest/vitest.live.config.ts extensions/muse/src/runtime.live.test.ts
 
 # Docker, offline after setup: fake MSP host behind a real Gateway
 pnpm test:docker:muse-runtime
 
 # Docker, real Muse: approve the printed MUSE_DEVICE_CODE in the browser,
-# or pass AUROTRONE_MUSE_LIVE_KEY=<key> instead of device auth
-AUROTRONE_MUSE_LIVE_AUTH=device pnpm test:docker:live-muse
+# or pass MAX_MUSE_LIVE_KEY=<key> instead of device auth
+MAX_MUSE_LIVE_AUTH=device pnpm test:docker:live-muse
 ```
 
 The Docker lanes use disposable Gateways; credentials live only in the

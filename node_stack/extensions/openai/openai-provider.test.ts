@@ -1,14 +1,14 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OPENAI_API_BASE_URL, OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 import { OPENAI_DEFAULT_MODEL } from "./default-models.js";
 import { buildOpenAIProvider } from "./openai-provider.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import discoveryProvider from "./provider-discovery.js";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
 import { mocks, runCatalogWithFetchGuard } from "./test-support/live-catalog.test-support.js";
@@ -778,7 +778,7 @@ describe("buildOpenAIProvider", () => {
     const openAuroLuna = provider.resolveThinkingProfile?.({
       provider: "openai",
       modelId: "gpt-5.6-luna",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     } as never);
     const codexLuna = provider.resolveThinkingProfile?.({
       provider: "openai",
@@ -919,8 +919,8 @@ describe("buildOpenAIProvider", () => {
         ],
       },
       streamOptions: {
-        aurotroneCodeModeToolSurface: true,
-        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        maxCodeModeToolSurface: true,
+        maxCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       payload: {
         tools: [
@@ -958,8 +958,8 @@ describe("buildOpenAIProvider", () => {
       agentId: "main",
       nativeWebSearchAllowedByToolPolicy: false,
       streamOptions: {
-        aurotroneCodeModeToolSurface: true,
-        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        maxCodeModeToolSurface: true,
+        maxCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       cfg: {
         agents: {
@@ -990,7 +990,7 @@ describe("buildOpenAIProvider", () => {
     const disabled = await runWrappedPayloadCase({
       cfg: { tools: { web: { search: { enabled: false } } } },
       streamOptions: {
-        aurotroneCodeModeAllowedHostedToolTypes: disabledAllowedHostedToolTypes,
+        maxCodeModeAllowedHostedToolTypes: disabledAllowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });
@@ -1003,7 +1003,7 @@ describe("buildOpenAIProvider", () => {
         baseUrl: "https://example-proxy.invalid/v1",
       } as Model<"openai-responses">,
       streamOptions: {
-        aurotroneCodeModeAllowedHostedToolTypes: proxiedAllowedHostedToolTypes,
+        maxCodeModeAllowedHostedToolTypes: proxiedAllowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });
@@ -1019,7 +1019,7 @@ describe("buildOpenAIProvider", () => {
     const result = await runWrappedPayloadCase({
       cfg: { tools: { web: { search: { enabled: true, provider: "brave" } } } },
       streamOptions: {
-        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        maxCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });
@@ -1143,7 +1143,7 @@ describe("OpenAI model materialization", () => {
         resolveThinkingProfile({
           provider: "openai",
           modelId,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           compat: resolvedModel?.compat,
           thinkingLevelMap: resolvedModel?.thinkingLevelMap,
         })?.levels.map(({ id }) => id),

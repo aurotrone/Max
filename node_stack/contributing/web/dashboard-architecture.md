@@ -10,8 +10,8 @@ doc-schema-version: 1
 Session dashboards are persistent widget boards attached to a session. This
 reference covers their ownership, sandbox and capability boundaries, storage,
 and Gateway protocol. For the operator workflow, see
-[Session Dashboards](https://docs.aurotrone.ai/web/dashboards). For the widget authoring API, see
-[Show widget](https://docs.aurotrone.ai/tools/show-widget).
+[Session Dashboards](https://docs.max.ai/web/dashboards). For the widget authoring API, see
+[Show widget](https://docs.max.ai/tools/show-widget).
 
 ## Vision
 
@@ -137,7 +137,7 @@ sandbox proxy described below.
   pinned copy's grants.
 - **Board widgets** are session state: bytes live in the owning agent's SQLite
   DB (`board_widgets`), served by a core gateway route
-  (`/__aurotrone__/board/<agentId>/<sessionKey>/<name>/`) that reads the DB.
+  (`/__max__/board/<agentId>/<sessionKey>/<name>/`) that reads the DB.
   Pinning a transcript widget copies the bytes. Caps: 10 MiB of UTF-8 HTML per
   document including the wrapper, 8 KiB per native widget's JSON props, and
   48 widgets per board.
@@ -155,7 +155,7 @@ sandbox proxy described below.
 
 ### Widgets host content; MCP apps are one content kind
 
-The **widget is the Aurotrone primitive**: the named, pinned, sized,
+The **widget is the Max primitive**: the named, pinned, sized,
 session-owned board cell with a grant record. What renders inside it is a
 content kind:
 
@@ -167,7 +167,7 @@ content kind:
 
 MCP apps do not define the widget model. Widgets gained the ability to host
 them. Identity, placement, pinning, grants, and the author-facing API stay
-Aurotrone's — so `show_widget` code stays as short as it is today and never
+Max's — so `show_widget` code stays as short as it is today and never
 needs to know the MCP Apps spec exists.
 
 Shared hosting infrastructure:
@@ -189,13 +189,13 @@ Shared hosting infrastructure:
   widget instead of per-minting-run).
 - **Host tools for `html` widgets** (exposed over the widget bridge, checked
   against the grant):
-  - `aurotrone.prompt.send` — tier 2, routed through the visible composer,
+  - `max.prompt.send` — tier 2, routed through the visible composer,
     user-confirmed unless granted
-  - `aurotrone.state.emit` — tier 1 session notices (coalesced, size-capped)
-  - `aurotrone.data.read` — parameterized read-only bindings (existing
+  - `max.state.emit` — tier 1 session notices (coalesced, size-capped)
+  - `max.data.read` — parameterized read-only bindings (existing
     allowlisted read RPC set), resolved gateway-side
-  - `aurotrone.action.run` — tier 3 plugin-owned automation
-  - `aurotrone.cron.trigger` — tier 3 automation
+  - `max.action.run` — tier 3 plugin-owned automation
+  - `max.cron.trigger` — tier 3 automation
 - **`net` = CSP.** Network reach uses the already-shipped per-widget CSP
   declaration (`connect-src` origins) — the self-updating weather widget
   fetches its API directly from the sandbox, no gateway involvement.
@@ -203,11 +203,11 @@ Shared hosting infrastructure:
   stylesheets, and fonts in the document, proxy, and direct-response policies.
   This is independent of `connect-src` and host-tool grants. Third-party code
   runs with the widget's content and granted capabilities; asset URLs must not
-  contain private data. See [Libraries and fonts](https://docs.aurotrone.ai/tools/show-widget#libraries-and-fonts).
+  contain private data. See [Libraries and fonts](https://docs.max.ai/tools/show-widget#libraries-and-fonts).
 - **Grants.** HTML widgets declaring nothing render immediately
   (sandboxed, `default-src 'none'`, prompt sends individually confirmed).
   Declared capabilities and interactive MCP Apps follow an explicit
-  [session permission mode](https://docs.aurotrone.ai/gateway/permission-modes). **Full access** grants.
+  [session permission mode](https://docs.max.ai/gateway/permission-modes). **Full access** grants.
   **Auto-review** uses an AI reviewer and rejects anything it does not allow.
   **Ask me** shows **Allow**/**Reject**. **Read only** rejects. Without an
   explicit session mode, the equivalent configured exec approval policy applies.
@@ -216,10 +216,10 @@ Shared hosting infrastructure:
   declaration does not widen. Wrapper-authored board widgets forward user-clicked
   `http`/`https` new-tab links to the Control UI host. This ordinary navigation
   needs no grant and never grants iframe popup permissions.
-- **Authoring shim.** The document wrapper injects `window.aurotrone.prompt`,
-  `window.aurotrone.state`, `window.aurotrone.data`, `window.aurotrone.action`,
-  `window.aurotrone.cron`, and the host-provided
-  `window.aurotrone.host.controlUiBaseUrl` as the stable author API. Dashboard
+- **Authoring shim.** The document wrapper injects `window.max.prompt`,
+  `window.max.state`, `window.max.data`, `window.max.action`,
+  `window.max.cron`, and the host-provided
+  `window.max.host.controlUiBaseUrl` as the stable author API. Dashboard
   calls and trusted new-tab link clicks share one view-ticket-bound request
   channel. The host opens links with `noopener,noreferrer`. Size reporting and
   theme tokens remain separate host notifications.
@@ -274,7 +274,7 @@ Older renderers show the ordinary unavailable-widget state for this unknown kind
 The Control UI renders an HTTPS website in its own sandboxed frame, with scripts,
 same-origin website storage, forms, and popups enabled. It rejects URLs containing
 userinfo and refuses the Control UI and connected Gateway hostnames across ports,
-since browser cookies share a hostname boundary. Aurotrone injects no Gateway token,
+since browser cookies share a hostname boundary. Max injects no Gateway token,
 capability ticket, message bridge, or parent-navigation
 permission. Its own HTTP headers and browser cookie rules still apply. The Gateway
 never fetches or relays its content. Passive gallery previews never mount the frame.
@@ -282,7 +282,7 @@ never fetches or relays its content. Passive gallery previews never mount the fr
 Website widgets do not use the HTML document sandbox or its capability grants.
 That owner continues to block descendant frames. A full-width website can fill
 the existing expanded dashboard; shared grids retain their ordinary sizing.
-See [Show a website fullscreen](https://docs.aurotrone.ai/web/dashboards#show-a-website-fullscreen).
+See [Show a website fullscreen](https://docs.max.ai/web/dashboards#show-a-website-fullscreen).
 
 ### Browser dashboards
 
@@ -345,16 +345,16 @@ presentation. The existing source-kind enum and plugin registrations are unchang
 Same-name report updates retain the `session:report` content owner. Converting an
 HTML widget requires an explicit remove followed by creation, with no automatic
 migration. Prefer reports for pinned data summaries. Keep HTML for arbitrary
-interactive or inline content. See the [report schema and example](https://docs.aurotrone.ai/tools/show-widget#native-dashboard-reports).
+interactive or inline content. See the [report schema and example](https://docs.max.ai/tools/show-widget#native-dashboard-reports).
 
 ### Plugin capability declarations
 
 Enabled plugins can extend the widget host through `dashboard.dataBindings`
-and `dashboard.actionVerbs` in `aurotrone.plugin.json`. Plugin-local ids become
+and `dashboard.actionVerbs` in `max.plugin.json`. Plugin-local ids become
 grant names prefixed by the plugin id, such as `workboard.cards.list` and
 `workboard.dispatch`. `%` and `.` in the plugin-id segment are escaped so a
 different plugin/local-id split cannot inherit the same persisted grant. During
-plugin registration, Aurotrone verifies that every binding targets an RPC
+plugin registration, Max verifies that every binding targets an RPC
 registered by the same plugin with `operator.read` and every action targets one
 with `operator.write`. Invalid declarations fail the plugin load. The validated
 registry is rebuilt only with plugin lifecycle changes, while widget grants
@@ -390,7 +390,7 @@ the agent's credentials supply private and future matching results to the
 session audience. Any definition change requires renewed approval under the
 existing policy, including changes with identical HTML or narrower filters.
 
-Authenticated session readers call `aurotrone.data.query(name)`, which sends only
+Authenticated session readers call `max.data.query(name)`, which sends only
 `{ ticket, queryName }` to `board.data.read`. The Gateway resolves the current
 approved definition; extra fields and parameter overrides are rejected.
 Session readers cannot use the flexible `{ ticket, bindingId, params }` form.
@@ -440,7 +440,7 @@ approved response fields. Removing one caller does not invalidate
 another authorized caller's result. Failed refreshes log sanitized guidance and
 evict the old result; the next read retries through the normal error boundary.
 Failed transport reads are not cached as success. See the
-[authoring contract and example](https://docs.aurotrone.ai/tools/show-widget#read-github-actions-runs).
+[authoring contract and example](https://docs.max.ai/tools/show-widget#read-github-actions-runs).
 
 ### Modeled residual: WebRTC data channels
 
@@ -450,8 +450,8 @@ does not implement it. Scriptable widgets can therefore use WebRTC data
 channels for egress without CSP enforcement of that directive. This residual
 also applies to inline chat widgets and the MCP Apps host.
 
-**Accepted tradeoff:** Aurotrone does not gate scriptable widgets on this
-residual. Widget content gains access to sensitive Aurotrone data only through
+**Accepted tradeoff:** Max does not gate scriptable widgets on this
+residual. Widget content gains access to sensitive Max data only through
 policy-granted, byte-frozen data bindings, and the sandbox Permissions Policy
 blocks camera and microphone access.
 
@@ -512,16 +512,16 @@ order. Agent vocabulary:
 
 ## Data model (per-agent DB)
 
-Board state lives in `agents/<agentId>/agent/aurotrone-agent.sqlite`:
+Board state lives in `agents/<agentId>/agent/max-agent.sqlite`:
 
 - `board_tabs` stores tab identity, ordering, chat dock, and board revision.
 - `board_widgets` stores widget identity, placement, content or descriptors,
   capability declarations, approved digests, and grant state.
 
 The source table definitions, constraints, and indexes are in
-`src/state/aurotrone-agent-schema.sql`. The board schema setup and repair path is
-`src/state/aurotrone-agent-board-schema.ts`. Runtime reads and writes are owned by
-`src/boards/sqlite-board-store.ts`. See [Database schemas](https://docs.aurotrone.ai/reference/database-schemas)
+`src/state/max-agent-schema.sql`. The board schema setup and repair path is
+`src/state/max-agent-board-schema.ts`. Runtime reads and writes are owned by
+`src/boards/sqlite-board-store.ts`. See [Database schemas](https://docs.max.ai/reference/database-schemas)
 for schema versions, migration and downgrade rules, and the review checkpoint for
 material storage changes. Do not use a copied SQL sketch as the schema contract.
 
@@ -663,7 +663,7 @@ agent is told about user tier-1 events via session notices, e.g.
   serving, and the `show_widget` tool live in core (`src/canvas/`). The Canvas
   plugin owns the macOS node-panel presenter. The `pluginSurfaceUrls["canvas"]`
   advertisement and
-  `/__aurotrone__/canvas` paths are shipped native-client contracts and stay
+  `/__max__/canvas` paths are shipped native-client contracts and stay
   stable. Discord Activities register a contextual presenter behind core's
   shared `show_widget` tool.
 

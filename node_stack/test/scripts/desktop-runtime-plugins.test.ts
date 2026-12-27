@@ -37,7 +37,7 @@ const readJson = (root: string, file: string) =>
   JSON.parse(readFileSync(path.join(root, file), "utf8"));
 function writePlugin(root: string, id: string) {
   writeJson(root, `dist/extensions/${id}/package.json`, {
-    aurotrone: { extensions: ["./index.mjs"] },
+    max: { extensions: ["./index.mjs"] },
   });
   writeFileSync(path.join(root, `dist/extensions/${id}/index.mjs`), "export {};\n");
 }
@@ -55,10 +55,10 @@ function fixture(dependencies?: Record<string, string>) {
   });
   writeJson(root, "dist/build-info.json", { commit, buildId: "fixture" });
   writeJson(root, "scripts/lib/official-external-plugin-catalog.json", {
-    entries: [{ name: "@aurotrone/codex" }, { name: "@aurotrone/extra" }],
+    entries: [{ name: "@max/codex" }, { name: "@max/extra" }],
   });
   for (const id of ["codex", "extra"]) {
-    writeJson(root, `extensions/${id}/package.json`, { name: `@aurotrone/${id}` });
+    writeJson(root, `extensions/${id}/package.json`, { name: `@max/${id}` });
     writePlugin(root, id);
   }
   return { root, commit };
@@ -186,9 +186,9 @@ it("stamps official plugins only in the installed build", () => {
 it("keeps staged plugin SDK imports working after the app moves the package", () => {
   const { root, commit } = fixture();
   const plan = planDesktopRuntimePlugins(root, { pluginIds: ["codex"] });
-  const installed = path.join(root, "prefix/lib/node_modules/aurotrone");
+  const installed = path.join(root, "prefix/lib/node_modules/max");
   writeJson(installed, "package.json", {
-    name: "aurotrone",
+    name: "max",
     exports: { "./plugin-sdk/core": "./dist/plugin-sdk/core.js" },
   });
   writeJson(installed, "dist/build-info.json", { commit, buildId: "fixture" });
@@ -198,10 +198,10 @@ it("keeps staged plugin SDK imports working after the app moves the package", ()
   const entry = "dist/extensions/codex/index.mjs";
   writeFileSync(
     path.join(installed, entry),
-    'import sdk from "aurotrone/plugin-sdk/core"; console.log(sdk);\n',
+    'import sdk from "max/plugin-sdk/core"; console.log(sdk);\n',
   );
   stampDesktopRuntimePlugins(installed, plan);
-  const release = path.join(root, "state/releases/fixture/aurotrone");
+  const release = path.join(root, "state/releases/fixture/max");
   mkdirSync(path.dirname(release), { recursive: true });
   renameSync(installed, release);
   expect(run(process.execPath, [path.join(release, entry)])).toBe("release SDK");
@@ -221,7 +221,7 @@ it("lets a desktop stage only Codex without requiring other plugins' builds", ()
 it.each([false, true])("excludes core dependencies from the 300 MiB budget (%s)", (inCore) => {
   const { root } = fixture(inCore ? { large: "1.0.0" } : undefined);
   writeJson(root, "extensions/extra/package.json", {
-    name: "@aurotrone/extra",
+    name: "@max/extra",
     dependencies: { large: "1.0.0" },
   });
   writeJson(root, "node_modules/large/package.json", {});

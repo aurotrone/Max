@@ -1,4 +1,4 @@
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
 import { createAbortError } from "../../../infra/abort-signal.js";
 import { freezeDiagnosticTraceContext } from "../../../infra/diagnostic-trace-context.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
@@ -222,7 +222,7 @@ export async function completeEmbeddedAttemptAfterTurn(
       let entryId = sessionManager.getLeafId();
       while (entryId) {
         const entry = sessionManager.getEntry(entryId);
-        if (!entry || entry.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
+        if (!entry || entry.type !== "custom" || entry.customType !== "max.cache-ttl") {
           terminalEntryId = entry ? entryId : null;
           break;
         }
@@ -272,7 +272,7 @@ export async function completeEmbeddedAttemptAfterTurn(
             activeAgentId: sessionAgentId,
             contextEnginePluginId: resolveActiveContextEnginePluginId(),
           }),
-      contextEngineHostSupport: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+      contextEngineHostSupport: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
       providerId: attempt.provider,
       runMaintenance: async (contextParams) =>
         await runContextEngineMaintenance({

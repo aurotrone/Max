@@ -1,5 +1,5 @@
 import path from "node:path";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import type { PostCorePluginUpdateResult } from "../cli/update-cli/update-command-plugins-internals.js";
@@ -101,7 +101,7 @@ export async function runPluginMaintenance(params: {
       ]
     : [];
   if (failed && !consentOnly && messages.length === 0) {
-    const reason = /^\[aurotrone\] Reason: (.*)$/mu.exec(stripAnsi(result.stderr))?.[1];
+    const reason = /^\[max\] Reason: (.*)$/mu.exec(stripAnsi(result.stderr))?.[1];
     const fallback = result.code === null ? "timed out" : `exited ${result.code}`;
     messages.push(reason || result.stderr.trim() || fallback);
   }
@@ -128,13 +128,13 @@ async function runReleaseCommand(
   killGraceMs?: number,
 ) {
   const childEnv = { ...env };
-  delete childEnv.AUROTRONE_LAUNCHER_IPC;
+  delete childEnv.MAX_LAUNCHER_IPC;
   const runReleaseChildCommand =
     args[0] === "plugins-on-boot"
       ? (await import("../gateway/windows-boot-plugin-command.js")).runWindowsBootPluginCommand
       : runCommandWithTimeout;
   const result = await runReleaseChildCommand(
-    [node, path.join(root, "aurotrone.mjs"), "update", ...args],
+    [node, path.join(root, "max.mjs"), "update", ...args],
     { cwd: root, baseEnv: childEnv, timeoutMs, killProcessTree: true, killGraceMs },
   );
   return {

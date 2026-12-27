@@ -2,18 +2,18 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { retryTransientMemoryRead } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { retryTransientMemoryRead } from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { canAccess } from "max/plugin-sdk/path-existence-runtime";
+import { root as fsRoot } from "max/plugin-sdk/security-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { listMemoryWikiPagePaths } from "./bounded-walk.js";
 import {
   assessClaimFreshness,
@@ -695,8 +695,8 @@ async function refreshDashboardPages(params: {
     const updatedBody = replaceManagedMarkdownBlock({
       original: originalBody,
       heading: "## Generated",
-      startMarker: `<!-- aurotrone:wiki:${name}:start -->`,
-      endMarker: `<!-- aurotrone:wiki:${name}:end -->`,
+      startMarker: `<!-- max:wiki:${name}:start -->`,
+      endMarker: `<!-- max:wiki:${name}:end -->`,
       body: definition.buildBody({
         config: params.config,
         managedImportedSourcePagePaths: params.managedImportedSourcePagePaths,
@@ -927,8 +927,8 @@ async function compileMemoryWikiVaultUnlocked(
         rootDir,
         relativePath,
         title: group?.heading ?? "Wiki Index",
-        startMarker: `<!-- aurotrone:wiki:${marker}:start -->`,
-        endMarker: `<!-- aurotrone:wiki:${marker}:end -->`,
+        startMarker: `<!-- max:wiki:${marker}:start -->`,
+        endMarker: `<!-- max:wiki:${marker}:end -->`,
         body,
         ...(options?.signal ? { signal: options.signal } : {}),
       })

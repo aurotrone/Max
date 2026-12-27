@@ -1,6 +1,6 @@
-import { buildModelAliasIndex, resolveModelRefFromString } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig, ProviderAuthResult } from "aurotrone/plugin-sdk/provider-auth";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildModelAliasIndex, resolveModelRefFromString } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig, ProviderAuthResult } from "max/plugin-sdk/provider-auth";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   modelEntryWithClaudeCliRuntime,
   resolveClaudeCliAnthropicModelRefs,
@@ -8,9 +8,9 @@ import {
 } from "./claude-model-refs.js";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_CANONICAL_DEFAULT_MODEL_REF } from "./cli-constants.js";
 
-type AgentDefaultsModel = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["model"];
+type AgentDefaultsModel = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["model"];
 
-function rewriteModelSelection(config: AurotroneConfig): {
+function rewriteModelSelection(config: MaxConfig): {
   value: AgentDefaultsModel;
   primary?: string;
   runtimeRefs: string[];
@@ -74,7 +74,7 @@ function rewriteModelSelection(config: AurotroneConfig): {
   };
 }
 
-export function buildAnthropicCliMigrationResult(config: AurotroneConfig) {
+export function buildAnthropicCliMigrationResult(config: MaxConfig) {
   const defaults = config.agents?.defaults;
   const rewrittenModel = rewriteModelSelection(config);
   let models = defaults?.models;

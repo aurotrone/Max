@@ -1,6 +1,6 @@
 import { toUSVString } from "node:util";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import { engineNullSafeEqual } from "../infra/database-engine/scalar.js";
 import {
@@ -9,7 +9,7 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import type {
   TranscriptSessionDescriptor,
   TranscriptSourceLocator,
@@ -17,15 +17,15 @@ import type {
 } from "./types.js";
 
 type MeetingTranscriptsDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "meeting_transcript_sessions" | "meeting_transcript_summaries" | "meeting_transcript_utterances"
 >;
 
 export type MeetingTranscriptSessionRow = Selectable<
-  AurotroneStateKyselyDatabase["meeting_transcript_sessions"]
+  MaxStateKyselyDatabase["meeting_transcript_sessions"]
 >;
 type MeetingTranscriptUtteranceRow = Selectable<
-  AurotroneStateKyselyDatabase["meeting_transcript_utterances"]
+  MaxStateKyselyDatabase["meeting_transcript_utterances"]
 >;
 
 export function meetingTranscriptDb(db: EngineConnection) {

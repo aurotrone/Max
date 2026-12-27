@@ -5,23 +5,23 @@ import {
   createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { runLegacyMigrationPlans } from "./state-migrations.plugin-state.js";
 
 type ImportPlan = Extract<ChannelLegacyStateMigrationPlan, { kind: "plugin-state-import" }>;
 
 describe("legacy migration plan failure isolation", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let importStateDir: string;
   const store = <T>(namespace: string, maxEntries = 4, directory = importStateDir) =>
     createPluginStateKeyedStore<T>("migration-fixture", {
       namespace,
       maxEntries,
-      env: { ...state.env, AUROTRONE_STATE_DIR: directory },
+      env: { ...state.env, MAX_STATE_DIR: directory },
     });
   function importPlan(
     params: Pick<ImportPlan, "label" | "namespace" | "sourcePath" | "readEntries"> &
@@ -49,17 +49,17 @@ describe("legacy migration plan failure isolation", () => {
   async function expectRetired(sourcePath: string, original: string, run: () => Promise<unknown>) {
     expect(fs.existsSync(sourcePath)).toBe(false);
     expect(fs.readFileSync(`${sourcePath}.migrated`, "utf8")).toBe(original);
-    expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+    expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
     await expect(run()).resolves.toEqual({ changes: [], warnings: [] });
   }
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "migration-plan-isolation" });
+    state = await createMaxTestState({ label: "migration-plan-isolation" });
     importStateDir = state.statePath("import-owner");
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests({ closeDatabase: false });
     await state.cleanup();
   });
@@ -128,7 +128,7 @@ describe("legacy migration plan failure isolation", () => {
       expect(counterObservedMove).toEqual([cleanupFirst]);
       expect(fs.readFileSync(`${earlierPath}.moved`, "utf8")).toBe("earlier artifact\n");
       expect(fs.readFileSync(`${unrelatedPath}.copied`, "utf8")).toBe("independent artifact\n");
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+      expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
       expect(await counter.lookup(counterKey)).toEqual(
         failure === "capacity" ? undefined : { counter: 1 },
       );
@@ -174,7 +174,7 @@ describe("legacy migration plan failure isolation", () => {
           namespace: "first-import",
           readEntries: () => [{ key: "first", value: "imported" }],
           removeSource: async () => {
-            cleanupScopes.push(process.env.AUROTRONE_STATE_DIR);
+            cleanupScopes.push(process.env.MAX_STATE_DIR);
             if (cleanupThrows) {
               throw new Error("synthetic cleanup failure");
             }
@@ -200,7 +200,7 @@ describe("legacy migration plan failure isolation", () => {
       expect(laterObservedCleanup).toEqual([!cleanupThrows]);
       expect(await ambient.lookup("legacy")).toBe("ambient");
       expect(await owner.lookup("legacy")).toBe(cleanupThrows ? "owner" : undefined);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+      expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
       expect(result.changes).toContainEqual(expect.stringContaining("Migrated 1 Later rows entry"));
       expect(result.warnings).toEqual(
         cleanupThrows ? [expect.stringContaining("synthetic cleanup failure")] : [],

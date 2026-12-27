@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureFiles as writeFiles } from "../../test/scripts/z0632-fixtures.test-support.js";
@@ -20,14 +20,14 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it.each([
   ["apps/macos-mlx-tts/Package.swift", true],
-  ["apps/shared/AurotroneMLXTTSProtocol/Sources/Protocol.swift", true],
+  ["apps/shared/MaxMLXTTSProtocol/Sources/Protocol.swift", true],
   ["scripts/test-macos-mlx-native.py", true],
   ["scripts/macos-health-render.sb", true],
   ["scripts/ci-build-manifest.mjs", true],
   ["scripts/ci-changed-scope.mjs", true],
   [".github/workflows/ci.yml", true],
   ["apps/macos/Sources/Settings.swift", false],
-  ["apps/shared/AurotroneKit/Sources/Client.swift", false],
+  ["apps/shared/MaxKit/Sources/Client.swift", false],
   ["src/config/types.queue.ts", false],
   ["src/gateway/talk/handlers/voice.ts", false],
   ["src/talk/agent-target.ts", false],
@@ -41,14 +41,14 @@ it.each([
   "scripts/lib/macos-mlx-settings-manifest.mts",
   "scripts/lib/macos-mlx-settings-producer.mts",
   "test/scripts/macos-mlx-settings-producer.test.ts",
-  "apps/macos/Sources/Aurotrone/AppProfile.swift",
-  "apps/macos/Sources/Aurotrone/AurotronePaths.swift",
-  "apps/macos/Sources/Aurotrone/AurotroneConfigFile.swift",
-  "apps/macos/Sources/Aurotrone/Constants.swift",
-  "apps/macos/Sources/Aurotrone/ConfigStore.swift",
-  "apps/macos/Sources/Aurotrone/TalkModeGatewayConfig.swift",
-  "apps/shared/AurotroneKit/Sources/AurotroneKit/TalkConfigSnapshot.swift",
-  "apps/shared/AurotroneKit/Sources/AurotroneKit/TalkConfigParsing.swift",
+  "apps/macos/Sources/Max/AppProfile.swift",
+  "apps/macos/Sources/Max/MaxPaths.swift",
+  "apps/macos/Sources/Max/MaxConfigFile.swift",
+  "apps/macos/Sources/Max/Constants.swift",
+  "apps/macos/Sources/Max/ConfigStore.swift",
+  "apps/macos/Sources/Max/TalkModeGatewayConfig.swift",
+  "apps/shared/MaxKit/Sources/MaxKit/TalkConfigSnapshot.swift",
+  "apps/shared/MaxKit/Sources/MaxKit/TalkConfigParsing.swift",
   "src/config/paths.ts",
   "src/config/io.ts",
   "src/config/runtime-config-capture-state.ts",
@@ -84,7 +84,7 @@ function git(repoDir: string, args: string[]): string {
 }
 
 function createRepo(file = "README.md", contents = "base\n") {
-  const repoDir = tempDirs.make("aurotrone-ci-scope-");
+  const repoDir = tempDirs.make("max-ci-scope-");
   git(repoDir, ["init", "-b", "main"]);
   git(repoDir, ["config", "user.email", "ci@example.invalid"]);
   git(repoDir, ["config", "user.name", "CI"]);
@@ -125,14 +125,14 @@ it.each<[string | string[], string, boolean?]>([
   [".github/actions/setup-android-toolchain/action.yml", "Node Android"],
   ["apps/macos/Sources/Foo.swift", "Macos MacosNode"],
   ["apps/ios/Sources/RootTabs.swift", "IosBuild"],
-  ["apps/shared/AurotroneKit/Sources/Foo.swift", "Macos MacosNode IosBuild Android"],
-  ["apps/shared/AurotroneKit/Sources/AurotroneProtocol/GatewayModels.swift", "IosBuild"],
+  ["apps/shared/MaxKit/Sources/Foo.swift", "Macos MacosNode IosBuild Android"],
+  ["apps/shared/MaxKit/Sources/MaxProtocol/GatewayModels.swift", "IosBuild"],
   ["config/swiftformat", "Node Macos MacosNode IosBuild"],
   ["scripts/run-swiftlint.mts", "Node Macos MacosNode IosBuild"],
   ["scripts/prepare-apple-mermaid.mjs", "Node Macos MacosNode IosBuild"],
   ["scripts/package-mac-app.sh", "Node Macos MacosNode"],
-  ["scripts/lib/aurotrone-bun.json", "Node Macos MacosNode"],
-  ["scripts/stage-aurotrone-bun.sh", "Node Macos MacosNode"],
+  ["scripts/lib/max-bun.json", "Node Macos MacosNode"],
+  ["scripts/stage-max-bun.sh", "Node Macos MacosNode"],
   ["scripts/lib/macos-mlx-settings-manifest.mts", "Node Macos MacosNode"],
   ["scripts/lib/macos-mlx-settings-producer.mts", "Node Macos MacosNode"],
   ["test/scripts/macos-mlx-settings-producer.test.ts", "Node Macos MacosNode"],
@@ -183,7 +183,7 @@ it.each<[string[], string]>([
 });
 
 it("treats base and head as literal git args", () => {
-  const markerPath = path.join(tempDirs.make("aurotrone-ci-scope-injection-"), "injected");
+  const markerPath = path.join(tempDirs.make("max-ci-scope-injection-"), "injected");
 
   const injectedBase =
     process.platform === "win32"
@@ -229,7 +229,7 @@ it.each(["rename", "raw paths"])("preserves %s in Git diff filename tokens", (ch
   expect(change === "rename" ? actual : actual.toSorted()).toEqual(changedPaths.toSorted());
 });
 
-const androidSource = "apps/android/app/src/main/java/ai/aurotrone/app/MainActivity.kt";
+const androidSource = "apps/android/app/src/main/java/ai/max/app/MainActivity.kt";
 const manifests = {
   valid: fs.readFileSync("package.json", "utf8"),
   invalid: "{",

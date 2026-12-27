@@ -1,18 +1,18 @@
-import { getAiTransportHost, type AiTransformTransportMessages } from "@aurotrone/ai";
+import { getAiTransportHost, type AiTransformTransportMessages } from "@max/ai";
 import {
   prepareModelBoundThinkingReplay,
   withoutAnthropicProgressUpdateSignature,
-} from "@aurotrone/ai/internal/anthropic";
-import { OPENAI_RESPONSES_APIS } from "@aurotrone/ai/internal/openai-responses-payload-policy";
+} from "@max/ai/internal/anthropic";
+import { OPENAI_RESPONSES_APIS } from "@max/ai/internal/openai-responses-payload-policy";
 import {
   boundToolCallArgumentsForReplay,
   FAILED_ASSISTANT_REPLAY_TEXT,
   isReasoningOnlyLengthAssistantTurn,
   projectLegacyRuntimeContextMessage,
   resolveFailedAssistantReplay,
-} from "@aurotrone/ai/internal/shared";
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/ai/internal/shared";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   isSyntheticMissingToolResult,
   isToolUseResultPairingCanonical,
@@ -24,10 +24,10 @@ import { sanitizeToolUseResultPairing } from "./session-transcript-repair.js";
 
 const SYNTHETIC_TOOL_RESULT_APIS = new Set<string>([
   "anthropic-messages",
-  "aurotrone-anthropic-messages-transport",
+  "max-anthropic-messages-transport",
   "bedrock-converse-stream",
   "google-generative-ai",
-  "aurotrone-google-generative-ai-transport",
+  "max-google-generative-ai-transport",
   ...OPENAI_RESPONSES_APIS,
 ]);
 

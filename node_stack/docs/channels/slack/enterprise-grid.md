@@ -1,7 +1,7 @@
 ---
 summary: "Org-wide Slack installs across every workspace in a Grid organization"
 read_when:
-  - Installing Aurotrone at the Enterprise Grid organization level
+  - Installing Max at the Enterprise Grid organization level
   - Writing workspace-qualified channel and user policy keys
   - Checking which features an enterprise account supports
 title: "Slack Enterprise Grid"
@@ -18,22 +18,22 @@ or HTTP Request URLs; relay mode is not supported for enterprise accounts. Both
 least-privilege manifests below enable the Enterprise message, mention,
 reaction, pin, channel-created, and channel-renamed event paths, immediate
 replies, listener-owned status reactions, Slack interactivity for Block Kit
-actions and modal submissions, and the single `/aurotrone` slash command.
+actions and modal submissions, and the single `/max` slash command.
 
 ### Socket Mode
 
 ```json
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false
       }
     ]
@@ -89,7 +89,7 @@ actions and modal submissions, and the single `/aurotrone` slash command.
 Have an Enterprise Grid Org Admin or Org Owner approve the app, install it at
 the organization level, and choose the workspaces the installation covers.
 Confirm that the app is available in every intended workspace before starting
-Aurotrone. Generate an app-level token with `connections:write` for Socket Mode,
+Max. Generate an app-level token with `connections:write` for Socket Mode,
 then copy the bot token from the org installation. Configure the account that
 uses the org-installed bot token:
 
@@ -101,7 +101,7 @@ uses the org-installed bot token:
       mode: "socket",
       appToken: { source: "env", provider: "default", id: "SLACK_APP_TOKEN" },
       botToken: { source: "env", provider: "default", id: "SLACK_BOT_TOKEN" },
-      slashCommand: { enabled: true, name: "aurotrone" },
+      slashCommand: { enabled: true, name: "max" },
       dmPolicy: "open",
       allowFrom: ["*"],
       groupPolicy: "allowlist",
@@ -122,15 +122,15 @@ Socket Mode connection. Replace the example URL with the Gateway's public
 ```json
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
       }
@@ -205,7 +205,7 @@ the enterprise account with the same Request URL path:
         provider: "default",
         id: "SLACK_SIGNING_SECRET",
       },
-      slashCommand: { enabled: true, name: "aurotrone" },
+      slashCommand: { enabled: true, name: "max" },
       webhookPath: "/slack/events",
       dmPolicy: "open",
       allowFrom: ["*"],
@@ -222,23 +222,23 @@ For each selected workspace, open it in Slack's web app and copy the `T...`
 workspace ID from `https://app.slack.com/client/T.../...`. Use that workspace ID
 with the channel's `C...` ID in every qualified policy key, as shown above.
 
-At startup, Aurotrone uses Slack `auth.test` to detect whether the token belongs
+At startup, Max uses Slack `auth.test` to detect whether the token belongs
 to a workspace installation or an Enterprise Grid org-wide installation. No
 installation-mode setting is required. Slack remains the source of truth for
-which workspaces have granted the installation; Aurotrone then applies the
+which workspaces have granted the installation; Max then applies the
 configured channel, user, DM, and mention policies to each delivered event.
 Enterprise installs default `allowBots` to `true`, with the same channel access,
 mention, bot-room authorization, and loop-prevention rules as workspace installs.
 Set `allowBots: false` on the account or channel to disable bot-triggered turns.
-Aurotrone retains the org installation's `auth.test` `user_id` and `bot_id` to
+Max retains the org installation's `auth.test` `user_id` and `bot_id` to
 ignore its own messages.
 
 Enterprise support accepts direct Socket Mode or HTTP message, mention,
 membership, reaction, pin, channel-created, channel-renamed, Block Kit action,
 modal, and configured shortcut and slash-command payloads plus
 workspace-qualified outbound messages and presence polling. Add any shortcuts to the app manifest's
-`features.shortcuts` list; Aurotrone accepts their callback IDs through the same
-interaction path. The manifest examples register the single `/aurotrone`
+`features.shortcuts` list; Max accepts their callback IDs through the same
+interaction path. The manifest examples register the single `/max`
 command; native command mode still requires the administrator-managed command
 entries described in
 [Optional native slash commands](/channels/slack/manifest-and-scopes#optional-native-slash-commands).
@@ -260,7 +260,7 @@ use validated listener-owned, workspace-scoped event routing. Outbound
 acknowledgment, typing, and status reactions are also supported through that
 client and require `reactions:write`.
 
-Aurotrone records Enterprise Grid destinations as
+Max records Enterprise Grid destinations as
 `team:<team-id>:channel:<channel-id>` or `team:<team-id>:user:<user-id>`.
 Current-conversation Slack tool actions inherit that workspace. Heartbeat owner
 routing can resolve a bare user ID by verifying the recipient's membership against
@@ -293,7 +293,7 @@ entries compare only the user ID and can match an org-wide user in any
 workspace. Qualified entries compare both the workspace and user ID.
 Enterprise `toolsBySender` keys accept `id:<sender-id>`,
 `channel:slack:<sender-id>`, or `"*"`, including stable bot IDs such as
-`id:B0123456789`. Run `aurotrone doctor --fix` to migrate unprefixed sender IDs.
+`id:B0123456789`. Run `max doctor --fix` to migrate unprefixed sender IDs.
 Names, slugs, display names, and email
 addresses fail startup. IDs must use Slack's required uppercase prefix and body
 (for example, `C0123456789` or `U0123456789`); lowercase and short lookalikes

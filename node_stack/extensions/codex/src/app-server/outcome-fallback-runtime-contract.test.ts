@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
-import { classifyEmbeddedAgentRunResultForModelFallback } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness";
+import { classifyEmbeddedAgentRunResultForModelFallback } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createContractRunResult,
   openFileBackedSessionManagerForTest,
   OUTCOME_FALLBACK_RUNTIME_CONTRACT as contract,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
@@ -27,7 +27,7 @@ type ProjectedAttemptResult = ReturnType<CodexAppServerEventProjector["buildResu
 type CodexAppServerToolTelemetry = Parameters<CodexAppServerEventProjector["buildResult"]>[0];
 
 async function createProjector() {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-outcome-contract-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-outcome-contract-"));
   tempDirs.add(tempDir);
   const sessionFile = path.join(tempDir, "session.jsonl");
   openFileBackedSessionManagerForTest(sessionFile);
@@ -177,7 +177,7 @@ describe("Outcome/fallback runtime contract - Codex app-server adapter", () => {
         }
         expect(reasoningMessage).toStrictEqual(
           expect.objectContaining({
-            __aurotrone: expect.objectContaining({
+            __max: expect.objectContaining({
               mirrorIdentity: `${TURN_ID}:reasoning:reasoning-1`,
             }),
             api: "openai-chatgpt-responses",

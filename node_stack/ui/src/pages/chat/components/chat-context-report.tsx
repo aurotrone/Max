@@ -23,7 +23,7 @@ export const contextGroupLabelKeys = {
   "execution-project": "contextProject",
   personal: "contextPersonal",
   other: "contextOtherFiles",
-  aurotrone: "contextSystemTools",
+  max: "contextSystemTools",
   mcp: "contextMcpTools",
   client: "contextClientTools",
   "unknown-tools": "contextTools",

@@ -241,17 +241,17 @@ async function start(name: string, entry: string, gatewayPort: number) {
     ],
     path.join(root, `${name}-fixture.log`),
   );
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const config = JSON.parse(readFileSync(configPath, "utf8"));
   config.gateway.auth = { mode: "token", token };
   config.session = { maintenance: { maxEntries: sessions * 2, mode: "warn" } };
   writeFileSync(configPath, JSON.stringify(config, null, 2));
   const env = {
     ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_SKIP_CHANNELS: "1",
     TMPDIR: path.join(stateDir, "tmp"),
-    AUROTRONE_PROFILE: `approval-burst-${gatewayPort}`,
+    MAX_PROFILE: `approval-burst-${gatewayPort}`,
   };
   const log = createWriteStream(path.join(root, `${name}-gateway.log`));
   const child = spawn(

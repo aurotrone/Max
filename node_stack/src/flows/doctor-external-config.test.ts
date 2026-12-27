@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   checkDoctorExternalConfigPending,
   validateDoctorExternalConfigForStartup,
@@ -10,8 +10,8 @@ const runtime = () => ({ log: vi.fn(), error: vi.fn(), exit: vi.fn() });
 
 describe("Doctor external config startup check", () => {
   it("is pending exactly when an externally managed config would refuse startup", async () => {
-    await withAurotroneTestState(
-      { prefix: "aurotrone-doctor-external-config-", env: { AUROTRONE_CONFIG_READONLY: "1" } },
+    await withMaxTestState(
+      { prefix: "max-doctor-external-config-", env: { MAX_CONFIG_READONLY: "1" } },
       async (state) => {
         await state.writeConfig({ gateway: { mode: "local" }, notAConfigKey: true });
         const before = fs.readFileSync(state.configPath);
@@ -32,7 +32,7 @@ describe("Doctor external config startup check", () => {
   });
 
   it("has no work for a config Doctor writes itself", async () => {
-    await withAurotroneTestState({ prefix: "aurotrone-doctor-external-config-" }, async (state) => {
+    await withMaxTestState({ prefix: "max-doctor-external-config-" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, notAConfigKey: true });
 
       await expect(checkDoctorExternalConfigPending()).resolves.toBe("none");

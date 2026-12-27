@@ -1,12 +1,12 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
 import type {
   ProviderPreparedRuntimeAuth,
   ProviderPrepareRuntimeAuthContextV2,
-} from "aurotrone/plugin-sdk/core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { ensureAuthProfileStoreAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { asDateTimestampMs } from "max/plugin-sdk/number-runtime";
+import { ensureAuthProfileStoreAsync } from "max/plugin-sdk/provider-auth";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { getAccessTokenResultAsync } from "./cli.js";
 import {
   ANTHROPIC_MESSAGES_API,

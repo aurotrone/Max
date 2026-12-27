@@ -34,12 +34,12 @@ import {
 } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { retainSessionListForegroundWork } from "./session-projection-work.js";
@@ -435,7 +435,7 @@ function seedPublication(sessionId: string, entry: Partial<SessionEntry>) {
   return { scope, query: { agentId: scope.agentId, key: scope.sessionKey } };
 }
 
-function cachedEntry(database: ReturnType<typeof openAurotroneAgentDatabase>, key: string) {
+function cachedEntry(database: ReturnType<typeof openMaxAgentDatabase>, key: string) {
   return readCommittedSessionEntryCache(requireNativeSqliteDatabase(database.db))?.get(key);
 }
 
@@ -490,7 +490,7 @@ it.each(["native", "worker"] as const)(
       expect(warm?.storedEntry).toMatchObject(sideMetadata);
       const reads = vi.spyOn(materialization, "readSessionRowEntry");
       const rowReads = vi.spyOn(history, "withSessionHistoryWorkerDatabases");
-      const sharedReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+      const sharedReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
       const observed: Array<{
         entry: SessionEntry | undefined;
         storedEntry: SessionEntry | undefined;
@@ -579,13 +579,13 @@ it("accepts alias publications while another physical store keeps its own row", 
     const query = {
       agentId: "main",
       key: "global",
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
     };
     const otherPath = state.statePath("secondary.sqlite");
     const entry = { sessionId: "shared-id", lifecycleRevision: "original", updatedAt: 1 };
     for (const storePath of [query.storePath, otherPath]) {
       replaceSessionEntrySync({ agentId: query.agentId, sessionKey: query.key, storePath }, entry);
-      registerAurotroneAgentDatabase({ agentId: query.agentId, path: storePath });
+      registerMaxAgentDatabase({ agentId: query.agentId, path: storePath });
     }
     const aliasDirectory = state.path("publication-alias");
     symlinkSync(
@@ -594,8 +594,8 @@ it("accepts alias publications while another physical store keeps its own row", 
       process.platform === "win32" ? "junction" : "dir",
     );
     const alias = path.join(aliasDirectory, path.basename(query.storePath));
-    openAurotroneAgentDatabase({ agentId: query.agentId, path: alias });
-    registerAurotroneAgentDatabase({ agentId: query.agentId, path: alias });
+    openMaxAgentDatabase({ agentId: query.agentId, path: alias });
+    registerMaxAgentDatabase({ agentId: query.agentId, path: alias });
     const projection = await create({ cfg: globalConfig, modelCatalog: [] });
 
     await projection.ensureMaterialized();
@@ -644,7 +644,7 @@ it("retains newer cached native metadata through reentrant identity publication"
       sessionId: "original",
       updatedAt,
     });
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     readSessionEntryCache(database, { cache: true });
     const projection = await create({ cfg, modelCatalog: [] });
     const list = () => listRows(projection);
@@ -699,7 +699,7 @@ it("publishes maintenance removals before row listeners recreate the key", async
       updatedAt: Date.now(),
     });
     const databaseOptions = { agentId: "main", env: state.env };
-    const database = openAurotroneAgentDatabase(databaseOptions);
+    const database = openMaxAgentDatabase(databaseOptions);
     readSessionEntryCache(database, { cache: true });
     const projection = await create({ cfg, modelCatalog: [] });
     await listRows(projection);

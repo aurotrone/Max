@@ -14,7 +14,7 @@ export const GENERATED_BUNDLED_CHANNEL_REGISTRATION: readonly {
   {
     channelId: "buzz",
     label: "Buzz",
-    description: "Connect Aurotrone agents to Buzz team rooms.",
+    description: "Connect Max agents to Buzz team rooms.",
   },
   {
     channelId: "clickclack",
@@ -81,7 +81,7 @@ export const GENERATED_BUNDLED_CHANNEL_REGISTRATION: readonly {
     channelId: "qa-channel",
     configurable: false,
     label: "QA Channel",
-    description: "Synthetic Slack-class transport for automated Aurotrone QA scenarios.",
+    description: "Synthetic Slack-class transport for automated Max QA scenarios.",
   },
   {
     channelId: "raft",
@@ -111,7 +111,7 @@ export const GENERATED_BUNDLED_CHANNEL_REGISTRATION: readonly {
   {
     channelId: "synology-chat",
     label: "Synology Chat",
-    description: "Connect your Synology NAS Chat to Aurotrone with full agent capabilities.",
+    description: "Connect your Synology NAS Chat to Max with full agent capabilities.",
   },
   {
     channelId: "telegram",

@@ -1,5 +1,5 @@
-import type { DirectoryConfigParams } from "aurotrone/plugin-sdk/directory-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { DirectoryConfigParams } from "max/plugin-sdk/directory-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveFeishuAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 import {

@@ -1,10 +1,10 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as builtinOAuth from "../../llm/oauth.js";
 import * as providerRuntime from "../../plugins/provider-runtime.runtime.js";
 import type { OAuthCredential, OAuthCredentials } from "./types.js";
 
-type ProviderContext = { cfg?: AurotroneConfig };
+type ProviderContext = { cfg?: MaxConfig };
 
 export type NativeOAuthProviderFixture = {
   buildApiKey?: (

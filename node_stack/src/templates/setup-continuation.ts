@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
+import { coerceErrorMessage } from "@max/normalization-core";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { sessionEntryCommitGuardOptions } from "../config/sessions/session-source-authority.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { withMaxStateLeaseAsync } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { withResolvedAuroHubSource } from "./aurohub-source.js";
 import type { ChatTemplateAddInput } from "./gateway-add-input.js";
 import type { GatewayTemplateAddApplyResult } from "./gateway-add-result.js";
@@ -17,7 +17,7 @@ import type { TemplateReadResult } from "./types.js";
 export async function continueTemplateSetup(
   input: ChatTemplateAddInput,
   agentIdInput: string,
-  stateContext: AurotroneStateWorkerContext,
+  stateContext: MaxStateWorkerContext,
   preparedSource?: Extract<TemplateReadResult, { ok: true }>,
 ): Promise<GatewayTemplateAddApplyResult | undefined> {
   const agentId = normalizeAgentId(agentIdInput);
@@ -85,7 +85,7 @@ export async function continueTemplateSetup(
   }
   input.onSetupResumed?.(agentId);
   try {
-    return await withAurotroneStateLeaseAsync(
+    return await withMaxStateLeaseAsync(
       {
         scope: "core:agent-deletion",
         key: agentId,

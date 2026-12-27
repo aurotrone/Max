@@ -1,9 +1,9 @@
 import path from "node:path";
-import { loadJsonFile, writeJsonFileAtomically } from "aurotrone/plugin-sdk/json-store";
-import { asNonArrayRecord, asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { loadJsonFile, writeJsonFileAtomically } from "max/plugin-sdk/json-store";
+import { asNonArrayRecord, asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
-  DEFAULT_AUROTRONE_BROWSER_COLOR,
-  DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
+  DEFAULT_MAX_BROWSER_COLOR,
+  DEFAULT_MAX_BROWSER_PROFILE_NAME,
 } from "./constants.js";
 
 const CHROME_NETWORK_PREDICTION_DISABLED = 2;
@@ -33,20 +33,20 @@ function parseHexRgbToSignedArgbInt(hex: string): number | null {
   return (0xff << 24) | rgb;
 }
 
-export function usesAurotroneMockKeychain(userDataDir: string): boolean {
+export function usesMaxMockKeychain(userDataDir: string): boolean {
   const localState = safeReadJson(path.join(userDataDir, "Local State"));
   return (
-    readNestedRecord(localState, "profile", "info_cache", "Default")?.aurotrone_mock_keychain ===
+    readNestedRecord(localState, "profile", "info_cache", "Default")?.max_mock_keychain ===
     true
   );
 }
 
-export async function prepareAurotroneProfile(
+export async function prepareMaxProfile(
   userDataDir: string,
   opts?: { name?: string; color?: string; downloadDir?: string; mockKeychain?: boolean },
 ) {
-  const desiredName = opts?.name ?? DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME;
-  const desiredColor = (opts?.color ?? DEFAULT_AUROTRONE_BROWSER_COLOR).toUpperCase();
+  const desiredName = opts?.name ?? DEFAULT_MAX_BROWSER_PROFILE_NAME;
+  const desiredColor = (opts?.color ?? DEFAULT_MAX_BROWSER_COLOR).toUpperCase();
   const desiredColorInt = parseHexRgbToSignedArgbInt(desiredColor);
 
   const localStatePath = path.join(userDataDir, "Local State");
@@ -83,7 +83,7 @@ export async function prepareAurotroneProfile(
     user_name: desiredName,
   });
   if (opts?.mockKeychain) {
-    profile.aurotrone_mock_keychain = true;
+    profile.max_mock_keychain = true;
   }
   Object.assign(profile, { profile_color: desiredColor, user_color: desiredColor });
   if (desiredColorInt != null) {

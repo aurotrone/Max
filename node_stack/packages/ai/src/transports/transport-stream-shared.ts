@@ -5,8 +5,8 @@ import type {
   ProviderResponse,
   StreamOptions,
   Usage,
-} from "@aurotrone/llm-core";
-import { asNonArrayRecord, asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/llm-core";
+import { asNonArrayRecord, asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { racePromiseWithAbortSignal } from "../../../retry/src/index.js";
 import { getAiTransportHost } from "../host.js";
 import {
@@ -384,7 +384,7 @@ type ProviderAcceptanceObserver = (acceptance: ProviderAcceptance) => void;
 type ProviderAcceptanceOptions = Pick<StreamOptions, "onResponse" | "signal">;
 type ProviderStreamCancel = (reason: Error) => void | Promise<void>;
 
-const providerAcceptanceObserver: unique symbol = Symbol("aurotrone.providerAcceptanceObserver");
+const providerAcceptanceObserver: unique symbol = Symbol("max.providerAcceptanceObserver");
 
 function readProviderAcceptanceObserver(options: unknown): ProviderAcceptanceObserver | undefined {
   if (options === null || typeof options !== "object") {

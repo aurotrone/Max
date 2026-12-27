@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { createConfigRuntimeEnv } from "../config/env-vars.js";
 import type { CapturedRuntimeConfigRead } from "../config/runtime-config-capture-state.js";
 import {
@@ -9,7 +9,7 @@ import {
   hashRuntimeConfigValue,
 } from "../config/runtime-snapshot.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { privateFileStore } from "../infra/private-file-store.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -28,7 +28,7 @@ import {
 import { resolveAuthProfileDatabasePath } from "./auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import { MODELS_JSON_STATE, publishModelsJsonCostSource } from "./models-config-state.js";
-import { planAurotroneModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
+import { planMaxModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
 import {
   capturePluginModelCatalogAuth,
   withPluginModelCatalogAuthObservations,
@@ -43,9 +43,9 @@ import {
 
 const log = createSubsystemLogger("agents/models-config");
 
-type ModelsConfigInput = AurotroneConfig | (() => Promise<CapturedRuntimeConfigRead>);
+type ModelsConfigInput = MaxConfig | (() => Promise<CapturedRuntimeConfigRead>);
 
-type EnsureAurotroneModelsJsonOptions = {
+type EnsureMaxModelsJsonOptions = {
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   preparedStaticProviderCatalog?: PreparedProviderStaticCatalog;
@@ -56,11 +56,11 @@ type EnsureAurotroneModelsJsonOptions = {
   onProviderCatalogOutcome?: (outcome: ProviderCatalogOutcome) => void;
 };
 
-type PlanAurotroneModelsJsonSourceOptions = EnsureAurotroneModelsJsonOptions & {
+type PlanMaxModelsJsonSourceOptions = EnsureMaxModelsJsonOptions & {
   authStore?: AuthProfileStore;
 };
 
-type PlannedAurotroneModelsJsonSource = Readonly<{
+type PlannedMaxModelsJsonSource = Readonly<{
   agentDir: string;
   modelsJsonContents: string | null;
   pluginCatalogs: readonly PersistedPluginModelCatalog[];
@@ -166,10 +166,10 @@ function materializePlannedPluginCatalogs(
     .toSorted((left, right) => left.pluginId.localeCompare(right.pluginId));
 }
 
-function resolveModelsConfigInput(config: AurotroneConfig): {
-  config: AurotroneConfig;
-  discoveryAuthConfig: AurotroneConfig;
-  sourceConfigForSecrets: AurotroneConfig;
+function resolveModelsConfigInput(config: MaxConfig): {
+  config: MaxConfig;
+  discoveryAuthConfig: MaxConfig;
+  sourceConfigForSecrets: MaxConfig;
 } {
   const runtimeSource = getRuntimeConfigSourceSnapshot();
   const projected = runtimeSource ? projectConfigOntoRuntimeSourceSnapshot(config) : config;
@@ -183,7 +183,7 @@ function resolveModelsConfigInput(config: AurotroneConfig): {
 async function prepareModelsConfigContext(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: EnsureAurotroneModelsJsonOptions = {},
+  options: EnsureMaxModelsJsonOptions = {},
 ): Promise<PreparedModelsConfigContext> {
   let ambientEnv = process.env;
   let resolved: ReturnType<typeof resolveModelsConfigInput>;
@@ -237,11 +237,11 @@ async function prepareModelsConfigContext(
   };
 }
 
-export async function ensureAurotroneModelsJsonWithInput(
+export async function ensureMaxModelsJsonWithInput(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: EnsureAurotroneModelsJsonOptions = {},
-): Promise<{ publishedSource?: Omit<PlannedAurotroneModelsJsonSource, "agentDir"> }> {
+  options: EnsureMaxModelsJsonOptions = {},
+): Promise<{ publishedSource?: Omit<PlannedMaxModelsJsonSource, "agentDir"> }> {
   const context = await prepareModelsConfigContext(config, agentDirOverride, options);
   const { agentDir } = context;
   const targetPath = path.join(agentDir, "models.json");
@@ -266,12 +266,12 @@ export async function ensureAurotroneModelsJsonWithInput(
     }
   }
 
-  let publishedSource: Omit<PlannedAurotroneModelsJsonSource, "agentDir"> | undefined;
+  let publishedSource: Omit<PlannedMaxModelsJsonSource, "agentDir"> | undefined;
   const pending = MODELS_JSON_STATE.writeQueue.enqueue(targetPath, async () => {
     const existingModelsFile = await readExistingModelsFile(targetPath);
     const authSnapshot = await capturePluginModelCatalogAuth(agentDir, context.env);
     const plan = await withPluginModelCatalogAuthObservations(authSnapshot, async () =>
-      planAurotroneModelsJson({
+      planMaxModelsJson({
         context,
         existingRaw: existingModelsFile.raw,
         existingParsed: existingModelsFile.parsed,
@@ -346,11 +346,11 @@ export async function ensureAurotroneModelsJsonWithInput(
   }
 }
 
-export async function planAurotroneModelsJsonSourceWithInput(
+export async function planMaxModelsJsonSourceWithInput(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: PlanAurotroneModelsJsonSourceOptions = {},
-): Promise<PlannedAurotroneModelsJsonSource> {
+  options: PlanMaxModelsJsonSourceOptions = {},
+): Promise<PlannedMaxModelsJsonSource> {
   const { authStore } = options;
   const context = await prepareModelsConfigContext(config, agentDirOverride, options);
   const { agentDir } = context;
@@ -360,7 +360,7 @@ export async function planAurotroneModelsJsonSourceWithInput(
     undefined,
     context.env,
   );
-  const plan = await planAurotroneModelsJson({
+  const plan = await planMaxModelsJson({
     context,
     ...(authStore ? { authStore } : {}),
     existingRaw: existingModelsFile.raw,

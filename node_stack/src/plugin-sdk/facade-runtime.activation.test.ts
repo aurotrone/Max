@@ -37,7 +37,7 @@ it.each(["sync", "async"])(
     for (const id of ["fixture", "broken", "other-platform"]) {
       writeFacadeFiles(path.join(root, id), {
         "package.json": { type: "commonjs" },
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id,
           ...(id === "other-platform"
             ? { enabledByDefaultOnPlatforms: [process.platform === "darwin" ? "linux" : "darwin"] }
@@ -53,7 +53,7 @@ it.each(["sync", "async"])(
     }
     resetFacadeRuntimeStateForTest();
     testing.setFacadeActivationCheckRuntimeForTest(activationRuntime);
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", root);
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", root);
     const invoke = (dirName = "fixture") =>
       Promise.resolve().then(() => load({ dirName, artifactBasename: "api.js" }));
     try {

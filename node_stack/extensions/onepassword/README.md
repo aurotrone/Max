@@ -1,11 +1,11 @@
-# @aurotrone/onepassword
+# @max/onepassword
 
-Resolve Aurotrone SecretRefs from 1Password and give agents access to a curated
+Resolve Max SecretRefs from 1Password and give agents access to a curated
 set of secrets with approval policy and audit history.
 
-The plugin is also included in Aurotrone. It uses the official `op` CLI and a
+The plugin is also included in Max. It uses the official `op` CLI and a
 1Password service account on the Gateway host. Follow the
-[1Password plugin guide](https://docs.aurotrone.ai/plugins/onepassword) to prepare
+[1Password plugin guide](https://docs.max.ai/plugins/onepassword) to prepare
 the CLI, token file, SecretRefs, and optional agent registry.
 
 The SecretRef integration and agent tool are separate, opt-in surfaces.
@@ -19,6 +19,6 @@ Requested secret values are visible to the model and stored in the session
 transcript. The model may also copy a value into later output. Keep access
 reasons non-sensitive because they are recorded in the audit history.
 
-`aurotrone onepassword status` reports local readiness without fetching a secret.
-`aurotrone onepassword audit` shows recent access outcomes. Installation does
+`max onepassword status` reports local readiness without fetching a secret.
+`max onepassword audit` shows recent access outcomes. Installation does
 not create a service account or grant access to a vault.

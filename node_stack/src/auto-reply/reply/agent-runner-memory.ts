@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import { resolveDefaultAgentId } from "../../agents/agent-scope-config.js";
 import { MemoryFlushToolsUnavailableError } from "../../agents/agent-tools.memory-flush.js";
 import { resolveBootstrapWarningSignaturesSeen } from "../../agents/bootstrap-budget.js";
@@ -334,7 +334,7 @@ export async function runMemoryFlushIfNeeded(
         const sessionRuntimeOverride = runOptions.agentHarnessRuntimeOverride;
         const keepPin =
           !sessionRuntimeOverride ||
-          (sessionRuntimeOverride === pinnedHarnessId && sessionRuntimeOverride !== "aurotrone");
+          (sessionRuntimeOverride === pinnedHarnessId && sessionRuntimeOverride !== "max");
         const runBaseParams = await buildEmbeddedRunExecutionParams({
           run: {
             ...maintenanceRun,

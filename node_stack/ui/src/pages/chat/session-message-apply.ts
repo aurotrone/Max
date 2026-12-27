@@ -3,8 +3,8 @@ import {
   readAssistantStreamSegmentIdentity,
   readSessionMessageIdentity,
   readSessionMessageSequence,
-} from "@aurotrone/gateway-client/browser";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { readPluginNoticeView } from "../../../../src/shared/plugin-notice.js";
 import { extractText } from "../../lib/chat/message-extract.ts";
 import { normalizeRoleForGrouping } from "../../lib/chat/message-normalizer.ts";
@@ -36,7 +36,7 @@ export function applySessionMessagePayload(
   const event = asNonArrayRecord(payload);
   const sourceMessage = event.message;
   const sourceRecord = asNonArrayRecord(sourceMessage);
-  const sourceMetadata = asNonArrayRecord(sourceRecord["__aurotrone"]);
+  const sourceMetadata = asNonArrayRecord(sourceRecord["__max"]);
   const incoming = readSessionMessageIdentity(sourceMessage, event);
   if (!incoming) {
     return;
@@ -89,7 +89,7 @@ export function applySessionMessagePayload(
       }
       assistantOwnerRunId = isAssistant ? ownerRunId : null;
       if (!ownerRunId) {
-        const deliveryMirror = asNonArrayRecord(sourceRecord.aurotroneDeliveryMirror);
+        const deliveryMirror = asNonArrayRecord(sourceRecord.maxDeliveryMirror);
         if (
           !isAssistant ||
           source.activeRunId ||
@@ -114,7 +114,7 @@ export function applySessionMessagePayload(
   }
   const message = {
     ...sourceRecord,
-    __aurotrone: {
+    __max: {
       ...sourceMetadata,
       ...(incoming.id ? { id: incoming.id } : {}),
       ...(incoming.idempotencyKey ? { idempotencyKey: incoming.idempotencyKey } : {}),

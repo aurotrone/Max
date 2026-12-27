@@ -39,7 +39,7 @@ function storeWith(profileId: string, overrides: Partial<OAuthCredential>): Auth
 }
 
 const oauthRef = {
-  source: "aurotrone-credentials",
+  source: "max-credentials",
   provider: "openai-codex",
   id: "0123456789abcdef0123456789abcdef",
 } as const;
@@ -83,7 +83,7 @@ async function writeRawAuthStore(agentDir: string, store: unknown): Promise<void
 }
 
 describe("stale OAuth profile shadow doctor repair", () => {
-  const envSnapshot = captureEnv(["AUROTRONE_AGENT_DIR", "AUROTRONE_STATE_DIR", "AUROTRONE_HOME"]);
+  const envSnapshot = captureEnv(["MAX_AGENT_DIR", "MAX_STATE_DIR", "MAX_HOME"]);
   let tempRoot = "";
   let stateDir = "";
   let childAgentDir = "";
@@ -91,13 +91,13 @@ describe("stale OAuth profile shadow doctor repair", () => {
 
   beforeEach(async () => {
     clearRuntimeAuthProfileStoreSnapshots();
-    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-stale-oauth-shadow-"));
+    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-stale-oauth-shadow-"));
     stateDir = path.join(tempRoot, "state");
     childAgentDir = path.join(stateDir, "agents", "telegram", "agent");
     now = Date.now();
     vi.spyOn(Date, "now").mockReturnValue(now);
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    process.env.AUROTRONE_HOME = stateDir;
+    process.env.MAX_STATE_DIR = stateDir;
+    process.env.MAX_HOME = stateDir;
   });
 
   afterEach(async () => {
@@ -139,8 +139,8 @@ describe("stale OAuth profile shadow doctor repair", () => {
     const injectedStateDir = path.join(tempRoot, "injected-state");
     const injectedEnv = {
       ...process.env,
-      AUROTRONE_STATE_DIR: injectedStateDir,
-      AUROTRONE_HOME: injectedStateDir,
+      MAX_STATE_DIR: injectedStateDir,
+      MAX_HOME: injectedStateDir,
     };
     saveAuthProfileStore(
       storeWith(profileId, {
@@ -169,13 +169,13 @@ describe("stale OAuth profile shadow doctor repair", () => {
     ]);
   });
 
-  it("repairs shadows against the AUROTRONE_AGENT_DIR shared-main store", async () => {
+  it("repairs shadows against the MAX_AGENT_DIR shared-main store", async () => {
     const profileId = "anthropic:default";
     const relocatedMainAgentDir = path.join(tempRoot, "relocated-main-agent");
     const env = {
       ...process.env,
-      AUROTRONE_AGENT_DIR: relocatedMainAgentDir,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_AGENT_DIR: relocatedMainAgentDir,
+      MAX_STATE_DIR: stateDir,
     };
     await writeRawAuthStore(relocatedMainAgentDir, shadowStore(profileId, now, "main"));
     await writeRawAuthStore(childAgentDir, shadowStore(profileId, now, "child"));
@@ -258,7 +258,7 @@ describe("stale OAuth profile shadow doctor repair", () => {
       expect(repair.changes).toEqual([]);
       expect(repair.warnings).toHaveLength(1);
       expect(repair.warnings[0]).toContain(
-        path.join("$AUROTRONE_HOME", "agents", "telegram", "agent", "auth-profiles.json"),
+        path.join("$MAX_HOME", "agents", "telegram", "agent", "auth-profiles.json"),
       );
       expect(repair.warnings[0]).toContain("Inspect or restore");
     },
@@ -297,10 +297,10 @@ describe("stale OAuth profile shadow doctor repair", () => {
     ]);
     const warnings = collectStaleOAuthProfileShadowWarnings({
       hits,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     expect(warnings[0]).toContain("stale OAuth auth profile anthropic:default");
-    expect(warnings[0]).toContain("aurotrone doctor --fix");
+    expect(warnings[0]).toContain("max doctor --fix");
     expect(loadPersistedAuthProfileStore(childAgentDir)?.profiles[profileId]).toBeDefined();
 
     await cleanupSessionStateForTest({ stateDir });
@@ -372,7 +372,7 @@ describe("stale OAuth profile shadow doctor repair", () => {
       expect(repair.warnings).toHaveLength(change === "corrupt legacy file" ? 1 : 0);
       if (change === "corrupt legacy file") {
         expect(repair.warnings[0]).toContain(
-          path.join("$AUROTRONE_HOME", "agents", "telegram", "agent", "auth-profiles.json"),
+          path.join("$MAX_HOME", "agents", "telegram", "agent", "auth-profiles.json"),
         );
       }
     },

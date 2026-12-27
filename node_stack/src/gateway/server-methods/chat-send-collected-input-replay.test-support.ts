@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { expect, it } from "vitest";
 import {
   listSessionPendingInputs,
@@ -14,7 +14,7 @@ import { readPendingInputSnapshotForTest } from "../../config/sessions/session-p
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { initializeGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { dispatchInboundMessageMock } from "../test-helpers.js";
 import { getTestPluginRegistry } from "../test-helpers.plugin-registry.js";
@@ -90,16 +90,16 @@ export function registerChatCollectedInputReplayCases(
       }
       if (legacy) {
         const legacyMessage = structuredClone(message);
-        delete legacyMessage["__aurotrone"]?.chatRequestIdentity;
-        delete legacyMessage["__aurotrone"]?.requesterOrigin;
+        delete legacyMessage["__max"]?.chatRequestIdentity;
+        delete legacyMessage["__max"]?.requesterOrigin;
         if (!recordedClient) {
-          delete legacyMessage["__aurotrone"]?.transport;
+          delete legacyMessage["__max"]?.transport;
         }
         const { timestamp: _timestamp, ...stableMessage } = legacyMessage;
         const legacyHash = createHash("sha256")
           .update(stableStringify(stableMessage))
           .digest("hex");
-        const database = openAurotroneAgentDatabase(
+        const database = openMaxAgentDatabase(
           toDatabaseOptions(resolveSqliteScope(fixture.scope)),
         );
         const seeded = database.db

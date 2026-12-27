@@ -1,5 +1,5 @@
 import type { AuthProfileStore } from "../../agents/auth-profiles.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { loadProviderUsageSummary } from "../../infra/provider-usage.load.js";
 import { PROVIDER_USAGE_TIMEOUT_MS } from "../../infra/provider-usage.shared.js";
 import type {
@@ -25,7 +25,7 @@ export type ProviderUsageStatus = Pick<
 
 type ProviderUsageCacheIdentity = {
   agentDir: string;
-  configRef: AurotroneConfig;
+  configRef: MaxConfig;
   credentialKey: string;
   providerKey: string;
 };
@@ -191,7 +191,7 @@ type ProviderUsageCacheParams = {
   agentId: string;
   agentDir: string;
   authStore?: AuthProfileStore;
-  configRef: AurotroneConfig;
+  configRef: MaxConfig;
   credentialKey: string;
   coldRead?: "refresh-marker";
   forceRefresh?: boolean;
@@ -263,7 +263,7 @@ export async function readProviderUsage(
 }
 
 export async function loadUsageStatusStaleWhileRevalidate(options: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   coldRead?: "refresh-marker";
 }): Promise<UsageSummary> {
   const snapshot = await getProviderUsageRuntimeSnapshot({ config: options.config });

@@ -113,7 +113,7 @@ async function postResponses(
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-aurotrone-scopes": "operator.write",
+      "x-max-scopes": "operator.write",
       ...headers,
     },
     body: JSON.stringify(body),
@@ -122,7 +122,7 @@ async function postResponses(
 }
 
 function post(body: Record<string, unknown> = {}, headers?: Record<string, string>) {
-  return postResponses(enabledPort, { model: "aurotrone", input: "hi", ...body }, headers);
+  return postResponses(enabledPort, { model: "max", input: "hi", ...body }, headers);
 }
 
 function responseEvent(events: ReturnType<typeof parseSseEvents>, name = "response.completed") {
@@ -131,7 +131,7 @@ function responseEvent(events: ReturnType<typeof parseSseEvents>, name = "respon
 
 function createStream() {
   return createOpenAiHttpTestClient(enabledPort).responses.stream({
-    model: "aurotrone",
+    model: "max",
     input: "hi",
   });
 }
@@ -171,7 +171,7 @@ function openRequest(stream: boolean, headers: Record<string, string> = {}) {
     headers: { "content-type": "application/json", ...headers },
   });
   request.on("error", () => {});
-  request.end(JSON.stringify({ stream, model: "aurotrone", input: "hi" }));
+  request.end(JSON.stringify({ stream, model: "max", input: "hi" }));
   return request;
 }
 
@@ -310,7 +310,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       return { payloads: [{ text: "hello" }] } as never;
     });
 
-    const res = await postResponses(enabledPort, { model: "aurotrone", input: "hi" });
+    const res = await postResponses(enabledPort, { model: "max", input: "hi" });
 
     expect(res.status).toBe(200);
     await res.text();
@@ -324,7 +324,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       mockAgentOnce([{ text: "" }]);
       const client = createOpenAiHttpTestClient(enabledPort);
       const request = {
-        model: "aurotrone",
+        model: "max",
         input: "Return the plain-text response.",
         text: { format: { type: "text" as const } },
       };
@@ -339,12 +339,12 @@ describe("OpenResponses HTTP API (e2e)", () => {
             textDeltas.push(event.delta);
           }
         }
-        expect(textDeltas.join("")).toBe("No response from Aurotrone.");
+        expect(textDeltas.join("")).toBe("No response from Max.");
         expect(eventTypes).toContain("response.completed");
       } else {
         const response = await client.responses.create({ ...request, stream: false });
         expect(response.status).toBe("completed");
-        expect(response.output_text).toBe("No response from Aurotrone.");
+        expect(response.output_text).toBe("No response from Max.");
       }
 
       expect(agentCommandMock).toHaveBeenCalledTimes(1);
@@ -416,7 +416,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       mockAgentOnce([{ text: "hello" }], meta);
       const res = await postResponses(
         enabledPort,
-        { model: "aurotrone", input: "hi", ...body },
+        { model: "max", input: "hi", ...body },
         headers,
       );
       expect(res.status).toBe(200);
@@ -428,8 +428,8 @@ describe("OpenResponses HTTP API (e2e)", () => {
       await expectInvalidRequest(await postResponses(enabledPort, body, headers), message);
       expect(agentCommandMock).not.toHaveBeenCalled();
     }
-    const request = { model: "aurotrone", input: "hi" };
-    const admin = { "x-aurotrone-scopes": "operator.admin, operator.write" };
+    const request = { model: "max", input: "hi" };
+    const admin = { "x-max-scopes": "operator.admin, operator.write" };
     try {
       testState.agentsConfig = { entries: { main: {} } };
       resetConfigRuntimeState();
@@ -440,7 +440,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       await reject({ model: "openai/", input: "hi" }, /Invalid `model`/);
       for (const key of ["subagent:spoofed", "harness:codex:supervision:spoofed-native-thread"]) {
         await reject(request, /cannot use reserved internal session namespaces/, {
-          "x-aurotrone-session-key": `agent:main:${key}`,
+          "x-max-session-key": `agent:main:${key}`,
         });
       }
       testState.agentsConfig = { ownership: "explicit", entries: { main: {}, beta: {} } };
@@ -448,25 +448,25 @@ describe("OpenResponses HTTP API (e2e)", () => {
       await accept(
         {},
         { sessionKey: expect.stringMatching(/^agent:beta:/), messageChannel: "webchat" },
-        { "x-aurotrone-agent-id": "beta" },
+        { "x-max-agent-id": "beta" },
       );
       await accept(
         {},
         { agentId: "beta", sessionKey: "agent:beta:openresponses:custom" },
         {
-          "x-aurotrone-agent-id": "beta",
-          "x-aurotrone-session-key": "agent:beta:openresponses:custom",
+          "x-max-agent-id": "beta",
+          "x-max-session-key": "agent:beta:openresponses:custom",
         },
       );
       await accept(
-        { model: "aurotrone/beta" },
+        { model: "max/beta" },
         { agentId: "beta", sessionKey: expect.stringMatching(/^agent:beta:/) },
       );
-      const headers = { "x-aurotrone-session-key": "conversation-42" };
+      const headers = { "x-max-session-key": "conversation-42" };
       mockAgentOnce([{ text: "first" }]);
       const initial = await postResponses(
         enabledPort,
-        { model: "aurotrone/beta", input: "first" },
+        { model: "max/beta", input: "first" },
         headers,
       );
       expect(initial.status).toBe(200);
@@ -475,53 +475,53 @@ describe("OpenResponses HTTP API (e2e)", () => {
       const expected = { agentId: "beta", sessionKey: "agent:beta:conversation-42" };
       expect(firstAgentOpts()).toMatchObject(expected);
       await accept(
-        { model: "aurotrone/beta", input: "second", previous_response_id: first.id },
+        { model: "max/beta", input: "second", previous_response_id: first.id },
         expected,
         headers,
       );
       testState.agentsConfig = { entries: { beta: {} } };
       resetConfigRuntimeState();
-      const alias = { "x-aurotrone-session-key": "agent:main:main" };
+      const alias = { "x-max-session-key": "agent:main:main" };
       const canonical = { agentId: "beta", sessionKey: "agent:beta:main" };
       await accept({}, canonical, alias);
       const previous = firstAgentOpts().runId;
       expect(previous).toMatch(/^resp_/);
       await accept({ previous_response_id: previous }, canonical, alias);
       await reject({ ...request, previous_response_id: previous }, /previous_response_id/, {
-        "x-aurotrone-session-key": canonical.sessionKey,
+        "x-max-session-key": canonical.sessionKey,
       });
       testState.agentsConfig = { entries: { main: {} } };
       resetConfigRuntimeState();
       await accept(
-        { model: "aurotrone/default" },
+        { model: "max/default" },
         { sessionKey: expect.stringMatching(/^agent:main:/) },
       );
       await reject(request, /Unknown agent 'missing-agent'/, {
-        "x-aurotrone-agent-id": "missing-agent",
+        "x-max-agent-id": "missing-agent",
       });
       await reject(
-        { ...request, model: "aurotrone/missing-agent" },
+        { ...request, model: "max/missing-agent" },
         /Unknown agent 'missing-agent'/,
       );
       await accept(
         {},
         { messageChannel: "custom-client-channel" },
         {
-          "x-aurotrone-message-channel": "custom-client-channel",
+          "x-max-message-channel": "custom-client-channel",
         },
       );
       await accept(
         {},
         { model: "openai/gpt-5.4" },
-        { ...admin, "x-aurotrone-model": "openai/gpt-5.4" },
+        { ...admin, "x-max-model": "openai/gpt-5.4" },
       );
-      await reject(request, /Invalid `x-aurotrone-model`/, {
+      await reject(request, /Invalid `x-max-model`/, {
         ...admin,
-        "x-aurotrone-model": "openai/",
+        "x-max-model": "openai/",
       });
       agentCommandMock.mockClear();
       const forbidden = await postResponses(enabledPort, request, {
-        "x-aurotrone-model": "openai/gpt-5.4",
+        "x-max-model": "openai/gpt-5.4",
       });
       expect(forbidden.status).toBe(403);
       expect(await forbidden.json()).toMatchObject({
@@ -646,7 +646,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
         total_tokens: 11,
       });
       await reject(
-        { model: "aurotrone", input: [{ type: "message", role: "system", content: "yo" }] },
+        { model: "max", input: [{ type: "message", role: "system", content: "yo" }] },
         /Missing user message/,
       );
     } finally {
@@ -883,7 +883,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
         enabledPort,
         {
           stream: true,
-          model: "aurotrone",
+          model: "max",
           input: "hi",
           tools,
         },
@@ -915,7 +915,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
   it("preserves declared owner identity for streaming and non-streaming private callers", async () => {
     await expectDeclaredHttpOwnerIdentity({
       post: (stream, headers) =>
-        postResponses(enabledPort, { stream, model: "aurotrone", input: "hi" }, headers),
+        postResponses(enabledPort, { stream, model: "max", input: "hi" }, headers),
       consume: async (response, stream) => {
         const body = await response.text();
         if (stream) {
@@ -948,7 +948,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
         post: (port, headers) =>
           postResponses(
             port,
-            { model: "aurotrone", input: "mutate foreign response session" },
+            { model: "max", input: "mutate foreign response session" },
             headers,
           ),
       });
@@ -957,7 +957,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
 
   it("preserves verified trusted-proxy owner identity for both response modes", async () => {
     await withEnvAsync(
-      { AUROTRONE_GATEWAY_TOKEN: undefined, AUROTRONE_GATEWAY_PASSWORD: undefined },
+      { MAX_GATEWAY_TOKEN: undefined, MAX_GATEWAY_PASSWORD: undefined },
       async () => {
         let server: Awaited<ReturnType<typeof startServer>> | undefined;
         const previousGatewayAuth = testState.gatewayAuth;
@@ -990,7 +990,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
             post: (stream, headers) =>
               postResponses(
                 port,
-                { stream, model: "aurotrone", input: "hi" },
+                { stream, model: "max", input: "hi" },
                 {
                   "x-forwarded-for": "198.51.100.42",
                   "x-forwarded-proto": "https",
@@ -1014,11 +1014,11 @@ describe("OpenResponses HTTP API (e2e)", () => {
             agentCommandMock.mockClear();
             const denied = await postResponses(
               port,
-              { model: "aurotrone", input: "hi" },
+              { model: "max", input: "hi" },
               {
                 ...trustedProxyHeaders,
-                "x-aurotrone-scopes": "operator.write",
-                "x-aurotrone-session-key": requestedSessionKey,
+                "x-max-scopes": "operator.write",
+                "x-max-session-key": requestedSessionKey,
               },
             );
             expect(denied.status).toBe(403);
@@ -1029,11 +1029,11 @@ describe("OpenResponses HTTP API (e2e)", () => {
           agentCommandMock.mockResolvedValueOnce({ payloads: [{ text: "hello" }] } as never);
           const allowed = await postResponses(
             port,
-            { model: "aurotrone", input: "hi" },
+            { model: "max", input: "hi" },
             {
               ...trustedProxyHeaders,
-              "x-aurotrone-scopes": "operator.admin, operator.write",
-              "x-aurotrone-session-key": "dashboard:incognito-openresponses-http",
+              "x-max-scopes": "operator.admin, operator.write",
+              "x-max-session-key": "dashboard:incognito-openresponses-http",
             },
           );
           expect(allowed.status).toBe(200);
@@ -1043,14 +1043,14 @@ describe("OpenResponses HTTP API (e2e)", () => {
           const privateContinuation = await postResponses(
             port,
             {
-              model: "aurotrone",
+              model: "max",
               input: "continue privately",
               previous_response_id: privateResponse.id,
             },
             {
               ...trustedProxyHeaders,
-              "x-aurotrone-scopes": "operator.admin, operator.write",
-              "x-aurotrone-session-key": "dashboard:incognito-openresponses-http",
+              "x-max-scopes": "operator.admin, operator.write",
+              "x-max-session-key": "dashboard:incognito-openresponses-http",
             },
           );
           await expectInvalidRequest(privateContinuation, /previous_response_id/);
@@ -1065,7 +1065,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
           };
           const aliceResponse = await postResponses(
             port,
-            { model: "aurotrone", user: "alice", input: "private alice history" },
+            { model: "max", user: "alice", input: "private alice history" },
             { ...forwardedHeaders, "x-forwarded-user": "Alice@example.com" },
           );
           expect(aliceResponse.status).toBe(200);
@@ -1083,7 +1083,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
             agentCommandMock.mockClear();
             const continuation = await postResponses(
               port,
-              { model: "aurotrone", previous_response_id: previousId, input: "continue history" },
+              { model: "max", previous_response_id: previousId, input: "continue history" },
               {
                 ...forwardedHeaders,
                 authorization: "Bearer different-forwarded-untrusted",
@@ -1107,12 +1107,12 @@ describe("OpenResponses HTTP API (e2e)", () => {
           agentCommandMock.mockClear();
           const unauthorized = await postResponses(
             port,
-            { model: "aurotrone", input: "hi" },
+            { model: "max", input: "hi" },
             {
               "x-forwarded-for": "198.51.100.42",
               "x-forwarded-proto": "https",
-              "x-aurotrone-scopes": "operator.admin, operator.write",
-              "x-aurotrone-sender-is-owner": "true",
+              "x-max-scopes": "operator.admin, operator.write",
+              "x-max-sender-is-owner": "true",
             },
           );
           expect(unauthorized.status).toBe(401);
@@ -1142,7 +1142,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
           post: (stream, headers) =>
             postResponses(
               port,
-              { ...(stream === undefined ? {} : { stream }), model: "aurotrone", input: "hi" },
+              { ...(stream === undefined ? {} : { stream }), model: "max", input: "hi" },
               headers,
             ),
           consume: ensureResponseConsumed,
@@ -1377,7 +1377,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
     const client = createOpenAiHttpTestClient(enabledPort);
     mockToolCalls("Let me check that.", [["call_1", "get_weather", '{"city":"Taipei"}']]);
     const first = await client.responses.create({
-      model: "aurotrone",
+      model: "max",
       input: "check the weather",
       tools: [{ ...WEATHER_TOOL[0], parameters: {}, strict: false }],
     });
@@ -1393,7 +1393,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
     });
     const second = await client.responses
       .stream({
-        model: "aurotrone",
+        model: "max",
         previous_response_id: first.id,
         input: [{ type: "function_call_output", call_id: "call_1", output: "" }],
       })
@@ -1436,7 +1436,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       try {
         agentCommandMock.mockClear();
         const res = await postResponses(claim.port, {
-          model: "aurotrone",
+          model: "max",
           input: buildUrlInputMessage({ kind: "input_file", text: "fetch this", url }),
         });
         await expectInvalidRequest(res, error);

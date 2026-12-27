@@ -1,11 +1,11 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resetGoogleVertexAdcState } from "./google-oauth.test-support.js";
 import { resolveGoogleVertexAuthorizedUserHeaders } from "./vertex-adc.js";
@@ -22,7 +22,7 @@ const success = () =>
   Response.json({ access_token: "synthetic-access", token_type: "Bearer", expires_in: 3600 });
 const authorized = { Authorization: "Bearer synthetic-access" };
 async function resetState() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetGoogleVertexAdcState();
 }
@@ -33,7 +33,7 @@ beforeEach(async () => {
   await resetState();
   root = mkdtempSync(path.join(os.tmpdir(), "vertex-refresh-owner-"));
   adcPath = path.join(root, "adc.json");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", adcPath);
   vi.stubEnv("GOOGLE_CLOUD_QUOTA_PROJECT", "");
   writeAdc();

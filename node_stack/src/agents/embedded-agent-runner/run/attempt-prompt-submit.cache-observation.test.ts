@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
@@ -14,7 +14,7 @@ import { submitEmbeddedAttemptPrompt } from "./attempt-prompt-submit.js";
 import { createBaseInput, createSession, sessionId } from "./attempt-prompt-submit.test-support.js";
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "0");
+  vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "0");
 });
 afterEach(() => {
   vi.unstubAllEnvs();

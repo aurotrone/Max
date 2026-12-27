@@ -1,11 +1,11 @@
-import { prependSystemPromptAdditionAfterCacheBoundary } from "@aurotrone/ai/internal/shared";
-import type { AurotroneConfig } from "../../config/config.js";
+import { prependSystemPromptAdditionAfterCacheBoundary } from "@max/ai/internal/shared";
+import type { MaxConfig } from "../../config/config.js";
 import { readActiveTranscriptEntryAnchorAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import type { MemoryCitationsMode } from "../../config/types.memory.js";
 import { boundContextEngineAssembly } from "../../context-engine/bounded-context.js";
 import {
-  AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+  MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
   type ContextEngineHostSupport,
 } from "../../context-engine/host-compat.js";
 import { resolveContextEngineTranscriptByteLimit } from "../../context-engine/registry.js";
@@ -118,7 +118,7 @@ function buildHarnessContextEngineRuntimeSettings(
   }
   const selectedId = params.contextEngine?.info.id;
   return buildContextEngineRuntimeSettings({
-    contextEngineHost: params.contextEngineHostSupport ?? AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+    contextEngineHost: params.contextEngineHostSupport ?? MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
     harnessId: params.harnessId,
     runtimeId: params.runtimeId,
     provider: params.providerId,
@@ -146,7 +146,7 @@ export async function bootstrapHarnessContextEngine(
     runtimeContext?: ContextEngineRuntimeContext;
     transcriptReadFence?: UserTurnTranscriptAdmissionReceipt;
     runMaintenance?: typeof runHarnessContextEngineMaintenance;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     warn: (message: string) => void;
   },
 ): Promise<void> {
@@ -484,7 +484,7 @@ export async function finalizeHarnessContextEngineTurn(
     runtimeContext?: ContextEngineRuntimeContext;
     runMaintenance?: typeof runHarnessContextEngineMaintenance;
     sessionManager?: unknown;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     warn: (message: string) => void;
     modelContextWindow?: number;
     abortSignal?: AbortSignal;
@@ -652,7 +652,7 @@ export async function runHarnessContextEngineMaintenance(
     executionMode?: "foreground" | "background";
     onDeferredMaintenance?: (promise: Promise<void>) => void;
     withSessionManagerRewriteLock?: <T>(operation: () => Promise<T> | T) => Promise<T>;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
   },
 ) {
   const runtimeSettings = buildHarnessContextEngineRuntimeSettings(params);

@@ -1,5 +1,5 @@
-import { ConnectErrorDetailCodes } from "@aurotrone/gateway-client/browser";
-import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import { ConnectErrorDetailCodes } from "@max/gateway-client/browser";
+import type { UsersMentionableResult } from "@max/gateway-protocol";
 import type { StoreSetter } from "solid-js";
 import {
   GatewayRequestError,

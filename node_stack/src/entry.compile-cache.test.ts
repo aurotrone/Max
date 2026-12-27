@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import { constants } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { Mock, MockInstance } from "vitest";
 import { CLI_PARENT_BOUND_PRELOAD } from "../cli-parent-lifetime.mjs";
@@ -47,9 +47,9 @@ vi.mock("node:child_process", async (importOriginal) => {
 vi.mock("./process/child-process-bridge.js", () => ({ attachChildProcessBridge }));
 
 import {
-  enableAurotroneCompileCache,
+  enableMaxCompileCache,
   resolveEntryInstallRoot,
-  respawnWithoutAurotroneCompileCacheIfNeeded as respawnCompileCache,
+  respawnWithoutMaxCompileCacheIfNeeded as respawnCompileCache,
 } from "./entry.compile-cache.js";
 import { resolveNodeCompileCacheEnv } from "./infra/node-compile-cache-env.js";
 
@@ -66,12 +66,12 @@ describe("entry compile cache", () => {
   const pending: Array<Promise<boolean>> = [];
   let writeStderr: MockInstance<typeof process.stderr.write>;
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-compile-cache-");
+    root = tempDirs.make("max-compile-cache-");
     entryFile = path.join(root, "dist", "entry.js");
     argv = [process.execPath, entryFile, "status", "--json"];
     vi.stubEnv("NODE_COMPILE_CACHE", path.join(root, ".node-cache"));
     vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", undefined);
-    vi.stubEnv("AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED", undefined);
+    vi.stubEnv("MAX_COMPILE_CACHE_DISABLED_RESPAWNED", undefined);
     enableCompileCache.mockReset().mockReturnValue({
       status: constants.compileCacheStatus.ALREADY_ENABLED,
       directory: path.join(root, ".node-cache"),
@@ -127,13 +127,13 @@ describe("entry compile cache", () => {
 
   function enableCache(env: NodeJS.ProcessEnv = {}) {
     vi.stubEnv("NODE_COMPILE_CACHE", env.NODE_COMPILE_CACHE);
-    enableAurotroneCompileCache({ currentFile: entryFile, installRoot: root });
+    enableMaxCompileCache({ currentFile: entryFile, installRoot: root });
   }
 
   it("resolves install roots from source and dist entry paths", () => {
-    expect(resolveEntryInstallRoot("/repo/aurotrone/src/entry.ts")).toBe("/repo/aurotrone");
-    expect(resolveEntryInstallRoot("/repo/aurotrone/dist/entry.js")).toBe("/repo/aurotrone");
-    expect(resolveEntryInstallRoot("/pkg/aurotrone/entry.js")).toBe("/pkg/aurotrone");
+    expect(resolveEntryInstallRoot("/repo/max/src/entry.ts")).toBe("/repo/max");
+    expect(resolveEntryInstallRoot("/repo/max/dist/entry.js")).toBe("/repo/max");
+    expect(resolveEntryInstallRoot("/pkg/max/entry.js")).toBe("/pkg/max");
   });
 
   it("activates compiled worker cache unless explicitly disabled", () => {
@@ -141,7 +141,7 @@ describe("entry compile cache", () => {
     enableCache();
     expect(enableCompileCache).toHaveBeenCalledTimes(1);
     vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", "1");
-    enableAurotroneCompileCache({ currentFile: entryFile, installRoot: root });
+    enableMaxCompileCache({ currentFile: entryFile, installRoot: root });
     expect(enableCompileCache).toHaveBeenCalledTimes(1);
   });
 
@@ -205,7 +205,7 @@ describe("entry compile cache", () => {
     }
     const standalone = mode === "standalone";
     if (standalone) {
-      vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${root}/`).href);
+      vi.stubGlobal("__maxStandaloneRootUrl", new URL(`file://${root}/`).href);
     }
     const { completion } = await startRespawn();
     expect(spawn).toHaveBeenCalledOnce();
@@ -216,7 +216,7 @@ describe("entry compile cache", () => {
         ? cli
         : ["--import", CLI_PARENT_BOUND_PRELOAD, "--no-warnings", entryFile, ...cli],
       options: {
-        env: { NODE_DISABLE_COMPILE_CACHE: "1", AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED: "1" },
+        env: { NODE_DISABLE_COMPILE_CACHE: "1", MAX_COMPILE_CACHE_DISABLED_RESPAWNED: "1" },
         stdio: ["inherit", "inherit", "inherit", "ipc"],
         detached:
           mode !== "interactive" &&
@@ -226,7 +226,7 @@ describe("entry compile cache", () => {
     });
     expect(options?.env?.NODE_COMPILE_CACHE).toBeUndefined();
     if (standalone) {
-      expect(options?.env?.AUROTRONE_CLI_RESPAWN_PARENT).toBe(String(process.pid));
+      expect(options?.env?.MAX_CLI_RESPAWN_PARENT).toBe(String(process.pid));
     }
     expect(attachChildProcessBridge).toHaveBeenCalledWith(child, expect.any(Function));
     child.emit("exit", 0, null);
@@ -258,7 +258,7 @@ describe("entry compile cache", () => {
         useSourceEntry();
       }
       if (install === "respawned") {
-        vi.stubEnv("AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED", "1");
+        vi.stubEnv("MAX_COMPILE_CACHE_DISABLED_RESPAWNED", "1");
       }
       argv = [process.execPath, entryFile, ...commands[command]];
       await withMockedPlatform(platform, async () => {
@@ -307,7 +307,7 @@ describe("entry compile cache", () => {
 
   it("awaits diagnostic setup while preserving the child environment snapshot", async () => {
     useSourceEntry();
-    vi.stubEnv("AUROTRONE_PROFILE", "before-diagnostics");
+    vi.stubEnv("MAX_PROFILE", "before-diagnostics");
     const writer = createDeferredCore<(message: string) => void>();
     const writeError = vi.fn();
     const prepareWriteError = vi.fn(() => writer.promise);
@@ -315,12 +315,12 @@ describe("entry compile cache", () => {
     try {
       expect(prepareWriteError).toHaveBeenCalledOnce();
       expect(spawn).not.toHaveBeenCalled();
-      vi.stubEnv("AUROTRONE_PROFILE", "after-diagnostics");
+      vi.stubEnv("MAX_PROFILE", "after-diagnostics");
     } finally {
       writer.resolve(writeError);
       await spawned.promise;
     }
-    expect(expectDefined(spawn.mock.calls[0], "respawn call")[2]?.env?.AUROTRONE_PROFILE).toBe(
+    expect(expectDefined(spawn.mock.calls[0], "respawn call")[2]?.env?.MAX_PROFILE).toBe(
       "before-diagnostics",
     );
     child.emit("error", new Error("spawn failed"));
@@ -351,7 +351,7 @@ it("loads packaged startup without the optional compile-cache export", async () 
   });
   const entry = await import("./entry.compile-cache.js");
   await expect(
-    entry.respawnWithoutAurotroneCompileCacheIfNeeded({
+    entry.respawnWithoutMaxCompileCacheIfNeeded({
       currentFile: "/fixture/dist/entry.js",
       env: {},
     }),

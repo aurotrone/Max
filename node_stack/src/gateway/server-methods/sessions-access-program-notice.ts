@@ -8,7 +8,7 @@ import {
   type TranscriptLease,
 } from "../../config/sessions/transcript-lease.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { resolveCompatibleCyberAccessProgram } from "../../shared/model-access-program.js";
@@ -17,7 +17,7 @@ import type { GatewayModelCatalogContext } from "./models-list-context.js";
 const log = createSubsystemLogger("gateway/access-program");
 
 export async function publishSessionPatchAccessProgramNotice(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   context: GatewayModelCatalogContext;
   agentId: string;
   sessionKey: string;

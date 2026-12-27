@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveMSTeamsPrivateQaRuntime } from "./private-runtime.js";
 
 const completeEnv = {
-  AUROTRONE_BUILD_PRIVATE_QA: "1",
+  MAX_BUILD_PRIVATE_QA: "1",
 };
 const completeBootstrap = {
   connectorUrl: "http://127.0.0.1:43123/",
@@ -25,11 +25,11 @@ describe("Microsoft Teams private QA runtime", () => {
       resolveMSTeamsPrivateQaRuntime(
         {
           ...completeEnv,
-          AUROTRONE_BUILD_PRIVATE_QA: undefined,
+          MAX_BUILD_PRIVATE_QA: undefined,
         },
         completeBootstrap,
       ),
-    ).toThrow("requires AUROTRONE_BUILD_PRIVATE_QA=1");
+    ).toThrow("requires MAX_BUILD_PRIVATE_QA=1");
   });
 
   it.each(["botToken"] as const)("rejects a partial private QA bootstrap missing %s", (missing) => {

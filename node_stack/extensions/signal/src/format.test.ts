@@ -6,7 +6,7 @@ describe("Signal formatting", () => {
     "set up a fallback model: https://gateway.example/control/settings/agents/writer#agent.model.fallbacks",
     "set up a fallback model in Settings → Models → More settings → Fallback model",
   ])("keeps provider recovery guidance readable in plain text (%s)", (guidance) => {
-    const text = `OpenAI reported a billing problem with the account Aurotrone uses. Send /model to choose another model, or ${guidance}.`;
+    const text = `OpenAI reported a billing problem with the account Max uses. Send /model to choose another model, or ${guidance}.`;
     expect(markdownToSignalText(text).text).toBe(text);
   });
 

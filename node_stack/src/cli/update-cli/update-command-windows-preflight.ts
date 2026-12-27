@@ -44,14 +44,14 @@ export function preflightWindowsUpdateTask(tag?: string, timeoutMs?: number): vo
 }
 
 export function windowsUpdateManualGuidance(tag?: string): string {
-  const targetTag = normalizePackageTagInput(tag, ["aurotrone"]) ?? "<target>";
+  const targetTag = normalizePackageTagInput(tag, ["max"]) ?? "<target>";
   if (isMainPackageTarget(targetTag)) {
-    return "Use aurotrone update --channel dev for the supported Git checkout and build flow.";
+    return "Use max update --channel dev for the supported Git checkout and build flow.";
   }
   const target = resolveGlobalInstallSpec({
-    packageName: "aurotrone",
+    packageName: "max",
     tag: targetTag,
   });
   const spec = /^[\w@.+-]+$/.test(target) ? target : quotePowerShellArg(target);
-  return `For a global npm installation, update manually: npm i -g ${spec} --allow-scripts=aurotrone, then aurotrone doctor --fix, then aurotrone gateway restart.`;
+  return `For a global npm installation, update manually: npm i -g ${spec} --allow-scripts=max, then max doctor --fix, then max gateway restart.`;
 }

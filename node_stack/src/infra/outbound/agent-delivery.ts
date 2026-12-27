@@ -1,9 +1,9 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelId, ChannelOutboundTargetMode } from "../../channels/plugins/types.public.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeOptionalAccountId } from "../../routing/account-id.js";
 import { buildAgentMainSessionKey, normalizeAgentId } from "../../routing/session-key.js";
 import { assertAgentDatabaseAdmitted } from "../../state/agent-database-admission.js";
@@ -118,7 +118,7 @@ function resolveAgentDeliveryPlan(params: {
 
 export async function resolveAgentDeliveryPlanWithSessionRoute(
   params: Parameters<typeof resolveAgentDeliveryPlan>[0] & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     currentSessionKey?: string;
     sessionRouteMode?: "plugin-only" | "allow-fallback";
@@ -253,7 +253,7 @@ export async function resolveAgentDeliveryPlanWithSessionRoute(
 }
 
 export async function resolveAgentExplicitRecipientSession(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   channel: string;
   to: string;
@@ -293,7 +293,7 @@ export async function resolveAgentExplicitRecipientSession(params: {
 }
 
 export async function resolveAgentOutboundTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   plan: AgentDeliveryPlan;
   targetMode?: ChannelOutboundTargetMode;
   validateExplicitTarget?: boolean;

@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -37,8 +37,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     resetPluginRuntimeStateForTest();
     vi.restoreAllMocks();
     for (const stateDir of tempDirs.dirs) {
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }),
       );
     }
     cleanup();
@@ -69,14 +69,14 @@ function currentSnapshot(hash: string, backend: string, workspaceDir?: string) {
 }
 
 it("keeps prepared CLI activation in the caller's machine-state root", async () => {
-  const compatRoot = tempDirs.make("aurotrone-cli-compat-");
-  const strictRoot = tempDirs.make("aurotrone-cli-strict-");
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const compatRoot = tempDirs.make("max-cli-compat-");
+  const strictRoot = tempDirs.make("max-cli-strict-");
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   try {
     await using cache = createPluginCache();
-    setTestEnvValue("AUROTRONE_STATE_DIR", strictRoot);
-    const compatEnv = { ...process.env, AUROTRONE_STATE_DIR: compatRoot };
-    const strictEnv = { ...process.env, AUROTRONE_STATE_DIR: strictRoot };
+    setTestEnvValue("MAX_STATE_DIR", strictRoot);
+    const compatEnv = { ...process.env, MAX_STATE_DIR: compatRoot };
+    const strictEnv = { ...process.env, MAX_STATE_DIR: strictRoot };
     writeConfigMachineState("plugins.bundledDiscovery", "compat", { env: compatEnv });
     writeConfigMachineState("plugins.bundledDiscovery", "allowlist", { env: strictEnv });
     clearBundledDiscoveryModeMemo();
@@ -103,7 +103,7 @@ it("keeps prepared CLI activation in the caller's machine-state root", async () 
       using sql = scoped(observeMainThreadSql());
       sql.calibrate();
       for (const env of [compatEnv, strictEnv, compatEnv]) {
-        setTestEnvValue("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+        setTestEnvValue("MAX_STATE_DIR", env.MAX_STATE_DIR);
         const enabled = env === compatEnv;
         expect(isCliProvider("scope-cli", config, snapshot)).toBe(enabled);
         inSnapshot(snapshot, () =>

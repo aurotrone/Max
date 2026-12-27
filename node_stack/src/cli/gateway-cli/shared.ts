@@ -24,8 +24,8 @@ export async function maybeExplainGatewayServiceStop() {
       : "Gateway service status unknown; if supervised, stop it first.",
   );
   const env = process.env;
-  const profile = env.AUROTRONE_PROFILE;
-  const hints = [`Tip: ${formatCliCommand("aurotrone gateway stop")}`];
+  const profile = env.MAX_PROFILE;
+  const hints = [`Tip: ${formatCliCommand("max gateway stop")}`];
   switch (process.platform) {
     case "darwin":
       hints.push(`Or: launchctl bootout gui/$UID/${resolveGatewayLaunchAgentLabel(profile)}`);

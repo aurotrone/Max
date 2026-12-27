@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { UpdateRunRecord } from "../../packages/gateway-protocol/src/schema/update-runs.js";
 import { resolveStateDir } from "../config/paths.js";
 import {
@@ -79,7 +79,7 @@ export function buildUpdateRunDebugReport(
     [side.version, side.sha?.slice(0, 12), side.buildId].map(text).filter(Boolean).join(" · ") ||
     "unknown";
   const head = [
-    "## Aurotrone update debug report",
+    "## Max update debug report",
     "",
     `- Run ID: \`${run.runId}\``,
     `- Trigger: ${run.trigger}`,
@@ -90,7 +90,7 @@ export function buildUpdateRunDebugReport(
     `- Target: channel ${text(run.target.channel) ?? "unknown"}, kind ${run.target.kind ?? "unknown"}, installation method ${run.target.installationMethod ?? "unknown"}, version ${text(run.target.version ?? run.target.tag) ?? "unknown"}`,
     `- Updater: ${timing.updater === "release" ? "release-managed" : "in-place"}`,
     `- Admission checks: ${admission.length ? admission.map((check) => `${text(check.name)} ${check.status}`).join(", ") : "not recorded"}`,
-    `- Gateway: Aurotrone ${VERSION}, ${process.platform}/${process.arch}, Node ${process.versions.node}`,
+    `- Gateway: Max ${VERSION}, ${process.platform}/${process.arch}, Node ${process.versions.node}`,
     `- Total ms: ${spanMs(timing.total)}`,
     `- Downtime ms: ${timing.downtime ? spanMs(timing.downtime) : "not recorded"}`,
     "",

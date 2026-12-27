@@ -1,9 +1,9 @@
 // @vitest-environment node
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { openaiMediaUnderstandingProvider } from "../extensions/openai/api.js";
 import { replaceSessionEntrySync } from "../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../src/config/types.js";
+import type { MaxConfig } from "../src/config/types.js";
 import { sessionReadHandlers } from "../src/gateway/server-methods/sessions-read.js";
 import { callGatewayHandler } from "../src/gateway/server-methods/skills.test-helpers.js";
 import { bindSessionRowProjection } from "../src/gateway/session-row-projection-access.js";
@@ -14,21 +14,21 @@ import { createPluginMetadataSnapshotFixture } from "../src/plugins/plugin-metad
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../src/plugins/runtime/generation-scope.js";
 import { captureGatewayRootWorkReleaseObserver } from "../src/process/gateway-work-admission.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 const sessionKey = "agent:researcher:catalog";
 
 it.each([false, true])(
   "uses the selected agent's transcription credentials (selected credentials: %s)",
   async (selectedHasCredentials) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "talk-catalog-session",
         prepareProfileCatalog: true,
         env: { OPENAI_API_KEY: undefined },
       },
       async (state) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...rolePolicyConfig(),
           agents: {
             ownership: "explicit",

@@ -35,8 +35,8 @@ it.skipIf(!resolveSystemBin("openssl"))(
 );
 
 it("keeps request credentials separate and closes reused sockets at host shutdown", async () => {
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
+  vi.stubEnv("MAX_PROXY_ACTIVE", "0");
   const sockets = new Set<Socket>();
   const closed: Promise<unknown>[] = [];
   await withServer(

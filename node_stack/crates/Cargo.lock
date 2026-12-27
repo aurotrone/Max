@@ -472,7 +472,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "aurotrone-gateway-client"
+name = "max-gateway-client"
 version = "0.1.0"
 dependencies = [
  "futures-util",
@@ -489,7 +489,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aurotrone-node-host"
+name = "max-node-host"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -497,7 +497,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hmac",
- "aurotrone-gateway-client",
+ "max-gateway-client",
  "serde",
  "serde_json",
  "sha2",

@@ -3,8 +3,8 @@ import {
   acquireFileLock as acquireFsSafeFileLock,
   drainFileLockManagerForTest,
   resetFileLockManagerForTest,
-} from "@aurotrone/fs-safe/file-lock";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/fs-safe/file-lock";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   inspectStaleLockOwner,
   isLockOwnerDefinitelyStale,
@@ -45,8 +45,8 @@ export type FileLockStaleError = Error & {
   lockPath: string;
 };
 
-const FILE_LOCK_MANAGER_KEY = "aurotrone.plugin-sdk.file-lock";
-const STALE_FILE_LOCK_RECLAIM_MANAGER_KEY = "aurotrone.plugin-sdk.stale-file-lock-reclaim";
+const FILE_LOCK_MANAGER_KEY = "max.plugin-sdk.file-lock";
+const STALE_FILE_LOCK_RECLAIM_MANAGER_KEY = "max.plugin-sdk.stale-file-lock-reclaim";
 let currentProcessStartTime: number | null | undefined;
 
 function getCurrentProcessStartTime(): number | null {

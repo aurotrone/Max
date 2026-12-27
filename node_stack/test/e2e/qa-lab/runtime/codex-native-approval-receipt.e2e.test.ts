@@ -11,14 +11,14 @@ import {
   startGatewayClientWhenEventLoopReady,
 } from "../../../../src/plugin-sdk/gateway-runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../../../src/state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../../../src/state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../../helpers/promise.js";
 
 const MODEL = "openai/gpt-5.6-luna";
@@ -27,7 +27,7 @@ const PRIVATE_COMMAND = "printf PRIVATE_CODEX_NATIVE_APPROVAL_COMMAND";
 const PRIVATE_THREAD_ID = "thread-private-native-approval";
 const PRIVATE_ITEM_ID = "item-private-native-approval";
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 type AppServerLogEntry = {
   id?: number | string;
@@ -55,7 +55,7 @@ type ApprovalIdentityRow = {
 };
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -74,8 +74,8 @@ function readJsonLines(filePath: string): AppServerLogEntry[] {
   }
 }
 
-function queryApproval(owner: AurotroneTestInstance, sql: string, ...args: string[]) {
-  const database = new DatabaseSync(path.join(owner.stateDir, "state", "aurotrone.sqlite"), {
+function queryApproval(owner: MaxTestInstance, sql: string, ...args: string[]) {
+  const database = new DatabaseSync(path.join(owner.stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -85,7 +85,7 @@ function queryApproval(owner: AurotroneTestInstance, sql: string, ...args: strin
   }
 }
 
-function readApprovalIdentity(testInstance: AurotroneTestInstance, approvalId: string) {
+function readApprovalIdentity(testInstance: MaxTestInstance, approvalId: string) {
   return queryApproval(
     testInstance,
     `SELECT approval.source_agent_id, approval.source_session_key, approval.source_run_id,
@@ -99,7 +99,7 @@ function readApprovalIdentity(testInstance: AurotroneTestInstance, approvalId: s
   ) as ApprovalIdentityRow | undefined;
 }
 
-function assertNoGenericDuplicate(testInstance: AurotroneTestInstance, approvalId: string) {
+function assertNoGenericDuplicate(testInstance: MaxTestInstance, approvalId: string) {
   const table = queryApproval(
     testInstance,
     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = ?",
@@ -145,7 +145,7 @@ function summarizeAppServerLog(filePath: string) {
   );
 }
 
-async function connectApprovalReviewer(testInstance: AurotroneTestInstance) {
+async function connectApprovalReviewer(testInstance: MaxTestInstance) {
   const connected = createDeferred();
   const client = new GatewayClient({
     url: `ws://127.0.0.1:${testInstance.port}`,
@@ -170,7 +170,7 @@ async function connectApprovalReviewer(testInstance: AurotroneTestInstance) {
   return client;
 }
 
-async function inspectReceipt(owner: AurotroneTestInstance, runId: string, approvalId: string) {
+async function inspectReceipt(owner: MaxTestInstance, runId: string, approvalId: string) {
   const result = await owner.cli(["audit", "--run", runId, "--explain", "--json"]);
   expect(result.code, result.stderr).toBe(0);
   const inspection = JSON.parse(result.stdout) as AuditRunInspectResult;
@@ -196,13 +196,13 @@ describe("Codex native approval receipt", () => {
         args: [fixture],
         requestTimeoutMs: REQUEST_TIMEOUT_MS,
       };
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "qa-codex-native-approval-receipt",
         env: {
-          AUROTRONE_AGENT_HARNESS_FALLBACK: "none",
-          AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_AGENT_HARNESS_FALLBACK: "none",
+          MAX_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
         },
         config: {
           logging: { audit: { enabled: true, executionIdentity: true } },
@@ -224,7 +224,7 @@ describe("Codex native approval receipt", () => {
       });
 
       const appServerLogPath = instance.state.path("codex-native-approval-app-server.jsonl");
-      instance.env.AUROTRONE_QA_CODEX_NATIVE_APPROVAL_LOG = appServerLogPath;
+      instance.env.MAX_QA_CODEX_NATIVE_APPROVAL_LOG = appServerLogPath;
       writePersistedAuthProfileStoreRaw(
         {
           version: 1,
@@ -242,7 +242,7 @@ describe("Codex native approval receipt", () => {
         },
         instance.state.agentDir(),
       );
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       await instance.startGateway();
       const reviewer = await connectApprovalReviewer(instance);
 

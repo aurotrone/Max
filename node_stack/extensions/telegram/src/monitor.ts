@@ -1,10 +1,10 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import { makeProxyFetch } from "max/plugin-sdk/fetch-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { waitForAbortSignal } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { resolveTelegramAccount } from "./accounts.js";
 import { isTelegramExecApprovalHandlerConfigured } from "./exec-approvals.js";

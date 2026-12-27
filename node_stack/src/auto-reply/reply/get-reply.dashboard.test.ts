@@ -11,9 +11,9 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { getAbortMemory, setAbortMemory } from "./abort-primitives.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
@@ -27,7 +27,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
   })),
 }));
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 const followupSessionKey = "agent:main:followup-payload-proof";
 afterEach(async () => {
   await state?.cleanup();
@@ -37,9 +37,9 @@ afterEach(async () => {
 });
 
 async function createCommandReplyFixture(label: string) {
-  const fixture = await createAurotroneTestState({
+  const fixture = await createMaxTestState({
     label,
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   state = fixture;
   const cfg = withFullRuntimeReplyConfig({
@@ -48,7 +48,7 @@ async function createCommandReplyFixture(label: string) {
         workspace: fixture.workspaceDir,
         skipBootstrap: true,
         model: { primary: "mock-openai/gpt-5.6-luna" },
-        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: { enabled: false },

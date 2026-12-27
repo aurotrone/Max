@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { OnePasswordBroker } from "./src/broker.js";
@@ -14,13 +14,13 @@ import { createTrustedNodeFixture } from "./src/trusted-node.test-support.js";
 const dirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
 
 function register(
-  current: () => AurotroneConfig = () => ({}),
+  current: () => MaxConfig = () => ({}),
   pluginConfig?: Record<string, unknown>,
   stateDir?: string,
 ) {
   const hooks = {
     registerCli: vi.fn(),
-    registerTool: vi.fn<AurotronePluginApi["registerTool"]>(),
+    registerTool: vi.fn<MaxPluginApi["registerTool"]>(),
     on: vi.fn(),
   };
   const openKeyedStore = vi.fn(() => new MemoryKeyedStore());
@@ -34,7 +34,7 @@ function register(
         state: {
           openKeyedStore,
           openKeyedStoreV2,
-          resolveStateDir: () => stateDir ?? "/tmp/aurotrone-onepassword-test",
+          resolveStateDir: () => stateDir ?? "/tmp/max-onepassword-test",
         },
       } as never,
       ...hooks,

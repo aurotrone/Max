@@ -1,5 +1,5 @@
 import type { SystemAgentChatQuestion } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef, normalizeSecretInputString } from "../config/types.secrets.js";
 import { resolveUserPath, shortenHomePath } from "../utils.js";
 import { createSetupTranslator, resolveWizardLocale } from "../wizard/i18n/index.js";
@@ -17,7 +17,7 @@ export async function buildOnboardingWelcome(params: {
     locale: params.locale === undefined ? undefined : resolveWizardLocale(params.locale),
   });
   const overview = await params.engine.loadOverview();
-  let authoredConfig: AurotroneConfig | undefined;
+  let authoredConfig: MaxConfig | undefined;
   if (overview.config.exists && overview.config.valid) {
     try {
       const { readConfigFileSnapshot } = await import("../config/config.js");
@@ -84,7 +84,7 @@ export async function buildOnboardingWelcome(params: {
   }
   if (!setupModel) {
     throw new Error(
-      "Aurotrone onboarding requires working inference first. Run `aurotrone onboard` on the machine running Aurotrone to configure and verify a default model.",
+      "Max onboarding requires working inference first. Run `max onboard` on the machine running Max to configure and verify a default model.",
     );
   }
 

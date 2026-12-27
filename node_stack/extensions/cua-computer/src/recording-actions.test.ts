@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, onTestFinished } from "vitest";
 import { driver, execution } from "./commands.test-helpers.js";
 import {
@@ -43,7 +43,7 @@ it("maps each recording tool while projecting only opaque resource handles", asy
   await fs.writeFile(path.join(turn, "action.json"), '{"tool":"click","arguments":{}}');
   const resourceHandle = recordingHandle(json);
   expect([active.root, "native-session"].filter((secret) => json.includes(secret))).toEqual([]);
-  expect(resourceHandle).toMatch(/^aurotrone:computer-resource:v1:/u);
+  expect(resourceHandle).toMatch(/^max:computer-resource:v1:/u);
 
   for (const [action, params, hidden] of [
     ["get_recording_state", {}, "/native/"],
@@ -66,15 +66,15 @@ it("maps each recording tool while projecting only opaque resource handles", asy
 });
 
 it("rejects malformed, absolute, traversal, and symlink-escaped replay resources", async () => {
-  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cua-resource-outside-"));
+  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "max-cua-resource-outside-"));
   onTestFinished(() => fs.rm(outside, { recursive: true, force: true }));
   const active = await createRecording();
 
   for (const resourceHandle of [
     "../outside",
     outside,
-    "aurotrone:computer-resource:v1:unknown",
-    "aurotrone:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000",
+    "max:computer-resource:v1:unknown",
+    "max:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000",
   ]) {
     await expect(active.act("replay_trajectory", { resourceHandle })).rejects.toThrow("COMPUTER_");
   }

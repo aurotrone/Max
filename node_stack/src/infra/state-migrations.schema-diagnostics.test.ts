@@ -4,18 +4,18 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   readPersistedQuarantineRow,
-  seedAurotroneDatabaseQuarantine,
-} from "../state/aurotrone-quarantine-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+  seedMaxDatabaseQuarantine,
+} from "../state/max-quarantine-store.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
   CRON_DEFAULT_STORE_IDENTITY_SCHEMA_VERSION,
   readCronDefaultStoreKeyInDatabase,
-} from "../state/aurotrone-state-db-cron-identity-migration.js";
+} from "../state/max-state-db-cron-identity-migration.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { formatSchemaMigrationFailure } from "./schema-migration-diagnostics.js";
 import {
@@ -28,7 +28,7 @@ import { createStateSchemaMigrationStep } from "./state-migrations.state-schema.
 import { createUpdateFailureFact } from "./update-failure-facts.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseAsync());
+afterEach(() => closeMaxStateDatabaseAsync());
 
 it.each(
   (
@@ -40,21 +40,21 @@ it.each(
   "preserves launch selector precedence in $mode with $selection selection",
   async ({ mode, selection }) => {
     const root = directories.make("schema-cron-selection-");
-    const stateDir = path.join(root, ".aurotrone");
-    const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
-    const configPath = path.join(root, "external", "aurotrone.json");
+    const stateDir = path.join(root, ".max");
+    const pathname = path.join(stateDir, "state", "max.sqlite");
+    const configPath = path.join(root, "external", "max.json");
     const env =
       selection === "homedir"
         ? {}
         : {
             HOME: root,
-            AUROTRONE_CONFIG_PATH: configPath,
-            ...(selection === "state" ? { AUROTRONE_STATE_DIR: stateDir } : {}),
+            MAX_CONFIG_PATH: configPath,
+            ...(selection === "state" ? { MAX_STATE_DIR: stateDir } : {}),
           };
-    const physicalEnv = { ...env, AUROTRONE_STATE_DIR: stateDir };
+    const physicalEnv = { ...env, MAX_STATE_DIR: stateDir };
     const options = { path: pathname, env: physicalEnv };
-    openAurotroneStateDatabase(options);
-    await closeAurotroneStateDatabaseAsync();
+    openMaxStateDatabase(options);
+    await closeMaxStateDatabaseAsync();
     const physicalKey = path.join(stateDir, "cron", "jobs.json");
     const configKey = path.join(path.dirname(configPath), "cron", "jobs.json");
     const before = (() => {
@@ -74,7 +74,7 @@ it.each(
     const quarantined =
       selection === "homedir" && mode !== "automatic" && mode !== "plugin-automatic";
     if (quarantined) {
-      seedAurotroneDatabaseQuarantine({
+      seedMaxDatabaseQuarantine({
         env: physicalEnv,
         path: pathname,
         kind: "state",
@@ -99,7 +99,7 @@ it.each(
     if (process.platform !== "win32") {
       expect(statSync(path.dirname(pathname)).mode & 0o777).toBe(0o700);
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     using db = openNodeSqliteDatabase(pathname, { readOnly: true });
     expect(readCronDefaultStoreKeyInDatabase(db)).toBe(
       selection === "config" ? configKey : physicalKey,
@@ -111,10 +111,10 @@ it.each(
 it("keeps the missing shared-state table and recovery advice in Doctor's refusal and log", async () => {
   const root = directories.make("schema-diagnostic-");
   const stateDir = path.join(root, "private state with spaces");
-  const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
-  const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
-  await closeAurotroneStateDatabaseAsync();
+  const pathname = path.join(stateDir, "state", "max.sqlite");
+  const env = { ...process.env, HOME: root, MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
+  await closeMaxStateDatabaseAsync();
   {
     using db = openNodeSqliteDatabase(pathname);
     db.exec("DROP TABLE apns_registration_tombstones;");
@@ -139,7 +139,7 @@ it("keeps the missing shared-state table and recovery advice in Doctor's refusal
       ),
     }),
   ]);
-  expect(refusal.message).toContain('rerun "aurotrone doctor --fix" against the same state/config');
+  expect(refusal.message).toContain('rerun "max doctor --fix" against the same state/config');
   expect(refusal.message).not.toContain(root);
 
   const logs: string[] = [];
@@ -148,11 +148,11 @@ it("keeps the missing shared-state table and recovery advice in Doctor's refusal
     warn: (message) => logs.push(message),
   });
   expect(logs.join("\n")).toContain("missing table apns_registration_tombstones");
-  expect(logs.join("\n")).toContain('rerun "aurotrone doctor --fix"');
+  expect(logs.join("\n")).toContain('rerun "max doctor --fix"');
   {
     using db = openNodeSqliteDatabase(pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(
       db.prepare("SELECT 1 FROM sqlite_schema WHERE name = ?").get("apns_registration_tombstones"),
@@ -177,7 +177,7 @@ it("preserves a native SQLite constraint code and object through finding redacti
     code: "step-refused",
     message: formatSchemaMigrationFailure(
       "Failed migrating shared state database schema",
-      "/private/database with spaces/aurotrone.sqlite",
+      "/private/database with spaces/max.sqlite",
       failure,
     ),
   });

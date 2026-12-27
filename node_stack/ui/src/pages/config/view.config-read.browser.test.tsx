@@ -155,7 +155,7 @@ it("dismisses the current invalid-config warning without promising a saved prefe
   });
   const warning = () => container.querySelector(".config-validity-warning");
   expect(warning()?.querySelector(".config-validity-warning__text")?.textContent).toBe(
-    "Aurotrone couldn’t validate the saved Gateway settings. Some settings may not work as expected.",
+    "Max couldn’t validate the saved Gateway settings. Some settings may not work as expected.",
   );
   const dismiss = warning()!.querySelector<HTMLButtonElement>("button")!;
   expect(dismiss.textContent).toBe("Dismiss warning");

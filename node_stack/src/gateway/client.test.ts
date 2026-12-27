@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { EventEmitter } from "node:events";
-import type { ProxylineOptions } from "@aurotrone/proxyline";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import type { ProxylineOptions } from "@max/proxyline";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_MODES,
@@ -247,7 +247,7 @@ function expectSecurityConnectError(
 ) {
   const error = firstMockArg(onConnectError, "connect error") as Error;
   expect(error.message).toContain("SECURITY ERROR");
-  expect(error.message).toContain("aurotrone doctor --fix");
+  expect(error.message).toContain("max doctor --fix");
   if (params?.expectTailscaleHint) {
     expect(error.message).toContain("Tailscale Serve.");
     expect(error.message).not.toContain("Funnel");
@@ -266,10 +266,10 @@ afterEach(restoreTimersAndMocks);
 
 describe("GatewayClient security checks", () => {
   const envSnapshot = captureEnv([
-    "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS",
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_PROXY_LOOPBACK_MODE",
-    "AUROTRONE_PROXY_CA_FILE",
+    "MAX_ALLOW_INSECURE_PRIVATE_WS",
+    "MAX_PROXY_ACTIVE",
+    "MAX_PROXY_LOOPBACK_MODE",
+    "MAX_PROXY_CA_FILE",
     "HTTP_PROXY",
     "HTTPS_PROXY",
     "http_proxy",
@@ -280,9 +280,9 @@ describe("GatewayClient security checks", () => {
 
   beforeEach(() => {
     envSnapshot.restore();
-    delete process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS;
-    delete process.env.AUROTRONE_PROXY_ACTIVE;
-    delete process.env.AUROTRONE_PROXY_LOOPBACK_MODE;
+    delete process.env.MAX_ALLOW_INSECURE_PRIVATE_WS;
+    delete process.env.MAX_PROXY_ACTIVE;
+    delete process.env.MAX_PROXY_LOOPBACK_MODE;
     delete process.env.HTTP_PROXY;
     installGlobalProxyMock.mockClear();
     proxylineStopMock.mockClear();
@@ -292,9 +292,9 @@ describe("GatewayClient security checks", () => {
 
   afterEach(async () => {
     envSnapshot.restore();
-    delete process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS;
-    delete process.env.AUROTRONE_PROXY_ACTIVE;
-    delete process.env.AUROTRONE_PROXY_LOOPBACK_MODE;
+    delete process.env.MAX_ALLOW_INSECURE_PRIVATE_WS;
+    delete process.env.MAX_PROXY_ACTIVE;
+    delete process.env.MAX_PROXY_LOOPBACK_MODE;
     delete process.env.HTTP_PROXY;
     stopMockedProxylineHandles(installGlobalProxyMock.mock.results);
     const { getActiveManagedProxyUrl } = await import("../infra/net/proxy/active-proxy-state.js");
@@ -311,10 +311,10 @@ describe("GatewayClient security checks", () => {
     { url: "wss://remote.example.com:18789", allowed: true },
     { url: "ws://192.168.1.100:18789", allowed: true },
     { url: "ws://[fe90::1]:18789", allowed: true },
-    { url: "ws://aurotrone-gateway.ai:18789", allowed: true, allowInsecure: true },
+    { url: "ws://max-gateway.ai:18789", allowed: true, allowInsecure: true },
   ])("enforces the transport policy for $url", ({ url, allowed, direct, allowInsecure }) => {
     if (allowInsecure) {
-      process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = "1";
+      process.env.MAX_ALLOW_INSECURE_PRIVATE_WS = "1";
     }
     const onConnectError = vi.fn();
     const client = createClient({ url, onConnectError });
@@ -335,8 +335,8 @@ describe("GatewayClient security checks", () => {
   });
 
   it("bootstraps inherited managed proxy routing before proxy-mode loopback WebSocket creation", () => {
-    process.env.AUROTRONE_PROXY_ACTIVE = "1";
-    process.env.AUROTRONE_PROXY_LOOPBACK_MODE = "proxy";
+    process.env.MAX_PROXY_ACTIVE = "1";
+    process.env.MAX_PROXY_LOOPBACK_MODE = "proxy";
     process.env.HTTP_PROXY = "http://127.0.0.1:3128";
     const onConnectError = vi.fn();
     const client = createClient({
@@ -361,8 +361,8 @@ describe("GatewayClient security checks", () => {
   });
 
   it("installs inherited loopback routing before WebSocket construction and forwards errors", () => {
-    process.env.AUROTRONE_PROXY_ACTIVE = "1";
-    process.env.AUROTRONE_PROXY_LOOPBACK_MODE = "gateway-only";
+    process.env.MAX_PROXY_ACTIVE = "1";
+    process.env.MAX_PROXY_LOOPBACK_MODE = "gateway-only";
     process.env.HTTP_PROXY = "http://127.0.0.1:3128";
     const onConnectError = vi.fn();
     const bypassDecisions: Array<boolean | undefined> = [];
@@ -501,7 +501,7 @@ describe("GatewayClient close handling", () => {
           throw new Error("close callback failed");
         }
       });
-      const env = { AUROTRONE_HOME: "/tmp/custom-aurotrone-home" };
+      const env = { MAX_HOME: "/tmp/custom-max-home" };
       const client = createClientWithIdentity("dev-1", onClose, { env, token });
       client.start();
       expect(getLatestWs().emitClose(1008, reason)).toBeUndefined();
@@ -1985,7 +1985,7 @@ describe("GatewayClient connect auth payload", () => {
     });
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: "/tmp/aurotrone-client-service-state",
+      MAX_STATE_DIR: "/tmp/max-client-service-state",
     } as NodeJS.ProcessEnv;
     const client = createClient({
       url: "ws://127.0.0.1:18789",
@@ -2275,7 +2275,7 @@ describe("GatewayClient connect auth payload", () => {
     }
   });
 
-  it.each([{ AUROTRONE_HOME: "/tmp/custom-aurotrone-home" }])(
+  it.each([{ MAX_HOME: "/tmp/custom-max-home" }])(
     "clears rejected stored tokens from the selected environment: %j",
     async (env) => {
       loadDeviceAuthTokenMock.mockReturnValue({

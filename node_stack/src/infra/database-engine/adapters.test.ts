@@ -29,7 +29,7 @@ describe("PostgreSQL adapter open failures", () => {
       databaseEngineAdapters.postgres.openConnection({
         anchor,
         schema: { id: "fixture", version: 1, sqlite: "" },
-        input: { connection, schemaPrefix: "aurotrone" },
+        input: { connection, schemaPrefix: "max" },
         storeId: "fixture",
         namespace: "fixture",
         openSqlite: () => {},

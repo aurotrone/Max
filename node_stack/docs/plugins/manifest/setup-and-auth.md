@@ -12,7 +12,7 @@ Manifest fields that setup, onboarding, and config UI surfaces read before plugi
 
 ## Native conversation discovery
 
-Plugins that expose conversations created outside Aurotrone declare `setup.nativeSessionCatalog` with a `label`, optional `description`, and optional `nodeCommands` naming their catalog read/list/resume commands.
+Plugins that expose conversations created outside Max declare `setup.nativeSessionCatalog` with a `label`, optional `description`, and optional `nodeCommands` naming their catalog read/list/resume commands.
 
 - Users turn discovery on or off with the plugin's `config.sessionCatalog.enabled`. Core checks it before catalog reads, lists, activity checks, and the declared node commands.
 - New declarations are off until the user opts in. Default `enabled` to `false` in your schema too; a schema default does not count as consent.
@@ -20,11 +20,11 @@ Plugins that expose conversations created outside Aurotrone declare `setup.nativ
 - Onboarding offers an unchecked enablement choice when all declared catalogs are off. Explicit values are always kept.
 - `legacyDefaultEnabled: true` is host-generated and preserves the implicit-on Claude/Codex behavior for existing configurations. Third-party manifests cannot use it.
 
-After changing these declarations in the Aurotrone repository, run `pnpm native-catalogs:gen`, then `pnpm native-catalogs:check` (part of `pnpm check`).
+After changing these declarations in the Max repository, run `pnpm native-catalogs:gen`, then `pnpm native-catalogs:check` (part of `pnpm check`).
 
 ## providerAuthChoices reference
 
-Each `providerAuthChoices` entry describes one onboarding or auth choice that Aurotrone can read before provider runtime loads. Setup resolves the entry's `provider` and `method` in your plugin; runtime wizard metadata does not need to repeat `choiceId`. Explicit `provider-plugin:<provider>:<method>` choices keep their encoded target.
+Each `providerAuthChoices` entry describes one onboarding or auth choice that Max can read before provider runtime loads. Setup resolves the entry's `provider` and `method` in your plugin; runtime wizard metadata does not need to repeat `choiceId`. Explicit `provider-plugin:<provider>:<method>` choices keep their encoded target.
 
 | Field                                | Type                                                                  | What it means                                                                                                                               |
 | ------------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Each `providerAuthChoices` entry describes one onboarding or auth choice that Au
 | `personalAccount`                    | `boolean`                                                             | Offer this method in Connected accounts; see [Personal accounts](#personal-accounts).                                                       |
 | `modelTarget`                        | `"utility"`                                                           | Set up the `utilityModel` instead of the primary model; see [Utility model choices](#utility-model-choices).                                |
 
-For `aurotrone onboard --auth-choice`, `oauth` maps to `setup-token`. `claude-cli` switches to `anthropic-cli` with a warning in interactive onboarding; with `--non-interactive`, onboarding stops and asks for `--auth-choice anthropic-cli`.
+For `max onboard --auth-choice`, `oauth` maps to `setup-token`. `claude-cli` switches to `anthropic-cli` with a warning in interactive onboarding; with `--non-interactive`, onboarding stops and asks for `--auth-choice anthropic-cli`.
 
 ### Local discovery
 
@@ -66,7 +66,7 @@ With `appGuidedDiscovery`, the auth method must expose:
 | `appGuidedSetup.prepare`            | Rechecks the selected model and returns a config proposal.                                                       |
 | `appGuidedSetup.detectAvailability` | Optional and read-only. Marks the choice as detected when the local service is reachable but no model qualifies. |
 
-Aurotrone saves any returned credential, runs one confirmation turn without tools, and activates the proposal only if it succeeds. After a failure the credential is kept for retry.
+Max saves any returned credential, runs one confirmation turn without tools, and activates the proposal only if it succeeds. After a failure the credential is kept for retry.
 
 A `detected-only` choice stays out of every picker and install row until a check succeeds; `detect` and `detectAvailability` must both apply the provider's real model eligibility rules. Users can still select it explicitly with the CLI. If all of a provider's setup methods require detection, its configured models are not offered until discovery confirms them, but the configuration is kept.
 
@@ -102,7 +102,7 @@ These are fields on the runtime auth method, not the manifest:
 | Field                                               | Use                                                                                                                                                                                                                                                                            |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `matchesPersonalAccount(credential, existing)`      | Proves that an OAuth reconnect is the same provider account. Match the complete identity, not only an email or workspace. Without proof, a new account slot is created. API keys and static tokens match by literal value.                                                     |
-| `revoke({ profileId, credential, config, signal })` | Adds a disconnect action beside **Sign out on this device**. Resolve when the grant is revoked or already invalid; Aurotrone then deletes the saved profile. Throw an `Error` with a user-facing message if the grant may still be active. The Gateway aborts after 30 seconds. |
+| `revoke({ profileId, credential, config, signal })` | Adds a disconnect action beside **Sign out on this device**. Resolve when the grant is revoked or already invalid; Max then deletes the saved profile. Throw an `Error` with a user-facing message if the grant may still be active. The Gateway aborts after 30 seconds. |
 | `disconnectLabel`                                   | Names the action. Default **Disconnect account**.                                                                                                                                                                                                                              |
 | `accountManagementUrl`, `accountManagementLabel`    | HTTPS link to the provider's connected-apps page. Default label **Manage connected apps**.                                                                                                                                                                                     |
 
@@ -143,11 +143,11 @@ Use `setup` for metadata that setup and onboarding need before runtime loads.
 | `providers`        | `object[]` | Provider setup descriptors.                                                                                                                                                                          |
 | `cliBackends`      | `string[]` | Setup-time backend ids. Top-level `cliBackends` still describes CLI inference backends.                                                                                                              |
 | `configMigrations` | `string[]` | Config migration ids owned by this plugin's setup surface.                                                                                                                                           |
-| `requiresRuntime`  | `boolean`  | `true`: setup also runs `setup-api`. `false`: descriptors are sufficient, and Aurotrone never runs `setup-api` or `aurotrone.setupEntry` (shipping one causes a diagnostic). Omitted: legacy fallback. |
+| `requiresRuntime`  | `boolean`  | `true`: setup also runs `setup-api`. `false`: descriptors are sufficient, and Max never runs `setup-api` or `max.setupEntry` (shipping one causes a diagnostic). Omitted: legacy fallback. |
 
 Keep normalized `setup.providers[].id` and `setup.cliBackends[]` values unique across plugins. Ambiguous ownership blocks setup lookup.
 
-Without an explicit `aurotrone.setupEntry`, Aurotrone looks for `setup-api` at the package root or in package-local `dist/`. Diagnostics report providers or CLI backends that `setup-api` registers without a matching manifest declaration.
+Without an explicit `max.setupEntry`, Max looks for `setup-api` at the package root or in package-local `dist/`. Diagnostics report providers or CLI backends that `setup-api` registers without a matching manifest declaration.
 
 `setup.providers[].authMethods` can produce simple setup choices when there is no setup entry or `requiresRuntime` is `false`. Use `providerAuthChoices` for custom labels, CLI flags, onboarding scope, and assistant metadata.
 

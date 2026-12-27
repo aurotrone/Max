@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../src/state/aurotrone-state-schema.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { MAX_STATE_SCHEMA_SQL } from "../src/state/max-state-schema.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const historicalColumns = (names: string, type = "TEXT") =>
   `${names.replaceAll(" ", ` ${type},\n  `)} ${type}`;
@@ -104,10 +104,10 @@ ${historicalIndex("operator_approvals", "runtime_pending", "runtime_epoch, appro
 `;
 
 function writeHistoricalCopiedStateFixture(stateDir: string): void {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   using database = new DatabaseSync(databasePath);
-  database.exec(AUROTRONE_STATE_SCHEMA_SQL);
+  database.exec(MAX_STATE_SCHEMA_SQL);
   database.exec(`
       DROP TABLE device_bootstrap_tokens;
       ${HISTORICAL_DEVICE_BOOTSTRAP_TOKENS_SQL}
@@ -128,7 +128,7 @@ it(
   "repairs the retained 2026.6.1-beta.1 shared state before gateway readiness",
   { timeout: 180_000 },
   async () => {
-    const instance = await createAurotroneTestInstance({ name: "doctor-copied-state" });
+    const instance = await createMaxTestInstance({ name: "doctor-copied-state" });
     try {
       writeHistoricalCopiedStateFixture(instance.stateDir);
 

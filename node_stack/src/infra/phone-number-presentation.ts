@@ -1,4 +1,4 @@
-import { formatInternationalPhoneNumberForDisplay } from "@aurotrone/normalization-core/phone-presentation";
+import { formatInternationalPhoneNumberForDisplay } from "@max/normalization-core/phone-presentation";
 
 export function formatPhoneNumberForCli(
   raw: string,

@@ -20,7 +20,7 @@ function packed(source?: string, entry: Record<string, string> | null = target) 
     },
     ...(entry ? { [runtime]: entry } : {}),
   };
-  writeFileSync(path.join(pkg, "package.json"), JSON.stringify({ name: "aurotrone", exports }));
+  writeFileSync(path.join(pkg, "package.json"), JSON.stringify({ name: "max", exports }));
   if (source !== undefined) {
     writeFileSync(path.join(pkg, target.default), source);
   }

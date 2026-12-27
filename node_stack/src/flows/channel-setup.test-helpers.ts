@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 
 type ChannelMeta = import("../channels/plugins/types.core.js").ChannelMeta;
@@ -38,7 +38,7 @@ export function makeCatalogEntry(
     id,
     pluginId: id,
     meta: makeMeta(id, label, overrides.meta),
-    install: { npmSpec: `@aurotrone/${id}` },
+    install: { npmSpec: `@max/${id}` },
     ...overrides,
   };
 }
@@ -81,7 +81,7 @@ type Install =
 export function createChannelSetupMocks() {
   const agentScope = {
     resolveAgentWorkspaceDir: vi.fn(
-      (_cfg?: unknown, _agentId?: unknown) => "/tmp/aurotrone-workspace",
+      (_cfg?: unknown, _agentId?: unknown) => "/tmp/max-workspace",
     ),
     resolveDefaultAgentId: vi.fn((_cfg?: unknown) => "default"),
   };
@@ -120,7 +120,7 @@ export function createChannelSetupMocks() {
       statusByChannel: new Map(),
       statusLines: [],
     })),
-    resolveChannelSetupWorkspaceDir: vi.fn((_cfg?: unknown) => "/tmp/aurotrone-workspace"),
+    resolveChannelSetupWorkspaceDir: vi.fn((_cfg?: unknown) => "/tmp/max-workspace"),
     findBundledSourceForCatalogChannel: vi.fn(() => undefined),
     noteChannelPrimer: vi.fn(),
     resolveCatalogChannelSelectionHint: vi.fn(() => "download from <npm>"),
@@ -159,8 +159,8 @@ export function createChannelSetupMocks() {
           plugin?.setupWizard,
       }),
       prompts: () => ({
-        maybeConfigureCommandOwner: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => cfg),
-        maybeConfigureDmPolicies: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => cfg),
+        maybeConfigureCommandOwner: vi.fn(async ({ cfg }: { cfg: MaxConfig }) => cfg),
+        maybeConfigureDmPolicies: vi.fn(async ({ cfg }: { cfg: MaxConfig }) => cfg),
         promptConfiguredAction: vi.fn(),
         promptRemovalAccountId: vi.fn(),
         formatAccountLabel: vi.fn(),

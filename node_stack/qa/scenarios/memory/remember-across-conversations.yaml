@@ -164,7 +164,7 @@ flow:
                   senderId: remember-group-member
                   senderName: Remember Group Member
                   text:
-                    expr: "`@aurotrone Stable QA movie night usual favorite snack preference: ${config.groupFact}. This applies only inside this group. Acknowledge briefly.`"
+                    expr: "`@max Stable QA movie night usual favorite snack preference: ${config.groupFact}. This applies only inside this group. Acknowledge briefly.`"
                 saveAs: lastInbound
               - call: waitForCompletedQaReply
                 args:
@@ -331,7 +331,7 @@ flow:
                         senderId: remember-group-member
                         senderName: Remember Group Member
                         text:
-                          expr: "`@aurotrone ${config.recallPrompt}`"
+                          expr: "`@max ${config.recallPrompt}`"
                       saveAs: lastInbound
                     - call: waitForCompletedQaReply
                       args:

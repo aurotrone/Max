@@ -1,4 +1,4 @@
-import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
+import { serveWorkerTasks } from "max/plugin-sdk/worker-task-server";
 import type { ReportWorkerRequest } from "./run-worker-contract.js";
 
 serveWorkerTasks(async (_input, channel) => {

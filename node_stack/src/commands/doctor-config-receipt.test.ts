@@ -3,11 +3,11 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import type { DoctorHealthFlowContext } from "../flows/doctor-health-contribution-types.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { finalizeDoctorConfigFlow } from "./doctor/finalize-config-flow.js";
 import { prepareDoctorConfigReferenceSource } from "./doctor/shared/config-flow-steps.js";
@@ -71,7 +71,7 @@ async function expectRefusal(ctx: DoctorHealthFlowContext, run: () => Promise<un
   expect(await files(directory)).toEqual(retained);
 }
 describe("Doctor receipt owner with real config files", () => {
-  afterEach(() => closeAurotroneStateDatabaseForTest());
+  afterEach(() => closeMaxStateDatabaseForTest());
   it.each([
     { include: false, authority: false },
     { include: true, authority: false },
@@ -80,7 +80,7 @@ describe("Doctor receipt owner with real config files", () => {
     "chains commits and refuses raw drift (include=$include, authority=$authority)",
     async ({ include, authority }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           gateway: { mode: "local" },
           agents: {
             entries: { main: include ? { $include: "./agent.json5" } : { name: "initial" } },
@@ -126,7 +126,7 @@ describe("Doctor receipt owner with real config files", () => {
   );
   it("creates a missing root, advances its receipt, and refuses an equal-byte active path", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       const ctx = await plan(configPath);
       expect(ctx.configResult.confirmedConfigSource?.hash).toBe(hashConfigRaw(null));
@@ -142,7 +142,7 @@ describe("Doctor receipt owner with real config files", () => {
       const { withEnvAsync } = await import("../test-utils/env.js");
       ctx.cfg = { ...ctx.cfg, gateway: { ...ctx.cfg.gateway, port: 19091 } };
       await expectRefusal(ctx, () =>
-        withEnvAsync({ AUROTRONE_CONFIG_PATH: alternate }, () => runWriteConfigHealth(ctx)),
+        withEnvAsync({ MAX_CONFIG_PATH: alternate }, () => runWriteConfigHealth(ctx)),
       );
     });
   });

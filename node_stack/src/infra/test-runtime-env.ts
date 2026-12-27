@@ -11,7 +11,7 @@ export function isVitestRuntimeEnv(env: NodeJS.ProcessEnv = process.env): boolea
 
 export function isFastTestRuntimeEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    env.AUROTRONE_TEST_FAST === "1" &&
+    env.MAX_TEST_FAST === "1" &&
     (isVitestRuntimeEnv(env) || (env !== process.env && isVitestRuntimeEnv(process.env)))
   );
 }

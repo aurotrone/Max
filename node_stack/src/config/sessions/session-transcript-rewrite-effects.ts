@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   isUserMessage,
   projectRecordedModelPrompt,
 } from "../../sessions/user-turn-transcript.message.js";
 import { normalizePersistedSteerTargetRunId } from "../../sessions/user-turn-transcript.metadata.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import {
   extractTranscriptIndexEntry,
   hasTranscriptMessage,
@@ -38,11 +38,11 @@ export function transcriptRewritePreservesAdmission(
   const before: unknown = JSON.parse(beforeJson);
   const after: unknown = JSON.parse(afterJson);
   const beforeMessage = isRecord(before) ? asOptionalRecord(before.message) : undefined;
-  const beforeMetadata = asOptionalRecord(beforeMessage?.["__aurotrone"]);
-  if (isAurotroneDeliveryMirrorAssistantMessage(beforeMessage)) {
+  const beforeMetadata = asOptionalRecord(beforeMessage?.["__max"]);
+  if (isMaxDeliveryMirrorAssistantMessage(beforeMessage)) {
     const message =
       isRecord(after) && after.type === "message" ? asOptionalRecord(after.message) : undefined;
-    const metadata = asOptionalRecord(message?.["__aurotrone"]);
+    const metadata = asOptionalRecord(message?.["__max"]);
     if (
       !message ||
       metadata?.importedFrom !== "claude-cli" ||
@@ -51,7 +51,7 @@ export function transcriptRewritePreservesAdmission(
       return false;
     }
     if (beforeMetadata === undefined && Object.keys(metadata).length === 0) {
-      delete message["__aurotrone"];
+      delete message["__max"];
     }
     return isDeepStrictEqual(before, after);
   }
@@ -61,7 +61,7 @@ export function transcriptRewritePreservesAdmission(
     if (!isRecord(event) || event.type !== "message" || !isUserMessage(event.message)) {
       return false;
     }
-    const metadata = event.message["__aurotrone"];
+    const metadata = event.message["__max"];
     if (metadata !== undefined && !isRecord(metadata)) {
       return false;
     }
@@ -95,7 +95,7 @@ export function transcriptRewritePreservesAdmission(
         delete metadata.modelPromptProjection;
       }
       if (Object.keys(metadata).length === 0) {
-        delete event.message["__aurotrone"];
+        delete event.message["__max"];
       }
     }
   }

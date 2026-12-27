@@ -1,4 +1,4 @@
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildCodexAppInventoryCacheKey,
@@ -237,7 +237,7 @@ describe("Codex plugin status command", () => {
     [
       { disabled: true },
       [
-        "Aurotrone app access: disabled",
+        "Max app access: disabled",
         "/codex plugins enable notes@company-tools",
         "enabled: true; callable: true",
         appUrl,

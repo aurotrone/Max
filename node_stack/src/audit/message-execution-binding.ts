@@ -6,22 +6,22 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
-import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
+import { tableExists, tableHasColumn } from "../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 import {
   parseExecutionIdentityAdmissionToken,
   type ExecutionIdentityAdmissionToken,
 } from "./execution-identity-admission.js";
 
 type ExecutionBindingDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "execution_identity_contexts" | "outbound_message_execution_bindings"
 >;
 const ensuredTerminalBindingDatabases = new WeakSet<EngineConnection>();
@@ -54,7 +54,7 @@ export function hasMessageExecutionBindingColumns(
 }
 
 function terminalBindingSchemaSql(): string {
-  return getAurotroneStateFeatureSchemaSql("outbound_message_execution_bindings", {
+  return getMaxStateFeatureSchemaSql("outbound_message_execution_bindings", {
     endMarker:
       "  ON outbound_message_execution_bindings (context_id, execution_id, run_id, event_id);",
     errorMessage: "canonical outbound message execution binding schema is missing",
@@ -67,13 +67,13 @@ const ensureTerminalBindingSchema = createSqliteSchemaEnsurer(terminalBindingSch
 });
 
 export function ensureTerminalMessageExecutionBindingSchema(
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): void {
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   if (ensuredTerminalBindingDatabases.has(database.db)) {
     return;
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       if (isPostgresSqlConnection(db)) {
         ensureStatePostgresFragment(db, "outbound_message_execution_bindings");

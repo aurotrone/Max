@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTalkTtsConfig } from "../gateway/talk/handlers/speech-config.js";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
@@ -40,7 +40,7 @@ const { postJsonRequestMock, resolveProviderHttpRequestConfigMock } = vi.hoisted
 }));
 
 // mock-isolation: Capture speech HTTP requests while retaining real response decoding, with no network access.
-vi.mock("aurotrone/plugin-sdk/provider-http", async () => {
+vi.mock("max/plugin-sdk/provider-http", async () => {
   const { assertOkOrThrowHttpError, readProviderBinaryResponse } =
     await import("../agents/provider-http-errors.js");
   return {

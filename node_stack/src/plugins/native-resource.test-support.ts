@@ -3,9 +3,9 @@ import type { DatabaseSync } from "node:sqlite";
 
 export function nativeFixtureEnv(dir: string, stateDir = dir) {
   return {
-    AUROTRONE_HOME: dir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(dir, "config.json"),
+    MAX_HOME: dir,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(dir, "config.json"),
   };
 }
 

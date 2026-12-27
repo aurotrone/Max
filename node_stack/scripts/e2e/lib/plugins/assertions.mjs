@@ -12,7 +12,7 @@ import {
 } from "../aurohub-artifact-assertions.mjs";
 import { readPositiveIntEnv } from "../env-limits.mjs";
 import { readJson } from "../fixtures/common.mjs";
-import { assertRealPathInside, resolveHomePath } from "../aurotrone-state-paths.mjs";
+import { assertRealPathInside, resolveHomePath } from "../max-state-paths.mjs";
 import {
   readPluginInstallRecords,
   writePluginInstallIndexForE2E,
@@ -22,18 +22,18 @@ import { fileContainsText } from "../release-assertion-files.mjs";
 import { readTextFileTail } from "../text-file-utils.mjs";
 
 const command = process.argv[2];
-const scratchRoot = process.env.AUROTRONE_PLUGINS_TMP_DIR || os.tmpdir();
+const scratchRoot = process.env.MAX_PLUGINS_TMP_DIR || os.tmpdir();
 const scratchFile = (name) => path.join(scratchRoot, name);
 const ERROR_DETAIL_TAIL_BYTES = 16 * 1024;
 
 function readAuroHubPreflightLimits() {
-  const timeoutMs = readPositiveIntEnv("AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS", 30_000);
+  const timeoutMs = readPositiveIntEnv("MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS", 30_000);
   if (timeoutMs > 2_147_483_647) {
-    throw new Error(`invalid AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: ${timeoutMs}`);
+    throw new Error(`invalid MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: ${timeoutMs}`);
   }
   return {
     bodyMaxBytes: readPositiveIntEnv(
-      "AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_BODY_MAX_BYTES",
+      "MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_BODY_MAX_BYTES",
       1024 * 1024,
     ),
     timeoutMs,
@@ -79,10 +79,10 @@ function getInstallRecords() {
 }
 
 function openAuroConfigPath() {
-  return path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  return path.join(process.env.HOME, ".max", "max.json");
 }
 
-function readAurotroneConfig() {
+function readMaxConfig() {
   const configPath = openAuroConfigPath();
   if (!fs.existsSync(configPath)) {
     return {};
@@ -91,13 +91,13 @@ function readAurotroneConfig() {
     return readJson(configPath);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`failed to read Aurotrone config ${configPath}: ${message}`, { cause: error });
+    throw new Error(`failed to read Max config ${configPath}: ${message}`, { cause: error });
   }
 }
 
-const pluginUninstallMode = process.env.AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE ?? "current";
+const pluginUninstallMode = process.env.MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE ?? "current";
 if (!new Set(["current", "legacy"]).has(pluginUninstallMode)) {
-  throw new Error(`invalid AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: ${pluginUninstallMode}`);
+  throw new Error(`invalid MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: ${pluginUninstallMode}`);
 }
 
 function assertPluginUninstallConfigState(config, pluginId, label = pluginId) {
@@ -127,7 +127,7 @@ function assertPluginRemoved(params) {
     throw new Error(`${params.pluginId} install record still present after uninstall`);
   }
 
-  const config = readAurotroneConfig();
+  const config = readMaxConfig();
   assertPluginUninstallConfigState(config, params.pluginId);
   if ((config.plugins?.allow || []).includes(params.pluginId)) {
     throw new Error(`${params.pluginId} allowlist entry still present after uninstall`);
@@ -186,7 +186,7 @@ function recordFixturePluginTrust() {
   const pluginId = process.argv[3];
   const pluginRoot = process.argv[4];
   const enabled = process.argv[5] === "1";
-  const configPath = path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(process.env.HOME, ".max", "max.json");
   const config = fs.existsSync(configPath) ? readJson(configPath) : {};
   const plugins = (config.plugins ??= {});
   const entries = (plugins.entries ??= {});
@@ -445,7 +445,7 @@ function assertGitPlugin() {
   if (!installPath || !fs.existsSync(installPath)) {
     throw new Error(`git install path missing on disk: ${installPath}`);
   }
-  const gitRoot = path.join(process.env.HOME, ".aurotrone", "git");
+  const gitRoot = path.join(process.env.HOME, ".max", "git");
   if (!installPath.endsWith(`${path.sep}repo`)) {
     throw new Error(`git install path should point at cloned repo root: ${installPath}`);
   }
@@ -558,10 +558,10 @@ function assertNpmPlugin() {
   if (record.source !== "npm") {
     throw new Error(`unexpected npm install source: ${record.source}`);
   }
-  if (record.spec !== "@aurotrone/demo-plugin-npm@0.0.1") {
+  if (record.spec !== "@max/demo-plugin-npm@0.0.1") {
     throw new Error(`unexpected npm spec: ${record.spec}`);
   }
-  if (record.resolvedName !== "@aurotrone/demo-plugin-npm") {
+  if (record.resolvedName !== "@max/demo-plugin-npm") {
     throw new Error(`unexpected npm resolved name: ${record.resolvedName}`);
   }
   if (record.resolvedVersion !== "0.0.1") {
@@ -620,11 +620,11 @@ function assertNpmPluginUninstalled(keepFiles) {
 }
 
 function assertNpmPluginReinstalled() {
-  if (process.env.AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE === "explicit") {
+  if (process.env.MAX_FROZEN_TARGET_PLUGIN_REINSTALL_MODE === "explicit") {
     return;
   }
   const pluginId = "demo-plugin-npm";
-  if (readAurotroneConfig().plugins?.entries?.[pluginId]?.enabled !== true) {
+  if (readMaxConfig().plugins?.entries?.[pluginId]?.enabled !== true) {
     throw new Error(
       "forced npm reinstall did not replace the uninstall marker with enabled config",
     );
@@ -636,17 +636,17 @@ function assertNpmPluginReinstalled() {
   }
 }
 
-function assertInvalidAurotroneExtensionsRejected() {
+function assertInvalidMaxExtensionsRejected() {
   const pluginId = "demo-plugin-invalid-metadata";
-  for (const expected of ["aurotrone.extensions[1]", "non-empty string"]) {
+  for (const expected of ["max.extensions[1]", "non-empty string"]) {
     assertTextFileIncludes(
-      scratchFile("plugins-invalid-aurotrone-extensions.log"),
+      scratchFile("plugins-invalid-max-extensions.log"),
       expected,
       "malformed metadata install output",
     );
   }
 
-  const list = readJson(scratchFile("plugins-invalid-aurotrone-extensions-list.json"));
+  const list = readJson(scratchFile("plugins-invalid-max-extensions-list.json"));
   if ((list.plugins || []).some((entry) => entry.id === pluginId)) {
     throw new Error(`${pluginId} listed after rejected install`);
   }
@@ -656,7 +656,7 @@ function assertInvalidAurotroneExtensionsRejected() {
     throw new Error(`${pluginId} install record persisted after rejected install`);
   }
 
-  const managedInstallPath = path.join(process.env.HOME, ".aurotrone", "extensions", pluginId);
+  const managedInstallPath = path.join(process.env.HOME, ".max", "extensions", pluginId);
   if (fs.existsSync(managedInstallPath)) {
     throw new Error(`${pluginId} managed install directory exists after rejected install`);
   }
@@ -712,7 +712,7 @@ async function assertAuroHubPreflight() {
   const limits = readAuroHubPreflightLimits();
   const packageName = parseAuroHubPackageName(spec);
   const baseUrl = (
-    process.env.AUROTRONE_AUROHUB_URL ||
+    process.env.MAX_AUROHUB_URL ||
     process.env.AUROHUB_URL ||
     "https://aurohub.ai"
   ).replace(/\/+$/, "");
@@ -803,7 +803,7 @@ function assertAuroHubInstalled() {
   if (!fs.existsSync(installPath)) {
     throw new Error(`AuroHub install path missing on disk: ${installPath}`);
   }
-  const extensionsRoot = path.join(process.env.HOME, ".aurotrone", "extensions");
+  const extensionsRoot = path.join(process.env.HOME, ".max", "extensions");
   assertRealPathInside(extensionsRoot, installPath, "AuroHub install path");
   if (record.artifactKind === "npm-pack") {
     assertAuroHubExternalInstallContract(installPath, "AuroHub");
@@ -826,7 +826,7 @@ function assertAuroHubRemoved() {
     throw new Error(`AuroHub install record still present after uninstall: ${pluginId}`);
   }
 
-  const configAfterUninstallPath = path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  const configAfterUninstallPath = path.join(process.env.HOME, ".max", "max.json");
   const configAfterUninstall = fs.existsSync(configAfterUninstallPath)
     ? readJson(configAfterUninstallPath)
     : {};
@@ -870,7 +870,7 @@ const commands = {
   "plugin-npm-retained": () => assertNpmPluginUninstalled(true),
   "plugin-npm-reinstalled": assertNpmPluginReinstalled,
   "plugin-npm-removed": () => assertNpmPluginUninstalled(false),
-  "invalid-aurotrone-extensions": assertInvalidAurotroneExtensionsRejected,
+  "invalid-max-extensions": assertInvalidMaxExtensionsRejected,
   "bundle-disabled": assertClaudeBundleDisabled,
   "bundle-inspect": assertClaudeBundleInspect,
   "slash-install": assertSlashInstall,

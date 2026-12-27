@@ -1,5 +1,5 @@
 import type { RequestListener } from "node:http";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import { deriveDefaultBrowserCdpPortRange } from "../config/port-defaults.js";
 import * as browserServer from "../server.js";
@@ -22,7 +22,7 @@ type HarnessState = {
       cdpPort?: number;
       cdpUrl?: string;
       color: string;
-      driver?: "aurotrone" | "existing-session";
+      driver?: "max" | "existing-session";
       attachOnly?: boolean;
     }
   >;
@@ -40,7 +40,7 @@ const state: HarnessState = {
   cfgEvaluateEnabled: true,
   cfgExtraArgs: [],
   cfgSsrfPolicy: undefined,
-  cfgDefaultProfile: "aurotrone",
+  cfgDefaultProfile: "max",
   cfgProfiles: {},
   tabUrl: "https://example.com",
   prevGatewayPort: undefined,
@@ -77,10 +77,10 @@ export function getBrowserControlServerBaseUrl(): string {
 
 function restoreGatewayPortEnv(prevGatewayPort: string | undefined): void {
   if (prevGatewayPort === undefined) {
-    delete process.env.AUROTRONE_GATEWAY_PORT;
+    delete process.env.MAX_GATEWAY_PORT;
     return;
   }
-  process.env.AUROTRONE_GATEWAY_PORT = prevGatewayPort;
+  process.env.MAX_GATEWAY_PORT = prevGatewayPort;
 }
 
 export function setBrowserControlServerEvaluateEnabled(enabled: boolean): void {
@@ -105,7 +105,7 @@ export function setBrowserControlServerTabUrl(url: string): void {
 
 export function setBrowserControlServerProfiles(
   profiles: HarnessState["cfgProfiles"],
-  defaultProfile = Object.keys(profiles)[0] ?? "aurotrone",
+  defaultProfile = Object.keys(profiles)[0] ?? "max",
 ): void {
   state.cfgProfiles = profiles;
   state.cfgDefaultProfile = defaultProfile;
@@ -447,7 +447,7 @@ const chromeMcpMocks = vi.hoisted(() => ({
   uploadChromeMcpFile: vi.fn(async () => {}),
 }));
 
-const chromeUserDataDir = vi.hoisted(() => ({ dir: "/tmp/aurotrone" }));
+const chromeUserDataDir = vi.hoisted(() => ({ dir: "/tmp/max" }));
 installChromeUserDataDirHooks(chromeUserDataDir);
 
 function makeProc(pid = 123) {
@@ -479,7 +479,7 @@ function defaultBrowserCdpPortForState(testPort: number): number {
 
 function defaultProfilesForState(testPort: number): HarnessState["cfgProfiles"] {
   return {
-    aurotrone: { cdpPort: defaultBrowserCdpPortForState(testPort), color: "#FF4500" },
+    max: { cdpPort: defaultBrowserCdpPortForState(testPort), color: "#FF4500" },
   };
 }
 
@@ -502,14 +502,14 @@ function loadConfig() {
   };
 }
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: loadConfig,
   captureRuntimeConfigAsyncReader: () => async () => loadConfig(),
   getRuntimeConfigSnapshot: vi.fn(() => null),
 }));
 
-vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => {
+vi.mock("max/plugin-sdk/config-mutation", async (importOriginal) => {
   const mutateConfigFile = vi.fn(
     async (params: {
       mutate: (
@@ -518,12 +518,12 @@ vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => {
       ) => unknown;
     }) => {
       const draft = structuredClone(loadConfig());
-      const result = await params.mutate(draft, { snapshot: { path: "/tmp/aurotrone.json" } });
+      const result = await params.mutate(draft, { snapshot: { path: "/tmp/max.json" } });
       return {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         previousHash: "test-hash",
         persistedHash: "test-hash",
-        snapshot: { path: "/tmp/aurotrone.json" },
+        snapshot: { path: "/tmp/max.json" },
         nextConfig: draft,
         result,
         attempts: 1,
@@ -533,7 +533,7 @@ vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => {
     },
   );
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/config-mutation")>()),
     mutateConfigFile,
   };
 });
@@ -544,7 +544,7 @@ vi.mock("./chrome.js", () => ({
   isChromeCdpOwnedByPid: vi.fn(async () => true),
   isChromeCdpReady: vi.fn(async () => state.reachable),
   isChromeReachable: vi.fn(async () => state.reachable),
-  launchAurotroneChrome: vi.fn(async (_resolved: unknown, profile: { cdpPort: number }) => {
+  launchMaxChrome: vi.fn(async (_resolved: unknown, profile: { cdpPort: number }) => {
     launchCalls.push({ port: profile.cdpPort });
     state.reachable = true;
     return {
@@ -555,11 +555,11 @@ vi.mock("./chrome.js", () => ({
       proc,
     };
   }),
-  resolveAurotroneUserDataDir: vi.fn(() => chromeUserDataDir.dir),
-  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(
+  resolveMaxUserDataDir: vi.fn(() => chromeUserDataDir.dir),
+  stopOwnedMaxChrome: vi.fn<typeof import("./chrome.js").stopOwnedMaxChrome>(
     async () => ({ status: "not-running" }),
   ),
-  stopAurotroneChrome: vi.fn(async () => {
+  stopMaxChrome: vi.fn(async () => {
     state.reachable = false;
   }),
 }));
@@ -586,8 +586,8 @@ vi.mock("./pw-ai.js", () => ({ pwAi: pwMocks }));
 
 vi.mock("./chrome-mcp.js", () => chromeMcpMocks);
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-runtime")>()),
   MEDIA_MAX_BYTES: 5 * 1024 * 1024,
   ensureMediaDir: vi.fn(async () => {}),
   getMediaDir: vi.fn(() => "/tmp"),
@@ -636,7 +636,7 @@ export async function resetBrowserControlServerTestContext(): Promise<void> {
   state.cfgEvaluateEnabled = true;
   state.cfgExtraArgs = [];
   state.cfgSsrfPolicy = undefined;
-  state.cfgDefaultProfile = "aurotrone";
+  state.cfgDefaultProfile = "max";
   state.cfgProfiles = defaultProfilesForState(state.testPort);
   state.tabUrl = "https://example.com";
 
@@ -652,12 +652,12 @@ export async function resetBrowserControlServerTestContext(): Promise<void> {
   state.testPort = listenerReservation.port;
   state.cdpBaseUrl = `http://127.0.0.1:${defaultBrowserCdpPortForState(state.testPort)}`;
   state.cfgProfiles = defaultProfilesForState(state.testPort);
-  state.prevGatewayPort = process.env.AUROTRONE_GATEWAY_PORT;
-  process.env.AUROTRONE_GATEWAY_PORT = String(state.testPort - 2);
-  state.prevGatewayToken = process.env.AUROTRONE_GATEWAY_TOKEN;
-  state.prevGatewayPassword = process.env.AUROTRONE_GATEWAY_PASSWORD;
-  delete process.env.AUROTRONE_GATEWAY_TOKEN;
-  delete process.env.AUROTRONE_GATEWAY_PASSWORD;
+  state.prevGatewayPort = process.env.MAX_GATEWAY_PORT;
+  process.env.MAX_GATEWAY_PORT = String(state.testPort - 2);
+  state.prevGatewayToken = process.env.MAX_GATEWAY_TOKEN;
+  state.prevGatewayPassword = process.env.MAX_GATEWAY_PASSWORD;
+  delete process.env.MAX_GATEWAY_TOKEN;
+  delete process.env.MAX_GATEWAY_PASSWORD;
 }
 
 function restoreGatewayAuthEnv(
@@ -665,14 +665,14 @@ function restoreGatewayAuthEnv(
   prevGatewayPassword: string | undefined,
 ): void {
   if (prevGatewayToken === undefined) {
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_TOKEN;
   } else {
-    process.env.AUROTRONE_GATEWAY_TOKEN = prevGatewayToken;
+    process.env.MAX_GATEWAY_TOKEN = prevGatewayToken;
   }
   if (prevGatewayPassword === undefined) {
-    delete process.env.AUROTRONE_GATEWAY_PASSWORD;
+    delete process.env.MAX_GATEWAY_PASSWORD;
   } else {
-    process.env.AUROTRONE_GATEWAY_PASSWORD = prevGatewayPassword;
+    process.env.MAX_GATEWAY_PASSWORD = prevGatewayPassword;
   }
 }
 

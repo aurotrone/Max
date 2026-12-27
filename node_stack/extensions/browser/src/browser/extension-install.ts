@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
 import {
   assertCurrentNativeHostLaunchContext,
   assertExpectedNativeHostProfile,
@@ -165,19 +165,19 @@ export async function installChromeExtensionBootstrap(params: {
         params.requestStoreInstall === false ? undefined : await requestChromeStoreInstall(root);
       if (request) {
         params.onProgress?.(
-          `Requested the Aurotrone Store extension for ${root.label}. Restart Chrome if needed, then approve Aurotrone in chrome://extensions.`,
+          `Requested the Max Store extension for ${root.label}. Restart Chrome if needed, then approve Max in chrome://extensions.`,
         );
       }
     } catch (error) {
       params.signal?.throwIfAborted();
       preRegistrationIssues.push(
-        `${root.label}: Store installation request refused (${error instanceof Error ? error.message : String(error)}). Add Aurotrone directly: ${FOUNDATION_CHROME_WEB_STORE_URL}`,
+        `${root.label}: Store installation request refused (${error instanceof Error ? error.message : String(error)}). Add Max directly: ${FOUNDATION_CHROME_WEB_STORE_URL}`,
       );
     }
   }
   if (preRegisteredRoots > 0) {
     params.onProgress?.(
-      `Native bootstrap is ready. Add Aurotrone from the Chrome Web Store: ${FOUNDATION_CHROME_WEB_STORE_URL}. For development, load unpacked from ${installed}.`,
+      `Native bootstrap is ready. Add Max from the Chrome Web Store: ${FOUNDATION_CHROME_WEB_STORE_URL}. For development, load unpacked from ${installed}.`,
     );
   } else {
     preRegistrationIssues.push(
@@ -197,7 +197,7 @@ export async function installChromeExtensionBootstrap(params: {
     performance.now() < deadline
   ) {
     if (!announcedWait) {
-      params.onProgress?.("Waiting for Chrome to verify the Aurotrone extension…");
+      params.onProgress?.("Waiting for Chrome to verify the Max extension…");
       announcedWait = true;
     }
     params.signal?.throwIfAborted();
@@ -304,7 +304,7 @@ export async function browserExtensionStatus(params: {
       unavailableRegistration,
     issues: [
       ...(installedCopy.present && !installedCopy.owned
-        ? [`Chrome extension copy is not Aurotrone-owned: ${installedPath}`]
+        ? [`Chrome extension copy is not Max-owned: ${installedPath}`]
         : []),
       ...discovery.issues,
       ...(windows?.issues ?? []),

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE,
@@ -17,9 +17,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { assistantText, sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager } from "./session-manager.js";
@@ -58,7 +58,7 @@ async function fixture(data: unknown, prefixEntries = 0) {
     manager.removeTrailingEntries((e) => e.id === assistantId, {
       preserveTrailing: (e) => e.type === "custom",
     });
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });
@@ -94,10 +94,10 @@ describe("bounded cleanup retaining opaque custom data", () => {
       const f = await fixture({ value: "unrelated metadata" });
       const pending = {
         ...assistantText("background"),
-        provider: "aurotrone",
+        provider: "max",
         model: "automation-result",
         excludeFromContext: true,
-        aurotroneModelPlacement: "pending",
+        maxModelPlacement: "pending",
       };
       const abortedId = await f.manager.appendMessageAsync({
         ...assistantText("interrupted"),
@@ -220,14 +220,14 @@ describe("bounded cleanup retaining opaque custom data", () => {
     const f = await fixture({ value: "x".repeat(3 * 1024 * 1024) });
     const before = f.snapshot();
     expect(() =>
-      runAurotroneAgentWriteTransaction(() => {
+      runMaxAgentWriteTransaction(() => {
         expect(f.remove()).toBe(1);
         expect(f.snapshot().live).toEqual(before.live);
         throw new Error("outer rollback");
       }, f.options),
     ).toThrow("outer rollback");
     expect(f.snapshot()).toEqual(before);
-    runAurotroneAgentWriteTransaction(() => {
+    runMaxAgentWriteTransaction(() => {
       expect(f.remove()).toBe(1);
     }, f.options);
     expect(f.manager.getEntry(f.assistantId)).toBeUndefined();

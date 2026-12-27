@@ -47,7 +47,7 @@ suite.define(() => {
       await expect(page.getByRole("textbox", { name: "Display name", exact: true })).toBeEnabled();
       await expect(page.locator(".identity-name-control button")).toBeDisabled();
       expect(await page.locator('#settings-profile-identity input[type="file"]').count()).toBe(1);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const directory = createControlUiE2eArtifactDir("member-profile");
         const identity = page.locator("#settings-profile-identity");
         const frame = await takeControlUiScreenshotFrame(

@@ -23,7 +23,7 @@ scenario:
     - The job creates a QA thread even though qa-channel is outside the agent's bindings.
     - The job sends its exact marker into the created thread and completes successfully.
   regressionRefs:
-    - aurotrone/aurotrone#168875
+    - max/Max#168875
   docsRefs:
     - docs/automation/cron-jobs.md
     - contributing/channels/qa-channel.md

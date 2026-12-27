@@ -1,10 +1,10 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeAccountId } from "max/plugin-sdk/account-resolution";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   DEFAULT_ACCOUNT_ID,
   patchChannelConfigForAccount,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccountEntry } from "./account-selection.js";
 import type { SignalTransportConfig } from "./account-types.js";
 import {
@@ -53,7 +53,7 @@ function normalizeTransport(transport: SignalTransportConfig): SignalTransportCo
 }
 
 export function resolveConfiguredSignalTransport(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
 ): SignalTransportConfig | undefined {
   const signal = cfg.channels?.signal;
@@ -65,7 +65,7 @@ export function resolveConfiguredSignalTransport(
 }
 
 export function prepareSignalManagedNativeTransport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   overrides?: Omit<SignalManagedNativeTransport, "kind">;
 }): SignalManagedNativeTransport {
@@ -175,7 +175,7 @@ export function prepareSignalManagedNativeTransport(params: {
 }
 
 export async function probeSignalTransport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   transport: SignalTransportConfig;
   account?: string;
@@ -204,10 +204,10 @@ export async function probeSignalTransport(params: {
 }
 
 export function writeSignalAccountTransport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   transport: SignalTransportConfig;
-}): AurotroneConfig {
+}): MaxConfig {
   const transport = normalizeTransport(params.transport);
   function assertSignalContainerTransportHasAccount(): void {
     if (transport.kind !== "container" || params.cfg.channels?.signal?.enabled === false) {

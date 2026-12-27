@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { HealthCheck, HealthFinding } from "max/plugin-sdk/health";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import {
   asOptionalObjectRecord,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { readDoctorAgentEntries } from "./doctor-agent-config.js";
 import {
   LLAMA_CPP_PROVIDER_INSTALL_COMMAND,
@@ -25,7 +25,7 @@ type ProviderFailure = {
 };
 
 type InspectConfiguredProvider = (params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   env: NodeJS.ProcessEnv;
 }) => Promise<ProviderFailure | null>;
@@ -47,7 +47,7 @@ async function readExistingVectorModel(databasePath: string): Promise<string | n
     return null;
   }
   const { openNodeSqliteDatabase, prepareSqliteReadOnlyLocation } =
-    await import("aurotrone/plugin-sdk/sqlite-runtime");
+    await import("max/plugin-sdk/sqlite-runtime");
   let prepared: Awaited<ReturnType<typeof prepareSqliteReadOnlyLocation>> | undefined;
   let db: ReturnType<typeof openNodeSqliteDatabase> | undefined;
   let failure: unknown;
@@ -106,7 +106,7 @@ function resolveConfigPrefix(config: unknown, agentId: string): string {
 
 async function collectVectorProviderFindings(
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     env: NodeJS.ProcessEnv;
     stateDir: string;
     shouldInspectAgent: (agentId: string) => boolean;
@@ -120,13 +120,13 @@ async function collectVectorProviderFindings(
       "agents",
       agentId,
       "agent",
-      "aurotrone-agent.sqlite",
+      "max-agent.sqlite",
     );
     let model: string | null;
     try {
       model = await readExistingVectorModel(agentDatabasePath);
     } catch (error) {
-      const { isSqliteSnapshotCapacityError } = await import("aurotrone/plugin-sdk/sqlite-runtime");
+      const { isSqliteSnapshotCapacityError } = await import("max/plugin-sdk/sqlite-runtime");
       if (!isSqliteSnapshotCapacityError(error)) {
         throw error;
       }
@@ -141,7 +141,7 @@ async function collectVectorProviderFindings(
           `Memory Core semantic-index readiness for agent ${agentId} could not be verified ` +
           `because temporary snapshot storage is unavailable (${formatErrorMessage(error)}).`,
         fixHint:
-          "Free temporary snapshot space or quota, then rerun `aurotrone doctor --lint --only memory-core/managed-local-embedding-setup`.",
+          "Free temporary snapshot space or quota, then rerun `max doctor --lint --only memory-core/managed-local-embedding-setup`.",
       });
       continue;
     }

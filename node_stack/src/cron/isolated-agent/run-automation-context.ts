@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { applyLegacyHeartbeatPromptContribution } from "../../infra/heartbeat-compat.js";
 import { appendCronJobScratchPrompt, buildCronCommandBody } from "../run-prompt.js";
 import { readCronScratchSnapshot } from "../scratch-read.js";
@@ -8,7 +8,7 @@ import type { CronStoredJob } from "../types.js";
 import { buildCurrentConversationContextBlock } from "./run-current-context.js";
 
 async function resolveCronAutomationMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   job: CronStoredJob;
   agentId: string;
   runSessionKey: string;

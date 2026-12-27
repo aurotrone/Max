@@ -8,7 +8,7 @@ import type {
   PackageInstallCommonParams,
   PluginInstallPolicyRequest,
 } from "./install-types.js";
-import { auditDeclaredAurotroneHostDependency } from "./plugin-peer-link.js";
+import { auditDeclaredMaxHostDependency } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
   normalizePluginDependencySpecs,
@@ -21,7 +21,7 @@ export async function prepareAuroHubInstalledRetention(params: {
     retainInstalled?: { record: PluginInstallRecord; installPath: string };
   };
   officialAuroHubPackage: boolean;
-  aurohubAuthority: "aurotrone" | "third-party";
+  aurohubAuthority: "max" | "third-party";
   canonicalPackageName: string;
   version: string;
   artifactKind: "npm-pack" | "legacy-zip";
@@ -51,7 +51,7 @@ export async function prepareAuroHubInstalledRetention(params: {
     retained.record.version === params.version &&
     retained.record.artifactKind === params.artifactKind &&
     normalizeAuroHubSha256Integrity(retained.record.integrity ?? "") === params.integrity &&
-    !(await auditDeclaredAurotroneHostDependency({
+    !(await auditDeclaredMaxHostDependency({
       packageDir: retained.installPath,
       packageName: params.canonicalPackageName,
     }))
@@ -70,7 +70,7 @@ export async function prepareAuroHubInstalledRetention(params: {
         readInstalledPackageManifest(retained.installPath) ?? {},
       );
       if (
-        validated.artifactInspection?.format === "aurotrone" &&
+        validated.artifactInspection?.format === "max" &&
         !buildManagedPluginDependencyStatus({
           rootDir: retained.installPath,
           dependencyRootDir: retained.installPath,

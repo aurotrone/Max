@@ -3,10 +3,10 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createAuditEventWriter } from "./audit-event-writer.js";
 import { pageExecutionDecisionFactsForContextInDatabase } from "./execution-decision-facts.js";
@@ -70,8 +70,8 @@ function decisionWork(params: {
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -104,7 +104,7 @@ describe("private execution decision work", () => {
   it.each(["raw ref", "represented subject", "complete envelope"] as const)(
     "rejects an oversized %s before the FIFO clone boundary",
     async (oversizedPart) => {
-      const stateDir = tempDirs.make("aurotrone-audit-private-decision-bounds-");
+      const stateDir = tempDirs.make("max-audit-private-decision-bounds-");
       const errors: string[] = [];
       const writer = createAuditEventWriter({
         scheduler: createTestGatewayScheduler(),
@@ -149,8 +149,8 @@ describe("private execution decision work", () => {
   );
 
   it("projects private refs inside the admission FIFO without retaining raw owners", async () => {
-    const stateDir = tempDirs.make("aurotrone-audit-private-decision-");
-    const database = { env: { AUROTRONE_STATE_DIR: stateDir } };
+    const stateDir = tempDirs.make("max-audit-private-decision-");
+    const database = { env: { MAX_STATE_DIR: stateDir } };
     const errors: string[] = [];
     const writer = createAuditEventWriter({
       scheduler: createTestGatewayScheduler(),
@@ -198,7 +198,7 @@ describe("private execution decision work", () => {
 
     expect(errors).toEqual([]);
     const [receipt] = pageExecutionDecisionFactsForContextInDatabase(
-      openAurotroneStateDatabase(database).db,
+      openMaxStateDatabase(database).db,
       { context: token, limit: 10, now: admittedAt + 1 },
     ).receipts;
     expect(receipt).toMatchObject({
@@ -220,7 +220,7 @@ describe("private execution decision work", () => {
       },
     });
     expect(receipt?.action.resourceRef).not.toBe(receipt?.action.targetRef);
-    const sqlite = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+    const sqlite = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
       readOnly: true,
     });
     try {
@@ -239,7 +239,7 @@ describe("private execution decision work", () => {
 
   it("keeps refs restart-stable, namespace-separated, and installation-local", async () => {
     const rawRef = "same-private-owner-ref";
-    const firstStateDir = tempDirs.make("aurotrone-audit-private-stability-");
+    const firstStateDir = tempDirs.make("max-audit-private-stability-");
     const write = async (params: {
       stateDir: string;
       suffix: string;
@@ -251,7 +251,7 @@ describe("private execution decision work", () => {
         executionId: `execution-${params.suffix}`,
         now,
       });
-      const database = { env: { AUROTRONE_STATE_DIR: params.stateDir } };
+      const database = { env: { MAX_STATE_DIR: params.stateDir } };
       const writer = createAuditEventWriter({
         scheduler: createTestGatewayScheduler(),
         stateDir: params.stateDir,
@@ -286,24 +286,24 @@ describe("private execution decision work", () => {
       clearAdmissionSink();
       await writer.stop();
       return pageExecutionDecisionFactsForContextInDatabase(
-        openAurotroneStateDatabase(database).db,
+        openMaxStateDatabase(database).db,
         { context: token, limit: 1, now: now + 1 },
       ).receipts[0]!;
     };
 
     const first = await write({ stateDir: firstStateDir, suffix: "first" });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const restarted = await write({ stateDir: firstStateDir, suffix: "restart" });
     const sessionScoped = await write({
       stateDir: firstStateDir,
       suffix: "session",
       targetNamespace: "session",
     });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const otherInstallation = await write({
-      stateDir: tempDirs.make("aurotrone-audit-private-other-installation-"),
+      stateDir: tempDirs.make("max-audit-private-other-installation-"),
       suffix: "other",
     });
 

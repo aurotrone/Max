@@ -4,7 +4,7 @@ import { aroundEach, expect, vi } from "vitest";
 import { createManagedHandoffTestBinding } from "../../../test/helpers/managed-handoff-isolation.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import * as updateCheck from "../../infra/update-check.js";
 import * as handoffDatabase from "../../infra/update-managed-service-handoff-database.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
@@ -46,7 +46,7 @@ export const finalizationCleanupCases = [
 export async function prepareFinalizationPackage(root: string): Promise<void> {
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "2026.9.5" }),
+    JSON.stringify({ name: "max", version: "2026.9.5" }),
   );
   vi.spyOn(updateCheck, "resolveUpdateInstallKind").mockResolvedValue("package");
 }
@@ -63,7 +63,7 @@ export function registerPrivateHandoffBindingTests() {
   aroundEach(async (runTest) => {
     binding = createManagedHandoffTestBinding(dirs.make("update-lifecycle-control-"));
     const resolveTemp = vi
-      .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tempRoot, "resolvePreferredMaxTmpDir")
       .mockImplementation(() => {
         binding.assertPath();
         return binding.directory;

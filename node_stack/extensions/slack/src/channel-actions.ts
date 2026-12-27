@@ -1,21 +1,21 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
-import { resolveReactionMessageId } from "aurotrone/plugin-sdk/channel-actions";
+import { normalizeAccountId } from "max/plugin-sdk/account-resolution";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import { readBooleanParam } from "max/plugin-sdk/boolean-param";
+import { resolveReactionMessageId } from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionContext,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import {
   normalizeLegacyInteractiveReply,
   normalizeMessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/param-readers";
+} from "max/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam, readStringParam } from "max/plugin-sdk/param-readers";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultSlackAccountId, resolveSlackMarkdownOptions } from "./accounts.js";
 import type { SlackActionContext } from "./action-context.js";
 import type { SlackBlock } from "./blocks-render.js";

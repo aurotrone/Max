@@ -21,7 +21,7 @@ it("enforces invitation-only permission ceilings and per-turn approval audiences
         tlsFingerprint: fixture.tlsFingerprint,
         origin: fixture.origin,
         edgeAuthHeaders: fixture.headers("alice@committed-mention.example.test"),
-        clientName: "aurotrone-control-ui",
+        clientName: "max-control-ui",
         mode: "webchat",
         scopes: ["operator.read", "operator.write", "operator.approvals"],
         caps: [GATEWAY_CLIENT_CAPS.APPROVALS],

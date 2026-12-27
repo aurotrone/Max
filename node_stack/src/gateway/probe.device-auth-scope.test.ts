@@ -10,7 +10,7 @@ import {
   storeOriginDeviceToken as seedOriginDeviceToken,
 } from "../infra/device-auth-store.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 
 let onSocketCreated: ((socket: ProbeWebSocket) => void) | undefined;
@@ -83,8 +83,8 @@ type AuthFixture = { stateDir: string; env: NodeJS.ProcessEnv; deviceId: string 
 type StoredTokens = { legacy?: string; origin: string; scope?: string };
 
 function withAuth(tokens: StoredTokens, run: (fixture: AuthFixture) => Promise<void>) {
-  return withTempDir("aurotrone-probe-scope-", async (stateDir) => {
-    const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TEST_FAST: "1" };
+  return withTempDir("max-probe-scope-", async (stateDir) => {
+    const env = { MAX_STATE_DIR: stateDir, MAX_TEST_FAST: "1" };
     const { deviceId } = loadOrCreateDeviceIdentity({ env });
     const lookup = { deviceId, role: "operator", env };
     if (tokens.legacy) {
@@ -113,10 +113,10 @@ const direct =
 const status =
   (mode: "local" | "remote", url: string, envOverride = false) =>
   ({ stateDir, env }: AuthFixture) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", envOverride ? url : undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", envOverride ? url : undefined);
     return resolveGatewayProbeSnapshot({
       cfg: { gateway: { mode, port: 18789, remote: { url } } },
-      configPath: `${stateDir}/aurotrone.json`,
+      configPath: `${stateDir}/max.json`,
       env,
       opts: {
         ...createStatusGatewayProbeBudget(2_000),
@@ -157,17 +157,17 @@ async function captureConnectFrame(startProbe: () => Promise<unknown>): Promise<
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 describe("probeGateway device auth scope", () => {
   it("does not send a connect frame to an unverified unmanaged restart listener", async () => {
     await withAuth({ origin: "local-origin-token" }, async ({ stateDir, env }) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", `${stateDir}/aurotrone.json`);
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", `${stateDir}/max.json`);
+      vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
       let connect: ConnectFrame | undefined;
       onSocketCreated = (socket) =>
         queueMicrotask(() => {

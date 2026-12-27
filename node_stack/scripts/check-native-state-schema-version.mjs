@@ -4,10 +4,10 @@ import fs from "node:fs";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 
 const SWIFT_CONTRACT_PATH =
-  "apps/shared/AurotroneKit/Sources/AurotroneNativeState/AurotroneNativeStateSQLite.swift";
+  "apps/shared/MaxKit/Sources/MaxNativeState/MaxNativeStateSQLite.swift";
 const SWIFT_FIXTURE_PATH =
-  "apps/shared/AurotroneKit/Tests/AurotroneNativeStateTests/AurotroneNativeStateSQLiteTests.swift";
-const TYPESCRIPT_CONTRACT_PATH = "src/state/aurotrone-schema-versions.ts";
+  "apps/shared/MaxKit/Tests/MaxNativeStateTests/MaxNativeStateSQLiteTests.swift";
+const TYPESCRIPT_CONTRACT_PATH = "src/state/max-schema-versions.ts";
 
 function extractSingleVersion(source, pattern, label) {
   const matches = [...source.matchAll(pattern)];
@@ -29,8 +29,8 @@ export function compareNativeStateSchemaVersions({
   );
   const typescriptVersion = extractSingleVersion(
     typescriptSource,
-    /^export const AUROTRONE_STATE_SCHEMA_VERSION = (\d+);\s*$/gmu,
-    "TypeScript AUROTRONE_STATE_SCHEMA_VERSION",
+    /^export const MAX_STATE_SCHEMA_VERSION = (\d+);\s*$/gmu,
+    "TypeScript MAX_STATE_SCHEMA_VERSION",
   );
   if (swiftVersion !== typescriptVersion) {
     throw new Error(

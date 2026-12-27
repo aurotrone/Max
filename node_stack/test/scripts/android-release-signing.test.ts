@@ -22,18 +22,18 @@ const ZERO_INSTALL_FILES = [
 
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 const gitIdentity = {
-  GIT_AUTHOR_NAME: "Aurotrone Test",
+  GIT_AUTHOR_NAME: "Max Test",
   GIT_AUTHOR_EMAIL: "test@example.com",
-  GIT_COMMITTER_NAME: "Aurotrone Test",
+  GIT_COMMITTER_NAME: "Max Test",
   GIT_COMMITTER_EMAIL: "test@example.com",
   GIT_CONFIG_COUNT: "1",
   GIT_CONFIG_KEY_0: "commit.gpgsign",
   GIT_CONFIG_VALUE_0: "false",
 };
 const sourceProperties = {
-  AUROTRONE_ANDROID_STORE_PASSWORD: STORE_PASSWORD,
-  AUROTRONE_ANDROID_KEY_ALIAS: "aurotrone-upload",
-  AUROTRONE_ANDROID_KEY_PASSWORD: KEY_PASSWORD,
+  MAX_ANDROID_STORE_PASSWORD: STORE_PASSWORD,
+  MAX_ANDROID_KEY_ALIAS: "max-upload",
+  MAX_ANDROID_KEY_PASSWORD: KEY_PASSWORD,
 };
 
 function expectNoSecrets(text: string) {
@@ -76,7 +76,7 @@ function createSigningRepo(tempRoot: string): string {
 }
 
 function signingFixture(remote = false) {
-  const root = tempRoots.make("aurotrone-android-signing-");
+  const root = tempRoots.make("max-android-signing-");
   const repo = remote ? createSigningRepo(root) : path.join(root, "apps-signing.git");
   const { write, json } = fixtureFiles(root);
   const defaults: Record<string, unknown> = JSON.parse(
@@ -110,7 +110,7 @@ function signingFixture(remote = false) {
 
 describe("scripts/android-release-signing.mjs", () => {
   it("runs from an isolated copy without node_modules", () => {
-    const isolatedRoot = tempRoots.make("aurotrone-android-signing-");
+    const isolatedRoot = tempRoots.make("max-android-signing-");
     for (const relativePath of ZERO_INSTALL_FILES) {
       const sourcePath = path.join(process.cwd(), relativePath);
       const destinationPath = path.join(isolatedRoot, relativePath);
@@ -176,7 +176,7 @@ describe("scripts/android-release-signing.mjs", () => {
 
       const remoteCheck = path.join(tempRoot, "remote-check");
       runGit(["clone", signingRepo, remoteCheck], tempRoot);
-      expectNoSecrets(fixtureFiles(remoteCheck).read("android/aurotrone/gradle.properties.enc"));
+      expectNoSecrets(fixtureFiles(remoteCheck).read("android/max/gradle.properties.enc"));
 
       fs.mkdirSync(materializedDir, { recursive: true });
       fs.writeFileSync(properties, "stale=1\n", { mode: 0o644 });
@@ -187,7 +187,7 @@ describe("scripts/android-release-signing.mjs", () => {
       const materializedProperties = fs.readFileSync(properties, "utf8");
       for (const [key, value] of Object.entries({
         ...sourceProperties,
-        AUROTRONE_ANDROID_STORE_FILE: keystore,
+        MAX_ANDROID_STORE_FILE: keystore,
       })) {
         expect(materializedProperties).toContain(`${key}=${value}`);
       }

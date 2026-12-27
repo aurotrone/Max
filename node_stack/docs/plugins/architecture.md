@@ -1,7 +1,7 @@
 ---
 summary: "Plugin internals: capability model, ownership, contracts, load pipeline, and runtime helpers"
 read_when:
-  - Building or debugging native Aurotrone plugins
+  - Building or debugging native Max plugins
   - Understanding the plugin capability model or ownership boundaries
   - Working on the plugin load pipeline or registry
   - Implementing provider runtime hooks or channel plugins
@@ -9,7 +9,7 @@ title: "Plugin internals"
 sidebarTitle: "Architecture"
 ---
 
-This page is the architecture reference for the Aurotrone plugin system. To get something done, start with [installing plugins](/tools/plugin), [building plugins](/plugins/building-plugins), [channel plugins](/plugins/sdk-channel-plugins), [provider plugins](/plugins/sdk-provider-plugins), or the [SDK overview](/plugins/sdk-overview).
+This page is the architecture reference for the Max plugin system. To get something done, start with [installing plugins](/tools/plugin), [building plugins](/plugins/building-plugins), [channel plugins](/plugins/sdk-channel-plugins), [provider plugins](/plugins/sdk-provider-plugins), or the [SDK overview](/plugins/sdk-overview).
 
 ## Public capability model
 
@@ -48,7 +48,7 @@ An exported helper is not automatically a frozen contract. Prefer narrow documen
 
 ### Plugin shapes
 
-Aurotrone classifies each loaded plugin by what it registers, not only by static metadata:
+Max classifies each loaded plugin by what it registers, not only by static metadata:
 
 | Shape               | Registers                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -57,11 +57,11 @@ Aurotrone classifies each loaded plugin by what it registers, not only by static
 | `hook-only`         | Only hooks (typed or custom)                                                                                |
 | `non-capability`    | Tools, commands, services, or routes, but no capabilities                                                   |
 
-Run `aurotrone plugins inspect <id>` to see a plugin's shape and capabilities. See the [CLI reference](/cli/plugins#inspect).
+Run `max plugins inspect <id>` to see a plugin's shape and capabilities. See the [CLI reference](/cli/plugins#inspect).
 
 ### Compatibility signals
 
-`aurotrone doctor`, `aurotrone plugins inspect <id>`, `aurotrone status --all`, and `aurotrone plugins doctor` report these notices. Info and warn signals do not break the plugin.
+`max doctor`, `max plugins inspect <id>`, `max status --all`, and `max plugins doctor` report these notices. Info and warn signals do not break the plugin.
 
 | Signal                                     | Meaning                                                                                                       |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
@@ -72,16 +72,16 @@ Run `aurotrone plugins inspect <id>` to see a plugin's shape and capabilities. S
 
 ## Architecture overview
 
-1. **Manifest and discovery.** Aurotrone finds candidates in configured paths, workspace roots, global plugin roots, and bundled plugins. It reads native `aurotrone.plugin.json` manifests and supported bundle manifests first.
+1. **Manifest and discovery.** Max finds candidates in configured paths, workspace roots, global plugin roots, and bundled plugins. It reads native `max.plugin.json` manifests and supported bundle manifests first.
 2. **Enablement and validation.** Core decides whether each plugin is enabled, disabled, blocked, or selected for an exclusive slot such as memory. Config validation uses manifest and schema metadata without executing plugin code.
 3. **Runtime loading.** Native plugins load in-process and register through `register(api)` with `api.registrationMode === "full"`. Compatible bundles become registry records without importing runtime code. Capability discovery can load trusted entry code to build a non-activating registry snapshot.
-4. **Surface consumption.** Aurotrone reads the registry to expose tools, channels, provider setup, hooks, HTTP routes, CLI commands, and services.
+4. **Surface consumption.** Max reads the registry to expose tools, channels, provider setup, hooks, HTTP routes, CLI commands, and services.
 
 Rules for plugin authors:
 
 - `register()` and module evaluation are synchronous. Register callable hooks before readiness, and load expensive implementations in your async service lifecycle or on first asynchronous use.
 - For CLI commands, pass parse-time metadata with `registerCli(..., { descriptors: [...] })`. The CLI module itself can load on first invocation.
-- A plugin with pending data migrations stays blocked until `aurotrone doctor --fix` completes them. It can declare explicit recovery CLI subtrees in its Doctor contract.
+- A plugin with pending data migrations stays blocked until `max doctor --fix` completes them. It can declare explicit recovery CLI subtrees in its Doctor contract.
 - A failed registration is rolled back and stays visible in plugin diagnostics. It does not block healthy plugins.
 
 ### Web provider ownership
@@ -96,19 +96,19 @@ The Gateway builds one immutable plugin inventory at startup. It covers all conf
 - `resolveEffectiveEnableState` accepts `rootConfig`, so enablement checks do not need a normalized `config` copy. An explicit normalized `config` takes precedence.
 - Tool resolution does not retry plugins that are recorded as disabled or failed on each turn.
 - Gateway `plugins.list` answers without waiting for hosted catalog data. While that data is pending, the response uses bundled metadata and includes a pending diagnostic. Refresh the list to read the completed facts.
-- A provider or harness plugin that fails to load is unavailable, but models on healthy plugins keep working. Inspect it with `aurotrone plugins inspect <id> --runtime --json`. Run `aurotrone doctor --fix` for supported installation repairs or fix the plugin code, then request `plugins.reload` through the admin Gateway API.
+- A provider or harness plugin that fails to load is unavailable, but models on healthy plugins keep working. Inspect it with `max plugins inspect <id> --runtime --json`. Run `max doctor --fix` for supported installation repairs or fix the plugin code, then request `plugins.reload` through the admin Gateway API.
 
 #### What a reload does
 
-[`aurotrone plugins reload`](/cli/plugins/uninstall-and-update#reload) replaces the requested plugins and keeps unchanged ones running. A retained plugin keeps its registration and its original `api` object, so `api.pluginConfig` stays the registration-time snapshot. Plugins with hot or no-op config policies must read those settings from the current runtime config.
+[`max plugins reload`](/cli/plugins/uninstall-and-update#reload) replaces the requested plugins and keeps unchanged ones running. A retained plugin keeps its registration and its original `api` object, so `api.pluginConfig` stays the registration-time snapshot. Plugins with hot or no-op config policies must read those settings from the current runtime config.
 
 | Stage             | Behavior                                                                                                                                                                                                                                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Drain             | New agent runs wait while admitted runs finish. The budget is 20 seconds, or ten minutes with `--wait`. If work does not finish, the reload fails and the previous version keeps serving. Ctrl+C or a disconnect cancels a `--wait` before publication. The deadline never cancels agent runs. |
 | Retry             | New plugin versions and config changes apply automatically after the work finishes, unless `gateway.reload.mode` is `off`. Until then, the previous version stays ready and new runs continue. For same-version source edits, or with reload off, retry yourself or use `--wait`.              |
 | Start and cleanup | Candidate startup and service cleanup each have a five-second deadline. A replacement never takes over resources that the old plugin has not released.                                                                                                                                         |
-| Failure           | Before publication, Aurotrone tries to restore the previous code and config, waiting up to 60 seconds for pending cleanup. After publication, the new generation stays committed and the error is reported.                                                                                     |
-| Unsafe recovery   | Detailed readiness reports `failing: ["plugin-reload"]` with the plugin IDs and a reason. Retry `aurotrone plugins reload <id>` after the work settles, or restart the Gateway.                                                                                                                 |
+| Failure           | Before publication, Max tries to restore the previous code and config, waiting up to 60 seconds for pending cleanup. After publication, the new generation stays committed and the error is reported.                                                                                     |
+| Unsafe recovery   | Detailed readiness reports `failing: ["plugin-reload"]` with the plugin IDs and a reason. Retry `max plugins reload <id>` after the work settles, or restart the Gateway.                                                                                                                 |
 | Success           | The Gateway logs the replacement and emits `plugins.changed`. Connected clients refresh.                                                                                                                                                                                                       |
 
 While a reload is pending, `status` reports it with its drain deadline in JSON. Do not reload a plugin from its own active callback; that request fails. Arbitrary nested cross-plugin dependency chains are best effort: cancel `--wait` or restart if a chain cannot settle.
@@ -134,7 +134,7 @@ Each managed plugin instance owns its module results, registered callables, and 
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | External on-disk plugin                  | Updated source and dependencies.                                                                                                                                                                                                                               |
 | Bundled plugin, host, or SDK code        | Registrations only, with `restartRequired: true`. Rebuild if the installation loads compiled output, then restart the Gateway.                                                                                                                                 |
-| Bundled plugin code during development   | Its own package tree and the build chunks listed in `dist/runtime-dependency-ownership.json`, when `AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS=1` is set. See [reload edited bundled code](/cli/plugins/uninstall-and-update#development-reload-edited-bundled-code). |
+| Bundled plugin code during development   | Its own package tree and the build chunks listed in `dist/runtime-dependency-ownership.json`, when `MAX_DEV_RELOAD_BUNDLED_PLUGINS=1` is set. See [reload edited bundled code](/cli/plugins/uninstall-and-update#development-reload-edited-bundled-code). |
 | Code embedded in a standalone executable | Nothing. Build a new executable. It ignores the development variable.                                                                                                                                                                                          |
 
 What to know when you write or package a plugin:
@@ -153,18 +153,18 @@ Errors you may need to act on:
 
 | Symptom                                                | Action                                                                                                                                               |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A native dependency resolves a different Aurotrone host | The error names the peer path, resolved target, and selected host. Run `aurotrone doctor --fix` with that host, then reload the plugin.               |
+| A native dependency resolves a different Max host | The error names the peer path, resolved target, and selected host. Run `max doctor --fix` with that host, then reload the plugin.               |
 | The plugin asks for file symlink support               | Enable file symlinks on that system. Other plugins keep loading.                                                                                     |
-| Less than 512 MiB free                                 | Aurotrone refuses a new capture on that volume. Free space and retry. Captures on the state volume fall back to the system temporary directory first. |
+| Less than 512 MiB free                                 | Max refuses a new capture on that volume. Free space and retry. Captures on the state volume fall back to the system temporary directory first. |
 | Native reference verification makes no progress        | After 180 seconds the model-catalog worker stops and names the plugin. Reload the plugin or restart the Gateway.                                     |
 
 #### Captured files and cleanup
 
 Captures live under `<stateDir>/tmp/plugin-captures/<instanceId>/captures/`, next to an `owner.sqlite` token that marks the live owner. During updates with an explicit `TMPDIR`, they use that volume instead. State backups exclude this directory because its contents can be rebuilt. There is no total disk quota.
 
-Cleanup runs at startup and then hourly while the Gateway is idle. Startup can remove a retired instance immediately. The hourly pass removes instances older than one hour whose owner is gone, plus stale `aurotrone-plugin-build-*` and `aurotrone-model-catalog-*` directories that have no token or native files. Age alone never removes an instance that has a token. Files that are in use, or whose owner is unknown, are kept.
+Cleanup runs at startup and then hourly while the Gateway is idle. Startup can remove a retired instance immediately. The hourly pass removes instances older than one hour whose owner is gone, plus stale `max-plugin-build-*` and `max-model-catalog-*` directories that have no token or native files. Age alone never removes an instance that has a token. Files that are in use, or whose owner is unknown, are kept.
 
-`aurotrone doctor` also reports older untracked capture directories in the state temporary directory, `~/.aurotrone/tmp`, the system temporary directory, `/tmp` on POSIX hosts, and recorded service `TMPDIR` locations. `aurotrone doctor --fix` removes them only when it holds Gateway maintenance and can confirm that no other Aurotrone process is running, and prints the paths and sizes it removed. Windows and recognized container environments report without removing. For a container that shares the host's temporary directory, stop the Aurotrone containers and run maintenance on the host.
+`max doctor` also reports older untracked capture directories in the state temporary directory, `~/.max/tmp`, the system temporary directory, `/tmp` on POSIX hosts, and recorded service `TMPDIR` locations. `max doctor --fix` removes them only when it holds Gateway maintenance and can confirm that no other Max process is running, and prints the paths and sizes it removed. Windows and recognized container environments report without removing. For a container that shares the host's temporary directory, stop the Max containers and run maintenance on the host.
 
 #### Model catalog workers
 
@@ -172,7 +172,7 @@ Configured agents share one model-catalog worker per plugin inventory. Its V8 ol
 
 ### Activation planning
 
-Aurotrone can find the plugins relevant to a command, provider, channel, route, agent harness, or capability before it loads the full registry. The planner reads:
+Max can find the plugins relevant to a command, provider, channel, route, agent harness, or capability before it loads the full registry. The planner reads:
 
 - `activation.*` fields, which are explicit hints
 - `providers`, `channels`, `commandAliases`, `setup.providers`, `contracts.tools`, and hooks, which are the ownership fallback
@@ -198,7 +198,7 @@ Discovery receives this scope, so a plugin can show or hide actions by account, 
 - `chatType` (`direct`, `group`, or `channel`); absent when the inbound route did not establish it, so do not infer it from a channel id
 - trusted inbound `requesterSenderId`
 
-Keep the execution runtime in your own plugin modules. There are no `plugin-sdk/*-action-runtime` subpaths, and core does not import channel-branded helpers. Bundled plugins must not re-export their own `aurotrone/plugin-sdk/<plugin-id>` facade from `runtime-api.ts`; those facades are compatibility shims. Use local exports and generic subpaths such as `aurotrone/plugin-sdk/channel-policy`, `aurotrone/plugin-sdk/runtime-store`, or `aurotrone/plugin-sdk/webhook-ingress`.
+Keep the execution runtime in your own plugin modules. There are no `plugin-sdk/*-action-runtime` subpaths, and core does not import channel-branded helpers. Bundled plugins must not re-export their own `max/plugin-sdk/<plugin-id>` facade from `runtime-api.ts`; those facades are compatibility shims. Use local exports and generic subpaths such as `max/plugin-sdk/channel-policy`, `max/plugin-sdk/runtime-store`, or `max/plugin-sdk/webhook-ingress`.
 
 For polls:
 
@@ -213,7 +213,7 @@ A **plugin** is the ownership boundary for a company or a feature. A **capabilit
 
 | Plugin kind              | Owns                                                                                        | Examples                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Vendor multi-capability  | All of that vendor's Aurotrone-facing surfaces                                               | `google`: text inference, CLI backend, embeddings, speech, realtime voice, media understanding, image/music/video generation, web search. `openai`: text inference, embeddings, speech, realtime transcription and voice, media understanding, image generation. `minimax`: text inference, media understanding, speech, image/music/video generation, web search. |
+| Vendor multi-capability  | All of that vendor's Max-facing surfaces                                               | `google`: text inference, CLI backend, embeddings, speech, realtime voice, media understanding, image/music/video generation, web search. `openai`: text inference, embeddings, speech, realtime transcription and voice, media understanding, image generation. `minimax`: text inference, media understanding, speech, image/music/video generation, web search. |
 | Vendor single-capability | One surface, until it needs more                                                            | `arcee` and `chutes`: text inference. `microsoft`: speech.                                                                                                                                                                                                                                                                                                         |
 | Feature                  | The full feature surface, consuming shared capabilities instead of importing vendor plugins | `voice-call`: call transport, tools, CLI, routes, and Twilio media-stream bridging.                                                                                                                                                                                                                                                                                |
 
@@ -232,7 +232,7 @@ For example, core owns reply-time TTS policy, fallback order, prefs, and channel
 ### Multi-capability company plugin example
 
 ```ts
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import { exampleAiMedia } from "./exampleai-media.js";
 
 export default definePluginEntry({
@@ -276,13 +276,13 @@ Media understanding follows the same model: core defines the contract and fallba
 
 ## Contracts and enforcement
 
-`AurotronePluginApi` defines the supported registration points and runtime helpers. The registry validates registrations as plugins load. Duplicate provider ids, duplicate speech provider ids, and malformed registrations produce plugin diagnostics. Contract tests assert which bundled plugin owns each model provider, speech provider, and web search provider.
+`MaxPluginApi` defines the supported registration points and runtime helpers. The registry validates registrations as plugins load. Duplicate provider ids, duplicate speech provider ids, and malformed registrations produce plugin diagnostics. Contract tests assert which bundled plugin owns each model provider, speech provider, and web search provider.
 
 ### What belongs in a contract
 
 A good contract is typed, small, capability-specific, owned by core, reusable by several plugins, and usable by channels without vendor knowledge.
 
-Avoid vendor policy hidden in core, escape hatches that bypass the registry, channel code that reaches into a vendor implementation, and ad hoc runtime objects outside `AurotronePluginApi` or `api.runtime`.
+Avoid vendor policy hidden in core, escape hatches that bypass the registry, channel code that reaches into a vendor implementation, and ad hoc runtime objects outside `MaxPluginApi` or `api.runtime`.
 
 ## Skill previews
 
@@ -292,26 +292,26 @@ Catalog previews are pinned to the selected package version and verify paths, si
 
 ## Execution model
 
-Native Aurotrone plugins run **in-process** with the Gateway. They are not sandboxed. A loaded native plugin has the same process-level trust boundary as core code.
+Native Max plugins run **in-process** with the Gateway. They are not sandboxed. A loaded native plugin has the same process-level trust boundary as core code.
 
 <Warning>
-Native plugin implications: a plugin can register tools, network handlers, hooks, and services; a plugin bug can crash or destabilize the gateway; and a malicious native plugin is equivalent to arbitrary code execution inside the Aurotrone process.
+Native plugin implications: a plugin can register tools, network handlers, hooks, and services; a plugin bug can crash or destabilize the gateway; and a malicious native plugin is equivalent to arbitrary code execution inside the Max process.
 </Warning>
 
 Plugin authors must handle asynchronous errors from their own clients and sockets; see [Handle native client errors](/plugins/sdk-runtime#handle-native-client-errors).
 
-Compatible bundles are safer by default because Aurotrone treats them as metadata and content packs, mostly bundled skills.
+Compatible bundles are safer by default because Max treats them as metadata and content packs, mostly bundled skills.
 
 Use allowlists and explicit install/load paths for non-bundled plugins. Treat workspace plugins as development-time code, not production defaults.
 
-Bundled workspace packages are named `@aurotrone/<id>`, or use an approved typed suffix such as `-provider`, `-plugin`, `-speech`, `-sandbox`, or `-media-understanding` when the package exposes a narrower role.
+Bundled workspace packages are named `@max/<id>`, or use an approved typed suffix such as `-provider`, `-plugin`, `-speech`, `-sandbox`, or `-media-understanding` when the package exposes a narrower role.
 
 <Note>
 **Trust note:** `plugins.allow` permits **plugin ids** to load. It does not verify source provenance or choose which same-id copy loads. An auto-discovered workspace plugin does not shadow a bundled plugin merely because that id is enabled or allowlisted.
 
-An unverified-source warning logs once per plugin until its source or provenance changes or the Gateway restarts. `aurotrone plugins inspect <id>` still shows the diagnostic.
+An unverified-source warning logs once per plugin until its source or provenance changes or the Gateway restarts. `max plugins inspect <id>` still shows the diagnostic.
 
-To override a plugin locally, set `plugins.load.paths`. Tracked global installs can also override ordinary bundled copies. On source installs, plugins built with the host take priority over tracked globals, including when `AUROTRONE_DEV_SOURCE_ROOT` is unset. See [Discovery precedence](/plugins/manifest/package-json#discovery-precedence-duplicate-plugin-ids) for the full order.
+To override a plugin locally, set `plugins.load.paths`. Tracked global installs can also override ordinary bundled copies. On source installs, plugins built with the host take priority over tracked globals, including when `MAX_DEV_SOURCE_ROOT` is unset. See [Discovery precedence](/plugins/manifest/package-json#discovery-precedence-duplicate-plugin-ids) for the full order.
 
 A configured path or install record that points to the host's own bundled plugin tree keeps bundled provenance. A different local copy does not inherit trust from its name or allowlist entry. Trust comes from the manifest and code on disk, so a corrupted install record cannot widen it. See [development debugging](</help/debugging#dev-profile-%2B-dev-gateway-(--dev)>).
 </Note>

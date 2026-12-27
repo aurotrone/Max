@@ -2,10 +2,10 @@ import { isNativeError } from "node:util/types";
 import {
   AgentHarnessPreflightError,
   embeddedAgentLog,
-} from "aurotrone/plugin-sdk/agent-harness-registration";
-import { areDiagnosticsEnabledForProcess } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-harness-registration";
+import { areDiagnosticsEnabledForProcess } from "max/plugin-sdk/diagnostic-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { CodexCatalogPreviewCache } from "../session-catalog-native-projection.js";
 import { isCodexAppServerStartupError, resolveCodexStartupTimeoutMs } from "./attempt-timeouts.js";
 import type { resolveCodexAppServerAuthProfileIdForAgent } from "./auth-profile.js";

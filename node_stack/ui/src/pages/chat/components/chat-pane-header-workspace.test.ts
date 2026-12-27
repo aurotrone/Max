@@ -19,7 +19,7 @@ it("omits unresolved and self-referential parents", () => {
   ).toBeNull();
 });
 
-const repo = "/src/aurotrone";
+const repo = "/src/max";
 const checkout = "/tmp/worktrees/title-bar";
 const worktree = { id: "wt-1", branch: "title-bar", repoRoot: repo };
 const agentWorkspace = "/local/default";
@@ -44,10 +44,10 @@ type WorkspaceCase = [
   Omit<Parameters<typeof resolveSessionWorkspace>[0], "session">?,
 ];
 it.each<WorkspaceCase>([
-  [{ spawnedCwd: checkout, worktree }, checkout, "aurotrone"],
-  [{ worktree }, null, "aurotrone", { agentWorkspace, worktreePath: null }],
-  [{ spawnedWorkspaceDir: repo, spawnedCwd: `${repo}/packages/nested` }, repo, "aurotrone"],
-  [{ execCwd: "/remote/stale", spawnedCwd: repo }, repo, "aurotrone"],
+  [{ spawnedCwd: checkout, worktree }, checkout, "max"],
+  [{ worktree }, null, "max", { agentWorkspace, worktreePath: null }],
+  [{ spawnedWorkspaceDir: repo, spawnedCwd: `${repo}/packages/nested` }, repo, "max"],
+  [{ execCwd: "/remote/stale", spawnedCwd: repo }, repo, "max"],
   [remote, remote.execCwd, "build", { agentWorkspace }],
   [
     { execNode: "build-mac", spawnedCwd: "/local/spawned" },
@@ -55,7 +55,7 @@ it.each<WorkspaceCase>([
     null,
     { agentWorkspace, worktreePath: "/local/worktree" },
   ],
-  [{}, repo, "aurotrone", { agentWorkspace: repo }],
+  [{}, repo, "max", { agentWorkspace: repo }],
   [botSession, botWorkspace, "Workspace", { agentWorkspace: botWorkspace }],
 ])("resolves workspace from %j", (session, root, label, options) => {
   expect(resolveSessionWorkspace({ session: row(session), ...options })).toEqual({ root, label });

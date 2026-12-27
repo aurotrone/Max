@@ -66,6 +66,6 @@ export function IconButton(props: IconButtonProps) {
   return props.tooltip === false ? (
     button
   ) : (
-    <aurotrone-tooltip prop:content={props.tooltip || props.label}>{button}</aurotrone-tooltip>
+    <max-tooltip prop:content={props.tooltip || props.label}>{button}</max-tooltip>
   );
 }

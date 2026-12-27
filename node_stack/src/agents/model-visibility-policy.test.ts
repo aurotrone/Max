@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import { resolveDefaultModelForAgent } from "./model-selection-config.js";
 import { getModelRefStatus } from "./model-selection-resolve.js";
 import { createModelVisibilityPolicy } from "./model-visibility-policy.js";
 
-function createPolicy(cfg: AurotroneConfig, agentId?: string) {
+function createPolicy(cfg: MaxConfig, agentId?: string) {
   return createModelVisibilityPolicy({
     cfg,
     catalog: [
@@ -56,7 +56,7 @@ describe("explicit model visibility policy", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const policy = createModelVisibilityPolicy({
       cfg,
       catalog: [],
@@ -186,7 +186,7 @@ describe("explicit model visibility policy", () => {
   });
 
   it("retains the selected default identity after manifest alias resolution", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           model: "custom/latest",
@@ -360,7 +360,7 @@ describe("explicit model visibility policy", () => {
   });
 
   it("resolves conflicting policy aliases in each agent's model map", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: {
           research: {

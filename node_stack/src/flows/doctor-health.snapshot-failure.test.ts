@@ -1,17 +1,17 @@
 import "./doctor-health.test-support.js";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { expect, it, vi } from "vitest";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
 import { doctorCommand } from "../commands/doctor.js";
 import { settleSqliteSnapshotRequest } from "../infra/sqlite-readonly-location-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
 
 const { mocks } = await import("./doctor-health.test-support.js");
 useDoctorHealthFixture();
 
 it("exits nonzero when an optional check defers a failed native snapshot request", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const failure = new Error("SQLite snapshot allocation denied by the sandbox");
     const cleanup = createRetainedOperation<void>(() => {});
     cleanup.resolve();

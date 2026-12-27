@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { raceWithTimeout, sleepWithAbort } from "@aurotrone/retry";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { raceWithTimeout, sleepWithAbort } from "@max/retry";
 import { CONTROL_UI_BUILD_INFO } from "../build-info.ts";
 import { configuredUiDevGateway } from "../dev-gateway.ts";
 import { t } from "../i18n/index.ts";
@@ -14,8 +14,8 @@ import { resolveControlUiPaths } from "./browser.ts";
 import { canReloadControlUiDocument } from "./document-reload-guard.ts";
 import { trackForegroundActivity } from "./foreground-activity.ts";
 
-const RELOAD_GUARD_STORAGE_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
-const RENDER_RELOAD_STORAGE_KEY = "aurotrone.controlUi.renderErrorReloadAttempted";
+const RELOAD_GUARD_STORAGE_KEY = "max.controlUi.staleChunkReloadBuildId";
+const RENDER_RELOAD_STORAGE_KEY = "max.controlUi.renderErrorReloadAttempted";
 const ATTEMPT_COOLDOWN_MS = 5_000;
 const DOCUMENT_PROBE_TIMEOUT_MS = 10_000;
 const BUILD_RELOAD_JITTER_MS = 2_000;
@@ -97,7 +97,7 @@ export async function retryFailedControlUiImport<T>(
 }
 
 export function reloadControlUiDocument(url = new URL(window.location.href)): void {
-  url.searchParams.set("aurotrone_mount_recovery", String(Date.now()));
+  url.searchParams.set("max_mount_recovery", String(Date.now()));
   window.location.replace(url.href);
 }
 
@@ -121,7 +121,7 @@ function probeControlUiDocument(): Promise<{ sameBuild: boolean } | null> {
     try {
       const response = await fetch(controlUiDocumentUrl(), {
         cache: "no-store",
-        headers: { "X-Aurotrone-Reachability-Probe": "1" },
+        headers: { "X-Max-Reachability-Probe": "1" },
         redirect: "manual",
         signal: controller.signal,
       });
@@ -136,7 +136,7 @@ function probeControlUiDocument(): Promise<{ sameBuild: boolean } | null> {
       if (!response.ok) {
         return null;
       }
-      const encoded = /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(.*?);<\/script>/u.exec(
+      const encoded = /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(.*?);<\/script>/u.exec(
         await response.text(),
       )?.[1];
       const buildInfo: unknown = encoded ? JSON.parse(encoded) : null;
@@ -475,7 +475,7 @@ export function installMissingStylesheetRecovery(): () => void {
 
   function checkStylesheet() {
     if (
-      getComputedStyle(document.documentElement).getPropertyValue("--aurotrone-css-ok").trim() ===
+      getComputedStyle(document.documentElement).getPropertyValue("--max-css-ok").trim() ===
       "1"
     ) {
       return;

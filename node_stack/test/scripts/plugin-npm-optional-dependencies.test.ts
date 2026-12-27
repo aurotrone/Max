@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 
 type PluginManifest = {
   optionalDependencies?: Record<string, string>;
-  aurotrone?: { release?: { publishToNpm?: unknown; bundleRuntimeDependencies?: unknown } };
+  max?: { release?: { publishToNpm?: unknown; bundleRuntimeDependencies?: unknown } };
 };
 
 it("leaves direct optional dependencies to npm for published plugin packages", () => {
@@ -14,7 +14,7 @@ it("leaves direct optional dependencies to npm for published plugin packages", (
       return false;
     }
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PluginManifest;
-    const release = manifest.aurotrone?.release;
+    const release = manifest.max?.release;
     return (
       release?.publishToNpm === true &&
       Object.keys(manifest.optionalDependencies ?? {}).length > 0 &&

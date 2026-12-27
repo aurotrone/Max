@@ -16,9 +16,9 @@ import {
   resolveUiDefaultAgentId,
 } from "./session-key.ts";
 
-export const SESSION_FACE_PREFERENCE_PARAM = "__aurotroneSessionFacePreference";
-export const SESSION_NAVIGATION_KEY_PARAM = "__aurotroneSessionKey";
-export const SESSION_COMPOSER_FOCUS_PARAM = "__aurotroneComposerFocus";
+export const SESSION_FACE_PREFERENCE_PARAM = "__maxSessionFacePreference";
+export const SESSION_NAVIGATION_KEY_PARAM = "__maxSessionKey";
+export const SESSION_COMPOSER_FOCUS_PARAM = "__maxComposerFocus";
 export const SESSION_DASHBOARD_EXPANDED_PARAM = "dashboard";
 
 type SessionNavigationTargetOptions = {

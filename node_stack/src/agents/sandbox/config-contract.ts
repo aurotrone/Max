@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SandboxDockerConfig, SandboxScope } from "./types.js";
 
 export const CORE_SANDBOX_BACKEND_IDS: ReadonlySet<string> = new Set(["docker", "podman", "ssh"]);
@@ -21,16 +21,16 @@ export function resolveSandboxDependencyStore(docker: SandboxDockerConfig): Sand
   const storeDir =
     docker.env?.PNPM_CONFIG_STORE_DIR ??
     docker.env?.npm_config_store_dir ??
-    "/tmp/aurotrone-deps/data/pnpm/store";
+    "/tmp/max-deps/data/pnpm/store";
   return {
     ...docker,
-    tmpfs: [...docker.tmpfs, "/tmp/aurotrone-deps:mode=1777"],
+    tmpfs: [...docker.tmpfs, "/tmp/max-deps:mode=1777"],
     env: {
-      XDG_CACHE_HOME: "/tmp/aurotrone-deps/cache",
-      npm_config_cache: "/tmp/aurotrone-deps/cache/npm",
-      BUN_INSTALL_CACHE_DIR: "/tmp/aurotrone-deps/cache/bun",
-      PIP_CACHE_DIR: "/tmp/aurotrone-deps/cache/pip",
-      UV_CACHE_DIR: "/tmp/aurotrone-deps/cache/uv",
+      XDG_CACHE_HOME: "/tmp/max-deps/cache",
+      npm_config_cache: "/tmp/max-deps/cache/npm",
+      BUN_INSTALL_CACHE_DIR: "/tmp/max-deps/cache/bun",
+      PIP_CACHE_DIR: "/tmp/max-deps/cache/pip",
+      UV_CACHE_DIR: "/tmp/max-deps/cache/uv",
       ...docker.env,
       npm_config_store_dir: storeDir,
       PNPM_CONFIG_STORE_DIR: storeDir,

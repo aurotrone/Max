@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import {
   GatewayProtocolRequestError,
@@ -97,7 +97,7 @@ function expectNoNativeMutation() {
 }
 function expectTaskCommands(...commands: string[][]) {
   expect(schtasksCalls).toEqual(
-    commands.map(([action, ...args]) => [action, "/TN", "Aurotrone Gateway"].concat(args)),
+    commands.map(([action, ...args]) => [action, "/TN", "Max Gateway"].concat(args)),
   );
 }
 function queueTaskXml(xml: string, ...responses: typeof schtasksResponses) {
@@ -109,7 +109,7 @@ function settledTask(ended: boolean, restartRecovery?: "sqlite-owner-read") {
     ...(restartRecovery ? { restartRecovery } : {}),
     taskSettlement: {
       status: "settled",
-      taskName: "Aurotrone Gateway",
+      taskName: "Max Gateway",
       lastRunResult: "0",
       ended,
     },
@@ -118,7 +118,7 @@ function settledTask(ended: boolean, restartRecovery?: "sqlite-owner-read") {
 describe("Scheduled Task shutdown and SQLite handle release", () => {
   test("refuses restart without an inspectable Gateway identity", async ({ env, stdout }) => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    delete env.AUROTRONE_GATEWAY_PORT;
+    delete env.MAX_GATEWAY_PORT;
     await fs.rm(resolveTaskScriptPath(env));
     const onMutation = vi.fn();
 
@@ -231,22 +231,22 @@ describe("Scheduled Task shutdown and SQLite handle release", () => {
           [root, prefix],
           [foreignRoot, prefix],
         ] as const) {
-          await fs.mkdir(path.join(install, "aurotrone", "dist"), { recursive: true });
+          await fs.mkdir(path.join(install, "max", "dist"), { recursive: true });
           await fs.mkdir(path.join(tree, "dist"), { recursive: true });
           await fs.writeFile(path.join(tree, "dist", "index.js"), "");
           await fs.writeFile(path.join(tree, "release-launcher-forward.mjs"), "");
           await fs.writeFile(
-            path.join(tree, ".aurotrone-launcher"),
-            path.join(install, "aurotrone-launcher.mjs"),
+            path.join(tree, ".max-launcher"),
+            path.join(install, "max-launcher.mjs"),
           );
-          await fs.writeFile(path.join(install, "aurotrone-launcher.mjs"), "");
-          await fs.writeFile(path.join(install, "aurotrone", "dist", "index.js"), "");
+          await fs.writeFile(path.join(install, "max-launcher.mjs"), "");
+          await fs.writeFile(path.join(install, "max", "dist", "index.js"), "");
         }
         const native = (entry: string) =>
           `"C:\\Program Files\\nodejs\\node.exe" "${entry}" gateway --port 18789`;
         command = native(path.join(root, "dist", "index.js"));
         unrelated = native(path.join(foreignRoot, "dist", "index.js"));
-        serving = native(path.join(prefix, "aurotrone", "dist", "index.js"));
+        serving = native(path.join(prefix, "max", "dist", "index.js"));
         readWindowsProcessStartTimeSync.mockImplementation((pid) =>
           pid === 5151 ? 50 : pid === 5454 ? 60 : pid === 5353 ? 80 : 100,
         );
@@ -255,7 +255,7 @@ describe("Scheduled Task shutdown and SQLite handle release", () => {
           script,
           (await fs.readFile(script, "utf8")).replace(
             INSTALLED_GATEWAY_COMMAND_LINE,
-            native(path.join(prefix, "aurotrone-launcher.mjs")),
+            native(path.join(prefix, "max-launcher.mjs")),
           ),
         );
       }
@@ -616,7 +616,7 @@ describe("Scheduled Task shutdown and SQLite handle release", () => {
       if (exhausted) {
         expect(warn).toHaveBeenCalledWith(expect.stringContaining("SQLite"));
       }
-      expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Aurotrone Gateway"]);
+      expect(schtasksCalls).toContainEqual(["/Run", "/TN", "Max Gateway"]);
     },
   );
 });
@@ -626,12 +626,12 @@ const { stopRegisteredScheduledTask } = await import("./schtasks-control.js");
 describe("Scheduled Task settlement", () => {
   test("preserves a node-host replacement published during End", async ({ env, stdout }) => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    env.AUROTRONE_SERVICE_KIND = "node";
-    env.AUROTRONE_WINDOWS_TASK_NAME = "Aurotrone Node";
-    env.AUROTRONE_TASK_SCRIPT_NAME = "node.cmd";
+    env.MAX_SERVICE_KIND = "node";
+    env.MAX_WINDOWS_TASK_NAME = "Max Node";
+    env.MAX_TASK_SCRIPT_NAME = "node.cmd";
     const scriptPath = resolveTaskScriptPath(env);
     const original =
-      "@echo off\r\nC:\\node-a.exe C:\\aurotrone\\entry.js node run --host 127.0.0.1 --port 18789\r\n";
+      "@echo off\r\nC:\\node-a.exe C:\\max\\entry.js node run --host 127.0.0.1 --port 18789\r\n";
     const replacement = original.replace("node-a.exe", "node-b.exe");
     writeFileSync(scriptPath, original);
     const push = schtasksCalls.push.bind(schtasksCalls);
@@ -856,7 +856,7 @@ describe("Scheduled Task settlement", () => {
       message: "Gateway ownership changed; restart unverified.",
       taskSettlement: {
         status: "replaced",
-        taskName: "Aurotrone Gateway",
+        taskName: "Max Gateway",
         lastRunTime: "replacement",
       },
     });
@@ -923,7 +923,7 @@ describe("Scheduled Task settlement", () => {
       expect(error).toBeInstanceOf(Error);
       const fact = {
         status: "unavailable",
-        taskName: "Aurotrone Gateway",
+        taskName: "Max Gateway",
         ended: failure === "end-unavailable",
       };
       expect(error).toMatchObject(noRun ? { cause: fact } : { taskSettlement: fact });

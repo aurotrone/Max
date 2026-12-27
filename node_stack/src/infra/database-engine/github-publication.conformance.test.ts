@@ -10,12 +10,12 @@ import { repositoryGitHubPublicationDigest } from "../../gateway/github-reposito
 import { waitForPublicationGate } from "../../state/github-publication-fixtures.test-support.js";
 import { encodeGitHubPublicationRequester } from "../../state/github-publication-requester.js";
 import { repositoryRow } from "../../state/github-publication.worker.test-support.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { ensureRepositoryGitHubPublicationSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { ensureRepositoryGitHubPublicationSchema } from "../../state/max-state-db-schema-additive.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { createSessionRepositoryWorkspaceInDatabase } from "../../state/session-repository-workspaces.kernel.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
@@ -42,13 +42,13 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
       withPublicationRetryProbe(signal, async (retry) => {
         await captureRuntimeConfigAsyncReader()();
         withEngineStoreAdmission(() =>
-          runAurotroneStateWriteTransaction(({ db }) => ensureRepositoryGitHubPublicationSchema(db)),
+          runMaxStateWriteTransaction(({ db }) => ensureRepositoryGitHubPublicationSchema(db)),
         );
         const row = repositoryRow(randomUUID());
         row.session_id = row.request_id;
         row.session_key = `agent:main:${row.request_id}`;
         const workspace = withEngineStoreAdmission(() =>
-          runAurotroneStateWriteTransaction(({ db }) =>
+          runMaxStateWriteTransaction(({ db }) =>
             createSessionRepositoryWorkspaceInDatabase(
               db,
               {
@@ -103,7 +103,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
           await denyWhileSourceReserved(queued, queuedSource, authority, retry);
           expect(
             withEngineStoreAdmission(() =>
-              listRepositoryGitHubPublicationsInDatabase(openAurotroneStateDatabase().db, {
+              listRepositoryGitHubPublicationsInDatabase(openMaxStateDatabase().db, {
                 idempotencyKey: queued.idempotency_key,
               }),
             ),
@@ -121,7 +121,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
           );
           expect(
             withEngineStoreAdmission(() =>
-              listRepositoryGitHubPublicationsInDatabase(openAurotroneStateDatabase().db, {
+              listRepositoryGitHubPublicationsInDatabase(openMaxStateDatabase().db, {
                 idempotencyKey: row.idempotency_key,
               }),
             ),
@@ -147,7 +147,7 @@ async function insertWithReservedSource(
   const binding = bindGitHubPublicationSource(source);
   const facts = getPostgresPhysicalFactsForPath(binding.context.admission.databasePath)!;
   const schema = `"${facts.namespace.replaceAll('"', '""')}"`;
-  const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: row.agent_id });
+  const sourcePath = resolveMaxAgentSqlitePath({ agentId: row.agent_id });
   const sourceFacts = getPostgresPhysicalFactsForPath(sourcePath);
   const admin = new Client({ connectionString: mixedAgentConnection });
   await admin.connect();

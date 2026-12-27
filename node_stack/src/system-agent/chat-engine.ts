@@ -417,14 +417,14 @@ export class SystemAgentChatEngine {
       };
     }
     if (/^(quit|exit)$/i.test(trimmed)) {
-      return { text: "Aurotrone retracts into shell. Bye.", action: "exit" };
+      return { text: "Max retracts into shell. Bye.", action: "exit" };
     }
     const channelHandoff = this.wizard.resolveChannelHandoffInput(trimmed);
     if (channelHandoff) {
       return "kind" in channelHandoff ? await this.runOperation(channelHandoff) : channelHandoff;
     }
     if (this.options.operatorApprovalOnly && this.getPendingOperatorProposal()) {
-      return { text: "Approval pending. Human must decide in Aurotrone UI.", action: "none" };
+      return { text: "Approval pending. Human must decide in Max UI.", action: "none" };
     }
     const configCommand = parseSystemAgentConfigCommand(text);
     if (configCommand) {
@@ -486,7 +486,7 @@ export class SystemAgentChatEngine {
     exactConfig = false,
   ): Promise<SystemAgentChatReply> {
     if (!isPersistentSystemAgentOperation(operation)) {
-      throw new Error("Aurotrone host received a non-persistent approved operation.");
+      throw new Error("Max host received a non-persistent approved operation.");
     }
     const capture = createCaptureRuntime();
     const result = await this.executeOperation(
@@ -607,7 +607,7 @@ export class SystemAgentChatEngine {
         text:
           this.options.surface === "gateway"
             ? "Opening Settings → Profile → Connected accounts. Check the Gateway, person, and Personal scope, then sign in or select a saved account. Nothing has changed yet."
-            : "Run `aurotrone models accounts list` to see your personal accounts, or `aurotrone models accounts login <provider>` for protected sign-in. Check the Gateway and person shown before signing in. You can also use Settings → Profile → Connected accounts in the Control UI. Nothing has changed.",
+            : "Run `max models accounts list` to see your personal accounts, or `max models accounts login <provider>` for protected sign-in. Check the Gateway and person shown before signing in. You can also use Settings → Profile → Connected accounts in the Control UI. Nothing has changed.",
         action: "none",
         ...(this.options.surface === "gateway" ? { handoff: recordedOperation } : {}),
       };

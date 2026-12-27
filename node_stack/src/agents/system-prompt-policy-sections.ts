@@ -1,4 +1,4 @@
-import { normalizeStructuredPromptSection } from "@aurotrone/ai/internal/shared";
+import { normalizeStructuredPromptSection } from "@max/ai/internal/shared";
 import { buildCredentialSafetyPrompt } from "./credential-safety-prompt.js";
 
 export const COMMUNICATION_GUIDANCE =

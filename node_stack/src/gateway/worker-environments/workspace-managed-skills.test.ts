@@ -16,17 +16,17 @@ import { preflightWorkspaceApplyImpl } from "./workspace-reconcile-preflight.js"
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("excludes only the root managed skill namespace in host and serialized inventories", async () => {
   const root = tempDirs.make("managed-skill-inventory-");
-  await fs.mkdir(path.join(root, ".aurotrone/sandbox-skills/skills/demo"), { recursive: true });
+  await fs.mkdir(path.join(root, ".max/sandbox-skills/skills/demo"), { recursive: true });
   await fs.writeFile(
-    path.join(root, ".aurotrone/sandbox-skills/skills/demo/SKILL.md"),
+    path.join(root, ".max/sandbox-skills/skills/demo/SKILL.md"),
     "runtime instruction",
   );
-  await fs.writeFile(path.join(root, ".aurotrone/project.json"), "project content");
+  await fs.writeFile(path.join(root, ".max/project.json"), "project content");
   const snapshot = await captureWorkspaceSnapshot({ root, baseCommit: null });
-  expect(snapshot.manifest.entries.map((entry) => entry.path)).toEqual([".aurotrone/project.json"]);
+  expect(snapshot.manifest.entries.map((entry) => entry.path)).toEqual([".max/project.json"]);
   for (const relative of [
-    ".aurotrone/sandbox-skills",
-    ".aurotrone/sandbox-skills/skills/demo/SKILL.md",
+    ".max/sandbox-skills",
+    ".max/sandbox-skills/skills/demo/SKILL.md",
   ]) {
     expect(isDerivedWorkspacePath(relative)).toBe(true);
     expect(
@@ -36,19 +36,19 @@ it("excludes only the root managed skill namespace in host and serialized invent
     ).toBe(true);
   }
   for (const relative of [
-    ".aurotrone/project.json",
-    ".aurotrone/sandbox-skills-project/config",
-    "nested/.aurotrone/sandbox-skills/notes",
+    ".max/project.json",
+    ".max/sandbox-skills-project/config",
+    "nested/.max/sandbox-skills/notes",
   ]) {
     expect(isDerivedWorkspacePath(relative)).toBe(false);
   }
-  expect(DERIVED_WORKSPACE_RSYNC_EXCLUDES).toContain("/.aurotrone/sandbox-skills");
-  expect(isDerivedWorkspacePath(".aurotrone/sandbox-skills/skills/demo/SKILL.md", true)).toBe(true);
+  expect(DERIVED_WORKSPACE_RSYNC_EXCLUDES).toContain("/.max/sandbox-skills");
+  expect(isDerivedWorkspacePath(".max/sandbox-skills/skills/demo/SKILL.md", true)).toBe(true);
 });
 
 it.each(
   [
-    { parent: ".aurotrone", runtime: ".aurotrone/sandbox-skills/skills" },
+    { parent: ".max", runtime: ".max/sandbox-skills/skills" },
     { parent: ".artifacts", runtime: ".artifacts/dist-artifacts.lock" },
   ].flatMap(({ parent, runtime }) =>
     [true, false].map((baseParent) => ({ parent, runtime, baseParent })),

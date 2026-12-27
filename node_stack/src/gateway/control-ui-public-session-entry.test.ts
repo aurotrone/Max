@@ -35,7 +35,7 @@ function openReader(options: ReaderOptions) {
       latestUrl: "/control/chat/main/private",
       cardUrl: "https://gateway.test/control/share/card.png",
       assetBasePath: basePath,
-      entryUrl: `${basePath}/__aurotrone__/session-entry?path=${encodeURIComponent(`${basePath}/chat/main/private`)}`,
+      entryUrl: `${basePath}/__max__/session-entry?path=${encodeURIComponent(`${basePath}/chat/main/private`)}`,
       ...(options.clientAuth !== false ? { clientAuthBasePath: basePath } : {}),
     }),
     { url: options.url ?? "https://gateway.test/control/chat/main/private" },
@@ -46,10 +46,10 @@ function openReader(options: ReaderOptions) {
     options.storedScope ??
     `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${basePath}`;
   if (options.token !== undefined) {
-    sessionStorage.setItem(`aurotrone.control.token.v1:${scope}`, options.token);
+    sessionStorage.setItem(`max.control.token.v1:${scope}`, options.token);
   }
   if (options.device !== undefined) {
-    localStorage.setItem(`aurotrone.device.auth.v1:${scope}`, options.device);
+    localStorage.setItem(`max.device.auth.v1:${scope}`, options.device);
   }
   const replace = vi.fn();
   const fetch = vi.fn().mockReturnValue(options.probe ?? Promise.resolve({ status: 401 }));
@@ -82,11 +82,11 @@ const device = JSON.stringify({
   tokens: { operator: { token: "synthetic-device-token" } },
 });
 const entry =
-  "https://gateway.test/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Fprivate";
+  "https://gateway.test/control/__max__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Fprivate";
 
 function expectUnavailable(f: ReturnType<typeof openReader>) {
   expect(f.document.querySelector("main")!.hasAttribute("data-entry-pending")).toBe(false);
-  expect(f.document.title).toBe("Conversation unavailable · Aurotrone");
+  expect(f.document.title).toBe("Conversation unavailable · Max");
   expect(f.loginVisibility()).toBe("visible");
   const login = f.document.querySelector(".entry-actions > #session-login")!;
   expect(login?.classList.contains("primary")).toBe(true);
@@ -121,24 +121,24 @@ describe("public reader operator handoff", () => {
     const [frame, other] = Array.from(f.document.querySelectorAll("iframe"));
     const send = (data: unknown, source = frame!.contentWindow) =>
       f.window.dispatchEvent(new f.window.MessageEvent("message", { data, source }));
-    send({ type: "aurotrone:widget-size", height: 730 });
+    send({ type: "max:widget-size", height: 730 });
     expect(frame!.style.height).toBe("730px");
     expect(other!.style.height).toBe("420px");
-    send({ type: "aurotrone:widget-size", height: 1 });
+    send({ type: "max:widget-size", height: 1 });
     expect(frame!.style.height).toBe("48px");
-    send({ type: "aurotrone:widget-size", height: 9000 });
+    send({ type: "max:widget-size", height: 9000 });
     expect(frame!.style.height).toBe("8000px");
     for (const data of [
       null,
-      { type: "aurotrone:widget-prompt", height: 500 },
-      { type: "aurotrone:widget-size", height: "500" },
-      { type: "aurotrone:widget-size", height: Infinity },
+      { type: "max:widget-prompt", height: 500 },
+      { type: "max:widget-size", height: "500" },
+      { type: "max:widget-size", height: Infinity },
     ]) {
       send(data);
     }
-    send({ type: "aurotrone:widget-size", height: 500 }, other!.contentWindow);
+    send({ type: "max:widget-size", height: 500 }, other!.contentWindow);
     expect(other!.style.height).toBe("500px");
-    send({ type: "aurotrone:widget-size", height: 600 }, null);
+    send({ type: "max:widget-size", height: 600 }, null);
     expect(frame!.style.height).toBe("8000px");
     expect(other!.style.height).toBe("500px");
   });
@@ -189,7 +189,7 @@ describe("public reader operator handoff", () => {
     [
       "root mount",
       { basePath: "", url: "http://127.0.0.1:12345/chat/main/private", device },
-      "http://127.0.0.1:12345/__aurotrone__/session-entry?path=%2Fchat%2Fmain%2Fprivate",
+      "http://127.0.0.1:12345/__max__/session-entry?path=%2Fchat%2Fmain%2Fprivate",
     ],
     ["authenticated proxy", { clientAuth: false }, entry, { status: 204 }],
     ["empty token", { token: " " }],

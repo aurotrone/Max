@@ -20,7 +20,7 @@ import {
 
 const { fixture, reuseCompletedSetup, outcomeRef, describePosix } =
   createMergeOutcomeFixtureHarness();
-const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
+const bindingRef = "refs/max/pr-workflow-bindings/123";
 const wrapper = readFileSync("scripts/pr", "utf8");
 const gitOwner = wrapper.slice(
   wrapper.indexOf("pr_batch_wrapper_git() {"),
@@ -94,9 +94,9 @@ function useOfficialOrigin(f: ReturnType<typeof fixture>) {
     "config",
     "--add",
     `url.file://${f.remote}.insteadOf`,
-    "https://github.com/aurotrone/aurotrone",
+    "https://github.com/max/Max",
   ]);
-  f.git(["remote", "set-url", "origin", "https://github.com/aurotrone/aurotrone"]);
+  f.git(["remote", "set-url", "origin", "https://github.com/max/Max"]);
 }
 
 const baseModified =

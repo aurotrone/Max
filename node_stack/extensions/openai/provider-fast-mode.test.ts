@@ -1,4 +1,4 @@
-import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
+import type { ProviderFastModePolicyContext } from "max/plugin-sdk/provider-model-types";
 import { describe, expect, it } from "vitest";
 import { resolveFastModeSupport, resolveServiceTiers } from "./provider-policy-api.js";
 
@@ -7,7 +7,7 @@ const request: ProviderFastModePolicyContext = {
   modelId: "speed-fixture",
   api: "openai-responses",
   baseUrl: "https://api.openai.com/v1",
-  runtimeId: "aurotrone",
+  runtimeId: "max",
   requestCapabilities: { endpointClass: "openai-public", allowsAnthropicServiceTier: false },
 };
 

@@ -63,7 +63,7 @@ const statusArgs = (url: string, token: string) => [
 function expectGuidance(stderr: string, message: string) {
   expect(stderr).toContain(message);
   expect(stderr).not.toMatch(
-    /The CLI command failed|Could not start the CLI|AUROTRONE_DEBUG|Stack:|aurotrone doctor/u,
+    /The CLI command failed|Could not start the CLI|MAX_DEBUG|Stack:|max doctor/u,
   );
 }
 
@@ -71,7 +71,7 @@ it.each([
   { status: "ok" as const, text: "pong", exitCode: 0 },
   { status: "error" as const, text: "provider failed", exitCode: 1 },
 ])("exits $exitCode after an agent turn reports $status", async ({ status, text, exitCode }) => {
-  const root = tempDirs.make(`aurotrone-agent-turn-${status}-`);
+  const root = tempDirs.make(`max-agent-turn-${status}-`);
   const gateway = await startAgentTurnGateway({ status, text });
   const fixture = await remoteFixture(root, { url: gateway.url, token: gateway.token });
 
@@ -88,7 +88,7 @@ it.each([
 });
 
 it("lists nodes with an explicit positive timeout", async () => {
-  const root = tempDirs.make("aurotrone-nodes-timeout-");
+  const root = tempDirs.make("max-nodes-timeout-");
   const gateway = await startNodePairingGateway({ token: TEST_TOKEN });
   const fixture = await remoteFixture(root, { url: gateway.url, token: TEST_TOKEN });
 
@@ -107,7 +107,7 @@ it("lists nodes with an explicit positive timeout", async () => {
 it.each([true, false])(
   "reports the final node status outcome after a stored-device refusal (password accepted: %s)",
   async (passwordAccepted) => {
-    const root = tempDirs.make("aurotrone-node-status-fallback-");
+    const root = tempDirs.make("max-node-status-fallback-");
     const logFile = path.join(root, "cli.log");
     const verifiedUserRequired = "operator role policies require a verified user identity";
     const passwordRejected = "unauthorized: gateway password mismatch";
@@ -149,7 +149,7 @@ it.each([true, false])(
       { mode: "local", port: gateway.port, auth: { mode: "trusted-proxy", password } },
       { logging: { file: logFile, level: "debug" } },
     );
-    const env = { ...process.env, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: fixture.stateDir };
+    const env = { ...process.env, MAX_HOME: root, MAX_STATE_DIR: fixture.stateDir };
     const { deviceId } = loadOrCreateDeviceIdentity({ env });
     await storeDeviceAuthToken({
       deviceId,
@@ -162,7 +162,7 @@ it.each([true, false])(
     const result = await runIsolatedGatewayCli({
       ...fixture,
       args: ["nodes", "status", "--json"],
-      env: { AUROTRONE_LOG_LEVEL: undefined },
+      env: { MAX_LOG_LEVEL: undefined },
     });
 
     expect(authAttempts).toEqual([{ deviceToken }, { password }]);
@@ -214,7 +214,7 @@ it.skipIf(process.platform === "win32").each([
       return { methods: ["node.list", "node.pair.list", "node.invoke"] };
     },
   );
-  const fixture = await remoteFixture(tempDirs.make("aurotrone-node-lookup-cancel-"), {
+  const fixture = await remoteFixture(tempDirs.make("max-node-lookup-cancel-"), {
     url: gateway.url,
     token: TEST_TOKEN,
   });
@@ -269,7 +269,7 @@ it.each([
     calls: ["diagnostics.stability"],
   },
 ])("uses stored auth for $label without persisting hello-issued tokens or state", async (test) => {
-  const root = tempDirs.make("aurotrone-stored-auth-");
+  const root = tempDirs.make("max-stored-auth-");
   const storedToken = "stored-device-token";
   const gateway: { url: string; calls: string[]; authInputs?: unknown[] } = await test.start(
     { deviceToken: storedToken },
@@ -291,7 +291,7 @@ it.each([
 it.each(process.platform === "win32" ? [true] : [true, false])(
   "reads gateway status without changing state (seeded=%s)",
   async (seeded) => {
-    const root = tempDirs.make("aurotrone-gateway-status-");
+    const root = tempDirs.make("max-gateway-status-");
     const pidLogPath = path.join(root, "entry-pids");
     const preloadPath = path.join(root, "track-entry-pid.mjs");
     const token = "configured-token";
@@ -302,7 +302,7 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
       await seedDeviceAuth(root, stateDir, gateway.url, token);
     }
     const before = await snapshotSharedStateArtifacts(stateDir);
-    expect(Object.keys(before).includes("aurotrone.sqlite")).toBe(seeded);
+    expect(Object.keys(before).includes("max.sqlite")).toBe(seeded);
     if (!seeded) {
       await fs.writeFile(
         preloadPath,
@@ -310,7 +310,7 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
           'import fs from "node:fs";',
           'const entry = process.argv[1]?.replaceAll("\\\\", "/");',
           `if (entry === ${JSON.stringify(fileURLToPath(cliEntrypoint).replaceAll("\\", "/"))}) {`,
-          "  fs.appendFileSync(process.env.AUROTRONE_ENTRY_PID_LOG, `${process.pid}\\n`);",
+          "  fs.appendFileSync(process.env.MAX_ENTRY_PID_LOG, `${process.pid}\\n`);",
           "}",
           "",
         ].join("\n"),
@@ -324,9 +324,9 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
         ? undefined
         : {
             ...withRuntimePreload({}, preloadPath),
-            AUROTRONE_ENTRY_PID_LOG: pidLogPath,
-            AUROTRONE_NODE_EXTRA_CA_CERTS_READY: "1",
-            AUROTRONE_NO_RESPAWN: undefined,
+            MAX_ENTRY_PID_LOG: pidLogPath,
+            MAX_NODE_EXTRA_CA_CERTS_READY: "1",
+            MAX_NO_RESPAWN: undefined,
           },
     });
 
@@ -344,7 +344,7 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
 );
 
 it("rejects invalid remote config before a node pairing mutation without opening state", async () => {
-  const root = tempDirs.make("aurotrone-node-pairing-invalid-config-");
+  const root = tempDirs.make("max-node-pairing-invalid-config-");
   const gateway = await startNodePairingGateway({ token: "test-token" });
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "remtoe",
@@ -363,9 +363,9 @@ it("rejects invalid remote config before a node pairing mutation without opening
     ok: false,
     error: {
       type: "cli_error",
-      message: expect.stringContaining("Aurotrone config is invalid:"),
+      message: expect.stringContaining("Max config is invalid:"),
     },
-    repairHint: "Run `aurotrone doctor --fix` to repair, then retry.",
+    repairHint: "Run `max doctor --fix` to repair, then retry.",
     issues: [
       {
         path: "gateway.mode",
@@ -374,16 +374,16 @@ it("rejects invalid remote config before a node pairing mutation without opening
       },
     ],
   });
-  expect(result.stderr).toContain("Aurotrone config is invalid");
+  expect(result.stderr).toContain("Max config is invalid");
   expect(result.stderr).toContain("gateway.mode");
   expect(gateway.calls).toEqual([]);
-  await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+  await expect(fs.stat(path.join(stateDir, "state", "max.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
 });
 
 it("exits promptly after cron list emits complete output", async () => {
-  const root = tempDirs.make("aurotrone-gateway-cli-exit-");
+  const root = tempDirs.make("max-gateway-cli-exit-");
   const gateway = await startCliReadGateway(TEST_TOKEN);
   const { stateDir, configPath } = await remoteFixture(root, {
     url: gateway.url,
@@ -405,9 +405,9 @@ it("exits promptly after cron list emits complete output", async () => {
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
       NODE_USE_SYSTEM_CA: "1",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
       VITEST: undefined,
     },
     onStdout: (stdout) => {
@@ -430,7 +430,7 @@ it("exits promptly after cron list emits complete output", async () => {
 });
 
 it("renders a devices list URL override without explicit credentials as expected guidance, not a crash", async () => {
-  const root = tempDirs.make("aurotrone-devices-list-explicit-auth-");
+  const root = tempDirs.make("max-devices-list-explicit-auth-");
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "local",
     auth: { mode: "token", token: "configured-token" },
@@ -452,7 +452,7 @@ it("renders a devices list URL override without explicit credentials as expected
 });
 
 it("renders a machine-mode cron lookup miss as expected guidance, not a crash", async () => {
-  const root = tempDirs.make("aurotrone-cron-lookup-miss-machine-");
+  const root = tempDirs.make("max-cron-lookup-miss-machine-");
   const gateway = await startCronLookupMissGateway(TEST_TOKEN, "missing-job");
   const fixture = await remoteFixture(root, { url: gateway.url, token: TEST_TOKEN });
   const result = await runIsolatedGatewayCli({
@@ -461,7 +461,7 @@ it("renders a machine-mode cron lookup miss as expected guidance, not a crash", 
   });
 
   const message =
-    "Automation not found: missing-job. Run `aurotrone cron list` to see recent automation ids.";
+    "Automation not found: missing-job. Run `max cron list` to see recent automation ids.";
   expect(result).toMatchObject({ code: 1, signal: null });
   expect(JSON.parse(result.stdout)).toEqual({
     ok: false,
@@ -469,7 +469,7 @@ it("renders a machine-mode cron lookup miss as expected guidance, not a crash", 
   });
   expectGuidance(
     result.stderr,
-    "Aurotrone couldn’t find the automation “missing-job”. Run `aurotrone cron list --all` to see IDs for enabled and disabled automations.",
+    "Max couldn’t find the automation “missing-job”. Run `max cron list --all` to see IDs for enabled and disabled automations.",
   );
   expect(gateway.calls).toEqual(["cron.get", "cron.list"]);
 });

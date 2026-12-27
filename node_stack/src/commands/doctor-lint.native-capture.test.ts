@@ -8,20 +8,20 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import { buildCatalogModel, catalogFixture } from "../plugin-sdk/provider-catalog.test-support.js";
 import { pluginProcessRuntimeEntrypoints } from "../plugins/process-runtime.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { cleanupStartupPluginSourceCaptures } from "./startup-plugin-source-captures.js";
 
 it("keeps an inspected native image outside Doctor's disposable database snapshot", () =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       label: "doctor-native-capture",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       },
     },
     async (state) => {
@@ -30,12 +30,12 @@ it("keeps an inspected native image outside Doctor's disposable database snapsho
       const write = (name: string, body: string) => fs.writeFileSync(path.join(plugin, name), body);
       const writeJson = (name: string, value: unknown) => write(name, JSON.stringify(value));
       const require = createRequire(import.meta.url);
-      const nativeRequire = createRequire(require.resolve("@aurotrone/fs-safe/package.json"));
+      const nativeRequire = createRequire(require.resolve("@max/fs-safe/package.json"));
       const manifest = nativeRequire("./package.json") as {
         optionalDependencies: Record<string, string>;
       };
       const nativeImages = Object.keys(manifest.optionalDependencies)
-        .filter((name) => name.startsWith(`@aurotrone/fs-safe-${process.platform}-${process.arch}`))
+        .filter((name) => name.startsWith(`@max/fs-safe-${process.platform}-${process.arch}`))
         .flatMap((name) => {
           try {
             return [nativeRequire.resolve(name)];
@@ -49,9 +49,9 @@ it("keeps an inspected native image outside Doctor's disposable database snapsho
       writeJson("package.json", {
         name: "native-capture-proof",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      writeJson("aurotrone.plugin.json", {
+      writeJson("max.plugin.json", {
         id: "native-capture-proof",
         contracts: { tools: ["capture_probe"] },
         configSchema: { type: "object", additionalProperties: false },
@@ -64,7 +64,7 @@ const path = require("node:path");
 const image = fs.realpathSync(require.resolve("./fixture.node"));
 const addon = require("./fixture.node");
 globalThis[Symbol.for("doctor-native-capture-proof")] = {
-  addon, image, privateStateDir: process.env.AUROTRONE_STATE_DIR,
+  addon, image, privateStateDir: process.env.MAX_STATE_DIR,
   companion: path.join(path.dirname(image), "companion.txt"),
 };
 module.exports = { id: "native-capture-proof", register(api) {
@@ -91,8 +91,8 @@ module.exports = { id: "native-capture-proof", register(api) {
         },
         memory: { search: { enabled: false } },
       });
-      const { path: databasePath } = openAurotroneStateDatabase();
-      await closeAurotroneStateDatabaseAsync();
+      const { path: databasePath } = openMaxStateDatabase();
+      await closeMaxStateDatabaseAsync();
       const before = fs.readFileSync(databasePath);
       const entry = resolveRuntimeWorkerUrl(
         pluginProcessRuntimeEntrypoints.doctorLintNativeCapture,

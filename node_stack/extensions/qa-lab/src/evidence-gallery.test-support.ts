@@ -18,7 +18,7 @@ export function vitestArtifactEvidence(params: {
   artifact: { kind: string; path: string };
 }): Extract<QaEvidenceSummaryJson, { schemaVersion: 2 }> {
   return {
-    kind: "aurotrone.qa.evidence-summary",
+    kind: "max.qa.evidence-summary",
     schemaVersion: 2,
     generatedAt: "2026-06-17T12:00:00.000Z",
     evidenceMode: "full",

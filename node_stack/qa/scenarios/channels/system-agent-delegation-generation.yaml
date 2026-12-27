@@ -16,16 +16,16 @@ scenario:
       entries:
         qa:
           tools:
-            alsoAllow: [aurotrone]
+            alsoAllow: [max]
   successCriteria:
-    - A synthetic channel turn exposes and calls the real aurotrone delegate tool once.
+    - A synthetic channel turn exposes and calls the real max delegate tool once.
     - First-use inference verification completes through its isolated read-only runtime.
     - The delegate result contains the system-agent marker and no generation-guard failure.
     - The parent turn records a successful tool result and emits one visible channel reply.
   docsRefs:
     - contributing/channels/qa-channel.md
   codeRefs:
-    - src/agents/tools/aurotrone-delegate-tool.ts
+    - src/agents/tools/max-delegate-tool.ts
     - src/gateway/server-methods/system-agent.ts
     - src/system-agent/inference-fallback.ts
     - src/agents/embedded-agent-runner/run-orchestrator.ts
@@ -37,7 +37,7 @@ scenario:
       requiredProvider: mock-openai
       conversationId: qa-system-agent-delegation
       promptSnippet: system agent delegation generation qa check
-      prompt: "@aurotrone tool search qa check target=aurotrone. System agent delegation generation QA check. Call the aurotrone tool exactly once, then reply exactly: QA-SYSTEM-AGENT-DELEGATE-OK."
+      prompt: "@max tool search qa check target=max. System agent delegation generation QA check. Call the max tool exactly once, then reply exactly: QA-SYSTEM-AGENT-DELEGATE-OK."
       delegateReplyMarker: QA-SYSTEM-AGENT-DELEGATE-INFERENCE-OK
       expectedMarker: QA-SYSTEM-AGENT-DELEGATE-OK
       generationGuardError: prepared model runtime replaced the admitted plugin generation
@@ -100,14 +100,14 @@ flow:
             expr: "(await fetchJson(`${env.mock.baseUrl}/debug/requests?after=${requestCursorBefore}`)).filter((request) => String(request.allInputText ?? '').toLowerCase().includes(config.promptSnippet))"
         - set: delegatePlan
           value:
-            expr: "scenarioRequests.find((request) => request.plannedToolName === 'aurotrone')"
+            expr: "scenarioRequests.find((request) => request.plannedToolName === 'max')"
         - set: delegateResult
           value:
             expr: "scenarioRequests.find((request) => request.toolOutputCallId === delegatePlan?.plannedToolCallId)"
         - assert:
-            expr: "scenarioRequests.filter((request) => request.plannedToolName === 'aurotrone').length === 1 && delegatePlan?.plannedToolArgs?.message === `Reply exactly ${config.delegateReplyMarker}. Do not call tools.`"
+            expr: "scenarioRequests.filter((request) => request.plannedToolName === 'max').length === 1 && delegatePlan?.plannedToolArgs?.message === `Reply exactly ${config.delegateReplyMarker}. Do not call tools.`"
             message:
-              expr: "`expected exactly one aurotrone delegate plan, saw ${JSON.stringify(scenarioRequests.map((request) => ({ tool: request.plannedToolName ?? null, args: request.plannedToolArgs ?? null })))}`"
+              expr: "`expected exactly one max delegate plan, saw ${JSON.stringify(scenarioRequests.map((request) => ({ tool: request.plannedToolName ?? null, args: request.plannedToolArgs ?? null })))}`"
         - assert:
             expr: "String(delegateResult?.toolOutput ?? '').includes(config.delegateReplyMarker) && !String(delegateResult?.toolOutput ?? '').includes(config.generationGuardError)"
             message:
@@ -118,7 +118,7 @@ flow:
             - ref: env
             - ref: sessionKey
         - assert:
-            expr: "transcript.successfulToolCallCounts.aurotrone === 1 && transcript.finalText.includes(config.expectedMarker)"
+            expr: "transcript.successfulToolCallCounts.max === 1 && transcript.finalText.includes(config.expectedMarker)"
             message:
               expr: "`channel transcript lost the successful delegate result or final reply: ${JSON.stringify(transcript)}`"
         - set: matchingOutbound
@@ -128,4 +128,4 @@ flow:
             expr: matchingOutbound.length === 1
             message:
               expr: "`expected one visible channel reply, saw ${matchingOutbound.length}`"
-      detailsExpr: "JSON.stringify({ verdict: 'PASS', scenario: 'system-agent-delegation-generation', provider: env.providerMode, gateway: 'ephemeral-child', transport: transport.id, plannedDelegateCalls: scenarioRequests.filter((request) => request.plannedToolName === 'aurotrone').length, successfulDelegateResults: transcript.successfulToolCallCounts.aurotrone, delegateReplyMarkerPresent: String(delegateResult?.toolOutput ?? '').includes(config.delegateReplyMarker), generationGuardErrorPresent: String(delegateResult?.toolOutput ?? '').includes(config.generationGuardError), visibleChannelReplies: matchingOutbound.length }, null, 2)"
+      detailsExpr: "JSON.stringify({ verdict: 'PASS', scenario: 'system-agent-delegation-generation', provider: env.providerMode, gateway: 'ephemeral-child', transport: transport.id, plannedDelegateCalls: scenarioRequests.filter((request) => request.plannedToolName === 'max').length, successfulDelegateResults: transcript.successfulToolCallCounts.max, delegateReplyMarkerPresent: String(delegateResult?.toolOutput ?? '').includes(config.delegateReplyMarker), generationGuardErrorPresent: String(delegateResult?.toolOutput ?? '').includes(config.generationGuardError), visibleChannelReplies: matchingOutbound.length }, null, 2)"

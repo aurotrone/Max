@@ -46,7 +46,7 @@ function keyDown(target: EventTarget | undefined, key: string, altKey = false) {
   );
 }
 
-const cellsOf = (root: ParentNode) => [...root.querySelectorAll("aurotrone-board-widget-cell")];
+const cellsOf = (root: ParentNode) => [...root.querySelectorAll("max-board-widget-cell")];
 const removeButton = (root: ParentNode) =>
   root.querySelector<HTMLButtonElement>(".board-widget__menu-danger");
 const grantButton = (root: ParentNode, decision: "allow" | "reject") =>
@@ -58,7 +58,7 @@ const sandboxSnapshot = (widget: Parameters<typeof widgetSnapshot>[0] = {}) =>
     viewTicket: "ticket",
     ...widget,
   });
-const documentUrl = () => "/__aurotrone__/board/session/alpha/index.html?bt=ticket";
+const documentUrl = () => "/__max__/board/session/alpha/index.html?bt=ticket";
 
 const boardPointerId = 7;
 function pointer(
@@ -105,17 +105,17 @@ function stubBoardDocumentFetch(read: () => Promise<Response>): void {
   const originalFetch = globalThis.fetch;
   vi.stubGlobal("fetch", ((input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    return url.includes("/__aurotrone__/board/") ? read() : originalFetch(input, init);
+    return url.includes("/__max__/board/") ? read() : originalFetch(input, init);
   }) satisfies typeof fetch);
 }
 
-describe("aurotrone-board-view", () => {
+describe("max-board-view", () => {
   it("retains one loading surface through snapshot and sandbox document readiness", async () => {
     vi.useFakeTimers();
     const response = deferred<Response>();
     const fetchMock = vi.fn(() => response.promise);
     stubBoardDocumentFetch(fetchMock);
-    const view = document.createElement("aurotrone-board-view");
+    const view = document.createElement("max-board-view");
     view.activeTabId = "main";
     view.callbacks = callbacks();
     view.widgetFrameUrl = documentUrl;
@@ -123,7 +123,7 @@ describe("aurotrone-board-view", () => {
     provider.append(view);
     document.body.append(provider);
     await view.updateComplete;
-    const skeleton = view.querySelector("aurotrone-panel-loading-skeleton");
+    const skeleton = view.querySelector("max-panel-loading-skeleton");
     expect(skeleton).not.toBeNull();
     view.snapshot = sandboxSnapshot();
     await settleCells(view);
@@ -139,18 +139,18 @@ describe("aurotrone-board-view", () => {
     });
     const receive = (data: object) => frameMessage(frame, data);
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(view.querySelectorAll("aurotrone-panel-loading-skeleton")).toHaveLength(1);
-    expect(view.querySelector("aurotrone-panel-loading-skeleton")).toBe(skeleton);
+    expect(view.querySelectorAll("max-panel-loading-skeleton")).toHaveLength(1);
+    expect(view.querySelector("max-panel-loading-skeleton")).toBe(skeleton);
     expect(view.querySelector(".board-view")?.hasAttribute("inert")).toBe(true);
     receive({ method: "ui/notifications/sandbox-proxy-ready", params: { sandboxUrl: frame.src } });
     response.resolve(new Response("<p>Dashboard</p>"));
     const { renderId } = await ready.promise;
     await settleCells(view);
-    expect(view.querySelector("aurotrone-panel-loading-skeleton")).toBe(skeleton);
+    expect(view.querySelector("max-panel-loading-skeleton")).toBe(skeleton);
     receive({ method: "ui/notifications/sandbox-resource-loaded", params: { renderId } });
     await vi.advanceTimersByTimeAsync(32);
     await settleCells(view);
-    expect(view.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+    expect(view.querySelector("max-panel-loading-skeleton")).toBeNull();
     expect(view.querySelector(".board-view")?.hasAttribute("inert")).toBe(false);
     expect(view.querySelector("iframe")).toBe(frame);
   });
@@ -210,9 +210,9 @@ describe("aurotrone-board-view", () => {
     const view = await mount({
       context: { ...context, gateway: connection.gateway },
       snapshot: snapshot({ widgets: [widget()] }),
-      widgetFrameUrl: () => "/__aurotrone__/board/session/alpha/index.html?bt=" + ticket,
+      widgetFrameUrl: () => "/__max__/board/session/alpha/index.html?bt=" + ticket,
     });
-    const cell = view.querySelector("aurotrone-board-widget-cell")!;
+    const cell = view.querySelector("max-board-widget-cell")!;
     const frame = cell.querySelector("iframe")!;
     const send = (data: object, ports: MessagePort[] = []) => frameMessage(frame, data, ports);
     send({ method: "ui/notifications/sandbox-proxy-ready", params: { sandboxUrl: frame.src } });
@@ -222,11 +222,11 @@ describe("aurotrone-board-view", () => {
     const initialized = deferred<{ controlUiBaseUrl?: string }>();
     const renewed = deferred();
     bridgeChannel.port2.addEventListener("message", (event) => {
-      if (event.data?.type !== "aurotrone:widget-host-init") {
+      if (event.data?.type !== "max:widget-host-init") {
         return;
       }
       bridgeChannel.port2.postMessage(
-        { type: "aurotrone:widget-host-init-ack", ticket: event.data.ticket },
+        { type: "max:widget-host-init-ack", ticket: event.data.ticket },
         [],
       );
       initialized.resolve(event.data);
@@ -235,12 +235,12 @@ describe("aurotrone-board-view", () => {
       }
     });
     bridgeChannel.port2.start();
-    send({ type: "aurotrone:widget-bridge-port-offer" }, [bridgeChannel.port1]);
+    send({ type: "max:widget-bridge-port-offer" }, [bridgeChannel.port1]);
     expect((await initialized.promise).controlUiBaseUrl).toBe(window.location.origin + "/control");
     const emit = (id: string, requestTicket: string, status: string) =>
       new Promise<unknown>((resolve) => {
         const receive = (event: MessageEvent) => {
-          if (event.data?.type === "aurotrone:widget-bridge-response" && event.data.id === id) {
+          if (event.data?.type === "max:widget-bridge-response" && event.data.id === id) {
             bridgeChannel.port2.removeEventListener("message", receive);
             resolve(event.data);
           }
@@ -248,7 +248,7 @@ describe("aurotrone-board-view", () => {
         bridgeChannel.port2.addEventListener("message", receive);
         bridgeChannel.port2.postMessage(
           {
-            type: "aurotrone:widget-bridge-request",
+            type: "max:widget-bridge-request",
             id,
             method: "state.emit",
             params: { payload: { status } },
@@ -294,7 +294,7 @@ describe("aurotrone-board-view", () => {
     const view = await mount({
       callbacks: callbacks({ frameLoadFailed }),
       snapshot: widgetSnapshot(),
-      widgetFrameUrl: () => "/__aurotrone__/board/session/status/index.html?bt=expired",
+      widgetFrameUrl: () => "/__max__/board/session/status/index.html?bt=expired",
     });
     const frame = view.querySelector("iframe");
 
@@ -303,7 +303,7 @@ describe("aurotrone-board-view", () => {
     frame?.dispatchEvent(new Event("load"));
     await vi.waitFor(() => expect(frameLoadFailed).toHaveBeenCalledTimes(2));
     expect(fetchMock).toHaveBeenCalledWith(
-      "/__aurotrone__/board/session/status/index.html?bt=expired",
+      "/__max__/board/session/status/index.html?bt=expired",
       { cache: "no-store" },
     );
   });
@@ -324,7 +324,7 @@ describe("aurotrone-board-view", () => {
       callbacks: callbacks({ frameLoadFailed }),
       snapshot: sandboxSnapshot({ viewTicketTtlMs: 15_000 }),
     });
-    const cell = view.querySelector("aurotrone-board-widget-cell")!;
+    const cell = view.querySelector("max-board-widget-cell")!;
     const frame = cell.querySelector("iframe");
     expect(frame).not.toBeNull();
 
@@ -343,7 +343,7 @@ describe("aurotrone-board-view", () => {
   it("bounds repeated frame ticket refreshes after persistent 401 responses", async () => {
     const frameLoadFailed = vi.fn(async () => undefined);
     let frameStatus = 401;
-    let frameUrl = "/__aurotrone__/board/session/status/index.html?bt=expired";
+    let frameUrl = "/__max__/board/session/status/index.html?bt=expired";
     vi.stubGlobal(
       "fetch",
       vi.fn(
@@ -365,12 +365,12 @@ describe("aurotrone-board-view", () => {
     await vi.waitFor(() => expect(frameLoadFailed).toHaveBeenCalledTimes(3));
     await vi.waitFor(() =>
       expect(testId(view, "board-widget-error")?.querySelector("code")?.textContent).toBe(
-        "The widget still couldn’t load after Aurotrone tried to renew access.",
+        "The widget still couldn’t load after Max tried to renew access.",
       ),
     );
 
     frameStatus = 200;
-    frameUrl = "/__aurotrone__/board/session/status/index.html?bt=fresh";
+    frameUrl = "/__max__/board/session/status/index.html?bt=fresh";
     view.snapshot = snapshot({ revision: 2, widgets: [boardWidget()] });
     await settleCells(view);
     const freshFrame = view.querySelector("iframe");
@@ -391,7 +391,7 @@ describe("aurotrone-board-view", () => {
       callbacks: callbacks({ frameLoadFailed }),
       snapshot: widgetSnapshot(),
       widgetFrameUrl: (_name, revision) =>
-        `/__aurotrone__/board/session/status/index.html?revision=${revision}`,
+        `/__max__/board/session/status/index.html?revision=${revision}`,
     });
     const frame = view.querySelector("iframe");
     frame?.dispatchEvent(new Event("load"));
@@ -597,7 +597,7 @@ describe("aurotrone-board-view", () => {
       declared: { netOrigins: ["https://api.example.com"], tools: ["health"] },
     });
     const chip = testId(view, "board-capabilities-granted");
-    const tooltip = chip?.closest("aurotrone-tooltip") as
+    const tooltip = chip?.closest("max-tooltip") as
       | (HTMLElement & { content?: string })
       | null;
 
@@ -619,7 +619,7 @@ describe("aurotrone-board-view", () => {
     allow?.click();
     reject?.click();
     expect(grant).toHaveBeenCalledTimes(1);
-    const cell = view.querySelector("aurotrone-board-widget-cell");
+    const cell = view.querySelector("max-board-widget-cell");
     await cell?.updateComplete;
     expect([allow?.disabled, reject?.disabled]).toEqual([true, true]);
     pending.resolve();
@@ -627,7 +627,7 @@ describe("aurotrone-board-view", () => {
   });
 
   it("toasts an unconfirmed rejection and leaves successful decisions quiet", async () => {
-    const toastHost = document.createElement("aurotrone-toast-host");
+    const toastHost = document.createElement("max-toast-host");
     document.body.append(toastHost);
     const grant = vi.fn(async (_name: string, decision: "granted" | "rejected") => {
       if (decision === "rejected") {
@@ -651,7 +651,7 @@ describe("aurotrone-board-view", () => {
     await vi.dynamicImportSettled();
     await waitForSolid(() => {
       expect(toastHost.querySelector(".app-toast__message")?.textContent).toBe(
-        "Aurotrone couldn’t confirm this widget rejection.",
+        "Max couldn’t confirm this widget rejection.",
       );
       expect(toastHost.querySelector(".app-toast__description")).toBeNull();
     });

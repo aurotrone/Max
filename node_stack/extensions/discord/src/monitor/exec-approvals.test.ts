@@ -1,5 +1,5 @@
-import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ApprovalResolveResult } from "max/plugin-sdk/approval-gateway-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildExecApprovalCustomId, parseExecApprovalData } from "../approval-custom-id.js";
 import { parseCustomId } from "../internal/components.base.js";
@@ -7,9 +7,9 @@ import type { BaseComponentInteraction, ComponentData } from "../internal/discor
 
 const resolveApprovalOverGatewayMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/approval-gateway-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/approval-gateway-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/approval-gateway-runtime")>();
   return {
     ...actual,
     resolveApprovalOverGateway: resolveApprovalOverGatewayMock,
@@ -22,8 +22,8 @@ import {
 } from "./exec-approvals.js";
 
 function buildConfig(
-  execApprovals?: NonNullable<NonNullable<AurotroneConfig["channels"]>["discord"]>["execApprovals"],
-): AurotroneConfig {
+  execApprovals?: NonNullable<NonNullable<MaxConfig["channels"]>["discord"]>["execApprovals"],
+): MaxConfig {
   return {
     channels: {
       discord: {
@@ -31,7 +31,7 @@ function buildConfig(
         execApprovals,
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function createInteraction(
@@ -335,7 +335,7 @@ describe("discord exec approval monitor helpers", () => {
     expect(interaction["acknowledge"]).toHaveBeenCalled();
     expect(interaction["followUp"]).toHaveBeenCalledWith({
       content:
-        "Aurotrone couldn't apply this decision. Open the Control UI to see pending approvals.",
+        "Max couldn't apply this decision. Open the Control UI to see pending approvals.",
       ephemeral: true,
     });
   });

@@ -1,9 +1,9 @@
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "max/plugin-sdk/message-tool-delivery-hints";
 import { expect, test } from "vitest";
 import { sanitizeForMemoryCapture } from "./memory-capture-sanitization.js";
 import { shouldCapture } from "./memory-policy.js";
 
-const ctx = (label: string) => `${label}: ⟦aurotrone:ctx⟧`;
+const ctx = (label: string) => `${label}: ⟦max:ctx⟧`;
 const json = (label: string, body: string) => `${ctx(label)}\n\`\`\`json\n${body}\n\`\`\``;
 const preference = "I prefer dark mode";
 const chronological = ctx("Conversation context (chronological, selected for current message)");

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../runtime-api.js";
 import { runMSTeamsFileConsentInvokeHandler } from "./file-consent-invoke.js";
@@ -25,7 +25,7 @@ function createRuntimeStub(stateDir?: string): PluginRuntime {
       openKeyedStoreV2: (options: OpenKeyedStoreOptions) =>
         createPluginStateKeyedStoreV2ForTests("msteams", options, { assertCurrent() {} }),
       resolveStateDir: (env?: NodeJS.ProcessEnv) =>
-        env?.AUROTRONE_STATE_DIR?.trim() || (stateDir ?? path.join(os.homedir(), ".aurotrone")),
+        env?.MAX_STATE_DIR?.trim() || (stateDir ?? path.join(os.homedir(), ".max")),
     },
   } as unknown as PluginRuntime;
 }
@@ -39,8 +39,8 @@ const log = {
 let tmpDir: string;
 
 beforeEach(async () => {
-  tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-invoke-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", tmpDir);
+  tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "max-msteams-invoke-"));
+  vi.stubEnv("MAX_STATE_DIR", tmpDir);
   setMSTeamsRuntime(createRuntimeStub(tmpDir));
   vi.clearAllMocks();
   fileConsentMockState.uploadToConsentUrl.mockReset().mockResolvedValue(undefined);

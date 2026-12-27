@@ -19,7 +19,7 @@ type RoutingDeps = Partial<Parameters<typeof createCronRegressionState>[0]>;
 function routingFixture(overrides: Partial<CronJob> = {}, deps: RoutingDeps = {}) {
   const send = vi.fn(async () => undefined);
   const state = createCronRegressionState({
-    storePath: "/tmp/aurotrone-cron-failure-alert-account-routing.json",
+    storePath: "/tmp/max-cron-failure-alert-account-routing.json",
     cronConfig: { failureAlert: { enabled: true, after: 1 } },
     sendCronFailureAlert: send,
     runIsolatedAgentJob: vi.fn(async () => ({ status: "ok" as const })),
@@ -361,7 +361,7 @@ it("routes required delivery failure outside the failed topic", async () => {
       threadId: undefined,
       inheritSessionThread: false,
       payload: expect.objectContaining({
-        text: "Automation “Topic-routed job” finished, but Aurotrone couldn’t deliver the result.\nCheck automation history for details.",
+        text: "Automation “Topic-routed job” finished, but Max couldn’t deliver the result.\nCheck automation history for details.",
       }),
     }),
   );

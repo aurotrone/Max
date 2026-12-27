@@ -1,8 +1,8 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -40,7 +40,7 @@ describeLive("inworld plugin live", () => {
     };
 
     const audioFile = await provider.synthesize({
-      text: "Aurotrone Inworld text to speech integration test OK.",
+      text: "Max Inworld text to speech integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig,
       target: "audio-file",
@@ -54,7 +54,7 @@ describeLive("inworld plugin live", () => {
     expect(audioFile.audioBuffer.subarray(0, 4).toString("ascii")).not.toBe("RIFF");
 
     const voiceNote = await provider.synthesize({
-      text: "Aurotrone Inworld voice note integration test OK.",
+      text: "Max Inworld voice note integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig,
       target: "voice-note",
@@ -68,7 +68,7 @@ describeLive("inworld plugin live", () => {
     expect(voiceNote.audioBuffer.subarray(0, 4).toString("ascii")).toBe("OggS");
 
     const telephony = await provider.synthesizeTelephony?.({
-      text: "Aurotrone Inworld telephony check OK.",
+      text: "Max Inworld telephony check OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig,
       timeoutMs: 90_000,

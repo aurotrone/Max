@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import acpxPlugin from "../../../../extensions/acpx/index.js";
 import {
@@ -34,7 +34,7 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import { snapshotGatewayStartupEnv } from "../../../../src/gateway/test-helpers.env.js";
 import {
@@ -127,14 +127,14 @@ function heldElicitation(question: string, onEntered = () => {}) {
 it("allows the owner and rejects foreign or replaced backing runs before termination", async ({
   signal,
 }) => {
-  const root = tempDirs.make("aurotrone-native-cancellation-authz-");
+  const root = tempDirs.make("max-native-cancellation-authz-");
   const stateDir = path.join(root, "state");
   const acpxStateDir = path.join(root, "acpx-state");
   const acpxTracePath = path.join(root, "acpx-process-trace.jsonl");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   await fs.mkdir(stateDir, { recursive: true });
 
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
@@ -154,19 +154,19 @@ it("allows the owner and rejects foreign or replaced backing runs before termina
       ...snapshotGatewayStartupEnv(),
       HOME: root,
       CODEX_PATH: path.resolve("extensions/acpx/test/fixtures/codex-app-server.mjs"),
-      AUROTRONE_ACPX_PROCESS_FIXTURE_TRACE: acpxTracePath,
-      AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "0",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_HOME: root,
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_SKIP_ACPX_RUNTIME: undefined,
-      AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_ACPX_PROCESS_FIXTURE_TRACE: acpxTracePath,
+      MAX_ACPX_RUNTIME_STARTUP_PROBE: "0",
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: root,
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_SKIP_ACPX_RUNTIME: undefined,
+      MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
+      MAX_STATE_DIR: stateDir,
     },
     async () => {
       clearRuntimeConfigSnapshot();
@@ -198,7 +198,7 @@ it("allows the owner and rejects foreign or replaced backing runs before termina
       if (!gatewayContextResolver) {
         throw new Error("Gateway startup did not provide its registration owner");
       }
-      const acpxServices: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+      const acpxServices: Parameters<MaxPluginApi["registerService"]>[0][] = [];
       const acpxRuntime = createPluginRuntimeMock({
         state: {
           openKeyedStoreV2: (options) =>

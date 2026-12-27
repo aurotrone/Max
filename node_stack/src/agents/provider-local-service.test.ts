@@ -5,8 +5,8 @@ import http from "node:http";
 import net from "node:net";
 import path from "node:path";
 import { setTimeout as waitForProcessTick } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -442,7 +442,7 @@ describe("provider local service", () => {
   it("serializes concurrent chat and embedding starts with independent leases", async () => {
     const port = await fixture.claimPort();
     const healthUrl = `http://127.0.0.1:${port}/v1/models`;
-    const startsPath = path.join(tempDirs.make("aurotrone-local-service-"), "starts.txt");
+    const startsPath = path.join(tempDirs.make("max-local-service-"), "starts.txt");
     const service = scriptService(
       port,
       `const fs=require("node:fs");const http=require("node:http");fs.appendFileSync(${JSON.stringify(
@@ -472,7 +472,7 @@ describe("provider local service", () => {
     const secondPort = firstPort + 1;
     const firstHealthUrl = `http://127.0.0.1:${firstPort}/v1/models`;
     const secondHealthUrl = `http://127.0.0.1:${secondPort}/v1/models`;
-    const startsPath = path.join(tempDirs.make("aurotrone-local-service-key-"), "starts.txt");
+    const startsPath = path.join(tempDirs.make("max-local-service-key-"), "starts.txt");
     const args = [
       "-e",
       `const fs=require("node:fs");const http=require("node:http");fs.appendFileSync(process.env.STARTS_PATH,process.env.LOCAL_SERVICE_PORT+"\\n");const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"application/json"});res.end('{"ok":true}');});server.listen(Number(process.env.LOCAL_SERVICE_PORT),"127.0.0.1");process.on("SIGTERM",()=>server.close(()=>process.exit(0)));`,
@@ -558,10 +558,10 @@ describe("provider local service", () => {
     }
   });
 
-  it("restarts an Aurotrone-managed local service when its health endpoint is down", async () => {
+  it("restarts an Max-managed local service when its health endpoint is down", async () => {
     const port = await fixture.claimPort();
     const healthUrl = `http://127.0.0.1:${port}/v1/models`;
-    const tempDir = tempDirs.make("aurotrone-local-service-restart-");
+    const tempDir = tempDirs.make("max-local-service-restart-");
     const startsPath = path.join(tempDir, "starts.txt");
     const statusPath = path.join(tempDir, "status.txt");
     const forkedPidPath = path.join(tempDir, "forked.pid");
@@ -623,7 +623,7 @@ describe("provider local service", () => {
   }) => {
     const port = await fixture.claimPort();
     const healthUrl = `${baseUrl(port)}/models`;
-    const tempDir = tempDirs.make("aurotrone-local-service-busy-");
+    const tempDir = tempDirs.make("max-local-service-busy-");
     const startsPath = path.join(tempDir, "starts.txt");
     const statusPath = path.join(tempDir, "status.txt");
     const service = scriptService(
@@ -721,7 +721,7 @@ describe("provider local service", () => {
 
   it("does not keep one-shot hosts alive through diagnostic pipes", async ({ signal }) => {
     const port = await fixture.claimPort();
-    const servicePidPath = path.join(tempDirs.make("aurotrone-local-service-unref-"), "service.pid");
+    const servicePidPath = path.join(tempDirs.make("max-local-service-unref-"), "service.pid");
     const target = serviceTarget(port, "local-unref", {
       command: process.execPath,
       args: [
@@ -743,7 +743,7 @@ describe("provider local service", () => {
   it("does not keep failed one-shot hosts alive through diagnostic pipes", async () => {
     const port = await fixture.claimPort();
     const servicePidPath = path.join(
-      tempDirs.make("aurotrone-local-service-failed-unref-"),
+      tempDirs.make("max-local-service-failed-unref-"),
       "service.pid",
     );
     const failedServiceReadyTimeoutMs = 60_000;
@@ -1061,7 +1061,7 @@ describe("provider local service", () => {
   });
 
   it("does not spawn a local service after its last startup caller aborts", async () => {
-    const pidPath = path.join(tempDirs.make("aurotrone-local-service-abort-"), "child.pid");
+    const pidPath = path.join(tempDirs.make("max-local-service-abort-"), "child.pid");
     const controller = new AbortController();
     let probeCount = 0;
     let childPid: number | undefined;

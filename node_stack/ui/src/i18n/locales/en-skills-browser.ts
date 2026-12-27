@@ -32,9 +32,9 @@ const catalog = {
     addNamed: "Add {name}",
     requirements: "Requirements",
     missingFiles: "Missing files",
-    missingFileNotice: "Line {line} of {file} refers to {target}, which Aurotrone can’t find.",
+    missingFileNotice: "Line {line} of {file} refers to {target}, which Max can’t find.",
     moreMissingFilesNotice:
-      "Line {line} of {file} refers to {target}, which Aurotrone can’t find. Other unresolved references: {count}",
+      "Line {line} of {file} refers to {target}, which Max can’t find. Other unresolved references: {count}",
     fixInChat: "Fix in chat",
     fixMissingFilesRequest:
       "My {name} skill ({path}) refers to files that aren't there. Point each reference to a file that exists, or remove it.",
@@ -48,7 +48,7 @@ const catalog = {
     platformsLabel: "Platforms",
     notFound: "Skill not found.",
     openDetails: "Open {name} details",
-    invalidLink: "Aurotrone can’t verify this skill’s link to AuroHub.",
+    invalidLink: "Max can’t verify this skill’s link to AuroHub.",
     skillCard: "Skill card",
     reason: "Reason: {reasons}",
     disabled: "Disabled",

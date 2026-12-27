@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
 
@@ -13,11 +13,11 @@ afterEach(clearPluginDoctorContractRegistryCache);
 it.each([false, true])(
   "preserves uninspected config before a known plugin migration when another path is unavailable=%s",
   async (unavailable) => {
-    const stateDir = tempDirs.make("aurotrone-doctor-unavailable-path-");
+    const stateDir = tempDirs.make("max-doctor-unavailable-path-");
     const pluginRoot = path.join(stateDir, "known-plugin");
     fs.mkdirSync(pluginRoot);
     fs.writeFileSync(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify({
         id: "known-plugin",
         configSchema: {},
@@ -35,7 +35,7 @@ it.each([false, true])(
   },
 };\n`,
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         load: {
           paths: [...(unavailable ? [path.join(stateDir, "missing-override")] : []), pluginRoot],
@@ -43,7 +43,7 @@ it.each([false, true])(
         entries: { "known-plugin": { enabled: true, config: { authored: "preserve me" } } },
       },
     };
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const rawConfig = JSON.stringify(config, null, 2) + "\n";
     fs.writeFileSync(configPath, rawConfig);
     const contracts = await readPluginDoctorContracts({
@@ -52,10 +52,10 @@ it.each([false, true])(
       env: {
         ...process.env,
         HOME: stateDir,
-        AUROTRONE_HOME: stateDir,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_HOME: stateDir,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     });
     const result = contracts.applyCompatibilityMigrations(config);

@@ -2,7 +2,7 @@ import {
   replaceFileAtomic as replaceFsSafeFileAtomic,
   type ReplaceFileAtomicFileSystem,
   type ReplaceFileAtomicOptions,
-} from "@aurotrone/fs-safe/atomic";
+} from "@max/fs-safe/atomic";
 
 export {
   assertNoSymlinkParents,
@@ -65,9 +65,9 @@ export {
   resolveAbsolutePathForRead,
   resolveAbsolutePathForWrite,
 } from "../infra/fs-safe.js";
-export { sanitizeUntrustedFileName } from "@aurotrone/fs-safe/advanced";
+export { sanitizeUntrustedFileName } from "@max/fs-safe/advanced";
 export { privateFileStoreSync } from "../infra/private-file-store.js";
-export { movePathWithCopyFallback } from "@aurotrone/fs-safe/atomic";
+export { movePathWithCopyFallback } from "@max/fs-safe/atomic";
 
 export const replaceFileAtomic: (
   options: ReplaceFileAtomicOptions & {
@@ -90,9 +90,9 @@ export {
   resolveExistingPathsWithinRoot,
   pathScope,
   resolveStrictExistingPathsWithinRoot,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
-export { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+export { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 export { redactSensitiveText } from "../logging/redact.js";
 export { safeEqualSecret } from "../security/secret-equal.js";
 

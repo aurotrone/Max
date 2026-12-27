@@ -5,15 +5,15 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { configureFsSafeNative, getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { parseUpdateRecoveryBackupManifest } from "../commands/backup-verify-manifest.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import * as physicalStore from "./database-engine/physical-store.js";
 import * as durability from "./directory-durability.js";
@@ -45,7 +45,7 @@ afterEach(() => {
 const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const readFiles = (files: string[]) => Promise.all(files.map((file) => fs.readFile(file)));
 function maintenanceScope() {
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => {},
     assertDatabaseAccess: () => {},
@@ -104,7 +104,7 @@ async function fixture(externalAgents = false, deepPath = false) {
   const temp = await fs.realpath(dirs.make("update-database-backup-preflight-"));
   const root = deepPath ? path.join(temp, "a".repeat(96), "b".repeat(96)) : temp;
   const stateDir = path.join(root, "state");
-  const shared = path.join(stateDir, "state/aurotrone.sqlite");
+  const shared = path.join(stateDir, "state/max.sqlite");
   const backupRoot = path.join(root, "retained-package");
   const directory = `${backupRoot}.databases`;
   const stagingRoot = path.join(root, "scratch");
@@ -156,7 +156,7 @@ it.each(["legacy", "current"] as const)(
   async (dialect) => {
     const f = await fixture();
     const customRoot = path.join(f.root, "custom-calls");
-    const custom = path.join(customRoot, "state", "aurotrone.sqlite");
+    const custom = path.join(customRoot, "state", "max.sqlite");
     await fs.mkdir(path.dirname(custom), { recursive: true });
     await fs.copyFile(f.shared, custom);
     const input = {
@@ -189,7 +189,7 @@ it.each(["legacy", "current"] as const)(
         : [
             { path: f.shared, role: "global" },
             {
-              path: path.join(f.stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
+              path: path.join(f.stateDir, "agents/main/agent/max-agent.sqlite"),
               role: "agent",
               agentId: "main",
             },
@@ -302,7 +302,7 @@ it.each([
     });
     if (!reader) {
       await expect(capture).rejects.toThrow(
-        /Update database (?:file changed during backup|journal state changed during stopped backup): .*aurotrone\.sqlite(?:-wal)?\./u,
+        /Update database (?:file changed during backup|journal state changed during stopped backup): .*max\.sqlite(?:-wal)?\./u,
       );
       return;
     }
@@ -521,7 +521,7 @@ async function originalCaptureFixture(externalAgents = false) {
   const workshop = path.join(f.root, "workshop");
   await Promise.all([plugin, workshop].map((directory) => fs.mkdir(directory)));
   const paths = {
-    configPath: path.join(f.stateDir, "aurotrone.json"),
+    configPath: path.join(f.stateDir, "max.json"),
     authoredConfig: path.join(f.stateDir, "authored.json5"),
     include: path.join(f.stateDir, "settings.json5"),
     applicationFile: path.join(plugin, "credential.bin"),
@@ -570,10 +570,10 @@ async function originalCaptureFixture(externalAgents = false) {
     ...process.env,
     HOME: f.root,
     USERPROFILE: f.root,
-    AUROTRONE_HOME: f.root,
-    AUROTRONE_STATE_DIR: f.stateDir,
-    AUROTRONE_CONFIG_PATH: paths.configPath,
-    AUROTRONE_AGENT_DIR: undefined,
+    MAX_HOME: f.root,
+    MAX_STATE_DIR: f.stateDir,
+    MAX_CONFIG_PATH: paths.configPath,
+    MAX_AGENT_DIR: undefined,
     PI_CODING_AGENT_DIR: undefined,
   };
   return {
@@ -691,7 +691,7 @@ it("discards only settled unsealed Doctor attempts and preserves sealed recovery
 
 it("seals equivalent original bytes under isolated and maintenance-owned capture", async () => {
   const f = await originalCaptureFixture(true);
-  const retainedState = path.join(f.stateDir, "voice-calls", "state", "aurotrone.sqlite");
+  const retainedState = path.join(f.stateDir, "voice-calls", "state", "max.sqlite");
   await fs.mkdir(path.dirname(retainedState), { recursive: true });
   await fs.copyFile(f.pluginDatabase, retainedState);
   const externalBytes = await readFiles(f.external);
@@ -796,7 +796,7 @@ it.each(["large", "live-reads-admitted"] as const)(
     await using scope = maintenanceScope();
     const captured = await scope.run(() => {
       if (mode === "live-reads-admitted") {
-        admitAurotroneMaintenanceLiveAuthorityReads(f.shared);
+        admitMaxMaintenanceLiveAuthorityReads(f.shared);
       }
       return f.captureOriginal(mode, { mode: "maintenance-owner" });
     });

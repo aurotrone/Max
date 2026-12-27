@@ -2,23 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { classifyAurotroneArgv, parseProcCmdline } from "./gateway-process-argv.js";
+import { classifyMaxArgv, parseProcCmdline } from "./gateway-process-argv.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-type Options = NonNullable<Parameters<typeof classifyAurotroneArgv>[1]>;
+type Options = NonNullable<Parameters<typeof classifyMaxArgv>[1]>;
 function expectKind(argv: string[], kind: string, opts: Options = {}) {
-  expect(classifyAurotroneArgv(argv, opts).kind).toBe(kind);
+  expect(classifyMaxArgv(argv, opts).kind).toBe(kind);
 }
 function expectEntry(argv: string[], entryIndex?: number, opts: Options = {}) {
-  expect(classifyAurotroneArgv(argv, opts)).toEqual(
-    entryIndex === undefined ? { kind: "other" } : { kind: "aurotrone", entryIndex },
+  expect(classifyMaxArgv(argv, opts)).toEqual(
+    entryIndex === undefined ? { kind: "other" } : { kind: "max", entryIndex },
   );
 }
 function uncertain(argv: string[], cause: string) {
-  expect(classifyAurotroneArgv(argv)).toMatchObject({ kind: "unclassified", cause });
+  expect(classifyMaxArgv(argv)).toMatchObject({ kind: "unclassified", cause });
 }
 
-function scriptFixture(entry: string, packageName = "aurotrone") {
+function scriptFixture(entry: string, packageName = "max") {
   const root = tempDirs.make("process-argv-");
   const script = path.join(root, entry);
   fs.mkdirSync(path.dirname(script), { recursive: true });
@@ -35,18 +35,18 @@ it("parses proc arguments without retaining empty entries", () => {
 
 it("classifies executable identities and the requested command, excluding argument values", () => {
   const built = scriptFixture("dist/entry.js");
-  const cases: Array<[string[], string | undefined, "aurotrone" | "other"]> = [
-    [["NODE", built.script, "GATEWAY"], "gateway", "aurotrone"],
+  const cases: Array<[string[], string | undefined, "max" | "other"]> = [
+    [["NODE", built.script, "GATEWAY"], "gateway", "max"],
     [["node", built.script, "doctor"], "gateway", "other"],
-    [["node", built.script, "doctor"], "doctor", "aurotrone"],
+    [["node", built.script, "doctor"], "doctor", "max"],
     [["python", "doctor", "worker.py"], "doctor", "other"],
-    [["C:\\bin\\aurotrone.cmd", "gateway"], "gateway", "aurotrone"],
-    [["C:\\bin\\aurotrone-gateway.EXE"], "gateway", "aurotrone"],
-    [["aurotrone-doctor"], "gateway", "other"],
-    [["aurotrone", "agent", "--message", "gateway"], "gateway", "other"],
-    [["aurotrone", "--profile", "gateway", "status"], "gateway", "other"],
-    [["node", "/srv/aurotrone/aurotrone.mjs", "tui", "--local"], undefined, "aurotrone"],
-    [["aurotrone"], undefined, "aurotrone"],
+    [["C:\\bin\\max.cmd", "gateway"], "gateway", "max"],
+    [["C:\\bin\\max-gateway.EXE"], "gateway", "max"],
+    [["max-doctor"], "gateway", "other"],
+    [["max", "agent", "--message", "gateway"], "gateway", "other"],
+    [["max", "--profile", "gateway", "status"], "gateway", "other"],
+    [["node", "/srv/max/Max.mjs", "tui", "--local"], undefined, "max"],
+    [["max"], undefined, "max"],
   ];
   for (const [argv, command, kind] of cases) {
     expectKind(argv, kind, { command });
@@ -66,7 +66,7 @@ it("classifies the runtime script after flags and subcommands without adopting a
     [["bun", "--hot", "run", owned.script, "gateway"], 3],
     [["node", "--import", owned.script, other.script, owned.script], undefined],
     [["node", "--eval", "0", owned.script], undefined],
-    [["node", other.script, "/opt/aurotrone/aurotrone.mjs"], undefined],
+    [["node", other.script, "/opt/max/Max.mjs"], undefined],
     [["node", "--import", "loader.js", "--no-warnings", owned.script], 4],
     [["node", "--trace-uncaught", owned.script], 2],
     [["node", "--cpu-prof-name", owned.script, other.script], undefined],
@@ -91,12 +91,12 @@ it("uses the resolved entrypoint for relative spellings and launcher targets", (
     ["index.js", path.dirname(owned.script)],
     ["./dist//index.js", owned.root],
   ] as const) {
-    expectKind(["node", script], "aurotrone", { cwd });
+    expectKind(["node", script], "max", { cwd });
   }
-  const launcher = scriptFixture("aurotrone.mjs");
+  const launcher = scriptFixture("max.mjs");
   const resolved = vi.spyOn(fs, "realpathSync").mockReturnValue(launcher.script);
   try {
-    expectKind(["node", path.join(launcher.root, "dist/index.js")], "aurotrone");
+    expectKind(["node", path.join(launcher.root, "dist/index.js")], "max");
   } finally {
     resolved.mockRestore();
   }

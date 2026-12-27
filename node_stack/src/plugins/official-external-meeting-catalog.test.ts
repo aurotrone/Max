@@ -6,9 +6,9 @@ import {
 } from "./official-external-plugin-catalog.js";
 
 it.each([
-  ["slack-huddles", "@aurotrone/slack-huddles", "slack_huddles", "slack-huddle"],
-  ["teams-meetings", "@aurotrone/teams-meetings", "teams_meetings", "teams"],
-  ["zoom-meetings", "@aurotrone/zoom-meetings", "zoom_meetings", "zoom"],
+  ["slack-huddles", "@max/slack-huddles", "slack_huddles", "slack-huddle"],
+  ["teams-meetings", "@max/teams-meetings", "teams_meetings", "teams"],
+  ["zoom-meetings", "@max/zoom-meetings", "zoom_meetings", "zoom"],
 ] as const)(
   "lists %s as an official external meeting plugin",
   (id, npmSpec, toolId, transcriptSourceProviderId) => {

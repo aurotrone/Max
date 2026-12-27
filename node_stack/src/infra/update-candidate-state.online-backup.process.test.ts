@@ -88,8 +88,8 @@ it.for(["snapshot", "discover"] as const)(
       const stateDir = path.join(root, "source");
       const targetStateDir = path.join(root, "candidate");
       const candidateRoot = path.join(root, "package");
-      const shared = path.join(stateDir, "state", "aurotrone.sqlite");
-      const agent = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+      const shared = path.join(stateDir, "state", "max.sqlite");
+      const agent = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
       const supplemental = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
       const sources = [shared, agent, supplemental];
       for (const file of sources) {
@@ -201,7 +201,7 @@ it.for(["snapshot", "discover"] as const)(
         includeLocalStoreVersions: true,
         includeClientCredentialStoreVersion: true,
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       };
       const runWorker = (request: object) =>
@@ -211,7 +211,7 @@ it.for(["snapshot", "discover"] as const)(
           timeoutMs: 20_000,
           killGraceMs: 500,
           maxOutputBytes: { stdout: 1024 * 1024, stderr: 20_000 },
-          env: { XDG_CACHE_HOME: path.join(root, "cache"), AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+          env: { XDG_CACHE_HOME: path.join(root, "cache"), MAX_DISABLE_BUNDLED_PLUGINS: "1" },
         });
       let admission: { pluginPlanPath: string; databaseInventory: string[] } | undefined;
       if (mode === "snapshot") {

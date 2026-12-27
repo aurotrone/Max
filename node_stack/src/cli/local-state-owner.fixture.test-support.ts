@@ -8,7 +8,7 @@ import type {
   GatewayRequestHandlerOptions as Request,
 } from "../gateway/server-methods/types.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 
 const ownerTransport = vi.hoisted(() => ({
   gatewayContext: false,
@@ -90,15 +90,15 @@ export function useLocalStateOwnerFixture(initialHandlers: GatewayRequestHandler
     return result;
   }
   beforeEach(async () => {
-    const root = roots.make("aurotrone-cli-state-owner-");
+    const root = roots.make("max-cli-state-owner-");
     const stateDir = path.join(root, "state");
     await fs.mkdir(stateDir);
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     fixture.config = { gateway: { mode: "local", port: 18789 } };
     await fs.writeFile(configPath, JSON.stringify(fixture.config));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
     resetConfigRuntimeState();
     fixture.handlers = { ...initialHandlers };
     Object.assign(ownerTransport, initialTransport);
@@ -113,7 +113,7 @@ export function useLocalStateOwnerFixture(initialHandlers: GatewayRequestHandler
     for (const dispose of disposers.splice(0)) {
       await dispose();
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await owner?.release();
     owner = null;
     resetConfigRuntimeState();

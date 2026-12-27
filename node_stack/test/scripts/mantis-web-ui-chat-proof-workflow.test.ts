@@ -24,7 +24,7 @@ async function resolveCandidateRef(body: string, pullRequestHead: string) {
   await runInNewContext(`(async () => {\n${script}\n})()`, {
     context: {
       eventName: "issue_comment",
-      repo: { owner: "aurotrone", repo: "aurotrone" },
+      repo: { owner: "max", repo: "max" },
       payload: { issue: { number: 123, pull_request: {} }, comment: { body } },
     },
     process: {
@@ -75,7 +75,7 @@ describe("Mantis Web UI chat proof workflow", () => {
       ["verify candidate=`e63393c` publishes evidence", "e63393c"],
       ["candidate=Pr-HeAd", pullRequestHead],
     ] as const) {
-      const body = `@aurotrone-mantis web ui chat proof: ${request}`;
+      const body = `@max-mantis web ui chat proof: ${request}`;
       await expect(resolveCandidateRef(body, pullRequestHead)).resolves.toBe(expected);
     }
   });

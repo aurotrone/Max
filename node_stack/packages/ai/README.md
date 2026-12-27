@@ -1,12 +1,12 @@
-# `@aurotrone/ai`
+# `@max/ai`
 
 Reusable model API contracts, provider adapters, and streaming primitives from
-Aurotrone. The package supports isolated runtime instances; importing it does not
+Max. The package supports isolated runtime instances; importing it does not
 register providers globally.
 
 ```ts
-import { createLlmRuntime } from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+import { createLlmRuntime } from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 
 const runtime = createLlmRuntime();
 registerBuiltInApiProviders(runtime.registry);
@@ -14,11 +14,11 @@ registerBuiltInApiProviders(runtime.registry);
 
 Provider-neutral contracts, validation, diagnostics, and event streams are
 available from the package root and focused subpaths such as
-`@aurotrone/ai/event-stream`, `@aurotrone/ai/transports`, and
-`@aurotrone/ai/validation`. No second Aurotrone runtime package is required.
+`@max/ai/event-stream`, `@max/ai/transports`, and
+`@max/ai/validation`. No second Max runtime package is required.
 
 Provider ids, credentials, model catalogs, retries, and failover remain
-application concerns. Aurotrone supplies those policies around this package.
+application concerns. Max supplies those policies around this package.
 Host policy (request fetch guarding, secret redaction, strict-tool defaults,
 provider plugin hooks, and diagnostics logging) can be injected with
 `configureAiTransportHost`; the defaults are inert. Node callers that need
@@ -65,8 +65,8 @@ namespace aliases without flattening them into the bundled declarations.
 OpenAI's `ws` dependency is bundled alongside the client, with its MIT license
 at `dist/ws.LICENSE`.
 
-The explicit `@aurotrone/ai/internal/anthropic`, `google`, `google-model-family`, `openai`,
+The explicit `@max/ai/internal/anthropic`, `google`, `google-model-family`, `openai`,
 `openai-completions-compat`, `openai-responses-payload-policy`, `retry-after`, `runtime`, `shared`, and
-`tool-schema` subpaths exist for the Aurotrone application itself.
+`tool-schema` subpaths exist for the Max application itself.
 They carry no semver guarantee and can change or disappear in any release; do
-not depend on them outside Aurotrone.
+not depend on them outside Max.

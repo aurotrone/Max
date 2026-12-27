@@ -1,5 +1,5 @@
 import type { SQLInputValue } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -12,26 +12,26 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { observeQueries, explainQueryPlan } from "../test-utils/sqlite-query-plan.test-support.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
 import {
   migrateSessionWatchCursorProvenance,
   needsSessionWatchCursorProvenanceMigration,
-} from "./aurotrone-state-db-session-watch-migration.js";
+} from "./max-state-db-session-watch-migration.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "./max-state-db.js";
 
 const planTempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 function databaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: planTempDirs.make("aurotrone-sqlite-plan-") } };
+  return { env: { MAX_STATE_DIR: planTempDirs.make("max-sqlite-plan-") } };
 }
-const stateDatabase = () => openAurotroneStateDatabase(databaseOptions());
+const stateDatabase = () => openMaxStateDatabase(databaseOptions());
 const agentDatabase = () =>
-  openAurotroneAgentDatabase({ ...databaseOptions(), agentId: "worker-1" });
+  openMaxAgentDatabase({ ...databaseOptions(), agentId: "worker-1" });
 
 function planAssertions(db: EngineConnection) {
   return (
@@ -51,8 +51,8 @@ function planAssertions(db: EngineConnection) {
 }
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 describe("sqlite hot query plans", () => {

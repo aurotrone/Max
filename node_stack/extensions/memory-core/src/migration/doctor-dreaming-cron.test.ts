@@ -1,15 +1,15 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import type {
   PluginDoctorCronJob,
   PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { expect, it, vi } from "vitest";
 import { dreamingCronMigration } from "./doctor-dreaming-cron.js";
 
 type MigrationInput = Parameters<PluginDoctorStateMigration["migrateLegacyState"]>[0];
 type Fields = Record<string, unknown>;
 type Row = Partial<Pick<PluginDoctorCronJob, "storeKey" | "sortOrder" | "invalidReason">>;
-const DREAMING_TOKEN = "__aurotrone_memory_core_short_term_promotion_dream__";
+const DREAMING_TOKEN = "__max_memory_core_short_term_promotion_dream__";
 const DREAMING_TAG = "[managed-by=memory-core.short-term-promotion]";
 const INACTIVE_STORE = "/old-state/cron/jobs.json";
 const CANONICAL_PAYLOAD = { kind: "agentTurn", message: DREAMING_TOKEN, lightContext: true };
@@ -54,7 +54,7 @@ function makeJob(id: string, fields: Fields = {}, row: Row = {}): PluginDoctorCr
 }
 
 function makePhase(id: string, phase: "light" | "rem", fields: Fields = {}, sortOrder = 4) {
-  const text = `__aurotrone_memory_core_${phase}_sleep__`;
+  const text = `__max_memory_core_${phase}_sleep__`;
   const definition = {
     name: phase === "light" ? "Memory Light Dreaming" : "Memory REM Dreaming",
     description: `[managed-by=memory-core.dreaming.${phase}] authored suffix`,
@@ -119,7 +119,7 @@ it("defers unavailable cron inspection without changing rows, then repairs on re
   });
   expect(await dreamingCronMigration.migrateLegacyState(input)).toEqual({
     changes: [],
-    warnings: [expect.stringContaining("aurotrone doctor --fix")],
+    warnings: [expect.stringContaining("max doctor --fix")],
     warningDisposition: "recoverable",
   });
   expect(repairCronJobs).not.toHaveBeenCalled();
@@ -143,7 +143,7 @@ it.each([true, false])("plans historical inventory repairs when enabled=%s", asy
       description: "[managed-by=memory-core.dreaming.rem] authored suffix",
       payload: {
         kind: "agentTurn",
-        message: "__aurotrone_memory_core_rem_sleep__",
+        message: "__max_memory_core_rem_sleep__",
         model: "operator-model",
       },
     },

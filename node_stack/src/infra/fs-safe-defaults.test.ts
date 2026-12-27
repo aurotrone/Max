@@ -20,8 +20,8 @@ function inspectNativeDefaults(params: {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
     if (
-      /^(?:AUROTRONE_)?FS_SAFE_(?:NATIVE|PYTHON)(?:_MODE)?$/iu.test(key) ||
-      /^AUROTRONE_PINNED_(?:WRITE_)?PYTHON$/iu.test(key)
+      /^(?:MAX_)?FS_SAFE_(?:NATIVE|PYTHON)(?:_MODE)?$/iu.test(key) ||
+      /^MAX_PINNED_(?:WRITE_)?PYTHON$/iu.test(key)
     ) {
       delete env[key];
     }
@@ -35,7 +35,7 @@ function inspectNativeDefaults(params: {
       "--eval",
       `
       const options = JSON.parse(process.argv[1]);
-      const config = await import("@aurotrone/fs-safe/config");
+      const config = await import("@max/fs-safe/config");
       if (options.beforeImport) config.configureFsSafeNative({ mode: options.beforeImport });
       const { normalizeFsSafeNativeEnv } = await import(options.envUrl);
       normalizeFsSafeNativeEnv();
@@ -67,7 +67,7 @@ describe("fs-safe defaults", () => {
     expect(inspectNativeDefaults({})).toEqual({ before: "auto", after: "auto" });
   });
 
-  it.each(["FS_SAFE_NATIVE_MODE", "AUROTRONE_FS_SAFE_NATIVE_MODE"])(
+  it.each(["FS_SAFE_NATIVE_MODE", "MAX_FS_SAFE_NATIVE_MODE"])(
     "honors explicit modes through %s",
     (key) => {
       for (const mode of ["off", "auto", "require"] as const) {
@@ -84,7 +84,7 @@ describe("fs-safe defaults", () => {
       inspectNativeDefaults({
         env: {
           FS_SAFE_NATIVE_MODE: "off",
-          AUROTRONE_FS_SAFE_NATIVE_MODE: "require",
+          MAX_FS_SAFE_NATIVE_MODE: "require",
         },
       }),
     ).toEqual({ before: "off", after: "off" });
@@ -103,8 +103,8 @@ describe("fs-safe defaults", () => {
     ).toEqual({ before: "off", after: "require" });
   });
 
-  it.each(["FS_SAFE_PYTHON_MODE", "AUROTRONE_FS_SAFE_PYTHON_MODE"])(
-    "maps deprecated %s at Aurotrone startup without overriding native configuration",
+  it.each(["FS_SAFE_PYTHON_MODE", "MAX_FS_SAFE_PYTHON_MODE"])(
+    "maps deprecated %s at Max startup without overriding native configuration",
     (key) => {
       expect(inspectNativeDefaults({ env: { [key]: "require" }, afterImport: "off" })).toEqual({
         before: "require",
@@ -120,7 +120,7 @@ describe("fs-safe defaults", () => {
   it.skipIf(process.platform !== "win32")(
     "honors case-insensitive Windows environment names",
     () => {
-      expect(inspectNativeDefaults({ env: { aurotrone_fs_safe_native_mode: "require" } })).toEqual({
+      expect(inspectNativeDefaults({ env: { max_fs_safe_native_mode: "require" } })).toEqual({
         before: "require",
         after: "require",
       });

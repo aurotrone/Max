@@ -31,7 +31,7 @@ function setup(lazy = false) {
       catalog: { name: "Trail Calendar", official },
       local: { installed, action: installed ? "manage" : "install" },
     },
-    detail: { packageName: "@aurotrone/calendar" },
+    detail: { packageName: "@max/calendar" },
   });
   const { client, request } = createClient(async () => detail(true));
   const harness = createGateway(client);
@@ -104,7 +104,7 @@ it("retains only installed presentation in the same session and agent until inva
   await returning(false);
   await pluginInstallOperations(harness.gateway).run(
     client,
-    { source: "aurohub", packageName: "@aurotrone/calendar" },
+    { source: "aurohub", packageName: "@max/calendar" },
     "install:ch_calendar",
   );
   await returning(false);

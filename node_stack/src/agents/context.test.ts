@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getContextWindowCaches, providerContextTokenCacheKey } from "./context-cache.js";
 import { modelConfig } from "./context-config.test-support.js";
 import {
@@ -59,7 +59,7 @@ const defaults = {
   params: { context1m: true },
   models: { "claude-cli/claude-opus-4-7": { params: { context1m: false } } },
 };
-it.each<[string, string, AurotroneConfig | undefined, number]>([
+it.each<[string, string, MaxConfig | undefined, number]>([
   ["claude-cli", "claude-opus-4-7", { agents: { defaults } }, 200_000],
   ["claude-cli", "claude-sonnet-5", undefined, 1_000_000],
   ["anthropic-vertex", "claude-sonnet-4-6", undefined, 1_000_000],

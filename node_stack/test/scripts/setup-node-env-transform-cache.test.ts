@@ -15,7 +15,7 @@ it.skipIf(process.platform === "win32")(
     const step = action.runs.steps.find(
       (candidate: { name: string }) => candidate.name === "Resolve compiled worker archive",
     );
-    const root = tempDirs.make("aurotrone-worker-archive-");
+    const root = tempDirs.make("max-worker-archive-");
     const output = path.join(root, "output");
     const manifest = path.join(root, "package.json");
     const lock = path.join(root, "pnpm-lock.yaml");
@@ -104,7 +104,7 @@ it.skipIf(process.platform === "win32")(
       "src/state/nested/other.sql",
       "docs/example.md",
     ];
-    const root = tempDirs.make("aurotrone-transform-generation-");
+    const root = tempDirs.make("max-transform-generation-");
     const output = path.join(root, "output");
     const fingerprint = () => {
       const result = spawnSync("/bin/bash", ["-e", "-c", step.run], {
@@ -171,10 +171,10 @@ it.skipIf(process.platform === "win32")(
       { restored: "true", marker: undefined, entry: true, local: "cleared" },
       { restored: "false", marker: undefined, entry: false, local: "empty" },
     ]) {
-      const root = tempDirs.make("aurotrone-transform-cache-");
-      const cache = path.join(root, ".cache/aurotrone-vitest-fs-cache");
+      const root = tempDirs.make("max-transform-cache-");
+      const cache = path.join(root, ".cache/max-vitest-fs-cache");
       const githubEnv = path.join(root, "env");
-      const marker = path.join(cache, ".aurotrone-transform-generation");
+      const marker = path.join(cache, ".max-transform-generation");
       const entry = path.join(cache, "entry");
       mkdirSync(cache, { recursive: true });
       if (scenario.marker !== undefined) {
@@ -205,7 +205,7 @@ it.skipIf(process.platform === "win32")(
         expect(readFileSync(entry, "utf8")).toBe("cached transform");
       }
       expect(readFileSync(githubEnv, "utf8")).toBe(
-        `AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT=${cache}\nAUROTRONE_VITEST_FS_MODULE_CACHE_WRITER=0\n`,
+        `MAX_VITEST_FS_MODULE_CACHE_ROOT=${cache}\nMAX_VITEST_FS_MODULE_CACHE_WRITER=0\n`,
       );
     }
   },
@@ -217,7 +217,7 @@ it.skipIf(process.platform === "win32")(
     const action = parse(readFileSync(".github/actions/setup-node-env/action.yml", "utf8"));
     const warmer = parse(readFileSync(".github/workflows/vitest-cache-warm.yml", "utf8"));
     for (const [cacheName, envName] of [
-      ["Vitest transform cache", "AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT"],
+      ["Vitest transform cache", "MAX_VITEST_FS_MODULE_CACHE_ROOT"],
       ["Node compile cache", "NODE_COMPILE_CACHE"],
     ] as const) {
       const reader = action.runs.steps.find(
@@ -232,7 +232,7 @@ it.skipIf(process.platform === "win32")(
       const cachePath = reader.with.path;
       expect(path.isAbsolute(cachePath)).toBe(false);
       expect(writer.with.path).toBe(cachePath);
-      const root = tempDirs.make("aurotrone-portable-cache-");
+      const root = tempDirs.make("max-portable-cache-");
       const source = path.join(root, "hosted/work/project/project");
       const target = path.join(root, "boat/actions-runner/_work/project/project");
       const archive = path.join(root, "cache.tar");

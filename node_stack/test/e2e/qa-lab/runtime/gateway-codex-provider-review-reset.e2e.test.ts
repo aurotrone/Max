@@ -4,7 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, onTestFailed } from "vitest";
-import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../../src/state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import {
   GATEWAY_CLIENT_MODES,
@@ -12,9 +12,9 @@ import {
 } from "../../../../src/utils/message-channel.js";
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
 
 const SESSION_KEY = "agent:main:main";
@@ -28,10 +28,10 @@ type Session = {
   lastRunError?: string;
   providerReview?: { id: string; canContinue: boolean };
 };
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -46,14 +46,14 @@ it(
       CODEX_APP_SERVER_VERSION: string;
     }>({ pluginId: "codex", artifactBasename: "test-api.js" });
     const nativeRuntime = { agentRuntime: { id: "codex" } };
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "qa-codex-provider-review-reset",
       env: {
-        AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
-        AUROTRONE_QA_CODEX_FAILURE_KIND: "misalignment",
-        AUROTRONE_QA_CODEX_MISALIGNMENT_STEER: STEER,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
+        MAX_QA_CODEX_FAILURE_KIND: "misalignment",
+        MAX_QA_CODEX_MISALIGNMENT_STEER: STEER,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       config: {
         gateway: { controlUi: { allowedOrigins: [ORIGIN] } },
@@ -94,7 +94,7 @@ it(
     const currentInstance = instance;
     onTestFailed(() => console.error(currentInstance.logs()));
     const requestLog = instance.state.path("codex-refusal-app-server.jsonl");
-    instance.env.AUROTRONE_QA_CODEX_REFUSAL_APP_SERVER_LOG = requestLog;
+    instance.env.MAX_QA_CODEX_REFUSAL_APP_SERVER_LOG = requestLog;
     await runCodexAuthDoctorMigrationProof(instance, {
       accountId: "qa-codex-review-reset",
       oauthAccess: "synthetic-codex-review-reset-oauth",
@@ -154,7 +154,7 @@ it(
 
       client.stop();
       await instance.stopGateway();
-      const db = new DatabaseSync(path.join(instance.stateDir, "state", "aurotrone.sqlite"));
+      const db = new DatabaseSync(path.join(instance.stateDir, "state", "max.sqlite"));
       try {
         const replaced = db
           .prepare(

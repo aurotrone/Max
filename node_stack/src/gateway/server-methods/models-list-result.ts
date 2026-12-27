@@ -1,5 +1,5 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type {
   ModelChoice,
   ModelsListResult,
@@ -433,7 +433,7 @@ export async function prepareModelsListResult({
                 evaluation,
                 pluginRegistry: preparedPluginRegistry,
                 resolveOpenAIProviderRoutes: decisions.resolveOpenAIProviderRoutes,
-              }) ?? { id: "aurotrone", source: "implicit" as const });
+              }) ?? { id: "max", source: "implicit" as const });
           const agentRuntime = preparedPluginRegistry
             ? withPluginRuntimeRegistryScope(preparedPluginRegistry, () =>
                 projectWorkerPlacementAgentRuntime(selectedRuntime),

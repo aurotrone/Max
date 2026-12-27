@@ -5,13 +5,13 @@ import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statem
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { recordAuditEventInDatabase } from "./audit-event-store.js";
 import { input as runInput } from "./audit-event-writer.test-support.js";
 import { recordExecutionDecisionFactInDatabase } from "./execution-decision-facts.js";
@@ -48,8 +48,8 @@ let store: ReturnType<typeof createStore>;
 afterEach(restartDatabase);
 
 async function restartDatabase() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -67,8 +67,8 @@ function count(db: EngineConnection, table: string) {
 }
 
 function createStore() {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-identity-") } };
-  const open = () => openAurotroneStateDatabase(options);
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("max-identity-") } };
+  const open = () => openMaxStateDatabase(options);
   const writeOptions = () => ({ ...options, database: open() });
   return {
     options,
@@ -603,9 +603,9 @@ function deleteAnchor(db: EngineConnection) {
 }
 
 function createCronDatabase(retainedBinding = true) {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("owner-lifecycle-") } };
-  const { db } = openAurotroneStateDatabase(options);
-  db.exec(AUROTRONE_STATE_SCHEMA_SQL);
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("owner-lifecycle-") } };
+  const { db } = openMaxStateDatabase(options);
+  db.exec(MAX_STATE_SCHEMA_SQL);
   if (!retainedBinding) {
     db.exec("DROP TABLE execution_owner_lifecycle_bindings");
   }
@@ -617,7 +617,7 @@ function createCronDatabase(retainedBinding = true) {
 }
 
 function openCronDatabase() {
-  return openAurotroneStateDatabase(createCronDatabase()).db;
+  return openMaxStateDatabase(createCronDatabase()).db;
 }
 
 function executionContext(): ExecutionIdentityContextV1 {
@@ -664,7 +664,7 @@ describe("owner-native execution lifecycle receipts", () => {
   });
 
   it("keeps unbound cron storage opt-in on reopen", () => {
-    const db = openAurotroneStateDatabase(createCronDatabase(false)).db;
+    const db = openMaxStateDatabase(createCronDatabase(false)).db;
     expect(
       page(db, { cronRunReceipts: true, executionOwnerLifecycleBindings: false }).entries,
     ).toEqual([]);
@@ -675,12 +675,12 @@ describe("owner-native execution lifecycle receipts", () => {
     "preserves the bound cron %s receipt on reopen",
     async (status) => {
       const options = createCronDatabase();
-      const current = openAurotroneStateDatabase(options).db;
+      const current = openMaxStateDatabase(options).db;
       current.prepare("UPDATE cron_run_receipts SET status = ?, finished_at_ms = 70").run(status);
 
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
-      const reopened = openAurotroneStateDatabase(options).db;
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
+      const reopened = openMaxStateDatabase(options).db;
       expect(page(reopened).entries[0]?.receipt.decision).toEqual({
         outcome: "not-applicable",
         reasonCode: `cron_run_${status}`,

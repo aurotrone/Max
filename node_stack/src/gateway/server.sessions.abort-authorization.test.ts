@@ -1,5 +1,5 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterAll, beforeAll, beforeEach, expect, test, vi, type MockInstance } from "vitest";
 import type { RawData } from "ws";
 import type { HelloOk } from "../../packages/gateway-protocol/src/index.js";
@@ -68,7 +68,7 @@ afterAll(async () => {
 
 async function openOperator(device: string, scopes = ["operator.write"]) {
   const deviceIdentityPath = path.join(
-    process.env.AUROTRONE_STATE_DIR!,
+    process.env.MAX_STATE_DIR!,
     "test-device-identities",
     device,
     "client",

@@ -8,15 +8,15 @@ import { registerAgentWorkspaceAccess } from "../agents/workspace-access.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessions from "../config/sessions/session-accessor.js";
 import { addSessionMember, removeSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as sessionDiff from "../sessions/session-diff.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { gatewayRequest } from "./request-frame.test-support.js";
 import { createSessionMessageSubscriberRegistry } from "./server-chat-state.js";
@@ -60,14 +60,14 @@ const createdActor = (client: ReturnType<typeof roleClient>) => ({
 function withScopedReader(
   label: string,
   run: (fixture: {
-    state: AurotroneTestState;
+    state: MaxTestState;
     reader: ReturnType<typeof roleClient>;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     context: ReturnType<typeof createDirectChatContext>;
   }) => Promise<void>,
-  options: { role?: Parameters<typeof roleClient>[0]; cfg?: AurotroneConfig } = {},
+  options: { role?: Parameters<typeof roleClient>[0]; cfg?: MaxConfig } = {},
 ) {
-  return withAurotroneTestState(profileState, async (state) => {
+  return withMaxTestState(profileState, async (state) => {
     const reader = roleClient(options.role ?? "view", label);
     reader.connect.scopes = ["operator.sessions.read"];
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -631,7 +631,7 @@ describe("narrow session read owners", () => {
 
   it("separates a trusted solo operator from its sharing exemption", async () => {
     const method = "sessions.files.get";
-    await withAurotroneTestState(profileState, async () => {
+    await withMaxTestState(profileState, async () => {
       setRuntimeConfigSnapshot({});
       const client = sharingPolicyClient({
         user: GATEWAY_OWNER_PROFILE_ID,
@@ -865,7 +865,7 @@ describe("narrow session read owners", () => {
     ["sessions.files.get", "solo"],
     ["sessions.files.get", "internal"],
   ] as const)("%s keeps missing-row access for %s callers", async (method, identity) => {
-    await withAurotroneTestState(profileState, async () => {
+    await withMaxTestState(profileState, async () => {
       const cfg = identity === "narrow" ? rolePolicyConfig() : {};
       setRuntimeConfigSnapshot(cfg);
       const client =

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getPluginValueInstance } from "../plugins/plugin-instance-scope.js";
 import { getCurrentPluginMetadataSnapshotRuntime } from "../plugins/plugin-metadata-snapshot.runtime.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -20,7 +20,7 @@ type SessionRowPolicyRegistry = Pick<
 >;
 
 function captureSessionRowPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry: SessionRowPolicyRegistry;
   entries: PreparedGatewayModelCatalog["entries"];
@@ -156,7 +156,7 @@ export function createPreparedGatewayModelCatalog(
   params: Omit<PreparedGatewayModelCatalog, "pluginRegistry"> & {
     pluginRegistry?: SessionRowPolicyRegistry;
     metadataSnapshot?: PluginMetadataSnapshot;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     includeSessionRowPolicy?: boolean;
   },
 ): PreparedGatewayModelCatalog {
@@ -192,7 +192,7 @@ export function readPreparedGatewayModelCatalogMetadata(
 }
 
 export function readPreparedGatewayModelMetadata(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   catalog?: PreparedGatewayModelCatalog,
 ): PluginMetadataSnapshot | null {
   if (catalog) {

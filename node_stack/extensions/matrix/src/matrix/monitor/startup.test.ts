@@ -3,8 +3,8 @@ import type { MatrixProfileSyncResult } from "../profile.js";
 import type { MatrixOwnDeviceVerificationStatus } from "../sdk.js";
 import { runMatrixStartupMaintenance } from "./startup.js";
 const deps = vi.hoisted(() => ({
-  listStaleAurotroneMatrixDevices:
-    vi.fn<typeof import("../device-health.js").listStaleAurotroneMatrixDevices>(),
+  listStaleMaxMatrixDevices:
+    vi.fn<typeof import("../device-health.js").listStaleMaxMatrixDevices>(),
   syncMatrixOwnProfile: vi.fn<typeof import("../profile.js").syncMatrixOwnProfile>(),
   ensureMatrixStartupVerification:
     vi.fn<typeof import("./startup-verification.js").ensureMatrixStartupVerification>(),
@@ -13,7 +13,7 @@ const deps = vi.hoisted(() => ({
 }));
 vi.mock("../device-health.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../device-health.js")>()),
-  listStaleAurotroneMatrixDevices: deps.listStaleAurotroneMatrixDevices,
+  listStaleMaxMatrixDevices: deps.listStaleMaxMatrixDevices,
 }));
 vi.mock("../profile.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../profile.js")>()),
@@ -66,7 +66,7 @@ function createProfileSyncResult(
 }
 describe("runMatrixStartupMaintenance", () => {
   beforeEach(() => {
-    deps.listStaleAurotroneMatrixDevices.mockReset().mockReturnValue([]);
+    deps.listStaleMaxMatrixDevices.mockReset().mockReturnValue([]);
     deps.syncMatrixOwnProfile.mockReset().mockResolvedValue(createProfileSyncResult());
     deps.ensureMatrixStartupVerification.mockReset().mockResolvedValue({
       kind: "verified",
@@ -135,18 +135,18 @@ describe("runMatrixStartupMaintenance", () => {
   });
   it("reports stale devices, pending verification, and restored legacy backups", async () => {
     const params = createParams();
-    deps.listStaleAurotroneMatrixDevices.mockReturnValue([
-      { deviceId: "DEV123", displayName: "Aurotrone Device", current: false },
+    deps.listStaleMaxMatrixDevices.mockReturnValue([
+      { deviceId: "DEV123", displayName: "Max Device", current: false },
     ]);
     deps.ensureMatrixStartupVerification.mockResolvedValue({
       kind: "pending",
     });
     await runMatrixStartupMaintenance(params);
     expect(params.logger.warn).toHaveBeenCalledWith(
-      "matrix: stale Aurotrone devices detected for @bot:example.org: DEV123. Run 'aurotrone matrix devices prune-stale --account ops' to keep encrypted-room trust healthy.",
+      "matrix: stale Max devices detected for @bot:example.org: DEV123. Run 'max matrix devices prune-stale --account ops' to keep encrypted-room trust healthy.",
     );
     expect(params.logger.info).toHaveBeenCalledWith(
-      "matrix: device not verified — run 'aurotrone matrix verify device <key>' to enable E2EE",
+      "matrix: device not verified — run 'max matrix verify device <key>' to enable E2EE",
     );
     expect(params.logger.info).toHaveBeenCalledWith(
       "matrix: startup verification request is already pending; finish it in another Matrix client",

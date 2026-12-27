@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { CronAgentSelectionRequiredError } from "../cron/agent-id.js";
 import { CronService } from "../cron/service.js";
@@ -13,7 +13,7 @@ import {
   startPluginServices,
   type PluginServicesHandle,
 } from "./services.test-support.js";
-import type { AurotronePluginServiceContext } from "./types.js";
+import type { MaxPluginServiceContext } from "./types.js";
 
 const { makeStorePath } = createCronStoreHarness({ prefix: "plugin-service-cron-" });
 const handles = new Set<PluginServicesHandle>();
@@ -53,7 +53,7 @@ function capturingRegistry(
   id = "maintenance",
   origin: Parameters<typeof createRegistry>[2] = "workspace",
 ) {
-  let context: AurotronePluginServiceContext | undefined;
+  let context: MaxPluginServiceContext | undefined;
   const registry = createRegistry(
     [
       {

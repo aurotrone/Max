@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { ChannelAllowlistAdapter } from "../../channels/plugins/types.adapters.js";
 import { setConfigValueAtPath, unsetConfigValueAtPath } from "../../config/config-paths.js";
 import {
@@ -6,7 +6,7 @@ import {
   transformConfigFileWithRetry,
   validateConfigObjectWithPlugins,
 } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolvePluginCapabilityConsent,
   type PluginCapabilityConsentHandler,
@@ -17,7 +17,7 @@ export class AutoReplyConfigMutationError extends Error {}
 
 class AutoReplyConfigNoopMutation extends Error {}
 
-function assertValidConfig(next: Record<string, unknown>, action: string): AurotroneConfig {
+function assertValidConfig(next: Record<string, unknown>, action: string): MaxConfig {
   const validated = validateConfigObjectWithPlugins(next);
   if (!validated.ok) {
     const issue = expectDefined(validated.issues[0], "issues entry at 0");

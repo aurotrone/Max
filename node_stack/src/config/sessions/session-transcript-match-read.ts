@@ -2,7 +2,7 @@ import {
   createVisibleAssistantResultEventMatcher,
   matchesTranscriptEvent,
 } from "../../sessions/transcript-visible-record.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import {
   readCurrentProjectionSnapshot,
@@ -22,7 +22,7 @@ import { SessionTranscriptProjectionUnavailableError } from "./session-transcrip
 import type { SessionTranscriptEventMatchRequest } from "./session-transcript-worker-read.types.js";
 
 export function findTranscriptEventMatchingInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   request: SessionTranscriptEventMatchRequest,
 ): { event: TranscriptEvent } | undefined {
   const { target, match } = request;

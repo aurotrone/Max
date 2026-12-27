@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { HealthCheck, HealthFinding } from "max/plugin-sdk/health";
 import {
   CODEX_VERSION_TIMEOUT_MS,
   parseCodexVersion,
@@ -49,7 +49,7 @@ function createCodexManagedAppServerHealthCheck(
     defaultEnabled: false,
     async detect(ctx) {
       const env = ctx.env ?? process.env;
-      const isFinalization = ctx.mode === "fix" && env.AUROTRONE_UPDATE_POST_CORE === "1";
+      const isFinalization = ctx.mode === "fix" && env.MAX_UPDATE_POST_CORE === "1";
       const versionFailureSeverity = isFinalization ? "warning" : "error";
       const versionFailureHint = isFinalization
         ? "Codex readiness will be rechecked by its plugin after restart; inspect the Codex plugin if the warning persists."
@@ -68,7 +68,7 @@ function createCodexManagedAppServerHealthCheck(
           path: pluginRoot,
           requirement: `an executable Codex ${CODEX_APP_SERVER_VERSION} managed artifact`,
           fixHint:
-            "Reinstall the staged Aurotrone package with its @openai/codex platform dependency, then rerun the candidate check.",
+            "Reinstall the staged Max package with its @openai/codex platform dependency, then rerun the candidate check.",
         });
       }
       if (selection.status === "skipped") {
@@ -83,7 +83,7 @@ function createCodexManagedAppServerHealthCheck(
           path: resolved.command,
           requirement: `the platform-native Codex ${CODEX_APP_SERVER_VERSION} executable`,
           fixHint:
-            "Reinstall the staged Aurotrone package with the matching @openai/codex platform package, then rerun the candidate check.",
+            "Reinstall the staged Max package with the matching @openai/codex platform package, then rerun the candidate check.",
         });
       }
 
@@ -106,7 +106,7 @@ function createCodexManagedAppServerHealthCheck(
           requirement: `Codex ${CODEX_APP_SERVER_VERSION} must report its version within ${CODEX_VERSION_TIMEOUT_MS} ms`,
           fixHint:
             versionFailureHint ??
-            "Repair or reinstall the staged Aurotrone package, then rerun the candidate check before cutover.",
+            "Repair or reinstall the staged Max package, then rerun the candidate check before cutover.",
         });
       }
 
@@ -118,10 +118,10 @@ function createCodexManagedAppServerHealthCheck(
             ? `Managed Codex app-server version mismatch: expected ${CODEX_APP_SERVER_VERSION}, detected ${detectedVersion}.`
             : `Managed Codex app-server did not report a parseable version; expected ${CODEX_APP_SERVER_VERSION}.`,
           path: nativeCommand,
-          requirement: `the exact Aurotrone-pinned Codex version ${CODEX_APP_SERVER_VERSION}`,
+          requirement: `the exact Max-pinned Codex version ${CODEX_APP_SERVER_VERSION}`,
           fixHint:
             versionFailureHint ??
-            "Reinstall the staged Aurotrone package so its managed @openai/codex dependency matches the pinned version, then rerun the candidate check.",
+            "Reinstall the staged Max package so its managed @openai/codex dependency matches the pinned version, then rerun the candidate check.",
         });
       }
       return [];

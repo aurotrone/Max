@@ -1,5 +1,5 @@
 import { resolveStoredSessionOwnerAgentId } from "../../gateway/session-store-key.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import { deleteTemplateScriptsInDatabase } from "../../templates/script-review.kernel.js";
 import { readSessionEntryStore } from "./session-accessor.sqlite-entry-store.js";
 import {
@@ -32,7 +32,7 @@ function isDeletedAgentEntry(input: SessionAgentPurgeSelection, sessionKey: stri
 }
 
 export function prepareSessionAgentPurgeInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: SessionAgentPurgeSelection,
 ): SessionAgentPurgePlan {
   const remainingStore = readSessionEntryStore(database);
@@ -63,12 +63,12 @@ export function prepareSessionAgentPurgeInDatabase(
 }
 
 export function commitSessionAgentPurgeInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: Pick<
     SessionAgentPurgeCommit,
     keyof SessionAgentPurgeSelection | "entryRemovals" | "materializedPlans"
   >,
-  applyMaintenance: (database: AurotroneAgentDatabase) => SessionEntryMaintenancePlan,
+  applyMaintenance: (database: MaxAgentDatabase) => SessionEntryMaintenancePlan,
 ): SessionAgentPurgeResult {
   const currentOwnedSessionKeys = Object.keys(readSessionEntryStore(database))
     .filter((sessionKey) => isDeletedAgentEntry(input, sessionKey))

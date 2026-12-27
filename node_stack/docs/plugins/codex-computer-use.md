@@ -1,16 +1,16 @@
 ---
-summary: "Set up Codex Computer Use for Codex-mode Aurotrone agents"
+summary: "Set up Codex Computer Use for Codex-mode Max agents"
 title: "Codex Computer Use"
 read_when:
-  - You want Codex-mode Aurotrone agents to use Codex Computer Use
+  - You want Codex-mode Max agents to use Codex Computer Use
   - You are deciding between Codex Computer Use, PeekabooBridge, and direct cua-driver MCP
   - You are configuring computerUse for the bundled Codex plugin
   - You are troubleshooting /codex computer-use status or install
 ---
 
-Computer Use is a Codex-native MCP plugin for local macOS desktop control. The bundled `codex` plugin finds or installs it and checks that its MCP server is available; Codex then owns the tool calls during Codex-mode turns. Aurotrone does not execute desktop actions itself or bypass Codex permissions.
+Computer Use is a Codex-native MCP plugin for local macOS desktop control. The bundled `codex` plugin finds or installs it and checks that its MCP server is available; Codex then owns the tool calls during Codex-mode turns. Max does not execute desktop actions itself or bypass Codex permissions.
 
-This page assumes Aurotrone already uses the native [Codex harness](/plugins/codex-harness).
+This page assumes Max already uses the native [Codex harness](/plugins/codex-harness).
 
 ## Choose a desktop-control path
 
@@ -18,35 +18,35 @@ This page assumes Aurotrone already uses the native [Codex harness](/plugins/cod
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Codex app-server to own MCP installation, permissions, and tool calls    | This page                                                                                                                              |
 | The same agent contract to control a paired Mac, wherever the agent runs | The built-in [computer tool](/nodes/computer-use#windows-and-linux-experimental-direct-sdk), which also covers Windows and Linux nodes |
-| Aurotrone.app to lend its macOS permissions to the `peekaboo` CLI         | [Peekaboo bridge](/platforms/mac/peekaboo)                                                                                             |
-| The CUA driver as a normal Aurotrone MCP server                           | [Direct cua-driver MCP](#direct-cua-driver-mcp)                                                                                        |
+| Max.app to lend its macOS permissions to the `peekaboo` CLI         | [Peekaboo bridge](/platforms/mac/peekaboo)                                                                                             |
+| The CUA driver as a normal Max MCP server                           | [Direct cua-driver MCP](#direct-cua-driver-mcp)                                                                                        |
 | An agent to use an iPhone's camera, screen, location, or talk commands   | [iOS app](/platforms/ios)                                                                                                              |
 
-<a id="aurotrone-app-and-peekaboo" />
-<a id="aurotroneapp-and-peekaboo" />
+<a id="max-app-and-peekaboo" />
+<a id="maxapp-and-peekaboo" />
 <a id="ios-app" />
 
 These are separate. PeekabooBridge and the iOS app do not install, proxy, or call Codex Computer Use.
 
 ## Direct cua-driver MCP
 
-After installing `cua-driver`, ask it for the Aurotrone command:
+After installing `cua-driver`, ask it for the Max command:
 
 ```bash
-cua-driver mcp-config --client aurotrone
+cua-driver mcp-config --client max
 ```
 
 or register the stdio server directly:
 
 ```bash
-aurotrone mcp set cua-driver '{"command":"cua-driver","args":["mcp"]}'
+max mcp set cua-driver '{"command":"cua-driver","args":["mcp"]}'
 ```
 
-CUA's driver ships prerelease builds for macOS, Windows (x64 and ARM64), and Linux (x64 and ARM64, preview tier). It needs the local OS permissions its app prompts for, such as Accessibility and Screen Recording on macOS. Aurotrone does not install it or grant those permissions.
+CUA's driver ships prerelease builds for macOS, Windows (x64 and ARM64), and Linux (x64 and ARM64, preview tier). It needs the local OS permissions its app prompts for, such as Accessibility and Screen Recording on macOS. Max does not install it or grant those permissions.
 
 ## Quick setup
 
-Set `autoInstall: true` to opt in and let Aurotrone install or re-enable Computer Use before a turn:
+Set `autoInstall: true` to opt in and let Max install or re-enable Computer Use before a turn:
 
 ```json5
 {
@@ -74,9 +74,9 @@ After changing Computer Use config, use `/new` or `/reset` in the affected chat 
 
 With this config:
 
-- Aurotrone checks Computer Use before each Codex-mode turn that has the native Codex tools. If it is missing, Aurotrone installs or re-enables the plugin from a marketplace Codex has already discovered. If the MCP server still is not available, the turn fails before the thread starts.
-- Turns without native tools, such as turns in an active [Aurotrone sandbox](/plugins/codex-harness/approval-and-sandbox#approval-and-sandbox-modes), skip the check and install. Skipping does not disable a Computer Use plugin already installed in the Codex home.
-- For isolated agent homes, Aurotrone also installs the signed Computer Use service app from your desktop app and verifies its signature. It does not change user-scoped homes or an explicit `CODEX_HOME`.
+- Max checks Computer Use before each Codex-mode turn that has the native Codex tools. If it is missing, Max installs or re-enables the plugin from a marketplace Codex has already discovered. If the MCP server still is not available, the turn fails before the thread starts.
+- Turns without native tools, such as turns in an active [Max sandbox](/plugins/codex-harness/approval-and-sandbox#approval-and-sandbox-modes), skip the check and install. Skipping does not disable a Computer Use plugin already installed in the Codex home.
+- For isolated agent homes, Max also installs the signed Computer Use service app from your desktop app and verifies its signature. It does not change user-scoped homes or an explicit `CODEX_HOME`.
 
 ### Readiness checks
 
@@ -92,13 +92,13 @@ Live checks call `list_apps`, or `await cua.listApps();` on newer servers that e
 
 ### Desktop app selection and updates
 
-On macOS, Computer Use prefers `ChatGPT.app`, then `Codex.app`, so that the app holding your macOS permissions owns desktop control. Without a desktop app, Aurotrone uses its managed Codex binary. `appServer.command` or `AUROTRONE_CODEX_APP_SERVER_BIN` overrides this selection.
+On macOS, Computer Use prefers `ChatGPT.app`, then `Codex.app`, so that the app holding your macOS permissions owns desktop control. Without a desktop app, Max uses its managed Codex binary. `appServer.command` or `MAX_CODEX_APP_SERVER_BIN` overrides this selection.
 
 When a standard desktop app updates, running turns finish on the old version and new turns use the new one. Restart the Gateway after you replace a custom executable or change native Codex plugin config outside the Gateway, then start a new chat. Also restart it if an update is not picked up.
 
 ### Unified Computer Use
 
-Newer desktop builds replace the `computer-use` plugin with `unified-computer-use` and its `cua_repl` server. Aurotrone follows the replacement automatically for the default plugin and server names. It exposes desktop app discovery and control, not the desktop app's browser sessions.
+Newer desktop builds replace the `computer-use` plugin with `unified-computer-use` and its `cua_repl` server. Max follows the replacement automatically for the default plugin and server names. It exposes desktop app discovery and control, not the desktop app's browser sessions.
 
 Automatic replacement does not happen when:
 
@@ -110,7 +110,7 @@ Native MCP policy, tool restrictions, and macOS permissions always apply.
 
 ## Commands
 
-Run these in any chat where `/codex` commands are available. They are not `aurotrone codex ...` CLI subcommands. Only an owner or an `operator.admin` Gateway client can run them.
+Run these in any chat where `/codex` commands are available. They are not `max codex ...` CLI subcommands. Only an owner or an `operator.admin` Gateway client can run them.
 
 ```text
 /codex computer-use status
@@ -138,7 +138,7 @@ The old `--plugin`, `--server`, and `--mcp-server` flags are no longer accepted.
 
 A fresh Codex home may need time to seed its marketplaces, so install waits up to `marketplaceDiscoveryTimeoutMs` (default 60 seconds).
 
-If several known marketplaces contain Computer Use, Aurotrone prefers `openai-bundled`, then `openai-curated`, then `local`. For other ambiguous matches, set `marketplaceName` or `marketplacePath`.
+If several known marketplaces contain Computer Use, Max prefers `openai-bundled`, then `openai-curated`, then `local`. For other ambiguous matches, set `marketplaceName` or `marketplacePath`.
 
 ## Bundled macOS marketplace
 
@@ -149,21 +149,21 @@ Desktop builds bundle Computer Use here:
 /Applications/Codex.app/Contents/Resources/plugins/openai-bundled/plugins/computer-use
 ```
 
-With `autoInstall`, if no marketplace containing `computer-use` is registered, Aurotrone uses the first valid bundle through a managed wrapper at `$CODEX_HOME/.tmp/bundled-marketplaces/openai-bundled`. Do not add the `/Applications/.../openai-bundled` root yourself under the reserved `openai-bundled` name.
+With `autoInstall`, if no marketplace containing `computer-use` is registered, Max uses the first valid bundle through a managed wrapper at `$CODEX_HOME/.tmp/bundled-marketplaces/openai-bundled`. Do not add the `/Applications/.../openai-bundled` root yourself under the reserved `openai-bundled` name.
 
 For a nonstandard Codex app path, run `/codex computer-use install --source <marketplace-root>` once, or set `computerUse.marketplacePath` to a marketplace file. Use `--marketplace-path` only for the marketplace JSON file, not the bundle root.
 
 ### Shared plugin cache
 
-By default (`pluginCacheMode: "independent"`), Aurotrone does not manage the Codex home's plugin cache. `pluginCacheMode: "shared"` copies the bundled plugin into that cache before app-server startup and refreshes it when the desktop bundle changes. Older cached versions are kept for running clients. Setting `marketplaceName` or `marketplacePath` turns this off.
+By default (`pluginCacheMode: "independent"`), Max does not manage the Codex home's plugin cache. `pluginCacheMode: "shared"` copies the bundled plugin into that cache before app-server startup and refreshes it when the desktop bundle changes. Older cached versions are kept for running clients. Setting `marketplaceName` or `marketplacePath` turns this off.
 
 ## Remote marketplaces
 
-`/codex computer-use install` can install or re-enable a discovered remote plugin, and `autoInstall` can use a remote marketplace Codex has already discovered. Aurotrone uses the opaque plugin ID that Codex returns; a human-readable name is not a substitute.
+`/codex computer-use install` can install or re-enable a discovered remote plugin, and `autoInstall` can use a remote marketplace Codex has already discovered. Max uses the opaque plugin ID that Codex returns; a human-readable name is not a substitute.
 
 ## Configuration reference
 
-Set these under `plugins.entries.codex.config.computerUse`. Each environment variable applies only when its config key is unset and starts with `AUROTRONE_CODEX_COMPUTER_USE`.
+Set these under `plugins.entries.codex.config.computerUse`. Each environment variable applies only when its config key is unset and starts with `MAX_CODEX_COMPUTER_USE`.
 
 | Field                           | Default        | Meaning                                                                        |
 | ------------------------------- | -------------- | ------------------------------------------------------------------------------ |
@@ -185,23 +185,23 @@ Set these under `plugins.entries.codex.config.computerUse`. Each environment var
 
 | Field                           | Env var                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
-| `enabled`                       | `AUROTRONE_CODEX_COMPUTER_USE`                                  |
-| `autoInstall`                   | `AUROTRONE_CODEX_COMPUTER_USE_AUTO_INSTALL`                     |
-| `marketplaceDiscoveryTimeoutMs` | `AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS` |
-| `liveTestTimeoutMs`             | `AUROTRONE_CODEX_COMPUTER_USE_LIVE_TEST_TIMEOUT_MS`             |
-| `toolCallTimeoutMs`             | `AUROTRONE_CODEX_COMPUTER_USE_TOOL_CALL_TIMEOUT_MS`             |
-| `healthCheckEnabled`            | `AUROTRONE_CODEX_COMPUTER_USE_HEALTH_CHECK_ENABLED`             |
-| `healthCheckIntervalMinutes`    | `AUROTRONE_CODEX_COMPUTER_USE_HEALTH_CHECK_INTERVAL_MINUTES`    |
-| `pluginCacheMode`               | `AUROTRONE_CODEX_COMPUTER_USE_PLUGIN_CACHE_MODE`                |
-| `strictReadiness`               | `AUROTRONE_CODEX_COMPUTER_USE_STRICT_READINESS`                 |
-| `autoRepair`                    | `AUROTRONE_CODEX_COMPUTER_USE_AUTO_REPAIR`                      |
-| `marketplaceSource`             | `AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_SOURCE`               |
-| `marketplacePath`               | `AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_PATH`                 |
-| `marketplaceName`               | `AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_NAME`                 |
-| `pluginName`                    | `AUROTRONE_CODEX_COMPUTER_USE_PLUGIN_NAME`                      |
-| `mcpServerName`                 | `AUROTRONE_CODEX_COMPUTER_USE_MCP_SERVER_NAME`                  |
+| `enabled`                       | `MAX_CODEX_COMPUTER_USE`                                  |
+| `autoInstall`                   | `MAX_CODEX_COMPUTER_USE_AUTO_INSTALL`                     |
+| `marketplaceDiscoveryTimeoutMs` | `MAX_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS` |
+| `liveTestTimeoutMs`             | `MAX_CODEX_COMPUTER_USE_LIVE_TEST_TIMEOUT_MS`             |
+| `toolCallTimeoutMs`             | `MAX_CODEX_COMPUTER_USE_TOOL_CALL_TIMEOUT_MS`             |
+| `healthCheckEnabled`            | `MAX_CODEX_COMPUTER_USE_HEALTH_CHECK_ENABLED`             |
+| `healthCheckIntervalMinutes`    | `MAX_CODEX_COMPUTER_USE_HEALTH_CHECK_INTERVAL_MINUTES`    |
+| `pluginCacheMode`               | `MAX_CODEX_COMPUTER_USE_PLUGIN_CACHE_MODE`                |
+| `strictReadiness`               | `MAX_CODEX_COMPUTER_USE_STRICT_READINESS`                 |
+| `autoRepair`                    | `MAX_CODEX_COMPUTER_USE_AUTO_REPAIR`                      |
+| `marketplaceSource`             | `MAX_CODEX_COMPUTER_USE_MARKETPLACE_SOURCE`               |
+| `marketplacePath`               | `MAX_CODEX_COMPUTER_USE_MARKETPLACE_PATH`                 |
+| `marketplaceName`               | `MAX_CODEX_COMPUTER_USE_MARKETPLACE_NAME`                 |
+| `pluginName`                    | `MAX_CODEX_COMPUTER_USE_PLUGIN_NAME`                      |
+| `mcpServerName`                 | `MAX_CODEX_COMPUTER_USE_MCP_SERVER_NAME`                  |
 
-## What Aurotrone checks
+## What Max checks
 
 Chat output shows the plugin and MCP server state, marketplace, available tools, and one of these reasons:
 

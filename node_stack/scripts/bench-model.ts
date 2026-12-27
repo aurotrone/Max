@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { expectDefined } from "../packages/normalization-core/src/expect.js";
 import { CliArgumentError } from "./lib/error-format.mts";
 import { parseStrictIntegerOption } from "./lib/strict-integer-option.ts";
@@ -47,7 +47,7 @@ function parseArgs(argv = process.argv.slice(2)) {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone model latency benchmark
+  console.log(`Max model latency benchmark
 
 Usage:
   node --import tsx scripts/bench-model.ts [options]
@@ -88,7 +88,7 @@ async function runModel(opts: {
   runs: number;
   prompt: string;
 }): Promise<number[]> {
-  const { completeSimple } = await import("aurotrone/plugin-sdk/llm");
+  const { completeSimple } = await import("max/plugin-sdk/llm");
   const durations: number[] = [];
   for (let i = 0; i < opts.runs; i += 1) {
     const started = Date.now();

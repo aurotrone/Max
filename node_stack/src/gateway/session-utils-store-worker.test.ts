@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewaySessionStore } from "./session-utils-store-read.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-worker.js";
 
@@ -28,8 +28,8 @@ it("keeps store keys as mutable ordered data without copying entries", () => {
 });
 
 it("preserves customized main aliases, saved instructions, and hidden-effect exclusion", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {} } },
       session: { mainKey: "primary" },
     };
@@ -69,8 +69,8 @@ it("preserves customized main aliases, saved instructions, and hidden-effect exc
 });
 
 it("rechecks caller authority before returning prepared Gateway metadata", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const cfg: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
     const sessionKey = "agent:main:primary";
     replaceSessionEntrySync(
       { agentId: "main", sessionKey, env },

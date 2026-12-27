@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createChannelIngressQueue } from "../channels/message/ingress-queue.js";
@@ -10,7 +10,7 @@ import { resolveStateDir } from "../config/paths.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as mutationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import type { AurotroneConfig, AurotronePluginToolContext } from "../plugin-sdk/plugin-entry.js";
+import type { MaxConfig, MaxPluginToolContext } from "../plugin-sdk/plugin-entry.js";
 import { preparePluginStateRead } from "../plugin-sdk/plugin-state-runtime.js";
 import {
   createPluginStateKeyedStoreForTests,
@@ -30,9 +30,9 @@ import {
 } from "../plugins/services.test-support.js";
 import { createPluginRecord as pluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createVisitorAccessPluginConfig } from "../test-utils/visitor-access-config.test-support.js";
 import { resetPluginBlobStoreForTests } from "./plugin-blob-store.js";
 import { stateTest } from "./plugin-state-fixtures.test-support.js";
@@ -62,7 +62,7 @@ const unexpectedRuntimeCall = () => {
 describe("plugin-state-store.authority", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   it("refuses a continuous Visitor renewal whose original grant expires before native commit", async ({
@@ -70,9 +70,9 @@ describe("plugin-state-store.authority", () => {
   }) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const bundledEnv = {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     };
     Object.assign(state.envVars, bundledEnv);
     Object.assign(state.env, bundledEnv);
@@ -93,7 +93,7 @@ describe("plugin-state-store.authority", () => {
         env: state.env,
       });
       await store.register(email, previous);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           roles: {
             default: "guest",
@@ -117,7 +117,7 @@ describe("plugin-state-store.authority", () => {
         "https://api.cloudflare.com/client/v4/accounts/test/access/apps/test/policies";
       const policy = {
         id: "visitors",
-        name: "Visitors (aurotrone-managed)",
+        name: "Visitors (max-managed)",
         decision: "allow",
         include: [{ email: { email } }],
       };
@@ -131,7 +131,7 @@ describe("plugin-state-store.authority", () => {
         }
         return Response.json({ success: true, result: url.search ? [policy] : policy });
       });
-      const toolContext: AurotronePluginToolContext<2> = {
+      const toolContext: MaxPluginToolContext<2> = {
         senderIsOwner: true,
         assertInvocationCurrent() {},
       };
@@ -441,8 +441,8 @@ describe("plugin-state-store.runtime", () => {
   }
 
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     resetPluginStateStoreForTests();
   });
@@ -681,16 +681,16 @@ describe("plugin-state-store.runtime", () => {
     const { runtime } = setup("diffs", "global", false, true);
     const redirectedEnv = {
       ...state.env,
-      AUROTRONE_STATE_DIR: `${state.stateDir}-redirected`,
+      MAX_STATE_DIR: `${state.stateDir}-redirected`,
     };
 
     const options = { ...blobOptions, namespace: "runtime-env", env: redirectedEnv };
     const store = runtime.openBlobStore<{ kind: string }>(options);
     await store.register("viewer", new Uint8Array([1]), { kind: "viewer" });
 
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginBlobStoreForTests();
-    const { db } = openAurotroneStateDatabase({ env: state.env });
+    const { db } = openMaxStateDatabase({ env: state.env });
     expect(
       db
         .prepare(

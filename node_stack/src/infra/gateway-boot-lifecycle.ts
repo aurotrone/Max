@@ -1,12 +1,12 @@
 import { formatCliCommand } from "../cli/command-format.js";
 import { createSubsystemLogger, type SubsystemLogger } from "../logging/subsystem.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { resolveRuntimeServiceCommit, VERSION } from "../version.js";
 import {
   buildGatewayCrashLoopBreakerDecision,
@@ -27,7 +27,7 @@ import { detectGatewayRespawnSupervisorIdentity } from "./supervisor-markers.js"
 export async function readGatewayRecentCrashesAsync(
   env = process.env,
 ): Promise<GatewayCrashRecord[]> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "gatewayBoot.crashes", input: undefined },
     { signal: getAsyncWorkSignal(), current: true },
@@ -45,8 +45,8 @@ export async function reportPreviousGatewayCrash(
     const { readGatewayCrashCause } = await import("../daemon/gateway-crash-cause.js");
     const evidence = await readGatewayCrashCause(previous, env);
     if (evidence) {
-      const context = captureAurotroneStateWorkerContext({ env });
-      const result = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const context = captureMaxStateWorkerContext({ env });
+      const result = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({
           type: "gatewayBoot.enrichCrash",
           input: { bootId: previous.bootId, evidence },
@@ -71,7 +71,7 @@ export function formatGatewayRepeatedSignalHint(
   count: number,
   observation: "received" | "stopped after" = "received",
 ): string {
-  return `${observation} ${signal} ${count} times in 5 min: another supervisor may be managing this Gateway — see \`aurotrone gateway status --deep\``;
+  return `${observation} ${signal} ${count} times in 5 min: another supervisor may be managing this Gateway — see \`max gateway status --deep\``;
 }
 export function formatGatewayCrashLoopManualChannelStartHint(target?: {
   channelId: string;
@@ -81,13 +81,13 @@ export function formatGatewayCrashLoopManualChannelStartHint(target?: {
     channel: target?.channelId ?? "<id>",
     ...(target?.accountId ? { accountId: target.accountId } : {}),
   });
-  const command = formatCliCommand("aurotrone gateway call channels.start");
+  const command = formatCliCommand("max gateway call channels.start");
   return `Start a channel manually with: ${command} --params '${params}'`;
 }
 
 const gatewayLifecycleLog = createSubsystemLogger("gateway/lifecycle");
 
-type GatewayBootLifecycleDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_boot_lifecycle">;
+type GatewayBootLifecycleDatabase = Pick<MaxStateKyselyDatabase, "gateway_boot_lifecycle">;
 
 type GatewayBootLifecycleOutcome =
   | "clean_stop"
@@ -119,7 +119,7 @@ export type GatewayBootLifecycleStart = {
 };
 
 async function readLastShutdownRecord(env: NodeJS.ProcessEnv, current?: boolean) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "gatewayBoot.lastShutdown", input: undefined },
     { signal: getAsyncWorkSignal(), current },
@@ -160,9 +160,9 @@ export async function beginGatewayBootLifecycle(
 ): Promise<GatewayBootLifecycleStart> {
   publishGatewayRecentCrashes([]);
   try {
-    const context = captureAurotroneStateWorkerContext({ env });
+    const context = captureMaxStateWorkerContext({ env });
     const supervisor = detectGatewayRespawnSupervisorIdentity();
-    const result = await runAurotroneStateWorkerOperation(context, (scope) =>
+    const result = await runMaxStateWorkerOperation(context, (scope) =>
       scope.execute({
         type: "gatewayBoot.begin",
         input: {
@@ -204,8 +204,8 @@ export async function completeGatewayAgentRestartRecovery(
   through: number,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext({ env });
-  await runAurotroneStateWorkerOperation(context, (scope) =>
+  const context = captureMaxStateWorkerContext({ env });
+  await runMaxStateWorkerOperation(context, (scope) =>
     scope.execute({ type: "gatewayBoot.recoveredAgent", input: { agentId, through } }),
   );
 }
@@ -215,7 +215,7 @@ export async function inspectGatewayCrashLoopBreakerAsync(
   nowMs = Date.now(),
   signal?: AbortSignal,
 ): Promise<GatewayCrashLoopBreakerDecision> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "gatewayBoot.breaker", input: nowMs },
     { signal, current: true },
@@ -230,8 +230,8 @@ export async function recordGatewayCrashLoopRecovery(
   assertCurrent?: () => void,
 ): Promise<string | undefined> {
   try {
-    const context = captureAurotroneStateWorkerContext({ env });
-    return await runAurotroneStateWorkerOperation(
+    const context = captureMaxStateWorkerContext({ env });
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "gatewayBoot.recover", input: { bootId, nowMs } }),
       {
@@ -268,8 +268,8 @@ export async function completeGatewayBootLifecycle(
           ? "SIGINT"
           : undefined;
   try {
-    const context = captureAurotroneStateWorkerContext({ env });
-    const recentStops = await runAurotroneStateWorkerOperation(context, (scope) =>
+    const context = captureMaxStateWorkerContext({ env });
+    const recentStops = await runMaxStateWorkerOperation(context, (scope) =>
       scope.execute({
         type: "gatewayBoot.complete",
         input: { bootId, completion, nowMs, countSignalStops: signal !== undefined },
@@ -295,10 +295,10 @@ export async function completeGatewayBootLifecycle(
 export async function countRepairableGatewayMaintenanceStartupFailures(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
-  if (!pathMayExistSync(resolveAurotroneStateSqlitePath(env))) {
+  if (!pathMayExistSync(resolveMaxStateSqlitePath(env))) {
     return 0;
   }
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "gatewayBoot.repairableMaintenanceFailures", input: undefined },
     { signal: getAsyncWorkSignal(), current: true },
@@ -309,11 +309,11 @@ export async function countRepairableGatewayMaintenanceStartupFailures(
 export function repairGatewayMaintenanceStartupFailures(
   env: NodeJS.ProcessEnv = process.env,
 ): number {
-  if (!pathMayExistSync(resolveAurotroneStateSqlitePath(env))) {
+  if (!pathMayExistSync(resolveMaxStateSqlitePath(env))) {
     return 0;
   }
   try {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const kysely = getNodeSqliteKysely<GatewayBootLifecycleDatabase>(db);
         const result = executeSqliteQuerySync(

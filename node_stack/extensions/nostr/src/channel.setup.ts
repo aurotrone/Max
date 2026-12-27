@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   buildChannelConfigSchema,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-plugin-common";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDelegatedSetupWizardProxy } from "aurotrone/plugin-sdk/setup-runtime";
+} from "max/plugin-sdk/channel-plugin-common";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDelegatedSetupWizardProxy } from "max/plugin-sdk/setup-runtime";
 import { getNostrConfig, resolveNostrAccountBase, type ResolvedNostrAccount } from "./accounts.js";
 import { NostrConfigSchema } from "./config-schema.js";
 import {
@@ -16,12 +16,12 @@ import {
 
 const channel = "nostr" as const;
 
-function resolveDefaultSetupNostrAccountId(cfg: AurotroneConfig): string {
+function resolveDefaultSetupNostrAccountId(cfg: MaxConfig): string {
   return normalizeAccountId(getNostrConfig(cfg)?.defaultAccount);
 }
 
 function resolveSetupNostrAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedNostrAccount {
   const accountId = normalizeAccountId(

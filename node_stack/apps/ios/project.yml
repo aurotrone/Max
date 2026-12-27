@@ -1,7 +1,7 @@
-name: Aurotrone
+name: Max
 options:
   preGenCommand: bash ../../scripts/ios-generate-test-tls-identity.sh && node ../../scripts/prepare-apple-mermaid.mjs
-  bundleIdPrefix: ai.aurotronefoundation
+  bundleIdPrefix: ai.maxfoundation
   deploymentTarget:
     iOS: "26.2"
   xcodeVersion: "26.0"
@@ -14,8 +14,8 @@ settings:
 packages:
   ESPProvision:
     path: ThirdParty/ESPProvision
-  AurotroneKit:
-    path: ../shared/AurotroneKit
+  MaxKit:
+    path: ../shared/MaxKit
   Swabble:
     path: ../swabble
   WebRTC:
@@ -26,42 +26,42 @@ packages:
     revision: cfd195c76882aa9b997560ca7cb95d72fbf5db00
 
 schemes:
-  Aurotrone:
+  Max:
     shared: true
     build:
       targets:
-        Aurotrone: all
+        Max: all
     test:
       targets:
-        - AurotroneTests
-        - AurotroneLogicTests
-  AurotroneLogicTests:
+        - MaxTests
+        - MaxLogicTests
+  MaxLogicTests:
     shared: true
     build:
       targets:
-        AurotroneLogicTests: all
+        MaxLogicTests: all
     test:
       targets:
-        - AurotroneLogicTests
-  AurotroneUITests:
+        - MaxLogicTests
+  MaxUITests:
     shared: true
     build:
       targets:
-        AurotroneUITests: all
+        MaxUITests: all
     test:
       targets:
-        - AurotroneUITests
-  AurotroneWatchApp:
+        - MaxUITests
+  MaxWatchApp:
     shared: true
     build:
       targets:
-        AurotroneWatchApp: all
+        MaxWatchApp: all
     test:
       targets:
-        - AurotroneWatchTests
+        - MaxWatchTests
 
 targets:
-  Aurotrone:
+  Max:
     type: application
     platform: iOS
     configFiles:
@@ -70,7 +70,7 @@ targets:
     sources:
       - path: Sources
       # Live Activity type, shared with the widget so the Settings preview matches the island.
-      - path: ActivityWidget/AurotroneActivityTypography.swift
+      - path: ActivityWidget/MaxActivityTypography.swift
       - path: Resources/Licenses
         type: folder
         buildPhase: resources
@@ -80,18 +80,18 @@ targets:
         buildPhase: resources
     dependencies:
       - package: ESPProvision
-      - target: AurotroneShareExtension
+      - target: MaxShareExtension
         embed: true
-      - target: AurotroneActivityWidget
+      - target: MaxActivityWidget
         embed: true
       # A companion watch application belongs in the standard Watch bundle location.
       # PlugIns is for extension products and breaks paired watch installation.
-      - target: AurotroneWatchApp
-      - package: AurotroneKit
-      - package: AurotroneKit
-        product: AurotroneChatUI
-      - package: AurotroneKit
-        product: AurotroneProtocol
+      - target: MaxWatchApp
+      - package: MaxKit
+      - package: MaxKit
+        product: MaxChatUI
+      - package: MaxKit
+        product: MaxProtocol
       - package: Swabble
         product: SwabbleKit
       - package: WebRTC
@@ -108,7 +108,7 @@ targets:
           export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
           "$SRCROOT/../../scripts/check-swift-tools.sh" swiftformat
           swiftformat --lint --config "$SRCROOT/../../config/swiftformat" \
-            --unexclude "$SRCROOT/Sources,$SRCROOT/ShareExtension,$SRCROOT/ActivityWidget,$SRCROOT/WatchApp,$SRCROOT/../shared/AurotroneKit/Sources/AurotroneChatUI,$SRCROOT/../shared/AurotroneKit/Sources/AurotroneKit,$SRCROOT/../shared/AurotroneKit/Sources/AurotroneNativeState,$SRCROOT/../shared/AurotroneKit/Sources/AurotroneProtocol,$SRCROOT/../swabble/Sources/SwabbleKit" \
+            --unexclude "$SRCROOT/Sources,$SRCROOT/ShareExtension,$SRCROOT/ActivityWidget,$SRCROOT/WatchApp,$SRCROOT/../shared/MaxKit/Sources/MaxChatUI,$SRCROOT/../shared/MaxKit/Sources/MaxKit,$SRCROOT/../shared/MaxKit/Sources/MaxNativeState,$SRCROOT/../shared/MaxKit/Sources/MaxProtocol,$SRCROOT/../swabble/Sources/SwabbleKit" \
             --filelist "$SRCROOT/SwiftSources.input.xcfilelist"
       - name: SwiftLint
         basedOnDependencyAnalysis: false
@@ -122,14 +122,14 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_ENTITLEMENTS: "$(AUROTRONE_CODE_SIGN_ENTITLEMENTS)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_APP_GROUP_ID)"
-        AUROTRONE_URL_SCHEME: aurotrone
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_APP_BUNDLE_ID)"
-        PROVISIONING_PROFILE_SPECIFIER: "$(AUROTRONE_APP_PROFILE)"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_ENTITLEMENTS: "$(MAX_CODE_SIGN_ENTITLEMENTS)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        MAX_ACTIVE_APP_GROUP_ID: "$(MAX_APP_GROUP_ID)"
+        MAX_URL_SCHEME: max
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_APP_BUNDLE_ID)"
+        PROVISIONING_PROFILE_SPECIFIER: "$(MAX_APP_PROFILE)"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
@@ -140,34 +140,34 @@ targets:
         Debug:
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIconDebug
           CODE_SIGN_STYLE: Automatic
-          AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_DEBUG_APP_GROUP_ID)"
-          AUROTRONE_CODE_SIGN_ENTITLEMENTS: Sources/Aurotrone.entitlements
-          AUROTRONE_APNS_ENTITLEMENT_ENVIRONMENT: development
-          AUROTRONE_URL_SCHEME: aurotrone-debug
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_APP_BUNDLE_ID)"
+          MAX_ACTIVE_APP_GROUP_ID: "$(MAX_DEBUG_APP_GROUP_ID)"
+          MAX_CODE_SIGN_ENTITLEMENTS: Sources/Max.entitlements
+          MAX_APNS_ENTITLEMENT_ENVIRONMENT: development
+          MAX_URL_SCHEME: max-debug
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_APP_BUNDLE_ID)"
           PROVISIONING_PROFILE_SPECIFIER: ""
-          AUROTRONE_PUSH_MODE: localSandbox
-          AUROTRONE_PUSH_RELAY_BASE_URL: ""
+          MAX_PUSH_MODE: localSandbox
+          MAX_PUSH_RELAY_BASE_URL: ""
         Release:
-          AUROTRONE_CODE_SIGN_ENTITLEMENTS: Sources/Aurotrone.entitlements
-          AUROTRONE_APNS_ENTITLEMENT_ENVIRONMENT: production
-          AUROTRONE_PUSH_MODE: localProduction
-          AUROTRONE_PUSH_RELAY_BASE_URL: ""
+          MAX_CODE_SIGN_ENTITLEMENTS: Sources/Max.entitlements
+          MAX_APNS_ENTITLEMENT_ENVIRONMENT: production
+          MAX_PUSH_MODE: localProduction
+          MAX_PUSH_RELAY_BASE_URL: ""
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: Aurotrone
+        CFBundleDisplayName: Max
         CFBundleIconName: "$(ASSETCATALOG_COMPILER_APPICON_NAME)"
         CFBundleURLTypes:
-          - CFBundleURLName: ai.aurotronefoundation.app
+          - CFBundleURLName: ai.maxfoundation.app
             CFBundleURLSchemes:
-              - "$(AUROTRONE_URL_SCHEME)"
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        AurotroneCanonicalVersion: "$(AUROTRONE_IOS_VERSION)"
-        AurotroneGitCommit: "$(AUROTRONE_GIT_COMMIT)"
-        AurotroneBuildTimestamp: "$(AUROTRONE_BUILD_TIMESTAMP)"
-        AurotroneAppGroupIdentifier: "$(AUROTRONE_ACTIVE_APP_GROUP_ID)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+              - "$(MAX_URL_SCHEME)"
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        MaxCanonicalVersion: "$(MAX_IOS_VERSION)"
+        MaxGitCommit: "$(MAX_GIT_COMMIT)"
+        MaxBuildTimestamp: "$(MAX_BUILD_TIMESTAMP)"
+        MaxAppGroupIdentifier: "$(MAX_ACTIVE_APP_GROUP_ID)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -180,28 +180,28 @@ targets:
           - "$(PRODUCT_BUNDLE_IDENTIFIER).bgrefresh"
         NSUserActivityTypes:
           - INSendMessageIntent
-        NSLocalNetworkUsageDescription: Aurotrone discovers and connects to your Aurotrone gateway on the local network.
+        NSLocalNetworkUsageDescription: Max discovers and connects to your Max gateway on the local network.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsInWebContent: true
           NSAllowsLocalNetworking: true
         NSBonjourServices:
-          - _aurotrone-gw._tcp
-        NSBluetoothAlwaysUsageDescription: Aurotrone uses Bluetooth to securely set up a nearby ESP device when you choose device setup.
-        NSCameraUsageDescription: Aurotrone uses the camera when you scan a Gateway or device setup QR code or ask your paired Gateway or assistant to capture a photo or short video from this iPhone, for example to connect to your Gateway or show your assistant a document, device screen, or workspace.
-        NSCalendarsUsageDescription: Aurotrone uses your calendars to show events and scheduling context when you enable calendar access. When your assistant uses event details, Aurotrone sends them through your paired Gateway to your configured AI provider.
-        NSCalendarsFullAccessUsageDescription: Aurotrone uses your calendars to show events and scheduling context when you enable calendar access. When your assistant uses event details, Aurotrone sends them through your paired Gateway to your configured AI provider.
-        NSCalendarsWriteOnlyAccessUsageDescription: Aurotrone uses your calendars to add events when you enable calendar access. When your assistant adds an event, Aurotrone sends its details through your paired Gateway to your configured AI provider.
-        NSContactsUsageDescription: Aurotrone uses your contacts so you can search and reference people while using the assistant. When your assistant uses contact details, Aurotrone sends them through your paired Gateway to your configured AI provider.
-        NSLocationWhenInUseUsageDescription: Aurotrone uses your location when you allow location sharing. When your assistant uses your location, Aurotrone sends it through your paired Gateway to your configured AI provider.
-        NSLocationAlwaysAndWhenInUseUsageDescription: Aurotrone can share your location in the background when you enable Always. When your assistant uses your location, Aurotrone sends it through your paired Gateway to your configured AI provider.
-        NSMicrophoneUsageDescription: Aurotrone uses the microphone for realtime chat, voice wake, push-to-talk, and voice notes.
-        NSMotionUsageDescription: Aurotrone may use motion data to support device-aware interactions and automations. When your assistant uses motion data, Aurotrone sends it through your paired Gateway to your configured AI provider.
-        NSHealthShareUsageDescription: Aurotrone reads your steps, sleep, resting heart rate, and workouts from the Apple Health app to create summaries you request and send them through your Gateway to your configured AI provider.
-        NSHealthUpdateUsageDescription: Aurotrone does not write to the Apple Health app. It uses read-only data to create summaries you request and send them through your Gateway to your configured AI provider.
-        NSPhotoLibraryUsageDescription: Aurotrone lets your assistant read photos you allow and lets you choose photos to share.
+          - _max-gw._tcp
+        NSBluetoothAlwaysUsageDescription: Max uses Bluetooth to securely set up a nearby ESP device when you choose device setup.
+        NSCameraUsageDescription: Max uses the camera when you scan a Gateway or device setup QR code or ask your paired Gateway or assistant to capture a photo or short video from this iPhone, for example to connect to your Gateway or show your assistant a document, device screen, or workspace.
+        NSCalendarsUsageDescription: Max uses your calendars to show events and scheduling context when you enable calendar access. When your assistant uses event details, Max sends them through your paired Gateway to your configured AI provider.
+        NSCalendarsFullAccessUsageDescription: Max uses your calendars to show events and scheduling context when you enable calendar access. When your assistant uses event details, Max sends them through your paired Gateway to your configured AI provider.
+        NSCalendarsWriteOnlyAccessUsageDescription: Max uses your calendars to add events when you enable calendar access. When your assistant adds an event, Max sends its details through your paired Gateway to your configured AI provider.
+        NSContactsUsageDescription: Max uses your contacts so you can search and reference people while using the assistant. When your assistant uses contact details, Max sends them through your paired Gateway to your configured AI provider.
+        NSLocationWhenInUseUsageDescription: Max uses your location when you allow location sharing. When your assistant uses your location, Max sends it through your paired Gateway to your configured AI provider.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Max can share your location in the background when you enable Always. When your assistant uses your location, Max sends it through your paired Gateway to your configured AI provider.
+        NSMicrophoneUsageDescription: Max uses the microphone for realtime chat, voice wake, push-to-talk, and voice notes.
+        NSMotionUsageDescription: Max may use motion data to support device-aware interactions and automations. When your assistant uses motion data, Max sends it through your paired Gateway to your configured AI provider.
+        NSHealthShareUsageDescription: Max reads your steps, sleep, resting heart rate, and workouts from the Apple Health app to create summaries you request and send them through your Gateway to your configured AI provider.
+        NSHealthUpdateUsageDescription: Max does not write to the Apple Health app. It uses read-only data to create summaries you request and send them through your Gateway to your configured AI provider.
+        NSPhotoLibraryUsageDescription: Max lets your assistant read photos you allow and lets you choose photos to share.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
-        NSRemindersFullAccessUsageDescription: Aurotrone uses your reminders to list, add, and complete tasks when you enable reminders access.
-        NSSpeechRecognitionUsageDescription: Aurotrone uses on-device speech recognition for talk mode and voice wake.
+        NSRemindersFullAccessUsageDescription: Max uses your reminders to list, add, and complete tasks when you enable reminders access.
+        NSSpeechRecognitionUsageDescription: Max uses on-device speech recognition for talk mode and voice wake.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts:
@@ -211,14 +211,14 @@ targets:
           - JetBrainsMono-Regular.ttf
           - JetBrainsMono-Medium.ttf
           - JetBrainsMono-SemiBold.ttf
-        AurotronePushMode: "$(AUROTRONE_PUSH_MODE)"
-        AurotronePushRelayBaseURL: "$(AUROTRONE_PUSH_RELAY_BASE_URL)"
+        MaxPushMode: "$(MAX_PUSH_MODE)"
+        MaxPushRelayBaseURL: "$(MAX_PUSH_RELAY_BASE_URL)"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-  AurotroneShareExtension:
+  MaxShareExtension:
     type: app-extension
     platform: iOS
     configFiles:
@@ -234,40 +234,40 @@ targets:
       - path: "Sources/Fonts/Inter[opsz,wght].ttf"
         buildPhase: resources
     dependencies:
-      - package: AurotroneKit
-      - package: AurotroneKit
-        product: AurotroneProtocol
+      - package: MaxKit
+      - package: MaxKit
+        product: MaxProtocol
       - sdk: AppIntents.framework
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_ENTITLEMENTS: ShareExtension/AurotroneShareExtension.entitlements
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/MaxShareExtension.entitlements
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
         ENABLE_APPINTENTS_METADATA: NO
         ENABLE_APP_INTENTS_METADATA_GENERATION: NO
-        AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_APP_GROUP_ID)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_SHARE_BUNDLE_ID)"
-        PROVISIONING_PROFILE_SPECIFIER: "$(AUROTRONE_SHARE_PROFILE)"
+        MAX_ACTIVE_APP_GROUP_ID: "$(MAX_APP_GROUP_ID)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_SHARE_BUNDLE_ID)"
+        PROVISIONING_PROFILE_SPECIFIER: "$(MAX_SHARE_PROFILE)"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
-          AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_DEBUG_APP_GROUP_ID)"
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_SHARE_BUNDLE_ID)"
+          MAX_ACTIVE_APP_GROUP_ID: "$(MAX_DEBUG_APP_GROUP_ID)"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_SHARE_BUNDLE_ID)"
           PROVISIONING_PROFILE_SPECIFIER: ""
     info:
       path: ShareExtension/Info.plist
       properties:
-        CFBundleDisplayName: Aurotrone Share
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        AurotroneAppGroupIdentifier: "$(AUROTRONE_ACTIVE_APP_GROUP_ID)"
+        CFBundleDisplayName: Max Share
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        MaxAppGroupIdentifier: "$(MAX_ACTIVE_APP_GROUP_ID)"
         UIAppFonts:
           - "RedHatDisplay[wght].ttf"
           - "Inter[opsz,wght].ttf"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShareViewController"
@@ -281,7 +281,7 @@ targets:
               NSExtensionActivationSupportsImageWithMaxCount: 3
               NSExtensionActivationSupportsFileWithMaxCount: 1
 
-  AurotroneActivityWidget:
+  MaxActivityWidget:
     type: app-extension
     platform: iOS
     configFiles:
@@ -291,11 +291,11 @@ targets:
       - path: ActivityWidget
       # Shared with the app: the schema, the presentation, the views the Settings preview reuses,
       # the button intents and the avatar file the app writes into the app group.
-      - path: Sources/LiveActivity/AurotroneActivityAttributes.swift
-      - path: Sources/LiveActivity/AurotroneActivityPresentation.swift
-      - path: Sources/LiveActivity/AurotroneActivityViews.swift
-      - path: Sources/LiveActivity/AurotroneActivityIntents.swift
-      - path: Sources/LiveActivity/AurotroneActivityAvatarStore.swift
+      - path: Sources/LiveActivity/MaxActivityAttributes.swift
+      - path: Sources/LiveActivity/MaxActivityPresentation.swift
+      - path: Sources/LiveActivity/MaxActivityViews.swift
+      - path: Sources/LiveActivity/MaxActivityIntents.swift
+      - path: Sources/LiveActivity/MaxActivityAvatarStore.swift
       - path: Sources/Fonts
         buildPhase: resources
       - path: Resources/Localizable.xcstrings
@@ -306,14 +306,14 @@ targets:
       - sdk: AppIntents.framework
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_ENTITLEMENTS: ActivityWidget/AurotroneActivityWidget.entitlements
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_APP_GROUP_ID)"
-        AUROTRONE_URL_SCHEME: aurotrone
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_ACTIVITY_WIDGET_BUNDLE_ID)"
-        PROVISIONING_PROFILE_SPECIFIER: "$(AUROTRONE_ACTIVITY_WIDGET_PROFILE)"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_ENTITLEMENTS: ActivityWidget/MaxActivityWidget.entitlements
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        MAX_ACTIVE_APP_GROUP_ID: "$(MAX_APP_GROUP_ID)"
+        MAX_URL_SCHEME: max
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_ACTIVITY_WIDGET_BUNDLE_ID)"
+        PROVISIONING_PROFILE_SPECIFIER: "$(MAX_ACTIVITY_WIDGET_PROFILE)"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
@@ -321,19 +321,19 @@ targets:
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
-          AUROTRONE_ACTIVE_APP_GROUP_ID: "$(AUROTRONE_DEBUG_APP_GROUP_ID)"
-          AUROTRONE_URL_SCHEME: aurotrone-debug
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID)"
+          MAX_ACTIVE_APP_GROUP_ID: "$(MAX_DEBUG_APP_GROUP_ID)"
+          MAX_URL_SCHEME: max-debug
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID)"
           PROVISIONING_PROFILE_SPECIFIER: ""
     info:
       path: ActivityWidget/Info.plist
       properties:
-        CFBundleDisplayName: Aurotrone Activity
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleDisplayName: Max Activity
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
         NSSupportsLiveActivities: true
-        AurotroneAppGroupIdentifier: "$(AUROTRONE_ACTIVE_APP_GROUP_ID)"
-        AurotroneURLScheme: "$(AUROTRONE_URL_SCHEME)"
+        MaxAppGroupIdentifier: "$(MAX_ACTIVE_APP_GROUP_ID)"
+        MaxURLScheme: "$(MAX_URL_SCHEME)"
         UIAppFonts:
           - RedHatDisplay[wght].ttf
           - Inter[opsz,wght].ttf
@@ -344,7 +344,7 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
-  AurotroneWatchApp:
+  MaxWatchApp:
     type: application
     platform: watchOS
     deploymentTarget: "11.0"
@@ -363,24 +363,24 @@ targets:
       - path: Resources/Licenses/str0m.txt
         buildPhase: resources
       # Universal talk waveform, compiled directly to keep the watch styling local.
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/TalkWaveformView.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/TalkWaveformView.swift
         group: Shared
       # Universal mascot, compiled directly to keep the watch styling local.
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotView.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotView.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotAnimator.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotAnimator.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotCanvas+Accessories.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotCanvas+Accessories.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/ChatTypography.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/ChatTypography.swift
         group: Shared
       - path: Sources/Fonts
         buildPhase: resources
       - path: Resources/Localizable.xcstrings
         buildPhase: resources
     dependencies:
-      - package: AurotroneKit
-        product: AurotroneKit
+      - package: MaxKit
+        product: MaxKit
       - sdk: AppIntents.framework
       - sdk: AVFAudio.framework
       - sdk: Network.framework
@@ -393,49 +393,49 @@ targets:
         script: |
           set -euo pipefail
           export PATH="$PATH:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin"
-          "$SRCROOT/../shared/AurotroneWatchRTC/build.sh" \
+          "$SRCROOT/../shared/MaxWatchRTC/build.sh" \
             "$PLATFORM_NAME" "$DERIVED_FILE_DIR/WatchRTC" $ARCHS
     configFiles:
       Debug: Config/Signing.xcconfig
       Release: Config/Signing.xcconfig
     attributes:
-      DevelopmentTeam: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-      ProvisioningStyle: "$(AUROTRONE_CODE_SIGN_STYLE)"
+      DevelopmentTeam: "$(MAX_DEVELOPMENT_TEAM)"
+      ProvisioningStyle: "$(MAX_CODE_SIGN_STYLE)"
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
         ENABLE_APPINTENTS_METADATA: NO
         ENABLE_APP_INTENTS_METADATA_GENERATION: NO
-        AUROTRONE_COMPANION_APP_BUNDLE_ID: "$(AUROTRONE_APP_BUNDLE_ID)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_WATCH_APP_BUNDLE_ID)"
-        PROVISIONING_PROFILE_SPECIFIER: "$(AUROTRONE_WATCH_APP_PROFILE)"
+        MAX_COMPANION_APP_BUNDLE_ID: "$(MAX_APP_BUNDLE_ID)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_WATCH_APP_BUNDLE_ID)"
+        PROVISIONING_PROFILE_SPECIFIER: "$(MAX_WATCH_APP_PROFILE)"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_VERSION: "6.0"
-        SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../shared/AurotroneWatchRTC/include"
-        HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/AurotroneWatchRTC/include"
+        SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../shared/MaxWatchRTC/include"
+        HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/MaxWatchRTC/include"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(DERIVED_FILE_DIR)/WatchRTC"
-        OTHER_LDFLAGS: "$(inherited) -laurotrone_watch_rtc"
+        OTHER_LDFLAGS: "$(inherited) -lmax_watch_rtc"
       configs:
         Debug:
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIconDebug
           CODE_SIGN_STYLE: Automatic
-          AUROTRONE_COMPANION_APP_BUNDLE_ID: "$(AUROTRONE_DEBUG_APP_BUNDLE_ID)"
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_WATCH_APP_BUNDLE_ID)"
+          MAX_COMPANION_APP_BUNDLE_ID: "$(MAX_DEBUG_APP_BUNDLE_ID)"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_WATCH_APP_BUNDLE_ID)"
           PROVISIONING_PROFILE_SPECIFIER: ""
     info:
       path: WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: Aurotrone
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
-        WKCompanionAppBundleIdentifier: "$(AUROTRONE_COMPANION_APP_BUNDLE_ID)"
+        CFBundleDisplayName: Max
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
+        WKCompanionAppBundleIdentifier: "$(MAX_COMPANION_APP_BUNDLE_ID)"
         WKApplication: true
         WKPrefersNetworkUponForeground: true
-        NSLocalNetworkUsageDescription: Aurotrone connects this Apple Watch directly to your Gateway on trusted local networks.
-        NSMicrophoneUsageDescription: Aurotrone uses the microphone for voice conversations you start on Apple Watch.
+        NSLocalNetworkUsageDescription: Max connects this Apple Watch directly to your Gateway on trusted local networks.
+        NSMicrophoneUsageDescription: Max uses the microphone for voice conversations you start on Apple Watch.
         UIBackgroundModes:
           - audio
         UIAppFonts:
@@ -446,7 +446,7 @@ targets:
           - JetBrainsMono-Medium.ttf
           - JetBrainsMono-SemiBold.ttf
 
-  AurotroneTests:
+  MaxTests:
     type: bundle.unit-test
     platform: iOS
     configFiles:
@@ -458,73 +458,73 @@ targets:
           - Logic
       - path: ThirdParty/ESPProvision/Tests/ESPProvisionTests
         group: ESPProvisionTests
-      - path: ../macos/Tests/AurotroneIPCTests/AsyncTestGate.swift
+      - path: ../macos/Tests/MaxIPCTests/AsyncTestGate.swift
         group: Tests
-      - path: ../macos/Tests/AurotroneIPCTests/DashboardHTTPFixture.swift
+      - path: ../macos/Tests/MaxIPCTests/DashboardHTTPFixture.swift
         group: Tests
-      - path: ../macos/Tests/AurotroneIPCTests/TestWait.swift
+      - path: ../macos/Tests/MaxIPCTests/TestWait.swift
         group: Tests
       - path: build/TestTLS/GatewayIngressIdentity.p12
         buildPhase: resources
-      - path: ../macos/Tests/AurotroneIPCTests/GatewayWebSocketTestSupport.swift
+      - path: ../macos/Tests/MaxIPCTests/GatewayWebSocketTestSupport.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/NativeGatewayWebSocketFixture.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/GatewayBasicProxyLoginTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/GatewayBasicProxyLoginTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/DeepLinksSecurityTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/DeepLinksSecurityTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatSessionsCodingTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatSessionsCodingTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatViewModelReactionsTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatViewModelReactionsTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatThemeTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatThemeTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ToolResultIngestionTransport.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ToolResultIngestionTransport.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatMermaidRenderModelTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatMermaidRenderModelTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatSelectableTextViewTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatSelectableTextViewTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatComposerTextViewIOSTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatComposerTextViewIOSTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatComposerPanelControllerTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatComposerPanelControllerTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatPasteboardTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatPasteboardTests.swift
         group: Tests
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/ChatMediaImagePreviewTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/ChatMediaImagePreviewTests.swift
         group: Tests
       - path: WatchApp/Sources/WatchDeferredPayloadOrdering.swift
         group: WatchApp/Sources
     dependencies:
-      - target: Aurotrone
+      - target: Max
       - package: ESPProvision
       - package: Swabble
         product: SwabbleKit
       - sdk: AppIntents.framework
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_APP_BUNDLE_ID).tests"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_APP_BUNDLE_ID).tests"
         ENABLE_APP_INTENTS_METADATA_GENERATION: NO
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Aurotrone.app/Aurotrone"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Max.app/Max"
         BUNDLE_LOADER: "$(TEST_HOST)"
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) AUROTRONE_APP_TESTS"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) MAX_APP_TESTS"
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_APP_BUNDLE_ID).tests"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_APP_BUNDLE_ID).tests"
     info:
       path: Tests/Info.plist
       properties:
         CFBundleDisplayName: "$(PRODUCT_NAME)"
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
 
-  AurotroneLogicTests:
+  MaxLogicTests:
     type: bundle.unit-test
     platform: iOS
     configFiles:
@@ -532,7 +532,7 @@ targets:
       Release: Signing.xcconfig
     sources:
       - path: Tests/Logic
-      - path: ../shared/AurotroneKit/Tests/AurotroneKitTests/TalkConfigParsingTests.swift
+      - path: ../shared/MaxKit/Tests/MaxKitTests/TalkConfigParsingTests.swift
         group: Shared
       - path: ShareExtension/ShareDraftComposer.swift
         group: ShareExtension
@@ -556,39 +556,39 @@ targets:
         group: WatchApp/Sources
       - path: WatchApp/Sources/WatchMascot.swift
         group: WatchApp/Sources
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotView.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotView.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotAnimator.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotAnimator.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/AurotroneMascotCanvas+Accessories.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/MaxMascotCanvas+Accessories.swift
         group: Shared
-      - path: ../shared/AurotroneKit/Sources/AurotroneChatUI/ChatTypography.swift
+      - path: ../shared/MaxKit/Sources/MaxChatUI/ChatTypography.swift
         group: Shared
       - path: Sources/Services/ExactOpaqueIdentifier.swift
         group: Sources/Services
     dependencies:
-      - package: AurotroneKit
+      - package: MaxKit
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_APP_BUNDLE_ID).logic-tests"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_APP_BUNDLE_ID).logic-tests"
         ENABLE_APP_INTENTS_METADATA_GENERATION: NO
         SWIFT_EMIT_CONST_VALUE_PROTOCOLS: ""
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_APP_BUNDLE_ID).logic-tests"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_APP_BUNDLE_ID).logic-tests"
     info:
       path: Tests/Info.plist
       properties:
         CFBundleDisplayName: "$(PRODUCT_NAME)"
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
 
-  AurotroneUITests:
+  MaxUITests:
     type: bundle.ui-testing
     platform: iOS
     configFiles:
@@ -597,30 +597,30 @@ targets:
     sources:
       - path: UITests
     dependencies:
-      - target: Aurotrone
+      - target: Max
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_APP_BUNDLE_ID).ui-tests"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_APP_BUNDLE_ID).ui-tests"
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: "iphonesimulator iphoneos"
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
-        TEST_TARGET_NAME: Aurotrone
+        TEST_TARGET_NAME: Max
         SWIFT_VERSION: "5.0"
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_APP_BUNDLE_ID).ui-tests"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_APP_BUNDLE_ID).ui-tests"
     info:
       path: UITests/Info.plist
       properties:
-        CFBundleDisplayName: AurotroneUITests
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleDisplayName: MaxUITests
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"
 
-  AurotroneWatchTests:
+  MaxWatchTests:
     type: bundle.unit-test
     platform: watchOS
     deploymentTarget: "11.0"
@@ -630,27 +630,27 @@ targets:
     sources:
       - path: WatchTests
     dependencies:
-      - target: AurotroneWatchApp
+      - target: MaxWatchApp
     settings:
       base:
-        CODE_SIGN_IDENTITY: "$(AUROTRONE_CODE_SIGN_IDENTITY)"
-        CODE_SIGN_STYLE: "$(AUROTRONE_CODE_SIGN_STYLE)"
-        DEVELOPMENT_TEAM: "$(AUROTRONE_DEVELOPMENT_TEAM)"
-        PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_WATCH_APP_BUNDLE_ID).tests"
+        CODE_SIGN_IDENTITY: "$(MAX_CODE_SIGN_IDENTITY)"
+        CODE_SIGN_STYLE: "$(MAX_CODE_SIGN_STYLE)"
+        DEVELOPMENT_TEAM: "$(MAX_DEVELOPMENT_TEAM)"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_WATCH_APP_BUNDLE_ID).tests"
         ENABLE_APP_INTENTS_METADATA_GENERATION: NO
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AurotroneWatchApp.app/AurotroneWatchApp"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MaxWatchApp.app/MaxWatchApp"
         BUNDLE_LOADER: "$(TEST_HOST)"
-        SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../shared/AurotroneWatchRTC/include"
-        HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/AurotroneWatchRTC/include"
+        SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../shared/MaxWatchRTC/include"
+        HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/MaxWatchRTC/include"
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
-          PRODUCT_BUNDLE_IDENTIFIER: "$(AUROTRONE_DEBUG_WATCH_APP_BUNDLE_ID).tests"
+          PRODUCT_BUNDLE_IDENTIFIER: "$(MAX_DEBUG_WATCH_APP_BUNDLE_ID).tests"
     info:
       path: Tests/Info.plist
       properties:
         CFBundleDisplayName: "$(PRODUCT_NAME)"
-        CFBundleShortVersionString: "$(AUROTRONE_MARKETING_VERSION)"
-        CFBundleVersion: "$(AUROTRONE_BUILD_VERSION)"
+        CFBundleShortVersionString: "$(MAX_MARKETING_VERSION)"
+        CFBundleVersion: "$(MAX_BUILD_VERSION)"

@@ -11,9 +11,9 @@ afterEach(() => {
 });
 
 it("reports the executing AOT image and configured restrictions without probing optional features", () => {
-  vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
+  vi.stubGlobal("__maxStandaloneBuildInfo", {
     mode: "aot",
-    aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
+    max: { version: "2026.10.3", commit: "a".repeat(40) },
     bun: { version: "1.4.4" },
     target: { platform: "darwin", arch: "arm64" },
     build: {
@@ -25,7 +25,7 @@ it("reports the executing AOT image and configured restrictions without probing 
     plugins: { embedded: ["codex"], omitted: [] },
     nativeModules: [
       {
-        name: "@aurotrone/fs-safe",
+        name: "@max/fs-safe",
         version: "0.26.11",
         artifacts: ["native/fs-safe.node"],
         qualification: "unverified",
@@ -44,14 +44,14 @@ it("reports the executing AOT image and configured restrictions without probing 
     debugger: { state: "unavailable" },
   });
   expect(report.nativeCompatibility.modules).toEqual([
-    expect.objectContaining({ name: "@aurotrone/fs-safe", qualification: "unverified" }),
+    expect.objectContaining({ name: "@max/fs-safe", qualification: "unverified" }),
   ]);
   expect(report.execution).toEqual({ profile: "embedded-aot", dynamicCode: "interpreted" });
   expect(formatRuntimeCapabilities(report)).toContain("flavor=aot");
   expect(formatRuntimeCapabilities(report)).toContain("run interpreted in this AOT build");
-  vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
+  vi.stubGlobal("__maxStandaloneBuildInfo", {
     mode: "jit",
-    aurotrone: { version: "2026.10.3" },
+    max: { version: "2026.10.3" },
     bun: { version: "1.4.4" },
   });
   expect(collectRuntimeCapabilities().execution).toEqual(report.execution);

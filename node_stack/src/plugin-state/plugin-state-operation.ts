@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { toUSVString } from "node:util";
 import type { SessionEntriesCurrentCheck } from "../config/sessions/session-entry-current.types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type { PluginStateOperationHandlerSource } from "./plugin-state-operation-contract.js";
 import {
   beginPluginStateMutation,
@@ -22,12 +22,12 @@ import { invalidInput, validateKey } from "./plugin-state-store.validation.js";
 import { executePluginStateOperationInWorker } from "./plugin-state-worker-client.js";
 
 const receiptSources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginStateOperationReceiptSources"),
+  Symbol.for("max.pluginStateOperationReceiptSources"),
   () =>
     new WeakMap<
       object,
       {
-        context: ReturnType<typeof captureAurotroneStateWorkerContext>;
+        context: ReturnType<typeof captureMaxStateWorkerContext>;
         pluginId: string;
         assertCurrent(): void;
       }
@@ -124,7 +124,7 @@ function preparePluginStateOperation<Operations extends PluginStateOperationDefi
   const handler = resolveHandler(ownerBinding);
   const bindings = stores.map(capture);
   const allBindings = [...new Set([ownerBinding, ...bindings])];
-  const context = captureAurotroneStateWorkerContext({ env: ownerBinding.options.env });
+  const context = captureMaxStateWorkerContext({ env: ownerBinding.options.env });
   const contexts = new Map([[ownerBinding.options.env, context]]);
   for (const binding of allBindings) {
     if (binding.options.pluginId !== ownerBinding.options.pluginId) {
@@ -132,7 +132,7 @@ function preparePluginStateOperation<Operations extends PluginStateOperationDefi
     }
     let candidate = contexts.get(binding.options.env);
     if (!candidate) {
-      candidate = captureAurotroneStateWorkerContext({ env: binding.options.env });
+      candidate = captureMaxStateWorkerContext({ env: binding.options.env });
       contexts.set(binding.options.env, candidate);
     }
     if (

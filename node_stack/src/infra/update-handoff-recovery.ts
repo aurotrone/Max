@@ -13,8 +13,8 @@ export async function recordManagedUpdatePackageStage(
   stage: { prefix: string; packageRoot: string },
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  const runId = env.AUROTRONE_UPDATE_RUN_ID;
-  if (!runId || env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1") {
+  const runId = env.MAX_UPDATE_RUN_ID;
+  if (!runId || env.MAX_UPDATE_RUN_HANDOFF !== "1") {
     return;
   }
   const run = await getUpdateRunAsync(runId, { env });
@@ -66,7 +66,7 @@ export async function cleanupTerminatedHandoffStage(
       stat.ino !== stage.identity.ino ||
       stat.birthtimeMs !== stage.identity.birthtimeMs ||
       (await fs.realpath(stage.prefix)) !== stage.prefix ||
-      !path.basename(stage.prefix).startsWith(".aurotrone.update-stage-")
+      !path.basename(stage.prefix).startsWith(".max.update-stage-")
     ) {
       throw new Error("The recorded package stage identity changed; it was retained.");
     }
@@ -74,8 +74,8 @@ export async function cleanupTerminatedHandoffStage(
     if (path.dirname(stage.packageRoot) !== layout.globalRoot) {
       throw new Error("The recorded package stage layout changed; it was retained.");
     }
-    const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
-    const census = inspectOtherAurotroneProcesses({
+    const { inspectOtherMaxProcesses } = await import("./max-process-census.js");
+    const census = inspectOtherMaxProcesses({
       runId: run.runId,
       artifactPaths: [stage.prefix],
       artifactPathsOnly: true,

@@ -1,14 +1,14 @@
-import { parseIpAddressOrCidr } from "@aurotrone/net-policy/ip";
-import { validateDottedDecimalIPv4Input } from "@aurotrone/net-policy/ipv4";
+import { parseIpAddressOrCidr } from "@max/net-policy/ip";
+import { validateDottedDecimalIPv4Input } from "@max/net-policy/ipv4";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveGatewayPort } from "../config/config.js";
 import type { GatewayAuthConfig, GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isValidEnvSecretRefId, type SecretInput } from "../config/types.secrets.js";
 import {
   maybeAddTailnetOriginToControlUiAllowedOrigins,
@@ -32,8 +32,8 @@ import {
 type GatewayAuthChoice = "token" | "password" | "trusted-proxy";
 type GatewayTokenInputMode = "plaintext" | "ref";
 
-export async function promptGatewayConfig(cfg: AurotroneConfig): Promise<{
-  config: AurotroneConfig;
+export async function promptGatewayConfig(cfg: MaxConfig): Promise<{
+  config: MaxConfig;
   port: number;
 }> {
   const portRaw = await prompts.text({
@@ -156,12 +156,12 @@ export async function promptGatewayConfig(cfg: AurotroneConfig): Promise<{
     if (tokenInputMode === "ref") {
       const envVar = await prompts.text({
         message: "Gateway token env var",
-        initialValue: "AUROTRONE_GATEWAY_TOKEN",
-        placeholder: "AUROTRONE_GATEWAY_TOKEN",
+        initialValue: "MAX_GATEWAY_TOKEN",
+        placeholder: "MAX_GATEWAY_TOKEN",
         validate: (value) => {
           const candidate = normalizeOptionalString(value) ?? "";
           if (!isValidEnvSecretRefId(candidate)) {
-            return "Use an env var name like AUROTRONE_GATEWAY_TOKEN.";
+            return "Use an env var name like MAX_GATEWAY_TOKEN.";
           }
           const resolved = process.env[candidate]?.trim();
           if (!resolved) {
@@ -172,7 +172,7 @@ export async function promptGatewayConfig(cfg: AurotroneConfig): Promise<{
       });
       const envVarName = normalizeOptionalString(envVar) ?? "";
       gatewayToken = createGatewayEnvSecretRef(cfg, envVarName);
-      note(`Validated ${envVarName}. Aurotrone will store a token SecretRef.`, "Gateway token");
+      note(`Validated ${envVarName}. Max will store a token SecretRef.`, "Gateway token");
     } else {
       const tokenInput = await prompts.password({
         message: "Gateway token (blank to generate)",
@@ -192,12 +192,12 @@ export async function promptGatewayConfig(cfg: AurotroneConfig): Promise<{
   if (authMode === "trusted-proxy") {
     note(
       [
-        "Trusted proxy mode: Aurotrone trusts user identity from a reverse proxy.",
+        "Trusted proxy mode: Max trusts user identity from a reverse proxy.",
         "The proxy must authenticate users and pass identity via headers.",
         "Only requests from specified proxy IPs will be trusted.",
         "",
         "Common use cases: Pomerium, Caddy + OAuth, Traefik + forward auth",
-        "Docs: https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
+        "Docs: https://docs.max.ai/gateway/trusted-proxy-auth",
       ].join("\n"),
       "Trusted Proxy Auth",
     );

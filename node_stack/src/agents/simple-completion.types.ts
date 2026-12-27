@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import type { ResolvedProviderAuth } from "./model-auth.js";
@@ -6,7 +6,7 @@ import type { PreparedModelRuntimeSnapshot } from "./prepared-model-runtime.js";
 import type { SimpleCompletionModelResolver } from "./simple-completion-scope.js";
 
 export type PrepareModelWithCredentialsParams = {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -62,7 +62,7 @@ export type PreparedSimpleCompletionModelForAgent =
     });
 
 export type PrepareSimpleCompletionModelForAgentParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir?: string;
   modelRef?: string;

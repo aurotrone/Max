@@ -31,8 +31,8 @@ afterEach(async () => {
 it.each(["pending", "lazy", "normal", "disabled", "denied", "quarantined", "failed"] as const)(
   "keeps recovery-only registration within existing CLI admission (%s)",
   async (policy) => {
-    const { root, env, configPath } = createCliFixture("AUROTRONE_HOME");
-    fs.mkdirSync(env.AUROTRONE_STATE_DIR, { recursive: true, mode: 0o700 });
+    const { root, env, configPath } = createCliFixture("MAX_HOME");
+    fs.mkdirSync(env.MAX_STATE_DIR, { recursive: true, mode: 0o700 });
     for (const [key, value] of Object.entries(env)) {
       vi.stubEnv(key, value);
     }
@@ -80,7 +80,7 @@ it.each(["pending", "lazy", "normal", "disabled", "denied", "quarantined", "fail
           {
             pluginId: plugin.id,
             reason: "Fixture data needs repair",
-            command: "aurotrone doctor --fix",
+            command: "max doctor --fix",
             requiresStateMigration: true,
           },
         ],

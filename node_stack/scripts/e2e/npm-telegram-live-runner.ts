@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { QaProviderMode } from "../../extensions/qa-lab/src/run-config.ts";
 import type { QaSuiteRoundTripProbe } from "../../extensions/qa-lab/src/suite-round-trip.ts";
 import { normalizeCsvOrLooseStringList } from "../../packages/normalization-core/src/string-normalization.ts";
@@ -25,11 +25,11 @@ function parsePositiveIntegerEnv(env: NodeJS.ProcessEnv, name: string) {
 }
 
 function resolveCredentialSource(env: NodeJS.ProcessEnv) {
-  return env.AUROTRONE_NPM_TELEGRAM_CREDENTIAL_SOURCE ?? env.AUROTRONE_QA_CREDENTIAL_SOURCE;
+  return env.MAX_NPM_TELEGRAM_CREDENTIAL_SOURCE ?? env.MAX_QA_CREDENTIAL_SOURCE;
 }
 
 function resolveCredentialRole(env: NodeJS.ProcessEnv) {
-  return env.AUROTRONE_NPM_TELEGRAM_CREDENTIAL_ROLE ?? env.AUROTRONE_QA_CREDENTIAL_ROLE;
+  return env.MAX_NPM_TELEGRAM_CREDENTIAL_ROLE ?? env.MAX_QA_CREDENTIAL_ROLE;
 }
 
 function createRunId() {
@@ -38,7 +38,7 @@ function createRunId() {
 
 function resolvePackageTelegramOutputDir(env: NodeJS.ProcessEnv, repoRoot: string) {
   return (
-    env.AUROTRONE_NPM_TELEGRAM_OUTPUT_DIR?.trim() ||
+    env.MAX_NPM_TELEGRAM_OUTPUT_DIR?.trim() ||
     path.join(repoRoot, ".artifacts", "qa-e2e", `npm-telegram-live-${createRunId()}`)
   );
 }
@@ -46,19 +46,19 @@ function resolvePackageTelegramOutputDir(env: NodeJS.ProcessEnv, repoRoot: strin
 const DEFAULT_RTT_CHECK_ID = "channel-canary";
 const LEGACY_CONFIG_CUTOFF = "2026.7.2-beta.4";
 
-type HistoricalPackageConfig = AurotroneConfig & {
+type HistoricalPackageConfig = MaxConfig & {
   agents?: {
     list?: Array<
-      NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string] & { id: string }
+      NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string] & { id: string }
     >;
   };
 };
 
-function projectLegacyPackageQaConfig(cfg: AurotroneConfig): HistoricalPackageConfig {
+function projectLegacyPackageQaConfig(cfg: MaxConfig): HistoricalPackageConfig {
   const { entries, ...agents } = cfg.agents ?? {};
   const { modelPolicy: _modelPolicy, ...legacyDefaults } = agents.defaults ?? {};
   const memory:
-    | (NonNullable<AurotroneConfig["memory"]> & { backend?: unknown; qmd?: unknown })
+    | (NonNullable<MaxConfig["memory"]> & { backend?: unknown; qmd?: unknown })
     | undefined = cfg.memory;
   const legacyMemoryKeys: Array<"backend" | "citations" | "qmd"> = ["backend", "citations", "qmd"];
 
@@ -84,7 +84,7 @@ function projectLegacyPackageQaConfig(cfg: AurotroneConfig): HistoricalPackageCo
 }
 
 function resolvePackageConfigMutation(env: NodeJS.ProcessEnv = process.env) {
-  const packageVersion = env.AUROTRONE_NPM_TELEGRAM_PACKAGE_VERSION?.trim();
+  const packageVersion = env.MAX_NPM_TELEGRAM_PACKAGE_VERSION?.trim();
   const comparison = packageVersion
     ? compareReleaseVersions(packageVersion, LEGACY_CONFIG_CUTOFF)
     : null;
@@ -92,11 +92,11 @@ function resolvePackageConfigMutation(env: NodeJS.ProcessEnv = process.env) {
 }
 
 function resolvePackageTelegramScenarioSelection(env: NodeJS.ProcessEnv) {
-  const scenarioIds = normalizeCsvOrLooseStringList(env.AUROTRONE_NPM_TELEGRAM_SCENARIOS);
-  const explicitCheckIds = normalizeCsvOrLooseStringList(env.AUROTRONE_NPM_TELEGRAM_RTT_CHECKS);
+  const scenarioIds = normalizeCsvOrLooseStringList(env.MAX_NPM_TELEGRAM_SCENARIOS);
+  const explicitCheckIds = normalizeCsvOrLooseStringList(env.MAX_NPM_TELEGRAM_RTT_CHECKS);
   if (explicitCheckIds.length > 1) {
     throw new Error(
-      `AUROTRONE_NPM_TELEGRAM_RTT_CHECKS accepts at most one scenario id; got ${explicitCheckIds.length}`,
+      `MAX_NPM_TELEGRAM_RTT_CHECKS accepts at most one scenario id; got ${explicitCheckIds.length}`,
     );
   }
   const explicitRttScenarioId = explicitCheckIds[0];
@@ -118,7 +118,7 @@ function resolvePackageTelegramScenarios(
   const selection = resolvePackageTelegramScenarioSelection(env);
   const omittedDefaultScenarioIds =
     selection.scenarioIds.length === 0
-      ? new Set(normalizeCsvOrLooseStringList(env.AUROTRONE_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS))
+      ? new Set(normalizeCsvOrLooseStringList(env.MAX_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS))
       : new Set<string>();
   return {
     ...selection,
@@ -137,12 +137,12 @@ function resolveRttOptions(env: NodeJS.ProcessEnv, selectedScenarioIds: readonly
   ) {
     return undefined;
   }
-  const count = parsePositiveIntegerEnv(env, "AUROTRONE_NPM_TELEGRAM_RTT_SAMPLES") ?? 20;
+  const count = parsePositiveIntegerEnv(env, "MAX_NPM_TELEGRAM_RTT_SAMPLES") ?? 20;
   return {
     scenarioId: explicitRttScenarioId ?? DEFAULT_RTT_CHECK_ID,
     count,
-    timeoutMs: parsePositiveIntegerEnv(env, "AUROTRONE_NPM_TELEGRAM_RTT_TIMEOUT_MS") ?? 30_000,
-    maxFailures: parsePositiveIntegerEnv(env, "AUROTRONE_NPM_TELEGRAM_RTT_MAX_FAILURES") ?? count,
+    timeoutMs: parsePositiveIntegerEnv(env, "MAX_NPM_TELEGRAM_RTT_TIMEOUT_MS") ?? 30_000,
+    maxFailures: parsePositiveIntegerEnv(env, "MAX_NPM_TELEGRAM_RTT_MAX_FAILURES") ?? count,
   };
 }
 
@@ -160,7 +160,7 @@ function createRoundTripProbe(
       senderId: "primary",
       senderName: "QA RTT Driver",
     },
-    textPrefix: "@aurotrone Telegram RTT check. Reply exactly: ",
+    textPrefix: "@max Telegram RTT check. Reply exactly: ",
     chainReplies: true,
   };
 }
@@ -182,7 +182,7 @@ async function shouldFailPackageTelegramRun(
   result: { summaryPath: string },
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  if (isStrictAffirmativeValue(env.AUROTRONE_NPM_TELEGRAM_ALLOW_FAILURES)) {
+  if (isStrictAffirmativeValue(env.MAX_NPM_TELEGRAM_ALLOW_FAILURES)) {
     return false;
   }
   const { readQaSuiteFailedOrSkippedScenarioCountFromFile } =
@@ -190,29 +190,29 @@ async function shouldFailPackageTelegramRun(
   return (await readQaSuiteFailedOrSkippedScenarioCountFromFile(result.summaryPath)) > 0;
 }
 
-async function resolveTrustedAurotroneCommand(
+async function resolveTrustedMaxCommand(
   rawCommand: string,
   env: NodeJS.ProcessEnv = process.env,
 ) {
   if (!path.isAbsolute(rawCommand)) {
-    throw new Error("AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must be an absolute path.");
+    throw new Error("MAX_NPM_TELEGRAM_SUT_COMMAND must be an absolute path.");
   }
   const commandName = path.basename(rawCommand);
-  if (commandName !== "aurotrone" && commandName !== "aurotrone.cmd") {
+  if (commandName !== "max" && commandName !== "max.cmd") {
     throw new Error(
-      `AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must point to aurotrone; got: ${commandName}`,
+      `MAX_NPM_TELEGRAM_SUT_COMMAND must point to max; got: ${commandName}`,
     );
   }
   const npmPrefix = env.NPM_CONFIG_PREFIX?.trim();
   if (!npmPrefix) {
-    throw new Error("Missing NPM_CONFIG_PREFIX for installed aurotrone command validation.");
+    throw new Error("Missing NPM_CONFIG_PREFIX for installed max command validation.");
   }
   const [realCommand, realPrefix] = await Promise.all([
     fs.realpath(rawCommand),
     fs.realpath(npmPrefix),
   ]);
   if (realCommand !== realPrefix && !realCommand.startsWith(`${realPrefix}${path.sep}`)) {
-    throw new Error("AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must resolve inside NPM_CONFIG_PREFIX.");
+    throw new Error("MAX_NPM_TELEGRAM_SUT_COMMAND must resolve inside NPM_CONFIG_PREFIX.");
   }
   return {
     executablePath: rawCommand,
@@ -230,19 +230,19 @@ async function main() {
     import("../../extensions/qa-lab/src/live-transports/telegram/scenario-selection.ts"),
     import("../../extensions/qa-lab/src/providers/index.ts"),
   ]);
-  const rawSutAurotroneCommand = process.env.AUROTRONE_NPM_TELEGRAM_SUT_COMMAND?.trim();
-  if (!rawSutAurotroneCommand) {
-    throw new Error("Missing AUROTRONE_NPM_TELEGRAM_SUT_COMMAND.");
+  const rawSutMaxCommand = process.env.MAX_NPM_TELEGRAM_SUT_COMMAND?.trim();
+  if (!rawSutMaxCommand) {
+    throw new Error("Missing MAX_NPM_TELEGRAM_SUT_COMMAND.");
   }
-  const sutAurotroneCommand = await resolveTrustedAurotroneCommand(rawSutAurotroneCommand);
+  const sutMaxCommand = await resolveTrustedMaxCommand(rawSutMaxCommand);
   const mutateConfig = resolvePackageConfigMutation();
 
-  const repoRoot = path.resolve(process.env.AUROTRONE_NPM_TELEGRAM_REPO_ROOT ?? process.cwd());
+  const repoRoot = path.resolve(process.env.MAX_NPM_TELEGRAM_REPO_ROOT ?? process.cwd());
   const outputDir = resolvePackageTelegramOutputDir(process.env, repoRoot);
   const providerMode =
-    (process.env.AUROTRONE_NPM_TELEGRAM_PROVIDER_MODE as QaProviderMode | undefined) ??
+    (process.env.MAX_NPM_TELEGRAM_PROVIDER_MODE as QaProviderMode | undefined) ??
     DEFAULT_QA_LIVE_PROVIDER_MODE;
-  const primaryModel = process.env.AUROTRONE_NPM_TELEGRAM_MODEL;
+  const primaryModel = process.env.MAX_NPM_TELEGRAM_MODEL;
   const { scenarioIds, resolvedScenarioIds } = resolvePackageTelegramScenarios(
     process.env,
     (requestedScenarioIds) =>
@@ -258,16 +258,16 @@ async function main() {
     failFast: true,
     repoRoot,
     outputDir,
-    sutAurotroneCommand,
+    sutMaxCommand,
     providerMode,
     primaryModel,
-    alternateModel: process.env.AUROTRONE_NPM_TELEGRAM_ALT_MODEL,
-    fastMode: isStrictAffirmativeValue(process.env.AUROTRONE_NPM_TELEGRAM_FAST),
+    alternateModel: process.env.MAX_NPM_TELEGRAM_ALT_MODEL,
+    fastMode: isStrictAffirmativeValue(process.env.MAX_NPM_TELEGRAM_FAST),
     scenarioIds,
     resolvedScenarioIds: prioritizeRoundTripProbeScenario(resolvedScenarioIds, rttOptions),
     roundTripProbe: createRoundTripProbe(rttOptions),
     ...(mutateConfig ? { mutateConfig } : {}),
-    sutAccountId: process.env.AUROTRONE_NPM_TELEGRAM_SUT_ACCOUNT,
+    sutAccountId: process.env.MAX_NPM_TELEGRAM_SUT_ACCOUNT,
     credentialSource: resolveCredentialSource(process.env),
     credentialRole: resolveCredentialRole(process.env),
   });
@@ -313,6 +313,6 @@ export const testing = {
   createRoundTripProbe,
   prioritizeRoundTripProbeScenario,
   resolveRttOptions,
-  resolveTrustedAurotroneCommand,
+  resolveTrustedMaxCommand,
   shouldFailPackageTelegramRun,
 };

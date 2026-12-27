@@ -1,9 +1,9 @@
 ---
-summary: "The trust boundary Aurotrone supports, the controls it does and does not provide, and how to report a vulnerability"
+summary: "The trust boundary Max supports, the controls it does and does not provide, and how to report a vulnerability"
 read_when:
   - Deciding whether one Gateway can serve a set of users
   - Triaging a security report against the documented trust boundary
-  - Reporting a suspected vulnerability in Aurotrone
+  - Reporting a suspected vulnerability in Max
 title: "Security trust model"
 sidebarTitle: "Trust model"
 ---
@@ -16,7 +16,7 @@ sidebarTitle: "Trust model"
 - Everyone who can message a tool-enabled agent shares that agent's delegated tool authority. That is fine for teammates who already trust each other; it is why adversarial users cannot share an agent.
 - Session tools reach across the whole Gateway by default: `tools.sessions.visibility` defaults to `all` and `tools.agentToAgent.enabled` defaults to `true`, so any tool-enabled agent running unsandboxed can list, read, search, and message every agent's sessions, including other users' transcripts. Sandboxed sessions stay clamped to their own spawn tree by default, which limits them as callers but does not hide their transcripts from unsandboxed agents. That matches one trust boundary per Gateway. For personas with different trust levels on one Gateway, set `tools.sessions.visibility` to `agent` or `self` (`tree` still admits requester-owned native and ACP children across agents), restrict pairs with `tools.agentToAgent.allow`, or set `tools.agentToAgent.enabled: false`. See [`tools.sessions`](/gateway/config-tools#tools-sessions) and [`tools.agentToAgent`](/gateway/config-tools#tools-agenttoagent).
 - For send-only delegation, pair narrow visibility with `agents.entries.<agentId>.tools.agentToAgent.send` (target IDs or `*` patterns). The rule permits `sessions_send` and the authorized turn's reply, not history, search, list, status, session controls, or otherwise hidden state watches. Global agent-to-agent restrictions and sandbox spawned-session clamps still apply. This is permission to ask a privileged agent to act, not a guarantee that it will refuse to disclose data or execute an untrusted request. Strong isolation still requires separate Gateways. See the [send-only example](/gateway/config-tools/sessions-and-subagents#per-agent-send-only-access).
-- If someone can modify Gateway host state/config (`~/.aurotrone`, including `aurotrone.json`), treat them as a trusted operator.
+- If someone can modify Gateway host state/config (`~/.max`, including `max.json`), treat them as a trusted operator.
 - Inside one Gateway, authenticated operator access is a trusted control-plane role, not a per-user tenant role. [Named operator roles](/gateway/operator-scopes#named-operator-roles) bound what each teammate's connections can do; they are collaboration guardrails, not tenant isolation.
 - `sessionKey` (session IDs, labels) is a routing selector, not an authorization token.
 
@@ -84,7 +84,7 @@ For hostile-user isolation, split trust boundaries by OS user/host and run separ
 
 Your AI assistant can execute arbitrary shell commands, read/write files, access network services, and send messages to anyone (if given channel access). People who message it can try to trick it into doing bad things, social-engineer access to your data, or check for infrastructure details.
 
-Most failures here are not exotic exploits - they are "someone messaged the bot and the bot did what they asked." Aurotrone's stance, in order:
+Most failures here are not exotic exploits - they are "someone messaged the bot and the bot did what they asked." Max's stance, in order:
 
 1. **Identity first** - decide who can talk to the bot (DM pairing / allowlists / explicit "open").
 2. **Scope next** - decide where the bot can act (group allowlists + mention gating, tools, sandboxing, device permissions).
@@ -92,8 +92,8 @@ Most failures here are not exotic exploits - they are "someone messaged the bot 
 
 ## Reporting security issues
 
-Found a vulnerability in Aurotrone? Report responsibly:
+Found a vulnerability in Max? Report responsibly:
 
-1. Email: [security@aurotrone.ai](mailto:security@aurotrone.ai)
+1. Email: [security@max.ai](mailto:security@max.ai)
 2. Do not post publicly until fixed.
 3. We will credit you (unless you prefer anonymity).

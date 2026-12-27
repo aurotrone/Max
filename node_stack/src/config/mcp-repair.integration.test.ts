@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { createMcpProbeFixture } from "../agents/agent-bundle-mcp-probe.test-support.js";
 import { probeMcpServers } from "../cli/mcp-cli-probe.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
 import { startNodeHostMcpManager } from "../node-host/mcp.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createConfigIO } from "./io.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import type { McpServerConfig } from "./types.mcp.js";
 
 const fixtureDirs: string[] = [];
@@ -21,7 +21,7 @@ afterEach(async () => {
 it.each(["mcp", "nodeHost"] as const)(
   "preserves %s transport intent through Doctor until explicit repair and rejects requester process I/O",
   async (owner) => {
-    await withAurotroneTestState({ prefix: "mcp-repair-effect-" }, async (state) => {
+    await withMaxTestState({ prefix: "mcp-repair-effect-" }, async (state) => {
       const fixture = await createMcpProbeFixture(fixtureDirs);
       const serverPath = path.join(fixture.params.workspaceDir, "server.mjs");
       const starts = path.join(fixture.params.workspaceDir, "starts.log");
@@ -36,7 +36,7 @@ it.each(["mcp", "nodeHost"] as const)(
         observe: false,
         pluginValidation: "core-only",
       });
-      const wrap = (server: McpServerConfig, legacy = false): AurotroneConfig => {
+      const wrap = (server: McpServerConfig, legacy = false): MaxConfig => {
         const mcp = {
           servers: {
             docs: legacy ? { ...server, disabled: true, connectTimeout: 3, timeout: 12 } : server,

@@ -3,19 +3,19 @@ import "./server-start.js";
 import { randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import JSON5 from "json5";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { registerSandboxBackend } from "../agents/sandbox/backend.js";
 import { createLocalRemoteShellScriptRunner } from "../agents/sandbox/remote-fs-bridge.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -41,7 +41,7 @@ it(
   async () => {
     await using cleanup = new AsyncDisposableStack();
     const testState = kernelGatewayTestStateOptions("business-agent-isolation");
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       ...testState,
       prepareProfileCatalog: true,
       env: {
@@ -51,9 +51,9 @@ it(
       },
     });
     cleanup.defer(() => state.cleanup());
-    const profile = JSON5.parse<AurotroneConfig>(
+    const profile = JSON5.parse<MaxConfig>(
       await fs.readFile(
-        new URL("../../examples/business-agent/aurotrone.json5", import.meta.url),
+        new URL("../../examples/business-agent/max.json5", import.meta.url),
         "utf8",
       ),
     );
@@ -98,7 +98,7 @@ it(
         deviceAutoApprove: { enabled: true, scopes },
       },
       identityScopes: { "it@cases.example.test": ["operator.admin" as const] },
-    } satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>;
+    } satisfies NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>;
     const task = "Prepare purchase case P-17.";
     const child = "Verify purchase case P-17.";
     const errors: unknown[] = [];
@@ -168,7 +168,7 @@ it(
     const { defaults, models } = productModelConfig(state.workspaceDir, model);
     const certPath = await state.writeText("tls/cert.pem", TEST_TLS_CERT_PEM);
     const keyPath = await state.writeText("tls/key.pem", TEST_TLS_KEY_PEM);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...profile,
       agents: { ...profile.agents, defaults: { ...profile.agents?.defaults, ...defaults } },
       models,
@@ -187,7 +187,7 @@ it(
       "x-forwarded-for": "203.0.113.42",
     });
     const connection = {
-      clientName: "aurotrone-control-ui" as const,
+      clientName: "max-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

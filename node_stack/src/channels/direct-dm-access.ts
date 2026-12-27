@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   expandAllowFromWithAccessGroups,
   type AccessGroupMembershipResolver,
@@ -14,14 +14,14 @@ import type { ChannelId } from "./plugins/types.public.js";
 export type { AccessGroupMembershipResolver } from "../plugin-sdk/access-groups.js";
 
 export type DirectDmCommandAuthorizationRuntime = {
-  shouldComputeCommandAuthorized: (rawBody: string, cfg: AurotroneConfig) => boolean;
+  shouldComputeCommandAuthorized: (rawBody: string, cfg: MaxConfig) => boolean;
   /** @deprecated Command authorization is resolved by channel ingress. Kept for runtime injection compatibility. */
   resolveCommandAuthorizedFromAuthorizers?: typeof resolveCommandAuthorizedFromAuthorizers;
 };
 
 /**
  * Legacy direct-DM ingress decision with command-authorization compatibility fields.
- * @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`.
+ * @deprecated Use `resolveChannelMessageIngress` from `max/plugin-sdk/channel-ingress-runtime`.
  */
 export type ResolvedInboundDirectDmAccess = {
   access: {
@@ -50,10 +50,10 @@ function toLegacyDmReasonCode(reasonCode: string): DmGroupAccessReasonCode {
 
 /**
  * Resolves legacy direct-DM access lists, pairing-store entries, and command authorization.
- * @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`.
+ * @deprecated Use `resolveChannelMessageIngress` from `max/plugin-sdk/channel-ingress-runtime`.
  */
 export async function resolveInboundDirectDmAccessWithRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId: string;
   dmPolicy?: string | null;
@@ -134,7 +134,7 @@ export async function resolveInboundDirectDmAccessWithRuntime(params: {
 
 /**
  * Creates a pre-crypto authorizer that can issue pairing challenges before payload decryption.
- * @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`.
+ * @deprecated Use `resolveChannelMessageIngress` from `max/plugin-sdk/channel-ingress-runtime`.
  */
 export function createPreCryptoDirectDmAuthorizer(params: {
   resolveAccess: (

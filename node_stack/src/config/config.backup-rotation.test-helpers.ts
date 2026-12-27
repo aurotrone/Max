@@ -3,10 +3,10 @@ import { expect } from "vitest";
 
 export const IS_WINDOWS = process.platform === "win32";
 
-export function resolveConfigPathFromTempState(fileName = "aurotrone.json"): string {
-  const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
+export function resolveConfigPathFromTempState(fileName = "max.json"): string {
+  const stateDir = process.env.MAX_STATE_DIR?.trim();
   if (!stateDir) {
-    throw new Error("Expected AUROTRONE_STATE_DIR to be set by withTempHome");
+    throw new Error("Expected MAX_STATE_DIR to be set by withTempHome");
   }
   return path.join(stateDir, fileName);
 }

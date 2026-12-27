@@ -400,7 +400,7 @@ export type CronToolsAllowProvenance =
     ));
 
 export type CronStoredJob = Omit<CronJob, "streamExecutionHost" | "payloadSource"> & {
-  openAuroIdSuspension?: import("../gateway/aurotrone-id/schedule-lineage.js").ScheduleLineage & {
+  openAuroIdSuspension?: import("../gateway/max-id/schedule-lineage.js").ScheduleLineage & {
     wasEnabled: boolean;
   };
   requiresOperatorSource?: true;

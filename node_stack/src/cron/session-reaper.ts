@@ -22,7 +22,7 @@ import {
 } from "../sessions/session-row-changes.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type { CronAgentAvailability } from "./agent-availability.js";
 import { prepareCronDescendantDeletion } from "./isolated-agent/run-subagent-registry.runtime.js";
 import { deleteCronSessionViaGateway } from "./isolated-agent/session-cleanup.js";
@@ -44,7 +44,7 @@ const reaper = resolveGlobalSingleton<{
   targets: Map<string, ReaperTarget>;
   unsubscribe?: () => void;
 }>(
-  Symbol.for("aurotrone.cronSessionReaper"),
+  Symbol.for("max.cronSessionReaper"),
   () => ({ targets: new Map() }),
   (state) => {
     state.unsubscribe?.();
@@ -107,7 +107,7 @@ export async function removeCronJobBaseSession(params: {
     agentId: params.agentId,
     sessionKey: `cron:${params.jobId}`,
   });
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const read = await readSessionEntriesFromStoreInWorker({
     agentId: params.agentId,
     storePath: params.sessionStorePath,
@@ -176,7 +176,7 @@ export async function sweepCronRunSessions(params: {
   let pruned = 0;
   let transcriptCleanupError: unknown;
   try {
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const assertCurrent = () => assertSubagentReadContext(context);
     const deletionStatus = await readAgentDeletionJournalStatusInWorker(params.agentId, {
       env: context.environment,
@@ -290,7 +290,7 @@ function resetReaperThrottle(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.cronSessionReaperTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.cronSessionReaperTestApi")] = {
     resetReaperThrottle,
   };
 }

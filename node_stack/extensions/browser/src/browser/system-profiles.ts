@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { startSqliteReadOnlyLocationAsync } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { startSqliteReadOnlyLocationAsync } from "max/plugin-sdk/sqlite-runtime";
 import { resolveCdpControlPolicy } from "./cdp-reachability-policy.js";
-import { resolveAurotroneUserDataDir } from "./chrome.js";
-import { usesAurotroneMockKeychain } from "./chrome.profile-decoration.js";
+import { resolveMaxUserDataDir } from "./chrome.js";
+import { usesMaxMockKeychain } from "./chrome.profile-decoration.js";
 import { BrowserProfileUnavailableError } from "./errors.js";
 import { getPwAiModule } from "./pw-ai-module.js";
 import { type BrowserRouteContext, runProfileContextOperation } from "./server-context.js";
@@ -42,7 +42,7 @@ export type ImportSystemProfileResult = {
   domains: string[];
 };
 
-type CreateProfile = (params: { name: string; driver?: "aurotrone" }) => Promise<unknown>;
+type CreateProfile = (params: { name: string; driver?: "max" }) => Promise<unknown>;
 
 const SYSTEM_BROWSER_DIRS: Record<SystemBrowser, string[]> = {
   chrome: ["Google", "Chrome"],
@@ -226,16 +226,16 @@ export async function importSystemProfileCookies(
   await resolveSystemCookieSource({ browser, systemProfile });
 
   if (!(into in runtime.ctx.state().resolved.profiles)) {
-    await runtime.createProfile({ name: into, driver: "aurotrone" });
+    await runtime.createProfile({ name: into, driver: "max" });
   }
   const profileCtx = runtime.ctx.forProfile(into);
   if (
-    profileCtx.profile.driver !== "aurotrone" ||
+    profileCtx.profile.driver !== "max" ||
     !profileCtx.profile.cdpIsLoopback ||
     profileCtx.profile.attachOnly
   ) {
     throw new Error(
-      `profile "${into}" is not a locally managed Aurotrone profile; import into a fresh profile name`,
+      `profile "${into}" is not a locally managed Max profile; import into a fresh profile name`,
     );
   }
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -245,19 +245,19 @@ export async function importSystemProfileCookies(
         runtime.signal,
         async (signal, profileRuntime) => {
           await profileCtx.ensureBrowserAvailable({ headless: true, signal });
-          const userDataDir = resolveAurotroneUserDataDir(into);
+          const userDataDir = resolveMaxUserDataDir(into);
           const runningUserDataDir = profileRuntime.running?.userDataDir;
           if (
             !runningUserDataDir ||
             path.resolve(runningUserDataDir) !== path.resolve(userDataDir)
           ) {
             throw new Error(
-              `managed profile "${into}" is not owned by this Aurotrone browser runtime; stop it and import into a fresh profile name`,
+              `managed profile "${into}" is not owned by this Max browser runtime; stop it and import into a fresh profile name`,
             );
           }
-          if (!usesAurotroneMockKeychain(userDataDir)) {
+          if (!usesMaxMockKeychain(userDataDir)) {
             throw new Error(
-              `managed profile "${into}" does not use the Aurotrone mock keychain; import into a fresh profile name`,
+              `managed profile "${into}" does not use the Max mock keychain; import into a fresh profile name`,
             );
           }
 

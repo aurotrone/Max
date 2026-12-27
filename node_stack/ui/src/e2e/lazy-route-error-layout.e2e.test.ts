@@ -34,7 +34,7 @@ suite.define(() => {
         async ({ page }) => {
           const gateway = await installMockGateway(page, { sessionKey: initialSessionKey });
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, initialSessionKey));
-          await page.locator("aurotrone-chat-pane").waitFor();
+          await page.locator("max-chat-pane").waitFor();
 
           await gateway.setMethodResponse("sessions.resolve", {
             __mockError: { code: "UNAVAILABLE", message: gatewayError },
@@ -51,7 +51,7 @@ suite.define(() => {
           const error = page.locator(".lazy-view-error");
           await error.getByText("Couldn’t load this panel.", { exact: true }).waitFor();
           expect(await error.getByText(gatewayError, { exact: true }).isVisible()).toBe(false);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: path.join(suite.artifactDir, `panel-error-${viewport.name}.png`),
               animations: "disabled",

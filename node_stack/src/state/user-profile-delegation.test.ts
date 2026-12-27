@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db.js";
 import { listProfiles } from "./user-profile-reads.js";
 import {
   ensureCanonicalDelegatedUserProfile,
@@ -32,7 +32,7 @@ it("atomically binds delegated identities without aliases and retains them after
   );
   expect(new Set([profile.id, second.id, email.id, tailscale.id]).size).toBe(4);
   await setCanonicalUserProfileDisplayName(profile.id, "Preferred name", options);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(await ensureCanonicalDelegatedUserProfile(first, options)).toMatchObject({
     id: profile.id,
     displayName: "Preferred name",

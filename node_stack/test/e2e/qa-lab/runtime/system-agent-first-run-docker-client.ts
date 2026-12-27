@@ -5,7 +5,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { runGuidedOnboarding } from "../../../../dist/commands/onboard-guided.js";
 import { clearConfigCache } from "../../../../dist/config/config.js";
-import type { AurotroneConfig } from "../../../../dist/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../dist/config/types.max.js";
 import { createSqliteAuditRecordStore } from "../../../../dist/infra/sqlite-audit-record-store.js";
 import type { RuntimeEnv } from "../../../../dist/runtime.js";
 import {
@@ -25,7 +25,7 @@ import { runSystemAgent } from "../../../../dist/system-agent/system-agent.js";
 import { createE2eStateDir } from "../../../../scripts/e2e/lib/temp-state-dir.ts";
 import type { GuidedOrchestrationFixture } from "../../../../src/commands/onboard-guided-runtime.test-support.js";
 import type { GuidedOnboardingDeps } from "../../../../src/commands/onboard-guided.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
 
 type SystemAgentFirstRunCommand = {
   id: string;
@@ -89,7 +89,7 @@ const INFERENCE_PROBE_PROMPT = "Reply with the single word OK";
 const EXPECTED_PERSISTED_MODEL = "anthropic/claude-opus-5-5";
 const GUIDED_SETUP_INTERRUPTION = "first-run fixture interrupted before setup apply";
 const DISCORD_CREDENTIAL_ENV = ["DISCORD", "BOT", "TOKEN"].join("_");
-const DISCORD_CREDENTIAL_FIXTURE = ["aurotrone", "discord", "fixture"].join("-");
+const DISCORD_CREDENTIAL_FIXTURE = ["max", "discord", "fixture"].join("-");
 
 type PackagedCommandResult = {
   code: number | null;
@@ -107,7 +107,7 @@ function countInferencePrompts(lines: string[]): number {
   return lines.filter((line) => line.includes(INFERENCE_PROBE_PROMPT)).length;
 }
 
-function resolveDefaultModel(config: AurotroneConfig): string | undefined {
+function resolveDefaultModel(config: MaxConfig): string | undefined {
   const model = config.agents?.defaults?.model;
   return typeof model === "string" ? model : model?.primary;
 }
@@ -162,7 +162,7 @@ async function installFakeClaudeCli(
 }
 
 async function runPackagedCli(args: string[]): Promise<PackagedCommandResult> {
-  const child = spawn("aurotrone", args, {
+  const child = spawn("max", args, {
     env: process.env,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -192,7 +192,7 @@ async function runPackagedCli(args: string[]): Promise<PackagedCommandResult> {
   }
   if (timedOut) {
     throw new Error(
-      `Packaged CLI timed out after ${PACKAGED_CLI_TIMEOUT_MS}ms: aurotrone ${args.join(" ")}\n${stdout}\n${stderr}`,
+      `Packaged CLI timed out after ${PACKAGED_CLI_TIMEOUT_MS}ms: max ${args.join(" ")}\n${stdout}\n${stderr}`,
     );
   }
   return { code, stdout, stderr };
@@ -214,14 +214,14 @@ async function runPackagedOneShot(
   }
 }
 
-async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
-  const state = await createE2eStateDir("aurotrone-released-pending-", {});
+async function runReleasedPendingRecovery(inferenceConfig: MaxConfig) {
+  const state = await createE2eStateDir("max-released-pending-", {});
   assert(state.created, "released fixture requires its own state directory");
   state.registerExitCleanup();
-  const configPath = path.join(state.stateDir, "aurotrone.json");
+  const configPath = path.join(state.stateDir, "max.json");
   const workspace = path.join(state.stateDir, "approved-workspace");
-  setEnvValue("AUROTRONE_STATE_DIR", state.stateDir);
-  setEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+  setEnvValue("MAX_STATE_DIR", state.stateDir);
+  setEnvValue("MAX_CONFIG_PATH", configPath);
   clearConfigCache();
   const releasedModel = "anthropic/claude-opus-5";
   const defaults = { ...inferenceConfig.agents?.defaults, model: { primary: releasedModel } };
@@ -229,7 +229,7 @@ async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
   const mainEntry = {
     models: { [releasedModel]: { agentRuntime: { id: "claude-cli" } } },
   };
-  const releasedConfig: AurotroneConfigWithLegacyRoster = {
+  const releasedConfig: MaxConfigWithLegacyRoster = {
     ...structuredClone(inferenceConfig),
     agents: { defaults, entries: { main: { default: true, ...mainEntry } } },
   };
@@ -258,12 +258,12 @@ async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
       before.securityAcknowledgedAt === securityAcknowledgedAt,
     "released pending fixture did not retain its approved owner",
   );
-  console.log("Aurotrone released pending recovery preconditions passed");
+  console.log("Max released pending recovery preconditions passed");
 
   const doctor = await runPackagedCli(["doctor", "--fix", "--non-interactive"]);
   assert(doctor.code === 0, "packaged Doctor failed to migrate the released roster");
   clearConfigCache();
-  const migrated: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const migrated: MaxConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
   const pending = readLocalOnboardingStateForConfig(configPath, migrated);
   assert(
     pending?.status === "pending" &&
@@ -282,11 +282,11 @@ async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
     "--yes",
   ]);
   clearConfigCache();
-  const after: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const after: MaxConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
   const owner = readLocalOnboardingStateForConfig(configPath, after);
   const mainPreserved = isDeepStrictEqual(after.agents?.entries, { main: mainEntry });
   console.log(
-    `Aurotrone released pending recovery state: ${JSON.stringify({
+    `Max released pending recovery state: ${JSON.stringify({
       status: owner?.status,
       sameOwner: owner?.runId === claimed.runId,
       approvedWorkspace: workspace,
@@ -299,8 +299,8 @@ async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
   );
   const output = `${result.stdout}\n${result.stderr}`;
   assert(
-    result.code === 0 && output.includes("[aurotrone] done: aurotrone.setup"),
-    `Aurotrone released pending recovery did not apply: ${output}`,
+    result.code === 0 && output.includes("[max] done: max.setup"),
+    `Max released pending recovery did not apply: ${output}`,
   );
   assert(
     owner?.status === "completed" &&
@@ -313,7 +313,7 @@ async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
     "released pending recovery did not preserve runtime identity and complete its approved root",
   );
   assert((await fs.stat(workspace)).isDirectory(), "released pending workspace was not created");
-  console.log("Aurotrone released pending recovery passed");
+  console.log("Max released pending recovery passed");
 }
 
 type GuidedFixtures = Pick<GuidedOrchestrationFixture, "createPrompter" | "applySetup">;
@@ -355,14 +355,14 @@ async function runGuidedFixture(
 
 async function main() {
   const spec = await readFirstRunSpec();
-  const tempState = await createE2eStateDir("aurotrone-system-agent-first-run-");
+  const tempState = await createE2eStateDir("max-system-agent-first-run-");
   tempState.registerExitCleanup();
   const stateDir = tempState.stateDir;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(stateDir, "aurotrone.json");
+  const configPath = process.env.MAX_CONFIG_PATH ?? path.join(stateDir, "max.json");
   const fakeBinDir = path.join(stateDir, "fake-claude-package", "bin");
   const promptLogPath = path.join(stateDir, "fake-claude-prompts.jsonl");
-  setEnvValue("AUROTRONE_STATE_DIR", stateDir);
-  setEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+  setEnvValue("MAX_STATE_DIR", stateDir);
+  setEnvValue("MAX_CONFIG_PATH", configPath);
   setEnvValue("PATH", `${fakeBinDir}:${process.env.PATH ?? ""}`);
   Reflect.deleteProperty(process.env, "OPENAI_API_KEY");
   Reflect.deleteProperty(process.env, "ANTHROPIC_API_KEY");
@@ -372,14 +372,14 @@ async function main() {
   const firstRun = await runPackagedCli([]);
   assert(
     firstRun.code === 1 && firstRun.stderr.includes("Onboarding needs an interactive TTY."),
-    `fresh bare Aurotrone invocation did not route to onboarding: ${firstRun.stdout}\n${firstRun.stderr}`,
+    `fresh bare Max invocation did not route to onboarding: ${firstRun.stdout}\n${firstRun.stderr}`,
   );
 
   const blocked = await runPackagedCli(["setup", "--message", "overview"]);
-  assert(blocked.code === 1, "Aurotrone did not fail closed without inference");
+  assert(blocked.code === 1, "Max did not fail closed without inference");
   assert(
-    `${blocked.stdout}\n${blocked.stderr}`.includes("aurotrone onboard"),
-    "blocked Aurotrone did not direct the user to inference onboarding",
+    `${blocked.stdout}\n${blocked.stderr}`.includes("max onboard"),
+    "blocked Max did not direct the user to inference onboarding",
   );
 
   const plannerCommand = `setup workspace ${spec.dockerDefaultWorkspace}`;
@@ -437,7 +437,7 @@ async function main() {
           typeof params.assertCommitPreconditions === "function",
         "guided onboarding did not authorize its pending workspace",
       );
-      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
       const owner = readLocalOnboardingStateForConfig(configPath, config);
       assert(
         owner?.status === "pending" &&
@@ -480,7 +480,7 @@ async function main() {
     activation.modelRef === EXPECTED_PERSISTED_MODEL,
     `activation selected the wrong model: ${activation.modelRef}`,
   );
-  const inferenceConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+  const inferenceConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
   const pendingOwner = readLocalOnboardingStateForConfig(configPath, inferenceConfig);
   assert(
     pendingOwner?.status === "pending" &&
@@ -505,7 +505,7 @@ async function main() {
   assert(
     inferenceConfig.agents?.defaults?.workspace === undefined &&
       inferenceConfig.gateway === undefined,
-    "inference activation configured the rest before Aurotrone started",
+    "inference activation configured the rest before Max started",
   );
   const activationPrompts = await fs.readFile(promptLogPath, "utf8");
   assert(
@@ -522,7 +522,7 @@ async function main() {
   ]);
   assert(
     modern.code === 0,
-    "modern compatibility entrypoint did not expose Aurotrone after activation",
+    "modern compatibility entrypoint did not expose Max after activation",
   );
   const modernOverview = JSON.parse(modern.stdout) as { defaultModel?: string };
   assert(
@@ -549,34 +549,34 @@ async function main() {
     const output = `${result.stdout}\n${result.stderr}`;
     assert(
       result.code === 0 && output.includes(command.expectOutput),
-      `Aurotrone first-run command ${command.id} did not apply: ${output}`,
+      `Max first-run command ${command.id} did not apply: ${output}`,
     );
     if (command.id === "setup") {
-      assert(result.code === 0, `Aurotrone setup exited with ${result.code}: ${output}`);
+      assert(result.code === 0, `Max setup exited with ${result.code}: ${output}`);
       assert(
-        output.includes("[aurotrone] done: aurotrone.setup"),
-        `Aurotrone setup did not report completion: ${output}`,
+        output.includes("[max] done: max.setup"),
+        `Max setup did not report completion: ${output}`,
       );
       assert(
         output.includes(
-          "Gateway: Aurotrone gateway lifecycle is managed by an external supervisor " +
-            "(AUROTRONE_SUPERVISOR_MODE=external). Use that supervisor to start the gateway.",
+          "Gateway: Max gateway lifecycle is managed by an external supervisor " +
+            "(MAX_SUPERVISOR_MODE=external). Use that supervisor to start the gateway.",
         ),
-        `Aurotrone setup did not report the externally supervised gateway: ${output}`,
+        `Max setup did not report the externally supervised gateway: ${output}`,
       );
       assert(
         !output.includes("Systemd user services are not available"),
-        `Aurotrone setup probed systemd before honoring external supervision: ${output}`,
+        `Max setup probed systemd before honoring external supervision: ${output}`,
       );
       assert(
         !output.includes("Gateway service install failed"),
-        `Aurotrone setup attempted and failed gateway service installation: ${output}`,
+        `Max setup attempted and failed gateway service installation: ${output}`,
       );
       assert(
         !output.includes("service management skipped: non-default state dir or config path"),
-        `Aurotrone setup used the non-default-path service-management skip: ${output}`,
+        `Max setup used the non-default-path service-management skip: ${output}`,
       );
-      const setupConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+      const setupConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
       const completedOwner = readLocalOnboardingStateForConfig(configPath, setupConfig);
       assert(
         completedOwner?.status === "completed" &&
@@ -584,15 +584,15 @@ async function main() {
           completedOwner.workspace === pendingOwner.workspace &&
           completedOwner.securityAcknowledgedAt === pendingOwner.securityAcknowledgedAt &&
           setupConfig.agents?.defaults?.workspace === pendingOwner.workspace,
-        "Aurotrone setup did not complete the same pending owner at its approved workspace",
+        "Max setup did not complete the same pending owner at its approved workspace",
       );
     }
     if (command.planner) {
       assert(
-        output.includes(`[aurotrone] planner: ${EXPECTED_PERSISTED_MODEL}`) &&
+        output.includes(`[max] planner: ${EXPECTED_PERSISTED_MODEL}`) &&
           output.includes(FAKE_PLANNER_REPLY) &&
-          output.includes(`[aurotrone] interpreted: ${plannerCommand}`),
-        `Aurotrone first-run command ${command.id} did not use the verified planner: ${output}`,
+          output.includes(`[max] interpreted: ${plannerCommand}`),
+        `Max first-run command ${command.id} did not use the verified planner: ${output}`,
       );
     }
     const probesAfter = countInferencePrompts(await readFakeClaudePromptLines(promptLogPath));
@@ -600,9 +600,9 @@ async function main() {
     const minimumProbes = command.approve ? 2 : 1;
     assert(
       probeDelta >= minimumProbes,
-      `Aurotrone command ${command.id} ran ${probeDelta} inference probes; expected at least ${minimumProbes} for preflight${command.approve ? " plus its persistent boundary" : ""}`,
+      `Max command ${command.id} ran ${probeDelta} inference probes; expected at least ${minimumProbes} for preflight${command.approve ? " plus its persistent boundary" : ""}`,
     );
-    console.log(`Aurotrone first-run command ${command.id} passed`);
+    console.log(`Max first-run command ${command.id} passed`);
   }
 
   const probeLines = await readFakeClaudePromptLines(promptLogPath);
@@ -623,20 +623,20 @@ async function main() {
     `unexpected fake Claude prompt count: ${probeLines.length}`,
   );
 
-  const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+  const config = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
   assert(
     config.agents?.defaults?.workspace === spec.dockerDefaultWorkspace,
     "first-run setup did not write default workspace",
   );
   assert(resolveDefaultModel(config) === spec.model, "first-run setup did not write default model");
   const reef = config.agents?.entries?.[spec.agentId];
-  assert(reef, "Aurotrone did not create reef agent");
-  assert(reef.workspace === spec.dockerAgentWorkspace, "Aurotrone did not write reef workspace");
+  assert(reef, "Max did not create reef agent");
+  assert(reef.workspace === spec.dockerAgentWorkspace, "Max did not write reef workspace");
   assert(
     reef.model === undefined,
-    "Aurotrone wrote a per-agent model instead of inheriting the verified default",
+    "Max wrote a per-agent model instead of inheriting the verified default",
   );
-  assert(config.channels?.discord?.enabled === true, "Aurotrone did not enable Discord");
+  assert(config.channels?.discord?.enabled === true, "Max did not enable Discord");
   const discordToken = config.channels?.discord?.token;
   assert(
     discordToken &&
@@ -645,16 +645,16 @@ async function main() {
       discordToken.source === "env" &&
       "id" in discordToken &&
       discordToken.id === DISCORD_CREDENTIAL_ENV,
-    "Aurotrone did not write Discord token SecretRef",
+    "Max did not write Discord token SecretRef",
   );
   assert(
     !JSON.stringify(config.channels.discord).includes(DISCORD_CREDENTIAL_FIXTURE),
-    "Aurotrone persisted the raw Discord token",
+    "Max persisted the raw Discord token",
   );
   assert(config.channels?.telegram === undefined, "ambient Telegram credentials altered config");
   assert(
     !JSON.stringify(config).includes(spec.telegramToken),
-    "Aurotrone persisted an unrelated ambient credential",
+    "Max persisted an unrelated ambient credential",
   );
 
   const audit = createSqliteAuditRecordStore<SystemAgentAuditEntry>({
@@ -668,9 +668,9 @@ async function main() {
     );
   }
 
-  console.log("Aurotrone fresh guided first-run baseline passed");
+  console.log("Max fresh guided first-run baseline passed");
   await runReleasedPendingRecovery(inferenceConfig);
-  console.log("Aurotrone first-run Docker E2E passed");
+  console.log("Max first-run Docker E2E passed");
 }
 
 main().catch((err: unknown) => {

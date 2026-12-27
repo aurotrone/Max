@@ -1,9 +1,9 @@
-import { isWssUrl } from "@aurotrone/net-policy/url-protocol";
+import { isWssUrl } from "@max/net-policy/url-protocol";
 import { requireTlsFingerprint } from "../../packages/gateway-client/src/client-address-utils.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export async function resolveGatewayConnectionTlsFingerprint(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   url: string;
   urlSource: string;
   explicitTlsFingerprint?: string;
@@ -18,7 +18,7 @@ export async function resolveGatewayConnectionTlsFingerprint(params: {
   const remoteTlsFingerprint =
     params.config.gateway?.mode === "remote" &&
     (params.urlSource === "config gateway.remote.url" ||
-      params.urlSource === "env AUROTRONE_GATEWAY_URL")
+      params.urlSource === "env MAX_GATEWAY_URL")
       ? params.config.gateway.remote?.tlsFingerprint
         ? requireTlsFingerprint(params.config.gateway.remote.tlsFingerprint)
         : undefined

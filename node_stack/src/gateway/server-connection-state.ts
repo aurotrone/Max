@@ -37,8 +37,8 @@ export function createGatewayConnectionState(params: {
   scheduler: GatewayScheduler;
   bootId: string;
   resolveGatewayContext?: GatewayContextResolver;
-  cfg: import("../config/config.js").AurotroneConfig;
-  getRuntimeConfig?: () => import("../config/config.js").AurotroneConfig;
+  cfg: import("../config/config.js").MaxConfig;
+  getRuntimeConfig?: () => import("../config/config.js").MaxConfig;
 }) {
   const loadRuntimeConfig = params.getRuntimeConfig ?? (() => params.cfg);
   let sessionRowProjection: SessionRowProjection | undefined;

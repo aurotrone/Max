@@ -45,18 +45,18 @@ function removeWebhooks() {
 }
 
 beforeEach(() => {
-  root = dirs.make("aurotrone-survivor-webhooks-");
-  configPath = path.join(root, "aurotrone.json");
+  root = dirs.make("max-survivor-webhooks-");
+  configPath = path.join(root, "max.json");
   available = true;
   retired = false;
   workshopProperties = { mode: modeSchema };
   pluginOwnsWorkshop = false;
   save({ agents: { entries: { main: {}, ops: {} } } });
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_TEST_WORKSPACE_DIR", root);
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT", root);
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT", "18888");
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.9.2");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_TEST_WORKSPACE_DIR", root);
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT", root);
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_MOCK_PORT", "18888");
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.9.2");
   commands.spawnSync.mockImplementation((_command: string, args: string[]) => {
     let stdout = "";
     if (args[0] === "config" && args[1] === "schema") {
@@ -145,7 +145,7 @@ describe("legacy operator Webhooks retirement acceptance", () => {
     expect(specimen.provider).toMatchObject({
       baseUrl: "http://127.0.0.1:18888/v1",
       api: "openai-completions",
-      apiKey: { source: "env", provider: "default", id: "AUROTRONE_UPGRADE_SURVIVOR_API_KEY" },
+      apiKey: { source: "env", provider: "default", id: "MAX_UPGRADE_SURVIVOR_API_KEY" },
     });
     expect(() => assertLegacyOperatorConfig("baseline")).not.toThrow();
     expect(config().plugins?.entries?.webhooks).toMatchObject({
@@ -192,7 +192,7 @@ describe("legacy operator Webhooks retirement acceptance", () => {
   it.each(["2026.6.34", "2026.9.2", "2026.10.9"])(
     "preserves the Workshop opt-out authored by %s alongside the workspace skill",
     (version) => {
-      vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION", version);
+      vi.stubEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION", version);
       available = version === "2026.9.2";
       const field = version === "2026.6.34" ? "enabled" : "mode";
       workshopProperties =
@@ -297,7 +297,7 @@ describe("legacy operator Webhooks retirement acceptance", () => {
 
   it("allows an older baseline without Webhooks but requires the exact 9.2 specimen", () => {
     available = false;
-    vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.6.34");
+    vi.stubEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.6.34");
     workshopProperties = { enabled: { type: "boolean" } };
     seedLegacyOperatorState();
     expect(config().hooks).toBeUndefined();
@@ -311,13 +311,13 @@ describe("legacy operator Webhooks retirement acceptance", () => {
     }
     save(migrated);
     expect(() => assertLegacyOperatorConfig("survival")).not.toThrow();
-    vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.9.2");
+    vi.stubEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.9.2");
     workshopProperties = { mode: modeSchema };
     expect(() => seedLegacyOperatorState()).toThrow("must seed the published plugin");
   });
 
   it("seeds and verifies the opted-out Workshop in the published plugin-owned schema", () => {
-    vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.11.10");
+    vi.stubEnv("MAX_UPGRADE_SURVIVOR_BASELINE_VERSION", "2026.11.10");
     available = false;
     pluginOwnsWorkshop = true;
     workshopProperties = { mode: { type: "string", enum: ["off", "propose", "auto"] } };

@@ -1,23 +1,23 @@
 import { Buffer } from "node:buffer";
 import { resolve as resolveFilePath } from "node:path";
 import type OpenAI from "openai";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
-import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
-import { textResult, type AgentToolResult } from "aurotrone/plugin-sdk/tool-results";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage, toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { canonicalizeBase64 } from "max/plugin-sdk/media-runtime";
+import type { MemoryEmbeddingProvider } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "max/plugin-sdk/runtime-env";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
+import { textResult, type AgentToolResult } from "max/plugin-sdk/tool-results";
 import type { MemoryConfig } from "./config.js";
 
 const loadOpenAiModule = createLazyRuntimeModule(() => import("openai"));
 const loadMemoryEmbeddingProviderModule = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings"),
+  () => import("max/plugin-sdk/memory-core-host-engine-embeddings"),
 );
 
 type EmbeddingConfig = MemoryConfig["embedding"];
@@ -33,7 +33,7 @@ export type Embeddings = {
 };
 
 type AgentEmbeddingProvider = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir: string;
   promise: Promise<MemoryEmbeddingProvider>;
   activeUses: number;
@@ -160,10 +160,10 @@ class ProviderAdapterEmbeddings implements Embeddings {
   private retirement: Promise<void> = Promise.resolve();
   private closed = false;
 
-  constructor(private api: AurotronePluginApi) {}
+  constructor(private api: MaxPluginApi) {}
 
   private getProvider(agentId: string, embedding: EmbeddingConfig): AgentEmbeddingProvider {
-    const config = this.api.runtime.config.current() as AurotroneConfig;
+    const config = this.api.runtime.config.current() as MaxConfig;
     const agentDir = this.api.runtime.agent.resolveAgentDir(config, agentId);
     const existing = this.providers.get(agentId);
     if (existing?.config === config && existing.agentDir === agentDir) {
@@ -247,7 +247,7 @@ class ProviderAdapterEmbeddings implements Embeddings {
   }
 
   private async createProvider(
-    config: AurotroneConfig,
+    config: MaxConfig,
     agentDir: string,
     embedding: EmbeddingConfig,
   ): Promise<MemoryEmbeddingProvider> {
@@ -419,7 +419,7 @@ export class MemoryRecallEmbeddingError extends Error {
   }
 }
 
-export function createEmbeddings(api: AurotronePluginApi): Embeddings & { start(): void } {
+export function createEmbeddings(api: MaxPluginApi): Embeddings & { start(): void } {
   let provider = new ProviderAdapterEmbeddings(api);
   let direct: { fingerprint: string; client: OpenAiCompatibleEmbeddings } | undefined;
   let closed = false;

@@ -1,5 +1,5 @@
-import { isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Check } from "typebox/value";
 import {
   PluginsInstallProgressEventSchema,

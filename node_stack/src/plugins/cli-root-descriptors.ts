@@ -1,5 +1,5 @@
 import { collectUniqueCommandDescriptors } from "../cli/program/command-descriptor-utils.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { omitRetiredDreamingConfig } from "./config-normalization-shared.js";
 import { normalizePluginsConfig, resolveMemorySlotDecision } from "./config-state.js";
 import { createInstalledPluginEnabledPredicate } from "./installed-plugin-index.js";
@@ -7,7 +7,7 @@ import { normalizePluginPolicyId } from "./plugin-policy-id.js";
 import { resolvePluginRuntimeLoadContext } from "./runtime/load-context.resolve.js";
 import { validatePluginConfig } from "./schema-validator.js";
 import { hasKind } from "./slots.js";
-import type { AurotronePluginCliRootCommandDescriptor, PluginLogger } from "./types.js";
+import type { MaxPluginCliRootCommandDescriptor, PluginLogger } from "./types.js";
 
 const quietLogger = {
   info: () => {},
@@ -17,10 +17,10 @@ const quietLogger = {
 } satisfies PluginLogger;
 
 export async function getPluginCliCommandDescriptors(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   env?: NodeJS.ProcessEnv,
-): Promise<AurotronePluginCliRootCommandDescriptor[]> {
-  const descriptorGroups: AurotronePluginCliRootCommandDescriptor[][] = [];
+): Promise<MaxPluginCliRootCommandDescriptor[]> {
+  const descriptorGroups: MaxPluginCliRootCommandDescriptor[][] = [];
   try {
     const context = resolvePluginRuntimeLoadContext({ config: cfg, env, logger: quietLogger });
     const snapshot = context.metadataSnapshot;

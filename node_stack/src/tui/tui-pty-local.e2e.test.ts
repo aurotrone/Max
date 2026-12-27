@@ -10,19 +10,19 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { isProcessAlive } from "../../test/helpers/process-wait.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildOpenAiResponsesTestModel } from "../gateway/test-openai-responses-model.js";
 import { listUsageCountedTranscriptStats } from "../infra/session-cost-usage-collection.test-support.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 import { sleep } from "../utils/sleep.js";
@@ -77,7 +77,7 @@ type GatewayScenario = MockModelBehavior & {
 };
 
 const SHARED_GATEWAY_AGENT_ID = "tui-pty-gateway";
-const itWithBuiltCli = process.env.AUROTRONE_TUI_PTY_USE_BUILT_CLI === "1" ? it : it.skip;
+const itWithBuiltCli = process.env.MAX_TUI_PTY_USE_BUILT_CLI === "1" ? it : it.skip;
 
 function gatewayScenario(id: string): GatewayScenario;
 function gatewayScenario<T extends Partial<GatewayScenario>>(
@@ -290,7 +290,7 @@ function buildLocalModeConfig(params: { workspaceDir: string; providerBaseUrl: s
         workspace: params.workspaceDir,
         model: { primary: "tui-pty-mock/gpt-5.5" },
         models: {
-          "tui-pty-mock/gpt-5.5": { agentRuntime: { id: "aurotrone" } },
+          "tui-pty-mock/gpt-5.5": { agentRuntime: { id: "max" } },
         },
         skills: [],
         skipBootstrap: true,
@@ -316,7 +316,7 @@ function buildLocalModeConfig(params: { workspaceDir: string; providerBaseUrl: s
       auth: { mode: "token", token: "tui-pty-local" },
     },
     discovery: { mdns: { mode: "off" } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 async function cleanupLocalModeResources(params: {
@@ -349,10 +349,10 @@ async function startLocalModeTui(
     followupReplyText?: string;
     replyText?: string;
     prepareConfig?: (params: {
-      config: AurotroneConfig;
+      config: MaxConfig;
       tempDir: string;
       stateDir: string;
-    }) => Promise<AurotroneConfig> | AurotroneConfig;
+    }) => Promise<MaxConfig> | MaxConfig;
     prepareEnv?: (params: {
       env: NodeJS.ProcessEnv;
       tempDir: string;
@@ -362,27 +362,27 @@ async function startLocalModeTui(
   } = {},
 ) {
   const replyText = opts.replyText ?? "LOCAL_PTY_RESPONSE";
-  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-local-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "max-tui-pty-local-"));
   const workspaceDir = path.join(tempDir, "workspace");
   const homeDir = path.join(tempDir, "home");
   const stateDir = path.join(tempDir, "state");
   const xdgConfigHome = path.join(tempDir, "xdg-config");
   const xdgDataHome = path.join(tempDir, "xdg-data");
   const xdgCacheHome = path.join(tempDir, "xdg-cache");
-  const configPath = path.join(tempDir, "aurotrone.json");
+  const configPath = path.join(tempDir, "max.json");
   let env: NodeJS.ProcessEnv = {
     HOME: homeDir,
-    AUROTRONE_HOME: homeDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_TUI_LOCAL_RUN_SHUTDOWN_GRACE_MS: "500",
-    AUROTRONE_AGENT_DIR: undefined,
-    AUROTRONE_SKIP_PROVIDERS: undefined,
+    MAX_HOME: homeDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
+    MAX_TUI_LOCAL_RUN_SHUTDOWN_GRACE_MS: "500",
+    MAX_AGENT_DIR: undefined,
+    MAX_SKIP_PROVIDERS: undefined,
     XDG_CONFIG_HOME: xdgConfigHome,
     XDG_DATA_HOME: xdgDataHome,
     XDG_CACHE_HOME: xdgCacheHome,
-    AUROTRONE_THEME: "dark",
-    AUROTRONE_CODEX_DISCOVERY_LIVE: "0",
+    MAX_THEME: "dark",
+    MAX_CODEX_DISCOVERY_LIVE: "0",
     NO_COLOR: undefined,
   };
   const mockModel = await startRoutedMockModelServer({
@@ -392,7 +392,7 @@ async function startLocalModeTui(
       invalidEdit: opts.invalidEdit,
     },
   });
-  let config: AurotroneConfig = buildLocalModeConfig({
+  let config: MaxConfig = buildLocalModeConfig({
     workspaceDir,
     providerBaseUrl: mockModel.baseUrl,
   });
@@ -451,7 +451,7 @@ async function startLocalModeTui(
 }
 
 type SharedGatewayFixture = {
-  gateway: AurotroneTestInstance;
+  gateway: MaxTestInstance;
   controlClient: GatewayChatClient;
   mockModel: MockModelServer;
   run: PtyRun;
@@ -478,7 +478,7 @@ function buildGatewayModeConfig(params: { tempDir: string; providerBaseUrl: stri
         workspace: path.join(params.tempDir, defaultScenario.agentId),
         model: { primary: defaultModelRef },
         models: Object.fromEntries(
-          modelRefs.map((modelRef) => [modelRef, { agentRuntime: { id: "aurotrone" } }]),
+          modelRefs.map((modelRef) => [modelRef, { agentRuntime: { id: "max" } }]),
         ),
         skills: [],
         skipBootstrap: true,
@@ -509,13 +509,13 @@ function buildGatewayModeConfig(params: { tempDir: string; providerBaseUrl: stri
         mode: "followup",
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 async function startSharedGatewayFixture(): Promise<SharedGatewayFixture> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-gateway-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "max-tui-pty-gateway-"));
   let mockModel: MockModelServer | undefined;
-  let gateway: AurotroneTestInstance | undefined;
+  let gateway: MaxTestInstance | undefined;
   let controlClient: GatewayChatClient | undefined;
   let run: PtyRun | undefined;
   try {
@@ -524,13 +524,13 @@ async function startSharedGatewayFixture(): Promise<SharedGatewayFixture> {
     mockModel = await startRoutedMockModelServer(
       Object.fromEntries(scenarios.map((scenario) => [scenario.modelId, scenario])),
     );
-    gateway = await createAurotroneTestInstance({
+    gateway = await createMaxTestInstance({
       name: "tui-pty-shared-gateway",
       gatewayToken: "tui-pty-local",
       config: buildGatewayModeConfig({ tempDir, providerBaseUrl: mockModel.baseUrl }),
       env: {
-        AUROTRONE_CODEX_DISCOVERY_LIVE: "0",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_CODEX_DISCOVERY_LIVE: "0",
+        MAX_SKIP_PROVIDERS: undefined,
       },
     });
     await gateway.startGateway();
@@ -571,7 +571,7 @@ async function startSharedGatewayFixture(): Promise<SharedGatewayFixture> {
         cwd: process.cwd(),
         env: {
           ...gateway.env,
-          AUROTRONE_THEME: "dark",
+          MAX_THEME: "dark",
           NO_COLOR: undefined,
         },
         exitTimeoutMs: LOCAL_EXIT_TIMEOUT_MS,
@@ -687,13 +687,13 @@ async function startGatewayModeTui(
 }
 
 async function startIsolatedGatewayPty(params: {
-  gateway: AurotroneTestInstance;
+  gateway: MaxTestInstance;
   registerCleanup: CleanupRegistrar;
   sessionKey?: string;
   token?: string;
 }) {
   const { gateway, registerCleanup, sessionKey, token = gateway.gatewayToken } = params;
-  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-gateway-client-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "max-tui-pty-gateway-client-"));
   const launch = async (key?: string) => {
     const args = ["tui", "--url", gateway.url, "--token", token];
     if (key) {
@@ -704,13 +704,13 @@ async function startIsolatedGatewayPty(params: {
       env: {
         ...gateway.env,
         HOME: tempDir,
-        AUROTRONE_HOME: tempDir,
-        AUROTRONE_CONFIG_PATH: path.join(tempDir, "aurotrone.json"),
-        AUROTRONE_STATE_DIR: tempDir,
-        AUROTRONE_AGENT_DIR: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_THEME: "dark",
+        MAX_HOME: tempDir,
+        MAX_CONFIG_PATH: path.join(tempDir, "max.json"),
+        MAX_STATE_DIR: tempDir,
+        MAX_AGENT_DIR: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_THEME: "dark",
         NO_COLOR: undefined,
       },
       exitTimeoutMs: LOCAL_EXIT_TIMEOUT_MS,
@@ -719,7 +719,7 @@ async function startIsolatedGatewayPty(params: {
   };
   let run: PtyRun;
   try {
-    await writeJsonFixture(path.join(tempDir, "aurotrone.json"), {
+    await writeJsonFixture(path.join(tempDir, "max.json"), {
       agents: { entries: { [SHARED_GATEWAY_AGENT_ID]: {} } },
     });
     run = await launch(sessionKey);
@@ -775,7 +775,7 @@ async function waitForHistoryMessages(
 describe("TUI PTY real backends", () => {
   for (const alias of ["chat", "terminal"] as const) {
     it(
-      `launches aurotrone ${alias} as local mode through a real PTY`,
+      `launches max ${alias} as local mode through a real PTY`,
       async ({ onTestFinished }) => {
         const replyText = `${alias.toUpperCase()}_ALIAS_RESPONSE`;
         const prompt =
@@ -788,7 +788,7 @@ describe("TUI PTY real backends", () => {
           replyText,
           ...(alias === "chat"
             ? {
-                prepareConfig: ({ config }: { config: AurotroneConfig }) => {
+                prepareConfig: ({ config }: { config: MaxConfig }) => {
                   const mockProvider = config.models?.providers?.["tui-pty-mock"];
                   if (!mockProvider) {
                     throw new Error("local PTY fixture model provider is missing");
@@ -823,7 +823,7 @@ describe("TUI PTY real backends", () => {
                         "claude-cli": cliProvider,
                       },
                     },
-                  } satisfies AurotroneConfig;
+                  } satisfies MaxConfig;
                 },
               }
             : {}),
@@ -871,7 +871,7 @@ describe("TUI PTY real backends", () => {
         {
           cwd: process.cwd(),
           env: {
-            AUROTRONE_THEME: "dark",
+            MAX_THEME: "dark",
             NO_COLOR: undefined,
           },
           exitTimeoutMs: LOCAL_EXIT_TIMEOUT_MS,
@@ -899,7 +899,7 @@ describe("TUI PTY real backends", () => {
       const fixture = await startLocalModeTui(onTestFinished, {
         cliArgs: ["tui", "--local", "--session", sessionKey],
       });
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env: fixture.env });
+      const databasePath = resolveMaxAgentSqlitePath({ agentId, env: fixture.env });
       const selectedSession = { agentId, sessionKey, storePath: databasePath };
       await fixture.run.waitForOutput("local ready", LOCAL_STARTUP_TIMEOUT_MS);
       withEnv(fixture.env, () => {
@@ -1009,7 +1009,7 @@ describe("TUI PTY real backends", () => {
         );
         await fixture.run.waitForOutput("local ready", LOCAL_STARTUP_TIMEOUT_MS);
         await fixture.run.write(
-          "!node -e \"console.log('T06_STDOUT'); console.error('T06_STDERR'); console.log('T06_ENV='+process.env.AUROTRONE_SHELL); process.exitCode=7\"\r",
+          "!node -e \"console.log('T06_STDOUT'); console.error('T06_STDERR'); console.log('T06_ENV='+process.env.MAX_SHELL); process.exitCode=7\"\r",
         );
         await fixture.run.waitForOutput("Allow local shell commands for this session?");
         await fixture.run.waitForOutput("Select Yes/No (arrows + Enter), Esc to cancel.");
@@ -1058,7 +1058,7 @@ describe("TUI PTY real backends", () => {
       const fixture = await startLocalModeTui(onTestFinished, {
         prepareEnv: ({ env, tempDir }) => {
           rolePidPath = path.join(tempDir, "control-flood-pids.txt");
-          return { ...env, AUROTRONE_CONTROL_PROBE_PATH: rolePidPath };
+          return { ...env, MAX_CONTROL_PROBE_PATH: rolePidPath };
         },
         nativeProcessOwner: ({ tempDir }) => createLocalShellControlFloodOwner(tempDir),
       });
@@ -1205,7 +1205,7 @@ describe("TUI PTY real backends", () => {
       } else {
         expect(profile?.type === "api_key" && profile.key === sentinel).toBe(true);
       }
-      const config = JSON.parse(await readFile(fixture.configPath, "utf8")) as AurotroneConfig;
+      const config = JSON.parse(await readFile(fixture.configPath, "utf8")) as MaxConfig;
       expect(resolveAgentModelPrimaryValue(config.agents?.defaults?.model)).toBe(
         "tui-pty-mock/gpt-5.5",
       );

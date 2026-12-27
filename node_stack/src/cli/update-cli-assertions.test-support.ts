@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import * as mocks from "./update-cli-mocks.test-support.js";
 import * as update from "./update-cli-modules.test-support.js";
 import { createUpdateFixtureAssertions } from "./update-cli-shared-fixture.test-support.js";

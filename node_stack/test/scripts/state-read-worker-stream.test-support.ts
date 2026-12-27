@@ -14,9 +14,9 @@ import {
   captureRetainedNativeWorkerSource,
   closeDefaultRetainedNativeWorkerSource,
 } from "../../src/infra/worker-native-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../src/state/aurotrone-state-worker-context.js";
-import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../src/state/max-state-worker-context.js";
+import { createMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { writeSealedRuntimeProcessFixture } from "../../src/test-utils/sealed-runtime-process-fixture.js";
 import { transcriptSessionSelector, TranscriptsStore } from "../../src/transcripts/store.js";
 
@@ -28,13 +28,13 @@ assert.equal(emitted.protocol, "file:");
 
 async function closeRuntime(): Promise<void> {
   try {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   } finally {
     await closeDefaultRetainedNativeWorkerSource();
   }
 }
 
-const state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+const state = await createMaxTestState({ scenario: "minimal", applyEnv: true });
 let values: string[];
 let workerUrl: string;
 try {
@@ -85,7 +85,7 @@ try {
 
   if (mode === "restore") {
     const runs = await readAllSubagentRunsInWorker(
-      captureAurotroneStateWorkerContext({ env: state.env }),
+      captureMaxStateWorkerContext({ env: state.env }),
     );
     values = [...runs.keys()];
     assert.deepEqual(values, ["restore-first", "restore-second", "restore-third"]);

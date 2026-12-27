@@ -10,7 +10,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type {
   ControlUiSessionPrRead,
   ControlUiSessionPrTarget,
@@ -141,7 +141,7 @@ const sources = [
 const scratch = path.resolve(".local");
 mkdirSync(scratch, { recursive: true });
 const stateDir = mkdtempSync(path.join(scratch, "pr-currency-"));
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 for (const directory of ["home", "tmp"]) {
   mkdirSync(path.join(stateDir, directory));
 }
@@ -153,7 +153,7 @@ if (watchSubscriptions && !values.notifications) {
 const childrenPerRoot = 4;
 assert(readerCount * (childrenPerRoot + 1) < sessionCount, "Too many clients for the fixture");
 const agentIds = ["main", ...Array.from({ length: 39 }, (_, i) => `worker-${i}`)];
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: Object.fromEntries(agentIds.map((id) => [id, {}])),
@@ -171,14 +171,14 @@ const cfg: AurotroneConfig = {
 writeFileSync(configPath, JSON.stringify(cfg));
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   TMPDIR: path.join(stateDir, "tmp"),
 };
 const [
   { setRuntimeConfigSnapshot },
   { writeSessionEntry },
-  { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
-  { closeAurotroneStateDatabaseAsync },
+  { openMaxAgentDatabase, runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync },
+  { closeMaxStateDatabaseAsync },
   { ensureProfileForEmail },
   { prepareGatewayRecipientProfile },
   { GatewayScheduler },
@@ -188,8 +188,8 @@ const [
 ] = await Promise.all([
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/state/user-profiles.js"),
   import("../../src/gateway/expected-profile.js"),
   import("../../src/infra/gateway-scheduler.js"),
@@ -249,7 +249,7 @@ let largeState:
   | { databaseBytes: number; workspaceFiles: number; workspaceBytes: number }
   | undefined;
 try {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < sessionCount; index++) {
         const child = index >= readerCount && index < readerCount * (childrenPerRoot + 1);
@@ -273,7 +273,7 @@ try {
     { agentId: "main" },
   );
   if (values["large-state"]) {
-    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
+    const { db } = openMaxAgentDatabase({ agentId: "main" });
     const pageSize = Number(db.prepare("PRAGMA page_size").get()!.page_size);
     const bytes = () => Number(db.prepare("PRAGMA page_count").get()!.page_count) * pageSize;
     const payload = JSON.stringify({
@@ -289,7 +289,7 @@ try {
     let rows = 0;
     db.exec("PRAGMA wal_autocheckpoint=0");
     while (bytes() < 35 * 1024 ** 3) {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         () => {
           for (let index = 0; index < 128; index++, rows++) {
             insert.run(
@@ -418,7 +418,7 @@ try {
           minProtocol: 1,
           maxProtocol: 1,
           client: {
-            id: "aurotrone-control-ui",
+            id: "max-control-ui",
             version: "synthetic",
             platform: "test",
             mode: "webchat",
@@ -971,7 +971,7 @@ try {
   for (const projection of projections) {
     projection.dispose();
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   rmSync(stateDir, { recursive: true, force: true });
 }

@@ -1,6 +1,6 @@
 # Testing
 
-The [seeded differential harness](https://github.com/aurotrone/fs-safe/blob/main/scripts/differential-root.md) compares
+The [seeded differential harness](https://github.com/max/fs-safe/blob/main/scripts/differential-root.md) compares
 isolated Node/Bun, native/fallback and sync/async public API runs, retaining
 replayable return/error/tree receipts and bounded reduced repros. Its small
 `node scripts/differential-root.mjs --ci` corpus runs in native CI lanes.
@@ -30,12 +30,12 @@ root confinement, race safety, event delivery, or bounded resource retirement.
 
 ## Hosted mutation-policy proof
 
-The [hosted workflow](https://github.com/aurotrone/fs-safe/blob/main/.github/workflows/mutation-policy-proof.yml)
+The [hosted workflow](https://github.com/max/fs-safe/blob/main/.github/workflows/mutation-policy-proof.yml)
 builds the event-head package and host addon on Node 24 Linux, macOS, and Windows.
-The [harness](https://github.com/aurotrone/fs-safe/blob/main/scripts/mutation-policy-proof.mjs)
+The [harness](https://github.com/max/fs-safe/blob/main/scripts/mutation-policy-proof.mjs)
 runs isolated temporary fixtures and binds sources, built modules, and the addon
-to the tested revision. Its [receipt contract](https://github.com/aurotrone/fs-safe/blob/main/test/mutation-policy-proof-contract.test.ts)
-and [case contract](https://github.com/aurotrone/fs-safe/blob/main/test/mutation-policy-proof-cases-contract.test.ts)
+to the tested revision. Its [receipt contract](https://github.com/max/fs-safe/blob/main/test/mutation-policy-proof-contract.test.ts)
+and [case contract](https://github.com/max/fs-safe/blob/main/test/mutation-policy-proof-cases-contract.test.ts)
 define the executable inventory and bounds.
 
 Receipts describe representative observations: final listings and sentinels
@@ -127,7 +127,7 @@ recorded in every JSON result.
 
 Soaks shorter than 30 minutes keep the hard peak-RSS, collected-heap, and external-memory
 growth gates, but report the second-half RSS slope and its limit without using it
-to pass or fail (`memory.rssSlopeGated: false`): [#701](https://github.com/aurotrone/fs-safe/pull/701)
+to pass or fail (`memory.rssSlopeGated: false`): [#701](https://github.com/max/fs-safe/pull/701)
 found that V8 capacity expansion and allocator retention can raise RSS while live memory stays flat.
 Runs of 30 minutes or longer enforce the same second-half slope limit; only runs of
 at least 60 minutes report `memory.qualification: true`.
@@ -194,7 +194,7 @@ If you don't need to inject a race, you don't need hooks — most tests should d
 
 ## Hooks API
 
-`@aurotrone/fs-safe/test-hooks` exposes injection points for downstream tests,
+`@max/fs-safe/test-hooks` exposes injection points for downstream tests,
 not a supported runtime API. Production code must not import it; enforce that
 with your linter. New optional fields may appear between minor versions.
 
@@ -203,7 +203,7 @@ import {
   getFsSafeTestHooks,
   __setFsSafeTestHooksForTest,
   type FsSafeTestHooks,
-} from "@aurotrone/fs-safe/test-hooks";
+} from "@max/fs-safe/test-hooks";
 ```
 
 ```ts
@@ -267,8 +267,8 @@ import { describe, it, beforeEach, afterEach, expect } from "vitest";
 import { mkdtemp, mkdir, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { root, FsSafeError } from "@aurotrone/fs-safe";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { root, FsSafeError } from "@max/fs-safe";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 
 let dir: string;
 beforeEach(async () => {
@@ -304,7 +304,7 @@ The `code` may be `symlink` (caught at open by `O_NOFOLLOW`) or `path-mismatch` 
 ## Example: force guarded JavaScript fallback behavior
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative } from "@max/fs-safe/config";
 
 beforeEach(() => {
   configureFsSafeNative({ mode: "off" });
@@ -337,7 +337,7 @@ You usually don't need hooks. Most tests follow this shape:
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 let dir: string;
 let fs: Awaited<ReturnType<typeof root>>;

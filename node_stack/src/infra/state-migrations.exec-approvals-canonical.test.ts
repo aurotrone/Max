@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { ExecApprovalsMigrationRequiredError } from "./exec-approvals-migration-gate.js";
 import {
@@ -20,7 +20,7 @@ import {
 it.each([false, true])(
   "Doctor backs up legacy SQLite exec policy and publishes stable rows (identical JSON: %s)",
   async (identicalJson) => {
-    await withAurotroneTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
+    await withMaxTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
       const original = {
         version: 1,
         socket: { path: "/tmp/synthetic-approvals.sock", token: "synthetic-socket-proof" },
@@ -50,7 +50,7 @@ it.each([false, true])(
       if (identicalJson) {
         fs.writeFileSync(sourcePath, raw, { mode: 0o600 });
       }
-      const database = openAurotroneStateDatabase({ env });
+      const database = openMaxStateDatabase({ env });
       writeExecApprovalsConfigRow({ db: database.db, file: { version: 1 }, raw, now: 73 });
       database.db
         .prepare(
@@ -64,7 +64,7 @@ it.each([false, true])(
         snapshotFromExecApprovalsRow({ path: displayPath, row: { raw_json: raw } }),
       ).toThrow(ExecApprovalsMigrationRequiredError);
       await expect(readExecApprovalsPolicyReadOnlyAsync({ env })).rejects.toThrow(
-        `AUROTRONE_STATE_DIR set to ${stateDir}`,
+        `MAX_STATE_DIR set to ${stateDir}`,
       );
       expect(readRow()).toEqual(before);
       const migrate = () =>
@@ -82,7 +82,7 @@ it.each([false, true])(
       const backups = () =>
         fs
           .readdirSync(path.dirname(database.path))
-          .filter((file) => file.startsWith("aurotrone.sqlite.pre-exec-approvals-migration-"));
+          .filter((file) => file.startsWith("max.sqlite.pre-exec-approvals-migration-"));
       const retained = backups();
       expect(retained).toHaveLength(1);
       const backupPath = path.join(path.dirname(database.path), retained[0]!);
@@ -125,8 +125,8 @@ it.each([false, true])(
 );
 
 it("Doctor refuses a backup of policy changed after planning even if the source is restored before commit", async () => {
-  await withAurotroneTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
-    const database = openAurotroneStateDatabase({ env });
+  await withMaxTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
+    const database = openMaxStateDatabase({ env });
     const raw = JSON.stringify({ version: 1, agents: { main: { allowlist: ["/usr/bin/git"] } } });
     writeExecApprovalsConfigRow({ db: database.db, file: { version: 1 }, raw, now: 73 });
     const before = database.db.prepare("SELECT * FROM exec_approvals_config").get();

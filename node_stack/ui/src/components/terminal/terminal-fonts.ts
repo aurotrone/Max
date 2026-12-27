@@ -1,4 +1,4 @@
-import type { GhosttyTerminalController } from "@aurotrone/libterminal/browser";
+import type { GhosttyTerminalController } from "@max/libterminal/browser";
 import { inferControlUiPublicAssetPath } from "../../app/public-assets.ts";
 import { loadTypefaceStylesheet } from "../../app/typography.ts";
 import { listen } from "../../lib/reactive/listener.ts";
@@ -26,7 +26,7 @@ export function observeTerminalFonts(
   const stopFonts = listen(document.fonts, "loadingdone", refresh);
   if (!symbols) {
     symbols = new FontFace(
-      "Aurotrone Nerd Symbols",
+      "Max Nerd Symbols",
       `url("${inferControlUiPublicAssetPath("fonts/symbols-nerd-font-mono.woff2")}")`,
       { display: "swap" },
     );

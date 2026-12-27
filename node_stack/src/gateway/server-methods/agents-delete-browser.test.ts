@@ -7,7 +7,7 @@ import {
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import * as sessionInventory from "../../config/sessions/session-entry-read-runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { drainAgentDeletionRuns } from "./agents-delete-drain.js";
 
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 it("hands only deleted agent sessions to browser cleanup after their producers settle", async () => {
-  await withAurotroneTestState({ label: "deletion-browser-scope" }, async (state) => {
+  await withMaxTestState({ label: "deletion-browser-scope" }, async (state) => {
     const cfg = {
       agents: { entries: { keeper: {}, doomed: {} } },
       session: { store: state.path("shared-sessions.sqlite") },

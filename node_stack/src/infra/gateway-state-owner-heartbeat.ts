@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { MessageChannel, receiveMessageOnPort } from "node:worker_threads";
-import { coerceErrorMessage, toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage, toErrorObject } from "@max/normalization-core/error-coercion";
 import { requestCliParentTermination } from "../../cli-parent-lifetime.mjs";
 import { RESPAWN_SIGNAL_FORCE_KILL_GRACE_MS } from "../../gateway-shutdown-budget.mjs";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -33,7 +33,7 @@ type HeartbeatEvent =
 function captureLock(lock: StateOwnerLock) {
   const raw = fs.readFileSync(lock.lockPath, "utf8");
   if (!lock.verifyStillHeld()) {
-    throw new Error("Aurotrone state ownership is no longer current");
+    throw new Error("Max state ownership is no longer current");
   }
   return raw;
 }

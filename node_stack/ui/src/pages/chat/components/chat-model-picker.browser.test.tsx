@@ -715,7 +715,7 @@ it("keeps the desktop panel fixed above its model chip across provider and searc
 });
 
 function preserveProviderOrder() {
-  const key = "aurotrone.control.modelProviderOrder.v1";
+  const key = "max.control.modelProviderOrder.v1";
   const savedOrder = localStorage.getItem(key);
   onTestFinished(() => {
     if (savedOrder === null) {
@@ -965,7 +965,7 @@ it("opens the selected row's context menu without selecting its model", async ()
 it("explains every OpenAI runtime in segment order with the generic detail", async () => {
   const { params, update, open } = mountPicker();
   params.modelOptions = [
-    modelOption("openai", "gpt-5-mini", { agentRuntimeId: "aurotrone" }),
+    modelOption("openai", "gpt-5-mini", { agentRuntimeId: "max" }),
     modelOption("openai", "gpt-5-mini", { agentRuntimeId: "codex" }),
   ];
   params.selectedModelValue = "openai/gpt-5-mini";
@@ -976,7 +976,7 @@ it("explains every OpenAI runtime in segment order with the generic detail", asy
   expect(card.matches(":popover-open")).toBe(true);
   expect(
     [...container.querySelectorAll(".chat-controls__runtime-option")].map((el) => el.textContent),
-  ).toEqual(["Aurotrone", "Codex"]);
+  ).toEqual(["Max", "Codex"]);
   expect(
     [
       ...card.querySelectorAll(
@@ -987,7 +987,7 @@ it("explains every OpenAI runtime in segment order with the generic detail", asy
       el.querySelector(".chat-controls__runtime-detail-copy")?.textContent,
     ]),
   ).toEqual([
-    ["Aurotrone", "Runs through the Aurotrone agent runtime and the account it uses."],
+    ["Max", "Runs through the Max agent runtime and the account it uses."],
     ["Codex", "Runs through the Codex agent runtime and the account it uses."],
   ]);
 });
@@ -996,7 +996,7 @@ it.each(["rejected", "external"] as const)(
   "keeps the authoritative runtime after a %s selection",
   async (outcome) => {
     const { params, update, open, picker } = mountPicker();
-    params.modelOptions = ["aurotrone", "codex"].map((runtime) =>
+    params.modelOptions = ["max", "codex"].map((runtime) =>
       modelOption("openai", "sample", {
         agentRuntime: runtime,
         agentRuntimeId: runtime,
@@ -1004,7 +1004,7 @@ it.each(["rejected", "external"] as const)(
       }),
     );
     params.selectedModelValue = "openai/sample";
-    params.selectedAgentRuntime = "aurotrone";
+    params.selectedAgentRuntime = "max";
     params.onModelSelect = vi.fn(async () => outcome !== "rejected");
     update();
     await open();
@@ -1017,24 +1017,24 @@ it.each(["rejected", "external"] as const)(
     if (outcome === "external") {
       params.selectedAgentRuntime = "codex";
       update();
-      params.selectedAgentRuntime = "aurotrone";
+      params.selectedAgentRuntime = "max";
       update();
     }
     await vi.waitFor(() =>
       expect(
         picker
-          .querySelector('.chat-controls__runtime-option[data-chat-model-runtime="aurotrone"]')
+          .querySelector('.chat-controls__runtime-option[data-chat-model-runtime="max"]')
           ?.getAttribute("aria-pressed"),
       ).toBe("true"),
     );
   },
 );
 
-it("keeps an unknown configured runtime distinct from explicit Aurotrone", async () => {
+it("keeps an unknown configured runtime distinct from explicit Max", async () => {
   const { params, update, open, picker } = mountPicker();
   params.modelOptions = [
     modelOption("openai", "sample", { agentRuntime: null }),
-    ...["codex", "aurotrone"].map((runtime) =>
+    ...["codex", "max"].map((runtime) =>
       modelOption("openai", "sample", {
         agentRuntime: runtime,
         agentRuntimeId: runtime,
@@ -1048,10 +1048,10 @@ it("keeps an unknown configured runtime distinct from explicit Aurotrone", async
   await open();
   await userEvent.click(
     picker.querySelector<HTMLButtonElement>(
-      '.chat-controls__runtime-option[data-chat-model-runtime="aurotrone"]',
+      '.chat-controls__runtime-option[data-chat-model-runtime="max"]',
     )!,
   );
-  expect(params.onModelSelect).toHaveBeenLastCalledWith("openai/sample", "main", "aurotrone");
+  expect(params.onModelSelect).toHaveBeenLastCalledWith("openai/sample", "main", "max");
   const inherited = picker.querySelector<HTMLButtonElement>(
     '.chat-controls__runtime-option[data-chat-model-runtime=""]',
   )!;
@@ -1066,8 +1066,8 @@ it("switches an inherited Default model to an available runtime with one click",
     modelOption("openai", "sample", {
       isDefault: true,
       commitValue: "",
-      agentRuntime: "aurotrone",
-      agentRuntimeId: "aurotrone",
+      agentRuntime: "max",
+      agentRuntimeId: "max",
     }),
     modelOption("openai", "sample", {
       agentRuntime: "codex",

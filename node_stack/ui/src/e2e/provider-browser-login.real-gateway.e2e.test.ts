@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined, isRecord } from "@aurotrone/normalization-core";
+import { expectDefined, isRecord } from "@max/normalization-core";
 import type { Page, Response } from "playwright";
 import { expect, it } from "vitest";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
@@ -59,7 +59,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   browserLaunchOptions: { args: browserArgs },
   async startServer() {
-    const optionsPath = process.env.AUROTRONE_UI_E2E_PROVIDER_LOGIN_OPTIONS;
+    const optionsPath = process.env.MAX_UI_E2E_PROVIDER_LOGIN_OPTIONS;
     const options: ProviderBrowserLoginOptions = optionsPath
       ? (await import(pathToFileURL(optionsPath).href)).default
       : {};
@@ -149,7 +149,7 @@ suite.define(() => {
         await page.getByLabel("Gateway secret", { exact: true }).waitFor();
         expect(await page.evaluate(() => window.isSecureContext)).toBe(true);
         await connectPairedGateway(page, fixture.instance);
-        const modal = page.locator("aurotrone-modal-dialog");
+        const modal = page.locator("max-modal-dialog");
         const modalButton = (name: string) => modal.getByRole("button", { name, exact: true });
         const closeModal = async (name: string) => {
           await modalButton(name).click();

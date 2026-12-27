@@ -11,14 +11,14 @@ import {
 import {
   getStateSchemaVersionAdmission,
   type StateSchemaVersionFacts,
-} from "../state/aurotrone-state-db-admission.js";
-import { normalizeAurotroneStateSchemaReadError } from "../state/aurotrone-state-db-schema-migration-required.js";
+} from "../state/max-state-db-admission.js";
+import { normalizeMaxStateSchemaReadError } from "../state/max-state-db-schema-migration-required.js";
 import {
   readStateSchemaContentVersion,
   type StateSchemaContentVersionRowReader,
-} from "../state/aurotrone-state-db-schema-version.js";
+} from "../state/max-state-db-schema-version.js";
 
-const AUROTRONE_STATE_SCHEMA_VERSION = 40;
+const MAX_STATE_SCHEMA_VERSION = 40;
 
 function assertSupportedStateSchemaVersion(
   db: EngineConnection,
@@ -38,22 +38,22 @@ function assertSupportedStateSchemaVersion(
       readSqliteUserVersion(db);
     const contentVersion =
       prepared?.contentVersion ??
-      (userVersion > AUROTRONE_STATE_SCHEMA_VERSION
+      (userVersion > MAX_STATE_SCHEMA_VERSION
         ? userVersion
         : readStateSchemaContentVersion(db, userVersion, readRow, userVersion));
-    if (contentVersion > AUROTRONE_STATE_SCHEMA_VERSION) {
+    if (contentVersion > MAX_STATE_SCHEMA_VERSION) {
       throw createNewerSqliteSchemaVersionError(
-        "Aurotrone state database",
+        "Max state database",
         pathname,
         contentVersion,
-        AUROTRONE_STATE_SCHEMA_VERSION,
+        MAX_STATE_SCHEMA_VERSION,
         readSqliteWriterAppVersion(db),
         context,
       );
     }
     return userVersion;
   } catch (error) {
-    throw normalizeAurotroneStateSchemaReadError(error, pathname);
+    throw normalizeMaxStateSchemaReadError(error, pathname);
   }
 }
 

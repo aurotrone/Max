@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi, type TestContext } from "vitest";
 import { resolveDefaultAgentDir } from "../../../src/agents/agent-scope.js";
 import * as configFileSource from "../../../src/config/source-file.js";
@@ -15,14 +15,14 @@ import { flushLogger, resetLogger, setLoggerOverride } from "../../../src/loggin
 import { clearPluginMetadataLifecycleCaches } from "../../../src/plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
 import { deleteTestEnvValue } from "../../../src/test-utils/env.js";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { withTestTimeout } from "../promise.js";
 import { runQaGatewayFixture } from "../qa-gateway-cleanup.js";
 
 const GATEWAY_TOKEN = "config-rpc-synthetic-token";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: GatewayClient | undefined;
 const hotReloadRecovery = vi.fn(() => ({ status: "emitted" as const }));
@@ -95,22 +95,22 @@ async function startConfigRpcGateway(
   recordPhase?: (phase: string) => void,
 ) {
   recordPhase?.("state.create");
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "config-rpc",
     env: {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_LOG_LEVEL: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_CODEX_APP_SERVER_ARGS: "app-server --listen stdio:// -c features.plugins=false",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../../dist/extensions"),
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_LOG_LEVEL: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_CODEX_APP_SERVER_ARGS: "app-server --listen stdio:// -c features.plugins=false",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../../dist/extensions"),
     },
   });
   setLoggerOverride({
@@ -123,7 +123,7 @@ async function startConfigRpcGateway(
   recordPhase?.("config.write");
   if (configRelativePath) {
     await writeJsonFile(configPath, config);
-    process.env.AUROTRONE_CONFIG_PATH = configPath;
+    process.env.MAX_CONFIG_PATH = configPath;
   } else {
     await state.writeConfig(config);
   }

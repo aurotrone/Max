@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/qa-channel",
+  "name": "@max/qa-channel",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone QA synthetic channel plugin",
+  "description": "Max QA synthetic channel plugin",
   "type": "module",
   "exports": {
     ".": "./index.ts",
@@ -15,18 +15,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -38,7 +38,7 @@
       "detailLabel": "QA Channel",
       "docsPath": "/channels/qa-channel",
       "docsLabel": "qa-channel",
-      "blurb": "Synthetic Slack-class transport for automated Aurotrone QA scenarios.",
+      "blurb": "Synthetic Slack-class transport for automated Max QA scenarios.",
       "systemImage": "checklist",
       "order": 999,
       "exposure": {

@@ -4,22 +4,22 @@ import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../../config/
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
 import { CronService } from "../../cron/service.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 
 export const deletionGatewayEnv = {
-  AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_CRON: "1",
-  AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-  AUROTRONE_SKIP_CANVAS_HOST: "1",
-  AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
+  MAX_TEST_MINIMAL_GATEWAY: "0",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_CRON: "1",
+  MAX_SKIP_GMAIL_WATCHER: "1",
+  MAX_SKIP_CANVAS_HOST: "1",
+  MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
 };
 
 export async function configureDeletionAgents(
-  state: AurotroneTestState,
+  state: MaxTestState,
   workspace = state.path("doomed"),
   defaults?: Pick<AgentDefaultsConfig, "skipBootstrap">,
 ) {
@@ -34,7 +34,7 @@ export async function configureDeletionAgents(
 }
 
 export function createDeletionCron(
-  state: AurotroneTestState,
+  state: MaxTestState,
   runIsolatedAgentJob: ConstructorParameters<typeof CronService>[0]["runIsolatedAgentJob"] = vi.fn(
     async () => ({ status: "ok" as const }),
   ),
@@ -61,7 +61,7 @@ export function createDeletionCron(
 }
 
 export async function expectDeletedStorage(
-  state: AurotroneTestState,
+  state: MaxTestState,
   agentId: string,
   workspace: string,
   databasePath: string,

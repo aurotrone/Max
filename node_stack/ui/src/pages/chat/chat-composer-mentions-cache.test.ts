@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import type { UsersMentionableResult } from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GatewayPendingRequests } from "../../../../packages/gateway-client/src/pending-request.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -56,7 +56,7 @@ describe("mention query cache", () => {
       new GatewayRequestError({ code: "FORBIDDEN", message: "Access revoked" }),
       "You don’t have access to search for people here. Sign in or ask an admin for help.",
     ],
-    [profileError(), "Aurotrone couldn’t verify your profile. Reconnect or ask an admin for help."],
+    [profileError(), "Max couldn’t verify your profile. Reconnect or ask an admin for help."],
     [
       new GatewayRequestError({ code: "INVALID_REQUEST", message: "Session was not found." }),
       "People search rejected. Remove the @.",

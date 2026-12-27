@@ -1,8 +1,8 @@
 import path from "node:path";
 import type { WASocket } from "baileys";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { buildReplyPayloads } from "aurotrone/plugin-sdk/reply-payload-testing";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { buildReplyPayloads } from "max/plugin-sdk/reply-payload-testing";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildNotifyMessageUpsert,
@@ -141,7 +141,7 @@ describe("WhatsApp debounce reply quoting boundary", () => {
       },
       {
         prefix: "whatsapp-batched-reply-boundary-",
-        env: { AUROTRONE_CONFIG_PATH: (root) => path.join(root, ".aurotrone", "aurotrone.json") },
+        env: { MAX_CONFIG_PATH: (root) => path.join(root, ".max", "max.json") },
       },
     );
   });

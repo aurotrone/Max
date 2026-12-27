@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import { waitForLiveQaChannelAccount } from "../shared/live-channel-status.js";
 

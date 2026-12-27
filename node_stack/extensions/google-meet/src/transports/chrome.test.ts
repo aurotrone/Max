@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import { expect, it, vi } from "vitest";
 import { resolveGoogleMeetConfig } from "../config.js";
 import { GoogleMeetRuntime } from "../runtime.js";
@@ -298,7 +298,7 @@ it.each([
         result: runInNewContext(`(${body.fn})()`, {
           URL,
           location: { href: MEET_URL_EN },
-          window: { __aurotroneMeetCaptions: captionState },
+          window: { __maxMeetCaptions: captionState },
         }),
       };
     };

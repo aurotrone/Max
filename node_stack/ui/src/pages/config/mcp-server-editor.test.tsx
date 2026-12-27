@@ -133,7 +133,7 @@ describe("McpServerEditor", () => {
     expect(command.value).toBe("npx");
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.textContent).toBe(
-      "Aurotrone kept the previous command because this MCP server needs one to start. Enter a replacement command.",
+      "Max kept the previous command because this MCP server needs one to start. Enter a replacement command.",
     );
     expect(command.getAttribute("aria-describedby")).toBe(alert?.id);
     change(command, "uvx");
@@ -175,7 +175,7 @@ describe("McpServerEditor", () => {
 
   it("does not carry a redacted credential to a new name", () => {
     const { container, onFormPatch } = mountEditor(
-      { docs: { url: "https://mcp.test", headers: { Authorization: "__AUROTRONE_REDACTED__" } } },
+      { docs: { url: "https://mcp.test", headers: { Authorization: "__MAX_REDACTED__" } } },
       summary("docs", "streamable-http"),
     );
     change(container.querySelector<HTMLInputElement>('input[aria-label="Name"]')!, "renamed");

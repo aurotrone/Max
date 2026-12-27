@@ -8,9 +8,9 @@ import {
 } from "../../test/helpers/sqlite-parent-observer.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { pruneDeliveryQueueTombstones } from "./delivery-queue-sqlite-bound.js";
 import {
   captureDeliveryQueueStateContext,
@@ -30,23 +30,23 @@ import {
 } from "./delivery-queue-sqlite.test-support.js";
 import { executeDeliveryQueueOperation } from "./delivery-queue-worker-store.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 
 describe("delivery queue health publication", () => {
   let stateDir: string;
   let tmpDir: string;
   const QUEUE = "test-q";
   const openTestDatabase = () =>
-    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-dq-health-"));
+    tmpDir = fs.mkdtempSync(path.join(resolvePreferredMaxTmpDir(), "max-dq-health-"));
     stateDir = path.join(tmpDir, "state");
     fs.mkdirSync(stateDir, { recursive: true });
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
@@ -66,7 +66,7 @@ describe("delivery queue health publication", () => {
           : [],
       );
       await writeConfigMachineStateAsync("config.lastTouchedAt", "changed", {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       const requests = vi.spyOn(Worker.prototype, "postMessage");
       const observer = observeParentSqlite();
@@ -162,7 +162,7 @@ describe("delivery queue health publication", () => {
       }),
     ).toThrow("rollback health");
     expect(await countFailedDeliveryQueueEntries(stateDir)).toEqual(expected);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     fs.rmSync(stateDir, { recursive: true });
     fs.mkdirSync(stateDir);
     expect(await countFailedDeliveryQueueEntries(stateDir)).toEqual([]);
@@ -171,7 +171,7 @@ describe("delivery queue health publication", () => {
   it("skips empty tombstone sweeps until a producer commits a terminal row", async () => {
     await pruneExpiredDeliveryQueueTombstones(stateDir);
     await writeConfigMachineStateAsync("config.lastTouchedAt", "changed", {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
     const aliasDir = path.join(tmpDir, "state-alias");
     fs.symlinkSync(stateDir, aliasDir, "junction");

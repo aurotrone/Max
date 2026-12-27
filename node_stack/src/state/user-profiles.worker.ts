@@ -8,9 +8,9 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import type { PluginStateWorkerRequests } from "../plugin-state/plugin-state-worker-contract.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import { executeUserChannelIdentityChange } from "./user-channel-identities.worker.js";
 import { personalCredentialPublication } from "./user-model-account-authority.js";
 import {
@@ -31,15 +31,15 @@ import {
 import { runUserProfileWriteTransaction } from "./user-profile-mutation.js";
 import {
   openAuroIdProfileProvider,
-  type AurotroneIdProfileRoleAssignment,
-} from "./user-profile-aurotrone-id.types.js";
+  type MaxIdProfileRoleAssignment,
+} from "./user-profile-max-id.types.js";
 import {
-  deleteAurotroneIdInvitePlaceholders,
-  ensureAurotroneIdInvitePlaceholder,
-  ensureAurotroneIdUserProfile,
-  linkAurotroneIdUserProfile,
-  unlinkAurotroneIdUserProfile,
-} from "./user-profile-aurotrone-id.worker.js";
+  deleteMaxIdInvitePlaceholders,
+  ensureMaxIdInvitePlaceholder,
+  ensureMaxIdUserProfile,
+  linkMaxIdUserProfile,
+  unlinkMaxIdUserProfile,
+} from "./user-profile-max-id.worker.js";
 import {
   createUserProfileWriteOperation,
   linkEmail,
@@ -74,7 +74,7 @@ import type {
 function accountWrite<Input extends { profileId: string }, Output>(
   write: (
     input: Input,
-    options: AurotroneStateDatabaseOptions,
+    options: MaxStateDatabaseOptions,
     admit: (stage: "transaction" | "commit") => void,
   ) => Output,
 ) {
@@ -117,12 +117,12 @@ const userProfileWriteOperations = {
     (input: { profileId: string; role: string | null }, owned) =>
       setUserProfileRole(input.profileId, input.role, owned),
   ),
-  "userProfiles.setAurotroneIdRolesAndReplaceCoreState": createUserProfileWriteOperation(
-    "userProfiles.setAurotroneIdRolesAndReplaceCoreState",
+  "userProfiles.setMaxIdRolesAndReplaceCoreState": createUserProfileWriteOperation(
+    "userProfiles.setMaxIdRolesAndReplaceCoreState",
     (
       input: {
         replacement: PluginStateWorkerRequests["pluginState.replace"]["input"];
-        roles: readonly AurotroneIdProfileRoleAssignment[];
+        roles: readonly MaxIdProfileRoleAssignment[];
       },
       owned,
     ) =>
@@ -190,30 +190,30 @@ const userProfileWriteOperations = {
     (input: Parameters<typeof ensureProfileForTailscaleIdentity>[0], owned) =>
       ensureProfileForTailscaleIdentity(input, owned),
   ),
-  "userProfiles.ensureAurotroneId": createUserProfileWriteOperation(
-    "userProfiles.ensureAurotroneId",
-    (input: Parameters<typeof ensureAurotroneIdUserProfile>[0], owned) =>
-      ensureAurotroneIdUserProfile(input, owned),
+  "userProfiles.ensureMaxId": createUserProfileWriteOperation(
+    "userProfiles.ensureMaxId",
+    (input: Parameters<typeof ensureMaxIdUserProfile>[0], owned) =>
+      ensureMaxIdUserProfile(input, owned),
   ),
-  "userProfiles.ensureAurotroneIdInvitePlaceholder": createUserProfileWriteOperation(
-    "userProfiles.ensureAurotroneIdInvitePlaceholder",
-    (input: Parameters<typeof ensureAurotroneIdInvitePlaceholder>[0], owned) =>
-      ensureAurotroneIdInvitePlaceholder(input, owned),
+  "userProfiles.ensureMaxIdInvitePlaceholder": createUserProfileWriteOperation(
+    "userProfiles.ensureMaxIdInvitePlaceholder",
+    (input: Parameters<typeof ensureMaxIdInvitePlaceholder>[0], owned) =>
+      ensureMaxIdInvitePlaceholder(input, owned),
   ),
-  "userProfiles.deleteAurotroneIdInvitePlaceholders": createUserProfileWriteOperation(
-    "userProfiles.deleteAurotroneIdInvitePlaceholders",
-    (input: Parameters<typeof deleteAurotroneIdInvitePlaceholders>[0], owned) =>
-      deleteAurotroneIdInvitePlaceholders(input, owned),
+  "userProfiles.deleteMaxIdInvitePlaceholders": createUserProfileWriteOperation(
+    "userProfiles.deleteMaxIdInvitePlaceholders",
+    (input: Parameters<typeof deleteMaxIdInvitePlaceholders>[0], owned) =>
+      deleteMaxIdInvitePlaceholders(input, owned),
   ),
-  "userProfiles.linkAurotroneId": createUserProfileWriteOperation(
-    "userProfiles.linkAurotroneId",
-    (input: Parameters<typeof linkAurotroneIdUserProfile>[0], owned) =>
-      linkAurotroneIdUserProfile(input, owned),
+  "userProfiles.linkMaxId": createUserProfileWriteOperation(
+    "userProfiles.linkMaxId",
+    (input: Parameters<typeof linkMaxIdUserProfile>[0], owned) =>
+      linkMaxIdUserProfile(input, owned),
   ),
-  "userProfiles.unlinkAurotroneId": createUserProfileWriteOperation(
-    "userProfiles.unlinkAurotroneId",
-    (input: Parameters<typeof unlinkAurotroneIdUserProfile>[0], owned) =>
-      unlinkAurotroneIdUserProfile(input, owned),
+  "userProfiles.unlinkMaxId": createUserProfileWriteOperation(
+    "userProfiles.unlinkMaxId",
+    (input: Parameters<typeof unlinkMaxIdUserProfile>[0], owned) =>
+      unlinkMaxIdUserProfile(input, owned),
     (input) => input.profileId,
   ),
   "userProfiles.syncGitHub": createUserProfileWriteOperation(
@@ -290,7 +290,7 @@ export const userProfileOperations = {
       options,
       assertCurrent,
     ) =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           assertCurrent("transaction");
           const result = enrollPersonalAuthProfileAuthorizationInDatabase(db, input);
@@ -366,7 +366,7 @@ export const userProfileOperations = {
     { open, stateOptions },
   ): { profile: ReturnType<typeof toUserProfile> | undefined; committed?: ProfileDisplayRow } => {
     const sha256 = createHash("sha256").update(input.bytes).digest("hex");
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const profile = selectResolvedUserProfileById(db, input.profileId);
         if (!profile) {

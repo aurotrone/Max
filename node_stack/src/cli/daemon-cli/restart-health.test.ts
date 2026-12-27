@@ -99,7 +99,7 @@ describe("restart health", () => {
                   {
                     pid: sample.listenerPid,
                     ppid: sample.listenerPid === 6464 ? 13256 : 6292,
-                    commandLine: "aurotrone-gateway",
+                    commandLine: "max-gateway",
                   },
                 ],
           hints: [],
@@ -143,7 +143,7 @@ describe("restart health", () => {
       );
       const snapshot = await inspectGatewayRestartWithSnapshot({
         runtime,
-        portUsage: portUsage([{ pid: 9000, commandLine: "aurotrone-gateway" }]),
+        portUsage: portUsage([{ pid: 9000, commandLine: "max-gateway" }]),
       });
       expect(snapshot.healthy).toBe(false);
       expect(snapshot.staleGatewayPids).toEqual(state === "dead" ? [9000] : []);
@@ -157,7 +157,7 @@ describe("restart health", () => {
       portUsage: {
         port: 18789,
         status: "busy",
-        listeners: [{ pid: 7001, ppid: 7000, commandLine: "aurotrone-gateway" }],
+        listeners: [{ pid: 7001, ppid: 7000, commandLine: "max-gateway" }],
         hints: [],
       },
     });

@@ -4,14 +4,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../../config/cron-limits.js";
 import { runWithSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveStaleCronDeliveryError } from "../isolated-agent/delivery-dispatch-policy.js";
 import { projectCronRunHistoryPage } from "../run-history.js";
 import type { CronJob, CronJobPatch } from "../types.js";
@@ -33,8 +33,8 @@ const minute = 60_000;
 const snapshot: CronSchedulerSnapshot = {
   config: { cronEnabled: true, defaultAgentId: "main" },
 };
-let fixture: AurotroneTestState;
-let database: ReturnType<typeof openAurotroneStateDatabase>;
+let fixture: MaxTestState;
+let database: ReturnType<typeof openMaxStateDatabase>;
 const active = new Map<string, string>();
 type StartOptions = Partial<CronSchedulerOperations["cron.schedulerStart"]["input"]>;
 type TickInput = Omit<
@@ -52,8 +52,8 @@ const jobSeries = (prefix: string, count: number, due: (index: number) => number
   Array.from({ length: count }, (_, index) => job(`${prefix}-${index}`, due(index)));
 
 beforeAll(async () => {
-  fixture = await createAurotroneTestState({ label: "cron-scheduler-actor" });
-  database = openAurotroneStateDatabase();
+  fixture = await createMaxTestState({ label: "cron-scheduler-actor" });
+  database = openMaxStateDatabase();
   ensureCronRunReceiptSchema(database.db);
 });
 
@@ -86,7 +86,7 @@ function job(id: string, dueAtMs: number, overrides: Partial<CronJob> = {}): Cro
 
 function withinWorker<T>(run: () => T): T {
   return runWithSqliteWorkerStateContext(
-    { environment: { ...fixture.env, AUROTRONE_STATE_DIR: fixture.stateDir } },
+    { environment: { ...fixture.env, MAX_STATE_DIR: fixture.stateDir } },
     run,
   );
 }
@@ -127,7 +127,7 @@ function finishRun(
 
 function save(storeKey: string, jobs: CronJob[]) {
   withinWorker(() =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       () => saveCronStoreInDatabase(database, storeKey, { version: 1, jobs }),
       { database, path: database.path, env: fixture.env },
     ),
@@ -180,8 +180,8 @@ function storedScheduler(label: string, jobs: CronJob[]) {
     restart: async (atMs: number, options: StartOptions = {}) => {
       stopCronSchedulerInWorker({ storeKey, channelName });
       active.delete(channelName);
-      await closeAurotroneStateDatabaseAsync();
-      database = openAurotroneStateDatabase();
+      await closeMaxStateDatabaseAsync();
+      database = openMaxStateDatabase();
       return start(atMs, options);
     },
   };

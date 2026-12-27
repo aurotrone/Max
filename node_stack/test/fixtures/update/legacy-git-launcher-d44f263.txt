@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Aurotrone release launcher, written by aurotrone update. The service runs this file.
+// Max release launcher, written by max update. The service runs this file.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const prefix = path.dirname(fileURLToPath(import.meta.url));
-const slot = path.join(prefix, "aurotrone");
+const slot = path.join(prefix, "max");
 const trialFile = path.join(prefix, "releases", ".trial");
 const counts = process.argv.slice(2).includes("gateway");
 
@@ -94,7 +94,7 @@ function retirePlans(stateDir, generation) {
 }
 
 function switchLink(target) {
-  const temporary = path.join(path.dirname(slot), ".aurotrone.release-link-" + process.pid + "-" + Date.now());
+  const temporary = path.join(path.dirname(slot), ".max.release-link-" + process.pid + "-" + Date.now());
   fs.symlinkSync(target, temporary);
   fs.renameSync(temporary, slot);
 }
@@ -142,7 +142,7 @@ if (trial && counts) {
     }
     switchLink(trial.previous);
     fs.rmSync(trialFile, { force: true });
-    console.error("aurotrone: release " + trial.target + " failed to start twice; switched back to " + trial.previous);
+    console.error("max: release " + trial.target + " failed to start twice; switched back to " + trial.previous);
   } else {
     writeTrial({ ...trial, attempts: trial.attempts + 1 });
   }

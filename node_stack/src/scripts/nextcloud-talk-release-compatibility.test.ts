@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { shouldSkipIncompatiblePackagePluginApi } from "../plugins/discovery-availability.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../plugins/install-types.js";
 import type { PluginDiagnostic } from "../plugins/manifest-types.js";
-import { validateAurotronePackageInstallCompatibility } from "../plugins/package-compat.js";
+import { validateMaxPackageInstallCompatibility } from "../plugins/package-compat.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -25,21 +25,21 @@ it("release-aligns the actual Nextcloud manifest before plugin-first publication
   const packagePath = path.join(packageDir, "package.json");
   fs.writeFileSync(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: releaseVersion }),
+    JSON.stringify({ name: "max", version: releaseVersion }),
   );
   fs.writeFileSync(packagePath, JSON.stringify(original));
-  expect(syncPluginVersions(root).updated).toContain("@aurotrone/nextcloud-talk");
+  expect(syncPluginVersions(root).updated).toContain("@max/nextcloud-talk");
   const aligned = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-  expect(aligned.aurotrone.install.minHostVersion).toBe(original.aurotrone.install.minHostVersion);
-  expect(aligned.aurotrone.compat.pluginApi).toBe(`>=${releaseVersion}`);
-  expect(aligned.aurotrone.build.aurotroneVersion).toBe(releaseVersion);
+  expect(aligned.max.install.minHostVersion).toBe(original.max.install.minHostVersion);
+  expect(aligned.max.compat.pluginApi).toBe(`>=${releaseVersion}`);
+  expect(aligned.max.build.maxVersion).toBe(releaseVersion);
 
   for (const hostVersion of [oldHostVersion, releaseVersion]) {
     const compatible = hostVersion === releaseVersion;
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: hostVersion,
       pluginId: "nextcloud-talk",
-      packageMetadata: aligned.aurotrone,
+      packageMetadata: aligned.max,
     });
     if (compatible) {
       expect(result).toBeNull();
@@ -53,10 +53,10 @@ it("release-aligns the actual Nextcloud manifest before plugin-first publication
     expect(
       shouldSkipIncompatiblePackagePluginApi({
         origin: "global",
-        packageManifest: aligned.aurotrone,
+        packageManifest: aligned.max,
         pluginId: "nextcloud-talk",
         packageDir,
-        env: { AUROTRONE_COMPATIBILITY_HOST_VERSION: hostVersion },
+        env: { MAX_COMPATIBILITY_HOST_VERSION: hostVersion },
         diagnostics,
       }),
     ).toBe(!compatible);

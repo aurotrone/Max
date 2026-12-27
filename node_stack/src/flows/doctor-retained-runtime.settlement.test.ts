@@ -4,11 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { tryAcquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as packageRoots from "../infra/aurotrone-root.js";
+import * as packageRoots from "../infra/max-root.js";
 import type { RetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { initialDoctorHealthContribution } from "./doctor-health-contributions-selection.test-support.js";
 import { createDoctorRuntimeProjection } from "./doctor-health-contributions.test-support.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
@@ -29,8 +29,8 @@ vi.mock("../../packages/terminal-core/src/note.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../packages/terminal-core/src/note.js")>()),
   note: custody.note,
 }));
-vi.mock("../infra/aurotrone-process-census.js", () => ({
-  inspectOtherAurotroneProcesses: custody.census,
+vi.mock("../infra/max-process-census.js", () => ({
+  inspectOtherMaxProcesses: custody.census,
 }));
 vi.mock("../infra/worker-native-lifecycle.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../infra/worker-native-lifecycle.js")>();
@@ -81,33 +81,33 @@ it.each([
 ] as const)(
   "reclaims retained runtimes before the stop, once Doctor-owned workers settle (%s broker)",
   async (broker) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const realNativeSource = broker === "idle-read-pool" || broker === "idle-plugin-preparation";
       custody.actualNativeSource = realNativeSource;
       materializeSharedStateDatabase(state.env);
       const root = fs.realpathSync(state.root);
       const packageRoot = path.join(root, "checkout");
       fs.mkdirSync(packageRoot);
-      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"max"}');
       mocks.packageRoot.mockReturnValue(packageRoot);
       const artifact = createDoctorRuntimeProjection(root, packageRoot, "Old001");
       custody.activeWorkerPath = path.join(artifact, "worker.js");
       vi.spyOn(os, "tmpdir").mockReturnValue(root);
-      vi.spyOn(packageRoots, "resolveAurotronePackageRootsSync").mockReturnValue([packageRoot]);
+      vi.spyOn(packageRoots, "resolveMaxPackageRootsSync").mockReturnValue([packageRoot]);
       mocks.service.mockReturnValue({
         readCommand: async () => null,
         readRuntime: async () => ({ status: "stopped", missingUnit: true }),
         isLoaded: async () => false,
       });
 
-      const database = resolveAurotroneStateSqlitePath(state.env);
+      const database = resolveMaxStateSqlitePath(state.env);
       const { captureRetainedNativeWorkerSource } =
         await import("../infra/worker-native-lifecycle.js");
       let readSource: RetainedNativeWorkerSource | undefined;
       if (broker === "idle-read-pool") {
-        const { executeExistingAurotroneStateRead } =
-          await import("../state/aurotrone-state-db-readonly.js");
-        await executeExistingAurotroneStateRead(
+        const { executeExistingMaxStateRead } =
+          await import("../state/max-state-db-readonly.js");
+        await executeExistingMaxStateRead(
           { path: database, env: state.env },
           { type: "backup.runs" },
         );
@@ -136,7 +136,7 @@ it.each([
       let checksStarted = false;
       const assertBeforeMaintenance = () => {
         expect(checksStarted).toBe(false);
-        expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
+        expect(getMaxDatabaseMaintenanceScope()).toBeUndefined();
         const competingOwner = tryAcquireGatewayStateOwner(database);
         expect(competingOwner).not.toBeNull();
         competingOwner?.release();
@@ -197,7 +197,7 @@ it.each([
         if (broker === "independent-owner") {
           expect(brokerLive).toBe(true);
         }
-        expect(output).toContain("let these holders finish, then rerun aurotrone doctor --fix");
+        expect(output).toContain("let these holders finish, then rerun max doctor --fix");
         expect(output).not.toContain("Removed abandoned updater runtime");
       } else {
         expect(output).toContain(`Removed abandoned updater runtime: ${artifact}`);

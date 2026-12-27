@@ -28,7 +28,7 @@ export const MANAGED_HANDOFF_RECOVERY_SOURCE = String.raw`async function restore
     ? runServiceCommand(...args) : Promise.resolve({ code: 1, stdout: "", stderr: "recovery ownership lost" });
   const restart = () => runOwnedUpdateCommand("recovery", params.recoveryCommandArgv.map(installedPath),
     params.recoveryTimeoutMs, params.cwd, previousGeneration
-      ? { ...process.env, AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1" } : process.env);
+      ? { ...process.env, MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1" } : process.env);
   if (!ownsRecovery()) return false;
   // Activation may consume or replace the notification. Annotate only the
   // observed revision; notification persistence never decides recovery safety.

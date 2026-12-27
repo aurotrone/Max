@@ -1,6 +1,6 @@
 import { Command, CommanderError } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { registerTelemetryCli } from "./telemetry-cli.js";
 
@@ -31,11 +31,11 @@ vi.mock("../infra/telemetry.js", () => ({
 }));
 vi.mock("../runtime.js", () => ({ defaultRuntime: mocks.defaultRuntime }));
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   telemetry: { enabled: true, consentedAt: "2026-08-23T00:00:00.000Z" },
 };
-const endpoint = "https://telemetry.aurotrone.ai/api/latest-version";
-const userAgent = "aurotrone/2026.8.2 (darwin; node/26.0.1; arm64; gateway)";
+const endpoint = "https://telemetry.max.ai/api/latest-version";
+const userAgent = "max/2026.8.2 (darwin; node/26.0.1; arm64; gateway)";
 const enabledStatus = {
   enabled: true,
   reason: "enabled" as const,
@@ -61,7 +61,7 @@ function createTelemetryProgram() {
   const stdout: string[] = [];
   const stderr: string[] = [];
   const program = new Command()
-    .name("aurotrone")
+    .name("max")
     .exitOverride()
     .configureOutput({
       writeOut: (text) => stdout.push(text),
@@ -99,7 +99,7 @@ describe("telemetry cli", () => {
     );
     expect(mocks.runtimeLogs).toContain("Last ping: 2026-08-22T12:00:00.000Z");
     expect(mocks.runtimeLogs).toContain(
-      "Request: POST https://telemetry.aurotrone.ai/api/latest-version",
+      "Request: POST https://telemetry.max.ai/api/latest-version",
     );
   });
 
@@ -217,13 +217,13 @@ describe("telemetry cli", () => {
   ])(
     "records operator consent when turning feature statistics $command",
     async ({ command, enabled }) => {
-      const originalConfig: AurotroneConfig = {
+      const originalConfig: MaxConfig = {
         update: { checkOnStart: false },
         telemetry: { enabled: !enabled, consentedAt: "2025-01-01T00:00:00.000Z" },
       };
       mocks.transformConfigFileWithRetry.mockImplementationOnce(
         async (options: {
-          transform: (current: AurotroneConfig) => { nextConfig: AurotroneConfig };
+          transform: (current: MaxConfig) => { nextConfig: MaxConfig };
         }) => options.transform(originalConfig),
       );
 
@@ -269,7 +269,7 @@ describe("telemetry cli", () => {
         expect(threw).toBe(true);
       }
       expect(exitCode).toEqual(0);
-      expect(stdout.join("")).toContain("Usage: aurotrone telemetry [options] [command]");
+      expect(stdout.join("")).toContain("Usage: max telemetry [options] [command]");
       expect(stdout.join("")).toContain("Inspect and manage anonymous usage telemetry");
       expect(stderr).toEqual([]);
       expect(mocks.getRuntimeConfig).not.toHaveBeenCalled();

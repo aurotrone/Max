@@ -1,4 +1,4 @@
-import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
+import { readBooleanParam } from "max/plugin-sdk/boolean-param";
 import {
   createActionGate,
   jsonResult,
@@ -7,17 +7,17 @@ import {
   readReactionParams,
   readStringArrayParam,
   readStringParam,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
-import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
-import { normalizePollInput } from "aurotrone/plugin-sdk/poll-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
+} from "max/plugin-sdk/channel-contract";
+import { createLazyRuntimeNamedExport } from "max/plugin-sdk/lazy-runtime";
+import { canonicalizeBase64 } from "max/plugin-sdk/media-runtime";
+import { normalizePollInput } from "max/plugin-sdk/poll-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
+import { extractToolSend } from "max/plugin-sdk/tool-send";
 import { hasExclusiveIMessageLocalDatabase, resolveIMessageAccount } from "./accounts.js";
 import { IMESSAGE_ACTION_NAMES, IMESSAGE_ACTIONS } from "./actions-contract.js";
 import { chatContextFromIMessageTarget } from "./chat-context.js";
@@ -316,10 +316,10 @@ export const imessageMessageActions: ChannelMessageActionAdapter = {
           ? ` imsg reports: ${privateApiStatus.statusMessage}`
           : "";
         log.warn(
-          `iMessage ${action} blocked: private API bridge unavailable (accountId=${account.accountId}, cliPath=${cliPathForProbe}). Run \`imsg launch\` to re-inject the dylib, then \`aurotrone channels status --probe\` to refresh.${reason}`,
+          `iMessage ${action} blocked: private API bridge unavailable (accountId=${account.accountId}, cliPath=${cliPathForProbe}). Run \`imsg launch\` to re-inject the dylib, then \`max channels status --probe\` to refresh.${reason}`,
         );
         throw new Error(
-          `iMessage ${action} requires the imsg private API bridge. Run imsg launch, then aurotrone channels status --probe to refresh capability detection.${reason}`,
+          `iMessage ${action} requires the imsg private API bridge. Run imsg launch, then max channels status --probe to refresh capability detection.${reason}`,
         );
       }
     };
@@ -522,7 +522,7 @@ export const imessageMessageActions: ChannelMessageActionAdapter = {
         ) {
           throw new Error(
             "iMessage reply with an attachment needs an imsg build that exposes `send-rich --file` " +
-              "(aurotrone/imsg#114). Upgrade imsg, or use action 'upload-file' (with filePath/filename) " +
+              "(max/imsg#114). Upgrade imsg, or use action 'upload-file' (with filePath/filename) " +
               "or action 'send' (with media) to deliver the file plus a separate 'reply' for any text.",
           );
         }
@@ -635,7 +635,7 @@ export const imessageMessageActions: ChannelMessageActionAdapter = {
       }
       if (privateApiStatus?.selectors?.pollPayloadMessage !== true) {
         throw new Error(
-          "iMessage poll requires an imsg bridge that advertises the pollPayloadMessage selector. Update imsg, run imsg launch to re-inject the bridge, then run aurotrone channels status --probe to refresh capability detection.",
+          "iMessage poll requires an imsg bridge that advertises the pollPayloadMessage selector. Update imsg, run imsg launch to re-inject the bridge, then run max channels status --probe to refresh capability detection.",
         );
       }
       const question = readStringParam(params, "pollQuestion", { required: true });
@@ -660,12 +660,12 @@ export const imessageMessageActions: ChannelMessageActionAdapter = {
       }
       if (privateApiStatus?.selectors?.pollVoteMessage !== true) {
         throw new Error(
-          "iMessage poll-vote requires an imsg bridge that advertises the pollVoteMessage selector. Update imsg, run imsg launch to re-inject the bridge, then run aurotrone channels status --probe to refresh capability detection.",
+          "iMessage poll-vote requires an imsg bridge that advertises the pollVoteMessage selector. Update imsg, run imsg launch to re-inject the bridge, then run max channels status --probe to refresh capability detection.",
         );
       }
       if (!imessageRpcSupportsMethod(privateApiStatus, "poll.vote")) {
         throw new Error(
-          "iMessage poll-vote requires an imsg build that advertises the poll.vote capability. Update imsg, then run aurotrone channels status --probe to refresh capability detection.",
+          "iMessage poll-vote requires an imsg build that advertises the poll.vote capability. Update imsg, then run max channels status --probe to refresh capability detection.",
         );
       }
       const pollRef =

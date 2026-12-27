@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -73,7 +73,7 @@ export const chatPendingInputsOwnHandlers: GatewayRequestHandlers = {
             pending.state !== "cancelled" ||
             pending.endCause !== "revoked" ||
             pending.message.display === false ||
-            asOptionalRecord(asOptionalRecord(pending.message["__aurotrone"])?.requesterOrigin)
+            asOptionalRecord(asOptionalRecord(pending.message["__max"])?.requesterOrigin)
               ?.operatorProfileId !== profileId
           ) {
             respond(true, { text: null });

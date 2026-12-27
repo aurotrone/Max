@@ -59,7 +59,7 @@ describe("web QR login Gateway dispatch", () => {
     setActivePluginRegistry(
       createTestRegistry([
         registryEntry("whatsapp", whatsappStart, whatsappWait),
-        registryEntry("aurotrone-weixin", weixinStart, weixinWait, ["weixin", "wechat"]),
+        registryEntry("max-weixin", weixinStart, weixinWait, ["weixin", "wechat"]),
       ]),
     );
     const context = requestContext(true);
@@ -101,7 +101,7 @@ describe("web QR login Gateway dispatch", () => {
     const scopedWeixinStart = vi.fn().mockResolvedValue({ connected: true });
     const globalRegistry = createTestRegistry([registryEntry("whatsapp", globalWhatsappStart)]);
     const scopedRegistry = createTestRegistry([
-      registryEntry("aurotrone-weixin", scopedWeixinStart, undefined, ["wechat"]),
+      registryEntry("max-weixin", scopedWeixinStart, undefined, ["wechat"]),
     ]);
     setActivePluginRegistry(globalRegistry);
     const methodRegistry = {

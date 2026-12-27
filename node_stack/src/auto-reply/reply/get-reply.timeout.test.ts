@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { runEmbeddedAgent } from "../../agents/embedded-agent.js";
 import {
@@ -6,9 +6,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
@@ -19,7 +19,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
   runEmbeddedAgent: vi.fn(async () => ({ payloads: [{ text: "Done" }], meta: { durationMs: 1 } })),
 }));
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   await state?.cleanup();
   clearRuntimeConfigSnapshot();
@@ -30,9 +30,9 @@ async function runReply(
   ctx: Parameters<typeof finalizeInboundContext>[0],
   options?: GetReplyOptions,
 ) {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "reply-runtime",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   const cfg = withFullRuntimeReplyConfig({
     agents: {
@@ -41,7 +41,7 @@ async function runReply(
         skipBootstrap: true,
         timeoutSeconds: 180,
         model: { primary: "mock-openai/gpt-4o" },
-        models: { "mock-openai/gpt-4o": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-4o": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: { enabled: false },

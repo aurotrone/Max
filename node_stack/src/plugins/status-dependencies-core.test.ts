@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as hostRootResolver from "../infra/aurotrone-root.js";
+import * as hostRootResolver from "../infra/max-root.js";
 import {
   buildManagedPluginDependencyStatus,
   buildPluginDependencyStatus,
@@ -9,7 +9,7 @@ import {
 } from "./status-dependencies-core.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const createPluginRoot = usePluginTempDir(afterEach, "aurotrone-plugin-dependency-status", () => {
+const createPluginRoot = usePluginTempDir(afterEach, "max-plugin-dependency-status", () => {
   vi.restoreAllMocks();
 });
 const required = { "required-runtime": "1.0.0" };
@@ -39,16 +39,16 @@ function createHostFixture() {
   const parent = createPluginRoot();
   const projectRoot = path.join(parent, "project");
   const rootDir = writeDependency(projectRoot, "@example/plugin");
-  const hostRoot = hostRootResolver.resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const hostRoot = hostRootResolver.resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (!hostRoot) {
-    throw new Error("Expected the running Aurotrone package root");
+    throw new Error("Expected the running Max package root");
   }
   return { parent, projectRoot, rootDir, hostRoot };
 }
 
 function linkHost(rootDir: string, hostRoot: string) {
   fs.mkdirSync(path.join(rootDir, "node_modules"), { recursive: true });
-  fs.symlinkSync(hostRoot, path.join(rootDir, "node_modules", "aurotrone"), "junction");
+  fs.symlinkSync(hostRoot, path.join(rootDir, "node_modules", "max"), "junction");
 }
 
 describe("plugin dependency health", () => {
@@ -111,7 +111,7 @@ describe("plugin dependency health", () => {
         buildManagedPluginDependencyStatus({
           ...params,
           dependencyRootDir: projectRoot,
-          dependencies: { ...params.dependencies, aurotrone: "*" },
+          dependencies: { ...params.dependencies, max: "*" },
         }).missing,
       ).toEqual(installed ? [] : [name]);
     } else {
@@ -178,17 +178,17 @@ describe("plugin dependency health", () => {
         );
       }
       expect(
-        buildManagedPluginDependencyStatus({ ...params, dependencies: { aurotrone: "*" } }).missing,
-      ).toEqual(installed ? [] : ["aurotrone"]);
+        buildManagedPluginDependencyStatus({ ...params, dependencies: { max: "*" } }).missing,
+      ).toEqual(installed ? [] : ["max"]);
     },
   );
 
-  it.each([undefined, {}, { aurotrone: "*", "optional-runtime": "1.0.0" }])(
+  it.each([undefined, {}, { max: "*", "optional-runtime": "1.0.0" }])(
     "keeps optional overrides out of required failures and host audits: %j",
     (dependencies) => {
       const rootDir = createPluginRoot();
       const resolver = vi
-        .spyOn(hostRootResolver, "resolveAurotronePackageRootSync")
+        .spyOn(hostRootResolver, "resolveMaxPackageRootSync")
         .mockImplementation(() => {
           throw new Error("No required host needs auditing");
         });
@@ -197,13 +197,13 @@ describe("plugin dependency health", () => {
         dependencyRootDir: rootDir,
         ...normalizePluginDependencySpecs({
           dependencies,
-          optionalDependencies: { aurotrone: "*", "optional-runtime": "2.0.0" },
+          optionalDependencies: { max: "*", "optional-runtime": "2.0.0" },
         }),
       };
       const status = buildPluginDependencyStatus(params);
       expect(status.installed).toBe(true);
       expect(status.missing).toEqual([]);
-      expect(status.missingOptional).toEqual(["aurotrone", "optional-runtime"]);
+      expect(status.missingOptional).toEqual(["max", "optional-runtime"]);
       expect(status.dependencies).toEqual([]);
       expect(
         status.optionalDependencies.find((entry) => entry.name === "optional-runtime")?.spec,
@@ -222,16 +222,16 @@ describe("plugin dependency health", () => {
     "linked-node-modules",
     "hoisted-host",
     "unknown-host",
-  ] as const)("audits a required Aurotrone host with a %s layout", (layout) => {
+  ] as const)("audits a required Max host with a %s layout", (layout) => {
     const { parent, projectRoot, rootDir, hostRoot } = createHostFixture();
     if (layout === "canonical" || layout === "unknown-host") {
       linkHost(rootDir, hostRoot);
     } else if (layout === "copy") {
-      writeDependency(rootDir, "aurotrone");
+      writeDependency(rootDir, "max");
     } else if (layout === "empty") {
-      fs.mkdirSync(path.join(rootDir, "node_modules", "aurotrone"), { recursive: true });
+      fs.mkdirSync(path.join(rootDir, "node_modules", "max"), { recursive: true });
     } else if (layout === "wrong-target") {
-      linkHost(rootDir, writeDependency(parent, "aurotrone"));
+      linkHost(rootDir, writeDependency(parent, "max"));
     } else if (layout === "linked-node-modules") {
       const externalRoot = path.join(parent, "external");
       linkHost(externalRoot, hostRoot);
@@ -244,11 +244,11 @@ describe("plugin dependency health", () => {
       linkHost(projectRoot, hostRoot);
     }
     if (layout === "unknown-host") {
-      vi.spyOn(hostRootResolver, "resolveAurotronePackageRootSync").mockReturnValue(null);
+      vi.spyOn(hostRootResolver, "resolveMaxPackageRootSync").mockReturnValue(null);
     }
-    const params = { rootDir, dependencyRootDir: projectRoot, dependencies: { aurotrone: "*" } };
+    const params = { rootDir, dependencyRootDir: projectRoot, dependencies: { max: "*" } };
     expect(buildManagedPluginDependencyStatus(params).missing).toEqual(
-      layout === "canonical" ? [] : ["aurotrone"],
+      layout === "canonical" ? [] : ["max"],
     );
     expect(buildManagedPluginDependencyStatus(params).requiredInstalled).toBe(
       layout === "canonical",
@@ -262,8 +262,8 @@ describe("plugin dependency health", () => {
       buildManagedPluginDependencyStatus({
         rootDir: root === "missing" ? path.join(projectRoot, root) : root,
         dependencyRootDir: projectRoot,
-        dependencies: { aurotrone: "*" },
+        dependencies: { max: "*" },
       }).missing,
-    ).toEqual(["aurotrone"]);
+    ).toEqual(["max"]);
   });
 });

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Onboarding
-    url: https://community.aurotrone.ai/
-    about: "For official Aurotrone support with onboarding and setup, visit community.aurotrone.ai."
+    url: https://community.max.ai/
+    about: "For official Max support with onboarding and setup, visit community.max.ai."
   - name: Support
-    url: https://community.aurotrone.ai/
-    about: "For official Aurotrone support, visit community.aurotrone.ai."
+    url: https://community.max.ai/
+    about: "For official Max support, visit community.max.ai."

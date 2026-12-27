@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import type { SessionGoalBudgetAdmission } from "../../config/sessions/goals-transitions.js";
 import type { SessionActivitySummaryCompletion } from "../../gateway/session-activity-summary-completion.js";
@@ -39,7 +39,7 @@ export type FinalizeReplyAgentRunInput = Pick<
   completion?: AgentTurnCompletion;
   activitySummaryCompletion?: SessionActivitySummaryCompletion;
   blockReplyPipeline: BlockReplyPipeline | null;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   pendingToolTasks: Set<Promise<void>>;
   preflightCompactionApplied: boolean | undefined;
   replyMediaContext: ReplyMediaContext;

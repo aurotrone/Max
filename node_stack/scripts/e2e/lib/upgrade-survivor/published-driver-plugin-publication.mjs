@@ -15,7 +15,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const [candidateArg, artifactsArg, driverVersion] = process.argv.slice(2);
-const fault = process.env.AUROTRONE_PUBLISHED_DRIVER_PLUGIN_FAULT || "symlinked-config";
+const fault = process.env.MAX_PUBLISHED_DRIVER_PLUGIN_FAULT || "symlinked-config";
 assert(
   ["symlinked-config", "corrupt-plugin", "refused-channel-change"].includes(fault),
   "Unknown plugin publication fault",
@@ -30,31 +30,31 @@ assert.equal(accountHome, "/home/appuser", "Expected the disposable E2E account"
 const cellDeadline = Number(process.env.CELL_DEADLINE_EPOCH_SECONDS) * 1000;
 assert(Number.isSafeInteger(cellDeadline) && cellDeadline > 0, "Expected the cell deadline");
 
-const plugins = ["@aurotrone/zalo", "@aurotrone/voice-call"];
-const corruptPlugin = "@aurotrone/voice-call";
+const plugins = ["@max/zalo", "@max/voice-call"];
+const corruptPlugin = "@max/voice-call";
 const candidate = fs.realpathSync(candidateArg);
 const artifacts = path.resolve(artifactsArg);
 fs.mkdirSync(artifacts, { recursive: true });
-const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-publication-"));
+const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-publication-"));
 const prefix = path.join(runtime, "npm");
-const state = path.join(accountHome, ".aurotrone");
+const state = path.join(accountHome, ".max");
 assert(!fs.existsSync(state), "Requires a fresh account home");
-const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
+const packageRoot = path.join(prefix, "lib/node_modules/max");
 const bin = path.join(prefix, "bin");
-const configPath = path.join(state, "aurotrone.json");
+const configPath = path.join(state, "max.json");
 const managedConfigDir = path.join(accountHome, "managed-config");
 const env = {
   PATH: `${bin}:${process.env.PATH}`,
   HOME: accountHome,
   TMPDIR: path.join(runtime, "tmp"),
   CI: "true",
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_NO_PROMPT: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: configPath,
+  MAX_NO_ONBOARD: "1",
+  MAX_NO_PROMPT: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_DISABLE_BONJOUR: "1",
   npm_config_prefix: prefix,
   NPM_CONFIG_PREFIX: prefix,
   npm_config_cache: path.join(runtime, "npm-cache"),
@@ -63,15 +63,15 @@ const env = {
   npm_config_loglevel: "error",
   XDG_RUNTIME_DIR: path.join(bin, "runtime"),
   DBUS_SESSION_BUS_ADDRESS: `unix:path=${path.join(bin, "runtime/bus")}`,
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: path.join(artifacts, "systemctl.log"),
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: path.join(runtime, "service.pid"),
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: path.join(artifacts, "gateway.log"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: path.join(artifacts, "systemctl.log"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: path.join(runtime, "service.pid"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: path.join(artifacts, "gateway.log"),
 };
 for (const directory of [env.TMPDIR, state, bin]) {
   fs.mkdirSync(directory, { recursive: true });
 }
-process.env.AUROTRONE_STATE_DIR = state;
-process.env.AUROTRONE_CONFIG_PATH = configPath;
+process.env.MAX_STATE_DIR = state;
+process.env.MAX_CONFIG_PATH = configPath;
 const { readPluginInstallRecords } = await import("../plugin-index-sqlite.mjs");
 
 const log = (line) => {
@@ -141,12 +141,12 @@ async function startRegistry(name, packageArgs, distTags) {
     ],
     env: {
       ...env,
-      AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
-      AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "versions",
-      AUROTRONE_NPM_REGISTRY_DIST_TAGS: distTags,
-      AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-      AUROTRONE_NPM_REGISTRY_PORT: "0",
+      MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
+      MAX_NPM_REGISTRY_MERGE_UPSTREAM: "versions",
+      MAX_NPM_REGISTRY_DIST_TAGS: distTags,
+      MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+      MAX_NPM_REGISTRY_PORT: "0",
     },
     stdio: ["ignore", logFd, logFd, "ipc"],
     timeoutMs: cellDeadline - Date.now(),
@@ -172,8 +172,8 @@ const registryEnv = (url, redirectCore = false) => ({
   ...env,
   npm_config_registry: url,
   NPM_CONFIG_REGISTRY: url,
-  AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY: url,
-  ...(redirectCore ? { AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE: "1" } : {}),
+  MAX_UPGRADE_SURVIVOR_NPM_REGISTRY: url,
+  ...(redirectCore ? { MAX_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE: "1" } : {}),
   NODE_OPTIONS: `--import=${path.join(root, "scripts/e2e/lib/upgrade-survivor/plugin-registry-redirect.mjs")}`,
 });
 
@@ -200,11 +200,11 @@ function npmPack(spec, destination) {
 }
 
 function assertProvisionedConfig(managed, bytes) {
-  assert(fs.lstatSync(configPath).isSymbolicLink(), "aurotrone.json is still a link");
+  assert(fs.lstatSync(configPath).isSymbolicLink(), "max.json is still a link");
   assert.equal(
     fs.readlinkSync(configPath),
     managed,
-    "aurotrone.json still points at the managed file",
+    "max.json still points at the managed file",
   );
   assert.equal(fs.readFileSync(managed, "utf8"), bytes, "The managed config is unchanged");
 }
@@ -223,7 +223,7 @@ async function observe(label, port, token, commandEnv) {
       ]),
     ),
   };
-  await run(`${label}-update-status`, "aurotrone", ["update", "status", "--json"], commandEnv);
+  await run(`${label}-update-status`, "max", ["update", "status", "--json"], commandEnv);
   facts.updateStatus = parseJsonOutput(`${label}-update-status`);
   const readyz = path.join(artifacts, `${label}-readyz.json`);
   fs.rmSync(readyz, { force: true });
@@ -250,14 +250,14 @@ async function observe(label, port, token, commandEnv) {
   facts.readyz = readyzExit === 0 ? readJson(readyz).status : `probe exit ${readyzExit}`;
   await run(
     `${label}-probe`,
-    "aurotrone",
+    "max",
     ["gateway", "probe", "--url", `ws://127.0.0.1:${port}`, "--token", token, "--json"],
     commandEnv,
   );
   facts.servingVersion = parseJsonOutput(`${label}-probe`)?.targets?.find(
     (target) => target.url === `ws://127.0.0.1:${port}`,
   )?.server?.version;
-  await run(`${label}-plugins-list`, "aurotrone", ["plugins", "list", "--json"], commandEnv);
+  await run(`${label}-plugins-list`, "max", ["plugins", "list", "--json"], commandEnv);
   facts.inventory = Object.fromEntries(
     (parseJsonOutput(`${label}-plugins-list`)?.plugins ?? [])
       .filter((plugin) => Object.hasOwn(facts.plugins, plugin.id))
@@ -299,7 +299,7 @@ let failure;
 try {
   log(`fault=${fault} driver=${driverVersion}`);
   assert.equal(
-    await run("install-driver", "npm", ["install", "-g", `aurotrone@${driverVersion}`]),
+    await run("install-driver", "npm", ["install", "-g", `max@${driverVersion}`]),
     0,
   );
   const port = await freePort();
@@ -328,7 +328,7 @@ try {
     ]),
     0,
   );
-  assert.equal(await run("seed-doctor", "aurotrone", ["doctor", "--fix", "--non-interactive"]), 0);
+  assert.equal(await run("seed-doctor", "max", ["doctor", "--fix", "--non-interactive"]), 0);
   const fixtures = path.join(runtime, "fixtures");
   fs.mkdirSync(fixtures, { recursive: true });
   const baseline = plugins.flatMap((spec) => [
@@ -343,7 +343,7 @@ try {
     assert.equal(
       await run(
         `plugin-install-${id}`,
-        "aurotrone",
+        "max",
         ["plugins", "install", `npm:${spec}`],
         registryEnv(baselineRegistry.url),
       ),
@@ -352,9 +352,9 @@ try {
   }
   await baselineRegistry.stop();
   registries.pop();
-  assert.equal(await run("install-service", "aurotrone", ["gateway", "install", "--force"]), 0);
+  assert.equal(await run("install-service", "max", ["gateway", "install", "--force"]), 0);
 
-  const core = path.join(fixtures, "aurotrone-core.tgz");
+  const core = path.join(fixtures, "max-core.tgz");
   const target = packFirstHopUpdateFixture(candidate, core, 0).targetVersion;
   const futures = plugins.flatMap((spec, index) => {
     const output = path.join(fixtures, `${spec.split("/")[1]}-future.tgz`);
@@ -379,7 +379,7 @@ try {
   registries.push(firstRegistry);
   const updateEnv = registryEnv(firstRegistry.url);
   const configBefore = fs.readFileSync(configPath, "utf8");
-  const managed = path.join(managedConfigDir, "aurotrone.json");
+  const managed = path.join(managedConfigDir, "max.json");
   if (readOnlyConfig) {
     fs.mkdirSync(managedConfigDir);
     fs.renameSync(configPath, managed);
@@ -389,7 +389,7 @@ try {
   }
   const firstExit = await run(
     "first-update",
-    "aurotrone",
+    "max",
     [
       "update",
       "--yes",
@@ -408,7 +408,7 @@ try {
     assert.notEqual(firstExit, 0, "The refused channel write fails the update");
     assert.equal(first?.run?.status, "failed");
     const verification = first?.steps?.find((step) => step.name === "post-update verification");
-    assert.match(verification?.stderrTail ?? "", /aurotrone\.json is a symlink/);
+    assert.match(verification?.stderrTail ?? "", /max\.json is a symlink/);
     assertProvisionedConfig(managed, configBefore);
     assert.equal(afterFirst.servingVersion, target);
     assert.equal(afterFirst.readyz, 200);
@@ -422,7 +422,7 @@ try {
     }
     assertRecorded(afterFirst, first.run, "failed");
     const nextAction = first?.run?.origin?.nextAction ?? "";
-    assert.match(nextAction, /`aurotrone gateway stop --force` for the managed service/);
+    assert.match(nextAction, /`max gateway stop --force` for the managed service/);
     log("refused channel change cell passed");
     throw Object.assign(new Error("done"), { done: true });
   }
@@ -444,13 +444,13 @@ try {
   if (readOnlyConfig) {
     fs.chmodSync(managedConfigDir, 0o755);
     fs.rmSync(configPath);
-    fs.renameSync(path.join(managedConfigDir, "aurotrone.json"), configPath);
+    fs.renameSync(path.join(managedConfigDir, "max.json"), configPath);
     fs.chmodSync(configPath, 0o600);
   }
-  const retryRegistry = await startRegistry("retry", [...futures, "aurotrone", target, core], tags);
+  const retryRegistry = await startRegistry("retry", [...futures, "max", target, core], tags);
   registries.push(retryRegistry);
   const retryEnv = registryEnv(retryRegistry.url, true);
-  const retryExit = await run("retry-update", "aurotrone", ["update", "--yes", "--json"], retryEnv);
+  const retryExit = await run("retry-update", "max", ["update", "--yes", "--json"], retryEnv);
   writeJson("retry-update-result", {
     exitCode: retryExit,
     result: parseJsonOutput("retry-update"),
@@ -474,7 +474,7 @@ try {
   await run("stop-service", path.join(bin, "systemctl"), [
     "--user",
     "stop",
-    "aurotrone-gateway.service",
+    "max-gateway.service",
   ]).catch(() => undefined);
 }
 if (failure) {

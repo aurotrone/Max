@@ -4,10 +4,10 @@ import { WebSocket } from "../../../packages/gateway-client/src/websocket.js";
 import { listenLoopback } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { expectCollected } from "../../test-utils/retention.js";
 import * as observeBridge from "../desktop/observe-bridge.js";
 import { STALE_WORKER_BUILD_REASON } from "./admission.js";
@@ -447,10 +447,10 @@ describe("worker environment service", () => {
     support.testState.stateDb.db
       .prepare("UPDATE worker_environments SET shared_host = NULL WHERE environment_id = ?")
       .run("worker-legacy-shared");
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
-    support.testState.stateDb = openAurotroneStateDatabase({
-      env: { AUROTRONE_STATE_DIR: support.testState.root },
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
+    support.testState.stateDb = openMaxStateDatabase({
+      env: { MAX_STATE_DIR: support.testState.root },
     });
     support.testState.store = await createWorkerEnvironmentStore({
       database: support.testState.stateDb,
@@ -741,7 +741,7 @@ describe("worker environment service", () => {
     ).rejects.toMatchObject({
       code: "invalid_state",
       message:
-        "worker desktop observe is disabled; enable the Desktop lab under Settings -> Labs in the Aurotrone app (config: cloudWorkers.desktop)",
+        "worker desktop observe is disabled; enable the Desktop lab under Settings -> Labs in the Max app (config: cloudWorkers.desktop)",
     });
     support.testState.config.cloudWorkers!.desktop = true;
 

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -84,7 +84,7 @@ async function inspectFailure(
   process.argv = [
     process.execPath,
     "sqlite-readonly-location.worker.ts",
-    "--aurotrone-sqlite-readonly-child",
+    "--max-sqlite-readonly-child",
     operation === "snapshot-copy" ? "sync" : "async",
     sourcePath,
     stagingRoot,

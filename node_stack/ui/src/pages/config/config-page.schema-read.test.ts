@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
 import type { ConfigUiHints } from "../../api/types.ts";
@@ -149,7 +149,7 @@ it.each(["advanced", "security"] as const)(
       expect(split).not.toHaveBeenCalled();
       publishConfigSource(context.runtimeConfig);
       publishConfigSource(context.config);
-      context.config.current.aurotroneIdEnabled = false;
+      context.config.current.maxIdEnabled = false;
       publishConfigSource(context.config);
       expect(analyze).not.toHaveBeenCalled();
       expect(split).not.toHaveBeenCalled();
@@ -198,7 +198,7 @@ it.each(["advanced", "security"] as const)(
       expect(analyze).not.toHaveBeenCalled();
 
       for (const enabled of [true, false]) {
-        context.config.current.aurotroneIdEnabled = enabled;
+        context.config.current.maxIdEnabled = enabled;
         publishConfigSource(context.config);
         expect(analyze).toHaveBeenCalledOnce();
         expect(view.page.querySelector('input[aria-label="Synthetic scoped value"]')).toBe(field);

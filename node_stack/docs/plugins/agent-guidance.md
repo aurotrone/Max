@@ -8,7 +8,7 @@ title: "Agent Guidance"
 
 # Agent Guidance
 
-Agent Guidance shares instruction files across selected agents. Aurotrone adds
+Agent Guidance shares instruction files across selected agents. Max adds
 their text directly to the prompt sent to the model, before or after its normal
 instructions. The plugin does not edit `AGENTS.md`, `SOUL.md`, or other workspace
 files. Each agent keeps its own instructions, personality, and memory.
@@ -113,15 +113,15 @@ Files are read once at plugin registration. Editing a file alone does not change
 the active snapshot. After editing, use native reload or restart:
 
 ```sh
-aurotrone plugins reload agent-guidance
+max plugins reload agent-guidance
 ```
 
 Separately mounted instruction files can be updated without rebuilding the
 plugin or image. Instructions baked into an immutable image still require a
 new image. There is no file watcher, per-turn read or remote configuration fetch.
 
-Disable future contributions with `aurotrone plugins disable agent-guidance`;
-re-enable with `aurotrone plugins enable agent-guidance`. Previously submitted
+Disable future contributions with `max plugins disable agent-guidance`;
+re-enable with `max plugins enable agent-guidance`. Previously submitted
 prompts cannot be recalled. Existing conversations can see new instructions
 after reload: this plugin does not pin instruction versions to sessions. Drain
 existing sessions before updates when stable session prompts are required.
@@ -130,7 +130,7 @@ existing sessions before updates when stable session prompts are required.
 
 A file-load error prevents registration of the entire contribution. Diagnostics
 identify the file's configured position without printing paths or content.
-Aurotrone can continue without a failed plugin: guidance is **not a fail-closed
+Max can continue without a failed plugin: guidance is **not a fail-closed
 policy gate**, tool authorization or a guarantee of model obedience.
 
 Failed reload does not guarantee that the previous instructions stay active.

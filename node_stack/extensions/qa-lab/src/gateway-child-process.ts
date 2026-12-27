@@ -3,8 +3,8 @@ import type { WriteStream } from "node:fs";
 import { finished } from "node:stream/promises";
 import { StringDecoder } from "node:string_decoder";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { QaSuiteInfraError } from "./errors.js";
 import { formatQaGatewayLogsForError, redactQaGatewayDebugText } from "./gateway-log-redaction.js";
 import {

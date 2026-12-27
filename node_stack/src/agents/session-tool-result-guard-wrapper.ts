@@ -1,5 +1,5 @@
 import type { PrepareAssistantTranscriptMessage } from "../config/sessions/transcript-assistant-delivery.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { advanceMessageActionPrompt } from "../gateway/message-action-turn-capability.js";
 import { getGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import {
@@ -68,8 +68,8 @@ function publishPersistedUserEnvelope(
   }
   Object.assign(runtime, Object.fromEntries(Object.entries(persisted)), { content });
   if (imageFactIndexes) {
-    runtime["__aurotrone"] = {
-      ...runtime["__aurotrone"],
+    runtime["__max"] = {
+      ...runtime["__max"],
       mediaImageBlockFactIndexes: imageFactIndexes,
     };
   }
@@ -80,7 +80,7 @@ type GuardOptions = {
   runId?: string;
   prepareAssistantTranscriptMessage?: PrepareAssistantTranscriptMessage;
   sessionKey?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   contextWindowTokens?: number;
   inputProvenance?: InputProvenance;
   privateCompletion?: true;
@@ -181,16 +181,16 @@ function createTranscriptRunContext(
     ) {
       const preparedMessage =
         message.role === "user"
-          ? { ...message, __aurotrone: { ...Reflect.get(message, "__aurotrone") } }
+          ? { ...message, __max: { ...Reflect.get(message, "__max") } }
           : undefined;
       if (
         preparedMessage &&
-        (preparedMessage["__aurotrone"].humanMentions !== undefined ||
-          preparedMessage["__aurotrone"].workContext !== undefined)
+        (preparedMessage["__max"].humanMentions !== undefined ||
+          preparedMessage["__max"].workContext !== undefined)
       ) {
         preparedMessage.content = structuredClone(preparedMessage.content);
-        preparedMessage["__aurotrone"].humanMentions = structuredClone(
-          preparedMessage["__aurotrone"].humanMentions,
+        preparedMessage["__max"].humanMentions = structuredClone(
+          preparedMessage["__max"].humanMentions,
         );
       }
       const next = runAgentHarnessBeforeMessageWriteHook({

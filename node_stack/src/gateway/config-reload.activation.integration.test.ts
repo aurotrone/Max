@@ -16,7 +16,7 @@ import { completionModelDefinition } from "../agents/simple-completion.test-supp
 import { readConfigFileSnapshot, transformConfigFileWithRetry } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindPluginMetadataSnapshotCache } from "../plugins/plugin-cache.js";
 import { activateSavedSetupCredential } from "../system-agent/setup-inference-credential-access.js";
 import {
@@ -39,7 +39,7 @@ beforeEach(() => {
 it("the real reloader restores the working connection after failed credential activation", async () => {
   const { state } = harness;
   const agentDir = state.agentDir("default");
-  const previous: AurotroneConfig = {
+  const previous: MaxConfig = {
     gateway: { mode: "local" },
     plugins: { slots: { memory: "none" } },
     models: {

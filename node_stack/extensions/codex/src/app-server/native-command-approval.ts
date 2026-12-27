@@ -1,5 +1,5 @@
-import type { ExecApprovalDecision } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import type { ExecApprovalDecision } from "max/plugin-sdk/agent-harness-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
 import {
   sanitizeCodexApprovalVisibleText,
   type AppServerApprovalOutcome,

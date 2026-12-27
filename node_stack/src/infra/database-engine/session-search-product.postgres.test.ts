@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionsSearchResult } from "../../../packages/gateway-protocol/src/index.js";
@@ -32,7 +32,7 @@ import {
 } from "../../config/sessions/session-transcript-reconcile.js";
 import * as transcriptSearch from "../../config/sessions/session-transcript-search.js";
 import type { SessionTranscriptSearchParams } from "../../config/sessions/session-transcript-search.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   disposeSessionReadContexts,
   identifiedClient,
@@ -42,10 +42,10 @@ import {
 import { sessionReadHandlers } from "../../gateway/server-methods/sessions-read.js";
 import { retainSessionListForegroundWork } from "../../gateway/session-projection-work.js";
 import { appendSessionTranscriptMessagesByIdentity } from "../../plugin-sdk/session-transcript-runtime.js";
-import { agentEngineSchema } from "../../state/aurotrone-agent-db-engine.js";
-import { registerAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { agentEngineSchema } from "../../state/max-agent-db-engine.js";
+import { registerMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -57,7 +57,7 @@ import { createPostgresEngineTestFixture } from "./engine-store.test-support.js"
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `sessionsearch_${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 const directories = createTempDirTracker();
@@ -131,7 +131,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
     });
     return target;
   };
-  const recallTransport = (config: AurotroneConfig) => {
+  const recallTransport = (config: MaxConfig) => {
     setRuntimeConfigSnapshot(config);
     const context = requestContext(config);
     const reader = withEngineStoreAdmission(() => identifiedClient(viewer));
@@ -183,8 +183,8 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
   });
 
   function installFixtureEnvironment() {
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   }
 
   beforeAll(async () => {
@@ -200,7 +200,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
     installFixtureEnvironment();
     suiteEnv = { ...process.env };
     setRuntimeConfigSnapshot({});
-    withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: suiteEnv }));
+    withEngineStoreAdmission(() => openMaxStateDatabase({ env: suiteEnv }));
     viewer = withEngineStoreAdmission(
       () => ensureProfileForEmail("postgres-recall@example.test").id,
     );
@@ -515,7 +515,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
         minReader: 45,
         schemaHash: "034b50b3a4252bd876ae53004faa82a78d2748fea6336bbfa0216e84325bf5cb",
       });
-      registerAurotroneAgentDatabaseIdentity(old);
+      registerMaxAgentDatabaseIdentity(old);
       old.exec(
         "INSERT INTO schema_meta VALUES ('primary','agent',46,'main',NULL,1,1); INSERT INTO session_key_contract (id, main_key, updated_at) VALUES (1, 'main', 0)",
       );
@@ -543,7 +543,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
       });
       expect(
         old
-          .prepare("SELECT message_id FROM session_transcript_fts WHERE aurotrone_search IS NULL")
+          .prepare("SELECT message_id FROM session_transcript_fts WHERE max_search IS NULL")
           .all(),
       ).toEqual([{ message_id: "v46-export" }]);
       old.close();
@@ -558,7 +558,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
       expect(
         previousReader
           .prepare(
-            "SELECT message_id FROM session_transcript_fts WHERE aurotrone_search @@ to_tsquery('searchabletail')",
+            "SELECT message_id FROM session_transcript_fts WHERE max_search @@ to_tsquery('searchabletail')",
           )
           .get(),
       ).toEqual({ message_id: "control-id" });
@@ -592,7 +592,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
     expect(
       (
         await client.query(`SELECT message_id FROM "${namespace}".session_transcript_fts
-      WHERE aurotrone_search IS NULL AND aurotrone_search_folded IS NULL ORDER BY message_id`)
+      WHERE max_search IS NULL AND max_search_folded IS NULL ORDER BY message_id`)
       ).rows,
     ).toEqual([{ message_id: "export-id" }, { message_id: "v46-export" }]);
     expect(await hitIds("searchabletail", target)).toEqual(["control-id"]);
@@ -608,7 +608,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
 
     withEngineStoreAdmission(() => {
       const resolved = resolveSqliteTranscriptScope(target);
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         replaceSqliteTranscriptEventsInTransaction(writer, resolved, [
           {
             type: "message",
@@ -675,7 +675,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
     "awaits recall authorization across PostgreSQL pages before limiting %s",
     async (query) => {
       const storePath = path.join(root, query === "会" ? "recall-cjk.sqlite" : "recall-fts.sqlite");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { main: {} } },
         session: { store: storePath },
         tools: { sessions: { visibility: "all" } },
@@ -781,7 +781,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
   );
 
   it("recalls the requester's global transcript from its physical agent store", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { main: {}, work: {} } },
       tools: { sessions: { visibility: "all" } },
     };
@@ -820,7 +820,7 @@ describe.skipIf(!connection)("PostgreSQL session search product flow", () => {
 
   it("preserves shared-store underscore namespaces and same- and cross-agent child visibility", async () => {
     const storePath = path.join(root, "recall-shared.sqlite");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: {}, dev_ops: {}, devxops: {} },

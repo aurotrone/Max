@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createConfigIO } from "../../config/io.js";
 import type { readDeferredPluginMigrationsAsync } from "../../infra/deferred-plugin-migrations.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   consumeUpdatePostInstallDoctorResult,
   createDeferredConfiguredPluginRepairDoctorResult,
@@ -28,11 +28,11 @@ import {
 import type { CommandOptions } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { removePreparedWorkerOwnershipColumns } from "../../state/aurotrone-state-schema-v17.test-support.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { removePreparedWorkerOwnershipColumns } from "../../state/max-state-schema-v17.test-support.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
@@ -118,7 +118,7 @@ import {
 } from "./update-command-fresh-doctor.js";
 
 const updateOptions = createChangedPostCoreUpdateOptions({
-  root: "/opt/aurotrone",
+  root: "/opt/max",
   timeoutMs: 5_000,
 });
 const pluginUpdate = updateOptions.pluginUpdate;
@@ -143,14 +143,14 @@ function runDoctor(
 }
 
 const doctorArgs = [
-  "/opt/aurotrone/dist/index.js",
+  "/opt/max/dist/index.js",
   "doctor",
   "--repair",
   "--non-interactive",
   "--no-workspace-suggestions",
   "--yes",
 ];
-const validateArgs = ["/opt/aurotrone/dist/index.js", "config", "validate", "--json"];
+const validateArgs = ["/opt/max/dist/index.js", "config", "validate", "--json"];
 
 const validConfigSnapshot = {
   exists: true,
@@ -184,7 +184,7 @@ async function useRealConfig() {
 
 afterEach(() => {
   restoreTempRoot();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -192,11 +192,11 @@ afterEach(() => {
 describe("post-plugin update readiness", () => {
   beforeEach(() => {
     const coordinator = vi
-      .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tempRoot, "resolvePreferredMaxTmpDir")
       .mockReturnValue(tempDirs.make("fresh-doctor-coordinator-"));
     restoreTempRoot = () => coordinator.mockRestore();
     mocks.readConfig.mockReset().mockResolvedValue(validConfigSnapshot);
-    mocks.resolveEntrypoint.mockReset().mockResolvedValue("/opt/aurotrone/dist/index.js");
+    mocks.resolveEntrypoint.mockReset().mockResolvedValue("/opt/max/dist/index.js");
     mocks.command.mockReset().mockResolvedValue(emptyOutput);
     mocks.cliHelp.mockReset();
     mocks.pendingMigrations.mockReset().mockResolvedValue([]);
@@ -220,7 +220,7 @@ describe("post-plugin update readiness", () => {
     async ({ phase, kind, reason }) => {
       const refusal = { kind, reason };
       const warning =
-        "Doctor maintenance is deferred; stop other Aurotrone processes and run aurotrone doctor --fix.";
+        "Doctor maintenance is deferred; stop other Max processes and run max doctor --fix.";
       const childFailure = Object.assign(new Error("Doctor exited with unsafe maintenance."), {
         exitCode: 1,
       });
@@ -278,7 +278,7 @@ describe("post-plugin update readiness", () => {
   it.each([false, true])(
     "runs an older updater's Doctor through the published CLI (served=%s)",
     async (served) => {
-      vi.stubGlobal(Symbol.for("aurotrone.updateCompat.olderUpdater") as never, served);
+      vi.stubGlobal(Symbol.for("max.updateCompat.olderUpdater") as never, served);
       const run = runDoctor({
         opts: { run: { runId: "old-run", env: {}, executorFence: { assertCurrent: vi.fn() } } },
         doctorCapabilities: { doctorConfigWrites: true, doctorRetirementOnly: true },
@@ -303,7 +303,7 @@ describe("post-plugin update readiness", () => {
       mocks.resolveEntrypoint.mockImplementationOnce(async () => {
         elapsedMs = expired ? 501 : 200;
         wallNow -= 90_000;
-        return "/opt/aurotrone/dist/index.js";
+        return "/opt/max/dist/index.js";
       });
       try {
         const run = runDoctor({
@@ -333,7 +333,7 @@ describe("post-plugin update readiness", () => {
   ] as const)(
     "keeps parent service authority and the operator deadline in $phase Doctor ($operatorPolicy, $timeout)",
     async ({ phase, operatorPolicy, timeout, expected }) => {
-      vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", operatorPolicy);
+      vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", operatorPolicy);
       const { runExec } =
         await vi.importActual<typeof import("../../process/exec.js")>("../../process/exec.js");
       mocks.command.mockImplementationOnce(async (_command, _args, options) => {
@@ -341,7 +341,7 @@ describe("post-plugin update readiness", () => {
           process.execPath,
           [
             "-e",
-            "process.stdout.write(JSON.stringify({ policy: process.env.AUROTRONE_SERVICE_REPAIR_POLICY, repair: process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, activation: process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION }))",
+            "process.stdout.write(JSON.stringify({ policy: process.env.MAX_SERVICE_REPAIR_POLICY, repair: process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, activation: process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION }))",
           ],
           options,
         );
@@ -377,7 +377,7 @@ describe("post-plugin update readiness", () => {
   ] as const)(
     "records the fresh Doctor's traced sections without printing the trace (%s)",
     async (outcome, phase, exitCode) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", undefined);
+      vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", undefined);
       const stderr = [
         "[gateway] startup trace: doctor.config-flow 4100.0ms total=4200.0ms start=100.0ms\n",
         "real Doctor warning\n",
@@ -423,7 +423,7 @@ describe("post-plugin update readiness", () => {
         await expect(pending).rejects.toThrow("Updated pre-plugin Doctor failed");
       }
 
-      expect(mocks.command.mock.calls[0]?.[2].env?.AUROTRONE_GATEWAY_STARTUP_TRACE).toBe("1");
+      expect(mocks.command.mock.calls[0]?.[2].env?.MAX_GATEWAY_STARTUP_TRACE).toBe("1");
       expect(onDoctorStep).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           name: `${phase} doctor`,
@@ -455,7 +455,7 @@ describe("post-plugin update readiness", () => {
   ])(
     "bounds post-plugin checks separately from Doctor ($timeoutMs, full=$fullIntegrityCheck supported=$supported)",
     async ({ timeoutMs, fullIntegrityCheck, supported }) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("post-plugin-empty-budget-"));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make("post-plugin-empty-budget-"));
       mocks.cliHelp.mockResolvedValue({
         stdout: supported ? "  --full-integrity-check  Check all indexes\n" : "  --fix  Repair\n",
         stderr: "",
@@ -470,7 +470,7 @@ describe("post-plugin update readiness", () => {
       expect(mocks.runUtf8).toHaveBeenCalledExactlyOnceWith(
         [
           "/usr/bin/node",
-          "/opt/aurotrone/dist/index.js",
+          "/opt/max/dist/index.js",
           "doctor",
           "--lint",
           "--json",
@@ -483,7 +483,7 @@ describe("post-plugin update readiness", () => {
           maxOutputBytes: 4 * 1024 * 1024,
           outputCapture: "head",
           terminateOnOutputLimit: true,
-          env: { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" },
+          env: { MAX_UPDATE_IN_PROGRESS: "1", MAX_UPDATE_POST_CORE_CONVERGENCE: "1" },
         }),
       );
       const [doctorTimeout, validationTimeout] = commandTimeouts();
@@ -506,12 +506,12 @@ describe("post-plugin update readiness", () => {
     "budgets $name stores after migration without scanning unrelated agents",
     async ({ shared, agent, budget }) => {
       const stateDir = tempDirs.make("post-plugin-budget-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const configured = agent === "configured";
       const agentsDir = path.join(stateDir, "agents");
       const databases = [
-        ...(shared ? [resolveAurotroneStateSqlitePath(process.env)] : []),
-        ...(agent ? [path.join(agentsDir, agent, "agent", "aurotrone-agent.sqlite")] : []),
+        ...(shared ? [resolveMaxStateSqlitePath(process.env)] : []),
+        ...(agent ? [path.join(agentsDir, agent, "agent", "max-agent.sqlite")] : []),
       ];
       const bytes = ((configured ? 2 : 1) * 1024 ** 3) / databases.length;
       for (const databasePath of databases) {
@@ -565,7 +565,7 @@ describe("post-plugin update readiness", () => {
   it("runs recorded deferred retirement when plugins are unchanged", async () => {
     await withTempHome(async () => {
       const run = createUpdateRun({ trigger: "cli" });
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
+      vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
       recordUpdateRunStep(run.runId, {
         step: "finalize:doctor:model-retirement",
         status: "skipped",
@@ -581,7 +581,7 @@ describe("post-plugin update readiness", () => {
       );
       expect(mocks.command.mock.calls[0]?.[1]).toEqual(doctorArgs);
       expect(mocks.command.mock.calls[0]?.[2]).toMatchObject({
-        env: { AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" },
+        env: { MAX_UPDATE_POST_CORE_CONVERGENCE: "1" },
       });
     });
   });
@@ -594,7 +594,7 @@ describe("post-plugin update readiness", () => {
     "validates only authored config after Doctor (plugins changed=$changed, created=$created)",
     async ({ changed, created }) => {
       await withTempHome(async (home) => {
-        const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(home, ".max", "max.json");
         const io = createConfigIO({ configPath, observe: false });
         mocks.readConfig.mockImplementation(() => io.readConfigFileSnapshot());
         mocks.command.mockImplementation(async (_command, args: string[]) => {
@@ -792,9 +792,9 @@ describe("post-plugin update readiness", () => {
 
   it("keeps expected post-update version skew quiet while normal reads still warn", async () => {
     await withTempHome(async (home) => {
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      const configPath = path.join(home, ".max", "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
       await writeConfig(configPath, {
         meta: { lastTouchedVersion: "9999.1.0" },
         gateway: { mode: "local" },
@@ -808,7 +808,7 @@ describe("post-plugin update readiness", () => {
           expect.stringContaining("config was written by version 9999.1.0"),
         );
 
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "0");
         await configOwner.readConfigFileSnapshot({ observe: false });
         expect(warning).toHaveBeenCalledWith(
           expect.stringContaining("config was written by version 9999.1.0"),
@@ -820,13 +820,13 @@ describe("post-plugin update readiness", () => {
   });
 
   it("preserves the older target database when reading post-update config context", async () => {
-    const stateDir = tempDirs.make("aurotrone-post-update-target-schema-");
-    const configPath = path.join(stateDir, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const stateDir = tempDirs.make("max-post-update-target-schema-");
+    const configPath = path.join(stateDir, "max.json");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     writeFixtureJsonSync(configPath, { gateway: { mode: "local" } });
-    const filename = openAurotroneStateDatabase({ env: process.env }).path;
-    closeAurotroneStateDatabaseForTest();
+    const filename = openMaxStateDatabase({ env: process.env }).path;
+    closeMaxStateDatabaseForTest();
     const db = new DatabaseSync(filename);
     try {
       removePreparedWorkerOwnershipColumns(db);
@@ -855,7 +855,7 @@ describe("post-plugin update readiness", () => {
       source: "memory-core",
       checkId: "memory-core/managed-local-embedding-setup",
       message: "Managed local embeddings are unavailable.",
-      fixHint: "Run `aurotrone models --agent main auth login --provider llama-cpp --method local`.",
+      fixHint: "Run `max models --agent main auth login --provider llama-cpp --method local`.",
       severity: "error" as const,
     })),
     {
@@ -961,7 +961,7 @@ describe("post-plugin update readiness", () => {
         expect(reason).toContain("Could not load readiness plugin");
         expect(reason).toContain("token=<redacted>");
         expect(reason).not.toContain("fixture-secret");
-        expect(reason).not.toContain("/opt/aurotrone/dist/index.js");
+        expect(reason).not.toContain("/opt/max/dist/index.js");
         expect(reason?.length).toBeLessThan(700);
         expect(result.doctorLint?.stderrTail).toContain("token=<redacted>");
         expect(result.doctorLint?.stderrTail).not.toContain("fixture-secret");
@@ -1011,7 +1011,7 @@ describe("post-plugin update readiness", () => {
     await withTempHome(async (home) => {
       const run = createUpdateRun({ trigger: "cli" });
       adoptUpdateRun(run.runId);
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
+      vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
       const before = getUpdateRun(run.runId);
       const beforeDoctor = vi.fn(async () => undefined);
       mocks.readConfig.mockResolvedValue({ ...validConfigSnapshot, valid: false });
@@ -1025,7 +1025,7 @@ describe("post-plugin update readiness", () => {
       expect(commandArgs()).toEqual([validateArgs]);
       expect(mocks.runUtf8).toHaveBeenCalledOnce();
       expect(getUpdateRun(run.runId)).toEqual(before);
-      await expect(fs.stat(path.join(home, ".aurotrone", "update-reports"))).rejects.toMatchObject({
+      await expect(fs.stat(path.join(home, ".max", "update-reports"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     });

@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import { hasPendingAutomationContinuation } from "../../cron/automation-result.js";
 import { isHostNoticePayload, isReplyPayloadTerminalContent } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";

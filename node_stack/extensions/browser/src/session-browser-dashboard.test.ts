@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SessionBrowserAuthority } from "./browser-dashboard.types.js";
 import { getBrowserStateRuntime, setBrowserStateRuntime } from "./browser-runtime-state.js";
@@ -45,7 +45,7 @@ const definition = {
   ...request,
   instanceId: "widget-one",
   revision: 1,
-  profile: "aurotrone",
+  profile: "max",
   url: "https://example.test/",
 };
 class Authority implements SessionBrowserAuthority {
@@ -95,7 +95,7 @@ beforeEach(() => {
   owner = new Authority();
   mocked.profile = makeBrowserProfile();
   const state = makeBrowserServerState();
-  state.profiles.set("aurotrone", { profile: makeBrowserProfile(), running: null });
+  state.profiles.set("max", { profile: makeBrowserProfile(), running: null });
   mocked.state = state;
   mocked.lifecycle = { controller: new AbortController() };
   mocked.definition.mockResolvedValue(definition);

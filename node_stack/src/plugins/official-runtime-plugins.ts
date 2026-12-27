@@ -3,7 +3,7 @@ type ConfiguredRuntimePluginInstallCandidate = {
   label: string;
   npmSpec: string;
   trustedSourceLinkedOfficialInstall: true;
-  versionBoundToAurotrone?: boolean;
+  versionBoundToMax?: boolean;
   minimumCompatibleVersion?: string;
 };
 
@@ -12,22 +12,22 @@ export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: readonly ConfiguredRu
     {
       pluginId: "acpx",
       label: "ACPX Runtime",
-      npmSpec: "@aurotrone/acpx",
+      npmSpec: "@max/acpx",
       trustedSourceLinkedOfficialInstall: true,
     },
     {
       pluginId: "codex",
       label: "Codex",
-      npmSpec: "@aurotrone/codex",
+      npmSpec: "@max/codex",
       trustedSourceLinkedOfficialInstall: true,
-      versionBoundToAurotrone: true,
+      versionBoundToMax: true,
       minimumCompatibleVersion: "2026.11.5-beta.1",
     },
   ];
 
 export const VERSION_BOUND_RUNTIME_PLUGIN_IDS: ReadonlySet<string> = new Set(
   CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES.filter(
-    (candidate) => candidate.versionBoundToAurotrone,
+    (candidate) => candidate.versionBoundToMax,
   ).map((candidate) => candidate.pluginId),
 );
 

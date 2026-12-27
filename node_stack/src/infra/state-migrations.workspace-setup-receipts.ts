@@ -1,8 +1,8 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { root } from "@aurotrone/fs-safe";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { root } from "@max/fs-safe";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { WORKSPACE_DOCTOR_CLAIM_SUFFIX } from "../agents/workspace-legacy-state.js";
 import type { WorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import {
@@ -10,7 +10,7 @@ import {
   WORKSPACE_LEGACY_STATE_MIGRATION_KIND,
   WORKSPACE_SETUP_STATE_VERSION,
 } from "../agents/workspace-state-store.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { formatErrorMessage } from "./errors.js";
 import {
   executeSqliteQuerySync,
@@ -79,7 +79,7 @@ type WorkspaceReceiptDatabase = Pick<DB, "migration_sources">;
 function receiptMoveFailure(sourcePath: string, reason: string): Error {
   return new Error(
     `Cannot move workspace migration history at ${sourcePath}: ${reason}. ` +
-      "Preserve the workspace and database, finish or repair the pending migration with aurotrone doctor --fix, then retry the workspace move.",
+      "Preserve the workspace and database, finish or repair the pending migration with max doctor --fix, then retry the workspace move.",
   );
 }
 

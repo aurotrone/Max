@@ -1,9 +1,9 @@
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MediaUnderstandingDecision } from "../../packages/media-understanding-common/src/types.js";
 import { normalizeTestText } from "../../test/helpers/normalize-text.js";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -82,13 +82,13 @@ function fallbackContext(window: number | null, session: number, runtime?: numbe
     ...route,
     config: providerModels(...providers),
     runtimeContextTokens: runtime,
-    resolvedHarness: "aurotrone",
+    resolvedHarness: "max",
     sessionEntry: {
       ...route.sessionEntry,
       ...freshUsage(49_000),
       contextTokens: session,
       contextTokensSource: "runtime",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
     },
   };
 }
@@ -110,7 +110,7 @@ it("shows sanitized TTS provider details in the voice status line", async () => 
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       agent: {},
     });
 
@@ -178,7 +178,7 @@ it.each([undefined, "MiniMax-M2.7"])(
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       sessionEntry: {
         delivery: normalizeSessionDeliveryState({ context: { channel: "discord" } }),
         groupId: "123",
@@ -438,7 +438,7 @@ function withStatusHome(run: () => Promise<void>) {
       setRuntimeConfigSnapshot({});
       await run();
     },
-    { prefix: "aurotrone-status-" },
+    { prefix: "max-status-" },
   ).finally(clearRuntimeConfigSnapshot);
 }
 
@@ -493,7 +493,7 @@ describe("status transcript usage and model context", () => {
     totalTokens: 3,
     modelProvider: "anthropic",
     model: "claude-opus-4-6",
-    agentHarnessId: "aurotrone" as const,
+    agentHarnessId: "max" as const,
     contextTokens: 32_000,
     contextTokensSource: "runtime" as const,
   };
@@ -504,12 +504,12 @@ describe("status transcript usage and model context", () => {
       const args: StatusTestArgs = {
         sessionEntry: runtimeEntry,
         sessionKey: "agent:worker1:telegram:12345",
-        resolvedHarness: "aurotrone",
+        resolvedHarness: "max",
       };
       expect(normalizeTestText(await render(args))).toContain("Context: 1.0k/32k");
       append({
         role: "assistant",
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
         usage: usage(0, 0, 0, 0),
       });

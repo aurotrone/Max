@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import type { ChannelGatewayContext } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { shellEscape as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
 import type { ResolvedRaftAccount } from "./accounts.js";
 import { RAFT_CHANNEL_ID } from "./accounts.js";
 

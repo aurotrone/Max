@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 
 export const getGatewayExtensionRelayModule = createLazyRuntimeModule(
   () => import("./extension-relay/gateway-relay-route.js"),

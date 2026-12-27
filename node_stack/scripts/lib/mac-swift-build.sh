@@ -12,7 +12,7 @@ bin_for_arch() {
 }
 
 mac_cli_bin_for_arch() {
-  echo "$(build_path_for_arch "$1")/$BUILD_CONFIG/aurotrone-mac"
+  echo "$(build_path_for_arch "$1")/$BUILD_CONFIG/max-mac"
 }
 
 helper_build_path_for_arch() {
@@ -272,9 +272,9 @@ prepare_swift_package_root() {
   ln -s "$ROOT_DIR/apps/macos/Tests" "$SWIFT_PACKAGE_ROOT/Tests"
   ln -s "$ROOT_DIR/apps/shared" "$SWIFT_PACKAGE_CONTAINER/apps/shared"
   ln -s "$ROOT_DIR/apps/swabble" "$SWIFT_PACKAGE_CONTAINER/apps/swabble"
-  if [[ "${AUROTRONE_IROH_NATIVE:-0}" == "1" ]]; then
+  if [[ "${MAX_IROH_NATIVE:-0}" == "1" ]]; then
     mkdir -p "$SWIFT_PACKAGE_CONTAINER/crates"
-    ln -s "$ROOT_DIR/crates/aurotrone-iroh-ffi" "$SWIFT_PACKAGE_CONTAINER/crates/aurotrone-iroh-ffi"
+    ln -s "$ROOT_DIR/crates/max-iroh-ffi" "$SWIFT_PACKAGE_CONTAINER/crates/max-iroh-ffi"
   fi
   MLX_TTS_HELPER_ROOT="$SWIFT_PACKAGE_CONTAINER/apps/macos-mlx-tts"
   mkdir -p "$MLX_TTS_HELPER_ROOT"
@@ -390,7 +390,7 @@ create_verified_peekaboo_snapshot() {
 
   hdiutil create -fs APFS -format UDRO \
     -srcfolder "$source_checkout" \
-    -volname AurotronePeekabooSnapshot \
+    -volname MaxPeekabooSnapshot \
     "$PEEKABOO_SNAPSHOT_IMAGE" >/dev/null
   attach_peekaboo_snapshot
   snapshot_commit="$(compiled_peekaboo_commit "$PEEKABOO_SNAPSHOT_MOUNT" "$expected")" || return 1
@@ -564,14 +564,14 @@ build_swift_architecture() {
 
 
   local deployment_target
-  deployment_target="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/Info.plist")"
+  deployment_target="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$ROOT_DIR/apps/macos/Sources/Max/Resources/Info.plist")"
   local target_flags=(-Xswiftc -target -Xswiftc "$arch-apple-macosx$deployment_target")
   echo "🔨 Building $PRODUCT ($BUILD_CONFIG) [$arch]"
   verify_snapshot_swift_lock
   swift build -c "$BUILD_CONFIG" --jobs "$SWIFT_BUILD_JOBS" --product "$PRODUCT" --build-path "$BUILD_PATH" --arch "$arch" "${target_flags[@]}" -Xlinker -rpath -Xlinker @executable_path/../Frameworks
   verify_snapshot_swift_lock
-  echo "🔨 Building aurotrone-mac ($BUILD_CONFIG) [$arch]"
-  swift build -c "$BUILD_CONFIG" --jobs "$SWIFT_BUILD_JOBS" --product aurotrone-mac --build-path "$BUILD_PATH" --arch "$arch" "${target_flags[@]}" -Xlinker -rpath -Xlinker @executable_path/../Frameworks
+  echo "🔨 Building max-mac ($BUILD_CONFIG) [$arch]"
+  swift build -c "$BUILD_CONFIG" --jobs "$SWIFT_BUILD_JOBS" --product max-mac --build-path "$BUILD_PATH" --arch "$arch" "${target_flags[@]}" -Xlinker -rpath -Xlinker @executable_path/../Frameworks
   verify_snapshot_swift_lock
   arch_peekaboo_commit="$(compiled_peekaboo_commit "$PEEKABOO_SNAPSHOT_MOUNT" "$PEEKABOO_LOCKED_SOURCE_COMMIT")"
   printf '%s\n' "$arch_peekaboo_commit" > "$SWIFT_WORK_ROOT/peekaboo-commit"
@@ -579,7 +579,7 @@ build_swift_architecture() {
   clear_peekaboo_edit "$BUILD_PATH"
   cd "$ROOT_DIR/apps/macos"
   if [[ "$SKIP_MLX_TTS" == "1" ]]; then
-    echo "🔇 Skipping $MLX_TTS_HELPER_PRODUCT (AUROTRONE_SKIP_MLX_TTS=1) — app will lack the local MLX voice helper [$arch]"
+    echo "🔇 Skipping $MLX_TTS_HELPER_PRODUCT (MAX_SKIP_MLX_TTS=1) — app will lack the local MLX voice helper [$arch]"
   else
     echo "🔨 Building $MLX_TTS_HELPER_PRODUCT ($BUILD_CONFIG) [$arch]"
     local helper_lock="$MLX_TTS_HELPER_ROOT/Package.resolved"
@@ -604,8 +604,8 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   PEEKABOO_LOCKED_SOURCE_COMMIT="$6"
   SKIP_MLX_TTS="$7"
   SWIFT_WORK_ROOT="$8"
-  PRODUCT=Aurotrone
-  MLX_TTS_HELPER_PRODUCT=aurotrone-mlx-tts
+  PRODUCT=Max
+  MLX_TTS_HELPER_PRODUCT=max-mlx-tts
   BUILD_ROOT="$ROOT_DIR/apps/macos/.build"
   MLX_TTS_HELPER_BUILD_ROOT="$ROOT_DIR/apps/macos-mlx-tts/.build"
   BUILD_PATH="$(build_path_for_arch "$arch")"

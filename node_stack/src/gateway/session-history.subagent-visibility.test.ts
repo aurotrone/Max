@@ -12,14 +12,14 @@ import { readTranscriptDisplayDelta } from "../config/sessions/session-accessor.
 import * as inputVisibility from "../config/sessions/session-accessor.sqlite-history-input-visibility.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { readSessionHistoryPageInWorker } from "../config/sessions/session-history-worker-runtime.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { projectChatDisplayMessages } from "./chat-display-projection.js";
 import { readChatHistoryPageKernel } from "./chat-history-page-kernel.js";
 import { readChatHistoryDelta } from "./server-methods/chat-history-delta.js";
@@ -47,7 +47,7 @@ const response = (runId: string, text: string) => ({
   role: "assistant",
   content: text,
   stopReason: "stop",
-  __aurotrone: { runId },
+  __max: { runId },
 });
 
 async function withHistory(
@@ -56,12 +56,12 @@ async function withHistory(
     scope: { agentId: string; sessionId: string; sessionKey: string; storePath: string };
     entry: { sessionId: string; updatedAt: number };
     readers: ReturnType<typeof createReadonlySessionHistoryReader>;
-    state: AurotroneTestState;
+    state: MaxTestState;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     const scope = {
       agentId: "main",
       sessionId: "history-coordination",
@@ -176,7 +176,7 @@ describe("subagent coordination history", () => {
       ["peer-answer", response("peer-run", "Independent peer decision")],
     ];
     await withHistory(messages, async ({ scope, entry, readers, state }) => {
-      const sourceDatabase = openAurotroneAgentDatabase({ agentId: "worker", env: state.env });
+      const sourceDatabase = openMaxAgentDatabase({ agentId: "worker", env: state.env });
       expect(sourceDatabase.path).not.toBe(scope.storePath);
       for (const key of [sourceChild, sourcePeer]) {
         await replaceSessionEntry(
@@ -264,12 +264,12 @@ describe("subagent coordination history", () => {
     const reply = (runId: string, text: string, callId = "call-1") => ({
       role: "assistant",
       content: [{ type: "text", text }],
-      api: "aurotrone-transcript",
-      provider: "aurotrone",
+      api: "max-transcript",
+      provider: "max",
       model: "delivery-mirror",
       stopReason: "stop",
       idempotencyKey: `${runId}:message-tool:${callId}`,
-      __aurotrone: { runId },
+      __max: { runId },
     });
     await withHistory(
       [
@@ -312,9 +312,9 @@ describe("subagent coordination history", () => {
         message: response("worker-run", "Internal acknowledgement"),
         messageSeq: 2,
       });
-      const database = openAurotroneStateDatabase();
-      await closeAurotroneStateDatabaseByPathAsync(database.path);
-      openAurotroneStateDatabase({ path: database.path });
+      const database = openMaxStateDatabase();
+      await closeMaxStateDatabaseByPathAsync(database.path);
+      openMaxStateDatabase({ path: database.path });
       expect(append).toThrow(/state database read admission changed/u);
       expect(history.snapshot()).toBe(snapshot.history);
     });
@@ -329,7 +329,7 @@ describe("subagent coordination history", () => {
           ["worker-answer", response("worker-run", "Internal acknowledgement")],
         ],
         async ({ scope }) => {
-          const database = openAurotroneStateDatabase();
+          const database = openMaxStateDatabase();
           const prepared = await readSessionHistoryPageInWorker({
             kind: "inline-visibility",
             params: {
@@ -349,8 +349,8 @@ describe("subagent coordination history", () => {
           } else if (readKind === "cached-run") {
             expect(subagentCoordination.isSubagentRunMessage("worker-run", 2)).toBe(true);
           }
-          await closeAurotroneStateDatabaseByPathAsync(database.path);
-          openAurotroneStateDatabase({ path: database.path });
+          await closeMaxStateDatabaseByPathAsync(database.path);
+          openMaxStateDatabase({ path: database.path });
           const read = () =>
             readKind === "cached-run"
               ? subagentCoordination.isSubagentRunMessage("worker-run", 2)
@@ -439,7 +439,7 @@ describe("subagent coordination history", () => {
             });
           }
         }
-        const stateContext = captureAurotroneStateWorkerContext({ path: stateDatabasePath });
+        const stateContext = captureMaxStateWorkerContext({ path: stateDatabasePath });
         const readers = createReadonlySessionHistoryReader({
           transcript: { ...scope, sessionFile: scope.sessionKey },
           database: { agentId: scope.agentId, path: scope.storePath },
@@ -473,7 +473,7 @@ describe("subagent coordination history", () => {
         {
           role: "toolResult",
           content: "Private coordination",
-          __aurotrone: { runId: "worker-run" },
+          __max: { runId: "worker-run" },
         },
       ],
       ["worker-later", response("worker-run", "Nothing changed; no publication action was taken.")],
@@ -634,7 +634,7 @@ describe("subagent coordination history", () => {
             role: "user",
             content: "Give me the remaining blockers.",
             idempotencyKey: "human-steer:user",
-            __aurotrone: { steerTargetRunId: "worker-run" },
+            __max: { steerTargetRunId: "worker-run" },
           },
         });
         await appendTranscriptMessage(scope, {
@@ -647,7 +647,7 @@ describe("subagent coordination history", () => {
             message: {
               role: "user",
               content: "Give me the remaining blockers.",
-              __aurotrone: { steerTargetRunId: "worker-run" },
+              __max: { steerTargetRunId: "worker-run" },
             },
             messageId: "human-steer",
             messageSeq: 5,
@@ -663,7 +663,7 @@ describe("subagent coordination history", () => {
         expect(humanSteer?.messageSeq).toBe(5);
         expect(humanAnswer?.message).toMatchObject({
           content: "The release still needs final validation.",
-          __aurotrone: { seq: 6 },
+          __max: { seq: 6 },
         });
         const resumed = await readChatHistoryDelta({
           agentId: scope.agentId,

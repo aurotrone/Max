@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
 import { readMcpOAuthStoreStatuses } from "../agents/mcp-oauth-store.js";
 import { resolveCronJobConfigRevision } from "../cron/config-revision.js";
@@ -16,7 +16,7 @@ import {
   type AutomationSavedDefinition,
 } from "../shared/automation-saved-definition.js";
 import type { TemplateInstallOutcome } from "../shared/template-install-notice.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { TEMPLATE_CRON_REF_SCHEMA_VERSION, type PersistedTemplateCronRef } from "./cron-records.js";
 import { digestTemplateBytes } from "./digest.js";
 import type { TemplateMutationStateOptions } from "./state-mutation-options.js";
@@ -186,7 +186,7 @@ async function templateSchedulesNeedSetup(
   }
   const statuses = await readMcpOAuthStoreStatuses(
     identities,
-    captureAurotroneStateWorkerContext(options),
+    captureMaxStateWorkerContext(options),
   );
   options.assertCurrent?.();
   return statuses.some((status) => status.state !== "authorized");

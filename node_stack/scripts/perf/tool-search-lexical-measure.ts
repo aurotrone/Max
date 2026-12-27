@@ -108,8 +108,8 @@ if (values.catalogs) {
         execute: async () => ({ content: [{ type: "text" as const, text: run.id }], details: {} }),
       };
       return {
-        id: `aurotrone:plugin_${Math.floor(position / 8)}:${name}`,
-        source: "aurotrone",
+        id: `max:plugin_${Math.floor(position / 8)}:${name}`,
+        source: "max",
         sourceName: `plugin_${Math.floor(position / 8)}`,
         name,
         label: name,

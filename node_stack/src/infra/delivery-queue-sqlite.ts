@@ -1,5 +1,5 @@
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   failedDeliveryQueueHealthAdmission,
   isDeliveryQueueTombstonePruneDue,
@@ -35,7 +35,7 @@ export {
 } from "./delivery-queue-state-context.js";
 
 function openStateDatabase(stateDir?: string, context?: DeliveryQueueStateContext) {
-  return openAurotroneStateDatabase({
+  return openMaxStateDatabase({
     env: resolveDeliveryQueueStateEnv(stateDir, context),
   });
 }
@@ -115,7 +115,7 @@ export async function countPendingDeliveryQueueEntriesReadOnly(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   return (
-    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       (database) => countPendingDeliveryQueueEntriesInDatabase(database, queueNames),
       { env },
     )) ?? 0

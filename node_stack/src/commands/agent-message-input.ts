@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { TextDecoder } from "node:util";
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 
 const MESSAGE_FILE_DECODER = new TextDecoder("utf-8", { fatal: true });

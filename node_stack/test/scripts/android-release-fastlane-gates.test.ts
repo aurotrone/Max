@@ -16,7 +16,7 @@ function run(command: string, args: string[], cwd: string, env = process.env): s
 }
 
 function createFixture(): string {
-  const fixtureRoot = tempDirs.make("aurotrone-android-fastlane-");
+  const fixtureRoot = tempDirs.make("max-android-fastlane-");
   mkdirSync(path.join(fixtureRoot, "apps/android"), { recursive: true });
   mkdirSync(path.join(fixtureRoot, "recovery"));
   for (const [file, contents] of Object.entries({
@@ -34,7 +34,7 @@ function createFixture(): string {
     ["remote", "add", "origin", path.join(fixtureRoot, "origin.git")],
     ["add", "."],
     ["commit", "-m", "Synthetic Android release source"],
-    ["push", "origin", "HEAD:refs/aurotrone/mobile-releases/android/2026.8.2-2026080203"],
+    ["push", "origin", "HEAD:refs/max/mobile-releases/android/2026.8.2-2026080203"],
   ]) {
     run("git", ["-c", "core.hooksPath=/dev/null", ...args], fixtureRoot, {
       ...process.env,
@@ -52,7 +52,7 @@ require "json"
 require "open3"
 require "fileutils"
 require "rbconfig"
-if ENV["AUROTRONE_TEST_FASTLANE_BUNDLE"] == "1"
+if ENV["MAX_TEST_FASTLANE_BUNDLE"] == "1"
   require "fastlane"
   require "supply"
   Fastlane.load_actions
@@ -82,7 +82,7 @@ def fixture_sh(command)
   ref_script = args.index { |arg| arg.end_with?("mobile-release-ref.ts") }
   if ref_script
     operation = args.fetch(ref_script + 1)
-    raise "Ref command omitted saved plan" unless args[args.index("--plan").to_i + 1] == ENV.fetch("AUROTRONE_ANDROID_RELEASE_PLAN")
+    raise "Ref command omitted saved plan" unless args[args.index("--plan").to_i + 1] == ENV.fetch("MAX_ANDROID_RELEASE_PLAN")
     $events << "ref:#{operation}"
     raise "Cutover marker initialization failed" if $scenario == "initialize-failure" && operation == "initialize-android"
   else
@@ -188,8 +188,8 @@ module Process
   end
 end
 ENV["GOOGLE_PLAY_JSON_KEY_DATA"] = "synthetic"
-%w(MATCH_PASSWORD GOOGLE_PLAY_TRACK GOOGLE_PLAY_RELEASE_STATUS GOOGLE_PLAY_VALIDATE_ONLY AUROTRONE_ANDROID_RELEASE_PLAN SUPPLY_UPLOAD_METADATA SUPPLY_UPLOAD_SCREENSHOTS SUPPLY_UPLOAD_IMAGES SUPPLY_CHANGES_NOT_SENT_FOR_REVIEW SUPPLY_RESCUE_CHANGES_NOT_SENT_FOR_REVIEW).each { |key| ENV.delete(key) }
-if ENV["AUROTRONE_TEST_FASTLANE_BUNDLE"] == "1"
+%w(MATCH_PASSWORD GOOGLE_PLAY_TRACK GOOGLE_PLAY_RELEASE_STATUS GOOGLE_PLAY_VALIDATE_ONLY MAX_ANDROID_RELEASE_PLAN SUPPLY_UPLOAD_METADATA SUPPLY_UPLOAD_SCREENSHOTS SUPPLY_UPLOAD_IMAGES SUPPLY_CHANGES_NOT_SENT_FOR_REVIEW SUPPLY_RESCUE_CHANGES_NOT_SENT_FOR_REVIEW).each { |key| ENV.delete(key) }
+if ENV["MAX_TEST_FASTLANE_BUNDLE"] == "1"
   FastlaneCore::UI.ui_object = TestUI
   fastfile = Fastlane::FastFile.new(ARGV.fetch(0))
   $run_lane = ->(name, options = {}) { fastfile.runner.execute(name, :android, options) }
@@ -218,7 +218,7 @@ def play_metadata_path; File.join(android_root, "fastlane", "metadata", "android
 
 function runRuby(source: string): LaneResult[] {
   const fixtureRoot = createFixture();
-  const useBundle = process.env.AUROTRONE_TEST_FASTLANE_BUNDLE === "1";
+  const useBundle = process.env.MAX_TEST_FASTLANE_BUNDLE === "1";
   const rubyArgs = [
     "-e",
     rubyFastlaneHarness + "\n" + source + "\nend",
@@ -290,8 +290,8 @@ File.write(File.join(play_metadata_path, "en-US", "images", "icon.png"), "synthe
 plan_path = File.join($root, "recovery", "android-plan.json")
 $scenario, $events, $edits, $client = "plan", [], 0, Supply::Client.new
 $run_lane.call(:release_plan, output_path: plan_path)
-ENV["AUROTRONE_ANDROID_RELEASE_PLAN"] = plan_path
-ENV["AUROTRONE_MOBILE_RELEASE_NOTES"] = File.join($root, "recovery", "release-notes.json")
+ENV["MAX_ANDROID_RELEASE_PLAN"] = plan_path
+ENV["MAX_MOBILE_RELEASE_NOTES"] = File.join($root, "recovery", "release-notes.json")
 results = %w(invalid-destination invalid-notes changed-baseline changed-code initialize-failure validate-only upload closed-testing internal).map do |scenario|
   scenario_result(scenario) do
   ENV["SUPPLY_CHANGES_NOT_SENT_FOR_REVIEW"] = "true"
@@ -308,7 +308,7 @@ results = %w(invalid-destination invalid-notes changed-baseline changed-code ini
     destination = { "internal" => "internal", "invalid-destination" => "production" }[scenario]
     options = destination ? { destination: destination } : {}
     $run_lane.call(:release_upload, options)
-    { events: $events, tracks: $tracks, manual_notes: File.read(notes_path), wear_code: ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_WEAR_VERSION_CODE"], committed_config: $committed_config, committed_query: $committed_query }
+    { events: $events, tracks: $tracks, manual_notes: File.read(notes_path), wear_code: ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_WEAR_VERSION_CODE"], committed_config: $committed_config, committed_query: $committed_query }
   end
 end
 STDOUT.puts JSON.generate(results)
@@ -382,7 +382,7 @@ STDOUT.puts JSON.generate(results)
       committed_config: reviewConfig(true),
     });
     expect(closedTesting?.events.at(-1)).toBe("ref:record");
-    if (process.env.AUROTRONE_TEST_FASTLANE_BUNDLE === "1") {
+    if (process.env.MAX_TEST_FASTLANE_BUNDLE === "1") {
       for (const result of [uploaded, internal]) {
         expect(result?.committed_query).toEqual({});
       }
@@ -424,7 +424,7 @@ STDOUT.puts JSON.generate(results)
         audience,
         build,
         version: "2026.8.2",
-        sourceRef: "refs/aurotrone/mobile-releases/android/2026.8.2-2026080203",
+        sourceRef: "refs/max/mobile-releases/android/2026.8.2-2026080203",
       })),
     });
     expect(results[0]?.events).toEqual(

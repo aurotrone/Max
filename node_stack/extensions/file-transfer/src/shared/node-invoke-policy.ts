@@ -1,18 +1,18 @@
 import crypto from "node:crypto";
-import { ARCHIVE_LIMIT_ERROR_CODE, ArchiveLimitError } from "aurotrone/plugin-sdk/archive";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { ARCHIVE_LIMIT_ERROR_CODE, ArchiveLimitError } from "max/plugin-sdk/archive";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   asPositiveFiniteNumber,
   parseStrictNonNegativeInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+} from "max/plugin-sdk/number-runtime";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
 import type {
-  AurotronePluginNodeInvokePolicy,
-  AurotronePluginNodeInvokePolicyContext,
-  AurotronePluginNodeInvokePolicyResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asNullableRecord, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginNodeInvokePolicy,
+  MaxPluginNodeInvokePolicyContext,
+  MaxPluginNodeInvokePolicyResult,
+} from "max/plugin-sdk/plugin-entry";
+import { getPluginRuntimeGatewayRequestScope } from "max/plugin-sdk/plugin-runtime";
+import { asNullableRecord, asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { bindFileTransferAudit } from "./audit-context.js";
 import type { FileTransferAuditOp } from "./audit.js";
 import {
@@ -204,9 +204,9 @@ function validateBoundedReplyRequest(
 }
 
 function preserveFileStreamRefusal(
-  result: AurotronePluginNodeInvokePolicyResult,
+  result: MaxPluginNodeInvokePolicyResult,
   boundedFileStream: boolean,
-): AurotronePluginNodeInvokePolicyResult {
+): MaxPluginNodeInvokePolicyResult {
   const payload = boundedFileStream && result.ok ? asNullableRecord(result.payload) : null;
   if (
     payload?.ok === false &&
@@ -224,8 +224,8 @@ function preserveFileStreamRefusal(
 }
 
 async function handleFileTransferInvoke(
-  ctx: AurotronePluginNodeInvokePolicyContext,
-): Promise<AurotronePluginNodeInvokePolicyResult> {
+  ctx: MaxPluginNodeInvokePolicyContext,
+): Promise<MaxPluginNodeInvokePolicyResult> {
   if (!FILE_TRANSFER_NODE_INVOKE_COMMANDS.includes(ctx.command as FileTransferNodeInvokeCommand)) {
     return { ok: false, code: "UNSUPPORTED_COMMAND", message: "unsupported file-transfer command" };
   }
@@ -478,7 +478,7 @@ async function handleFileTransferInvoke(
     : result;
 }
 
-export function createFileTransferNodeInvokePolicy(): AurotronePluginNodeInvokePolicy {
+export function createFileTransferNodeInvokePolicy(): MaxPluginNodeInvokePolicy {
   return {
     commands: [...FILE_TRANSFER_NODE_INVOKE_COMMANDS],
     handle: handleFileTransferInvoke,

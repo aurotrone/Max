@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   buildMissingScopeErrorDetails,
@@ -38,7 +38,7 @@ import {
   captureSessionActorStorageOwner,
   readCapturedSessionActorEntry,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runGitReadOperation } from "../../infra/git-read-cache.js";
 import { resolveRecordedProjectByRoot } from "../../projects/project-registry.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
@@ -120,7 +120,7 @@ function captureWorktreeMutationGuard(
 
 export async function resolveWriteScopedManagedWorktree(
   requestedPath: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<string | undefined> {
   const canonicalPath = path.isAbsolute(requestedPath)
     ? await fs.realpath(requestedPath).catch(() => undefined)

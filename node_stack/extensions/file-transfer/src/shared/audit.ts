@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { appendRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { appendRegularFile } from "max/plugin-sdk/security-runtime";
 import type { FileTransferNodeInvokeCommand } from "./node-invoke-policy-commands.js";
 
 export type FileTransferAuditOp = FileTransferNodeInvokeCommand;
@@ -39,7 +39,7 @@ let auditDirPromise: Promise<string> | null = null;
 
 async function ensureAuditDir(): Promise<string> {
   auditDirPromise ??= (async () => {
-    const dir = path.join(os.homedir(), ".aurotrone", "audit");
+    const dir = path.join(os.homedir(), ".max", "audit");
     await fs.mkdir(dir, { recursive: true, mode: 0o700 });
     return dir;
   })().catch((error: unknown) => {

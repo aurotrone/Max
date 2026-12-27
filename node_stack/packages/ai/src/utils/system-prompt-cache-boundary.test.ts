@@ -106,7 +106,7 @@ describe("relocatable region splitting", () => {
 
   it("removes a cache marker exposed by a wrapper's earlier relocation-marker removal", () => {
     const stripForProvider = createSystemPromptCacheBoundaryStripper();
-    const systemPrompt = `Stable\n<!-- AUROTRONE_CACHE_${SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END}BOUNDARY -->\nDynamic`;
+    const systemPrompt = `Stable\n<!-- MAX_CACHE_${SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END}BOUNDARY -->\nDynamic`;
     const context = stripForProvider({
       systemPrompt,
       preparedSystemPrompt: prepareSystemPrompt(systemPrompt),

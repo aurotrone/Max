@@ -2,7 +2,7 @@
 summary: "Connect Architect Inference as a custom OpenAI-compatible provider"
 title: "Architect Inference"
 read_when:
-  - You want to use Architect Inference with Aurotrone
+  - You want to use Architect Inference with Max
   - You want to configure a per-request price cap
 ---
 
@@ -27,7 +27,7 @@ with an OpenAI-compatible endpoint. It has no plugin: configure it as a
    export LIQUID_API_KEY="example-liquid-key-not-real"
    ```
 
-2. Merge this into `aurotrone.json`. Keep `/v1` in `baseUrl`; the client appends
+2. Merge this into `max.json`. Keep `/v1` in `baseUrl`; the client appends
    `chat/completions`.
 
    ```json5
@@ -38,7 +38,7 @@ with an OpenAI-compatible endpoint. It has no plugin: configure it as a
            baseUrl: "https://router.inference.ai.exchange/v1",
            api: "openai-completions",
            headers: {
-             "X-Title": "Aurotrone",
+             "X-Title": "Max",
              "x-liquid-cap-usd": "1.00",
            },
            models: [
@@ -62,14 +62,14 @@ with an OpenAI-compatible endpoint. It has no plugin: configure it as a
    Gateway.
 
    ```bash
-   printf '%s\n' "$LIQUID_API_KEY" | aurotrone models auth paste-api-key --provider liquid --agent main
+   printf '%s\n' "$LIQUID_API_KEY" | max models auth paste-api-key --provider liquid --agent main
    ```
 
 4. Select and test the model:
 
    ```bash
-   aurotrone models set liquid/liquid.auto
-   aurotrone agent exec --cwd . --model liquid/liquid.auto "Reply with the word ready"
+   max models set liquid/liquid.auto
+   max agent exec --cwd . --model liquid/liquid.auto "Reply with the word ready"
    ```
 
 ## Models
@@ -78,13 +78,13 @@ The model `id` is sent unchanged; `liquid.auto` lets the exchange pick a model
 per request. List current names with
 `curl https://router.inference.ai.exchange/v1/models` and add a `models` entry
 for each one you want. Set `contextWindow` and `maxTokens` to that model's
-limits; Aurotrone uses the context window to decide when to compact.
+limits; Max uses the context window to decide when to compact.
 
 ## Headers and spending
 
 | Header             | Purpose                                              |
 | ------------------ | ---------------------------------------------------- |
-| `X-Title`          | Identifies Aurotrone on Architect Inference receipts. |
+| `X-Title`          | Identifies Max on Architect Inference receipts. |
 | `x-liquid-cap-usd` | Maximum charge for one request, in USD.              |
 
 Headers go with every request to this provider, including compaction. A turn
@@ -92,7 +92,7 @@ can make several requests, so the cap is per request, not per turn; use the
 key's spend limit to bound total spend. To change the cap:
 
 ```bash
-aurotrone config set models.providers.liquid.headers.x-liquid-cap-usd '"0.25"' --strict-json
+max config set models.providers.liquid.headers.x-liquid-cap-usd '"0.25"' --strict-json
 ```
 
 ## Errors and fallbacks
@@ -103,7 +103,7 @@ fallback at another provider can answer and bill you there. To stay on
 Architect Inference, use only `liquid/` fallbacks or clear them:
 
 ```bash
-aurotrone config set agents.defaults.model.fallbacks '[]' --strict-json
+max config set agents.defaults.model.fallbacks '[]' --strict-json
 ```
 
 | Symptom                          | Check                                                                     |

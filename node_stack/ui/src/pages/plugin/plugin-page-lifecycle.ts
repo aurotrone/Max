@@ -1,8 +1,8 @@
-import { isValidAgentId } from "@aurotrone/normalization-core/agent-id";
+import { isValidAgentId } from "@max/normalization-core/agent-id";
 import {
   buildControlUiSessionPath,
   parseAgentSessionKeyParts,
-} from "@aurotrone/session-url-contract";
+} from "@max/session-url-contract";
 import {
   CONTROL_UI_PLUGIN_AUTH_GRANT_TTL_MS,
   CONTROL_UI_PLUGIN_AUTH_PROBE_MESSAGE,
@@ -22,7 +22,7 @@ import { openPreferredApplicationSession } from "../../lib/sessions/route-naviga
 import { postWidgetTheme, registerWidgetThemeFrame } from "../../lib/widget-theme.ts";
 
 type ControlUiPluginSessionOpenMessage = {
-  type: "aurotrone-plugin-session-open";
+  type: "max-plugin-session-open";
   sessionKey: string;
   agentId?: string;
 };
@@ -33,7 +33,7 @@ function isPluginSessionOpenMessage(value: unknown): value is ControlUiPluginSes
   }
   return (
     "type" in value &&
-    value.type === "aurotrone-plugin-session-open" &&
+    value.type === "max-plugin-session-open" &&
     "sessionKey" in value &&
     typeof value.sessionKey === "string" &&
     value.sessionKey.length > 0 &&

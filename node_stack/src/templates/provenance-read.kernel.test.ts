@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import {
   readTemplateInstallRecordFromDatabase,
   readTemplateInstallRecordsInDatabase,
@@ -12,7 +12,7 @@ describe("historical Template provenance reads", () => {
     const { DatabaseSync } = requireNodeSqlite();
     const db = new DatabaseSync(":memory:");
     try {
-      db.exec(AUROTRONE_STATE_SCHEMA_SQL);
+      db.exec(MAX_STATE_SCHEMA_SQL);
       db.exec(`
         INSERT INTO template_installs (
           agent_id, schema_version, source_kind, template_name, template_version,
@@ -20,8 +20,8 @@ describe("historical Template provenance reads", () => {
           manifest_schema_version, plan_integrity, workspace, agent_config_digest,
           agent_owned_paths_json, status, added_at_ms, updated_at_ms
         ) VALUES (
-          'research', 'aurotrone.templateInstallRecord.v2', 'package', '@aurotrone/research', '1.0.0',
-          '/packages/research', '/packages/research/aurotrone.template.json', 'artifact',
+          'research', 'max.templateInstallRecord.v2', 'package', '@max/research', '1.0.0',
+          '/packages/research', '/packages/research/max.template.json', 'artifact',
           'sha256:manifest', 123, 1, 'sha256:plan', '/workspaces/research',
           'sha256:config', '[]', 'complete', 100, 100
         );
@@ -30,8 +30,8 @@ describe("historical Template provenance reads", () => {
           package_integrity, schema_version, template_name, package_status,
           relationship, origin, independent_owner, installed_at_ms, updated_at_ms
         ) VALUES (
-          'research', 'skill', 'aurohub', '@aurotrone/research-skill', '1.0.0',
-          'sha256:skill', 'aurotrone.templatePackageRef.v1', '@aurotrone/research',
+          'research', 'skill', 'aurohub', '@max/research-skill', '1.0.0',
+          'sha256:skill', 'max.templatePackageRef.v1', '@max/research',
           'complete', 'managed', 'template-introduced', 0, 100, 100
         );
         ALTER TABLE template_installs DROP COLUMN bootstrap_source_path;
@@ -54,7 +54,7 @@ describe("historical Template provenance reads", () => {
       ).toEqual([
         expect.objectContaining({
           agentId: "research",
-          ref: "@aurotrone/research-skill",
+          ref: "@max/research-skill",
           status: "complete",
         }),
       ]);

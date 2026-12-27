@@ -84,7 +84,7 @@ function pinHostnameToLoopback(pinnedHostname: string) {
 
 async function prepareProxy(noProxy = "") {
   const proxy = await createStalledHandshakeServer("connect");
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
+  vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
   for (const name of "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy".split(
     " ",
   )) {
@@ -162,7 +162,7 @@ describe("openProviderWebSocket", () => {
   it.for([false, true])("delegates target DNS to ambient proxy (managed=%s)", async (active, t) => {
     const proxy = await prepareProxy();
     if (active) {
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
     }
     const socket = await openSocket(providerUrl, {
       dispatcherPolicy: active ? { mode: "env-proxy" } : undefined,
@@ -178,7 +178,7 @@ describe("openProviderWebSocket", () => {
   it.each(["NO_PROXY bypass", "ALL_PROXY only"])("checks target DNS for %s", async (mode) => {
     const proxy = await prepareProxy(mode === "NO_PROXY bypass" ? "provider.example" : "");
     if (mode === "NO_PROXY bypass") {
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
     } else {
       for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]) {
         vi.stubEnv(name, undefined);

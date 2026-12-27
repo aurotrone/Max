@@ -1,6 +1,6 @@
 import os from "node:os";
-import { isOpenAIResponsesApi } from "@aurotrone/ai/transports";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { isOpenAIResponsesApi } from "@max/ai/transports";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   resolveAgentConfig,
   resolveAgentDir,
@@ -281,7 +281,7 @@ export async function buildStatusReplyParts(
             undefined,
         )
       ) {
-        return "aurotrone";
+        return "max";
       }
       const { resolveEffectiveAgentRuntime } = await loadAgentThinkingRuntime();
       const id = resolveEffectiveAgentRuntime({
@@ -575,7 +575,7 @@ export async function buildStatusReplyParts(
           (entry) =>
             catalogView.selectRuntimeEntry({
               entry,
-              runtimeId: effectiveHarness ?? "aurotrone",
+              runtimeId: effectiveHarness ?? "max",
               allowApiFallback: false,
             }).entry,
         )
@@ -584,7 +584,7 @@ export async function buildStatusReplyParts(
         : (thinkingCatalog ?? []).filter((entry) =>
             entry.nativeRuntime
               ? entry.nativeRuntime === effectiveHarness
-              : ["aurotrone", "auto", entry.provider].includes(effectiveHarness ?? "aurotrone"),
+              : ["max", "auto", entry.provider].includes(effectiveHarness ?? "max"),
           );
   const selectedCatalogEntry = findModelInCatalog(
     contextCatalog,
@@ -598,7 +598,7 @@ export async function buildStatusReplyParts(
   );
   const sessionThinkingLevel = normalizeThinkLevel(sessionEntry?.thinkingLevel);
   const profileRuntime =
-    effectiveHarness === "aurotrone" ? "embedded" : (effectiveHarness ?? "embedded");
+    effectiveHarness === "max" ? "embedded" : (effectiveHarness ?? "embedded");
   const profileSelection = resolveModelProfileSelection(cfg, statusAgentId);
   const configuredProfile = profileSelection?.agent ?? profileSelection?.defaults;
   const hasExplicitProfile = configuredProfile !== undefined && configuredProfile !== "auto";
@@ -608,15 +608,15 @@ export async function buildStatusReplyParts(
     configuredThinkingDefault === undefined &&
     selectedCatalogEntry !== undefined &&
     effectiveHarness !== undefined &&
-    (effectiveHarness === "aurotrone" || selectedCatalogEntry.nativeRuntime === effectiveHarness) &&
+    (effectiveHarness === "max" || selectedCatalogEntry.nativeRuntime === effectiveHarness) &&
     (hasExplicitProfile || hasBuiltInReasoningDefault(selectedLookupProvider, profileRuntime));
   // Validate named profiles even with explicit thinking, but only once native identity is known.
   const canPrepareProfile =
     effectiveHarness !== undefined &&
-    (effectiveHarness === "aurotrone" || selectedCatalogEntry?.nativeRuntime === effectiveHarness) &&
+    (effectiveHarness === "max" || selectedCatalogEntry?.nativeRuntime === effectiveHarness) &&
     (hasExplicitProfile || canPrepareThinkingProfile);
   const nativeThinkingRegistry =
-    canPrepareProfile && effectiveHarness !== "aurotrone"
+    canPrepareProfile && effectiveHarness !== "max"
       ? (owner?.pluginRegistry ?? getActivePluginRegistry())
       : undefined;
   const statusProfile = canPrepareProfile
@@ -630,7 +630,7 @@ export async function buildStatusReplyParts(
         modelParams: selectedCatalogEntry?.params,
         runtime: effectiveHarness,
         policy:
-          effectiveHarness === "aurotrone"
+          effectiveHarness === "max"
             ? resolveProviderModelProfilePolicy({ provider: selectedLookupProvider })
             : nativeThinkingRegistry
               ? findProviderRuntimeRegistrationInRegistry({
@@ -651,13 +651,13 @@ export async function buildStatusReplyParts(
           catalogResolver: () => selectedCatalogEntry,
           agentRuntime: effectiveHarness,
           preparedModelProfile: statusProfile,
-          ...(effectiveHarness === "aurotrone"
+          ...(effectiveHarness === "max"
             ? {}
             : { providerPolicySource: nativeThinkingRegistry ?? "active" }),
         })
       : undefined;
   const profileThinkingSelection =
-    effectiveHarness === "aurotrone" || statusThinkingSelection?.requestedProfileDefault === true
+    effectiveHarness === "max" || statusThinkingSelection?.requestedProfileDefault === true
       ? statusThinkingSelection
       : undefined;
   const requestedThinkLevel =
@@ -843,7 +843,7 @@ export async function buildStatusReplyParts(
               runtime: profileRuntime,
               task: "chat",
             },
-            effectiveHarness === "aurotrone" ||
+            effectiveHarness === "max" ||
               (effectiveHarness !== undefined &&
                 initialActiveCatalogEntry?.nativeRuntime === effectiveHarness)
               ? profileSelection

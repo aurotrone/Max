@@ -10,11 +10,11 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function runAssertSnapshot(contents: string, env: Record<string, string | undefined> = {}) {
-  const snapshotPath = path.join(tempDirs.make("aurotrone-browser-cdp-snapshot-"), "snapshot.txt");
+  const snapshotPath = path.join(tempDirs.make("max-browser-cdp-snapshot-"), "snapshot.txt");
   fs.writeFileSync(snapshotPath, contents, "utf8");
   return spawnSync(testNodeExecPath, [SCRIPT_PATH, snapshotPath], {
     encoding: "utf8",
-    env: { ...process.env, AUROTRONE_BROWSER_CDP_SNAPSHOT_MAX_BYTES: undefined, ...env },
+    env: { ...process.env, MAX_BROWSER_CDP_SNAPSHOT_MAX_BYTES: undefined, ...env },
   });
 }
 
@@ -37,7 +37,7 @@ function runQuarantine(distDir: string, quarantineDir: string) {
 }
 
 it("moves optional js/mjs chunks while preserving the loader, state, and other entries", () => {
-  const root = tempDirs.make("aurotrone-browser-cdp-quarantine-");
+  const root = tempDirs.make("max-browser-cdp-quarantine-");
   const distDir = path.join(root, "dist with spaces");
   const quarantineDir = path.join(root, "quarantine");
   const optional = ["pw-ai-optional.js", "pw-ai-optional.mjs"];
@@ -72,7 +72,7 @@ it("moves optional js/mjs chunks while preserving the loader, state, and other e
 
 it("rejects oversized snapshots before reading them into diagnostics", () => {
   const result = runAssertSnapshot("x".repeat(33), {
-    AUROTRONE_BROWSER_CDP_SNAPSHOT_MAX_BYTES: "32",
+    MAX_BROWSER_CDP_SNAPSHOT_MAX_BYTES: "32",
   });
 
   expect(result.status).toBe(1);

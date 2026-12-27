@@ -9,7 +9,7 @@ export function listImportableRetiredRuntimeStateFiles(
   env: NodeJS.ProcessEnv = process.env,
   homedir: () => string = os.homedir,
 ): string[] {
-  const defaultStateDir = path.join(resolveRequiredHomeDir(env, homedir), ".aurotrone");
+  const defaultStateDir = path.join(resolveRequiredHomeDir(env, homedir), ".max");
   return [
     path.join(stateDir, "settings", "voicewake.json"),
     path.join(stateDir, "settings", "voicewake-routing.json"),

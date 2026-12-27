@@ -14,7 +14,7 @@ function run(args: string[], env: NodeJS.ProcessEnv = {}) {
   delete processEnv.GIT_COMMIT;
   delete processEnv.GIT_SHA;
   delete processEnv.GITHUB_SHA;
-  delete processEnv.AUROTRONE_BUILD_TIMESTAMP;
+  delete processEnv.MAX_BUILD_TIMESTAMP;
   return spawnSync(process.execPath, ["--import", "tsx", SCRIPT, ...args], {
     cwd: process.cwd(),
     encoding: "utf8",
@@ -25,7 +25,7 @@ function run(args: string[], env: NodeJS.ProcessEnv = {}) {
 type ApkSignerFormat = "legacy" | "V1" | "V2" | "V3.0";
 
 function verifyApk(certificateSha256: string, signerCount = 1, format: ApkSignerFormat = "legacy") {
-  const tempRoot = tempRoots.make("aurotrone-apksigner-");
+  const tempRoot = tempRoots.make("max-apksigner-");
   const buildToolsDir = path.join(tempRoot, "build-tools", "36.0.0");
   fs.mkdirSync(buildToolsDir, { recursive: true });
   const apkSignerPath = path.join(buildToolsDir, "apksigner");
@@ -41,7 +41,7 @@ function verifyApk(certificateSha256: string, signerCount = 1, format: ApkSigner
     `#!/bin/sh\nprintf '%s\\n' ${signerLines.map((line) => `'${line}'`).join(" ")}\n`,
   );
   fs.chmodSync(apkSignerPath, 0o755);
-  const apkPath = path.join(tempRoot, "Aurotrone-Android.apk");
+  const apkPath = path.join(tempRoot, "Max-Android.apk");
   fs.writeFileSync(apkPath, "fake apk bytes");
   return run(["--verify-apk", apkPath], { ANDROID_HOME: tempRoot, ANDROID_SDK_ROOT: tempRoot });
 }
@@ -89,16 +89,16 @@ it.each(["third-party", "all", "store"])("plans the signed archive outputs for %
   const outputs = Array.from(result.stdout.matchAll(/^Output: (.+)$/gmu), (match) => match[1]);
   expect(outputs).toEqual([
     ...(artifact !== "third-party"
-      ? [`aurotrone-${version}-wear-release.aab`, `aurotrone-${version}-play-release.aab`]
+      ? [`max-${version}-wear-release.aab`, `max-${version}-play-release.aab`]
       : []),
     ...(artifact === "store"
       ? []
       : [
-          `aurotrone-${version}-third-party-release.apk`,
-          `aurotrone-${version}-third-party-release-armeabi-v7a.apk`,
-          `aurotrone-${version}-third-party-release-arm64-v8a.apk`,
-          `aurotrone-${version}-third-party-release-x86.apk`,
-          `aurotrone-${version}-third-party-release-x86_64.apk`,
+          `max-${version}-third-party-release.apk`,
+          `max-${version}-third-party-release-armeabi-v7a.apk`,
+          `max-${version}-third-party-release-arm64-v8a.apk`,
+          `max-${version}-third-party-release-x86.apk`,
+          `max-${version}-third-party-release-x86_64.apk`,
         ]),
   ]);
   expect(result.stdout.includes("Gradle task: :app:assembleThirdPartyRelease")).toBe(

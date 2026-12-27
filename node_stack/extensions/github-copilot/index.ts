@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   definePluginEntry,
   type ProviderAuthContext,
   type ProviderAuthResult,
   type ProviderAuthMethodNonInteractiveContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   applyProviderAuthConfigPatch,
@@ -14,9 +14,9 @@ import {
   normalizeOptionalSecretInput,
   resolveDefaultSecretProviderAlias,
   upsertAuthProfileWithLock,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
-import { resolveRequiredConfiguredSecretRefInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
+import { resolveRequiredConfiguredSecretRefInputString } from "max/plugin-sdk/secret-input-runtime";
 import { resolveFirstGithubToken } from "./auth.js";
 import {
   normalizeGithubCopilotDomain,
@@ -107,7 +107,7 @@ async function resolveInteractiveCopilotStarterModel(params: {
 function buildGithubCopilotDomainConfigPatch(
   domain: string,
   previousDomain: string,
-): Partial<AurotroneConfig> | undefined {
+): Partial<MaxConfig> | undefined {
   const isEnterprise = domain !== PUBLIC_GITHUB_COPILOT_DOMAIN;
   if (!isEnterprise && previousDomain === PUBLIC_GITHUB_COPILOT_DOMAIN) {
     return undefined;
@@ -120,12 +120,12 @@ function buildGithubCopilotDomainConfigPatch(
         },
       },
     },
-  } as unknown as Partial<AurotroneConfig>;
+  } as unknown as Partial<MaxConfig>;
 }
 
 async function runGitHubCopilotNonInteractiveAuth(
   ctx: ProviderAuthMethodNonInteractiveContext,
-): Promise<AurotroneConfig | null> {
+): Promise<MaxConfig | null> {
   const opts = ctx.opts as Record<string, unknown> | undefined;
   const flagValue = normalizeOptionalSecretInput(opts?.githubCopilotToken);
   const referenceMode = ctx.opts.secretInputMode === "ref";
@@ -432,7 +432,7 @@ export default definePluginEntry({
         ...(starter.notes ?? []),
         ...(persistInline
           ? [
-              "Plaintext secret input mode was selected, so the GitHub Copilot token will remain inline in the auth profile and aurotrone secrets audit --check will report it.",
+              "Plaintext secret input mode was selected, so the GitHub Copilot token will remain inline in the auth profile and max secrets audit --check will report it.",
             ]
           : []),
       ];

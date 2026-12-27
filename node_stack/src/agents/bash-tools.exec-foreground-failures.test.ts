@@ -28,7 +28,7 @@ vi.mock("../process/supervisor/index.js", () => ({
 const isWin = process.platform === "win32";
 const defaultShell = isWin
   ? undefined
-  : process.env.AUROTRONE_TEST_SHELL || getBashShellConfig().shell;
+  : process.env.MAX_TEST_SHELL || getBashShellConfig().shell;
 const tempDirs = createTempDirTracker();
 function fullExec(defaults: Parameters<typeof createExecTool>[0] = {}) {
   return createExecTool({ security: "full", ask: "off", allowBackground: false, ...defaults });
@@ -83,7 +83,7 @@ function createBackendSandboxTool(
     host: "sandbox",
     sandbox: {
       containerName: "remote-sandbox-workdir-test",
-      workspaceDir: params.workspaceDir ?? tempDirs.make("aurotrone-sandbox-workdir-"),
+      workspaceDir: params.workspaceDir ?? tempDirs.make("max-sandbox-workdir-"),
       containerWorkdir: "/remote/workspace",
       workdirValidation: "backend",
       validateWorkdir,
@@ -131,7 +131,7 @@ describe("exec foreground failures", () => {
     });
     const result = await tool.execute("foreground", { command: "printf ok" });
     expect(result.details).toMatchObject({ status: "completed", exitCode });
-    expect(requireTextContent(result)).toContain("Aurotrone could not confirm");
+    expect(requireTextContent(result)).toContain("Max could not confirm");
     expect(shellCallResultKey(result, "run", "foreground")).toBeUndefined();
   });
 
@@ -194,7 +194,7 @@ describe("exec foreground failures", () => {
     expect(text).toContain("known to be safe to retry");
     expect(text).not.toMatch(/process|background|yieldMs|poll|trailing &/i);
     expect(text).not.toContain("OOM-score wrapper");
-    expect(text).not.toContain("AUROTRONE_CHILD_OOM_SCORE_ADJ");
+    expect(text).not.toContain("MAX_CHILD_OOM_SCORE_ADJ");
     const details = result.details;
     assert(details.status === "failed");
     expect(details).toMatchObject({
@@ -234,13 +234,13 @@ describe("exec foreground failures", () => {
     expect(details.message).toContain(
       "SIGKILL alone does not identify whether the Linux OOM killer",
     );
-    expect(text).not.toContain("AUROTRONE_CHILD_OOM_SCORE_ADJ");
+    expect(text).not.toContain("MAX_CHILD_OOM_SCORE_ADJ");
   });
 
   it.each(["gateway", "sandbox"] as const)(
     "returns a failed result for unavailable explicit %s workdirs before launching",
     async (host) => {
-      const workspaceDir = tempDirs.make("aurotrone-workdir-");
+      const workspaceDir = tempDirs.make("max-workdir-");
       const workdir =
         host === "sandbox" ? "/workspace/missing" : path.join(workspaceDir, "not-dir");
       if (host === "gateway") {
@@ -326,7 +326,7 @@ describe("exec foreground failures", () => {
   });
 
   it("uses the mapped host cwd for existing relative backend-validated sandbox workdirs", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-sandbox-workdir-");
+    const workspaceDir = tempDirs.make("max-sandbox-workdir-");
     const srcDir = path.join(workspaceDir, "src");
     fs.mkdirSync(srcDir);
     const { execute, validateWorkdir } = createBackendSandboxTool({ workspaceDir });

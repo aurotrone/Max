@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveSelectedContextEnginePluginId,
   type ContextEngineOwnerMetadata,
@@ -11,13 +11,13 @@ import {
 import { applyExclusiveSlotSelection } from "./slots.js";
 
 export async function applySlotSelectionForPlugin(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   preparedMetadata?: PluginMetadataSnapshot,
   beforeRuntimeInspection?: () => void,
   warn?: (message: string) => void,
   ownershipRecords?: readonly ContextEngineOwnerMetadata[],
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const metadataSnapshot =
     preparedMetadata ??
     loadPluginMetadataSnapshot({

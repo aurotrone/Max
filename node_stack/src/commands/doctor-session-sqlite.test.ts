@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { SessionManager } from "../agents/sessions/session-manager.js";
 import {
@@ -14,10 +14,10 @@ import {
 } from "../config/sessions/session-accessor.sqlite-read.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
-  closeAurotroneAgentDatabasesForTest as closeDatabases,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest as closeDatabases,
+  MAX_AGENT_SCHEMA_VERSION,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import { sessionDeliveryRoute } from "../utils/delivery-context.read.js";
 import {
   writeJson,
@@ -176,12 +176,12 @@ it("repairs legacy transcript and route shapes at the import boundary", async ()
     expect.any(String),
   );
   closeDatabases();
-  const migrated = openNodeSqliteDatabase(resolveAurotroneAgentSqlitePath(scope), {
+  const migrated = openNodeSqliteDatabase(resolveMaxAgentSqlitePath(scope), {
     readOnly: true,
   });
   try {
     const sql = sessionSqlFixture(migrated);
-    expect(sql`PRAGMA user_version`.get()).toEqual({ user_version: AUROTRONE_AGENT_SCHEMA_VERSION });
+    expect(sql`PRAGMA user_version`.get()).toEqual({ user_version: MAX_AGENT_SCHEMA_VERSION });
     expect(
       sql`SELECT session_id, length(generation) AS generation_length FROM transcript_rewrite_watermarks`.all(),
     ).toEqual([{ generation_length: 32, session_id: "session-1" }]);
@@ -209,7 +209,7 @@ it("aborts a batch when a prepared transcript changes before import", async () =
 
   try {
     await expect(importLegacyStore(store)).rejects.toThrow(
-      /stop active session writers and rerun `aurotrone doctor --fix`/,
+      /stop active session writers and rerun `max doctor --fix`/,
     );
     expect(fs.existsSync(store.transcriptPath)).toBe(true);
   } finally {

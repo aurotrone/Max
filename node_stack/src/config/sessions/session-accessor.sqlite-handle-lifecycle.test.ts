@@ -6,15 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import {
@@ -72,11 +72,11 @@ describe("SQLite session handle lifecycle", () => {
   let scope: { sessionId: string; sessionKey: string; storePath: string };
   let databasePath: string;
   const databaseOptions = () => ({ agentId: "main", path: databasePath });
-  const openDatabase = () => openAurotroneAgentDatabase(databaseOptions());
+  const openDatabase = () => openMaxAgentDatabase(databaseOptions());
   const persist = (messages: Parameters<typeof persistSessionTranscriptTurn>[1]["messages"]) =>
     persistSessionTranscriptTurn(scope, { messages, touchSessionEntry: false });
   function evictHandle(database: ReturnType<typeof openDatabase>) {
-    closeCachedAurotroneAgentDatabase(database);
+    closeCachedMaxAgentDatabase(database);
     expect(database.db.isOpen).toBe(false);
   }
   async function seedRepair() {
@@ -98,7 +98,7 @@ describe("SQLite session handle lifecycle", () => {
     scope = {
       sessionId: "handle-session",
       sessionKey: "agent:main:handle-session",
-      storePath: path.join(tempDirs.make("aurotrone-session-handle-"), "sessions.json"),
+      storePath: path.join(tempDirs.make("max-session-handle-"), "sessions.json"),
     };
     setRuntimeConfigSnapshot({ session: { store: scope.storePath } });
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -107,8 +107,8 @@ describe("SQLite session handle lifecycle", () => {
 
   afterEach(async () => {
     archiveMaterializationHook.afterMaterialize = undefined;
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     clearRuntimeConfigSnapshot();
   });
 
@@ -289,15 +289,15 @@ describe("SQLite session handle lifecycle", () => {
       runMessage("run-input", "user", "question", { idempotencyKey: "source-run:user" }),
       ...Array.from({ length: 20 }, (_, index) =>
         runMessage(`tool-${index}`, "toolResult", "Unneeded tool output ".repeat(128), {
-          __aurotrone: { runId: "source-run" },
+          __max: { runId: "source-run" },
         }),
       ),
       runMessage("run-answer", "assistant", "delivered answer", {
-        __aurotrone: { runId: "source-run" },
+        __max: { runId: "source-run" },
       }),
     ];
     await persist(messages);
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => clearHistoryNavigation(database, scope.sessionId),
       databaseOptions(),
     );
@@ -388,7 +388,7 @@ describe("SQLite session handle lifecycle", () => {
     const canonicalScope = {
       ...scope,
       storePath: path.join(
-        tempDirs.make("aurotrone-maintenance-retirement-"),
+        tempDirs.make("max-maintenance-retirement-"),
         "agents",
         "main",
         "sessions",
@@ -409,7 +409,7 @@ describe("SQLite session handle lifecycle", () => {
       sessionId: staleDashboardScope.sessionId,
       updatedAt: 1,
     });
-    const database = openAurotroneAgentDatabase({ agentId: "main", path: retiredPath });
+    const database = openMaxAgentDatabase({ agentId: "main", path: retiredPath });
     const writerStarted = createDeferred();
     const writerRelease = createDeferred();
     const blockedWrite = patchSessionEntryCore(
@@ -426,13 +426,13 @@ describe("SQLite session handle lifecycle", () => {
       await yieldToEventLoop();
       expect(loadSessionEntry(staleDashboardScope)?.archivedAt).toBeUndefined();
 
-      expect(closeAurotroneAgentDatabaseByPath(retiredPath)).toBe(true);
+      expect(closeMaxAgentDatabaseByPath(retiredPath)).toBe(true);
       expect(database.db.isOpen).toBe(false);
       writerRelease.resolve();
       await expect(blockedWrite).rejects.toThrow("Agent database execution admission is closed");
-      await closeAurotroneAgentDatabaseByPathAsync(retiredPath);
+      await closeMaxAgentDatabaseByPathAsync(retiredPath);
 
-      const replacement = openAurotroneAgentDatabase({ agentId: "main", path: retiredPath });
+      const replacement = openMaxAgentDatabase({ agentId: "main", path: retiredPath });
       expect(replacement.db.isOpen).toBe(true);
       expect(loadSessionEntry(canonicalScope)).toMatchObject({
         sessionId: canonicalScope.sessionId,
@@ -456,7 +456,7 @@ describe("SQLite session handle lifecycle", () => {
             sessionKey: scope.sessionKey,
             buildEntry: async ({ currentEntry }) => {
               if (closure === "database retirement") {
-                expect(closeAurotroneAgentDatabaseByPath(databasePath)).toBe(true);
+                expect(closeMaxAgentDatabaseByPath(databasePath)).toBe(true);
               } else {
                 evictHandle(planningDatabase);
               }
@@ -467,7 +467,7 @@ describe("SQLite session handle lifecycle", () => {
       });
       if (closure === "database retirement") {
         await expect(operation).rejects.toThrow("Agent database execution admission is closed");
-        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+        await closeMaxAgentDatabaseByPathAsync(databasePath);
         expect(loadSessionEntry(scope)?.label).toBeUndefined();
       } else {
         await expect(operation).resolves.toMatchObject({ afterCount: 1 });

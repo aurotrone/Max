@@ -23,7 +23,7 @@ start_check() {
   logs+=("$log")
   echo "starting ${name}: $*"
   # Concurrent verifiers must not invalidate one shared Vitest module cache.
-  AUROTRONE_VITEST_FS_MODULE_CACHE_PATH="${RUNNER_TEMP}/vitest-module-cache/${name}" \
+  MAX_VITEST_FS_MODULE_CACHE_PATH="${RUNNER_TEMP}/vitest-module-cache/${name}" \
     "$@" >"$log" 2>&1 &
   pids+=("$!")
 }
@@ -55,7 +55,7 @@ run_doctor_plugin_index() {
   if [[ -f test/scripts/doctor-config-preflight-plugin-index.built-cli.e2e.test.ts ]]; then
     # Cold hosted runners can spend over five minutes in E2E setup before
     # this proof's own bounded test can report a result.
-    env AUROTRONE_E2E_USE_PREBUILT_DIST=1 AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS=660000 node scripts/run-vitest.mjs run \
+    env MAX_E2E_USE_PREBUILT_DIST=1 MAX_VITEST_NO_OUTPUT_TIMEOUT_MS=660000 node scripts/run-vitest.mjs run \
       --config test/vitest/vitest.e2e.config.ts \
       test/scripts/doctor-config-preflight-plugin-index.built-cli.e2e.test.ts
   else
@@ -70,7 +70,7 @@ run_discord_component_attachments() {
     return 0
   fi
   rm -f "${RUNNER_TEMP}/discord-component-attachments.json" || return
-  env AUROTRONE_E2E_USE_PREBUILT_DIST=1 AUROTRONE_E2E_WORKERS=1 AUROTRONE_E2E_VERBOSE=1 AUROTRONE_VITEST_MAX_WORKERS=1 \
+  env MAX_E2E_USE_PREBUILT_DIST=1 MAX_E2E_WORKERS=1 MAX_E2E_VERBOSE=1 MAX_VITEST_MAX_WORKERS=1 \
     node scripts/run-vitest.mjs run --config test/vitest/vitest.e2e.config.ts \
     "$test_file" \
     --testNamePattern "preserves component attachment filenames through the public Gateway message action" \
@@ -146,7 +146,7 @@ fi
 
 if [ "$RUN_SQLITE_SESSION_LIFECYCLE" = "true" ]; then
   run_verifier "sqlite-session-lifecycle" env \
-    AUROTRONE_E2E_USE_PREBUILT_DIST=1 AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS=660000 \
+    MAX_E2E_USE_PREBUILT_DIST=1 MAX_VITEST_NO_OUTPUT_TIMEOUT_MS=660000 \
     node scripts/run-vitest.mjs run --config test/vitest/vitest.e2e.config.ts \
     test/scripts/sqlite-sessions-transcripts-flip-proof.built-cli.e2e.test.ts
 fi
@@ -154,14 +154,14 @@ fi
 if [ "$RUN_CHANNELS" = "true" ]; then
   start_check "channels" env \
     NODE_OPTIONS="$CHANNEL_NODE_OPTIONS" \
-    AUROTRONE_VITEST_MAX_WORKERS="$CHANNEL_MAX_WORKERS" \
+    MAX_VITEST_MAX_WORKERS="$CHANNEL_MAX_WORKERS" \
     pnpm test:channels
 fi
 
 if [ "$RUN_CORE_SUPPORT_BOUNDARY" = "true" ]; then
   start_check "core-support-boundary" env \
     NODE_OPTIONS=--max-old-space-size=8192 \
-    AUROTRONE_VITEST_MAX_WORKERS=2 \
+    MAX_VITEST_MAX_WORKERS=2 \
     node scripts/run-vitest.mjs run --config test/vitest/vitest.full-core-support-boundary.config.ts
 fi
 
@@ -190,13 +190,13 @@ fi
 if [ "$RUN_TUI_PTY" = "true" ]; then
   start_check "tui-pty" env \
     NODE_OPTIONS=--max-old-space-size=8192 \
-    AUROTRONE_TUI_PTY_INCLUDE_LOCAL=1 \
-    AUROTRONE_TUI_PTY_USE_BUILT_CLI=1 \
-    AUROTRONE_VITEST_MAX_WORKERS=2 \
+    MAX_TUI_PTY_INCLUDE_LOCAL=1 \
+    MAX_TUI_PTY_USE_BUILT_CLI=1 \
+    MAX_VITEST_MAX_WORKERS=2 \
     node scripts/run-vitest.mjs run \
       --config test/vitest/vitest.tui-pty.config.ts \
       src/tui/tui-pty-local.e2e.test.ts \
-      --testNamePattern "launches aurotrone (chat as local mode|tui against a real Gateway) through a real PTY"
+      --testNamePattern "launches max (chat as local mode|tui against a real Gateway) through a real PTY"
   wait_checks
 fi
 

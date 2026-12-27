@@ -98,12 +98,12 @@ export function createTempHomeHarness(options: { prefix: string; beforeEachCase?
 
   async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
     const home = path.join(fixtureRoot, `case-${++caseId}`);
-    await fs.mkdir(path.join(home, ".aurotrone", "agents", "main", "sessions"), { recursive: true });
+    await fs.mkdir(path.join(home, ".max", "agents", "main", "sessions"), { recursive: true });
     const env: Record<string, string | undefined> = {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-      AUROTRONE_AGENT_DIR: path.join(home, ".aurotrone", "agent"),
+      MAX_STATE_DIR: path.join(home, ".max"),
+      MAX_AGENT_DIR: path.join(home, ".max", "agent"),
     };
     if (process.platform === "win32") {
       const match = home.match(/^([A-Za-z]:)(.*)$/);
@@ -127,7 +127,7 @@ export function makeReplyConfig(home: string) {
     agents: {
       defaults: {
         model: "anthropic/claude-opus-4-6",
-        workspace: path.join(home, "aurotrone"),
+        workspace: path.join(home, "max"),
       },
     },
     channels: {

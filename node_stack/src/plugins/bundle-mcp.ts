@@ -1,13 +1,13 @@
 import path from "node:path";
-import { isStringArray, isStringRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isStringArray, isStringRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import {
   resolveConfiguredMcpTransport,
-  resolveAurotroneMcpTransportAlias,
+  resolveMaxMcpTransportAlias,
 } from "../config/mcp-config-normalize.js";
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { isRecord } from "../utils.js";
 import {
@@ -67,7 +67,7 @@ function normalizeImportedMcpServers(servers: Record<string, BundleMcpServerConf
   return Object.fromEntries(
     Object.entries(servers).map(([name, server]) => {
       const type = normalizeLowercaseStringOrEmpty(server.type);
-      const importedTransport = type === "stdio" ? "stdio" : resolveAurotroneMcpTransportAlias(type);
+      const importedTransport = type === "stdio" ? "stdio" : resolveMaxMcpTransportAlias(type);
       if (!importedTransport) {
         return [
           name,
@@ -526,7 +526,7 @@ function inspectMcpServerRuntimeSupport(loaded: {
 
 export function loadEnabledBundleMcpConfig(params: {
   workspaceDir: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): EnabledBundleMcpConfigResult {
   const loaded = loadEnabledBundleConfig({

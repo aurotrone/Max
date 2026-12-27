@@ -1,8 +1,8 @@
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { PluginCatalogEntry } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveAuroHubBaseUrl } from "../infra/aurohub-client.js";
 import {
@@ -44,7 +44,7 @@ import { resolveManifestProviderAuthChoices } from "./provider-auth-choices.js";
 import { listRecommendedToolInstalls } from "./recommended-tool-installs.js";
 
 export function resolveManagedSetupCatalogIconUrl(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   iconUrl: string;
 }): string | undefined {
   const requested = normalizeCatalogIconUrl(normalizeOptionalString(params.iconUrl) ?? "");
@@ -202,7 +202,7 @@ function getManagedPluginCache(metadata?: PluginMetadataSnapshot) {
 }
 
 export function withManagedPluginCache<
-  TParams extends { config: AurotroneConfig; metadata?: PluginMetadataSnapshot },
+  TParams extends { config: MaxConfig; metadata?: PluginMetadataSnapshot },
   TResult,
 >(run: (params: TParams) => Promise<TResult>): (params: TParams) => Promise<TResult> {
   return (params) => withPluginCache(getManagedPluginCache(params.metadata), () => run(params));

@@ -2,7 +2,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { extractMessagingToolSourceReplyPayload } from "../../agents/embedded-agent-messaging-extraction.js";
 import type { RunEmbeddedAgentInternalParams } from "../../agents/embedded-agent-runner/run/internal-params.js";
-import { createAurotroneToolsAsync } from "../../agents/aurotrone-tools.js";
+import { createMaxToolsAsync } from "../../agents/max-tools.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { deriveSessionMetaPatch } from "../../config/sessions/metadata.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
@@ -61,13 +61,13 @@ describe.each(["cli", "embedded"] as const)("%s source delivery", (runtime) => {
       );
       let sourceReply:
         | Awaited<
-            ReturnType<Awaited<ReturnType<typeof createAurotroneToolsAsync>>[number]["execute"]>
+            ReturnType<Awaited<ReturnType<typeof createMaxToolsAsync>>[number]["execute"]>
           >
         | undefined;
       let sendError: unknown;
       runAgent.mockImplementationOnce(async (runParams: RunEmbeddedAgentInternalParams) => {
         const message = (
-          await createAurotroneToolsAsync({
+          await createMaxToolsAsync({
             config: runParams.config,
             agentSessionKey: runParams.sessionKey,
             workspaceDir: runParams.workspaceDir,

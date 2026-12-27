@@ -9,7 +9,7 @@ title: "LLM task"
 `llm-task` is a bundled **optional plugin tool** that runs a single JSON-only
 LLM call and returns structured output, optionally validated against a JSON
 Schema. It gives workflow engines like mascot an LLM step without custom
-Aurotrone code per workflow.
+Max code per workflow.
 
 ## Enable
 
@@ -71,7 +71,7 @@ completion, so include the resolved agent default as well as any override target
 `authProfileId` parameter. The `config` keys are selection defaults used when a
 tool call omits the corresponding parameter.
 
-Run `aurotrone doctor --fix` once for llm-task entries created by older releases.
+Run `max doctor --fix` once for llm-task entries created by older releases.
 Doctor grants the shipped model/profile selection permissions and moves any
 legacy `config.allowedModels` value into `llm.allowedCompletionModels` without widening it.
 
@@ -97,7 +97,7 @@ and `details.model` naming what actually ran.
 
 Each call starts a fresh prompt-only inference operation. It does not reuse the
 calling agent's transcript or native runtime session, run agent lifecycle hooks,
-or deliver model output to a channel. Aurotrone uses the selected provider,
+or deliver model output to a channel. Max uses the selected provider,
 model, auth profile, and runtime without falling back to another
 route when that owner cannot provide isolated completion.
 A native-schema rejection may cause one prompt-constrained retry on that same
@@ -113,11 +113,11 @@ fails before inference with a `does not support isolated completion` error.
 Rejecting the call prevents a JSON task from silently becoming a normal
 tool-capable agent turn.
 
-When the selected harness supports native structured output, Aurotrone forwards
+When the selected harness supports native structured output, Max forwards
 the schema by reference when its JSON encoding fits within 1 KiB. Callers must
 not mutate it after handoff. Larger or non-serializable schemas are not
 forwarded natively. If Codex explicitly rejects the
-schema dialect, Aurotrone retries the isolated turn once with a user-level schema
+schema dialect, Max retries the isolated turn once with a user-level schema
 constraint. `llm-task` always validates the parsed result, and the
 retry remains a fresh zero-tool turn rather than a normal tool-capable agent
 turn.
@@ -137,24 +137,24 @@ fail before inference because Gemini CLI has no literal raw-input mode.
 ### Important limitation
 
 The example below assumes the **standalone mascot CLI** is running where
-`aurotrone.invoke` already has the correct gateway URL/auth context.
+`max.invoke` already has the correct gateway URL/auth context.
 
-For the bundled **embedded** mascot runner inside Aurotrone, this nested CLI
+For the bundled **embedded** mascot runner inside Max, this nested CLI
 pattern is **not currently reliable**:
 
 ```mascot
-aurotrone.invoke --tool llm-task --action json --args-json '{ ... }'
+max.invoke --tool llm-task --action json --args-json '{ ... }'
 ```
 
 Until embedded mascot has a supported bridge for this flow, prefer either:
 
 - direct `llm-task` tool calls outside mascot, or
-- mascot steps that do not rely on nested `aurotrone.invoke` calls.
+- mascot steps that do not rely on nested `max.invoke` calls.
 
 Standalone mascot CLI example:
 
 ```mascot
-aurotrone.invoke --tool llm-task --action json --args-json '{
+max.invoke --tool llm-task --action json --args-json '{
   "prompt": "Given the input email, return intent and draft.",
   "thinking": "low",
   "input": {
@@ -179,7 +179,7 @@ aurotrone.invoke --tool llm-task --action json --args-json '{
   fences, no commentary.
 - **No supplied tools**: runtimes enforce a literal empty model-callable tool
   surface except for the documented Agents API native-helper limitation.
-  Aurotrone rejects tool-shaped results instead of treating them as task output.
+  Max rejects tool-shaped results instead of treating them as task output.
 - **Isolated**: the run has no agent transcript, session reuse, lifecycle hooks,
   channel delivery, or provider fallback.
 - Treat output as untrusted unless you validate it with `schema`.

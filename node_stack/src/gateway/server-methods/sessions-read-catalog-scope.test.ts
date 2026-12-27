@@ -8,7 +8,7 @@ import { notifyPreparedModelRuntimePublication } from "../../agents/prepared-mod
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resolveProviderPolicySurface } from "../../plugins/provider-public-artifacts.js";
@@ -16,7 +16,7 @@ import type { ProviderThinkingProfile } from "../../plugins/provider-thinking.ty
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createPreparedGatewayModelCatalog,
   readPreparedGatewayModelCatalogMetadata,
@@ -35,8 +35,8 @@ import {
 import { ownedSessionEntry, sessionReader } from "./sessions-read-fixture.test-support.js";
 import type { GatewayRequestContext } from "./types.js";
 
-async function seedSessions(): Promise<AurotroneConfig> {
-  const config: AurotroneConfig = {
+async function seedSessions(): Promise<MaxConfig> {
+  const config: MaxConfig = {
     agents: { entries: { main: {}, work: {} } },
   };
   setRuntimeConfigSnapshot(config);
@@ -88,7 +88,7 @@ function thinkingRegistry(
 }
 
 function preparedOwner(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   entries: ModelCatalogEntry[],
   pluginRegistry: PluginRegistry,
@@ -123,7 +123,7 @@ function preparedOwner(
 }
 
 function publishedCatalogContext(
-  config: AurotroneConfig,
+  config: MaxConfig,
   owners: ReadonlyMap<string, PreparedModelRuntimeSnapshot>,
 ): GatewayRequestContext {
   prepareSharedAuthStoreOwnershipForNative();
@@ -155,7 +155,7 @@ afterEach(() => {
 });
 
 it("refreshes runtime metadata when the prepared metadata owner changes", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     config.agents = { ...config.agents, defaults: { model: "fixture-runtime/model" } };
     const entries: ModelCatalogEntry[] = [
@@ -195,11 +195,11 @@ it.each([
   { model: "gpt-5.6-sol", runtime: "codex", level: "ultra" },
   { model: "gpt-5.6-terra", runtime: "codex", level: "ultra" },
   { model: "gpt-5.6-luna", runtime: "codex", level: "max" },
-  { model: "gpt-5.6-luna", runtime: "aurotrone", level: "ultra" },
+  { model: "gpt-5.6-luna", runtime: "max", level: "ultra" },
 ] as const)(
   "projects $model/$runtime from its prepared provider owner",
   ({ model, runtime, level }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const config = await seedSessions();
       config.agents!.defaults = {
         model: { primary: `openai/${model}` },
@@ -251,7 +251,7 @@ it.each([
 );
 
 it("keeps identical catalogs owner-scoped across registry replacement and full catalog completion", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     config.agents!.defaults = {
       model: { primary: "dynamic-router/reasoner" },
@@ -340,7 +340,7 @@ it("keeps identical catalogs owner-scoped across registry replacement and full c
     const changedRoster = await listSessions(request);
     expectThinking(changedRoster, "work", ["off", "ultra"]);
 
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...config,
       agents: {
         ...config.agents,
@@ -358,7 +358,7 @@ it("keeps identical catalogs owner-scoped across registry replacement and full c
   }));
 
 it.each([false, true])("keeps completed catalogs owner-scoped (agent filter=%s)", (scoped) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     config.agents = {
       ...config.agents,

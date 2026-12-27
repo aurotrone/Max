@@ -7,12 +7,12 @@ const GATEWAY_PROBE_ROUTES = new Map<string, "live" | "ready" | "startup">([
   ["/startupz", "startup"],
 ]);
 
-export const MCP_APP_STANDALONE_PATH = "/__aurotrone__/mcp-app";
+export const MCP_APP_STANDALONE_PATH = "/__max__/mcp-app";
 export const MCP_APP_STANDALONE_VIEW_PATH = `${MCP_APP_STANDALONE_PATH}/view`;
-const WORKER_GATEWAY_PATH = "/__aurotrone__/worker";
-const NODE_WORKER_BUNDLE_TRANSFER_NAMESPACE = "/__aurotrone__/worker-bundle";
-const NODE_WORKSPACE_TRANSFER_NAMESPACE = "/__aurotrone__/worker-transfer";
-export const WORKER_BOOTSTRAP_ARTIFACT_TRANSFER_PATH = "/__aurotrone__/worker-bootstrap";
+const WORKER_GATEWAY_PATH = "/__max__/worker";
+const NODE_WORKER_BUNDLE_TRANSFER_NAMESPACE = "/__max__/worker-bundle";
+const NODE_WORKSPACE_TRANSFER_NAMESPACE = "/__max__/worker-transfer";
+export const WORKER_BOOTSTRAP_ARTIFACT_TRANSFER_PATH = "/__max__/worker-bootstrap";
 
 export function classifyGatewayProbePath(
   pathname: string,

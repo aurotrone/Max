@@ -1,10 +1,10 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import type { TranscriptDisplayPosition } from "../chat/transcript-display-position.js";
 import type { SessionTranscriptMessageEvent } from "../config/sessions/session-accessor.sqlite-projection-read.js";
 import { isVisibleTranscriptRecord } from "../sessions/transcript-record-visibility.js";
 
-export function attachAurotroneTranscriptMeta(
+export function attachMaxTranscriptMeta(
   message: unknown,
   meta: Record<string, unknown>,
 ): unknown {
@@ -12,10 +12,10 @@ export function attachAurotroneTranscriptMeta(
   if (!record) {
     return message;
   }
-  const existing = asOptionalRecord(record["__aurotrone"]) ?? {};
+  const existing = asOptionalRecord(record["__max"]) ?? {};
   return {
     ...record,
-    __aurotrone: {
+    __max: {
       ...existing,
       ...meta,
     },
@@ -49,7 +49,7 @@ export function projectTranscriptEntryMessage(
           ? record.timestamp
           : Number.NaN;
     const idempotencyKey = readTranscriptMessageIdempotencyKey(record.message);
-    return attachAurotroneTranscriptMeta(record.message, {
+    return attachMaxTranscriptMeta(record.message, {
       ...(typeof record.id === "string" ? { id: record.id } : {}),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       ...(Number.isFinite(recordTimestampMs) ? { recordTimestampMs } : {}),
@@ -60,7 +60,7 @@ export function projectTranscriptEntryMessage(
   const parsedTimestamp =
     typeof record.timestamp === "string" ? Date.parse(record.timestamp) : Number.NaN;
   if (record.type === "custom_message") {
-    return attachAurotroneTranscriptMeta(
+    return attachMaxTranscriptMeta(
       {
         role: "custom",
         customType: record.customType,
@@ -82,12 +82,12 @@ export function projectTranscriptEntryMessage(
   }
   const kind = record.type;
   const compactionIdentity =
-    kind === "compaction" ? asOptionalRecord(record["__aurotrone"]) : undefined;
+    kind === "compaction" ? asOptionalRecord(record["__max"]) : undefined;
   return {
     role: "system",
     content: [{ type: "text", text: kind === "compaction" ? "Compaction" : "Reset" }],
     timestamp: Number.isFinite(parsedTimestamp) ? parsedTimestamp : Date.now(),
-    __aurotrone: {
+    __max: {
       kind,
       id: typeof record.id === "string" ? record.id : undefined,
       ...(typeof compactionIdentity?.runId === "string" ? { runId: compactionIdentity.runId } : {}),

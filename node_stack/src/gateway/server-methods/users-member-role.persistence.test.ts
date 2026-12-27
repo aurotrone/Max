@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
@@ -12,9 +12,9 @@ import {
   readUserProfileSnapshot,
 } from "../../state/user-profile-list.js";
 import * as profileWrites from "../../state/user-profile-writes.js";
-import { readStoredAuro, writeStoredAuro } from "../aurotrone-id/auro-store.js";
-import { linkedAuro, serviceFor, TEST_K_SRV } from "../aurotrone-id/aurotrone-id.test-support.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { readStoredAuro, writeStoredAuro } from "../max-id/auro-store.js";
+import { linkedAuro, serviceFor, TEST_K_SRV } from "../max-id/max-id.test-support.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import { startExactAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import {
@@ -28,7 +28,7 @@ const it = stateTest("users-member-role-persistence");
 
 async function memberFixture() {
   const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
-  const member = await profileWrites.ensureCanonicalUserProfileForAurotroneIdIdentity({
+  const member = await profileWrites.ensureCanonicalUserProfileForMaxIdIdentity({
     accountId: "acct-member",
     email: "member@example.test",
   });
@@ -56,7 +56,7 @@ async function memberFixture() {
       },
     },
   }));
-  context.aurotroneIdService = service;
+  context.maxIdService = service;
   context.disconnectClientsForUserProfile = vi.fn();
   return { authority: auro.authority, member, other, service, context };
 }
@@ -168,7 +168,7 @@ it("uses member administrator authority without changing named-role callers", as
     accountId: "acct-member",
     role: "admin",
   };
-  setAurotroneIdTunnelPrincipalLookup(() => principal);
+  setMaxIdTunnelPrincipalLookup(() => principal);
   const namedAdmin = await profileWrites.ensureCanonicalUserProfileForEmail("admin@example.test");
   await profileWrites.setCanonicalUserProfileRole(namedAdmin.id, "admin");
   const catalog = await prepareUserProfileCatalog();
@@ -184,7 +184,7 @@ it("uses member administrator authority without changing named-role callers", as
       await profileWrites.setCanonicalUserProfileRole(member.id, membership);
       const client = createOperatorClient({ profileId, scopes: ["operator.admin"] });
       if (membership) {
-        client.internal = { aurotroneIdPrincipal: principal };
+        client.internal = { maxIdPrincipal: principal };
       }
       const { request, respond } = startExactAuthorizationRequest(
         "users.setRole",
@@ -197,7 +197,7 @@ it("uses member administrator authority without changing named-role callers", as
     }
   } finally {
     catalog.release();
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
     clearRuntimeConfigSnapshot();
     await service.stop();
   }

@@ -5,14 +5,14 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
 import * as processGroups from "../process/supervisor/service-child-group-ownership.js";
-import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../state/aurotrone-state-db-readonly.js";
+import { getActiveMaxStateDatabaseReadSnapshotAsync } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withArtifactPreservingStateSnapshot } from "../state/aurotrone-state-inspection-snapshot.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withArtifactPreservingStateSnapshot } from "../state/max-state-inspection-snapshot.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { isContainerEnvironment } from "./container-environment.js";
 import { withDatabaseEngineSelection } from "./database-engine/context.js";
@@ -59,7 +59,7 @@ afterEach(() => {
 });
 const tempDirs = useStateDatabaseTempDirs();
 function fixture(input: Parameters<typeof updateRunFixture>[1]) {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("update-reconciliation-") } };
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("update-reconciliation-") } };
   const run = updateRunFixture(options, input);
   return {
     ...run,
@@ -75,7 +75,7 @@ function fixture(input: Parameters<typeof updateRunFixture>[1]) {
 async function expiredLegacyRun() {
   const run = fixture({ trigger: "cli", before: { version: "2026.9.2" } });
   const createdAtMs = Date.now() - 25 * 60 * 60_000;
-  openAurotroneStateDatabase(run.options)
+  openMaxStateDatabase(run.options)
     .db.prepare(
       "UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?, steps_json = ? WHERE run_id = ?",
     )
@@ -85,14 +85,14 @@ async function expiredLegacyRun() {
       JSON.stringify([{ step: "requested", status: "in_progress", startedAtMs: createdAtMs }]),
       run.id,
     );
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return run;
 }
 async function deadDriverRun() {
   const { driver, dead } = deadDriverFixture();
   const run = fixture({ trigger: "cli", origin: { driver: dead } });
   const recorded = run.phase("activating");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return { ...run, driver, recorded };
 }
 
@@ -100,10 +100,10 @@ it("releases the live ledger when admission has no prior runs to reconcile", asy
   const run = fixture({ trigger: "cli", origin: { driver: readUpdateRunDriver() } });
   await expect(run.reconcile({ excludeRunId: run.id }, true)).resolves.toEqual([]);
   const recorded = run.phase("validating");
-  closeAurotroneStateDatabaseForTest();
-  const state = run.options.env.AUROTRONE_STATE_DIR;
+  closeMaxStateDatabaseForTest();
+  const state = run.options.env.MAX_STATE_DIR;
   const displaced = path.join(state, "displaced.sqlite");
-  fs.renameSync(path.join(state, "state", "aurotrone.sqlite"), displaced);
+  fs.renameSync(path.join(state, "state", "max.sqlite"), displaced);
   expect(getUpdateRun(run.id, { path: displaced })).toEqual(recorded);
 });
 it("preserves an owner that adopts dead-driver work before reconciliation commits", async () => {
@@ -123,7 +123,7 @@ it("preserves an owner that adopts dead-driver work before reconciliation commit
 });
 it("status projects recent driver loss until explicit reconciliation", async () => {
   const run = await deadDriverRun();
-  vi.stubEnv("AUROTRONE_STATE_DIR", run.options.env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", run.options.env.MAX_STATE_DIR);
   const snapshot = vi.spyOn(sqliteSnapshots, "startSqliteReadOnlyLocationAsync");
   expect(await readUpdateRunStatus()).toMatchObject({
     activeRun: { runId: run.id, status: "running", phase: "activating" },
@@ -178,11 +178,11 @@ it.each([false, true])(
       const padding = { step: "finalize:padding", status: "completed" as const, detail: "" };
       steps.push(padding);
       padding.detail = "x".repeat(16 * 1024 - Buffer.byteLength(JSON.stringify(steps)) - 32);
-      openAurotroneStateDatabase(run.options)
+      openMaxStateDatabase(run.options)
         .db.prepare("UPDATE update_runs SET steps_json = ? WHERE run_id = ?")
         .run(JSON.stringify(steps), run.id);
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const reconciled = (await run.history()).run;
     expect(reconciled).toMatchObject({
       status: "succeeded",
@@ -242,7 +242,7 @@ it.each([
       runningBuildId: "candidate-build",
       ...verification,
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect((await run.history()).run).toMatchObject({ status: "failed", reason: "abandoned" });
   },
 );
@@ -270,20 +270,20 @@ it.each([
     const env = {
       ...process.env,
       ...run.options.env,
-      AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+      MAX_UPDATE_RUN_HANDOFF: "1",
       [UPDATE_RUN_ID_ENV]: run.id,
     };
     try {
       const staged = await prepareStagedPackageInstall(
-        createNpmTarget(path.join(env.AUROTRONE_STATE_DIR, "lib", "node_modules")),
-        "aurotrone",
+        createNpmTarget(path.join(env.MAX_STATE_DIR, "lib", "node_modules")),
+        "max",
         undefined,
         env,
       );
       const stage = staged.stagedInstall!;
       run.phase("validating");
-      await closeAurotroneStateDatabaseAsync();
-      vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+      await closeMaxStateDatabaseAsync();
+      vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
       expect(await readUpdateRunStatus()).toMatchObject({
         activeRun: { runId: run.id, status: "running" },
       });
@@ -291,7 +291,7 @@ it.each([
       helper.kill("SIGKILL");
       await exited;
       if (repair) {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       vi.spyOn(processGroups, "readProcessGroupMembers").mockImplementation(function* () {
         yield {
@@ -303,7 +303,7 @@ it.each([
       });
       if (repair) {
         await withUpdateCommandExecutor(run.id, async (executor) => {
-          const repairOwnership = await executor.enter(env.AUROTRONE_STATE_DIR);
+          const repairOwnership = await executor.enter(env.MAX_STATE_DIR);
           await reconcileAbandonedUpdateRunsAsync(
             { explicit: true, runIds: [run.id] },
             { ...run.options, repairOwnership },
@@ -347,8 +347,8 @@ it("reports owed steps from the history status healed inside one inspection imag
     expect(recordUpdateRunOwedStep(run.id, "service-definition", "fixture", run.options)).toBe(
       true,
     );
-    await closeAurotroneStateDatabaseAsync();
-    vi.stubEnv("AUROTRONE_STATE_DIR", run.options.env.AUROTRONE_STATE_DIR);
+    await closeMaxStateDatabaseAsync();
+    vi.stubEnv("MAX_STATE_DIR", run.options.env.MAX_STATE_DIR);
     const exited = once(helper, "exit");
     helper.kill("SIGKILL");
     await exited;
@@ -363,7 +363,7 @@ it("reports owed steps from the history status healed inside one inspection imag
     const status = await withArtifactPreservingStateSnapshot(
       new AbortController().signal,
       async () => {
-        expect(await getActiveAurotroneStateDatabaseReadSnapshotAsync()).toBeDefined();
+        expect(await getActiveMaxStateDatabaseReadSnapshotAsync()).toBeDefined();
         return readUpdateRunStatusWithOwedSteps(() => {});
       },
     );
@@ -412,10 +412,10 @@ it.each(["sqlite", "postgres"] as const)(
       origin: { driver: { ...driver!, host: "previous-mac.invalid" } },
     });
     const before = run.read();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const failure = new Error("fixture repair ownership lost");
     await withUpdateCommandExecutor(run.id, async (executor) => {
-      const fence = await executor.enter(run.options.env.AUROTRONE_STATE_DIR);
+      const fence = await executor.enter(run.options.env.MAX_STATE_DIR);
       let current = true;
       admission.beforeGrant = (stage) => {
         if (stage === "commit") {
@@ -462,7 +462,7 @@ it("retains recovery recorded after selection and before writer admission", asyn
   const run = await expiredLegacyRun();
   const before = await run.readAsync();
   const from = {
-    root: run.options.env.AUROTRONE_STATE_DIR,
+    root: run.options.env.MAX_STATE_DIR,
     nodePath: process.execPath,
     version: "2026.9.3",
     buildId: null,
@@ -482,7 +482,7 @@ it("retains recovery recorded after selection and before writer admission", asyn
 });
 it("allows the host event loop to release a contending native writer", async () => {
   const run = await expiredLegacyRun();
-  const context = captureAurotroneStateWorkerContext(run.options);
+  const context = captureMaxStateWorkerContext(run.options);
   let foreign: ReturnType<typeof holdForeignWriter> | undefined;
   let releasedBeforeSettlement = false,
     settled = false;

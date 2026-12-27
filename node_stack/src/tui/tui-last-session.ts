@@ -1,13 +1,13 @@
-import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeLowercaseStringOrEmpty as normalizeMarker } from "@aurotrone/normalization-core/string-coerce";
+import { sha256HexPrefixCore } from "@max/normalization-core/node-crypto";
+import { normalizeLowercaseStringOrEmpty as normalizeMarker } from "@max/normalization-core/string-coerce";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import type { TuiSessionList } from "./tui-backend.js";
 import { TUI_LAST_SESSION_STATE_KEY_PREFIX } from "./tui-last-session.contract.js";
 import { matchesOwnedTuiSession } from "./tui-session-events.js";
@@ -15,7 +15,7 @@ import type { SessionScope } from "./tui-types.js";
 
 function stateDatabaseOptions(stateDir?: string) {
   return stateDir
-    ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }
+    ? { env: { ...process.env, MAX_STATE_DIR: stateDir } }
     : { env: process.env };
 }
 
@@ -53,7 +53,7 @@ export async function readTuiLastSessionKey(params: {
   scopeKey: string;
   stateDir?: string;
 }): Promise<string | null> {
-  const result = await executeExistingAurotroneStateRead(stateDatabaseOptions(params.stateDir), {
+  const result = await executeExistingMaxStateRead(stateDatabaseOptions(params.stateDir), {
     type: "tui.lastSession.read",
     stateKey: `${TUI_LAST_SESSION_STATE_KEY_PREFIX}${params.scopeKey}`,
   });
@@ -77,8 +77,8 @@ export async function writeTuiLastSessionKey(params: {
   if (!sessionKey || sessionKey === "unknown" || isHeartbeatSessionKey(sessionKey)) {
     return;
   }
-  await executeAurotroneStateWorker(
-    captureAurotroneStateWorkerContext(stateDatabaseOptions(params.stateDir)),
+  await executeMaxStateWorker(
+    captureMaxStateWorkerContext(stateDatabaseOptions(params.stateDir)),
     {
       type: "tui.lastSession.write",
       input: { scopeKey: params.scopeKey, sessionKey },
@@ -124,9 +124,9 @@ export async function clearTuiLastSessionPointers(params: {
   }
   const retiredSessionKeys = [...params.sessionKeys];
   const options = stateDatabaseOptions(params.stateDir);
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   return (
-    (await runAurotroneStateWorkerOperation(
+    (await runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({

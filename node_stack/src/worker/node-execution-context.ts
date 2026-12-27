@@ -13,7 +13,7 @@ const NodeExecutionContextSchema = z.strictObject({
 });
 
 export type NodeExecutionContext = z.infer<typeof NodeExecutionContextSchema>;
-export const NODE_WORKER_EXECUTION_ENV = "AUROTRONE_NODE_WORKER_EXECUTION";
+export const NODE_WORKER_EXECUTION_ENV = "MAX_NODE_WORKER_EXECUTION";
 
 export function parseNodeExecutionContext(
   value: string | undefined,

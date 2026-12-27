@@ -12,7 +12,7 @@ describe("authenticated request dispatcher load failures", () => {
   });
 
   it("returns typed restart guidance when the running install changed", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "r13");
+    vi.stubEnv("MAX_PROFILE", "r13");
     const missingChunk = path.join(
       path.dirname(fileURLToPath(import.meta.url)),
       "missing-request-dispatch-chunk.js",
@@ -41,10 +41,10 @@ describe("authenticated request dispatcher load failures", () => {
       error: {
         code: "UNAVAILABLE",
         retryable: false,
-        message: expect.stringContaining("aurotrone --profile r13 gateway restart"),
+        message: expect.stringContaining("max --profile r13 gateway restart"),
         details: {
           code: "STALE_INSTALL",
-          restartCommand: "aurotrone --profile r13 gateway restart",
+          restartCommand: "max --profile r13 gateway restart",
         },
       },
     });

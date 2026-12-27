@@ -73,6 +73,6 @@ export function parseVitestProcessStats(
 }
 
 export function shouldPrintVitestThrottle(env: EnvMap = process.env): boolean {
-  const normalized = env.AUROTRONE_VITEST_PRINT_SYSTEM_THROTTLE?.trim().toLowerCase();
+  const normalized = env.MAX_VITEST_PRINT_SYSTEM_THROTTLE?.trim().toLowerCase();
   return normalized ? BOOLEAN_TRUE_VALUES.has(normalized) : false;
 }

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createInfoWarnErrorDebugLogger as createLog } from "../../test/helpers/mock-logger.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as immutableInstallRecord from "../infra/update-immutable-install-record.js";
 import { getUpdateSchedule, setUpdateScheduleCache } from "../infra/update-status-state.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
@@ -29,7 +29,7 @@ import type { PluginRegistry } from "../plugins/registry-types.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createLegacyLauncherFixture,
   runLegacyLauncher,
@@ -44,7 +44,7 @@ import {
 } from "./server-startup-plugins.js";
 
 const applyPluginAutoEnable = vi.hoisted(() =>
-  vi.fn((params: { config?: AurotroneConfig }) => ({
+  vi.fn((params: { config?: MaxConfig }) => ({
     config: params.config ?? {},
     changes: [] as string[],
     autoEnabledReasons: {} as Record<string, string[]>,
@@ -56,7 +56,7 @@ const resolveProviderPolicySurfaceForOwner = vi.hoisted(() =>
   vi.fn<(owner: PluginManifestRecord) => ProviderPolicySurface | null>(() => null),
 );
 const prepareGatewayPluginLoad = vi.hoisted(() =>
-  vi.fn((params: { cfg: AurotroneConfig }) => ({
+  vi.fn((params: { cfg: MaxConfig }) => ({
     pluginRegistry: createEmptyPluginRegistry(),
     gatewayMethods: ["ping"],
     resolvedConfig: params.cfg,
@@ -85,7 +85,7 @@ function channelLookupTable(channelIds: string[]): PluginLookUpTable {
   };
 }
 const pluginLookUpTable = channelLookupTable(["telegram"]);
-const resolveAurotronePackageRootSync = vi.hoisted(() => vi.fn((_params: unknown) => "/package"));
+const resolveMaxPackageRootSync = vi.hoisted(() => vi.fn((_params: unknown) => "/package"));
 const listGatewayMethods = vi.hoisted(() => vi.fn(() => ["ping"]));
 const runChannelPluginStartupMaintenance = vi.hoisted(() =>
   vi.fn(async (_params: unknown) => undefined),
@@ -117,9 +117,9 @@ vi.mock(import("../config/plugin-auto-enable.js"), async (importOriginal) => ({
   applyPluginAutoEnable,
 }));
 
-vi.mock(import("../infra/aurotrone-root.js"), async (importOriginal) => ({
+vi.mock(import("../infra/max-root.js"), async (importOriginal) => ({
   ...(await importOriginal()),
-  resolveAurotronePackageRootSync,
+  resolveMaxPackageRootSync,
 }));
 
 vi.mock(import("../infra/pairing-files.js"), async (importOriginal) => ({
@@ -168,12 +168,12 @@ vi.mock("./server-startup-session-migration.js", () => ({
   runGatewaySessionStartupMaintenance,
 }));
 
-function slackConfig(): AurotroneConfig {
+function slackConfig(): MaxConfig {
   return {
     channels: {
       slack: { enabled: true, token: "token" },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function maintenanceParams(
@@ -198,7 +198,7 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
   });
 
   it("joins admitted registry refresh when the Gateway closes during maintenance", async () => {
-    await withAurotroneTestState({ label: "startup-registry-maintenance" }, async () => {
+    await withMaxTestState({ label: "startup-registry-maintenance" }, async () => {
       const gate = createEnteredGate();
       const controller = new AbortController();
       refreshPluginRegistryAfterConfigMutation.mockImplementationOnce(gate.wait);
@@ -257,34 +257,34 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
     async () => {
       const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gateway-launcher-")));
       onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
-      const root = path.join(home, "global", "aurotrone");
+      const root = path.join(home, "global", "max");
       fs.mkdirSync(root, { recursive: true });
-      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "");
-      resolveAurotronePackageRootSync.mockReturnValueOnce(root);
+      fs.writeFileSync(path.join(root, "max.mjs"), "");
+      resolveMaxPackageRootSync.mockReturnValueOnce(root);
       vi.stubEnv("PATH", home);
       onTestFinished(() => {
         vi.unstubAllEnvs();
       });
-      const stage = path.join(home, "global", ".aurotrone-update-native-AbC123");
-      const launcher = path.join(home, "aurotrone");
+      const stage = path.join(home, "global", ".max-update-native-AbC123");
+      const launcher = path.join(home, "max");
       fs.writeFileSync(
         launcher,
-        `#!/bin/sh\nbasedir=$(dirname "$0")\nexec node  "$basedir"/'global/.aurotrone-update-native-AbC123/aurotrone.mjs' "$@"\n# cmd-shim-target=${path.join(root, "aurotrone.mjs")}\n`,
+        `#!/bin/sh\nbasedir=$(dirname "$0")\nexec node  "$basedir"/'global/.max-update-native-AbC123/max.mjs' "$@"\n# cmd-shim-target=${path.join(root, "max.mjs")}\n`,
       );
       const log = createLog();
       await runGatewayPostReadyStartupMaintenance(maintenanceParams(log));
       expect(log.info).toHaveBeenCalledWith(
-        `Repaired the aurotrone launcher ${launcher}: it still pointed at the removed update stage ${stage}.`,
+        `Repaired the max launcher ${launcher}: it still pointed at the removed update stage ${stage}.`,
       );
-      expect(fs.readFileSync(launcher, "utf8")).not.toContain(".aurotrone-update-native-");
+      expect(fs.readFileSync(launcher, "utf8")).not.toContain(".max-update-native-");
       expect(log.warn).not.toHaveBeenCalled();
     },
   );
 
   it("refreshes an installed legacy launcher without counting diagnostics or disabling rollback", async () => {
-    await withAurotroneTestState({ label: "legacy-release-launcher" }, async () => {
-      const fixture = createLegacyLauncherFixture(process.env.AUROTRONE_STATE_DIR!);
-      resolveAurotronePackageRootSync.mockReturnValueOnce(fixture.root);
+    await withMaxTestState({ label: "legacy-release-launcher" }, async () => {
+      const fixture = createLegacyLauncherFixture(process.env.MAX_STATE_DIR!);
+      resolveMaxPackageRootSync.mockReturnValueOnce(fixture.root);
       expect(runLegacyLauncher(fixture.launcher, ["gateway", "run"]).status).toBe(0);
       const trial = fs.readFileSync(fixture.trial, "utf8");
       const selected = fs.readlinkSync(fixture.slot);
@@ -302,7 +302,7 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
       expect(rollback.stderr).toContain("failed to start twice; switched back");
       expect(fs.existsSync(fixture.trial)).toBe(false);
       expect(fs.realpathSync(fixture.slot)).toBe(
-        path.join(fixture.prefix, "releases/previous/aurotrone"),
+        path.join(fixture.prefix, "releases/previous/max"),
       );
       expect(log.warn).not.toHaveBeenCalled();
     });
@@ -331,14 +331,14 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
     prepareGatewayPluginLoad.mockClear();
     listAmbientOnlyConfiguredChannelIds.mockClear();
     loadPluginLookUpTable.mockReset();
-    resolveAurotronePackageRootSync.mockReset();
+    resolveMaxPackageRootSync.mockReset();
     listGatewayMethods.mockReset();
   });
   it.each(["macos-app", "desktop-app", "container-image", undefined] as const)(
-    "advertises self-update only when the startup installation is Aurotrone-owned (%s)",
+    "advertises self-update only when the startup installation is Max-owned (%s)",
     async (owner) => {
-      await withAurotroneTestState({ label: "startup-host-update-methods" }, async () => {
-        const root = path.join(process.env.AUROTRONE_STATE_DIR!, "installation");
+      await withMaxTestState({ label: "startup-host-update-methods" }, async () => {
+        const root = path.join(process.env.MAX_STATE_DIR!, "installation");
         fs.mkdirSync(root, { recursive: true });
         const marker = {
           schemaVersion: 1,
@@ -347,13 +347,13 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
           updateHint: "Update through the example host.",
         };
         if (owner) {
-          fs.writeFileSync(path.join(root, "aurotrone-install-owner.json"), JSON.stringify(marker));
+          fs.writeFileSync(path.join(root, "max-install-owner.json"), JSON.stringify(marker));
         } else {
           setUpdateScheduleCache({
             next: { channel: "stable", autoEnabled: false, install: { kind: "host" } },
           });
         }
-        resolveAurotronePackageRootSync.mockReturnValue(root);
+        resolveMaxPackageRootSync.mockReturnValue(root);
         listGatewayMethods.mockReturnValueOnce(["ping", "update.status", "update.run"]);
 
         const result = await prepareGatewayPluginBootstrap({
@@ -380,8 +380,8 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
   it.each(["root", "release"] as const)(
     "suppresses immutable self-update without worker-backed reads (%s)",
     async (entry) => {
-      await withAurotroneTestState({ label: "startup-immutable-update-methods" }, async () => {
-        const root = path.join(process.env.AUROTRONE_STATE_DIR!, "installation");
+      await withMaxTestState({ label: "startup-immutable-update-methods" }, async () => {
+        const root = path.join(process.env.MAX_STATE_DIR!, "installation");
         const release = path.join(root, "releases", "a".repeat(40));
         const current = path.join(root, "current");
         fs.mkdirSync(release, { recursive: true });
@@ -390,7 +390,7 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
           .spyOn(immutableInstallRecord, "readImmutableInstallRecord")
           .mockRejectedValueOnce(new Error("The SQLite worker must not run before bind"));
         onTestFinished(() => inspection.mockRestore());
-        resolveAurotronePackageRootSync.mockReturnValue({ root, current, release }[entry]);
+        resolveMaxPackageRootSync.mockReturnValue({ root, current, release }[entry]);
         listGatewayMethods.mockReturnValueOnce(["ping", "update.status", "update.run"]);
         const log = createLog();
 
@@ -455,7 +455,7 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
   });
 
   it("bypasses plugin lookup when plugins are globally disabled", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...slackConfig(),
       plugins: {
         enabled: false,
@@ -491,7 +491,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
   });
 
   it("returns admitted plugins while native receipt persistence remains owned by cache cleanup", async () => {
-    await withAurotroneTestState({ label: "startup-native-receipt" }, async (state) => {
+    await withMaxTestState({ label: "startup-native-receipt" }, async (state) => {
       const fixture = createFixture(state.path("installed"), true);
       await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });
       const cache = createPluginCache();
@@ -581,7 +581,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
           bindings: { compileConfiguredBinding, matchInboundConversation: () => null },
         },
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         bindings: [
           {
             type: "acp",
@@ -667,7 +667,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
         source: "synthetic-llama-cpp",
         provider: { id: "local", create: async () => ({ provider: null }) },
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         memory: { search: { provider: "local" } },
         plugins: { entries: { "a-disabled": { enabled: false } } },
         agents: {
@@ -689,7 +689,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
               provider: "local",
               reason: "Local embeddings need a managed llama-server.",
               fixHint:
-                "Run `aurotrone models --agent helper auth login --provider llama-cpp --method local`.",
+                "Run `max models --agent helper auth login --provider llama-cpp --method local`.",
             };
       });
       const disabledPolicy = {
@@ -755,7 +755,7 @@ describe("warnUnregisteredConfiguredMemoryEmbeddingProviders", () => {
   ] as const)(
     "reports configured embedding availability (provider=%s, fallback=%s, registered=%j)",
     async (provider, fallback, providerIds, missing) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         memory: { search: { provider, fallback } },
         agents: { defaults: {} },
         models:

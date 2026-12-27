@@ -312,7 +312,7 @@ export async function runAgentFallbackCandidates(params: AgentFallbackCycleParam
           route.stage === "fallback" &&
           !route.selectionChanged &&
           runOptions.previousAttempts?.length &&
-          ((!useCliExecution && candidateAgentRuntime === "aurotrone") ||
+          ((!useCliExecution && candidateAgentRuntime === "max") ||
             !getAgentRunContext(params.runId)?.transcriptContinuation) &&
           !shouldPreserveUserFacingSessionStateForInputProvenance(queuedRun.inputProvenance)
         ) {

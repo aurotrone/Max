@@ -1,5 +1,5 @@
-import { runWithAurotroneStateLeaseWorker } from "../state/aurotrone-state-lease-worker-operation.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runWithMaxStateLeaseWorker } from "../state/max-state-lease-worker-operation.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type { PluginMetadataLeaseContext } from "./plugin-lifecycle-lease.js";
 import type { PluginSourceSnapshotDescriptor } from "./plugin-source-snapshot.types.js";
 
@@ -9,10 +9,10 @@ export async function updatePluginSnapshotCandidates(params: {
   operation: "read" | "retain" | "release";
   candidates?: readonly Omit<PluginSourceSnapshotDescriptor, "installedRevision">[];
 }): Promise<PluginSourceSnapshotDescriptor[]> {
-  const context = captureAurotroneStateWorkerContext({
-    env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir },
+  const context = captureMaxStateWorkerContext({
+    env: { ...process.env, MAX_STATE_DIR: params.stateDir },
   });
-  return await runWithAurotroneStateLeaseWorker(
+  return await runWithMaxStateLeaseWorker(
     params.lease.stateLease,
     context,
     (scope, identity) =>

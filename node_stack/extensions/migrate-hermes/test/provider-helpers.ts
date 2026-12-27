@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
 
 function noop() {}
 
@@ -30,11 +30,11 @@ export async function writeFile(filePath: string, content: string) {
 }
 
 export function makeConfigRuntime(
-  config: AurotroneConfig,
-  onWrite?: (next: AurotroneConfig) => void,
+  config: MaxConfig,
+  onWrite?: (next: MaxConfig) => void,
 ): NonNullable<MigrationProviderContext["runtime"]> {
-  const commitConfig = (next: AurotroneConfig) => {
-    (Object.keys(config) as Array<keyof AurotroneConfig>).forEach((key) => delete config[key]);
+  const commitConfig = (next: MaxConfig) => {
+    (Object.keys(config) as Array<keyof MaxConfig>).forEach((key) => delete config[key]);
     Object.assign(config, next);
     onWrite?.(next);
   };
@@ -47,7 +47,7 @@ export function makeConfigRuntime(
         mutate,
       }: {
         afterWrite?: unknown;
-        mutate: (draft: AurotroneConfig, context: unknown) => Promise<unknown> | void;
+        mutate: (draft: MaxConfig, context: unknown) => Promise<unknown> | void;
       }) => {
         const next = structuredClone(config);
         const result = await mutate(next, {
@@ -68,7 +68,7 @@ export function makeConfigRuntime(
         nextConfig,
       }: {
         afterWrite?: unknown;
-        nextConfig: AurotroneConfig;
+        nextConfig: MaxConfig;
       }) => {
         commitConfig(nextConfig);
         return { afterWrite, followUp: { mode: "auto", requiresRestart: false }, nextConfig };
@@ -81,12 +81,12 @@ export function makeContext(params: {
   source: string;
   stateDir: string;
   workspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includeSecrets?: boolean;
   overwrite?: boolean;
   itemKinds?: string[];
   targetAgentId?: string;
-  model?: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["model"];
+  model?: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["model"];
   reportDir?: string;
   runtime?: MigrationProviderContext["runtime"];
 }): MigrationProviderContext {
@@ -99,7 +99,7 @@ export function makeContext(params: {
           ...(params.model !== undefined ? { model: params.model } : {}),
         },
       },
-    } as AurotroneConfig);
+    } as MaxConfig);
   return {
     config,
     stateDir: params.stateDir,

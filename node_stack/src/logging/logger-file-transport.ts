@@ -2,8 +2,8 @@ import fs from "node:fs";
 import { lstat, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { appendRegularFileSync } from "@aurotrone/fs-safe/advanced";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { appendRegularFileSync } from "@max/fs-safe/advanced";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { resolveStateDir } from "../config/state-dir.js";
 import { registerProcessExitCleanup } from "../infra/process-exit-cleanup.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -247,14 +247,14 @@ function getCurrentLogFileBytesSync(file: string): number {
 
 function buildDroppedMarker(target: FileLogQueueEntry, count: number): FileLogQueueEntry {
   const date = new Date();
-  const message = `[aurotrone] file log queue overflow; dropped ${count} oldest record${count === 1 ? "" : "s"}`;
+  const message = `[max] file log queue overflow; dropped ${count} oldest record${count === 1 ? "" : "s"}`;
   const record = {
     0: message,
     _meta: {
       date,
       hostname: target.hostname,
       logLevelName: "WARN",
-      name: "aurotrone",
+      name: "max",
     },
     time: formatTimestamp(date, { style: "long" }),
     hostname: target.hostname,
@@ -287,7 +287,7 @@ function warnAboutRotationFailure(entry: FileLogQueueEntry, synchronous: boolean
     return;
   }
   warnedRotationFiles.set(entry.file, entry.maxFileBytes);
-  const message = `[aurotrone] log file rotation failed; continuing writes file=${entry.file} maxFileBytes=${entry.maxFileBytes}`;
+  const message = `[max] log file rotation failed; continuing writes file=${entry.file} maxFileBytes=${entry.maxFileBytes}`;
   writeFileTransportWarning(message, synchronous);
 }
 
@@ -304,10 +304,10 @@ function warnAboutDroppedRecords(
     return;
   }
   const message = saturated
-    ? "[aurotrone] log file append failure diagnostics saturated; suppressing new file targets"
+    ? "[max] log file append failure diagnostics saturated; suppressing new file targets"
     : resolutionError !== undefined
-      ? `[aurotrone] log directory unavailable; records dropped (file=${entry.file}): ${coerceErrorMessage(resolutionError)}`
-      : `[aurotrone] log file append failed; records dropped; check that the path is a writable regular file; file=${entry.file}`;
+      ? `[max] log directory unavailable; records dropped (file=${entry.file}): ${coerceErrorMessage(resolutionError)}`
+      : `[max] log file append failed; records dropped; check that the path is a writable regular file; file=${entry.file}`;
   if (!writeFileTransportWarning(message, synchronous)) {
     return;
   }
@@ -608,7 +608,7 @@ function drainFileLogQueueSync(): void {
 }
 
 export const fileLogTransport = resolveGlobalSingleton(
-  Symbol.for("aurotrone.fileLogTransport"),
+  Symbol.for("max.fileLogTransport"),
   () => {
     if (process.env.VITEST !== "true") {
       installProcessHooks();

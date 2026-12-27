@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { releaseQaCredentialLease } from "../shared/credential-lease-cleanup.js";
 import {
@@ -134,11 +134,11 @@ export async function createDiscordQaTransportAdapter(
         }
         await activeE2eSession.driver.send({
           text: input.text,
-          mention: input.text.includes("@aurotrone"),
+          mention: input.text.includes("@max"),
         });
         assertActive();
       } else {
-        const text = input.text.replaceAll("@aurotrone", `<@${runtimeEnv.sutApplicationId}>`);
+        const text = input.text.replaceAll("@max", `<@${runtimeEnv.sutApplicationId}>`);
         const sent = await sendChannelMessage(
           runtimeEnv.driverBotToken,
           runtimeEnv.channelId,
@@ -155,7 +155,7 @@ export async function createDiscordQaTransportAdapter(
     },
     resetTransport: () => undefined,
     createGatewayConfig: () =>
-      buildDiscordQaConfig({} as AurotroneConfig, {
+      buildDiscordQaConfig({} as MaxConfig, {
         guildId: runtimeEnv.guildId,
         channelId: runtimeEnv.channelId,
         driverBotId: driverIdentity.id,

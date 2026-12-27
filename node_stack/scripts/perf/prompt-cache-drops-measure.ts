@@ -4,7 +4,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { createAnthropicMessagesTransportStreamFn } from "../../packages/ai/src/transports/anthropic-transport-stream.js";
 import { prepareSystemAgentRunAdmission } from "../../src/agents/admitted-run-context.js";
 import { buildBootstrapBudgetState } from "../../src/agents/bootstrap-budget.js";
@@ -29,8 +29,8 @@ import {
   getAgentRunLifecycleGeneration,
 } from "../../src/infra/agent-run-registry.js";
 import type { Model } from "../../src/llm/types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../src/state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../../src/state/max-agent-db.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { snapshotProviderPrefix } from "../e2e/lib/anthropic-cache/prefix-stability.mts";
 
 const { values } = parseArgs({
@@ -71,7 +71,7 @@ configureAiTransportHost({
 });
 const stream = createAnthropicMessagesTransportStreamFn();
 try {
-  await withAurotroneTestState({ label: "prompt-cache-drops" }, async (state) => {
+  await withMaxTestState({ label: "prompt-cache-drops" }, async (state) => {
     const config = {
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       plugins: { enabled: false },
@@ -91,7 +91,7 @@ try {
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "max-agent.sqlite"),
       };
       const sessionEntry = {
         sessionId,
@@ -108,7 +108,7 @@ try {
       for (let turn = 0; turn < turns; turn++) {
         if (turn === Math.floor(turns / 2)) {
           clearEmbeddedSessionPromptStates([sessionId]);
-          await closeAurotroneAgentDatabasesAsync(state.stateDir);
+          await closeMaxAgentDatabasesAsync(state.stateDir);
           manager = await SessionManager.openAsync(target, state.workspaceDir);
         }
         const phase = turn % 5;

@@ -3,12 +3,12 @@ import type { ExecutionIdentityContextV1 } from "../../packages/gateway-protocol
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { activityRunInspectorSearch } from "../../ui/src/pages/activity/run-inspector-model.js";
 import { presentExecutionDecisionReceiptsInDatabase } from "../audit/execution-decision-receipts.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { deviceDecision } from "./operator-approval-resolution.test-support.js";
 import {
   forceDenyOperatorApproval,
@@ -21,14 +21,14 @@ import {
 } from "./operator-approval-store.receipts.js";
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function databaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-approval-receipts-") } };
+  return { env: { MAX_STATE_DIR: tempDirs.make("max-approval-receipts-") } };
 }
 
 function approval(id: string): Parameters<typeof insertOperatorApproval>[0]["approval"] {
@@ -109,7 +109,7 @@ describe("operator approval decision receipts", () => {
         databaseOptions: database,
       });
       const receipt = pageOperatorApprovalReceiptsForRunInDatabase(
-        openAurotroneStateDatabase(database).db,
+        openMaxStateDatabase(database).db,
         { context, limit: 1, nowMs: 3_000 },
       ).entries[0]?.receipt;
       expect(receipt?.remediation).toEqual([
@@ -178,12 +178,12 @@ describe("operator approval decision receipts", () => {
       nowMs: 2_006,
       databaseOptions: database,
     });
-    openAurotroneStateDatabase(database)
+    openMaxStateDatabase(database)
       .db.prepare("UPDATE operator_approvals SET presentation_json = ? WHERE approval_id = ?")
       .run("{", "payload-corrupt");
 
     const page = pageOperatorApprovalReceiptsForRunInDatabase(
-      openAurotroneStateDatabase(database).db,
+      openMaxStateDatabase(database).db,
       { context, limit: 20, nowMs: 3_000 },
     );
     const receipts = page.entries.map((entry) => entry.receipt);
@@ -198,7 +198,7 @@ describe("operator approval decision receipts", () => {
     ]);
     expect(page.entries).toHaveLength(receipts.length);
     expect(
-      summarizeOperatorApprovalReceiptsForRunInDatabase(openAurotroneStateDatabase(database).db, {
+      summarizeOperatorApprovalReceiptsForRunInDatabase(openMaxStateDatabase(database).db, {
         context,
         nowMs: 3_000,
       }),
@@ -245,7 +245,7 @@ describe("operator approval decision receipts", () => {
       expect(encoded).not.toContain(secret);
     }
 
-    const db = openAurotroneStateDatabase(database).db;
+    const db = openMaxStateDatabase(database).db;
     const displays = presentExecutionDecisionReceiptsInDatabase(db, {
       schema: {
         cronRunReceipts: tableExists(db, "cron_run_receipts"),
@@ -284,7 +284,7 @@ describe("operator approval decision receipts", () => {
       ),
     ).toMatchObject({ outcome: "already-resolved", retry: "conflict" });
     expect(
-      pageOperatorApprovalReceiptsForRunInDatabase(openAurotroneStateDatabase(database).db, {
+      pageOperatorApprovalReceiptsForRunInDatabase(openMaxStateDatabase(database).db, {
         context,
         limit: 10,
         nowMs: 2_001,
@@ -310,7 +310,7 @@ describe("operator approval decision receipts", () => {
     }
 
     expect(
-      summarizeOperatorApprovalReceiptsForRunInDatabase(openAurotroneStateDatabase(database).db, {
+      summarizeOperatorApprovalReceiptsForRunInDatabase(openMaxStateDatabase(database).db, {
         context,
         nowMs: 3_000,
       }),
@@ -327,7 +327,7 @@ describe("operator approval decision receipts", () => {
       await insertOperatorApproval({ approval: approval(id), databaseOptions: database });
       await resolveOperatorApproval(deviceDecision(id, "deny", "reviewer", 2_000, database));
     }
-    const db = openAurotroneStateDatabase(database).db;
+    const db = openMaxStateDatabase(database).db;
     db.exec("UPDATE operator_approvals SET rowid = 100 WHERE approval_id = 'page-a'");
     db.exec("DELETE FROM operator_approvals WHERE approval_id = 'page-c'");
     await insertOperatorApproval({ approval: approval("page-c"), databaseOptions: database });
@@ -341,7 +341,7 @@ describe("operator approval decision receipts", () => {
     );
 
     const first = pageOperatorApprovalReceiptsForRunInDatabase(
-      openAurotroneStateDatabase(database).db,
+      openMaxStateDatabase(database).db,
       { context, limit: 1, nowMs: 3_000 },
     );
     expect(first.entries[0]?.receipt.receiptId).toContain("approval:");
@@ -370,7 +370,7 @@ describe("operator approval decision receipts", () => {
       encodeURIComponent(first.entries[0]?.receipt.receiptId ?? ""),
     );
     expect(
-      pageOperatorApprovalReceiptsForRunInDatabase(openAurotroneStateDatabase(database).db, {
+      pageOperatorApprovalReceiptsForRunInDatabase(openMaxStateDatabase(database).db, {
         context,
         after: first.nextCursor,
         limit: 2,
@@ -398,7 +398,7 @@ describe("operator approval decision receipts", () => {
         approval: approval(`binding-${bindingState}`),
         databaseOptions: database,
       });
-      const db = openAurotroneStateDatabase(database).db;
+      const db = openMaxStateDatabase(database).db;
       if (bindingState === "missing") {
         db.prepare("DELETE FROM operator_approval_execution_identities").run();
       } else if (bindingState === "malformed") {
@@ -416,7 +416,7 @@ describe("operator approval decision receipts", () => {
       );
 
       expect(
-        pageOperatorApprovalReceiptsForRunInDatabase(openAurotroneStateDatabase(database).db, {
+        pageOperatorApprovalReceiptsForRunInDatabase(openMaxStateDatabase(database).db, {
           context,
           limit: 10,
           nowMs: 4_000,
@@ -428,8 +428,8 @@ describe("operator approval decision receipts", () => {
           missingEvidence: ["decision.execution_link"],
         }),
       ]);
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 });

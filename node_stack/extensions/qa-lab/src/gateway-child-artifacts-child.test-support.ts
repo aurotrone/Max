@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  openAurotroneAgentDatabase,
-  openAurotroneStateDatabase,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  openMaxAgentDatabase,
+  openMaxStateDatabase,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { cleanupQaGatewayTempRoots } from "./gateway-child-artifacts.js";
 import { stageQaLiveApiKeyProfiles } from "./providers/live-frontier/auth.js";
 import { readQaAuthProfiles } from "./providers/shared/auth-store.js";
@@ -28,15 +28,15 @@ const stores = await Promise.all(
   roots.map(async (root) => {
     const stateDir = path.join(root, "state");
     const agentDir = path.join(stateDir, "agents", "qa", "agent");
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const env = { MAX_STATE_DIR: stateDir };
     return {
       agentDir,
-      agent: openAurotroneAgentDatabase({
+      agent: openMaxAgentDatabase({
         agentId: "qa",
         env,
-        path: path.join(agentDir, "aurotrone-agent.sqlite"),
+        path: path.join(agentDir, "max-agent.sqlite"),
       }),
-      shared: openAurotroneStateDatabase({ env }),
+      shared: openMaxStateDatabase({ env }),
       profiles: await readQaAuthProfiles(agentDir),
     };
   }),

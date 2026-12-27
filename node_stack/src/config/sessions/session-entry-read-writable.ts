@@ -2,11 +2,11 @@ import path from "node:path";
 import { readSqliteDatabaseWriteTokenForPath } from "../../infra/sqlite-database-admission.js";
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import type { AgentDatabaseRegistryChange } from "../../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type {
@@ -60,7 +60,7 @@ export async function readSessionEntryInWorker(
     if (!agentId) {
       throw new Error("Cannot resolve SQLite session scope without an agent id");
     }
-    storePath = resolveAurotroneAgentSqlitePath({ agentId, env });
+    storePath = resolveMaxAgentSqlitePath({ agentId, env });
   }
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
@@ -72,7 +72,7 @@ export async function readSessionEntryInWorker(
       const sessionKey = resolveSqliteSessionKey(scope.sessionKey, target.logicalAgentId);
       const options = { ...target.database, env };
       const targetIdentity = await readDatabasePathIdentity(options.path);
-      const execution = await captureAurotroneAgentDatabaseExecutionAsync(
+      const execution = await captureMaxAgentDatabaseExecutionAsync(
         options,
         toAgentExecutionConstraints(targetIdentity),
       );
@@ -92,7 +92,7 @@ export async function readSessionEntryInWorker(
       let entry: SessionEntry | undefined;
       let readTarget: SessionEntryTargetPatchScope | undefined;
       try {
-        entry = await runAurotroneAgentWorkerWrite(options, async () => {
+        entry = await runMaxAgentWorkerWrite(options, async () => {
           await owner.refreshBeforeDispatch(() => execution.assertCurrent());
           execution.assertCurrent();
           await execution.prepare(source);

@@ -1,8 +1,8 @@
 import {
   normalizeUsage,
   type AgentHarnessAttemptResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type MuseCompletionUsage = { prompt: number; total: number; reasoning: number };
 

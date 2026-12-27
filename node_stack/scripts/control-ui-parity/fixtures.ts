@@ -189,8 +189,8 @@ export const parityBaseScenario: NativeControlUiMockGatewayScenario = {
     "forge.preview",
     "forge.detail",
     "webSearch.status",
-    "aurotrone.chat",
-    "aurotrone.chat.history",
+    "max.chat",
+    "max.chat.history",
   ],
   models: [
     { id: "gpt-5.5", name: "gpt-5.5", provider: "openai" },
@@ -279,17 +279,17 @@ export const parityBaseScenario: NativeControlUiMockGatewayScenario = {
       hasMore: false,
       nextOffset: null,
     },
-    "aurotrone.chat": {
+    "max.chat": {
       sessionId: "parity-custodian",
-      reply: "How can I help with your Aurotrone setup?",
+      reply: "How can I help with your Max setup?",
       action: "none",
     },
-    "aurotrone.chat.history": { turns: [] },
+    "max.chat.history": { turns: [] },
     "webSearch.status": {
       enabled: true,
       provider: null,
       agentId: "main",
-      model: { provider: "openai", id: "gpt-5.5", runtime: "aurotrone", runtimeLabel: "Aurotrone" },
+      model: { provider: "openai", id: "gpt-5.5", runtime: "max", runtimeLabel: "Max" },
       route: {
         kind: "managed",
         provider: "parallel-free",

@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   readRuntimeConfig as getRuntimeConfig,
   getRuntimeConfigSourceSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import { assertCdpEndpointAllowed, redactCdpUrl } from "./cdp.helpers.js";
-import { resolveAurotroneUserDataDir } from "./chrome.js";
+import { resolveMaxUserDataDir } from "./chrome.js";
 import type { BrowserCreateProfileResult, BrowserDeleteProfileResult } from "./client.js";
 import {
   createBrowserProfileConfig,
@@ -49,7 +49,7 @@ type CreateProfileParams = {
   color?: string;
   cdpUrl?: string;
   userDataDir?: string;
-  driver?: "aurotrone" | "existing-session";
+  driver?: "max" | "existing-session";
 };
 
 type CreateProfileResult = BrowserCreateProfileResult & {
@@ -224,8 +224,8 @@ export function createBrowserProfilesService(ctx: BrowserRouteContext) {
       await deleteBrowserProfileConfig({ name, expected });
       delete state.resolved.profiles[name];
       try {
-        if (resolved?.cdpIsLoopback && resolved.driver === "aurotrone" && !resolved.attachOnly) {
-          const userDataDir = resolveAurotroneUserDataDir(name);
+        if (resolved?.cdpIsLoopback && resolved.driver === "max" && !resolved.attachOnly) {
+          const userDataDir = resolveMaxUserDataDir(name);
           const profileDir = path.dirname(userDataDir);
           if (fs.existsSync(profileDir)) {
             try {

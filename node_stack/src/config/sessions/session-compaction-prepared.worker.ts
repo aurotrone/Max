@@ -1,12 +1,12 @@
-import type { WorkerTaskControl } from "@aurotrone/worker-runtime/worker";
+import type { WorkerTaskControl } from "@max/worker-runtime/worker";
 import {
   collectCompactionPreparationEntryFact,
   prepareCompactionEntryFacts,
   type CompactionPreparationEntryFact,
 } from "../../../packages/agent-core/src/harness/compaction/compaction-preparation.js";
 import type { SessionHeader } from "../../agents/sessions/session-manager-types.js";
-import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { assertMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import { readSessionTranscriptCompactionPlanInTransaction } from "./session-accessor.sqlite-active-context-read.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope-helpers.js";
 import { assertSessionTranscriptHot } from "./session-cold-storage-state.js";
@@ -35,10 +35,10 @@ export async function readPreparedSessionCompaction(
   return await control.runNativeSection(() => {
     control.throwIfCancelled();
     const reads = { extractedRows: 0, extractedBytes: 0, selectedRows: 0, selectedBytes: 0 };
-    const result = withAurotroneAgentDatabaseReadOnly(
+    const result = withMaxAgentDatabaseReadOnly(
       (database) => {
         if (request.expectedIdentity) {
-          assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
+          assertMaxAgentDatabaseIdentity(database, request.expectedIdentity);
         }
         assertSessionTranscriptHot(database.db, request.resolvedScope.sessionId);
         const facts = new Map<number, PreflightEntryFact>();

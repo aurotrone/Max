@@ -10,12 +10,12 @@ import * as harness from "../src/agents/decision-inference.test-support.js";
 import { isRecordedModelFallbackStop } from "../src/agents/model-fallback-stop.js";
 import * as builtIn from "../src/agents/model-profiles/built-in.js";
 import { withPreparedModelInference } from "../src/agents/prepared-model-inference.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { withEnvAsync } from "../src/test-utils/env.js";
 import { VERSION } from "../src/version.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
-const traceKey = Symbol.for("aurotrone.test.onnx-prepared-decisions");
+const traceKey = Symbol.for("max.test.onnx-prepared-decisions");
 const roots = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     await harness.resetDecisionTestRuntime(traceKey);
@@ -79,7 +79,7 @@ it("runs the registered native ONNX worker and joins cancellation before replace
     "decision-consumer",
     traceKey,
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     diagnostics: { enabled: true },
     agents: {
       defaults: { decisionModel: `onnx/${modelId}`, workspace: path.join(root, "workspace") },
@@ -104,7 +104,7 @@ it("runs the registered native ONNX worker and joins cancellation before replace
         : [],
     );
   syncBuiltinESMExports();
-  const env = harness.decisionEnv(root, { AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION });
+  const env = harness.decisionEnv(root, { MAX_COMPATIBILITY_HOST_VERSION: VERSION });
   await withEnvAsync(env, async () => {
     const registry = await harness.activateDecisionRegistry(cfg, {
       env,

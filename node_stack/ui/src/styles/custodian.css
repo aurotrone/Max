@@ -1,4 +1,4 @@
-aurotrone-custodian-page {
+max-custodian-page {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -54,13 +54,13 @@ aurotrone-custodian-page {
   text-align: center;
 }
 
-.custodian__setup-state aurotrone-mascot,
-.custodian__mark aurotrone-mascot,
-.custodian__mascot-avatar aurotrone-mascot {
+.custodian__setup-state max-mascot,
+.custodian__mark max-mascot,
+.custodian__mascot-avatar max-mascot {
   display: block;
 }
 
-.custodian__setup-state aurotrone-mascot {
+.custodian__setup-state max-mascot {
   margin-bottom: 4px;
 }
 
@@ -93,7 +93,7 @@ aurotrone-custodian-page {
   font-size: 18px;
 }
 
-.custodian > aurotrone-custodian-surface {
+.custodian > max-custodian-surface {
   display: block;
   height: 100%;
 }

@@ -71,7 +71,7 @@ describe("qa compaction scenario catalog", () => {
     ).toBe(pass);
   });
 
-  it("assigns compaction retry and pruning to Aurotrone with an early Codex gap", () => {
+  it("assigns compaction retry and pruning to Max with an early Codex gap", () => {
     const scenario = requireFlowScenario(readQaScenarioById("compaction-retry-mutating-tool"));
     const flow = JSON.stringify(scenario.execution.flow);
     const actions = scenario.execution.flow?.steps[0]?.actions ?? [];
@@ -177,7 +177,7 @@ describe("qa compaction scenario catalog", () => {
       { call: "qaImport", args: ["./errors.js"], saveAs: "qaErrors" },
       { throw: { expr: expect.stringContaining(`QaSuiteScenarioSkipError('${knownGap}')`) } },
     ]);
-    expect(readFlowAssertExpression(actions[1])).toContain("env.runtimeId === 'aurotrone'");
+    expect(readFlowAssertExpression(actions[1])).toContain("env.runtimeId === 'max'");
 
     const knownGapIndex = flow.indexOf(knownGap);
     const gatewayWorkIndex = flow.indexOf('"call":"waitForGatewayHealthy"');

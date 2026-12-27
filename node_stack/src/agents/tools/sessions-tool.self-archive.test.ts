@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   loadSessionEntry,
@@ -24,7 +24,7 @@ import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
 import { createSessionsTool } from "./sessions-tool.js";
 import { withSessionToolTestCaller } from "./sessions-tool.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-tool-self-archive-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-sessions-tool-self-archive-");
 const authority = (profileId: string, scopes = ["operator.write"], signal?: AbortSignal) =>
   createTestOperatorAuthority({
     profileId,
@@ -249,8 +249,8 @@ describe("sessions tool self-snooze", () => {
               excludeFromContext: true,
               content:
                 outcome === "failed"
-                  ? "The requested snooze time isn’t set. Ask Aurotrone to try again."
-                  : "Aurotrone couldn’t confirm the snooze. Check whether this session is snoozed before asking for a new time.",
+                  ? "The requested snooze time isn’t set. Ask Max to try again."
+                  : "Max couldn’t confirm the snooze. Check whether this session is snoozed before asking for a new time.",
               details: { operation: "snooze", outcome },
             }),
           ],

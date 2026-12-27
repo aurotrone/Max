@@ -5,14 +5,14 @@ import net, { type AddressInfo } from "node:net";
 import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
-import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred as deferred } from "max/plugin-sdk/extension-shared";
 import {
   PROXY_FIXTURE_CERTIFICATE as RELAY_TEST_TLS_CERT,
   PROXY_FIXTURE_KEY as RELAY_TEST_TLS_KEY,
   useAutoCleanupTempDirTracker,
-} from "aurotrone/plugin-sdk/test-env";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { type WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/test-env";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { type WebSocket, WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SlackSendIdentity } from "../send.js";
 import {
@@ -461,8 +461,8 @@ describe("Slack relay proxy environment", () => {
         const caFile = path.join(tempDirs.make("slack-relay-proxy-ca-"), "proxy-ca.pem");
         fs.writeFileSync(caFile, PROXY_TEST_TLS_CERT, "utf8");
         vi.stubEnv("HTTPS_PROXY", `https://${fixture.proxyHost}`);
-        vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-        vi.stubEnv("AUROTRONE_PROXY_CA_FILE", caFile);
+        vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+        vi.stubEnv("MAX_PROXY_CA_FILE", caFile);
       } else if (route === "authenticated") {
         const { username, password } = PROXY_TEST_CREDENTIALS;
         vi.stubEnv("HTTPS_PROXY", `http://${username}:${password}@${fixture.proxyHost}`);
@@ -503,8 +503,8 @@ describe("Slack relay proxy environment", () => {
         "HTTPS_PROXY",
         untrusted ? `https://${fixture.proxyHost}` : "socks5://proxy.example.test:1080",
       );
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", undefined);
+      vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
+      vi.stubEnv("MAX_PROXY_CA_FILE", undefined);
       const firstStatus = deferred<Record<string, unknown>>();
       const monitor = startRelayMonitor(fixture, (status) => firstStatus.resolve(status));
       try {

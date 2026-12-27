@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatCliCommand } from "../cli/command-format.js";
 import { normalizeProfileName } from "../cli/profile-utils.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   deriveDeviceIdFromPublicKey,
   normalizeDevicePublicKeyBase64Url,
@@ -19,7 +19,7 @@ import {
   formatBrowserPairCode,
   type BrowserPairAction,
 } from "../shared/browser-pair.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_BROWSER_PAIR,
   AUTH_RATE_LIMIT_SCOPE_BROWSER_PAIR_COLLECT,
@@ -77,8 +77,8 @@ export function buildBrowserPairCommand(
   code: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const displayCode = formatBrowserPairCode(code, normalizeProfileName(env.AUROTRONE_PROFILE));
-  return formatCliCommand(`aurotrone pair ${displayCode}`, { ...env, AUROTRONE_PROFILE: undefined });
+  const displayCode = formatBrowserPairCode(code, normalizeProfileName(env.MAX_PROFILE));
+  return formatCliCommand(`max pair ${displayCode}`, { ...env, MAX_PROFILE: undefined });
 }
 
 function boundedMetadata(value: string | undefined): string | undefined {
@@ -89,7 +89,7 @@ export async function handleBrowserPairHttpRequest(params: {
   req: IncomingMessage;
   res: ServerResponse;
   action: BrowserPairAction;
-  config: AurotroneConfig;
+  config: MaxConfig;
   clientIp: string | undefined;
   rateLimiter?: AuthRateLimiter;
 }): Promise<boolean> {
@@ -133,7 +133,7 @@ export async function handleBrowserPairHttpRequest(params: {
         sendJson(res, 400, { error: "invalid_request" });
         return;
       }
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       if (action === "start") {
         if (params.config.gateway?.roles?.default) {
           sendJson(res, 409, {

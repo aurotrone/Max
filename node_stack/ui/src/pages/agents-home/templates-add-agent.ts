@@ -1,9 +1,9 @@
 import {
   GatewayProtocolRequestError,
   isGatewayProtocolResponseError,
-} from "@aurotrone/gateway-client/browser";
-import type { TemplatesAddApplyResult } from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import type { TemplatesAddApplyResult } from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { readAuroHubRiskAcknowledgementRequiredError } from "../../../../packages/gateway-protocol/src/aurohub-trust-error-details.js";
 import {
   selectNextTemplateAgentId,

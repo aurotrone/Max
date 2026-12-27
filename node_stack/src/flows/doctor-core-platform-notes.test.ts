@@ -7,7 +7,7 @@ import { applyCliProfileEnv } from "../cli/profile.js";
 import { runDoctorLintCli } from "../commands/doctor-lint.js";
 import { renderTriagePrompt } from "../commands/triage-prompt.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   execSystemctlMock,
   execSystemctlUserMock,
@@ -19,7 +19,7 @@ import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
 const checkId = "core/doctor/gateway-services/platform-notes";
 
-function detect(cfg: AurotroneConfig = {}) {
+function detect(cfg: MaxConfig = {}) {
   const check = CORE_HEALTH_CHECKS.find((entry) => entry.id === checkId);
   expect(check).toBeDefined();
   return check!.detect({ mode: "lint", runtime, cfg });
@@ -47,15 +47,15 @@ let unitPath: string;
 beforeEach(async () => {
   resetServiceAuditMocks();
   const account = os.userInfo();
-  home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-platform-"));
+  home = await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-platform-"));
   vi.spyOn(os, "userInfo").mockReturnValue({ ...account, homedir: home });
   mockProcessPlatform("linux");
   for (const key of ["HOME", "STATE_DIR", "CONFIG_PATH", "PROFILE", "SYSTEMD_UNIT"]) {
-    vi.stubEnv(`AUROTRONE_${key}`, undefined);
+    vi.stubEnv(`MAX_${key}`, undefined);
   }
   vi.stubEnv("HOME", home);
   vi.stubEnv("XDG_CONFIG_HOME", undefined);
-  unitPath = path.join(home, ".config", "systemd", "user", "aurotrone-gateway.service");
+  unitPath = path.join(home, ".config", "systemd", "user", "max-gateway.service");
   await fs.mkdir(path.dirname(unitPath), { recursive: true });
 });
 
@@ -69,7 +69,7 @@ it("reports the host shutdown cap without a Gateway reinstall hint", async () =>
   await fs.writeFile(unitPath, "[Service]\nKillMode=mixed\n");
   execSystemctlUserMock.mockResolvedValue({
     stdout:
-      "LoadState=loaded\nKillMode=mixed\nControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/aurotrone-gateway.service\n",
+      "LoadState=loaded\nKillMode=mixed\nControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/max-gateway.service\n",
     stderr: "",
     code: 0,
     termination: "exit",
@@ -95,13 +95,13 @@ it.each(["legacy", "profile"])("triages %s read-only", async (scenario) => {
   if (profile) {
     const profileEnv = { ...process.env };
     applyCliProfileEnv({ profile: "upgrade-proof", env: profileEnv, homedir: () => home });
-    for (const name of ["AUROTRONE_PROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]) {
+    for (const name of ["MAX_PROFILE", "MAX_STATE_DIR", "MAX_CONFIG_PATH"]) {
       vi.stubEnv(name, profileEnv[name]);
     }
     effectiveUnit("control-group", "loaded");
   }
   const file = profile
-    ? path.join(path.dirname(unitPath), "aurotrone-gateway-upgrade-proof.service")
+    ? path.join(path.dirname(unitPath), "max-gateway-upgrade-proof.service")
     : unitPath;
   const unit = profile ? "[Service]\nKillMode=mixed\n" : legacyUnit;
   await fs.writeFile(file, unit);
@@ -118,14 +118,14 @@ it.each(["legacy", "profile"])("triages %s read-only", async (scenario) => {
     bundle: { kind: "skipped" },
     redaction: {
       env: process.env,
-      stateDir: path.join(home, profile ? ".aurotrone-upgrade-proof" : ".aurotrone"),
+      stateDir: path.join(home, profile ? ".max-upgrade-proof" : ".max"),
     },
   });
   for (const text of [
     "KillMode=mixed",
     "drop-ins separately",
     profile
-      ? "aurotrone --profile upgrade-proof gateway install --force"
+      ? "max --profile upgrade-proof gateway install --force"
       : "gateway install --force",
   ]) {
     expect(prompt).toContain(text);
@@ -150,10 +150,10 @@ it.each([
     effectiveUnit(mode, loadState);
   }
   if (scope === "nix") {
-    vi.stubEnv("AUROTRONE_NIX_MODE", "1");
+    vi.stubEnv("MAX_NIX_MODE", "1");
   }
   if (scope === "relocated") {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "other-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, "other-state"));
   }
   expect(await detect(scope === "remote" ? { gateway: { mode: "remote" } } : {})).toEqual([]);
   expect(resolveNodeRuntimeInfoMock).not.toHaveBeenCalled();
@@ -163,10 +163,10 @@ it.each([
 });
 it("reports the unit through Doctor JSON while keeping warnings nonblocking at the updater error threshold", async () => {
   await fs.writeFile(unitPath, legacyUnit);
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   await fs.mkdir(stateDir, { recursive: true });
   await fs.writeFile(
-    path.join(stateDir, "aurotrone.json"),
+    path.join(stateDir, "max.json"),
     JSON.stringify({ gateway: { mode: "local" }, plugins: { enabled: false } }),
   );
   let output = "";

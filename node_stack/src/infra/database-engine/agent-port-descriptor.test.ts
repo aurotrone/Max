@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterAll, expect, it } from "vitest";
 import { memoryTextSearchSchema } from "../../../packages/memory-host-sdk/src/host/memory-search-schema.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion } from "../../state/aurotrone-agent-db-contract.js";
-import { seedAurotroneAgentSchemaV21 } from "../../state/aurotrone-agent-schema-v21.test-support.js";
-import { repairSessionWindowOrphans } from "../../state/aurotrone-agent-session-window-repair.js";
+import { MAX_AGENT_SCHEMA_VERSION as currentVersion } from "../../state/max-agent-db-contract.js";
+import { seedMaxAgentSchemaV21 } from "../../state/max-agent-schema-v21.test-support.js";
+import { repairSessionWindowOrphans } from "../../state/max-agent-session-window-repair.js";
 import { seedAgentV30Schema } from "../../state/schema-migration.test-support.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import {
@@ -36,7 +36,7 @@ it.each(["port", "orphan-window repair"])(
           : repairSessionWindowOrphans(db, "retained.sqlite", () => {}, true),
       ),
     ).rejects.toThrow(
-      /Agent schema markers disagree.*stop the Gateway.*preserve the state directory.*aurotrone backup restore <archive\.tar\.gz> --target <fresh-directory>.*repair-and-recovery#agent-schema-markers-disagree/,
+      /Agent schema markers disagree.*stop the Gateway.*preserve the state directory.*max backup restore <archive\.tar\.gz> --target <fresh-directory>.*repair-and-recovery#agent-schema-markers-disagree/,
     );
     expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(currentVersion);
     expect(db.prepare("SELECT schema_version FROM schema_meta").get()?.schema_version).toBe(
@@ -174,7 +174,7 @@ it.each([21, currentVersion])(
     {
       using db = openNodeSqliteDatabase(source);
       if (historical) {
-        seedAurotroneAgentSchemaV21(db);
+        seedMaxAgentSchemaV21(db);
       } else {
         db.exec(`${descriptor.sqlite}
       PRAGMA user_version = ${currentVersion};
@@ -220,7 +220,7 @@ it("migrates v42 user endings on the private port copy", async () => {
   const message = JSON.stringify({
     role: "user",
     content: "Stopped before upgrade",
-    __aurotrone: { pendingInputCancelledByUser: true },
+    __max: { pendingInputCancelledByUser: true },
   });
   {
     using db = openNodeSqliteDatabase(source);

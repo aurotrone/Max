@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
-import { asNullableRecord as asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
+import { asNullableRecord as asRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { extractMessageText } from "./utils.js";
 
 function formatUd(id: string | number): string {

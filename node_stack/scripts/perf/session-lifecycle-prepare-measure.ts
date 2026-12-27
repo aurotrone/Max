@@ -16,9 +16,9 @@ import {
 import { collectSessionEntryLookupKeys } from "../../src/config/sessions/store-entry.js";
 import { sqliteSessionIdWriteScope } from "../../src/infra/sqlite-database-admission.js";
 import { runWithSqliteWorkerStateContext } from "../../src/infra/sqlite-worker-state-context.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../src/state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../src/state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../src/state/max-agent-db.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 type Reply = SessionLifecyclePlanningOperations["prepare"]["output"];
 const iterations = 5_000;
@@ -30,8 +30,8 @@ assert(gc, "Run with --expose-gc");
 const inspector = new Session();
 inspector.connect();
 try {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:lifecycle-prepare-measure";
     replaceSessionEntrySync(
       { agentId: "main", storePath: database.path, env, sessionKey },
@@ -46,7 +46,7 @@ try {
         },
       },
     );
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const identity = readMaxAgentDatabaseIdentity(database);
     const target = {
       sessionKey,
       database: {
@@ -57,7 +57,7 @@ try {
       },
     };
     const backend = runWithSqliteWorkerStateContext(
-      { environment: { ...env, AUROTRONE_STATE_DIR: stateDir } },
+      { environment: { ...env, MAX_STATE_DIR: stateDir } },
       () =>
         bindSqliteWorkerBackend(
           { agentId: "main" },

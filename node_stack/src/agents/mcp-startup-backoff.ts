@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   collectErrorGraphCandidates,
   readErrorCauses,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
@@ -32,7 +32,7 @@ type StartupCapture = {
   initializeRetry: (deadline: number) => void;
 };
 const startupCapture = resolveGlobalSingleton(
-  Symbol.for("aurotrone.mcpStartupCapture"),
+  Symbol.for("max.mcpStartupCapture"),
   () => new AsyncLocalStorage<StartupCapture>(),
 );
 
@@ -48,7 +48,7 @@ export function recordMcpStartupAuthorizationRequired(
 }
 
 const startups = resolveGlobalSingleton(
-  Symbol.for("aurotrone.mcpStartupBackoff"),
+  Symbol.for("max.mcpStartupBackoff"),
   () => new Map<string, StartupState>(),
 );
 

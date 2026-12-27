@@ -6,14 +6,14 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord as record } from "@max/normalization-core/record-coerce";
 import { parse } from "acorn";
 import type { CodeModeExecutorId } from "../../src/agents/code-mode-executor-types.js";
 import { resolveCodeModeConfig } from "../../src/agents/code-mode-runtime.js";
 import { normalizeUsage } from "../../src/agents/usage.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { readResponseWithLimit } from "../../src/infra/http-response-body.js";
 import type { ManagedRun } from "../../src/process/supervisor/types.js";
 import type {
@@ -279,7 +279,7 @@ export function createGatewayMatrixWorkload(
       execTimeoutMs: EXEC_TIMEOUT_MS,
       maxOutputBytes: MAX_OUTPUT_BYTES,
       maxModelOutputTokens: fixture.performance ? null : MAX_MODEL_OUTPUT_TOKENS,
-      runtime: "aurotrone" as const,
+      runtime: "max" as const,
       fast: false as const,
       allowedTools: gatewayAllowedTools(
         task,
@@ -404,7 +404,7 @@ export function collectGatewayMatrixTrace(events: readonly unknown[]) {
         eventIndex,
         ...(sessionKey ? { sessionKey } : {}),
       });
-    } else if (message.customType === "aurotrone.nested-tool.v1" && record(message.details)) {
+    } else if (message.customType === "max.nested-tool.v1" && record(message.details)) {
       const data = message.details;
       if (typeof data.toolName !== "string") {
         continue;
@@ -562,7 +562,7 @@ function normalizeCaughtError(message: string): string {
     .trim()
     .replace(/^(?:Error|ToolInputError):\s*/u, "")
     .replace(
-      /^Invalid arguments for tool "aurotrone:core:read":/u,
+      /^Invalid arguments for tool "max:core:read":/u,
       'Invalid arguments for tool "read":',
     );
 }
@@ -1222,12 +1222,12 @@ async function agentRequest(
     headers: {
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
-      "x-aurotrone-agent-id": "qa",
-      ...(sessionKey ? { "x-aurotrone-session-key": sessionKey } : {}),
-      "x-aurotrone-scopes": "operator.admin,operator.read,operator.write",
+      "x-max-agent-id": "qa",
+      ...(sessionKey ? { "x-max-session-key": sessionKey } : {}),
+      "x-max-scopes": "operator.admin,operator.read,operator.write",
     },
     body: JSON.stringify({
-      model: "aurotrone/qa",
+      model: "max/qa",
       input: prompt,
       ...(instructions ? { instructions } : {}),
       ...(previousId ? { previous_response_id: previousId } : {}),
@@ -1363,7 +1363,7 @@ export async function runGatewayMatrixCell(
   }
   const executor = params.executor ?? "node";
   const provider = params.cell.model.split("/")[0]!;
-  const providerConfig: AurotroneConfig = {
+  const providerConfig: MaxConfig = {
     plugins: { allow: [provider], entries: { [provider]: { enabled: true } } },
   };
   const credentials = matrixProviderEnv(params.cell.model, providerConfig, process.env);
@@ -1381,7 +1381,7 @@ export async function runGatewayMatrixCell(
     performance?.allowedTools,
   );
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-matrix-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-code-mode-matrix-")),
   );
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
@@ -1419,7 +1419,7 @@ export async function runGatewayMatrixCell(
   await fs.writeFile(path.join(pluginDir, "index.mjs"), fixture.pluginSource);
   await fs.writeFile(receiptsPath, "", { mode: 0o600 });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify(createGatewayMatrixPluginManifest(fixture.requiredTools)),
   );
   await fs.writeFile(
@@ -1428,7 +1428,7 @@ export async function runGatewayMatrixCell(
       name: "code-mode-matrix-fixture",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     }),
   );
   for (const [name, content] of Object.entries(fixture.workspaceFiles ?? {})) {
@@ -1443,7 +1443,7 @@ export async function runGatewayMatrixCell(
     await fs.writeFile(path.join(workspace, "process-probe.mjs"), fixture.processHelperSource);
   }
   const port = await availablePort();
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const cfg = createGatewayMatrixConfig({
     root,
     port,
@@ -1465,17 +1465,17 @@ export async function runGatewayMatrixCell(
     TEMP: path.join(root, "tmp"),
     TMP: path.join(root, "tmp"),
     ...credentials,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(params.runtime.cwd, "dist", "extensions"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_ACPX_RUNTIME: "1",
-    AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_BUNDLED_PLUGINS_DIR: path.join(params.runtime.cwd, "dist", "extensions"),
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_ACPX_RUNTIME: "1",
+    MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_DEBUG_CODE_MODE: "1",
+    MAX_DEBUG_CODE_MODE: "1",
     NO_COLOR: "1",
   };
   const startedAt = Date.now();
@@ -1567,8 +1567,8 @@ export async function runGatewayMatrixCell(
       cwd: workspace,
       env: {
         ...env,
-        AUROTRONE_DIAGNOSTICS: "timeline",
-        AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: path.join(artifactDir, "model-timeline.jsonl"),
+        MAX_DIAGNOSTICS: "timeline",
+        MAX_DIAGNOSTICS_TIMELINE_PATH: path.join(artifactDir, "model-timeline.jsonl"),
       },
       exactEnv: true,
       stdinMode: "pipe-closed",

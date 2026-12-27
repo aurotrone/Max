@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { buildControlUiPublicSessionCardPath } from "@aurotrone/session-url-contract/public-share";
+import { buildControlUiPublicSessionCardPath } from "@max/session-url-contract/public-share";
 import { isCoreCanvasHostEnabled } from "../canvas/config.js";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import type { ControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import {
@@ -47,7 +47,7 @@ export { PUBLIC_SESSION_CONTENT_SECURITY_POLICY, buildPublicSessionMediaBaseUrl 
 export async function servePublicSessionRepresentation(params: {
   req: IncomingMessage;
   res: ServerResponse;
-  config: AurotroneConfig;
+  config: MaxConfig;
   gate: ControlUiPublicSessionRequestGate;
   locator: PublicSessionShareLocator;
   projection: SessionRowProjection;
@@ -176,7 +176,7 @@ export async function serveControlUiPublicChat(params: {
   req: IncomingMessage;
   res: ServerResponse;
   basePath: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   ingress: GatewayAttributedIngress;
   projection?: SessionRowProjection;
   gate: ControlUiPublicSessionRequestGate;

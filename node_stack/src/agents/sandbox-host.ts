@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { WIDGET_SIZE_CONFIRMATION_HTML } from "../canvas/wrap.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { KEYBOARD_SHORTCUT_MATCHER_SOURCE } from "../shared/keyboard-shortcuts.generated.js";
@@ -32,7 +32,7 @@ const sandboxHostPaths = new LruCache<string>(64);
 function buildSandboxInnerUnloadSignalHtml(): string {
   return `<script>(()=>{
   addEventListener("pagehide", () => {
-    try { parent.postMessage({ type: "aurotrone:sandbox-inner-unloading" }, "*"); } catch {}
+    try { parent.postMessage({ type: "max:sandbox-inner-unloading" }, "*"); } catch {}
   }, true);
 })();</script>`;
 }
@@ -69,13 +69,13 @@ function buildSandboxInnerPortBridgeHtml(): string {
     const handlePacket=(event)=>{
       try{
         const packet=apply(portDataGetter,event,[]);
-        if(packet?.type==="aurotrone:relay-challenge"){
-          apply(portPost,endpoint,[{type:"aurotrone:relay-response",id:packet.id}]);
+        if(packet?.type==="max:relay-challenge"){
+          apply(portPost,endpoint,[{type:"max:relay-response",id:packet.id}]);
           return;
         }
-        if(packet?.type!=="aurotrone:relay-delivery")return;
+        if(packet?.type!=="max:relay-delivery")return;
         const data=packet.data;
-        if(data?.type==="aurotrone:widget-board-host"||data?.type==="aurotrone:widget-shortcut-host"||data?.type==="aurotrone:widget-shortcut-focus"){
+        if(data?.type==="max:widget-board-host"||data?.type==="max:widget-shortcut-host"||data?.type==="max:widget-shortcut-focus"){
           for(let index=0;index<privateHostMessages.length;index++)privateHostMessages[index](data);
           return;
         }
@@ -84,7 +84,7 @@ function buildSandboxInnerPortBridgeHtml(): string {
       }catch{}
     };
     endpoint.onmessage=(event)=>defer(()=>handlePacket(event),0);
-    parentRef.postMessage({type:"aurotrone:sandbox-inner-port",token:"__sandboxInnerPortToken__"},"*",[channel.port2]);
+    parentRef.postMessage({type:"max:sandbox-inner-port",token:"__sandboxInnerPortToken__"},"*",[channel.port2]);
   }catch{}
 })();</script>`;
 }
@@ -112,9 +112,9 @@ function buildSandboxShortcutBridgeHtml(): string {
   let nonce="";
   let returnFocus=null;
   registerPrivateHostMessage(data=>{
-    if(data?.type==="aurotrone:widget-shortcut-host"&&typeof data.nonce==="string"){
+    if(data?.type==="max:widget-shortcut-host"&&typeof data.nonce==="string"){
       nonce=data.nonce;
-    }else if(nonce&&data?.type==="aurotrone:widget-shortcut-focus"&&data.nonce===nonce){
+    }else if(nonce&&data?.type==="max:widget-shortcut-focus"&&data.nonce===nonce){
       const target=returnFocus;
       returnFocus=null;
       if(target&&apply(connectedGetter,target,[]))apply(focus,target,[{preventScroll:true}]);
@@ -133,7 +133,7 @@ function buildSandboxShortcutBridgeHtml(): string {
     const target=apply(path,event,[])[0];
     returnFocus=target instanceof HTMLElementType?target:null;
     apply(prevent,event,[]);
-    post({type:"aurotrone:widget-command-palette",nonce},"*");
+    post({type:"max:widget-command-palette",nonce},"*");
   },true);
 })();</script>`;
 }
@@ -402,7 +402,7 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
     return html.slice(0, doctypeEnd) + documentGuard.replace("__sandboxInnerPortToken__", innerPortToken) + html.slice(doctypeEnd);
   };
   const admission = (${SANDBOX_RELAY_ADMISSION_SOURCE})(
-    id => innerPort.postMessage({type:"aurotrone:relay-delivery",origin:location.origin,data:{
+    id => innerPort.postMessage({type:"max:relay-delivery",origin:location.origin,data:{
       jsonrpc:"2.0",id,error:{code:-32000,message:"Sandbox relay is busy"},
     }}),
     () => revokeBridge("overload"),
@@ -529,12 +529,12 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
       // document instead of reaching whatever document currently occupies the
       // frame. Before a port is offered there is no App SDK to receive
       // anything, so dropping is fail-closed.
-      innerPort?.postMessage({type:"aurotrone:relay-delivery",data:event.data,origin:location.origin});
+      innerPort?.postMessage({type:"max:relay-delivery",data:event.data,origin:location.origin});
       return;
     }
     if (event.source === inner.contentWindow) {
       if (bridgeRevoked) return;
-      if (event.data?.type === "aurotrone:sandbox-inner-unloading") {
+      if (event.data?.type === "max:sandbox-inner-unloading") {
         // The current App document is unloading: a navigation is committing.
         // Revoke immediately, before the replacement document can run. The
         // signal is forgeable only by the document that currently holds the
@@ -542,7 +542,7 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
         revokeBridge();
         return;
       }
-      if (event.data?.type === "aurotrone:sandbox-inner-port") {
+      if (event.data?.type === "max:sandbox-inner-port") {
         // The App document offers its delivery port. Host messages flow only
         // through this document-held port; extra offers are closed.
         const port = event.ports[0];
@@ -553,7 +553,7 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
         }
         innerPort = port;
         port.onmessage = (reply) => {
-          if (bridgeRevoked || innerPort !== port || reply.data?.type !== "aurotrone:relay-response") return;
+          if (bridgeRevoked || innerPort !== port || reply.data?.type !== "max:relay-response") return;
           admission.acknowledge(reply.data.id);
         };
         return;
@@ -569,7 +569,7 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
       const id = ++challengeId;
       if (!admission.enqueue(id, {data,forward: () => {
         if (typeof data?.method === "string" && data.method.startsWith("ui/notifications/sandbox-")) return;
-        if (data?.type === "aurotrone:widget-bridge-port-offer" || data?.type === "aurotrone:widget-prompt-offer") {
+        if (data?.type === "max:widget-bridge-port-offer" || data?.type === "max:widget-prompt-offer") {
           const port = ports[0];
           if (!widgetPortsOffered.has(data.type) && port) {
             widgetPortsOffered.add(data.type);
@@ -581,7 +581,7 @@ export function buildSandboxHostProxyHtml(csp?: SandboxHostCsp): string {
         }
         window.parent.postMessage(data, hostOrigin);
       },abort: () => ports[0]?.close()})) return;
-      try { innerPort.postMessage({type:"aurotrone:relay-challenge",id}); }
+      try { innerPort.postMessage({type:"max:relay-challenge",id}); }
       catch { admission.discard(id); }
     }
   });

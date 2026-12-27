@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 
 const mocks = vi.hoisted(() => ({
   listChannelsForTeamWithPageInfo: vi.fn(),
@@ -30,8 +30,8 @@ import {
 } from "./read-policy.js";
 
 function config(
-  msteams: NonNullable<NonNullable<AurotroneConfig["channels"]>["msteams"]>,
-): AurotroneConfig {
+  msteams: NonNullable<NonNullable<MaxConfig["channels"]>["msteams"]>,
+): MaxConfig {
   return { channels: { msteams } };
 }
 
@@ -44,7 +44,7 @@ const ctx = {
 };
 
 function readTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target = channelTarget,
   context: Parameters<typeof assertMSTeamsReadTargetAllowed>[0]["ctx"] = ctx,
 ) {

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { sha256StableValue } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { sha256StableValue } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import {
@@ -28,21 +28,21 @@ import type { CronJob } from "../../cron/types.js";
 import { retireSessionControllerSourceCancellation } from "../../sessions/session-controller.mailbox.js";
 import { requestRpcSourceCancellation } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "../../state/aurotrone-agent-db-maintenance-lease.js";
-import { migrateAurotroneAgentDatabaseForMaintenance } from "../../state/aurotrone-agent-db-maintenance.js";
-import { persistAgentSchemaMetadata } from "../../state/aurotrone-agent-db-metadata-write.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "../../state/max-agent-db-maintenance-lease.js";
+import { migrateMaxAgentDatabaseForMaintenance } from "../../state/max-agent-db-maintenance.js";
+import { persistAgentSchemaMetadata } from "../../state/max-agent-db-metadata-write.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import * as userProfileList from "../../state/user-profile-list.js";
 import { setAvatar } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createSessionGoalFixture } from "../session-goal.test-support.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { createRpcSourceForTest } from "../test-helpers.rpc-source.js";
@@ -125,7 +125,7 @@ function queueObservationClient(optIn: boolean) {
 
 describe("pending input read boundary", () => {
   it.each([false, true])("pairs terminal history and the queue with opt-in=%s", (optIn) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("paired-terminal-queue");
       await patchSessionEntryCore(scope, () => ({ status: "done", lastRunId: "previous-run" }));
       await using inputs = pendingInputs(scope);
@@ -157,7 +157,7 @@ describe("pending input read boundary", () => {
     { page: "delta", transitions: 1 },
     { page: "full", transitions: 2 },
   ])("keeps $page history consistent (run changes = $transitions)", ({ page, transitions }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("stale-terminal-queue");
       const context = await createHistoryReadContext();
       const request = historyRpc(context, scope.sessionKey);
@@ -202,7 +202,7 @@ describe("pending input read boundary", () => {
   );
 
   it("preserves the legacy pending shape and revision without the new capability", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("legacy-queue-observation");
       await appendTranscriptMessage(scope, { message: { role: "user", content: "Hello" } });
       const context = await createHistoryReadContext();
@@ -238,7 +238,7 @@ describe("pending input read boundary", () => {
   it.each(["durable", "incognito"])(
     "reports %s queued work outside the displayed history page",
     (backend) =>
-      withAurotroneTestState({ scenario: "minimal" }, async () => {
+      withMaxTestState({ scenario: "minimal" }, async () => {
         const scope = await createScope(
           backend === "incognito" ? "dashboard:incognito-off-page-queue" : "off-page-queue",
           "off-page-queue",
@@ -274,7 +274,7 @@ describe("pending input read boundary", () => {
   );
 
   it("omits retained startup state while delivering changed pending inputs and session metadata", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("warm-metadata");
       await upsertSessionEntryCore(scope, {
         displayName: "Synthetic warm conversation",
@@ -316,7 +316,7 @@ describe("pending input read boundary", () => {
       ]) {
         await inputs.stage(runId, {
           content: "Synthetic pending project instructions. ".repeat(780),
-          __aurotrone: {
+          __max: {
             media: [{ url: "media://inbound/fixture.txt", fileName: "fixture.txt", kind: "file" }],
           },
         });
@@ -383,7 +383,7 @@ describe("pending input read boundary", () => {
     }));
 
   it("prepares automation names once per pending page from the Gateway's selected partition", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const scope = await createScope("pending-automation");
       const job: CronJob = {
         id: "report",
@@ -418,7 +418,7 @@ describe("pending input read boundary", () => {
           jobs: name ? [{ ...job, name }] : [],
         });
         const counter = trackSqliteStatementExecutions(
-          requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
+          requireNativeSqliteDatabase(openMaxStateDatabase().db),
           ["names", "selection"],
           (sql) =>
             /\bfrom\s+"?cron_jobs"?\b/iu.test(sql)
@@ -455,7 +455,7 @@ describe("pending input read boundary", () => {
     }));
 
   it("projects pending input acceptance times with fresh page-scoped sender displays", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("pending-display-time");
       const profile = ensureProfileForEmail("pending-sender@example.test");
       await using inputs = pendingInputs(scope);
@@ -466,7 +466,7 @@ describe("pending input read boundary", () => {
           await inputs.stage(`pending-display-run-${index}`, {
             content: `Pending input ${index}`,
             timestamp: 1_000 + index,
-            __aurotrone: {
+            __max: {
               senderIdentity: { type: "profile", id: profile.id },
               senderName: "Historical sender",
             },
@@ -519,7 +519,7 @@ describe("pending input read boundary", () => {
               message: {
                 content: `Pending input ${index}`,
                 timestamp: acceptedAt,
-                __aurotrone: {
+                __max: {
                   senderIdentity: { type: "profile", id: profile.id },
                   senderName: "Historical sender",
                   senderProfileAvatarUrl: expect.stringContaining(profile.id),
@@ -533,14 +533,14 @@ describe("pending input read boundary", () => {
         expect(setAvatar(profile.id, Buffer.from("updated avatar"), "image/png").ok).toBe(true);
         const updated = await readPage();
         const avatar = (items: typeof initial) =>
-          asOptionalRecord(asOptionalRecord(items[0]?.message)?.["__aurotrone"])
+          asOptionalRecord(asOptionalRecord(items[0]?.message)?.["__max"])
             ?.senderProfileAvatarUrl;
         const updatedAvatar = avatar(updated);
         expect(updatedAvatar).not.toBe(avatar(initial));
         const expected = structuredClone(initial);
         for (const item of expected) {
           const metadata = expectDefined(
-            asOptionalRecord(asOptionalRecord(item.message)?.["__aurotrone"]),
+            asOptionalRecord(asOptionalRecord(item.message)?.["__max"]),
             "sender metadata",
           );
           metadata.senderProfileAvatarUrl = updatedAvatar;
@@ -553,13 +553,13 @@ describe("pending input read boundary", () => {
     }));
 
   it("keeps cancelled input readable and sanitized without changing the transcript or crossing a reset", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("accepted", "accepted-session");
       await using inputs = pendingInputs(scope);
       const receipt = await inputs.stage("r".repeat(300), {
         content: "Accepted input ".repeat(2000),
         idempotencyKey: "queued:user",
-        __aurotrone: {
+        __max: {
           media: [
             {
               kind: "image",
@@ -576,7 +576,7 @@ describe("pending input read boundary", () => {
       expect(page).toMatchObject({
         total: 1,
         items: [
-          { state: "cancelled", message: { __aurotrone: { id: displayId, truncated: true } } },
+          { state: "cancelled", message: { __max: { id: displayId, truncated: true } } },
         ],
       });
       expect(page.items[0]).not.toHaveProperty("runId");
@@ -599,20 +599,20 @@ describe("pending input read boundary", () => {
     }));
 
   it("projects a version 42 stopped input with its canonical user-stop cause after startup admission", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const scope = await createScope("legacy-stopped-input");
       await using inputs = pendingInputs(scope);
       const receipt = await inputs.stage("legacy-stopped-run");
       receipt.finish("cancelled", "failed");
       await receipt.settled?.();
       const options = { agentId: scope.agentId };
-      const filename = openAurotroneAgentDatabase(options).path;
+      const filename = openMaxAgentDatabase(options).path;
       const legacyMessage = JSON.stringify({
         ...receipt.message,
-        __aurotrone: { pendingInputCancelledByUser: true },
+        __max: { pendingInputCancelledByUser: true },
       });
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       fs.copyFileSync(filename, `${filename}.previous`);
       fs.renameSync(`${filename}.previous`, filename);
       {
@@ -629,7 +629,7 @@ describe("pending input read boundary", () => {
           .run(legacyMessage, receipt.inputId);
       }
       await withAgentDatabaseMaintenanceLease({ env: state.env }, (maintenance) =>
-        migrateAurotroneAgentDatabaseForMaintenance(
+        migrateMaxAgentDatabaseForMaintenance(
           { agentId: scope.agentId, env: state.env, pathname: filename },
           maintenance,
         ),
@@ -640,13 +640,13 @@ describe("pending input read boundary", () => {
         agentIds: new Set(["main"]),
         log: { info: vi.fn(), warn: vi.fn() },
       });
-      const admitted = openAurotroneAgentDatabase(options).db;
+      const admitted = openMaxAgentDatabase(options).db;
       expect(admitted.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+        user_version: MAX_AGENT_SCHEMA_VERSION,
       });
       expect(
         admitted.prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'").get(),
-      ).toEqual({ schema_version: AUROTRONE_AGENT_SCHEMA_VERSION });
+      ).toEqual({ schema_version: MAX_AGENT_SCHEMA_VERSION });
       expect(
         admitted
           .prepare("SELECT message_json FROM session_pending_inputs WHERE input_id = ?")
@@ -668,7 +668,7 @@ describe("pending input read boundary", () => {
     }));
 
   it("does not reveal an input hidden by the canonical history visibility policy", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("hidden-input", "hidden-session");
       await using inputs = pendingInputs(scope);
       const receipt = await inputs.stage("hidden-run", {
@@ -698,7 +698,7 @@ describe("pending input read boundary", () => {
 it.each(["chat.history", "chat.startup"] as const)(
   "%s returns only requested current-session receipts in pages and empty deltas",
   (method) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const scope = await createScope("collected");
       const context = await createHistoryReadContext();
       const call = (params: Record<string, unknown> = {}) =>

@@ -1,12 +1,12 @@
-import { resolveAccountWithDefaultFallback } from "aurotrone/plugin-sdk/account-core";
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { parseOptionalDelimitedEntries } from "aurotrone/plugin-sdk/channel-core";
-import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
-import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
-import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
-import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveAccountWithDefaultFallback } from "max/plugin-sdk/account-core";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import { parseOptionalDelimitedEntries } from "max/plugin-sdk/channel-core";
+import { parseTcpPort } from "max/plugin-sdk/number-runtime";
+import { isTruthyEnvValue } from "max/plugin-sdk/runtime-env";
+import { tryReadSecretFileSync } from "max/plugin-sdk/secret-file-runtime";
+import { resolveSecretInputString } from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig, IrcAccountConfig, IrcNickServConfig } from "./types.js";
 
 type CredentialUnavailableDiagnostic = Extract<
@@ -168,11 +168,11 @@ export function resolveIrcAccount(params: {
       merged.username?.trim() ||
       (accountId === DEFAULT_ACCOUNT_ID ? process.env.IRC_USERNAME?.trim() : "") ||
       nick ||
-      "aurotrone";
+      "max";
     const realname =
       merged.realname?.trim() ||
       (accountId === DEFAULT_ACCOUNT_ID ? process.env.IRC_REALNAME?.trim() : "") ||
-      "Aurotrone";
+      "Max";
 
     const passwordResolution = resolvePassword(accountId, merged);
     const nickservResolution = resolveNickServConfig(accountId, merged.nickserv);

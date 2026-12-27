@@ -1,7 +1,7 @@
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { slackPlugin } from "./channel.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -19,12 +19,12 @@ function route(
   params: Omit<
     Parameters<NonNullable<typeof messaging.resolveOutboundSessionRoute>>[0],
     "cfg" | "agentId"
-  > & { cfg?: AurotroneConfig },
+  > & { cfg?: MaxConfig },
 ) {
   return messaging.resolveOutboundSessionRoute!({ cfg: {}, agentId: "main", ...params });
 }
 
-function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
+function slackConfig(slack: NonNullable<MaxConfig["channels"]>["slack"]): MaxConfig {
   return { channels: { slack } };
 }
 
@@ -79,7 +79,7 @@ beforeEach(() => {
   mocks.writeClient.mockClear();
 });
 
-async function getSlackConfiguredState(cfg: AurotroneConfig) {
+async function getSlackConfiguredState(cfg: MaxConfig) {
   const account = slackPlugin.config.resolveAccount(cfg, "default");
   const inspectedAccount = slackPlugin.config.inspectAccount?.(cfg, "default") ?? account;
   return {
@@ -284,12 +284,12 @@ describe("slackPlugin status", () => {
         ok: true,
         warning: "Slack bot token is a user token",
         bot: { id: "UUSER", name: "human-installer" },
-        team: { id: "T1", name: "Aurotrone" },
+        team: { id: "T1", name: "Max" },
       },
       [
         { text: "Warning: Slack bot token is a user token", tone: "warn" },
         { text: "Bot: @human-installer" },
-        { text: "Team: Aurotrone (T1)" },
+        { text: "Team: Max (T1)" },
       ],
     ],
     [
@@ -671,7 +671,7 @@ describe("slackPlugin outbound", () => {
   it("retains media and every reply receipt without losing an earlier question card", async () => {
     const questionId = "ask_0123456789abcdef0123456789abcdef";
     const questionMeta = {
-      slackQuestionActionIds: ["aurotrone:question_button:1:1"],
+      slackQuestionActionIds: ["max:question_button:1:1"],
       [SLACK_QUESTION_FINALIZATION_BLOCKS]: [{ type: "divider" as const }],
     };
     const createResult = (messageId: string, kind: "media" | "card") => ({

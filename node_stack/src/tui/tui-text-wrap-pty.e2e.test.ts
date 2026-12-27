@@ -12,8 +12,8 @@ it("preserves a long email address in the user's message and assistant reply", a
   const fixture = await startTuiFixture({
     env: {
       TERM_PROGRAM: "vscode",
-      AUROTRONE_TUI_PTY_COLS: "120",
-      AUROTRONE_TUI_PTY_ROWS: "30",
+      MAX_TUI_PTY_COLS: "120",
+      MAX_TUI_PTY_ROWS: "30",
     },
   });
   try {

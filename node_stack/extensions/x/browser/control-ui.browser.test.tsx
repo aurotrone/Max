@@ -2,7 +2,7 @@ import type {
   ControlUiHost,
   ControlUiPage,
   ControlUiViewContext,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { XAllowlistSnapshot } from "../src/admin.js";
@@ -250,7 +250,7 @@ it("keeps serial admission, a plain failure, and the draft through a held retry"
   await vi.waitFor(() => {
     flush();
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(
-      "Couldn’t confirm that Aurotrone added the X account. Select Refresh to check.",
+      "Couldn’t confirm that Max added the X account. Select Refresh to check.",
     );
   });
   expect(container.textContent).not.toContain("synthetic-private-token");

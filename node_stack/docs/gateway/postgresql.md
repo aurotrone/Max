@@ -2,7 +2,7 @@
 summary: "Select SQLite or PostgreSQL storage, then set up and operate a PostgreSQL-backed Gateway: support boundaries, ports, backups, updates, and recovery"
 read_when:
   - Choosing between SQLite and PostgreSQL for a Gateway
-  - Setting up PostgreSQL for an Aurotrone Gateway
+  - Setting up PostgreSQL for an Max Gateway
   - Migrating an existing installation between SQLite and PostgreSQL
   - Planning PostgreSQL backups, updates, or disaster recovery
   - Counting database statements or worker requests
@@ -12,7 +12,7 @@ doc-schema-version: 1
 
 # PostgreSQL operator guide
 
-Aurotrone uses **SQLite by default**. Omitting `database` keeps every store on
+Max uses **SQLite by default**. Omitting `database` keeps every store on
 SQLite.
 
 PostgreSQL 16–19 is a **supported alternative** for five store families: shared
@@ -85,7 +85,7 @@ server `max_connections` of at least 100. For several Gateways, add their peak b
 other clients, and PostgreSQL's reserved slots. Check `pg_stat_activity` during startup
 and bursts.
 
-An `aurotrone.postgres.pool.self-root` diagnostic means an SDK or plugin worker started
+An `max.postgres.pool.self-root` diagnostic means an SDK or plugin worker started
 its own PostgreSQL I/O services.
 
 ## Configure the engine
@@ -95,7 +95,7 @@ its own PostgreSQL I/O services.
 | `database.engine`                    | `"sqlite"` \| `"postgres"`              | `"sqlite"`          | Default engine for the five families. Changing it does not migrate data.                                                                                                                                             |
 | `database.families.<id>.engine`      | `"sqlite"` \| `"postgres"`              | Inherit             | Override for `state`, `agent`, `workboard`, `logbook`, or `team-reports`. See [mixed engines](#mixed-engines).                                                                                                       |
 | `database.postgres.connection`       | DSN string or env/file/exec SecretRef   | None                | Required when any family uses PostgreSQL. Shared by all of them. Store-backed refs are rejected.                                                                                                                     |
-| `database.postgres.schemaPrefix`     | string                                  | `"aurotrone"`        | Prefix for new store schemas: 1–27 lowercase letters, digits, or underscores, starting with a letter or underscore. `pg` and prefixes starting with `pg_` are rejected. Existing anchors keep their recorded schema. |
+| `database.postgres.schemaPrefix`     | string                                  | `"max"`        | Prefix for new store schemas: 1–27 lowercase letters, digits, or underscores, starting with a letter or underscore. `pg` and prefixes starting with `pg_` are rejected. Existing anchors keep their recorded schema. |
 | `database.postgres.recoveryCaptures` | `"portable"` \| `"server"`              | `"portable"`        | Where rollback captures keep PostgreSQL rows. See [server recovery captures](#server-recovery-captures).                                                                                                             |
 | `database.postgres.ownership`        | `"state-directory"` \| `"installation"` | `"state-directory"` | Scope of Gateway state ownership. See [Gateway ownership](#gateway-ownership-in-postgresql).                                                                                                                         |
 
@@ -104,14 +104,14 @@ its own PostgreSQL I/O services.
   database: {
     engine: "postgres",
     postgres: {
-      connection: { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
-      schemaPrefix: "aurotrone",
+      connection: { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
+      schemaPrefix: "max",
     },
   },
 }
 ```
 
-`AUROTRONE_DATABASE_DSN` is the secret this example references; it does not select the
+`MAX_DATABASE_DSN` is the secret this example references; it does not select the
 engine. Per-family connections and prefixes are not supported, and unknown or
 fixed-local family keys are rejected.
 
@@ -120,9 +120,9 @@ prefix, or engine map.
 
 A store never falls back to SQLite when PostgreSQL fails. Existing SQLite content
 refuses a PostgreSQL choice, and a PostgreSQL anchor refuses SQLite. Use
-[`aurotrone database port`](#migrate-an-existing-installation) to move data.
+[`max database port`](#migrate-an-existing-installation) to move data.
 
-`aurotrone doctor` shows the default, override, and effective engine for each family.
+`max doctor` shows the default, override, and effective engine for each family.
 These are configured choices, not evidence that a store has opened.
 
 ## Requirements
@@ -138,18 +138,18 @@ As an administrator, run the following, then set the role's password with your
 credential tooling:
 
 ```sql
-CREATE ROLE aurotrone_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-CREATE DATABASE aurotrone ENCODING 'UTF8' TEMPLATE template0;
-REVOKE ALL ON DATABASE aurotrone FROM PUBLIC;
-GRANT CONNECT, CREATE, TEMPORARY ON DATABASE aurotrone TO aurotrone_runtime;
+CREATE ROLE max_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE DATABASE max ENCODING 'UTF8' TEMPLATE template0;
+REVOKE ALL ON DATABASE max FROM PUBLIC;
+GRANT CONNECT, CREATE, TEMPORARY ON DATABASE max TO max_runtime;
 ```
 
-In the new `aurotrone` database, install the search extensions:
+In the new `max` database, install the search extensions:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
 CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
-GRANT USAGE ON SCHEMA public TO aurotrone_runtime;
+GRANT USAGE ON SCHEMA public TO max_runtime;
 ```
 
 For semantic or hybrid memory search, also install **pgvector 0.7 or newer**:
@@ -170,7 +170,7 @@ If an older `vector` is installed, upgrade the server's pgvector package and run
 
 Connect directly, or use a pooler in **session mode**. Transaction-mode poolers,
 including PgBouncer with `pool_mode=transaction` and Supavisor transaction mode, are
-**not supported**, because Aurotrone relies on session settings, advisory locks, and up
+**not supported**, because Max relies on session settings, advisory locks, and up
 to 256 named prepared statements per connection.
 
 PgBouncer 1.26.1 and Supavisor 2.10.2 in session mode are qualified with TLS
@@ -185,7 +185,7 @@ completed all turns, 20 hit query timeouts, and 10 failed Gateway startup.
 ### Supply the connection securely
 
 Store the DSN in your secret manager and reference it with an env, file, or exec
-[SecretRef](/gateway/secrets/secretref-contract). Do not put the DSN in `aurotrone.json`,
+[SecretRef](/gateway/secrets/secretref-contract). Do not put the DSN in `max.json`,
 shell history, logs, or diagnostic captures. A store-backed SecretRef cannot open the
 database that holds it.
 
@@ -198,7 +198,7 @@ database that holds it.
 TLS options are DSN query parameters. For example (the password is a placeholder):
 
 ```text
-postgresql://aurotrone_runtime:<URL_ENCODED_PASSWORD>@db.example.com:5432/aurotrone?sslmode=verify-full&sslrootcert=/etc/aurotrone/postgres-ca.pem
+postgresql://max_runtime:<URL_ENCODED_PASSWORD>@db.example.com:5432/max?sslmode=verify-full&sslrootcert=/etc/max/postgres-ca.pem
 ```
 
 Use `sslmode=verify-full` for certificate and hostname verification. Omit `sslrootcert`
@@ -209,7 +209,7 @@ When PostgreSQL runs on the Gateway host, it can listen only on a Unix socket
 (`listen_addresses = ''`):
 
 ```text
-postgresql://aurotrone_runtime:<URL_ENCODED_PASSWORD>@localhost/aurotrone?host=/path/to/socket-dir&sslmode=disable
+postgresql://max_runtime:<URL_ENCODED_PASSWORD>@localhost/max?host=/path/to/socket-dir&sslmode=disable
 ```
 
 Unix sockets do not accept TLS: any other `sslmode`, or `PGSSLMODE` without
@@ -225,7 +225,7 @@ SecretRef can read the DSN from a private file:
 {
   secrets: {
     providers: {
-      pgdsn: { source: "file", path: "~/.aurotrone/secrets/postgres-dsn", mode: "singleValue" },
+      pgdsn: { source: "file", path: "~/.max/secrets/postgres-dsn", mode: "singleValue" },
     },
   },
   database: {
@@ -245,7 +245,7 @@ include the DSN hostname in its subject alternative names. To require encryption
 rule like this without a matching plaintext `host` rule:
 
 ```text
-hostssl aurotrone aurotrone_runtime 127.0.0.1/32 scram-sha-256
+hostssl max max_runtime 127.0.0.1/32 scram-sha-256
 ```
 
 A resolver that prints only the DSN needs `jsonOnly: false`:
@@ -256,7 +256,7 @@ A resolver that prints only the DSN needs `jsonOnly: false`:
     providers: {
       postgres: {
         source: "exec",
-        command: "/usr/local/libexec/aurotrone-postgres-dsn",
+        command: "/usr/local/libexec/max-postgres-dsn",
         jsonOnly: false,
       },
     },
@@ -285,9 +285,9 @@ out of command arguments. A failed provider or empty output refuses the connecti
 4. Verify from the same installation, then exercise the agents and plugins you enabled:
 
    ```bash
-   aurotrone doctor
-   aurotrone status
-   aurotrone health
+   max doctor
+   max status
+   max health
    ```
 
 Doctor's `Database engines` section should include:
@@ -313,7 +313,7 @@ SQLite:
     engine: "sqlite",
     families: { state: { engine: "postgres" } },
     postgres: {
-      connection: { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
+      connection: { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
     },
   },
 }
@@ -326,10 +326,10 @@ To change an existing family, configure the connection, leave the engine choice
 unchanged, and use a scoped port:
 
 ```bash
-aurotrone database port --family workboard --to postgres --dry-run
-aurotrone database port --family workboard --to postgres
-aurotrone database port --family agent --to postgres
-aurotrone database port --family workboard --to sqlite
+max database port --family workboard --to postgres --dry-run
+max database port --family workboard --to postgres
+max database port --family agent --to postgres
+max database port --family workboard --to sqlite
 ```
 
 Each operation ports every store of that family, including retained ones, and writes
@@ -359,7 +359,7 @@ ownership on the server:
   database: {
     engine: "postgres",
     postgres: {
-      connection: { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
+      connection: { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
       ownership: "installation",
     },
   },
@@ -382,7 +382,7 @@ successor cannot start while the former Gateway still admits work.
 
 ### Prepare and port to PostgreSQL
 
-1. While the installation still selects SQLite, run `aurotrone doctor --fix`. Port refuses
+1. While the installation still selects SQLite, run `max doctor --fix`. Port refuses
    pending legacy migrations and reserved-incognito session keys, and names the repairs.
    If a plugin's migration contract fails to load, fix or remove the plugin.
 2. Provision PostgreSQL and add `database.postgres.connection`, but leave the engine
@@ -394,13 +394,13 @@ successor cannot start while the former Gateway still admits work.
    `--json` for machine-readable results.
 
    ```bash
-   aurotrone database port --to postgres --dry-run
-   aurotrone database port --to postgres
+   max database port --to postgres --dry-run
+   max database port --to postgres
    ```
 
-5. Check `aurotrone memory status`. Port rebuilds memory indexes and reuses embeddings for
+5. Check `max memory status`. Port rebuilds memory indexes and reuses embeddings for
    unchanged chunks. If a rebuild fails, the port still completes; retry with
-   `aurotrone memory index --agent <id>` while the Gateway is stopped. See the
+   `max memory index --agent <id>` while the Gateway is stopped. See the
    [memory CLI](/cli/memory).
 6. Start the Gateway and run Doctor, status, and health.
 
@@ -410,7 +410,7 @@ What to expect:
 - Sources and config are captured under `<stateDir>/recovery/database-port/<operation-id>/`. Keep this private directory until recovery is confirmed. Config switches last and preserves SecretRefs and includes. Old PostgreSQL namespaces are not dropped.
 - Cold transcripts and file artifacts, including `logbook/frames`, stay in place.
 - Retired tables such as `fleet_cells` are skipped when empty and refuse the port when populated. Archive that data first.
-- When you move state from a backup archive, use `aurotrone backup restore` so client credentials are rebound to the new state file.
+- When you move state from a backup archive, use `max backup restore` so client credentials are rebound to the new state file.
 - Set `XDG_CACHE_HOME` to a local filesystem if the cache is network-backed.
 - A legacy memory sidecar found later stays unchanged; normal reindexing may re-embed its sources, so keep them.
 
@@ -420,8 +420,8 @@ An incomplete port blocks startup and names its manifest. Keep the Gateway stopp
 choose one action:
 
 ```bash
-aurotrone database port --resume <stateDir>/recovery/database-port/manifest.json
-aurotrone database port --rollback <stateDir>/recovery/database-port/manifest.json
+max database port --resume <stateDir>/recovery/database-port/manifest.json
+max database port --rollback <stateDir>/recovery/database-port/manifest.json
 ```
 
 Resume finishes the operation; rollback restores the original stores and config. Neither
@@ -447,9 +447,9 @@ filesystem is still available.
 2. Create a fresh verified filesystem archive, then run:
 
    ```bash
-   aurotrone database migration-capture capabilities --json
-   aurotrone database migration-capture create --base-archive /private/filesystem.tar.gz --output /private/migration-capsule --json
-   aurotrone database migration-capture restore /private/migration-capsule --manifest-sha256 <producer-manifest-digest> --target /private/new-staging --json
+   max database migration-capture capabilities --json
+   max database migration-capture create --base-archive /private/filesystem.tar.gz --output /private/migration-capsule --json
+   max database migration-capture restore /private/migration-capsule --manifest-sha256 <producer-manifest-digest> --target /private/new-staging --json
    ```
 
 3. Use the returned `archiveRoot`/`targetPath` and `exactMigration` receipt to promote
@@ -467,11 +467,11 @@ that the base archive is consistent. Keep the capsule private; it includes crede
 Run this while the Gateway is up or stopped:
 
 ```bash
-aurotrone backup create --output ~/Backups/aurotrone --verify
+max backup create --output ~/Backups/max --verify
 ```
 
 With the Gateway running, each PostgreSQL store is exported from its own consistent
-snapshot; stores are not captured at one shared instant. `aurotrone backup sqlite` refuses
+snapshot; stores are not captured at one shared instant. `max backup sqlite` refuses
 PostgreSQL anchors. Generic local snapshots and restores of a PostgreSQL source need the
 Gateway stopped, and refuse with “stop through the service owner, then rerun.”
 
@@ -489,13 +489,13 @@ matching local anchors, configuration, and files for the same point, with writer
 stopped. Keep PostgreSQL's
 [recovery capacity settings](https://www.postgresql.org/docs/17/hot-standby.html#HOT-STANDBY-ADMIN),
 such as `max_locks_per_transaction`, at or above the primary's values, and verify
-promotion before reopening Aurotrone.
+promotion before reopening Max.
 
 ### Restore all PostgreSQL stores
 
 ```bash
-aurotrone backup verify <archive>
-aurotrone backup restore <archive> --target <directory>
+max backup verify <archive>
+max backup restore <archive> --target <directory>
 ```
 
 Restore extracts into a fresh staging directory and imports every captured store into a
@@ -504,7 +504,7 @@ verification. Original namespaces stay untouched; keep them until recovery is co
 
 - Restore uses the archive's own configuration and family selections. Point its connection SecretRef at the recovery server first.
 - Older archives without a store inventory recover only the global and agent snapshots. If restore warns about unlisted exports, rerun the backup with this version on the source.
-- `aurotrone backup sqlite restore` is SQLite-only.
+- `max backup sqlite restore` is SQLite-only.
 - Git restore supports `--global`, `--agent <id>`, and `--store <id>`, using the identity recorded under `stores/`.
 
 #### Run an isolated restore drill
@@ -522,9 +522,9 @@ directory.
    drill_dir="$(mktemp -d)"
    mkdir -m 700 "$drill_dir/cli"
 
-   AUROTRONE_STATE_DIR="$drill_dir/cli" \
-     AUROTRONE_CONFIG_PATH="$drill_dir/cli/aurotrone.json" \
-     aurotrone backup restore "$archive" --target "$drill_dir/restored" \
+   MAX_STATE_DIR="$drill_dir/cli" \
+     MAX_CONFIG_PATH="$drill_dir/cli/max.json" \
+     max backup restore "$archive" --target "$drill_dir/restored" \
        --postgres-connection-env STAGING_PG_DSN
    ```
 
@@ -542,14 +542,14 @@ namespace is missing, uninitialized, or belongs to another identity.
    backup, and activate it as a set. Do not pair an old anchor with a restored namespace.
 
    ```bash
-   aurotrone backup restore <archive> --target <fresh-recovery-directory>
+   max backup restore <archive> --target <fresh-recovery-directory>
    ```
 
    You can also [recover selected stores from Git](#disaster-recovery-from-git).
 
 3. If the history is intentionally gone, keep writers stopped and move the exact anchor
    named in the error, with any `-wal`, `-shm`, or `-journal` sidecars, outside the state
-   and agent directories. Then rerun `aurotrone agents add`. This discards the old
+   and agent directories. Then rerun `max agents add`. This discards the old
    identity. Keep the old files until the new agent is verified.
 
 ### Disaster recovery from Git
@@ -557,14 +557,14 @@ namespace is missing, uninitialized, or belongs to another identity.
 Capture works while the Gateway runs, including scheduled Git backups:
 
 ```bash
-aurotrone backup git init --repository ~/Backups/aurotrone-git
-aurotrone backup git create --repository ~/Backups/aurotrone-git --all --exclude-secrets
-aurotrone backup git log --repository ~/Backups/aurotrone-git
+max backup git init --repository ~/Backups/max-git
+max backup git create --repository ~/Backups/max-git --all --exclude-secrets
+max backup git log --repository ~/Backups/max-git
 ```
 
 `--all` covers configured agents, PostgreSQL plugin stores, and retained roots. Record
 the commit and keep the repository private. Git backups do not replace file/config
-backups. `aurotrone backup git verify` checks hashes and anchors without connecting to
+backups. `max backup git verify` checks hashes and anchors without connecting to
 PostgreSQL.
 
 To recover:
@@ -573,40 +573,40 @@ To recover:
    extensions.
 2. Set the recovery installation's state/config paths, agent directories, and connection
    secret. Preserve the matching `database.engine` and `database.families` selections, and
-   use a compatible Aurotrone version and plugins. Recover the non-database files too.
+   use a compatible Max version and plugins. Recover the non-database files too.
 3. Restore each scope from the **same commit** to a new local target:
 
    ```bash
-   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --global --target ./recovered/aurotrone.sqlite
-   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --agent main --target ./recovered/main/aurotrone-agent.sqlite
-   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --store workboard --target ./recovered/workboard.sqlite
+   max backup git restore --repository ~/Backups/max-git --ref <commit> --global --target ./recovered/max.sqlite
+   max backup git restore --repository ~/Backups/max-git --ref <commit> --agent main --target ./recovered/main/max-agent.sqlite
+   max backup git restore --repository ~/Backups/max-git --ref <commit> --store workboard --target ./recovered/workboard.sqlite
    ```
 
 4. Put the verified anchors at the installation's shared-state, agent, or plugin database
    paths while offline. Restore every required store before starting, and keep the old
    installation until recovery is confirmed.
-5. Run `aurotrone doctor`, start through the service owner, then check `aurotrone health`,
-   `aurotrone status`, representative sessions, search, and plugins. Review pending
+5. Run `max doctor`, start through the service owner, then check `max health`,
+   `max status`, representative sessions, search, and plugins. Review pending
    approvals and channel relinking, because the state is historical.
 
 ## Updates and schema migrations
 
 <a id="updates-and-target-compatibility" />
 
-Use `aurotrone update`. Updates keep each store's engine and never fall back to SQLite.
+Use `max update`. Updates keep each store's engine and never fall back to SQLite.
 
-- Before changing anything, the updater checks that the target supports your engines, families, and overrides, including retained stores of disabled plugins. If it does not, stay on the current version or reverse-port to SQLite with the current binary. See [update admission](/cli/update#candidate-owned-admission). `aurotrone update --dry-run` does not run this check.
+- Before changing anything, the updater checks that the target supports your engines, families, and overrides, including retained stores of disabled plugins. If it does not, stay on the current version or reverse-port to SQLite with the current binary. See [update admission](/cli/update#candidate-owned-admission). `max update --dry-run` does not run this check.
 - npm, pnpm, and Homebrew bypass it. Reverse-port before downgrading through them.
 - Gateway startup applies forward migrations **in place**. `--no-restart` defers them to the next Gateway start.
-- Back up before you start a newer Gateway: an ordinary startup migration saves no copy. The startup trial inside `aurotrone update` does keep a preimage of each store whose minimum reader version (`min_reader`) rises. Recovery needs the preimage or backup and a compatible binary; reinstalling an older package does not undo the migration. Keep a verified off-server backup as well.
-- For offline repair, stop the Gateway and embedded writers, then run the target release's `aurotrone doctor --fix`. Doctor backs up state first, and its `.postgres.bak` exports remain for recovery. `aurotrone update repair` applies the same migrations.
+- Back up before you start a newer Gateway: an ordinary startup migration saves no copy. The startup trial inside `max update` does keep a preimage of each store whose minimum reader version (`min_reader`) rises. Recovery needs the preimage or backup and a compatible binary; reinstalling an older package does not undo the migration. Keep a verified off-server backup as well.
+- For offline repair, stop the Gateway and embedded writers, then run the target release's `max doctor --fix`. Doctor backs up state first, and its `.postgres.bak` exports remain for recovery. `max update repair` applies the same migrations.
 - Independent writes or uncertain outcomes prevent automatic rollback, and the captures are kept. See [original state captures](/cli/update/repair-and-recovery#original-state-captures).
 - Missing migrations, newer schemas, and drift refuse admission. Use a compatible binary or restore a matched backup. Never edit version metadata, lower version markers, or drop namespaces.
 - If an older build cannot open a migrated store, use a build compatible with the schema, or restore a pre-migration backup with its matching release. Check which installation the managed service selects.
 
-Release packages declare supported engines in `aurotrone.databaseEngines` in
-`package.json`, next to `aurotrone.updateAdmissionProtocol`. An absent array means
-`["sqlite"]`. PostgreSQL targets also declare `aurotrone.postgresFamilies`.
+Release packages declare supported engines in `max.databaseEngines` in
+`package.json`, next to `max.updateAdmissionProtocol`. An absent array means
+`["sqlite"]`. PostgreSQL targets also declare `max.postgresFamilies`.
 
 Older binaries cannot open a store after these PostgreSQL migrations; they need the
 pre-upgrade backup and matching build:
@@ -619,8 +619,8 @@ pre-upgrade backup and matching build:
 
 Agent 47 folds letter case before [keyword matching](#search-on-postgresql). Older builds that accept reader version 43 can still open the store; see [agent schema history](/reference/database-schemas/agent-schema-history).
 
-Contributors can read the [ordering migration contract](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#postgresql-index-ordering-migrations)
-and [generated state DDL checks](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#shared-state-postgresql-schema-generation).
+Contributors can read the [ordering migration contract](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#postgresql-index-ordering-migrations)
+and [generated state DDL checks](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#shared-state-postgresql-schema-generation).
 
 After a PostgreSQL major-version upgrade, `REINDEX` the
 `idx_memory_index_sources_exact_path`, `idx_memory_index_sources_basename`, and
@@ -636,7 +636,7 @@ With `database.postgres.recoveryCaptures: "server"`, rows are copied into a froz
 `restore_<uuid>` schema in the same database, and only `anchor.sqlite` and
 `manifest.json` (with `carrier: "postgres-schema"`) are written locally.
 
-- Losing the server loses the capture. For an off-server copy, run `aurotrone backup create`.
+- Losing the server loses the capture. For an off-server copy, run `max backup create`.
 - Captures use server disk space. A verified update drops its own; rolled-back or refused updates keep theirs.
 - To remove a Doctor capture, delete its directory. Doctor drops the schema before that store's next capture.
 - Shared `state` update captures and [original state captures](/cli/update/repair-and-recovery#original-state-captures) stay portable.
@@ -661,9 +661,9 @@ These bounds are fixed:
 They override role, database, and DSN settings. After a timeout, inspect server load,
 locks, network, and storage before retrying. Do not delete recovery state.
 
-Aurotrone inherits the server's `synchronous_commit`. The default `on` makes acknowledged
+Max inherits the server's `synchronous_commit`. The default `on` makes acknowledged
 commits durable. For higher throughput you can run
-`ALTER ROLE <aurotrone_role> SET synchronous_commit = off`; a server or operating-system
+`ALTER ROLE <max_role> SET synchronous_commit = off`; a server or operating-system
 crash can then lose recent commits, without corruption. Ports and backups always commit
 durably.
 
@@ -694,7 +694,7 @@ Memory status then reports `provider: "none"` and `searchMode: "fts-only"`.
 
 Changing a search definition, including its vector dimension, fails with
 `SearchExtensionDefinitionChangedError` until its index is rebuilt. For memory, run
-`aurotrone memory index --force`.
+`max memory index --force`.
 
 | Behavior or limit              | Detail                                                                                                      |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -719,19 +719,19 @@ connection.
 
 With PostgreSQL selected, invalid Gateway configuration exits with status 78
 (`EX_CONFIG`) and a Doctor hint. An unreadable config file exits with status 1. For
-retired settings such as `agents.defaults.heartbeat`, run `aurotrone doctor --fix`.
+retired settings such as `agents.defaults.heartbeat`, run `max doctor --fix`.
 
 ### Recover missing local client credentials
 
 If `client/credentials.sqlite` is missing but PostgreSQL state survives, restore its
-matching backup or run `aurotrone doctor --fix`. Doctor asks before creating replacement
+matching backup or run `max doctor --fix`. Doctor asks before creating replacement
 identities; `--yes` accepts, and `--non-interactive` alone leaves them unchanged. Clients
 on this host must then pair again; remote devices keep their pairing. A mismatched or
 corrupt credential store is not overwritten.
 
 ### Read the Doctor and status store report
 
-`aurotrone doctor` lists every physical store, including retained Matrix roots. Local
+`max doctor` lists every physical store, including retained Matrix roots. Local
 journals and credentials are labeled **local by design**.
 
 | Field                              | Meaning                                                                                                                          |
@@ -743,7 +743,7 @@ journals and credentials are labeled **local by design**.
 | Connectivity unreachable           | The anchor is readable but the server is not. Check the service, port, TLS, and `database.postgres.connection`.                  |
 | `custody`, `lease`                 | Verified owner, no owner, or unverifiable. Not permission to take over a store.                                                  |
 | `backup=unknown`                   | No recorded backup was found; one may exist.                                                                                     |
-| `legacy=pending`                   | Run `aurotrone doctor --fix` before porting.                                                                                      |
+| `legacy=pending`                   | Run `max doctor --fix` before porting.                                                                                      |
 
 Doctor JSON lists every store in `databaseStores`, and store findings repeat the fields in
 `details`. Status JSON has `databaseEngines.stores` and the configured
@@ -752,10 +752,10 @@ Doctor JSON lists every store in `databaseStores`, and store findings repeat the
 This excerpt shows an unported SQLite state store after PostgreSQL was selected:
 
 ```text
-state (~/.aurotrone/state/aurotrone.sqlite); default=postgres, override=inherit, effective=postgres; observed=sqlite (mismatch); schema=26, expected=26, pending=0; connectivity=local
+state (~/.max/state/max.sqlite); default=postgres, override=inherit, effective=postgres; observed=sqlite (mismatch); schema=26, expected=26, pending=0; connectivity=local
 ```
 
-Stop the Gateway and run `aurotrone database port --family state --to postgres`, or
+Stop the Gateway and run `max database port --family state --to postgres`, or
 restore the matching engine configuration.
 
 ### Errors
@@ -779,7 +779,7 @@ These are exact error strings or stable prefixes:
 ### Outcome unknown after a connection loss
 
 A lost connection or expired deadline does not prove that the write rolled back.
-Aurotrone never replays the operation. After connectivity recovers, check the result in
+Max never replays the operation. After connectivity recovers, check the result in
 the feature that made it, and do not blindly repeat anything that could send a message,
 charge an account, or have another external effect. If a store remains unavailable,
 restart the Gateway through its service owner.
@@ -792,14 +792,14 @@ have the database operator check autovacuum or run `ANALYZE` on the affected tab
 ### Observe database work
 
 The engine publishes Node.js `diagnostics_channel` events on
-`aurotrone.database.statement`, `aurotrone.database.slow_statement`, and
-`aurotrone.database.request`. Statement events are emitted in the database worker and
+`max.database.statement`, `max.database.slow_statement`, and
+`max.database.request`. Statement events are emitted in the database worker and
 request events on the host, so subscribe in each process or worker you want to measure:
 
 ```js
 import { channel } from "node:diagnostics_channel";
 
-channel("aurotrone.database.statement").subscribe((event) => {
+channel("max.database.statement").subscribe((event) => {
   // Count by event.engine, or inspect event.durationMs and event.outcome.
 });
 ```
@@ -827,8 +827,8 @@ This is the holder seen at entry, not every writer.
    one family at a time.
 
    ```bash
-   aurotrone database port --to sqlite --dry-run
-   aurotrone database port --to sqlite
+   max database port --to sqlite --dry-run
+   max database port --to sqlite
    ```
 
 4. Start the Gateway and verify Doctor, health, and the affected features.
@@ -840,7 +840,7 @@ support.
 ## Qualification scope
 
 Run labels, versions, and measurements are in the
-[PostgreSQL qualification evidence](https://github.com/aurotrone/aurotrone/blob/main/contributing/gateway/postgresql-qualification.md).
+[PostgreSQL qualification evidence](https://github.com/max/Max/blob/main/contributing/gateway/postgresql-qualification.md).
 
 ### Server-major qualification
 
@@ -864,7 +864,7 @@ Limits:
 ### App and node qualification
 
 Only the Gateway host needs the PostgreSQL connection secret. Pair Android, iPhone, and
-iPad with a setup code from [`aurotrone qr`](/cli/qr), and connect a Mac through
+iPad with a setup code from [`max qr`](/cli/qr), and connect a Mac through
 [remote control](/platforms/mac/remote).
 
 Verified flows: node and browser pairing, node commands, reconnect after a Gateway
@@ -877,9 +877,9 @@ update shows **Gateway update needs help**, see
 
 | From                                                            | Path                                                                                                                                                                                                                                         |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [2026.11.5](https://www.npmjs.com/package/aurotrone/v/2026.11.5) | Ships PostgreSQL support for shared state and agent stores. Linux CI covers the upgrade on PostgreSQL 17.                                                                                                                                    |
+| [2026.11.5](https://www.npmjs.com/package/max/v/2026.11.5) | Ships PostgreSQL support for shared state and agent stores. Linux CI covers the upgrade on PostgreSQL 17.                                                                                                                                    |
 | 2026.11.1                                                       | Supports PostgreSQL for Workboard only, but its port writes `database.engine: "postgres"`. Current versions read that as `database.engine: "sqlite"` with `database.families.workboard.engine: "postgres"` and log a warning; no data moves. |
-| [2026.10.5](https://www.npmjs.com/package/aurotrone/v/2026.10.5) | No PostgreSQL support. Update the SQLite installation first, then run `aurotrone database port --to postgres`.                                                                                                                                |
+| [2026.10.5](https://www.npmjs.com/package/max/v/2026.10.5) | No PostgreSQL support. Update the SQLite installation first, then run `max database port --to postgres`.                                                                                                                                |
 
 ### Performance
 

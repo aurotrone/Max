@@ -6,7 +6,7 @@ import {
   registerTestEmbeddedRun as setActiveEmbeddedRun,
 } from "../../../agents/embedded-agent-runner/runs.test-support.js";
 import { createTestCheckpoint } from "../../../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createReplyOperation } from "../../../sessions/session-controller.js";
 import {
   getCurrentSessionControllerOwner,
@@ -24,7 +24,7 @@ import type { GatewayRequestContext, GatewayRequestHandlers } from "../../server
 import { prepareTalkSessionTarget } from "../session-target.js";
 
 type NativeControlHarness = {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   getCallback: () => RealtimeVoiceAgentConsultRunner;
   getBrowserControl: () => RealtimeVoiceGatewayControl;
   runEmbeddedAgent: Mock<
@@ -174,7 +174,7 @@ export function registerNativeConsultExactControlTests(harness: NativeControlHar
           harness.getBrowserControl().onToolCall?.({
             callId: "control",
             itemId: "control",
-            name: "aurotrone_agent_control",
+            name: "max_agent_control",
             args: { ...cancel },
           });
           await vi.waitFor(() =>

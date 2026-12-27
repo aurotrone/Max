@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { upsertAuthProfile } from "../agents/auth-profiles/profiles.js";
 import { makeModel } from "../agents/embedded-agent-runner/model.test-harness.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
+import { resolveMaxPluginToolsForOptions } from "../agents/max-plugin-tools.js";
 import { scopePreparedModelRuntimeLease } from "../agents/prepared-model-runtime-generation-scope.js";
 import {
   acquireAgentRunPreparedModelRuntime,
@@ -23,7 +23,7 @@ import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { activatePluginRegistry } from "../plugins/loader-shared.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
@@ -50,9 +50,9 @@ import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js"
 import { createDeferredCore } from "../shared/deferred.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createAccessPolicyTransport } from "./server-methods/agent.visitor-access.test-support.js";
 import type { GatewayRequestHandler } from "./server-methods/types.js";
 import * as bootstrap from "./server-plugin-bootstrap.js";
@@ -66,11 +66,11 @@ import { createGatewaySidecarStopOwner } from "./server-sidecar-owners.js";
 import { publishConfiguredModelRuntimeSnapshots } from "./server-startup-model-runtime.js";
 import { runGatewayStartupObservers } from "./server-startup-observers.js";
 
-function modelConfig(workspace: string): Pick<AurotroneConfig, "agents" | "models"> {
+function modelConfig(workspace: string): Pick<MaxConfig, "agents" | "models"> {
   const fixture = {
     baseUrl: "https://fixture.invalid/v1",
     api: "openai-completions" as const,
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     models: [{ ...makeModel("probe"), name: "Probe", contextWindow: 32000, maxTokens: 1024 }],
   };
   return {
@@ -80,8 +80,8 @@ function modelConfig(workspace: string): Pick<AurotroneConfig, "agents" | "model
 }
 
 async function createPublishedPluginFixture(
-  state: AurotroneTestState,
-  config: AurotroneConfig,
+  state: MaxTestState,
+  config: MaxConfig,
   onInfo: (message: string) => void = () => {},
 ) {
   const { workspaceDir } = state;
@@ -195,7 +195,7 @@ async function createPublishedPluginFixture(
       });
     },
     reload(
-      nextConfig: AurotroneConfig,
+      nextConfig: MaxConfig,
       changedPaths: string[],
       pluginLifecycle?: Parameters<typeof reloadGatewayPlugins>[1]["pluginLifecycle"],
       publishConfig?: () => void,
@@ -234,7 +234,7 @@ async function createPublishedPluginFixture(
               workspaceDir: published.workspaceDir,
               allowGatewaySubagentBinding: true,
               runtimePluginSelections: [
-                { provider: "fixture", modelId: "probe", runtime: "aurotrone" },
+                { provider: "fixture", modelId: "probe", runtime: "max" },
               ],
             },
             { catalogMode: "static", pluginGeneration: published.pluginGeneration },
@@ -250,7 +250,7 @@ async function createPublishedPluginFixture(
           workspaceDir,
         }),
       ),
-    refresh: (nextConfig: AurotroneConfig) =>
+    refresh: (nextConfig: MaxConfig) =>
       inRegistry(() =>
         refreshModelRuntimeAfterHotReload({
           config: nextConfig,
@@ -260,7 +260,7 @@ async function createPublishedPluginFixture(
       ),
     tools: (toolName: string, lease?: PreparedModelRuntimeLease, currentConfig = config) =>
       inRegistry(() =>
-        resolveAurotronePluginToolsForOptions({
+        resolveMaxPluginToolsForOptions({
           resolvedConfig: currentConfig,
           options: {
             config: currentConfig,
@@ -286,7 +286,7 @@ async function createPublishedPluginFixture(
   };
 }
 
-const evaluations = Symbol.for("aurotrone.test.preparedBorrowEvaluations");
+const evaluations = Symbol.for("max.test.preparedBorrowEvaluations");
 beforeEach(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
   resetPluginRuntimeStateForTest();
@@ -310,13 +310,13 @@ function writeFixturePlugin(root: string, id: string, manifest: object, register
   const dir = path.join(root, id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object", properties: {} }, ...manifest }),
   );
   const file = path.join(dir, "index.cjs");
   fs.writeFileSync(
     file,
-    `const counts = (globalThis[Symbol.for("aurotrone.test.preparedBorrowEvaluations")] ??= {});
+    `const counts = (globalThis[Symbol.for("max.test.preparedBorrowEvaluations")] ??= {});
       const generation = (counts[${JSON.stringify(id)}] = (counts[${JSON.stringify(id)}] ?? 0) + 1);
       module.exports = { id: ${JSON.stringify(id)}, register(api) { ${register} } };`,
   );
@@ -326,7 +326,7 @@ function writeFixturePlugin(root: string, id: string, manifest: object, register
 it.each(["plugins.reload", "auth refresh", "tool handoff"] as const)(
   "borrows unchanged Gateway instances into prepared turns across %s",
   (change) =>
-    withAurotroneTestState({ label: "prepared-gateway-borrow" }, async (state) => {
+    withMaxTestState({ label: "prepared-gateway-borrow" }, async (state) => {
       const queued = createTestCheckpoint();
       const disposed = createDeferredCore();
       const disposalEvent = `prepared-borrow-disposed:${state.workspaceDir}`;
@@ -352,8 +352,8 @@ it.each(["plugins.reload", "auth refresh", "tool handoff"] as const)(
         { providers: ["fixture"] },
         "",
       );
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-      const config: AurotroneConfig = {
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+      const config: MaxConfig = {
         ...modelConfig(state.workspaceDir),
         plugins: {
           allow: [toolPluginId, providerPluginId],
@@ -522,21 +522,21 @@ it.each(["plugins.reload", "auth refresh", "tool handoff"] as const)(
 it.for(["cold start", "hot enable", "hot limits"] as const)(
   "%s lets a published agent runtime use the visitor service",
   (mode, { signal }) =>
-    withAurotroneTestState({ label: "plugin-hot-runtime-store" }, async (state) => {
+    withMaxTestState({ label: "plugin-hot-runtime-store" }, async (state) => {
       const pluginId = "visitor-access";
       const visitorToolName = "visitor_revoke";
       const bundledDir = fileURLToPath(new URL("../../extensions/", import.meta.url));
       const provider = createAccessPolicyTransport();
       vi.stubGlobal("fetch", provider.fetcher);
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-      vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+      vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
       const visitorConfig = {
         accountId: "test-account",
         appId: "test-app",
         apiToken: "synthetic-visitor-token",
       };
-      const configFor = (enabled: boolean): AurotroneConfig => ({
+      const configFor = (enabled: boolean): MaxConfig => ({
         ...modelConfig(state.workspaceDir),
         plugins: {
           allow: [pluginId],

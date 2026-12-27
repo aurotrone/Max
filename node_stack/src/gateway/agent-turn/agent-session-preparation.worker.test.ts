@@ -15,7 +15,7 @@ import {
 } from "../../infra/agent-run-registry.automation.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { buildAgentSessionPatch } from "../server-methods/agent-session-patch.js";
 import { prepareAgentSession } from "../server-methods/agent-session-prepare.js";
@@ -23,7 +23,7 @@ import type { RespondFn } from "../server-methods/response-types.js";
 import { prepareAgentRequestRouting } from "./agent-request-routing.js";
 
 it("prepares active/failed sessions and rejects archives without host row reads", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {};
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
@@ -98,7 +98,7 @@ it("prepares active/failed sessions and rejects archives without host row reads"
   }));
 
 it("admits a cron run turn only while its executor owns the run", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {};
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);

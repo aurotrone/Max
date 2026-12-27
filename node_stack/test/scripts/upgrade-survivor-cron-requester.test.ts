@@ -43,7 +43,7 @@ printf '%s\\n' "$CRON_REQUESTER_IMAGE" >"$UNIT_ROOT/owned"
         TMPDIR: root,
         UNIT_ROOT: root,
         UNIT_EXISTING: String(existing),
-        AUROTRONE_SKIP_DOCKER_BUILD: "1",
+        MAX_SKIP_DOCKER_BUILD: "1",
       },
       10_000,
     );
@@ -51,7 +51,7 @@ printf '%s\\n' "$CRON_REQUESTER_IMAGE" >"$UNIT_ROOT/owned"
     const events = readFileSync(path.join(root, "events"), "utf8").trim().split("\n");
     expect(events[0]).toBe("fixture-base upgrade-survivor-requester-base 1");
     expect(events[1]).toMatch(
-      /^aurotrone-cron-requester-browser:[a-f0-9]{64} upgrade-survivor-requester-browser 1$/,
+      /^max-cron-requester-browser:[a-f0-9]{64} upgrade-survivor-requester-browser 1$/,
     );
     expect(readFileSync(path.join(root, "owned"), "utf8").trim()).toBe(
       existing ? "" : events[1]!.split(" ")[0],
@@ -70,9 +70,9 @@ it.skipIf(process.platform === "win32").each([true, false])(
     mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
     writeFileSync(
       path.join(packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version }),
+      JSON.stringify({ name: "max", version }),
     );
-    writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "export {};\n");
+    writeFileSync(path.join(packageRoot, "max.mjs"), "export {};\n");
     writeFileSync(
       path.join(packageRoot, "dist/build-info.json"),
       JSON.stringify({ version, commit }),
@@ -88,11 +88,11 @@ it.skipIf(process.platform === "win32").each([true, false])(
       ],
       {
         ...process.env,
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "state/config.json"),
-        AUROTRONE_DOCKER_E2E_SELECTED_SHA: matching ? commit : "b".repeat(40),
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: path.join(root, "state/config.json"),
+        MAX_DOCKER_E2E_SELECTED_SHA: matching ? commit : "b".repeat(40),
       },
       10_000,
     );
@@ -151,7 +151,7 @@ node() {
   esac
 }
 phase() { printf '%s\\n' "$1" >>"$UNIT_ROOT/events"; }
-aurotrone_e2e_stop_process() { :; }
+max_e2e_stop_process() { :; }
 ${source.slice(start, end)}`,
       ],
       {
@@ -216,7 +216,7 @@ it.skipIf(process.platform === "win32").each([
       `set -eu
 WORKER_CELL=1
 SCENARIO=cron-requester-admission
-BASELINE_RAW="aurotrone@$1"
+BASELINE_RAW="max@$1"
 CANDIDATE_KIND=tarball
 UPDATE_RESTART_MODE=manual
 ROOT_MANAGED_VPS=0
@@ -237,16 +237,16 @@ it.skipIf(process.platform === "win32").each([
   ["2026.12.9", "Unaudited published producer"],
 ])("rejects unaudited requester archive bytes for %s", (version, error) => {
   const root = tempDirs.make("cron-requester-published-identity-");
-  writeFileSync(path.join(root, `aurotrone-${version}.tgz`), "wrong archive bytes");
+  writeFileSync(path.join(root, `max-${version}.tgz`), "wrong archive bytes");
   const result = runProcess(
     process.execPath,
     ["scripts/e2e/lib/upgrade-survivor/cron-requester-admission.mjs", "archive", version],
     {
       ...process.env,
-      AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-      AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "state/config.json"),
+      MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+      MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "state/config.json"),
     },
     10_000,
   );
@@ -308,7 +308,7 @@ it.skipIf(process.platform === "win32").each([
         "-c",
         `set -eu
 SCENARIO="$UNIT_SCENARIO"
-AUROTRONE_STATE_DIR="$UNIT_ROOT/state"
+MAX_STATE_DIR="$UNIT_ROOT/state"
 ARTIFACT_ROOT="$UNIT_ROOT"
 COMMAND_TIMEOUT=10
 GATEWAY_AUTH_TOKEN_REF=unit-token
@@ -318,14 +318,14 @@ node() {
   if [ "$1" = scripts/e2e/lib/upgrade-survivor/first-hop-activation.mjs ] && [ "$2" = wait ]; then return 0; fi
   if [ "$1" = scripts/e2e/lib/upgrade-survivor/cron-requester-admission.mjs ] && [ "$2" = probe ]; then
     test "$UNIT_SCENARIO" = cron-requester-admission || return 90
-    test "$3" = "$AUROTRONE_STATE_DIR/git-install/aurotrone" || return 91
+    test "$3" = "$MAX_STATE_DIR/git-install/max" || return 91
     test "$UNIT_AUTH_STATUS" = 0 || return "$UNIT_AUTH_STATUS"
     cat "$UNIT_ROOT/probe.json"
     return 0
   fi
   "$UNIT_NODE" "$@"
 }
-aurotrone_e2e_maybe_timeout() {
+max_e2e_maybe_timeout() {
   shift
   if [ "$3" = update ] && [ "$4" = status ]; then cat "$UNIT_ROOT/status.json"; return 0; fi
   if [ "$3" = gateway ] && [ "$4" = probe ]; then
@@ -379,7 +379,7 @@ it.skipIf(process.platform === "win32").each([
     mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
     mkdirSync(path.join(packageRoot, "node_modules/ws"), { recursive: true });
     mkdirSync(path.join(state, "state"), { recursive: true });
-    writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "max" }));
     writeFileSync(
       path.join(packageRoot, "dist/build-info.json"),
       JSON.stringify({
@@ -392,7 +392,7 @@ it.skipIf(process.platform === "win32").each([
       path.join(root, "cron-requester-fixture.json"),
       JSON.stringify({ jobId: "missing-job" }),
     );
-    const db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"));
+    const db = new DatabaseSync(path.join(state, "state/max.sqlite"));
     try {
       db.exec(
         "CREATE TABLE cron_jobs(job_id TEXT, job_json TEXT, state_json TEXT, enabled INTEGER)",
@@ -427,10 +427,10 @@ module.exports = class WebSocket extends EventEmitter {
       {
         ...process.env,
         UNIT_SERVER: JSON.stringify({ version: "2026.12.6", commit, buildId }),
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-        AUROTRONE_STATE_DIR: state,
-        AUROTRONE_CONFIG_PATH: path.join(state, "config.json"),
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+        MAX_STATE_DIR: state,
+        MAX_CONFIG_PATH: path.join(state, "config.json"),
       },
       10_000,
     );
@@ -452,7 +452,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       commit: "dfd1af4f47939828f9d7ea9cd48bf8777d4580a4",
       buildId: "candidate-build",
     };
-    writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "max" }));
     writeFileSync(path.join(packageRoot, "dist/build-info.json"), JSON.stringify(installed));
     writeFileSync(
       path.join(root, "cron-requester-fixture.json"),
@@ -462,7 +462,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       path.join(root, "cron-requester-service.json"),
       JSON.stringify({ requests: 0, effects: 0, authorityResults: [] }),
     );
-    const db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"));
+    const db = new DatabaseSync(path.join(state, "state/max.sqlite"));
     try {
       db.exec(
         "CREATE TABLE cron_jobs(job_id TEXT, job_json TEXT, state_json TEXT, enabled INTEGER)",
@@ -491,7 +491,7 @@ import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 const root = process.env.UNIT_ROOT;
 const scopes = ["operator.read", "operator.sessions.read", "operator.sessions.write", "operator.cron"];
-const db = new DatabaseSync(path.join(root, "state/state/aurotrone.sqlite"));
+const db = new DatabaseSync(path.join(root, "state/state/max.sqlite"));
 let enabled = true, checked = true, revision = "initial", lastRunAtMs;
 let uiSocket, clickCount = 0, nextId = 0, enabledReads = 0, enabledRenderObserved = false;
 const events = [];
@@ -581,10 +581,10 @@ registerHooks({ resolve(specifier, context, nextResolve) { if (specifier === "ws
         ...process.env,
         UNIT_ROOT: root,
         UNIT_REJECT_PAUSE: String(rejectPause),
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-        AUROTRONE_STATE_DIR: state,
-        AUROTRONE_CONFIG_PATH: path.join(state, "config.json"),
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+        MAX_STATE_DIR: state,
+        MAX_CONFIG_PATH: path.join(state, "config.json"),
       },
       10_000,
     );

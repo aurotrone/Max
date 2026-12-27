@@ -6,7 +6,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "../agents/tools/gateway-caller-context.js";
 import { getInProcessGatewayToolContext } from "../agents/tools/in-process-gateway.js";
-import { setRuntimeConfigSnapshot, type AurotroneConfig } from "../config/config.js";
+import { setRuntimeConfigSnapshot, type MaxConfig } from "../config/config.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import {
   composePreparedOnlySessionSource,
@@ -27,12 +27,12 @@ import {
   recordAgentDatabaseAdmissions,
   type AgentDatabaseAdmissionRefusal,
 } from "../state/agent-database-admission.js";
-import * as stateDatabasePaths from "../state/aurotrone-state-db.paths.js";
+import * as stateDatabasePaths from "../state/max-state-db.paths.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import type { buildGatewayCronService } from "./server-cron.js";
 
@@ -45,10 +45,10 @@ export type AddCronJob = (
   overrides?: CronJobOverrides,
 ) => ReturnType<CronFixture["cron"]["add"]>;
 type GatewayCronContextTestHarness = {
-  createCronConfig: (name: string, overrides?: AurotroneConfig) => AurotroneConfig;
-  createMultiAgentConfig: (name: string) => AurotroneConfig;
+  createCronConfig: (name: string, overrides?: MaxConfig) => MaxConfig;
+  createMultiAgentConfig: (name: string) => MaxConfig;
   withCronService: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     run: (state: CronFixture) => void | Promise<void>,
   ) => Promise<void>;
   finishedEvent: (jobId?: string) => Record<string, unknown> | undefined;
@@ -56,7 +56,7 @@ type GatewayCronContextTestHarness = {
     enqueue: typeof import("../infra/system-events.js").enqueueSystemEvent;
   };
   createCronService: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     overrides?: Partial<
       Pick<Parameters<typeof buildGatewayCronService>[0], "resolveGatewayContext" | "scheduler">
     >,
@@ -64,7 +64,7 @@ type GatewayCronContextTestHarness = {
   getCronState: (service: CronFixture) => CronServiceState;
   addAgentTurnJob: AddCronJob;
   addSystemEventJob: AddCronJob;
-  loadConfigMock: { mockReturnValue: (cfg: AurotroneConfig) => unknown };
+  loadConfigMock: { mockReturnValue: (cfg: MaxConfig) => unknown };
   runCronIsolatedAgentTurnMock: {
     mockImplementationOnce: (
       implementation: () => Promise<{ status: "ok"; summary: string }>,
@@ -156,7 +156,7 @@ export function registerGatewayCronContextTests({
   }
   it("checks live agent admission without resolving the Gateway state path again", async () => {
     const cfg = createMultiAgentConfig("cron-availability-state");
-    using resolveStatePath = vi.spyOn(stateDatabasePaths, "resolveAurotroneStateSqlitePath");
+    using resolveStatePath = vi.spyOn(stateDatabasePaths, "resolveMaxStateSqlitePath");
     await withCronService(cfg, async (service) => {
       const { env, isAgentAvailable } = getCronState(service).deps;
       const check = (agentId: string) => isAgentAvailable?.(agentId, { deletionBlocked: false });
@@ -225,7 +225,7 @@ export function registerGatewayCronContextTests({
     const cfg = {
       ...createCronConfig("server-cron-system-owner-wake"),
       agents: { defaults: { systemAgent: { agentId: "ops" } }, entries: { main: {}, ops: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await withCronService(cfg, async (state) => {
       expect(await state.cron.wake({ mode: "now", text: "system wake" })).toEqual({ ok: true });
 
@@ -236,7 +236,7 @@ export function registerGatewayCronContextTests({
   it.each(["main", "agent:ops:cron:job-1:run:one"])(
     "keeps a targeted global wake on its selected agent's stored route (%s)",
     async (sessionKey) => {
-      await withAurotroneTestState({ label: "cron-global-delivery-owner" }, async (state) => {
+      await withMaxTestState({ label: "cron-global-delivery-owner" }, async (state) => {
         const cfg = {
           agents: {
             ownership: "explicit",
@@ -245,7 +245,7 @@ export function registerGatewayCronContextTests({
           },
           session: { scope: "global" },
           cron: { enabled: false, triggers: { enabled: false } },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         setRuntimeConfigSnapshot(cfg);
         const routes = {
           main: { channel: "telegram", to: "telegram:main", accountId: "main", threadId: "11" },

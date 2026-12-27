@@ -5,31 +5,31 @@ included:
   - ShareExtension
   - ActivityWidget
   - WatchApp
-  - ../shared/AurotroneKit/Sources/AurotroneChatUI
-  - ../shared/AurotroneKit/Sources/AurotroneKit
-  - ../shared/AurotroneKit/Sources/AurotroneNativeState
-  - ../shared/AurotroneKit/Sources/AurotroneProtocol
+  - ../shared/MaxKit/Sources/MaxChatUI
+  - ../shared/MaxKit/Sources/MaxKit
+  - ../shared/MaxKit/Sources/MaxNativeState
+  - ../shared/MaxKit/Sources/MaxProtocol
   - ../swabble/Sources/SwabbleKit
 
 excluded:
   - ../macos
   - ../macos-mlx-tts
-  - ../shared/AurotroneKit/Sources/AurotroneProtocol/GatewayModels.swift
+  - ../shared/MaxKit/Sources/MaxProtocol/GatewayModels.swift
 
 custom_rules:
-  aurotrone_design_colors:
-    name: "Aurotrone design colors"
+  max_design_colors:
+    name: "Max design colors"
     excluded:
-      - Sources/Design/AurotroneBrand.swift
-      - ../shared/AurotroneKit/Sources/AurotroneChatUI/ChatTheme.swift
+      - Sources/Design/MaxBrand.swift
+      - ../shared/MaxKit/Sources/MaxChatUI/ChatTheme.swift
     regex: '(Color\.accentColor|(^|[^A-Za-z0-9_])\.accentColor\b|Color\.(red|green|orange|cyan|blue|yellow|purple|pink)\b|\.(foregroundStyle|tint|fill|stroke|strokeBorder|background)\(\s*\.(red|green|orange|cyan|blue|yellow|purple|pink)\b|Color\(red:\s*0\s*/\s*255\.0,\s*green:\s*122\s*/\s*255\.0,\s*blue:\s*255\s*/\s*255\.0\))'
-    message: "Use AurotroneBrand or AurotroneChatTheme design tokens instead of raw accent/status colors."
+    message: "Use MaxBrand or MaxChatTheme design tokens instead of raw accent/status colors."
     severity: error
-  aurotrone_design_fonts:
-    name: "Aurotrone design fonts"
-    included: 'apps/(?:ios/(?:Sources|ShareExtension|ActivityWidget|WatchApp)|shared/AurotroneKit/Sources/AurotroneChatUI)/'
+  max_design_fonts:
+    name: "Max design fonts"
+    included: 'apps/(?:ios/(?:Sources|ShareExtension|ActivityWidget|WatchApp)|shared/MaxKit/Sources/MaxChatUI)/'
     # These shared views are compiled only for macOS.
-    excluded: '/AurotroneChatUI/(?:ChatEffortControl|ChatSessionIconPicker|ChatSessionSidebar\+Row)\.swift$'
+    excluded: '/MaxChatUI/(?:ChatEffortControl|ChatSessionIconPicker|ChatSessionSidebar\+Row)\.swift$'
     # Match the modifier, not its argument, so comments and strings are not diagnostics.
     # System fonts on SF Symbols and TipKit images size artwork, not text.
     regex: |-
@@ -39,13 +39,13 @@ custom_rules:
            (?: \s{0,64} \.(?:foregroundStyle|foregroundColor|imageScale|renderingMode|symbolRenderingMode|symbolVariant)
                \s{0,16}\( [^();{}]{1,96} \) ){0,2} \s{0,64} )
       (?<! \bconfiguration\.image\? \s{0,64} )
-      (?! (?<= \#else \s{1,64} ) \.font\(\.system\(size:\s*AurotroneChatTypography\.scaled\( )
+      (?! (?<= \#else \s{1,64} ) \.font\(\.system\(size:\s*MaxChatTypography\.scaled\( )
       \.font\b
     match_kinds: identifier
-    message: "Use AurotroneType (app), AurotroneChatTypography (shared chat), WatchAuroType (watch), or AurotroneActivityType (Live Activities) instead of raw fonts."
+    message: "Use MaxType (app), MaxChatTypography (shared chat), WatchAuroType (watch), or MaxActivityType (Live Activities) instead of raw fonts."
     severity: error
-  aurotrone_public_url_logging:
-    name: "Aurotrone public URL logging"
+  max_public_url_logging:
+    name: "Max public URL logging"
     regex: '\\\([^)\n]*(absoluteString|URL|Url|\burl)[^)\n]*privacy:\s*\.public'
     message: "Do not log URLs with privacy: .public; deep links and gateway URLs can carry secrets."
     severity: error

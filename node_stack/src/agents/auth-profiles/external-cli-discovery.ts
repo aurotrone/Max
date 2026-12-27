@@ -1,27 +1,27 @@
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveExternalCliAuthScopeFromConfig } from "./external-cli-scope.js";
 
 export type ExternalCliAuthDiscovery =
   | {
       mode: "none";
       allowKeychainPrompt?: false;
-      config?: AurotroneConfig;
+      config?: MaxConfig;
     }
   | {
       mode: "existing";
       allowKeychainPrompt?: boolean;
-      config?: AurotroneConfig;
+      config?: MaxConfig;
     }
   | {
       mode: "scoped";
       allowKeychainPrompt?: boolean;
-      config?: AurotroneConfig;
+      config?: MaxConfig;
       providerIds?: Iterable<string>;
       profileIds?: Iterable<string>;
     };
 
-function externalCliDiscoveryNone(params?: { config?: AurotroneConfig }): ExternalCliAuthDiscovery {
+function externalCliDiscoveryNone(params?: { config?: MaxConfig }): ExternalCliAuthDiscovery {
   return {
     mode: "none",
     allowKeychainPrompt: false,
@@ -44,7 +44,7 @@ export function externalCliDiscoveryScoped(
 }
 
 export function externalCliDiscoveryForProviderAuth(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   profileId?: string;
   preferredProfile?: string;
@@ -60,7 +60,7 @@ export function externalCliDiscoveryForProviderAuth(params: {
 }
 
 export function externalCliDiscoveryForConfigStatus(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ExternalCliAuthDiscovery {
   const scope = resolveExternalCliAuthScopeFromConfig(params.cfg);
   return scope
@@ -74,7 +74,7 @@ export function externalCliDiscoveryForConfigStatus(params: {
 }
 
 export function externalCliDiscoveryForProviders(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   providers: Iterable<string>;
 }): ExternalCliAuthDiscovery {
   const providers = normalizeTrimmedStringList([...params.providers]);

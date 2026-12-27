@@ -7,15 +7,15 @@ title: "Levanto plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Native Yes/No, Choice, Scale, Sort, and Tags decisions with explicit abstention.
 
 ## Distribution
 
-- Package: `@aurotrone/levanto`
-- Install route: npm or AuroHub: `@aurotrone/levanto`
+- Package: `@max/levanto`
+- Install route: npm or AuroHub: `@max/levanto`
 
 ## Surface
 

@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Aurotrone release channels, version numbers, validation, and published assets"
+summary: "Max release channels, version numbers, validation, and published assets"
 title: "Release policy"
 read_when:
   - Choosing a release channel
@@ -8,7 +8,7 @@ read_when:
   - Checking which packages and apps have been published
 ---
 
-Choose a channel below; see [Release channels](https://docs.aurotrone.ai/install/development-channels)
+Choose a channel below; see [Release channels](https://docs.max.ai/install/development-channels)
 to switch. Maintainer procedures are linked at the end.
 
 ## Release channels
@@ -76,7 +76,7 @@ Normal releases follow these validation requirements.
   package integrity, and all Linux/Windows/macOS Gateway checks, including
   Windows packaged install/upgrade in Release Checks. All-group qualification
   includes all nine Gateway install/upgrade combinations.
-- Selected `aurotrone/ci-gate` must succeed unless it is itself waived. A matching
+- Selected `max/ci-gate` must succeed unless it is itself waived. A matching
   job waiver does not require a run; omit `jobName` to waive the entire child
   role and all descendants without a run or receipt. Optional `step` limits a
   job waiver to the first incomplete or failed step. Unwaived gaps block, and
@@ -85,12 +85,12 @@ Normal releases follow these validation requirements.
   selected app, UI, Telegram, QA, and live-provider checks. Inspect recorded
   profile/OS coverage; skipped or deferred is not passed.
 - Blocking `live-cache`: stable/full by default; beta with repo/live coverage.
-  [Prompt-cache regression coverage](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage)
+  [Prompt-cache regression coverage](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage)
   defines serialized-prefix/cache-reuse checks for Anthropic Messages, OpenAI
   Responses, and credential-available OpenRouter. Live agents exercise instruction
   refresh, activated hooks, and persisted projection rehydration with full-history
   cold-transport requests—not Gateway process restart or retained HTTP continuation.
-  [Offline proof](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#offline-regression-ci-safe) separately compares
+  [Offline proof](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#offline-regression-ci-safe) separately compares
   authenticated chat, child completion, in-process server stop/start, and subsequent
   same-session chat (not OS-process restart). Focus: `rerun_group=live-e2e`,
   `live_suite_filter=live-cache`; `provider`/`mode` do not narrow it.
@@ -113,7 +113,7 @@ and evidence interpretation.
 
 Repository write, organization membership, branch-policy reads, CI bypass,
 environment approval, and production deployment are separate authorities.
-Unavailable [prior-CI exceptions](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/scripts/prior-ci.md) neither block all
+Unavailable [prior-CI exceptions](https://github.com/max/Max/blob/main/contributing/reference/scripts/prior-ci.md) neither block all
 release work nor imply unavailable environment approval; MAINTAIN/CI bypass
 does not authorize approval/deployment.
 
@@ -126,8 +126,8 @@ caller-specific approval reads.
 ### Resume activation while AuroHub recovery is independent
 
 For already-published core, recovery accepts `defer_aurohub=true`,
-`aurotrone_npm_resume_run_id=<original-successful-run>` only with direct
-`publish_aurotrone_npm=true` and no
+`max_npm_resume_run_id=<original-successful-run>` only with direct
+`publish_max_npm=true` and no
 `prepared_plugins`. It authenticates original registry bytes/provenance, retains
 npm/source/artifact/approval/finalization gates, and neither republishes core
 nor plans/dispatches AuroHub work.
@@ -165,7 +165,7 @@ preflight in `plugin-npm-release.yml` with the original protected tooling ref.
 Releases without bootstrapped packages need no OIDC exchange.
 
 A failed closeout leaves the release published but the overall release run red.
-Configure the listed packages' npm trusted publisher for `aurotrone/aurotrone`,
+Configure the listed packages' npm trusted publisher for `max/Max`,
 workflow `plugin-npm-release.yml`, environment `npm-publish`, then rerun **only
 the failed closeout job**. If its linked preflight is waiting for environment
 approval, resolve that run first. Closeout does not publish versions, create
@@ -210,7 +210,7 @@ watcher state nor creates a daemon.
 
 ### Plugin SDK evidence transport
 
-SDK reports/evidence use `aurotrone.plugin-sdk-api-encoded/v1` JSON:
+SDK reports/evidence use `max.plugin-sdk-api-encoded/v1` JSON:
 `encoding: "gzip+base64"` plus a `data` string. It preserves the full logical report,
 comparison digests, and channel acknowledgement; Markdown remains readable.
 Inspect with `decodePluginSdkApiArtifact` in
@@ -314,7 +314,7 @@ or accepted request does not prove app publication. Extended-stable excludes app
 
 ## Release notes and verification
 
-[Release notes](https://docs.aurotrone.ai/releases) describe user changes; GitHub carries validation,
+[Release notes](https://docs.max.ai/releases) describe user changes; GitHub carries validation,
 dependency, and package checks identifying tested versions/shipped files.
 Documentation updates do not rebuild/replace packages.
 
@@ -333,19 +333,19 @@ records produce diagnostics and retain uncertain contributions; stale legacy
 historical totals warn rather than replace explicit PR rows. Malformed selected
 or canonical historical records and unsupported exclusions remain errors.
 
-[Dependency locking](https://docs.aurotrone.ai/gateway/security/dependency-locking) covers review;
+[Dependency locking](https://docs.max.ai/gateway/security/dependency-locking) covers review;
 release archives carry npm-format locks separately from tarballs.
 
 ### Downstream packaging
 
-1. Download `aurotrone-<version>-dependency-evidence.zip` from GitHub release assets;
+1. Download `max-<version>-dependency-evidence.zip` from GitHub release assets;
    select the exact `packages` entry by name/version in
    `dependency-evidence/npm-package-locks.json` (`schemaVersion: 1`).
 2. Reject nonempty `omittedWorkspaceDependencies`: partial locks omit sibling
    runtime `workspace:` dependencies published together; counted in
    `packagesWithOmittedWorkspaceDependencies`.
 3. Match `dependency-evidence/dependency-evidence-manifest.json`'s `releaseSha`,
-   report `sourceSha`, and pinned Aurotrone commit. Report also records source
+   report `sourceSha`, and pinned Max commit. Report also records source
    `pnpm-lock.yaml` SHA-256.
 4. Serialize `entry.lock` as `package-lock.json` (two-space indentation,
    trailing newline); verify SHA-256 against `entry.lockSha256`.
@@ -363,31 +363,31 @@ unverifiable carriers, preserve lock payloads, and count bundles per package/tot
 ## Maintainer procedures
 
 Preparation, publishing, approvals, and recovery: the
-[release-maintainer skill](https://github.com/aurotrone/aurotrone/tree/main/.agents/skills/release-aurotrone-maintainer).
+[release-maintainer skill](https://github.com/max/Max/tree/main/.agents/skills/release-max-maintainer).
 Credentials/emergencies: private maintainer runbook. Legacy anchors follow.
 
 <a id="linux-companion-publication" />
 
-[Linux publication](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/platform-publication.md#linux).
+[Linux publication](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/platform-publication.md#linux).
 
 <a id="release-changelog-artifacts" />
 
-[Release changelogs](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/preparation.md#changelog-and-release-notes).
+[Release changelogs](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/preparation.md#changelog-and-release-notes).
 
 <a id="changelog-only-evidence-reuse" />
 
-[Changelog-only qualification](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#qualify-publication-bytes).
+[Changelog-only qualification](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#qualify-publication-bytes).
 
 <a id="monthly-gateway-extended-stable-publication" />
 <a id="prepare-and-stabilize-the-candidate" />
 <a id="publish-the-npm-packages" />
 <a id="publish-the-release" />
 
-[Extended-stable preparation and publication](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md).
+[Extended-stable preparation and publication](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/extended-stable-publish.md).
 
 <a id="verify-and-recover" />
 
-[Extended-stable recovery](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md#trusted-main-npm-recovery).
+[Extended-stable recovery](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/extended-stable-publish.md#trusted-main-npm-recovery).
 
 <a id="regular-release-operator-checklist" />
 <a id="fast-path-default" />
@@ -396,27 +396,27 @@ Credentials/emergencies: private maintainer runbook. Legacy anchors follow.
 <a id="full-checklist" />
 <a id="manual-fallback" />
 
-[Regular release checklist](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#freeze-and-validate-code).
+[Regular release checklist](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#freeze-and-validate-code).
 
 <a id="orchestrated-stable-release" />
 
-[Resumable release orchestration](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#orchestrated-stable-release).
+[Resumable release orchestration](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#orchestrated-stable-release).
 
 <a id="release-priority" />
 
-[Deferred CI recovery](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#deferred-ci-recovery).
+[Deferred CI recovery](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#deferred-ci-recovery).
 
 <a id="continuous-release-readiness" />
 
-[Nightly validation reuse](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#continuous-release-readiness).
+[Nightly validation reuse](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#continuous-release-readiness).
 
 <a id="release-tooling-fast-lane" />
 
-[Release tooling CI scope](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#release-tooling-fast-lane).
+[Release tooling CI scope](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#release-tooling-fast-lane).
 
 <a id="stable-main-closeout" />
 
-[Stable main closeout](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/stable-main-closeout.md).
+[Stable main closeout](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/stable-main-closeout.md).
 
 After every stable release, regenerate the committed shipped Plugin SDK surface
 on `main` with `pnpm plugin-sdk:shipped-surface:gen -- --release <stable tag>`,
@@ -427,28 +427,28 @@ so later export-budget reductions cannot authorize their removal.
 
 <a id="post-release-documentation-publication" />
 
-[Post-release documentation publication](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-changelog-update/SKILL.md#post-release-docs-mirrors).
+[Post-release documentation publication](https://github.com/max/Max/blob/main/.agents/skills/max-changelog-update/SKILL.md#post-release-docs-mirrors).
 
 <a id="release-preflight" />
 <a id="required-checks" />
 
-[Source and package gates](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/validation.md#source-and-package-gates).
+[Source and package gates](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/validation.md#source-and-package-gates).
 
 <a id="previous-updater-compatibility" />
 
-[Older updater verification](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/validation.md#older-updater-checks).
+[Older updater verification](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/validation.md#older-updater-checks).
 
 <a id="design-proposal%3A-immutable-runtime-generations" />
 <a id="design-proposal-immutable-runtime-generations" />
 
-[Runtime generation design proposal (not shipped behavior)](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/validation.md#immutable-runtime-generation-proposal).
+[Runtime generation design proposal (not shipped behavior)](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/validation.md#immutable-runtime-generation-proposal).
 
 <a id="release-test-boxes" />
 <a id="vitest" />
 <a id="docker" />
 <a id="qa-lab" />
 
-[Release validation lanes](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#dispatch).
+[Release validation lanes](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#dispatch).
 
 <a id="package" />
 
@@ -457,37 +457,37 @@ so later export-budget reductions cannot authorize their removal.
 <a id="regular-release-publish-automation" />
 <a id="check-publication-gates" />
 
-[Publication qualification](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#qualify-publication-bytes).
+[Publication qualification](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#qualify-publication-bytes).
 
 <a id="probe-the-bootstrap-token" />
 
-[Bootstrap-token verification](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/publication-recovery.md#check-the-bootstrap-token).
+[Bootstrap-token verification](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/publication-recovery.md#check-the-bootstrap-token).
 
 <a id="prepare-once%2C-then-use-the-release-button" />
 <a id="prepare-once-then-use-the-release-button" />
 
-[Prepared publication](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#prepared-publication).
+[Prepared publication](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#prepared-publication).
 
 <a id="recover-a-failed-download" />
 
-[Interrupted preparation and publication](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/publication-recovery.md#interrupted-preparation-and-publication).
+[Interrupted preparation and publication](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/publication-recovery.md#interrupted-preparation-and-publication).
 
 <a id="direct-publication-and-owner-recovery" />
 
-[Published-version recovery](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/publication-recovery.md#published-version-failed-parent).
+[Published-version recovery](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/publication-recovery.md#published-version-failed-parent).
 
 <a id="npm-workflow-inputs" />
 <a id="regular-beta%2Flatest-stable-release-sequence" />
 <a id="regular-beta/latest-stable-release-sequence" />
 
-[Regular publication and verification](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md#publish-and-verify).
+[Regular publication and verification](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md#publish-and-verify).
 
 <a id="publication-modes%3A-strict-default-and-operator-fast-path" />
 <a id="publication-modes-strict-default-and-operator-fast-path" />
 
 <a id="publication-requirements" />
 
-[Publication requirements](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#publication-requirements).
+[Publication requirements](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#publication-requirements).
 
 <a id="public-references" />
 <a id="related" />

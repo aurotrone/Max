@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { convertMessages } from "../../../packages/ai/src/openai-completions-messages.js";
 import { resolveOpenAICompletionsCompat } from "../../../packages/ai/src/transports/openai-completions-compat.js";
@@ -25,7 +25,7 @@ import {
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { readClosedTranscriptTurnInDatabase } from "../../config/sessions/session-accessor.transcript-range.worker.js";
 import * as sessionMessageRewrite from "../../config/sessions/session-message-rewrite.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPassthroughEngineMethods } from "../../context-engine/context-engine.test-support.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { createWorkerSessionPlacementStore } from "../../gateway/worker-environments/placement-store.js";
@@ -42,12 +42,12 @@ import type {
   UserTurnTranscriptAnnotation,
 } from "../../sessions/user-turn-transcript.types.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeMessagesForLlmBoundary } from "../embedded-agent-runner/run/attempt-llm-boundary.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { convertToLlm } from "../sessions/messages.js";
@@ -84,12 +84,12 @@ function nativeAnnotation(
 async function withAdmission(
   run: (fixture: Awaited<ReturnType<typeof prepareAdmission>>) => Promise<void>,
   options: Partial<Pick<CreateUserTurnTranscriptRecorderParams, "input" | "beforeMessageWrite">> & {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     persist?: boolean;
     cronBaseKey?: string;
   } = {},
 ) {
-  await withAurotroneTestState({ label: "admission-annotation" }, async (state) => {
+  await withMaxTestState({ label: "admission-annotation" }, async (state) => {
     setRuntimeConfigSnapshot(options.config ?? {}, options.config);
     const fixture = await prepareAdmission(
       path.join(state.sessionsDir(), "sessions.json"),
@@ -133,7 +133,7 @@ async function prepareAdmission(
     lifecycleRevision: "initial",
   });
   const patchSession = (patch: Record<string, unknown>) =>
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         writeSessionEntry(database, target.sessionKey, {
           ...expectDefined(loadSessionEntry(target), "session"),
@@ -260,7 +260,7 @@ describe("host-owned current admission annotation", () => {
           expect(refreshed.generation).not.toBe(original.generation);
           expect(f.recorder.getPersistedMessage?.()).toMatchObject({
             content: "prompt",
-            __aurotrone: { ...nativeAnnotation(), runId: f.attempt.runId },
+            __max: { ...nativeAnnotation(), runId: f.attempt.runId },
           });
           const after = await loadTranscriptEvents(f.target);
           expect(after).toHaveLength(before.length);
@@ -448,7 +448,7 @@ describe("host-owned current admission annotation", () => {
         const updates = vi.fn();
         const unsubscribe = onInternalSessionTranscriptUpdate(updates);
         try {
-          const { db } = openAurotroneAgentDatabase({ agentId: "main" });
+          const { db } = openMaxAgentDatabase({ agentId: "main" });
           const searchRows = () =>
             db
               .prepare("SELECT * FROM session_transcript_fts WHERE session_id = ?")
@@ -491,7 +491,7 @@ describe("host-owned current admission annotation", () => {
           expect(f.recorder.getPersistedMessage?.()).toMatchObject({
             content: "prompt",
             provenance,
-            __aurotrone: {
+            __max: {
               mirrorIdentity: "native-turn:prompt",
               upstreamUserText: "native prompt",
             },
@@ -667,7 +667,7 @@ describe("host-owned current admission annotation", () => {
   it("revalidates the captured host-owned worker claim inside the write transaction", async () => {
     await withAdmission(async (f) => {
       const placements = createWorkerSessionPlacementStore();
-      seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
+      seedAttachedPlacementEnvironment(openMaxStateDatabase(), {
         environmentId: "annotation-worker",
         sessionId: f.target.sessionId,
         ownerEpoch: 7,
@@ -762,8 +762,8 @@ describe("host-owned current admission annotation", () => {
       {
         beforeMessageWrite: ({ message }) => ({
           ...message,
-          __aurotrone: {
-            ...asOptionalRecord(Reflect.get(message, "__aurotrone")),
+          __max: {
+            ...asOptionalRecord(Reflect.get(message, "__max")),
             ...nativeAnnotation(),
             runId: "another-run",
           },

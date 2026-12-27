@@ -1,12 +1,12 @@
 import { stripVTControlCharacters } from "node:util";
-import { createPluginStateKeyedStoreV2ForTests as openStore } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { createPluginStateKeyedStoreV2ForTests as openStore } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { setLoggerOverride } from "max/plugin-sdk/runtime-env";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   observeHostDataSql,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SignalReplyContextRecord as ReplyContext } from "./reply-authors-state.js";
 import {
@@ -33,7 +33,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     setLoggerOverride(null);
     vi.restoreAllMocks();
     resetSignalReplyAuthorsForTests();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -48,7 +48,7 @@ async function expectReloaded(expected: Awaited<ReturnType<typeof resolveContext
 }
 
 function installRuntime() {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("signal-reply-worker-") };
+  const env = { ...process.env, MAX_STATE_DIR: dirs.make("signal-reply-worker-") };
   const runtime = createPluginRuntimeMock({
     state: {
       openKeyedStoreV2: <T>(options: Parameters<typeof openStore>[1]) =>
@@ -136,9 +136,9 @@ it("keeps legacy context readable and preserves confirmed send provenance across
   await register(groupReply);
   await expectReloaded({ author: input.author, body: input.body }, groupReply);
 
-  await register({ ...groupReply, sentByAurotrone: true });
+  await register({ ...groupReply, sentByMax: true });
   await register({ ...groupReply, body: "edited", sourceTimestamp: 400 });
-  await expectReloaded({ author: input.author, body: "edited", sentByAurotrone: true }, groupReply);
+  await expectReloaded({ author: input.author, body: "edited", sentByMax: true }, groupReply);
 
   await register({ ...groupReply, author: "+15555550999" });
   await expectReloaded({ ambiguous: true }, groupReply);

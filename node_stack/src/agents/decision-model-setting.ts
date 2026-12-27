@@ -1,15 +1,15 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import type { MaxConfig } from "../config/types.max.js";
 import { listAgentEntries, resolveAgentConfig } from "./agent-scope-config.js";
 
-export function resolveDecisionModelSetting(config: AurotroneConfig, agentId?: string) {
+export function resolveDecisionModelSetting(config: MaxConfig, agentId?: string) {
   const value =
     (agentId ? resolveAgentConfig(config, agentId)?.decisionModel : undefined) ??
     config.agents?.defaults?.decisionModel;
   return value ? (parseProviderModelRef(value) ?? undefined) : undefined;
 }
 
-export function getConfiguredDecisionProviderIds(config: AurotroneConfig): string[] {
+export function getConfiguredDecisionProviderIds(config: MaxConfig): string[] {
   const refs = [
     config.agents?.defaults?.decisionModel,
     ...listAgentEntries(config).map((entry) => entry.decisionModel),

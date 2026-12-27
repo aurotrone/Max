@@ -74,7 +74,7 @@ function append<T extends HTMLElement>(element: T): T {
 }
 
 function nativeNavigate(detail: { path: string; search?: string }) {
-  const event = new CustomEvent("aurotrone:native-navigate", { cancelable: true, detail });
+  const event = new CustomEvent("max:native-navigate", { cancelable: true, detail });
   window.dispatchEvent(event);
   return event;
 }
@@ -141,15 +141,15 @@ it.each(["MacIntel", "Win32"])(
 
 it("reports readiness only while the native command listener owner is connected", () => {
   const shell = createDisconnectedShellOwner();
-  const nativeWindow = window as Window & { __AUROTRONE_NATIVE_COMMANDS_READY__?: boolean };
+  const nativeWindow = window as Window & { __MAX_NATIVE_COMMANDS_READY__?: boolean };
   const states: boolean[] = [];
   const recordState = () =>
-    states.push(nativeWindow["__AUROTRONE_NATIVE_COMMANDS_READY__"] === true);
-  window.addEventListener("aurotrone:native-commands-state", recordState);
+    states.push(nativeWindow["__MAX_NATIVE_COMMANDS_READY__"] === true);
+  window.addEventListener("max:native-commands-state", recordState);
   onTestFinished(() => {
     shell.disconnect();
-    window.removeEventListener("aurotrone:native-commands-state", recordState);
-    Reflect.deleteProperty(nativeWindow, "__AUROTRONE_NATIVE_COMMANDS_READY__");
+    window.removeEventListener("max:native-commands-state", recordState);
+    Reflect.deleteProperty(nativeWindow, "__MAX_NATIVE_COMMANDS_READY__");
   });
   shell.connect();
   expect(states).toEqual([true]);
@@ -244,7 +244,7 @@ it("lets a shadow-root confirmation own Escape without leaving Settings", async 
   settingsShell();
   const container = append(document.createElement("div"));
   const shadow = container.attachShadow({ mode: "open" });
-  const modal = shadow.appendChild(document.createElement("aurotrone-modal-dialog"));
+  const modal = shadow.appendChild(document.createElement("max-modal-dialog"));
   const cancel = modal.appendChild(document.createElement("button"));
 
   onTestFinished(restoreDialogPolyfill);
@@ -267,10 +267,10 @@ it("toggles the navigation sidebar when the native macOS titlebar button fires",
   });
   navigationShell({ navigation: { snapshot, update } } as unknown as ApplicationContext);
 
-  window.dispatchEvent(new Event("aurotrone:native-toggle-sidebar"));
+  window.dispatchEvent(new Event("max:native-toggle-sidebar"));
   expect(update).toHaveBeenLastCalledWith({ navCollapsed: true });
 
-  window.dispatchEvent(new Event("aurotrone:native-toggle-sidebar"));
+  window.dispatchEvent(new Event("max:native-toggle-sidebar"));
   expect(update).toHaveBeenLastCalledWith({ navCollapsed: false });
 });
 
@@ -281,7 +281,7 @@ it.each(["operator.write", "operator.sessions.write"])(
     const togglePalette = vi.fn();
     const shell = navigationShell(nativeSessionContext("agent/a", { scopes: [scope] }));
     shell.elements.commandPalette = Object.assign(
-      document.createElement("aurotrone-command-palette"),
+      document.createElement("max-command-palette"),
       {
         custodianAvailable: false,
         desktopAvailable: false,
@@ -291,8 +291,8 @@ it.each(["operator.write", "operator.sessions.write"])(
       },
     );
     append(shell.elements.commandPalette);
-    window.dispatchEvent(new Event("aurotrone:native-open-search"));
-    const toggleEvent = new CustomEvent("aurotrone:native-toggle-search", { cancelable: true });
+    window.dispatchEvent(new Event("max:native-open-search"));
+    const toggleEvent = new CustomEvent("max:native-toggle-search", { cancelable: true });
     window.dispatchEvent(toggleEvent);
     shell.handleNativeNewSession();
 
@@ -316,7 +316,7 @@ it.each(
     [false, true].map((native) => ({ platform, native })),
   ),
 )("opens a draft from the composer on $platform (native=$native)", ({ platform, native }) => {
-  vi.stubGlobal("__AUROTRONE_NATIVE_WEB_CHROME__", native);
+  vi.stubGlobal("__MAX_NATIVE_WEB_CHROME__", native);
   platformIs(platform);
   navigationShell(nativeSessionContext("research", { scopes: ["operator.sessions.write"] }));
   const textarea = append(document.createElement("textarea"));
@@ -462,7 +462,7 @@ it("does not start a native session during onboarding", () => {
 
 it("deduplicates native nav state reports", () => {
   const postMessage = vi.fn();
-  Object.assign(window, { webkit: { messageHandlers: { aurotroneNav: { postMessage } } } });
+  Object.assign(window, { webkit: { messageHandlers: { maxNav: { postMessage } } } });
   const runtime = bootstrapApplication();
   onTestFinished(() => runtime.stop());
   runtime.context.navigation.update({ navCollapsed: false, navWidth: 280 });

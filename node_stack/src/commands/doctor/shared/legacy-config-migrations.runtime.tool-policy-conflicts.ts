@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { hasAgentRosterProperty } from "../../../agents/agent-roster.js";
 import {
   normalizeToolProviderPolicyKey,
@@ -157,7 +157,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TOOL_POLICY_CONFLICTS: LegacyConfi
     legacyRules: TOOL_POLICY_ROOTS.map((root) => ({
       path: [root],
       message:
-        'Tool policy sets both allow and alsoAllow in the same scope; run "aurotrone doctor --fix" for a permission-preserving repair or manual guidance.',
+        'Tool policy sets both allow and alsoAllow in the same scope; run "max doctor --fix" for a permission-preserving repair or manual guidance.',
       match: (value) => findConflicts(value, [root]).length > 0,
     })),
     apply: (raw, changes) => {

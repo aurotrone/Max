@@ -3,14 +3,14 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { encodeTarEntry as encodeEntry } from "./backup-tar.test-support.js";
 import { verifyBackupArchive } from "./backup-verify.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
-const ARCHIVE_ROOT = "2026-05-04T00-00-00.000Z-aurotrone-backup";
-const ASSET_ROOT = `${ARCHIVE_ROOT}/payload/posix/home/operator/.aurotrone`;
+const ARCHIVE_ROOT = "2026-05-04T00-00-00.000Z-max-backup";
+const ASSET_ROOT = `${ARCHIVE_ROOT}/payload/posix/home/operator/.max`;
 const CONTENTS = "A retained recovery copy must restore both names to the same original bytes.\n";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -21,12 +21,12 @@ const manifest = JSON.stringify({
   runtimeVersion: "2026.5.4",
   platform: "linux",
   nodeVersion: "v22.22.0",
-  paths: { stateDir: "/home/operator/.aurotrone" },
-  assets: [{ kind: "state", sourcePath: "/home/operator/.aurotrone", archivePath: ASSET_ROOT }],
+  paths: { stateDir: "/home/operator/.max" },
+  assets: [{ kind: "state", sourcePath: "/home/operator/.max", archivePath: ASSET_ROOT }],
 });
 
 const file = (name: string, contents = CONTENTS) => ({ path: `${ASSET_ROOT}/${name}`, contents });
-const link = (linkpath = ".aurotrone/state/a.bin") => ({
+const link = (linkpath = ".max/state/a.bin") => ({
   path: `${ASSET_ROOT}/state/b.bin`,
   type: "Link" as const,
   linkpath,
@@ -50,7 +50,7 @@ async function writeArchive(entries: Parameters<typeof encodeEntry>[0][]): Promi
 
 describe("legacy backup hardlinks", () => {
   it("verifies and restores cwd-relative hardlinks from older backups", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "state-only", prefix: "backup-native-legacy-link-", scenario: "minimal" },
       async (state) => {
         const archivePath = await writeArchive([file("state/a.bin"), link()]);
@@ -68,7 +68,7 @@ describe("legacy backup hardlinks", () => {
   it.each([
     [
       "unrelated same-suffix file",
-      [{ path: `${ARCHIVE_ROOT}/payload/posix/other/.aurotrone/state/a.bin`, contents: "other" }],
+      [{ path: `${ARCHIVE_ROOT}/payload/posix/other/.max/state/a.bin`, contents: "other" }],
       link(),
       "missing",
     ],
@@ -79,10 +79,10 @@ describe("legacy backup hardlinks", () => {
       "ambiguous",
     ],
     ["directory", [{ path: `${ASSET_ROOT}/state/a.bin`, type: "Directory" }], link(), "missing"],
-    ["self", [], link(".aurotrone/state/b.bin"), "missing"],
+    ["self", [], link(".max/state/b.bin"), "missing"],
     [
       "another hardlink",
-      [{ ...link(".aurotrone/state/present.bin"), path: `${ASSET_ROOT}/state/a.bin` }],
+      [{ ...link(".max/state/present.bin"), path: `${ASSET_ROOT}/state/a.bin` }],
       link(),
       "missing",
     ],

@@ -28,7 +28,7 @@ vi.mock("../../infra/update-run-ledger.js", () => ({ getUpdateRun: vi.fn() }));
 vi.mock("../../infra/update-run-reader.js", () => ({ getUpdateRunForProgressAsync: vi.fn() }));
 
 const runId = "6631ecee-adbf-41e8-a0e3-1b88b28b0a59";
-const context = { runId, env: { AUROTRONE_STATE_DIR: "/isolated/update-progress" } };
+const context = { runId, env: { MAX_STATE_DIR: "/isolated/update-progress" } };
 const step = { name: "build", command: "pnpm build", index: 0, total: 1 };
 const result = { runId, status: "ok" as const, mode: "git" as const, steps: [], durationMs: 1200 };
 const log = vi.fn<typeof defaultRuntime.log>();
@@ -257,7 +257,7 @@ describe("update progress", () => {
       Object.assign(run, timeline("verifying", "requested"));
       await printResult(result, { run: context });
       const lines = log.mock.calls.flat();
-      expect(lines.join("\n")).toContain("Aurotrone update in progress: verifying.");
+      expect(lines.join("\n")).toContain("Max update in progress: verifying.");
       expectPhases("requested", "verifying");
     } finally {
       presentation = await observe(true, context);
@@ -303,16 +303,16 @@ describe("update progress", () => {
       vi.mocked(getUpdateRun)
         .mockReturnValueOnce(present ? captured : undefined)
         .mockReturnValue(later);
-      const nextAction = "Update is not finished. Check progress: aurotrone update status";
+      const nextAction = "Update is not finished. Check progress: max update status";
       await printResult(result, { run: context }, { nextAction });
       const lines = log.mock.calls.flat();
-      expect(lines.join("\n")).toContain("aurotrone update status");
-      expect(lines.join("\n").match(/aurotrone update status/g)).toHaveLength(1);
+      expect(lines.join("\n")).toContain("max update status");
+      expect(lines.join("\n").match(/max update status/g)).toHaveLength(1);
       expect(phaseLines()).toEqual(
         present ? ["Phase: requested", "Phase: verifying"] : ["Phase: requested"],
       );
       expect(lines.join("\n")).toContain(
-        present ? "Aurotrone update in progress: verifying." : "Aurotrone updated.",
+        present ? "Max update in progress: verifying." : "Max updated.",
       );
       expect(log).not.toHaveBeenCalledWith("Phase: repairing");
     },
@@ -323,7 +323,7 @@ describe("update progress", () => {
     refuseHistory("history temporarily unavailable");
     await printResult({ ...result, status: "error", reason: "doctor-failed" }, { run: context });
     const text = printed();
-    expect(text).toContain("Aurotrone couldn't finish updating.");
+    expect(text).toContain("Max couldn't finish updating.");
     expect(text).toContain("doctor-failed");
   });
 
@@ -374,7 +374,7 @@ describe("update progress", () => {
       exitCode: 1,
       stdoutTail: JSON.stringify(envelope),
       stderrTail:
-        "[aurotrone] The CLI command failed.\n[aurotrone] Reason: Unable to load plugin\n[aurotrone] Help: aurotrone --help",
+        "[max] The CLI command failed.\n[max] Reason: Unable to load plugin\n[max] Help: max --help",
       failureFacts: [{ check: "doctor", code: "doctor-failed", message: "Unable to load plugin" }],
     };
     presentation.progress.onStepComplete?.(failed);
@@ -414,7 +414,7 @@ describe("update progress", () => {
     const lines = log.mock.calls.flat();
     const finalPhase = lines.indexOf("Phase: finished");
     const report = lines.findIndex(
-      (line) => typeof line === "string" && line.includes("Aurotrone updated to 2026.9.3"),
+      (line) => typeof line === "string" && line.includes("Max updated to 2026.9.3"),
     );
     expect(report).toBeGreaterThan(finalPhase);
     expectPhases("requested", "restarting", "verifying", "finished");
@@ -568,7 +568,7 @@ describe("update progress", () => {
     await printResult(stale, { run: context }, { record: captured });
 
     const output = printed();
-    expect(output).toContain("Aurotrone updated to 2026.9.5");
+    expect(output).toContain("Max updated to 2026.9.5");
     expect(output).not.toContain("stale-readiness-failure");
     expect(output).not.toContain("state-migration-started");
     await printResult(stale, { json: true, run: context }, { record: captured });

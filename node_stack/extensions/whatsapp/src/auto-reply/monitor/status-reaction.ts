@@ -1,8 +1,8 @@
 import {
   createStatusReactionController,
   type StatusReactionController,
-} from "aurotrone/plugin-sdk/channel-feedback";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-feedback";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { sendReactionWhatsApp } from "../../send.js";
 import { resolveWhatsAppReactionEligibility } from "./reaction-eligibility.js";
 

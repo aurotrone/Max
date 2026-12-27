@@ -30,7 +30,7 @@ it.each([
   ["identity", "agent-5", false, true],
   ["identity", "agent-0", false, false],
   ["identity", "agent-5", true, false],
-  ["identity", "aurotrone", false, false],
+  ["identity", "max", false, false],
   ["identity", "crestodian", false, false],
   ["chat", "agent-5", false, true],
   ["chat", "agent-0", false, false],

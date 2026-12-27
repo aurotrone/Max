@@ -4,7 +4,7 @@ import { notifyListeners, registerListener } from "../shared/listeners.js";
 export type GatewayWorkMetricsChange = Iterable<string> | { runId: string } | undefined;
 
 const listeners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayWorkMetricsListeners"),
+  Symbol.for("max.gatewayWorkMetricsListeners"),
   () => new Set<(change: GatewayWorkMetricsChange) => void>(),
   (value) => value.clear(),
 );

@@ -1,7 +1,7 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+import { normalizeOptionalAccountId } from "max/plugin-sdk/account-resolution";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 import {
   listFeishuAccountIds,
   resolveDefaultFeishuAccountId,
@@ -15,7 +15,7 @@ import type { FeishuToolsConfig, ResolvedFeishuAccount } from "./types.js";
 type AccountAwareParams = { accountId?: string };
 type FeishuToolFamily = keyof FeishuToolsConfig;
 type FeishuToolAccountParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   executeParams?: AccountAwareParams;
   defaultAccountId?: string;
   requiredTool: {

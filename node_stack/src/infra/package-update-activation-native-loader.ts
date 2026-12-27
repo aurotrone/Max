@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-type IdentityModule = typeof import("@aurotrone/proc-safe/identity");
+type IdentityModule = typeof import("@max/proc-safe/identity");
 let packageRoots: readonly string[] = [];
 let identity: IdentityModule | undefined;
 
@@ -20,7 +20,7 @@ function isInside(root: string, file: string): boolean {
   );
 }
 
-export function loadFreeBsdProcessIdentityNative(): typeof import("@aurotrone/proc-safe/identity") {
+export function loadFreeBsdProcessIdentityNative(): typeof import("@max/proc-safe/identity") {
   if (identity) {
     return identity;
   }
@@ -28,7 +28,7 @@ export function loadFreeBsdProcessIdentityNative(): typeof import("@aurotrone/pr
     const candidate = path.join(
       root,
       "node_modules",
-      "@aurotrone",
+      "@max",
       "proc-safe",
       "dist",
       "identity.js",
@@ -41,7 +41,7 @@ export function loadFreeBsdProcessIdentityNative(): typeof import("@aurotrone/pr
     const require = createRequire(entry);
     let nativeEntry: string;
     try {
-      nativeEntry = fs.realpathSync(require.resolve(`@aurotrone/proc-safe-freebsd-${process.arch}`));
+      nativeEntry = fs.realpathSync(require.resolve(`@max/proc-safe-freebsd-${process.arch}`));
     } catch {
       continue;
     }

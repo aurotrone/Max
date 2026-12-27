@@ -1,5 +1,5 @@
 import { WebClient } from "@slack/web-api";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resolveSlackChannelHistory,
@@ -7,8 +7,8 @@ import {
   resolveSlackThreadStarter,
 } from "./thread.js";
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   logVerbose: vi.fn(),
 }));
 

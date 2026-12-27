@@ -1,11 +1,11 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString,
   readNonEmptyStringPreservingWhitespace,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { isCodexNotificationForTurn } from "./app-server/notification-correlation.js";
 import {
   isJsonObject,

@@ -1,5 +1,5 @@
 ---
-summary: "Fixes for common Ollama failures in Aurotrone"
+summary: "Fixes for common Ollama failures in Max"
 read_when:
   - Ollama is not detected, or no models are available
   - You hit connection refused, garbled output, or timeouts
@@ -23,7 +23,7 @@ sidebarTitle: "Troubleshooting"
     `ollama.service` right after WSL2 startup, and SIGTERM from systemd rather
     than the Linux OOM killer.
 
-    Aurotrone logs a startup warning when it detects WSL2, `ollama.service`
+    Max logs a startup warning when it detects WSL2, `ollama.service`
     enabled with `Restart=always`, and visible CUDA markers.
 
     Mitigation:
@@ -77,7 +77,7 @@ sidebarTitle: "Troubleshooting"
   </Accordion>
 
   <Accordion title="Connection refused">
-    If `aurotrone agent --local` says Ollama isn't responding, check that Ollama is listening on the configured local port.
+    If `max agent --local` says Ollama isn't responding, check that Ollama is listening on the configured local port.
 
     ```bash
     # Check if Ollama is running
@@ -89,11 +89,11 @@ sidebarTitle: "Troubleshooting"
 
   </Accordion>
 
-  <Accordion title="Remote host works with curl but not Aurotrone">
+  <Accordion title="Remote host works with curl but not Max">
     Verify from the same machine and runtime that runs the Gateway:
 
     ```bash
-    aurotrone gateway status --deep
+    max gateway status --deep
     curl http://ollama-host:11434/api/tags
     ```
 
@@ -127,7 +127,7 @@ sidebarTitle: "Troubleshooting"
     `compat.supportsTools: false` on that model entry and retest.
 
     On embedded runs, supported standalone text can call an available tool with
-    the usual permissions and approvals. If a tool request did not run, Aurotrone
+    the usual permissions and approvals. If a tool request did not run, Max
     can ask once for a native call when replay is safe. “No tool ran for that
     call” refers only to that attempt. Examples in ordinary answers remain text.
     The original reply and corrective continuation remain in session history.
@@ -144,7 +144,7 @@ sidebarTitle: "Troubleshooting"
     keep their configured behavior. Direct exposure does not enable a denied
     tool, enable memory, or configure a web-search provider.
 
-    When the model repeats the same tool call with the same arguments, Aurotrone
+    When the model repeats the same tool call with the same arguments, Max
     adds a redirect note to the third result and ends the turn at the twentieth
     call (`tool_repeat_limit`). Results do not matter: repeated failures and
     repeated successes count the same way. Calls to an unavailable tool count by
@@ -154,9 +154,9 @@ sidebarTitle: "Troubleshooting"
     Ollama 0.40's generic parser can mistake a chat-template marker for an
     advertised tool name. Tool Search uses the collision-free `dispatch_action`
     name across providers, with the same name in instructions, requests, and
-    new session history. It no longer needs an `aurotrone_tool_call` wire alias.
+    new session history. It no longer needs an `max_tool_call` wire alias.
     Directly exposed names that still collide, such as `ls`, `name`, and
-    `function`, retain transport-only aliases such as `aurotrone_ls`. Execution
+    `function`, retain transport-only aliases such as `max_ls`. Execution
     and session history keep those tools' original names.
 
     These remaining aliases cover native Ollama and the Ollama plugin's identified
@@ -173,11 +173,11 @@ sidebarTitle: "Troubleshooting"
   </Accordion>
 
   <Accordion title="Repetitive output stopped">
-    Aurotrone stopped a long repetition-dominated response. It replaced the affected
+    Max stopped a long repetition-dominated response. It replaced the affected
     unfinished block in session history with `[Repetitive output stopped]`. Earlier blocks
     and completed tool work remain; side effects are not retried automatically.
 
-    Aurotrone's built-in agent loop checks long text and reasoning blocks it
+    Max's built-in agent loop checks long text and reasoning blocks it
     receives for repetition. A larger model may repeat less, but the check
     applies regardless of model size. You can also request less output or split
     the task into smaller turns.
@@ -209,8 +209,8 @@ sidebarTitle: "Troubleshooting"
     session and a fallback model:
 
     ```bash
-    aurotrone infer model run --model ollama/kimi-k2.6:cloud --prompt "Reply with exactly: ok" --json
-    aurotrone models set ollama/gemma4
+    max infer model run --model ollama/kimi-k2.6:cloud --prompt "Reply with exactly: ok" --json
+    max models set ollama/gemma4
     ```
 
   </Accordion>
@@ -244,7 +244,7 @@ sidebarTitle: "Troubleshooting"
   <Accordion title="Large-context model is too slow or runs out of memory">
     Many models advertise contexts larger than your hardware can run
     comfortably. Native requests forward the effective `contextTokens` unless
-    `params.num_ctx` overrides it. Cap both Aurotrone's budget and Ollama's request
+    `params.num_ctx` overrides it. Cap both Max's budget and Ollama's request
     context for predictable first-token latency:
 
     ```json5
@@ -267,14 +267,14 @@ sidebarTitle: "Troubleshooting"
     }
     ```
 
-    Lower the model entry's `contextTokens` if Aurotrone sends too much prompt. Lower
+    Lower the model entry's `contextTokens` if Max sends too much prompt. Lower
     `params.num_ctx` if Ollama's runtime context is too large for the machine.
     Lower `maxTokens` if generation runs too long.
 
   </Accordion>
 
   <Accordion title="Memory embedding rebuild fails">
-    If `aurotrone memory index --force` fails against Ollama (for example with
+    If `max memory index --force` fails against Ollama (for example with
     `bge-m3`), try [llmman](/providers/llmman#advanced-configuration) as the
     embedding server. `provider: "ollama"` only needs a new `remote.baseUrl`.
 

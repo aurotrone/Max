@@ -1,26 +1,26 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createResolverContext } from "max/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveXAccount } from "./accounts.js";
 import { XConfigSchema } from "./config-schema.js";
 import { channelSecrets } from "./secret-contract.js";
 
-const xConfig = (x: NonNullable<AurotroneConfig["channels"]>["x"]): AurotroneConfig => ({
+const xConfig = (x: NonNullable<MaxConfig["channels"]>["x"]): MaxConfig => ({
   channels: { x },
 });
-const costs = (cfg: AurotroneConfig = {}, id?: string) => resolveXAccount(cfg, id).costLimits;
+const costs = (cfg: MaxConfig = {}, id?: string) => resolveXAccount(cfg, id).costLimits;
 
 describe("X GitHub verification configuration", () => {
   it("is off by default and inherits individual GitHub settings through account overrides", () => {
     expect(resolveXAccount({}).config.verifiedFromGitHub).toBeUndefined();
     const token = { source: "env", provider: "default", id: "X_GITHUB_TOKEN" } as const;
     const cfg = xConfig({
-      verifiedFromGitHub: { repo: "aurotrone/aurotrone", refreshMinutes: 60, token },
+      verifiedFromGitHub: { repo: "max/Max", refreshMinutes: 60, token },
       accounts: { team: { verifiedFromGitHub: { minPermission: "maintain" } } },
     });
     expect(XConfigSchema.safeParse(cfg.channels?.x).success).toBe(true);
     expect(resolveXAccount(cfg, "team").config.verifiedFromGitHub).toEqual({
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       minPermission: "maintain",
       refreshMinutes: 60,
       token,
@@ -28,10 +28,10 @@ describe("X GitHub verification configuration", () => {
   });
 
   it.each([
-    { repo: "https://github.com/aurotrone/aurotrone" },
-    { repo: "aurotrone" },
-    { repo: "aurotrone/../other" },
-    { repo: "aurotrone/.." },
+    { repo: "https://github.com/max/Max" },
+    { repo: "max" },
+    { repo: "max/../other" },
+    { repo: "max/.." },
     { minPermission: "pull" },
     { refreshMinutes: 14 },
     { refreshMinutes: 15.5 },
@@ -47,7 +47,7 @@ describe("X GitHub verification configuration", () => {
     const config = xConfig({
       verifiedFromGitHub: { token },
       accounts: {
-        team: { verifiedFromGitHub: { repo: "aurotrone/aurotrone" } },
+        team: { verifiedFromGitHub: { repo: "max/Max" } },
         own: {
           verifiedFromGitHub: {
             repo: "example/repo",

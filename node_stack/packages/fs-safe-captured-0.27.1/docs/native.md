@@ -16,7 +16,7 @@ uncached and fail-closed; see the [AppContainer limits](permissions.md#advanced-
 See [platform filesystem capabilities](platform-capabilities.md) for Linux
 write leases, public Darwin ACL facts, and Windows test fixtures.
 
-`@aurotrone/fs-safe` uses native bindings that supply mechanisms Node does
+`@max/fs-safe` uses native bindings that supply mechanisms Node does
 not expose directly. The Rust layer is deliberately not a second policy engine.
 TypeScript owns trusted-root selection, path validation, archive filtering,
 budgets, modes, identity fencing, cleanup decisions, and error normalization.
@@ -458,7 +458,7 @@ stages and atomically replaces the file, admits the existing destination, and
 checks the root, parent, published pathname and retained descriptor identities.
 Raw Node writes truncate the destination in place and are not equivalent work.
 
-A [Windows x64 measurement](https://github.com/aurotrone/fs-safe/actions/runs/38335844371)
+A [Windows x64 measurement](https://github.com/max/fs-safe/actions/runs/38335844371)
 of source revision `fe216e22` used Node 24.21.0, a 16-logical-processor hosted
 runner, and 23-byte replacements. Across 21 samples of 100 writes, uninstrumented
 median sample means were 1.912 ms in `off` and 1.233 ms in `require`; their raw
@@ -578,8 +578,8 @@ reproducible build hashes; its signed SHA-256 is checked against the exe inside
 the final npm tarball. Timestamped signatures change the distributed bytes, so
 rebuilding source is expected to reproduce the unsigned hash, not the signed
 file. Both Windows addons and the helper must have a valid, timestamped embedded
-signature from Aurotrone Foundation before signed x64/ARM64 runtime tests and
-release collection. See [release prerequisites](https://github.com/aurotrone/fs-safe/blob/main/RELEASE-PREREQS.md#windows-authenticode-signing-one-time-maintainer-setup)
+signature from Max Foundation before signed x64/ARM64 runtime tests and
+release collection. See [release prerequisites](https://github.com/max/fs-safe/blob/main/RELEASE-PREREQS.md#windows-authenticode-signing-one-time-maintainer-setup)
 for setup and the publication-free dry run. The main package includes only
 the exe; the three C# source files remain available in the repository. The separate
 `windows-owner-query.cs` compatibility query preserves the former PowerShell

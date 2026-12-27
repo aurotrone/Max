@@ -11,7 +11,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -78,20 +78,20 @@ function observe(page: Page) {
 
 suite.define(() => {
   it("delivers an owned guest draft to a collaborator and the collaborator draft back", async (test) => {
-    let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+    let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
     let gateway: GatewayServer | undefined;
     const proxies: ViteDevServer[] = [];
     await suite.runScenario(test, {
       retainedState: () => state?.stateDir,
       async run() {
         const port = await getFreePort();
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "guest-typing",
           layout: "home",
           env: {
             ...deviceGatewayEnv,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
           },
         });
         const profiles = people.map((person) => {
@@ -136,7 +136,7 @@ suite.define(() => {
           const proxy = await createGatewayProxy(state.workspaceDir, {
             "/": {
               ...route,
-              headers: { ...route.headers, "x-aurotrone-scopes": person.scopes.join(",") },
+              headers: { ...route.headers, "x-max-scopes": person.scopes.join(",") },
             },
           });
           proxies.push(proxy);
@@ -159,7 +159,7 @@ suite.define(() => {
         for (const [index, page] of pages.entries()) {
           await page.addInitScript(() =>
             localStorage.setItem(
-              "aurotrone:control-ui:community-invite:v3",
+              "max:control-ui:community-invite:v3",
               JSON.stringify({ dismissedAtMs: 1770000000000 }),
             ),
           );
@@ -167,7 +167,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: urls[index]! }).toString();
           await page.goto(url.href);
           await page
-            .locator("aurotrone-gateway-url-confirmation")
+            .locator("max-gateway-url-confirmation")
             .getByRole("button", { name: `Switch to ${new URL(urls[index]!).host}`, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);
@@ -247,7 +247,7 @@ suite.define(() => {
             () => true,
             () => false,
           );
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             staff,
             staff.locator(".chat-pane-cache__pane--active .chat"),

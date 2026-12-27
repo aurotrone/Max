@@ -27,7 +27,7 @@ Skip candidates with an open PR, existing branch, or active local claim.
 Claim file:
 
 ```text
-${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}/gh-issues-<owner>-<repo>.json
+${MAX_STATE_DIR:-$HOME/.max}/gh-issues-<owner>-<repo>.json
 ```
 
 Expire claims older than 2 hours.

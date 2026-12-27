@@ -2,7 +2,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as setupAccess from "../agents/auth-profiles/setup-access.js";
@@ -12,14 +12,14 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { prepareCompiledSdkHost } from "../plugins/compiled-sdk-host.test-support.js";
 import { clearLoadInstalledPluginIndexInstallRecordsCache } from "../plugins/installed-plugin-index-records.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { activateSetupInference } from "./setup-inference-activate.js";
 import { groqSetupSdkEntrypoints } from "./setup-inference-groq-sdk.test-support.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -51,15 +51,15 @@ async function runGroqSetup(selectModel: false | undefined, drift: boolean) {
   const sdkHost = prepareCompiledSdkHost(groqSetupSdkEntrypoints)((prefix) =>
     tempDirs.make(prefix),
   );
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "groq-external-setup",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_DEV_SOURCE_ROOT: sdkHost,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_DEV_SOURCE_ROOT: sdkHost,
+        MAX_SKIP_PROVIDERS: undefined,
       },
     },
     async (state) => {
@@ -70,13 +70,13 @@ async function runGroqSetup(selectModel: false | undefined, drift: boolean) {
       });
       for (const [file, content] of Object.entries({
         "package.json": JSON.stringify({
-          name: "@aurotrone/groq-provider",
+          name: "@max/groq-provider",
           version: "2026.9.4",
           type: "module",
-          aurotrone: { extensions: ["./index.ts"], compat: { pluginApi: ">=2026.9.4" } },
+          max: { extensions: ["./index.ts"], compat: { pluginApi: ">=2026.9.4" } },
         }),
-        "index.ts": `import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+        "index.ts": `import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export default defineSingleProviderPluginEntry({
   id: "groq",
@@ -95,7 +95,7 @@ export default defineSingleProviderPluginEntry({
       }
       const hostRoot =
         sdkHost ??
-        resolveAurotronePackageRootSync({
+        resolveMaxPackageRootSync({
           argv1: process.argv[1],
           moduleUrl: import.meta.url,
           cwd: process.cwd(),
@@ -104,7 +104,7 @@ export default defineSingleProviderPluginEntry({
         throw new Error("test host package root is unavailable");
       }
       await fs.mkdir(path.join(pluginDir, "node_modules"), { recursive: true });
-      await fs.symlink(hostRoot, path.join(pluginDir, "node_modules", "aurotrone"), "junction");
+      await fs.symlink(hostRoot, path.join(pluginDir, "node_modules", "max"), "junction");
       const config = { plugins: { entries: { groq: { enabled: true } } } };
       await state.writeConfig(config);
       setRuntimeConfigSnapshot(config, config);

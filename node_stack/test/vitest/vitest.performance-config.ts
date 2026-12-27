@@ -9,7 +9,7 @@ const optimizerCacheKey: CacheKeyIdGenerator = ({ environment }) => environment.
 
 export function createVitestProjectCachePlugin(declaringConfigFile?: string): Plugin {
   return {
-    name: "aurotrone:vitest-project-cache",
+    name: "max:vitest-project-cache",
     configureVitest({ vitest, project, defineCacheKeyGenerator }) {
       if (!project.config.fsModuleCache) {
         return;
@@ -73,18 +73,18 @@ export function loadVitestPerformanceConfig(
   const windowsEnv = isWindowsEnv(env, platform);
   const config: VitestPerformanceConfig = {
     fsModuleCache: windowsEnv
-      ? isEnabled(env.AUROTRONE_VITEST_FS_MODULE_CACHE)
-      : !isDisabled(env.AUROTRONE_VITEST_FS_MODULE_CACHE),
+      ? isEnabled(env.MAX_VITEST_FS_MODULE_CACHE)
+      : !isDisabled(env.MAX_VITEST_FS_MODULE_CACHE),
   };
   if (config.fsModuleCache) {
     config.fsModuleCachePath =
-      env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH?.trim() ||
+      env.MAX_VITEST_FS_MODULE_CACHE_PATH?.trim() ||
       path.join(resolveVitestFsModuleCacheRoot(cwd), "default");
   }
-  if (isEnabled(env.AUROTRONE_VITEST_IMPORT_DURATIONS)) {
+  if (isEnabled(env.MAX_VITEST_IMPORT_DURATIONS)) {
     (config.experimental ??= {}).importDurations = { print: true };
   }
-  if (isEnabled(env.AUROTRONE_VITEST_PRINT_IMPORT_BREAKDOWN)) {
+  if (isEnabled(env.MAX_VITEST_PRINT_IMPORT_BREAKDOWN)) {
     (config.experimental ??= {}).printImportBreakdown = true;
   }
 

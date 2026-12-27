@@ -44,7 +44,7 @@ for (const owner of ownerPaths) {
 }
 const sourceHash = sourceDigest.digest("hex");
 if (baseline) {
-  process.env.AUROTRONE_BENCH_BASELINE_DIR = baseline;
+  process.env.MAX_BENCH_BASELINE_DIR = baseline;
   await import("./worker-retained-heap-preload.ts");
 }
 const { openNodeSqliteDatabase } = await import("../../src/infra/node-sqlite.js");

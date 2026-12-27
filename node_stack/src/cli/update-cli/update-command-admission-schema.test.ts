@@ -9,10 +9,10 @@ import {
 } from "../../infra/state-database-maintenance.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createUnregisteredStateOwner } from "./unregistered-state-owner.test-support.js";
 import { admitUpdateCommandRun, completeUpdateCommandRun } from "./update-command-run.js";
 
@@ -26,20 +26,20 @@ vi.mock("../../infra/update-run-driver.js", async (importOriginal) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 function previousVersionState(hasLedger: boolean) {
   const root = dirs.make("update-admission-schema-");
-  vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", "1");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
-  vi.stubEnv("AUROTRONE_POST_CORE_UPDATE", undefined);
+  vi.stubEnv("MAX_NO_AUTO_UPDATE", "1");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", undefined);
+  vi.stubEnv("MAX_POST_CORE_UPDATE", undefined);
   const env = { ...process.env };
-  const filename = resolveAurotroneStateSqlitePath(env);
+  const filename = resolveMaxStateSqlitePath(env);
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   db.exec(fs.readFileSync(new URL("./fixtures/admission-state-fac4.sql", import.meta.url), "utf8"));
@@ -73,7 +73,7 @@ it.each([true, false])("admits old state (dryRun/existing ledger: %s)", async (d
   using f = previousVersionState(dryRun);
   const before = f.snapshot();
   const assertMigrationBlocked = () => {
-    expect(() => openAurotroneStateDatabase({ env: f.env })).toThrow(
+    expect(() => openMaxStateDatabase({ env: f.env })).toThrow(
       StateSchemaMutationConflictError,
     );
     expect(f.snapshot()).toEqual(before);
@@ -96,8 +96,8 @@ it.each([true, false])("admits old state (dryRun/existing ledger: %s)", async (d
 
 it("refuses a supplied handle before ledger admission", () => {
   const root = dirs.make("update-admission-supplied-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const database = openAurotroneStateDatabase({ env });
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const database = openMaxStateDatabase({ env });
   const before = database.db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all();
   expect(() => ledger.createUpdateRun({ trigger: "cli" }, { env, database })).toThrow(
     "Update run admission requires its own writable connection",

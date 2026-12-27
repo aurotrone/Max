@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import { startMSTeamsQaBotFrameworkServer } from "./bot-framework-server.js";
 
 type AdapterFactory = NonNullable<QaRunnerCliRegistration["adapterFactory"]>;
@@ -29,8 +29,8 @@ function nativeConversationId(logicalId: string) {
 }
 
 function renderMSTeamsQaText(text: string) {
-  const mentionText = "<at>aurotrone</at>";
-  const renderedText = text.replace(/@aurotrone\b/giu, mentionText);
+  const mentionText = "<at>max</at>";
+  const renderedText = text.replace(/@max\b/giu, mentionText);
   return {
     text: renderedText,
     ...(renderedText === text
@@ -40,7 +40,7 @@ function renderMSTeamsQaText(text: string) {
             {
               type: "mention",
               text: mentionText,
-              mentioned: { id: APP_ID, name: "Aurotrone QA" },
+              mentioned: { id: APP_ID, name: "Max QA" },
             },
           ],
         }),
@@ -130,7 +130,7 @@ export async function createMSTeamsQaTransportAdapter(
     await fs.writeFile(
       bootstrapPath,
       [
-        'const key = Symbol.for("aurotrone.msteams.privateQaRuntime");',
+        'const key = Symbol.for("max.msteams.privateQaRuntime");',
         `globalThis[key] = ${JSON.stringify({
           connectorUrl: connector.baseUrl,
           nonce,
@@ -173,7 +173,7 @@ export async function createMSTeamsQaTransportAdapter(
           aadObjectId: DRIVER_AAD_OBJECT_ID,
           name: input.senderName ?? "Teams QA Driver",
         },
-        recipient: { id: APP_ID, name: "Aurotrone QA" },
+        recipient: { id: APP_ID, name: "Max QA" },
         conversation: {
           id: nativeThreadId ? `${conversationId};messageid=${nativeThreadId}` : conversationId,
           conversationType:
@@ -247,10 +247,10 @@ export async function createMSTeamsQaTransportAdapter(
             legacyWebhook: false,
           },
         },
-      } satisfies Pick<AurotroneConfig, "channels" | "messages">;
+      } satisfies Pick<MaxConfig, "channels" | "messages">;
     },
     createRuntimeEnvPatch: () => ({
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
+      MAX_BUILD_PRIVATE_QA: "1",
       NODE_OPTIONS: [process.env.NODE_OPTIONS?.trim(), `--import=${bootstrapUrl}`]
         .filter(Boolean)
         .join(" "),

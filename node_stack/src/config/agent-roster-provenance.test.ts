@@ -4,13 +4,13 @@ import {
   hasResolvedRosterBeforeMigrations,
 } from "./agent-roster-provenance.js";
 import { createSnapshot } from "./mutate.test-support.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.max.js";
 
 vi.unmock("../agents/agent-scope-config.js");
 
 function snapshot(params: {
   parsed: unknown;
-  sourceConfigBeforeMigrations: AurotroneConfig;
+  sourceConfigBeforeMigrations: MaxConfig;
   agentRosterIncludeOwned?: boolean;
 }): ConfigFileSnapshot {
   return {

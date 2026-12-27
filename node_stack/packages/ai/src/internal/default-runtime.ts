@@ -6,7 +6,7 @@ type DefaultRuntimeState = {
   runtime: LlmRuntime;
 };
 
-const DEFAULT_RUNTIME_KEY = Symbol.for("aurotrone.ai.defaultRuntime");
+const DEFAULT_RUNTIME_KEY = Symbol.for("max.ai.defaultRuntime");
 
 function resolveDefaultRuntime(): DefaultRuntimeState {
   const globalStore = globalThis as Record<PropertyKey, unknown>;

@@ -1,5 +1,5 @@
 import type { Server as HttpServer } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import photon from "@silvia-odwyer/photon-node";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -57,7 +57,7 @@ async function installBoardGateway(
     "Dashboard",
     '<label>Widget note <input id="widget-note"></label><script>globalThis.documentIdentity=crypto.randomUUID();</script>',
   );
-  await page.route("**/__aurotrone__/board/**", (route) =>
+  await page.route("**/__max__/board/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body }),
   );
   return installMockGateway(page, {
@@ -81,7 +81,7 @@ function boardResponse(sizeH: number) {
         sizeH,
         heightMode: "fixed",
         instanceId: "continuity-instance",
-        frameUrl: `${new URL(suite.server.baseUrl).origin}/__aurotrone__/board/${encodeURIComponent(sessionKey)}/continuity/index.html?bt=ticket`,
+        frameUrl: `${new URL(suite.server.baseUrl).origin}/__max__/board/${encodeURIComponent(sessionKey)}/continuity/index.html?bt=ticket`,
         viewTicket: "ticket",
         viewTicketTtlMs: 1_200_000,
         viewGeneration: "0123456789abcdef0123456789abcdef",
@@ -230,7 +230,7 @@ suite.define(() => {
         await expect.poll(() => thread.evaluate((el) => el.scrollTop)).toBe(0);
         const x = scroll.x + scroll.width - 6;
         await page.mouse.move(x, scroll.y + 18);
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await page.screenshot({
             path: suite.artifactDir + "/scrollbar-panel.png",
             animations: "disabled",
@@ -471,7 +471,7 @@ suite.define(() => {
       await page.locator(".agent-chat__composer-combobox textarea").waitFor();
       await openChatSidePanelType(page, "Dashboard");
       await selectChatLayoutAction(page, "Open split view");
-      const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+      const panes = page.locator("max-chat-pane.chat-split-view__pane");
       await expect.poll(() => panes.count()).toBe(2);
       for (const pane of await panes.all()) {
         await pane
@@ -492,7 +492,7 @@ suite.define(() => {
             return {
               tabId: tab.id,
               targetId: target?.id,
-              withinPane: target?.closest("aurotrone-chat-pane") === pane,
+              withinPane: target?.closest("max-chat-pane") === pane,
               role: target?.getAttribute("role"),
               label: target?.getAttribute("aria-label"),
               hasComposer: Boolean(
@@ -610,7 +610,7 @@ suite.define(() => {
         await expectContinuity();
         await chat.evaluate((element) => {
           const initialWidth = element.getBoundingClientRect().width;
-          element.parentElement!.addEventListener("aurotrone-sidebar-geometry-commit", (event) => {
+          element.parentElement!.addEventListener("max-sidebar-geometry-commit", (event) => {
             if (element.getBoundingClientRect().width !== initialWidth) {
               element.setAttribute(
                 "data-swap-width-invalidated",
@@ -669,7 +669,7 @@ suite.define(() => {
         await expectPaneHeaderGeometry(page, "left");
         await expectSideConversationFits(page);
         await openChatSidePanelType(page, "Terminal");
-        const terminal = page.locator('[data-panel-slot="terminal"] aurotrone-terminal-panel');
+        const terminal = page.locator('[data-panel-slot="terminal"] max-terminal-panel');
         await terminal.locator(".tp-host canvas").waitFor();
         await expect.poll(() => gateway.getRequests("terminal.open")).toHaveLength(1);
         await layoutAndWait(page, "Expand Terminal", terminal, dashboard);
@@ -739,7 +739,7 @@ suite.define(() => {
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         const terminalPanel = page.locator('[data-panel-slot="terminal"]');
-        const terminal = terminalPanel.locator("aurotrone-terminal-panel");
+        const terminal = terminalPanel.locator("max-terminal-panel");
         const canvas = terminal.locator(".tp-host canvas");
         await canvas.waitFor();
         expect(await terminalPanel.getAttribute("data-region")).toBe("main");

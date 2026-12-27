@@ -22,7 +22,7 @@ import {
   runSqliteImmediateTransactionSync,
   tableExists,
   type SqliteTableContractReader,
-} from "./aurotrone-runtime-sqlite.js";
+} from "./max-runtime-sqlite.js";
 
 const LEGACY_CHUNK_REVISION_TRIGGERS = ["insert", "update", "delete"].map((event) => ({
   name: `memory_index_chunks_revision_after_${event}`,
@@ -156,7 +156,7 @@ function storageShapes(db: DatabaseSync, cacheTable: string) {
 
 function assertBinaryEmbeddings(db: DatabaseSync, table: string): void {
   const rows = db.prepare(
-    `SELECT aurotrone_memory_embedding_blob_valid(embedding) AS valid FROM ${table}`,
+    `SELECT max_memory_embedding_blob_valid(embedding) AS valid FROM ${table}`,
   );
   for (const row of rows.iterate()) {
     if (row.valid === 0) {
@@ -289,15 +289,15 @@ export function registerMemoryEmbeddingMigrationFunctions(
       renewedAt = performance.now();
     }
   };
-  db.function("aurotrone_memory_embedding_from_json", { deterministic: true }, (raw) => {
+  db.function("max_memory_embedding_from_json", { deterministic: true }, (raw) => {
     renew();
     return encodeMemoryEmbedding(legacyEmbedding(raw) ?? []);
   });
-  db.function("aurotrone_memory_embedding_json_valid", { deterministic: true }, (raw) => {
+  db.function("max_memory_embedding_json_valid", { deterministic: true }, (raw) => {
     renew();
     return Number(legacyEmbedding(raw) !== undefined);
   });
-  db.function("aurotrone_memory_embedding_blob_valid", { deterministic: true }, (raw) => {
+  db.function("max_memory_embedding_blob_valid", { deterministic: true }, (raw) => {
     renew();
     return Number(
       raw instanceof Uint8Array &&
@@ -336,7 +336,7 @@ export function markInvalidImportedMemoryEmbeddings(db: DatabaseSync, schema: st
       db,
       `
     SELECT chunk.rowid AS storage_rowid,
-           aurotrone_memory_embedding_json_valid(legacy.embedding) AS valid
+           max_memory_embedding_json_valid(legacy.embedding) AS valid
     FROM ${schema}.chunks AS legacy
     JOIN main.memory_index_chunks AS chunk ON chunk.id = legacy.id
     WHERE length(chunk.embedding) = 0
@@ -398,7 +398,7 @@ export function migrateMemoryIndexStorage(
           db,
           `
           SELECT rowid AS storage_rowid,
-                 aurotrone_memory_embedding_json_valid(embedding) AS valid
+                 max_memory_embedding_json_valid(embedding) AS valid
           FROM memory_index_chunks
         `,
         );
@@ -416,7 +416,7 @@ export function migrateMemoryIndexStorage(
             chunk_rowid, id, path, source, start_line, end_line, hash, model, text, embedding, updated_at
           )
           SELECT rowid, id, path, source, start_line, end_line, hash, model, text,
-                 aurotrone_memory_embedding_from_json(embedding), updated_at
+                 max_memory_embedding_from_json(embedding), updated_at
           FROM memory_index_chunks WHERE rowid = ?
         `,
         );

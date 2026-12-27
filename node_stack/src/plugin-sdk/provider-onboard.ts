@@ -1,7 +1,7 @@
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import { resolvePrimaryStringValue } from "../../packages/normalization-core/src/string-coerce.js";
 import { normalizeConfiguredProviderCatalogModelId } from "../agents/model-selection-normalize.js";
 import {
@@ -15,16 +15,16 @@ import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
 } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { mapArrayIfChanged } from "../shared/map-array-if-changed.js";
 
-export type { AurotroneConfig, ModelApi, ModelDefinitionConfig, ModelProviderConfig };
+export type { MaxConfig, ModelApi, ModelDefinitionConfig, ModelProviderConfig };
 
 export function applyAgentDefaultMediaModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   kind: "image" | "video",
   primary: string,
-): AurotroneConfig {
+): MaxConfig {
   if (cfg.agents?.defaults?.mediaModels?.[kind]) {
     return cfg;
   }
@@ -59,8 +59,8 @@ const LEGACY_OPENCODE_ZEN_DEFAULT_MODELS = new Set([
 export const OPENCODE_ZEN_DEFAULT_MODEL = "opencode/claude-opus-5";
 
 export type ProviderOnboardPresetAppliers<TArgs extends unknown[]> = {
-  applyProviderConfig: (cfg: AurotroneConfig, ...args: TArgs) => AurotroneConfig;
-  applyConfig: (cfg: AurotroneConfig, ...args: TArgs) => AurotroneConfig;
+  applyProviderConfig: (cfg: MaxConfig, ...args: TArgs) => MaxConfig;
+  applyConfig: (cfg: MaxConfig, ...args: TArgs) => MaxConfig;
 };
 
 type ProviderPresetModels = ModelDefinitionConfig[] | (() => ModelDefinitionConfig[]);
@@ -70,17 +70,17 @@ function resolvePresetModels(models: ProviderPresetModels): ModelDefinitionConfi
 }
 
 function resolveConnectionModels(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   models: ProviderPresetModels,
 ): ModelDefinitionConfig[] {
   return cfg.models?.mode === "replace" ? resolvePresetModels(models) : [];
 }
 
 function completeProviderPreset(
-  cfg: AurotroneConfig,
-  next: AurotroneConfig,
+  cfg: MaxConfig,
+  next: MaxConfig,
   primaryModelRef: string | undefined,
-): AurotroneConfig {
+): MaxConfig {
   return primaryModelRef && resolvePrimaryStringValue(cfg.agents?.defaults?.model) === undefined
     ? applyAgentDefaultModelPrimary(next, primaryModelRef)
     : next;
@@ -144,7 +144,7 @@ function normalizeModelProvidersForConfig(
 }
 
 function resolveProviderModelMergeState(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   providerId: string,
 ): ProviderModelMergeState {
   const providers: Record<string, ModelProviderConfig> = { ...cfg.models?.providers };
@@ -172,7 +172,7 @@ function resolveProviderModelMergeState(
 }
 
 function applyProviderConfigWithMergedModels(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentModels: Record<string, AgentModelEntryConfig>;
     providerId: string;
@@ -181,7 +181,7 @@ function applyProviderConfigWithMergedModels(
     baseUrl: string;
     mergedModels: ModelDefinitionConfig[];
   },
-): AurotroneConfig {
+): MaxConfig {
   const mergedModels = normalizeProviderModelsForConfig(params.providerId, params.mergedModels);
   const { apiKey: existingApiKey, ...existingProviderRest } =
     params.providerState.existingProvider ?? {};
@@ -200,8 +200,8 @@ function applyProviderConfigWithMergedModels(
 }
 
 function createProviderPresetAppliers<TArgs extends unknown[], TParams extends object>(params: {
-  resolveParams: (cfg: AurotroneConfig, ...args: TArgs) => TParams | null | undefined;
-  applyPreset: (cfg: AurotroneConfig, preset: TParams) => AurotroneConfig;
+  resolveParams: (cfg: MaxConfig, ...args: TArgs) => TParams | null | undefined;
+  applyPreset: (cfg: MaxConfig, preset: TParams) => MaxConfig;
   primaryModelRef: string;
 }): ProviderOnboardPresetAppliers<TArgs> {
   return {
@@ -242,7 +242,7 @@ export function createAliasOnlyPresetAppliers(params: {
   modelRef: string;
   alias: string;
 }): ProviderOnboardPresetAppliers<[]> {
-  const applyProviderConfig = (cfg: AurotroneConfig): AurotroneConfig => {
+  const applyProviderConfig = (cfg: MaxConfig): MaxConfig => {
     const models = { ...cfg.agents?.defaults?.models };
     models[params.modelRef] = {
       ...models[params.modelRef],
@@ -333,12 +333,12 @@ function mergeOnboardProviderConfigs(
 }
 
 export function applyOnboardAuthAgentModelsAndProviders(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentModels: Record<string, AgentModelEntryConfig>;
     providers: Record<string, ModelProviderConfig>;
   },
-): AurotroneConfig {
+): MaxConfig {
   const mergedAgentModels = normalizeAgentModelMapForConfig({
     ...cfg.agents?.defaults?.models,
     ...params.agentModels,
@@ -362,9 +362,9 @@ export function applyOnboardAuthAgentModelsAndProviders(
 }
 
 export function applyAgentDefaultModelPrimary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   primary: string,
-): AurotroneConfig {
+): MaxConfig {
   const defaults = cfg.agents?.defaults;
   const model = defaults?.model;
   const normalizedFallbacks = (typeof model === "string" ? undefined : model?.fallbacks)?.map(
@@ -397,8 +397,8 @@ export function applyAgentDefaultModelPrimary(
   };
 }
 
-export function applyOpencodeZenModelDefault(cfg: AurotroneConfig): {
-  next: AurotroneConfig;
+export function applyOpencodeZenModelDefault(cfg: MaxConfig): {
+  next: MaxConfig;
   changed: boolean;
 } {
   const current = resolvePrimaryStringValue(cfg.agents?.defaults?.model);
@@ -416,7 +416,7 @@ export function applyOpencodeZenModelDefault(cfg: AurotroneConfig): {
 }
 
 export function applyProviderConfigWithDefaultModels(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentModels: Record<string, AgentModelEntryConfig>;
     providerId: string;
@@ -425,7 +425,7 @@ export function applyProviderConfigWithDefaultModels(
     defaultModels: ModelDefinitionConfig[];
     defaultModelId?: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   const providerState = resolveProviderModelMergeState(cfg, params.providerId);
   const defaultModels = params.defaultModels;
   const defaultModelId = params.defaultModelId ?? defaultModels[0]?.id;
@@ -446,7 +446,7 @@ export function applyProviderConfigWithDefaultModels(
 }
 
 export function applyProviderConfigWithDefaultModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentModels: Record<string, AgentModelEntryConfig>;
     providerId: string;
@@ -455,7 +455,7 @@ export function applyProviderConfigWithDefaultModel(
     defaultModel: ModelDefinitionConfig;
     defaultModelId?: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   return applyProviderConfigWithDefaultModels(cfg, {
     ...params,
     defaultModels: [params.defaultModel],
@@ -464,7 +464,7 @@ export function applyProviderConfigWithDefaultModel(
 }
 
 export function applyProviderConfigWithDefaultModelPreset(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     providerId: string;
     api: ModelApi;
@@ -474,7 +474,7 @@ export function applyProviderConfigWithDefaultModelPreset(
     aliases?: readonly AgentModelAliasEntry[];
     primaryModelRef?: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   return applyProviderConfigWithDefaultModelsPreset(cfg, {
     ...params,
     defaultModels: [params.defaultModel],
@@ -483,7 +483,7 @@ export function applyProviderConfigWithDefaultModelPreset(
 
 export function createDefaultModelPresetAppliers<TArgs extends unknown[]>(params: {
   resolveParams: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     ...args: TArgs
   ) =>
     | Omit<Parameters<typeof applyProviderConfigWithDefaultModelPreset>[1], "primaryModelRef">
@@ -498,7 +498,7 @@ export function createDefaultModelPresetAppliers<TArgs extends unknown[]>(params
 }
 
 export function applyProviderConfigWithDefaultModelsPreset(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     providerId: string;
     api: ModelApi;
@@ -508,7 +508,7 @@ export function applyProviderConfigWithDefaultModelsPreset(
     aliases?: readonly AgentModelAliasEntry[];
     primaryModelRef?: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   const next = applyProviderConfigWithDefaultModels(cfg, {
     ...params,
     agentModels: withAgentModelAliases(cfg.agents?.defaults?.models, params.aliases ?? []),
@@ -519,7 +519,7 @@ export function applyProviderConfigWithDefaultModelsPreset(
 
 export function createDefaultModelsPresetAppliers<TArgs extends unknown[]>(params: {
   resolveParams: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     ...args: TArgs
   ) =>
     | Omit<Parameters<typeof applyProviderConfigWithDefaultModelsPreset>[1], "primaryModelRef">
@@ -547,7 +547,7 @@ export function createDefaultModelsConnectionPresetAppliers<TArgs extends unknow
 }
 
 export function applyProviderConfigWithModelCatalog(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     agentModels: Record<string, AgentModelEntryConfig>;
     providerId: string;
@@ -555,7 +555,7 @@ export function applyProviderConfigWithModelCatalog(
     baseUrl: string;
     catalogModels: ModelDefinitionConfig[];
   },
-): AurotroneConfig {
+): MaxConfig {
   const providerState = resolveProviderModelMergeState(cfg, params.providerId);
   const catalogModels = params.catalogModels;
   const mergedModels =
@@ -575,7 +575,7 @@ export function applyProviderConfigWithModelCatalog(
 }
 
 export function applyProviderConfigWithModelCatalogPreset(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     providerId: string;
     api: ModelApi;
@@ -584,7 +584,7 @@ export function applyProviderConfigWithModelCatalogPreset(
     aliases?: readonly AgentModelAliasEntry[];
     primaryModelRef?: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   const next = applyProviderConfigWithModelCatalog(cfg, {
     ...params,
     agentModels: withAgentModelAliases(cfg.agents?.defaults?.models, params.aliases ?? []),
@@ -595,7 +595,7 @@ export function applyProviderConfigWithModelCatalogPreset(
 
 export function createModelCatalogPresetAppliers<TArgs extends unknown[]>(params: {
   resolveParams: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     ...args: TArgs
   ) =>
     | Omit<Parameters<typeof applyProviderConfigWithModelCatalogPreset>[1], "primaryModelRef">
@@ -610,9 +610,9 @@ export function createModelCatalogPresetAppliers<TArgs extends unknown[]>(params
 }
 
 export function applyProviderConnectionConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: Parameters<typeof applyProviderConfigWithModelCatalogPreset>[1],
-): AurotroneConfig {
+): MaxConfig {
   return applyProviderConfigWithModelCatalogPreset(cfg, {
     ...params,
     catalogModels: resolveConnectionModels(cfg, params.catalogModels),

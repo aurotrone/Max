@@ -2,14 +2,14 @@ import {
   createSqliteWorkerOperationAdmission,
   observeSqliteWorkerCommittedFacts,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { registerAurotroneStateDatabaseLifecycleListener } from "./aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
+import { registerMaxStateDatabaseLifecycleListener } from "./max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "./max-state-db.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "./aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "./max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 import {
   invalidateUserGitHubConnectionAuthority,
   observeUserGitHubConnectionAuthority,
@@ -49,7 +49,7 @@ export function cancelUserGitHubAuthorizationSync(
   requestId: string,
   assertCurrent: () => void,
 ): boolean {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       assertCurrent();
       return Boolean(cancelUserGitHubAuthorizationInDatabase(db, owner, requestId));
@@ -60,7 +60,7 @@ export function cancelUserGitHubAuthorizationSync(
 }
 
 export function disconnectUserGitHubConnectionSync(owner: string, assertCurrent: () => void): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       assertCurrent();
       disconnectUserGitHubConnectionInDatabase(db, owner);
@@ -78,7 +78,7 @@ export async function readUserGitHubConnectionAsync(
 }
 
 export async function readCanonicalUserGitHubConnectionAsync(profile: string) {
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     {},
     { type: "userGitHubConnections.readCanonical", input: { profile } },
     { current: true },
@@ -96,7 +96,7 @@ type ConnectionRead = {
   prepared: Promise<PreparedUserGitHubConnection>;
 };
 const connectionReads = new Map<string, ConnectionRead>();
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind === "opened") {
     return;
   }
@@ -119,7 +119,7 @@ observeUserGitHubConnectionAuthority(({ databasePath, changedOwners }) => {
 export async function prepareUserGitHubConnection(
   owner: string,
 ): Promise<PreparedUserGitHubConnection> {
-  const context = captureAurotroneStateReadWorkerContext();
+  const context = captureMaxStateReadWorkerContext();
   const key = JSON.stringify([context.admission.identity.key, owner]);
   const existing = connectionReads.get(key);
   if (existing) {
@@ -145,7 +145,7 @@ export async function prepareUserGitHubConnection(
       undefined,
       "identity",
     );
-    const result = await executeExistingAurotroneStateRead(
+    const result = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env: context.environment },
       { type: "userGitHubConnections.read", input: { owner } },
       { current: true, context },
@@ -174,7 +174,7 @@ export async function prepareUserGitHubConnection(
 }
 
 export async function listUserGitHubConnectionsAsync(): Promise<UserGitHubConnectionEntry[]> {
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     {},
     { type: "userGitHubConnections.list", input: undefined },
     { current: true },
@@ -190,11 +190,11 @@ async function write<Key extends "userGitHubConnections.mutate" | "userGitHubCon
   input: UserGitHubConnectionWorkerOperations[Key]["input"],
   assertCurrent: () => void,
 ): Promise<UserGitHubConnectionWorkerOperations[Key]["output"]> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const captured = structuredClone(input);
   const affectedOwners = new Set([captured.owner]);
   try {
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type, input: captured }),
       {

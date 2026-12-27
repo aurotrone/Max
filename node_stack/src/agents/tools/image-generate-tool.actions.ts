@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ImageGenerationProvider } from "../../image-generation/provider-types.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import {
@@ -107,7 +107,7 @@ function summarizeImageGenerationCapabilities(provider: ImageGenerationProvider)
 }
 
 export async function createImageGenerateListActionResult(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   providers: ImageGenerationProvider[];
   workspaceDir?: string;
   agentDir?: string;
@@ -126,7 +126,7 @@ export async function createImageGenerateListActionResult(params: {
     summarizeCapabilities: summarizeImageGenerationCapabilities,
     formatAuthHint: (provider) =>
       provider.id === "openai"
-        ? "set OPENAI_API_KEY or configure an Aurotrone Codex login OAuth profile (not SIWC) for openai/gpt-image-2"
+        ? "set OPENAI_API_KEY or configure an Max Codex login OAuth profile (not SIWC) for openai/gpt-image-2"
         : undefined,
   });
 }

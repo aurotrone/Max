@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { createChangedCiLintPlan } from "../../scripts/check-changed.mts";
 import { SOURCE_CHANNEL_TEST_POLICY } from "../../scripts/lib/ci-node-test-plan.mts";
 import { startupCorpusTestFiles } from "../vitest/vitest.startup-corpus-paths.mjs";
@@ -43,10 +43,10 @@ const nodeRowSource = `
     groups: [{
       configs: ["test/vitest/vitest.cron.config.ts"],
       includePatterns: ["src/cron/schedule.test.ts"],
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+      env: { MAX_VITEST_MAX_WORKERS: "2" },
       shard_name: "core-runtime-cron-parallel-core",
     }],
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+    env: { MAX_VITEST_MAX_WORKERS: "2" },
     runner: "runson-c8i-8xlarge",
   });
 `;
@@ -122,7 +122,7 @@ type CiManifestFixtureOptions = {
 };
 
 export function runCiManifestFixture(options: CiManifestFixtureOptions, compilerTempDir?: string) {
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-manifest-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-ci-manifest-"));
   try {
     const scriptsDir = path.join(root, "scripts", "lib");
     const writeFixture = (file: string, content: string | Buffer = "export {};\n") => {
@@ -236,10 +236,10 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
             });
             return [{ ...row, env: {
                 ...row.env,
-                AUROTRONE_CI_TEST_COMPACT_MODE: options.compactMode ?? "full",
-                AUROTRONE_CI_TEST_COMPACT_NODE_JOB_CAP: String(options.compactNodeJobCap ?? ""),
-                AUROTRONE_CI_TEST_RUNNER_BACKEND: options.runnerBackend ?? "",
-                AUROTRONE_CI_TEST_PROOF_TIER: String(options.includeProofTests),
+                MAX_CI_TEST_COMPACT_MODE: options.compactMode ?? "full",
+                MAX_CI_TEST_COMPACT_NODE_JOB_CAP: String(options.compactNodeJobCap ?? ""),
+                MAX_CI_TEST_RUNNER_BACKEND: options.runnerBackend ?? "",
+                MAX_CI_TEST_PROOF_TIER: String(options.includeProofTests),
               }}];
           };
         `
@@ -447,14 +447,14 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
             if (selectedRows) return selectedRows;
             if (options.runnerBackend === "runson") return [runsonRow()];
             if (changedPaths.includes("src/focused.ts") ||
-                changedPaths.includes("scripts/aurotrone-release-ready.mjs") ||
+                changedPaths.includes("scripts/max-release-ready.mjs") ||
                 changedPaths.includes("test/scripts/sqlite-sessions-transcripts-flip-proof.built-cli.e2e.test.ts")) {
               return [nodeRow("changed-node-plan", {
                 configs: [],
                 targets: changedPaths.includes("src/focused.ts")
                   ? ["src/focused.test.ts"]
-                  : changedPaths.includes("scripts/aurotrone-release-ready.mjs")
-                    ? ["test/scripts/aurotrone-release-ready.test.ts"]
+                  : changedPaths.includes("scripts/max-release-ready.mjs")
+                    ? ["test/scripts/max-release-ready.test.ts"]
                     : ["test/scripts/sqlite-sessions-transcripts-flip-proof.built-cli.e2e.test.ts"],
               })];
             }
@@ -563,8 +563,8 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
     }
     if (options.androidAccessNativeCapability ?? options.bundledPlanner) {
       writeFixture(
-        "apps/android/app/src/androidTest/java/ai/aurotrone/app/gateway/CloudflareAccessNativeTest.kt",
-        "package ai.aurotrone.app.gateway\n\nclass CloudflareAccessNativeTest\n",
+        "apps/android/app/src/androidTest/java/ai/max/app/gateway/CloudflareAccessNativeTest.kt",
+        "package ai.max.app.gateway\n\nclass CloudflareAccessNativeTest\n",
       );
     }
     writeFixture(
@@ -573,10 +573,10 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         [options.formatCheck, "pnpm format:check\npnpm format:check"],
         [
           options.uiNativeSharding === true,
-          `AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: ${readCiWorkflow().jobs["checks-ui"].steps.find((step: WorkflowStep) => step.name === "Test Control UI")?.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON ?? ""}`,
+          `MAX_NODE_TEST_VITEST_ARGS_JSON: ${readCiWorkflow().jobs["checks-ui"].steps.find((step: WorkflowStep) => step.name === "Test Control UI")?.env?.MAX_NODE_TEST_VITEST_ARGS_JSON ?? ""}`,
         ],
         [options.androidCiCapabilities, "android-ci-contract-v2"],
-        [options.bundledPlanner, "aurotronekit-tests-contract-v1"],
+        [options.bundledPlanner, "maxkit-tests-contract-v1"],
         [options.bundledPlanner, "docker-seed-e2e-contract-v1"],
         [options.publishedDriverUpdateCapability, "published-driver-update-contract-v1"],
         [options.bundledPlanner, "hosted-runner-profile-contract-v1"],
@@ -629,7 +629,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         const [command, endpoint, queryFlag, query] = process.argv.slice(2);
         const baseRef = ${JSON.stringify(`refs/tags/v${options.packageVersion}`)};
         if (process.env.GH_TOKEN !== "test-token" || command !== "api" ||
-            endpoint !== "repos/aurotrone/aurotrone/commits/" + encodeURIComponent(baseRef) ||
+            endpoint !== "repos/max/Max/commits/" + encodeURIComponent(baseRef) ||
             queryFlag !== "--jq" || query !== ".sha") {
           throw new Error("Expected authenticated, fully qualified correction base lookup");
         }
@@ -661,12 +661,12 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         env: {
           PATH: `${fixtureBin}${path.delimiter}${process.env.PATH ?? ""}`,
           GH_TOKEN: correctionStep.env?.GH_TOKEN === "${{ github.token }}" ? "test-token" : "",
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_OUTPUT: correctionOutput,
           TARGET_CONTEXT_REF:
-            options.scopeEnv?.AUROTRONE_CI_TARGET_CONTEXT_TARGET === "true"
-              ? options.scopeEnv.AUROTRONE_CI_TARGET_CONTEXT_REF
-              : options.scopeEnv?.AUROTRONE_CI_HISTORICAL_TARGET_TAG,
+            options.scopeEnv?.MAX_CI_TARGET_CONTEXT_TARGET === "true"
+              ? options.scopeEnv.MAX_CI_TARGET_CONTEXT_REF
+              : options.scopeEnv?.MAX_CI_HISTORICAL_TARGET_TAG,
         },
       });
       if (correction.status !== 0) {
@@ -706,46 +706,46 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         PATH: options.remoteTagRefs
           ? `${fixtureBin}${path.delimiter}${process.env.PATH ?? ""}`
           : process.env.PATH,
-        AUROTRONE_CI_CHANGED_PATHS_JSON:
+        MAX_CI_CHANGED_PATHS_JSON:
           options.changedPaths === undefined ? undefined : JSON.stringify(options.changedPaths),
-        AUROTRONE_CI_CHECKOUT_REVISION: "a".repeat(40),
-        AUROTRONE_CI_CORRECTION_BASE_SHA: correctionBaseSha,
-        AUROTRONE_CI_DOCS_CHANGED: "true",
-        AUROTRONE_CI_DOCS_ONLY: "false",
-        AUROTRONE_CI_EVENT_NAME: options.eventName ?? "workflow_dispatch",
-        AUROTRONE_CI_HISTORICAL_TARGET:
+        MAX_CI_CHECKOUT_REVISION: "a".repeat(40),
+        MAX_CI_CORRECTION_BASE_SHA: correctionBaseSha,
+        MAX_CI_DOCS_CHANGED: "true",
+        MAX_CI_DOCS_ONLY: "false",
+        MAX_CI_EVENT_NAME: options.eventName ?? "workflow_dispatch",
+        MAX_CI_HISTORICAL_TARGET:
           (options.historicalCompatibility ?? !options.releaseGate) &&
           (options.eventName ?? "workflow_dispatch") === "workflow_dispatch"
             ? "true"
             : "false",
-        AUROTRONE_CI_RELEASE_FAST_LANE_LABEL: "false",
-        AUROTRONE_CI_RELEASE_GATE: String(options.releaseGate ?? false),
-        AUROTRONE_CI_RELEASE_CANDIDATE_TARGET:
+        MAX_CI_RELEASE_FAST_LANE_LABEL: "false",
+        MAX_CI_RELEASE_GATE: String(options.releaseGate ?? false),
+        MAX_CI_RELEASE_CANDIDATE_TARGET:
           options.releaseCandidateCompatibility === true ? "true" : "false",
-        AUROTRONE_CI_TARGET_CONTEXT_TARGET:
+        MAX_CI_TARGET_CONTEXT_TARGET:
           options.targetContextCompatibility === true ? "true" : "false",
-        AUROTRONE_CI_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
-        AUROTRONE_CI_RUN_ANDROID: "true",
-        AUROTRONE_CI_RUN_CONTROL_UI_I18N: "true",
-        AUROTRONE_CI_RUN_IOS_BUILD: "true",
-        AUROTRONE_CI_RUN_MACOS: "true",
-        AUROTRONE_CI_RUN_NATIVE_I18N: "true",
-        AUROTRONE_CI_RUN_NODE: String(options.runNode ?? true),
-        AUROTRONE_CI_RUN_NODE_FAST_CI_ROUTING: String(options.nodeFastCiRouting ?? false),
-        AUROTRONE_CI_RUN_NODE_FAST_ONLY: String(options.nodeFastOnly ?? false),
-        AUROTRONE_CI_RUN_NODE_FAST_PLUGIN_CONTRACTS: String(
+        MAX_CI_REPOSITORY: options.repository ?? "max/Max",
+        MAX_CI_RUN_ANDROID: "true",
+        MAX_CI_RUN_CONTROL_UI_I18N: "true",
+        MAX_CI_RUN_IOS_BUILD: "true",
+        MAX_CI_RUN_MACOS: "true",
+        MAX_CI_RUN_NATIVE_I18N: "true",
+        MAX_CI_RUN_NODE: String(options.runNode ?? true),
+        MAX_CI_RUN_NODE_FAST_CI_ROUTING: String(options.nodeFastCiRouting ?? false),
+        MAX_CI_RUN_NODE_FAST_ONLY: String(options.nodeFastOnly ?? false),
+        MAX_CI_RUN_NODE_FAST_PLUGIN_CONTRACTS: String(
           options.nodeFastPluginContracts ?? false,
         ),
         GITHUB_REF: "refs/heads/main",
-        AUROTRONE_CI_HOSTED_HEALTHY: "",
-        AUROTRONE_CI_HEAD_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
-        AUROTRONE_CI_RUNNER_BACKEND: options.runnerBackend ?? options.runnerProfile ?? "",
-        AUROTRONE_CI_RUNNER_PROFILE: options.runnerProfile ?? options.runnerBackend ?? "blacksmith",
-        AUROTRONE_CI_NODE_RUNNER_BACKEND: options.nodeRunnerBackend ?? "",
-        AUROTRONE_CI_TEST_RUNTIME_POLICY: "",
-        AUROTRONE_CI_RUN_SKILLS_PYTHON: "true",
-        AUROTRONE_CI_RUN_WINDOWS: "true",
-        AUROTRONE_CI_WORKFLOW_REVISION: "b".repeat(40),
+        MAX_CI_HOSTED_HEALTHY: "",
+        MAX_CI_HEAD_REPOSITORY: options.repository ?? "max/Max",
+        MAX_CI_RUNNER_BACKEND: options.runnerBackend ?? options.runnerProfile ?? "",
+        MAX_CI_RUNNER_PROFILE: options.runnerProfile ?? options.runnerBackend ?? "blacksmith",
+        MAX_CI_NODE_RUNNER_BACKEND: options.nodeRunnerBackend ?? "",
+        MAX_CI_TEST_RUNTIME_POLICY: "",
+        MAX_CI_RUN_SKILLS_PYTHON: "true",
+        MAX_CI_RUN_WINDOWS: "true",
+        MAX_CI_WORKFLOW_REVISION: "b".repeat(40),
         ...options.scopeEnv,
       },
     });
@@ -761,7 +761,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
       writeFileSync(checkPlanOutputPath, "");
       const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
         eventName: options.eventName ?? "workflow_dispatch",
-        repository: options.repository ?? "aurotrone/aurotrone",
+        repository: options.repository ?? "max/Max",
         runAttempt: 1,
         preflightOutputs: outputs,
       };

@@ -35,7 +35,7 @@ const { registerBrowserAgentActHookRoutes } = await import("./agent.act.hooks.js
 
 type ProfileOptions = {
   attachOnly?: boolean;
-  driver?: "aurotrone" | "extension" | "existing-session";
+  driver?: "max" | "extension" | "existing-session";
 };
 
 async function callHook(
@@ -50,7 +50,7 @@ async function callHook(
       attachOnly: false,
       cdpIsLoopback: true,
       cdpUrl: "http://127.0.0.1:9222",
-      driver: "aurotrone",
+      driver: "max",
       name: "default",
       ...profile,
     },
@@ -130,7 +130,7 @@ describe("agent act hook current URL guard", () => {
     { targeting: { ref: "upload-button" }, paths: ["first.txt"] },
     { targeting: { inputRef: "upload-button" }, paths: ["first.txt", "second.txt"] },
   ])("uploads every resolved file through Chrome MCP: $paths", async ({ targeting, paths }) => {
-    const resolvedPaths = paths.map((file) => `/tmp/aurotrone/uploads/${file}`);
+    const resolvedPaths = paths.map((file) => `/tmp/max/uploads/${file}`);
     pathMocks.resolveExistingUploadPaths.mockResolvedValueOnce({ ok: true, paths: resolvedPaths });
     const response = await upload({ driver: "existing-session" }, { paths, ...targeting });
 

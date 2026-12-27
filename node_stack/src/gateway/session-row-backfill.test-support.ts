@@ -5,7 +5,7 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import type { SessionTranscriptReadScope } from "../config/sessions/session-accessor.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import * as records from "./session-row-projection-record.js";
 import type { SessionRowProjection } from "./session-row-projection.js";
 
@@ -63,7 +63,7 @@ export function observeSessionRowBackfill(
 
 export function clearStoredSessionRowTranscriptForTest(scope: SessionTranscriptReadScope) {
   const options = toDatabaseOptions(resolveSqliteTranscriptReadScope(scope));
-  openAurotroneAgentDatabase(options)
+  openMaxAgentDatabase(options)
     .db.prepare(
       "UPDATE session_windows SET row_transcript_json = NULL, row_transcript_updated_at = NULL WHERE session_id = ?",
     )

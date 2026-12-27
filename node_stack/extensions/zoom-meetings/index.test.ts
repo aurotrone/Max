@@ -1,10 +1,10 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createMeetingPluginFixture,
   defineMeetingPluginSurfaceTests,
   useMeetingTestState,
-} from "aurotrone/plugin-sdk/test-fixtures";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/test-fixtures";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { ZOOM_MEETINGS_CLI_METADATA } from "./cli-metadata.js";
 import plugin from "./index.js";
@@ -12,7 +12,7 @@ import plugin from "./index.js";
 const MEETING_URL = "https://zoom.us/j/12345678901?pwd=owned";
 
 const fixture = createMeetingPluginFixture({
-  testState: useMeetingTestState(createAurotroneTestState),
+  testState: useMeetingTestState(createMaxTestState),
   plugin,
   id: "zoom-meetings",
   name: "Zoom meetings",
@@ -59,7 +59,7 @@ describe("Zoom meetings plugin surface", () => {
             throw new Error("Unexpected session facts request");
           },
         },
-      } as unknown as AurotronePluginApi["runtime"],
+      } as unknown as MaxPluginApi["runtime"],
       registerTool: (registered: unknown) => {
         tool = (
           typeof registered === "function"

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { resolveRequiredHomeDir, resolveUserPath } from "../../infra/home-dir.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
@@ -9,16 +9,16 @@ import {
   createRetainedAgentDatabaseMatcherFromSnapshot,
 } from "../../state/agent-deletion-discovery.js";
 import { getPreparedAgentDeletionDiscovery } from "../../state/agent-deletion-journal-status.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  readAurotroneAgentDatabaseRegistryToken,
-} from "../../state/aurotrone-agent-db.js";
-import { createAurotroneAgentDatabasePathMatcher } from "../../state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  listMaxRegisteredAgentDatabases,
+  readMaxAgentDatabaseRegistryToken,
+} from "../../state/max-agent-db.js";
+import { createMaxAgentDatabasePathMatcher } from "../../state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import type { GatewaySessionStoreDiscovery } from "./combined-store.types.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
@@ -30,7 +30,7 @@ import {
 } from "./targets.js";
 
 const configuredAdmissionPaths = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   {
     admission: ReturnType<typeof getAgentDatabaseStartupAdmission>;
     registryToken: symbol;
@@ -40,11 +40,11 @@ const configuredAdmissionPaths = new WeakMap<
 >();
 
 export function createGatewayConfiguredDatabaseMatcher(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ) {
   const admission = getAgentDatabaseStartupAdmission();
-  const registryToken = readAurotroneAgentDatabaseRegistryToken({ env });
+  const registryToken = readMaxAgentDatabaseRegistryToken({ env });
   const context = JSON.stringify([
     resolveStateDir(env),
     resolveRequiredHomeDir(env),
@@ -71,7 +71,7 @@ export function createGatewayConfiguredDatabaseMatcher(
       return false;
     }
     physical ??= {
-      key: createAurotroneAgentDatabasePathMatcher().createIndex(),
+      key: createMaxAgentDatabasePathMatcher().createIndex(),
       paths: new Set(),
     };
     const requestedKey = physical.key(pathname);
@@ -131,14 +131,14 @@ function discoveryReadOptions(discovery?: GatewaySessionStoreDiscovery) {
         env: discovery.env,
         readCandidates: discovery.readCandidates,
         registeredDatabases: (discovery.snapshot?.registeredAgentDatabases ?? []).filter(
-          (entry) => entry.schemaVersion >= AUROTRONE_AGENT_SCHEMA_VERSION,
+          (entry) => entry.schemaVersion >= MAX_AGENT_SCHEMA_VERSION,
         ),
       }
     : {};
 }
 
 export function gatewayDiscoveryReadOptions(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   discovery?: GatewaySessionStoreDiscovery,
 ) {
   const excluded = createGatewayRetainedStoreMatcher(cfg, discovery);
@@ -158,7 +158,7 @@ export function gatewayDiscoveryReadOptions(
 }
 
 export function resolveSharedStoreRowOwner(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   selected: SessionStoreTarget,
   sharedStorePaths: ReadonlySet<string>,
   env?: NodeJS.ProcessEnv,
@@ -177,7 +177,7 @@ export function resolveSharedStoreRowOwner(
 }
 
 export function createGatewayRetainedStoreMatcher(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   discovery?: GatewaySessionStoreDiscovery,
 ) {
   const readOptions = discoveryReadOptions(discovery);
@@ -196,12 +196,12 @@ export function createGatewayRetainedStoreMatcher(
     });
   const prepared = discovery
     ? undefined
-    : getPreparedAgentDeletionDiscovery(resolveAurotroneStateSqlitePath(env));
+    : getPreparedAgentDeletionDiscovery(resolveMaxStateSqlitePath(env));
   const snapshot =
     discovery?.snapshot ??
     (prepared && {
       retainedDeletions: prepared,
-      registeredAgentDatabases: listAurotroneRegisteredAgentDatabases({ env }),
+      registeredAgentDatabases: listMaxRegisteredAgentDatabases({ env }),
     });
   if (!discovery && !snapshot && getPluginRuntimeGatewayRequestScope()) {
     throw new Error(

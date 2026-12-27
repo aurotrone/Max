@@ -3,25 +3,25 @@ import path from "node:path";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import * as migrationSdk from "max/plugin-sdk/runtime-doctor-migrations";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "../doctor-contract-api.js";
 import { authFiles } from "./auth-files.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", () => {
+vi.mock("max/plugin-sdk/security-runtime", () => {
   throw new Error("Doctor migration detection must not load the broad security runtime");
 });
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -29,10 +29,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const migration = stateMigrations[0]!;
 
 function fixture(seed = true) {
-  const stateDir = tempDirs.make("aurotrone-wa-auth-migration-");
+  const stateDir = tempDirs.make("max-wa-auth-migration-");
   const oauthDir = path.join(stateDir, "credentials");
   fs.mkdirSync(oauthDir);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_OAUTH_DIR: oauthDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir, MAX_OAUTH_DIR: oauthDir };
   const input: Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0] = {
     config: {},
     env,
@@ -116,7 +116,7 @@ it.each(["missing", "expired"])("preserves originals with %s authority", async (
     delete access.assertCurrent;
     expect(await f.migrate()).toMatchObject({
       changes: [],
-      warnings: [expect.stringContaining("Update Aurotrone core")],
+      warnings: [expect.stringContaining("Update Max core")],
     });
   } else {
     access.assertCurrent = () => {

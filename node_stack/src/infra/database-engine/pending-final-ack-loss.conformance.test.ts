@@ -1,18 +1,18 @@
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { describe, expect, it, vi } from "vitest";
 import { resolvePendingFinalDeliveryCompletion } from "../../auto-reply/reply/pending-final-delivery.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { loadDeliveryQueueEntries } from "../delivery-queue-sqlite.js";
 import { getDeliveryQueueEntryStatus } from "../delivery-queue-sqlite.test-support.js";
 import {
@@ -38,7 +38,7 @@ describe(`${engine} pending-final acknowledgement loss`, () => {
   it("retains the delivered receipt across committed ACK reply loss without resending", async () => {
     installQueueTestPlugin();
     const options = { agentId: "main" };
-    const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
+    const database = withEngineStoreAdmission(() => openMaxAgentDatabase(options));
     const scope = {
       ...options,
       sessionKey: "agent:main:pending-final-ack-loss",
@@ -100,13 +100,13 @@ describe(`${engine} pending-final acknowledgement loss`, () => {
       await outcome;
     }
 
-    await closeAurotroneAgentDatabasesAsync(pair.root);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(pair.root);
+    await closeMaxStateDatabaseAsync();
     expect(receipt()).toMatchObject(expected);
     withEngineStoreAdmission(() => {
-      const agent = openAurotroneAgentDatabase(options);
+      const agent = openMaxAgentDatabase(options);
       expect(isPostgresSqlConnection(agent.db)).toBe(engine === "postgres");
-      expect(isPostgresSqlConnection(openAurotroneStateDatabase().db)).toBe(engine === "postgres");
+      expect(isPostgresSqlConnection(openMaxStateDatabase().db)).toBe(engine === "postgres");
       expect(
         getDeliveryQueueEntryStatus(OUTBOUND_DELIVERY_QUEUE_NAME, completion.deliveryId, pair.root),
       ).toBeUndefined();

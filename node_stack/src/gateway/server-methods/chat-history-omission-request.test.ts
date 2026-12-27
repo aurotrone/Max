@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, describe, expect, test } from "vitest";
 import type { WebSocket } from "ws";
 import { appendTranscriptMessageSync } from "../../config/sessions/session-accessor.js";
@@ -17,7 +17,7 @@ installConnectedControlUiServerSuite((started) => {
 });
 
 describe("chat.history request truncation diagnostic", () => {
-  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-chat-history-omit-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "max-chat-history-omit-");
   test("a real request reports older history omitted by the production budget", async () => {
     const sessionId = "sess-omission-proof";
     const sessionKey = "agent:main:main";

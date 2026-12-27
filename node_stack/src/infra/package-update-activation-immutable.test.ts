@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHotSqliteRollbackJournal } from "../../test/helpers/sqlite-hot-journal.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as aurotroneRoot from "./aurotrone-root.js";
+import * as maxRoot from "./max-root.js";
 import {
   fileIdentity as identity,
   readText,
@@ -132,11 +132,11 @@ beforeEach(() => {
   fs.symlinkSync(`releases/${sha}`, currentPointer());
   ownImmutableFixture(parent, true);
   descriptor = immutableDescriptor(root, sha, "1".repeat(64), {
-    unit: "aurotrone-fixture.service",
+    unit: "max-fixture.service",
     scope: "system",
-    account: "aurotrone-fixture",
+    account: "max-fixture",
     stateDir: path.join(parent, "state"),
-    configPath: path.join(parent, "state", "aurotrone.json"),
+    configPath: path.join(parent, "state", "max.json"),
     profile: null,
   });
   prepared = createGeneration(candidateSha);
@@ -183,7 +183,7 @@ function retainUnpublishedIntent(record: ImmutableInstallRecord) {
 }
 
 const temporaryPointer = (record: ImmutableInstallRecord) =>
-  path.join(root, `.aurotrone-current-${record.activation!.operation!.operationId}`);
+  path.join(root, `.max-current-${record.activation!.operation!.operationId}`);
 const hotJournal = () =>
   createHotSqliteRollbackJournal({
     path: journalPath(),
@@ -611,7 +611,7 @@ describe("immutable retained recovery runtime", () => {
     );
     vi.spyOn(immutableGeneration, "sealImmutableGeneration").mockResolvedValue(undefined);
     vi.spyOn(immutableGeneration, "verifyImmutableGeneration");
-    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRoot");
+    vi.spyOn(maxRoot, "resolveMaxPackageRoot");
     current = true;
     source = descriptor.current.path;
     control = resolvePackageActivationControl(resolvePackageActivationAnchor(root));
@@ -624,14 +624,14 @@ describe("immutable retained recovery runtime", () => {
     fs.symlinkSync(path.join(dependencies, "fixture"), path.join(dependencies, "absolute"));
     fs.symlinkSync("fixture", path.join(dependencies, "relative"));
     writeSource(
-      "aurotrone.mjs",
+      "max.mjs",
       `
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 console.log(JSON.stringify({ args: process.argv.slice(2), dependency: createRequire(import.meta.url)('./node_modules/absolute/index.cjs'), worker: fs.readFileSync(new URL('./dist/worker.js', import.meta.url), 'utf8') }));
 `,
     );
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRoot).mockResolvedValue(source);
+    vi.mocked(maxRoot.resolveMaxPackageRoot).mockResolvedValue(source);
     vi.mocked(immutableGeneration.verifyImmutableGeneration).mockImplementation(
       async (directory, expectedSha) => {
         expect(expectedSha).toBe(sha);
@@ -677,7 +677,7 @@ console.log(JSON.stringify({ args: process.argv.slice(2), dependency: createRequ
   });
 
   it("rejects a foreign checkout before publication", async () => {
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRoot).mockResolvedValue(path.dirname(source));
+    vi.mocked(maxRoot.resolveMaxPackageRoot).mockResolvedValue(path.dirname(source));
     await expect(prepareRecovery()).rejects.toThrow("sealed current or prepared generation");
     expect(fs.readdirSync(control)).toEqual([]);
   });
@@ -721,7 +721,7 @@ console.log(JSON.stringify({ args: process.argv.slice(2), dependency: createRequ
 it.skipIf(process.platform === "win32")(
   "refuses recovery of a non-immutable root without calling it unsafe",
   () => {
-    const link = path.join(parent, "aurotrone");
+    const link = path.join(parent, "max");
     fs.symlinkSync(root, link);
     const roots = [link, ...(process.getuid?.() === 0 ? [] : [dirs.make("package-root-")])];
     for (const candidate of roots) {

@@ -5,7 +5,7 @@ import {
   setAccountEnabledInConfigSection,
 } from "../channels/plugins/config-helpers.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createScopedChannelConfigAdapter } from "../plugin-sdk/channel-config-helpers.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -179,7 +179,7 @@ describe("channelsRemoveCommand", () => {
     );
     expect(configMocks.writeConfigFile).not.toHaveBeenCalled();
     expect(runtime.error).toHaveBeenCalledWith(
-      'Channel plugin "external-chat" is not installed. Run aurotrone channels add --channel external-chat first.',
+      'Channel plugin "external-chat" is not installed. Run max channels add --channel external-chat first.',
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
   });
@@ -257,18 +257,18 @@ describe("channelsRemoveCommand", () => {
     const scopedPlugin: ChannelPlugin = {
       ...createExternalChatDeletePlugin(),
       config: {
-        listAccountIds: (cfg: AurotroneConfig) => {
+        listAccountIds: (cfg: MaxConfig) => {
           const accounts = (cfg.channels?.[sectionKey] as { accounts?: Record<string, unknown> })
             ?.accounts;
           const ids = accounts ? Object.keys(accounts) : [];
           return ids.length ? ids : ["default"];
         },
         resolveAccount: () => ({}),
-        deleteAccount: vi.fn((params: { cfg: AurotroneConfig; accountId: string }) =>
+        deleteAccount: vi.fn((params: { cfg: MaxConfig; accountId: string }) =>
           deleteAccountFromConfigSection({ ...params, sectionKey }),
         ),
         setAccountEnabled: vi.fn(
-          (params: { cfg: AurotroneConfig; accountId: string; enabled: boolean }) =>
+          (params: { cfg: MaxConfig; accountId: string; enabled: boolean }) =>
             setAccountEnabledInConfigSection({ ...params, sectionKey, allowTopLevel: true }),
         ),
       },

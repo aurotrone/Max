@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,
@@ -254,7 +254,7 @@ export const modelsAuthLoginHandlers: GatewayRequestHandlers = {
               }
               if (result.modelAccess && !result.modelAccess.applied) {
                 throw new ProviderCredentialsSavedError(
-                  "Your sign-in and model access were saved, but Aurotrone has not confirmed that model access is active. Close this dialog. Open Settings and select Apply changes.",
+                  "Your sign-in and model access were saved, but Max has not confirmed that model access is active. Close this dialog. Open Settings and select Apply changes.",
                 );
               }
               if (result.authRefresh !== "refreshed") {

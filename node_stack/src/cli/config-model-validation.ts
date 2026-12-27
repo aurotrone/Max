@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   hasAgentRosterProperty,
   resolveAgentModelConfigForRuntime,
@@ -28,9 +28,9 @@ import {
   resolveConfigEnvVars,
 } from "../config/env-substitution.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { loadPinnedRuntimeConfigAsync } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
@@ -46,7 +46,7 @@ type TouchedModelRef = {
 };
 
 type ConfigModelRefResolver = (params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   ref: TouchedModelRef;
 }) => Promise<string | undefined>;
 
@@ -103,7 +103,7 @@ function collectTextModelConfigRefs(params: {
   return refs;
 }
 
-function collectTextModelRefs(config: AurotroneConfig): TouchedModelRef[] {
+function collectTextModelRefs(config: MaxConfig): TouchedModelRef[] {
   const refs = collectTextModelConfigRefs({
     model: config.agents?.defaults?.model,
     path: "agents.defaults.model",
@@ -133,7 +133,7 @@ function modelRefComparisonKey(ref: TouchedModelRef): string {
 }
 
 function inheritsDefaultModelRef(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   ref: TouchedModelRef,
 ): boolean {
@@ -144,8 +144,8 @@ function inheritsDefaultModelRef(
 }
 
 function collectTouchedTextModelRefs(params: {
-  config: AurotroneConfig;
-  previousConfig?: AurotroneConfig;
+  config: MaxConfig;
+  previousConfig?: MaxConfig;
   touchedPaths: readonly (readonly string[])[];
 }): TouchedModelRef[] {
   const listedAgentEntries = listAgentEntriesWithSource(params.config);
@@ -242,7 +242,7 @@ function collectTouchedTextModelRefs(params: {
 }
 
 function resolveFallbackRef(
-  config: AurotroneConfig,
+  config: MaxConfig,
   value: string,
   manifestPlugins?: ModelManifestNormalizationContext["manifestPlugins"],
   agentId?: string,
@@ -268,7 +268,7 @@ function resolveFallbackRef(
 }
 
 function resolveCanonicalModelRef(
-  config: AurotroneConfig,
+  config: MaxConfig,
   ref: TouchedModelRef,
   manifestPlugins?: ModelManifestNormalizationContext["manifestPlugins"],
 ) {
@@ -276,7 +276,7 @@ function resolveCanonicalModelRef(
   if (ref.fallback) {
     return resolveFallbackRef(config, ref.value, manifestPlugins, agentId)?.ref;
   }
-  const validationConfig: AurotroneConfig = {
+  const validationConfig: MaxConfig = {
     ...config,
     agents: {
       ...config.agents,
@@ -296,7 +296,7 @@ function resolveCanonicalModelRef(
   return resolved?.model ? resolved : undefined;
 }
 
-function scopedModelRefComparisonKey(config: AurotroneConfig, ref: TouchedModelRef): string {
+function scopedModelRefComparisonKey(config: MaxConfig, ref: TouchedModelRef): string {
   return modelRefComparisonKey({
     ...ref,
     agentId: ref.agentId ?? tryResolveLegacyCompatibilityAgentId(config),
@@ -304,7 +304,7 @@ function scopedModelRefComparisonKey(config: AurotroneConfig, ref: TouchedModelR
 }
 
 function expandInheritedDefaultRefs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   refs: TouchedModelRef[],
 ): TouchedModelRef[] {
   const agentEntries = listAgentEntries(config);
@@ -440,15 +440,15 @@ async function createRuntimeModelRefResolver(): Promise<ConfigModelRefResolver> 
   };
 }
 
-function materializeValidationRoster(config: AurotroneConfig): AurotroneConfig {
+function materializeValidationRoster(config: MaxConfig): MaxConfig {
   return hasAgentRosterProperty(config)
     ? config
-    : (applyImplicitAgentRosterDefaults(config) as AurotroneConfig);
+    : (applyImplicitAgentRosterDefaults(config) as MaxConfig);
 }
 
 export async function checkTouchedTextModelRefs(params: {
-  config: AurotroneConfigWithLegacyRoster;
-  previousConfig?: AurotroneConfigWithLegacyRoster;
+  config: MaxConfigWithLegacyRoster;
+  previousConfig?: MaxConfigWithLegacyRoster;
   touchedPaths: readonly (readonly string[])[];
   env?: NodeJS.ProcessEnv;
   previousEnv?: NodeJS.ProcessEnv;
@@ -487,18 +487,18 @@ export async function checkTouchedTextModelRefs(params: {
   const previousAuthoredValuesByPath = new Map(
     collectTextModelRefs(params.previousConfig ?? {}).map((ref) => [ref.path, ref.value]),
   );
-  let validationConfig: AurotroneConfig;
-  let validationPreviousConfig: AurotroneConfig | undefined;
+  let validationConfig: MaxConfig;
+  let validationPreviousConfig: MaxConfig | undefined;
   const unresolvedPaths = new Set<string>();
   try {
     const env = params.env ?? process.env;
     validationConfig = resolveConfigEnvVars(params.config, env, {
       onMissing: ({ configPath }: EnvSubstitutionWarning) => unresolvedPaths.add(configPath),
-    }) as AurotroneConfig;
+    }) as MaxConfig;
     validationPreviousConfig = params.previousConfig
       ? (resolveConfigEnvVars(params.previousConfig, params.previousEnv ?? env, {
           onMissing: () => {},
-        }) as AurotroneConfig)
+        }) as MaxConfig)
       : undefined;
   } catch (cause) {
     const detail = coerceErrorMessage(cause);
@@ -524,7 +524,7 @@ export async function checkTouchedTextModelRefs(params: {
         ? "Unable to resolve authored model reference"
         : error;
     const detail = safeError.endsWith(".") ? safeError : `${safeError}.`;
-    return `Cannot set model reference "${authoredValue}" at ${ref.path}: ${detail} Run ${formatCliCommand("aurotrone models list")} to list available models.`;
+    return `Cannot set model reference "${authoredValue}" at ${ref.path}: ${detail} Run ${formatCliCommand("max models list")} to list available models.`;
   };
   const validationRosterConfig = materializeValidationRoster(validationConfig);
   const validationPreviousRosterConfig = validationPreviousConfig

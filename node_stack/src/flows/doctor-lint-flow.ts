@@ -1,8 +1,8 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
-import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { readStateSchemaContentVersion } from "../state/max-state-db-schema-version.js";
+import { MaxStateLeaseAcquisitionError } from "../state/max-state-lease-error.js";
 import { scrubDoctorErrorMessage } from "./doctor-error-message.js";
 import { listHealthChecks } from "./health-check-registry.js";
 import {
@@ -23,9 +23,9 @@ export const stateSchemaHealthCheck: HealthCheck = {
     const [{ readRetainedAgentDeletionsFromDatabase }, { readAgentDatabasePreflightTargets }] =
       await Promise.all([
         import("../state/agent-deletion-journal.read.js"),
-        import("../state/aurotrone-agent-db-registry.read.js"),
+        import("../state/max-agent-db-registry.read.js"),
       ]);
-    const state = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    const state = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db, path }) => {
         const journal = readRetainedAgentDeletionsFromDatabase(db, path);
         const held =
@@ -50,7 +50,7 @@ export const stateSchemaHealthCheck: HealthCheck = {
     if (!state) {
       return [];
     }
-    const command = formatCliCommand("aurotrone doctor --fix", ctx.env);
+    const command = formatCliCommand("max doctor --fix", ctx.env);
     const unavailable = state.journal.status === "unavailable" ? state.journal : undefined;
     const recovery: Omit<HealthFinding, "message"> = {
       checkId: "core/doctor/agent-deletion-journal",
@@ -69,7 +69,7 @@ export const stateSchemaHealthCheck: HealthCheck = {
     if (unavailable && findings.length === 0) {
       findings.push({ ...recovery, path: state.path, message: unavailable.reason });
     }
-    if (state.version >= AUROTRONE_STATE_SCHEMA_VERSION) {
+    if (state.version >= MAX_STATE_SCHEMA_VERSION) {
       return findings;
     }
     return [
@@ -79,7 +79,7 @@ export const stateSchemaHealthCheck: HealthCheck = {
         severity: "warning",
         path: state.path,
         requirement: "state-schema-migration-pending",
-        message: `Shared state schema migration pending (${state.version} → ${AUROTRONE_STATE_SCHEMA_VERSION}); run ${command}.`,
+        message: `Shared state schema migration pending (${state.version} → ${MAX_STATE_SCHEMA_VERSION}); run ${command}.`,
         fixHint: `Run \`${command}\` to migrate the shared state database.`,
       },
     ];
@@ -144,13 +144,13 @@ export async function runDoctorLintChecks(
       }
     } catch (err) {
       const aborted =
-        err instanceof AurotroneStateLeaseAcquisitionError && err.outcome.kind === "aborted"
+        err instanceof MaxStateLeaseAcquisitionError && err.outcome.kind === "aborted"
           ? err.outcome
           : undefined;
       findings.push({
         checkId: check.id,
         severity: aborted ? "info" : "error",
-        ...(aborted ? { errorCode: "AUROTRONE_STATE_LEASE_ABORTED" } : {}),
+        ...(aborted ? { errorCode: "MAX_STATE_LEASE_ABORTED" } : {}),
         message: aborted
           ? `state lease inspection not performed: aborted after ${aborted.elapsedMs} ms by the caller's signal`
           : `health check threw: ${scrubDoctorErrorMessage(err)}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { mediaModels } from "./media-config.test-support.js";
 import {
   buildMediaUnderstandingRegistry,
@@ -11,7 +11,7 @@ vi.mock("../plugins/capability-provider-runtime.js", () => ({
   resolvePluginCapabilityProviders: () => [],
 }));
 
-const cfg: AurotroneConfig = { models: mediaModels("acme", "vision", ["text", "image"]) };
+const cfg: MaxConfig = { models: mediaModels("acme", "vision", ["text", "image"]) };
 
 describe("media-understanding provider registry", () => {
   it("preserves partial native overrides for dispatch", () => {
@@ -35,7 +35,7 @@ describe("media-understanding provider registry", () => {
   });
 
   it("auto-registers media-understanding for config providers with image-capable models (#51392)", () => {
-    const imageConfig: AurotroneConfig = {
+    const imageConfig: MaxConfig = {
       models: {
         providers: {
           ...mediaModels("glm", "glm-4.6v", ["text", "image"]).providers,

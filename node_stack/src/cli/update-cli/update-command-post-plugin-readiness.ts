@@ -1,4 +1,4 @@
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import { UPDATE_POST_CORE_CONVERGENCE_ENV } from "../../commands/doctor/shared/update-phase.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { UpdateDoctorLintFinding } from "../../infra/update-doctor-lint-schema.js";
@@ -33,7 +33,7 @@ function readinessWarning(
     ...(finding.errorCode ? { errorCode: finding.errorCode } : {}),
     guidance: [
       finding.fixHint ??
-        `Resolve this finding, then rerun \`aurotrone doctor --lint --only ${finding.checkId}\`.`,
+        `Resolve this finding, then rerun \`max doctor --lint --only ${finding.checkId}\`.`,
     ],
     ...(finding.source
       ? pathReason
@@ -55,7 +55,7 @@ function createPostPluginReadinessExecutionWarning(
   const warning = {
     reason: "doctor-advisory",
     message: `Updated plugin readiness checks could not be completed before restart. ${diagnostic}`,
-    guidance: ["Run `aurotrone update repair` to retry post-update readiness checks."],
+    guidance: ["Run `max update repair` to retry post-update readiness checks."],
   };
   if (pluginUpdate.doctorLint) {
     pluginUpdate.doctorLint.advisory = {
@@ -103,7 +103,7 @@ export async function applyPostPluginUpdateReadiness(params: {
   let executionFailure: string | undefined;
   let report: ReturnType<typeof parseUpdateDoctorLintReport>;
   try {
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: params.nodeRunner ?? resolveNodeRunner(),
       entryPath: params.entryPath,
       execArgv: [],
@@ -120,7 +120,7 @@ export async function applyPostPluginUpdateReadiness(params: {
       terminateOnOutputLimit: true,
       baseEnv,
       env: {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
         [UPDATE_POST_CORE_CONVERGENCE_ENV]: "1",
       },
     });

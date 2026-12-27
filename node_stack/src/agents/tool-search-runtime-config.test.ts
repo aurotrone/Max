@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentToolSurfacePlan } from "./tool-surface-model-plan.js";
 
 const secretMarker = () => ({ source: "exec", provider: "example", id: "example/value" });
@@ -13,14 +13,14 @@ function createRuntimeConfigPair(localModelLean = true) {
   const sourceConfig = {
     agents: { defaults: { experimental: { localModelLean } }, entries: { main: {} } },
     plugins: pluginConfig(secretMarker()),
-  } as AurotroneConfig;
-  const runtimeConfig = { ...sourceConfig, plugins: pluginConfig("resolved") } as AurotroneConfig;
+  } as MaxConfig;
+  const runtimeConfig = { ...sourceConfig, plugins: pluginConfig("resolved") } as MaxConfig;
   setRuntimeConfigSnapshot(runtimeConfig, sourceConfig);
   return { runtimeConfig, sourceConfig };
 }
 
 function resolveSurface(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Partial<Parameters<typeof resolveAgentToolSurfacePlan>[0]> = {},
 ) {
   return resolveAgentToolSurfacePlan({
@@ -70,7 +70,7 @@ describe("Tool Search runtime snapshot selection", () => {
     if (snapshot) {
       createRuntimeConfigPair();
     }
-    const config: AurotroneConfig = snapshot
+    const config: MaxConfig = snapshot
       ? { plugins: pluginConfig("explicit") }
       : { tools: { toolSearch: false } };
     expect(selectLiveRuntimeConfig(config)).toBe(config);

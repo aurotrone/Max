@@ -5,7 +5,7 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { addSessionMember, removeSessionMember } from "../config/sessions/session-sharing-store.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { ensureClientVoiceAgentSessionEntry } from "../talk/client-voice-session-write.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveSessionMutationAuthorizationAsync } from "./session-sharing-authorization-async.js";
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 
@@ -24,7 +24,7 @@ function expectWithoutHostSql(action: () => void) {
 it.each(["missing", "idless"] as const)(
   "keeps acknowledged %s creation on its committed sharing receipts",
   async (kind) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = { ...rolePolicyConfig(), agents: { entries: { main: {} } } };
       const sessionKey = `agent:main:acknowledged-${kind}`;
       const scope = {

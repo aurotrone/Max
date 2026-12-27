@@ -1,14 +1,14 @@
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CommandOptions } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import {
   listMissingRequiredPlatformPackages,
   readManagedNpmRootInstalledDependency,
-  readAurotroneManagedNpmRootOverrides,
+  readMaxManagedNpmRootOverrides,
   syncManagedNpmRootPeerDependencies,
   upsertManagedNpmRootDependency,
 } from "./npm-managed-root.js";
@@ -18,7 +18,7 @@ import {
   useManagedNpmRootFixture,
   writeFixtureJson,
 } from "./npm-managed-root.test-support.js";
-import * as aurotroneRoot from "./aurotrone-root.js";
+import * as maxRoot from "./max-root.js";
 
 const makeTempRoot = useManagedNpmRootFixture();
 afterEach(() => vi.restoreAllMocks());
@@ -204,7 +204,7 @@ describe("managed npm root", () => {
 
     await upsertManagedNpmRootDependency({
       npmRoot,
-      packageName: "@aurotrone/feishu",
+      packageName: "@max/feishu",
       dependencySpec: "2026.5.4",
       omitNpmAliasOverrides: true,
       managedOverrides: {
@@ -219,7 +219,7 @@ describe("managed npm root", () => {
         axios: "1.18.0",
         nested: { semver: "1.2.3" },
       },
-      aurotrone: { managedOverrides: ["axios", "nested"] },
+      max: { managedOverrides: ["axios", "nested"] },
     });
   });
 
@@ -245,7 +245,7 @@ describe("managed npm root", () => {
         private: true,
         dependencies: { "pinned-package": "2.0.0" },
         overrides: { axios: "1.18.0", ...retained },
-        aurotrone: { managedOverrides: ["axios", ...Object.keys(retained)] },
+        max: { managedOverrides: ["axios", ...Object.keys(retained)] },
       });
     },
   );
@@ -254,7 +254,7 @@ describe("managed npm root", () => {
     const npmRoot = await makeTempRoot({
       private: true,
       dependencies: { plugin: "1.0.0", "runtime-peer": "4.12.23" },
-      aurotrone: { managedPeerDependencies: ["runtime-peer"] },
+      max: { managedPeerDependencies: ["runtime-peer"] },
     });
 
     await upsertManagedNpmRootDependency({
@@ -272,7 +272,7 @@ describe("managed npm root", () => {
   it("normalizes workspace overrides before managed npm use", async () => {
     const packageRoot = await makeTempRoot();
     await writeFixtureJson(path.join(packageRoot, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       dependencies: {
         "managed-runtime": "3.1024.0",
         "node-domexception": "npm:@nolyfill/domexception@1.0.28",
@@ -300,8 +300,8 @@ describe("managed npm root", () => {
       ].join("\n"),
     );
 
-    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
-    await expect(readAurotroneManagedNpmRootOverrides()).resolves.toEqual({
+    vi.spyOn(maxRoot, "resolveMaxPackageRootSync").mockReturnValue(packageRoot);
+    await expect(readMaxManagedNpmRootOverrides()).resolves.toEqual({
       "range-target@>1": "2.0.0",
       "managed-runtime": "3.1024.0",
       nested: {
@@ -318,18 +318,18 @@ describe("managed npm root", () => {
   it("reads installed dependency metadata from package-lock", async () => {
     const npmRoot = await makeTempRoot();
     await writeLock(npmRoot, {
-      "node_modules/@aurotrone/discord": {
+      "node_modules/@max/discord": {
         version: "2026.5.2",
-        resolved: "https://registry.npmjs.org/@aurotrone/discord/-/discord-2026.5.2.tgz",
+        resolved: "https://registry.npmjs.org/@max/discord/-/discord-2026.5.2.tgz",
         integrity: "sha512-discord",
       },
     });
 
     await expect(
-      readManagedNpmRootInstalledDependency({ npmRoot, packageName: "@aurotrone/discord" }),
+      readManagedNpmRootInstalledDependency({ npmRoot, packageName: "@max/discord" }),
     ).resolves.toEqual({
       version: "2026.5.2",
-      resolved: "https://registry.npmjs.org/@aurotrone/discord/-/discord-2026.5.2.tgz",
+      resolved: "https://registry.npmjs.org/@max/discord/-/discord-2026.5.2.tgz",
       integrity: "sha512-discord",
     });
   });
@@ -339,7 +339,7 @@ describe("managed npm root", () => {
       private: true,
       dependencies: { "existing-root": "1.0.0", "old-peer": "1.0.0", plugin: "1.0.0" },
       devDependencies: { "dev-plugin": "1.0.0" },
-      aurotrone: { managedPeerDependencies: ["old-peer"] },
+      max: { managedPeerDependencies: ["old-peer"] },
     });
 
     const runCommand = peerPlan(
@@ -352,12 +352,12 @@ describe("managed npm root", () => {
           version: "1.0.0",
         },
         "node_modules/new-peer": { peer: true, version: "2.1.0" },
-        "node_modules/aurotrone": { peer: true, version: "2026.5.12" },
+        "node_modules/max": { peer: true, version: "2026.5.12" },
         "node_modules/plugin": {
           peerDependencies: {
             "existing-root": "^1.0.0",
             "new-peer": "^2.0.0",
-            aurotrone: ">=2026.5.0",
+            max: ">=2026.5.0",
           },
           version: "1.0.0",
         },
@@ -412,7 +412,7 @@ describe("managed npm root", () => {
       private: true,
       dependencies: { "existing-root": "1.0.0", "new-peer": "2.1.0", plugin: "1.0.0" },
       devDependencies: { "dev-plugin": "1.0.0" },
-      aurotrone: { managedPeerDependencies: ["new-peer"] },
+      max: { managedPeerDependencies: ["new-peer"] },
     });
   });
 
@@ -421,7 +421,7 @@ describe("managed npm root", () => {
       private: true,
       dependencies: { plugin: "1.0.0", "runtime-peer": "4.12.23" },
       overrides: { "runtime-peer": "4.12.18" },
-      aurotrone: { managedOverrides: ["runtime-peer"], managedPeerDependencies: ["runtime-peer"] },
+      max: { managedOverrides: ["runtime-peer"], managedPeerDependencies: ["runtime-peer"] },
     });
 
     const runCommand = peerPlan(
@@ -450,7 +450,7 @@ describe("managed npm root", () => {
       private: true,
       dependencies: { plugin: "1.0.0", "runtime-peer": "4.12.18" },
       overrides: { "runtime-peer": "4.12.18" },
-      aurotrone: { managedOverrides: ["runtime-peer"], managedPeerDependencies: ["runtime-peer"] },
+      max: { managedOverrides: ["runtime-peer"], managedPeerDependencies: ["runtime-peer"] },
     });
   });
 
@@ -485,7 +485,7 @@ describe("managed npm root", () => {
     const npmRoot = await makeTempRoot({
       private: true,
       dependencies: { "aliased-peer": "3.0.10", plugin: "1.0.0", "runtime-peer": "4.12.23" },
-      aurotrone: { managedPeerDependencies: ["aliased-peer", "runtime-peer"] },
+      max: { managedPeerDependencies: ["aliased-peer", "runtime-peer"] },
     });
 
     const runCommand = vi.fn(async () => ({
@@ -510,7 +510,7 @@ describe("managed npm root", () => {
         "runtime-peer": "4.12.18",
       },
       overrides: { "aliased-peer": "npm:@scope/real@3.0.10", "runtime-peer": "4.12.18" },
-      aurotrone: {
+      max: {
         managedOverrides: ["aliased-peer", "runtime-peer"],
         managedPeerDependencies: ["aliased-peer", "runtime-peer"],
       },
@@ -525,13 +525,13 @@ describe("managed npm root", () => {
 
     const runCommand = peerPlan({
       "node_modules/plugin": {
-        peerDependencies: { aurotrone: "2026.5.99-beta.1", "runtime-peer": "^2.0.0" },
+        peerDependencies: { max: "2026.5.99-beta.1", "runtime-peer": "^2.0.0" },
         version: "1.0.0",
       },
     }).mockResolvedValueOnce({
       ...successfulSpawn,
       code: 1,
-      stderr: "npm ERR! notarget No matching version found for aurotrone@2026.5.99-beta.1",
+      stderr: "npm ERR! notarget No matching version found for max@2026.5.99-beta.1",
     });
 
     await expect(
@@ -550,7 +550,7 @@ describe("managed npm root", () => {
     await expect(readManifest(npmRoot)).resolves.toEqual({
       private: true,
       dependencies: { plugin: "1.0.0", "runtime-peer": "^2.0.0" },
-      aurotrone: { managedPeerDependencies: ["runtime-peer"] },
+      max: { managedPeerDependencies: ["runtime-peer"] },
     });
   });
 

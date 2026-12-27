@@ -8,9 +8,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { createDeferredGatewayUpdateCheck } from "./server-startup-update-check.js";
 
 const mocks = vi.hoisted(() => ({
@@ -45,7 +45,7 @@ const initialized: Initialization = {
   installReceipt: null,
 };
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let defaultUpdateCheck: UpdateCheck;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 const owners = new Set<ReturnType<typeof createDeferredGatewayUpdateCheck>>();
@@ -53,7 +53,7 @@ const owners = new Set<ReturnType<typeof createDeferredGatewayUpdateCheck>>();
 beforeEach(async () => {
   resetGatewayWorkAdmission();
   scheduler = createTestGatewayScheduler();
-  state = await createAurotroneTestState({ label: "gateway-update-check" });
+  state = await createMaxTestState({ label: "gateway-update-check" });
   await import("../infra/update-startup-scheduler.js");
   defaultUpdateCheck = {
     initialize: vi.fn(async () => initialized),
@@ -76,7 +76,7 @@ afterEach(async () => {
   } finally {
     owners.clear();
     resetGatewayWorkAdmission();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await state.cleanup();
     vi.restoreAllMocks();
   }
@@ -315,7 +315,7 @@ it("adopts scheduled catalogs in the live registry after agent admission", async
       reason: "pending inspection",
       inspections: [
         {
-          target: { agentId: "main", path: state.statePath("aurotrone-agent.sqlite") },
+          target: { agentId: "main", path: state.statePath("max-agent.sqlite") },
           result: Promise.resolve({ incompatible: [], indeterminate: [] }),
         },
       ],

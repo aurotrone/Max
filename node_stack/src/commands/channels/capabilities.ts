@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
@@ -24,7 +24,7 @@ import { formatUnknownChannelMessage } from "../../cli/error-format.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
 import { parseTimeoutMsWithFallback } from "../../cli/parse-timeout.js";
 import { getCliPluginInvocationResources } from "../../cli/runtime-cleanup-scope.js";
-import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../../config/config.js";
+import { captureRuntimeConfigAsyncReader, type MaxConfig } from "../../config/config.js";
 import { danger } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { runCliPluginInspection } from "../../plugins/plugin-instance-invocation.js";
@@ -126,7 +126,7 @@ function renderDisplayLine(line: ChannelCapabilitiesDisplayLine) {
   }
 }
 
-async function resolveCapabilitiesRuntimeConfig(config: AurotroneConfig, runtime: RuntimeEnv) {
+async function resolveCapabilitiesRuntimeConfig(config: MaxConfig, runtime: RuntimeEnv) {
   return (
     await resolveCommandConfigWithSecrets({
       config,
@@ -166,7 +166,7 @@ export async function channelsCapabilitiesCommand(
 
   if ((!rawChannel || rawChannel === "all") && (opts.account || rawTarget)) {
     const option = opts.account ? "--account" : "--target";
-    const message = `${option} requires a specific --channel. Run ${formatCliCommand("aurotrone channels list")} to choose one.`;
+    const message = `${option} requires a specific --channel. Run ${formatCliCommand("max channels list")} to choose one.`;
     throw new ExpectedCliError({ message, humanOutput: danger(message), machineOutput: message });
   }
 
@@ -207,7 +207,7 @@ export async function channelsCapabilitiesCommand(
       runtime.log(
         theme.muted(
           `No configured channel capabilities found. Run ${formatCliCommand(
-            "aurotrone channels list --all",
+            "max channels list --all",
           )} to see available channels.`,
         ),
       );

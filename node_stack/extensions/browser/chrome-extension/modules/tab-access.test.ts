@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { storageArea } from "./browser.test-support.js";
-import { AUROTRONE_TAB_GROUP_TITLE } from "./relay-core.js";
+import { MAX_TAB_GROUP_TITLE } from "./relay-core.js";
 import { createTabAccessPolicy, type TabAccessMode } from "./tab-access.js";
 import { tabEligibility } from "./tab-eligibility.js";
 import type { BrowserTabSnapshot } from "./tab-eligibility.js";
@@ -26,7 +26,7 @@ function createHarness({
     tabGroups: {
       get: vi.fn(async (groupId: number) => ({
         id: groupId,
-        title: groupId === 7 ? AUROTRONE_TAB_GROUP_TITLE : "Other",
+        title: groupId === 7 ? MAX_TAB_GROUP_TITLE : "Other",
       })),
     },
     tabs: {
@@ -120,7 +120,7 @@ describe("tab access policy", () => {
 
     const pausing = h.policy.pause(1);
     expect(h.policy.isDenied(1)).toBe(true);
-    await expect(h.policy.requireTab(1)).rejects.toThrow("paused for Aurotrone");
+    await expect(h.policy.requireTab(1)).rejects.toThrow("paused for Max");
     lookup.resolve(makeTab(-1));
     await expect(pausing).resolves.toBeUndefined();
   });
@@ -132,7 +132,7 @@ describe("tab access policy", () => {
     await expect(h.policy.listAccessibleTabs()).resolves.toEqual([]);
     h.policy.setMode("selected");
     h.policy.endTransition();
-    await expect(h.policy.requireTab(1)).rejects.toThrow("not in the Aurotrone tab group");
+    await expect(h.policy.requireTab(1)).rejects.toThrow("not in the Max tab group");
   });
 
   it("scopes revocation barriers to one tab while keeping captured authority fail closed", async () => {
@@ -183,23 +183,23 @@ describe("tab access policy", () => {
   it("revalidates selected group authority when the group title changes in place", async () => {
     const { policy, chromeApi } = await initialized();
     const getGroup = chromeApi.tabGroups.get
-      .mockResolvedValueOnce({ id: 7, title: AUROTRONE_TAB_GROUP_TITLE })
+      .mockResolvedValueOnce({ id: 7, title: MAX_TAB_GROUP_TITLE })
       .mockResolvedValueOnce({ id: 7, title: "Other" });
 
     await expect(policy.requireTab(1)).rejects.toThrow("access was revoked");
     expect(getGroup).toHaveBeenCalledTimes(2);
   });
 
-  it("restarts an in-flight discovery when an Aurotrone group becomes eligible", async () => {
+  it("restarts an in-flight discovery when an Max group becomes eligible", async () => {
     const firstSelection = Promise.withResolvers<{ id: number; title: string }>();
     const { policy, chromeApi } = await initialized();
     const getGroup = chromeApi.tabGroups.get
       .mockImplementationOnce(async () => await firstSelection.promise)
-      .mockResolvedValue({ id: 7, title: AUROTRONE_TAB_GROUP_TITLE });
+      .mockResolvedValue({ id: 7, title: MAX_TAB_GROUP_TITLE });
 
     const listing = policy.listAccessibleTabs();
     await vi.waitFor(() => expect(getGroup).toHaveBeenCalledOnce());
-    policy.invalidateGroup({ id: 7, title: AUROTRONE_TAB_GROUP_TITLE });
+    policy.invalidateGroup({ id: 7, title: MAX_TAB_GROUP_TITLE });
     firstSelection.resolve({ id: 7, title: "Other" });
 
     await expect(listing).resolves.toEqual([makeTab()]);
@@ -210,13 +210,13 @@ describe("tab access policy", () => {
     const finalLookup = Promise.withResolvers<{ id: number; title: string }>();
     const { policy, chromeApi } = await initialized();
     const getGroup = chromeApi.tabGroups.get
-      .mockResolvedValueOnce({ id: 7, title: AUROTRONE_TAB_GROUP_TITLE })
+      .mockResolvedValueOnce({ id: 7, title: MAX_TAB_GROUP_TITLE })
       .mockReturnValueOnce(finalLookup.promise);
 
     const requiring = policy.requireTab(1);
     await vi.waitFor(() => expect(getGroup).toHaveBeenCalledTimes(2));
     policy.invalidateTab(1);
-    finalLookup.resolve({ id: 7, title: AUROTRONE_TAB_GROUP_TITLE });
+    finalLookup.resolve({ id: 7, title: MAX_TAB_GROUP_TITLE });
 
     await expect(requiring).rejects.toThrow("access was revoked");
   });
@@ -231,14 +231,14 @@ describe("tab access policy", () => {
     });
     await h.policy.initialize("all", true);
     expect(h.local.values.deniedTabIdsV1).toEqual([1, 2]);
-    await expect(h.policy.requireTab(1)).rejects.toThrow("paused for Aurotrone");
+    await expect(h.policy.requireTab(1)).rejects.toThrow("paused for Max");
     h.current.set(2, { id: 2, url: "https://two.example" });
-    await expect(h.policy.requireTab(2)).rejects.toThrow("paused for Aurotrone");
+    await expect(h.policy.requireTab(2)).rejects.toThrow("paused for Max");
 
     vi.stubGlobal("chrome", h.chromeApi);
     const reloaded = createTabAccessPolicy({});
     await reloaded.initialize("all", true);
-    await expect(reloaded.requireTab(1)).rejects.toThrow("paused for Aurotrone");
+    await expect(reloaded.requireTab(1)).rejects.toThrow("paused for Max");
     await reloaded.allow(1);
     await expect(reloaded.requireTab(1)).resolves.toMatchObject({ id: 1 });
     expect(h.local.values.deniedTabIdsV1).toEqual([2]);
@@ -265,7 +265,7 @@ describe("tab access policy", () => {
     const reloaded = createTabAccessPolicy({});
     await reloaded.initialize("all", true);
 
-    await expect(reloaded.requireTab(1)).rejects.toThrow("paused for Aurotrone");
+    await expect(reloaded.requireTab(1)).rejects.toThrow("paused for Max");
     await expect(reloaded.listAccessibleTabs()).resolves.toEqual([
       expect.objectContaining({ id: 2 }),
     ]);
@@ -300,6 +300,6 @@ describe("tab access policy", () => {
     expect(h.policy.isDenied(1)).toBe(false);
     expect(h.policy.isDenied(2)).toBe(true);
     expect(h.local.values.deniedTabIdsV1).toEqual([2]);
-    await expect(h.policy.requireTab(2)).rejects.toThrow("paused for Aurotrone");
+    await expect(h.policy.requireTab(2)).rejects.toThrow("paused for Max");
   });
 });

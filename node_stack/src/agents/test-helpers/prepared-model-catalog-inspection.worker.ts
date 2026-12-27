@@ -29,10 +29,10 @@ mockNativeModuleExports(new URL("../../infra/sqlite-snapshot-source.ts", import.
   },
 });
 const models = await import("../models-config.core.js");
-const planModels = models.planAurotroneModelsJsonSourceWithInput;
+const planModels = models.planMaxModelsJsonSourceWithInput;
 mockNativeModuleExports(new URL("../models-config.core.ts", import.meta.url), {
   ...models,
-  planAurotroneModelsJsonSourceWithInput: async (...args: Parameters<typeof planModels>) => {
+  planMaxModelsJsonSourceWithInput: async (...args: Parameters<typeof planModels>) => {
     const plan = await planModels(...args);
     plans.push(plan);
     return plan;

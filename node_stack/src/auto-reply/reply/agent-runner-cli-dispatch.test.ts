@@ -394,7 +394,7 @@ describe("clearCliSessionInStore", () => {
     "clears active and stored entries only for a %s owner",
     async (owner) => {
       const activeEntry = {
-        sessionId: "aurotrone-active",
+        sessionId: "max-active",
         updatedAt: 1,
         cliSessionBindings: { "claude-cli": { sessionId: "stale-session" } },
         cliSessionIds: { "claude-cli": "stale-session" },
@@ -449,7 +449,7 @@ describe("clearCliSessionInStore", () => {
 
   it("does not clear a replacement binding adopted by another turn", async () => {
     const entry = {
-      sessionId: "aurotrone-active",
+      sessionId: "max-active",
       updatedAt: 1,
       cliSessionBindings: { "claude-cli": { sessionId: "replacement-session" } },
       cliSessionIds: { "claude-cli": "replacement-session" },
@@ -513,12 +513,12 @@ describe("createCliToolSummaryTracker", () => {
     await tracker.noteToolEvent(startEvent);
     await tracker.noteToolEvent({
       ...resultEvent,
-      result: [{ type: "web_search_result", title: "Aurotrone", url: "https://example.com" }],
+      result: [{ type: "web_search_result", title: "Max", url: "https://example.com" }],
     });
 
     const payload = deliver.mock.calls[0]?.[0] as { text: string };
     expect(payload.text).toContain('"type":"web_search_result"');
-    expect(payload.text).toContain('"title":"Aurotrone"');
+    expect(payload.text).toContain('"title":"Max"');
   });
 
   it("emits nothing while tool summaries are disabled", async () => {

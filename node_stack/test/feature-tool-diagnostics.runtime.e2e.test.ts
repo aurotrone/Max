@@ -11,9 +11,9 @@ import { createFeatureClient } from "../src/plugin-sdk/feature-contract.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const pluginId = "feature-diagnostic-proof";
@@ -37,8 +37,8 @@ const operations = Object.fromEntries(
   ]),
 );
 const auxiliaryNames = Array.from({ length: 70 }, (_, index) => `feature_diagnostic_${index}`);
-const source = `const { defineFeatureContract } = require("aurotrone/plugin-sdk/feature-contract");
-const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
+const source = `const { defineFeatureContract } = require("max/plugin-sdk/feature-contract");
+const { defineFeaturePlugin } = require("max/plugin-sdk/feature-plugin");
 const contract = defineFeatureContract(${JSON.stringify({ pluginId, operations, events: {} })});
 const feature = defineFeaturePlugin({ contract, name: "Synthetic feature proof", description: "Synthetic runtime evidence", setup: () => Object.fromEntries(Object.keys(contract.operations).map(id => [id, input => input])) });
 let preparationDelayed = false;
@@ -72,7 +72,7 @@ it(
       },
       { signal },
     );
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const observations: Record<string, unknown> = {
       provider: "synthetic loopback OpenAI-compatible HTTP; no paid/live model",
@@ -99,7 +99,7 @@ it(
       async () => {
         const baseUrl = await provider.listen();
         const mock = buildMockOpenAiResponsesProvider(baseUrl, "feature-proof-model");
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: profile,
           signal,
           entrypoint: ["dist/index.js", "--profile", profile],
@@ -122,10 +122,10 @@ it(
             plugins: { allow: [pluginId], slots: { memory: "none" } },
           },
           env: {
-            AUROTRONE_PROFILE: profile,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_AGENT_RUNTIME: undefined,
+            MAX_PROFILE: profile,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_AGENT_RUNTIME: undefined,
             NO_PROXY: [process.env.NO_PROXY, new URL(baseUrl).hostname].filter(Boolean).join(","),
             no_proxy: [process.env.no_proxy, new URL(baseUrl).hostname].filter(Boolean).join(","),
           },
@@ -134,9 +134,9 @@ it(
         await gateway.state.writeJson("fixture-plugin/package.json", {
           name: pluginId,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
-        await gateway.state.writeJson("fixture-plugin/aurotrone.plugin.json", {
+        await gateway.state.writeJson("fixture-plugin/max.plugin.json", {
           id: pluginId,
           activation: { onStartup: true },
           configSchema: { type: "object" },
@@ -158,7 +158,7 @@ it(
           file: gateway.state.path("gateway.log"),
         };
         await gateway.state.writeConfig(config);
-        gateway.env.AUROTRONE_GATEWAY_PORT = String(gateway.port);
+        gateway.env.MAX_GATEWAY_PORT = String(gateway.port);
         await gateway.startGateway();
         await expect
           .poll(() => gateway!.logs().includes("plugin registration took"), { timeout: 30_000 })
@@ -229,9 +229,9 @@ it(
         expect(catalog[0]).toContain("catalog contains 100 tools");
         expect(providerToolCounts).toEqual([2, 2, 2]);
         observations.providerAdvertisedToolCounts = providerToolCounts;
-        const artifact = process.env.AUROTRONE_FEATURE_PROOF_RECEIPT;
+        const artifact = process.env.MAX_FEATURE_PROOF_RECEIPT;
         if (artifact) {
-          assert.ok(path.resolve(artifact).startsWith(path.resolve(".aurotrone/tmp") + path.sep));
+          assert.ok(path.resolve(artifact).startsWith(path.resolve(".max/tmp") + path.sep));
           await fs.mkdir(path.dirname(artifact), { recursive: true });
           await fs.writeFile(artifact, JSON.stringify(observations, null, 2) + "\n");
         }

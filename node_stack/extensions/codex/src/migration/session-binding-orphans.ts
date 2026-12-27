@@ -3,8 +3,8 @@ import { setImmediate } from "node:timers/promises";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { CODEX_APP_SERVER_BINDING_NAMESPACE } from "../app-server/session-binding-meta.js";
 
 const PAGE_SIZE = 512;

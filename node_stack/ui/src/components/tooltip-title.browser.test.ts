@@ -3,8 +3,8 @@ import { installTestLinkReader } from "../test-helpers/link-reader.ts";
 import { installTitleTooltips } from "./tooltip-title.ts";
 
 const title = "Edit configuration as text";
-const href = "https://github.com/aurotrone/aurotrone/pull/99816";
-const providerTag = "aurotrone-link-reader-hovercard-provider";
+const href = "https://github.com/max/Max/pull/99816";
+const providerTag = "max-link-reader-hovercard-provider";
 function fixture(content = "", hint = title, preview = false) {
   const container = document.createElement(preview ? providerTag : "div");
   container.innerHTML = preview
@@ -79,7 +79,7 @@ suite("title tooltip accessible names", () => {
 
     parts.button.focus();
     await nextFrame();
-    const open = document.querySelector("aurotrone-tooltip")?.hasAttribute("open") ?? false;
+    const open = document.querySelector("max-tooltip")?.hasAttribute("open") ?? false;
     expect(open).toBe(expectedOpen);
   });
 

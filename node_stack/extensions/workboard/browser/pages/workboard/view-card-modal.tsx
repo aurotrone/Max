@@ -264,7 +264,7 @@ function CardModalContent(props: WorkboardProps) {
         label: editing() ? t("workboard.editCard") : t("workboard.newCard"),
         description: editing() ? t("workboard.editCardHelp") : t("workboard.newCardHelp"),
         style:
-          "--aurotrone-modal-width: 700px; --aurotrone-modal-max-height: calc(100dvh - 40px); --aurotrone-modal-backdrop-filter: blur(1px); --aurotrone-modal-backdrop-color: rgba(0, 0, 0, 0.32);",
+          "--max-modal-width: 700px; --max-modal-max-height: calc(100dvh - 40px); --max-modal-backdrop-filter: blur(1px); --max-modal-backdrop-color: rgba(0, 0, 0, 0.32);",
         onCancel: dismissDraft,
       }}
     >
@@ -471,7 +471,7 @@ function CardModalContent(props: WorkboardProps) {
               </section>
             ) : undefined}
           </div>
-          <aurotrone-modal-actions class="workboard-modal__actions">
+          <max-modal-actions class="workboard-modal__actions">
             <button
               class="btn"
               type="button"
@@ -486,7 +486,7 @@ function CardModalContent(props: WorkboardProps) {
             >
               {editing() ? t("common.save") : t("common.create")}
             </button>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </form>
       </>
     </Dialog>
@@ -530,7 +530,7 @@ export function CardDiscardDialog(props: {
         label: props.title,
         description: t("workboard.discardDraftHelp"),
         style:
-          "--aurotrone-modal-width: 400px; --aurotrone-modal-backdrop-filter: none; --aurotrone-modal-backdrop-color: rgba(0, 0, 0, 0.24);",
+          "--max-modal-width: 400px; --max-modal-backdrop-filter: none; --max-modal-backdrop-color: rgba(0, 0, 0, 0.24);",
         onCancel: () => {
           props.onKeepEditing();
           return true;
@@ -541,14 +541,14 @@ export function CardDiscardDialog(props: {
         <section class="workboard-discard">
           <h2>{props.title}</h2>
           <p>{t("workboard.discardDraftHelp")}</p>
-          <aurotrone-modal-actions class="workboard-discard__actions">
+          <max-modal-actions class="workboard-discard__actions">
             <button class="btn" type="button" autofocus onClick={() => props.onKeepEditing()}>
               {t("workboard.keepEditing")}
             </button>
             <button class="btn danger" type="button" onClick={() => props.onDiscard()}>
               {t("workboard.discardDraft")}
             </button>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </section>
       </>
     </Dialog>

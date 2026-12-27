@@ -1,14 +1,14 @@
-import { parseStreamingJson, type Model } from "aurotrone/plugin-sdk/llm";
+import { parseStreamingJson, type Model } from "max/plugin-sdk/llm";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createRadiusStreamFn } from "./stream.js";
 import { baseUrl, catalogModel, sse, usage } from "./test-support.js";
 
 const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn<typeof fetch>() }));
-vi.mock("aurotrone/plugin-sdk/llm", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/llm")>();
+vi.mock("max/plugin-sdk/llm", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/llm")>();
   return { ...actual, parseStreamingJson: vi.fn(actual.parseStreamingJson) };
 });
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => fetchMock,
 }));

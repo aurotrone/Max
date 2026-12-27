@@ -5,13 +5,13 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   buildStatusMessageParts,
   statusModelRefs,
@@ -164,7 +164,7 @@ async function seedLongOffPathBranch(
     });
     parentId = id;
   }
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) =>
       appendTranscriptEventsInTransaction(
         database,
@@ -190,8 +190,8 @@ function statusCompactionLine(entry: InternalSessionEntry | undefined): string |
   return parts.text.match(/🧹 Compactions: (.+)/)?.[1] ?? null;
 }
 async function seedLegacyNavigation(kind: "parentless" | "side-cursor" | "reset-boundary") {
-  const stateDir = tempDirs.make(`aurotrone-message-cut-${kind}-`);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make(`max-message-cut-${kind}-`);
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const sessionId = `${kind}-source`;
   const key = `agent:main:${kind}`;
   const scope = { agentId, env, sessionId, sessionKey: key };
@@ -229,7 +229,7 @@ async function seedLegacyNavigation(kind: "parentless" | "side-cursor" | "reset-
     ],
   }[kind];
   const resolved = resolveSqliteScope(scope);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) =>
       appendTranscriptEventsInTransaction(database, { ...resolved, sessionId }, [
         message("u1", null, 0),
@@ -290,7 +290,7 @@ it("rewinds in place and voids the pre-rewind transcript generation", async () =
   const { env, scope, params } = await createSession();
   const readGeneration = () =>
     readTranscriptGenerationInTransaction(
-      openAurotroneAgentDatabase({ agentId, env }),
+      openMaxAgentDatabase({ agentId, env }),
       scope.sessionId,
     );
   const before = readGeneration();
@@ -328,8 +328,8 @@ it("rewinds in place and voids the pre-rewind transcript generation", async () =
 
 it("refuses a valid physical store replacement before rewind preparation resumes", async () => {
   const { env, scope } = await createSession();
-  const database = openAurotroneAgentDatabase({ agentId, env });
-  await closeAurotroneAgentDatabaseByPathAsync(database.path);
+  const database = openMaxAgentDatabase({ agentId, env });
+  await closeMaxAgentDatabaseByPathAsync(database.path);
   const originalPath = `${database.path}.original`;
   const replacementPath = `${database.path}.replacement`;
   fs.copyFileSync(database.path, replacementPath, fs.constants.COPYFILE_EXCL);
@@ -376,7 +376,7 @@ it("refuses a valid physical store replacement before rewind preparation resumes
   } finally {
     try {
       await mutation;
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
     } finally {
       if (replacementMoved) {
         fs.renameSync(database.path, replacementPath);
@@ -394,15 +394,15 @@ it("drains fixture resources before retiring native handles and removing the roo
   onTestFinished,
 }) => {
   const { env } = await createSession();
-  const agentDatabase = openAurotroneAgentDatabase({ agentId, env });
-  const stateDatabase = openAurotroneStateDatabase({ env });
+  const agentDatabase = openMaxAgentDatabase({ agentId, env });
+  const stateDatabase = openMaxStateDatabase({ env });
   const snapshot = () => [
     agentDatabase.db.isOpen,
     stateDatabase.db.isOpen,
-    fs.existsSync(env.AUROTRONE_STATE_DIR),
+    fs.existsSync(env.MAX_STATE_DIR),
   ];
   const closingSnapshots: boolean[][] = [];
-  registerAurotroneAgentDatabaseAsyncResource({
+  registerMaxAgentDatabaseAsyncResource({
     agentId,
     path: agentDatabase.path,
     revoke: () => {},
@@ -530,7 +530,7 @@ it("counts only the selected branch after its last reset", async () => {
 
 it("clears the degraded flag when switching to a clean branch", async () => {
   const { env, scope } = await createSession();
-  await seedDegradedCompaction(scope, env.AUROTRONE_STATE_DIR as string);
+  await seedDegradedCompaction(scope, env.MAX_STATE_DIR as string);
   expect(readEntry(scope)?.compactionQualityDegraded).toBe(true);
 
   const away = await switchBranch({
@@ -546,7 +546,7 @@ it("clears the degraded flag when switching to a clean branch", async () => {
 
 it("forks before many large later compactions without charging them to the read budget", async () => {
   const { env, scope, params } = await createSession();
-  await seedLargeLaterCompactions(scope, env.AUROTRONE_STATE_DIR as string);
+  await seedLargeLaterCompactions(scope, env.MAX_STATE_DIR as string);
 
   const result = await fork({
     ...params,
@@ -561,9 +561,9 @@ it("forks before many large later compactions without charging them to the read 
 
 it("rewinds a long transcript without scanning its navigation", async () => {
   const { env, scope, params } = await createSession();
-  await seedDegradedCompaction(scope, env.AUROTRONE_STATE_DIR as string);
-  await seedLongOffPathBranch(scope, env.AUROTRONE_STATE_DIR as string);
-  const database = openAurotroneAgentDatabase({ agentId, env });
+  await seedDegradedCompaction(scope, env.MAX_STATE_DIR as string);
+  await seedLongOffPathBranch(scope, env.MAX_STATE_DIR as string);
+  const database = openMaxAgentDatabase({ agentId, env });
   const entry = readEntry(scope);
   assert(entry);
 
@@ -590,7 +590,7 @@ it("rewinds a long transcript without scanning its navigation", async () => {
 
 it("renders compaction status for the selected history after rewind, switch and fork", async () => {
   const { env, scope, params } = await createSession();
-  await seedDegradedCompaction(scope, env.AUROTRONE_STATE_DIR as string);
+  await seedDegradedCompaction(scope, env.MAX_STATE_DIR as string);
   expect(statusCompactionLine(readEntry(scope))).toBe("2 · degraded history (details may be lost)");
 
   const rewound = await rewind(params);
@@ -659,7 +659,7 @@ it("repoints oversized history without hydrating it in one transaction", async (
   });
 
   const select = (leafEntryId: string) => switchBranch({ agentId, env, sessionKey, leafEntryId });
-  const stateDir = env.AUROTRONE_STATE_DIR as string;
+  const stateDir = env.MAX_STATE_DIR as string;
   expect(await select("assistant-2")).toMatchObject({ status: "created" });
   const rewound = await rewind({ ...params, entryId: "user-2" });
   assert(rewound.status === "created", `rewind refused: ${rewound.status}`);
@@ -692,7 +692,7 @@ it("switches to history with an oversized compaction whose stored byte count is 
     message: { role: "assistant", content: "retained answer" },
     now: now + 1_000,
   });
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     ({ db }) =>
       db
         .prepare(

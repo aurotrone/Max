@@ -3,10 +3,10 @@
 if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 3))); then
   exec /bin/bash "$0" "$@"
 fi
-# Updates a self-hosted Aurotrone gateway that runs from this source checkout.
+# Updates a self-hosted Max gateway that runs from this source checkout.
 #
 # Reference workflow for team-operated servers (see docs/install/updating.md).
-# Simple installs should prefer `aurotrone update` / `aurotrone update --channel
+# Simple installs should prefer `max update` / `max update --channel
 # dev`; this script exists for checkouts that additionally need to:
 #   - preserve a local branch by rebasing it onto origin/main,
 #   - refuse all tracked local changes, including build outputs,
@@ -14,9 +14,9 @@ fi
 #   - restart a custom service unit.
 #
 # Environment:
-#   AUROTRONE_UPDATE_RESTART_CMD  restart command (default: aurotrone gateway restart)
+#   MAX_UPDATE_RESTART_CMD  restart command (default: max gateway restart)
 #                                set to "" to skip the restart step
-#   AUROTRONE_UPDATE_REMOTE       git remote to update from (default: origin)
+#   MAX_UPDATE_REMOTE       git remote to update from (default: origin)
 set -euo pipefail
 
 pnpm_dir=""
@@ -39,7 +39,7 @@ if ! command -v corepack >/dev/null 2>&1; then
   log "Corepack is required. Install a Corepack version compatible with the target pnpm pin, then retry."
   exit 1
 fi
-pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")"
+pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/max-pnpm.XXXXXX")"
 if ! corepack enable --install-directory "$pnpm_dir" pnpm || [ ! -x "$pnpm_dir/pnpm" ]; then
   log "Corepack could not create scoped pnpm shims. Repair Corepack before retrying; no Git update was attempted."
   exit 1
@@ -53,7 +53,7 @@ run_pnpm() (
   "$pnpm_dir/pnpm" "$@"
 )
 
-remote="${AUROTRONE_UPDATE_REMOTE:-origin}"
+remote="${MAX_UPDATE_REMOTE:-origin}"
 
 # Never update over an in-progress git operation: aborting or rebasing on top
 # of an operator's paused rebase/merge would discard their progress.
@@ -143,14 +143,14 @@ done
 # The build owns cleanup under its checkout-local artifact lock. Deleting here
 # would race declaration writers and readers before that ownership is acquired.
 # Match CLI updates: build runtime artifacts unless declarations were explicitly requested.
-AUROTRONE_UPDATE_IN_PROGRESS=1 run_pnpm build
+MAX_UPDATE_IN_PROGRESS=1 run_pnpm build
 
-restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-aurotrone gateway restart}"
+restart_cmd="${MAX_UPDATE_RESTART_CMD-max gateway restart}"
 if [ -n "$restart_cmd" ]; then
   log "restarting gateway: $restart_cmd"
   bash -c "$restart_cmd"
 else
-  log "restart skipped (AUROTRONE_UPDATE_RESTART_CMD is empty)"
+  log "restart skipped (MAX_UPDATE_RESTART_CMD is empty)"
 fi
 
 log "OK $(git rev-parse --short HEAD) ($branch)"

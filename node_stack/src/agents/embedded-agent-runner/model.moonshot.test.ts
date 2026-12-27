@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildManifestModelProviderConfig } from "../../plugin-sdk/provider-catalog-shared.js";
 import { acquireBundledCapabilityRuntimeRegistry } from "../../plugins/bundled-capability-runtime.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
@@ -24,7 +24,7 @@ const staticProvider = buildManifestModelProviderConfig({
 });
 const cn = "https://api.moonshot.cn/v1";
 const globalEndpoint = "https://api.moonshot.ai/v1";
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   plugins: { allow: ["moonshot"], entries: { moonshot: { enabled: true } } },
 };
 let captured: Awaited<ReturnType<typeof acquireBundledCapabilityRuntimeRegistry>>;
@@ -36,7 +36,7 @@ beforeAll(async () => {
     preferBuiltPluginArtifacts: false,
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
     },
   });
 });
@@ -56,7 +56,7 @@ it.each([
 ] as const)(
   "Moonshot regional resolution: %s at %s with %s",
   async (modelId, baseUrl, api, resolves, cold?: true) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config,
       models: { mode: "merge", providers: { moonshot: { api, baseUrl, models: [] } } },
     };

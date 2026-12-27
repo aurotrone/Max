@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   definePluginDoctorMigrationFromPlans,
   defineRetiredPluginStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { detectDiscordCommandDeployCacheMigration } from "./src/monitor/command-deploy-migration.js";
 
 export { normalizeCompatibilityConfig, legacyConfigRules } from "./config-doctor-api.js";

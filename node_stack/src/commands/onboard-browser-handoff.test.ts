@@ -47,9 +47,9 @@ beforeEach(async () => {
   await Promise.all([import("../agents/utility-model.js"), import("./onboard-agent-target.js")]);
   vi.useFakeTimers({ now: 0, toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
   for (const name of [
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
-    "AUROTRONE_GATEWAY_PORT",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
+    "MAX_GATEWAY_PORT",
     "SSH_CLIENT",
     "SSH_TTY",
     "SSH_CONNECTION",
@@ -58,7 +58,7 @@ beforeEach(async () => {
   ]) {
     vi.stubEnv(name, "");
   }
-  vi.stubEnv("AUROTRONE_LOCALE", "en");
+  vi.stubEnv("MAX_LOCALE", "en");
   sharedMocks.callGateway.mockResolvedValueOnce([]).mockResolvedValue([connectedControlUiPresence]);
   sharedMocks.waitForControlUiDocument.mockResolvedValue({ ready: true });
   sharedMocks.hasVerifiedControlUiLoopbackAlias.mockResolvedValue(true);
@@ -100,7 +100,7 @@ it("opens the returned chat key under the dashboard base path with its pairing f
   ).toBe(true);
   const url = new URL(sharedMocks.openUrlPrivately.mock.calls[0]![0]);
   expect(url.pathname).toBe("/control/chat/ada/dashboard/saved-welcome");
-  expect(url.searchParams.get("__aurotroneComposerFocus")).toBe("1");
+  expect(url.searchParams.get("__maxComposerFocus")).toBe("1");
   expect(url.hash).toContain("bootstrapToken=one-time-bootstrap");
 });
 
@@ -219,7 +219,7 @@ it.each([false, true])("uses secure headless custom-bind links (TLS=%s)", async 
     },
   });
   const displayed = displayedNotes();
-  for (const secret of ["test-token", "#token=", "aurotrone devices approve <requestId>"]) {
+  for (const secret of ["test-token", "#token=", "max devices approve <requestId>"]) {
     expect(displayed).not.toContain(secret);
   }
   expect(displayed).toContain("#bootstrapToken=one-time-bootstrap");

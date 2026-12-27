@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { inspectPathPermissions } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { inspectPathPermissions } from "max/plugin-sdk/file-access-runtime";
+import { resolveConfigPath, resolveStateDir } from "max/plugin-sdk/state-paths";
 import { vi } from "vitest";
 import { chromeStoreInstallRequests as readChromeStoreInstallRequests } from "./extension-install-external.js";
 import * as layout from "./extension-install-layout.js";
@@ -20,12 +20,12 @@ vi.mock("node:timers/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:timers/promises")>();
   return { ...actual, setTimeout: vi.fn(actual.setTimeout) };
 });
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/file-access-runtime")>();
+vi.mock("max/plugin-sdk/file-access-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/file-access-runtime")>();
   return { ...actual, inspectPathPermissions: vi.fn(actual.inspectPathPermissions) };
 });
-vi.mock("aurotrone/plugin-sdk/state-paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/state-paths")>();
+vi.mock("max/plugin-sdk/state-paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/state-paths")>();
   return {
     ...actual,
     resolveConfigPath: vi.fn(actual.resolveConfigPath),
@@ -100,14 +100,14 @@ function selectFixture(fixture: InstallFixture = {}) {
   const env: NodeJS.ProcessEnv = {
     ...fixture.env,
     HOME: fixture.homeDir ?? fixture.env?.HOME,
-    AUROTRONE_STATE_DIR: fixture.stateDir ?? fixture.env?.AUROTRONE_STATE_DIR,
+    MAX_STATE_DIR: fixture.stateDir ?? fixture.env?.MAX_STATE_DIR,
   };
   for (const key of new Set([
     "HOME",
     "USERPROFILE",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
     "LOCALAPPDATA",
     "XDG_CONFIG_HOME",
     "CHROME_CONFIG_HOME",
@@ -166,7 +166,7 @@ function selectFixture(fixture: InstallFixture = {}) {
     const cli = vi
       .spyOn(fs, "realpath")
       .mockImplementation(async (...args) =>
-        String(args[0]).endsWith("aurotrone.mjs") ? context.cliPath : await realpath(...args),
+        String(args[0]).endsWith("max.mjs") ? context.cliPath : await realpath(...args),
       );
     restores.push(() => cli.mockRestore());
   }

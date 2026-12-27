@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
 import type {
-  AurotronePackageManifest,
+  MaxPackageManifest,
   PackageExtensionResolution,
   PackageManifest,
 } from "./package-manifest.types.js";
@@ -18,7 +18,7 @@ export const DEFAULT_PLUGIN_ENTRY_CANDIDATES = [
 
 export function getPackageManifestMetadata(
   manifest: PackageManifest | undefined,
-): AurotronePackageManifest | undefined {
+): MaxPackageManifest | undefined {
   return manifest?.[MANIFEST_KEY];
 }
 
@@ -27,18 +27,18 @@ export { controlUiSource } from "./manifest-control-ui.js";
 export function resolvePackageExtensionEntries(
   manifest: PackageManifest | undefined,
 ): PackageExtensionResolution {
-  const rawAurotrone = manifest?.[MANIFEST_KEY] as unknown;
-  if (rawAurotrone === undefined || rawAurotrone === null) {
+  const rawMax = manifest?.[MANIFEST_KEY] as unknown;
+  if (rawMax === undefined || rawMax === null) {
     return { status: "missing", entries: [] };
   }
-  if (!isRecord(rawAurotrone)) {
+  if (!isRecord(rawMax)) {
     return {
       status: "invalid",
       entries: [],
-      error: "package.json aurotrone must be an object",
+      error: "package.json max must be an object",
     };
   }
-  const raw = rawAurotrone.extensions;
+  const raw = rawMax.extensions;
   if (raw === undefined || raw === null) {
     return { status: "missing", entries: [] };
   }
@@ -46,7 +46,7 @@ export function resolvePackageExtensionEntries(
     return {
       status: "invalid",
       entries: [],
-      error: "package.json aurotrone.extensions must be an array",
+      error: "package.json max.extensions must be an array",
     };
   }
   const entries: string[] = [];
@@ -56,7 +56,7 @@ export function resolvePackageExtensionEntries(
       return {
         status: "invalid",
         entries: [],
-        error: `package.json aurotrone.extensions[${index}] must be a non-empty string`,
+        error: `package.json max.extensions[${index}] must be a non-empty string`,
       };
     }
     entries.push(normalized);

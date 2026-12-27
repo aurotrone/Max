@@ -1,4 +1,4 @@
-import type { ExistingAurotroneStateWriter } from "../state/aurotrone-state-db-existing-write.js";
+import type { ExistingMaxStateWriter } from "../state/max-state-db-existing-write.js";
 import {
   SqliteWorkerAdmissionTimeoutError,
   type SqliteWorkerCommand,
@@ -25,7 +25,7 @@ export function isUpdateRunWorkerCommand(command: {
 export function executeUpdateRunCommand(
   command: SqliteWorkerCommand<UpdateRunWorkerOperations>,
   options: UpdateRunLedgerOptions,
-  writer: () => ExistingAurotroneStateWriter,
+  writer: () => ExistingMaxStateWriter,
 ): UpdateRunWorkerOperations[keyof UpdateRunWorkerOperations]["output"] {
   try {
     return withUpdateRunWriteAdmission((assertCurrent) => {

@@ -2,10 +2,10 @@ import type {
   BuildChannelInboundEventContextParams,
   BuiltChannelInboundEventContext,
   ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
-export type DiscordConfig = NonNullable<AurotroneConfig["channels"]>["discord"];
+export type DiscordConfig = NonNullable<MaxConfig["channels"]>["discord"];
 export type DiscordDispatchReplyFromConfig = NonNullable<
   ChannelInboundTurnPlan["dispatchReplyFromConfig"]
 >;

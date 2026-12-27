@@ -21,7 +21,7 @@ import {
 } from "./runtime-close-error.js";
 
 const inspections = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginRegistryInspectionResources"),
+  Symbol.for("max.pluginRegistryInspectionResources"),
   () => new WeakMap<PluginRegistry, PluginRegistryInspectionResources>(),
 );
 

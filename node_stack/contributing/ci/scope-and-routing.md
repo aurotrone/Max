@@ -11,7 +11,7 @@ reader job. Open the page that matches your task.
 
 Full main CI is [hourly by default](scheduled-workflows.md#hourly-main-ci), using
 ordinary full manual coverage without changed-path filtering. The following
-push-routing rules apply when `AUROTRONE_CI_ON_PUSH=true`.
+push-routing rules apply when `MAX_CI_ON_PUSH=true`.
 
 Every admitted upstream `main` push run selects the published-upgrade Docker survivor;
 QA Smoke retains owner-path selection. Pull requests and exact-head PR fallbacks
@@ -42,5 +42,5 @@ Every section heading from the previous single-page version keeps its anchor her
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

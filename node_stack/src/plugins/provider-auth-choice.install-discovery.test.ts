@@ -5,7 +5,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { createPluginDeclaredSurface } from "../../test/helpers/plugin-declared-surface.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -36,7 +36,7 @@ vi.mock("../commands/onboarding-plugin-install.js", () => ({
   ensureOnboardingPluginInstalled: install,
 }));
 vi.mock("../commands/runtime-plugin-install.js", () => ({
-  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: AurotroneConfig }) => ({
+  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: MaxConfig }) => ({
     ok: true,
     cfg,
     codexInstalled: false,
@@ -76,7 +76,7 @@ it.each([false, true])(
       packageName: "@fixture/installed-provider",
     });
     const pluginRoot = path.join(projectRoot, "node_modules", "@fixture", "installed-provider");
-    const config: AurotroneConfig = { gateway: { mode: "local" } };
+    const config: MaxConfig = { gateway: { mode: "local" } };
     const event = `installed-provider-owner-${setDefaultModel}`;
     const before = process.listenerCount(event);
     const cleanupPath = path.join(root, "provider-cleaned");
@@ -101,11 +101,11 @@ it.each([false, true])(
     await withEnvAsync(
       {
         HOME: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_HOME: root,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
       },
       async () => {
         const env = { ...process.env };
@@ -126,9 +126,9 @@ it.each([false, true])(
           writeJson(pluginRoot, "package.json", {
             name: "@fixture/installed-provider",
             version: "1.0.0",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           });
-          writeJson(pluginRoot, "aurotrone.plugin.json", {
+          writeJson(pluginRoot, "max.plugin.json", {
             id: "installed-provider",
             providers: ["installed-provider"],
             configSchema: { type: "object", properties: {}, additionalProperties: false },

@@ -1,10 +1,10 @@
 import { vi, type Mock } from "vitest";
 import type { ConfigMutationIO, TransformConfigFileWithRetryParams } from "../config/mutate.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { getMockCallOutput } from "./test-runtime-capture.js";
 
 export async function withPostCoreUpdateFixtureRun<T>(operation: () => Promise<T>): Promise<T> {
-  if (process.env.AUROTRONE_UPDATE_RUN_ID?.trim()) {
+  if (process.env.MAX_UPDATE_RUN_ID?.trim()) {
     return await operation();
   }
   const [{ createUpdateRun, recordUpdateRunStep }, { withEnvAsync }, { VERSION }] =
@@ -14,9 +14,9 @@ export async function withPostCoreUpdateFixtureRun<T>(operation: () => Promise<T
       import("../version.js"),
     ]);
   const { runId } = createUpdateRun({ trigger: "cli", before: { version: VERSION } });
-  recordUpdateRunStep(runId, { step: "aurotrone doctor", status: "completed" });
+  recordUpdateRunStep(runId, { step: "max doctor", status: "completed" });
   recordUpdateRunStep(runId, { step: "post-update verification", status: "in_progress" });
-  return await withEnvAsync({ AUROTRONE_UPDATE_RUN_ID: runId }, operation);
+  return await withEnvAsync({ MAX_UPDATE_RUN_ID: runId }, operation);
 }
 
 export function createUpdateConfigMock() {
@@ -35,7 +35,7 @@ export function createUpdateConfigMock() {
     },
   );
   return {
-    loadConfig: vi.fn((): AurotroneConfig => {
+    loadConfig: vi.fn((): MaxConfig => {
       throw new Error("Unexpected runtime config load in update fixture");
     }),
     createConfigIO: (
@@ -57,13 +57,13 @@ export function createUpdateConfigMock() {
       }),
     }),
     assertConfigWriteAllowedInCurrentMode: () => {
-      if (process.env.AUROTRONE_NIX_MODE === "1") {
+      if (process.env.MAX_NIX_MODE === "1") {
         throw new Error(
           [
-            "Config is managed by Nix (`AUROTRONE_NIX_MODE=1`), so Aurotrone treats aurotrone.json as immutable.",
-            "Do not run setup, onboarding, aurotrone update, plugin install/update/uninstall/enable, doctor repair/token-generation, or config set against this file.",
-            "Agent-first Nix setup: https://github.com/aurotrone/nix-aurotrone#quick-start",
-            "Aurotrone Nix overview: https://docs.aurotrone.ai/install/nix",
+            "Config is managed by Nix (`MAX_NIX_MODE=1`), so Max treats max.json as immutable.",
+            "Do not run setup, onboarding, max update, plugin install/update/uninstall/enable, doctor repair/token-generation, or config set against this file.",
+            "Agent-first Nix setup: https://github.com/max/nix-max#quick-start",
+            "Max Nix overview: https://docs.max.ai/install/nix",
           ].join("\n"),
         );
       }
@@ -110,14 +110,14 @@ export function createUpdateFixtureAssertions({
 }) {
   const syncPluginCall = (index = 0) => {
     const calls = syncPluginsForUpdateChannel.mock.calls as unknown as Array<
-      [Record<string, unknown> & { channel?: string; config?: AurotroneConfig }]
+      [Record<string, unknown> & { channel?: string; config?: MaxConfig }]
     >;
     return calls[index]?.[0];
   };
 
   const npmPluginUpdateCall = (index = 0) => {
     const calls = updateNpmInstalledPlugins.mock.calls as unknown as Array<
-      [Record<string, unknown> & { config?: AurotroneConfig; timeoutMs?: number }]
+      [Record<string, unknown> & { config?: MaxConfig; timeoutMs?: number }]
     >;
     return calls[index]?.[0];
   };
@@ -128,11 +128,11 @@ export function createUpdateFixtureAssertions({
   const lastReplaceConfigCall = () =>
     replaceConfigCall(vi.mocked(replaceConfigFile).mock.calls.length - 1);
   const setupConfigMutationWithRetryMock = (
-    onCommitted?: (snapshot: ConfigFileSnapshot, nextConfig: AurotroneConfig) => void,
+    onCommitted?: (snapshot: ConfigFileSnapshot, nextConfig: MaxConfig) => void,
   ) => {
     vi.mocked(mutateConfigFileWithRetry).mockImplementation(async (params) => {
       const snapshot = await readConfigFileSnapshot();
-      const nextConfig = structuredClone(snapshot.sourceConfig) as AurotroneConfig;
+      const nextConfig = structuredClone(snapshot.sourceConfig) as MaxConfig;
       await params.mutate(nextConfig, {
         snapshot,
         previousHash: snapshot.hash ?? null,

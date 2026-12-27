@@ -1,4 +1,4 @@
-// Bootstrap-safe ownership of Aurotrone executable identity and CLI invocation shape.
+// Bootstrap-safe ownership of Max executable identity and CLI invocation shape.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,13 +6,13 @@ import { CLI_PARENT_BOUND_PRELOAD, CLI_RESPAWN_PARENT_ENV } from "./cli-parent-l
 import { hasNodeStartupHooks } from "./node-runtime-env.mjs";
 
 // The raw CLI loads this before dotenv; bundled copies must reuse that capture.
-const windowsNativeRedirectStartupKey = Symbol.for("aurotrone.windowsNativeRedirectStartup");
+const windowsNativeRedirectStartupKey = Symbol.for("max.windowsNativeRedirectStartup");
 const windowsNativeRedirectStartup =
   process.platform === "win32" && !process.versions.bun
     ? (globalThis[windowsNativeRedirectStartupKey] ??= Object.freeze({
         execArgv: Object.freeze([...process.execArgv]),
-        appRoot: process.env.AUROTRONE_NATIVE_APP_ROOT,
-        stagedRoot: process.env.AUROTRONE_NATIVE_STAGED_ROOT,
+        appRoot: process.env.MAX_NATIVE_APP_ROOT,
+        stagedRoot: process.env.MAX_NATIVE_STAGED_ROOT,
       }))
     : undefined;
 
@@ -34,7 +34,7 @@ export function readStandaloneRuntimeManifestForRoot(runtimeRoot) {
 export function getStandaloneRuntimeBuild(executable = process.execPath) {
   if (executable === process.execPath) {
     // eslint-disable-next-line no-underscore-dangle -- Compiler-owned bootstrap contract.
-    const embedded = globalThis.__aurotroneStandaloneBuildInfo;
+    const embedded = globalThis.__maxStandaloneBuildInfo;
     if (embedded !== undefined) {
       return embedded;
     }
@@ -47,9 +47,9 @@ function projectStandaloneBuildInfo(value) {
   const stringList = (items) => Array.isArray(items) && items.every(nonBlank);
   const result = {
     mode: value.mode,
-    aurotrone: {
-      version: value.aurotrone.version,
-      ...(nonBlank(value.aurotrone.commit) ? { commit: value.aurotrone.commit } : {}),
+    max: {
+      version: value.max.version,
+      ...(nonBlank(value.max.commit) ? { commit: value.max.commit } : {}),
     },
     bun: { version: value.bun.version },
   };
@@ -150,7 +150,7 @@ function readStandaloneManifest({ executable, runtimeRoot, includeBuild = false 
     !["jit", "bytecode", "aot"].includes(manifest.mode) ||
     !nonBlank(manifest.executable?.path) ||
     !nonBlank(manifest.runtime?.path) ||
-    !nonBlank(manifest.aurotrone?.version) ||
+    !nonBlank(manifest.max?.version) ||
     !nonBlank(manifest.bun?.version)
   ) {
     throw new Error(`Invalid standalone runtime manifest: ${manifestPath}`);
@@ -182,9 +182,9 @@ function readStandaloneManifest({ executable, runtimeRoot, includeBuild = false 
       path: manifest.runtime.path,
       ...(nonBlank(manifest.runtime.sha256) ? { sha256: manifest.runtime.sha256 } : {}),
     },
-    aurotrone: {
-      version: manifest.aurotrone.version,
-      ...(nonBlank(manifest.aurotrone.commit) ? { commit: manifest.aurotrone.commit } : {}),
+    max: {
+      version: manifest.max.version,
+      ...(nonBlank(manifest.max.commit) ? { commit: manifest.max.commit } : {}),
     },
     bun: { version: manifest.bun.version },
     ...(includeBuild ? projectStandaloneBuildInfo(manifest) : {}),
@@ -194,7 +194,7 @@ function readStandaloneManifest({ executable, runtimeRoot, includeBuild = false 
 /** The compiler publishes this fact before any embedded module is loaded. */
 export function getEmbeddedStandaloneRuntimeRoot() {
   // eslint-disable-next-line no-underscore-dangle -- Matches the existing compiler bootstrap contract.
-  const rootUrl = globalThis.__aurotroneStandaloneRootUrl;
+  const rootUrl = globalThis.__maxStandaloneRootUrl;
   return typeof rootUrl === "string" ? fileURLToPath(rootUrl) : undefined;
 }
 
@@ -202,7 +202,7 @@ export function getEmbeddedStandaloneRuntimeRoot() {
 export function isEmbeddedStandaloneModule(modulePath) {
   const filename = modulePath.startsWith("file:") ? fileURLToPath(modulePath) : modulePath;
   // eslint-disable-next-line no-underscore-dangle -- Compiler bootstrap contract.
-  return globalThis.__aurotroneStandaloneIsEmbeddedModule?.(filename) === true;
+  return globalThis.__maxStandaloneIsEmbeddedModule?.(filename) === true;
 }
 
 export function resolveStandaloneSidecarRoot(executable = process.execPath) {
@@ -241,7 +241,7 @@ export function resolveRuntimeScriptEnv(env) {
 }
 
 /** A null entry explicitly selects a CLI command; undefined inherits the current script. */
-export function resolveAurotroneCliInvocation({
+export function resolveMaxCliInvocation({
   execPath = process.execPath,
   entryPath,
   args = process.argv.slice(2),
@@ -253,7 +253,7 @@ export function resolveAurotroneCliInvocation({
       const relative = path.relative(standaloneRoot, path.resolve(entryPath));
       if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
         throw new Error(
-          "A standalone Aurotrone executable cannot run another installation's entry script.",
+          "A standalone Max executable cannot run another installation's entry script.",
         );
       }
     }
@@ -261,15 +261,15 @@ export function resolveAurotroneCliInvocation({
   }
   const entry = entryPath ?? process.argv[1];
   if (!entry) {
-    throw new Error("Cannot invoke the loose Aurotrone CLI without an entry script.");
+    throw new Error("Cannot invoke the loose Max CLI without an entry script.");
   }
   return { command: execPath, args: [...execArgv, entry, ...args] };
 }
 
 /** Bind only this CLI child to its launcher; runtime flags belong before a loose entry. */
-export function resolveAurotroneCliRespawn({ env = process.env, ...params } = {}) {
+export function resolveMaxCliRespawn({ env = process.env, ...params } = {}) {
   const execPath = params.execPath ?? process.execPath;
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     ...params,
     execArgv: ["--import", CLI_PARENT_BOUND_PRELOAD, ...(params.execArgv ?? process.execArgv)],
   });

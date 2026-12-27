@@ -3,20 +3,20 @@ import { createDecipheriv, hash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { isPathInside } from "@max/fs-safe/path";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import {
   normalizeUniqueTrimmedStringList,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { coerceLegacyAuthStore } from "../../../agents/auth-profiles/legacy-flat-credential.js";
 import {
   isLegacyOAuthRef,
   type LegacyOAuthRef,
 } from "../../../agents/auth-profiles/legacy-oauth-ref.js";
 import { resolveOAuthDir, resolveStateDir } from "../../../config/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { decodeUtf8Input } from "../../../infra/utf8-input.js";
 import { shortenHomePath } from "../../../utils.js";
 import { listReferencedLegacyOAuthSidecarPaths } from "../../doctor-auth-legacy-paths.js";
@@ -31,7 +31,7 @@ import {
 const LEGACY_OAUTH_SECRET_DIRNAME = "auth-profiles";
 const LEGACY_OAUTH_SECRET_VERSION = 1;
 const LEGACY_OAUTH_SECRET_ALGORITHM = "aes-256-gcm";
-const LEGACY_OAUTH_SECRET_KEYCHAIN_SERVICE = "Aurotrone Auth Profile Secrets";
+const LEGACY_OAUTH_SECRET_KEYCHAIN_SERVICE = "Max Auth Profile Secrets";
 const LEGACY_OAUTH_SECRET_KEYCHAIN_ACCOUNT = "oauth-profile-master-key";
 const LEGACY_OAUTH_SECRET_KEY_FILE_NAME = "auth-profile-secret-key";
 
@@ -91,19 +91,19 @@ function uniquePaths(paths: Array<string | undefined>): string[] {
 function resolveLegacyOAuthSecretKeyFileCandidates(env: NodeJS.ProcessEnv): string[] {
   const home = (process.platform === "win32" ? env.USERPROFILE : env.HOME)?.trim() || os.homedir();
   let root: string | undefined;
-  let directory = "Aurotrone";
+  let directory = "Max";
   if (process.platform === "win32") {
     root = env.APPDATA?.trim() || (home ? path.join(home, "AppData", "Roaming") : undefined);
   } else if (process.platform === "darwin") {
     root = home ? path.join(home, "Library", "Application Support") : undefined;
   } else {
     root = env.XDG_CONFIG_HOME?.trim() || (home ? path.join(home, ".config") : undefined);
-    directory = "aurotrone";
+    directory = "max";
   }
   return uniquePaths([
     root ? path.join(root, directory, LEGACY_OAUTH_SECRET_KEY_FILE_NAME) : undefined,
     home
-      ? path.join(home, ".aurotrone-auth-profile-secrets", LEGACY_OAUTH_SECRET_KEY_FILE_NAME)
+      ? path.join(home, ".max-auth-profile-secrets", LEGACY_OAUTH_SECRET_KEY_FILE_NAME)
       : undefined,
   ]);
 }
@@ -176,7 +176,7 @@ function loadLegacyOAuthSidecarMaterial(params: {
       try {
         const decipher = createDecipheriv(
           LEGACY_OAUTH_SECRET_ALGORITHM,
-          hash("sha256", `aurotrone:auth-profile-oauth:${seed}`, "buffer"),
+          hash("sha256", `max:auth-profile-oauth:${seed}`, "buffer"),
           Buffer.from(encrypted.iv, "base64url"),
         );
         decipher.setAAD(
@@ -269,7 +269,7 @@ export function prepareLegacyOAuthSidecarImport(params: {
       const sidecarPath = resolveLegacyOAuthSidecarPath(profile.oauthRef, oauthEnv);
       if (!fs.existsSync(sidecarPath)) {
         throw new Error(
-          `Legacy OAuth sidecar is missing at ${sidecarPath}. Restore that file or correct AUROTRONE_OAUTH_DIR, then rerun aurotrone doctor --fix. The auth source remains unchanged for retry.`,
+          `Legacy OAuth sidecar is missing at ${sidecarPath}. Restore that file or correct MAX_OAUTH_DIR, then rerun max doctor --fix. The auth source remains unchanged for retry.`,
         );
       }
       const receipt = prepareAuthProfileSourceReceipt({
@@ -318,7 +318,7 @@ export function parseLegacyOAuthFile(raw: unknown) {
 }
 
 export function finalizeLegacyOAuthSidecarImports(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   receipts: Iterable<AuthProfileMigrationSourceReceipt>;
 }): { changes: string[]; warnings: string[] } {

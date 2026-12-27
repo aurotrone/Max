@@ -5,8 +5,8 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { normalizeAgentIdStrict } from "../routing/session-key.js";
 import { defaultRuntime as runtime } from "../runtime.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { collectTemplateToolPolicyCandidates } from "../templates/tool-policy-candidates.js";
 import { matchTemplateConsent } from "../templates/tool-policy-runtime.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
@@ -37,11 +37,11 @@ export async function runTemplatesReleaseCommand(
       const config = getRuntimeConfig();
       const agent = listAgentEntries(config).find((entry) => entry.id === agentId);
       if (!agent) {
-        fail(`Agent ${JSON.stringify(agentId)} is not configured. Run \`aurotrone agents list\`.`);
+        fail(`Agent ${JSON.stringify(agentId)} is not configured. Run \`max agents list\`.`);
         return;
       }
-      const context = captureAurotroneStateWorkerContext({ env });
-      const rows = await runAurotroneStateWorkerOperation(
+      const context = captureMaxStateWorkerContext({ env });
+      const rows = await runMaxStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({
@@ -94,7 +94,7 @@ export async function runTemplatesReleaseCommand(
         return;
       }
 
-      const released = await runAurotroneStateWorkerOperation(
+      const released = await runMaxStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({

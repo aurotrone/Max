@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import { readRequestText as readRequestBody } from "../../test/helpers/gateway-integration-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { spawnAurotrone } from "./aurohub-install.test-support.js";
+import { spawnMax } from "./aurohub-install.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 function reply(res: ServerResponse, body: unknown, type = "application/json", status = 200) {
@@ -50,7 +50,7 @@ it("installs a AuroHub GitHub skill through the CLI and reports telemetry", asyn
         return reply(res, "not found", "text/plain; charset=utf-8", 404);
     }
   }
-  const stateDir = directories.make("aurotrone-aurohub-cli-e2e-");
+  const stateDir = directories.make("max-aurohub-cli-e2e-");
   await withServer(
     (req, res) => {
       void handleRequest(req, res).catch((error: unknown) => {
@@ -58,20 +58,20 @@ it("installs a AuroHub GitHub skill through the CLI and reports telemetry", asyn
       });
     },
     async (registry) => {
-      const result = await spawnAurotrone(
+      const result = await spawnMax(
         ["skills", "install", "@demo-owner/aiq-deploy", "--global"],
         {
           cwd: process.cwd(),
           env: {
             ...process.env,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-            AUROTRONE_AUROHUB_URL: registry,
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+            MAX_AUROHUB_URL: registry,
             AUROHUB_TOKEN: "test-token",
             AUROHUB_GITHUB_CODELOAD_BASE_URL: registry,
             AUROHUB_DISABLE_TELEMETRY: "",
             AURODHUB_DISABLE_TELEMETRY: "",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         },
       );

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { globSync } from "tinyglobby";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -63,7 +63,7 @@ function signingEnv(workspace: string, runnerTemp: string, extra: NodeJS.Process
 }
 
 function ownedKeychain(runnerTemp: string, filename = "signing.keychain", contents?: string) {
-  const root = fs.mkdtempSync(path.join(runnerTemp, "aurotrone-ios-signing-keychain-"));
+  const root = fs.mkdtempSync(path.join(runnerTemp, "max-ios-signing-keychain-"));
   const file = path.join(root, filename);
   if (contents !== undefined) {
     fs.writeFileSync(file, contents);
@@ -72,7 +72,7 @@ function ownedKeychain(runnerTemp: string, filename = "signing.keychain", conten
 }
 
 function keychainFixture(workspace: string, suffix: string, partial = false) {
-  const runnerTemp = tempRoots.make(`aurotrone-ios-keychain-${partial ? "partial-" : ""}`);
+  const runnerTemp = tempRoots.make(`max-ios-keychain-${partial ? "partial-" : ""}`);
   const environmentFile = path.join(runnerTemp, "environment");
   const stateFile = path.join(runnerTemp, "state");
   const env = signingEnv(workspace, runnerTemp, {
@@ -267,13 +267,13 @@ describe("mobile release CI tools", () => {
       platform: "ios",
       workflow: ".github/workflows/ios-store-release.yml",
       buildDirectory: "app-store",
-      binaries: ["Aurotrone.ipa", "Aurotrone.ipa.sha256"],
+      binaries: ["Max.ipa", "Max.ipa.sha256"],
     },
     {
       platform: "android",
       workflow: ".github/workflows/android-store-release.yml",
       buildDirectory: "release-artifacts",
-      binaries: ["Aurotrone-phone.aab", "Aurotrone-wear.aab", "Aurotrone.apk", "Aurotrone.aab.sha256"],
+      binaries: ["Max-phone.aab", "Max-wear.aab", "Max.apk", "Max.aab.sha256"],
     },
   ] as const;
   describe.each(releasePlatforms)("$platform release artifact recovery", ({ workflow }) => {
@@ -291,7 +291,7 @@ describe("mobile release CI tools", () => {
       expect(steps.findIndex((step) => JSON.stringify(step).includes("secrets."))).toBeGreaterThan(
         checkoutIndex + 1,
       );
-      const root = tempRoots.make("aurotrone-release-dispatch-");
+      const root = tempRoots.make("max-release-dispatch-");
       initGit(root, { name: "Release Fixture", email: "release@example.invalid" });
       writeFile(root, "README.md", "Synthetic release source\n");
       const sha = commit(root, "Initial source");
@@ -310,7 +310,7 @@ describe("mobile release CI tools", () => {
   it.each(releasePlatforms)(
     "supports selective $platform history hydration after shallow source admission",
     ({ platform }) => {
-      const root = tempRoots.make(`aurotrone-${platform}-release-history-`);
+      const root = tempRoots.make(`max-${platform}-release-history-`);
       const remote = path.join(root, "remote.git");
       const seed = path.join(root, "seed");
       const checkout = path.join(root, "checkout");
@@ -347,8 +347,8 @@ describe("mobile release CI tools", () => {
       git(root, "clone", "--bare", seed, remote);
       git(remote, "config", "uploadpack.allowFilter", "true");
       const baselines = [
-        { sha: phoneBaseline, ref: `refs/aurotrone/mobile-releases/${platform}/2026.10.70-1` },
-        { sha: wearBaseline, ref: `refs/aurotrone/mobile-releases/${platform}/2026.10.70-2` },
+        { sha: phoneBaseline, ref: `refs/max/mobile-releases/${platform}/2026.10.70-1` },
+        { sha: wearBaseline, ref: `refs/max/mobile-releases/${platform}/2026.10.70-2` },
       ];
       for (const { sha, ref } of baselines) {
         git(remote, "update-ref", ref, sha);
@@ -475,8 +475,8 @@ describe("mobile release CI tools", () => {
               "emulator.log",
               "emulator-args.txt",
               "process-status.txt",
-              "ui-dumps/aurotrone-settings.xml",
-              "activity-start/aurotrone-settings.txt",
+              "ui-dumps/max-settings.xml",
+              "activity-start/max-settings.txt",
               "diagnostics/host-resources.log",
               "diagnostics/phases.log",
               "diagnostics/last-anr.txt",
@@ -491,7 +491,7 @@ describe("mobile release CI tools", () => {
               "phone/logcat.txt",
               "wear/ui-dumps/private.xml",
               "phone/activity-start/private.txt",
-              "phone/ui-dumps/nested/aurotrone-settings.xml",
+              "phone/ui-dumps/nested/max-settings.xml",
             ].map(
               (file) =>
                 `android-release-recovery/source/.artifacts/android-screenshots/latest/${file}`,
@@ -502,7 +502,7 @@ describe("mobile release CI tools", () => {
       ],
     },
   ])("uploads only allowed $name", ({ workflow, selections }) => {
-    const runnerTemp = tempRoots.make("aurotrone-release-artifact-selection-");
+    const runnerTemp = tempRoots.make("max-release-artifact-selection-");
     for (const { prefix, expected, excluded } of selections) {
       for (const file of expected) {
         writeFile(runnerTemp, file, "synthetic safe release artifact");
@@ -579,7 +579,7 @@ describe("mobile release CI tools", () => {
     }
     expect(job.env).toEqual({
       ANDROID_SCREENSHOT_EMULATOR_TIMEOUT_SECONDS: "180",
-      AVD_NAME: "Aurotrone_Screenshots_API36",
+      AVD_NAME: "Max_Screenshots_API36",
       DEVICE_PROFILE: "pixel_2",
       SYSTEM_IMAGE: "system-images;android-36;google_apis;x86_64",
     });
@@ -619,7 +619,7 @@ describe("mobile release CI tools", () => {
     expect(screenshots).toMatchObject({
       env: {
         ANDROID_SCREENSHOT_DIAGNOSTICS: "1",
-        SIPS: "${{ runner.temp }}/aurotrone-android-tools/android-sips-linux.sh",
+        SIPS: "${{ runner.temp }}/max-android-tools/android-sips-linux.sh",
       },
       run: "bash scripts/android-screenshots.sh",
     });
@@ -641,7 +641,7 @@ describe("mobile release CI tools", () => {
     }
 
     const runKvmFixture = (emulatorSource: string, timeoutMode = "run") => {
-      const root = tempRoots.make("aurotrone-android-kvm-");
+      const root = tempRoots.make("max-android-kvm-");
       const bin = path.join(root, "bin");
       const output = path.join(root, "android-emulator-kvm-check.txt");
       const sentinel = path.join(root, "sentinel");
@@ -664,7 +664,7 @@ describe("mobile release CI tools", () => {
         .replaceAll("/usr/bin/sudo", executable("sudo"))
         .replaceAll("/usr/bin/udevadm", executable("udevadm"))
         .replaceAll("/usr/bin/stat", executable("stat"))
-        .replaceAll("/etc/udev/rules.d/99-aurotrone-android-kvm.rules", rule)
+        .replaceAll("/etc/udev/rules.d/99-max-android-kvm.rules", rule)
         .replaceAll("/dev/kvm", "/dev/null");
       const result = bash(
         [body, 'printf "boot-or-signing\\n" >"$KVM_SENTINEL"'].join("\n"),
@@ -730,14 +730,14 @@ describe("mobile release CI tools", () => {
     const runParityGate = (
       candidate: "matching" | "modified" | "symlink" | "helper-modified" | "helper-missing",
     ) => {
-      const root = tempRoots.make("aurotrone-android-emulator-diagnostic-parity-");
+      const root = tempRoots.make("max-android-emulator-diagnostic-parity-");
       const trusted = path.join(root, ".mobile-release-tooling");
       const target = path.join(root, "candidate");
       const runnerTemp = path.join(root, "runner-temp");
       const sentinel = path.join(root, "setup-ran");
       fs.mkdirSync(runnerTemp);
       for (const repository of [trusted, target]) {
-        initGit(repository, { name: "Aurotrone Test", email: "test@aurotrone.invalid" });
+        initGit(repository, { name: "Max Test", email: "test@max.invalid" });
         git(repository, "config", "core.filemode", "true");
         if (repository !== target || candidate !== "helper-missing") {
           writeFile(
@@ -795,7 +795,7 @@ describe("mobile release CI tools", () => {
       .slice(accelFunctionStart, accelFunctionEnd)
       .replace("accel_check_timeout_seconds=10", "accel_check_timeout_seconds=3");
     const runAccelCheck = (emulatorSource: string) => {
-      const root = tempRoots.make("aurotrone-android-emulator-accel-check-");
+      const root = tempRoots.make("max-android-emulator-accel-check-");
       const bin = path.join(root, "bin");
       const diagnosticDir = path.join(root, "diagnostic");
       fs.mkdirSync(bin);
@@ -840,7 +840,7 @@ describe("mobile release CI tools", () => {
         preObservationDelaySeconds?: number;
       } = {},
     ) => {
-      const root = makeTempDir([], "aurotrone-android-emulator-post-deadline-");
+      const root = makeTempDir([], "max-android-emulator-post-deadline-");
       const bin = path.join(root, "bin");
       const diagnosticDir = path.join(root, "diagnostic");
       const clockPath = path.join(root, "observation-clock.txt");
@@ -873,7 +873,7 @@ describe("mobile release CI tools", () => {
             "emulator_pid=$$",
             "final_cold_boot_observation_seconds=900",
             `emulator_observation_deadline=$((SECONDS + ${deadlineSeconds}))`,
-            'export AVD_NAME="Aurotrone_Screenshots_API36"',
+            'export AVD_NAME="Max_Screenshots_API36"',
             `sleep ${preObservationDelaySeconds}`,
             'fail_after_readiness_timeout "latched readiness failure" "${INITIAL_SERIAL:-}"',
           ].join("\n"),
@@ -1007,7 +1007,7 @@ describe("mobile release CI tools", () => {
         'printf "status=%s timed_out=%s\\n" "$probe_status" "$probe_timed_out"',
       ].join("\n"),
       {
-        PROBE_OUTPUT: path.join(tempRoots.make("aurotrone-android-probe-fast-"), "probe.txt"),
+        PROBE_OUTPUT: path.join(tempRoots.make("max-android-probe-fast-"), "probe.txt"),
       },
       { timeout: 2_000 },
     );
@@ -1015,7 +1015,7 @@ describe("mobile release CI tools", () => {
     expect(fastProbe.stdout).toBe("status=0 timed_out=false\n");
     expect(Date.now() - fastProbeStartedAt).toBeLessThan(2_000);
 
-    const probeTimeoutRoot = tempRoots.make("aurotrone-android-probe-timeout-");
+    const probeTimeoutRoot = tempRoots.make("max-android-probe-timeout-");
     const probePidFile = path.join(probeTimeoutRoot, "probe.pid");
     const probeTimeout = bash(
       [
@@ -1048,7 +1048,7 @@ describe("mobile release CI tools", () => {
 
     const cleanupFunctionEnd = diagnostic.indexOf("\ntrap cleanup EXIT", cleanupFunctionStart);
     const cleanupFunction = diagnostic.slice(cleanupFunctionStart, cleanupFunctionEnd);
-    const hangingRoot = tempRoots.make("aurotrone-android-emulator-hanging-adb-");
+    const hangingRoot = tempRoots.make("max-android-emulator-hanging-adb-");
     const hangingBin = path.join(hangingRoot, "bin");
     const hangingDiagnosticDir = path.join(hangingRoot, "diagnostic");
     const adbPidFile = path.join(hangingRoot, "adb.pid");
@@ -1070,7 +1070,7 @@ describe("mobile release CI tools", () => {
         "adb_started=1",
         "final_cold_boot_observation_seconds=900",
         "emulator_observation_deadline=$((SECONDS + 3))",
-        'export AVD_NAME="Aurotrone_Screenshots_API36"',
+        'export AVD_NAME="Max_Screenshots_API36"',
         "sleep 30 &",
         "emulator_pid=$!",
         'printf "%s\\n" "$emulator_pid" >"$EMULATOR_PID_FILE"',
@@ -1162,12 +1162,12 @@ describe("mobile release CI tools", () => {
         updateExit?: number;
       } = {},
     ) => {
-      const root = tempRoots.make("aurotrone-android-apt-source-");
+      const root = tempRoots.make("max-android-apt-source-");
       const bin = path.join(root, "bin");
       const runnerTemp = path.join(root, "runner-temp");
       const diagnosticDir = path.join(root, "diagnostic");
       const aptSource = path.join(root, "ubuntu.sources");
-      const aptSourceParts = path.join(runnerTemp, "aurotrone-android-apt-sourceparts-disabled");
+      const aptSourceParts = path.join(runnerTemp, "max-android-apt-sourceparts-disabled");
       const aptLog = path.join(root, "apt.log");
       const installSentinel = path.join(root, "install-ran");
       const kvmSentinel = path.join(root, "kvm-ran");
@@ -1282,7 +1282,7 @@ describe("mobile release CI tools", () => {
         { cwd: root, timeout: 5_000 },
       );
       return {
-        adapterSentinel: path.join(runnerTemp, "aurotrone-android-tools/android-sips-linux.sh"),
+        adapterSentinel: path.join(runnerTemp, "max-android-tools/android-sips-linux.sh"),
         aptSource,
         aptSourceParts,
         calls: fs.existsSync(aptLog) ? readText(aptLog).trim().split("\n").filter(Boolean) : [],
@@ -1354,10 +1354,10 @@ describe("mobile release CI tools", () => {
     expect(xcodeIndex).toBeGreaterThanOrEqual(0);
     expect(rustIndex).toBeGreaterThan(xcodeIndex);
     expect(signingProofIndex).toBeGreaterThan(rustIndex);
-    expect(rustStep?.if).toBe("hashFiles('apps/shared/AurotroneWatchRTC/Cargo.toml') != ''");
+    expect(rustStep?.if).toBe("hashFiles('apps/shared/MaxWatchRTC/Cargo.toml') != ''");
     expectContains(
       rustStep?.run,
-      `watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' apps/shared/AurotroneWatchRTC/rust-toolchain.toml)"`,
+      `watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' apps/shared/MaxWatchRTC/rust-toolchain.toml)"`,
       'test -n "$watch_toolchain"',
       'rustup toolchain install "$watch_toolchain" --profile minimal --component rust-src',
       'echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"',
@@ -1372,7 +1372,7 @@ describe("mobile release CI tools", () => {
     });
     const signingProof = steps[signingProofIndex]?.run;
     expect(signingProof).toBeTruthy();
-    const fixtureRoot = tempRoots.make("aurotrone-ios-signing-proof-");
+    const fixtureRoot = tempRoots.make("max-ios-signing-proof-");
     const workspace = path.join(fixtureRoot, "workspace");
     const home = path.join(fixtureRoot, "home");
     const preparedBin = path.join(fixtureRoot, "prepared-bin");
@@ -1478,8 +1478,8 @@ describe("mobile release CI tools", () => {
   });
 
   it("keeps an absent-state iOS keychain post cleanup side-effect free", () => {
-    const runnerTemp = tempRoots.make("aurotrone-ios-keychain-post-runner-");
-    const workspace = tempRoots.make("aurotrone-ios-keychain-post-workspace-");
+    const runnerTemp = tempRoots.make("max-ios-keychain-post-runner-");
+    const workspace = tempRoots.make("max-ios-keychain-post-workspace-");
     fs.mkdirSync(path.join(workspace, "apps/ios"), { recursive: true });
     const fakeBin = path.join(runnerTemp, "bin");
     const bundleMarker = path.join(runnerTemp, "bundle-called");
@@ -1504,12 +1504,12 @@ describe("mobile release CI tools", () => {
     expect(
       fs
         .readdirSync(runnerTemp)
-        .some((entry) => entry.startsWith("aurotrone-ios-signing-keychain-")),
+        .some((entry) => entry.startsWith("max-ios-signing-keychain-")),
     ).toBe(false);
   });
 
   it("masks and owns both resolved iOS keychain filename forms through post cleanup", async () => {
-    const workspace = tempRoots.make("aurotrone-ios-keychain-workspace-");
+    const workspace = tempRoots.make("max-ios-keychain-workspace-");
     fs.mkdirSync(path.join(workspace, "apps/ios"), { recursive: true });
     for (const filenameSuffix of ["", "-db"] as const) {
       const fixture = keychainFixture(workspace, filenameSuffix);
@@ -1548,7 +1548,7 @@ describe("mobile release CI tools", () => {
   });
 
   it("cleans a partial iOS keychain create and refuses paths outside its ownership", async () => {
-    const workspace = tempRoots.make("aurotrone-ios-keychain-partial-workspace-");
+    const workspace = tempRoots.make("max-ios-keychain-partial-workspace-");
     fs.mkdirSync(path.join(workspace, "apps/ios"), { recursive: true });
     for (const filenameSuffix of ["", "-db"] as const) {
       const fixture = keychainFixture(workspace, filenameSuffix, true);
@@ -1561,7 +1561,7 @@ describe("mobile release CI tools", () => {
       expect(fs.existsSync(expectDefined(state.owned_root, "owned keychain root"))).toBe(false);
     }
 
-    const runnerTemp = tempRoots.make("aurotrone-ios-keychain-guard-runner-");
+    const runnerTemp = tempRoots.make("max-ios-keychain-guard-runner-");
     const env = signingEnv(workspace, runnerTemp);
     const outsidePath = path.join(runnerTemp, "outside.keychain-db");
     fs.writeFileSync(outsidePath, "not owned\n");
@@ -1601,8 +1601,8 @@ describe("mobile release CI tools", () => {
   });
 
   it("binds both iOS keychain filename forms to the configured signing team", async () => {
-    const runnerTemp = tempRoots.make("aurotrone-ios-keychain-probe-runner-");
-    const workspace = tempRoots.make("aurotrone-ios-keychain-probe-workspace-");
+    const runnerTemp = tempRoots.make("max-ios-keychain-probe-runner-");
+    const workspace = tempRoots.make("max-ios-keychain-probe-workspace-");
     writeFile(
       workspace,
       "apps/ios/Config/AppStoreSigning.json",
@@ -1638,7 +1638,7 @@ describe("mobile release CI tools", () => {
           expect(args.at(-1)).toBe(keychainPath);
           return {
             stderr: "",
-            stdout: `  1) ${identityHash} "Apple Distribution: Aurotrone Foundation (FWJYW4S8P8)"\n`,
+            stdout: `  1) ${identityHash} "Apple Distribution: Max Foundation (FWJYW4S8P8)"\n`,
           };
         }
         const probePath = args.at(-1);
@@ -1654,7 +1654,7 @@ describe("mobile release CI tools", () => {
       };
 
       await expect(probe(keychainPath, runCommand)).resolves.toEqual({
-        identity: "Apple Distribution: Aurotrone Foundation (FWJYW4S8P8)",
+        identity: "Apple Distribution: Max Foundation (FWJYW4S8P8)",
         teamId: "FWJYW4S8P8",
       });
       expect(calls.map(({ executable }) => executable)).toEqual([
@@ -1670,7 +1670,7 @@ describe("mobile release CI tools", () => {
       expect(
         fs
           .readdirSync(runnerTemp)
-          .some((entry) => entry.startsWith("aurotrone-ios-codesign-probe-")),
+          .some((entry) => entry.startsWith("max-ios-codesign-probe-")),
       ).toBe(false);
     }
 
@@ -1711,7 +1711,7 @@ describe("mobile release CI tools", () => {
   registerBoundedSignalTests();
 
   it("bounds owned child process trees", async () => {
-    const runnerTemp = tempRoots.make("aurotrone-ios-keychain-process-runner-");
+    const runnerTemp = tempRoots.make("max-ios-keychain-process-runner-");
     if (process.platform !== "win32") {
       const exerciseOwnedProcessTree = async ({
         expectedError,

@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { expect, vi } from "vitest";
 import {
   validateMentionsListResult,
@@ -10,9 +10,9 @@ import { setRuntimeConfigSnapshot } from "../config/io.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setDisplayName } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -20,7 +20,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createMentionInbox } from "./mention-inbox.js";
 import type { MentionCommittedInput, MentionInbox } from "./mention-inbox.types.js";
 import { mentionHandlers } from "./server-methods/mentions.js";
@@ -46,7 +46,7 @@ export function expectMentionError(
 
 export function mentionRoles(
   definitions: Record<string, GatewayOperatorRoleDefinition> = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     gateway: {
       roles: {
@@ -66,10 +66,10 @@ type InboxFixtureOptions = {
 
 export async function withMentionInbox(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   options: InboxFixtureOptions = {},
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: options.retainProfileCatalog !== false },
     async () => {
       const fixture = await createFixture(cfg, options);
@@ -82,7 +82,7 @@ export async function withMentionInbox(
   );
 }
 
-async function createFixture(cfg: AurotroneConfig, options: InboxFixtureOptions) {
+async function createFixture(cfg: MaxConfig, options: InboxFixtureOptions) {
   setRuntimeConfigSnapshot(cfg);
   const clock = createGatewaySchedulerClock(Date.now());
   const scheduler = createTestGatewayScheduler(clock.clock);
@@ -180,7 +180,7 @@ async function createFixture(cfg: AurotroneConfig, options: InboxFixtureOptions)
     setSession,
     async replaceSessionIdentity(sessionId = "replacement-session") {
       await setSession({ sessionId });
-      const file = statSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }), { bigint: true });
+      const file = statSync(resolveMaxAgentSqlitePath({ agentId: "main" }), { bigint: true });
       emitSessionIdentityMutation({
         agentId: "main",
         databaseIdentity: `${file.dev}:${file.ino}`,

@@ -86,13 +86,13 @@ export async function renderPanelFixture(
   }
   if (layout.columns.length) {
     await waitForSolid(() =>
-      expect(mount.querySelector("aurotrone-chat-sidebar-region")).not.toBeNull(),
+      expect(mount.querySelector("max-chat-sidebar-region")).not.toBeNull(),
     );
-    await mount.querySelector("aurotrone-chat-sidebar-region")!.updateComplete;
+    await mount.querySelector("max-chat-sidebar-region")!.updateComplete;
   }
   for (const [slot, tag] of [
-    ["workspace", "aurotrone-chat-files-panel"],
-    ["detail", "aurotrone-chat-detail-panel"],
+    ["workspace", "max-chat-files-panel"],
+    ["detail", "max-chat-detail-panel"],
   ] as const) {
     const view = definitions.find((entry) => entry.slot === slot)?.view;
     const kind = view?.detailContent?.kind;
@@ -105,9 +105,9 @@ export async function renderPanelFixture(
       await waitForSolid(() => expect(mount.querySelector(tag)).not.toBeNull());
     }
   }
-  await mount.querySelector("aurotrone-chat-files-panel")?.updateComplete;
+  await mount.querySelector("max-chat-files-panel")?.updateComplete;
   await Promise.all(
-    [...mount.querySelectorAll("aurotrone-chat-detail-panel")].map((panel) => panel.updateComplete),
+    [...mount.querySelectorAll("max-chat-detail-panel")].map((panel) => panel.updateComplete),
   );
 }
 

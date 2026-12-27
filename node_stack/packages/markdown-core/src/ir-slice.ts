@@ -1,4 +1,4 @@
-import { avoidTrailingHighSurrogateBreak } from "@aurotrone/normalization-core/utf16-slice";
+import { avoidTrailingHighSurrogateBreak } from "@max/normalization-core/utf16-slice";
 import {
   attachBlockMetadata,
   copyMarkdownListItem,

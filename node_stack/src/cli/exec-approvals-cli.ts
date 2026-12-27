@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { expectDefined } from "@max/normalization-core";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { Command } from "commander";
 import JSON5 from "json5";
 import {
@@ -26,7 +26,7 @@ import {
 } from "../../packages/terminal-core/src/table.js";
 import { isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { resolveConfiguredAgentId } from "../agents/agent-scope-config.js";
-import { readBestEffortConfig, type AurotroneConfig } from "../config/config.js";
+import { readBestEffortConfig, type MaxConfig } from "../config/config.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE, type OperatorScope } from "../gateway/method-scopes.js";
 import { readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -84,7 +84,7 @@ type NativeExecApprovalsSnapshot =
 type ExecApprovalsSnapshot = FileExecApprovalsSnapshot | NativeExecApprovalsSnapshot;
 
 type ConfigSnapshotLike = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 type ApprovalsTargetSource = "gateway" | "node" | "local";
 const APPROVALS_GET_DEFAULT_TIMEOUT_MS = 60_000;
@@ -355,7 +355,7 @@ async function loadPendingApprovals(
   const [exec, plugin, systemAgent] = await Promise.all([
     listCall("exec.approval.list"),
     listCall("plugin.approval.list"),
-    listCall("aurotrone.approval.list"),
+    listCall("max.approval.list"),
   ]);
   return [
     ...readPendingApprovalList(exec, "exec"),
@@ -566,7 +566,7 @@ function renderApprovalsSnapshot(snapshot: ExecApprovalsSnapshot, targetLabel: s
     ) {
       defaultRuntime.log(
         theme.warn(
-          "Warning: Path-only BusyBox or Toybox rules can allow shell applets. To restrict arguments, replace the broad rule with an argPattern using aurotrone approvals set.",
+          "Warning: Path-only BusyBox or Toybox rules can allow shell applets. To restrict arguments, replace the broad rule with an argPattern using max approvals set.",
         ),
       );
     }
@@ -648,7 +648,7 @@ function registerAllowlistMutationCommand(params: {
           !hasPathSelector(trimmedPattern)
         ) {
           defaultRuntime.error(
-            'Warning: Allowlist patterns match the executable only, not its arguments. If you intended to restrict arguments, use argPattern with "aurotrone approvals set". See https://docs.aurotrone.ai/tools/exec-approvals#restricting-arguments-with-argpattern',
+            'Warning: Allowlist patterns match the executable only, not its arguments. If you intended to restrict arguments, use argPattern with "max approvals set". See https://docs.max.ai/tools/exec-approvals#restricting-arguments-with-argpattern',
           );
         }
         const context = await loadWritableAllowlistAgent(opts);
@@ -931,7 +931,7 @@ export function registerExecApprovalsCli(program: Command) {
             })),
           }),
         );
-        defaultRuntime.log(theme.muted("Revoke with: aurotrone approvals grants revoke <grant-id>"));
+        defaultRuntime.log(theme.muted("Revoke with: max approvals grants revoke <grant-id>"));
       });
     });
   nodesCallOpts(grantsListCmd);
@@ -983,7 +983,7 @@ export function registerExecApprovalsCli(program: Command) {
             return {
               scopes: [],
               note: nativePolicy
-                ? "This node enforces a host-native exec policy; Aurotrone approvals-file policy math does not apply."
+                ? "This node enforces a host-native exec policy; Max approvals-file policy math does not apply."
                 : "Host approvals policy unavailable.",
             };
           }
@@ -1184,19 +1184,19 @@ export function registerExecApprovalsCli(program: Command) {
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
           [
-            'aurotrone approvals allowlist add "~/Projects/**/bin/rg"',
+            'max approvals allowlist add "~/Projects/**/bin/rg"',
             "Allowlist a local binary pattern for all agents.",
           ],
           [
-            'aurotrone approvals allowlist add --agent main --node <id|name|ip> "/usr/bin/uptime"',
+            'max approvals allowlist add --agent main --node <id|name|ip> "/usr/bin/uptime"',
             "Allowlist on a specific node/agent.",
           ],
           [
-            'aurotrone approvals allowlist add --agent "*" "/usr/bin/uname"',
+            'max approvals allowlist add --agent "*" "/usr/bin/uname"',
             "Allowlist for all agents (wildcard).",
           ],
           [
-            'aurotrone approvals allowlist remove "~/Projects/**/bin/rg"',
+            'max approvals allowlist remove "~/Projects/**/bin/rg"',
             "Remove an allowlist pattern.",
           ],
         ])}\n${formatDocsHelp("/cli/approvals")}`,

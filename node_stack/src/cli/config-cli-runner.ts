@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveManagedUnsetPathsForWrite } from "../config/config-path-mutation.js";
 import { assertConfigWriteAllowedInCurrentMode } from "../config/config-write-guard.js";
@@ -18,7 +18,7 @@ import { resolveConfigPath } from "../config/paths.js";
 import { REDACTED_SENTINEL, restoreRedactedValues } from "../config/redact-snapshot.js";
 import type { ConfigSchemaResponse } from "../config/schema.js";
 import { findSkillWorkshopPolicyWriteRefusal } from "../config/skill-workshop-plugin-migration.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { visitConfigValueTree } from "../config/value-tree.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
@@ -119,7 +119,7 @@ export async function runConfigOperations(params: {
   beforePersistentApply?: () => void;
   databaseOnly?: true;
   commit?: (
-    change: { previous: AurotroneConfig; next: AurotroneConfig },
+    change: { previous: MaxConfig; next: MaxConfig },
     replaceObjectPaths: PathSegment[][],
   ) => Promise<{ hint?: string; warnings: readonly string[] }>;
 }) {
@@ -134,9 +134,9 @@ export async function runConfigOperations(params: {
         "plugins.installs is managed by the plugin index and cannot be edited with config set.",
         "",
         "Use plugin commands instead:",
-        `  ${formatCliCommand("aurotrone plugins install <spec>")}`,
-        `  ${formatCliCommand("aurotrone plugins update <plugin-id>")}`,
-        `  ${formatCliCommand("aurotrone plugins uninstall <plugin-id>")}`,
+        `  ${formatCliCommand("max plugins install <spec>")}`,
+        `  ${formatCliCommand("max plugins update <plugin-id>")}`,
+        `  ${formatCliCommand("max plugins uninstall <plugin-id>")}`,
       ].join("\n"),
     );
   }
@@ -169,9 +169,9 @@ export async function runConfigOperations(params: {
     const subject = autoManagedTargets.map(toDotPath).join(", ");
     throw new Error(
       [
-        `${subject} is auto-managed by Aurotrone and cannot be edited; the value would be overwritten on the next config write.`,
+        `${subject} is auto-managed by Max and cannot be edited; the value would be overwritten on the next config write.`,
         "",
-        "These fields are stamped on every config write to record the Aurotrone version and timestamp that produced the file.",
+        "These fields are stamped on every config write to record the Max version and timestamp that produced the file.",
       ].join("\n"),
     );
   }
@@ -649,7 +649,7 @@ export function handleConfigMutationError(params: {
       params.runtime.error("Config change declined. No settings were saved.");
       params.runtime.error(terminalText`${message}`);
       params.runtime.error(
-        `Correct the setting above and retry. Run ${formatCliCommand("aurotrone config schema")} to inspect supported settings and values.`,
+        `Correct the setting above and retry. Run ${formatCliCommand("max config schema")} to inspect supported settings and values.`,
       );
     });
   } else {

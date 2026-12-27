@@ -9,10 +9,10 @@ export function normalizeTranscriptForMatch(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
-export const AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE = /open(?:auro|cl|flaw|clar|core)/;
+export const MAX_LIVE_TRANSCRIPT_MARKER_RE = /open(?:auro|cl|flaw|clar|core)/;
 
-export function expectAurotroneLiveTranscriptMarker(value: string): void {
-  expect(normalizeTranscriptForMatch(value)).toMatch(AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE);
+export function expectMaxLiveTranscriptMarker(value: string): void {
+  expect(normalizeTranscriptForMatch(value)).toMatch(MAX_LIVE_TRANSCRIPT_MARKER_RE);
 }
 
 export async function waitForLiveExpectation(expectation: () => void, timeoutMs = 30_000) {
@@ -94,7 +94,7 @@ export async function runRealtimeSttLiveTest(
   const transcripts: string[] = [];
   const partials: string[] = [];
   const errors: Error[] = [];
-  const expected = params.expectedNormalizedText ?? AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE;
+  const expected = params.expectedNormalizedText ?? MAX_LIVE_TRANSCRIPT_MARKER_RE;
   const session = params.provider.createSession({
     providerConfig: params.providerConfig,
     onPartial: (partial) => partials.push(partial),

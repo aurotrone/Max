@@ -3,7 +3,7 @@ import {
   normalizeAccountId,
   resolveThreadSessionKeys,
   type ResolvedAgentRoute,
-} from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/routing";
 
 export function resolveWhatsAppGroupSessionKey(params: {
   sessionKey: string;

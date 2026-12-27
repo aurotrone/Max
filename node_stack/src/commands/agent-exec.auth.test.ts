@@ -34,7 +34,7 @@ import { captureNativeSignalBridge } from "../infra/process-signal-bridge.test-s
 import { createDeferredCore } from "../shared/deferred.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { agentExecCommand } from "./agent-exec.js";
 import { runAgentExecWithMock, type AgentExecRunnerFixture } from "./agent-exec.test-helpers.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -60,10 +60,10 @@ afterEach(() => {
 
 describe("agent exec stored auth", () => {
   it("does not start a canceled retained-state agent after shared auth preparation settles", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       writeConfigMachineState("auth.sharedStore", { location: "state-db" });
       writePersistedAuthProfileStoreRaw({ version: 1, profiles: {} });
-      const stateDir = tempDirs.make("aurotrone-agent-exec-canceled-auth-");
+      const stateDir = tempDirs.make("max-agent-exec-canceled-auth-");
       const started = createDeferredCore();
       const pendingRows = createDeferredCore<AuthProfileRowRead>();
       const emptyRows: AuthProfileRowRead = {
@@ -109,8 +109,8 @@ describe("agent exec stored auth", () => {
   });
 
   it("blocks stored and external CLI credentials and omits host-command secrets under --auth-env-only", async () => {
-    const codexHome = tempDirs.make("aurotrone-agent-exec-codex-home-");
-    const normalStateDir = tempDirs.make("aurotrone-agent-exec-hidden-auth-");
+    const codexHome = tempDirs.make("max-agent-exec-codex-home-");
+    const normalStateDir = tempDirs.make("max-agent-exec-hidden-auth-");
     const agentDir = path.join(normalStateDir, "agents", "main", "agent");
     await writeFixtureJson(path.join(codexHome, "auth.json"), {
       auth_mode: "chatgpt",
@@ -119,7 +119,7 @@ describe("agent exec stored auth", () => {
     await withEnvAsync(
       {
         CODEX_HOME: codexHome,
-        AUROTRONE_STATE_DIR: normalStateDir,
+        MAX_STATE_DIR: normalStateDir,
         OPENAI_API_KEY: "test-openai-key",
         DATABASE_URL: "postgres://test.invalid/database",
       },
@@ -147,7 +147,7 @@ describe("agent exec stored auth", () => {
   });
 
   it("inherits portable shared credentials without copying them over local overrides", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", env: { OPENAI_API_KEY: undefined } },
       async (state) => {
         writeConfigMachineState("auth.sharedStore", { location: "state-db" });
@@ -168,7 +168,7 @@ describe("agent exec stored auth", () => {
         await prepareSharedAuthStoreOwnership(state.env);
         setRuntimeAuthProfileStoreSnapshot(sharedStore, state.agentDir());
         const result = await run(async () => {
-          expect(process.env.AUROTRONE_STATE_DIR).not.toBe(state.stateDir);
+          expect(process.env.MAX_STATE_DIR).not.toBe(state.stateDir);
           const store = await ensureAuthProfileStoreAsync(undefined, noExternal);
           expect(store.profiles).toEqual({
             ...localStore.profiles,
@@ -187,10 +187,10 @@ describe("agent exec stored auth", () => {
   });
 
   it("uses an overridden system-agent owner for credentials, the run, and its SQLite scope", async () => {
-    const stateDir = tempDirs.make("aurotrone-agent-exec-cfg-auth-");
+    const stateDir = tempDirs.make("max-agent-exec-cfg-auth-");
     const customAgentDir = path.join(stateDir, "custom-home");
     await fs.mkdir(customAgentDir);
-    const config = path.join(stateDir, "aurotrone.json");
+    const config = path.join(stateDir, "max.json");
     await writeFixtureJson(config, {
       agents: {
         ownership: "explicit",

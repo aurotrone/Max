@@ -11,7 +11,7 @@ import {
 const { requireVerifiedInferenceFixture, installVerifiedConfigReader, seededSession } =
   useSystemAgentGatewayTestFixture();
 
-describe("aurotrone.chat provider setup guidance", () => {
+describe("max.chat provider setup guidance", () => {
   it("returns protected Models guidance without applying a pending change or a handoff", async () => {
     installVerifiedConfigReader();
     const engine = new SystemAgentChatEngine({

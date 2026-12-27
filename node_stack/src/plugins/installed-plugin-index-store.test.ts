@@ -9,13 +9,13 @@ import {
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import * as stateDbReadOnly from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   getCurrentPluginMetadataSnapshot,
   setGatewayPluginMetadataSnapshot,
@@ -57,11 +57,11 @@ import {
 const tempDirs: string[] = [];
 afterEach(async () => {
   clearPluginMetadataLifecycleCaches();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
-const makeTempDir = () => makeTrackedTempDir("aurotrone-installed-plugin-index-store", tempDirs);
+const makeTempDir = () => makeTrackedTempDir("max-installed-plugin-index-store", tempDirs);
 const makeStore = () => indexStoreFixture(makeTempDir());
 
 function requirePersisted(index: InstalledPluginIndex | null): InstalledPluginIndex {
@@ -92,8 +92,8 @@ function makePluginFixture(configPaths?: readonly string[]) {
   fs.mkdirSync(pluginDir, { recursive: true });
   const candidate = createCandidate(pluginDir, { configPaths });
   const env = {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
   };
   return {
@@ -110,7 +110,7 @@ describe("installed plugin index persistence", () => {
       const stateDir = makeTempDir();
       const pluginDir = path.join(stateDir, "demo");
       fs.mkdirSync(pluginDir);
-      const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+      const env = { MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" };
       const config = {};
       const index = await refreshIndex({
         reason: "manual",
@@ -186,7 +186,7 @@ describe("installed plugin index persistence", () => {
 
   it("rejects a stale caller's registry refresh without replacing the successor index", async () => {
     const stateDir = makeTempDir();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const staleLease = await withLease({ env }, async (lease) => lease);
     await withLease({ env }, async (successorLease) => {
       const successorIndex = await refreshIndex({
@@ -291,7 +291,7 @@ describe("installed plugin index persistence", () => {
     const stateDir = makeTempDir();
     const filePath = storePath({ stateDir });
     await writeIndex(createIndex(), { stateDir });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
 
     const sqlite = requireNodeSqlite();
     const mutate = new sqlite.DatabaseSync(filePath);
@@ -356,13 +356,13 @@ describe("installed plugin index persistence", () => {
         installRecords: JSON.parse('{"__proto__":{"source":"bogus"}}'),
       },
     });
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         db.prepare(
           "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('plugins.installedIndex', ?, 123)",
         ).run(persistedValueJson);
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     );
 
     await expect(writeIndex(createIndex(), { stateDir })).rejects.toThrow(
@@ -375,18 +375,18 @@ describe("installed plugin index persistence", () => {
   it("preserves newer shared-state schema errors while reading the index", async () => {
     const stateDir = makeTempDir();
     await writeIndex(createIndex(), { stateDir });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const databasePath = storePath({ stateDir });
     fs.renameSync(databasePath, `${databasePath}.template`);
     fs.copyFileSync(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);
     const { DatabaseSync } = requireNodeSqlite();
     const database = new DatabaseSync(databasePath);
-    database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};`);
+    database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1};`);
     database.close();
     const schemaError = {
       name: "SqliteSchemaVersionError",
       message: expect.stringContaining(
-        `uses newer schema version ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`,
+        `uses newer schema version ${MAX_STATE_SCHEMA_VERSION + 1}`,
       ),
     };
     expect(() => loadRecordsSync({ stateDir })).toThrow(expect.objectContaining(schemaError));
@@ -416,8 +416,8 @@ describe("installed plugin index persistence", () => {
       stateDir,
       candidates: [],
       env: {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_VERSION: "2026.4.25",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_VERSION: "2026.4.25",
         VITEST: "true",
       },
     });
@@ -441,12 +441,12 @@ describe("installed plugin index install-record persistence", () => {
     "reads one row for independent projections of an invalid index: %s",
     async (order) => {
       const stateDir = makeTempDir();
-      await withLease({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }, async () => {
+      await withLease({ env: { ...process.env, MAX_STATE_DIR: stateDir } }, async () => {
         expect(await readRecords({ stateDir })).toBeNull();
         expect(readIndexSync({ stateDir })).toBeNull();
         const records = { demo: { source: "npm" as const, spec: "demo@1.0.0" } };
         await writeIndex(createIndex({ installRecords: records, plugins: [] }), { stateDir });
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               `UPDATE config_machine_state
@@ -454,7 +454,7 @@ describe("installed plugin index install-record persistence", () => {
                 WHERE state_key = 'plugins.installedIndex'`,
             ).run();
           },
-          { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+          { env: { ...process.env, MAX_STATE_DIR: stateDir } },
         );
         const { StatementSync } = requireNodeSqlite();
         let installedIndexReads = 0;
@@ -546,7 +546,7 @@ describe("installed plugin index read state", () => {
   it("preserves the original read error through both full-index readers", async () => {
     const stateDir = makeTempDir();
     const error = readError();
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingMaxStateDatabaseReadOnly");
     const asyncReadSpy = vi.spyOn(metadataWorker, "readPluginMetadataStateRow");
     for (const { read, fail } of [
       { read: readIndexSync, fail: readSpy },
@@ -587,10 +587,10 @@ describe("installed plugin index read state", () => {
     const valueJson = rowJson(createIndex({ installRecords, plugins: [] }));
     insertPersistedIndexRow(stateDir, valueJson);
     const filePath = storePath({ stateDir });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const error = readError();
     const readSpy = vi
-      .spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly")
+      .spyOn(stateDbReadOnly, "withExistingMaxStateDatabaseReadOnly")
       .mockImplementationOnce(() => {
         throw error;
       });
@@ -600,7 +600,7 @@ describe("installed plugin index read state", () => {
         reason,
         stateDir,
         candidates: [],
-        env: { AUROTRONE_VERSION: "2026.4.25", VITEST: "true" },
+        env: { MAX_VERSION: "2026.4.25", VITEST: "true" },
         ...(reason === "policy-changed" ? { installRecords } : {}),
         lease,
       });

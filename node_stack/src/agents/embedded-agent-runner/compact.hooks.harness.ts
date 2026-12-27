@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { vi, type Mock } from "vitest";
 import type { ContextEngine } from "../../context-engine/types.js";
 import * as agentToolAvailability from "../agent-tool-availability.js";
-import type { createAurotroneCodingToolsInternal } from "../agent-tools.js";
+import type { createMaxCodingToolsInternal } from "../agent-tools.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import { clearAgentHarnesses } from "../harness/registry.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -119,14 +119,14 @@ const resolveAgentConfigMock = vi.fn((_config?: unknown, _agentId?: string): unk
 let fixture: { workspaceDir: string; sessionId: string };
 export const resolveDefaultAgentDirMock = vi.fn<() => string>();
 const estimateTokensMock = vi.fn((_message?: unknown) => 10);
-export const resolveAgentHarnessPolicyMock = vi.fn(() => ({ runtime: "aurotrone" }));
+export const resolveAgentHarnessPolicyMock = vi.fn(() => ({ runtime: "max" }));
 function createSelectedAgentHarnessMock(params: {
   agentHarnessId?: string;
   agentHarnessRuntimeOverride?: string;
 }): AgentHarness {
   const configured = resolveAgentHarnessPolicyMock() as { runtime?: string };
   const id =
-    params.agentHarnessId ?? params.agentHarnessRuntimeOverride ?? configured.runtime ?? "aurotrone";
+    params.agentHarnessId ?? params.agentHarnessRuntimeOverride ?? configured.runtime ?? "max";
   return {
     id,
     label: `${id} test harness`,
@@ -218,7 +218,7 @@ function createMockCompactionSession() {
 export const createAgentSessionMock = vi.fn(async (..._args: [unknown?, unknown?]) => ({
   session: createMockCompactionSession(),
 }));
-export const createAurotroneCodingToolsMock = vi.fn<typeof createAurotroneCodingToolsInternal>(
+export const createMaxCodingToolsMock = vi.fn<typeof createMaxCodingToolsInternal>(
   () => [],
 );
 const buildEmbeddedExtensionFactoriesMock = vi.fn<
@@ -412,7 +412,7 @@ function resetCompactSessionStateMocks(): void {
   resolveSandboxContextMock.mockReset();
   maybeCompactAgentHarnessSessionMock.mockReset();
   resolveAgentHarnessPolicyMock.mockReset();
-  resolveAgentHarnessPolicyMock.mockReturnValue({ runtime: "aurotrone" });
+  resolveAgentHarnessPolicyMock.mockReturnValue({ runtime: "max" });
   selectAgentHarnessMock.mockReset();
   selectAgentHarnessForPreparedModelProvidersMock.mockReset();
   resolveContextWindowInfoMock.mockReset();
@@ -464,8 +464,8 @@ export function resetCompactHooksHarnessMocks(workspaceDir: string, sessionId = 
 
   triggerInternalHookMock.mockReset();
   resetCompactSessionStateMocks();
-  createAurotroneCodingToolsMock.mockReset();
-  createAurotroneCodingToolsMock.mockReturnValue([]);
+  createMaxCodingToolsMock.mockReset();
+  createMaxCodingToolsMock.mockReturnValue([]);
   guardSessionManagerMock.mockReset();
   applyAgentCompactionSettingsFromConfigMock.mockReset();
   createPreparedEmbeddedAgentSettingsManagerMock.mockReset();
@@ -602,7 +602,7 @@ export async function loadCompactHooksHarness(options: { durableSession?: boolea
   }
 
   vi.doMock("../models-config.js", () => ({
-    ensureAurotroneModelsJson: vi.fn(async () => {}),
+    ensureMaxModelsJson: vi.fn(async () => {}),
   }));
 
   vi.doMock("../prepared-model-runtime.js", () => ({
@@ -693,13 +693,13 @@ export async function loadCompactHooksHarness(options: { durableSession?: boolea
   }));
 
   vi.doMock("../docs-path.js", () => ({
-    resolveAurotroneReferencePaths: vi.fn(async () => ({
+    resolveMaxReferencePaths: vi.fn(async () => ({
       docsPath: undefined,
       sourcePath: undefined,
     })),
   }));
 
-  mockCompactHooksTools(createAurotroneCodingToolsMock);
+  mockCompactHooksTools(createMaxCodingToolsMock);
 
   vi.doMock("./replay-history.js", () => ({
     sanitizeSessionHistory: sanitizeSessionHistoryMock,

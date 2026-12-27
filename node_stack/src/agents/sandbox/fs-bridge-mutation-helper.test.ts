@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { GUEST_FILESYSTEM_PYTHON } from "@aurotrone/fs-safe/guest";
+import { GUEST_FILESYSTEM_PYTHON } from "@max/fs-safe/guest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { buildPinnedMutationPlan } from "./fs-bridge-mutation-helper.js";
@@ -31,7 +31,7 @@ function runWritePlan(args: string[], input?: string) {
     mkdir: args[4] === "1",
   });
 
-  return spawnSync("/bin/sh", ["-c", plan.script, "aurotrone-sandbox-fs", ...(plan.args ?? [])], {
+  return spawnSync("/bin/sh", ["-c", plan.script, "max-sandbox-fs", ...(plan.args ?? [])], {
     input,
     encoding: "utf8",
     stdio: ["pipe", "pipe", "pipe"],
@@ -82,7 +82,7 @@ describe("sandbox pinned mutation helper", () => {
   let workspace: string;
 
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-mutation-helper-");
+    root = tempDirs.make("max-mutation-helper-");
     workspace = path.join(root, "workspace");
     await fs.mkdir(workspace, { recursive: true });
   });

@@ -1,9 +1,9 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import type {
   ControlUiHost,
   ControlUiSessionListResult,
   ControlUiSessionListSubscription,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { workboardHost } from "../../host.ts";
 import { formatUiError } from "../format-error.ts";

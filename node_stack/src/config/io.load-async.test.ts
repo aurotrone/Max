@@ -16,9 +16,9 @@ import {
 } from "../plugins/bundled-discovery-state.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withoutMainThreadSql as withoutMainSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as configContext from "./io.context.js";
@@ -36,7 +36,7 @@ vi.mock("../infra/shell-env.js", async (importOriginal) => ({
   loadShellEnvFallback: shell.load,
 }));
 
-const workerRoots = createSuiteTempRootTracker({ prefix: "aurotrone-config-load-workers-" });
+const workerRoots = createSuiteTempRootTracker({ prefix: "max-config-load-workers-" });
 const workers = createConfigIoWorkerFixture();
 beforeAll(async () => {
   await workers.setup(await workerRoots.setup());
@@ -50,24 +50,24 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     shell.load.mockReset();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     clearBundledDiscoveryModeMemo();
     cleanup();
   }),
 );
 
 function fixture(config?: unknown) {
-  const home = dirs.make("aurotrone-config-async-");
+  const home = dirs.make("max-config-async-");
   const bundled = path.join(home, "bundled");
   fs.mkdirSync(bundled);
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   if (config !== undefined) {
     fs.writeFileSync(configPath, typeof config === "string" ? config : JSON.stringify(config));
   }
   const env: NodeJS.ProcessEnv = {
     HOME: home,
-    AUROTRONE_STATE_DIR: home,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_STATE_DIR: home,
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
     VITEST: "true",
   };
   const options = {
@@ -96,18 +96,18 @@ async function pendingFixture() {
   const pending = {
     pluginId: "fixture-plugin",
     reason: "Synthetic pending migration",
-    command: "aurotrone plugins install @example/fixture-plugin",
+    command: "max plugins install @example/fixture-plugin",
     configPaths: [["session", "store"]],
     validationExcludedPaths: [["session", "store"]],
   };
   await recordDeferredPluginMigrations({ env: options.env, pending: [pending] });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return {
     options,
     source,
     raw,
     pending,
-    databasePath: resolveAurotroneStateSqlitePath(options.env),
+    databasePath: resolveMaxStateSqlitePath(options.env),
   };
 }
 
@@ -204,7 +204,7 @@ it("offline reads consume canonical config without reading pending migrations or
         `${file}: before=${before?.length ?? "absent"}, after=${after?.length ?? "absent"}`,
       ).toBe(true);
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     clearBundledDiscoveryModeMemo();
   }
   expect(
@@ -267,8 +267,8 @@ it.each(["full", "core-only"] as const)(
         expect.objectContaining({
           env,
           expectedKeys: expect.arrayContaining([
-            "AUROTRONE_GATEWAY_TOKEN",
-            "AUROTRONE_GATEWAY_PASSWORD",
+            "MAX_GATEWAY_TOKEN",
+            "MAX_GATEWAY_PASSWORD",
           ]),
         }),
       );
@@ -387,7 +387,7 @@ it("keeps core-only model defaults out of synchronous plugin discovery", async (
   configHealth.patchConfigHealthEntryToStore(options, options.configPath, {
     lastObservedSuspiciousSignature: "fixture-state",
   });
-  for (const key of ["HOME", "AUROTRONE_STATE_DIR", "AUROTRONE_BUNDLED_PLUGINS_DIR"] as const) {
+  for (const key of ["HOME", "MAX_STATE_DIR", "MAX_BUNDLED_PLUGINS_DIR"] as const) {
     vi.stubEnv(key, options.env[key]);
   }
   try {

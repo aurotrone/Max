@@ -1,6 +1,6 @@
-import { extractBalancedJsonPrefix } from "@aurotrone/normalization-core";
-import { safeParseJson, safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { extractBalancedJsonPrefix } from "@max/normalization-core";
+import { safeParseJson, safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { mapAssistantMessageStream } from "../../../llm/utils/stream-wrapper.js";
 import { normalizeProviderId } from "../../model-selection.js";
 import type { StreamFn } from "../../runtime/index.js";

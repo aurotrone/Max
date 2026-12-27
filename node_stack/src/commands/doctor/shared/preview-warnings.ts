@@ -1,7 +1,7 @@
 import {
   asOptionalRecord,
   isRecord as hasRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   listAgentEntries,
   listAgentEntriesWithSource,
@@ -19,8 +19,8 @@ import {
   isToolAllowedByPolicyName,
 } from "../../../agents/tool-policy-match.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../../../agents/tool-policy.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type {
   AgentToolsConfig,
   ToolPolicyConfig,
@@ -31,7 +31,7 @@ import { collectChannelRouteTargets } from "../../../routing/channel-route-targe
 import type { BlockedLegacyOpenAICodexProviderPlan } from "./legacy-config-migrations.runtime.models.js";
 
 function resolveMessageToolAvailability(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   globalTools?: ToolsConfig;
   agentTools?: AgentToolsConfig;
@@ -75,7 +75,7 @@ function resolveMessageToolAvailability(params: {
 
 const SOURCE_REPLY_RUNTIME_MESSAGE_ALLOW = ["message"];
 
-function collectUnavailableSourceReplyTargets(cfg: AurotroneConfig): string[] {
+function collectUnavailableSourceReplyTargets(cfg: MaxConfig): string[] {
   const agents = listAgentEntries(cfg).filter(hasRecord);
   if (agents.length === 0) {
     const available = resolveMessageToolAvailability({
@@ -98,16 +98,16 @@ function collectUnavailableSourceReplyTargets(cfg: AurotroneConfig): string[] {
   });
 }
 
-function listAgentRecords(cfg: AurotroneConfig) {
+function listAgentRecords(cfg: MaxConfig) {
   return listAgentEntriesWithSource(cfg).map(({ entry }) => entry);
 }
 
-function hasPluginLoadPaths(cfg: AurotroneConfig): boolean {
+function hasPluginLoadPaths(cfg: MaxConfig): boolean {
   const load = asOptionalRecord(asOptionalRecord(cfg.plugins)?.load);
   return Array.isArray(load?.paths) && load.paths.length > 0;
 }
 
-function hasSubagentAllowlistConfig(cfg: AurotroneConfig): boolean {
+function hasSubagentAllowlistConfig(cfg: MaxConfig): boolean {
   if (Array.isArray(cfg.agents?.defaults?.subagents?.allowAgents)) {
     return true;
   }
@@ -122,7 +122,7 @@ function hasSafeBins(exec: unknown): boolean {
   return Array.isArray(safeBins) && safeBins.length > 0;
 }
 
-function hasConfiguredSafeBins(cfg: AurotroneConfig): boolean {
+function hasConfiguredSafeBins(cfg: MaxConfig): boolean {
   return (
     hasSafeBins(cfg.tools?.exec) ||
     listAgentRecords(cfg).some((agent) =>
@@ -138,7 +138,7 @@ function formatTargets(targets: string[]): string {
   return `${targets.slice(0, 2).join(", ")}, and ${targets.length - 2} more`;
 }
 
-function collectVisibleReplyToolPolicyWarnings(cfg: AurotroneConfig): string[] {
+function collectVisibleReplyToolPolicyWarnings(cfg: MaxConfig): string[] {
   const groupPolicy = cfg.messages?.groupChat?.visibleReplies;
   const globalPolicy = cfg.messages?.visibleReplies;
   const policies: Array<{ path: string; fallback: string }> = [];
@@ -158,11 +158,11 @@ function collectVisibleReplyToolPolicyWarnings(cfg: AurotroneConfig): string[] {
         ({ path, fallback }) =>
           `- ${path} is set to "message_tool", but the message tool is unavailable for ${formatTargets(
             targets,
-          )}; Aurotrone falls back to automatic ${fallback} replies, so normal replies may post to the source chat. Enable the message tool or set ${path} to "automatic".`,
+          )}; Max falls back to automatic ${fallback} replies, so normal replies may post to the source chat. Enable the message tool or set ${path} to "automatic".`,
       );
 }
 
-function collectChannelBoundMessageToolPolicyWarnings(cfg: AurotroneConfig): string[] {
+function collectChannelBoundMessageToolPolicyWarnings(cfg: MaxConfig): string[] {
   return collectChannelRouteTargets(cfg).flatMap((target) => {
     const agentTools = resolveAgentConfig(cfg, target.agentId)?.tools;
     const runtimeMayAllowMessage =
@@ -344,10 +344,10 @@ function resolveInheritedProviderPolicyForPreview(
 type DoctorPreviewNotes = { infoNotes: string[]; warningNotes: string[] };
 
 export async function resolveDoctorChannelPreviewConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   allowExec?: boolean;
-}): Promise<{ cfg: AurotroneConfig; diagnostics: string[] }> {
+}): Promise<{ cfg: MaxConfig; diagnostics: string[] }> {
   const [{ resolveCommandSecretRefsViaGateway }, { getConfiguredChannelsCommandSecretTargetIds }] =
     await Promise.all([
       import("../../../cli/command-secret-gateway.js"),
@@ -370,7 +370,7 @@ export async function resolveDoctorChannelPreviewConfig(params: {
 
 export async function collectDoctorPreviewNotes(params: {
   cfg: unknown;
-  activationSourceConfig?: AurotroneConfigWithLegacyRoster;
+  activationSourceConfig?: MaxConfigWithLegacyRoster;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
   allowExec?: boolean;

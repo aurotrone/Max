@@ -1,4 +1,4 @@
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL_SIZE_BYTES,
   DEFAULT_LLAMA_CPP_MODEL_CACHE_FILE,
@@ -407,7 +407,7 @@ export function recommendLlamaCppModel(
     );
   }
   explanation.push(
-    'Configure an existing GGUF or external server. For local memory search without a chat model, an embedding-only local server (about 0.3 GB for the default embedding model) can fit instead. Set memory.search.provider to "local" with aurotrone config set memory.search.provider local, then re-run aurotrone models auth login --provider llama-cpp --method local using the same profile for both commands.',
+    'Configure an existing GGUF or external server. For local memory search without a chat model, an embedding-only local server (about 0.3 GB for the default embedding model) can fit instead. Set memory.search.provider to "local" with max config set memory.search.provider local, then re-run max models auth login --provider llama-cpp --method local using the same profile for both commands.',
   );
   return { kind: "unavailable", reason: explanation.join(" ") };
 }

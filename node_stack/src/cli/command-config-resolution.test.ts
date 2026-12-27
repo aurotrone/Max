@@ -62,12 +62,12 @@ describe("resolveCommandConfigWithSecrets", () => {
       commandName: "message",
       targetIds: new Set(["channels.telegram.token"]),
       autoEnable: true,
-      env: { AUROTRONE_AUTO_ENABLE: "1" },
+      env: { MAX_AUTO_ENABLE: "1" },
     });
 
     expect(mocks.applyPluginAutoEnable).toHaveBeenCalledWith({
       config: resolvedConfig,
-      env: { AUROTRONE_AUTO_ENABLE: "1" },
+      env: { MAX_AUTO_ENABLE: "1" },
     });
     expect(result.effectiveConfig).toBe(effectiveConfig);
   });

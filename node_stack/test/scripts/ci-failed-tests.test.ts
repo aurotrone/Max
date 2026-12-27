@@ -30,7 +30,7 @@ const run = {
   path: ".github/workflows/ci.yml",
   status: "completed",
   run_number: 10,
-  html_url: "https://github.com/aurotrone/aurotrone/actions/runs/100",
+  html_url: "https://github.com/max/Max/actions/runs/100",
 };
 const failure = (file: string, tests: string[] = [], classification = "new") => ({
   job: "checks-node",
@@ -41,7 +41,7 @@ const failure = (file: string, tests: string[] = [], classification = "new") => 
   reason: "Matching main job passed",
 });
 const file = "src/gateway/server.sessions.abort-authorization.test.ts";
-const repo = "aurotrone/aurotrone";
+const repo = "max/Max";
 const job = (id: number, name: string, conclusion = "failure", checkRun?: number) => ({
   id,
   name,
@@ -79,7 +79,7 @@ function failureApi(
 it.each(["modern", "legacy"])(
   "reads current failures and colored logs through the CLI (%s)",
   (mode) => {
-    const directory = tempDirs.make("aurotrone-ci-failures-");
+    const directory = tempDirs.make("max-ci-failures-");
     const executable = path.join(directory, "gh");
     writeFileSync(
       executable,
@@ -154,8 +154,8 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
   }>();
   const argv = process.argv;
   const exitCode = process.exitCode;
-  const fixtureEnv = testRunnerFixtureEnv({ AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" });
-  for (const key of ["CI", "GITHUB_ACTIONS", "AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
+  const fixtureEnv = testRunnerFixtureEnv({ MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" });
+  for (const key of ["CI", "GITHUB_ACTIONS", "MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
     vi.stubEnv(key, fixtureEnv[key]);
   }
   const reported = Promise.withResolvers<string>();
@@ -185,7 +185,7 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
       if (args[1] === "--help") {
         return "--allow-escape-sequences";
       }
-      if (args[1] === "repos/aurotrone/aurotrone/actions/runs/100") {
+      if (args[1] === "repos/max/Max/actions/runs/100") {
         return JSON.stringify(run);
       }
       if (args[1] === `repos/${repo}/check-runs/501/annotations?per_page=100&page=1`) {
@@ -197,7 +197,7 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
           },
         ]);
       }
-      const result = await api(args[1]!.replace(/^repos\/aurotrone\/aurotrone/, ""));
+      const result = await api(args[1]!.replace(/^repos\/max\/max/, ""));
       return typeof result === "string" ? result : JSON.stringify(result);
     },
   }));
@@ -215,7 +215,7 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
     expect(child).toMatchObject({
       command: "pnpm",
       args: ["test", file, "--", "-t", "native session > denies"],
-      options: { env: { AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" } },
+      options: { env: { MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" } },
     });
     expect(child.options.env?.CI).toBeUndefined();
     expect(child.options.env?.GITHUB_ACTIONS).toBeUndefined();
@@ -337,7 +337,7 @@ it("shares classifier evidence, excludes control jobs, and explains non-Vitest f
     steppedJob(2, "check-docs"),
     steppedJob(3, "custom-e2e", "timed_out"),
     steppedJob(4, "pr-failure-report"),
-    steppedJob(5, "aurotrone/ci-gate"),
+    steppedJob(5, "max/ci-gate"),
     steppedJob(6, "checks-node-old"),
   ];
   const main = {

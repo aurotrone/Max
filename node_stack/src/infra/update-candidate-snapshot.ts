@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { ensureAbsoluteDirectory } from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { ensureAbsoluteDirectory } from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { redactSupportString } from "../logging/diagnostic-support-redaction.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
@@ -112,7 +112,7 @@ function measureSnapshotCapacity(
 }
 
 type InitialSnapshotParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 };
@@ -224,7 +224,7 @@ async function allocateSnapshotRoot(
           throw ensured.error;
         }
         directory = await fs.realpath(
-          await createPrivateSqliteTempDirectory(root, "aurotrone-update-canary-"),
+          await createPrivateSqliteTempDirectory(root, "max-update-canary-"),
         );
       }
       capacity.reason = candidate.kind;
@@ -249,7 +249,7 @@ async function allocateSnapshotRoot(
 }
 
 export async function prepareUpdateCandidateStateSnapshot(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   candidateRoot: string;
   sourceBundledPlugins?: UpdateCandidateBundledSource;
   stateDir: string;
@@ -349,12 +349,12 @@ export async function prepareUpdateCandidateStateSnapshot(params: {
     params.signal?.throwIfAborted();
     params.assertCurrent?.();
     const sourceSelectors =
-      params.env.AUROTRONE_STATE_DIR?.trim() || params.env.AUROTRONE_CONFIG_PATH?.trim()
+      params.env.MAX_STATE_DIR?.trim() || params.env.MAX_CONFIG_PATH?.trim()
         ? {
-            AUROTRONE_STATE_DIR: params.env.AUROTRONE_STATE_DIR,
-            AUROTRONE_CONFIG_PATH: params.env.AUROTRONE_CONFIG_PATH,
+            MAX_STATE_DIR: params.env.MAX_STATE_DIR,
+            MAX_CONFIG_PATH: params.env.MAX_CONFIG_PATH,
           }
-        : { AUROTRONE_STATE_DIR: params.stateDir };
+        : { MAX_STATE_DIR: params.stateDir };
     let workerTermination = "exit";
     let budgetSignal: AbortSignal | undefined;
     const outcome = await withUpdateCandidateIoBudget(
@@ -396,13 +396,13 @@ export async function prepareUpdateCandidateStateSnapshot(params: {
               fullIntegrityCheck: params.fullIntegrityCheck,
               env: {
                 HOME: params.env.HOME,
-                AUROTRONE_HOME: params.env.AUROTRONE_HOME,
+                MAX_HOME: params.env.MAX_HOME,
                 USERPROFILE: params.env.USERPROFILE,
                 ...sourceSelectors,
-                AUROTRONE_AGENT_DIR: params.env.AUROTRONE_AGENT_DIR,
+                MAX_AGENT_DIR: params.env.MAX_AGENT_DIR,
                 PI_CODING_AGENT_DIR: params.env.PI_CODING_AGENT_DIR,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: params.env.AUROTRONE_BUNDLED_PLUGINS_DIR,
-                AUROTRONE_DISABLE_BUNDLED_PLUGINS: params.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS,
+                MAX_BUNDLED_PLUGINS_DIR: params.env.MAX_BUNDLED_PLUGINS_DIR,
+                MAX_DISABLE_BUNDLED_PLUGINS: params.env.MAX_DISABLE_BUNDLED_PLUGINS,
               },
             }),
             baseEnv: workerEnv,

@@ -6,8 +6,8 @@ import type {
   TerminalExitEvent,
   TerminalOpenParams,
   TerminalSessionInfo,
-} from "@aurotrone/gateway-protocol";
-import { readNonEmptyStringPreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/gateway-protocol";
+import { readNonEmptyStringPreservingWhitespace } from "@max/normalization-core/string-coerce";
 import { BoundedBuffer } from "../../../../src/shared/bounded-buffer.ts";
 import { t } from "../../i18n/index.ts";
 import { registerTerminalEnglish } from "../../i18n/locales/en-terminal.ts";
@@ -30,7 +30,7 @@ export interface TerminalGatewayClient {
 }
 
 export type TerminalOpenResult = Omit<TerminalAttachResult, "buffer" | "seq">;
-export type { TerminalSessionInfo } from "@aurotrone/gateway-protocol";
+export type { TerminalSessionInfo } from "@max/gateway-protocol";
 
 type TerminalExitInfo = {
   exitCode: number | null;

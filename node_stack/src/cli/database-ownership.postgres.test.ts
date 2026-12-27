@@ -5,8 +5,8 @@ import { expect, it } from "vitest";
 import { postgresStoreNamespace } from "../infra/database-engine/postgres-schema.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { usePostgresTestHarness } from "../infra/postgres-sync/postgres.test-support.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { STATE_SUPERVISION_KEY } from "../state/aurotrone-state-ownership.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { STATE_SUPERVISION_KEY } from "../state/max-state-ownership.js";
 import { runStateOwnerCli, stateOwnerEnv } from "./cli-process-fixture.test-support.js";
 
 const fixture = usePostgresTestHarness("ownstat");
@@ -14,9 +14,9 @@ const fixture = usePostgresTestHarness("ownstat");
 it.skipIf(!fixture.connection)("reports the persisted PostgreSQL ownership claim", async () => {
   const env = stateOwnerEnv(fixture.directories.make("oc-postgres-owner-"));
   fs.writeFileSync(
-    env.AUROTRONE_CONFIG_PATH!,
+    env.MAX_CONFIG_PATH!,
     JSON.stringify({
-      env: { vars: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR } },
+      env: { vars: { MAX_STATE_DIR: env.MAX_STATE_DIR } },
       database: {
         engine: "postgres",
         postgres: { connection: fixture.connection, schemaPrefix: fixture.prefix },
@@ -24,15 +24,15 @@ it.skipIf(!fixture.connection)("reports the persisted PostgreSQL ownership claim
     }),
   );
 
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const storeId = randomUUID();
   const namespace = postgresStoreNamespace(fixture.prefix, "state", storeId);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   {
     using anchor = openNodeSqliteDatabase(databasePath);
-    anchor.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+    anchor.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
     anchor
-      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
       .run(storeId, namespace);
   }
   const prepared = await runStateOwnerCli(env, [
@@ -54,7 +54,7 @@ it.skipIf(!fixture.connection)("reports the persisted PostgreSQL ownership claim
   );
 
   const anchor = fs.readFileSync(databasePath);
-  for (const statusEnv of [env, { ...env, AUROTRONE_STATE_DIR: undefined }]) {
+  for (const statusEnv of [env, { ...env, MAX_STATE_DIR: undefined }]) {
     const result = await runStateOwnerCli(statusEnv, ["database", "ownership", "status", "--json"]);
     expect(result.code, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual({ databasePath, status: "external", ownership });

@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
+import "./test-helpers/fast-max-tools.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
@@ -12,7 +12,7 @@ import {
   finalizeAgentToolAvailability,
   isAgentToolExecutionAvailable,
 } from "./agent-tool-availability.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { getFinishedSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { pinExecToolTarget } from "./exec-tool-target-pinning.js";
@@ -20,7 +20,7 @@ import { resolveExecToolConfig } from "./lazy-exec-tool.js";
 
 function createExecHostDefaultsConfig(
   agents: Array<{ id: string; execHost?: "auto" | "gateway" | "sandbox" }>,
-): AurotroneConfig {
+): MaxConfig {
   return {
     tools: {
       exec: {
@@ -47,7 +47,7 @@ function createExecHostDefaultsConfig(
   };
 }
 
-function requireExecTool(tools: ReturnType<typeof createAurotroneCodingTools>) {
+function requireExecTool(tools: ReturnType<typeof createMaxCodingTools>) {
   const execTool = tools.find((tool) => tool.name === "exec");
   if (!execTool) {
     throw new Error("expected exec tool");
@@ -89,13 +89,13 @@ describe("Agent-specific exec tool defaults", () => {
   ])(
     "carries $agentId's effective exec timeout through assembled node projection",
     ({ agentId, runtimeTimeoutSec, expectedMs, zeroMs }) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: { exec: { timeoutSeconds: 45 } },
         agents: {
           entries: { main: { tools: { exec: { timeoutSeconds: 120 } } }, helper: {} },
         },
       };
-      const tools = createAurotroneCodingTools({
+      const tools = createMaxCodingTools({
         config,
         agentId,
         exec: { timeoutSec: runtimeTimeoutSec },
@@ -112,7 +112,7 @@ describe("Agent-specific exec tool defaults", () => {
     vi.useFakeTimers({
       toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"],
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       tools: { exec: { host: "gateway", mode: "full", cleanupMs: 60_000 } },
       agents: {
         ownership: "explicit",
@@ -120,7 +120,7 @@ describe("Agent-specific exec tool defaults", () => {
       },
     };
     const toolsFor = (agentId: string) =>
-      createAurotroneCodingTools({
+      createMaxCodingTools({
         config,
         sessionKey: `agent:${agentId}:main`,
         exec: { backgroundMs: 0, notifyOnExit: false },
@@ -214,7 +214,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   describe("tools.byProvider exec ceiling", () => {
-    const ceilingConfig = (mode: "deny" | "auto"): AurotroneConfig => ({
+    const ceilingConfig = (mode: "deny" | "auto"): MaxConfig => ({
       tools: {
         exec: { host: "gateway", mode: "full" },
         byProvider: { "local-llm/small": { exec: { mode } } },
@@ -225,8 +225,8 @@ describe("Agent-specific exec tool defaults", () => {
       risk: "high",
       rationale: "fixture denial",
     }));
-    const toolsForModel = (config: AurotroneConfig, modelProvider: string, modelId: string) =>
-      createAurotroneCodingTools({
+    const toolsForModel = (config: MaxConfig, modelProvider: string, modelId: string) =>
+      createMaxCodingTools({
         config,
         sessionKey: "agent:main:main",
         modelProvider,
@@ -273,7 +273,7 @@ describe("Agent-specific exec tool defaults", () => {
   it.each(["configuration", "turn"])(
     "runs exec synchronously when process is denied by %s",
     async (restriction) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         tools: {
           deny: restriction === "configuration" ? ["process"] : [],
           exec: {
@@ -283,7 +283,7 @@ describe("Agent-specific exec tool defaults", () => {
         },
       };
 
-      const tools = createAurotroneCodingTools({
+      const tools = createMaxCodingTools({
         config: cfg,
         sessionKey: "agent:main:main",
         ...createTempAgentDirs("test-main"),
@@ -307,7 +307,7 @@ describe("Agent-specific exec tool defaults", () => {
   );
 
   it("makes exec completion-only when the final runtime allowlist removes process", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -341,7 +341,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("routes implicit auto exec to gateway without a sandbox runtime", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -363,7 +363,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("passes normalized exec mode defaults into the exec tool", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -384,7 +384,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("ignores per-call legacy security when configured mode is full", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -406,7 +406,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("preserves mode-derived security for partial agent exec overrides", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -439,7 +439,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("lets session legacy exec overrides clear inherited mode", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {
         tools: {
           exec: {
@@ -464,7 +464,7 @@ describe("Agent-specific exec tool defaults", () => {
   });
 
   it("fails closed when exec host=sandbox is requested without sandbox runtime", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: {},
       sessionKey: "agent:main:main",
       ...createTempAgentDirs("test-main-fail-closed"),
@@ -484,7 +484,7 @@ describe("Agent-specific exec tool defaults", () => {
       { id: "helper" },
     ]);
 
-    const mainTools = createAurotroneCodingTools({
+    const mainTools = createMaxCodingTools({
       config: cfg,
       sessionKey: "agent:main:main",
       ...createTempAgentDirs("test-main-exec-defaults"),
@@ -503,7 +503,7 @@ describe("Agent-specific exec tool defaults", () => {
       }),
     ).rejects.toThrow("exec host not allowed");
 
-    const helperTools = createAurotroneCodingTools({
+    const helperTools = createMaxCodingTools({
       config: cfg,
       sessionKey: "agent:helper:main",
       ...createTempAgentDirs("test-helper-exec-defaults"),
@@ -527,7 +527,7 @@ describe("Agent-specific exec tool defaults", () => {
   it("applies explicit agentId exec defaults when sessionKey is opaque", async () => {
     const cfg = createExecHostDefaultsConfig([{ id: "main", execHost: "gateway" }]);
 
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: cfg,
       agentId: "main",
       sessionKey: "run-opaque-123",

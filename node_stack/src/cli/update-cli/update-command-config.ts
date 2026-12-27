@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { asNullableRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { asNullableRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import type {
   LegacyConfigUpdatePlan,
@@ -24,7 +24,7 @@ import type { ConfigWriteOptions } from "../../config/io.types.js";
 import { asResolvedSourceConfig, asRuntimeConfig } from "../../config/materialize.js";
 import { resolveConfigPath, resolveIncludeRoots } from "../../config/paths.js";
 import { withPluginCohortConfigCapture } from "../../config/plugin-cohort-recovery.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.max.js";
 import { shouldWarnOnTouchedVersion } from "../../config/version.js";
 import { composeConfigWriteAssertions } from "../../config/write-authority.js";
 import { withConfigWriteLock } from "../../config/write-lock.js";
@@ -36,7 +36,7 @@ import type { PreUpdateConfigRestoreInput } from "../../infra/update-post-core-c
 import { loadPluginCohortRecovery } from "../../infra/update-run-recovery-store.js";
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { VERSION } from "../../version.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { captureUpdateCommandExecutorAuthority } from "./update-command-executor.js";
@@ -74,7 +74,7 @@ export async function readUpdateConfigFileSnapshot(
 ) {
   const deferredPluginMigrations =
     options.deferredPluginMigrations ??
-    (await withUpdateStateCorruptionContext(resolveAurotroneStateSqlitePath(process.env), () =>
+    (await withUpdateStateCorruptionContext(resolveMaxStateSqlitePath(process.env), () =>
       readDeferredPluginMigrationsAsync(),
     ));
   return await readConfigFileSnapshot({ ...options, deferredPluginMigrations });
@@ -87,7 +87,7 @@ export function capturePreUpdateSourceConfig(
     ? {
         sourceConfig: snapshot.sourceConfig,
         authoredConfig: isRecord(snapshot.parsed)
-          ? (snapshot.parsed as AurotroneConfig) // SAFETY: the valid snapshot has validated this authored record.
+          ? (snapshot.parsed as MaxConfig) // SAFETY: the valid snapshot has validated this authored record.
           : snapshot.sourceConfig,
       }
     : undefined;
@@ -202,7 +202,7 @@ function restoreDroppedPreUpdateChannels(
   const nextConfig = {
     ...snapshot.sourceConfig,
     channels: restoredChannels,
-  } as AurotroneConfig;
+  } as MaxConfig;
   return {
     snapshot: {
       ...createUpdatedConfigSnapshot(snapshot, nextConfig),
@@ -390,7 +390,7 @@ export async function preparePostCorePluginConfig(params: {
 
 function createUpdatedConfigSnapshot(
   snapshot: ConfigFileSnapshot,
-  next: AurotroneConfig,
+  next: MaxConfig,
 ): ConfigFileSnapshot {
   if (!snapshot.valid) {
     return snapshot;
@@ -535,11 +535,11 @@ async function readPostCoreSourceConfigFile(
     const { sourceConfig, authoredConfig } = parsed.parsed;
     if (isRecord(sourceConfig) && isRecord(authoredConfig)) {
       return {
-        sourceConfig: sourceConfig as AurotroneConfig,
-        authoredConfig: authoredConfig as AurotroneConfig,
+        sourceConfig: sourceConfig as MaxConfig,
+        authoredConfig: authoredConfig as MaxConfig,
       };
     }
-    const authored = parsed.parsed as AurotroneConfig;
+    const authored = parsed.parsed as MaxConfig;
     let resolvedSourceConfig = authored;
     if (options?.configPath) {
       try {
@@ -550,7 +550,7 @@ async function readPostCoreSourceConfigFile(
           onMissing: () => undefined,
         });
         if (isRecord(resolved)) {
-          resolvedSourceConfig = resolved as AurotroneConfig;
+          resolvedSourceConfig = resolved as MaxConfig;
         }
       } catch {}
     }

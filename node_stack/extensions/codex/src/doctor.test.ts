@@ -2,10 +2,10 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { HealthCheck, AurotroneConfig } from "aurotrone/plugin-sdk/health";
-import { killProcessTree, resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { HealthCheck, MaxConfig } from "max/plugin-sdk/health";
+import { killProcessTree, resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import * as managedBinary from "./app-server/managed-binary.js";
 import { CODEX_APP_SERVER_VERSION } from "./app-server/version.js";
@@ -17,7 +17,7 @@ import {
 
 const closedStdinDoctor = resolveRuntimeWorkerUrl(closedStdinDoctorEntrypoint);
 
-function config(appServer: Record<string, unknown> = {}): AurotroneConfig {
+function config(appServer: Record<string, unknown> = {}): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -34,7 +34,7 @@ function context(cfg = config(), mode: "lint" | "fix" = "lint") {
     mode,
     runtime: {} as never,
     cfg,
-    env: mode === "fix" ? { AUROTRONE_UPDATE_POST_CORE: "1" } : {},
+    env: mode === "fix" ? { MAX_UPDATE_POST_CORE: "1" } : {},
   };
 }
 
@@ -95,7 +95,7 @@ afterEach(() => vi.restoreAllMocks());
 it.skipIf(process.platform === "win32")(
   "returns successful JSON when a version binary closes stdin immediately",
   async () => {
-    const root = tempDirs.make("aurotrone-codex-closed-stdin-");
+    const root = tempDirs.make("max-codex-closed-stdin-");
     const command = path.join(root, "codex");
     const packageRoot = path.join(root, "node_modules", "@openai", "codex");
     const launcher = path.join(packageRoot, "bin", "codex.js");
@@ -129,9 +129,9 @@ fs.writeSync(1, "codex-cli ${CODEX_APP_SERVER_VERSION}\\n");
           SystemRoot: process.env.SystemRoot,
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+          MAX_HOME: root,
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_CONFIG_PATH: path.join(root, "max.json"),
         },
         stdio: ["ignore", "pipe", "pipe"],
       },
@@ -167,7 +167,7 @@ it("reports an incompatible passive catalog executable without Codex routes", as
 });
 
 it("reports a real missing executable during update finalization", async () => {
-  const directory = tempDirs.make("aurotrone-codex-missing-");
+  const directory = tempDirs.make("max-codex-missing-");
   const command = path.join(directory, "missing-codex");
   expectFinding(await nativeCheck(command).detect(context(config(), "fix")), {
     severity: "warning",
@@ -213,7 +213,7 @@ setInterval(() => {}, 1000);
 ])(
   "bounds a version probe with $scenario",
   async ({ source, detached }) => {
-    const directory = tempDirs.make("aurotrone-codex-probe-");
+    const directory = tempDirs.make("max-codex-probe-");
     const command = path.join(directory, "codex");
     const pidPath = path.join(directory, "probe.pid");
     try {
@@ -284,7 +284,7 @@ it.each([
 });
 
 it("ignores managed commands for agents whose effective runtime is not Codex", async () => {
-  const agentDir = tempDirs.make("aurotrone-codex-doctor-agent-");
+  const agentDir = tempDirs.make("max-codex-doctor-agent-");
   const home = path.join(agentDir, "codex-home");
   await fs.mkdir(home);
   await fs.writeFile(
@@ -296,10 +296,10 @@ it("ignores managed commands for agents whose effective runtime is not Codex", a
     ...cfg.agents,
     entries: {
       desktop: { agentDir },
-      aurotrone: {
+      max: {
         model: "anthropic/claude-opus-4-7",
         models: {
-          "anthropic/claude-opus-4-7": { agentRuntime: { id: "aurotrone" } },
+          "anthropic/claude-opus-4-7": { agentRuntime: { id: "max" } },
         },
       },
     },

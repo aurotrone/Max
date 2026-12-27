@@ -35,7 +35,7 @@ it("sanitizes reasoning snapshots and copied inbound context at final dispatch w
     "private inbound paragraph",
   ].join("\n");
   const internal =
-    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nprivate metadata\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nprivate metadata\n<<<END_MAX_INTERNAL_CONTEXT>>>";
   const visible: Array<Parameters<NonNullable<GetReplyOptions["onReasoningStream"]>>[0]> = [
     {
       text: "Checking files.",

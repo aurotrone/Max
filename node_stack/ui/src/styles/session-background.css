@@ -17,7 +17,7 @@
   --muted: color-mix(in srgb, var(--text) 88%, var(--bg-content, var(--bg)));
 }
 
-aurotrone-session-background {
+max-session-background {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -27,15 +27,15 @@ aurotrone-session-background {
   user-select: none;
 }
 
-.new-session-page > aurotrone-session-background {
+.new-session-page > max-session-background {
   inset-inline: calc(0px - var(--content-inline-padding));
 }
 
-aurotrone-session-background[hidden] {
+max-session-background[hidden] {
   display: none;
 }
 
-aurotrone-session-background[data-presentation="full-bleed"] {
+max-session-background[data-presentation="full-bleed"] {
   background: var(--bg-content, var(--bg));
 }
 
@@ -55,7 +55,7 @@ aurotrone-session-background[data-presentation="full-bleed"] {
   background-repeat: no-repeat;
 }
 
-aurotrone-session-background[data-presentation="faded"]:is(
+max-session-background[data-presentation="faded"]:is(
     [data-surface="new-session"],
     [data-surface="preview"]
   )
@@ -75,7 +75,7 @@ aurotrone-session-background[data-presentation="faded"]:is(
   );
 }
 
-aurotrone-session-background[data-presentation="faded"][data-surface="session"]
+max-session-background[data-presentation="faded"][data-surface="session"]
   .session-background__image:not(.session-background__image--theme) {
   mask-image: linear-gradient(to bottom, currentColor, rgb(0 0 0 / 68%));
 }

@@ -1,4 +1,4 @@
-import type { HumanMention } from "@aurotrone/gateway-protocol";
+import type { HumanMention } from "@max/gateway-protocol";
 import type { MarkdownIt, Token } from "markdown-it";
 import { findMarkdownCodeSpans } from "../../../packages/markdown-core/src/markdown-code-regions.js";
 import { escapeHtml } from "../../../src/shared/html-escape.js";
@@ -20,7 +20,7 @@ export function prepareMarkdownHumanMentions(
   let serial = 0;
   let prefix: string;
   do {
-    prefix = "aurotronehumanmention" + serial++ + "x";
+    prefix = "maxhumanmention" + serial++ + "x";
   } while (referenceSource.includes(normalizeReference(prefix)));
   let cursor = 0;
   let masked = "";
@@ -148,7 +148,7 @@ export function installMarkdownHumanMentions(parser: MarkdownIt): void {
     const token = tokens[index];
     const profileId = token?.attrGet("profile-id");
     return token && typeof profileId === "string" && profileId
-      ? `<aurotrone-person-reference profile-id="${escapeHtml(profileId)}" label="${escapeHtml(token.content)}">${escapeHtml(token.content)}</aurotrone-person-reference>`
+      ? `<max-person-reference profile-id="${escapeHtml(profileId)}" label="${escapeHtml(token.content)}">${escapeHtml(token.content)}</max-person-reference>`
       : "";
   };
 }

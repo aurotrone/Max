@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
-import type { CronJob } from "@aurotrone/gateway-protocol";
-import type { WorkboardMetadata } from "@aurotrone/workboard-contract";
+import type { CronJob } from "@max/gateway-protocol";
+import type { WorkboardMetadata } from "@max/workboard-contract";
 import { Show, onSettled } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { icons } from "../../components/icons.tsx";

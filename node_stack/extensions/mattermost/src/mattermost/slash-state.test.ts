@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
 import { IncomingMessage, type ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { createMockIncomingRequest, withServer } from "aurotrone/plugin-sdk/test-env";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { createMockIncomingRequest, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedMattermostAccount } from "./accounts.js";
 import type { MattermostRegisteredCommand } from "./slash-commands.js";
@@ -13,8 +13,8 @@ import {
   registerSlashCommandRoute,
 } from "./slash-state.js";
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   return { ...actual, safeEqualSecret: vi.fn(actual.safeEqualSecret) };
 });
 

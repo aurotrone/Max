@@ -36,22 +36,22 @@ const SITE: ProjectRecord = {
   id: "site",
   displayName: "site",
   source: "registered",
-  repositoryIdentity: "aurotrone/site",
+  repositoryIdentity: "max/site",
   repoRoot: "/srv/site",
-  originUrl: "https://github.com/aurotrone/site.git",
+  originUrl: "https://github.com/max/site.git",
 };
 const DOCS: ProjectRecord = {
   id: "docs",
   displayName: "docs",
   source: "cloned",
-  repoRoot: "/srv/aurotrone/projects/docs",
+  repoRoot: "/srv/max/projects/docs",
 };
 const WORKSPACE: ProjectRecord = {
   id: "workspace:main",
   displayName: "main",
   source: "workspace",
   agentId: "main",
-  repoRoot: "/home/aurotrone/.aurotrone/workspace",
+  repoRoot: "/home/max/.max/workspace",
 };
 const ROLES = {
   admin: { sessions: { others: "write" }, agents: "*", scopes: ["operator.admin"] },
@@ -137,7 +137,7 @@ function createProjectsPage(
     () => publish?.(),
   );
   const element = document.createElement("div");
-  const toastHost = document.createElement("aurotrone-toast-host");
+  const toastHost = document.createElement("max-toast-host");
   document.body.append(element, toastHost);
   mountSolid(
     () => {
@@ -230,15 +230,15 @@ describe("ProjectsPage", () => {
         (heading) => heading.textContent,
       ),
     ).toEqual(["Repositories2", "Agent workspaces1"]);
-    expect(page.rowText("site")).toBe("siteaurotrone/site/srv/siteadmin, contractor, operator");
-    expect(page.rowText("docs")).toBe("docsCloned/srv/aurotrone/projects/docsadmin, operator");
+    expect(page.rowText("site")).toBe("sitemax/site/srv/siteadmin, contractor, operator");
+    expect(page.rowText("docs")).toBe("docsCloned/srv/max/projects/docsadmin, operator");
     expect(page.rowText("main")).toBe(
-      "mainmain~/.aurotrone/workspaceadmin, contractor, guest, operator",
+      "mainmain~/.max/workspaceadmin, contractor, guest, operator",
     );
     const search = page.element.querySelector<HTMLInputElement>('input[type="search"]')!;
     for (const [query, expectedNames] of [
-      ["aurotrone/site", ["site"]],
-      ["/srv/aurotrone", ["docs"]],
+      ["max/site", ["site"]],
+      ["/srv/max", ["docs"]],
       ["missing", []],
       [" ", ["docs", "site", "main"]],
     ] as const) {

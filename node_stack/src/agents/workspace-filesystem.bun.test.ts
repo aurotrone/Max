@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1")(
   "preserves native policy across workspace publication and cleanup in a reused worker",
   () => {
     const root = temp.make("workspace-native-policy-");
@@ -15,7 +15,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       [
         "--no-install",
         "--no-addons",
-        "--conditions=aurotrone-custom",
+        "--conditions=max-custom",
         fileURLToPath(
           new URL("./workspace-filesystem.native-policy.test-support.ts", import.meta.url),
         ),
@@ -29,9 +29,9 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
           PATH: process.env.PATH,
           SystemRoot: process.env.SystemRoot,
           TMPDIR: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: root,
-          AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+          MAX_HOME: root,
+          MAX_STATE_DIR: root,
+          MAX_CONFIG_PATH: path.join(root, "max.json"),
           FS_SAFE_NATIVE_MODE: "auto",
         },
       },

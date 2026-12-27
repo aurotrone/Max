@@ -9,7 +9,7 @@ import {
   runBuiltRuntime,
   runSourceRuntime,
 } from "../commands/doctor-config-preflight.process.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
@@ -18,8 +18,8 @@ const tempDirs = createFixtureLifetime();
 afterEach(() => tempDirs.cleanup());
 
 async function createSagCliFixture(enabled?: boolean) {
-  const root = tempDirs.createTempDir("aurotrone-sag-cli-");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = tempDirs.createTempDir("max-sag-cli-");
+  const configPath = path.join(root, "max.json");
   const binDir = path.join(root, "bin");
   fs.mkdirSync(binDir);
   fs.writeFileSync(path.join(binDir, process.platform === "win32" ? "sag.cmd" : "sag"), "", {
@@ -34,8 +34,8 @@ async function createSagCliFixture(enabled?: boolean) {
       ...(enabled === undefined ? {} : { entries: { sag: { enabled } } }),
     },
     plugins: { enabled: false },
-    logging: { file: path.join(root, "aurotrone.log") },
-  } satisfies AurotroneConfig;
+    logging: { file: path.join(root, "max.log") },
+  } satisfies MaxConfig;
   fs.writeFileSync(configPath, JSON.stringify(config));
 
   const entryPath = fileURLToPath(resolveRuntimeWorkerUrl(cliRecoveryEntrypoints.cli));
@@ -58,15 +58,15 @@ async function createSagCliFixture(enabled?: boolean) {
     NODE_DISABLE_COMPILE_CACHE: "1",
     ESBUILD_WORKER_THREADS: "0",
     NO_COLOR: "1",
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_HIDE_BANNER: "1",
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_PATH_BOOTSTRAPPED: "1",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_TEST_FAST: "1",
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HIDE_BANNER: "1",
+    MAX_NO_RESPAWN: "1",
+    MAX_PATH_BOOTSTRAPPED: "1",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_TEST_FAST: "1",
   };
   const sourceEntry = path.join(runtimeRoot, "src", "entry.ts");
   const maxBuffer = 4 * 1024 * 1024;
@@ -89,7 +89,7 @@ it("accepts an installed binary without credential environment variables", async
 
   expect(status).toMatchObject({
     name: "sag",
-    source: "aurotrone-bundled",
+    source: "max-bundled",
     bundled: true,
     primaryEnv: "ELEVENLABS_API_KEY",
     requirements: { bins: ["sag"], env: [] },
@@ -105,6 +105,6 @@ it("doctor --fix preserves an installed sag skill's enabled flag with the Gatewa
   const output = await cli(["doctor", "--fix", "--non-interactive", "--no-workspace-suggestions"]);
 
   expect(output).toContain("Doctor complete.");
-  const saved: AurotroneConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const saved: MaxConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
   expect(saved.skills?.entries?.sag?.enabled, output).toBe(true);
 }, 90_000);

@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("requires lifecycle budgets for new and retargeted core entrypoints", () => {
-  const root = tempDirs.make("aurotrone-runtime-lifecycle-");
+  const root = tempDirs.make("max-runtime-lifecycle-");
   const git = (...args: string[]) =>
     execFileSync(
       "git",

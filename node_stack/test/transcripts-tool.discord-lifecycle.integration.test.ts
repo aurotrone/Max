@@ -10,9 +10,9 @@ import { createPluginMetadataSnapshotFixture } from "../src/plugins/plugin-metad
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../src/plugins/runtime/generation-scope.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../src/state/max-state-db.js";
 import { TranscriptsStore } from "../src/transcripts/store.js";
 import { createDeferred } from "./helpers/promise.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
@@ -53,7 +53,7 @@ defineDiscordVoiceTests((h) => {
       const metadataSnapshot = createPluginMetadataSnapshotFixture({
         plugins: [{ id: "discord", contracts: { transcriptSourceProviders: ["discord-voice"] } }],
       });
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const tool = createTranscriptsTool({
         config,
         agentId: "transcript-replacement",
@@ -64,7 +64,7 @@ defineDiscordVoiceTests((h) => {
           tool.execute("transcripts", params),
         );
       const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       const source = { providerId: "discord-voice", accountId, guildId: "g1", channelId: "1001" };
       const read = async (sessionId: string) =>
@@ -244,8 +244,8 @@ defineDiscordVoiceTests((h) => {
         } finally {
           setDiscordTranscriptsVoiceManager({ accountId, manager: null, expectedManager: manager });
           providerStop.mockRestore();
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
           vi.unstubAllEnvs();
           tempDirs.cleanup();
         }

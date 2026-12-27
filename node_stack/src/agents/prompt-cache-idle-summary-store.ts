@@ -1,9 +1,9 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { applySessionEntryOperation } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { snapshotTranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
 import type { SessionTranscriptTargetBinding } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry, SessionIdleSummary } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isIdleSummaryDisabled } from "./prompt-cache-idle-compaction.js";
@@ -82,7 +82,7 @@ export function restoreHeldIdleSummary(params: {
   target: SessionTranscriptTargetBinding | undefined;
   entry: { idleSummary?: unknown } | undefined;
   row: SessionRow;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
 }): PromptCacheIdleCompaction | undefined {
   const { held } = promptCacheKeepWarmState;
   const { key, target, entry, row } = params;

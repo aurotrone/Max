@@ -17,7 +17,7 @@ export function createMeetingBrowserAudioCaptureSource(
   const captureId = ${JSON.stringify(params.captureId)};
   const sessionId = ${JSON.stringify(params.meetingSessionId)};
   const ownsSession = () => { ${params.ownershipSource} };
-  const current = window.__aurotroneMeetingRemoteAudio;
+  const current = window.__maxMeetingRemoteAudio;
   if (action === "stop") {
     if (current?.captureId === captureId) await current.stop();
     return JSON.stringify({ closed: true, captureId });
@@ -72,7 +72,7 @@ export function createMeetingBrowserAudioCaptureSource(
   };
   const capture = {
     captureId, sessionId, chunks, lastPull: performance.now(), error: undefined,
-    isCurrent: () => !stopped && window.__aurotroneMeetingRemoteAudio === capture && ownsSession(),
+    isCurrent: () => !stopped && window.__maxMeetingRemoteAudio === capture && ownsSession(),
     stop: async () => {
       if (stopped) return;
       const restore = capture.isCurrent();
@@ -103,7 +103,7 @@ export function createMeetingBrowserAudioCaptureSource(
       mutedBridges.clear();
       chunks.length = 0;
       processor?.disconnect();
-      if (window.__aurotroneMeetingRemoteAudio === capture) delete window.__aurotroneMeetingRemoteAudio;
+      if (window.__maxMeetingRemoteAudio === capture) delete window.__maxMeetingRemoteAudio;
       await context.close();
     },
     scan: () => scan(),
@@ -308,7 +308,7 @@ export function createMeetingBrowserAudioCaptureSource(
       void capture.stop();
     }
   }
-  window.__aurotroneMeetingRemoteAudio = capture;
+  window.__maxMeetingRemoteAudio = capture;
   try {
     navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
     await refreshDevices();

@@ -1,4 +1,4 @@
-import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as readRecord } from "@max/normalization-core/record-coerce";
 
 export type WorkerWorkspaceResultConflict = {
   paths: string[];
@@ -69,7 +69,7 @@ export function projectWorkspaceConflictDetails(
       (entryPath): entryPath is string => typeof entryPath === "string" && entryPath.length > 0,
     ) ||
     typeof details.stagedResultRef !== "string" ||
-    !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef) ||
+    !/^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef) ||
     (totalCount !== undefined &&
       (typeof totalCount !== "number" ||
         !Number.isSafeInteger(totalCount) ||

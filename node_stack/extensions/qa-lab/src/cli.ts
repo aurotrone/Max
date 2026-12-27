@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   collectString,
   invalidQaCliArgument,
@@ -153,7 +153,7 @@ function addQaDockerRuntimeOptions(command: Command, imageDescription: string) {
     .option("--gateway-port <port>", "Gateway host port", tcpPort("--gateway-port"))
     .option("--qa-lab-port <port>", "QA lab host port", tcpPort("--qa-lab-port"))
     .option("--provider-base-url <url>", "Provider base URL for the QA gateway")
-    .option("--image <name>", imageDescription, "aurotrone:qa-local-prebaked")
+    .option("--image <name>", imageDescription, "max:qa-local-prebaked")
     .option("--use-prebuilt-image", "Use image: instead of build: in docker-compose", false)
     .option(
       "--bind-ui-dist",
@@ -245,7 +245,7 @@ export function registerQaLabCli(program: Command) {
 
   qa.command("differential")
     .description("Compare packaged update, onboarding, and Doctor behavior with the last release")
-    .requiredOption("--candidate <tarball>", "Packed Aurotrone build to test")
+    .requiredOption("--candidate <tarball>", "Packed Max build to test")
     .option(
       "--baseline <version-or-tarball>",
       "Use a pinned release or a known-good .tgz for replay (default: latest stable)",
@@ -304,7 +304,7 @@ export function registerQaLabCli(program: Command) {
     )
     .option("--memory <size>", "Multipass memory size")
     .option("--disk <size>", "Multipass disk size")
-    .option("--runtime-pair <pair>", "Run each scenario under both runtimes, e.g. aurotrone,codex")
+    .option("--runtime-pair <pair>", "Run each scenario under both runtimes, e.g. max,codex")
     .option(
       "--token-efficiency",
       "Collect paired token usage with each runtime selected by model config",
@@ -434,7 +434,7 @@ export function registerQaLabCli(program: Command) {
       "Directory of curated JSONL transcripts",
       "qa/scenarios/jsonl-replay",
     )
-    .option("--runtime-pair <pair>", "Runtime pair label, e.g. aurotrone,codex", "aurotrone,codex")
+    .option("--runtime-pair <pair>", "Runtime pair label, e.g. max,codex", "max,codex")
     .option(
       "--provider-mode <mode>",
       `Provider mode (${formatQaProviderModeHelp()})`,
@@ -446,7 +446,7 @@ export function registerQaLabCli(program: Command) {
     );
 
   qa.command("knowledge-eval")
-    .description("Compare saved corrections and fresh-chat answers on two Aurotrone builds")
+    .description("Compare saved corrections and fresh-chat answers on two Max builds")
     .requiredOption("--baseline <checkout>", "Built baseline checkout")
     .requiredOption("--candidate <checkout>", "Built candidate checkout")
     .option("--output-dir <path>", "Repository-relative directory for trial results")
@@ -590,8 +590,8 @@ export function registerQaLabCli(program: Command) {
 
   for (const command of credentials.commands) {
     command
-      .option("--site-url <url>", "Override AUROTRONE_QA_CONVEX_SITE_URL")
-      .option("--endpoint-prefix <path>", "Override AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX")
+      .option("--site-url <url>", "Override MAX_QA_CONVEX_SITE_URL")
+      .option("--endpoint-prefix <path>", "Override MAX_QA_CONVEX_ENDPOINT_PREFIX")
       .option("--actor-id <id>", "Optional admin actor id to include in broker audit events")
       .option("--json", "Emit machine-readable JSON output", false);
   }
@@ -636,7 +636,7 @@ export function registerQaLabCli(program: Command) {
   qa.command("docker-build-image")
     .description("Build the prebaked QA Docker image with qa-channel + qa-lab bundled")
     .option("--repo-root <path>", "Repository root to target when running from a neutral cwd")
-    .option("--image <name>", "Image tag", "aurotrone:qa-local-prebaked")
+    .option("--image <name>", "Image tag", "max:qa-local-prebaked")
     .action(
       qaCliAction(async (opts) => (await loadQaLabCliRuntime()).runQaDockerBuildImageCommand(opts)),
     );

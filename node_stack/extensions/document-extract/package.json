@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/document-extract-plugin",
+  "name": "@max/document-extract-plugin",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone local document extraction plugin",
+  "description": "Max local document extraction plugin",
   "type": "module",
   "dependencies": {
     "auropdf": "0.3.4"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "build": {
       "workerEntries": [
         "./document-extractor.worker.ts"

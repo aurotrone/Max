@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionGitHubActionParams,
   SessionGitHubActionResult,
@@ -99,7 +99,7 @@ function sourceCommitCredit(
 
 function assertPreservedPublicationFooter(before: string, after: string) {
   const start = before.search(
-    /\n\n(?:Requested by [^\r\n]* via Aurotrone(?:\n|$)|## Worked on by\n\n|<!-- aurotrone-publication:)/u,
+    /\n\n(?:Requested by [^\r\n]* via Max(?:\n|$)|## Worked on by\n\n|<!-- max-publication:)/u,
   );
   if (start >= 0 && !after.includes(before.slice(start))) {
     throw new Error("Keep the existing PR attribution, publication marker and footer unchanged.");

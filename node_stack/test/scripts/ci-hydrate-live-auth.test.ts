@@ -8,7 +8,7 @@ const SCRIPT = "scripts/ci-hydrate-live-auth.sh";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function hydrate(env: NodeJS.ProcessEnv) {
-  const root = tempDirs.make("aurotrone-live-auth-");
+  const root = tempDirs.make("max-live-auth-");
   const profile = join(root, "live.profile");
   const githubEnv = join(root, "github.env");
   const result = spawnSync("/bin/bash", [SCRIPT, profile], {
@@ -34,7 +34,7 @@ describe("CI live auth hydration", () => {
     const result = hydrate({
       ANTHROPIC_API_KEY: "synthetic-api-key",
       CLAUDE_CODE_OAUTH_TOKEN: oauthToken,
-      AUROTRONE_CLAUDE_CREDENTIALS_JSON: JSON.stringify({
+      MAX_CLAUDE_CREDENTIALS_JSON: JSON.stringify({
         claudeAiOauth: { accessToken: "expired-token", expiresAt: 0 },
       }),
     });
@@ -50,7 +50,7 @@ describe("CI live auth hydration", () => {
     const fallback = "sk-ant-oat01-synthetic-setup-token";
     const result = hydrate({
       CLAUDE_CODE_OAUTH_TOKEN: fallback,
-      AUROTRONE_CLAUDE_CREDENTIALS_JSON: JSON.stringify({
+      MAX_CLAUDE_CREDENTIALS_JSON: JSON.stringify({
         claudeAiOauth: {
           accessToken: freshToken,
           expiresAt: Date.now() + 2 * 60 * 60 * 1000,

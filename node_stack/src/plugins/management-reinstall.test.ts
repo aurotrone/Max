@@ -3,22 +3,22 @@ import { assert, expect, it } from "vitest";
 import { copyBundledPluginMetadata } from "../../scripts/copy-bundled-plugin-metadata.mts";
 import { readConfigFileSnapshot } from "../config/config.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolvePluginInstallSourcePlan } from "./install-source-plan.js";
 import { installManagedPlugin, mutateManagedPluginEnabled } from "./management-mutations.js";
 import { uninstallManagedPlugin } from "./management-uninstall.js";
 
 const entry = "module.exports = { register() {} };\n";
 
-async function writePackage(state: AurotroneTestState, dir: string, id: string) {
+async function writePackage(state: MaxTestState, dir: string, id: string) {
   await state.writeJson(`${dir}/package.json`, {
     name: id,
     version: "1.0.0",
-    aurotrone: { extensions: ["index.cjs"] },
+    max: { extensions: ["index.cjs"] },
   });
-  await state.writeJson(`${dir}/aurotrone.plugin.json`, {
+  await state.writeJson(`${dir}/max.plugin.json`, {
     id,
     configSchema: { type: "object" },
   });
@@ -29,8 +29,8 @@ it.each([
   { name: "installs", forced: false },
   { name: "force-installs", forced: true },
 ])("enables a plugin when the operator $name it again after uninstalling", async ({ forced }) => {
-  await withAurotroneTestState(
-    { label: "explicit-reinstall", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "explicit-reinstall", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "reinstall-fixture";
       await state.writeConfig({ plugins: { slots: { memory: "none" } } });
@@ -62,7 +62,7 @@ it.each([
 });
 
 it("installs a plugin omitted from the bundle without extending the allowlist", async () => {
-  await withAurotroneTestState({ label: "plugin-build-selection" }, async (state) => {
+  await withMaxTestState({ label: "plugin-build-selection" }, async (state) => {
     const included = "included-fixture";
     const omitted = "omitted-fixture";
     for (const id of [included, omitted]) {
@@ -71,13 +71,13 @@ it("installs a plugin omitted from the bundle without extending the allowlist", 
     }
     copyBundledPluginMetadata({
       repoRoot: state.statePath("build"),
-      env: { AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: included },
+      env: { MAX_BUNDLED_PLUGIN_BUILD_IDS: included },
     });
     expect(fs.existsSync(state.statePath("build", "dist", "extensions", omitted))).toBe(false);
     Object.assign(state.envVars, {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: state.statePath("build", "dist", "extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: state.statePath("build", "dist", "extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     });
     state.applyEnv();
     await state.writeConfig({ plugins: { allow: [included], slots: { memory: "none" } } });

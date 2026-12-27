@@ -22,8 +22,8 @@ import {
 import type { ProfileRuntimeState } from "./server-context.types.js";
 
 const chrome = {
-  launch: vi.mocked(chromeModule.launchAurotroneChrome),
-  stop: vi.mocked(chromeModule.stopAurotroneChrome),
+  launch: vi.mocked(chromeModule.launchMaxChrome),
+  stop: vi.mocked(chromeModule.stopMaxChrome),
   reachable: vi.mocked(chromeModule.isChromeReachable),
   ownsCdp: vi.mocked(chromeModule.isChromeCdpOwnedByPid),
   ready: vi.mocked(chromeModule.isChromeCdpReady),
@@ -418,7 +418,7 @@ describe("browser server-context ensureBrowserAvailable", () => {
 
     const cooledDown = freshProfile();
     await expect(cooledDown.ensureBrowserAvailable()).rejects.toThrow(
-      'Browser launch for profile "aurotrone" is cooling down after 3 consecutive managed Chrome launch failures.',
+      'Browser launch for profile "max" is cooling down after 3 consecutive managed Chrome launch failures.',
     );
     vi.setSystemTime(Date.now() + 3_600_000);
     await expect(cooledDown.ensureBrowserAvailable()).rejects.toThrow(
@@ -438,7 +438,7 @@ describe("browser server-context ensureBrowserAvailable", () => {
         metadata: {
           reason: BROWSER_ERROR_REASONS.noDisplayForHeadedProfile,
           details: {
-            profile: "aurotrone",
+            profile: "max",
             requestedHeadless: false,
             headlessSource: "config",
             displayPresent: false,
@@ -493,13 +493,13 @@ describe("browser server-context ensureBrowserAvailable", () => {
 
     const promise = profile.ensureBrowserAvailable();
     await expect(promise).rejects.toThrow(
-      'Port 18800 is in use for profile "aurotrone" but not by aurotrone.',
+      'Port 18800 is in use for profile "max" but not by max.',
     );
     await expect(promise).rejects.toThrow(
-      "set browser.profiles.aurotrone.attachOnly=true so Aurotrone attaches without trying to manage the local process",
+      "set browser.profiles.max.attachOnly=true so Max attaches without trying to manage the local process",
     );
     await expect(promise).rejects.toThrow(
-      "For Browserless Docker, set EXTERNAL to the same WebSocket endpoint Aurotrone can reach via browser.profiles.<name>.cdpUrl.",
+      "For Browserless Docker, set EXTERNAL to the same WebSocket endpoint Max can reach via browser.profiles.<name>.cdpUrl.",
     );
 
     expectNoProcessChanges();
@@ -508,7 +508,7 @@ describe("browser server-context ensureBrowserAvailable", () => {
   it("retries remote CDP websocket reachability once before failing", async () => {
     const { state, profile } = setupEnsureBrowserAvailableHarness({
       resolvedOverrides: {
-        profiles: { aurotrone: { cdpUrl: "ws://browserless:3001", color: "#00AA00" } },
+        profiles: { max: { cdpUrl: "ws://browserless:3001", color: "#00AA00" } },
       },
     });
     chrome.reachable.mockResolvedValueOnce(true);

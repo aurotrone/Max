@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
@@ -26,15 +26,15 @@ import {
 const TEST_ENV_KEYS = [
   "HOME",
   ...MANUAL_GATEWAY_ENV_KEYS,
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_URL",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_URL",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_MINIMAL_GATEWAY",
 ];
 
 describe("plugin.approval.request delivery routing (real gateway)", () => {
@@ -51,23 +51,23 @@ describe("plugin.approval.request delivery routing (real gateway)", () => {
 
   beforeEach(async () => {
     envSnapshot = captureEnv(TEST_ENV_KEYS);
-    deleteTestEnvValue("AUROTRONE_CONFIG_PATH");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_URL");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
+    deleteTestEnvValue("MAX_CONFIG_PATH");
+    deleteTestEnvValue("MAX_GATEWAY_URL");
+    deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+    deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
 
     tempHome = await fs.mkdtemp(
-      path.join(os.tmpdir(), "aurotrone-plugin-approval-turn-source-e2e-"),
+      path.join(os.tmpdir(), "max-plugin-approval-turn-source-e2e-"),
     );
     hookExecutionPath = path.join(tempHome, "approval-hook-executions.log");
     await fs.writeFile(hookExecutionPath, "");
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const stateDir = path.join(tempHome, ".max");
     await fs.mkdir(stateDir, { recursive: true });
     setTestEnvValue("HOME", tempHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     configureManualGatewayBackgroundEnv(tempHome);
-    const configPath = path.join(stateDir, "aurotrone.json");
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(stateDir, "max.json");
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
     await fs.writeFile(
       configPath,
       JSON.stringify({
@@ -85,15 +85,15 @@ describe("plugin.approval.request delivery routing (real gateway)", () => {
     await fs.writeFile(
       path.join(pluginDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/approval-route-probe",
+        name: "@max/approval-route-probe",
         version: "1.0.0",
         type: "commonjs",
         main: "index.cjs",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: "approval-route-probe",
         configSchema: { type: "object", additionalProperties: false },
@@ -160,15 +160,15 @@ describe("plugin.approval.request delivery routing (real gateway)", () => {
         });
       } };`,
     );
-    setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
-    setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-    setTestEnvValue("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-    setTestEnvValue("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+    setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "0");
+    setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+    setTestEnvValue("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    setTestEnvValue("MAX_TEST_MINIMAL_GATEWAY", "0");
 
     const claim = await acquireGatewayE2ePortBlock();
     token = "plugin-approval-turn-source-e2e-token";
     url = `ws://127.0.0.1:${claim.port}`;
-    setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(claim.port));
+    setTestEnvValue("MAX_GATEWAY_PORT", String(claim.port));
 
     server = await startClaimedGateway(claim, () =>
       startGatewayServer(claim.port, {

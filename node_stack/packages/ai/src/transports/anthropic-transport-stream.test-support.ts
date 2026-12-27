@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import { afterAll, beforeEach, vi, type Mock } from "vitest";
 import { configureAiTransportHost, getAiTransportHost, type AiTransportHost } from "../host.js";
 import { anthropicModel } from "../provider-transport-parity.test-support.js";

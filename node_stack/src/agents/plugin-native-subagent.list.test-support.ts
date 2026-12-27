@@ -1,16 +1,16 @@
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createRequestNativeSubagentRuntime } from "./plugin-native-subagent.js";
 import { subagentRuns } from "./subagents/registry/subagent-registry-memory.js";
 import {
@@ -70,7 +70,7 @@ function owner(
 }
 
 function restartRegistryProcess() {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   subagentRuns.clear();
   clearSubagentRunsReadCacheForTest();
 }
@@ -80,7 +80,7 @@ function readWithReleasedReader(databasePath: string) {
   try {
     const rows = executeSqliteQuerySync(
       older,
-      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(older)
+      getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "subagent_runs">>(older)
         .selectFrom("subagent_runs")
         .selectAll()
         .where(releasedSubagentPayloadFilter()),
@@ -101,8 +101,8 @@ async function withListing(
     list: NonNullable<ReturnType<typeof createRequestNativeSubagentRuntime>["list"]>,
   ) => Promise<void>,
 ) {
-  await withAurotroneTestState(
-    { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+  await withMaxTestState(
+    { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       subagentRuns.clear();
       clearSubagentRunsReadCacheForTest();
@@ -203,7 +203,7 @@ export function registerNativePluginListCases() {
             [owned.runId, owned],
           ]),
         );
-        const databasePath = openAurotroneStateDatabase().path;
+        const databasePath = openMaxStateDatabase().path;
         const recovered = [listed("owned")];
         restartRegistryProcess();
         const stored = loadSubagentRegistryFromSqlite();

@@ -1,13 +1,13 @@
 import { assert, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
-} from "../../state/aurotrone-agent-pending-inputs-schema.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+} from "../../state/max-agent-pending-inputs-schema.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readSessionTranscriptBoundedActiveContextCore } from "./session-accessor.sqlite-active-context.js";
 import { readSessionEntryCache } from "./session-accessor.sqlite-entry-cache.js";
 import {
@@ -64,7 +64,7 @@ function kernelFixture() {
   const options = { agentId: database.agentId, path: database.path };
   const scope = { ...f.scope, path: database.path };
   const target = sessionActorFileTarget(database, f.scope.sessionKey);
-  const write = <T>(run: () => T) => runAurotroneAgentWriteTransaction(run, options);
+  const write = <T>(run: () => T) => runMaxAgentWriteTransaction(run, options);
   const writeContext = (
     admit: AgentWorkerOperationContext["admit"] = () => {},
   ): Pick<AgentWorkerOperationContext, "admit" | "writeTransaction"> => ({
@@ -107,7 +107,7 @@ function kernelFixture() {
 }
 
 const withKernel = (run: (fixture: ReturnType<typeof kernelFixture>) => void | Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => await run(kernelFixture()));
+  withMaxTestState({ scenario: "minimal" }, async () => await run(kernelFixture()));
 
 it("leaves unrequested actor snapshots unread and returns detached projected entries", () =>
   withKernel((f) => {

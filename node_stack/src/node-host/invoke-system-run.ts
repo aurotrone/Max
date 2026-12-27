@@ -4,11 +4,11 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { NodePermissionDetails } from "../../packages/gateway-protocol/src/node-permissions.js";
 import { validateSystemRunExecutionContext } from "../../packages/gateway-protocol/src/system-run-execution-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { describeInterpreterInlineEval } from "../infra/command-analysis/inline-eval.js";
 import { detectInlineEvalInSegments } from "../infra/command-analysis/risks.js";
 import { createDedupeCache } from "../infra/dedupe.js";
@@ -53,7 +53,7 @@ import {
   sanitizeSystemRunEnvOverrides,
   withHostExecInheritedEnvOmitted,
 } from "../infra/host-env-security.js";
-import { buildExecRoutingEnv, SUBAGENT_EXEC_ENV_VAR } from "../infra/aurotrone-exec-env.js";
+import { buildExecRoutingEnv, SUBAGENT_EXEC_ENV_VAR } from "../infra/max-exec-env.js";
 import {
   prepareSystemRunExecutableIdentityBinding,
   resolveMutableFileOperandSnapshot,
@@ -116,7 +116,7 @@ function warnWritableTrustedDirOnce(message: string): void {
 }
 
 export async function resolveEffectiveSystemRunExecPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string | undefined;
   requireSocket: boolean;
 }) {
@@ -292,7 +292,7 @@ async function parseSystemRunPhase(opts: HandleSystemRunInvokeOptions) {
     return invalid("executionContext invalid or unsupported");
   }
   const env = withHostExecInheritedEnvOmitted(
-    opts.params.executionContext ? ["AUROTRONE_CHANNEL_CONTEXT", SUBAGENT_EXEC_ENV_VAR] : [],
+    opts.params.executionContext ? ["MAX_CHANNEL_CONTEXT", SUBAGENT_EXEC_ENV_VAR] : [],
     () => sanitizeHostExecEnv({ overrides: envOverrides, blockPathOverrides: true }),
   );
   const validatedApprovalSource: ExecHostRequest["approvalSource"] = approvalSource ?? undefined;
@@ -731,7 +731,7 @@ async function executeSystemRunPhase(
     if (!response) {
       await phase.deny(
         "COMPANION_APP_UNAVAILABLE: macOS app exec host unreachable. " +
-          "On the Mac, start Aurotrone with the node's profile using aurotrone-mac --profile <name> status --json.",
+          "On the Mac, start Max with the node's profile using max-mac --profile <name> status --json.",
         "companion-unavailable",
       );
       return;

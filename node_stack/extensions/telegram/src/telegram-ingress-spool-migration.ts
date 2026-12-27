@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import * as migrationSdk from "max/plugin-sdk/runtime-doctor-migrations";
 import type {
   ChannelIngressLegacyEntry,
   PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeTelegramStateAccountId } from "./state-account-id.js";
 
 type SpoolSource = {
@@ -156,7 +156,7 @@ export const telegramIngressSpoolMigration = {
   label: "Telegram JSON ingress spool",
   collectBackupResources: ({ stateDir }) => [
     { path: path.join(stateDir, "telegram"), kind: "directory" },
-    { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
+    { path: path.join(stateDir, "state", "max.sqlite"), kind: "sqlite" },
   ],
   async detectLegacyState({ stateDir }) {
     const sources = await listSpoolSources(stateDir);
@@ -174,7 +174,7 @@ export const telegramIngressSpoolMigration = {
       return {
         changes,
         warnings: [
-          "Telegram JSON spool import requires offline Doctor ingress access. Upgrade the host and run aurotrone doctor --fix; legacy files remain unchanged.",
+          "Telegram JSON spool import requires offline Doctor ingress access. Upgrade the host and run max doctor --fix; legacy files remain unchanged.",
         ],
       };
     }
@@ -252,7 +252,7 @@ export const telegramIngressSpoolMigration = {
             backup.assertBackupUnchanged();
             backup.assertUnchanged();
             warnings.push(
-              `Retained Telegram spool source ${backup.snapshot.sourcePath}; cleanup remains incomplete after committed SQLite import: ${String(error)}. Verified backup: ${backup.backupPath}. Run aurotrone doctor --fix to retry cleanup.`,
+              `Retained Telegram spool source ${backup.snapshot.sourcePath}; cleanup remains incomplete after committed SQLite import: ${String(error)}. Verified backup: ${backup.backupPath}. Run max doctor --fix to retry cleanup.`,
             );
           }
         }
@@ -269,7 +269,7 @@ export const telegramIngressSpoolMigration = {
       } catch (error) {
         hasRefusal = true;
         warnings.push(
-          `Telegram spool migration incomplete for ${first.filePath}: ${String(error)}. Check retained sources and backups, resolve the reported failure, then run aurotrone doctor --fix.`,
+          `Telegram spool migration incomplete for ${first.filePath}: ${String(error)}. Check retained sources and backups, resolve the reported failure, then run max doctor --fix.`,
         );
       }
     }

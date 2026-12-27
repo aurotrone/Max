@@ -6,7 +6,7 @@ import { hasCanonicalCronDeliveryMode } from "../cron/store/delivery-codec.js";
 import type { CronJob, CronStoredJob } from "../cron/types.js";
 import { waitForAbortSignal } from "../infra/abort-signal.js";
 import type { GatewayScheduledJob, GatewayScheduler } from "../infra/gateway-scheduler.js";
-import { markAurotroneExecEnv } from "../infra/aurotrone-exec-env.js";
+import { markMaxExecEnv } from "../infra/max-exec-env.js";
 import { isSqliteLockError } from "../infra/sqlite-error-diagnostics.js";
 import { getSpawnBroker, runWithSpawnBroker } from "../process/spawn-broker/context.js";
 import type { ManagedRun, ProcessSupervisor } from "../process/supervisor/index.js";
@@ -297,7 +297,7 @@ export function createCronExitWatchers(
                 mode: "child",
                 argv: [shell.command, ...shell.argsFor(command)],
                 ...(cwd ? { cwd } : {}),
-                env: markAurotroneExecEnv({ ...process.env }),
+                env: markMaxExecEnv({ ...process.env }),
                 timeoutMs: ON_EXIT_WATCH_TIMEOUT_MS,
                 captureOutput: true,
               });

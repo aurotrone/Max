@@ -27,8 +27,8 @@ import {
   selectStoredProjectRegistry,
 } from "../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../projects/project-registry.test-support.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   checkProjectCloneShapePending,
   collectProjectCloneShapeHealthFindings,
@@ -46,10 +46,10 @@ describe("doctor project clone shape", () => {
   it.each(["full", "partial", "shallow", "both", "missing", "private"])(
     "inspects only registry clones and reports %s clone repair",
     async (shape) => {
-      await withAurotroneTestState({ prefix: "aurotrone-doctor-clones-" }, async (state) => {
+      await withMaxTestState({ prefix: "max-doctor-clones-" }, async (state) => {
         const source = state.path("source");
         await git(state.root, "init", "-b", "main", source);
-        await git(source, "config", "user.name", "Aurotrone Test");
+        await git(source, "config", "user.name", "Max Test");
         await git(source, "config", "user.email", "test@example.invalid");
         for (const content of ["first", "second"]) {
           await fs.writeFile(path.join(source, "README.md"), `${content}\n`);
@@ -152,7 +152,7 @@ describe("doctor project clone shape", () => {
         if (shape === "shallow") {
           await withProjectCheckoutLifecycle(
             clone,
-            { context: captureAurotroneStateWorkerContext() },
+            { context: captureMaxStateWorkerContext() },
             async () => {
               expect((await repair())[0]?.message).toContain("busy; skipped");
               expect(await git(clone, "rev-parse", "--is-shallow-repository")).toBe("true");
@@ -242,7 +242,7 @@ describe("doctor project clone shape", () => {
               false,
             );
             expect(await git(child.path, "rev-list", "--count", "HEAD")).toBe("1");
-            expect(await logs.findText("aurotrone doctor --fix")).toContain(clone);
+            expect(await logs.findText("max doctor --fix")).toContain(clone);
           } finally {
             repairGate.resolve();
             await creation;

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createMemo, createSignal } from "solid-js";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
@@ -112,8 +112,8 @@ function notificationFixture(surface: "web" | "native") {
     }
   });
   if (surface === "native") {
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
-    vi.stubGlobal("__AUROTRONE_NATIVE_NOTIFICATIONS__", { permission: "notDetermined", test: null });
+    vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
+    vi.stubGlobal("__MAX_NATIVE_NOTIFICATIONS__", { permission: "notDetermined", test: null });
   }
   const nativeNotifications = surface === "native" ? createNativeNotificationsCapability() : null;
   onTestFinished(() => nativeNotifications?.dispose());

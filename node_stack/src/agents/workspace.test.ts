@@ -17,11 +17,11 @@ import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createMainThreadStallMonitor, getMainThreadTaskName } from "../infra/main-thread-stall.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resolveBootstrapFilesForRun } from "./bootstrap-files.js";
 import { registerWorkspaceBootstrapTests } from "./workspace-bootstrap.test-utils.js";
@@ -56,14 +56,14 @@ const HEARTBEAT = "HEARTBEAT.md";
 const SEEDED = { bootstrapSeededAt: "2026-07-15T10:00:00.000Z" };
 const COMPLETED = { ...SEEDED, setupCompletedAt: "2026-07-15T10:01:00.000Z" };
 const TIMESTAMP = /\d{4}-\d{2}-\d{2}T/;
-let testState: AurotroneTestState | undefined;
+let testState: MaxTestState | undefined;
 let tempDir: string;
 
 beforeEach(async () => {
   resetLegacyWorkspaceStateCheckForTest();
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-workspace-state-",
+    prefix: "max-workspace-state-",
   });
   await fs.mkdir(testState.workspaceDir, { recursive: true });
   tempDir = await fs.realpath(testState.workspaceDir);
@@ -72,7 +72,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetLegacyWorkspaceStateCheckForTest();
   await testState?.cleanup();
   testState = undefined;
@@ -140,21 +140,21 @@ function workspaceGate(message = "workspace owner retired") {
 }
 
 it.each([
-  [undefined, ".aurotrone"],
-  ["work", ".aurotrone-work"],
-] as const)("roots profile %s under AUROTRONE_HOME", (profile, stateDir) => {
+  [undefined, ".max"],
+  ["work", ".max-work"],
+] as const)("roots profile %s under MAX_HOME", (profile, stateDir) => {
   expect(
     resolveDefaultAgentWorkspaceDir({
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_HOME: "/srv/aurotrone-home",
+      MAX_PROFILE: profile,
+      MAX_HOME: "/srv/max-home",
       HOME: "/home/other",
     }),
-  ).toBe(path.join(path.resolve("/srv/aurotrone-home"), stateDir, "workspace"));
+  ).toBe(path.join(path.resolve("/srv/max-home"), stateDir, "workspace"));
 });
 
 it("rejects invalid environment-only profile names", () => {
   expect(() =>
-    resolveDefaultAgentWorkspaceDir({ AUROTRONE_PROFILE: "../escape", HOME: "/home/peter" }),
+    resolveDefaultAgentWorkspaceDir({ MAX_PROFILE: "../escape", HOME: "/home/peter" }),
   ).toThrow('Invalid profile name: "../escape"');
 });
 
@@ -297,7 +297,7 @@ it.each([SOUL, IDENTITY, USER])(
     await attest(generatedHashes);
 
     for (let restart = 0; restart < 2; restart++) {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
       await fs.access(workspacePath(BOOTSTRAP));
       const current = await readWorkspaceStateSnapshot(tempDir);
@@ -325,7 +325,7 @@ it("refuses to accept a wiped skip-bootstrap workspace with only metadata leftov
   await writeWorkspaceFile("seed.txt", "preseeded\n");
   await ensureWorkspace(false);
   await replaceWorkspace({ ".DS_Store": "" });
-  await fs.mkdir(workspacePath(".aurotrone"), { recursive: true });
+  await fs.mkdir(workspacePath(".max"), { recursive: true });
   await fs.mkdir(workspacePath("skills"), { recursive: true });
   await expectWorkspaceVanished(ensureWorkspace(false));
   await expectPathMissing(workspacePath(BOOTSTRAP));
@@ -346,7 +346,7 @@ it("requires Doctor when SQLite setup state coexists with a legacy attestation",
   const attestationPath = `${tempDir}.attested`;
   const marker = `${LEGACY_WORKSPACE_ATTESTATION_HEADER}\n${new Date().toISOString()}\n`;
   await fs.writeFile(attestationPath, marker);
-  await expect(ensureWorkspace()).rejects.toThrow(/Run aurotrone doctor --fix/u);
+  await expect(ensureWorkspace()).rejects.toThrow(/Run max doctor --fix/u);
   expect(await fs.readFile(attestationPath, "utf-8")).toBe(marker);
   expect((await readWorkspaceStateSnapshot(tempDir)).setupExists).toBe(true);
 });
@@ -435,7 +435,7 @@ it.each(["current", "6.1", "7.1", "8.2", "9.2", "9.3", "9.4", "9.6", "12.2"])(
       const fixture = new URL(`../../test/fixtures/bootstrap/2026.${version}.md`, import.meta.url);
       await writeWorkspaceFile(BOOTSTRAP, await fs.readFile(fixture, "utf8"));
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
     await writeWorkspaceFile(IDENTITY, "# IDENTITY.md\n\n- **Name:** Example\n");
     await expect(resolveWorkspaceBootstrapStatus(tempDir)).resolves.toBe("pending");
@@ -490,7 +490,7 @@ it("keeps manually preseeded custom onboarding pending without a Template receip
   expect((await readWorkspaceStateSnapshot(tempDir)).setupExists).toBe(false);
 
   for (let restart = 0; restart < 2; restart++) {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
     expect(await readWorkspaceFile(BOOTSTRAP)).toBe(bootstrap);
     const snapshot = await readWorkspaceStateSnapshot(tempDir);

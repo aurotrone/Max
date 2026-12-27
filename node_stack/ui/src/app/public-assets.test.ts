@@ -3,7 +3,7 @@ import { restorePropertyDescriptor } from "../test-helpers/property-descriptor.t
 import { controlUiPublicAssetPath, inferControlUiPublicAssetPath } from "./public-assets.ts";
 
 function withConfiguredBasePath<T>(basePath: string, run: () => T): T {
-  const key = "__AUROTRONE_CONTROL_UI_BASE_PATH__";
+  const key = "__MAX_CONTROL_UI_BASE_PATH__";
   const previous = Object.getOwnPropertyDescriptor(window, key);
   Object.defineProperty(window, key, { configurable: true, value: basePath });
   try {
@@ -18,7 +18,7 @@ afterEach(() => window.history.replaceState(null, "", originalLocation));
 
 describe("controlUiPublicAssetPath", () => {
   it("versions public assets by content across builds while keeping the worker revalidating", () => {
-    const attribute = "data-aurotrone-control-ui-build-id";
+    const attribute = "data-max-control-ui-build-id";
     const firstHash = "a".repeat(64);
     const secondHash = "b".repeat(64);
     document.documentElement.setAttribute(attribute, `build-a-${firstHash}`);
@@ -71,7 +71,7 @@ describe("inferControlUiPublicAssetPath", () => {
   it("uses the root for known nested routes without a configured base path", () => {
     window.history.replaceState(null, "", "/skills/workshop");
     expect(inferControlUiPublicAssetPath("manifest.webmanifest")).toBe("/manifest.webmanifest");
-    window.history.replaceState(null, "", "/__aurotrone__/new");
+    window.history.replaceState(null, "", "/__max__/new");
     expect(withConfiguredBasePath("", () => inferControlUiPublicAssetPath("favicon.svg"))).toBe(
       "/favicon.svg",
     );

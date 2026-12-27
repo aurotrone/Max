@@ -1,24 +1,24 @@
 import path from "node:path";
 import type { BotCommand, Chat } from "grammy/types";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/conversation-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   addChannelAllowFromStoreEntry,
   createPluginStateKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { prepareSkillCommandsForAgents } from "aurotrone/plugin-sdk/skill-commands-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { writeSkill } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { prepareSkillCommandsForAgents } from "max/plugin-sdk/skill-commands-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { writeSkill } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   apiCalls,
@@ -43,7 +43,7 @@ import {
 const groupChat = { id: -42001, type: "supergroup", title: "Project", is_forum: true } as const;
 const commandCollisionDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function createGroupBot(telegram: TelegramAccountConfig = {}, config: AurotroneConfig = {}) {
+function createGroupBot(telegram: TelegramAccountConfig = {}, config: MaxConfig = {}) {
   return createBot(true, true, {
     commands: { native: true },
     ...config,
@@ -78,7 +78,7 @@ describe("registered native command routing through the message pipeline", () =>
       description: "Collision probe",
       frontmatterExtra: "user-invocable: true",
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       commands: { native: true, nativeSkills: true },
       agents: { entries: { main: { workspace, skills: ["export-session"] } } },
       channels: {
@@ -335,7 +335,7 @@ describe("registered native command routing through the message pipeline", () =>
         description: `${name} skill`,
       });
     }
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       commands: { native: true, nativeSkills: true },
       agents: {
         ownership: "explicit",
@@ -363,7 +363,7 @@ describe("registered native command routing through the message pipeline", () =>
       }
       return commands;
     });
-    const publishMenu = async (config: AurotroneConfig, accountId: string) => {
+    const publishMenu = async (config: MaxConfig, accountId: string) => {
       apiCalls.mockClear();
       const bot = await createBot(true, true, config, false, accountId);
       await settleMenuSyncs();
@@ -505,7 +505,7 @@ describe("native command auth in groups", () => {
   async function setup(
     params: {
       telegram?: TelegramAccountConfig;
-      commands?: AurotroneConfig["commands"];
+      commands?: MaxConfig["commands"];
     } = {},
   ) {
     const bot = await createGroupBot(

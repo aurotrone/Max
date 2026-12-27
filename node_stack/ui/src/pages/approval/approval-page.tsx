@@ -1,5 +1,5 @@
 import "../../styles/approval.css";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   action,
   createMemo,
@@ -562,7 +562,7 @@ function createApprovalPage(
 }
 
 export const ApprovalPage = defineSolidBridge<ApprovalPageProps>(
-  "aurotrone-approval-page",
+  "max-approval-page",
   (_props, host) => {
     const context = useApplication();
     const page = createApprovalPage(context, host);

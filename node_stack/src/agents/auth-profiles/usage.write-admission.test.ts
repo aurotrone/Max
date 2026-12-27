@@ -10,19 +10,19 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { createDeferredCore } from "../../shared/deferred.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../../state/aurotrone-agent-write-admission.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../../state/max-agent-write-admission.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withMockedPlatform, withRestoredMocks } from "../../test-utils/vitest-spies.js";
 import {
@@ -88,7 +88,7 @@ afterEach(() => {
 it.for(["current", "relocated", "closed"] as const)(
   "keeps cold auth health behind asynchronous preparation and its %s owner",
   async (owner, { signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-cold-owner", scenario: "minimal" },
       async (state) => {
         const cfg = { agents: { entries: { main: {}, voice: {} } } };
@@ -96,8 +96,8 @@ it.for(["current", "relocated", "closed"] as const)(
         const agentDir = state.agentDir("voice");
         const options = { agentId: "voice", env: state.env };
         const store = createPersistedSnapshot(agentDir);
-        const pathname = openAurotroneAgentDatabase(options).path;
-        closeAurotroneAgentDatabasesForTest(state.env.AUROTRONE_STATE_DIR);
+        const pathname = openMaxAgentDatabase(options).path;
+        closeMaxAgentDatabasesForTest(state.env.MAX_STATE_DIR);
         revokeSqliteDatabaseAdmissionsForPath(pathname);
         const gate = createEnteredGate();
         const prepare = sqliteRead.prepareAgentAuthProfileRowsRead;
@@ -140,7 +140,7 @@ it.for(["current", "relocated", "closed"] as const)(
             usage: undefined,
           });
           let writerEntered = false;
-          writer = runAurotroneAgentWriteAdmission(options, () => {
+          writer = runMaxAgentWriteAdmission(options, () => {
             writerEntered = true;
           });
           await waitForGate(
@@ -162,7 +162,7 @@ it.for(["current", "relocated", "closed"] as const)(
             );
             noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, state.env);
           } else if (owner === "closed") {
-            closeAurotroneAgentDatabaseByPath(pathname);
+            closeMaxAgentDatabaseByPath(pathname);
           }
         } finally {
           gate.release();
@@ -181,7 +181,7 @@ it.for(["current", "relocated", "closed"] as const)(
               ? /shared owner changed before write admission/
               : /revoked|abort/i,
           );
-          expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
+          expect(getMaxAgentDatabaseIfOpen(options)).toBeUndefined();
           expect(loadPersistedAuthProfileStore(agentDir)?.usageStats).toBeUndefined();
           expect(store.usageStats).toBeUndefined();
         }
@@ -193,7 +193,7 @@ it.for(["current", "relocated", "closed"] as const)(
 it.each(["local", "legacy-shared"] as const)(
   "keeps %s auth health behind its actual agent writer reservation",
   async (owner) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-admission", scenario: "minimal" },
       async (state) => {
         const cfg = { agents: { entries: { main: {}, voice: {} } } };
@@ -201,9 +201,9 @@ it.each(["local", "legacy-shared"] as const)(
         const agentId = owner === "local" ? "voice" : "main";
         const agentDir = state.agentDir(agentId);
         const store = createPersistedSnapshot(agentDir);
-        const database = openAurotroneAgentDatabase({ agentId });
+        const database = openMaxAgentDatabase({ agentId });
         const gate = createEnteredGate();
-        const reservation = runAurotroneAgentWorkerWrite(
+        const reservation = runMaxAgentWorkerWrite(
           { agentId, path: database.path },
           gate.wait,
         );
@@ -231,7 +231,7 @@ it.each(["local", "legacy-shared"] as const)(
         });
         void update.catch(() => {});
         await ready.waitBefore(update, "Auth health did not reach recording");
-        const nextWriter = runAurotroneAgentWriteAdmission(
+        const nextWriter = runMaxAgentWriteAdmission(
           { agentId, path: database.path },
           () =>
             getRuntimeAuthProfileStoreSnapshotCore(agentDir)?.usageStats?.[profileId]?.errorCount,
@@ -269,7 +269,7 @@ it.each(["local", "legacy-shared"] as const)(
 it.each(["warm", "cold"] as const)(
   "refuses a changed shared owner before a queued %s health update",
   async (temperature) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-relocation", scenario: "minimal" },
       async (state) => {
         const cfg = { agents: { entries: { main: {}, voice: {} } } };
@@ -277,12 +277,12 @@ it.each(["warm", "cold"] as const)(
         const agentDir = state.agentDir("voice");
         const store = createPersistedSnapshot(agentDir);
         expect(resolveSharedAuthStoreOwnership(state.env).location).toBe("legacy-main");
-        const database = openAurotroneAgentDatabase({ agentId: "voice" });
+        const database = openMaxAgentDatabase({ agentId: "voice" });
         if (temperature === "cold") {
-          closeAurotroneAgentDatabasesForTest(state.env.AUROTRONE_STATE_DIR);
+          closeMaxAgentDatabasesForTest(state.env.MAX_STATE_DIR);
         }
         const release = createDeferredCore();
-        const reservation = runAurotroneAgentWorkerWrite(
+        const reservation = runMaxAgentWorkerWrite(
           { agentId: "voice", path: database.path },
           async () => release.promise,
         );
@@ -303,7 +303,7 @@ it.each(["warm", "cold"] as const)(
         }
         await reservation;
         await rejected;
-        expect(getAurotroneAgentDatabaseIfOpen({ agentId: "voice", env: state.env })).toBe(
+        expect(getMaxAgentDatabaseIfOpen({ agentId: "voice", env: state.env })).toBe(
           temperature === "cold" ? undefined : database,
         );
         expect(loadPersistedAuthProfileStore(agentDir)?.usageStats).toBeUndefined();
@@ -316,7 +316,7 @@ it.each(["warm", "cold"] as const)(
 it.each(["shared", "other-agent"] as const)(
   "persists %s health without waiting for an unrelated agent reservation",
   async (owner) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-owner", scenario: "minimal" },
       async (state) => {
         const cfg = {
@@ -325,9 +325,9 @@ it.each(["shared", "other-agent"] as const)(
         setRuntimeConfigSnapshot(cfg, cfg);
         const ownerDir = owner === "shared" ? undefined : state.agentDir("other");
         const store = createPersistedSnapshot(ownerDir);
-        const database = openAurotroneAgentDatabase({ agentId: "voice" });
+        const database = openMaxAgentDatabase({ agentId: "voice" });
         const release = createDeferredCore();
-        const reservation = runAurotroneAgentWorkerWrite(
+        const reservation = runMaxAgentWorkerWrite(
           { agentId: "voice", path: database.path },
           async () => release.promise,
         );
@@ -365,17 +365,17 @@ it.each(["shared", "other-agent"] as const)(
 it.each(["before-read", "after-read"] as const)(
   "does not recreate health after an earlier admitted writer removes the profile (%s)",
   async (order) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-removal", scenario: "minimal" },
       async (state) => {
         const cfg = { agents: { entries: { main: {}, voice: {} } } };
         setRuntimeConfigSnapshot(cfg, cfg);
         const agentDir = state.agentDir("voice");
         const store = createPersistedSnapshot(agentDir);
-        const database = openAurotroneAgentDatabase({ agentId: "voice" });
+        const database = openMaxAgentDatabase({ agentId: "voice" });
         const release = createDeferredCore();
         const observed = createTestCheckpoint();
-        const removal = runAurotroneAgentWriteAdmission(
+        const removal = runMaxAgentWriteAdmission(
           { agentId: "voice", path: database.path },
           async () => {
             await release.promise;
@@ -434,7 +434,7 @@ it.each(["before-read", "after-read"] as const)(
 it.each(["supplied-first", "ordinary-first"] as const)(
   "keeps %s shared auth snapshots in outer commit order",
   async (order) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-health-publication", scenario: "minimal" },
       async (state) => {
         const store = createPersistedSnapshot();
@@ -455,7 +455,7 @@ it.each(["supplied-first", "ordinary-first"] as const)(
           }
         };
         expect(() =>
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             () => {
               write();
               expect(getRuntimeAuthProfileStoreSnapshotCore()?.usageStats).toBeUndefined();
@@ -466,7 +466,7 @@ it.each(["supplied-first", "ordinary-first"] as const)(
         ).toThrow(rollback);
         expect(loadPersistedAuthProfileStore()?.usageStats).toBeUndefined();
         expect(getRuntimeAuthProfileStoreSnapshotCore()?.usageStats).toBeUndefined();
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           () => {
             write();
             expect(getRuntimeAuthProfileStoreSnapshotCore()?.usageStats).toBeUndefined();
@@ -485,7 +485,7 @@ it.each(["supplied-first", "ordinary-first"] as const)(
 it.each(["raw", "precloned"] as const)(
   "keeps queued auth writes on their captured Windows owners (%s)",
   async (input) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "auth-windows-owner", scenario: "minimal" },
       async (state) => {
         const cfg = {
@@ -501,13 +501,13 @@ it.each(["raw", "precloned"] as const)(
         runAuthProfileWriteTransaction(
           sharedAgentDir,
           (database) => writePersistedAuthProfileStoreRaw(store, sharedAgentDir, database),
-          { env: { ...state.env, AUROTRONE_AGENT_DIR: sharedAgentDir } },
+          { env: { ...state.env, MAX_AGENT_DIR: sharedAgentDir } },
         );
         expect(resolveSharedAuthStoreOwnership(state.env).location).toBe("legacy-main");
         expect(loadPersistedAuthProfileStore(sharedAgentDir)).toEqual(store);
-        const database = openAurotroneAgentDatabase({ agentId: "voice", env: state.env });
+        const database = openMaxAgentDatabase({ agentId: "voice", env: state.env });
         const fallbackHome = state.statePath("fallback-home");
-        const fallbackRoot = path.join(fallbackHome, ".aurotrone");
+        const fallbackRoot = path.join(fallbackHome, ".max");
         const replacementRoot = state.statePath("replacement-state");
         const replacementAgentDir = path.join(replacementRoot, "agents", "main", "agent");
         const hostPlatform = process.platform;
@@ -522,16 +522,16 @@ it.each(["raw", "precloned"] as const)(
         try {
           await withRestoredMocks([windowsCapture], async () => {
             const rawEnv = {
-              AUROTRONE_HOME: fallbackHome,
-              Aurotrone_State_Dir: state.stateDir,
-              Aurotrone_Agent_Dir: sharedAgentDir,
+              MAX_HOME: fallbackHome,
+              Max_State_Dir: state.stateDir,
+              Max_Agent_Dir: sharedAgentDir,
             };
             const inputEnv =
               input === "precloned" ? configEnvVars.cloneEnvWithPlatformSemantics(rawEnv) : rawEnv;
             const originalEntries = Object.entries(inputEnv);
             const scope = { kind: "agent-dir" as const, agentDir, env: inputEnv };
             const gate = createEnteredGate();
-            const reservation = runAurotroneAgentWorkerWrite(
+            const reservation = runMaxAgentWorkerWrite(
               { agentId: "voice", path: database.path },
               gate.wait,
             );
@@ -570,9 +570,9 @@ it.each(["raw", "precloned"] as const)(
                       }
                       expect({
                         databasePath: owner.databasePath,
-                        stateDir: owner.env.AUROTRONE_STATE_DIR,
+                        stateDir: owner.env.MAX_STATE_DIR,
                         sharedDatabasePath: owner.sharedDatabasePath,
-                        sharedAgentDir: owner.env.AUROTRONE_AGENT_DIR,
+                        sharedAgentDir: owner.env.MAX_AGENT_DIR,
                         location: owner.location,
                       }).toEqual({
                         databasePath: database.path,
@@ -597,11 +597,11 @@ it.each(["raw", "precloned"] as const)(
               expect({ enteredWriter, settled }).toEqual({ enteredWriter: false, settled: false });
               expect(loadPersistedAuthProfileStore(agentDir)).toEqual(store);
               expect(Object.entries(inputEnv)).toEqual(originalEntries);
-              inputEnv.Aurotrone_State_Dir = replacementRoot;
-              inputEnv.Aurotrone_Agent_Dir = replacementAgentDir;
+              inputEnv.Max_State_Dir = replacementRoot;
+              inputEnv.Max_Agent_Dir = replacementAgentDir;
               scope.env = {
-                AUROTRONE_STATE_DIR: replacementRoot,
-                AUROTRONE_AGENT_DIR: replacementAgentDir,
+                MAX_STATE_DIR: replacementRoot,
+                MAX_AGENT_DIR: replacementAgentDir,
               };
               gate.release();
               await writing;
@@ -628,7 +628,7 @@ it.each(["raw", "precloned"] as const)(
 );
 
 it("keeps the explicit auth stateDir override ahead of ambient owner paths", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "auth-state-dir-precedence", scenario: "minimal" },
     async (state) => {
       const agentDir = state.agentDir("voice");
@@ -636,14 +636,14 @@ it("keeps the explicit auth stateDir override ahead of ambient owner paths", asy
       const ambientAgentDir = path.join(ambientRoot, "agents", "main", "agent");
       const store = createStore();
       await withEnvAsync(
-        { AUROTRONE_STATE_DIR: ambientRoot, AUROTRONE_AGENT_DIR: ambientAgentDir },
+        { MAX_STATE_DIR: ambientRoot, MAX_AGENT_DIR: ambientAgentDir },
         async () => {
           runAuthProfileWriteTransaction(
             agentDir,
             (database, owner) => {
               expect({
-                stateDir: owner.env.AUROTRONE_STATE_DIR,
-                sharedAgentDir: owner.env.AUROTRONE_AGENT_DIR,
+                stateDir: owner.env.MAX_STATE_DIR,
+                sharedAgentDir: owner.env.MAX_AGENT_DIR,
                 sharedDatabasePath: owner.sharedDatabasePath,
               }).toEqual({
                 stateDir: state.stateDir,
@@ -654,8 +654,8 @@ it("keeps the explicit auth stateDir override ahead of ambient owner paths", asy
             },
             { stateDir: state.stateDir },
           );
-          expect(process.env.AUROTRONE_STATE_DIR).toBe(ambientRoot);
-          expect(process.env.AUROTRONE_AGENT_DIR).toBe(ambientAgentDir);
+          expect(process.env.MAX_STATE_DIR).toBe(ambientRoot);
+          expect(process.env.MAX_AGENT_DIR).toBe(ambientAgentDir);
         },
       );
       expect(loadPersistedAuthProfileStore(agentDir)).toEqual(store);
@@ -665,7 +665,7 @@ it("keeps the explicit auth stateDir override ahead of ambient owner paths", asy
 });
 
 it("leaves the writer free while the host decides auth usage admission", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: {}, voice: {} } } };
     setRuntimeConfigSnapshot(cfg, cfg);
     writeConfigMachineState(
@@ -675,7 +675,7 @@ it("leaves the writer free while the host decides auth usage admission", async (
     );
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, state.env);
     const store = createPersistedSnapshot();
-    using contention = probe.writerLock(resolveAurotroneStateSqlitePath());
+    using contention = probe.writerLock(resolveMaxStateSqlitePath());
     probe.admission(operationAdmission, (request, grant, admit) => {
       contention.observe(request.stage);
       admit(request, grant);

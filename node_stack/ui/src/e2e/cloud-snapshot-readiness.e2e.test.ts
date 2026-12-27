@@ -62,7 +62,7 @@ suite.define(() => {
         await row.waitFor();
         const sheet = page.locator(".cloud-environments__sheet");
         await sheet.waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("cloud-snapshot-readiness");
           const frame = await takeControlUiScreenshotFrame(page, sheet, [row, sheet], {
             elements: [row, sheet],

@@ -11,7 +11,7 @@ import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.j
 import { materializePreparedModelCatalog } from "../agents/prepared-model-runtime.full-catalog.js";
 import type { PreparedRuntimeCapabilityModel } from "../agents/prepared-model-runtime.types.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnv } from "../test-utils/env.js";
 import { withPluginMetadataSnapshotScope } from "./current-plugin-metadata-snapshot.js";
 import { loadPluginManifest } from "./manifest.js";
@@ -22,7 +22,7 @@ import { createProviderModelCatalogIdNormalizer } from "./provider-model-routes.
 const temporary = useAutoCleanupTempDirTracker(afterEach);
 const logical = { provider: "arcee", model: "trinity-large-thinking" };
 const wire = { provider: "arcee", model: "arcee-ai/trinity-large-thinking" };
-const modelPolicy = (allow: string[]): AurotroneConfig => ({
+const modelPolicy = (allow: string[]): MaxConfig => ({
   agents: { defaults: { modelPolicy: { allow } } },
 });
 
@@ -36,7 +36,7 @@ describe("installed Arcee catalog identity", () => {
     const pluginRoot = path.join(root, "installed", "arcee");
     fs.mkdirSync(bundled);
     fs.mkdirSync(pluginRoot, { recursive: true });
-    for (const file of ["provider-policy-api.ts", "package.json", "aurotrone.plugin.json"]) {
+    for (const file of ["provider-policy-api.ts", "package.json", "max.plugin.json"]) {
       fs.copyFileSync(
         path.join(process.cwd(), "extensions", "arcee", file),
         path.join(pluginRoot, file),
@@ -59,7 +59,7 @@ describe("installed Arcee catalog identity", () => {
       ],
     });
     withEnv(
-      { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" },
+      { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" },
       () => withPluginMetadataSnapshotScope(snapshot, () => run(snapshot)),
     );
   }
@@ -289,7 +289,7 @@ describe("installed Arcee catalog identity", () => {
   });
 
   installedTest("resolves installed authored metadata and endpoint auth", (metadataSnapshot) => {
-    const cfg: AurotroneConfig = configForProviders({
+    const cfg: MaxConfig = configForProviders({
       arcee: {
         api: "openai-completions",
         baseUrl: "https://api.arcee.ai/api/v1",

@@ -15,7 +15,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function fixture() {
-  const root = tempDirs.make("aurotrone-windows-quiescence-test-");
+  const root = tempDirs.make("max-windows-quiescence-test-");
   const home = path.join(root, "home");
   const directory = path.join(root, "workspace");
   await Promise.all([fs.mkdir(home), fs.mkdir(directory)]);
@@ -46,7 +46,7 @@ async function fixture() {
 }
 
 function leaseDatabase(home: string) {
-  return path.join(home, ".aurotrone-worker", "quiescence", "windows-shared-host.sqlite");
+  return path.join(home, ".max-worker", "quiescence", "windows-shared-host.sqlite");
 }
 
 function readLease(home: string, workspace: string) {

@@ -9,7 +9,7 @@ import type { GatewayService } from "../../daemon/service.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { toPublicUpdateRun } from "../../infra/update-run-record.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withMockedWindowsPlatform } from "../../test-utils/vitest-spies.js";
 import { verifyPreviousGatewayForUpdate } from "./update-command-readiness.js";
 
@@ -71,7 +71,7 @@ const serviceRuntime = { status: "running", pid: 4242 } as const;
 const census: Record<string, string> = {
   "netstat.exe": "  TCP    127.0.0.1:18789    0.0.0.0:0    LISTENING    4242\r\n",
   "tasklist.exe": '"node.exe","4242","Console","1","10,000 K"\r\n',
-  "powershell.exe": "node.exe C:\\aurotrone\\dist\\index.js gateway run\r\n",
+  "powershell.exe": "node.exe C:\\max\\dist\\index.js gateway run\r\n",
 };
 const unreachable = {
   reachable: false,
@@ -103,11 +103,11 @@ afterEach(async () => {
   }
   vi.restoreAllMocks();
   vi.useRealTimers();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function fixture() {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("update-readiness-windows-") };
+  const env = { MAX_STATE_DIR: dirs.make("update-readiness-windows-") };
   const run = { runId: ledger.createUpdateRun({ trigger: "cli" }, { env }).runId, env };
   ledger.recordUpdateRunPhase(run.runId, "validating", {}, { env });
   const read = () => ledger.getUpdateRun(run.runId, { env })!;
@@ -123,7 +123,7 @@ function fixture() {
     ) {
       const abort = new AbortController();
       const pending = verifyPreviousGatewayForUpdate({
-        root: "C:\\aurotrone",
+        root: "C:\\max",
         config: {},
         env,
         gatewayPort: 18789,
@@ -194,7 +194,7 @@ it.each([
     });
     if (timeoutMs === 1_000) {
       expect(waiting.detail).toMatch(/1000/);
-      expect(waiting.detail).toMatch(/aurotrone gateway status/);
+      expect(waiting.detail).toMatch(/max gateway status/);
     } else {
       expect(waiting.detail).toContain("Gateway RPC health probe timed out");
     }

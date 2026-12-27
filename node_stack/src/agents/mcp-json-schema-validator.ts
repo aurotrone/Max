@@ -11,8 +11,8 @@ import {
 import {
   normalizeJsonSchemaForTypeBox,
   type JsonSchemaRefinement,
-} from "@aurotrone/normalization-core/json-schema";
-import type { JsonSchemaValidator as PreparedValidator } from "@aurotrone/normalization-core/json-schema-validator";
+} from "@max/normalization-core/json-schema";
+import type { JsonSchemaValidator as PreparedValidator } from "@max/normalization-core/json-schema-validator";
 import fastUri from "fast-uri";
 import { Compile } from "typebox/compile";
 import { getRuntimeExecutionProfile } from "../../standalone-runtime-profile.mjs";

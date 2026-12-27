@@ -358,7 +358,7 @@ describe("config form scalar integrity", () => {
 
       renderTextInputFixture(container, {
         schema: { type: "string" },
-        value: "__AUROTRONE_REDACTED__",
+        value: "__MAX_REDACTED__",
         path: ["secret"],
         hints: { secret: { sensitive: true } },
         inputType: "text",
@@ -373,7 +373,7 @@ describe("config form scalar integrity", () => {
         container.querySelector<HTMLInputElement>("input"),
         "sentinel secret input",
       );
-      expect(input.value).not.toContain("__AUROTRONE_REDACTED__");
+      expect(input.value).not.toContain("__MAX_REDACTED__");
       expect(input.readOnly).toBe(true);
       expect(input.placeholder).toBe("••••••••");
       expect(container.querySelector(".settings-secret__toggle")).toBeNull();

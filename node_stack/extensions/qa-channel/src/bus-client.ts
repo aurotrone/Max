@@ -1,13 +1,13 @@
 import http from "node:http";
 import https from "node:https";
-import type { ChannelMessageSendTextContext } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelMessageSendTextContext } from "max/plugin-sdk/channel-outbound";
 import {
   PlatformMessageNotDispatchedError,
   toErrorObject,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/error-runtime";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import {
   buildQaTarget,
   parseQaTarget,
@@ -24,10 +24,10 @@ import {
   type QaBusSearchMessagesInput,
   type QaBusStateSnapshot,
   type QaBusThread,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-export { normalizeOptionalString as normalizeQaTarget } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/qa-channel-protocol";
+import { readByteStreamWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+export { normalizeOptionalString as normalizeQaTarget } from "max/plugin-sdk/string-coerce-runtime";
 
 export { buildQaTarget, parseQaTarget };
 
@@ -51,7 +51,7 @@ export type {
   QaBusThread,
   QaBusToolCall,
   QaBusWaitForInput,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
+} from "max/plugin-sdk/qa-channel-protocol";
 
 type QaBusAccountRequest<T> = Omit<T, "accountId" | "timestamp"> & {
   baseUrl: string;

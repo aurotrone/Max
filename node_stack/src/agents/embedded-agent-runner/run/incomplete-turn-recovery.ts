@@ -1,9 +1,9 @@
-import { isResponsesOutputLimitToolCallError } from "@aurotrone/ai/diagnostics";
-import { isContextOverflow } from "@aurotrone/ai/internal/runtime";
+import { isResponsesOutputLimitToolCallError } from "@max/ai/diagnostics";
+import { isContextOverflow } from "@max/ai/internal/runtime";
 import {
   hasOnlyAssistantReasoningContent,
   isReasoningOnlyLengthAssistantTurn,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import { REPETITIVE_OUTPUT_STOPPED_TEXT } from "../../../../packages/agent-core/src/errors.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import {
@@ -250,7 +250,7 @@ function resolveReasoningOnlyRetryInstruction(params: IncompleteTurnRecoveryPara
     assistant &&
     assistant.stopReason !== "error" &&
     !isReasoningOnlyLengthAssistantTurn(assistant) &&
-    !assistant.aurotroneDelivery?.tts?.text?.trim() &&
+    !assistant.maxDelivery?.tts?.text?.trim() &&
     Array.isArray(assistant.content) &&
     assistant.content.length > 0 &&
     assessLastAssistantMessage(assistant) !== "valid"

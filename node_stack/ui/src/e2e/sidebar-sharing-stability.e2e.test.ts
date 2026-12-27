@@ -184,7 +184,7 @@ suite.define(() => {
           match: offPageMatch,
         });
         const during = await probe.evaluate(({ read }) => read());
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.screenshot({
             path: suite.artifactDir + "/during.png",
             animations: "disabled",
@@ -202,7 +202,7 @@ suite.define(() => {
         });
         const requests = (await gateway.getRequests("sessions.list")).slice(initialLists);
         console.info("PINNED SHARING", JSON.stringify({ initial, during, after, requests }));
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.screenshot({
             path: suite.artifactDir + "/settled.png",
             animations: "disabled",

@@ -63,12 +63,12 @@ describe("native Gateway protocol levels", () => {
       /minprotocol: GATEWAY_MIN_PROTOCOL_VERSION/,
       /maxprotocol: GATEWAY_PROTOCOL_VERSION/,
     ]);
-    await assertPatterns("apps/macos/Sources/AurotroneMacCLI/WizardCommand.swift", [
+    await assertPatterns("apps/macos/Sources/MaxMacCLI/WizardCommand.swift", [
       /let client = GatewayChannelActor\([\s\S]*?connectOptions: GatewayConnectOptions\(\s+role: "operator",[\s\S]*?clientMode: "ui",/,
       /try await client\.connect\(\)/,
     ]);
     await assertPatterns(
-      "apps/android/app/src/main/java/ai/aurotrone/app/gateway/GatewaySession.kt",
+      "apps/android/app/src/main/java/ai/max/app/gateway/GatewaySession.kt",
       [
         /put\("minProtocol", JsonPrimitive\(GATEWAY_MIN_PROTOCOL_VERSION\)\)/,
         /put\("maxProtocol", JsonPrimitive\(GATEWAY_PROTOCOL_VERSION\)\)/,

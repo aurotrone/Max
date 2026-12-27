@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_MODES,
@@ -17,7 +17,7 @@ import { createQaGatewayChild } from "./gateway-child.ts";
 const COMMAND = "codex.exec-server.stdio.v1";
 const MODEL = "openai/gpt-5.6-luna";
 const REQUEST_TIMEOUT_MS = 20_000;
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const helloCounts = new WeakMap<GatewayClient, number>();
 
 const gatewayOwners: ReturnType<typeof createQaGatewayChild>[] = [];
@@ -79,8 +79,8 @@ suite.define(() => {
         const pendingIdentity = createDeviceIdentity();
         const unauthorizedIdentity = createDeviceIdentity();
         const undeclaredMessage =
-          "This model uses the Codex harness, which is unavailable on this device. Install it on that node (aurotrone plugins install @aurotrone/codex), or enable an existing install (aurotrone plugins enable codex). Then restart the node (aurotrone node restart) and approve its updated command surface, or choose a model using the Aurotrone harness.";
-        const pendingMessage = `paired-device command ${COMMAND} is awaiting pairing approval for node ${pendingIdentity.deviceId}; find its updated command surface request with aurotrone nodes pending, then run aurotrone nodes approve <requestId>`;
+          "This model uses the Codex harness, which is unavailable on this device. Install it on that node (max plugins install @max/codex), or enable an existing install (max plugins enable codex). Then restart the node (max node restart) and approve its updated command surface, or choose a model using the Max harness.";
+        const pendingMessage = `paired-device command ${COMMAND} is awaiting pairing approval for node ${pendingIdentity.deviceId}; find its updated command surface request with max nodes pending, then run max nodes approve <requestId>`;
         const unauthorizedMessage = `paired-device command ${COMMAND} is blocked by Gateway policy for node ${unauthorizedIdentity.deviceId}; allow it in gateway.nodes.commands.allow and remove any matching gateway.nodes.commands.deny entry`;
 
         const nodeParams = (
@@ -153,7 +153,7 @@ suite.define(() => {
             const url = new URL("new", suite.server.baseUrl);
             url.searchParams.set("gatewayUrl", gateway.wsUrl);
             await page.goto(url.toString());
-            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+            const confirmation = page.locator("max-gateway-url-confirmation");
             await confirmation.waitFor();
             await confirmation.getByRole("button", { name: /^Switch to /u }).click();
 

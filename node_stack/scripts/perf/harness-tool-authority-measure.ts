@@ -36,7 +36,7 @@ assert(["harness", "cli"].includes(values.boundary));
 assert(globalThis.gc, "Use --expose-gc");
 const collectGarbage = globalThis.gc;
 assert(
-  process.env.AUROTRONE_STATE_DIR && process.env.AUROTRONE_HOME,
+  process.env.MAX_STATE_DIR && process.env.MAX_HOME,
   "Set isolated state/home paths",
 );
 const {

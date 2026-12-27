@@ -6,17 +6,17 @@ import {
   runFakeCodexAppServer,
 } from "../../../../scripts/e2e/lib/codex-app-server-fixture.mjs";
 
-const requestLog = process.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG;
+const requestLog = process.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG;
 if (!requestLog) {
-  throw new Error("missing AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG");
+  throw new Error("missing MAX_QA_CODEX_AUTH_APP_SERVER_LOG");
 }
-const appServerVersion = process.env.AUROTRONE_QA_CODEX_APP_SERVER_VERSION;
+const appServerVersion = process.env.MAX_QA_CODEX_APP_SERVER_VERSION;
 if (!appServerVersion) {
-  throw new Error("missing AUROTRONE_QA_CODEX_APP_SERVER_VERSION");
+  throw new Error("missing MAX_QA_CODEX_APP_SERVER_VERSION");
 }
 
 // Account-listed models; route proofs list ids the static OpenAI route lists do not name.
-const listedModels = (process.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_MODELS ?? "gpt-5.6-luna").split(
+const listedModels = (process.env.MAX_QA_CODEX_AUTH_APP_SERVER_MODELS ?? "gpt-5.6-luna").split(
   ",",
 );
 
@@ -39,9 +39,9 @@ runFakeCodexAppServer({
     initialize: ({ sendResult }) =>
       sendResult(
         createFakeInitializeResponse({
-          name: "aurotrone-qa-codex-auth",
+          name: "max-qa-codex-auth",
           version: appServerVersion,
-          userAgent: `aurotrone/${appServerVersion} (test)`,
+          userAgent: `max/${appServerVersion} (test)`,
         }),
       ),
     "account/login/start": ({ params, sendResult }) => {

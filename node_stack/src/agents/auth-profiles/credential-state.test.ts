@@ -68,8 +68,8 @@ describe("evaluateStoredCredentialEligibility", () => {
     },
   );
   it.each([
-    "aurotrone onboard --non-interactive --auth-choice=zai-coding-global --zai-api-key $ZAI_API_KEY",
-  ])("marks pasted Aurotrone onboarding command %p as a malformed api key", (key) => {
+    "max onboard --non-interactive --auth-choice=zai-coding-global --zai-api-key $ZAI_API_KEY",
+  ])("marks pasted Max onboarding command %p as a malformed api key", (key) => {
     const result = evaluateStoredCredentialEligibility({
       credential: createApiKeyCredential("zai", key),
       now,

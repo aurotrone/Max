@@ -3,17 +3,17 @@ import { CompiledQuery } from "kysely";
 import {
   admitStoreSearch,
   type TextQuery,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+} from "max/plugin-sdk/database-engine-worker-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/memory-core-host-engine-knn";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import {
   normalizeStringEntriesLower,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp, sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   bm25RankToScore,
   buildMatchQueryFromTerms,
@@ -36,8 +36,8 @@ import type {
 } from "./manager-search-types.js";
 import { buildSqliteMemorySourceFilter } from "./source-filter.js";
 
-const EXACT_PATH_SPECIFICITY_SQL_FUNCTION = "aurotrone_memory_exact_path_specificity";
-const NORMALIZED_CONTAINS_SQL_FUNCTION = "aurotrone_memory_normalized_contains";
+const EXACT_PATH_SPECIFICITY_SQL_FUNCTION = "max_memory_exact_path_specificity";
+const NORMALIZED_CONTAINS_SQL_FUNCTION = "max_memory_normalized_contains";
 
 function loadKeywordRowsWithFallback<T>(
   plan: { matchQuery: TextQuery | null; substringTerms: string[] },

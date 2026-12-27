@@ -233,7 +233,7 @@ function receipt(
   const { regular, bold, mono } = cardFonts();
   let svg = `<rect width="10" height="630" fill="${COLORS.red}"/><rect x="684" width="516" height="630" fill="${COLORS.panel}"/>`;
   svg += mark(62, 57);
-  svg += textLine("Aurotrone · Public session", 108, 81, regular, 21, { color: COLORS.muted });
+  svg += textLine("Max · Public session", 108, 81, regular, 21, { color: COLORS.muted });
   svg += textBlock(cappedText(card.title, 280), 62, 174, bold, 46, 564, 3, 55, { bold: true });
   const source = [cappedText(card.repoSlug ?? "", 120), cappedText(worktree.branch, 140)]
     .filter(Boolean)
@@ -336,7 +336,7 @@ function headline(card: PublicSessionCard): string {
   const color = background ? cardForeground(background) : "#f1f1f2";
   const muted = background ? color : "#c5c8cb";
   const artwork = publicImage(card.publicCard?.artwork);
-  const name = cappedText(card.agentName ?? "", 100) || "Aurotrone · Public session";
+  const name = cappedText(card.agentName ?? "", 100) || "Max · Public session";
   const width = artwork ? 550 : 1072;
   const title = cappedText(card.title, 280);
   const quote = cappedText(card.quote ?? "", 500);

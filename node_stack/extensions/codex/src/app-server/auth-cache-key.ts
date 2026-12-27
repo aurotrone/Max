@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { readSecretFile } from "aurotrone/plugin-sdk/secret-file";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { readSecretFile } from "max/plugin-sdk/secret-file";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
 import { resolveCodexAppServerSpawnEnv } from "./transport-stdio.js";
 
@@ -43,7 +43,7 @@ export function fingerprintTokenAuthProfileCacheKey(accessToken: string): string
 }
 
 function fingerprintAuthCacheKey(prefix: string, domain: string, ...parts: string[]): string {
-  const hash = sha256Hex(`aurotrone:codex:app-server-${domain}:v1\0${parts.join("\0")}`);
+  const hash = sha256Hex(`max:codex:app-server-${domain}:v1\0${parts.join("\0")}`);
   return `${prefix}:sha256:${hash}`;
 }
 

@@ -1,5 +1,5 @@
 import "./system-agent-transcript.mocks.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
@@ -92,12 +92,12 @@ function fullSessions(oldest: SystemAgentChatSession) {
 }
 
 const welcomeQuestion = { id: "welcome-q", header: "Welcome", options: [] };
-const chatHandler = expectDefined(systemAgentHandlers["aurotrone.chat"], "chat handler");
+const chatHandler = expectDefined(systemAgentHandlers["max.chat"], "chat handler");
 
 async function callChat(context: GatewayRequestContext, params: Record<string, unknown>) {
   const respond = vi.fn<RespondFn>();
   await chatHandler({
-    req: gatewayRequest("lifecycle", "aurotrone.chat", params),
+    req: gatewayRequest("lifecycle", "max.chat", params),
     params,
     client: defaultClient,
     context,
@@ -126,7 +126,7 @@ afterEach(() => {
   resetCommandQueueStateForTest();
 });
 
-describe("aurotrone.chat session lifecycle", () => {
+describe("max.chat session lifecycle", () => {
   it.each([false, true])(
     "rejoins with the current wizard interaction when live=%s",
     async (live) => {

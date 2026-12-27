@@ -63,7 +63,7 @@ afterEach(async () => {
 
 describe("loadCodexBundleMcpThreadConfigCore", () => {
   it("prepares Agent Plugins data dirs before projecting Codex thread config", async () => {
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-agent-mcp-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-agent-mcp-"));
     tempDirs.push(tempDir);
     const dataDir = path.join(tempDir, "plugin-data");
     const collisionPath = path.join(tempDir, "plugin-data-collision");
@@ -248,7 +248,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
     }
   });
 
-  it("projects saved Aurotrone OAuth bearers for plugin-declared servers on local app servers", async () => {
+  it("projects saved Max OAuth bearers for plugin-declared servers on local app servers", async () => {
     await withMcpOAuthTempHome(async () => {
       const url = "https://mcp.atlassian.example/v1/mcp";
       setServers({ atlassian: http(url, { auth: "oauth" }) });
@@ -304,7 +304,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
         oauthProjection: { allowLiteralOAuthProjection: true },
       });
       expect(shadowed.configPatch).toBeUndefined();
-    }, "aurotrone-codex-bundle-oauth-");
+    }, "max-codex-bundle-oauth-");
   });
 
   it("applies the declared agent restriction before cold App OAuth projection", async () => {
@@ -338,7 +338,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
         http_headers: { Authorization: "Bearer restricted-token" },
       });
       expect(owner.configPatch?.mcp_servers.local).toEqual({ command: "mcp" });
-    }, "aurotrone-codex-bundle-agent-oauth-");
+    }, "max-codex-bundle-agent-oauth-");
   });
 
   it("keeps a plugin OAuth server literally named __proto__", async () => {
@@ -360,7 +360,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
       expect(
         Object.getOwnPropertyDescriptor(loaded.configPatch?.mcp_servers, "__proto__")?.value,
       ).toEqual({ url, http_headers: { Authorization: "Bearer proto-token" } });
-    }, "aurotrone-codex-bundle-oauth-proto-");
+    }, "max-codex-bundle-oauth-proto-");
   });
 
   it("excludes requester-scoped servers from projection and fingerprint", async () => {
@@ -394,10 +394,10 @@ it.each([
   ["loopback", createMcpLoopbackServerConfig],
   ["attach grant", createMcpAttachGrantServerConfig],
 ] as const)("projects the gateway %s config into Codex", (_, build) => {
-  const { aurotrone } = build(18789).mcpServers;
-  expect(normalizeCodexMcpServerConfig("aurotrone", aurotrone)).toMatchObject({
+  const { max } = build(18789).mcpServers;
+  expect(normalizeCodexMcpServerConfig("max", max)).toMatchObject({
     url: "http://127.0.0.1:18789/mcp",
-    bearer_token_env_var: "AUROTRONE_MCP_TOKEN",
+    bearer_token_env_var: "MAX_MCP_TOKEN",
     default_tools_approval_mode: "approve",
   });
 });

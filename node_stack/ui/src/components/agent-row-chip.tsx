@@ -28,7 +28,7 @@ export function AgentRowChip(props: { agentId?: string }) {
     return { id, name, label, avatar, textAvatar };
   });
   return (
-    <aurotrone-agent-row-chip>
+    <max-agent-row-chip>
       <span
         class="agent-row-chip"
         data-agent-id={view().id}
@@ -42,6 +42,6 @@ export function AgentRowChip(props: { agentId?: string }) {
         />
         <span class="agent-row-chip__name">{view().name}</span>
       </span>
-    </aurotrone-agent-row-chip>
+    </max-agent-row-chip>
   );
 }

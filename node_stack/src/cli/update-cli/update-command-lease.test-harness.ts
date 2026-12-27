@@ -6,14 +6,14 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { createUpdatePackageRuntime } from "../../infra/update-package-runtime.test-support.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 
 const mocks = vi.hoisted(() => ({
@@ -87,7 +87,7 @@ const failureOutputUrl = resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints
 const sourceFixture = leaseFixtureUrl.pathname.endsWith(".ts");
 
 export type Lane = LeaseScenario["lane"] | "candidate-runtime";
-export let state: AurotroneTestState;
+export let state: MaxTestState;
 export let entrypoint: string;
 
 export function installUpdateLeaseHarness(): void {
@@ -102,24 +102,24 @@ export async function setupUpdateLeaseHarness(beforeState?: () => void): Promise
     return await publish(async () => params.assertCurrent());
   });
   beforeState?.();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "update-lease",
     env: {
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
-      AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL: undefined,
-      AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: undefined,
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: undefined,
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: undefined,
-      AUROTRONE_UPDATE_RUN_ID: undefined,
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_UPDATE_POST_CORE_RESULT_PATH: undefined,
+      MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH: undefined,
+      MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: undefined,
+      MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL: undefined,
+      MAX_UPDATE_POST_CORE_STARTED_AT_MS: undefined,
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: undefined,
+      MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: undefined,
+      MAX_UPDATE_RUN_ID: undefined,
     },
   });
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   await state.writeConfig({ plugins: { enabled: false }, update: { channel: "stable" } });
   await state.writeText("events.jsonl", "");
   entrypoint = await state.writeText(
@@ -211,7 +211,7 @@ export async function writeScenario(
     lane: lane === "candidate-runtime" ? "current-process" : lane,
   });
   if (lane === "resume") {
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", state.path("post-core-result.json"));
+    vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", state.path("post-core-result.json"));
     await fs.writeFile(state.path("handoff.json"), JSON.stringify({ completionOwner: "parent" }));
   }
 }
@@ -224,7 +224,7 @@ export async function invoke(
   if (lane === "resume") {
     const env = { ...process.env };
     const { runId } = createUpdateRun(
-      { trigger: "cli", runId: env.AUROTRONE_UPDATE_RUN_ID?.trim() || undefined },
+      { trigger: "cli", runId: env.MAX_UPDATE_RUN_ID?.trim() || undefined },
       { env },
     );
     return withUpdateCommandExecutor(runId, async (executor) => {
@@ -335,7 +335,7 @@ export function expectSuccess(lane: Lane, doctorExpected = true): void {
 export function reportedResult(lane: Lane): unknown {
   if (lane === "resume") {
     return JSON.parse(
-      fsSync.readFileSync(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH!, "utf8"),
+      fsSync.readFileSync(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH!, "utf8"),
     );
   }
   return lane === "repair"

@@ -8,19 +8,19 @@ import {
   getAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} from "aurotrone/plugin-sdk/acp-runtime-backend";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/acp-runtime-backend";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRegisteredAcpxService } from "./registration.test-support.js";
-import type { AurotronePluginApi, AurotronePluginServiceContext } from "./runtime-api.js";
+import type { MaxPluginApi, MaxPluginServiceContext } from "./runtime-api.js";
 import setupPlugin from "./setup-api.js";
 
 type BackendLifecycle = {
@@ -30,7 +30,7 @@ type BackendLifecycle = {
 type ServiceOptions = {
   backendLifecycle?: BackendLifecycle;
   getAllowedAgents?: () => string[] | undefined;
-  openKeyedStore?: AurotronePluginApi["runtime"]["state"]["openKeyedStoreV2"];
+  openKeyedStore?: MaxPluginApi["runtime"]["state"]["openKeyedStoreV2"];
 };
 
 const { realRuntime, startMock, stopMock, createServiceMock, nativePrograms } = vi.hoisted(() => {
@@ -86,7 +86,7 @@ const createRuntimeService = createServiceMock.getMockImplementation();
 assert(createRuntimeService);
 
 function createHarnessApi(options: Parameters<typeof createTestPluginApi>[0] = {}) {
-  const harnesses = new Map<string, Parameters<AurotronePluginApi["registerAgentHarness"]>[0]>();
+  const harnesses = new Map<string, Parameters<MaxPluginApi["registerAgentHarness"]>[0]>();
   const api = createTestPluginApi({
     id: "acpx",
     runtime: createPluginRuntimeMock({ config: { current: () => ({}) } }),
@@ -106,7 +106,7 @@ function createHarnessApi(options: Parameters<typeof createTestPluginApi>[0] = {
   };
 }
 
-function catalogInput(workspaceDir = "/test/work", config: AurotronePluginApi["config"] = {}) {
+function catalogInput(workspaceDir = "/test/work", config: MaxPluginApi["config"] = {}) {
   return { config, agentId: "main", agentDir: workspaceDir, workspaceDir };
 }
 
@@ -154,7 +154,7 @@ describe("acpx plugin", () => {
   });
 
   it("declares setup auto-enable reasons for ACPX-owned ACP config", () => {
-    const registerAutoEnableProbe = vi.fn<AurotronePluginApi["registerAutoEnableProbe"]>();
+    const registerAutoEnableProbe = vi.fn<MaxPluginApi["registerAutoEnableProbe"]>();
     setupPlugin.register(createTestPluginApi({ registerAutoEnableProbe }));
     const probe = registerAutoEnableProbe.mock.calls[0]?.[0];
     assert(probe, "expected ACPX setup plugin to register an auto-enable probe");
@@ -180,11 +180,11 @@ describe("acpx plugin", () => {
     ]) {
       nativePrograms.add(command);
     }
-    let config: AurotronePluginApi["config"] = {
+    let config: MaxPluginApi["config"] = {
       acp: { allowedAgents: ["codex"] },
     };
-    const methods = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
-    const reload = vi.fn<AurotronePluginApi["registerReload"]>();
+    const methods = vi.fn<MaxPluginApi["registerGatewayMethod"]>();
+    const reload = vi.fn<MaxPluginApi["registerReload"]>();
     const { getHarness } = createHarnessApi({
       config,
       runtime: createPluginRuntimeMock({ config: { current: () => config } }),
@@ -283,7 +283,7 @@ describe("acpx plugin", () => {
       requestedRuntime: "acp-vibe",
       modelProvider: {
         endpointOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone", "acp-vibe"] },
+        runtimePolicy: { compatibleIds: ["max", "acp-vibe"] },
       },
     } as const;
     expect(vibe.supports(shared).supported).toBe(true);
@@ -291,7 +291,7 @@ describe("acpx plugin", () => {
     const onboarded = { ...shared.modelProvider, endpointOverrides: "present" } as const;
     expect(vibe.supports({ ...shared, modelProvider: onboarded }).supported).toBe(true);
     for (const override of [
-      { runtimePolicy: { compatibleIds: ["aurotrone"] } },
+      { runtimePolicy: { compatibleIds: ["max"] } },
       { requestTransportOverrides: "present" },
       { preparedAuth: { source: "direct" } },
     ] as const) {
@@ -541,7 +541,7 @@ export { sendReceipt };`,
       );
       const pluginConfig = {
         agentProcessEnvAllow: ["GH_TOKEN"],
-        agentProcessEnvBlock: ["AUROTRONE_GATEWAY_TOKEN"],
+        agentProcessEnvBlock: ["MAX_GATEWAY_TOKEN"],
       };
       const { getHarness } = createHarnessApi({ pluginConfig });
       await expect(getHarness("copilot").loadModelCatalog(catalogInput())).resolves.toEqual({
@@ -567,15 +567,15 @@ const stoppedDuringActivation = () =>
   expect.objectContaining({ message: "ACPX runtime service stopped during activation" });
 
 describe("acpx register runtime service", () => {
-  let ctx: AurotronePluginServiceContext;
+  let ctx: MaxPluginServiceContext;
   beforeEach(() => {
     createServiceMock.mockImplementation(createRuntimeService);
     ctx = {
-      stateDir: "/tmp/aurotrone-acpx-register-test/state",
+      stateDir: "/tmp/max-acpx-register-test/state",
       config: {},
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
     };
-    vi.stubEnv("AUROTRONE_SKIP_ACPX_RUNTIME", undefined);
+    vi.stubEnv("MAX_SKIP_ACPX_RUNTIME", undefined);
   });
   afterEach(() => {
     unregisterAcpRuntimeBackend("acpx");
@@ -663,7 +663,7 @@ describe("acpx register runtime service", () => {
   );
 
   it("keeps the explicit runtime skip env as the only outer startup skip", async () => {
-    vi.stubEnv("AUROTRONE_SKIP_ACPX_RUNTIME", "1");
+    vi.stubEnv("MAX_SKIP_ACPX_RUNTIME", "1");
     await start();
 
     expect(createServiceMock).not.toHaveBeenCalled();

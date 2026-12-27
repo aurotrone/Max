@@ -188,7 +188,7 @@ describe("service definition backup receipts", () => {
         let temporary;
         fs.open = async (...args) => {
           const handle = await open(...args);
-          if (typeof args[0] === "string" && path.basename(args[0]).startsWith("." + path.basename(target) + ".aurotrone.") && args[1] === "wx") temporary = handle;
+          if (typeof args[0] === "string" && path.basename(args[0]).startsWith("." + path.basename(target) + ".max.") && args[1] === "wx") temporary = handle;
           return handle;
         };
         fs.writeFile = async (...args) => {
@@ -212,7 +212,7 @@ describe("service definition backup receipts", () => {
         env: {
           PATH: process.env.PATH,
           HOME: f.env.HOME,
-          AUROTRONE_STATE_DIR: f.env.AUROTRONE_STATE_DIR,
+          MAX_STATE_DIR: f.env.MAX_STATE_DIR,
         },
         interact: async (child) => {
           await waitForCliProcessStderrMarker(child, "PUBLICATION_WRITE_OPEN");
@@ -272,7 +272,7 @@ describe("service definition backup receipts", () => {
         const handle = await open(...args);
         if (
           typeof args[0] === "string" &&
-          path.basename(args[0]).startsWith(`.${path.basename(target)}.aurotrone.`) &&
+          path.basename(args[0]).startsWith(`.${path.basename(target)}.max.`) &&
           args[1] === "wx"
         ) {
           temporary = handle;
@@ -376,7 +376,7 @@ describe("service definition backup receipts", () => {
     async (job) => {
       const original = Buffer.from(
         buildLaunchAgentPlist({
-          label: "ai.aurotrone.receipt-fixture",
+          label: "ai.max.receipt-fixture",
           programArguments: ["/usr/bin/node", "/old/index.js", "gateway"],
           stdoutPath: "/fixture/gateway.log",
           stderrPath: "/fixture/gateway.log",
@@ -389,7 +389,7 @@ describe("service definition backup receipts", () => {
       let cached: Buffer | null = job === "absent" ? null : candidate;
       let started: Buffer | undefined;
       native.launchctl.mockImplementation(async (args) => {
-        expect(args.some((arg) => arg.includes("ai.aurotrone.receipt-fixture"))).toBe(true);
+        expect(args.some((arg) => arg.includes("ai.max.receipt-fixture"))).toBe(true);
         const ok = { code: 0, stdout: "", stderr: "", termination: "exit" as const };
         const missing = { ...ok, code: 113, stderr: "Could not find service" };
         if (args[0] === "print") {
@@ -777,7 +777,7 @@ describe("service definition backup receipts", () => {
             )
             .replace(
               "<RegistrationInfo>",
-              "<RegistrationInfo><Date>2026-09-04T00:00:00Z</Date><Author>operator</Author><URI>\\Aurotrone Gateway</URI>",
+              "<RegistrationInfo><Date>2026-09-04T00:00:00Z</Date><Author>operator</Author><URI>\\Max Gateway</URI>",
             )
             .replace(/(<Settings>[\s\S]*?)<Enabled>true<\/Enabled>/u, "$1<Enabled>false</Enabled>"),
         );
@@ -796,7 +796,7 @@ describe("service definition backup receipts", () => {
 
   it("preserves coexisting Startup files during a receipt-owned Scheduled Task install", async () => {
     const f = await fixture("win32");
-    f.env.AUROTRONE_GATEWAY_PORT = "19305";
+    f.env.MAX_GATEWAY_PORT = "19305";
     const startupFiles = resolveStartupEntryPaths(f.env).map((file, index) => ({
       file,
       contents: Buffer.from(`operator login item ${index}\r\n`),

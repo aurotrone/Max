@@ -1,14 +1,14 @@
 import {
   resolveRuntimeHandleIdentifiersFromIdentity,
   resolveSessionIdentityFromMeta,
-} from "@aurotrone/acp-core/runtime/session-identity";
+} from "@max/acp-core/runtime/session-identity";
 import type {
   AcpRuntime,
   AcpRuntimeHandle,
   AcpRuntimeSessionMode,
   AcpRuntimeStatus,
-} from "@aurotrone/acp-core/runtime/types";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/acp-core/runtime/types";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { logVerbose } from "../../globals.js";
 import { isStaleRuntimeHandle } from "../runtime/errors.js";
 import { isAcpOwnerRepairRequired } from "./manager.runtime-owner.js";

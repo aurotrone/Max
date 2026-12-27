@@ -1,11 +1,11 @@
-import { resolveListedDefaultAccountId } from "aurotrone/plugin-sdk/account-core";
-import { DEFAULT_ACCOUNT_ID, normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveDefaultAgentBoundAccountId } from "aurotrone/plugin-sdk/routing";
+import { resolveListedDefaultAccountId } from "max/plugin-sdk/account-core";
+import { DEFAULT_ACCOUNT_ID, normalizeOptionalAccountId } from "max/plugin-sdk/account-id";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveDefaultAgentBoundAccountId } from "max/plugin-sdk/routing";
 import { listTelegramAccountIds } from "./account-config.js";
 
-export function resolveDefaultTelegramAccountSelection(cfg: AurotroneConfig): {
+export function resolveDefaultTelegramAccountSelection(cfg: MaxConfig): {
   accountId: string;
   shouldWarnMissingDefault: boolean;
 } {
@@ -39,6 +39,6 @@ export function resolveDefaultTelegramAccountSelection(cfg: AurotroneConfig): {
   };
 }
 
-export function resolveDefaultTelegramAccountId(cfg: AurotroneConfig): string {
+export function resolveDefaultTelegramAccountId(cfg: MaxConfig): string {
   return resolveDefaultTelegramAccountSelection(cfg).accountId;
 }

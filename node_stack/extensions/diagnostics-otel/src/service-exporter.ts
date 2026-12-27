@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import nodePath from "node:path";
-import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { collectErrorGraphCandidates, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
-import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
+import { normalizeDiagnosticValue } from "max/plugin-sdk/diagnostic-runtime";
+import { collectErrorGraphCandidates, readErrorName } from "max/plugin-sdk/error-runtime";
+import { createNodeProxyAgent } from "max/plugin-sdk/fetch-runtime";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type {
   OtelHttpAgentFactory,
   OtelHttpAgentOptions,

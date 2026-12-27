@@ -1,11 +1,11 @@
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
-import { streamSimpleOpenAICompletions } from "@aurotrone/ai/internal/openai";
-import { clampThinkingLevel, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
+import { streamSimpleOpenAICompletions } from "@max/ai/internal/openai";
+import { clampThinkingLevel, type Context, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it } from "vitest";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 describe("kimi provider plugin", () => {
   it("normalizes legacy Kimi Code ids to the stable API model id", async () => {
@@ -65,8 +65,8 @@ describe("kimi provider plugin", () => {
         provider: "kimi",
         modelId,
         api: "anthropic-messages",
-        agentRuntime: "aurotrone",
-        modelProfileId: "aurotrone/kimi-coding",
+        agentRuntime: "max",
+        modelProfileId: "max/kimi-coding",
         modelProfileDefaultThinkingLevel: "low",
       } as const;
       const native = { levels: [{ id: "low", label: "on" }], defaultLevel: "low" };
@@ -78,7 +78,7 @@ describe("kimi provider plugin", () => {
         { provider: "moonshot" },
         { agentRuntime: "other" },
         { api: "openai-responses" },
-        { modelProfileId: "aurotrone/base" },
+        { modelProfileId: "max/base" },
         { modelProfileDefaultThinkingLevel: "high" },
         { thinkingLevelMap: { low: null } },
       ] as const) {
@@ -464,7 +464,7 @@ describe("kimi provider plugin", () => {
         name: "Kimi K3",
         api:
           hook === "wrapSimpleCompletionStreamFn"
-            ? "aurotrone-provider-simple:synthetic"
+            ? "max-provider-simple:synthetic"
             : "anthropic-messages",
         baseUrl: "https://api.kimi.com/coding/",
         reasoning: true,

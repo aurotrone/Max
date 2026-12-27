@@ -1,4 +1,4 @@
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, describe, expect, it } from "vitest";
 import { installGatewayTestHooks, startServer } from "../../../src/gateway/test-helpers.js";
 import { emitAgentEvent } from "../../../src/infra/agent-events.js";
@@ -9,7 +9,7 @@ import {
 import { withTimeout } from "../../../src/infra/fs-safe.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { collectUntil } from "./client.test-support.js";
-import { GatewayClientTransport, Aurotrone } from "./index.js";
+import { GatewayClientTransport, Max } from "./index.js";
 import { startSdkWebSocketServer } from "./transport.websocket.test-support.js";
 
 type JsonObject = Record<string, unknown>;
@@ -27,7 +27,7 @@ type FakeGateway = {
 const gateways = new Set<FakeGateway>();
 
 function createClient(url: string, token?: string) {
-  return new Aurotrone({
+  return new Max({
     transport: new GatewayClientTransport({
       url,
       token,
@@ -37,7 +37,7 @@ function createClient(url: string, token?: string) {
   });
 }
 
-async function withGateway(body: (oc: Aurotrone, gateway: FakeGateway) => Promise<void>) {
+async function withGateway(body: (oc: Max, gateway: FakeGateway) => Promise<void>) {
   const gateway = await createFakeGateway();
   const oc = createClient(gateway.url);
   try {
@@ -175,7 +175,7 @@ async function createFakeGateway(port = 0): Promise<FakeGateway> {
   return gateway;
 }
 
-describe("Aurotrone SDK websocket e2e", () => {
+describe("Max SDK websocket e2e", () => {
   afterEach(() => Promise.all([...gateways].map((gateway) => gateway.close())));
 
   it("runs an agent and streams normalized events over a Gateway websocket", async () => {
@@ -305,7 +305,7 @@ describe("Aurotrone SDK websocket e2e", () => {
   });
 });
 
-describe("Aurotrone SDK real Gateway e2e", () => {
+describe("Max SDK real Gateway e2e", () => {
   installGatewayTestHooks({ scope: "test" });
 
   it("streams real Gateway agent events and preserves late replay order", async () => {
@@ -408,8 +408,8 @@ describe("Aurotrone SDK real Gateway e2e", () => {
   });
 });
 
-const liveGatewayUrl = process.env.AUROTRONE_SDK_LIVE_GATEWAY_URL;
-const liveGatewayToken = process.env.AUROTRONE_SDK_LIVE_GATEWAY_TOKEN;
+const liveGatewayUrl = process.env.MAX_SDK_LIVE_GATEWAY_URL;
+const liveGatewayToken = process.env.MAX_SDK_LIVE_GATEWAY_TOKEN;
 const liveGatewayDescribe = liveGatewayUrl && liveGatewayToken ? describe : describe.skip;
 
 function readLiveTextDelta(data: unknown): string {
@@ -430,9 +430,9 @@ function expectArrayProperty(value: unknown, property: string): void {
   expect(Array.isArray(expectJsonObject(value)[property])).toBe(true);
 }
 
-liveGatewayDescribe("Aurotrone SDK live Gateway e2e", () => {
+liveGatewayDescribe("Max SDK live Gateway e2e", () => {
   it("connects to a configured Gateway, streams a real run, and waits for completion", async () => {
-    const oc = new Aurotrone({
+    const oc = new Max({
       url: liveGatewayUrl,
       token: liveGatewayToken,
       requestTimeoutMs: 20_000,
@@ -443,9 +443,9 @@ liveGatewayDescribe("Aurotrone SDK live Gateway e2e", () => {
       expectArrayProperty(await oc.agents.list(), "agents");
       expectArrayProperty(await oc.models.status({ probe: false }), "providers");
 
-      const agent = await oc.agents.get(process.env.AUROTRONE_SDK_LIVE_AGENT_ID ?? "main");
+      const agent = await oc.agents.get(process.env.MAX_SDK_LIVE_AGENT_ID ?? "main");
       const run = await agent.run({
-        input: "Reply with exactly: AUROTRONE_SDK_LIVE_OK",
+        input: "Reply with exactly: MAX_SDK_LIVE_OK",
         sessionKey: `sdk-live-e2e-${Date.now()}`,
         deliver: false,
         timeoutMs: 120_000,
@@ -477,7 +477,7 @@ liveGatewayDescribe("Aurotrone SDK live Gateway e2e", () => {
       expect(result.status).toBe("completed");
       expect(events.terminal).toBe("run.completed");
       expect(events.eventTypes).toContain("run.started");
-      expect(events.text).toContain("AUROTRONE_SDK_LIVE_OK");
+      expect(events.text).toContain("MAX_SDK_LIVE_OK");
     } finally {
       await oc.close();
     }

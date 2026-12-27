@@ -18,7 +18,7 @@ useSubagentRegistryWorkerFixture();
 it.each(["0", "1"])(
   "releases completed payloads and persists their removal (catalog=%s)",
   async (readPersisted) => {
-    vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", readPersisted);
+    vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", readPersisted);
     const gc = async () => {
       const inspector = new Session();
       inspector.connect();

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { resolveAssistantMessagePhase } from "../../shared/chat-message-content.js";
 import { normalizeAcceptedSessionSpawnResult } from "../accepted-session-spawn.js";
 import {
@@ -27,7 +27,7 @@ export function buildEmbeddedExtensionFactories(params: {
   const { agentId, sessionKey, runId, sessionManager } = params;
   const capturedSessionId = params.sessionId ?? sessionManager.getSessionId?.();
   const applyToolResultMiddleware = createAgentToolResultMiddlewareApplier({
-    runtime: "aurotrone",
+    runtime: "max",
     ...(agentId ? { agentId } : {}),
     ...(capturedSessionId ? { sessionId: capturedSessionId } : {}),
     ...(sessionKey ? { sessionKey } : {}),
@@ -76,7 +76,7 @@ export function buildEmbeddedExtensionFactories(params: {
         typeof event.toolCallId === "string" && event.toolCallId.trim()
           ? event.toolCallId
           : undefined;
-      const toolCallId = eventToolCallId ?? `aurotrone-${randomUUID()}`;
+      const toolCallId = eventToolCallId ?? `max-${randomUUID()}`;
       const current: AgentToolResult<unknown> = {
         content: Array.isArray(event.content) ? event.content : [],
         details: event.details,

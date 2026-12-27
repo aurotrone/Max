@@ -435,7 +435,7 @@ describe("AppSidebar hidden catalog discovery", () => {
     await vi.advanceTimersByTimeAsync(4_999);
     expect(request).toHaveBeenCalledTimes(requests);
     expect(catalogError(sidebar)?.closest("button")?.getAttribute("aria-label")).toContain(
-      "[PAGINATION_FAILED] Aurotrone couldn’t continue loading sessions because the source repeated its position in the list.",
+      "[PAGINATION_FAILED] Max couldn’t continue loading sessions because the source repeated its position in the list.",
     );
     expectCatalogEmpty(sidebar);
     revealed = true;

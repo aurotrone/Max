@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getCliSessionBinding } from "../../config/sessions/cli-session-binding.js";
 import { matchesSessionTranscriptRef } from "../../config/sessions/transcript-store-identity.js";
 import type { SessionEntry, SessionSystemPromptReport } from "../../config/sessions/types.js";
@@ -43,7 +43,7 @@ export function captureCliMcpStartup(
   ) {
     return undefined;
   }
-  const names = new Set(report.tools.entries.map(({ name }) => `mcp__aurotrone__${name}`));
+  const names = new Set(report.tools.entries.map(({ name }) => `mcp__max__${name}`));
   if (
     !tools.length ||
     tools.length !== names.size ||

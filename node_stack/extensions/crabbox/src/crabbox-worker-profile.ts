@@ -5,13 +5,13 @@ import {
   type WorkerMachineOption,
   type WorkerProfile,
   type WorkerRetentionPolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isSecretRef, isValidSecretRef } from "aurotrone/plugin-sdk/secret-input";
-import type { SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { isSecretRef, isValidSecretRef } from "max/plugin-sdk/secret-input";
+import type { SecretRef } from "max/plugin-sdk/secret-ref-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString as nonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   parseCrabboxMachineType,
   resolveCrabboxMachineType,
@@ -37,7 +37,7 @@ const PROFILE_KEYS = new Set([
 const GO_DURATION_PATTERN = /^\+?(?:(?:\d+(?:\.\d*)?|\.\d+)(?:ns|us|µs|μs|ms|s|m|h))+$/u;
 const GO_DURATION_TOKEN_PATTERN = /(\d+(?:\.\d*)?|\.\d+)(ns|us|µs|μs|ms|s|m|h)/gu;
 const MAX_GO_DURATION_NANOSECONDS = 9_223_372_036_854_775_807n;
-const CRABBOX_LEASE_ID_DOMAIN = "aurotrone:crabbox-worker-lease-id:v1\0";
+const CRABBOX_LEASE_ID_DOMAIN = "max:crabbox-worker-lease-id:v1\0";
 const LEGACY_PROVISION_OPERATION_ID_PATTERN = /^provision:[a-f0-9]{64}$/u;
 const DURATION_UNIT_NANOSECONDS: Readonly<Record<string, bigint>> = {
   h: 3_600_000_000_000n,
@@ -197,7 +197,7 @@ export function parseCrabboxProfile(profile: Readonly<Record<string, unknown>>):
   }
   if (profile.setupEnv !== undefined) {
     throw new WorkerProviderError(
-      "Crabbox profile setupEnv is retired; run aurotrone doctor --fix to migrate protected, destination-bound store entries to setupSecrets. Repair any reported entries before provisioning; plaintext forwarding is unavailable.",
+      "Crabbox profile setupEnv is retired; run max doctor --fix to migrate protected, destination-bound store entries to setupSecrets. Repair any reported entries before provisioning; plaintext forwarding is unavailable.",
     );
   }
   const setupSecrets = parseCrabboxSetupSecrets(profile.setupSecrets);
@@ -272,7 +272,7 @@ export function isReservedCrabboxSetupSecretName(name: string): boolean {
       "CRABBOX_SETUP_PROXY",
     ].includes(name) ||
     /^(?:https?|all|no)_proxy$/iu.test(name) ||
-    name.startsWith("AUROTRONE_")
+    name.startsWith("MAX_")
   );
 }
 
@@ -547,7 +547,7 @@ export function buildCrabboxAllocationArgs(
   return args;
 }
 
-export function resolveAurotroneRoot(pluginRoot: string | undefined): string {
+export function resolveMaxRoot(pluginRoot: string | undefined): string {
   if (!pluginRoot) {
     return process.cwd();
   }
@@ -563,7 +563,7 @@ export function resolveAurotroneRoot(pluginRoot: string | undefined): string {
 }
 
 export function operationSlug(operationId: string): string {
-  return `aurotrone-${createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
+  return `max-${createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
 }
 
 const LEASE_ID_PATTERN = /^(?:cbx_|tbx_)[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u;

@@ -18,8 +18,8 @@ for (const every of [undefined, "0m", ""]) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "heartbeat-installer-upgrade-"));
   const prefix = path.join(root, "npm");
   const state = path.join(root, "state");
-  const config = path.join(state, "aurotrone.json");
-  const cli = path.join(prefix, "bin/aurotrone");
+  const config = path.join(state, "max.json");
+  const cli = path.join(prefix, "bin/max");
   const env = {
     PATH: path.dirname(cli) + path.delimiter + process.env.PATH,
     TMPDIR: process.env.TMPDIR,
@@ -28,8 +28,8 @@ for (const every of [undefined, "0m", ""]) {
     HOME: root,
     XDG_CONFIG_HOME: path.join(root, "config"),
     XDG_CACHE_HOME: path.join(root, "cache"),
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: config,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: config,
     npm_config_prefix: prefix,
     CI: "1",
     NO_COLOR: "1",
@@ -37,7 +37,7 @@ for (const every of [undefined, "0m", ""]) {
   const run = (binary, args) =>
     execFileSync(binary, args, { cwd: root, env, stdio: "inherit", timeout: 900_000 });
   const readJobs = () => {
-    using db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"), { readOnly: true });
+    using db = new DatabaseSync(path.join(state, "state/max.sqlite"), { readOnly: true });
     return db
       .prepare("SELECT job_json FROM cron_jobs")
       .all()
@@ -46,7 +46,7 @@ for (const every of [undefined, "0m", ""]) {
   try {
     fs.mkdirSync(state, { recursive: true, mode: 0o700 });
     fs.writeFileSync(config, JSON.stringify({ gateway: { mode: "local", bind: "loopback" } }));
-    run("npm", ["install", "-g", "--no-audit", "--no-fund", "aurotrone@" + baseline]);
+    run("npm", ["install", "-g", "--no-audit", "--no-fund", "max@" + baseline]);
     run(cli, [
       "agents",
       "add",
@@ -75,7 +75,7 @@ for (const every of [undefined, "0m", ""]) {
       "--no-prompt",
     ]);
     assert.deepEqual(
-      JSON.parse(fs.readFileSync(path.join(prefix, "lib/node_modules/aurotrone", buildInfo))),
+      JSON.parse(fs.readFileSync(path.join(prefix, "lib/node_modules/max", buildInfo))),
       build,
     );
     run(cli, ["config", "validate"]);
@@ -84,7 +84,7 @@ for (const every of [undefined, "0m", ""]) {
     assert.ok(
       fs
         .readdirSync(state)
-        .filter((name) => name.startsWith("aurotrone.json.bak"))
+        .filter((name) => name.startsWith("max.json.bak"))
         .some((name) => fs.readFileSync(path.join(state, name), "utf8") === original),
     );
     const jobs = readJobs();

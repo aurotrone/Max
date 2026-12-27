@@ -1,7 +1,7 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asNullableRecord as asToolRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asNullableRecord as asToolRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   isToolCallContentType,
   isToolResultContentType,

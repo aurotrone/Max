@@ -9,7 +9,7 @@ import {
 
 const gatewayVersion = "2026.3.24-beta.2";
 
-describe("@aurotrone/plugin-package-contract", () => {
+describe("@max/plugin-package-contract", () => {
   it("publishes the controlled plugin category taxonomy", () => {
     expect(PLUGIN_CATEGORY_SLUGS).toEqual(
       "channels models agent-runtimes memory context voice web computer-use media security integrations developer-tools infrastructure documents-files inbox-collaboration productivity scheduling finance-payments sales-marketing data-analytics agent-orchestration research other".split(
@@ -30,18 +30,18 @@ describe("@aurotrone/plugin-package-contract", () => {
     });
   });
 
-  it("normalizes the Aurotrone compatibility block for external plugins", () => {
+  it("normalizes the Max compatibility block for external plugins", () => {
     expect(
       normalizeExternalPluginCompatibility({
         version: "1.2.3",
-        aurotrone: {
+        max: {
           compat: { pluginApi: `>=${gatewayVersion}`, minGatewayVersion: gatewayVersion },
-          build: { aurotroneVersion: gatewayVersion, pluginSdkVersion: "0.9.0" },
+          build: { maxVersion: gatewayVersion, pluginSdkVersion: "0.9.0" },
         },
       }),
     ).toEqual({
       pluginApiRange: ">=2026.3.24-beta.2",
-      builtWithAurotroneVersion: gatewayVersion,
+      builtWithMaxVersion: gatewayVersion,
       pluginSdkVersion: "0.9.0",
       minGatewayVersion: gatewayVersion,
     });
@@ -51,33 +51,33 @@ describe("@aurotrone/plugin-package-contract", () => {
     expect(
       normalizeExternalPluginCompatibility({
         version: "1.2.3",
-        aurotrone: {
+        max: {
           compat: { pluginApi: ">=1.0.0" },
           install: { minHostVersion: gatewayVersion },
         },
       }),
     ).toEqual({
       pluginApiRange: ">=1.0.0",
-      builtWithAurotroneVersion: "1.2.3",
+      builtWithMaxVersion: "1.2.3",
       minGatewayVersion: gatewayVersion,
     });
   });
 
   it("reports missing required fields with stable field paths", () => {
-    const packageJson = { aurotrone: { compat: {}, build: {} } };
+    const packageJson = { max: { compat: {}, build: {} } };
 
     expect(listMissingExternalCodePluginFieldPaths(packageJson)).toEqual([
-      "aurotrone.compat.pluginApi",
-      "aurotrone.build.aurotroneVersion",
+      "max.compat.pluginApi",
+      "max.build.maxVersion",
     ]);
     expect(validateExternalCodePluginPackageJson(packageJson).issues).toEqual([
       {
-        fieldPath: "aurotrone.compat.pluginApi",
-        message: "aurotrone.compat.pluginApi is required for external code plugin packages.",
+        fieldPath: "max.compat.pluginApi",
+        message: "max.compat.pluginApi is required for external code plugin packages.",
       },
       {
-        fieldPath: "aurotrone.build.aurotroneVersion",
-        message: "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
+        fieldPath: "max.build.maxVersion",
+        message: "max.build.maxVersion is required for external code plugin packages.",
       },
     ]);
   });

@@ -19,14 +19,14 @@ const describeLive = isLiveTestEnabled() && openAiApiKey.length > 0 ? describe :
 
 describeLive("agent exec clean-install Code Mode with environment authentication", () => {
   it("starts without configuration and completes dependent filesystem calls", async () => {
-    const root = tempDirs.make("aurotrone-agent-exec-code-mode-live-");
+    const root = tempDirs.make("max-agent-exec-code-mode-live-");
     const home = path.join(root, "home");
     const stateDir = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     const tmpDir = path.join(root, "tmp");
     await Promise.all([home, stateDir, workspace, tmpDir].map((dir) => fs.mkdir(dir)));
     const repoRoot = path.resolve(import.meta.dirname, "..");
-    const installedRoot = path.join(root, "node_modules", "aurotrone");
+    const installedRoot = path.join(root, "node_modules", "max");
     const sourceDist = path.join(repoRoot, "dist");
     const excludedPlugins = collectRootPackageExcludedExtensionDirs({ cwd: repoRoot });
     await fs.mkdir(installedRoot, { recursive: true });
@@ -59,7 +59,7 @@ describeLive("agent exec clean-install Code Mode with environment authentication
       TMPDIR: tmpDir,
       TMP: tmpDir,
       TEMP: tmpDir,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
       OPENAI_API_KEY: openAiApiKey,
     };
     let stdout: string;

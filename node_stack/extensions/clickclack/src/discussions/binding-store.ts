@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import {
   assertPluginStateReadAvailable,
   preparePluginStateRead,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import type {
   PluginStateComparisonCondition,
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 
 export type ClickClackDiscussionBinding = {
   accountId: string;

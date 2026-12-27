@@ -29,9 +29,9 @@ const ownerSha256 = createHash("sha256")
 const syntheticEnv = {
   PATH: process.env.PATH,
   HOME: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_HOME: stateDir,
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   TMPDIR: stateDir,
 };
 for (const key of Object.keys(process.env)) {
@@ -43,7 +43,7 @@ const { cleanupSessionStateForTest } =
   await import("../../src/test-utils/session-state-cleanup.js");
 try {
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-  const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+  const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   const { runSessionStartupMigration } = (await import(
@@ -58,7 +58,7 @@ try {
   };
   setRuntimeConfigSnapshot(cfg);
   for (const agentId of [...agentIds, "main"]) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < (agentId === "main" ? 1 : 2_000); index++) {
           writeSessionEntry(database, `agent:${agentId}:dashboard:retained-${index}`, {

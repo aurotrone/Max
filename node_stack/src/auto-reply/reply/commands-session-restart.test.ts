@@ -59,7 +59,7 @@ vi.mock("../../infra/restart-sentinel.js", async (importOriginal) => ({
 // mock-isolation: Record restart requests without scheduling or restarting a real Gateway.
 vi.mock("../../infra/restart.js", () => ({
   scheduleGatewayRestart: mocks.schedule,
-  triggerAurotroneRestart: mocks.trigger,
+  triggerMaxRestart: mocks.trigger,
 }));
 
 const { handleRestartCommand } = await import("./commands-session.js");
@@ -169,7 +169,7 @@ describe("handleRestartCommand", () => {
     expect(result).toEqual({
       shouldContinue: false,
       reply: {
-        text: "You are not authorized to use this owner-only command. Ask the operator to run `aurotrone config set commands.ownerAllowFrom '[\"telegram:user-1\"]'` in a terminal to make this sender a command owner.",
+        text: "You are not authorized to use this owner-only command. Ask the operator to run `max config set commands.ownerAllowFrom '[\"telegram:user-1\"]'` in a terminal to make this sender a command owner.",
       },
     });
     expect(mocks.write).not.toHaveBeenCalled();

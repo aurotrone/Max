@@ -65,8 +65,8 @@ let base: string;
 let checkoutDir: string;
 
 beforeEach(() => {
-  base = tempDirs.make("aurotrone-update-shared-");
-  checkoutDir = path.join(base, "aurotrone");
+  base = tempDirs.make("max-update-shared-");
+  checkoutDir = path.join(base, "max");
   vi.clearAllMocks();
   runCommandWithTimeout.mockResolvedValue(successfulCommandResult);
 });
@@ -77,14 +77,14 @@ afterEach(() => {
 
 it("refreshes standalone completion without a loose launcher", async () => {
   const runtime = path.join(base, "runtime");
-  const executable = path.join(base, "aurotrone");
+  const executable = path.join(base, "max");
   await fs.mkdir(runtime);
   await writeFixtureJson(path.join(base, "manifest.json"), {
     schemaVersion: 1,
     mode: "jit",
-    executable: { path: "aurotrone" },
+    executable: { path: "max" },
     runtime: { path: "runtime" },
-    aurotrone: { version: "2026.10.15" },
+    max: { version: "2026.10.15" },
     bun: { version: "1.3.0" },
   });
 
@@ -96,7 +96,7 @@ it("refreshes standalone completion without a loose launcher", async () => {
 });
 
 it.each([false, true])("propagates uncertain completion cleanup: %s", async (uncertain) => {
-  await fs.writeFile(path.join(base, "aurotrone.mjs"), "");
+  await fs.writeFile(path.join(base, "max.mjs"), "");
   const error = uncertain ? new CommandProcessCleanupError() : new Error("cache write failed");
   runCommandWithTimeout.mockRejectedValueOnce(error);
   const result = tryWriteCompletionCache(base, true, 500);
@@ -126,7 +126,7 @@ it("closes install stdin without approval and retains failed command diagnostics
   });
   const result = await runUpdateStep({
     name: "package-install",
-    argv: ["pnpm", "add", "-g", "aurotrone@2.0.0"],
+    argv: ["pnpm", "add", "-g", "max@2.0.0"],
     input: "",
   });
 
@@ -140,12 +140,12 @@ it.runIf(process.platform !== "win32")(
   "resolves update ownership from the lexical invocation path",
   async () => {
     const storeRoot = await fs.realpath(fileURLToPath(new URL("../../../", import.meta.url)));
-    const packageRoot = path.join(base, "global", "v11", "install", "node_modules", "aurotrone");
+    const packageRoot = path.join(base, "global", "v11", "install", "node_modules", "max");
     await fs.mkdir(path.dirname(packageRoot), { recursive: true });
     await fs.symlink(storeRoot, packageRoot, "dir");
 
     const previousArgv = [...process.argv];
-    process.argv[1] = path.join(packageRoot, "aurotrone.mjs");
+    process.argv[1] = path.join(packageRoot, "max.mjs");
     try {
       await expect(resolveUpdateRoot()).resolves.toBe(packageRoot);
     } finally {
@@ -158,10 +158,10 @@ it.runIf(process.platform !== "win32")(
   "updates the loaded package instead of the checkout enclosing its bin link",
   async () => {
     const packageRoot = await fs.realpath(fileURLToPath(new URL("../../../", import.meta.url)));
-    const launcher = path.join(checkoutDir, "prefix", "bin", "aurotrone");
+    const launcher = path.join(checkoutDir, "prefix", "bin", "max");
     await fs.mkdir(path.dirname(launcher), { recursive: true });
-    await writeFixtureJson(path.join(checkoutDir, "package.json"), { name: "aurotrone" });
-    await fs.symlink(path.join(packageRoot, "aurotrone.mjs"), launcher);
+    await writeFixtureJson(path.join(checkoutDir, "package.json"), { name: "max" });
+    await fs.symlink(path.join(packageRoot, "max.mjs"), launcher);
 
     const previousArgv = [...process.argv];
     process.argv[1] = launcher;
@@ -183,7 +183,7 @@ it("preserves a destination created while a fresh clone is running", async () =>
   await expect(checkout(checkoutDir)).rejects.toThrow("appeared while cloning");
 
   await expectFile(checkoutDir, "user.marker", "keep\n");
-  await expect(fs.readdir(base)).resolves.toEqual(["aurotrone"]);
+  await expect(fs.readdir(base)).resolves.toEqual(["max"]);
 });
 
 it.each([false, true])("retries failed clones (existing: %s)", async (existing) => {
@@ -250,7 +250,7 @@ it.each([
   );
   if (test.code === 0) {
     await expectFile(checkoutDir);
-    await expect(fs.readdir(base)).resolves.toEqual(["aurotrone"]);
+    await expect(fs.readdir(base)).resolves.toEqual(["max"]);
   } else {
     await expect(fs.readdir(base)).resolves.toEqual([]);
   }
@@ -316,7 +316,7 @@ it("stops clone retries when staging cleanup cannot settle", async () => {
   using _ = vi
     .spyOn(fs, "rm")
     .mockImplementation((directory, options) =>
-      String(directory).includes(".aurotrone-clone-")
+      String(directory).includes(".max-clone-")
         ? Promise.reject(Object.assign(new Error("cleanup denied"), { code: "EPERM" }))
         : remove(directory, options),
     );
@@ -434,7 +434,7 @@ it("retains recovery files when publication and rollback both fail", async () =>
 
   await expectFile(checkoutDir);
   const recoveryDirs = (await fs.readdir(checkoutDir)).filter((entry) =>
-    entry.startsWith(".aurotrone-clone-"),
+    entry.startsWith(".max-clone-"),
   );
   expect(recoveryDirs).toHaveLength(1);
   await expect(

@@ -28,11 +28,11 @@ Use this page for day-1 startup and day-2 operations of the Gateway service.
   <Step title="Start the Gateway">
 
 ```bash
-aurotrone gateway --port 18789
+max gateway --port 18789
 # debug/trace mirrored to stdio
-aurotrone gateway --port 18789 --verbose
+max gateway --port 18789 --verbose
 # force-kill listener on selected port, then start
-aurotrone gateway --force
+max gateway --force
 ```
 
   </Step>
@@ -40,19 +40,19 @@ aurotrone gateway --force
   <Step title="Verify service health">
 
 ```bash
-aurotrone gateway status
-aurotrone status
-aurotrone logs --follow
+max gateway status
+max status
+max logs --follow
 ```
 
-Healthy baseline: `Runtime: running`, a successful connectivity check, and a `Capability` line that matches what you expect. Use `aurotrone gateway status --require-rpc` for read-scope RPC proof, not just reachability.
+Healthy baseline: `Runtime: running`, a successful connectivity check, and a `Capability` line that matches what you expect. Use `max gateway status --require-rpc` for read-scope RPC proof, not just reachability.
 
   </Step>
 
   <Step title="Validate channel readiness">
 
 ```bash
-aurotrone channels status --probe
+max channels status --probe
 ```
 
 With a reachable gateway this runs live per-account channel checks and optional audits. If the gateway is unreachable, the CLI falls back to config-only channel summaries.
@@ -61,7 +61,7 @@ With a reachable gateway this runs live per-account channel checks and optional 
 </Steps>
 
 <Note>
-Gateway config reload watches the active config file path (resolved from profile/state defaults, or `AUROTRONE_CONFIG_PATH` when set). Default mode is `gateway.reload.mode="hybrid"`. After the first successful load, the running process serves the active in-memory config snapshot; a successful reload swaps that snapshot atomically.
+Gateway config reload watches the active config file path (resolved from profile/state defaults, or `MAX_CONFIG_PATH` when set). Default mode is `gateway.reload.mode="hybrid"`. After the first successful load, the running process serves the active in-memory config snapshot; a successful reload swaps that snapshot atomically.
 </Note>
 
 ## Runtime model
@@ -73,14 +73,14 @@ Gateway config reload watches the active config file path (resolved from profile
   - Plugin HTTP routes, such as optional `/api/v1/admin/rpc`
   - Control UI and hooks
 - Default bind mode: `loopback`. Inside a detected container environment the effective default is `auto` (resolves to `0.0.0.0` for port-forwarding), unless Tailscale serve/funnel is active, which always forces `loopback`.
-- Auth is required by default. Shared-secret setups use `gateway.auth.token` / `gateway.auth.password` (or `AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD`), and non-loopback reverse-proxy setups can use `gateway.auth.mode: "trusted-proxy"`.
+- Auth is required by default. Shared-secret setups use `gateway.auth.token` / `gateway.auth.password` (or `MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD`), and non-loopback reverse-proxy setups can use `gateway.auth.mode: "trusted-proxy"`.
 
 Worker startup recovery retries transient SQLite locks during tool recovery,
 stale turn-claim cleanup, and workspace-journal pruning, logging each retry.
 Workspace recovery must finish
 before worker placements start. If the lock persists through five attempts,
-startup stops with guidance to run `aurotrone doctor` or
-`aurotrone gateway status --deep`; it does not bypass workspace rollback safety.
+startup stops with guidance to run `max doctor` or
+`max gateway status --deep`; it does not bypass workspace rollback safety.
 
 ### Module compile cache
 
@@ -120,7 +120,7 @@ short commands exit. Large backlogs are pruned over bounded passes; see the
 
 ## OpenAI-compatible endpoints
 
-Aurotrone supports these widely used API endpoints:
+Max supports these widely used API endpoints:
 
 - `GET /v1/models`
 - `GET /v1/models/{id}`
@@ -134,7 +134,7 @@ Why this set matters:
 - Many RAG and memory pipelines expect `/v1/embeddings`.
 - Agent-native clients increasingly prefer `/v1/responses`.
 
-`/v1/models` is agent-first: it returns `aurotrone`, `aurotrone/default`, and `aurotrone/<agentId>` for every configured agent. `aurotrone/default` is the stable alias that always maps to the configured default agent. Send `x-aurotrone-model` when you want a backend provider/model override; otherwise the selected agent's normal model and embedding setup stays in control.
+`/v1/models` is agent-first: it returns `max`, `max/default`, and `max/<agentId>` for every configured agent. `max/default` is the stable alias that always maps to the configured default agent. Send `x-max-model` when you want a backend provider/model override; otherwise the selected agent's normal model and embedding setup stays in control.
 
 All of these run on the main Gateway port and use the same trusted operator auth boundary as the rest of the Gateway HTTP API.
 
@@ -144,12 +144,12 @@ Admin HTTP RPC (`POST /api/v1/admin/rpc`) is a separate, default-off plugin rout
 
 | Setting      | Resolution order                                                                      |
 | ------------ | ------------------------------------------------------------------------------------- |
-| Gateway port | `--port` → `AUROTRONE_GATEWAY_PORT` → `gateway.port` → named-profile default → `18789` |
+| Gateway port | `--port` → `MAX_GATEWAY_PORT` → `gateway.port` → named-profile default → `18789` |
 | Bind mode    | CLI/override → `gateway.bind` → `loopback` (or `auto` in containers)                  |
 
-The named-profile default is `19001` for `dev` and a port derived from the profile name for other named profiles (`--profile <name>` or `AUROTRONE_PROFILE`). When `--profile dev` selects the profile and `AUROTRONE_GATEWAY_PORT` is unset, the CLI sets `AUROTRONE_GATEWAY_PORT=19001`, so `19001` takes precedence over `gateway.port`.
+The named-profile default is `19001` for `dev` and a port derived from the profile name for other named profiles (`--profile <name>` or `MAX_PROFILE`). When `--profile dev` selects the profile and `MAX_GATEWAY_PORT` is unset, the CLI sets `MAX_GATEWAY_PORT=19001`, so `19001` takes precedence over `gateway.port`.
 
-Installed gateway services record the resolved `--port` in supervisor metadata. After changing `gateway.port`, run `aurotrone doctor --fix` or `aurotrone gateway install --force` so launchd/systemd/schtasks starts the process on the new port.
+Installed gateway services record the resolved `--port` in supervisor metadata. After changing `gateway.port`, run `max doctor --fix` or `max gateway install --force` so launchd/systemd/schtasks starts the process on the new port.
 
 Gateway startup uses the same effective port and bind when it seeds local Control UI origins for non-loopback binds. For example, `--bind lan --port 3000` seeds `http://localhost:3000` and `http://127.0.0.1:3000` before runtime validation runs. Add any remote browser origins, such as HTTPS proxy URLs, to `gateway.controlUi.allowedOrigins` explicitly.
 
@@ -160,20 +160,20 @@ Gateway startup uses the same effective port and bind when it seeds local Contro
 | `off`                 | No config reload                           |
 | `hybrid` (default)    | Hot-apply when safe, restart when required |
 
-The earlier `hot` and `restart` modes were retired in `v2026.7.2-beta.4`, stable from `v2026.8.1`. [`aurotrone doctor --fix`](/cli/doctor) maps both to `hybrid`.
+The earlier `hot` and `restart` modes were retired in `v2026.7.2-beta.4`, stable from `v2026.8.1`. [`max doctor --fix`](/cli/doctor) maps both to `hybrid`.
 
 ## Operator command set
 
 ```bash
-aurotrone gateway status
-aurotrone gateway status --deep   # adds a system-level service scan
-aurotrone gateway status --json
-aurotrone gateway install
-aurotrone gateway restart
-aurotrone gateway stop
-aurotrone secrets reload
-aurotrone logs --follow
-aurotrone doctor
+max gateway status
+max gateway status --deep   # adds a system-level service scan
+max gateway status --json
+max gateway install
+max gateway restart
+max gateway stop
+max secrets reload
+max logs --follow
+max doctor
 ```
 
 `gateway status --deep` is for extra service discovery (LaunchDaemons/systemd system units/schtasks), not a deeper RPC health check.
@@ -185,28 +185,28 @@ Most installs should run one gateway per machine. A single gateway can host mult
 Useful checks:
 
 ```bash
-aurotrone gateway status --deep
-aurotrone gateway probe
+max gateway status --deep
+max gateway probe
 ```
 
 What to expect:
 
 - `gateway status --deep` can report `Other gateway-like services detected (best effort)` and print cleanup hints when stale launchd/systemd/schtasks installs are still around.
-- `gateway probe` can warn about `multiple reachable gateway identities` when distinct gateways answer, or when Aurotrone cannot prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
+- `gateway probe` can warn about `multiple reachable gateway identities` when distinct gateways answer, or when Max cannot prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
 - If that is intentional, isolate ports, config/state, and workspace roots per gateway.
 
 Checklist per instance:
 
 - Unique `gateway.port`, with base ports at least 120 apart to avoid derived-port overlap
-- Unique `AUROTRONE_CONFIG_PATH`
-- Unique `AUROTRONE_STATE_DIR`
+- Unique `MAX_CONFIG_PATH`
+- Unique `MAX_STATE_DIR`
 - Unique `agents.defaults.workspace`
 
 Example:
 
 ```bash
-AUROTRONE_CONFIG_PATH=~/.aurotrone/a.json AUROTRONE_STATE_DIR=~/.aurotrone-a aurotrone gateway --port 19001
-AUROTRONE_CONFIG_PATH=~/.aurotrone/b.json AUROTRONE_STATE_DIR=~/.aurotrone-b aurotrone gateway --port 19121
+MAX_CONFIG_PATH=~/.max/a.json MAX_STATE_DIR=~/.max-a max gateway --port 19001
+MAX_CONFIG_PATH=~/.max/b.json MAX_STATE_DIR=~/.max-b max gateway --port 19121
 ```
 
 Detailed setup: [/gateway/multiple-gateways](/gateway/multiple-gateways).
@@ -244,45 +244,45 @@ Use supervised runs for production-like reliability.
   <Tab title="macOS (launchd)">
 
 ```bash
-aurotrone gateway install
-aurotrone gateway status
-aurotrone gateway restart
-aurotrone gateway stop
+max gateway install
+max gateway status
+max gateway restart
+max gateway stop
 ```
 
-Use `aurotrone gateway restart` for restarts. Do not chain `aurotrone gateway stop` and `aurotrone gateway start` as a restart substitute.
+Use `max gateway restart` for restarts. Do not chain `max gateway stop` and `max gateway start` as a restart substitute.
 
-On macOS, `gateway stop` uses `launchctl bootout` and verifies that the LaunchAgent is unloaded and its process has exited before reporting success. This removes the LaunchAgent from the current boot session without persisting a disable, so KeepAlive auto-recovery still works after unexpected crashes and `gateway start` re-enables cleanly. To also persistently suppress auto-respawn across reboots, pass `--disable`: `aurotrone gateway stop --disable`.
+On macOS, `gateway stop` uses `launchctl bootout` and verifies that the LaunchAgent is unloaded and its process has exited before reporting success. This removes the LaunchAgent from the current boot session without persisting a disable, so KeepAlive auto-recovery still works after unexpected crashes and `gateway start` re-enables cleanly. To also persistently suppress auto-respawn across reboots, pass `--disable`: `max gateway stop --disable`.
 
 If shutdown cannot be verified, the command fails with the exact `launchctl bootout gui/<uid>/<label>` command to run from an external terminal in the service owner's logged-in macOS session. A free Gateway port alone does not prove that the service is stopped.
 
-LaunchAgent labels are `ai.aurotrone.gateway` (default) or `ai.aurotrone.<profile>` (named profile). `aurotrone doctor` audits and repairs service config drift.
+LaunchAgent labels are `ai.max.gateway` (default) or `ai.max.<profile>` (named profile). `max doctor` audits and repairs service config drift.
 
-On macOS, service restarts preserve multiline environment values, including PEM keys, embedded quotes, and trailing newlines. If an older restart already truncated a value in the generated service environment, another restart cannot reconstruct it. Restore the complete value in its authored configuration or environment and reinstall with `aurotrone gateway install --force`.
+On macOS, service restarts preserve multiline environment values, including PEM keys, embedded quotes, and trailing newlines. If an older restart already truncated a value in the generated service environment, another restart cannot reconstruct it. Restore the complete value in its authored configuration or environment and reinstall with `max gateway install --force`.
 
 ### Existing system LaunchDaemons
 
-Aurotrone installs and manages a per-user LaunchAgent. It does not install or manage system LaunchDaemons. If a custom LaunchDaemon already uses the same gateway label, Aurotrone refuses to write, start, restart, or repair a user LaunchAgent because two `KeepAlive` managers can repeatedly restart the same gateway.
+Max installs and manages a per-user LaunchAgent. It does not install or manage system LaunchDaemons. If a custom LaunchDaemon already uses the same gateway label, Max refuses to write, start, restart, or repair a user LaunchAgent because two `KeepAlive` managers can repeatedly restart the same gateway.
 
-The ownership check reads `launchctl print system/<label>` and also checks installed plists under `/Library/LaunchDaemons`. It rejects the operation when system ownership cannot be verified, and `--force` does not bypass it. `aurotrone gateway status` reports a loaded same-label system job; add `--deep` to scan installed system service files.
+The ownership check reads `launchctl print system/<label>` and also checks installed plists under `/Library/LaunchDaemons`. It rejects the operation when system ownership cannot be verified, and `--force` does not bypass it. `max gateway status` reports a loaded same-label system job; add `--deep` to scan installed system service files.
 
 The runtime and standalone updater parse captured plist bytes with the native parser. If endpoint protection denies pathname parsing during a detached restart, its ownership scan tries a bounded read and parses the captured bytes instead. Actual permission-denied reads are skipped, while malformed data and other read failures still block activation. Loaded same-label jobs remain blocked; an unloaded same-label plist hidden by read denial cannot be detected. The detached restart fallback uses macOS's `/usr/bin/perl`; if that reader is unavailable, the scan still refuses unverifiable activation. This does not change endpoint-protection policy or suppress its alerts.
 
 Choose one lifecycle owner before retrying:
 
-- To keep the custom system LaunchDaemon, remove any competing user LaunchAgent and set `AUROTRONE_SERVICE_REPAIR_POLICY=external` when running Doctor so it remains diagnostic-only for service lifecycle.
-- To return to the supported user LaunchAgent, unload the system job with `sudo launchctl bootout system/<label>`, remove or relocate its actual plist, sign in to the macOS desktop as the target user, then run `aurotrone gateway install`.
+- To keep the custom system LaunchDaemon, remove any competing user LaunchAgent and set `MAX_SERVICE_REPAIR_POLICY=external` when running Doctor so it remains diagnostic-only for service lifecycle.
+- To return to the supported user LaunchAgent, unload the system job with `sudo launchctl bootout system/<label>`, remove or relocate its actual plist, sign in to the macOS desktop as the target user, then run `max gateway install`.
 
-For the default profile, `<label>` is `ai.aurotrone.gateway`. Named profiles use `ai.aurotrone.<profile>`.
+For the default profile, `<label>` is `ai.max.gateway`. Named profiles use `ai.max.<profile>`.
 
   </Tab>
 
   <Tab title="Linux (systemd user)">
 
 ```bash
-aurotrone gateway install
-systemctl --user enable --now aurotrone-gateway[-<profile>].service
-aurotrone gateway status
+max gateway install
+systemctl --user enable --now max-gateway[-<profile>].service
+max gateway status
 ```
 
 For persistence after logout, enable lingering:
@@ -309,14 +309,14 @@ Manual user-unit example when you need a custom install path:
 
 ```ini
 [Unit]
-Description=Aurotrone Gateway
+Description=Max Gateway
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=10
 StartLimitIntervalSec=300
 
 [Service]
-ExecStart=/usr/local/bin/aurotrone gateway --port 18789
+ExecStart=/usr/local/bin/max gateway --port 18789
 Restart=always
 RestartSec=5
 RestartPreventExitStatus=78
@@ -330,22 +330,22 @@ KillMode=mixed
 WantedBy=default.target
 ```
 
-`TimeoutStopSec=330` is the generated unit's outer stop allowance. A committed stop marks running root sessions and aborts work promptly, then bounds persistence and cleanup. The Gateway caps cleanup to the installed unit's effective stop timeout; see [Systemd stop deadlines](/gateway/restart-recovery#systemd-stop-deadlines). To inspect the current managed unit body, run `systemctl --user cat aurotrone-gateway.service` (or `systemctl --user cat aurotrone-gateway-<profile>.service` for a named profile).
+`TimeoutStopSec=330` is the generated unit's outer stop allowance. A committed stop marks running root sessions and aborts work promptly, then bounds persistence and cleanup. The Gateway caps cleanup to the installed unit's effective stop timeout; see [Systemd stop deadlines](/gateway/restart-recovery#systemd-stop-deadlines). To inspect the current managed unit body, run `systemctl --user cat max-gateway.service` (or `systemctl --user cat max-gateway-<profile>.service` for a named profile).
 
   </Tab>
 
   <Tab title="Windows (native)">
 
 ```powershell
-aurotrone gateway install
-aurotrone gateway status --json
-aurotrone gateway restart
-aurotrone gateway stop
+max gateway install
+max gateway status --json
+max gateway restart
+max gateway stop
 ```
 
-Native Windows managed startup uses a Scheduled Task named `Aurotrone Gateway`
-(or `Aurotrone Gateway (<profile>)` for named profiles). If Scheduled Task
-creation is denied, Aurotrone falls back to a per-user Startup-folder launcher
+Native Windows managed startup uses a Scheduled Task named `Max Gateway`
+(or `Max Gateway (<profile>)` for named profiles). If Scheduled Task
+creation is denied, Max falls back to a per-user Startup-folder launcher
 that points at `gateway.cmd` inside the state directory. New installs use a hidden VBS launcher.
 Reinstalling an older generated CMD login item keeps that file, so the Gateway
 can still start at sign-in when Windows Script Host is disabled. If a CMD and VBS already exist for the same Gateway
@@ -358,8 +358,8 @@ in Startup, reinstall leaves both files in place, including operator edits.
 Use a system unit for multi-user/always-on hosts.
 
 Start with the user-unit example, install it under
-`/etc/systemd/system/aurotrone-gateway[-<profile>].service`, adjust
-`ExecStart=` if your `aurotrone` binary lives elsewhere, and add `User=` to
+`/etc/systemd/system/max-gateway[-<profile>].service`, adjust
+`ExecStart=` if your `max` binary lives elsewhere, and add `User=` to
 its `[Service]` section:
 
 ```ini
@@ -367,24 +367,24 @@ its `[Service]` section:
 User=<user>
 ```
 
-Replace `<user>` with the non-root account that owns the Aurotrone state and
+Replace `<user>` with the non-root account that owns the Max state and
 configuration. A system unit without `User=` runs as root. Running the Gateway
 and its agent commands as root is unsafe and unsupported for this setup.
 
 When `Group=` is omitted, systemd uses the selected account's primary group.
-By default, `User=` also supplies that account's `HOME`, which Aurotrone uses
+By default, `User=` also supplies that account's `HOME`, which Max uses
 for normal state and configuration lookup. For intentional custom locations,
-set `AUROTRONE_STATE_DIR` and `AUROTRONE_CONFIG_PATH` in the unit environment.
+set `MAX_STATE_DIR` and `MAX_CONFIG_PATH` in the unit environment.
 Do not copy configuration into root's home as a workaround. On a single-user
 host, the user unit above with `loginctl enable-linger` is the supported way
 to keep the Gateway running without a login session.
 
-Do not also let `aurotrone doctor --fix` install a user-level gateway service for the same profile/port. Doctor refuses that automatic install when it finds a system-level Aurotrone gateway service; use `AUROTRONE_SERVICE_REPAIR_POLICY=external` when the system unit owns the lifecycle.
+Do not also let `max doctor --fix` install a user-level gateway service for the same profile/port. Doctor refuses that automatic install when it finds a system-level Max gateway service; use `MAX_SERVICE_REPAIR_POLICY=external` when the system unit owns the lifecycle.
 
-`aurotrone gateway status --deep` inspects the installed system unit and reports
+`max gateway status --deep` inspects the installed system unit and reports
 `systemd system`. Run Doctor from the non-root `User=` account with the same state
 and config paths. For offline repair, stop the unit through its system service
-owner first, run `aurotrone doctor --fix`, then start the unit through that owner.
+owner first, run `max doctor --fix`, then start the unit through that owner.
 Doctor can verify a stopped system unit without rewriting its definition or
 creating a competing user service. An unavailable manager or an unverified
 service account still blocks maintenance.
@@ -393,7 +393,7 @@ After writing the unit, reload systemd and enable it:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now aurotrone-gateway[-<profile>].service
+sudo systemctl enable --now max-gateway[-<profile>].service
 ```
 
   </Tab>
@@ -401,14 +401,14 @@ sudo systemctl enable --now aurotrone-gateway[-<profile>].service
 
 Invalid configuration errors exit with code `78`. Direct-Gateway Linux systemd units use `RestartPreventExitStatus=78` to stop relaunching until the config is fixed. For launcher-managed installs outside a trial, exit `78` restarts the child with crash backoff (1, 2, 5, 10, then 30 seconds indefinitely). launchd and Windows Task Scheduler do not have an equivalent per-exit-code stop rule, so the Gateway also persists rapid unclean boot history and suppresses channel/provider account auto-start after repeated startup failures. In that safe mode the control plane still starts for inspection and repair, config hot reloads and `secrets.reload` refuse automatic channel restarts, and an explicit operator `channels.start` request can override the suppression. Step-by-step recovery lives in [Restart recovery](/gateway/restart-recovery#safety-valves-and-observability).
 
-When a systemd service starts on state that needs migration while another Aurotrone process holds that state, the Gateway waits for it and then exits with code `1`, not `78`, so systemd retries instead of leaving the service down.
+When a systemd service starts on state that needs migration while another Max process holds that state, the Gateway waits for it and then exits with code `1`, not `78`, so systemd retries instead of leaving the service down.
 
 ## Dev profile quick path
 
 ```bash
-aurotrone --dev setup
-aurotrone --dev gateway --allow-unconfigured
-aurotrone --dev status
+max --dev setup
+max --dev gateway --allow-unconfigured
+max --dev status
 ```
 
 Defaults include isolated state/config and base gateway port `19001`.
@@ -442,9 +442,9 @@ See full protocol docs: [Gateway Protocol](/gateway/protocol).
 ### Readiness
 
 ```bash
-aurotrone gateway status
-aurotrone channels status --probe
-aurotrone health
+max gateway status
+max channels status --probe
+max health
 ```
 
 ### Gap recovery
@@ -489,7 +489,7 @@ catalog workers as endpoints of one shared host worker and admits extra workers 
 a memory budget (85% of a container limit, 40% of host RAM without one, or
 `gateway.resources.memoryBudgetMiB`), queueing work on existing workers otherwise.
 Standard keeps the existing worker layout and behavior.
-`aurotrone status` reports the running Gateway's decision and live direct-worker
+`max status` reports the running Gateway's decision and live direct-worker
 census; `--json` exposes the same facts under `resources`. See
 [resource profile configuration](/gateway/config-gateway#gateway.resources.profile)
 for limit detection, overrides and diagnostic coverage.

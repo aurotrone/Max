@@ -1,4 +1,4 @@
-import { buildModelCatalogMergeKey } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { buildModelCatalogMergeKey } from "@max/model-catalog-core/model-catalog-refs";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope.js";
 import { resolveKnownModelRefMigrationTarget } from "../commands/doctor/shared/codex-route-warnings.js";
 import { getModelCatalogWarnings, readModelCatalog } from "../commands/models/catalog-warnings.js";
@@ -31,7 +31,7 @@ export const modelReferenceCheck: HealthCheck = {
         ? {
             message: `Configured model "${inspection.ref}" is a legacy reference. Doctor can migrate it to "${migrationTarget}".`,
             requirement: `full model reference "${migrationTarget}"`,
-            fixHint: `Run \`aurotrone doctor --fix\` to migrate this model reference to "${migrationTarget}".`,
+            fixHint: `Run \`max doctor --fix\` to migrate this model reference to "${migrationTarget}".`,
           }
         : undefined;
       const unknownProvider = inspection.status === "unknown-provider";
@@ -76,7 +76,7 @@ export const modelReferenceCheck: HealthCheck = {
         source: "doctor",
         message:
           "Server catalog inspection skipped because the selected Gateway uses an exec SecretRef.",
-        fixHint: "Run aurotrone doctor --allow-exec to permit configured secret execution.",
+        fixHint: "Run max doctor --allow-exec to permit configured secret execution.",
       });
       return findings;
     }

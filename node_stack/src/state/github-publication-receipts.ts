@@ -1,5 +1,5 @@
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sqlPublicationAnchor, type EngineConnection } from "../infra/sql-connection.js";
 import type { SqliteCommitReceipt, SqliteCommittedFact } from "../infra/sqlite-commit-receipt.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "../infra/sqlite-worker-contract.js";
@@ -11,10 +11,10 @@ import {
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import type { GitHubPublicationSessionLifecycle } from "./github-publication-read.types.js";
-import { registerAurotroneStateDatabaseLifecycleListener } from "./aurotrone-state-db-cache.js";
-import type { DB } from "./aurotrone-state-db.generated.js";
-import type { AurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { registerMaxStateDatabaseLifecycleListener } from "./max-state-db-cache.js";
+import type { DB } from "./max-state-db.generated.js";
+import type { MaxStateReadContext } from "./max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "./max-state-worker-context.types.js";
 import {
   createKeyedStateDomainPublication,
   type StateDomainChange,
@@ -81,7 +81,7 @@ type LifecycleOwner = {
   maintenanceKeys?: Promise<string[]>;
 };
 const owners = resolveGlobalMap<string, LifecycleOwner>(
-  Symbol.for("aurotrone.githubPublicationLifecycleAuthority"),
+  Symbol.for("max.githubPublicationLifecycleAuthority"),
   "close-and-restart",
 );
 function ownerFor(identity: string) {
@@ -128,7 +128,7 @@ githubPublicationReceipts.subscribeFacts((change, deletionPending) => {
     }
   }
 });
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     if (event.identity) {
       owners.delete(event.identity.key);
@@ -139,7 +139,7 @@ registerAurotroneStateDatabaseLifecycleListener((event) => {
 });
 
 export async function prepareGitHubPublicationMaintenanceRead(
-  admission: AurotroneStateWorkerContext["admission"],
+  admission: MaxStateWorkerContext["admission"],
   read: () => Promise<string[]>,
 ) {
   const identity = admission.identity.key;
@@ -163,7 +163,7 @@ export async function prepareGitHubPublicationMaintenanceRead(
 }
 
 export function captureGitHubPublicationLifecycle(
-  context: AurotroneStateReadContext,
+  context: MaxStateReadContext,
   input: { publicationKind: "shared" | "personal"; requestId: string },
 ) {
   const identity = context.admission.identity.key;
@@ -245,14 +245,14 @@ function stageGitHubPublicationRow<Kind extends keyof Rows>(
 
 export function withGitHubPublicationDeletionReceipt(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return withGitHubPublicationReceipt(createAdmission, context, false);
 }
 
 export function withGitHubPublicationWorkerReceipt(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   publish: (facts: unknown) => void,
 ): SqliteWorkerAdmissionFactory {
   return withGitHubPublicationReceipt(createAdmission, context, true, publish);
@@ -260,7 +260,7 @@ export function withGitHubPublicationWorkerReceipt(
 
 function withGitHubPublicationReceipt(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   mutation: boolean,
   publish?: (facts: unknown) => void,
 ): SqliteWorkerAdmissionFactory {

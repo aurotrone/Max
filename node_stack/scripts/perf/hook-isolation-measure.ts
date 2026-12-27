@@ -93,7 +93,7 @@ function fixture(size: number) {
                   },
                 ],
                 details: { storageOnly: "private fixture detail" },
-                __aurotrone: {
+                __max: {
                   upstreamUserText: "storage-only fixture prompt",
                   retained: "visible",
                 },

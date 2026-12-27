@@ -1,22 +1,22 @@
 import path from "node:path";
-import { embeddedAgentLog, type AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, type AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   castAgentMessage,
   makeAgentAssistantMessage,
   makeAgentUserMessage,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import {
   createParams,
@@ -43,7 +43,7 @@ async function createTarget(sessionId: string, withSessionFile = false) {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(sessionDirs.make(), "aurotrone-agent.sqlite"),
+    storePath: path.join(sessionDirs.make(), "max-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,
@@ -82,18 +82,18 @@ const transcriptRace = vi.hoisted(() => ({
   beforeAppend: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     publishSessionTranscriptUpdateByIdentity: transcriptRace.publish,
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/codex-session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/codex-session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/codex-session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/codex-session-transcript-runtime")>();
   return {
     ...actual,
     withCodexSessionTranscriptMirrorWrite: async (
@@ -136,8 +136,8 @@ afterEach(() => {
 
 it("publishes each committed assistant before a later mirror append can stall", async () => {
   const transcriptRuntime = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
-  >("aurotrone/plugin-sdk/session-transcript-runtime");
+    typeof import("max/plugin-sdk/session-transcript-runtime")
+  >("max/plugin-sdk/session-transcript-runtime");
   transcriptRace.publish.mockImplementation(
     transcriptRuntime.publishSessionTranscriptUpdateByIdentity,
   );
@@ -218,7 +218,7 @@ it("adopts a competing indexed user without duplicating writes or slowing assist
       message: {
         content: redactedContent,
         idempotencyKey: "codex-user-race:prompt",
-        __aurotrone: {
+        __max: {
           mirrorOrigin: "codex-app-server",
           mirrorSourceFingerprint: userFingerprint,
         },
@@ -382,7 +382,7 @@ it.each([true, false])(
         expect.objectContaining({
           text: recovers
             ? "async reply"
-            : "Aurotrone couldn’t deliver a Codex update after a problem saving it to chat history.",
+            : "Max couldn’t deliver a Codex update after a problem saving it to chat history.",
         }),
         expect.objectContaining({ deliveryIntentId: expect.any(String) }),
       );

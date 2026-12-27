@@ -28,13 +28,13 @@ describe("state-dir-gateway-check", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   let root: string;
   const check = (config: Parameters<typeof checkCliGatewayStateDir>[0]["config"] = {}) =>
-    checkCliGatewayStateDir({ command: "aurotrone configure", config });
+    checkCliGatewayStateDir({ command: "max configure", config });
   const serviceEnv = (environment: NodeJS.ProcessEnv) =>
     mocks.readServiceCommand.mockResolvedValue({ environment });
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-state-dir-check-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    root = tempDirs.make("max-state-dir-check-");
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     mocks.callGateway.mockReset().mockRejectedValue(new Error("ECONNREFUSED"));
     mocks.probeGateway.mockReset().mockResolvedValue({ ok: false });
     mocks.readServiceCommand.mockReset().mockResolvedValue(null);
@@ -48,7 +48,7 @@ describe("state-dir-gateway-check", () => {
     expect(
       compareCliGatewayStateDirs({
         cliStateDir: stateLink,
-        cliConfigPath: path.join(stateLink, "aurotrone.json"),
+        cliConfigPath: path.join(stateLink, "max.json"),
         gatewayStateDir: root,
         source: "live Gateway",
         mode: "refuse",
@@ -85,8 +85,8 @@ describe("state-dir-gateway-check", () => {
       const suffix = Array.from({ length: depth }, (_, index) => `State${index}Leaf`);
       const cliStateDir = path.join(root, ...suffix);
       const gatewayStateDir = path.join(root, ...suffix.map(renderCase));
-      const cliConfigPath = path.join(cliStateDir, "Aurotrone.json");
-      const gatewayConfigPath = path.join(gatewayStateDir, renderCase("Aurotrone.json"));
+      const cliConfigPath = path.join(cliStateDir, "Max.json");
+      const gatewayConfigPath = path.join(gatewayStateDir, renderCase("Max.json"));
       await expect(fs.lstat(cliStateDir)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(fs.lstat(gatewayStateDir)).rejects.toMatchObject({ code: "ENOENT" });
       const params = {
@@ -128,35 +128,35 @@ describe("state-dir-gateway-check", () => {
     const cliHome = path.join(canonicalRoot, "cli-home");
     const serviceRuntimeHome = path.join(serviceHome, "runtime");
     vi.stubEnv("HOME", serviceHome);
-    vi.stubEnv("AUROTRONE_HOME", cliHome);
-    vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-    serviceEnv({ HOME: serviceHome, AUROTRONE_HOME: serviceRuntimeHome });
+    vi.stubEnv("MAX_HOME", cliHome);
+    vi.stubEnv("MAX_STATE_DIR", undefined);
+    vi.stubEnv("MAX_CONFIG_PATH", undefined);
+    serviceEnv({ HOME: serviceHome, MAX_HOME: serviceRuntimeHome });
 
     await expect(check()).resolves.toMatchObject({
       kind: "refuse",
-      message: expect.stringContaining(path.join(serviceRuntimeHome, ".aurotrone")),
+      message: expect.stringContaining(path.join(serviceRuntimeHome, ".max")),
     });
     const inspectedEnv = mocks.readServiceCommand.mock.calls[0]?.[0];
-    expect(inspectedEnv).not.toHaveProperty("AUROTRONE_HOME");
+    expect(inspectedEnv).not.toHaveProperty("MAX_HOME");
     expect(mocks.readServiceCommand.mock.calls[0]?.[1]).toMatchObject({ requireEffective: true });
   });
 
   const selectorKey =
     process.platform === "darwin"
-      ? "AUROTRONE_LAUNCHD_LABEL"
+      ? "MAX_LAUNCHD_LABEL"
       : process.platform === "win32"
-        ? "AUROTRONE_WINDOWS_TASK_NAME"
-        : "AUROTRONE_SYSTEMD_UNIT";
+        ? "MAX_WINDOWS_TASK_NAME"
+        : "MAX_SYSTEMD_UNIT";
 
   it.each([
     ["names an inherited selector for another service", "production-gateway", true],
     ["keeps the uninstall advice for this profile's own service", undefined, false],
   ] as const)("%s", async (_name, selector, named) => {
     const canonicalRoot = await fs.realpath(root);
-    vi.stubEnv("AUROTRONE_PROFILE", "beta");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(canonicalRoot, "beta"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(canonicalRoot, "beta", "aurotrone.json"));
+    vi.stubEnv("MAX_PROFILE", "beta");
+    vi.stubEnv("MAX_STATE_DIR", path.join(canonicalRoot, "beta"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(canonicalRoot, "beta", "max.json"));
     const {
       resolveGatewayLaunchAgentLabel,
       resolveGatewaySystemdServiceName,
@@ -169,13 +169,13 @@ describe("state-dir-gateway-check", () => {
           ? `\\${resolveGatewayWindowsTaskName("beta").toUpperCase()}`
           : resolveGatewaySystemdServiceName("beta");
     vi.stubEnv(selectorKey, selector ?? ownService);
-    serviceEnv({ AUROTRONE_STATE_DIR: path.join(canonicalRoot, "production") });
+    serviceEnv({ MAX_STATE_DIR: path.join(canonicalRoot, "production") });
 
     const outcome = await check();
 
     expect(outcome.kind).toBe("refuse");
     const message = outcome.kind === "refuse" ? outcome.message : "";
-    expect(message).toContain("Fix: run AUROTRONE_STATE_DIR=");
+    expect(message).toContain("Fix: run MAX_STATE_DIR=");
     expect(message).toContain("uninstall or reconfigure");
     if (named) {
       expect(message).toContain(
@@ -190,7 +190,7 @@ describe("state-dir-gateway-check", () => {
   it.each(["status", "probe"])("rejects an interrupted %s read", async (stage) => {
     const work = new AsyncWorkScope();
     mocks.callGateway.mockRejectedValue(
-      new GatewayCredentialsRequiredError({ method: "status", configPath: "aurotrone.json" }),
+      new GatewayCredentialsRequiredError({ method: "status", configPath: "max.json" }),
     );
     const read = stage === "status" ? mocks.callGateway : mocks.probeGateway;
     read.mockImplementation(async (options: { signal?: AbortSignal }) => {
@@ -212,11 +212,11 @@ describe("state-dir-gateway-check", () => {
     "does not suggest clearing a selector for this profile's legacy systemd unit",
     async () => {
       const canonicalRoot = await fs.realpath(root);
-      vi.stubEnv("AUROTRONE_PROFILE", "beta");
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(canonicalRoot, "beta"));
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(canonicalRoot, "beta", "aurotrone.json"));
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-beta.service");
-      serviceEnv({ AUROTRONE_STATE_DIR: path.join(canonicalRoot, "legacy") });
+      vi.stubEnv("MAX_PROFILE", "beta");
+      vi.stubEnv("MAX_STATE_DIR", path.join(canonicalRoot, "beta"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(canonicalRoot, "beta", "max.json"));
+      vi.stubEnv("MAX_SYSTEMD_UNIT", "max-beta.service");
+      serviceEnv({ MAX_STATE_DIR: path.join(canonicalRoot, "legacy") });
 
       const outcome = await check();
 

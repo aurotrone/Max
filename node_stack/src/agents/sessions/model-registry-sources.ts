@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join, normalize } from "node:path";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { ModelCompatConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isMissingPathError } from "../../infra/errno.js";
 import type { ModelRequestHeaders } from "../../llm/types.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
@@ -99,7 +99,7 @@ export type PreparedModelRegistrySources = {
 export async function readModelRegistrySources(
   modelsJsonPath: string,
   options: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     modelsJsonContents?: string | null;
     includePluginCatalogs?: boolean;
     pluginCatalogs?: readonly PersistedPluginModelCatalog[];
@@ -138,7 +138,7 @@ export async function readModelRegistrySources(
     try {
       prepared.legacyWarning = await readLegacyPluginModelCatalogWarning(agentDir);
     } catch {
-      prepared.legacyWarning = `Could not inspect legacy provider catalogs: ${join(agentDir, "plugins")}\nRun aurotrone doctor --fix to verify and import legacy provider catalogs.`;
+      prepared.legacyWarning = `Could not inspect legacy provider catalogs: ${join(agentDir, "plugins")}\nRun max doctor --fix to verify and import legacy provider catalogs.`;
     }
   }
   return prepared;

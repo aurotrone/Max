@@ -1,4 +1,4 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../../i18n/index.ts";
 import { registerChatComposerEnglish } from "../../i18n/locales/en-chat-composer.ts";
 import { registerChatMessageMetadataEnglish } from "../../i18n/locales/en-chat-message-metadata.ts";
@@ -17,18 +17,18 @@ type WorkingProgress = {
   startedAt: number;
 };
 
-const CONTEXT_COMPACTION_CUSTOM_TYPE = "aurotrone.context-compaction";
+const CONTEXT_COMPACTION_CUSTOM_TYPE = "max.context-compaction";
 
 export function isContextCompactionMessage(message: unknown): boolean {
   const record = asRecord(message);
   return (
-    asRecord(record?.["__aurotrone"])?.kind === "compaction" ||
+    asRecord(record?.["__max"])?.kind === "compaction" ||
     (record?.role === "custom" && record.customType === CONTEXT_COMPACTION_CUSTOM_TYPE)
   );
 }
 
 export function matchesCompactionOperation(message: unknown, status: CompactionStatus): boolean {
-  const marker = asRecord(asRecord(message)?.["__aurotrone"]);
+  const marker = asRecord(asRecord(message)?.["__max"]);
   return Boolean(
     status.runId &&
     marker?.runId === status.runId &&
@@ -226,7 +226,7 @@ export function resolveWorkingProgress(
   const currentSegments = streamSegments.filter((segment) => observedSinceIdle(segment.ts));
   const toolProgress = toolMessages
     .map(asRecord)
-    .filter((message) => observedSinceIdle(message?.["__aurotroneToolStreamReceivedAt"]));
+    .filter((message) => observedSinceIdle(message?.["__maxToolStreamReceivedAt"]));
   const segmentRunId = currentSegments
     .map((segment) => segment.runId)
     .findLast(
@@ -264,7 +264,7 @@ export function resolveWorkingProgress(
       .map((segment) => segment.ts),
     ...toolProgress
       .filter((message) => !explicitRunId || message?.runId === explicitRunId)
-      .map((message) => message?.["__aurotroneToolStreamReceivedAt"]),
+      .map((message) => message?.["__maxToolStreamReceivedAt"]),
   ].filter((value): value is number => typeof value === "number" && Number.isFinite(value));
   const startedAt = candidates.length > 0 ? Math.min(...candidates) : Date.now();
   const key =

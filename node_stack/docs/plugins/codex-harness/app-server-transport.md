@@ -8,11 +8,11 @@ title: "Codex app-server transport"
 sidebarTitle: "App-server transport"
 ---
 
-How Aurotrone starts and reaches the Codex app-server. Field defaults are in [Codex plugin config fields](/plugins/codex-harness/config-fields). Part of the [Codex harness](/plugins/codex-harness) guide.
+How Max starts and reaches the Codex app-server. Field defaults are in [Codex plugin config fields](/plugins/codex-harness/config-fields). Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## App-server transport
 
-For ordinary harness turns, Aurotrone starts a managed Codex binary: a newer
+For ordinary harness turns, Max starts a managed Codex binary: a newer
 Codex you installed yourself, or the one shipped with the official plugin
 (currently `@openai/codex` `0.179.0`):
 
@@ -20,7 +20,7 @@ Codex you installed yourself, or the one shipped with the official plugin
 codex app-server --listen stdio://
 ```
 
-Aurotrone resolves the shipped `@openai/codex/bin/codex.js` from the
+Max resolves the shipped `@openai/codex/bin/codex.js` from the
 loader-selected plugin root using Node package resolution, including
 npm-hoisted and pnpm-linked dependencies. On Windows, Node runs the same package
 entrypoint without requiring a `codex.cmd` shim. Set `appServer.command` only
@@ -28,11 +28,11 @@ when you intentionally want a different executable.
 
 ### Newer installed Codex
 
-New OpenAI models can require a newer Codex version than your Aurotrone release
+New OpenAI models can require a newer Codex version than your Max release
 bundles. [GPT-6.3 Astra](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/models.json#L4-L80)
 requires Codex `0.177.0` or newer. The bundled version meets that minimum.
 
-To get a newer compatible Codex between Aurotrone releases, install it on the
+To get a newer compatible Codex between Max releases, install it on the
 Gateway host:
 
 ```bash
@@ -48,7 +48,7 @@ Check that `/status` shows `Runtime: OpenAI Codex`, then use `/codex models`
 to inspect the live catalog for your account. Installing Codex alone does not
 fix automatic routing or grant account access to a model.
 
-ChatGPT gates new models on the Codex version that runs the turn, so Aurotrone
+ChatGPT gates new models on the Codex version that runs the turn, so Max
 uses a newer Codex from `PATH` (for example `npm i -g @openai/codex`, a Bun
 global install, Homebrew, or the standalone installer) when it is safe, and the
 shipped binary otherwise. Once per Gateway process it checks the first `codex`
@@ -66,7 +66,7 @@ on `PATH` and uses it only when all of these hold:
   Equal, older, unparseable, and prerelease versions are skipped.
 - It has the same major version as the shipped binary. The app-server protocol
   has no negotiated version, so a new major is treated as incompatible. A newer
-  release with the same major can still change a request that Aurotrone uses
+  release with the same major can still change a request that Max uses
   after `initialize`; these checks do not detect that. If a newer Codex
   misbehaves, set `appServer.command` to a specific binary or remove the newer
   `codex` from the Gateway's `PATH`.
@@ -78,13 +78,13 @@ on `PATH` and uses it only when all of these hold:
   because those sources can override this location. An absent macOS preferences
   domain is not a restriction. No auth or turn is involved.
 
-Otherwise Aurotrone uses the shipped binary. The Gateway logs one line with the
+Otherwise Max uses the shipped binary. The Gateway logs one line with the
 chosen binary, its version, and the reason, for example
 `Codex app-server: using installed /usr/local/bin/codex 0.180.0 (newer than bundled 0.179.0)`
 or `Codex app-server: using bundled 0.179.0 (installed /usr/local/bin/codex 0.159.0 is not newer)`.
 
 If the selected Codex later fails to start, fails `initialize`, or reports
-another version (for example after an in-place upgrade), Aurotrone starts the
+another version (for example after an in-place upgrade), Max starts the
 shipped binary for that request before any thread or turn exists, logs one
 warning, and keeps using the shipped binary until the Gateway restarts. A start
 that stops because its request was cancelled or became stale, such as a session
@@ -94,19 +94,19 @@ Gateway restart repeats the selection, which picks up Codex installs, upgrades,
 and removals.
 
 The binary selection does not decide which OpenAI models the picker shows. The
-ChatGPT subscription model list reports the Aurotrone version, with a `99.0.0`
+ChatGPT subscription model list reports the Max version, with a `99.0.0`
 fallback when it is unavailable or not a calendar version with a four-digit
 year of 2026 or later (see
 [Model discovery](/plugins/codex-harness/model-discovery)), so it can
 list a model that the selected Codex binary is too old to run. A Codex-harness
 turn on such a model fails with a message that names the running Codex version
-and asks you to update your global Codex and restart the Gateway. Aurotrone does
+and asks you to update your global Codex and restart the Gateway. Max does
 not switch that turn to another harness. In Control UI, the failure offers
-**Start a new session**: a new session on the Aurotrone harness, with the same
-agent and model, that asks the agent to update Codex for you. Aurotrone itself
+**Start a new session**: a new session on the Max harness, with the same
+agent and model, that asks the agent to update Codex for you. Max itself
 never installs or updates Codex.
 
-`appServer.command`, `AUROTRONE_CODEX_APP_SERVER_BIN`, and remote app-servers
+`appServer.command`, `MAX_CODEX_APP_SERVER_BIN`, and remote app-servers
 always win. Login-status checks, node exec-servers, and the Doctor package check
 always use the shipped binary.
 
@@ -121,15 +121,15 @@ selection even when a macOS desktop bundle is installed. When
 `"user"` and can load native Computer Use state, managed startup instead prefers
 the desktop app binary that owns the required macOS permissions. The same
 desktop-first rule applies when an isolated agent home's effective Codex config
-enables native Computer Use. If no desktop app bundle is installed, Aurotrone
+enables native Computer Use. If no desktop app bundle is installed, Max
 falls back to the package selection. A desktop-first start that finds the
 desktop app does not check `PATH`: the shipped binary is its fallback.
 
-Before cutting over a staged Aurotrone package, run the opt-in managed-binary
+Before cutting over a staged Max package, run the opt-in managed-binary
 check against the candidate installation:
 
 ```bash
-aurotrone doctor --lint --only codex/managed-app-server --json
+max doctor --lint --only codex/managed-app-server --json
 ```
 
 The check is read-only. For every configured Codex agent it applies the same
@@ -155,9 +155,9 @@ with native clients. A private supervised binding uses the supervision
 connection regardless of the ordinary harness default. Independent App Server
 processes retain separate live status and approval state.
 
-For managed local app-servers with an agent home, Aurotrone sets
+For managed local app-servers with an agent home, Max sets
 `thread_unload_delay_secs=0`, overriding native post-unsubscribe retention.
-Aurotrone keeps warm subscriptions and protects active child work itself. When a
+Max keeps warm subscriptions and protects active child work itself. When a
 conversation needs new configuration, it waits up to ten seconds for that
 thread's unload notification before resuming its history, so a failed thread can
 recover while a sibling continues. If unloading is not confirmed, the binding is
@@ -192,19 +192,19 @@ Codex classifies WebSocket transport as experimental and unsupported. Prefer
 managed stdio or the local Unix control socket for production workloads.
 
 During configuration handoff for a saved WebSocket thread in a system-error
-state, Aurotrone releases its subscription and waits for the app-server to unload
-the failed runtime. Retry your message after Aurotrone confirms the unload to
+state, Max releases its subscription and waits for the app-server to unload
+the failed runtime. Retry your message after Max confirms the unload to
 continue the saved conversation.
 After the last subscriber leaves an idle thread, the server waits for
 `thread_unload_delay_secs`. Codex 0.177.3 defaults to 60 seconds and 0.164.0 to
-30 minutes. The server can outlast Aurotrone’s check even with no other clients.
+30 minutes. The server can outlast Max’s check even with no other clients.
 If the thread stays loaded, check for other subscribers and confirm the previous
 turn’s outcome before retrying.
 
 Every `appServer` field and its default is listed in [Codex plugin config fields](/plugins/codex-harness/config-fields).
 
 `appServer.args` accepts an array (recommended) or a quoted argument string.
-`AUROTRONE_CODEX_APP_SERVER_ARGS` uses the same string parsing on every platform:
+`MAX_CODEX_APP_SERVER_ARGS` uses the same string parsing on every platform:
 single and double quotes group words, backslashes and `#` stay literal, and an
 unfinished quote groups the remaining text. This preserves the string grammar
 shipped in `v2026.9.1`; strings do not use shell escaping.
@@ -214,11 +214,11 @@ Use array entries for values containing embedded quotes, such as
 forms below pass the same path to Codex:
 
 ```json5 validate=false
-args: "app-server --listen stdio:// -c log_dir=/tmp/aurotrone\\logs"
+args: "app-server --listen stdio:// -c log_dir=/tmp/max\\logs"
 ```
 
 ```json5 validate=false
-args: ["app-server", "--listen", "stdio://", "-c", "log_dir=/tmp/aurotrone\\logs"]
+args: ["app-server", "--listen", "stdio://", "-c", "log_dir=/tmp/max\\logs"]
 ```
 
 The `\\` in JSON5 encodes one backslash. Array entries preserve embedded quotes
@@ -228,10 +228,10 @@ before converting existing strings to arrays.
 
 `appServer.serviceTier` is used only when no shared Fast-mode run control is
 supplied. On Codex harness turns, shared Fast on starts from `priority`, Fast off
-sends `null` to clear the Aurotrone-owned tier, and auto decides for each model
+sends `null` to clear the Max-owned tier, and auto decides for each model
 call. `/codex fast off` is separate: it persists `flex` in the bound native
 conversation preference for later conversation-bound turns and does not change
-the shared Aurotrone session policy. These values describe native configuration
+the shared Max session policy. These values describe native configuration
 and preference state, not observed provider routing.
 
 Ultrafast requires an effective shared Fast-mode selection of `"ultrafast"`.
@@ -258,10 +258,10 @@ starts from `priority` until the shared selection explicitly requests Ultrafast.
 Standard (`false`) and inactive Auto remain off.
 
 `appServer.networkProxy` is explicit because it changes the Codex sandbox
-contract. When enabled, Aurotrone also sets `features.network_proxy.enabled` and
+contract. When enabled, Max also sets `features.network_proxy.enabled` and
 `default_permissions` in the Codex thread config so the generated permission
-profile can start Codex-managed networking. Aurotrone generates a
-collision-resistant `aurotrone-network-<fingerprint>` profile name from the
+profile can start Codex-managed networking. Max generates a
+collision-resistant `max-network-<fingerprint>` profile name from the
 profile body by default; use `profileName` only when a stable local name is
 required.
 
@@ -308,14 +308,14 @@ parseable semantic version of `0.149.0` or newer. Older, malformed, and
 unversioned handshakes are rejected. Newer versions log a compatibility warning
 and continue through normal runtime and capability validation.
 
-Aurotrone treats non-loopback WebSocket app-server URLs as remote and requires
+Max treats non-loopback WebSocket app-server URLs as remote and requires
 identity-bearing WebSocket auth through `appServer.authToken` or an
 `Authorization` header. `appServer.authToken` and each `appServer.headers.*`
 value can be a SecretInput; the secrets runtime resolves SecretRefs and env
-shorthand before Aurotrone builds app-server start options, and unresolved
+shorthand before Max builds app-server start options, and unresolved
 structured SecretRefs fail before any token or header is sent.
 
-When native Codex plugins are configured, Aurotrone caches one
+When native Codex plugins are configured, Max caches one
 runtime-and-workspace-scoped `plugin/installed` snapshot. This snapshot covers
 installed plugins from Codex-discovered marketplaces, including disabled ownership;
 `plugin/read` resolves only exact configured plugin identities. Failed or
@@ -327,23 +327,23 @@ configured curated plugins retain their automatic recovery path. The model's
 plugin-discovery tool cannot install, enable, or authenticate a plugin.
 
 `app/installed` reports installed app runtime state, and `app/read` returns
-authenticated metadata for at most 100 requested app IDs per call. Aurotrone
+authenticated metadata for at most 100 requested app IDs per call. Max
 force-refreshes the first cold installed snapshot and consolidates successful
 curated installations into one app-inventory refresh. Later cached reads do
 not force repeated connector refreshes.
 
 Deny-by-default Codex app policy is evaluated per thread, so an explicitly
 allowed app can be installed and authenticated before it becomes callable.
-Aurotrone provisionally admits only ownership-proven, policy-approved apps,
+Max provisionally admits only ownership-proven, policy-approved apps,
 creates the thread with `_default.enabled = false` and explicit app overrides,
 then calls `app/installed` once with that thread's ID and `forceRefresh: false`.
-If that snapshot reports missing, disabled, or non-callable apps, Aurotrone logs
+If that snapshot reports missing, disabled, or non-callable apps, Max logs
 one warning and continues with the remaining tools. Codex still enforces
 managed restrictions, workspace policy, and app/tool permissions; unavailable
 apps gain no access.
 
-The check completes before Aurotrone injects history, starts a turn, or
-persists the native thread binding. If the snapshot request fails, Aurotrone deletes a persistent
+The check completes before Max injects history, starts a turn, or
+persists the native thread binding. If the snapshot request fails, Max deletes a persistent
 provisional thread with `thread/delete` or unsubscribes an ephemeral thread
 with `thread/unsubscribe`. If safe cleanup cannot be confirmed, it retires the
 owning app-server connection. Supervised branches also clean up their temporary
@@ -351,12 +351,12 @@ check and retain recovery state when cleanup fails.
 
 With `allow_all_plugins`, an explicitly disabled configured workspace plugin
 still denies its owned apps. When `app/read` does not expose that ownership,
-Aurotrone uses its `plugin/installed` snapshot and reads only the exact
+Max uses its `plugin/installed` snapshot and reads only the exact
 configured plugin's details to reserve the denied app IDs. It does not scan
 unrelated marketplaces or install, enable, or authenticate the disabled plugin;
 missing ownership blocks account-wide access.
 
-Only connect Aurotrone to a `0.149.0` or newer remote app-server trusted to accept
+Only connect Max to a `0.149.0` or newer remote app-server trusted to accept
 configured marketplace plugin installs and inventory refreshes. Missing modern
 inventory methods and server, authentication, or transport failures block the request.
 
@@ -364,17 +364,17 @@ inventory methods and server, authentication, or transport failures block the re
 
 Environment overrides remain available for local testing:
 
-- `AUROTRONE_CODEX_APP_SERVER_BIN`
-- `AUROTRONE_CODEX_APP_SERVER_ARGS`
-- `AUROTRONE_CODEX_APP_SERVER_MODE=yolo|guardian`
-- `AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY`
-- `AUROTRONE_CODEX_APP_SERVER_SANDBOX`
+- `MAX_CODEX_APP_SERVER_BIN`
+- `MAX_CODEX_APP_SERVER_ARGS`
+- `MAX_CODEX_APP_SERVER_MODE=yolo|guardian`
+- `MAX_CODEX_APP_SERVER_APPROVAL_POLICY`
+- `MAX_CODEX_APP_SERVER_SANDBOX`
 
-`AUROTRONE_CODEX_APP_SERVER_BIN` bypasses the managed binary when
+`MAX_CODEX_APP_SERVER_BIN` bypasses the managed binary when
 `appServer.command` is unset.
 
-`AUROTRONE_CODEX_APP_SERVER_GUARDIAN=1` was removed in 2026.4.22. Use
+`MAX_CODEX_APP_SERVER_GUARDIAN=1` was removed in 2026.4.22. Use
 `plugins.entries.codex.config.appServer.mode: "guardian"` instead, or
-`AUROTRONE_CODEX_APP_SERVER_MODE=guardian` for one-off local testing. Config is
+`MAX_CODEX_APP_SERVER_MODE=guardian` for one-off local testing. Config is
 preferred for repeatable deployments because it keeps the plugin behavior in
 the same reviewed file as the rest of the Codex harness setup.

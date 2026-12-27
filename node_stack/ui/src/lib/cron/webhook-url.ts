@@ -1,4 +1,4 @@
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
 export function resolveCronWebhookDeliveryError(deliveryTo: string): string | undefined {
   const target = deliveryTo.trim();
   if (!target) {

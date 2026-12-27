@@ -481,7 +481,7 @@ describe("createApplicationGateway connection ownership", () => {
     const { replace, fetchMock } = stubReloadDocument();
     fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
     ({ gateway, current } = createStore({
-      clientOptions: { clientName: "aurotrone-ios", mode: "ui" },
+      clientOptions: { clientName: "max-ios", mode: "ui" },
     }));
     gateway.connect({ bootstrapToken: "synthetic-native-bootstrap", bootstrapProfile: "owner" });
     gateway.subscribe((snapshot) => {
@@ -494,14 +494,14 @@ describe("createApplicationGateway connection ownership", () => {
     current().testOptions.onHello?.({
       ...HELLO,
       server: { version: "2026.7.19", buildId: "replacement-build", connId: "native-conn" },
-      pluginSurfaceUrls: { canvas: "https://canvas.test/__aurotrone__/cap/hello" },
+      pluginSurfaceUrls: { canvas: "https://canvas.test/__max__/cap/hello" },
     });
     await scheduleStaleChunkReloadMock.mock.results[0]?.value;
     expect(fetchMock).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
     expect(current().testOptions.bootstrapToken).toBeUndefined();
     expect(current().testOptions.bootstrapProfile).toBeUndefined();
-    expect(sessionStorage.getItem("aurotrone.controlUi.staleChunkReloadBuildId")).toBeNull();
+    expect(sessionStorage.getItem("max.controlUi.staleChunkReloadBuildId")).toBeNull();
   });
 
   it.each([
@@ -604,28 +604,28 @@ describe("createApplicationGateway connection ownership", () => {
     first.testOptions.onHello?.({
       ...HELLO,
       auth: { role: "operator", scopes: ["operator.read"] },
-      pluginSurfaceUrls: { canvas: "https://canvas.test/__aurotrone__/cap/first" },
+      pluginSurfaceUrls: { canvas: "https://canvas.test/__max__/cap/first" },
     });
     await vi.dynamicImportSettled();
     expect(first.request).toHaveBeenCalledWith("plugin.surface.refresh", {
       surface: "canvas",
-      observedUrl: "https://canvas.test/__aurotrone__/cap/first",
+      observedUrl: "https://canvas.test/__max__/cap/first",
     });
 
     gateway.connect();
     current().testOptions.onHello?.({
       ...HELLO,
-      pluginSurfaceUrls: { canvas: "https://canvas.test/__aurotrone__/cap/current" },
+      pluginSurfaceUrls: { canvas: "https://canvas.test/__max__/cap/current" },
     });
     firstRefresh.resolve({
       surface: "canvas",
-      pluginSurfaceUrls: { canvas: "https://canvas.test/__aurotrone__/cap/stale-refresh" },
+      pluginSurfaceUrls: { canvas: "https://canvas.test/__max__/cap/stale-refresh" },
       expiresAtMs: Date.now() + 60_000,
     });
     await vi.dynamicImportSettled();
 
     expect(gateway.snapshot.canvasPluginSurfaceUrl).toBe(
-      "https://canvas.test/__aurotrone__/cap/current",
+      "https://canvas.test/__max__/cap/current",
     );
   });
 
@@ -682,14 +682,14 @@ describe("createApplicationGateway connection ownership", () => {
       selectedAgentId: "research",
     };
     localStorage.setItem(
-      `aurotrone.control.settings.v1:${otherGateway}`,
+      `max.control.settings.v1:${otherGateway}`,
       JSON.stringify({
         gatewayUrl: otherGateway,
         sessionsByGateway: { [otherGateway]: selection },
       }),
     );
     ({ gateway, current } = createStore({
-      settings: { ...loadSettings(), selectedAgentId: "aurotrone", token: "old-token" },
+      settings: { ...loadSettings(), selectedAgentId: "max", token: "old-token" },
     }));
     connect();
     gateway.connect({ password: "old-password", bootstrapToken: "old-bootstrap" });
@@ -829,8 +829,8 @@ describe("createApplicationGateway connection ownership", () => {
     const pageGateway = "ws://127.0.0.1:18789";
     const remoteGateway = "wss://saved-remote.example.test";
     const otherGateway = "wss://other-remote.example.test";
-    const pageSettingsKey = `aurotrone.control.settings.v1:${pageGateway}`;
-    const selectionKey = `aurotrone.control.currentGateway.v1:${pageGateway}`;
+    const pageSettingsKey = `max.control.settings.v1:${pageGateway}`;
+    const selectionKey = `max.control.currentGateway.v1:${pageGateway}`;
     const settings = loadSettings();
     localStorage.setItem(selectionKey, remoteGateway);
     ({ gateway, current } = createStore({

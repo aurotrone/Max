@@ -2,7 +2,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { isTransientSqliteBackupPath, isVolatileBackupPath } from "./backup-volatile-filter.js";
 
-const stateDir = "/opt/aurotrone/state";
+const stateDir = "/opt/max/state";
 const plan = { stateDirs: [stateDir] };
 const expectVolatile = (relative: string, expected: boolean, root = stateDir) =>
   expect(isVolatileBackupPath(`${root}/${relative}`, { stateDirs: [root] })).toBe(expected);
@@ -14,14 +14,14 @@ it.each([
   [`${stateDir}/audit/crestodian.jsonl.migrated.2.raw.quarantined-copy`, true],
   [`${stateDir}/logs/config-audit.jsonl.migrated`, false],
   [`${stateDir}/logs/config-audit.jsonl.migrated.quarantined-copy`, false],
-  [`${stateDir}/browser/aurotrone/user-data/SingletonSocket`, true],
+  [`${stateDir}/browser/max/user-data/SingletonSocket`, true],
   [`${stateDir}/sandbox/skills-workspaces/workspace-main`, true],
   [`${stateDir}/cache/control-ui-assets/generation/assets/app.js`, true],
   [`${stateDir}/tmp/plugin-captures/instance/captures/source.js`, true],
   [`${stateDir}/tmp/plugin-captures-saved/source.js`, false],
   [`${stateDir}/sessions/s-abc/meta.json`, false],
-  [`${stateDir}/browser/aurotrone/user-data/Preferences`, false],
-  [`${stateDir}/browser/aurotrone/user-data/nested/SingletonSocket`, false],
+  [`${stateDir}/browser/max/user-data/Preferences`, false],
+  [`${stateDir}/browser/max/user-data/nested/SingletonSocket`, false],
   [`${stateDir}/sandbox/workspaces/workspace-main/README.md`, false],
   [`${stateDir}/cache/other-product/artifact.bin`, false],
   [`${stateDir}/delivery-queue/subdir/job.json`, true],
@@ -39,16 +39,16 @@ it("normalizes parent traversal before matching volatile directories", () => {
 });
 
 it("normalizes Windows-style separators before anchor checks", () => {
-  const winStateDir = "C:\\aurotrone\\state";
+  const winStateDir = "C:\\max\\state";
   expectVolatile("sessions\\s-abc\\transcript.jsonl", true, winStateDir);
   expectVolatile("sessions\\..\\config.jsonl", false, winStateDir);
 });
 
 it.runIf(process.platform !== "win32")("keeps Windows anchors absolute on POSIX", () => {
   const outside = path.resolve(
-    "C:/aurotrone/state/logs/config-audit.jsonl.migrated.raw.quarantined-copy",
+    "C:/max/state/logs/config-audit.jsonl.migrated.raw.quarantined-copy",
   );
-  expect(isVolatileBackupPath(outside, { stateDirs: ["C:\\aurotrone\\state"] })).toBe(false);
+  expect(isVolatileBackupPath(outside, { stateDirs: ["C:\\max\\state"] })).toBe(false);
 });
 it.each([
   "memory/main.sqlite.generation-writer.sqlite-wal",

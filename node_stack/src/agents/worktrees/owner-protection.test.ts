@@ -17,9 +17,9 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import { createWorkerSessionPlacementStore } from "../../gateway/worker-environments/placement-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -130,15 +130,15 @@ afterEach(() => {
 });
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function placementStore(prefix: string) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make(prefix) };
+  const env = { ...process.env, MAX_STATE_DIR: tempDirs.make(prefix) };
   const store = createWorkerSessionPlacementStore({
-    database: openAurotroneStateDatabase({ env }),
+    database: openMaxStateDatabase({ env }),
   });
   mocks.placementService.mockReturnValue(store);
   return store;
@@ -194,7 +194,7 @@ it("skips owner reads when the census has no live session owners", async () => {
 it("uses the worker for cleanup facts and invalidates them after an in-process write", async () => {
   const stateDir = tempDirs.make("worktree-owner-worker-");
   readOwners.mockImplementation(readOwnersInWorker);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const scope = { agentId: "main", sessionKey: key };
     await replaceSessionEntry(scope, { sessionId: "real-owner", updatedAt: 1, archivedAt: 1 });
     const sql = observeHostDataSql();
@@ -256,9 +256,9 @@ it.each([
   async (_case, age, archived, active, removed) => {
     const stateDir = tempDirs.make("worktree-owner-terminal-history-");
     readOwners.mockImplementation(readOwnersInWorker);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const repoRoot = await initializeRepository(stateDir);
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const now = Date.now();
       const record = await materializeManagedWorktreeFixture({
         env,

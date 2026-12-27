@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigValidationIssue, MaxConfig } from "../config/types.max.js";
 import * as lifecycleLease from "../plugins/plugin-lifecycle-lease.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -26,7 +26,7 @@ import {
 
 const cleanDoctorMessage =
   "Plugin discovery, module loading, compatibility, and configuration checks passed. " +
-  'Run "aurotrone health" to check the running Gateway, including runtime quarantines and fallbacks.';
+  'Run "max health" to check the running Gateway, including runtime quarantines and fallbacks.';
 const originalExitCode = process.exitCode;
 
 function mockDoctorReport(report: Partial<Pick<PluginStatusReport, "plugins" | "diagnostics">>) {
@@ -69,7 +69,7 @@ async function doctor(...args: string[]) {
 }
 
 function mockPluginDoctorValidationWarnings(warnings: ConfigValidationIssue[]) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: ["imessage", "memory-core"],
       entries: { google: { config: { apiKey: "test-google-key" } } },
@@ -151,7 +151,7 @@ describe("plugins cli list", () => {
         }
       });
       const refreshMessage =
-        "Persisted plugin registry is stale. Run `aurotrone plugins registry --refresh`.";
+        "Persisted plugin registry is stale. Run `max plugins registry --refresh`.";
       const dependencyError = "Plugin dependency example-package could not be resolved.";
       mockRegistry({
         registrySource: "derived",
@@ -249,13 +249,13 @@ describe("plugins cli list", () => {
   });
 
   it.each([
-    ["codex", "missing", "aurotrone plugins install npm:@aurotrone/codex"],
+    ["codex", "missing", "max plugins install npm:@max/codex"],
     ["acpx", "blocked", "Set plugins.entries.acpx.enabled=true"],
     ["codex", "enabled", cleanDoctorMessage],
     ["codex", "disabled", 'Enable the "codex" plugin'],
     ["codex", "denied", 'Remove "codex" from plugins.deny'],
   ] as const)("reports actionable %s runtime guidance when %s", async (id, state, guidance) => {
-    const config: AurotroneConfig =
+    const config: MaxConfig =
       id === "acpx"
         ? { acp: { backend: id } }
         : {
@@ -289,16 +289,16 @@ describe("plugins cli list", () => {
     }
     expect(output).not.toContain(cleanDoctorMessage);
     if (state === "missing") {
-      expect(output).toContain("aurotrone doctor --fix");
+      expect(output).toContain("max doctor --fix");
       expect(output).toContain(
         "No plugin install-tree issues detected; configuration warnings remain.",
       );
     } else {
-      expect(output).not.toContain(`aurotrone plugins install npm:@aurotrone/${id}`);
-      expect(output).not.toContain('Run "aurotrone doctor --fix" to install');
+      expect(output).not.toContain(`max plugins install npm:@max/${id}`);
+      expect(output).not.toContain('Run "max doctor --fix" to install');
       if (id === "acpx") {
         expect(output).toContain("disable ACP/acpx in acp config");
-        expect(output).not.toContain('runtime policy to "aurotrone"');
+        expect(output).not.toContain('runtime policy to "max"');
       }
     }
   });
@@ -343,7 +343,7 @@ describe("plugins cli list", () => {
         await expect(command).rejects.toMatchObject({
           name: "ExpectedCliError",
           humanOutput: expect.stringMatching(
-            /demo: record changed; persisted \/plugins\/demo\/old\.js; derived \/plugins\/demo\/new\.js.*aurotrone plugins registry --refresh/su,
+            /demo: record changed; persisted \/plugins\/demo\/old\.js; derived \/plugins\/demo\/new\.js.*max plugins registry --refresh/su,
           ),
         });
         return;
@@ -369,7 +369,7 @@ describe("plugins cli list", () => {
       "source",
     );
 
-    await withEnvAsync({ AUROTRONE_HOME: homeDir }, async () => {
+    await withEnvAsync({ MAX_HOME: homeDir }, async () => {
       await plugins("registry");
       expect(logs.join("\n")).toContain(
         `persisted ${path.join(sourceDir, "old.js")}; derived ${path.join(sourceDir, "new.js")}`,

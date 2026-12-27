@@ -39,7 +39,7 @@ constraint, isolated suite, timeout, and disabled retries. The prepared
 ```yaml
 - set: marker
   value:
-    expr: "'AUROTRONE_E2E_DISCORD_' + randomUUID().replaceAll('-', '').toUpperCase()"
+    expr: "'MAX_E2E_DISCORD_' + randomUUID().replaceAll('-', '').toUpperCase()"
 - call: channelE2e.send
   args:
     - text: { expr: "'reply exactly: ' + marker" }

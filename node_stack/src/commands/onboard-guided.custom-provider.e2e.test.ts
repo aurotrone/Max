@@ -7,7 +7,7 @@ import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.j
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { loadAuthProfileStoreWithoutExternalProfiles } from "../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureFullEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 
 const cleanupTasks: Array<() => Promise<void>> = [];
@@ -35,12 +35,12 @@ async function runCustomSetup(scenario: Scenario) {
   const credential = `fixture-${scenario.protocol}-${scenario.outcome ?? "success"}-${scenario.secretRef ? "ref" : "literal"}`;
   const env = captureFullEnv();
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "guided-custom-")));
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const workspace = path.join(root, "workspace");
   const requests: Array<{ stream: boolean; pathname: string; authorized: boolean }> = [];
   const serverErrors: unknown[] = [];
   const controller = new AbortController();
-  const initialConfig: AurotroneConfig = {
+  const initialConfig: MaxConfig = {
     gateway: { mode: "local" },
     plugins: { slots: { memory: "none" } },
     agents: {
@@ -60,8 +60,8 @@ async function runCustomSetup(scenario: Scenario) {
   const initialBytes = `${JSON.stringify(initialConfig)}\n`;
   await fs.mkdir(workspace);
   await fs.writeFile(configPath, initialBytes);
-  setTestEnvValue("AUROTRONE_STATE_DIR", root);
-  setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+  setTestEnvValue("MAX_STATE_DIR", root);
+  setTestEnvValue("MAX_CONFIG_PATH", configPath);
   setTestEnvValue("CUSTOM_SETUP_FIXTURE_KEY", credential);
 
   const server = createServer((request, response) => {
@@ -289,7 +289,7 @@ async function runCustomSetup(scenario: Scenario) {
     initialConfig,
     activationResults,
     textPrompts: vi.mocked(prompter.text).mock.calls,
-    config: JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig,
+    config: JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig,
     output: JSON.stringify([
       runtime.log.mock.calls,
       runtime.error.mock.calls,
@@ -465,7 +465,7 @@ describe("guided custom provider activation", () => {
     expect(setup.result).toBeNull();
     expect(setup.config).toEqual(setup.initialConfig);
     expect(setup.output).toContain(
-      "run aurotrone onboard --auth-choice custom-api-key on the Gateway host",
+      "run max onboard --auth-choice custom-api-key on the Gateway host",
     );
   });
 });

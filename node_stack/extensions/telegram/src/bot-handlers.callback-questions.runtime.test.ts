@@ -1,4 +1,4 @@
-import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "max/plugin-sdk/question-gateway-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   handleTelegramQuestionCallback,

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { LocalOnboardingState } from "../state/local-onboarding-state.js";
 import { buildOnboardingWelcome } from "./onboarding-welcome.js";
 
 const mocks = vi.hoisted(() => {
-  const sourceConfig: Pick<AurotroneConfig, "agents" | "wizard" | "gateway"> = {};
+  const sourceConfig: Pick<MaxConfig, "agents" | "wizard" | "gateway"> = {};
   return {
     readLocalOnboardingState: vi.fn<
       (
@@ -38,7 +38,7 @@ function createWelcomeEngine(
 ) {
   return {
     loadOverview: vi.fn(async () => ({
-      config: { path: "/tmp/aurotrone.json", ...config },
+      config: { path: "/tmp/max.json", ...config },
       defaultModel,
       ...(gateway ? { gateway } : {}),
     })),
@@ -64,7 +64,7 @@ function receipt(overrides: Partial<LocalOnboardingState> = {}): LocalOnboarding
     version: 1,
     status: "pending",
     runId: "pending-onboarding",
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     workspace: "/recovered/workspace",
     securityAcknowledgedAt: acknowledgedAt,
     startedAtMs: 1,
@@ -78,7 +78,7 @@ function readyEngine(url = "ws://127.0.0.1:18789") {
 
 function expectReceiptRead() {
   expect(mocks.readLocalOnboardingState).toHaveBeenCalledWith(
-    "/tmp/aurotrone.json",
+    "/tmp/max.json",
     mocks.sourceConfig,
   );
 }
@@ -100,12 +100,12 @@ describe("buildOnboardingWelcome", () => {
   });
 
   it.each([
-    ["zh-CN", "你好，我是 Aurotrone", "是的 — 开始设置", "推理已就绪", "和我的智能体聊天"],
-    ["zh-TW", "你好，我是 Aurotrone", "是的 — 開始設定", "推理已就緒", "與我的智慧代理聊天"],
+    ["zh-CN", "你好，我是 Max", "是的 — 开始设置", "推理已就绪", "和我的智能体聊天"],
+    ["zh-TW", "你好，我是 Max", "是的 — 開始設定", "推理已就緒", "與我的智慧代理聊天"],
   ] as const)(
     "localizes setup and ready welcomes in %s without translating command replies",
     async (locale, intro, setupLabel, readyTitle, readyLabel) => {
-      vi.stubEnv("AUROTRONE_LOCALE", "en");
+      vi.stubEnv("MAX_LOCALE", "en");
       const engine = createWelcomeEngine("example/verified-model", undefined, {
         reachable: true,
         url: "ws://127.0.0.1:19431",

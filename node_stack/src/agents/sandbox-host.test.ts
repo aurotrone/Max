@@ -16,20 +16,20 @@ describe("buildSandboxHostProxyHtml", () => {
     expect(html).toContain("inner.replaceWith(replacement)");
     // App documents signal pagehide so revocation happens at navigation
     // commit, before the replacement document can run.
-    expect(html).toContain("aurotrone:sandbox-inner-unloading");
+    expect(html).toContain("max:sandbox-inner-unloading");
     expect(html).toContain("pagehide");
     // The load backstop ignores loads from before the App document install.
     expect(html).toContain('getAttribute("srcdoc")');
     // Host messages are delivered only into a port held by the App document,
     // so queued replies die with the document instead of reaching a
     // replacement document after navigation.
-    expect(html).toContain("aurotrone:sandbox-inner-port");
+    expect(html).toContain("max:sandbox-inner-port");
     expect(html).toContain("const endpoint=channel.port1;");
     expect(html).toContain("apply(portPost,endpoint,");
-    expect(html).toContain('innerPort?.postMessage({type:"aurotrone:relay-delivery"');
+    expect(html).toContain('innerPort?.postMessage({type:"max:relay-delivery"');
     // Private widget credentials never enter authored-observable window events.
     expect(html).toContain("registerPrivateHostMessage");
-    expect(html).toContain("aurotrone:widget-board-host");
+    expect(html).toContain("max:widget-board-host");
     expect(html).not.toContain("trustedPortMessages");
     // Non-private SDK replies retain the parent-source event contract.
     expect(html).toContain("new MessageEvent(");

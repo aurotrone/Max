@@ -126,7 +126,7 @@ it("uses model-picker changes and configured defaults as the environment authori
   find("model-runtime", "agentsapi")!.click();
   expect(control.resolveAgentRuntime()?.workspaceEnvironment).toEqual(runtime.workspaceEnvironment);
   expect(control.selectHostEnvironment()).toBe(true);
-  expect(control.agentRuntime).toBe("aurotrone");
+  expect(control.agentRuntime).toBe("max");
   control.load(context, "other", true, { agent: { ...agent, id: "other" }, preference: preferred });
   await vi.waitFor(() => expect(control.resolveAgentRuntime()?.id).toBe("agentsapi"));
   expect(control.modelForSubmission()).toBe(modelRef);
@@ -145,7 +145,7 @@ it("returns to the Gateway's implicit host runtime without pinning it", async ()
   find("model-runtime", "agentsapi")!.click();
   expect(control.selectHostEnvironment()).toBe(true);
   expect(control.agentRuntime).toBeUndefined();
-  expect(control.resolveAgentRuntime()?.id).toBe("aurotrone");
+  expect(control.resolveAgentRuntime()?.id).toBe("max");
 });
 it("retains the explicit API-key account through hosted selection and rejects a late unavailable account preview", async () => {
   const api = modelAccount("api", "API account", "api_key");
@@ -288,7 +288,7 @@ it("suppresses remote clone and worktree payloads while preserving place intent"
   expect(payload).toStrictEqual({ agentId: "main", message: "hello", ...preferred });
   expect(state.preferenceSelection().remoteProject).toEqual(before.remoteProject);
   state.selectDevice("desktop");
-  expect(state.modelControl.resolveAgentRuntime()?.id).toBe("aurotrone");
+  expect(state.modelControl.resolveAgentRuntime()?.id).toBe("max");
   expect(state.deviceId).toBe("desktop");
   expect(state.remoteRepository?.url).toBe("https://example.test/repo.git");
 });

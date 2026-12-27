@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { ensureManagedCrabboxBinary, type CrabboxBinary } from "./crabbox-managed-binary.js";
 import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
 import {
   commandResult,
   createProviderTestHarness,
-  AUROTRONE_ROOT,
+  MAX_ROOT,
 } from "./crabbox-worker-provider.test-support.js";
 
 vi.mock("./crabbox-managed-binary.js", async (importOriginal) => ({
@@ -25,7 +25,7 @@ const PROFILE = {
 const actual = await vi.importActual<typeof import("./crabbox-managed-binary.js")>(
   "./crabbox-managed-binary.js",
 );
-const SIBLING_BINARY = path.resolve(AUROTRONE_ROOT, "../crabbox/bin/crabbox");
+const SIBLING_BINARY = path.resolve(MAX_ROOT, "../crabbox/bin/crabbox");
 const { createProvider, tempDirs } = createProviderTestHarness({
   isExecutable: (candidate) => candidate === SIBLING_BINARY,
 });
@@ -50,7 +50,7 @@ it.each(["0.78.1-local.gce7e7554", "0.81.0-local.g22111202", "missing"])(
   async (version) => {
     vi.mocked(ensureManagedCrabboxBinary).mockImplementation(actual.ensureManagedCrabboxBinary);
     const directory = tempDirs.make("crabbox-deployed-binary-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(directory, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(directory, "state"));
     const captured = path.join(directory, "captured-crabbox");
     if (version !== "missing") {
       await fs.writeFile(captured, version);
@@ -113,7 +113,7 @@ it.each([
   "shares discovery and reports an explicit %s candidate (%#)",
   async (status, probe, reason, joinInFlight) => {
     vi.mocked(ensureManagedCrabboxBinary).mockImplementation(actual.ensureManagedCrabboxBinary);
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("crabbox-fallback-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("crabbox-fallback-"));
     const managed = actual.resolveManagedCrabboxBinaryPath();
     await fs.mkdir(path.dirname(managed), { recursive: true });
     await fs.writeFile(managed, "fixture");

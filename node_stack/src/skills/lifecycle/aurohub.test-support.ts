@@ -217,7 +217,7 @@ export function mockSkillSecurityVerdict(item: AuroHubSkillSecurityVerdictItem) 
         overview: item.overview ?? "No security concerns found in this fixture release.",
         securityAuditUrl:
           item.securityAuditUrl ??
-          `${item.skillUrl ?? `https://aurohub.ai/${item.publisherHandle ?? "aurotrone"}/skills/${item.requestedSlug}`}/security-audit?version=${item.requestedVersion}`,
+          `${item.skillUrl ?? `https://aurohub.ai/${item.publisherHandle ?? "max"}/skills/${item.requestedSlug}`}/security-audit?version=${item.requestedVersion}`,
       },
     ],
   });
@@ -241,7 +241,7 @@ export const unverifiedWeatherVerification: AuroHubSkillVerificationResponse = {
   signature: null,
   provenance: {
     source: "unavailable",
-    url: "https://github.com/aurotrone/skills/tree/unverified/weather",
+    url: "https://github.com/max/skills/tree/unverified/weather",
   },
 };
 

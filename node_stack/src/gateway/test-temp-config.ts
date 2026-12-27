@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 
 export async function withTempConfig(params: {
@@ -10,13 +10,13 @@ export async function withTempConfig(params: {
   run: () => Promise<void>;
   prefix?: string;
 }): Promise<void> {
-  const prevConfigPath = process.env.AUROTRONE_CONFIG_PATH;
+  const prevConfigPath = process.env.MAX_CONFIG_PATH;
 
-  const testConfig = structuredClone(params.cfg) as AurotroneConfig;
-  const dir = await mkdtemp(path.join(os.tmpdir(), params.prefix ?? "aurotrone-test-config-"));
-  const configPath = path.join(dir, "aurotrone.json");
+  const testConfig = structuredClone(params.cfg) as MaxConfig;
+  const dir = await mkdtemp(path.join(os.tmpdir(), params.prefix ?? "max-test-config-"));
+  const configPath = path.join(dir, "max.json");
 
-  process.env.AUROTRONE_CONFIG_PATH = configPath;
+  process.env.MAX_CONFIG_PATH = configPath;
 
   try {
     await writeFile(configPath, JSON.stringify(testConfig, null, 2), "utf-8");
@@ -26,9 +26,9 @@ export async function withTempConfig(params: {
     await params.run();
   } finally {
     if (prevConfigPath === undefined) {
-      delete process.env.AUROTRONE_CONFIG_PATH;
+      delete process.env.MAX_CONFIG_PATH;
     } else {
-      process.env.AUROTRONE_CONFIG_PATH = prevConfigPath;
+      process.env.MAX_CONFIG_PATH = prevConfigPath;
     }
     resetConfigRuntimeState();
     clearSecretsRuntimeSnapshot();

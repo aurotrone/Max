@@ -23,17 +23,17 @@ CREATE TABLE links (record_id INTEGER NOT NULL, tag TEXT NOT NULL, PRIMARY KEY (
 function createSchemaFixture() {
   const root = tempDirs.make("kysely-types-");
   fs.mkdirSync(path.join(root, "src/state"), { recursive: true });
-  const schemas = ["aurotrone-state", "aurotrone-agent"].map((name) =>
+  const schemas = ["max-state", "max-agent"].map((name) =>
     path.join(root, "src/state", `${name}-schema.sql`),
   );
   for (const file of schemas) {
     fs.writeFileSync(file, schema);
   }
-  const output = path.join(root, ".artifacts/kysely/aurotrone-state-db.generated.ts");
+  const output = path.join(root, ".artifacts/kysely/max-state-db.generated.ts");
   return {
     schemas,
     output,
-    agentOutput: path.join(root, ".artifacts/kysely/aurotrone-agent-db.generated.ts"),
+    agentOutput: path.join(root, ".artifacts/kysely/max-agent-db.generated.ts"),
     stamp: path.join(root, ".artifacts/kysely/inputs.sha256"),
     read: (file = output) => fs.readFileSync(file, "utf8"),
     generate: (verify = false, options: { allowPartialCheckout?: boolean } = {}) =>
@@ -55,7 +55,7 @@ it("packages a runnable generator closure through the published file policy", ()
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.copyFileSync(file, path.join(root, file));
   }
-  const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: path.join(root, ".state") };
+  const env = { ...process.env, HOME: root, MAX_STATE_DIR: path.join(root, ".state") };
   const runCommand = (command: string, args: string[], cwd = root) =>
     spawnSync(command, args, { cwd, env, encoding: "utf8" });
   const packed = runCommand(process.execPath, [
@@ -72,9 +72,9 @@ it("packages a runnable generator closure through the published file policy", ()
     string,
     { filename: string; files: Array<{ path: string }> }
   >;
-  const inventory = inventoryByName.aurotrone;
+  const inventory = inventoryByName.max;
   if (!inventory) {
-    throw new Error("npm pack did not return the aurotrone inventory");
+    throw new Error("npm pack did not return the max inventory");
   }
   const unpacked = path.join(root, "unpacked");
   fs.mkdirSync(unpacked);
@@ -107,9 +107,9 @@ it("retires omitted sparse projections and still requires complete generation", 
   await generate(false, { allowPartialCheckout: true });
   expect(read()).toContain("export interface Records");
   expect(fs.existsSync(agentOutput)).toBe(false);
-  await expect(generate()).rejects.toThrow("aurotrone-agent-schema.sql");
+  await expect(generate()).rejects.toThrow("max-agent-schema.sql");
   await expect(generate(true, { allowPartialCheckout: true })).rejects.toThrow(
-    "aurotrone-agent-schema.sql",
+    "max-agent-schema.sql",
   );
   fs.writeFileSync(schemas[1]!, `${schema}\nALTER TABLE records ADD COLUMN restored TEXT;`);
   await generate();

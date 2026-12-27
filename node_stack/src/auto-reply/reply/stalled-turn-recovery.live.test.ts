@@ -11,7 +11,7 @@ import {
   useLiveTestRuntimeConfig,
 } from "../../agents/live-test-helpers.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestFollowupRun } from "./agent-runner.test-fixtures.js";
 import { buildStalledTurnRecoveryRun } from "./stalled-turn-recovery.js";
 
@@ -55,8 +55,8 @@ describe.skipIf(!isLiveTestEnabled(["OPENAI_LIVE_TEST"]))(
     ])(
       "finishes and verifies $name without restarting pending work",
       async ({ name, newerMessage, expected }) => {
-        await withAurotroneTestState({ prefix: "stalled-turn-recovery-live-" }, async (state) => {
-          const modelId = process.env.AUROTRONE_STALLED_RECOVERY_MODEL ?? "gpt-6.1-sol";
+        await withMaxTestState({ prefix: "stalled-turn-recovery-live-" }, async (state) => {
+          const modelId = process.env.MAX_STALLED_RECOVERY_MODEL ?? "gpt-6.1-sol";
           const config = {
             ...createLiveResponsesConfig(modelId, state.workspaceDir, 4096),
             tools: { exec: { host: "gateway" as const } },
@@ -146,7 +146,7 @@ describe.skipIf(!isLiveTestEnabled(["OPENAI_LIVE_TEST"]))(
             provider: "openai",
             model: modelId,
             modelSelectionLocked: true,
-            agentHarnessRuntimeOverride: "aurotrone",
+            agentHarnessRuntimeOverride: "max",
             codeModeOverride: false,
             thinkLevel: "off",
             toolsAllow: ["exec", "read", "write"],
@@ -191,8 +191,8 @@ describe.skipIf(!isLiveTestEnabled(["OPENAI_LIVE_TEST"]))(
             reply: result.payloads,
             toolCalls,
           };
-          if (process.env.AUROTRONE_STALLED_RECOVERY_PROOF_DIR) {
-            const dir = process.env.AUROTRONE_STALLED_RECOVERY_PROOF_DIR;
+          if (process.env.MAX_STALLED_RECOVERY_PROOF_DIR) {
+            const dir = process.env.MAX_STALLED_RECOVERY_PROOF_DIR;
             await fs.mkdir(dir, { recursive: true });
             await fs.writeFile(
               path.join(dir, name.replaceAll(" ", "-") + ".json"),

@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 
 const loadStickerVisionRuntime = createLazyRuntimeModule(
   () => import("./sticker-vision.runtime.js"),

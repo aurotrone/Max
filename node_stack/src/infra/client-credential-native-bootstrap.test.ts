@@ -146,7 +146,7 @@ it.each(["", identity + auth])(
   "inspects empty state or refuses native credentials before contacting selected PostgreSQL",
   async (schema) => {
     const root = directories.make("native-bootstrap-capture-");
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared));
     {
       using source = openNodeSqliteDatabase(shared);
@@ -156,7 +156,7 @@ it.each(["", identity + auth])(
     const discovery = readUpdatePostgresState(
       {
         stateDir: root,
-        env: { ...process.env, AUROTRONE_STATE_DIR: root },
+        env: { ...process.env, MAX_STATE_DIR: root },
         config: {
           database: {
             engine: "postgres",
@@ -168,7 +168,7 @@ it.each(["", identity + auth])(
     );
     if (schema) {
       await expect(discovery).rejects.toThrow(
-        /Start the Gateway once on SQLite and run aurotrone doctor --fix, then use aurotrone database port/,
+        /Start the Gateway once on SQLite and run max doctor --fix, then use max database port/,
       );
     } else {
       expect((await discovery).version).toEqual({ userVersion: 0, contentVersion: 0 });
@@ -229,8 +229,8 @@ it.each([false, true])(
   "keeps refreshed credentials across PortGuardian changes and rebuilds changed native credentials (initial auth table: %s)",
   async (authTablePresent) => {
     const root = directories.make("independent-admission-");
-    const env = { ...process.env, HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: root };
-    const pathname = path.join(root, "state", "aurotrone.sqlite");
+    const env = { ...process.env, HOME: root, USERPROFILE: root, MAX_STATE_DIR: root };
+    const pathname = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using source = openNodeSqliteDatabase(pathname);
@@ -330,8 +330,8 @@ it.each([false, true])(
 
 it("keeps refreshed independent credentials when only the source device was renumbered", () => {
   const root = directories.make("independent-renumbered-");
-  const env = { ...process.env, HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: root };
-  const pathname = path.join(root, "state", "aurotrone.sqlite");
+  const env = { ...process.env, HOME: root, USERPROFILE: root, MAX_STATE_DIR: root };
+  const pathname = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   {
     using source = openNodeSqliteDatabase(pathname);

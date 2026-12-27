@@ -658,20 +658,20 @@ describe("exec-command-resolution", () => {
         resolveExecutionTargetCandidatePath(
           {
             kind: "executable",
-            rawExecutable: String.raw`:\Users\demo\AI\system\aurotrone`,
-            executableName: "aurotrone",
+            rawExecutable: String.raw`:\Users\demo\AI\system\max`,
+            executableName: "max",
           },
-          String.raw`C:\Users\demo\AI\system\aurotrone`,
+          String.raw`C:\Users\demo\AI\system\max`,
         ),
       ).toBeUndefined();
       expect(
         resolveExecutionTargetCandidatePath(
           {
             kind: "executable",
-            rawExecutable: String.raw`:/Users/demo/AI/system/aurotrone`,
-            executableName: "aurotrone",
+            rawExecutable: String.raw`:/Users/demo/AI/system/max`,
+            executableName: "max",
           },
-          String.raw`C:\Users\demo\AI\system\aurotrone`,
+          String.raw`C:\Users\demo\AI\system\max`,
         ),
       ).toBeUndefined();
     });

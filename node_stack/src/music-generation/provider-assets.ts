@@ -1,8 +1,8 @@
-import { canonicalizeBase64 } from "@aurotrone/media-core/base64";
-import { maxBytesForKind } from "@aurotrone/media-core/constants";
-import { detectMime, extensionForMime } from "@aurotrone/media-core/mime";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { canonicalizeBase64 } from "@max/media-core/base64";
+import { maxBytesForKind } from "@max/media-core/constants";
+import { detectMime, extensionForMime } from "@max/media-core/mime";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readProviderBinaryResponse } from "../agents/provider-http-errors.js";
 import { readResponseWithLimit } from "../infra/http-body.js";
 import {

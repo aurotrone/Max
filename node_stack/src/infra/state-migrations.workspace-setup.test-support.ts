@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
   detectLegacyWorkspaceState,
@@ -17,8 +17,8 @@ export function useWorkspaceMigrationTestFixture() {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       envSnapshot?.restore();
       envSnapshot = undefined;
       cleanup();
@@ -26,19 +26,19 @@ export function useWorkspaceMigrationTestFixture() {
   });
 
   function setup() {
-    const homeDir = tempDirs.make("aurotrone-workspace-migration-home-");
-    const stateDir = path.join(homeDir, ".aurotrone");
+    const homeDir = tempDirs.make("max-workspace-migration-home-");
+    const stateDir = path.join(homeDir, ".max");
     const workspaceDir = path.join(homeDir, "workspace");
     fs.mkdirSync(workspaceDir, { recursive: true });
-    envSnapshot ??= captureEnv(["HOME", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR"]);
+    envSnapshot ??= captureEnv(["HOME", "MAX_HOME", "MAX_STATE_DIR"]);
     setTestEnvValue("HOME", homeDir);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     const cfg = {
       agents: { defaults: { workspace: workspaceDir } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     return {
       cfg,
-      env: { ...process.env, HOME: homeDir, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, HOME: homeDir, MAX_STATE_DIR: stateDir },
       homeDir,
       stateDir,
       workspaceDir,
@@ -46,7 +46,7 @@ export function useWorkspaceMigrationTestFixture() {
   }
 
   function detect(context: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     homeDir: string;
     stateDir: string;

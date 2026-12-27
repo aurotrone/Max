@@ -24,8 +24,8 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const target = "b".repeat(40);
 const releaseTag = "v2026.11.9-beta.1";
-const workflow = ".github/workflows/aurotrone-release-publish.yml";
-const jobName = "Publish plugins, then Aurotrone";
+const workflow = ".github/workflows/max-release-publish.yml";
+const jobName = "Publish plugins, then Max";
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
@@ -36,7 +36,7 @@ function fixture() {
     schemaVersion: 1,
     policy: "approved-fast-track-v1",
     action: "Approve skipping release validation",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     releaseTag,
     channel: "beta",
     candidateSha: target,
@@ -51,14 +51,14 @@ function fixture() {
     digest: fastTrackRequestDigest(request),
   };
   const env = {
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ID: "10",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_REF_NAME: "main",
     GITHUB_REF: "refs/heads/main",
     GITHUB_WORKFLOW_SHA: sha,
     GITHUB_EVENT_NAME: "workflow_dispatch",
-    GITHUB_WORKFLOW_REF: `aurotrone/aurotrone/${workflow}@refs/heads/main`,
+    GITHUB_WORKFLOW_REF: `max/Max/${workflow}@refs/heads/main`,
     RELEASE_TAG: releaseTag,
     TARGET_SHA: target,
     RELEASE_NPM_DIST_TAG: "beta",
@@ -69,7 +69,7 @@ function fixture() {
   ];
   const receipt = createReleaseApprovalReceipt(env, () => approvals);
   const expected = {
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     parentRunId: "10",
     parentRunAttempt: "2",
     toolingRef: "main",
@@ -84,7 +84,7 @@ function fixture() {
     id: 10,
     run_attempt: 2,
     event: "workflow_dispatch",
-    repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
     head_branch: "main",
     head_sha: sha,
     path: workflow,
@@ -109,7 +109,7 @@ function fixture() {
   };
   const artifact = {
     id: 50,
-    name: "aurotrone-release-approval-v1-10-2",
+    name: "max-release-approval-v1-10-2",
     expired: false,
     workflow_run: { id: 10, head_sha: sha, repository_id: 99, head_repository_id: 99 },
   };
@@ -169,17 +169,17 @@ it("binds the whole fast-track packet to the existing receipt and rejects missin
   const deferred = createReleaseApprovalReceipt(
     {
       ...f.env,
-      PUBLISH_AUROTRONE_NPM: "true",
+      PUBLISH_MAX_NPM: "true",
       PLUGIN_PUBLISH_SCOPE: "all-publishable",
       PREPARED_NPM_ARTIFACT: "synthetic",
       PREPARED_PUBLICATION_INPUT: JSON.stringify({
         corePluginDeferrals: [
           {
-            packageName: "@aurotrone/demo",
+            packageName: "@max/demo",
             version: releaseTag.slice(1),
             sourceSha: target,
             reason: "npm-eneedauth",
-            evidence: "https://github.com/aurotrone/aurotrone/actions/runs/12/job/34",
+            evidence: "https://github.com/max/Max/actions/runs/12/job/34",
           },
         ],
       }),
@@ -204,7 +204,7 @@ it("returns the verified original approval-job timestamp for active and complete
     expires_at: "2099-01-01T00:00:00Z",
   };
   const responses: Record<string, unknown> = {
-    "actions/runs/10/artifacts?name=aurotrone-release-approval-v1-10-2&per_page=100": {
+    "actions/runs/10/artifacts?name=max-release-approval-v1-10-2&per_page=100": {
       total_count: 1,
       artifacts: [artifact],
     },
@@ -267,7 +267,7 @@ it("returns the verified original approval-job timestamp for active and complete
 });
 
 it("carries the successful admission attempt into Docker and resolves closeout from the receipt-writing job", () => {
-  const publisher = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
+  const publisher = parse(readFileSync(".github/workflows/max-release-publish.yml", "utf8"));
   const docker = parse(readFileSync(".github/workflows/docker-release.yml", "utf8"));
   expect(publisher.jobs.publish_docker.with.release_publish_run_attempt).toBe(
     "${{ needs.publish.outputs.publication_attempt }}",
@@ -275,7 +275,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
   expect(publisher.jobs.publish_docker.with.release_publish_run_id).toBe("${{ github.run_id }}");
   expect(docker.env.RELEASE_PUBLISH_RUN_ATTEMPT).toBe("${{ inputs.release_publish_run_attempt }}");
   const closeout = parse(
-    readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"),
+    readFileSync(".github/workflows/max-stable-main-closeout.yml", "utf8"),
   );
   const step =
     closeout.jobs.closeout?.steps?.find(
@@ -295,7 +295,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
       jobs: [
         {
           databaseId: 101,
-          name: "Publish plugins, then Aurotrone",
+          name: "Publish plugins, then Max",
           steps: [{ name: "Write release approval receipt", conclusion: "success" }],
         },
         {
@@ -313,7 +313,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
       `
     set -euo pipefail
     gh_with_retry() {
-      if [[ "$*" != "api repos/aurotrone/aurotrone/actions/jobs/101 --jq .run_attempt" ]]; then exit 3; fi
+      if [[ "$*" != "api repos/max/Max/actions/jobs/101 --jq .run_attempt" ]]; then exit 3; fi
       printf '2'
     }
     ${step.run.slice(start, end)}
@@ -322,7 +322,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
     ],
     {
       encoding: "utf8",
-      env: { ...process.env, RUNNER_TEMP: root, GITHUB_REPOSITORY: "aurotrone/aurotrone" },
+      env: { ...process.env, RUNNER_TEMP: root, GITHUB_REPOSITORY: "max/Max" },
     },
   );
   expect(output).toBe("2");

@@ -1,4 +1,4 @@
-import { isProxylineDispatcher } from "@aurotrone/proxyline/dispatcher-brand";
+import { isProxylineDispatcher } from "@max/proxyline/dispatcher-brand";
 import {
   resolveEnvHttpProxyAgentOptions,
   type EnvHttpProxyAgentProxyOptions,

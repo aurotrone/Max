@@ -77,7 +77,7 @@ it.each([
     expected: "none",
   },
 ] as const)("keeps Anthropic retention omitted with $name", async ({ input, expected }) => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+  vi.stubEnv("MAX_CACHE_RETENTION", "long");
   const { forwarded, body } = await capture(input);
   expect(forwarded).not.toHaveProperty("cacheRetention");
   if (expected === undefined) {
@@ -89,7 +89,7 @@ it.each([
 });
 
 it("leaves the default TTL to Anthropic when the environment is unset", async () => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+  vi.stubEnv("MAX_CACHE_RETENTION", undefined);
   const { forwarded, body } = await capture({ preference: "short" });
   expect(forwarded).not.toHaveProperty("cacheRetention");
   expect(body).toHaveProperty("system.0.cache_control", { type: "ephemeral" });
@@ -98,7 +98,7 @@ it("leaves the default TTL to Anthropic when the environment is unset", async ()
 it.each([{ fastMode: false }, { cacheRetention: "short" }])(
   "preserves short Anthropic retention for nonempty prepared params %j",
   async (prepared) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+    vi.stubEnv("MAX_CACHE_RETENTION", "long");
     const { forwarded, body } = await capture({ preference: "none", prepared });
     expect(forwarded?.cacheRetention).toBe("short");
     expect(body).toHaveProperty("system.0.cache_control", { type: "ephemeral" });
@@ -106,7 +106,7 @@ it.each([{ fastMode: false }, { cacheRetention: "short" }])(
 );
 
 it("keeps a caller's explicit Anthropic opt-out above the profile and environment", async () => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+  vi.stubEnv("MAX_CACHE_RETENTION", "long");
   const { forwarded, body } = await capture({
     preference: "short",
     late: { cacheRetention: "none" },

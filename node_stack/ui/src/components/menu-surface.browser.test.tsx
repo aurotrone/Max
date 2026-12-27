@@ -102,9 +102,9 @@ function animationFrame() {
 }
 
 describe.skipIf(!hasPopoverApi)("sidebar menu stacking", () => {
-  it("paints a plain menu hosted in aurotrone-menu-surface above the resizer divider", async () => {
+  it("paints a plain menu hosted in max-menu-surface above the resizer divider", async () => {
     await useDesktopViewport();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage: vi.fn() } } });
     const nearby: boolean[] = [];
     const distant: boolean[] = [];
     for (const [events, bounds] of [
@@ -119,7 +119,7 @@ describe.skipIf(!hasPopoverApi)("sidebar menu stacking", () => {
       );
     }
     const { nav, divider } = mountShell();
-    const surface = document.createElement("aurotrone-menu-surface");
+    const surface = document.createElement("max-menu-surface");
     const menu = createSortMenu();
     nav.append(menu);
     expect(hitTestOnDivider(menu, divider)).toBe(divider);
@@ -163,7 +163,7 @@ describe.skipIf(!hasPopoverApi)("sidebar menu stacking", () => {
     );
     const menu = await openMenu(nav);
     expect(menu.matches(":popover-open")).toBe(true);
-    expect(menu.closest("aurotrone-menu-surface")).toBeNull();
+    expect(menu.closest("max-menu-surface")).toBeNull();
     const menuBounds = menu.getBoundingClientRect();
     expect(menuBounds.right).toBeGreaterThan(dividerBounds.left);
     const hit = document.elementFromPoint(
@@ -178,7 +178,7 @@ describe.skipIf(!hasPopoverApi)("sidebar menu stacking", () => {
 describe.skipIf(!hasPopoverApi)("agent picker surface", () => {
   it("stays opaque while the menu animates open", async () => {
     await useDesktopViewport();
-    const picker = document.createElement("aurotrone-agent-select");
+    const picker = document.createElement("max-agent-select");
     picker.options = [
       { value: "all", label: "All agents" },
       { value: "main", label: "Main agent" },
@@ -280,7 +280,7 @@ it("keeps inferred group spacing inside menus and direct row gaps outside", asyn
   const style = document.head.appendChild(document.createElement("style"));
   style.textContent = overlayStyles;
   onTestFinished(() => style.remove());
-  const host = document.body.appendChild(document.createElement("aurotrone-menu-surface"));
+  const host = document.body.appendChild(document.createElement("max-menu-surface"));
   onTestFinished(() => host.remove());
   host.style.setProperty("--menu-item-gap", "6px");
   const item = '<button class="oc-menu-item">Action</button>';
@@ -438,9 +438,9 @@ describe.skipIf(!hasPopoverApi)("sidebar intrinsic rows", () => {
       items: Array.from({ length: 20 }, (_, index) => ({
         ...renderSidebarMenuAction(`row-${index}`, `Action ${index}`, "key"),
         content: (
-          <span class="sidebar-aurotrone-id__lines">
+          <span class="sidebar-max-id__lines">
             <span>Action {index}</span>
-            <span class="sidebar-aurotrone-id__detail">
+            <span class="sidebar-max-id__detail">
               A wrapped secondary description that must fit inside its highlighted row.
             </span>
           </span>
@@ -449,7 +449,7 @@ describe.skipIf(!hasPopoverApi)("sidebar intrinsic rows", () => {
     });
     const menu = await openMenu(host);
     expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
-    for (const label of menu.querySelectorAll(".sidebar-aurotrone-id__lines")) {
+    for (const label of menu.querySelectorAll(".sidebar-max-id__lines")) {
       const row = label.closest(".oc-menu-item")!.getBoundingClientRect();
       const bounds = label.getBoundingClientRect();
       expect(bounds.top).toBeGreaterThanOrEqual(row.top);
@@ -461,7 +461,7 @@ describe.skipIf(!hasPopoverApi)("sidebar intrinsic rows", () => {
     "registers the signed-out native button: %s",
     async (key) => {
       await import("../styles/sidebar-menus.css");
-      const { openAuroIdMenuEntries } = await import("./aurotrone-id/account-menu.tsx");
+      const { openAuroIdMenuEntries } = await import("./max-id/account-menu.tsx");
       const { page, userEvent } = await import("vitest/browser");
       const selected = vi.fn();
       const host = mountMenu({
@@ -489,10 +489,10 @@ describe.skipIf(!hasPopoverApi)("sidebar intrinsic rows", () => {
         onSelect: selected,
       });
       const menu = await openMenu(host);
-      const button = menu.querySelector<HTMLButtonElement>('[data-value="aurotrone-id:sign-in"]')!;
+      const button = menu.querySelector<HTMLButtonElement>('[data-value="max-id:sign-in"]')!;
       await expect
         .element(page.elementLocator(button))
-        .toHaveAccessibleName("Sign in with Aurotrone ID");
+        .toHaveAccessibleName("Sign in with Max ID");
       expect(button.getAttribute("role")).toBe("button");
       query(menu, '[data-value="settings"]').focus();
       await userEvent.keyboard("{ArrowUp}");
@@ -500,7 +500,7 @@ describe.skipIf(!hasPopoverApi)("sidebar intrinsic rows", () => {
         expect(button.disabled).toBe(true);
         await expect
           .element(page.elementLocator(button))
-          .toHaveAccessibleDescription(t("aurotroneId.signInUnconfigured"));
+          .toHaveAccessibleDescription(t("maxId.signInUnconfigured"));
         expect(document.activeElement).not.toBe(button);
         button.click();
         expect(selected).not.toHaveBeenCalled();

@@ -173,7 +173,7 @@ suite.define(() => {
             expect(mediaRequests).toEqual([]);
           }
           const capture = async (name: string) => {
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
               return;
             }
             const frame = await takeControlUiScreenshotFrame(page, pane, [tile], {
@@ -219,9 +219,9 @@ suite.define(() => {
           await expectBrowser(player).toHaveJSProperty("paused", false);
           await tile.getByRole("button", { name: /Expand/ }).click();
           await expectBrowser(player).toHaveJSProperty("paused", true);
-          await expectBrowser(page.locator("aurotrone-image-lightbox video")).toBeVisible();
+          await expectBrowser(page.locator("max-image-lightbox video")).toBeVisible();
           await page.keyboard.press("Escape");
-          await expectBrowser(page.locator("aurotrone-image-lightbox")).toHaveCount(0);
+          await expectBrowser(page.locator("max-image-lightbox")).toHaveCount(0);
           await navigateToControlUiSession(page, otherKey);
           await expectBrowser(page.locator(".chat-pane-cache__pane--active")).toHaveJSProperty(
             "sessionKey",

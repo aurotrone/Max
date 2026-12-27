@@ -20,7 +20,7 @@ const COLD_SCRIPT_INPUTS = collectRuntimeImportClosure(repoRoot, [
 ]);
 
 function makePreparationFixture() {
-  const directory = tempDirs.make("aurotrone-preparation-");
+  const directory = tempDirs.make("max-preparation-");
   const rootDir = path.join(directory, "repo");
   const controls = path.join(directory, "controls");
   fs.mkdirSync(rootDir);
@@ -39,10 +39,10 @@ function makePreparationFixture() {
     "NODE_OPTIONS",
     "NODE_PATH",
     "npm_execpath",
-    "AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS",
-    "AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS",
-    "AUROTRONE_INCLUDE_OPTIONAL_BUNDLED",
-    "AUROTRONE_BUILD_PRIVATE_QA",
+    "MAX_BUNDLED_PLUGIN_BUILD_IDS",
+    "MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS",
+    "MAX_INCLUDE_OPTIONAL_BUNDLED",
+    "MAX_BUILD_PRIVATE_QA",
     "GIT_DIR",
     "GIT_WORK_TREE",
     "GIT_INDEX_FILE",
@@ -58,29 +58,29 @@ function makePreparationFixture() {
   const pin: string = JSON.parse(
     fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
   ).packageManager;
-  json("package.json", { name: "aurotrone", type: "module", packageManager: pin });
+  json("package.json", { name: "max", type: "module", packageManager: pin });
   write("pnpm-workspace.yaml", "packages:\n  - .\n  - packages/*\n  - extensions/*\n  - ui\n");
   write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-  json("ui/package.json", { name: "aurotrone-control-ui", version: "0.0.0" });
-  json("packages/support/package.json", { name: "@aurotrone/support", version: "0.0.0" });
+  json("ui/package.json", { name: "max-control-ui", version: "0.0.0" });
+  json("packages/support/package.json", { name: "@max/support", version: "0.0.0" });
   json("extensions/isolated/package.json", {
-    name: "@aurotrone/isolated",
-    dependencies: { "@aurotrone/support": "workspace:*" },
-    aurotrone: {
+    name: "@max/isolated",
+    dependencies: { "@max/support": "workspace:*" },
+    max: {
       extensions: ["./index.ts"],
       build: { bundledDist: false },
       release: { publishToNpm: true },
     },
   });
-  json("extensions/isolated/aurotrone.plugin.json", { id: "isolated" });
+  json("extensions/isolated/max.plugin.json", { id: "isolated" });
   write("extensions/isolated/index.ts", "export {};\n");
   for (const phase of ["build", "copy"]) {
     json("extensions/asset-" + phase + "/package.json", {
       name: "@example/asset-" + phase,
-      aurotrone: { assetScripts: { [phase]: "node asset.mjs" } },
+      max: { assetScripts: { [phase]: "node asset.mjs" } },
     });
   }
-  write(".aurotrone/worktree-profiles/gateway", "scripts\npackages\nextensions\nsrc\n");
+  write(".max/worktree-profiles/gateway", "scripts\npackages\nextensions\nsrc\n");
   write("src/gateway/input.ts", "export {};\n");
   write("apps/android/build.gradle.kts", "// Omitted by the synthetic gateway cone.\n");
 
@@ -221,7 +221,7 @@ it("plans source plugins and both asset-only inventories", async () => {
       "./extensions/isolated...",
       "./packages/*...",
       "./ui...",
-      "aurotrone...",
+      "max...",
     ]
       .flatMap((filter) => ["--filter", filter])
       .concat(["install", "--frozen-lockfile"]),
@@ -265,7 +265,7 @@ it.each([
       hook = [
         'const file = "extensions/asset-copy/package.json";',
         'const pkg = JSON.parse(fs.readFileSync(file, "utf8"));',
-        "delete pkg.aurotrone.assetScripts.copy;",
+        "delete pkg.max.assetScripts.copy;",
         "fs.writeFileSync(file, JSON.stringify(pkg));",
       ].join("\n");
     }
@@ -292,7 +292,7 @@ it.each([
         expect(fixture.exists(input)).toBe(false);
       } else {
         const pkg = JSON.parse(fixture.read("extensions/asset-copy/package.json"));
-        expect(pkg.aurotrone.assetScripts.copy).toBeUndefined();
+        expect(pkg.max.assetScripts.copy).toBeUndefined();
       }
       fixture.assertNoOutputs();
     }

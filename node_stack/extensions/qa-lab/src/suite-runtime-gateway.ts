@@ -1,11 +1,11 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isGatewayClientRequestError } from "aurotrone/plugin-sdk/gateway-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { writeGatewayRestartIntentSync } from "aurotrone/plugin-sdk/qa-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord as isPlainObject } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isGatewayClientRequestError } from "max/plugin-sdk/gateway-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import { writeGatewayRestartIntentSync } from "max/plugin-sdk/qa-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord as isPlainObject } from "max/plugin-sdk/string-coerce-runtime";
 import { QaSuiteInfraError } from "./errors.js";
 import { discardIgnoredResponseBody } from "./ignored-response-body.js";
 import { resolveQaLiveTurnTimeoutMs } from "./live-timeout.js";

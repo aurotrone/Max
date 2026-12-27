@@ -1,4 +1,4 @@
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { SsrFBlockedError } from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { RuntimeEnv } from "../runtime-api.js";
@@ -154,7 +154,7 @@ function mockBotResponse(response: Response): void {
 }
 
 function mockBotAdmin(features: number | string): void {
-  const bot = { id: 7, name: "Aurotrone", url: apiConfig.webhookPublicUrl, features };
+  const bot = { id: 7, name: "Max", url: apiConfig.webhookPublicUrl, features };
   mockBotResponse(Response.json({ ocs: { data: [bot] } }));
 }
 
@@ -169,7 +169,7 @@ describe("probeNextcloudTalkBotResponseFeature", () => {
       ok,
       code: ok ? "ok" : "missing_response_feature",
       botId: "7",
-      botName: "Aurotrone",
+      botName: "Max",
       features,
       message: expect.stringContaining(ok ? "has the response feature" : "--feature response"),
     });

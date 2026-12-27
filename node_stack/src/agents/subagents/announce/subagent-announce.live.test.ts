@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject as toLintErrorObject } from "@max/normalization-core/error-coercion";
 import { afterEach, describe, expect, it } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../../config/config.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
@@ -12,7 +12,7 @@ import { extractPayloadText } from "../../../gateway/test-helpers.agent-results.
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
 import { normalizeInputProvenance } from "../../../sessions/input-provenance.js";
-import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../../test-utils/max-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { isLiveTestEnabled } from "../../live-test-helpers.js";
 import { listSubagentRunsForRequester } from "../registry/subagent-registry.test-helpers.js";
@@ -27,7 +27,7 @@ import {
   type AgentPayload,
 } from "./subagent-announce.live.test-support.js";
 
-const LIVE = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_E2E);
+const LIVE = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_E2E);
 const describeLive = LIVE ? describe : describe.skip;
 
 async function readCompletionProvenance(sessionKey: string, agentId: string) {
@@ -59,7 +59,7 @@ async function readCompletionProvenance(sessionKey: string, agentId: string) {
 }
 
 describeLive("subagent announce live", () => {
-  let state: AurotroneTestState | undefined;
+  let state: MaxTestState | undefined;
   let server: GatewayServer | undefined;
   let client: GatewayClient | undefined;
 
@@ -109,7 +109,7 @@ describeLive("subagent announce live", () => {
           deliver: false,
           timeout: 300,
           message: [
-            "Run this exact Aurotrone subagent scenario. Use tool calls, not prose.",
+            "Run this exact Max subagent scenario. Use tool calls, not prose.",
             `Call sessions_spawn once with exactly this JSON input: ${JSON.stringify({
               task: `Reply exactly ${childToken} and nothing else.`,
               taskName: "provenance_child",
@@ -137,9 +137,9 @@ describeLive("subagent announce live", () => {
   it(
     "keeps issue 82913 busy-parent completion announce pending until transcript delivery",
     async ({ skip }) => {
-      if (!isTruthyEnvValue(process.env.AUROTRONE_SUBAGENT_ISSUE_82913_REPRO)) {
+      if (!isTruthyEnvValue(process.env.MAX_SUBAGENT_ISSUE_82913_REPRO)) {
         skip(
-          "[issue-82913] skip: set AUROTRONE_SUBAGENT_ISSUE_82913_REPRO=1 to run this focused repro",
+          "[issue-82913] skip: set MAX_SUBAGENT_ISSUE_82913_REPRO=1 to run this focused repro",
         );
         return;
       }
@@ -183,7 +183,7 @@ describeLive("subagent announce live", () => {
           deliver: false,
           timeout: 240,
           message: [
-            "Run this exact Aurotrone busy-parent subagent scenario. Use tool calls, not prose.",
+            "Run this exact Max busy-parent subagent scenario. Use tool calls, not prose.",
             `Use nonce ${nonce}.`,
             `Step 1: call sessions_spawn with exactly this JSON input: ${JSON.stringify({
               task: `Reply exactly ${childToken} and nothing else.`,
@@ -266,7 +266,7 @@ describeLive("subagent announce live", () => {
       const modelConfig = resolveLiveSubagentModelConfig();
       if (!modelConfig.modelKey.startsWith("google/")) {
         skip(
-          "[subagent-stress] skip: set AUROTRONE_LIVE_SUBAGENT_E2E_MODEL=google/gemini-3.1-pro-preview",
+          "[subagent-stress] skip: set MAX_LIVE_SUBAGENT_E2E_MODEL=google/gemini-3.1-pro-preview",
         );
         return;
       }
@@ -280,18 +280,18 @@ describeLive("subagent announce live", () => {
       const parentToken = `GEMINI_STRESS_PARENT_${nonce}`;
 
       state = await createLiveSubagentState("subagent-gemini-stress-live", {
-        AUROTRONE_DEBUG_MODEL_TRANSPORT: "1",
-        AUROTRONE_DEBUG_MODEL_PAYLOAD: "tools",
-        AUROTRONE_DEBUG_SSE: "events",
+        MAX_DEBUG_MODEL_TRANSPORT: "1",
+        MAX_DEBUG_MODEL_PAYLOAD: "tools",
+        MAX_DEBUG_SSE: "events",
       });
       await fs.writeFile(
         path.join(state.workspaceDir, "package.json"),
-        `${JSON.stringify({ name: "aurotrone-gemini-stress-live", private: true }, null, 2)}\n`,
+        `${JSON.stringify({ name: "max-gemini-stress-live", private: true }, null, 2)}\n`,
         "utf8",
       );
       await fs.writeFile(
         path.join(state.workspaceDir, "AGENTS.md"),
-        "Aurotrone live stress test workspace. Keep responses concise.\n",
+        "Max live stress test workspace. Keep responses concise.\n",
         "utf8",
       );
       await state.writeConfig(
@@ -327,7 +327,7 @@ describeLive("subagent announce live", () => {
           deliver: false,
           timeout: 420,
           message: [
-            "Run this exact Aurotrone Gemini subagent stress scenario. Use tool calls, not prose.",
+            "Run this exact Max Gemini subagent stress scenario. Use tool calls, not prose.",
             `Use nonce ${nonce}.`,
             "Spawn all three children before waiting for any child result.",
             ...childTokens.map((childToken, index) => {
@@ -338,7 +338,7 @@ describeLive("subagent announce live", () => {
                     `You are stress child ${childNumber}.`,
                     "Use available tools for a tiny multi-tool check.",
                     "First read package.json if the read tool is available.",
-                    "Then run a tiny shell command if the bash tool is available: printf aurotrone.",
+                    "Then run a tiny shell command if the bash tool is available: printf max.",
                     "If web_search or memory_search is available, use at most one small query.",
                     `After the tool work, reply exactly ${childToken}.`,
                   ].join(" "),

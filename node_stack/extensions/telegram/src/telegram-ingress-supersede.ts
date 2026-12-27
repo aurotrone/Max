@@ -1,13 +1,13 @@
 import type {
   ChannelIngressQueueClaim,
   ChannelIngressQueueRecord,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   maybeResolveTextAlias,
   normalizeCommandBody,
-} from "aurotrone/plugin-sdk/command-auth-native";
-import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
-import { asOptionalObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/command-auth-native";
+import { isAbortRequestText } from "max/plugin-sdk/command-primitives-runtime";
+import { asOptionalObjectRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramCommandText } from "./ingress.js";
 import type { TelegramSpooledUpdatePayload } from "./telegram-ingress-spool.payload.js";
 import {

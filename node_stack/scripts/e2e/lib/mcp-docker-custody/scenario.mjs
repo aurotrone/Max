@@ -6,9 +6,9 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
-const root = process.env.AUROTRONE_MCP_CUSTODY_ROOT;
-const runId = process.env.AUROTRONE_MCP_CUSTODY_RUN_ID;
-const image = process.env.AUROTRONE_MCP_CUSTODY_IMAGE;
+const root = process.env.MAX_MCP_CUSTODY_ROOT;
+const runId = process.env.MAX_MCP_CUSTODY_RUN_ID;
+const image = process.env.MAX_MCP_CUSTODY_IMAGE;
 assert(root && runId && image, "Docker custody fixture environment is required");
 
 async function docker(args) {
@@ -55,13 +55,13 @@ async function waitForReady(directory, cli) {
 function startMcpCommand(stateDir, args) {
   const child = spawn(
     process.execPath,
-    ["/app/aurotrone.mjs", "--profile", "docker-custody", "mcp", ...args],
+    ["/app/max.mjs", "--profile", "docker-custody", "mcp", ...args],
     {
       cwd: "/app",
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
         NODE_DISABLE_COMPILE_CACHE: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -94,7 +94,7 @@ async function exercise(mode) {
     "--name",
     name,
     "--label",
-    `aurotrone.test.mcp-custody=${runId}`,
+    `max.test.mcp-custody=${runId}`,
     "--volume",
     `${directory}:/proof`,
     "--volume",
@@ -111,7 +111,7 @@ async function exercise(mode) {
       ? { command: "sh", args: ["-c", `exec docker ${args.map(quote).join(" ")}`] }
       : { command: mode === "close" ? "/usr/bin/docker" : "docker", args };
   await fs.writeFile(
-    path.join(stateDir, "aurotrone.json"),
+    path.join(stateDir, "max.json"),
     JSON.stringify({
       agents: { defaults: { workspace: path.join(directory, "workspace") } },
       plugins: { enabled: false },
@@ -120,7 +120,7 @@ async function exercise(mode) {
           unrelated: {
             command: "docker",
             args: ["run", "--rm", "-i", image, "true"],
-            env: { DOCKER_HOST: "unix:///tmp/aurotrone-no-daemon.sock" },
+            env: { DOCKER_HOST: "unix:///tmp/max-no-daemon.sock" },
           },
           ...(mode === "add"
             ? {}
@@ -169,7 +169,7 @@ async function exercise(mode) {
     let recoveredFrom;
     let unrelatedId;
     if (mode === "recovery") {
-      assert.equal(JSON.parse(labels["aurotrone.mcp.gateway"]).process.pid, cli.child.pid);
+      assert.equal(JSON.parse(labels["max.mcp.gateway"]).process.pid, cli.child.pid);
       unrelatedId = await docker([
         "run",
         "--detach",
@@ -177,7 +177,7 @@ async function exercise(mode) {
         "--name",
         `${name}-unrelated`,
         "--label",
-        `aurotrone.test.mcp-custody=${runId}`,
+        `max.test.mcp-custody=${runId}`,
         image,
         "node",
         "-e",
@@ -185,7 +185,7 @@ async function exercise(mode) {
       ]);
       assert.match(unrelatedId, /^[a-f0-9]{64}$/u);
       const [unrelated] = JSON.parse(await docker(["inspect", "--type", "container", unrelatedId]));
-      assert.equal(unrelated.Config.Labels["aurotrone.mcp.state"], undefined);
+      assert.equal(unrelated.Config.Labels["max.mcp.state"], undefined);
       assert.equal(unrelated.State.Running, true);
       assert(cli.child.kill("SIGKILL"), "the exact state-owning CLI must receive SIGKILL");
       const killed = await cli.done;
@@ -244,12 +244,12 @@ async function exercise(mode) {
       "",
       "CLI settlement must remove its exact container",
     );
-    assert(labels["aurotrone.mcp.state"], "transport must label its state namespace");
-    assert(labels["aurotrone.mcp.gateway"], "transport must record its owner");
-    assert(labels["aurotrone.mcp.launch"], "transport must label the launch");
+    assert(labels["max.mcp.state"], "transport must label its state namespace");
+    assert(labels["max.mcp.gateway"], "transport must record its owner");
+    assert(labels["max.mcp.launch"], "transport must label the launch");
     if (mode === "add" || mode === "configure") {
       const savedConfig = JSON.parse(
-        await fs.readFile(path.join(stateDir, "aurotrone.json"), "utf8"),
+        await fs.readFile(path.join(stateDir, "max.json"), "utf8"),
       );
       const saved = savedConfig.mcp.servers.fixture;
       assert(saved, "successful pre-save probe must persist the server");
@@ -315,7 +315,7 @@ try {
     "-aq",
     "--no-trunc",
     "--filter",
-    `label=aurotrone.test.mcp-custody=${runId}`,
+    `label=max.test.mcp-custody=${runId}`,
   ]);
   for (const id of remaining.split("\n").filter(Boolean)) {
     await docker(["rm", "--force", id]);

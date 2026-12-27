@@ -13,7 +13,7 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockBaileys } from "../../../test/mocks/baileys.js";
 import { createWaSocket } from "./session.js";
@@ -55,8 +55,8 @@ const proxyEnvKeys = [
   "ALL_PROXY",
   "no_proxy",
   "NO_PROXY",
-  "AUROTRONE_PROXY_ACTIVE",
-  "AUROTRONE_PROXY_CA_FILE",
+  "MAX_PROXY_ACTIVE",
+  "MAX_PROXY_CA_FILE",
 ];
 
 type SocketOptions = Parameters<typeof baileys.makeWASocket>[0];
@@ -163,7 +163,7 @@ describe("WhatsApp session media upload", () => {
   beforeAll(async () => {
     originalCas = tls.getCACertificates("default");
     tls.setDefaultCACertificates([...originalCas, PROXY_FIXTURE_CERTIFICATE]);
-    const fixtureDir = suiteTempDirs.make("aurotrone-whatsapp-upload-ca-");
+    const fixtureDir = suiteTempDirs.make("max-whatsapp-upload-ca-");
     proxyCaFile = path.join(fixtureDir, "proxy-ca.pem");
     wrongProxyCaFile = path.join(fixtureDir, "wrong-ca.pem");
     await fs.writeFile(proxyCaFile, proxyCertificate);
@@ -220,7 +220,7 @@ describe("WhatsApp session media upload", () => {
   });
 
   async function createUploadSession() {
-    const authDir = tempDirs.make("aurotrone-whatsapp-upload-auth-");
+    const authDir = tempDirs.make("max-whatsapp-upload-auth-");
     await createWaSocket(false, false, { authDir });
     const options = vi.mocked(baileys.makeWASocket).mock.calls.at(-1)?.[0];
     if (!options) {
@@ -278,19 +278,19 @@ describe("WhatsApp session media upload", () => {
     }
     if (proxy === "https") {
       vi.stubEnv("HTTPS_PROXY", httpsProxyUrl);
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", wrongProxyCaFile);
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_CA_FILE", wrongProxyCaFile);
       const untrustedProxySession = await createUploadSession();
       await expect(upload(untrustedProxySession, "127.0.0.1")).rejects.toThrow(/certificate/i);
       expect(proxyRequests).toEqual([]);
       expect(received).toEqual([]);
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", proxyCaFile);
+      vi.stubEnv("MAX_PROXY_CA_FILE", proxyCaFile);
     }
     if (proxy === "https-unused-http") {
       vi.stubEnv("HTTPS_PROXY", httpsProxyUrl);
       vi.stubEnv("HTTP_PROXY", "socks5://127.0.0.1:1");
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", proxyCaFile);
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_CA_FILE", proxyCaFile);
     }
     const session = await createUploadSession();
     await upload(session, "127.0.0.1");
@@ -312,8 +312,8 @@ describe("WhatsApp session media upload", () => {
     async (bypassRedirect) => {
       vi.stubEnv("HTTPS_PROXY", httpsProxyUrl);
       vi.stubEnv("HTTP_PROXY", httpProxyUrl);
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", proxyCaFile);
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_CA_FILE", proxyCaFile);
       vi.stubEnv("NO_PROXY", bypassRedirect ? "127.0.0.0/8" : "");
       const redirectHost = bypassRedirect ? "127.0.0.1" : "files.proxy.test";
       redirectUrl = `http://${redirectHost}:${plainOriginPort}/redirected`;

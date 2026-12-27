@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { runPluginDoctorStateMigrationPlans } from "../infra/state-migrations.plugin-doctor.js";
 import type {
   PluginDoctorStateMigration,
@@ -12,13 +12,13 @@ import type {
 } from "../plugins/doctor-contract-module.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { assertDatabasePortPluginMigrationsComplete } from "./doctor-database-port-migrations.js";
 import { doctorDatabasePort } from "./doctor-database-port.js";
 
@@ -41,7 +41,7 @@ afterEach(() => {
   controls.entries = [];
 });
 
-function portGate(state: AurotroneTestState, config: AurotroneConfig) {
+function portGate(state: MaxTestState, config: MaxConfig) {
   return (
     options: Partial<Parameters<typeof assertDatabasePortPluginMigrationsComplete>[0]> = {},
   ) =>
@@ -54,7 +54,7 @@ function portGate(state: AurotroneTestState, config: AurotroneConfig) {
     });
 }
 
-const sqlitePortConfig = (): AurotroneConfig => ({
+const sqlitePortConfig = (): MaxConfig => ({
   database: { engine: "sqlite", postgres: { connection: "postgres://unused.invalid/test" } },
   plugins: { enabled: false },
 });
@@ -73,7 +73,7 @@ describe("database port legacy import preflight", () => {
   ])(
     "preserves pending $pluginId SQLite input until its real Doctor migration completes",
     async ({ pluginId, id }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const { stateMigrations } = (await import(
           /* @vite-ignore */ new URL(
             `../../extensions/${pluginId}/doctor-contract-api.ts`,
@@ -87,7 +87,7 @@ describe("database port legacy import preflight", () => {
         await state.writeConfig(config);
         let source: string;
         if (pluginId === "codex") {
-          const { db } = openAurotroneStateDatabase({ env: state.env });
+          const { db } = openMaxStateDatabase({ env: state.env });
           db.prepare(`INSERT INTO task_runs (
           task_id, runtime, task_kind, source_id, requester_session_key, owner_key,
           scope_kind, agent_id, requester_agent_id, run_id, task, status,
@@ -105,11 +105,11 @@ describe("database port legacy import preflight", () => {
               },
             }),
           );
-          await closeAurotroneStateDatabaseAsync();
-          source = state.statePath("state", "aurotrone.sqlite");
+          await closeMaxStateDatabaseAsync();
+          source = state.statePath("state", "max.sqlite");
         } else {
           source = state.statePath(
-            "matrix/accounts/default/matrix.example.org__bot/0123456789abcdef/state/aurotrone.sqlite",
+            "matrix/accounts/default/matrix.example.org__bot/0123456789abcdef/state/max.sqlite",
           );
           await fs.mkdir(path.dirname(source), { recursive: true });
           const roomId = "!room:example.org",
@@ -152,13 +152,13 @@ describe("database port legacy import preflight", () => {
         expect(repaired.warnings).toEqual([]);
         expect(repaired.changes.length).toBeGreaterThan(0);
         await expect(gate()).resolves.toBeUndefined();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       });
     },
   );
 
   it("refuses before port preparation and permits retry after the source migration completes", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = sqlitePortConfig();
       await state.writeConfig(config);
       const source = state.path("legacy.sqlite");
@@ -187,7 +187,7 @@ describe("database port legacy import preflight", () => {
       const configBefore = await fs.readFile(state.configPath);
       for (const family of [undefined, "workboard"] as const) {
         await expect(doctorDatabasePort({ family, to: "postgres" })).rejects.toThrow(
-          "legacy-owner/legacy-import (Legacy data). Run aurotrone doctor --fix first, then retry port.",
+          "legacy-owner/legacy-import (Legacy data). Run max doctor --fix first, then retry port.",
         );
       }
       await expect(
@@ -210,7 +210,7 @@ describe("database port legacy import preflight", () => {
   });
 
   it("detects only families whose effective engine moves from SQLite to PostgreSQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const detected: string[] = [];
       controls.entries = (["state", "agent", "workboard", "logbook", "team-reports"] as const).map(
         (family) =>
@@ -247,7 +247,7 @@ describe("database port legacy import preflight", () => {
   });
 
   it("fails closed without exposing detector errors", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       controls.entries = [
         migrationEntry("source-owner", {
           id: "unreadable-import",
@@ -260,7 +260,7 @@ describe("database port legacy import preflight", () => {
         }),
       ];
       await expect(portGate(state, {})()).rejects.toThrow(
-        "Database port could not inspect SQLite migration source-owner/unreadable-import (Unreadable legacy data). Run aurotrone doctor --fix first, then retry port.",
+        "Database port could not inspect SQLite migration source-owner/unreadable-import (Unreadable legacy data). Run max doctor --fix first, then retry port.",
       );
     });
   });

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -11,12 +11,12 @@ import * as workerCpu from "../infra/worker-cpu.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { createAgentDatabaseInspectionRefusal } from "../state/agent-database-admission.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
-import { clearAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
-import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../state/max-agent-db.test-support.js";
+import { clearMaxDatabaseQuarantine } from "../state/max-quarantine-store.js";
+import { seedMaxDatabaseQuarantine } from "../state/max-quarantine-store.test-support.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import { loadPersistedPluginModelCatalogs } from "./plugin-model-catalog-execution.js";
 import * as catalogReads from "./plugin-model-catalog-read.js";
@@ -28,8 +28,8 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
     vi.restoreAllMocks();
     cleanup();
@@ -44,11 +44,11 @@ function catalogContents(name: string): string {
 }
 
 function createFixture(contents: string) {
-  const root = tempDirs.make("aurotrone-plugin-catalog-read-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-plugin-catalog-read-");
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const agentDir = path.join(root, "agents", "main", "agent");
-  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
-  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  const databasePath = path.join(agentDir, "max-agent.sqlite");
+  createCurrentMaxAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: databasePath, agentId: "main" },
   ]);
   using database = openNodeSqliteDatabase(databasePath);
@@ -97,8 +97,8 @@ it.each(["read", "write"] as const)(
     const fixture = createFixture(first);
     const clone = configEnv.cloneEnvWithPlatformSemantics;
     using _ = vi.spyOn(configEnv, "cloneEnvWithPlatformSemantics").mockImplementation((env) => {
-      const source: NodeJS.ProcessEnv = { ...env, aurotrone_state_dir: env.AUROTRONE_STATE_DIR };
-      delete source.AUROTRONE_STATE_DIR;
+      const source: NodeJS.ProcessEnv = { ...env, max_state_dir: env.MAX_STATE_DIR };
+      delete source.MAX_STATE_DIR;
       return withMockedWindowsPlatform(() => clone(source));
     });
     expect(() => structuredClone(configEnv.cloneEnvWithPlatformSemantics(fixture.env))).toThrow(
@@ -135,7 +135,7 @@ it("identifies the rejected protocol field without exposing values or suggesting
     reason: String(failure),
     cause: failure,
   });
-  expect(refusal.repairHint).toContain("Update Aurotrone and restart the Gateway");
+  expect(refusal.repairHint).toContain("Update Max and restart the Gateway");
   expect(refusal.repairHint).not.toContain("doctor --fix");
   expect(refusal.reason).not.toContain("synthetic-private");
 });
@@ -158,7 +158,7 @@ it("reads without creating shared state and observes canonical replacements on t
   } finally {
     sql.restore();
   }
-  expect(fs.existsSync(resolveAurotroneStateSqlitePath(fixture.env))).toBe(false);
+  expect(fs.existsSync(resolveMaxStateSqlitePath(fixture.env))).toBe(false);
   expect(observation).toHaveLength(1);
   const reader = observation[0];
 
@@ -174,7 +174,7 @@ it("refuses a catalog result after its captured root admission closes", async ()
   vi.spyOn(catalogReads, "readPluginModelCatalogsInWorker").mockReturnValueOnce(held.promise);
 
   const reading = fixture.read();
-  const closing = closeAurotroneStateDatabaseAsync();
+  const closing = closeMaxStateDatabaseAsync();
   held.resolve([]);
   const results = await Promise.allSettled([reading, closing]);
 
@@ -185,7 +185,7 @@ it("rejects quarantine and tracked schema damage after warm reads, then accepts 
   const contents = catalogContents("quarantine fixture");
   const fixture = createFixture(contents);
   await fixture.expectContents(contents);
-  seedAurotroneDatabaseQuarantine({
+  seedMaxDatabaseQuarantine({
     env: fixture.env,
     path: fixture.databasePath,
     kind: "agent",
@@ -193,7 +193,7 @@ it("rejects quarantine and tracked schema damage after warm reads, then accepts 
   });
   await expect(fixture.read()).rejects.toThrow(/quarantined.*synthetic verified damage/);
 
-  expect(clearAurotroneDatabaseQuarantine(fixture.databasePath, { env: fixture.env })).toBe(true);
+  expect(clearMaxDatabaseQuarantine(fixture.databasePath, { env: fixture.env })).toBe(true);
   await fixture.expectContents(contents);
   {
     using database = openNodeSqliteDatabase(fixture.databasePath);

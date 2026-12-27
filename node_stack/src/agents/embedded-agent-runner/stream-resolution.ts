@@ -1,8 +1,8 @@
-import type { LlmRuntime } from "@aurotrone/ai";
-import { notifyLlmRequestActivity, onLlmRequestActivity } from "@aurotrone/ai/internal/runtime";
-import { createSystemPromptCacheBoundaryStripper } from "@aurotrone/ai/internal/shared";
-import { createBoundaryAwareStreamFnForModel, type TransportStream } from "@aurotrone/ai/transports";
-import { hasNonEmptyString as hasResolvedRuntimeApiKey } from "@aurotrone/normalization-core/string-coerce";
+import type { LlmRuntime } from "@max/ai";
+import { notifyLlmRequestActivity, onLlmRequestActivity } from "@max/ai/internal/runtime";
+import { createSystemPromptCacheBoundaryStripper } from "@max/ai/internal/shared";
+import { createBoundaryAwareStreamFnForModel, type TransportStream } from "@max/ai/transports";
+import { hasNonEmptyString as hasResolvedRuntimeApiKey } from "@max/normalization-core/string-coerce";
 import { getStreamLlmRuntime } from "../../llm/model-runtime-binding.js";
 import { admitProviderRateLimitStream } from "../../llm/provider-rate-limit-stream.js";
 import { getProviderRequestAuth } from "../../plugins/provider-auth-authority.js";
@@ -42,7 +42,7 @@ type EmbeddedStreamRuntimeOwner =
       currentStreamFn: StreamFn;
     };
 
-function isDefaultAurotroneStreamFnForModel(
+function isDefaultMaxStreamFnForModel(
   model: EmbeddedRunAttemptParams["model"],
   streamFn: StreamFn | undefined,
   llmRuntime: LlmRuntime,
@@ -153,7 +153,7 @@ export function selectEmbeddedAgentStream(params: EmbeddedAgentStreamParams): {
   if (
     params.model.provider === "openai" &&
     params.model.api === "openai-chatgpt-responses" &&
-    (isDefaultAurotroneStreamFnForModel(params.model, params.currentStreamFn, llmRuntime) ||
+    (isDefaultMaxStreamFnForModel(params.model, params.currentStreamFn, llmRuntime) ||
       getStreamLlmRuntime(params.currentStreamFn) === llmRuntime)
   ) {
     return wrapCredentialedStream(
@@ -163,11 +163,11 @@ export function selectEmbeddedAgentStream(params: EmbeddedAgentStreamParams): {
         sessionId: params.sessionId,
         transformContext: createSystemPromptCacheBoundaryStripper(),
       },
-      "aurotrone-native-codex-responses",
+      "max-native-codex-responses",
     );
   }
 
-  const isDefault = isDefaultAurotroneStreamFnForModel(
+  const isDefault = isDefaultMaxStreamFnForModel(
     params.model,
     params.currentStreamFn,
     llmRuntime,

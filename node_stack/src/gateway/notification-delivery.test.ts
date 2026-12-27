@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createMockReplyOperation } from "../auto-reply/reply/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { markReplyOperationUserReplyAccepted } from "../sessions/reply-operation-accepted-reply.js";
 import {
@@ -44,7 +44,7 @@ vi.mock("./session-sharing-preparation.js", async (importOriginal) => ({
 }));
 
 const client = { connect: { scopes: ["operator.read"] } } as unknown as GatewayClient;
-const namedRoles: AurotroneConfig = { gateway: { roles: { default: "viewer" } } } as AurotroneConfig;
+const namedRoles: MaxConfig = { gateway: { roles: { default: "viewer" } } } as MaxConfig;
 
 const reply = { role: "assistant", content: [{ type: "text", text: "Done." }] };
 
@@ -103,7 +103,7 @@ describe("notification intents", () => {
     expect(second.intents).toEqual(first.intents);
     expect(first.intents[0]).toMatchObject({
       category: "scheduled-task-failed",
-      tag: "aurotrone-cron-failed-nightly",
+      tag: "max-cron-failed-nightly",
       path: "automations?job=nightly&run=run-7",
       agentId: "ops",
       urgency: "high",
@@ -111,11 +111,11 @@ describe("notification intents", () => {
     });
     expect(renderNotificationCopy(first.intents[0]!, "private")).toEqual({
       title: "Automation failed",
-      body: "Check Automations in Aurotrone.",
+      body: "Check Automations in Max.",
     });
     expect(renderNotificationCopy(first.intents[0]!, "detailed", { agentName: "Ops" })).toEqual({
       title: "Ops",
-      body: "Nightly failed. Check Automations in Aurotrone.",
+      body: "Nightly failed. Check Automations in Max.",
     });
     delivery.handleEvent("cron", {
       action: "finished",
@@ -125,7 +125,7 @@ describe("notification intents", () => {
     });
     expect(renderNotificationCopy(first.intents[1]!, "identified")).toEqual({
       title: "Nightly",
-      body: "An automation run failed. Check Automations in Aurotrone.",
+      body: "An automation run failed. Check Automations in Max.",
     });
   });
 
@@ -189,11 +189,11 @@ describe("notification intents", () => {
     });
     expect(renderNotificationCopy(approval, "identified", labels)).toEqual({
       title: "Launch",
-      body: "Review this request in Aurotrone.",
+      body: "Review this request in Max.",
     });
     expect(renderNotificationCopy(approval, "private", labels)).toEqual({
       title: "Approval requested",
-      body: "Review this request in Aurotrone.",
+      body: "Review this request in Max.",
     });
     expect(
       renderNotificationCopy(
@@ -202,7 +202,7 @@ describe("notification intents", () => {
         labels,
       ),
     ).toEqual({ title: "Approval updated", body: "This approval is no longer pending." });
-    expect(approval).toMatchObject({ path: "approve/a%2F1", tag: "aurotrone-approval-a/1" });
+    expect(approval).toMatchObject({ path: "approve/a%2F1", tag: "max-approval-a/1" });
   });
 
   it("never announces an automation run as agent finished", () => {
@@ -544,10 +544,10 @@ describe("detailed notification content", () => {
       ...(detail ? { detail } : {}),
     });
     expect(renderNotificationCopy(intent, "identified").body).toBe(
-      "Review this request in Aurotrone.",
+      "Review this request in Max.",
     );
     expect(renderNotificationCopy(intent, "detailed").body).toBe(
-      "Review this request in Aurotrone.\nCommand: pnpm test --filter gateway",
+      "Review this request in Max.\nCommand: pnpm test --filter gateway",
     );
     expect(approvalRequestDetail({ command: "echo `date` *.log" })).toBe(
       "Command: echo `date` *.log",

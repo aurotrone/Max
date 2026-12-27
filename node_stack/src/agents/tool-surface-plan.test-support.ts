@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareAgentToolSurfacePresentation } from "./tool-surface-model-plan.js";
 
 export function createToolSurfacePresentationForTest(
-  config: AurotroneConfig = { tools: { codeMode: false, toolSearch: false } },
+  config: MaxConfig = { tools: { codeMode: false, toolSearch: false } },
 ) {
   return prepareAgentToolSurfacePresentation({
     config,

@@ -8,7 +8,7 @@ import {
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
 import { assertTransactionUsable } from "../../infra/sqlite-transaction.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import {
   selectActiveTranscriptIdentityRows,
   type CurrentTranscriptProjection,
@@ -66,7 +66,7 @@ export function isOnActivePathInProjection(
 }
 
 export function assertSessionTranscriptContextAnchorInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   resolved: ResolvedTranscriptReadScope,
   through: TranscriptEntryAnchor,
   expectedAuthority?: TranscriptSourceAuthority,
@@ -124,7 +124,7 @@ export function assertSessionTranscriptContextAnchorInDatabase(
 }
 
 type TranscriptEntryRead = {
-  database: Pick<AurotroneAgentDatabase, "db" | "path">;
+  database: Pick<MaxAgentDatabase, "db" | "path">;
   resolved: ResolvedTranscriptScope;
   entryId: string;
   message?: unknown;
@@ -229,7 +229,7 @@ function readActiveTranscriptEntryRows(
 
 function selectActiveTranscriptEntryAnchor(
   params: {
-    database: Pick<AurotroneAgentDatabase, "db">;
+    database: Pick<MaxAgentDatabase, "db">;
     resolved: { sessionId: string | RawBuilder<string> };
     entryId: string | RawBuilder<string>;
   },
@@ -399,7 +399,7 @@ export function createTranscriptMessageAppendMetadataFromWrites(
 }
 
 export function createTranscriptEntryAnchor(params: {
-  database: Pick<AurotroneAgentDatabase, "path">;
+  database: Pick<MaxAgentDatabase, "path">;
   resolved: ResolvedTranscriptScope;
   entryId: string;
   message?: unknown;

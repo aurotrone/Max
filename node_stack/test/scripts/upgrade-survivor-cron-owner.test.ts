@@ -15,7 +15,7 @@ function fixture(candidateProjection = false, baselineVersion = "2026.9.4") {
   const artifacts = path.join(runtime, "artifacts");
   mkdirSync(path.join(state, "state"), { recursive: true });
   mkdirSync(artifacts);
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   const config = JSON.stringify({
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     cron: { enabled: false },
@@ -30,7 +30,7 @@ function fixture(candidateProjection = false, baselineVersion = "2026.9.4") {
       buildInfo: { commit },
     });
   }
-  const databasePath = path.join(state, "state/aurotrone.sqlite");
+  const databasePath = path.join(state, "state/max.sqlite");
   using db = new DatabaseSync(databasePath);
   db.exec(`CREATE TABLE cron_jobs (
       store_key TEXT NOT NULL, job_id TEXT NOT NULL, declaration_key TEXT, owner_agent_id TEXT,
@@ -63,10 +63,10 @@ it.each([
       [helper, "seed"],
       {
         ...process.env,
-        AUROTRONE_STATE_DIR: f.state,
-        AUROTRONE_CONFIG_PATH: f.configPath,
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: f.runtime,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: f.artifacts,
+        MAX_STATE_DIR: f.state,
+        MAX_CONFIG_PATH: f.configPath,
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: f.runtime,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: f.artifacts,
       },
       10_000,
     );

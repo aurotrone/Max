@@ -2,12 +2,12 @@ import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { runSqliteWorkerStoreOperation } from "../../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { openAurotroneStateWorkerCleanupStore } from "../../state/aurotrone-state-worker-store.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { openMaxStateWorkerCleanupStore } from "../../state/max-state-worker-store.js";
 
 export async function withSkillUploadInstallOwner<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   lease: { uploadId: string; owner: string },
   operation: (claimStarted: () => void) => Promise<T>,
 ): Promise<T> {
@@ -16,7 +16,7 @@ export async function withSkillUploadInstallOwner<T>(
   let active = true;
   let released = false;
   let cleanup: Promise<void> | undefined;
-  let store: Awaited<ReturnType<typeof openAurotroneStateWorkerCleanupStore>>;
+  let store: Awaited<ReturnType<typeof openMaxStateWorkerCleanupStore>>;
   const cleanupContext = {
     environment: context.environment,
     existingSchemaPath: context.existingSchemaPath,
@@ -42,7 +42,7 @@ export async function withSkillUploadInstallOwner<T>(
             if (observed.key !== identity) {
               throw new Error("Skill upload cleanup cannot adopt a replacement shared database");
             }
-            store ??= await openAurotroneStateWorkerCleanupStore(
+            store ??= await openMaxStateWorkerCleanupStore(
               context.admission.databasePath,
               cleanupContext,
               assertOwned,
@@ -84,7 +84,7 @@ export async function withSkillUploadInstallOwner<T>(
         })().finally(() => {
           cleanup = undefined;
         }));
-  const unregister = registerAurotroneStateDatabaseAsyncResource({
+  const unregister = registerMaxStateDatabaseAsyncResource({
     admission: context.admission,
     close,
   });

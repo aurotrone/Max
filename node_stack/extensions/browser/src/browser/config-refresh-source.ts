@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   readRuntimeConfig as getRuntimeConfig,
   getRuntimeConfigSourceSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 
-export function loadBrowserConfigForRuntimeRefresh(): AurotroneConfig {
+export function loadBrowserConfigForRuntimeRefresh(): MaxConfig {
   return getRuntimeConfigSourceSnapshot() ?? getRuntimeConfig();
 }

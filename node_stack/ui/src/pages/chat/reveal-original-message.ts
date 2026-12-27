@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../../i18n/index.ts";
 import { prepareChatMessageRender } from "../../lib/chat/message-display.ts";
 import { scopedAgentIdForSession } from "../../lib/sessions/navigation.ts";
@@ -27,7 +27,7 @@ function selectedSearchKeys(
   const keys = new Set<string>();
   const answerKeys: string[] = [];
   for (const { message, key } of items) {
-    const segment = asOptionalRecord(asOptionalRecord(message)?.aurotroneStreamFallback);
+    const segment = asOptionalRecord(asOptionalRecord(message)?.maxStreamFallback);
     if (!segment) {
       answerKeys.push(key);
       continue;
@@ -135,12 +135,12 @@ export async function revealOriginalMessage(
         }
       }
       const row = parts?.length === 1 ? asOptionalRecord(parts[0]) : undefined;
-      const meta = asOptionalRecord(row?.["__aurotrone"]);
+      const meta = asOptionalRecord(row?.["__max"]);
       if (
         meta?.truncated === true &&
         meta.reason === "display-cap" &&
         !meta.truncatedField &&
-        !row?.aurotroneStreamFallback
+        !row?.maxStreamFallback
       ) {
         const load = createSidebarFullMessageLoader(state, pane.context.gateway);
         const full = await load?.({ ...anchor, sessionKey: state.sessionKey, agentId }).catch(

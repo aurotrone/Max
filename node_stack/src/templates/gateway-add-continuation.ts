@@ -1,12 +1,12 @@
 import { rmdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
+import { coerceErrorMessage } from "@max/normalization-core";
 import { resolveStateDir } from "../config/paths.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultRuntime } from "../runtime.js";
-import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { withMaxStateLeaseAsync } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   configuredPlanDigest,
   configuredSourceIntegrity,
@@ -26,7 +26,7 @@ type Initialization = NonNullable<SessionEntry["templateInitialization"]>;
 export type AdmittedTemplateAgent = {
   agentId: string;
   workspace: string;
-  config: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
+  config: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string];
   chat: PreparedAgentChat;
   workspaceIdentity: string;
   deviceTimeZone?: string;
@@ -127,7 +127,7 @@ export function templateInitializationCheckpoints(
 export async function refuseAdmittedTemplateAgent(
   admitted: AdmittedTemplateAgent | undefined,
   input: Pick<ChatTemplateAddInput, "rollbackNewAgent" | "signal">,
-  stateContext: AurotroneStateWorkerContext,
+  stateContext: MaxStateWorkerContext,
   refusal: Error,
 ): Promise<void> {
   const { rollbackNewAgent, signal } = input;
@@ -137,7 +137,7 @@ export async function refuseAdmittedTemplateAgent(
   const { agentId, config, chat, workspace } = admitted;
   let removed = false;
   try {
-    await withAurotroneStateLeaseAsync(
+    await withMaxStateLeaseAsync(
       {
         scope: "core:agent-deletion",
         key: agentId,

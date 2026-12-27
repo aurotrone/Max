@@ -46,7 +46,7 @@ flow:
             senderId: observer
             senderName: QA Observer
             text:
-              expr: "`@aurotrone reply exactly: ${config.blockedMarker}`"
+              expr: "`@max reply exactly: ${config.blockedMarker}`"
         - waitForNoOutbound:
             quietMs: 1500
         - sendInbound:
@@ -56,7 +56,7 @@ flow:
             senderId: driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone reply exactly: ${config.expectedMarker}`"
+              expr: "`@max reply exactly: ${config.expectedMarker}`"
         - waitForOutbound:
             conversation:
               id: { ref: config.conversationId }

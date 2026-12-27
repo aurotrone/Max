@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const resolveOptionMock = vi.hoisted(() => vi.fn());
@@ -10,7 +10,7 @@ const createInteractionHandlerMock = vi.hoisted(() =>
   vi.fn((_options: InteractionOptions) => async () => {}),
 );
 
-vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/question-gateway-runtime", () => ({
   questionGatewayRuntime: { resolveOption: resolveOptionMock },
 }));
 vi.mock("./monitor-auth.js", async (importOriginal) => ({
@@ -139,7 +139,7 @@ it("refuses a click current policy denies, before any Gateway I/O", async () => 
   authorizeMock.mockResolvedValue(denied);
   const response = await submit();
   expect(resolveOptionMock).not.toHaveBeenCalled();
-  expectPrompt(response, "Aurotrone ignored this action for #town-square.");
+  expectPrompt(response, "Max ignored this action for #town-square.");
 });
 
 it("leaves the post untouched when the transport refuses a click", async () => {
@@ -151,7 +151,7 @@ it("leaves the post untouched when the transport refuses a click", async () => {
 
   expect(result).toEqual({
     ok: false,
-    response: { ephemeral_text: "Aurotrone ignored this action for #town-square." },
+    response: { ephemeral_text: "Max ignored this action for #town-square." },
   });
 });
 
@@ -161,7 +161,7 @@ it("refuses a click whose access is lost while the Gateway read is in flight", a
     return (await params.authorize?.()) === false ? { status: "denied" } : { status: "answered" };
   });
 
-  expectPrompt(await submit(), "Aurotrone ignored this action for #town-square.");
+  expectPrompt(await submit(), "Max ignored this action for #town-square.");
 });
 
 it.each(["terminal", "gateway failure"] as const)("keeps the prompt after %s", async (state) => {

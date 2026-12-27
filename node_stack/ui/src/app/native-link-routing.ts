@@ -14,11 +14,11 @@ import { webKitHostWindow, type WebKitHostMessages } from "./native-webkit-bridg
 import type { ApplicationOverlays } from "./overlays-types.ts";
 import { retryControlUiImport } from "./stale-chunk-reload.ts";
 
-type NativeLinkPoster = (message: WebKitHostMessages["aurotroneLink"]) => void;
+type NativeLinkPoster = (message: WebKitHostMessages["maxLink"]) => void;
 
-const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
+const NATIVE_UPDATE_DECLINED_EVENT = "max:native-update-declined";
 export const NATIVE_UPDATE_AVAILABILITY_CHANGED_EVENT =
-  "aurotrone:native-update-availability-changed";
+  "max:native-update-availability-changed";
 let nativeUpdatePosted: (() => void) | undefined;
 
 type NativeLinkRoutingOptions = {
@@ -49,12 +49,12 @@ export function prepareNativeUpdateFallback(
 }
 
 function getNativeLinkPoster(): NativeLinkPoster | undefined {
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneLink;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.maxLink;
   return handler?.postMessage.bind(handler);
 }
 
 function getNativeUpdateHandler() {
-  return webKitHostWindow()?.webkit?.messageHandlers?.aurotroneUpdate;
+  return webKitHostWindow()?.webkit?.messageHandlers?.maxUpdate;
 }
 
 export function hasNativeUpdateBridge(): boolean {
@@ -236,7 +236,7 @@ export function startNativeLinkRouting(options: NativeLinkRoutingOptions = {}) {
     event.stopPropagation();
     void showMenu(event, link.anchor, link.url).catch((error: unknown) => {
       if (!disposed) {
-        console.error("[aurotrone] native link menu failed to load; right-click to retry", error);
+        console.error("[max] native link menu failed to load; right-click to retry", error);
       }
     });
   };
@@ -248,7 +248,7 @@ export function startNativeLinkRouting(options: NativeLinkRoutingOptions = {}) {
   ];
   if (hasNativeBrowserBridge()) {
     stops.push(
-      listen(window, "aurotrone:native-new-browser-tab", () => {
+      listen(window, "max:native-new-browser-tab", () => {
         if (options.canPresentBrowserPanel?.() !== false) {
           window.dispatchEvent(
             new CustomEvent<BrowserPanelToggleDetail>(BROWSER_PANEL_TOGGLE_EVENT, {

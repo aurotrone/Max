@@ -1,4 +1,4 @@
-aurotrone-file-preview-modal {
+max-file-preview-modal {
   display: contents;
 
   .modal {
@@ -402,7 +402,7 @@ aurotrone-file-preview-modal {
     color: var(--text);
   }
 
-  .foot > aurotrone-modal-actions {
+  .foot > max-modal-actions {
     margin-inline-start: auto;
   }
 

@@ -5,19 +5,19 @@ import { readTextFileTail } from "../text-file-utils.mjs";
 import { assert, readJson, requireArg, write } from "./common.mjs";
 
 const AGENTS_DELETE_OUTPUT_MAX_BYTES = readPositiveIntEnv(
-  "AUROTRONE_FIXTURE_AGENTS_DELETE_OUTPUT_MAX_BYTES",
+  "MAX_FIXTURE_AGENTS_DELETE_OUTPUT_MAX_BYTES",
   1024 * 1024,
 );
 const ERROR_DETAIL_TAIL_BYTES = 16 * 1024;
 
 function writeOpenWebUiWorkspace() {
   const workspace =
-    process.env.AUROTRONE_WORKSPACE_DIR || path.join(process.env.HOME, ".aurotrone", "workspace");
+    process.env.MAX_WORKSPACE_DIR || path.join(process.env.HOME, ".max", "workspace");
   write(
     path.join(workspace, "IDENTITY.md"),
-    "# Identity\n\n- Name: Aurotrone\n- Purpose: Open WebUI Docker compatibility smoke test assistant.\n",
+    "# Identity\n\n- Name: Max\n- Purpose: Open WebUI Docker compatibility smoke test assistant.\n",
   );
-  fs.rmSync(path.join(workspace, "aurotrone-workspace-state.json"), { force: true });
+  fs.rmSync(path.join(workspace, "max-workspace-state.json"), { force: true });
   fs.rmSync(path.join(workspace, "BOOTSTRAP.md"), { force: true });
 }
 

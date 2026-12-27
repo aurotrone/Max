@@ -3,30 +3,30 @@ import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
   ensureApiKeyFromEnvOrPrompt,
   normalizeOptionalSecretInput,
-  type AurotroneConfig,
+  type MaxConfig,
   ProviderAuthFailure,
   type SecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { upsertAuthProfileWithLockOrThrow } from "aurotrone/plugin-sdk/provider-auth-api-key";
+} from "max/plugin-sdk/provider-auth";
+import { upsertAuthProfileWithLockOrThrow } from "max/plugin-sdk/provider-auth-api-key";
 import {
   isProviderAuthError,
   removeAuthProfileConfig,
   removeProviderAuthProfilesWithLock,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   type ModelProviderConfig,
   selectPreferredLocalModelId,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { applyProviderConnectionConfig } from "aurotrone/plugin-sdk/provider-onboard";
-import { applyProviderDefaultModel } from "aurotrone/plugin-sdk/provider-setup";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/provider-model-shared";
+import { applyProviderConnectionConfig } from "max/plugin-sdk/provider-onboard";
+import { applyProviderDefaultModel } from "max/plugin-sdk/provider-setup";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
+import { sanitizeTerminalText } from "max/plugin-sdk/terminal-safe-text";
 import { buildLlamaCppAuthProfileRemovalPatch } from "../auth-config.js";
 import { hasLlamaServerAuthorizationHeader } from "./auth-policy.js";
 import { resolveLlamaServerProviderHeaders, resolveLlamaServerRuntimeApiKey } from "./auth.js";
@@ -157,9 +157,9 @@ function hasEndpointChanged(
 }
 
 function stripLlamaServerEndpointAuth(
-  config: AurotroneConfig,
+  config: MaxConfig,
   server: LlamaServerIdentity,
-): AurotroneConfig {
+): MaxConfig {
   const withoutProfile = removeAuthProfileConfig(config, `${server.id}:default`);
   const provider = withoutProfile.models?.providers?.[server.id];
   const endpointSafeProvider = stripEndpointCredentials(provider);
@@ -194,7 +194,7 @@ function stripAuthorizationHeader<T>(
 
 function buildExistingProviderConfig(
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     discovery: Extract<LlamaServerDiscoveryResult, { kind: "success" }>;
     modelId: string;
     resetEndpoint: boolean;
@@ -250,7 +250,7 @@ function buildExistingProviderConfig(
 
 function buildSetupResult(
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     discovery: Extract<LlamaServerDiscoveryResult, { kind: "success" }>;
     modelId: string;
     resetEndpoint: boolean;
@@ -289,7 +289,7 @@ function buildSetupResult(
 }
 
 async function removeDefaultAuthProfile(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentDir: string | undefined,
   server: LlamaServerIdentity,
 ): Promise<void> {
@@ -410,7 +410,7 @@ export async function prepareLlamaServerSetup(
 
 function llamaModelGuidance(app: LlamaServerDiscoveryResult) {
   if (app.kind === "unreachable") {
-    return "Aurotrone lost its connection to Llama. Reopen Llama on the Gateway computer, then check for models.";
+    return "Max lost its connection to Llama. Reopen Llama on the Gateway computer, then check for models.";
   }
   if (app.kind !== "success") {
     if (app.kind === "http-error" && app.status === 503) {
@@ -452,7 +452,7 @@ async function confirmLlamaModel(ctx: ProviderAuthContext, modelId: string, name
   const label =
     displayName && displayName !== id ? displayName : (repoModel?.replaceAll("-", " ") ?? id);
   const choice = await ctx.prompter.select({
-    message: `Use ${id} for chat in Aurotrone?`,
+    message: `Use ${id} for chat in Max?`,
     options: [
       { value: "use", label: `Use ${label}` },
       { value: "cancel", label: "Cancel" },
@@ -733,7 +733,7 @@ export async function validateLlamaServerNonInteractive(
 export async function configureLlamaServerNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
   server: LlamaServerIdentity = LLAMA_CPP_SERVER,
-): Promise<AurotroneConfig | null> {
+): Promise<MaxConfig | null> {
   const validated = await validateNonInteractiveDiscovery(ctx, server);
   const providerConfig = buildExistingProviderConfig(
     {
@@ -742,7 +742,7 @@ export async function configureLlamaServerNonInteractive(
     },
     server,
   );
-  let config: AurotroneConfig = {
+  let config: MaxConfig = {
     ...ctx.config,
     models: {
       ...ctx.config.models,

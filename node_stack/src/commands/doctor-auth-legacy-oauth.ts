@@ -1,10 +1,10 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { repairOAuthProfileIdMismatch } from "../agents/auth-profiles/repair.js";
 import { ensureAuthProfileStoreWithoutExternalProfiles } from "../agents/auth-profiles/store-runtime.js";
 import { applyProviderConfigDefaultsForConfig } from "../config/provider-policy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import {
   configReferencesAuthProfile,
@@ -19,7 +19,7 @@ function sanitizePromptLabel(label: string | undefined): string | undefined {
 }
 
 export async function maybeRepairLegacyOAuthProfileIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prompter: DoctorPrompter,
 ): Promise<LegacyOAuthProfileRepairResult> {
   let nextCfg = cfg;
@@ -72,8 +72,8 @@ export async function maybeRepairLegacyOAuthProfileIds(
               category: "recommended",
               message: `Retired auth profile ${profileId} remains configured. Its provider's native login is unchanged.`,
               fixHint:
-                "Run aurotrone doctor --fix and accept the retired-profile cleanup to remove stale profile references. Keep your provider's native login.",
-              docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+                "Run max doctor --fix and accept the retired-profile cleanup to remove stale profile references. Keep your provider's native login.",
+              docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
             });
             continue;
           }
@@ -145,8 +145,8 @@ export async function maybeRepairLegacyOAuthProfileIds(
               category: "fix-now",
               message: `OAuth profile references for ${label} still use a legacy profile ID.`,
               fixHint:
-                "Run aurotrone doctor --fix and accept the OAuth profile ID repair, then check aurotrone models status for the intended account.",
-              docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+                "Run max doctor --fix and accept the OAuth profile ID repair, then check max models status for the intended account.",
+              docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
             });
             continue;
           }
@@ -164,7 +164,7 @@ export type RetiredAuthProfileCleanupPlan = {
 };
 
 export type LegacyOAuthProfileRepairResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   retiredProfileCleanupPlans: readonly RetiredAuthProfileCleanupPlan[];
   findings: readonly HealthFinding[];
 };

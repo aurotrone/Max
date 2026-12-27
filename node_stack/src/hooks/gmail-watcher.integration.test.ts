@@ -22,7 +22,7 @@ describePosix("gmail-watcher process-tree shutdown (integration)", () => {
   it("stopGmailWatcher removes gog and its credential-helper descendant", async ({ signal }) => {
     const receipts = await openFixtureReceiptChannel();
     const wait = <T>(work: Promise<T>) => withinTest(work, signal);
-    const tmpDir = mkdtempSync(join(tmpdir(), "aurotrone-gog-integration-"));
+    const tmpDir = mkdtempSync(join(tmpdir(), "max-gog-integration-"));
     const pids: number[] = [];
     const pushToken = randomBytes(24).toString("hex");
     const hookToken = randomBytes(24).toString("hex");
@@ -49,8 +49,8 @@ describePosix("gmail-watcher process-tree shutdown (integration)", () => {
       fixtureReceiptClientSource(receipts.endpoint),
       'import { renameSync, writeFileSync } from "node:fs";',
       `writeFileSync(${JSON.stringify(transportReceipt)}, JSON.stringify({
-        push: process.env.AUROTRONE_GOG_WATCH_PUSH_TOKEN === ${JSON.stringify(pushToken)},
-        hook: process.env.AUROTRONE_GOG_WATCH_HOOK_TOKEN === ${JSON.stringify(hookToken)},
+        push: process.env.MAX_GOG_WATCH_PUSH_TOKEN === ${JSON.stringify(pushToken)},
+        hook: process.env.MAX_GOG_WATCH_HOOK_TOKEN === ${JSON.stringify(hookToken)},
         argvClean: !process.argv.some(arg => arg.includes(${JSON.stringify(pushToken)}) || arg.includes(${JSON.stringify(hookToken)}))
       }));`,
       'process.on("SIGTERM", () => {});',

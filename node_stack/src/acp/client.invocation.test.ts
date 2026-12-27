@@ -10,7 +10,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: spawnMock,
 }));
 // mock-isolation: The spawn fixture must not mutate the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureMaxCliOnPath: vi.fn() }));
 vi.mock("../secrets/provider-env-vars.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../secrets/provider-env-vars.js")>()),
   listKnownProviderAuthEnvVarNamesCore: () => ["ACP_FIXTURE_API_KEY"],
@@ -30,8 +30,8 @@ const stopBeforeHandshake = new Error("fixture stops at the ACP spawn boundary")
 
 function standalone(argv1?: string) {
   vi.stubGlobal(
-    "__aurotroneStandaloneRootUrl",
-    pathToFileURL(tempDirs.make("aurotrone-acp-standalone-")).href,
+    "__maxStandaloneRootUrl",
+    pathToFileURL(tempDirs.make("max-acp-standalone-")).href,
   );
   process.argv = argv1 ? [process.execPath, argv1] : [process.execPath];
 }
@@ -64,7 +64,7 @@ afterEach(() => {
 });
 
 it("pins a loose entry symlink before the ACP arguments", async () => {
-  const entry = path.join(tempDirs.make("aurotrone-acp-loose-"), "aurotrone.mjs");
+  const entry = path.join(tempDirs.make("max-acp-loose-"), "max.mjs");
   await writeFile(entry, "export {};\n");
   const link = path.join(path.dirname(entry), "current.mjs");
   await symlink(entry, link);
@@ -78,12 +78,12 @@ it.each([
   { server: "self", strip: true },
   { server: "custom", strip: false },
 ])("scrubs the actual $server server environment", async ({ server, strip }) => {
-  standalone(server === "default" ? "/$bunfs/root/aurotrone" : undefined);
+  standalone(server === "default" ? "/$bunfs/root/max" : undefined);
   process.env = {
     PATH: "/usr/bin",
-    AUROTRONE_SHELL: "host-shell",
+    MAX_SHELL: "host-shell",
     ACP_FIXTURE_API_KEY: "provider-fixture",
-    AUROTRONE_API_KEY: "keep-me",
+    MAX_API_KEY: "keep-me",
   };
   const restoreSkillEnv = applySkillEnvOverridesFromSnapshot({
     snapshot: { prompt: "", skills: [{ name: "acp-fixture" }] },
@@ -102,8 +102,8 @@ it.each([
       server === "custom" ? ["acp", "--custom", "--verbose"] : ["acp", "--verbose"],
       {
         PATH: "/usr/bin",
-        AUROTRONE_SHELL: "acp-client",
-        AUROTRONE_API_KEY: "keep-me",
+        MAX_SHELL: "acp-client",
+        MAX_API_KEY: "keep-me",
         ...(strip ? {} : { ACP_FIXTURE_API_KEY: "provider-fixture" }),
       },
     );
@@ -113,8 +113,8 @@ it.each([
 });
 
 it("rejects unresolved Windows wrappers before spawning a shell", async () => {
-  const dir = tempDirs.make("aurotrone-acp-client-test-");
-  const shimPath = path.join(dir, "aurotrone.cmd");
+  const dir = tempDirs.make("max-acp-client-test-");
+  const shimPath = path.join(dir, "max.cmd");
   await writeFile(shimPath, "@ECHO off\r\necho wrapper\r\n", "utf8");
   vi.stubGlobal(
     "process",

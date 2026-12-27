@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { afterEach, assert, expect } from "vitest";
 import {
@@ -23,10 +23,10 @@ import {
 } from "../../scripts/publish-model-catalog.mts";
 import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-thinking.test-support.js";
 import { resolveThinkingSelectionForModel } from "../../src/auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { PluginInstallRecord } from "../../src/config/types.plugins.js";
 import { planEffectiveModelCatalogRows } from "../../src/model-catalog/index.js";
-import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
+import { discoverMaxPlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
@@ -76,7 +76,7 @@ export async function expectPublishedProfileDefaults(
   ) & { profileFile: string },
 ): Promise<void> {
   const root = path.join(repoRoot, "extensions", params.pluginDir);
-  const sourceBytes = fs.readFileSync(path.join(root, "aurotrone.plugin.json"), "utf8");
+  const sourceBytes = fs.readFileSync(path.join(root, "max.plugin.json"), "utf8");
   const raw: unknown = JSON.parse(sourceBytes);
   assert(isRecord(raw));
   const rawBefore = structuredClone(raw);
@@ -158,7 +158,7 @@ export async function expectPublishedProfileDefaults(
     if (bundled) {
       const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
       expect(pkg).toHaveProperty("private", true);
-      expect(pkg).not.toHaveProperty("aurotrone.build.bundledDist", false);
+      expect(pkg).not.toHaveProperty("max.build.bundledDist", false);
     }
     const packaged = bundled
       ? undefined
@@ -180,7 +180,7 @@ export async function expectPublishedProfileDefaults(
         { pluginId: manifest.id, manifestPath, manifest },
         {
           pluginId: "seeds",
-          manifestPath: "seeds/aurotrone.plugin.json",
+          manifestPath: "seeds/max.plugin.json",
           manifest: {
             modelCatalog: {
               providers: { anthropic: { models: seeds }, openai: { models: seeds } },
@@ -252,7 +252,7 @@ async function expectInstalledProfileDefault({
   const sourcePackageDir = path.join(repoRoot, "extensions", pluginDir);
   const sourcePlan = resolvePluginNpmRuntimeBuildPlan({ repoRoot, packageDir: sourcePackageDir });
   assert(sourcePlan);
-  expect(sourcePlan.packageJson.aurotrone?.build?.bundledDist).toBe(false);
+  expect(sourcePlan.packageJson.max?.build?.bundledDist).toBe(false);
   assert(typeof sourcePlan.rootPackageJson?.version === "string");
   const hostVersion = sourcePlan.rootPackageJson.version;
   const pluginId = sourcePlan.manifest.id;
@@ -261,7 +261,7 @@ async function expectInstalledProfileDefault({
   expect(pluginId).toBe(expectedPluginId ?? providerId);
   expect(sourcePlan.manifest.providers).toContain(providerId);
 
-  const root = tempDirs.make("aurotrone-installed-profile-defaults-");
+  const root = tempDirs.make("max-installed-profile-defaults-");
   const packageDir = path.join(root, "candidate", pluginDir);
   const installedRoot = path.join(root, "state/extensions", pluginId);
   const activationKey = `installed-profile-runtime:${root}`;
@@ -269,11 +269,11 @@ async function expectInstalledProfileDefault({
     `Reflect.set(globalThis, ${JSON.stringify(activationKey)}, true);\n` +
     'throw new Error("cold catalog must not activate plugin runtime");\n';
   writeJsonFile(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: hostVersion,
   });
   fs.mkdirSync(packageDir, { recursive: true });
-  for (const file of ["package.json", "aurotrone.plugin.json"]) {
+  for (const file of ["package.json", "max.plugin.json"]) {
     fs.copyFileSync(path.join(sourcePackageDir, file), path.join(packageDir, file));
   }
   for (const entry of sourcePlan.sourceEntries) {
@@ -290,7 +290,7 @@ async function expectInstalledProfileDefault({
   try {
     withAugmentedPluginNpmManifestForPackage(params, ({ packageDir: packedRoot }) => {
       fs.mkdirSync(installedRoot, { recursive: true });
-      for (const file of ["package.json", "aurotrone.plugin.json"]) {
+      for (const file of ["package.json", "max.plugin.json"]) {
         fs.copyFileSync(path.join(packedRoot, file), path.join(installedRoot, file));
       }
       fs.cpSync(path.join(packedRoot, "dist"), path.join(installedRoot, "dist"), {
@@ -300,12 +300,12 @@ async function expectInstalledProfileDefault({
 
     const env = {
       HOME: path.join(root, "home"),
-      AUROTRONE_HOME: path.join(root, "home"),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DEV_SOURCE_ROOT: root,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-      AUROTRONE_VERSION: hostVersion,
+      MAX_HOME: path.join(root, "home"),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DEV_SOURCE_ROOT: root,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+      MAX_VERSION: hostVersion,
     };
     const installRecord: PluginInstallRecord = {
       source: "npm",
@@ -313,7 +313,7 @@ async function expectInstalledProfileDefault({
       installPath: installedRoot,
     };
     const installRecords = { [pluginId]: installRecord };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } },
       models: { catalogRefresh: { enabled: false } },
     };
@@ -324,7 +324,7 @@ async function expectInstalledProfileDefault({
       assert(source.ok && published.ok);
       expect(published.manifest.modelCatalog).toEqual(source.manifest.modelCatalog);
 
-      const discovery = discoverAurotronePlugins({ env, installRecords });
+      const discovery = discoverMaxPlugins({ env, installRecords });
       const registry = loadPluginManifestRegistryCore({ discovery, env, installRecords, config });
       expect(registry.plugins).toHaveLength(1);
       const [installed] = registry.plugins;
@@ -402,7 +402,7 @@ async function expectInstalledProfileDefault({
       const selection = {
         provider: providerId,
         model: target.id,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [...rows],
         providerPolicySource: { providers: [] },
       };

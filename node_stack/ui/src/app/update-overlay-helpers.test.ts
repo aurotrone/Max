@@ -81,7 +81,7 @@ describe("update schedule hydration", () => {
           status: "behind",
           currentSha: "a".repeat(40),
           upstreamSha: "b".repeat(40),
-          repositoryUrl: "https://github.com/example/aurotrone",
+          repositoryUrl: "https://github.com/example/max",
           commitAtMs: 1_000,
           installedAtMs: 2_000,
           commitsBehind: 3,
@@ -109,7 +109,7 @@ describe("update schedule hydration", () => {
       currentSha: "a".repeat(40),
       upstreamRef: "origin/main",
       upstreamSha: "b".repeat(40),
-      repositoryUrl: "https://github.com/example/aurotrone",
+      repositoryUrl: "https://github.com/example/max",
       commitsBehind: 3,
       commits: [
         { sha: "b0b0b0b", subject: "Improve update scheduling" },
@@ -195,9 +195,9 @@ describe("update status localization", () => {
       "skipped this attempt because it was externally managed",
     );
     expect(projected?.banner?.text).toContain(
-      "Ask whoever manages this deployment to update Aurotrone",
+      "Ask whoever manages this deployment to update Max",
     );
-    expect(projected?.banner?.text).not.toContain("aurotrone triage");
+    expect(projected?.banner?.text).not.toContain("max triage");
     expect(projected?.attempt?.reason).toBe("external-supervisor-update-required");
     expect(projected?.failure).toBeNull();
   });
@@ -210,14 +210,14 @@ describe("update status localization", () => {
     });
     expect(resolveUpdateStatusBanner({ status: "error", reason: "build-failed" })).toMatchObject({
       tone: "danger",
-      text: expect.stringContaining("Couldn’t update Aurotrone. Couldn’t build the update"),
+      text: expect.stringContaining("Couldn’t update Max. Couldn’t build the update"),
     });
   });
 
   it.each([
     [
       "doctor-failed",
-      "The Doctor step failed. Run `aurotrone doctor --non-interactive`, then retry.",
+      "The Doctor step failed. Run `max doctor --non-interactive`, then retry.",
     ],
     [
       "restart-revision-mismatch",
@@ -225,13 +225,13 @@ describe("update status localization", () => {
     ],
     [
       "restart-revision-unavailable",
-      "Aurotrone couldn’t identify the Gateway’s Git commit. Check the service install root and logs before retrying.",
+      "Max couldn’t identify the Gateway’s Git commit. Check the service install root and logs before retrying.",
     ],
   ])("gives recovery guidance for a recorded %s without a detailed cause", (reason, guidance) => {
     expect(resolveUpdateStatusBanner({ status: "error", reason })).toEqual({
       tone: "danger",
       details: reason,
-      text: `Couldn’t update Aurotrone. ${guidance}`,
+      text: `Couldn’t update Max. ${guidance}`,
     });
   });
 
@@ -282,13 +282,13 @@ describe("update status localization", () => {
       reason: "no-upstream",
       key: "noUpstream",
       guidance:
-        "Check this branch’s update source. Aurotrone skipped the update because it couldn’t use a Git source.",
+        "Check this branch’s update source. Max skipped the update because it couldn’t use a Git source.",
     },
     {
       reason: "global-install-failed",
       key: "globalInstallFailed",
       guidance:
-        "Check the update details. Aurotrone couldn’t complete the package update. If no failed step is shown, ask whoever maintains this installation to investigate.",
+        "Check the update details. Max couldn’t complete the package update. If no failed step is shown, ask whoever maintains this installation to investigate.",
     },
     {
       reason: "managed-service-handoff-parent-timeout",
@@ -300,12 +300,12 @@ describe("update status localization", () => {
       reason: "restart-unavailable",
       key: "restartUnavailable",
       guidance:
-        "Ask whoever runs this Gateway for help. Aurotrone skipped this update because automatic restart wasn’t available.",
+        "Ask whoever runs this Gateway for help. Max skipped this update because automatic restart wasn’t available.",
     },
     {
       reason: "not-git-install",
       key: "notGitInstall",
-      guidance: "Use the original install method to update Aurotrone.",
+      guidance: "Use the original install method to update Max.",
     },
     {
       reason: "managed-service-handoff-unavailable",
@@ -338,7 +338,7 @@ describe("update status localization", () => {
     ).toMatchObject({
       tone: "danger",
       text: expect.stringContaining(
-        "Couldn’t update Aurotrone. Git reported changes after the build.",
+        "Couldn’t update Max. Git reported changes after the build.",
       ),
     });
   });
@@ -347,7 +347,7 @@ describe("update status localization", () => {
     expect(resolveUpdateStatusBanner({ status: "error", reason: "ui-build-failed" })).toEqual({
       tone: "danger",
       details: "ui-build-failed",
-      text: "Couldn’t update Aurotrone. Aurotrone couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
+      text: "Couldn’t update Max. Max couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
     });
   });
 
@@ -356,12 +356,12 @@ describe("update status localization", () => {
       kind: "update",
       status: "error",
       ts: 123,
-      stats: { mode: "unknown", reason: "not-aurotrone-root", steps: [] },
+      stats: { mode: "unknown", reason: "not-max-root", steps: [] },
     });
 
     expect(projected?.banner?.tone).toBe("danger");
     expect(projected?.banner?.text).toContain(
-      "Couldn’t update Aurotrone. Ask the maintainer to locate Aurotrone on the Gateway host.",
+      "Couldn’t update Max. Ask the maintainer to locate Max on the Gateway host.",
     );
   });
 
@@ -388,7 +388,7 @@ describe("update status localization", () => {
     ).toEqual({
       tone: "danger",
       details: `deps-install-failed\n[install]\nENOSPC: no space left on device, write ${"x".repeat(140)}`,
-      text: `Couldn’t update Aurotrone. Couldn’t install dependencies. Fix the install error and retry. If Ask Aurotrone is unavailable, run \`aurotrone triage\` on the computer running Aurotrone to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.`,
+      text: `Couldn’t update Max. Couldn’t install dependencies. Fix the install error and retry. If Ask Max is unavailable, run \`max triage\` on the computer running Max to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.`,
     });
   });
 
@@ -430,7 +430,7 @@ describe("update status localization", () => {
       expect(resolveUpdateStatusBanner({ status: "error", reason })).toEqual({
         tone: "danger",
         details: reason,
-        text: `Couldn’t update Aurotrone. Open Step details to review the recorded update output.`,
+        text: `Couldn’t update Max. Open Step details to review the recorded update output.`,
       });
       expect(translate).toHaveBeenCalledWith("updates.failureReasons.default", undefined);
     },

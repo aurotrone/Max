@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { SystemAgentChatResult } from "@aurotrone/gateway-protocol";
+import type { SystemAgentChatResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
@@ -24,7 +24,7 @@ const stoppedChannel = {
 const closedQuestion = {
   id: "access",
   header: "Access",
-  question: "How should Aurotrone work?",
+  question: "How should Max work?",
   options: [{ label: "Full access" }, { label: "Ask first" }],
   isOther: false,
 };
@@ -39,7 +39,7 @@ const questionReply = (isOther = false) =>
   chatReply("Choose one.", { question: { ...closedQuestion, isOther } });
 const nudge = (page: HTMLElement) => page.querySelector(".custodian__nudge");
 const alert = (page: HTMLElement) => page.querySelector('[role="alert"]');
-const question = (page: HTMLElement) => page.querySelector("aurotrone-option-card");
+const question = (page: HTMLElement) => page.querySelector("max-option-card");
 function skipQuestion(page: HTMLElement) {
   page.querySelector<HTMLButtonElement>(".option-card__skip")!.click();
 }

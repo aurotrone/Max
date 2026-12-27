@@ -17,7 +17,7 @@ type CredentialOrigin = {
 };
 
 const state = resolveGlobalSingleton(
-  Symbol.for("aurotrone.canonicalAuthCredentialObservation"),
+  Symbol.for("max.canonicalAuthCredentialObservation"),
   () => ({
     scope: new AsyncLocalStorage<ObserverScope>(),
     origins: new WeakMap<AuthProfileCredential, readonly CredentialOrigin[]>(),

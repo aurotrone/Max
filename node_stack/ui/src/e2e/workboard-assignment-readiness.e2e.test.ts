@@ -49,7 +49,7 @@ suite.define(() => {
         "workboard.cards.list": { cards: [card], boards: [board], statuses: ["todo", "done"] },
       });
       await page.goto(suite.server.baseUrl + "workboard/ops");
-      const scope = page.locator(".workboard-scope aurotrone-agent-select");
+      const scope = page.locator(".workboard-scope max-agent-select");
       await scope.locator(".agent-select__trigger:visible").click();
       await page.getByRole("option", { name: "All agents", exact: true }).click();
       const tile = page.locator(".workboard-card", { hasText: card.title });
@@ -64,7 +64,7 @@ suite.define(() => {
       await trigger.click();
       const option = page.locator('.agent-select__option[value="writer"]');
       await option.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const dir = createControlUiE2eArtifactDir("workboard-assignment-roster");
         const frame = await takeControlUiScreenshotFrame(page, detail, [trigger, option], {
           animations: "disabled",

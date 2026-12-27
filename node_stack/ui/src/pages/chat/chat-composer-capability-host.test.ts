@@ -351,7 +351,7 @@ describe("ChatComposerCapabilityHost", () => {
     ],
     [
       { navigateAfterSave: true },
-      "The active session changed before Aurotrone could enable the server.",
+      "The active session changed before Max could enable the server.",
       ["global"],
     ],
     [{ refreshError: "refresh failed" }, "refresh failed", ["global", "load"]],
@@ -387,7 +387,7 @@ describe("ChatComposerCapabilityHost", () => {
       expect(harness.events).toEqual(["global", "session", "load"]);
       expect(harness.alert()).toBe(
         "The server was saved but is still disabled. Couldn’t enable it for this session. " +
-          "Aurotrone is still saving a tool change. Wait for it to finish.",
+          "Max is still saving a tool change. Wait for it to finish.",
       );
     } finally {
       pending.resolve();

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { ensureMemoryIndexSchema } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import {
   inspectMemorySourceState,
@@ -20,8 +20,8 @@ const inspect = (workspaceDir: string, extraPaths: { path: string; pattern?: str
     concurrency: 2,
   });
 async function fixture(canonicalMemory = true) {
-  const workspaceDir = tempDirs.make("aurotrone-memory-source-");
-  const vaultDir = tempDirs.make("aurotrone-memory-vault-");
+  const workspaceDir = tempDirs.make("max-memory-source-");
+  const vaultDir = tempDirs.make("max-memory-vault-");
   await fs.mkdir(path.join(workspaceDir, "memory"));
   if (canonicalMemory) {
     await fs.writeFile(path.join(workspaceDir, "memory", "notes.md"), "# Canonical\n");
@@ -37,7 +37,7 @@ it("stops dispatching file inspections after discovery is cancelled", async () =
   const release = createDeferred();
   const inspected: string[] = [];
   const discovery = resolveMemorySourceFileEntries({
-    workspaceDir: tempDirs.make("aurotrone-cancel-discovery-"),
+    workspaceDir: tempDirs.make("max-cancel-discovery-"),
     settings: { extraPaths: [], multimodal: { enabled: false, modalities: [], maxFileBytes: 0 } },
     concurrency: 1,
     signal: controller.signal,
@@ -92,7 +92,7 @@ it.skipIf(process.platform === "win32").each(["canonical", "empty", "nested"])(
     const canonicalMemory = mode !== "empty";
     const { workspaceDir, vaultDir } = await fixture(canonicalMemory);
     if (mode === "nested") {
-      const nestedTarget = tempDirs.make("aurotrone-memory-nested-");
+      const nestedTarget = tempDirs.make("max-memory-nested-");
       await fs.writeFile(path.join(nestedTarget, "excluded.md"), "# Excluded\n");
       await fs.symlink(nestedTarget, path.join(vaultDir, "nested"), "dir");
       await expect(inspect(workspaceDir, [{ path: vaultDir }])).resolves.toMatchObject({
@@ -103,13 +103,13 @@ it.skipIf(process.platform === "win32").each(["canonical", "empty", "nested"])(
     }
     const linkedRoot = path.join(workspaceDir, "obsidian");
     await fs.symlink(vaultDir, linkedRoot, "dir");
-    await fs.mkdir(path.join(workspaceDir, ".aurotrone-repair"));
-    await fs.symlink(vaultDir, path.join(workspaceDir, ".aurotrone-repair", "root-memory"), "dir");
+    await fs.mkdir(path.join(workspaceDir, ".max-repair"));
+    await fs.symlink(vaultDir, path.join(workspaceDir, ".max-repair", "root-memory"), "dir");
 
     const inspection = await inspect(workspaceDir, [
       { path: "obsidian" },
       { path: "./obsidian", pattern: "*.md" },
-      { path: ".aurotrone-repair/root-memory" },
+      { path: ".max-repair/root-memory" },
       { path: "missing" },
     ]);
 

@@ -17,11 +17,11 @@ export async function repairLegacyGitReleaseLauncher(params: {
   if (resolveIsConfigReadOnly(env)) {
     return null;
   }
-  const slot = readPackageReleaseSlotSync(path.join(resolvePrefix(env), "aurotrone"));
+  const slot = readPackageReleaseSlotSync(path.join(resolvePrefix(env), "max"));
   if (!slot || slot.releaseRoot !== (await fs.realpath(params.root))) {
     return null;
   }
-  const launcher = path.join(slot.prefix, "aurotrone-launcher.mjs");
+  const launcher = path.join(slot.prefix, "max-launcher.mjs");
   const stat = await fs.lstat(launcher).catch(ignoreMissingPath);
   const uid = process.getuid?.();
   if (

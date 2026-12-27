@@ -77,7 +77,7 @@ function observeChild(
   let stderr = "";
   const lines = createInterface({ input: child.stderr });
   lines.on("line", (line) => {
-    if (onReady && line === "aurotrone-test:apply-ready") {
+    if (onReady && line === "max-test:apply-ready") {
       onReady();
     } else {
       stderr += `${line}\n`;
@@ -214,7 +214,7 @@ function createPublisher(
 }
 
 async function gatedApplyFixture(signal: AbortSignal, deadline: boolean) {
-  const root = tempDirs.make("aurotrone-accepted-apply-");
+  const root = tempDirs.make("max-accepted-apply-");
   const local = path.join(root, "local");
   let workspace = path.join(root, "workspace");
   const gate = path.join(root, "gate.fifo");
@@ -234,11 +234,11 @@ const renameSync = fs.renameSync;
 let gated = false;
 fs.renameSync = function(source, destination) {
   const value = renameSync.apply(this, arguments);
-  if (!gated && process.argv[1] === "apply" && source === process.env.AUROTRONE_TEST_GATE_SOURCE && destination.includes(path.sep + "backup" + path.sep)) {
+  if (!gated && process.argv[1] === "apply" && source === process.env.MAX_TEST_GATE_SOURCE && destination.includes(path.sep + "backup" + path.sep)) {
     gated = true;
     // Open before readiness so an immediate release cannot discard the FIFO bytes.
-    const gateReader = fs.openSync(process.env.AUROTRONE_TEST_GATE, "r");
-    fs.writeSync(2, "aurotrone-test:apply-ready\\n");
+    const gateReader = fs.openSync(process.env.MAX_TEST_GATE, "r");
+    fs.writeSync(2, "max-test:apply-ready\\n");
     fs.readFileSync(gateReader);
     fs.closeSync(gateReader);
   }
@@ -260,8 +260,8 @@ Atomics.wait = function(waitArray, index, value, timeout) {
   }
   const env = {
     ...process.env,
-    AUROTRONE_TEST_GATE: gate,
-    AUROTRONE_TEST_GATE_SOURCE: path.join(workspace, "result.txt"),
+    MAX_TEST_GATE: gate,
+    MAX_TEST_GATE_SOURCE: path.join(workspace, "result.txt"),
   };
   const transactionCalls: TransactionCall[] = [];
   const manifestCalls: Array<WorkerWorkspaceCommand["transportRetry"]> = [];
@@ -349,7 +349,7 @@ Atomics.wait = function(waitArray, index, value, timeout) {
       });
     },
     transactionArtifacts: async () =>
-      (await fs.readdir(root)).filter((name) => name.startsWith(".aurotrone-accepted-")),
+      (await fs.readdir(root)).filter((name) => name.startsWith(".max-accepted-")),
     get applyExited() {
       return applyExited;
     },
@@ -395,10 +395,10 @@ describe("accepted workspace publication", () => {
   it.skipIf(process.platform === "win32")(
     "waits for the staging receiver group before promoting its inodes live",
     async ({ signal }) => {
-      const root = tempDirs.make("aurotrone-accepted-receiver-lock-");
+      const root = tempDirs.make("max-accepted-receiver-lock-");
       let home = path.join(root, "home");
       const local = path.join(root, "local");
-      const workspaceRelative = ".aurotrone-worker/workspaces/env/session/1";
+      const workspaceRelative = ".max-worker/workspaces/env/session/1";
       const bin = path.join(root, "bin");
       const gate = path.join(root, "receiver-gate");
       const receiverMarker = path.join(root, "receiver-marker");
@@ -411,7 +411,7 @@ describe("accepted workspace publication", () => {
       const releaseReceiver = await gateRelease(gate, true);
       await fs.writeFile(
         path.join(bin, "rsync"),
-        '#!/bin/sh\nset -eu\nfor destination do :; done\nprintf "staged\\n" > "$destination/result.txt"\n( : > "$AUROTRONE_TEST_RECEIVER_MARKER"; read -r _ < "$AUROTRONE_TEST_RECEIVER_GATE"; printf "local\\n" > "$destination/result.txt" ) </dev/null >/dev/null 2>&1 &\nexit 0\n',
+        '#!/bin/sh\nset -eu\nfor destination do :; done\nprintf "staged\\n" > "$destination/result.txt"\n( : > "$MAX_TEST_RECEIVER_MARKER"; read -r _ < "$MAX_TEST_RECEIVER_GATE"; printf "local\\n" > "$destination/result.txt" ) </dev/null >/dev/null 2>&1 &\nexit 0\n',
         { mode: 0o755 },
       );
 
@@ -421,9 +421,9 @@ describe("accepted workspace publication", () => {
       const env = {
         ...process.env,
         HOME: home,
-        AUROTRONE_TEST_RECEIVER_PATH: `${bin}:${process.env.PATH ?? ""}`,
-        AUROTRONE_TEST_RECEIVER_GATE: gate,
-        AUROTRONE_TEST_RECEIVER_MARKER: receiverMarker,
+        MAX_TEST_RECEIVER_PATH: `${bin}:${process.env.PATH ?? ""}`,
+        MAX_TEST_RECEIVER_GATE: gate,
+        MAX_TEST_RECEIVER_MARKER: receiverMarker,
       };
       const runWorkspaceCommand = async (command: WorkerWorkspaceCommand): Promise<SpawnResult> => {
         if (command.argv[2] !== REMOTE_WORKSPACE_ACCEPTED_TRANSACTION_JS) {
@@ -462,7 +462,7 @@ describe("accepted workspace publication", () => {
       try {
         await waitForFile(applyMarker, signal);
         const workspaceKey = createHash("sha256").update(workspace).digest("hex");
-        const lock = path.join(path.dirname(workspace), `.aurotrone-accepted-lock-${workspaceKey}`);
+        const lock = path.join(path.dirname(workspace), `.max-accepted-lock-${workspaceKey}`);
         const [ownerName] = await fs.readdir(lock);
         const receiverPid = Number(
           /^owner\.receiver\.[a-f0-9]{32}\.([1-9][0-9]*)\.[1-9][0-9]*\.[a-f0-9]{32}$/u.exec(

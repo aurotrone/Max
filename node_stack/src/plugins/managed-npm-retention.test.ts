@@ -17,7 +17,7 @@ import {
 
 const retentionTempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
-const makeNpmDir = () => path.join(retentionTempDirs.make("aurotrone-retention-"), "npm");
+const makeNpmDir = () => path.join(retentionTempDirs.make("max-retention-"), "npm");
 
 function makePackage(projectRoot = makeNpmDir(), name = "retained-plugin") {
   const packageDir = path.join(projectRoot, "node_modules", name);
@@ -27,7 +27,7 @@ function makePackage(projectRoot = makeNpmDir(), name = "retained-plugin") {
 
 const mark = (packageDir: string, reason = "test-retired-generation", pluginId = "codex") =>
   markRetention({ packageDir, pluginId, reason });
-const generation = (npmDir: string, generationKey: string, packageName = "@aurotrone/codex") =>
+const generation = (npmDir: string, generationKey: string, packageName = "@max/codex") =>
   resolvePluginNpmGenerationProjectDir({ npmDir, packageName, generationKey });
 
 it.each(["stat", "mkdir"] as const)(
@@ -114,7 +114,7 @@ it.each(["ordinary", "generation", "legacy"] as const)(
   "cleans retired %s installs but preserves active installs",
   async (layout) => {
     const npmDir = makeNpmDir();
-    const packageName = "@aurotrone/codex";
+    const packageName = "@max/codex";
     const oldProjectRoot =
       layout === "legacy"
         ? npmDir
@@ -162,14 +162,14 @@ it.each(["noncanonical", "symlink"])("rejects cleanup through %s project roots",
   const npmDir = makeNpmDir();
   fs.mkdirSync(npmDir, { recursive: true });
   if (layout === "symlink") {
-    const outside = retentionTempDirs.make("aurotrone-retention-outside-");
+    const outside = retentionTempDirs.make("max-retention-outside-");
     fs.symlinkSync(outside, path.join(npmDir, "projects"), "dir");
   }
   const projectRoot =
     layout === "noncanonical"
       ? path.join(npmDir, "projects", "noncanonical-sibling")
-      : resolvePluginNpmProjectDir({ npmDir, packageName: "@aurotrone/codex" });
-  const packageDir = makePackage(projectRoot, "@aurotrone/codex");
+      : resolvePluginNpmProjectDir({ npmDir, packageName: "@max/codex" });
+  const packageDir = makePackage(projectRoot, "@max/codex");
   const siblingFile = path.join(projectRoot, "must-remain.txt");
   fs.writeFileSync(siblingFile, "preserve me", "utf8");
   await mark(packageDir);
@@ -181,8 +181,8 @@ it.each(["noncanonical", "symlink"])("rejects cleanup through %s project roots",
 it.each(["project", "legacy"] as const)("preserves %s keep-files installs", async (layout) => {
   const npmDir = makeNpmDir();
   const projectRoot =
-    layout === "legacy" ? npmDir : generation(npmDir, "kept-plugin-v1", "@aurotrone/kept-plugin");
-  const packageDir = makePackage(projectRoot, "@aurotrone/kept-plugin");
+    layout === "legacy" ? npmDir : generation(npmDir, "kept-plugin-v1", "@max/kept-plugin");
+  const packageDir = makePackage(projectRoot, "@max/kept-plugin");
   await mark(packageDir, RETAINED_MANAGED_NPM_KEEP_FILES_REASON, "kept-plugin");
 
   await expect(cleanupGenerations({ npmDir })).resolves.toBe(0);

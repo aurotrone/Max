@@ -1,8 +1,8 @@
 import { expectTypeOf, it } from "vitest";
-import type { AurotronePluginApi } from "./plugin-entry.js";
+import type { MaxPluginApi } from "./plugin-entry.js";
 
-type Native = NonNullable<AurotronePluginApi["runtime"]["subagent"]["native"]>;
-type Command = Parameters<AurotronePluginApi["registerCommand"]>[0];
+type Native = NonNullable<MaxPluginApi["runtime"]["subagent"]["native"]>;
+type Command = Parameters<MaxPluginApi["registerCommand"]>[0];
 type CommandContext = Parameters<Command["handler"]>[0];
 type SelectionControls = {
   model?: string;
@@ -17,7 +17,7 @@ type Selection = {
 };
 
 it("exports the optional native contract through the public plugin API", () => {
-  expectTypeOf<AurotronePluginApi["runtime"]["subagent"]["native"]>().toEqualTypeOf<
+  expectTypeOf<MaxPluginApi["runtime"]["subagent"]["native"]>().toEqualTypeOf<
     Native | undefined
   >();
   expectTypeOf<Parameters<Native["spawn"]>[0]["model"]>().toEqualTypeOf<string | undefined>();
@@ -80,8 +80,8 @@ it("exports the optional native contract through the public plugin API", () => {
 });
 
 it("exports optional narrow-only plugin-local profiles without changing native authority inputs", () => {
-  type Register = NonNullable<AurotronePluginApi["agent"]["registerSubagentProfile"]>;
-  expectTypeOf<AurotronePluginApi["agent"]["registerSubagentProfile"]>().toEqualTypeOf<
+  type Register = NonNullable<MaxPluginApi["agent"]["registerSubagentProfile"]>;
+  expectTypeOf<MaxPluginApi["agent"]["registerSubagentProfile"]>().toEqualTypeOf<
     Register | undefined
   >();
   expectTypeOf<Parameters<Register>[0]>().toEqualTypeOf<{

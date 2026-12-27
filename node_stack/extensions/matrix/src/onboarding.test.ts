@@ -1,4 +1,4 @@
-import { createQueuedWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createQueuedWizardPrompter } from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixOnboardingAdapter } from "./onboarding.js";
 import {
@@ -52,7 +52,7 @@ function createMatrixWizard({
 function updatePrompter(inviteAutoJoin?: "off" | "allowlist", ...inviteTargets: string[]) {
   return createMatrixWizard({
     selectValues: inviteAutoJoin ? ["update", inviteAutoJoin] : ["update"],
-    textValues: ["https://matrix.example.org", "Aurotrone Gateway", ...inviteTargets],
+    textValues: ["https://matrix.example.org", "Max Gateway", ...inviteTargets],
     confirmValues: [true, false, false, inviteAutoJoin !== undefined],
   });
 }

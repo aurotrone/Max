@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as packageRoot from "../../infra/aurotrone-root.js";
+import * as packageRoot from "../../infra/max-root.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { triageGatewayStartupFailure } from "./startup-triage.js";
 
@@ -22,7 +22,7 @@ it("leaves startup failure handling intact when an update removed the recovery m
   expect(runtime.error).toHaveBeenCalledWith(
     expect.stringContaining("Triage diagnostics could not load:"),
   );
-  expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone triage"));
+  expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("max triage"));
   expect(runtime.exit).not.toHaveBeenCalled();
 });
 
@@ -63,12 +63,12 @@ it("saves startup diagnostics and an opt-in command without admitting a repair a
     fs.writeFileSync(${JSON.stringify(path.join(root, "receipt.json"))}, JSON.stringify({ args, failure: JSON.parse(fs.readFileSync(input, "utf8")) }));
   `,
   );
-  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveMaxPackageRoot").mockResolvedValue(root);
   const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
   await withEnvAsync(
     {
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "config.json"),
     },
     async () => {
       await triageGatewayStartupFailure(
@@ -86,7 +86,7 @@ it("saves startup diagnostics and an opt-in command without admitting a repair a
   ]);
   expect(receipt.failure.error).toContain("configured plugin crashed during startup");
   const output = runtime.error.mock.calls.flat().join("\n");
-  expect(output).toContain("aurotrone triage --run --update-result");
+  expect(output).toContain("max triage --run --update-result");
   expect(output).toContain("Triage diagnostics saved; no repair agent was started.");
   expect(runtime.exit).not.toHaveBeenCalled();
 });

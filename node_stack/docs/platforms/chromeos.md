@@ -1,7 +1,7 @@
 ---
-summary: "Run the Aurotrone Gateway on ChromeOS inside a Crostini Linux container"
+summary: "Run the Max Gateway on ChromeOS inside a Crostini Linux container"
 read_when:
-  - Installing Aurotrone on a Chromebook or ChromeOS device
+  - Installing Max on a Chromebook or ChromeOS device
   - Debugging missing provider keys or a Gateway that is gone after a reboot
 title: "ChromeOS"
 ---
@@ -32,19 +32,19 @@ Run every command below inside that Terminal.
 1. Install via the installer script (it installs a supported Node for you):
 
    ```bash
-   curl -fsSL https://aurotrone.ai/install.sh | bash
+   curl -fsSL https://max.ai/install.sh | bash
    ```
 
 2. Onboard and install the service:
 
    ```bash
-   aurotrone onboard --install-daemon
+   max onboard --install-daemon
    ```
 
 3. Confirm the Gateway is running:
 
    ```bash
-   aurotrone gateway status
+   max gateway status
    ```
 
 Full server guidance lives in the [Linux guide](/platforms/linux) and the
@@ -53,9 +53,9 @@ Full server guidance lives in the [Linux guide](/platforms/linux) and the
 ## Prefer the native install over Docker
 
 On a single user Chromebook, use the native npm install (the installer script,
-or `npm i -g aurotrone@latest --allow-scripts=aurotrone` on npm 12 or npm
+or `npm i -g max@latest --allow-scripts=max` on npm 12 or npm
 11.16+) rather than [Docker](/install/docker). On npm 11.15 and earlier, omit
-`--allow-scripts=aurotrone`.
+`--allow-scripts=max`.
 
 Docker works inside Crostini, but Docker in Crostini adds friction: if you use
 the Claude Code CLI as your model runtime, it has to be installed and logged in
@@ -65,13 +65,13 @@ filesystem directly, so a Docker image rebuild cannot wipe it.
 
 ## Node version
 
-The Node version available in a Crostini container may be below Aurotrone's
-minimum. Aurotrone accepts Node 24.16.0+ on 24.x or Node 26.1.0+ (24.24.0+/26.15.1+ strongly recommended for security); Node 26
+The Node version available in a Crostini container may be below Max's
+minimum. Max accepts Node 24.16.0+ on 24.x or Node 26.1.0+ (24.24.0+/26.15.1+ strongly recommended for security); Node 26
 is the recommended default. The installer script detects a missing or
 unsupported Node version and provisions a supported release automatically.
 
-If you installed Node yourself before Aurotrone, upgrade it **before** installing
-Aurotrone:
+If you installed Node yourself before Max, upgrade it **before** installing
+Max:
 
 ```bash
 node -v
@@ -84,7 +84,7 @@ See [Node install guidance](/install/node) for the supported versions.
 The Gateway runs as a **systemd user service**, so an `export VAR=...` in an
 interactive Terminal is not inherited by the already-installed service.
 
-Put provider keys in `~/.aurotrone/.env` instead, one per line:
+Put provider keys in `~/.max/.env` instead, one per line:
 
 ```bash
 DEEPSEEK_API_KEY=your-key-here
@@ -93,7 +93,7 @@ DEEPSEEK_API_KEY=your-key-here
 Then restart so the service picks them up:
 
 ```bash
-aurotrone gateway restart
+max gateway restart
 ```
 
 See [Environment variables](/help/environment) for the full precedence and
@@ -107,7 +107,7 @@ Do not treat Crostini as an always-on host. After a ChromeOS reboot, open the
 Then verify the service:
 
 ```bash
-aurotrone gateway status
+max gateway status
 ```
 
 ## Related

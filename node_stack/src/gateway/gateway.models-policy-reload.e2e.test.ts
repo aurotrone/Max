@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import * as policy from "../plugins/provider-policy-surface.js";
 import * as artifacts from "../plugins/public-surface-loader.js";
@@ -17,7 +17,7 @@ import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reuses provider policy artifacts after a model config hot reload", async () => {
-  const home = tempDirs.make("aurotrone-models-policy-reload-");
+  const home = tempDirs.make("max-models-policy-reload-");
   const workspace = path.join(home, "workspace");
   await fs.mkdir(workspace);
   const certPath = path.join(home, "cert.pem");
@@ -25,10 +25,10 @@ it("reuses provider policy artifacts after a model config hot reload", async () 
   await fs.writeFile(certPath, TEST_TLS_CERT_PEM);
   await fs.writeFile(keyPath, TEST_TLS_KEY_PEM);
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
-  vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", undefined);
-  vi.stubEnv("AUROTRONE_TEST_GATEWAY_OVERRIDE_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_TEST_RUNTIME_OVERRIDE_TOKEN", undefined);
+  vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
+  vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", undefined);
+  vi.stubEnv("MAX_TEST_GATEWAY_OVERRIDE_TOKEN", undefined);
+  vi.stubEnv("MAX_TEST_RUNTIME_OVERRIDE_TOKEN", undefined);
   for (const name of [
     "CHANNELS",
     "CRON",
@@ -37,10 +37,10 @@ it("reuses provider policy artifacts after a model config hot reload", async () 
     "BROWSER_CONTROL_SERVER",
     "PROVIDERS",
   ]) {
-    vi.stubEnv(`AUROTRONE_SKIP_${name}`, "1");
+    vi.stubEnv(`MAX_SKIP_${name}`, "1");
   }
   const modelIds = Array.from({ length: 100 }, (_, index) => `model-${index}`);
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: {
@@ -83,7 +83,7 @@ it("reuses provider policy artifacts after a model config hot reload", async () 
   };
   const gateway = await startGatewayWithClient({
     cfg: config,
-    configPath: path.join(home, "aurotrone.json"),
+    configPath: path.join(home, "max.json"),
     auth: config.gateway!.auth,
     clientName: GATEWAY_CLIENT_NAMES.CONTROL_UI,
     mode: GATEWAY_CLIENT_MODES.WEBCHAT,

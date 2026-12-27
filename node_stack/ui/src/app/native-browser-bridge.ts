@@ -1,5 +1,5 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import type { BrowserInspectedNode } from "../components/browser/browser-client.ts";
 import { formatUiError } from "../lib/format-error.ts";
 import { listen } from "../lib/reactive/listener.ts";
@@ -53,14 +53,14 @@ export type NativeBrowserReply =
   | { ok: false; error: string };
 
 type NativeBrowserWindow = Window & {
-  __AUROTRONE_NATIVE_BROWSER__?: unknown;
+  __MAX_NATIVE_BROWSER__?: unknown;
   webkit?: {
     messageHandlers?: {
-      aurotroneBrowser?: { postMessage(message: NativeBrowserMessage): Promise<unknown> };
+      maxBrowser?: { postMessage(message: NativeBrowserMessage): Promise<unknown> };
     };
   };
 };
-const STATE_EVENT = "aurotrone:native-browser-state";
+const STATE_EVENT = "max:native-browser-state";
 type StateSubscription = { revision: number; listener: (state: NativeBrowserState) => void };
 type StatePool = { subscribers: Set<StateSubscription>; stop: () => void };
 const statePools = new WeakMap<Window, StatePool>();
@@ -143,7 +143,7 @@ function isNode(value: unknown): value is BrowserInspectedNode | null {
 export async function postNativeBrowserMessage(
   message: NativeBrowserMessage,
 ): Promise<NativeBrowserReply | null> {
-  const bridge = nativeWindow()?.webkit?.messageHandlers?.aurotroneBrowser;
+  const bridge = nativeWindow()?.webkit?.messageHandlers?.maxBrowser;
   if (typeof bridge?.postMessage !== "function") {
     return null;
   }
@@ -204,7 +204,7 @@ export function readNativeBrowserState(): NativeBrowserState | null {
   if (!hasNativeBrowserBridge()) {
     return null;
   }
-  const value = nativeWindow()?.["__AUROTRONE_NATIVE_BROWSER__"];
+  const value = nativeWindow()?.["__MAX_NATIVE_BROWSER__"];
   return isState(value) ? value : null;
 }
 export function subscribeNativeBrowserState(

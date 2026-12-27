@@ -129,7 +129,7 @@ describe("AppSidebar section reordering", () => {
           expect(document.activeElement).toBe(toggle);
         }
         expect(
-          [...document.querySelectorAll("aurotrone-tooltip")].some((tooltip) =>
+          [...document.querySelectorAll("max-tooltip")].some((tooltip) =>
             tooltip.anchor?.contains(toggle),
           ),
         ).toBe(false);

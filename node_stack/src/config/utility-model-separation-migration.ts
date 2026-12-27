@@ -1,17 +1,17 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listAgentEntriesWithSource, readAgentRosterProperty } from "../agents/agent-roster.js";
 import { resolveConfiguredProviderFallback } from "../agents/configured-provider-fallback.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
-import type { AurotroneConfigWithLegacyRoster } from "./legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "./legacy.roster.js";
 import { resolveAgentModelPrimaryValue } from "./model-input.js";
 import { getConfigResolutionFacts } from "./resolution-facts.js";
 import type { AgentModelConfig } from "./types.agents-shared.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function hasUtilityModelSeparationMigrationMarker(raw: unknown): boolean {
   return (
@@ -24,7 +24,7 @@ export function hasUtilityModelSeparationMigrationMarker(raw: unknown): boolean 
 
 export const LEGACY_IMPLICIT_PRIMARY_MODEL_REF = "openai/gpt-6-astra";
 
-export function resolveLegacyImplicitPrimaryModelRef(cfg: AurotroneConfig): string {
+export function resolveLegacyImplicitPrimaryModelRef(cfg: MaxConfig): string {
   const legacyModelId = LEGACY_IMPLICIT_PRIMARY_MODEL_REF.slice("openai/".length);
   const listsLegacyDefault = findNormalizedProviderValue(
     cfg.models?.providers,
@@ -90,7 +90,7 @@ function withPrimary(model: AgentModelConfig | undefined, primary: string): Agen
   return { ...(isRecord(model) ? model : {}), primary };
 }
 
-function hasCatalogRoute(config: AurotroneConfig, primary: string): boolean {
+function hasCatalogRoute(config: MaxConfig, primary: string): boolean {
   return Object.entries(config.models?.providers ?? {}).some(
     ([provider, value]) =>
       Array.isArray(value?.models) &&
@@ -102,7 +102,7 @@ function hasCatalogRoute(config: AurotroneConfig, primary: string): boolean {
   );
 }
 
-function canPinLegacyPrimary(previous: AurotroneConfig, primary: string): boolean {
+function canPinLegacyPrimary(previous: MaxConfig, primary: string): boolean {
   if (
     getConfigResolutionFacts(previous) !== null ||
     primary.includes("${") ||
@@ -117,8 +117,8 @@ function canPinLegacyPrimary(previous: AurotroneConfig, primary: string): boolea
   );
 }
 
-function deferSeparation(cfg: AurotroneConfigWithLegacyRoster): {
-  config: AurotroneConfigWithLegacyRoster;
+function deferSeparation(cfg: MaxConfigWithLegacyRoster): {
+  config: MaxConfigWithLegacyRoster;
   changes: string[];
 } {
   if (!hasUtilityModelSeparationMigrationMarker(cfg)) {
@@ -130,16 +130,16 @@ function deferSeparation(cfg: AurotroneConfigWithLegacyRoster): {
 }
 
 export function materializeUtilityModelSeparation(
-  cfg: AurotroneConfigWithLegacyRoster,
+  cfg: MaxConfigWithLegacyRoster,
   previousConfig: unknown = cfg,
-): { config: AurotroneConfigWithLegacyRoster; changes: string[] } {
+): { config: MaxConfigWithLegacyRoster; changes: string[] } {
   if (!canMaterialize(cfg)) {
     return { config: cfg, changes: [] };
   }
   let config = cfg;
   const changes: string[] = [];
   if (isRecord(previousConfig) && !hasUtilityModelSeparationMigrationMarker(previousConfig)) {
-    const previous: AurotroneConfigWithLegacyRoster = previousConfig;
+    const previous: MaxConfigWithLegacyRoster = previousConfig;
     if (!canMaterialize(previous)) {
       return { config: cfg, changes: [] };
     }
@@ -254,7 +254,7 @@ export function materializeUtilityModelSeparation(
   return { config, changes };
 }
 
-export function resolveUtilityModelSeparationError(config: AurotroneConfig): string | undefined {
+export function resolveUtilityModelSeparationError(config: MaxConfig): string | undefined {
   if (hasUtilityModelSeparationMigrationMarker(config)) {
     return undefined;
   }
@@ -262,5 +262,5 @@ export function resolveUtilityModelSeparationError(config: AurotroneConfig): str
   if (migrated.changes.length === 0 && hasUtilityModelSeparationMigrationMarker(migrated.config)) {
     return undefined;
   }
-  return "Utility-model setup cannot safely preserve the current implicit primary. Run aurotrone doctor --fix to preserve it, or choose an explicit primary model in Model Setup, then retry.";
+  return "Utility-model setup cannot safely preserve the current implicit primary. Run max doctor --fix to preserve it, or choose an explicit primary model in Model Setup, then retry.";
 }

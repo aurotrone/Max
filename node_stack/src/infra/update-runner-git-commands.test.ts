@@ -62,7 +62,7 @@ describe("git version prerequisite", () => {
     ["", null],
     [
       "git version 2.23.0\n",
-      /^Update refused: Git 2\.23\.0 at .+ is too old for Git-checkout updates\. Replace it with Git 2\.31 or newer, then retry aurotrone update\. No changes were made\.$/u,
+      /^Update refused: Git 2\.23\.0 at .+ is too old for Git-checkout updates\. Replace it with Git 2\.31 or newer, then retry max update\. No changes were made\.$/u,
     ],
   ])("judges %j", async (stdout, expected) => {
     const verdict = await describeUnsupportedGit(gitReporting(stdout), { timeoutMs: 1000 });

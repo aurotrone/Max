@@ -4,10 +4,10 @@ import {
   formatConfigWriteDeniedMessage,
 } from "../../channels/plugins/config-writes.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export function resolveConfigWriteDeniedText(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string | null;
   originChannelId: ChannelId | null;
   originAccountId?: string;

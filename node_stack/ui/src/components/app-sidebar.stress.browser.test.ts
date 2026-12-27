@@ -179,7 +179,7 @@ describe.runIf("__vitest_browser__" in globalThis)("catalog and archive row stre
     const theme = "light";
     await page.viewport(1000, 1100);
     document.documentElement.dataset.themeMode = theme;
-    localStorage.setItem("aurotrone:sidebar:sessions:catalog-grouping", grouping);
+    localStorage.setItem("max:sidebar:sessions:catalog-grouping", grouping);
     const { sidebar, context } = await mount(width);
     context.theme.setMode("light");
     await expect.poll(() => document.documentElement.dataset.themeMode).toBe(theme);

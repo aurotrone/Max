@@ -10,17 +10,17 @@ import {
 import { SHARED_AUTH_STORE_STATE_KEY } from "../agents/auth-profiles/path-resolve.js";
 import { writePersistedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDoctorPrompterFixture } from "../flows/doctor-health-context.test-support.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
 const authProfileMocks = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ describe("inspectAuthProfileHealth", () => {
   let tempDir: string;
   let mainDir: string;
 
-  function configForAgents(...ids: string[]): AurotroneConfig {
+  function configForAgents(...ids: string[]): MaxConfig {
     return {
       agents: {
         entries: Object.fromEntries(
@@ -71,10 +71,10 @@ describe("inspectAuthProfileHealth", () => {
   }
 
   beforeEach(() => {
-    tempDir = tempDirs.make("aurotrone-doctor-auth-");
+    tempDir = tempDirs.make("max-doctor-auth-");
     mainDir = path.join(tempDir, "main-agent");
     vi.spyOn(Date, "now").mockReturnValue(now);
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+    vi.stubEnv("MAX_STATE_DIR", tempDir);
     authProfileMocks.loadAuthProfileStoreForRuntimeAsync.mockReset();
     authProfileMocks.hasAnyAuthProfileStoreSourceAsync.mockReset().mockResolvedValue(false);
     authProfileMocks.hasLocalAuthProfileStoreSourceAsync.mockReset().mockResolvedValue(false);
@@ -82,7 +82,7 @@ describe("inspectAuthProfileHealth", () => {
   });
 
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -102,14 +102,14 @@ describe("inspectAuthProfileHealth", () => {
   }
 
   function expectedAuthStorePath(agentDir: string): string {
-    return path.join(agentDir, "aurotrone-agent.sqlite");
+    return path.join(agentDir, "max-agent.sqlite");
   }
 
   function collectMainFindings() {
     return collectAuthProfileHealthFindings({ cfg: configForAgents("main") });
   }
 
-  function inspect(cfg: AurotroneConfig, prompter = createDoctorPrompterFixture()) {
+  function inspect(cfg: MaxConfig, prompter = createDoctorPrompterFixture()) {
     return inspectAuthProfileHealth({ cfg, prompter, allowKeychainPrompt: false });
   }
 
@@ -281,7 +281,7 @@ describe("inspectAuthProfileHealth", () => {
       {
         agents: { entries: { main: {} } },
         channels: { telegram: { enabled: true } },
-      } as AurotroneConfig,
+      } as MaxConfig,
       {} as DoctorPrompter,
     );
 
@@ -359,7 +359,7 @@ describe("inspectAuthProfileHealth", () => {
       return createAuthProfileStoreFixture({
         "zai:default": createApiKeyCredential(
           "zai",
-          "aurotrone onboard --auth-choice zai-coding-global",
+          "max onboard --auth-choice zai-coding-global",
         ),
       });
     });
@@ -371,7 +371,7 @@ describe("inspectAuthProfileHealth", () => {
         target: "zai:default",
         category: "fix-now",
         requirement: "malformed_api_key",
-        fixHint: "Paste the API key value, not an Aurotrone onboarding command.",
+        fixHint: "Paste the API key value, not an Max onboarding command.",
       }),
     ]);
   });
@@ -396,15 +396,15 @@ describe("inspectAuthProfileHealth", () => {
     );
     await expect(pending()).resolves.toBe("none");
 
-    const env = { AUROTRONE_STATE_DIR: tempDir, GH_TOKEN: "synthetic-ambient-token" };
+    const env = { MAX_STATE_DIR: tempDir, GH_TOKEN: "synthetic-ambient-token" };
     await expect(pending(env)).resolves.toBe("work");
     expect(await collectCopilotAmbientTokenFindings(cfg, env)).toHaveLength(1);
     await expect(pending(env)).resolves.toBe("none");
   });
 
   it("cannot decide the profile inspection while its own state database is unheld", async () => {
-    openAurotroneStateDatabase();
-    closeAurotroneStateDatabaseForTest();
+    openMaxStateDatabase();
+    closeMaxStateDatabaseForTest();
     const sidecars = () =>
       fs.readdirSync(path.join(tempDir, "state")).filter((name) => /-(wal|shm)$/u.test(name));
     expect(sidecars()).toEqual([]);
@@ -413,7 +413,7 @@ describe("inspectAuthProfileHealth", () => {
     await expect(
       checkAuthProfileRefreshPending({
         cfg: configForAgents("main"),
-        env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-doctor-auth-other-") },
+        env: { MAX_STATE_DIR: tempDirs.make("max-doctor-auth-other-") },
         inspectProfiles: true,
       }),
     ).resolves.toBe("undecidable");
@@ -422,12 +422,12 @@ describe("inspectAuthProfileHealth", () => {
   });
 
   it("cannot decide the ambient-token notice while a legacy shared auth store is unheld", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDir, GH_TOKEN: "synthetic-ambient-token" };
+    const env = { MAX_STATE_DIR: tempDir, GH_TOKEN: "synthetic-ambient-token" };
     updateConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, () => ({ location: "legacy-main" }), {
       env,
     });
-    openAurotroneAgentDatabase({ agentId: "main", env });
-    closeAurotroneAgentDatabasesForTest();
+    openMaxAgentDatabase({ agentId: "main", env });
+    closeMaxAgentDatabasesForTest();
     const legacyMainDir = path.join(tempDir, "agents", "main", "agent");
     const sidecars = () =>
       fs.readdirSync(legacyMainDir).filter((name) => /-(wal|shm)$/u.test(name));
@@ -445,22 +445,22 @@ describe("inspectAuthProfileHealth", () => {
     [
       "openai-codex:default",
       "OAuth token refresh failed for openai-codex: refresh_token_reused. Please try again or re-authenticate.",
-      "- openai-codex:default: re-auth required [refresh_token_reused] — Run `aurotrone models auth login --provider openai`.",
+      "- openai-codex:default: re-auth required [refresh_token_reused] — Run `max models auth login --provider openai`.",
     ],
     [
       "openai-codex:default",
       "OAuth token refresh failed for openai-codex: temporary upstream issue. Please try again or re-authenticate.",
-      "- openai-codex:default: OAuth refresh failed — Try again; if this persists, run `aurotrone models auth login --provider openai`.",
+      "- openai-codex:default: OAuth refresh failed — Try again; if this persists, run `max models auth login --provider openai`.",
     ],
     [
       "OpenAI Work Profile",
       "OAuth token refresh failed for openai: invalid_grant. Please try again or re-authenticate.",
-      "- OpenAI Work Profile: re-auth required [invalid_grant] — Run `aurotrone models auth login --provider openai --profile-id 'OpenAI Work Profile'`.",
+      "- OpenAI Work Profile: re-auth required [invalid_grant] — Run `max models auth login --provider openai --profile-id 'OpenAI Work Profile'`.",
     ],
     [
       "openai-codex:default",
       "OAuth token refresh failed for openai-codex`\nrm -rf /: invalid_grant. Please try again or re-authenticate.",
-      "- openai-codex:default: re-auth required [invalid_grant] — Run `aurotrone models auth login --provider openai`.",
+      "- openai-codex:default: re-auth required [invalid_grant] — Run `max models auth login --provider openai`.",
     ],
   ])(
     "formats OAuth refresh failures through the doctor command path",

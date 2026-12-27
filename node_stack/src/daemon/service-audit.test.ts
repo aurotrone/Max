@@ -45,7 +45,7 @@ async function audit(
   const env = {
     HOME: "/tmp",
     ...options.env,
-    AUROTRONE_STATE_DIR: options.env?.AUROTRONE_STATE_DIR ?? runtimePinStateDir,
+    MAX_STATE_DIR: options.env?.MAX_STATE_DIR ?? runtimePinStateDir,
   };
   await seedCompletedRuntimePinMigration(env);
   return inspectGatewayServiceConfig({
@@ -83,13 +83,13 @@ function runtimeInfo(version: string, sqliteVersion: string | null, text = sqlit
 
 it("reports pending pin migration without recommending a different runtime", async () => {
   const result = await inspectGatewayServiceConfig({
-    env: { HOME: runtimePinStateDir, AUROTRONE_STATE_DIR: runtimePinStateDir },
+    env: { HOME: runtimePinStateDir, MAX_STATE_DIR: runtimePinStateDir },
     platform: "linux",
     command: {
       programArguments: ["/home/user/.nvm/versions/node/v24.21.0/bin/node", "gateway"],
     },
   });
-  expect(result.runtimeNote).toBe("Runtime pin migration pending; run aurotrone doctor.");
+  expect(result.runtimeNote).toBe("Runtime pin migration pending; run max doctor.");
   expect(hasIssue(result, codes.gatewayRuntimeNodeVersionManager)).toBe(false);
   expect(hasIssue(result, codes.gatewayRuntimeNodeSystemMissing)).toBe(false);
 });
@@ -201,8 +201,8 @@ it.each(["current/bin", "aliases/default/bin"])(
   "accepts fnm without the equivalent %s",
   async (omitted) => {
     const env = {
-      HOME: "/tmp/aurotrone-testuser",
-      FNM_DIR: "/tmp/aurotrone-testuser/.local/share/fnm",
+      HOME: "/tmp/max-testuser",
+      FNM_DIR: "/tmp/max-testuser/.local/share/fnm",
     };
     const servicePath = minimalPath("linux", env)
       .split(":")
@@ -245,7 +245,7 @@ it.each([
 });
 it("classifies expired egress trust as repairable drift, not a custom setting", async () => {
   const expectedCommand = {
-    programArguments: ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"],
+    programArguments: ["/usr/bin/node", "/opt/max/Max.mjs", "gateway"],
     environment: { PATH: "/usr/local/bin:/usr/bin:/bin", CUSTOM_SETTING: "retained" },
   };
   const result = await audit(
@@ -280,8 +280,8 @@ it.each([
   "reports only exposed values for source $source",
   async ({ source, token, embedded, mismatch }) => {
     const environment = {
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_GATEWAY_PASSWORD: "active-password",
+      MAX_GATEWAY_TOKEN: token,
+      MAX_GATEWAY_PASSWORD: "active-password",
       OPENROUTER_API_KEY: "or-test",
       TAVILY_API_KEY: "tvly-test",
       HTTP_PROXY: "http://proxy.local:7890",
@@ -293,7 +293,7 @@ it.each([
       {
         environment: {
           PATH: "/usr/local/bin:/usr/bin:/bin",
-          AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "OPENROUTER_API_KEY",
+          MAX_SERVICE_MANAGED_ENV_KEYS: "OPENROUTER_API_KEY",
           ...environment,
         },
         environmentValueSources:
@@ -301,7 +301,7 @@ it.each([
             ? undefined
             : Object.fromEntries(
                 Object.keys(environment).map((key) => [
-                  key.startsWith("AUROTRONE_") ? key : key.toLowerCase(),
+                  key.startsWith("MAX_") ? key : key.toLowerCase(),
                   source,
                 ]),
               ),
@@ -337,10 +337,10 @@ describe("auditGatewayServiceConfig systemd", () => {
   let home: string;
   let unitPath: string;
   beforeEach(() => {
-    home = tempDirs.make("aurotrone-service-audit-");
-    unitPath = path.join(home, ".config/systemd/user/aurotrone-audit.service");
+    home = tempDirs.make("max-service-audit-");
+    unitPath = path.join(home, ".config/systemd/user/max-audit.service");
   });
-  const env = () => ({ HOME: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-audit.service" });
+  const env = () => ({ HOME: home, MAX_SYSTEMD_UNIT: "max-audit.service" });
   const auditUnit = (timeoutMs?: number) => audit({}, { env: env(), timeoutMs });
   const network = ["After=network-online.target", "Wants=network-online.target", "RestartSec=5"];
   async function writeUnit(lines: string[]) {
@@ -434,7 +434,7 @@ describe("auditGatewayServiceConfig systemd", () => {
       "RestartUSec=5s",
       "KillMode=mixed",
       "TimeoutStopUSec=5min 30s",
-      "ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/aurotrone-audit.service",
+      "ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/max-audit.service",
     ]);
     execSystemctlMock.mockResolvedValue(
       nativeExit(
@@ -448,7 +448,7 @@ describe("auditGatewayServiceConfig systemd", () => {
     if (warned) {
       expectIssue(result, codes.systemdUserManagerStopTimeout, {
         message: expect.stringContaining(
-          "/etc/systemd/system/user@1000.service.d/zz-aurotrone-stop-timeout.conf",
+          "/etc/systemd/system/user@1000.service.d/zz-max-stop-timeout.conf",
         ),
         detail: "user@1000.service: 5s (system manager)",
       });
@@ -476,7 +476,7 @@ describe("auditGatewayServiceConfig systemd", () => {
     async (delegate, service, parent, missing, host) => {
       await drainingUnit();
       const user = "/user.slice/user-1234.slice/user@1234.service";
-      const group = `${user}/app.slice/aurotrone-audit.service`;
+      const group = `${user}/app.slice/max-audit.service`;
       manager([
         "LoadState=loaded",
         "ActiveState=active",
@@ -514,7 +514,7 @@ describe("auditGatewayServiceConfig systemd", () => {
   it("distinguishes recent delegation changes from persistent controller restrictions", async () => {
     await drainingUnit();
     const user = "/user.slice/user-1234.slice/user@1234.service";
-    const group = `${user}/app.slice/aurotrone-audit.service`;
+    const group = `${user}/app.slice/max-audit.service`;
     manager([
       "LoadState=loaded",
       "ActiveState=active",
@@ -547,7 +547,7 @@ describe("auditGatewayServiceConfig systemd", () => {
   it("keeps the generic delegation advice when the user-manager controllers are unreadable", async () => {
     await drainingUnit();
     const user = "/user.slice/user-1234.slice/user@1234.service";
-    const group = `${user}/app.slice/aurotrone-audit.service`;
+    const group = `${user}/app.slice/max-audit.service`;
     manager([
       "LoadState=loaded",
       "ActiveState=active",
@@ -613,13 +613,13 @@ describe("auditGatewayServiceConfig systemd", () => {
     await fs.mkdir(path.dirname(unitPath), { recursive: true });
     await fs.writeFile(
       `${unitPath}.bak`,
-      'Environment = "AUROTRONE_GATEWAY_TOKEN=audit-token" SAFE=kept \\\n  "AUROTRONE_GATEWAY_PASSWORD=audit-password"\n',
+      'Environment = "MAX_GATEWAY_TOKEN=audit-token" SAFE=kept \\\n  "MAX_GATEWAY_PASSWORD=audit-password"\n',
       { mode: 0o600 },
     );
     const result = await audit(null, { env: env() });
     expectIssue(result, codes.systemdUnitBackupUnsafe, {
       level: "recommended",
-      detail: expect.stringContaining("AUROTRONE_GATEWAY_PASSWORD, AUROTRONE_GATEWAY_TOKEN"),
+      detail: expect.stringContaining("MAX_GATEWAY_PASSWORD, MAX_GATEWAY_TOKEN"),
     });
     expect(JSON.stringify(result.issues)).not.toMatch(/audit-token|audit-password/);
   });
@@ -682,9 +682,9 @@ describe("managed service environment drift", () => {
       command: {
         programArguments: [],
         environment: {
-          AUROTRONE_SERVICE_MANAGED_ENV_KEYS: scenario.unrecorded ? "" : "TAVILY_API_KEY",
+          MAX_SERVICE_MANAGED_ENV_KEYS: scenario.unrecorded ? "" : "TAVILY_API_KEY",
           tavily_api_key: "old-value",
-          ...(scenario.systemd ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" } : {}),
+          ...(scenario.systemd ? { MAX_SYSTEMD_UNIT: "max-gateway.service" } : {}),
         },
         environmentValueSources: scenario.source ? { TAVILY_API_KEY: scenario.source } : undefined,
       },
@@ -700,11 +700,11 @@ describe("managed service environment drift", () => {
     const result = await audit(
       {
         environment: {
-          AUROTRONE_SERVICE_MANAGED_ENV_KEYS:
-            "TAVILY_API_KEY,AUROTRONE_GATEWAY_TOKEN,AUROTRONE_SERVICE_VERSION,bad\\nkey",
+          MAX_SERVICE_MANAGED_ENV_KEYS:
+            "TAVILY_API_KEY,MAX_GATEWAY_TOKEN,MAX_SERVICE_VERSION,bad\\nkey",
           TAVILY_API_KEY: "old-value",
-          AUROTRONE_GATEWAY_TOKEN: "old-token",
-          AUROTRONE_SERVICE_VERSION: "old-version",
+          MAX_GATEWAY_TOKEN: "old-token",
+          MAX_SERVICE_VERSION: "old-version",
           "bad\nkey": "old-value",
         },
       },
@@ -712,8 +712,8 @@ describe("managed service environment drift", () => {
         platform: "darwin",
         expectedDurableEnvironment: {
           TAVILY_API_KEY: "new-value",
-          AUROTRONE_GATEWAY_TOKEN: "new-token",
-          AUROTRONE_SERVICE_VERSION: "new-version",
+          MAX_GATEWAY_TOKEN: "new-token",
+          MAX_SERVICE_VERSION: "new-version",
         },
       },
     );
@@ -728,10 +728,10 @@ describe("managed service environment drift", () => {
 
 describe("auditGatewayServiceConfig node version inspection", () => {
   it("keeps other findings when a version directory is unreadable", async () => {
-    const home = tempDirs.make("aurotrone-node-inspect-");
+    const home = tempDirs.make("max-node-inspect-");
     const versionDir = path.join(home, ".nvm/versions/node/v24.16.0");
     const nodePath = path.join(home, ".nvm/versions/node/v24.22.1/bin/node");
-    const entrypointPath = path.join(versionDir, "lib/node_modules/aurotrone/dist/index.js");
+    const entrypointPath = path.join(versionDir, "lib/node_modules/max/dist/index.js");
     await fs.mkdir(path.dirname(nodePath), { recursive: true });
     await fs.writeFile(nodePath, "");
     await fs.mkdir(versionDir, { recursive: true });

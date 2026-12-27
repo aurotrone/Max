@@ -1,10 +1,10 @@
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
-import { normalizeAccountId, normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-shared";
+import { normalizeAccountId, normalizeAgentId } from "max/plugin-sdk/routing";
 import {
   hasNonEmptyString as nonEmptyString,
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { validPolicyRoutingMatchKinds } from "../policy-routing.js";
 import { expandPolicyToolRequirement, toolListCoversTool } from "../tool-policy-conformance.js";
 import { readExecApprovalAllowlistRequirements } from "./exec-approval-rules.js";

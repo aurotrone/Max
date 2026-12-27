@@ -9,7 +9,7 @@ import { sanitizeForLog, stripAnsi, visibleWidth } from "./ansi.js";
 import { tableStackEntrypoint } from "./table-runtime.test-support.js";
 import { renderTable, type TableColumn } from "./table.js";
 
-const linkOpen = "\x1b]8;;https://aurotrone.ai\x07";
+const linkOpen = "\x1b]8;;https://max.ai\x07";
 const linkClose = "\x1b]8;;\x07";
 
 function column(key: string, options: Partial<Omit<TableColumn, "key">> = {}): TableColumn {
@@ -120,9 +120,9 @@ describe("renderTable", () => {
   );
 
   it("preserves OSC-8 parameters when reopening wrapped links", () => {
-    const open = "\x1b]8;id=docs;https://aurotrone.ai\x07";
-    const out = renderValue(`${open}${"Aurotrone".repeat(5)}${linkClose} after`, 20);
-    expectAnsi(matchingLines(out, "Aurotrone"), [open, linkClose]);
+    const open = "\x1b]8;id=docs;https://max.ai\x07";
+    const out = renderValue(`${open}${"Max".repeat(5)}${linkClose} after`, 20);
+    expectAnsi(matchingLines(out, "Max"), [open, linkClose]);
     const afterLine = out.split("\n").find((line) => line.includes("after")) ?? "";
     expect(afterLine).toContain("after");
     const closeIndex = afterLine.indexOf(linkClose);
@@ -132,13 +132,13 @@ describe("renderTable", () => {
   });
 
   it("does not reopen a leading OSC-8 link onto wrapped suffix lines (BEL ST)", () => {
-    const out = renderValue(`${linkOpen}Aurotrone${linkClose} after`, 20);
+    const out = renderValue(`${linkOpen}Max${linkClose} after`, 20);
     expect(out.replaceAll(linkOpen, "").replaceAll(linkClose, "")).not.toContain("\x1b");
     const lines = linesOf(out);
     const afterLines = lines.filter((line) => line.includes("after"));
     expect(afterLines.length).toBeGreaterThan(0);
     expectAnsi(afterLines, [], [linkOpen]);
-    expectAnsi([lines.find((line) => line.includes("Aurotrone")) ?? ""], [linkOpen, linkClose]);
+    expectAnsi([lines.find((line) => line.includes("Max")) ?? ""], [linkOpen, linkClose]);
   });
 
   it("preserves blank colored CRLF lines without adding rows after wrapped spacing", () => {
@@ -182,26 +182,26 @@ describe("renderTable", () => {
     },
   );
 
-  it("shortens home paths in table cells for a whitespace-padded AUROTRONE_HOME", () => {
-    const home = path.resolve("/srv/aurotrone-home");
+  it("shortens home paths in table cells for a whitespace-padded MAX_HOME", () => {
+    const home = path.resolve("/srv/max-home");
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     vi.stubEnv("HOME", "/home/other");
     vi.stubEnv("USERPROFILE", "");
-    vi.stubEnv("AUROTRONE_HOME", " /srv/aurotrone-home ");
+    vi.stubEnv("MAX_HOME", " /srv/max-home ");
     const out = renderRow([column("Path")], { Path: home });
-    expect(cells(linesOf(out).slice(3, -1), stripAnsi, "│")).toEqual([["$AUROTRONE_HOME"]]);
+    expect(cells(linesOf(out).slice(3, -1), stripAnsi, "│")).toEqual([["$MAX_HOME"]]);
   });
 
   it("preserves literal home paths only in opted-in columns", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-    vi.stubEnv("AUROTRONE_HOME", "/srv/aurotrone-home");
-    const command = '"/srv/aurotrone-home/bin/mcp"';
+    vi.stubEnv("MAX_HOME", "/srv/max-home");
+    const command = '"/srv/max-home/bin/mcp"';
     const out = renderRow([column("Display"), column("Literal", { preserveHomePaths: true })], {
       Display: command,
       Literal: command,
     });
     expect(cells(linesOf(out).slice(3, -1), stripAnsi, "│")).toEqual([
-      ['"$AUROTRONE_HOME/bin/mcp"', command],
+      ['"$MAX_HOME/bin/mcp"', command],
     ]);
   });
 

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type TwilioMediaMessage =
   | { event: "connected" | "stop" | "clear" }

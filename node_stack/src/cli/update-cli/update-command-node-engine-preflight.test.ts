@@ -74,11 +74,11 @@ it
   "prefers an active private patch only for a refreshable service (%s)",
   async (scenario) => {
     const home = fs.realpathSync(path.dirname(fixture.root));
-    const serviceEnv = { HOME: home, AUROTRONE_STATE_DIR: path.join(home, "state") };
+    const serviceEnv = { HOME: home, MAX_STATE_DIR: path.join(home, "state") };
     if (scenario !== "unknown pin") {
       await withDaemonRuntimePinMigration(serviceEnv, () => {});
     }
-    const tools = path.join(home, ".aurotrone", "tools");
+    const tools = path.join(home, ".max", "tools");
     const old = path.join(tools, "node-v26.15.0/bin/node");
     const current = path.join(tools, "node-v26.15.1/bin/node");
     for (const executable of [old, current]) {

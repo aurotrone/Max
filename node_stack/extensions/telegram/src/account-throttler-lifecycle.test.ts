@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   releaseRemovedTelegramAccountThrottler,
@@ -26,11 +26,11 @@ const DISABLED_REF = { source: "file", provider: "local", id: "/off" } as const;
 function config(
   accounts: Record<string, unknown>,
   channelDefaults: Record<string, unknown> = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     channels: { telegram: { ...channelDefaults, accounts } },
     secrets: { providers: { local: { source: "file", path: "/tmp/telegram-secrets.json" } } },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 const ownedTokens = ["111:aaaa", "222:zzzz", "111:shared", "222:bbbb", "333:cccc", "444:dddd"];

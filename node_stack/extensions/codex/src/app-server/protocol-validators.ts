@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { Errors } from "typebox/schema";
 import { readCodexNotificationScope } from "./notification-correlation.js";
 import {
@@ -114,7 +114,7 @@ export class CodexThreadDirectInputError extends Error {
   constructor(threadId: string) {
     super(
       `Codex thread ${threadId} is controlled by its parent and cannot accept direct input. ` +
-        "Continue its parent thread, or use /new for a separate Aurotrone session.",
+        "Continue its parent thread, or use /new for a separate Max session.",
     );
     this.name = "CodexThreadDirectInputError";
   }

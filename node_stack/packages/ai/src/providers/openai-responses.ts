@@ -47,7 +47,7 @@ type OpenAIResponsesReplayOptions = SimpleStreamOptions & {
   replayResponsesItemIds?: boolean;
 } & Pick<
     BaseOpenAIStreamOptions,
-    "aurotroneCodeModeToolSurface" | "aurotroneCodeModeAllowedHostedToolTypes"
+    "maxCodeModeToolSurface" | "maxCodeModeAllowedHostedToolTypes"
   >;
 
 export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIResponsesOptions> = (
@@ -160,8 +160,8 @@ export const streamSimpleOpenAIResponses: StreamFunction<
   return streamOpenAIResponses(model, context, {
     ...base,
     authProfileId: replayOptions?.authProfileId,
-    aurotroneCodeModeToolSurface: replayOptions?.aurotroneCodeModeToolSurface,
-    aurotroneCodeModeAllowedHostedToolTypes: replayOptions?.aurotroneCodeModeAllowedHostedToolTypes,
+    maxCodeModeToolSurface: replayOptions?.maxCodeModeToolSurface,
+    maxCodeModeAllowedHostedToolTypes: replayOptions?.maxCodeModeAllowedHostedToolTypes,
     reasoningEffort: resolveOpenAISimpleReasoningEffort(model, options?.reasoning),
     replayResponsesItemIds: replayOptions?.replayResponsesItemIds,
   } satisfies OpenAIResponsesOptions);

@@ -1,12 +1,12 @@
 import { deserialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { usePlacementStoreFixture } from "./placement-store-fixture.test-support.js";
 import { sessionIdentity } from "./placement-suite.test-support.js";
@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   }),
 );
 const h = usePlacementStoreFixture(
-  () => tempDirs.make("aurotrone-session-tools-worker-"),
+  () => tempDirs.make("max-session-tools-worker-"),
   beforeAll,
 );
 beforeAll(async () => {
@@ -158,8 +158,8 @@ it("cannot fence a reopened owner's same-byte grant with a delayed uncertain out
   const previous = h.store;
   const failed = createDeferredCore<unknown>();
   const deliver = createDeferredCore();
-  const runOperation = stateWorker.runAurotroneStateWorkerOperation;
-  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
+  const runOperation = stateWorker.runMaxStateWorkerOperation;
+  vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementationOnce(
     (context, request, options) =>
       runOperation(context, request, options).catch(async (error: unknown) => {
         failed.resolve(error);

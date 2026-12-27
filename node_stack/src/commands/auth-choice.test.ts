@@ -7,7 +7,7 @@ import {
   setupAuthTestEnv,
 } from "../../test/helpers/auth-wizard.js";
 import { resolveAgentDir } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import * as providerAuthChoices from "../plugins/provider-auth-choices.js";
 import type { ProviderAuthMethod, ProviderAuthResult, ProviderPlugin } from "../plugins/types.js";
@@ -38,15 +38,15 @@ vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
   resolveDefaultAgentId: () => "main",
   resolveAgentDir: (configForTest: unknown, agentId: string) =>
-    `${process.env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state"}/agents/${agentId}/agent`,
+    `${process.env.MAX_STATE_DIR ?? "/tmp/max-state"}/agents/${agentId}/agent`,
   resolveAgentWorkspaceDir: (configForTest: unknown, agentId: string) =>
-    `/tmp/aurotrone-workspaces/${agentId}`,
+    `/tmp/max-workspaces/${agentId}`,
   resolveSessionAgentIds: () => ({ defaultAgentId: "main", sessionAgentId: "main" }),
   listAgentEntries: () => [],
 }));
 
 vi.mock("../agents/workspace.js", () => ({
-  resolveDefaultAgentWorkspaceDir: () => "/tmp/aurotrone-workspace",
+  resolveDefaultAgentWorkspaceDir: () => "/tmp/max-workspace",
 }));
 
 vi.mock("../infra/browser-open.js", () => ({
@@ -79,7 +79,7 @@ const testAuthProfileStores = vi.hoisted(
 );
 
 function resolveTestAuthStoreKey(agentDir?: string): string {
-  return agentDir?.trim() || process.env.AUROTRONE_AGENT_DIR || "__main__";
+  return agentDir?.trim() || process.env.MAX_AGENT_DIR || "__main__";
 }
 
 function readTestAuthProfileStore(agentDir?: string): {
@@ -183,8 +183,8 @@ function createFixedChoiceProvider(params: {
 
 describe("applyAuthChoice", () => {
   const lifecycle = createAuthTestLifecycle([
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_AGENT_DIR",
+    "MAX_STATE_DIR",
+    "MAX_AGENT_DIR",
     "ANTHROPIC_API_KEY",
     "OPENROUTER_API_KEY",
     "HF_TOKEN",
@@ -203,17 +203,17 @@ describe("applyAuthChoice", () => {
     testAuthProfileStores.clear();
     const stateDir = path.join(authTestRoot, `state-${++authStateCounter}`);
     const agentDir = path.join(stateDir, "agent");
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    process.env.AUROTRONE_AGENT_DIR = agentDir;
+    process.env.MAX_STATE_DIR = stateDir;
+    process.env.MAX_AGENT_DIR = agentDir;
   }
   async function readAuthProfiles() {
-    return readTestAuthProfileStore(resolveAgentDir({} as AurotroneConfig, "main"));
+    return readTestAuthProfileStore(resolveAgentDir({} as MaxConfig, "main"));
   }
   async function readAuthProfile(profileId: string) {
     return (await readAuthProfiles()).profiles?.[profileId];
   }
   function expectAuthProfileConfig(
-    result: { config: AurotroneConfig },
+    result: { config: MaxConfig },
     profileId: string,
     expected: { provider: string; mode: string },
   ) {
@@ -241,7 +241,7 @@ describe("applyAuthChoice", () => {
   let defaultProviderPlugins: ProviderPlugin[] = [];
 
   beforeAll(async () => {
-    const authTestEnv = await setupAuthTestEnv("aurotrone-auth-");
+    const authTestEnv = await setupAuthTestEnv("max-auth-");
     authTestRoot = authTestEnv.stateDir;
     authTestCleanup = authTestEnv.cleanup;
     defaultProviderPlugins = [createOpenAiProvider()];
@@ -294,7 +294,7 @@ describe("applyAuthChoice", () => {
 
     const result = await applyAuthChoice({
       authChoice: "token",
-      config: {} as AurotroneConfig,
+      config: {} as MaxConfig,
       prompter: createPrompter({}),
       runtime: createExitThrowingRuntime(),
       setDefaultModel: true,
@@ -332,7 +332,7 @@ describe("applyAuthChoice", () => {
           setDefaultModel: true,
         }),
       ).rejects.toThrow(
-        'Auth choice "legacy\\u001b[31mchoice" is no longer supported. Use "modern\\nchoice" instead, or run aurotrone onboard to choose interactively.',
+        'Auth choice "legacy\\u001b[31mchoice" is no longer supported. Use "modern\\nchoice" instead, or run max onboard to choose interactively.',
       );
     } finally {
       spy.mockRestore();
@@ -356,7 +356,7 @@ describe("applyAuthChoice", () => {
           setDefaultModel: true,
         }),
       ).rejects.toThrow(
-        'Auth choice "modelstudio-api-key" is no longer supported. Use "qwen-api-key" instead, or run aurotrone onboard to choose interactively.',
+        'Auth choice "modelstudio-api-key" is no longer supported. Use "qwen-api-key" instead, or run max onboard to choose interactively.',
       );
     } finally {
       deprecatedChoiceSpy.mockRestore();

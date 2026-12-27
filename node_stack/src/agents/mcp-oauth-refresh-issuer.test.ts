@@ -1,9 +1,9 @@
 import { auth, type FetchLike } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { withMcpOAuthBearer } from "./mcp-oauth-fetch.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { readMcpOAuthStore, type McpOAuthStore } from "./mcp-oauth-store.js";
@@ -160,11 +160,11 @@ describe("MCP OAuth refresh issuer binding", () => {
         expect((await readStore()).tokens).toMatchObject(STORED_TOKENS);
         expect((await readStore()).tokensAuthorizationServerUrl).toBe(ORIGINAL_ISSUER);
         if (order === "tokens-then-discovery") {
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
           expect((await readStore()).tokensAuthorizationServerUrl).toBe(ORIGINAL_ISSUER);
         }
-      }, "aurotrone-mcp-oauth-issuer-switch-");
+      }, "max-mcp-oauth-issuer-switch-");
     },
   );
   it("still refreshes when a new metadata URL resolves to the original issuer", async () => {
@@ -183,7 +183,7 @@ describe("MCP OAuth refresh issuer binding", () => {
       expect(network.tokenRequests[0]?.url).toBe(`${ORIGINAL_ISSUER}/token`);
       expect(network.tokenRequests[0]?.body).toContain(`refresh_token=${STORED_REFRESH}`);
       expect((await readStore()).tokens?.access_token).toBe("rotated-access");
-    }, "aurotrone-mcp-oauth-issuer-same-");
+    }, "max-mcp-oauth-issuer-same-");
   });
 
   it.each([
@@ -204,7 +204,7 @@ describe("MCP OAuth refresh issuer binding", () => {
           expect(await provider.tokens()).toBeUndefined();
         });
         expect((await readStore()).tokens).toMatchObject(STORED_TOKENS);
-      }, "aurotrone-mcp-oauth-issuer-normalization-");
+      }, "max-mcp-oauth-issuer-normalization-");
     },
   );
 
@@ -220,7 +220,7 @@ describe("MCP OAuth refresh issuer binding", () => {
       expect(network.tokenRequests).toEqual([]);
       expect((await readStore()).tokens).toMatchObject(STORED_TOKENS);
       expect((await readStore()).tokens?.issuer).toBeUndefined();
-    }, "aurotrone-mcp-oauth-issuer-upgrade-");
+    }, "max-mcp-oauth-issuer-upgrade-");
   });
 
   it.each([undefined, "replacement-client-id"])(
@@ -250,7 +250,7 @@ describe("MCP OAuth refresh issuer binding", () => {
         expect(retainedStore.tokens).toEqual(refreshedStore.tokens);
         expect(retainedStore.clientInformation).toEqual(refreshedStore.clientInformation);
         expect(retainedStore.tokensAuthorizationServerUrl).toBe(ORIGINAL_ISSUER);
-      }, "aurotrone-mcp-oauth-issuer-upgrade-challenge-");
+      }, "max-mcp-oauth-issuer-upgrade-challenge-");
     },
   );
 
@@ -285,7 +285,7 @@ describe("MCP OAuth refresh issuer binding", () => {
         client_id: "replacement-client-id",
         issuer: REPLACEMENT_ISSUER,
       });
-    }, "aurotrone-mcp-oauth-issuer-explicit-login-");
+    }, "max-mcp-oauth-issuer-explicit-login-");
   });
 
   it("fails closed for a token-only legacy store with no recoverable issuer", async () => {
@@ -299,7 +299,7 @@ describe("MCP OAuth refresh issuer binding", () => {
 
       expect(network.tokenRequests).toEqual([]);
       expect((await readStore()).tokens).toMatchObject({ refresh_token: STORED_REFRESH });
-    }, "aurotrone-mcp-oauth-issuer-tokenonly-");
+    }, "max-mcp-oauth-issuer-tokenonly-");
   });
 });
 
@@ -325,7 +325,7 @@ function storeWith(issuer: string | undefined, extra: Partial<McpOAuthStore> = {
 }
 
 function withHome(run: () => Promise<void>) {
-  return withTempHome(run, "aurotrone-mcp-oauth-issuer-required-");
+  return withTempHome(run, "max-mcp-oauth-issuer-required-");
 }
 
 describe("MCP OAuth credentials without an issuer", () => {

@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   type JsonSchemaObject,
   validateJsonSchemaValue,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { memoryConfigSchema } from "./config.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf-8"),
+  fs.readFileSync(new URL("./max.plugin.json", import.meta.url), "utf-8"),
 ) as { configSchema: JsonSchemaObject; uiHints?: Record<string, unknown> };
 
 function validate(value: unknown) {
@@ -29,8 +29,8 @@ function rejects(config: unknown, message: string) {
 
 afterEach(() => vi.unstubAllEnvs());
 it.each([undefined, "~/shared-memory/lancedb"])("resolves dbPath %s at parse time", (dbPath) => {
-  const stateDir = path.resolve("/tmp/aurotrone-state-after-import");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = path.resolve("/tmp/max-state-after-import");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   expect(parse(configWith({ dbPath })).dbPath).toBe(
     dbPath ?? path.join(stateDir, "memory", "lancedb"),
   );

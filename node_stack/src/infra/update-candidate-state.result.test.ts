@@ -19,7 +19,7 @@ async function fixture() {
       stateDir,
       ...Array<string>(24).fill("a".repeat(80)),
       `agent-${i}`,
-      "aurotrone-agent.sqlite",
+      "max-agent.sqlite",
     ),
   );
   return {
@@ -28,12 +28,12 @@ async function fixture() {
     env: {
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
       TMPDIR: root,
       XDG_CACHE_HOME: root,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     config: {
       agents: {

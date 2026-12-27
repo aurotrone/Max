@@ -1,4 +1,4 @@
-import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
+import { withFetchPreconnect } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchDiscordApplicationId,
@@ -189,7 +189,7 @@ describe("resolveDiscordPrivilegedIntentsFromFlags", () => {
       const url =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
       if (url.endsWith("/users/@me")) {
-        return jsonResponse({ id: "bot-1", username: "aurotrone" });
+        return jsonResponse({ id: "bot-1", username: "max" });
       }
       return stalledJsonResponse(init?.signal, terminated);
     });
@@ -204,7 +204,7 @@ describe("resolveDiscordPrivilegedIntentsFromFlags", () => {
     await vi.advanceTimersByTimeAsync(50);
     await expect(outerStatusResult).resolves.toMatchObject({
       ok: true,
-      bot: { id: "bot-1", username: "aurotrone" },
+      bot: { id: "bot-1", username: "max" },
     });
     expect(terminated).toHaveBeenCalledOnce();
   });

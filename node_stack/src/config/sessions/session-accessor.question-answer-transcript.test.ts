@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -18,7 +18,7 @@ import {
   createTestUserTurnTranscriptTarget,
   readTranscriptMessages,
 } from "../../sessions/user-turn-transcript.test-support.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   replaceSessionEntry,
@@ -162,7 +162,7 @@ it.each([
       if (scenario === "unrelated-user") {
         await recorder("An unrelated new turn", "unrelated").persistApproved();
       } else if (scenario === "missing-generation") {
-        const database = openAurotroneAgentDatabase({
+        const database = openMaxAgentDatabase({
           agentId: target.agentId,
           path: expectDefined(sourceAnchor, "question answer did not persist").storePath,
         });

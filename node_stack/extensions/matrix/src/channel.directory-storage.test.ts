@@ -1,7 +1,7 @@
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import * as state from "max/plugin-sdk/plugin-state-test-runtime";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { matrixPlugin } from "./channel.js";
 import { installMatrixTestRuntime } from "./test-runtime.js";
@@ -19,8 +19,8 @@ beforeEach(() => {
   for (const key of Object.keys(process.env).filter((name) => name.startsWith("MATRIX_"))) {
     vi.stubEnv(key, undefined);
   }
-  const stateDir = tempDirs.make("aurotrone-matrix-directory-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = tempDirs.make("max-matrix-directory-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   installMatrixTestRuntime({ stateDir });
   const credentials = state.createPluginStateSyncKeyedStoreForTests("matrix", {
     namespace: "credentials",

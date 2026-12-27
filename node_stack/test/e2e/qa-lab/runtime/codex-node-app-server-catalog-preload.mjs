@@ -16,7 +16,7 @@ if (
 if (isMainThread) {
   const source = new URL(import.meta.url).searchParams.get("provisioning");
   if (source) {
-    const directory = path.join(process.env.AUROTRONE_STATE_DIR, "worker-provisioning", "codex");
+    const directory = path.join(process.env.MAX_STATE_DIR, "worker-provisioning", "codex");
     fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
     const helperPath = path.join(source, "token.mjs");
     fs.writeFileSync(path.join(directory, "token.mjs"), fs.readFileSync(helperPath), {

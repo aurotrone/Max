@@ -1,15 +1,15 @@
 import { deserialize, serialize } from "node:v8";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { sleepWithAbort } from "@max/retry";
 import { createDeferredCore } from "../shared/deferred.js";
 import { notifyListeners } from "../shared/listeners.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { resolveQuarantineStorePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { resolveQuarantineStorePath } from "../state/max-state-db.paths.js";
 import {
-  retainAurotroneStateWorkerErrorPayload,
-  hydrateAurotroneStateWorkerError,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  retainMaxStateWorkerErrorPayload,
+  hydrateMaxStateWorkerError,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import {
@@ -117,7 +117,7 @@ export async function dispatchSqliteWorkerJob(
         assertStateAccess = await acquireWithWait({
           acquire: prepareAccess,
           shouldRetry: isPending,
-          deadlineMs: performance.now() + AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+          deadlineMs: performance.now() + MAX_SQLITE_BUSY_TIMEOUT_MS,
           pollIntervalMs: 10,
           sleep: (ms) => sleepWithAbort(ms, job.signal),
         });
@@ -321,16 +321,16 @@ function decodeSqliteWorkerReplyError(
     ...(error.code === undefined ? {} : { code: error.code }),
   });
   if (error.sharedState) {
-    retainAurotroneStateWorkerErrorPayload(failure, error.sharedState);
-    return hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true });
+    retainMaxStateWorkerErrorPayload(failure, error.sharedState);
+    return hydrateMaxStateWorkerError(failure, { includeOrdinary: true });
   }
   return failure;
 }
 
-function decodeSqliteWorkerCleanupError(payload: AurotroneStateWorkerErrorPayload): Error {
+function decodeSqliteWorkerCleanupError(payload: MaxStateWorkerErrorPayload): Error {
   const failure = new Error("SQLite worker native cleanup failed");
-  retainAurotroneStateWorkerErrorPayload(failure, payload);
-  return hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true });
+  retainMaxStateWorkerErrorPayload(failure, payload);
+  return hydrateMaxStateWorkerError(failure, { includeOrdinary: true });
 }
 
 export function receiveSqliteWorkerReply(

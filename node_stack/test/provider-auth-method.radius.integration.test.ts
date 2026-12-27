@@ -10,7 +10,7 @@ const { openHostBrowser, guardedFetch } = vi.hoisted(() => ({
   guardedFetch: vi.fn(),
 }));
 vi.mock("../src/infra/browser-open.js", () => ({ openUrl: openHostBrowser }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 afterEach(() => vi.clearAllMocks());
 

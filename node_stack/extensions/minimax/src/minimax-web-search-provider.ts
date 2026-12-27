@@ -1,9 +1,9 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+} from "max/plugin-sdk/provider-web-search-config-contract";
 
 const MINIMAX_CREDENTIAL_PATH = "plugins.entries.minimax.config.webSearch.apiKey";
 const MINIMAX_TOKEN_PLAN_ENV_VARS = [
@@ -34,7 +34,7 @@ export function createMiniMaxWebSearchProvider(): WebSearchProviderPlugin {
     envVars: [...MINIMAX_WEB_SEARCH_ENV_VARS],
     placeholder: "sk-cp-...",
     signupUrl: "https://platform.minimax.io/user-center/basic-information/interface-key",
-    docsUrl: "https://docs.aurotrone.ai/tools/minimax-search",
+    docsUrl: "https://docs.max.ai/tools/minimax-search",
     autoDetectOrder: 15,
     credentialPath: MINIMAX_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

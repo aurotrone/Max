@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderFastModePolicyContext } from "../plugin-sdk/provider-model-types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as lightPolicy from "../plugins/provider-public-artifacts.js";
@@ -47,7 +47,7 @@ function fastResolver(params: Parameters<typeof createModelSpeedPolicyResolver>[
   const resolve = createModelSpeedPolicyResolver(params);
   return (...args: Parameters<typeof resolve>) => resolve(...args).supportsFastMode;
 }
-function resolver(cfg: AurotroneConfig = {}) {
+function resolver(cfg: MaxConfig = {}) {
   return fastResolver({
     cfg,
     agentId: "main",
@@ -70,7 +70,7 @@ describe("private selected Fast metadata", () => {
     });
     expect(
       catalog.map((entry) => [
-        resolve(entry, available, "aurotrone"),
+        resolve(entry, available, "max"),
         resolve(entry, available, "codex"),
       ]),
     ).toEqual([
@@ -88,7 +88,7 @@ describe("private selected Fast metadata", () => {
   });
   it("uses the same model/agent parameter order as request construction", () => {
     const models = { "anthropic/claude-opus-5": { params: { serviceTier: "standard_only" } } };
-    const cases: [AurotroneConfig["agents"], boolean][] = [
+    const cases: [MaxConfig["agents"], boolean][] = [
       [
         {
           defaults: { params: { serviceTier: "auto" } },
@@ -131,7 +131,7 @@ it("derives tier recovery from the selected transport rather than catalog proven
         requestTransportOverrides: "none" as const,
       },
     };
-    expect(resolve(openai, evaluation, "aurotrone").supportsServiceTierRecovery).toBe(expected);
+    expect(resolve(openai, evaluation, "max").supportsServiceTierRecovery).toBe(expected);
     expect(resolve(openai, evaluation, "codex").supportsServiceTierRecovery).toBe(false);
   }
 });
@@ -146,7 +146,7 @@ describe("speed policy context preparation", () => {
       requestCapabilities,
       "resolveProviderFastModeRequestCapabilities",
     );
-    const native = { ...openai, nativeRuntime: "aurotrone" };
+    const native = { ...openai, nativeRuntime: "max" };
     const resolve = createModelSpeedPolicyResolver({
       cfg: {},
       agentId: "main",
@@ -205,7 +205,7 @@ describe("speed policy context preparation", () => {
       nativeRuntime: "fixture-native",
       params: { catalogOnly: true },
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           params: { source: "default", defaultOnly: 1 },
@@ -233,7 +233,7 @@ describe("speed policy context preparation", () => {
       authRequirement: "api-key" as const,
       requestTransportOverrides: "none" as const,
     };
-    expect(resolve(entry, { ...available, selectedRoute }, "aurotrone")).toStrictEqual({
+    expect(resolve(entry, { ...available, selectedRoute }, "max")).toStrictEqual({
       supportsFastMode: kind === "fast" ? true : undefined,
       serviceTiers: kind === "tiers" ? ["default", "priority"] : undefined,
       supportsServiceTierRecovery: false,
@@ -247,7 +247,7 @@ describe("speed policy context preparation", () => {
       api: selectedRoute.api,
       baseUrl: selectedRoute.baseUrl,
       authMode: "api_key",
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       modelParams: entry.params,
       params: { source: "agent", defaultOnly: 1, modelOnly: 2, agentModelOnly: 3, agentOnly: 4 },
       requestCapabilities: { endpointClass: "local", allowsAnthropicServiceTier: false },
@@ -260,14 +260,14 @@ describe("speed policy context preparation", () => {
         { ...available, selectedAuthMode: authMode, selectedRoute: { ...selectedRoute, baseUrl } },
         runtimeId,
       );
-    read("oauth", "aurotrone");
+    read("oauth", "max");
     read("api_key", "fixture-native");
-    read("api_key", "aurotrone", "https://proxy.example/v1");
+    read("api_key", "max", "https://proxy.example/v1");
     for (let index = 0; index < 3; index++) {
-      read("api_key", "aurotrone");
-      read("oauth", "aurotrone");
+      read("api_key", "max");
+      read("oauth", "max");
       read("api_key", "fixture-native");
-      read("api_key", "aurotrone", "https://proxy.example/v1");
+      read("api_key", "max", "https://proxy.example/v1");
     }
     expect(extra).toHaveBeenCalledTimes(4);
     expect(capabilities).toHaveBeenCalledTimes(4);
@@ -314,7 +314,7 @@ describe("Ultrafast fallback", () => {
     expect(
       resolveUltrafastFallback({
         model: policyModel,
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         params: {},
         authMode,
       }),
@@ -328,7 +328,7 @@ describe("Ultrafast fallback", () => {
     expect(
       resolveUltrafastFallback({
         model: model("fixture-tiers", "openai-responses", "https://tiers.example/v1"),
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         params: {},
       }),
     ).toBe("standard");
@@ -338,7 +338,7 @@ describe("Ultrafast fallback", () => {
     expect(
       resolveUltrafastFallback({
         model: platform(["default", "priority"]),
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         params: { serviceTier: "flex" },
         authMode: "api_key",
       }),

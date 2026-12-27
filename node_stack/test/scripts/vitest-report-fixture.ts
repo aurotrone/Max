@@ -100,10 +100,10 @@ export default config;`,
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     HOME: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "config/aurotrone.json"),
-    AUROTRONE_WORKSPACE_DIR: path.join(root, "workspace"),
+    MAX_HOME: path.join(root, "home"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "config/max.json"),
+    MAX_WORKSPACE_DIR: path.join(root, "workspace"),
     TMPDIR: path.join(root, "tmp"),
     TMP: path.join(root, "tmp"),
     TEMP: path.join(root, "tmp"),
@@ -120,19 +120,19 @@ export default config;`,
     NO_COLOR: "1",
     FORCE_COLOR: "0",
     TZ: "UTC",
-    AUROTRONE_TEST_PROJECTS_TIMINGS: "0",
-    AUROTRONE_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
-    ...(process.versions.bun ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
-    AUROTRONE_VITEST_MAX_WORKERS: "1",
-    AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "cache"),
-    AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "20000",
+    MAX_TEST_PROJECTS_TIMINGS: "0",
+    MAX_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
+    ...(process.versions.bun ? { MAX_BUN_PATH: process.execPath } : {}),
+    MAX_VITEST_MAX_WORKERS: "1",
+    MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "cache"),
+    MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "20000",
   };
   for (const [key, value] of Object.entries(env)) {
-    if (value?.startsWith(root) && key !== "AUROTRONE_CONFIG_PATH") {
+    if (value?.startsWith(root) && key !== "MAX_CONFIG_PATH") {
       fs.mkdirSync(value, { recursive: true });
     }
   }
-  write(env.AUROTRONE_CONFIG_PATH!, "{}");
+  write(env.MAX_CONFIG_PATH!, "{}");
 
   return async (
     mode: ReportFixtureMode,
@@ -223,12 +223,12 @@ if(output&&path.basename(path.dirname(output))==='1'&&process.argv.some(arg=>arg
     const realHomeReplay = mode === "batch-real-home";
     if (realHomeReplay) {
       env.USERPROFILE = env.HOME;
-      env.AUROTRONE_LIVE_TEST = "1";
-      env.AUROTRONE_LIVE_USE_REAL_HOME = "1";
-      env.AUROTRONE_LIVE_TEST_QUIET = "1";
-      env.AUROTRONE_VITEST_INCLUDE_FILE = path.join(root, "includes.json");
+      env.MAX_LIVE_TEST = "1";
+      env.MAX_LIVE_USE_REAL_HOME = "1";
+      env.MAX_LIVE_TEST_QUIET = "1";
+      env.MAX_VITEST_INCLUDE_FILE = path.join(root, "includes.json");
       write(
-        env.AUROTRONE_VITEST_INCLUDE_FILE,
+        env.MAX_VITEST_INCLUDE_FILE,
         JSON.stringify([path.join(root, "alpha.test.ts"), path.join(root, "beta.test.ts")]),
       );
       write(path.join(env.HOME!, "canary"), "synthetic caller home\n");
@@ -465,10 +465,10 @@ ${index === 0 ? "test('alpha/two',()=>expect(2).toBe(2));" : "test.skip('beta/sk
       writeConfig(
         path.join(root, "test/vitest/vitest.extension-telegram.config.ts"),
         "chunks",
-        `import fs from 'node:fs';const file=process.env.AUROTRONE_VITEST_INCLUDE_FILE;const config = {root:${JSON.stringify(root)},test:{name:'chunks',include:file?JSON.parse(fs.readFileSync(file,'utf8')):${JSON.stringify(files)},pool:'forks',maxWorkers:1}};`,
+        `import fs from 'node:fs';const file=process.env.MAX_VITEST_INCLUDE_FILE;const config = {root:${JSON.stringify(root)},test:{name:'chunks',include:file?JSON.parse(fs.readFileSync(file,'utf8')):${JSON.stringify(files)},pool:'forks',maxWorkers:1}};`,
       );
-      env.AUROTRONE_VITEST_INCLUDE_FILE = path.join(root, "includes.json");
-      write(env.AUROTRONE_VITEST_INCLUDE_FILE, JSON.stringify(files));
+      env.MAX_VITEST_INCLUDE_FILE = path.join(root, "includes.json");
+      write(env.MAX_VITEST_INCLUDE_FILE, JSON.stringify(files));
       targets = ["test/vitest/vitest.extension-telegram.config.ts"];
     }
     const configLoader = `--configLoader=${realHomeReplay ? "runner" : "native"}`;
@@ -665,15 +665,15 @@ await import(${JSON.stringify(pathToFileURL(sourceEntry).href)});`,
         NODE_DISABLE_COMPILE_CACHE: ["metadata", "coverage-missing"].includes(mode)
           ? "1"
           : undefined,
-        AUROTRONE_TEST_PROJECTS_PARALLEL: mode === "automatic" ? "" : isParallel ? "2" : "1",
-        AUROTRONE_TEST_PROJECTS_SERIAL: mode === "automatic" ? "" : isParallel ? "0" : "1",
-        AUROTRONE_EXTENSION_BATCH_PARALLEL: isParallel ? "2" : "1",
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH:
-          mode === "automatic" ? "" : env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH,
-        AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT:
+        MAX_TEST_PROJECTS_PARALLEL: mode === "automatic" ? "" : isParallel ? "2" : "1",
+        MAX_TEST_PROJECTS_SERIAL: mode === "automatic" ? "" : isParallel ? "0" : "1",
+        MAX_EXTENSION_BATCH_PARALLEL: isParallel ? "2" : "1",
+        MAX_VITEST_FS_MODULE_CACHE_PATH:
+          mode === "automatic" ? "" : env.MAX_VITEST_FS_MODULE_CACHE_PATH,
+        MAX_VITEST_FS_MODULE_CACHE_ROOT:
           mode === "automatic" ? path.join(root, "automatic-cache") : undefined,
-        AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS:
-          mode === "watchdog" ? "1500" : env.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS,
+        MAX_VITEST_NO_OUTPUT_TIMEOUT_MS:
+          mode === "watchdog" ? "1500" : env.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS,
         ...options.env,
       },
       env,

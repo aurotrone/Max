@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 
 export type RedactionEdit = { start: number; end: number; replacement: string };
 type RedactionPiece = { start: number; end: number; replacement?: string };

@@ -1,4 +1,4 @@
-name: aurotrone-codeql-mcp-process-tool-boundary-critical-security
+name: max-codeql-mcp-process-tool-boundary-critical-security
 
 disable-default-queries: true
 
@@ -21,9 +21,9 @@ paths:
   - src/agents/bash-tools.process*.ts
   - src/agents/exec-*.ts
   - src/agents/execution-contract.ts
-  - src/agents/aurotrone-plugin-tools.ts
-  - src/agents/aurotrone-tools.runtime.ts
-  - src/agents/aurotrone-tools.registration.ts
+  - src/agents/max-plugin-tools.ts
+  - src/agents/max-tools.runtime.ts
+  - src/agents/max-tools.registration.ts
   - src/agents/agent-tool-definition-adapter.ts
   - src/agents/agent-tools.abort.ts
   - src/agents/agent-tools.before-tool-call*.ts

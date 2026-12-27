@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   resolveAmbientOwnerAgentId,
   resolveNativeModelPrimary,
@@ -22,7 +22,7 @@ import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
 import { applyMergePatch, createMergePatch, mergePatchConflicts } from "../config/merge-patch.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { stripPendingPluginInstallRecords } from "../plugins/install-record-commit.js";
 import { createPluginCache } from "../plugins/plugin-cache.js";
@@ -189,7 +189,7 @@ async function stageCandidate(ctx: StageContext): Promise<StagedCandidate | Stag
       }
       return {
         modelRef,
-        ...(params.kind === "gemini-cli" ? {} : { agentRuntimeId: "aurotrone" }),
+        ...(params.kind === "gemini-cli" ? {} : { agentRuntimeId: "max" }),
         config: cfg,
       };
     }
@@ -384,9 +384,9 @@ async function verifyAndActivateCandidate(
     stripPendingPluginInstallRecords(prepared),
     patchOptions,
   );
-  const selectModel: (config: AurotroneConfig, previousConfig: AurotroneConfig) => AurotroneConfig =
+  const selectModel: (config: MaxConfig, previousConfig: MaxConfig) => MaxConfig =
     params.kind === "existing-model"
-      ? (config: AurotroneConfig) => config
+      ? (config: MaxConfig) => config
       : await createSystemAgentModelSelectionUpdater({
           model: staged.modelRef,
           ...(staged.modelTarget ? { modelTarget: staged.modelTarget } : {}),
@@ -395,11 +395,11 @@ async function verifyAndActivateCandidate(
           runtimeInDefaults: !params.agentId && !hasResolvedRosterBeforeMigrations(snapshot),
           ...(staged.authProfileId ? { authProfileId: staged.authProfileId } : {}),
         });
-  const buildCandidate = (base: AurotroneConfig) => {
+  const buildCandidate = (base: MaxConfig) => {
     let patched = base;
     if (!isRecord(providerPatch) || Object.keys(providerPatch).length > 0) {
       // SAFETY: The patch is derived from typed configs and preserves their config shape.
-      patched = applyMergePatch(base, providerPatch, patchOptions) as AurotroneConfig;
+      patched = applyMergePatch(base, providerPatch, patchOptions) as MaxConfig;
     }
     const selected = params.selectModel === false ? patched : selectModel(patched, base);
     return staged.pendingPluginInstalls
@@ -408,7 +408,7 @@ async function verifyAndActivateCandidate(
   };
   const candidate = buildCandidate(cfg);
   const sourceCandidate = buildCandidate(source);
-  const candidateRouteConfig = (config: AurotroneConfig) =>
+  const candidateRouteConfig = (config: MaxConfig) =>
     params.selectModel === false ? selectModel(config, config) : config;
   const { generation, metadata } = await prepareSetupVerificationGeneration(
     ctx,
@@ -422,7 +422,7 @@ async function verifyAndActivateCandidate(
     pluginMetadataPlugins: metadata.plugins,
   };
   const requestedAgentId = params.agentId ? routeAgentId : undefined;
-  const project = async (config: AurotroneConfig, sourceConfig: AurotroneConfig) => {
+  const project = async (config: MaxConfig, sourceConfig: MaxConfig) => {
     const projection = await projectInferenceRoute(
       materializeRuntimeConfig(config, { manifestRegistry: { plugins: [...metadata.plugins] } }),
       requestedAgentId,
@@ -438,9 +438,9 @@ async function verifyAndActivateCandidate(
       models: { ...projection.models, providers: Object.fromEntries(providers) },
     };
   };
-  const projectRoute = (config: AurotroneConfig, sourceConfig: AurotroneConfig) =>
+  const projectRoute = (config: MaxConfig, sourceConfig: MaxConfig) =>
     project(candidateRouteConfig(config), candidateRouteConfig(sourceConfig));
-  const resolveRoute = (config: AurotroneConfig, currentSnapshot = snapshot) =>
+  const resolveRoute = (config: MaxConfig, currentSnapshot = snapshot) =>
     resolveSystemAgentConfiguredRouteFromConfig(
       candidateRouteConfig(config),
       requestedAgentId,
@@ -661,7 +661,7 @@ async function verifyAndActivateCandidate(
       write: async (_candidate, { writeOptions, captureUndo }) => {
         const { transformConfigWithPendingPluginInstalls: transform } =
           await import("../plugins/install-record-commit.js");
-        const captureFileUndo = (base: ConfigFileSnapshot, written: AurotroneConfig) =>
+        const captureFileUndo = (base: ConfigFileSnapshot, written: MaxConfig) =>
           captureUndo(
             captureSetupInferenceFileUndo(
               {
@@ -715,8 +715,8 @@ async function verifyAndActivateCandidate(
     const after = await readSnapshot().catch(() => null);
     try {
       await appendSystemAgentAuditEntry({
-        operation: "aurotrone.setup",
-        summary: "Verified an AI access candidate through Aurotrone setup",
+        operation: "max.setup",
+        summary: "Verified an AI access candidate through Max setup",
         configPath: after?.path ?? snapshot.path,
         configHashBefore: hashConfigRaw(snapshot.raw),
         configHashAfter: after ? hashConfigRaw(after.raw) : null,
@@ -727,7 +727,7 @@ async function verifyAndActivateCandidate(
         },
       });
     } catch (error) {
-      const warning = `Inference was verified, but Aurotrone could not record its audit entry: ${formatErrorMessage(error)}`;
+      const warning = `Inference was verified, but Max could not record its audit entry: ${formatErrorMessage(error)}`;
       params.runtime.error?.(warning);
       lines.push(warning);
     }

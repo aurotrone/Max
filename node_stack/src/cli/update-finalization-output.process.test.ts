@@ -33,10 +33,10 @@ function expectText(text: string, failure: string, ...markers: string[]) {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
-const childTempDir = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-update-child-tmp-");
+const childTempDir = useAutoCleanupTempDirTracker(afterAll).make("max-update-child-tmp-");
 const fixture = resolveRuntimeWorkerUrl(updateFinalizationOutputEntrypoint);
 const doctorDiagnostics = [
-  "Aurotrone doctor",
+  "Max doctor",
   "Doctor panel diagnostic",
   "Doctor workspace diagnostic",
   "Doctor console diagnostic",
@@ -76,9 +76,9 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
     "%s preserves the output and exit contract",
     async (scenario) => {
       const repairDeadline = Object.values(repairDeadlineScenarios).includes(scenario);
-      const root = tempDirs.make("aurotrone-update-json-");
+      const root = tempDirs.make("max-update-json-");
       const state = path.join(root, "state");
-      const config = path.join(root, "aurotrone.json");
+      const config = path.join(root, "max.json");
       const workspace = path.join(root, "workspace");
       const server = net.createServer();
       await new Promise<void>((resolve, reject) => {
@@ -99,7 +99,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
         gateway: { mode: "local", port: address.port, auth: { mode: "none" } },
         plugins: { enabled: false, allow: [] },
         agents: { defaults: { workspace } },
-        logging: { file: path.join(root, "aurotrone.log") },
+        logging: { file: path.join(root, "max.log") },
       });
       const json = !scenario.startsWith("human");
       const traceExit =
@@ -127,7 +127,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
         ...(json && scenario !== "inherited-json" ? ["--json"] : []),
       ];
       const readRun = () =>
-        listUpdateRuns({ limit: 1 }, { env: { HOME: root, AUROTRONE_STATE_DIR: state } })[0];
+        listUpdateRuns({ limit: 1 }, { env: { HOME: root, MAX_STATE_DIR: state } })[0];
       let observedPhaseStart: ReturnType<typeof readRun> | undefined;
       let tracedChildPid: number | undefined;
       const interact: Parameters<typeof runCliProcessChild>[0]["interact"] =
@@ -176,11 +176,11 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
           PATH: path.dirname(testNodeExecPath),
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_CONFIG_PATH: config,
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-          AUROTRONE_GATEWAY_PORT: String(address.port),
+          MAX_HOME: root,
+          MAX_STATE_DIR: state,
+          MAX_CONFIG_PATH: config,
+          MAX_SERVICE_REPAIR_POLICY: "external",
+          MAX_GATEWAY_PORT: String(address.port),
           XDG_CONFIG_HOME: path.join(root, "xdg-config"),
           XDG_DATA_HOME: path.join(root, "xdg-data"),
           XDG_CACHE_HOME: path.join(root, "xdg-cache"),
@@ -254,8 +254,8 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
               result.stderr,
               failure,
               "Gateway started after Doctor maintenance, but readiness was not verified",
-              "aurotrone gateway status --deep",
-              "aurotrone gateway diagnostics export",
+              "max gateway status --deep",
+              "max gateway diagnostics export",
             );
           } else {
             check(result.stderr).not.toContain(
@@ -461,7 +461,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
           steps: containingStep({ step: "finalize:doctor", status: "failed", exitCode: 1 }),
         });
         const report = await prepareUpdateFailureReport(run, {
-          env: { HOME: root, AUROTRONE_STATE_DIR: state },
+          env: { HOME: root, MAX_STATE_DIR: state },
           stateDir: state,
         });
         expectText(
@@ -486,7 +486,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
                 check: "settled",
                 code: "timeout",
                 message:
-                  "Gateway readiness was not verified; service status: unknown; startup phase: waiting for managed service. Check aurotrone gateway status --deep.",
+                  "Gateway readiness was not verified; service status: unknown; startup phase: waiting for managed service. Check max gateway status --deep.",
               },
             ],
           },
@@ -498,7 +498,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
           channelsReady: false,
         });
       } else if (scenario === "doctor-warning") {
-        const warning = "Optional probe failed; run aurotrone doctor after updating.";
+        const warning = "Optional probe failed; run max doctor after updating.";
         expect(output).toMatchObject({
           status: "warning",
           postUpdate: { doctor: { status: "warning", warnings: [warning] } },

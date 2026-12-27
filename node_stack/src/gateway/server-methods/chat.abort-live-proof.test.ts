@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core";
 import { afterAll, expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { clearRuntimeConfigSnapshot } from "../../config/config.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { closeProvider, listenProvider } from "../gateway-provider-fixture.test-support.js";
@@ -19,13 +19,13 @@ import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers
 import { buildMockOpenAiResponsesProvider } from "../test-openai-responses-model.js";
 
 const disabledServices = [
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ];
 
 const REPLY_TEXT = "PR132123_COMMITTED_REPLY";
@@ -42,24 +42,24 @@ function assistantRows(events: readonly unknown[]): Array<Record<string, unknown
   });
 }
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-pr132123-proof-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-pr132123-proof-");
 
 it(
   "rejects a late abort after the same run commits its final reply",
   { timeout: 90_000 },
   async () => {
     const tempHome = tempDirs.make();
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const stateDir = path.join(tempHome, ".max");
     const workspaceDir = path.join(tempHome, "workspace");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
     const pluginDir = path.join(tempHome, "after-turn-gate");
     const env = {
       HOME: tempHome,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_GATEWAY_TOKEN: "pr132123-proof-token",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_GATEWAY_TOKEN: "pr132123-proof-token",
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
       ...Object.fromEntries(disabledServices.map((key) => [key, "1"])),
     };
     const envSnapshot = captureEnv(Object.keys(env));
@@ -99,7 +99,7 @@ it(
       const provider = buildMockOpenAiResponsesProvider(providerUrl);
       await Promise.all([
         fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           `${JSON.stringify({
             id: CONTEXT_ENGINE_ID,
             activation: { onStartup: true },
@@ -190,7 +190,7 @@ it(
         storePath: loaded.storePath,
       };
       const readReplies = async () => assistantRows(await loadTranscriptEvents(transcriptScope));
-      expect(await readReplies()).toMatchObject([{ __aurotrone: { runId: started.runId } }]);
+      expect(await readReplies()).toMatchObject([{ __max: { runId: started.runId } }]);
 
       const abort = await client.request<{ aborted?: boolean; runIds?: string[] }>(
         "chat.abort",
@@ -199,7 +199,7 @@ it(
       );
       const expectCommittedReply = async () => {
         const rows = await readReplies();
-        expect(rows.map((message) => Boolean(message.aurotroneAbort))).toEqual([false]);
+        expect(rows.map((message) => Boolean(message.maxAbort))).toEqual([false]);
       };
       await expectCommittedReply();
 
@@ -208,8 +208,8 @@ it(
       await disconnectGatewayClient(gateway.client);
       await gateway.server.close();
       gateway = undefined;
-      closeAurotroneAgentDatabasesForTest();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      closeMaxStateDatabaseForTest();
       clearSessionStoreCacheForTest();
       const replyEventStates = replyEvents.map((event) => event.state);
       expect(abort).toMatchObject({ aborted: false, runIds: [] });

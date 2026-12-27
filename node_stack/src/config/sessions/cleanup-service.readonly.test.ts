@@ -10,10 +10,10 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { runSessionsCleanup } from "./cleanup-service.js";
 import { afterCleanupRead, appendUserMessage } from "./cleanup-service.test-support.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "./session-accessor.entry.js";
@@ -43,8 +43,8 @@ const lifetime = { assertCurrent() {}, assertReadable() {} };
 let stateDir: string;
 let storePath: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-cleanup-readonly-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-cleanup-readonly-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
   maintenance.maxDiskBytes = maintenance.highWaterBytes = null;
 });
@@ -53,8 +53,8 @@ const cleanup = (opts: Parameters<typeof runSessionsCleanup>[0]["opts"] = {}) =>
 afterEach(() => {
   memorySessionActorOwners.reset();
   maintenance.mode = "enforce";
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -161,7 +161,7 @@ function withStateDatabase<T>(
   readOnly: boolean,
   run: (db: ReturnType<typeof openNodeSqliteDatabase>) => T,
 ) {
-  using state = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(), { readOnly });
+  using state = openNodeSqliteDatabase(resolveMaxStateSqlitePath(), { readOnly });
   return run(state);
 }
 const readMetadata = (_sqlitePath: string) =>
@@ -180,8 +180,8 @@ it.each([
       { sessionId: "readonly-session", updatedAt: Date.now() },
     );
     const sqlitePath = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path;
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     revokeSqliteDatabaseAdmissionsForPath(sqlitePath);
     withStateDatabase(false, (state) => state.exec("UPDATE agent_databases SET last_seen_at = 1"));
     const metadata = readMetadata(sqlitePath);
@@ -207,7 +207,7 @@ it.each([
 it.each([false, true])(
   "previews and cleans an explicit memory store without SQLite (present=%s)",
   async (present) => {
-    storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+    storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
     if (present) {
       const owner = memorySessionActorOwners.get({ agentId: "main", path: storePath });
       for (const id of ["empty", "live"]) {

@@ -1,6 +1,6 @@
 import { getPublicKey, verifyEvent, type Event } from "nostr-tools";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as fetchRuntime from "max/plugin-sdk/fetch-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("nostr-tools", async (importOriginal) => {
@@ -246,7 +246,7 @@ describe("Buzz bus lifecycle", () => {
           replyToMode,
           groups: { [CHANNEL_ID]: { requireMention: false } },
         },
-        "Aurotrone",
+        "Max",
       );
       await startTestBus({ onMessage });
       const rootId = "a".repeat(64);

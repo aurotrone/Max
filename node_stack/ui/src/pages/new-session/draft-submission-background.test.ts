@@ -9,7 +9,7 @@ afterEach(resetSubmissionMocks);
 
 function nativeBackgroundFixture(options: Parameters<typeof createDraftFixture>[0] = {}) {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
   const nativeNotifications = createNativeNotificationsCapability();
   const fixture = createDraftFixture(options);
   Object.assign(fixture.context, { nativeNotifications, basePath: "" });
@@ -270,7 +270,7 @@ it("previews a background start on its route, retries in place, and admits the r
   refused.resolve(null);
   await submission;
   const failure = context.chatSubmissions.readCreateFor(key)?.failure;
-  expect(failure?.error).toBe("Aurotrone couldn’t confirm the session was created.");
+  expect(failure?.error).toBe("Max couldn’t confirm the session was created.");
   expect(flow.message).toBe("Fix the automation timing");
   expect(flow.pendingMessage).toBeNull();
   expect(creation?.admitted).toBe(false);

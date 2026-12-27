@@ -117,7 +117,7 @@ export function createDispatchEnvironmentFixtures(generation = 1) {
   const profileSnapshot: WorkerProfile = { settings: { region: "test" } };
   const bootstrapReceipt: WorkerAdmissionHandshake = {
     bundleHash: BUNDLE_HASH,
-    aurotroneVersion: "2026.7.2",
+    maxVersion: "2026.7.2",
     protocolFeatures: [
       WORKER_EXECUTION_CONTEXT_PROTOCOL_FEATURE,
       WORKER_EXECUTION_AUTHORITY_PROTOCOL_FEATURE,

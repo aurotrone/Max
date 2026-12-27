@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { stubAuditChannelPlugin } from "./audit-channel-test-helpers.js";
 import { collectChannelSecurityFindingsCore } from "./audit-channel.js";
 
@@ -9,8 +9,8 @@ describe("security audit channel source-config fallback discord", () => {
       enabled: true,
       groupPolicy: "allowlist",
       guilds: { "123": { channels: { general: { enabled: true } } } },
-    } satisfies NonNullable<AurotroneConfig["channels"]>["discord"];
-    const sourceConfig: AurotroneConfig = {
+    } satisfies NonNullable<MaxConfig["channels"]>["discord"];
+    const sourceConfig: MaxConfig = {
       commands: { native: true },
       channels: {
         discord: {
@@ -19,7 +19,7 @@ describe("security audit channel source-config fallback discord", () => {
         },
       },
     };
-    const resolvedConfig: AurotroneConfig = {
+    const resolvedConfig: MaxConfig = {
       commands: { native: true },
       channels: { discord: sourceChannel },
     };

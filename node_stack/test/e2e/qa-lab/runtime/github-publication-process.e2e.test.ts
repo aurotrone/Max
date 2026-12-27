@@ -20,7 +20,7 @@ import {
   acquireGatewayTestWebSocket,
   closeGatewayTestWebSocket,
 } from "../../../helpers/gateway-websocket.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
   connectWireClient,
@@ -66,23 +66,23 @@ for (const scenario of ["allowed", "revoked"] as const) {
       const preload = new URL("./worker-github-api-preload.mjs", import.meta.url);
       preload.searchParams.set("fixture", github.apiBaseUrl);
       const profile = "publication-process-" + scenario;
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: profile,
         signal,
         entrypoint: ["dist/index.js", "--profile", profile],
         gatewayCommandPrefix: [process.execPath, "--import", preload.href],
         gracefulShutdownTimeoutMs: GATEWAY_RESTART_TEST_KILL_MS,
         env: {
-          AUROTRONE_PROFILE: profile,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_BUILD_PRIVATE_QA: "1",
+          MAX_PROFILE: profile,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_BUILD_PRIVATE_QA: "1",
           GH_TOKEN: SETUP_PROOF_GITHUB_TOKEN,
           GITHUB_TOKEN: undefined,
           NODE_EXTRA_CA_CERTS: github.cert,
           NO_PROXY: [process.env.NO_PROXY, "127.0.0.1", "localhost"].filter(Boolean).join(","),
           no_proxy: [process.env.no_proxy, "127.0.0.1", "localhost"].filter(Boolean).join(","),
-          AUROTRONE_PATH_BOOTSTRAPPED: "1",
+          MAX_PATH_BOOTSTRAPPED: "1",
           PATH: path.dirname(git) + path.delimiter + process.env.PATH,
           TMPDIR: root,
           XDG_CACHE_HOME: path.join(root, "cache"),
@@ -91,7 +91,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
       for (const name of SUPERVISOR_HINT_ENV_VARS) {
         delete instance.env[name];
       }
-      instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+      instance.env.MAX_GATEWAY_PORT = String(instance.port);
       const config = buildQaGatewayConfig({
         bind: "loopback",
         gatewayPort: instance.port,
@@ -104,7 +104,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
         enabledPluginIds: ["openai"],
         controlUiEnabled: false,
       });
-      config.agents!.defaults!.models![MODEL]!.agentRuntime = { id: "aurotrone" };
+      config.agents!.defaults!.models![MODEL]!.agentRuntime = { id: "max" };
       config.tools = { ...config.tools, codeMode: false, exec: { mode: "full" } };
       config.nodeHost = { workerRuns: { enabled: true } };
       config.logging = { file: path.join(root, "gateway.log") };
@@ -180,7 +180,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
             minProtocol: PROTOCOL_VERSION,
             maxProtocol: PROTOCOL_VERSION,
             client: {
-              id: "aurotrone-control-ui",
+              id: "max-control-ui",
               version: "1",
               ...(buildId ? { buildId } : {}),
               platform: "test",
@@ -445,7 +445,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
         () => operator?.stopAndWait(),
         gracefulStop,
         async () => {
-          const directory = path.join(process.cwd(), ".aurotrone/tmp/recovery-proof/process-proof");
+          const directory = path.join(process.cwd(), ".max/tmp/recovery-proof/process-proof");
           await fs.mkdir(directory, { recursive: true });
           await fs.writeFile(path.join(directory, "gateway-" + scenario + ".log"), instance.logs());
         },

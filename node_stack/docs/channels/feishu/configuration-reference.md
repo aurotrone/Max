@@ -53,8 +53,8 @@ Full configuration: [Gateway configuration](/gateway/configuration)
 | `channels.feishu.stickerSets`                                 | Searchable received-sticker keys and keywords, grouped by bot app ID                                                                    | none                                 |
 | `channels.feishu.vcAutoJoin`                                  | Join invited VC meetings after normal DM authorization                                                                                  | `false`                              |
 | `channels.feishu.dynamicAgentCreation.enabled`                | Enable automatic per-user agent creation                                                                                                | `false`                              |
-| `channels.feishu.dynamicAgentCreation.workspaceTemplate`      | Path template for dynamic agent workspaces                                                                                              | `~/.aurotrone/workspace-{agentId}`    |
-| `channels.feishu.dynamicAgentCreation.agentDirTemplate`       | Agent directory name template                                                                                                           | `~/.aurotrone/agents/{agentId}/agent` |
+| `channels.feishu.dynamicAgentCreation.workspaceTemplate`      | Path template for dynamic agent workspaces                                                                                              | `~/.max/workspace-{agentId}`    |
+| `channels.feishu.dynamicAgentCreation.agentDirTemplate`       | Agent directory name template                                                                                                           | `~/.max/agents/{agentId}/agent` |
 | `channels.feishu.dynamicAgentCreation.maxAgents`              | Maximum number of dynamic agents to create                                                                                              | unlimited                            |
 | `channels.feishu.textChunkLimit`                              | Message chunk size                                                                                                                      | `4000`                               |
 | `channels.feishu.streaming.chunkMode`                         | Chunk splitting (`length` or `newline`)                                                                                                 | `length`                             |
@@ -81,7 +81,7 @@ In webhook mode, both `channels.feishu.webhookPath` and
 beginning with `/`, such as `/feishu/events`. An optional query string is
 supported and must match exactly. Full URLs, relative paths, URL fragments, dot
 segments, and unencoded spaces or Unicode are rejected. If an existing
-configuration contains a path that is not normalized, run `aurotrone doctor --fix` to
+configuration contains a path that is not normalized, run `max doctor --fix` to
 repair it before starting the gateway.
 
 ## Gateway webhook route
@@ -109,7 +109,7 @@ verifier. Set `legacyWebhook: { port: 3100, host: "127.0.0.1" }` to select anoth
 An omitted object `host` binds to `127.0.0.1`; explicit hosts, including wildcard
 addresses, are preserved. Account entries inherit the root setting, and
 `accounts.<id>.legacyWebhook: false` disables forwarding for that account.
-Feishu requires Aurotrone 2026.9.8 or newer. The Gateway owns every webhook
+Feishu requires Max 2026.9.8 or newer. The Gateway owns every webhook
 listener, and a shared legacy socket stays open while another account still uses
 that endpoint.
 On account shutdown, authenticated responses may finish for up to five seconds,
@@ -125,7 +125,7 @@ settings. Existing `legacyWebhook` settings, including `false`, win.
 The one-shot pin preserves an existing install that omitted both old settings;
 it requires evidence of prior operation and is not applied to a fresh install.
 
-When updating from a 2026.9.6 host with these old keys, first update Aurotrone core
+When updating from a 2026.9.6 host with these old keys, first update Max core
 to 2026.9.8 or newer, which includes the plugin-update migration repair.
 Then explicitly update any pinned Feishu package to your chosen release. The core
 updater preserves explicit plugin version pins. The updated installer applies
@@ -135,7 +135,7 @@ plugin-only update leaves the previous installation and settings intact.
 
 The deprecated TypeScript `webhookPort` and `webhookHost` input fields remain
 source-compatible until the next Plugin SDK major. Runtime config uses
-`legacyWebhook`; run `aurotrone doctor --fix` to migrate the old keys.
+`legacyWebhook`; run `max doctor --fix` to migrate the old keys.
 
 To use only the Gateway port, update the Feishu callback URL or reverse-proxy
 upstream to the Gateway port and `webhookPath`, verify delivery, then remove the
@@ -145,7 +145,7 @@ for included and read-only config sources. Use `accounts.<id>.legacyWebhook: fal
 root listener. Startup and Doctor print the destination and removal instruction.
 Doctor presents healthy endpoint guidance as information and path conflicts as
 warnings; disabled accounts and WebSocket accounts receive no webhook notes.
-Aurotrone cannot update callback URLs stored in the Feishu console.
+Max cannot update callback URLs stored in the Feishu console.
 
 The exact Gateway check paths (`/health`, `/healthz`, `/ready`, `/readyz`,
 `/startup`, and `/startupz`, including query strings) cannot receive Feishu

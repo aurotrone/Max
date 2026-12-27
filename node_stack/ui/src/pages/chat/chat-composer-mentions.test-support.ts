@@ -1,4 +1,4 @@
-import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import type { UsersMentionableResult } from "@max/gateway-protocol";
 import { expect, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { HumanMention } from "../../lib/chat/chat-types.ts";

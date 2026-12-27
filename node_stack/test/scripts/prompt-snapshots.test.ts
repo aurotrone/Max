@@ -9,8 +9,8 @@ import {
 } from "../../scripts/generate-prompt-snapshots.js";
 import { deleteStalePromptSnapshotFiles } from "../../scripts/prompt-snapshot-files.js";
 import { getPluginModuleLoaderStats } from "../../src/plugins/plugin-module-loader-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../src/state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../src/state/max-state-db.paths.js";
 import {
   restoreStateDirEnv,
   setStateDirEnv,
@@ -48,15 +48,15 @@ const stateDirEnv = snapshotStateDirEnv();
 
 describe("happy path prompt snapshots", () => {
   beforeAll(async () => {
-    poisonedStateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prompt-snapshot-poison-"));
-    const databasePath = resolveAurotroneStateSqlitePath({
+    poisonedStateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-prompt-snapshot-poison-"));
+    const databasePath = resolveMaxStateSqlitePath({
       ...process.env,
-      AUROTRONE_STATE_DIR: poisonedStateRoot,
+      MAX_STATE_DIR: poisonedStateRoot,
     });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     try {
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
     } finally {
       database.close();
     }
@@ -117,7 +117,7 @@ describe("happy path prompt snapshots", () => {
         }>;
         const directFunctions = specs.filter((spec) => spec.type === "function");
         const searchableNamespace = specs.find(
-          (spec) => spec.type === "namespace" && spec.name === "aurotrone",
+          (spec) => spec.type === "namespace" && spec.name === "max",
         );
         expect(directFunctions).toEqual(
           expect.arrayContaining([expect.objectContaining({ name: "sessions_spawn" })]),
@@ -192,7 +192,7 @@ describe("happy path prompt snapshots", () => {
   });
 
   it("deletes stale generated snapshot artifacts", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prompt-snapshot-stale-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-prompt-snapshot-stale-"));
     try {
       const snapshotDir = path.join(root, CODEX_RUNTIME_HAPPY_PATH_PROMPT_SNAPSHOT_DIR);
       fs.mkdirSync(snapshotDir, { recursive: true });
@@ -237,23 +237,23 @@ describe("happy path prompt snapshots", () => {
       additionalContext: Record<string, { kind: "application" | "untrusted"; value: string }>;
     };
     expect(Object.keys(turn.additionalContext)).toEqual(
-      expect.arrayContaining(["aurotrone_current_sender", "aurotrone_temporal_context"]),
+      expect.arrayContaining(["max_current_sender", "max_temporal_context"]),
     );
     let previous = telegram.indexOf("### Developer: Codex Collaboration Mode Instructions");
     const userInput = telegram.indexOf("### User: Turn Input Text");
     const contextTexts: string[] = [];
     const keyOrder = [
-      "aurotrone_active_computer",
-      "aurotrone_current_sender",
-      "aurotrone_source_delivery",
-      "aurotrone_temporal_context",
+      "max_active_computer",
+      "max_current_sender",
+      "max_source_delivery",
+      "max_temporal_context",
     ].filter((key) => Object.hasOwn(turn.additionalContext, key));
     expect(keyOrder).toHaveLength(Object.keys(turn.additionalContext).length);
     for (const key of keyOrder) {
       const entry = turn.additionalContext[key]!;
       const role = entry.kind === "application" ? "Developer" : "User";
       const tag = entry.kind === "application" ? key : `external_${key}`;
-      const index = telegram.indexOf(`### ${role}: Aurotrone Additional Context (${key})`);
+      const index = telegram.indexOf(`### ${role}: Max Additional Context (${key})`);
       expect(index).toBeGreaterThan(previous);
       expect(index).toBeLessThan(userInput);
       const text = `<${tag}>${entry.value}</${tag}>`;
@@ -264,7 +264,7 @@ describe("happy path prompt snapshots", () => {
     const statsSection = renderedPromptSection(
       telegram,
       "### Rough Text Token Estimates",
-      "### System: Aurotrone Base Instructions",
+      "### System: Max Base Instructions",
     );
     const stats = JSON.parse(statsSection.match(/```json\n([\s\S]*?)\n```/u)![1]!) as {
       additionalContext: { chars: number };
@@ -286,16 +286,16 @@ describe("happy path prompt snapshots", () => {
       expect(turn.collaborationMode.settings.developer_instructions).toBeNull();
       const parentLocal = renderedPromptSection(
         snapshot,
-        "### Request Instructions: Aurotrone Parent-Local Context",
+        "### Request Instructions: Max Parent-Local Context",
         "### Developer: Codex Permission Instructions",
       );
-      expect(parentLocal).not.toContain("## Aurotrone Agent Soul");
+      expect(parentLocal).not.toContain("## Max Agent Soul");
       const shared = renderedPromptSection(
         snapshot,
-        "### Developer: Aurotrone Runtime Instructions",
+        "### Developer: Max Runtime Instructions",
         "### Developer: Codex Collaboration Mode Instructions",
       );
-      expect(shared).toContain("## Aurotrone Agent Soul");
+      expect(shared).toContain("## Max Agent Soul");
       for (const name of ["SOUL.md", "IDENTITY.md", "USER.md"]) {
         expect(shared).toContain("<" + name + " contents will be here>");
       }
@@ -320,7 +320,7 @@ describe("happy path prompt snapshots", () => {
       }
       expect(collaboration).not.toContain("HEARTBEAT.md");
       expect(snapshot).not.toContain("Heartbeat = useful proactive progress");
-      expect(snapshot).not.toContain("This is an Aurotrone heartbeat turn.");
+      expect(snapshot).not.toContain("This is an Max heartbeat turn.");
       expect(snapshot).not.toContain("simulatedHeartbeatWorkspaceFile");
     }
   });

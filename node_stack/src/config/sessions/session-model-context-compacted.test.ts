@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import { SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY } from "../../../packages/agent-core/src/harness/session/tool-result-pairing.js";
@@ -14,8 +14,8 @@ import {
   trackSqliteDatabaseAdmissionWorker,
 } from "../../infra/sqlite-database-admission.js";
 import { createSqliteDatabaseAdmissionRelay } from "../../infra/sqlite-worker-operation-admission.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   appendTranscriptEvent,
   appendTranscriptMessage,
@@ -147,7 +147,7 @@ const cases = [
   "forward-thinking-append",
 ] as const;
 it.each(cases)("preserves exact model bytes for %s and bounds eligible navigation", (kind) =>
-  withAurotroneTestState({ label: `compacted-model-${kind}` }, async (state) => {
+  withMaxTestState({ label: `compacted-model-${kind}` }, async (state) => {
     const scopeFor = (sessionId: string) => ({
       agentId: "main",
       sessionId,
@@ -283,10 +283,10 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
               if (turn === 1 && (kind === "pending" || kind === "placed" || rewritePrefix)) {
                 message("pending-result", {
                   role: "assistant",
-                  provider: "aurotrone",
+                  provider: "max",
                   model: "automation-result",
                   excludeFromContext: true,
-                  aurotroneModelPlacement: "pending",
+                  maxModelPlacement: "pending",
                   content: [{ type: "text", text: "Accepted background result" }],
                   timestamp: 1,
                 });
@@ -294,17 +294,17 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
               if (turn === 1 && (kind === "restart" || kind === "excluded-prefix")) {
                 add("restart", {
                   type: "custom",
-                  customType: "aurotrone.system-prompt",
+                  customType: "max.system-prompt",
                   data: { restart: true },
                 });
               }
               if (turn === 2 && kind === "excluded-prefix") {
                 message("settled", {
                   role: "assistant",
-                  provider: "aurotrone",
+                  provider: "max",
                   model: "automation-result",
                   excludeFromContext: true,
-                  aurotroneModelPlacement: "pending",
+                  maxModelPlacement: "pending",
                   content: [{ type: "text", text: "Settled background result" }],
                   timestamp: 2,
                 });
@@ -435,7 +435,7 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
       await seed(rewriteTarget);
     }
     if (kind === "missing-facts" || kind === "excluded-prefix" || kind === "stale") {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           db.prepare(
             kind === "stale"
@@ -522,7 +522,7 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
     }
     const rewritePinnedTranscript = () => {
       const resolved = resolveSqliteTranscriptScope(rewriteTarget);
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         const { db } = database;
         const latest = executeSqliteQueryTakeFirstSync(
           db,
@@ -550,7 +550,7 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
               ...event,
               message: {
                 ...event.message,
-                __aurotrone: { steerTargetRunId: "synthetic-rewrite-run" },
+                __max: { steerTargetRunId: "synthetic-rewrite-run" },
               },
             },
           },
@@ -568,7 +568,7 @@ it.each(cases)("preserves exact model bytes for %s and bounds eligible navigatio
           expected[1] = fresh(1);
         }
         if (kind === "unscoped-write" && index === 0) {
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             ({ db }) => {
               executeSqliteQuerySync(
                 db,
@@ -696,7 +696,7 @@ it.each([
   "forward",
   "prefix-forward",
 ] as const)("matches the canonical completed-turn read: %s", (kind) =>
-  withAurotroneTestState({ label: `compacted-cache-${kind}` }, async (state) => {
+  withMaxTestState({ label: `compacted-cache-${kind}` }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "cache-anchor",
@@ -756,7 +756,7 @@ it.each([
           add("reply", reply);
           add("checkpoint", {
             type: "custom",
-            customType: "aurotrone.cache-ttl",
+            customType: "max.cache-ttl",
             data: { timestamp: 5002 },
           });
           if (kind === "page" || kind === "prefix-forward") {
@@ -782,7 +782,7 @@ it.each([
       },
     ]);
     if (kind === "reuse") {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           createTranscriptEventInserter(
             db,
@@ -827,7 +827,7 @@ it.each([
     const prefixForward = kind === "prefix-forward";
     const damaged = withMiddle || prefixForward;
     if (damaged) {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           if (kind === "swapped") {
             const move = db.prepare(
@@ -897,7 +897,7 @@ it.each([
 );
 
 it("reuses unchanged navigation for a database opened after a standalone worker starts", () =>
-  withAurotroneTestState({ label: "context-standalone" }, async (state) => {
+  withMaxTestState({ label: "context-standalone" }, async (state) => {
     const target = (agentId: string) => ({
       agentId,
       sessionId: agentId,
@@ -930,7 +930,7 @@ it("reuses unchanged navigation for a database opened after a standalone worker 
   }));
 
 it("keeps discarded-prefix projected costs when there is no semantic boundary", () =>
-  withAurotroneTestState({ label: "compacted-cost-counterexample" }, async (state) => {
+  withMaxTestState({ label: "compacted-cost-counterexample" }, async (state) => {
     const outputs: string[] = [];
     for (const size of [2000, 10000]) {
       const scope = {
@@ -996,7 +996,7 @@ it("keeps discarded-prefix projected costs when there is no semantic boundary", 
   }));
 
 it("skips compacted history for messages and admitted-key seed reads while preserving unbounded model context", () =>
-  withAurotroneTestState({ label: "compacted-unbounded-readers" }, async (state) => {
+  withMaxTestState({ label: "compacted-unbounded-readers" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "unbounded-compacted",
@@ -1051,7 +1051,7 @@ it("skips compacted history for messages and admitted-key seed reads while prese
           });
           add("restart", {
             type: "custom",
-            customType: "aurotrone.system-prompt",
+            customType: "max.system-prompt",
             data: { restart: true },
           });
           add("user-admitted", {

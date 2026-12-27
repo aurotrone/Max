@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing Aurotrone release tag to receive Windows Hub installers, for example v2026.6.1
+        description: Existing Max release tag to receive Windows Hub installers, for example v2026.6.1
         required: true
         type: string
       windows_node_tag:
-        description: Exact aurotrone-windows-node release tag to promote, for example v0.6.3
+        description: Exact max-windows-node release tag to promote, for example v0.6.3
         required: true
         type: string
       expected_installer_digests:
@@ -95,31 +95,31 @@ jobs:
           $expectedDigests = $env:EXPECTED_INSTALLER_DIGESTS | ConvertFrom-Json -AsHashtable
           # Add future signed installer names, such as MSIX x64/ARM64, here.
           $requiredInstallerNames = @(
-            "AurotroneCompanion-Setup-x64.exe",
-            "AurotroneCompanion-Setup-arm64.exe"
+            "MaxCompanion-Setup-x64.exe",
+            "MaxCompanion-Setup-arm64.exe"
           )
           $allowedTargetCompanionAssetNames = @(
             $requiredInstallerNames
-            "AurotroneCompanion-SHA256SUMS.txt"
+            "MaxCompanion-SHA256SUMS.txt"
           )
           $targetRelease = gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json tagName,isDraft,isPrerelease,assets,url | ConvertFrom-Json
           if ($targetRelease.tagName -ne $env:RELEASE_TAG) {
-            throw "Aurotrone release tag mismatch: expected $env:RELEASE_TAG, got $($targetRelease.tagName)"
+            throw "Max release tag mismatch: expected $env:RELEASE_TAG, got $($targetRelease.tagName)"
           }
           $unexpectedTargetCompanionAssets = @(
             $targetRelease.assets |
               Where-Object {
-                $_.name.StartsWith("AurotroneCompanion-") -and
+                $_.name.StartsWith("MaxCompanion-") -and
                 $_.name -notin $allowedTargetCompanionAssetNames
               } |
               ForEach-Object name |
               Sort-Object
           )
           if ($unexpectedTargetCompanionAssets.Count -ne 0) {
-            throw "Target Aurotrone release contains unexpected AurotroneCompanion assets before upload: $($unexpectedTargetCompanionAssets -join ', ')"
+            throw "Target Max release contains unexpected MaxCompanion assets before upload: $($unexpectedTargetCompanionAssets -join ', ')"
           }
 
-          $sourceRelease = gh release view $env:WINDOWS_NODE_TAG --repo aurotrone/aurotrone-windows-node --json tagName,isDraft,isPrerelease,assets,url | ConvertFrom-Json
+          $sourceRelease = gh release view $env:WINDOWS_NODE_TAG --repo max/Max-windows-node --json tagName,isDraft,isPrerelease,assets,url | ConvertFrom-Json
           if ($sourceRelease.tagName -ne $env:WINDOWS_NODE_TAG) {
             throw "Windows source release tag mismatch: expected $env:WINDOWS_NODE_TAG, got $($sourceRelease.tagName)"
           }
@@ -127,7 +127,7 @@ jobs:
             throw "Windows source release must be published: $($sourceRelease.url)"
           }
           if ($stableRelease -and $sourceRelease.isPrerelease) {
-            throw "Stable Aurotrone releases require a non-prerelease Windows source release: $($sourceRelease.url)"
+            throw "Stable Max releases require a non-prerelease Windows source release: $($sourceRelease.url)"
           }
           foreach ($name in $requiredInstallerNames) {
             $sourceAssets = @($sourceRelease.assets | Where-Object name -eq $name)
@@ -150,12 +150,12 @@ jobs:
           # Add future signed installer patterns, such as MSIX x64/ARM64, here.
           # Every matched installer is signature-checked, checksummed, and promoted.
           $installerPatterns = @(
-            "AurotroneCompanion-Setup-x64.exe",
-            "AurotroneCompanion-Setup-arm64.exe"
+            "MaxCompanion-Setup-x64.exe",
+            "MaxCompanion-Setup-arm64.exe"
           )
           $downloadArgs = @(
             $env:WINDOWS_NODE_TAG,
-            "--repo", "aurotrone/aurotrone-windows-node",
+            "--repo", "max/Max-windows-node",
             "--dir", "dist"
           )
           foreach ($pattern in $installerPatterns) {
@@ -185,7 +185,7 @@ jobs:
       - name: Verify Authenticode signatures
         shell: pwsh
         run: |
-          $expectedSignerSubject = "CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US"
+          $expectedSignerSubject = "CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US"
           Get-ChildItem -LiteralPath dist -File | ForEach-Object {
             $signature = Get-AuthenticodeSignature -LiteralPath $_.FullName
             if ($signature.Status -ne "Valid") {
@@ -212,7 +212,7 @@ jobs:
             ForEach-Object {
               $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName
               "$($hash.Hash.ToLowerInvariant())  $($_.Name)"
-            } | Set-Content -Encoding utf8NoBOM -Path dist/AurotroneCompanion-SHA256SUMS.txt
+            } | Set-Content -Encoding utf8NoBOM -Path dist/MaxCompanion-SHA256SUMS.txt
 
       - name: Retain verified Windows assets
         id: verified_assets
@@ -260,7 +260,7 @@ jobs:
           digest-mismatch: error
           merge-multiple: true
           path: dist
-      - name: Upload to Aurotrone release
+      - name: Upload to Max release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -280,7 +280,7 @@ jobs:
           $targetRelease = gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json assets | ConvertFrom-Json
           $actualCompanionAssetNames = @(
             $targetRelease.assets |
-              Where-Object { $_.name.StartsWith("AurotroneCompanion-") } |
+              Where-Object { $_.name.StartsWith("MaxCompanion-") } |
               ForEach-Object name |
               Sort-Object
           )
@@ -293,7 +293,7 @@ jobs:
             $actualCompanionAssetNames.Count -ne $expectedCompanionAssetNames.Count -or
             $assetContractDiff.Count -ne 0
           ) {
-            throw "Promoted AurotroneCompanion asset names do not exactly match the current contract."
+            throw "Promoted MaxCompanion asset names do not exactly match the current contract."
           }
 
           foreach ($asset in $expectedAssets) {
@@ -306,7 +306,7 @@ jobs:
             }
           }
 
-          $manifestPath = "verified/AurotroneCompanion-SHA256SUMS.txt"
+          $manifestPath = "verified/MaxCompanion-SHA256SUMS.txt"
           $manifestEntries = @(Get-Content -LiteralPath $manifestPath | ForEach-Object {
             if ($_ -notmatch '^([A-Fa-f0-9]{64})  ([^\\/]+)$') {
               throw "Invalid Windows SHA-256 manifest entry: $_"
@@ -318,7 +318,7 @@ jobs:
           })
           $expectedInstallerNames = @(
             $expectedAssets |
-              Where-Object Name -ne "AurotroneCompanion-SHA256SUMS.txt" |
+              Where-Object Name -ne "MaxCompanion-SHA256SUMS.txt" |
               ForEach-Object Name
           )
           $manifestInstallerNames = @($manifestEntries | ForEach-Object Name | Sort-Object)

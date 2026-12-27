@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { hasErrnoCode } from "./errno.js";
 import { parseGatewayLockPayload } from "./gateway-lock-payload.js";
 import { classifyGatewayLockProcessNamespace } from "./gateway-lock-recovery-namespace.js";
@@ -17,7 +17,7 @@ const GATEWAY_STARTUP_BUDGET_MS = 5 * 60_000;
 export async function captureStalledGatewayStartup(env: NodeJS.ProcessEnv = process.env) {
   const signal = resolveSqliteInspectionSignal(getAsyncWorkSignal());
   signal?.throwIfAborted();
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const lockPath = resolveGatewayStateOwnerPath(databasePath);
   let raw: string;
   try {

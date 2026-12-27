@@ -72,5 +72,5 @@ export function describePackageStagingShortfall(
   if (!snapshot || snapshot.availableBytes >= required) {
     return null;
   }
-  return `Update refused: ${formatDiskSpaceBytes(snapshot.availableBytes)} free on the volume holding ${snapshot.checkedPath}; this package update needs about ${formatDiskSpaceBytes(required)}. Free ${formatDiskSpaceBytes(required - snapshot.availableBytes)} there, then retry aurotrone update. No changes were made.`;
+  return `Update refused: ${formatDiskSpaceBytes(snapshot.availableBytes)} free on the volume holding ${snapshot.checkedPath}; this package update needs about ${formatDiskSpaceBytes(required)}. Free ${formatDiskSpaceBytes(required - snapshot.availableBytes)} there, then retry max update. No changes were made.`;
 }

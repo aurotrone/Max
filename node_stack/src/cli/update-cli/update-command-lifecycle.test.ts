@@ -14,7 +14,7 @@ import {
 } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { VERSION } from "../../version.js";
 import {
   expectNoCalls,
@@ -111,15 +111,15 @@ vi.mock("../../plugins/plugin-lifecycle-lease.js", () => ({
   },
 }));
 
-vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
-  assertAurotroneStateWriteAllowedAtPath: vi.fn(async () => undefined),
+vi.mock("../../state/max-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/max-state-ownership-preflight.js")>()),
+  assertMaxStateWriteAllowedAtPath: vi.fn(async () => undefined),
 }));
 
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
   readPackageVersion: vi.fn(async () => "2026.8.27"),
-  resolveUpdateRoot: vi.fn(async () => "/tmp/aurotrone"),
+  resolveUpdateRoot: vi.fn(async () => "/tmp/max"),
   tryWriteCompletionCache: vi.fn(async () => "completed"),
 }));
 
@@ -220,7 +220,7 @@ function convergeCurrent(overrides: Partial<Parameters<typeof convergeUpdatePlug
       reason: "already-current",
       durationMs: 1,
     }),
-    root: "/fixture/aurotrone",
+    root: "/fixture/max",
     installKindChanged: false,
     configSnapshot: validConfigSnapshot,
     requestedChannel: null,
@@ -275,16 +275,16 @@ describe("update plugin lifecycle lease boundaries", () => {
   afterEach(cleanupUpdateCommandTest);
 
   beforeEach(async () => {
-    mocks.databasePath = path.join(dirs.make("update-lease-order-"), "state", "aurotrone.sqlite");
+    mocks.databasePath = path.join(dirs.make("update-lease-order-"), "state", "max.sqlite");
     vi.clearAllMocks();
     vi.mocked(updatePluginsAfterCoreUpdate).mockReset();
     vi.mocked(completePostCorePluginUpdate).mockReset();
     vi.mocked(continuePostCoreUpdateInFreshProcess).mockReset();
     mocks.verifyGateway.mockReset().mockResolvedValue({ ok: false, summary: "stopped-free" });
     vi.unstubAllEnvs();
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(path.dirname(mocks.databasePath)));
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", undefined);
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(path.dirname(mocks.databasePath)));
+    vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+    vi.stubEnv("MAX_UPDATE_POST_CORE", undefined);
     mocks.events = [];
     mocks.leaseActive = false;
     mocks.doctorWarnings = [];
@@ -294,7 +294,7 @@ describe("update plugin lifecycle lease boundaries", () => {
     vi.mocked(writePostCorePluginUpdateResultFile).mockReset().mockResolvedValue(undefined);
     vi.mocked(writePostCoreUpdateFailureFile).mockReset().mockResolvedValue(undefined);
     const root = dirs.make("update-lease-package-");
-    await writeFixtureJson(path.join(root, "package.json"), { name: "aurotrone" });
+    await writeFixtureJson(path.join(root, "package.json"), { name: "max" });
     vi.mocked(resolveUpdateRoot).mockResolvedValue(root);
     vi.mocked(readPackageVersion).mockResolvedValue(VERSION);
     vi.mocked(continuePostCoreUpdateInFreshProcess).mockImplementation(async () => {
@@ -419,7 +419,7 @@ describe("update plugin lifecycle lease boundaries", () => {
       mocks.interactive = interactive;
       vi.mocked(readPackageVersion).mockResolvedValue("2026.9.4");
       await writeFixtureJson(path.join(await resolveUpdateRoot(), "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.4",
       });
       const maintenance = createDoctorMaintenanceFixture();
@@ -471,7 +471,7 @@ describe("update plugin lifecycle lease boundaries", () => {
         const body = vi
           .mocked(defaultRuntime.log)
           .mock.calls.map(([value]) => String(value))
-          .find((value) => value.startsWith("# Aurotrone update failure report"));
+          .find((value) => value.startsWith("# Max update failure report"));
         expect(body).toBeDefined();
         expect(body).toContain("Reason code: doctor-failed");
         expect(body).toContain("Update mode: package");
@@ -494,7 +494,7 @@ describe("update plugin lifecycle lease boundaries", () => {
         readyz: true,
         recovery: { serviceRestartSafe: true, service: "healthy", version: "2026.9.4" },
       });
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       expect(listUpdateRuns()[0]?.steps).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ step: "finalize:doctor", status: "failed", exitCode: 23 }),
@@ -510,9 +510,9 @@ describe("update plugin lifecycle lease boundaries", () => {
   it.each([false, true])(
     "leaves rollback with the post-core driver (run ID=%s)",
     async (inherited) => {
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
+      vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
       if (inherited) {
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", createUpdateRun({ trigger: "cli" }).runId);
+        vi.stubEnv("MAX_UPDATE_RUN_ID", createUpdateRun({ trigger: "cli" }).runId);
       }
       vi.mocked(runUpdateFinalizationDoctorInFreshProcess).mockRejectedValueOnce(
         new Error("Doctor failed"),
@@ -532,14 +532,14 @@ describe("update plugin lifecycle lease boundaries", () => {
 
   it("converges an already-current installation in its changed runtime root", async () => {
     const result = await convergeCurrent({
-      result: resultFixture("/tmp/aurotrone", {
+      result: resultFixture("/tmp/max", {
         status: "skipped",
         reason: "already-current",
         before: { version: VERSION },
         after: { version: VERSION },
       }),
-      root: "/tmp/aurotrone",
-      previousInstallRoot: "/tmp/aurotrone-source",
+      root: "/tmp/max",
+      previousInstallRoot: "/tmp/max-source",
     });
     expect(mocks.events).toEqual(["target-convergence:false"]);
     expectNoCalls(updatePluginsAfterCoreUpdate, completePostCorePluginUpdate);
@@ -578,14 +578,14 @@ describe("update plugin lifecycle lease boundaries", () => {
   it.each(["live", "unset selectors"] as const)(
     "preserves the %s invocation environment through a failed phase",
     async (source) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", "/fixture/invocation-state");
-      vi.stubEnv("AUROTRONE_PROFILE", "caller-profile");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", "1");
+      vi.stubEnv("MAX_STATE_DIR", "/fixture/invocation-state");
+      vi.stubEnv("MAX_PROFILE", "caller-profile");
+      vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", "1");
       const failure = new Error("phase failed");
       const env = source === "live" ? process.env : { ...process.env };
       if (source === "unset selectors") {
-        env.AUROTRONE_PROFILE = undefined;
-        env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE = undefined;
+        env.MAX_PROFILE = undefined;
+        env.MAX_UPDATE_POST_CORE_CONVERGENCE = undefined;
       }
       let observed: NodeJS.ProcessEnv | undefined;
       try {
@@ -593,17 +593,17 @@ describe("update plugin lifecycle lease boundaries", () => {
           withOwnedManagedUpdateEnv(env, async () => {
             await Promise.resolve();
             observed = { ...process.env };
-            process.env.AUROTRONE_STATE_DIR = "/fixture/phase-state";
+            process.env.MAX_STATE_DIR = "/fixture/phase-state";
             throw failure;
           }),
         ).rejects.toBe(failure);
-        expect(observed?.AUROTRONE_STATE_DIR).toBe("/fixture/invocation-state");
-        expect(process.env.AUROTRONE_STATE_DIR).toBe("/fixture/invocation-state");
+        expect(observed?.MAX_STATE_DIR).toBe("/fixture/invocation-state");
+        expect(process.env.MAX_STATE_DIR).toBe("/fixture/invocation-state");
         if (source === "unset selectors") {
-          expect(observed).not.toHaveProperty("AUROTRONE_PROFILE");
-          expect(observed).not.toHaveProperty("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE");
-          expect(process.env.AUROTRONE_PROFILE).toBe("caller-profile");
-          expect(process.env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE).toBe("1");
+          expect(observed).not.toHaveProperty("MAX_PROFILE");
+          expect(observed).not.toHaveProperty("MAX_UPDATE_POST_CORE_CONVERGENCE");
+          expect(process.env.MAX_PROFILE).toBe("caller-profile");
+          expect(process.env.MAX_UPDATE_POST_CORE_CONVERGENCE).toBe("1");
         }
       } finally {
         vi.unstubAllEnvs();
@@ -617,9 +617,9 @@ describe("update plugin lifecycle lease boundaries", () => {
       completionOwner: "parent",
       sourceRuntimePrepared: true,
     });
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", path.join(handoff, "plugins.json"));
+    vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", path.join(handoff, "plugins.json"));
     await resumePostCoreUpdate({
-      root: "/tmp/aurotrone",
+      root: "/tmp/max",
       channel: "stable",
       opts: { yes: true },
       timeoutMs: 1_000,
@@ -647,7 +647,7 @@ describe("update plugin lifecycle lease boundaries", () => {
           },
         });
       });
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", "/fixture/post-core-result.json");
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", "/fixture/post-core-result.json");
       const publish = async () => {
         expect(finish).toHaveBeenCalledOnce();
         record("publish");
@@ -660,7 +660,7 @@ describe("update plugin lifecycle lease boundaries", () => {
         vi.mocked(updatePluginsAfterCoreUpdate).mockRejectedValueOnce(failure);
       }
       const run = resumePostCoreUpdate({
-        root: "/tmp/aurotrone",
+        root: "/tmp/max",
         channel: "stable",
         opts: { yes: true },
         timeoutMs: 1_000,
@@ -700,7 +700,7 @@ describe("update plugin lifecycle lease boundaries", () => {
       const originalError = new Error("Finalization was cancelled");
       if (phase === "recovery") {
         await writeFixtureJson(path.join(await resolveUpdateRoot(), "package.json"), {
-          name: "aurotrone",
+          name: "max",
           version: VERSION,
         });
         mocks.verifyGateway.mockImplementationOnce(async () => {
@@ -842,7 +842,7 @@ describe("update plugin lifecycle lease boundaries", () => {
     async (source) => {
       const warning =
         source === "restoration"
-          ? "Gateway was already stopped before repair; run aurotrone gateway start."
+          ? "Gateway was already stopped before repair; run max gateway start."
           : "Optional version probe timed out; recheck after restart.";
       if (source === "restoration") {
         const warnings: string[] = [];

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect } from "vitest";
 
 export function expectCronJobIdFromResponse(response: { ok?: unknown; payload?: unknown }) {

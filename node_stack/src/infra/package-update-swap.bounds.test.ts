@@ -78,14 +78,14 @@ describe("package verification bounds", () => {
   );
 
   it("keeps a fresh reader usable after a wall-clock jump forward", () =>
-    withTestDir({ prefix: "aurotrone-integrity-clock-forward-" }, async (base) => {
+    withTestDir({ prefix: "max-integrity-clock-forward-" }, async (base) => {
       const reader = createPackageIntegrityReader(1_000);
       vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
       await expect(reader.entries(base)).resolves.toEqual([]);
     }));
 
   it("expires a read on time despite a wall-clock jump backward", () =>
-    withTestDir({ prefix: "aurotrone-integrity-clock-backward-" }, async (base) => {
+    withTestDir({ prefix: "max-integrity-clock-backward-" }, async (base) => {
       let now = performance.now();
       vi.spyOn(performance, "now").mockImplementation(() => now);
       const reader = createPackageIntegrityReader(15);
@@ -100,7 +100,7 @@ describe("package verification bounds", () => {
     }));
 
   it("rehashes same-tick observations even after they age", () =>
-    withTestDir({ prefix: "aurotrone-integrity-reuse-" }, async (base) => {
+    withTestDir({ prefix: "max-integrity-reuse-" }, async (base) => {
       const clock = Date.now.bind(Date);
       let now = clock();
       vi.spyOn(Date, "now").mockImplementation(() => now);
@@ -400,7 +400,7 @@ describe("package verification bounds", () => {
 
   it("does not wait beyond the deadline for directory cleanup", ({ signal }) =>
     withSwap(async ({ params }) => {
-      await fs.unlink(path.join(params.stage.layout.binDir, "aurotrone"));
+      await fs.unlink(path.join(params.stage.layout.binDir, "max"));
       const release = createDeferredCore();
       const entered = createDeferredCore();
       let closing: Promise<void> | undefined;

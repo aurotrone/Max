@@ -1,6 +1,6 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { getPluginExecutionFrame } from "../plugins/plugin-instance-invocation.js";
 import { getPluginRegistryForContext } from "../plugins/runtime/gateway-request-scope.js";
@@ -16,7 +16,7 @@ import {
 export function resolveFallbackRateLimitModel(lookup: {
   provider: string;
   modelId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 }) {
   const config =
     lookup.cfg === getRuntimeConfigSnapshot()

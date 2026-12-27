@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { SqliteLifecycleTargetSnapshot } from "./session-accessor.sqlite-entry-equality.js";
 import {
   readExactSessionEntryRow,
@@ -12,7 +12,7 @@ import { normalizeStoreSessionKey } from "./store-entry.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function resolveLifecyclePrimaryEntry(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db">,
   target: { canonicalKey: string; storeKeys: string[] },
   options: { allowCanonicalMove?: boolean; includeWindowFacts?: true } = {},
 ): SqliteLifecycleTargetSnapshot[number] | undefined {
@@ -21,7 +21,7 @@ export function resolveLifecyclePrimaryEntry(
 }
 
 export function readLifecycleTargetSnapshot(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db">,
   target: { canonicalKey: string; storeKeys: string[] },
   options: { allowCanonicalMove?: boolean; includeWindowFacts?: true } = {},
 ): SqliteLifecycleTargetSnapshot {
@@ -45,7 +45,7 @@ export function normalizeLifecycleTarget(target: {
 }
 
 export function readSessionIdentitySnapshot(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKeys: Iterable<string>,
 ): Map<string, SessionEntry> {
   const snapshot = new Map<string, SessionEntry>();
@@ -59,7 +59,7 @@ export function readSessionIdentitySnapshot(
 }
 
 export function readSessionEntrySelectionSnapshot(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   exact: boolean,
   includeWindowFacts?: true,

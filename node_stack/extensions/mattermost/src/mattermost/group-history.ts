@@ -1,6 +1,6 @@
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { MattermostPost } from "./client.js";
 
 type Source = {

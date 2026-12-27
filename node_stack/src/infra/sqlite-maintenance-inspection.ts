@@ -1,4 +1,4 @@
-import { withMaintenanceAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly-reuse.js";
+import { withMaintenanceMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly-reuse.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { prepareSqliteReadOnlyLocation } from "./sqlite-snapshot-source.js";
@@ -8,7 +8,7 @@ export async function withSqliteReadOnlyInspection<T>(
   pathname: string,
   inspect: (db: EngineConnection) => T,
 ): Promise<T> {
-  const reused = withMaintenanceAurotroneStateDatabaseReadOnly(
+  const reused = withMaintenanceMaxStateDatabaseReadOnly(
     ({ db }) => runSqliteReadSnapshotSync(db, () => inspect(db)),
     pathname,
   );

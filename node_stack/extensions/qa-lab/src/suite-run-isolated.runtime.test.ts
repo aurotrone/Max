@@ -59,7 +59,7 @@ it.each([undefined, false])(
 );
 
 it("preserves scenario runtimes without a global override", async () => {
-  const expectedPins = ["codex", "aurotrone", undefined] as const;
+  const expectedPins = ["codex", "max", undefined] as const;
   const scenarios = expectedPins.map((runtime) =>
     makeQaSuiteTestScenario(runtime ?? "unpinned", { runtime }),
   );
@@ -76,5 +76,5 @@ it("preserves scenario runtimes without a global override", async () => {
     ),
   );
   const runtimes = Object.fromEntries(runs.map(([env, scenario]) => [scenario.id, env.runtimeId]));
-  expect(runtimes).toEqual({ codex: "codex", aurotrone: "aurotrone", unpinned: "aurotrone" });
+  expect(runtimes).toEqual({ codex: "codex", max: "max", unpinned: "max" });
 });

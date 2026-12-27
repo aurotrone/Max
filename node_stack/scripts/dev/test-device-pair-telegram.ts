@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { getRuntimeConfig } from "../../src/config/config.js";
 import { matchPluginCommand, executePluginCommand } from "../../src/plugins/commands.js";
-import { loadAurotronePlugins } from "../../src/plugins/loader.js";
+import { loadMaxPlugins } from "../../src/plugins/loader.js";
 
 type SendMessageTelegram = (
   chatId: string,
@@ -96,7 +96,7 @@ function createDefaultDeps() {
   return {
     executePluginCommand,
     getRuntimeConfig,
-    loadAurotronePlugins,
+    loadMaxPlugins,
     matchPluginCommand,
     sendMessageTelegram: async (...args: Parameters<SendMessageTelegram>) => {
       const sendMessageTelegram = await loadTelegramRuntimeSendMessage();
@@ -115,7 +115,7 @@ async function runDevicePairTelegram(
   }
 
   const cfg = deps.getRuntimeConfig();
-  deps.loadAurotronePlugins({ config: cfg });
+  deps.loadMaxPlugins({ config: cfg });
 
   const match = deps.matchPluginCommand("/pair", { channel: "telegram" });
   if (!match) {

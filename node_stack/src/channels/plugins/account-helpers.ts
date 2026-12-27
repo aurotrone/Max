@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveMergedAccountConfig } from "../../config/channel-account-config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
@@ -22,17 +22,17 @@ export function createAccountListHelpers<
     omitKeys?: Array<(keyof TConfig & string) | "defaultAccount">;
     nestedObjectKeys?: Array<keyof TConfig & string>;
     allowUnlistedDefaultAccount?: boolean;
-    additionalAccountIds?: (cfg: AurotroneConfig) => Iterable<string>;
+    additionalAccountIds?: (cfg: MaxConfig) => Iterable<string>;
     fallbackAccountIdWhenEmpty?: string | false;
     implicitDefaultAccount?: {
       channelKeys?: readonly string[];
       envVars?: readonly string[];
     };
-    hasImplicitDefaultAccount?: (cfg: AurotroneConfig) => boolean;
-    resolveImplicitAccountId?: (cfg: AurotroneConfig) => string | undefined;
+    hasImplicitDefaultAccount?: (cfg: MaxConfig) => boolean;
+    resolveImplicitAccountId?: (cfg: MaxConfig) => string | undefined;
   },
 ) {
-  function hasImplicitDefaultAccount(cfg: AurotroneConfig): boolean {
+  function hasImplicitDefaultAccount(cfg: MaxConfig): boolean {
     const channel = cfg.channels?.[channelKey] as Record<string, unknown> | undefined;
     return Boolean(
       options?.hasImplicitDefaultAccount?.(cfg) ||
@@ -45,14 +45,14 @@ export function createAccountListHelpers<
     );
   }
 
-  function resolveConfiguredDefaultAccountId(cfg: AurotroneConfig): string | undefined {
+  function resolveConfiguredDefaultAccountId(cfg: MaxConfig): string | undefined {
     const channel = cfg.channels?.[channelKey] as Record<string, unknown> | undefined;
     return normalizeOptionalAccountId(
       typeof channel?.defaultAccount === "string" ? channel.defaultAccount : undefined,
     );
   }
 
-  function listConfiguredAccountIds(cfg: AurotroneConfig): string[] {
+  function listConfiguredAccountIds(cfg: MaxConfig): string[] {
     const channel = cfg.channels?.[channelKey];
     const accounts = (channel as Record<string, unknown> | undefined)?.accounts;
     if (!accounts || typeof accounts !== "object") {
@@ -66,7 +66,7 @@ export function createAccountListHelpers<
     return normalizeUniqueStringEntries(ids.map((id) => normalizeConfiguredAccountId(id)));
   }
 
-  function listAccountIds(cfg: AurotroneConfig): string[] {
+  function listAccountIds(cfg: MaxConfig): string[] {
     return listCombinedAccountIds({
       configuredAccountIds: listConfiguredAccountIds(cfg),
       additionalAccountIds: options?.additionalAccountIds?.(cfg),
@@ -82,7 +82,7 @@ export function createAccountListHelpers<
     });
   }
 
-  function resolveDefaultAccountId(cfg: AurotroneConfig): string {
+  function resolveDefaultAccountId(cfg: MaxConfig): string {
     return resolveListedDefaultAccountId({
       accountIds: listAccountIds(cfg),
       configuredDefaultAccountId: resolveConfiguredDefaultAccountId(cfg),
@@ -94,7 +94,7 @@ export function createAccountListHelpers<
     listConfiguredAccountIds,
     listAccountIds,
     resolveDefaultAccountId,
-    resolveAccountConfig: (cfg: AurotroneConfig, accountId: string): TConfig => {
+    resolveAccountConfig: (cfg: MaxConfig, accountId: string): TConfig => {
       const channelConfig = cfg.channels?.[channelKey] as TConfig | undefined;
       const accounts = (
         channelConfig as (TConfig & { accounts?: Record<string, Partial<TConfig>> }) | undefined

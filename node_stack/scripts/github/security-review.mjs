@@ -24,7 +24,7 @@ import {
 import { reviewSecuritySensitiveChanges } from "./security-sensitive-guard.mjs";
 
 const observedCiRuns = new Map();
-const ciObservationsEnv = "AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS";
+const ciObservationsEnv = "MAX_SECURITY_REVIEW_CI_OBSERVATIONS";
 let observedCiHead;
 
 function hasCiRunIdentity(run) {
@@ -81,13 +81,13 @@ function loadCiObservations(headSha) {
 }
 
 async function writeCiObservations() {
-  if (process.env.AUROTRONE_SECURITY_REVIEW_MODE !== "prepare" || !process.env.GITHUB_OUTPUT) {
+  if (process.env.MAX_SECURITY_REVIEW_MODE !== "prepare" || !process.env.GITHUB_OUTPUT) {
     return;
   }
   const head =
     observedCiHead ??
     currentReview?.pullRequest.head.sha ??
-    process.env.AUROTRONE_SECURITY_REVIEW_HEAD_SHA;
+    process.env.MAX_SECURITY_REVIEW_HEAD_SHA;
   if (!/^[a-f0-9]{40}$/u.test(head ?? "")) {
     throw new GitHubCiEvidenceError("Invalid CI observation head.");
   }
@@ -179,7 +179,7 @@ async function ciGatePassedFromChecks(api, root, run) {
   if (!Number.isSafeInteger(run.check_suite_id) || run.check_suite_id <= 0) {
     throw new Error("CI returned an invalid check suite identity.");
   }
-  const name = "aurotrone/ci-gate";
+  const name = "max/ci-gate";
   const result = await api.request(
     `${root}/check-suites/${run.check_suite_id}/check-runs?check_name=${encodeURIComponent(name)}&filter=all&per_page=100`,
   );
@@ -237,9 +237,9 @@ async function ciGatePassedFromChecks(api, root, run) {
 async function ciState(review) {
   const { api, owner, repo, pullRequest } = review;
   loadCiObservations(pullRequest.head.sha);
-  const completedRunId = Number(process.env.AUROTRONE_SECURITY_REVIEW_CI_RUN_ID || 0);
-  const completedRunNumber = Number(process.env.AUROTRONE_SECURITY_REVIEW_CI_RUN_NUMBER || 0);
-  const completedAttempt = Number(process.env.AUROTRONE_SECURITY_REVIEW_CI_RUN_ATTEMPT || 0);
+  const completedRunId = Number(process.env.MAX_SECURITY_REVIEW_CI_RUN_ID || 0);
+  const completedRunNumber = Number(process.env.MAX_SECURITY_REVIEW_CI_RUN_NUMBER || 0);
+  const completedAttempt = Number(process.env.MAX_SECURITY_REVIEW_CI_RUN_ATTEMPT || 0);
   if (
     !Number.isSafeInteger(completedRunId) ||
     completedRunId < 0 ||
@@ -383,7 +383,7 @@ async function ciState(review) {
           throw new Error("CI did not return the complete job list.");
         }
       }
-      const gates = jobs.filter((job) => job.name === "aurotrone/ci-gate");
+      const gates = jobs.filter((job) => job.name === "max/ci-gate");
       if (
         gates.some(
           (job) =>
@@ -453,7 +453,7 @@ let recoveryReview;
 let currentReview;
 
 async function main() {
-  const mode = process.env.AUROTRONE_SECURITY_REVIEW_MODE ?? "enforce";
+  const mode = process.env.MAX_SECURITY_REVIEW_MODE ?? "enforce";
   if (!["detect", "autoscrub", "enforce", "prepare"].includes(mode)) {
     throw new Error(`Unknown security review mode: ${mode}`);
   }
@@ -599,7 +599,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         async () => {
           await main();
           if (
-            process.env.AUROTRONE_SECURITY_REVIEW_MODE === "prepare" &&
+            process.env.MAX_SECURITY_REVIEW_MODE === "prepare" &&
             currentReview &&
             !currentReview.autoscrubPending &&
             process.env.GITHUB_OUTPUT

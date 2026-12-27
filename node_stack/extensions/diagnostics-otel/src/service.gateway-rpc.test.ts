@@ -8,8 +8,8 @@ import {
   emitTrustedDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { emitInternalDiagnosticEventForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { emitInternalDiagnosticEventForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, test } from "vitest";
 import {
   collectTestMetrics,
@@ -31,7 +31,7 @@ function spanNamed(spans: ReadableSpan[], name: string) {
 }
 
 function rpcPoints(metrics: Awaited<ReturnType<typeof collectTestMetrics>>, suffix: string) {
-  return metrics.find((metric) => metric.descriptor.name === `aurotrone.gateway.rpc.${suffix}`)
+  return metrics.find((metric) => metric.descriptor.name === `max.gateway.rpc.${suffix}`)
     ?.dataPoints;
 }
 
@@ -115,18 +115,18 @@ test("exports untimed response observations on their trusted turn without counti
   emit({ type: "model.call.completed", ...turn, durationMs: 20 });
   emit({ type: "model.usage", provider: "openai", model: "test-model", usage: response.usage });
   await waitForDiagnosticEventsDrained();
-  const span = spanNamed(sdk.exporter.getFinishedSpans(), "aurotrone.model.call");
+  const span = spanNamed(sdk.exporter.getFinishedSpans(), "max.model.call");
   expect(span?.events).toHaveLength(2);
   expect(span?.events[0]).toMatchObject({
-    name: "aurotrone.model.response.observed",
+    name: "max.model.response.observed",
     attributes: {
-      "aurotrone.upstreamRequestIdHash": response.upstreamRequestIdHash,
-      "aurotrone.model_response.timestamp_source": "receipt",
-      "aurotrone.model_response.usage_source": "native-normalized",
-      "aurotrone.model_response.usage_scope": "response",
-      "aurotrone.model_call.usage.input_tokens": 6,
-      "aurotrone.model_call.usage.output_tokens": 4,
-      "aurotrone.model_call.usage.reasoning_output_tokens": 2,
+      "max.upstreamRequestIdHash": response.upstreamRequestIdHash,
+      "max.model_response.timestamp_source": "receipt",
+      "max.model_response.usage_source": "native-normalized",
+      "max.model_response.usage_scope": "response",
+      "max.model_call.usage.input_tokens": 6,
+      "max.model_call.usage.output_tokens": 4,
+      "max.model_call.usage.reasoning_output_tokens": 2,
       "gen_ai.usage.input_tokens": 10,
     },
   });
@@ -136,12 +136,12 @@ test("exports untimed response observations on their trusted turn without counti
       .getFinishedSpans()
       .map((item) => item.name)
       .toSorted(),
-  ).toEqual(["aurotrone.model.call", "aurotrone.model.usage"]);
+  ).toEqual(["max.model.call", "max.model.usage"]);
   const tokenMetrics = (await collectTestMetrics(reader)).find(
-    (metric) => metric.descriptor.name === "aurotrone.tokens",
+    (metric) => metric.descriptor.name === "max.tokens",
   );
   expect(
-    tokenMetrics?.dataPoints.find((point) => point.attributes["aurotrone.token"] === "total")?.value,
+    tokenMetrics?.dataPoints.find((point) => point.attributes["max.token"] === "total")?.value,
   ).toBe(14);
   emit(response);
   await waitForDiagnosticEventsDrained();
@@ -192,7 +192,7 @@ test("keeps runtime phase parents explicit when observations arrive under anothe
     });
     const spans = sdk.exporter.getFinishedSpans();
     const phaseNamed = (name: string) =>
-      spans.find((span) => span.attributes["aurotrone.phase"] === name)!;
+      spans.find((span) => span.attributes["max.phase"] === name)!;
     const provider = phaseNamed("sessions.catalog.list.provider");
     const planning = phaseNamed("sessions.catalog.list.planning");
     const delivery = phaseNamed("sessions.catalog.list.delivery");
@@ -206,13 +206,13 @@ test("keeps runtime phase parents explicit when observations arrive under anothe
     expect(provider.duration).toEqual([0, 25_000_000]);
     expect(planning.parentSpanContext).toBeUndefined();
     expect(planning.spanContext().traceId).not.toBe(unrelated.spanContext().traceId);
-    expect(planning.attributes["aurotrone.phase.detail.threadCpuMs"]).toBe(1.25);
-    expect(planning.attributes).not.toHaveProperty("aurotrone.phase.cpu_total_ms");
+    expect(planning.attributes["max.phase.detail.threadCpuMs"]).toBe(1.25);
+    expect(planning.attributes).not.toHaveProperty("max.phase.cpu_total_ms");
     expect(delivery.parentSpanContext).toBeUndefined();
     expect(delivery.spanContext().traceId).not.toBe(parentlessRequestTrace.traceId);
     expect(delivery.spanContext().traceId).not.toBe(unrelated.spanContext().traceId);
     expect(startup.parentSpanContext?.spanId).toBe(unrelated.spanContext().spanId);
-    expect(startup.attributes["aurotrone.phase.cpu_total_ms"]).toBe(10);
+    expect(startup.attributes["max.phase.cpu_total_ms"]).toBe(10);
   } finally {
     caller.end();
     unrelated.end();
@@ -269,16 +269,16 @@ test.each([
       expect(delivered.filter((event) => event === type)).toHaveLength(count);
     }
     for (const name of [
-      "aurotrone.gateway.rpc.response",
-      "aurotrone.model.usage",
-      "aurotrone.diagnostic.phase",
+      "max.gateway.rpc.response",
+      "max.model.usage",
+      "max.diagnostic.phase",
     ]) {
       expect(Boolean(spanNamed(sdk.exporter.getFinishedSpans(), name))).toBe(traces);
     }
     const names = (await collectTestMetrics(reader)).map((metric) => metric.descriptor.name);
     if (metricsEnabled) {
       expect(names).toEqual(
-        expect.arrayContaining(["aurotrone.gateway.rpc.first_response_ms", "aurotrone.tokens"]),
+        expect.arrayContaining(["max.gateway.rpc.first_response_ms", "max.tokens"]),
       );
     } else {
       expect(names).toEqual([]);
@@ -316,11 +316,11 @@ test("keeps parentless Gateway RPC spans out of unrelated ambient OpenTelemetry 
 
     const spans = sdk.exporter
       .getFinishedSpans()
-      .filter((span) => span.name.startsWith("aurotrone.gateway.rpc."));
+      .filter((span) => span.name.startsWith("max.gateway.rpc."));
     expect(spans.map((span) => span.name).toSorted()).toEqual([
-      "aurotrone.gateway.rpc.dispatch",
-      "aurotrone.gateway.rpc.handler",
-      "aurotrone.gateway.rpc.response",
+      "max.gateway.rpc.dispatch",
+      "max.gateway.rpc.handler",
+      "max.gateway.rpc.response",
     ]);
     for (const span of spans) {
       expect(span.parentSpanContext).toBeUndefined();
@@ -343,15 +343,15 @@ test("counts relayed Control UI export frames without starting Gateway spans", a
   emit({ ...exportRpc, phase: "response", outcome: "ok", durationMs: 5 });
   emit({ ...exportRpc, phase: "dispatch", outcome: "returned", durationMs: 5, response: "sent" });
   await waitForDiagnosticEventsDrained();
-  expectRpcPoints(await collectTestMetrics(reader, "aurotrone.gateway.rpc."), "requests", [
-    [{ "aurotrone.gateway.rpc.method": exportRpc.method }, 1],
+  expectRpcPoints(await collectTestMetrics(reader, "max.gateway.rpc."), "requests", [
+    [{ "max.gateway.rpc.method": exportRpc.method }, 1],
   ]);
   // Stopping flushes any dispatch span left open, so a leaked one shows up here.
   await service.stop?.(ctx);
   expect(
     sdk.exporter
       .getFinishedSpans()
-      .filter((span) => span.attributes["aurotrone.gateway.rpc.method"] === exportRpc.method),
+      .filter((span) => span.attributes["max.gateway.rpc.method"] === exportRpc.method),
   ).toEqual([]);
 });
 
@@ -406,11 +406,11 @@ test("exports Gateway RPC phase metrics with real SDK aggregation and upstream t
     emitDiagnosticEvent({ ...rejected, phase: "response", outcome: "ok", durationMs: 50 });
     await waitForDiagnosticEventsDrained();
 
-    const rpcMetrics = await collectTestMetrics(reader, "aurotrone.gateway.rpc.");
-    const methodAttrs = { "aurotrone.gateway.rpc.method": "sessions.list" };
+    const rpcMetrics = await collectTestMetrics(reader, "max.gateway.rpc.");
+    const methodAttrs = { "max.gateway.rpc.method": "sessions.list" };
     expectRpcPoints(rpcMetrics, "requests", [
       [methodAttrs, 1],
-      [{ "aurotrone.gateway.rpc.method": "unknown" }, 1],
+      [{ "max.gateway.rpc.method": "unknown" }, 1],
     ]);
     for (const [metric, sum] of [
       ["first_response", 250],
@@ -423,18 +423,18 @@ test("exports Gateway RPC phase metrics with real SDK aggregation and upstream t
         [methodAttrs, expect.objectContaining({ count: 1, sum })],
       ]);
       expect(
-        points?.some((point) => point.attributes["aurotrone.gateway.rpc.method"] === "unknown"),
+        points?.some((point) => point.attributes["max.gateway.rpc.method"] === "unknown"),
       ).toBe(false);
     }
     const outcomes = rpcPoints(rpcMetrics, "outcomes");
     expectRpcPoints(rpcMetrics, "first_response_ms", [
-      [{ "aurotrone.gateway.rpc.method": "health" }, expect.objectContaining({ count: 2, sum: 30 })],
+      [{ "max.gateway.rpc.method": "health" }, expect.objectContaining({ count: 2, sum: 30 })],
     ]);
     expectRpcPoints(rpcMetrics, "outcomes", [
-      [{ "aurotrone.gateway.rpc.phase": "response", "aurotrone.gateway.rpc.outcome": "ok" }, 2],
-      [{ "aurotrone.gateway.rpc.phase": "dispatch", "aurotrone.gateway.rpc.outcome": "rejected" }, 1],
+      [{ "max.gateway.rpc.phase": "response", "max.gateway.rpc.outcome": "ok" }, 2],
+      [{ "max.gateway.rpc.phase": "dispatch", "max.gateway.rpc.outcome": "rejected" }, 1],
     ]);
-    expect(outcomes?.every((point) => !("aurotrone.gateway.rpc.method" in point.attributes))).toBe(
+    expect(outcomes?.every((point) => !("max.gateway.rpc.method" in point.attributes))).toBe(
       true,
     );
     expect(
@@ -444,11 +444,11 @@ test("exports Gateway RPC phase metrics with real SDK aggregation and upstream t
     ).not.toContain(parent.traceId);
     const rpcSpans = sdk.exporter
       .getFinishedSpans()
-      .filter((span) => span.attributes["aurotrone.gateway.rpc.method"] === "sessions.list");
+      .filter((span) => span.attributes["max.gateway.rpc.method"] === "sessions.list");
     expect(rpcSpans.map((span) => span.name).toSorted()).toEqual([
-      "aurotrone.gateway.rpc.dispatch",
-      "aurotrone.gateway.rpc.handler",
-      "aurotrone.gateway.rpc.response",
+      "max.gateway.rpc.dispatch",
+      "max.gateway.rpc.handler",
+      "max.gateway.rpc.response",
     ]);
     expect(
       rpcSpans.every(
@@ -517,9 +517,9 @@ test("exports the producing agent identity on run, harness, message, tool-loop, 
     sdk.exporter
       .getFinishedSpans()
       .filter((span) => span.name === name)
-      .map((span) => span.attributes["aurotrone.agent"]);
+      .map((span) => span.attributes["max.agent"]);
   for (const name of ["run", "harness.run", "message.processed", "tool.loop", "model.call"]) {
-    expect(spanAgent(`aurotrone.${name}`)).toEqual(["ops"]);
+    expect(spanAgent(`max.${name}`)).toEqual(["ops"]);
   }
 });
 
@@ -561,7 +561,7 @@ test("adds plugin attribution only from trusted exporter-private provenance", as
 
   const usageSpans = sdk.exporter
     .getFinishedSpans()
-    .filter((span) => span.name === "aurotrone.model.usage");
+    .filter((span) => span.name === "max.model.usage");
   const modelUsageAttributes = usageSpans[0]?.attributes;
   expect(modelUsageAttributes).toMatchObject({
     "gen_ai.operation.name": "chat",
@@ -573,8 +573,8 @@ test("adds plugin attribution only from trusted exporter-private provenance", as
     "gen_ai.usage.cache_creation.input_tokens": 20,
   });
   for (const key of [
-    "aurotrone.sessionKey",
-    "aurotrone.sessionId",
+    "max.sessionKey",
+    "max.sessionId",
     "gen_ai.provider.name",
     "gen_ai.input.messages",
     "gen_ai.output.messages",
@@ -583,7 +583,7 @@ test("adds plugin attribution only from trusted exporter-private provenance", as
   }
   expect(JSON.stringify(modelUsageAttributes)).not.toContain("session-key");
   expect(usageSpans).toHaveLength(4);
-  expect(usageSpans.map((span) => span.attributes["aurotrone.plugin"])).toEqual([
+  expect(usageSpans.map((span) => span.attributes["max.plugin"])).toEqual([
     "llm-task",
     undefined,
     undefined,
@@ -598,7 +598,7 @@ test("retains event-loop and GC durations only as metrics with all preloaded SDK
     const observedParents: Array<string | undefined> = [];
     installContext();
     const installed = installTestMeter(
-      ["aurotrone.gateway.event_loop.*", "aurotrone.gc.duration_ms"].map((instrumentName) => ({
+      ["max.gateway.event_loop.*", "max.gc.duration_ms"].map((instrumentName) => ({
         instrumentName,
         attributesProcessors: [
           {
@@ -643,8 +643,8 @@ test("retains event-loop and GC durations only as metrics with all preloaded SDK
         samples
           .filter(
             (metric) =>
-              metric.descriptor.name.startsWith("aurotrone.gateway.event_loop.") ||
-              metric.descriptor.name === "aurotrone.gc.duration_ms",
+              metric.descriptor.name.startsWith("max.gateway.event_loop.") ||
+              metric.descriptor.name === "max.gc.duration_ms",
           )
           .map(
             ({ descriptor, dataPoints }) =>
@@ -683,13 +683,13 @@ test("retains event-loop and GC durations only as metrics with all preloaded SDK
       });
       await meterProvider.forceFlush();
       expect(sampleMetrics()).toMatchObject({
-        "aurotrone.gateway.event_loop.delay_max_ms": measured({ count, sum }),
-        "aurotrone.gateway.event_loop.observed_ms": measured(totalMs),
-        "aurotrone.gc.duration_ms": measured(
+        "max.gateway.event_loop.delay_max_ms": measured({ count, sum }),
+        "max.gateway.event_loop.observed_ms": measured(totalMs),
+        "max.gc.duration_ms": measured(
           { count, sum },
           {
-            "aurotrone.gc.kind": "scavenge",
-            "aurotrone.gc.thread": "main",
+            "max.gc.kind": "scavenge",
+            "max.gc.thread": "main",
           },
         ),
       });
@@ -712,7 +712,7 @@ test("retains event-loop and GC durations only as metrics with all preloaded SDK
       expect.arrayContaining([
         {},
         {},
-        { "aurotrone.gc.kind": "scavenge", "aurotrone.gc.thread": "main" },
+        { "max.gc.kind": "scavenge", "max.gc.thread": "main" },
       ]),
     );
     emitInternalDiagnosticEventForTest({
@@ -724,12 +724,12 @@ test("retains event-loop and GC durations only as metrics with all preloaded SDK
     });
     await waitForDiagnosticEventsDrained();
     await meterProvider.forceFlush();
-    expect(sampleMetrics()["aurotrone.gc.duration_ms"]?.points).toContainEqual(
+    expect(sampleMetrics()["max.gc.duration_ms"]?.points).toContainEqual(
       expect.objectContaining({
         attributes: {
-          "aurotrone.gc.kind": "mark_sweep_compact",
-          "aurotrone.gc.thread": "code-mode-node.worker.js",
-          "aurotrone.gc.worker_slot": 2,
+          "max.gc.kind": "mark_sweep_compact",
+          "max.gc.thread": "code-mode-node.worker.js",
+          "max.gc.worker_slot": 2,
         },
         value: expect.objectContaining({ count: 1, sum: 8 }),
       }),
@@ -788,14 +788,14 @@ test.each([false, true])(
     await waitForDiagnosticEventsDrained();
     const span = sdk.exporter
       .getFinishedSpans()
-      .find((entry) => entry.name === "aurotrone.harness.run");
+      .find((entry) => entry.name === "max.harness.run");
     expect(span?.events).toHaveLength(1);
     expect(span?.events[0]).toMatchObject({
-      name: "aurotrone.agent.commentary",
+      name: "max.agent.commentary",
       attributes: {
-        "aurotrone.harness.id": "codex",
-        "aurotrone.commentary.sequence": 7,
-        "aurotrone.commentary.text_length": 100,
+        "max.harness.id": "codex",
+        "max.commentary.sequence": 7,
+        "max.commentary.text_length": 100,
       },
     });
     const exported = JSON.stringify(span?.events);
@@ -869,45 +869,45 @@ test("nests request phases and SQLite worker requests under the live Gateway RPC
   await waitForDiagnosticEventsDrained();
 
   const spans = sdk.exporter.getFinishedSpans();
-  const dispatch = spanNamed(spans, "aurotrone.gateway.rpc.dispatch")!;
+  const dispatch = spanNamed(spans, "max.gateway.rpc.dispatch")!;
   const children = spans.filter(
     (span) => span.parentSpanContext?.spanId === dispatch.spanContext().spanId,
   );
   expect(dispatch.parentSpanContext).toBeUndefined();
   expect(dispatch.attributes).toMatchObject({
-    "aurotrone.gateway.rpc.method": "chat.send",
-    "aurotrone.gateway.rpc.outcome": "returned",
-    "aurotrone.gateway.rpc.response": "sent",
+    "max.gateway.rpc.method": "chat.send",
+    "max.gateway.rpc.outcome": "returned",
+    "max.gateway.rpc.response": "sent",
   });
   expect(
     children
-      .map((span) => `${span.name} ${String(span.attributes["aurotrone.phase"])}`)
+      .map((span) => `${span.name} ${String(span.attributes["max.phase"])}`)
       .toSorted((a, b) => a.localeCompare(b)),
   ).toEqual([
-    "aurotrone.diagnostic.phase chat.send.authority",
-    "aurotrone.diagnostic.phase chat.send.dispatch",
-    "aurotrone.diagnostic.phase chat.send.dispatch",
-    "aurotrone.diagnostic.phase chat.send.persist",
-    "aurotrone.sqlite.request undefined",
+    "max.diagnostic.phase chat.send.authority",
+    "max.diagnostic.phase chat.send.dispatch",
+    "max.diagnostic.phase chat.send.dispatch",
+    "max.diagnostic.phase chat.send.persist",
+    "max.sqlite.request undefined",
   ]);
   for (const child of children) {
     expect(child.spanContext().traceId).toBe(dispatch.spanContext().traceId);
   }
-  expect(spanNamed(children, "aurotrone.sqlite.request")?.attributes).toEqual({
+  expect(spanNamed(children, "max.sqlite.request")?.attributes).toEqual({
     "db.system.name": "sqlite",
-    "aurotrone.sqlite.kind": "writer",
-    "aurotrone.sqlite.request_class": "session.transcript.append",
+    "max.sqlite.kind": "writer",
+    "max.sqlite.request_class": "session.transcript.append",
   });
-  expect(spans.filter((span) => span.name === "aurotrone.sqlite.request")).toHaveLength(1);
+  expect(spans.filter((span) => span.name === "max.sqlite.request")).toHaveLength(1);
   const steer = spans.find(
     (span) =>
-      span.attributes["aurotrone.phase"] === "chat.send.detail.run_admission.steer_settlement",
+      span.attributes["max.phase"] === "chat.send.detail.run_admission.steer_settlement",
   );
   expect(steer?.parentSpanContext).toBeUndefined();
   expect(
     spans
-      .filter((span) => span.name === "aurotrone.diagnostic.phase")
-      .map((span) => span.attributes["aurotrone.phase.detail.intervalsTruncated"]),
+      .filter((span) => span.name === "max.diagnostic.phase")
+      .map((span) => span.attributes["max.phase.detail.intervalsTruncated"]),
   ).toEqual([undefined, undefined, undefined, "true", undefined]);
 });
 
@@ -926,11 +926,11 @@ test("keeps dispatch and handler span durations equal to the measured RPC timing
 
   const spans = sdk.exporter.getFinishedSpans();
   const ms = (time: readonly [number, number]) => time[0] * 1_000 + time[1] / 1_000_000;
-  const dispatch = spanNamed(spans, "aurotrone.gateway.rpc.dispatch")!;
+  const dispatch = spanNamed(spans, "max.gateway.rpc.dispatch")!;
   expect(ms(dispatch.startTime)).toBeGreaterThanOrEqual(receivedAfter - 1);
   expect(ms(dispatch.startTime)).toBeLessThanOrEqual(receivedBefore + 1);
   expect(ms(dispatch.endTime) - ms(dispatch.startTime)).toBeCloseTo(0.6, 3);
-  const handler = spanNamed(spans, "aurotrone.gateway.rpc.handler")!;
+  const handler = spanNamed(spans, "max.gateway.rpc.handler")!;
   expect(ms(handler.endTime) - ms(handler.startTime)).toBeCloseTo(7, 3);
   expect(handler.parentSpanContext).toBeUndefined();
 });
@@ -945,7 +945,7 @@ test("ends the oldest live dispatch span at its start when its completion never 
   await waitForDiagnosticEventsDrained();
   const ended = sdk.exporter
     .getFinishedSpans()
-    .filter((span) => span.name === "aurotrone.gateway.rpc.dispatch");
+    .filter((span) => span.name === "max.gateway.rpc.dispatch");
   expect(ended).toHaveLength(1);
   expect(ended[0]?.status).toMatchObject({ message: "completion not observed" });
   expect(ended[0]?.duration).toEqual([0, 0]);
@@ -970,20 +970,20 @@ test("keeps a message dispatch that shares the request trace separate from the R
   await waitForDiagnosticEventsDrained();
 
   const spans = sdk.exporter.getFinishedSpans();
-  const dispatches = spans.filter((span) => span.name === "aurotrone.gateway.rpc.dispatch");
-  const messages = spans.filter((span) => span.name === "aurotrone.message.processed");
+  const dispatches = spans.filter((span) => span.name === "max.gateway.rpc.dispatch");
+  const messages = spans.filter((span) => span.name === "max.message.processed");
   expect(dispatches).toHaveLength(1);
   expect(messages).toHaveLength(1);
   expect(dispatches[0]?.attributes).toMatchObject({
-    "aurotrone.gateway.rpc.method": "chat.send",
-    "aurotrone.gateway.rpc.outcome": "returned",
+    "max.gateway.rpc.method": "chat.send",
+    "max.gateway.rpc.outcome": "returned",
   });
-  expect(dispatches[0]?.attributes["aurotrone.channel"]).toBeUndefined();
+  expect(dispatches[0]?.attributes["max.channel"]).toBeUndefined();
   expect(messages[0]?.attributes).toMatchObject({
-    "aurotrone.channel": "webchat",
-    "aurotrone.outcome": "completed",
+    "max.channel": "webchat",
+    "max.outcome": "completed",
   });
-  expect(messages[0]?.attributes["aurotrone.gateway.rpc.method"]).toBeUndefined();
+  expect(messages[0]?.attributes["max.gateway.rpc.method"]).toBeUndefined();
 });
 
 test("ends a live RPC dispatch span when the exporter stops", async () => {
@@ -993,16 +993,16 @@ test("ends a live RPC dispatch span when the exporter stops", async () => {
   emit({ ...healthRpc, method: "chat.send", trace: request, phase: "received" });
   await waitForDiagnosticEventsDrained();
   expect(
-    sdk.exporter.getFinishedSpans().filter((span) => span.name === "aurotrone.gateway.rpc.dispatch"),
+    sdk.exporter.getFinishedSpans().filter((span) => span.name === "max.gateway.rpc.dispatch"),
   ).toHaveLength(0);
 
   await service.stop?.(ctx);
 
   const dispatches = sdk.exporter
     .getFinishedSpans()
-    .filter((span) => span.name === "aurotrone.gateway.rpc.dispatch");
+    .filter((span) => span.name === "max.gateway.rpc.dispatch");
   expect(dispatches).toHaveLength(1);
-  expect(dispatches[0]?.attributes["aurotrone.gateway.rpc.method"]).toBe("chat.send");
+  expect(dispatches[0]?.attributes["max.gateway.rpc.method"]).toBe("chat.send");
   expect(dispatches[0]?.parentSpanContext).toBeUndefined();
 });
 
@@ -1034,8 +1034,8 @@ test("parents run SQLite work under the message span once the RPC dispatch has c
   await waitForDiagnosticEventsDrained();
 
   const spans = sdk.exporter.getFinishedSpans();
-  const message = spans.find((span) => span.name === "aurotrone.message.processed");
-  const sqlite = spans.find((span) => span.name === "aurotrone.sqlite.request");
+  const message = spans.find((span) => span.name === "max.message.processed");
+  const sqlite = spans.find((span) => span.name === "max.sqlite.request");
   expect(message).toBeDefined();
   expect(sqlite?.parentSpanContext?.spanId).toBe(message?.spanContext().spanId);
 });
@@ -1073,20 +1073,20 @@ test("exports SQLite wait, commit and checkpoint timing with the lock holder", a
   emit({ ...rpc, ...dispatched(50) });
   await waitForDiagnosticEventsDrained();
 
-  expect(spanNamed(sdk.exporter.getFinishedSpans(), "aurotrone.sqlite.request")?.attributes).toEqual(
+  expect(spanNamed(sdk.exporter.getFinishedSpans(), "max.sqlite.request")?.attributes).toEqual(
     {
       "db.system.name": "sqlite",
-      "aurotrone.sqlite.kind": "writer",
-      "aurotrone.sqlite.request_class": "session.transcript.append",
-      "aurotrone.sqlite.queue_wait_ms": 4.3,
-      "aurotrone.sqlite.delivery_ms": 1,
-      "aurotrone.sqlite.admission_wait_ms": 3,
-      "aurotrone.sqlite.lock_wait_ms": 2,
-      "aurotrone.sqlite.execute_ms": 20,
-      "aurotrone.sqlite.commit_ms": 6,
-      "aurotrone.sqlite.native_commit_ms": 5,
-      "aurotrone.sqlite.wal_checkpoint_ms": 4,
-      "aurotrone.sqlite.lock_holder_operation": "session.compact",
+      "max.sqlite.kind": "writer",
+      "max.sqlite.request_class": "session.transcript.append",
+      "max.sqlite.queue_wait_ms": 4.3,
+      "max.sqlite.delivery_ms": 1,
+      "max.sqlite.admission_wait_ms": 3,
+      "max.sqlite.lock_wait_ms": 2,
+      "max.sqlite.execute_ms": 20,
+      "max.sqlite.commit_ms": 6,
+      "max.sqlite.native_commit_ms": 5,
+      "max.sqlite.wal_checkpoint_ms": 4,
+      "max.sqlite.lock_holder_operation": "session.compact",
     },
   );
 });
@@ -1120,16 +1120,16 @@ test("exports a plugin reload as its own root and links calls it interrupted", a
 
   const spans = sdk.exporter.getFinishedSpans();
   const phaseSpan = (name: string) =>
-    spans.find((span) => span.attributes["aurotrone.phase"] === name)!;
+    spans.find((span) => span.attributes["max.phase"] === name)!;
   const root = phaseSpan("gateway.plugin_reload");
   const interrupted = phaseSpan("gateway.plugin_reload.interrupted_call");
   expect(root.parentSpanContext).toBeUndefined();
   expect(root.attributes).toEqual({
-    "aurotrone.phase": "gateway.plugin_reload",
-    "aurotrone.phase.detail.trigger": "reload",
-    "aurotrone.phase.detail.outcome": "applied",
-    "aurotrone.phase.detail.pluginIds": "demo",
+    "max.phase": "gateway.plugin_reload",
+    "max.phase.detail.trigger": "reload",
+    "max.phase.detail.outcome": "applied",
+    "max.phase.detail.pluginIds": "demo",
   });
-  expect(interrupted.attributes).not.toHaveProperty("aurotrone.phase.detail.linkSpanId");
+  expect(interrupted.attributes).not.toHaveProperty("max.phase.detail.linkSpanId");
   expect(interrupted.links.map((link) => link.context.spanId)).toEqual([root.spanContext().spanId]);
 });

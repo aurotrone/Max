@@ -1,6 +1,6 @@
 # Performance
 
-Delete unnecessary work before batching or caching; follow the [performance workflow](../../aurotrone-performance/SKILL.md). Check the installed `ui/node_modules/solid-js/CHEATSHEET.md` and types for exact APIs. The upstream [Solid 2 migration guide](https://github.com/solidjs/solid/blob/next/documentation/solid-2.0/MIGRATION.md) explains the model; the installed version owns the contract.
+Delete unnecessary work before batching or caching; follow the [performance workflow](../../max-performance/SKILL.md). Check the installed `ui/node_modules/solid-js/CHEATSHEET.md` and types for exact APIs. The upstream [Solid 2 migration guide](https://github.com/solidjs/solid/blob/next/documentation/solid-2.0/MIGRATION.md) explains the model; the installed version owns the contract.
 
 ## Startup bundle
 

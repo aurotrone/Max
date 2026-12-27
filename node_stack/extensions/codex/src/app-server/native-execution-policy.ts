@@ -3,20 +3,20 @@ import {
   isSubagentSessionKey,
   resolveSubagentCapabilities,
   type resolveSandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   resolveAgentConfig,
   tryResolveDefaultAgentId,
-} from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { resolvePreparedSandboxRuntimeStatus } from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeAgentId, parseAgentSessionKey } from "max/plugin-sdk/routing";
+import { resolvePreparedSandboxRuntimeStatus } from "max/plugin-sdk/sandbox";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
   type PreparedSessionSourceAssertion,
-} from "aurotrone/plugin-sdk/session-binding-runtime";
-import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-binding-runtime";
+import type { SessionEntry } from "max/plugin-sdk/session-store-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 
 type ExecHost = "sandbox" | "gateway" | "node";
@@ -203,7 +203,7 @@ export function resolveCodexNodeExecToolOverrides(
 }
 
 export function resolveCodexNativeExecutionPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionEntry: SessionEntry | null;
   sessionKey?: string;
   sessionId?: string;
@@ -259,7 +259,7 @@ export function resolveCodexNativeExecutionPolicy(params: {
     ...(effectiveExecHost === "node"
       ? {
           blockReason:
-            "Aurotrone exec host=node is active for this session. Codex app-server native execution cannot route shell, filesystem, MCP, or app-backed work through the selected Aurotrone node.",
+            "Max exec host=node is active for this session. Codex app-server native execution cannot route shell, filesystem, MCP, or app-backed work through the selected Max node.",
         }
       : {}),
   };
@@ -294,10 +294,10 @@ export function formatCodexNativeNodeExecBlock(params: {
   reason?: string;
 }): string {
   return [
-    `Codex-native ${params.surface} is unavailable because Aurotrone exec host=node is active for this session.`,
+    `Codex-native ${params.surface} is unavailable because Max exec host=node is active for this session.`,
     params.reason ??
-      "Codex app-server native execution cannot route execution through the selected Aurotrone node.",
-    "Use a normal Codex harness turn so Aurotrone exec/process tools run on the node, or switch exec host to gateway for native Codex app-server execution.",
+      "Codex app-server native execution cannot route execution through the selected Max node.",
+    "Use a normal Codex harness turn so Max exec/process tools run on the node, or switch exec host to gateway for native Codex app-server execution.",
   ].join(" ");
 }
 

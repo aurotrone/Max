@@ -3,35 +3,35 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { assertSessionStoreMigrationComplete } from "../config/sessions/startup-migration.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDoctorContributionHealthChecks } from "../flows/doctor-health-contributions.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { listExistingAgentDatabaseTargets } from "../infra/session-sqlite-migration-readers.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 describe("Doctor agent database admission", () => {
   it("reports a refused agent without changing either copy and clears after file repair", async () => {
     const stateDir = fs.realpathSync.native(tempDirs.make("doctor-agent-admission-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const cfg: AurotroneConfig = {
+    const env = { MAX_STATE_DIR: stateDir };
+    const cfg: MaxConfig = {
       agents: { entries: { main: {}, cleaner: {} } },
     };
-    const ownerPath = openAurotroneAgentDatabase({ agentId: "main", env }).path;
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
-    const copyPath = path.join(stateDir, "agents", "cleaner", "agent", "aurotrone-agent.sqlite");
+    const ownerPath = openMaxAgentDatabase({ agentId: "main", env }).path;
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
+    const copyPath = path.join(stateDir, "agents", "cleaner", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(copyPath), { recursive: true });
     fs.copyFileSync(ownerPath, copyPath, fs.constants.COPYFILE_EXCL);
     const { DatabaseSync } = requireNodeSqlite();
@@ -64,7 +64,7 @@ describe("Doctor agent database admission", () => {
     expect(findings[0]?.message).toContain(copyPath);
     expect([fs.readFileSync(ownerPath), fs.readFileSync(copyPath)]).toEqual(before);
 
-    await assertAurotroneDatabasesReady({ config: cfg, env, operation: "gateway-startup" });
+    await assertMaxDatabasesReady({ config: cfg, env, operation: "gateway-startup" });
     expect(listExistingAgentDatabaseTargets(cfg, env).map((target) => target.agentId)).toEqual([
       "main",
     ]);

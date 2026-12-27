@@ -57,7 +57,7 @@ function compileFixture(root: string, entry: string[], options: Parameters<typeo
     dts: false,
     clean: false,
     treeshake: false,
-    deps: { neverBundle: ["acorn", "pako", "libdeflate", "@aurotrone/fs-safe"] },
+    deps: { neverBundle: ["acorn", "pako", "libdeflate", "@max/fs-safe"] },
     outExtensions: () => ({ js: ".js" }),
     outputOptions: { entryFileNames: "[name].js", chunkFileNames: "[name].js" },
     logLevel: "silent",
@@ -92,7 +92,7 @@ describe("Control UI performance budgets", () => {
   }
   const preload = (file: string) => `<link rel="modulepreload" href="./assets/${file}">`;
   const routeTemplate = (route: string, links: string[]) =>
-    `<template data-aurotrone-route-preloads="${route}">${links.join("")}</template>`;
+    `<template data-max-route-preloads="${route}">${links.join("")}</template>`;
   function expectReportText(report: string, ...parts: string[]) {
     for (const part of parts) {
       expect(report).toContain(part);
@@ -115,7 +115,7 @@ describe("Control UI performance budgets", () => {
     });
   }
 
-  function createDistFixture(distDir = tempDirs.make("aurotrone-control-ui-performance-")) {
+  function createDistFixture(distDir = tempDirs.make("max-control-ui-performance-")) {
     const assetsDir = path.join(distDir, "assets");
     fs.mkdirSync(assetsDir, { recursive: true });
     const writeAsset = (file: string, raw: number, gzip = raw, brotli = gzip) =>
@@ -134,7 +134,7 @@ describe("Control UI performance budgets", () => {
   }
 
   function createCliFixture(startupCssGzipBytes = 15, deferredCssGzipBytes = 15) {
-    const rootDir = tempDirs.make("aurotrone-control-ui-budget-cli-");
+    const rootDir = tempDirs.make("max-control-ui-budget-cli-");
     fs.mkdirSync(path.join(rootDir, "node_modules"));
     for (const dependency of [
       "node_modules/acorn",
@@ -333,7 +333,7 @@ describe("Control UI performance budgets", () => {
         `const p={pluginId:"example",revision:"${revision}",bundledDistribution:{packageName:"demo",packageVersion:"1"},entry:"${root}/index.mjs",styles:["${root}/style.css"],imports:[]};${extra}`,
       ).startup.js;
     };
-    for (const prefix of ["", "/assets/", "/aurotrone/assets/", "https://cdn.example/assets/"]) {
+    for (const prefix of ["", "/assets/", "/max/assets/", "https://cdn.example/assets/"]) {
       const original = plugin(prefix, "a".repeat(64));
       const revised = plugin(prefix, digest);
       expect(revised.gzipBytes).toBe(original.gzipBytes);
@@ -871,10 +871,10 @@ export default {
     fs.writeFileSync(path.join(outDir, ".build-inputs.json"), JSON.stringify(
       [...this.getModuleIds()].filter((file) => path.isAbsolute(file) && !file.includes("node_modules/")).map((file) => path.relative(path.resolve(import.meta.dirname, ".."), file))
     ));
-    fs.appendFileSync(process.env.AUROTRONE_TEST_BUILD_IDENTITY_CAPTURE, JSON.stringify({
+    fs.appendFileSync(process.env.MAX_TEST_BUILD_IDENTITY_CAPTURE, JSON.stringify({
       phase: "vite",
-      sourceRootMatches: process.env.AUROTRONE_DEV_SOURCE_ROOT === path.resolve(import.meta.dirname, ".."),
-      identity: ["GIT_COMMIT", "AUROTRONE_BUILD_TIMESTAMP", "GIT_BRANCH", "AUROTRONE_CONTROL_UI_BUILD_ID", "AUROTRONE_CONTROL_UI_RELEASE_BUILD"].map((key) => process.env[key]),
+      sourceRootMatches: process.env.MAX_DEV_SOURCE_ROOT === path.resolve(import.meta.dirname, ".."),
+      identity: ["GIT_COMMIT", "MAX_BUILD_TIMESTAMP", "GIT_BRANCH", "MAX_CONTROL_UI_BUILD_ID", "MAX_CONTROL_UI_RELEASE_BUILD"].map((key) => process.env[key]),
       gitDisabled: !fs.existsSync(process.env.GIT_DIR ?? "") && spawnSync("git", ["rev-parse", "HEAD"]).status !== 0,
       packageVersion: JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8")).version,
       entryCode: Object.values(bundle).find((output) => output.type === "chunk" && output.isEntry).code,
@@ -975,7 +975,7 @@ export default {
           return [name, `link:${owner ? "../" : ""}${vendor}`] as const;
         }),
       );
-    const rootTools = toolLinks("", ["acorn", "tsx", "@aurotrone/fs-safe", "pako", "tar", "yaml"]);
+    const rootTools = toolLinks("", ["acorn", "tsx", "@max/fs-safe", "pako", "tar", "yaml"]);
     const rootManifest = (version: string, dependencies: Record<string, string> = {}) =>
       manifest("package.json", {
         name: "ui-budget-proof",
@@ -1028,7 +1028,7 @@ import path from "node:path";
 import { message } from "../packages/styles/native.mjs";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 if (isDirectRunUrl(process.argv[1], import.meta.url)) {
-if (process.argv[2] !== "sourcePerformance" || process.env.AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS !== "1") throw new Error("unqualified native preparation");
+if (process.argv[2] !== "sourcePerformance" || process.env.MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS !== "1") throw new Error("unqualified native preparation");
 const root = path.resolve(import.meta.dirname, "..");
 const settings = spawnSync(process.execPath, ["--import", path.join(root, "scripts/tsx.mjs"), path.join(root, "scripts/build-plugin-control-ui.mts"), "--prepare-settings", root], { env: process.env, stdio: "inherit" });
 if (settings.error || settings.signal || settings.status !== 0) throw new Error("native Settings preparation failed");
@@ -1036,7 +1036,7 @@ const packageVersion = JSON.parse(fs.readFileSync(path.join(root, "package.json"
 const output = path.join(root, "dist/extensions/fixture/dist/control-ui");
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, "runtime.js"), "globalThis.nativeDistribution = " + JSON.stringify({ packageVersion, workspace: message }) + ";");
-fs.appendFileSync(process.env.AUROTRONE_TEST_BUILD_IDENTITY_CAPTURE, JSON.stringify({ phase: "prepare", packageVersion, workspace: message, sourceRootMatches: process.env.AUROTRONE_DEV_SOURCE_ROOT === root, workerDeployBundle: process.env.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE }) + "\\n");
+fs.appendFileSync(process.env.MAX_TEST_BUILD_IDENTITY_CAPTURE, JSON.stringify({ phase: "prepare", packageVersion, workspace: message, sourceRootMatches: process.env.MAX_DEV_SOURCE_ROOT === root, workerDeployBundle: process.env.MAX_BUILD_WORKER_DEPLOY_BUNDLE }) + "\\n");
 }
 `,
       "packages/styles/main.js":
@@ -1052,7 +1052,7 @@ import path from "node:path";
 const output = path.join(process.argv[3], "dist/extensions/fixture");
 fs.mkdirSync(path.join(output, "dist/control-ui"), { recursive: true });
 fs.writeFileSync(path.join(output, "package.json"), '{"name":"fixture"}');
-fs.writeFileSync(path.join(output, "aurotrone.plugin.json"), '{"id":"fixture","controlUi":{"entry":"dist/control-ui/index.js"}}');
+fs.writeFileSync(path.join(output, "max.plugin.json"), '{"id":"fixture","controlUi":{"entry":"dist/control-ui/index.js"}}');
 fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presenter");
 `,
     })) {
@@ -1116,7 +1116,7 @@ fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presente
           ...env,
           GITHUB_ACTIONS: "",
           GITHUB_STEP_SUMMARY: "",
-          AUROTRONE_TEST_BUILD_IDENTITY_CAPTURE: identityCapture,
+          MAX_TEST_BUILD_IDENTITY_CAPTURE: identityCapture,
           TMPDIR: scratch,
           TMP: scratch,
           TEMP: scratch,
@@ -1126,7 +1126,7 @@ fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presente
       const output = `${result.stdout}${result.stderr}`;
       expect(result, output).toMatchObject({ error: undefined, status });
       expect(
-        fs.readdirSync(scratch).filter((name) => name.startsWith("aurotrone-ui-performance-base-")),
+        fs.readdirSync(scratch).filter((name) => name.startsWith("max-ui-performance-base-")),
       ).toEqual([]);
       return { ...result, output };
     };
@@ -1205,7 +1205,7 @@ fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presente
         const { output } = await repo.runComparison(repo.base, 1, {
           PNPM_CONFIG_MODULES_DIR: externalModules,
           PNPM_CONFIG_VIRTUAL_STORE_DIR: path.join(externalModules, ".pnpm"),
-          AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE: workerDeployBundle,
+          MAX_BUILD_WORKER_DEPLOY_BUNDLE: workerDeployBundle,
         });
         expect(
           repo.readIdentityEvents().filter((entry) => entry.phase === "prepare"),
@@ -1258,13 +1258,13 @@ fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presente
     {},
     async (repo) => {
       const nativeManifest = JSON.parse(
-        fs.readFileSync(repo.at("node_modules/@aurotrone/fs-safe/package.json"), "utf8"),
+        fs.readFileSync(repo.at("node_modules/@max/fs-safe/package.json"), "utf8"),
       ) as { optionalDependencies: Record<string, string> };
       const bytes = Buffer.from("pinned native archive fixture");
       const integrity = `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
       const digest = createHash("sha256").update(integrity).digest("hex");
       const pins = ["darwin-arm64", "darwin-x64"].map((target) => {
-        const name = `@aurotrone/fs-safe-${target}`;
+        const name = `@max/fs-safe-${target}`;
         const version = nativeManifest.optionalDependencies[name];
         if (!version) {
           throw new Error(`Missing native archive pin: ${name}`);
@@ -1354,8 +1354,8 @@ if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version
     {},
     async (repo) => {
       const manifest = JSON.parse(fs.readFileSync(repo.at("package.json"), "utf8"));
-      const nativeDependency = manifest.dependencies["@aurotrone/fs-safe"];
-      delete manifest.dependencies["@aurotrone/fs-safe"];
+      const nativeDependency = manifest.dependencies["@max/fs-safe"];
+      delete manifest.dependencies["@max/fs-safe"];
       repo.write("package.json", JSON.stringify(manifest));
       await repo.install();
       const preparation = fs.readFileSync(repo.at("scripts/build-all.mts"), "utf8");
@@ -1364,15 +1364,15 @@ if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version
         preparation.replace(
           'const root = path.resolve(import.meta.dirname, "..");',
           `const root = path.resolve(import.meta.dirname, "..");
-if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version === "1.0.1" && fs.existsSync(path.join(root, "node_modules/@aurotrone/fs-safe/package.json"))) throw new Error("historical native package unexpectedly installed");`,
+if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version === "1.0.1" && fs.existsSync(path.join(root, "node_modules/@max/fs-safe/package.json"))) throw new Error("historical native package unexpectedly installed");`,
         ),
       );
       const base = await repo.commit("historical source without native package");
-      manifest.dependencies["@aurotrone/fs-safe"] = nativeDependency;
+      manifest.dependencies["@max/fs-safe"] = nativeDependency;
       repo.write("package.json", JSON.stringify({ ...manifest, version: "1.0.2" }));
       await repo.install();
       await repo.commit("candidate retains its required native package");
-      expect(fs.existsSync(repo.at("node_modules/@aurotrone/fs-safe/package.json"))).toBe(true);
+      expect(fs.existsSync(repo.at("node_modules/@max/fs-safe/package.json"))).toBe(true);
       const { output } = await repo.runComparison(base, 0);
       expect(output).not.toContain("absolute budgets without a differential comparison");
       expect(repo.readIdentityEvents()).toMatchObject([
@@ -1391,7 +1391,7 @@ if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version
       const scratchAlias = path.join(repo.temporaryRoot, "scratch-alias");
       fs.symlinkSync(path.join(repo.temporaryRoot, "scratch"), scratchAlias, "junction");
       const { output } = await repo.runComparison(repo.base, 0, {
-        AUROTRONE_DEV_SOURCE_ROOT: repo.root,
+        MAX_DEV_SOURCE_ROOT: repo.root,
         TMPDIR: scratchAlias,
         TMP: scratchAlias,
         TEMP: scratchAlias,

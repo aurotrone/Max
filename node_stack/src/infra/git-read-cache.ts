@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runWithGatewayDetachedWorkContinuation } from "../process/gateway-work-admission.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -532,7 +532,7 @@ type GitReadRuntime = { caches?: ReturnType<typeof createReadCaches>; closing?: 
 
 function runtime(): GitReadRuntime {
   return resolveGlobalSingleton<GitReadRuntime>(
-    Symbol.for("aurotrone.gitReadCache"),
+    Symbol.for("max.gitReadCache"),
     () => ({}),
     (state) => {
       state.closing ??= Promise.resolve()

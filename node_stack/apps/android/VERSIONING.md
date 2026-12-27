@@ -1,4 +1,4 @@
-# Aurotrone Android Versioning
+# Max Android Versioning
 
 Google Play releases calculate their version and build numbers for each run.
 There is no independently pinned Android version. Local builds derive their
@@ -12,8 +12,8 @@ protected APK workflow remains available for APK builds and legacy recovery.
 - Candidates reuse the highest revision for `G` until that revision is public on either the phone or Wear production track. The next candidate then advances the revision. A new Gateway version starts at revision `0`; an existing legacy public release of the same `G` counts as revision `0`. After revision `9` becomes public, advance the Gateway version.
 - `buildNumber` starts at `1` for each revision and increases for each candidate. It identifies an attempt independently of the public version and native Android codes.
 - Store `versionCode` values are sequential integers. Given the highest live APK/AAB code, recorded store code, or legacy cutover code, the next phone code is `max + 1` and Wear is `max + 2`. Both must be at most `2,100,000,000`. Store codes no longer pack a date or reserve two-digit form-factor ranges.
-- Google Play releases save `schemaVersion: 2`, `gatewayVersion`, `revision`, `buildNumber`, `version`, `versionCode`, `wearVersionCode`, `legacyMaxVersionCode`, `sourceSha`, and `releaseNotesBaselines` in `android-plan.json`. `AUROTRONE_ANDROID_RELEASE_PLAN` selects that file for the build; its source SHA must match the checked-out commit.
-- Store release notes are generated with OpenAI from source changes since each form factor's public release. `AUROTRONE_MOBILE_RELEASE_NOTES` selects the saved notes JSON artifact, bound to the source SHA and planned release identity.
+- Google Play releases save `schemaVersion: 2`, `gatewayVersion`, `revision`, `buildNumber`, `version`, `versionCode`, `wearVersionCode`, `legacyMaxVersionCode`, `sourceSha`, and `releaseNotesBaselines` in `android-plan.json`. `MAX_ANDROID_RELEASE_PLAN` selects that file for the build; its source SHA must match the checked-out commit.
+- Store release notes are generated with OpenAI from source changes since each form factor's public release. `MAX_MOBILE_RELEASE_NOTES` selects the saved notes JSON artifact, bound to the source SHA and planned release identity.
 - Local builds and ordinary archives derive their defaults at build time from the root `package.json`: version `YYYY.M.P`, phone code `YYYYMMPP01`, and Wear code equal to the phone code plus `50`. A root-package correction suffix `-N` advances the phone code by `N`; prerelease suffixes do not change the local code. These defaults are for development and local validation, not a substitute for a planned Play release. No separate Android version manifest or generated version-properties file is maintained.
 - Store uploads use the saved generated release notes, not a separately pinned Android changelog version.
 
@@ -53,7 +53,7 @@ Store releases also run every **Monday at 11:00 AM Pacific**, using
 manual `release` path below, including qualification, phone/Wear screenshots,
 and the `android-store-release` environment. It is independent of
 `ANDROID_INTERNAL_ENABLED`. Only weekly store runs send Discord results; see
-[weekly mobile releases](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
+[weekly mobile releases](https://github.com/max/Max/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
 for notification setup and scheduling behavior.
 
 Both operations fetch the selected commit's complete ancestry without fetching
@@ -140,7 +140,7 @@ To configure unattended runs:
 4. Create a Firebase tester group and its self-service invitation link. Set
    `FIREBASE_APP_ID` and `FIREBASE_TESTER_GROUPS` (comma-separated group aliases)
    consistently in the workflow and local environment. The workflow uses the
-   existing Aurotrone app and `android-daily` group. The Firebase JSON key belongs
+   existing Max app and `android-daily` group. The Firebase JSON key belongs
    to a dedicated service account with `roles/firebaseappdistro.admin` on the
    Firebase project. No Firebase SDK or configuration file is needed in the app.
 5. From `main`, run **Android Store Release** with `operation=internal` and verify
@@ -260,23 +260,23 @@ Successful Play build uploads create a non-tag Git ref that records the source
 commit for the uploaded store build:
 
 ```text
-refs/aurotrone/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>
+refs/max/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>
 ```
 
 Example:
 
 ```text
-refs/aurotrone/mobile-releases/android/v2/2026.9.4/0/1/2026090452-2026090453
+refs/max/mobile-releases/android/v2/2026.9.4/0/1/2026090452-2026090453
 ```
 
 These refs are intentionally outside `refs/tags/*` and `refs/heads/*`. They do
 not appear on GitHub release or tag pages, and they do not participate in the
-core Aurotrone release machinery.
+core Max release machinery.
 
 Before the first new-format upload, the lane creates one marker:
 
 ```text
-refs/aurotrone/mobile-releases/android/cutover-v2/<legacyMaxCode>
+refs/max/mobile-releases/android/cutover-v2/<legacyMaxCode>
 ```
 
 The marker records the highest legacy uploaded code, or `0` if there are no
@@ -344,14 +344,14 @@ From a clean checkout of the plan's `sourceSha`, with the usual archive toolchai
 and signing assets available, run:
 
 ```bash
-AUROTRONE_ANDROID_RELEASE_PLAN=/absolute/path/to/recovery/android-plan.json \
-AUROTRONE_MOBILE_RELEASE_NOTES=/absolute/path/to/recovery/release-notes.json \
+MAX_ANDROID_RELEASE_PLAN=/absolute/path/to/recovery/android-plan.json \
+MAX_MOBILE_RELEASE_NOTES=/absolute/path/to/recovery/release-notes.json \
 pnpm android:release:archive
 ```
 
 This builds with the saved version and phone/Wear codes without querying Play
 for another pair or uploading artifacts. It refuses a plan for a different
-source commit. Without `AUROTRONE_ANDROID_RELEASE_PLAN`, the archive command uses
+source commit. Without `MAX_ANDROID_RELEASE_PLAN`, the archive command uses
 defaults derived from the root package version. The successful release ref also
 records the source commit and encodes the Gateway version, revision, build number,
 and both native codes.
@@ -362,7 +362,7 @@ and both native codes.
 
 `sync:pull` decrypts the Play upload keystore and Gradle signing properties into `apps/android/build/release-signing/`. That directory is gitignored, and Fastlane exports the materialized values as Gradle project properties for the current release command.
 
-If `MATCH_PASSWORD` is not set, the existing manual Gradle-property signing path still works: provide `AUROTRONE_ANDROID_STORE_FILE`, `AUROTRONE_ANDROID_STORE_PASSWORD`, `AUROTRONE_ANDROID_KEY_ALIAS`, and `AUROTRONE_ANDROID_KEY_PASSWORD` through your local Gradle user properties before running release tasks.
+If `MATCH_PASSWORD` is not set, the existing manual Gradle-property signing path still works: provide `MAX_ANDROID_STORE_FILE`, `MAX_ANDROID_STORE_PASSWORD`, `MAX_ANDROID_KEY_ALIAS`, and `MAX_ANDROID_KEY_PASSWORD` through your local Gradle user properties before running release tasks.
 
 Agent-driven releases must not use those lower-level signing and upload surfaces
 to bypass a failed `pnpm android:release:upload` attempt. Report the failing

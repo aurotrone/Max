@@ -80,12 +80,12 @@ whether the tool is available. Subagent and non-owner restrictions still apply.
 | `group:memory`     | `memory_search`, `memory_get`, `personal_instructions`                                                                                                                                                                                                                                                                                                                |
 | `group:web`        | `web_search`, `web_fetch`, `x_search`                                                                                                                                                                                                                                                                                                                                 |
 | `group:ui`         | `browser`, `screen`, `theme`, `dashboard`, `terminal`, `portal`, `canvas`, `show_widget`                                                                                                                                                                                                                                                                              |
-| `group:automation` | `automations` (`cron` alias), `gateway`, `plugins`, `aurotrone`                                                                                                                                                                                                                                                                                                        |
+| `group:automation` | `automations` (`cron` alias), `gateway`, `plugins`, `max`                                                                                                                                                                                                                                                                                                        |
 | `group:messaging`  | `message`                                                                                                                                                                                                                                                                                                                                                             |
 | `group:nodes`      | `nodes`, `computer`, `mobile_ui`                                                                                                                                                                                                                                                                                                                                      |
 | `group:agents`     | `decision_evaluate`, `agents_list`, `get_goal`, `create_goal`, `update_goal`, `progress_card`, `ask_user`, `skill_workshop`, `skill_library`, `skills_search`, `skills_read`                                                                                                                                                                                          |
 | `group:media`      | `view_image`, `image_generate`, `music_generate`, `video_generate`, `tts`, `pdf`                                                                                                                                                                                                                                                                                      |
-| `group:aurotrone`   | All built-in tools above except `ls`/`read`/`write`/`edit`/`apply_patch`/`exec`/`process`/`canvas` (excludes plugin tools)                                                                                                                                                                                                                                            |
+| `group:max`   | All built-in tools above except `ls`/`read`/`write`/`edit`/`apply_patch`/`exec`/`process`/`canvas` (excludes plugin tools)                                                                                                                                                                                                                                            |
 | `group:plugins`    | Tools owned by loaded plugins, including configured MCP servers exposed through `bundle-mcp`                                                                                                                                                                                                                                                                          |
 
 `group:github` covers only the built-in GitHub tools, so denying it turns off
@@ -99,17 +99,17 @@ group. To remove them, deny the plugin id `github` or disable the plugin with
 
 The tools are offered only when the initiating operator surface can receive and action Gateway task-suggestion events. Channel sessions and local/embedded TUI sessions do not receive them; channel transports need a portable typed task action before they can safely expose this flow. Suggestions are process-local and disappear when the Gateway restarts. Both tools remain in the `coding` profile and `group:sessions`, so normal `tools.allow` and `tools.deny` policy configures them automatically when the surface supports them.
 
-`aurotrone` delegates Aurotrone setup and repair. It belongs to both
-`group:automation` and `group:aurotrone`, so existing group allows and denies now
-include this helper. Group denies override an explicit `aurotrone` allow. The
+`max` delegates Max setup and repair. It belongs to both
+`group:automation` and `group:max`, so existing group allows and denies now
+include this helper. Group denies override an explicit `max` allow. The
 helper is not added to `minimal`, `coding`, or `messaging`; use `tools.alsoAllow`
 to select it with a restricted profile. Catalog discovery does not bypass its
 owner, sandbox, direct-call, or execution permission checks.
 
-`pdf` belongs to both `group:media` and `group:aurotrone`. Group denies also cover PDF and override an explicit `pdf` allow entry. If an existing configuration should keep PDF access, remove or narrow the conflicting group deny. Group grants do not bypass [PDF model and authentication requirements](/tools/pdf).
+`pdf` belongs to both `group:media` and `group:max`. Group denies also cover PDF and override an explicit `pdf` allow entry. If an existing configuration should keep PDF access, remove or narrow the conflicting group deny. Group grants do not bypass [PDF model and authentication requirements](/tools/pdf).
 
 `transcripts` appears in the Media section of the catalog but is not a member of
-`group:media` or `group:aurotrone`, preserving existing group grants and denies.
+`group:media` or `group:max`, preserving existing group grants and denies.
 Select it explicitly by name or through the full profile; restricted profiles can
 use `tools.alsoAllow`. The current caller and capture access checks still apply.
 
@@ -117,7 +117,7 @@ use `tools.alsoAllow`. The current caller and capture access checks still apply.
 
 Configured MCP servers are exposed as plugin-owned tools under the `bundle-mcp` plugin id. Normal tool profiles can allow them, but `tools.sandbox.tools` is an additional gate for sandboxed sessions. If sandbox mode is `"all"` or `"non-main"`, include one of these entries in the sandbox tool allowlist when MCP/plugin tools should be visible:
 
-- `bundle-mcp` for Aurotrone-managed MCP servers from `mcp.servers`
+- `bundle-mcp` for Max-managed MCP servers from `mcp.servers`
 - the plugin id for a specific native plugin
 - `group:plugins` for all loaded plugin-owned tools
 - exact MCP server tool names or server globs such as `outlook__send_mail` or `outlook__*` when you only want one server
@@ -144,12 +144,12 @@ Per-run `toolsAllow` caps also accept globs such as `outlook*` or `out*graph*` f
 }
 ```
 
-Without that sandbox-layer entry, the MCP server can still load successfully while its tools are filtered before the provider request. Use `aurotrone doctor` to catch this shape for Aurotrone-managed servers in `mcp.servers`. MCP servers loaded from bundled plugin manifests or Claude `.mcp.json` use the same sandbox gate, but this diagnostic does not enumerate those sources yet; use the same allowlist entries if their tools disappear in sandboxed turns.
+Without that sandbox-layer entry, the MCP server can still load successfully while its tools are filtered before the provider request. Use `max doctor` to catch this shape for Max-managed servers in `mcp.servers`. MCP servers loaded from bundled plugin manifests or Claude `.mcp.json` use the same sandbox gate, but this diagnostic does not enumerate those sources yet; use the same allowlist entries if their tools disappear in sandboxed turns.
 
 ## `tools.codeMode`
 
-`tools.codeMode` gates the generic Aurotrone code-mode surface. When engaged
-for a run with tools, normal Aurotrone tools move behind the guest
+`tools.codeMode` gates the generic Max code-mode surface. When engaged
+for a run with tools, normal Max tools move behind the guest
 catalog bridge, and MCP tools are available through the generated `MCP`
 namespace. The model normally sees `exec` and `wait`; tools such as `computer`
 whose structured results cannot cross the JSON-only bridge stay direct.
@@ -233,7 +233,7 @@ native shell, exec, and code tools. A deny of other tools, such as `computer` or
 </Note>
 
 The image inspection tool is `view_image`. If an older config still names
-`image` in an allow, `alsoAllow`, or deny list, run `aurotrone doctor --fix` to
+`image` in an allow, `alsoAllow`, or deny list, run `max doctor --fix` to
 rewrite supported global, per-agent, provider, sandbox, sender, channel, and
 Gateway policy surfaces. Doctor preserves patterns such as `image*` that may
 still match other tools and adds `view_image` when the pattern no longer covers
@@ -241,7 +241,7 @@ inspection. Patterns that already cover both names, such as `*` or `*image*`,
 remain unchanged.
 
 Personal-library authoring uses its own `skill_library` tool, separate from
-`skill_workshop`. Once, for a config written before the split, `aurotrone doctor --fix`
+`skill_workshop`. Once, for a config written before the split, `max doctor --fix`
 adds `skill_library` beside `skill_workshop` in allow, `alsoAllow`, and deny lists so
 the policy keeps covering personal authoring. Patterns that already cover both names
 remain unchanged. A `tools.gatewayPolicy` that allowed `skill_workshop` gains
@@ -253,7 +253,7 @@ writes also record, and never changes tool policy for the split again.
 
 ## `tools.gatewayPolicy`
 
-Deployment owners can require a concrete tool and action allowlist for model-directed work. Aurotrone applies this limit after ordinary tool and plugin grants, including owner-started conversations. Without this setting, existing tool policies behave as before.
+Deployment owners can require a concrete tool and action allowlist for model-directed work. Max applies this limit after ordinary tool and plugin grants, including owner-started conversations. Without this setting, existing tool policies behave as before.
 
 ```json5
 {
@@ -362,7 +362,7 @@ Restricts tools for the current turn's originating requester. This is defense-in
 }
 ```
 
-Keys use explicit prefixes: `channel:<channelId>:<senderId>`, `id:<senderId>`, `e164:<phone>`, `username:<handle>`, `name:<displayName>`, or `"*"`. Channel ids are standard Aurotrone ids; aliases such as `teams` normalize to `msteams`. Run `aurotrone doctor --fix` to migrate retired unprefixed keys to `id:` entries. Matching order is channel+id, id, e164, username, name, then wildcard. Prefer `id:` or `channel:` keys when granting extra tools because `username:` and `name:` match mutable sender attributes.
+Keys use explicit prefixes: `channel:<channelId>:<senderId>`, `id:<senderId>`, `e164:<phone>`, `username:<handle>`, `name:<displayName>`, or `"*"`. Channel ids are standard Max ids; aliases such as `teams` normalize to `msteams`. Run `max doctor --fix` to migrate retired unprefixed keys to `id:` entries. Matching order is channel+id, id, e164, username, name, then wildcard. Prefer `id:` or `channel:` keys when granting extra tools because `username:` and `name:` match mutable sender attributes.
 
 Per-agent `agents.entries.*.tools.toolsBySender` overrides the global sender match when it matches, even with an empty `{}` policy.
 

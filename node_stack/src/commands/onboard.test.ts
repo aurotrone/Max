@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as providerAuthChoices from "../plugins/provider-auth-choices.js";
 import type { ProviderAuthMethod, ProviderPlugin } from "../plugins/types.js";
 import { resolveUserPath } from "../utils.js";
@@ -111,7 +111,7 @@ vi.mock("../wizard/setup.migration-snapshot.js", () => ({
 
 vi.mock("./onboard-helpers.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./onboard-helpers.js")>()),
-  DEFAULT_WORKSPACE: "~/.aurotrone/workspace",
+  DEFAULT_WORKSPACE: "~/.max/workspace",
   handleReset: mocks.handleReset,
 }));
 
@@ -150,7 +150,7 @@ describe("setupWizardCommand", () => {
     );
   });
 
-  it.each(["aurotrone"])(
+  it.each(["max"])(
     "rejects invalid or reserved first-agent name %s before setup",
     async (agentName) => {
       const runtime = await runSetup({
@@ -173,7 +173,7 @@ describe("setupWizardCommand", () => {
     });
 
     expect(runtime.error).toHaveBeenCalledExactlyOnceWith(
-      `Invalid --secret-input-mode. Use "plaintext" or "ref", or run ${formatCliCommand("aurotrone onboard")} for the interactive setup.`,
+      `Invalid --secret-input-mode. Use "plaintext" or "ref", or run ${formatCliCommand("max onboard")} for the interactive setup.`,
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(mocks.runInteractiveSetup).not.toHaveBeenCalled();
@@ -188,7 +188,7 @@ describe("setupWizardCommand", () => {
       const runtime = await runSetup(options);
 
       const message =
-        "Onboarding needs an interactive TTY. Use `aurotrone onboard --non-interactive --accept-risk ...` for automation.";
+        "Onboarding needs an interactive TTY. Use `max onboard --non-interactive --accept-risk ...` for automation.";
       expect(runtime.error).toHaveBeenCalledWith(message);
       expect(vi.mocked(runtime.log).mock.calls).toEqual(
         "json" in options
@@ -241,7 +241,7 @@ describe("setupWizardCommand", () => {
       config: {
         agents: {
           defaults: {
-            workspace: "/tmp/aurotrone-custom-workspace",
+            workspace: "/tmp/max-custom-workspace",
           },
         },
       },
@@ -251,7 +251,7 @@ describe("setupWizardCommand", () => {
 
     expect(mocks.handleReset).toHaveBeenCalledWith(
       "config+creds+sessions",
-      path.resolve("/tmp/aurotrone-custom-workspace"),
+      path.resolve("/tmp/max-custom-workspace"),
       runtime,
     );
   });
@@ -264,7 +264,7 @@ describe("setupWizardCommand", () => {
       sourceConfig: {
         agents: {
           defaults: {
-            workspace: "/tmp/aurotrone-invalid-config-workspace",
+            workspace: "/tmp/max-invalid-config-workspace",
           },
         },
       },
@@ -274,12 +274,12 @@ describe("setupWizardCommand", () => {
 
     expect(mocks.handleReset).toHaveBeenCalledWith(
       "full",
-      path.resolve("/tmp/aurotrone-invalid-config-workspace"),
+      path.resolve("/tmp/max-invalid-config-workspace"),
       runtime,
     );
     expect(mocks.handleReset).not.toHaveBeenCalledWith(
       "full",
-      path.resolve("~/.aurotrone/workspace"),
+      path.resolve("~/.max/workspace"),
       runtime,
     );
   });
@@ -295,7 +295,7 @@ describe("setupWizardCommand", () => {
             workspace: 42,
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
     });
 
     const runtime = await runSetup({ reset: true, resetScope: "full" });
@@ -318,7 +318,7 @@ describe("setupWizardCommand", () => {
     const runtime = await runSetup({ reset: true, resetScope: "full" });
 
     expect(runtime.error).toHaveBeenCalledWith(
-      "Cannot determine the source database from an unreadable config. Repair the config before using onboard --reset. For a file-only reset without onboarding, use aurotrone reset --scope config.",
+      "Cannot determine the source database from an unreadable config. Repair the config before using onboard --reset. For a file-only reset without onboarding, use max reset --scope config.",
     );
     expect(mocks.handleReset).not.toHaveBeenCalled();
   });
@@ -335,7 +335,7 @@ describe("setupWizardCommand", () => {
 
     expect(mocks.handleReset).toHaveBeenCalledWith(
       "full",
-      resolveUserPath("~/.aurotrone/workspace"),
+      resolveUserPath("~/.max/workspace"),
       runtime,
     );
   });
@@ -347,7 +347,7 @@ describe("setupWizardCommand", () => {
     });
 
     expect(runtime.error).toHaveBeenCalledExactlyOnceWith(
-      `Invalid --reset-scope. Use "config", "config+creds+sessions", or "full". Run ${formatCliCommand("aurotrone onboard --reset --reset-scope config")} for a config-only reset.`,
+      `Invalid --reset-scope. Use "config", "config+creds+sessions", or "full". Run ${formatCliCommand("max onboard --reset --reset-scope config")} for a config-only reset.`,
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(mocks.handleReset).not.toHaveBeenCalled();
@@ -359,7 +359,7 @@ describe("setupWizardCommand", () => {
     const runtime = await runSetup({ resetScope: "full" });
 
     expect(runtime.error).toHaveBeenCalledWith(
-      "--reset-scope requires --reset. Re-run with aurotrone onboard --reset --reset-scope full.",
+      "--reset-scope requires --reset. Re-run with max onboard --reset --reset-scope full.",
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(mocks.handleReset).not.toHaveBeenCalled();
@@ -371,7 +371,7 @@ describe("setupWizardCommand", () => {
   it.each([{ mode: "typo", json: true }])(
     "fails fast for invalid non-interactive --mode $mode before reset",
     async ({ mode, json }) => {
-      const message = `Invalid --mode "${mode}". Use "local" or "remote", or run ${formatCliCommand("aurotrone onboard")} for interactive setup.`;
+      const message = `Invalid --mode "${mode}". Use "local" or "remote", or run ${formatCliCommand("max onboard")} for interactive setup.`;
 
       const runtime = await runSetup({
         reset: true,
@@ -414,7 +414,7 @@ describe("setupWizardCommand", () => {
           `remote mode without a URL${json ? " in JSON output" : ""}`,
           { mode: "remote" as const, json },
           formatCliCommand(
-            "aurotrone onboard --non-interactive --accept-risk --mode remote --remote-url ws://127.0.0.1:3000",
+            "max onboard --non-interactive --accept-risk --mode remote --remote-url ws://127.0.0.1:3000",
           ),
         ] as const,
     ),
@@ -477,7 +477,7 @@ describe("setupWizardCommand", () => {
   });
 
   it.each(
-    ([["remoteToken", "AUROTRONE_GATEWAY_TOKEN"]] as const).flatMap(([optionName, envName]) =>
+    ([["remoteToken", "MAX_GATEWAY_TOKEN"]] as const).flatMap(([optionName, envName]) =>
       ["", "different-credential"].map((envValue) => ({ optionName, envName, envValue })),
     ),
   )(
@@ -535,11 +535,11 @@ describe("setupWizardCommand", () => {
   });
 
   it("rejects conflicting gateway token inputs before reset", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "env-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "env-token");
     const runtime = await runSetup({
       reset: true,
       gatewayToken: "plaintext-token",
-      gatewayTokenRefEnv: "AUROTRONE_GATEWAY_TOKEN",
+      gatewayTokenRefEnv: "MAX_GATEWAY_TOKEN",
     });
 
     expect(runtime.error).toHaveBeenCalledWith(
@@ -573,7 +573,7 @@ describe("setupWizardCommand", () => {
   ] as const)(
     "preflights $agentId provider profiles against reset scope $scope",
     async ({ agentName, agentId, scope, reuseProfile }) => {
-      const workspaceDir = "/tmp/aurotrone-reset-agent-workspace";
+      const workspaceDir = "/tmp/max-reset-agent-workspace";
       const agentDirSuffix = path.join("agents", agentId, "agent");
       const resolveApiKey = vi
         .spyOn(nonInteractiveApiKeys, "resolveNonInteractiveApiKey")
@@ -658,7 +658,7 @@ describe("setupWizardCommand", () => {
     await expectAuthPreflightError(
       { authChoice: "apiKey", tokenProvider: "anthropic", anthropicApiKey: "" },
       () =>
-        `Missing --anthropic-api-key (or ANTHROPIC_API_KEY in env). Export ANTHROPIC_API_KEY, pass --anthropic-api-key, or run ${formatCliCommand("aurotrone onboard")} for interactive setup.`,
+        `Missing --anthropic-api-key (or ANTHROPIC_API_KEY in env). Export ANTHROPIC_API_KEY, pass --anthropic-api-key, or run ${formatCliCommand("max onboard")} for interactive setup.`,
     );
   });
 

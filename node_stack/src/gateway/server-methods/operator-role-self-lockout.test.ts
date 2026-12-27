@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createContext,
   createOperatorClient,
@@ -31,13 +31,13 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
 }));
 vi.mock("../../secrets/runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../secrets/runtime.js")>()),
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: MaxConfig }) => ({ config }),
 }));
 vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof ConfigWriteFlowModule>()),
   commitGatewayConfigWrite: mocks.commit,
   resolveGatewayConfigRestartWriteResult: async () => ({
-    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/aurotrone.json" },
+    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/max.json" },
     sentinelPersisted: false,
     restart: undefined,
   }),
@@ -48,10 +48,10 @@ const roles = {
     admin: { sessions: { others: "write" }, agents: "*", scopes: ["operator.admin"] },
     viewer: { sessions: { others: "view" }, agents: "*", scopes: ["operator.sessions.read"] },
   },
-} satisfies NonNullable<AurotroneConfig["gateway"]>["roles"];
+} satisfies NonNullable<MaxConfig["gateway"]>["roles"];
 
 async function patchDefaultRole(client: ReturnType<typeof createOperatorClient>) {
-  const current: AurotroneConfig = { gateway: { roles } };
+  const current: MaxConfig = { gateway: { roles } };
   mocks.read.mockImplementation(async () => createConfigWriteSnapshot(current));
   mocks.commit.mockImplementation(
     async (params: Parameters<typeof ConfigWriteFlowModule.commitGatewayConfigWrite>[0]) => ({
@@ -75,7 +75,7 @@ async function patchDefaultRole(client: ReturnType<typeof createOperatorClient>)
 }
 
 it("refuses a default role that would demote the administrator setting it", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "role-self-lockout-default", prepareProfileCatalog: true },
     async () => {
       const self = await ensureCanonicalUserProfileForEmail("owner@example.test");
@@ -107,8 +107,8 @@ it("refuses a default role that would demote the administrator setting it", asyn
 });
 
 it("refuses an administrator's own demotion but not another person's", async () => {
-  const config = { gateway: { roles: { ...roles, default: "viewer" } } } satisfies AurotroneConfig;
-  await withAurotroneTestState(
+  const config = { gateway: { roles: { ...roles, default: "viewer" } } } satisfies MaxConfig;
+  await withMaxTestState(
     { label: "role-self-lockout-assignment", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig(config);

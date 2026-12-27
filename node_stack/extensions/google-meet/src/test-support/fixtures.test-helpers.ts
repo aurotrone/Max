@@ -1,10 +1,10 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   MeetingRealtimeAudioEngineHealth,
   MeetingRealtimeAudioTransport,
-} from "aurotrone/plugin-sdk/meeting-runtime";
+} from "max/plugin-sdk/meeting-runtime";
 import { vi } from "vitest";
 import { resolveGoogleMeetConfig } from "../config.js";
 import { GoogleMeetRuntime } from "../runtime.js";
@@ -200,7 +200,7 @@ export function createTestMeetRealtimeAudioTransport() {
 export function meetRuntime(
   config: Parameters<typeof resolveGoogleMeetConfig>[0],
   logger: ConstructorParameters<typeof GoogleMeetRuntime>[0]["logger"],
-  fullConfig: AurotroneConfig = {},
+  fullConfig: MaxConfig = {},
 ) {
   return new GoogleMeetRuntime({
     config: resolveGoogleMeetConfig(config),

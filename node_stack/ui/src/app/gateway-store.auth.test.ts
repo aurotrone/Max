@@ -25,7 +25,7 @@ import {
 import { loadSettings, persistSessionToken, saveSettings } from "./settings.ts";
 import { resolveApplicationStartupSettings } from "./startup-settings.ts";
 
-const RELOAD_GUARD_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
+const RELOAD_GUARD_KEY = "max.controlUi.staleChunkReloadBuildId";
 
 function stubBuildReloadDocument(href = "http://127.0.0.1:18789/chat/main") {
   const replace = vi.fn<(url: string) => void>();
@@ -98,7 +98,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
 
   it("rejects a different development target before accepting its credentials or opening a client", () => {
     const configured = gateway.connection.gatewayUrl;
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl: configured, proxyPath: "/dev-proxy" });
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", { gatewayUrl: configured, proxyPath: "/dev-proxy" });
     gateway.connect({ token: "configured-credential" });
     accept({ ...HELLO, snapshot: { authMode: "token" } });
     const connection = { ...gateway.connection };
@@ -109,7 +109,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
     expect(gateway.connection).toEqual(connection);
     expect(loadSettings().token).toBe("configured-credential");
     expect(gateway.snapshot.phase).toBe("offline");
-    expect(gateway.snapshot.lastError).toContain("AUROTRONE_UI_DEV_GATEWAY_URL");
+    expect(gateway.snapshot.lastError).toContain("MAX_UI_DEV_GATEWAY_URL");
 
     gateway.connect();
     expect(store.clients).toHaveLength(2);
@@ -268,7 +268,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
       }
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(
-        new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("X-Aurotrone-Reachability-Probe"),
+        new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("X-Max-Reachability-Probe"),
       ).toBe("1");
       probe.resolve(new Response(null, { status: 200 }));
       if (handoff === "retired") {
@@ -545,7 +545,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
       groups: [],
       sectionOrder: [],
     };
-    const peerBootKey = "aurotrone.control.bootRecord.v1:" + settings.gatewayUrl;
+    const peerBootKey = "max.control.bootRecord.v1:" + settings.gatewayUrl;
     ({ gateway, current } = createStore({ settings }));
     try {
       gateway.connect();
@@ -564,8 +564,8 @@ describe("createApplicationGateway authentication diagnostics", () => {
       await clearStoredChatSnapshots();
     }
   });
-  const helloUrl = "https://canvas.test/__aurotrone__/cap/hello";
-  const refreshedUrl = "https://canvas.test/__aurotrone__/cap/refreshed";
+  const helloUrl = "https://canvas.test/__max__/cap/hello";
+  const refreshedUrl = "https://canvas.test/__max__/cap/refreshed";
   const acceptCanvas = (scopes?: string[]) =>
     accept({
       ...HELLO,

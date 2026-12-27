@@ -9,12 +9,12 @@ import { getConfigResolutionFacts } from "../config/resolution-facts.js";
 import * as configRuntime from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { getCachedLiveCatalogValue } from "../plugins/provider-live-catalog-cache.js";
 import { NON_ENV_SECRETREF_MARKER } from "../secrets/provider-credential-values.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../templates/provenance-runtime-read.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { MINIMAX_CLI_PROFILE_ID } from "./auth-profiles/constants.js";
 import { isPendingOAuthRefreshFence } from "./auth-profiles/oauth-refresh-marker.js";
@@ -55,13 +55,13 @@ const profileId = `${PROVIDER_ID}:oauth`;
 
 it("rotates expiring local OAuth on a warm descriptor-only catalog worker", async ({ signal }) => {
   await using resources = new AsyncDisposableStack();
-  const bundledRoot = makeTempDir("aurotrone-oauth-catalog-bundled-");
-  const state = await createAurotroneTestState({
+  const bundledRoot = makeTempDir("max-oauth-catalog-bundled-");
+  const state = await createMaxTestState({
     label: "catalog-descriptor-oauth",
     env: {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     },
   });
   resources.defer(state.cleanup);
@@ -113,9 +113,9 @@ it("rotates expiring local OAuth on a warm descriptor-only catalog worker", asyn
     "package.json": {
       name: PROVIDER_ID,
       version: "1.0.0",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: PROVIDER_ID,
       providers: [PROVIDER_ID, descriptorAlias, freshAlias, renewAlias],
       providerCatalogEntry: "./discovery.cjs",
@@ -151,9 +151,9 @@ it("rotates expiring local OAuth on a warm descriptor-only catalog worker", asyn
     "package.json": {
       name: otherProvider,
       version: "1.0.0",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: otherProvider,
       providers: [otherProvider],
       configSchema: { type: "object", additionalProperties: false },
@@ -164,7 +164,7 @@ it("rotates expiring local OAuth on a warm descriptor-only catalog worker", asyn
   });
   await prepareSharedAuthStoreOwnership(env);
   const makeTask = (mode: "replace" | "merge") => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       models:
         mode === "replace"
           ? { mode }
@@ -433,7 +433,7 @@ it("preserves native and provider renewals and explicitly refreshes scoped warm 
         const clockFile = path.join(seed.root, "catalog-clock.txt");
         fs.writeFileSync(clockFile, String(clock));
         writeFixtureFiles(path.join(seed.root, "plugin"), {
-          "aurotrone.plugin.json": {
+          "max.plugin.json": {
             id: PROVIDER_ID,
             providers: [PROVIDER_ID],
             cliBackends: [HARNESS_ID],
@@ -452,7 +452,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
 } };\n`,
           "provider-discovery.cjs": `
 const fs = require("node:fs");
-const { getCachedLiveCatalogValue } = require("aurotrone/plugin-sdk/provider-catalog-shared");
+const { getCachedLiveCatalogValue } = require("max/plugin-sdk/provider-catalog-shared");
 module.exports = {
     id: ${JSON.stringify(PROVIDER_ID)}, label: "Fleet proof", auth: [],
     catalog: { async run(ctx) {
@@ -621,8 +621,8 @@ module.exports = {
 
 const createStaticSnapshot = createStaticCatalogSnapshotFixture({ makeTempDir, retireAfterTest });
 it("retains refreshed CLI auth while acquiring an unrelated provider catalog", async () => {
-  vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
-  const cliHome = makeTempDir("aurotrone-catalog-cli-auth-home-");
+  vi.stubEnv("CODEX_HOME", makeTempDir("max-worker-empty-codex-"));
+  const cliHome = makeTempDir("max-catalog-cli-auth-home-");
   const fixture = await createStaticSnapshot(0, { HOME: cliHome });
   const provider = "minimax-portal";
   saveAuthProfileStore(
@@ -716,8 +716,8 @@ it.for<CatalogCredentialCase>([
   "preserves %s credential %s (%j) through discovery and the writable plan",
   async ([owner, value, loader], { signal }) => {
     const provider = "worker-secret-fixture";
-    const state = await createAurotroneTestState({ label: "catalog-worker-secrets" });
-    async function loadConfig(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+    const state = await createMaxTestState({ label: "catalog-worker-secrets" });
+    async function loadConfig(config: MaxConfig, env: NodeJS.ProcessEnv) {
       await state.writeConfig(config);
       const snapshot = await createConfigIO({ env, observe: false }).readConfigFileSnapshot();
       expect(snapshot.valid).toBe(true);
@@ -763,7 +763,7 @@ module.exports = {
 };
 `,
         );
-        await state.writeJson("catalog-plugin/aurotrone.plugin.json", {
+        await state.writeJson("catalog-plugin/max.plugin.json", {
           id: provider,
           providers: [provider],
           providerCatalogEntry: "./index.cjs",
@@ -771,7 +771,7 @@ module.exports = {
           configSchema: { type: "object", additionalProperties: false, properties: {} },
         });
         const ref = { source: "store", provider: "default", id: "WORKER_CONFIG_KEY" } as const;
-        const makeConfig = (apiKey: ModelProviderConfig["apiKey"]): AurotroneConfig => ({
+        const makeConfig = (apiKey: ModelProviderConfig["apiKey"]): MaxConfig => ({
           plugins: {
             allow: [provider],
             load: { paths: [pluginFile] },
@@ -797,7 +797,7 @@ module.exports = {
           PENDING_KEY: undefined,
           ...loader?.env,
         };
-        let runtimeSource: AurotroneConfig = source;
+        let runtimeSource: MaxConfig = source;
         if (loader) {
           ({ config: runtime, sourceConfig: runtimeSource } = await loadConfig(source, env));
           expect(getConfigResolutionFacts(runtime)).not.toBeNull();

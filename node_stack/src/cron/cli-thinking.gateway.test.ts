@@ -1,14 +1,14 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withLocalGatewayRequestScope } from "../gateway/local-request-context.js";
 import { cronHandlers } from "../gateway/server-methods/cron.js";
 import type { GatewayRequestContext, RespondFn } from "../gateway/server-methods/types.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { CronService } from "./service.js";
 import { createNoopLogger } from "./service.test-harness.js";
 import { loadCronJobsStoreWithConfigJobsReadOnly } from "./store.js";
@@ -87,8 +87,8 @@ async function withCronGateway(
     writeScript: () => Promise<string>;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "cron-thinking", layout: "home" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "cron-thinking", layout: "home" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} }, defaults: { model: "openai/gpt-4.1" } },
       cron: { enabled: false },
     };

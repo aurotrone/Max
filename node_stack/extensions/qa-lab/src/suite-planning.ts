@@ -1,11 +1,11 @@
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import { ensureRepoBoundDirectory, resolveRepoRelativeOutputDir } from "./cli-paths.js";
 import type { QaCliBackendAuthMode } from "./gateway-child.js";
@@ -354,7 +354,7 @@ function normalizeQaSuiteConcurrency(
   scenarioCount: number,
   defaultConcurrency = DEFAULT_QA_SUITE_CONCURRENCY,
 ) {
-  const envValue = parseStrictNonNegativeInteger(process.env.AUROTRONE_QA_SUITE_CONCURRENCY);
+  const envValue = parseStrictNonNegativeInteger(process.env.MAX_QA_SUITE_CONCURRENCY);
   const raw =
     typeof value === "number" && Number.isFinite(value)
       ? value
@@ -373,7 +373,7 @@ function resolveQaSuiteWorkerStartStaggerMs(
     return 0;
   }
   return (
-    parseStrictNonNegativeInteger(env.AUROTRONE_QA_SUITE_WORKER_START_STAGGER_MS) ?? defaultStaggerMs
+    parseStrictNonNegativeInteger(env.MAX_QA_SUITE_WORKER_START_STAGGER_MS) ?? defaultStaggerMs
   );
 }
 

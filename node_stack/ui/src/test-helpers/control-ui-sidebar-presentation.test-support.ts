@@ -71,7 +71,7 @@ export function installTeamScaleSidebarPresentation(input: {
   event: string;
   sessions: Record<string, unknown>;
 }) {
-  const gateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
+  const gateway = Reflect.get(window, "maxControlUiE2eGateway");
   gateway.setRequestHandler(
     input.method,
     ({
@@ -94,19 +94,19 @@ export function installTeamScaleSidebarPresentation(input: {
 
 export function installSidebarCachedParitySettings(groups: string[]) {
   const scope = `ws://${location.host}`;
-  localStorage.setItem("aurotrone:sidebar:sessions:grouping", "category");
-  localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", "created");
-  localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "false");
+  localStorage.setItem("max:sidebar:sessions:grouping", "category");
+  localStorage.setItem("max:sidebar:sessions:sort-mode", "created");
+  localStorage.setItem("max:sidebar:sessions:show-preview", "false");
   localStorage.setItem(
-    "aurotrone:sidebar:sessions:collapsed-sections",
+    "max:sidebar:sessions:collapsed-sections",
     JSON.stringify(groups.slice(0, 5).map((group) => `category:${group}`)),
   );
   localStorage.setItem(
-    `aurotrone.control.sidebarSessionOwnerFilter.v1:${scope}:team-person-001`,
+    `max.control.sidebarSessionOwnerFilter.v1:${scope}:team-person-001`,
     "involving-me",
   );
   localStorage.setItem(
-    `aurotrone.control.sidebarEmptyGroups.v1:${scope}:user:team-person-001`,
+    `max.control.sidebarEmptyGroups.v1:${scope}:user:team-person-001`,
     "always",
   );
 }

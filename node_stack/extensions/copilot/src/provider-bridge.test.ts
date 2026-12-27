@@ -7,7 +7,7 @@ const expectedProvider = {
   type: "openai",
   wireApi: "responses",
   baseUrl,
-  name: "aurotrone",
+  name: "max",
 };
 function resolveModel(model: Partial<Input["model"]> = {}, auth: Omit<Input, "model"> = {}) {
   return resolveCopilotProvider({
@@ -30,7 +30,7 @@ const azureModel = {
 const azureExpected = {
   type: "azure",
   wireApi: "responses",
-  name: "aurotrone",
+  name: "max",
 };
 
 describe("resolveCopilotProvider", () => {
@@ -69,7 +69,7 @@ describe("resolveCopilotProvider", () => {
         headers: { "X-Trace": "test" },
       },
       model: {
-        provider: "aurotrone",
+        provider: "max",
         id: "proxy-model",
         wireModel: "proxy-model",
         modelId: "proxy-model",
@@ -100,13 +100,13 @@ describe("resolveCopilotProvider", () => {
       ),
     ).toMatchObject({
       provider: {
-        name: "aurotrone",
+        name: "max",
         type: "openai",
         wireApi: "completions",
         baseUrl: "https://tokenplan.example/v1",
         bearerToken: "secret-key",
       },
-      model: { id: "hy3", provider: "aurotrone", modelId: "hy3", wireModel: "hy3" },
+      model: { id: "hy3", provider: "max", modelId: "hy3", wireModel: "hy3" },
     });
   });
 
@@ -147,7 +147,7 @@ describe("resolveCopilotProvider", () => {
         id: "deployment-gpt",
         modelId: "deployment-gpt",
         wireModel: "deployment-gpt",
-        provider: "aurotrone",
+        provider: "max",
       },
       provider: {
         ...azureExpected,
@@ -215,12 +215,12 @@ describe("resolveCopilotProvider", () => {
       { requestAllowPrivateNetwork: false },
     ]) {
       expect(() => resolveModel(model)).toThrow(
-        "[copilot-attempt] BYOK does not support Aurotrone provider request proxy, TLS, or private-network policy overrides",
+        "[copilot-attempt] BYOK does not support Max provider request proxy, TLS, or private-network policy overrides",
       );
     }
   });
 
-  it("rejects BYOK endpoints blocked by Aurotrone SSRF policy", () => {
+  it("rejects BYOK endpoints blocked by Max SSRF policy", () => {
     for (const endpoint of [
       "file://public.example/v1",
       "ftp://public.example/v1",
@@ -236,7 +236,7 @@ describe("resolveCopilotProvider", () => {
       "http://localhost:11434/v1",
     ]) {
       expect(() => resolveModel({ baseUrl: endpoint })).toThrow(
-        "[copilot-attempt] BYOK endpoint is blocked by Aurotrone SSRF policy",
+        "[copilot-attempt] BYOK endpoint is blocked by Max SSRF policy",
       );
     }
   });

@@ -1,8 +1,8 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveDefaultAgentDir } from "../agents/agent-scope-config.js";
 import { authProfileRuntimeMode } from "../agents/auth-profiles/runtime-scope.js";
 import { getRuntimeAuthProfileStoreSnapshotCore } from "../agents/auth-profiles/runtime-snapshots.js";
@@ -11,7 +11,7 @@ import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { isTrustedToolExecutionPreflightError } from "../agents/tool-execution-error.js";
 import { hasAuthProfileForProvider } from "../agents/tools/model-config.helpers.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { prepareBundledDiscoveryMode } from "../plugins/bundled-discovery-state.js";
@@ -36,14 +36,14 @@ import type {
   RuntimeWebSearchConfig as WebSearchConfig,
 } from "./runtime-types.js";
 
-function resolveSearchConfig(cfg?: AurotroneConfig): WebSearchConfig {
+function resolveSearchConfig(cfg?: MaxConfig): WebSearchConfig {
   return resolveWebProviderConfig(cfg, "search") as NonNullable<WebSearchConfig> | undefined;
 }
 
 function resolveWebSearchRuntimeConfig(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   preferInputConfig?: boolean;
-}): AurotroneConfig | undefined {
+}): MaxConfig | undefined {
   if (params?.preferInputConfig && params.config) {
     return params.config;
   }
@@ -52,7 +52,7 @@ function resolveWebSearchRuntimeConfig(params?: {
 
 function hasEntryCredential(
   provider: WebProviderWithCredential,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   authStore?: AuthProfileStore,
   onAuthStoreNeeded?: () => void,
 ): boolean {
@@ -77,7 +77,7 @@ function hasEntryCredential(
 
 function hasImplicitProviderSelectionSignal(
   provider: Parameters<typeof hasEntryCredential>[0],
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   authStore?: AuthProfileStore,
   onAuthStoreNeeded?: () => void,
 ): boolean {
@@ -99,7 +99,7 @@ export function isWebSearchProviderConfigured(params: {
     | "getCredentialValue"
     | "requiresCredential"
   >;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
 }): boolean {
@@ -108,7 +108,7 @@ export function isWebSearchProviderConfigured(params: {
 }
 
 export function listWebSearchProviders(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includeUnloadedCandidates?: boolean;
 }): PluginWebSearchProviderEntry[] {
   const config = resolveWebSearchRuntimeConfig({ config: params?.config });
@@ -118,7 +118,7 @@ export function listWebSearchProviders(params?: {
 }
 
 export async function listWebSearchProvidersAsync(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   includeUnloadedCandidates?: boolean;
 }): Promise<PluginWebSearchProviderEntry[]> {
   await prepareBundledDiscoveryMode();
@@ -127,7 +127,7 @@ export async function listWebSearchProvidersAsync(params?: {
 
 export function resolveWebSearchProviderId(params: {
   search?: WebSearchConfig;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   providers?: PluginWebSearchProviderEntry[];
   authStore?: AuthProfileStore;
@@ -171,7 +171,7 @@ export function resolveWebSearchProviderId(params: {
 }
 
 type WebSearchRequestContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   search?: WebSearchConfig;
   runtimeWebSearch?: RuntimeWebSearchMetadata;
 };

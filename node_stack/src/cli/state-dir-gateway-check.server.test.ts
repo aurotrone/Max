@@ -1,9 +1,9 @@
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import * as gatewayCall from "../gateway/call.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { stateDirGatewayFixtureEntrypoint } from "./cli-entrypoint.test-support.js";
@@ -11,11 +11,11 @@ import { checkCliGatewayStateDir, type GatewayHello } from "./state-dir-gateway-
 
 describe("state-dir guard with a real token Gateway", () => {
   const token = "state-dir-test-token";
-  let gateway: AurotroneTestInstance;
+  let gateway: MaxTestInstance;
   let hello: GatewayHello | undefined;
   const check = (authenticated = true) =>
     checkCliGatewayStateDir({
-      command: "aurotrone channels add",
+      command: "max channels add",
       config: {
         gateway: {
           mode: "local",
@@ -26,12 +26,12 @@ describe("state-dir guard with a real token Gateway", () => {
     });
 
   const setCliStateDir = (stateDir: string) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   };
 
   beforeAll(async () => {
-    gateway = await createAurotroneTestInstance({
+    gateway = await createMaxTestInstance({
       name: "state-dir-server",
       entrypoint: resolveRuntimeWorkerArgv(
         resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint),
@@ -39,17 +39,17 @@ describe("state-dir guard with a real token Gateway", () => {
       gatewayCommandPrefix: [process.execPath],
       gatewayToken: token,
       config: { gateway: { mode: "local" }, hooks: { enabled: false } },
-      env: { AUROTRONE_TEST_GATEWAY_TOKEN: token, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_TEST_GATEWAY_TOKEN: token, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     });
-    gateway.env.AUROTRONE_GATEWAY_PORT = String(gateway.port);
+    gateway.env.MAX_GATEWAY_PORT = String(gateway.port);
     await gateway.startGateway();
   }, 120_000);
 
   beforeEach(() => {
     vi.stubEnv("HOME", path.join(gateway.state.root, "cli-home"));
     setCliStateDir(gateway.state.root);
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", String(gateway.port));
-    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", `aurotrone-state-dir-server-${process.pid}`);
+    vi.stubEnv("MAX_GATEWAY_PORT", String(gateway.port));
+    vi.stubEnv("MAX_SYSTEMD_UNIT", `max-state-dir-server-${process.pid}`);
     hello = undefined;
     const callGateway = gatewayCall.callGateway;
     vi.spyOn(gatewayCall, "callGateway").mockImplementation((options) =>
@@ -76,7 +76,7 @@ describe("state-dir guard with a real token Gateway", () => {
     expect(hello).toMatchObject({
       snapshot: {
         stateDir: gateway.stateDir,
-        configPath: path.join(gateway.stateDir, "aurotrone.json"),
+        configPath: path.join(gateway.stateDir, "max.json"),
       },
       auth: { scopes: expect.arrayContaining(["operator.admin"]) },
     });

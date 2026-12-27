@@ -4,14 +4,14 @@ import path from "node:path";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   createAcpxProcessLeaseStore,
   openAcpxProcessLeaseStateStore,
-  AUROTRONE_ACPX_LEASE_ID_ARG as LEASE_ARG,
-  AUROTRONE_GATEWAY_INSTANCE_ID_ARG as GATEWAY_ARG,
+  MAX_ACPX_LEASE_ID_ARG as LEASE_ARG,
+  MAX_GATEWAY_INSTANCE_ID_ARG as GATEWAY_ARG,
   readAcpxProcessLeaseIdentity,
   withAcpxLeaseArgs,
   withoutAcpxLeaseArgs,
@@ -23,8 +23,8 @@ const makeLease = (index: number): AcpxProcessLease => ({
   leaseId: `lease-${index}`,
   gatewayInstanceId: "gateway-test",
   sessionKey: `agent:codex:acp:${index}`,
-  wrapperRoot: "/tmp/aurotrone/acpx",
-  wrapperPath: "/tmp/aurotrone/acpx/codex-acp-wrapper.mjs",
+  wrapperRoot: "/tmp/max/acpx",
+  wrapperPath: "/tmp/max/acpx/codex-acp-wrapper.mjs",
   rootPid: 1000 + index,
   commandHash: `hash-${index}`,
   startedAt: index,
@@ -37,8 +37,8 @@ describe("createAcpxProcessLeaseStore", () => {
 
   beforeEach(async () => {
     resetPluginStateStoreForTests();
-    stateDir = await mkdtemp(path.join(tmpdir(), "aurotrone-acpx-leases-"));
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    stateDir = await mkdtemp(path.join(tmpdir(), "max-acpx-leases-"));
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     store = createAcpxProcessLeaseStore({
       store: openAcpxProcessLeaseStateStore((options) =>
         createPluginStateKeyedStoreForTests("acpx", { ...options, env }),
@@ -47,7 +47,7 @@ describe("createAcpxProcessLeaseStore", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await rm(stateDir, { recursive: true, force: true });
   });
 
@@ -77,7 +77,7 @@ describe("createAcpxProcessLeaseStore", () => {
 });
 
 it("preserves portable lease wrapper args", () => {
-  const argv = ["node", "C:/aurotrone/acpx/codex-acp-wrapper.mjs", ""];
+  const argv = ["node", "C:/max/acpx/codex-acp-wrapper.mjs", ""];
   const expected = [...argv, LEASE_ARG, "lease test", GATEWAY_ARG, "gateway-test"];
   expect(
     withAcpxLeaseArgs({
@@ -92,7 +92,7 @@ it("preserves portable lease wrapper args", () => {
 
 it.each([
   [
-    `node /tmp/aurotrone/acpx/codex-acp-wrapper.mjs --label owner's-choice ${LEASE_ARG} 'lease test' ${GATEWAY_ARG} "gateway test"`,
+    `node /tmp/max/acpx/codex-acp-wrapper.mjs --label owner's-choice ${LEASE_ARG} 'lease test' ${GATEWAY_ARG} "gateway test"`,
     { leaseId: "lease test", gatewayInstanceId: "gateway test" },
   ],
   [`node wrapper.mjs ${LEASE_ARG} lease-test`, undefined],

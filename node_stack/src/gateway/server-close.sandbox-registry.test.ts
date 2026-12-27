@@ -1,5 +1,5 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { registerSandboxBackend } from "../agents/sandbox/backend.js";
 import { removeSandboxContainer } from "../agents/sandbox/manage.js";
@@ -7,11 +7,11 @@ import { updateRegistry } from "../agents/sandbox/registry.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { readClosedDatabase } from "./server-close.lifecycle.test-support.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 import * as restartResume from "./session-restart-resume.js";
@@ -33,7 +33,7 @@ it("joins accepted sandbox removal across scheduler cancellation after database 
     .mockImplementation(() => race.block());
   race.onCleanup(() => markers.mockRestore());
   try {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const backendId = "sandbox-close-fixture";
     const containerName = "accepted-sandbox-removal";
     const unregisterBackend = registerSandboxBackend(backendId, {
@@ -56,7 +56,7 @@ it("joins accepted sandbox removal across scheduler cancellation after database 
       image: "synthetic-image",
       runtimeState: "ready",
     });
-    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+    const shared = openMaxStateDatabase({ env: fixture.state.env }).db;
     let acceptedSignal: AbortSignal | undefined;
     let paused = false;
     const worker = probe.command(stateWorker, async (command, executeOptions, scope) => {
@@ -95,7 +95,7 @@ it("joins accepted sandbox removal across scheduler cancellation after database 
     await race.finish(removing);
     expect(removeRuntime).toHaveBeenCalledOnce();
     expect(shared.isOpen).toBe(false);
-    const databasePath = resolveAurotroneStateSqlitePath(fixture.state.env);
+    const databasePath = resolveMaxStateSqlitePath(fixture.state.env);
     const rows = readClosedDatabase(
       databasePath,
       "SELECT container_name FROM sandbox_registry_entries",

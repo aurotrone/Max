@@ -1,8 +1,8 @@
 export function resolveLiveCrabboxSandboxConfig(env: NodeJS.ProcessEnv) {
   return {
-    provider: env.AUROTRONE_E2E_CRABBOX_PROVIDER,
-    class: env.AUROTRONE_E2E_CRABBOX_CLASS?.trim() || "tiny",
-    binary: env.AUROTRONE_E2E_CRABBOX_BINARY?.trim() || "crabbox",
+    provider: env.MAX_E2E_CRABBOX_PROVIDER,
+    class: env.MAX_E2E_CRABBOX_CLASS?.trim() || "tiny",
+    binary: env.MAX_E2E_CRABBOX_BINARY?.trim() || "crabbox",
     ttl: "30m",
     idleTimeout: "15m",
   };
@@ -17,6 +17,6 @@ export function assertLiveCrabboxClassSizing(configJson: string) {
   } catch {}
   throw new Error(
     "Before provisioning, clear CRABBOX_SERVER_TYPE and explicit server type settings in Crabbox config. " +
-      "Select a class with AUROTRONE_E2E_CRABBOX_CLASS, or upgrade Crabbox if config show cannot verify class-based sizing.",
+      "Select a class with MAX_E2E_CRABBOX_CLASS, or upgrade Crabbox if config show cannot verify class-based sizing.",
   );
 }

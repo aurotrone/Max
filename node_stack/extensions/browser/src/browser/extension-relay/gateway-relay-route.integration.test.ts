@@ -6,9 +6,9 @@ import path from "node:path";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { withEnvAsync, withTempDir } from "max/plugin-sdk/test-env";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parsePairingString } from "../../../chrome-extension/modules/relay-core.js";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";
@@ -31,8 +31,8 @@ import {
 } from "./relay-http.test-support.js";
 
 const gatewayClientIps = vi.hoisted(() => new WeakMap<object, string>());
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>();
   return {
     ...actual,
     resolveRequestClientIp: (...args: Parameters<typeof actual.resolveRequestClientIp>) =>
@@ -91,9 +91,9 @@ afterEach(async () => {
 describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
   it.each([
     { name: "disabled Browser", enabled: false, driver: "extension" as const },
-    { name: "no extension profiles", enabled: true, driver: "aurotrone" as const },
+    { name: "no extension profiles", enabled: true, driver: "max" as const },
   ])("leaves the relay key absent with $name", async ({ enabled, driver }) =>
-    withTempDir("aurotrone-relay-service-", async (dir) => {
+    withTempDir("max-relay-service-", async (dir) => {
       const stateDir = await fs.realpath(dir);
       const credentials = path.join(stateDir, "credentials");
       const config = {
@@ -102,7 +102,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
       };
       setRuntimeConfigSnapshot(config, config);
       await withEnvAsync(
-        { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_OAUTH_DIR: credentials },
+        { MAX_STATE_DIR: stateDir, MAX_OAUTH_DIR: credentials },
         async () => {
           try {
             const state = await startBrowserControlServiceFromConfig();
@@ -129,7 +129,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
   ] as const)(
     "authenticates Gateway ingress: waiting=%s standalone=%s malformed=%s legacy=%s saturated=%s",
     async (waiting, standalone, malformed, legacy, saturatedSource) =>
-      withTempDir("aurotrone-gateway-relay-wakeup-", async (dir) => {
+      withTempDir("max-gateway-relay-wakeup-", async (dir) => {
         const stateDir = await fs.realpath(dir);
         const credentials = path.join(stateDir, "credentials");
         const secretPath = path.join(credentials, "browser-extension-relay.secret");
@@ -153,9 +153,9 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
 
         await withEnvAsync(
           {
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_OAUTH_DIR: credentials,
-            AUROTRONE_GATEWAY_PORT: String(gatewayPort),
+            MAX_STATE_DIR: stateDir,
+            MAX_OAUTH_DIR: credentials,
+            MAX_GATEWAY_PORT: String(gatewayPort),
           },
           async () => {
             const coalesced =
@@ -205,7 +205,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
               }
 
               const protocols = legacy
-                ? ["aurotrone-extension-relay", `aurotrone-extension-token.${RELAY_KEY}`]
+                ? ["max-extension-relay", `max-extension-token.${RELAY_KEY}`]
                 : BROWSER_RELAY_EXTENSION_SUBPROTOCOL;
               if (saturatedSource) {
                 saturationSockets = await Promise.all(
@@ -278,13 +278,13 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
               assert(relay.ownership === "owned", "Expected owned relay");
 
               const cdpUrl = new URL(chromeProfile().profile.cdpUrl);
-              expect(cdpUrl.username).toBe("aurotrone-internal");
+              expect(cdpUrl.username).toBe("max-internal");
               expect(cdpUrl.password === relay.internalToken).toBe(true);
               expect(getBrowserControlState()?.extensionRelays?.get("chrome")).toBe(relay);
               expect(extension.readyState).toBe(WebSocket.OPEN);
 
               const authorization = Buffer.from(
-                `aurotrone-internal:${relay.internalToken}`,
+                `max-internal:${relay.internalToken}`,
               ).toString("base64");
               const response = await fetch(`http://127.0.0.1:${pairing.relayPort}/json/version`, {
                 headers: { Authorization: `Basic ${authorization}` },

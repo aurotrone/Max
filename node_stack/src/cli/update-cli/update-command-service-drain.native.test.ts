@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffStore } from "../../../test/helpers/private-update-handoff-store.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -165,7 +165,7 @@ beforeEach(() => {
   fs.writeFileSync(path.join(generation, "dist", "index.js"), "// fixture runtime\n");
   const runtime = path.join(root, "node");
   fs.writeFileSync(runtime, "fixture external runtime");
-  const launcher = path.join(root, "bin", "aurotrone-gateway");
+  const launcher = path.join(root, "bin", "max-gateway");
   fs.writeFileSync(launcher, `#!${runtime}\n// fixture launcher\n`);
   fs.symlinkSync(`releases/${sha}`, path.join(root, "current"));
   const sourcePath = path.join(root, "immutable-native-fixture.service");
@@ -189,18 +189,18 @@ beforeEach(() => {
       scope: "system",
       account: "synthetic-gateway",
       stateDir: path.join(root, "state"),
-      configPath: path.join(root, "aurotrone.json"),
+      configPath: path.join(root, "max.json"),
       profile: null,
     },
     runtime: { path: runtime, identity: "1:5" },
-    source: "https://github.com/aurotrone/aurotrone.git",
+    source: "https://github.com/max/Max.git",
   };
   const command: GatewayServiceCommandConfig = {
     programArguments: [launcher],
     sourcePath,
     environment: {
-      AUROTRONE_STATE_DIR: descriptor.service.stateDir,
-      AUROTRONE_CONFIG_PATH: descriptor.service.configPath,
+      MAX_STATE_DIR: descriptor.service.stateDir,
+      MAX_CONFIG_PATH: descriptor.service.configPath,
     },
   };
   mocks.location.mockImplementation(async () => ({ kind: "command", command }));
@@ -215,7 +215,7 @@ beforeEach(() => {
       if (!f.alive) {
         throw Object.assign(new Error("fixture process exited"), { code: "ENOENT" });
       }
-      return `${pid} (aurotrone-gateway) S ${"0 ".repeat(18)}${f.processTicks}`;
+      return `${pid} (max-gateway) S ${"0 ".repeat(18)}${f.processTicks}`;
     }
     if (String(file) === `/proc/${pid}/cgroup`) {
       return `0::${controlGroup}\n`;

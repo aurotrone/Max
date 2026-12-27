@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/memory-lancedb",
+  "name": "@max/memory-lancedb",
   "version": "2026.12.15",
-  "description": "Aurotrone LanceDB-backed long-term memory plugin with auto-recall, auto-capture, and vector search.",
+  "description": "Max LanceDB-backed long-term memory plugin with auto-recall, auto-capture, and vector search.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@lancedb/lancedb": "0.41.0",
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
   "optionalDependencies": {
     "@lancedb/lancedb-darwin-arm64": "0.41.0",
@@ -25,13 +25,13 @@
     "@lancedb/lancedb-win32-arm64-msvc": "0.41.0",
     "@lancedb/lancedb-win32-x64-msvc": "0.41.0"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/memory-lancedb",
-      "npmSpec": "@aurotrone/memory-lancedb",
+      "aurohubSpec": "aurohub:@max/memory-lancedb",
+      "npmSpec": "@max/memory-lancedb",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.5.31"
     },
@@ -39,7 +39,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "workerEntries": [
         "./memory-stats.worker.ts"
       ]

@@ -176,7 +176,7 @@ export async function convergeUpdatePlugins(params: {
         : null;
   const convergenceEnv = {
     ...(compatibilityHostVersion
-      ? { AUROTRONE_COMPATIBILITY_HOST_VERSION: compatibilityHostVersion }
+      ? { MAX_COMPATIBILITY_HOST_VERSION: compatibilityHostVersion }
       : {}),
     [UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV]:
       params.deferPostActivationInspections === true
@@ -217,7 +217,7 @@ export async function convergeUpdatePlugins(params: {
                   ...params.result.steps,
                   {
                     name: "post-update verification",
-                    command: "aurotrone update",
+                    command: "max update",
                     cwd: postUpdateRoot,
                     durationMs: 0,
                     exitCode: freshProcessResult.exitCode,
@@ -245,7 +245,7 @@ export async function convergeUpdatePlugins(params: {
           return {
             resultWithPostUpdate: failedTargetRuntime(),
             detail:
-              "The installed target could not resume plugin convergence. Run aurotrone update using the installed target executable.",
+              "The installed target could not resume plugin convergence. Run max update using the installed target executable.",
           };
         }
 
@@ -382,7 +382,7 @@ export async function convergeUpdatePlugins(params: {
               ? [
                   {
                     name: "source runtime publication",
-                    command: "aurotrone update",
+                    command: "max update",
                     cwd: postUpdateRoot,
                     durationMs: runtimeDurationMs,
                     exitCode: 0,
@@ -409,7 +409,7 @@ export async function convergeUpdatePlugins(params: {
         if (failureFacts.length) {
           resultWithPostUpdate.steps.push({
             name: "post-update verification",
-            command: "aurotrone plugins update",
+            command: "max plugins update",
             cwd: postUpdateRoot,
             durationMs: 0,
             exitCode: 1,
@@ -424,7 +424,7 @@ export async function convergeUpdatePlugins(params: {
               name: doctor
                 ? `post-plugin-doctor-warning-${index + 1}`
                 : `warning:finalize:plugins:${index}`,
-              command: doctor ? "aurotrone doctor --fix" : "aurotrone plugins update",
+              command: doctor ? "max doctor --fix" : "max plugins update",
               cwd: postUpdateRoot,
               durationMs: 0,
               exitCode: 0,

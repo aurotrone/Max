@@ -13,10 +13,10 @@ afterEach(() => fixtures.cleanup());
 
 function writePackage(root: string, name?: string) {
   mkdirSync(join(root, "docs"), { recursive: true });
-  const aurotroneConfig = name ? { name, configDir: `.${name}` } : undefined;
+  const maxConfig = name ? { name, configDir: `.${name}` } : undefined;
   writeFileSync(
     join(root, "package.json"),
-    JSON.stringify({ name: "@fixture/package-name", aurotroneConfig }),
+    JSON.stringify({ name: "@fixture/package-name", maxConfig }),
   );
   writeFileSync(join(root, "README.md"), "fixture readme");
   writeFileSync(join(root, "docs", "guide.md"), "fixture guide");
@@ -81,7 +81,7 @@ async function readMetadata(
         pathToFileURL(entry).href,
         ...(options.args ?? []),
       ],
-      { ...process.env, AUROTRONE_PACKAGE_DIR: undefined, ...options.env },
+      { ...process.env, MAX_PACKAGE_DIR: undefined, ...options.env },
       10_000,
       { cwd: options.cwd ?? dirname(entry), requireProcessTreeExit: true },
     ),
@@ -94,7 +94,7 @@ it.each(["relative", "~", "~/", "nested"] as const)(
   "captures %s package metadata while asset paths follow later overrides",
   (form) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("aurotrone-package-metadata-");
+      const root = fixtures.createTempDir("max-package-metadata-");
       const home = join(root, "home");
       const packageDir = form === "~" ? home : join(home, "package");
       const nextPackageDir = join(root, "replacement");
@@ -113,15 +113,15 @@ it.each(["relative", "~", "~/", "nested"] as const)(
       const entry = join(nested ? join(packageDir, "src", "agents") : root, "package-metadata.mjs");
       const result = await readMetadata(entry, {
         cwd: root,
-        env: { HOME: home, USERPROFILE: home, AUROTRONE_PACKAGE_DIR: overrides[form] },
+        env: { HOME: home, USERPROFILE: home, MAX_PACKAGE_DIR: overrides[form] },
         args: [nextPackageDir],
         script: `${snapshotScript}
             const before = snapshot();
-            process.env.AUROTRONE_PACKAGE_DIR = process.argv[2];
+            process.env.MAX_PACKAGE_DIR = process.argv[2];
             console.log(JSON.stringify({ before, after: snapshot() }));
           `,
       });
-      const name = nested ? "aurotrone" : "fixture-auro";
+      const name = nested ? "max" : "fixture-auro";
       expect(result).toEqual({
         before: expectedMetadata(packageDir, name),
         after: expectedMetadata(nextPackageDir, name),
@@ -133,7 +133,7 @@ it.each(["missing", "invalid"] as const)(
   "surfaces a %s overridden package manifest instead of using the source package",
   (state) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("aurotrone-package-manifest-");
+      const root = fixtures.createTempDir("max-package-manifest-");
       const packageDir = join(root, "override");
       const manifest = join(packageDir, "package.json");
       mkdirSync(packageDir);
@@ -142,7 +142,7 @@ it.each(["missing", "invalid"] as const)(
       }
       const entry = join(root, "package-metadata.mjs");
       const result = await readMetadata(entry, {
-        env: { AUROTRONE_PACKAGE_DIR: packageDir },
+        env: { MAX_PACKAGE_DIR: packageDir },
         script: String.raw`
             try {
               await import(process.argv[1]);
@@ -164,7 +164,7 @@ it.each(["2026.9.14-worker", ""])(
   "uses worker metadata defaults for %j and preserves manifest fallback",
   (workerVersion) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("aurotrone-worker-package-metadata-");
+      const root = fixtures.createTempDir("max-worker-package-metadata-");
       const entry = join(root, "worker", "metadata.mjs");
       writePackage(root, "package-auro");
       if (workerVersion) {
@@ -172,8 +172,8 @@ it.each(["2026.9.14-worker", ""])(
       }
       const result = await readMetadata(entry, {
         workerVersion,
-        env: { AUROTRONE_PACKAGE_DIR: root },
+        env: { MAX_PACKAGE_DIR: root },
       });
-      expect(result).toEqual(expectedMetadata(root, workerVersion ? "aurotrone" : "package-auro"));
+      expect(result).toEqual(expectedMetadata(root, workerVersion ? "max" : "package-auro"));
     }),
 );

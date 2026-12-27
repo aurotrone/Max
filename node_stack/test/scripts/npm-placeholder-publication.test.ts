@@ -20,7 +20,7 @@ const SHA = "a".repeat(40);
 const WORKFLOW_SHA = "b".repeat(40);
 const binding = { targetSha: SHA, workflowSha: WORKFLOW_SHA };
 const WORKFLOW = ".github/workflows/npm-placeholder-bootstrap.yml";
-const packageName = "@aurotrone/meta-provider";
+const packageName = "@max/meta-provider";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 type Step = { name?: string; env?: Record<string, string>; run?: string };
 type Job = { environment?: string; permissions?: Record<string, string>; steps?: Step[] };
@@ -32,7 +32,7 @@ function packageEntry(dir: string, name: string, fields: Record<string, unknown>
     dir,
     manifest: {
       name,
-      aurotrone: {
+      max: {
         install: { npmSpec: name },
         build: { bundledDist: false },
         release: { publishToAuroHub: true, publishToNpm: true },
@@ -53,7 +53,7 @@ function createRepo(packages: Array<{ dir: string; manifest: Record<string, unkn
     entries: packages.map(({ manifest: { name } }) => ({
       name,
       source: "official",
-      aurotrone: { install: { npmSpec: name } },
+      max: { install: { npmSpec: name } },
     })),
   });
   for (const name of ["provider", "channel"]) {
@@ -156,7 +156,7 @@ describe("npm placeholder publication", () => {
   });
 
   it("publishes serially and preserves every non-placeholder dist-tag", async () => {
-    const names = ["@aurotrone/byteplus-provider", "@aurotrone/meta-provider"] as const;
+    const names = ["@max/byteplus-provider", "@max/meta-provider"] as const;
     const tags = { latest: "2026.7.2", beta: "2026.7.2-beta.7" };
     const versions = { "2026.7.2": {} };
     const existingMeta = registryState(tags, undefined, versions);
@@ -202,10 +202,10 @@ describe("npm placeholder publication", () => {
   });
 
   it("rejects malicious package input, duplicate identity, and unsafe manifest paths", () => {
-    expect(() => parseSelectedPackages("@aurotrone/good,../../evil")).toThrow(
-      "Invalid Aurotrone package name",
+    expect(() => parseSelectedPackages("@max/good,../../evil")).toThrow(
+      "Invalid Max package name",
     );
-    expect(() => parseSelectedPackages("@aurotrone/good,@aurotrone/good")).toThrow("duplicates");
+    expect(() => parseSelectedPackages("@max/good,@max/good")).toThrow("duplicates");
 
     for (const [entries, error] of [
       [[packageEntry("one", packageName), packageEntry("two", packageName)], "must map uniquely"],
@@ -328,7 +328,7 @@ describe("npm placeholder publication", () => {
         consumerRunAttempt: 1,
         outputDir: "/tmp/unused",
         producerRunAttempt: 1,
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runId: 123,
         targetRoot: "/tmp/unused",
         ...binding,

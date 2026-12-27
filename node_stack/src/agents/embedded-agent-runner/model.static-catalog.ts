@@ -1,16 +1,16 @@
-import { normalizeResolvedPricing } from "@aurotrone/llm-core";
-import { canonicalModelKey } from "@aurotrone/model-catalog-core";
-import type { ModelCatalogRef as BundledStaticCatalogLookup } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { NormalizedModelCatalogRow } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { normalizeResolvedPricing } from "@max/llm-core";
+import { canonicalModelKey } from "@max/model-catalog-core";
+import type { ModelCatalogRef as BundledStaticCatalogLookup } from "@max/model-catalog-core/model-catalog-refs";
+import type { NormalizedModelCatalogRow } from "@max/model-catalog-core/model-catalog-types";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import {
   findConfiguredProviderModel,
   projectModelProviderConfig,
 } from "../../config/model-provider-config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
 import { normalizePluginsConfig } from "../../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -80,13 +80,13 @@ type StaticCatalogPlugin = Parameters<
 >[0]["registry"]["plugins"][number];
 
 type BundledStaticCatalogParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir?: string;
 };
 
-const defaultBundledStaticCatalogConfig: AurotroneConfig = {};
+const defaultBundledStaticCatalogConfig: MaxConfig = {};
 
 function resolveBundledStaticCatalogMetadataSnapshot(
   params: BundledStaticCatalogParams,

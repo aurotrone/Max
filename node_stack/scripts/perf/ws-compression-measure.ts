@@ -373,7 +373,7 @@ try {
       connect: {
         minProtocol: 3,
         maxProtocol: 3,
-        client: { id: "aurotrone-control-ui", version: "synthetic", platform: "node", mode: "ui" },
+        client: { id: "max-control-ui", version: "synthetic", platform: "node", mode: "ui" },
         role: "operator",
         scopes: ["operator.admin"],
       },

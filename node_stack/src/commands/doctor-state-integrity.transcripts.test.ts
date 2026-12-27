@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { INTERNAL_WAKE_TRANSCRIPT_PROMPTS } from "../auto-reply/heartbeat.js";
 import type * as BundledIds from "../channels/plugins/bundled-ids.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   resolveSessionStorePathCore,
   resolveSessionTranscriptsDirForAgent,
@@ -18,13 +18,13 @@ import {
 import type { SessionEntry } from "../config/sessions/types.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { readTuiLastSessionKey, writeTuiLastSessionKey } from "../tui/tui-last-session.js";
 import {
@@ -83,7 +83,7 @@ describe("doctor transcript and heartbeat session repairs", () => {
   const approveMove = vi.fn(async ({ message }: { message: string }) =>
     message.startsWith("Move heartbeat-owned main session"),
   );
-  const run = (cfg: AurotroneConfig = {}) =>
+  const run = (cfg: MaxConfig = {}) =>
     noteStateIntegrity(cfg, { confirmRuntimeRepair: approveMove });
   const readLegacy = () =>
     JSON.parse(
@@ -109,7 +109,7 @@ describe("doctor transcript and heartbeat session repairs", () => {
   }
   async function sqliteMain(
     entry: Partial<SessionEntry> = {},
-    cfg: AurotroneConfig = { agents: { entries: { main: {}, ops: {} } } },
+    cfg: MaxConfig = { agents: { entries: { main: {}, ops: {} } } },
   ) {
     setupSessionState(cfg, process.env, tempHome, "ops");
     const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId: "ops" });
@@ -129,18 +129,18 @@ describe("doctor transcript and heartbeat session repairs", () => {
   beforeEach(() => {
     envSnapshot = captureEnv([
       "HOME",
-      "AUROTRONE_HOME",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_OAUTH_DIR",
-      "AUROTRONE_AGENT_DIR",
+      "MAX_HOME",
+      "MAX_STATE_DIR",
+      "MAX_OAUTH_DIR",
+      "MAX_AGENT_DIR",
     ]);
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-integrity-"));
-    stateDir = path.join(tempHome, ".aurotrone");
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-state-integrity-"));
+    stateDir = path.join(tempHome, ".max");
     setTestEnvValue("HOME", tempHome);
-    setTestEnvValue("AUROTRONE_HOME", tempHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    deleteTestEnvValue("AUROTRONE_OAUTH_DIR");
-    deleteTestEnvValue("AUROTRONE_AGENT_DIR");
+    setTestEnvValue("MAX_HOME", tempHome);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    deleteTestEnvValue("MAX_OAUTH_DIR");
+    deleteTestEnvValue("MAX_AGENT_DIR");
     fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
     routeStateOwnerState.owners = [];
     noteMock.mockClear();
@@ -149,16 +149,16 @@ describe("doctor transcript and heartbeat session repairs", () => {
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     envSnapshot.restore();
     fs.rmSync(tempHome, { recursive: true, force: true });
   });
 
   it("does not require JSONL files for an explicit SQLite store", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: path.join(fs.realpathSync(tempHome), "sessions.sqlite") },
     };
     setupSessionState(cfg, process.env, tempHome);

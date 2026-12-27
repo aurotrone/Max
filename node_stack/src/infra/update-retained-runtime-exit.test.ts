@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 let base: string;
 let root: string;
 const retainedNames = async () =>
-  (await fs.readdir(base)).filter((name) => name.startsWith("aurotrone-update-runtime-"));
+  (await fs.readdir(base)).filter((name) => name.startsWith("max-update-runtime-"));
 
 function run(script: string, level = "warn") {
   return spawnNodeEvalSync(script, {
@@ -20,10 +20,10 @@ function run(script: string, level = "warn") {
       PATH: process.env.PATH,
       HOME: base,
       TMPDIR: base,
-      AUROTRONE_STATE_DIR: path.join(base, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(base, "state/aurotrone.json"),
+      MAX_STATE_DIR: path.join(base, "state"),
+      MAX_CONFIG_PATH: path.join(base, "state/max.json"),
       XDG_CACHE_HOME: path.join(base, "cache"),
-      AUROTRONE_LOG_LEVEL: level,
+      MAX_LOG_LEVEL: level,
     },
   });
 }
@@ -48,7 +48,7 @@ const exitImports = `${runtimeImports}
 it.each([false, true])(
   "keeps cold workers runnable and restores the invoking directory when available (removed=%s)",
   async (removed) => {
-    const install = path.join(tempDirs.make("aurotrone-retained-cwd-"), "install");
+    const install = path.join(tempDirs.make("max-retained-cwd-"), "install");
     await fs.cp(root, install, { recursive: true });
     const launch = path.join(install, "invocation");
     await fs.mkdir(launch);
@@ -96,11 +96,11 @@ it.each([false, true])(
 );
 
 beforeAll(async () => {
-  base = tempDirs.make("aurotrone-retained-runtime-exit-");
-  root = path.join(base, "aurotrone");
+  base = tempDirs.make("max-retained-runtime-exit-");
+  root = path.join(base, "max");
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.mkdir(path.join(root, ".git"));
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max","type":"module"}');
   await fs.writeFile(path.join(root, "dist/updater.mjs"), "export {};\n");
   await fs.writeFile(
     path.join(root, "dist/store.mjs"),
@@ -185,7 +185,7 @@ it.skipIf(process.platform === "win32").each([
            input: { channel: databasePath, delayClose: !threadStall, failClose: scenario.startsWith("failed-close") } });
          if (signalExit) {
          await store.execute({ type: "append", input: "owned write settled" });
-         const retained = (await fs.readdir(path.dirname(root))).filter(name => name.startsWith("aurotrone-update-runtime-"));
+         const retained = (await fs.readdir(path.dirname(root))).filter(name => name.startsWith("max-update-runtime-"));
          process.stdout.write(JSON.stringify({ retained }) + "\\n");
          if (scenario === "failure-report") {
            defaultRuntime.error("Update failure reported");
@@ -260,7 +260,7 @@ it.skipIf(process.platform === "win32").each([
     const retained = await retainedNames();
     expect(retained).toHaveLength(1);
     if (signalExit) {
-      expect(result.stdout).toMatch(/"retained":\["aurotrone-update-runtime-[A-Za-z0-9]{6}"\]/u);
+      expect(result.stdout).toMatch(/"retained":\["max-update-runtime-[A-Za-z0-9]{6}"\]/u);
       if (scenario === "failure-report") {
         expect(result.stderr).toContain("Update failure reported");
         expect(result.stderr).not.toContain("Unexpected error:");
@@ -268,7 +268,7 @@ it.skipIf(process.platform === "win32").each([
         expect(result.stdout).toContain("signal command unwound");
       }
       expect(result.stderr).toContain(
-        "worker generation settled; the next eligible aurotrone update",
+        "worker generation settled; the next eligible max update",
       );
       const physicalRoot = await fs.realpath(root);
       const volume = path.parse(physicalRoot).root;
@@ -287,13 +287,13 @@ it.skipIf(process.platform === "win32").each([
       if (scenario === "failed-settlement") {
         expect(result.stderr).toContain("workers did not settle");
         expect(result.stderr).not.toContain(
-          "worker generation settled; the next eligible aurotrone update",
+          "worker generation settled; the next eligible max update",
         );
       } else {
         expect(result.stderr).toContain(
           scenario.startsWith("failed-close")
             ? "termination failed after settlement"
-            : "worker generation settled; the next eligible aurotrone update",
+            : "worker generation settled; the next eligible max update",
         );
       }
       if (scenario === "accepted-write") {

@@ -77,7 +77,7 @@ export async function runGatewaySuspend(
         `${colorize(rich, theme.muted, "Expires:")} ${new Date(latest.expiresAtMs).toISOString()} (${latest.expiresAtMs} ms)`,
       );
       const port = options.rpcOpts.localPortOverride;
-      const command = `aurotrone gateway resume ${latest.suspensionId}`;
+      const command = `max gateway resume ${latest.suspensionId}`;
       if (options.rpcOpts.url?.trim()) {
         deps.runtime.log(
           `To resume this remote Gateway, run ${formatCliCommand(command)} with the same --url and authentication options used for suspend.`,

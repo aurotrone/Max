@@ -1,4 +1,4 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestAdmittedRunContext } from "../../agents/admitted-run-context.test-support.js";
 import { resolveContextEngineCapabilities } from "../../agents/embedded-agent-runner/context-engine-capabilities.js";
@@ -13,7 +13,7 @@ import * as preparedRuntime from "../../agents/prepared-model-runtime.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../../agents/simple-completion-selection.js";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
 import { createRuntimeLlmUsageFixture } from "../../agents/test-helpers/usage-fixtures.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginEntryConfig } from "../../config/types.plugins.js";
 import { AsyncWorkScopeClosedError } from "../../shared/async-work-scope.js";
 import { PluginInventoryRetiredError } from "../plugin-instance-error.js";
@@ -54,9 +54,9 @@ const cfg = {
       model: "openai/gpt-5.5",
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
-function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): AurotroneConfig {
+function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): MaxConfig {
   return { ...cfg, plugins: { entries: { [pluginId]: { llm } } } };
 }
 
@@ -71,7 +71,7 @@ function createPreparedModel(
     selection: {
       provider: "openai",
       modelId,
-      agentDir: "/tmp/aurotrone-agent",
+      agentDir: "/tmp/max-agent",
     },
     model: makeProviderModelFixture({
       provider: "openai",

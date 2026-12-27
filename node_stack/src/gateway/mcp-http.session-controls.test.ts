@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import * as inProcessGateway from "../agents/tools/in-process-gateway.js";
 import type { CliDeps } from "../cli/deps.types.js";
@@ -7,7 +7,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { assignSessionOwner } from "../config/sessions/session-accessor.sqlite-owner.js";
 import { readSessionEntryInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host.js";
 import {
   getPluginRuntimeGatewayRequestScope,
@@ -15,7 +15,7 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import * as mcp from "./mcp-http-request.test-support.js";
@@ -42,8 +42,8 @@ const sessionEntry = (sessionId: string, creator: string, updatedAt = 1) => ({
 it.each(["allowed", "assigned-noncreator", "reassigned", "profile-revoked", "replaced"] as const)(
   "MCP HTTP preserves archive final-effect authority: %s",
   async (scenario) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = {
         ...rolePolicyConfig(),
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         tools: { sessions: { visibility: "all" } },

@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { z } from "zod";
 import { UPDATE_RUN_PHASES } from "../../packages/gateway-protocol/src/update-run-vocabulary.js";
 import { formatStateLeaseLoss } from "../shared/state-lease-loss-format.js";
@@ -13,7 +13,7 @@ export type UpdateFailureFact = z.infer<typeof UpdateFailureFactSchema>;
 export type UpdateDestinationFailure = z.infer<typeof UpdateDestinationFailureSchema>;
 
 export const UPDATE_DESTINATION_RECOVERY =
-  "Use the destination's owning installation and service account, or correct the npm prefix mismatch before retrying: https://docs.aurotrone.ai/cli/update/repair-and-recovery#node-and-global-install-permissions. Do not overwrite another installation.";
+  "Use the destination's owning installation and service account, or correct the npm prefix mismatch before retrying: https://docs.max.ai/cli/update/repair-and-recovery#node-and-global-install-permissions. Do not overwrite another installation.";
 
 function formatUpdateDestinationFailure(fact: UpdateDestinationFailure): string {
   const paths = [

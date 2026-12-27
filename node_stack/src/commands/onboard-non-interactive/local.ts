@@ -5,7 +5,7 @@ import { formatCliJsonFailure } from "../../cli/failure-output.js";
 import { resolveGatewayPort } from "../../config/config.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { isDefaultStateDir, resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { GatewayServiceLoadState } from "../../daemon/service-types.js";
 import { resolveGatewayAuthToken } from "../../gateway/auth-token-resolution.js";
 import { resolveCanonicalConfiguredSecretInputWithFallback } from "../../gateway/resolve-configured-secret-input-string.js";
@@ -134,15 +134,15 @@ function recoveryHintForGatewayHealthFailure(
   switch (classification) {
     case "auth-mismatch":
     case "module-missing":
-      return `Fix: run \`${formatCliCommand("aurotrone doctor --fix")}\`.`;
+      return `Fix: run \`${formatCliCommand("max doctor --fix")}\`.`;
     case "service-missing":
-      return `Fix: run \`${formatCliCommand("aurotrone gateway install --force")}\`.`;
+      return `Fix: run \`${formatCliCommand("max gateway install --force")}\`.`;
     case "service-stopped":
-      return `Fix: run \`${formatCliCommand("aurotrone gateway restart")}\`.`;
+      return `Fix: run \`${formatCliCommand("max gateway restart")}\`.`;
     case "startup-blocked":
-      return `Fix: run \`${formatCliCommand("aurotrone gateway status --deep")}\`.`;
+      return `Fix: run \`${formatCliCommand("max gateway status --deep")}\`.`;
     case "not-listening":
-      return `Fix: start \`${formatCliCommand("aurotrone gateway run")}\`, or run \`${formatCliCommand("aurotrone gateway restart")}\` for a managed gateway.`;
+      return `Fix: start \`${formatCliCommand("max gateway run")}\`, or run \`${formatCliCommand("max gateway restart")}\` for a managed gateway.`;
     default:
       return undefined;
   }
@@ -281,7 +281,7 @@ async function collectGatewayHealthFailureDiagnostics(): Promise<
 }
 
 async function resolveGatewayHealthProbeAuth(
-  nextConfig: AurotroneConfig,
+  nextConfig: MaxConfig,
 ): Promise<{ token?: string; password?: string; unresolvedRefReason?: string }> {
   if (
     nextConfig.gateway?.auth?.mode === "password" ||
@@ -293,7 +293,7 @@ async function resolveGatewayHealthProbeAuth(
       value: nextConfig.gateway.auth.password,
       path: "gateway.auth.password",
       unresolvedReasonStyle: "detailed",
-      readFallback: () => process.env.AUROTRONE_GATEWAY_PASSWORD,
+      readFallback: () => process.env.MAX_GATEWAY_PASSWORD,
     });
     return {
       password: resolved.value,
@@ -319,8 +319,8 @@ async function resolveGatewayHealthProbeAuth(
 export async function runNonInteractiveLocalSetup(params: {
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: AurotroneConfig;
-  sourceConfigBeforeMigrations: AurotroneConfig;
+  baseConfig: MaxConfig;
+  sourceConfigBeforeMigrations: MaxConfig;
   baseHash?: string;
 }) {
   const { opts, runtime, baseConfig, sourceConfigBeforeMigrations, baseHash } = params;
@@ -333,7 +333,7 @@ export async function runNonInteractiveLocalSetup(params: {
     (
       opts.workspace?.trim() ||
       baseConfig.agents?.defaults?.workspace?.trim() ||
-      process.env.AUROTRONE_WORKSPACE_DIR?.trim() ||
+      process.env.MAX_WORKSPACE_DIR?.trim() ||
       implicitWorkspaceDir
     ).trim(),
   );
@@ -342,7 +342,7 @@ export async function runNonInteractiveLocalSetup(params: {
     rejectOnboardingOption(
       opts,
       runtime,
-      "An agent roster already exists. Use `aurotrone agents team create` to add a team.",
+      "An agent roster already exists. Use `max agents team create` to add a team.",
     );
     return;
   }
@@ -358,12 +358,12 @@ export async function runNonInteractiveLocalSetup(params: {
         "Warning: existing agents keep their current workspace during non-interactive onboarding.",
         `Current workspace: ${workspaceConflict.currentWorkspaceDir}`,
         `Requested workspace: ${workspaceConflict.requestedWorkspaceDir}`,
-        `Run \`${formatCliCommand("aurotrone onboard --classic")}\` to confirm moving the existing agent fleet.`,
+        `Run \`${formatCliCommand("max onboard --classic")}\` to confirm moving the existing agent fleet.`,
       ].join("\n"),
     );
   }
 
-  let nextConfig: AurotroneConfig = applyLocalSetupWorkspaceConfig(
+  let nextConfig: MaxConfig = applyLocalSetupWorkspaceConfig(
     baseConfig,
     requestedWorkspaceDir,
     { allowWorkspaceChange: !hasAuthoredRoster && !workspaceConflict },
@@ -526,9 +526,9 @@ export async function runNonInteractiveLocalSetup(params: {
           daemonInstall.skippedReason === "systemd-user-unavailable"
             ? [
                 "Fix: rerun without `--install-daemon` for one-shot setup, or enable a working user-systemd session and retry.",
-                "If your auth profile uses env-backed refs, keep those env vars set in the shell that runs `aurotrone gateway run` or `aurotrone agent --local`.",
+                "If your auth profile uses env-backed refs, keep those env vars set in the shell that runs `max gateway run` or `max agent --local`.",
               ]
-            : [`Run \`${formatCliCommand("aurotrone gateway status --deep")}\` for more detail.`],
+            : [`Run \`${formatCliCommand("max gateway status --deep")}\` for more detail.`],
       });
       runtime.exit(1);
       return;
@@ -589,13 +589,13 @@ export async function runNonInteractiveLocalSetup(params: {
           diagnostics,
           hints: !opts.installDaemon
             ? [
-                "Non-interactive local setup only waits for an already-running gateway unless you pass `--install-daemon` to `aurotrone onboard`.",
-                `Fix: start \`${formatCliCommand("aurotrone gateway run")}\`, re-run \`${formatCliCommand("aurotrone onboard --install-daemon")}\`, or use \`${formatCliCommand("aurotrone onboard --skip-health")}\`.`,
+                "Non-interactive local setup only waits for an already-running gateway unless you pass `--install-daemon` to `max onboard`.",
+                `Fix: start \`${formatCliCommand("max gateway run")}\`, re-run \`${formatCliCommand("max onboard --install-daemon")}\`, or use \`${formatCliCommand("max onboard --skip-health")}\`.`,
                 process.platform === "win32"
                   ? "Native Windows managed gateway install tries Scheduled Tasks first and falls back to a per-user Startup-folder login item when task creation is denied."
                   : undefined,
               ].filter((value): value is string => Boolean(value))
-            : [`Run \`${formatCliCommand("aurotrone gateway status --deep")}\` for more detail.`],
+            : [`Run \`${formatCliCommand("max gateway status --deep")}\` for more detail.`],
           informational: explicitlySkippedAbsentGateway,
         });
       }
@@ -635,7 +635,7 @@ export async function runNonInteractiveLocalSetup(params: {
           ...healthFailureContext,
           message: `Gateway is reachable at ${links.wsUrl}, but the health check failed.`,
           detail,
-          hints: [`Run \`${formatCliCommand("aurotrone health")}\` for full diagnostics.`],
+          hints: [`Run \`${formatCliCommand("max health")}\` for full diagnostics.`],
         });
         runtime.exit(1);
         return;
@@ -670,7 +670,7 @@ export async function runNonInteractiveLocalSetup(params: {
       runtime.log(toolProfileLine);
     }
     runtime.log(
-      `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.aurotrone.ai/tools/web`,
+      `Tip: run \`${formatCliCommand("max configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.max.ai/tools/web`,
     );
   }
 }

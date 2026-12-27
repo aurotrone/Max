@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
@@ -116,7 +116,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}settings/plugins/discord`);
       await page.getByText("Review members (discord_moderate)", { exact: true }).waitFor();
       const section = page.locator(".plugin-catalog-detail");
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const proofDir = createControlUiE2eArtifactDir("plugin-tool-blocks");
         await section.screenshot({
           animations: "disabled",

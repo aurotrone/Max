@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { getRuntimeConfigSourceSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { getRuntimeConfigSourceSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { getBrowserControlState } from "./browser-control-state.js";
 import { resolveBrowserExecutableForPlatform } from "./browser/chrome.executables.js";
 import { isChromeReachable } from "./browser/chrome.js";
@@ -11,7 +11,7 @@ import {
 import { getBrowserProfileCapabilities } from "./browser/profile-capabilities.js";
 
 export async function isBrowserHostAvailable(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileName?: string,
 ): Promise<boolean> {
   const source = getRuntimeConfigSourceSnapshot() ?? config;

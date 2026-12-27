@@ -4,13 +4,13 @@ import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-ope
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../shared/store-writer-queue.js";
 import type { AgentDeletionWorkerAuthority } from "../state/agent-deletion-worker.types.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { resolveUserPath } from "../utils.js";
 import { assertNoUnmigratedWorkspaceState } from "./workspace-legacy-state.js";
 import { readCachedWorkspaceStateSnapshot } from "./workspace-state-cache.js";
@@ -72,17 +72,17 @@ type WorkspaceStateOperationOptions = {
 >;
 
 const workspaceWrites = resolveGlobalMap<string, StoreWriterQueue>(
-  Symbol.for("aurotrone.workspaceStateWrites"),
+  Symbol.for("max.workspaceStateWrites"),
 );
 
 async function runWorkspaceStateOperation<
   K extends Exclude<keyof WorkspaceStateWorkerOperations, "workspace.delete">,
 >(
   command: { type: K; input: WorkspaceStateWorkerOperations[K]["input"] },
-  options: AurotroneStateDatabaseOptions & WorkspaceStateOperationOptions,
+  options: MaxStateDatabaseOptions & WorkspaceStateOperationOptions,
   filesystem?: Awaited<ReturnType<typeof prepareWorkspaceStateRead>>,
 ): Promise<WorkspaceStateWorkerOperations[K]["output"]> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
@@ -112,7 +112,7 @@ async function runWorkspaceStateOperation<
           stateOwnerPath: options.stateOwnerPath,
         },
       };
-      const result = await runAurotroneStateWorkerOperation(
+      const result = await runMaxStateWorkerOperation(
         context,
         (scope) => {
           options.beforeLegacyApply?.();
@@ -148,12 +148,12 @@ async function runWorkspaceStateOperation<
 
 export async function readWorkspaceStateSnapshot(
   workspaceDir: string,
-  options: AurotroneStateDatabaseOptions &
+  options: MaxStateDatabaseOptions &
     WorkspaceStateOperationOptions & { checkLegacySources?: boolean } = {},
 ): Promise<WorkspaceStateSnapshot> {
   const capturedWorkspaceDir = path.resolve(resolveUserPath(workspaceDir));
   const context = (
-    options.readOnly ? captureAurotroneStateReadWorkerContext : captureAurotroneStateWorkerContext
+    options.readOnly ? captureMaxStateReadWorkerContext : captureMaxStateWorkerContext
   )({
     ...options,
     path: options.database?.path ?? options.path,
@@ -178,7 +178,7 @@ export async function readWorkspaceStateSnapshot(
   }
   assertCurrent();
   if (options.readOnly) {
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       options,
       {
         type: "workspace.snapshot",
@@ -212,9 +212,9 @@ export async function readWorkspaceStateSnapshot(
 }
 
 export async function listWorkspaceStateAliases(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<WorkspaceStateIdentity[]> {
-  const reply = await executeExistingAurotroneStateRead(options, {
+  const reply = await executeExistingMaxStateRead(options, {
     type: "workspace.aliases",
     input: undefined,
   });
@@ -225,7 +225,7 @@ export async function mergeWorkspaceSetupState(
   workspaceDir: string,
   next: Partial<Omit<WorkspaceSetupState, "version">>,
   nowMs = Date.now(),
-  options: AurotroneStateDatabaseOptions & WorkspaceStateOperationOptions = {},
+  options: MaxStateDatabaseOptions & WorkspaceStateOperationOptions = {},
 ): Promise<WorkspaceSetupState> {
   return runWorkspaceStateOperation(
     {
@@ -243,7 +243,7 @@ export async function mergeWorkspaceSetupState(
 export async function rollbackWorkspaceBootstrapSeed(
   workspaceDir: string,
   bootstrapSeededAt: string,
-  options: AurotroneStateDatabaseOptions & WorkspaceStateOperationOptions = {},
+  options: MaxStateDatabaseOptions & WorkspaceStateOperationOptions = {},
 ): Promise<void> {
   return runWorkspaceStateOperation(
     {
@@ -316,7 +316,7 @@ export async function prepareWorkspaceStateDeletion(
 
 export async function deleteWorkspaceState(
   plan: WorkspaceStateDeletionPlan,
-  options: Pick<AurotroneStateDatabaseOptions, "database" | "path" | "env"> & {
+  options: Pick<MaxStateDatabaseOptions, "database" | "path" | "env"> & {
     assertCurrent?: () => void;
     deletion?: AgentDeletionWorkerAuthority;
   } = {},
@@ -347,7 +347,7 @@ export async function deleteWorkspaceState(
     deletionOwner.assertCurrentHost();
     return;
   }
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
@@ -362,7 +362,7 @@ export async function deleteWorkspaceState(
     storePath: context.admission.coordinationKey,
     label: "Workspace deletion",
     fn: async () => {
-      await runAurotroneStateWorkerOperation(
+      await runMaxStateWorkerOperation(
         context,
         (scope) => scope.execute({ type: "workspace.delete", input: { plan } }),
         {

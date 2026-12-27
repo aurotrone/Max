@@ -1,13 +1,13 @@
 import { compareEvents, finalizeEvent, verifyEvent, type Event } from "nostr-tools";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { createChannelReplayGuard } from "max/plugin-sdk/persistent-dedupe";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import {
   queryBuzzDirectoryProfiles,
   queryBuzzDirectoryRooms,
@@ -159,7 +159,7 @@ export async function sendBuzzTextOneShot(params: {
     if (session) {
       const directory = new BuzzDirectoryState({
         publicKey,
-        fallbackProfileName: "Aurotrone",
+        fallbackProfileName: "Max",
         channelIds: [params.channelId],
       });
       directory.replaceMemberships(
@@ -268,7 +268,7 @@ export async function startBuzzBus(options: {
   });
   const directory = new BuzzDirectoryState({
     publicKey,
-    fallbackProfileName: options.profileName ?? "Aurotrone",
+    fallbackProfileName: options.profileName ?? "Max",
     channelIds: options.channelIds,
     profileLimit: subscriptionBudget.profileLimit,
   });

@@ -3,16 +3,16 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
-  createAurotroneTestState as createState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState as createState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { initializeGatewayResourceProfile } from "./gateway-resource-profile.js";
 import { getTrackedWorkerPoolSnapshot } from "./worker-cpu.js";
 import { initializeWorkerMemoryBudget } from "./worker-memory-budget.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
   initializeWorkerMemoryBudget(initializeGatewayResourceProfile({ profile: "lean" }), undefined);
@@ -31,7 +31,7 @@ afterEach(async () => {
 
 it("keeps co-hosted session store readers warm under concurrency without false evictions or rotations", async () => {
   const sessionKey = "agent:main:shared-host-concurrent";
-  const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+  const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
 
   await replaceSessionEntry(
     { agentId: "main", sessionKey, storePath: databasePath, env: state.env },

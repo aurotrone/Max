@@ -14,9 +14,9 @@ afterEach(() => vi.restoreAllMocks());
 
 it("keeps namespaced update versions stable when supplemental discovery returns plain aliases", async () => {
   mockProcessPlatform("win32");
-  const plainRoot = String.raw`C:\Users\me\.aurotrone`;
+  const plainRoot = String.raw`C:\Users\me\.max`;
   const stateDir = path.toNamespacedPath(plainRoot);
-  const relative = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
+  const relative = String.raw`agents\main\agent\max-agent.sqlite`;
   const agent = path.join(stateDir, relative);
   const plainAgent = path.join(plainRoot, relative);
   const retainedPlugin = path.join(plainRoot, "matrix", "accounts", "retained", "state.sqlite");

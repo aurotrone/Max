@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 
 export async function withMockChromeCdpServer(params: {

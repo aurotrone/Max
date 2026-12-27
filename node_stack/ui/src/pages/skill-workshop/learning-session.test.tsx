@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { RequestFrame } from "@aurotrone/gateway-protocol";
+import type { RequestFrame } from "@max/gateway-protocol";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { GatewayPendingRequests } from "../../../../packages/gateway-client/src/pending-request.ts";
 import { createDeferredCore } from "../../../../src/shared/deferred.js";
@@ -63,7 +63,7 @@ it("starts one ordinary session and opens its acknowledged run", async () => {
 });
 
 it("shows a failed creation without automatically retrying", async () => {
-  const toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+  const toastHost = document.body.appendChild(document.createElement("max-toast-host"));
   onTestFinished(() => toastHost.remove());
   const mounted = await mountLearningPage();
   const { context, button } = mounted;

@@ -45,9 +45,9 @@ const selected = {
 };
 
 const buildInfo = readJson("/app/dist/build-info.json");
-const expectedCommit = process.env.AUROTRONE_E2E_EXPECTED_GIT_COMMIT?.toLowerCase();
+const expectedCommit = process.env.MAX_E2E_EXPECTED_GIT_COMMIT?.toLowerCase();
 const expectedBuiltAt = new Date(
-  process.env.AUROTRONE_E2E_EXPECTED_BUILD_TIMESTAMP ?? "",
+  process.env.MAX_E2E_EXPECTED_BUILD_TIMESTAMP ?? "",
 ).toISOString();
 assert(buildInfo.commit === expectedCommit, `unexpected build commit: ${buildInfo.commit}`);
 assert(buildInfo.builtAt === expectedBuiltAt, `unexpected build timestamp: ${buildInfo.builtAt}`);
@@ -57,24 +57,24 @@ for (const [pluginId, expected] of Object.entries(selected)) {
   for (const entry of expected.entries) {
     assertFile(path.join(pluginRoot, entry));
   }
-  assertFile(path.join(pluginRoot, "aurotrone.plugin.json"));
+  assertFile(path.join(pluginRoot, "max.plugin.json"));
   assertFile(path.join(pluginRoot, "package.json"));
 
-  const manifest = readJson(path.join(pluginRoot, "aurotrone.plugin.json"));
+  const manifest = readJson(path.join(pluginRoot, "max.plugin.json"));
   const packageJson = readJson(path.join(pluginRoot, "package.json"));
   assert(manifest.id === pluginId, `unexpected ${pluginId} manifest id: ${manifest.id}`);
   assert(
-    packageJson.aurotrone?.extensions?.includes("./index.js"),
+    packageJson.max?.extensions?.includes("./index.js"),
     `${pluginId} package entry was not rewritten to ./index.js`,
   );
   if (expected.entries.includes("setup-entry.js")) {
     assert(
-      packageJson.aurotrone?.setupEntry === "./setup-entry.js",
+      packageJson.max?.setupEntry === "./setup-entry.js",
       `${pluginId} setup entry was not rewritten to ./setup-entry.js`,
     );
   }
 
-  const inspect = readJson(`/tmp/aurotrone-${pluginId}-inspect.json`);
+  const inspect = readJson(`/tmp/max-${pluginId}-inspect.json`);
   assert(inspect.plugin?.id === pluginId, `unexpected ${pluginId} inspect id`);
   assert(inspect.plugin?.status === "loaded", `${pluginId} runtime did not load`);
   assert(inspect.plugin?.origin === "bundled", `${pluginId} did not load from bundled dist`);
@@ -89,13 +89,13 @@ for (const [pluginId, expected] of Object.entries(selected)) {
 for (const pluginId of ["clickclack", "slack", "whatsapp"]) {
   const packageJson = readJson(`/app/dist/extensions/${pluginId}/package.json`);
   assert(
-    packageJson.aurotrone?.build?.bundledDist === false,
+    packageJson.max?.build?.bundledDist === false,
     `${pluginId} bundledDist release metadata changed`,
   );
 }
 
 const onnxSelected =
-  process.env.AUROTRONE_DOCKER_SELECTED_PLUGINS?.split(/[\s,]+/u).includes("onnx");
+  process.env.MAX_DOCKER_SELECTED_PLUGINS?.split(/[\s,]+/u).includes("onnx");
 const declaredDependencies = {
   clickclack: ["zod"],
   slack: ["@slack/bolt", "@slack/web-api"],
@@ -126,7 +126,7 @@ assertAbsent("/app/extensions/signal");
 assertAbsent("/home/node/.cache/ms-playwright");
 
 if (onnxSelected) {
-  assertFile("/app/dist/extensions/onnx/aurotrone.plugin.json");
+  assertFile("/app/dist/extensions/onnx/max.plugin.json");
 } else {
   assertAbsent("/app/dist/extensions/onnx");
   assertAbsent("/app/extensions/onnx");

@@ -2,26 +2,26 @@ import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { IncognitoSessionEndedError } from "aurotrone/plugin-sdk/acp-runtime";
-import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { IncognitoSessionEndedError } from "max/plugin-sdk/acp-runtime";
+import { toErrorObject as toLintErrorObject } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import {
   appendSessionTranscriptMessageByIdentity,
   type SessionTranscriptTargetParams,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import {
   afterAll,
   afterEach,
@@ -91,15 +91,15 @@ const hoisted = vi.hoisted(() => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
+vi.mock("max/plugin-sdk/memory-host-search", () => ({
   closeActiveMemorySearchManager: hoisted.closeActiveMemorySearchManager,
   getActiveMemorySearchManager: hoisted.getActiveMemorySearchManager,
   getActiveMemoryProvider: hoisted.getActiveMemoryProvider,
 }));
 
-vi.mock("aurotrone/plugin-sdk/memory-host-core", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/memory-host-core")>(
-    "aurotrone/plugin-sdk/memory-host-core",
+vi.mock("max/plugin-sdk/memory-host-core", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/memory-host-core")>(
+    "max/plugin-sdk/memory-host-core",
   );
   return {
     ...actual,
@@ -110,9 +110,9 @@ vi.mock("aurotrone/plugin-sdk/memory-host-core", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
-    "aurotrone/plugin-sdk/session-store-runtime",
+vi.mock("max/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/session-store-runtime")>(
+    "max/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -122,10 +122,10 @@ vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async () => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
-  >("aurotrone/plugin-sdk/session-transcript-runtime");
+    typeof import("max/plugin-sdk/session-transcript-runtime")
+  >("max/plugin-sdk/session-transcript-runtime");
   return {
     ...actual,
     readSessionTranscriptRawDelta: async (
@@ -376,7 +376,7 @@ describe("active-memory plugin", () => {
         openKeyedStore: (options: OpenKeyedStoreOptions) =>
           createPluginStateKeyedStoreForTests("active-memory", {
             ...options,
-            env: { ...process.env, AUROTRONE_STATE_DIR: pluginStateDir },
+            env: { ...process.env, MAX_STATE_DIR: pluginStateDir },
           }),
       },
       config: {
@@ -578,7 +578,7 @@ describe("active-memory plugin", () => {
     runPromptBuild("what wings should i order?", target);
   const registerPluginConfig = (overrides: Record<string, unknown>) => {
     api.pluginConfig = { agents: ["main"], mode: "always", ...overrides };
-    plugin.register(api as unknown as AurotronePluginApi);
+    plugin.register(api as unknown as MaxPluginApi);
   };
   const seedSession = (sessionKey: string, sessionId: string, updatedAt = 0) => {
     hoisted.sessionStore[sessionKey] = { sessionId, updatedAt };
@@ -624,9 +624,9 @@ describe("active-memory plugin", () => {
 
   let stateIndex = 0;
   beforeAll(async () => {
-    // aurotrone-temp-dir: allow suite-owned session stores drain once before removal
+    // max-temp-dir: allow suite-owned session stores drain once before removal
     fixtureRoot = await fs.mkdtemp(
-      path.join(realpathSync.native(os.tmpdir()), "aurotrone-active-memory-test-"),
+      path.join(realpathSync.native(os.tmpdir()), "max-active-memory-test-"),
     );
     pluginStateDir = path.join(fixtureRoot, "plugin-state");
   });
@@ -642,7 +642,7 @@ describe("active-memory plugin", () => {
     await createPluginStateKeyedStoreForTests("active-memory", {
       namespace: "session-toggles",
       maxEntries: 10_000,
-      env: { ...process.env, AUROTRONE_STATE_DIR: pluginStateDir },
+      env: { ...process.env, MAX_STATE_DIR: pluginStateDir },
     }).clear();
     configFile = { session: { dmScope: "per-peer" } };
     syncRuntimePluginConfig({
@@ -704,7 +704,7 @@ describe("active-memory plugin", () => {
         return { archivedTranscriptArtifacts: 0, removedEntries: 1 };
       },
     );
-    plugin.register(api as unknown as AurotronePluginApi);
+    plugin.register(api as unknown as MaxPluginApi);
   });
 
   afterEach(async () => {
@@ -714,8 +714,8 @@ describe("active-memory plugin", () => {
   });
 
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync(fixtureRoot);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(fixtureRoot);
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(fixtureRoot, { recursive: true, force: true });
     fixtureRoot = "";
@@ -909,7 +909,7 @@ describe("active-memory plugin", () => {
     ].join("\n");
     const projectedPrompt = (label: string) =>
       [
-        "Aurotrone assembled context for this turn:",
+        "Max assembled context for this turn:",
         "<conversation_context>",
         `${label} ${"x".repeat(600_000)}`,
         "</conversation_context>",
@@ -1931,11 +1931,11 @@ describe("active-memory plugin", () => {
       logging: true,
     });
     const sessionRuntime = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/session-store-runtime")
-    >("aurotrone/plugin-sdk/session-store-runtime");
+      typeof import("max/plugin-sdk/session-store-runtime")
+    >("max/plugin-sdk/session-store-runtime");
     const transcriptRuntime = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
-    >("aurotrone/plugin-sdk/session-transcript-runtime");
+      typeof import("max/plugin-sdk/session-transcript-runtime")
+    >("max/plugin-sdk/session-transcript-runtime");
     hoisted.prepareSessionEntryPatch.mockImplementationOnce(
       sessionRuntime.prepareSessionEntryPatch,
     );
@@ -2327,7 +2327,7 @@ describe("active-memory plugin", () => {
           resolveLookup = resolve;
         }),
     });
-    plugin.register(api as unknown as AurotronePluginApi);
+    plugin.register(api as unknown as MaxPluginApi);
     const resultPromise = runRecall("agent:main:stalled-toggle");
     await vi.advanceTimersByTimeAsync(1_525);
 
@@ -2360,7 +2360,7 @@ describe("active-memory plugin", () => {
           setTimeout(() => resolve(undefined), 1_490);
         }),
     });
-    plugin.register(api as unknown as AurotronePluginApi);
+    plugin.register(api as unknown as MaxPluginApi);
     const recallStarted = createDeferred<void>();
     mockRun(() => {
       recallStarted.resolve();
@@ -2390,7 +2390,7 @@ describe("active-memory plugin", () => {
     const watcherStopped = createDeferred<void>();
     const staleReadStarted = createDeferred<void>();
     const releaseStaleRead = createDeferred<void>();
-    const transcriptRuntime = await import("aurotrone/plugin-sdk/session-transcript-runtime");
+    const transcriptRuntime = await import("max/plugin-sdk/session-transcript-runtime");
     const readDelta = transcriptRuntime.readSessionTranscriptRawDelta;
     let heldRead = false;
     vi.spyOn(transcriptRuntime, "readSessionTranscriptRawDelta").mockImplementation(

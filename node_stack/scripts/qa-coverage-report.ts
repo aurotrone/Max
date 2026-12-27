@@ -22,7 +22,7 @@ function parseArgs(args: string[]): Options {
         if (arg !== "--help" && arg !== "-h") {
           throw new Error(`Unknown qa coverage option: ${arg}`);
         }
-        process.stdout.write(`Usage: aurotrone qa coverage [options]
+        process.stdout.write(`Usage: max qa coverage [options]
 
 Options:
   --json                Print machine-readable JSON

@@ -1,7 +1,7 @@
 # Replace the placeholder with an immutable linux/amd64 digest from the official
-# Docker Hub repository. Cloudflare Containers cannot pull Aurotrone from GHCR.
-ARG AUROTRONE_IMAGE=aurotrone/aurotrone@sha256:<official-aurotrone-image-digest>
-FROM ${AUROTRONE_IMAGE} AS litestream
+# Docker Hub repository. Cloudflare Containers cannot pull Max from GHCR.
+ARG MAX_IMAGE=max/Max@sha256:<official-max-image-digest>
+FROM ${MAX_IMAGE} AS litestream
 
 USER root
 
@@ -14,7 +14,7 @@ ADD --checksum=sha256:${LITESTREAM_SHA256} \
 RUN tar -xzf /tmp/litestream.tar.gz -C /usr/local/bin litestream \
   && chmod 0755 /usr/local/bin/litestream
 
-FROM ${AUROTRONE_IMAGE}
+FROM ${MAX_IMAGE}
 USER root
 
 # Copy only the binary so the download archive stays out of runtime layers.

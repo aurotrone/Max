@@ -1,4 +1,4 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import type { McpAppDiscoveredServer } from "../../../src/shared/mcp-app-extensions.js";
 
 export type McpAppRoute = { toolName: string; deepLink: string } & (
@@ -21,7 +21,7 @@ export function parseMcpAppLink(value: string): McpAppRoute | null {
     return null;
   }
   const native =
-    (url.protocol === "codex:" || url.protocol === "chatgpt:" || url.protocol === "aurotrone:") &&
+    (url.protocol === "codex:" || url.protocol === "chatgpt:" || url.protocol === "max:") &&
     url.hostname === "plugins";
   const web = url.protocol === "https:" && url.hostname === "chatgpt.com";
   if ((!native && !web) || url.hash || url.username || url.password || url.port) {

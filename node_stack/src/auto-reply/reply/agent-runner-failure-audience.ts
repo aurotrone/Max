@@ -1,5 +1,5 @@
-import { parseRetryAfterErrorTiming } from "@aurotrone/ai/internal/retry-after";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { parseRetryAfterErrorTiming } from "@max/ai/internal/retry-after";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { classifyOAuthRefreshFailureError } from "../../agents/auth-profiles/oauth-refresh-failure.js";
 import { CliCredentialRemovedError } from "../../agents/cli-runner/auth-profile-preparation-error.js";
 import {
@@ -17,7 +17,7 @@ import type { resolveReplyFailoverFacts } from "../../agents/failover/request-er
 import type { ReplyFallbackAttempt } from "../../agents/failover/user-copy.js";
 import { AgentHarnessModelRequestPolicyError } from "../../agents/harness/errors.js";
 import { isProviderAuthError } from "../../agents/model-auth-runtime-shared.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { collectErrorGraphCandidates, readErrorCauses } from "../../infra/errors.js";
 import {
   isProviderErrorDetailsEnabled,
@@ -42,7 +42,7 @@ export function appendAudienceFailureDetail(
   text: string,
   error: unknown,
   ctx: ExternalFailureConversationContext,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): string {
   const shared = isNonDirectConversationContext(ctx);
   if (!isProviderErrorDetailsEnabled(config, shared ? "group" : "direct")) {
@@ -53,7 +53,7 @@ export function appendAudienceFailureDetail(
 
 function formatSharedRetryTime(
   resetAt: number | undefined,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): string | undefined {
   if (
     resetAt === undefined ||
@@ -85,7 +85,7 @@ export function resolveSharedProviderFailureText(params: {
   sessionCtx: ExternalFailureConversationContext;
   audience?: ReplyFailureAudience;
   toolExecutionStarted?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): string | undefined {
   const { error, facts, attempts, audience } = params;
   if (

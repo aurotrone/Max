@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import * as talk from "../config/talk.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isPlainObject } from "../utils.js";
 
 function collectConfigDiffPaths(
@@ -74,7 +74,7 @@ export function diffConfigPaths(
   return paths;
 }
 
-function projectGatewayReloadBoundaries(config: AurotroneConfig) {
+function projectGatewayReloadBoundaries(config: MaxConfig) {
   return {
     talk: {
       provider: talk.resolveConfiguredTalkSpeechProviderId(config),
@@ -84,16 +84,16 @@ function projectGatewayReloadBoundaries(config: AurotroneConfig) {
 }
 
 export function diffGatewayReloadPaths(
-  prevConfig: AurotroneConfig,
-  nextConfig: AurotroneConfig,
+  prevConfig: MaxConfig,
+  nextConfig: MaxConfig,
   reloadPrefixes: Iterable<string>,
 ): string[] {
   return diffGatewayConfigPaths(prevConfig, nextConfig, reloadPrefixes).reloadPaths;
 }
 
 export function diffGatewayConfigPaths(
-  prevConfig: AurotroneConfig,
-  nextConfig: AurotroneConfig,
+  prevConfig: MaxConfig,
+  nextConfig: MaxConfig,
   reloadPrefixes: Iterable<string>,
 ) {
   const refinementPrefixes = new Set(reloadPrefixes);

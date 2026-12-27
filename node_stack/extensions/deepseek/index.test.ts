@@ -1,29 +1,29 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { Context, Model, StreamFunction } from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { Context, Model, StreamFunction } from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { createProviderUsageFetch, makeResponse } from "aurotrone/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
+import { createProviderUsageFetch, makeResponse } from "max/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../test-support/message-fixtures.test-support.js";
 import { createDeepSeekV4ThinkingWrapper } from "./api.js";
 import deepseekPlugin from "./index.js";
 import { DEEPSEEK_MODEL_CATALOG } from "./models.js";
 import { applyDeepSeekConfig } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { buildDeepSeekProvider } from "./provider-catalog.js";
 import discovery from "./provider-discovery.js";
 
 const { catalogFetch } = vi.hoisted(() => ({ catalogFetch: vi.fn<LiveModelCatalogFetchGuard>() }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: catalogFetch,
 }));
 

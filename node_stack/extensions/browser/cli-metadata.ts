@@ -1,7 +1,7 @@
-import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { isBrowserMachineOutput } from "./cli-output-mode.js";
 
-export function registerBrowserCliMetadata(api: AurotronePluginApi) {
+export function registerBrowserCliMetadata(api: MaxPluginApi) {
   api.registerCli(
     async ({ program }) => {
       const { registerBrowserCli } = await import("./src/cli/browser-cli.js");
@@ -12,7 +12,7 @@ export function registerBrowserCliMetadata(api: AurotronePluginApi) {
       descriptors: [
         {
           name: "browser",
-          description: "Manage Aurotrone's dedicated browser (Chrome/Chromium)",
+          description: "Manage Max's dedicated browser (Chrome/Chromium)",
           hasSubcommands: true,
           machineOutput: isBrowserMachineOutput,
         },

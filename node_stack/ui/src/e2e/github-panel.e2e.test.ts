@@ -15,7 +15,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 const imageUrl = "https://user-images.githubusercontent.com/1/github-sidebar-proof.png";
 const fallbackImageUrl = "https://images.example/existing-reader-image.png";
 const sha = "abcdef1234567890abcdef1234567890abcdef12";
-const repoUrl = "https://github.com/aurotrone/aurotrone";
+const repoUrl = "https://github.com/max/Max";
 const timestamp = "2026-09-13T11:00:00Z";
 const issueUrl = `${repoUrl}/issues/42`;
 const pullUrl = `${repoUrl}/pull/43`;
@@ -45,7 +45,7 @@ const readers: ControlUiLinkReaderDescriptor[] = [
 const issue = {
   url: issueUrl,
   title: "Read GitHub without leaving the conversation",
-  subtitle: "aurotrone/aurotrone · #42",
+  subtitle: "max/Max · #42",
   author: "octocat",
   badge: { label: "Open", tone: "positive" },
   createdAt: "2026-09-13T10:00:00Z",
@@ -72,7 +72,7 @@ const pull = {
   ...issue,
   url: pullUrl,
   title: "feat(ui): open GitHub links in a side panel",
-  subtitle: "aurotrone/aurotrone · #43",
+  subtitle: "max/Max · #43",
   body: "A native reader with **browser-style navigation**, discussion, and file diffs.",
   badge: { label: "Merged", tone: "accent" },
   comments: [
@@ -91,7 +91,7 @@ const pull = {
     truncated: true,
     items: [
       { name: "checks-node-changed-10", state: "failure" },
-      { name: "aurotrone/ci-gate", state: "failure" },
+      { name: "max/ci-gate", state: "failure" },
     ],
     url: pullUrl + "/checks",
   },
@@ -99,7 +99,7 @@ const pull = {
 const commit = {
   url: commitUrl,
   title: "Render GitHub documents beside chat",
-  subtitle: "aurotrone/aurotrone · " + sha.slice(0, 12),
+  subtitle: "max/Max · " + sha.slice(0, 12),
   author: "octocat",
   createdAt: timestamp,
   badge: { label: "Commit", tone: "neutral" },
@@ -266,7 +266,7 @@ suite.define(() => {
           });
         });
         await issueLink.click();
-        const panel = page.locator("aurotrone-link-reader-panel");
+        const panel = page.locator("max-link-reader-panel");
         const panelHeader = page.locator('[data-region-header="side"]');
         const active = panel.locator(".lr-content:not([hidden])");
         await heading(panel, issue.title);
@@ -439,7 +439,7 @@ suite.define(() => {
       });
       await page.goto(suite.server.baseUrl + "chat");
       await named(page, "link", "pull request").click();
-      const panel = page.locator("aurotrone-link-reader-panel");
+      const panel = page.locator("max-link-reader-panel");
       const disclosure = panel.locator(".lr-checks");
       const summary = disclosure.locator(".lr-checks-summary");
       await waitText(summary, "Checks unavailable");
@@ -487,7 +487,7 @@ suite.define(() => {
       });
       await page.goto(suite.server.baseUrl + "chat");
       await page.getByRole("link", { name: "Image security fixture", exact: true }).click();
-      const panel = page.locator("aurotrone-link-reader-panel");
+      const panel = page.locator("max-link-reader-panel");
       await heading(panel, issue.title);
       await expect.poll(() => panel.locator(".lr-image-caption").count()).toBe(sources.length);
       expect(await panel.locator(".lr-markdown img").count()).toBe(0);

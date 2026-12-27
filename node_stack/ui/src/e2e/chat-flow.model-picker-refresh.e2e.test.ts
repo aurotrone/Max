@@ -18,7 +18,7 @@ const suite = createChatFlowE2eSuite();
 const attr = (root: Page | Locator, name: string, value = "true") =>
   root.locator(`[data-chat-${name}="${value}"]`);
 const pickerFor = (page: Page) =>
-  page.locator('aurotrone-chat-pane[aria-hidden="false"] .chat-controls__model-picker');
+  page.locator('max-chat-pane[aria-hidden="false"] .chat-controls__model-picker');
 const selectedModel = (picker: ReturnType<typeof pickerFor>) =>
   attr(picker, "model-select").getAttribute("data-chat-select-value");
 const modelInfo = (id: string, name: string, provider = "openai") => ({ id, name, provider });
@@ -131,7 +131,7 @@ suite.define(() => {
       role: "user",
       content: "Suggest a watering schedule.",
       timestamp: 3,
-      __aurotrone: {
+      __max: {
         id: "model-input",
         seq: 3,
         modelSelection: {
@@ -248,7 +248,7 @@ suite.define(() => {
           role: "user",
           timestamp: start + 1_000,
           content: `Check the ${name} example.`,
-          __aurotrone: { idempotencyKey: `${runId}:user` },
+          __max: { idempotencyKey: `${runId}:user` },
         },
         {
           role: "assistant",
@@ -261,7 +261,7 @@ suite.define(() => {
           phase: "commentary",
           provider,
           model: id,
-          __aurotrone: { runId },
+          __max: { runId },
         },
         {
           role: "toolResult",
@@ -269,7 +269,7 @@ suite.define(() => {
           content: "retries: 3",
           toolName: "read",
           toolCallId: runId,
-          __aurotrone: { runId },
+          __max: { runId },
         },
         {
           role: "assistant",
@@ -278,7 +278,7 @@ suite.define(() => {
           provider,
           model: id,
           stopReason: "stop",
-          __aurotrone: { runId },
+          __max: { runId },
         },
       ];
     });

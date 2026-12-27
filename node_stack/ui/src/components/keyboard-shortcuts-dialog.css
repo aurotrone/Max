@@ -1,6 +1,6 @@
-aurotrone-keyboard-shortcuts-dialog {
+max-keyboard-shortcuts-dialog {
   display: contents;
-  --aurotrone-modal-width: 560px;
+  --max-modal-width: 560px;
   & .oc-dialog {
     max-height: min(720px, calc(100dvh - 64px));
   }

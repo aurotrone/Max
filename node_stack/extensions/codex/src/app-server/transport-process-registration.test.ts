@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as pluginState from "aurotrone/plugin-sdk/plugin-state-store-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as pluginState from "max/plugin-sdk/plugin-state-store-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
 import {
@@ -62,7 +62,7 @@ describe.skipIf(process.platform === "win32")("Codex POSIX process registration"
 
   beforeEach(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "codex-process-registration-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     store = openStore();
     vi.mocked(readCodexAppServerProcessSnapshot).mockResolvedValue([
       observer,
@@ -129,7 +129,7 @@ describe.skipIf(process.platform === "win32")("Codex POSIX process registration"
       });
       const register = await prepareCodexAppServerProcessRegistration();
       if (mode === "state directory changed") {
-        vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "other-state"));
+        vi.stubEnv("MAX_STATE_DIR", path.join(root, "other-state"));
       }
       const registered = register(spawned);
       spawned.emit("spawn");
@@ -137,7 +137,7 @@ describe.skipIf(process.platform === "win32")("Codex POSIX process registration"
       if (mode === "state directory changed") {
         await registered;
         expect(store.entries()).toEqual([]);
-        vi.stubEnv("AUROTRONE_STATE_DIR", root);
+        vi.stubEnv("MAX_STATE_DIR", root);
         expect(store.entries().map((entry) => entry.value)).toEqual([
           {
             parent: { pid: observer.pid, pgid: observer.pgid, startedAt: observer.startedAt },
@@ -146,10 +146,10 @@ describe.skipIf(process.platform === "win32")("Codex POSIX process registration"
         ]);
         expect(JSON.stringify(store.entries())).not.toContain(command);
         expect(kill).not.toHaveBeenCalled();
-        vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "other-state"));
+        vi.stubEnv("MAX_STATE_DIR", path.join(root, "other-state"));
         spawned.emit("exit", 0, null);
         await waitForCodexAppServerProcessRegistrationCleanup(spawned);
-        vi.stubEnv("AUROTRONE_STATE_DIR", root);
+        vi.stubEnv("MAX_STATE_DIR", root);
         expect(store.entries()).toEqual([]);
       } else {
         await expect(registered).rejects.toThrow("Cannot register the Codex child process command");

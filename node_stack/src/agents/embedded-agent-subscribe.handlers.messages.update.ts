@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { scanReasoningTags } from "../../packages/markdown-core/src/reasoning-tags.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import type { AssistantMessage } from "../llm/types.js";
@@ -32,7 +32,7 @@ import {
   emitReasoningEnd,
   shouldSuppressSourceReplyOutput,
   isResponsesApiAssistantMessage,
-  isSubscribeTranscriptOnlyAurotroneAssistantMessage,
+  isSubscribeTranscriptOnlyMaxAssistantMessage,
   openReasoningStream,
   resolveAssistantStreamBlockIndex,
   resolveAssistantStreamContentIndex,
@@ -63,7 +63,7 @@ export function handleMessageUpdate(
   evt: Extract<AgentEvent, { type: "message_update" }>,
 ): Promise<void> | undefined {
   const msg = evt.message;
-  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyAurotroneAssistantMessage(msg)) {
+  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyMaxAssistantMessage(msg)) {
     return undefined;
   }
 

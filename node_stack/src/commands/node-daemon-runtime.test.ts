@@ -75,13 +75,13 @@ const originalExecPath = process.execPath;
 const originalArgv = process.argv;
 beforeEach(() => {
   process.execPath = "/fixture/bun";
-  process.argv = [process.execPath, path.resolve("/opt/aurotrone/dist/index.js")];
+  process.argv = [process.execPath, path.resolve("/opt/max/dist/index.js")];
   access.mockImplementation(async (value: string) => {
     if (
       value === "/usr/bin/node" ||
       value === process.argv[1] ||
-      value === "/opt/aurotrone/aurotrone.mjs" ||
-      value === "/opt/aurotrone-wrapper"
+      value === "/opt/max/Max.mjs" ||
+      value === "/opt/max-wrapper"
     ) {
       return;
     }
@@ -109,7 +109,7 @@ afterEach(() => {
 });
 
 async function install(env: Record<string, string | undefined>, authFromEnv: boolean) {
-  await withEnvAsync({ AUROTRONE_NIX_MODE: undefined, AUROTRONE_WRAPPER: undefined, ...env }, () =>
+  await withEnvAsync({ MAX_NIX_MODE: undefined, MAX_WRAPPER: undefined, ...env }, () =>
     runNodeDaemonInstall({
       host: "gateway.example",
       port: 18789,
@@ -140,15 +140,15 @@ describe.skipIf(process.platform === "win32")("node-host runtime install boundar
       loadDeviceAuthTokenReadOnly.mockResolvedValue({ token: "paired-node-token" });
       const plan = await install(
         {
-          AUROTRONE_GATEWAY_TOKEN: "unrelated-gateway-token",
-          AUROTRONE_GATEWAY_PASSWORD: "unrelated-gateway-password",
+          MAX_GATEWAY_TOKEN: "unrelated-gateway-token",
+          MAX_GATEWAY_PASSWORD: "unrelated-gateway-password",
         },
         explicit,
       );
-      expect(plan.environment?.AUROTRONE_GATEWAY_TOKEN).toBe(
+      expect(plan.environment?.MAX_GATEWAY_TOKEN).toBe(
         explicit ? "unrelated-gateway-token" : undefined,
       );
-      expect(plan.environment?.AUROTRONE_GATEWAY_PASSWORD).toBe(
+      expect(plan.environment?.MAX_GATEWAY_PASSWORD).toBe(
         explicit ? "unrelated-gateway-password" : undefined,
       );
       expect(plan.programArguments.includes("--auth-from-env")).toBe(explicit);

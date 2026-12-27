@@ -1,11 +1,11 @@
 import fsSync from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 
 type ProbeModule = typeof import("./list.probe.js");
 type ProbeParams = Parameters<ProbeModule["runAuthProbes"]>[0];
@@ -36,10 +36,10 @@ const probe = await importFreshModule<ProbeModule>(
   `./list.probe.js?scope=${Math.random().toString(36).slice(2)}`,
 );
 mocks.allowInferenceImport = true;
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeEach(async () => {
   vi.clearAllMocks();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     prepareProfileCatalog: true,
     env: { OPENAI_API_KEY: undefined },
   });
@@ -67,10 +67,10 @@ afterAll(() => {
 function providerConfig(overrides: Partial<ModelProviderConfig>): ModelProviderConfig {
   return { baseUrl: "https://api.openai.com/v1", models: [], ...overrides };
 }
-const config = (provider: ModelProviderConfig): AurotroneConfig => ({
+const config = (provider: ModelProviderConfig): MaxConfig => ({
   models: { providers: { openai: provider } },
 });
-function probeInput(cfg: AurotroneConfig, options: Partial<ProbeParams["options"]>): ProbeParams {
+function probeInput(cfg: MaxConfig, options: Partial<ProbeParams["options"]>): ProbeParams {
   return {
     cfg,
     agentId: "main",
@@ -115,7 +115,7 @@ it.each([false, true])("reports request-only timing (provider config: %s)", asyn
     expect.objectContaining({
       authProfileId: "openai:profile",
       outputTextPolicy: "strict-visible",
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
       thinkLevel: "off",
     }),
   );
@@ -144,7 +144,7 @@ it("isolates runtime-resolved marker credentials without writing a synthetic pro
     preparedModelRuntimeMode: "isolated-read-only",
     config: { models: { providers: { openai: provider } }, auth: { order: { openai: [] } } },
   });
-  expect(call.agentDir).toContain("aurotrone-auth-probe-");
+  expect(call.agentDir).toContain("max-auth-probe-");
   expect(call.authProfileId).toBeUndefined();
   expect(upsert).not.toHaveBeenCalled();
 });
@@ -157,7 +157,7 @@ function setupIsolatedProbeTmpDir(subdir: string) {
   vi.stubEnv("TMP", isolatedTmpDir);
 
   const realMkdtemp = fsPromises.mkdtemp.bind(fsPromises);
-  const probePrefix = path.join(isolatedTmpDir, "aurotrone-auth-probe-");
+  const probePrefix = path.join(isolatedTmpDir, "max-auth-probe-");
   let createdDir: string | undefined;
   vi.spyOn(fsPromises, "mkdtemp").mockImplementation(async (prefix, options) => {
     const dir = await realMkdtemp(prefix, options as never);
@@ -203,7 +203,7 @@ it("removes the temporary probe directory when fs.realpath rejects after fs.mkdt
   const failedDir = tmp.getCreatedDir();
   assert(failedDir);
   expect(existedBeforeRealpath).toBe(true);
-  expect(failedDir).toContain("aurotrone-auth-probe-");
+  expect(failedDir).toContain("max-auth-probe-");
   expect(fsSync.existsSync(failedDir)).toBe(false);
   expect(fsSync.readdirSync(tmp.isolatedTmpDir)).toEqual([]);
   expect(failedReport.results).toMatchObject([

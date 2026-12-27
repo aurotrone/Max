@@ -1,9 +1,9 @@
-import { asNullableRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { AgentSelectionRequiredError } from "../../../agents/agent-scope-config.js";
 import { resolveReadOnlyChannelPluginsForConfig } from "../../../channels/plugins/read-only.js";
 import { projectLegacyAgentRosterEntries } from "../../../config/legacy.roster.js";
 import type { AgentRouteBinding } from "../../../config/types.agents.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveChannelAccountEntry } from "../../../routing/account-lookup.js";
 import { resolveAgentRoute } from "../../../routing/resolve-route.js";
 import {
@@ -57,7 +57,7 @@ export function repairUnownedChannelAccountBindings({
   config: cfg,
   sourceConfigBeforeMigrations,
 }: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   sourceConfigBeforeMigrations: unknown;
 }): DoctorConfigMutationResult & { warnings?: string[] } {
   const input = resolveChannelAccountBindingRepairInput(cfg);

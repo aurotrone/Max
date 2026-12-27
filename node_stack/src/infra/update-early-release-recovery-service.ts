@@ -231,7 +231,7 @@ export async function startRecoveryJob(params: {
     `--unit=${plan.unit}`,
     "--collect",
     "--quiet",
-    "--description=Aurotrone update recovery",
+    "--description=Max update recovery",
     "--property=Restart=on-abnormal",
     "--property=RestartSec=15s",
     `--working-directory=${plan.checkout}`,

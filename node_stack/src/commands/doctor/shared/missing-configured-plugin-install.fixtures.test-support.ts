@@ -18,7 +18,7 @@ export function openaiPolicySurface(pluginId: string): BundledProviderPolicySurf
               baseUrl: "https://api.openai.com/v1",
               authRequirement: "api-key",
               requestTransportOverrides: requestTransportOverrides ?? "none",
-              runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+              runtimePolicy: { compatibleIds: ["max", "codex"] },
             },
           ],
           defaultRuntimeId: "codex",

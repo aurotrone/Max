@@ -23,19 +23,19 @@ import {
 import { retireSessionControllerInput } from "../../sessions/session-controller.mailbox.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import type { StoreWriterTiming } from "../../shared/store-writer-queue.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { invalidateMaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptMessage as appendMessage,
@@ -97,24 +97,24 @@ async function authorize(
 
 describe("accepted input worker custody", () => {
   afterAll(clearRuntimeConfigSnapshot);
-  const fixture = useTempSessionsFixture("aurotrone-pending-worker-custody-");
+  const fixture = useTempSessionsFixture("max-pending-worker-custody-");
   let receipt: SessionPendingInputReceipt | undefined;
 
   afterEach(async () => {
     await finish(receipt);
     receipt = undefined;
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
   });
 
   it("appends, consumes, and finishes worker custody across a state-directory alias", async () => {
     setRuntimeConfigSnapshot({});
     const fixtureRoot = path.resolve(fixture.sessionsDir(), "../../..");
     const gateway = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: fixtureRoot }),
+      databasePath: resolveMaxStateSqlitePath({ MAX_STATE_DIR: fixtureRoot }),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
-        configPath: path.join(fixtureRoot, "aurotrone.json"),
+        configPath: path.join(fixtureRoot, "max.json"),
         role: "gateway",
         processNamespace: readGatewayLockProcessNamespace(),
       },
@@ -124,7 +124,7 @@ describe("accepted input worker custody", () => {
       fs.symlinkSync(fixtureRoot, aliasRoot, process.platform === "win32" ? "junction" : "dir");
       const scope = {
         agentId: "alias-agent",
-        env: { AUROTRONE_STATE_DIR: aliasRoot },
+        env: { MAX_STATE_DIR: aliasRoot },
         sessionId: "alias-session",
         sessionKey: "agent:alias-agent:pending-inputs",
       };
@@ -139,7 +139,7 @@ describe("accepted input worker custody", () => {
 
       const custody = receipt.run(() => captureCustody());
       assert(custody, "Expected captured worker custody");
-      const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+      const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
       expect(custody.facts.databasePath).toBe(fs.realpathSync(database.path));
 
       const workerScope = { ...scope, storePath: custody.facts.databasePath };
@@ -213,7 +213,7 @@ describe("accepted input worker custody", () => {
             "agents",
             scope.agentId,
             "agent",
-            "aurotrone-agent.sqlite",
+            "max-agent.sqlite",
           ),
         });
         expect(() => receipt!.run(() => {})).toThrow(
@@ -244,7 +244,7 @@ describe("accepted input worker custody", () => {
         receipt = undefined;
       } finally {
         try {
-          await closeAurotroneAgentDatabasesAsync();
+          await closeMaxAgentDatabasesAsync();
         } finally {
           gateway.release();
         }
@@ -253,7 +253,7 @@ describe("accepted input worker custody", () => {
   });
 
   it("appends and finishes pending input through the memory session actor", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async ({ env }) => {
         const scope = {
@@ -319,7 +319,7 @@ describe("accepted input worker custody", () => {
 });
 
 it("refreshes every collected source after a non-revoking profile change", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const scope = {
@@ -380,7 +380,7 @@ it("refreshes every collected source after a non-revoking profile change", async
 it.each(["turn", "locked"] as const)(
   "keeps staged input and %s persistence under fresh authority without caller session SQL",
   async (writer) => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const client = roleClient("view", "custody-member");
@@ -431,7 +431,7 @@ it.each(["turn", "locked"] as const)(
         const run = <T>(operation: () => T) =>
           admitted!.runAsync ? admitted!.runAsync(operation) : admitted!.run(operation);
         const timing: StoreWriterTiming = {};
-        await run(() => runAurotroneAgentWorkerWrite(scope, async () => {}, timing));
+        await run(() => runMaxAgentWorkerWrite(scope, async () => {}, timing));
         expect(timing.reentrant).toBe(false);
         expect(
           await run(() =>
@@ -470,7 +470,7 @@ it.each(["turn", "locked"] as const)(
           ),
         ).rejects.toThrow();
         expect(dispatched).toBe(false);
-        const database = openAurotroneAgentDatabase(scope);
+        const database = openMaxAgentDatabase(scope);
         const original = database.db
           .prepare("SELECT entry_json, entry_valid FROM session_nodes WHERE session_key = ?")
           .get(scope.sessionKey);
@@ -502,7 +502,7 @@ it.each(["turn", "locked"] as const)(
 );
 
 it("refuses a stale shared reader without orphaning its source settlement capture", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const client = roleClient("view", "stale-reader-member");
@@ -524,14 +524,14 @@ it("refuses a stale shared reader without orphaning its source settlement captur
     assert(receipt?.runAsync, "Expected shared input authority");
     const authority = authorization.admittedInputAuthority!;
     const prepared = authority.withPreparedCurrent;
-    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).path;
+    const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).path;
     using invalidation = vi
       .spyOn(authority, "withPreparedCurrent")
       .mockImplementation((facts, consume, assertCurrent) =>
         prepared(
           facts,
           () => {
-            invalidateAurotroneAgentDatabaseValidation(database, "a maintenance write");
+            invalidateMaxAgentDatabaseValidation(database, "a maintenance write");
             return consume();
           },
           assertCurrent,

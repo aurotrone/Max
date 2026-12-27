@@ -2,11 +2,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
@@ -23,17 +23,17 @@ const retainedPrompt = "retained skill prompt ".repeat(400);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function createFixture() {
   const scope = {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("session-provenance-") },
+    env: { ...process.env, MAX_STATE_DIR: tempDirs.make("session-provenance-") },
     sessionKey: "agent:main:provenance",
   };
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const entry: SessionEntry = {
     sessionId: "target",
     updatedAt: 20,
@@ -63,7 +63,7 @@ function createFixture() {
   return { scope, database, entry, transcriptScope, read, window, append };
 }
 
-function trackEntryReadProbes(database: ReturnType<typeof openAurotroneAgentDatabase>) {
+function trackEntryReadProbes(database: ReturnType<typeof openMaxAgentDatabase>) {
   return trackSqliteStatementExecutions(
     requireNativeSqliteDatabase(database.db),
     ["transcript", "window"],
@@ -93,7 +93,7 @@ it.each([
         updatedAt: 10,
       });
     }
-    runAurotroneAgentWriteTransaction((db) => {
+    runMaxAgentWriteTransaction((db) => {
       if (root === "unknown") {
         ensureTranscriptSessionRoot(db, transcriptScope, 10);
         db.db
@@ -169,7 +169,7 @@ it.each(["transcript-first", "entry-first"] as const)(
         tracker.restore();
       },
     };
-    runAurotroneAgentWriteTransaction((db) => {
+    runMaxAgentWriteTransaction((db) => {
       if (order === "transcript-first") {
         append();
       }
@@ -230,9 +230,9 @@ it.each([
     expect(
       JSON.parse(String(read("session_nodes", "entry_json")?.entry_json)).createdActor,
     ).toEqual(createdActor);
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
-    const reopened = openAurotroneAgentDatabase(scope);
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
+    const reopened = openMaxAgentDatabase(scope);
     replaceSessionEntrySync(scope, {
       sessionId: entry.sessionId,
       updatedAt: 30,

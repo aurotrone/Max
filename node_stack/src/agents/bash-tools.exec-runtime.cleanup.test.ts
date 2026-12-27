@@ -381,7 +381,7 @@ it.each([
 
 const descendantCleanupFailure = "service child cleanup did not complete before its hard deadline";
 
-const unconfirmedCleanupNote = expect.stringContaining("Aurotrone could not confirm");
+const unconfirmedCleanupNote = expect.stringContaining("Max could not confirm");
 
 it.each(["rejects", "succeeds", "absent"] as const)(
   "keeps the timeout as the result when cleanup then expires (extinction join %s)",
@@ -471,7 +471,7 @@ it.each([
       const warned = status === "completed" && !backgrounded;
       expect(warnings).toEqual(warned ? [unconfirmedCleanupNote] : []);
       expect(run.session.aggregated).toContain("@1");
-      expect(run.session.aggregated.includes("Aurotrone could not confirm")).toBe(backgrounded);
+      expect(run.session.aggregated.includes("Max could not confirm")).toBe(backgrounded);
       expect(run.session.cleanupUncertain || run.session.finalizationFailed).toBe(true);
     });
     expect(cleanupScope.outcome).toBe("uncertain");

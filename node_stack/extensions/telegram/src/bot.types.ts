@@ -1,9 +1,9 @@
 import type {
   buildChannelInboundEventContext,
   ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig, ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig, ReplyToMode } from "max/plugin-sdk/config-contracts";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { TelegramBotInfo } from "./bot-info.js";
 import type { TelegramTransport } from "./fetch.js";
 
@@ -20,7 +20,7 @@ export type TelegramBotOptions = {
   mediaMaxMb?: number;
   replyToMode?: ReplyToMode;
   proxyFetch?: typeof fetch;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   botInfo?: TelegramBotInfo;
   fetchAbortSignal?: AbortSignal;
   accountAbortSignal?: AbortSignal;

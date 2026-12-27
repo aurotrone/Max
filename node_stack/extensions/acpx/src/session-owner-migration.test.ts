@@ -8,9 +8,9 @@ import {
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "max/plugin-sdk/runtime-doctor-migrations";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { fixtureSession, ownerRuntimeOptions } from "./runtime-process.test-support.js";
 import { AcpxRuntime } from "./runtime.js";
@@ -32,7 +32,7 @@ const ownedRecord = (raw: Record<string, unknown>, resource: string) => ({
 
 async function expectNoMigrationStaging(sourcePath: string) {
   const files = await fs.readdir(path.dirname(sourcePath));
-  expect(files.filter((name) => name.startsWith(".aurotrone-owner-"))).toEqual([]);
+  expect(files.filter((name) => name.startsWith(".max-owner-"))).toEqual([]);
 }
 
 async function runAndClose(
@@ -90,7 +90,7 @@ async function fixture(
   const claim: Claim = {
     agentId: target.agentId,
     sessionKey: target.sessionKey,
-    binding: { sessionId: "aurotrone-session", lifecycleRevision: "revision" },
+    binding: { sessionId: "max-session", lifecycleRevision: "revision" },
     meta: {
       backend: "acpx",
       agent: target.agent,
@@ -114,7 +114,7 @@ async function fixture(
     openPluginStateKeyedStore: (options) =>
       createPluginStateKeyedStoreForTests("acpx", {
         ...options,
-        env: { ...process.env, AUROTRONE_STATE_DIR: directory },
+        env: { ...process.env, MAX_STATE_DIR: directory },
       }),
     inspectAcpSessionClaims: async () => ({
       claims: structuredClone(claims),
@@ -132,7 +132,7 @@ async function fixture(
   };
   const input = {
     config: {},
-    env: { ...process.env, AUROTRONE_STATE_DIR: directory },
+    env: { ...process.env, MAX_STATE_DIR: directory },
     stateDir: directory,
     oauthDir: path.join(directory, "oauth"),
     serviceWorkspaceDir: directory,
@@ -157,7 +157,7 @@ async function fixture(
     runtime: (legacyKeys?: string[]) =>
       new AcpxRuntime({
         ...runtimeOptions,
-        aurotroneLegacyBareSessionKeys: new Set(legacyKeys),
+        maxLegacyBareSessionKeys: new Set(legacyKeys),
       }),
     async expectPublished() {
       const resource = resolveAcpxSessionResource(claim);

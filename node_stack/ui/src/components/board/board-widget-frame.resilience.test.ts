@@ -118,19 +118,19 @@ it("resumes its board bridge after suspension rolls back without reconnecting", 
   const initialized = Promise.withResolvers<void>();
   acknowledgeWidgetHostInit(channel.port2, initialized);
   channel.port2.start();
-  notify({ type: "aurotrone:widget-bridge-port-offer" }, [channel.port1]);
+  notify({ type: "max:widget-bridge-port-offer" }, [channel.port1]);
   await initialized.promise;
   const read = (id: string) =>
     new Promise<unknown>((resolve) => {
       const listener = (event: MessageEvent) => {
-        if (event.data.id === id && event.data.type === "aurotrone:widget-bridge-response") {
+        if (event.data.id === id && event.data.type === "max:widget-bridge-response") {
           channel.port2.removeEventListener("message", listener);
           resolve(event.data);
         }
       };
       channel.port2.addEventListener("message", listener);
       channel.port2.postMessage({
-        type: "aurotrone:widget-bridge-request",
+        type: "max:widget-bridge-request",
         id,
         method: "data.read",
         params: { bindingId: "weather" },

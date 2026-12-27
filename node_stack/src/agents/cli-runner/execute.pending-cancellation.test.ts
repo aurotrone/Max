@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import * as privateTempWorkspace from "@aurotrone/fs-safe/temp";
+import * as privateTempWorkspace from "@max/fs-safe/temp";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -23,8 +23,8 @@ import type { PreparedCliRunContext } from "./types.js";
 const executePreparedCliRun = wrapPreparedCliRunWithTestAdmission(executePreparedCliRunImpl);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-vi.mock("@aurotrone/fs-safe/temp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/temp")>()),
+vi.mock("@max/fs-safe/temp", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/temp")>()),
 }));
 
 type ChildAdapterFactory =
@@ -89,7 +89,7 @@ function createRunContext(runId = "cli-run"): PreparedCliRunContext {
     output: "text",
   });
   Object.assign(context.params, {
-    sessionFile: "/tmp/aurotrone-cli-cancellation-test.jsonl",
+    sessionFile: "/tmp/max-cli-cancellation-test.jsonl",
     prompt: "hello",
     provider: "test-cli",
     model: "test-model",
@@ -329,7 +329,7 @@ describe("CLI execution cancellation", () => {
   });
 
   it("leaves no system prompt workspace when prompt image preparation fails", async () => {
-    const rootDir = tempDirs.make("aurotrone-cli-prompt-lifetime-");
+    const rootDir = tempDirs.make("max-cli-prompt-lifetime-");
     const createWorkspace = privateTempWorkspace.tempWorkspace;
     let workspace: Awaited<ReturnType<typeof createWorkspace>> | undefined;
     vi.spyOn(privateTempWorkspace, "tempWorkspace").mockImplementation(async (options) => {

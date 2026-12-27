@@ -44,13 +44,13 @@ describe("config secret refs schema", () => {
           default: { source: "env" },
           filemain: {
             source: "file",
-            path: "~/.aurotrone/secrets.json",
+            path: "~/.max/secrets.json",
             mode: "json",
             timeoutMs: 10_000,
           },
           vault: {
             source: "exec",
-            command: "/usr/local/bin/aurotrone-secret-resolver",
+            command: "/usr/local/bin/max-secret-resolver",
             args: ["resolve"],
           },
           store: { source: "store" },

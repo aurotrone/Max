@@ -13,7 +13,7 @@ The `/codex` slash-command surface and the diagnostics paths around it. Part of 
 ## Commands and diagnostics
 
 The `codex` plugin registers `/codex` as a slash command on any channel that
-supports Aurotrone text commands.
+supports Max text commands.
 
 Native execution, control, and host-wide inspection require an owner or an
 `operator.admin` Gateway client. This includes binding or resuming threads,
@@ -32,8 +32,8 @@ Common forms:
   limits, MCP servers, and skills.
 - `/codex models` lists live Codex app-server models.
 - `/codex threads [filter]` lists recent Codex app-server threads.
-- `/codex goal` reads or updates the attached thread's native Codex goal. Codex automatic goal continuation stays disabled. Use Aurotrone's [`/goal`](/tools/goal) for an objective pursued through the shared continuation queue.
-- `/codex resume <thread-id>` attaches the current Aurotrone session to an
+- `/codex goal` reads or updates the attached thread's native Codex goal. Codex automatic goal continuation stays disabled. Use Max's [`/goal`](/tools/goal) for an objective pursued through the shared continuation queue.
+- `/codex resume <thread-id>` attaches the current Max session to an
   existing Codex thread.
 - `/codex bind [thread-id] [--cwd <path>] [--model <model>] [--provider <provider>]`
   attaches the current chat.
@@ -67,7 +67,7 @@ Common forms:
 
 - `/codex diagnostics [note]` asks before sending Codex feedback for the
   attached thread.
-- `/codex account` shows account and rate-limit status for the selected connection. Native Codex accounts stay separate from saved Aurotrone profiles, even when they share an email address. If both reads fail, the command reports that connection's errors.
+- `/codex account` shows account and rate-limit status for the selected connection. Native Codex accounts stay separate from saved Max profiles, even when they share an email address. If both reads fail, the command reports that connection's errors.
 - `/codex mcp` lists Codex app-server MCP server status.
 - `/codex skills` lists Codex app-server skills.
 - `/codex plugins list` shows configured native plugins; `/codex plugins
@@ -80,7 +80,7 @@ Common forms:
 - `/codex help` lists the full command tree.
 
 Without a thread ID, `/codex bind` creates a separate native thread on the next
-message. When transferring an existing Aurotrone Codex harness session, it copies
+message. When transferring an existing Max Codex harness session, it copies
 bounded visible user and assistant history; it does not carry the harness tool
 catalog or developer instructions. Queued reply ownership does not block this
 transfer. Started source execution must finish or be stopped first.
@@ -89,31 +89,31 @@ When `/codex resume` attaches a thread without an existing verified harness
 binding, its next turn checks the native thread's stored tool catalog and
 applies the current harness configuration before continuing. This first
 attachment requires the local stdio app-server and its per-agent Codex home.
-The target native thread must be idle. Aurotrone coordinates attachment, resume,
+The target native thread must be idle. Max coordinates attachment, resume,
 and release of that thread; unrelated chats and catalog reads can continue on
 the same app-server. If the target thread is active, wait for its turn to finish
 and retry. Use [Codex supervision](/plugins/codex-supervision) or native Codex to
 continue threads in a shared user home or on another app-server.
 
 Native child threads controlled by a parent cannot be attached with `/codex
-resume` or `/codex bind`. Aurotrone reports that restriction and keeps the current
+resume` or `/codex bind`. Max reports that restriction and keeps the current
 binding. Continue the child through its native parent instead.
 
 Codex cannot replace a thread's dynamic tool catalog during resume. If that
 catalog differs from the current harness tools, its metadata cannot be read,
-or Codex cannot confirm that it applied the configuration, Aurotrone reports
+or Codex cannot confirm that it applied the configuration, Max reports
 the problem and keeps the selected native thread intact. It does not silently
 start another thread. Use `/new` to start with the current harness tools, or
 continue the preserved thread in native Codex.
 
-If an ordinary Aurotrone-managed native thread was deleted, the next turn starts
+If an ordinary Max-managed native thread was deleted, the next turn starts
 a fresh native thread while keeping the selected model and provider. This
 recovery preserves pending manual attachments and native-model-owned threads.
 It does not replay a turn whose native outcome is uncertain.
 
 For a `/codex bind` conversation, an app-server restart can unload the bound
 thread without deleting its history. If Codex rejects the next turn before
-accepting its input, Aurotrone resumes that same thread and submits the message
+accepting its input, Max resumes that same thread and submits the message
 once more. It does not create a replacement thread. Deleted history,
 authentication failures, and uncertain turn outcomes stay visible instead of
 triggering automatic replay. If recovery reports unavailable history, rebind
@@ -121,15 +121,15 @@ the conversation and resend the message.
 
 ### Shared Fast mode and Codex fast mode
 
-`/fast` controls the shared Aurotrone policy. A directive-only `/fast off`
-persists `off` in the Aurotrone session and sends `null` on affected Codex
-harness turns to clear the Aurotrone-owned service-tier override. `/fast default`
+`/fast` controls the shared Max policy. A directive-only `/fast off`
+persists `off` in the Max session and sends `null` on affected Codex
+harness turns to clear the Max-owned service-tier override. `/fast default`
 clears only that session layer, so lower-precedence shared defaults may still
 resolve to `on`, `off`, `auto`, or `ultrafast`.
 
 `/codex fast` instead changes the bound native Codex conversation preference.
 `/codex fast off` stores `flex` for later conversation-bound native turns; it
-is not a synonym for `/fast off`, and it does not change the shared Aurotrone
+is not a synonym for `/fast off`, and it does not change the shared Max
 session policy. When a shared Fast-mode run control reaches a Codex harness
 turn, it supersedes `plugins.entries.codex.config.appServer.serviceTier` and
 any binding preference that applies to that turn: Fast on starts from `priority`,
@@ -161,10 +161,10 @@ the full Gateway diagnostics bundle.
 
 ### Verify tool access before a Codex turn
 
-Aurotrone has no supported diagnostic that runs Codex turn admission and tool
+Max has no supported diagnostic that runs Codex turn admission and tool
 construction, returns the complete model-facing tool inventory, and stops before
 inference. A manually created native thread or mock harness does not capture an
-admitted Aurotrone turn.
+admitted Max turn.
 
 Before a pilot, review the saved tool policy, the target session's
 [`tools.effective` preview](/gateway/protocol/operator-methods#operator-helper-methods),

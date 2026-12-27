@@ -8,12 +8,12 @@ import { requireGit } from "../../agents/worktrees/git.js";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { createNodeWorkerWorkspaceActions } from "./node-worker-workspace-actions.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
@@ -59,8 +59,8 @@ export function useRepositoryWorkspaceResultFixture() {
     }
   });
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
 
   const readArtifact = (workspaceId: string, previewPath: string) =>
@@ -68,9 +68,9 @@ export function useRepositoryWorkspaceResultFixture() {
 
   async function initializeOriginSeed(origin: string, runSetupScript: boolean) {
     if (runSetupScript) {
-      await fs.mkdir(path.join(origin, ".aurotrone"));
+      await fs.mkdir(path.join(origin, ".max"));
       await fs.writeFile(
-        path.join(origin, ".aurotrone", "worktree-setup.sh"),
+        path.join(origin, ".max", "worktree-setup.sh"),
         "#!/bin/sh\nprintf 'prepared\\n' > setup.txt\n",
         { mode: 0o755 },
       );
@@ -104,13 +104,13 @@ export function useRepositoryWorkspaceResultFixture() {
       setWorkerTurnSessionTarget({
         ...sessionTarget,
         sessionKey: "agent:main:dashboard:incognito-editor",
-        storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: sessionTarget.agentId }),
+        storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: sessionTarget.agentId }),
       });
     }
     setRuntimeConfigSnapshot({ session: { store: sessionTarget.storePath } });
     let seed = originSeeds.get(runSetupScript);
     if (!seed) {
-      seed = seedDirs.make("aurotrone-repository-result-seed-");
+      seed = seedDirs.make("max-repository-result-seed-");
       await initializeOriginSeed(seed, runSetupScript);
       originSeeds.set(runSetupScript, seed);
     }
@@ -263,7 +263,7 @@ export function useRepositoryWorkspaceResultFixture() {
     const operations = { placements, environments, resolveWorkspace, workspaceOperations };
     const mutations = createRepositoryWorkspaceMutationService(operations);
     async function bindDisk() {
-      const records = await createWorkerEnvironmentStore({ database: openAurotroneStateDatabase() });
+      const records = await createWorkerEnvironmentStore({ database: openMaxStateDatabase() });
       try {
         const allocated = records.get(ENVIRONMENT_ID)!;
         if (!allocated.leaseId) {

@@ -50,12 +50,12 @@ const hasGuiLaunchd =
 it.skipIf(!hasGuiLaunchd).each(["interpreter", "direct"] as const)(
   "detects, reports and fixes only the scratch lifecycle job using native launchd (%s)",
   async (mode) => {
-    const prefix = `ai.aurotrone.test.w15.${process.pid}.${randomUUID()}`;
+    const prefix = `ai.max.test.w15.${process.pid}.${randomUUID()}`;
     const lifecycleLabel = `${prefix}.restart`;
     const observerLabel = `${prefix}.observer`;
     const labels = [lifecycleLabel, `${prefix}.managed`, observerLabel];
     const domain = `gui/${process.getuid?.()}`;
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-w15-native-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-w15-native-"));
     const created: string[] = [];
     const mutations: string[] = [];
     const native = (args: string[]) => {
@@ -65,7 +65,7 @@ it.skipIf(!hasGuiLaunchd).each(["interpreter", "direct"] as const)(
       }
       return nativeResult(result.stdout, result.status ?? 1, result.stderr);
     };
-    const env = { HOME: dir, AUROTRONE_LAUNCHD_LABEL: labels[1] };
+    const env = { HOME: dir, MAX_LAUNCHD_LABEL: labels[1] };
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
     vi.mocked(execLaunchctl).mockImplementation(async (args) => {
       if (args[0] === "list") {
@@ -92,13 +92,13 @@ it.skipIf(!hasGuiLaunchd).each(["interpreter", "direct"] as const)(
     });
     const errors: unknown[] = [];
     try {
-      const cli = path.join(dir, "aurotrone");
+      const cli = path.join(dir, "max");
       const script = path.join(dir, "validator.sh");
       await fs.writeFile(cli, "#!/bin/sh\nexec /bin/sleep 120\n", { mode: 0o700 });
       expect(cli).toMatch(/^[A-Za-z0-9_./-]+$/);
       await fs.writeFile(
         script,
-        `#!/bin/bash\naurotrone_bin=${cli}\n"$aurotrone_bin" gateway restart\nfor attempt in 1 2; do\n  "$aurotrone_bin" gateway status\n  /bin/sleep 1\ndone\n`,
+        `#!/bin/bash\nmax_bin=${cli}\n"$max_bin" gateway restart\nfor attempt in 1 2; do\n  "$max_bin" gateway status\n  /bin/sleep 1\ndone\n`,
         { mode: 0o700 },
       );
       const lifecycleCommand = mode === "direct" ? [script] : ["/bin/bash", script];

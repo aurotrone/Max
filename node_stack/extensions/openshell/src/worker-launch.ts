@@ -87,7 +87,7 @@ process.stdin.on("end", () => {
     if ((stat.mode & 0o077) !== 0 || stat.uid !== process.getuid()) {
       throw new Error("OpenShell worker state directory must be private and owned by the node user");
     }
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     try {
       fs.writeFileSync(configPath, JSON.stringify(config), { flag: "wx", mode: 0o600 });
     } catch (error) {
@@ -107,8 +107,8 @@ process.stdin.on("end", () => {
       env.NODE_EXTRA_CA_CERTS = process.env.SSL_CERT_FILE;
     }
     env[worker.model.credentialEnv] = credential;
-    env.AUROTRONE_STATE_DIR = stateDir;
-    env.AUROTRONE_CONFIG_PATH = configPath;
+    env.MAX_STATE_DIR = stateDir;
+    env.MAX_CONFIG_PATH = configPath;
     let targetPath;
     let args = ["node", "run", "--session-host"];
     if (target) {
@@ -125,7 +125,7 @@ process.stdin.on("end", () => {
     };
     child.on("error", () => {
       cleanup();
-      console.error("OpenShell worker could not start the configured Aurotrone executable");
+      console.error("OpenShell worker could not start the configured Max executable");
       process.exitCode = 1;
     });
     child.on("exit", (code, signal) => {

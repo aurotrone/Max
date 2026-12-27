@@ -25,13 +25,13 @@ import * as updateWrites from "../infra/update-run-write.async.js";
 import * as processExec from "../process/exec.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createCommandResult } from "../test-utils/process-result.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { VERSION } from "../version.js";
@@ -46,11 +46,11 @@ import * as targets from "./target.js";
 const exec = promisify(execFile);
 
 it("refuses before staging when npm is on PATH but not beside the selected Node", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const runningRoot = path.join(root, "package");
   await fs.mkdir(runningRoot);
   try {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const npm = path.join("~", path.relative(root, npmBesideNode(node)));
     const outcome = await prepareUpdate({
@@ -70,13 +70,13 @@ it("refuses before staging when npm is on PATH but not beside the selected Node"
     expect(diagnostic).toContain("ENOENT");
     expect(record?.steps.some((step) => step.step === "staging")).toBe(false);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
 it("removes a published package when staging its service fails", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { source } = await repository(false, ">=1", true);
   const runningRoot = path.join(root, "global-package");
   await fs.mkdir(runningRoot);
@@ -98,7 +98,7 @@ it("removes a published package when staging its service fails", async () => {
     throw new Error("fixture service staging failed");
   });
   try {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const outcome = await prepareUpdate({
       runId: run.runId,
@@ -122,13 +122,13 @@ it("removes a published package when staging its service fails", async () => {
     expect(await readTrial()).toBeNull();
     expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
 it("keeps a published release when the pending trial write reports a post-publication error", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { checkout } = await repository(false, ">=1", true);
   const createPending = updateStore.createTrialPending;
   vi.spyOn(updateStore, "createTrialPending").mockImplementation(async (...args) => {
@@ -136,7 +136,7 @@ it("keeps a published release when the pending trial write reports a post-public
     throw Object.assign(new Error("fixture trial directory sync failed"), { code: "EIO" });
   });
   try {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await prepareUpdate({
@@ -155,8 +155,8 @@ it("keeps a published release when the pending trial write reports a post-public
       (await exec("git", ["-C", checkout, "worktree", "list", "--porcelain"])).stdout,
     ).toContain(`worktree ${release}\n`);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
@@ -164,7 +164,7 @@ it.each(["refused", "remaining", "exhausted"])(
   "discards a %s Git candidate without leaking its registration or touching another worktree",
   async (budget) => {
     vi.stubEnv("HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const bounded = budget !== "refused";
     const target = await repository(
       false,
@@ -174,7 +174,7 @@ it.each(["refused", "remaining", "exhausted"])(
     const git = (...args: string[]) => exec("git", ["-C", target.checkout, ...args]);
     const started = path.join(root, "release-check-started");
     if (bounded) {
-      const entry = path.join(target.checkout, "aurotrone.mjs");
+      const entry = path.join(target.checkout, "max.mjs");
       await fs.writeFile(
         entry,
         (await fs.readFile(entry, "utf8")).replace(
@@ -184,7 +184,7 @@ it.each(["refused", "remaining", "exhausted"])(
             "await new Promise(resolve => setTimeout(resolve, 4000));",
         ),
       );
-      await git("add", "aurotrone.mjs");
+      await git("add", "max.mjs");
       await git(
         "-c",
         "user.name=Prepare Fixture",
@@ -203,7 +203,7 @@ it.each(["refused", "remaining", "exhausted"])(
     const beforeRegistrations = (await fs.readdir(registrations)).toSorted();
     const beforeManifest = await fs.readFile(path.join(unrelated, "package.json"), "utf8");
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const timeoutMs = 10_000;
       const began = Date.now();
@@ -260,8 +260,8 @@ it.each(["refused", "remaining", "exhausted"])(
       expect(await fs.readFile(path.join(unrelated, "package.json"), "utf8")).toBe(beforeManifest);
       expect((await git("status", "--porcelain")).stdout).toBe("");
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   },
   30_000,
@@ -270,9 +270,9 @@ it.each(["refused", "remaining", "exhausted"])(
 it.each(["normal", "bare"])(
   "records the cause of a long %s preparation exception",
   async (header) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const token = "sk-abcdefghijklmnopqrstuv";
       const error = new Error(`preparation lock failed; Authorization: Bearer ${token}`);
@@ -297,14 +297,14 @@ it.each(["normal", "bare"])(
       expect(detail?.length).toBeLessThanOrEqual(1024);
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   },
 );
 
 it("does not publish a trial when preparation outcome bookkeeping throws", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { checkout } = await repository(false, ">=1", true);
   const before = (await exec("git", ["-C", checkout, "worktree", "list", "--porcelain"])).stdout;
   const recordPhase = updateWrites.recordUpdateRunPhaseAsync;
@@ -314,7 +314,7 @@ it("does not publish a trial when preparation outcome bookkeeping throws", async
       : recordPhase(id, phase, ...rest),
   );
   try {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await prepareUpdate({
@@ -345,15 +345,15 @@ it("does not publish a trial when preparation outcome bookkeeping throws", async
       before,
     );
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
 it("preserves an over-budget preparer's custody and running record", async ({ signal }) => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { checkout } = await repository(false, ">=1", true);
-  openAurotroneStateDatabase({ env: process.env });
+  openMaxStateDatabase({ env: process.env });
   const first = await createUpdateRunAsync({ trigger: "cli" });
   const entered = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
@@ -407,25 +407,25 @@ it("preserves an over-budget preparer's custody and running record", async ({ si
   } finally {
     resume.resolve();
     await preparing;
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
 it.each(["trial", "restoring"] as const)(
   "explains a %s trial published before the preparation lock is acquired",
   async (phase) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const trialRun = await createUpdateRunAsync({ trigger: "cli" });
       const preparingRun = await createUpdateRunAsync({ trigger: "cli" });
       const mkdir = fs.mkdir;
       vi.spyOn(fs, "mkdir").mockImplementationOnce(async (...args) => {
         const trial = await createTrialPending({
           runId: trialRun.runId,
-          target: "releases/new/aurotrone",
-          previous: "releases/old/aurotrone",
+          target: "releases/new/max",
+          previous: "releases/old/max",
           version: VERSION,
         });
         await writeTrial({ ...trial, phase });
@@ -446,8 +446,8 @@ it.each(["trial", "restoring"] as const)(
       });
       expect(await readTrial()).toMatchObject({ runId: trialRun.runId, phase });
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   },
 );
@@ -455,15 +455,15 @@ it.each(["trial", "restoring"] as const)(
 it.each(["normal", "failure", "systemd", "archive", "override"])(
   "protects release inputs before staging: %s",
   async (mode) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const { checkout, sha } = await repository(false, ">=1", true);
     const prefix = resolvePrefix();
-    const serving = path.join(prefix, "releases", "serving", "aurotrone");
-    const surplus = path.join(prefix, "releases", "surplus", "aurotrone");
+    const serving = path.join(prefix, "releases", "serving", "max");
+    const surplus = path.join(prefix, "releases", "surplus", "max");
     await fs.mkdir(surplus, { recursive: true });
     await fs.writeFile(
       path.join(surplus, "package.json"),
-      '{"name":"aurotrone","aurotrone":{"releaseLeaseProtocol":1}}',
+      '{"name":"max","max":{"releaseLeaseProtocol":1}}',
     );
     await exec("git", ["-C", checkout, "worktree", "add", "--detach", serving, "HEAD"]);
     await fs.mkdir(path.join(serving, "dist"));
@@ -473,11 +473,11 @@ it.each(["normal", "failure", "systemd", "archive", "override"])(
     );
     await switchLink(serving);
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const pending = await createUpdateRunAsync({ trigger: "cli" });
       await createTrialPending({
         runId: pending.runId,
-        target: "releases/pending/aurotrone",
+        target: "releases/pending/max",
         previous: path.relative(prefix, serving),
         version: VERSION,
       });
@@ -498,7 +498,7 @@ it.each(["normal", "failure", "systemd", "archive", "override"])(
         });
       } else if (usesArchive) {
         if (mode === "override") {
-          vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", `file:${archive}`);
+          vi.stubEnv("MAX_UPDATE_PACKAGE_SPEC", `file:${archive}`);
         }
         await fs.writeFile(archive, "archive");
         allocate.mockRejectedValueOnce(new Error("stop after collection"));
@@ -535,23 +535,23 @@ it.each(["normal", "failure", "systemd", "archive", "override"])(
         mode === "failure",
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   },
 );
 
 it("settles the serving trial before retiring foreign unfinished runs", async () => {
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { checkout: repositoryRoot } = await repository();
   const prefix = resolvePrefix();
-  const checkout = path.join(prefix, "releases", "serving", "aurotrone");
-  const surplus = path.join(prefix, "releases", "surplus", "aurotrone");
+  const checkout = path.join(prefix, "releases", "serving", "max");
+  const surplus = path.join(prefix, "releases", "surplus", "max");
   await fs.mkdir(surplus, { recursive: true });
   await fs.writeFile(
     path.join(surplus, "package.json"),
-    '{"name":"aurotrone","aurotrone":{"releaseLeaseProtocol":1}}',
+    '{"name":"max","max":{"releaseLeaseProtocol":1}}',
   );
   const allocate = updateStore.allocateStaging;
   vi.spyOn(updateStore, "allocateStaging").mockImplementationOnce(async (...args) => {
@@ -564,7 +564,7 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     .spyOn(targets, "resolveTarget")
     .mockRejectedValue(new Error("admission observed"));
   try {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const foreign = [];
     for (let i = 0; i < 101; i++) {
       foreign.push(await createUpdateRunAsync({ trigger: "cli" }));
@@ -590,7 +590,7 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await withArtifactPreservingStateReads(() =>
-        withAurotroneStateDatabaseReadSnapshot(
+        withMaxStateDatabaseReadSnapshot(
           async () => {
             await listUpdateRunsAsync({ active: true });
             return prepareUpdate({
@@ -616,8 +616,8 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     }
     expect(await readTrial(prefix)).toEqual(committed);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
@@ -627,7 +627,7 @@ it.each([
   "restore-directory",
 ] as const)("preserves foreign runs during slot admission with %s", async (guard) => {
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const { checkout } = await repository();
   const target = vi
     .spyOn(targets, "resolveTarget")
@@ -635,17 +635,17 @@ it.each([
   let lease: ManagedHandoffLease | undefined;
   let store: Awaited<ReturnType<typeof prepareManagedHandoffLeaseStore>> | undefined;
   try {
-    const state = openAurotroneStateDatabase({ env: process.env });
+    const state = openMaxStateDatabase({ env: process.env });
     const foreign = await createUpdateRunAsync({ trigger: "cli" });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const pending = await createTrialPending({
       runId: foreign.runId,
-      target: "releases/prepared/aurotrone",
-      previous: "releases/old/aurotrone",
+      target: "releases/prepared/max",
+      previous: "releases/old/max",
       version: VERSION,
     });
     if (guard === "restore-directory") {
-      await fs.mkdir(path.join(path.dirname(state.path), ".aurotrone-restore-fixture"));
+      await fs.mkdir(path.join(path.dirname(state.path), ".max-restore-fixture"));
     } else {
       store = await prepareManagedHandoffLeaseStore({
         databasePath: resolveManagedUpdateLeaseDatabasePath(),
@@ -698,8 +698,8 @@ it.each([
     if (store && lease) {
       expect(store.release(lease)).toBe(true);
     }
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });
 
@@ -718,13 +718,13 @@ it.each([
   "preserves $platform package preparation admission (owned=$owned, unavailable=$unavailable)",
   async ({ platform, owned, unavailable, manager }) => {
     vi.stubEnv("HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     const runningRoot = path.join(root, "package");
     await fs.mkdir(runningRoot);
     await fs.writeFile(
       path.join(runningRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: VERSION }),
+      JSON.stringify({ name: "max", version: VERSION }),
     );
     const namespace = gatewayLockPayload.readGatewayLockProcessNamespace();
     vi.spyOn(gatewayLockPayload, "readGatewayLockProcessNamespace").mockReturnValue(namespace);
@@ -738,7 +738,7 @@ it.each([
     const reachedStaging = new Error("fixture: reached staging allocation");
     const staging = vi.spyOn(updateStore, "allocateStaging").mockRejectedValue(reachedStaging);
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       vi.spyOn(processExec, "runCommandWithTimeout").mockImplementation(async (args) =>
         createCommandResult({ code: args[0] === npmBesideNode(node) ? 0 : 1 }),
@@ -785,8 +785,8 @@ it.each([
       expect(query).toHaveBeenCalledTimes(owned || unavailable ? 1 : 0);
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   },
 );

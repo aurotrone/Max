@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isStringArray } from "@max/normalization-core/record-coerce";
 import { resolveSystemdUserUnitDir } from "../../node-runtime-env.mjs";
 import { hasErrnoCode } from "../infra/errno.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
@@ -60,19 +60,19 @@ export function resolveSystemdUnitPathForName(env: GatewayServiceEnv, name: stri
 }
 
 export function resolveSystemdServiceName(env: GatewayServiceEnv): string {
-  const override = env.AUROTRONE_SYSTEMD_UNIT?.trim();
+  const override = env.MAX_SYSTEMD_UNIT?.trim();
   if (override) {
     return override.endsWith(".service") ? override.slice(0, -".service".length) : override;
   }
-  return resolveGatewaySystemdServiceName(env.AUROTRONE_PROFILE);
+  return resolveGatewaySystemdServiceName(env.MAX_PROFILE);
 }
 
 export function resolveInstalledSystemdServiceNameCandidates(env: GatewayServiceEnv): string[] {
-  const override = env.AUROTRONE_SYSTEMD_UNIT?.trim();
+  const override = env.MAX_SYSTEMD_UNIT?.trim();
   if (override) {
     return [override.endsWith(".service") ? override.slice(0, -".service".length) : override];
   }
-  return resolveGatewaySystemdServiceNameCandidates(env.AUROTRONE_PROFILE);
+  return resolveGatewaySystemdServiceNameCandidates(env.MAX_PROFILE);
 }
 
 export function resolveSystemdUnitPath(env: GatewayServiceEnv): string {
@@ -674,7 +674,7 @@ export function resolveSystemdEnvironmentFilePath(params: {
   stateDir: string;
   environment?: GatewayServiceEnv;
 }): string {
-  const serviceKind = params.environment?.AUROTRONE_SERVICE_KIND?.trim();
+  const serviceKind = params.environment?.MAX_SERVICE_KIND?.trim();
   const filename =
     serviceKind === "node" ? SYSTEMD_NODE_DOTENV_FILENAME : SYSTEMD_GATEWAY_DOTENV_FILENAME;
   return path.join(params.stateDir, filename);
@@ -684,12 +684,12 @@ export function resolveLegacyNodeSystemdEnvironmentFilePath(params: {
   stateDir: string;
   environment?: GatewayServiceEnv;
 }): string | null {
-  if (params.environment?.AUROTRONE_SERVICE_KIND?.trim() !== "node") {
+  if (params.environment?.MAX_SERVICE_KIND?.trim() !== "node") {
     return null;
   }
   return path.join(params.stateDir, SYSTEMD_GATEWAY_DOTENV_FILENAME);
 }
 
 export function isNodeSystemdEnvironment(env: GatewayServiceEnv): boolean {
-  return env.AUROTRONE_SERVICE_KIND?.trim() === "node";
+  return env.MAX_SERVICE_KIND?.trim() === "node";
 }

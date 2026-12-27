@@ -1,5 +1,5 @@
 ---
-summary: "Install Aurotrone - desktop app downloads, installer script, npm/pnpm/bun, from source, Docker, and more"
+summary: "Install Max - desktop app downloads, installer script, npm/pnpm/bun, from source, Docker, and more"
 read_when:
   - You need an install method other than the Getting Started quickstart
   - You want to download the Windows Hub or macOS desktop app instead of the CLI
@@ -20,31 +20,31 @@ guard requires at least a 4352 MiB Node heap, plus memory for native bundling an
 other build stages; a 4 GiB machine or container cannot meet the default budget.
 The roughly 4.7 GB runtime-bundling peak reported by the guard is not a total-memory
 guarantee for the entire build. On smaller hosts, use the default npm installer
-below, which installs prebuilt Aurotrone JavaScript. For containers, increase the
+below, which installs prebuilt Max JavaScript. For containers, increase the
 container memory limit; extra host RAM alone does not raise it.
 </Note>
 
 ## Download the desktop app
 
-Prefer a normal app download over the CLI? Aurotrone ships desktop companions:
+Prefer a normal app download over the CLI? Max ships desktop companions:
 
 - **Windows (recommended)**: the native [Windows Hub](/platforms/windows#recommended-windows-hub) companion app — a signed installer you download and run like any Windows app, with setup, tray status, chat, and node mode:
-  - [AurotroneCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-x64.exe)
-  - [AurotroneCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-arm64.exe)
-  - All Hub releases: [Windows Hub releases page](https://github.com/aurotrone/aurotrone-windows-node/releases/latest)
-- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `Aurotrone-<version>.dmg` (preferred) or `.zip` asset from [Aurotrone GitHub releases](https://github.com/aurotrone/aurotrone/releases), then install and launch **Aurotrone.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
+  - [MaxCompanion-Setup-x64.exe](https://github.com/max/Max-windows-node/releases/latest/download/MaxCompanion-Setup-x64.exe)
+  - [MaxCompanion-Setup-arm64.exe](https://github.com/max/Max-windows-node/releases/latest/download/MaxCompanion-Setup-arm64.exe)
+  - All Hub releases: [Windows Hub releases page](https://github.com/max/Max-windows-node/releases/latest)
+- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `Max-<version>.dmg` (preferred) or `.zip` asset from [Max GitHub releases](https://github.com/max/Max/releases), then install and launch **Max.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
 
 Stable Windows downloads for the cross-platform
 [Tauri desktop app](/platforms/windows#backup-tauri-desktop-app) are **paused**.
-Regular Aurotrone releases do not currently include its
-`Aurotrone-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
+Regular Max releases do not currently include its
+`Max-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
 PowerShell installer below, or [WSL2](/platforms/windows#wsl2-gateway) instead.
 
 Both native desktop apps can provision a local Gateway during first-run setup, or connect to an existing remote Gateway.
 
 ## Recommended: installer script
 
-The fastest way to install. It detects your OS, installs Node if needed, installs Aurotrone, and launches onboarding.
+The fastest way to install. It detects your OS, installs Node if needed, installs Max, and launches onboarding.
 
 <Note>
 For Windows desktop setup, we recommend the native [Windows Hub](/platforms/windows#recommended-windows-hub) companion app, which includes setup, tray status, chat, node mode, and local MCP mode.
@@ -53,12 +53,12 @@ For Windows desktop setup, we recommend the native [Windows Hub](/platforms/wind
 <Tabs>
   <Tab title="macOS / Linux / WSL2">
     ```bash
-    curl -fsSL https://aurotrone.ai/install.sh | bash
+    curl -fsSL https://max.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="Windows (PowerShell)">
     ```powershell
-    iwr -useb https://aurotrone.ai/install.ps1 | iex
+    iwr -useb https://max.ai/install.ps1 | iex
     ```
   </Tab>
 </Tabs>
@@ -68,12 +68,12 @@ To install without running onboarding:
 <Tabs>
   <Tab title="macOS / Linux / WSL2">
     ```bash
-    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL https://max.ai/install.sh | bash -s -- --no-onboard
     ```
   </Tab>
   <Tab title="Windows (PowerShell)">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -NoOnboard
     ```
   </Tab>
 </Tabs>
@@ -84,18 +84,18 @@ For all flags and CI/automation options, see [Installer internals](/install/inst
 
 ### Local prefix installer (`install-cli.sh`)
 
-Use this when you want Aurotrone and Node kept under a local prefix such as
-`~/.aurotrone`, without depending on a system-wide Node install:
+Use this when you want Max and Node kept under a local prefix such as
+`~/.max`, without depending on a system-wide Node install:
 
 ```bash
-curl -fsSL https://aurotrone.ai/install-cli.sh | bash
+curl -fsSL https://max.ai/install-cli.sh | bash
 ```
 
 It supports npm installs by default, plus git-checkout installs under the same
 prefix flow. Full reference: [Installer internals](/install/installer#install-clish).
 
 Already installed? Switch between package and git installs with
-`aurotrone update --channel dev` and `aurotrone update --channel stable`. See
+`max update --channel dev` and `max update --channel stable`. See
 [Updating](/install/updating#switch-between-npm-and-git-installs).
 
 ### npm, pnpm, or bun
@@ -107,55 +107,55 @@ If you already manage Node yourself:
     On npm 12 or npm 11.16+:
 
     ```bash
-    npm install -g aurotrone@latest --allow-scripts=aurotrone
-    aurotrone onboard --install-daemon
+    npm install -g max@latest --allow-scripts=max
+    max onboard --install-daemon
     ```
 
     On npm 11.15 and earlier, use the same command without
-    `--allow-scripts=aurotrone`.
+    `--allow-scripts=max`.
 
     <Note>
     npm 12 blocks unapproved package lifecycle scripts by default. The
-    `--allow-scripts=aurotrone` option explicitly allows Aurotrone's `preinstall`
+    `--allow-scripts=max` option explicitly allows Max's `preinstall`
     and `postinstall` steps; without it, npm reports them as `blocked because
     they are not covered by allowScripts`.
 
     npm 11.16 accepts the option but otherwise only warns that the scripts are
     `not yet covered by allowScripts` and still runs them. npm 11.15 and earlier
     have neither the policy nor the option, so their command must be unflagged.
-    The `npm approve-scripts aurotrone`
+    The `npm approve-scripts max`
     command suggested by npm 11.16 does not work for a global install — it fails
-    with `ENOMATCH  No installed packages match: aurotrone`.
+    with `ENOMATCH  No installed packages match: max`.
     </Note>
 
     <Note>
     The hosted installer clears npm freshness filters such as `min-release-age`
-    for the Aurotrone package install. If you install manually with npm, your own
+    for the Max package install. If you install manually with npm, your own
     npm policy still applies.
     </Note>
 
   </Tab>
   <Tab title="pnpm">
     ```bash
-    pnpm add -g --allow-build=aurotrone aurotrone@latest
-    aurotrone onboard --install-daemon
+    pnpm add -g --allow-build=max max@latest
+    max onboard --install-daemon
     ```
 
     <Note>
-    pnpm requires explicit approval for packages with build scripts. `approve-builds -g` is not supported for global installs, so pass `--allow-build=aurotrone` on the `pnpm add -g` command instead.
+    pnpm requires explicit approval for packages with build scripts. `approve-builds -g` is not supported for global installs, so pass `--allow-build=max` on the `pnpm add -g` command instead.
     </Note>
 
   </Tab>
   <Tab title="bun">
     ```bash
-    bun add -g --trust aurotrone@latest
-    bun run --bun aurotrone onboard --install-daemon --daemon-runtime bun
+    bun add -g --trust max@latest
+    bun run --bun max onboard --install-daemon --daemon-runtime bun
     ```
 
     <Note>
-    `--trust` allows Aurotrone's package lifecycle scripts for this install. Bun
-    1.4.4 or newer can also run Aurotrone's CLI, local agent, and Gateway. Node
-    remains the primary runtime, so the plain `aurotrone` executable keeps its
+    `--trust` allows Max's package lifecycle scripts for this install. Bun
+    1.4.4 or newer can also run Max's CLI, local agent, and Gateway. Node
+    remains the primary runtime, so the plain `max` executable keeps its
     Node shebang. `bun run --bun` forces the Bun runtime, while
     `--daemon-runtime bun` installs the managed Gateway under Bun.
     </Note>
@@ -168,17 +168,17 @@ If you already manage Node yourself:
 For contributors or anyone who wants to run from a local checkout:
 
 ```bash
-git clone https://github.com/aurotrone/aurotrone.git
-cd aurotrone
+git clone https://github.com/max/Max.git
+cd max
 corepack enable
 pnpm install && pnpm build && pnpm ui:build
-pnpm add --global "aurotrone@link:$PWD"
-aurotrone onboard --install-daemon
+pnpm add --global "max@link:$PWD"
+max onboard --install-daemon
 ```
 
-`pnpm add --global "aurotrone@link:$PWD"` links the CLI to this checkout without changing its package files. If pnpm reports that its global bin directory is not on `PATH`, run `pnpm setup`, reopen your shell, and retry.
+`pnpm add --global "max@link:$PWD"` links the CLI to this checkout without changing its package files. If pnpm reports that its global bin directory is not on `PATH`, run `pnpm setup`, reopen your shell, and retry.
 
-For a server checkout that only runs Aurotrone, use `pnpm build:runtime` to build
+For a server checkout that only runs Max, use `pnpm build:runtime` to build
 the JavaScript, plugins, Control UI, and metadata without TypeScript declarations.
 Use `pnpm build` for development or packaging that needs declarations and their
 validation; CI typechecks still apply to runtime-only builds.
@@ -194,7 +194,7 @@ npm install -g "$pnpm_spec" --allow-scripts="$pnpm_spec"
 The `+` suffix records Corepack's integrity hash and is not part of the npm package specifier.
 Keep npm install scripts and optional dependencies enabled so pnpm can provision its native executable.
 
-Or skip the global install and use `pnpm aurotrone ...` from inside the repo. See [Setup](/start/setup) for full development workflows.
+Or skip the global install and use `pnpm max ...` from inside the repo. See [Setup](/start/setup) for full development workflows.
 
 ### Standalone builds
 
@@ -206,7 +206,7 @@ and the update boundary.
 ### Install from the GitHub main checkout
 
 ```bash
-curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
+curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git --version main
 ```
 
 ### Containers and package managers
@@ -232,14 +232,14 @@ curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s 
 ## Verify the install
 
 ```bash
-aurotrone --version      # confirm the CLI is available
-aurotrone doctor         # check for config issues
-aurotrone gateway status # verify the Gateway is running
+max --version      # confirm the CLI is available
+max doctor         # check for config issues
+max gateway status # verify the Gateway is running
 ```
 
 If you want managed startup after install:
 
-- macOS: LaunchAgent via `aurotrone onboard --install-daemon` or `aurotrone gateway install`
+- macOS: LaunchAgent via `max onboard --install-daemon` or `max gateway install`
 - Linux/WSL2: systemd user service via the same commands
 - Native Windows: Scheduled Task first, with a per-user Startup-folder login item fallback if task creation is denied
 
@@ -256,7 +256,7 @@ If you want managed startup after install:
 
 ## Hosting and deployment
 
-Deploy Aurotrone on a cloud server or VPS. See [Linux server](/vps) for the full
+Deploy Max on a cloud server or VPS. See [Linux server](/vps) for the full
 provider picker (DigitalOcean, Hetzner, Hostinger, Fly.io, GCP, Azure, Railway,
 Northflank, Oracle Cloud, Raspberry Pi, and more), deploy declaratively on
 [Render](/install/render), or try the experimental [Cloudflare Containers](/install/cloudflare)
@@ -290,17 +290,17 @@ template.
     Create, verify, and restore state archives.
   </Card>
   <Card title="Updating" href="/install/updating" icon="refresh-cw">
-    Keep Aurotrone up to date.
+    Keep Max up to date.
   </Card>
   <Card title="Migrating" href="/install/migrating" icon="arrow-right">
     Move to a new machine.
   </Card>
   <Card title="Uninstall" href="/install/uninstall" icon="trash-2">
-    Remove Aurotrone completely.
+    Remove Max completely.
   </Card>
 </CardGroup>
 
-## Troubleshooting: `aurotrone` not found
+## Troubleshooting: `max` not found
 
 Almost always a PATH issue: npm's global bin directory isn't on your shell's `PATH`. See [Node.js troubleshooting](/install/node#troubleshooting) for the full fix, including the Windows path.
 

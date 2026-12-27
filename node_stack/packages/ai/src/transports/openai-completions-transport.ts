@@ -5,8 +5,8 @@ import type {
   Model,
   SimpleStreamOptions,
   StreamFn,
-} from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionChunk } from "openai/resources/chat/completions.js";
 import { getEnvApiKey } from "../env-api-keys.js";
@@ -459,8 +459,8 @@ export function streamOpenAICompletionsRequest(
       if (mode === "managed") {
         if (
           !noTools &&
-          (options as { aurotroneCodeModeToolSurface?: unknown } | undefined)
-            ?.aurotroneCodeModeToolSurface === true
+          (options as { maxCodeModeToolSurface?: unknown } | undefined)
+            ?.maxCodeModeToolSurface === true
         ) {
           const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(context);
           enforceCodeModeResponsesToolSurface(
@@ -564,7 +564,7 @@ export function streamOpenAICompletionsRequest(
           stage: "completions",
           abort: firstEventAbort.abort,
           onTimeout: getFirstStreamEventTimeoutHandler(options),
-          hint: "The provider may be stalled while parsing the tool payload; retry with a smaller tool surface or enable AUROTRONE_DEBUG_MODEL_PAYLOAD=tools to inspect exposed tools.",
+          hint: "The provider may be stalled while parsing the tool payload; retry with a smaller tool surface or enable MAX_DEBUG_MODEL_PAYLOAD=tools to inspect exposed tools.",
         }),
         options?.signal,
       );

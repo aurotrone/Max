@@ -13,12 +13,12 @@ import {
   type SqliteDatabaseAdmissions,
 } from "../infra/sqlite-database-admission.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { ensureMeetingTranscriptsSchema } from "./sqlite-schema.js";
 import { queryTranscriptReadEntries, type TranscriptReadOptions } from "./store-read.js";
 import {
@@ -49,7 +49,7 @@ async function runChronologyHost(input: { path: string; connection: string }): P
   cleanup.defer(() => retireSqliteDatabaseAdmissionForPath(input.path));
   cleanup.defer(() => anchor.close());
   admitSqliteSchema(anchor);
-  setEnvironmentData("aurotrone.test.state.connection", input.connection);
+  setEnvironmentData("max.test.state.connection", input.connection);
   const url = new URL(import.meta.url);
   const worker = createConformanceWorker(
     url,
@@ -72,17 +72,17 @@ if (parentPort) {
   const port = parentPort;
   using cleanup = new DisposableStack();
   cleanup.defer(() => port.close());
-  cleanup.defer(() => openAuroStateDatabaseCache.closeAurotroneStateDatabaseForTest());
+  cleanup.defer(() => openAuroStateDatabaseCache.closeMaxStateDatabaseForTest());
   try {
     installSqliteDatabaseAdmissions(input.admissions);
     const options = { path: input.path };
-    const { db: postgresDb } = openAurotroneStateDatabase(options);
+    const { db: postgresDb } = openMaxStateDatabase(options);
     assert(isPostgresSqlConnection(postgresDb));
     const facts = getPostgresPhysicalFacts(postgresDb);
     assert(facts);
     port.postMessage({ namespace: facts.namespace });
     let ensureStatements = 0;
-    const statements = channel("aurotrone.database.statement");
+    const statements = channel("max.database.statement");
     const countStatement = () => ensureStatements++;
     statements.subscribe(countStatement);
     try {
@@ -109,7 +109,7 @@ if (parentPort) {
       [selector, sessionId, startedAt]: (typeof fixtures)[number],
       started_at_ms: number | null,
     ) =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) =>
           writeMeetingTranscriptSessionInDatabase(db, {
             session: { sessionId, startedAt },
@@ -132,7 +132,7 @@ if (parentPort) {
       assert.equal(write(fixture, fixture[3]).inserted, true);
     }
     assert.equal(write(fixtures[2], 0).inserted, false);
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         writeMeetingTranscriptSummaryInDatabase(
           db,
@@ -151,7 +151,7 @@ if (parentPort) {
       startedAt: "2024-01-03T00:00:00.000Z",
     };
     const nextLiveSequence = 3;
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       writeMeetingTranscriptSessionInDatabase(db, {
         session: speakerSession,
         sessionValues: {

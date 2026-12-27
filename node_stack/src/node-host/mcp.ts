@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { Client, SdkErrorCode, type Tool } from "@modelcontextprotocol/client";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import pLimit from "p-limit";
 import type { NodePluginToolDescriptor } from "../../packages/gateway-protocol/src/schema/nodes.js";
 import { assignSafeServerNames } from "../agents/agent-bundle-mcp-names.js";
@@ -335,7 +335,7 @@ export async function startNodeHostMcpManager(
         }
         let onToolsChanged = () => {};
         const client = new Client(
-          { name: "aurotrone-node-host", version: VERSION },
+          { name: "max-node-host", version: VERSION },
           {
             ...(deps.elicitationClient
               ? { capabilities: { elicitation: { form: {}, url: {} } } }

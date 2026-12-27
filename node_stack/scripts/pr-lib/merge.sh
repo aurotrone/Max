@@ -154,7 +154,7 @@ mainline_drift_requires_sync() (
   fi
 
   local scratch
-  scratch=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-drift.XXXXXX") || return 2
+  scratch=$(mktemp -d "${TMPDIR:-/tmp}/max-pr-drift.XXXXXX") || return 2
   trap 'rm -rf -- "$scratch" || exit 2' EXIT
   local delta_file="$scratch/mainline"
   local prepared_files_file="$scratch/prepared"
@@ -421,8 +421,8 @@ merge_verify() {
     echo "No required checks configured for this PR."
   fi
   if [ "$github_pending" = true ] && ! printf '%s\n' "$checks_json" | jq -e \
-    'any(.[]; .name == "aurotrone/ci-gate")' >/dev/null; then
-    echo "Deferred GitHub gates require the enforced aurotrone/ci-gate context." >&2
+    'any(.[]; .name == "max/ci-gate")' >/dev/null; then
+    echo "Deferred GitHub gates require the enforced max/ci-gate context." >&2
     return 1
   fi
   printf '%s\n' "$checks_json" | jq -r '.[] | "\(.bucket)\t\(.name)\t\(.state)"' || return 1
@@ -433,9 +433,9 @@ merge_verify() {
   failed_required=$(printf '%s\n' "$checks_json" | jq --argjson deferred "$github_pending" '
     . as $checks | [.[] |
       select(.bucket != "pass" and .bucket != "pending") |
-      select(($deferred and .name == "aurotrone/ci-gate" and
+      select(($deferred and .name == "max/ci-gate" and
         .bucket == "skipping" and .state == "SKIPPED" and
-        any($checks[]; .name == "aurotrone/ci-gate" and
+        any($checks[]; .name == "max/ci-gate" and
           (.bucket == "pass" or .bucket == "pending"))) | not)
     ] | length
   ') || return 1
@@ -458,7 +458,7 @@ merge_verify() {
     # variant. Other checks and the original prior-green route stay strict.
     printf '%s\n%s\n' "$checks_json" "$MERGE_PRIOR_CI_PROOF" | jq -se '
       select(length == 2) | .[1] as $proof | .[0] | all(.[]; .bucket == "pass" or
-      (.name == "aurotrone/ci-gate" and
+      (.name == "max/ci-gate" and
         (if $proof.changeKind == "pre-existing-failure" then (.bucket == "fail" or .bucket == "cancel")
          else (.bucket == "pending" or .bucket == "skipping") end)))' >/dev/null || return 1
   elif [ "$failed_required" -gt 0 ]; then
@@ -487,12 +487,12 @@ merge_verify() {
       "$PREP_HEAD_SHA"
     then
       # GitHub enforces required checks and conflicts. Relevant drift stays
-      # advisory unless AUROTRONE_PR_STRICT_DRIFT=1.
-      if [ "${AUROTRONE_PR_STRICT_DRIFT:-}" = "1" ]; then
+      # advisory unless MAX_PR_STRICT_DRIFT=1.
+      if [ "${MAX_PR_STRICT_DRIFT:-}" = "1" ]; then
         echo "Merge verify failed: mainline drift is relevant to this PR; run scripts/pr prepare-sync-head $pr before merge."
         exit 1
       fi
-      echo "Merge verify: WARNING — mainline drift is relevant to this PR; proceeding (AUROTRONE_PR_STRICT_DRIFT=1 restores the hard gate)."
+      echo "Merge verify: WARNING — mainline drift is relevant to this PR; proceeding (MAX_PR_STRICT_DRIFT=1 restores the hard gate)."
     else
       local drift_status=$?
       if [ "$drift_status" -ne 1 ]; then
@@ -700,7 +700,7 @@ merge_run() {
   if [ -n "$MERGE_ADMIN_EVIDENCE" ] || [ "$confirmed_admin" = true ]; then
     [ -n "$MERGE_ADMIN_EVIDENCE" ] && [ "$confirmed_admin" = true ] && [ "$auto_merge_requested" = false ] &&
       [ -z "$legacy_directory$refusal_directory" ] && [ "$cancel_auto" = false ] &&
-      [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" = squash ] || return 2
+      [ "${MAX_PR_MERGE_METHOD:-squash}" = squash ] || return 2
     MERGE_ADMIN_EVIDENCE=$(node -e 'process.stdout.write(require("node:path").resolve(process.argv[1]))' -- "$MERGE_ADMIN_EVIDENCE") || return 1
     MERGE_USE_PRIOR_CI_ADMIN=true
   fi
@@ -734,7 +734,7 @@ merge_run() {
   fi
   if [ "$retain_resources" = true ]; then
     [ "$auto_merge_requested" = false ] && [ "$MERGE_USE_PRIOR_CI_ADMIN" = false ] &&
-      [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" = squash ] &&
+      [ "${MAX_PR_MERGE_METHOD:-squash}" = squash ] &&
       [ -z "$replacement_head$merged_head$observed_head$legacy_directory$refusal_directory" ] && [ "$cancel_auto" = false ] || {
         merge_outcome_stop "retention requires ordinary immediate exact-head squash"; return 1;
       }
@@ -844,7 +844,7 @@ merge_run() {
     merge_outcome_resume "$pr"
     return
   fi
-  if [ -n "$reviewed_head$recovery_record" ] || [ "$auto_merge_requested" = true ] || [ "$MERGE_USE_PRIOR_CI_ADMIN" = true ] || [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" != squash ]; then
+  if [ -n "$reviewed_head$recovery_record" ] || [ "$auto_merge_requested" = true ] || [ "$MERGE_USE_PRIOR_CI_ADMIN" = true ] || [ "${MAX_PR_MERGE_METHOD:-squash}" != squash ]; then
     MERGE_TRANSPORT=graphql
   elif [ "$retain_resources" = true ] && jq -e '.isCrossRepository == true' <<< "$MERGE_ENTRY_OBSERVATION" >/dev/null; then
     local entry_head
@@ -862,7 +862,7 @@ merge_run() {
   # Capture before gates or cwd changes; retained outcomes above reconcile even
   # when the original operator file no longer exists.
   if [ -n "$body_path" ]; then
-    [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" = squash ] || {
+    [ "${MAX_PR_MERGE_METHOD:-squash}" = squash ] || {
       echo "--body-file requires squash merge." >&2; return 2;
     }
     captured_body=$(snapshot_merge_body "$body_path") || return 1
@@ -982,7 +982,7 @@ merge_run() {
   # shellcheck disable=SC1091
   source .local/prep.env
 
-  local merge_method="${AUROTRONE_PR_MERGE_METHOD:-squash}"
+  local merge_method="${MAX_PR_MERGE_METHOD:-squash}"
   if [ -n "$recovery_record" ] && ! printf '%s\n' "$recovery_record" | jq -e \
     --arg head "$PREP_HEAD_SHA" --arg method "$merge_method" --arg replacement "$replacement_head" \
     '(.head == $head or ($replacement == $head and $replacement != "")) and .method == $method' >/dev/null; then
@@ -1001,7 +1001,7 @@ merge_run() {
       merge_flag="--rebase"
       ;;
     *)
-      echo "Invalid AUROTRONE_PR_MERGE_METHOD: $merge_method (expected squash, merge, or rebase)."
+      echo "Invalid MAX_PR_MERGE_METHOD: $merge_method (expected squash, merge, or rebase)."
       exit 2
       ;;
   esac
@@ -1038,7 +1038,7 @@ merge_run() {
   fi
 
   if [ "$auto_merge_requested" = "true" ] && [ "$merge_method" != "squash" ]; then
-    echo "Auto-merge requires squash; unset AUROTRONE_PR_MERGE_METHOD or set it to squash."
+    echo "Auto-merge requires squash; unset MAX_PR_MERGE_METHOD or set it to squash."
     exit 2
   fi
 
@@ -1398,7 +1398,7 @@ merge_run() {
           "${PREP_MAINLINE_BASE_SHA:-${LOCAL_PREP_HEAD_SHA:-$PREP_HEAD_SHA}}" \
           "$PREP_HEAD_SHA" "$MERGE_OBSERVED_MAIN" || drift_result=$?
         [ "$drift_result" -lt 2 ] || return 1
-        if [ "$drift_result" -eq 0 ] && [ "${AUROTRONE_PR_STRICT_DRIFT:-}" = 1 ]; then
+        if [ "$drift_result" -eq 0 ] && [ "${MAX_PR_STRICT_DRIFT:-}" = 1 ]; then
           merge_outcome_stop "mainline drift is relevant to this PR; run scripts/pr prepare-sync-head $pr before merge"
           return 1
         fi
@@ -1653,7 +1653,7 @@ merge_run() {
     crabbox_check_url=$(jq -r .crabboxCheckUrl .local/merge-crabbox-bypass.json)
     ci_gate_url=$(jq -r .ciGateUrl .local/merge-crabbox-bypass.json)
     printf -v comment_body \
-      '%s\n- Alternate gate: [aurotrone/crabbox-gate](%s)\n- Hosted CI infrastructure failure: [aurotrone/ci-gate](%s)\n- Landing parent audit: %s (expected `%s`, actual `%s`)' \
+      '%s\n- Alternate gate: [max/crabbox-gate](%s)\n- Hosted CI infrastructure failure: [max/ci-gate](%s)\n- Landing parent audit: %s (expected `%s`, actual `%s`)' \
       "$comment_body" \
       "$crabbox_check_url" \
       "$ci_gate_url" \

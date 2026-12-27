@@ -2,8 +2,8 @@ import type {
   deliverAgentHarnessCompletion,
   captureAgentHarnessCompletionCustody,
   createAgentHarnessCompletionEventSink,
-} from "aurotrone/plugin-sdk/agent-harness-completion";
-import { createAgentHarnessCompletionScopeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/agent-harness-completion";
+import { createAgentHarnessCompletionScopeForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { onTestFinished, vi } from "vitest";
 import { createFakeCodexAppServerClient } from "./codex-app-server.test-fixtures.js";
 import { CodexNativeSubagentCompletionDelivery } from "./native-subagent-completion-delivery.js";

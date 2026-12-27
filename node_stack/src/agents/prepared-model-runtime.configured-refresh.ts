@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { createRuntimeConfigReader, readRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { prepareModelPricingContext } from "../model-catalog/pricing.js";
 import {
@@ -79,7 +79,7 @@ export function createRemoteCatalogPublication(host: PreparedModelRuntimeCatalog
 
 function advancePreparedModelRuntimeConfigNow(
   host: PreparedModelRuntimeCatalogPublicationHost,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): void {
   for (const owner of host.owners.values()) {
     if (!owner.input.readOnly) {
@@ -91,7 +91,7 @@ function advancePreparedModelRuntimeConfigNow(
 
 function applyRemoteModelCatalogUpdateNow(
   host: PreparedModelRuntimeCatalogPublicationHost,
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   signal?: AbortSignal,
 ): Promise<RemoteCatalogPublicationResult> {
   signal?.throwIfAborted();
@@ -186,7 +186,7 @@ function canTransferPluginGeneration(
   }
   const basePluginIds = listRuntimePluginIdsFromRegistry(generation.inboundPluginRegistry);
   const plan = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     selections: NonNullable<PreparedModelRuntimeInput["runtimePluginSelections"]>,
   ) =>
     resolveAgentRuntimePluginLoadPlan({
@@ -207,7 +207,7 @@ function canTransferPluginGeneration(
 }
 
 export async function refreshPreparedModelRuntimeSnapshotsNow(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: PreparedModelRuntimeRefreshOptions,
   context: {
     owners: Map<string, PreparedModelRuntimeOwner>;

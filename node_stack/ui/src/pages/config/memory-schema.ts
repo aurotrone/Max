@@ -1,5 +1,5 @@
-import { asNullableRecord as asConfigRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { RouteLocation } from "@aurotrone/uirouter";
+import { asNullableRecord as asConfigRecord } from "@max/normalization-core/record-coerce";
+import type { RouteLocation } from "@max/uirouter";
 import { defaultSlotIdForKey, resolveSlotSelection } from "../../../../src/plugins/slots.ts";
 import { memoryTabFromPath, pathForMemoryTab, type MemoryRouteTab } from "../../app-route-paths.ts";
 import { MEMORY_SETTINGS_KEYS } from "./config-sections.ts";

@@ -13,10 +13,10 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { readActiveAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
-import { createAurotroneDatabaseMaintenanceScope as createMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { readActiveMaxAgentDatabaseLeasesReadOnly } from "../state/max-agent-db-lease-inspection.js";
+import { createMaxDatabaseMaintenanceScope as createMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { withMaxTestState as withState } from "../test-utils/max-test-state.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "./update-managed-service-handoff-lease.js";
 import { runUpdateRepairTurn as runTurn } from "./update-repair-agent.runtime.js";
 import {
@@ -32,8 +32,8 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../agents/provider-stream.js", () => ({
   registerProviderStreamForModel: () => fixture.stream,
 }));
-vi.mock("./tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: () => {
+vi.mock("./tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: () => {
     if (!fixture.handoff) {
       throw new Error("Private handoff binding required");
     }
@@ -56,12 +56,12 @@ it("settles the real repair turn without closing a parent lease before Doctor ad
       [process.env.NODE_OPTIONS, fixture.handoff.nodeOption].filter(Boolean).join(" "),
     );
     fixture.handoff.assertPath(resolveManagedUpdateLeaseDatabasePath());
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
     const agentDir = state.agentDir("owner");
     const auth = await createRepairAuthRuntime();
     const save = (profiles: AuthProfileStore["profiles"], dir = agentDir) =>
       auth.saveAuthProfileStore({ version: 1, profiles }, dir);
-    const leases = () => readActiveAurotroneAgentDatabaseLeasesReadOnly({ env: state.env });
+    const leases = () => readActiveMaxAgentDatabaseLeasesReadOnly({ env: state.env });
     const load = () =>
       auth.loadAuthProfileStoreForRuntime(agentDir, {
         readOnly: true,
@@ -78,7 +78,7 @@ it("settles the real repair turn without closing a parent lease before Doctor ad
       await seed.close();
     }
     expect(await leases()).toEqual([]);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       agents: { defaults: { skipBootstrap: true }, entries: { owner: { agentDir } } },
       tools: { toolSearch: { enabled: false } },

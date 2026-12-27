@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import * as githubReadIdentity from "../../agents/github-read-identity.js";
@@ -8,10 +8,10 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as checkDetails from "../control-ui-session-pr-check-details.js";
 import { createControlUiSessionPullRequestSubscriptions } from "../control-ui-session-pr-subscriptions.js";
 import {
@@ -46,15 +46,15 @@ function fixture(method: string) {
   };
 }
 
-function runtime(getRuntimeConfig: () => AurotroneConfig) {
+function runtime(getRuntimeConfig: () => MaxConfig) {
   return { context: { getRuntimeConfig } };
 }
 
-function githubTarget(number: number, repo = "aurotrone", owner = "aurotrone") {
+function githubTarget(number: number, repo = "max", owner = "max") {
   return { kind: "issue", number, owner, repo };
 }
 
-function configuredGitHub(token: string): AurotroneConfig {
+function configuredGitHub(token: string): MaxConfig {
   return { agents: { entries: { main: {} } }, gateway: { controlUi: { github: { token } } } };
 }
 
@@ -193,7 +193,7 @@ describe("controlUi.githubPreview", () => {
     } else {
       prepare.mockRejectedValue(new githubIdentity.GitHubIdentityError("rate_limited"));
     }
-    const cfg: AurotroneConfig =
+    const cfg: MaxConfig =
       mode === "anonymous"
         ? { agents: { entries: { main: {} } } }
         : configuredGitHub(
@@ -223,7 +223,7 @@ describe("controlUi.githubPreview", () => {
         issue
           ? issueFields(mode === "service" ? "Authenticated reader" : title, {
               ...(mode === "managed"
-                ? { repository_url: "https://api.github.com/repos/aurotrone/aurotrone" }
+                ? { repository_url: "https://api.github.com/repos/max/Max" }
                 : {}),
               body: mode === "managed" ? "Authenticated reader body" : "Reader body",
               comments: 0,
@@ -237,8 +237,8 @@ describe("controlUi.githubPreview", () => {
       {
         kind: "issue",
         number: mode === "managed" ? 88120 : mode === "service" ? 1 : 88121,
-        owner: mode === "service" ? "octocat" : "aurotrone",
-        repo: mode === "service" ? "reader-auth" : "aurotrone",
+        owner: mode === "service" ? "octocat" : "max",
+        repo: mode === "service" ? "reader-auth" : "max",
         agentId: mode === "managed" ? "alternate" : "main",
       },
       runtime(() => cfg),
@@ -292,7 +292,7 @@ describe("controlUi.githubPreview", () => {
         await params.refresh();
         return identity;
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {}, slow: { tools: { github: { profileId } } } } },
       };
       setRuntimeConfigSnapshot(cfg);
@@ -304,7 +304,7 @@ describe("controlUi.githubPreview", () => {
       const info = vi.fn();
       const { respond, send } = fixture("githubDetail");
       const pending = send(
-        { kind: "issue", number: 88122, owner: "aurotrone", repo: "aurotrone", agentId: "slow" },
+        { kind: "issue", number: 88122, owner: "max", repo: "max", agentId: "slow" },
         { context: { getRuntimeConfig: () => cfg, logGateway: { info } } },
       );
       await vi.runAllTimersAsync();
@@ -347,7 +347,7 @@ describe("controlUi.githubPreview", () => {
         return await start();
       },
     });
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const title = "Public item";
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
@@ -362,7 +362,7 @@ describe("controlUi.githubPreview", () => {
       return json(
         url.includes("/issues/")
           ? issueFields(title, {
-              repository_url: "https://api.github.com/repos/aurotrone/aurotrone",
+              repository_url: "https://api.github.com/repos/max/Max",
               body: "Reader body",
               comments: 0,
             })
@@ -376,8 +376,8 @@ describe("controlUi.githubPreview", () => {
       {
         kind: "issue",
         number: number[mode as keyof typeof number],
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         agentId: "main",
       },
       runtime(() => cfg),
@@ -405,7 +405,7 @@ describe("controlUi.githubPreview", () => {
   it.each(["controlUi.githubPreview", "controlUi.githubDetail"])(
     "routes public %s with Enterprise selected",
     async (method) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           github: { host: "ghe.example.test", apiBaseUrl: "https://ghe.example.test/api/v3" },
@@ -417,7 +417,7 @@ describe("controlUi.githubPreview", () => {
       setRuntimeConfigSnapshot(cfg);
       const fetchMock = mockGitHubFetch(
         issueFields("Public issue", {
-          repository_url: "https://api.github.com/repos/aurotrone/public-routing",
+          repository_url: "https://api.github.com/repos/max/public-routing",
           body: "Public body",
           comments: 0,
         }),
@@ -442,7 +442,7 @@ describe("controlUi.githubPreview", () => {
     setRuntimeConfigSnapshot(cfg);
     const fetchMock = mockGitHubFetch(
       issueFields("Cached preview", {
-        repository_url: "https://api.github.com/repos/aurotrone/configured-degraded",
+        repository_url: "https://api.github.com/repos/max/configured-degraded",
       }),
       { private: false, visibility: "public" },
     );
@@ -478,7 +478,7 @@ describe("controlUi.githubPreview", () => {
     "rechecks %s fallback identity before delivery",
     async (selection) => {
       const preview = { title: "Keep hover previews compact" };
-      let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+      let cfg: MaxConfig = { agents: { entries: { main: {} } } };
       const started = createDeferred();
       const pending = createDeferred<typeof preview>();
       vi.spyOn(gitHubPublicApi, "loadControlUiGitHubPreview").mockImplementation(() => {
@@ -509,11 +509,11 @@ describe("controlUi.githubPreview", () => {
   );
 
   it.each([
-    { name: "explicit refresh", owner: "aurotrone", refresh: true, valid: true },
-    { name: "malformed refresh", owner: "aurotrone", refresh: "true", valid: false },
-    { name: "malformed owner", owner: "aurotrone/evil", refresh: undefined, valid: false },
+    { name: "explicit refresh", owner: "max", refresh: true, valid: true },
+    { name: "malformed refresh", owner: "max", refresh: "true", valid: false },
+    { name: "malformed owner", owner: "max/evil", refresh: undefined, valid: false },
   ])("validates $name", async ({ owner, refresh, valid }) => {
-    const target = githubTarget(99817, "aurotrone", owner);
+    const target = githubTarget(99817, "max", owner);
     const preview = { title: "Refreshed preview" };
     const loadPreview = vi
       .spyOn(gitHubPublicApi, "loadControlUiGitHubPreview")
@@ -734,8 +734,8 @@ describe("controlUi.sessionPullRequests.subscribe", () => {
 describe("controlUi.sessionPullRequests.checks", () => {
   const params = {
     sessionKey: "agent:main:ci-details",
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     number: 103469,
     headSha: "a".repeat(40),
   };
@@ -768,7 +768,7 @@ describe("controlUi.sessionPullRequests.checks", () => {
   it.each(["missing session", "unavailable projection", "incognito", "draft"] as const)(
     "denies %s sessions before GitHub loading",
     async (mode) => {
-      await withAurotroneTestState({ label: "ci-details-unavailable" }, async () => {
+      await withMaxTestState({ label: "ci-details-unavailable" }, async () => {
         setRuntimeConfigSnapshot({});
         const unprojected = mode === "unavailable projection";
         if (mode !== "missing session") {
@@ -807,7 +807,7 @@ describe("controlUi.sessionPullRequests.checks", () => {
   );
 
   it("rechecks session generation before delivery", async () => {
-    await withAurotroneTestState({ label: "ci-details-generation" }, async () => {
+    await withMaxTestState({ label: "ci-details-generation" }, async () => {
       setRuntimeConfigSnapshot({});
       const session = {
         agentId: "main",
@@ -855,8 +855,8 @@ describe("controlUi.sessionPullRequests.checks", () => {
   });
 
   it.each(["before", "during"] as const)("enforces roles %s loading", async (when) => {
-    await withAurotroneTestState({ label: "ci-details-missing-client-roles" }, async () => {
-      let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+    await withMaxTestState({ label: "ci-details-missing-client-roles" }, async () => {
+      let cfg: MaxConfig = { agents: { entries: { main: {} } } };
       const enableRoles = () => {
         cfg = {
           ...cfg,
@@ -894,8 +894,8 @@ describe("controlUi.sessionPullRequests.checks", () => {
   });
 
   it("pins qualified global session ownership", async () => {
-    await withAurotroneTestState({ label: "ci-details-global" }, async () => {
-      const cfg: AurotroneConfig = {
+    await withMaxTestState({ label: "ci-details-global" }, async () => {
+      const cfg: MaxConfig = {
         session: { scope: "global" },
         agents: { entries: { main: {}, research: {} } },
       };
@@ -943,7 +943,7 @@ describe("controlUi.linkPreview", () => {
   it.each(["authority", "config", "principal"] as const)(
     "rechecks %s during fetch",
     async (change) => {
-      let cfg: AurotroneConfig = { gateway: { port: 19010 } };
+      let cfg: MaxConfig = { gateway: { port: 19010 } };
       setRuntimeConfigSnapshot(cfg);
       let current = true;
       const client = { ...identifiedClient("preview-reader"), connId: "preview-connection" };

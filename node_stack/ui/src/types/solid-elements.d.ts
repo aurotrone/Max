@@ -12,7 +12,7 @@ type LegacyAttributes<T extends HTMLElement> = JSX.HTMLAttributes<T> & JSX.Prope
 type DockElementAttributes = JSX.HTMLAttributes<HTMLElement> & {
   [key: `prop:${string}`]: unknown;
 };
-type Tooltip = HTMLElementTagNameMap["aurotrone-tooltip"];
+type Tooltip = HTMLElementTagNameMap["max-tooltip"];
 
 export type ElementProperties<T> = { [Key in keyof T as `prop:${string & Key}`]?: T[Key] };
 type ChatCiProperties = {
@@ -42,83 +42,83 @@ declare module "@solidjs/web" {
       messageActions: MessageActionDetails | null | undefined;
     }
     interface IntrinsicElements {
-      "aurotrone-activity-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-cron-scratch-editor": HTMLAttributes<HTMLElement>;
-      "aurotrone-ip-location": HTMLAttributes<HTMLElement>;
-      "aurotrone-home-session": HTMLAttributes<HTMLElement>;
-      "aurotrone-session-owner-chip": HTMLAttributes<HTMLElement> & {
+      "max-activity-page": HTMLAttributes<HTMLElement>;
+      "max-cron-scratch-editor": HTMLAttributes<HTMLElement>;
+      "max-ip-location": HTMLAttributes<HTMLElement>;
+      "max-home-session": HTMLAttributes<HTMLElement>;
+      "max-session-owner-chip": HTMLAttributes<HTMLElement> & {
         size?: "row" | "header";
         attribution?: "created" | "owned" | "archived";
       };
-      "aurotrone-elapsed-time": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-output": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-sent-comments": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-sources": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-summary-automations": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-details-progress": HTMLAttributes<HTMLElement>;
-      "aurotrone-microphone-activity": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-content": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-raw": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-outcome": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-card": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-icon": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-reviews": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-tool-review-outcome": HTMLAttributes<HTMLElement>;
-      "aurotrone-custodian-setup-card": HTMLAttributes<HTMLElement>;
-      "aurotrone-agent-memory-panel": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-ci-details": HTMLAttributes<HTMLElement> &
+      "max-elapsed-time": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-output": HTMLAttributes<HTMLElement>;
+      "max-chat-sent-comments": HTMLAttributes<HTMLElement>;
+      "max-chat-sources": HTMLAttributes<HTMLElement>;
+      "max-chat-summary-automations": HTMLAttributes<HTMLElement>;
+      "max-chat-details-progress": HTMLAttributes<HTMLElement>;
+      "max-microphone-activity": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-content": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-raw": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-outcome": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-card": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-icon": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-reviews": HTMLAttributes<HTMLElement>;
+      "max-chat-tool-review-outcome": HTMLAttributes<HTMLElement>;
+      "max-custodian-setup-card": HTMLAttributes<HTMLElement>;
+      "max-agent-memory-panel": HTMLAttributes<HTMLElement>;
+      "max-chat-ci-details": HTMLAttributes<HTMLElement> &
         ElementProperties<ChatCiProperties & { menuControls?: boolean }>;
-      "aurotrone-chat-ci-automation": HTMLAttributes<HTMLElement> &
+      "max-chat-ci-automation": HTMLAttributes<HTMLElement> &
         ElementProperties<ChatCiProperties & { sessionId: string; menuPresentation?: boolean }>;
-      "aurotrone-panel-empty-state": HTMLAttributes<HTMLElement>;
-      "aurotrone-panel-loading-skeleton": HTMLAttributes<HTMLElement> & {
+      "max-panel-empty-state": HTMLAttributes<HTMLElement>;
+      "max-panel-loading-skeleton": HTMLAttributes<HTMLElement> & {
         compact?: string;
         overlay?: string;
       };
-      "aurotrone-terminal-panel": DockElementAttributes & { fullscreen?: boolean };
-      "aurotrone-browser-panel": DockElementAttributes;
-      "aurotrone-link-reader-panel": DockElementAttributes;
-      "aurotrone-appearance-background": HTMLAttributes<HTMLElement>;
-      "aurotrone-config-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-sidebar-update-card": HTMLAttributes<HTMLElement>;
-      "aurotrone-native-chrome-setup": HTMLAttributes<HTMLElement>;
-      "aurotrone-theme-brand-icon": HTMLAttributes<HTMLElement>;
-      "aurotrone-mcp-app-context-strip": HTMLAttributes<HTMLElement>;
-      "aurotrone-mcp-app-panel": HTMLAttributes<HTMLElement>;
-      "aurotrone-meeting-capture-settings": HTMLAttributes<HTMLElement>;
-      "aurotrone-session-storage-settings": HTMLAttributes<HTMLElement>;
-      "aurotrone-talk-settings": HTMLAttributes<HTMLElement>;
-      "aurotrone-memory-settings": HTMLAttributes<HTMLElement>;
-      "aurotrone-memory-memories": HTMLAttributes<HTMLElement>;
-      "aurotrone-modal-actions": HTMLAttributes<HTMLElement>;
-      "aurotrone-templates-explore": HTMLAttributes<HTMLElement> & {
+      "max-terminal-panel": DockElementAttributes & { fullscreen?: boolean };
+      "max-browser-panel": DockElementAttributes;
+      "max-link-reader-panel": DockElementAttributes;
+      "max-appearance-background": HTMLAttributes<HTMLElement>;
+      "max-config-page": HTMLAttributes<HTMLElement>;
+      "max-sidebar-update-card": HTMLAttributes<HTMLElement>;
+      "max-native-chrome-setup": HTMLAttributes<HTMLElement>;
+      "max-theme-brand-icon": HTMLAttributes<HTMLElement>;
+      "max-mcp-app-context-strip": HTMLAttributes<HTMLElement>;
+      "max-mcp-app-panel": HTMLAttributes<HTMLElement>;
+      "max-meeting-capture-settings": HTMLAttributes<HTMLElement>;
+      "max-session-storage-settings": HTMLAttributes<HTMLElement>;
+      "max-talk-settings": HTMLAttributes<HTMLElement>;
+      "max-memory-settings": HTMLAttributes<HTMLElement>;
+      "max-memory-memories": HTMLAttributes<HTMLElement>;
+      "max-modal-actions": HTMLAttributes<HTMLElement>;
+      "max-templates-explore": HTMLAttributes<HTMLElement> & {
         "prop:onSelect"?: (
           entry: import("../pages/agents-home/templates-catalog-client.ts").TemplateCatalogEntry,
         ) => void;
       };
-      "aurotrone-templates-catalog-dialog": HTMLAttributes<HTMLElement>;
-      "aurotrone-github-identity": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-permission-card": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-run-failure-notice": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-retry-status": HTMLAttributes<HTMLElement>;
-      "aurotrone-session-diff-menu": HTMLAttributes<HTMLElement>;
-      "aurotrone-mcp-servers-card": HTMLAttributes<HTMLElement>;
-      "aurotrone-mcp-app-catalog": HTMLAttributes<HTMLElement> & { surface?: string };
-      "aurotrone-update-run-view": HTMLAttributes<HTMLElement>;
-      "aurotrone-plugins-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-dashboards-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-lobster-pet": HTMLAttributes<HTMLElement> & ElementProperties<LobsterPetProps>;
-      "aurotrone-select-picker": HTMLAttributes<HTMLElementTagNameMap["aurotrone-select-picker"]> & {
+      "max-templates-catalog-dialog": HTMLAttributes<HTMLElement>;
+      "max-github-identity": HTMLAttributes<HTMLElement>;
+      "max-chat-permission-card": HTMLAttributes<HTMLElement>;
+      "max-chat-run-failure-notice": HTMLAttributes<HTMLElement>;
+      "max-chat-retry-status": HTMLAttributes<HTMLElement>;
+      "max-session-diff-menu": HTMLAttributes<HTMLElement>;
+      "max-mcp-servers-card": HTMLAttributes<HTMLElement>;
+      "max-mcp-app-catalog": HTMLAttributes<HTMLElement> & { surface?: string };
+      "max-update-run-view": HTMLAttributes<HTMLElement>;
+      "max-plugins-page": HTMLAttributes<HTMLElement>;
+      "max-dashboards-page": HTMLAttributes<HTMLElement>;
+      "max-lobster-pet": HTMLAttributes<HTMLElement> & ElementProperties<LobsterPetProps>;
+      "max-select-picker": HTMLAttributes<HTMLElementTagNameMap["max-select-picker"]> & {
         "prop:params": unknown;
       };
-      "aurotrone-plugin-view": HTMLAttributes<HTMLElement> &
+      "max-plugin-view": HTMLAttributes<HTMLElement> &
         PluginViewProperties & {
           "prop:defaultView": unknown;
           "prop:replacementCompanion"?: unknown;
           "prop:presented": boolean;
         };
-      "aurotrone-message-reaction-picker": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-aurohub-card": HTMLAttributes<HTMLElement> & {
+      "max-message-reaction-picker": HTMLAttributes<HTMLElement>;
+      "max-chat-aurohub-card": HTMLAttributes<HTMLElement> & {
         "prop:recommendation"?: AuroHubRecommendation;
         "prop:agentId"?: string;
       };
@@ -133,7 +133,7 @@ declare module "@solidjs/web" {
         onResize: (event: CustomEvent<{ splitRatio: number }>) => void;
         "onResize-end"?: () => void;
       };
-      "aurotrone-tooltip": HTMLAttributes<Tooltip> & {
+      "max-tooltip": HTMLAttributes<Tooltip> & {
         "prop:content"?: Tooltip["content"];
         "prop:describe"?: Tooltip["describe"];
         "prop:descriptionTarget"?: Tooltip["descriptionTarget"];
@@ -152,12 +152,12 @@ declare module "@solidjs/web" {
         "open-on-click"?: boolean;
         "auto-size"?: boolean;
       };
-      "aurotrone-viewer-facepile": HTMLAttributes<
-        HTMLElementTagNameMap["aurotrone-viewer-facepile"]
+      "max-viewer-facepile": HTMLAttributes<
+        HTMLElementTagNameMap["max-viewer-facepile"]
       > &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["aurotrone-viewer-facepile"],
+            HTMLElementTagNameMap["max-viewer-facepile"],
             | "staticParticipants"
             | "staticUsers"
             | "presencePayload"
@@ -171,19 +171,19 @@ declare module "@solidjs/web" {
             | "personActivity"
           >
         > & { variant?: "session" };
-      "aurotrone-viewer-avatar": HTMLAttributes<HTMLElementTagNameMap["aurotrone-viewer-avatar"]> &
+      "max-viewer-avatar": HTMLAttributes<HTMLElementTagNameMap["max-viewer-avatar"]> &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["aurotrone-viewer-avatar"],
+            HTMLElementTagNameMap["max-viewer-avatar"],
             "identity" | "user" | "markAsViewer"
           >
-        > & { variant?: HTMLElementTagNameMap["aurotrone-viewer-avatar"]["variant"] };
-      "aurotrone-link-reader-hovercard-provider": HTMLAttributes<
-        HTMLElementTagNameMap["aurotrone-link-reader-hovercard-provider"]
+        > & { variant?: HTMLElementTagNameMap["max-viewer-avatar"]["variant"] };
+      "max-link-reader-hovercard-provider": HTMLAttributes<
+        HTMLElementTagNameMap["max-link-reader-hovercard-provider"]
       > &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["aurotrone-link-reader-hovercard-provider"],
+            HTMLElementTagNameMap["max-link-reader-hovercard-provider"],
             | "client"
             | "readers"
             | "agentId"
@@ -193,17 +193,17 @@ declare module "@solidjs/web" {
             | "claimedReaders"
           >
         >;
-      "aurotrone-chat-pdf-preview": HTMLAttributes<HTMLElement>;
-      "aurotrone-chat-skill-learned-notice": HTMLAttributes<HTMLElement>;
-      "aurotrone-agent-row-chip": HTMLAttributes<HTMLElement> & {
+      "max-chat-pdf-preview": HTMLAttributes<HTMLElement>;
+      "max-chat-skill-learned-notice": HTMLAttributes<HTMLElement>;
+      "max-agent-row-chip": HTMLAttributes<HTMLElement> & {
         "prop:agentId"?: string;
       };
-      "aurotrone-systems-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-systems-sidebar": HTMLAttributes<
-        HTMLElementTagNameMap["aurotrone-systems-sidebar"]
+      "max-systems-page": HTMLAttributes<HTMLElement>;
+      "max-systems-sidebar": HTMLAttributes<
+        HTMLElementTagNameMap["max-systems-sidebar"]
       > &
-        ElementProperties<Pick<HTMLElementTagNameMap["aurotrone-systems-sidebar"], "controller">>;
-      "aurotrone-mascot": LegacyAttributes<HTMLElement> & {
+        ElementProperties<Pick<HTMLElementTagNameMap["max-systems-sidebar"], "controller">>;
+      "max-mascot": LegacyAttributes<HTMLElement> & {
         mood?: MascotMood;
         "prop:size"?: number;
       };

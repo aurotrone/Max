@@ -1,11 +1,11 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import * as sessionAccessor from "../../../config/sessions/session-accessor.js";
 import * as sessionEntryRead from "../../../config/sessions/session-entry-read-runtime.js";
 import type { Message } from "../../../llm/types.js";
 import { withSessionTurn } from "../../../sessions/session-controller.admission.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { clearPromptCacheObservations } from "../../embedded-agent-runner/prompt-cache-observability.js";
 import { beginOpenAIObservation } from "../../embedded-agent-runner/prompt-cache-observability.test-support.js";
 import { sanitizeToolUseResultPairingForModel } from "../../session-transcript-repair.js";
@@ -147,7 +147,7 @@ async function expectIdleParentNotice(scope: RequesterScope, reason = "") {
 }
 
 it("tells an idle parent's chat that a refused child result missed it, without the refusal text", () =>
-  withAurotroneTestState({ label: "child-status-notice-settle" }, async (state) => {
+  withMaxTestState({ label: "child-status-notice-settle" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -160,7 +160,7 @@ it("tells an idle parent's chat that a refused child result missed it, without t
   }));
 
 it("gives the announce give-up's provider failure as a plain reason, never the raw error", () =>
-  withAurotroneTestState({ label: "child-status-notice-announce" }, async (state) => {
+  withMaxTestState({ label: "child-status-notice-announce" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -171,7 +171,7 @@ it("gives the announce give-up's provider failure as a plain reason, never the r
   }));
 
 it.for(["missing", "current", "stable"])("recovers once with a %s notice", (notice) =>
-  withAurotroneTestState({ label: "child-status-restart" }, async (state) => {
+  withMaxTestState({ label: "child-status-restart" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -233,7 +233,7 @@ it.for(["missing", "current", "stable"])("recovers once with a %s notice", (noti
 );
 
 it("keeps one result and notice per child when a sibling settles before a retry", () =>
-  withAurotroneTestState({ label: "child-status-sibling-retry" }, async (state) => {
+  withMaxTestState({ label: "child-status-sibling-retry" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -284,7 +284,7 @@ it("keeps one result and notice per child when a sibling settles before a retry"
   }));
 
 it("keeps a successful child without a result in context without notifying an idle parent", () =>
-  withAurotroneTestState({ label: "child-status-silent" }, async (state) => {
+  withMaxTestState({ label: "child-status-silent" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -303,7 +303,7 @@ it("keeps a successful child without a result in context without notifying an id
   }));
 
 it("keeps a refused pause without losing the final status after a beta.1 upgrade", () =>
-  withAurotroneTestState({ label: "child-status-paused" }, async (state) => {
+  withMaxTestState({ label: "child-status-paused" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const input = armRequesterWake({ subagent: failedChild(scope) });
@@ -370,7 +370,7 @@ it("keeps a refused pause without losing the final status after a beta.1 upgrade
   }));
 
 it("holds a child's status until the running parent's turn ends", () =>
-  withAurotroneTestState({ label: "child-status-notice-running" }, async (state) => {
+  withMaxTestState({ label: "child-status-notice-running" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const input = armRequesterWake({ subagent: completedChild(scope) });
@@ -396,7 +396,7 @@ it("holds a child's status until the running parent's turn ends", () =>
   }));
 
 it("delivers a status held for a running parent after a Gateway restart", () =>
-  withAurotroneTestState({ label: "child-status-running-restart" }, async (state) => {
+  withMaxTestState({ label: "child-status-running-restart" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -413,7 +413,7 @@ it("delivers a status held for a running parent after a Gateway restart", () =>
   }));
 
 it("still tells an idle parent when another agent's session shares its raw key", () =>
-  withAurotroneTestState({ label: "child-status-notice-shared-key" }, async (state) => {
+  withMaxTestState({ label: "child-status-notice-shared-key" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -429,7 +429,7 @@ it("still tells an idle parent when another agent's session shares its raw key",
   }));
 
 it("adds no row when the completion turn took the result", () =>
-  withAurotroneTestState({ label: "child-status-delivered" }, async (state) => {
+  withMaxTestState({ label: "child-status-delivered" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const child = completedChild(scope);
@@ -444,7 +444,7 @@ it("adds no row when the completion turn took the result", () =>
   }));
 
 it("appends a failed child's status once to an idle parent and keeps it after compaction", () =>
-  withAurotroneTestState({ label: "child-status-idle" }, async (state) => {
+  withMaxTestState({ label: "child-status-idle" }, async (state) => {
     const scope = await seedRequester(state);
     const manager = await SessionManager.openAsync(scope);
     await manager.appendMessageAsync({ role: "user", content: "Start a child", timestamp: 1 });
@@ -476,7 +476,7 @@ it("appends a failed child's status once to an idle parent and keeps it after co
   }));
 
 it("bounds a large failed cohort to one shared history budget", () =>
-  withAurotroneTestState({ label: "child-status-budget" }, async (state) => {
+  withMaxTestState({ label: "child-status-budget" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const cohort = Array.from({ length: 16 }, (_, index) =>
@@ -519,7 +519,7 @@ it("bounds a large failed cohort to one shared history budget", () =>
   }));
 
 it("keeps tool call and result adjacent at the provider boundary when a child ends mid-turn", () =>
-  withAurotroneTestState({ label: "child-status-mid-turn" }, async (state) => {
+  withMaxTestState({ label: "child-status-mid-turn" }, async (state) => {
     const scope = await seedRequester(state);
     const manager = await SessionManager.openAsync(scope);
     await manager.appendMessageAsync({ role: "user", content: "Run it", timestamp: 1 });
@@ -561,8 +561,8 @@ it("keeps tool call and result adjacent at the provider boundary when a child en
   }));
 
 it("keeps the parent's next request an append-only extension of the turn a child ended in", () =>
-  withAurotroneTestState({ label: "child-status-prefix" }, async (state) => {
-    vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "1");
+  withMaxTestState({ label: "child-status-prefix" }, async (state) => {
+    vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "1");
     const scope = await seedRequester(state);
     const manager = await SessionManager.openAsync(scope);
     await manager.appendMessageAsync({ role: "user", content: "Run it", timestamp: 1 });
@@ -618,7 +618,7 @@ it("keeps the parent's next request an append-only extension of the turn a child
   }));
 
 it("does not append a failed batch after Stop during requester lookup", () =>
-  withAurotroneTestState({ label: "child-status-batch-stop" }, async (state) => {
+  withMaxTestState({ label: "child-status-batch-stop" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const input = armRequesterWake({ subagent: completedChild(scope) });
@@ -648,7 +648,7 @@ it("does not append a failed batch after Stop during requester lookup", () =>
   }));
 
 it("does not restore a notice withdrawn after its hidden status was saved", () =>
-  withAurotroneTestState({ label: "child-status-withdrawn-notice" }, async (state) => {
+  withMaxTestState({ label: "child-status-withdrawn-notice" }, async (state) => {
     const scope = await seedRequester(state);
     await SessionManager.openAsync(scope);
     const input = armRequesterWake({ subagent: completedChild(scope) });

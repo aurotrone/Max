@@ -5,11 +5,11 @@ import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { resolveConfiguredChannelAutoEnableCandidates } from "./plugin-auto-enable.channels.js";
 import { materializePluginAutoEnableCandidatesInternal } from "./plugin-auto-enable.materialize.js";
 import { getRuntimeConfigSnapshot } from "./runtime-snapshot.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function resolveChannelSchemaSelection(
   registry: PluginManifestRegistry,
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): ReadonlySet<string> {
   const activationSourceConfig = resolvePluginActivationSourceConfig({ config });

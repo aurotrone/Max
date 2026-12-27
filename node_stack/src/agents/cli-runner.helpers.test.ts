@@ -1,13 +1,13 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { ImageContent } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { ImageContent } from "max/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { stripInboundMetadata } from "../auto-reply/reply/strip-inbound-meta.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
@@ -27,7 +27,7 @@ import * as toolImages from "./tool-images.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function imageWorkspace() {
-  return tempDirs.make("aurotrone-cli-images-", resolvePreferredAurotroneTmpDir());
+  return tempDirs.make("max-cli-images-", resolvePreferredMaxTmpDir());
 }
 
 function pngImage(data: string | Buffer): ImageContent {
@@ -51,7 +51,7 @@ describe("prepareCliPromptImagePayload prompt references", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not reload Aurotrone CLI image cache paths from prior prompt text", async () => {
+  it("does not reload Max CLI image cache paths from prior prompt text", async () => {
     const detectAndLoadPromptImagesSpy = vi.spyOn(promptImageUtils, "detectAndLoadPromptImages");
     const sanitizeImageBlocksSpy = vi.spyOn(toolImages, "sanitizeImageBlocks");
 
@@ -59,11 +59,11 @@ describe("prepareCliPromptImagePayload prompt references", () => {
       prepareCliPromptImagePayload({
         backend: { command: "gemini", imagePathScope: "workspace" },
         prompt:
-          'Called the Read tool with {"file_path":"/workspace/.aurotrone-cli-images/stale.png"}',
+          'Called the Read tool with {"file_path":"/workspace/.max-cli-images/stale.png"}',
         workspaceDir: "/workspace",
       }),
     ).resolves.toStrictEqual({
-      prompt: 'Called the Read tool with {"file_path":"/workspace/.aurotrone-cli-images/stale.png"}',
+      prompt: 'Called the Read tool with {"file_path":"/workspace/.max-cli-images/stale.png"}',
     });
 
     expect(detectAndLoadPromptImagesSpy).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("prepareCliPromptImagePayload prompt references", () => {
   });
 
   it("hydrates structured media from the active agent workspace without widening sibling access", async () => {
-    const stateDir = tempDirs.make("aurotrone-cli-agent-image-");
+    const stateDir = tempDirs.make("max-cli-agent-image-");
     const workspaceDir = path.join(stateDir, "workspace-arthur");
     const siblingWorkspaceDir = path.join(stateDir, "workspace-merlin");
     const imagePath = path.join(workspaceDir, "media", "inbound", "photo.png");
@@ -79,8 +79,8 @@ describe("prepareCliPromptImagePayload prompt references", () => {
     const image = createSolidPngBuffer(1, 1, { r: 255, g: 0, b: 0 });
     await writePng(imagePath, image);
     await writePng(siblingImagePath, image);
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     const config = {
       agents: {
         entries: {
@@ -194,7 +194,7 @@ describe("writeCliImages", () => {
       expect(first.imagePaths).toStrictEqual([
         expect.stringMatching(
           new RegExp(
-            `^${escapeRegExp(`${resolvePreferredAurotroneTmpDir()}/aurotrone-cli-images/`)}.*\\.png$`,
+            `^${escapeRegExp(`${resolvePreferredMaxTmpDir()}/max-cli-images/`)}.*\\.png$`,
           ),
         ),
       ]);
@@ -216,7 +216,7 @@ describe("writeCliImages", () => {
       backend: { command: "claude", imageArg: "@" },
       prompt: "describe this",
       workspaceDir: "/workspace",
-      media: readPersistedMediaFacts({ __aurotrone: { media: [null] } }),
+      media: readPersistedMediaFacts({ __max: { media: [null] } }),
       imageTurnKey: turnKey,
     };
     const textOnly = await prepareCliPromptImagePayload(params);
@@ -265,7 +265,7 @@ describe("writeCliImages", () => {
     expect(prepared.prompt).toContain("\n\n@");
     expect(prepared.prompt).toContain(prepared.imagePaths?.[0] ?? "");
     expect(prepared.prompt.trimEnd().endsWith(`@${prepared.imagePaths?.[0] ?? ""}`)).toBe(true);
-    expect(prepared.imagePaths?.[0]?.startsWith(path.join(tempDir, ".aurotrone-cli-images"))).toBe(
+    expect(prepared.imagePaths?.[0]?.startsWith(path.join(tempDir, ".max-cli-images"))).toBe(
       true,
     );
 
@@ -302,14 +302,14 @@ describe("writeCliImages", () => {
     });
 
     expect(argv.reduce((count, arg) => count + (arg === "--image" ? 1 : 0), 0)).toBe(1);
-    expect(argv[argv.indexOf("--image") + 1]).toContain("aurotrone-cli-images");
+    expect(argv[argv.indexOf("--image") + 1]).toContain("max-cli-images");
     await expect(fs.readFile(prepared.imagePaths?.[0] ?? "")).resolves.toEqual(
       Buffer.from(explicitImage.data, "base64"),
     );
   });
 
   it("merges inline payloads with offloaded refs in attachment order", async () => {
-    const stateDir = tempDirs.make("aurotrone-cli-mixed-images-");
+    const stateDir = tempDirs.make("max-cli-mixed-images-");
     const workspaceDir = path.join(stateDir, "workspace");
     const inboundDir = path.join(stateDir, "media", "inbound");
     const mediaId = "offloaded.png";
@@ -319,8 +319,8 @@ describe("writeCliImages", () => {
     const historyImage = createSolidPngBuffer(1, 1, { r: 0, g: 255, b: 0 });
     await writePng(path.join(inboundDir, mediaId), offloadedImage);
     await writePng(historyImagePath, historyImage);
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     const currentTurn = `compare these\n[media attached: media://inbound/${mediaId}]`;
 
     try {
@@ -354,7 +354,7 @@ describe("writeCliImages", () => {
       const baseNowMs = baseNow.getTime();
 
       const workspaceDir = tempDirs.make("cli-image-resweep-");
-      const imageRoot = path.join(workspaceDir, ".aurotrone-cli-images");
+      const imageRoot = path.join(workspaceDir, ".max-cli-images");
       await fs.mkdir(imageRoot, { recursive: true });
 
       const staleBefore = path.join(imageRoot, "stale-before.png");

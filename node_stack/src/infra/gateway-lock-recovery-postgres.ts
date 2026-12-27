@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Client } from "pg";
-import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
-import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
+import { stateEngineInput } from "../state/max-state-db-engine-input.js";
+import { stateEngineSchema } from "../state/max-state-db-engine.js";
 import { readEngineAnchorIdentity } from "./database-engine/physical-store-inspection.js";
 import {
   readPostgresStoreMetadata,
@@ -38,7 +38,7 @@ export function assertPostgresGatewayRecoveryMutationSupported(
 ): void {
   if (recovery.version !== stateEngineSchema.version) {
     throw new Error(
-      `PostgreSQL GLOBAL schema version ${recovery.version} is not supported for Gateway lock recovery by this binary (expected ${stateEngineSchema.version}); use the matching Aurotrone version.`,
+      `PostgreSQL GLOBAL schema version ${recovery.version} is not supported for Gateway lock recovery by this binary (expected ${stateEngineSchema.version}); use the matching Max version.`,
     );
   }
 }

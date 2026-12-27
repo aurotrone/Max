@@ -20,7 +20,7 @@ import { MacosDiscordSmoke } from "../../scripts/e2e/parallels/macos-discord.ts"
 
 describe("Parallels macOS Discord smoke", () => {
   it("bounds host Discord API connections, transfers, and processes", async () => {
-    const runDir = await mkdtemp(path.join(tmpdir(), "aurotrone-parallels-macos-discord-"));
+    const runDir = await mkdtemp(path.join(tmpdir(), "max-parallels-macos-discord-"));
     await writeFile(path.join(runDir, "fresh.discord-sent-message-id"), "message-id\n", "utf8");
     runMock.mockReturnValue({ status: 0, stderr: "", stdout: "" });
 
@@ -29,8 +29,8 @@ describe("Parallels macOS Discord smoke", () => {
         config: { channelId: "channel-id", guildId: "guild-id", token: "" },
         guest: {} as never,
         guestNode: "node",
-        guestAurotrone: "aurotrone",
-        guestAurotroneEntry: "aurotrone.mjs",
+        guestMax: "max",
+        guestMaxEntry: "max.mjs",
         runDir,
         vmName: "macos-vm",
       });

@@ -19,7 +19,7 @@ export function bindPluginSnapshotPublication(source: CapturedSource, stateDir: 
     disposeAsync: () => source.disposeAsync(),
     publish: (binding: PluginSourceSnapshotBinding) =>
       withPluginLifecycleLeaseAsync(
-        { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+        { env: { ...process.env, MAX_STATE_DIR: stateDir } },
         async (lease) => {
           const staged = await source.stage(binding);
           try {

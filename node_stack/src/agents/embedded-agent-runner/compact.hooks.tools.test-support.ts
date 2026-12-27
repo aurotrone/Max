@@ -1,7 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import type { createAurotroneCodingToolsInternal } from "../agent-tools.js";
+import type { createMaxCodingToolsInternal } from "../agent-tools.js";
 import { expectRecordFields } from "./compact.hooks.assertions.test-support.js";
 
 function createMockToolDefinitions(tools: unknown[] = []) {
@@ -18,10 +18,10 @@ function createMockToolDefinitions(tools: unknown[] = []) {
   });
 }
 
-export function mockCompactHooksTools(createTools: typeof createAurotroneCodingToolsInternal) {
+export function mockCompactHooksTools(createTools: typeof createMaxCodingToolsInternal) {
   // mock-isolation: Supply fixture tools without constructing the full runtime surface.
   vi.doMock("../agent-tools.async.js", () => ({
-    createAurotroneCodingToolsInternalAsync: async (...args: Parameters<typeof createTools>) =>
+    createMaxCodingToolsInternalAsync: async (...args: Parameters<typeof createTools>) =>
       createTools(...args),
   }));
 
@@ -79,7 +79,7 @@ export function registerCompactionPermissionTests({
     "uses the final $permissionMode permission policy for compaction tools",
     async ({ execMode, permissionMode, expectedExecMode, rootless }) => {
       const directory = rootless
-        ? fixture.makeTempDir("aurotrone-rootless-compaction-permission-")
+        ? fixture.makeTempDir("max-rootless-compaction-permission-")
         : join(workspaceDir(), "workspace");
       const root = rootless ? await realpath(directory) : directory;
       await compactDirect({

@@ -1,13 +1,13 @@
 import childProcess from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { probeTreeClone } from "@aurotrone/fs-safe/copy";
+import { probeTreeClone } from "@max/fs-safe/copy";
 import { expect, it, vi } from "vitest";
 import { sqliteMaintenanceFixture } from "./sqlite-maintenance-fixture.test-support.js";
 
 const resources = sqliteMaintenanceFixture();
 
-vi.mock("@aurotrone/fs-safe/copy", { spy: true });
+vi.mock("@max/fs-safe/copy", { spy: true });
 
 function mockDarwinMountMetadata(mount: () => string): void {
   vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
@@ -27,7 +27,7 @@ function journalMode(databasePath: string): unknown {
 it.runIf(process.platform !== "win32").each(["canonical", "aliased"])(
   "classifies %s APFS paths on macOS, forking mount only for aliases",
   (pathKind) => {
-    const root = fs.realpathSync(resources.dir("aurotrone-sqlite-apfs-"));
+    const root = fs.realpathSync(resources.dir("max-sqlite-apfs-"));
     const directory = path.join(root, "database");
     fs.mkdirSync(directory);
     const alias = path.join(root, "alias");

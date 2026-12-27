@@ -1,7 +1,7 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import { isRuntimeToolAllowed } from "../../agents/tool-policy-match.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import type { CronRunLogEntry } from "../run-log-types.js";
 import type { CronJob, CronStoredJob } from "../types.js";
@@ -11,7 +11,7 @@ export type CronReviewOffer = NonNullable<NonNullable<CronJob["state"]["review"]
 /** A successful automation run, still holding its authority for a follow-up review. */
 export type CronCompletedRun = {
   job: CronStoredJob;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   /** The automation's chat, which holds the finished run's transcript. */
   agentSessionKey: string;

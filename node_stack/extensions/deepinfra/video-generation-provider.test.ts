@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRequest,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import { expectExplicitVideoGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
-import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import { expectExplicitVideoGenerationCapabilities } from "max/plugin-sdk/provider-test-contracts";
+import type { VideoGenerationRequest } from "max/plugin-sdk/video-generation";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DEEPINFRA_VIDEO_FALLBACK_MODELS } from "./media-models.js";
 import { MP4_VIDEO } from "./video-generation.test-support.js";
@@ -210,7 +210,7 @@ describe("deepinfra video generation provider", () => {
             deepinfra: { baseUrl: "https://video.example.com/v1/openai" },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
     });
 
     expect(
@@ -246,7 +246,7 @@ describe("deepinfra video generation provider", () => {
             deepinfra: { nativeBaseUrl: "https://gw.example.com/v1/inference" },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
     });
 
     expect(resolveProviderHttpRequestConfigMock.mock.calls[0]?.[0]).toMatchObject({
@@ -271,7 +271,7 @@ describe("deepinfra video generation provider", () => {
               },
             },
           },
-        } as unknown as AurotroneConfig,
+        } as unknown as MaxConfig,
       })
       .then(
         () => undefined,
@@ -279,7 +279,7 @@ describe("deepinfra video generation provider", () => {
       );
 
     expect(error?.message).toMatch(/retired native \/v1\/inference surface/u);
-    expect(error?.message).toContain("aurotrone doctor --fix");
+    expect(error?.message).toContain("max doctor --fix");
     expect(postJsonRequestMock).not.toHaveBeenCalled();
     expect(error?.message).not.toMatch(/password|secret|gw\.example\.com/u);
   });

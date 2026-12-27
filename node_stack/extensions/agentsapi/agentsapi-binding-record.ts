@@ -42,7 +42,7 @@ export function readRecord(raw: unknown): StoredBinding | undefined {
     ("executor" in raw || "executorControllerPluginId" in raw)
   ) {
     throw new Error(
-      "Agents API managed executor bindings are no longer supported. Retire this session with the previous Aurotrone version and original controller plugin before upgrading. The saved binding has been retained.",
+      "Agents API managed executor bindings are no longer supported. Retire this session with the previous Max version and original controller plugin before upgrading. The saved binding has been retained.",
     );
   }
   const result = storedBindingSchema.safeParse(raw);

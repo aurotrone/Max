@@ -366,9 +366,9 @@ function createGatewaySessionsTestHarness(startServer: boolean, setup?: GatewayS
         });
       }
     }
-    const configPath = process.env.AUROTRONE_CONFIG_PATH;
+    const configPath = process.env.MAX_CONFIG_PATH;
     if (!configPath) {
-      throw new Error("AUROTRONE_CONFIG_PATH is required");
+      throw new Error("MAX_CONFIG_PATH is required");
     }
     await fs.writeFile(
       configPath,

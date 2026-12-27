@@ -1,18 +1,18 @@
 ---
-summary: "Step-by-step guide to building a messaging channel plugin for Aurotrone"
+summary: "Step-by-step guide to building a messaging channel plugin for Max"
 title: "Building channel plugins"
 sidebarTitle: "Channel Plugins"
 read_when:
   - You are building a new messaging channel plugin
-  - You want to connect Aurotrone to a messaging platform
+  - You want to connect Max to a messaging platform
   - You need to understand the ChannelPlugin adapter surface
 ---
 
-This guide builds a channel plugin that connects Aurotrone to a messaging
+This guide builds a channel plugin that connects Max to a messaging
 platform: DM security, pairing, reply threading, and outbound messaging.
 
 <Info>
-  New to Aurotrone plugins? Read [Getting Started](/plugins/building-plugins)
+  New to Max plugins? Read [Getting Started](/plugins/building-plugins)
   first for package structure and manifest setup.
 </Info>
 
@@ -32,7 +32,7 @@ shared `message` tool. Your plugin owns:
   targets
 - **Formatting contract** - optional `agentPrompt.inboundFormattingHints`,
   resolved per delivering account. Despite its name, core gives it to every
-  Aurotrone agent turn whose visible text reaches the channel: replies,
+  Max agent turn whose visible text reaches the channel: replies,
   heartbeats, cron announces, subagent announces, and cron runs without a
   reply route that can send with the `message` tool (for example
   `delivery.mode: "none"`). Such a run uses the message tool's default
@@ -137,29 +137,29 @@ when initialization must finish before the child runs.
   <a id="step-1-package-and-manifest"></a>
   <Step title="Package and manifest">
     Create the standard plugin files. The `channels` field in
-    `aurotrone.plugin.json` (not a `kind` field) is what marks a manifest as
+    `max.plugin.json` (not a `kind` field) is what marks a manifest as
     owning a channel. For the full package-metadata surface, see
-    [Plugin Setup and Config](/plugins/sdk-setup#aurotrone-channel):
+    [Plugin Setup and Config](/plugins/sdk-setup#max-channel):
 
     <CodeGroup>
     ```json package.json
     {
-      "name": "@myorg/aurotrone-acme-chat",
+      "name": "@myorg/max-acme-chat",
       "version": "1.0.0",
       "type": "module",
-      "aurotrone": {
+      "max": {
         "extensions": ["./index.ts"],
         "setupEntry": "./setup-entry.ts",
         "channel": {
           "id": "acme-chat",
           "label": "Acme Chat",
-          "blurb": "Connect Aurotrone to Acme Chat."
+          "blurb": "Connect Max to Acme Chat."
         }
       }
     }
     ```
 
-    ```json aurotrone.plugin.json
+    ```json max.plugin.json
     {
       "id": "acme-chat",
       "channels": ["acme-chat"],
@@ -270,8 +270,8 @@ when initialization must finish before the child runs.
     import {
       createChatChannelPlugin,
       createChannelPluginBase,
-    } from "aurotrone/plugin-sdk/channel-core";
-    import type { AurotroneConfig } from "aurotrone/plugin-sdk/channel-core";
+    } from "max/plugin-sdk/channel-core";
+    import type { MaxConfig } from "max/plugin-sdk/channel-core";
     import { acmeChatApi } from "./client.js"; // your platform API client
 
     type ResolvedAccount = {
@@ -282,7 +282,7 @@ when initialization must finish before the child runs.
     };
 
     function resolveAccount(
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       accountId?: string | null,
     ): ResolvedAccount {
       const section = (cfg.channels as Record<string, any>)?.["acme-chat"];
@@ -383,7 +383,7 @@ when initialization must finish before the child runs.
     builders do not convert a runtime account into another account shape.
 
     For channel-specific secret activation, `createChannelSecretContract` from
-    `aurotrone/plugin-sdk/channel-secret-basic-runtime` combines `channelKey`,
+    `max/plugin-sdk/channel-secret-basic-runtime` combines `channelKey`,
     `account`/`channel` registry specs, and a `collect` callback. The callback receives
     `config`, `defaults`, `context`, `channelKey`, `channel`, and the resolved account
     `surface`; it runs only when the channel record exists. Channels that start an implicit
@@ -394,18 +394,18 @@ when initialization must finish before the child runs.
     External channel plugins must also publish a lightweight secret-contract
     artifact: `secret-contract-api` (preferred) or `contract-api`, with a `.js`,
     `.mjs`, `.cjs`, `.ts`, `.mts`, or `.cts` extension, in the plugin root or
-    `dist/`. Built Aurotrone prefers `dist/`; source runs prefer the root.
+    `dist/`. Built Max prefers `dist/`; source runs prefer the root.
     Include the artifact and its dependencies in the published package and declare
     the channel in the plugin manifest's `channels` or `channelConfigs`.
 
     The loader reads named exports: `secretTargetRegistryEntries` supplies targets
-    for `aurotrone secrets audit` and secret planning; `collectRuntimeConfigAssignments`
+    for `max secrets audit` and secret planning; `collectRuntimeConfigAssignments`
     collects channel SecretRefs during runtime preparation. Export both for full
     support; a default export alone is ignored. Defining `ChannelPlugin.secrets`
     alone does not publish an external contract for these paths.
 
     ```typescript secret-contract-api.ts
-    import { createSimpleChannelSecretContract } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+    import { createSimpleChannelSecretContract } from "max/plugin-sdk/channel-secret-basic-runtime";
 
     const channelSecrets = createSimpleChannelSecretContract({
       channelKey: "acme-chat",
@@ -419,7 +419,7 @@ when initialization must finish before the child runs.
     ```
 
     Config-backed logout handlers can use `clearAccountFieldsFromConfigSection`
-    from `aurotrone/plugin-sdk/channel-config-helpers`. Pass `cfg`, `sectionKey`,
+    from `max/plugin-sdk/channel-config-helpers`. Pass `cfg`, `sectionKey`,
     `accountId`, and the plugin-owned `fields` to remove. It returns
     `{ nextConfig, changed, cleared }` without writing config or resolving
     credentials. Root fields clear together only for the exact `default` account
@@ -478,7 +478,7 @@ when initialization must finish before the child runs.
       not a session inferred from the delivery target or its policy. It does not
       identify whether the current turn came from a user or an internal event.
 
-      For payload planning, `aurotrone/plugin-sdk/channel-outbound` exports
+      For payload planning, `max/plugin-sdk/channel-outbound` exports
       `createOutboundPayloadPlan(payloads, context)` for raw reply text, including
       legacy reply/audio tags, `MEDIA:` directives, and optional Markdown-image
       extraction. Use `createStructuredOutboundPayloadPlan(payloads)` only after
@@ -491,7 +491,7 @@ when initialization must finish before the child runs.
 
       A `final` delivery can carry a supplemental notice before the answer.
       Use `isReplyPayloadTerminalContent(payload)` from
-      `aurotrone/plugin-sdk/reply-payload` when deciding whether to complete a task.
+      `max/plugin-sdk/reply-payload` when deciding whether to complete a task.
       It excludes reasoning, commentary, and supplemental status or TTS payloads,
       while retaining terminal errors and host-marked command results.
       It classifies the reply lane; it does not check content, sendability, or authority.
@@ -559,7 +559,7 @@ when initialization must finish before the child runs.
       execution callback can arrive before any reply is sent.
 
       When cloning a host-supplied reply, use `copyReplyPayloadMetadata(source, clone)`
-      from `aurotrone/plugin-sdk/reply-payload` to preserve its non-serialized runtime
+      from `max/plugin-sdk/reply-payload` to preserve its non-serialized runtime
       metadata. Persisted transcript delivery facts cannot replace that metadata.
       `hasReplyPayloadFinalDeliveryCapture(payload)` from the same subpath identifies
       replies whose confirmed delivery the shared dispatcher will record. Channel
@@ -574,17 +574,17 @@ when initialization must finish before the child runs.
 
       When recovering a payload from earlier source text, apply
       `preserveReplyPayloadMediaSelection(current, recovered)` from
-      `aurotrone/plugin-sdk/channel-outbound`.
+      `max/plugin-sdk/channel-outbound`.
       This retains media and attachment choices changed by delivery modifiers, while
       allowing text and reply intent to recover independently. Unchanged empty media
       does not prevent transcript recovery. With unchanged media, the operation prefers
       current prepared references over their recorded source aliases and retains distinct
       recovered media. It preserves the candidate’s other runtime metadata.
       After recovering or projecting fields on a normalized reply, finish with
-      `createStructuredOutboundPayloadPlan` from `aurotrone/plugin-sdk/channel-outbound`.
+      `createStructuredOutboundPayloadPlan` from `max/plugin-sdk/channel-outbound`.
       This preserves literal text and the host's recorded single-use target policy.
       Before filtering media, use `collectReplyMediaEntries(payload, projectedMediaUrls?)`
-      from `aurotrone/plugin-sdk/channel-outbound` to retain each URL's attachment metadata. Filter those
+      from `max/plugin-sdk/channel-outbound` to retain each URL's attachment metadata. Filter those
       entries together so positional names and referenced records stay with their media.
       Entries can also carry `sourceUrls` for references staged by the host. When recording
       delivered media, request entries for only the URLs confirmed accepted by the transport;
@@ -660,7 +660,7 @@ when initialization must finish before the child runs.
     by skipping sender-specific overlays at both the matched-group and wildcard
     scopes while still applying the base `tools` policy.
 
-    Aurotrone sets this mode only for trusted non-ingress execution whose sender
+    Max sets this mode only for trusted non-ingress execution whose sender
     authority was already captured in a server-owned envelope, such as an
     explicitly capped scheduled run. Plugins must not derive the mode from
     inbound metadata, persist it as channel state, or expose it as config. Add
@@ -670,7 +670,7 @@ when initialization must finish before the child runs.
     ### Native plugin command ownership
 
     Channel plugins that publish provider-native command catalogs should use
-    `aurotrone/plugin-sdk/plugin-command-runtime`. Create one runtime while
+    `max/plugin-sdk/plugin-command-runtime`. Create one runtime while
     planning the catalog, merge its candidates with built-in and skill entries,
     and retain the winning candidate object in the registered handler closure.
     A plugin registry replacement drains and restarts loaded channel accounts
@@ -702,7 +702,7 @@ when initialization must finish before the child runs.
     Create `index.ts`:
 
     ```typescript index.ts
-    import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+    import { defineChannelPluginEntry } from "max/plugin-sdk/channel-core";
     import { acmeChatPlugin } from "./src/channel.js";
 
     export default defineChannelPluginEntry({
@@ -734,7 +734,7 @@ when initialization must finish before the child runs.
     });
     ```
 
-    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so Aurotrone
+    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so Max
     can show them in root help without activating the full channel runtime,
     while normal full loads still pick up the same descriptors for real command
     registration. Keep `registerFull(...)` for runtime-only work.
@@ -752,26 +752,26 @@ when initialization must finish before the child runs.
     Create `setup-entry.ts` for lightweight loading during onboarding:
 
     ```typescript setup-entry.ts
-    import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+    import { defineSetupPluginEntry } from "max/plugin-sdk/channel-core";
     import { acmeChatPlugin } from "./src/channel.js";
 
     export default defineSetupPluginEntry(acmeChatPlugin);
     ```
 
-    Aurotrone loads this instead of the full entry when the channel is disabled
+    Max loads this instead of the full entry when the channel is disabled
     or unconfigured. It avoids pulling in heavy runtime code during setup flows.
     See [Setup and Config](/plugins/sdk-setup#setup-entry) for details.
 
     Bundled workspace channels that split setup-safe exports into sidecar
     modules can use `defineBundledChannelSetupEntry(...)` from
-    `aurotrone/plugin-sdk/channel-entry-contract` when they also need an
+    `max/plugin-sdk/channel-entry-contract` when they also need an
     explicit setup-time runtime setter.
 
   </Step>
 
   <Step title="Handle inbound messages">
     Your plugin needs to receive messages from the platform and forward them to
-    Aurotrone. The typical pattern is a webhook that verifies the request and
+    Max. The typical pattern is a webhook that verifies the request and
     dispatches it through your channel's inbound handler:
 
     ```typescript
@@ -782,7 +782,7 @@ when initialization must finish before the child runs.
         handler: async (req, res) => {
           const event = parseWebhookPayload(req);
 
-          // Your inbound handler dispatches the message to Aurotrone.
+          // Your inbound handler dispatches the message to Max.
           // The exact wiring depends on your platform SDK -
           // see a real example in the bundled Microsoft Teams or Google Chat plugin package.
           await handleAcmeChatInbound(api, event);
@@ -815,7 +815,7 @@ when initialization must finish before the child runs.
     turn. A replacement plugin prompt becomes a new source.
 
     Direct-message adapters can use `dispatchInboundDirectDm` from
-    `aurotrone/plugin-sdk/channel-inbound`. Its optional synchronous
+    `max/plugin-sdk/channel-inbound`. Its optional synchronous
     `assertAuthority: () => void` callback carries the channel owner's live
     sender and lifecycle checks through asynchronous preparation. Capture the
     selected account, peer identity, and policy before yielding; the callback
@@ -840,7 +840,7 @@ when initialization must finish before the child runs.
     checks. Before a handler discloses protected data, performs a mutation, or starts other side effects,
     finish reading and validating its body and waiting for queued work, then call
     `await getPluginRuntimeGatewayRequestScope()?.revalidate?.()` from
-    `aurotrone/plugin-sdk/plugin-runtime`. The request-scoped capability rechecks
+    `max/plugin-sdk/plugin-runtime`. The request-scoped capability rechecks
     an admitted device credential or signed Control UI cookie and its original
     scopes through the Gateway auth owner. Cookie checks include expiry, the
     current authentication generation, and the current profile role ceiling.
@@ -907,8 +907,8 @@ Write colocated tests in `src/channel.test.ts`:
 
 ```text
 <bundled-plugin-root>/acme-chat/
-├── package.json              # aurotrone.channel metadata
-├── aurotrone.plugin.json      # Manifest with config schema
+├── package.json              # max.channel metadata
+├── max.plugin.json      # Manifest with config schema
 ├── index.ts                  # defineChannelPluginEntry
 ├── setup-entry.ts            # defineSetupPluginEntry
 ├── api.ts                    # Public exports (optional)
@@ -996,7 +996,7 @@ delegated `channel-list` callers still require guild-wide channel access.
 
 The transport contract is mandatory for opt-in adapters:
 
-- Capture `captureChannelReadAuthority()` from `aurotrone/plugin-sdk/fetch-runtime`
+- Capture `captureChannelReadAuthority()` from `max/plugin-sdk/fetch-runtime`
   when submitting each request, before handing it to a shared queue.
 - Retain that exact callback through waits and retries; invoke it immediately
   before every provider request, including target lookup requests, after any
@@ -1005,7 +1005,7 @@ The transport contract is mandatory for opt-in adapters:
   fence. A thrown error stops the request; do not retry with a new callback.
 
 Bundled transports also capture `captureEffectAuthority()` from
-`aurotrone/plugin-sdk/fetch-runtime` before handing requests to shared queues.
+`max/plugin-sdk/fetch-runtime` before handing requests to shared queues.
 Use its `run` method to restore that captured scope in a queued continuation.
 After asynchronous preparation, call `effect.initiate(() => provider.send(...))`
 and run the existing synchronous assertion inside that callback. The owner
@@ -1024,7 +1024,7 @@ before reporting its outcome. Apply provider-specific failure normalization only
 after entering the SDK or transport call.
 
 The initiation boundary is the call into the provider SDK, CLI runner, or native
-transport. Aurotrone finishes its asynchronous preparation before that call and
+transport. Max finishes its asynchronous preparation before that call and
 does not hold the interval while awaiting a provider response. Provider libraries
 can still queue, authenticate, encrypt, connect, or retry internally after the
 handoff; those windows are part of the initiated operation. Application retries
@@ -1080,7 +1080,7 @@ signal also reaches the binary transfer where the caller supplies one.
 
 `ChannelMessageActionAdapter` exposes the optional
 `writeAuthorityActions?: readonly ChannelMessageActionName[]` declaration through
-`aurotrone/plugin-sdk/channel-contract`. It identifies write actions whose transport
+`max/plugin-sdk/channel-contract`. It identifies write actions whose transport
 preserves the host's live request authority. Advertising an action through
 `describeMessageTool` or declaring read support does not establish that contract.
 
@@ -1144,7 +1144,7 @@ This optional field keeps older adapters source-compatible. An omitted or empty
 declaration leaves newly enabled scheduled actions denied. Existing bundled
 provider-owned interactive paths keep their admission rules. To support the new
 installed-plugin path,
-upgrade Aurotrone and the plugin, implement the request and retry checks above,
+upgrade Max and the plugin, implement the request and retry checks above,
 declare only the covered actions, and load the updated registration. Existing
 direct-operator and interactive actions retain their admission rules. Upgrading
 the plugin does not grant additional authority to an existing job.

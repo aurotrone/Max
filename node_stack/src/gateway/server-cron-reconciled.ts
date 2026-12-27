@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   PluginHookCronReconciledContext,
   PluginHookCronReconciledEvent,
@@ -8,7 +8,7 @@ import type { GatewayCronState } from "./server-cron-contract.js";
 
 type GatewayCronReconciliationArmParams = {
   reason: PluginHookCronReconciledEvent["reason"];
-  config: AurotroneConfig;
+  config: MaxConfig;
   cronState: GatewayCronState;
 };
 

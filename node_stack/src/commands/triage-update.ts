@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 import { z } from "zod";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -444,7 +444,7 @@ export async function readTriageUpdateArtifact(
     const resolved = path.resolve(inputPath);
     if (
       path.dirname(resolved) === support &&
-      /^aurotrone-update-failure-[\da-f]{8}([-_])[\da-f]{4}\1[\da-f]{4}\1[\da-f]{4}\1[\da-f]{12}\.json$/iu.test(
+      /^max-update-failure-[\da-f]{8}([-_])[\da-f]{4}\1[\da-f]{4}\1[\da-f]{4}\1[\da-f]{12}\.json$/iu.test(
         path.basename(resolved),
       ) &&
       raw.equals(Buffer.from(serialized))
@@ -486,7 +486,7 @@ async function writeTriageText(
 }
 
 function updateDiagnosticArtifactName(kind: "lint" | "failure", id: string = randomUUID()): string {
-  return `aurotrone-update-${kind}-${id.replaceAll("-", "_")}.json`;
+  return `max-update-${kind}-${id.replaceAll("-", "_")}.json`;
 }
 
 async function writeUpdateFailureLintArtifact(

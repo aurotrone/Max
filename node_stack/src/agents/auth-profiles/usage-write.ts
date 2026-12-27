@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { Result } from "@max/normalization-core/result";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
@@ -7,16 +7,16 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../../state/aurotrone-state-worker-error.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../../state/max-state-worker-error.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { resolveProviderAuthAliasMap } from "../provider-auth-aliases.js";
 import { AUTH_STORE_VERSION, reportCommittedInlineAuthFailure } from "./constants.js";
 import type { InlineAuthFailureOperations } from "./inline-usage-kernel.js";
@@ -77,9 +77,9 @@ export async function withAuthProfileUsage<T>(
   }
   const scopedSharedStore = mode && structuredClone(mode.sharedStore);
   const env = cloneEnvWithPlatformSemantics(getScopedAuthProfileEnv() ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const selectedDir = resolveRuntimeAuthProfileAgentDir(agentDir);
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const capturedOwnership = resolveSharedAuthStoreOwnershipAsync(context).then(
     (value) => ({ ok: true, value }) as const,
     (error: unknown) => ({ ok: false, error }) as const,
@@ -89,7 +89,7 @@ export async function withAuthProfileUsage<T>(
   const readers = new Map<string, Awaited<ReturnType<typeof prepareAgentAuthProfileRowsRead>>>();
   const executions = new Map<
     string,
-    Promise<Result<Awaited<ReturnType<typeof captureAurotroneAgentDatabaseExecutionAsync>>, unknown>>
+    Promise<Result<Awaited<ReturnType<typeof captureMaxAgentDatabaseExecutionAsync>>, unknown>>
   >();
   const preparation = reserveAuthProfileUsagePreparation([
     context.admission.identity.key,
@@ -112,7 +112,7 @@ export async function withAuthProfileUsage<T>(
       }
       executions.set(
         databasePath,
-        captureAurotroneAgentDatabaseExecutionAsync(
+        captureMaxAgentDatabaseExecutionAsync(
           target,
           identity.key.startsWith("file:") ? toAgentExecutionConstraints(identity) : {},
         ).then(
@@ -242,8 +242,8 @@ export async function withAuthProfileUsage<T>(
         ) => {
           if (!result.ok) {
             const error = new Error("Auth usage transaction failed");
-            retainAurotroneStateWorkerErrorPayload(error, result.error);
-            throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
+            retainMaxStateWorkerErrorPayload(error, result.error);
+            throw hydrateMaxStateWorkerError(error, { includeOrdinary: true });
           }
           receipt = result.receipt;
           committed = receipt;
@@ -266,7 +266,7 @@ export async function withAuthProfileUsage<T>(
         };
         try {
           if (databasePath === context.admission.databasePath) {
-            return await runAurotroneStateWorkerOperation(
+            return await runMaxStateWorkerOperation(
               context,
               async (scope) =>
                 publish(await scope.execute({ type: "authProfiles.usage", input }), () =>
@@ -279,10 +279,10 @@ export async function withAuthProfileUsage<T>(
             );
           }
           const target = { path: databasePath, agentId: execution!.agentId, env };
-          return await runAurotroneAgentWriteAdmission(
+          return await runMaxAgentWriteAdmission(
             target,
             async () => {
-              const client = await openAurotroneAgentSqliteWorkerStore<InlineAuthFailureOperations>(
+              const client = await openMaxAgentSqliteWorkerStore<InlineAuthFailureOperations>(
                 target,
                 { execution: execution! },
                 {

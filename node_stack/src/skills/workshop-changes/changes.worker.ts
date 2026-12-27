@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import {
   listWorkshopChangesInDatabase,
@@ -14,7 +14,7 @@ export const skillWorkshopOperations = {
   "skills.workshop.changes.list": (input: WorkshopChangesQuery, { open }) =>
     listWorkshopChangesInDatabase(open().db, input),
   "skills.workshop.changes.record": (input: WorkshopChange, { open, stateOptions }) =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (current) => recordWorkshopChangeInDatabase(current, input),
       { database: open(), ...stateOptions() },
       { operationLabel: "skill-workshop.changes.record" },

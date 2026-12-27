@@ -18,10 +18,10 @@ type ResolveWideAreaDiscoveryDomain =
 const mocks = vi.hoisted(() => ({
   pickPrimaryTailnetIPv4: vi.fn(() => "100.64.0.10"),
   pickPrimaryTailnetIPv6: vi.fn(() => undefined as string | undefined),
-  resolveWideAreaDiscoveryDomain: vi.fn<ResolveWideAreaDiscoveryDomain>(() => "aurotrone.internal."),
+  resolveWideAreaDiscoveryDomain: vi.fn<ResolveWideAreaDiscoveryDomain>(() => "max.internal."),
   writeWideAreaGatewayZone: vi.fn<WriteWideAreaGatewayZone>(async () => ({
     changed: true,
-    zonePath: "/tmp/aurotrone.internal.db",
+    zonePath: "/tmp/max.internal.db",
   })),
   getTailnetHostname: vi.fn(async () => "gateway.tailnet.example.ts.net"),
 }));
@@ -120,7 +120,7 @@ async function startTimedDiscovery(
   options: DiscoveryOptions = {},
 ) {
   vi.useFakeTimers();
-  process.env.AUROTRONE_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "10";
+  process.env.MAX_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "10";
   const starting = startDiscovery(services, options);
   await vi.advanceTimersByTimeAsync(10);
   return starting;
@@ -131,8 +131,8 @@ describe("startGatewayDiscovery", () => {
   beforeEach(() => {
     process.env.NODE_ENV = "development";
     delete process.env.VITEST;
-    process.env.AUROTRONE_CLI_PATH = "/usr/local/bin/aurotrone";
-    delete process.env.AUROTRONE_TAILNET_DNS;
+    process.env.MAX_CLI_PATH = "/usr/local/bin/max";
+    delete process.env.MAX_TAILNET_DNS;
     logs = makeLogs();
   });
 
@@ -162,7 +162,7 @@ describe("startGatewayDiscovery", () => {
     [undefined, undefined],
   ])("uses only the env hint %s when tailscale is disabled", async (hint, tailnetDns) => {
     if (hint) {
-      process.env.AUROTRONE_TAILNET_DNS = hint;
+      process.env.MAX_TAILNET_DNS = hint;
     }
     const service = makeDiscoveryService("bonjour");
     await startDiscovery([service], { tailscaleMode: "off" });
@@ -229,7 +229,7 @@ describe("startGatewayDiscovery", () => {
   });
 
   it("omits invalid SSH discovery ports", async () => {
-    process.env.AUROTRONE_SSH_PORT = "2222abc";
+    process.env.MAX_SSH_PORT = "2222abc";
     const service = makeDiscoveryService("bonjour");
     await startDiscovery([service], {
       discovery: { mdns: { mode: "full" } },
@@ -239,7 +239,7 @@ describe("startGatewayDiscovery", () => {
 
   it("uses the default discovery timeout for partial timeout env values", async () => {
     vi.useFakeTimers();
-    process.env.AUROTRONE_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "10abc";
+    process.env.MAX_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "10abc";
     const stuck = makeDiscoveryService("stuck-discovery", {
       advertise: vi.fn(() => new Promise<void>(() => {})),
     });
@@ -254,7 +254,7 @@ describe("startGatewayDiscovery", () => {
   });
 
   it("waits for delayed discovery when the configured timeout exceeds Node's timer range", async () => {
-    process.env.AUROTRONE_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "2147483648";
+    process.env.MAX_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS = "2147483648";
 
     const stop = vi.fn();
     const service = makeDiscoveryService("slow-discovery", {
@@ -276,8 +276,8 @@ describe("startGatewayDiscovery", () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
-  it("skips local discovery services for truthy AUROTRONE_DISABLE_BONJOUR values", async () => {
-    process.env.AUROTRONE_DISABLE_BONJOUR = "yes";
+  it("skips local discovery services for truthy MAX_DISABLE_BONJOUR values", async () => {
+    process.env.MAX_DISABLE_BONJOUR = "yes";
 
     const service = makeDiscoveryService("bonjour");
     await startDiscovery([service]);
@@ -304,7 +304,7 @@ describe("startGatewayDiscovery", () => {
   });
 
   it("replaces advertisements and wide-area metadata across live mode and registry changes", async () => {
-    process.env.AUROTRONE_SSH_PORT = "2222";
+    process.env.MAX_SSH_PORT = "2222";
     const stopped: string[] = [];
     const stop = vi.fn(() => {
       stopped.push("bonjour");
@@ -316,7 +316,7 @@ describe("startGatewayDiscovery", () => {
       },
     });
     const discovery = await startDiscovery([service, peer], {
-      discovery: { mdns: { mode: "full" }, wideArea: { domain: "aurotrone.internal." } },
+      discovery: { mdns: { mode: "full" }, wideArea: { domain: "max.internal." } },
       gatewayTls: { enabled: true, fingerprintSha256: "fingerprint" },
       gatewayDirectReachable: true,
     });
@@ -328,7 +328,7 @@ describe("startGatewayDiscovery", () => {
       gatewayDirectReachable: true,
       sshPort: 2222,
       tailnetDns: "gateway.tailnet.example.ts.net",
-      cliPath: "/usr/local/bin/aurotrone",
+      cliPath: "/usr/local/bin/max",
       minimal: false,
     });
     expect(peer.advertise).toHaveBeenCalledOnce();
@@ -340,12 +340,12 @@ describe("startGatewayDiscovery", () => {
       }
       const full = mode === "full";
       expect(latestZoneParams()).toMatchObject({
-        domain: "aurotrone.internal.",
+        domain: "max.internal.",
         gatewayPort: 18789,
         gatewayTlsEnabled: true,
         gatewayTlsFingerprintSha256: "fingerprint",
         gatewayDirectReachable: true,
-        cliPath: full ? "/usr/local/bin/aurotrone" : undefined,
+        cliPath: full ? "/usr/local/bin/max" : undefined,
         sshPort: full ? 2222 : undefined,
       });
     }
@@ -379,7 +379,7 @@ describe("startGatewayDiscovery", () => {
         .mockImplementationOnce(old.acquire)
         .mockResolvedValue({ stop: nextStop });
       const discovery = await startTimedDiscovery([old], {
-        discovery: { mdns: { mode: "full" }, wideArea: { domain: "aurotrone.internal." } },
+        discovery: { mdns: { mode: "full" }, wideArea: { domain: "max.internal." } },
         gatewayTls: { enabled: true, fingerprintSha256: "old-fingerprint" },
       });
       await discovery.update({ gatewayTlsFingerprintSha256: "next-fingerprint" });
@@ -515,7 +515,7 @@ describe("startGatewayDiscovery", () => {
           makeDiscoveryService("late", { advertise: () => lateAdvertisement.promise }),
           ...(boundary === "stop" && !olderGeneration ? [active] : []),
         ],
-        action === "off" ? { discovery: { wideArea: { domain: "aurotrone.internal." } } } : {},
+        action === "off" ? { discovery: { wideArea: { domain: "max.internal." } } } : {},
       );
       if (olderGeneration) {
         await discovery.update({ gatewayDiscoveryServices: [active] });
@@ -560,7 +560,7 @@ describe("startGatewayDiscovery", () => {
   it("fences pending metadata resolution before advertising or writing a stale zone", async () => {
     const service = makeDiscoveryService("bonjour");
     const discovery = await startDiscovery([service], {
-      discovery: { mdns: { mode: "off" }, wideArea: { domain: "aurotrone.internal." } },
+      discovery: { mdns: { mode: "off" }, wideArea: { domain: "max.internal." } },
       tailscaleMode: "serve",
     });
     const resolving = createDeferredCore();

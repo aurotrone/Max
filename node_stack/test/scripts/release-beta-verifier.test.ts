@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { crc32 } from "node:zlib";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   parsePublicationDiagnostic,
@@ -16,7 +16,7 @@ import {
   fetchStatusWithRetry,
   parseNpmViewFields,
   parseReleaseVerifyBetaArgs,
-  resolveAurotroneNpmPostpublishVerifier,
+  resolveMaxNpmPostpublishVerifier,
   runNpmViewWithRetry,
   runReleaseVerifierCommand,
   validateAuroHubBootstrapEvidence,
@@ -120,9 +120,9 @@ describe("verifyBetaRelease workflow outcomes", () => {
   function historicalFixture(conclusion: string, overrides: Record<string, unknown> = {}) {
     const originalRef = "release-publish/aaaaaaaaaaaa-123";
     const fixture = workflowFixture({ headBranch: originalRef, conclusion, attempt: 2 }, false);
-    vi.stubEnv("AUROTRONE_NPM_EXPECTED_WORKFLOW_REF", `refs/tags/${originalRef}`);
-    vi.stubEnv("AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA", "a".repeat(40));
-    vi.stubEnv("AUROTRONE_NPM_EXPECTED_RUN_ATTEMPT", "1");
+    vi.stubEnv("MAX_NPM_EXPECTED_WORKFLOW_REF", `refs/tags/${originalRef}`);
+    vi.stubEnv("MAX_NPM_EXPECTED_WORKFLOW_SHA", "a".repeat(40));
+    vi.stubEnv("MAX_NPM_EXPECTED_RUN_ATTEMPT", "1");
     const original = JSON.parse(readFileSync(join(fixture.binDir, "run.json"), "utf8"));
     writeFileSync(
       join(fixture.binDir, "attempt.json"),
@@ -146,7 +146,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
       label: "an optional notification failure",
       conclusion: "failure",
       overrides: {
-        jobs: [{ name: "publish_aurotrone_npm", conclusion: "success" }, notificationFailure],
+        jobs: [{ name: "publish_max_npm", conclusion: "success" }, notificationFailure],
       },
     },
     {
@@ -157,7 +157,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
         jobs: [
           { name: "validate_publish_request", conclusion: "success" },
           {
-            name: "publish_aurotrone_npm",
+            name: "publish_max_npm",
             conclusion: "failure",
             steps: [
               { name: "Publish", conclusion: "success" },
@@ -185,7 +185,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
       ]);
       expect(readDiagnostic(fixture.rootDir)).toMatchObject({
         children: {
-          aurotroneNpm: { runAttempt: "1", conclusion: overrides.conclusion ?? "success" },
+          maxNpm: { runAttempt: "1", conclusion: overrides.conclusion ?? "success" },
         },
       });
     },
@@ -196,12 +196,12 @@ describe("verifyBetaRelease workflow outcomes", () => {
     [{ databaseId: 45 }, undefined],
     [{ headSha: "b".repeat(40) }, undefined],
     [{ conclusion: "failure" }, undefined],
-    [{ jobs: [{ name: "publish_aurotrone_npm", conclusion: "failure" }] }, undefined],
+    [{ jobs: [{ name: "publish_max_npm", conclusion: "failure" }] }, undefined],
     [
       {
         conclusion: "failure",
         jobs: [
-          { name: "publish_aurotrone_npm", conclusion: "success" },
+          { name: "publish_max_npm", conclusion: "success" },
           { name: "unrelated_failure", conclusion: "failure" },
         ],
       },
@@ -221,13 +221,13 @@ describe("verifyBetaRelease workflow outcomes", () => {
   it("retains the original npm publisher when a recovery parent uses newer tooling", async () => {
     const originalRef = "release-publish/aaaaaaaaaaaa-123";
     const fixture = workflowFixture({ headBranch: originalRef }, false);
-    vi.stubEnv("AUROTRONE_NPM_EXPECTED_WORKFLOW_REF", `refs/tags/${originalRef}`);
+    vi.stubEnv("MAX_NPM_EXPECTED_WORKFLOW_REF", `refs/tags/${originalRef}`);
 
     await verifyBetaRelease(fixture.args, { rootDir: fixture.rootDir });
 
     expect(
       JSON.parse(readFileSync(join(fixture.rootDir, "evidence.json"), "utf8")).workflowRuns,
-    ).toEqual([expect.objectContaining({ id: "44", label: "Aurotrone NPM Release" })]);
+    ).toEqual([expect.objectContaining({ id: "44", label: "Max NPM Release" })]);
   });
 
   function workflowFixture(
@@ -246,7 +246,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
     } = {
       version,
       distTag: "beta",
-      tags: { aurotrone: { beta: version, latest: "2026.5.9" } },
+      tags: { max: { beta: version, latest: "2026.5.9" } },
     },
   ) {
     const rootDir = tempDirs.make("release-workflow-outcome-");
@@ -259,30 +259,30 @@ describe("verifyBetaRelease workflow outcomes", () => {
     );
     writeFileSync(join(binDir, "npm.json"), JSON.stringify(npm));
     for (const name of npm.corePackages ?? []) {
-      const directory = join(rootDir, "packages", name.slice("@aurotrone/".length));
+      const directory = join(rootDir, "packages", name.slice("@max/".length));
       mkdirSync(directory, { recursive: true });
       writeFileSync(
         join(directory, "package.json"),
         JSON.stringify({
           name,
           version: npm.version,
-          aurotrone: { release: { publishToNpm: true } },
+          max: { release: { publishToNpm: true } },
         }),
       );
     }
-    for (const name of Object.keys(npm.tags).filter((packageName) => packageName !== "aurotrone")) {
+    for (const name of Object.keys(npm.tags).filter((packageName) => packageName !== "max")) {
       if (npm.corePackages?.includes(name)) {
         continue;
       }
       writePublishablePluginFixture(rootDir, {
-        extensionId: name.slice("@aurotrone/".length),
+        extensionId: name.slice("@max/".length),
         packageName: name,
         version: npm.version,
         publishTo: "npm",
       });
     }
     const run = {
-      workflowName: telegram ? "NPM Telegram Beta E2E" : "Aurotrone NPM Release",
+      workflowName: telegram ? "NPM Telegram Beta E2E" : "Max NPM Release",
       headBranch: "main",
       event: "workflow_dispatch",
       status: "completed",
@@ -352,7 +352,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
       "--skip-aurohub",
       "--workflow-ref",
       "main",
-      telegram ? "--npm-telegram-run" : "--aurotrone-npm-run",
+      telegram ? "--npm-telegram-run" : "--max-npm-run",
       "44",
       "--evidence-out",
       "evidence.json",
@@ -383,7 +383,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         "--skip-postpublish",
         "--skip-github-release",
         "--skip-aurohub",
-        "--aurotrone-npm-run",
+        "--max-npm-run",
         "44",
         "--evidence-out",
         "evidence.json",
@@ -401,11 +401,11 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
   it.each(["missing", "conflicting", "exact"])(
     "requires the parent's qualified plugin bytes when registry metadata is healthy: %s",
     async (tarballState) => {
-      const name = "@aurotrone/demo";
+      const name = "@max/demo";
       const fixture = workflowFixture({}, true, undefined, {
         version,
         distTag: "beta",
-        tags: { aurotrone: { beta: version }, [name]: { beta: version } },
+        tags: { max: { beta: version }, [name]: { beta: version } },
       });
       const bytes = Buffer.from("qualified plugin bytes");
       const tarballPath = join(fixture.rootDir, "qualified.tgz");
@@ -440,7 +440,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
                       dist: {
                         integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
                         shasum: createHash("sha1").update(bytes).digest("hex"),
-                        tarball: "https://registry.npmjs.org/@aurotrone/demo/-/demo.tgz",
+                        tarball: "https://registry.npmjs.org/@max/demo/-/demo.tgz",
                       },
                     },
                   },
@@ -467,9 +467,9 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
     const fixture = workflowFixture({}, true, undefined, {
       version,
       distTag: "beta",
-      tags: { aurotrone: { beta: version }, "@aurotrone/demo": { beta: version } },
+      tags: { max: { beta: version }, "@max/demo": { beta: version } },
     });
-    const note = "@aurotrone/demo@2026.9.6 superseded by 2026.9.7; dist-tag latest stays.";
+    const note = "@max/demo@2026.9.6 superseded by 2026.9.7; dist-tag latest stays.";
     const lines = await verifyBetaRelease(fixture.args, {
       rootDir: fixture.rootDir,
       pluginNpmReadback: {
@@ -506,9 +506,9 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         stages: {
           coreNpm: { state: "failure", error: { class: "registry-not-visible", status: 7 } },
           pluginNpm: { state: "unattempted" },
-          aurotroneNpm: { state: "unattempted" },
+          maxNpm: { state: "unattempted" },
         },
-        children: { aurotroneNpm: { suppliedRunId: "44", runAttempt: null } },
+        children: { maxNpm: { suppliedRunId: "44", runAttempt: null } },
       });
       expect(text).not.toMatch(/synthetic-secret|private\/operator|password|token=secret/u);
       const commands = readFileSync(join(fixture.binDir, "commands.jsonl"), "utf8")
@@ -527,17 +527,17 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
     }
     const result = runCli(fixture);
     expect(result.status, result.stderr).toBe(1);
-    expect(result.stderr).toContain("Aurotrone NPM Release: run 44 is completed/failure");
+    expect(result.stderr).toContain("Max NPM Release: run 44 is completed/failure");
     expect(existsSync(join(fixture.rootDir, "evidence.json"))).toBe(false);
     if (writable) {
       expect(readDiagnostic(fixture.rootDir)).toMatchObject({
         verification: "failure",
         stages: {
           coreNpm: { state: "success", publication: "observed" },
-          aurotroneNpm: { state: "failure" },
+          maxNpm: { state: "failure" },
           evidence: { state: "unattempted" },
         },
-        children: { aurotroneNpm: { suppliedRunId: "44", runAttempt: null } },
+        children: { maxNpm: { suppliedRunId: "44", runAttempt: null } },
       });
     } else {
       expect(result.stderr).toContain("diagnostics unavailable");
@@ -572,7 +572,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         "--plugin-aurohub-bootstrap-run",
         "34",
         "--aurohub-bootstrap-plugins",
-        "@aurotrone/example",
+        "@max/example",
       ]);
       expect(result.status, result.stderr).toBe(1);
       expect(result.stderr).toContain(
@@ -601,14 +601,14 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
           extensionId,
           publishTo: "both",
         });
-        fixture.npm.tags[`@aurotrone/${extensionId}`] = { beta: version };
+        fixture.npm.tags[`@max/${extensionId}`] = { beta: version };
       }
       writeFileSync(join(fixture.binDir, "npm.json"), JSON.stringify(fixture.npm));
       if (surface === "npm") {
         writeFileSync(
           join(fixture.binDir, "npm-failures.json"),
           JSON.stringify({
-            [`@aurotrone/last@${version}`]: "EACCES: synthetic-secret",
+            [`@max/last@${version}`]: "EACCES: synthetic-secret",
           }),
         );
       } else {
@@ -616,7 +616,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         vi.stubGlobal(
           "fetch",
           vi.fn(async (input: string) => {
-            if (input.includes(encodeURIComponent("@aurotrone/last"))) {
+            if (input.includes(encodeURIComponent("@max/last"))) {
               return new Response("synthetic-secret", { status: 403 });
             }
             return Response.json({ package: { tags: { beta: version } } });
@@ -628,12 +628,12 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
       const stage = diagnostic.stages[surface === "npm" ? "pluginNpm" : "auroHub"];
       expect(stage.state).toBe("failure");
       expect(stage.packages).toMatchObject([
-        { name: "@aurotrone/first", state: "success", publication: "observed" },
-        { name: "@aurotrone/last", state: "failure", publication: "unknown" },
-        { name: "@aurotrone/middle", state: "unattempted", publication: "unknown" },
+        { name: "@max/first", state: "success", publication: "observed" },
+        { name: "@max/last", state: "failure", publication: "unknown" },
+        { name: "@max/middle", state: "unattempted", publication: "unknown" },
       ]);
       expect(diagnostic.stages.coreNpm.state).toBe("success");
-      expect(diagnostic.stages.aurotroneNpm.state).toBe("unattempted");
+      expect(diagnostic.stages.maxNpm.state).toBe("unattempted");
       expect(existsSync(join(fixture.rootDir, "evidence.json"))).toBe(false);
     },
   );
@@ -691,7 +691,7 @@ syncBuiltinESMExports();
   it("initializes bounded, redacted diagnostics before checkout verification", () => {
     const fixture = workflowFixture({}, false);
     writeFileSync(join(fixture.rootDir, "package.json"), JSON.stringify({ version: "2026.1.1" }));
-    const names = Array.from({ length: 300 }, (_, i) => `@aurotrone/plugin-${i}`);
+    const names = Array.from({ length: 300 }, (_, i) => `@max/plugin-${i}`);
     const result = runCli(fixture, [
       "--plugins",
       names.join(","),
@@ -722,21 +722,21 @@ syncBuiltinESMExports();
     const fixture = workflowFixture({}, true, undefined, {
       version: latest,
       distTag: "latest",
-      corePackages: ["@aurotrone/gateway-client"],
+      corePackages: ["@max/gateway-client"],
       tags: {
-        aurotrone: { latest, beta: "2026.9.1" },
-        "@aurotrone/gateway-client": { latest, beta: "2026.9.1" },
-        "@aurotrone/demo": { latest, beta: "2026.9.3-beta.1" },
-        "@aurotrone/other": { latest },
+        max: { latest, beta: "2026.9.1" },
+        "@max/gateway-client": { latest, beta: "2026.9.1" },
+        "@max/demo": { latest, beta: "2026.9.3-beta.1" },
+        "@max/other": { latest },
       },
     });
 
     const verification = verifyBetaRelease(fixture.args, { rootDir: fixture.rootDir });
     await expect(verification).rejects.toThrow(
-      "aurotrone: beta=2026.9.1, latest=2026.9.3\n" +
-        "@aurotrone/gateway-client: beta=2026.9.1, latest=2026.9.3\n" +
-        "@aurotrone/demo: beta=2026.9.3-beta.1, latest=2026.9.3\n" +
-        "@aurotrone/other: beta=<missing>, latest=2026.9.3",
+      "max: beta=2026.9.1, latest=2026.9.3\n" +
+        "@max/gateway-client: beta=2026.9.1, latest=2026.9.3\n" +
+        "@max/demo: beta=2026.9.3-beta.1, latest=2026.9.3\n" +
+        "@max/other: beta=<missing>, latest=2026.9.3",
     );
     await expect(verification).rejects.toThrow("npm dist-tag add <pkg>@<latest> beta");
   });
@@ -745,14 +745,14 @@ syncBuiltinESMExports();
     "rejects a core package with invalid beta readback (empty: %s)",
     async (empty) => {
       const latest = "2026.9.7";
-      const name = "@aurotrone/gateway-client";
+      const name = "@max/gateway-client";
       const fixture = workflowFixture({}, true, undefined, {
         version: latest,
         distTag: "latest",
         corePackages: [name],
         emptyDistTags: empty ? name : undefined,
         tags: {
-          aurotrone: { latest, beta: latest },
+          max: { latest, beta: latest },
           [name]: { latest, beta: "2026.9.3" },
         },
       });
@@ -777,20 +777,20 @@ syncBuiltinESMExports();
     "verifies core beta floors with superseded or absent $distTag selectors",
     async ({ version: releaseVersion, distTag, dependsOnAi }) => {
       const corePackages = [
-        "@aurotrone/ai",
-        "@aurotrone/gateway-protocol",
-        "@aurotrone/gateway-client",
+        "@max/ai",
+        "@max/gateway-protocol",
+        "@max/gateway-client",
       ];
       const fixture = workflowFixture({}, true, undefined, {
         version: releaseVersion,
         distTag,
         corePackages,
-        dependencies: dependsOnAi ? { "@aurotrone/ai": releaseVersion } : {},
+        dependencies: dependsOnAi ? { "@max/ai": releaseVersion } : {},
         tags: {
-          aurotrone: { [distTag]: releaseVersion },
-          "@aurotrone/ai": { latest: "2026.9.7", beta: dependsOnAi ? "2026.9.7" : "2026.9.3" },
-          "@aurotrone/gateway-protocol": { latest: "2026.9.7", beta: "2026.9.8-beta.1" },
-          "@aurotrone/gateway-client": { beta: "2026.9.8-beta.1" },
+          max: { [distTag]: releaseVersion },
+          "@max/ai": { latest: "2026.9.7", beta: dependsOnAi ? "2026.9.7" : "2026.9.3" },
+          "@max/gateway-protocol": { latest: "2026.9.7", beta: "2026.9.8-beta.1" },
+          "@max/gateway-client": { beta: "2026.9.8-beta.1" },
         },
       });
 
@@ -802,11 +802,11 @@ syncBuiltinESMExports();
         .map((line) => JSON.parse(line));
       expect(
         commands.filter(
-          ([command, , selector]) => command === "npm" && selector?.startsWith("@aurotrone/"),
+          ([command, , selector]) => command === "npm" && selector?.startsWith("@max/"),
         ),
       ).toEqual(
         corePackages
-          .filter((name) => dependsOnAi || name !== "@aurotrone/ai")
+          .filter((name) => dependsOnAi || name !== "@max/ai")
           .map((name) => [
             "npm",
             "view",
@@ -829,10 +829,10 @@ syncBuiltinESMExports();
         distTag: "beta",
         npm12: transientlyMissing,
         tags: {
-          aurotrone: { latest: "2026.9.3", beta },
-          "@aurotrone/demo": { beta },
+          max: { latest: "2026.9.3", beta },
+          "@max/demo": { beta },
         },
-        transientlyMissing: transientlyMissing ? "@aurotrone/demo" : undefined,
+        transientlyMissing: transientlyMissing ? "@max/demo" : undefined,
       });
 
       const verified = expect(
@@ -844,7 +844,7 @@ syncBuiltinESMExports();
       const tagRead = JSON.stringify([
         "npm",
         "view",
-        `@aurotrone/demo@${beta}`,
+        `@max/demo@${beta}`,
         "dist-tags",
         "--json",
         "--prefer-online",
@@ -861,8 +861,8 @@ syncBuiltinESMExports();
       version,
       distTag: "beta",
       tags: {
-        aurotrone: { beta: version, latest: "2026.5.10" },
-        "@aurotrone/demo": { beta: version },
+        max: { beta: version, latest: "2026.5.10" },
+        "@max/demo": { beta: version },
       },
     });
     const result = runCli(
@@ -872,7 +872,7 @@ syncBuiltinESMExports();
 import { syncBuiltinESMExports } from "node:module";
 const exec = childProcess.execFileSync;
 childProcess.execFileSync = (command, args, options) => {
-  if (command === "npm" && args?.[1]?.startsWith("@aurotrone/demo@")) process.exit(23);
+  if (command === "npm" && args?.[1]?.startsWith("@max/demo@")) process.exit(23);
   return exec(command, args, options);
 };
 syncBuiltinESMExports();`,
@@ -901,9 +901,9 @@ syncBuiltinESMExports();`,
       distTag: "latest",
       npm12: true,
       tags: {
-        aurotrone: { latest, beta: coreStale ? "2026.9.1" : latest },
-        "@aurotrone/a-plugin": { latest, beta: pluginStale ? "2026.9.3-beta.1" : latest },
-        "@aurotrone/z-healthy": { latest, beta: latest },
+        max: { latest, beta: coreStale ? "2026.9.1" : latest },
+        "@max/a-plugin": { latest, beta: pluginStale ? "2026.9.3-beta.1" : latest },
+        "@max/z-healthy": { latest, beta: latest },
       },
     });
 
@@ -923,13 +923,13 @@ syncBuiltinESMExports();`,
           state: pluginStale ? "failure" : "success",
           packages: [
             {
-              name: "@aurotrone/a-plugin",
+              name: "@max/a-plugin",
               state: pluginStale ? "failure" : "success",
               publication: "observed",
               error: pluginStale ? { class: "selector-mismatch" } : null,
             },
             {
-              name: "@aurotrone/z-healthy",
+              name: "@max/z-healthy",
               state: "success",
               publication: "observed",
               error: null,
@@ -945,15 +945,15 @@ syncBuiltinESMExports();`,
         id: 44,
         run_attempt: 1,
         workflow_id: 2,
-        repository: { full_name: "aurotrone/aurotrone" },
+        repository: { full_name: "max/Max" },
         head_sha: "a".repeat(40),
         head_branch: "main",
-        path: ".github/workflows/aurotrone-release-publish.yml",
+        path: ".github/workflows/max-release-publish.yml",
         event: "workflow_dispatch",
         status: "completed",
         conclusion: "failure",
       },
-      "aurotrone/aurotrone",
+      "max/Max",
       "44",
     );
     expect(parsePublicationDiagnostic(diagnostic, run)).toBeNull();
@@ -965,7 +965,7 @@ syncBuiltinESMExports();`,
       const fixture = workflowFixture(
         {
           jobs: [
-            { name: "publish_aurotrone_npm", conclusion: "success" },
+            { name: "publish_max_npm", conclusion: "success" },
             { ...notificationFailure, conclusion },
           ],
         },
@@ -979,7 +979,7 @@ syncBuiltinESMExports();`,
         );
         expect(readDiagnostic(fixture.rootDir)).toMatchObject({
           verification: "success",
-          children: { aurotroneNpm: { failedJobCount: 1 } },
+          children: { maxNpm: { failedJobCount: 1 } },
         });
       } finally {
         warning.mockRestore();
@@ -993,14 +993,14 @@ syncBuiltinESMExports();`,
     [
       false,
       { conclusion: "cancelled", jobs: [notificationFailure] },
-      "Aurotrone NPM Release: run 44 is completed/cancelled",
+      "Max NPM Release: run 44 is completed/cancelled",
     ],
     [
       false,
       {
-        jobs: [notificationFailure, { name: "publish_aurotrone_npm", conclusion: "failure" }],
+        jobs: [notificationFailure, { name: "publish_max_npm", conclusion: "failure" }],
       },
-      "failed jobs: publish_aurotrone_npm",
+      "failed jobs: publish_max_npm",
     ],
     [
       true,
@@ -1018,7 +1018,7 @@ syncBuiltinESMExports();`,
     [
       false,
       { jobs: [{ name: "Publish package", conclusion: "failure" }] },
-      "Aurotrone NPM Release: run 44 is",
+      "Max NPM Release: run 44 is",
     ],
   ])(
     "blocks invalid publication workflow evidence (Telegram=%s, run=%j)",
@@ -1038,7 +1038,7 @@ describe("parseReleaseVerifyBetaArgs", () => {
       version: "2026.5.10-beta.3",
       tag: "v2026.5.10-beta.3",
       distTag: "beta",
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       registry: "https://aurohub.ai",
       releaseSha: undefined,
       workflowRef: undefined,
@@ -1056,15 +1056,15 @@ describe("parseReleaseVerifyBetaArgs", () => {
   });
 
   it("only accepts the trusted tooling postpublish verifier override", () => {
-    expect(resolveAurotroneNpmPostpublishVerifier("/tmp/release")).toBe(
-      "/tmp/release/scripts/aurotrone-npm-postpublish-verify.ts",
+    expect(resolveMaxNpmPostpublishVerifier("/tmp/release")).toBe(
+      "/tmp/release/scripts/max-npm-postpublish-verify.ts",
     );
-    const trustedVerifier = resolve("scripts/aurotrone-npm-postpublish-verify.ts");
-    expect(resolveAurotroneNpmPostpublishVerifier("/tmp/release", trustedVerifier)).toBe(
+    const trustedVerifier = resolve("scripts/max-npm-postpublish-verify.ts");
+    expect(resolveMaxNpmPostpublishVerifier("/tmp/release", trustedVerifier)).toBe(
       trustedVerifier,
     );
     expect(() =>
-      resolveAurotroneNpmPostpublishVerifier("/tmp/release", "/tmp/untrusted-verifier.ts"),
+      resolveMaxNpmPostpublishVerifier("/tmp/release", "/tmp/untrusted-verifier.ts"),
     ).toThrow("must select the trusted tooling verifier");
     expect(() =>
       parseReleaseVerifyBetaArgs([
@@ -1093,7 +1093,7 @@ describe("parseReleaseVerifyBetaArgs", () => {
       parseReleaseVerifyBetaArgs([
         "2026.5.10-beta.3",
         "--aurohub-bootstrap-plugins",
-        "@aurotrone/plugin-b",
+        "@max/plugin-b",
       ]),
     ).toThrow("--aurohub-bootstrap-plugins requires --plugin-aurohub-bootstrap-run");
   });
@@ -1120,7 +1120,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
     run_attempt: 2,
     status: "completed",
     conclusion: "success",
-    html_url: "https://github.com/aurotrone/aurotrone/actions/runs/34",
+    html_url: "https://github.com/max/Max/actions/runs/34",
     created_at: "2026-07-10T00:00:00Z",
     updated_at: "2026-07-10T00:02:00Z",
   };
@@ -1146,7 +1146,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
   };
   const evidence = {
     schemaVersion: 2,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     targetSha: releaseSha,
     workflowSha,
     runId: "34",
@@ -1158,11 +1158,11 @@ describe("validateAuroHubBootstrapEvidence", () => {
     aurohubToolchainIntegrity,
     aurohubToolchainSha256,
     aurohubToolchainVersion,
-    requestedPlugins: ["@aurotrone/meta"],
+    requestedPlugins: ["@max/meta"],
     verificationMode: "postpublish",
     packages: [
       {
-        packageName: "@aurotrone/meta",
+        packageName: "@max/meta",
         version: "2026.7.1-beta.3",
         expectedSha256: packageSha,
         expectedSize: 123,
@@ -1176,7 +1176,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
           size: 123,
           npmIntegrity: "sha512-test",
           npmShasum: "1".repeat(40),
-          packageName: "@aurotrone/meta",
+          packageName: "@max/meta",
           version: "2026.7.1-beta.3",
         },
       },
@@ -1193,11 +1193,11 @@ describe("validateAuroHubBootstrapEvidence", () => {
     } = {},
   ) {
     return validateAuroHubBootstrapEvidence({
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       runId: "34",
       releaseSha,
       expectedVersion: "2026.7.1-beta.3",
-      expectedPackages: overrides.expectedPackages ?? ["@aurotrone/meta"],
+      expectedPackages: overrides.expectedPackages ?? ["@max/meta"],
       run: overrides.run ?? run,
       readbackArtifact: overrides.readbackArtifact ?? readbackArtifact,
       readbackArchiveSha256: readbackSha,
@@ -1241,7 +1241,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
         "unexpected workflow path",
       ],
       [{ evidence: { ...evidence, targetSha: "e".repeat(40) } }, "target SHA mismatch"],
-      [{ expectedPackages: ["@aurotrone/other"] }, "requested package set mismatch"],
+      [{ expectedPackages: ["@max/other"] }, "requested package set mismatch"],
       [
         { readbackArtifact: { ...readbackArtifact, name: "aurohub-bootstrap-readback-34-1" } },
         "does not bind the run attempt",
@@ -1321,8 +1321,8 @@ describe("downloadAuroHubBootstrapReadback", () => {
     path: ".github/workflows/plugin-aurohub-new.yml",
     status: "completed",
     conclusion: "success",
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
   };
 
   function createFixture(
@@ -1379,7 +1379,7 @@ describe("downloadAuroHubBootstrapReadback", () => {
   }> {
     const fixture = createFixture(archive, overrides);
     const result = await downloadAuroHubBootstrapReadback({
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       runId: "34",
       run,
       readbackArtifact: fixture.readbackArtifact,
@@ -1454,7 +1454,7 @@ describe("parseNpmViewFields", () => {
           "dist-tags": { beta: "2026.5.10-beta.3" },
           dist: {
             integrity: "sha512-test",
-            tarball: "https://registry.example/aurotrone.tgz",
+            tarball: "https://registry.example/max.tgz",
           },
         }),
         "beta",
@@ -1463,7 +1463,7 @@ describe("parseNpmViewFields", () => {
       version: "2026.5.10-beta.3",
       distTagVersion: "2026.5.10-beta.3",
       integrity: "sha512-test",
-      tarball: "https://registry.example/aurotrone.tgz",
+      tarball: "https://registry.example/max.tgz",
     });
   });
 });
@@ -1474,7 +1474,7 @@ describe("runNpmViewWithRetry", () => {
     const delays: number[] = [];
 
     await expect(
-      runNpmViewWithRetry(["view", "aurotrone@2026.5.10-beta.3", "version", "--json"], {
+      runNpmViewWithRetry(["view", "max@2026.5.10-beta.3", "version", "--json"], {
         attempts: 3,
         delay: async (delayMs) => {
           delays.push(delayMs);
@@ -1504,7 +1504,7 @@ describe("runNpmViewWithRetry", () => {
     async ({ timeout, elapsed, succeeds }) => {
       vi.useFakeTimers();
       if (timeout !== undefined) {
-        vi.stubEnv("AUROTRONE_NPM_READBACK_TIMEOUT_MS", timeout);
+        vi.stubEnv("MAX_NPM_READBACK_TIMEOUT_MS", timeout);
       }
       const started = Date.now();
       let reads = 0;
@@ -1515,7 +1515,7 @@ describe("runNpmViewWithRetry", () => {
         }
         return "2026.5.10";
       });
-      const result = runNpmViewWithRetry(["view", "aurotrone@2026.5.10", "version"], { run });
+      const result = runNpmViewWithRetry(["view", "max@2026.5.10", "version"], { run });
       const verified = succeeds
         ? expect(result).resolves.toBe("2026.5.10")
         : expect(result).rejects.toThrow("Retry readback, not publication.");
@@ -1533,7 +1533,7 @@ describe("runNpmViewWithRetry", () => {
     const delay = vi.fn(async () => {});
     let calls = 0;
     let timeoutError: CommandError | undefined;
-    const result = runNpmViewWithRetry(["view", "aurotrone", "version"], {
+    const result = runNpmViewWithRetry(["view", "max", "version"], {
       attempts: 3,
       delay,
       run: () => {

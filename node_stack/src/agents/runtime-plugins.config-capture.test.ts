@@ -5,7 +5,7 @@ import {
 } from "../config/plugin-auto-enable.test-helpers.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
-import { loadAurotronePluginsAsync, loadPluginRegistryHandle } from "../plugins/loader.js";
+import { loadMaxPluginsAsync, loadPluginRegistryHandle } from "../plugins/loader.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -14,14 +14,14 @@ import { loadAgentRuntimePluginRegistryHandle } from "./runtime-plugins.js";
 
 // mock-isolation: observe the real load plan before plugin code executes.
 vi.mock("../plugins/loader.js", () => ({
-  loadAurotronePluginsAsync: vi.fn(),
+  loadMaxPluginsAsync: vi.fn(),
   loadPluginRegistryHandle: vi.fn(),
 }));
 
 afterEach(() => {
   clearPluginMetadataLifecycleCaches();
   vi.mocked(loadPluginRegistryHandle).mockReset();
-  vi.mocked(loadAurotronePluginsAsync).mockReset();
+  vi.mocked(loadMaxPluginsAsync).mockReset();
 });
 
 it("carries one captured fleet to every already-enabled runtime load and projects real policy changes", () => {
@@ -105,7 +105,7 @@ it.each([
       ),
     });
     const configured = vi.fn(() => ["configured-harness"]);
-    const load = vi.mocked(loadAurotronePluginsAsync).mockResolvedValue(createEmptyPluginRegistry());
+    const load = vi.mocked(loadMaxPluginsAsync).mockResolvedValue(createEmptyPluginRegistry());
     await prepareWorkspacePluginRegistries(
       {
         agentDir: "/fixture/agent",

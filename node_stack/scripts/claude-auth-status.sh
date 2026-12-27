@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CLAUDE_CREDS="$HOME/.claude/.credentials.json"
-AUROTRONE_AUTH="$HOME/.aurotrone/agents/main/agent/auth-profiles.json"
+MAX_AUTH="$HOME/.max/agents/main/agent/auth-profiles.json"
 
 RED='\033[0;31m'
 YELLOW='\033[1;33m'
@@ -12,7 +12,7 @@ NC='\033[0m'
 
 OUTPUT_MODE="${1:-full}"
 
-STATUS_JSON="$(aurotrone models status --json 2>/dev/null || true)"
+STATUS_JSON="$(max models status --json 2>/dev/null || true)"
 USE_JSON=0
 if [ -n "$STATUS_JSON" ]; then
     USE_JSON=1
@@ -91,7 +91,7 @@ file_expires_for_anthropic_any() {
     jq -r '
         [.profiles | to_entries[] | select(.value.provider == "anthropic") | .value.expires]
         | max // 0
-    ' "$AUROTRONE_AUTH" 2>/dev/null || echo "0"
+    ' "$MAX_AUTH" 2>/dev/null || echo "0"
 }
 
 json_best_anthropic_profile() {
@@ -123,7 +123,7 @@ check_claude_code_auth() {
     calc_status_from_expires "$expires_at"
 }
 
-check_aurotrone_auth() {
+check_max_auth() {
     local expires_at
     if [ "$USE_JSON" -eq 1 ]; then
         local api_keys
@@ -137,7 +137,7 @@ check_aurotrone_auth() {
             echo "OK:static"
             return 0
         fi
-    elif [ -f "$AUROTRONE_AUTH" ]; then
+    elif [ -f "$MAX_AUTH" ]; then
         expires_at=$(file_expires_for_anthropic_any)
     else
         echo "MISSING"
@@ -148,26 +148,26 @@ check_aurotrone_auth() {
 
 if [ "$OUTPUT_MODE" = "json" ]; then
     claude_status=$(check_claude_code_auth 2>/dev/null || true)
-    aurotrone_status=$(check_aurotrone_auth 2>/dev/null || true)
+    max_status=$(check_max_auth 2>/dev/null || true)
 
     claude_expires=0
-    aurotrone_expires=0
+    max_expires=0
     if [ "$USE_JSON" -eq 1 ]; then
         claude_expires=$(json_expires_for_claude_cli)
-        aurotrone_expires=$(json_expires_for_anthropic_any)
+        max_expires=$(json_expires_for_anthropic_any)
     else
         claude_expires=$(jq -r '.claudeAiOauth.expiresAt // 0' "$CLAUDE_CREDS" 2>/dev/null || echo "0")
-        aurotrone_expires=$(file_expires_for_anthropic_any)
+        max_expires=$(file_expires_for_anthropic_any)
     fi
 
     jq -n \
         --arg cs "$claude_status" \
         --arg ce "$claude_expires" \
-        --arg bs "$aurotrone_status" \
-        --arg be "$aurotrone_expires" \
+        --arg bs "$max_status" \
+        --arg be "$max_expires" \
         '{
             claude_code: {status: $cs, expires_at_ms: ($ce | tonumber)},
-            aurotrone: {status: $bs, expires_at_ms: ($be | tonumber)},
+            max: {status: $bs, expires_at_ms: ($be | tonumber)},
             needs_reauth: (($cs | startswith("EXPIRED") or startswith("EXPIRING") or startswith("MISSING")) or ($bs | startswith("EXPIRED") or startswith("EXPIRING") or startswith("MISSING")))
         }'
     exit 0
@@ -175,19 +175,19 @@ fi
 
 if [ "$OUTPUT_MODE" = "simple" ]; then
     claude_status=$(check_claude_code_auth 2>/dev/null || true)
-    aurotrone_status=$(check_aurotrone_auth 2>/dev/null || true)
+    max_status=$(check_max_auth 2>/dev/null || true)
 
     if [[ "$claude_status" == EXPIRED* ]] || [[ "$claude_status" == MISSING* ]]; then
         echo "CLAUDE_EXPIRED"
         exit 1
-    elif [[ "$aurotrone_status" == EXPIRED* ]] || [[ "$aurotrone_status" == MISSING* ]]; then
-        echo "AUROTRONE_EXPIRED"
+    elif [[ "$max_status" == EXPIRED* ]] || [[ "$max_status" == MISSING* ]]; then
+        echo "MAX_EXPIRED"
         exit 1
     elif [[ "$claude_status" == EXPIRING* ]]; then
         echo "CLAUDE_EXPIRING"
         exit 2
-    elif [[ "$aurotrone_status" == EXPIRING* ]]; then
-        echo "AUROTRONE_EXPIRING"
+    elif [[ "$max_status" == EXPIRING* ]]; then
+        echo "MAX_EXPIRING"
         exit 2
     else
         echo "OK"
@@ -222,7 +222,7 @@ else
 fi
 
 echo ""
-echo "Aurotrone Auth (~/.aurotrone/agents/main/agent/auth-profiles.json):"
+echo "Max Auth (~/.max/agents/main/agent/auth-profiles.json):"
 if [ "$USE_JSON" -eq 1 ]; then
     best_profile=$(json_best_anthropic_profile)
     expires=$(json_expires_for_anthropic_any)
@@ -233,7 +233,7 @@ else
         | map(select(.value.provider == "anthropic"))
         | sort_by(.value.expires) | reverse
         | .[0].key // "none"
-    ' "$AUROTRONE_AUTH" 2>/dev/null || echo "none")
+    ' "$MAX_AUTH" 2>/dev/null || echo "none")
     expires=$(file_expires_for_anthropic_any)
     api_keys=0
 fi
@@ -244,15 +244,15 @@ if [ "$expires" -le 0 ] && [ "$api_keys" -gt 0 ]; then
     echo -e "  Status: ${GREEN}OK${NC} (API key)"
 elif [ "$expires" -le 0 ]; then
     echo -e "  Status: ${RED}NOT FOUND${NC}"
-    echo "  Note: Run 'aurotrone doctor --yes' to sync from Claude Code"
+    echo "  Note: Run 'max doctor --yes' to sync from Claude Code"
 else
-    print_full_expiry "$expires" "  Note: Run 'aurotrone doctor --yes' to sync from Claude Code"
+    print_full_expiry "$expires" "  Note: Run 'max doctor --yes' to sync from Claude Code"
 fi
 
 echo ""
 echo "=== Service Status ==="
-if systemctl --user is-active aurotrone >/dev/null 2>&1; then
-    echo -e "Aurotrone service: ${GREEN}running${NC}"
+if systemctl --user is-active max >/dev/null 2>&1; then
+    echo -e "Max service: ${GREEN}running${NC}"
 else
-    echo -e "Aurotrone service: ${RED}NOT running${NC}"
+    echo -e "Max service: ${RED}NOT running${NC}"
 fi

@@ -3,9 +3,9 @@ import { formatTextCell, shortenText } from "./text-format.js";
 
 describe("shortenText", () => {
   it.each([
-    ["aurotrone", 16, "aurotrone"],
-    ["aurotrone-status-output", 10, "aurotrone-…"],
-    ["aurotrone", 0, ""],
+    ["max", 16, "max"],
+    ["max-status-output", 10, "max-…"],
+    ["max", 0, ""],
     ["hello🙂world", 7, "hello🙂…"],
     ["🙂🙂🙂", 3, "🙂🙂🙂"],
     ["🙂🙂🙂🙂", 3, "🙂🙂…"],

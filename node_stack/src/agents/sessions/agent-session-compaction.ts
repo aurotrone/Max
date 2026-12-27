@@ -1,5 +1,5 @@
-import { resolveCompletionTokenReservation } from "@aurotrone/ai/transports";
-import type { SimpleStreamOptions } from "@aurotrone/llm-core";
+import { resolveCompletionTokenReservation } from "@max/ai/transports";
+import type { SimpleStreamOptions } from "@max/llm-core";
 import { parseCompactionDetails } from "../../../packages/agent-core/src/harness/compaction/compaction-details.js";
 import { compactionSummaryMaxTokens } from "../../../packages/agent-core/src/harness/compaction/summary-checkpoint-prompt.js";
 import { resolveAgentReasoningOption } from "../../../packages/agent-core/src/reasoning.js";
@@ -114,11 +114,11 @@ type CompactionWorkOptions = {
 
 /** @internal */
 export const agentSessionAutomaticCompaction: unique symbol = Symbol.for(
-  "aurotrone.agent-session.automatic-compaction",
+  "max.agent-session.automatic-compaction",
 );
 
 export const agentSessionSetContextReplacementHook: unique symbol = Symbol.for(
-  "aurotrone.agent-session.set-context-replacement-hook",
+  "max.agent-session.set-context-replacement-hook",
 );
 
 export abstract class AgentSessionCompaction extends AgentSessionInspection {

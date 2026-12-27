@@ -1,8 +1,8 @@
 import {
-  captureAurotroneDatabaseMaintenanceResource,
-  getAurotroneDatabaseMaintenanceScope,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  captureMaxDatabaseMaintenanceResource,
+  getMaxDatabaseMaintenanceScope,
+} from "../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 export async function runDoctorAgentWorker(
   env: NodeJS.ProcessEnv,
@@ -10,8 +10,8 @@ export async function runDoctorAgentWorker(
   operation: (assertCurrent: () => void) => Promise<void>,
   assertRepair?: () => void,
 ) {
-  const scope = getAurotroneDatabaseMaintenanceScope();
-  const pathname = resolveAurotroneStateSqlitePath(env);
+  const scope = getMaxDatabaseMaintenanceScope();
+  const pathname = resolveMaxStateSqlitePath(env);
   const assertCurrent = () => {
     assertRepair?.();
     scope?.assertAdmission();
@@ -23,7 +23,7 @@ export async function runDoctorAgentWorker(
   }
   const resource = { agentId, pathname };
   scope.own(resource, "agent-resources", () => {});
-  const owner = captureAurotroneDatabaseMaintenanceResource(resource, scope);
+  const owner = captureMaxDatabaseMaintenanceResource(resource, scope);
   await owner.runWorker(() =>
     operation(() => {
       owner.assertCurrent();

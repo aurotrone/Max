@@ -1,6 +1,6 @@
 import "../test-helpers/fast-coding-tools.js";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -13,7 +13,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { loadTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-read.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -28,9 +28,9 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { disposeAllSessionMcpRuntimes } from "../agent-bundle-mcp-manager-api.js";
 import { bindSessionMcpRuntimeTestScheduler } from "../agent-bundle-mcp-manager.test-support.js";
@@ -90,7 +90,7 @@ const attemptResults: EmbeddedRunAttemptResult[] = [];
 const events: string[] = [];
 let beforeBuildMessage: () => void;
 let requestRefresh: (signal?: AbortSignal) => Promise<void>;
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 function diagnosticText(value: unknown): string | undefined {
   const text =
@@ -193,7 +193,7 @@ vi.doMock("../../plugins/tools.js", async () => ({
 const { runEmbeddedAgent } = await import("./run.js");
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "reply-refresh" });
+  state = await createMaxTestState({ label: "reply-refresh" });
   await bindSessionMcpRuntimeTestScheduler();
   messageTools.length = 0;
   messageExecutions.length = 0;
@@ -247,9 +247,9 @@ describe("ordinary source reply across deferred plugin refresh", () => {
       };
       const scope = {
         ...identity,
-        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "max-agent.sqlite"),
       };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...createEmbeddedAgentRunnerOpenAiConfig(["mock-1"]),
         channels: { refreshchat: { enabled: true } },
         session: { store: scope.storePath },
@@ -453,7 +453,7 @@ describe("ordinary source reply across deferred plugin refresh", () => {
         agentDir: state.agentDir(),
         provider: "openai",
         model: "mock-1",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         prompt: "Send the result, then refresh.",
         messageActionTurnCapability: capability,
         currentMessageId: "inbound-message",

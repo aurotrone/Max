@@ -1,6 +1,6 @@
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -8,17 +8,17 @@ import {
   readWorkspaceStateSnapshot,
   replaceWorkspaceAttestation,
 } from "../agents/workspace-state-store.js";
-import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
+import { withExistingMaxStateSchema } from "../state/max-state-db-schema-policy.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerLeaseContext } from "../state/aurotrone-state-lease-context.js";
-import { runWithAurotroneStateLeasesWorker } from "../state/aurotrone-state-lease-worker-operation.js";
-import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import type { MaxStateWorkerLeaseContext } from "../state/max-state-lease-context.js";
+import { runWithMaxStateLeasesWorker } from "../state/max-state-lease-worker-operation.js";
+import { withMaxStateLeaseAsync } from "../state/max-state-lease.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   mergeWorkspaceBootstrapSetupStateForAdd,
   rollbackWorkspaceBootstrapSeedForAdd,
@@ -26,7 +26,7 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -39,8 +39,8 @@ const bootstrapSha256 = "a".repeat(64);
 
 type Fixture = {
   workspaceDir: string;
-  context: AurotroneStateWorkerContext;
-  leases: readonly AurotroneStateWorkerLeaseContext[];
+  context: MaxStateWorkerContext;
+  leases: readonly MaxStateWorkerLeaseContext[];
   read: () => ReturnType<typeof readWorkspaceStateSnapshot>;
 };
 
@@ -50,19 +50,19 @@ async function withAddLeases(run: (fixture: Fixture) => Promise<void>) {
   await mkdir(workspaceDir);
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
-  const database = openAurotroneStateDatabase({ env });
-  await withExistingAurotroneStateSchema({ path: database.path }, async () => {
-    const context = captureAurotroneStateWorkerContext({ env });
-    await withAurotroneStateLeaseAsync(
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+  vi.stubEnv("MAX_CONFIG_PATH", env.MAX_CONFIG_PATH);
+  const database = openMaxStateDatabase({ env });
+  await withExistingMaxStateSchema({ path: database.path }, async () => {
+    const context = captureMaxStateWorkerContext({ env });
+    await withMaxStateLeaseAsync(
       lease("core:template-add-allocation"),
       context,
       async (allocation) =>
-        withAurotroneStateLeaseAsync(lease("core:agent-deletion"), context, async (agent) => {
+        withMaxStateLeaseAsync(lease("core:agent-deletion"), context, async (agent) => {
           await Promise.all([allocation.assertOwned(), agent.assertOwned()]);
           await run({
             workspaceDir,
@@ -140,13 +140,13 @@ it.each(["missing", "mismatched", "duplicate", "stale"] as const)(
   "refuses %s lease facts without publishing bootstrap setup",
   async (mode) => {
     await withAddLeases(async (fixture) => {
-      const mutation = runWithAurotroneStateLeasesWorker(
+      const mutation = runWithMaxStateLeasesWorker(
         fixture.leases,
         fixture.context,
         (scope, identities) => {
           const first = expectDefined(identities[0], "allocation identity");
           const second = expectDefined(identities[1], "agent identity");
-          const leases: readonly AurotroneStateLeaseIdentity[] | undefined = {
+          const leases: readonly MaxStateLeaseIdentity[] | undefined = {
             missing: undefined,
             mismatched: [second, first],
             duplicate: [first, first],
@@ -167,7 +167,7 @@ it.each(["missing", "mismatched", "duplicate", "stale"] as const)(
       if (mode === "duplicate") {
         await expect(mutation).rejects.toThrow("distinct live leases");
       } else {
-        await expect(mutation).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+        await expect(mutation).rejects.toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
       }
       const snapshot = await fixture.read();
       expect(snapshot).toMatchObject({ setupExists: false });
@@ -192,7 +192,7 @@ it.each(["seed", "rollback"] as const)(
       let current = true;
       const revoked = new Error("Template Add authority retired before commit");
       await expect(
-        runWithAurotroneStateLeasesWorker(
+        runWithMaxStateLeasesWorker(
           fixture.leases,
           fixture.context,
           (scope, leases) =>

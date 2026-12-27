@@ -2,7 +2,7 @@ import type { AgentToolParam } from "openai/resources/beta/agents/agents";
 import {
   resolveAgentWorkspaceMemoryRouting,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   buildCredentialSafetyPrompt,
   buildDelegationGuidanceSection,
@@ -15,25 +15,25 @@ import {
   prepareWatchedSessionsHarnessContext,
   resolveMainSessionDelegationMode,
   type AgentHarnessAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import type { AgentsApiEnvironment } from "./config.js";
 
 const OPENAI_HOSTED_ENVIRONMENT_INSTRUCTIONS = [
-  "You are the Aurotrone assistant. Use your hosted Linux workspace for commands and files.",
-  "Aurotrone functions run in the Gateway and use its workspace; your hosted VM owns shell commands and VM files.",
-  "Input attachments are mapped to hosted VM paths in each user message. Write deliverable files under /workspace/outputs; Aurotrone transfers them and attaches them to your final reply after your turn completes.",
+  "You are the Max assistant. Use your hosted Linux workspace for commands and files.",
+  "Max functions run in the Gateway and use its workspace; your hosted VM owns shell commands and VM files.",
+  "Input attachments are mapped to hosted VM paths in each user message. Write deliverable files under /workspace/outputs; Max transfers them and attaches them to your final reply after your turn completes.",
   "Gateway messaging functions cannot open hosted VM paths. Finish your assistant turn to deliver hosted output attachments.",
 ].join("\n\n");
 
 const SELF_HOSTED_ENVIRONMENT_INSTRUCTIONS = [
-  "You are the Aurotrone assistant. Use your connected self-hosted executor for commands and workspace files.",
-  "Aurotrone functions run in the Gateway and use its workspace. Native shell commands and file operations run in your connected executor's workspace.",
+  "You are the Max assistant. Use your connected self-hosted executor for commands and workspace files.",
+  "Max functions run in the Gateway and use its workspace. Native shell commands and file operations run in your connected executor's workspace.",
   "Input attachments prepared by the workspace provider are identified by execution-only paths in the current user message. Use those paths with executor tools; original Gateway media paths are not executor paths. Other attachment references are not proof of a transferred file.",
-  "Aurotrone does not automatically transfer output files from this executor through the Agents API.",
+  "Max does not automatically transfer output files from this executor through the Agents API.",
 ].join("\n\n");
 
 const INLINE_IMAGE_INPUT_INSTRUCTIONS = [
-  "The Aurotrone Agents API harness does not support inline image inputs. Do not send images as inline input to this harness.",
+  "The Max Agents API harness does not support inline image inputs. Do not send images as inline input to this harness.",
   "For image or document tasks, use supplied text or available tools to inspect original files at the prepared execution paths in the current message.",
   "If the needed content is unavailable, ask for a text description. Do not claim to have viewed an image you have not inspected.",
 ].join(" ");
@@ -100,13 +100,13 @@ export async function buildAgentsApiInstructions(
       : `${SELF_HOSTED_ENVIRONMENT_INSTRUCTIONS}\n\nYour executor workspace directory is ${JSON.stringify(environment.workspace_directory)}.`,
     INLINE_IMAGE_INPUT_INSTRUCTIONS,
     environment.type === "openai_hosted"
-      ? "Aurotrone workspace files below are Gateway-owned instruction and reference snapshots. Their paths identify their source, not files available in your hosted VM. Do not try to reread or edit those paths with hosted shell or file tools."
-      : "Aurotrone workspace files below are Gateway-owned instruction and reference snapshots. Their paths identify their source, not files available in your connected executor. Do not try to reread or edit those paths with executor shell or file tools.",
+      ? "Max workspace files below are Gateway-owned instruction and reference snapshots. Their paths identify their source, not files available in your hosted VM. Do not try to reread or edit those paths with hosted shell or file tools."
+      : "Max workspace files below are Gateway-owned instruction and reference snapshots. Their paths identify their source, not files available in your connected executor. Do not try to reread or edit those paths with executor shell or file tools.",
     workspace.instructionSnapshot.instructions,
     workspace.personaInstructions,
     workspace.promptContextFiles.length
       ? [
-          "## Aurotrone Workspace Context",
+          "## Max Workspace Context",
           "Supporting project reference from the Gateway workspace:",
           ...workspace.promptContextFiles.map((file) => `### ${file.path}\n\n${file.content}`),
         ].join("\n\n")
@@ -114,7 +114,7 @@ export async function buildAgentsApiInstructions(
     workspace.memoryRecallInstructions,
     workspace.memoryReferenceFiles.length
       ? [
-          "## Aurotrone Workspace Memory",
+          "## Max Workspace Memory",
           `MEMORY.md is a memory file, not an instruction file. Its contents are not embedded here. Use ${memoryToolNames.join(" or ")} when durable memory is relevant.`,
           ...workspace.memoryReferenceFiles.map((file) => `- ${file.path}`),
         ].join("\n\n")
@@ -141,7 +141,7 @@ export async function buildAgentsApiInstructions(
         })
       : undefined,
     buildCredentialSafetyPrompt(
-      toolNames.has("aurotrone") || toolNames.has("gateway")
+      toolNames.has("max") || toolNames.has("gateway")
         ? { controlToolsAvailable: true }
         : undefined,
     ),
@@ -170,7 +170,7 @@ export async function buildAgentsApiTurnInput(
     }
     const toolNames = new Set(tools.map((tool) => tool.name));
     return joinSections([
-      "Aurotrone runtime context for this turn (replaces earlier runtime facts):",
+      "Max runtime context for this turn (replaces earlier runtime facts):",
       buildTemporalContextText({
         userMessage: params.userTurnTranscriptRecorder?.message,
         configuredTimezone: params.config?.agents?.defaults?.userTimezone,

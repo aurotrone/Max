@@ -5,12 +5,12 @@ import { expect, vi } from "vitest";
 export function legacyGatewayUnit(version: string, ...directives: string[]) {
   return [
     "[Unit]",
-    `Description=Aurotrone Gateway (v${version})`,
+    `Description=Max Gateway (v${version})`,
     "[Service]",
-    "Environment=AUROTRONE_SERVICE_MARKER=aurotrone",
-    "Environment=AUROTRONE_SERVICE_KIND=gateway",
+    "Environment=MAX_SERVICE_MARKER=max",
+    "Environment=MAX_SERVICE_KIND=gateway",
     ...directives,
-    `Environment=AUROTRONE_SERVICE_VERSION=${version}`,
+    `Environment=MAX_SERVICE_VERSION=${version}`,
     "",
   ].join("\n");
 }

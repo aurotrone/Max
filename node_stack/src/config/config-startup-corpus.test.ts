@@ -14,14 +14,14 @@ import { loadGatewayStartupConfigSnapshot } from "../gateway/server-startup-conf
 import { resolveBundledDirFromPackageRoot } from "../plugins/bundled-dir.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { resolveProviderChannelLoginChoice } from "../plugins/provider-login-options.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   listConfigCorpusFixtureNames,
   readConfigCorpusFixture,
 } from "./config-corpus.test-support.js";
 import { createConfigIO } from "./io.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 
 const bundledPluginsDir = resolveBundledDirFromPackageRoot(
@@ -34,7 +34,7 @@ if (!bundledPluginsDir) {
 const fixtureNames = listConfigCorpusFixtureNames();
 const expectations: Record<
   string,
-  { providers: string[]; model?: string; sourceConfig?: AurotroneConfig }
+  { providers: string[]; model?: string; sourceConfig?: MaxConfig }
 > = {
   "agent-override.json": { providers: ["openai", "fixture-provider"] },
   "api-key-no-models.json": { providers: ["openai"] },
@@ -45,7 +45,7 @@ const expectations: Record<
         defaults: {
           models: {
             "openai/gpt-5.4": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { responsesServerCompaction: true, responsesCompactEndpoint: true },
             },
           },
@@ -99,8 +99,8 @@ const expectations: Record<
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -112,9 +112,9 @@ function writeJson(file: string, value: unknown) {
 
 function fixture(prefix: string, isolatedHome = false) {
   const home = tempDirs.make(prefix);
-  const stateDir = isolatedHome ? path.join(home, ".aurotrone") : home;
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = isolatedHome ? path.join(home, ".max") : home;
+  const configPath = path.join(stateDir, "max.json");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   fs.mkdirSync(stateDir, { recursive: true });
   const createIO = () => createConfigIO({ configPath, env, homedir: () => home, observe: false });
   return { home, stateDir, configPath, env, createIO };
@@ -129,7 +129,7 @@ function stubEnv(env: NodeJS.ProcessEnv, values: Record<string, string>) {
 
 describe("operator config startup corpus", () => {
   it("retains authored heartbeat input and requires Doctor before startup", async () => {
-    const { home, configPath, env, createIO } = fixture("aurotrone-heartbeat-retirement-");
+    const { home, configPath, env, createIO } = fixture("max-heartbeat-retirement-");
     const legacy = {
       agents: {
         entries: { main: { workspace: path.join(home, "workspace") } },
@@ -137,14 +137,14 @@ describe("operator config startup corpus", () => {
       },
     };
     writeJson(configPath, legacy);
-    stubEnv(env, { AUROTRONE_STATE_DIR: home });
+    stubEnv(env, { MAX_STATE_DIR: home });
     const io = createIO();
     const snapshot = await io.readConfigFileSnapshot();
     expect(snapshot.valid).toBe(false);
     expect(snapshot.legacyIssues).toContainEqual(
       expect.objectContaining({
         path: "agents.defaults.heartbeat",
-        message: expect.stringContaining("aurotrone doctor --fix"),
+        message: expect.stringContaining("max doctor --fix"),
       }),
     );
     expect(snapshot.sourceConfig.agents?.defaults?.heartbeat).toEqual(
@@ -164,7 +164,7 @@ describe("operator config startup corpus", () => {
   });
 
   it("preserves ambient channel ownership when retiring Copilot discovery", async () => {
-    const { home, configPath, env, createIO } = fixture("aurotrone-copilot-owner-");
+    const { home, configPath, env, createIO } = fixture("max-copilot-owner-");
     writeJson(configPath, {
       agents: { list: [{ id: "worker", default: true }, { id: "other" }] },
       plugins: {
@@ -175,10 +175,10 @@ describe("operator config startup corpus", () => {
       },
     });
     stubEnv(env, {
-      AUROTRONE_STATE_DIR: home,
+      MAX_STATE_DIR: home,
       DISCORD_BOT_TOKEN: "synthetic-token",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
     });
     const snapshot = await createIO().readConfigFileSnapshot();
     expect(snapshot.valid).toBe(false);
@@ -201,7 +201,7 @@ describe("operator config startup corpus", () => {
   it.each([false, null])(
     "retains included Copilot discovery.enabled=%j until Doctor migrates it",
     async (enabled) => {
-      const { home, configPath, env, createIO } = fixture("aurotrone-copilot-migration-");
+      const { home, configPath, env, createIO } = fixture("max-copilot-migration-");
       const legacy = {
         plugins: {
           entries: { "github-copilot": { enabled: true, config: { discovery: { enabled } } } },
@@ -244,21 +244,21 @@ describe("operator config startup corpus", () => {
     "%s loads, prepares model rows, and offers provider login",
     async (name) => {
       const { home, stateDir, configPath, env, createIO } = fixture(
-        "aurotrone-config-corpus-",
+        "max-config-corpus-",
         true,
       );
       stubEnv(env, {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_TEST_HOME: home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_TEST_HOME: home,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
       });
       const pluginDir = path.join(home, "external-plugin");
       fs.mkdirSync(pluginDir);
-      writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+      writeJson(path.join(pluginDir, "max.plugin.json"), {
         id: "fixture-extension",
         configSchema: {
           type: "object",
@@ -293,7 +293,7 @@ describe("operator config startup corpus", () => {
           fixHints: [],
         },
         shouldRepair: true,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
       });
       const normalized = await normalizeCompatibilityConfigValues(migrated.state.candidate, {
         sourceRaw: snapshot.parsed,

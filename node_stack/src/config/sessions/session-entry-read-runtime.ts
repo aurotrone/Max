@@ -1,11 +1,11 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { retainAurotroneAgentDatabaseReadCandidates } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRegistryChange } from "../../state/max-agent-db-contract.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { retainMaxAgentDatabaseReadCandidates } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { resolveSessionLifecycleTimestampsWithHeader } from "./lifecycle-timestamps.js";
 import { matchesPluginHostCleanupSession } from "./plugin-host-cleanup.js";
@@ -116,7 +116,7 @@ export async function withSessionEntryReadOnlyInWorker<T>(
   const onReadError = (error: unknown) =>
     consumeRead(err(error), { kind: "unresolved", assertCurrent: assertCallerCurrent });
   const storePath =
-    scope.storePath || (agentId && resolveAurotroneAgentSqlitePath({ agentId, env: scope.env }));
+    scope.storePath || (agentId && resolveMaxAgentSqlitePath({ agentId, env: scope.env }));
   if (!storePath) {
     return onReadError(new Error("Cannot resolve SQLite session scope without an agent id"));
   }
@@ -193,7 +193,7 @@ export async function readSessionEntryByIdReadOnlyInWorker(
   }
   const { scope, agentId } = captureSessionEntryReadScope({ ...input, sessionKey: "" });
   const storePath =
-    scope.storePath || (agentId && resolveAurotroneAgentSqlitePath({ agentId, env: scope.env }));
+    scope.storePath || (agentId && resolveMaxAgentSqlitePath({ agentId, env: scope.env }));
   if (!storePath) {
     throw new Error("Cannot resolve SQLite session scope without an agent id");
   }
@@ -597,7 +597,7 @@ export async function withSessionStoreReaderInWorker<T>(
   }
   const { candidates, direct, target } = selection;
   const native = backing
-    ? retainAurotroneAgentDatabaseReadCandidates(
+    ? retainMaxAgentDatabaseReadCandidates(
         candidates.flatMap((candidate) => [
           candidate,
           { ...candidate, path: candidate.physicalPath },
@@ -623,7 +623,7 @@ export async function withSessionStoreReaderInWorker<T>(
       const owner = captureCanonicalSessionReaderContinuation(database);
       if (owner) {
         continuations.push({
-          path: readAurotroneAgentDatabaseIdentity(database).canonicalPath,
+          path: readMaxAgentDatabaseIdentity(database).canonicalPath,
           owner,
         });
       }

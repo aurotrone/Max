@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { collectSlackSecurityAuditFindings } from "./security-audit.js";
@@ -7,11 +7,11 @@ const { readChannelAllowFromStoreMock } = vi.hoisted(() => ({
   readChannelAllowFromStoreMock: vi.fn(async () => [] as string[]),
 }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", () => ({
+vi.mock("max/plugin-sdk/conversation-runtime", () => ({
   readChannelAllowFromStore: readChannelAllowFromStoreMock,
 }));
 
-function createSlackAccount(config: NonNullable<AurotroneConfig["channels"]>["slack"]) {
+function createSlackAccount(config: NonNullable<MaxConfig["channels"]>["slack"]) {
   return {
     accountId: "default",
     enabled: true,
@@ -22,7 +22,7 @@ function createSlackAccount(config: NonNullable<AurotroneConfig["channels"]>["sl
   } as ResolvedSlackAccount;
 }
 
-function createSlashCommandSlackConfig(): AurotroneConfig {
+function createSlashCommandSlackConfig(): MaxConfig {
   return {
     channels: {
       slack: {
@@ -36,7 +36,7 @@ function createSlashCommandSlackConfig(): AurotroneConfig {
   };
 }
 
-async function collectSlackFindingsForConfig(cfg: AurotroneConfig) {
+async function collectSlackFindingsForConfig(cfg: MaxConfig) {
   readChannelAllowFromStoreMock.mockResolvedValue([]);
   return await collectSlackSecurityAuditFindings({
     cfg,

@@ -23,7 +23,7 @@ import controlUiViteConfig from "../../vite.config.ts";
 import { normalizeControlUiBuildInfo } from "../build-info-normalizers.ts";
 
 function readBuiltIdentity(html: string): { buildId: string } {
-  const encoded = /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(.*?);<\/script>/u.exec(html)?.[1];
+  const encoded = /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(.*?);<\/script>/u.exec(html)?.[1];
   assert.ok(encoded, "built document must carry its artifact identity");
   return JSON.parse(encoded);
 }
@@ -104,7 +104,7 @@ function createConfig(level: "info" | "silent" = "silent"): InlineConfig {
       version: "1.0.0",
       commit: "a".repeat(40),
       dirty: false,
-      release: process.env.AUROTRONE_CONTROL_UI_RELEASE_BUILD?.trim() === "1",
+      release: process.env.MAX_CONTROL_UI_RELEASE_BUILD?.trim() === "1",
     }),
   });
   return {
@@ -353,7 +353,7 @@ it("groups catalog cards without eagerly loading the skill reader or Markdown", 
 
 it("fetches a locale's co-registered error catalogs in one lazy request", async () => {
   const config = createConfig();
-  const prefix = "\0virtual:aurotrone-control-ui-locale-namespace/";
+  const prefix = "\0virtual:max-control-ui-locale-namespace/";
   const errors = ["runtimeErrors", "notificationErrors", "nativeDeviceEditError"];
   const ids = errors.map((namespace) => `${prefix}de/${namespace}`);
   const otherLocale = `${prefix}ar/runtimeErrors`;
@@ -410,14 +410,14 @@ it("preloads only the selected locale's Chat catalogs after the entry graph is a
     ["", "/chatty", "de", "de-DE", null],
   ] as const) {
     const page = new JSDOM(
-      html.replace("<html>", `<html data-aurotrone-control-ui-base-path="${base}">`),
+      html.replace("<html>", `<html data-max-control-ui-base-path="${base}">`),
       {
         url: `https://gateway.example${base}${route}`,
         runScripts: "dangerously",
         beforeParse(window) {
           Object.defineProperty(window.navigator, "language", { value: language });
           if (saved) {
-            window.localStorage.setItem("aurotrone.i18n.locale", saved);
+            window.localStorage.setItem("max.i18n.locale", saved);
           }
         },
       },
@@ -504,7 +504,7 @@ it("keeps page styles separate from measured JavaScript boot groups", async () =
   expect(new Set([initial.name, firstStyle.name, secondStyle.name]).size).toBe(3);
   expect(html).toContain(initial.name);
   expect(html).toMatch(/<link[^>]*rel="preload"[^>]*as="style"[^>]*>/u);
-  expect(html).toMatch(/<link[^>]*id="aurotrone-boot-styles"[^>]*media="print"[^>]*>/u);
+  expect(html).toMatch(/<link[^>]*id="max-boot-styles"[^>]*media="print"[^>]*>/u);
   const page = new JSDOM(html);
   for (const style of [firstStyle, secondStyle]) {
     expect(page.window.document.querySelector(`link[href$="${style.name}"]`)).toBeNull();
@@ -685,7 +685,7 @@ it("finalizes raw browser-fixture assets when precompression is omitted", async 
   const config = createConfig();
   await writeRoot(
     "main.js",
-    'import catalog from "virtual:aurotrone-control-ui-locale/fr"; globalThis.catalog = catalog;',
+    'import catalog from "virtual:max-control-ui-locale/fr"; globalThis.catalog = catalog;',
   );
   config.plugins = config.plugins?.filter(
     (plugin) => !(plugin && "name" in plugin && plugin.name === "control-ui-precompressed-assets"),
@@ -789,7 +789,7 @@ it.each([
   { output: "relative override", release: false },
   { output: "output override", release: true },
 ])("finalizes $output assets and maps (release=$release)", async ({ output, release }) => {
-  vi.stubEnv("AUROTRONE_CONTROL_UI_RELEASE_BUILD", release ? "1" : undefined);
+  vi.stubEnv("MAX_CONTROL_UI_RELEASE_BUILD", release ? "1" : undefined);
   const config = createConfig();
   const configuredOutDir = outDir;
   if (output !== "configured") {
@@ -838,7 +838,7 @@ it.each([
   for (const tag of scriptTags) {
     expect(tag).toMatch(/^<script data-cfasync="false"(?:\s|>)/u);
   }
-  const cacheId = /data-aurotrone-control-ui-build-id="([^"]+)"/u.exec(html)?.[1];
+  const cacheId = /data-max-control-ui-build-id="([^"]+)"/u.exec(html)?.[1];
   expect(cacheId?.startsWith(`${buildInfo.buildId}-`)).toBe(true);
   const publicAssetVersion = cacheId?.slice(buildInfo.buildId.length + 1);
   expect(publicAssetVersion).toMatch(/^[a-f0-9]{64}$/u);
@@ -884,7 +884,7 @@ it("changes the public asset version after a same-commit rebuild without changin
     await fs.writeFile(path.join(publicDir, "favicon.svg"), `<svg><title>${title}</title></svg>`);
     const { html, worker } = await buildOutput(config);
     initialBuildId ??= readBuiltIdentity(html).buildId;
-    const cacheId = /data-aurotrone-control-ui-build-id="([^"]+)"/u.exec(html)?.[1];
+    const cacheId = /data-max-control-ui-build-id="([^"]+)"/u.exec(html)?.[1];
     expect(cacheId).toBeDefined();
     cacheIds.push(cacheId!);
     expect(/const EMBEDDED_CACHE_VERSION = "([^"]+)"/u.exec(worker)?.[1]).toBe(initialBuildId);

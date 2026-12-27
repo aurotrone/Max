@@ -61,7 +61,7 @@ function SyncContent(props: { data: SessionDiffSyncMobileData }) {
           <Icon name="terminal" />
           <span>{t("chat.sessionDiff.syncCommandLabel")}</span>
           <div class="session-diff-sync-mobile__actions">
-            <aurotrone-tooltip prop:content={wrapLabel()}>
+            <max-tooltip prop:content={wrapLabel()}>
               <button
                 type="button"
                 class="session-diff-sync-mobile__wrap"
@@ -71,7 +71,7 @@ function SyncContent(props: { data: SessionDiffSyncMobileData }) {
               >
                 <Icon name="wrapText" />
               </button>
-            </aurotrone-tooltip>
+            </max-tooltip>
             <CopyButton
               text={props.data.command}
               idleLabel={t("chat.sessionDiff.copyCommand")}

@@ -49,7 +49,7 @@ export function registerModelAuthSetApiKeyTests({
       warning: expect.any(String),
     });
     expect(firstRespondCall(opts)?.[1]?.warning).toContain(warning);
-    expect(firstRespondCall(opts)?.[1]?.warning).toContain("aurotrone gateway restart");
+    expect(firstRespondCall(opts)?.[1]?.warning).toContain("max gateway restart");
   });
 
   it("models.authSetApiKey returns billing-route notices without an apply warning", async () => {

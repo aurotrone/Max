@@ -1,9 +1,9 @@
-export { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-export { resolveModelServiceTierContextTokens } from "@aurotrone/model-catalog-core/model-catalog-types";
+export { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+export { resolveModelServiceTierContextTokens } from "@max/model-catalog-core/model-catalog-types";
 export {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 export { DEFAULT_CONTEXT_TOKENS } from "../agents/defaults.js";
 /** @deprecated MiniMax retired MiniMax-M2.7; no bundled plugin uses this rewrite. */
 export { resolveMinimaxFastModelId } from "../llm/providers/minimax-fast-mode.js";

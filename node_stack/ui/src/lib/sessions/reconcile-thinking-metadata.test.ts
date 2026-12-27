@@ -7,7 +7,7 @@ import { reconcileSessionHistory } from "./reconcile.ts";
 const identity = {
   modelProvider: "catalog-fixture",
   model: "reasoner",
-  agentRuntime: { id: "aurotrone", source: "model" as const },
+  agentRuntime: { id: "max", source: "model" as const },
 };
 const row: GatewaySessionRow = {
   ...identity,

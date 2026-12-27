@@ -3,14 +3,14 @@ import path from "node:path";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import type { GatewayServer } from "../../../src/gateway/server-public.ts";
 import { resetLogger, setLoggerOverride } from "../../../src/logging/logger.ts";
 import type { SessionsUsageResult } from "../../../src/shared/usage-types.ts";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../src/test-utils/aurotrone-test-state.ts";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
@@ -27,7 +27,7 @@ const suite = createControlUiE2eSuite({
     `Playwright Chromium is not available at ${executablePath}`,
 });
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const viewport = { height: 900, width: 1_440 };
 
 const PROOF_SESSION_ID = "tg-dm-owner-attribution-proof";
@@ -98,7 +98,7 @@ const ownerScenarios = [
   },
 ] as const;
 
-let ownerFixture: AurotroneTestState | undefined;
+let ownerFixture: MaxTestState | undefined;
 let ownerGateway: Promise<GatewayServer> | undefined;
 let ownerPort: number;
 const ownerSuite = createControlUiE2eSuite({
@@ -119,7 +119,7 @@ const ownerSuite = createControlUiE2eSuite({
     run: async (signal) => {
       ownerPort = await getFreePort();
       signal.throwIfAborted();
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         label: "usage-sessions-owner-attribution",
         env: { ...deviceGatewayEnv },
       });
@@ -137,7 +137,7 @@ const ownerSuite = createControlUiE2eSuite({
         await import("../../../src/config/sessions/session-accessor.js");
 
       signal.throwIfAborted();
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           ownership: "explicit",
           defaults: { workspace: state.workspaceDir },
@@ -267,7 +267,7 @@ ownerSuite.define(() => {
           const url = new URL("settings/general", ownerSuite.server.baseUrl);
           url.searchParams.set("gatewayUrl", gatewayUrl);
           await page.goto(url.toString());
-          const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+          const confirmation = page.locator("max-gateway-url-confirmation");
           await confirmation.waitFor();
           await confirmation
             .getByRole("button", { name: `Switch to 127.0.0.1:${ownerPort}`, exact: true })
@@ -275,7 +275,7 @@ ownerSuite.define(() => {
           await waitForControlUiGatewayReady(page, controlUiE2eWaitTimeoutMs);
           await page.goto(new URL("usage", ownerSuite.server.baseUrl).toString());
           await waitForControlUiGatewayReady(page, controlUiE2eWaitTimeoutMs);
-          const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
+          const agentScope = page.locator(".agent-scope-control max-agent-select");
           await agentScope.locator(".agent-select__trigger").click();
           await agentScope
             .locator(".agent-select__option[data-agent-option]")
@@ -340,7 +340,7 @@ suite.define(() => {
   it.for([1, 2])(
     "clears ranges after session recreation (%s points)",
     async (pointCount, context) => {
-      let fixture: AurotroneTestState | undefined;
+      let fixture: MaxTestState | undefined;
       let gateway: Promise<GatewayServer> | undefined;
       await suite.runScenario(context, {
         retainedState: () => fixture?.root,
@@ -354,7 +354,7 @@ suite.define(() => {
         run: async (signal) => {
           const port = await getFreePort();
           signal.throwIfAborted();
-          const state = await createAurotroneTestState({
+          const state = await createMaxTestState({
             label: "usage-detail-instance",
             env: { ...deviceGatewayEnv },
           });
@@ -462,7 +462,7 @@ suite.define(() => {
               url.searchParams.set("gatewayUrl", gatewayUrl);
               await page.goto(url.toString());
               await page
-                .locator("aurotrone-gateway-url-confirmation")
+                .locator("max-gateway-url-confirmation")
                 .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })
                 .click();
               await waitForControlUiGatewayReady(page);
@@ -529,7 +529,7 @@ suite.define(() => {
               ]);
               await page.goto(new URL("usage", suite.server.baseUrl).toString());
               await waitForControlUiGatewayReady(page);
-              const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
+              const agentScope = page.locator(".agent-scope-control max-agent-select");
               await agentScope.locator(".agent-select__trigger").click();
               await agentScope.locator('[data-agent-option][value="opus"]').click();
               const selected = page.getByRole("button", {

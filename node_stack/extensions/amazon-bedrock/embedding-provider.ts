@@ -7,18 +7,18 @@ import {
   readCohereEmbeddingBatch,
   buildCohereEmbeddingBody,
   type BedrockEmbeddingFamily,
-} from "aurotrone/plugin-sdk/embedding-native-runtime";
+} from "max/plugin-sdk/embedding-native-runtime";
 import {
   debugEmbeddingsLog,
   normalizeEmbeddingModelWithPrefixes,
   sanitizeAndNormalizeEmbedding,
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderCreateOptions,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { bedrockCredentialDefaultProvider } from "./aws-credential-refresh.js";
 
 type BedrockEmbeddingClient = {

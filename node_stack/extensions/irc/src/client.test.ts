@@ -1,17 +1,17 @@
 import { syncBuiltinESMExports } from "node:module";
 import net from "node:net";
 import tls from "node:tls";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
-import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/channel-test-helpers";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTimeout } from "max/plugin-sdk/security-runtime";
+import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { ircPlugin } from "./channel.js";
@@ -27,7 +27,7 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("max/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
 async function startIrcTestServer(onConnection: (socket: net.Socket) => void) {
   const server = await startServer(onConnection);
@@ -45,7 +45,7 @@ async function connectTestClient(
     tls: false,
     nick: "bot",
     username: "bot",
-    realname: "Aurotrone Bot",
+    realname: "Max Bot",
     ...overrides,
   });
   onTestFinished(() => client.close());
@@ -213,7 +213,7 @@ describe("irc client fallback nick", () => {
       let userReceived = false;
       socket.on("close", () => {
         nicks.delete(nick);
-        if (nick !== "aurotrone9") {
+        if (nick !== "max9") {
           probeClosed.resolve();
         }
       });
@@ -243,7 +243,7 @@ describe("irc client fallback nick", () => {
         }
       });
     });
-    const existing = await connectTestClient(server, { nick: "aurotrone9" });
+    const existing = await connectTestClient(server, { nick: "max9" });
     const result = await probeIrc({
       channels: {
         irc: { host: "127.0.0.1", port: server.port, tls: false, nick: existing.nick },
@@ -254,12 +254,12 @@ describe("irc client fallback nick", () => {
     expect(rejectedNicks.length).toBeGreaterThan(0);
     await withTimeout(probeClosed.promise, 1000, "IRC probe close");
     expect(existing.isReady()).toBe(true);
-    expect(nicks).toEqual(new Set(["aurotrone9"]));
+    expect(nicks).toEqual(new Set(["max9"]));
     expect(server.openSocketCount()).toBe(1);
   });
 
   it.each([
-    ["!!!", /^aurotrone_\d*$/],
+    ["!!!", /^max_\d*$/],
     ["a".repeat(29), /^a+_\d*$/],
   ] as const)("normalizes and bounds fallback for %s", async (initial, expected) => {
     const nick = await connectAfterNickCollision(initial);
@@ -513,10 +513,10 @@ describe("irc client liveness", () => {
     const abort = new AbortController();
     const server = await startLoopbackIrcServer({
       onLine: (socket, line) => {
-        if (line === "PING :aurotrone") {
+        if (line === "PING :max") {
           pingReceived.resolve();
           if (answerPing) {
-            socket.write(":server PONG server :aurotrone\r\n");
+            socket.write(":server PONG server :max\r\n");
             socket.write(":observer!test@example.com PRIVMSG bot :pong-observed\r\n");
           }
         }

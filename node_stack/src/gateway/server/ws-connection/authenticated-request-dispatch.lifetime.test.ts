@@ -232,7 +232,7 @@ describe("authenticated request completion", { concurrent: false }, () => {
       const finished = createDeferredCore();
       const initialRoot = path.join(os.tmpdir(), "dispatch-lifetime", "fixture");
       const restoredRoot = path.join(os.tmpdir(), "dispatch-lifetime", "restored");
-      const selection = { AUROTRONE_STATE_DIR: initialRoot };
+      const selection = { MAX_STATE_DIR: initialRoot };
       let selectedRoot: string | undefined;
       let dispatched = false;
       const handleGatewayRequest = async (options: GatewayRequestOptions) => {
@@ -289,7 +289,7 @@ describe("authenticated request completion", { concurrent: false }, () => {
         .dispatch(requestFrame("held", "test.lifetime"), client)
         .then(() => {
           dispatched = true;
-          selection.AUROTRONE_STATE_DIR = restoredRoot;
+          selection.MAX_STATE_DIR = restoredRoot;
         });
       await gate.during(
         dispatch,

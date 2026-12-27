@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -10,7 +10,7 @@ import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
 } from "../plugin-sdk/session-transcript-runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { aggregateSessionTranscriptUsage } from "./session-transcript-derived-readers.js";
 
 const zeroAssistant = {
@@ -79,7 +79,7 @@ it.each(["sqlite", "artifact"] as const)(
 it.each([321, 0, undefined])(
   "reads persisted compaction context %s without changing cumulative billing",
   (tokensAfter) =>
-    withAurotroneTestState({ prefix: "compaction-usage-", applyEnv: false }, async (state) => {
+    withMaxTestState({ prefix: "compaction-usage-", applyEnv: false }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "compaction-session",
@@ -104,7 +104,7 @@ it.each([321, 0, undefined])(
       await append("compacted", {
         ...identity,
         role: "custom",
-        customType: "aurotrone.context-compaction",
+        customType: "max.context-compaction",
         usage: {
           contextUsage:
             tokensAfter === undefined

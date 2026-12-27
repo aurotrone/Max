@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveConfiguredSecretInputString,
   resolveConfiguredSecretInputWithFallback,
@@ -47,7 +47,7 @@ describe("configured SecretInput SDK compatibility", () => {
   });
 
   it("preserves materialized literal strings that resemble environment shorthand", async () => {
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     setConfigResolutionFacts(config, new Set());
     await expect(
       resolveConfiguredSecretInputString({

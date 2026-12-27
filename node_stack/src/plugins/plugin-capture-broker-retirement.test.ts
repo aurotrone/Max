@@ -91,7 +91,7 @@ it("reuses the broker for successive captures and joins it after idle", async ()
     ],
     {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
       TMPDIR: root,
       TMP: root,
       TEMP: root,

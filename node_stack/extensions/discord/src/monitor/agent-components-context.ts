@@ -1,6 +1,6 @@
 import { ChannelType } from "discord-api-types/v10";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { logError } from "max/plugin-sdk/logging-core";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { replySilently } from "./agent-components-reply.js";
 import type {

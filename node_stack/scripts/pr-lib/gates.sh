@@ -134,30 +134,30 @@ mark_pr_operation_side_effects_if_available() {
 pin_worktree_bundled_plugins_dir() {
   # Nested .worktrees/<pr> checkouts resolve vitest tooling from the primary
   # checkout's node_modules; pin bundled plugin discovery to this worktree so
-  # PR branches without the aurotrone-root node_modules-boundary fix still test
+  # PR branches without the max-root node_modules-boundary fix still test
   # their own extensions instead of the primary checkout's stale trees.
-  export AUROTRONE_BUNDLED_PLUGINS_DIR="${AUROTRONE_BUNDLED_PLUGINS_DIR:-$PWD/extensions}"
+  export MAX_BUNDLED_PLUGINS_DIR="${MAX_BUNDLED_PLUGINS_DIR:-$PWD/extensions}"
 }
 
 resolve_pr_gates_remote_mode() {
-  case "${AUROTRONE_PR_GATES_REMOTE:-}" in
+  case "${MAX_PR_GATES_REMOTE:-}" in
     "")
-      if [ "${AUROTRONE_TESTBOX:-}" = "1" ]; then
+      if [ "${MAX_TESTBOX:-}" = "1" ]; then
         printf 'local\n'
       else
         printf 'github\n'
       fi
       ;;
     local|boat|testbox|crabbox-aws|github)
-      if [ "${AUROTRONE_TESTBOX:-}" = "1" ]; then
-        echo "AUROTRONE_PR_GATES_REMOTE=$AUROTRONE_PR_GATES_REMOTE conflicts with AUROTRONE_TESTBOX=1; select one gate mode." >&2
-        echo "Unset AUROTRONE_TESTBOX to use $AUROTRONE_PR_GATES_REMOTE gates, or unset AUROTRONE_PR_GATES_REMOTE to use completed hosted proof." >&2
+      if [ "${MAX_TESTBOX:-}" = "1" ]; then
+        echo "MAX_PR_GATES_REMOTE=$MAX_PR_GATES_REMOTE conflicts with MAX_TESTBOX=1; select one gate mode." >&2
+        echo "Unset MAX_TESTBOX to use $MAX_PR_GATES_REMOTE gates, or unset MAX_PR_GATES_REMOTE to use completed hosted proof." >&2
         return 2
       fi
-      printf '%s\n' "$AUROTRONE_PR_GATES_REMOTE"
+      printf '%s\n' "$MAX_PR_GATES_REMOTE"
       ;;
     *)
-      echo "Unsupported AUROTRONE_PR_GATES_REMOTE=${AUROTRONE_PR_GATES_REMOTE} (supported: local, boat, testbox, crabbox-aws, github)." >&2
+      echo "Unsupported MAX_PR_GATES_REMOTE=${MAX_PR_GATES_REMOTE} (supported: local, boat, testbox, crabbox-aws, github)." >&2
       return 1
       ;;
   esac
@@ -181,7 +181,7 @@ run_remote_prepare_gates() {
       command_env=(env CRABBOX_MAX_TTL=60m)
       ;;
     testbox)
-      provider_args=(--provider blacksmith-testbox --blacksmith-org aurotrone
+      provider_args=(--provider blacksmith-testbox --blacksmith-org max
         --blacksmith-workflow .github/workflows/ci-check-high-memory-testbox.yml
         --blacksmith-job check --blacksmith-ref main --ttl 240m)
       ;;
@@ -195,10 +195,10 @@ run_remote_prepare_gates() {
   if [ "${4:-false}" != "true" ]; then
     gate_command="$gate_command && corepack pnpm test"
   fi
-  local remote_env=(CI=1 AUROTRONE_TESTBOX_REMOTE_RUN=1 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false)
+  local remote_env=(CI=1 MAX_TESTBOX_REMOTE_RUN=1 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false)
   local name value
   # Capsule commands do not inherit the caller's scheduling controls.
-  for name in AUROTRONE_TEST_PROJECTS_PARALLEL AUROTRONE_VITEST_MAX_WORKERS; do
+  for name in MAX_TEST_PROJECTS_PARALLEL MAX_VITEST_MAX_WORKERS; do
     [ -n "${!name:-}" ] || continue
     value=$(node --input-type=module -e '
       import { pathToFileURL } from "node:url";
@@ -257,7 +257,7 @@ read_remote_testbox_gate_run_url() {
   local expected_repo="${pr_url#https://github.com/}"
   expected_repo="${expected_repo%%/pull/*}"
   if [ -z "$expected_repo" ] || [ "$expected_repo" = "$pr_url" ]; then
-    expected_repo="aurotrone/aurotrone"
+    expected_repo="max/Max"
   fi
   local url_prefix="https://github.com/$expected_repo/actions/runs/"
   local marker="GitHub Actions run: $url_prefix"
@@ -293,10 +293,10 @@ require_remote_testbox_gate_stamp() {
 require_active_org_admin_for_crabbox_gate() {
   local actor membership
   actor=$(pr_gh_writer_login) || return
-  membership=$(pr_gh_plain api "orgs/aurotrone/memberships/$actor" -H 'Cache-Control: max-age=0') || return
+  membership=$(pr_gh_plain api "orgs/max/memberships/$actor" -H 'Cache-Control: max-age=0') || return
   if [ "$(printf '%s\n' "$membership" | jq -r .state)" != "active" ] ||
     [ "$(printf '%s\n' "$membership" | jq -r .role)" != "admin" ]; then
-    echo "AUROTRONE_PR_GATES_REMOTE=crabbox-aws requires an active aurotrone organization admin." >&2
+    echo "MAX_PR_GATES_REMOTE=crabbox-aws requires an active max organization admin." >&2
     return 1
   fi
   printf '%s\n' "$actor"
@@ -362,7 +362,7 @@ finalize_remote_crabbox_aws_gate() {
           and .headSha == $headSha
           and ((.runId // "") | startswith("run_"))
           and ((.leaseId // "") | startswith("cbx_"))
-          and ((.actionsRunUrl // "") | startswith("https://github.com/aurotrone/aurotrone/actions/runs/"))
+          and ((.actionsRunUrl // "") | startswith("https://github.com/max/Max/actions/runs/"))
         )
     ' "$log_file" | tail -n 1)
   if [ -z "$stamp" ]; then
@@ -489,7 +489,7 @@ require_correction_publication_gates() (
       [ "$FULL_GATES_HEAD_SHA" = "$qualified_head" ] &&
         [ "$REMOTE_GATES_PROVIDER" = aws ] &&
         [[ "$REMOTE_GATES_RUN_ID" == run_* ]] && [[ "$REMOTE_GATES_LEASE_ID" == cbx_* ]] &&
-        [[ "$REMOTE_GATES_RUN_URL" == https://github.com/aurotrone/aurotrone/actions/runs/* ]] || return 1
+        [[ "$REMOTE_GATES_RUN_URL" == https://github.com/max/Max/actions/runs/* ]] || return 1
       ;;
     remote_crabbox_aws_pending)
       [ "$allow_crabbox_pending" = true ] && [ "$REMOTE_GATES_PROVIDER" = aws ] || return 1
@@ -581,7 +581,7 @@ prepare_gates() {
     [ -n "$remote_record" ] || remote_record=$(read_pr_observation "$pr") || return 1
     if ! changelog_mode=$(root_changelog_update_allowed_for_pr "$remote_record"); then
       echo "CHANGELOG.md is release-owned, along with CHANGELOG/<version>.md and matching records; normal PRs should put release-note context in the PR body or commit message."
-      echo "Use release/<version>-main-closeout with the documented title and only that origin-tagged release's artifacts and necessary index update, or set AUROTRONE_ALLOW_ROOT_CHANGELOG_PR=1 for explicit release automation."
+      echo "Use release/<version>-main-closeout with the documented title and only that origin-tagged release's artifacts and necessary index update, or set MAX_ALLOW_ROOT_CHANGELOG_PR=1 for explicit release automation."
       exit 1
     fi
     # Release artifacts retain their approved text, including historical PR references.
@@ -618,7 +618,7 @@ prepare_gates() {
   local gates_mode="full"
   local hosted_gates_head=""
   local gate_head="$current_head"
-  if [ "$gates_remote_mode" = github ] || [ "${AUROTRONE_TESTBOX:-}" = "1" ]; then
+  if [ "$gates_remote_mode" = github ] || [ "${MAX_TESTBOX:-}" = "1" ]; then
     local PREP_PUBLICATION_LEASE_SHA="" PREP_PUBLICATION_HEAD_SHA=""
     # Requalification keeps a verified GraphQL alias: hosted checks belong to
     # its published OID, while change planning and local proof still use HEAD.
@@ -626,7 +626,7 @@ prepare_gates() {
     gate_head="$PREP_PUBLICATION_HEAD_SHA"
   fi
   local reuse_gates=false
-  if [ "${AUROTRONE_TESTBOX:-}" != "1" ] && [ "$docs_only" = "true" ] && [ -n "$previous_last_verified_head" ] && pr_git merge-base --is-ancestor "$previous_last_verified_head" HEAD 2>/dev/null; then
+  if [ "${MAX_TESTBOX:-}" != "1" ] && [ "$docs_only" = "true" ] && [ -n "$previous_last_verified_head" ] && pr_git merge-base --is-ancestor "$previous_last_verified_head" HEAD 2>/dev/null; then
     local delta_since_verified
     delta_since_verified=$(pr_git diff --name-only "$previous_last_verified_head"..HEAD)
     if [ -z "$delta_since_verified" ] || file_list_is_docsish_only "$delta_since_verified"; then
@@ -638,7 +638,7 @@ prepare_gates() {
     gates_mode=github_pending
     hosted_gates_head="$gate_head"
     echo "Required GitHub gates deferred for $gate_head; no successful gate proof recorded."
-  elif [ "${AUROTRONE_TESTBOX:-}" = "1" ]; then
+  elif [ "${MAX_TESTBOX:-}" = "1" ]; then
     gates_mode="hosted_exact_or_recent_parent"
     remote_gates_provider=""
     remote_gates_run_id=""
@@ -665,7 +665,7 @@ prepare_gates() {
     if [ "$gates_remote_mode" = "testbox" ] || [ "$gates_remote_mode" = "boat" ]; then
       # The capsule owns the complete install/build/check/test boundary. Running
       # any package phase here can resolve an ancestor checkout's dependencies.
-      echo "Running prepare gates on $gates_remote_mode (AUROTRONE_PR_GATES_REMOTE=$gates_remote_mode)."
+      echo "Running prepare gates on $gates_remote_mode (MAX_PR_GATES_REMOTE=$gates_remote_mode)."
       run_remote_prepare_gates \
         "prepare gates ($gates_remote_mode)" \
         ".local/gates-test.log" \
@@ -686,7 +686,7 @@ prepare_gates() {
       local build_command=(pnpm build)
       if [ "$gates_remote_mode" = local ] && [ "$docs_only" != true ]; then
         # Prepare the full suite's artifacts without changing check/test runtime inputs.
-        build_command=(env AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build)
+        build_command=(env MAX_BUILD_PRIVATE_QA=1 pnpm build)
       fi
       run_quiet_logged "pnpm build" ".local/gates-build.log" "${build_command[@]}" || return $?
       run_quiet_logged "pnpm check" ".local/gates-check.log" pnpm check --base "$check_base"
@@ -705,12 +705,12 @@ prepare_gates() {
       previous_full_gates_head="$current_head"
     else
       gates_mode="full"
-      if [ -n "${AUROTRONE_VITEST_MAX_WORKERS:-}" ]; then
-        echo "Running pnpm test with AUROTRONE_VITEST_MAX_WORKERS=$AUROTRONE_VITEST_MAX_WORKERS."
+      if [ -n "${MAX_VITEST_MAX_WORKERS:-}" ]; then
+        echo "Running pnpm test with MAX_VITEST_MAX_WORKERS=$MAX_VITEST_MAX_WORKERS."
         run_quiet_logged \
           "pnpm test" \
           ".local/gates-test.log" \
-          env AUROTRONE_VITEST_MAX_WORKERS="$AUROTRONE_VITEST_MAX_WORKERS" pnpm test
+          env MAX_VITEST_MAX_WORKERS="$MAX_VITEST_MAX_WORKERS" pnpm test
       else
         echo "Running pnpm test with host-aware scheduling defaults."
         run_quiet_logged "pnpm test" ".local/gates-test.log" pnpm test

@@ -1,16 +1,16 @@
 import * as crypto from "node:crypto";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import type { SpeechProviderConfig, SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech-core";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
+import type { SpeechProviderConfig, SpeechProviderPlugin } from "max/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "aurotrone/plugin-sdk/speech-provider";
+} from "max/plugin-sdk/speech-provider";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   isRecord,
   normalizeOptionalString as trimToUndefined,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { VOLCENGINE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const AUDIO_ENCODINGS = { mp3: "mp3", opus: "ogg_opus" } as const;
@@ -223,13 +223,13 @@ export function buildVolcengineSpeechProvider(): SpeechProviderPlugin {
         VOLCENGINE_SPEECH_DEFAULTS.speed;
       const emotion = trimToUndefined(overrides?.emotion) ?? cfg.emotion;
       const { text, timeoutMs } = req;
-      const { canonicalizeBase64 } = await import("aurotrone/plugin-sdk/media-runtime");
-      const { readResponseWithLimit } = await import("aurotrone/plugin-sdk/response-limit-runtime");
-      const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
+      const { canonicalizeBase64 } = await import("max/plugin-sdk/media-runtime");
+      const { readResponseWithLimit } = await import("max/plugin-sdk/response-limit-runtime");
+      const { fetchWithSsrFGuard } = await import("max/plugin-sdk/ssrf-runtime");
       const providerName = apiKey ? "BytePlus Seed Speech" : "Volcengine";
       const payload = apiKey
         ? {
-            user: { uid: "aurotrone" },
+            user: { uid: "max" },
             req_params: {
               text,
               speaker: voice,
@@ -243,7 +243,7 @@ export function buildVolcengineSpeechProvider(): SpeechProviderPlugin {
           }
         : {
             app: { appid: appId, token, cluster },
-            user: { uid: "aurotrone" },
+            user: { uid: "max" },
             audio: {
               voice_type: voice,
               encoding,

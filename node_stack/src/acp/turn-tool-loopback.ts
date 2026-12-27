@@ -1,7 +1,7 @@
 import type {
   AcpRuntimeToolLoopback,
   AcpRuntimeToolLoopbackRequest,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import {
   readAdmittedRunOperatorAuthority,
   type AdmittedRunContext,
@@ -9,7 +9,7 @@ import {
 import type { HarnessToolLoopback } from "../agents/harness/host-tool-loopback.js";
 import { copyToolGrant } from "../agents/tool-policy-shared.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import type { UserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.types.js";
 import { projectToolGrant, type ToolGrant } from "../shared/tool-grant.js";
@@ -18,7 +18,7 @@ import { projectToolGrant, type ToolGrant } from "../shared/tool-grant.js";
 type AcpTurnToolFacts = {
   admittedRunContext: AdmittedRunContext;
   runId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey: string;
   sessionId?: string;

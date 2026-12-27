@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isControlUiFocusPath } from "@aurotrone/session-url-contract";
+import { isControlUiFocusPath } from "@max/session-url-contract";
 import { ARTIFACT_DOWNLOAD_PATH } from "../../packages/gateway-protocol/src/artifact-download.js";
 import { isCoreCanvasHostEnabled } from "../canvas/config.js";
 import { isCanvasDocumentHttpPath } from "../canvas/constants.js";
@@ -57,7 +57,7 @@ import {
   assertRemoteControlUiIngressCurrent,
   getRemoteControlUiIngressContext,
   isManagedTailscaleServeRequest,
-  isAurotroneIdBrowserChannelRequest,
+  isMaxIdBrowserChannelRequest,
   markGatewayIngressTransport,
   prepareGatewayIngressAttribution,
   readGatewayIngressTransport,
@@ -165,7 +165,7 @@ export function createGatewayHttpRequestHandler(
     expectation?: "continue" | "reject",
   ): Promise<"failed" | undefined> {
     const { options, controlUiRouteBasePath, pluginAssetRoot, publicSessionRoute } =
-      tunnelUi && isAurotroneIdBrowserChannelRequest(req) ? tunnelUi : configuredUi;
+      tunnelUi && isMaxIdBrowserChannelRequest(req) ? tunnelUi : configuredUi;
     const { controlUiBasePath } = options;
     const remoteIngress = getRemoteControlUiIngressContext(req);
     assertRemoteControlUiIngressCurrent(remoteIngress);
@@ -389,7 +389,7 @@ export function createGatewayHttpRequestHandler(
         clientIp: ingressAttribution.rateLimit.subject.key,
         rateLimiter: joinRateLimiter,
       };
-      addAdmittedStage(scopedRequestPath.startsWith("/__aurotrone__/native-hook"), async () =>
+      addAdmittedStage(scopedRequestPath.startsWith("/__max__/native-hook"), async () =>
         (await getNativeHookRelayModule()).handleNativeHookRelayHttpRequest(transferRequest),
       );
       addAdmittedStage(
@@ -507,7 +507,7 @@ export function createGatewayHttpRequestHandler(
         }),
       );
       addAdmittedStage(
-        scopedRequestPath.startsWith("/__aurotrone__/board/"),
+        scopedRequestPath.startsWith("/__max__/board/"),
         async () =>
           (await getBoardHttpModule()).handleBoardHttpRequest(req, res, {
             resolveGatewayContext: opts.getGatewayRequestContext?.()?.resolveGatewayContext,

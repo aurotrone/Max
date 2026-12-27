@@ -10,20 +10,20 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { settleSandboxRegistryWrite } from "../agents/sandbox/registry-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { readConfigMachineStateAsync as readMachineState } from "../state/config-machine-state-async.js";
-import { createAurotroneDatabaseMaintenanceScope as createMaintenance } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope as createMaintenance } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync as closeAll,
-  closeAurotroneStateDatabaseByPathAsync as closePath,
-} from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext as captureContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext as Context } from "../state/aurotrone-state-worker-context.types.js";
-import { getAurotroneStateWorkerOwner } from "../state/aurotrone-state-worker-owner.js";
+  closeMaxStateDatabaseAsync as closeAll,
+  closeMaxStateDatabaseByPathAsync as closePath,
+} from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext as captureContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext as Context } from "../state/max-state-worker-context.types.js";
+import { getMaxStateWorkerOwner } from "../state/max-state-worker-owner.js";
 import {
-  createAurotroneStateWorkerLease,
-  executeAurotroneStateWorker as execute,
-  openAurotroneStateWorkerCleanupStore as openCleanupStore,
-  runAurotroneStateWorkerOperation as runOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  createMaxStateWorkerLease,
+  executeMaxStateWorker as execute,
+  openMaxStateWorkerCleanupStore as openCleanupStore,
+  runMaxStateWorkerOperation as runOperation,
+} from "../state/max-state-worker-store.js";
 import { initializeSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import * as sqliteWorkers from "./sqlite-worker-store.js";
 import {
@@ -39,7 +39,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
+      name === "max.memory.critical" ? pressure : actual.channel(name),
   };
 });
 
@@ -68,7 +68,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 const minute = 60_000;
 const contextFor = () =>
-  captureContext({ env: { AUROTRONE_STATE_DIR: dirs.make("shared-worker-idle-") } });
+  captureContext({ env: { MAX_STATE_DIR: dirs.make("shared-worker-idle-") } });
 const openCleanup = (context: Context) =>
   openCleanupStore(
     context.admission.databasePath,
@@ -84,7 +84,7 @@ function pause() {
 }
 
 async function maintenancePair() {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("shared-worker-maintenance-") };
+  const env = { MAX_STATE_DIR: dirs.make("shared-worker-maintenance-") };
   const firstScope = maintenanceScope();
   const peerScope = maintenanceScope();
   const firstContext = firstScope.run(() => captureContext({ env }));
@@ -121,7 +121,7 @@ async function fixture() {
 
 it("retains pressure retirement across path close and releases its subscription after drainage", async () => {
   const clock = vi.spyOn(performance, "now").mockReturnValue(0);
-  const pressure = channel("aurotrone.memory.critical");
+  const pressure = channel("max.memory.critical");
   const context = contextFor();
   await expect(openCleanup(context)).resolves.toBeUndefined();
   expect(pressure.hasSubscribers).toBe(false);
@@ -203,7 +203,7 @@ function expireReusingCaller(context: Context) {
   linkSync(pathname, staleAlias);
   const captureCaller = () => captureContext({ path: staleAlias, env: context.environment });
   const caller = context.maintenanceScope?.run(captureCaller) ?? captureCaller();
-  const failed = getAurotroneStateWorkerOwner()
+  const failed = getMaxStateWorkerOwner()
     .open(caller)
     .catch((error: unknown) => error);
   unlinkSync(staleAlias);
@@ -216,8 +216,8 @@ function expireReusingCaller(context: Context) {
 
 poolIt("keeps a leased actor serving when a reusing caller loses its alias", async () => {
   const first = await openClient(contextFor());
-  const owner = getAurotroneStateWorkerOwner();
-  const lease = createAurotroneStateWorkerLease(first.context);
+  const owner = getMaxStateWorkerOwner();
+  const lease = createMaxStateWorkerLease(first.context);
   await lease.ready;
   const failed = expireReusingCaller(first.context);
   try {
@@ -234,14 +234,14 @@ poolIt("keeps a leased actor serving when a reusing caller loses its alias", asy
 
 poolIt("seals a retained lease before explicit close and reopens its persisted write", async () => {
   const first = await openClient(contextFor());
-  const lease = createAurotroneStateWorkerLease(first.context);
+  const lease = createMaxStateWorkerLease(first.context);
   const key = "idle-fixture:retained-writer";
   const value = { source: "retained lease" };
   let closing: Promise<void> | undefined;
   try {
     await lease.ready;
     await lease.execute({ type: "machineState.write", input: { key, value } });
-    closing = getAurotroneStateWorkerOwner().close(first.context.admission.identity);
+    closing = getMaxStateWorkerOwner().close(first.context.admission.identity);
     await expect(lease.execute(read)).rejects.toThrow("Shared-state worker lease is closed");
     await closing;
     expect(first.worker.threadId).toBe(-1);
@@ -256,8 +256,8 @@ poolIt("seals a retained lease before explicit close and reopens its persisted w
 
 poolIt("lets a sibling callback await lease release before retiring a failed actor", async () => {
   const { firstContext, first, peerContext, worker } = await maintenancePair();
-  const owner = getAurotroneStateWorkerOwner();
-  const lease = createAurotroneStateWorkerLease(firstContext);
+  const owner = getMaxStateWorkerOwner();
+  const lease = createMaxStateWorkerLease(firstContext);
   await lease.ready;
   const peerGate = pause();
   const actorRetirement = createDeferredCore();
@@ -308,7 +308,7 @@ poolIt(
     const peer = await openClient(peerContext);
     expect(peer.actor).toBe(first.actor);
 
-    const fillerPath = path.join(dirs.make("aurotrone-worker-capacity-fill-"), "store.sqlite");
+    const fillerPath = path.join(dirs.make("max-worker-capacity-fill-"), "store.sqlite");
     const fillers: SqliteWorkerStore<FixtureOperations>[] = [];
     const gate = pause();
     closers.push(() => Promise.allSettled(fillers.map((store) => store.close())));

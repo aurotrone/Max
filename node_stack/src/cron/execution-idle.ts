@@ -1,5 +1,5 @@
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import type { ReplyOperationObservation } from "../sessions/reply-operation-state.js";
 import { activeSessionOperations } from "../sessions/session-controller.state.js";
@@ -8,7 +8,7 @@ import { resolveCronDeliverySessionKey } from "./session-target.js";
 import type { CronJob } from "./types.js";
 
 export function isCronExecutionIdle(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   job: CronJob,
   agentId: string,
   _ownSessionKey?: string,

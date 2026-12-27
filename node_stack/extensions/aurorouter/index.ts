@@ -1,5 +1,5 @@
-import { loadBundledEntryExportSync } from "aurotrone/plugin-sdk/channel-entry-contract";
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { loadBundledEntryExportSync } from "max/plugin-sdk/channel-entry-contract";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderResolveDynamicModelContext,
@@ -8,21 +8,21 @@ import type {
   ProviderNormalizeToolSchemasContext,
   ProviderToolSchemaDiagnostic,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import {
   buildProviderToolCompatFamilyHooks,
   findUnsupportedSchemaKeywords,
   SCHEMA_MAP_KEYS,
   SCHEMA_NESTED_KEYS,
-} from "aurotrone/plugin-sdk/provider-tools";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+} from "max/plugin-sdk/provider-tools";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as readRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { aurorouterMediaUnderstandingProvider } from "./audio-transcription.js";
 import { normalizeAuroRouterApiBaseUrl, normalizeAuroRouterRootUrl } from "./base-url.js";
 import type { createAuroRouterConverseStream } from "./converse-stream.js";
@@ -30,7 +30,7 @@ import { buildAuroRouterDecisionProvider } from "./decision-provider.js";
 import { aurorouterEmbeddingProvider } from "./embedding-provider.js";
 import { buildAuroRouterImageGenerationProvider } from "./image-generation-provider.js";
 import { listAuroRouterImageModelCatalog } from "./image-model-catalog.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { parseAuroRouterPool, type AuroRouterPoolResult } from "./pool.js";
 import {
   buildAuroRouterProviderConfig,
@@ -216,7 +216,7 @@ function resolveAuroRouterThinkingProfile(
   const runtime = ctx.agentRuntime?.trim().toLowerCase();
   if (
     levels.some((level) => level.id === "max") &&
-    (runtime === "aurotrone" || runtime === "auto")
+    (runtime === "max" || runtime === "auto")
   ) {
     levels.push({ id: "ultra" });
   }
@@ -276,7 +276,7 @@ export default defineSingleProviderPluginEntry({
         try {
           current();
           const { resolveApiKeyForProvider } =
-            await import("aurotrone/plugin-sdk/provider-auth-runtime");
+            await import("max/plugin-sdk/provider-auth-runtime");
           let token: string | undefined;
           try {
             token = (
@@ -313,7 +313,7 @@ export default defineSingleProviderPluginEntry({
                 result = {
                   status: "unauthorized",
                   message:
-                    "AuroRouter rejected the API key. Ask an admin to replace the key Aurotrone uses.",
+                    "AuroRouter rejected the API key. Ask an admin to replace the key Max uses.",
                 };
               } else if (response.status === 404) {
                 const body = readRecord(await readJson(response).catch(() => undefined));
@@ -385,7 +385,7 @@ export default defineSingleProviderPluginEntry({
         noteTitle: "AuroRouter",
         noteMessage: [
           "Use the proxy key issued by your AuroRouter administrator.",
-          "Aurotrone discovers only the models granted to that key.",
+          "Max discovers only the models granted to that key.",
         ].join("\n"),
       },
       catalog: {
@@ -395,7 +395,7 @@ export default defineSingleProviderPluginEntry({
           let discoveryApiKey = auth.discoveryApiKey;
           if (!discoveryApiKey) {
             const { isProviderAuthError, resolveApiKeyForProvider } =
-              await import("aurotrone/plugin-sdk/provider-auth-runtime");
+              await import("max/plugin-sdk/provider-auth-runtime");
             try {
               discoveryApiKey = (
                 await resolveApiKeyForProvider({
@@ -440,7 +440,7 @@ export default defineSingleProviderPluginEntry({
       preferRuntimeResolvedModel: () => true,
       prepareDynamicModel: async (ctx) => {
         const { resolveApiKeyForProvider } =
-          await import("aurotrone/plugin-sdk/provider-auth-runtime");
+          await import("max/plugin-sdk/provider-auth-runtime");
         const apiKey = (
           await resolveApiKeyForProvider({
             provider: PROVIDER_ID,
@@ -486,7 +486,7 @@ export default defineSingleProviderPluginEntry({
             throw error;
           }
           unreachableCatalogs.set(scope, undefined);
-          const { createSubsystemLogger } = await import("aurotrone/plugin-sdk/runtime-env");
+          const { createSubsystemLogger } = await import("max/plugin-sdk/runtime-env");
           createSubsystemLogger("aurorouter").warn(
             `catalog refresh failed; using the published row for ${ctx.modelId}: ${String(error)}`,
           );
@@ -504,7 +504,7 @@ export default defineSingleProviderPluginEntry({
           ...model,
           ...route,
           provider: PROVIDER_ID,
-          [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
+          [Symbol.for("max.internal.endpoint-input.v1")]: {
             ...route,
             modalities: model.input,
           },

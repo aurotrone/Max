@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import { resolveThinkingSelectionForModel } from "../auto-reply/thinking.js";
 import { streamSimple } from "../llm/stream.js";
 import { buildOpenAICompatibleLiveModels } from "../plugin-sdk/provider-catalog-live-runtime.js";
-import { discoverAurotronePlugins } from "../plugins/discovery.js";
+import { discoverMaxPlugins } from "../plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { runProviderStaticCatalog } from "../plugins/provider-discovery.js";
@@ -29,16 +29,16 @@ import { prepareThinkingProfileFixture } from "./model-profile-thinking.test-sup
 
 const pluginRoot = path.resolve(import.meta.dirname, "../../extensions/xai");
 const modelId = "grok-4.3";
-const profileId = "aurotrone/xai-grok-4-3";
-const route = { provider: "xai", modelId, wireModelId: modelId, runtime: "aurotrone" };
+const profileId = "max/xai-grok-4-3";
+const route = { provider: "xai", modelId, wireModelId: modelId, runtime: "max" };
 const frontierIds = ["grok-4.5", "grok-4.6", "grok-4.7"];
-const frontierProfileId = "aurotrone/xai-grok-frontier";
+const frontierProfileId = "max/xai-grok-frontier";
 const low = { requestedLevel: "low", level: "low", supported: true };
 
 async function loadXaiCatalog() {
   await using cache = createPluginCache();
   return await withPluginCache(cache, async () => {
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       rootScope: "bundled",
       bundledRoot: path.dirname(pluginRoot),
       installRecords: {},
@@ -96,9 +96,9 @@ describe("Grok catalog profile ownership", () => {
     const profile = parseAgentProfileV2Yaml(
       readFileSync(path.join(pluginRoot, "model-profiles/grok-4-3.yml"), "utf8"),
     );
-    expect(profile.metadata.namespace).toBe("aurotrone");
+    expect(profile.metadata.namespace).toBe("max");
     expect(profile.metadata.name).toBe("xai-grok-4-3");
-    expect(profile.extends).toBe("aurotrone/base");
+    expect(profile.extends).toBe("max/base");
     expect(profile.appliesTo).toStrictEqual({
       providers: ["xai"],
       runtimes: ["embedded"],
@@ -115,12 +115,12 @@ describe("Grok catalog profile ownership", () => {
     expect(resolved.profileId).toBe(profileId);
     expect(resolved.selection.source).toBe("model");
     expect(resolved.ancestry.map((entry) => entry.profileId)).toStrictEqual([
-      "aurotrone/base",
+      "max/base",
       profileId,
     ]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "aurotrone/built-in",
+      packIdentity: "max/built-in",
       inherited: false,
     });
     expect(select({ preparedModelProfile: alias })).toStrictEqual(low);
@@ -142,7 +142,7 @@ describe("Grok catalog profile ownership", () => {
     { modelId: "grok-4.8" },
   ])("does not claim a different route %j", (overrides) => {
     const candidate = prepareCandidateModelProfile({ ...route, ...overrides });
-    expect(candidate.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(candidate.modelProfile.resolved.profileId).toBe("max/base");
   });
 
   it("uses the admitted source and distinguishes equal defaults from explicit choices", () => {
@@ -251,7 +251,7 @@ describe("Grok catalog profile ownership", () => {
           effort === "none" ? { effort } : { effort, summary: "auto" },
         );
         expect(captured?.include).toEqual(["reasoning.encrypted_content"]);
-        expect(JSON.stringify(captured)).not.toContain("aurotrone/xai-");
+        expect(JSON.stringify(captured)).not.toContain("max/xai-");
         expect(JSON.stringify(fixture.catalog)).toBe(before);
       }
 

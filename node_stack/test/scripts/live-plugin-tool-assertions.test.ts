@@ -54,7 +54,7 @@ function deferredToolTranscript() {
 
 function runTranscriptAssertion(messages: unknown[], { format = "sqlite" } = {}) {
   const root = makeTranscriptRoot();
-  const file = path.join(root, "state", "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const file = path.join(root, "state", "agents", "main", "agent", "max-agent.sqlite");
   mkdirSync(path.dirname(file), { recursive: true });
   const database = new DatabaseSync(file);
   try {
@@ -84,7 +84,7 @@ function runTranscriptAssertion(messages: unknown[], { format = "sqlite" } = {})
 }
 
 function makeTranscriptRoot(files: Record<string, string> = {}) {
-  const root = tempDirs.make("aurotrone-live-plugin-tool-");
+  const root = tempDirs.make("max-live-plugin-tool-");
   const sessionsDir = path.join(root, "state", "agents", "main", "sessions");
   writeFileSync(path.join(root, "agent.json"), JSON.stringify({ payloads: [{ text: slug }] }));
   for (const [name, contents] of Object.entries(files)) {
@@ -109,9 +109,9 @@ function runAssertion(root: string, env: NodeJS.ProcessEnv = {}, command = "asse
       ...process.env,
       EXPECTED_SLUG: slug,
       HOME: root,
-      AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH: path.join(root, "agent.err"),
-      AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH: path.join(root, "agent.json"),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH: path.join(root, "agent.err"),
+      MAX_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH: path.join(root, "agent.json"),
+      MAX_STATE_DIR: path.join(root, "state"),
       PLUGIN_ID: "e2e-live-plugin-tool",
       TOOL_NAME: toolName,
       ...env,
@@ -152,16 +152,16 @@ it.each(["unrelated dispatcher parent", "receipt before call"])(
 );
 
 it("rejects loose timeout env values instead of parsing numeric prefixes", () => {
-  const root = tempDirs.make("aurotrone-live-plugin-tool-");
+  const root = tempDirs.make("max-live-plugin-tool-");
   const result = runAssertion(
     root,
     {
-      AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS: "1e3",
+      MAX_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS: "1e3",
     },
     "configure",
   );
 
-  expectFailure(result, "invalid AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS: 1e3");
+  expectFailure(result, "invalid MAX_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS: 1e3");
 });
 
 it("reads Code Mode exec evidence from the canonical SQLite transcript", () => {
@@ -196,14 +196,14 @@ it("bounds session transcript traversal before scanning unbounded trees", () => 
   );
 
   const result = runAssertion(root, {
-    AUROTRONE_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES: "2",
+    MAX_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES: "2",
   });
 
   expectFailure(result, "session transcript scan exceeded 2 filesystem entries");
 });
 
 it("rejects oversized agent output before parsing it", () => {
-  const root = tempDirs.make("aurotrone-live-plugin-tool-");
+  const root = tempDirs.make("max-live-plugin-tool-");
   writeFileSync(
     path.join(root, "agent.json"),
     `DO_NOT_DUMP_OLD_AGENT_OUTPUT${"x".repeat(70 * 1024)}\nrecent oversized stdout tail`,
@@ -212,7 +212,7 @@ it("rejects oversized agent output before parsing it", () => {
   writeFileSync(path.join(root, "agent.err"), "recent stderr tail\n", "utf8");
 
   const result = runAssertion(root, {
-    AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES: "1024",
+    MAX_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES: "1024",
   });
 
   expectFailure(

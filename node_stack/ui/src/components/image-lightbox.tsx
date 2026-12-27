@@ -14,7 +14,7 @@ const Content = lazy(() => import("./image-lightbox-content.tsx"), {
 });
 
 const ImageLightbox = defineSolidBridge<ImageLightboxProps>(
-  "aurotrone-image-lightbox",
+  "max-image-lightbox",
   (props, host) => (
     <ImageLightboxHost value={host}>
       <Errored
@@ -94,6 +94,6 @@ export function ImageLightboxItemView(props: {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-image-lightbox": ImageLightboxElement;
+    "max-image-lightbox": ImageLightboxElement;
   }
 }

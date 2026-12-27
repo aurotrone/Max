@@ -7,7 +7,7 @@ export async function runDoctorLintCli(
   opts: DoctorLintCliOptions,
 ): Promise<number> {
   const { preparePostgresPoolForUpdate } = await import("../infra/postgres-sync/pool.js");
-  await preparePostgresPoolForUpdate("aurotrone doctor --fix");
+  await preparePostgresPoolForUpdate("max doctor --fix");
   if (runtime === defaultRuntime && opts.json && resolveUpdateRehearsalRoot(process.env)) {
     const { hasCliProcessScope } = await import("../cli/runtime-cleanup-scope.js");
     if (hasCliProcessScope()) {

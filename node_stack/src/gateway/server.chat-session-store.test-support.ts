@@ -64,7 +64,7 @@ function createPersistentChatSessionStore() {
   let directory: string;
   return {
     prepare(this: void) {
-      directory = directories.make("aurotrone-chat-persistent-");
+      directory = directories.make("max-chat-persistent-");
     },
     directory: () => directory,
     reset: () => resetPersistentGatewaySessionStore(directory),
@@ -85,7 +85,7 @@ export function createDirectChatSessionStoreFixture(
     dispose: persistentStore.dispose,
     open(this: void, options?: ChatSessionDirectoryOptions) {
       const sessionDir = options?.fresh
-        ? freshDirectories.make("aurotrone-gw-")
+        ? freshDirectories.make("max-gw-")
         : persistentStore.directory();
       persistentUsed ||= !options?.fresh;
       const storePath = path.join(sessionDir, "sessions.json");
@@ -112,9 +112,9 @@ export function createMainChatSessionStoreFixture(settleGatewayFixture: () => Pr
       run: (dir: string) => Promise<T>,
       options?: { archivedAt?: number; sessionId?: string; freshStore?: boolean },
     ): Promise<T> {
-      // aurotrone-temp-dir: allow the cleanup regression verifies raw directory removal.
+      // max-temp-dir: allow the cleanup regression verifies raw directory removal.
       const dir = options?.freshStore
-        ? await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gw-"))
+        ? await fs.mkdtemp(path.join(os.tmpdir(), "max-gw-"))
         : persistentStore.directory();
       try {
         const sessionId = options?.sessionId ?? "sess-main";

@@ -14,7 +14,7 @@ const updateApply = validation(p.validateTemplatesUpdateApplyParams);
 const removeApply = validation(p.validateTemplatesRemoveApplyParams);
 const planResult = validation(p.validateTemplateLifecyclePlanResult);
 
-const coordinate = { packageName: "@aurotrone/demo", version: "1.0.0" };
+const coordinate = { packageName: "@max/demo", version: "1.0.0" };
 const catalogEntry = {
   packageName: coordinate.packageName,
   displayName: "Demo",
@@ -25,7 +25,7 @@ const catalogEntry = {
   updatedAtMs: 0,
 };
 const basePlan = {
-  schemaVersion: "aurotrone.templatesGatewayPlan.v1",
+  schemaVersion: "max.templatesGatewayPlan.v1",
   operation: "add",
   planIntegrity: "sha256:reviewed-plan",
   target: { agentId: "demo" },
@@ -224,10 +224,10 @@ describe("Templates Gateway contract", () => {
       },
     };
     const pluginReview = {
-      actionId: "plugin:@aurotrone/lobster",
+      actionId: "plugin:@max/lobster",
       pluginId: "lobster",
       source: "aurohub",
-      ref: "@aurotrone/lobster",
+      ref: "@max/lobster",
       version: "2026.9.7",
       ownerAction: "install",
       integrity: `sha256-${"A".repeat(43)}=`,

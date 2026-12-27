@@ -1,4 +1,4 @@
-import type { BoardOp, BoardSnapshot } from "@aurotrone/gateway-protocol";
+import type { BoardOp, BoardSnapshot } from "@max/gateway-protocol";
 import {
   applyBoardOps,
   BoardValidationError,

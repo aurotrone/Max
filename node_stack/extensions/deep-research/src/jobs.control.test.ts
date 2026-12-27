@@ -2,7 +2,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import { afterEach, expect, it, vi } from "vitest";
 import { ResearchState } from "./job-state.js";
 import { ResearchJobs } from "./jobs.js";

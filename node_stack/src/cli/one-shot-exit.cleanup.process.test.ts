@@ -23,7 +23,7 @@ it("retires a real retained SQLite snapshot before a one-shot command exits", as
   const fixture = createFixtureLifetime();
   onTestFinished(() => fixture.cleanup());
   await fixture.run(async () => {
-    const directory = fixture.createTempDir("aurotrone-cli-snapshot-exit-");
+    const directory = fixture.createTempDir("max-cli-snapshot-exit-");
     const databasePath = path.join(directory, "source.sqlite");
     const source = new DatabaseSync(databasePath);
     source.exec("CREATE TABLE observations(value INTEGER); INSERT INTO observations VALUES (42)");
@@ -62,7 +62,7 @@ it("retires a real retained SQLite snapshot before a one-shot command exits", as
           SystemRoot: process.env.SystemRoot,
           HOME: directory,
           USERPROFILE: directory,
-          AUROTRONE_STATE_DIR: path.join(directory, "state"),
+          MAX_STATE_DIR: path.join(directory, "state"),
           TERM: "dumb",
         },
         20_000,
@@ -90,7 +90,7 @@ it.concurrent.for([
     const fixture = createFixtureLifetime();
     onTestFinished(() => fixture.cleanup());
     await fixture.run(async () => {
-      const directory = fixture.createTempDir("aurotrone-cli-cleanup-exit-");
+      const directory = fixture.createTempDir("max-cli-cleanup-exit-");
       const databasePath = path.join(directory, "observations.sqlite");
       const exitPath = path.join(directory, "exit.json");
       const script = `
@@ -295,9 +295,9 @@ it.skipIf(process.platform === "win32").for([600, 5_000])(
           {
             PATH: process.env.PATH,
             HOME: directory,
-            AUROTRONE_STATE_DIR: directory,
-            AUROTRONE_CONFIG_PATH: path.join(directory, "aurotrone.json"),
-            AUROTRONE_NO_RESPAWN: "1",
+            MAX_STATE_DIR: directory,
+            MAX_CONFIG_PATH: path.join(directory, "max.json"),
+            MAX_NO_RESPAWN: "1",
           },
           15_000,
           { signal },

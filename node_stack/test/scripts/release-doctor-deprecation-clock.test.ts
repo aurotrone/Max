@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { pinDoctorDeprecationClock } from "../../scripts/lib/release-doctor-deprecation-clock.mjs";
 
 const cwd = "/work/candidate";
-const env = { AUROTRONE_RELEASE_DOCTOR_DEPRECATION_AS_OF: "2026-11-16" };
+const env = { MAX_RELEASE_DOCTOR_DEPRECATION_AS_OF: "2026-11-16" };
 
 describe("release Doctor deprecation clock", () => {
   it("pins an argument-free registry check to the release source date", () => {
@@ -37,7 +37,7 @@ describe("release Doctor deprecation clock", () => {
     [
       "a malformed date",
       ["node", path.join(cwd, "scripts/check-doctor-deprecation-registry.ts")],
-      { AUROTRONE_RELEASE_DOCTOR_DEPRECATION_AS_OF: "today" },
+      { MAX_RELEASE_DOCTOR_DEPRECATION_AS_OF: "today" },
     ],
   ])("leaves %s unchanged", (_label, argv, overrides) => {
     const before = [...argv];

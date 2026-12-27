@@ -117,7 +117,7 @@ describe("createChildAdapter", () => {
     spawnMock.mockReset();
     signalMock.mockReset().mockImplementation((_pid, _signal, options) => options?.onComplete?.());
     decoderMock.mockReset().mockImplementation(() => ({ decode, flush: () => "" }));
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
   });
 
   it.each([false, true])(
@@ -571,7 +571,7 @@ describe("createPtyAdapter", () => {
   it("prefers the explicit child TERM without merging the Windows ambient env", async () => {
     setPlatform("win32");
     vi.stubEnv("TERM", "ambient-term");
-    vi.stubEnv("AUROTRONE_PTY_TEST_SENTINEL", "ambient");
+    vi.stubEnv("MAX_PTY_TEST_SENTINEL", "ambient");
     await setupPty({
       shell: "powershell.exe",
       args: ["-NoLogo"],

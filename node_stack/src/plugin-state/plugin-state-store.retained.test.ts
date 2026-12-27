@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, vi } from "vitest";
 import { useSqliteWorkerFault } from "../../test/helpers/sqlite-worker-fault.js";
-import type { GatewayRequestHandlerOptions, AurotronePluginApi } from "../plugin-sdk/core.js";
+import type { GatewayRequestHandlerOptions, MaxPluginApi } from "../plugin-sdk/core.js";
 import type {
   OpenKeyedStoreOptions,
   OpenRetainedKeyedStoreOptions,
 } from "../plugin-sdk/plugin-state-runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   keyedStore,
   observePluginStateReads,
@@ -34,7 +34,7 @@ const syncStore = <T>(options: Partial<OpenKeyedStoreOptions>) =>
 const invalid = (promise: Promise<unknown>) =>
   expect(promise).rejects.toMatchObject({ code: "PLUGIN_STATE_INVALID_INPUT" });
 const reopen = async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 };
 
@@ -81,7 +81,7 @@ describe("plugin-state-store.retained", () => {
     createdAt,
   });
   const pairs = (ids: number[]) => ids.map((id) => ({ sourceKey: String(id), targetKey: key(id) }));
-  const query = (sql: string) => openAurotroneStateDatabase().db.prepare(sql);
+  const query = (sql: string) => openMaxStateDatabase().db.prepare(sql);
   const snapshot = () =>
     query(
       "SELECT * FROM plugin_state_entries WHERE plugin_id = ? ORDER BY namespace, entry_key",
@@ -190,7 +190,7 @@ describe("plugin-state-store.retained", () => {
       canonical(key(64), { id: -2 }, 2, Date.now() - 1_000),
     ]);
     const before = snapshot();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const source = open<{ id: number }>({ namespace: "history", maxEntries: 100 });
     const retained = open<{ id: number }>();
     expect(await retained.moveEntriesFrom({ namespace: "history", entries: [] })).toBe(0);
@@ -209,9 +209,9 @@ describe("plugin-state-store.retained", () => {
       });
       moveFault.disable();
       expect(commits).toBe(0);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(snapshot()).toEqual(before);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
 
       expect(await source.lookup("0")).toEqual({ id: 0 });
       expect(await retained.lookup(key(1))).toBeUndefined();
@@ -329,7 +329,7 @@ describe("plugin-state-store.expiry", () => {
   }
 
   function expiredCount() {
-    return openAurotroneStateDatabase()
+    return openMaxStateDatabase()
       .db.prepare("SELECT count(*) AS count FROM plugin_state_entries WHERE expires_at <= ?")
       .get(Date.now())?.count;
   }
@@ -380,7 +380,7 @@ type Profile = Pick<
   "profileId"
 >;
 
-function openPreferences(state: Pick<AurotronePluginApi["runtime"]["state"], "openKeyedStoreV2">) {
+function openPreferences(state: Pick<MaxPluginApi["runtime"]["state"], "openKeyedStoreV2">) {
   const store = state.openKeyedStoreV2<Preferences>({
     namespace: "ui-choices",
     retention: "retained",
@@ -420,7 +420,7 @@ it("reopens plugin UI defaults only for the saving Gateway profile and supports 
       openKeyedStoreV2: (options) =>
         runtime.openKeyedStoreV2({
           ...options,
-          env: { ...state.env, AUROTRONE_STATE_DIR: state.path(gateway) },
+          env: { ...state.env, MAX_STATE_DIR: state.path(gateway) },
         }),
     });
   };

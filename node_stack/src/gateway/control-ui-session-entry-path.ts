@@ -1,16 +1,16 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import { parseControlUiSessionPath } from "@aurotrone/session-url-contract/parse";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
+import { parseControlUiSessionPath } from "@max/session-url-contract/parse";
 
 const RETURN_PATH_QUERY_VALIDATORS = new Map<string, (value: string) => boolean>([
   ["dashboard", (value) => value === "expanded"],
   ["draft", () => true],
   ["message", (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value)],
   ["transcript", (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value)],
-  ["aurotrone_mount_recovery", (value) => /^[0-9]+$/u.test(value)],
-  ["__aurotroneSessionFacePreference", (value) => value === "1"],
-  ["__aurotroneComposerFocus", (value) => value === "1"],
+  ["max_mount_recovery", (value) => /^[0-9]+$/u.test(value)],
+  ["__maxSessionFacePreference", (value) => value === "1"],
+  ["__maxComposerFocus", (value) => value === "1"],
   [
-    "__aurotroneSessionKey",
+    "__maxSessionKey",
     (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value),
   ],
 ]);
@@ -20,7 +20,7 @@ export function isControlUiSessionReturnPathQueryKey(key: string): boolean {
 }
 
 export function controlUiSessionEntryPath(basePath: string): string {
-  return `${basePath}/__aurotrone__/session-entry`;
+  return `${basePath}/__max__/session-entry`;
 }
 
 export function parseControlUiSessionReturnPath(value: string, basePath: string) {

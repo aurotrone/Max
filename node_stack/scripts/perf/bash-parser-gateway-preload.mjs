@@ -27,7 +27,7 @@ const emit = (phase, extra = {}) => {
   console.log(`BASH_PARSER_MEMORY ${JSON.stringify(value)}`);
   return value;
 };
-globalThis.aurotroneBashParserMemoryObserver = {
+globalThis.maxBashParserMemoryObserver = {
   beforeLoad() {
     emit("before-first-load");
   },
@@ -74,15 +74,15 @@ registerHooks({
       source: source
         .replace(
           load,
-          (match) => `${match} globalThis.aurotroneBashParserMemoryObserver.beforeLoad();`,
+          (match) => `${match} globalThis.maxBashParserMemoryObserver.beforeLoad();`,
         )
         .replace(
           init,
-          "await TreeSitter.Parser.init({ onRuntimeInitialized() { globalThis.aurotroneBashParserMemoryObserver.initialized(this); } });",
+          "await TreeSitter.Parser.init({ onRuntimeInitialized() { globalThis.maxBashParserMemoryObserver.initialized(this); } });",
         )
         .replace(
           afterParse,
-          (match) => `globalThis.aurotroneBashParserMemoryObserver.parsed(source.length); ${match}`,
+          (match) => `globalThis.maxBashParserMemoryObserver.parsed(source.length); ${match}`,
         ),
     };
   },
@@ -94,7 +94,7 @@ if (isMainThread) {
   setInterval(() => emit("minute"), 60_000).unref();
   process.on("message", (message) => {
     if (
-      message?.channel !== "aurotrone-gateway-bench-profile" ||
+      message?.channel !== "max-gateway-bench-profile" ||
       message.kind !== "diagnostics" ||
       message.captureId !== "whole-soak"
     ) {

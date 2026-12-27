@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { measureGatewayBootstrapStep } from "../cli/startup-trace.js";
 import type { DoctorStartupMigration } from "../commands/doctor-startup-migrations.js";
 import type { LegacyConfigUpdatePlan } from "../commands/doctor/legacy-config-repair.js";
@@ -21,7 +21,7 @@ import { sqliteErrorCode } from "../infra/sqlite-error-diagnostics.js";
 import type { LegacyStateDetection } from "../infra/state-migrations.types.js";
 import { resolveRuntimeServiceBuildId, resolveRuntimeServiceCommit, VERSION } from "../version.js";
 import { readConfigMachineState } from "./config-machine-state.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 import {
   discoverDatabases,
   expectedVersion,
@@ -156,7 +156,7 @@ export async function upgradeStateDirectory(params: {
   let convergenceClean = true;
   const warnMigration = (id: string, error: unknown) => {
     convergenceClean = false;
-    log.warn(`${id}: ${formatErrorMessage(error)} Run aurotrone doctor --fix. Startup will retry.`);
+    log.warn(`${id}: ${formatErrorMessage(error)} Run max doctor --fix. Startup will retry.`);
   };
   let convergedBuild: string | undefined;
   if (snapshot.valid && buildId) {
@@ -264,7 +264,7 @@ export async function upgradeStateDirectory(params: {
     );
     if (warnings.length > 0) {
       for (const warning of warnings) {
-        log.warn(`config migration: ${warning.message} Run aurotrone doctor --fix.`);
+        log.warn(`config migration: ${warning.message} Run max doctor --fix.`);
       }
     }
   }
@@ -291,7 +291,7 @@ export async function upgradeStateDirectory(params: {
           );
       if (readOnly || mountRefusal) {
         log.warn(
-          `config migration: The valid config is ${readOnly ? "read-only" : "a single-file mount"}; its write was skipped. Pending changes: ${(configRepair?.changes ?? includeRepair?.changes ?? []).join("; ")} Run aurotrone doctor --fix after making it writable.`,
+          `config migration: The valid config is ${readOnly ? "read-only" : "a single-file mount"}; its write was skipped. Pending changes: ${(configRepair?.changes ?? includeRepair?.changes ?? []).join("; ")} Run max doctor --fix after making it writable.`,
         );
         configRepair = null;
         includeRepair = undefined;
@@ -320,7 +320,7 @@ export async function upgradeStateDirectory(params: {
       reason: `The config is invalid (${snapshot.issues
         .slice(0, 3)
         .map((issue) => `${issue.path}: ${issue.message}`)
-        .join("; ")}). Run aurotrone config validate before retrying the update.`,
+        .join("; ")}). Run max config validate before retrying the update.`,
     };
   }
   const config = configRepair?.config ?? includeRepair?.config ?? snapshot.config;
@@ -391,7 +391,7 @@ export async function upgradeStateDirectory(params: {
         }
         if (restore && !skipMigration) {
           if (includeRepair && includeTarget && !isUpgradeRestorePath(stateDir, includeTarget)) {
-            const reason = `The release trial cannot restore changed included config ${includeTarget}. Run aurotrone doctor --fix before retrying the update. Nothing live was changed.`;
+            const reason = `The release trial cannot restore changed included config ${includeTarget}. Run max doctor --fix before retrying the update. Nothing live was changed.`;
             if (bestEffortOnly) {
               warnMigration("included config migration", reason);
               return { status: "current" };
@@ -408,8 +408,8 @@ export async function upgradeStateDirectory(params: {
           }
         }
         if (!skipMigration) {
-          const { closeAurotroneStateDatabaseAsync } = await import("./aurotrone-state-db-cache.js");
-          await closeAurotroneStateDatabaseAsync();
+          const { closeMaxStateDatabaseAsync } = await import("./max-state-db-cache.js");
+          await closeMaxStateDatabaseAsync();
         }
         const migrationPaths = new Set(
           dataMigrations.flatMap((owner) => (owner.prepareBackup ? owner.databasePaths : [])),
@@ -439,7 +439,7 @@ export async function upgradeStateDirectory(params: {
             stateDir,
             restore?.generation ?? buildId ?? VERSION,
             () => [
-              ...readPinnedVersions(path.join(stateDir, "state", "aurotrone.sqlite")),
+              ...readPinnedVersions(path.join(stateDir, "state", "max.sqlite")),
               ...(restore?.existing?.files.flatMap(({ preimage }) =>
                 preimage ? [preimage] : [],
               ) ?? []),
@@ -488,19 +488,19 @@ export async function upgradeStateDirectory(params: {
             logStateMigrationResult,
             throwIfDoctorStateMigrationRefused,
           },
-          { closeAurotroneStateDatabaseAsync },
+          { closeMaxStateDatabaseAsync },
           { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION },
-          { openAurotroneStateDatabaseForDoctor, prepareAurotroneStateDatabaseSchema },
-          { admitAurotroneMaintenanceLiveAuthorityReads },
+          { openMaxStateDatabaseForDoctor, prepareMaxStateDatabaseSchema },
+          { admitMaxMaintenanceLiveAuthorityReads },
           { writeConfigMachineStateAsync },
         ] = await Promise.all([
           import("../commands/doctor-migration-backup.js"),
           import("../infra/update-doctor-migration-attribution.js"),
           import("../infra/state-migrations.messages.js"),
-          import("./aurotrone-state-db-cache.js"),
-          import("./aurotrone-state-db-contract.js"),
-          import("./aurotrone-state-db.js"),
-          import("./aurotrone-state-maintenance-context.js"),
+          import("./max-state-db-cache.js"),
+          import("./max-state-db-contract.js"),
+          import("./max-state-db.js"),
+          import("./max-state-maintenance-context.js"),
           import("./config-machine-state-async.js"),
         ]);
         const migrationResult = await runWithDoctorMigrationBackup(
@@ -538,7 +538,7 @@ export async function upgradeStateDirectory(params: {
             try {
               for (const target of outdated.filter((entry) => entry.kind === "state")) {
                 if (target.engine === "sqlite") {
-                  const prepared = await prepareAurotroneStateDatabaseSchema(
+                  const prepared = await prepareMaxStateDatabaseSchema(
                     { path: target.path, env },
                     "doctor-preparation",
                   );
@@ -547,7 +547,7 @@ export async function upgradeStateDirectory(params: {
                     throw new Error(prepared.warnings.join("\n"));
                   }
                 }
-                await openAurotroneStateDatabaseForDoctor({
+                await openMaxStateDatabaseForDoctor({
                   path: target.path,
                   env,
                   ...(target.version < CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION
@@ -561,11 +561,11 @@ export async function upgradeStateDirectory(params: {
                 const [
                   { openAgentEngineStore },
                   { withAgentDatabaseMaintenanceLease },
-                  { ensureAurotroneAgentDatabaseSchema },
+                  { ensureMaxAgentDatabaseSchema },
                 ] = await Promise.all([
-                  import("./aurotrone-agent-db-engine.js"),
-                  import("./aurotrone-agent-db-maintenance-lease.js"),
-                  import("./aurotrone-agent-db-schema.js"),
+                  import("./max-agent-db-engine.js"),
+                  import("./max-agent-db-maintenance-lease.js"),
+                  import("./max-agent-db-schema.js"),
                 ]);
                 await withAgentDatabaseMaintenanceLease(
                   { env, processBound: true, schemaPolicy: "existing" },
@@ -585,7 +585,7 @@ export async function upgradeStateDirectory(params: {
                             engine.close();
                           }
                         } else {
-                          ensureAurotroneAgentDatabaseSchema(database, {
+                          ensureMaxAgentDatabaseSchema(database, {
                             agentId: target.agentId!,
                             path: target.path,
                             env,
@@ -608,7 +608,7 @@ export async function upgradeStateDirectory(params: {
                   },
                 );
               }
-              admitAurotroneMaintenanceLiveAuthorityReads(resolveAurotroneStateSqlitePath(env));
+              admitMaxMaintenanceLiveAuthorityReads(resolveMaxStateSqlitePath(env));
               if (
                 protectedTargets.length > 0 ||
                 (!snapshot.valid && (configRepair || includeRepair)) ||
@@ -705,7 +705,7 @@ export async function upgradeStateDirectory(params: {
                 }
               }
             } finally {
-              await closeAurotroneStateDatabaseAsync();
+              await closeMaxStateDatabaseAsync();
             }
             if (restampConfig) {
               const { replaceConfigFile } = await import("../config/mutate.js");
@@ -796,7 +796,7 @@ export async function upgradeStateDirectory(params: {
                 migrationName = owner.id;
                 if (owner.pending === "undecidable") {
                   workDeferred = true;
-                  log.warn(`${owner.id}: migration needs your choice. Run aurotrone doctor.`);
+                  log.warn(`${owner.id}: migration needs your choice. Run max doctor.`);
                   continue;
                 }
                 const migrated = await measureStateUpgradeStep("automation-apply", owner.apply);
@@ -809,7 +809,7 @@ export async function upgradeStateDirectory(params: {
                 "Startup convergence stopped; earlier migration changes remain committed. The next start will retry.",
               );
             } finally {
-              await closeAurotroneStateDatabaseAsync();
+              await closeMaxStateDatabaseAsync();
             }
             completeRestore?.();
             if (
@@ -829,7 +829,7 @@ export async function upgradeStateDirectory(params: {
               } catch (error) {
                 warnMigration("converged build record", error);
               } finally {
-                await closeAurotroneStateDatabaseAsync();
+                await closeMaxStateDatabaseAsync();
               }
             }
             return { status: upgraded ? "upgraded" : "current" };

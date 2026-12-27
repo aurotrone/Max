@@ -37,7 +37,7 @@ function channel() {
   return value;
 }
 const acknowledge = (port: MessagePort, ticket: string) =>
-  port.postMessage({ type: "aurotrone:widget-host-init-ack", ticket }, []);
+  port.postMessage({ type: "max:widget-host-init-ack", ticket }, []);
 function scopedFetch(matches: (url: string) => boolean, fetchMock: typeof fetch) {
   const original = globalThis.fetch.bind(globalThis);
   return (input: RequestInfo | URL, init?: RequestInit) => {
@@ -103,9 +103,9 @@ function createHost(
     const initialized = nextMessage(
       port2,
       (event) =>
-        event.data?.type === "aurotrone:widget-host-init" && typeof event.data.ticket === "string",
+        event.data?.type === "max:widget-host-init" && typeof event.data.ticket === "string",
     );
-    send({ type: "aurotrone:widget-bridge-port-offer" }, [port1]);
+    send({ type: "max:widget-bridge-port-offer" }, [port1]);
     acknowledge(port2, (await initialized).data.ticket);
     return port2;
   };
@@ -122,14 +122,14 @@ const request = (
   method = "data.read",
   params: Record<string, unknown> = { bindingId: "health" },
   ticket = "ticket",
-) => ({ type: "aurotrone:widget-bridge-request", id, method, params, ticket });
+) => ({ type: "max:widget-bridge-request", id, method, params, ticket });
 const state = (id: string, phase: string, ticket = "ticket") =>
   request(id, "state.emit", { payload: { phase } }, ticket);
 const prompt = (id: string, text: string) => request(id, "prompt.send", { text });
 async function sendRequest(port: MessagePort, data: Record<string, unknown>) {
   const response = nextMessage(
     port,
-    (event) => event.data?.type === "aurotrone:widget-bridge-response" && event.data.id === data.id,
+    (event) => event.data?.type === "max:widget-bridge-response" && event.data.id === data.id,
   );
   port.postMessage(data, []);
   return (await response).data as Record<string, unknown>;
@@ -197,7 +197,7 @@ describe("BoardWidgetSandboxHost", () => {
       });
       const { port1, port2 } = channel();
       const close = vi.spyOn(port1, "close");
-      f.send({ type: "aurotrone:widget-bridge-port-offer" }, [port1]);
+      f.send({ type: "max:widget-bridge-port-offer" }, [port1]);
       if (mode === "passive") {
         expect(close).toHaveBeenCalledOnce();
       } else {
@@ -211,9 +211,9 @@ describe("BoardWidgetSandboxHost", () => {
     const c = promptClient();
     const f = createHost({
       client: c,
-      resolveFrameUrl: () => "/__aurotrone__/board/weather?bt=ticket",
+      resolveFrameUrl: () => "/__max__/board/weather?bt=ticket",
       onRendered: vi.fn(),
-      controlUiBaseUrl: "https://control.example/aurotrone",
+      controlUiBaseUrl: "https://control.example/max",
     });
     await called(f.fetchMock);
     expect(f.post).not.toHaveBeenCalled();
@@ -221,7 +221,7 @@ describe("BoardWidgetSandboxHost", () => {
     f.ready();
     await called(f.onLoaded);
     expect(f.fetchMock).toHaveBeenCalledWith(
-      "https://gateway.example/__aurotrone__/board/weather?bt=ticket",
+      "https://gateway.example/__max__/board/weather?bt=ticket",
       { cache: "no-store", signal: expect.any(AbortSignal) },
     );
     expect(f.post).toHaveBeenCalledWith(
@@ -252,11 +252,11 @@ describe("BoardWidgetSandboxHost", () => {
     await Promise.resolve();
     expect(c.request).not.toHaveBeenCalled();
     const port = await f.port();
-    f.send({ type: "aurotrone:widget-bridge-ready" });
+    f.send({ type: "max:widget-bridge-ready" });
     expect(f.messages).toContainEqual({
-      type: "aurotrone:widget-host-init",
+      type: "max:widget-host-init",
       ticket: "ticket",
-      controlUiBaseUrl: "https://control.example/aurotrone",
+      controlUiBaseUrl: "https://control.example/max",
     });
     port.postMessage(data, []);
     await vi.waitFor(() =>
@@ -311,7 +311,7 @@ describe("BoardWidgetSandboxHost", () => {
       const f = await readyHost({
         widget: widget({ viewGeneration: generation }),
         client: promptClient(),
-        resolveFrameUrl: () => "/__aurotrone__/board/" + session + "/weather/index.html?bt=ticket",
+        resolveFrameUrl: () => "/__max__/board/" + session + "/weather/index.html?bt=ticket",
       });
       f.frame.checkVisibility = () => true;
       activeFrame = f.frame;
@@ -328,7 +328,7 @@ describe("BoardWidgetSandboxHost", () => {
   });
   it("opens widget links only from the adopted wrapper port and ticket", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxLink: { postMessage } } });
     stubDashboardActivation();
     const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
     const f = await readyHost({ client: client() });
@@ -345,7 +345,7 @@ describe("BoardWidgetSandboxHost", () => {
     const forgedReplies: unknown[] = [];
     forged.port2.addEventListener("message", (event) => forgedReplies.push(event.data));
     const closeForged = vi.spyOn(forged.port1, "close");
-    f.send({ type: "aurotrone:widget-bridge-port-offer" }, [forged.port1]);
+    f.send({ type: "max:widget-bridge-port-offer" }, [forged.port1]);
     expect(closeForged).toHaveBeenCalledOnce();
     forged.port2.postMessage(link("forged-port"), []);
     await rejectRequest(
@@ -362,7 +362,7 @@ describe("BoardWidgetSandboxHost", () => {
   });
   it("opens native widget links only on activation reported by that widget's sandbox frame", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxLink: { postMessage } } });
     stubDashboardActivation();
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const f = await readyHost({ client: client() });
@@ -407,7 +407,7 @@ describe("BoardWidgetSandboxHost", () => {
     "opens nothing for a widget link %s while its activation query is pending",
     async (_, retire) => {
       const postMessage = vi.fn();
-      vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
+      vi.stubGlobal("webkit", { messageHandlers: { maxLink: { postMessage } } });
       const activation = stubDashboardActivation();
       const open = vi
         .spyOn(window, "open")
@@ -483,7 +483,7 @@ describe("BoardWidgetSandboxHost", () => {
       f.update({ client: next, connected: true });
       await vi.waitFor(() =>
         expect(f.messages).toContainEqual({
-          type: "aurotrone:widget-bridge-response",
+          type: "max:widget-bridge-response",
           id: "old-client",
           ok: false,
           error: "Gateway connection changed",
@@ -502,7 +502,7 @@ describe("BoardWidgetSandboxHost", () => {
       const renewal = nextMessage(
         port,
         (event) =>
-          event.data?.type === "aurotrone:widget-host-init" &&
+          event.data?.type === "max:widget-host-init" &&
           event.data.ticket === "renewed-ticket",
       );
       f.update({ client: next, widget: widget({ viewTicket: "renewed-ticket" }) });

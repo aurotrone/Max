@@ -3,7 +3,7 @@ import { installTmpDirHarness } from "./test-helpers.js";
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY ?? "";
 const HAS_OPENAI_KEY = Boolean(process.env.OPENAI_API_KEY);
-const liveEnabled = HAS_OPENAI_KEY && process.env.AUROTRONE_LIVE_TEST === "1";
+const liveEnabled = HAS_OPENAI_KEY && process.env.MAX_LIVE_TEST === "1";
 const describeLive = liveEnabled ? describe : describe.skip;
 
 class OpenAIEmbeddingCallCounter {
@@ -26,7 +26,7 @@ class OpenAIEmbeddingCallCounter {
 }
 
 describeLive("memory plugin live tests", () => {
-  const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-live-" });
+  const { getDbPath } = installTmpDirHarness({ prefix: "max-memory-live-" });
 
   test("memory tools work end-to-end", async () => {
     const { default: memoryPlugin } = await import("./index.js");

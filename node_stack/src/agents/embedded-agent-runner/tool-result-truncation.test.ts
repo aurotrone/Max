@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { estimateStringChars } from "@aurotrone/normalization-core/cjk-chars";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import type { AssistantMessage, ToolResultMessage, UserMessage } from "aurotrone/plugin-sdk/llm";
+import { estimateStringChars } from "@max/normalization-core/cjk-chars";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import type { AssistantMessage, ToolResultMessage, UserMessage } from "max/plugin-sdk/llm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convertToLlm } from "../../../packages/agent-core/src/harness/messages.js";
 import { buildOpenAIResponsesParams } from "../../../packages/ai/src/transports/openai-responses-params-internal.js";

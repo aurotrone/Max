@@ -50,7 +50,7 @@ function parsePidPair(output: string, track = false): [number, number] {
 
 afterEach(async () => {
   vi.useRealTimers();
-  delete process.env.AUROTRONE_SERVICE_MARKER;
+  delete process.env.MAX_SERVICE_MARKER;
   activePids.forEach((pid) => killPidIfAlive(pid));
   await waitFor(() => [...activePids].every((pid) => !isAlive(pid))).catch(() => {});
   activePids.clear();
@@ -96,7 +96,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
     "settles a scheduled pipe write only after possible delivery (relay=$relay, partial=$partial)",
     async ({ relay, partial }, { signal, onTestFinished }) => {
       if (relay && process.platform !== "linux") {
-        process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+        process.env.MAX_SERVICE_MARKER = "max";
       }
       const marker = path.join(tempDirs.make("cli-input-"), "pid");
       const onInputSubmitted = vi.fn();
@@ -112,7 +112,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
           marker,
         ],
         exactEnv: relay ? undefined : true,
-        env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+        env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
         input: "x".repeat(1024 * 1024),
         prepareInput: partial
           ? undefined
@@ -136,7 +136,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
       const run = await createProcessSupervisor().spawn({
         mode: "child",
         argv: ["/bin/sh", "-c", 'echo "$PPID"; /bin/cat /proc/self/oom_score_adj & wait', "notice"],
-        env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+        env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
         input: "",
         onInputSubmitted: vi.fn(),
       });
@@ -156,7 +156,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
         .spawn({
           mode: "child",
           argv: [path.join(tempDirs.make("missing-cli-"), "missing")],
-          env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+          env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
           input: input === "stdin" ? "prompt" : "",
           resolveArgs: () => (input === "argv" ? ["prompt"] : []),
           onInputSubmitted,
@@ -176,7 +176,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
     "preserves caller-selected argv0 through the %s path",
     async (mode) => {
       if (mode === "service-managed") {
-        process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+        process.env.MAX_SERVICE_MARKER = "max";
       }
       const executableAlias = "/synthetic/claude-shim";
       const run = await createProcessSupervisor().spawn({
@@ -198,8 +198,8 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
   it("preserves construction cleanup uncertainty while the real command self-cleans", async ({
     signal,
   }) => {
-    process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
-    const cwd = tempDirs.make("aurotrone-service-secret-construction-");
+    process.env.MAX_SERVICE_MARKER = "max";
+    const cwd = tempDirs.make("max-service-secret-construction-");
     const pidPath = path.join(cwd, "command.pid");
     const termPath = path.join(cwd, "command.term.pid");
     const command = `
@@ -257,7 +257,7 @@ describeSpawnTransports(
     it.each(["manual-cancel", "no-output-timeout"] as const)(
       "removes the group before returning %s",
       async (reason) => {
-        process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+        process.env.MAX_SERVICE_MARKER = "max";
         vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
         const supervisor = createProcessSupervisor();
         let output = "";
@@ -399,7 +399,7 @@ describeSpawnTransports(
     );
 
     it("flushes streamed and buffered UTF-8 without changing raw output", async () => {
-      process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+      process.env.MAX_SERVICE_MARKER = "max";
       let streamed = "";
       const raw: Buffer[] = [];
       const supervisor = createProcessSupervisor();
@@ -425,7 +425,7 @@ describeSpawnTransports(
     });
 
     it("reports startup failure before secret-pipe failure without an unhandled rejection", async () => {
-      process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+      process.env.MAX_SERVICE_MARKER = "max";
       const onUnhandled = vi.fn();
       process.on("unhandledRejection", onUnhandled);
       try {
@@ -448,7 +448,7 @@ describeSpawnTransports(
       "keeps reopenable secret input distinct from stdin and lifecycle channels (%s)",
       async (mode) => {
         if (mode === "service") {
-          process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+          process.env.MAX_SERVICE_MARKER = "max";
         }
         const adapter = await startNode(
           `const fs = require("node:fs");
@@ -472,9 +472,9 @@ describeSpawnTransports(
     );
 
     it("fails closed when the service host exits", async () => {
-      const tempDir = tempDirs.make("aurotrone-service-child-host-");
+      const tempDir = tempDirs.make("max-service-child-host-");
       const source = `
-        process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
+        process.env.MAX_SERVICE_MARKER = "max";
         ${await serviceChildHostTransportPrelude(tempDir)}
         const { createChildAdapter } = await import(${JSON.stringify(new URL("./child.ts", import.meta.url).href)});
         const { adapter, ready } = await withTransport(() => createChildAdapter({

@@ -7,7 +7,7 @@ import type {
   WorkboardSessionPlacement,
   WorkboardSessionsBoard,
   WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import type { SessionReferenceEdits } from "./sessions-board-references.js";
 
 export type WorkboardWriteAuthority = <T>(

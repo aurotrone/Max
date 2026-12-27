@@ -30,8 +30,8 @@ beforeEach(() => {
 });
 
 function configFile(config: unknown, base?: string): string {
-  const dir = tempDirs.make("aurotrone-gateway-dispatch-config-");
-  const configPath = path.join(dir, "aurotrone.json5");
+  const dir = tempDirs.make("max-gateway-dispatch-config-");
+  const configPath = path.join(dir, "max.json5");
   if (base !== undefined) {
     fs.writeFileSync(path.join(dir, "gateway-base.json5"), base);
   }
@@ -45,18 +45,18 @@ it("reads only gateway dispatch fields from JSON5 config with includes and env v
   const configPath = configFile(
     `{
       $include: "./gateway-base.json5",
-      env: { vars: { AUROTRONE_GATEWAY_TOKEN: "inline-token" } },
+      env: { vars: { MAX_GATEWAY_TOKEN: "inline-token" } },
       agents: { defaults: { timeoutSeconds: 42 }, entries: { ops: {} } },
       plugins: { allow: ["vault"], entries: { vault: { enabled: true } },
         load: { paths: ["./plugins/vault"] } },
       session: { mainKey: "main-ops", store: "./sessions.json" },
     }`,
     `{
-      gateway: { port: 18888, auth: { mode: "token", token: "\${AUROTRONE_GATEWAY_TOKEN}" } },
+      gateway: { port: 18888, auth: { mode: "token", token: "\${MAX_GATEWAY_TOKEN}" } },
       models: { providers: { expensive: { apiKey: "\${MISSING_MODEL_KEY}" } } },
     }`,
   );
-  const env = { AUROTRONE_CONFIG_PATH: configPath };
+  const env = { MAX_CONFIG_PATH: configPath };
   const config = readGatewayDispatchConfig({ env });
   expect(config).toMatchObject({
     gateway: { port: 18888, auth: { mode: "token", token: "inline-token" } },
@@ -130,17 +130,17 @@ it.each([
 it("loads only gateway credential shell env keys on explicit fallback", async () => {
   const configPath = configFile({
     env: { shellEnv: { enabled: true, timeoutMs: 123 } },
-    gateway: { auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" } },
+    gateway: { auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" } },
   });
-  const env: NodeJS.ProcessEnv = { AUROTRONE_CONFIG_PATH: configPath };
+  const env: NodeJS.ProcessEnv = { MAX_CONFIG_PATH: configPath };
   shellEnvMocks.loadShellEnvFallback.mockImplementation(({ env: targetEnv }) => {
-    targetEnv.AUROTRONE_GATEWAY_TOKEN = "shell-token";
-    return ["AUROTRONE_GATEWAY_TOKEN"];
+    targetEnv.MAX_GATEWAY_TOKEN = "shell-token";
+    return ["MAX_GATEWAY_TOKEN"];
   });
   const config = await readGatewayDispatchConfigWithShellEnvFallback({ env });
   expect(shellEnvMocks.loadShellEnvFallback).toHaveBeenCalledWith({
     env,
-    expectedKeys: ["AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"],
+    expectedKeys: ["MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD"],
     timeoutMs: 123,
   });
   expect(config.gateway?.auth).toMatchObject({ mode: "token", token: "shell-token" });

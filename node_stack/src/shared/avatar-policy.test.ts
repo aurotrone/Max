@@ -15,12 +15,12 @@ describe("avatar policy", () => {
     expect(isAvatarHttpUrl("https://example.com/avatar.png")).toBe(true);
     expect(isAvatarHttpUrl("ftp://example.com/avatar.png")).toBe(false);
     expect(hasAvatarUriScheme("slack://avatar")).toBe(true);
-    expect(isWindowsAbsolutePath("C:\\\\avatars\\\\aurotrone.png")).toBe(true);
+    expect(isWindowsAbsolutePath("C:\\\\avatars\\\\max.png")).toBe(true);
   });
 
   it("detects avatar-like path strings", () => {
-    expect(looksLikeAvatarPath("avatars/aurotrone.svg")).toBe(true);
-    expect(looksLikeAvatarPath("aurotrone.webp")).toBe(true);
+    expect(looksLikeAvatarPath("avatars/max.svg")).toBe(true);
+    expect(looksLikeAvatarPath("max.webp")).toBe(true);
     expect(looksLikeAvatarPath("avatar.ico")).toBe(true);
     expect(looksLikeAvatarPath("A")).toBe(false);
   });

@@ -1,13 +1,13 @@
-# Mattermost Aurotrone channel
+# Mattermost Max channel
 
-Official Aurotrone channel plugin for Mattermost.
+Official Max channel plugin for Mattermost.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/mattermost
+max plugins install @max/mattermost
 ```
 
 ## Docs
 
-See `docs/channels/mattermost.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/channels/mattermost`.
+See `docs/channels/mattermost.md` in the Max repository, or the published docs at `https://docs.max.ai/channels/mattermost`.

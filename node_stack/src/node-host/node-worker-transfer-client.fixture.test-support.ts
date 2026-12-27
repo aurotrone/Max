@@ -33,7 +33,7 @@ export function manifestFixture(
 
 export async function writeManifest(root: string, raw: string) {
   const hash = digest(raw);
-  const manifestDir = path.join(root, ".aurotrone-worker", "manifests");
+  const manifestDir = path.join(root, ".max-worker", "manifests");
   await fs.mkdir(manifestDir, { recursive: true });
   await fs.writeFile(path.join(manifestDir, `${hash}.json`), raw);
   return hash;

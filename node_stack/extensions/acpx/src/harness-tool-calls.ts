@@ -3,13 +3,13 @@ import {
   createAgentHarnessToolCallMessage,
   createAgentHarnessToolResultMessage,
   truncateNativeToolTranscriptText,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   projectAgentToolActivity,
   type AgentHarnessAttemptParamsV2,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type ToolCallEvent = Extract<AcpRuntimeEvent, { type: "tool_call" }>;
 type AgentEvent = Parameters<NonNullable<AgentHarnessAttemptParamsV2["onAgentEvent"]>>[0];
@@ -45,14 +45,14 @@ function readOutput(event: ToolCallEvent): string | undefined {
 export function createAcpToolCallProjection(params: {
   label: string;
   emit: (event: AgentEvent) => Promise<void>;
-  aurotroneToolTitles?: ReadonlyMap<string, string>;
+  maxToolTitles?: ReadonlyMap<string, string>;
   /** Reports whether assistant text was published since the previous tool start. */
   takeFollowsAssistantText?: () => boolean;
 }) {
   const calls = new Map<string, ToolCall>();
-  const names = new Set(params.aurotroneToolTitles?.values());
+  const names = new Set(params.maxToolTitles?.values());
   const unwrap = (ev: ToolCallEvent, input?: Record<string, unknown>, call?: ToolCall) => {
-    if ((ev.kind ?? call?.transportKind) === "execute" && input?.ServerName === "aurotrone") {
+    if ((ev.kind ?? call?.transportKind) === "execute" && input?.ServerName === "max") {
       const name = typeof input.ToolName === "string" ? input.ToolName.trim() : "";
       try {
         const raw = input.Arguments;
@@ -68,7 +68,7 @@ export function createAcpToolCallProjection(params: {
       }
     }
     const eager =
-      params.aurotroneToolTitles?.get(ev.title ?? "") ?? (call?.unwrapped ? call.name : undefined);
+      params.maxToolTitles?.get(ev.title ?? "") ?? (call?.unwrapped ? call.name : undefined);
     return eager && input?.ServerName === undefined
       ? { name: eager, args: input ?? {}, complete: Object.keys(input ?? {}).length > 0 }
       : undefined;
@@ -150,7 +150,7 @@ export function createAcpToolCallProjection(params: {
       if (names.size && !call.result && (!call.unwrapped || call.awaitingArgs)) {
         if (
           (event.kind ?? call.transportKind) === "execute" &&
-          rawInput?.ServerName === "aurotrone"
+          rawInput?.ServerName === "max"
         ) {
           call.envelope = !(typeof rawInput.ToolName === "string" && rawInput.ToolName.trim());
         }

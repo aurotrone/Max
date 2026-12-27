@@ -71,16 +71,16 @@ function UnavailableReason(props: {
         <>
           <div>{t("newSession.sessionHostingAction")}</div>
           <code class="new-session-page__command">
-            aurotrone config set nodeHost.workerRuns.enabled true
+            max config set nodeHost.workerRuns.enabled true
           </code>
-          <code class="new-session-page__command">aurotrone node install --force</code>
+          <code class="new-session-page__command">max node install --force</code>
         </>
       ) : props.remediation === "update-device" ? (
         <>
           <div>{t("newSession.updateAction")}</div>
-          <code class="new-session-page__command">aurotrone update</code>
+          <code class="new-session-page__command">max update</code>
           <div>{t("newSession.reconnectAction")}</div>
-          <code class="new-session-page__command">aurotrone node restart</code>
+          <code class="new-session-page__command">max node restart</code>
         </>
       ) : (
         props.reason
@@ -181,7 +181,7 @@ export function SessionMenuItem(props: { item: NativeSessionMenuItem; submitting
   return (
     <>
       {props.item.compact && (!props.item.hideDetails || accessibleBlocker()) ? (
-        <aurotrone-tooltip
+        <max-tooltip
           class="new-session-page__environment-details"
           placement="right-start"
           prop:openOnClick={Boolean(accessibleBlocker() || touchDetails())}
@@ -246,7 +246,7 @@ export function SessionMenuItem(props: { item: NativeSessionMenuItem; submitting
               </>
             )}
           </div>
-        </aurotrone-tooltip>
+        </max-tooltip>
       ) : (
         row()
       )}
@@ -332,7 +332,7 @@ function CloudProfileMenuItem(props: {
   return (
     <>
       {hasSubmenu() ? (
-        <aurotrone-tooltip
+        <max-tooltip
           class="new-session-page__environment-details new-session-page__cloud-config-card"
           placement="right"
           prop:openOnClick={true}
@@ -363,7 +363,7 @@ function CloudProfileMenuItem(props: {
               }}
             />
           </div>
-        </aurotrone-tooltip>
+        </max-tooltip>
       ) : (
         item()
       )}

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   getReplyPayloadMetadata,
   isReplyPayloadStatusNotice,
@@ -53,10 +53,10 @@ async function buildPairingQrAssistantContentBlock(
     renderQrTerminal(qr.setupCode, { small: true }),
   ]);
   return {
-    type: "aurotrone_pairing_qr",
+    type: "max_pairing_qr",
     image_url: imageUrl,
     terminalText,
-    alt: "Aurotrone pairing QR code",
+    alt: "Max pairing QR code",
     expiresAtMs: qr.expiresAtMs,
     sensitive: true,
   };
@@ -190,9 +190,9 @@ export async function buildAssistantReplyContentFromInputs(
     const statusNotice = isReplyPayloadStatusNotice(payload);
     const statusNoticeFields = statusNotice
       ? {
-          aurotroneStatusNotice: true,
+          maxStatusNotice: true,
           ...(getReplyPayloadMetadata(payload)?.modelFallbackNotice
-            ? { aurotroneFallback: true }
+            ? { maxFallback: true }
             : {}),
         }
       : {};

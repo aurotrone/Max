@@ -55,22 +55,22 @@ const CONFIG_ALLOW_EXEC_DESCRIPTION =
 const CONFIG_SET_DESCRIPTION = [
   "Set config values by path (value mode, ref/provider builder mode, or batch JSON mode).",
   "Examples:",
-  formatCliCommand("aurotrone config set gateway.port 19001 --strict-json"),
+  formatCliCommand("max config set gateway.port 19001 --strict-json"),
   formatCliCommand(
-    "aurotrone config set channels.discord.token --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN",
+    "max config set channels.discord.token --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN",
   ),
   formatCliCommand(
-    "aurotrone config set secrets.providers.vault --provider-source file --provider-path /etc/aurotrone/secrets.json --provider-mode json",
+    "max config set secrets.providers.vault --provider-source file --provider-path /etc/max/secrets.json --provider-mode json",
   ),
-  formatCliCommand("aurotrone config set --batch-file ./config-set.batch.json --dry-run"),
+  formatCliCommand("max config set --batch-file ./config-set.batch.json --dry-run"),
 ].join("\n");
 
 const CONFIG_PATCH_DESCRIPTION = [
   "Patch config from a JSON5 object in one validated write.",
   "Objects merge recursively, arrays/scalars replace, and null deletes a path.",
   "Examples:",
-  formatCliCommand("aurotrone config patch --file ./aurotrone.patch.json5 --dry-run"),
-  formatCliCommand("aurotrone config patch --stdin"),
+  formatCliCommand("max config patch --file ./max.patch.json5 --dry-run"),
+  formatCliCommand("max config patch --stdin"),
 ].join("\n");
 
 type ConfigOperationParams = Parameters<
@@ -128,7 +128,7 @@ async function runConfigMutation(
         params: {},
         ...(target === "config"
           ? {}
-          : { recoveryCommand: `aurotrone config get ${quoteCliArg(target)}` }),
+          : { recoveryCommand: `max config get ${quoteCliArg(target)}` }),
         ...(prepared.operations.some(({ setPath }) => setPath[0] === "database")
           ? {
               onForeignOwner: "refuse" as const,
@@ -263,15 +263,15 @@ export async function runConfigGet(opts: { path: string; json?: boolean; runtime
           managedPath.every((segment, index) => parsedPath[index] === segment),
       );
       const message = !isConfigSchemaPath(schema, parsedPath)
-        ? `Unknown config path: ${opts.path}. Run ${formatCliCommand("aurotrone config schema")} to inspect valid paths.`
+        ? `Unknown config path: ${opts.path}. Run ${formatCliCommand("max config schema")} to inspect valid paths.`
         : `Config path is valid but unset: ${opts.path}. ${
             autoManaged
-              ? "This path contains metadata managed automatically by Aurotrone on config writes; it cannot be authored with config set."
+              ? "This path contains metadata managed automatically by Max on config writes; it cannot be authored with config set."
               : resolveIsConfigReadOnly()
                 ? resolveIsNixMode()
                   ? "Set the value in your Nix source, rebuild your deployment, then rerun this command."
                   : "Set the value in your external deployment source, deploy the updated config, then rerun this command."
-                : `The runtime default applies until you set an authored value with ${formatCliCommand(`aurotrone config set ${quoteCliArg(opts.path)} <value>`)}.`
+                : `The runtime default applies until you set an authored value with ${formatCliCommand(`max config set ${quoteCliArg(opts.path)} <value>`)}.`
           }`;
       if (opts.json) {
         writeRuntimeJson(runtime, formatCliJsonFailure(message));
@@ -373,7 +373,7 @@ export function registerConfigCli(program: Command) {
     )
     .option(
       "--dry-run",
-      "Validate changes without writing aurotrone.json (checks run in builder/json/batch modes; exec SecretRefs are skipped unless --allow-exec is set)",
+      "Validate changes without writing max.json (checks run in builder/json/batch modes; exec SecretRefs are skipped unless --allow-exec is set)",
       false,
     )
     .option("--allow-exec", CONFIG_ALLOW_EXEC_DESCRIPTION, false)
@@ -443,7 +443,7 @@ export function registerConfigCli(program: Command) {
     .option("--stdin", "Read a JSON5 config patch object from stdin", false)
     .option(
       "--dry-run",
-      "Validate changes without writing aurotrone.json (checks schema and SecretRef resolvability; exec SecretRefs are skipped unless --allow-exec is set)",
+      "Validate changes without writing max.json (checks schema and SecretRef resolvability; exec SecretRefs are skipped unless --allow-exec is set)",
       false,
     )
     .option("--allow-exec", CONFIG_ALLOW_EXEC_DESCRIPTION, false)
@@ -496,7 +496,7 @@ export function registerConfigCli(program: Command) {
     });
   cmd
     .command("schema")
-    .description("Print the JSON schema for aurotrone.json")
+    .description("Print the JSON schema for max.json")
     .option("--json", "Output JSON", false)
     .action(async (opts: { runtime?: RuntimeEnv } = {}) => {
       const runtime = opts.runtime ?? defaultRuntime;
@@ -521,7 +521,7 @@ export function registerConfigCli(program: Command) {
     .action(async (opts) => {
       const json = Boolean(opts.json);
       const runtime = defaultRuntime;
-      let outputPath = CONFIG_PATH ?? "aurotrone.json";
+      let outputPath = CONFIG_PATH ?? "max.json";
       try {
         const { readConfigSnapshotForEngineSelection } =
           await import("../commands/config-preflight-snapshot.js");
@@ -553,7 +553,7 @@ export function registerConfigCli(program: Command) {
           } else {
             runtime.error(danger(`Config file not found: ${formatConfigFilePath(outputPath)}`));
             runtime.error(
-              `Create one with ${formatCliCommand("aurotrone onboard")} or run ${formatCliCommand("aurotrone doctor --fix")}.`,
+              `Create one with ${formatCliCommand("max onboard")} or run ${formatCliCommand("max doctor --fix")}.`,
             );
           }
           exitCliAfterOutput(runtime, 1);
@@ -570,7 +570,7 @@ export function registerConfigCli(program: Command) {
               };
             });
             writeRuntimeJson(runtime, {
-              ...formatCliJsonFailure(`Aurotrone config is invalid: ${shortPath}`),
+              ...formatCliJsonFailure(`Max config is invalid: ${shortPath}`),
               repairHint: formatInvalidConfigRepairHint(snapshot, "to repair, then retry."),
               valid: false,
               path: outputPath,
@@ -600,7 +600,7 @@ export function registerConfigCli(program: Command) {
               formatInvalidConfigRepairHint(snapshot, "to repair, or fix the keys above manually."),
             );
             runtime.error(
-              `Run ${formatCliCommand("aurotrone config schema")} to inspect supported settings and values, then rerun ${formatCliCommand("aurotrone config validate")}.`,
+              `Run ${formatCliCommand("max config schema")} to inspect supported settings and values, then rerun ${formatCliCommand("max config validate")}.`,
             );
           }
           exitCliAfterOutput(runtime, 1);

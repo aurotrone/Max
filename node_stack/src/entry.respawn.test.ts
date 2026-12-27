@@ -1,6 +1,6 @@
 import childProcess, { type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { CLI_PARENT_BOUND_PRELOAD } from "../cli-parent-lifetime.mjs";
 import { buildCliRespawnPlan, runCliRespawnPlan } from "./entry.respawn.js";
@@ -11,12 +11,12 @@ vi.mock("./process/child-process-bridge.js", async (importOriginal) => ({
   attachChildProcessBridge: vi.fn(),
 }));
 
-const caReady = "AUROTRONE_NODE_EXTRA_CA_CERTS_READY";
+const caReady = "MAX_NODE_EXTRA_CA_CERTS_READY";
 
 type PlanOptions = NonNullable<Parameters<typeof buildCliRespawnPlan>[0]> & { args?: string[] };
 function buildPlan({ args = ["status"], autoNodeExtraCaCerts = "", ...params }: PlanOptions) {
   return buildCliRespawnPlan({
-    argv: ["node", "aurotrone", ...args],
+    argv: ["node", "max", ...args],
     env: {},
     execArgv: [],
     platform: "linux",
@@ -33,7 +33,7 @@ const caPrefix = ["--import", CLI_PARENT_BOUND_PRELOAD];
 const systemCa = "/etc/ssl/certs/ca-certificates.crt";
 const windowsNode = "C:\\Program Files\\nodejs\\node.exe";
 const windowsScript =
-  "C:\\Users\\alice\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\aurotrone.mjs";
+  "C:\\Users\\alice\\AppData\\Roaming\\npm\\node_modules\\max\\max.mjs";
 const windowsTail = [windowsScript, "node.exe", "status"];
 const voltaShim = "/home/alice/.volta/bin/volta-shim";
 
@@ -55,7 +55,7 @@ it.each([
   }
   const withCa = requirePlan({ args, autoNodeExtraCaCerts: systemCa });
   expect(withCa.env.NODE_EXTRA_CA_CERTS).toBe(systemCa);
-  expect(withCa.argv).toEqual(["--import", CLI_PARENT_BOUND_PRELOAD, "aurotrone", ...args]);
+  expect(withCa.argv).toEqual(["--import", CLI_PARENT_BOUND_PRELOAD, "max", ...args]);
 });
 
 it.each(["linux", "win32"] as const)(
@@ -76,7 +76,7 @@ it.each([
   [
     "bare-root startup stays attached to the terminal",
     { args: [], autoNodeExtraCaCerts: systemCa },
-    { argv: [...caPrefix, "aurotrone"], detachForProcessTree: false },
+    { argv: [...caPrefix, "max"], detachForProcessTree: false },
   ],
   [
     "Windows normalization preserves post-script node.exe arguments",
@@ -93,14 +93,14 @@ it.each([
   [
     "Volta shims respawn through node instead of calling the shim",
     {
-      argv: [voltaShim, "/usr/local/bin/aurotrone", "status"],
+      argv: [voltaShim, "/usr/local/bin/max", "status"],
       env: { PATH: "/home/alice/.volta/bin:/usr/bin:/bin" },
       execPath: voltaShim,
       autoNodeExtraCaCerts: systemCa,
     },
     {
       command: "node",
-      argv: [...caPrefix, "/usr/local/bin/aurotrone", "status"],
+      argv: [...caPrefix, "/usr/local/bin/max", "status"],
       detachForProcessTree: true,
     },
   ],
@@ -161,9 +161,9 @@ function mockChild() {
   return { child, spawn, detach };
 }
 it("spawns the standalone plan without adding runtime flags", async () => {
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///app/runtime/");
+  vi.stubGlobal("__maxStandaloneRootUrl", "file:///app/runtime/");
   const plan = requirePlan({
-    argv: [process.execPath, "/app/runtime/aurotrone.mjs", "doctor"],
+    argv: [process.execPath, "/app/runtime/max.mjs", "doctor"],
     platform: "darwin",
     autoNodeExtraCaCerts: systemCa,
   });
@@ -173,7 +173,7 @@ it("spawns the standalone plan without adding runtime flags", async () => {
     process.execPath,
     ["doctor"],
     expect.objectContaining({
-      env: expect.objectContaining({ AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid) }),
+      env: expect.objectContaining({ MAX_CLI_RESPAWN_PARENT: String(process.pid) }),
     }),
   ]);
   child.emit("close", 0, null);
@@ -187,7 +187,7 @@ it("records status after the respawn child closes", async () => {
 
   const plan = {
     command: "/usr/bin/node",
-    argv: ["--import", CLI_PARENT_BOUND_PRELOAD, "/repo/aurotrone/dist/entry.js", "status"],
+    argv: ["--import", CLI_PARENT_BOUND_PRELOAD, "/repo/max/dist/entry.js", "status"],
     env: { [caReady]: "1" },
     detachForProcessTree: true,
   };

@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import type { MigrationProviderPlugin } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import { expect, it, vi } from "vitest";
 import pluginEntry from "./index.js";
 import { makeContext, writeFile } from "./test/provider-helpers.js";
 
 it("reports unreadable Claude skills before importing and allows a repaired retry", async () => {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-claude-skills-read-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-claude-skills-read-",
   });
   try {
     const source = path.join(workspace.dir, "project");

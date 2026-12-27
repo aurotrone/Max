@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import * as serviceMaintenance from "../cli/update-cli/update-command-service-maintenance.js";
 import * as servicePlan from "../cli/update-cli/update-command-service-plan.js";
 import * as serviceRevalidation from "../cli/update-cli/update-command-service-revalidation.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { buildTaskScript } from "../daemon/schtasks-layout.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import * as commandExec from "../process/exec.js";
@@ -69,7 +69,7 @@ it.each([
   "reports $scenario through Doctor with simulated Windows native operations",
   async ({ hresult }) => {
     await withHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, legacy);
+      const configPath = await writeMaxConfig(home, legacy);
       const before = await fs.readFile(configPath, "utf8");
       const mutations: string[] = [];
       let attempts = 0;
@@ -180,12 +180,12 @@ it.each([
               "Windows Task Scheduler denied access while suspending Gateway task autostart",
             );
             expect(message).toContain("Config migration has not started");
-            expect(message).toContain("aurotrone doctor --fix");
+            expect(message).toContain("max doctor --fix");
             expect(message).toContain("elevated terminal (Run as administrator)");
             expect(message).toContain(
               "same account, installation, profile, and state/config paths",
             );
-            expect(message).not.toContain("aurotrone update");
+            expect(message).not.toContain("max update");
             expect(message).not.toContain("npm i -g");
             expect(message).not.toContain("Stop the Gateway service");
           } else {

@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { DEFAULT_DANGEROUS_NODE_COMMANDS } from "../node-command-policy.js";
 
 export function buildNodeCommandRejectionHint(
   reason: string,
   command: string,
   node: { platform?: string; declaredCommands?: readonly string[] } | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): string {
   const platform = node?.platform ?? "unknown";
   if (reason === "command not declared by node") {
@@ -26,7 +26,7 @@ export function buildNodeCommandRejectionHint(
   }
   if (reason === "node did not declare commands") {
     if (node?.declaredCommands?.includes(command)) {
-      return "node command not allowed: the node's declared command surface is pending approval; run `aurotrone nodes pending`, then `aurotrone nodes approve <requestId>`";
+      return "node command not allowed: the node's declared command surface is pending approval; run `max nodes pending`, then `max nodes approve <requestId>`";
     }
     return `node command not allowed: the node did not declare any supported commands`;
   }

@@ -27,7 +27,7 @@ vi.mock("./node-bootstrap-artifact-worker.js", () => ({
       tarballPath,
       tarballBytes: 7,
       tarballSha256: "a".repeat(64),
-      aurotroneVersion: "1.0.0",
+      maxVersion: "1.0.0",
       buildId: "fixture",
       install: options.install ?? "bundle",
       enabledPluginIds: [],
@@ -73,7 +73,7 @@ it.each(["defaults", "global denial", "failed policy probe"])(
     try {
       const dependencyUrl = `http://127.0.0.1:${server.claim.port}/dependency.tgz`;
       const tarballPath = await pack("node-runtime.tgz", {
-        name: "aurotrone",
+        name: "max",
         version: "1.0.0",
         dependencies: { "bootstrap-dependency": dependencyUrl },
       });
@@ -149,7 +149,7 @@ it.each([
         );
         expect(
           JSON.parse(await fs.readFile(path.join(options.cwd, "package.json"), "utf8")),
-        ).toEqual({ private: true, dependencies: { aurotrone: "file:../node-runtime.tgz" } });
+        ).toEqual({ private: true, dependencies: { max: "file:../node-runtime.tgz" } });
         expect(options.baseEnv).not.toHaveProperty("GH_TOKEN");
         if (!fail) {
           await fs.writeFile(path.join(options.cwd, "package-lock.json"), lock);

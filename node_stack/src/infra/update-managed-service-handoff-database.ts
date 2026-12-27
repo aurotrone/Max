@@ -3,12 +3,12 @@ import { randomUUID } from "node:crypto";
 import fs, { type BigIntStats, type Stats } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync as HandoffDatabase } from "node:sqlite";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { root as openLockRoot, type Root } from "@aurotrone/fs-safe/root";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { root as openLockRoot, type Root } from "@max/fs-safe/root";
 import { sql } from "kysely";
 import { z } from "zod";
 import { formatCliCommand } from "../cli/command-format.js";
-import { ensureColumn, tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { ensureColumn, tableExists } from "../state/max-state-db-schema-helpers.js";
 import { safeParseJsonWithSchema } from "../utils/zod-parse.js";
 import { requireDirectorySync, syncDirectorySync } from "./directory-durability.js";
 import { hasErrnoCode } from "./errno.js";
@@ -64,7 +64,7 @@ type HandoffDatabaseOwner = {
 };
 
 function identityChangedMessage(databasePath: string, changes: string[]): string {
-  return `managed handoff lease database identity changed at ${databasePath}: ${changes.join("; ")}. Run ${formatCliCommand("aurotrone update repair")}.`;
+  return `managed handoff lease database identity changed at ${databasePath}: ${changes.join("; ")}. Run ${formatCliCommand("max update repair")}.`;
 }
 
 function assertRecordedDatabasePath(
@@ -584,7 +584,7 @@ export function createManagedHandoffLeaseDatabase(
         if (writeLockRoot && !entered && isSqliteLockError(error)) {
           throw Object.assign(
             new Error(
-              "The managed handoff database is locked. Another Aurotrone update or Doctor from an older release may still be using it. Wait for it to finish, then rerun this command.",
+              "The managed handoff database is locked. Another Max update or Doctor from an older release may still be using it. Wait for it to finish, then rerun this command.",
               { cause: error },
             ),
             { code: sqliteErrorCode(error), errcode: sqliteExtendedResultCode(error) },

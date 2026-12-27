@@ -1,4 +1,4 @@
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // oxfmt-ignore
@@ -36,7 +36,7 @@ const {
 } = mocks;
 let lastRuntime = createRuntimeEnv();
 let onCardAction: Awaited<ReturnType<typeof setupFeishuLifecycleHandler>>;
-const originalStateDir = process.env.AUROTRONE_STATE_DIR;
+const originalStateDir = process.env.MAX_STATE_DIR;
 const credentials = { accountId: "acct-card", appId: "cli_test", appSecret: "secret_test" };
 const directConfig = { dmPolicy: "open", allowFrom: ["ou_user1"] };
 const identity = { open_id: "ou_user1", user_id: "user_1", union_id: "union_1" };
@@ -154,7 +154,7 @@ describe("Feishu event reply lifecycle", () => {
     lastRuntime = createRuntimeEnv();
     cardActionReplayGuard.clearMemory();
     resolvedCardActionChatTypes.clear();
-    setFeishuLifecycleStateDir("aurotrone-feishu-lifecycle");
+    setFeishuLifecycleStateDir("max-feishu-lifecycle");
   });
 
   afterEach(async () => {

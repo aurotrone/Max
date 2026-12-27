@@ -10,15 +10,15 @@ import { addSessionMember } from "../../../config/sessions/session-sharing-store
 import { removeSessionMember as removeSessionMemberSync } from "../../../config/sessions/session-sharing-store.native.js";
 import * as sourceAuthorities from "../../../config/sessions/session-source-authority.js";
 import * as sourcePredicates from "../../../config/sessions/session-source-predicate.worker.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import * as operationAdmission from "../../../infra/sqlite-worker-operation-admission.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../../state/aurotrone-agent-db.js";
+import { getMaxAgentDatabaseIfOpen } from "../../../state/max-agent-db.js";
 import * as voiceSources from "../../../talk/client-voice-session-source.js";
 import * as voiceKernel from "../../../talk/client-voice-session-write.kernel.js";
 import * as voiceSessions from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { makeClient } from "../../server-broadcast.test-helpers.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
 import type {
@@ -58,7 +58,7 @@ it.each([
   ["session", "after", "wrapper"],
   ["unchanged", "after", "wrapper"],
 ] as const)("cross-store authority: %s %s %s", async (revocation, timing, writer) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
       const sessionKey = "agent:main:main";
@@ -84,7 +84,7 @@ it.each([
           ...rolePolicyConfig(),
           ...fixture.context.getRuntimeConfig(),
           session: { store: storePath },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         fixture.context.getRuntimeConfig = () => config;
         setRuntimeConfigSnapshot(config);
         const role = roleClient("view", `voice-${revocation}`);
@@ -143,7 +143,7 @@ it.each([
           options.sessionMutationCommitGuard = () => {
             if (
               creating &&
-              getAurotroneAgentDatabaseIfOpen({ agentId: "main" })?.db.isTransaction &&
+              getMaxAgentDatabaseIfOpen({ agentId: "main" })?.db.isTransaction &&
               clientVoiceSessionTesting.readRecord("main", voiceSessionId)
             ) {
               reachNativeGuard();

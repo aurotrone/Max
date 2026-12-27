@@ -4,11 +4,11 @@ import { afterAll, afterEach, assert, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getCliProcessTestTimeout } from "../cli/cli-process-child.test-helpers.js";
 import { readConfigFileSnapshot } from "../config/io.runtime.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -23,10 +23,10 @@ const runtimeDirs = useAutoCleanupTempDirTracker(afterAll);
 const withDoctorConfigPreflightHome = useDoctorConfigPreflightHome();
 const read = (file: string | URL) => fs.readFile(file, "utf8");
 const writeCoreConfig = (home: string, config: Record<string, unknown>) =>
-  writeAurotroneConfig(home, { gateway: { mode: "local" }, plugins: { enabled: false }, ...config });
+  writeMaxConfig(home, { gateway: { mode: "local" }, plugins: { enabled: false }, ...config });
 const withCoreHome = (run: (home: string) => Promise<void>) =>
   withDoctorConfigPreflightHome((home) =>
-    withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, () => run(home)),
+    withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, () => run(home)),
   );
 const search = (enabled: boolean, maxResults: number, extra: Record<string, unknown> = {}) => ({
   enabled,
@@ -52,7 +52,7 @@ async function repairConfig(configPath: string) {
   };
 }
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it("preserves legacy X Search preferences and explicit plugin policy on repair", () =>
   withDoctorConfigPreflightHome(async (home) => {
@@ -64,7 +64,7 @@ it("preserves legacy X Search preferences and explicit plugin policy on repair",
       timeoutSeconds: 17,
       cacheTtlMinutes: 0,
     };
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       gateway: { mode: "local" },
       tools: { web: { x_search: options } },
       plugins: {
@@ -103,7 +103,7 @@ it("preserves legacy X Search preferences and explicit plugin policy on repair",
 
 it("refuses to overwrite a malformed X Search destination on repair", () =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       tools: { web: { x_search: { enabled: false } } },
       plugins: { entries: { xai: { config: { xSearch: false } } } },
     });
@@ -141,8 +141,8 @@ it(
       );
       raw.agents.defaults.memorySearch.local = { modelPath: "/synthetic/embedding.gguf" };
       raw.gateway.port = await getFreePort();
-      const configPath = await writeAurotroneConfig(home, raw);
-      const cliRuntime = createBuiltRuntime(runtimeDirs.make("aurotrone-doctor-legacy-runtime-"));
+      const configPath = await writeMaxConfig(home, raw);
+      const cliRuntime = createBuiltRuntime(runtimeDirs.make("max-doctor-legacy-runtime-"));
       await fs.unlink(path.join(cliRuntime, "src"));
       const env: NodeJS.ProcessEnv = {
         ...Object.fromEntries(
@@ -151,8 +151,8 @@ it(
         HOME: home,
         USERPROFILE: home,
         TMPDIR: home,
-        AUROTRONE_STATE_DIR: path.dirname(configPath),
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: path.dirname(configPath),
+        MAX_CONFIG_PATH: configPath,
         NODE_COMPILE_CACHE: path.join(cliRuntime, "node-compile-cache"),
         NO_COLOR: "1",
       };
@@ -213,8 +213,8 @@ it("repairs unowned keys after update migrations while preserving legacy setting
     const original = await read(configPath);
     await withEnvAsync(
       {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       },
       async () => {
         await repairConfig(configPath);
@@ -252,7 +252,7 @@ it("keeps deferred plugin input while repairing an unowned update key", () =>
         {
           pluginId: "pending-owner",
           reason: "Plugin repair is deferred.",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
           configPaths: [["retainedInput"]],
           validationExcludedPaths: [["retainedInput"]],
         },
@@ -260,8 +260,8 @@ it("keeps deferred plugin input while repairing an unowned update key", () =>
     });
     await withEnvAsync(
       {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       },
       async () => {
         await repairConfig(configPath);

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveConfiguredContextTokenLimits } from "./context-resolution.js";
 import { isLocalProviderEndpoint } from "./provider-attribution.js";
 
@@ -24,7 +24,7 @@ function normalizePositiveInt(value: unknown): number | null {
 }
 
 export function resolveContextWindowInfo(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
   modelId: string;
   modelContextTokens?: number;
@@ -103,7 +103,7 @@ export function formatContextWindowWarningMessage(params: {
   }
   if (params.guard.source === "modelsConfig") {
     return (
-      `${base}; Aurotrone is using the configured model context limit for this model, ` +
+      `${base}; Max is using the configured model context limit for this model, ` +
       `so raise contextWindow/contextTokens if it is set too low`
     );
   }
@@ -125,14 +125,14 @@ export function formatContextWindowBlockMessage(params: {
   }
   if (params.guard.source === "modelsConfig") {
     return (
-      `${base} Aurotrone is using the configured model context limit for this model. ` +
+      `${base} Max is using the configured model context limit for this model. ` +
       `Raise contextWindow/contextTokens or choose a larger model.`
     );
   }
   return (
     `${base} This looks like a local model endpoint. ` +
     `Raise the server/model context limit or choose a larger model. ` +
-    `Aurotrone local/self-hosted runs work best at ${params.guard.warnBelowTokens}+ tokens.`
+    `Max local/self-hosted runs work best at ${params.guard.warnBelowTokens}+ tokens.`
   );
 }
 

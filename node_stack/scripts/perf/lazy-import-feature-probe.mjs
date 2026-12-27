@@ -20,7 +20,7 @@ const { values, positionals } = parseArgs({
 });
 if (values.help) {
   console.log(
-    "Usage: node --import ./scripts/tsx.mjs scripts/perf/lazy-import-feature-probe.mjs <mcp|config|public|parser> [--output result.json] [--iterations N] [--barrier-dir DIR --side a|b] [--expect-single-load]\nFor import counts, also load scripts/perf/lazy-import-trace-preload.mjs with AUROTRONE_LAZY_IMPORT_TRACE_DIR set. Each path defaults to 20 operations. --expect-single-load requires tracing and rejects repeated imports/evaluations after first use.",
+    "Usage: node --import ./scripts/tsx.mjs scripts/perf/lazy-import-feature-probe.mjs <mcp|config|public|parser> [--output result.json] [--iterations N] [--barrier-dir DIR --side a|b] [--expect-single-load]\nFor import counts, also load scripts/perf/lazy-import-trace-preload.mjs with MAX_LAZY_IMPORT_TRACE_DIR set. Each path defaults to 20 operations. --expect-single-load requires tracing and rejects repeated imports/evaluations after first use.",
   );
   process.exit(0);
 }
@@ -39,7 +39,7 @@ assert(
   ["mcp", "config", "public", "parser"].includes(mode),
   "mode: mcp | config | public | parser",
 );
-const trace = globalThis[Symbol.for("aurotrone.lazy-import-trace")];
+const trace = globalThis[Symbol.for("max.lazy-import-trace")];
 if (values["expect-single-load"]) {
   assert(trace, "--expect-single-load requires the trace preload");
 }
@@ -49,11 +49,11 @@ const stateRoot = await fs.mkdtemp(path.join(path.dirname(output), ".lazy-import
 for (const [key, value] of Object.entries({
   HOME: path.join(stateRoot, "home"),
   USERPROFILE: path.join(stateRoot, "home"),
-  AUROTRONE_HOME: path.join(stateRoot, "home"),
-  AUROTRONE_STATE_DIR: path.join(stateRoot, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(stateRoot, "aurotrone.json"),
-  AUROTRONE_AGENT_DIR: path.join(stateRoot, "state/agents/main/agent"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_HOME: path.join(stateRoot, "home"),
+  MAX_STATE_DIR: path.join(stateRoot, "state"),
+  MAX_CONFIG_PATH: path.join(stateRoot, "max.json"),
+  MAX_AGENT_DIR: path.join(stateRoot, "state/agents/main/agent"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
   TMPDIR: stateRoot,
   HTTP_PROXY: "",
   HTTPS_PROXY: "",
@@ -65,9 +65,9 @@ for (const [key, value] of Object.entries({
   process.env[key] = value;
 }
 await fs.mkdir(process.env.HOME, { recursive: true });
-await fs.mkdir(process.env.AUROTRONE_STATE_DIR, { recursive: true });
+await fs.mkdir(process.env.MAX_STATE_DIR, { recursive: true });
 await fs.writeFile(
-  process.env.AUROTRONE_CONFIG_PATH,
+  process.env.MAX_CONFIG_PATH,
   JSON.stringify({ plugins: { enabled: false } }),
 );
 const phase = (value) => {
@@ -249,9 +249,9 @@ async function runConfig() {
     plugins: { enabled: false },
     nodeHost: { browserProxy: { enabled: "invalid" } },
   };
-  await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  await fs.writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
   const context = createConfigIoContext({
-    configPath: process.env.AUROTRONE_CONFIG_PATH,
+    configPath: process.env.MAX_CONFIG_PATH,
     env: { ...process.env },
     homedir: () => process.env.HOME,
     observe: false,
@@ -493,7 +493,7 @@ try {
     const { cleanupSessionStateForTest } =
       await import("../../src/test-utils/session-state-cleanup.ts");
     await cleanupSessionStateForTest({
-      stateDir: process.env.AUROTRONE_STATE_DIR,
+      stateDir: process.env.MAX_STATE_DIR,
       rootPath: stateRoot,
     });
   }

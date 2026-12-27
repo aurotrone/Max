@@ -73,7 +73,7 @@ describe("command handler registration", () => {
     expect(await dispatch("/login ignored")).toMatchObject({
       shouldContinue: false,
       reply: {
-        text: "No chat owner is configured. Ask the Aurotrone owner to add your chat account to `commands.ownerAllowFrom` in the Aurotrone configuration, then send `/login` again.",
+        text: "No chat owner is configured. Ask the Max owner to add your chat account to `commands.ownerAllowFrom` in the Max configuration, then send `/login` again.",
       },
     });
     expect(plugin).toHaveBeenCalledTimes(1);

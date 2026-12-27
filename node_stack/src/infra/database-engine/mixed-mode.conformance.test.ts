@@ -4,9 +4,9 @@ import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../sqlite-database-admission.js";
 import { admitSqliteSchema } from "../sqlite-schema-facts.js";
 import { conformanceWorkerResult, spawnConformanceWorker } from "./conformance.test-support.js";
@@ -35,7 +35,7 @@ const workboardWorker = new URL(
   import.meta.url,
 );
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 async function inspectOwners(input: Omit<MixedModeWorkerInput, "admissions">) {
-  const pathname = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: input.stateDir });
+  const pathname = resolveMaxStateSqlitePath({ MAX_STATE_DIR: input.stateDir });
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const { anchor, worker } = spawnConformanceWorker(
     {
@@ -67,13 +67,13 @@ async function inspectOwners(input: Omit<MixedModeWorkerInput, "admissions">) {
 
 async function runProof(stateDir: string, mode: ProofMode) {
   resetDatabaseEngineSelectionForTest();
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   const secretFile = path.join(stateDir, "connection.json");
   if (mode === "workboard-postgres") {
     fs.writeFileSync(secretFile, JSON.stringify({ dsn: connection }), { mode: 0o600 });
   }
-  const config: AurotroneConfig = { database: { engine: "sqlite" } };
+  const config: MaxConfig = { database: { engine: "sqlite" } };
   if (mode !== "sqlite") {
     config.database = {
       engine: "sqlite",
@@ -85,7 +85,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
     config.database!.postgres!.connection = { source: "file", provider: "database", id: "/dsn" };
     config.secrets = { providers: { database: { source: "file", path: secretFile } } };
   }
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
   await installGatewayDatabaseEngine();
   if (mode === "workboard-postgres") {
     fs.unlinkSync(secretFile);
@@ -96,7 +96,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
   const observer = (message: unknown) => {
     requestEngines.add((message as { engine: string }).engine);
   };
-  channel("aurotrone.database.request").subscribe(observer);
+  channel("max.database.request").subscribe(observer);
   const boardName = async (store: WorkboardStore) =>
     (await store.listBoards()).boards.find((board) => board.id === "mixed-proof")?.name;
   let workboard: WorkboardStore | undefined;
@@ -123,7 +123,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
     };
   } finally {
     await workboard?.close();
-    channel("aurotrone.database.request").unsubscribe(observer);
+    channel("max.database.request").unsubscribe(observer);
   }
 }
 
@@ -179,7 +179,7 @@ describe.skipIf(!connection)("mixed-mode boot conformance", () => {
     const stateDir = tempDirs.make("mixed-mode-mismatch-");
     await runProof(stateDir, "sqlite");
     await expect(runProof(stateDir, "workboard-postgres")).rejects.toThrow(
-      /Existing SQLite workboard data cannot switch engines.*aurotrone database port/,
+      /Existing SQLite workboard data cannot switch engines.*max database port/,
     );
     await expect(runProof(stateDir, "sqlite")).resolves.toMatchObject({
       initialBoardName: "Mixed proof",

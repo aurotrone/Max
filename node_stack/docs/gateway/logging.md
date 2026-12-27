@@ -1,7 +1,7 @@
 ---
 summary: "File logs, console output, CLI tailing, the Control UI Logs tab, WebSocket logs, and redaction"
 read_when:
-  - You need to find, read, or tail Aurotrone logs
+  - You need to find, read, or tail Max logs
   - You want to configure log levels, formats, or redaction
   - You are debugging CLI, Gateway, or model transport output
 title: "Logging"
@@ -9,12 +9,12 @@ title: "Logging"
 
 <a id="logging" />
 
-Aurotrone has two log surfaces:
+Max has two log surfaces:
 
 - **File logs**: JSON lines written by the Gateway.
 - **Console output**: what you see in the terminal running the Gateway or CLI.
 
-The Control UI **Logs** tab and `aurotrone logs` tail the Gateway file log.
+The Control UI **Logs** tab and `max logs` tail the Gateway file log.
 
 ## Where logs live
 
@@ -23,26 +23,26 @@ directory's `logs/` directory. The date uses the Gateway host's local timezone.
 
 | Profile       | Default path                                                   |
 | ------------- | -------------------------------------------------------------- |
-| Default       | `~/.aurotrone/logs/aurotrone-YYYY-MM-DD.log`                     |
-| Named profile | `~/.aurotrone-<profile>/logs/aurotrone-<profile>-YYYY-MM-DD.log` |
+| Default       | `~/.max/logs/max-YYYY-MM-DD.log`                     |
+| Named profile | `~/.max-<profile>/logs/max-<profile>-YYYY-MM-DD.log` |
 
-- The `--dev` shorthand writes `aurotrone-dev-YYYY-MM-DD.log`.
-- `AUROTRONE_STATE_DIR` relocates both state and default logs.
+- The `--dev` shorthand writes `max-dev-YYYY-MM-DD.log`.
+- `MAX_STATE_DIR` relocates both state and default logs.
 - The profile segment in the filename is lowercase letters, numbers, and dashes.
   Case, underscores, and literal dashes use a reversible dash escape, so distinct
   profiles never share a file. Very long values get a bounded hash suffix.
 - When `logs/` is unsafe or unwritable (wrong owner, world-writable, a symlink),
-  and always on Windows, Aurotrone uses `tmp/aurotrone-<uid>` under the same state
-  directory (`tmp/aurotrone` without a numeric user ID). It never writes to another
+  and always on Windows, Max uses `tmp/max-<uid>` under the same state
+  directory (`tmp/max` without a numeric user ID). It never writes to another
   Gateway's logs.
 - Dated log files are pruned after 24 hours.
 - A file rotates when the next write would exceed `logging.maxFileBytes`
-  (default 100 MB). Aurotrone keeps up to five numbered archives (`.1` through
-  `.5`, such as `aurotrone-YYYY-MM-DD.1.log`) and continues in a fresh active file.
+  (default 100 MB). Max keeps up to five numbered archives (`.1` through
+  `.5`, such as `max-YYYY-MM-DD.1.log`) and continues in a fresh active file.
 - An explicit `logging.file` overrides all of these defaults. Distinct Gateways
   must use distinct `logging.file` paths.
 
-After upgrading from the host-wide `/tmp/aurotrone/` default, run `aurotrone logs`
+After upgrading from the host-wide `/tmp/max/` default, run `max logs`
 to discover the active path, and point external file collectors at the selected
 state directory. Existing old files are not moved or imported. The macOS `scripts/aurolog.sh`
 utility reads unified logs, not these JSONL files.
@@ -58,9 +58,9 @@ the path is repaired; records dropped during the failure are not replayed.
 ### CLI: live tail (recommended)
 
 ```bash
-aurotrone logs --follow
-aurotrone --dev logs --follow
-aurotrone --profile work logs --follow
+max logs --follow
+max --dev logs --follow
+max --profile work logs --follow
 ```
 
 The root profile selector resolves the same profile-specific file the Gateway
@@ -97,11 +97,11 @@ In JSON mode, the CLI emits `type`-tagged objects:
 | `error`  | Gateway connection failures (written to stderr)                   |
 
 If the implicit local loopback Gateway asks for pairing, closes during connect,
-or times out before `logs.tail` answers, `aurotrone logs` reads the configured
+or times out before `logs.tail` answers, `max logs` reads the configured
 file log instead. Explicit `--url` targets do not fall back. With `--follow`, on
 Linux the CLI uses the active user-systemd Gateway journal when available, and
 otherwise retries the live Gateway with backoff. If the Gateway is unreachable,
-the CLI suggests `aurotrone doctor`.
+the CLI suggests `max doctor`.
 
 Each tail response is capped at 5,000 lines and 1 MB.
 
@@ -123,7 +123,7 @@ The Control UI **Logs** tab tails the same file through `logs.tail`. See
 ### Channel-only logs
 
 ```bash
-aurotrone channels logs --channel whatsapp
+max channels logs --channel whatsapp
 ```
 
 `--channel` defaults to `all`; `--lines <n>` (default 200) and `--json` are also
@@ -131,13 +131,13 @@ available.
 
 ## Configuration
 
-All logging configuration lives under `logging` in `~/.aurotrone/aurotrone.json`:
+All logging configuration lives under `logging` in `~/.max/Max.json`:
 
 ```json
 {
   "logging": {
     "level": "info",
-    "file": "/path/to/aurotrone.log",
+    "file": "/path/to/max.log",
     "consoleLevel": "info",
     "consoleStyle": "pretty",
     "redactPatterns": ["sk-.*"]
@@ -157,10 +157,10 @@ All logging configuration lives under `logging` in `~/.aurotrone/aurotrone.json`
 
 Levels: `silent`, `fatal`, `error`, `warn`, `info`, `debug`, `trace`.
 
-- `AUROTRONE_LOG_LEVEL` (for example `AUROTRONE_LOG_LEVEL=debug`) overrides both
+- `MAX_LOG_LEVEL` (for example `MAX_LOG_LEVEL=debug`) overrides both
   `logging.level` and `logging.consoleLevel` for one run.
 - The global `--log-level <level>` option (for example
-  `aurotrone --log-level debug gateway run`) overrides the environment variable
+  `max --log-level debug gateway run`) overrides the environment variable
   for that command.
 - `--verbose` affects only console output and WebSocket log verbosity. It does
   not raise the file log level. To capture verbose-only detail in file logs, set
@@ -237,7 +237,7 @@ The console formatter is TTY-aware:
 - `json`: one JSON object per line, for log processors.
 
 When unset, output off a TTY uses an automatic `compact` style (tighter output).
-`compact` is not a settable value; `aurotrone doctor --fix` maps a stored
+`compact` is not a settable value; `max doctor --fix` maps a stored
 `consoleStyle: "compact"` to `"pretty"`.
 
 The CLI captures `console.log`, `info`, `warn`, `error`, `debug`, and `trace`,
@@ -260,14 +260,14 @@ default (`medium` when unset). `fast` comes from the default agent or the model'
 
 `startup phase:` lines report elapsed time per startup phase, plus `rssMb` and
 `heapUsedMb` when each phase finishes. Plugin loads taking at least 250 ms log a
-detail line. Set `AUROTRONE_GATEWAY_STARTUP_TRACE=1` for the complete breakdown,
+detail line. Set `MAX_GATEWAY_STARTUP_TRACE=1` for the complete breakdown,
 including faster plugin loads and per-plugin import and registration timings.
-Startup notices for `AUROTRONE_RAW_STREAM` and `AUROTRONE_RAW_STREAM_PATH` name
+Startup notices for `MAX_RAW_STREAM` and `MAX_RAW_STREAM_PATH` name
 the configured flags without printing their values.
 
 ## Gateway WebSocket logs
 
-`aurotrone gateway` logs WebSocket RPC traffic in two modes:
+`max gateway` logs WebSocket RPC traffic in two modes:
 
 - **Normal mode**: failed RPC results (`ok=false`), slow calls (at least 1,000
   ms), and parse errors. Faster successful responses log at `debug`; set
@@ -284,13 +284,13 @@ the configured flags without printing their values.
 
 ```bash
 # optimized (connections, errors, and slow responses)
-aurotrone gateway
+max gateway
 
 # show all WS traffic (paired)
-aurotrone gateway --verbose --ws-log compact
+max gateway --verbose --ws-log compact
 
 # show all WS traffic (full meta)
-aurotrone gateway --verbose --ws-log full
+max gateway --verbose --ws-log full
 ```
 
 Normal logging emits one `client connected` record per admitted operator or node
@@ -321,21 +321,21 @@ To debug provider calls, use targeted environment flags instead of raising all
 logs to `debug`:
 
 ```bash
-AUROTRONE_DEBUG_MODEL_TRANSPORT=1 aurotrone gateway
-AUROTRONE_DEBUG_MODEL_PAYLOAD=tools AUROTRONE_DEBUG_SSE=events aurotrone gateway
+MAX_DEBUG_MODEL_TRANSPORT=1 max gateway
+MAX_DEBUG_MODEL_PAYLOAD=tools MAX_DEBUG_SSE=events max gateway
 ```
 
 | Flag                                         | Effect                                                                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `AUROTRONE_DEBUG_MODEL_TRANSPORT=1`           | Log request start, fetch response, SDK headers, first event, stream completion, and transport errors at `info`            |
-| `AUROTRONE_DEBUG_MODEL_PAYLOAD=summary`       | Add a bounded request payload summary                                                                                     |
-| `AUROTRONE_DEBUG_MODEL_PAYLOAD=tools`         | Add all model-facing tool names to the summary                                                                            |
-| `AUROTRONE_DEBUG_MODEL_PAYLOAD=full-redacted` | Add a redacted, capped JSON payload snapshot. Secrets are redacted, but prompts and message text may remain               |
-| `AUROTRONE_DEBUG_SSE=events`                  | Log first-event and stream-completion timing                                                                              |
-| `AUROTRONE_DEBUG_SSE=peek`                    | Also log the first five redacted SSE payloads, capped per event, where supported. Responses transports stay metadata-only |
-| `AUROTRONE_DEBUG_CODE_MODE=1`                 | Log code-mode model-surface diagnostics; also promotes general model-transport diagnostics to `info`                      |
+| `MAX_DEBUG_MODEL_TRANSPORT=1`           | Log request start, fetch response, SDK headers, first event, stream completion, and transport errors at `info`            |
+| `MAX_DEBUG_MODEL_PAYLOAD=summary`       | Add a bounded request payload summary                                                                                     |
+| `MAX_DEBUG_MODEL_PAYLOAD=tools`         | Add all model-facing tool names to the summary                                                                            |
+| `MAX_DEBUG_MODEL_PAYLOAD=full-redacted` | Add a redacted, capped JSON payload snapshot. Secrets are redacted, but prompts and message text may remain               |
+| `MAX_DEBUG_SSE=events`                  | Log first-event and stream-completion timing                                                                              |
+| `MAX_DEBUG_SSE=peek`                    | Also log the first five redacted SSE payloads, capped per event, where supported. Responses transports stay metadata-only |
+| `MAX_DEBUG_CODE_MODE=1`                 | Log code-mode model-surface diagnostics; also promotes general model-transport diagnostics to `info`                      |
 
-These flags log through normal logging, so `aurotrone logs --follow` and the
+These flags log through normal logging, so `max logs --follow` and the
 Control UI show them. Without them, `[model-fetch]` start and success metadata
 logs at `debug`; non-2xx responses log at `info` and transport failures as
 warnings. HTTP `400` records include a bounded, redacted `providerError` when
@@ -353,7 +353,7 @@ telemetry as sensitive, and return to `info` after diagnosis.
 To inspect a reply that spends a long time preparing:
 
 ```bash
-aurotrone logs --follow --plain | rg 'timings|agent turn milestone|liveness warning'
+max logs --follow --plain | rg 'timings|agent turn milestone|liveness warning'
 ```
 
 Preparation milestones warn at 10 seconds elapsed or 5 seconds in one stage.
@@ -368,7 +368,7 @@ Local llama.cpp and native Ollama requests show "Waiting for the local model to
 respond" after one second without a response event. Cancelling during that wait
 adds "Cancellation requested; the local model may still be finishing." Completed
 calls report `providerProcessingMs` and `providerWaitEstimateMs`, which
-`aurotrone gateway stability` shows as `processing` and `wait~`.
+`max gateway stability` shows as `processing` and `wait~`.
 
 ## Diagnostic log messages
 
@@ -376,7 +376,7 @@ These records contain IDs, counts, fixed labels, and timings, never message
 text, prompts, or tool content. Many timing records require diagnostics (on by
 default) and emit only above a threshold, usually one second, so a missing record
 does not prove there was no delay. Field definitions live in the
-[logging diagnostic record reference](https://github.com/aurotrone/aurotrone/blob/main/contributing/gateway/logging.md).
+[logging diagnostic record reference](https://github.com/max/Max/blob/main/contributing/gateway/logging.md).
 
 | Message                                                                                                                                     | Meaning                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -392,7 +392,7 @@ does not prove there was no delay. Field definitions live in the
 | `slow chat send`                                                                                                                            | Send acknowledgement or startup took at least one second                                                                        |
 | `main-thread stall`, `main-thread stall profile`, `main-thread stall in progress`                                                           | The Gateway event loop was blocked                                                                                              |
 | `model catalog worker failed`                                                                                                               | A model-catalog worker ran out of memory, exited, or timed out                                                                  |
-| `slow Aurotrone agent database open`                                                                                                         | Opening an agent database took at least one second                                                                              |
+| `slow Max agent database open`                                                                                                         | Opening an agent database took at least one second                                                                              |
 | `slow SQLite reclamation Worker operation`, `SQLite reclamation Worker failed`                                                              | Slow or failed SQLite reclamation or cold-storage work                                                                          |
 | `state lease expired`                                                                                                                       | A state lease expired before renewal                                                                                            |
 | `slow SQLite transaction hold`, `slow SQLite transaction step`, `SQLite transaction lock wait failed`                                       | Slow or contended SQLite transactions                                                                                           |
@@ -440,7 +440,7 @@ Config snapshots, audit output, and credential-bearing URLs
 and command-line options keep their masking.
 
 Gateway agent replies, including nested-agent replies, are not echoed to service
-logs; interactive `aurotrone agent` commands still print replies to stdout.
+logs; interactive `max agent` commands still print replies to stdout.
 
 ## Diagnostics and OpenTelemetry
 
@@ -454,20 +454,20 @@ replacing logs. Events are emitted in-process by default; set
 - **[Diagnostics flags](/diagnostics/flags)**: targeted debug-log flags that
   write extra logs to `logging.file` without raising `logging.level`. Flags are
   case-insensitive and support wildcards (`telegram.*`, `*`). Configure them under
-  `diagnostics.flags` or with `AUROTRONE_DIAGNOSTICS=...`.
+  `diagnostics.flags` or with `MAX_DIAGNOSTICS=...`.
 - **[Prometheus metrics](/gateway/prometheus)** count egress outcomes, catalog
   preparations, and model calls independently of log levels.
 
 ## Troubleshooting
 
-- **Gateway not reachable?** Run `aurotrone doctor` first.
+- **Gateway not reachable?** Run `max doctor` first.
 - **Logs empty?** Check that the Gateway is running and writing to the path in
-  `logging.file`, or run `aurotrone logs` to find the active path.
+  `logging.file`, or run `max logs` to find the active path.
 - **Need more detail?** Set `logging.level` to `debug` or `trace` and retry.
 
 ## Related
 
-- [`aurotrone logs`](/cli/logs): tail Gateway logs over RPC from the CLI
+- [`max logs`](/cli/logs): tail Gateway logs over RPC from the CLI
 - [OpenTelemetry export](/gateway/opentelemetry): OTLP/HTTP export, metric and span catalog, privacy model
 - [Diagnostics flags](/diagnostics/flags): targeted debug-log flags
 - [Diagnostics export](/gateway/diagnostics): support bundles

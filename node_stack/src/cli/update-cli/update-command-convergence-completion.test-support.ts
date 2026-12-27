@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { markPackagePostInstallDoctorAdvisory } from "../../infra/package-update-verification-step.js";
 import {
   DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING,
@@ -49,7 +49,7 @@ export function registerConvergenceCompletionTests({
       vi.mocked(readPackageVersion).mockResolvedValue(installedVersion);
       const run = createUpdateRun({ trigger: "cli" });
       const env = { ...process.env };
-      const doctorEnv = { ...env, AUROTRONE_UPDATE_RUN_ID: run.runId };
+      const doctorEnv = { ...env, MAX_UPDATE_RUN_ID: run.runId };
       recordUpdateModelRetirement("deferred", doctorEnv);
       const opts = {
         json: true,
@@ -68,13 +68,13 @@ export function registerConvergenceCompletionTests({
         return { pluginUpdate, configSnapshot: validConfigSnapshot };
       });
       if (resumesTarget) {
-        const handoffDir = process.env.AUROTRONE_STATE_DIR!;
+        const handoffDir = process.env.MAX_STATE_DIR!;
         await fs.writeFile(path.join(handoffDir, "handoff.json"), '{"completionOwner":"parent"}');
-        vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", path.join(handoffDir, "plugins.json"));
+        vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", path.join(handoffDir, "plugins.json"));
         vi.mocked(continuePostCoreUpdateInFreshProcess).mockImplementationOnce(async () => {
-          await withUpdateEnv({ AUROTRONE_UPDATE_RUN_ID: run.runId }, () =>
+          await withUpdateEnv({ MAX_UPDATE_RUN_ID: run.runId }, () =>
             resumePostCoreUpdate({
-              root: "/tmp/aurotrone",
+              root: "/tmp/max",
               channel: "stable",
               opts,
               timeoutMs: 5_000,
@@ -91,8 +91,8 @@ export function registerConvergenceCompletionTests({
           markPackagePostInstallDoctorAdvisory(
             {
               name: `package-doctor-${exitCode}`,
-              command: "aurotrone doctor --fix",
-              cwd: "/tmp/aurotrone",
+              command: "max doctor --fix",
+              cwd: "/tmp/max",
               durationMs: 1,
               exitCode,
               termination: "exit" as const,
@@ -114,7 +114,7 @@ export function registerConvergenceCompletionTests({
         {
           name: "earlier-attempt",
           command: "verify",
-          cwd: "/tmp/aurotrone",
+          cwd: "/tmp/max",
           durationMs: 1,
           exitCode: 1,
           failureFacts: [{ check: "runtime", code: "runtime-verification-failed" }],
@@ -131,13 +131,13 @@ export function registerConvergenceCompletionTests({
           status: coreAlreadyCurrent ? "skipped" : "ok",
           ...(coreAlreadyCurrent ? { reason: "already-current" } : {}),
           mode: resumesTarget ? "npm" : "git",
-          root: "/tmp/aurotrone",
+          root: "/tmp/max",
           before: { version: VERSION },
           after: { version: installedVersion },
           steps: incomingSteps,
           durationMs: 0,
         },
-        root: "/tmp/aurotrone",
+        root: "/tmp/max",
         installKindChanged: false,
         configSnapshot: validConfigSnapshot,
         requestedChannel: null,
@@ -183,7 +183,7 @@ export function registerConvergenceCompletionTests({
       expect(mixed).toMatchObject({
         exitCode: 86,
         warnings: [
-          "An unrelated package repair remains pending.\nRun aurotrone doctor --fix to finish deferred repairs.",
+          "An unrelated package repair remains pending.\nRun max doctor --fix to finish deferred repairs.",
         ],
       });
       expect(isFailedUpdateStep(mixed!)).toBe(false);

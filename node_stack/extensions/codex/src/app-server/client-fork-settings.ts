@@ -32,7 +32,7 @@ type CodexThreadForkSettings = {
 };
 
 const clients = defineCodexBuildState(
-  "aurotrone.codexClientForkSettings",
+  "max.codexClientForkSettings",
   () => new WeakMap<CodexAppServerClient, Map<string, CodexThreadForkSettings>>(),
 )();
 
@@ -123,7 +123,7 @@ export function requireCodexThreadForkSettings(
   const settings = clients.get(client)?.get(threadId);
   if (!settings?.turn) {
     throw new Error(
-      "Cache-parity session fork requires a parent turn prepared by this Aurotrone runtime. Send a normal message first.",
+      "Cache-parity session fork requires a parent turn prepared by this Max runtime. Send a normal message first.",
     );
   }
   return { ...settings, turn: settings.turn };

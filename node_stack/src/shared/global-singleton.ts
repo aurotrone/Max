@@ -1,4 +1,4 @@
-const GLOBAL_SINGLETON_RESETS_KEY = Symbol.for("aurotrone.globalSingletonLifecycleResets");
+const GLOBAL_SINGLETON_RESETS_KEY = Symbol.for("max.globalSingletonLifecycleResets");
 
 type GlobalSingletonLifecycle =
   | "close-and-restart"

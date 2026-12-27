@@ -14,16 +14,16 @@ checks.
 Safe media smoke:
 
 ```bash
-pnpm aurotrone infer tts convert --local --json \
-  --text "Aurotrone live smoke." \
-  --output /tmp/aurotrone-live-smoke.mp3
+pnpm max infer tts convert --local --json \
+  --text "Max live smoke." \
+  --output /tmp/max-live-smoke.mp3
 ```
 
 Safe voice-call readiness smoke:
 
 ```bash
-pnpm aurotrone voicecall setup --json
-pnpm aurotrone voicecall smoke --to "+15555550123"
+pnpm max voicecall setup --json
+pnpm max voicecall smoke --to "+15555550123"
 ```
 
 `voicecall smoke` is a dry run unless `--yes` is also present; use `--yes` only
@@ -44,6 +44,6 @@ loopback URLs are rejected because those providers cannot reach them.
   - App kept in foreground.
   - Permissions/capture consent granted for capabilities you expect to pass.
 - Optional target overrides:
-  - `AUROTRONE_ANDROID_NODE_ID` or `AUROTRONE_ANDROID_NODE_NAME`.
-  - `AUROTRONE_ANDROID_GATEWAY_URL` / `AUROTRONE_ANDROID_GATEWAY_TOKEN` / `AUROTRONE_ANDROID_GATEWAY_PASSWORD`.
-- Full Android setup details: [Android App](https://docs.aurotrone.ai/platforms/android)
+  - `MAX_ANDROID_NODE_ID` or `MAX_ANDROID_NODE_NAME`.
+  - `MAX_ANDROID_GATEWAY_URL` / `MAX_ANDROID_GATEWAY_TOKEN` / `MAX_ANDROID_GATEWAY_PASSWORD`.
+- Full Android setup details: [Android App](https://docs.max.ai/platforms/android)

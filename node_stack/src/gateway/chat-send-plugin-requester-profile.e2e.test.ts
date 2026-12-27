@@ -14,7 +14,7 @@ import {
   respondJson,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import {
   awaitGateBeforeSettlement,
   createDeferred,
@@ -22,9 +22,9 @@ import {
 } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   removeGatewayTempHome,
@@ -39,9 +39,9 @@ it(
   "attributes the admitted plugin read and unsent draft to the same person after their tab disconnects",
   { timeout: 180_000 },
   ({ signal }) =>
-    withAurotroneTestState(kernelGatewayTestStateOptions("plugin-requester-effects"), async () => {
+    withMaxTestState(kernelGatewayTestStateOptions("plugin-requester-effects"), async () => {
       resetGatewayTestState();
-      const home = await setupGatewayTempHome({ prefix: "aurotrone-plugin-requester-effects-" });
+      const home = await setupGatewayTempHome({ prefix: "max-plugin-requester-effects-" });
       const effects: Array<{
         operation: string;
         profileId: string;
@@ -118,7 +118,7 @@ it(
       const pluginDir = path.join(home.tempHome, "room-proof-plugin");
       await fs.mkdir(pluginDir);
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: "room-proof",
           activation: { onStartup: true },
@@ -152,7 +152,7 @@ export default { id: "room-proof", register(api) {
 `,
       );
       const tlsFingerprint = new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256;
-      const auth: NonNullable<AurotroneConfig["gateway"]>["auth"] = {
+      const auth: NonNullable<MaxConfig["gateway"]>["auth"] = {
         mode: "trusted-proxy" as const,
         trustedProxy: {
           userHeader: "x-forwarded-user",
@@ -164,7 +164,7 @@ export default { id: "room-proof", register(api) {
           },
         },
       };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: home.workspaceDir,
@@ -172,7 +172,7 @@ export default { id: "room-proof", register(api) {
             model: { primary: model.modelRef },
             models: {
               [model.modelRef]: {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             },
@@ -215,13 +215,13 @@ export default { id: "room-proof", register(api) {
         "x-forwarded-for": "203.0.113.10",
       });
       const clients: Awaited<ReturnType<typeof connectGatewayClient>>[] = [];
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "plugin-requester-effects",
         signal,
         config: cfg,
         env: {
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           OPENAI_API_KEY: undefined,
           OPENAI_BASE_URL: undefined,
         },
@@ -231,7 +231,7 @@ export default { id: "room-proof", register(api) {
         ...cfg,
         gateway: { ...cfg.gateway, port: instance.port },
       });
-      delete instance.env.AUROTRONE_GATEWAY_TOKEN;
+      delete instance.env.MAX_GATEWAY_TOKEN;
       const proxySockets = new Set<Duplex>();
       const proxy = createTlsServer({ key: TEST_TLS_KEY_PEM, cert: TEST_TLS_CERT_PEM });
       proxy.on("upgrade", (request, socket, head) => {
@@ -273,7 +273,7 @@ export default { id: "room-proof", register(api) {
           const connection = (person: string) => ({
             url: proxyUrl.replace("https:", "wss:"),
             tlsFingerprint,
-            clientName: "aurotrone-control-ui" as const,
+            clientName: "max-control-ui" as const,
             mode: "webchat" as const,
             origin: "https://localhost",
             edgeAuthHeaders: headers(person),

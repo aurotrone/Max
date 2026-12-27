@@ -1,11 +1,11 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_AGENT_ID } from "../routing/session-key.js";
 import {
   getRpcSourceForGateway,
@@ -37,7 +37,7 @@ import { resolveUnifiedTalkSessionTarget } from "./talk/session-registry.js";
 export type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
 function resolveChatSendAuthorizationTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: SessionMutationTarget,
 ): Result<SessionMutationTarget, ErrorShape> {
   const agent = resolveRequestedSessionAgentId(cfg, target.sessionKey, target.agentId);
@@ -52,7 +52,7 @@ function resolveChatSendAuthorizationTarget(
 
 export function resolveSessionMutationGuardTarget<T extends SessionMutationTarget>(
   method: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   targetRef: SessionMutationTarget,
   targets: readonly T[],
 ) {
@@ -77,7 +77,7 @@ export function resolveSessionMutationGuardTarget<T extends SessionMutationTarge
 }
 
 export function resolveChatSendAuthorizationParams(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: unknown,
 ): Result<unknown, ErrorShape> {
   const record = asOptionalRecord(params);

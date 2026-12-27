@@ -1,20 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import * as secretRefReadOnly from "aurotrone/plugin-sdk/secret-ref-readonly";
+import * as secretRefReadOnly from "max/plugin-sdk/secret-ref-readonly";
 import {
   listSessionEntries,
   normalizeSessionDeliveryState,
   type SessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents as readTranscript,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import type { FeishuConfigSchema, z } from "./config-schema.js";
 import { feishuDoctor } from "./doctor.js";
 
@@ -24,12 +24,12 @@ const blankUserMessages = ["", "", ""];
 
 function feishuConfig(
   feishu: z.input<typeof FeishuConfigSchema> = { appId: "cli_xxx", appSecret: "secret_xxx" },
-): AurotroneConfig {
+): MaxConfig {
   return { channels: { feishu } };
 }
 
 function stateDir(): string {
-  return process.env.AUROTRONE_STATE_DIR!;
+  return process.env.MAX_STATE_DIR!;
 }
 
 function sessionsDir(agentId = "main"): string {
@@ -83,7 +83,7 @@ async function seedSession(
 
 function withAgentDatabase(agentId: string, run: (database: DatabaseSync) => void): void {
   const database = new DatabaseSync(
-    path.join(stateDir(), "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    path.join(stateDir(), "agents", agentId, "agent", "max-agent.sqlite"),
   );
   try {
     run(database);
@@ -159,24 +159,24 @@ function writeFeishuDedupState(contents: string): void {
   fs.writeFileSync(target, contents);
 }
 
-const runDoctor = (shouldRepair: boolean, cfg: AurotroneConfig = feishuConfig()) =>
+const runDoctor = (shouldRepair: boolean, cfg: MaxConfig = feishuConfig()) =>
   runFeishuDoctorSequence({ cfg, env: process.env, shouldRepair });
 
 const webhookNotes = (config: z.input<typeof FeishuConfigSchema>) =>
   runDoctor(false, feishuConfig(config));
 
-async function repair(cfg?: AurotroneConfig) {
+async function repair(cfg?: MaxConfig) {
   const result = await runDoctor(true, cfg);
   expect(result.warningNotes).toEqual([]);
   return result;
 }
 
 describe("Feishu doctor state repair", () => {
-  let testState: AurotroneTestState | undefined;
+  let testState: MaxTestState | undefined;
 
   beforeEach(async () => {
-    testState = await createAurotroneTestState({
-      prefix: "aurotrone-feishu-doctor-",
+    testState = await createMaxTestState({
+      prefix: "max-feishu-doctor-",
       layout: "home",
     });
   });
@@ -209,7 +209,7 @@ describe("Feishu doctor state repair", () => {
       result.warningNotes,
       "Feishu local channel state may need repair",
       "preserving Feishu App ID/secret config",
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     );
   });
 
@@ -283,7 +283,7 @@ describe("Feishu doctor state repair", () => {
     expectPaths(backupDir(), {
       "feishu/dedup/default.json": false,
       "session-stores/main/sessions.json": true,
-      "session-stores/main/aurotrone-agent.sqlite": true,
+      "session-stores/main/max-agent.sqlite": true,
     });
 
     const store = readStoreEntries(targetStorePath);
@@ -303,7 +303,7 @@ describe("Feishu doctor state repair", () => {
   it("backs up a live custom SQLite store without sidecars before repairing it", async () => {
     const agentId = "support";
     const target = path.join(stateDir(), "custom-sessions", "sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...feishuConfig(),
       agents: { entries: { [agentId]: {} } },
       session: { store: target },
@@ -318,7 +318,7 @@ describe("Feishu doctor state repair", () => {
       sessionKey: `agent:${agentId}:feishu:direct:ou_healthy`,
       storePath: target,
     });
-    const sqlitePath = path.join(path.dirname(target), "aurotrone-agent.support.sqlite");
+    const sqlitePath = path.join(path.dirname(target), "max-agent.support.sqlite");
     expect(fs.existsSync(session.storePath)).toBe(false);
     expect(fs.existsSync(sqlitePath)).toBe(true);
 
@@ -391,10 +391,10 @@ describe("Feishu doctor state repair", () => {
 });
 
 describe("Feishu webhook Doctor notes", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   beforeAll(async () => {
-    testState = await createAurotroneTestState({
-      prefix: "aurotrone-feishu-doctor-notes-",
+    testState = await createMaxTestState({
+      prefix: "max-feishu-doctor-notes-",
       layout: "home",
     });
   });

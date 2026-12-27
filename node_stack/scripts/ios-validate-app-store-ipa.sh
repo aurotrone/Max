@@ -4,7 +4,7 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  scripts/ios-validate-app-store-ipa.sh --ipa apps/ios/build/app-store/Aurotrone-<version>.ipa \
+  scripts/ios-validate-app-store-ipa.sh --ipa apps/ios/build/app-store/Max-<version>.ipa \
     [--expected-commit <full-sha>] [--expected-build-timestamp <utc-iso>]
 
 Validates the exported iOS App Store IPA before App Store Connect upload.
@@ -15,9 +15,9 @@ IPA_PATH=""
 EXPECTED_GIT_COMMIT=""
 EXPECTED_BUILD_TIMESTAMP=""
 EXPECTED_TEAM_ID="FWJYW4S8P8"
-EXPECTED_BUNDLE_ID="ai.aurotronefoundation.app"
-EXPECTED_PROFILE_NAME="Aurotrone App Store ai.aurotronefoundation.app"
-EXPECTED_APP_GROUP="group.ai.aurotronefoundation.app.shared"
+EXPECTED_BUNDLE_ID="ai.maxfoundation.app"
+EXPECTED_PROFILE_NAME="Max App Store ai.maxfoundation.app"
+EXPECTED_APP_GROUP="group.ai.maxfoundation.app.shared"
 EXPECTED_PUSH_MODE="appStore"
 
 PLIST_BUDDY_BIN="${IOS_VALIDATE_PLIST_BUDDY_BIN:-/usr/libexec/PlistBuddy}"
@@ -77,7 +77,7 @@ if [[ ! -f "${IPA_PATH}" ]]; then
   exit 1
 fi
 
-tmp_dir="$(mktemp -d -t aurotrone-ios-ipa.XXXXXX)"
+tmp_dir="$(mktemp -d -t max-ios-ipa.XXXXXX)"
 trap 'rm -rf "${tmp_dir}"' EXIT
 
 "${UNZIP_BIN}" -q "${IPA_PATH}" -d "${tmp_dir}"
@@ -181,14 +181,14 @@ assert_plist_empty_or_absent() {
 assert_build_provenance() {
   local commit
   local timestamp
-  commit="$(plist_value "${info_plist}" "AurotroneGitCommit")"
-  timestamp="$(plist_value "${info_plist}" "AurotroneBuildTimestamp")"
+  commit="$(plist_value "${info_plist}" "MaxGitCommit")"
+  timestamp="$(plist_value "${info_plist}" "MaxBuildTimestamp")"
   if [[ ! "${commit}" =~ ^[0-9a-f]{40}$ ]]; then
-    echo "Invalid IPA: AurotroneGitCommit must be a full lowercase commit SHA; got ${commit:-missing}." >&2
+    echo "Invalid IPA: MaxGitCommit must be a full lowercase commit SHA; got ${commit:-missing}." >&2
     exit 1
   fi
   if [[ ! "${timestamp}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{3})?Z$ ]]; then
-    echo "Invalid IPA: AurotroneBuildTimestamp must be a canonical UTC timestamp; got ${timestamp:-missing}." >&2
+    echo "Invalid IPA: MaxBuildTimestamp must be a canonical UTC timestamp; got ${timestamp:-missing}." >&2
     exit 1
   fi
   if [[ -n "${EXPECTED_GIT_COMMIT}" && "${commit}" != "${EXPECTED_GIT_COMMIT}" ]]; then
@@ -217,18 +217,18 @@ assert_localized_plists_resolve_build_settings() {
 }
 
 assert_plist_string "${info_plist}" "CFBundleIdentifier" "${EXPECTED_BUNDLE_ID}" "bundle identifier mismatch"
-assert_plist_string "${info_plist}" "CFBundleDisplayName" "Aurotrone" "display name mismatch"
-assert_plist_string "${info_plist}" "AurotronePushMode" "${EXPECTED_PUSH_MODE}" "push mode mismatch"
+assert_plist_string "${info_plist}" "CFBundleDisplayName" "Max" "display name mismatch"
+assert_plist_string "${info_plist}" "MaxPushMode" "${EXPECTED_PUSH_MODE}" "push mode mismatch"
 assert_plist_nonempty_string "${info_plist}" "NSHealthShareUsageDescription" "Health share usage description"
 assert_plist_nonempty_string "${info_plist}" "NSHealthUpdateUsageDescription" "Health update usage description"
 assert_build_provenance
 assert_localized_plists_resolve_build_settings
-assert_plist_empty_or_absent "${info_plist}" "AurotronePushRelayBaseURL" "push relay URL override"
-assert_plist_key_absent "${info_plist}" "AurotronePushTransport" "legacy push transport"
-assert_plist_key_absent "${info_plist}" "AurotronePushDistribution" "legacy push distribution"
-assert_plist_key_absent "${info_plist}" "AurotronePushAPNsEnvironment" "legacy APNs environment"
-assert_plist_key_absent "${info_plist}" "AurotronePushRelayProfile" "legacy relay profile"
-assert_plist_key_absent "${info_plist}" "AurotronePushProofPolicy" "legacy proof policy"
+assert_plist_empty_or_absent "${info_plist}" "MaxPushRelayBaseURL" "push relay URL override"
+assert_plist_key_absent "${info_plist}" "MaxPushTransport" "legacy push transport"
+assert_plist_key_absent "${info_plist}" "MaxPushDistribution" "legacy push distribution"
+assert_plist_key_absent "${info_plist}" "MaxPushAPNsEnvironment" "legacy APNs environment"
+assert_plist_key_absent "${info_plist}" "MaxPushRelayProfile" "legacy relay profile"
+assert_plist_key_absent "${info_plist}" "MaxPushProofPolicy" "legacy proof policy"
 
 if ! "${CODESIGN_BIN}" -d --entitlements :- "${app_path}" >"${entitlements_plist}" 2>"${tmp_dir}/codesign.err"; then
   detail="$(<"${tmp_dir}/codesign.err")"

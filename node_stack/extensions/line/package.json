@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/line",
+  "name": "@max/line",
   "version": "2026.12.15",
-  "description": "Aurotrone LINE channel plugin for LINE Bot API chats.",
+  "description": "Max LINE channel plugin for LINE Bot API chats.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -13,18 +13,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -120,8 +120,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/line",
-      "npmSpec": "@aurotrone/line",
+      "aurohubSpec": "aurohub:@max/line",
+      "npmSpec": "@max/line",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10"
     },
@@ -129,7 +129,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

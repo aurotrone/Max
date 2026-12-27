@@ -1,8 +1,8 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { rethrowStartupConfigFailure } from "../../commands/doctor-startup-migration-refusal.js";
 import type {
   GatewayBindMode,
@@ -14,7 +14,7 @@ import {
   isInvalidConfigError,
 } from "../../config/io.invalid-config.js";
 import { normalizeStateDirEnv, resolveGatewayPort } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../../daemon/constants.js";
 import {
@@ -115,7 +115,7 @@ type GatewayRunShellEnvFallbackPlan =
     };
 
 async function resolveGatewayRunShellEnvFallbackPlan(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<GatewayRunShellEnvFallbackPlan> {
   const { createConfigRuntimeEnv } = await import("../../config/env-vars.js");
   const {
@@ -262,7 +262,7 @@ async function runGatewayLoopWithSupervisedLockRecovery(params: {
 
       const waitMs = Math.min(retryMs, Math.max(0, timeoutMs - elapsedMs));
       params.log.warn(
-        `${lifecycleContention ? "gateway-lifecycle ownership held by another Aurotrone process" : "gateway already running"} under ${supervisor}; waiting ${waitMs}ms before retrying startup`,
+        `${lifecycleContention ? "gateway-lifecycle ownership held by another Max process" : "gateway already running"} under ${supervisor}; waiting ${waitMs}ms before retrying startup`,
       );
       await defaultSleep(waitMs);
     }
@@ -286,7 +286,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   normalizeStateDirEnv(process.env);
   const { clearGatewayRunConfigEnvironment } = await import("./pre-bootstrap.js");
   clearGatewayRunConfigEnvironment();
-  const isDevProfile = normalizeOptionalLowercaseString(process.env.AUROTRONE_PROFILE) === "dev";
+  const isDevProfile = normalizeOptionalLowercaseString(process.env.MAX_PROFILE) === "dev";
   const devMode = Boolean(opts.dev) || isDevProfile;
   const ambientEnvTriggers = opts.ambientChannels || opts.devAmbientChannels ? "allow" : "suppress";
   if (opts.reset && !devMode) {
@@ -296,7 +296,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   setVerbose(Boolean(opts.verbose));
   if (opts.cliBackendLogs || opts.claudeCliLogs) {
     setConsoleSubsystemFilter(["agent/cli-backend"]);
-    process.env.AUROTRONE_CLI_BACKEND_LOG_OUTPUT = "1";
+    process.env.MAX_CLI_BACKEND_LOG_OUTPUT = "1";
   }
   const wsLogRaw = (opts.compact ? "compact" : opts.wsLog) as string | undefined;
   const wsLogStyle: GatewayWsLogStyle =
@@ -312,11 +312,11 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   setGatewayWsLogStyle(wsLogStyle);
 
   if (opts.rawStream) {
-    process.env.AUROTRONE_RAW_STREAM = "1";
+    process.env.MAX_RAW_STREAM = "1";
   }
   const rawStreamPath = toOptionString(opts.rawStreamPath);
   if (rawStreamPath) {
-    process.env.AUROTRONE_RAW_STREAM_PATH = rawStreamPath;
+    process.env.MAX_RAW_STREAM_PATH = rawStreamPath;
   }
 
   const startupTrace = createGatewayCliStartupTrace(gatewayLog);
@@ -397,7 +397,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   ) {
     return;
   }
-  const finalConfigEnteredServiceMode = Boolean(process.env.AUROTRONE_SERVICE_MARKER?.trim());
+  const finalConfigEnteredServiceMode = Boolean(process.env.MAX_SERVICE_MARKER?.trim());
   const clearRejectedFinalConfigEnv = () => {
     clearGatewayRunConfigEnvironment();
     if (finalConfigEnteredServiceMode) {
@@ -419,7 +419,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
     clearRejectedFinalConfigEnv();
     return;
   }
-  if (process.env.AUROTRONE_SERVICE_MARKER?.trim()) {
+  if (process.env.MAX_SERVICE_MARKER?.trim()) {
     process.env[GATEWAY_SERVICE_RUNTIME_PID_ENV] = String(process.pid);
     if (process.platform === "darwin") {
       const { warnAboutGatewayRestartStorm } = await import("../../daemon/restart-storm.js");
@@ -433,8 +433,8 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
     return;
   }
   const launchPortEnv = {
-    AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT,
-    AUROTRONE_PROFILE: process.env.AUROTRONE_PROFILE,
+    MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT,
+    MAX_PROFILE: process.env.MAX_PROFILE,
   };
   let port = portOverride ?? resolveGatewayPort(cfg, launchPortEnv);
   if (!Number.isFinite(port) || port <= 0 || port > 65_535) {
@@ -451,7 +451,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
     return;
   }
   const bindExplicitRaw = bindExplicitRawStr as GatewayBindMode | undefined;
-  if (process.env.AUROTRONE_SERVICE_MARKER?.trim()) {
+  if (process.env.MAX_SERVICE_MARKER?.trim()) {
     const { cleanStaleGatewayProcesses } = await import("../../infra/restart-stale-pids.js");
     const stale = await cleanStaleGatewayProcesses(port, {
       protectedPid: inheritedGatewayServicePid,
@@ -537,7 +537,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
       }
     } catch (err) {
       defaultRuntime.error(
-        `Could not free port ${port}: ${formatErrorMessage(err)}. Run ${formatCliCommand("aurotrone gateway status --deep")} to inspect the listener.`,
+        `Could not free port ${port}: ${formatErrorMessage(err)}. Run ${formatCliCommand("max gateway status --deep")} to inspect the listener.`,
       );
       defaultRuntime.exit(1);
       return;
@@ -546,7 +546,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   if (opts.token) {
     const token = toOptionString(opts.token);
     if (token) {
-      process.env.AUROTRONE_GATEWAY_TOKEN = token;
+      process.env.MAX_GATEWAY_TOKEN = token;
     }
   }
   const authModeRaw = toOptionString(opts.auth);
@@ -573,7 +573,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   }
   if (toOptionString(opts.password)) {
     defaultRuntime.error(
-      "Warning: --password can be exposed via process listings. Prefer --password-file or AUROTRONE_GATEWAY_PASSWORD.",
+      "Warning: --password can be exposed via process listings. Prefer --password-file or MAX_GATEWAY_PASSWORD.",
     );
   }
   const tokenRaw = toOptionString(opts.token);
@@ -642,7 +642,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
     defaultRuntime.error(
       [
         "Gateway auth is set to password, but no password is configured.",
-        "Set gateway.auth.password (or AUROTRONE_GATEWAY_PASSWORD), or pass --password.",
+        "Set gateway.auth.password (or MAX_GATEWAY_PASSWORD), or pass --password.",
         ...authHints,
       ].join("\n"),
     );
@@ -662,10 +662,10 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
         ...(isContainerEnvironment()
           ? [
               "Container environment detected \u2014 the gateway defaults to bind=auto (0.0.0.0) for port-forwarding compatibility.",
-              "Set AUROTRONE_GATEWAY_TOKEN or AUROTRONE_GATEWAY_PASSWORD, or pass --token/--password to start with auth.",
+              "Set MAX_GATEWAY_TOKEN or MAX_GATEWAY_PASSWORD, or pass --token/--password to start with auth.",
             ]
           : [
-              "Set gateway.auth.token/password (or AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD) or pass --token/--password.",
+              "Set gateway.auth.token/password (or MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD) or pass --token/--password.",
             ]),
         ...authHints,
       ].join("\n"),
@@ -689,7 +689,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
   let bootRecorded = false;
   const { triageStartupFailure, recoverStartupFailure } = createGatewayStartupRecovery({
     getBootState: () => ({ recorded: bootRecorded, decision: boot?.decision }),
-    isSupervised: () => Boolean(supervisor || process.env.AUROTRONE_SERVICE_MARKER),
+    isSupervised: () => Boolean(supervisor || process.env.MAX_SERVICE_MARKER),
     canRecoverTailscale: () =>
       effectiveTailscaleMode === "serve" && Boolean(startupRecoverySupervisor),
     logger: gatewayLog,
@@ -819,7 +819,7 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
       throw err;
     }
     defaultRuntime.error(
-      `Gateway failed to start: ${formatErrorMessage(err)}. Run ${formatCliCommand("aurotrone gateway status --deep")} for diagnostics.`,
+      `Gateway failed to start: ${formatErrorMessage(err)}. Run ${formatCliCommand("max gateway status --deep")} for diagnostics.`,
     );
     await triageStartupFailure(err);
     defaultRuntime.exit(resolveGatewayStartupFailureExitCode(err));
@@ -861,5 +861,5 @@ const testing = {
 };
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.gatewayRunTestApi")] = testing;
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.gatewayRunTestApi")] = testing;
 }

@@ -14,18 +14,18 @@ This is the deep runbook. Start at [/help/troubleshooting](/help/troubleshooting
 Run in this order:
 
 ```bash
-aurotrone status
-aurotrone gateway status
-aurotrone logs --follow
-aurotrone doctor
-aurotrone channels status --probe
+max status
+max gateway status
+max logs --follow
+max doctor
+max channels status --probe
 ```
 
 Healthy signals:
 
-- `aurotrone gateway status` shows `Runtime: running`, a successful connectivity check, and a `Capability: ...` line.
-- `aurotrone doctor` reports no blocking config/service issues.
-- `aurotrone channels status --probe` shows live per-account transport status and, where supported, `works` or `audit ok`.
+- `max gateway status` shows `Runtime: running`, a successful connectivity check, and a `Capability: ...` line.
+- `max doctor` reports no blocking config/service issues.
+- `max channels status --probe` shows live per-account transport status and, where supported, `works` or `audit ok`.
 
 ## Symptom index
 
@@ -98,10 +98,10 @@ Most post-upgrade breakage is config drift or stricter defaults now being enforc
 <AccordionGroup>
   <Accordion title="1. Auth and URL override behavior changed">
     ```bash
-    aurotrone gateway status
-    aurotrone config get gateway.mode
-    aurotrone config get gateway.remote.url
-    aurotrone config get gateway.auth.mode
+    max gateway status
+    max config get gateway.mode
+    max config get gateway.remote.url
+    max config get gateway.auth.mode
     ```
 
     What to check:
@@ -117,11 +117,11 @@ Most post-upgrade breakage is config drift or stricter defaults now being enforc
   </Accordion>
   <Accordion title="2. Bind and auth guardrails are stricter">
     ```bash
-    aurotrone config get gateway.bind
-    aurotrone config get gateway.auth.mode
-    aurotrone config get gateway.auth.token
-    aurotrone gateway status
-    aurotrone logs --follow
+    max config get gateway.bind
+    max config get gateway.auth.mode
+    max config get gateway.auth.token
+    max gateway status
+    max logs --follow
     ```
 
     What to check:
@@ -137,10 +137,10 @@ Most post-upgrade breakage is config drift or stricter defaults now being enforc
   </Accordion>
   <Accordion title="3. Pairing and device identity state changed">
     ```bash
-    aurotrone devices list
-    aurotrone pairing list --channel <channel> [--account <id>]
-    aurotrone logs --follow
-    aurotrone doctor
+    max devices list
+    max pairing list --channel <channel> [--account <id>]
+    max logs --follow
+    max doctor
     ```
 
     What to check:
@@ -159,8 +159,8 @@ Most post-upgrade breakage is config drift or stricter defaults now being enforc
 If the service config and runtime still disagree after checks, reinstall service metadata from the same profile/state directory:
 
 ```bash
-aurotrone gateway install --force
-aurotrone gateway restart
+max gateway install --force
+max gateway restart
 ```
 
 Related:

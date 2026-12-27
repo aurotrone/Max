@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRuntimeProcessScriptFile } from "../../runtime-process-scripts.generated.mjs";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -68,7 +68,7 @@ it("passes required flags as data to the tested runtime", () => {
   const script = createRuntimeProcessScriptFile("nodeRuntimeProbe", { parentDirectory: root });
   using _ = { [Symbol.dispose]: () => script.dispose() };
   expect(runScript(script.url, "--max-old-space-size")).toBe(node);
-  expect(runScript(script.url, "--aurotrone-unsupported-'\";process.exit(42)")).toBe("");
+  expect(runScript(script.url, "--max-unsupported-'\";process.exit(42)")).toBe("");
 });
 
 it.skipIf(process.platform === "win32")(
@@ -129,7 +129,7 @@ it.each(["20.20.2", "24.16.0"])("checks Node %s in the generated probe", (versio
 
 it("uses embedded self dispatch while keeping external runtime scripts physical", () => {
   const root = directories.make("runtime-script-dispatch-");
-  vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", () => true);
+  vi.stubGlobal("__maxStandaloneIsEmbeddedModule", () => true);
   vi.spyOn(process, "versions", "get").mockReturnValue({ ...process.versions, bun: "fixture" });
   const embedded = prepareRuntimeProcessScriptInvocation("updateStateSizes", process.execPath, {
     parentDirectory: root,

@@ -56,7 +56,7 @@ const CONFIG_SET_REF_ARGS_RE = new RegExp(
   "i",
 );
 const SETUP_RE = new RegExp(
-  String.raw`^(?:setup|set\s+me\s+up|set\s+up\s+aurotrone|onboard(?:\s+me)?|bootstrap|first\s+run)(?:\s+workspace\s+(?<workspace>${ARG_WORD}))?(?:\s+model\s+(?<model>\S+))?$`,
+  String.raw`^(?:setup|set\s+me\s+up|set\s+up\s+max|onboard(?:\s+me)?|bootstrap|first\s+run)(?:\s+workspace\s+(?<workspace>${ARG_WORD}))?(?:\s+model\s+(?<model>\S+))?$`,
   "i",
 );
 const MODEL_SETUP_RE = new RegExp(
@@ -110,7 +110,7 @@ const SIMPLE_COMMANDS: ReadonlyArray<readonly [readonly string[] | RegExp, Syste
       { kind: "model-accounts" },
     ],
     [["tui", "open tui", "chat"], { kind: "open-tui" }],
-    [["quit", "exit"], { kind: "none", message: "Aurotrone retracts into shell. Bye." }],
+    [["quit", "exit"], { kind: "none", message: "Max retracts into shell. Bye." }],
     [/^(?:(?:plugins?|aurohub)\s+list|list\s+plugins?)$/i, { kind: "plugin-list" }],
     [/^(?:channels|list\s+channels|show\s+channels)$/i, { kind: "channel-list" }],
     [/^(?:configure|set\s*up|setup)\s+skills$/i, { kind: "skills-setup" }],
@@ -217,7 +217,7 @@ export function secretStoreNameForConfigPath(path: string): string {
     .toUpperCase()
     .replace(/[^A-Z0-9_]+/gu, "_")
     .replace(/^[^A-Z]+/u, "");
-  return (name || "AUROTRONE_SECRET").slice(0, 128);
+  return (name || "MAX_SECRET").slice(0, 128);
 }
 
 export function parseSystemAgentConfigCommand(input: string): SystemAgentOperation | null {
@@ -449,11 +449,11 @@ export function describeSystemAgentPersistentOperation(operation: SystemAgentOpe
         ? `set config ${formatSystemAgentConfigReviewPath(redactSystemAgentConfigPath(operation.path))} to ${operation.source} SecretRef <redacted>`
         : `save the provided secret in the secret store and point config ${formatSystemAgentConfigReviewPath(redactSystemAgentConfigPath(operation.path))} at it`;
     case "setup":
-      return `bootstrap Aurotrone setup for workspace ${shortenHomePath(resolveUserPath(operation.workspace ?? process.cwd()))}`;
+      return `bootstrap Max setup for workspace ${shortenHomePath(resolveUserPath(operation.workspace ?? process.cwd()))}`;
     case "model-setup":
       return "configure a model provider and default model";
     case "doctor-fix":
-      return "run aurotrone doctor --fix on the machine running Aurotrone, with Aurotrone stopped";
+      return "run max doctor --fix on the machine running Max, with Max stopped";
     case "plugin-install": {
       const plan = resolvePluginInstallSourcePlan({ raw: operation.spec, mode: "install" });
       const spec = redactSystemAgentPluginInstallSpec(operation.spec);
@@ -511,7 +511,7 @@ export const SYSTEM_AGENT_OPERATOR_APPROVAL_HANDOFF =
   "The host applies the requesting session's permission policy to this exact proposal and returns the final outcome. Do not request conversational approval or claim the change was applied before that outcome.";
 
 export const SYSTEM_AGENT_OPERATOR_NAVIGATION_HANDOFF =
-  "Channel, model, and setup flows need a human operator in the Aurotrone app; they cannot run from a delegated agent request. Open `aurotrone dashboard` or run `aurotrone setup` on the Gateway host.";
+  "Channel, model, and setup flows need a human operator in the Max app; they cannot run from a delegated agent request. Open `max dashboard` or run `max setup` on the Gateway host.";
 
 export function formatSystemAgentPersistentPlan(
   operation: SystemAgentOperation,

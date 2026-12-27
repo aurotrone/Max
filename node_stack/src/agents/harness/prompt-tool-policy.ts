@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.max.js";
 import { rememberBoundedKey } from "../../infra/dedupe.js";
 import { logWarn } from "../../logger.js";
 import type { PluginHookToolRoute } from "../../plugins/hook-agent-context.types.js";
@@ -118,7 +118,7 @@ export function collectPluginToolRoutes(
     if (!meta || meta.mcp || meta.ownerUnverified || !isAgentToolExecutionAvailable(tool)) {
       return;
     }
-    if (catalogId !== undefined && catalogId !== `aurotrone:${meta.pluginId}:${tool.name}`) {
+    if (catalogId !== undefined && catalogId !== `max:${meta.pluginId}:${tool.name}`) {
       return;
     }
     routes.set(
@@ -127,7 +127,7 @@ export function collectPluginToolRoutes(
     );
   };
   for (const entry of entries) {
-    if (entry.source !== "aurotrone" || entry.onDemand) {
+    if (entry.source !== "max" || entry.onDemand) {
       continue;
     }
     if (dispatch) {
@@ -165,7 +165,7 @@ export function createAgentHarnessPromptToolPolicy<T extends NamedTool>(params: 
   catalogEntries?: readonly ToolSearchCatalogEntry[];
   codeModeControlsEnabled: boolean;
   catalogPrompt?: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     sessionKey?: string;
     contextTokenBudget?: number;

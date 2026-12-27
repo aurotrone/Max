@@ -9,20 +9,20 @@ import { readSqliteBusyTimeout, setSqliteBusyTimeout } from "../../infra/sqlite-
 import { withSqlitePostCommitPublications } from "../../infra/sqlite-post-commit.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import {
-  readAurotroneAgentDatabaseIdentity,
-  registerAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
-import { runAurotroneAgentWriteWithYieldingAdmission } from "../../state/aurotrone-agent-db-transaction.js";
+  readMaxAgentDatabaseIdentity,
+  registerMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly.js";
+import { runMaxAgentWriteWithYieldingAdmission } from "../../state/max-agent-db-transaction.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -53,8 +53,8 @@ const sessionKey = "agent:main:entry-revalidation";
 const initialEntry = { label: "original", sessionId: "session-1", updatedAt: 10 };
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   tempDirs.cleanup();
@@ -62,17 +62,17 @@ afterEach(async () => {
 
 let env: NodeJS.ProcessEnv;
 let scope: { agentId: string; env: NodeJS.ProcessEnv; sessionKey: string };
-let database: ReturnType<typeof openAurotroneAgentDatabase>;
+let database: ReturnType<typeof openMaxAgentDatabase>;
 
 beforeEach(async () => {
   env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("session-entry-revalidation-")),
+    MAX_STATE_DIR: fs.realpathSync(tempDirs.make("session-entry-revalidation-")),
   };
   scope = { agentId: "main", env, sessionKey };
   setRuntimeConfigSnapshot({});
   await upsertSessionEntryCore(scope, initialEntry);
-  database = openAurotroneAgentDatabase({ agentId: "main", env });
+  database = openMaxAgentDatabase({ agentId: "main", env });
 });
 
 const agent = (id: string) => ({ type: "agent" as const, id });
@@ -100,8 +100,8 @@ const invalidateLineage = () => {
   setCanonicalSqliteSessionMainKey(database, "work");
   setUnrelatedParent(requireNativeSqliteDatabase(database.db), "agent:main:unrecorded-parent");
 };
-function sourceFor(native: AurotroneAgentReadOnlyDatabase): SessionEntryCurrentSource {
-  const identity = readAurotroneAgentDatabaseIdentity(native);
+function sourceFor(native: MaxAgentReadOnlyDatabase): SessionEntryCurrentSource {
+  const identity = readMaxAgentDatabaseIdentity(native);
   assert(typeof identity.identity === "string", "Expected the fixture's durable database identity");
   return {
     agentId: native.agentId,
@@ -195,14 +195,14 @@ function setUnrelatedParent(db: DatabaseSync, parentSessionKey: string | null): 
 }
 
 it("restores the connection's commit wait after admitting a rollback-journal write", async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await closeMaxAgentDatabasesAsync();
+  database = openMaxAgentDatabase({ agentId: "main", env });
   expect(database.db.prepare("PRAGMA journal_mode = DELETE").get()?.journal_mode).toBe("delete");
   setSqliteBusyTimeout(requireNativeSqliteDatabase(database.db), 37);
   using reader = new DatabaseSync(database.path);
   reader.exec("BEGIN");
   reader.prepare("SELECT session_key FROM session_nodes").get();
-  const patched = await runAurotroneAgentWriteWithYieldingAdmission(
+  const patched = await runMaxAgentWriteWithYieldingAdmission(
     (writer) => {
       expect(writer.db.isTransaction).toBe(true);
       expect(reader.isTransaction).toBe(true);
@@ -248,7 +248,7 @@ it.each(["none", "authority", "row", "connection"] as const)(
             other.exec(valid ? "ROLLBACK" : "COMMIT");
             current = false;
             if (changed === "connection") {
-              closeAurotroneAgentDatabaseByPath(database.path);
+              closeMaxAgentDatabaseByPath(database.path);
             }
           });
           return { label };
@@ -271,7 +271,7 @@ it.each(["none", "authority", "row", "connection"] as const)(
       }
       expect(updates).toBe(1);
       if (changed === "connection") {
-        await closeAurotroneAgentDatabaseByPathAsync(database.path);
+        await closeMaxAgentDatabaseByPathAsync(database.path);
       }
       expect(storedEntry()?.label).toBe(valid ? label : changed === "row" ? "foreign" : "original");
     } finally {
@@ -280,7 +280,7 @@ it.each(["none", "authority", "row", "connection"] as const)(
   },
 );
 
-function currentFacts(native: AurotroneAgentReadOnlyDatabase) {
+function currentFacts(native: MaxAgentReadOnlyDatabase) {
   const source = sourceFor(native);
   let entry: SessionEntryCurrentFacts | undefined;
   requestSessionEntryCurrentAdmission(
@@ -301,7 +301,7 @@ it.each(["fresh", "sibling", "same-connection"] as const)(
   (writer) => {
     using fresh = writer === "fresh" ? openNodeSqliteDatabase(database.path) : undefined;
     if (fresh) {
-      registerAurotroneAgentDatabaseIdentity(fresh);
+      registerMaxAgentDatabaseIdentity(fresh);
       admitSqliteSchema(fresh);
     }
     const native = fresh ? { agentId: database.agentId, path: database.path, db: fresh } : database;
@@ -392,7 +392,7 @@ it("preserves parser values and last duplicate owner fields through native admis
 it("refuses a captured source replaced by identical database bytes", async () => {
   const original = currentFacts(database);
   const source = sourceFor(database);
-  await closeAurotroneAgentDatabaseByPathAsync(database.path);
+  await closeMaxAgentDatabaseByPathAsync(database.path);
   const bytes = fs.readFileSync(database.path);
   fs.renameSync(database.path, `${database.path}.original`);
   fs.writeFileSync(database.path, bytes, { mode: 0o600 });
@@ -409,7 +409,7 @@ it("refuses a captured source replaced by identical database bytes", async () =>
 it("commits an unchanged persisted row after evicting the host handle during preparation", async () => {
   const expected = { label: "renamed", sessionId: "session-1" };
   const persisted = await patchEntry("ordinary", () => {
-    closeCachedAurotroneAgentDatabase(database);
+    closeCachedMaxAgentDatabase(database);
     expect(database.db.isOpen).toBe(false);
     return { label: "renamed" };
   });
@@ -433,7 +433,7 @@ it.each([
       invalidateLineage();
       expect(row()).toEqual(before);
       if (mode === "evict") {
-        closeCachedAurotroneAgentDatabase(database);
+        closeCachedMaxAgentDatabase(database);
         expect(database.db.isOpen).toBe(false);
         return null;
       }
@@ -444,10 +444,10 @@ it.each([
   if (allowed) {
     await expect(patched).resolves.toMatchObject({ label });
   } else {
-    await expect(patched).rejects.toThrow("aurotrone doctor --fix");
+    await expect(patched).rejects.toThrow("max doctor --fix");
   }
   if (mode === "evict") {
-    await closeAurotroneAgentDatabaseByPathAsync(database.path);
+    await closeMaxAgentDatabaseByPathAsync(database.path);
     using cleanup = new DatabaseSync(database.path);
     setUnrelatedParent(cleanup, null);
   } else {
@@ -486,7 +486,7 @@ it("preserves separately committed participants through patch and reopen with un
     return { label: "with participants" };
   });
   expect(persisted).toMatchObject({ sessionId: "session-1", label: "with participants" });
-  expect(await closeAurotroneAgentDatabaseByPathAsync(database.path)).toBe(true);
+  expect(await closeMaxAgentDatabaseByPathAsync(database.path)).toBe(true);
   expect(storedEntry()).toMatchObject({
     label: "with participants",
     participantCount: 2,
@@ -494,7 +494,7 @@ it("preserves separately committed participants through patch and reopen with un
       participants.map(([id]) => expect.objectContaining({ identity: agent(id) })),
     ),
   });
-  database = openAurotroneAgentDatabase({ agentId: "main", env });
+  database = openMaxAgentDatabase({ agentId: "main", env });
   expect(listSessionParticipantsReadOnly(scope).get(sessionKey)).toEqual(
     participants.map(([id, time]) => ({
       identity: agent(id),
@@ -541,7 +541,7 @@ it("preserves canonical creation policy when the writer receives an unrelated pr
   });
   const previousEntry = storedEntry();
   expect(previousEntry?.sessionId).toBe("session-1");
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (writeDatabase) =>
       writeSessionEntry(
         writeDatabase,

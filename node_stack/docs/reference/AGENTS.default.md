@@ -1,39 +1,39 @@
 ---
-summary: "Default Aurotrone agent instructions and skills roster for the personal assistant setup"
+summary: "Default Max agent instructions and skills roster for the personal assistant setup"
 title: "Default AGENTS.md"
 read_when:
-  - Starting a new Aurotrone agent session
+  - Starting a new Max agent session
   - Enabling or auditing default skills
 ---
 
 ## First run (recommended)
 
-Aurotrone agents use a workspace directory. Default: `~/.aurotrone/workspace` (configurable via `agents.defaults.workspace`, supports `~`).
+Max agents use a workspace directory. Default: `~/.max/workspace` (configurable via `agents.defaults.workspace`, supports `~`).
 
 1. Create the workspace:
 
 ```bash
-mkdir -p ~/.aurotrone/workspace
+mkdir -p ~/.max/workspace
 ```
 
 2. Copy the default workspace templates into it:
 
 ```bash
-cp docs/reference/templates/AGENTS.md ~/.aurotrone/workspace/AGENTS.md
-cp docs/reference/templates/SOUL.md ~/.aurotrone/workspace/SOUL.md
+cp docs/reference/templates/AGENTS.md ~/.max/workspace/AGENTS.md
+cp docs/reference/templates/SOUL.md ~/.max/workspace/SOUL.md
 ```
 
 3. Optional: use this file's personal-assistant skill roster instead of the generic template:
 
 ```bash
-cp docs/reference/AGENTS.default.md ~/.aurotrone/workspace/AGENTS.md
+cp docs/reference/AGENTS.default.md ~/.max/workspace/AGENTS.md
 ```
 
 4. Optional: point at a different workspace:
 
 ```json5
 {
-  agents: { defaults: { workspace: "~/.aurotrone/workspace" } },
+  agents: { defaults: { workspace: "~/.max/workspace" } },
 }
 ```
 
@@ -47,7 +47,7 @@ cp docs/reference/AGENTS.default.md ~/.aurotrone/workspace/AGENTS.md
 
 ## Existing solutions preflight
 
-Before proposing or building a custom system, feature, workflow, tool, integration, or automation, check for open-source projects, maintained libraries, existing Aurotrone plugins, or free platforms that already solve it well enough. Prefer those when adequate. Build custom only when existing options are unsuitable, too expensive, unmaintained, unsafe, non-compliant, or the user explicitly asks for custom. Avoid paid-service recommendations unless the user explicitly approves spend. Keep this lightweight, a preflight gate, not a research assignment.
+Before proposing or building a custom system, feature, workflow, tool, integration, or automation, check for open-source projects, maintained libraries, existing Max plugins, or free platforms that already solve it well enough. Prefer those when adequate. Build custom only when existing options are unsuitable, too expensive, unmaintained, unsafe, non-compliant, or the user explicitly asks for custom. Avoid paid-service recommendations unless the user explicitly approves spend. Keep this lightweight, a preflight gate, not a research assignment.
 
 ## Session start (required)
 
@@ -76,22 +76,22 @@ Before proposing or building a custom system, feature, workflow, tool, integrati
 Treat this workspace as the assistant's memory: make it a git repo (ideally private) so `AGENTS.md` and memory files are backed up.
 
 ```bash
-cd ~/.aurotrone/workspace
+cd ~/.max/workspace
 git init
 git add AGENTS.md
 git commit -m "Add workspace"
 # Optional: add a private remote + push
 ```
 
-## What Aurotrone does
+## What Max does
 
 - Runs a messaging-channel gateway (WhatsApp, Telegram, Discord, Signal, iMessage, Slack, and more) plus an embedded agent, so the assistant can read/write chats, fetch context, and run skills via the host machine.
-- The macOS app manages permissions (screen recording, notifications, microphone) and exposes the `aurotrone` CLI via its bundled binary.
+- The macOS app manages permissions (screen recording, notifications, microphone) and exposes the `max` CLI via its bundled binary.
 - Direct chats collapse into the agent's `main` session by default; groups and channels/rooms get their own session keys. See [Channel routing](/channels/channel-routing) for the exact key formats. Heartbeats keep background tasks alive.
 
 ## Core skills (enable in Settings → Skills)
 
-Example roster for a personal-assistant workspace, last reviewed for 2026.9.3; swap in whichever skills fit your setup. These are third-party skills, so availability changes independently of Aurotrone releases.
+Example roster for a personal-assistant workspace, last reviewed for 2026.9.3; swap in whichever skills fit your setup. These are third-party skills, so availability changes independently of Max releases.
 
 - **mcporter** - tool server runtime/CLI for managing external skill backends.
 - **Peekaboo** - fast macOS screenshots with optional AI vision analysis.
@@ -113,10 +113,10 @@ Example roster for a personal-assistant workspace, last reviewed for 2026.9.3; s
 
 ## Usage notes
 
-- Prefer the `aurotrone` CLI for scripting; the desktop app handles permissions.
+- Prefer the `max` CLI for scripting; the desktop app handles permissions.
 - Run installs from the Skills tab; the install button is hidden once a required binary is already present.
 - Keep heartbeats enabled so the assistant can schedule reminders, monitor inboxes, and trigger camera captures.
-- For browser-driven verification, use the `aurotrone browser` CLI (bundled `browser` plugin) with the Aurotrone-managed Chrome/Brave/Edge/Chromium profile.
+- For browser-driven verification, use the `max browser` CLI (bundled `browser` plugin) with the Max-managed Chrome/Brave/Edge/Chromium profile.
 - Manage: `status`, `doctor [--deep]`, `start [--headless]`, `stop`, `tabs`, `tab [new|select|close]`, `open <url>`, `focus <id>`, `close <id>`.
 - Inspect: `screenshot [--full-page|--ref|--labels]`, `snapshot [--format ai|aria|--interactive|--efficient]`, `console`, `errors`, `requests`, `pdf`, `responsebody`.
 - Act: `navigate`, `click <ref>`, `type <ref> <text>`, `press`, `hover`, `drag`, `select`, `upload`, `download`, `fill`, `dialog`, `wait`, `evaluate --fn <js>`, `highlight`. Actions need a `ref` from `snapshot` (CSS selectors are not accepted for actions); use `evaluate` when you need `document.querySelector`-style targeting.

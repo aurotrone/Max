@@ -37,10 +37,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("aurotrone-router-outlet", () => {
+describe("max-router-outlet", () => {
   it("publishes native and Solid route hosts and retires their references with the route", async () => {
     const Bridge = defineSolidBridge<{ label: string }>(
-      "aurotrone-route-ref-test",
+      "max-route-ref-test",
       (props) => <span>{props.label}</span>,
       { properties: { label: { default: "native" } } },
     );
@@ -61,16 +61,16 @@ describe("aurotrone-router-outlet", () => {
     try {
       await router.navigate("page", context);
       await settleOutlet(outlet);
-      const hosts = outlet.renderedElements?.("aurotrone-route-ref-test");
+      const hosts = outlet.renderedElements?.("max-route-ref-test");
       expect(hosts).toHaveLength(2);
       expect(hosts).toContain(native);
       expect(hosts?.map((host) => host.textContent)).toEqual(["native", "Solid"]);
-      expect(outlet.renderedElement?.("aurotrone-route-ref-test")).toBe(native);
+      expect(outlet.renderedElement?.("max-route-ref-test")).toBe(native);
 
       await router.navigate("next", context);
       await settleOutlet(outlet);
-      expect(outlet.renderedElements?.("aurotrone-route-ref-test")).toEqual([]);
-      expect(outlet.renderedElement?.("aurotrone-route-ref-test")).toBeUndefined();
+      expect(outlet.renderedElements?.("max-route-ref-test")).toEqual([]);
+      expect(outlet.renderedElement?.("max-route-ref-test")).toBeUndefined();
     } finally {
       outlet.dispose();
       router.stop();
@@ -465,7 +465,7 @@ describe("aurotrone-router-outlet", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(replace).toHaveBeenCalledOnce();
-      expect(new URL(replace.mock.calls[0]![0]).searchParams.has("aurotrone_mount_recovery")).toBe(
+      expect(new URL(replace.mock.calls[0]![0]).searchParams.has("max_mount_recovery")).toBe(
         true,
       );
       expect(moduleLoads).toBe(1);

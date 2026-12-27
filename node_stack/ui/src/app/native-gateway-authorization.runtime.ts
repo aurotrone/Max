@@ -1,12 +1,12 @@
 import {
   DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS,
   gatewayCredentialScope,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import {
   normalizeGatewayClientId,
   normalizeGatewayClientMode,
-} from "@aurotrone/gateway-protocol/client-info";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-protocol/client-info";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { t } from "../i18n/index.ts";
 import { registerNativeGatewayEnglish } from "../i18n/locales/en-native-gateway.ts";
 import { formatConnectionError, formatConnectionErrorSummary } from "../lib/connection-error.ts";

@@ -15,7 +15,7 @@ import type {
   SessionActorOperations,
 } from "../../src/config/sessions/session-actor-contract.js";
 import type { SqliteWorkerCommand } from "../../src/infra/sqlite-worker-contract.js";
-import type { AgentWorkerOperationContext } from "../../src/state/aurotrone-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../src/state/max-agent-operation-context.js";
 
 const { values } = parseArgs({
   options: {
@@ -47,10 +47,10 @@ for (const name of ["home", "state", "tmp"]) {
 }
 Object.assign(process.env, {
   HOME: path.join(output, "home"),
-  AUROTRONE_HOME: path.join(output, "home"),
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
+  MAX_HOME: path.join(output, "home"),
+  MAX_STATE_DIR: path.join(output, "state"),
   TMPDIR: path.join(output, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 });
 const ownerUrl = pathToFileURL(path.resolve(values["owner-module"]));
 const sourceUrl = values["owner-file"]
@@ -69,11 +69,11 @@ registerHooks({
   },
 });
 const { isRecord } = await import("../../packages/normalization-core/src/record-coerce.ts");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const { readAurotroneAgentDatabaseIdentity } =
-  await import("../../src/state/aurotrone-agent-db-identity.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const { readMaxAgentDatabaseIdentity } =
+  await import("../../src/state/max-agent-db-identity.js");
 const { runSqliteImmediateTransactionSync } = await import("../../src/infra/sqlite-transaction.js");
 const { createSqliteWorkerOperationAdmission, withSqliteWorkerOperationAdmission } =
   await import("../../src/infra/sqlite-worker-operation-admission.js");
@@ -91,8 +91,8 @@ const { getSessionKysely } =
 const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 
-const database = openAurotroneAgentDatabase({ agentId: "main", env: process.env });
-const identity = readAurotroneAgentDatabaseIdentity(database);
+const database = openMaxAgentDatabase({ agentId: "main", env: process.env });
+const identity = readMaxAgentDatabaseIdentity(database);
 const physical = {
   kind: "file" as const,
   physicalIdentity: identity.identity,
@@ -445,7 +445,7 @@ try {
   port1.close();
   port2.close();
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

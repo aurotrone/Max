@@ -15,13 +15,13 @@ import {
 } from "../../commands/doctor-config-preflight.process.test-support.js";
 import { withSecureTestNodeCommand } from "../../secrets/test-node-command.test-support.js";
 import { verifyMatchedPostgresBackup } from "../../snapshot/database-backup.operations.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { acquireTestPortBlock } from "../../test-utils/port-claims.js";
 import { listDirectoryTreeStrict } from "../directory-walk.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { readBackupEngine } from "./physical-store.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 const childTimeoutMs = 60_000;
@@ -35,8 +35,8 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
       withSecureTestNodeCommand(async (command) => {
         const root = roots.make("postgres-cli-oneshot-");
         const runtimeRoot = createBuiltRuntime(root);
-        const stateDir = path.join(root, ".aurotrone");
-        const configPath = path.join(stateDir, "aurotrone.json");
+        const stateDir = path.join(root, ".max");
+        const configPath = path.join(stateDir, "max.json");
         const prefix = `cli_parity_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
         const credential = "sk-ant-synthetic-cli-oneshot-proof";
         const port = await acquireTestPortBlock({ offsets: [0, 1] });
@@ -46,12 +46,12 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
           SystemRoot: process.env.SystemRoot,
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_TEST_CLI_DSN: connection,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+          MAX_HOME: root,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_TEST_CLI_DSN: connection,
+          MAX_NO_RESPAWN: "1",
+          MAX_SERVICE_REPAIR_POLICY: "external",
           CI: "1",
           NO_COLOR: "1",
         };
@@ -73,9 +73,9 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
                   command,
                   args: [
                     "-e",
-                    "process.stdin.resume(); process.stdout.write(process.env.AUROTRONE_TEST_CLI_DSN)",
+                    "process.stdin.resume(); process.stdout.write(process.env.MAX_TEST_CLI_DSN)",
                   ],
-                  passEnv: ["AUROTRONE_TEST_CLI_DSN"],
+                  passEnv: ["MAX_TEST_CLI_DSN"],
                   jsonOnly: false,
                 },
               },
@@ -139,7 +139,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
             ],
           ],
           [
-            path.join("state", "aurotrone-quarantine.sqlite"),
+            path.join("state", "max-quarantine.sqlite"),
             ["agent_integrity_verifications", "quarantined_databases"],
           ],
           [
@@ -176,10 +176,10 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
               .map((walkEntry) => walkEntry.relativePath)
               .filter((file) => file.endsWith(".sqlite"))
               .map((file) => path.join(stateDir, file));
-            const statePath = resolveAurotroneStateSqlitePath(env);
+            const statePath = resolveMaxStateSqlitePath(env);
             expect(databases).toContain(statePath);
             expect(databases).toContain(path.join(stateDir, credentialRelativePath));
-            expect(databases.some((file) => path.basename(file) === "aurotrone-agent.sqlite")).toBe(
+            expect(databases.some((file) => path.basename(file) === "max-agent.sqlite")).toBe(
               true,
             );
             for (const database of databases) {
@@ -204,7 +204,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
                   .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
                   .all(),
                 `${args[0]} left application tables in ${path.relative(stateDir, database)}`,
-              ).toEqual((localTables ?? ["aurotrone_engine_anchor"]).map((name) => ({ name })));
+              ).toEqual((localTables ?? ["max_engine_anchor"]).map((name) => ({ name })));
               if (localTables) {
                 if (relativePath === credentialRelativePath) {
                   expect(anchor.prepare("PRAGMA user_version").get()).toEqual({ user_version: 1 });
@@ -212,7 +212,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
                 continue;
               }
               const identity = anchor
-                .prepare("SELECT engine, schema FROM aurotrone_engine_anchor")
+                .prepare("SELECT engine, schema FROM max_engine_anchor")
                 .get();
               expect(identity?.engine).toBe("postgres");
               schemas.add(String(identity?.schema));
@@ -274,20 +274,20 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
       withSecureTestNodeCommand(async (command) => {
         const root = roots.make("postgres-cli-unresolved-");
         const runtimeRoot = createBuiltRuntime(root);
-        const stateDir = path.join(root, ".aurotrone");
-        const configPath = path.join(stateDir, "aurotrone.json");
-        const logPath = path.join(root, "aurotrone.log");
+        const stateDir = path.join(root, ".max");
+        const configPath = path.join(stateDir, "max.json");
+        const logPath = path.join(root, "max.log");
         const port = await acquireTestPortBlock({ offsets: [0] });
         const env: NodeJS.ProcessEnv = {
           PATH: process.env.PATH,
           SystemRoot: process.env.SystemRoot,
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_HOME: root,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_NO_RESPAWN: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
           CI: "1",
           NO_COLOR: "1",
         };
@@ -310,7 +310,7 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
                   connection: {
                     source: "env",
                     provider: "default",
-                    id: "AUROTRONE_MISSING_CLI_DSN",
+                    id: "MAX_MISSING_CLI_DSN",
                   },
                 },
               },
@@ -328,7 +328,7 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
             ["--version"],
             ["logs", "--limit", "1", "--timeout", "50", "--plain"],
             ["channels", "logs", "--lines", "1", "--json"],
-            ["config", "set", "database.postgres.connection.id", "AUROTRONE_REPAIRED_CLI_DSN"],
+            ["config", "set", "database.postgres.connection.id", "MAX_REPAIRED_CLI_DSN"],
           ]) {
             const result = await runBuiltRuntime(runtimeRoot, env, args, childTimeoutMs);
             expect(
@@ -345,7 +345,7 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
             ).toEqual([]);
           }
           const repaired = JSON.parse(await fs.readFile(configPath, "utf8"));
-          expect(repaired.database.postgres.connection.id).toBe("AUROTRONE_REPAIRED_CLI_DSN");
+          expect(repaired.database.postgres.connection.id).toBe("MAX_REPAIRED_CLI_DSN");
           const result = await runBuiltRuntime(
             runtimeRoot,
             env,
@@ -360,7 +360,7 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
               .filter((file) => file.endsWith(".sqlite")),
           ).toEqual([]);
           const secret = "postgresql://fixture:synthetic-exec-private-password@localhost/fixture";
-          env.AUROTRONE_TEST_CLI_DSN = secret;
+          env.MAX_TEST_CLI_DSN = secret;
           for (const script of ["process.exitCode = 23", ""]) {
             repaired.database.postgres.connection = {
               source: "exec",
@@ -374,9 +374,9 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
                   command,
                   args: [
                     "-e",
-                    `process.stdin.resume(); process.stderr.write(process.env.AUROTRONE_TEST_CLI_DSN); ${script}`,
+                    `process.stdin.resume(); process.stderr.write(process.env.MAX_TEST_CLI_DSN); ${script}`,
                   ],
-                  passEnv: ["AUROTRONE_TEST_CLI_DSN"],
+                  passEnv: ["MAX_TEST_CLI_DSN"],
                   jsonOnly: false,
                 },
               },

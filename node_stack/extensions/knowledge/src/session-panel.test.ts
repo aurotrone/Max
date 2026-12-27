@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { ControlUiHost, ControlUiPanel } from "aurotrone/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiPanel } from "max/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { registerSessionPanel } from "./session-panel.js";
 
@@ -306,7 +306,7 @@ it("describes the failed activity read without prescribing a recovery action", a
   mountPanel({ activityFails: true });
   await vi.waitFor(() =>
     expect(document.querySelector('.knowledge-session-panel [role="status"]')?.textContent).toBe(
-      "Aurotrone couldn’t load the requested session activity.",
+      "Max couldn’t load the requested session activity.",
     ),
   );
 });

@@ -20,10 +20,10 @@ it.each([
 ])("keeps inspection findings advisory for a $driver", async ({ checkId, releasedPostPlugin }) => {
   await withTempHomeConfig({}, async () => {
     clearHealthChecksForTest();
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", releasedPostPlugin ? "1" : "0");
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", releasedPostPlugin ? "1" : "0");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", releasedPostPlugin ? "1" : "0");
+    vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", releasedPostPlugin ? "1" : "0");
     vi.stubEnv(
-      "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
+      "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
       releasedPostPlugin ? "0" : "1",
     );
     const finding = {

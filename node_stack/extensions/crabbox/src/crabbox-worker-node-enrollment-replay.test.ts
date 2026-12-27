@@ -34,9 +34,9 @@ async function replay(
       throw probeError(probe.code!);
     }
   };
-  const stateDir = path.join(home, ".aurotrone", "cloud-workers", leaseId);
-  const runtimeDir = path.join(home, ".aurotrone-worker", "node-runtimes", "a".repeat(64));
-  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
+  const stateDir = path.join(home, ".max", "cloud-workers", leaseId);
+  const runtimeDir = path.join(home, ".max-worker", "node-runtimes", "a".repeat(64));
+  const cli = path.join(runtimeDir, "node_modules", "max", "max.mjs");
   const interruptedPath = interrupted
     ? path.join(stateDir, interrupted === "receipt-only" ? "node-launch.json" : "runtime")
     : undefined;
@@ -49,7 +49,7 @@ async function replay(
       mode: "connect",
       setupCode: "synthetic-code",
       setupId: "synthetic-setup",
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       nodeBootstrap: createNodeBootstrapFixture(),
       displayName,
       waitForDeviceId: async () => "synthetic-device",
@@ -60,8 +60,8 @@ async function replay(
       ? "unrelated-process"
       : failure === "original-argv"
         ? `/usr/bin/node ${cli} connect --ephemeral`
-        : "aurotrone-connect";
-  const environment = `PATH=/usr/bin AUROTRONE_STATE_DIR=${stateDir}${failure === "state" ? "-other" : ""}`;
+        : "max-connect";
+  const environment = `PATH=/usr/bin MAX_STATE_DIR=${stateDir}${failure === "state" ? "-other" : ""}`;
   const output: string[] = [];
   let launched = false;
   let probes = 0;
@@ -74,7 +74,7 @@ async function replay(
       callback();
       queueMicrotask(() =>
         waiter.emit("message", {
-          type: "aurotrone.node.resume-committed",
+          type: "max.node.resume-committed",
           deviceId: "synthetic-device",
         }),
       );
@@ -89,7 +89,7 @@ async function replay(
       waiter.emit("spawn");
       if (probe) {
         waiter.emit("message", {
-          type: "aurotrone.node.resume-ready",
+          type: "max.node.resume-ready",
           deviceId: "synthetic-device",
         });
       }
@@ -140,8 +140,8 @@ async function replay(
         (!launch || (launched && launch === "ready"))),
     readFileSync: (file: string) => {
       readProc(file);
-      if (file === path.join(runtimeDir, "node_modules", "aurotrone", "package.json")) {
-        return JSON.stringify({ name: "aurotrone", version: "2026.8.1" });
+      if (file === path.join(runtimeDir, "node_modules", "max", "package.json")) {
+        return JSON.stringify({ name: "max", version: "2026.8.1" });
       }
       if (file === path.join(stateDir, "node.pid")) {
         return "123\n";
@@ -195,13 +195,13 @@ async function replay(
     },
   };
   const hostArguments = [
-    "/Applications/AurotroneCloudWorker.app/Contents/MacOS/Aurotrone",
+    "/Applications/MaxCloudWorker.app/Contents/MacOS/Max",
     "--cloud-worker-host",
     ...Object.entries({
       "--node-executable": "/usr/bin/node",
       "--runtime-dir": runtimeDir,
       "--state-dir": stateDir,
-      "--desktop-dir": `/var/db/crabbox/aurotrone-workers/${leaseId}`,
+      "--desktop-dir": `/var/db/crabbox/max-workers/${leaseId}`,
       "--lease-id": leaseId,
       "--display-name": displayName,
       "--enrollment-mode": "connect",
@@ -212,7 +212,7 @@ async function replay(
       if (args[0] !== cli) {
         throw new Error("Unexpected runtime executable");
       }
-      return processResult(args[1] === "--version" ? "Aurotrone 2026.8.1" : "");
+      return processResult(args[1] === "--version" ? "Max 2026.8.1" : "");
     }
     if (failure === "unavailable") {
       return processResult("", 1);
@@ -293,7 +293,7 @@ async function replay(
           leaseId,
           deviceId: "synthetic-device",
           nodeBootstrapSha256: "a".repeat(64),
-          aurotroneVersion: "2026.8.1",
+          maxVersion: "2026.8.1",
           platform: "linux",
           profile: {},
           signal: new AbortController().signal,
@@ -326,8 +326,8 @@ async function replay(
       [
         "-c",
         expect.any(String),
-        "aurotrone-gui",
-        ..."/usr/bin/open -n -g -W -a /Applications/AurotroneCloudWorker.app --stdin /dev/null --stdout".split(
+        "max-gui",
+        ..."/usr/bin/open -n -g -W -a /Applications/MaxCloudWorker.app --stdin /dev/null --stdout".split(
           " ",
         ),
         logPath,
@@ -418,7 +418,7 @@ describe.each(["linux", "darwin"] as const)("%s node enrollment replay", (platfo
     expect(await replay(platform, variant)).toEqual({
       code: 0,
       output:
-        "CRABBOX_PHASE:aurotrone-bootstrap-preparation\nCRABBOX_TIMING:aurotrone-bootstrap-preparation:0\nCRABBOX_PHASE:aurotrone-bootstrap-complete",
+        "CRABBOX_PHASE:max-bootstrap-preparation\nCRABBOX_TIMING:max-bootstrap-preparation:0\nCRABBOX_PHASE:max-bootstrap-complete",
     });
   });
   it.each(["argv", "cwd", "state", "unavailable"])(

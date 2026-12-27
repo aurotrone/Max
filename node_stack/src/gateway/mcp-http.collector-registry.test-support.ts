@@ -10,9 +10,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 
 export function useMcpCollectorRegistry(
   entry: Pick<
@@ -20,10 +20,10 @@ export function useMcpCollectorRegistry(
     "runId" | "childSessionKey" | "outputSchema"
   >,
 ) {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeAll(async () => {
-    state = await createAurotroneTestState({
-      prefix: "aurotrone-mcp-collector-registry-",
+    state = await createMaxTestState({
+      prefix: "max-mcp-collector-registry-",
       layout: "state-only",
     });
   });

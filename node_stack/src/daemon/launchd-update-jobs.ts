@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   parseStrictInteger,
   parseStrictPositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   GATEWAY_SERVICE_KIND,
   GATEWAY_SERVICE_MARKER,
@@ -15,66 +15,66 @@ import { readLaunchAgentProgramArgumentsFromFile } from "./launchd-plist.js";
 import { resolveLaunchAgentGuiDomain } from "./launchd-runtime.js";
 import { resolveLaunchAgentPlistPathForLabel } from "./launchd-service-files.js";
 
-const AUROTRONE_UPDATE_LAUNCHD_LABEL_PREFIX = "ai.aurotrone.update.";
-const MANUAL_UPDATE_LAUNCHD_LABEL_PATTERN = /^ai\.aurotrone\.manual-update\.\d+$/;
-const AUROTRONE_PROFILE_UPDATE_LAUNCHD_LABEL_PATTERN =
-  /^ai\.aurotrone\.[A-Za-z0-9._-]+\.update\.[A-Za-z0-9._-]+$/;
-const AUROTRONE_DIRECT_CLI_NAMES = new Set(["aurotrone", "aurotrone.mjs"]);
-const AUROTRONE_NODE_RUNTIME_NAMES = new Set(["bun", "bun.exe", "node", "node.exe"]);
-export type StaleAurotroneUpdateLaunchdJob = {
+const MAX_UPDATE_LAUNCHD_LABEL_PREFIX = "ai.max.update.";
+const MANUAL_UPDATE_LAUNCHD_LABEL_PATTERN = /^ai\.max\.manual-update\.\d+$/;
+const MAX_PROFILE_UPDATE_LAUNCHD_LABEL_PATTERN =
+  /^ai\.max\.[A-Za-z0-9._-]+\.update\.[A-Za-z0-9._-]+$/;
+const MAX_DIRECT_CLI_NAMES = new Set(["max", "max.mjs"]);
+const MAX_NODE_RUNTIME_NAMES = new Set(["bun", "bun.exe", "node", "node.exe"]);
+export type StaleMaxUpdateLaunchdJob = {
   label: string;
   pid?: number;
   lastExitStatus?: number;
 };
 
-type AurotroneUpdateLaunchdLabelCandidate = {
+type MaxUpdateLaunchdLabelCandidate = {
   label: string;
   requiresMetadata: boolean;
 };
 
-function normalizeAurotroneUpdateLaunchdLabelCandidate(
+function normalizeMaxUpdateLaunchdLabelCandidate(
   label: unknown,
-): AurotroneUpdateLaunchdLabelCandidate | null {
+): MaxUpdateLaunchdLabelCandidate | null {
   if (typeof label !== "string") {
     return null;
   }
   const trimmed = label.trim();
   if (
-    trimmed.startsWith(AUROTRONE_UPDATE_LAUNCHD_LABEL_PREFIX) ||
+    trimmed.startsWith(MAX_UPDATE_LAUNCHD_LABEL_PREFIX) ||
     MANUAL_UPDATE_LAUNCHD_LABEL_PATTERN.test(trimmed)
   ) {
     return { label: trimmed, requiresMetadata: false };
   }
-  return AUROTRONE_PROFILE_UPDATE_LAUNCHD_LABEL_PATTERN.test(trimmed)
+  return MAX_PROFILE_UPDATE_LAUNCHD_LABEL_PATTERN.test(trimmed)
     ? { label: trimmed, requiresMetadata: true }
     : null;
 }
 
 function isCurrentGatewayLaunchdLabel(label: string, env: NodeJS.ProcessEnv): boolean {
-  const gatewayProfileLabel = resolveGatewayLaunchAgentLabel(env.AUROTRONE_PROFILE);
+  const gatewayProfileLabel = resolveGatewayLaunchAgentLabel(env.MAX_PROFILE);
   if (label === gatewayProfileLabel) {
     return true;
   }
   if (
-    env.AUROTRONE_SERVICE_MARKER?.trim() !== GATEWAY_SERVICE_MARKER ||
-    env.AUROTRONE_SERVICE_KIND?.trim() !== GATEWAY_SERVICE_KIND
+    env.MAX_SERVICE_MARKER?.trim() !== GATEWAY_SERVICE_MARKER ||
+    env.MAX_SERVICE_KIND?.trim() !== GATEWAY_SERVICE_KIND
   ) {
     return false;
   }
-  const configuredLabel = env.AUROTRONE_LAUNCHD_LABEL?.trim();
+  const configuredLabel = env.MAX_LAUNCHD_LABEL?.trim();
   return Boolean(configuredLabel && label === configuredLabel);
 }
 
-function resolveCurrentAurotroneUpdateLaunchdJobLabel(
+function resolveCurrentMaxUpdateLaunchdJobLabel(
   env: NodeJS.ProcessEnv = process.env,
-): AurotroneUpdateLaunchdLabelCandidate | null {
+): MaxUpdateLaunchdLabelCandidate | null {
   for (const label of [
     env.LAUNCH_JOB_LABEL,
     env.LAUNCH_JOB_NAME,
     env.XPC_SERVICE_NAME,
-    env.AUROTRONE_LAUNCHD_LABEL,
+    env.MAX_LAUNCHD_LABEL,
   ]) {
-    const candidate = normalizeAurotroneUpdateLaunchdLabelCandidate(label);
+    const candidate = normalizeMaxUpdateLaunchdLabelCandidate(label);
     if (candidate && !isCurrentGatewayLaunchdLabel(candidate.label, env)) {
       return candidate;
     }
@@ -82,10 +82,10 @@ function resolveCurrentAurotroneUpdateLaunchdJobLabel(
   return null;
 }
 
-function parseLaunchctlListAurotroneUpdateJobCandidates(
+function parseLaunchctlListMaxUpdateJobCandidates(
   output: string,
-): Array<StaleAurotroneUpdateLaunchdJob & AurotroneUpdateLaunchdLabelCandidate> {
-  const jobs: Array<StaleAurotroneUpdateLaunchdJob & AurotroneUpdateLaunchdLabelCandidate> = [];
+): Array<StaleMaxUpdateLaunchdJob & MaxUpdateLaunchdLabelCandidate> {
+  const jobs: Array<StaleMaxUpdateLaunchdJob & MaxUpdateLaunchdLabelCandidate> = [];
   for (const rawLine of output.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) {
@@ -93,7 +93,7 @@ function parseLaunchctlListAurotroneUpdateJobCandidates(
     }
     const parts = line.split(/\s+/);
     const [pidRaw, statusRaw, ...labelParts] = parts;
-    const candidate = normalizeAurotroneUpdateLaunchdLabelCandidate(labelParts.join(" "));
+    const candidate = normalizeMaxUpdateLaunchdLabelCandidate(labelParts.join(" "));
     if (!candidate) {
       continue;
     }
@@ -109,11 +109,11 @@ function parseLaunchctlListAurotroneUpdateJobCandidates(
   return jobs.toSorted((a, b) => a.label.localeCompare(b.label));
 }
 
-function hasAurotroneUpdateLaunchdMarker(env: Record<string, string | undefined> | undefined) {
-  return env?.AUROTRONE_UPDATE_RUN_HANDOFF?.trim() === "1";
+function hasMaxUpdateLaunchdMarker(env: Record<string, string | undefined> | undefined) {
+  return env?.MAX_UPDATE_RUN_HANDOFF?.trim() === "1";
 }
 
-function isAurotroneUpdateProgramArguments(programArguments: string[] | undefined): boolean {
+function isMaxUpdateProgramArguments(programArguments: string[] | undefined): boolean {
   if (!Array.isArray(programArguments) || programArguments.length === 0) {
     return false;
   }
@@ -124,28 +124,28 @@ function isAurotroneUpdateProgramArguments(programArguments: string[] | undefine
   const executable = path.basename(programArguments[0] ?? "").toLowerCase();
   const updateCommand =
     updateIndex === 1
-      ? AUROTRONE_DIRECT_CLI_NAMES.has(executable)
+      ? MAX_DIRECT_CLI_NAMES.has(executable)
       : updateIndex === 2 &&
-        AUROTRONE_NODE_RUNTIME_NAMES.has(executable) &&
-        path.basename(programArguments[1] ?? "").toLowerCase() === "aurotrone.mjs";
+        MAX_NODE_RUNTIME_NAMES.has(executable) &&
+        path.basename(programArguments[1] ?? "").toLowerCase() === "max.mjs";
   return updateCommand && !programArguments.some((arg) => arg.trim() === "gateway");
 }
 
-async function isLaunchdJobConfirmedAurotroneUpdater(params: {
+async function isLaunchdJobConfirmedMaxUpdater(params: {
   label: string;
   env: NodeJS.ProcessEnv;
 }): Promise<boolean> {
   const plistPath = resolveLaunchAgentPlistPathForLabel(params.env, params.label);
   const command = await readLaunchAgentProgramArgumentsFromFile(plistPath);
   return (
-    hasAurotroneUpdateLaunchdMarker(command?.environment) ||
-    isAurotroneUpdateProgramArguments(command?.programArguments)
+    hasMaxUpdateLaunchdMarker(command?.environment) ||
+    isMaxUpdateProgramArguments(command?.programArguments)
   );
 }
 
-export async function findStaleAurotroneUpdateLaunchdJobs(
+export async function findStaleMaxUpdateLaunchdJobs(
   env: NodeJS.ProcessEnv = process.env,
-): Promise<StaleAurotroneUpdateLaunchdJob[]> {
+): Promise<StaleMaxUpdateLaunchdJob[]> {
   if (process.platform !== "darwin") {
     return [];
   }
@@ -155,8 +155,8 @@ export async function findStaleAurotroneUpdateLaunchdJobs(
       `launchctl list failed (exit ${result.code}): ${formatLaunchctlResultDetail(result)}`,
     );
   }
-  const jobs: StaleAurotroneUpdateLaunchdJob[] = [];
-  for (const { requiresMetadata, ...job } of parseLaunchctlListAurotroneUpdateJobCandidates(
+  const jobs: StaleMaxUpdateLaunchdJob[] = [];
+  for (const { requiresMetadata, ...job } of parseLaunchctlListMaxUpdateJobCandidates(
     result.stdout,
   )) {
     if (isCurrentGatewayLaunchdLabel(job.label, env)) {
@@ -164,7 +164,7 @@ export async function findStaleAurotroneUpdateLaunchdJobs(
     }
     if (
       requiresMetadata &&
-      !(await isLaunchdJobConfirmedAurotroneUpdater({ label: job.label, env }))
+      !(await isLaunchdJobConfirmedMaxUpdater({ label: job.label, env }))
     ) {
       continue;
     }
@@ -173,10 +173,10 @@ export async function findStaleAurotroneUpdateLaunchdJobs(
   return jobs;
 }
 
-export async function disableCurrentAurotroneUpdateLaunchdJob(
+export async function disableCurrentMaxUpdateLaunchdJob(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
-  const candidate = resolveCurrentAurotroneUpdateLaunchdJobLabel(env);
+  const candidate = resolveCurrentMaxUpdateLaunchdJobLabel(env);
   if (!candidate || process.platform !== "darwin") {
     return false;
   }
@@ -184,8 +184,8 @@ export async function disableCurrentAurotroneUpdateLaunchdJob(
   if (
     candidate.requiresMetadata &&
     !(
-      (trustCurrentEnvMarker && hasAurotroneUpdateLaunchdMarker(env)) ||
-      (await isLaunchdJobConfirmedAurotroneUpdater({ label: candidate.label, env }))
+      (trustCurrentEnvMarker && hasMaxUpdateLaunchdMarker(env)) ||
+      (await isLaunchdJobConfirmedMaxUpdater({ label: candidate.label, env }))
     )
   ) {
     return false;

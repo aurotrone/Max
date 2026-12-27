@@ -10,8 +10,8 @@ import {
 } from "./first-run-activation-receipt.ts";
 import { isDefaultChatLanding, startModelSetupFirstRunRedirectAfterLocation } from "./first-run.ts";
 
-const receiptKey = "aurotrone.modelSetup.pendingActivation.v1";
-const deviceKey = "aurotrone-device-identity-v1";
+const receiptKey = "max.modelSetup.pendingActivation.v1";
+const deviceKey = "max-device-identity-v1";
 const privateKey = "high-entropy-device-private-key-never-in-receipts";
 const candidate = { kind: "openai-api-key", modelRef: "openai/expected" };
 const setDeviceKey = (key: string) =>
@@ -60,7 +60,7 @@ function createConnectedContext({
                 scopes: [admin ? "operator.admin" : "operator.read"],
                 deviceToken,
               },
-              features: { methods: ["aurotrone.setup.detect"] },
+              features: { methods: ["max.setup.detect"] },
               snapshot: { sessionDefaults: { defaultAgentId: "main", modelConfigured } },
             },
       },
@@ -89,7 +89,7 @@ describe("model setup first-run redirect", () => {
     const cases = [
       ["/", "", "", "", true],
       ["/chat", "", "", "", true],
-      ["/aurotrone/", "", "", "/aurotrone", true],
+      ["/max/", "", "", "/max", true],
       ["/index.html", "?draft=hello", "#anchor", "", true],
       ["/ui/index.html", "", "", "/ui", true],
       ["/ui/INDEX.HTML", "", "", "/ui", true],
@@ -102,7 +102,7 @@ describe("model setup first-run redirect", () => {
       ["/chat", "?session=agent%3Amain%3Amain", "", "", false],
       ["/chat", "", "#session=agent%3Amain%3Amain", "", false],
       ["/chat/main/", "", "", "", true],
-      ["/aurotrone/chat/main/", "", "", "/aurotrone", true],
+      ["/max/chat/main/", "", "", "/max", true],
       ["/chat/research", "", "", "", false],
       ["/chat/main/existing-session", "", "", "", false],
       ["/dashboard/main", "", "", "", false],

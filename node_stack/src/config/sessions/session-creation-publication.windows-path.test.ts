@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, assert, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  readAurotroneAgentDatabaseIdentity,
-  registerAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
+  readMaxAgentDatabaseIdentity,
+  registerMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import {
   assertSessionEntryCreationPublication as assertPublication,
@@ -36,16 +36,16 @@ afterEach(() => {
 const publication = (...args: Parameters<typeof assertPublication>) =>
   expect(() => assertPublication(...args));
 const expired = "Session creation publication owner is no longer current";
-const drive = String.raw`C:\Aurotrone\agents\main\agent.sqlite`;
+const drive = String.raw`C:\Max\agents\main\agent.sqlite`;
 const scope = { agentId: "main", sessionKey: "agent:main:publication" };
 it.each([
   ["native", undefined, undefined],
   ["drive", drive, undefined],
-  ["UNC", String.raw`\\Server\Share\Aurotrone\agents\main\agent.sqlite`, undefined],
+  ["UNC", String.raw`\\Server\Share\Max\agents\main\agent.sqlite`, undefined],
   ["junction", drive, String.raw`C:\agent-alias\agent.sqlite`],
   [
     "long drive",
-    path.win32.join("C:\\Aurotrone", ...Array(20).fill("long-directory"), "agent.sqlite"),
+    path.win32.join("C:\\Max", ...Array(20).fill("long-directory"), "agent.sqlite"),
     undefined,
   ],
 ] as const)(
@@ -66,8 +66,8 @@ it.each([
       vi.spyOn(realpathSync, "native").mockReturnValue(path.win32.toNamespacedPath(runtimePath));
       vi.mocked(statSync).mockReturnValueOnce(metadata).mockReturnValueOnce(metadata);
     }
-    registerAurotroneAgentDatabaseIdentity(db);
-    const identity = readAurotroneAgentDatabaseIdentity({ db });
+    registerMaxAgentDatabaseIdentity(db);
+    const identity = readMaxAgentDatabaseIdentity({ db });
     assert(
       typeof identity.identity === "string",
       "Expected a file-backed creation publication fixture",

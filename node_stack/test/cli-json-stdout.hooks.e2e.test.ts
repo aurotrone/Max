@@ -1,7 +1,7 @@
 import "../src/test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
@@ -105,7 +105,7 @@ describe("cli json stdout contract", () => {
     {
       name: "missing hook in human mode",
       args: ["hooks", "info", "missing-hook"],
-      message: 'Hook "missing-hook" not found. Run `aurotrone hooks list` to see available hooks.',
+      message: 'Hook "missing-hook" not found. Run `max hooks list` to see available hooks.',
       missingHook: true,
       human: true,
     },
@@ -113,7 +113,7 @@ describe("cli json stdout contract", () => {
     await withTempHome(
       async (tempHome) => {
         const stateDir = path.join(tempHome, "isolated-state");
-        const configPath = path.join(tempHome, "missing-aurotrone.json");
+        const configPath = path.join(tempHome, "missing-max.json");
         const workspaceHooksDir = path.join(stateDir, "workspace", "hooks");
         if ("remoteMissing" in testCase) {
           await fs.writeFile(configPath, JSON.stringify({ gateway: { mode: "remote" } }));
@@ -151,17 +151,17 @@ describe("cli json stdout contract", () => {
           tempHome,
           testCase.args,
           {
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_GATEWAY_PORT: "29791",
-            AUROTRONE_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_GATEWAY_PORT: "29791",
+            MAX_STATE_DIR: stateDir,
             ...("explicitGateway" in testCase
               ? {
-                  AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:9",
-                  AUROTRONE_GATEWAY_TOKEN: "fixture-token",
+                  MAX_GATEWAY_URL: "ws://127.0.0.1:9",
+                  MAX_GATEWAY_TOKEN: "fixture-token",
                 }
               : {}),
-            ...("commander" in testCase ? { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } : {}),
+            ...("commander" in testCase ? { MAX_DISABLE_ROUTE_FIRST: "1" } : {}),
             ...("tty" in testCase ? { FORCE_COLOR: "1" } : {}),
           },
           { execArgv: [`--import=data:text/javascript;base64,${preload}`] },
@@ -174,7 +174,7 @@ describe("cli json stdout contract", () => {
                 "Fix: set gateway.remote.url, or set gateway.mode=local.",
               ].join("\n")
             : (testCase.message ??
-              'Unknown agent id "retired". Run aurotrone agents list to see configured agents.');
+              'Unknown agent id "retired". Run max agents list to see configured agents.');
 
         expect(result.status, result.stderr).toBe(1);
         expect(result.stdout, result.stderr).not.toContain("\u001B");
@@ -208,7 +208,7 @@ describe("cli json stdout contract", () => {
           await expect(fs.stat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         }
       },
-      { prefix: "aurotrone-hooks-json-failure-e2e-" },
+      { prefix: "max-hooks-json-failure-e2e-" },
     );
   });
 
@@ -216,10 +216,10 @@ describe("cli json stdout contract", () => {
     await withTempHome(
       async (tempHome) => {
         const result = runBuiltCli(tempHome, ["hooks", "--json", "list"], {
-          AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_GATEWAY_PORT: "1",
-          AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+          MAX_CONFIG_PATH: path.join(tempHome, "missing-max.json"),
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_GATEWAY_PORT: "1",
+          MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
         });
 
         expect(result.status, result.stderr).toBe(0);
@@ -228,7 +228,7 @@ describe("cli json stdout contract", () => {
         );
         expect(result.stderr).toBe("");
       },
-      { prefix: "aurotrone-hooks-json-success-e2e-" },
+      { prefix: "max-hooks-json-success-e2e-" },
     );
   });
 });

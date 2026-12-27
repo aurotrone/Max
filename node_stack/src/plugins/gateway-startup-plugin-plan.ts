@@ -1,11 +1,11 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getConfiguredDecisionProviderIds } from "../agents/decision-model-setting.js";
 import { collectConfiguredAgentHarnessRuntimes } from "../agents/harness-runtimes.js";
 import {
   listExplicitlyDisabledChannelIdsForConfig,
   type AmbientEnvTriggerPolicy,
 } from "../channels/config-presence.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listGatewayActivatedChannelIds } from "./channel-presence-policy.js";
 import { canStartConfiguredChannelPlugin } from "./channel-startup-policy.js";
 import {
@@ -53,8 +53,8 @@ function resolveChannelPluginIdsFromRegistry(params: {
 }
 
 export function resolveGatewayStartupPluginPlanFromRegistry(params: {
-  config: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  config: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   env: NodeJS.ProcessEnv;
   index: PluginRegistrySnapshot;
   manifestRegistry: PluginManifestRegistry;

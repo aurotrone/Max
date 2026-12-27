@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createOperationalRunInstanceRef } from "../agents/admitted-run-context.js";
-import { createAurotroneCodingToolsAsync } from "../agents/agent-tools.js";
+import { createMaxCodingToolsAsync } from "../agents/agent-tools.js";
 import { createAdmittedHostCapabilityTestFixture } from "../agents/harness/host-capability.test-support.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import * as configCli from "../cli/config-cli.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -21,9 +21,9 @@ import type { SystemAgentApprovalRequestPayload } from "../infra/system-agent-ap
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { resetCommandQueueStateForTest } from "../process/command-queue.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../state/aurotrone-state-db-cache.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+} from "../state/max-state-db-cache.js";
 import { SystemAgentChatEngine } from "../system-agent/chat-engine.js";
 import * as setupInference from "../system-agent/setup-inference.js";
 import {
@@ -43,7 +43,7 @@ export function registerGatewayToolFinalEffectTests() {
   describe("Gateway-built tool final effects", () => {
     const tempDirs = useAutoCleanupTempDirTracker(afterEach);
     afterEach(async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       vi.restoreAllMocks();
       resetAgentRunRegistryForTest();
       resetPluginStateStoreForTests();
@@ -56,18 +56,18 @@ export function registerGatewayToolFinalEffectTests() {
       workspaceOnly?: boolean,
       nativeDefault: false | "export" | "harness" | "sdk" = false,
     ) {
-      const stateDir = tempDirs.make("aurotrone-gateway-effects-");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const stateDir = tempDirs.make("max-gateway-effects-");
+      const configPath = path.join(stateDir, "max.json");
       const workspaceDir = path.join(stateDir, "task");
       await fs.mkdir(workspaceDir);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-      const cfg: AurotroneConfig = {
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
+      const cfg: MaxConfig = {
         agents: { defaults: { model: "openai/gpt-5.5@openai:verified" } },
         auth: { profiles: { "openai:verified": { provider: "openai", mode: "api_key" } } },
         tools: {
-          allow: ["aurotrone", "view_image", ...(nativeDefault ? ["exec"] : [])],
-          ...(nativeDefault ? {} : { aurotrone: { autoApproveChanges: true } }),
+          allow: ["max", "view_image", ...(nativeDefault ? ["exec"] : [])],
+          ...(nativeDefault ? {} : { max: { autoApproveChanges: true } }),
           ...(workspaceOnly === undefined ? {} : { fs: { workspaceOnly } }),
         },
       };
@@ -117,7 +117,7 @@ export function registerGatewayToolFinalEffectTests() {
           return execution;
         },
         broadcast: (event: string) => {
-          if (event === "aurotrone.approval.requested") {
+          if (event === "max.approval.requested") {
             requestCount++;
             requested.resolve();
           }
@@ -156,14 +156,14 @@ export function registerGatewayToolFinalEffectTests() {
               }),
             }
           : nativeDefault === "sdk"
-            ? { tools: await createAurotroneCodingToolsAsync({ ...toolOptions, config: cfg }) }
+            ? { tools: await createMaxCodingToolsAsync({ ...toolOptions, config: cfg }) }
             : resolveGatewayScopedTools({
                 ...toolOptions,
                 surface: "loopback",
                 ...(nativeDefault ? { mediatedToolNames: ["exec"] } : {}),
               }),
       );
-      const delegate = tools.tools.find((tool) => tool.name === "aurotrone");
+      const delegate = tools.tools.find((tool) => tool.name === "max");
       const image = tools.tools.find((tool) => tool.name === "view_image");
       assert(delegate && image);
       const call = (signal?: AbortSignal) =>
@@ -211,7 +211,7 @@ export function registerGatewayToolFinalEffectTests() {
           await engine.dispose();
           host?.closeHost();
           host?.closeAdmission();
-          await closeAurotroneStateDatabaseByPathAsync(databasePath);
+          await closeMaxStateDatabaseByPathAsync(databasePath);
         },
       };
     }
@@ -247,7 +247,7 @@ export function registerGatewayToolFinalEffectTests() {
         try {
           const result = await f.call();
           expect(result.details).toMatchObject({
-            reply: expect.stringContaining("[aurotrone] done: config.set"),
+            reply: expect.stringContaining("[max] done: config.set"),
           });
           expect(JSON.parse(await fs.readFile(f.configPath, "utf8"))).toMatchObject({
             logging: { level: "debug" },

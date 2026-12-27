@@ -10,23 +10,23 @@ title: "WhatsApp QA and credentials"
 ## WhatsApp QA
 
 ```bash
-pnpm aurotrone qa whatsapp
+pnpm max qa whatsapp
 ```
 
 Targets two dedicated WhatsApp Web accounts: a driver account controlled by
-the harness and a SUT account started by the child Aurotrone gateway through
+the harness and a SUT account started by the child Max gateway through
 the bundled WhatsApp plugin.
 
 Required env when `--credential-source env`:
 
-- `AUROTRONE_QA_WHATSAPP_DRIVER_PHONE_E164`
-- `AUROTRONE_QA_WHATSAPP_SUT_PHONE_E164`
-- `AUROTRONE_QA_WHATSAPP_DRIVER_AUTH_ARCHIVE_BASE64`
-- `AUROTRONE_QA_WHATSAPP_SUT_AUTH_ARCHIVE_BASE64`
+- `MAX_QA_WHATSAPP_DRIVER_PHONE_E164`
+- `MAX_QA_WHATSAPP_SUT_PHONE_E164`
+- `MAX_QA_WHATSAPP_DRIVER_AUTH_ARCHIVE_BASE64`
+- `MAX_QA_WHATSAPP_SUT_AUTH_ARCHIVE_BASE64`
 
 Optional:
 
-- `AUROTRONE_QA_WHATSAPP_GROUP_JID` enables group scenarios such as
+- `MAX_QA_WHATSAPP_GROUP_JID` enables group scenarios such as
   `whatsapp-mention-gating`, `whatsapp-group-pending-history-context`,
   `whatsapp-broadcast-group-fanout`, `whatsapp-group-activation-always`,
   `whatsapp-group-reply-to-bot-triggers`, group action/media/poll scenarios,
@@ -94,7 +94,7 @@ excludes scenarios whose provider or model contract requires the mock lane.
 The WhatsApp QA driver observes structured live events (`text`, `media`,
 `location`, `reaction`, and `poll`) and can actively send media, polls,
 contacts, locations, and stickers. QA Lab imports that driver through the
-`@aurotrone/whatsapp/api.js` package surface instead of reaching into private
+`@max/whatsapp/api.js` package surface instead of reaching into private
 WhatsApp runtime files. For group observations, `fromJid` is the group JID
 while `participantJid` and `fromPhoneE164` identify the participant sender.
 Message content is redacted by default. Direct Gateway poll, upload-file,
@@ -126,7 +126,7 @@ Buzz, Discord, Slack, Telegram, and WhatsApp lanes can lease credentials from a
 shared Convex pool instead of reading the per-lane env vars documented in
 [Channel QA reference](/concepts/qa-e2e-automation/channel-qa-reference),
 [Slack QA](/concepts/qa-e2e-automation/slack-qa), and [WhatsApp QA](#whatsapp-qa). Pass
-`--credential-source convex` (or set `AUROTRONE_QA_CREDENTIAL_SOURCE=convex`);
+`--credential-source convex` (or set `MAX_QA_CREDENTIAL_SOURCE=convex`);
 QA Lab acquires an exclusive lease, heartbeats it for the duration of the
 run, and releases it on shutdown. Pool kinds are `"buzz"`, `"discord"`,
 `"slack"`, `"telegram"`, and `"whatsapp"`.
@@ -223,6 +223,6 @@ Slack channel id like `Cxxxxxxxxxx`. See
 and scope provisioning.
 
 Operational env vars and the Convex broker endpoint contract live in
-[Testing → Shared Telegram credentials via Convex](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/qa-runners.md#shared-telegram-credentials-via-convex-v1)
+[Testing → Shared Telegram credentials via Convex](https://github.com/max/Max/blob/main/contributing/help/testing/qa-runners.md#shared-telegram-credentials-via-convex-v1)
 (the section name predates the multi-channel pool; the lease semantics are
 shared across kinds).

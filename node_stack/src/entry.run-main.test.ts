@@ -12,7 +12,7 @@ import type { PluginRuntime } from "./plugin-sdk/runtime-store.js";
 import { buildPluginApi } from "./plugins/api-builder.js";
 import { instrumentPluginInstanceApi } from "./plugins/api-facades.js";
 import { PluginInstance } from "./plugins/plugin-instance.js";
-import type { AurotronePluginCliRegistrar } from "./plugins/plugin-registration.types.js";
+import type { MaxPluginCliRegistrar } from "./plugins/plugin-registration.types.js";
 
 describe("entry run-main boundary", () => {
   let previousExitCode: typeof process.exitCode;
@@ -43,14 +43,14 @@ describe("entry run-main boundary", () => {
     };
     // mock-isolation: Distinguish import failure from failure inside the loaded command.
     vi.doMock("./cli/run-main.js", async () => (phase === "startup" ? runCli() : { runCli }));
-    await runMainOrRootHelp(["node", "aurotrone", "status"]);
+    await runMainOrRootHelp(["node", "max", "status"]);
     expect(process.exitCode).toBe(1);
     if (phase === "expected") {
       expect(errorSpy.mock.calls).toEqual([[message]]);
     } else {
       const startup = phase === "startup";
       expect(errorSpy).toHaveBeenCalledWith(
-        `[aurotrone] ${startup ? "Could not start the CLI." : "The CLI command failed."}`,
+        `[max] ${startup ? "Could not start the CLI." : "The CLI command failed."}`,
       );
       expect(errorSpy).not.toHaveBeenCalledWith(
         expect.stringContaining(startup ? "The CLI command failed" : "Could not start the CLI"),
@@ -70,14 +70,14 @@ describe("entry run-main boundary", () => {
     },
     { command: "status", error: newer, code: 1 },
   ])("exits with $code for node $command on $error.message", async ({ command, error, code }) => {
-    vi.stubEnv("AUROTRONE_DEBUG", "0");
+    vi.stubEnv("MAX_DEBUG", "0");
     // mock-isolation: Exercise the exit boundary without starting a persistent node host.
     vi.doMock("./cli/run-main.js", async () => ({
       runCli: async () => {
         throw error;
       },
     }));
-    await runMainOrRootHelp(["node", "aurotrone", "--profile", "fixture", "node", command]);
+    await runMainOrRootHelp(["node", "max", "--profile", "fixture", "node", command]);
     expect(process.exitCode).toBe(code);
     if (code === 78) {
       expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(newer.message));
@@ -85,8 +85,8 @@ describe("entry run-main boundary", () => {
   });
 
   it("shows a redacted connect startup failure with root options", async () => {
-    vi.stubEnv("AUROTRONE_DEBUG", "0");
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "");
+    vi.stubEnv("MAX_DEBUG", "0");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "");
     const token = "sk-abcdefghijklmnopqrstuv";
     // mock-isolation: Fail during CLI setup before the connect action can report its own error.
     vi.doMock("./cli/run-main.js", async () => ({
@@ -96,11 +96,11 @@ describe("entry run-main boundary", () => {
         });
       },
     }));
-    await runMainOrRootHelp(["node", "aurotrone", "--profile", "fixture", "connect", "--ephemeral"]);
+    await runMainOrRootHelp(["node", "max", "--profile", "fixture", "connect", "--ephemeral"]);
     expect(process.exitCode).toBe(1);
     const output = errorSpy.mock.calls.map(([line]) => String(line)).join("\n");
-    expect(output).toContain("[aurotrone] The CLI command failed.");
-    expect(output).toContain("[aurotrone] Reason: Node startup failed.");
+    expect(output).toContain("[max] The CLI command failed.");
+    expect(output).toContain("[max] Reason: Node startup failed.");
     expect(output).not.toContain(token);
     expect(output).not.toMatch(/private nested diagnostic|Stack:/u);
   });
@@ -108,7 +108,7 @@ describe("entry run-main boundary", () => {
   it.each([false, true])("reports plugin action failures (JSON: %s)", async (json) => {
     const message = "--limit must be a positive integer";
     instance = new PluginInstance("fixture");
-    let registrar: AurotronePluginCliRegistrar | undefined;
+    let registrar: MaxPluginCliRegistrar | undefined;
     const api = instrumentPluginInstanceApi(
       buildPluginApi({
         id: "fixture",
@@ -142,7 +142,7 @@ describe("entry run-main boundary", () => {
     });
     // mock-isolation: This command runs on the fixture program, not the real CLI runtime.
     vi.doMock("./cli/run-main.js", async () => ({ runCli }));
-    const argv = ["node", "aurotrone", "fail", ...(json ? ["--json"] : [])];
+    const argv = ["node", "max", "fail", ...(json ? ["--json"] : [])];
     await runMainOrRootHelp(argv);
     expect(runCli).toHaveBeenCalledWith(argv, {
       additionalStartupTrace: expect.any(Object),
@@ -168,7 +168,7 @@ it.each([
   "preserves $phase failure output after installation replacement (JSON: $json, trace: $trace, updater marker: $marker)",
   async ({ json, phase, trace, marker }) => {
     const failureMessage = `${marker === undefined ? "global-install-failed: " : ""}original update failure`;
-    const root = await fs.realpath(dirs.make("aurotrone-entry-replacement-"));
+    const root = await fs.realpath(dirs.make("max-entry-replacement-"));
     const sources = [
       "src/entry.ts",
       "src/shared/detached-async-context.ts",
@@ -217,7 +217,7 @@ export async function runCli() {
 ${trace ? "process.argv.push('gateway');" : ""}
 const { runMainOrRootHelp } = await import(${JSON.stringify(pathToFileURL(relocated.get(path.resolve("src/entry.ts"))!).href)});
 const fail = async () => { throw new Error(${JSON.stringify(failureMessage)}); };
-await runMainOrRootHelp(['node', 'aurotrone', 'update', ${json ? "'--json'" : "'--yes'"}], {
+await runMainOrRootHelp(['node', 'max', 'update', ${json ? "'--json'" : "'--yes'"}], {
   ${phase === "finalize" ? "finalize: fail," : ""}
 });
 `,
@@ -231,11 +231,11 @@ await runMainOrRootHelp(['node', 'aurotrone', 'update', ${json ? "'--json'" : "'
             cwd: root,
             env: {
               ...process.env,
-              AUROTRONE_STATE_DIR: path.join(root, "state"),
-              AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-              AUROTRONE_DEBUG: "0",
-              AUROTRONE_UPDATE_IN_PROGRESS: marker,
-              AUROTRONE_GATEWAY_STARTUP_TRACE: trace ? "1" : "0",
+              MAX_STATE_DIR: path.join(root, "state"),
+              MAX_CONFIG_PATH: path.join(root, "max.json"),
+              MAX_DEBUG: "0",
+              MAX_UPDATE_IN_PROGRESS: marker,
+              MAX_GATEWAY_STARTUP_TRACE: trace ? "1" : "0",
               NODE_OPTIONS: "",
               VITEST: "",
               VITEST_POOL_ID: "",

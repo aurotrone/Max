@@ -4,9 +4,9 @@ import { expect, it, vi } from "vitest";
 import { prepareRuntimeSkillEntries as resolveEntries } from "../../agents/embedded-agent-runner/skills-prompt.js";
 import { createDeferredCore as deferred } from "../../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync as closeDatabase,
-  closeAurotroneStateDatabaseByPathAsync as closeDatabaseAt,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync as closeDatabase,
+  closeMaxStateDatabaseByPathAsync as closeDatabaseAt,
+} from "../../state/max-state-db.js";
 import { expectNoMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSkillLibraryFixture } from "../library/service.test-support.js";
 import * as loader from "../loading/workspace-skill-loader.js";
@@ -29,8 +29,8 @@ async function fixture() {
   };
   const expected = { skill: { name, description: "Saved procedure" } };
   await closeDatabase();
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", workspaceDir);
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", workspaceDir);
   const resolve = (skillsSnapshot = snapshot) =>
     resolveEntries({
       skillsAnchorWorkspace: workspaceDir,
@@ -73,14 +73,14 @@ it.each(["root", "pins", "admission", "warm"] as const)("captures %s context", a
     await gate.promise;
     return entries;
   });
-  process.env.AUROTRONE_STATE_DIR = otherRoot;
+  process.env.MAX_STATE_DIR = otherRoot;
   const result = await f.resolve();
-  process.env.AUROTRONE_STATE_DIR = f.root;
+  process.env.MAX_STATE_DIR = f.root;
   const pending = result.loadSkillEntries();
   const outcome = pending.catch((error: unknown) => error);
   await entered.promise;
   if (change === "root") {
-    process.env.AUROTRONE_STATE_DIR = otherRoot;
+    process.env.MAX_STATE_DIR = otherRoot;
   } else if (change === "pins") {
     Object.assign(f.pin, {
       skillId: "changed",
@@ -89,7 +89,7 @@ it.each(["root", "pins", "admission", "warm"] as const)("captures %s context", a
       ownerProfileId: null,
     });
   } else {
-    await closeDatabaseAt(path.join(f.root, "state", "aurotrone.sqlite"));
+    await closeDatabaseAt(path.join(f.root, "state", "max.sqlite"));
   }
   gate.resolve();
   const invalidated = change === "admission" || change === "warm";
@@ -100,5 +100,5 @@ it.each(["root", "pins", "admission", "warm"] as const)("captures %s context", a
   f.check(entries);
   expect(entries[0]?.skill.filePath.startsWith(`${f.root}${path.sep}`)).toBe(true);
   expect(await result.loadSkillEntries()).toBe(entries);
-  expect(fs.existsSync(path.join(otherRoot, "state", "aurotrone.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(otherRoot, "state", "max.sqlite"))).toBe(false);
 });

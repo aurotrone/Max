@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>()),
+vi.mock("max/plugin-sdk/realtime-voice", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/realtime-voice")>()),
   resolveConfiguredRealtimeVoiceProviderAsync: vi.fn(
     ({ providerConfigs }: { providerConfigs?: Record<string, Record<string, unknown>> }) => {
       const selected = Object.entries(providerConfigs ?? {}).find(
@@ -41,7 +41,7 @@ function preflight({
   available = true,
   apiKey = "test-api-key",
   output = defaults.output,
-  profiler = audioProfile(["Aurotrone-Mic", "Aurotrone-Feed"]),
+  profiler = audioProfile(["Max-Mic", "Max-Feed"]),
   runningApp = "FaceTime",
   ...overrides
 }: Partial<Parameters<typeof runFaceTimePreflight>[0]> & {
@@ -92,7 +92,7 @@ it.each([true, false])("reports readiness with dependencies=%s", async (availabl
 afterEach(() => vi.unstubAllEnvs());
 
 it("fails provider readiness for an unresolved configured SecretRef", async () => {
-  const missingKey = "AUROTRONE_FACETIME_TEST_MISSING_KEY";
+  const missingKey = "MAX_FACETIME_TEST_MISSING_KEY";
   vi.stubEnv(missingKey, undefined);
   const result = await preflight({
     apiKey: { source: "env", provider: "default", id: missingKey },
@@ -107,16 +107,16 @@ it.each([
   ["Phone instead of FaceTime", { runningApp: "Phone" }, ["call-app-running"]],
   [
     "legacy profiler text",
-    { profiler: "Aurotrone-Mic:\nAurotrone-Feed:\n" },
+    { profiler: "Max-Mic:\nMax-Feed:\n" },
     ["paired-driver-mic", "paired-driver-feed"],
   ],
   ["aggregate output", { output: output("Aggregate Device", true) }, ["physical-output"]],
-  ["loopback output", { output: output("Aurotrone-Feed") }, ["physical-output"]],
+  ["loopback output", { output: output("Max-Feed") }, ["physical-output"]],
   [
     "virtual output",
     {
       output: output("Jump Desktop Audio"),
-      profiler: audioProfile(["Aurotrone-Mic", "Aurotrone-Feed", "Jump Desktop Audio"], true),
+      profiler: audioProfile(["Max-Mic", "Max-Feed", "Jump Desktop Audio"], true),
     },
     ["physical-output"],
   ],

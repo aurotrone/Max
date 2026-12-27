@@ -9,7 +9,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { escape as escapeGlob } from "minimatch";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -34,7 +34,7 @@ import type { ManagedServiceUpdateHandoffParams } from "./update-managed-service
 import { pathExists } from "./update-managed-service-native.test-support.js";
 import { recordUpdateRunStep } from "./update-run-ledger.js";
 
-const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `aurotrone-handoff-lifecycle-${process.pid}`);
+const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `max-handoff-lifecycle-${process.pid}`);
 const {
   forceKillChildProcessTreeMock,
   spawnMock,
@@ -42,7 +42,7 @@ const {
   runManagedServiceManagerBoundary: runBoundary,
 } = useManagedServiceHandoffLifecycleFixture();
 const nodeTempDirs = useAutoCleanupTempDirTracker(afterEach);
-const entrypoint = "/opt/aurotrone/aurotrone.mjs";
+const entrypoint = "/opt/max/Max.mjs";
 const nodeExec = "/usr/local/bin/node";
 const sessionKey = "agent:test:webchat:dm:user-123";
 const success = { updaterExitCode: 0, updaterResult: { status: "ok", mode: "npm" } };
@@ -87,15 +87,15 @@ beforeAll(() => {
 afterAll(resetDatabaseEngineSelectionForTest);
 
 async function createUserSystemdFixture() {
-  const home = tempDirs.make("aurotrone-systemd-run-");
-  const unitPath = path.join(home, ".config", "systemd", "user", "aurotrone-gateway.service");
+  const home = tempDirs.make("max-systemd-run-");
+  const unitPath = path.join(home, ".config", "systemd", "user", "max-gateway.service");
   await fs.mkdir(path.dirname(unitPath), { recursive: true });
   await fs.writeFile(unitPath, "[Service]\nExecStart=/usr/bin/true\n");
   const systemdRunPath = path.join(home, "systemd-run");
   await fs.writeFile(systemdRunPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   return {
     systemdRunPath,
-    env: { HOME: home, PATH: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
+    env: { HOME: home, PATH: home, MAX_SYSTEMD_UNIT: "max-gateway.service" },
   };
 }
 
@@ -105,7 +105,7 @@ describe("managed service update handoff", () => {
   itUnix.each(["setup", "operational"] as const)(
     "retains aggregate branches, causes and codes after a %s failure",
     async (phase) => {
-      const root = tempDirs.make("aurotrone-handoff-error-log-");
+      const root = tempDirs.make("max-handoff-error-log-");
       const preload = path.join(root, "failure.cjs");
       const runtime = path.join(root, "dist", "cli", "daemon-cli.js");
       await fs.mkdir(path.dirname(runtime), { recursive: true });
@@ -149,7 +149,7 @@ describe("managed service update handoff", () => {
           execPath: resolveTestNodeExecPath(),
           argv1: runtime,
           ...(phase === "operational" ? { runId: "error-log-test" } : {}),
-          env: { ...process.env, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: `--require ${preload}` },
+          env: { ...process.env, MAX_STATE_DIR: root, NODE_OPTIONS: `--require ${preload}` },
         }),
       ).rejects.toThrow();
       expect(await completion).toBe(1);
@@ -215,11 +215,11 @@ describe("managed service update handoff", () => {
   });
 
   itUnix("tracks the real handoff artifacts with Bun runtime arguments", async () => {
-    const root = tempDirs.make("aurotrone-handoff-bun-args-");
+    const root = tempDirs.make("max-handoff-bun-args-");
     const result = await startHandoff({
       root,
       execPath: path.join(root, "bun"),
-      argv1: path.join(root, "aurotrone.mjs"),
+      argv1: path.join(root, "max.mjs"),
     });
     const { command, args, scriptPath, paramsPath } = handoffArtifacts(0, result.logPath);
     expect(command).toBe(path.join(root, "bun"));
@@ -298,13 +298,13 @@ describe("managed service update handoff", () => {
       }
       if (outcome === "data-at-risk") {
         expect(result.log).toContain(
-          "gateway left stopped: data at risk (unreadable-state) recorded and not yet verified; run aurotrone update repair to verify the state and restart the gateway",
+          "gateway left stopped: data at risk (unreadable-state) recorded and not yet verified; run max update repair to verify the state and restart the gateway",
         );
       }
       if (outcome === "unsafe") {
         expect(result.log).toContain("runtime-verification-failed");
-        expect(result.log).toContain("aurotrone update repair");
-        expect(result.log).toContain("aurotrone gateway status --deep");
+        expect(result.log).toContain("max update repair");
+        expect(result.log).toContain("max gateway status --deep");
         expect(result.log).not.toContain("keep the gateway stopped");
       }
       if (outcome === "validation") {
@@ -358,7 +358,7 @@ describe("managed service update handoff", () => {
         }
       } else {
         expect(
-          result.commands.some((command) => command.includes("stop aurotrone-gateway.service")),
+          result.commands.some((command) => command.includes("stop max-gateway.service")),
         ).toBe(true);
         expectTrueFields(result.state, "parked", "stopCompleted");
         expect(result.parkAdmitted).toBe(false);
@@ -662,7 +662,7 @@ describe("managed service update handoff", () => {
     });
     const resultPromise = startHandoff({
       timeoutMs: 30_000,
-      execPath: failure === "spawn error" ? "/definitely/missing/aurotrone-node" : nodeExec,
+      execPath: failure === "spawn error" ? "/definitely/missing/max-node" : nodeExec,
       argv1: entrypoint,
       supervisor: failure === "launcher exit" ? "systemd" : undefined,
       env: failure === "launcher exit" ? (await createUserSystemdFixture()).env : undefined,
@@ -691,7 +691,7 @@ describe("managed service update handoff", () => {
       "wrapper-missing",
       "wrapper-present",
     ] as const)("selects or refuses the saved Gateway runtime: %s", async (scenario) => {
-    const home = nodeTempDirs.make("aurotrone-handoff-node-");
+    const home = nodeTempDirs.make("max-handoff-node-");
     const originalExecPath = process.execPath;
     const wrapperScenario = scenario === "wrapper-missing" || scenario === "wrapper-present";
     const replacement = path.join(home, wrapperScenario ? "node" : "node24.20.0");
@@ -706,7 +706,7 @@ describe("managed service update handoff", () => {
     if (wrapperScenario) {
       await fs.writeFile(
         wrapper,
-        `#!/bin/sh\nexec '${replacement}' /opt/aurotrone/aurotrone.mjs "$@"\n`,
+        `#!/bin/sh\nexec '${replacement}' /opt/max/Max.mjs "$@"\n`,
         { mode: 0o755 },
       );
     }
@@ -729,7 +729,7 @@ describe("managed service update handoff", () => {
         ? [wrapper, "gateway", "--port", "18789"]
         : [
             scenario === "versioned-service" ? replacement : removed,
-            "/opt/aurotrone/aurotrone.mjs",
+            "/opt/max/Max.mjs",
             "gateway",
           ],
     });
@@ -745,7 +745,7 @@ describe("managed service update handoff", () => {
       });
       if (scenario === "direct-missing" || scenario === "wrapper-missing") {
         await expect(handoff).rejects.toThrow(removed);
-        await expect(handoff).rejects.toThrow("aurotrone gateway install --force");
+        await expect(handoff).rejects.toThrow("max gateway install --force");
         expect(spawnMock).not.toHaveBeenCalled();
         if (wrapperScenario) {
           expect(beforePark).not.toHaveBeenCalled();
@@ -782,7 +782,7 @@ describe("managed service update handoff", () => {
     await expect(
       startHandoff({
         supervisor: "schtasks",
-        env: { AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Test Gateway" },
+        env: { MAX_WINDOWS_TASK_NAME: "Max Test Gateway" },
         meta: { sessionKey },
       }),
     ).rejects.toMatchObject({
@@ -796,14 +796,14 @@ describe("managed service update handoff", () => {
     const originalExecPath = process.execPath;
     const runtimePaths = await import("../daemon/runtime-paths.js");
     const probe = vi.spyOn(runtimePaths, "resolveSystemNodeInfo").mockResolvedValue(null);
-    process.execPath = path.join(os.tmpdir(), `missing-aurotrone-node-${process.pid}`);
+    process.execPath = path.join(os.tmpdir(), `missing-max-node-${process.pid}`);
     try {
       await expect(
         startHandoff({
           env: { PATH: "" },
           meta: { sessionKey },
         }),
-      ).rejects.toThrow("aurotrone gateway install --force");
+      ).rejects.toThrow("max gateway install --force");
       expect(spawnMock).not.toHaveBeenCalled();
     } finally {
       process.execPath = originalExecPath;
@@ -820,9 +820,9 @@ describe("managed service update handoff", () => {
     "preserves launch metadata for $supervisors (timeout=$timeoutMs)",
     async ({ supervisors, timeoutMs }) => {
       const serviceIdentityEnv = {
-        AUROTRONE_LAUNCHD_LABEL: "com.example.aurotrone.test",
-        AUROTRONE_SYSTEMD_UNIT: "aurotrone-test.service",
-        AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Test Gateway",
+        MAX_LAUNCHD_LABEL: "com.example.max.test",
+        MAX_SYSTEMD_UNIT: "max-test.service",
+        MAX_WINDOWS_TASK_NAME: "Max Test Gateway",
       } satisfies NodeJS.ProcessEnv;
       const supervisorEnv = Object.fromEntries(
         SUPERVISOR_HINT_ENV_VARS.map((key) => [key, "supervised"]),
@@ -853,7 +853,7 @@ describe("managed service update handoff", () => {
         const env = systemd
           ? { ...systemd.env, INVOCATION_ID: "gateway-invocation", KEEP_ME: "1" }
           : supervisor === "launchd"
-            ? { AUROTRONE_LAUNCHD_LABEL: "test.gateway", HOME: "/Users/test" }
+            ? { MAX_LAUNCHD_LABEL: "test.gateway", HOME: "/Users/test" }
             : { ...supervisorEnv, ...serviceIdentityEnv, KEEP_ME: "1" };
         const result = await startHandoff({
           timeoutMs,
@@ -886,13 +886,13 @@ describe("managed service update handoff", () => {
             "--pipe",
             "--wait",
             "--service-type=exec",
-            "--slice=app-aurotrone-update.slice",
+            "--slice=app-max-update.slice",
             "--property=KillMode=control-group",
             "--property=OOMPolicy=stop",
             `--property=EnvironmentFile=${escapeGlob(environmentPath)}`,
             `--working-directory=${path.dirname(result.logPath)}`,
             "--collect",
-            "--unit=aurotrone-update-handoff-123.service",
+            "--unit=max-update-handoff-123.service",
           ]);
           expect(await fs.readFile(environmentPath, "utf8")).toContain("KEEP_ME=1");
           if (process.platform !== "win32") {
@@ -901,11 +901,11 @@ describe("managed service update handoff", () => {
           expect(args.at(-3)).toBe(nodeExec);
           expect(helperParams.serviceRecovery).toEqual({
             kind: "systemd",
-            unit: "aurotrone-gateway.service",
+            unit: "max-gateway.service",
           });
           expect(options).toMatchObject({
             detached: true,
-            env: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
+            env: { MAX_SYSTEMD_UNIT: "max-gateway.service" },
           });
           expect(options.env.INVOCATION_ID).toBeUndefined();
         } else if (!supervisor) {
@@ -939,7 +939,7 @@ describe("managed service update handoff", () => {
     expect(commands[0]).toContain(
       "--property=Id,LoadState,ActiveState,MainPID,ExecMainStartTimestampMonotonic,InvocationID",
     );
-    expect(commands[1]).toContain("stop aurotrone-gateway.service");
+    expect(commands[1]).toContain("stop max-gateway.service");
     expectTrueFields(state, "parked", "restored");
     expect(state.guardedRestart).toBeUndefined();
     expect(sentinel).toMatchObject({

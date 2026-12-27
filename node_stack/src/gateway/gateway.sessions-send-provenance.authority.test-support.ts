@@ -113,7 +113,7 @@ export async function verifyLinkedPrincipalDelivery(signal: AbortSignal) {
       await disconnectGatewayClient(gateway.client);
       gateway.client = await connectGatewayClient({
         url: `ws://127.0.0.1:${gateway.port}`,
-        token: process.env.AUROTRONE_GATEWAY_TOKEN,
+        token: process.env.MAX_GATEWAY_TOKEN,
         scopes: ["operator.admin", ...scopes],
         signal,
       });

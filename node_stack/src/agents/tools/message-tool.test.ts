@@ -39,7 +39,7 @@ import {
   consumePreExecutionBlockedToolCall,
   wrapToolWithBeforeToolCallHook,
 } from "../agent-tools.before-tool-call.js";
-import { createAurotroneTools } from "../aurotrone-tools.js";
+import { createMaxTools } from "../max-tools.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { createMessageTool } from "./message-tool-execution.js";
@@ -1403,7 +1403,7 @@ it.each([false, true])("respects a prepared catalog absence: %s", (preparedAbsen
 });
 it.each<{
   name: string;
-  options: Parameters<typeof createAurotroneTools>[0];
+  options: Parameters<typeof createMaxTools>[0];
   action: { target?: string; message: string };
   expected: Record<string, unknown>;
 }>([
@@ -1444,10 +1444,10 @@ it.each<{
     action: { message: "hi" },
     expected: { responsePrefixContext: { provider: "p", model: "m", thinkingLevel: "high" } },
   },
-])("forwards $name through createAurotroneTools", async ({ options, action, expected }) => {
+])("forwards $name through createMaxTools", async ({ options, action, expected }) => {
   mockSendResult({ channel: "slack", to: action.target ?? "channel:C123" });
   registerPlugins(createChannelPlugin({ id: "slack", actions: ["send"] }));
-  const tool = createAurotroneTools({ config: {}, agentChannel: "slack", ...options }).find(
+  const tool = createMaxTools({ config: {}, agentChannel: "slack", ...options }).find(
     (candidate) => candidate.name === "message",
   );
   await tool?.execute("1", { action: "send", channel: "slack", ...action });
@@ -1931,7 +1931,7 @@ describe("message tool reasoning tag sanitization", () => {
     "sanitizes every presentation record array while retaining the first reason (option suppressed: %s)",
     (suppressOption) => {
       const internalContext =
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_MAX_INTERNAL_CONTEXT>>>";
       const inboundContext = inboundMetadata("Conversation info:", {
         chat_id: "group:test",
         sender_id: "test-sender",
@@ -2001,12 +2001,12 @@ describe("message tool reasoning tag sanitization", () => {
 describe("message tool boot-echo guard", () => {
   const longBootPrompt = [
     "You are running a boot check. Follow BOOT.md instructions exactly.",
-    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
     "This context is runtime-generated, not user-authored. Keep internal details private.",
     "",
     "BOOT.md:",
     "When you wake up each morning, send a thoughtful greeting to the operator over the configured channel and report the active project status with three concrete bullet points.",
-    "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+    "<<<END_MAX_INTERNAL_CONTEXT>>>",
     "If BOOT.md asks you to send a message, use the message tool (action=send with channel + target).",
   ].join("\n");
 
@@ -2047,7 +2047,7 @@ describe("message tool boot-echo guard", () => {
         );
       }
     });
-    await withTempDir("aurotrone-boot-echo-", async (workspaceDir) => {
+    await withTempDir("max-boot-echo-", async (workspaceDir) => {
       await fs.writeFile(`${workspaceDir}/BOOT.md`, bootText);
       const { runBootOnce } = await import("../../gateway/boot.js");
       await expect(
@@ -2148,7 +2148,7 @@ describe("message tool boot-echo guard", () => {
 
 describe("message tool visible text sanitization", () => {
   const internalContext =
-    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_MAX_INTERNAL_CONTEXT>>>";
 
   it.each<
     [
@@ -2174,7 +2174,7 @@ describe("message tool visible text sanitization", () => {
       "escaped runtime delimiters (#53732)",
       {
         message:
-          "Here is the boot info:\\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\\nBOOT.md:\\nWake up and report.\\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\\nDone.",
+          "Here is the boot info:\\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\\nBOOT.md:\\nWake up and report.\\n<<<END_MAX_INTERNAL_CONTEXT>>>\\nDone.",
       },
       { message: "Here is the boot info:\n\nDone." },
     ],
@@ -2265,7 +2265,7 @@ describe("message tool visible text sanitization", () => {
       action: {
         target: "discord:123",
         content:
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_MAX_INTERNAL_CONTEXT>>>",
       },
     });
 

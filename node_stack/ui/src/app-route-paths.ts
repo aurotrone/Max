@@ -1,15 +1,15 @@
-import { normalizeAtHashSlug } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeAtHashSlug } from "@max/normalization-core/string-normalization";
 import {
   inferControlUiFocusBasePath,
   matchControlUiCatalogSharePath,
   SESSION_UUID_SUFFIX_RE,
-} from "@aurotrone/session-url-contract";
+} from "@max/session-url-contract";
 import {
   normalizeRouteBasePath as normalizeBasePath,
   normalizeRoutePath as normalizePath,
-} from "@aurotrone/uirouter";
-import type { RouteLocation } from "@aurotrone/uirouter";
-import { isValidWorkboardBoardId } from "@aurotrone/workboard-contract";
+} from "@max/uirouter";
+import type { RouteLocation } from "@max/uirouter";
+import { isValidWorkboardBoardId } from "@max/workboard-contract";
 import {
   pluginCatalogIdFromRouteSuffix,
   pluginCatalogRouteSuffix,
@@ -18,17 +18,17 @@ import { DEFAULT_AGENT_PANEL, isAgentsPanel, type AgentsPanel } from "./lib/agen
 import type { BoardFace } from "./lib/board/settings.ts";
 import { takeGraphemes } from "./lib/graphemes.ts";
 
-export const INTERNAL_AGENT_PATH_PARAM = "__aurotroneAgentPath";
-export const INTERNAL_ACTIVITY_PATH_PARAM = "__aurotroneActivityPath";
-export const INTERNAL_TERMINAL_PATH_PARAM = "__aurotroneTerminalPath";
-export const INTERNAL_SESSION_PATH_PARAM = "__aurotroneSessionPath";
-export const INTERNAL_MEMORY_PATH_PARAM = "__aurotroneMemoryPath";
-export const INTERNAL_PLUGINS_PATH_PARAM = "__aurotronePluginsPath";
-export const INTERNAL_PLUGIN_SETTINGS_PATH_PARAM = "__aurotronePluginSettingsPath";
-export const INTERNAL_SKILLS_PATH_PARAM = "__aurotroneSkillsPath";
-export const INTERNAL_SKILL_SETTINGS_PATH_PARAM = "__aurotroneSkillSettingsPath";
-export const INTERNAL_TEMPLATES_PATH_PARAM = "__aurotroneTemplatesPath";
-export const INTERNAL_WORKBOARD_PATH_PARAM = "__aurotroneWorkboardPath";
+export const INTERNAL_AGENT_PATH_PARAM = "__maxAgentPath";
+export const INTERNAL_ACTIVITY_PATH_PARAM = "__maxActivityPath";
+export const INTERNAL_TERMINAL_PATH_PARAM = "__maxTerminalPath";
+export const INTERNAL_SESSION_PATH_PARAM = "__maxSessionPath";
+export const INTERNAL_MEMORY_PATH_PARAM = "__maxMemoryPath";
+export const INTERNAL_PLUGINS_PATH_PARAM = "__maxPluginsPath";
+export const INTERNAL_PLUGIN_SETTINGS_PATH_PARAM = "__maxPluginSettingsPath";
+export const INTERNAL_SKILLS_PATH_PARAM = "__maxSkillsPath";
+export const INTERNAL_SKILL_SETTINGS_PATH_PARAM = "__maxSkillSettingsPath";
+export const INTERNAL_TEMPLATES_PATH_PARAM = "__maxTemplatesPath";
+export const INTERNAL_WORKBOARD_PATH_PARAM = "__maxWorkboardPath";
 export const CONTROL_UI_DOCUMENT_ROUTE_PATHS = {
   approval: "/approve",
   question: "/ask",
@@ -125,7 +125,7 @@ for (const routeId of APP_ROUTE_IDS) {
 
 const NATIVE_ROUTE_SEGMENTS = new Set(APP_ROUTE_PATHS.map((path) => path.split("/")[1]));
 
-const INTERNAL_PLUGIN_PATH_PARAM = "__aurotronePluginPath";
+const INTERNAL_PLUGIN_PATH_PARAM = "__maxPluginPath";
 export type PluginTab = { pluginId: string; id: string; slug?: string; placement?: string };
 const tabsBySlug = new Map<string, PluginTab>();
 const warnedSlugs = new Set<string>();
@@ -138,7 +138,7 @@ function pluginTabSlug(tab: PluginTab): string | undefined {
   if (NATIVE_ROUTE_SEGMENTS.has(slug)) {
     if (!warnedSlugs.has(slug)) {
       warnedSlugs.add(slug);
-      console.warn(`[aurotrone] /${slug} is a native route; using /plugin.`);
+      console.warn(`[max] /${slug} is a native route; using /plugin.`);
     }
     return undefined;
   }
@@ -408,7 +408,7 @@ export function templateCatalogPackageNameFromPath(pathname: string, basePath = 
     const packageName = decodeRouteSegment(slug.slice("packages/".length));
     return packageName && isAuroCatalogPackageName(packageName) ? packageName : null;
   }
-  return slug && /^[a-z0-9][a-z0-9._-]*$/u.test(slug) ? `@aurotrone/${slug}` : null;
+  return slug && /^[a-z0-9][a-z0-9._-]*$/u.test(slug) ? `@max/${slug}` : null;
 }
 
 export function pathForPluginSettings(pluginId: string, basePath = ""): string {

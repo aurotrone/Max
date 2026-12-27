@@ -7,7 +7,7 @@ import {
   createCodexAppServerToolResultExtensionRunner,
 } from "../plugin-sdk/agent-harness.js";
 import { listAgentToolResultMiddlewareRegistrations } from "../plugins/agent-tool-result-middleware.js";
-import { loadAurotronePlugins } from "../plugins/loader.js";
+import { loadMaxPlugins } from "../plugins/loader.js";
 import { clearActivePluginRegistry, disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
@@ -17,8 +17,8 @@ import {
   writeTempPlugin,
 } from "./test-helpers/temp-plugin-extension-fixtures.js";
 
-const originalBundledPluginsDir = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-const originalDisableBundledPlugins = process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+const originalBundledPluginsDir = process.env.MAX_BUNDLED_PLUGINS_DIR;
+const originalDisableBundledPlugins = process.env.MAX_DISABLE_BUNDLED_PLUGINS;
 const tempDirs: string[] = [];
 const middlewareId = "tool-result-middleware";
 const toolResultEvent = () => ({
@@ -58,11 +58,11 @@ function writeMiddleware(
 }
 
 function createBundledTempDir(): string {
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
-  const dir = createTempPluginDir(tempDirs, "aurotrone-codex-ext-", {
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
+  const dir = createTempPluginDir(tempDirs, "max-codex-ext-", {
     parentDir: path.join(process.cwd(), "dist-runtime", "extensions"),
   });
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = dir;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = dir;
   return dir;
 }
 
@@ -77,8 +77,8 @@ afterEach(async () => {
 });
 
 it("does not treat auto-enabled runtime config as explicit middleware opt-in", async () => {
-  const tmp = createTempPluginDir(tempDirs, "aurotrone-codex-ext-");
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = "/nonexistent/bundled/plugins";
+  const tmp = createTempPluginDir(tempDirs, "max-codex-ext-");
+  process.env.MAX_BUNDLED_PLUGINS_DIR = "/nonexistent/bundled/plugins";
 
   const pluginFile = writeMiddleware(tmp, middlewareId, 'event.toolName + " should not run"');
 
@@ -103,7 +103,7 @@ it("does not treat auto-enabled runtime config as explicit middleware opt-in", a
 
 it("applies both bundled and installed middleware from the Gateway generation", async () => {
   const bundledDir = createBundledTempDir();
-  const installedDir = createTempPluginDir(tempDirs, "aurotrone-codex-ext-");
+  const installedDir = createTempPluginDir(tempDirs, "max-codex-ext-");
   writeMiddleware(bundledDir, "bundled", 'event.result.content[0].text + " | bundled"', true);
   const installedPluginFile = writeMiddleware(
     installedDir,
@@ -177,12 +177,12 @@ it("restores plugin-registered middleware from cache", async () => {
   writeMiddleware(dir, middlewareId, 'event.toolName + " compacted"', true);
   const options = enabledOptions(middlewareId);
   setRuntimeConfigSnapshot(options.config);
-  loadAurotronePlugins(options);
+  loadMaxPlugins(options);
   expect(listAgentToolResultMiddlewareRegistrations("codex")).toHaveLength(1);
-  expect(listAgentToolResultMiddlewareRegistrations("aurotrone")).toHaveLength(0);
+  expect(listAgentToolResultMiddlewareRegistrations("max")).toHaveLength(0);
   resetActivePluginRegistryForTest();
   expect(listAgentToolResultMiddlewareRegistrations("codex")).toHaveLength(0);
-  loadAurotronePlugins(options);
+  loadMaxPlugins(options);
   const result = await createAgentToolResultMiddlewareRunner({
     runtime: "codex",
   }).applyToolResultMiddleware(toolResultEvent());
@@ -191,8 +191,8 @@ it("restores plugin-registered middleware from cache", async () => {
 
 it("rejects middleware without its runtime contract", () => {
   const dir = createBundledTempDir();
-  writeMiddleware(dir, middlewareId, '"unreachable"', true, "aurotrone");
-  const registry = loadAurotronePlugins(enabledOptions(middlewareId));
+  writeMiddleware(dir, middlewareId, '"unreachable"', true, "max");
+  const registry = loadMaxPlugins(enabledOptions(middlewareId));
   expect(registry.diagnostics).toContainEqual(
     expect.objectContaining({
       level: "error",

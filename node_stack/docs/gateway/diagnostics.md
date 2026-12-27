@@ -7,7 +7,7 @@ read_when:
   - Reviewing what diagnostics data is recorded or redacted
 ---
 
-Aurotrone can build a local diagnostics `.zip` for bug reports: sanitized Gateway
+Max can build a local diagnostics `.zip` for bug reports: sanitized Gateway
 status, health, logs, config shape, and recent payload-free stability events.
 
 Treat diagnostics bundles like secrets until reviewed. Payloads and credentials
@@ -17,19 +17,19 @@ runtime state.
 ## Quick start
 
 ```bash
-aurotrone gateway diagnostics export
+max gateway diagnostics export
 ```
 
 Prints the written zip path. Choose an output path:
 
 ```bash
-aurotrone gateway diagnostics export --output aurotrone-diagnostics.zip
+max gateway diagnostics export --output max-diagnostics.zip
 ```
 
 For automation:
 
 ```bash
-aurotrone gateway diagnostics export --json
+max gateway diagnostics export --json
 ```
 
 ## Chat command
@@ -38,20 +38,20 @@ Owners can run `/diagnostics [note]` in any conversation to request a local
 Gateway export as one copy-pasteable support report:
 
 1. Send `/diagnostics`, optionally with a short note (`/diagnostics bad tool choice`).
-2. Aurotrone asks for one explicit exec approval, which runs
-   `aurotrone gateway diagnostics export --json`. Do not approve diagnostics via
+2. Max asks for one explicit exec approval, which runs
+   `max gateway diagnostics export --json`. Do not approve diagnostics via
    an allow-all rule.
-3. After approval, Aurotrone replies with the local bundle path, manifest
+3. After approval, Max replies with the local bundle path, manifest
    summary, privacy notes, and relevant session ids.
 
-In group chats, Aurotrone sends the export result, approval prompts, and Codex
+In group chats, Max sends the export result, approval prompts, and Codex
 session/thread breakdown to the owner privately. The group sees only a short
 status notice. If no private owner route exists, the command asks the owner to
 run it from a DM.
 
 When the active session uses the native OpenAI Codex harness, the same approval
-also covers an OpenAI feedback upload for the Codex threads Aurotrone knows about.
-The approval prompt says so. After approval, the reply lists channels, Aurotrone
+also covers an OpenAI feedback upload for the Codex threads Max knows about.
+The approval prompt says so. After approval, the reply lists channels, Max
 session ids, Codex thread ids, and local `codex resume <thread-id>` commands for
 the threads sent to OpenAI. Denying or ignoring the approval skips the export and
 the upload. See [Codex harness](/plugins/codex-harness/commands#inspect-codex-threads-locally).
@@ -90,15 +90,15 @@ export keeps only that a message was omitted plus its byte count.
 ## Useful options
 
 ```bash
-aurotrone gateway diagnostics export \
-  --output aurotrone-diagnostics.zip \
+max gateway diagnostics export \
+  --output max-diagnostics.zip \
   --log-lines 5000 \
   --log-bytes 1000000
 ```
 
 | Flag                    | Default                                                                       | Description                                        |
 | ----------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------- |
-| `--output <path>`       | `$AUROTRONE_STATE_DIR/logs/support/aurotrone-diagnostics-<timestamp>-<pid>.zip` | Write to a specific zip path (or directory).       |
+| `--output <path>`       | `$MAX_STATE_DIR/logs/support/max-diagnostics-<timestamp>-<pid>.zip` | Write to a specific zip path (or directory).       |
 | `--log-lines <count>`   | `5000`                                                                        | Maximum sanitized log lines to include.            |
 | `--log-bytes <bytes>`   | `1000000`                                                                     | Maximum log bytes to inspect.                      |
 | `--url <url>`           | -                                                                             | Gateway WebSocket URL for status/health snapshots. |
@@ -131,20 +131,20 @@ stability stream of operational facts, not content.
 Inspect the live recorder:
 
 ```bash
-aurotrone gateway stability
-aurotrone gateway stability --type payload.large
-aurotrone gateway stability --json
+max gateway stability
+max gateway stability --type payload.large
+max gateway stability --json
 ```
 
 Inspect the newest persisted bundle after a fatal exit, shutdown timeout, or
 restart startup failure, or export it as a diagnostics zip:
 
 ```bash
-aurotrone gateway stability --bundle latest
-aurotrone gateway stability --bundle latest --export
+max gateway stability --bundle latest
+max gateway stability --bundle latest --export
 ```
 
-Persisted bundles live under `~/.aurotrone/logs/stability/` when events exist.
+Persisted bundles live under `~/.max/logs/stability/` when events exist.
 
 Child-process spawn samples use bounded owner labels (`agent.exec`,
 `agent.cli`, `agent.file-read`, `shell.snapshot`, `service.relay`,
@@ -153,13 +153,13 @@ Child-process spawn samples use bounded owner labels (`agent.exec`,
 `transport` label (`broker`, `native.no-broker`, `native.ipc`,
 `native.independent`, `native.descriptor`, `native.inherit`, or `native.stdio`)
 and `thread` (`main` or `worker`). Arguments, script text, and paths never become
-labels. The Prometheus `aurotrone_child_process_spawn_total` counter carries the
+labels. The Prometheus `max_child_process_spawn_total` counter carries the
 same labels.
 
 Gateway RPC diagnostics keep exact core and registered plugin method names;
 unregistered names fold into `other` (dedicated worker ingress uses `unknown`).
 See [Prometheus metrics](/gateway/prometheus) for timing semantics and the
-`aurotrone_prometheus_series_dropped_total` series cap.
+`max_prometheus_series_dropped_total` series cap.
 
 The diagnostic heartbeat debug log includes `nextWakeAtMs`, the earliest pending
 scheduler wake as a Unix timestamp in milliseconds (or `none`).
@@ -181,8 +181,8 @@ scheduler wake as a Unix timestamp in milliseconds (or `none`).
   `exec:spawn-prepare`, and `terminal-upload:cleanup`. Labels contain only
   code-owned operation names. Other
   delays appear as unattributed event-loop delay warnings. With the Prometheus
-  plugin, `aurotrone_gateway_main_thread_stall_seconds` records stall durations by
-  `task` and `aurotrone_gateway_main_thread_stalls_dropped_total` counts stalls over
+  plugin, `max_gateway_main_thread_stall_seconds` records stall durations by
+  `task` and `max_gateway_main_thread_stalls_dropped_total` counts stalls over
   the limit of eight per sampling window.
 - `diagnostic.phase.completed` events report startup phases with wall-clock and
   whole-process CPU timing. `cpuCoreRatio` is in core equivalents and can exceed
@@ -277,7 +277,7 @@ old-generation limit; an explicit process-wide `--max-old-space-size` overrides 
 Read the latest memory sample:
 
 ```bash
-aurotrone gateway stability --type diagnostic.memory.sample --limit 1 --json
+max gateway stability --type diagnostic.memory.sample --limit 1 --json
 ```
 
 The sample reports each direct worker by script label and thread ID with its
@@ -308,7 +308,7 @@ To see what fills one worker's heap, take a
 
 ## Linux worker thread names
 
-On Linux with Node.js, Aurotrone names known worker threads by role. Use
+On Linux with Node.js, Max names known worker threads by role. Use
 `top -H -p <pid>` or read `/proc/<pid>/task/<tid>/comm` to identify threads such
 as `sqlite-store`, `sess-transcript`, `git-operation`, and `state-read` (up to 15
 ASCII bytes). Workers started by dependencies keep their own names.
@@ -347,53 +347,53 @@ The [Prometheus exporter](/gateway/prometheus) owns the definitions for these
 metrics. Labels contain only known protocol names, never payload content or
 session, user, or connection identifiers.
 
-- `aurotrone_gateway_ws_events_total{event}`, `aurotrone_gateway_ws_event_bytes_total{event}`,
-  `aurotrone_gateway_ws_event_wire_bytes_total{event}`, and
-  `aurotrone_gateway_ws_event_frame_bytes{event,le}`: accepted outbound event
+- `max_gateway_ws_events_total{event}`, `max_gateway_ws_event_bytes_total{event}`,
+  `max_gateway_ws_event_wire_bytes_total{event}`, and
+  `max_gateway_ws_event_frame_bytes{event,le}`: accepted outbound event
   frames, pre-codec bytes, post-codec bytes, and frame-size buckets.
-- `aurotrone_gateway_ws_operator_connections`: current authenticated operator sockets.
-- `aurotrone_gateway_ws_presence_frames_total{mode}` and
-  `aurotrone_gateway_ws_presence_bytes_total{mode}`: presence traffic by `delta`,
+- `max_gateway_ws_operator_connections`: current authenticated operator sockets.
+- `max_gateway_ws_presence_frames_total{mode}` and
+  `max_gateway_ws_presence_bytes_total{mode}`: presence traffic by `delta`,
   `reset`, or `legacy`.
-- `aurotrone_gateway_ws_session_event_frames_total{event,reason,delivery}` and
-  `aurotrone_gateway_ws_session_event_bytes_total{event,reason,delivery}`:
+- `max_gateway_ws_session_event_frames_total{event,reason,delivery}` and
+  `max_gateway_ws_session_event_bytes_total{event,reason,delivery}`:
   `sessions.changed` and `session.message` traffic. `delivery="subscribed"` means
   the recipient holds an exact `sessions.messages.subscribe` subscription;
   otherwise `roster`.
 
-OpenTelemetry exports the same metrics as `aurotrone.gateway.ws.*`.
+OpenTelemetry exports the same metrics as `max.gateway.ws.*`.
 
 ## RPC response size and heap changes
 
 See [Prometheus metrics](/gateway/prometheus) for buckets and label rules.
 
-- `aurotrone_gateway_rpc_response_bytes`: encoded JSON response frame size. Slow-response journal lines include `bytes=` for the same frame.
+- `max_gateway_rpc_response_bytes`: encoded JSON response frame size. Slow-response journal lines include `bytes=` for the same frame.
 - `sessions.list` journal lines and `slow session list` records add `source`, `rowMode` (`compact` or `full`), `limit`, `offset`, and `filterKind`. Fast responses of at least 200 KiB are also journaled.
-- `aurotrone_sessions_list_requests_total`, `aurotrone_sessions_list_response_bytes_total`, `aurotrone_sessions_list_baseline_retirements_total{cause}`, and `aurotrone_sessions_list_base_misses_total{reason}`: `sessions.list` request, conditional-reply, and baseline-cache attribution.
-- `aurotrone_chat_history_requests_total` and `aurotrone_chat_history_response_bytes_total`: successful `chat.history` responses by `client_kind`, `source`, `shape`, `limit_bucket`, and `outcome` (`delta`, `reset`, or `page`).
-- `aurotrone_gateway_rpc_handler_heap_delta_bytes` and `aurotrone_gateway_rpc_handler_heap_delta_exclusive_total{method}`: signed main-thread heap change around handlers that ran with no other RPC handler active. Overlapping handlers produce no sample. Samples can be negative, so use bucket counts or quantiles, not `rate()` on `_sum`, and do not sum across methods.
+- `max_sessions_list_requests_total`, `max_sessions_list_response_bytes_total`, `max_sessions_list_baseline_retirements_total{cause}`, and `max_sessions_list_base_misses_total{reason}`: `sessions.list` request, conditional-reply, and baseline-cache attribution.
+- `max_chat_history_requests_total` and `max_chat_history_response_bytes_total`: successful `chat.history` responses by `client_kind`, `source`, `shape`, `limit_bucket`, and `outcome` (`delta`, `reset`, or `page`).
+- `max_gateway_rpc_handler_heap_delta_bytes` and `max_gateway_rpc_handler_heap_delta_exclusive_total{method}`: signed main-thread heap change around handlers that ran with no other RPC handler active. Overlapping handlers produce no sample. Samples can be negative, so use bucket counts or quantiles, not `rate()` on `_sum`, and do not sum across methods.
 
 Session projection and session-event retention gauges have no labels and return
 to zero when the last owner closes:
 
-- `aurotrone_session_projection_rows_retained_entries` and
-  `aurotrone_session_projection_owners`: resident session-row projection entries
+- `max_session_projection_rows_retained_entries` and
+  `max_session_projection_owners`: resident session-row projection entries
   and live projection owners.
-- `aurotrone_session_projection_rows_retained_bytes`: estimated plain data
+- `max_session_projection_rows_retained_bytes`: estimated plain data
   reachable from those rows, refreshed at most every five minutes.
-  `aurotrone_session_projection_rows_estimate_truncated` counts owners whose
+  `max_session_projection_rows_estimate_truncated` counts owners whose
   estimate hit its budget; a nonzero value means the byte estimate is partial.
   Use heap snapshots to attribute references hidden in closures.
-- `aurotrone_session_event_rows_retained_entries` and
-  `aurotrone_session_event_rows_retained_bytes`: field-hash vectors retained by
+- `max_session_event_rows_retained_entries` and
+  `max_session_event_rows_retained_bytes`: field-hash vectors retained by
   session-event connections.
-- `aurotrone_session_event_rows_reset_total{cause}`: retired wire baselines, with
+- `max_session_event_rows_reset_total{cause}`: retired wire baselines, with
   `cause` `close`, `delivery-lost`, `generation`, `evicted`, or `projection`.
 
-OpenTelemetry replaces the `aurotrone_` prefix with `aurotrone.`, for example
-`aurotrone.session_event_rows_retained_entries`,
-`aurotrone.session_event_rows_retained_bytes`, and
-`aurotrone.session_event_rows_reset` (same `cause` label). The diagnostic
+OpenTelemetry replaces the `max_` prefix with `max.`, for example
+`max.session_event_rows_retained_entries`,
+`max.session_event_rows_retained_bytes`, and
+`max.session_event_rows_reset` (same `cause` label). The diagnostic
 event `sessions.projection.retention` carries only aggregate numeric fields.
 
 ## Runtime capabilities
@@ -402,7 +402,7 @@ Doctor shows a **Runtime capabilities (Doctor process)** note. To inspect the
 serving Gateway's process instead, an operator with `operator.read` can run:
 
 ```bash
-aurotrone gateway call diagnostics.capabilities --params '{}' --json
+max gateway call diagnostics.capabilities --params '{}' --json
 ```
 
 The report identifies Node/Bun, JIT/AOT flavor, platform and architecture, and
@@ -426,16 +426,16 @@ inspector environment flags to the AOT launch configuration.
 ## CPU profile
 
 An operator with `operator.admin` can request a CPU profile of the Gateway's
-main JavaScript isolate on Node or Aurotrone's Bun runtime:
+main JavaScript isolate on Node or Max's Bun runtime:
 
 ```bash
-aurotrone gateway call diagnostics.cpuProfile --params '{}' --timeout 30000 --json
+max gateway call diagnostics.cpuProfile --params '{}' --timeout 30000 --json
 ```
 
 To collect consecutive windows in one capture, request a batch:
 
 ```bash
-aurotrone gateway call diagnostics.cpuProfile --params '{"windows":12,"windowMs":5000}' --timeout 90000 --json
+max gateway call diagnostics.cpuProfile --params '{"windows":12,"windowMs":5000}' --timeout 90000 --json
 ```
 
 | Param      | Type    | Default | Range    |
@@ -462,7 +462,7 @@ limited to 64 MiB (`profile-too-large` otherwise), and the RPC checks for 64 MiB
 of free disk space before starting. Files stay until you delete them; failed
 captures remove partial files and report `cleanupFailed`.
 
-Code locations inside Aurotrone use `aurotrone:` paths and Node builtins use `node:`
+Code locations inside Max use `max:` paths and Node builtins use `node:`
 paths. External paths and eval labels are redacted. Review the profile before
 sharing it.
 
@@ -494,10 +494,10 @@ An operator with `operator.admin` can capture the Gateway's main JavaScript
 isolate, including objects allocated before the request:
 
 ```bash
-aurotrone gateway call diagnostics.heapSnapshot --params '{"reason":"retention baseline"}' --timeout 180000 --json
+max gateway call diagnostics.heapSnapshot --params '{"reason":"retention baseline"}' --timeout 180000 --json
 ```
 
-The RPC works on Node and Aurotrone's Bun runtime. It accepts an optional
+The RPC works on Node and Max's Bun runtime. It accepts an optional
 `reason` (at most 256 characters) and `threadId` (see
 [Worker heap snapshot](#worker-heap-snapshot)). It writes
 `<state>/diagnostics/heap-<timestamp>.heapsnapshot` with owner-only file modes on
@@ -522,7 +522,7 @@ To attribute worker heap growth, pass the `threadId` of one direct worker from
 sample:
 
 ```bash
-aurotrone gateway call diagnostics.heapSnapshot --params '{"threadId":7,"reason":"catalog worker growth"}' --timeout 180000 --json
+max gateway call diagnostics.heapSnapshot --params '{"threadId":7,"reason":"catalog worker growth"}' --timeout 180000 --json
 ```
 
 Worker snapshots use the same path, permissions, `operator.admin` scope, 6 GiB
@@ -593,9 +593,9 @@ An operator with `operator.admin` can sample allocations in the Gateway's main
 JavaScript isolate (Node or Bun) without a whole-heap snapshot:
 
 ```bash
-aurotrone gateway call diagnostics.heapProfile --params '{}' --timeout 30000 --json
-aurotrone gateway call diagnostics.heapProfile --params '{"durationMs":10000,"samplingIntervalBytes":32768}' --timeout 45000 --json
-aurotrone gateway call diagnostics.heapProfile --params '{"includeCollected":true}' --timeout 30000 --json
+max gateway call diagnostics.heapProfile --params '{}' --timeout 30000 --json
+max gateway call diagnostics.heapProfile --params '{"durationMs":10000,"samplingIntervalBytes":32768}' --timeout 45000 --json
+max gateway call diagnostics.heapProfile --params '{"includeCollected":true}' --timeout 30000 --json
 ```
 
 | Param                              | Type             | Default | Notes                                                                                |
@@ -610,7 +610,7 @@ Choose a CLI timeout longer than the capture. For retention attribution, keep
 both collection flags off and use a longer window with a coarser interval:
 
 ```bash
-aurotrone gateway call diagnostics.heapProfile --json --timeout 7230000 --params '{"durationMs":7200000,"samplingIntervalBytes":262144}'
+max gateway call diagnostics.heapProfile --json --timeout 7230000 --params '{"durationMs":7200000,"samplingIntervalBytes":262144}'
 ```
 
 With collection flags off, each node's `selfSize` in `profile.head` estimates
@@ -630,7 +630,7 @@ both collection flags, `heapUsedBefore`, `heapUsedAfter`, `rssBefore`, `rssAfter
 `truncated`. `profile` contains the sanitized V8-format sampling tree and samples;
 sum a node's descendants for inclusive bytes. Bun reports its heap in `old_space`.
 On Node, the [Prometheus exporter](/gateway/prometheus) also exposes
-`aurotrone_heap_space_bytes{space="<space_name>",stat="used|size|available|physical"}`
+`max_heap_space_bytes{space="<space_name>",stat="used|size|available|physical"}`
 from the 30-second memory heartbeat.
 
 The inline result is capped at 1 MiB. When the tree exceeds it, `truncated` is
@@ -642,10 +642,10 @@ removed). Summary entries combine identical stacks (up to 32 leaf-first frames;
 `totalBytes`, and `count`, ordered by `totalBytes`. Inclusive totals overlap
 across callers; start with large `selfBytes`.
 
-Heap and CPU profiles keep safe function names for Aurotrone code with URLs such
-as `aurotrone:src/...`, `aurotrone:dist/...`, and `aurotrone:packages/<name>/...`.
+Heap and CPU profiles keep safe function names for Max code with URLs such
+as `max:src/...`, `max:dist/...`, and `max:packages/<name>/...`.
 Dependency frames are labeled `[dep:<pkg>]` with URL `node_modules/<pkg>`; only
-first-party `@aurotrone/*` packages keep function symbols. Engine frames keep V8
+first-party `@max/*` packages keep function symbols. Engine frames keep V8
 labels such as `(root)`, `(V8 API)`, `(GC)`, and `(PARSER)`; other frames without
 source are `[native]`, and unrecognized frames are `[redacted]`. Review retained
 names before sharing.

@@ -4,12 +4,12 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import * as handles from "../state/aurotrone-state-db-handle.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import * as handles from "../state/max-state-db-handle.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { retainedCheckpointBinding } from "./update-retained-checkpoint.test-support.js";
@@ -40,10 +40,10 @@ import { captureCompletedUpdateRun } from "./update-run-terminal-record.js";
 import { updateRunLedgerSchema } from "./update-run-write.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 function setup(transform: (record: UpdateRecoveryRecord) => UpdateRecoveryRecord = (r) => r) {
   const root = dirs.make("retained-recovery-");
-  const options = { env: { HOME: root, AUROTRONE_STATE_DIR: root } };
+  const options = { env: { HOME: root, MAX_STATE_DIR: root } };
   const run = createUpdateRun({ trigger: "cli" }, options);
   const from = {
     root: path.join(root, "old"),
@@ -80,13 +80,13 @@ type Mutation<K extends keyof UpdateRecoveryRecord> = [
 ];
 function storeRaw(f: Pick<ReturnType<typeof setup>, "options">, record: { runId: string }) {
   const raw = JSON.stringify(record, null, 2);
-  openAurotroneStateDatabase(f.options)
+  openMaxStateDatabase(f.options)
     .db.prepare("UPDATE config_machine_state SET value_json=? WHERE state_key=?")
     .run(raw, "update.recovery." + record.runId);
   return raw;
 }
 function closedSnapshot(f: Pick<ReturnType<typeof setup>, "root">) {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   return snapshot(f.root);
 }
 function nativeRecord(record: UpdateRecoveryRecord): UpdateRecoveryRecord {
@@ -99,7 +99,7 @@ function nativeRecord(record: UpdateRecoveryRecord): UpdateRecoveryRecord {
       platform: "linux",
       scope: "user",
       uid: 1000,
-      unitName: "aurotrone.service",
+      unitName: "max.service",
       runId: record.runId,
       profile: record.source!.profile!,
     },
@@ -262,7 +262,7 @@ describe("retained recovery read-only compatibility", () => {
 
   it("keeps missing-state reads non-creating", async () => {
     const root = dirs.make("retained-empty-");
-    const options = { env: { AUROTRONE_STATE_DIR: root } };
+    const options = { env: { MAX_STATE_DIR: root } };
     expect(loadUpdateRecovery("missing-run", options)).toBeUndefined();
     expect(inspectUpdateRecoveries(options)).toEqual([]);
     await expect(assertUpdateRecoveryAdmission(options)).resolves.toBeUndefined();
@@ -270,7 +270,7 @@ describe("retained recovery read-only compatibility", () => {
   });
   it("reads only the named recovery payload regardless of unrelated history", () => {
     const f = setup();
-    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase(f.options).db);
+    const db = requireNativeSqliteDatabase(openMaxStateDatabase(f.options).db);
     const raw = JSON.stringify(f.record);
     const selectedBytes =
       Buffer.byteLength(raw) + Buffer.byteLength("update.recovery." + f.run.runId);
@@ -544,8 +544,8 @@ function source() {
   const { options, run, record } = setup();
   record.handoff = { handoffId: randomUUID(), state: "prepared" };
   storeRetainedUpdateRecovery(record, options);
-  const pathname = openAurotroneStateDatabase(options).path;
-  closeAurotroneStateDatabaseForTest();
+  const pathname = openMaxStateDatabase(options).path;
+  closeMaxStateDatabaseForTest();
   using legacy = openNodeSqliteDatabase(pathname);
   legacy.exec(`PRAGMA foreign_keys=OFF;
       PRAGMA user_version=15;
@@ -622,7 +622,7 @@ it.each(["before admission", "before tracked open"])(
 );
 
 function probeExistingWriter(f: ReturnType<typeof source>, busyTimeoutMs?: number) {
-  return runExistingAurotroneStateWriteTransaction(() => undefined, f.options, {
+  return runExistingMaxStateWriteTransaction(() => undefined, f.options, {
     schemaSql: updateRunLedgerSchema,
     operationLabel: "retained-test-owner",
     busyTimeoutMs,
@@ -632,6 +632,6 @@ it("preserves the previous runtime schema during ledger bookkeeping", () => {
   const f = source();
   const before = shape(f.pathname);
   expect(recordUpdateRunPhase(f.run.runId, "verifying", {}, f.options).phase).toBe("verifying");
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   expect(shape(f.pathname)).toEqual(before);
 });

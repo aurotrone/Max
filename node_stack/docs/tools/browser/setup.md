@@ -2,20 +2,20 @@
 summary: "Quick start commands, plugin enablement, agent tool policy, and the missing-command fix"
 title: "Browser setup"
 read_when:
-  - You are starting the Aurotrone browser for the first time
+  - You are starting the Max browser for the first time
   - The agent reports the browser tool as unavailable
-  - The `aurotrone browser` command is missing after an upgrade
+  - The `max browser` command is missing after an upgrade
 ---
 
 ## Quick start
 
 ```bash
-aurotrone browser --browser-profile aurotrone doctor
-aurotrone browser --browser-profile aurotrone doctor --deep
-aurotrone browser --browser-profile aurotrone status
-aurotrone browser --browser-profile aurotrone start
-aurotrone browser --browser-profile aurotrone open https://example.com
-aurotrone browser --browser-profile aurotrone snapshot
+max browser --browser-profile max doctor
+max browser --browser-profile max doctor --deep
+max browser --browser-profile max status
+max browser --browser-profile max start
+max browser --browser-profile max open https://example.com
+max browser --browser-profile max snapshot
 ```
 
 "Browser disabled" means the plugin or `browser.enabled` is off; see
@@ -23,11 +23,11 @@ aurotrone browser --browser-profile aurotrone snapshot
 
 Browser control errors name the recorded policy refusal or plugin load failure.
 If `browser` is excluded from `plugins.allow`, add it to the existing list before
-running `aurotrone plugins enable browser`; restarting alone cannot repair that
+running `max plugins enable browser`; restarting alone cannot repair that
 policy. Follow the error's enablement or Doctor command. If no availability
-reason is recorded, run `aurotrone doctor` and check the Gateway logs.
+reason is recorded, run `max doctor` and check the Gateway logs.
 
-If `aurotrone browser` is missing entirely, or the agent says the browser tool
+If `max browser` is missing entirely, or the agent says the browser tool
 is unavailable, jump to [Missing browser command or tool](#missing-browser-command-or-tool).
 
 ## Plugin control
@@ -46,7 +46,7 @@ The default `browser` tool is a bundled plugin. Disable it to replace it with an
 }
 ```
 
-Defaults need both `plugins.entries.browser.enabled` **and** `browser.enabled=true`. Disabling only the plugin removes the `aurotrone browser` CLI, `browser.request` gateway method, agent tool, and control service as one unit; your `browser.*` config stays intact for a replacement.
+Defaults need both `plugins.entries.browser.enabled` **and** `browser.enabled=true`. Disabling only the plugin removes the `max browser` CLI, `browser.request` gateway method, agent tool, and control service as one unit; your `browser.*` config stays intact for a replacement.
 
 Profiles, launch settings, snapshot defaults, tab cleanup, and
 `browser.allowSystemProfileImport` hot-reload. Import permission changes apply to
@@ -95,7 +95,7 @@ action discovery; they intentionally omit most non-interactive prose.
 
 ## Missing browser command or tool
 
-If `aurotrone browser` is unknown after an upgrade, `browser.request` is missing, or the agent reports the browser tool as unavailable, the usual cause is a `plugins.allow` list that omits `browser` without other browser activation settings. Add it:
+If `max browser` is unknown after an upgrade, `browser.request` is missing, or the agent reports the browser tool as unavailable, the usual cause is a `plugins.allow` list that omits `browser` without other browser activation settings. Add it:
 
 ```json5
 {

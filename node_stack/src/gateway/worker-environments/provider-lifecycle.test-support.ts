@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { requireGit } from "../../agents/worktrees/git.js";
 import {
   BUNDLE_ARTIFACT,
@@ -23,7 +23,7 @@ export function nodeArtifacts(enabledPluginIds = NODE_BOOTSTRAP.enabledPluginIds
       workerBundleHash: BUNDLE_ARTIFACT.bundleHash,
       workerArchiveSha256: BUNDLE_ARTIFACT.tarballSha256,
       enabledPluginIds: [...enabledPluginIds],
-      aurotroneVersion: BUNDLE_ARTIFACT.aurotroneVersion,
+      maxVersion: BUNDLE_ARTIFACT.maxVersion,
       protocolFeatures: [...BUNDLE_ARTIFACT.protocolFeatures],
     },
     assertCurrent: () => {},
@@ -33,7 +33,7 @@ export function nodeArtifacts(enabledPluginIds = NODE_BOOTSTRAP.enabledPluginIds
 export async function pendingNodeEnrollment(
   record: WorkerEnvironmentRecord,
   waitForDeviceId: () => Promise<string>,
-  aurotroneVersion = NODE_BOOTSTRAP.aurotroneVersion,
+  maxVersion = NODE_BOOTSTRAP.maxVersion,
 ) {
   const pending = await testState.store.ensureNodeEnrollment(record.environmentId);
   return {
@@ -41,8 +41,8 @@ export async function pendingNodeEnrollment(
     setupId: expectDefined(pending.nodeSetupId, "pending node enrollment"),
     setupCode: "synthetic-setup",
     displayName: "Fixture node",
-    aurotroneVersion,
-    nodeBootstrap: { ...NODE_BOOTSTRAP, aurotroneVersion },
+    maxVersion,
+    nodeBootstrap: { ...NODE_BOOTSTRAP, maxVersion },
     waitForDeviceId,
   };
 }
@@ -78,8 +78,8 @@ export async function repository(
     await fs.writeFile(path.join(root, "input.txt"), options.content ?? `${name} base\n`);
   }
   if (options.setup) {
-    await fs.mkdir(path.join(root, ".aurotrone"));
-    await fs.writeFile(path.join(root, ".aurotrone/worktree-setup.sh"), "#!/bin/sh\ntrue\n", {
+    await fs.mkdir(path.join(root, ".max"));
+    await fs.writeFile(path.join(root, ".max/worktree-setup.sh"), "#!/bin/sh\ntrue\n", {
       mode: 0o755,
     });
   }

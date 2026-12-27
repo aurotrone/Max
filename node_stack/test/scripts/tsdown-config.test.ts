@@ -93,7 +93,7 @@ it("keeps retirement reads outside the Doctor restoration graph", async () => {
   if (!selected) {
     throw new Error("Missing private transcript worker build config");
   }
-  const root = createTempDir("aurotrone-retirement-read-build-");
+  const root = createTempDir("max-retirement-read-build-");
   const buildOptions: InlineConfig = {
     ...selected,
     entry: { "retirement-read": "src/config/sessions/session-retirement-read.worker.ts" },
@@ -122,7 +122,7 @@ it("keeps database-opening workers outside update migration attribution", async 
   if (!selected || !source) {
     throw new Error("Missing private fs-safe copy worker build config");
   }
-  const root = createTempDir("aurotrone-db-worker-attribution-build-");
+  const root = createTempDir("max-db-worker-attribution-build-");
   const modules: string[] = [];
   const buildOptions: InlineConfig = {
     ...selected,
@@ -166,7 +166,7 @@ it("keeps the standalone launcher bootstrap within its measured profile-and-stat
   if (!selected) {
     throw new Error("Missing standalone launcher build config");
   }
-  const root = createTempDir("aurotrone-launcher-boundary-");
+  const root = createTempDir("max-launcher-boundary-");
   const modules: string[] = [];
   const buildOptions: InlineConfig = {
     ...selected,
@@ -224,7 +224,7 @@ it("keeps catalog projections independent of discovery I/O", async () => {
   const buildOptions: InlineConfig = {
     ...selected,
     entry: { "catalog-projections": "src/plugins/catalog-discovery.ts" },
-    outDir: createTempDir("aurotrone-catalog-projections-"),
+    outDir: createTempDir("max-catalog-projections-"),
     dts: false,
   };
   await withFixtureBuild(buildOptions, (bundles) => {
@@ -282,7 +282,7 @@ const workerBuildTargets = [
     "worker/sqlite-source-revision.worker",
     "src/worker/worker-deploy-sqlite-source-revision.ts",
   ],
-  ["state-read", "worker/aurotrone-state-read.worker", "src/worker/worker-deploy-state-read.ts"],
+  ["state-read", "worker/max-state-read.worker", "src/worker/worker-deploy-state-read.ts"],
   [
     "worker-native-lifecycle",
     "worker/worker-native-lifecycle.worker",
@@ -315,7 +315,7 @@ it("keeps independent SQLite worker owners in separate sealed chunks", async () 
   expect(selected).toBeDefined();
   const buildOptions: InlineConfig = {
     ...selected,
-    outDir: createTempDir("aurotrone-sqlite-chunks-"),
+    outDir: createTempDir("max-sqlite-chunks-"),
   };
   await withFixtureBuild(buildOptions, (bundles) => {
     const chunks = bundles.flatMap((bundle) =>
@@ -348,8 +348,8 @@ it("keeps independent SQLite worker owners in separate sealed chunks", async () 
     expect(sqlite.has(sqliteEntry)).toBe(true);
     expect(sqlite.has(workerEntry)).toBe(false);
     const owners = [
-      "src/state/aurotrone-state.worker.ts",
-      "src/state/aurotrone-state-db.ts",
+      "src/state/max-state.worker.ts",
+      "src/state/max-state-db.ts",
       "src/cron/store/dispatch.worker.ts",
       "src/infra/update-run-dispatch.worker.ts",
       "src/plugin-state/plugin-state.worker.ts",
@@ -381,7 +381,7 @@ it("keeps independent SQLite worker owners in separate sealed chunks", async () 
 });
 
 it("rewrites only the changed backend inside the sealed SQLite graph", async () => {
-  const root = createTempDir("aurotrone-sqlite-delta-");
+  const root = createTempDir("max-sqlite-delta-");
   const entry = path.join(root, "entry.ts");
   const backend = path.join(root, "backend.ts");
   fs.writeFileSync(entry, 'export const load = () => import("./backend.ts");\n');
@@ -444,7 +444,7 @@ async function buildRelayImports(entryName: string, fixture?: string) {
   const buildOptions: InlineConfig = {
     ...selected,
     ...(fixture ? { entry: { [entryName]: fixture } } : {}),
-    outDir: fs.realpathSync(createTempDir("aurotrone-standalone-helper-")),
+    outDir: fs.realpathSync(createTempDir("max-standalone-helper-")),
   };
   return withFixtureBuild(buildOptions, (bundles) => {
     const chunk = bundles
@@ -479,10 +479,10 @@ if (sealed) {
   await assert.rejects(import("p-map"), /sealed dependency escaped: p-map/);
   await assert.rejects(import(new URL("./not-emitted.mjs", pathToFileURL(entry)).href), /sealed dependency escaped:/);
 }
-const { root, parseJsonWithJson5Fallback, resolvePreferredAurotroneTmpDir, resolveRuntimeProcessEntrypointUrl } = await import(pathToFileURL(entry).href);
+const { root, parseJsonWithJson5Fallback, resolvePreferredMaxTmpDir, resolveRuntimeProcessEntrypointUrl } = await import(pathToFileURL(entry).href);
 if (sealed) {
   assert.deepEqual(parseJsonWithJson5Fallback("{value:'bundled',}"), {value:"bundled"});
-  assert.equal(resolvePreferredAurotroneTmpDir({preferredDir:rootDir, tmpdir:()=>rootDir, platform:"linux"}), rootDir);
+  assert.equal(resolvePreferredMaxTmpDir({preferredDir:rootDir, tmpdir:()=>rootDir, platform:"linux"}), rootDir);
   assert.equal(resolveRuntimeProcessEntrypointUrl("githubExec").href, new URL("./github-exec-launcher.mjs", pathToFileURL(entry)).href);
   assert.equal(resolveRuntimeProcessEntrypointUrl("serviceChildRelay").href, new URL("./service-child-relay.mjs", pathToFileURL(entry)).href);
 }
@@ -513,7 +513,7 @@ if (loaded.length) assert(loaded[0].startsWith(path.dirname(rootDir) + path.sep)
 describe("tsdown config", () => {
   it("emits compact JavaScript alongside TypeScript declarations", async () => {
     const selected = configs.find((config) => config.name === TSDOWN_PACKAGE_CONFIG_GROUP)!;
-    const root = fs.realpathSync(createTempDir("aurotrone-tsdown-mixed-"));
+    const root = fs.realpathSync(createTempDir("max-tsdown-mixed-"));
     materializeNativeCompiler(root);
     fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
     fs.writeFileSync(
@@ -572,7 +572,7 @@ export { run };`;
     if (!selected) {
       throw new Error("Missing unified build config");
     }
-    const root = fs.realpathSync(createTempDir("aurotrone-tsdown-compact-"));
+    const root = fs.realpathSync(createTempDir("max-tsdown-compact-"));
     fs.mkdirSync(path.join(root, "src"));
     fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
     fs.writeFileSync(
@@ -598,7 +598,7 @@ export class PublicClass {
     );
     fs.writeFileSync(
       path.join(root, "src/lazy.ts"),
-      'process.env.AUROTRONE_FIXTURE_LAZY_LOADED = "yes"; export const value = 42;',
+      'process.env.MAX_FIXTURE_LAZY_LOADED = "yes"; export const value = 42;',
     );
     const outDir = path.join(root, "dist");
     const buildOptions: InlineConfig = {
@@ -638,16 +638,16 @@ export class PublicClass {
           "-e",
           `
 import assert from "node:assert/strict";
-delete process.env.AUROTRONE_FIXTURE_LAZY_LOADED;
+delete process.env.MAX_FIXTURE_LAZY_LOADED;
 const runtime = await import(${JSON.stringify(pathToFileURL(path.join(relocated, entry!.fileName)).href)});
 assert.equal(runtime.PublicFunction.name, "PublicFunction");
 assert.equal(runtime.PublicClass.name, "PublicClass");
 assert.equal(runtime.originValue, 7);
 assert.deepEqual(runtime.PublicFunction(2), [9, 27, 25]);
 assert.equal(new runtime.PublicClass().method(2), "9:27:25");
-assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, undefined);
+assert.equal(process.env.MAX_FIXTURE_LAZY_LOADED, undefined);
 assert.equal((await runtime.load()).value, 42);
-assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
+assert.equal(process.env.MAX_FIXTURE_LAZY_LOADED, "yes");
 `,
         ],
         { cwd: relocated, timeout: 30_000 },
@@ -670,8 +670,8 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
         hasWorkerEntry(config, entryName, `${entryName}.ts`),
       );
       expect(selected).toBeDefined();
-      const root = fs.realpathSync(createTempDir("aurotrone-tsdown-setup-"));
-      const sdkSpecifier = "aurotrone/plugin-sdk/ssrf-runtime-internal";
+      const root = fs.realpathSync(createTempDir("max-tsdown-setup-"));
+      const sdkSpecifier = "max/plugin-sdk/ssrf-runtime-internal";
       fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
       const dependency = path.join(root, "node_modules/setup-private-dependency");
       fs.mkdirSync(dependency, { recursive: true });
@@ -740,7 +740,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
   it.each([false, true])(
     "runs the Docker-selected memory store with only production dependencies (verbose=%s)",
     async (verbose) => {
-      vi.stubEnv("AUROTRONE_BUILD_VERBOSE", verbose ? "1" : "0");
+      vi.stubEnv("MAX_BUILD_VERBOSE", verbose ? "1" : "0");
       const entryName = "extensions/memory-lancedb/lancedb-store";
       const runtimeEntryName = "extensions/memory-lancedb/lancedb-runtime";
       const defaultConfig = configs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
@@ -758,7 +758,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
       ];
       expect(source).toBeDefined();
       expect(runtimeSource).toBeDefined();
-      const root = fs.realpathSync(createTempDir("aurotrone-tsdown-memory-"));
+      const root = fs.realpathSync(createTempDir("max-tsdown-memory-"));
       const rootManifest = JSON.parse(fs.readFileSync("package.json", "utf8")) as {
         dependencies: Record<string, string>;
         optionalDependencies?: Record<string, string>;
@@ -802,7 +802,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
         fs.mkdirSync(path.join(root, "dist-runtime"));
         pruneDockerPluginDist({
           repoRoot: root,
-          env: { AUROTRONE_EXTENSIONS: "memory-lancedb" },
+          env: { MAX_EXTENSIONS: "memory-lancedb" },
         });
         const script = `
           import assert from "node:assert/strict";
@@ -874,7 +874,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
     if (!selected) {
       throw new Error("Missing IMAP build config");
     }
-    const root = fs.realpathSync(createTempDir("aurotrone-tsdown-imap-"));
+    const root = fs.realpathSync(createTempDir("max-tsdown-imap-"));
     fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
     fs.symlinkSync(fs.realpathSync("node_modules"), path.join(root, "node_modules"), "dir");
     const buildOptions: InlineConfig = {
@@ -892,7 +892,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
         [fileURLToPath(new URL("./imap-packaged-service.test-support.mjs", import.meta.url)), root],
         {
           cwd: root,
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
           timeout: 30_000,
         },
       );
@@ -906,14 +906,14 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
       workerEntry: "config/sessions/session-accessor.sqlite-archive.worker",
       siblingEntries: ["plugin-sdk/session-store-runtime"],
       forbidden:
-        /\/src\/(?:state\/aurotrone-agent-db|.*session-accessor\.sqlite-(?:reclamation|lifecycle-state|entry-store|archive))\.ts$/u,
+        /\/src\/(?:state\/max-agent-db|.*session-accessor\.sqlite-(?:reclamation|lifecycle-state|entry-store|archive))\.ts$/u,
     },
     {
       label: "gateway state and config outside the plugin preparation worker",
       workerEntry: "plugins/plugin-generation-preparation.worker",
       siblingEntries: [],
       forbidden:
-        /\/src\/(?:state\/aurotrone-state-(?:context|cache)|config\/(?:config|io)|plugins\/plugin-source-admission-store)\.ts$/u,
+        /\/src\/(?:state\/max-state-(?:context|cache)|config\/(?:config|io)|plugins\/plugin-source-admission-store)\.ts$/u,
     },
   ])("keeps $label bootstrap", async ({ workerEntry, siblingEntries, forbidden }) => {
     const selected = configs.find((config) =>
@@ -930,7 +930,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
       entry: Object.fromEntries(
         [workerEntry, ...siblingEntries].map((name) => [name, entries[name]!]),
       ),
-      outDir: fs.realpathSync(createTempDir("aurotrone-worker-imports-")),
+      outDir: fs.realpathSync(createTempDir("max-worker-imports-")),
       dts: false,
     };
     await withFixtureBuild(buildOptions, (bundles) => {
@@ -996,7 +996,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
     }
     const buildOptions: InlineConfig = {
       ...selected,
-      outDir: createTempDir("aurotrone-retained-voice-call-"),
+      outDir: createTempDir("max-retained-voice-call-"),
     };
     await withFixtureBuild(buildOptions, (bundles) => {
       const chunks = bundles.flatMap((bundle) =>
@@ -1006,7 +1006,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
       const files = bundles.flatMap((bundle) => bundle.chunks.map((file) => file.fileName));
       expect(files.filter((file) => file.includes("sqlite-schema"))).toEqual([]);
       const preflight = Object.entries(chunks[0]!.modules).find(
-        ([id]) => path.normalize(id) === path.resolve("src/state/aurotrone-database-preflight.ts"),
+        ([id]) => path.normalize(id) === path.resolve("src/state/max-database-preflight.ts"),
       );
       expect(preflight?.[1].renderedLength ?? 0).toBe(0);
     });
@@ -1017,7 +1017,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
     expect(selected?.name).toBe(TSDOWN_UNIFIED_CONFIG_GROUP);
     const entries = selected?.entry ?? {};
     expect(Object.keys(entries)).toContain("discord");
-    const root = fs.realpathSync(createTempDir("aurotrone-retained-config-doctors-"));
+    const root = fs.realpathSync(createTempDir("max-retained-config-doctors-"));
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
     const buildOptions: InlineConfig = {
       ...selected,
@@ -1081,7 +1081,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
             .split("/")
             .slice(0, specifier.startsWith("@") ? 2 : 1)
             .join("/");
-          expect(packageName, specifier).not.toBe("@aurotrone/ai");
+          expect(packageName, specifier).not.toBe("@max/ai");
           expect(Object.hasOwn(dependencies, packageName), specifier).toBe(true);
           const destination = path.join(root, "node_modules", packageName);
           if (!fs.existsSync(destination)) {
@@ -1101,7 +1101,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
           .map(([module]) => module.replaceAll("\\", "/"));
         expect(
           renderedModules.filter((module) =>
-            /\/(?:packages\/ai|node_modules\/@aurotrone\/ai)\//u.test(module),
+            /\/(?:packages\/ai|node_modules\/@max\/ai)\//u.test(module),
           ),
         ).toEqual([]);
         expect(
@@ -1201,7 +1201,7 @@ assert.equal(process.env.AUROTRONE_FIXTURE_LAZY_LOADED, "yes");
     { target: "nested", entry: "extensions/fixture/.setup/parser" },
     { target: "worker", entry: "worker/parser" },
   ])("loads the Bash grammar from the relocated $target package", async ({ target, entry }) => {
-    const root = fs.realpathSync(createTempDir("aurotrone-bash-parser-"));
+    const root = fs.realpathSync(createTempDir("max-bash-parser-"));
     const worker = target === "worker";
     const selected = worker
       ? findWorkerBuildConfig("worker")
@@ -1295,7 +1295,7 @@ console.log("relocated Bash parser works without native grammar package");
   });
 
   it("highlights from one bundled chunk in a relocated package", async () => {
-    const root = fs.realpathSync(createTempDir("aurotrone-highlight-package-"));
+    const root = fs.realpathSync(createTempDir("max-highlight-package-"));
     const selected = configs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
     expect(selected).toBeDefined();
     const outDir = path.join(root, "build");
@@ -1371,7 +1371,7 @@ console.log(JSON.stringify(JSON.parse(samplesJson).map(([language, code]) => [su
   });
 
   it("renders session cards with fonts from a relocated package", async () => {
-    const root = fs.realpathSync(createTempDir("aurotrone-session-card-package-"));
+    const root = fs.realpathSync(createTempDir("max-session-card-package-"));
     const selected = configs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
     expect(selected).toBeDefined();
     const outDir = path.join(root, "build");
@@ -1424,7 +1424,7 @@ console.log("relocated session card renders with bundled fonts");
   });
 
   it("loads source workers through the relocated runtime loader artifact", async () => {
-    const root = fs.realpathSync(createTempDir("aurotrone-tsdown-worker-loader-"));
+    const root = fs.realpathSync(createTempDir("max-tsdown-worker-loader-"));
     const loader = "infra/runtime-worker-loader";
     const selected = configs.find((config) =>
       hasWorkerEntry(config, loader, path.resolve(`src/${loader}.mjs`)),
@@ -1480,7 +1480,7 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
   it.each(["runtime", "worker"])(
     "keeps service relay dependencies inside the emitted %s artifact closure",
     async (target) => {
-      const root = fs.realpathSync(createTempDir("aurotrone-tsdown-service-relay-"));
+      const root = fs.realpathSync(createTempDir("max-tsdown-service-relay-"));
       const worker = target === "worker";
       const prefix = worker ? "worker" : "process/supervisor";
       const extension = worker ? "mjs" : "js";
@@ -1559,7 +1559,7 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
   it.each(["runtime", "worker"])(
     "preserves fs-safe package ownership and policy in relocated %s output",
     async (target) => {
-      const temporaryRoot = fs.realpathSync(createTempDir("aurotrone-tsdown-fs-safe-"));
+      const temporaryRoot = fs.realpathSync(createTempDir("max-tsdown-fs-safe-"));
       const sourceRoot = path.join(temporaryRoot, "build");
       const relocatedRoot = path.join(temporaryRoot, "relocated");
       fs.mkdirSync(sourceRoot, { mode: 0o700 });
@@ -1581,13 +1581,13 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
             ? [
                 `import ${JSON.stringify(path.resolve("src/worker/worker-deploy-runtime.ts"))};`,
                 `export { parseJsonWithJson5Fallback } from ${JSON.stringify(path.resolve("src/utils/parse-json-compat.ts"))};`,
-                `export { resolvePreferredAurotroneTmpDir } from ${JSON.stringify(path.resolve("src/infra/tmp-aurotrone-dir.ts"))};`,
+                `export { resolvePreferredMaxTmpDir } from ${JSON.stringify(path.resolve("src/infra/tmp-max-dir.ts"))};`,
                 `export { resolveRuntimeProcessEntrypointUrl } from ${JSON.stringify(path.resolve("src/infra/runtime-process-url.ts"))};`,
               ]
             : []),
           `export { root } from ${JSON.stringify(sdkSource)};`,
-          `export { configureFsSafeNative, getFsSafeNativeConfig } from ${JSON.stringify(worker ? require.resolve("@aurotrone/fs-safe/config") : "@aurotrone/fs-safe/config")};`,
-          `export { FsSafeError } from ${JSON.stringify(worker ? require.resolve("@aurotrone/fs-safe/errors") : "@aurotrone/fs-safe/errors")};`,
+          `export { configureFsSafeNative, getFsSafeNativeConfig } from ${JSON.stringify(worker ? require.resolve("@max/fs-safe/config") : "@max/fs-safe/config")};`,
+          `export { FsSafeError } from ${JSON.stringify(worker ? require.resolve("@max/fs-safe/errors") : "@max/fs-safe/errors")};`,
         ].join("\n"),
       );
       const selected = worker
@@ -1713,13 +1713,13 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
           const outcome = bundledNativeAsset ? "native" : "fallback";
           await join([
             probe("default", mode, outcome),
-            ...["FS_SAFE_NATIVE_MODE", "AUROTRONE_FS_SAFE_NATIVE_MODE"].map((key) =>
+            ...["FS_SAFE_NATIVE_MODE", "MAX_FS_SAFE_NATIVE_MODE"].map((key) =>
               probe(key, mode, outcome, { [key]: "require" }),
             ),
           ]);
         } else {
           await join([
-            ...["FS_SAFE_NATIVE_MODE", "AUROTRONE_FS_SAFE_NATIVE_MODE"].map((key) =>
+            ...["FS_SAFE_NATIVE_MODE", "MAX_FS_SAFE_NATIVE_MODE"].map((key) =>
               probe(key, "require", "native", { [key]: "require" }),
             ),
             probe("shared-config", "configured", "native", { FS_SAFE_NATIVE_MODE: "off" }),
@@ -1748,8 +1748,8 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
   )(
     "preserves dependency package boundaries for $target (verbose=$verbose)",
     async ({ target, verbose }) => {
-      vi.stubEnv("AUROTRONE_BUILD_VERBOSE", verbose ? "1" : "0");
-      const root = fs.realpathSync(createTempDir("aurotrone-tsdown-dependencies-"));
+      vi.stubEnv("MAX_BUILD_VERBOSE", verbose ? "1" : "0");
+      const root = fs.realpathSync(createTempDir("max-tsdown-dependencies-"));
       const declarations = target === "declarations";
       const bundleAll = workerBuildTargets.some(([name]) => name === target);
       const selected = bundleAll
@@ -1768,9 +1768,9 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
         "@lancedb/lancedb",
         "@larksuiteoapi/node-sdk",
         "@matrix-org/matrix-sdk-crypto-nodejs",
-        "@aurotrone/ai",
-        "@aurotrone/crabline",
-        "@aurotrone/fs-safe",
+        "@max/ai",
+        "@max/crabline",
+        "@max/fs-safe",
         "@vitest/expect",
         "jimp",
         "matrix-js-sdk",
@@ -1816,7 +1816,7 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
             !bundleAll &&
             packageName === name &&
             name !== "@lancedb/lancedb" &&
-            name !== "@aurotrone/crabline" &&
+            name !== "@max/crabline" &&
             (name !== "zod" || declarations)
           ) {
             expectedImports.push(...imports);
@@ -1903,25 +1903,25 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
     "omits unused fs-safe and proc-safe imports from %s",
     async (entry) => {
       const { bare } = await buildRelayImports(entry);
-      expect(bare.filter((id) => /^@aurotrone\/(?:fs-safe|proc-safe)\//u.test(id))).toEqual([]);
+      expect(bare.filter((id) => /^@max\/(?:fs-safe|proc-safe)\//u.test(id))).toEqual([]);
     },
   );
 
   it("preserves relay imports with live bindings and third-party side effects", async () => {
     const require = createRequire(import.meta.url);
-    for (const dependency of ["@aurotrone/fs-safe", "@aurotrone/proc-safe"]) {
+    for (const dependency of ["@max/fs-safe", "@max/proc-safe"]) {
       expect(require(`${dependency}/package.json`)).toMatchObject({ sideEffects: false });
     }
-    const root = fs.realpathSync(createTempDir("aurotrone-relay-imports-"));
+    const root = fs.realpathSync(createTempDir("max-relay-imports-"));
     fs.symlinkSync(fs.realpathSync("node_modules"), path.join(root, "node_modules"), "dir");
     const entry = path.join(root, "relay.ts");
     fs.writeFileSync(
       entry,
-      'import "dotenv/config";\nimport "@aurotrone/ai/internal/runtime";\nimport "@aurotrone/fs-safe/walk";\nexport { readProcessIdentity } from "@aurotrone/proc-safe/identity";\n',
+      'import "dotenv/config";\nimport "@max/ai/internal/runtime";\nimport "@max/fs-safe/walk";\nexport { readProcessIdentity } from "@max/proc-safe/identity";\n',
     );
     const { bare, all } = await buildRelayImports(SERVICE_RELAY_ENTRY, entry);
-    expect(bare.toSorted()).toEqual(["@aurotrone/ai/internal/runtime", "dotenv/config"]);
-    expect(all).toContain("@aurotrone/proc-safe/identity");
+    expect(bare.toSorted()).toEqual(["@max/ai/internal/runtime", "dotenv/config"]);
+    expect(all).toContain("@max/proc-safe/identity");
   });
 
   it("keeps excluded plugins out of the unified graph without dropping host helpers", () => {
@@ -2008,7 +2008,7 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
                   "node_modules/highlight.js/lib/index.js",
                 ),
                 "worker/worker-chunk-fs-safe-watch-io": path.resolve(
-                  "node_modules/@aurotrone/fs-safe/dist/watch-io-worker.js",
+                  "node_modules/@max/fs-safe/dist/watch-io-worker.js",
                 ),
               }
             : {}),
@@ -2044,7 +2044,7 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
     expect(workerConfig?.outDir).toBe("dist");
     expect(workerConfig?.shims).toBe(true);
     expect(workerConfig?.plugins).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: "aurotrone:worker-deploy" })]),
+      expect.arrayContaining([expect.objectContaining({ name: "max:worker-deploy" })]),
     );
     expect(workerConfig?.outputOptions).toMatchObject({
       codeSplitting: expect.any(Object),
@@ -2062,8 +2062,8 @@ worker.once("message", value => { assert.equal(value, 42); console.log("relocate
     for (const config of [receiverConfig, relayConfig, anchorConfig]) {
       expect(config?.alias).toBeUndefined();
       expect(config?.plugins).toEqual([
-        expect.objectContaining({ name: "aurotrone:empty-runtime-chunks" }),
-        expect.objectContaining({ name: "aurotrone:standalone-source-module-urls" }),
+        expect.objectContaining({ name: "max:empty-runtime-chunks" }),
+        expect.objectContaining({ name: "max:standalone-source-module-urls" }),
       ]);
       expect(config?.outputOptions).toEqual({ codeSplitting: false });
     }

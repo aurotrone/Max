@@ -18,7 +18,7 @@ import {
   readSessionEntryRow,
   writeSessionEntry,
 } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../../cron/scheduled-occurrence.test-support.js";
 import { projectChatDisplayMessages } from "../../gateway/chat-display-projection.js";
@@ -54,8 +54,8 @@ import {
 import { bindGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import * as sessionEvents from "../../plugins/runtime/runtime-session-events.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   changeCanonicalUserChannelIdentity,
   publishCanonicalUserChannelPolicy,
@@ -67,7 +67,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { getCommandOwnerAuthority } from "../command-owner-authority.js";
 import * as dispatch from "../dispatch.js";
@@ -233,7 +233,7 @@ it("keeps the admitted channel requester on a policy retry and refuses revoked i
     createSlackShortcut: (
       params: {
         runtime: ReturnType<typeof createPluginRuntime>;
-        cfg: AurotroneConfig;
+        cfg: MaxConfig;
         stateDir: string;
         actionTs: string;
         modal?: { channelId?: string; sessionKey: string };
@@ -250,8 +250,8 @@ it("keeps the admitted channel requester on a policy retry and refuses revoked i
     artifactBasename: "channel-plugin-api.ts",
   });
   await withTestChannelRegistry(plugin, () =>
-    withAurotroneTestState({ label: "channel-interaction" }, async ({ env, stateDir }) => {
-      let config: AurotroneConfig = {
+    withMaxTestState({ label: "channel-interaction" }, async ({ env, stateDir }) => {
+      let config: MaxConfig = {
         agents: { entries: { main: {} } },
         channels: {
           slack: {
@@ -290,14 +290,14 @@ it("keeps the admitted channel requester on a policy retry and refuses revoked i
           elevated: { allowFrom: { slack: ["name:Cedar", "name:Willow"] } },
         },
       };
-      openAurotroneStateDatabase({ env });
+      openMaxStateDatabase({ env });
       const publishOwners = async (owners: string[]) => {
         config = { ...config, commands: { ownerAllowFrom: owners } };
         setRuntimeConfigSnapshot(config);
         await publishCanonicalUserChannelPolicy(config.gateway, owners);
       };
       await publishOwners(["slack:U2"]);
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       const host = createHostIngressFixture(channel, config, { getRuntimeConfig: () => config });
       const runtime = createPluginRuntime();
       const sdkResources = new LegacyPluginSdkResourceHost();
@@ -817,7 +817,7 @@ it("keeps the admitted channel requester on a policy retry and refuses revoked i
           if (turn?.SessionKey !== sessionKey) {
             throw new Error("Missing dispatched Slack modal");
           }
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             ...config,
             messages: { groupChat: { visibleReplies: "message_tool" } },
             channels: {
@@ -1086,7 +1086,7 @@ it("keeps the admitted channel requester on a policy retry and refuses revoked i
               }
             };
           } else if (retire === "reassign" || retire === "bind") {
-            const reassigned: AurotroneConfig = {
+            const reassigned: MaxConfig = {
               ...config,
               agents: {
                 ...config.agents,

@@ -6,7 +6,7 @@ import {
 import { ProviderAuthError } from "../agents/model-auth-runtime-shared.js";
 import { hasAvailableAuthForProvider, resolveApiKeyForProviderCore } from "../agents/model-auth.js";
 import { createProviderHttpError } from "../agents/provider-http-errors.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { logWarn } from "../logger.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -40,9 +40,9 @@ afterEach(() => {
     .mockResolvedValue({ apiKey: "test-key", source: "test", mode: "api-key" });
 });
 function mediaConfig(
-  media: NonNullable<AurotroneConfig["tools"]>["media"],
-  providers: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]> = remoteProviders,
-): AurotroneConfig {
+  media: NonNullable<MaxConfig["tools"]>["media"],
+  providers: NonNullable<NonNullable<MaxConfig["models"]>["providers"]> = remoteProviders,
+): MaxConfig {
   return { models: { providers }, tools: { media } };
 }
 
@@ -60,7 +60,7 @@ const remoteProviders = {
 };
 const activeModel = { provider: "openai", model: "chat-model" };
 function withLocalTools(run: (binDir: string) => Promise<void>) {
-  return withTestDir({ prefix: "aurotrone-auto-prepare-" }, (binDir) =>
+  return withTestDir({ prefix: "max-auto-prepare-" }, (binDir) =>
     withEnvAsync(
       { PATH: binDir, SHERPA_ONNX_MODEL_DIR: undefined, WHISPER_CPP_MODEL: undefined },
       () => run(binDir),
@@ -72,7 +72,7 @@ function runAudio(
   params: Pick<RunParams, "cfg" | "providerRegistry"> &
     Partial<Pick<RunParams, "activeModel" | "request">>,
 ) {
-  return runMediaFixture("audio", "aurotrone-auto-audio", params);
+  return runMediaFixture("audio", "max-auto-audio", params);
 }
 
 describe("runCapability audio", () => {
@@ -199,7 +199,7 @@ describe("runCapability audio", () => {
         return { ok: false as const, error: rejected };
       },
     );
-    await withAudioFixture("aurotrone-auto-prepare-fallback", async ({ ctx, media, cache }) => {
+    await withAudioFixture("max-auto-prepare-fallback", async ({ ctx, media, cache }) => {
       await withLocalTools(async (binDir) => {
         await createWhisperExecutable(binDir);
         const result = await runCapability({

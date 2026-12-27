@@ -15,11 +15,11 @@ import {
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
   hasDeferredPluginMigrationConfig,
@@ -31,7 +31,7 @@ import { readCurrentConfigForPolicyCheck, withCurrentConfigPolicyReader } from "
 import type { ConfigWriteOptions, ConfigIoFactoryOptions } from "./io.types.js";
 import { resolveSessionStoreCompatibilityAgentId } from "./legacy.default-agent-owner.js";
 import { replaceConfigFile } from "./mutate.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import {
   validateConfigObjectRawWithPlugins,
   validateConfigObjectWithPlugins,
@@ -45,7 +45,7 @@ it("retains the authored canonical config key for a mixed-case migration owner",
   const pending = {
     pluginId: "MiXeD-upgrade-proof",
     reason: "Package pending",
-    command: "aurotrone doctor --fix",
+    command: "max doctor --fix",
     ...resolveDeferredPluginMigrationConfigPaths({
       config: sourceConfig,
       pluginId: "MiXeD-upgrade-proof",
@@ -64,7 +64,7 @@ it("retains the authored canonical config key for a mixed-case migration owner",
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   });
 });
@@ -75,7 +75,7 @@ const pendingMigration = (
   pluginId,
   ...(configPaths ? { configPaths } : {}),
   reason: "The configured plugin is not installed.",
-  command: `aurotrone plugins install @example/${pluginId}`,
+  command: `max plugins install @example/${pluginId}`,
 });
 const pendingPlugin = pendingMigration();
 const sessionPath = [["session", "store"]];
@@ -85,13 +85,13 @@ const writeOptions = { skipPluginValidation: true, skipRuntimeSnapshotRefresh: t
 const repairOptions = { ...writeOptions, auditOrigin: "doctor" as const };
 
 function fixture(extraEnv: NodeJS.ProcessEnv = {}) {
-  const root = tempDirs.make("aurotrone-deferred-plugin-config-");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = tempDirs.make("max-deferred-plugin-config-");
+  const configPath = path.join(root, "max.json");
   const env = {
     ...process.env,
     ...extraEnv,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: configPath,
   };
   return {
     root,
@@ -142,7 +142,7 @@ it.each(["config", "worker", "transaction"] as const)(
         } else if (writer === "worker") {
           await recordPending([pendingPlugin]);
         } else {
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             ({ db }) =>
               recordDeferredPluginMigrationsInTransaction(db, {
                 pending: [],
@@ -162,8 +162,8 @@ it("normal reads and writes never inspect deferred migration records", async () 
   const { configPath, env, readConfig, writeSource, recordPending, ioFor } = fixture();
   writeSource(gateway(18789));
   await recordPending([pendingPlugin]);
-  const databasePath = openAurotroneStateDatabase({ env }).path;
-  await closeAurotroneStateDatabaseAsync();
+  const databasePath = openMaxStateDatabase({ env }).path;
+  await closeMaxStateDatabaseAsync();
   {
     using db = new DatabaseSync(databasePath);
     db.prepare("UPDATE migration_runs SET report_json = ? WHERE id = ?").run(
@@ -217,8 +217,8 @@ it.each(["new", "stronger"])(
     expect(fs.existsSync(`${configPath}.bak`)).toBe(false);
     expect(readDeferredPluginMigrations({ env })).toEqual([stronger]);
 
-    const databasePath = openAurotroneStateDatabase({ env }).path;
-    await closeAurotroneStateDatabaseAsync();
+    const databasePath = openMaxStateDatabase({ env }).path;
+    await closeMaxStateDatabaseAsync();
     using contender = new DatabaseSync(databasePath);
     contender.exec("PRAGMA busy_timeout = 0");
     let publicationChecked = false;
@@ -249,7 +249,7 @@ it.each(["new", "stronger"])(
 it.each([
   {
     field: "guidance",
-    change: { reason: "Waiting for Doctor confirmation", command: "aurotrone doctor --fix" },
+    change: { reason: "Waiting for Doctor confirmation", command: "max doctor --fix" },
   },
   { field: "pluginId", change: { pluginId: "another-owner" } },
   { field: "configPaths", change: { configPaths: sessionPath } },
@@ -295,7 +295,7 @@ it.each([false, true])(
       reason: confirm
         ? "The installed plugin has not confirmed that its saved data and settings are ready for this version."
         : "The configured plugin package is missing or has not converged.",
-      command: confirm ? "aurotrone doctor --fix" : "aurotrone update repair",
+      command: confirm ? "max doctor --fix" : "max update repair",
     });
     const other = pendingMigration("another-owner");
     const expected = [obligation(false), other];
@@ -381,9 +381,9 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
     deferredPluginMigrations: [pending],
   }).readConfigFileSnapshot();
   expect(admitted).toMatchObject({ valid: true, raw: JSON.stringify(source) });
-  expect(fs.existsSync(env.AUROTRONE_STATE_DIR)).toBe(false);
+  expect(fs.existsSync(env.MAX_STATE_DIR)).toBe(false);
   await recordPending([pending]);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   const io = ioFor([pending]);
   const runtimeIo = ioFor();
   const snapshot = await io.readConfigFileSnapshot();
@@ -407,7 +407,7 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
     [replacement, { explicitSetPaths: [[...pluginPath, "legacyRoot"]] }],
     [replacement, { auditOrigin: "config-rpc" }],
     [snapshot.sourceConfig, { unsetPaths: [pluginPath] }],
-  ] satisfies [AurotroneConfig, ConfigWriteOptions][]) {
+  ] satisfies [MaxConfig, ConfigWriteOptions][]) {
     await expect(io.writeConfigFile(config, { ...options, ...writeOptions })).rejects.toThrow(
       'Plugin "sample" data/settings upgrade is unfinished',
     );
@@ -418,7 +418,7 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
   expect(readConfig()).toMatchObject({ ...source, ...gateway(18790) });
 
   await recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["sample"] });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   expect((await runtimeIo.readConfigFileSnapshot()).valid).toBe(false);
   await runtimeIo.writeConfigFile(
     {
@@ -550,7 +550,7 @@ it.each(["missing", "stale"])(
     const pending = {
       pluginId: "sample",
       reason: "The selected plugin payload has not converged.",
-      command: "aurotrone doctor --fix",
+      command: "max doctor --fix",
     };
     const options = {
       pluginMetadataSnapshot: { manifestRegistry },

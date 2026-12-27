@@ -205,7 +205,7 @@ function normalizeBuildTimestamp(value: string | undefined): string | null {
   }
   const timestamp = normalizeControlUiBuildInfo({ builtAt: explicit }).builtAt;
   if (!timestamp) {
-    throw new Error("AUROTRONE_BUILD_TIMESTAMP must be a valid UTC ISO-8601 timestamp ending in Z");
+    throw new Error("MAX_BUILD_TIMESTAMP must be a valid UTC ISO-8601 timestamp ending in Z");
   }
   return timestamp;
 }
@@ -244,20 +244,20 @@ export function resolveControlUiBuildInfo(
         commitAt: readCommitTimestamp(commit),
       }).commitAt
     : null;
-  const builtAt = normalizeBuildTimestamp(env.AUROTRONE_BUILD_TIMESTAMP);
+  const builtAt = normalizeBuildTimestamp(env.MAX_BUILD_TIMESTAMP);
   const githubBranch = env.GITHUB_REF_TYPE === "branch" ? env.GITHUB_REF_NAME : null;
   const branch =
     normalizeControlUiBuildInfo({ branch: env.GIT_BRANCH }).branch ??
     normalizeControlUiBuildInfo({ branch: githubBranch }).branch ??
     normalizeControlUiBuildInfo({ branch: (sources.readGitBranch ?? readGitBranch)() }).branch;
   const dirty = (sources.readGitDirty ?? readGitDirty)();
-  const releaseFlag = env.AUROTRONE_CONTROL_UI_RELEASE_BUILD?.trim();
+  const releaseFlag = env.MAX_CONTROL_UI_RELEASE_BUILD?.trim();
   if (releaseFlag && releaseFlag !== "1") {
-    throw new Error("AUROTRONE_CONTROL_UI_RELEASE_BUILD must be 1 when set");
+    throw new Error("MAX_CONTROL_UI_RELEASE_BUILD must be 1 when set");
   }
   const release = releaseFlag === "1";
   const metadata = { version, commit, builtAt, release };
-  const explicitBuildId = env.AUROTRONE_CONTROL_UI_BUILD_ID?.trim();
+  const explicitBuildId = env.MAX_CONTROL_UI_BUILD_ID?.trim();
   return {
     ...metadata,
     commitAt,
@@ -318,7 +318,7 @@ function resolveTsconfigPathAlias(key: string, target: string): ControlUiViteAli
 
 function sourcePackageAlias(packageId: string, subpath?: string): ControlUiViteAlias {
   return {
-    find: `@aurotrone/${packageId}${subpath ? `/${subpath}` : ""}`,
+    find: `@max/${packageId}${subpath ? `/${subpath}` : ""}`,
     replacement: path.join(
       repoRoot,
       "packages",
@@ -369,12 +369,12 @@ export function resolveExternalPackageAliasesForVite(
     path.dirname(resolvePackage(`${specifier}/package.json`));
   return [
     {
-      find: "@aurotrone/libterminal/browser",
-      replacement: path.join(packageRoot("@aurotrone/libterminal"), "dist/browser.js"),
+      find: "@max/libterminal/browser",
+      replacement: path.join(packageRoot("@max/libterminal"), "dist/browser.js"),
     },
     {
-      find: "@aurotrone/uirouter",
-      replacement: path.join(packageRoot("@aurotrone/uirouter"), "dist/index.js"),
+      find: "@max/uirouter",
+      replacement: path.join(packageRoot("@max/uirouter"), "dist/index.js"),
     },
   ];
 }
@@ -398,12 +398,12 @@ export function resolveTsconfigPathAliasesForVite(): ControlUiViteAlias[] {
   });
 }
 
-const controlUiBuildInfoScriptId = "aurotrone-control-ui-build-info";
+const controlUiBuildInfoScriptId = "max-control-ui-build-info";
 
 function controlUiBuildIdentityHtml(html: string, buildInfo: ControlUiBuildInfo, cacheId?: string) {
-  const script = `<script data-cfasync="false" id="${controlUiBuildInfoScriptId}">globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify(buildInfo).replaceAll("<", "\\u003c")};</script>`;
+  const script = `<script data-cfasync="false" id="${controlUiBuildInfoScriptId}">globalThis.MAX_CONTROL_UI_BUILD_INFO=${JSON.stringify(buildInfo).replaceAll("<", "\\u003c")};</script>`;
   const withoutIdentity = html
-    .replace(/<script\b[^>]*\bid="aurotrone-control-ui-build-info"[^>]*>[\s\S]*?<\/script>/u, "")
+    .replace(/<script\b[^>]*\bid="max-control-ui-build-info"[^>]*>[\s\S]*?<\/script>/u, "")
     .replace(new RegExp(` ${CONTROL_UI_BUILD_ID_ATTRIBUTE}="[^"]*"`, "u"), "");
   const insertion =
     withoutIdentity.match(/<head\b[^>]*>/iu) ?? withoutIdentity.match(/<html\b[^>]*>/iu);
@@ -469,7 +469,7 @@ export async function refreshControlUiBuildOutput(
   const swPath = path.join(buildOutDir, "sw.js");
   const publicSwPath = path.join(here, "public/sw.js");
   const source = fs.readFileSync(publicSwPath, "utf8");
-  const placeholder = '"__AUROTRONE_CONTROL_UI_BUILD_ID__"';
+  const placeholder = '"__MAX_CONTROL_UI_BUILD_ID__"';
   const routePath = path.join(here, "src/app-route-paths.ts");
   const { module: routes, dependencies: routeDependencies } = await runnerImport<
     typeof import("./src/app-route-paths.ts")
@@ -700,7 +700,7 @@ function controlUiBuildOutputPlugin(
           /<link\b(?=[^>]*\brel="stylesheet")[^>]*>/gu,
           (link) =>
             link.replace('rel="stylesheet"', 'rel="preload" as="style"') +
-            link.replace(/>$/u, ' id="aurotrone-boot-styles" media="print">'),
+            link.replace(/>$/u, ' id="max-boot-styles" media="print">'),
         );
         return compactControlUiDocument(controlUiBuildIdentityHtml(nonblocking, buildInfo));
       },
@@ -773,9 +773,9 @@ export function controlUiRuntimeDefines(
   buildInfo: ControlUiBuildInfo,
 ) {
   return {
-    "globalThis.AUROTRONE_UI_DEV_SERVER": JSON.stringify(command === "serve"),
+    "globalThis.MAX_UI_DEV_SERVER": JSON.stringify(command === "serve"),
     ...(command === "serve"
-      ? { "globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO": JSON.stringify(buildInfo) }
+      ? { "globalThis.MAX_CONTROL_UI_BUILD_INFO": JSON.stringify(buildInfo) }
       : {}),
   };
 }
@@ -783,7 +783,7 @@ export function controlUiRuntimeDefines(
 export default function controlUiViteConfig(
   options: { outDir?: string; command?: "serve" | "build"; buildInfo?: ControlUiBuildInfo } = {},
 ): UserConfig {
-  const envBase = process.env.AUROTRONE_CONTROL_UI_BASE_PATH?.trim();
+  const envBase = process.env.MAX_CONTROL_UI_BASE_PATH?.trim();
   const polling = process.env.CHOKIDAR_USEPOLLING?.toLowerCase();
   const usePolling = Boolean(polling && polling !== "false" && polling !== "0");
   const base = envBase ? normalizeBase(envBase) : "./";
@@ -792,7 +792,7 @@ export default function controlUiViteConfig(
   const buildInfo = options.buildInfo ?? resolveControlUiBuildInfo();
   const devGateway =
     options.command === "serve"
-      ? createControlUiDevGateway(process.env.AUROTRONE_UI_DEV_GATEWAY_URL)
+      ? createControlUiDevGateway(process.env.MAX_UI_DEV_GATEWAY_URL)
       : undefined;
   const staticImports = new Map<string, readonly string[]>();
   const styledChunks = new Set<string>();
@@ -853,7 +853,7 @@ export default function controlUiViteConfig(
     },
     define: {
       ...controlUiRuntimeDefines(options.command, buildInfo),
-      "globalThis.AUROTRONE_UI_DEV_GATEWAY": devGateway
+      "globalThis.MAX_UI_DEV_GATEWAY": devGateway
         ? JSON.stringify(devGateway.gateway)
         : "undefined",
     },

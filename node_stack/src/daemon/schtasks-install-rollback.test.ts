@@ -90,18 +90,18 @@ afterEach(() => vi.restoreAllMocks());
 
 async function fixture(enabled = false) {
   const savedXml = enabled ? originalXml.replace("<Enabled>false", "<Enabled>true") : originalXml;
-  const root = temporary.make("aurotrone-task-rollback-");
+  const root = temporary.make("max-task-rollback-");
   const env = {
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+    MAX_STATE_DIR: root,
+    MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
   };
   const scriptPath = resolveTaskScriptPath(env);
   const launcherPath = scriptPath.replace(/\.cmd$/u, ".vbs");
   const original = encodeWindowsLauncherScript({
     format: "cmd",
     content: buildTaskScript({
-      programArguments: ["node", "/prefix-a/aurotrone/dist/index.js", "gateway"],
+      programArguments: ["node", "/prefix-a/max/dist/index.js", "gateway"],
     }),
   });
   await fs.writeFile(scriptPath, original);
@@ -127,7 +127,7 @@ async function fixture(enabled = false) {
     env,
     stdout: new PassThrough(),
     warn: vi.fn(),
-    programArguments: ["node", "/prefix-b/aurotrone/dist/index.js", "gateway"],
+    programArguments: ["node", "/prefix-b/max/dist/index.js", "gateway"],
   };
   const assertRestored = async () => {
     expect(await fs.readFile(scriptPath)).toEqual(original);
@@ -179,7 +179,7 @@ it("restores the task when the failed replacement launcher survives between chil
   const f = await fixture();
   const runtime =
     await vi.importActual<typeof import("./schtasks-runtime.js")>("./schtasks-runtime.js");
-  const launcher = path.join(f.args.env.USERPROFILE, "git-install", "aurotrone-launcher.mjs");
+  const launcher = path.join(f.args.env.USERPROFILE, "git-install", "max-launcher.mjs");
   const programArguments = ["node", launcher, "gateway", "--port", "18789"];
   const live = [{ ProcessId: 42, CommandLine: programArguments.join(" ") }];
   native.run.mockImplementationOnce(async () => {
@@ -191,7 +191,7 @@ it("restores the task when the failed replacement launcher survives between chil
   vi.spyOn(processes, "terminateScheduledTaskGatewayListeners").mockImplementation(async () =>
     live.splice(0).map((entry) => entry.ProcessId),
   );
-  const env = { ...f.args.env, AUROTRONE_GATEWAY_PORT: "18789" };
+  const env = { ...f.args.env, MAX_GATEWAY_PORT: "18789" };
   await expect(installScheduledTask({ ...f.args, env, programArguments })).rejects.toThrow(
     "Replacement failed",
   );
@@ -207,7 +207,7 @@ it("leaves a running task untouched when its new port is occupied", async ({ ski
   await expect(
     installScheduledTask({
       ...f.args,
-      env: { ...f.args.env, AUROTRONE_GATEWAY_PORT: "18789" },
+      env: { ...f.args.env, MAX_GATEWAY_PORT: "18789" },
       programArguments: [...f.args.programArguments, "--port", String(port)],
     }),
   ).rejects.toThrow(String(port));
@@ -243,10 +243,10 @@ it.each(
       env: { ...args.env, ...(unattended ? { USERNAME: "operator" } : {}) },
       programArguments:
         change === "runtime"
-          ? ["bun", "/prefix-a/aurotrone/dist/index.js", "gateway"]
+          ? ["bun", "/prefix-a/max/dist/index.js", "gateway"]
           : change === "arguments"
             ? args.programArguments
-            : ["node", "/prefix-a/aurotrone/dist/index.js", "gateway"],
+            : ["node", "/prefix-a/max/dist/index.js", "gateway"],
       ...(change === "environment" ? { environment: { SYNTHETIC_SETTING: "updated" } } : {}),
     });
     expect(running).toEqual(await fs.readFile(scriptPath));
@@ -541,7 +541,7 @@ it.each([
       phase === "before-publication" &&
       typeof parameters[0] === "string" &&
       parameters[0].startsWith(
-        path.join(path.dirname(scriptPath), `.${path.basename(scriptPath)}.aurotrone`),
+        path.join(path.dirname(scriptPath), `.${path.basename(scriptPath)}.max`),
       )
     ) {
       const sync = handle.sync.bind(handle);
@@ -624,7 +624,7 @@ it.each(["before-rename", "after-rename", "foreign-after-rename"])(
         parameters[1] === "wx" &&
         typeof parameters[0] === "string" &&
         parameters[0].startsWith(
-          path.join(path.dirname(scriptPath), `.${path.basename(scriptPath)}.aurotrone`),
+          path.join(path.dirname(scriptPath), `.${path.basename(scriptPath)}.max`),
         )
       ) {
         const close = handle.close.bind(handle);
@@ -901,9 +901,9 @@ it("runs the caller's recovery hook once the replacement has stopped, before the
 it("keeps the durable copy and its backup when task recovery cannot settle the replacement", async () => {
   const { args } = await fixture();
   const durable = resolveNpmGlobalPrefixLayoutFromPrefix(
-    path.join(args.env.AUROTRONE_STATE_DIR, "npm"),
+    path.join(args.env.MAX_STATE_DIR, "npm"),
   );
-  const packageRoot = path.join(durable.globalRoot, "aurotrone");
+  const packageRoot = path.join(durable.globalRoot, "max");
   const liveVersion = async () =>
     JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8")).version;
   await writePackageRoot(packageRoot, "1.0.0");
@@ -913,17 +913,17 @@ it("keeps the durable copy and its backup when task recovery cannot settle the r
       beforeActivate?: () => Promise<void>;
       onTransaction?: (transaction: PackageUpdateTransaction) => void | Promise<void>;
     }) => {
-      const prefix = path.join(args.env.AUROTRONE_STATE_DIR, "stage");
+      const prefix = path.join(args.env.MAX_STATE_DIR, "stage");
       const layout = resolveNpmGlobalPrefixLayoutFromPrefix(prefix);
-      const stagedRoot = path.join(layout.globalRoot, "aurotrone");
+      const stagedRoot = path.join(layout.globalRoot, "max");
       await writePackageRoot(stagedRoot, "2.0.0");
       await fs.mkdir(layout.binDir, { recursive: true });
-      await fs.writeFile(path.join(layout.binDir, "aurotrone"), "launcher 2.0.0\n");
+      await fs.writeFile(path.join(layout.binDir, "max"), "launcher 2.0.0\n");
       await params.validateCandidate?.(stagedRoot);
       await params.beforeActivate?.();
       const result = await swapStagedPackageInstall({
         installTarget: createNpmTarget(durable.globalRoot),
-        packageName: "aurotrone",
+        packageName: "max",
         stage: {
           prefix,
           layout,

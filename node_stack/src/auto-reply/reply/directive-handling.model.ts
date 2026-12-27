@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAuthStorePathForDisplayAsync } from "../../agents/auth-profiles/paths.js";
 import { resolveConfiguredModelEntries } from "../../agents/configured-model-entries.js";
 import { dedupeModelCatalogEntries } from "../../agents/model-selection-shared.js";
@@ -17,7 +17,7 @@ import {
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { InternalSessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readSessionFallbackModelAsync } from "../../status/session-fallback-model.js";
 import { shortenHomePath } from "../../utils.js";
 import { resolveSelectedAndActiveModel } from "../model-runtime.js";
@@ -31,7 +31,7 @@ import type { ThinkLevel } from "./directives.js";
 type ModelPickerCatalogEntry = { provider: string; id: string; name?: string };
 
 async function describeCurrentModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   activeAgentId: string;
   provider: string;
   model: string;
@@ -65,7 +65,7 @@ async function describeCurrentModel(params: {
 
 export async function maybeHandleModelDirectiveInfo(params: {
   directives: InlineDirectives;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   activeAgentId: string;
   provider: string;

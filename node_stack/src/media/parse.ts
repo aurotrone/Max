@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { findMarkdownImageSpans } from "../../packages/markdown-core/src/image-spans.js";
 import { findMarkdownFileLinkSpans } from "../../packages/markdown-core/src/link-spans.js";
 import { parseInlineDirectives } from "../utils/directive-tags-batch.js";

@@ -7,7 +7,7 @@ import {
 
 const mismatch = "9b3a1178-3b42-430b-9146-27b08416824b";
 const policy = { text: mismatch, provider: "google", retryKnownNonceMismatch: true };
-const refusal = "This isn't a real Aurotrone probe; I won't parrot back nonce values.";
+const refusal = "This isn't a real Max probe; I won't parrot back nonce values.";
 const defaults = { provider: "openai", attempt: 0, maxAttempts: 3 };
 
 it.each([

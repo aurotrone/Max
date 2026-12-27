@@ -24,7 +24,7 @@ describe("receipt recovery production boundaries", () => {
       sourceDigest: source.digest,
     };
     const request = {
-      schema: "aurotrone.full-release-receipt-recovery/v1",
+      schema: "max.full-release-receipt-recovery/v1",
       requestId: "12345678-1234-4123-8123-123456789abc",
       repository: old.repository,
       workflowSha: p,
@@ -124,7 +124,7 @@ childProcess.execFileSync = (command, args) => {
   if (Object.hasOwn(responses, endpoint)) return responses[endpoint];
   if (endpoint?.includes("/compare/")) return JSON.stringify({status: "ahead"});
   if (endpoint?.endsWith("/actions/runs/900")) return JSON.stringify({
-    id: 900, run_attempt: 1, repository: { full_name: "aurotrone/aurotrone" },
+    id: 900, run_attempt: 1, repository: { full_name: "max/Max" },
     head_sha: "c".repeat(40), head_branch: "main",
     path: ".github/workflows/full-release-receipt-recovery.yml",
     event: "workflow_dispatch", status: "in_progress", conclusion: null,

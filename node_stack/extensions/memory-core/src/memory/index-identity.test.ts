@@ -1,4 +1,4 @@
-import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { hashText } from "max/plugin-sdk/memory-core-host-engine-storage";
 import { expect, it } from "vitest";
 import {
   createManagerIndexFixture,

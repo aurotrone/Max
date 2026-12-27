@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 it("preserves the owner failure when its completed timing cannot be written", async () => {
-  vi.stubEnv("AUROTRONE_UI_E2E_DIAGNOSTIC_DIR", "synthetic-diagnostics");
+  vi.stubEnv("MAX_UI_E2E_DIAGNOSTIC_DIR", "synthetic-diagnostics");
   vi.mocked(writeSync).mockImplementation(() => {
     throw new Error("diagnostic pipe closed");
   });

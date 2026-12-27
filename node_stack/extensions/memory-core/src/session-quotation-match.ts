@@ -1,4 +1,4 @@
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 
 export type QuotationCandidate = { prefix: string; length: number; hash: string };
 export function quotationCandidate(snippet: string): QuotationCandidate | undefined {
@@ -18,7 +18,7 @@ export function quotationMatcher(candidates: Iterable<QuotationCandidate>) {
     matches,
     scan(content: string) {
       for (const line of content.split(/\r?\n/u)) {
-        if (line.includes("<!-- aurotrone:session-import:")) {
+        if (line.includes("<!-- max:session-import:")) {
           continue;
         }
         for (const { index } of line.matchAll(/(?:User|Assistant): /gu)) {

@@ -6,8 +6,8 @@ import {
   selectGatewayConnectAuth,
 } from "../../packages/gateway-client/src/connect-auth.js";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
-import { fingerprint } from "../../packages/aurotrone-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
+import { fingerprint } from "../../packages/max-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/max-id-protocol/src/testing/world.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import * as oneShotExit from "../cli/one-shot-exit.js";
 import { getConfigResolutionFacts, setConfigResolutionFacts } from "../config/resolution-facts.js";
@@ -15,12 +15,12 @@ import { GatewayClientRequestError, type GatewayClientOptions } from "../gateway
 import { NODE_RUNNER_INVENTORY_UPDATE_METHOD } from "../infra/node-runner-inventory.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import {
-  getExistingAurotroneStateSchemaPath,
-  withExistingAurotroneStateSchema,
-} from "../state/aurotrone-state-db-schema-policy.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  getExistingMaxStateSchemaPath,
+  withExistingMaxStateSchema,
+} from "../state/max-state-db-schema-policy.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import * as nodeTunnel from "./aurotrone-id-transport.js";
+import * as nodeTunnel from "./max-id-transport.js";
 import {
   expectCalls,
   expectStartupTimeout,
@@ -123,23 +123,23 @@ describe("runNodeHost", () => {
 
   it("retains managed state admission while an external signal closes the runtime", async () => {
     mocks.useFakeRuntime = true;
-    const statePath = resolveAurotroneStateSqlitePath();
+    const statePath = resolveMaxStateSqlitePath();
     let cleanupStatePath: string | undefined;
     mocks.activeRuntime.close.mockImplementationOnce(async () => {
-      cleanupStatePath = getExistingAurotroneStateSchemaPath();
+      cleanupStatePath = getExistingMaxStateSchemaPath();
     });
     await withReadyNodeHost(
       async ({ running, stop }) => {
-        expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
+        expect(getExistingMaxStateSchemaPath()).toBeUndefined();
         stop();
         await running;
         expect(cleanupStatePath).toBe(statePath);
         expect(mocks.activeRuntime.close).toHaveBeenCalledOnce();
-        expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
+        expect(getExistingMaxStateSchemaPath()).toBeUndefined();
       },
       {},
       undefined,
-      (options) => withExistingAurotroneStateSchema({ path: statePath }, () => runNodeHost(options)),
+      (options) => withExistingMaxStateSchema({ path: statePath }, () => runNodeHost(options)),
     );
   });
 
@@ -265,8 +265,8 @@ describe("runNodeHost", () => {
     mocks.getRuntimeConfig.mockReturnValue(
       remoteConfig({ token: "other-gateway-token", password: "other-gateway-password" }),
     );
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+    vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
     await expectStartupTimeout({
       gatewayHost: "selected.example",
       gatewayPort: 443,
@@ -288,8 +288,8 @@ describe("runNodeHost", () => {
 
     beforeEach(() => {
       mocks.useFakeRuntime = true;
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+      vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
       mocks.loadNodeHostConfig.mockResolvedValue({ version: 1, nodeId: "node-test", gateway });
       mocks.loadDeviceAuthTokenReadOnly.mockImplementation(async ({ role }) =>
         role === "node" ? pairedToken : null,
@@ -323,7 +323,7 @@ describe("runNodeHost", () => {
 
     it("resumes only the saved device and configuration without shared authentication", async () => {
       mocks.loadDeviceIdentityIfPresent.mockResolvedValue(deviceIdentity);
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "synthetic-shared-token");
+      vi.stubEnv("MAX_GATEWAY_TOKEN", "synthetic-shared-token");
       await expectStartupTimeout({ ...runOptions, resumeDeviceId: deviceIdentity.deviceId });
       expect(mocks.configureNodeHost).not.toHaveBeenCalled();
       expect(mocks.resolveGatewayCredentialsWithSecretInputs).not.toHaveBeenCalled();
@@ -382,7 +382,7 @@ describe("runNodeHost", () => {
         mocks.loadDeviceAuthTokenReadOnly
           .mockResolvedValueOnce(pairedToken)
           .mockResolvedValue(null);
-        vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "shared-test-token");
+        vi.stubEnv("MAX_GATEWAY_TOKEN", "shared-test-token");
 
         await expectStartupTimeout(expiredOptions);
 
@@ -428,8 +428,8 @@ describe("runNodeHost", () => {
     });
 
     it("restarts a paired service without inheriting ambient credentials", async () => {
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "unrelated-gateway-token");
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "unrelated-gateway-password");
+      vi.stubEnv("MAX_GATEWAY_TOKEN", "unrelated-gateway-token");
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", "unrelated-gateway-password");
       await expectStartupTimeout(runOptions);
 
       expect(connectAuth()).toMatchObject({
@@ -442,7 +442,7 @@ describe("runNodeHost", () => {
     });
 
     it("uses explicitly requested environment auth instead of the paired token", async () => {
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "explicit-gateway-token");
+      vi.stubEnv("MAX_GATEWAY_TOKEN", "explicit-gateway-token");
       const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
       await expectStartupTimeout({ ...runOptions, gatewayAuthFromEnv: true });
       expect(connectAuth()).toMatchObject({
@@ -450,7 +450,7 @@ describe("runNodeHost", () => {
         deviceToken: undefined,
       });
       const warning = stderr.mock.calls.map(([message]) => String(message)).join("");
-      expect(warning).toContain("--auth-from-env selects AUROTRONE_GATEWAY_TOKEN");
+      expect(warning).toContain("--auth-from-env selects MAX_GATEWAY_TOKEN");
       expect(warning).not.toContain("explicit-gateway-token");
     });
 
@@ -519,10 +519,10 @@ describe("runNodeHost", () => {
     },
   );
 
-  it("uses the logical tunnel target for Aurotrone ID hello and socket errors", async () => {
+  it("uses the logical tunnel target for Max ID hello and socket errors", async () => {
     const world = await buildWorld();
     const url = "ws+unix:/tmp/oc-node-diagnostic/gateway.sock:/";
-    const label = `${world.binding.body.hostname} via Aurotrone ID (direct)`;
+    const label = `${world.binding.body.hostname} via Max ID (direct)`;
     const formatDiagnostic = vi.fn((message: string) => message.replaceAll(url, label));
     vi.spyOn(nodeTunnel, "startNodeTunnelTransport").mockResolvedValue({
       url,
@@ -544,8 +544,8 @@ describe("runNodeHost", () => {
       },
       {
         gatewayTarget: {
-          kind: "aurotrone-id",
-          aurotroneId: {
+          kind: "max-id",
+          maxId: {
             hostname: world.binding.body.hostname,
             relayUrl: "https://relay.example/",
             discoveryUrl: "https://discovery.example",

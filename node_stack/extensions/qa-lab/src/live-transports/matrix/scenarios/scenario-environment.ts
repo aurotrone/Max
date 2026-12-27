@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { readLiveQaChannelAccounts } from "../../shared/live-channel-status.js";
 import type { MatrixQaProvisionResult, MatrixQaRoomObserver } from "../substrate/client.js";
 import { buildMatrixQaConfig, type MatrixQaConfigOverrides } from "../substrate/config.js";
@@ -75,8 +75,8 @@ function arrayPreservesBaseEntries(base: unknown[], merged: unknown[]): boolean 
 }
 
 function createMatrixQaConfigPatch(
-  current: AurotroneConfig,
-  target: AurotroneConfig,
+  current: MaxConfig,
+  target: MaxConfig,
   accountId: string,
 ) {
   const accountPath = `channels.matrix.accounts.${accountId}`;
@@ -248,8 +248,8 @@ function isMatrixQaAccountReady(
 export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnvironmentParams) {
   const syncStreams: Partial<Record<"driver" | "observer", MatrixQaRoomObserver>> = {};
   let canary: MatrixQaCanaryArtifact | undefined;
-  let baselineConfig: AurotroneConfig | undefined;
-  const getAccount = (config: AurotroneConfig) =>
+  let baselineConfig: MaxConfig | undefined;
+  const getAccount = (config: MaxConfig) =>
     config.channels?.matrix?.accounts?.[params.accountId];
   let groupsBeforeE2eeIsolation: NonNullable<ReturnType<typeof getAccount>>["groups"];
   const resetObserverState = () => {
@@ -275,7 +275,7 @@ export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnviro
         timeoutMs: 60_000,
       },
     )) as {
-      config?: AurotroneConfig;
+      config?: MaxConfig;
     };
     if (!configSnapshot.config) {
       throw new Error("Matrix QA scenario requires config.get config");
@@ -368,7 +368,7 @@ export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnviro
       observerPassword: params.provisioning.observer.password,
       observerUserId: params.provisioning.observer.userId,
       gatewayRuntimeEnv: input.gateway.runtimeEnv,
-      gatewayStateDir: input.gateway.runtimeEnv.AUROTRONE_STATE_DIR,
+      gatewayStateDir: input.gateway.runtimeEnv.MAX_STATE_DIR,
       gatewayWorkspaceDir: input.gateway.workspaceDir,
       gatewayCall: async (
         method: string,
@@ -414,7 +414,7 @@ export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnviro
       },
       isolateE2eeRoom: async (roomId, driverUserId) => {
         input.signal?.throwIfAborted();
-        const configPath = input.gateway.runtimeEnv.AUROTRONE_CONFIG_PATH;
+        const configPath = input.gateway.runtimeEnv.MAX_CONFIG_PATH;
         if (!configPath) {
           throw new Error("Matrix E2EE scenario requires the Gateway config path");
         }

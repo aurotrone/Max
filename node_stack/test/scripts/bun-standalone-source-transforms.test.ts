@@ -214,9 +214,9 @@ type Original = typeof BUILD_FLAG;
   it("uses the canonical schema load hook instead of evaluating the source loader", async () => {
     const { sourceRoot, runtimeRoot, write } = fixture();
     const sql = "CREATE TABLE example (value TEXT);\n-- process.env.NODE_ENV\n";
-    write("src/state/aurotrone-state-schema.sql", sql);
+    write("src/state/max-state-schema.sql", sql);
     const filename = write(
-      "src/state/aurotrone-state-schema.ts",
+      "src/state/max-state-schema.ts",
       'throw new Error("must be replaced");',
     );
     const config = {
@@ -230,11 +230,11 @@ type Original = typeof BUILD_FLAG;
       config,
     });
     expect(transformed.contents).toBe(
-      `export const AUROTRONE_STATE_SCHEMA_SQL = ${JSON.stringify(sql)};\n`,
+      `export const MAX_STATE_SCHEMA_SQL = ${JSON.stringify(sql)};\n`,
     );
     expect(transformed.moduleType).toBe("js");
     expect(transformed.watchFiles).toContain(
-      path.join(sourceRoot, "src/state/aurotrone-state-schema.sql"),
+      path.join(sourceRoot, "src/state/max-state-schema.sql"),
     );
     expect(await adapter.load({ filename, config })).toEqual(transformed);
   });
@@ -295,7 +295,7 @@ const outside: boolean = BUILD_FLAG;
     expect(result.contents).toContain("const size: number = 3");
     expect(result.contents).not.toContain("ROLLUP_FILE_URL");
     expect(result.contents).toContain(
-      'new URL("dist/assets/session-card/Lato-Regular.ttf", globalThis.__aurotroneStandaloneRootUrl).href',
+      'new URL("dist/assets/session-card/Lato-Regular.ttf", globalThis.__maxStandaloneRootUrl).href',
     );
     for (const name of [...fonts, ...licenses]) {
       expect(
@@ -310,7 +310,7 @@ const outside: boolean = BUILD_FLAG;
     const root = path.join(sourceRoot, "extensions/demo");
     const target = write("extensions/demo/runtime.ts", "export const value: number = 1;");
     const filename = write("extensions/demo/setup.ts", "");
-    const source = `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+    const source = `import { defineBundledChannelSetupEntry } from "max/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.js" } });`;
     const requested: unknown[] = [];
     const config = { plugins: [createPluginInventoryModuleRefsPlugin(root)] };
@@ -329,7 +329,7 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
       expect.objectContaining({ type: "chunk", id: target, importer: filename, config }),
     ]);
     expect(result.contents).toContain(
-      'new URL("dist/extensions/demo/runtime.js", globalThis.__aurotroneStandaloneRootUrl).href',
+      'new URL("dist/extensions/demo/runtime.js", globalThis.__maxStandaloneRootUrl).href',
     );
     expect(result.contents).not.toContain('import "./runtime');
     expect(result.contents).not.toContain('from "./runtime');
@@ -345,13 +345,13 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
 
   it("stages the canonical startup helper asset once for each owning config", async () => {
     const { sourceRoot, runtimeRoot, write } = fixture();
-    write("node_modules/@aurotrone/fs-safe/package.json", '{"optionalDependencies":{}}');
+    write("node_modules/@max/fs-safe/package.json", '{"optionalDependencies":{}}');
     const filename = write(
-      "node_modules/@aurotrone/fs-safe/dist/native.js",
+      "node_modules/@max/fs-safe/dist/native.js",
       'const manifest = require("../package.json");',
     );
     const executable = write(
-      "node_modules/@aurotrone/fs-safe/dist/windows-security-helper.exe",
+      "node_modules/@max/fs-safe/dist/windows-security-helper.exe",
       "synthetic helper",
     );
     const inputs: string[] = [];
@@ -382,7 +382,7 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
     await adapter.transform({
       filename,
       contents: "export const value: number = 1;",
-      config: { plugins: [{ name: "aurotrone:runtime-build-inputs", moduleParsed }] },
+      config: { plugins: [{ name: "max:runtime-build-inputs", moduleParsed }] },
     });
     expect([...inputs]).toEqual(["extensions/demo/index.ts"]);
     await expect(
@@ -425,16 +425,16 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
     ).rejects.toThrow("unknown.buildStart");
     await expect(
       classifyStandaloneSourcePlugins({
-        plugins: [{ name: "aurotrone:worker-deploy", buildEnd() {} }],
+        plugins: [{ name: "max:worker-deploy", buildEnd() {} }],
       }),
-    ).rejects.toThrow("aurotrone:worker-deploy.buildEnd");
+    ).rejects.toThrow("max:worker-deploy.buildEnd");
     const deferred = await adapter.transform({
       filename: "main.ts",
       contents: "",
       config: {
         plugins: [
           {
-            name: "aurotrone:worker-deploy",
+            name: "max:worker-deploy",
             generateBundle() {
               throw new Error("not a source hook");
             },
@@ -443,7 +443,7 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
       },
     });
     expect(deferred.deferredHooks).toEqual([
-      expect.objectContaining({ plugin: "aurotrone:worker-deploy", hook: "generateBundle" }),
+      expect.objectContaining({ plugin: "max:worker-deploy", hook: "generateBundle" }),
     ]);
   });
 });

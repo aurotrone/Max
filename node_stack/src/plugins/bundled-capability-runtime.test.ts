@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, assert, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveContextEngine } from "../context-engine/registry.js";
 import { loadBundledCapabilityRuntimeRegistry } from "./bundled-capability-runtime.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
@@ -10,7 +10,7 @@ import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
   useNoBundledPlugins,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   type TempPlugin,
@@ -53,7 +53,7 @@ const discoveryFor = (...plugins: TempPlugin[]): PluginDiscoveryResult => ({
 const providerIds = (registry: ReturnType<typeof loadBundledCapabilityRuntimeRegistry>) =>
   registry.providers.map((entry) => entry.provider.id);
 
-function capture(target: TempPlugin, others: TempPlugin[] = [], config?: AurotroneConfig) {
+function capture(target: TempPlugin, others: TempPlugin[] = [], config?: MaxConfig) {
   return loadBundledCapabilityRuntimeRegistry({
     pluginIds: [target.id],
     discovery: discoveryFor(target, ...others),
@@ -77,8 +77,8 @@ describe("loadBundledCapabilityRuntimeRegistry", () => {
     });
     const config = { plugins: { load: { paths: [shadow.dir] } } };
     const env = {
-      AUROTRONE_HOME: path.join(root, "home"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
+      MAX_HOME: path.join(root, "home"),
+      MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
     };
     const snapshot = completePluginMetadataSnapshot({
       snapshot: loadPluginMetadataSnapshot({ config, env, preferPersisted: false }),
@@ -87,7 +87,7 @@ describe("loadBundledCapabilityRuntimeRegistry", () => {
     });
     assert(snapshot);
     setGatewayPluginMetadataSnapshot(snapshot, { config, env });
-    fs.writeFileSync(path.join(target.dir, "aurotrone.plugin.json"), "{}");
+    fs.writeFileSync(path.join(target.dir, "max.plugin.json"), "{}");
 
     const load = (explicit = false) =>
       loadBundledCapabilityRuntimeRegistry({
@@ -143,7 +143,7 @@ describe("loadBundledCapabilityRuntimeRegistry", () => {
     },
   );
 
-  it.each<[string, NonNullable<AurotroneConfig["plugins"]>]>([
+  it.each<[string, NonNullable<MaxConfig["plugins"]>]>([
     ["explicitly disabled", { entries: { "blocked-capability": { enabled: false } } }],
     ["denylisted", { deny: ["blocked-capability"] }],
     ["outside the allowlist", { allow: ["allowed-capability"] }],
@@ -162,7 +162,7 @@ describe("loadBundledCapabilityRuntimeRegistry", () => {
 function setupOwners(legacyFirst: boolean, declaredEngineId = "existing-engine") {
   useNoBundledPlugins();
   const workspaceDir = makePluginLoaderTempDir();
-  vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+  vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
   const imported = path.join(workspaceDir, "imports");
   const factories = path.join(workspaceDir, "factories");
   const ids = legacyFirst ? ["existing-engine", "new-owner"] : ["new-owner", "existing-engine"];
@@ -188,7 +188,7 @@ module.exports = { id: ${JSON.stringify(id)}, kind: "context-engine", register(a
     });
     if (id === "new-owner") {
       fs.writeFileSync(
-        path.join(plugin.dir, "aurotrone.plugin.json"),
+        path.join(plugin.dir, "max.plugin.json"),
         JSON.stringify({
           id,
           kind: "context-engine",
@@ -200,10 +200,10 @@ module.exports = { id: ${JSON.stringify(id)}, kind: "context-engine", register(a
     return plugin;
   });
   const config = (
-    entries: NonNullable<AurotroneConfig["plugins"]>["entries"],
+    entries: NonNullable<MaxConfig["plugins"]>["entries"],
     engineId = "existing-engine",
     deny: string[] = [],
-  ): AurotroneConfig => ({
+  ): MaxConfig => ({
     plugins: {
       load: { paths: plugins.map((plugin) => plugin.file) },
       entries,
@@ -211,8 +211,8 @@ module.exports = { id: ${JSON.stringify(id)}, kind: "context-engine", register(a
       slots: { memory: "none", contextEngine: engineId },
     },
   });
-  const load = (rootConfig: AurotroneConfig) =>
-    loadAurotronePlugins({
+  const load = (rootConfig: MaxConfig) =>
+    loadMaxPlugins({
       config: rootConfig,
       workspaceDir,
       cache: false,
@@ -238,7 +238,7 @@ it.each([true, false])(
   },
 );
 
-it.each<[string, NonNullable<AurotroneConfig["plugins"]>["entries"], string, string[]?]>([
+it.each<[string, NonNullable<MaxConfig["plugins"]>["entries"], string, string[]?]>([
   ["unapproved legacy", { "new-owner": { enabled: true } }, "new-owner"],
   ["denied legacy", approvals(false), "new-owner"],
   ["denied declaration", approvals(true, false), "existing-engine"],

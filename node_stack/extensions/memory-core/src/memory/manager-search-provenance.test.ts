@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
-import * as memoryRuntime from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import type { MemoryEmbeddingProvider } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { hashText } from "max/plugin-sdk/memory-core-host-engine-indexing";
+import * as memoryRuntime from "max/plugin-sdk/memory-core-host-runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import * as indexSource from "./manager-index-source.js";
 import {
@@ -270,7 +270,7 @@ describe("memory search provenance enrichment", () => {
       DELETE FROM memory_index_chunk_provenance
       WHERE chunk_id IN (SELECT id FROM memory_index_chunks WHERE path = 'memory/orchid-4.md');
       INSERT OR REPLACE INTO memory_index_chunk_recall_metadata (chunk_id, importance, triggers, project_key)
-      SELECT id, 9, ' when flying ', ' github.com/aurotrone/aurotrone '
+      SELECT id, 9, ' when flying ', ' github.com/max/Max '
       FROM memory_index_chunks WHERE path = 'memory/orchid-0.md';
     `);
 
@@ -287,7 +287,7 @@ describe("memory search provenance enrichment", () => {
       path: paths[0],
       importance: 9,
       triggers: "when flying",
-      projectKey: "github.com/aurotrone/aurotrone",
+      projectKey: "github.com/max/Max",
     });
     for (const result of results) {
       expect(result.snippet).toContain("Alpha violet record");

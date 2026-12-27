@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import {
   makeCatalogEntry,
@@ -96,7 +96,7 @@ beforeEach(() => {
   isChannelConfigured.mockReturnValue(false);
 });
 
-it.each<{ label: string; cfg: AurotroneConfig; workspaceDir?: string; expected: string }>([
+it.each<{ label: string; cfg: MaxConfig; workspaceDir?: string; expected: string }>([
   {
     label: "caller-selected explicit fleet",
     cfg: { agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } } },
@@ -110,13 +110,13 @@ it.each<{ label: string; cfg: AurotroneConfig; workspaceDir?: string; expected: 
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
         entries: {
-          main: { workspace: "/tmp/aurotrone-main-workspace" },
-          helper: { workspace: "/tmp/aurotrone-helper-workspace" },
+          main: { workspace: "/tmp/max-main-workspace" },
+          helper: { workspace: "/tmp/max-helper-workspace" },
         },
       },
     },
     workspaceDir: undefined,
-    expected: "/tmp/aurotrone-main-workspace",
+    expected: "/tmp/max-main-workspace",
   },
 ])("uses $label workspace", async ({ cfg, workspaceDir, expected }) => {
   await statusSummary({ cfg, workspaceDir });
@@ -283,7 +283,7 @@ it.each([
         installableCatalogEntries: [makeCatalogEntry("zalo", label("Zalo", "Plugin"))],
       }),
     );
-    await withEnvAsync({ AUROTRONE_LOCALE: locale }, async () => {
+    await withEnvAsync({ MAX_LOCALE: locale }, async () => {
       expect((await statusSummary()).statusLines).toEqual(expected);
     });
   },
@@ -312,10 +312,10 @@ it("sanitizes channel metadata before primer notes", async () => {
       "Entering a supported credential saves it in the shared secret store. If you run the CLI while the Gateway is running, this requires local Gateway admin access. Without that access, use an existing secret reference where supported, or stop the Gateway before entering the credential.",
       "",
       "Inbound DM safety defaults to pairing: unknown senders get a pairing code first.",
-      "Approve with: aurotrone pairing approve <channel> <code>",
+      "Approve with: max pairing approve <channel> <code>",
       'Open/public DMs require dmPolicy="open" plus allowFrom=["*"].',
-      'For multi-user DMs, isolate sessions with: aurotrone config set session.dmScope "per-channel-peer" (or "per-account-channel-peer" for multi-account channels).',
-      "Docs: https://docs.aurotrone.ai/channels/pairing",
+      'For multi-user DMs, isolate sessions with: max config set session.dmScope "per-channel-peer" (or "per-account-channel-peer" for multi-account channels).',
+      "Docs: https://docs.max.ai/channels/pairing",
       "",
       "bad\\nid: Blurb\\nline",
     ].join("\n"),
@@ -343,7 +343,7 @@ it("sanitizes channel metadata before selection notes", () => {
     selectionDocsPrefix: "Docs\\nPrefix",
     selectionExtras: ["Extra\\nOne"],
   });
-  expect(docsLink?.("/channels/zalo", "Docs")).toBe("https://docs.aurotrone.ai/channels/zalo");
+  expect(docsLink?.("/channels/zalo", "Docs")).toBe("https://docs.max.ai/channels/zalo");
   expect(lines).toEqual(["Zalo\\nBot — Setup\\nhelp"]);
 });
 
@@ -364,7 +364,7 @@ it("localizes built-in channel blurbs before selection notes", () => {
     blurb: "飞书/Lark enterprise messaging.",
   });
 
-  withEnv({ AUROTRONE_LOCALE: "zh-CN" }, () => {
+  withEnv({ MAX_LOCALE: "zh-CN" }, () => {
     const lines = selectionNotes({ selection: ["feishu"] });
 
     expect(formatChannelSelectionLine).toHaveBeenCalledWith(

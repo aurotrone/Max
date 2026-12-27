@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useTempSessionsFixture } from "../../../config/sessions/test-helpers.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  closeAurotroneStateDatabaseForTest,
-} from "../../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  closeMaxStateDatabaseForTest,
+} from "../../../state/max-state-db.js";
 import { mutateSubagentCompletionInDatabase } from "../completion/subagent-completion-mutation.kernel.js";
 import {
   createSubagentStoreRunFixture,
@@ -28,10 +28,10 @@ const raw = () =>
     },
   });
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.resolve(fixture.sessionsDir(), "../../.."));
+  vi.stubEnv("MAX_STATE_DIR", path.resolve(fixture.sessionsDir(), "../../.."));
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -54,8 +54,8 @@ it.for([
       }),
     );
     saveSubagentRegistryToSqlite(new Map(batch.map((entry) => [entry.runId, entry])));
-    let database = openAurotroneStateDatabase();
-    runAurotroneStateWriteTransaction(
+    let database = openMaxStateDatabase();
+    runMaxStateWriteTransaction(
       () =>
         mutateSubagentCompletionInDatabase(database, {
           kind: "requesterWake",
@@ -64,15 +64,15 @@ it.for([
         }),
       { database },
     );
-    closeAurotroneStateDatabaseForTest();
-    database = openAurotroneStateDatabase();
+    closeMaxStateDatabaseForTest();
+    database = openMaxStateDatabase();
     for (const entry of batch) {
       expect(readSubagentRun(database, entry.runId)?.delivery?.requesterDelivery).toMatchObject({
         state: "consumed",
         runId,
       });
     }
-    const result = runAurotroneStateWriteTransaction(
+    const result = runMaxStateWriteTransaction(
       () =>
         kind === "requesterBatch"
           ? mutateSubagentCompletionInDatabase(database, {

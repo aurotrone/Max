@@ -1,4 +1,4 @@
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import { z } from "zod";
 import type {
   BrowserDashboardDefinition,
@@ -54,7 +54,7 @@ const boardSnapshotSchema = z.object({
 
 export async function readBrowserDashboardDefinition(
   request: BrowserDashboardRequest,
-  defaultProfile = "aurotrone",
+  defaultProfile = "max",
 ): Promise<BrowserDashboardDefinition | undefined> {
   const runtime = getBrowserStateRuntime();
   if (!runtime.gateway) {

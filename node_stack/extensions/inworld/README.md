@@ -1,12 +1,12 @@
-# Aurotrone Inworld Plugin
+# Max Inworld Plugin
 
-Official Aurotrone plugin for Inworld.
+Official Max plugin for Inworld.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/inworld-speech
-aurotrone gateway restart
+max plugins install @max/inworld-speech
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/inworld> for setup and configuration.
+See <https://docs.max.ai/providers/inworld> for setup and configuration.

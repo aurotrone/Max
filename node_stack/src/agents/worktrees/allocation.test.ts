@@ -5,9 +5,9 @@ import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as backoff from "../../infra/backoff.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import * as leaseStore from "../../state/aurotrone-state-lease-store.js";
+import type { DB } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import * as leaseStore from "../../state/max-state-lease-store.js";
 import { createEnteredGate, createTestCheckpoint } from "../entered-gate.test-support.js";
 import {
   withWorktreeAllocationLease,
@@ -56,7 +56,7 @@ let root: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
   root = tempDirs.make("worktree-allocation-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  env = { ...process.env, MAX_STATE_DIR: root };
 });
 const allocate = <T>(body: (guard: WorktreeAllocationGuard) => Promise<T>) =>
   withWorktreeAllocationLease({ env }, body);
@@ -119,7 +119,7 @@ it("retains disk debt until native settlement after lease loss", async ({ signal
   const admitCreation = () => allocate(async (guard) => reserve(guard));
   try {
     await entered.waitBefore(operation, "snapshot was not admitted", signal);
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         executeSqliteQuerySync(
           db,
@@ -138,16 +138,16 @@ it("retains disk debt until native settlement after lease loss", async ({ signal
     release.resolve();
     await outcome;
   }
-  expect(await outcome).toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+  expect(await outcome).toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
   await expect(admitCreation()).resolves.toBeUndefined();
 });
 
 it("retries failed reservation cleanup before admitting later disk writes", async () => {
   mockDiskSpace();
-  const release = leaseStore.releaseAurotroneStateLeaseInTransaction;
+  const release = leaseStore.releaseMaxStateLeaseInTransaction;
   const failure = new Error("injected reservation release failure");
   const fault = vi
-    .spyOn(leaseStore, "releaseAurotroneStateLeaseInTransaction")
+    .spyOn(leaseStore, "releaseMaxStateLeaseInTransaction")
     .mockImplementation((database, identity) => {
       if (identity.scope === WORKTREE_CAPACITY_RESERVATION_SCOPE) {
         throw failure;
@@ -177,12 +177,12 @@ it("keeps allocation renewal off the parent thread and fences the body on heartb
       await vi.advanceTimersByTimeAsync(20_000);
       expect(sql.queries.filter((query) => /update\s+"?state_leases"?/i.test(query))).toEqual([]);
       await worker.terminate();
-      const lost = expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_LOST" });
+      const lost = expect.objectContaining({ code: "MAX_STATE_LEASE_LOST" });
       expect(() => guard.commitGuard?.()).toThrowError(lost);
       expect(() => guard.rollbackGuard()).toThrowError(lost);
       await expect(reserve(guard, 0)).rejects.toThrowError(lost);
       expect(guard.signal).toMatchObject({ aborted: true, reason: lost });
       sql.restore();
     }),
-  ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+  ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
 });

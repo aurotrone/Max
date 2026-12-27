@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolvePluginCodeModeExecutor } from "../../../plugins/code-mode-executor.js";
 import type { CodeModeConfig, CodeModeExecBudget } from "../../code-mode-config.types.js";
 import {
@@ -13,7 +13,7 @@ import type { AgentToolSurfacePlanParams } from "../../tool-surface-plan.js";
 import { resolveSessionToolPolicyDigest } from "../session-tool-checkpoint.js";
 
 type ParticipationCodeModeAttempt = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   modelId: string;
   model?: { compat?: unknown };
@@ -27,7 +27,7 @@ type ParticipantCodeModeBlocker =
   | { reason: "quickjs_unavailable"; detail: string };
 
 export function participantCodeModeBlocker(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   agentId: string,
   model?: { provider: string; modelId: string },
 ): ParticipantCodeModeBlocker | undefined {

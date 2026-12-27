@@ -36,7 +36,7 @@ type TaskObserver = {
 type MainThreadTaskState = { observer?: TaskObserver; context: AsyncLocalStorage<string> };
 
 const taskState = resolveGlobalSingleton<MainThreadTaskState>(
-  Symbol.for("aurotrone.mainThreadTask"),
+  Symbol.for("max.mainThreadTask"),
   () => ({ context: new AsyncLocalStorage<string>() }),
 );
 

@@ -23,16 +23,16 @@ const assistantTexts = async (page: Page) =>
     value.trim(),
   );
 const terminalMessage = (text: string, displayContent: ReturnType<typeof textContent> = []) =>
-  chatMessage("assistant", text, { aurotroneDisplayContent: displayContent });
+  chatMessage("assistant", text, { maxDisplayContent: displayContent });
 const stopButton = (page: Page) => page.getByRole("button", { name: "Stop", exact: true });
 type Gateway = Awaited<ReturnType<typeof installMockGateway>>;
 const savedAnswer = (runId: string, text: string, id = "answer", seq = 2) => ({
   ...chatMessage("assistant", text),
-  __aurotrone: { id, seq, runId },
+  __max: { id, seq, runId },
 });
 const savedUser = (runId: string, text: string, id = "user", extra = {}) =>
   chatMessage("user", text, {
-    __aurotrone: { id, seq: 1, idempotencyKey: `${runId}:user`, ...extra },
+    __max: { id, seq: 1, idempotencyKey: `${runId}:user`, ...extra },
   });
 const toolResult = (runId: string, toolCallId: string, name: string, text: string, seq = 1) => ({
   sessionKey,
@@ -55,7 +55,7 @@ function commentaryFixture(runId: string, texts: string[], startedAt?: number, f
     messages: texts.map((text, index) =>
       Object.assign(savedAnswer(runId, text, `commentary-${index}`, index + firstSeq), {
         ...(startedAt === undefined ? {} : { timestamp: startedAt + 1_000 + index }),
-        aurotroneStreamFallback: {
+        maxStreamFallback: {
           itemId: `preamble-${index}`,
           replacementText: text,
           source: "segment",
@@ -78,8 +78,8 @@ function runEvents(gateway: Gateway, runId: string, key = sessionKey) {
       emit("session.message", {
         hasActiveRun: true,
         activeRunIds: [runId],
-        messageId: message["__aurotrone"].id,
-        messageSeq: message["__aurotrone"].seq,
+        messageId: message["__max"].id,
+        messageSeq: message["__max"].seq,
         message,
         ...extra,
       }),
@@ -121,7 +121,7 @@ suite.define(() => {
       provider: "claude-cli",
       api: "anthropic-messages",
       timestamp: startedAt + offset,
-      __aurotrone: { id, importedFrom: "claude-cli", cliSessionId: "native-turn", externalId: id },
+      __max: { id, importedFrom: "claude-cli", cliSessionId: "native-turn", externalId: id },
       content,
     });
     const call = (id: string) => [{ type: "toolcall", id, name: "exec", arguments: {} }];
@@ -203,7 +203,7 @@ suite.define(() => {
     await events.final(answer);
     await events.chat("final", {
       role: "assistant",
-      content: [{ type: "text", text: notice, aurotroneStatusNotice: true }],
+      content: [{ type: "text", text: notice, maxStatusNotice: true }],
     });
     await stopButton(page).waitFor({ state: "hidden" });
 
@@ -279,7 +279,7 @@ suite.define(() => {
     }
     await page.waitForFunction(() => {
       const pane = document.querySelector<HTMLElement & { state?: { chatLoading: boolean } }>(
-        "aurotrone-chat-pane",
+        "max-chat-pane",
       );
       return pane?.state?.chatLoading === false;
     });

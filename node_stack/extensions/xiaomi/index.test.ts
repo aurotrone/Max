@@ -1,15 +1,15 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Context, Model } from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../test-support/message-fixtures.test-support.js";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
@@ -201,7 +201,7 @@ it.each([
   const route = {
     provider,
     modelId,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     api: "openai-completions",
   };
   const fallback = resolve(route);

@@ -1,4 +1,4 @@
-import { sha256StableValue } from "@aurotrone/normalization-core/node-crypto";
+import { sha256StableValue } from "@max/normalization-core/node-crypto";
 import type { WorkerCredentialRecord } from "./credential.js";
 import type { WorkerEnvironmentRecord } from "./environment-record.js";
 import type { WorkerEnvironmentAttachmentRecord } from "./session-attachment.js";

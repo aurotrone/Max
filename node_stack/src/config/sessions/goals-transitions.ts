@@ -48,7 +48,7 @@ export function accountSessionGoalUsage(
   }
   if (
     goal.tokenBudget !== undefined &&
-    (entry.agentHarnessId === undefined || entry.agentHarnessId === "aurotrone")
+    (entry.agentHarnessId === undefined || entry.agentHarnessId === "max")
   ) {
     return limitSessionGoalBudget(goal, now);
   }

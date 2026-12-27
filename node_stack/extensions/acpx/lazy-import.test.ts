@@ -1,17 +1,17 @@
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider } from "max/plugin-sdk/session-catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("acpx Pi session catalog lazy imports", () => {
   afterEach(() => {
     vi.doUnmock("./src/pi-session-catalog-runtime.js");
     vi.doUnmock("acpx/runtime");
-    vi.doUnmock("aurotrone/plugin-sdk/agent-harness-session-runtime");
+    vi.doUnmock("max/plugin-sdk/agent-harness-session-runtime");
     vi.resetModules();
   });
 
@@ -20,7 +20,7 @@ describe("acpx Pi session catalog lazy imports", () => {
       throw new Error("native model inspection loaded during registration");
     });
     // mock-isolation: importing the real runtime would defeat the cold-registration guard.
-    vi.doMock("aurotrone/plugin-sdk/agent-harness-session-runtime", () => {
+    vi.doMock("max/plugin-sdk/agent-harness-session-runtime", () => {
       throw new Error("session mutation runtime loaded during registration");
     });
     let runtimeImports = 0;
@@ -42,8 +42,8 @@ describe("acpx Pi session catalog lazy imports", () => {
 
     const { default: acpxPlugin } = await import("./index.js");
     const catalogs: SessionCatalogProvider[] = [];
-    const nodeCommands: AurotronePluginNodeHostCommand[] = [];
-    const nodePolicies: AurotronePluginNodeInvokePolicy[] = [];
+    const nodeCommands: MaxPluginNodeHostCommand[] = [];
+    const nodePolicies: MaxPluginNodeInvokePolicy[] = [];
     acpxPlugin.register(
       createTestPluginApi({
         id: "acpx",

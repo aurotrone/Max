@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { readExistingAgentSchemaMeta } from "../state/aurotrone-agent-db-schema-helpers.js";
+import { readExistingAgentSchemaMeta } from "../state/max-agent-db-schema-helpers.js";
 import { isErrno } from "./errors.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
@@ -23,7 +23,7 @@ import { recordStartupMigrationWarnings } from "./state-migrations.messages.js";
 import type { PreparedLegacySessionSurfaces } from "./state-migrations.session-surfaces.js";
 import type { LegacyStateDetection, MigrationMessages } from "./state-migrations.types.js";
 
-const LEGACY_AGENT_DATABASE_BASENAME = "aurotrone-agent.sqlite";
+const LEGACY_AGENT_DATABASE_BASENAME = "max-agent.sqlite";
 
 function legacyAgentInspectionFailure(subject: string, error: unknown) {
   return { status: "failed", warning: `Failed inspecting ${subject}: ${String(error)}` } as const;
@@ -135,7 +135,7 @@ export async function inspectLegacyAgentDirSource(
 export async function migrateLegacySessions(
   detected: LegacyStateDetection,
   options: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     legacySessionSurfaces: PreparedLegacySessionSurfaces;
   },
@@ -166,7 +166,7 @@ export async function migrateLegacySessions(
     import("./state-migrations.session-store.js"),
     import("./state-migrations.session-surfaces.js"),
   ]);
-  const env = { ...options.env, AUROTRONE_STATE_DIR: detected.stateDir };
+  const env = { ...options.env, MAX_STATE_DIR: detected.stateDir };
   if (
     preserveDeferredPluginSessionSource({
       cfg: options.cfg,
@@ -190,7 +190,7 @@ export async function migrateLegacySessions(
     return {
       changes,
       warnings: [
-        `Target sessions store unreadable; left untouched at ${detected.sessions.targetStorePath}. Repair the index, then rerun aurotrone doctor --fix.`,
+        `Target sessions store unreadable; left untouched at ${detected.sessions.targetStorePath}. Repair the index, then rerun max doctor --fix.`,
       ],
     };
   }
@@ -206,7 +206,7 @@ export async function migrateLegacySessions(
   }
   if (detected.sessions.targetStoreAliases.hasFinalSymlink) {
     warnings.push(
-      `Deferred legacy session migration in final-component symlink store ${detected.sessions.targetStorePath}; configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred legacy session migration in final-component symlink store ${detected.sessions.targetStorePath}; configure one canonical session.store path, then rerun max doctor --fix`,
     );
     return { changes, warnings };
   }
@@ -254,7 +254,7 @@ export async function migrateLegacySessions(
   }
   if (rejectedProtectedKeyCount > 0) {
     warnings.push(
-      `Refused legacy session migration because normalization rejected ${rejectedProtectedKeyCount} existing target session ${rejectedProtectedKeyCount === 1 ? "key" : "keys"}; left ${detected.sessions.targetStorePath} in place. Repair the conflicting rows, then rerun aurotrone doctor --fix.`,
+      `Refused legacy session migration because normalization rejected ${rejectedProtectedKeyCount} existing target session ${rejectedProtectedKeyCount === 1 ? "key" : "keys"}; left ${detected.sessions.targetStorePath} in place. Repair the conflicting rows, then rerun max doctor --fix.`,
     );
     return { changes, warnings };
   }
@@ -548,7 +548,7 @@ export async function migrateLegacyAgentDir(
         }
       }
       warnings.push(
-        `Could not finish legacy agent migration: ${String(error)}. Any remaining source is preserved at ${retainedRoot}. Rerun aurotrone doctor --fix after resolving this error.`,
+        `Could not finish legacy agent migration: ${String(error)}. Any remaining source is preserved at ${retainedRoot}. Rerun max doctor --fix after resolving this error.`,
       );
     } finally {
       if (preserveSource) {

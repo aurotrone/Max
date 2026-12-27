@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 
 export const REEF_REGISTRATION_NAMESPACE = "registration";
 export const REEF_REGISTRATION_IDENTITY_KEY = "identity";
@@ -80,7 +80,7 @@ function parseReefIdentityPendingRecord(value: unknown): ReefIdentityPendingReco
 
 function reefIdentityConflict(binding: ReefIdentityBinding): Error {
   return new Error(
-    `This Aurotrone state already holds the Reef identity @${binding.handle} on ${binding.relayUrl}. Re-register the same handle and relay.`,
+    `This Max state already holds the Reef identity @${binding.handle} on ${binding.relayUrl}. Re-register the same handle and relay.`,
   );
 }
 
@@ -114,7 +114,7 @@ export async function assertReefIdentityBinding(
   const existing = await loadReefIdentityBinding(runtime);
   if (!existing) {
     throw new Error(
-      "Reef identity binding is missing; run aurotrone doctor --fix or register this auro",
+      "Reef identity binding is missing; run max doctor --fix or register this auro",
     );
   }
   if (existing.handle !== binding.handle || existing.relayUrl !== binding.relayUrl) {

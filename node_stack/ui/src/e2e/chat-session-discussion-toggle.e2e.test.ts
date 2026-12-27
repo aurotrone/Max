@@ -58,7 +58,7 @@ suite.define(() => {
       await expect.poll(() => closeDiscussion.isVisible()).toBe(true);
       await expect
         .poll(() =>
-          page.locator("aurotrone-session-discussion").evaluate((node) => node.childElementCount),
+          page.locator("max-session-discussion").evaluate((node) => node.childElementCount),
         )
         .toBeGreaterThan(0);
       expect(await gateway.getRequests("session.discussion.open")).toHaveLength(0);
@@ -85,7 +85,7 @@ suite.define(() => {
             document.documentElement.dataset.hostMode = params.get("theme") || "dark";
             window.addEventListener("message", (event) => {
               if (event.source !== parent || event.origin !== params.get("hostOrigin")) return;
-              if (event.data?.type !== "aurotrone:widget-theme") return;
+              if (event.data?.type !== "max:widget-theme") return;
               document.documentElement.dataset.hostMode = event.data.mode;
               for (const [token, value] of Object.entries(event.data.tokens || {})) {
                 if (typeof value === "string") {
@@ -104,7 +104,7 @@ suite.define(() => {
           methodResponses: {
             "session.discussion.info": { state: "available" },
             "session.discussion.open": {
-              embedUrl: "https://discussion.example/embed/channel/T1/C1?aurotroneHostTheme=1",
+              embedUrl: "https://discussion.example/embed/channel/T1/C1?maxHostTheme=1",
               openUrl: "https://discussion.example/app/T1/C1",
               state: "open",
             },

@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { constants as osConstants } from "node:os";
 import path from "node:path";
 
-const unitName = "aurotrone-gateway.service";
+const unitName = "max-gateway.service";
 const unitPath = path.join(process.env.HOME, ".config/systemd/user", unitName);
 const loadedPath = `${unitPath}.loaded-unit`;
 const manager = "org.freedesktop.systemd1";
 const root = "/org/freedesktop/systemd1";
-const object = `${root}/unit/aurotrone_2dgateway_2eservice`;
+const object = `${root}/unit/max_2dgateway_2eservice`;
 
 function fail(message = "Unsupported survivor manager request or generated unit grammar.") {
   throw new Error(message);
@@ -486,8 +486,8 @@ function recordCaller(file, parentPid, action) {
     try {
       const argv = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
       const title = argv[0];
-      if (title === "aurotrone-doctor" || title === "aurotrone-update") {
-        roles.push(title.slice("aurotrone-".length));
+      if (title === "max-doctor" || title === "max-update") {
+        roles.push(title.slice("max-".length));
       } else if (
         path.basename(argv[1] ?? "") === "update-migrated-finalize.worker.js" &&
         argv[2] === "--post-core"
@@ -497,7 +497,7 @@ function recordCaller(file, parentPid, action) {
             fs
               .readFileSync(`/proc/${pid}/environ`, "utf8")
               .split("\0")
-              .includes("AUROTRONE_UPDATE_POST_CORE=1")
+              .includes("MAX_UPDATE_POST_CORE=1")
           ) {
             roles.push("update");
           }
@@ -527,7 +527,7 @@ function run() {
       "--pipe",
       "--wait",
       "--service-type=exec",
-      "--slice=app-aurotrone-update.slice",
+      "--slice=app-max-update.slice",
       "--property=KillMode=control-group",
       "--property=OOMPolicy=stop",
     ];

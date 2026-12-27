@@ -1,4 +1,4 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import type { Dispatcher } from "undici";
 import { logWarn } from "../../logger.js";
 import { captureEffectAuthority } from "../../shared/effect-authority.js";
@@ -131,7 +131,7 @@ type GuardedFetchPresetOptions = Omit<
 >;
 
 const DEFAULT_MAX_REDIRECTS = 3;
-const AUROTRONE_DEBUG_PROXY_ENABLED = "AUROTRONE_DEBUG_PROXY_ENABLED";
+const MAX_DEBUG_PROXY_ENABLED = "MAX_DEBUG_PROXY_ENABLED";
 
 function getRedirectVisitKey(url: string, init: RequestInit | undefined): string {
   return `${init?.method?.toUpperCase() ?? "GET"} ${url}`;
@@ -168,7 +168,7 @@ function resolveGuardedFetchMode(params: GuardedFetchOptions): GuardedFetchMode 
 }
 
 export function isManagedProxyActive(): boolean {
-  return process.env["AUROTRONE_PROXY_ACTIVE"] === "1";
+  return process.env["MAX_PROXY_ACTIVE"] === "1";
 }
 
 function assertExplicitProxySupportsPinnedDns(
@@ -238,7 +238,7 @@ function isAmbientGlobalFetch(params: {
 }
 
 async function prepareGuardedFetchCapture(params: GuardedFetchOptions, fetchImpl: FetchLike) {
-  if (params.capture === false || !isTruthyEnvValue(process.env[AUROTRONE_DEBUG_PROXY_ENABLED])) {
+  if (params.capture === false || !isTruthyEnvValue(process.env[MAX_DEBUG_PROXY_ENABLED])) {
     return { fetchImpl };
   }
   const { prepareHttpCaptureForTransport, resolveDebugProxyFetchTransport } =
@@ -620,7 +620,7 @@ async function fetchWithSsrFGuardInternal(
         }
         init.headers = headers;
 
-        // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.aurotrone.web-fetch-or-media-unbounded-response-read
+        // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.max.web-fetch-or-media-unbounded-response-read
         const bytes = new Uint8Array(await body.arrayBuffer());
         init.body = bytes;
         captureBody = captureAdmission.capture ? Buffer.from(bytes) : captureBody;

@@ -24,7 +24,7 @@ const SKILL_LIBRARY_TOOL_SPLIT: LegacyConfigMigrationSpec = {
   legacyRules: TOOL_POLICY_ROOTS.map((root) => ({
     path: [root],
     message:
-      'Tool policies cover skill_workshop but not the new skill_library tool for personal-library authoring; run "aurotrone doctor --fix" to keep equivalent access.',
+      'Tool policies cover skill_workshop but not the new skill_library tool for personal-library authoring; run "max doctor --fix" to keep equivalent access.',
     match: (_value, config) =>
       materializeSkillLibraryToolSplit(structuredClone(config)).paths.some(
         (path) => path.split(".")[0] === root,
@@ -45,7 +45,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TOOL_NAMES = [
     id: migration.id,
     legacyRules: TOOL_POLICY_ROOTS.map((root) => ({
       path: [root],
-      message: `Tool policies still rely on legacy ${migration.migration.legacyName} coverage; run "aurotrone doctor --fix" to preserve equivalent ${migration.migration.canonicalName} access.`,
+      message: `Tool policies still rely on legacy ${migration.migration.legacyName} coverage; run "max doctor --fix" to preserve equivalent ${migration.migration.canonicalName} access.`,
       match: (value) => findLegacyToolNamePaths(value, migration.migration, [root]).length > 0,
     })),
     apply: (raw, changes) => {

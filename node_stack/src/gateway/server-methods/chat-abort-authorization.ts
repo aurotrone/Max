@@ -1,11 +1,11 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { assertAdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import type { SubagentRequestSessionOrigin } from "../../agents/subagents/registry/subagent-exec-request-ownership.js";
 import { readGoalStarter } from "../../auto-reply/reply/goal-continuation.js";
 import { captureSessionEntryView } from "../../config/sessions/session-entry-view.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { isCurrentSessionControllerTurnInput } from "../../sessions/session-controller.context.js";
@@ -51,7 +51,7 @@ export type ChatAbortRequester = {
     assertCurrent: () => void;
   };
   managesSession?: (snapshot: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     canonicalKey: string;
     entry: SessionEntry;
   }) => boolean;

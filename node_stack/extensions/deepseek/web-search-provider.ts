@@ -1,8 +1,8 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/provider-web-search-contract";
 import { resolveDeepSeekModelKeyFallback } from "./model-credential.js";
 
 const CREDENTIAL_PATH = "plugins.entries.deepseek.config.webSearch.apiKey";
@@ -37,7 +37,7 @@ export function createDeepSeekWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["DEEPSEEK_API_KEY"],
     placeholder: "sk-...",
     signupUrl: "https://platform.deepseek.com/api_keys",
-    docsUrl: "https://docs.aurotrone.ai/providers/deepseek#web-search",
+    docsUrl: "https://docs.max.ai/providers/deepseek#web-search",
     autoDetectOrder: 80,
     credentialPath: CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

@@ -127,7 +127,7 @@ export function createWorktreeGcStallMonitor() {
         result.issueCount > result.issues.length &&
         `based on ${result.issues.length} of ${result.issueCount} issues`,
       top?.sample && `sample: ${top.sample}`,
-      "run aurotrone worktrees gc and inspect the listed issues",
+      "run max worktrees gc and inspect the listed issues",
     ]
       .filter(Boolean)
       .join("; ");

@@ -348,7 +348,7 @@ export async function updateGitRelease(params: GitReleaseParams, prepareOnly?: t
         cwd: prefix,
         durationMs: 0,
         exitCode: 1,
-        stderrTail: `${lost} ${commit ? `Rebuilding the commit it was built from (${commit.slice(0, 12)}) did not produce a verified release` : "The commit that serves is not recorded"}, so a switch could not back out to a working Gateway. This update changed nothing; do not restart the Gateway into the release link. Run \`aurotrone triage\` to have an agent rebuild a fallback from the serving commit, then run \`aurotrone update\` again.`,
+        stderrTail: `${lost} ${commit ? `Rebuilding the commit it was built from (${commit.slice(0, 12)}) did not produce a verified release` : "The commit that serves is not recorded"}, so a switch could not back out to a working Gateway. This update changed nothing; do not restart the Gateway into the release link. Run \`max triage\` to have an agent rebuild a fallback from the serving commit, then run \`max update\` again.`,
       });
       return {
         ...result("error", "git-release-fallback-unavailable"),
@@ -458,7 +458,7 @@ export async function updateGitRelease(params: GitReleaseParams, prepareOnly?: t
     const smoke = await runStep(
       step(
         "git-release-smoke",
-        [opts.releaseNode ?? process.execPath, path.join(releaseRoot, "aurotrone.mjs"), "--version"],
+        [opts.releaseNode ?? process.execPath, path.join(releaseRoot, "max.mjs"), "--version"],
         releaseRoot,
         defaultCommandEnv,
       ),
@@ -514,7 +514,7 @@ export async function updateGitRelease(params: GitReleaseParams, prepareOnly?: t
       pending: opts.deferReleaseActivation,
     });
   }
-  const legacySlot = path.join(packageReleaseGlobalRoot(prefix), "aurotrone");
+  const legacySlot = path.join(packageReleaseGlobalRoot(prefix), "max");
   const legacyTarget = packageReleaseLinkTarget(legacySlot, slot);
   const legacyEntry = await fs.lstat(legacySlot).catch(() => null);
   if (!opts.deferReleaseActivation && legacyEntry?.isSymbolicLink()) {

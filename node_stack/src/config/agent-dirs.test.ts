@@ -1,11 +1,11 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findDuplicateAgentDirs } from "./agent-dirs.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 describe("findDuplicateAgentDirs", () => {
   it("finds duplicate explicit dirs in keyed agent entries", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -22,23 +22,23 @@ describe("findDuplicateAgentDirs", () => {
 
   it.each([
     {
-      name: "AUROTRONE_HOME",
-      env: { AUROTRONE_HOME: "/srv/aurotrone-home", HOME: "/home/other" },
-      stateDir: "/srv/aurotrone-home/.aurotrone",
+      name: "MAX_HOME",
+      env: { MAX_HOME: "/srv/max-home", HOME: "/home/other" },
+      stateDir: "/srv/max-home/.max",
     },
     {
-      name: "AUROTRONE_STATE_DIR",
-      env: { AUROTRONE_STATE_DIR: "/srv/aurotrone-state", AUROTRONE_HOME: "/home/other" },
-      stateDir: "/srv/aurotrone-state",
+      name: "MAX_STATE_DIR",
+      env: { MAX_STATE_DIR: "/srv/max-state", MAX_HOME: "/home/other" },
+      stateDir: "/srv/max-state",
     },
     {
       name: "the supplied home resolver",
       env: {},
-      stateDir: "/srv/fallback-home/.aurotrone",
+      stateDir: "/srv/fallback-home/.max",
     },
   ])("detects a configured directory colliding with $name", ({ env, stateDir }) => {
     const agentDir = path.resolve(stateDir, "agents", "alpha", "agent");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { alpha: {}, beta: { agentDir } } },
     };
 

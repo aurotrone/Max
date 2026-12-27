@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runInNewContext } from "node:vm";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { stripNodeTypeScriptTypes } from "../helpers/node-toolchain.js";
 
@@ -14,7 +14,7 @@ const dispatchSource = stripNodeTypeScriptTypes(
 const candidate = "a".repeat(40);
 const publisher = "b".repeat(40);
 const options = {
-  repo: "aurotrone/aurotrone",
+  repo: "max/Max",
   tag: "v2026.9.1",
   outputDir: "/private/request with spaces",
   provider: "openai",
@@ -26,10 +26,10 @@ const options = {
 
 describe("candidate checklist retained dispatch recovery", () => {
   it.each([
-    ["aurotrone.full-release-dispatch/v2", "prepared", "intended"],
-    ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain"],
-    ["aurotrone.full-release-dispatch/v2", "attempted", "created"],
-    ["aurotrone.full-release-dispatch/v1", "prepared", "intended"],
+    ["max.full-release-dispatch/v2", "prepared", "intended"],
+    ["max.full-release-dispatch/v2", "prepared", "uncertain"],
+    ["max.full-release-dispatch/v2", "attempted", "created"],
+    ["max.full-release-dispatch/v1", "prepared", "intended"],
   ] as const)(
     "offers only the canonical recovery command for %s/%s/%s",
     (kind, phase, workflow) => {
@@ -42,7 +42,7 @@ describe("candidate checklist retained dispatch recovery", () => {
         run: null,
       };
       const dispatch = runInNewContext(dispatchSource, {
-        DEFAULT_REPO: "aurotrone/aurotrone",
+        DEFAULT_REPO: "max/Max",
         TOOLING_ROOT: "/trusted/publisher",
         process: { execPath: "/runtime/node" },
         existsSync: () => true,

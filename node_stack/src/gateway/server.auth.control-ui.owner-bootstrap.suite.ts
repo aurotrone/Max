@@ -27,9 +27,9 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { resolveSharedGatewaySessionGeneration } =
       await import("./server/ws-shared-generation.js");
     const { mutateConfigFile } = await import("../config/config.js");
-    const stateDir = process.env.AUROTRONE_STATE_DIR;
+    const stateDir = process.env.MAX_STATE_DIR;
     if (!stateDir) {
-      throw new Error("AUROTRONE_STATE_DIR must be set by the gateway test hooks");
+      throw new Error("MAX_STATE_DIR must be set by the gateway test hooks");
     }
     const workspace = path.join(stateDir, "owner-icon-workspace");
     await fs.mkdir(workspace, { recursive: true });
@@ -57,7 +57,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-control-ui-",
+      "max-bootstrap-control-ui-",
     );
 
     try {
@@ -101,7 +101,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
       wsBootstrap.close();
 
       const iconResponse = await fetch(
-        `http://127.0.0.1:${port}/__aurotrone__/workspace-icon/${encodeURIComponent(sessionKey)}`,
+        `http://127.0.0.1:${port}/__max__/workspace-icon/${encodeURIComponent(sessionKey)}`,
         { headers: { Authorization: `Bearer ${deviceToken}` } },
       );
       expect(iconResponse.status).toBe(200);
@@ -178,7 +178,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     testState.gatewayControlUi = { allowedOrigins: ["https://localhost"] };
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-control-ui-bounded-",
+      "max-bootstrap-control-ui-bounded-",
     );
 
     try {
@@ -237,7 +237,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { CONTROL_UI_OWNER_BOOTSTRAP_OPERATOR_SCOPES, CONTROL_UI_OWNER_BOOTSTRAP_PROFILE } =
       await import("../shared/device-bootstrap-profile.js");
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "aurotrone-control-ui-owner-upgrade-",
+      identityPrefix: "max-control-ui-owner-upgrade-",
       clientId: CONTROL_UI_CLIENT.id,
       clientMode: CONTROL_UI_CLIENT.mode,
       displayName: "control-ui-owner-upgrade",
@@ -252,7 +252,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     testState.gatewayControlUi = { allowedOrigins: ["https://localhost"] };
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath: secondIdentityPath } = await createOperatorIdentityFixture(
-      "aurotrone-control-ui-owner-upgrade-second-browser-",
+      "max-control-ui-owner-upgrade-second-browser-",
     );
 
     try {
@@ -345,7 +345,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-control-ui-missing-purpose-",
+      "max-bootstrap-control-ui-missing-purpose-",
     );
 
     try {
@@ -390,7 +390,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-control-ui-node-profile-",
+      "max-bootstrap-control-ui-node-profile-",
     );
 
     try {

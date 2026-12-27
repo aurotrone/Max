@@ -1,15 +1,15 @@
-import { voyageEmbeddingRequestFields } from "aurotrone/plugin-sdk/embedding-native-runtime";
+import { voyageEmbeddingRequestFields } from "max/plugin-sdk/embedding-native-runtime";
 import {
   mapBatchEmbeddingsByIndex,
   sanitizeEmbeddingCacheHeaders,
-} from "aurotrone/plugin-sdk/embedding-provider-adapter";
+} from "max/plugin-sdk/embedding-provider-adapter";
 import {
   createRemoteEmbeddingProvider,
   normalizeEmbeddingModelWithPrefixes,
   resolveRemoteEmbeddingClient,
   type MemoryEmbeddingProviderAdapter,
   type MemoryEmbeddingProviderCreateOptions,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import { runVoyageEmbeddingBatches } from "./embedding-batch.js";
 
 const DEFAULT_VOYAGE_EMBEDDING_MODEL = "voyage-4-large";

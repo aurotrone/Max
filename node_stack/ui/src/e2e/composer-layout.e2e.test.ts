@@ -187,18 +187,18 @@ suite.define(() => {
                 worktree: {
                   id: "composer-width",
                   branch: "feature/composer-width",
-                  repoRoot: "/workspace/aurotrone",
+                  repoRoot: "/workspace/max",
                 },
               },
             ],
             historyMessages: [{ role: "assistant", content: "Panels keep their space." }],
-            workspace: "/workspace/aurotrone",
+            workspace: "/workspace/max",
             workspaceGit: true,
             methodResponses: {
               "sessions.files.list": {
                 browser: { path: "", entries: [] },
                 files: [],
-                root: "/workspace/aurotrone",
+                root: "/workspace/max",
                 sessionKey,
               },
             },
@@ -324,7 +324,7 @@ suite.define(() => {
         .toMatch(/^\d+px$/u);
       await waitForLayoutSettled(page, ".chat-thread-inner, .agent-chat__composer-shell");
       const saved = await measure();
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         const pane = (await page.locator(".chat").first().boundingBox())!;
         const reply = (await page.locator(".chat-group.assistant").first().boundingBox())!;
         await page.screenshot({

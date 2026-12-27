@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { lstatSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile, readRegularFileSync, sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readRegularFile, readRegularFileSync, sameFileIdentity } from "@max/fs-safe/advanced";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isStandaloneRuntimeExecutable } from "../../cli-invocation.mjs";
 import { normalizeProfileName, resolveProfileStateDir } from "../cli/profile-utils.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
@@ -24,7 +24,7 @@ import { isBunRuntime, isNodeRuntime } from "./runtime-binary.js";
 import { resolveServiceEntrypointIndex, summarizeGatewayServiceLayout } from "./service-layout.js";
 import type { GatewayServiceInstallArgs } from "./service-types.js";
 
-const signature = "#!/bin/sh\n# Aurotrone managed terminal CLI\n";
+const signature = "#!/bin/sh\n# Max managed terminal CLI\n";
 type Snapshot = Awaited<ReturnType<typeof readRegularFile>> | undefined;
 
 async function snapshot(file: string): Promise<Snapshot> {
@@ -57,7 +57,7 @@ async function publish(
     mode,
     dirMode: "preserve",
     destinationHardlinks: "reject",
-    tempPrefix: ".aurotrone-terminal",
+    tempPrefix: ".max-terminal",
     assertBeforeMutation: () => {
       if (resolvePathViaExistingAncestorSync(file) !== physical) {
         throw new Error("terminal integration path changed during installation");
@@ -115,7 +115,7 @@ export async function installGatewayTerminalCli(params: {
       (isNodeRuntime(runtime) || isBunRuntime(runtime)) &&
       packageRoot &&
       packageEntrypoint &&
-      ["aurotrone.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js"].some(
+      ["max.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js"].some(
         (name) => path.join(packageRoot, name) === packageEntrypoint,
       );
     if (
@@ -129,7 +129,7 @@ export async function installGatewayTerminalCli(params: {
       return;
     }
     const home = resolveRequiredHomeDir(env);
-    const profile = normalizeProfileName(env.AUROTRONE_PROFILE) ?? "default";
+    const profile = normalizeProfileName(env.MAX_PROFILE) ?? "default";
     const state = resolveProfileStateDir(profile, env, () => home);
     const prefix = [
       ...command.programArguments.slice(0, index),
@@ -138,7 +138,7 @@ export async function installGatewayTerminalCli(params: {
     const contextual = prefix.map(quoteCliArg).join(" ") + " --profile " + profile;
     if (
       path.resolve(resolveStateDir(env)) !== state ||
-      path.resolve(resolveConfigPath(env)) !== path.join(state, "aurotrone.json")
+      path.resolve(resolveConfigPath(env)) !== path.join(state, "max.json")
     ) {
       warn(
         "Terminal default unchanged for custom state/config paths. Keep those environment overrides when running " +
@@ -146,8 +146,8 @@ export async function installGatewayTerminalCli(params: {
       );
       return;
     }
-    const launcher = path.join(state, "bin/aurotrone");
-    const terminal = path.join(home, ".aurotrone/bin/aurotrone");
+    const launcher = path.join(state, "bin/max");
+    const terminal = path.join(home, ".max/bin/max");
     const existing = await lstatIfExists(launcher);
     const previous = existing?.isFile() ? await snapshot(launcher) : undefined;
     if (existing && !previous?.buffer.toString("utf8").startsWith(signature)) {
@@ -161,7 +161,7 @@ export async function installGatewayTerminalCli(params: {
       }
       searchPath.push(dir);
     }
-    const selected = await resolveExecutablePathAsync("aurotrone", {
+    const selected = await resolveExecutablePathAsync("max", {
       env: { ...env, PATH: searchPath.join(path.delimiter) },
       useCache: false,
     });
@@ -173,9 +173,9 @@ export async function installGatewayTerminalCli(params: {
     if (!terminalExists) {
       for (const name of await fs.readdir(home)) {
         if (
-          (name === ".aurotrone" || name.startsWith(".aurotrone-")) &&
+          (name === ".max" || name.startsWith(".max-")) &&
           path.join(home, name) !== state &&
-          (await lstatIfExists(path.join(home, name, "aurotrone.json")))
+          (await lstatIfExists(path.join(home, name, "max.json")))
         ) {
           otherConfigured = true;
           break;
@@ -191,9 +191,9 @@ export async function installGatewayTerminalCli(params: {
       );
       return;
     }
-    const sqlite = command.environment?.AUROTRONE_SQLITE_LIBRARY?.trim();
-    const sqliteLine = sqlite ? `export AUROTRONE_SQLITE_LIBRARY=${quoteCliArg(sqlite)}\n` : "";
-    const shim = `${signature}export AUROTRONE_PROFILE="\${AUROTRONE_PROFILE:-${profile}}"\n${sqliteLine}exec ${prefix.map(quoteCliArg).join(" ")} "$@"\n`;
+    const sqlite = command.environment?.MAX_SQLITE_LIBRARY?.trim();
+    const sqliteLine = sqlite ? `export MAX_SQLITE_LIBRARY=${quoteCliArg(sqlite)}\n` : "";
+    const shim = `${signature}export MAX_PROFILE="\${MAX_PROFILE:-${profile}}"\n${sqliteLine}exec ${prefix.map(quoteCliArg).join(" ")} "$@"\n`;
     if (previous?.buffer.toString("utf8") !== shim || (previous.stat.mode & 0o777) !== 0o755) {
       await publish(launcher, home, previous, shim, 0o755);
     }
@@ -243,7 +243,7 @@ export async function installDesktopTerminalPath(
   if (!home) {
     throw new Error("HOME is not set");
   }
-  const expected = path.join(home, ".aurotrone/bin", windows ? "aurotrone.cmd" : "aurotrone");
+  const expected = path.join(home, ".max/bin", windows ? "max.cmd" : "max");
   const metadata = await lstatIfExists(launcher);
   if (
     launcher !== expected ||
@@ -254,7 +254,7 @@ export async function installDesktopTerminalPath(
   }
   const bytes = await readRegularFile({ filePath: launcher, maxBytes: 65536 });
   const marker = decodeUtf8Input(bytes.buffer, launcher).split(/\r?\n/)[1];
-  const prefix = windows ? "@rem # Aurotrone-Tauri runtime v1 " : "# Aurotrone-Tauri runtime v1 ";
+  const prefix = windows ? "@rem # Max-Tauri runtime v1 " : "# Max-Tauri runtime v1 ";
   const selection: unknown = marker?.startsWith(prefix)
     ? JSON.parse(marker.slice(prefix.length))
     : undefined;
@@ -272,7 +272,7 @@ export async function installDesktopTerminalPath(
   ) {
     throw new Error("Terminal PATH setup requires the CLI currently qualified by the desktop app.");
   }
-  const selected = await resolveExecutablePathAsync("aurotrone", {
+  const selected = await resolveExecutablePathAsync("max", {
     env: { ...env, PATH: resolveEnvironmentValue(env, "PATH") ?? "" },
     useCache: false,
   });
@@ -280,11 +280,11 @@ export async function installDesktopTerminalPath(
     return "Terminal default unchanged; keeping the existing selected CLI: " + selected;
   }
   const profileHome = resolveRequiredHomeDir(env);
-  if (!(await lstatIfExists(path.join(profileHome, ".aurotrone/aurotrone.json")))) {
+  if (!(await lstatIfExists(path.join(profileHome, ".max/Max.json")))) {
     for (const directory of (await fs.readdir(profileHome).catch(ignoreMissingPath)) ?? []) {
       if (
-        directory.startsWith(".aurotrone-") &&
-        (await lstatIfExists(path.join(profileHome, directory, "aurotrone.json")))
+        directory.startsWith(".max-") &&
+        (await lstatIfExists(path.join(profileHome, directory, "max.json")))
       ) {
         return "Terminal default unchanged; another profile is configured.";
       }
@@ -320,9 +320,9 @@ export async function installDesktopTerminalPath(
       "    $key.SetValue('Path', $next, $kind)",
       "  }",
       "} finally { $key.Dispose() }",
-      "Add-Type -Namespace Aurotrone -Name TerminalEnvironment -MemberDefinition '[System.Runtime.InteropServices.DllImport(\"user32.dll\", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, string lParam, uint flags, uint timeout, out System.IntPtr result);'",
+      "Add-Type -Namespace Max -Name TerminalEnvironment -MemberDefinition '[System.Runtime.InteropServices.DllImport(\"user32.dll\", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, string lParam, uint flags, uint timeout, out System.IntPtr result);'",
       "$result = [IntPtr]::Zero",
-      "if ([Aurotrone.TerminalEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 5000, [ref]$result) -eq [IntPtr]::Zero) { throw 'User PATH saved, but environment notification failed. Sign out and back in before opening a terminal.' }",
+      "if ([Max.TerminalEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 5000, [ref]$result) -eq [IntPtr]::Zero) { throw 'User PATH saved, but environment notification failed. Sign out and back in before opening a terminal.' }",
     ].join("\n");
     execFileSync(
       getWindowsPowerShellExePath(env),
@@ -394,8 +394,8 @@ async function installShellPath(params: {
       const current = previous ? decodeUtf8Input(previous.buffer, target.file) : "";
       const line =
         target.shell === "fish"
-          ? "if not type -q aurotrone; fish_add_path --path --append -- " + fishPath + "; end"
-          : 'if ! command -v aurotrone >/dev/null 2>&1; then export PATH="$PATH":' +
+          ? "if not type -q max; fish_add_path --path --append -- " + fishPath + "; end"
+          : 'if ! command -v max >/dev/null 2>&1; then export PATH="$PATH":' +
             quoteCliArg(bin) +
             "; fi";
       if (current.split("\n").includes(line)) {

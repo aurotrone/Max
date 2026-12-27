@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import express from "express";
 import type { BrowserContext, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ import { registerBrowserRoutes } from "./index.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
-describe.runIf(process.env.AUROTRONE_BROWSER_ACTION_ERRORS_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_ACTION_ERRORS_E2E === "1")(
   "Chromium action errors through the browser client",
   () => {
     let context: BrowserContext;
@@ -53,7 +53,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_ACTION_ERRORS_E2E === "1")(
       });
       const fixturePort = await listenOnLoopback(fixture);
       ({ context, cdpUrl } = await launchChromium(
-        tempDirs.make("aurotrone-browser-action-errors-"),
+        tempDirs.make("max-browser-action-errors-"),
       ));
       page = context.pages()[0] ?? (await context.newPage());
       await page.goto(`http://127.0.0.1:${fixturePort}`);

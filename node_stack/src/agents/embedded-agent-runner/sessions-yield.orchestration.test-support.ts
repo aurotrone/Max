@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createSubagentRunRecord } from "../subagent-test-fixtures.test-helpers.js";
 import type { SubagentRunRecord } from "../subagents/registry/subagent-registry.types.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
@@ -18,7 +18,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 describe("sessions_yield orchestration", () => {
@@ -36,9 +36,9 @@ describe("sessions_yield orchestration", () => {
   });
 
   it.each([
-    { spawnOnRetry: false, agentHarnessId: "aurotrone", outerCandidate: false },
+    { spawnOnRetry: false, agentHarnessId: "max", outerCandidate: false },
     { spawnOnRetry: true, agentHarnessId: "codex", outerCandidate: false },
-    { spawnOnRetry: true, agentHarnessId: "aurotrone", outerCandidate: true },
+    { spawnOnRetry: true, agentHarnessId: "max", outerCandidate: true },
   ])(
     "preserves child ownership through transient retries ($agentHarnessId, new child: $spawnOnRetry, candidate: $outerCandidate)",
     async ({ spawnOnRetry, agentHarnessId, outerCandidate }) => {
@@ -221,7 +221,7 @@ describe("sessions_yield orchestration", () => {
       async (registration) => {
         const registry = await import("../subagents/registry/subagent-registry.test-helpers.js");
         const { createRequesterYieldCallback } =
-          await import("../aurotrone-tools.requester-yield.js");
+          await import("../max-tools.requester-yield.js");
         const { createSessionsYieldTool } = await import("../tools/sessions-yield-tool.js");
         const { buildEmbeddedRunPayloads } =
           await vi.importActual<typeof import("./run/payloads.js")>("./run/payloads.js");
@@ -384,7 +384,7 @@ describe("sessions_yield orchestration", () => {
   });
 
   it("does not announce a scheduler-owned yield as the automation's reply", async () => {
-    const { createRequesterYieldCallback } = await import("../aurotrone-tools.requester-yield.js");
+    const { createRequesterYieldCallback } = await import("../max-tools.requester-yield.js");
     const { createSessionsYieldTool } = await import("../tools/sessions-yield-tool.js");
     const params = { ...createOverflowRunParams(state), runId: "scheduled-turn" };
     mockedRunEmbeddedAttempt.mockImplementationOnce(async () => {

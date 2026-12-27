@@ -7,8 +7,8 @@ import { writeJsonFile } from "../../../helpers/temp-repo.js";
 
 const AUROHUB_CHECK = resolve("scripts/plugin-aurohub-release-check.ts");
 const NPM_CHECK = resolve("scripts/plugin-npm-release-check.ts");
-const REPOSITORY_URL = "https://github.com/aurotrone/aurotrone";
-const PACKAGE_NAME = "@aurotrone/demo-plugin";
+const REPOSITORY_URL = "https://github.com/max/Max";
+const PACKAGE_NAME = "@max/demo-plugin";
 const INITIAL_VERSION = "2026.8.3";
 const tsxImport = import.meta.resolve("../../../../scripts/tsx.mjs");
 const tempDirs: string[] = [];
@@ -38,10 +38,10 @@ function packageManifest(options: FixtureOptions = {}) {
     version,
     type: "module",
     repository: { type: "git", url: options.repositoryUrl ?? REPOSITORY_URL },
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       ...(options.includePluginApi === false ? {} : { compat: { pluginApi: `>=${version}` } }),
-      ...(options.includeBuildVersion === false ? {} : { build: { aurotroneVersion: version } }),
+      ...(options.includeBuildVersion === false ? {} : { build: { maxVersion: version } }),
       install: { npmSpec: PACKAGE_NAME },
       release: { publishToAuroHub: true, publishToNpm: true },
     },
@@ -49,11 +49,11 @@ function packageManifest(options: FixtureOptions = {}) {
 }
 
 function createPluginRepo(options: FixtureOptions = {}) {
-  const repoDir = makeTempRepoRoot(tempDirs, "aurotrone-aurohub-policy-");
+  const repoDir = makeTempRepoRoot(tempDirs, "max-aurohub-policy-");
   const packageDir = join(repoDir, "extensions", "demo-plugin");
   mkdirSync(packageDir, { recursive: true });
   writeJsonFile(join(repoDir, "package.json"), {
-    name: "aurotrone-release-policy-fixture",
+    name: "max-release-policy-fixture",
     private: true,
   });
   writeFileSync(join(repoDir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n", "utf8");
@@ -70,7 +70,7 @@ function commitFixture(repoDir: string, message: string) {
   git(repoDir, ["add", "."]);
   git(repoDir, [
     "-c",
-    "user.name=Aurotrone Test",
+    "user.name=Max Test",
     "-c",
     "user.email=test@example.invalid",
     "commit",
@@ -124,7 +124,7 @@ it("validates package identity, version, and extension metadata through both rel
 
 it("requires the canonical repository provenance for AuroHub and npm publishing", () => {
   const repoDir = createPluginRepo({
-    repositoryUrl: "https://example.invalid/not-aurotrone",
+    repositoryUrl: "https://example.invalid/not-max",
   });
   expectInvalidChecks(repoDir, [
     `package.json repository.url must be "${REPOSITORY_URL}" so npm provenance can validate GitHub trusted publishing`,
@@ -138,8 +138,8 @@ it("requires the external code plugin compatibility and build contract", () => {
   });
 
   expectInvalidChecks(repoDir, [
-    "aurotrone.compat.pluginApi is required for external code plugin packages.",
-    "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
+    "max.compat.pluginApi is required for external code plugin packages.",
+    "max.build.maxVersion is required for external code plugin packages.",
   ]);
 });
 

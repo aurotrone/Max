@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isHelpOrVersionInvocation } from "../cli/argv-invocation.js";
 import {
   getCommandPositionalsWithRootOptions,
@@ -9,7 +9,7 @@ import {
 } from "../infra/cli-root-options.js";
 import { isEnvAssignmentToken, resolveCarrierCommandArgv } from "../infra/command-carriers.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { readPackageName } from "../infra/package-json.js";
 import { realpathOrResolve } from "../infra/path-existence.js";
 import {
@@ -29,7 +29,7 @@ import { resolveGeneratedEnvWrapperLayout } from "./launchd-plist.js";
 import { resolveRuntimeScriptPosition } from "./runtime-binary.js";
 import { parseSystemdExecStart, splitSystemdLogicalLines } from "./systemd-unit.js";
 
-export const EXTRA_MARKERS = ["aurotrone", "aurotrone"] as const;
+export const EXTRA_MARKERS = ["max", "max"] as const;
 
 export type Marker = (typeof EXTRA_MARKERS)[number];
 
@@ -83,8 +83,8 @@ function classifyGatewayCommand(programArguments: string[]): "run" | "maintenanc
     return "run";
   }
   const { args, entryIndex } = command;
-  const identity = classifyAurotroneArgv(args, { command: "gateway" });
-  return identity.kind === "aurotrone" && identity.entryIndex === entryIndex ? "maintenance" : "run";
+  const identity = classifyMaxArgv(args, { command: "gateway" });
+  return identity.kind === "max" && identity.entryIndex === entryIndex ? "maintenance" : "run";
 }
 
 export function hasGatewaySubcommandArg(programArguments: string[]): boolean {
@@ -123,8 +123,8 @@ export function detectMarkerLineWithGateway(contents: string): Marker | null {
 export function hasGatewayServiceMarker(value: unknown): boolean {
   const environment = asOptionalRecord(value);
   return (
-    environment?.AUROTRONE_SERVICE_MARKER === GATEWAY_SERVICE_MARKER &&
-    environment.AUROTRONE_SERVICE_KIND === GATEWAY_SERVICE_KIND
+    environment?.MAX_SERVICE_MARKER === GATEWAY_SERVICE_MARKER &&
+    environment.MAX_SERVICE_KIND === GATEWAY_SERVICE_KIND
   );
 }
 
@@ -193,30 +193,30 @@ export async function detectGatewayLauncherMarker(
   const entry = normalizeLowercaseStringOrEmpty(script);
   const dist = /\/dist\/(?:entry|index)\.m?js$/u.test(entry);
   const launcher = path.posix.basename(entry);
-  if (script && (dist || launcher === "aurotrone" || launcher === "aurotrone.mjs")) {
+  if (script && (dist || launcher === "max" || launcher === "max.mjs")) {
     const root = dist ? path.dirname(path.dirname(script)) : path.dirname(script);
     const name = await readPackageName(root);
     if (name) {
-      return name === "aurotrone" || name === "aurotrone" ? name : null;
+      return name === "max" || name === "max" ? name : null;
     }
-    if (platform === "darwin" && dist && root.endsWith("/node_modules/aurotrone")) {
-      return "aurotrone";
+    if (platform === "darwin" && dist && root.endsWith("/node_modules/max")) {
+      return "max";
     }
   }
-  if (rawEntry.includes("aurotrone") || entry.includes("aurotrone")) {
-    return "aurotrone";
+  if (rawEntry.includes("max") || entry.includes("max")) {
+    return "max";
   }
-  return rawEntry.includes("aurotrone") || entry.includes("aurotrone") ? "unverified" : null;
+  return rawEntry.includes("max") || entry.includes("max") ? "unverified" : null;
 }
 
-export function isAurotroneGatewayTaskName(name: string): boolean {
+export function isMaxGatewayTaskName(name: string): boolean {
   const stripped = normalizeLowercaseStringOrEmpty(name).replace(/^\\+/, "");
   const defaultName = normalizeLowercaseStringOrEmpty(resolveGatewayWindowsTaskName());
-  return stripped === defaultName || /^aurotrone gateway \(.+\)$/.test(stripped);
+  return stripped === defaultName || /^max gateway \(.+\)$/.test(stripped);
 }
 
 const WINDOWS_GATEWAY_RECOVERY_ALIAS =
-  /^aurotrone-gateway-recovery(?:-[a-z0-9](?:[a-z0-9-]{0,13}[a-z0-9])?)?\.exe$/i;
+  /^max-gateway-recovery(?:-[a-z0-9](?:[a-z0-9-]{0,13}[a-z0-9])?)?\.exe$/i;
 
 function isWindowsGatewayRecoveryExecutable(command: string): boolean {
   const executable = command.trim().replace(/^"+|"+$/g, "");
@@ -284,18 +284,18 @@ export async function classifyWindowsRecoveryTask(
 
 export function detectWindowsServiceExecutionMarker(args: string[], cwd?: string): Marker | null {
   if (
-    classifyAurotroneArgv(args, { command: "gateway", cwd }).kind === "aurotrone" ||
-    classifyAurotroneArgv(args, { command: "node", cwd }).kind === "aurotrone"
+    classifyMaxArgv(args, { command: "gateway", cwd }).kind === "max" ||
+    classifyMaxArgv(args, { command: "node", cwd }).kind === "max"
   ) {
-    return "aurotrone";
+    return "max";
   }
   const command = normalizeLowercaseStringOrEmpty(args.join("\n"));
-  if (command.includes("aurotrone")) {
-    return "aurotrone";
+  if (command.includes("max")) {
+    return "max";
   }
-  return command.includes("aurotrone") &&
+  return command.includes("max") &&
     args.some((arg) => /^(?:gateway|node)$/.test(normalizeLowercaseStringOrEmpty(arg)))
-    ? "aurotrone"
+    ? "max"
     : null;
 }
 
@@ -318,5 +318,5 @@ export function detectLauncherGatewayMarker(contents: string): Marker | null {
       return marker;
     }
   }
-  return hasGatewayServiceMarker(environment) ? "aurotrone" : null;
+  return hasGatewayServiceMarker(environment) ? "max" : null;
 }

@@ -34,12 +34,12 @@ const report: SessionSystemPromptReport = {
   generatedAt: 1,
   sessionId: "context-instance",
   sessionKey,
-  workspaceDir: "/projects/aurotrone",
+  workspaceDir: "/projects/max",
   systemPrompt: { chars: 40000, projectContextChars: 16000, nonProjectContextChars: 24000 },
   injectedWorkspaceFiles: [
     workspaceFile("/workspace/AGENTS.md", "/workspace", "agent-workspace", 12000),
     workspaceFile("/workspace/USER.md", "/workspace", "agent-workspace", 2000),
-    workspaceFile("/projects/aurotrone/AGENTS.md", "/projects/aurotrone", "execution-project", 2000),
+    workspaceFile("/projects/max/AGENTS.md", "/projects/max", "execution-project", 2000),
   ],
   skills: {
     promptChars: 8000,
@@ -52,7 +52,7 @@ const report: SessionSystemPromptReport = {
     listChars: 0,
     schemaChars: 12000,
     entries: [
-      { name: "exec", source: "aurotrone", summaryChars: 800, schemaChars: 8000 },
+      { name: "exec", source: "max", summaryChars: 800, schemaChars: 8000 },
       {
         name: "read_docs",
         source: "mcp",
@@ -474,7 +474,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
       await page.locator(".context-ring").filter({ visible: true }).click();
       await page.getByRole("button", { name: "View context", exact: true }).click();
-      const context = page.locator("aurotrone-chat-context-panel .chat-context-panel");
+      const context = page.locator("max-chat-context-panel .chat-context-panel");
       await context.locator('[data-context-category="messages"]').click();
       const steps = context.locator('[data-context-section="messages"]');
       await steps.getByText("Since your last message", { exact: true }).waitFor();
@@ -520,7 +520,7 @@ suite.define(() => {
             worktree: {
               id: "context-breakdown",
               branch: "feature/context-breakdown",
-              repoRoot: "/workspace/aurotrone",
+              repoRoot: "/workspace/max",
             },
             model: "demo-model",
             modelProvider: "example",
@@ -561,7 +561,7 @@ suite.define(() => {
       const details = await openChatDetails(page);
       expect(
         await page
-          .locator(".context-usage__popover, aurotrone-chat-context-panel")
+          .locator(".context-usage__popover, max-chat-context-panel")
           .filter({ visible: true })
           .count(),
       ).toBe(0);
@@ -591,7 +591,7 @@ suite.define(() => {
       expect(summarySegments).toHaveLength(5);
       await summary.getByRole("button", { name: "View context", exact: true }).click();
       await summary.waitFor({ state: "hidden" });
-      const panel = page.locator("aurotrone-chat-context-panel");
+      const panel = page.locator("max-chat-context-panel");
       const context = panel.locator(".chat-context-panel");
       await context.locator('[data-context-category="files"]').click();
       await context
@@ -625,8 +625,8 @@ suite.define(() => {
         await context.locator('[data-context-section="files"] .chat-context__entry').count(),
       ).toBe(3);
       await context.getByText("Agent workspace", { exact: true }).waitFor();
-      await context.getByText("Project · aurotrone", { exact: true }).waitFor();
-      await context.locator('[title="/projects/aurotrone/AGENTS.md"]').waitFor();
+      await context.getByText("Project · max", { exact: true }).waitFor();
+      await context.locator('[title="/projects/max/AGENTS.md"]').waitFor();
       await context.locator('[data-context-details="deferred"]').waitFor();
       await context.getByRole("button", { name: "Compact", exact: true }).waitFor();
       await context.locator('[title="/workspace/AGENTS.md"]').scrollIntoViewIfNeeded();
@@ -693,7 +693,7 @@ suite.define(() => {
       );
       if (width > 900) {
         const draft = page.locator(
-          'aurotrone-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox > textarea',
+          'max-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox > textarea',
         );
         await draft.fill("Keep this unsent draft");
         const beforeCompact = await gateway.deferNext("sessions.compact", { key: sessionKey });

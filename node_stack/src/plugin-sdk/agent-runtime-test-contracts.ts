@@ -23,10 +23,10 @@ export {
   createRequiredExecRuntimeContract,
   createTerminalPresentationContractTool,
   installCodexToolResultMiddleware,
-  installAurotroneOwnedToolHooks,
-  resetAurotroneOwnedToolHooks,
+  installMaxOwnedToolHooks,
+  resetMaxOwnedToolHooks,
   textToolResult,
-} from "./test-helpers/agents/aurotrone-owned-tool-runtime-contract.js";
+} from "./test-helpers/agents/max-owned-tool-runtime-contract.js";
 export {
   createContractRunResult,
   OUTCOME_FALLBACK_RUNTIME_CONTRACT,

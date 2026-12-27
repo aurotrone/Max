@@ -1,7 +1,7 @@
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import {
   assertStableProviderPrefix,
@@ -15,9 +15,9 @@ import * as hostMemory from "../infra/host-memory.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import { cacheRunnerConfig, providerResponse } from "./embedded-agent-runner.wire.test-support.js";
@@ -46,7 +46,7 @@ const maxTokens = 731;
 const minute = 60_000;
 const beforeMidnight = Date.parse("2026-12-16T23:50:00Z");
 
-function idleConfig(state: AurotroneTestState, promptHook = "") {
+function idleConfig(state: MaxTestState, promptHook = "") {
   const pluginId = "idle-proof";
   const plugin = writeTempPlugin({
     dir: state.path("plugins"),
@@ -90,7 +90,7 @@ it.for(["valid", "malformed", "restored-cold", "restored-warm", "code-mode", "re
   "uses only warm forks for a %s idle checkpoint and commits only accepted work after expiry",
   { timeout: 180_000 },
   async (reply, { signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "idle-prefix",
         env: { ANTHROPIC_API_KEY: undefined, ANTHROPIC_AUTH_TOKEN: undefined },
@@ -111,7 +111,7 @@ it.for(["valid", "malformed", "restored-cold", "restored-warm", "code-mode", "re
           agentId: "main",
           sessionId,
           sessionKey,
-          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "max-agent.sqlite"),
         });
         const key = promptCacheKeepWarmCandidateKey(target.agentId, sessionKey);
         const host = getAiTransportHost();
@@ -137,7 +137,7 @@ it.for(["valid", "malformed", "restored-cold", "restored-warm", "code-mode", "re
               config,
               provider,
               model,
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
               modelSelectionLocked: true,
               codeModeOverride: code,
               thinkLevel: "off",
@@ -358,7 +358,7 @@ it(
   "uses the foreground replacement in the overflow checkpoint before retrying",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "overflow-hook",
         env: { ANTHROPIC_API_KEY: undefined, ANTHROPIC_AUTH_TOKEN: undefined },
@@ -458,7 +458,7 @@ it(
             config,
             provider,
             model,
-            agentHarnessRuntimeOverride: "aurotrone",
+            agentHarnessRuntimeOverride: "max",
             modelSelectionLocked: true,
             codeModeOverride: false,
             thinkLevel: "off",

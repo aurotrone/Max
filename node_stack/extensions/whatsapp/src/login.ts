@@ -1,8 +1,8 @@
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { logInfo } from "aurotrone/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger, success, defaultRuntime, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { logInfo } from "max/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger, success, defaultRuntime, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { restoreCredsFromBackupIfNeeded } from "./auth-store.js";
 import { closeWaSocket, waitForWhatsAppLoginResult } from "./connection-controller.js";
@@ -136,7 +136,7 @@ export async function loginWeb(
     if (result.outcome === "logged-out") {
       runtime.error(
         danger(
-          `WhatsApp reported the session is logged out. Cleared cached web session; please rerun ${formatCliCommand("aurotrone channels login")} and scan the QR again.`,
+          `WhatsApp reported the session is logged out. Cleared cached web session; please rerun ${formatCliCommand("max channels login")} and scan the QR again.`,
         ),
       );
       throw new Error("Session logged out; cache cleared. Re-run login.", {

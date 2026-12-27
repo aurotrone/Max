@@ -22,7 +22,7 @@ import type { SessionEntryCohortReader } from "../config/sessions/session-entry-
 import type { AgentRunDelegatedAuthority } from "../infra/agent-run-authority.types.js";
 import type { DiagnosticEmbeddedRunOwner } from "../infra/diagnostic-model-request-provenance.js";
 import type { Deferred, createDeferredCore } from "../shared/deferred.js";
-import type { AurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type {
   ReplyOperationState,
@@ -113,7 +113,7 @@ type ReplyMessageInjectionOwner = {
 };
 
 export const replyMessageInjectionTargetOwner = Symbol.for(
-  "aurotrone.sessionController.messageInjectionTargetOwner",
+  "max.sessionController.messageInjectionTargetOwner",
 );
 export type ReplyMessageInjectionTarget = {
   readonly [replyMessageInjectionTargetOwner]: ReplyMessageInjectionOwner;
@@ -122,7 +122,7 @@ export type ReplyMessageInjectionTarget = {
 };
 
 export const replyRunInterruptTargetOperation = Symbol.for(
-  "aurotrone.sessionController.interruptTargetOperation",
+  "max.sessionController.interruptTargetOperation",
 );
 export type ReplyRunInterruptTarget = {
   readonly [replyRunInterruptTargetOperation]: ReplyOperation;
@@ -236,7 +236,7 @@ export class AmbiguousSessionControllerError extends Error {
 
   constructor(matches: readonly SessionControllerEntry[]) {
     super(
-      "Aurotrone found conflicting session records and couldn’t tell which session to use. Try again in a moment.",
+      "Max found conflicting session records and couldn’t tell which session to use. Try again in a moment.",
     );
     this.#workSessionKeys = matches.flatMap(({ lifecycle }) =>
       Array.from(lifecycle?.effects ?? [], (effect) => effect.ref.target.sessionKey),
@@ -280,7 +280,7 @@ export class ReplyRunSuccessorAdmissionBlockedError extends Error {
 }
 
 export const sessionControllerOperationState = Symbol.for(
-  "aurotrone.sessionController.operationState",
+  "max.sessionController.operationState",
 );
 export type SessionControllerTurnKind = ReplyTurnKind | "direct";
 
@@ -314,24 +314,24 @@ export type ReplyRunAdmissionSource = {
   sessionId: string;
   sessionIds: Set<string>;
   operation: ReplyOperation;
-  databaseIdentity?: AurotroneAgentDatabaseIdentity;
+  databaseIdentity?: MaxAgentDatabaseIdentity;
 };
 
 export type ReplyRunCompletionObservation = {
   changed: boolean;
-  sources: Map<AurotroneAgentDatabaseIdentity | undefined, ReplyRunAdmissionSource>;
+  sources: Map<MaxAgentDatabaseIdentity | undefined, ReplyRunAdmissionSource>;
 };
 
 export type ReplyRunAdmissionBarrier = {
   settled: Promise<void>;
   subscribeSettled: (listener: () => void) => () => void;
   source: ReplyRunAdmissionSource;
-  sources: Map<AurotroneAgentDatabaseIdentity | undefined, ReplyRunAdmissionSource>;
+  sources: Map<MaxAgentDatabaseIdentity | undefined, ReplyRunAdmissionSource>;
 };
 
 export type ReplyOperationAdmission = {
   lease?: SessionEffectRef;
-  readonly databaseIdentity?: AurotroneAgentDatabaseIdentity;
+  readonly databaseIdentity?: MaxAgentDatabaseIdentity;
   databaseClaim?: SessionAdmissionDatabaseClaim;
   reader?: SessionEntryCohortReader;
   resolveReader?: () => SessionEntryCohortReader | undefined;
@@ -645,7 +645,7 @@ export type SessionControllerWithdrawalHold = (() => void) & {
   cancel(assertCurrent: () => void, reason?: unknown): boolean;
 };
 
-export const inputCancellation = Symbol.for("aurotrone.sessionControllerInputCancellation");
+export const inputCancellation = Symbol.for("max.sessionControllerInputCancellation");
 
 export type FollowupRun = FollowupRunPayload & {
   /** @internal Host-only fallback eligibility; false preserves a caller without a profile grant. */
@@ -710,7 +710,7 @@ export type ReplyOperationRunState = {
   continueStalledTurn?: (guidance?: string, owner?: ReplyOperation) => boolean;
 };
 
-export const embeddedRunCleanupAttachment = Symbol("aurotrone.embeddedRunCleanupAttachment");
+export const embeddedRunCleanupAttachment = Symbol("max.embeddedRunCleanupAttachment");
 
 export type EmbeddedAgentQueueHandle = {
   kind?: "embedded";

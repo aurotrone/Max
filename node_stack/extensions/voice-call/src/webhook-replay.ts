@@ -1,8 +1,8 @@
-import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { createDedupeCache } from "max/plugin-sdk/dedupe-runtime";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 
 const REPLAY_WINDOW_MS = 10 * 60 * 1000;
 const REPLAY_CACHE_MAX_ENTRIES = 10_000;

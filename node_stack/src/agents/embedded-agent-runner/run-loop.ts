@@ -1,4 +1,4 @@
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
 import { resolveContextEngineOwnerPluginId } from "../../context-engine/registry.js";
 import { buildContextEngineRuntimeSettings } from "../../context-engine/runtime-settings.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
@@ -524,7 +524,7 @@ export async function runPreparedEmbeddedLoop(
             resolveContextEngineOwnerPluginId(contextEngine),
           buildRuntimeSettings: (settingsParams) =>
             buildContextEngineRuntimeSettings({
-              contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+              contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
               provider,
               requestedModel: preparedRuntime.requestedModelId,
               resolvedModel: modelId,

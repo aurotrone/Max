@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: ollama-cloud-thinking
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/2ef78902915270e10c7d575d187f0c988f5048bb/extensions/ollama/provider-policy-api.ts#L70-L73
+    - uri: https://github.com/max/Max/blob/2ef78902915270e10c7d575d187f0c988f5048bb/extensions/ollama/provider-policy-api.ts#L70-L73
       revision: 2ef78902915270e10c7d575d187f0c988f5048bb
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [ollama-cloud]
   runtimes: [embedded]

@@ -65,7 +65,7 @@ describe("preflightCronModelProvider", () => {
     providerLookupMock.resolveProviderRuntimePlugin.mockReset();
     providerLookupMock.resolveProviderRuntimePlugin.mockReturnValue(undefined);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
+    vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
     resetCronModelProviderPreflightCacheForTest();
   });
 
@@ -332,7 +332,7 @@ describe("preflightCronModelProvider", () => {
   it.each([false, true])(
     "defers managed proxy routing unless NO_PROXY bypasses it (%s)",
     async (bypass) => {
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
       vi.stubEnv("HTTP_PROXY", "http://proxy.example.test:8080");
       vi.stubEnv("http_proxy", undefined);
       vi.stubEnv("NO_PROXY", bypass ? "127.0.0.1" : "");

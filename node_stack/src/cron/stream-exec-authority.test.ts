@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { planCronJobMutation } from "./store/job-mutations.js";
 import { cronStreamExecApprovalBinding } from "./stream-exec-authority.js";

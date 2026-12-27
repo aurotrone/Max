@@ -92,7 +92,7 @@ export function createConnectedContext(
     config: {
       current: {
         assistantIdentity: {
-          name: "Aurotrone",
+          name: "Max",
           avatar: null,
           avatarStatus: null,
           avatarReason: null,

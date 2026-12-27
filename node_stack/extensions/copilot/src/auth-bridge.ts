@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { homedir as osHomedir } from "node:os";
 import { join, resolve } from "node:path";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "max/plugin-sdk/string-coerce-runtime";
 
 const COPILOT_TOKEN_PROFILE_ERROR =
   "[copilot-attempt] gitHubToken auth requires profileId+profileVersion (pool keying safety; per Q5/Q1 decisions)";
@@ -95,9 +95,9 @@ export function resolveCopilotAuth(input: ResolveCopilotAuthInput): ResolvedCopi
   } else if (agentDir) {
     copilotHome = resolve(join(agentDir, "copilot"));
   } else {
-    const openAuroHome = readNonEmptyString(process.env.AUROTRONE_HOME);
+    const openAuroHome = readNonEmptyString(process.env.MAX_HOME);
     const rootHome = openAuroHome ? resolve(openAuroHome) : osHomedir();
-    copilotHome = resolve(join(rootHome, ".aurotrone", "agents", agentId, "copilot"));
+    copilotHome = resolve(join(rootHome, ".max", "agents", agentId, "copilot"));
   }
 
   const explicitToken = readNonEmptyString(input.auth?.gitHubToken);
@@ -143,7 +143,7 @@ export function resolveCopilotAuth(input: ResolveCopilotAuthInput): ResolvedCopi
 
   const env = process.env;
   const candidates: Array<{ name: string; value: string | undefined }> = [
-    { name: "AUROTRONE_GITHUB_TOKEN", value: readNonEmptyString(env.AUROTRONE_GITHUB_TOKEN) },
+    { name: "MAX_GITHUB_TOKEN", value: readNonEmptyString(env.MAX_GITHUB_TOKEN) },
     { name: "COPILOT_GITHUB_TOKEN", value: readNonEmptyString(env.COPILOT_GITHUB_TOKEN) },
     { name: "GH_TOKEN", value: readNonEmptyString(env.GH_TOKEN) },
     { name: "GITHUB_TOKEN", value: readNonEmptyString(env.GITHUB_TOKEN) },

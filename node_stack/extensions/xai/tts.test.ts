@@ -1,6 +1,6 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
-import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { SpeechSynthesisRequest } from "max/plugin-sdk/speech";
+import { mockPinnedHostnameResolution } from "max/plugin-sdk/test-env";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildXaiImageGenerationProvider } from "./image-generation-provider.js";
@@ -35,12 +35,12 @@ const resolveKey = vi.hoisted(() =>
   vi.fn(async (): Promise<{ apiKey: string | undefined }> => ({ apiKey: undefined })),
 );
 // mock-isolation: OAuth fallback responses are fixtures and must not read host credentials.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveKey,
 }));
 // mock-isolation: Requests supply credential availability independently of host auth storage.
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   isProviderAuthProfileConfigured: () => false,
   isProviderAuthProfileConfiguredAsync: async () => false,
 }));
@@ -387,7 +387,7 @@ describe("xai tts", () => {
 
   describe("listXaiTtsVoices", () => {
     it("maps the authenticated catalog and sends the expected request", async () => {
-      vi.stubEnv("AUROTRONE_VERSION", "2026.7.9");
+      vi.stubEnv("MAX_VERSION", "2026.7.9");
       resolveKey.mockResolvedValue({ apiKey: "oauth-bearer" });
       const cfg = { agents: { defaults: {} } };
       mockFetch(
@@ -416,7 +416,7 @@ describe("xai tts", () => {
       expect([request.url, request.method, Object.fromEntries(request.headers)]).toEqual([
         "https://api.x.ai/v1/tts/voices",
         "GET",
-        { authorization: "Bearer oauth-bearer", "user-agent": "aurotrone/2026.7.9" },
+        { authorization: "Bearer oauth-bearer", "user-agent": "max/2026.7.9" },
       ]);
       expect(resolveKey).toHaveBeenCalledWith({ provider: "xai", cfg });
     });

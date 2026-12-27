@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createInfoWarnErrorLogger } from "../../test/helpers/mock-logger.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   drainPendingSessionDelivery,
   recoverPendingSessionDeliveries,
@@ -29,8 +29,8 @@ it.each([
       },
       queueContext,
     );
-    const { db } = openAurotroneStateDatabase({
-      env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
+    const { db } = openMaxStateDatabase({
+      env: { ...process.env, MAX_STATE_DIR: tempDir },
     });
     const deliver = vi.fn(async () => {
       db.exec(`CREATE TRIGGER main.reject_session_delivery_${phase}

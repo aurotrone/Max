@@ -122,8 +122,8 @@ describe("cloud project lifecycle command transport", () => {
         HOME: "/worker/home",
         MODE: "development",
         LITERAL: "${localEnv:EXAMPLE}",
-        AUROTRONE_SOURCE_TREE_PATH: "/worker/project",
-        AUROTRONE_WORKTREE_PATH: "/worker/project",
+        MAX_SOURCE_TREE_PATH: "/worker/project",
+        MAX_WORKTREE_PATH: "/worker/project",
       });
     }
   });

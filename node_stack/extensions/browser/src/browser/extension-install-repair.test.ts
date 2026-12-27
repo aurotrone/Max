@@ -20,7 +20,7 @@ type Fixture = Awaited<ReturnType<typeof fixture>>;
 type RepairResult = Awaited<ReturnType<typeof repairChromeExtensionNativeHosts>>;
 const read = (file: string) => fs.readFile(file, "utf8");
 const exportedContext = (content: string) =>
-  content.split("\n").filter((line) => line.startsWith("export AUROTRONE_"));
+  content.split("\n").filter((line) => line.startsWith("export MAX_"));
 async function launcher(manifestPath: string) {
   const manifest = JSON.parse(await read(manifestPath)) as { path: string };
   return { path: manifest.path, content: await read(manifest.path) };
@@ -71,7 +71,7 @@ function configDeps(value: Fixture, config?: string) {
     ...value.deps,
     env: {
       ...value.deps.env,
-      AUROTRONE_CONFIG_PATH: config ? path.join(value.root, config) : undefined,
+      MAX_CONFIG_PATH: config ? path.join(value.root, config) : undefined,
     },
   };
 }
@@ -115,7 +115,7 @@ describe("native host repair", () => {
         browserProfile: "other",
         requireCurrentLaunchContext: true,
       }),
-    ).rejects.toThrow("AUROTRONE_CONFIG_PATH");
+    ).rejects.toThrow("MAX_CONFIG_PATH");
     expect(changed).toBe(true);
     expect(await read(original.manifestPath)).toBe(replacementManifest);
     expect(await read(replacement.launcherPath!)).toContain("other.json");
@@ -232,7 +232,7 @@ describe("native host repair", () => {
     await expect(repairChromeExtensionNativeHosts(value)).rejects.toThrow("requires --from");
     const root = chromeProductRoots(value.deps)[0]!;
     await fs.mkdir(root.nativeManifestDir, { recursive: true, mode: 0o700 });
-    const manifestPath = path.join(root.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json");
+    const manifestPath = path.join(root.nativeManifestDir, "ai.max.browser_bootstrap.json");
     await fs.writeFile(manifestPath, "{}\n", { mode: 0o600 });
     const observed = await repairChromeExtensionNativeHosts({ ...value, dryRun: true });
     expect(observed).toMatchObject({ retentionSafe: false, retainedNativeHostPaths: [] });

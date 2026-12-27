@@ -95,10 +95,10 @@ async function writePlugin(home: string, plugin: Plugin, counts: string, events:
   await fs.mkdir(root, { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: id, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
+    JSON.stringify({ name: id, version: "1.0.0", max: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(root, "max.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [tool] },
@@ -151,13 +151,13 @@ it.for(scenarios)(
   "plugin reload during a running turn: $name",
   { timeout: 180_000 },
   async ({ name, plugins, handsOver, bundled }, { signal, onTestFinished }) => {
-    const home = tempDirs.make("aurotrone-turn-handover-");
-    const stateDir = path.join(home, ".aurotrone");
+    const home = tempDirs.make("max-turn-handover-");
+    const stateDir = path.join(home, ".max");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = bundled
       ? path.resolve("extensions")
       : path.join(home, "empty-bundled");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const counts = path.join(home, "hooks.log");
     const events = path.join(home, "engine.log");
     const engineId = plugins.find((plugin) => plugin.contextEngine)?.id;
@@ -182,13 +182,13 @@ it.for(scenarios)(
     const env = {
       ...isolatedGatewayEnv,
       HOME: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: bundled ? undefined : "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_TOKEN: token,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: bundled ? undefined : "1",
       NO_PROXY: "127.0.0.1,localhost",
       no_proxy: "127.0.0.1,localhost",
     };
@@ -259,7 +259,7 @@ it.for(scenarios)(
         cfg.agents!.defaults!.workspace = workspaceDir;
         cfg.agents!.defaults!.models = {
           "mock-openai/qa-turn-handover": {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         };
@@ -373,8 +373,8 @@ it.for(scenarios)(
         };
         const proof = "turn-handover proof " + JSON.stringify(summary);
         console.log(proof);
-        if (process.env.AUROTRONE_E2E_PROOF_OUT) {
-          await fs.appendFile(process.env.AUROTRONE_E2E_PROOF_OUT, `${name} ${proof}\n`);
+        if (process.env.MAX_E2E_PROOF_OUT) {
+          await fs.appendFile(process.env.MAX_E2E_PROOF_OUT, `${name} ${proof}\n`);
         }
 
         expect(steps, proof).toHaveLength(STEPS);

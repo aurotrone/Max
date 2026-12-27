@@ -72,7 +72,7 @@ describe("Codex Code Mode transcript projection", () => {
         role: "toolResult",
         toolCallId: outerCallId,
         toolName: "exec",
-        __aurotrone: expect.objectContaining({
+        __max: expect.objectContaining({
           toolOutput: { source: "provider-response", modelInput: "unverified" },
         }),
       }),
@@ -227,11 +227,11 @@ function startCell(projector: Projector, callId = CELL) {
     type: "custom_tool_call",
     call_id: callId,
     name: "exec",
-    input: "text(await tools.aurotrone_direct__exec({command: 'printf hello'}))",
+    input: "text(await tools.max_direct__exec({command: 'printf hello'}))",
   });
 }
 
-describe("Codex Code Mode nested Aurotrone tools", () => {
+describe("Codex Code Mode nested Max tools", () => {
   it.each([
     { scenario: "one call", commands: ["printf hello"] },
     { scenario: "several calls", commands: ["printf a", "printf b"] },

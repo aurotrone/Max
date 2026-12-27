@@ -7,7 +7,7 @@ import { isProxyMachineOutput } from "./proxy-output-mode.js";
 import { isSkillsMachineOutput } from "./skills-output-mode.js";
 import { isSystemMachineOutput } from "./system-output-mode.js";
 
-const argv = (...args: string[]) => ["node", "aurotrone", ...args];
+const argv = (...args: string[]) => ["node", "max", ...args];
 
 it("detects system presence", () => {
   expect(isSystemMachineOutput(argv("system", "presence"))).toBe(true);

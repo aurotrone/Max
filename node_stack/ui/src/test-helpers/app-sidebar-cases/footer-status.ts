@@ -27,8 +27,8 @@ function setControlUiBuildInfo(overrides: Partial<ControlUiBuildInfo>): void {
 
 function setNativeGatewayTestState(snapshot: NativeGatewaysSnapshot): void {
   Object.assign(window, {
-    __AUROTRONE_NATIVE_WEB_CHROME__: true,
-    __AUROTRONE_NATIVE_GATEWAYS__: snapshot,
+    __MAX_NATIVE_WEB_CHROME__: true,
+    __MAX_NATIVE_GATEWAYS__: snapshot,
   });
 }
 
@@ -48,8 +48,8 @@ async function mountFooter(
 
 describe("AppSidebar gateway footer subtitle", () => {
   afterEach(() => {
-    Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__");
-    Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
+    Reflect.deleteProperty(window, "__MAX_NATIVE_WEB_CHROME__");
+    Reflect.deleteProperty(window, "__MAX_NATIVE_GATEWAYS__");
     Object.assign(CONTROL_UI_BUILD_INFO, ORIGINAL_CONTROL_UI_BUILD_INFO);
   });
 
@@ -149,7 +149,7 @@ describe("AppSidebar gateway footer subtitle", () => {
           ),
           currentId: "remote",
         });
-        window.dispatchEvent(new CustomEvent("aurotrone:native-gateways-changed"));
+        window.dispatchEvent(new CustomEvent("max:native-gateways-changed"));
         await sidebar.updateComplete;
       }
       const detail = q(".sidebar-identity-card__gateway");

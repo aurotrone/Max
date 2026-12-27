@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   placementAuthorityOwnerFor,
   subscribePlacementChanges,
@@ -63,9 +63,9 @@ function exactConflictPath(value: string): string {
 export type { WorkerSessionPlacementRecord, WorkerSessionTurnClaim } from "./placement-record.js";
 
 export function createWorkerSessionPlacementStore(
-  options: { database?: AurotroneStateDatabase; now?: () => number } = {},
+  options: { database?: MaxStateDatabase; now?: () => number } = {},
 ) {
-  const context = captureAurotroneStateWorkerContext(
+  const context = captureMaxStateWorkerContext(
     options.database ? { path: options.database.path } : {},
   );
   const path = context.admission.databasePath;
@@ -225,7 +225,7 @@ export function createWorkerSessionPlacementStore(
 
     async prepareMaintenancePlacements() {
       return await preparePlacementPreservationRead(path, async () => {
-        const result = await executeExistingAurotroneStateRead(
+        const result = await executeExistingMaxStateRead(
           { path },
           { type: "workers.placementPreservation" },
           { current: true },
@@ -251,7 +251,7 @@ export function createWorkerSessionPlacementStore(
       );
       const loadProjection = async () => {
         const publish = capturePlacementReplicaRead(context.admission.identity);
-        const result = await executeExistingAurotroneStateRead(
+        const result = await executeExistingMaxStateRead(
           { path },
           {
             type: "workers.placementProjection",
@@ -348,7 +348,7 @@ export function createWorkerSessionPlacementStore(
     },
 
     async readEnvironmentOwner(environmentId: string, signal?: AbortSignal) {
-      const result = await executeExistingAurotroneStateRead(
+      const result = await executeExistingMaxStateRead(
         { path },
         {
           type: "workers.placementEnvironmentOwner",
@@ -370,7 +370,7 @@ export function createWorkerSessionPlacementStore(
 
     async readRecoveryCandidates() {
       return await readPlacementRecoveryCandidates(path, async () => {
-        const result = await executeExistingAurotroneStateRead(
+        const result = await executeExistingMaxStateRead(
           { path },
           { type: "workers.placementRecoveryCandidates", input: undefined },
           { current: true },
@@ -433,7 +433,7 @@ export function createWorkerSessionPlacementStore(
       const stagedResultRef = required(conflict.stagedResultRef, "staged result ref");
       if (
         paths.length === 0 ||
-        !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(stagedResultRef)
+        !/^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u.test(stagedResultRef)
       ) {
         throw new Error("Cloud workspace result conflict projection is invalid");
       }
@@ -496,7 +496,7 @@ export function createWorkerSessionPlacementStore(
     },
 
     async readChangeSnapshot(profileIds?: readonly string[]) {
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         { path },
         {
           type: "workerPlacements.changeSnapshot",

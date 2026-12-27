@@ -100,7 +100,7 @@ describe("GoogleLiveRealtimeTalkTransport control results", () => {
   });
 
   it.each([
-    { mode: "status", text: "status", message: "Aurotrone is working in read (running)." },
+    { mode: "status", text: "status", message: "Max is working in read (running)." },
     {
       mode: "steer",
       text: "actually focus on WebUI",
@@ -126,7 +126,7 @@ describe("GoogleLiveRealtimeTalkTransport control results", () => {
     const { client, transport, ws } = await startActiveControlFixture({
       mode: "cancel",
       aborted: true,
-      message: "Cancelled the active Aurotrone run.",
+      message: "Cancelled the active Max run.",
     });
 
     await sendControl({ client, ws }, "cancel that");

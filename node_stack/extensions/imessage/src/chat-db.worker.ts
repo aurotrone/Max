@@ -4,7 +4,7 @@ import {
   getNodeSqliteKysely,
   openNodeSqliteDatabase,
   type SqliteWorkerBackend,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import type { IMessageChatDbOperations } from "./chat-db.js";
 import { normalizeIMessageHandle } from "./targets.js";
 

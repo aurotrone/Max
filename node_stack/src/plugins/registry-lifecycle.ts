@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { createLazyRuntimeNamedExport } from "../shared/lazy-runtime.js";
 import { summarizePluginRetirementResults } from "./host-hook-cleanup-result.js";
@@ -28,7 +28,7 @@ import { getPluginRegistryState } from "./runtime-state.js";
 import { getPluginRuntimeLoadContextState } from "./runtime/load-context-state.js";
 
 type GatewayChannelAdmission = Pick<PluginChannelRegistration, "pluginId" | "plugin"> & {
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
 };
 
 type PluginRegistryLifecycleState = {
@@ -56,7 +56,7 @@ type PluginRegistryLifecycleStore = {
 };
 
 const lifecycle = resolveGlobalSingleton<PluginRegistryLifecycleStore>(
-  Symbol.for("aurotrone.pluginRegistryLifecycle"),
+  Symbol.for("max.pluginRegistryLifecycle"),
   () => ({
     retiredRegistries: new WeakSet(),
     activatedRegistries: new WeakSet(),

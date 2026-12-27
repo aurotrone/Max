@@ -1,14 +1,14 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   prepareConversationBindingInspections,
   type ConversationBindingInspection,
-} from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
-import { resolveThreadBindingSpawnPolicy } from "aurotrone/plugin-sdk/conversation-runtime";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/conversation-binding-inspection-runtime";
+import { resolveThreadBindingSpawnPolicy } from "max/plugin-sdk/conversation-runtime";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import { hasTelegramAccountConfig, mergeTelegramAccountConfig } from "./account-config.js";
 import { readTelegramThreadId } from "./action-params.js";
 import { resolveTelegramAutoThreadId } from "./action-threading.js";

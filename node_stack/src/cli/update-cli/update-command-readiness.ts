@@ -1,6 +1,6 @@
 import { resolveGatewayStartupTiming } from "../../commands/gateway-startup-timing.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { STARTUP_MIGRATION_LEASE_TTL_MS } from "../../infra/startup-migration-checkpoint.js";
@@ -39,7 +39,7 @@ import {
 
 export async function verifyPreviousGatewayForUpdate(params: {
   root: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   opts: UpdateCommandOptions;
   timeoutMs?: number;
@@ -74,7 +74,7 @@ export async function verifyPreviousGatewayForUpdate(params: {
     }
     lastProgress = { stage, at: now };
     const outcome = warning
-      ? `Ended (${stage}); continuing with readiness unverified; automatic rollback cannot restart it. Run aurotrone gateway status --deep --require-rpc to inspect it.`
+      ? `Ended (${stage}); continuing with readiness unverified; automatic rollback cannot restart it. Run max gateway status --deep --require-rpc to inspect it.`
       : `Remaining ${Math.ceil(deadline.remainingMs())}ms.`;
     const detail = `Previous-Gateway readiness verification: service, listener identity, version/build, health RPC and /readyz. Budget ${timeoutMs}ms (${derivation}). ${outcome} Last observation: ${redactSupportDiagnosticLine(reason, { env, stateDir: resolveStateDir(env) })}`;
     const fact: UpdateRunStep = {

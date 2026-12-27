@@ -5,7 +5,7 @@ Vendored from Espressif esp-idf-provisioning-ios at commit
 https://github.com/espressif/esp-idf-provisioning-ios/tree/78e58f010f8539f800bce063a26d3e4c4ac596b9
 
 The package sources and original Apache-2.0 LICENSE are retained. Examples and
-project files are omitted. Aurotrone requires Security2 with the counter-IV
+project files are omitted. Max requires Security2 with the counter-IV
 patch advertised before any handshake; ESPDevice.initialiseSession rejects
 other or malformed advertisements instead of falling back to Security1.
 Cryptography stays with the vendor implementation.

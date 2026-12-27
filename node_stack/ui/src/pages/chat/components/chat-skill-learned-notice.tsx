@@ -1,4 +1,4 @@
-import type { SkillsWorkshopUndoResult } from "@aurotrone/gateway-protocol";
+import type { SkillsWorkshopUndoResult } from "@max/gateway-protocol";
 import {
   action,
   createMemo,
@@ -26,7 +26,7 @@ export function ChatSkillLearnedNotice(props: { notice?: SkillWorkshopChangeNoti
   const context = useOptionalApplication();
   const gateway = context && projectGateway(context.gateway);
   return (
-    <aurotrone-chat-skill-learned-notice>
+    <max-chat-skill-learned-notice>
       <Show when={props.notice} keyed>
         {(notice) => {
           const [undoStatus, setUndoStatus] = createSignal<SkillsWorkshopUndoResult["status"]>();
@@ -167,6 +167,6 @@ export function ChatSkillLearnedNotice(props: { notice?: SkillWorkshopChangeNoti
           );
         }}
       </Show>
-    </aurotrone-chat-skill-learned-notice>
+    </max-chat-skill-learned-notice>
   );
 }

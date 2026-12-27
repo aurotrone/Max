@@ -2,7 +2,7 @@
 summary: "Tencent Cloud TokenHub and TokenPlan setup for hy4-preview"
 title: "Tencent Cloud (TokenHub / TokenPlan)"
 read_when:
-  - You want to use Tencent hy4-preview with Aurotrone
+  - You want to use Tencent hy4-preview with Max
   - You need the TokenHub or TokenPlan API key setup
 ---
 
@@ -15,7 +15,7 @@ and config; Tencent-specific values are below.
 | Property                  | Value                                                 |
 | ------------------------- | ----------------------------------------------------- |
 | Provider ids              | `tencent-tokenhub`, `tencent-tokenplan`               |
-| Package                   | `@aurotrone/tencent-provider`                          |
+| Package                   | `@max/tencent-provider`                          |
 | TokenHub auth env var     | `TOKENHUB_API_KEY`                                    |
 | TokenPlan auth env var    | `TOKENPLAN_API_KEY`                                   |
 | TokenHub onboarding flag  | `--auth-choice tokenhub-api-key`                      |
@@ -35,7 +35,7 @@ TokenHub) in the allowed models.
 To use a different TokenHub endpoint, such as the global one:
 
 ```bash
-aurotrone config set models.providers.tencent-tokenhub.baseUrl "https://your-endpoint/v1"
+max config set models.providers.tencent-tokenhub.baseUrl "https://your-endpoint/v1"
 ```
 
 ## Built-in catalog
@@ -60,14 +60,14 @@ aurotrone config set models.providers.tencent-tokenhub.baseUrl "https://your-end
 - `hy4-flash` is the speed- and cost-optimized tier for high-throughput agent
   and tool-use loops. It takes the same image formats as `hy4`, with a
   983,040-token input ceiling.
-- For `hy4-preview`, `hy4`, and `hy4-flash`, Aurotrone sends `reasoning_effort`
+- For `hy4-preview`, `hy4`, and `hy4-flash`, Max sends `reasoning_effort`
   as `none` or `high`; other thinking levels map to `high`. `high` is also the
   default thinking level for `hy4` and `hy4-flash`.
 
 Tencent's model list includes speech models and does not mark which models
-chat. A listed model that Aurotrone's catalog does not describe yet stays out of
-the default model picker; `aurotrone models list --provider <id>` and
-`aurotrone models list --all` list it, and a typed or configured reference to it
+chat. A listed model that Max's catalog does not describe yet stays out of
+the default model picker; `max models list --provider <id>` and
+`max models list --all` list it, and a typed or configured reference to it
 still runs.
 
 Onboarding preserves your model entries and leaves generated catalog rows to
@@ -77,7 +77,7 @@ because that mode skips discovery.
 ## Existing TokenHub configurations
 
 Fresh onboarding selects `hy4-preview` on both endpoints. When a TokenHub model
-allowlist is configured, `aurotrone doctor --fix` changes a deprecated
+allowlist is configured, `max doctor --fix` changes a deprecated
 `tencent-tokenhub/hy3-preview` primary to `tencent-tokenhub/hy3`, not Hy4. This
 applies to string and object primary settings and preserves fallbacks, custom
 aliases, and unrelated settings. Explicit `hy3` and `hy4-preview` primaries

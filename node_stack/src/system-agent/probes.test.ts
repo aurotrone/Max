@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
 import { probeGatewayUrl, probeLocalCommand } from "./probes.js";
 
-describe("aurotrone probes", () => {
+describe("max probes", () => {
   afterEach(restoreMocksAndGlobals);
 
   it("bounds noisy local command probe output", async () => {
@@ -17,7 +17,7 @@ describe("aurotrone probes", () => {
   });
 
   it("distinguishes a missing command from an unsuccessful version probe", async () => {
-    expect(await probeLocalCommand("aurotrone-test-missing-command-703e8602")).toMatchObject({
+    expect(await probeLocalCommand("max-test-missing-command-703e8602")).toMatchObject({
       found: false,
       failure: "not-found",
     });

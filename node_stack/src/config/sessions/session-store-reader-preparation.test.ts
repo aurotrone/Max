@@ -10,12 +10,12 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import * as queues from "../../shared/store-writer-queue.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
+import type { MaxConfig } from "../types.max.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
   withSessionEntriesFromStoreInWorker,
@@ -29,8 +29,8 @@ import * as targetPreparation from "./session-store-target-runtime.js";
 import * as preparation from "./session-transcript-worker-resources.js";
 
 it("keeps admitted source guards in memory after reading through the worker", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:retained-source";
     replaceSessionEntrySync(
       { agentId: "main", env, sessionKey },
@@ -58,23 +58,23 @@ it("keeps admitted source guards in memory after reading through the worker", ()
   }));
 
 it("retires a preparation-only worker under memory pressure and can prepare again", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const request = { storePath: database.path };
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     const lane = preparation.sessionStoreLane;
     try {
       const first = await preparation.prepareSessionStoreCandidatesInWorker(request);
       expect(first.candidates).not.toHaveLength(0);
       expect(lane.pool.getSnapshot().workers).toBe(1);
-      channel("aurotrone.memory.critical").publish(true);
+      channel("max.memory.critical").publish(true);
       await lane.rotation;
       expect(lane.pool.getSnapshot().workers).toBe(0);
 
       const reopened = await preparation.prepareSessionStoreCandidatesInWorker(request);
       expect(reopened).toEqual(first);
       expect(lane.pool.getSnapshot().workers).toBe(1);
-      channel("aurotrone.memory.critical").publish(true);
+      channel("max.memory.critical").publish(true);
       await lane.rotation;
       expect(lane.pool.getSnapshot().workers).toBe(0);
     } finally {
@@ -83,8 +83,8 @@ it("retires a preparation-only worker under memory pressure and can prepare agai
   }));
 
 it("projects worker discovery config while retaining the host configuration owner", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const key = "agent:main:config-owner";
     replaceSessionEntrySync(
       { agentId: "main", env, sessionKey: key },
@@ -96,7 +96,7 @@ it("projects worker discovery config while retaining the host configuration owne
       gateway: { port: 19471 },
     };
     const run = preparation.sessionStoreLane.pool.run.bind(preparation.sessionStoreLane.pool);
-    const capturedConfigs: AurotroneConfig[] = [];
+    const capturedConfigs: MaxConfig[] = [];
     const dispatch = vi
       .spyOn(preparation.sessionStoreLane.pool, "run")
       .mockImplementation((prepare, options) =>
@@ -138,8 +138,8 @@ it("projects worker discovery config while retaining the host configuration owne
   }));
 
 it.each(["title", "retirement"] as const)("retains ordinary list source across %s", (change) =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:list-source";
     const scope = { agentId: "main", env, sessionKey };
     replaceSessionEntrySync(scope, { sessionId: "list-source", updatedAt: 1, label: "before" });
@@ -181,7 +181,7 @@ it.each(["title", "retirement"] as const)("retains ordinary list source across %
       replaceSessionEntrySync(scope, { sessionId: "list-source", updatedAt: 2, label: "after" });
       expect(() => assertCapturedSessionEntryReadSource(source, database)).not.toThrow();
     } else {
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       expect(() => assertCapturedSessionEntryReadSource(source, database)).toThrow();
     }
   }),
@@ -190,15 +190,15 @@ it.each(["title", "retirement"] as const)("retains ordinary list source across %
 it.each([false, true])(
   "reuses a live prepared source and rejects revoked custody (inspection=%s)",
   (inspection) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       const storePath = database.path;
       const sessionKey = "agent:main:prepared";
       replaceSessionEntrySync(
         { agentId: "main", env, sessionKey },
         { sessionId: "prepared", updatedAt: 1 },
       );
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const qualify = vi.spyOn(preparation, "prepareSessionStoreCandidatesInWorker");
       try {
         const read = () =>
@@ -267,18 +267,18 @@ it.each([false, true])(
 it.each([false, true])(
   "rejects a locator retargeted after qualification (inspection=%s)",
   (inspection) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { env } = state;
       const sessionKey = "agent:main:prepared-alias";
-      const original = openAurotroneAgentDatabase({ agentId: "main", env });
+      const original = openMaxAgentDatabase({ agentId: "main", env });
       replaceSessionEntrySync(
         { agentId: "main", env, sessionKey },
         { sessionId: "original", updatedAt: 1 },
       );
-      const replacement = openAurotroneAgentDatabase({ agentId: "other", env });
+      const replacement = openMaxAgentDatabase({ agentId: "other", env });
       const originalPath = original.path;
       const replacementPath = replacement.path;
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const alias = state.path("selected.sqlite");
       fs.symlinkSync(originalPath, alias);
       const prepare = targetPreparation.prepareSessionStoreReaderCandidates;
@@ -314,9 +314,9 @@ it.each([false, true])(
 );
 
 it.each([false, true])("keeps an alias behind its physical FIFO (inspection=%s)", (inspection) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { env } = state;
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:physical-fifo";
     replaceSessionEntrySync(
       { agentId: "main", env, sessionKey },
@@ -327,7 +327,7 @@ it.each([false, true])("keeps an alias behind its physical FIFO (inspection=%s)"
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
     const enqueued = Promise.withResolvers<void>();
-    const writer = runAurotroneAgentWriteAdmission(
+    const writer = runMaxAgentWriteAdmission(
       { agentId: "main", path: database.path, env },
       async () => {
         entered.resolve();
@@ -394,8 +394,8 @@ it.each([false, true])("keeps an alias behind its physical FIFO (inspection=%s)"
 );
 
 it("waits out a saturated store lane instead of failing a chat session read", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const key = "agent:main:capacity-wait";
     replaceSessionEntrySync(
       { agentId: "main", env, sessionKey: key },
@@ -404,7 +404,7 @@ it("waits out a saturated store lane instead of failing a chat session read", ()
     const cfg = {
       agents: { entries: { main: {} } },
       session: { store: database.path },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const lane = preparation.sessionStoreLane;
     const realRun = lane.pool.run.bind(lane.pool);
     const capacity = createDeferredCore();
@@ -494,15 +494,15 @@ it.each([
 ] as const)(
   "keeps snapshot read failure distinct from cleanup (missing=%s, cleanupFails=%s)",
   (missing, cleanupFails) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       const sessionKey = "agent:main:snapshot-failure";
       replaceSessionEntrySync(
         { agentId: "main", env, sessionKey },
         { sessionId: "snapshot", updatedAt: 1 },
       );
       const sourcePath = database.path;
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const prepare = snapshots.prepareSqliteReadOnlyLocationAwaited;
       const cleanup = vi.fn<(value: Awaited<ReturnType<typeof prepare>>) => Promise<boolean>>(
         async (snapshot) => {

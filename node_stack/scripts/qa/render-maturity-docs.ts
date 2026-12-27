@@ -173,7 +173,7 @@ function familyTitle(value: string): string {
     imessage: "iMessage",
     msteams: "Microsoft Teams",
     openai: "OpenAI",
-    aurotrone: "Aurotrone",
+    max: "Max",
     "platform-app": "Platform",
     "provider-tool": "Provider and tool",
     whatsapp: "WhatsApp",
@@ -206,7 +206,7 @@ function markdownSlug(value: string): string {
 }
 
 const legacySurfaceAnchors: Readonly<Record<string, readonly string[]>> = {
-  "app-sdk": ["aurotrone-app-sdk"],
+  "app-sdk": ["max-app-sdk"],
   automation: ["automation-cron-hooks-tasks-polling"],
   containers: ["docker-and-podman-hosting"],
   "community-channels": ["mattermost-line-irc-nextcloud-talk-nostr-twitch-tlon-synology-chat"],
@@ -339,9 +339,9 @@ function validateTaxonomyDocsReferences(
   }
 }
 
-const SOURCE_BASE_URL = "https://github.com/aurotrone/aurotrone/blob/main";
+const SOURCE_BASE_URL = "https://github.com/max/Max/blob/main";
 const MATURITY_WORKFLOW_URL =
-  "https://github.com/aurotrone/aurotrone/actions/workflows/maturity-scorecard.yml";
+  "https://github.com/max/Max/actions/workflows/maturity-scorecard.yml";
 
 function categoryDocsHref(docPaths: readonly string[] | undefined, docsRouteIndex: DocsRouteIndex) {
   for (const docPath of docPaths ?? []) {
@@ -544,7 +544,7 @@ function renderSourceData(): string[] {
     "",
     `- [\`taxonomy.yaml\`](${SOURCE_BASE_URL}/taxonomy.yaml): surfaces, categories, capabilities, coverage IDs, and canonical docs links.`,
     `- [\`qa/maturity-scores.yaml\`](${SOURCE_BASE_URL}/qa/maturity-scores.yaml): per-category quality, completeness, and LTS review state.`,
-    `- [Maturity scorecard workflow](${MATURITY_WORKFLOW_URL}): QA evidence (\`qa-evidence.json\`) artifacts. Run \`pnpm aurotrone qa coverage --evidence <qa-evidence.json>\` for the per-coverage-ID gap report. See [QA reporting](/concepts/qa-e2e-automation/qa-reporting).`,
+    `- [Maturity scorecard workflow](${MATURITY_WORKFLOW_URL}): QA evidence (\`qa-evidence.json\`) artifacts. Run \`pnpm max qa coverage --evidence <qa-evidence.json>\` for the per-coverage-ID gap report. See [QA reporting](/concepts/qa-e2e-automation/qa-reporting).`,
     "",
   ];
 }
@@ -814,7 +814,7 @@ function evidenceScorecardWarnings(
       .filter((item) => (item.profile === "all" || item.profile === "release") && !item.scorecard)
       .map(
         (item) =>
-          `${item.path}: ${item.profile} profile qa-evidence.json does not include a scorecard field; run pnpm aurotrone qa run --qa-profile ${item.profile} to produce repeatable scorecard rows`,
+          `${item.path}: ${item.profile} profile qa-evidence.json does not include a scorecard field; run pnpm max qa run --qa-profile ${item.profile} to produce repeatable scorecard rows`,
       ),
     ...coverage.warnings,
   ];
@@ -1000,11 +1000,11 @@ function renderMaturityScorecard({
   const lines = [
     ...frontmatter(
       "Maturity scorecard",
-      "Aurotrone release readiness scores for product areas, integrations, and supported workflows.",
+      "Max release readiness scores for product areas, integrations, and supported workflows.",
     ),
     "# Maturity scorecard",
     "",
-    `This page summarizes release readiness for ${scores.counts.active_surfaces} Aurotrone surfaces and ${scores.counts.category_scores} capability areas. Use it to judge which surfaces are credible release choices. The [maturity taxonomy](/maturity/taxonomy) lists the categories and rationale behind each surface.`,
+    `This page summarizes release readiness for ${scores.counts.active_surfaces} Max surfaces and ${scores.counts.category_scores} capability areas. Use it to judge which surfaces are credible release choices. The [maturity taxonomy](/maturity/taxonomy) lists the categories and rationale behind each surface.`,
     "",
     "## How to read the scores",
     "",
@@ -1013,7 +1013,7 @@ function renderMaturityScorecard({
     "- **Quality** and **Completeness**: human-reviewed scores. The maturity score is their average.",
     "- **LTS**: how many of the surface's categories are LTS-supported.",
     "",
-    'Coverage is evidence-led: an area does not become "ready" only because the implementation exists. Coverage is not an input to the maturity score, but Aurotrone aims to keep end-to-end coverage above 90% for Stable-or-better features.',
+    'Coverage is evidence-led: an area does not become "ready" only because the implementation exists. Coverage is not an input to the maturity score, but Max aims to keep end-to-end coverage above 90% for Stable-or-better features.',
     "",
     "## At a glance",
     "",
@@ -1090,7 +1090,7 @@ function renderTaxonomy({
   const lines = [
     ...frontmatter(
       "Maturity taxonomy",
-      "Reference for the product areas and categories behind the Aurotrone maturity scorecard.",
+      "Reference for the product areas and categories behind the Max maturity scorecard.",
     ),
     "# Maturity taxonomy",
     "",

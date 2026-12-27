@@ -11,9 +11,9 @@ beforeEach(() => {
   originalArgv = process.argv;
   originalExitCode = process.exitCode;
   vi.resetModules();
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "0");
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "0");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "0");
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "0");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
 });
 
 afterEach(() => {
@@ -32,9 +32,9 @@ async function runCli(args: string[], status: "pass" | "fail" = "pass") {
   };
   const loadRuntime = vi.fn(() => {
     expect(process.env).toMatchObject({
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUILD_PRIVATE_QA: "1",
+      MAX_ENABLE_PRIVATE_QA_CLI: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
     });
     return runtime;
   });
@@ -53,7 +53,7 @@ it("prints help before enabling private QA or loading QA Lab", async () => {
   expect(result.code).toBe(0);
   expect(result.loadRuntime).not.toHaveBeenCalled();
   expect(result.stdout).toHaveBeenCalledWith(expect.stringContaining("Usage: pnpm qa:e2e"));
-  expect(process.env.AUROTRONE_BUILD_PRIVATE_QA).toBe("0");
+  expect(process.env.MAX_BUILD_PRIVATE_QA).toBe("0");
 });
 
 it.each([
@@ -66,7 +66,7 @@ it.each([
   expect(result.code).toBe(1);
   expect(result.stderr).toHaveBeenCalledWith(`${message}\n`);
   expect(result.loadRuntime).not.toHaveBeenCalled();
-  expect(process.env.AUROTRONE_BUILD_PRIVATE_QA).toBe("0");
+  expect(process.env.MAX_BUILD_PRIVATE_QA).toBe("0");
 });
 
 it.each([

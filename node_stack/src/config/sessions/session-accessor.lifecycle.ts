@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import {

@@ -31,7 +31,7 @@ scenario:
       requiredProviderMode: mock-openai
       conversationId: qa-batched-send-room
       promptSnippet: qa group batched send check
-      prompt: "@aurotrone qa group batched send check. Post a short progress message, read `QA_GROUP_BATCHED_EVIDENCE.txt`, then reply with exact marker: `QA-GROUP-BATCHED-OK`"
+      prompt: "@max qa group batched send check. Post a short progress message, read `QA_GROUP_BATCHED_EVIDENCE.txt`, then reply with exact marker: `QA-GROUP-BATCHED-OK`"
       fixtureFile: QA_GROUP_BATCHED_EVIDENCE.txt
       fixtureContent: "Batched send evidence: the read result reached the model.\n"
       progressMarker: QA-GROUP-BATCHED-PROGRESS

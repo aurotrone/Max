@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runWithCapturedWorkerContext } from "../state/aurotrone-state-worker-operation.js";
+import { expectDefined } from "@max/normalization-core";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runWithCapturedWorkerContext } from "../state/max-state-worker-operation.js";
 import type {
   ExecApprovalManagerOptions,
   ExecApprovalRecord,
@@ -14,14 +14,14 @@ import {
 } from "./operator-approval-store.js";
 
 export type ExecApprovalMutationPersistence = ExecApprovalManagerOptions<unknown>["persistence"] & {
-  workerContext?: AurotroneStateWorkerContext;
+  workerContext?: MaxStateWorkerContext;
 };
 
 export function captureExecApprovalMutationPersistence(
   persistence: ExecApprovalManagerOptions<unknown>["persistence"],
 ): ExecApprovalMutationPersistence {
   const { databaseOptions, runtimeEpoch } = persistence;
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...databaseOptions,
     path: databaseOptions?.database?.path ?? databaseOptions?.path,
   });

@@ -54,7 +54,7 @@ describe("downloadGeneratedVideoAsset", () => {
     vi.stubEnv("http_proxy", "http://proxy.example:8080");
     vi.stubEnv("NO_PROXY", "");
     vi.stubEnv("no_proxy", "");
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "");
     vi.mocked<LookupFn>(dnsLookup).mockResolvedValue([{ address: "127.0.0.1", family: 4 }]);
     const fetchMock = videoFetch();
     await expect(

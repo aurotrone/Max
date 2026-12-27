@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone channels` (accounts, status, dead letters, capabilities, resolve, logs, login/logout)"
+summary: "CLI reference for `max channels` (accounts, status, dead letters, capabilities, resolve, logs, login/logout)"
 read_when:
   - You want to add or remove channel accounts (Discord, Google Chat, iMessage, Matrix, Signal, Slack, Telegram, WhatsApp, and more)
   - You want to check channel status or tail channel logs
@@ -7,7 +7,7 @@ read_when:
 title: "Channels"
 ---
 
-# `aurotrone channels`
+# `max channels`
 
 Manage chat channel accounts and their runtime status on the Gateway.
 
@@ -19,20 +19,20 @@ Related docs:
 ## Common commands
 
 ```bash
-aurotrone channels list
-aurotrone channels list --all
-aurotrone channels status
-aurotrone channels status --probe
-aurotrone channels capabilities
-aurotrone channels capabilities --channel discord --target channel:123
-aurotrone channels resolve --channel slack "#general" "@jane"
-aurotrone channels logs --channel all
-aurotrone channels dead-letters list --channel telegram --account default
+max channels list
+max channels list --all
+max channels status
+max channels status --probe
+max channels capabilities
+max channels capabilities --channel discord --target channel:123
+max channels resolve --channel slack "#general" "@jane"
+max channels logs --channel all
+max channels dead-letters list --channel telegram --account default
 ```
 
-`channels status` keeps configured channels visible when their plugin fails to load or register. Affected accounts report `running: false`, `lifecycle: "blocked"`, and the plugin error instead of a stale successful check. Run `aurotrone doctor`, repair or update the plugin, and restart the Gateway before checking again.
+`channels status` keeps configured channels visible when their plugin fails to load or register. Affected accounts report `running: false`, `lifecycle: "blocked"`, and the plugin error instead of a stale successful check. Run `max doctor`, repair or update the plugin, and restart the Gateway before checking again.
 
-`channels list` shows chat channels only: configured accounts by default, with `installed`, `configured`, and `enabled` status tags per account (`--json` for machine output). Pass `--all` to also surface bundled channels that have no configured account yet and installable catalog channels that are not yet on disk. Provider auth and model usage live elsewhere: `aurotrone models auth list` for provider auth profiles, `aurotrone status` or `aurotrone models list` for usage/quota.
+`channels list` shows chat channels only: configured accounts by default, with `installed`, `configured`, and `enabled` status tags per account (`--json` for machine output). Pass `--all` to also surface bundled channels that have no configured account yet and installable catalog channels that are not yet on disk. Provider auth and model usage live elsewhere: `max models auth list` for provider auth profiles, `max status` or `max models list` for usage/quota.
 
 Human-readable catalog labels neutralize terminal control sequences and display
 embedded tabs and line breaks as visible escapes. JSON preserves the original labels.
@@ -62,7 +62,7 @@ default account. A blank value is rejected instead of falling back to the defaul
 the dead-letter commands, so an unset shell variable cannot silently select an account you
 did not name.
 
-With `--json`, every channel entry includes `label` alongside its accounts, install state, and origin. Entries also include `docsPath` when verified official channel metadata provides a validated root-relative docs path. Automation can join this path with `https://docs.aurotrone.ai` without trusting plugin-supplied URLs. Untracked or inconsistent installed-plugin provenance omits `docsPath`; repair verified legacy provenance with `aurotrone doctor --fix` or reinstall the official package.
+With `--json`, every channel entry includes `label` alongside its accounts, install state, and origin. Entries also include `docsPath` when verified official channel metadata provides a validated root-relative docs path. Automation can join this path with `https://docs.max.ai` without trusting plugin-supplied URLs. Untracked or inconsistent installed-plugin provenance omits `docsPath`; repair verified legacy provenance with `max doctor --fix` or reinstall the official package.
 
 ## Status / capabilities / resolve / logs
 
@@ -106,15 +106,15 @@ Before checking channels, the command waits for local Gateway startup using the 
 
 The command reads existing local device authentication without creating an identity or persisting tokens returned by the Gateway, including when `--probe` is enabled.
 
-`channels status` does not support `--deep`; use `aurotrone channels status --probe` for channel checks. The separate top-level `aurotrone status --deep` command provides a broader status check.
+`channels status` does not support `--deep`; use `max channels status --probe` for channel checks. The separate top-level `max status --deep` command provides a broader status check.
 
 ## Inbound dead letters
 
 Inbound events that exhaust their retry policy remain in the shared state database for the queue's existing failed-entry retention period. Inspect one channel account with:
 
 ```bash
-aurotrone channels dead-letters list --channel telegram --account default
-aurotrone channels dead-letters list --channel telegram --account default --json
+max channels dead-letters list --channel telegram --account default
+max channels dead-letters list --channel telegram --account default --json
 ```
 
 The text view shows event ids, failure reasons, attempt counts, and failure ages. JSON output also includes the retained payload, metadata, lane, and attempt timestamps for diagnostics.
@@ -124,7 +124,7 @@ Omitting `--account` inspects the `default` account. Both dead-letter commands r
 After correcting the underlying problem, re-enqueue one event with its original event id:
 
 ```bash
-aurotrone channels dead-letters resubmit <event-id> --channel telegram --account default
+max channels dead-letters resubmit <event-id> --channel telegram --account default
 ```
 
 Run these commands on the Gateway host so they access the same shared state database as the channel runtime. Resubmission preserves the payload, metadata, and lane, but resets the attempt counter and queue age. It atomically replaces that event's failed marker, so repeating the command while the event is pending or claimed refuses instead of creating a second dispatch. The running channel picks it up on its next ingress drain. Completed events remain terminal and cannot be resubmitted. Failed rows created before payload retention was added can still appear in the list, but resubmission refuses them because their payload is unavailable.
@@ -135,11 +135,11 @@ an abort command again; use `/stop` to cancel. An event already marked `invalid-
 by an earlier replay still needs inspection and explicit resubmission after updating.
 Failed events are not automatically replayed.
 
-`aurotrone health` reports dead-letter counts and oldest failure age per channel account. `aurotrone doctor` names affected accounts and points back to the inspection command.
+`max health` reports dead-letter counts and oldest failure age per channel account. `max doctor` names affected accounts and points back to the inspection command.
 
 Resubmission writes directly to the queue without waking the channel. A running channel picks it up on its next recovery sweep, within five minutes by default plus scheduling and execution time (longer if its plugin configures a larger interval). A stopped channel sweeps immediately when it starts.
 
-Do not use `aurotrone sessions`, Gateway `sessions.list`, or the agent
+Do not use `max sessions`, Gateway `sessions.list`, or the agent
 `sessions_list` tool as a channel socket-health signal. Those surfaces report
 stored conversation rows, not provider runtime state. After a Discord provider
 restart, a connected but quiet account may be healthy while no Discord session
@@ -148,9 +148,9 @@ row appears until the next inbound or outbound conversation event.
 ## Add / remove accounts
 
 ```bash
-aurotrone channels add --channel telegram --token <bot-token>
-aurotrone channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY"
-aurotrone channels remove --channel telegram --delete
+max channels add --channel telegram --token <bot-token>
+max channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY"
+max channels remove --channel telegram --delete
 ```
 
 For a headless host, complete non-interactive onboarding first, then add each channel with explicit credential flags or its environment-backed setup option:
@@ -159,13 +159,13 @@ For a headless host, complete non-interactive onboarding first, then add each ch
 export OPENAI_API_KEY="<provider-key>"
 export TELEGRAM_BOT_TOKEN="<bot-token>"
 
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice openai-api-key \
   --secret-input-mode ref \
   --skip-channels \
   --no-install-daemon
-aurotrone channels add --channel telegram --use-env
+max channels add --channel telegram --use-env
 ```
 
 `--use-env` validates the environment variables declared by the selected channel plugin before writing config. For Telegram, the command requires `TELEGRAM_BOT_TOKEN`; other plugins name their missing variables in the error. The Gateway service must receive the same environment variables as the bootstrap shell. If the Gateway is already running with config reload enabled, it watches the config write and restarts the affected channel automatically.
@@ -177,7 +177,7 @@ reports the installation problem, exits nonzero, and leaves channel configuratio
 unchanged. Verify the install source or install the plugin manually before retrying.
 
 <Tip>
-`aurotrone channels add telegram --help` or `aurotrone channels add --channel telegram --help` shows only Telegram's setup flags. `aurotrone channels add --help` shows only the shared command envelope.
+`max channels add telegram --help` or `max channels add --channel telegram --help` shows only Telegram's setup flags. `max channels add --help` shows only the shared command envelope.
 </Tip>
 
 `channels remove` only operates on installed/configured channel plugins. Use `channels add` first for installable catalog channels. Without `--delete` it asks to disable the account and keeps its config; `--delete` removes the config entries without prompting.
@@ -199,14 +199,14 @@ Examples of channel-owned flags include:
 | Tlon        | `--ship`, `--url`, `--code`, `--group-channels`, `--dm-allowlist`, `--auto-discover-channels`        |
 | WhatsApp    | `--auth-dir`                                                                                         |
 
-If a channel plugin needs to be installed during a flag-driven add command, Aurotrone uses the channel's default install source without opening the interactive plugin install prompt.
+If a channel plugin needs to be installed during a flag-driven add command, Max uses the channel's default install source without opening the interactive plugin install prompt.
 
 Both guided setup and flag-driven setup pass through the selected channel's parser, validation, account resolution, config writer, and post-write hooks. Unsupported flags fail with the owning channel's setup error instead of being accepted through a global input bag.
 
 New or changed SecretRef-supported channel credentials entered in `channels add`,
 `configure`, onboarding, `agents add` or chat channel setup are saved as protected
 entries in the [shared secret store](/gateway/secrets/secret-store-and-egress).
-`aurotrone.json` keeps a `store` SecretRef instead of the credential. Existing
+`max.json` keeps a `store` SecretRef instead of the credential. Existing
 references, environment-backed setup, and token-file choices are preserved.
 CLI store writes require local Gateway administrator access while the Gateway
 is running, or take exclusive offline ownership when it is stopped. If your
@@ -224,14 +224,14 @@ upgrade alone does not rewrite credentials; use Doctor or the secrets migration
 workflow for existing plaintext. To move or restore a store-backed credential,
 keep the corresponding shared state store with the config.
 
-When you run `aurotrone channels add` with no direct account, credential, or channel-config flags, the interactive wizard can prompt. A positional channel id and `--channel <id>` both open that channel's guided setup immediately. Back returns to the full channel picker:
+When you run `max channels add` with no direct account, credential, or channel-config flags, the interactive wizard can prompt. A positional channel id and `--channel <id>` both open that channel's guided setup immediately. Back returns to the full channel picker:
 
 ```bash
-aurotrone channels add telegram
-aurotrone channels add --channel telegram
+max channels add telegram
+max channels add --channel telegram
 ```
 
-Guided setup requires an interactive terminal. In a non-TTY shell, Aurotrone exits immediately instead of waiting for input. Run `aurotrone channels add --channel <id> --help` to list the setup flags that channel declares, then pass them for non-interactive setup. `--use-env` appears there only where it is registered: a modern channel declares the matching field in its setup contract, and a plugin still on the legacy shared setup adapter gets it from the compatibility set described above. When the selected channel leaves `--use-env` out, the exit message points at that channel's `--help` instead of at `--use-env`.
+Guided setup requires an interactive terminal. In a non-TTY shell, Max exits immediately instead of waiting for input. Run `max channels add --channel <id> --help` to list the setup flags that channel declares, then pass them for non-interactive setup. `--use-env` appears there only where it is registered: a modern channel declares the matching field in its setup contract, and a plugin still on the legacy shared setup adapter gets it from the compatibility set described above. When the selected channel leaves `--use-env` out, the exit message points at that channel's `--help` instead of at `--use-env`.
 
 The wizard can prompt for:
 
@@ -241,9 +241,9 @@ The wizard can prompt for:
 
 If you confirm bind now, the wizard asks which agent should own each configured channel account and writes account-scoped routing bindings.
 
-You can also manage the same routing rules later with `aurotrone agents bindings`, `aurotrone agents bind`, and `aurotrone agents unbind` (see [agents](/cli/agents)).
+You can also manage the same routing rules later with `max agents bindings`, `max agents bind`, and `max agents unbind` (see [agents](/cli/agents)).
 
-When you add a non-default account to a channel that is still using single-account top-level settings, Aurotrone promotes those top-level values into the channel's account map before writing the new account. Promotion reuses an existing named account when the channel has exactly one, or when `defaultAccount` points at one; otherwise the values land in `channels.<channel>.accounts.default`.
+When you add a non-default account to a channel that is still using single-account top-level settings, Max promotes those top-level values into the channel's account map before writing the new account. Promotion reuses an existing named account when the channel has exactly one, or when `defaultAccount` points at one; otherwise the values land in `channels.<channel>.accounts.default`.
 
 Routing behavior stays consistent:
 
@@ -251,15 +251,15 @@ Routing behavior stays consistent:
 - `channels add` does not auto-create or rewrite bindings in non-interactive mode.
 - Interactive setup can optionally add account-scoped bindings.
 
-If your config was already in a mixed state (named accounts present and top-level single-account values still set), run `aurotrone doctor --fix` to move account-scoped values into the promoted account chosen for that channel.
+If your config was already in a mixed state (named accounts present and top-level single-account values still set), run `max doctor --fix` to move account-scoped values into the promoted account chosen for that channel.
 
 ## Login and logout (interactive)
 
-Before `channels add` or `channels login` writes local credentials or configuration, Aurotrone compares the selected CLI state/config paths with the local Gateway or its installed service. A proven mismatch stops before the write. A remote Gateway or an authenticated path that cannot be verified produces a warning instead.
+Before `channels add` or `channels login` writes local credentials or configuration, Max compares the selected CLI state/config paths with the local Gateway or its installed service. A proven mismatch stops before the write. A remote Gateway or an authenticated path that cannot be verified produces a warning instead.
 
 ```bash
-aurotrone channels login --channel whatsapp
-aurotrone channels logout --channel whatsapp
+max channels login --channel whatsapp
+max channels logout --channel whatsapp
 ```
 
 - `channels login` supports `--agent <id>`, `--account <id>`, and `--verbose`; `channels logout` supports `--agent <id>` and `--account <id>`.
@@ -272,14 +272,14 @@ aurotrone channels logout --channel whatsapp
 
 ## Per-account recovery (non-destructive)
 
-When one account needs to reconnect while keeping its pairing and credentials, call the `channels.stop` and `channels.start` Gateway RPCs. Both require `operator.admin`. Invoke them through `aurotrone gateway call`:
+When one account needs to reconnect while keeping its pairing and credentials, call the `channels.stop` and `channels.start` Gateway RPCs. Both require `operator.admin`. Invoke them through `max gateway call`:
 
 ```bash
 # Stop one WhatsApp account without clearing its pairing.
-aurotrone gateway call channels.stop --params '{"channel":"whatsapp","accountId":"<accountId>"}'
+max gateway call channels.stop --params '{"channel":"whatsapp","accountId":"<accountId>"}'
 # Start the same account again.
-aurotrone gateway call channels.start --params '{"channel":"whatsapp","accountId":"<accountId>"}'
-aurotrone channels status --channel whatsapp --probe
+max gateway call channels.start --params '{"channel":"whatsapp","accountId":"<accountId>"}'
+max channels status --channel whatsapp --probe
 ```
 
 Use the same `accountId` in both calls. Omit it from both to select the default account.
@@ -305,13 +305,13 @@ still reports an error.
 
 An unavailable configured secret on an enabled account still returns an RPC error instead of starting with another credential.
 
-Unlike this recovery path, `aurotrone channels logout` clears the account's credentials and requires login again; `aurotrone gateway restart` restarts the whole Gateway. See [Restart recovery](/gateway/restart-recovery) for the crash-loop breaker and its manual `channels.start` override.
+Unlike this recovery path, `max channels logout` clears the account's credentials and requires login again; `max gateway restart` restarts the whole Gateway. See [Restart recovery](/gateway/restart-recovery) for the crash-loop breaker and its manual `channels.start` override.
 
 ## Troubleshooting
 
-- Run `aurotrone status --deep` for a broad check.
-- Use `aurotrone doctor` for guided fixes.
-- `aurotrone channels status` falls back to config-only summaries when the gateway is unreachable. If a supported channel credential is configured via SecretRef but unavailable in the current command path, it reports that account as configured with degraded notes instead of showing it as not configured.
+- Run `max status --deep` for a broad check.
+- Use `max doctor` for guided fixes.
+- `max channels status` falls back to config-only summaries when the gateway is unreachable. If a supported channel credential is configured via SecretRef but unavailable in the current command path, it reports that account as configured with degraded notes instead of showing it as not configured.
 
 <a id="capabilities-probe" />
 
@@ -320,8 +320,8 @@ Unlike this recovery path, `aurotrone channels logout` clears the account's cred
 Fetch provider capability hints (intents/scopes where available) plus static feature support:
 
 ```bash
-aurotrone channels capabilities
-aurotrone channels capabilities --channel discord --target channel:123
+max channels capabilities
+max channels capabilities --channel discord --target channel:123
 ```
 
 Notes:
@@ -350,11 +350,11 @@ local configuration may differ from a deferred Gateway reload.
 Resolve channel/user names to IDs using the provider directory:
 
 ```bash
-aurotrone channels resolve --channel slack "#general" "@jane"
-aurotrone channels resolve --channel discord "My Server/#support" "@someone"
-aurotrone channels resolve --channel matrix "Project Room"
-aurotrone channels --agent ops resolve --channel slack "#general"
-aurotrone channels resolve --agent ops --channel slack "#general"
+max channels resolve --channel slack "#general" "@jane"
+max channels resolve --channel discord "My Server/#support" "@someone"
+max channels resolve --channel matrix "Project Room"
+max channels --agent ops resolve --channel slack "#general"
+max channels resolve --agent ops --channel slack "#general"
 ```
 
 Notes:

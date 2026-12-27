@@ -1,16 +1,16 @@
 import {
   compileAllowlist,
   resolveAllowlistMatchByCandidates,
-} from "aurotrone/plugin-sdk/allow-from";
-import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/allow-from";
+import { ToolAuthorizationError } from "max/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/core";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-group-policy";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeFeishuChatType, resolveFeishuChatType } from "./chat-type.js";
 import {
   hasExplicitFeishuGroupConfig,
@@ -29,7 +29,7 @@ type FeishuActionReadContext = Pick<
   | "toolContext"
 >;
 
-type FeishuReadContext = FeishuActionReadContext | AurotronePluginToolContext;
+type FeishuReadContext = FeishuActionReadContext | MaxPluginToolContext;
 
 function isActionContext(ctx: FeishuReadContext): ctx is FeishuActionReadContext {
   return "toolContext" in ctx;
@@ -81,7 +81,7 @@ function isCurrentChat(params: {
   );
 }
 
-function resolveFeishuReadGroupPolicy(cfg: AurotroneConfig, account: ResolvedFeishuAccount) {
+function resolveFeishuReadGroupPolicy(cfg: MaxConfig, account: ResolvedFeishuAccount) {
   return resolveAllowlistProviderRuntimeGroupPolicy({
     providerConfigPresent: cfg.channels?.feishu !== undefined,
     groupPolicy: account.config.groupPolicy,
@@ -90,7 +90,7 @@ function resolveFeishuReadGroupPolicy(cfg: AurotroneConfig, account: ResolvedFei
 }
 
 export function isFeishuGroupReadAllowed(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   account: ResolvedFeishuAccount,
   chatId: string,
   current: boolean,
@@ -121,7 +121,7 @@ export function isFeishuGroupReadAllowed(
 }
 
 export function isFeishuGroupReadEnabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   account: ResolvedFeishuAccount,
   chatId: string,
 ): boolean {
@@ -133,7 +133,7 @@ export function canEnumerateAllFeishuPeers(account: ResolvedFeishuAccount): bool
 }
 
 type FeishuChatReadParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedFeishuAccount;
   chatId: string;
   chatType?: FeishuChatType;
@@ -186,7 +186,7 @@ export async function readFeishuChatInfoWithAuthorization<
   T extends { chat_mode?: unknown; chat_type?: unknown },
 >(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     account: ResolvedFeishuAccount;
     ctx: FeishuReadContext;
     preliminary: ReturnType<typeof resolveFeishuChatReadPreliminaryAuthorization>;
@@ -268,7 +268,7 @@ export function authorizeFeishuChatMemberRead(
 }
 
 export function canEnumerateAllFeishuGroups(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   account: ResolvedFeishuAccount,
 ): boolean {
   const policy = resolveFeishuReadGroupPolicy(cfg, account);

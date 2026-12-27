@@ -13,7 +13,7 @@ import {
   readInstallOwner,
   type InstallOwner,
 } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { resolveRuntimeServiceBuildId } from "../version.js";
@@ -34,7 +34,7 @@ type UiProtocolFreshnessIssue = {
 export async function detectUiProtocolFreshnessIssues(): Promise<
   readonly UiProtocolFreshnessIssue[]
 > {
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -98,16 +98,16 @@ export function uiProtocolFreshnessIssueToHealthFinding(
     checkId: "core/doctor/ui-protocol-freshness",
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.aurotrone.ai/web/control-ui",
+    docsUrl: "https://docs.max.ai/web/control-ui",
     message: formatUiProtocolFreshnessIssue(issue),
     path: issue.uiIndexPath,
     fixHint: issue.installOwner
       ? formatInstallOwnerMessage(issue.installOwner)
       : issue.canBuild
         ? issue.kind === "missing-assets"
-          ? "Run `aurotrone doctor --fix` to build Control UI assets."
-          : `Run \`aurotrone doctor --fix --force\` to rebuild Control UI assets, or run \`${formatControlUiSourceCommand(issue.root, "build")}\`.`
-        : "Reinstall Aurotrone to restore bundled Control UI assets.",
+          ? "Run `max doctor --fix` to build Control UI assets."
+          : `Run \`max doctor --fix --force\` to rebuild Control UI assets, or run \`${formatControlUiSourceCommand(issue.root, "build")}\`.`
+        : "Reinstall Max to restore bundled Control UI assets.",
   };
 }
 
@@ -141,7 +141,7 @@ function formatUiProtocolFreshnessIssue(issue: UiProtocolFreshnessIssue): string
       ? formatInstallOwnerMessage(issue.installOwner)
       : issue.canBuild
         ? `- Run: ${formatControlUiSourceCommand(issue.root, "build")}`
-        : "- Reinstall Aurotrone to restore bundled Control UI assets.",
+        : "- Reinstall Max to restore bundled Control UI assets.",
   ].join("\n");
 }
 

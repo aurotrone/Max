@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setImmediate as yieldToGateway, setTimeout as delay } from "node:timers/promises";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { computeBackoffSchedule } from "../../../packages/retry/src/index.js";
 import { createAbortError, racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.js";
@@ -13,23 +13,23 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-database-admission-error.js";
-import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "../../state/aurotrone-agent-db-contract.js";
+import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "../../state/max-agent-db-contract.js";
 import {
-  borrowAurotroneAgentDatabase,
-  deferAurotroneAgentPostCommitPublication,
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+  borrowMaxAgentDatabase,
+  deferMaxAgentPostCommitPublication,
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import {
-  openAurotroneAgentSqliteWorkerStore,
-  type AurotroneAgentSqliteWorkerStore,
-} from "../../state/aurotrone-agent-worker-store.js";
+  openMaxAgentSqliteWorkerStore,
+  type MaxAgentSqliteWorkerStore,
+} from "../../state/max-agent-worker-store.js";
 import { resolveStateDir } from "../paths.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import {
@@ -107,7 +107,7 @@ type PreparedReconcileResult = SessionTranscriptReconcileResult & { pending: boo
 type ReconcilePassResult = PreparedReconcileResult & { yielded: boolean };
 
 export function reconcileRewrittenTranscriptIndex(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   rebuildSynchronously: boolean,
 ): void {
@@ -120,7 +120,7 @@ export function reconcileRewrittenTranscriptIndex(
 }
 
 export function scheduleTranscriptProjectionReconcile(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   projectionNeedsRebuild: boolean,
   options: { scheduleProjectionReconcile?: boolean },
@@ -128,7 +128,7 @@ export function scheduleTranscriptProjectionReconcile(
   if (!projectionNeedsRebuild || options.scheduleProjectionReconcile === false) {
     return;
   }
-  deferAurotroneAgentPostCommitPublication(database, (databaseOptions) =>
+  deferMaxAgentPostCommitPublication(database, (databaseOptions) =>
     startSessionTranscriptIndexReconcile({
       ...databaseOptions,
       preferredSessionId: sessionId,
@@ -148,13 +148,13 @@ export async function reconcileSessionTranscriptIndexes(
     return { reconciledSessions: 0 };
   }
   const prepared = prepareReconcileParams(params);
-  const execution = supportsAurotroneAgentDatabaseExecution(prepared)
-    ? captureAurotroneAgentDatabaseExecution(prepared)
+  const execution = supportsMaxAgentDatabaseExecution(prepared)
+    ? captureMaxAgentDatabaseExecution(prepared)
     : undefined;
   try {
     const result = await runSessionTranscriptReconcileOperation(
       (operation) => reconcilePreparedTranscriptIndexes(prepared, operation, execution),
-      { agentId: prepared.agentId, path: resolveAurotroneAgentSqlitePath(prepared) },
+      { agentId: prepared.agentId, path: resolveMaxAgentSqlitePath(prepared) },
       prepared.signal,
     );
     if (result.pending) {
@@ -174,7 +174,7 @@ export async function reconcileSessionTranscriptIndexes(
 async function reconcilePreparedTranscriptIndexes(
   params: PreparedReconcileParams,
   operation: SessionTranscriptReconcileOperation,
-  execution?: AurotroneAgentDatabaseExecution,
+  execution?: MaxAgentDatabaseExecution,
 ): Promise<PreparedReconcileResult> {
   let reconciledSessions = 0;
   while (true) {
@@ -190,11 +190,11 @@ async function reconcilePreparedTranscriptIndexes(
 async function reconcilePreparedTranscriptIndexesPass(
   params: PreparedReconcileParams,
   operation: SessionTranscriptReconcileOperation,
-  execution?: AurotroneAgentDatabaseExecution,
+  execution?: MaxAgentDatabaseExecution,
 ): Promise<ReconcilePassResult> {
   operation.signal.throwIfAborted();
   params.assertCurrent?.();
-  const databasePath = resolveAurotroneAgentSqlitePath(params);
+  const databasePath = resolveMaxAgentSqlitePath(params);
   const databaseOptions: ReconcileDatabaseOptions = {
     agentId: params.agentId,
     env: params.env,
@@ -209,7 +209,7 @@ async function reconcilePreparedTranscriptIndexesPass(
     execution?.assertCurrent();
   };
   let publicationClient:
-    | AurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>
+    | MaxAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>
     | undefined;
   let publication: ProjectionPublisher | undefined;
   let releaseDatabase: (() => void) | undefined;
@@ -220,7 +220,7 @@ async function reconcilePreparedTranscriptIndexesPass(
       execution.assertCurrent();
       operation.signal.throwIfAborted();
       const client =
-        await openAurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
+        await openMaxAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
           databaseOptions,
           { execution },
           {
@@ -249,7 +249,7 @@ async function reconcilePreparedTranscriptIndexesPass(
           deleteOrphanedTranscriptIndexRowsInTransaction(database.db);
           const candidates = listSessionsNeedingTranscriptIndexReconcile(database.db);
           if (candidates.length > 0) {
-            releaseDatabase = borrowAurotroneAgentDatabase(databaseOptions).release;
+            releaseDatabase = borrowMaxAgentDatabase(databaseOptions).release;
           }
           return candidates;
         },
@@ -452,7 +452,7 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
   if (isSessionTranscriptReconcileWorkerPoolClosing()) {
     return;
   }
-  const key = resolveAurotroneAgentSqlitePath(params);
+  const key = resolveMaxAgentSqlitePath(params);
   const running = runningReconciles.get(key);
   if (running) {
     running.pending = true;
@@ -470,8 +470,8 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
   };
   const accepted = runSessionTranscriptReconcileOperation(
     async (operation) => {
-      const execution = supportsAurotroneAgentDatabaseExecution(params)
-        ? captureAurotroneAgentDatabaseExecution(params)
+      const execution = supportsMaxAgentDatabaseExecution(params)
+        ? captureMaxAgentDatabaseExecution(params)
         : undefined;
       state.signal = operation.signal;
       try {
@@ -530,7 +530,7 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
 }
 
 export function isSessionTranscriptIndexReconcileRunning(
-  params: AurotroneAgentDatabaseOptions,
+  params: MaxAgentDatabaseOptions,
 ): boolean {
   if (
     captureSessionActorStorageOwner(
@@ -540,11 +540,11 @@ export function isSessionTranscriptIndexReconcileRunning(
   ) {
     return false;
   }
-  return runningReconciles.has(resolveAurotroneAgentSqlitePath(params));
+  return runningReconciles.has(resolveMaxAgentSqlitePath(params));
 }
 
 export async function waitForSessionTranscriptIndexReconcile(
-  params: AurotroneAgentDatabaseOptions,
+  params: MaxAgentDatabaseOptions,
 ): Promise<void> {
   if (
     captureSessionActorStorageOwner(
@@ -554,7 +554,7 @@ export async function waitForSessionTranscriptIndexReconcile(
   ) {
     return;
   }
-  await runningReconciles.get(resolveAurotroneAgentSqlitePath(params))?.promise;
+  await runningReconciles.get(resolveMaxAgentSqlitePath(params))?.promise;
 }
 
 export async function waitForSessionTranscriptIndexReconcilesInStateDir(
@@ -596,7 +596,7 @@ export async function waitForPreparedSessionTranscriptProjection(
   databaseOptions: PreparedReconcileParams,
   abortSignal?: AbortSignal,
 ): Promise<void> {
-  const key = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const key = resolveMaxAgentSqlitePath(databaseOptions);
   const running = runningReconciles.get(key);
   if (!running) {
     return;

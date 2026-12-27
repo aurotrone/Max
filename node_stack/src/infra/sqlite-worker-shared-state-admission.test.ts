@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { MessagePort, Worker } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -10,17 +10,17 @@ import {
   writeNativeHookRelayBridgeRecord,
   type NativeHookRelayBridgeRecord,
 } from "../agents/harness/native-hook-relay-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { sqliteWorkerPreloadEnv } from "./sqlite-worker-preload.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -29,12 +29,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each([true, false])(
   "services a worker grant through a directory alias behind a synchronous shared-state writer (owner current: %s)",
   async (ownerCurrent) => {
-    const root = tempDirs.make("aurotrone-state-admission-");
+    const root = tempDirs.make("max-state-admission-");
     const actual = path.join(root, "actual");
     const alias = path.join(root, "alias");
     fs.mkdirSync(actual);
     fs.symlinkSync(actual, alias, "junction");
-    vi.stubEnv("AUROTRONE_STATE_DIR", alias);
+    vi.stubEnv("MAX_STATE_DIR", alias);
     const marker = path.join(root, "transaction-held");
     const preload = path.join(root, "observe-admission.cjs");
     fs.writeFileSync(
@@ -55,7 +55,7 @@ if (!isMainThread) {
     for (const [key, value] of Object.entries(sqliteWorkerPreloadEnv(preload))) {
       vi.stubEnv(key, value);
     }
-    const stateDbPath = path.join(alias, "state", "aurotrone.sqlite");
+    const stateDbPath = path.join(alias, "state", "max.sqlite");
     const record: NativeHookRelayBridgeRecord = {
       relayId: "relay-concurrent-writer",
       pid: process.pid,
@@ -71,7 +71,7 @@ if (!isMainThread) {
     if (!(worker instanceof Worker)) {
       throw new Error("Expected the shared-state worker");
     }
-    openAurotroneStateDatabase({ path: stateDbPath });
+    openMaxStateDatabase({ path: stateDbPath });
     fs.rmSync(marker);
     let current = true;
     const mutation = vi.fn(() => "committed");
@@ -92,7 +92,7 @@ if (!isMainThread) {
         Atomics.wait(pause, 0, 0, 1);
       }
       current = ownerCurrent;
-      runAurotroneStateWriteTransaction(mutation, { path: stateDbPath });
+      runMaxStateWriteTransaction(mutation, { path: stateDbPath });
       return result;
     });
     const expiresAtMs = record.expiresAtMs + 1;

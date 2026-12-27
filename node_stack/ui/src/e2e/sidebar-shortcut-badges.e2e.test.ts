@@ -17,7 +17,7 @@ suite.define(() => {
       const menu = sidebar.locator(".sidebar-identity-menu");
       const shortcuts = menu.locator("kbd.session-menu__shortcut");
       await shortcuts.first().waitFor({ state: "visible" });
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, menu, [shortcuts.first()], {
           animations: "disabled",
           elements: [menu],

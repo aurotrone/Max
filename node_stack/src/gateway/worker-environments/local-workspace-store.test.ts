@@ -27,17 +27,17 @@ import {
 } from "../../infra/sqlite-worker-contract.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { holdForeignWriter } from "../../infra/sqlite-worker-shared-state-admission.test-support.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import * as stateDatabase from "../../state/max-state-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { withAurotroneStateLeaseAsync } from "../../state/aurotrone-state-lease.js";
-import type { AurotroneStateLeaseIdentity } from "../../state/aurotrone-state-lease.types.js";
-import * as stateRead from "../../state/aurotrone-state-read-operation.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { withMaxStateLeaseAsync } from "../../state/max-state-lease.js";
+import type { MaxStateLeaseIdentity } from "../../state/max-state-lease.types.js";
+import * as stateRead from "../../state/max-state-read-operation.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
   decodeLocalWorkspaceTree,
@@ -68,15 +68,15 @@ import { serializeWorkerWorkspaceManifest } from "./workspace-manifest.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 let root: string;
 let env: NodeJS.ProcessEnv;
 beforeAll(() => {
-  root = dirs.make("aurotrone-local-workspace-worker-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  root = dirs.make("max-local-workspace-worker-");
+  env = { ...process.env, MAX_STATE_DIR: root };
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -99,7 +99,7 @@ async function createConvertedWorkspace(worktreeId: string, fixtureEnv: NodeJS.P
 it("prunes interrupted conversion leftovers once without rewriting a clean workspace", async () => {
   const worktreeId = randomUUID();
   const converted = await createConvertedWorkspace(worktreeId, env);
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   const manifest = readManifestRows(db, worktreeId);
   const node = manifest.find((entry) => entry.path === "keep.txt");
   assert.ok(node);
@@ -127,10 +127,10 @@ it("prunes interrupted conversion leftovers once without rewriting a clean works
 });
 
 it("settles unchanged manifest sweeps across reopen and resumes after a retirement", async () => {
-  const fixtureEnv = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("workspace-sweep-demand-") };
+  const fixtureEnv = { ...process.env, MAX_STATE_DIR: dirs.make("workspace-sweep-demand-") };
   const worktreeId = randomUUID();
   await createConvertedWorkspace(worktreeId, fixtureEnv);
-  const reads = vi.spyOn(stateRead, "startAurotroneStateReadOperation");
+  const reads = vi.spyOn(stateRead, "startMaxStateReadOperation");
   const sweep = () =>
     sweepLocalWorkspaceManifests({
       env: fixtureEnv,
@@ -143,24 +143,24 @@ it("settles unchanged manifest sweeps across reopen and resumes after a retireme
     await store.update(store.get()!, { paused_runtimes_json: "[]" });
   });
   reads.mockClear();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   for (let pass = 0; pass < 6; pass++) {
     await sweep();
   }
   expect(
     reads.mock.calls.filter(([command]) => command.type === "localWorkspace.sweepCandidates"),
   ).toHaveLength(0);
-  const database = openAurotroneStateDatabase({ env: fixtureEnv });
+  const database = openMaxStateDatabase({ env: fixtureEnv });
   expect(readManifestRows(database.db, worktreeId).map((row) => row.path)).toContain("keep.txt");
   await withLocalWorkspaceStore({ worktreeId, env: fixtureEnv }, (store) =>
     store.delete(store.get()!),
   );
   reads.mockRejectedValueOnce(new Error("synthetic sweep interrupted"));
   await expect(sweep()).rejects.toThrow("synthetic sweep interrupted");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await sweep();
   expect(
-    openAurotroneStateDatabase({ env: fixtureEnv })
+    openMaxStateDatabase({ env: fixtureEnv })
       .db.prepare("SELECT count(*) AS n FROM local_workspace_tree_packs")
       .get()!.n,
   ).toBe(0);
@@ -294,7 +294,7 @@ it("bounds reconcile checkpoint requests while preserving the durable recovery d
       pending_target: "canonical",
     });
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const recovered = await readLocalWorkspaceProjection(worktreeId, env);
   expect(recovered?.checkpoint_json).toBe(checkpoint);
   expect(bytes).toHaveLength(2);
@@ -306,12 +306,12 @@ it("looks up workspace identity without returning pending recovery payloads", as
   const fixture = {
     ...localWorkspaceProjectionFixture(worktreeId, root),
     lifecycle_revision: "workspace-generation",
-    pending_ref: "refs/aurotrone/results/pending",
+    pending_ref: "refs/max/results/pending",
     journal_json: "{}",
     journal_pack: Buffer.alloc(1024 * 1024, 7),
   };
   await withLocalWorkspaceStore({ worktreeId, env }, (store) => store.create(fixture));
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     { env },
     {
       type: "localWorkspace.byProjectionPath",
@@ -429,11 +429,11 @@ it("checks the workspace lease after retrying a busy BEGIN and rolls back a stal
   const initial = await withLocalWorkspaceStore({ worktreeId: id, env }, (store) =>
     store.create(localWorkspaceProjectionFixture(id, root)),
   );
-  const database = openAurotroneStateDatabase({ env });
-  const blocker = holdForeignWriter(captureAurotroneStateWorkerContext({ env }));
-  const begin = stateDatabase.runAurotroneStateWriteTransaction;
+  const database = openMaxStateDatabase({ env });
+  const blocker = holdForeignWriter(captureMaxStateWorkerContext({ env }));
+  const begin = stateDatabase.runMaxStateWriteTransaction;
   const write = vi
-    .spyOn(stateDatabase, "runAurotroneStateWriteTransaction")
+    .spyOn(stateDatabase, "runMaxStateWriteTransaction")
     .mockImplementationOnce((operation, options, transaction) => {
       try {
         return begin(operation, options, { ...transaction, busyTimeoutMs: 0 });
@@ -452,7 +452,7 @@ it("checks the workspace lease after retrying a busy BEGIN and rolls back a stal
         },
         { open: () => database, stateOptions: () => ({ path: database.path, env }) },
       ),
-    ).toThrow(expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_LOST" }));
+    ).toThrow(expect.objectContaining({ code: "MAX_STATE_LEASE_LOST" }));
     expect(write.mock.calls.map((call) => call[2]?.busyTimeoutMs)).toEqual([undefined, 500]);
   } finally {
     blocker.close();
@@ -494,8 +494,8 @@ it("cancels an accepted manifest read when the workspace lease ends", async () =
   const controller = new AbortController();
   const started = Promise.withResolvers<AbortSignal>();
   const completion = Promise.withResolvers<never>();
-  const startRead = stateRead.startAurotroneStateReadOperation;
-  vi.spyOn(stateRead, "startAurotroneStateReadOperation").mockImplementation(
+  const startRead = stateRead.startMaxStateReadOperation;
+  vi.spyOn(stateRead, "startMaxStateReadOperation").mockImplementation(
     (command, selection) => {
       if (command.type !== "localWorkspace.manifest") {
         return startRead(command, selection);
@@ -519,7 +519,7 @@ it("cancels an accepted manifest read when the workspace lease ends", async () =
     expect(readSignal.aborted).toBe(true);
   } finally {
     completion.reject(reason);
-    expect(await outcome).toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+    expect(await outcome).toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
   }
 });
 
@@ -535,7 +535,7 @@ it("releases the state reader with captured manifest facts before filesystem dis
     target: "canonical" as const,
     canonicalRoot: path.join(root, worktreeId, "canonical"),
   };
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     { env },
     { type: "localWorkspace.manifest", input: { id: worktreeId, revision: 0, action } },
     { current: true, live: true },
@@ -559,7 +559,7 @@ it("releases the state reader with captured manifest facts before filesystem dis
 
 it("accepts manifest nodes and checkpoint headers atomically and preserves them on rollback", async () => {
   const worktreeId = randomUUID();
-  const database = openAurotroneStateDatabase({ env });
+  const database = openMaxStateDatabase({ env });
   const records = createLocalWorkspaceManifestTree([
     { path: "old.txt", type: "file", mode: 0o644, size: 3, sha256: "a".repeat(64) },
     { path: "kept.txt", type: "file", mode: 0o644, size: 4, sha256: "b".repeat(64) },
@@ -644,7 +644,7 @@ it("accepts manifest nodes and checkpoint headers atomically and preserves them 
 });
 
 it("keeps prepared baseline replacement atomic through GC, rollback, and a lost commit reply", async () => {
-  const fixtureEnv = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("workspace-publication-gc-") };
+  const fixtureEnv = { ...process.env, MAX_STATE_DIR: dirs.make("workspace-publication-gc-") };
   const worktreeId = randomUUID();
   const rawManifest = serializeWorkerWorkspaceManifest({
     version: 1,
@@ -661,7 +661,7 @@ it("keeps prepared baseline replacement atomic through GC, rollback, and a lost 
       baseline_ref: manifestRef,
     }),
   );
-  const database = openAurotroneStateDatabase({ env: fixtureEnv });
+  const database = openMaxStateDatabase({ env: fixtureEnv });
   const nodePaths = () => {
     const projection = readProjectionInDatabase(database.db, worktreeId);
     return projection?.tree_root_digest
@@ -677,7 +677,7 @@ it("keeps prepared baseline replacement atomic through GC, rollback, and a lost 
       store.update(
         store.get()!,
         {
-          pending_ref: "refs/aurotrone/results/accepted",
+          pending_ref: "refs/max/results/accepted",
           baseline_ref: "sha256:superseded",
           baseline_json: "superseded",
         },
@@ -728,7 +728,7 @@ it("keeps prepared baseline replacement atomic through GC, rollback, and a lost 
   expect(acknowledged).toMatchObject({
     revision: initial.revision + 1,
     baseline_json: null,
-    pending_ref: "refs/aurotrone/results/accepted",
+    pending_ref: "refs/max/results/accepted",
   });
   expect(acknowledged.baseline_ref).not.toBe(manifestRef);
   expect(await readLocalWorkspaceProjection(worktreeId, fixtureEnv)).toEqual(acknowledged);
@@ -758,7 +758,7 @@ it("keeps prepared baseline replacement atomic through GC, rollback, and a lost 
 
 it("accepts worker-prepared observations without consuming edits or replaying stale metadata", async () => {
   const worktreeId = randomUUID();
-  const canonical = dirs.make("aurotrone-local-workspace-observation-");
+  const canonical = dirs.make("max-local-workspace-observation-");
   const unchangedPaths = Array.from({ length: 32 }, (_, index) => `kept-${index}.txt`);
   const baselinePaths = [...unchangedPaths, "edited.txt"];
   const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -796,10 +796,10 @@ it("accepts worker-prepared observations without consuming edits or replaying st
   await fs.writeFile(path.join(canonical, "edited.txt"), "after");
   await requireGit(canonical, ["add", "--force", "--", addedPath]);
   const action = { kind: "scan" as const, target: "projection" as const, canonicalRoot: canonical };
-  const database = openAurotroneStateDatabase({ env });
+  const database = openMaxStateDatabase({ env });
   const initialNodes = readManifestRows(database.db, worktreeId);
   const pending = {
-    pending_ref: "refs/aurotrone/results/retained",
+    pending_ref: "refs/max/results/retained",
     checkpoint_json: "retained checkpoint receipt",
   };
   await expect(
@@ -876,11 +876,11 @@ it.each([
   { scope: WORKTREE_MUTATION_LEASE_SCOPE, fault: "replaced" },
 ])("refuses projection writes under a $fault $scope lease", async ({ scope, fault }) => {
   const worktreeId = randomUUID();
-  const database = openAurotroneStateDatabase({ env });
-  const context = captureAurotroneStateWorkerContext({ env });
+  const database = openMaxStateDatabase({ env });
+  const context = captureMaxStateWorkerContext({ env });
   let revoked = false;
   let aboutToUpdate = false;
-  let retainedIdentity: AurotroneStateLeaseIdentity | undefined;
+  let retainedIdentity: MaxStateLeaseIdentity | undefined;
   probe.command(stateWorker, async (command, executeOptions, worker) => {
     if (command.type === "localWorkspace.mutate" && aboutToUpdate) {
       aboutToUpdate = false;
@@ -899,7 +899,7 @@ it.each([
   });
   try {
     await expect(
-      withAurotroneStateLeaseAsync(
+      withMaxStateLeaseAsync(
         { scope, key: worktreeId, leaseMs: 60_000, waitMs: 0 },
         context,
         (lease, identity) => {
@@ -909,7 +909,7 @@ it.each([
             async (store) => {
               const initial = await store.create(localWorkspaceProjectionFixture(worktreeId, root));
               aboutToUpdate = true;
-              await store.update(initial, { pending_ref: "refs/aurotrone/results/refused" });
+              await store.update(initial, { pending_ref: "refs/max/results/refused" });
             },
           );
         },
@@ -941,7 +941,7 @@ it("adopts native committed facts after reply loss without replaying the mutatio
     }
     return result;
   });
-  const pendingRef = "refs/aurotrone/results/accepted";
+  const pendingRef = "refs/max/results/accepted";
   const acknowledged = await withLocalWorkspaceStore({ worktreeId, env }, async (store) => {
     const row = await store.update(
       { ...store.get()!, base_commit: "f".repeat(40) },
@@ -1091,8 +1091,8 @@ it.skipIf(process.platform === "win32")(
     const alias = path.join(dirs.make("local-workspace-state-alias-"), "selected");
     await fs.symlink(first, alias, "dir");
     const worktreeId = randomUUID();
-    const selectedEnv = { ...env, AUROTRONE_STATE_DIR: first };
-    await withEnvAsync({ AUROTRONE_STATE_DIR: alias }, async () => {
+    const selectedEnv = { ...env, MAX_STATE_DIR: first };
+    await withEnvAsync({ MAX_STATE_DIR: alias }, async () => {
       using _ = acquireSandboxGatewayOwner(first);
       const captured = await captureSandboxStateOwner();
       await withLocalWorkspaceStore(
@@ -1102,7 +1102,7 @@ it.skipIf(process.platform === "win32")(
           await fs.unlink(alias);
           await fs.symlink(second, alias, "dir");
           await expect(
-            store.update(initial, { pending_ref: "refs/aurotrone/results/refused" }),
+            store.update(initial, { pending_ref: "refs/max/results/refused" }),
           ).rejects.toMatchObject({ code: "GATEWAY_STATE_OWNER_REQUIRED" });
           expect(() => store.get()).toThrow("Local workspace custody has ended");
         },

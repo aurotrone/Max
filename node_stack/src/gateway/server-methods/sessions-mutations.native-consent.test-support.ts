@@ -8,9 +8,9 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createGatewaySession } from "../session-create-service.js";
 import { sessionCreateHandlers } from "./sessions-create.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
@@ -37,7 +37,7 @@ const nativeHarness: AgentHarness = {
 };
 
 export function registerSessionNativeRuntimeConsentTests(support: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   catalogSnapshot: (
     entries: ModelCatalogEntry[],
   ) => Awaited<ReturnType<GatewayRequestContext["loadGatewayModelCatalogSnapshot"]>>;
@@ -313,7 +313,7 @@ export function registerSessionNativeRuntimeConsentTests(support: {
     const sessionKey = "agent:main:model-only-patch";
     const { seed, read } = sessionMutationFixture(sessionKey);
     await seed({
-      agentRuntimeOverride: "aurotrone",
+      agentRuntimeOverride: "max",
       nativeRuntimeConsent: "previous-native-runtime",
     });
     const requestContext = nativeContext();
@@ -393,8 +393,8 @@ export function startSessionMutationRequest(
 }
 
 export function createSessionMutationCatalog(
-  config: AurotroneConfig,
-  state: Pick<AurotroneTestState, "agentDir" | "workspaceDir">,
+  config: MaxConfig,
+  state: Pick<MaxTestState, "agentDir" | "workspaceDir">,
   entries: ModelCatalogEntry[],
   routeVariants = entries,
 ) {
@@ -410,7 +410,7 @@ export function createSessionMutationCatalog(
 }
 
 export function createSessionMutationContext(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   loadCatalog?: GatewayRequestContext["loadGatewayModelCatalog"],
   cron?: Pick<
     GatewayRequestContext["cron"],

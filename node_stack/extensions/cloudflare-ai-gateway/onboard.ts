@@ -3,8 +3,8 @@ import {
   applyProviderConfigWithDefaultModel,
   applyProviderConnectionConfig,
   createAliasOnlyPresetAppliers,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-onboard";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-onboard";
 import {
   buildCloudflareAiGatewayModelDefinition,
   CLOUDFLARE_AI_GATEWAY_DEFAULT_MODEL_REF,
@@ -44,9 +44,9 @@ export function buildCloudflareAiGatewayConfigPatch(params: {
 }
 
 export function applyCloudflareAiGatewayProviderConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params?: { accountId?: string; gatewayId?: string },
-): AurotroneConfig {
+): MaxConfig {
   const withAlias = applyCloudflareAiGatewayAlias(cfg);
   const existingProvider = cfg.models?.providers?.["cloudflare-ai-gateway"];
   const baseUrl =
@@ -72,9 +72,9 @@ export function applyCloudflareAiGatewayProviderConfig(
 }
 
 export function applyCloudflareAiGatewayConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params?: { accountId?: string; gatewayId?: string },
-): AurotroneConfig {
+): MaxConfig {
   return applyAgentDefaultModelPrimary(
     applyCloudflareAiGatewayProviderConfig(cfg, params),
     CLOUDFLARE_AI_GATEWAY_DEFAULT_MODEL_REF,
@@ -82,9 +82,9 @@ export function applyCloudflareAiGatewayConfig(
 }
 
 export function applyCloudflareAiGatewayProviderConnectionConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: { accountId: string; gatewayId: string },
-): AurotroneConfig {
+): MaxConfig {
   return applyProviderConnectionConfig(cfg, {
     providerId: "cloudflare-ai-gateway",
     api: "anthropic-messages",
@@ -97,9 +97,9 @@ export function applyCloudflareAiGatewayProviderConnectionConfig(
 }
 
 export function applyCloudflareAiGatewayConnectionConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: { accountId: string; gatewayId: string },
-): AurotroneConfig {
+): MaxConfig {
   return applyAgentDefaultModelPrimary(
     applyCloudflareAiGatewayProviderConnectionConfig(cfg, params),
     CLOUDFLARE_AI_GATEWAY_DEFAULT_MODEL_REF,

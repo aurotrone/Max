@@ -11,7 +11,7 @@ import { createFixtureSuite } from "../../test-utils/fixture-suite.js";
 import { bumpSkillsSnapshotVersion } from "../runtime/refresh-state.js";
 import { writeSkill } from "../test-support/e2e-test-helpers.js";
 import { resolveWorkshopSkillsDir } from "../test-support/workshop-config.test-support.js";
-import type { AurotroneSkillMetadata, SkillEntry } from "../types.js";
+import type { MaxSkillMetadata, SkillEntry } from "../types.js";
 import * as frontmatter from "./frontmatter.js";
 import { createSyntheticSourceInfo } from "./skill-contract.js";
 import { loadWorkspaceSkills, prepareWorkspaceSkills } from "./workspace-skill-loader.js";
@@ -28,7 +28,7 @@ vi.mock("./plugin-skills.js", async (importOriginal) => ({
   resolvePluginAgentSkillsDirs: () => [{ dirName: "workshop-skills", pluginId: "skill-workshop" }],
 }));
 
-const fixtureSuite = createFixtureSuite("aurotrone-skills-prompt-suite-");
+const fixtureSuite = createFixtureSuite("max-skills-prompt-suite-");
 
 beforeAll(async () => {
   await fixtureSuite.setup();
@@ -52,7 +52,7 @@ function captureLogger(level: "info" | "warn" = "info", consoleStyle: "json" | "
   return level === "warn" ? warn : log;
 }
 
-function createSkillEntry(name: string, metadata: AurotroneSkillMetadata): SkillEntry {
+function createSkillEntry(name: string, metadata: MaxSkillMetadata): SkillEntry {
   const filePath = `/skills/${name}/SKILL.md`;
   return {
     skill: {
@@ -96,7 +96,7 @@ describe("buildWorkspaceSkillsPrompt", () => {
       pluginSkillsDir: path.join(workspaceDir, "plugins"),
     };
     await withEnvAsync(
-      { HOME: workspaceDir, AUROTRONE_STATE_DIR: path.join(workspaceDir, "state") },
+      { HOME: workspaceDir, MAX_STATE_DIR: path.join(workspaceDir, "state") },
       async () => {
         const read = async (execution?: string) => {
           const entries = await prepareWorkspaceSkills(workspaceDir, {
@@ -191,13 +191,13 @@ describe("buildWorkspaceSkillsPrompt", () => {
   });
 
   it.each([
-    [["bundled", "managed", "workspace"], "workspace", "aurotrone-workspace", false],
-    [["workshop", "managed"], "managed", "aurotrone-managed", false],
-    [["bundled", "workshop"], "workshop", "aurotrone-workshop", false],
-    [["extra", "bundled"], "bundled", "aurotrone-bundled", true],
-    [["execution", "bundled"], "bundled", "aurotrone-bundled", true],
-    [["execution", "workspace"], "workspace", "aurotrone-workspace", false],
-    [["extra0", "extra1", "extra2"], "extra2", "aurotrone-extra", false],
+    [["bundled", "managed", "workspace"], "workspace", "max-workspace", false],
+    [["workshop", "managed"], "managed", "max-managed", false],
+    [["bundled", "workshop"], "workshop", "max-workshop", false],
+    [["extra", "bundled"], "bundled", "max-bundled", true],
+    [["execution", "bundled"], "bundled", "max-bundled", true],
+    [["execution", "workspace"], "workspace", "max-workspace", false],
+    [["extra0", "extra1", "extra2"], "extra2", "max-extra", false],
   ] as const)(
     "resolves %j collisions in favor of %s without replaying reports",
     async (roots, winner, source, compact) => {
@@ -312,7 +312,7 @@ describe("buildWorkspaceSkillsPrompt", () => {
         expect((await buildSkillSnapshot(workspaceDir, options)).prompt).toBe(prompt);
         expect(first.find((entry) => entry.skill.name === name)?.skill).toMatchObject({
           filePath: path.join(workspaceDir, "skills", name, "SKILL.md"),
-          source: "aurotrone-workspace",
+          source: "max-workspace",
           sourceInfo: { path: path.join(workspaceDir, "skills", name, "SKILL.md") },
         });
       }

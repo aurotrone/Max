@@ -506,7 +506,7 @@ it.each(["accepted clear", "ordinary edit"] as const)(
       expect(warning).toHaveBeenCalledExactlyOnceWith({
         severity: "error",
         message:
-          "Aurotrone couldn’t confirm it saved your new session choices. Check your choices before starting a session.",
+          "Max couldn’t confirm it saved your new session choices. Check your choices before starting a session.",
       });
     }
     expect(attempts).toBe(3);

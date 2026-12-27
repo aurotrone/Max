@@ -6,7 +6,7 @@ read_when:
 title: "SenseAudio"
 ---
 
-SenseAudio transcribes inbound audio and voice-note attachments through Aurotrone's shared `tools.media.audio` pipeline. Aurotrone posts multipart audio to the OpenAI-compatible transcription endpoint and injects the returned text as `{{Transcript}}` plus an `[Audio]` block.
+SenseAudio transcribes inbound audio and voice-note attachments through Max's shared `tools.media.audio` pipeline. Max posts multipart audio to the OpenAI-compatible transcription endpoint and injects the returned text as `{{Transcript}}` plus an `[Audio]` block.
 
 | Property      | Value                                            |
 | ------------- | ------------------------------------------------ |
@@ -48,7 +48,7 @@ SenseAudio transcribes inbound audio and voice-note attachments through Aurotron
     ```
   </Step>
   <Step title="Send a voice note">
-    Send an audio message through any connected channel. Aurotrone uploads the
+    Send an audio message through any connected channel. Max uploads the
     audio to SenseAudio and uses the transcript in the reply pipeline.
   </Step>
 </Steps>
@@ -64,7 +64,7 @@ SenseAudio transcribes inbound audio and voice-note attachments through Aurotron
 | `headers`  | `tools.media.models[].headers`  | Extra request headers               |
 
 <Note>
-SenseAudio is batch STT only in Aurotrone. [Voice Call](/plugins/voice-call)
+SenseAudio is batch STT only in Max. [Voice Call](/plugins/voice-call)
 realtime transcription continues to use providers with streaming STT support.
 </Note>
 

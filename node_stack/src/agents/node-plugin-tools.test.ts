@@ -1,5 +1,5 @@
 import { CallToolResultSchema } from "@modelcontextprotocol/core";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runWithAgentToolExecutionContext } from "../../packages/agent-core/src/tool-execution-context.js";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
@@ -34,7 +34,7 @@ import {
   readSessionToolReservations,
 } from "./embedded-agent-runner/session-prompt-state.js";
 import { consumeMcpCodeModeGuestResult } from "./mcp-content.js";
-import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
+import { resolveMaxPluginToolsForOptions } from "./max-plugin-tools.js";
 import { SessionManager } from "./sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "./test-helpers/assistant-message-fixtures.js";
 import { applyToolPolicyPipeline } from "./tool-policy-pipeline.js";
@@ -82,7 +82,7 @@ function materializeNodeTools(
   } = {},
 ) {
   const config = { plugins: { enabled: false }, mcp: { apps: { enabled: params.mcpAppsEnabled } } };
-  return resolveAurotronePluginToolsForOptions({
+  return resolveMaxPluginToolsForOptions({
     resolvedConfig: config,
     existingToolNames: params.existingToolNames,
     options: {
@@ -891,7 +891,7 @@ it.each([false, true])(
     const manager = SessionManager.inMemory();
     const { routeKey, toolPolicy } = nodePin(manager);
     const tools = [{ name, description, parameters }];
-    await manager.appendCustomEntryAsync("aurotrone.system-prompt", {
+    await manager.appendCustomEntryAsync("max.system-prompt", {
       routeKey,
       toolPolicy,
       historyId: null,

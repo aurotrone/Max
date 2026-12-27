@@ -121,9 +121,9 @@ they run the same app. This file lets one device run tools and blocks every
 other source, including device-less clients and steered runs:
 
 ```typescript
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
-// Paired device ids from `aurotrone devices list`.
+// Paired device ids from `max devices list`.
 const ALLOWED_DEVICES = new Set(["<paired-device-id>"]);
 
 export default definePluginEntry({
@@ -154,7 +154,7 @@ lets configured maintainers use a conservative tool and message-action set,
 and exposes `/fix` to senders already authorized by the channel configuration:
 
 ```typescript
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 const AGENT_ID = "maintenance-agent";
 const MAINTAINER_SCOPES = [
@@ -235,7 +235,7 @@ mode applies the change. A standalone file uses its file name as the plugin id
   agents: {
     entries: {
       "maintenance-agent": {
-        workspace: "~/.aurotrone/workspace-maintenance",
+        workspace: "~/.max/workspace-maintenance",
       },
     },
   },
@@ -250,7 +250,7 @@ mode applies the change. A standalone file uses its file name as the plugin id
     },
   ],
   plugins: {
-    load: { paths: ["~/.aurotrone/policies/maintenance-access.ts"] },
+    load: { paths: ["~/.max/policies/maintenance-access.ts"] },
     entries: { "maintenance-access": { enabled: true } },
   },
 }
@@ -259,7 +259,7 @@ mode applies the change. A standalone file uses its file name as the plugin id
 `AGENT_ID` must name the agent bound to the maintenance conversation. The
 binding selects that agent for normal messages and `/fix`; the standalone file
 remains the single owner of owner-versus-maintainer tool policy.
-After editing the file itself, run `aurotrone plugins reload maintenance-access`.
+After editing the file itself, run `max plugins reload maintenance-access`.
 
 `requireAuth: true` reuses each channel's existing sender admission. For
 Discord, a guild or channel `users`/`roles` allowlist can authorize the
@@ -392,7 +392,7 @@ evidence that the tool succeeded. A handler that infers success from the
 absence of `error` can record a failed call as a successful one; treat an
 unreadable outcome as unknown rather than as either result. What `result`
 carries for exec and bash-family tools is tracked separately in
-[#102961](https://github.com/aurotrone/aurotrone/issues/102961).
+[#102961](https://github.com/max/Max/issues/102961).
 
 Do not use this hook to enforce policy. As the
 [hook reference](/plugins/hooks/reference) puts it, use a gate that blocks the operation on error
@@ -430,7 +430,7 @@ the tool or its network client are outside this scope.
 
 ### Exec environment hook
 
-`resolve_exec_env` lets plugins contribute environment variables to Aurotrone
+`resolve_exec_env` lets plugins contribute environment variables to Max
 `exec` tool invocations before the command runs. It is not a hook for every
 harness-native shell. It receives:
 
@@ -462,7 +462,7 @@ Each handler receives the message returned by the previous handler.
 `before_message_write` can return `{ message }` or `{ block: true }` to prevent
 that transcript write. Blocking persistence is not a tool-execution veto.
 
-These hooks operate on Aurotrone-owned transcript writes. They do not rewrite
+These hooks operate on Max-owned transcript writes. They do not rewrite
 Codex-native tool records; see
 [Codex transcript boundaries](/plugins/codex-harness/compaction#compaction-and-transcript-mirror).
 
@@ -470,7 +470,7 @@ Tool results can include structured `details` for UI rendering, diagnostics,
 media routing, or plugin-owned metadata. Treat `details` as runtime metadata,
 not prompt content:
 
-- Aurotrone strips `toolResult.details` before provider replay and compaction
+- Max strips `toolResult.details` before provider replay and compaction
   input so metadata does not become model context.
 - Persisted session entries keep only bounded `details`. Oversized details are
   replaced with a compact summary and `persistedDetailsTruncated: true`.

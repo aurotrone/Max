@@ -6,7 +6,7 @@ import { resolveAgentIdentity } from "../agents/identity.js";
 import * as modelCatalogLookup from "../agents/model-catalog-lookup.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import { notifyPreparedModelRuntimePublication } from "../agents/prepared-model-runtime.publication-events.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -24,7 +24,7 @@ import { projectSessionPatchResult } from "./session-utils-model.js";
 import * as rowProjection from "./session-utils-row.js";
 import { writeResidentEntries } from "./session-utils.perf.test-support.js";
 
-function prepareRuntime(cfg: AurotroneConfig) {
+function prepareRuntime(cfg: MaxConfig) {
   resetPluginRuntimeStateForTest();
   const registry = createEmptyPluginRegistry();
   setActivePluginRegistry(registry);
@@ -86,7 +86,7 @@ function measureRows(onRow: (count: number) => void) {
 describe("session list resolver cache", () => {
   test("bounds dirty-refresh roster work across config publication", async () => {
     const rosterSize = 32;
-    await withStateDirEnv("aurotrone-roster-chunks-", async () => {
+    await withStateDirEnv("max-roster-chunks-", async () => {
       const rowCount = 80;
       const ownerId = `agent-${rosterSize - 1}`;
       const entries = Object.fromEntries(
@@ -109,7 +109,7 @@ describe("session list resolver cache", () => {
           },
         });
       }
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: observedEntries,
           defaults: { model: { primary: "example/roster-model" }, thinkingDefault: "off" },
@@ -199,8 +199,8 @@ describe("session list resolver cache", () => {
   test.each(["first page", "dirty refresh"])(
     "yields during expensive %s materialization without reprojecting unchanged rows",
     async (phase) => {
-      await withStateDirEnv("aurotrone-row-work-budget-", async () => {
-        const cfg: AurotroneConfig = {
+      await withStateDirEnv("max-row-work-budget-", async () => {
+        const cfg: MaxConfig = {
           agents: { entries: { main: {} }, defaults: { thinkingDefault: "off" } },
         };
         prepareRuntime(cfg);
@@ -248,8 +248,8 @@ describe("session list resolver cache", () => {
   );
 
   test("bounds catalog acquisition per publication and reuses each agent's model metadata", async () => {
-    await withStateDirEnv("aurotrone-perf-catalog-", async ({ stateDir }) => {
-      const cfg: AurotroneConfig = {
+    await withStateDirEnv("max-perf-catalog-", async ({ stateDir }) => {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: {}, research: {} },
           defaults: { model: { primary: "example/model-hit" } },
@@ -387,8 +387,8 @@ describe("session list resolver cache", () => {
   });
 
   test("bounds owner-first transcript fields without starving shared rows", async () => {
-    await withStateDirEnv("aurotrone-perf-title-batch-", async ({ stateDir }) => {
-      const cfg: AurotroneConfig = {
+    await withStateDirEnv("max-perf-title-batch-", async ({ stateDir }) => {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "openai/gpt-5" }, thinkingDefault: "off" } },
       };
       prepareRuntime(cfg);

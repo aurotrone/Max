@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import http from "node:http";
-import { withEnvAsync, withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withEnvAsync, withServer, withTempDir } from "max/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { saveMessageResourceFeishu } from "./media.js";
 
 const messageResourceGet = vi.hoisted(() => vi.fn());
@@ -10,7 +10,7 @@ vi.mock("./client.js", () => ({
   createFeishuClient: () => ({ im: { messageResource: { get: messageResourceGet } } }),
 }));
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   channels: { feishu: { appId: "synthetic-app-id", appSecret: "synthetic-app-secret" } },
 };
 
@@ -21,8 +21,8 @@ afterAll(() => {
 
 describe("saveMessageResourceFeishu stream ownership", () => {
   it("closes an acquired stream on storage failure even when teardown throws", async () => {
-    await withTempDir("aurotrone-feishu-download-", (stateDir) =>
-      withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withTempDir("max-feishu-download-", (stateDir) =>
+      withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         let serverSawClose = false;
         await withServer(
           (_request, response) => {

@@ -139,7 +139,7 @@ bindings or observed participants remain ambiguous.
 
 ## Status and order
 
-1. **Done ([#168996](https://github.com/aurotrone/aurotrone/pull/168996)).** Cron
+1. **Done ([#168996](https://github.com/max/Max/pull/168996)).** Cron
    results go to the destination chat once, through the canonical writer
    (`src/sessions/background-session-result.ts`), after confirmed delivery.
    Mirrors and awareness notes are removed.
@@ -156,7 +156,7 @@ bindings or observed participants remain ambiguous.
    delivers elsewhere becomes a background job with its own session. That job
    loses the `<key>` conversation as context, so Doctor reports each migrated job.
 4. **Show the posting job to the model**
-   ([#168685](https://github.com/aurotrone/aurotrone/issues/168685)), so "stop this"
+   ([#168685](https://github.com/max/Max/issues/168685)), so "stop this"
    on a delivered message needs no lookup.
 
 ## Limits and risks
@@ -172,12 +172,12 @@ bindings or observed participants remain ambiguous.
   native batches are skipped with a warning because the queue cannot confirm
   their final delivered content.
 - **Native projections.** Polls are native-only and are not added to the
-  conversation; see [#169297](https://github.com/aurotrone/aurotrone/issues/169297).
+  conversation; see [#169297](https://github.com/max/Max/issues/169297).
 - **Session key parity.** The write must land in the exact session that an
   inbound reply uses. X has a known mismatch
-  ([#168686](https://github.com/aurotrone/aurotrone/issues/168686)).
+  ([#168686](https://github.com/max/Max/issues/168686)).
 - **Reset of the creating chat.** Implicitly routed results still fail closed
-  after a reset ([#169258](https://github.com/aurotrone/aurotrone/issues/169258)).
+  after a reset ([#169258](https://github.com/max/Max/issues/169258)).
   Under Rule 1 a reset chat is the same chat; this needs a product decision.
 - **Prompt cache.** Entries are appended at the end and never rewrite earlier
   history, so the cached prefix stays valid.

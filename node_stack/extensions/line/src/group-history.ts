@@ -1,8 +1,8 @@
 import {
   buildInboundHistoryFromEntries,
   type HistoryEntry,
-} from "aurotrone/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
 
 export type LineHistoryEntry = HistoryEntry & {
   line?: { userId: string; messageId: string; editedAt?: number };

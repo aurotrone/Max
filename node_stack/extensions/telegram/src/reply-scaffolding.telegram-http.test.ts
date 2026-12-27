@@ -1,5 +1,5 @@
-import { buildHistoryContext } from "aurotrone/plugin-sdk/reply-history";
-import { createReplyDispatcher, dispatchInboundMessage } from "aurotrone/plugin-sdk/reply-runtime";
+import { buildHistoryContext } from "max/plugin-sdk/reply-history";
+import { createReplyDispatcher, dispatchInboundMessage } from "max/plugin-sdk/reply-runtime";
 import { describe, expect, it } from "vitest";
 import { createTelegramDraftStream } from "./draft-stream.js";
 import { splitTelegramReasoningText } from "./reasoning-lane-coordinator.js";
@@ -84,8 +84,8 @@ describe("reply scaffolding through final preparation and Telegram HTTP", () => 
   }
 
   it("cleans partial and complete internal context before Telegram reasoning previews", async () => {
-    const opening = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>";
-    const internal = `${opening}\nprivate runtime metadata\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>`;
+    const opening = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>";
+    const internal = `${opening}\nprivate runtime metadata\n<<<END_MAX_INTERNAL_CONTEXT>>>`;
     await prepareAndDispatch("Visible answer.", "Show status.", [
       opening.slice(0, 20),
       `${opening}\nprivate runtime metadata`,
@@ -100,7 +100,7 @@ describe("reply scaffolding through final preparation and Telegram HTTP", () => 
     ]);
   });
 
-  const xmlContext = history(`Conversation info: ⟦aurotrone:ctx⟧
+  const xmlContext = history(`Conversation info: ⟦max:ctx⟧
 \`\`\`json
 {"private":"sender metadata"}
 \`\`\`
@@ -136,10 +136,10 @@ private second inbound paragraph`);
 another message. This context is runtime-generated, not user-authored.
 Keep internal details private.
 
-<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>
-Conversation info: (aurotrone:ctx)
+<<<BEGIN_MAX_INTERNAL_CONTEXT>>>
+Conversation info: (max:ctx)
 {"chat_id":"telegram:123","message_id":"925"}
-<<<END_AUROTRONE_INTERNAL_CONTEXT>>>
+<<<END_MAX_INTERNAL_CONTEXT>>>
 
 Visible answer.`;
 

@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/lmstudio-provider",
+  "name": "@max/lmstudio-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone LM Studio provider plugin",
+  "description": "Max LM Studio provider plugin",
   "type": "module",
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

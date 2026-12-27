@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
@@ -11,8 +11,8 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/io.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { agentExecCommand } from "./agent-exec.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -20,8 +20,8 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     clearRuntimeConfigSnapshot();
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -29,8 +29,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["pinned", "ambient", "snapshot", "override"] as const)(
   "distinguishes unpriced, free, and paid runs from %s config in exec JSON",
   async (mode) => {
-    const root = tempDirs.make("aurotrone-agent-exec-cost-http-");
-    const configPath = path.join(root, "aurotrone.json");
+    const root = tempDirs.make("max-agent-exec-cost-http-");
+    const configPath = path.join(root, "max.json");
     const model = "cost-fixture/test-model";
     await withServer(
       (request, response) => {
@@ -63,7 +63,7 @@ it.each(["pinned", "ambient", "snapshot", "override"] as const)(
               defaults: {
                 systemAgent: { agentId: "main" },
                 model: { primary: model },
-                models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+                models: { [model]: { agentRuntime: { id: "max" } } },
                 contextInjection: "never",
               },
             },
@@ -115,7 +115,7 @@ it.each(["pinned", "ambient", "snapshot", "override"] as const)(
               }),
             );
           }
-          await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath }, async () => {
+          await withEnvAsync({ MAX_CONFIG_PATH: configPath }, async () => {
             const runtime = createTestRuntime();
             const result = await agentExecCommand(
               "Reply OK without tools.",

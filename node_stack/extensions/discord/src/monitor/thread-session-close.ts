@@ -1,14 +1,14 @@
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { listAgentIds } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   deleteSessionEntry,
   listSessionEntriesByKeyAsync,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 
 export async function closeDiscordThreadSessions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   threadId: string;
 }): Promise<number> {
   const { cfg, threadId } = params;

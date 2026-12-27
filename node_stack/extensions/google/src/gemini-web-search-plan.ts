@@ -4,13 +4,13 @@ import {
   readProviderJsonObjectResponse,
   readProviderResponseErrorText,
   truncateErrorDetail,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   buildGooglePerUserQuotaRequest,
   readGooglePlanErrorCode,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { withTrustedWebSearchEndpoint } from "aurotrone/plugin-sdk/provider-web-search";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { withTrustedWebSearchEndpoint } from "max/plugin-sdk/provider-web-search";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleApiClientHeaders } from "../google-api-client-header.js";
 import { parseGoogleOauthApiKey } from "../oauth-token-shared.js";
 import { formatGooglePlanError, readGooglePlanAuthError } from "../plan-errors.js";

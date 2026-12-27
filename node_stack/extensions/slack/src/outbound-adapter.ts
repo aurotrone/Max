@@ -1,27 +1,27 @@
 import { createHmac, randomBytes } from "node:crypto";
-import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelOutboundContext } from "max/plugin-sdk/channel-contract";
 import {
   resolveOutboundSendDep,
   type OutboundIdentity,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   type ChannelOutboundAdapter,
-} from "aurotrone/plugin-sdk/channel-send-result";
+} from "max/plugin-sdk/channel-send-result";
 import {
   normalizeMessagePresentation,
   resolveLegacyInteractiveTextFallback,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+} from "max/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { questionGatewayRuntime } from "max/plugin-sdk/question-gateway-runtime";
 import {
   resolvePayloadMediaUrls,
   sendPayloadMediaSequenceAndFinalize,
   sendTextMediaPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveSlackAccount,
   resolveSlackMarkdownOptions,

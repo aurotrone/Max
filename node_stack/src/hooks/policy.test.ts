@@ -27,29 +27,29 @@ function makeHookEntry(name: string, source: HookSource): HookEntry {
 describe("hook policy", () => {
   describe("resolveHookEntries", () => {
     it("lets managed hooks override bundled and plugin hooks", () => {
-      const bundled = makeHookEntry("shared", "aurotrone-bundled");
-      const plugin = makeHookEntry("shared", "aurotrone-plugin");
-      const managed = makeHookEntry("shared", "aurotrone-managed");
+      const bundled = makeHookEntry("shared", "max-bundled");
+      const plugin = makeHookEntry("shared", "max-plugin");
+      const managed = makeHookEntry("shared", "max-managed");
 
       const resolved = resolveHookEntries([bundled, plugin, managed]);
       expect(resolved).toHaveLength(1);
-      expect(resolved[0]?.hook.source).toBe("aurotrone-managed");
+      expect(resolved[0]?.hook.source).toBe("max-managed");
     });
 
     it("prevents workspace hooks from overriding non-workspace hooks", () => {
-      const managed = makeHookEntry("shared", "aurotrone-managed");
-      const workspace = makeHookEntry("shared", "aurotrone-workspace");
+      const managed = makeHookEntry("shared", "max-managed");
+      const workspace = makeHookEntry("shared", "max-workspace");
 
       const resolved = resolveHookEntries([managed, workspace]);
       expect(resolved).toHaveLength(1);
-      expect(resolved[0]?.hook.source).toBe("aurotrone-managed");
+      expect(resolved[0]?.hook.source).toBe("max-managed");
     });
 
     it.each([
-      ["aurotrone-bundled", 0],
-      ["aurotrone-plugin", 0],
-      ["aurotrone-managed", 1],
-      ["aurotrone-workspace", 1],
+      ["max-bundled", 0],
+      ["max-plugin", 0],
+      ["max-managed", 1],
+      ["max-workspace", 1],
     ] as const)("preserves the duplicate winner for %s", (source, winner) => {
       const first = makeHookEntry("shared", source);
       const second = makeHookEntry("shared", source);

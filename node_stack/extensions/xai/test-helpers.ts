@@ -1,6 +1,6 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model, ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model, ModelRequestHeaders } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import { wrapXaiProviderStream } from "./stream.js";
 
 export function xaiModel(

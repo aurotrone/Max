@@ -17,7 +17,7 @@ import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { runExec } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import * as restartHealth from "../daemon-cli/restart-health.js";
 import type { GatewayRestartResult } from "../daemon-cli/restart-health.types.js";
 import { registerUpdateCli } from "../update-cli.js";
@@ -38,7 +38,7 @@ export function seedInterruptedPostCoreRun(): UpdateRunRecord {
 }
 
 async function mockRepairManagedService(
-  state: AurotroneTestState,
+  state: MaxTestState,
   entrypoint: string,
   restartFails: boolean,
 ) {
@@ -88,8 +88,8 @@ async function mockRepairManagedService(
       readCommand: async () => ({
         programArguments: [process.execPath, entrypoint, "gateway", "--port", "19003"],
         environment: {
-          AUROTRONE_STATE_DIR: state.stateDir,
-          AUROTRONE_CONFIG_PATH: state.configPath,
+          MAX_STATE_DIR: state.stateDir,
+          MAX_CONFIG_PATH: state.configPath,
         },
       }),
       readRuntime,
@@ -120,7 +120,7 @@ async function mockRepairManagedService(
 }
 
 export function registerLeaseServiceRestorationTests(params: {
-  context: () => { state: AurotroneTestState; entrypoint: string };
+  context: () => { state: MaxTestState; entrypoint: string };
   writeScenario: (scenario: Omit<LeaseScenario, "lane">) => Promise<void>;
   expectSuccess: () => void;
   expectRecoveredRun: (run: UpdateRunRecord | undefined) => void;
@@ -170,7 +170,7 @@ export function registerLeaseServiceRestorationTests(params: {
       if (restartFails) {
         const diagnostics = vi.mocked(defaultRuntime.error).mock.calls.flat().join("\n");
         expect(diagnostics).toContain("managed Gateway could not be restored");
-        expect(diagnostics).toContain("aurotrone gateway restart");
+        expect(diagnostics).toContain("max gateway restart");
       }
       const recoveredRun = getUpdateRun(recovery.runId);
       if (command === "repair" && !restartFails && !failDoctor) {
@@ -183,7 +183,7 @@ export function registerLeaseServiceRestorationTests(params: {
 }
 
 export function registerLegacyResumeWarningTests(params: {
-  context: () => { state: AurotroneTestState; entrypoint: string };
+  context: () => { state: MaxTestState; entrypoint: string };
   writeScenario: (scenario: Omit<LeaseScenario, "lane">) => Promise<void>;
   invoke: () => Promise<void>;
   plugins: Mock<typeof import("./update-command-plugins.js").updatePluginsAfterCoreUpdate>;
@@ -202,8 +202,8 @@ export function registerLegacyResumeWarningTests(params: {
       await params.writeScenario({ doctorWarnings: failed ? warnings : warnings.slice(0, 1) });
       await fs.rm(state.path("handoff.json"));
       const { runId } = adoptUpdateRun(createUpdateRun({ trigger: "cli" }).runId);
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", runId);
+      vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
+      vi.stubEnv("MAX_UPDATE_RUN_ID", runId);
       const resultPath = state.path("post-core-result.json");
       if (failed) {
         params.plugins.mockRejectedValueOnce(new Error("plugin fixture failure"));

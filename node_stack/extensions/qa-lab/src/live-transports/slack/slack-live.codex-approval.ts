@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { extractGatewayMessageText } from "../../gateway-log-sentinel.js";
 import { formatApprovalResultValue } from "../shared/live-approval-result.js";
 import {
@@ -17,7 +17,7 @@ import {
 import { loadSlackQaRuntime } from "./slack-plugin.runtime.js";
 
 export function resolveCodexFileApprovalTargetPath(token: string) {
-  return path.join(os.homedir(), `.aurotrone-qa-codex-file-approval-${token.toLowerCase()}.txt`);
+  return path.join(os.homedir(), `.max-qa-codex-file-approval-${token.toLowerCase()}.txt`);
 }
 
 function buildCodexApprovalInstruction(params: {

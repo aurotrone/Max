@@ -23,8 +23,8 @@ const boundary = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Inject worker outcomes and close failures without creating real publication owners.
-vi.mock("../state/aurotrone-agent-worker-store.js", () => ({
-  openAurotroneAgentSqliteWorkerStoreV2: async () => ({
+vi.mock("../state/max-agent-worker-store.js", () => ({
+  openMaxAgentSqliteWorkerStoreV2: async () => ({
     async run<T>(
       operation: (scope: Pick<SqliteWorkerStore<BoardWriteOperations>, "execute">) => Promise<T>,
       assertCurrent: () => void,

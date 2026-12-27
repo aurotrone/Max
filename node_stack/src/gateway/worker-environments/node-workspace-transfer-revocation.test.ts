@@ -15,10 +15,10 @@ import * as fsSafe from "../../infra/fs-safe.js";
 import { ensureStagedInputDirectory, stagedInputDirectory } from "../../media/staged-inputs.js";
 import { runNodeWorkerWorkspaceTransfer } from "../../node-host/node-worker-transfer-client.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { nodeWorkspaceTransferReconcilePath } from "../../worker/node-workspace-transfer-protocol.js";
 import { hashWorkerCredential } from "./credential.js";
 import { workspaceFiles } from "./node-workspace-transfer-fixtures.test-support.js";
@@ -447,8 +447,8 @@ it("a permanent store revocation fences an in-flight blob response end to end", 
   const payload = Buffer.alloc(8 * 1024 * 1024, 0x53);
   await fs.writeFile(path.join(localPath, "secret.txt"), payload);
 
-  const database = openAurotroneStateDatabase({
-    env: { AUROTRONE_STATE_DIR: path.join(root, "state") },
+  const database = openMaxStateDatabase({
+    env: { MAX_STATE_DIR: path.join(root, "state") },
   });
   const store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
   const environmentId = "worker-store-fence";
@@ -529,7 +529,7 @@ it("a permanent store revocation fences an in-flight blob response end to end", 
   const controller = new AbortController();
   try {
     const response = await fetch(
-      `http://${address}/__aurotrone__/worker-transfer/v1/environments/${environmentId}/blobs/${entry.sha256}`,
+      `http://${address}/__max__/worker-transfer/v1/environments/${environmentId}/blobs/${entry.sha256}`,
       { headers: { authorization: `Bearer ${token}` }, signal: controller.signal },
     );
     expect(response.status).toBe(200);
@@ -560,7 +560,7 @@ it("a permanent store revocation fences an in-flight blob response end to end", 
     controller.abort();
     await closeServer(server);
     await service.closeAll().catch(() => undefined);
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
 });

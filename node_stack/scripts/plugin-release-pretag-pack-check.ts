@@ -107,7 +107,7 @@ export async function runPluginReleasePretagPackCheck(
 ): Promise<void> {
   const timeoutMs = options.timeoutMs ?? PLUGIN_RELEASE_PRETAG_COMMAND_TIMEOUT_MS;
   const targets = collectPluginReleasePretagPackTargets(rootDir);
-  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-pretag-pack-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "max-plugin-pretag-pack-"));
   const wrapperDir = join(tempRoot, "bin");
   mkdirSync(wrapperDir);
   const auroHubWrapper = join(wrapperDir, "aurohub");
@@ -131,7 +131,7 @@ export async function runPluginReleasePretagPackCheck(
     };
     const prebuiltPackEnv = {
       ...packEnv,
-      AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD: "0",
+      MAX_PLUGIN_NPM_RUNTIME_BUILD: "0",
     };
     for (const [index, target] of targets.entries()) {
       console.log(`plugin runtime build: ${target.packageName}`);
@@ -177,7 +177,7 @@ export async function runPluginReleasePretagPackCheck(
             cwd: rootDir,
             env: {
               ...prebuiltPackEnv,
-              AUROTRONE_AUROHUB_PACK_OUTPUT_DIR: outputDir,
+              MAX_AUROHUB_PACK_OUTPUT_DIR: outputDir,
             },
             quietStdout: true,
             stage: `AuroHub pack for ${target.packageName}`,

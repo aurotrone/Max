@@ -18,11 +18,11 @@ const detection = setup.makeDetection({
 
 async function startSignIn(page: Page, context: BrowserContext, held: string) {
   const gateway = await installSetupGateway(page, {
-    featureMethods: ["aurotrone.setup.detect", "aurotrone.setup.auth.start", "wizard.next"],
+    featureMethods: ["max.setup.detect", "max.setup.auth.start", "wizard.next"],
     heldMethods: [held],
     methodResponses: {
-      "aurotrone.setup.detect": detection,
-      ...(held === "wizard.next" ? { "aurotrone.setup.auth.start": setup.runningWizard() } : {}),
+      "max.setup.detect": detection,
+      ...(held === "wizard.next" ? { "max.setup.auth.start": setup.runningWizard() } : {}),
     },
   });
   await page.goto(`${suite.server.baseUrl}settings/model-setup?firstRun=1`);
@@ -34,7 +34,7 @@ async function startSignIn(page: Page, context: BrowserContext, held: string) {
   expect(reserved.url()).toBe("about:blank");
   await gateway.waitForRequest(held);
   const closed = reserved.waitForEvent("close");
-  return { gateway, closed, dialog: page.locator("aurotrone-modal-dialog") };
+  return { gateway, closed, dialog: page.locator("max-modal-dialog") };
 }
 
 suite.define(() => {
@@ -44,12 +44,12 @@ suite.define(() => {
       const { gateway, closed, dialog } = await startSignIn(
         page,
         context,
-        "aurotrone.setup.auth.start",
+        "max.setup.auth.start",
       );
       await page.clock.runFor(30_000);
       await closed;
       const error =
-        "Aurotrone couldn’t confirm within 30 seconds whether setup started. Close this dialog and choose Check again before starting over.";
+        "Max couldn’t confirm within 30 seconds whether setup started. Close this dialog and choose Check again before starting over.";
       await dialog.getByRole("alert").getByText(error, { exact: true }).waitFor({ timeout: 5_000 });
       expect(await dialog.locator("details").count()).toBe(0);
       await dialog.getByRole("button", { name: "Close", exact: true }).click();
@@ -57,7 +57,7 @@ suite.define(() => {
         .locator(".model-setup__recovery")
         .getByRole("button", { name: "Check again", exact: true })
         .click();
-      await gateway.waitForRequest("aurotrone.setup.detect", { after: 1 });
+      await gateway.waitForRequest("max.setup.detect", { after: 1 });
     });
   });
 

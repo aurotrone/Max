@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { mimeTypeFromFilePath } from "aurotrone/plugin-sdk/media-mime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { mimeTypeFromFilePath } from "max/plugin-sdk/media-mime";
 import {
   createChannelPreflightAudio,
   formatAudioTranscriptForAgent,
-} from "aurotrone/plugin-sdk/media-understanding-runtime";
+} from "max/plugin-sdk/media-understanding-runtime";
 import type { SlackFile, SlackMessageEvent } from "../../types.js";
 import type { SlackChatType } from "../channel-type.js";
 import { MAX_SLACK_MEDIA_FILES, type SlackMediaResult } from "../media-types.js";
@@ -45,7 +45,7 @@ export function formatSlackAudioTranscriptForAgent(params: {
 
 export async function resolveSlackPreflightAudioTranscript(params: {
   media: readonly SlackMediaResult[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatType: SlackChatType;
   accountId: string;
   originatingTo: string;

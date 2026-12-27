@@ -8,14 +8,14 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
-  assertAurotroneAgentDatabaseIdentity,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
+  assertMaxAgentDatabaseIdentity,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
 import {
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import { resolveSessionLifecycleTimestampsWithHeader } from "./lifecycle-timestamps.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { readExactSessionEntryFactsInDatabase } from "./session-accessor.sqlite-entry-facts.worker.js";
@@ -48,27 +48,27 @@ function readSessionColdTranscripts(
   ).rows;
 }
 
-export function createSessionEntryReadScope(capturedDatabase?: AurotroneAgentReadOnlyDatabase) {
+export function createSessionEntryReadScope(capturedDatabase?: MaxAgentReadOnlyDatabase) {
   return {
     assertCanonicalRead: (
-      database: AurotroneAgentReadOnlyDatabase,
+      database: MaxAgentReadOnlyDatabase,
       expectedIdentity: SessionExactEntriesWorkerInput["expectedIdentity"],
     ) => {
       if (expectedIdentity) {
-        assertAurotroneAgentDatabaseIdentity(database, expectedIdentity);
+        assertMaxAgentDatabaseIdentity(database, expectedIdentity);
       }
       if (!capturedDatabase) {
         assertCanonicalSqliteSessionKeysCurrent(database);
       }
     },
     readDatabase: <T>(
-      read: (database: AurotroneAgentReadOnlyDatabase) => T,
-      options: Parameters<typeof withAurotroneAgentDatabaseReadOnly>[1],
+      read: (database: MaxAgentReadOnlyDatabase) => T,
+      options: Parameters<typeof withMaxAgentDatabaseReadOnly>[1],
     ) =>
       capturedDatabase
         ? { found: true as const, value: read(capturedDatabase) }
-        : withAurotroneAgentDatabaseReadOnly(read, options),
-    snapshot: <T>(database: AurotroneAgentReadOnlyDatabase, read: () => T) =>
+        : withMaxAgentDatabaseReadOnly(read, options),
+    snapshot: <T>(database: MaxAgentReadOnlyDatabase, read: () => T) =>
       capturedDatabase?.db === database.db && database.db.isTransaction
         ? read()
         : runSqliteReadSnapshotSync(database.db, read),
@@ -76,7 +76,7 @@ export function createSessionEntryReadScope(capturedDatabase?: AurotroneAgentRea
 }
 
 export function readSessionEntryCohort(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   input: SessionEntryCohortRequest,
   readEntries: (request: SessionExactEntriesWorkerInput) => SessionExactEntriesWorkerResult,
 ): SessionEntryCohortResult {
@@ -104,7 +104,7 @@ export function readSessionEntryCohort(
   if (runtimeTarget && !input.sessionKeys.includes(runtimeTarget.sessionKey)) {
     throw new Error("Session runtime target must belong to its entry cohort");
   }
-  const source = readAurotroneAgentDatabaseIdentity(database);
+  const source = readMaxAgentDatabaseIdentity(database);
   if (typeof source.identity !== "string") {
     throw new Error("Session entry cohort requires its admitted durable owner");
   }
@@ -223,10 +223,10 @@ export function readSessionEntryCohort(
 }
 
 export function readSessionEntryDataInDatabase(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   sessionKey: string,
 ): SessionEntryCohortResult {
-  const source = readAurotroneAgentDatabaseIdentity(database);
+  const source = readMaxAgentDatabaseIdentity(database);
   const identity = source.identity;
   if (typeof identity !== "string") {
     throw new Error("Session entry read requires its admitted durable owner");

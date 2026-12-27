@@ -21,12 +21,12 @@ export function createPluginSdkAliasFixtureFactory(makeTempDir: () => string) {
       params?.trustedRootIndicatorMode ??
       (params?.trustedRootIndicators === false ? "none" : "bin+marker");
     const packageJson: Record<string, unknown> = {
-      name: "aurotrone",
+      name: "max",
       type: "module",
     };
     if (trustedRootIndicatorMode === "bin+marker") {
       packageJson.bin = {
-        aurotrone: "aurotrone.mjs",
+        max: "max.mjs",
       };
     }
     if (params?.packageExports || trustedRootIndicatorMode === "cli-entry-only") {
@@ -46,7 +46,7 @@ export function createPluginSdkAliasFixtureFactory(makeTempDir: () => string) {
       "utf-8",
     );
     if (trustedRootIndicatorMode === "bin+marker") {
-      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n", "utf-8");
+      fs.writeFileSync(path.join(root, "max.mjs"), "export {};\n", "utf-8");
     }
     mkdirSafeDir(path.join(root, "scripts", "lib"));
     fs.writeFileSync(

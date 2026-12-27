@@ -100,13 +100,13 @@ describe("triageCommand", () => {
     vi.clearAllMocks();
     mocks.confirm.mockResolvedValue(true);
     mocks.select.mockResolvedValue("triage");
-    stateDir = tempDirs.make("aurotrone-triage-test-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_SHELL", "");
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
+    stateDir = tempDirs.make("max-triage-test-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_SHELL", "");
+    vi.stubEnv("MAX_SUPERVISOR_MODE", "");
     vi.stubEnv("CODEX_THREAD_ID", "");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-    vi.stubEnv("AUROTRONE_WORKSPACE_DIR", undefined);
+    vi.stubEnv("MAX_CONFIG_PATH", undefined);
+    vi.stubEnv("MAX_WORKSPACE_DIR", undefined);
     mocks.collectDoctorFindings.mockResolvedValue([]);
     resetTriageRepairRuntimeMocks(mocks, stateDir);
     mocks.resolveExecutablePath.mockReturnValue(undefined);
@@ -188,7 +188,7 @@ describe("triageCommand", () => {
           await started.promise;
           expect(mocks.spawn).not.toHaveBeenCalled();
           expect(mocks.runUpdateRepairLoop).not.toHaveBeenCalled();
-          const agent = run ? "the embedded Aurotrone agent using your configured model" : "claude";
+          const agent = run ? "the embedded Max agent using your configured model" : "claude";
           expect(runtime.log).toHaveBeenCalledWith(
             `Agent: ${agent}. This will use your own account/tokens.`,
           );
@@ -242,7 +242,7 @@ describe("triageCommand", () => {
     await triageCommand(runtime, { json: true, noExport: true });
 
     const promptPath = runtime.writeJson.mock.calls[0]?.[0]?.promptPath as string;
-    const targetEnv = `env AUROTRONE_STATE_DIR='${stateDir}' AUROTRONE_CONFIG_PATH='${path.join(stateDir, "aurotrone.json")}' AUROTRONE_WORKSPACE_DIR='${path.join(stateDir, "workspace")}'`;
+    const targetEnv = `env MAX_STATE_DIR='${stateDir}' MAX_CONFIG_PATH='${path.join(stateDir, "max.json")}' MAX_WORKSPACE_DIR='${path.join(stateDir, "workspace")}'`;
     expect(runtime.writeJson).toHaveBeenCalledOnce();
     expect(path.isAbsolute(promptPath)).toBe(true);
     expect(promptPath.startsWith(stateDir)).toBe(true);
@@ -265,7 +265,7 @@ describe("triageCommand", () => {
               expect.stringContaining("& kimi --prompt"),
               expect.stringContaining("| & qwen"),
               expect.stringContaining("& agy --prompt-interactive"),
-              expect.stringContaining("& aurotrone triage --run"),
+              expect.stringContaining("& max triage --run"),
             ]
           : [
               `${targetEnv} codex exec --skip-git-repo-check - < '${promptPath}'`,
@@ -278,7 +278,7 @@ describe("triageCommand", () => {
               expect.stringContaining(`${targetEnv} kimi --prompt '`),
               `${targetEnv} qwen < '${promptPath}'`,
               expect.stringContaining(`${targetEnv} agy --prompt-interactive '`),
-              `${targetEnv} aurotrone triage --run`,
+              `${targetEnv} max triage --run`,
             ],
     });
     expect(await fs.readFile(promptPath, "utf8")).toContain("[error] core/error: broken");
@@ -317,7 +317,7 @@ describe("triageCommand", () => {
 
     const promptPath = String(runtime.log.mock.calls[0]?.[0]).replace("Debugging prompt: ", "");
     const prompt = await fs.readFile(promptPath, "utf8");
-    expect(prompt).toContain("Original update failed at $AUROTRONE_STATE_DIR");
+    expect(prompt).toContain("Original update failed at $MAX_STATE_DIR");
     expect(prompt).toContain("Doctor checks unavailable:");
     expect(prompt).toContain("Diagnostics export unavailable:");
     expect(prompt).not.toContain(secret);
@@ -369,7 +369,7 @@ describe("triageCommand", () => {
           env: process.env,
           outputPath: path.join(
             supportDir,
-            `aurotrone-update-failure-${id.replaceAll("-", separator)}.json`,
+            `max-update-failure-${id.replaceAll("-", separator)}.json`,
           ),
         },
       );
@@ -387,7 +387,7 @@ describe("triageCommand", () => {
 
       const entries = await fs.readdir(supportDir);
       const failureArtifacts = entries.filter((name) =>
-        name.startsWith("aurotrone-update-failure-"),
+        name.startsWith("max-update-failure-"),
       );
       expect(failureArtifacts).toEqual([path.basename(updateResult)]);
       expect(await fs.readFile(updateResult, "utf8")).toBe(original);
@@ -407,14 +407,14 @@ describe("triageCommand", () => {
           env: process.env,
           outputPath: path.join(
             supportDir,
-            "aurotrone-update-failure-1637005f-77f3-429c-bb3f-56909201eb1b.json",
+            "max-update-failure-1637005f-77f3-429c-bb3f-56909201eb1b.json",
           ),
         },
       );
       const sanitized = await fs.readFile(saved, "utf8");
       const updateResult = path.join(
         supportDir,
-        "aurotrone-update-failure-2637005f-77f3-429c-bb3f-56909201eb1b.json",
+        "max-update-failure-2637005f-77f3-429c-bb3f-56909201eb1b.json",
       );
       if (kind === "rewritten") {
         await fs.writeFile(updateResult, JSON.stringify(JSON.parse(sanitized), null, 2));
@@ -431,7 +431,7 @@ describe("triageCommand", () => {
       });
 
       const created = (await fs.readdir(supportDir)).filter(
-        (name) => name.startsWith("aurotrone-update-failure-") && !existing.has(name),
+        (name) => name.startsWith("max-update-failure-") && !existing.has(name),
       );
       expect(created).toHaveLength(1);
       const copy = path.join(supportDir, created[0] ?? "");
@@ -450,12 +450,12 @@ describe("triageCommand", () => {
       typeof import("../logging/diagnostic-support-export.js")
     >("../logging/diagnostic-support-export.js");
     const secret = "sk-test-triage-offline-secret-1234567890";
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ gateway: { auth: { token: secret } } }));
     mocks.callGatewayFromCliWithTransport.mockRejectedValue(new Error(`Offline token=${secret}`));
     mocks.gatherDaemonStatus.mockRejectedValue(new Error("Status unavailable"));
     vi.stubEnv("HOME", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     vi.spyOn(logTailModule, "readConfiguredLogTail").mockResolvedValue({
       file: path.join(stateDir, "gateway.log"),
       cursor: 0,
@@ -508,7 +508,7 @@ describe("triageCommand", () => {
       const writeFile = fs.writeFile.bind(fs);
       vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
         await writeFile(...args);
-        if (typeof args[0] === "string" && args[0].includes("aurotrone-triage-prompt-")) {
+        if (typeof args[0] === "string" && args[0].includes("max-triage-prompt-")) {
           current = false;
         }
       });
@@ -570,7 +570,7 @@ describe("triageCommand", () => {
       vi.stubEnv("PATHEXT", ".EXE;.CMD;.BAT");
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       vi.spyOn(process, "execPath", "get").mockReturnValue(
-        nodeSource === "current" ? currentNode : path.join(binDir, "aurotrone.exe"),
+        nodeSource === "current" ? currentNode : path.join(binDir, "max.exe"),
       );
       const runtime = createTriageRuntime();
 
@@ -587,8 +587,8 @@ describe("triageCommand", () => {
       expect(options?.stdio).toBe("inherit");
       expect(options?.shell).not.toBe(true);
       expect(options?.windowsHide).not.toBe(true);
-      expect(options?.env.AUROTRONE_STATE_DIR).toBe(stateDir);
-      expect(options?.env.AUROTRONE_CONFIG_PATH).toBe(path.join(stateDir, "aurotrone.json"));
+      expect(options?.env.MAX_STATE_DIR).toBe(stateDir);
+      expect(options?.env.MAX_CONFIG_PATH).toBe(path.join(stateDir, "max.json"));
       expect(runtime.exit).not.toHaveBeenCalled();
     },
   );
@@ -597,7 +597,7 @@ describe("triageCommand", () => {
     "keeps unresolved Windows $agent wrappers as executable PowerShell manual handoffs",
     async ({ agent, executablePath }) => {
       const configPath = path.join(stateDir, "operator's $config`file.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       mocks.resolveExecutablePath.mockImplementation((binary: string) =>
         binary === agent ? executablePath : undefined,

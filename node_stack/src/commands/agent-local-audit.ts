@@ -5,11 +5,11 @@ import {
   hasExecutionIdentityAdmissionSink,
 } from "../audit/execution-identity-admission.js";
 import { configureRuntimeActionDecisionSink } from "../audit/runtime-action-decision.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
 
 export function startAgentLocalAuditWriter(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { stateDir?: string } = {},
 ): (() => Promise<void>) | undefined {
   if (hasExecutionIdentityAdmissionSink()) {

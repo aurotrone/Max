@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CronEvent } from "../cron/types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners } from "../shared/listeners.js";
@@ -29,7 +29,7 @@ type HeartbeatEventState = {
   notifications: { onEvent: (evt: HeartbeatEventPayload) => void };
 };
 
-const HEARTBEAT_EVENT_STATE_KEY = Symbol.for("aurotrone.heartbeatEvents.state");
+const HEARTBEAT_EVENT_STATE_KEY = Symbol.for("max.heartbeatEvents.state");
 
 const state = resolveGlobalSingleton<HeartbeatEventState>(HEARTBEAT_EVENT_STATE_KEY, () => ({
   lastHeartbeat: null,

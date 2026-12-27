@@ -1,10 +1,10 @@
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import { sanitizeUserFacingText } from "../../agents/embedded-agent-helpers/sanitize-user-facing-text.js";
 import { isRequiredReplyExpectation } from "../../agents/reply-completion.js";
 import { shouldSuppressLocalExecApprovalPromptAsync } from "../../channels/plugins/exec-approval-local.js";
 import { formatPlanChecklistLines } from "../../channels/streaming.js";
 import { applyMergePatch } from "../../config/merge-patch.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTtsDirectiveTextStreamCleaner } from "../../tts/directive-facts.js";
@@ -323,7 +323,7 @@ export async function prepareDispatchExecution(state: ChooseDispatchRouteReadySt
   const runtimeReplyConfig = state.preparedReplyDispatchRuntime?.config ?? cfg;
   const replyConfig = withFullRuntimeReplyConfig(
     params.configOverride
-      ? (applyMergePatch(runtimeReplyConfig, params.configOverride) as AurotroneConfig)
+      ? (applyMergePatch(runtimeReplyConfig, params.configOverride) as MaxConfig)
       : runtimeReplyConfig,
   );
   state.recordAgentDispatchStarted();

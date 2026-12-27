@@ -12,7 +12,7 @@ it.each([
       pluginDir: "xai",
       provider: "xai",
       modelId,
-      profileId: `aurotrone/${name}`,
+      profileId: `max/${name}`,
       providerCatalogEntry: "./provider-discovery.ts",
       profileFile: `model-profiles/${file}.yml`,
       expectedDefaults: {

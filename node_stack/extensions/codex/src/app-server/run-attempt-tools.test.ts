@@ -1,4 +1,4 @@
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import { createCodexDynamicToolSpecs, projectCodexDynamicTools } from "./dynamic-tool-catalog.js";
@@ -56,14 +56,14 @@ describe("Codex direct tool loading", () => {
     ]).tools;
 
   it("keeps the available ring-zero tool directly callable", () => {
-    const params = createAttemptParams({ toolsAllow: ["aurotrone"] });
+    const params = createAttemptParams({ toolsAllow: ["max"] });
     expect(
       createCodexDynamicToolSpecs({
-        entries: projectTool("aurotrone"),
+        entries: projectTool("max"),
         loading: "searchable",
-        directToolNames: resolveCodexDynamicToolDirectNames(params, projectTool("aurotrone"), true),
+        directToolNames: resolveCodexDynamicToolDirectNames(params, projectTool("max"), true),
       }),
-    ).toEqual([expect.objectContaining({ type: "function", name: "aurotrone" })]);
+    ).toEqual([expect.objectContaining({ type: "function", name: "max" })]);
   });
 
   it("keeps registered catalog bytes stable across delivery modes and disabled turns", async () => {
@@ -93,14 +93,14 @@ describe("Codex direct tool loading", () => {
         threadId: "thread-1",
         turnId: "turn-1",
         callId: "disabled-message",
-        namespace: "aurotrone",
+        namespace: "max",
         tool: "message",
         arguments: {},
       });
       expect(result).toMatchObject({
         success: false,
         contentItems: [
-          { type: "inputText", text: "Aurotrone tool is not available for this turn: message" },
+          { type: "inputText", text: "Max tool is not available for this turn: message" },
         ],
       });
     }
@@ -151,7 +151,7 @@ describe("Codex direct tool loading", () => {
         threadId: "retained-parent",
         turnId: "next-turn",
         callId: `denied-${tool}`,
-        namespace: "aurotrone",
+        namespace: "max",
         tool,
         arguments: {},
       });
@@ -161,7 +161,7 @@ describe("Codex direct tool loading", () => {
       threadId: "retained-parent",
       turnId: "next-turn",
       callId: "fresh-unchanged",
-      namespace: "aurotrone",
+      namespace: "max",
       tool: "unchanged",
       arguments: {},
     });
@@ -175,7 +175,7 @@ describe("Codex direct tool loading", () => {
       threadId: "retained-parent",
       turnId: "next-turn",
       callId: "revoked-unchanged",
-      namespace: "aurotrone",
+      namespace: "max",
       tool: "unchanged",
       arguments: {},
     });
@@ -189,7 +189,7 @@ describe("Codex direct tool loading", () => {
   });
 });
 
-it("keeps Aurotrone control-path tools direct when code-mode-only is enabled", () => {
+it("keeps Max control-path tools direct when code-mode-only is enabled", () => {
   const tools = [
     "message",
     "web_search",
@@ -211,7 +211,7 @@ it("keeps Aurotrone control-path tools direct when code-mode-only is enabled", (
   }
   for (const name of ["web_search", "heartbeat_respond"]) {
     expect(specs.find((tool) => tool.name === name)).toMatchObject({
-      namespace: "aurotrone",
+      namespace: "max",
       deferLoading: true,
     });
   }

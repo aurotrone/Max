@@ -68,8 +68,8 @@ vi.mock("../../scripts/lib/release-publish-state.mts", () => ({
   observeReleaseGitHubState: () => ({ gates: [] }),
 }));
 // mock-isolation: publisher discovery verifies live Sigstore provenance.
-vi.mock("../../scripts/aurotrone-npm-resume-run.mts", () => ({
-  verifyAurotroneNpmResumeRun: resumeRun,
+vi.mock("../../scripts/max-npm-resume-run.mts", () => ({
+  verifyMaxNpmResumeRun: resumeRun,
 }));
 const { runReleasePublishPreflight } = await import("../../scripts/release-publish-preflight.mts");
 
@@ -85,7 +85,7 @@ it("hands unverified bootstrap credentials to their owner in the rendered prefli
     {
       extensionId: "fixture",
       packageDir: "extensions/fixture",
-      packageName: "@aurotrone/fixture",
+      packageName: "@max/fixture",
       version,
       channel: "beta",
       publishTag: "beta",
@@ -94,13 +94,13 @@ it("hands unverified bootstrap credentials to their owner in the rendered prefli
   vi.stubGlobal("fetch", async () => new Response("{}", { status: 404 }));
   try {
     const report = await runReleasePublishPreflight({
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       tag: "v" + version,
       workflowRef,
       npmDistTag: "beta",
       publishOpenauroNpm: false,
       pluginPublishScope: "selected",
-      plugins: "@aurotrone/fixture",
+      plugins: "@max/fixture",
       fullReleaseValidationRunId: "",
     });
     expect(report.failed).toBe(false);
@@ -128,7 +128,7 @@ describe("release publish preflight core npm resume", () => {
         : url.endsWith(`/${version}`)
           ? new Response("{}", { status: 404 })
           : Response.json({
-              name: "aurotrone",
+              name: "max",
               "dist-tags": { beta: "2026.11.4-beta.1" },
               versions,
             }),
@@ -150,7 +150,7 @@ describe("release publish preflight core npm resume", () => {
     const report = await runReleasePublishPreflight(options, { targetSha, toolingSha });
     expect(report.rows.find((row) => row.id === "dispatch.inputs")?.status).toBe("PASS");
     expect(report.command).toContain(`--ref ${workflowRef}`);
-    expect(report.command.includes("-f aurotrone_npm_resume_run_id=41760000001")).toBe(published);
+    expect(report.command.includes("-f max_npm_resume_run_id=41760000001")).toBe(published);
     expect(resumeRun).toHaveBeenCalledTimes(published ? 1 : 0);
     const wrongSha = "d".repeat(40);
     const publishInputs = { version: 1, targetSha: wrongSha };
@@ -174,8 +174,8 @@ describe("extended-stable publication preflight", () => {
         candidateVersion: "2026.9.38",
         targetContextRef: "extended-stable/2026.9.33",
         qualificationBaselines: {
-          upgradeBaseline: "aurotrone@2026.9.36",
-          upgradeSurvivorBaselines: ["aurotrone@2026.9.33", "aurotrone@2026.9.36"],
+          upgradeBaseline: "max@2026.9.36",
+          upgradeSurvivorBaselines: ["max@2026.9.33", "max@2026.9.36"],
         },
         publicationRoute: scenario === "mismatched seal" ? "normal" : "extended-stable",
       });
@@ -183,14 +183,14 @@ describe("extended-stable publication preflight", () => {
         url.endsWith("/2026.9.38")
           ? new Response("{}", { status: 404 })
           : Response.json({
-              name: "aurotrone",
+              name: "max",
               "dist-tags": { "extended-stable": "2026.9.36" },
               versions: { "2026.9.36": {} },
             }),
       );
       try {
         const report = await runReleasePublishPreflight({
-          repo: "aurotrone/aurotrone",
+          repo: "max/Max",
           tag: "v2026.9.38",
           npmDistTag: "extended-stable",
           pluginPublishScope: "all-publishable",
@@ -242,12 +242,12 @@ it("keeps stable pick advice nonblocking but withholds dispatch for a planned ta
     ],
   });
   const options: Parameters<typeof runReleasePublishPreflight>[0] = {
-    repo: "aurotrone/aurotrone",
+    repo: "max/Max",
     tag: "v2026.11.5",
     workflowRef,
     npmDistTag: "latest",
     pluginPublishScope: "selected",
-    plugins: "@aurotrone/fixture",
+    plugins: "@max/fixture",
     publishOpenauroNpm: false,
     fullReleaseValidationRunId: "",
   };

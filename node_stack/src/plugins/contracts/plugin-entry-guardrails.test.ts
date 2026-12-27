@@ -10,7 +10,7 @@ const RUNTIME_ENTRY_HELPER_RE = /(^|\/)plugin-entry\.runtime\.[cm]?[jt]s$/;
 const SOURCE_MODULE_EXTENSIONS = [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"] as const;
 const FORBIDDEN_CONTRACT_MODULE_SPECIFIER_PATTERNS = [
   /^vitest$/u,
-  /^aurotrone\/plugin-sdk\/testing$/u,
+  /^max\/plugin-sdk\/testing$/u,
   /(^|\/)test-api(?:\.[cm]?[jt]s)?$/u,
   /(^|\/)__tests__(\/|$)/u,
   /(^|\/)test-support(\/|$)/u,
@@ -125,7 +125,7 @@ function analyzeSourceModule(sourceText: string): {
     }
     specifiers.add(specifier);
 
-    if (specifier === "aurotrone/plugin-sdk/core" && importsDefinePluginEntry(importClause)) {
+    if (specifier === "max/plugin-sdk/core" && importsDefinePluginEntry(importClause)) {
       importsDefinePluginEntryFromCore = true;
     }
   }
@@ -263,9 +263,9 @@ describe("plugin entry guardrails", () => {
       const packageJsonPath = resolve(plugin.rootDir, "package.json");
       try {
         const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
-          aurotrone?: { extensions?: unknown };
+          max?: { extensions?: unknown };
         };
-        const extensions = Array.isArray(pkg.aurotrone?.extensions) ? pkg.aurotrone.extensions : [];
+        const extensions = Array.isArray(pkg.max?.extensions) ? pkg.max.extensions : [];
         if (
           extensions.some(
             (candidate) => typeof candidate === "string" && RUNTIME_ENTRY_HELPER_RE.test(candidate),
@@ -298,7 +298,7 @@ describe("plugin entry guardrails", () => {
         import "./setup.js";
         export { x };
         export * from "./barrel.js";
-        import { y } from "aurotrone/plugin-sdk/core";
+        import { y } from "max/plugin-sdk/core";
       `).relativeSpecifiers.toSorted(),
     ).toEqual(["./barrel.js", "./safe.js", "./setup.js"]);
   });
@@ -325,8 +325,8 @@ describe("plugin entry guardrails", () => {
   it("detects aliased definePluginEntry imports from core", () => {
     expect(
       analyzeSourceModule(`
-          import { definePluginEntry as dpe } from "aurotrone/plugin-sdk/core";
-          import { somethingElse } from "aurotrone/plugin-sdk/core";
+          import { definePluginEntry as dpe } from "max/plugin-sdk/core";
+          import { somethingElse } from "max/plugin-sdk/core";
         `).importsDefinePluginEntryFromCore,
     ).toBe(true);
   });

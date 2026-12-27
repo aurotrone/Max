@@ -72,8 +72,8 @@ describe("status-all format", () => {
 
   it("formats dashboard values consistently", () => {
     row("Dashboard", {
-      advertisedControlUiLinks: { httpUrl: "https://aurotrone.local", wsUrl: "" },
-    }).toBe("https://aurotrone.local");
+      advertisedControlUiLinks: { httpUrl: "https://max.local", wsUrl: "" },
+    }).toBe("https://max.local");
     row("Dashboard", { advertisedControlUiLinks: { httpUrl: "", wsUrl: "" } }).toBe("disabled");
   });
 
@@ -96,14 +96,14 @@ describe("status-all format", () => {
     expect(
       buildStatusUpdateSurface({
         update: {
-          root: "/Applications/Aurotrone.app/Contents/Resources/aurotrone",
+          root: "/Applications/Max.app/Contents/Resources/max",
           installKind: "host",
           packageManager: "unknown",
           installOwner: createMacosAppInstallOwner(),
         },
       }),
     ).toMatchObject({
-      updateLine: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
+      updateLine: "Managed by Max.app. Update Max.app to update this Gateway.",
       updateAvailable: false,
       gitLabel: null,
     });
@@ -149,8 +149,8 @@ describe("status-all format", () => {
     service                                                                                                              | expected
     ${{ installed: false }}                                                                                              | ${"LaunchAgent unknown" + inspectionFailure}
     ${{ installed: null }}                                                                                               | ${"LaunchAgent unknown" + inspectionFailure}
-    ${{ managedByAurotrone: true, runtimeShort: "running (pid 42)" }}                                                     | ${"LaunchAgent installed · unknown" + inspectionFailure + " · running (pid 42)"}
-    ${{ managedByAurotrone: false, loadedText: "running (externally managed)", runtime: { status: "running", pid: 42 } }} | ${"LaunchAgent running (externally managed)" + inspectionFailure + " · running (pid 42)"}
+    ${{ managedByMax: true, runtimeShort: "running (pid 42)" }}                                                     | ${"LaunchAgent installed · unknown" + inspectionFailure + " · running (pid 42)"}
+    ${{ managedByMax: false, loadedText: "running (externally managed)", runtime: { status: "running", pid: 42 } }} | ${"LaunchAgent running (externally managed)" + inspectionFailure + " · running (pid 42)"}
   `("keeps inspection errors visible: $expected", ({ service, expected }) => {
     row("Gateway service", {
       gatewayService: {
@@ -203,7 +203,7 @@ describe("status-all format", () => {
         tailscaleMode: "off",
         tailscaleHttpsUrl: null,
         prefixRows: [{ Item: "OS", Value: "macOS · node 22" }],
-        middleRows: [{ Item: "Security", Value: "Run: aurotrone security audit --deep" }],
+        middleRows: [{ Item: "Security", Value: "Run: max security audit --deep" }],
         suffixRows: [{ Item: "Secrets", Value: "none" }],
         agentsValue: "2 total",
         updateValue: "available · custom update",
@@ -225,7 +225,7 @@ describe("status-all format", () => {
           "remote · wss://gateway.example.com (config) · ok(reachable 42ms) · auth token · gateway app 1.2.3",
       },
       { Item: "Gateway auth warning", Value: "warn(warn-text)" },
-      { Item: "Security", Value: "Run: aurotrone security audit --deep" },
+      { Item: "Security", Value: "Run: max security audit --deep" },
       { Item: "Gateway self", Value: "gateway app 1.2.3" },
       { Item: "Gateway service", Value: "LaunchAgent installed · loaded · running" },
       { Item: "Node service", Value: "node loaded · running (pid 42)" },

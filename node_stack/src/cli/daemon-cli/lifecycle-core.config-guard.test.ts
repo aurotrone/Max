@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createPluginPackagingConfigIssues } from "../../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/config.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/config.js";
 import {
   createGatewayServiceRunArgs as createServiceRunArgs,
   lifecycleTestRuntime,
@@ -13,7 +13,7 @@ import {
 const readConfigFileSnapshotMock = vi.fn();
 const loadConfig = vi.fn(() => ({}));
 const invalidConfigRecoveryHint = [
-  'Run "aurotrone doctor --fix" to repair, then retry.',
+  'Run "max doctor --fix" to repair, then retry.',
   "If startup is still blocked, inspect the adjacent .bak backup before restoring it manually.",
 ].join("\n");
 const pluginPackagingRecoveryHints = [
@@ -54,7 +54,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 
 function setConfigSnapshot(
   params: Partial<Pick<ConfigFileSnapshot, "valid" | "issues" | "warnings">> = {},
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ) {
   readConfigFileSnapshotMock.mockResolvedValue({
     exists: true,
@@ -117,7 +117,7 @@ it("restarts the recorded service and warns without repairing from invalid confi
       warnings: [expect.stringContaining("agents.defaults.pdfModel: Unrecognized key")],
     }),
   );
-  expectWarning("restarted", "aurotrone doctor --fix");
+  expectWarning("restarted", "max doctor --fix");
 });
 
 it("restarts the recorded service when config was written by a newer binary", async () => {

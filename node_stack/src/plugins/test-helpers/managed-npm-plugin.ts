@@ -50,12 +50,12 @@ export function writeManagedNpmPlugin(params: {
     JSON.stringify({
       name: params.packageName,
       version: params.version,
-      aurotrone: { extensions: ["./dist/index.js"] },
+      max: { extensions: ["./dist/index.js"] },
     }),
     "utf8",
   );
   fs.writeFileSync(
-    path.join(packageDir, "aurotrone.plugin.json"),
+    path.join(packageDir, "max.plugin.json"),
     JSON.stringify({
       id: params.pluginId,
       ...(params.name ? { name: params.name } : {}),

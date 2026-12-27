@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 const preload = resolve("scripts/pr-lib/dependency-lifetime-inherit.cjs");
-const bun = process.env.AUROTRONE_BUN_PATH || (process.versions.bun ? process.execPath : undefined);
+const bun = process.env.MAX_BUN_PATH || (process.versions.bun ? process.execPath : undefined);
 const runtimes = [
   { runtime: "node", executable: requireNodeTool("node") },
   ...(bun ? [{ runtime: "bun", executable: bun }] : []),
@@ -31,8 +31,8 @@ describePosix("PR dependency lifetime inheritance", () => {
     writeFileSync(
       reader,
       `const assert = require("node:assert/strict");
-assert.equal(process.env.AUROTRONE_PR_LIFETIME_FILE, ${JSON.stringify(inner)});
-assert(JSON.parse(process.env.AUROTRONE_PR_LIFETIME_ANCESTORS).some(item => item.path === ${JSON.stringify(f.lifetime)}));
+assert.equal(process.env.MAX_PR_LIFETIME_FILE, ${JSON.stringify(inner)});
+assert(JSON.parse(process.env.MAX_PR_LIFETIME_ANCESTORS).some(item => item.path === ${JSON.stringify(f.lifetime)}));
 console.log("Git helper retained both lifetimes");
 `,
     );
@@ -54,7 +54,7 @@ const { spawnSync } = require("node:child_process");
 const fd = openSync(${JSON.stringify(inner)}, "r+");
 try {
   const result = spawnSync("python3", ["-I", "-S", ${JSON.stringify(resolve(".github/actions/git-owner/owner.py"))}, "--policy", ${JSON.stringify(policy)}], {
-    env: { ...process.env, AUROTRONE_PR_LIFETIME_FILE: ${JSON.stringify(inner)} },
+    env: { ...process.env, MAX_PR_LIFETIME_FILE: ${JSON.stringify(inner)} },
     stdio: ["ignore", "pipe", "pipe", "ignore", "ignore", "ignore", "ignore", fd], encoding: "utf8",
   });
   process.stdout.write(result.stdout);
@@ -67,7 +67,7 @@ try {
           env: {
             ...process.env,
             HOME: f.root,
-            AUROTRONE_PR_LIFETIME_FILE: f.lifetime,
+            MAX_PR_LIFETIME_FILE: f.lifetime,
             NODE_OPTIONS: `--require ${JSON.stringify(preload)}`,
           },
           stdio: ["ignore", "pipe", "pipe", "ignore", "ignore", "ignore", "ignore", fd],
@@ -90,7 +90,7 @@ try {
       writeFileSync(
         reader,
         `const fs = require("node:fs");
-const held = fs.fstatSync(7), named = fs.statSync(process.env.AUROTRONE_PR_LIFETIME_FILE);
+const held = fs.fstatSync(7), named = fs.statSync(process.env.MAX_PR_LIFETIME_FILE);
 const result = { held: held.dev === named.dev && held.ino === named.ino, value: process.env.VALUE };
 if (process.send) process.send(result); else console.log(JSON.stringify(result));
 `,
@@ -134,7 +134,7 @@ console.log(JSON.stringify(results));`,
             env: {
               ...process.env,
               HOME: f.root,
-              AUROTRONE_PR_LIFETIME_FILE: f.lifetime,
+              MAX_PR_LIFETIME_FILE: f.lifetime,
               NODE_OPTIONS: `--require ${JSON.stringify(preload)}`,
             },
             stdio: ["ignore", "pipe", "pipe", "ignore", "ignore", "ignore", "ignore", fd],
@@ -166,8 +166,8 @@ console.log(JSON.stringify(results));`,
         outerParent,
         `const { spawn } = require("node:child_process");
 const env = { ...process.env };
-if (process.env.PROTECT_INNER === "yes") env.AUROTRONE_PR_LIFETIME_FILE = process.env.INNER;
-else { delete env.AUROTRONE_PR_LIFETIME_FILE; env.HOME += "/independent"; }
+if (process.env.PROTECT_INNER === "yes") env.MAX_PR_LIFETIME_FILE = process.env.INNER;
+else { delete env.MAX_PR_LIFETIME_FILE; env.HOME += "/independent"; }
 const child = spawn(process.execPath, [process.env.PARENT], {
   env, stdio: ["ignore", 1, 2, Number(process.env.CONTROL_FD), Number(process.env.EXIT_FD), "ignore", "ignore", 8],
 });
@@ -201,7 +201,7 @@ setInterval(() => {}, 1000);
             "-c",
             `import fcntl, json, os, signal, subprocess, sys
 node, preload, lifetime, outer, parent, outer_parent, package, protect_inner = sys.argv[1:]
-ancestors = tuple(item["fd"] for item in json.loads(os.environ.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+ancestors = tuple(item["fd"] for item in json.loads(os.environ.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
 for path, target in ((outer,7),(lifetime,8)):
     fd = os.open(path, os.O_RDWR)
     os.dup2(fd, target)
@@ -209,7 +209,7 @@ for path, target in ((outer,7),(lifetime,8)):
     fcntl.flock(target, fcntl.LOCK_SH)
 read_fd, write_fd = os.pipe()
 exit_read, exit_write = os.pipe()
-env = dict(os.environ, AUROTRONE_PR_LIFETIME_FILE=outer, INNER=lifetime, PARENT=parent,
+env = dict(os.environ, MAX_PR_LIFETIME_FILE=outer, INNER=lifetime, PARENT=parent,
     NODE_OPTIONS="--require " + json.dumps(preload), PACKAGE=package, CONTROL_FD=str(read_fd), EXIT_FD=str(exit_write), PROTECT_INNER=protect_inner)
 child = subprocess.Popen([node, outer_parent], env=env, pass_fds=(7,8,read_fd,exit_write,*ancestors), stdout=subprocess.PIPE, text=True)
 os.close(7)

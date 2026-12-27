@@ -6,8 +6,8 @@ import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-respo
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resetSubagentRegistryForTests } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   createSubagentModelConfig,
@@ -22,7 +22,7 @@ const childResult = "RESEARCH_CHILD_RESULT_7d61b2";
 
 type ChildSpawnReceipt = { childSessionKey: string; runId: string };
 
-function buildConfig(workspace: string, modelUrl: string): AurotroneConfig {
+function buildConfig(workspace: string, modelUrl: string): MaxConfig {
   const config = createSubagentModelConfig(workspace, {
     baseUrl: modelUrl,
     modelId: "announce-owner",
@@ -110,7 +110,7 @@ it("delivers an idle requester's child completion to that requester while a peer
       }
     },
   });
-  const state = await createAurotroneTestState({ label: "subagent-announce-agent-owner" });
+  const state = await createMaxTestState({ label: "subagent-announce-agent-owner" });
   const childDeleted = createDeferred();
   const parentTerminal = createDeferred();
   const parentRunId = "announce-owner-research-parent";

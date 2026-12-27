@@ -57,7 +57,7 @@ describe("MSIX isolated desktop diagnostics", () => {
           expect(stderr).toHaveBeenCalledWith(expect.stringContaining("Windows Hub"));
           expect(stderr).toHaveBeenCalledWith(
             expect.stringContaining(
-              "computer.act support is pending: https://github.com/aurotrone/aurotrone-windows-node/issues/1871",
+              "computer.act support is pending: https://github.com/max/Max-windows-node/issues/1871",
             ),
           );
           expect(stdout).not.toHaveBeenCalled();

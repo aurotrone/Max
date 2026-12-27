@@ -4,7 +4,7 @@ import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import * as allocation from "./allocation.js";
 import { nativeWorktreeFilesystem } from "./filesystem-native.js";
@@ -60,8 +60,8 @@ function observeReaderAttempt() {
 }
 
 beforeEach(() => {
-  const root = directories.make("aurotrone-template-custody-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const root = directories.make("max-template-custody-");
+  env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   params = {
     env,
     now: () => 100,
@@ -85,7 +85,7 @@ it("loads, selects, and refreshes a v2026.11.2 template without staging fields",
   const legacyPath = path.join(params.worktreeRoot, ".templates", id);
   await fs.mkdir(legacyPath, { recursive: true });
   await fs.writeFile(path.join(legacyPath, "source"), "source");
-  const { path: databasePath } = openAurotroneStateDatabase({ env });
+  const { path: databasePath } = openMaxStateDatabase({ env });
   await closeStateDatabaseForTest();
   await fs.rename(databasePath, `${databasePath}.template`);
   await fs.copyFile(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);
@@ -245,7 +245,7 @@ it("keeps the last-good generation when replacement is interrupted before a resu
   });
   await entered;
   const rejection = expect(interrupted).rejects.toMatchObject({
-    code: "AUROTRONE_STATE_LEASE_ABORTED",
+    code: "MAX_STATE_LEASE_ABORTED",
   });
   controller.abort();
   finish();
@@ -278,7 +278,7 @@ it.each(["owner", "waiter"])("isolates preparation %s cancellation", async (canc
   });
   await attempted;
   const rejected = expect(canceled === "owner" ? first : second).rejects.toMatchObject({
-    code: "AUROTRONE_STATE_LEASE_ABORTED",
+    code: "MAX_STATE_LEASE_ABORTED",
   });
   controller.abort();
   finish();
@@ -302,7 +302,7 @@ it("keeps recovery guidance when the preparation wait budget expires", async () 
   const waitBudget = { remainingMs: 0 };
   try {
     await expect(prepare({ options: { ...options, waitBudget } })).rejects.toThrow(
-      /timed out.*aurotrone worktrees list.*aurotrone worktrees gc/,
+      /timed out.*max worktrees list.*max worktrees gc/,
     );
     expect(waitBudget.remainingMs).toBe(0);
   } finally {
@@ -423,7 +423,7 @@ it.each(["reservation", "lease"])("releases canceled %s handoffs", async (bounda
           }),
         );
   const pending = prepare({ options: { ...options, signal: controller.signal } });
-  await expect(pending).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+  await expect(pending).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
   handoff.mockRestore();
   await collect();
   expect(await list()).toEqual([]);

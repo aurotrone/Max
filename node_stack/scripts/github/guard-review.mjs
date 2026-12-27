@@ -16,12 +16,12 @@ import {
 } from "./guard-shared.mjs";
 import { loadSecurityReviewPolicy } from "./security-review-policy.mjs";
 
-const requestMarker = "<!-- aurotrone:approval-request ";
+const requestMarker = "<!-- max:approval-request ";
 
 export const securityReviewContracts = {
   dependency: {
-    context: "aurotrone/dependency-review",
-    commentMarker: "<!-- aurotrone:dependency-graph-guard -->",
+    context: "max/dependency-review",
+    commentMarker: "<!-- max:dependency-graph-guard -->",
     approvalCommand: "/allow-dependencies-change",
     success: {
       clear: { description: "No dependency changes require review.", requiresApproval: false },
@@ -33,8 +33,8 @@ export const securityReviewContracts = {
     },
   },
   sensitive: {
-    context: "aurotrone/security-sensitive-review",
-    commentMarker: "<!-- aurotrone:security-sensitive-guard -->",
+    context: "max/security-sensitive-review",
+    commentMarker: "<!-- max:security-sensitive-guard -->",
     approvalCommand: "/allow-security-sensitive-change",
     success: {
       clear: { description: "No sensitive product changes", requiresApproval: false },
@@ -45,7 +45,7 @@ export const securityReviewContracts = {
     },
   },
   combined: {
-    context: "aurotrone/ci-gate",
+    context: "max/ci-gate",
     success: "CI and applicable security review requirements passed",
     failure: "CI must complete successfully; review updates automatically",
     waiting: "Waiting for CI; review updates automatically",
@@ -281,7 +281,7 @@ export async function readGuardReview(previousReview) {
     throw new Error("Security review event has no default branch.");
   }
   // Only the trusted workflow resolver supplies this value, including CI completion events.
-  const selected = process.env.AUROTRONE_SECURITY_REVIEW_PR_NUMBER;
+  const selected = process.env.MAX_SECURITY_REVIEW_PR_NUMBER;
   const number =
     selected === undefined
       ? pullRequestNumber(event)
@@ -296,7 +296,7 @@ export async function readGuardReview(previousReview) {
   let review = null;
   let checkedAt = Date.now();
   const apiOptions = {
-    userAgent: "aurotrone-security-review",
+    userAgent: "max-security-review",
     beforeRead: async (path) => {
       if (
         !review ||
@@ -328,7 +328,7 @@ export async function readGuardReview(previousReview) {
       allowMerged: previousReview.allowMerged === true,
     });
   }
-  const expectedHead = process.env.AUROTRONE_SECURITY_REVIEW_HEAD_SHA;
+  const expectedHead = process.env.MAX_SECURITY_REVIEW_HEAD_SHA;
   if (expectedHead !== undefined && expectedHead !== pullRequest.head?.sha) {
     if (pullRequest.number === number && isSupersededHead(expectedHead, pullRequest.head?.sha)) {
       throw new ObsoleteReviewError();
@@ -506,9 +506,9 @@ async function approverRole(guard, user, { author = false } = {}) {
     }
     try {
       const membership = await guard.membershipApi.request(
-        `/orgs/${guard.owner}/teams/aurotrone-secops/memberships/${encodeURIComponent(user.login)}`,
+        `/orgs/${guard.owner}/teams/max-secops/memberships/${encodeURIComponent(user.login)}`,
       );
-      return membership.state === "active" ? "aurotrone-secops" : null;
+      return membership.state === "active" ? "max-secops" : null;
     } catch (error) {
       if (error?.status === 404) {
         return null;

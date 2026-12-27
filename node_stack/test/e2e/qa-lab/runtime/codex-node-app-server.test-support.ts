@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listMockCodexModelInfos } from "../../../../extensions/qa-lab/api.js";
 import { fixtureReceiptClientSource } from "../../../helpers/fixture-receipts.js";
 import {
@@ -31,7 +31,7 @@ function nativeCommand(scenario: Scenario, receiptEndpoint: string): string {
     "const evidence = { pid: process.pid, cwd: process.cwd(), home: process.env.HOME, codexHome: process.env.CODEX_HOME,",
     "providerKeyPresent: Boolean(process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY),",
     "forgeTokenPresent: Boolean(process.env.GITHUB_TOKEN || process.env.GH_TOKEN),",
-    "gatewayTokenPresent: Boolean(process.env.AUROTRONE_GATEWAY_TOKEN),",
+    "gatewayTokenPresent: Boolean(process.env.MAX_GATEWAY_TOKEN),",
     "runtimeInjectionPresent: Boolean(process.env.NODE_OPTIONS) };",
     `fs.writeFileSync(${JSON.stringify(`p8-${scenario}.json`)},JSON.stringify(evidence));`,
     `sendReceipt(${JSON.stringify(MARKERS[scenario])}, "started");`,

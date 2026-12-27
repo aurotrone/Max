@@ -9,14 +9,14 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { ensureNodeWorkerPreparedWorkspaceSchema } from "../state/aurotrone-state-db-schema-additive.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { ensureNodeWorkerPreparedWorkspaceSchema } from "../state/max-state-db-schema-additive.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import type {
   NodeWorkerPreparedWorkspaceBinding,
   NodeWorkerPreparedWorkspaceRegistration,
@@ -49,10 +49,10 @@ function requireUnchanged(
 }
 
 export class NodeWorkerPreparedWorkspaceKernel {
-  constructor(private readonly options: AurotroneStateDatabaseOptions) {}
+  constructor(private readonly options: MaxStateDatabaseOptions) {}
 
   private write<T>(operationLabel: string, operation: (database: EngineConnection) => T): T {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({
           stage: "transaction",
@@ -77,7 +77,7 @@ export class NodeWorkerPreparedWorkspaceKernel {
   }
 
   find(environmentId: string): NodeWorkerPreparedWorkspaceRow | undefined {
-    return withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+    return withExistingMaxStateDatabaseReadOnly(({ db }) => {
       if (!tableExists(db, TABLE)) {
         return undefined;
       }
@@ -94,7 +94,7 @@ export class NodeWorkerPreparedWorkspaceKernel {
 
   list(gatewayNamespace: string): NodeWorkerPreparedWorkspaceRow[] {
     return (
-      withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+      withExistingMaxStateDatabaseReadOnly(({ db }) => {
         if (!tableExists(db, TABLE)) {
           return [];
         }

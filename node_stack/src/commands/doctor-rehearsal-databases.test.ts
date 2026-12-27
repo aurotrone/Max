@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 import { createDoctorRehearsalDatabaseCoverage } from "./doctor-rehearsal-databases.js";
 
@@ -34,16 +34,16 @@ function seed(filename: string) {
 
 function fixture() {
   const root = fs.realpathSync(dirs.make("doctor-disposable-core-"));
-  const shared = path.join(root, "state", "aurotrone.sqlite");
-  const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const shared = path.join(root, "state", "max.sqlite");
+  const agent = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
   seed(shared);
   seed(agent);
   const env = {
     ...buildUpdateRehearsalPathEnv(root),
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
   };
   const backups = (filename: string) =>
     fs
@@ -58,7 +58,7 @@ function fixture() {
 
 async function owned<T>(run: (admission: Mock<() => void>) => Promise<T> | T) {
   const owner = acquireGatewayStateOwner({ databasePath: f.shared });
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: vi.spyOn(owner, "assertCurrent"),
     assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -94,7 +94,7 @@ beforeEach(() => {
 });
 
 it("omits only disposable core migration backups for the shipped flag", async () => {
-  f.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+  f.env.MAX_UPDATE_IN_PROGRESS = "1";
   const foreignRoot = fs.realpathSync(dirs.make("doctor-foreign-core-"));
   const foreign = path.join(foreignRoot, "agent.sqlite");
   seed(foreign);
@@ -107,7 +107,7 @@ it("omits only disposable core migration backups for the shipped flag", async ()
 });
 
 it("keeps the shared image a legacy credential cutover can fall back to", async () => {
-  f.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+  f.env.MAX_UPDATE_IN_PROGRESS = "1";
   await owned(() =>
     backupDoctorMigrationDatabases({
       env: f.env,
@@ -126,7 +126,7 @@ it("keeps the shared image a legacy credential cutover can fall back to", async 
 it.each(["flag-only", "foreign-temp"])("retains ordinary backups for %s Doctor", async (kind) => {
   const env =
     kind === "flag-only"
-      ? { AUROTRONE_STATE_DIR: f.root, AUROTRONE_UPDATE_IN_PROGRESS: "1" }
+      ? { MAX_STATE_DIR: f.root, MAX_UPDATE_IN_PROGRESS: "1" }
       : { ...f.env, TMPDIR: path.dirname(f.root) };
   await owned(() => backup([f.agent], env));
   expect(f.backups(f.shared)).toHaveLength(1);

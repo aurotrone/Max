@@ -5,8 +5,8 @@ import {
   describePluginRegistrationContract,
   pluginRegistrationContractCases,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-contracts";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 
 function echoTool(prefix: string, home: string) {
@@ -30,7 +30,7 @@ describePluginRegistrationContract(pluginRegistrationContractCases.brave);
 describe("plugin testing harness contracts", () => {
   it("executes declared tools with the configured fixture", async () => {
     await withTempHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
+      const stateDir = path.join(home, ".max");
       await expect(
         fs.stat(path.join(stateDir, "agents", "main", "sessions")),
       ).resolves.toBeDefined();

@@ -24,11 +24,11 @@ function subscribe(listener: Parameters<typeof subscribeNativeBrowserState>[0]) 
   return stop;
 }
 function install(postMessage = vi.fn().mockResolvedValue({ ok: true })) {
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage } } });
   return postMessage;
 }
 function push(detail: unknown) {
-  window.dispatchEvent(new CustomEvent("aurotrone:native-browser-state", { detail }));
+  window.dispatchEvent(new CustomEvent("max:native-browser-state", { detail }));
 }
 function send(type: "close" | "download" | "snapshot" | "reload") {
   return postNativeBrowserMessage({ type, tabId: "mac-1" });
@@ -88,7 +88,7 @@ it.each([
         return Promise.resolve(reply);
       },
     };
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: bridge } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: bridge } });
     expect(await postNativeBrowserMessage({ ...message })).toEqual(reply);
     expect(posted.mock.calls).toEqual([[message]]);
   },
@@ -120,7 +120,7 @@ it.each([
 
 it("validates initial state and ignores malformed, duplicate, stale, and unsubscribed pushes", () => {
   install();
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 2, tabs: [tab] });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 2, tabs: [tab] });
   expect(readNativeBrowserState()).toEqual({ revision: 2, tabs: [tab] });
   const listener = vi.fn();
   const unsubscribe = subscribe(listener);
@@ -143,7 +143,7 @@ it("validates initial state and ignores malformed, duplicate, stale, and unsubsc
   unsubscribe();
   push({ revision: 4, tabs: [] });
   expect(listener).toHaveBeenCalledOnce();
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 5, tabs: [tab, tab] });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 5, tabs: [tab, tab] });
   expect(readNativeBrowserState()).toBeNull();
 });
 
@@ -155,7 +155,7 @@ it.each([
 ])("validates $name favicon on initial reads and pushes", ({ favicon, accepted }) => {
   install();
   const state = { revision: 1, tabs: [{ ...tab, favicon }] };
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", state);
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", state);
   expect(readNativeBrowserState()).toEqual(accepted ? state : null);
   const listener = vi.fn();
   subscribe(listener);
@@ -188,7 +188,7 @@ it("shares one state listener and validates each pushed state once across many p
 
 it("keeps revision floors local to each subscription and retires callbacks during dispatch", () => {
   install();
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 2, tabs: [tab] });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 2, tabs: [tab] });
   const report = vi.fn();
   vi.stubGlobal("reportError", report);
   const failure = new Error("panel failed");
@@ -196,7 +196,7 @@ it("keeps revision floors local to each subscription and retires callbacks durin
     throw failure;
   });
   subscribe(first);
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 5, tabs: [tab] });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", { revision: 5, tabs: [tab] });
   const second = vi.fn();
   subscribe(second);
   let stopRetired = () => {};

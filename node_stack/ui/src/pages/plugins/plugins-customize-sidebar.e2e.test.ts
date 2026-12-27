@@ -56,7 +56,7 @@ const catalogOnlyPlugin = plugin({
   id: "firecrawl",
   name: "FireCrawl",
   description: "Web extraction and crawling.",
-  aurohubPackage: "@aurotrone/firecrawl",
+  aurohubPackage: "@max/firecrawl",
   origin: "official",
   installed: false,
   enabled: false,
@@ -65,7 +65,7 @@ const catalogOnlyPlugin = plugin({
 
 const plugins = [
   bundled("anthropic", "Anthropic", "Claude models."),
-  bundled("memory-core", "Aurotrone Memory", "Default memory search."),
+  bundled("memory-core", "Max Memory", "Default memory search."),
   bundled("aurorouter", "AuroRouter", "Route models through AuroRouter."),
   {
     ...bundled("workboard", "Workboard", "Dashboard workboard for agent-owned issues.", true),
@@ -171,8 +171,8 @@ async function openShopify(
           })),
       },
       "skills.status": {
-        workspaceDir: "/tmp/aurotrone-e2e/workspace",
-        managedSkillsDir: "/tmp/aurotrone-e2e/skills",
+        workspaceDir: "/tmp/max-e2e/workspace",
+        managedSkillsDir: "/tmp/max-e2e/skills",
         skills: [],
       },
     },
@@ -181,7 +181,7 @@ async function openShopify(
   );
   await setup.page.addInitScript(
     ({ gatewayUrl }) => {
-      window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl };
+      window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl };
     },
     { gatewayUrl: server.baseUrl.replace(/^http/u, "ws") },
   );
@@ -191,7 +191,7 @@ async function openShopify(
     knowledge: "knowledge",
     "lobster-theme": "lobster",
   };
-  await setup.page.route("**/__aurotrone__/plugin-icon/**", async (route) => {
+  await setup.page.route("**/__max__/plugin-icon/**", async (route) => {
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-1) ?? "");
     const owner = artwork[id];
     await (owner
@@ -206,7 +206,7 @@ async function openShopify(
 }
 
 function customize(page: Page) {
-  return page.locator("aurotrone-app-sidebar .sidebar-customize");
+  return page.locator("max-app-sidebar .sidebar-customize");
 }
 
 const pluginRows = (page: Page) =>
@@ -230,7 +230,7 @@ describeControlUiE2e("Customize sidebar plugins", () => {
       "AuroRouter",
       "Diffs",
       "Knowledge",
-      "Aurotrone Memory",
+      "Max Memory",
       "Workboard",
     ]);
     expect(await shopify.getAttribute("aria-current")).toBe("page");
@@ -267,7 +267,7 @@ describeControlUiE2e("Customize sidebar plugins", () => {
       viewport: shortViewport,
       methodDelays: { "plugins.list": "forever" },
     });
-    const sidebar = page.locator("aurotrone-app-sidebar");
+    const sidebar = page.locator("max-app-sidebar");
     const body = sidebar.locator(".sidebar-shell__body");
     const header = sidebar.locator(".sidebar-panel-header");
     const rail = sidebar.locator(".sidebar-rail");
@@ -346,7 +346,7 @@ describeControlUiE2e("Customize sidebar plugins", () => {
       "Linear",
       "Knowledge",
     ]);
-    const body = page.locator("aurotrone-app-sidebar .sidebar-shell__body");
+    const body = page.locator("max-app-sidebar .sidebar-shell__body");
     await expect
       .poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight))
       .toBeLessThanOrEqual(0);

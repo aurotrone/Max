@@ -1,6 +1,6 @@
 # AuroRouter
 
-Managed multi-provider model routing and quota reporting for Aurotrone.
+Managed multi-provider model routing and quota reporting for Max.
 
 An explicit router `403 model_not_allowed` leaves the shared credential usable:
 choose another granted model or use a configured fallback. The denied model is
@@ -53,7 +53,7 @@ Gateway method (`operator.read`). Credentials remain on the Gateway. Older
 AuroRouter deployments, hidden policies, and unavailable or rejected credentials
 show actionable status messages. The existing usage snapshot is unchanged.
 
-See the [AuroRouter provider docs](https://docs.aurotrone.ai/providers/aurorouter#pool-dashboard).
+See the [AuroRouter provider docs](https://docs.max.ai/providers/aurorouter#pool-dashboard).
 
 ## Speech
 
@@ -205,7 +205,7 @@ dispatch. Supported formats are `tavily.search`, `brave.search`, `exa.search`,
 with matching declared methods and request/response formats. Brave and SearXNG
 use GET query parameters; Exa, Parallel, Perplexity and Tavily use their native JSON bodies.
 Brave, Exa, Parallel and SearXNG share their request/result codecs with the native
-Aurotrone plugins.
+Max plugins.
 Model-less offers are supported. The adapter does not infer `/v1/search`, use
 upstream provider credentials, or execute undeclared formats. A router deployment
 that includes endpoint format declarations for the selected offer is required.

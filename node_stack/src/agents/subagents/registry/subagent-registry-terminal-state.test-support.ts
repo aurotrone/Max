@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, type Mock } from "vitest";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../../../config/sessions/session-accessor.sqlite-entry-store.js";
@@ -11,7 +11,7 @@ import {
   cleanupSessionStateTestState,
   createDatabaseOptions,
 } from "../../../sessions/session-state-events.test-support.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
 import type { LifecycleControllerFixtureOptions } from "./subagent-registry-lifecycle-controller.test-support.js";
 import { SubagentLifecycleController } from "./subagent-registry-lifecycle.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
@@ -70,7 +70,7 @@ export function registerTerminalStateSignalAuthorityTests({
           });
           releaseNative = current.release;
           nativeCheck = expectDefined(current.entryCurrent, "durable child source");
-          const writer = openAurotroneAgentDatabase({
+          const writer = openMaxAgentDatabase({
             agentId: "main",
             path: nativeCheck.source.path,
             env: database.env,

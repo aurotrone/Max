@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { mimeTypeFromFilePath, normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
-import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { mimeTypeFromFilePath, normalizeMimeType } from "max/plugin-sdk/media-mime";
+import { resolveExpiresAtMsFromDurationMs } from "max/plugin-sdk/number-runtime";
 import {
   buildHostedOutboundMediaResponseHeaders,
   createHostedOutboundMediaStore,
@@ -13,9 +13,9 @@ import {
   type HostedOutboundMediaMetaRecord,
   type HostedOutboundMediaStore,
   type OutboundMediaLoadOptions,
-} from "aurotrone/plugin-sdk/outbound-media";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { createWebhookInFlightLimiter } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/outbound-media";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { createWebhookInFlightLimiter } from "max/plugin-sdk/webhook-ingress";
 import {
   resolveSynologyHostedMediaRoute,
   SYNOLOGY_HOSTED_MEDIA_TOKEN_PARAM_PREFIX,

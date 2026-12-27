@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isPluginRecordActive, isPluginRegistryRetired } from "../plugins/registry-lifecycle.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { getPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
@@ -8,7 +8,7 @@ import { getPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js"
 export function adoptRuntimeDecisionProviders(
   target: PluginRegistry,
   runtime: PluginRegistry,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): PluginRegistry {
   const preparedConfig = getPluginRuntimeLoadContext(runtime)?.activationSourceConfig;
   if (!preparedConfig || isPluginRegistryRetired(target) || isPluginRegistryRetired(runtime)) {

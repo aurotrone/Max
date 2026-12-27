@@ -29,7 +29,7 @@ it.each([
   [false, 5_000],
   [true, 500],
 ] as const)("logs once at the profiling=%s threshold", (enabled, duration) => {
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS", enabled ? "reply.profiler" : "");
+  vi.stubEnv("MAX_DIAGNOSTICS", enabled ? "reply.profiler" : "");
   const tracker = createReplyTimingTracker({ log: { warn }, enabled: isReplyProfilerEnabled() });
   const log = () =>
     tracker.logIfSlow({ message: "reply timings", outcome: "completed", details: identity });

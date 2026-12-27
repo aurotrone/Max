@@ -1,6 +1,6 @@
-import { shouldUseEnvHttpProxyForUrl } from "aurotrone/plugin-sdk/fetch-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shouldUseEnvHttpProxyForUrl } from "max/plugin-sdk/fetch-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export type LlamaCppMediaTask = "ocr" | "vision";
 

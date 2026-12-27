@@ -4,7 +4,7 @@ import "./dispatch-from-config.media-ownership.test-utils.js";
 import "./dispatch-from-config.progress.test-utils.js";
 import "./dispatch-from-config.visibility.test-utils.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import type { MsgContext } from "../templating.js";
 import type { GetReplyOptions, ReplyPayload } from "../types.js";
@@ -50,7 +50,7 @@ describe("dispatchReplyFromConfig", () => {
         }),
       );
     const replyResolver = vi.fn(
-      async (_ctx: MsgContext, _opts?: GetReplyOptions, configOverride?: AurotroneConfig) => {
+      async (_ctx: MsgContext, _opts?: GetReplyOptions, configOverride?: MaxConfig) => {
         expect(configOverride).toBeUndefined();
         receivedPreparedRuntime = getPreparedReplyDispatchRuntime();
         replacementPreparedRuntime = await preparedLookup({ agentId: "main" });

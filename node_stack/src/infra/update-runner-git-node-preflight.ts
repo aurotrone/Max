@@ -1,6 +1,6 @@
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { detectCurrentSqliteCapabilities, nodeRuntimeFailure } from "../../node-sqlite.mjs";
 import { resolveNodeRuntimeInfo, resolveSystemNodeInfo } from "../daemon/runtime-paths.js";
 import { resolveExecutableFromPathEnv } from "./executable-path.js";
@@ -125,7 +125,7 @@ export async function prepareGitCandidateNodeRuntime(
     systemDiagnostic = `System Node compatibility remains unknown because its check failed: ${systemNode.error.message}`;
   } else if (systemNode?.status === "supported" && acceptNodeVersion(systemNode.version)) {
     systemDiagnostic =
-      "Aurotrone did not select or activate another runtime. " +
+      "Max did not select or activate another runtime. " +
       `Existing compatible Node ${systemNode.version}: ${systemNode.path}`;
   } else {
     systemDiagnostic = "No compatible existing system Node was found.";

@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { writeSync } from "node:fs";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { runQaGatewayCliCommand } from "./gateway-child-command.js";
 import { QaGatewayChildLifecycle, type QaGatewayStopOptions } from "./gateway-child-lifecycle.js";
 import {

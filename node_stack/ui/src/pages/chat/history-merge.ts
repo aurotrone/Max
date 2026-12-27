@@ -8,8 +8,8 @@ import {
   type SessionProjectionEntry,
   type SessionProjectionScope,
   type SessionProjectionState,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type {
   ChatInputReceipts,
   ChatPendingInputsPage,
@@ -347,7 +347,7 @@ function retainChatInputOrder(
       !next &&
       active &&
       retained?.pending &&
-      retained.message["__aurotrone"].state === undefined
+      retained.message["__max"].state === undefined
     ) {
       next = `send:${active}`;
     }
@@ -513,14 +513,14 @@ export function setActiveChatRun(owner: ChatSessionProjectionOwner, runId: strin
       continue;
     }
     entries ??= current.entries.slice();
-    if (submission.message["__aurotrone"].state !== "sending") {
+    if (submission.message["__max"].state !== "sending") {
       continue;
     }
     submission.requestOrder.targetRunId = runId;
     const message = submission.message;
     submission.message = {
       ...message,
-      __aurotrone: { ...message["__aurotrone"], steerTargetRunId: runId },
+      __max: { ...message["__max"], steerTargetRunId: runId },
     };
     entries[index] = { ...entry, message: submission.message };
   }
@@ -795,10 +795,10 @@ export function clearConsumedSendStatus(submission: RetainedChatSubmission | und
   if (submission?.kind !== "delivered" || !submission.pending) {
     return;
   }
-  const pending = submission.message["__aurotrone"];
+  const pending = submission.message["__max"];
   if (pending?.kind === "pending-send" && pending.state) {
     const { state: _state, ...metadata } = pending;
-    submission.message = { ...submission.message, __aurotrone: metadata };
+    submission.message = { ...submission.message, __max: metadata };
   }
 }
 

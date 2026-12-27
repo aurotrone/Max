@@ -3,7 +3,7 @@ name: sherpa-onnx-tts
 description: "Local text-to-speech via sherpa-onnx (offline, no cloud)"
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🔉",
         "os": ["darwin", "linux", "win32"],
@@ -66,16 +66,16 @@ Local TTS using the sherpa-onnx offline CLI.
 
 ## Install
 
-1. Download the runtime for your OS (extracts into `$AUROTRONE_STATE_DIR/tools/sherpa-onnx-tts/runtime`, default `~/.aurotrone/tools/sherpa-onnx-tts/runtime`)
-2. Download a voice model (extracts into `$AUROTRONE_STATE_DIR/tools/sherpa-onnx-tts/models`, default `~/.aurotrone/tools/sherpa-onnx-tts/models`)
+1. Download the runtime for your OS (extracts into `$MAX_STATE_DIR/tools/sherpa-onnx-tts/runtime`, default `~/.max/tools/sherpa-onnx-tts/runtime`)
+2. Download a voice model (extracts into `$MAX_STATE_DIR/tools/sherpa-onnx-tts/models`, default `~/.max/tools/sherpa-onnx-tts/models`)
 
 Resolve the active state directory first:
 
 ```bash
-STATE_DIR="${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}"
+STATE_DIR="${MAX_STATE_DIR:-$HOME/.max}"
 ```
 
-Then write those resolved paths into the active Aurotrone config file (`$AUROTRONE_CONFIG_PATH`, default `~/.aurotrone/aurotrone.json`):
+Then write those resolved paths into the active Max config file (`$MAX_CONFIG_PATH`, default `~/.max/Max.json`):
 
 ```json5
 {

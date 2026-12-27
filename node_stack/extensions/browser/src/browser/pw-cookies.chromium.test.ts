@@ -7,10 +7,10 @@ import { createBrowserRouteApp, createBrowserRouteResponse } from "./routes/test
 import { createBrowserRouteContext, type BrowserServerState } from "./server-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const it = test.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1");
+const it = test.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1");
 it("exports only ordinary cookies through the route in the selected non-default context", async () => {
   await withChromiumPage(
-    tempDirs.make("aurotrone-cookie-partition-"),
+    tempDirs.make("max-cookie-partition-"),
     "<p>cookie qualification</p>",
     async ({ context, target }) => {
       const cookie = {

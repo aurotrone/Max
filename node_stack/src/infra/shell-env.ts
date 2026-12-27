@@ -9,7 +9,7 @@ import path from "node:path";
 import {
   parseStrictNonNegativeInteger,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { killProcessTree } from "../process/kill-tree.js";
 import { isTruthyEnvValue } from "./env.js";
 import { formatErrorMessage } from "./errors.js";
@@ -216,7 +216,7 @@ function createLoginShellEnvCacheKey(
       ) {
         return true;
       }
-      return key.startsWith("XDG_") || key.startsWith("AUROTRONE_");
+      return key.startsWith("XDG_") || key.startsWith("MAX_");
     })
     .toSorted(([left], [right]) => left.localeCompare(right));
   return JSON.stringify([params.shell, params.timeoutMs, params.purpose, startupEnvEntries]);
@@ -287,7 +287,7 @@ export function loadShellEnvFallback(opts: ShellEnvFallbackOptions): string[] {
     purpose: "environment-import",
   });
   if (!probe.ok) {
-    logger.warn(`[aurotrone] shell env fallback failed: ${probe.error}`);
+    logger.warn(`[max] shell env fallback failed: ${probe.error}`);
     lastAppliedKeys = [];
     return [];
   }
@@ -307,15 +307,15 @@ export function loadShellEnvFallback(opts: ShellEnvFallbackOptions): string[] {
 }
 
 export function shouldEnableShellEnvFallback(env: NodeJS.ProcessEnv): boolean {
-  return isTruthyEnvValue(env.AUROTRONE_LOAD_SHELL_ENV);
+  return isTruthyEnvValue(env.MAX_LOAD_SHELL_ENV);
 }
 
 export function shouldDeferShellEnvFallback(env: NodeJS.ProcessEnv): boolean {
-  return isTruthyEnvValue(env.AUROTRONE_DEFER_SHELL_ENV_FALLBACK);
+  return isTruthyEnvValue(env.MAX_DEFER_SHELL_ENV_FALLBACK);
 }
 
 export function resolveShellEnvFallbackTimeoutMs(env: NodeJS.ProcessEnv): number {
-  const raw = env.AUROTRONE_SHELL_ENV_TIMEOUT_MS?.trim();
+  const raw = env.MAX_SHELL_ENV_TIMEOUT_MS?.trim();
   if (!raw) {
     return DEFAULT_TIMEOUT_MS;
   }

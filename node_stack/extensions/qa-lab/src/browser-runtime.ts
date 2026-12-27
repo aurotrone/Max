@@ -1,5 +1,5 @@
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 
 type QaBrowserGateway = {
   call: (

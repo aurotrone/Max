@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { RouteLocation, RouterHistory } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterHistory } from "@max/uirouter";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
 import { createApplicationRouter, startApplicationRouter } from "../app-routes.ts";

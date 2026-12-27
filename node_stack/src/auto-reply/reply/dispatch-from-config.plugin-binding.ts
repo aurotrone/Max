@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginCommandReplyOptions } from "../../plugins/plugin-command-dispatch-contract.js";
 import {
   createPluginCommandRuntime,
@@ -20,7 +20,7 @@ import { resolveCommandContextText } from "./context-text.js";
 
 export function shouldBypassPluginOwnedBindingForCommand(
   ctx: FinalizedRuntimeMsgContext,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   replyOptions?: PluginCommandReplyOptions,
 ): boolean {
   if (ctx.CommandAuthorized !== undefined && typeof ctx.CommandAuthorized !== "boolean") {

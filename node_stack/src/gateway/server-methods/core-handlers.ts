@@ -68,7 +68,7 @@ const CORE_GATEWAY_HANDLER_MODULES = {
   "memory-search": () => import("./memory-search.js").then((module) => module.memorySearchHandlers),
   mentions: () => import("./mentions.js").then((module) => module.mentionHandlers),
   terminal: () => import("./terminal.js").then((module) => module.terminalHandlers),
-  "aurotrone-id": () => import("./aurotrone-id.js").then((module) => module.aurotroneIdHandlers),
+  "max-id": () => import("./max-id.js").then((module) => module.maxIdHandlers),
   transcripts: () => import("./transcripts.js").then((module) => module.transcriptsHandlers),
   "ui-command": () => import("./ui-command.js").then((module) => module.uiCommandHandlers),
   themes: () => import("./themes.js").then((module) => module.themeHandlers),

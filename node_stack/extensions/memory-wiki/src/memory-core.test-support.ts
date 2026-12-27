@@ -1,8 +1,8 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AnyAgentTool, AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { AnyAgentTool, MaxPluginToolFactory } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import memoryCorePlugin from "../../memory-core/index.js";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 
 export function assertToolDetailsRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -11,8 +11,8 @@ export function assertToolDetailsRecord(value: unknown): Record<string, unknown>
   return value as Record<string, unknown>;
 }
 
-export function registerMemoryCoreTools(appConfig: AurotroneConfig) {
-  const factories = new Map<string, AurotronePluginToolFactory>();
+export function registerMemoryCoreTools(appConfig: MaxConfig) {
+  const factories = new Map<string, MaxPluginToolFactory>();
   memoryCorePlugin.register(
     createTestPluginApi({
       id: "memory-core",

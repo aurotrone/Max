@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadCodexAbortTranscriptTestFixture } from "../../extensions/codex/test-api.js";
 import { createOperationalRunInstanceRef } from "../../src/agents/admitted-run-context.js";
@@ -33,7 +33,7 @@ import {
 import { markReplyOperationExecutionStarted } from "../../src/sessions/session-controller.state.js";
 import { AsyncWorkScope } from "../../src/shared/async-work-scope.js";
 import { createDeferredCore } from "../../src/shared/deferred.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 const session = vi.hoisted(() => ({
   command: vi.fn<typeof import("../../src/commands/agent.js").agentCommandFromGatewayIngress>(),
@@ -112,7 +112,7 @@ describe("chat.abort native transcript settlement", () => {
   )(
     "settles Stop history ($owner, scope=$stopScope, native text=$hasNativeText, native first=$nativeFirst, superseded=$superseded, warning delivery fails=$warningDeliveryFails)",
     async ({ owner, stopScope, hasNativeText, nativeFirst, superseded, warningDeliveryFails }) => {
-      await withAurotroneTestState({ label: "chat-abort-codex" }, async () => {
+      await withMaxTestState({ label: "chat-abort-codex" }, async () => {
         const target = await fixture.createTarget();
         session.target = target;
         const text = "Partial response — café 雪 🦞";
@@ -326,7 +326,7 @@ describe("chat.abort native transcript settlement", () => {
                 content: [{ type: "text", text: nativeText }],
                 stopReason: "aborted",
                 idempotencyKey: nativeKey,
-                __aurotrone: {
+                __max: {
                   mirrorIdentity: `${turnId}:assistant`,
                   mirrorOrigin: "codex-app-server",
                   mirrorSourceFingerprint: expect.any(String),
@@ -335,15 +335,15 @@ describe("chat.abort native transcript settlement", () => {
                 },
               },
             });
-            expect(messages[0]?.message).not.toHaveProperty("aurotroneAbort");
+            expect(messages[0]?.message).not.toHaveProperty("maxAbort");
           } else {
             expect(mirrored.assistantTranscriptOwned).toBe(false);
             expect(messages[0]).toMatchObject({
               message: {
-                aurotroneDisplayContent: [{ type: "text", text }],
+                maxDisplayContent: [{ type: "text", text }],
                 idempotencyKey: `${runId}:assistant`,
-                aurotroneAbort: { aborted: true, origin: "rpc", runId },
-                __aurotrone: { runId },
+                maxAbort: { aborted: true, origin: "rpc", runId },
+                __max: { runId },
               },
             });
           }
@@ -362,7 +362,7 @@ describe("chat.abort native transcript settlement", () => {
           expect(afterSuccessor).toHaveLength(2);
           expect(afterSuccessor[1]?.message).toMatchObject({
             content: [{ type: "text", text: nativeText }],
-            __aurotrone: { runId: "run-successor", runTerminal: true },
+            __max: { runId: "run-successor", runTerminal: true },
           });
         } finally {
           nativeRelease.resolve();

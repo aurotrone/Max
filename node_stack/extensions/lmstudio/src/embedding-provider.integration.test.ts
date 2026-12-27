@@ -1,17 +1,17 @@
 import type { IncomingHttpHeaders, RequestListener, ServerResponse } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { withServer } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import plugin from "../index.js";
 import { createLmstudioEmbeddingProvider } from "./embedding-provider.js";
 
 const warn = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
+vi.mock("max/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({
@@ -52,8 +52,8 @@ it.each([
   ["", ""],
   ["?tenant=provider", "?tenant=remote"],
 ])("isolates provider credentials by destination (%s / %s)", async (providerQuery, remoteQuery) => {
-  vi.stubEnv("AUROTRONE_TEST_LMSTUDIO_LITERAL", "ambient-bait");
-  vi.stubEnv("AUROTRONE_TEST_LMSTUDIO_PROVIDER", "resolved-provider-value");
+  vi.stubEnv("MAX_TEST_LMSTUDIO_LITERAL", "ambient-bait");
+  vi.stubEnv("MAX_TEST_LMSTUDIO_PROVIDER", "resolved-provider-value");
   const acquireLocalService = vi.fn(async () => ({ release: vi.fn() }));
 
   const observedRequests: Array<{ url?: string; headers: IncomingHttpHeaders }> = [];
@@ -73,7 +73,7 @@ it.each([
         localService: { command: process.execPath },
         params: { preload: false },
         headers: {
-          "X-Provider-Only": "${AUROTRONE_TEST_LMSTUDIO_PROVIDER}",
+          "X-Provider-Only": "${MAX_TEST_LMSTUDIO_PROVIDER}",
           "X-Shared": "provider-value",
         },
         models: [],
@@ -84,7 +84,7 @@ it.each([
           baseUrl: `${origin}/v1${remoteQuery}`,
           apiKey: remoteQuery ? undefined : "synthetic-memory-key",
           headers: {
-            "X-Already-Resolved": "  ${AUROTRONE_TEST_LMSTUDIO_LITERAL}  ",
+            "X-Already-Resolved": "  ${MAX_TEST_LMSTUDIO_LITERAL}  ",
             "X-Shared": "  remote-value  ",
             "X-Empty": "   ",
           },
@@ -100,13 +100,13 @@ it.each([
     expect(observedRequests[0]?.url).toBe(`/v1/embeddings${remoteQuery}`);
     const headers = observedRequests[0]?.headers;
     expect(headers).toMatchObject({
-      "x-already-resolved": "${AUROTRONE_TEST_LMSTUDIO_LITERAL}",
+      "x-already-resolved": "${MAX_TEST_LMSTUDIO_LITERAL}",
       "x-shared": "remote-value",
     });
     expect(headers).not.toHaveProperty("x-empty");
     if (!remoteQuery) {
       expect(headers).toHaveProperty("authorization", "Bearer synthetic-memory-key");
-      expect(headers).toHaveProperty("x-provider-only", "${AUROTRONE_TEST_LMSTUDIO_PROVIDER}");
+      expect(headers).toHaveProperty("x-provider-only", "${MAX_TEST_LMSTUDIO_PROVIDER}");
     } else {
       expect(headers).not.toHaveProperty("authorization");
       expect(headers).not.toHaveProperty("x-provider-only");

@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { runSessionsCleanup } from "./cleanup-service.js";
 import { appendUserMessage } from "./cleanup-service.test-support.js";
 import {
@@ -13,8 +13,8 @@ import {
 } from "./session-accessor.js";
 
 it("preserves binding-routed DM sessions and history across cleanup and reopening", async () => {
-  await withAurotroneTestState({}, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({}, async (state) => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {}, other: {} } },
       session: {
         dmScope: "main",
@@ -109,7 +109,7 @@ it("preserves binding-routed DM sessions and history across cleanup and reopenin
     }
     const applied = await cleanup(false);
     expect(applied.appliedSummaries[0]?.dmScopeRetired).toBe(retired.length);
-    await closeAurotroneAgentDatabasesAsync(state.root);
+    await closeMaxAgentDatabasesAsync(state.root);
     for (const key of retained) {
       expect(loadSessionEntry(scope(key))?.sessionId).toBe(sessionId(key));
       expect(loadTranscriptEventsSync({ ...scope(key), sessionId: sessionId(key) })).toEqual(

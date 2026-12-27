@@ -50,7 +50,7 @@ agent approve its own action.
 
 ## Where it applies
 
-Exec approvals are enforced locally on the execution host: the `aurotrone`
+Exec approvals are enforced locally on the execution host: the `max`
 process on the **Gateway host**, or the node runner (macOS companion app or
 headless node host) on a **Node host**.
 
@@ -60,8 +60,8 @@ headless node host) on a **Node host**.
 - Approvals reduce accidental execution risk. They are **not** a per-user auth boundary or a read-only filesystem policy; an approved command can mutate files within host or sandbox permissions.
 - Approved node-host runs bind cwd, exact argv, env when present, and the pinned executable path when applicable.
 - Approval-backed commands bind every resolved command-segment executable and re-check it before launch. A changed resolution, including a new executable earlier on `PATH`, denies the run. See [Interpreter/runtime commands](/tools/exec-approvals#interpreter%2Fruntime-commands).
-- Shell scripts and direct interpreter file invocations also bind one concrete local file operand; if it changes before execution, the run is denied. This is best-effort: if exactly one file cannot be identified, Aurotrone refuses to mint an approval-backed run.
-- An **Allow Always** approval tied to a directory matches commands started there, but after a step such as `cd` Aurotrone no longer assumes later chain steps run in that directory, so the chain may prompt again or be denied. For unattended jobs, set the working directory on the exec request and run the command directly.
+- Shell scripts and direct interpreter file invocations also bind one concrete local file operand; if it changes before execution, the run is denied. This is best-effort: if exactly one file cannot be identified, Max refuses to mint an approval-backed run.
+- An **Allow Always** approval tied to a directory matches commands started there, but after a step such as `cd` Max no longer assumes later chain steps run in that directory, so the chain may prompt again or be denied. For unattended jobs, set the working directory on the exec request and run the command directly.
 
 ### macOS split
 
@@ -80,7 +80,7 @@ Automation access.
 
 ### macOS IPC flow
 
-Applies to the built-in node and to headless nodes started with `AUROTRONE_NODE_EXEC_HOST=app`.
+Applies to the built-in node and to headless nodes started with `MAX_NODE_EXEC_HOST=app`.
 
 ```
 Gateway -> Node Service (WS)
@@ -97,9 +97,9 @@ request hash) with a short TTL.
 
 | Command                                                          | Shows                                                                                    |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `aurotrone approvals get` / `--gateway` / `--node <id\|name\|ip>` | Requested policy, host policy sources, and effective result.                             |
-| `aurotrone exec-policy show`                                      | Tool policies and local command approvals; `--session <key>` previews a session's tools. |
-| `aurotrone exec-policy set` / `preset`                            | Syncs local requested policy and the local host approvals document.                      |
+| `max approvals get` / `--gateway` / `--node <id\|name\|ip>` | Requested policy, host policy sources, and effective result.                             |
+| `max exec-policy show`                                      | Tool policies and local command approvals; `--session <key>` previews a session's tools. |
+| `max exec-policy set` / `preset`                            | Syncs local requested policy and the local host approvals document.                      |
 
 Per-session `/exec` overrides are not included; run `/exec` in that session.
 See [session overrides](/tools/exec#session-overrides-%2Fexec).
@@ -118,14 +118,14 @@ resolved by the **ask fallback** (default: `deny`).
 ## Settings and storage
 
 Approval policy lives in the shared state database on the execution host. For
-SQLite, `AUROTRONE_STATE_DIR` selects the state directory; otherwise the active
-profile's directory is used (`~/.aurotrone`, or `~/.aurotrone-<profile>` for
-`AUROTRONE_PROFILE=work` and similar).
+SQLite, `MAX_STATE_DIR` selects the state directory; otherwise the active
+profile's directory is used (`~/.max`, or `~/.max-<profile>` for
+`MAX_PROFILE=work` and similar).
 
 ```text
-$AUROTRONE_STATE_DIR/state/aurotrone.sqlite#exec_approvals_config
-~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config
-~/.aurotrone-<profile>/state/aurotrone.sqlite#exec_approvals_config
+$MAX_STATE_DIR/state/max.sqlite#exec_approvals_config
+~/.max/state/max.sqlite#exec_approvals_config
+~/.max-<profile>/state/max.sqlite#exec_approvals_config
 ```
 
 The `#exec_approvals_config` suffix locates the singleton row; it is not part
@@ -137,14 +137,14 @@ the last observed hash, so a stale save fails and must be reloaded. Edits that
 keep a pending command allowed do not deny it.
 
 An unavailable policy owner or PostgreSQL database denies native execution with
-an `Exec policy unavailable` diagnostic. Check `aurotrone gateway status` and the
+an `Exec policy unavailable` diagnostic. Check `max gateway status` and the
 database, or update the app if its bundled operation is missing. Unbundled
 development builds need a matching local CLI. With the Gateway stopped, offline
 policy operations work only while the database is reachable. A UI policy
 snapshot cannot authorize execution.
 
 Socket paths and tokens live in the local `client/credentials.sqlite` store. The
-default socket is `exec-approvals.sock` in `$AUROTRONE_STATE_DIR` or the active
+default socket is `exec-approvals.sock` in `$MAX_STATE_DIR` or the active
 profile's state directory.
 
 Keep app and CLI compatible when updating or rolling back. An older app reads
@@ -152,16 +152,16 @@ the SQLite row but not PostgreSQL policy. A new app with an older CLI or Gateway
 that lacks the policy operation denies execution. Restoring an older policy
 snapshot rewinds permissions and is not a rollback step.
 
-State directories are independent trust scopes: a custom `AUROTRONE_STATE_DIR`
+State directories are independent trust scopes: a custom `MAX_STATE_DIR`
 never imports approvals from the default one. If the active directory still has
 a legacy `exec-approvals.json` (or `plugin-binding-approvals.json`), stop the
-Gateway and run `aurotrone doctor --fix` once to import it. Doctor treats `null`
+Gateway and run `max doctor --fix` once to import it. Doctor treats `null`
 `lastUsedAt` / `lastUsedCommand` as absent. Other malformed or conflicting
 legacy policy is preserved: the Gateway and node host start degraded with
 SQLite authoritative, and Status and Doctor warn. Without canonical policy,
 approvals stay unavailable until migration succeeds; stop older writers,
-reconcile the legacy file, rerun `aurotrone doctor --fix`, and verify with
-`aurotrone approvals get` against the same state directory.
+reconcile the legacy file, rerun `max doctor --fix`, and verify with
+`max approvals get` against the same state directory.
 
 Example policy:
 
@@ -226,7 +226,7 @@ changing the file. Fix that source in the exec object named by the error
 `security: "full", ask: "off"` becomes `mode: "full"`. Incomplete pairs need an
 explicit choice. Pairs with `ask: "always"`, or `security: "full", ask: "on-miss"`,
 have no mode equivalent: keep both legacy fields and remove `mode` from that
-object. Run `aurotrone doctor --fix` for saved files; it does not update a stale
+object. Run `max doctor --fix` for saved files; it does not update a stale
 deployment source.
 
 ### `exec.security`
@@ -336,8 +336,8 @@ Omitted `askFallback` is `deny`, so set it to `full` explicitly.
 
 </Warning>
 
-Aurotrone launches managed Claude sessions in Claude Code's `default` permission
-mode; Aurotrone's exec policy stays authoritative through native hooks even if
+Max launches managed Claude sessions in Claude Code's `default` permission
+mode; Max's exec policy stays authoritative through native hooks even if
 raw backend args request `bypassPermissions`. To be more conservative, return
 to `allowlist` / `on-miss` or `deny`.
 
@@ -346,15 +346,15 @@ to `allowlist` / `on-miss` or `deny`.
 <Steps>
   <Step title="Set the requested config policy">
     ```bash
-    aurotrone config set tools.exec.host gateway
-    aurotrone config set tools.exec.mode full
-    aurotrone config set tools.exec.strictInlineEval false
-    aurotrone gateway restart
+    max config set tools.exec.host gateway
+    max config set tools.exec.mode full
+    max config set tools.exec.strictInlineEval false
+    max gateway restart
     ```
   </Step>
   <Step title="Match the host approvals document">
     ```bash
-    aurotrone approvals set --stdin <<'EOF'
+    max approvals set --stdin <<'EOF'
     {
       version: 1,
       defaults: {
@@ -370,25 +370,25 @@ to `allowlist` / `on-miss` or `deny`.
 
 ### Local shortcut
 
-`aurotrone exec-policy preset yolo` updates local `tools.exec.host/security/ask`
+`max exec-policy preset yolo` updates local `tools.exec.host/security/ask`
 and local approvals defaults (including `askFallback: "full"`). It is
 local-only and refuses while another live Gateway owns the state, so stop the
 Gateway through its service owner first. For remote hosts use
-`aurotrone approvals set --gateway` or `--node <id|name|ip>`. A Gateway policy
+`max approvals set --gateway` or `--node <id|name|ip>`. A Gateway policy
 change that withdraws permission may be refused while a cron command is
 starting; retry once startup settles.
 
 Other presets: `cautious` (`host=gateway`, `security=allowlist`, `ask=on-miss`,
 `askFallback=deny`) and `deny-all` (`host=gateway`, `security=deny`, `ask=off`,
 `askFallback=deny`). To set fields individually, use
-`aurotrone exec-policy set --host <auto|sandbox|gateway|node> --security <deny|allowlist|full> --ask <off|on-miss|always> --ask-fallback <deny|allowlist|full>`
+`max exec-policy set --host <auto|sandbox|gateway|node> --security <deny|allowlist|full> --ask <off|on-miss|always> --ask-fallback <deny|allowlist|full>`
 with any subset.
 
 ### Node host
 
-Apply the same document with `aurotrone approvals set --node <id|name|ip> --stdin`
-(or `--file <path>`), and inspect it with `aurotrone approvals get --node <id|name|ip>`.
-Node approvals are fetched from the node at runtime. `aurotrone exec-policy` does
+Apply the same document with `max approvals set --node <id|name|ip> --stdin`
+(or `--file <path>`), and inspect it with `max approvals get --node <id|name|ip>`.
+Node approvals are fetched from the node at runtime. `max exec-policy` does
 not sync node approvals, and `exec-policy set --host node` is rejected.
 
 ### Session and turn shortcuts
@@ -412,7 +412,7 @@ the binary by path (for example `/opt/homebrew/bin/git push`) or choose
 
 Use `agents.main` in submitted policy; writes with `agents.default` are
 rejected. Saved policies that still use `agents.default` or `commandText` do not
-load until `aurotrone doctor --fix` (also run by `aurotrone update`) migrates
+load until `max doctor --fix` (also run by `max update`) migrates
 them. See [Exec approval policy](/gateway/doctor/config-migrations#exec-approval-policy).
 
 Ordinary whitespace stays eligible for matching. Syntax the parser cannot fully
@@ -448,7 +448,7 @@ editing them. If argv cannot be parsed, `argPattern` entries do not match.
 Generated `allow-always` entries bind exact argv and the working directory:
 **Always allow here** authorizes the command only in that directory. Generated
 entries saved before 2026.8.1 are not directory-bound, are inactive, and are
-removed by `aurotrone update` or `aurotrone doctor --fix`; rerun the workflow to
+removed by `max update` or `max doctor --fix`; rerun the workflow to
 recreate them. Manual rules are unchanged. For a manual path-only rule, omit
 `source` and `argPattern`.
 
@@ -458,7 +458,7 @@ recreate them. Manual rules are unchanged. For a manual path-only rule, omit
 | `argPattern`       | ECMAScript argv regex or generated exact-argv hash; omit = path-only |
 | `id`               | Stable opaque ID; UUID generated when absent                         |
 | `source`           | Generated source such as `allow-always`; omit for manual entries     |
-| `commandText`      | Legacy plaintext input; needs `aurotrone doctor --fix`                |
+| `commandText`      | Legacy plaintext input; needs `max doctor --fix`                |
 | `lastUsedAt`       | Last-used timestamp                                                  |
 | `lastUsedCommand`  | Last matching command; omitted for hashed argv entries               |
 | `lastResolvedPath` | Last resolved binary path                                            |
@@ -571,10 +571,10 @@ start the named tool.
 `tools.exec.*` or per agent under `agents.entries.*.tools.exec.*`; per-agent
 profile keys override global keys. Allowlist entries live in the host
 document's `agents.<id>.allowlist`, the Control UI, or
-`aurotrone approvals allowlist ...`.
+`max approvals allowlist ...`.
 
-- `aurotrone security audit` warns with `tools.exec.safe_bins_interpreter_unprofiled` for interpreter bins in `safeBins` without profiles, and `tools.exec.safe_bin_profiles_unbounded` for custom profiles (including per-agent and built-in overrides) without `maxPositional`.
-- `aurotrone doctor --fix` scaffolds missing custom profiles as `{ maxPositional: 0 }`. Built-in, interpreter, and existing explicit profiles are left alone.
+- `max security audit` warns with `tools.exec.safe_bins_interpreter_unprofiled` for interpreter bins in `safeBins` without profiles, and `tools.exec.safe_bin_profiles_unbounded` for custom profiles (including per-agent and built-in overrides) without `maxPositional`.
+- `max doctor --fix` scaffolds missing custom profiles as `{ maxPositional: 0 }`. Built-in, interpreter, and existing explicit profiles are left alone.
 
 ```json5
 {
@@ -641,16 +641,16 @@ call; otherwise Codex's native behavior applies.
 Grants apply when the server's `codex.defaultToolsApprovalMode` is `auto` or
 unset. Explicit `prompt` keeps asking; explicit `approve` already bypasses
 per-call approval. See [Codex tool approvals](/cli/mcp#codex-tool-approvals).
-Grants are read when Aurotrone next prepares the Codex thread (new session or
+Grants are read when Max next prepares the Codex thread (new session or
 restart); the current session keeps Codex's remembered decision.
 
-Inspect with `aurotrone approvals get --gateway`. To revoke, edit the entry out
+Inspect with `max approvals get --gateway`. To revoke, edit the entry out
 of `agents.<agentId>.mcpTools` and replace the document:
 
 ```bash
-aurotrone approvals get --gateway --json | jq '.file' > approvals.json
+max approvals get --gateway --json | jq '.file' > approvals.json
 # Edit approvals.json, preserving other settings, allowlists, and grants.
-aurotrone approvals set --gateway --file approvals.json
+max approvals set --gateway --file approvals.json
 ```
 
 Omit `--gateway` for local approvals. Revocation also applies at the next thread
@@ -675,7 +675,7 @@ describing what the grant covers.
 
 Discord and Slack cards shorten long commands with a hidden-character marker.
 With `gateway.publicOrigin` set and the Control UI enabled, they link to
-**Review in Aurotrone** for the full command. Display limits never affect grant
+**Review in Max** for the full command. Display limits never affect grant
 binding.
 
 ### What a grant covers, and when it stops
@@ -700,13 +700,13 @@ force review.
 Grants last **until revoked** by default. Terms freeze at mint time:
 
 - `tools.exec.grantExpiryDays` (unset) sets the lifetime for **future** grants.
-- A resolving surface can override it per grant with `grantExpiresInDays` on `approval.resolve` / `exec.approval.resolve`, or `aurotrone approvals resolve <id> allow-always --expires-in-days <n>`.
+- A resolving surface can override it per grant with `grantExpiresInDays` on `approval.resolve` / `exec.approval.resolve`, or `max approvals resolve <id> allow-always --expires-in-days <n>`.
 - Expired grants fall back to prompting and are pruned opportunistically.
 
 ### Listing and revoking
 
 - **Control UI**: Settings → Approvals lists grants (automation, command, use count, state) with Revoke per active row.
-- **CLI**: `aurotrone approvals grants list`; `aurotrone approvals grants revoke <grant-id>` blocks further use (idempotent). An already-consumed use may still start.
+- **CLI**: `max approvals grants list`; `max approvals grants revoke <grant-id>` blocks further use (idempotent). An already-consumed use may still start.
 - Deleting or substantively editing the automation, or reversing the minting approval, also invalidates the grant.
 
 ## Auto-allow skill CLIs
@@ -733,10 +733,10 @@ command defaults** combines saved Gateway config with the host's approval
 defaults, excluding agent and session overrides; host **Full** cannot allow what
 the Gateway config denies. The target selector picks **Gateway** or a **Node**
 that advertises `system.execApprovals.get/set`, routed through
-`exec.approvals.node.get/set`; otherwise use `aurotrone approvals` on that host.
+`exec.approvals.node.get/set`; otherwise use `max approvals` on that host.
 Host-native formats such as the Windows companion's are read-only in the
 Control UI; edit them in the companion or with
-`aurotrone approvals set --node <id|name|ip>`.
+`max approvals set --node <id|name|ip>`.
 
 ## Approval flow
 
@@ -763,7 +763,7 @@ includes visible escapes for control and invisible characters. The host may be
 remote from the Mac. **Allow Once** or **Command-Return** approves; Return alone
 does not. **Escape** denies when **Don't Allow** is available, otherwise closes.
 **Always Allow Here** appears only when policy permits durable approval. Before
-execution, Aurotrone rechecks policy and records the decision; a revocation,
+execution, Max rechecks policy and records the decision; a revocation,
 agent deletion, or failed save denies. The app then confirms the request is
 live and rechecks executable and cwd. A cancelled or disconnected request cannot
 be revived.
@@ -804,7 +804,7 @@ direct chat. Subagent and cron denials are not posted back.
 
 ### Followup delivery behavior
 
-After an approved async exec, Aurotrone sends a followup `agent` turn to the same
+After an approved async exec, Max sends a followup `agent` turn to the same
 session. It uses a valid external target (channel plus `to`) when present, and
 stays session-only (`deliver: false`) otherwise. Strict external delivery with
 no resolvable channel fails with `INVALID_REQUEST`, unless `bestEffortDeliver`
@@ -886,7 +886,7 @@ reactions (`✅` allow once, `♾️` allow always, `❌` deny) and keeps `/appr
 text as a fallback. When native cards are available, the agent should not echo
 a duplicate `/approve` unless the tool result says chat approvals are
 unavailable. If no native runtime is active for the origin channel, the local
-`/approve` prompt stays visible; if delivery reaches no target, Aurotrone posts a
+`/approve` prompt stays visible; if delivery reaches no target, Max posts a
 same-chat fallback with the exact `/approve <id> <decision>` command.
 
 Host exec policy decides whether approval is needed. `approvals.exec` forwards
@@ -913,7 +913,7 @@ Discord and Slack need explicit enablement; Telegram treats unset as `"auto"`.
 - Slack plugin approvals use Slack's native client when the request comes from Slack and plugin approvers resolve from `allowFrom` and account default routing; `approvals.plugin` can route them even with Slack exec approvals disabled. Native buttons keep the id kind, so `plugin:` ids resolve directly.
 - Google Chat cards handle exec and plugin approvals from spaces or threads when stable `users/<id>` approvers resolve. Buttons carry only opaque tokens, the `/approve` text fallback stays, and reactions are not used.
 - WhatsApp and Signal reaction approvals handle both kinds only when the matching top-level forwarding family routes there. Direct same-chat Signal exec approvals can suppress the `/approve` fallback without explicit approvers, but reaction resolution needs approvers from `channels.signal.allowFrom` or `defaultTo`.
-- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.aurotrone.approval` content for Aurotrone-aware clients.
+- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.max.approval` content for Max-aware clients.
 - Native Discord and Telegram buttons resolve only their own kind. Older kindless `/approve` controls try only kinds the actor may approve, continue only after approval-not-found, and never infer kind from the ID.
 - The requester need not be an approver. With no surface able to accept, the prompt falls back to `askFallback`.
 
@@ -984,7 +984,7 @@ account is used; without `threadId` the prompt goes to the top level.
 No. Session delivery controls where the prompt appears, not who may approve.
 
 On external channels without an approval adapter, such as LINE, same-chat
-`/approve` requires Aurotrone to recognize the sender as a command owner, and the
+`/approve` requires Max to recognize the sender as a command owner, and the
 channel and account must be eligible to receive the request. Command access
 alone is not enough; non-owners should ask an owner.
 

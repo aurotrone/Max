@@ -1,7 +1,7 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import "./discussions/session-authority.test-support.js";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   recordPendingDiscussionOpen,
@@ -282,7 +282,7 @@ describe("handleClickClackInbound", () => {
     expect(getClickClackDiscussionBindingStore(runtime).get(mainSessionKey)).toMatchObject({
       sessionId: "session-id",
       channelId: "chn_1",
-      externalRef: "aurotrone:test:research",
+      externalRef: "max:test:research",
     });
   });
 
@@ -310,7 +310,7 @@ describe("handleClickClackInbound", () => {
   it("drops delayed inbound after the live binding has been released", async () => {
     const mainSessionKey = "agent:research:released";
     const binding: ClickClackDiscussionBinding = createInboundDiscussionBinding({
-      externalRef: "aurotrone:test:released",
+      externalRef: "max:test:released",
       label: "Released",
     });
     const bindingStore = getClickClackDiscussionBindingStore(runtime);
@@ -326,7 +326,7 @@ describe("handleClickClackInbound", () => {
   it("does not lose managed ownership when the local account id changes", async () => {
     await bindDiscussion(
       createInboundDiscussionBinding({
-        externalRef: "aurotrone:test:renamed-account",
+        externalRef: "max:test:renamed-account",
         label: "Renamed account",
       }),
     );
@@ -360,7 +360,7 @@ describe("handleClickClackInbound", () => {
         serverBaseUrl: "http://127.0.0.1:8080",
         workspaceId: "wsp_1",
         sessionId: "session-id",
-        externalRef: "aurotrone:test:pending",
+        externalRef: "max:test:pending",
         credentialFingerprint: "test-fingerprint",
       },
     });

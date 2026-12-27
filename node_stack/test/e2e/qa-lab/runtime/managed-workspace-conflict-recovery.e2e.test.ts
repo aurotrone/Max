@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaLiveLaneGateway } from "../../../../extensions/qa-lab/runtime-api.js";
 import { localWorkspaceProjectionPath } from "../../../../src/gateway/worker-environments/local-workspace-checkout.js";
@@ -32,8 +32,8 @@ async function initializeRepository(root: string) {
   const repo = path.join(root, "source");
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
-  await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(repo, "config", "user.name", "Max Test");
+  await git(repo, "config", "user.email", "max-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await fs.writeFile(path.join(repo, "preview.html"), "base preview\n");
   await git(repo, "add", "README.md", "preview.html");
@@ -96,7 +96,7 @@ describe("managed workspace conflict recovery product proof", () => {
     { timeout: 300_000 },
     async () => {
       const fixtureRoot = tempDirs.make(
-        "aurotrone-managed-conflict-",
+        "max-managed-conflict-",
         await fs.realpath(os.tmpdir()),
       );
       const repo = await initializeRepository(fixtureRoot);
@@ -121,7 +121,7 @@ describe("managed workspace conflict recovery product proof", () => {
                 ...MANAGED_SANDBOX,
                 workspaceRoot: path.join(fixtureRoot, "sandboxes"),
                 docker: {
-                  image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "aurotrone-sandbox:trixie-slim",
+                  image: process.env.MAX_SANDBOX_TEST_IMAGE ?? "max-sandbox:trixie-slim",
                   containerPrefix: prefix,
                 },
               },

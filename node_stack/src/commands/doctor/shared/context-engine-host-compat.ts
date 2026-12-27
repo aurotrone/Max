@@ -1,6 +1,6 @@
-import { listModelRefsFromConfigValue } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { listModelRefsFromConfigValue } from "@max/model-catalog-core/configured-model-refs";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { normalizeEmbeddedAgentRuntime } from "../../../agents/agent-runtime-id.js";
 import {
   listAgentEntriesWithSource,
@@ -11,12 +11,12 @@ import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../age
 import { resolveCliBackendConfig } from "../../../agents/cli-backends.js";
 import { resolveAgentHarnessPolicy } from "../../../agents/harness/policy.js";
 import { getRegisteredAgentHarness } from "../../../agents/harness/registry.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   buildGenericCliContextEngineHostSupport,
   CODEX_APP_SERVER_CONTEXT_ENGINE_HOST,
   evaluateContextEngineHostSupport,
-  AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+  MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
   type ContextEngineHostSupport,
 } from "../../../context-engine/host-compat.js";
 import { ensureContextEnginesInitialized } from "../../../context-engine/init.js";
@@ -50,7 +50,7 @@ function normalizeRuntimeId(value: unknown): string | undefined {
   return normalized || undefined;
 }
 
-function collectConfiguredContextEngineAgentRunHosts(cfg: AurotroneConfig): HostCandidate[] {
+function collectConfiguredContextEngineAgentRunHosts(cfg: MaxConfig): HostCandidate[] {
   const runtimePaths = new Map<string, string[]>();
   const push = (runtimeId: string | undefined, path: string) => {
     if (!runtimeId) {
@@ -145,9 +145,9 @@ function collectConfiguredContextEngineAgentRunHosts(cfg: AurotroneConfig): Host
   }));
 }
 
-function resolveRuntimeHost(cfg: AurotroneConfig, runtimeId: string): ContextEngineHostSupport {
-  if (runtimeId === "aurotrone" || runtimeId === "auto") {
-    return AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST;
+function resolveRuntimeHost(cfg: MaxConfig, runtimeId: string): ContextEngineHostSupport {
+  if (runtimeId === "max" || runtimeId === "auto") {
+    return MAX_EMBEDDED_CONTEXT_ENGINE_HOST;
   }
   if (runtimeId === "codex") {
     return CODEX_APP_SERVER_CONTEXT_ENGINE_HOST;
@@ -167,7 +167,7 @@ function resolveRuntimeHost(cfg: AurotroneConfig, runtimeId: string): ContextEng
   });
 }
 
-function selectedContextEngineSlotId(cfg: AurotroneConfig): string {
+function selectedContextEngineSlotId(cfg: MaxConfig): string {
   const slotValue = cfg.plugins?.slots?.contextEngine;
   return typeof slotValue === "string" && slotValue.trim()
     ? slotValue.trim()
@@ -175,7 +175,7 @@ function selectedContextEngineSlotId(cfg: AurotroneConfig): string {
 }
 
 function resolveInspectionPluginId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   engineId: string,
   env?: NodeJS.ProcessEnv,
 ): string {
@@ -190,7 +190,7 @@ function resolveInspectionPluginId(
 }
 
 async function resolveSelectedContextEngineInfo(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<ContextEngineInfoResult> {
   const engineId = selectedContextEngineSlotId(params.cfg);
@@ -327,7 +327,7 @@ function formatHostCapabilities(capabilities: readonly string[]): string {
 }
 
 type ContextEngineDoctorParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
 };
@@ -363,7 +363,7 @@ export async function collectContextEngineHostCompatibilityWarnings(
 
 export async function maybeRepairContextEngineHostCompatibility(
   params: ContextEngineDoctorParams,
-): Promise<{ config: AurotroneConfig; changes: string[]; warnings?: string[] }> {
+): Promise<{ config: MaxConfig; changes: string[]; warnings?: string[] }> {
   const resolved = await inspectContextEngineHostCompatibility(params);
   if (!resolved.info || !resolved.incompatibleAllHosts) {
     return {

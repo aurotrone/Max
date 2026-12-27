@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { shouldIncludeChannelSetupFeatureForConfig } from "../channels/plugins/bundled-setup-policy.js";
 import { resolveChannelAccountBindingRepairInput } from "../commands/doctor/shared/legacy-config-binding-repair-input.js";
 import { HISTORICAL_WEBHOOK_CHANNELS } from "../commands/doctor/shared/legacy-webhook-pins.js";
@@ -11,7 +11,7 @@ import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../config/bundled-cha
 import { getDeferredPluginMigrationConfigFacts } from "../config/deferred-plugin-migration-config.js";
 import { discoverConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
 import type { LegacyConfigRule } from "../config/legacy.shared.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -126,7 +126,7 @@ export function isTrustedForDurableStores(record: PluginManifestRegistryRecord):
 type PluginManifestRegistryRecord = PluginManifestRegistry["plugins"][number];
 
 export type PluginDoctorRegistryParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -141,7 +141,7 @@ export type PluginDoctorConfigContracts = {
   providerRenames: ProviderRename[];
   isDeferred: (pluginId: string) => boolean;
   applyCompatibilityMigrations: (
-    config: AurotroneConfig,
+    config: MaxConfig,
     options?: Omit<PluginDoctorCompatibilityOptions, "historicalWebhookListeners">,
   ) => PluginDoctorCompatibilityResult;
 };
@@ -407,16 +407,16 @@ async function prepareDoctorContractRecords(
 }
 
 export function restoreDoctorConfigEnvRefsWithTransform<
-  Source extends { resolved: AurotroneConfig },
+  Source extends { resolved: MaxConfig },
 >(
   restore: (
     contracts: PluginDoctorConfigContracts,
-    candidate: AurotroneConfig,
+    candidate: MaxConfig,
     source: Source | undefined,
     explicitSetPaths?: readonly (readonly string[])[],
     migrationOptions?: { appliedPluginIdMigrations?: Readonly<Record<string, string>> },
-  ) => AurotroneConfig,
-  candidate: AurotroneConfig,
+  ) => MaxConfig,
+  candidate: MaxConfig,
   source: Source | undefined,
   explicitSetPaths?: readonly (readonly string[])[],
   migrationOptions: { appliedPluginIdMigrations?: Readonly<Record<string, string>> } = {},
@@ -435,7 +435,7 @@ export function restoreDoctorConfigEnvRefsWithTransform<
 export function planLegacyConfigForUpdateChannelWithTransform<
   Identity,
   Validation,
-  Result extends { config: AurotroneConfig; changes: readonly string[] } | undefined,
+  Result extends { config: MaxConfig; changes: readonly string[] } | undefined,
 >(
   plan: (
     contracts: PluginDoctorConfigContracts,
@@ -852,7 +852,7 @@ export function resolvePluginDoctorStateMigrationRecords(
 
 function filterPluginDoctorStateMigrationRecords(
   candidates: readonly PluginManifestRegistryRecord[],
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   includeDisabled = false,
 ): PluginManifestRegistryRecord[] {
   const records: PluginManifestRegistryRecord[] = [];
@@ -899,7 +899,7 @@ export type PluginDoctorStateMigrationInventory = {
 };
 
 function listPluginDoctorStateMigrationInventory(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   candidateRoot?: string;
 }): PluginDoctorStateMigrationInventory {
@@ -915,7 +915,7 @@ function listPluginDoctorStateMigrationInventory(params?: {
   const bundled = params?.candidateRoot
     ? candidateBundledRoot && !areBundledPluginsDisabled(params.env)
       ? loadBundledPluginManifestRegistry({
-          env: { ...params.env, AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1" },
+          env: { ...params.env, MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1" },
           bundledRoot: candidateBundledRoot,
         }).plugins
       : []
@@ -940,7 +940,7 @@ function listPluginDoctorStateMigrationInventory(params?: {
 }
 
 export function resolvePluginDoctorStateMigrationInventory(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   candidateRoot?: string;
   artifactPreservingReadOnly?: boolean;
@@ -988,7 +988,7 @@ export function resolvePluginDoctorStateMigrationInventory(params: {
 }
 
 export type LiveDoctorInventoryParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 };
 

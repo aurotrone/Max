@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
 import {
   pathExists,
   type WorkshopChangeAction,
-} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+} from "max/plugin-sdk/skill-workshop-host-runtime";
 
 export type { WorkshopChangeAction };
 
@@ -36,7 +36,7 @@ export type SkillPaths = {
   root: string;
   skillDir: string;
   versionsDir: string;
-  target: { config: AurotroneConfig; agentId: string };
+  target: { config: MaxConfig; agentId: string };
 };
 export type MutationPaths = SkillPaths & { assertLive: () => void };
 

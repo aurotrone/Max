@@ -47,7 +47,7 @@ type DraftProbe = {
 export async function isComposerDraftCommitted({ context, expected }: DraftProbe) {
   const gateway = context.gateway;
   const recoveryScope = gateway?.snapshot.client?.recoveryScope;
-  const dbName = "aurotrone-control-ui";
+  const dbName = "max-control-ui";
   if (!recoveryScope || !(await indexedDB.databases()).some((db) => db.name === dbName)) {
     return false;
   }

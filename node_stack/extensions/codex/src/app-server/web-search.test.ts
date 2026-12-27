@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveCodexWebSearchPlan } from "./web-search.js";
 
 type Params = Parameters<typeof resolveCodexWebSearchPlan>[0];
-type SearchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"];
+type SearchConfig = NonNullable<NonNullable<MaxConfig["tools"]>["web"]>["search"];
 const config = (search: SearchConfig) => ({ tools: { web: { search } } });
 const threadConfig = (web_search: "cached" | "live" | "disabled") => ({
   "features.standalone_web_search": false,
@@ -68,7 +68,7 @@ describe("resolveCodexWebSearchPlan", () => {
     ],
     ["tool-disabled run", { disableTools: true }, "disabled"],
     ["effective policy denial", { webSearchAllowed: false }, "disabled"],
-    ["Aurotrone search disabled", { config: config({ enabled: false }) }, "disabled"],
+    ["Max search disabled", { config: config({ enabled: false }) }, "disabled"],
   ])("%s keeps the intended search ownership", (_name, params, kind) => {
     expect(resolveCodexWebSearchPlan(params)).toEqual({
       kind,

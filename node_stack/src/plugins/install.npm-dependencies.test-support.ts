@@ -16,7 +16,7 @@ export function readTextFileTree(dir: string, rootDir = dir): Record<string, str
   return files;
 }
 
-export function prunePluginLocalAurotronePeerLinks(npmRoot: string) {
+export function prunePluginLocalMaxPeerLinks(npmRoot: string) {
   const nodeModulesDir = path.join(npmRoot, "node_modules");
   if (!fs.existsSync(nodeModulesDir)) {
     return;
@@ -40,7 +40,7 @@ export function prunePluginLocalAurotronePeerLinks(npmRoot: string) {
       if (packageNodeModules && !packageNodeModules.isDirectory()) {
         continue;
       }
-      fs.rmSync(path.join(packageNodeModulesDir, "aurotrone"), { recursive: true, force: true });
+      fs.rmSync(path.join(packageNodeModulesDir, "max"), { recursive: true, force: true });
     }
   }
 }
@@ -60,7 +60,7 @@ export function registerManagedNpmDependencyTests({
   writeInstalledNpmPlugin,
   mockNpmViewAndInstall,
   runCommandWithTimeoutMock,
-  resolveAurotronePackageRootSyncMock,
+  resolveMaxPackageRootSyncMock,
   installPluginFromNpmSpec,
   resolveTestPluginPackageDir,
   isManagedNpmInstallCommand,
@@ -74,7 +74,7 @@ export function registerManagedNpmDependencyTests({
     },
   ) => void;
   runCommandWithTimeoutMock: Mock;
-  resolveAurotronePackageRootSyncMock: Mock;
+  resolveMaxPackageRootSyncMock: Mock;
   installPluginFromNpmSpec: typeof import("./install.js").installPluginFromNpmSpec;
   resolveTestPluginPackageDir: (npmRoot: string, packageName: string) => string;
   isManagedNpmInstallCommand: (argv: unknown) => argv is string[];
@@ -182,7 +182,7 @@ export function registerManagedNpmDependencyTests({
   it("preserves the canonical host for a direct declaration during update", async () => {
     const packageName = "host-dependency-plugin";
     const { npmProjectRoot, onBeforePluginArtifactCommit, seed, install } = fixture(packageName, {
-      name: "aurotrone",
+      name: "max",
       version: "*",
     });
     seed(packageName, "0.9.0");
@@ -194,10 +194,10 @@ export function registerManagedNpmDependencyTests({
       return;
     }
     expect(onBeforePluginArtifactCommit).toHaveBeenCalledOnce();
-    const hostLink = path.join(result.targetDir, "node_modules", "aurotrone");
+    const hostLink = path.join(result.targetDir, "node_modules", "max");
     expect(fs.lstatSync(hostLink).isSymbolicLink()).toBe(true);
     expect(fs.realpathSync(hostLink)).toBe(
-      fs.realpathSync(resolveAurotronePackageRootSyncMock.mock.results[0]?.value),
+      fs.realpathSync(resolveMaxPackageRootSyncMock.mock.results[0]?.value),
     );
     expect(
       runCommandWithTimeoutMock.mock.calls.filter(([argv]) => isManagedNpmInstallCommand(argv)),

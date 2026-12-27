@@ -1,7 +1,7 @@
-aurotrone-chat-processes-panel,
+max-chat-processes-panel,
 .chat-processes__list,
 .chat-processes__detail,
-aurotrone-chat-subagents-panel {
+max-chat-subagents-panel {
   display: flex;
   flex: 1;
   flex-direction: column;

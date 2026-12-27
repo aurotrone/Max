@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Virtualizer } from "@tanstack/virtual-core";
 import { expect, it, vi } from "vitest";
 import {

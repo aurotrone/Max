@@ -11,7 +11,7 @@ it.each([
     ssh: {
       host: "worker.example.test",
       port: 22,
-      user: "aurotrone",
+      user: "max",
       hostKey: "ssh-ed25519 AAAA",
       keyRef: { source: "file", provider: "worker-keys", id: "/development-key" },
     },

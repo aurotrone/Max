@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, Errored, lazy, Loading, Show } from "solid-js";
 import { isNativeWebChromeHost } from "../../app/native-web-chrome.ts";
 import { hasOperatorAdminAccess } from "../../app/operator-access.ts";
@@ -117,12 +117,12 @@ export function AppsPage(props: { appSearch?: string }) {
         )
       : null;
   return (
-    <aurotrone-apps-page class={{ "mcp-app-workspace": Boolean(appRoute()) }}>
+    <max-apps-page class={{ "mcp-app-workspace": Boolean(appRoute()) }}>
       <Show
         when={appRoute()}
         fallback={
           <>
-            <HubPageHeader active="apps" docsUrl="https://docs.aurotrone.ai/platforms" />
+            <HubPageHeader active="apps" docsUrl="https://docs.max.ai/platforms" />
             <SettingsWorkspace>
               <Apps
                 onNavigate={(route) => context.navigate(route)}
@@ -155,6 +155,6 @@ export function AppsPage(props: { appSearch?: string }) {
           </Loading>
         </Errored>
       </Show>
-    </aurotrone-apps-page>
+    </max-apps-page>
   );
 }

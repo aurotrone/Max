@@ -13,8 +13,8 @@ import {
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
 import { sessionChanges, type SessionRowFacts } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db-lifecycle.js";
-import { revokeAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db-lifecycle.js";
+import { revokeAgentDatabaseResources } from "../state/max-agent-db-resources.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
   createGatewayWorkerDispatchAdmission,
@@ -26,7 +26,7 @@ import type { WorkerPlacementDispatchAdmission } from "./worker-environments/ser
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 });

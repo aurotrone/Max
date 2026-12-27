@@ -193,7 +193,7 @@ describe("plugin interactive handlers", () => {
 
   it("hydrates legacy interactive state shapes before clearing handlers", async () => {
     const globalStore = globalThis as Record<PropertyKey, unknown>;
-    const stateKey = Symbol.for("aurotrone.pluginInteractiveState");
+    const stateKey = Symbol.for("max.pluginInteractiveState");
     const originalState = globalStore[stateKey];
 
     globalStore[stateKey] = { interactiveHandlers: new Map() };
@@ -219,19 +219,19 @@ describe("plugin interactive handlers", () => {
     const handler = vi.fn(async (_ctx: unknown) => ({ handled: true }));
     const registry = createEmptyPluginRegistry();
     registry.plugins.push({
-      id: "aurotrone-code-agent",
-      name: "Aurotrone Code Agent",
+      id: "max-code-agent",
+      name: "Max Code Agent",
       status: "loaded",
     } as never);
     const registration = { channel: "telegram", namespace: "code-agent", handler };
     const metadata = {
-      pluginName: "Aurotrone Code Agent",
-      pluginRoot: "/plugins/aurotrone-code-agent",
+      pluginName: "Max Code Agent",
+      pluginRoot: "/plugins/max-code-agent",
     };
     registry.interactiveHandlers = [
-      { ...registration, ...metadata, pluginId: "aurotrone-code-agent" },
+      { ...registration, ...metadata, pluginId: "max-code-agent" },
     ];
-    expect(registerPluginInteractiveHandler("aurotrone-code-agent", registration, metadata)).toEqual(
+    expect(registerPluginInteractiveHandler("max-code-agent", registration, metadata)).toEqual(
       { ok: true },
     );
     setActivePluginRegistry(registry);

@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayEventLoopHealth } from "../gateway/server/event-loop-health.js";
 
 const spawnSyncMock = vi.hoisted(() => vi.fn());
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(spawnSyncMock, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
@@ -14,7 +14,7 @@ vi.mock("node:child_process", async () => {
 const { collectWhatsappResponsivenessHealthFindings } =
   await import("./doctor-whatsapp-responsiveness.js");
 
-const cfg: AurotroneConfig = { channels: { whatsapp: { enabled: true } } };
+const cfg: MaxConfig = { channels: { whatsapp: { enabled: true } } };
 const cpuPressure: GatewayEventLoopHealth = {
   degraded: true,
   degradedSinceMs: 0,
@@ -25,7 +25,7 @@ const cpuPressure: GatewayEventLoopHealth = {
   utilization: 0.04,
   cpuCoreRatio: 2,
 };
-const localTuis = () => [{ pid: 101, command: "aurotrone-tui --profile another-profile" }];
+const localTuis = () => [{ pid: 101, command: "max-tui --profile another-profile" }];
 const pressured = { cfg, status: { eventLoop: cpuPressure }, listLocalTuiProcesses: localTuis };
 
 beforeEach(() => vi.clearAllMocks());
@@ -34,14 +34,14 @@ it("detects local TUI commands through the advisory finding", () => {
   spawnSyncMock.mockReturnValue({
     status: 0,
     stdout: [
-      " 101 aurotrone-tui",
-      " 102 /usr/bin/node /usr/lib/node_modules/aurotrone/dist/index.js gateway --port 18789",
-      " 103 aurotrone channels",
-      " 104 aurotrone tui --local",
-      " 105 /usr/bin/aurotrone chat",
-      " 106 helper --note 'aurotrone tui'",
-      " 107 aurotrone-helper aurotrone terminal",
-      " 108 aurotrone --flag tui",
+      " 101 max-tui",
+      " 102 /usr/bin/node /usr/lib/node_modules/max/dist/index.js gateway --port 18789",
+      " 103 max channels",
+      " 104 max tui --local",
+      " 105 /usr/bin/max chat",
+      " 106 helper --note 'max tui'",
+      " 107 max-helper max terminal",
+      " 108 max --flag tui",
     ].join("\n"),
   });
   const findings = collectWhatsappResponsivenessHealthFindings({
@@ -74,7 +74,7 @@ it("keeps pressure advice factual and actionable", () => {
       message:
         "Gateway reports pressure, and local TUI clients were detected. This snapshot does not identify the source of the pressure.",
       fixHint:
-        "Inspect Gateway diagnostics with aurotrone gateway diagnostics export before deciding whether to close clients.",
+        "Inspect Gateway diagnostics with max gateway diagnostics export before deciding whether to close clients.",
     }),
   ]);
 });

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import type { JsonSchemaValue } from "../plugins/schema-validator.js";
 import type { CodeModeApiVirtualFile } from "./code-mode-mcp-api.js";
 import { readToolOutputSchemaVariants } from "./schema/tool-output-schema.js";
@@ -10,7 +10,7 @@ export async function createCodeModeToolApiFile(
   callableName: string,
   entry: Pick<ToolSearchCatalogEntry, "source" | "parameters" | "outputSchema">,
 ): Promise<CodeModeApiVirtualFile> {
-  const trusted = entry.source === "aurotrone";
+  const trusted = entry.source === "max";
   const input = trusted ? toolSchemaDeclaration(entry.parameters, "input") : "unknown";
   const variants = trusted ? readToolOutputSchemaVariants(entry.outputSchema) : undefined;
   let optional = false;
@@ -161,7 +161,7 @@ function createVariantDeclarations(params: {
     declarations.push(declaration);
     return true;
   };
-  const prefix = `__Aurotrone_${callableName}_`;
+  const prefix = `__Max_${callableName}_`;
   const inputName = `${prefix}Input`;
   if (!append(`type ${inputName} = ${input};`, input.length)) {
     return undefined;

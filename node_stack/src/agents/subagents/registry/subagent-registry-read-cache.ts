@@ -1,30 +1,30 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { expectDefined } from "@max/normalization-core";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { isVitestRuntimeEnv } from "../../../infra/env.js";
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import {
   isStateDatabaseReadAdmissionInvalidatedError,
-  type AurotroneStateDatabaseReadAdmission,
-} from "../../../state/aurotrone-state-db-async-lifecycle.js";
+  type MaxStateDatabaseReadAdmission,
+} from "../../../state/max-state-db-async-lifecycle.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
+  captureMaxStateDatabaseReadAdmission,
   openAuroStateDatabaseCache,
-} from "../../../state/aurotrone-state-db-cache.js";
+} from "../../../state/max-state-db-cache.js";
 import {
-  executeExistingAurotroneStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshot,
-} from "../../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateReadCommand } from "../../../state/aurotrone-state-read.types.js";
+  executeExistingMaxStateRead,
+  getActiveMaxStateDatabaseReadSnapshot,
+} from "../../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
+import type { MaxStateReadCommand } from "../../../state/max-state-read.types.js";
 import {
-  captureAurotroneStateReadContext,
-  type AurotroneStateReadContext,
-} from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+  captureMaxStateReadContext,
+  type MaxStateReadContext,
+} from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../../../state/aurotrone-state-worker-error.js";
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../../../state/max-state-worker-error.js";
 import {
   freezeSubagentRunReadRecord,
   getSubagentSessionReadLookup,
@@ -54,7 +54,7 @@ type SubagentRunsCacheState<T extends SubagentRunReadRecord> = (
       changes?: Map<string, SubagentRunChange<T>>;
     }
 ) & {
-  admission?: AurotroneStateDatabaseReadAdmission;
+  admission?: MaxStateDatabaseReadAdmission;
   sourceIdentity?: string;
   pending?: {
     promise: Promise<void>;
@@ -85,16 +85,16 @@ export function indexedSnapshotRows<T>(snapshot: Map<string, T>, keys: readonly 
 }
 
 export function shouldReadPersistedSubagentRuns(): boolean {
-  return !isVitestRuntimeEnv() || process.env.AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE === "1";
+  return !isVitestRuntimeEnv() || process.env.MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE === "1";
 }
 
-function captureSubagentFactsAdmission(databasePath = resolveAurotroneStateSqlitePath()) {
-  return captureAurotroneStateDatabaseReadAdmission(databasePath);
+function captureSubagentFactsAdmission(databasePath = resolveMaxStateSqlitePath()) {
+  return captureMaxStateDatabaseReadAdmission(databasePath);
 }
 
 function matchesSubagentCacheAdmission(
-  previous: AurotroneStateDatabaseReadAdmission | undefined,
-  current: AurotroneStateDatabaseReadAdmission,
+  previous: MaxStateDatabaseReadAdmission | undefined,
+  current: MaxStateDatabaseReadAdmission,
 ): boolean {
   if (!previous) {
     return true;
@@ -134,7 +134,7 @@ function applySubagentRunChanges<T extends SubagentRunReadRecord>(
 
 export function selectSubagentCacheStateForRead<T extends SubagentRunReadRecord>(
   state: SubagentRunsCacheState<T>,
-  context?: Pick<AurotroneStateReadContext, "admission">,
+  context?: Pick<MaxStateReadContext, "admission">,
 ): SubagentRunsCacheState<T> {
   const identity = state.admission?.identity;
   const matches = context
@@ -143,8 +143,8 @@ export function selectSubagentCacheStateForRead<T extends SubagentRunReadRecord>
         state.sourceIdentity === context.admission.identity.key)
     : !identity ||
       identity ===
-        openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(
-          resolveAurotroneStateSqlitePath(),
+        openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(
+          resolveMaxStateSqlitePath(),
         );
   return matches ? state : {};
 }
@@ -155,7 +155,7 @@ export function rememberSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   changedRunIds: readonly string[] | undefined,
   databasePath?: string,
 ): void {
-  let admission: AurotroneStateDatabaseReadAdmission;
+  let admission: MaxStateDatabaseReadAdmission;
   try {
     admission = captureSubagentFactsAdmission(databasePath);
   } catch (error) {
@@ -221,9 +221,9 @@ export function rememberSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
 
 export function getPersistedSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  prepared?: AurotroneStateReadContext,
+  prepared?: MaxStateReadContext,
 ): Map<string, T> | null {
-  const context = prepared ?? captureAurotroneStateReadContext();
+  const context = prepared ?? captureMaxStateReadContext();
   context.maintenanceScope?.assertAdmission();
   const admission = context.admission;
   if (selectSubagentCacheStateForRead(cache.state, context) !== cache.state) {
@@ -237,7 +237,7 @@ export function getPersistedSubagentRunsSnapshot<T extends SubagentRunReadRecord
 
 export function loadPersistedSubagentRunsForRead<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  prepared?: AurotroneStateReadContext,
+  prepared?: MaxStateReadContext,
 ): Map<string, T> {
   const cached = getPersistedSubagentRunsSnapshot(cache, prepared);
   if (cached) {
@@ -246,7 +246,7 @@ export function loadPersistedSubagentRunsForRead<T extends SubagentRunReadRecord
   throw new Error("Subagent registry facts must be prepared before synchronous reads");
 }
 
-export function assertSubagentReadContext(context: AurotroneStateWorkerContext): void {
+export function assertSubagentReadContext(context: MaxStateWorkerContext): void {
   getAsyncWorkSignal()?.throwIfAborted();
   context.maintenanceScope?.assertAdmission();
   context.admission.assertCurrent();
@@ -256,7 +256,7 @@ export function getSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   inMemoryRuns: Map<string, SubagentRunRecord>,
   cache: SubagentRunsCache<T>,
   scope?: {
-    context?: AurotroneStateReadContext;
+    context?: MaxStateReadContext;
     load?: () => Iterable<T>;
     liveRunIds?: ReadonlySet<string>;
     matches: (entry: SubagentRunReadRecord) => boolean;
@@ -290,8 +290,8 @@ export function getSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
 
 export class SubagentSessionListUnavailableError extends Error {}
 
-export async function readCompactSubagentRuns(context: AurotroneStateWorkerContext) {
-  const reply = await executeExistingAurotroneStateRead(
+export async function readCompactSubagentRuns(context: MaxStateWorkerContext) {
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.sessionList" },
     { context },
@@ -301,9 +301,9 @@ export async function readCompactSubagentRuns(context: AurotroneStateWorkerConte
   }
   if ("unavailable" in reply) {
     const failure = new Error(reply.unavailable.message);
-    retainAurotroneStateWorkerErrorPayload(failure, reply.unavailable.error);
+    retainMaxStateWorkerErrorPayload(failure, reply.unavailable.error);
     throw new SubagentSessionListUnavailableError(reply.unavailable.message, {
-      cause: hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true }),
+      cause: hydrateMaxStateWorkerError(failure, { includeOrdinary: true }),
     });
   }
   reply.runs.forEach(freezeSubagentRunReadRecord);
@@ -311,14 +311,14 @@ export async function readCompactSubagentRuns(context: AurotroneStateWorkerConte
 }
 
 export async function readFullSubagentRuns(
-  context: AurotroneStateWorkerContext,
-  scope: Extract<AurotroneStateReadCommand, { type: "subagents.runs" }>["scope"],
+  context: MaxStateWorkerContext,
+  scope: Extract<MaxStateReadCommand, { type: "subagents.runs" }>["scope"],
   options: { current?: boolean } = {},
 ) {
   if (scope.kind === "ids" && scope.runIds.length === 0) {
     return new Map<string, SubagentRunRecord>();
   }
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.runs", scope },
     options.current ? { context, current: true } : undefined,
@@ -337,12 +337,12 @@ export async function readFullSubagentRuns(
 
 export async function prepareSubagentRunsCache<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  load: (context: AurotroneStateWorkerContext) => Promise<Map<string, T>>,
-  context: AurotroneStateWorkerContext,
+  load: (context: MaxStateWorkerContext) => Promise<Map<string, T>>,
+  context: MaxStateWorkerContext,
 ): Promise<Map<string, T>> {
   const sourceIdentity = context.admission.identity.key;
   if (
-    getActiveAurotroneStateDatabaseReadSnapshot({
+    getActiveMaxStateDatabaseReadSnapshot({
       path: context.admission.databasePath,
       env: context.environment,
     })
@@ -385,7 +385,7 @@ export async function prepareSubagentRunsCache<T extends SubagentRunReadRecord>(
 
 export async function consumeFreshSubagentRuns<T>(
   cache: SubagentRunsCache<SubagentRunRecord>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   mode: SubagentRegistryPayloadMode,
   consume: (runs: Map<string, SubagentRunRecord>) => T,
 ): Promise<T> {
@@ -422,10 +422,10 @@ export async function consumeFreshSubagentRuns<T>(
 
 export function acceptedFullSnapshot(
   cache: SubagentRunsCache<SubagentRunRecord>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ) {
   const state = selectSubagentCacheStateForRead(cache.state, context);
-  return !getActiveAurotroneStateDatabaseReadSnapshot({
+  return !getActiveMaxStateDatabaseReadSnapshot({
     path: context.admission.databasePath,
     env: context.environment,
   })
@@ -457,7 +457,7 @@ export function mergeSelectedFullRuns(
     select,
     freshPersisted = false,
   }: {
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
     runIds?: ReadonlySet<string>;
     select?: (
       lookup: SubagentSessionReadLookup,
@@ -481,7 +481,7 @@ export function mergeSelectedFullRuns(
   if (
     context &&
     !freshPersisted &&
-    !getActiveAurotroneStateDatabaseReadSnapshot({
+    !getActiveMaxStateDatabaseReadSnapshot({
       path: context.admission.databasePath,
       env: context.environment,
     })

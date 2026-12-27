@@ -1,5 +1,5 @@
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { expect, it, vi } from "vitest";
 import { registerSessionBackfillGatewayMethods } from "./session-backfill-gateway.js";
 
@@ -36,7 +36,7 @@ it("loads session backfill execution only for the first valid request", async ()
     ) {
       methods.set(method, handler);
     },
-  } as unknown as AurotronePluginApi;
+  } as unknown as MaxPluginApi;
 
   registerSessionBackfillGatewayMethods(api);
   expect(backfillModule.loadCount).toBe(0);

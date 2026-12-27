@@ -1,3 +1,3 @@
-import { describeProviderWizardModelPickerContract } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { describeProviderWizardModelPickerContract } from "max/plugin-sdk/provider-test-contracts";
 
 describeProviderWizardModelPickerContract();

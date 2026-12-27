@@ -1,6 +1,6 @@
 import { lstat } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { Check } from "typebox/value";
 import { memoryPrincipal } from "./access.js";
 import { parseKeywordQuery } from "./keyword-query.js";
@@ -129,7 +129,7 @@ export async function readMemoryIndex(
   return result.text;
 }
 
-export function registerMemoryIndexHook(api: AurotronePluginApi, stores: Stores): void {
+export function registerMemoryIndexHook(api: MaxPluginApi, stores: Stores): void {
   api.on(
     "before_prompt_build",
     async (event, ctx) => {
@@ -197,7 +197,7 @@ export function registerMemoryIndexHook(api: AurotronePluginApi, stores: Stores)
         const args = { id, includeEvidence: index === 0 || !sharedPassage };
         return JSON.stringify(
           deferred
-            ? { id: "aurotrone:knowledge:knowledge_record", args }
+            ? { id: "max:knowledge:knowledge_record", args }
             : typeof route === "object"
               ? { code: `return await ${route.callableName}(${JSON.stringify(args)})` }
               : args,

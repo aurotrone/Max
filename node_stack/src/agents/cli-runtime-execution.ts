@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cliBackendSupportsExactToolAvailability,
   resolveCliBackendConfig,
@@ -38,7 +38,7 @@ export function cliRuntimeExecutionMetadata(
 }
 
 export function resolveSessionRuntimeExecutionMetadata(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey?: string;
   provider: string;
@@ -57,7 +57,7 @@ export function resolveSessionRuntimeExecutionMetadata(params: {
         cfg: params.cfg,
         provider: params.provider,
         entry: params.sessionEntry,
-      }) ?? (runtime !== "aurotrone" ? runtime : undefined),
+      }) ?? (runtime !== "max" ? runtime : undefined),
     pinnedHarnessId: params.sessionEntry?.agentHarnessId,
   });
   if (!route.useCliExecution) {

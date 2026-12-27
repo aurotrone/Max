@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginServiceContext } from "max/plugin-sdk/plugin-entry";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { createNodeWorkspaceMemory } from "./workspace-memory.js";
 
@@ -23,7 +23,7 @@ describe("node Memory maintenance requester authority", () => {
         await receive?.(Buffer.from(JSON.stringify({ result: undefined })));
         closed.resolve({ payload: { ok: true } });
       });
-      const openDuplex: NonNullable<AurotronePluginServiceContext["openNodeDuplex"]> = async (
+      const openDuplex: NonNullable<MaxPluginServiceContext["openNodeDuplex"]> = async (
         request,
       ) => {
         dispatchAuthority = request.assertCurrent;

@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSubagentRunRecord } from "../agents/subagent-test-fixtures.test-helpers.js";
 import * as completionStore from "../agents/subagents/completion/subagent-completion-admission.store.js";
@@ -23,15 +23,15 @@ import { SESSION_DELIVERY_QUEUE_NAME } from "../infra/session-delivery-queue.rec
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as sentinel from "./server-restart-sentinel.js";
 import { activateGatewayScheduledServices } from "./server-runtime-services.js";
 
@@ -53,7 +53,7 @@ describe("registered correlated completion recovery custody", () => {
     { change: "default after commit", outcome: "recovered" },
     { change: "hydration pending", outcome: "recovered" },
   ] as const)("settles $outcome with $change ownership change", async ({ change, outcome }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       resetGatewayWorkAdmission();
       const cfg = {
         agents: { defaults: { heartbeat: { every: "0m" } } },
@@ -62,7 +62,7 @@ describe("registered correlated completion recovery custody", () => {
       setRuntimeConfigSnapshot(cfg);
       const clock = createGatewaySchedulerClock(Date.now());
       const scheduler = createTestGatewayScheduler(clock.clock);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const now = Date.now();
       let child = createSubagentRunRecord({
         runId: "retained-completion",
@@ -106,8 +106,8 @@ describe("registered correlated completion recovery custody", () => {
       );
       await markSessionDeliverySettlement(queued, outcome, context);
       const persist = (root: string) => {
-        const database = openAurotroneStateDatabase({
-          env: { ...state.env, AUROTRONE_STATE_DIR: root },
+        const database = openMaxStateDatabase({
+          env: { ...state.env, MAX_STATE_DIR: root },
         });
         writeSubagentRunValuesInDatabase(database, [bindSubagentRunRecord(child)], []);
         return database;
@@ -123,9 +123,9 @@ describe("registered correlated completion recovery custody", () => {
           settlementOutcome: outcome,
         });
       if (change === "hydration pending") {
-        const store = await import("../state/aurotrone-state-db-readonly.js");
+        const store = await import("../state/max-state-db-readonly.js");
         const unavailable = vi
-          .spyOn(store, "executeExistingAurotroneStateRead")
+          .spyOn(store, "executeExistingMaxStateRead")
           .mockImplementationOnce(async (_options, command) => {
             expect(command).toEqual({ type: "subagents.restore" });
             throw new Error("registry hydration read unavailable");
@@ -152,10 +152,10 @@ describe("registered correlated completion recovery custody", () => {
         .spyOn(completion, "settleCorrelatedSubagentDelivery")
         .mockImplementation(async (...args) => {
           if (change === "default") {
-            vi.stubEnv("AUROTRONE_STATE_DIR", replacementRoot);
+            vi.stubEnv("MAX_STATE_DIR", replacementRoot);
           } else if (change === "file") {
-            await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
-            await closeAurotroneStateDatabaseByPathAsync(replacement!.path);
+            await closeMaxStateDatabaseByPathAsync(context.admission.databasePath);
+            await closeMaxStateDatabaseByPathAsync(replacement!.path);
             await fs.rename(
               context.admission.databasePath,
               `${context.admission.databasePath}.retired`,
@@ -191,7 +191,7 @@ describe("registered correlated completion recovery custody", () => {
               successor = subagentRuns.get(child.runId);
               return;
             }
-            vi.stubEnv("AUROTRONE_STATE_DIR", replacementRoot);
+            vi.stubEnv("MAX_STATE_DIR", replacementRoot);
           },
         );
       }
@@ -243,7 +243,7 @@ describe("registered correlated completion recovery custody", () => {
           expect(readChild()).toEqual(committed);
         } else if (replacingSource) {
           const target =
-            change === "file" ? openAurotroneStateDatabase({ path: database.path }) : replacement!;
+            change === "file" ? openMaxStateDatabase({ path: database.path }) : replacement!;
           expect(readChild(target)).toEqual(replacementBefore);
           expect(subagentRuns.get(child.runId)).toBe(child);
           expect(child).toEqual(before);
@@ -269,7 +269,7 @@ describe("registered correlated completion recovery custody", () => {
         subagentRuns.delete(child.runId);
         vi.unstubAllEnvs();
         if (replacement) {
-          await closeAurotroneStateDatabaseByPathAsync(replacement.path);
+          await closeMaxStateDatabaseByPathAsync(replacement.path);
         }
       }
     });

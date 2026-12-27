@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
 import { syncDirectoryIfSupported } from "./directory-durability.js";
 import { writeFileWindowFully } from "./file-descriptor.js";
 import { FsSafeError, root as createFsSafeRoot } from "./fs-safe.js";
@@ -512,7 +512,7 @@ export async function scrubLegacyAuditRecoveryArchive(params: {
       })
     ) {
       params.warnings.push(
-        `Skipped scrubbing changed ${params.label} legacy recovery archive; rerun aurotrone doctor --fix`,
+        `Skipped scrubbing changed ${params.label} legacy recovery archive; rerun max doctor --fix`,
       );
       return undefined;
     }
@@ -550,14 +550,14 @@ export async function scrubLegacyAuditRecoveryArchive(params: {
     scrubbedSnapshot = await readLegacyAuditSourceSnapshot(params.root, params.relativePath);
   } catch (error) {
     params.warnings.push(
-      `Changed ${params.label} legacy recovery archive during scrub verification; rerun aurotrone doctor --fix: ${String(error)}`,
+      `Changed ${params.label} legacy recovery archive during scrub verification; rerun max doctor --fix: ${String(error)}`,
     );
     return undefined;
   }
   const scrubbedPrefix = scrubbedSnapshot.rawBytes.subarray(0, scrubbedContent.length);
   if (!scrubbedPrefix.equals(scrubbedContent)) {
     params.warnings.push(
-      `Failed verifying scrubbed ${params.label} legacy recovery archive; rerun aurotrone doctor --fix`,
+      `Failed verifying scrubbed ${params.label} legacy recovery archive; rerun max doctor --fix`,
     );
     return undefined;
   }
@@ -604,7 +604,7 @@ export async function recordLegacyAuditRawCheckpoint(params: {
     }
     if (!legacyAuditRawCheckpointsMatch(checkpoint, params.snapshot)) {
       params.warnings.push(
-        `Retained changed legacy audit backup ${params.rawPath}; rerun aurotrone doctor --fix to import its later rows`,
+        `Retained changed legacy audit backup ${params.rawPath}; rerun max doctor --fix to import its later rows`,
       );
       return false;
     }

@@ -26,7 +26,7 @@ export function createLazyGatewayCronState(
   const env = params.env ?? process.env;
   const storePath = params.storePath;
   const cronEnabled =
-    env.AUROTRONE_SKIP_CRON !== "1" && (params.cfg.cron?.enabled ?? DEFAULT_CRON_ENABLED);
+    env.MAX_SKIP_CRON !== "1" && (params.cfg.cron?.enabled ?? DEFAULT_CRON_ENABLED);
   if (cronEnabled) {
     expectSessionAutomationSource();
   }
@@ -168,13 +168,13 @@ export function createLazyGatewayCronState(
         current.cron.removeAgentJobsTransactional(agentId, commit),
       );
     },
-    async reauthorizeAurotroneIdJobs(jobs, assertCurrent) {
+    async reauthorizeMaxIdJobs(jobs, assertCurrent) {
       const current = await load();
-      if (!current.cron.reauthorizeAurotroneIdJobs || stopped || closed) {
+      if (!current.cron.reauthorizeMaxIdJobs || stopped || closed) {
         throw new Error("The automation scheduler is unavailable.");
       }
       return runWithInstallation(() =>
-        current.cron.reauthorizeAurotroneIdJobs!(jobs, assertCurrent),
+        current.cron.reauthorizeMaxIdJobs!(jobs, assertCurrent),
       );
     },
     quiesceJobs: bindCron((state) => state.cron.quiesceJobs.bind(state.cron)),
@@ -203,20 +203,20 @@ export function createLazyGatewayCronState(
     acceptsScriptPayload(job, script) {
       return loaded?.cron.acceptsScriptPayload(job, script) ?? false;
     },
-    async stopAurotroneIdRuns(lineage) {
+    async stopMaxIdRuns(lineage) {
       if (loaded && !stopped && !closed) {
-        await runWithInstallation(() => loaded?.cron.stopAurotroneIdRuns?.(lineage));
+        await runWithInstallation(() => loaded?.cron.stopMaxIdRuns?.(lineage));
       }
     },
-    async suspendAurotroneIdJobs(lineage, assertCurrent) {
+    async suspendMaxIdJobs(lineage, assertCurrent) {
       const captured = { ...lineage };
       assertCurrent();
       const current = await load();
-      if (!current.cron.suspendAurotroneIdJobs || stopped || closed) {
+      if (!current.cron.suspendMaxIdJobs || stopped || closed) {
         throw new Error("The automation scheduler is unavailable.");
       }
       return await runWithInstallation(() =>
-        current.cron.suspendAurotroneIdJobs!(captured, assertCurrent),
+        current.cron.suspendMaxIdJobs!(captured, assertCurrent),
       );
     },
     openAuroIdResetImpact(lineage) {

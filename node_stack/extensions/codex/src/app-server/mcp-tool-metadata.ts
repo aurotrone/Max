@@ -3,11 +3,11 @@ import {
   readMcpAppIcons,
   readMcpAppSettingsCapability,
   readMcpAppToolExtensions,
-} from "aurotrone/plugin-sdk/codex-mcp-projection";
+} from "max/plugin-sdk/codex-mcp-projection";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { parseCodexPluginMarketplaceId } from "../plugin-marketplace-discovery.js";
 import type { CodexMcpServerStatus } from "./protocol-mcp.js";
 

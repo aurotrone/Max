@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
@@ -17,7 +17,7 @@ vi.mock("../process/exec.js", async () => {
   return { ...actual, runCommandWithTimeout: vi.fn(actual.runCommandWithTimeout) };
 });
 
-const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-install-manifest-" });
+const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "max-install-manifest-" });
 afterEach(async () => {
   vi.restoreAllMocks();
   await fixtureRootTracker.cleanup();
@@ -37,11 +37,11 @@ it.each(["install", "commit", "rollback"] as const)(
     const originalManifest = Buffer.from(
       `{
 \t"name": "demo-plugin", "version": "2.0.0",
-\t"dependencies": { "aurotrone": ">=2026.4.5", "yaml": "^2.0.0" },
-\t"optionalDependencies": { "aurotrone": ">=2026.4.5", "fsevents": "^2.3.3" },
-\t"peerDependencies": { "aurotrone": ">=2026.4.5", "zod": "^4.0.0" },
-\t"peerDependenciesMeta": { "aurotrone": { "optional": true }, "zod": { "optional": false } },
-\t"devDependencies": { "aurotrone": "2026.6.1", "typescript": "~5.9.0" }
+\t"dependencies": { "max": ">=2026.4.5", "yaml": "^2.0.0" },
+\t"optionalDependencies": { "max": ">=2026.4.5", "fsevents": "^2.3.3" },
+\t"peerDependencies": { "max": ">=2026.4.5", "zod": "^4.0.0" },
+\t"peerDependenciesMeta": { "max": { "optional": true }, "zod": { "optional": false } },
+\t"devDependencies": { "max": "2026.6.1", "typescript": "~5.9.0" }
 }
 `.replaceAll("\n", "\r\n"),
     );
@@ -65,10 +65,10 @@ it.each(["install", "commit", "rollback"] as const)(
         peerDependencies: { zod: "^4.0.0" },
         peerDependenciesMeta: { zod: { optional: false } },
       });
-      expect(manifest.dependencies).not.toHaveProperty("aurotrone");
-      expect(manifest.optionalDependencies).not.toHaveProperty("aurotrone");
-      expect(manifest.peerDependencies).not.toHaveProperty("aurotrone");
-      expect(manifest.peerDependenciesMeta).not.toHaveProperty("aurotrone");
+      expect(manifest.dependencies).not.toHaveProperty("max");
+      expect(manifest.optionalDependencies).not.toHaveProperty("max");
+      expect(manifest.peerDependencies).not.toHaveProperty("max");
+      expect(manifest.peerDependenciesMeta).not.toHaveProperty("max");
       expect(manifest).not.toHaveProperty("devDependencies");
       return createCommandResult();
     });
@@ -81,7 +81,7 @@ it.each(["install", "commit", "rollback"] as const)(
       timeoutMs: 1_000,
       copyErrorPrefix: "failed to copy plugin",
       hasDeps: true,
-      omitAurotroneHostDependency: true,
+      omitMaxHostDependency: true,
       depsLogMessage: "Installing deps…",
       afterInstall: async (stagedDir: string) => {
         await expectManifest(stagedDir);
@@ -107,14 +107,14 @@ it.each(["install", "commit", "rollback"] as const)(
         settlement === "commit" ? originalManifest : Buffer.from(previousManifest),
       );
       await expect(
-        fs.readdir(path.join(path.dirname(targetDir), ".aurotrone-install-backups")),
+        fs.readdir(path.join(path.dirname(targetDir), ".max-install-backups")),
       ).resolves.toEqual([]);
     }
     expect(runCommandWithTimeout).toHaveBeenCalledWith(
       expectedNpmCommand(
         "install --omit=dev --loglevel=error --ignore-scripts --workspaces=false".split(" "),
       ),
-      expect.objectContaining({ cwd: expect.stringContaining(".aurotrone-install-stage-") }),
+      expect.objectContaining({ cwd: expect.stringContaining(".max-install-stage-") }),
     );
   },
 );

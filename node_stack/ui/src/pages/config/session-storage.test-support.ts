@@ -1,4 +1,4 @@
-import type { SessionsStorageStatusResult } from "@aurotrone/gateway-protocol";
+import type { SessionsStorageStatusResult } from "@max/gateway-protocol";
 
 export function sessionStorageStatus(
   agents: SessionsStorageStatusResult["agents"] = [],

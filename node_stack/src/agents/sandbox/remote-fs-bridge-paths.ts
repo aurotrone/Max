@@ -52,7 +52,7 @@ export function buildRemoteProtectedSkillRoots(params: {
   ].flatMap((root) => [
     path.posix.join(root, "skills"),
     path.posix.join(root, ".agents", "skills"),
-    path.posix.join(root, ".aurotrone", "sandbox-skills", "skills"),
+    path.posix.join(root, ".max", "sandbox-skills", "skills"),
   ]);
 }
 

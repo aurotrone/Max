@@ -4,8 +4,8 @@ import { expect, onTestFinished } from "vitest";
 import { writeManagedGitHubProfileFiles } from "../../agents/github-tool-profile-files.js";
 import { resolveManagedGitHubProfileDir } from "../../agents/github-tool-profile-path.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
 import { startNodeWorkspaceTransferTestServer } from "./node-workspace-transfer.test-support.js";
 import type { WorkerEnvironmentStore } from "./store.js";
@@ -24,7 +24,7 @@ export async function createManagedRepositoryProfile(params: {
     agentId: params.agentId,
     scope: "system",
     profileId: params.profileId,
-    env: { AUROTRONE_STATE_DIR: params.stateDir },
+    env: { MAX_STATE_DIR: params.stateDir },
   });
   await writeManagedGitHubProfileFiles(profileDir, {
     login: "managed-fixture",
@@ -39,7 +39,7 @@ export async function createRepositoryNodeFixture({
   nodeHome: string;
   store: WorkerEnvironmentStore;
 }) {
-  const env = { ...process.env, HOME: nodeHome, AUROTRONE_STATE_DIR: path.join(nodeHome, "state") };
+  const env = { ...process.env, HOME: nodeHome, MAX_STATE_DIR: path.join(nodeHome, "state") };
   const runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
   const workspaceTransfer = createNodeWorkspaceTransferService({
     temporaryRoot: path.join(nodeHome, "transfers"),
@@ -54,7 +54,7 @@ export async function createRepositoryNodeFixture({
   onTestFinished(async () => {
     await server.close();
     await workspaceTransfer.closeAll();
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
   });
   return { runtime, workspaceTransfer, gatewayUrl: server.gatewayUrl };
 }
@@ -73,7 +73,7 @@ export async function createPreparedRepositoryNodeFixture(params: {
 }) {
   const { nodeHome, workspaceDir, base, store, identity } = params;
   const homeDir = path.join(path.dirname(workspaceDir), "home");
-  const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+  const manifests = path.join(homeDir, ".max-worker", "manifests");
   await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
   await fs.writeFile(
     path.join(manifests, base.manifestRef.slice(7) + ".json"),

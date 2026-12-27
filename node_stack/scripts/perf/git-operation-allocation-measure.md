@@ -17,8 +17,8 @@ return `oversized`; that is recorded separately from successful revision probes.
 ```sh
 python3 scripts/perf/git-operation-allocation-fixture.py "$PWD/.local/git-allocation"
 mkdir -p .local/git-allocation/home .local/git-allocation/state .local/git-allocation/tmp
-export AUROTRONE_STATE_DIR="$PWD/.local/git-allocation/state"
-export AUROTRONE_HOME="$PWD/.local/git-allocation/home"
+export MAX_STATE_DIR="$PWD/.local/git-allocation/state"
+export MAX_HOME="$PWD/.local/git-allocation/home"
 export TMPDIR="$PWD/.local/git-allocation/tmp"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fixture_base=$(git -C .local/git-allocation/repo rev-parse HEAD~10)

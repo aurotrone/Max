@@ -1,13 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
-import { sendJsonNoStore as sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
-import { buildControlUiCatalogSharePath } from "aurotrone/plugin-sdk/session-catalog-runtime";
+import { getGatewayRequestAuthorityV1 } from "max/plugin-sdk/gateway-request-authority";
+import { sendJsonNoStore as sendJson } from "max/plugin-sdk/http-response-runtime";
+import { buildControlUiCatalogSharePath } from "max/plugin-sdk/session-catalog-runtime";
 import {
   beginWebhookRequestPipelineOrReject,
   createFixedWindowRateLimiter,
   createWebhookInFlightLimiter,
   readJsonWebhookBodyOrReject,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import type { BeamPublisher } from "../upload-operation-api.js";
 import type { BeamStore } from "./store.js";
 import { BEAM_MAX_BODY_BYTES, BEAM_SESSION_SHARE_ROUTE, parseBeamUpload } from "./types.js";

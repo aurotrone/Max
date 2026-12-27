@@ -1,4 +1,4 @@
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "../inbound/send-result.test-helper.js";
 import { createTestWebInboundMessage } from "../inbound/test-message.test-helper.js";
@@ -9,15 +9,15 @@ const hoisted = vi.hoisted(() => ({
   transcodeAudioBufferToOpus: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
-    "aurotrone/plugin-sdk/media-runtime",
+vi.mock("max/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/media-runtime")>(
+    "max/plugin-sdk/media-runtime",
   );
   return { ...actual, transcodeAudioBufferToOpus: hoisted.transcodeAudioBufferToOpus };
 });
 
-vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
+vi.mock("max/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/web-media")>()),
   loadWebMedia: vi.fn(),
 }));
 

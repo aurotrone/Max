@@ -28,7 +28,7 @@ async function openConnection(page: Page, authMode: "token" | "trusted-proxy") {
 }
 
 function settingsSection(page: Page, title: string): Locator {
-  return page.locator("aurotrone-connection-page .settings-section").filter({
+  return page.locator("max-connection-page .settings-section").filter({
     has: page.locator(".settings-section__heading").getByText(title, { exact: true }),
   });
 }
@@ -48,7 +48,7 @@ suite.define(() => {
       await gateway.rejectDeferred("last-heartbeat", { message: "Ping failed" });
       await page
         .getByRole("status")
-        .filter({ hasText: /^The last Gateway ping failed\. Aurotrone will try again\.$/ })
+        .filter({ hasText: /^The last Gateway ping failed\. Max will try again\.$/ })
         .waitFor();
       expect(await host.evaluate((element) => element.getBoundingClientRect().top)).toBe(top);
     });

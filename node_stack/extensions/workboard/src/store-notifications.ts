@@ -1,8 +1,8 @@
 import type {
   WorkboardNotification,
   WorkboardNotificationSubscription,
-} from "@aurotrone/workboard-contract";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+} from "@max/workboard-contract";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
 import { cardRunId, cardSessionKey, compareNotifications } from "./store-card-helpers.js";
 import type {
   WorkboardNotificationEventsInput,

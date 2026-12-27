@@ -1,9 +1,9 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   resolveConfiguredGitHubApiBaseUrl,
   resolveConfiguredGitHubHost,
 } from "../agents/github-host.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseProjectGitUrl } from "../projects/project-git-url.js";
 import {
   findProjectsByCanonicalGitUrl,
@@ -15,7 +15,7 @@ import type {
 } from "../projects/project-registry.types.js";
 import { gitHubPublicApi, githubApiToken } from "./github-public-api.js";
 import { WRITE_SCOPE, authorizeOperatorScopesForRequiredScope } from "./method-scopes.js";
-import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
+import type { MaxIdTunnelPrincipal } from "./max-id/tunnel-principal.js";
 import {
   resolveCurrentProjectGrant,
   resolveOperatorRolePolicyForProfile,
@@ -55,7 +55,7 @@ function operatorProjectRequester(
 
 export function projectRequesterForClient(
   client: GatewayClient | null | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ProjectRequester {
   return client
     ? operatorProjectRequester(client.connect?.scopes, () =>
@@ -65,24 +65,24 @@ export function projectRequesterForClient(
 }
 
 export function projectRequesterForProfile(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scopes: readonly string[],
   profileId: string | undefined,
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal,
+  maxIdPrincipal?: MaxIdTunnelPrincipal,
 ): ProjectRequester {
   return operatorProjectRequester(scopes, () =>
-    profileId ? resolveCurrentProjectGrant(cfg, { profileId, aurotroneIdPrincipal }) : undefined,
+    profileId ? resolveCurrentProjectGrant(cfg, { profileId, maxIdPrincipal }) : undefined,
   );
 }
 
 export function resolveRunProjectRequester(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   spawnedBy: {
     profileId?: string;
     operatorAuthority?: {
       readonly profileId: string;
       readonly scopes: readonly string[];
-      readonly aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+      readonly maxIdPrincipal?: MaxIdTunnelPrincipal;
     };
   },
 ): ProjectRequester {
@@ -92,7 +92,7 @@ export function resolveRunProjectRequester(
       cfg,
       authority.scopes,
       authority.profileId,
-      authority.aurotroneIdPrincipal,
+      authority.maxIdPrincipal,
     );
   }
   const policy = spawnedBy.profileId
@@ -125,7 +125,7 @@ function cacheVisibility(key: string, isPublic: boolean): void {
 }
 
 async function loadRepositoryIsPublic(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   apiBaseUrl: string;
   fullName: string;
   key: string;
@@ -155,7 +155,7 @@ async function loadRepositoryIsPublic(params: {
   }
 }
 
-function resolveGitHubRepository(cfg: AurotroneConfig, originUrl: string | undefined) {
+function resolveGitHubRepository(cfg: MaxConfig, originUrl: string | undefined) {
   const origin = originUrl ? URL.parse(originUrl) : null;
   if (origin?.protocol === "https:" && origin.port) {
     return undefined;
@@ -173,7 +173,7 @@ function resolveGitHubRepository(cfg: AurotroneConfig, originUrl: string | undef
 }
 
 async function isPublicGitHubOrigin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   originUrl: string | undefined,
   options: ProjectAccessOptions,
 ): Promise<boolean> {
@@ -245,7 +245,7 @@ async function canGitHubAccountReadRepository(
 }
 
 async function canGitHubAccountsReadOrigin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   originUrl: string | undefined,
   accountIds: readonly number[] | undefined,
   options: ProjectAccessOptions,
@@ -282,13 +282,13 @@ function originHost(originUrl: string): string | undefined {
   return name === "www.github.com" ? "github.com" : name || undefined;
 }
 
-function isGitHubOrigin(cfg: AurotroneConfig, originUrl: string | undefined): boolean {
+function isGitHubOrigin(cfg: MaxConfig, originUrl: string | undefined): boolean {
   const host = originUrl ? originHost(originUrl) : undefined;
   return host === "github.com" || host === resolveConfiguredGitHubHost(cfg);
 }
 
 async function isGrantedWithGitHubAccess(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   project: ProjectAccessTarget,
   requester: ProjectRequester,
   options: ProjectAccessOptions,
@@ -305,7 +305,7 @@ async function isGrantedWithGitHubAccess(
 type ProjectAccessTarget = Pick<ProjectRegistryIdentity, "id" | "source" | "originUrl">;
 
 export async function canRequesterUseProject(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   project: ProjectAccessTarget,
   requester: ProjectRequester,
   options: ProjectAccessOptions = {},
@@ -320,7 +320,7 @@ export async function canRequesterUseProject(
 }
 
 export async function resolveProjectAccess(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   project: ProjectAccessTarget,
   requester: ProjectRequester,
   options: ProjectAccessOptions = {},
@@ -337,7 +337,7 @@ export async function resolveProjectAccess(
 }
 
 export async function canRequesterUseRepositoryUrl(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   url: string,
   requester: ProjectRequester,
   options: ProjectAccessOptions = {},
@@ -346,7 +346,7 @@ export async function canRequesterUseRepositoryUrl(
 }
 
 export async function resolveRequesterProject(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   projectId: string,
   requester: ProjectRequester,
   options: ProjectAccessOptions = {},
@@ -358,7 +358,7 @@ export async function resolveRequesterProject(
 }
 
 export async function resolveRequesterProjectByGitUrl(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   gitUrl: string,
   requester: ProjectRequester,
 ): Promise<ProjectRegistryRecord | undefined> {
@@ -372,7 +372,7 @@ export async function resolveRequesterProjectByGitUrl(
 }
 
 export async function filterProjectsForRequester<T extends ProjectAccessTarget>(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   projects: readonly T[],
   requester: ProjectRequester,
   options: ProjectAccessOptions = {},

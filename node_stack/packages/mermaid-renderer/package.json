@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/mermaid-renderer",
+  "name": "@max/mermaid-renderer",
   "version": "0.0.0-private",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "build": "node ../../scripts/run-node-package-bin.mts vite build"
   },
   "dependencies": {
-    "@aurotrone/normalization-core": "workspace:*",
+    "@max/normalization-core": "workspace:*",
     "dompurify": "3.5.0",
     "pele": "1.13.0"
   },

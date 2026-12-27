@@ -1,7 +1,7 @@
-import { createChannelRunQueue } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { createChannelRunQueue } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import { describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import {
@@ -96,7 +96,7 @@ describe("Crabline Discord transport", () => {
           ...destination,
           senderId: "driver",
           senderName: "QA Driver",
-          text: "@aurotrone Discord provider marker.",
+          text: "@max Discord provider marker.",
         });
         expect(inbound).toMatchObject({
           id: expect.stringMatching(/^\d{17,20}$/u),

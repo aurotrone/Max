@@ -53,7 +53,7 @@ function traceWriter(directory: string) {
 }
 
 function nativeEnv() {
-  return { ...process.env, NODE_OPTIONS: "", AUROTRONE_INSTALLED_TERMINAL_OBSERVER: "" };
+  return { ...process.env, NODE_OPTIONS: "", MAX_INSTALLED_TERMINAL_OBSERVER: "" };
 }
 
 function runNative(script: string, env = nativeEnv()) {
@@ -82,7 +82,7 @@ function fixture() {
   const spec = {
     directory,
     root,
-    bin: path.join(root, "bin/aurotrone"),
+    bin: path.join(root, "bin/max"),
     journal: path.join(root, "journal.sqlite"),
     stateDatabase: path.join(root, "state.sqlite"),
     agentDatabase: path.join(root, "agent.sqlite"),
@@ -98,7 +98,7 @@ function fixture() {
     env: {
       ...process.env,
       NODE_OPTIONS: `--import=${observer}`,
-      AUROTRONE_INSTALLED_TERMINAL_OBSERVER: specPath,
+      MAX_INSTALLED_TERMINAL_OBSERVER: specPath,
     },
     records: () =>
       fs
@@ -1150,7 +1150,7 @@ function packageRecords(f: ReturnType<typeof fixture>) {
 
 function publishedHelperFixture() {
   const f = fixture();
-  const root = path.join(f.root, "prefix/aurotrone");
+  const root = path.join(f.root, "prefix/max");
   const helpers: {
     sourceCommit: string;
     files: Record<string, { source: string; sha256: string }>;
@@ -1159,12 +1159,12 @@ function publishedHelperFixture() {
   } = JSON.parse(
     fs.readFileSync("test/fixtures/installed-terminal-historical-helpers.json", "utf8"),
   );
-  const heartbeat = "dist/state/aurotrone-state-lease-heartbeat.worker.js";
+  const heartbeat = "dist/state/max-state-lease-heartbeat.worker.js";
   fs.mkdirSync(path.join(root, "dist/state"), { recursive: true });
   fs.mkdirSync(path.join(root, "node_modules"));
   fs.writeFileSync(path.join(root, heartbeat), "// unused fixture heartbeat\n");
-  fs.writeFileSync(path.join(root, "aurotrone.mjs"), "await import('./dist/parent.mjs');\n");
-  writeJson(path.join(root, "package.json"), { name: "aurotrone", version: "2026.10.9" });
+  fs.writeFileSync(path.join(root, "max.mjs"), "await import('./dist/parent.mjs');\n");
+  writeJson(path.join(root, "package.json"), { name: "max", version: "2026.10.9" });
   writeJson(path.join(root, "dist/build-info.json"), {
     version: "2026.10.9",
     commit: helpers.sourceCommit,
@@ -1174,7 +1174,7 @@ function publishedHelperFixture() {
     fs.writeFileSync(path.join(root, name), value.source);
   }
   const base = path.join(f.root, "compile-cache");
-  const target = path.join(base, "aurotrone/2026.10.9/build-fixture");
+  const target = path.join(base, "max/2026.10.9/build-fixture");
   fs.mkdirSync(target, { recursive: true });
   const preloadMarker = path.join(f.root, "published-preload-ran");
   const preload = path.join(f.root, "published-preload.cjs");
@@ -1193,7 +1193,7 @@ function publishedHelperFixture() {
     const mode = process.argv[2] ?? 'normal';
     let reads = 0, traps = 0;
     const env = {NODE_COMPILE_CACHE:${JSON.stringify(base)}};
-    const workerData = {aurotroneCompileCacheDirectory:${JSON.stringify(target)}};
+    const workerData = {maxCompileCacheDirectory:${JSON.stringify(target)}};
     const probe = ${JSON.stringify(helpers.sqliteProbe)};
     for (const [entry, options] of [
       [probe, {eval:true, execArgv:[], env}],
@@ -1204,7 +1204,7 @@ function publishedHelperFixture() {
       if (mode === 'options-proxy') input = new Proxy(options, {get(t,k,r){traps++; return Reflect.get(t,k,r);}});
       if (mode === 'env-accessor') input.env = {get NODE_COMPILE_CACHE(){reads++; return env.NODE_COMPILE_CACHE;}};
       if (mode === 'env-proxy') input.env = new Proxy(env, {ownKeys(t){traps++; return Reflect.ownKeys(t);}});
-      if (mode === 'data-accessor' && options.workerData) input.workerData = {get aurotroneCompileCacheDirectory(){reads++; return workerData.aurotroneCompileCacheDirectory;}};
+      if (mode === 'data-accessor' && options.workerData) input.workerData = {get maxCompileCacheDirectory(){reads++; return workerData.maxCompileCacheDirectory;}};
       if (mode === 'data-proxy' && options.workerData) input.workerData = new Proxy(workerData, {});
       if (mode === 'worker-loader') input.env = {NODE_OPTIONS:'--no-warnings'};
       if (mode === 'worker-argument') input.execArgv = ['--no-warnings'];
@@ -1223,7 +1223,7 @@ function publishedHelperFixture() {
       const worker = new Worker(entry, input);
       assert.equal((await once(worker, 'exit'))[0], 0);
     }
-    const childEnv = mode === 'node-loader' ? {NODE_OPTIONS:'--no-warnings'} : mode === 'native-loader' ? {LD_LIBRARY_PATH:${JSON.stringify(f.root)}} : mode === 'wrong-spec-loader' ? {NODE_OPTIONS:${JSON.stringify(`--import=${observer}`)},AUROTRONE_INSTALLED_TERMINAL_OBSERVER:${JSON.stringify(path.join(f.root, "wrong-spec.json"))}} : {};
+    const childEnv = mode === 'node-loader' ? {NODE_OPTIONS:'--no-warnings'} : mode === 'native-loader' ? {LD_LIBRARY_PATH:${JSON.stringify(f.root)}} : mode === 'wrong-spec-loader' ? {NODE_OPTIONS:${JSON.stringify(`--import=${observer}`)},MAX_INSTALLED_TERMINAL_OBSERVER:${JSON.stringify(path.join(f.root, "wrong-spec.json"))}} : {};
     const childOptions = {env:childEnv,stdio:['pipe','ignore','inherit']};
     const childArgv = ['--input-type=commonjs','--eval',${JSON.stringify(helpers.copyProgress)}];
     if(mode==='progress-non-enumerable-env') Object.defineProperty(childOptions,'env',{value:childEnv,enumerable:false});
@@ -1256,8 +1256,8 @@ function publishedHelperFixture() {
     root,
     historical: true,
     compileCacheBase: base,
-    stateDatabase: path.join(f.root, "state/aurotrone.sqlite"),
-    agentDatabase: path.join(f.root, "agent/aurotrone-agent.sqlite"),
+    stateDatabase: path.join(f.root, "state/max.sqlite"),
+    agentDatabase: path.join(f.root, "agent/max-agent.sqlite"),
     journal: path.join(f.root, "control/operation.sqlite"),
     heartbeatWorkers: [contract],
   };
@@ -1469,13 +1469,13 @@ it.skipIf(process.platform !== "linux")(
         fs.renameSync(f.base, `${f.base}-original`);
         fs.symlinkSync(foreign, f.base);
       } else if (location === "escape-return") {
-        fs.renameSync(path.join(f.base, "aurotrone"), path.join(f.base, "retained"));
+        fs.renameSync(path.join(f.base, "max"), path.join(f.base, "retained"));
         fs.symlinkSync(path.join(f.base, "retained"), path.join(foreign, "return"));
-        fs.symlinkSync(path.join(foreign, "return"), path.join(f.base, "aurotrone"));
+        fs.symlinkSync(path.join(foreign, "return"), path.join(f.base, "max"));
       } else {
         writeJson(path.join(f.root, "spec.json"), {
           ...f.spec,
-          stateDatabase: path.join(f.base, "state/aurotrone.sqlite"),
+          stateDatabase: path.join(f.base, "state/max.sqlite"),
         });
       }
       const observed = runProcess(node, [f.parent], f.env, 10_000);
@@ -1504,8 +1504,8 @@ it.skipIf(process.platform !== "linux")(
         fs.unlinkSync(f.base);
         fs.renameSync(`${f.base}-original`, f.base);
       } else if (location === "escape-return") {
-        fs.unlinkSync(path.join(f.base, "aurotrone"));
-        fs.renameSync(path.join(f.base, "retained"), path.join(f.base, "aurotrone"));
+        fs.unlinkSync(path.join(f.base, "max"));
+        fs.renameSync(path.join(f.base, "retained"), path.join(f.base, "max"));
       }
     }
   },
@@ -1624,10 +1624,10 @@ it.each([false, true])(
   "qualifies only successful package-owned pre-handoff Node entries (historical=%s)",
   async (historical) => {
     const f = fixture();
-    const packageRoot = path.join(f.root, "prefix/aurotrone");
+    const packageRoot = path.join(f.root, "prefix/max");
     const sqliteRelative = "dist/infra/sqlite-readonly-location.worker.js";
     const checkRelative = "dist/infra/update-migrated-finalize.worker.js";
-    const heartbeatRelative = "dist/state/aurotrone-state-lease-heartbeat.worker.js";
+    const heartbeatRelative = "dist/state/max-state-lease-heartbeat.worker.js";
     const revision = historical
       ? "8b18b5578f66eab1501cba4cef2310d88bfb9a41"
       : "7ef902d3b4126b2f1f5d58aaad3d1340b1e0315d";
@@ -1639,7 +1639,7 @@ it.each([false, true])(
         "const db = new (require('node:sqlite').DatabaseSync)(':memory:'); db.close();\n",
       );
     }
-    writeJson(path.join(packageRoot, "package.json"), { name: "aurotrone", version: "1.0.0" });
+    writeJson(path.join(packageRoot, "package.json"), { name: "max", version: "1.0.0" });
     writeJson(path.join(packageRoot, "dist/build-info.json"), {
       version: "1.0.0",
       commit: revision,
@@ -1655,14 +1655,14 @@ it.each([false, true])(
       "954fe0502bbd8beb9de99ca78dced72c87b9a8ebd6110dd62fc25ee19eeb61ce",
     );
     const launches = [
-      [path.join(packageRoot, sqliteRelative), "--aurotrone-sqlite-readonly-child", "session"],
+      [path.join(packageRoot, sqliteRelative), "--max-sqlite-readonly-child", "session"],
       ...(historical ? [] : [[path.join(packageRoot, checkRelative), "--check"]]),
       historical ? ["-e", publishedNodeProbe] : [probe, "node", ""],
     ];
     const snapshotEntry = path.join(f.root, "snapshot", sqliteRelative);
     fs.mkdirSync(path.dirname(snapshotEntry), { recursive: true });
     fs.copyFileSync(path.join(packageRoot, sqliteRelative), snapshotEntry);
-    const snapshotLaunch = [snapshotEntry, "--aurotrone-sqlite-readonly-child", "session"];
+    const snapshotLaunch = [snapshotEntry, "--max-sqlite-readonly-child", "session"];
     const preloadMarker = path.join(f.root, "closed-entry-preload-ran");
     const preload = path.join(f.root, "closed-entry-preload.cjs");
     fs.writeFileSync(
@@ -1685,10 +1685,10 @@ it.each([false, true])(
       const inputs = snapshot ? [${JSON.stringify(snapshotLaunch)}] : unsafe ? Array(11).fill(${JSON.stringify(launches[0])}) : ignoredBuffer ? Array(3).fill(${JSON.stringify(launches[0])}) : ${JSON.stringify(launches)};
       for (const [index, input] of inputs.entries()) {
         let argv = input;
-        const env = process.argv[2] === 'snapshot-observed' ? process.env : argv[1] === '--aurotrone-sqlite-readonly-child' ? {} : {AUROTRONE_CLI:'1'};
+        const env = process.argv[2] === 'snapshot-observed' ? process.env : argv[1] === '--max-sqlite-readonly-child' ? {} : {MAX_CLI:'1'};
         let options = {env, stdio:'ignore'};
         if (unsafe && index === 0) options = {get env(){getters++; return env;}, stdio:'ignore'};
-        if (unsafe && index === 1) options.env = {get AUROTRONE_CLI(){getters++; return '1';}};
+        if (unsafe && index === 1) options.env = {get MAX_CLI(){getters++; return '1';}};
         if (unsafe && index === 2) options.env = new Proxy(env, {ownKeys(target){traps++; return Reflect.ownKeys(target);}});
         if (unsafe && index === 3) { argv = [...input]; Object.defineProperty(argv, 0, {get(){getters++; return input[0];}}); }
         if (unsafe && index === 4) argv = new Proxy(input, {get(target,key,receiver){traps++; return Reflect.get(target,key,receiver);}});
@@ -1716,7 +1716,7 @@ it.each([false, true])(
   `,
     );
     fs.writeFileSync(
-      path.join(packageRoot, "aurotrone.mjs"),
+      path.join(packageRoot, "max.mjs"),
       "await import('./dist/closed-parent.cjs');\n",
     );
     fs.mkdirSync(path.join(packageRoot, "node_modules"));
@@ -1976,8 +1976,8 @@ it.each([false, true])(
 
 it("admits package-bound heartbeat lifetimes only outside predecessor observation", () => {
   const f = fixture();
-  const relativePath = "dist/state/aurotrone-state-lease-heartbeat.worker.js";
-  const packageRoot = path.join(f.root, "prefix/aurotrone");
+  const relativePath = "dist/state/max-state-lease-heartbeat.worker.js";
+  const packageRoot = path.join(f.root, "prefix/max");
   const worker = path.join(packageRoot, relativePath);
   fs.mkdirSync(path.dirname(worker), { recursive: true });
   const source = `/*${" ".repeat(70 * 1024)}*/
@@ -1986,17 +1986,17 @@ it("admits package-bound heartbeat lifetimes only outside predecessor observatio
     workerData.databaseAdmissionPort.close(); workerData.lossPort.close();
     const db = new (require('node:sqlite').DatabaseSync)(':memory:'); db.close();`;
   fs.writeFileSync(worker, source);
-  writeJson(path.join(packageRoot, "package.json"), { name: "aurotrone", version: "1.0.0" });
+  writeJson(path.join(packageRoot, "package.json"), { name: "max", version: "1.0.0" });
   writeJson(path.join(packageRoot, "dist/build-info.json"), {
     version: "1.0.0",
     commit: "a".repeat(40),
   });
   fs.writeFileSync(
-    path.join(packageRoot, "aurotrone.mjs"),
+    path.join(packageRoot, "max.mjs"),
     "await import('./dist/heartbeat-parent.cjs');\n",
   );
   fs.mkdirSync(path.dirname(f.spec.bin), { recursive: true });
-  fs.symlinkSync(path.join(packageRoot, "aurotrone.mjs"), f.spec.bin);
+  fs.symlinkSync(path.join(packageRoot, "max.mjs"), f.spec.bin);
   fs.writeFileSync(path.join(packageRoot, "dist/shared.js"), "// original shared chunk\n");
   const script = path.join(packageRoot, "dist/heartbeat-parent.cjs");
   fs.writeFileSync(
@@ -2211,7 +2211,7 @@ it("admits package-bound heartbeat lifetimes only outside predecessor observatio
     "Installed launcher does not select the admitted package",
   );
   fs.unlinkSync(f.spec.bin);
-  fs.symlinkSync(path.join(packageRoot, "aurotrone.mjs"), f.spec.bin);
+  fs.symlinkSync(path.join(packageRoot, "max.mjs"), f.spec.bin);
   for (const [name, foreign, changed] of [
     ["foreign", true, false],
     ["shared-mismatch", false, true],
@@ -2224,7 +2224,7 @@ it("admits package-bound heartbeat lifetimes only outside predecessor observatio
       ? path.join(f.root, name)
       : path.join(
           path.dirname(packageRoot),
-          ".aurotrone.update-stage-test/lib/node_modules/aurotrone",
+          ".max.update-stage-test/lib/node_modules/max",
         );
     fs.cpSync(packageRoot, root, { recursive: true });
     if (changed) {
@@ -2255,7 +2255,7 @@ it("admits package-bound heartbeat lifetimes only outside predecessor observatio
   }
   const staged = path.join(
     path.dirname(packageRoot),
-    ".aurotrone.update-stage-rename/lib/node_modules/aurotrone",
+    ".max.update-stage-rename/lib/node_modules/max",
   );
   fs.cpSync(packageRoot, staged, { recursive: true });
   const stagedResult = runProcess(

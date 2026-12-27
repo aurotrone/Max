@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { cloneConfigWithResolutionFacts } from "./config/resolution-facts.js";
 import { captureRuntimeConfigWithSource } from "./config/runtime-config-capture-state.js";
-import type { AurotroneConfig } from "./config/types.aurotrone.js";
+import type { MaxConfig } from "./config/types.max.js";
 import type { NodeBootstrapArtifactOptions } from "./gateway/worker-environments/node-bootstrap-artifact-contract.js";
 import type { NodeBootstrapPluginSelection } from "./gateway/worker-environments/node-bootstrap-plugins.js";
 import { sha256File } from "./infra/directory-durability.js";
@@ -13,13 +13,13 @@ export { workerBundleArchiveRelativePath } from "./shared/worker-bundle-hash.js"
 
 export async function qualifyWorkerRuntimePlugins(options: {
   packageRoot: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   signal?: AbortSignal;
 }): Promise<NodeBootstrapPluginSelection> {
   options.signal?.throwIfAborted();
   const packageRoot = await fs.realpath(options.packageRoot);
   const [
-    { discoverAurotronePlugins },
+    { discoverMaxPlugins },
     { loadPluginManifestRegistryCore },
     { acquirePluginRegistryWithInternalOverrides },
     { resolveBundledDirFromPackageRoot },
@@ -32,7 +32,7 @@ export async function qualifyWorkerRuntimePlugins(options: {
   options.signal?.throwIfAborted();
   const config = captureRuntimeConfigWithSource(options.config, options.config);
   const installRecords = {};
-  const discovery = discoverAurotronePlugins({
+  const discovery = discoverMaxPlugins({
     bundledRoot:
       resolveBundledDirFromPackageRoot(packageRoot) ?? path.join(packageRoot, "extensions"),
     rootScope: "bundled",
@@ -173,7 +173,7 @@ export async function prepareWorkerRuntimeArtifacts(options: WorkerRuntimeArtifa
     if (worker.status === "rejected") {
       throw worker.reason;
     }
-    if (node.value.aurotroneVersion !== worker.value.aurotroneVersion) {
+    if (node.value.maxVersion !== worker.value.maxVersion) {
       throw new Error("Node bootstrap and worker bundle package versions differ");
     }
     const workerPath = path.join(
@@ -192,7 +192,7 @@ export async function prepareWorkerRuntimeArtifacts(options: WorkerRuntimeArtifa
       }
     }
     return Object.freeze({
-      schema: "aurotrone.worker-runtime-artifacts.v1" as const,
+      schema: "max.worker-runtime-artifacts.v1" as const,
       platform: process.platform,
       arch: process.arch,
       nodeBootstrap: node.value,

@@ -8,14 +8,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { writeRegistryPackagePlugin } from "../../src/plugins/test-helpers/plugin-registry-snapshot.js";
 import { reserveTestPortListener } from "../../src/test-utils/port-claims.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const probe = fileURLToPath(new URL("../helpers/gateway-late-import-probe.mjs", import.meta.url));
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 afterEach(async () => {
   await instance?.cleanup();
   instance = undefined;
@@ -40,14 +40,14 @@ function lateChunkImports(lines: string[]) {
 it.skipIf(process.platform === "win32")(
   "stops a built Gateway without first-importing a module after SIGTERM",
   async () => {
-    const log = path.join(tempDirs.make("aurotrone-late-imports-"), "late-imports.jsonl");
-    instance = await createAurotroneTestInstance({
+    const log = path.join(tempDirs.make("max-late-imports-"), "late-imports.jsonl");
+    instance = await createMaxTestInstance({
       name: "late-imports",
       stopTimeoutMs: 30_000,
       env: {
         NODE_OPTIONS: `--import=${probe}`,
-        AUROTRONE_TEST_LATE_IMPORT_LOG: log,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_LATE_IMPORT_LOG: log,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     await instance.startGateway();
@@ -74,7 +74,7 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "retires a built node host's registered plugin without first-importing old chunks on stop",
   async ({ signal, onTestFinished }) => {
-    const root = tempDirs.make("aurotrone-node-shutdown-");
+    const root = tempDirs.make("max-node-shutdown-");
     const plugin = path.join(root, "plugin");
     const log = path.join(root, "late-imports.jsonl");
     const serviceLog = path.join(root, "node.log");
@@ -89,7 +89,7 @@ it.skipIf(process.platform === "win32")(
          api.lifecycle.onDispose(() => appendFileSync(${JSON.stringify(disposed)}, "disposed\\n"));
        } };`,
     );
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "node-shutdown",
       config: {
         plugins: { allow: ["shutdown-probe"], load: { paths: [plugin] } },
@@ -97,9 +97,9 @@ it.skipIf(process.platform === "win32")(
       },
       env: {
         NODE_OPTIONS: `--import=${probe}`,
-        AUROTRONE_TEST_LATE_IMPORT_LOG: log,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_TEST_FILE_LOG: "1",
+        MAX_TEST_LATE_IMPORT_LOG: log,
+        MAX_NO_RESPAWN: "1",
+        MAX_TEST_FILE_LOG: "1",
       },
       signal,
     });

@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   getChannelPlugin,
   listChannelPlugins,
   resolveChannelApprovalCapability,
 } from "../channels/plugins/index.js";
-import { getRuntimeConfig, type AurotroneConfig } from "../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../config/config.js";
 import {
   INTERNAL_MESSAGE_CHANNEL,
   isDeliverableMessageChannel,
@@ -55,7 +55,7 @@ export function resolveExecApprovalInitiatingSurfaceStateAsync(params: {
 export async function resolveApprovalInitiatingSurfaceStateAsync(params: {
   channel?: string | null;
   accountId?: string | null;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   approvalKind: ChannelApprovalKind;
   request?: PluginApprovalRequest;
 }): Promise<ExecApprovalInitiatingSurfaceState> {

@@ -19,7 +19,7 @@
   const initialize = (event) => {
     if (
       event.source !== parent ||
-      event.data?.type !== "aurotrone:mermaid-init" ||
+      event.data?.type !== "max:mermaid-init" ||
       !event.ports[0]
     ) {
       return;

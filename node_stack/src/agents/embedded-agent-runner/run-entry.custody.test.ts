@@ -68,7 +68,7 @@ it("continues past a delivered preamble on an implicit OpenAI backup", async () 
       },
       sessionOverride: { kind: "preserve" },
       runCandidate: async (provider, model, options) => {
-        expect(options.agentHarnessRuntimeOverride).toBe("aurotrone");
+        expect(options.agentHarnessRuntimeOverride).toBe("max");
         return makeResult({ provider, model });
       },
     });
@@ -114,7 +114,7 @@ it.each(["uncertain", "stop-reason"] as const)(
       harness: {
         workspaceDir: process.cwd(),
         preparation: { kind: "direct" },
-        resolveRuntimeOverride: () => "aurotrone",
+        resolveRuntimeOverride: () => "max",
       },
       behavior: { kind: "channel-delivery", readDeliveryEvidence: () => evidence },
       sessionOverride: { kind: "preserve" },

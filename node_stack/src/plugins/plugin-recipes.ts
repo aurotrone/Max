@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRecipe } from "./manifest-types.js";
 import { getCurrentPluginMetadataSnapshotRequiredRuntime } from "./plugin-metadata-snapshot-required.js";
 import { iterateActivePluginRecords } from "./plugin-root-contributions.js";
@@ -8,7 +8,7 @@ export type PluginRecipe = Readonly<
 >;
 
 export function listPluginRecipes(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   kind: string;
 }): readonly PluginRecipe[] {
   const metadataSnapshot = getCurrentPluginMetadataSnapshotRequiredRuntime({

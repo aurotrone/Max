@@ -4,7 +4,7 @@ import type {
   AnyAgentTool,
   EmbeddedRunAttemptParamsV2,
   SandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   buildEmbeddedAttemptToolRunContext,
   extractToolErrorMessage,
@@ -13,7 +13,7 @@ import {
   isSubagentSessionKey,
   isToolResultError,
   sanitizeToolResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   applyEmbeddedToolGrant,
   resolveHostToolConstructionPlan,
@@ -23,14 +23,14 @@ import {
   createAgentHarnessToolSurfaceRuntimeAsync,
   readToolExecutionRefusal,
   type AgentHarnessToolSurfaceRuntime,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { toStringifiedError as toCopilotToolError } from "aurotrone/plugin-sdk/error-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { toStringifiedError as toCopilotToolError } from "max/plugin-sdk/error-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { isRawCopilotModelRun } from "./attempt-mode.js";
 import { loadCopilotSdk } from "./sdk-loader.js";
 
-type AurotroneCodingToolsOptions = Parameters<
+type MaxCodingToolsOptions = Parameters<
   NonNullable<EmbeddedRunAttemptParamsV2["hostCapabilities"]["createToolSurfaceAsync"]>
 >[0];
 type CatalogExecuteParams = Parameters<
@@ -154,7 +154,7 @@ export async function createCopilotToolBridge(
     toolsAllow: attemptParams.exactToolGrant ?? attemptParams.toolsAllow,
     trigger: attemptParams.trigger,
   });
-  const toolOptions = await buildAurotroneCodingToolsOptions(
+  const toolOptions = await buildMaxCodingToolsOptions(
     input,
     {
       ...toolPlan,
@@ -246,7 +246,7 @@ export async function createCopilotToolBridge(
         );
         return {
           tools: result.tools.map((tool) =>
-            convertAurotroneToolToSdkTool(
+            convertMaxToolToSdkTool(
               newlyBoundTools.get(tool) ??
                 (needsBinding.has(tool.name)
                   ? hostCapabilities.bindToolSurface([tool], bindingOptions)[0]!
@@ -264,13 +264,13 @@ export async function createCopilotToolBridge(
   };
 }
 
-async function buildAurotroneCodingToolsOptions(
+async function buildMaxCodingToolsOptions(
   input: CopilotToolBridgeInput,
   toolPlan: Pick<
     ReturnType<typeof resolveHostToolConstructionPlan>,
     "includeCoreTools" | "codingToolConstructionPlan"
   > &
-    Pick<AurotroneCodingToolsOptions, "runtimeToolAllowlist">,
+    Pick<MaxCodingToolsOptions, "runtimeToolAllowlist">,
   toolSurfaceRuntime?: Pick<
     AgentHarnessToolSurfaceRuntime,
     | "config"
@@ -279,7 +279,7 @@ async function buildAurotroneCodingToolsOptions(
     | "toolSearchCatalogRef"
     | "toolSearchCatalogExecutor"
   >,
-): Promise<AurotroneCodingToolsOptions> {
+): Promise<MaxCodingToolsOptions> {
   const a = input.attemptParams;
 
   const sandboxSessionKey = a.sandboxSessionKey?.trim() || a.sessionKey?.trim() || input.sessionId;
@@ -374,7 +374,7 @@ function resolveCopilotSpillOwner(input: CopilotToolBridgeInput) {
   return { agentId: input.agentId, sessionId: input.sessionId };
 }
 
-function convertAurotroneToolToSdkTool(
+function convertMaxToolToSdkTool(
   sourceTool: AnyAgentTool,
   input: CopilotToolBridgeInput,
   scheduleToolExecution: ScheduleToolExecution,
@@ -441,7 +441,7 @@ function convertAurotroneToolToSdkTool(
       sdk = await loadCopilotSdk();
       if (typeof sdk.convertMcpCallToolResult !== "function") {
         throw new Error(
-          "@microsoft/copilot-sdk is missing convertMcpCallToolResult. Reinstall @aurotrone/copilot.",
+          "@microsoft/copilot-sdk is missing convertMcpCallToolResult. Reinstall @max/copilot.",
         );
       }
     } catch (error) {

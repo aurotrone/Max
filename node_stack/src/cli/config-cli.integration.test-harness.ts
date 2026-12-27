@@ -4,7 +4,7 @@ import { Command } from "commander";
 import { afterEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../infra/tmp-max-dir.js";
 import { defaultRuntime } from "../runtime.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { registerConfigCli } from "./config-cli.js";
@@ -14,7 +14,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => {
   const resolveSnapshot = (params: Parameters<typeof actual.resolvePluginMetadataSnapshot>[0]) => {
     return actual.loadPluginMetadataSnapshot({
       ...params,
-      pluginIds: ["codex", "discord", "aurotrone-mem0"],
+      pluginIds: ["codex", "discord", "max-mem0"],
       pluginIdScope: undefined,
     });
   };
@@ -81,15 +81,15 @@ export function useConfigCliIntegrationHarness() {
     run: (params: { configPath: string; tempDir: string }) => Promise<void>,
   ): Promise<void> {
     const tempDir = tempDirs.make(prefix);
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     const tempRoot = vi
-      .spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir")
       .mockReturnValue(tempDirs.make(`${prefix}coordinator-`));
-    const envSnapshot = captureEnv(["AUROTRONE_CONFIG_PATH", "AUROTRONE_TEST_FAST"]);
+    const envSnapshot = captureEnv(["MAX_CONFIG_PATH", "MAX_TEST_FAST"]);
     try {
       fs.writeFileSync(configPath, raw, "utf8");
-      setTestEnvValue("AUROTRONE_TEST_FAST", "1");
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+      setTestEnvValue("MAX_TEST_FAST", "1");
+      setTestEnvValue("MAX_CONFIG_PATH", configPath);
       clearRuntimeConfigSnapshot();
       await run({ configPath, tempDir });
     } finally {

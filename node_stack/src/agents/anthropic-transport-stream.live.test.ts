@@ -1,7 +1,7 @@
 import http from "node:http";
-import { streamAnthropic } from "@aurotrone/ai/internal/anthropic";
-import { createAnthropicMessagesTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import { streamAnthropic } from "@max/ai/internal/anthropic";
+import { createAnthropicMessagesTransportStreamFn } from "@max/ai/transports";
+import type { Model } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { isLiveTestEnabled } from "./live-test-helpers.js";
@@ -247,7 +247,7 @@ describeProviderLive("anthropic transport stream provider live", () => {
       errorPrefix: "SDK forced",
     },
   ])("$name", { timeout: 45_000 }, async ({ sdk, value, errorPrefix }, { skip }) => {
-    const modelId = process.env.AUROTRONE_LIVE_ANTHROPIC_TOOL_MODEL || "claude-haiku-4-5-20251001";
+    const modelId = process.env.MAX_LIVE_ANTHROPIC_TOOL_MODEL || "claude-haiku-4-5-20251001";
     const model: AnthropicMessagesModel = makeProviderModelFixture({
       id: modelId,
       name: modelId,

@@ -1,11 +1,11 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readRunOperatorAuthority } from "../../agents/admitted-run-context.js";
-import { createAurotroneCodingToolsInternalAsync } from "../../agents/agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "../../agents/agent-tools.async.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
 import { resolveSandboxToolPolicyForAgent } from "../../agents/sandbox/tool-policy.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import { ToolAuthorizationError, ToolInputError } from "../../agents/tool-input-error.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
@@ -16,7 +16,7 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   CREATOR,
   SESSION,
@@ -62,15 +62,15 @@ vi.mock("../../agents/embedded-agent-runner/run.js", () => ({
 }));
 
 const factoryCalls = vi.hoisted((): Array<Record<string, unknown>> => []);
-vi.mock("../../agents/aurotrone-tools.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../agents/aurotrone-tools.js")>();
+vi.mock("../../agents/max-tools.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../agents/max-tools.js")>();
   return {
     ...actual,
-    createAurotroneToolsWithPreparation: (
-      ...args: Parameters<typeof actual.createAurotroneToolsWithPreparation>
+    createMaxToolsWithPreparation: (
+      ...args: Parameters<typeof actual.createMaxToolsWithPreparation>
     ) => {
       factoryCalls.push({ ...args[0] });
-      return actual.createAurotroneToolsWithPreparation(...args);
+      return actual.createMaxToolsWithPreparation(...args);
     },
   };
 });
@@ -129,7 +129,7 @@ afterEach(() => {
   releases.splice(0).forEach((release) => release());
 });
 
-async function memberConfig(overrides: Partial<AurotroneConfig> = {}) {
+async function memberConfig(overrides: Partial<MaxConfig> = {}) {
   const config = await prepareAuthorityConfig({
     gateway: {
       roles: {
@@ -235,7 +235,7 @@ async function observeRun(
   });
   factoryCalls.length = 0;
   return await withGatewayToolCallerIdentity(caller, async () => {
-    const tools = await createAurotroneCodingToolsInternalAsync({
+    const tools = await createMaxCodingToolsInternalAsync({
       config: params.config,
       agentId: "main",
       sessionKey: params.sessionKey,
@@ -250,7 +250,7 @@ async function observeRun(
       jobId: params.jobId,
       senderIsOwner: params.senderIsOwner,
       pluginExecutionAuthority: authority,
-      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+      toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
     });
     const received = expectDefined(factoryCalls.at(-1), "tool factory call");
     const receivedAuthority = received.pluginExecutionAuthority as typeof authority;

@@ -1,4 +1,4 @@
-import { mountAurotroneApp } from "./app/app-root.tsx";
+import { mountMaxApp } from "./app/app-root.tsx";
 import type { prepareApplicationStartup } from "./app/bootstrap-connection.ts";
 import { bootstrapApplication } from "./app/bootstrap.ts";
 import type { EarlyApplicationGateway } from "./app/early-gateway.ts";
@@ -20,7 +20,7 @@ export async function startControlUi(
   initial: ReturnType<typeof prepareApplicationStartup>,
   earlyGateway?: EarlyApplicationGateway,
 ): Promise<void> {
-  const bootStyles = document.getElementById("aurotrone-boot-styles");
+  const bootStyles = document.getElementById("max-boot-styles");
   if (bootStyles instanceof HTMLLinkElement && bootStyles.media === "print") {
     if (!bootStyles.sheet && document.readyState !== "complete") {
       await new Promise<void>((resolve) => {
@@ -40,9 +40,9 @@ export async function startControlUi(
     needsIpadKeyboardAccessoryClearance(),
   );
   installKeyboardHints();
-  const root = document.getElementsByTagName("aurotrone-app").item(0);
+  const root = document.getElementsByTagName("max-app").item(0);
   if (root instanceof HTMLElement) {
-    mountAurotroneApp(root, bootstrapApplication(initial, earlyGateway));
+    mountMaxApp(root, bootstrapApplication(initial, earlyGateway));
   }
   const isProd = import.meta.env.PROD;
   const currentControlUiBuildId = CONTROL_UI_BUILD_INFO.buildId;
@@ -58,7 +58,7 @@ export async function startControlUi(
     void import("./app/native-gateways.runtime.ts")
       .then(({ nativeGatewaysCapability }) => nativeGatewaysCapability())
       .catch((error: unknown) => {
-        console.warn("Aurotrone embedder Gateway switcher failed to load.", error);
+        console.warn("Max embedder Gateway switcher failed to load.", error);
       });
   }
 
@@ -66,12 +66,12 @@ export async function startControlUi(
   if (isProd && ownsServiceWorker && "serviceWorker" in navigator) {
     const swUrl = new URL(inferControlUiPublicAssetPath("sw.js"), window.location.origin);
     swUrl.searchParams.set("v", currentControlUiBuildId);
-    if (document.documentElement.dataset.aurotroneProxySessionEntry === "true") {
+    if (document.documentElement.dataset.maxProxySessionEntry === "true") {
       swUrl.searchParams.set("session-entry", "1");
     }
     const refresh = () =>
       refreshControlUiServiceWorker().catch((error: unknown) => {
-        console.warn("Aurotrone service worker refresh failed.", error);
+        console.warn("Max service worker refresh failed.", error);
       });
     listen(navigator.serviceWorker, "message", (event) => {
       if (
@@ -92,7 +92,7 @@ export async function startControlUi(
         return refresh();
       })
       .catch((error: unknown) => {
-        console.warn("Aurotrone service worker registration failed.", error);
+        console.warn("Max service worker registration failed.", error);
       });
   } else if (!isProd && ownsServiceWorker && "serviceWorker" in navigator) {
     void navigator.serviceWorker.getRegistrations().then((registrations) => {

@@ -1,9 +1,9 @@
 import type {
   ChannelIngressContextBinding,
   ResolveStableChannelMessageIngressParams,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import { resolveXAccount } from "./accounts.js";
 import { normalizeXUserId, openXAllowlist, XAllowlistChangedError } from "./allowlist.js";
 import type { XPost } from "./api.js";
@@ -15,8 +15,8 @@ export const xMentionFacts = { canDetectMention: true, wasMentioned: true };
 export function createXPublicationPreparation(params: {
   accountId: string;
   post: XPost;
-  cfg: AurotroneConfig;
-  readConfig: () => AurotroneConfig;
+  cfg: MaxConfig;
+  readConfig: () => MaxConfig;
   route: { agentId: string; sessionKey: string };
   assertActive: () => void;
 }): () => Promise<(() => void) | null> {
@@ -81,7 +81,7 @@ export function createXPublicationPreparation(params: {
 export async function resolveXIngress(
   accountId: string,
   post: XPost,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   contextBinding?: ChannelIngressContextBinding,
   childSessionPublication?: ResolveStableChannelMessageIngressParams["childSessionPublication"],
 ) {

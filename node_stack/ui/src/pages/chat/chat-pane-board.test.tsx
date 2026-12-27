@@ -47,14 +47,14 @@ import {
 
 // mock-isolation: isolate board data and presentation without registering the real board renderer.
 vi.mock("../../components/board/board-view.tsx", () => {
-  if (!customElements.get("aurotrone-board-view")) {
-    customElements.define("aurotrone-board-view", class extends HTMLElement {});
+  if (!customElements.get("max-board-view")) {
+    customElements.define("max-board-view", class extends HTMLElement {});
   }
   return {
     BoardView: (
       props: Parameters<typeof import("../../components/board/board-view.tsx").BoardView>[0],
     ) => (
-      <aurotrone-board-view
+      <max-board-view
         ref={props.ref}
         prop:active={props.active}
         prop:session={props.session}
@@ -115,7 +115,7 @@ function createTestPane(
   } as unknown as ApplicationContext;
   // SAFETY: The test host forwards the protected Board controller contract to its runtime.
   const pane = createPaneTestHost(
-    "aurotrone-chat-board-runtime-test",
+    "max-chat-board-runtime-test",
     ChatPaneRuntime,
     () => context,
   ) as unknown as TestChatPane;
@@ -204,7 +204,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
   theme.dispose();
   vi.restoreAllMocks();
   saveSettings(loadSettings());
@@ -250,7 +250,7 @@ describe("chat pane board shell", () => {
     "first dashboard only auto-opens outside native mobile (mobile=%s)",
     async (mobile) => {
       if (mobile) {
-        Reflect.set(window, "__AUROTRONE_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
+        Reflect.set(window, "__MAX_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
       }
       const pane = createTestPane(undefined, "agent:main:first-dashboard");
       const provider = createMockBoardProvider("agent:main:first-dashboard");
@@ -297,7 +297,7 @@ describe("chat pane board shell", () => {
     first.boardProvider = provider;
     second.boardProvider = provider;
     const changed = vi.fn();
-    first.addEventListener("aurotrone-chat-pane-lifecycle-changed", changed);
+    first.addEventListener("max-chat-pane-lifecycle-changed", changed);
     first.commitRender();
     second.commitRender();
     expect(first.conversationPresented).toBe(true);
@@ -595,11 +595,11 @@ describe("chat pane board shell", () => {
           </Show>
         );
       });
-      expect(mounted.container.querySelector("aurotrone-modal-dialog")).toBeNull();
+      expect(mounted.container.querySelector("max-modal-dialog")).toBeNull();
       const pending = pane.confirmConversationReset();
       flush();
       try {
-        const modal = mounted.container.querySelector("aurotrone-modal-dialog")!;
+        const modal = mounted.container.querySelector("max-modal-dialog")!;
         if (action === "dismiss") {
           modal.dispatchEvent(new CustomEvent("modal-cancel", { cancelable: true }));
         } else {
@@ -612,7 +612,7 @@ describe("chat pane board shell", () => {
         await expect(pending).resolves.toBe(action === "confirm");
         expect(pane.resetConfirmation.pending).toBeUndefined();
         flush();
-        expect(mounted.container.querySelector("aurotrone-modal-dialog")).toBeNull();
+        expect(mounted.container.querySelector("max-modal-dialog")).toBeNull();
       } finally {
         pane.settleResetConfirmation(false);
         mounted.unmount();
@@ -787,15 +787,15 @@ describe("chat pane board shell", () => {
       pane.visuallyPresented = true;
       draw();
       await waitForSolid(() =>
-        expect(container.querySelector("aurotrone-board-view")?.active).toBe(true),
+        expect(container.querySelector("max-board-view")?.active).toBe(true),
       );
-      const board = container.querySelector("aurotrone-board-view")!;
+      const board = container.querySelector("max-board-view")!;
       expect(container.contains(controls)).toBe(true);
       const frame = board.appendChild(document.createElement("iframe"));
       for (const visible of [false, true]) {
         pane.visuallyPresented = visible;
         draw();
-        expect(container.querySelector("aurotrone-board-view")).toBe(board);
+        expect(container.querySelector("max-board-view")).toBe(board);
         expect(frame.isConnected).toBe(true);
         expect(board.active).toBe(visible);
         expect(container.contains(controls)).toBe(true);
@@ -824,7 +824,7 @@ describe("chat pane board shell", () => {
     const draw = () => mounted.draw();
     const target = () =>
       (
-        container.querySelector("aurotrone-board-view") as
+        container.querySelector("max-board-view") as
           | (HTMLElement & { session: { sessionKey: string; agentId?: string } })
           | null
       )?.session;
@@ -844,7 +844,7 @@ describe("chat pane board shell", () => {
       const replacement = pane.resolveBoardProvider();
       draw();
       expect(target()).toEqual({ sessionKey: "replacement-notes", agentId: undefined });
-      expect(container.querySelector("aurotrone-board-view")?.snapshot).toBeUndefined();
+      expect(container.querySelector("max-board-view")?.snapshot).toBeUndefined();
       complete({ ...snapshot, sessionKey: "agent:work:replacement-notes" });
       await vi.waitFor(() => expect(replacement.hasLoadedSnapshot).toBe(true));
       draw();

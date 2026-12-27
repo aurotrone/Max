@@ -14,7 +14,7 @@ export async function measureCliCommandStartup<T>(
   const tracedRun = stage.startsWith("doctor.config-preflight.")
     ? run
     : () => measureGatewayBootstrapStep(`cli.command.${stage}`, run);
-  if (!env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH?.trim()) {
+  if (!env.MAX_DIAGNOSTICS_TIMELINE_PATH?.trim()) {
     return await tracedRun();
   }
   diagnosticsTimelineModulePromise ??= import("../infra/diagnostics-timeline.js");

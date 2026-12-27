@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { MessageChannel } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { toErrorObject } from "../../infra/errors.js";
@@ -16,11 +16,11 @@ import * as snapshotSource from "../../infra/sqlite-snapshot-source.js";
 import { inspectDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
-import * as resources from "../../state/aurotrone-agent-db-resources.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openTrackedStateDatabase } from "../../state/aurotrone-state-db-handle.js";
-import * as rootContext from "../../state/aurotrone-state-worker-context.js";
-import * as sharedWorker from "../../state/aurotrone-state-worker-store.js";
+import * as resources from "../../state/max-agent-db-resources.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
+import { openTrackedStateDatabase } from "../../state/max-state-db-handle.js";
+import * as rootContext from "../../state/max-state-worker-context.js";
+import * as sharedWorker from "../../state/max-state-worker-store.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { authProfileFileChanges } from "./file-state.js";
 import { runtimeAuthProfileRowsCache } from "./runtime-persisted-rows.js";
@@ -46,7 +46,7 @@ let databasePath: string;
 let rootCurrent: boolean;
 const readers = new Set<Awaited<ReturnType<typeof prepareAgentAuthProfileRowsRead>>>();
 const publishFileChange = authProfileFileChanges.onChange;
-async function prepare(env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: "/fixture" }) {
+async function prepare(env: NodeJS.ProcessEnv = { MAX_STATE_DIR: "/fixture" }) {
   const reader = await prepareAgentAuthProfileRowsRead({ databasePath, agentId: "main", env });
   readers.add(reader);
   return reader;
@@ -76,8 +76,8 @@ beforeEach(() => {
   rootCurrent = true;
   databasePath = path.join(tempDirs.make("auth-row-identity-"), "auth.sqlite");
   fs.writeFileSync(databasePath, "synthetic auth database");
-  vi.spyOn(rootContext, "captureAurotroneStateWorkerContext").mockReturnValue({
-    environment: { AUROTRONE_STATE_DIR: "/fixture" },
+  vi.spyOn(rootContext, "captureMaxStateWorkerContext").mockReturnValue({
+    environment: { MAX_STATE_DIR: "/fixture" },
     admission: {
       coordinationKey: "file:root",
       databasePath: "/fixture/state.sqlite",
@@ -97,7 +97,7 @@ afterEach(async () => {
   authProfileFileChanges.onChange = publishFileChange;
   await Promise.all([...readers].map((reader) => reader.dispose()));
   readers.clear();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   runtimeAuthProfileRowsCache.clear();
   vi.restoreAllMocks();
   syncBuiltinESMExports();
@@ -117,10 +117,10 @@ describe("prepared auth profile row reads", () => {
           "CREATE TABLE config_machine_state (state_key TEXT PRIMARY KEY, value_json TEXT, updated_at_ms INTEGER)",
       );
       const identity = expectDefined(inspectDatabasePathIdentitySync(databasePath), "identity");
-      const context = rootContext.captureAurotroneStateWorkerContext();
+      const context = rootContext.captureMaxStateWorkerContext();
       context.admission = { ...context.admission, databasePath, identity };
       const sharedRead = vi
-        .spyOn(sharedWorker, "runAurotroneStateWorkerOperation")
+        .spyOn(sharedWorker, "runMaxStateWorkerOperation")
         .mockImplementation(async (_context, operation, options) => {
           const { admission } = expectDefined(
             options?.createAdmission?.({ settled: Promise.resolve({ kind: "completed" }) }),
@@ -408,7 +408,7 @@ describe("prepared auth profile row reads", () => {
   it("retains revocable read authority even when persisted rows come from a cache", async () => {
     const reader = await prepare();
     reader.assertCurrent();
-    expect(resources.hasAurotroneAgentDatabaseAsyncResources()).toBe(true);
+    expect(resources.hasMaxAgentDatabaseAsyncResources()).toBe(true);
     await Promise.all(resources.revokeAgentDatabaseResources({ path: databasePath }));
     expect(() => reader.assertCurrent()).toThrow("Auth profile read owner was revoked");
     expect(child.read).not.toHaveBeenCalled();
@@ -484,10 +484,10 @@ describe("prepared auth profile row reads", () => {
   });
 
   it("captures environment and retains the agent owner through child settlement", async () => {
-    const registration = vi.spyOn(resources, "registerAurotroneAgentDatabaseAsyncResource");
-    const env = { AUROTRONE_STATE_DIR: "/fixture/original" };
+    const registration = vi.spyOn(resources, "registerMaxAgentDatabaseAsyncResource");
+    const env = { MAX_STATE_DIR: "/fixture/original" };
     const reader = await prepare(env);
-    env.AUROTRONE_STATE_DIR = "/fixture/replaced";
+    env.MAX_STATE_DIR = "/fixture/replaced";
     const entered = createDeferredCore();
     const release = createDeferredCore<AuthProfileRowRead>();
     child.read.mockImplementation(async () => {
@@ -513,7 +513,7 @@ describe("prepared auth profile row reads", () => {
           mode: "auth-profile-rows",
           source: "canonical",
           expectedIdentity: expect.stringMatching(/^file:/),
-          env: { AUROTRONE_STATE_DIR: "/fixture/original" },
+          env: { MAX_STATE_DIR: "/fixture/original" },
         }),
       );
       closing = reader.dispose().then(() => {

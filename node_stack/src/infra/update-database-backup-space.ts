@@ -101,7 +101,7 @@ export async function assessUpdateDatabaseSpace(directory: string, measured: Mea
     );
     diagnostics.push(diagnostic);
     if (space && space.availableBytes < volume.requiredBytes) {
-      refusal ??= `A database migration may need up to ${formatDiskSpaceBytes(volume.requiredBytes)} (${volume.requiredBytes} bytes) of free space near ${volume.directory} for its write-ahead log, but only ${formatDiskSpaceBytes(space.availableBytes)} (${space.availableBytes} bytes) is available. Free at least ${formatDiskSpaceBytes(volume.requiredBytes - space.availableBytes)} (${volume.requiredBytes - space.availableBytes} bytes) on that volume, then run aurotrone update again; nothing has changed.`;
+      refusal ??= `A database migration may need up to ${formatDiskSpaceBytes(volume.requiredBytes)} (${volume.requiredBytes} bytes) of free space near ${volume.directory} for its write-ahead log, but only ${formatDiskSpaceBytes(space.availableBytes)} (${space.availableBytes} bytes) is available. Free at least ${formatDiskSpaceBytes(volume.requiredBytes - space.availableBytes)} (${volume.requiredBytes - space.availableBytes} bytes) on that volume, then run max update again; nothing has changed.`;
     }
   }
   let imageSkipped = false;

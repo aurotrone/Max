@@ -8,7 +8,7 @@ title: "Release channels"
 sidebarTitle: "Release Channels"
 ---
 
-Aurotrone ships four update channels:
+Max ships four update channels:
 
 - **stable**: npm dist-tag `latest`. Recommended for most users.
 - **extended-stable**: npm dist-tag `extended-stable`. A net-new, trailing
@@ -29,10 +29,10 @@ directly to `latest`. Dist-tags are the source of truth for npm installs.
 ## Switching channels
 
 ```bash
-aurotrone update --channel stable
-aurotrone update --channel extended-stable
-aurotrone update --channel beta
-aurotrone update --channel dev
+max update --channel stable
+max update --channel extended-stable
+max update --channel beta
+max update --channel dev
 ```
 
 `--channel` drives the update and persists the choice to `update.channel` in
@@ -42,14 +42,14 @@ previous channel. The selected channel drives both install paths:
 | Channel           | npm/package installs                                                                                                                                                                                    | git installs                                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `stable`          | dist-tag `latest`                                                                                                                                                                                       | switches to the npm package at `latest`                                                            |
-| `extended-stable` | resolves the public npm `extended-stable` selector, verifies the exact selected package, and installs that exact version. Stops on verification errors, with no fallback to `latest`, `beta`, or `dev`. | unsupported: Aurotrone leaves the checkout unchanged and asks you to use a package installation     |
+| `extended-stable` | resolves the public npm `extended-stable` selector, verifies the exact selected package, and installs that exact version. Stops on verification errors, with no fallback to `latest`, `beta`, or `dev`. | unsupported: Max leaves the checkout unchanged and asks you to use a package installation     |
 | `beta`            | dist-tag `beta`, falling back to `latest` when `beta` is missing or older                                                                                                                               | switches to the npm package at `beta`, falling back to `latest` when beta is missing or older      |
 | `dev`             | switches to a Git checkout, builds it, and reinstalls the global CLI                                                                                                                                    | fetches, rebases the checkout on the upstream `main` branch, builds, and reinstalls the global CLI |
 
 An explicit `--channel stable` or `--channel beta` switches a Git installation
-to a package installation. A bare `aurotrone update` in a Git checkout with a
+to a package installation. A bare `max update` in a Git checkout with a
 previously stored stable or beta channel instead selects the corresponding Git tag.
-For these Git tag updates, Aurotrone refreshes branches without adding force to
+For these Git tag updates, Max refreshes branches without adding force to
 their configured refspecs, then force-refreshes tags only from the release remote.
 The retained `branch.main.remote` setting takes precedence, followed by `origin`
 or the only configured remote. With multiple remotes and neither choice, set
@@ -65,13 +65,13 @@ For managed Gateways, successful switches refresh the service to the verified
 installation before checking readiness. A refused switch or verified rollback
 recovers the previous service; unverified recovery leaves it stopped for inspection.
 
-For `dev` git installs, the default checkout is `~/aurotrone` (or
-`$AUROTRONE_HOME/aurotrone` when `AUROTRONE_HOME` is set); override with
-`AUROTRONE_GIT_DIR`.
+For `dev` git installs, the default checkout is `~/max` (or
+`$MAX_HOME/max` when `MAX_HOME` is set); override with
+`MAX_GIT_DIR`.
 Automatic update campaigns pin the upstream commit they announce, so the
 displayed list previews up to five commits from the exact target installed even
 if `main` advances during the countdown. A manual
-`aurotrone update --channel dev` still targets the current upstream `main`.
+`max update --channel dev` still targets the current upstream `main`.
 
 Complete Git tracking configuration takes precedence for Dev source selection.
 For detached installations without tracking, Gateway checks also preserve an
@@ -80,7 +80,7 @@ and current commit. Missing, stale, malformed, excluded, or unresolvable hints d
 not veto the normal `origin/main` default. A network failure on a valid custom
 source reports an unavailable comparison rather than silently switching to origin.
 Without local `main` or `origin`, a sole configured remote remains a supported
-source for `main`. Multiple remotes without tracking are ambiguous; Aurotrone
+source for `main`. Multiple remotes without tracking are ambiguous; Max
 does not choose the first one.
 
 Receipt hints do not rewrite Git configuration. To make a custom source persistent
@@ -105,34 +105,34 @@ single update **without** changing the persisted channel:
 
 ```bash
 # Install a specific version
-aurotrone update --tag 2026.4.1-beta.1
+max update --tag 2026.4.1-beta.1
 
 # Install from the beta dist-tag (one-off, does not persist)
-aurotrone update --tag beta
+max update --tag beta
 
 # Switch to the moving GitHub main checkout (persistent)
-aurotrone update --channel dev
+max update --channel dev
 
 # Install a specific npm package spec
-aurotrone update --tag aurotrone@2026.4.1-beta.1
+max update --tag max@2026.4.1-beta.1
 
 ```
 
 Notes:
 
 - `--tag` applies to **package (npm) installs only**; git installs ignore it.
-- The tag is not persisted; the next `aurotrone update` uses the configured
+- The tag is not persisted; the next `max update` uses the configured
   channel.
 - A package install with stored `update.channel: "dev"` still honors a one-off
   `--tag` without switching to Git. An explicit `--channel dev` takes precedence
   over `--tag` and selects the Git checkout flow.
 - The `--tag main` shorthand is rejected for package installs because the
   workspace checkout is not a self-contained package artifact. Use
-  `aurotrone update --channel dev` (package installs switch to a git checkout)
+  `max update --channel dev` (package installs switch to a git checkout)
   or reinstall with the installer's git method:
-  `curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main`.
+  `curl -fsSL https://max.ai/install.sh | bash -s -- --install-method git --version main`.
 - Downgrade protection: if the target version is older than the current
-  version, Aurotrone prompts for confirmation (skip with `--yes`).
+  version, Max prompts for confirmation (skip with `--yes`).
 - Extended-stable uses its verified exact package target by default. An explicit
   `--tag` overrides that target for one update without replacing the saved channel.
   The explicit target still goes through the normal compatibility checks.
@@ -142,13 +142,13 @@ Notes:
 
 ## Dry run
 
-Preview what `aurotrone update` would do without making changes:
+Preview what `max update` would do without making changes:
 
 ```bash
-aurotrone update --dry-run
-aurotrone update --channel beta --dry-run
-aurotrone update --tag 2026.4.1-beta.1 --dry-run
-aurotrone update --dry-run --json
+max update --dry-run
+max update --channel beta --dry-run
+max update --tag 2026.4.1-beta.1 --dry-run
+max update --dry-run --json
 ```
 
 The dry run reports the effective channel, target version, planned actions,
@@ -156,7 +156,7 @@ and whether a downgrade confirmation would be required.
 
 ## Plugins and channels
 
-Switching channels with `aurotrone update` also syncs plugin sources:
+Switching channels with `max update` also syncs plugin sources:
 
 - `dev` switches installed plugins that have a bundled counterpart back to
   their bundled (git checkout) source.
@@ -169,28 +169,28 @@ Switching channels with `aurotrone update` also syncs plugin sources:
   uses plugin `YYYY.M.P`).
 - npm-installed plugins are updated after the core update completes.
 - `beta` uses the same newest-of-`beta`/`latest` rule for managed npm plugins,
-  including official plugins such as `@aurotrone/codex`. Exact version and range
+  including official plugins such as `@max/codex`. Exact version and range
   pins retain their selector. Startup repair keeps an already-current plugin
   instead of reinstalling it and requiring another restart.
 
 ## Checking current status
 
 ```bash
-aurotrone update status
+max update status
 ```
 
 Shows the active channel (with the source that decided it: config, git tag,
 git branch, installed version, or default), install kind (git or package),
 current version, and update availability.
 It also shows the last recorded update run, including a failed fetch. Plain
-`aurotrone status` uses cached Git refs without fetching. If the latest recorded
+`max status` uses cached Git refs without fetching. If the latest recorded
 update fetch in the current state directory failed, it shows
 `update check stale: last update fetch failed` with the failure's age and a short
 reason instead of `up to date`. Ahead/behind counts are labeled `cached`.
 A later update run with a completed fetch clears the warning, even if the rest
 of the update is skipped, fails, or rolls back. A manual `git fetch` does not
-clear the recorded warning. Use `aurotrone update status` for a fresh availability
-check or run `aurotrone update` again. `aurotrone status --deep` also fetches for
+clear the recorded warning. Use `max update status` for a fresh availability
+check or run `max update` again. `max status --deep` also fetches for
 that check, without changing the ledger.
 
 ## Tagging best practices
@@ -224,4 +224,4 @@ Beta and dev builds may **not** include a macOS app release. That is fine:
 
 - [Updating](/install/updating)
 - [Installer internals](/install/installer)
-- [Release policy](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/RELEASING.md) - how releases are cut and published into these channels
+- [Release policy](https://github.com/max/Max/blob/main/contributing/reference/RELEASING.md) - how releases are cut and published into these channels

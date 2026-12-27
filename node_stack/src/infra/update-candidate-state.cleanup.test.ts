@@ -120,7 +120,7 @@ it.each([
     const { mode, cleanup } = scenario;
     const fixture = path.join(root, `${cleanup}-${scenario.readError}`);
     const stateDir = path.join(fixture, "source");
-    const source = path.join(stateDir, "state", "aurotrone.sqlite");
+    const source = path.join(stateDir, "state", "max.sqlite");
     const cache = path.join(fixture, "cache");
     const attemptsPath = path.join(fixture, "attempts.jsonl");
     await createDatabase(
@@ -165,7 +165,7 @@ it.each([
         const snapshot = String(location);
         const directory = removeDirectory ? snapshot : path.dirname(snapshot);
         if (path.dirname(directory) !== stagingRoot ||
-            !path.basename(directory).startsWith("aurotrone-sqlite-readonly-") ||
+            !path.basename(directory).startsWith("max-sqlite-readonly-") ||
             (!removeDirectory && path.basename(snapshot) !== "database.sqlite")) {
           return undefined;
         }
@@ -193,12 +193,12 @@ it.each([
     `,
     );
     const log = path.join(fixture, "worker.log");
-    const configPath = path.join(fixture, "aurotrone.json");
+    const configPath = path.join(fixture, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ logging: { file: log, level: "warn" } }));
     const result = await runWorker({ mode, ...input, ...admitted }, preload, {
       XDG_CACHE_HOME: cache,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_TEST_FILE_LOG: "1",
+      MAX_CONFIG_PATH: configPath,
+      MAX_TEST_FILE_LOG: "1",
     });
     expect(await fs.readFile(source)).toEqual(sourceBytes);
     expect(await fs.readdir(path.dirname(source))).toEqual(sourceEntries);
@@ -216,7 +216,7 @@ it.each([
           },
       );
     const retained = (await fs.readdir(stagingRoot)).filter((name) =>
-      name.startsWith("aurotrone-sqlite-readonly-"),
+      name.startsWith("max-sqlite-readonly-"),
     );
     expect(attempts).toHaveLength(cleanup === "healthy" ? 1 : 2);
     expect(attempts.every((attempt) => attempt.before)).toBe(true);
@@ -312,7 +312,7 @@ it.each(["payload", "unsettled"] as const)(
   "retains interrupted inspection staging when %s custody is unresolved",
   async (reason) => {
     const staging = createSqliteSnapshotStagingDirectorySync(root);
-    const nested = await fs.mkdtemp(path.join(staging, "aurotrone-sqlite-readonly-v2-"));
+    const nested = await fs.mkdtemp(path.join(staging, "max-sqlite-readonly-v2-"));
     const payload = path.join(nested, "database.sqlite");
     if (reason === "payload") {
       await fs.writeFile(payload, "unowned payload");
@@ -350,7 +350,7 @@ it.each([false, true].flatMap((legacy) => [false, true].map((expires) => ({ lega
   "budgets the discovered registry inventory (legacy=$legacy, expires=$expires)",
   async ({ legacy, expires }) => {
     const stateDir = path.join(root, "inspection-budget");
-    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const shared = path.join(stateDir, "state", "max.sqlite");
     const external = path.join(root, "registry-only", "agent.sqlite");
     await fs.mkdir(path.dirname(shared), { recursive: true });
     await fs.mkdir(path.dirname(external), { recursive: true });
@@ -506,7 +506,7 @@ it("keeps fleet progress below a released parent's stderr limit", async () => {
   expect(result.stderr.byteLength).toBeLessThan(20_000);
   expect(result.stderr.toString()).toContain("detailed progress omitted");
   expect(JSON.parse(result.stdout.toString())).toContainEqual({
-    path: path.join(entries["agent-99"]!.agentDir, "aurotrone-agent.sqlite"),
+    path: path.join(entries["agent-99"]!.agentDir, "max-agent.sqlite"),
     userVersion: null,
   });
 });
@@ -592,7 +592,7 @@ it.for(["cancel", "deadline", "disk-full", "cooperative-cancel"] as const)(
   async (failure, { signal }) => {
     await materializeUpdateCandidateStateWorker(root);
     const stateDir = path.join(root, "backup-failure");
-    const source = path.join(stateDir, "state", "aurotrone.sqlite");
+    const source = path.join(stateDir, "state", "max.sqlite");
     await createDatabase(
       source,
       "CREATE TABLE witness(value TEXT); INSERT INTO witness VALUES ('committed');",
@@ -633,7 +633,7 @@ it.for(["cancel", "deadline", "disk-full", "cooperative-cancel"] as const)(
         ...withRuntimePreload(process.env, preload),
         BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
         XDG_CACHE_HOME: path.join(root, "unowned-cache"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       }),
       signal: controller.signal,
     });
@@ -647,7 +647,7 @@ it.for(["cancel", "deadline", "disk-full", "cooperative-cancel"] as const)(
       };
       const scratch = path.dirname(path.dirname(child.destination));
       expect(path.toNamespacedPath(path.dirname(scratch))).toBe(path.toNamespacedPath(root));
-      expect(path.basename(scratch)).toMatch(/^aurotrone-update-canary-/);
+      expect(path.basename(scratch)).toMatch(/^max-update-canary-/);
       if (failure === "cancel" || failure === "cooperative-cancel") {
         controller.abort(new Error("cancel rehearsal proof"));
       } else if (failure === "deadline") {

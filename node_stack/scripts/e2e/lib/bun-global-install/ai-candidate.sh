@@ -7,31 +7,31 @@ prepare_ai_candidate() {
   local ai_tarballs
   local root_manifest
 
-  root_manifest="$pack_dir/aurotrone-package.json"
+  root_manifest="$pack_dir/max-package.json"
   tar -xOf "$package_tgz" package/package.json >"$root_manifest"
-  if ! tar -tzf "$package_tgz" package/node_modules/@aurotrone/ai/package.json >/dev/null 2>&1; then
+  if ! tar -tzf "$package_tgz" package/node_modules/@max/ai/package.json >/dev/null 2>&1; then
     if node -e '
 const manifest = require(process.argv[1]);
-process.exit(manifest.dependencies?.["@aurotrone/ai"] ? 0 : 1);
+process.exit(manifest.dependencies?.["@max/ai"] ? 0 : 1);
 ' "$root_manifest"; then
-      if [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-        echo "Aurotrone tarball requires a verified candidate registry for unbundled @aurotrone/ai" >&2
+      if [ -z "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
+        echo "Max tarball requires a verified candidate registry for unbundled @max/ai" >&2
         exit 1
       fi
-      REQUIRED_REGISTRY_PACKAGES='["@aurotrone/ai"]'
-      echo "==> Resolve candidate @aurotrone/ai from the prepared package registry"
+      REQUIRED_REGISTRY_PACKAGES='["@max/ai"]'
+      echo "==> Resolve candidate @max/ai from the prepared package registry"
       return
     fi
-    echo "==> Candidate has no bundled @aurotrone/ai dependency"
+    echo "==> Candidate has no bundled @max/ai dependency"
     return
   fi
-  echo "==> Extract bundled candidate @aurotrone/ai package"
+  echo "==> Extract bundled candidate @max/ai package"
   ai_package_dir="$pack_dir/ai-candidate"
   mkdir -p "$ai_package_dir"
   tar -xzf "$package_tgz" \
     -C "$ai_package_dir" \
     --strip-components=4 \
-    package/node_modules/@aurotrone/ai
+    package/node_modules/@max/ai
   ai_manifest="$ai_package_dir/package.json"
   node scripts/e2e/lib/bun-global-install/assertions.mjs \
     assert-release-versions \
@@ -39,9 +39,9 @@ process.exit(manifest.dependencies?.["@aurotrone/ai"] ? 0 : 1);
     "$ai_manifest" \
     >/dev/null
   npm pack --ignore-scripts --silent --pack-destination "$pack_dir" "$ai_package_dir" >/dev/null
-  ai_tarballs=("$pack_dir"/aurotrone-ai-*.tgz)
+  ai_tarballs=("$pack_dir"/max-ai-*.tgz)
   if [ "${#ai_tarballs[@]}" -ne 1 ] || [ ! -f "${ai_tarballs[0]}" ]; then
-    echo "expected one packed @aurotrone/ai candidate in $pack_dir" >&2
+    echo "expected one packed @max/ai candidate in $pack_dir" >&2
     exit 1
   fi
   AI_PACKAGE_TGZ="${ai_tarballs[0]}"

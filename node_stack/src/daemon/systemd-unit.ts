@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { escape as escapeGlob } from "minimatch";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { splitArgsPreservingQuotes } from "./arg-split.js";
@@ -160,7 +160,7 @@ export function buildSystemdUnit({
   environmentFiles,
 }: GatewayServiceRenderArgs): string {
   const execStart = renderSystemdExecStart(programArguments);
-  const descriptionValue = description?.trim() || "Aurotrone Gateway";
+  const descriptionValue = description?.trim() || "Max Gateway";
   assertNoSystemdLineBreaks(descriptionValue, "Systemd Description");
   const descriptionLine = `Description=${descriptionValue}`;
   if (workingDirectory) {
@@ -186,7 +186,7 @@ export function buildSystemdUnit({
     "",
     "[Service]",
     `ExecStart=${execStart}`,
-    ...renderFixedPolicy("Service", environment?.AUROTRONE_SERVICE_KIND === "node"),
+    ...renderFixedPolicy("Service", environment?.MAX_SERVICE_KIND === "node"),
     workingDirLine,
     ...normalizeStringEntries(environmentFiles).map(
       (entry) => `EnvironmentFile=${renderSystemdEnvironmentFile(entry)}`,

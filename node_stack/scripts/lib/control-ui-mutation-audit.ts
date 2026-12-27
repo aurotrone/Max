@@ -247,7 +247,7 @@ export type ControlUiMutationAudit = ReturnType<
 
 declare global {
   interface Window {
-    aurotroneMutationAudit?: ReturnType<typeof createControlUiMutationAudit>;
+    maxMutationAudit?: ReturnType<typeof createControlUiMutationAudit>;
   }
 }
 

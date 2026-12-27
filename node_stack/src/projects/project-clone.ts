@@ -3,20 +3,20 @@ import path from "node:path";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import { slugifyWorktreeTitle } from "../agents/worktrees/name.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import type { GitOperationStarter } from "../infra/git-network-retry.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { resolveProjectDirectory, withProjectCheckoutLifecycle } from "./project-checkout.js";
 import { warnIfProjectCloneShallow } from "./project-clone-preparation.runtime.js";
 import {
@@ -38,7 +38,7 @@ import type { ProjectRegistryIdentity, ProjectRegistryRecord } from "./project-r
 const PROJECT_CLONE_LEASE_MS = 30_000;
 const PROJECT_CLONE_WAIT_MS = 30_000;
 
-type ProjectCloneOperationOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+type ProjectCloneOperationOptions = Pick<MaxStateDatabaseOptions, "path" | "env"> & {
   signal?: AbortSignal;
   timeoutMs?: number;
   leaseWaitMs?: number;
@@ -48,7 +48,7 @@ type ProjectCloneOperationOptions = Pick<AurotroneStateDatabaseOptions, "path" |
 };
 
 function projectLeaseStarter(
-  leases: readonly AurotroneStateAsyncLeaseContext[],
+  leases: readonly MaxStateAsyncLeaseContext[],
   startRun?: GitOperationStarter,
 ): GitOperationStarter {
   return async <T>(run: () => T): Promise<Awaited<T>> => {
@@ -66,7 +66,7 @@ function projectLeaseStarter(
 }
 
 export async function materializeProjectClone(
-  input: { cfg: AurotroneConfig; gitUrl: string; name?: string; requiredCommit?: string },
+  input: { cfg: MaxConfig; gitUrl: string; name?: string; requiredCommit?: string },
   options: ProjectCloneOperationOptions & {
     observeFreshClone?: (
       project: ProjectRegistryRecord,
@@ -84,10 +84,10 @@ export async function materializeProjectClone(
     );
   }
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   const databaseOptions = { path: context.admission.databasePath, env };
   const fingerprint = sha256HexPrefixCore(parsed.url, 16);
-  return await withAurotroneStateLeaseAsync(
+  return await withMaxStateLeaseAsync(
     {
       scope: "projects.clone",
       key: fingerprint,
@@ -268,7 +268,7 @@ async function withCurrentProjectClone<T>(
   };
   const { signal, timeoutMs, token, assertCurrent, startRun } = options;
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   return await withProjectCheckoutLifecycle(
     selectedProject.repoRoot,
     { context, signal },
@@ -278,9 +278,9 @@ async function withCurrentProjectClone<T>(
         assertCurrent?.();
       };
       const startCheckoutRun = projectLeaseStarter([lease], startRun);
-      const { runWithAurotroneStateLeasesWorker } =
-        await import("../state/aurotrone-state-lease-worker-operation.js");
-      const current = await runWithAurotroneStateLeasesWorker(
+      const { runWithMaxStateLeasesWorker } =
+        await import("../state/max-state-lease-worker-operation.js");
+      const current = await runWithMaxStateLeasesWorker(
         [lease],
         context,
         (scope, identities) =>
@@ -330,11 +330,11 @@ async function withCurrentProjectClone<T>(
 export async function removeClonedProjectCheckout(
   project: ProjectRegistryRecord,
   assertUnreferenced: () => void | Promise<void>,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & { assertCurrent?: () => void } = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> & { assertCurrent?: () => void } = {},
 ): Promise<boolean> {
   const selectedProject = { ...project };
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   const databaseOptions = { path: context.admission.databasePath, env };
   return await withProjectCheckoutLifecycle(
     selectedProject.repoRoot,
@@ -371,9 +371,9 @@ export async function removeClonedProjectCheckout(
       }
       await lease.assertOwned();
       await assertUnreferenced();
-      const { runWithAurotroneStateLeasesWorker } =
-        await import("../state/aurotrone-state-lease-worker-operation.js");
-      const result = await runWithAurotroneStateLeasesWorker(
+      const { runWithMaxStateLeasesWorker } =
+        await import("../state/max-state-lease-worker-operation.js");
+      const result = await runWithMaxStateLeasesWorker(
         [lease],
         context,
         (scope, identities) =>

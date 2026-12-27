@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as fileReplacement from "@aurotrone/fs-safe/atomic";
+import * as fileReplacement from "@max/fs-safe/atomic";
 import { afterEach, expect, it, vi } from "vitest";
 import * as healthState from "../config/io.health-state.js";
 import type { ConfigHealthState } from "../config/io.health-state.types.js";
 import { createConfigIO } from "../config/io.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import * as safeFs from "../infra/fs-safe.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>()),
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/atomic")>()),
 }));
 
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: vi.fn() }));
@@ -53,7 +53,7 @@ function configIO(home: string, configPath: string) {
     expect(raw()).toBe(newerRaw);
     expect(expected?.entries?.[configPath]?.lastKnownGood?.hash).toBe(hashConfigRaw(newerRaw));
     expect(health()).toEqual(expected);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(health()).toEqual(expected);
   };
   return { configPath, io, read, raw, replace, observe, assertDurableHealth };
@@ -65,8 +65,8 @@ function withFixture(run: (f: Fixture) => Promise<void>, custom = false) {
     try {
       const directory = path.join(home, "custom-config");
       const file = custom
-        ? path.join(directory, "aurotrone.json")
-        : await writeAurotroneConfig(home, config(19091));
+        ? path.join(directory, "max.json")
+        : await writeMaxConfig(home, config(19091));
       if (custom) {
         fs.mkdirSync(directory, { mode: 0o750 });
         fs.chmodSync(directory, 0o750);
@@ -77,7 +77,7 @@ function withFixture(run: (f: Fixture) => Promise<void>, custom = false) {
       expect(await f.io.promoteConfigSnapshotToLastKnownGood(good)).toBe(true);
       await run({ ...f, goodRaw: custom ? configRaw(19091) : good.raw, directory });
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   });
 }
@@ -157,7 +157,7 @@ it.each(
               );
               expectedHealth = observe(newerRaw);
               if (metadata === "admission retirement") {
-                await closeAurotroneStateDatabaseAsync();
+                await closeMaxStateDatabaseAsync();
               }
             }
             return store.updateAfterFileCommit(...updateArgs);
@@ -170,8 +170,8 @@ it.each(
       } else {
         const result = await withEnvAsync(
           {
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
           },
           () =>
             runDoctorConfigPreflight({
@@ -198,7 +198,7 @@ it("rejects last-known-good recovery after its captured database admission close
     vi.spyOn(fileReplacement, "replaceFileAtomic").mockImplementation(async (params) => {
       if (params.filePath === configPath && !closed) {
         closed = true;
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       return replaceAtomic(params);
     });

@@ -43,8 +43,8 @@ const sourceHashes = Object.fromEntries(
 );
 fs.mkdirSync(values["fixture-root"], { recursive: true });
 const root = fs.mkdtempSync(path.join(values["fixture-root"], "plugin-config-"));
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 const { createPluginCache, withPluginCache } = await load("src/plugins/plugin-cache.ts");
 const { withPluginMetadataSnapshotScope } = await load(
   "src/plugins/current-plugin-metadata-snapshot.ts",
@@ -72,7 +72,7 @@ const pluginFiles = ids.map((pluginId, i) => {
   const dir = path.join(root, pluginId);
   fs.mkdirSync(dir);
   fs.writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: true },
@@ -240,7 +240,7 @@ try {
           const { result } = await inspector.post("Profiler.takePreciseCoverage");
           const counts = {
             loadPluginRegistryHandle: 0,
-            loadAurotronePlugins: 0,
+            loadMaxPlugins: 0,
             resolvePluginLoadCacheContext: 0,
             resolvePreparedPluginRegistrationConfigKey: 0,
             resolvePluginRegistrationConfigKey: 0,

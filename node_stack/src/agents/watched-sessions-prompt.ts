@@ -1,17 +1,17 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import { withSessionStoreReaderInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { deriveSessionTitle } from "../gateway/session-utils-core.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { resolveSandboxSessionToolsVisibility } from "../plugin-sdk/session-visibility.js";
 import { buildAgentMainSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { prepareAmbientGroupWatchTargetsRead } from "../sessions/session-state-events.ambient-read.js";
 import { listAmbientGroupWatchTargets } from "../sessions/session-state-events.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { sanitizeForPromptLiteral } from "./sanitize-for-prompt.js";
 
 export type PreparedWatchedSessionsPrompt = {
@@ -28,7 +28,7 @@ const WATCHED_SESSION_READ_TOOLS = ["sessions_history", "sessions_search"];
 
 type WatchedSessionsPromptParams = {
   enabled: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   sandboxed?: boolean;
   toolNames: Iterable<string>;
@@ -114,8 +114,8 @@ export async function prepareWatchedSessionsPromptAsync(
   const assertCallerCurrent = params.assertCurrent;
   assertCallerCurrent();
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  const storePath = resolveAurotroneAgentSqlitePath({ agentId: access.agentId, env });
+  env.MAX_STATE_DIR = resolveStateDir(env);
+  const storePath = resolveMaxAgentSqlitePath({ agentId: access.agentId, env });
   const identity = readDatabasePathIdentitySync(storePath);
   const assertCurrent = () => {
     assertCallerCurrent();

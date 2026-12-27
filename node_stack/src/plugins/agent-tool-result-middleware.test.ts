@@ -9,7 +9,7 @@ import type { PluginAgentToolResultMiddlewareRegistration } from "./registry-typ
 
 describe("normalizeAgentToolResultMiddlewareRuntimes", () => {
   it.each([
-    { declared: ["aurotrone", "codex", "agentsapi"], expected: ["aurotrone", "codex", "agentsapi"] },
+    { declared: ["max", "codex", "agentsapi"], expected: ["max", "codex", "agentsapi"] },
     { declared: ["codex"], expected: ["codex"] },
   ])(
     "defaults omitted runtimes to the manifest declaration $declared",
@@ -23,8 +23,8 @@ describe("normalizeAgentToolResultMiddlewareRuntimes", () => {
   });
 
   it("ignores unknown runtime ids from manifest metadata", () => {
-    expect(normalizeAgentToolResultMiddlewareRuntimeIds(["codex-app-server", "aurotrone"])).toEqual([
-      "aurotrone",
+    expect(normalizeAgentToolResultMiddlewareRuntimeIds(["codex-app-server", "max"])).toEqual([
+      "max",
     ]);
   });
 });
@@ -41,7 +41,7 @@ describe("agent tool result middleware scopes", () => {
       source: "test",
     };
     appendAgentToolResultMiddlewareScope(registration, {
-      runtimes: ["aurotrone"],
+      runtimes: ["max"],
       matcher: ["apply_patch"],
     });
 
@@ -55,12 +55,12 @@ describe("agent tool result middleware scopes", () => {
       agentToolResultMiddlewareRegistrationCoversTool(registration, "codex", "apply_patch"),
     ).toBe(false);
     expect(
-      agentToolResultMiddlewareRegistrationCoversTool(registration, "aurotrone", "apply_patch"),
+      agentToolResultMiddlewareRegistrationCoversTool(registration, "max", "apply_patch"),
     ).toBe(true);
-    expect(agentToolResultMiddlewareRegistrationCoversTool(registration, "aurotrone", "Write")).toBe(
+    expect(agentToolResultMiddlewareRegistrationCoversTool(registration, "max", "Write")).toBe(
       false,
     );
-    expect(agentToolResultMiddlewareRegistrationCoversTool(registration, "aurotrone", "exec")).toBe(
+    expect(agentToolResultMiddlewareRegistrationCoversTool(registration, "max", "exec")).toBe(
       false,
     );
   });

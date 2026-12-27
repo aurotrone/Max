@@ -10,7 +10,7 @@ const CHECK_ID = "core/doctor/acp-agent-model";
 export const acpAgentModelCheck: HealthCheck = {
   id: CHECK_ID,
   kind: "core",
-  description: "ACP harness models and Aurotrone native defaults are shown separately.",
+  description: "ACP harness models and Max native defaults are shown separately.",
   source: "doctor",
   async detect(ctx) {
     const cfg = ctx.cfg;
@@ -44,7 +44,7 @@ export const acpAgentModelCheck: HealthCheck = {
         source: "doctor",
         target: displayAgentId,
         path,
-        message: `Agent "${displayAgentId}" uses ACP harness model "${harnessModel}" from ${path}. Its Aurotrone native default is "${nativeRef}". Explicit native session, utility, and subagent model selections still apply.`,
+        message: `Agent "${displayAgentId}" uses ACP harness model "${harnessModel}" from ${path}. Its Max native default is "${nativeRef}". Explicit native session, utility, and subagent model selections still apply.`,
       });
     }
     return findings;

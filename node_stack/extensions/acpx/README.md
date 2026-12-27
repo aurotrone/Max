@@ -1,13 +1,13 @@
-# @aurotrone/acpx
+# @max/acpx
 
-Official ACP runtime backend for Aurotrone.
+Official ACP runtime backend for Max.
 
-ACPx lets Aurotrone run external coding harnesses through the Agent Client Protocol while Aurotrone still owns sessions, channels, delivery, permissions, and Gateway state.
+ACPx lets Max run external coding harnesses through the Agent Client Protocol while Max still owns sessions, channels, delivery, permissions, and Gateway state.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/acpx
+max plugins install @max/acpx
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -23,7 +23,7 @@ to regenerate wrappers written by an older plugin version.
 - ACP-backed agent runtime sessions.
 - Built-in ACPX harness targets, including `grok-build` for the Grok Build CLI.
 - Plugin-owned session and transport management.
-- MCP bridge helpers for Aurotrone tools and plugin tools.
+- MCP bridge helpers for Max tools and plugin tools.
 - Static runtime assets used by the ACP process bridge.
 
 ACPX reuses a one-shot session's recorded conversation when the agent supports
@@ -34,7 +34,7 @@ Completion releases the worker; reset and deletion prevent reuse.
 
 Install GitHub Copilot CLI, Google Antigravity CLI, Grok Build, Kilo Code, Mistral Vibe, OpenCode, Pi ACP, Qoder CLI, or Qwen Code and complete its login on the Gateway host,
 then refresh the model catalog. Choose one of its models to use that agent in ordinary chat.
-The agent owns its credentials; Aurotrone keeps the conversation transcript and asks for approval
+The agent owns its credentials; Max keeps the conversation transcript and asks for approval
 when the agent requests permission. Pi does not request tool approval unless an extension adds it.
 The same selection works in the web app and channels.
 
@@ -52,16 +52,16 @@ executables; it does not prove that an agent is logged in or can serve a model.
 
 For GitHub Copilot CLI, run `copilot login` under the Gateway's OS account before refreshing
 the catalog. Copilot owns GitHub authentication, model access, and plan usage. Its explicitly
-configured BYOK providers remain CLI-owned and can incur separate API charges; Aurotrone does
+configured BYOK providers remain CLI-owned and can incur separate API charges; Max does
 not select a BYOK route for it. See the
-[Copilot setup and billing notes](https://docs.aurotrone.ai/tools/acp-agents-setup#github-copilot-cli-in-native-chat).
+[Copilot setup and billing notes](https://docs.max.ai/tools/acp-agents-setup#github-copilot-cli-in-native-chat).
 
 Grok Build uses the installed `grok agent stdio` command and its own login and model catalog.
-See [Grok Build setup](https://docs.aurotrone.ai/tools/acp-agents-setup#grok-build-in-native-chat).
+See [Grok Build setup](https://docs.max.ai/tools/acp-agents-setup#grok-build-in-native-chat).
 
 Native picker runtimes run on the Gateway host and use the native app's permissions.
-Aurotrone checks that execution choice before dispatching a chat turn; ACP runners do not
-implement Aurotrone sandboxing or workspace-only filesystem confinement.
+Max checks that execution choice before dispatching a chat turn; ACP runners do not
+implement Max sandboxing or workspace-only filesystem confinement.
 
 When optional chat restrictions cannot be enforced, an administrator can choose
 **Continue for this session** to use the native app's permissions. This grants Full Access
@@ -71,7 +71,7 @@ Confirming a model selection without a pending message does not send anything.
 
 A creator-role-required sandbox cannot be removed, and remote execution placement
 is not supported. Choose a compatible runtime when those boundaries must remain.
-Aurotrone's Read Only, Guarded, and Workspace permission modes are not supported
+Max's Read Only, Guarded, and Workspace permission modes are not supported
 by these native runtimes.
 
 Native tool permission requests still require their one-shot approval. Once approved,
@@ -83,19 +83,19 @@ the native process's own filesystem access.
 Mistral Vibe uses the `vibe-acp` executable shipped with Vibe. Set up Vibe as
 the Gateway user and make `vibe-acp` available on its `PATH`. The picker lists
 models advertised by Vibe, not the direct Mistral API catalog. See the
-[Vibe setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#mistral-vibe-in-native-chat).
+[Vibe setup notes](https://docs.max.ai/tools/acp-agents-setup#mistral-vibe-in-native-chat).
 
 Qoder uses the pinned `qodercli --acp` launcher. Make `qodercli` available on `PATH`
 for the Gateway's OS account. Qoder owns its login, account model catalog, custom
 providers, and billing. See the
-[Qoder setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#qoder-cli-in-native-chat).
+[Qoder setup notes](https://docs.max.ai/tools/acp-agents-setup#qoder-cli-in-native-chat).
 
 Antigravity runs as `agy acp` when the Antigravity CLI (1.5 or later) is on `PATH`; it uses the
 CLI's own Google sign-in (`agy acp --login`) and account model catalog.
 Without the CLI on `PATH`, the standalone `agy_acp_server.par` runtime from the ACP registry
 (`agy_acp_server.exe` on Windows) is the fallback, with its own sign-in. A configured
 `agents.antigravity` command replaces both. See the
-[Antigravity setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#google-antigravity-in-native-chat).
+[Antigravity setup notes](https://docs.max.ai/tools/acp-agents-setup#google-antigravity-in-native-chat).
 
 Catalog refresh closes its local connection. The native agent owns any history it creates.
 Reset and deletion close the local session and prevent its reuse, including after a Gateway restart.
@@ -105,8 +105,8 @@ Native history stays with the agent; these operations do not delete it.
 
 Use the ACP docs for harness-specific setup, permission modes, and model/runtime selection:
 
-- https://docs.aurotrone.ai/tools/acp-agents-setup
-- https://docs.aurotrone.ai/tools/acp-agents
+- https://docs.max.ai/tools/acp-agents-setup
+- https://docs.max.ai/tools/acp-agents
 
 `grok-build` is an agent target (`agentId: "grok-build"`), not the xAI model id
 `xai/grok-build-0.1`. The target launches the installed Grok Build CLI through
@@ -115,5 +115,5 @@ Use the ACP docs for harness-specific setup, permission modes, and model/runtime
 ## Package
 
 - Plugin id: `acpx`
-- Package: `@aurotrone/acpx`
-- Minimum Aurotrone host: `2026.4.25`
+- Package: `@max/acpx`
+- Minimum Max host: `2026.4.25`

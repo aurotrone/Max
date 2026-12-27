@@ -1,9 +1,9 @@
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { createSessionWorkerExecutionSource } from "../../config/sessions/session-worker-execution-source.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AgentDatabaseExecutionScope } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { AgentDatabaseExecutionScope } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { resolveTrajectoryArchiveDatabase } from "../../trajectory/runtime-archive-scope.js";
 import {
   maintainTrajectoryLogs,
@@ -63,7 +63,7 @@ function archiveRequest(acknowledge: boolean): GatewayRequestHandler {
     try {
       authority.assertPreparationCurrent();
       const database = resolveTrajectoryArchiveDatabase(config.session?.store, agentId);
-      const execution = await captureAurotroneAgentDatabaseExecutionAsync(database);
+      const execution = await captureMaxAgentDatabaseExecutionAsync(database);
       try {
         const now = Date.now();
         const assertCurrent = () => {
@@ -75,7 +75,7 @@ function archiveRequest(acknowledge: boolean): GatewayRequestHandler {
           operation: (worker: AgentDatabaseExecutionScope) => Promise<T>,
         ) => {
           assertCurrent();
-          const result = await runAurotroneAgentWorkerWrite(database, () =>
+          const result = await runMaxAgentWorkerWrite(database, () =>
             execution.runExisting(source, operation),
           );
           if (result === undefined) {
@@ -88,7 +88,7 @@ function archiveRequest(acknowledge: boolean): GatewayRequestHandler {
         assertCurrent();
         let result;
         if (acknowledge && typeof cursor === "number") {
-          const path = resolveAurotroneAgentSqlitePath(database);
+          const path = resolveMaxAgentSqlitePath(database);
           const runs = await scanTrajectoryLogs(path);
           const candidate = runs.find((run) => run.cursor === cursor);
           const ack = (logged: boolean) =>

@@ -59,7 +59,7 @@ async function replayGh(
     clock?: Parameters<typeof runWatcher>[3];
   } = {},
 ) {
-  return withTempDir("aurotrone-watch-pr-ci-replay-", async (root) => {
+  return withTempDir("max-watch-pr-ci-replay-", async (root) => {
     const callsPath = join(root, "calls.jsonl");
     writeFileSync(callsPath, "");
     const result = await runWatcher(
@@ -130,14 +130,14 @@ async function replayPlaceholder(
   }
   const result = await replayGh(
     `
-const runPath = "repos/aurotrone/aurotrone/actions/runs/33155056361";
-const scanned = calls.some((call) => call[1]?.startsWith("repos/aurotrone/aurotrone/actions/jobs/"));
+const runPath = "repos/max/Max/actions/runs/33155056361";
+const scanned = calls.some((call) => call[1]?.startsWith("repos/max/Max/actions/jobs/"));
 const currentGraphql = scanned && fixture.afterAliasScan !== undefined ? fixture.afterAliasScan : fixture.graphql;
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
 }
-else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) {
+else if (args.includes("repos/max/Max/pulls/42")) {
   const pr = currentGraphql.data.repository.pullRequest;
   value = {
     state: pr.state === "MERGED" ? "closed" : pr.state.toLowerCase(),
@@ -176,10 +176,10 @@ else if (args[1]?.includes("/commits/") && args[1].includes("/check-suites?")) {
   const latest_check_runs_count = currentGraphql.data.repository.pullRequest.statusCheckRollup.contexts.nodes.length;
   value = { total_count: 1, check_suites: [{ id: fixture.run.check_suite_id, head_sha: fixture.run.head_sha, status: "completed", conclusion: "success", latest_check_runs_count }] };
 }
-else if (args[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs?head_sha=")) {
+else if (args[1]?.startsWith("repos/max/Max/actions/runs?head_sha=")) {
   value = { total_count: 1, workflow_runs: [{ ...fixture.run, event: "pull_request" }] };
 }
-else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) value = { workflow_runs: [fixture.run] };
+else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) value = { workflow_runs: [fixture.run] };
 else if (args[1] === runPath) {
   const reads = calls.filter((call) => call[1] === runPath).length;
   value = fixture.runSnapshots?.[Math.min(reads, fixture.runSnapshots.length - 1)] ?? fixture.run;
@@ -189,7 +189,7 @@ else if (args[1]?.startsWith(runPath + "/attempts/3/jobs?per_page=100&page=")) {
   value = (fixture.jobPages ?? [fixture.jobs])[page - 1];
   if (value === undefined) throw new Error("missing attempt jobs page");
 }
-else if (args[1]?.startsWith("repos/aurotrone/aurotrone/actions/jobs/")) {
+else if (args[1]?.startsWith("repos/max/Max/actions/jobs/")) {
   const jobIds = ${JSON.stringify(fixture.directJobs.map((job) => job.id))};
   const jobId = Number(args[1].split("/").at(-1));
   if (fixture.delayFirstAlias && jobId === jobIds[0]) {
@@ -254,17 +254,17 @@ const pr = {
   ...(runReads >= 2 ? ${JSON.stringify(afterRun)} : {}),
 };
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
-} else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) {
+} else if (args.includes("repos/max/Max/pulls/42")) {
   value = { state: "open", mergeable: true, head: { sha: "${sha}" } };
-} else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) {
+} else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) {
   value = { workflow_runs: [{ ...identity, id: 201, check_suite_id: 20_000 },
     ...(${supersededFailure} ? [{ ...identity, id: 100, check_suite_id: 10_000 }] : [])] };
 } else if (args[0] === "run" && args[1] === "view") {
   const completed = ${runStatus === "completed"} || (${supersededFailure} && runReads >= ${completeAfter});
   value = { status: completed ? "completed" : ${JSON.stringify(runStatus)}, conclusion: completed ? "success" : null };
-} else if (args[1] === "repos/aurotrone/aurotrone/actions/runs/100") {
+} else if (args[1] === "repos/max/Max/actions/runs/100") {
   value = { ...identity, id: 100, check_suite_id: 10_000 };
 } else if (args[0] === "api" && args[1] === "graphql") {
   if (args.some((arg) => arg.includes("checkRunCountsByState"))) {
@@ -374,12 +374,12 @@ const checkPages = current.checkPages ?? [{ total_count: 1, check_runs: [${JSON.
 const page = Number(new URLSearchParams(args[1]?.split("?")[1]).get("page") ?? 1);
 const collected = calls.some((call) => call[1]?.includes("/check-suites?"));
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
-} else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) {
+} else if (args.includes("repos/max/Max/pulls/42")) {
   value = { state: "open", merged_at: null, mergeable: true, head: { sha: "${sha}" },
     ...(collected ? current.afterCollection : {}) };
-} else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) {
+} else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) {
   value = { workflow_runs: [run] };
 } else if (args[0] === "run" && args[1] === "view") {
   const reads = calls.filter((call) => call[0] === "run" && call[1] === "view").length;
@@ -393,7 +393,7 @@ if (args[0] === "browse") {
   value = checkPages[page - 1];
 } else if (args[1]?.includes("/status?")) {
   value = (current.statusPages ?? [{ sha: "${sha}", state: "pending", total_count: 0, statuses: [] }])[page - 1];
-} else if (args[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs?head_sha=")) {
+} else if (args[1]?.startsWith("repos/max/Max/actions/runs?head_sha=")) {
   value = (current.runPages ?? [{ total_count: 1, workflow_runs: [run] }])[page - 1];
 } else if (args[1]?.includes("/check-suites?")) {
   const checks = checkPages.flatMap((page) => page.check_runs);
@@ -416,7 +416,7 @@ describe("watch-pr-ci", () => {
     expect(parseArgs(["42", sha])).toEqual({
       pr: 42,
       headSha: sha,
-      repo: "aurotrone/aurotrone",
+      repo: "max/Max",
       attachTimeout: 900,
       timeout: undefined,
       interval: 120,
@@ -477,14 +477,14 @@ describe("watch-pr-ci", () => {
       const result = await runWatcher(
         `#!/usr/bin/env bash
 case "$1 $2" in
-  "browse "*) printf 'https://github.com/aurotrone/aurotrone\\n' ;;
+  "browse "*) printf 'https://github.com/max/Max\\n' ;;
   "api --hostname")
-    if [ "$4" = "repos/aurotrone/aurotrone/actions/runs/201" ]; then
+    if [ "$4" = "repos/max/Max/actions/runs/201" ]; then
       printf 'HTTP/2 200 OK\\r\\n\\r\\n{"id":201,"head_sha":"${sha}","run_attempt":1,"status":"completed","conclusion":"success"}\\n'
       exit 0
     fi
-    if [ "$4" != "repos/aurotrone/aurotrone/pulls/42" ]; then exit 2; fi
-    printf '{"state":"open","html_url":"https://github.com/aurotrone/aurotrone/pull/42","mergeable":true,"head":{"sha":"${sha}"}}\\n'
+    if [ "$4" != "repos/max/Max/pulls/42" ]; then exit 2; fi
+    printf '{"state":"open","html_url":"https://github.com/max/Max/pull/42","mergeable":true,"head":{"sha":"${sha}"}}\\n'
     ;;
   "api --method")
     case " $* " in
@@ -531,15 +531,15 @@ esac
     const result = await replayGh(
       `
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
-} else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) {
-  value = { state: "open", html_url: "https://github.com/aurotrone/aurotrone/pull/42", mergeable: true, head: { sha: ${JSON.stringify(sha)} } };
-} else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) {
+} else if (args.includes("repos/max/Max/pulls/42")) {
+  value = { state: "open", html_url: "https://github.com/max/Max/pull/42", mergeable: true, head: { sha: ${JSON.stringify(sha)} } };
+} else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) {
   value = { workflow_runs: [{ id: 201 }] };
 } else if (args[0] === "run" && args[1] === "view") {
   value = { status: "queued", conclusion: null };
-} else if (args.includes("repos/aurotrone/aurotrone/actions/runs/201")) {
+} else if (args.includes("repos/max/Max/actions/runs/201")) {
   value = { id: 201, head_sha: "${sha}", run_attempt: 1, status: "queued", conclusion: null };
 } else if (args.some(arg => arg.includes("/attempts/1/jobs?"))) {
   value = ${JSON.stringify({ total_count: jobs?.length, jobs })};
@@ -619,7 +619,7 @@ if (args[0] === "browse") {
       inheritedNotifier = false,
       host = "github.com",
     }) => {
-      await withTempDir("aurotrone-watch-pr-ci-rest-", async (root) => {
+      await withTempDir("max-watch-pr-ci-rest-", async (root) => {
         const callsPath = join(root, "calls.jsonl");
         const repo = "fixture-owner/fixture-repo";
         const pullPath = `repos/${repo}/pulls/42`;
@@ -633,7 +633,7 @@ if (args[0] === "browse") {
           ghProgram(
             callsPath,
             `
-if (${inheritedNotifier} && process.env.AUROTRONE_PR_LOCK_NOTIFY_FD !== undefined) throw new Error("unexpected inherited PR notifier");
+if (${inheritedNotifier} && process.env.MAX_PR_LOCK_NOTIFY_FD !== undefined) throw new Error("unexpected inherited PR notifier");
 const pullPath = ${JSON.stringify(pullPath)};
 const reads = calls.filter((call) => call.includes(pullPath)).length;
 if (${notifier} && (args[0] === "browse" || args.includes(pullPath))) fs.writeSync(3, args[0] + "\\n");
@@ -674,9 +674,9 @@ if (args[0] === "browse") {
           sha,
           ["--repo", repo, "--completion", "ci-run", "--timeout", "1"],
           slowQuota ? { readClock: readClockPath } : slowPr ? "wall" : "poll",
-          notifier ? { AUROTRONE_PR_LOCK_NOTIFY_FD: "3" } : {},
+          notifier ? { MAX_PR_LOCK_NOTIFY_FD: "3" } : {},
           notifierPath,
-          inheritedNotifier ? { ...process.env, AUROTRONE_PR_LOCK_NOTIFY_FD: "3" } : undefined,
+          inheritedNotifier ? { ...process.env, MAX_PR_LOCK_NOTIFY_FD: "3" } : undefined,
         );
         expectRun(result, exitCode, output);
         const calls = readCalls(callsPath);
@@ -751,7 +751,7 @@ if (args[0] === "browse") {
         if (exitCode === 0) {
           expect(result.stdout.match(/STATUS rollup=pending/g)).toHaveLength(2);
           expect(result.stdout).toContain("\nGREEN");
-          expect(result.calls.at(-1)).toContain("repos/aurotrone/aurotrone/pulls/42");
+          expect(result.calls.at(-1)).toContain("repos/max/Max/pulls/42");
         } else {
           expect(result.stdout).not.toContain("\nGREEN");
         }
@@ -884,7 +884,7 @@ if (args[0] === "browse") {
       expect(checks.length).toBeGreaterThanOrEqual(3);
       expect(checks.every((call) => call.includes("Cache-Control: max-age=0"))).toBe(true);
       expect(checks.some((call) => call[1]?.endsWith("page=2"))).toBe(true);
-      expect(result.calls.at(-1)).toContain("repos/aurotrone/aurotrone/pulls/42");
+      expect(result.calls.at(-1)).toContain("repos/max/Max/pulls/42");
       expect(result.calls.some((call) => call[1]?.includes("/actions/runs?head_sha="))).toBe(false);
     });
 
@@ -1125,11 +1125,11 @@ if (phase === ${JSON.stringify(phase)}) {
 const args = process.argv.slice(2);
 let value;
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
 }
-else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) value = { state: "open", mergeable: true, head: { sha: "${sha}" } };
-else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) value = { workflow_runs: [{ id: 201 }] };
+else if (args.includes("repos/max/Max/pulls/42")) value = { state: "open", mergeable: true, head: { sha: "${sha}" } };
+else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) value = { workflow_runs: [{ id: 201 }] };
 else if (args[0] === "run" && args[1] === "view") {
   fs.writeFileSync(marker, "");
   value = { status: "in_progress", conclusion: null };
@@ -1200,9 +1200,9 @@ console.log(JSON.stringify(value));
         const result = await replayGh(
           `
 const run = { id: 201, workflow_id: 10, check_suite_id: 20_000, event: "pull_request", head_sha: "${sha}", pull_requests: [{ number: 42, head: { sha: "${sha}" } }], status: "completed", conclusion: fixture.cancelledCi ? "cancelled" : "success" };
-if (args[0] === "browse") { console.log("https://github.com/aurotrone/aurotrone"); process.exit(0); }
-else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) value = { state: "open", merged_at: null, mergeable: true, head: { sha: "${sha}" } };
-else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) value = { workflow_runs: [run] };
+if (args[0] === "browse") { console.log("https://github.com/max/Max"); process.exit(0); }
+else if (args.includes("repos/max/Max/pulls/42")) value = { state: "open", merged_at: null, mergeable: true, head: { sha: "${sha}" } };
+else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) value = { workflow_runs: [run] };
 else if (args[0] === "run" && args[1] === "view") value = run;
 else if (args[1] === "graphql") {
   const query = args.find(arg => arg.startsWith("query=")) ?? "";
@@ -1225,7 +1225,7 @@ else if (args[1] === "graphql") {
           expect(result.stdout).toContain("rollup=pending");
           expect(
             result.calls.some((call) =>
-              call[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs/"),
+              call[1]?.startsWith("repos/max/Max/actions/runs/"),
             ),
           ).toBe(false);
         }
@@ -1696,18 +1696,18 @@ else if (args[1] === "graphql") {
         }
         const result = await replayGh(
           `
-const metadataRead = calls.some((call) => call[1] === "repos/aurotrone/aurotrone/actions/runs/100");
+const metadataRead = calls.some((call) => call[1] === "repos/max/Max/actions/runs/100");
 const pr = { ...${JSON.stringify(pr)}, ...(metadataRead ? ${JSON.stringify(afterMetadata ?? {})} : {}) };
 if (metadataRead && ${Boolean(afterMetadataState)}) pr.statusCheckRollup.state = ${JSON.stringify(afterMetadataState)};
 const runs = ${JSON.stringify(listedRuns)};
 const previousRuns = ${JSON.stringify(previousRuns)};
 if (args[0] === "browse") {
-  console.log("https://github.com/aurotrone/aurotrone");
+  console.log("https://github.com/max/Max");
   process.exit(0);
 }
-else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) {
-  if (${slowWatchPr} && calls.some((call) => call.includes("repos/aurotrone/aurotrone/pulls/42"))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000);
-  value = { state: pr.state.toLowerCase(), html_url: "https://github.com/aurotrone/aurotrone/pull/42", mergeable: pr.mergeable, head: { sha: pr.headRefOid } };
+else if (args.includes("repos/max/Max/pulls/42")) {
+  if (${slowWatchPr} && calls.some((call) => call.includes("repos/max/Max/pulls/42"))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000);
+  value = { state: pr.state.toLowerCase(), html_url: "https://github.com/max/Max/pull/42", mergeable: pr.mergeable, head: { sha: pr.headRefOid } };
 }
 else if (args[0] === "run" && args[1] === "view") {
   if (${slowFinalRun} && calls.some((call) => call[0] === "run" && call[1] === "view")) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000);
@@ -1723,8 +1723,8 @@ else if (${completion !== "ci-run"} && args[0] === "api" && args[1] === "graphql
   if (args.some((arg) => arg.includes("checkRunCountsByState"))) pr.statusCheckRollup.contexts = {};
   value = { data: { repository: { pullRequest: pr } } };
 }
-else if (args.includes("repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs")) value = { total_count: ${olderRunOutsidePage ? 21 : 2}, workflow_runs: runs };
-else if (args[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs/")) {
+else if (args.includes("repos/max/Max/actions/workflows/ci.yml/runs")) value = { total_count: ${olderRunOutsidePage ? 21 : 2}, workflow_runs: runs };
+else if (args[1]?.startsWith("repos/max/Max/actions/runs/")) {
   if (${slowMetadata}) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000);
   value = previousRuns[100 - Number(args[1].split("/").at(-1))] ?? runs.find((run) => run.id === Number(args[1].split("/").at(-1)));
   if (args[1].endsWith("/201") && calls.some((call) => call[1] === args[1])) value = { ...value, ...${JSON.stringify(successorAfterFirstRead ?? {})} };
@@ -1744,7 +1744,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
         expectRun(result, exitCode, `ATTACHED run=${expectedRun}`);
         expect(result.stdout).toContain(output);
         expect(
-          result.calls.filter((call) => call[1] === "repos/aurotrone/aurotrone/actions/runs/100"),
+          result.calls.filter((call) => call[1] === "repos/max/Max/actions/runs/100"),
         ).toHaveLength(
           (securityWorkflow && !hiddenContexts) ||
             (olderRunOutsidePage && expectedMetadataReads > 0)
@@ -1752,7 +1752,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
             : 0,
         );
         const metadataReads = result.calls.filter((call) =>
-          call[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs/"),
+          call[1]?.startsWith("repos/max/Max/actions/runs/"),
         );
         expect(metadataReads).toHaveLength(
           securityWorkflow
@@ -1768,7 +1768,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
           if (call[0] === "run" && call[1] === "view") {
             readsThisPoll = 0;
           }
-          if (call[1]?.startsWith("repos/aurotrone/aurotrone/actions/runs/")) {
+          if (call[1]?.startsWith("repos/max/Max/actions/runs/")) {
             readsThisPoll += 1;
           }
           expect(readsThisPoll).toBeLessThanOrEqual(32);
@@ -1808,7 +1808,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
             .toSorted((left, right) => left - right),
         ).toEqual(fixture.directJobs.map((job) => job.id).toSorted((left, right) => left - right));
         const finalEvidenceRead = calls.findLastIndex(
-          (call) => call[1] === "repos/aurotrone/aurotrone/actions/runs/33155056361",
+          (call) => call[1] === "repos/max/Max/actions/runs/33155056361",
         );
         expect(finalEvidenceRead).toBeGreaterThan(
           calls.findLastIndex((call) => call[1]?.includes("/actions/jobs/")),
@@ -1822,7 +1822,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
         if (rest) {
           expect(calls.filter((call) => call[1] === "graphql")).toHaveLength(1);
         }
-        expect(calls.at(-1)).toContain("repos/aurotrone/aurotrone/pulls/42");
+        expect(calls.at(-1)).toContain("repos/max/Max/pulls/42");
         expect(calls.at(-1)).toContain("Cache-Control: max-age=0");
       },
     );
@@ -2000,7 +2000,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
         ),
       });
       expectBlocked(result);
-      expect(result.calls).toContain('"repos/aurotrone/aurotrone/actions/jobs/98802098786"');
+      expect(result.calls).toContain('"repos/max/Max/actions/jobs/98802098786"');
     });
 
     it.each([
@@ -2016,7 +2016,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
         ),
       });
       expectBlocked(result);
-      expect(result.calls).toContain('"repos/aurotrone/aurotrone/actions/jobs/98802098559"');
+      expect(result.calls).toContain('"repos/max/Max/actions/jobs/98802098559"');
     });
 
     it("rejects a newer rerun attempt after collecting REST alias evidence", async () => {
@@ -2030,7 +2030,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
         watchTimeout: 5,
       });
       expectBlocked(result, 16, "\nGREEN");
-      expect(result.calls).toContain('"repos/aurotrone/aurotrone/actions/jobs/98802098786"');
+      expect(result.calls).toContain('"repos/max/Max/actions/jobs/98802098786"');
       expect(
         result.calls.split("\n").filter((call) => call.startsWith('["api","graphql",')),
       ).toHaveLength(1);
@@ -2057,7 +2057,7 @@ else throw new Error("unexpected gh invocation: " + JSON.stringify(args));
       expectBlocked(result);
       const runReads = result.calls
         .split("\n")
-        .filter((call) => call.includes('"repos/aurotrone/aurotrone/actions/runs/33155056361"'));
+        .filter((call) => call.includes('"repos/max/Max/actions/runs/33155056361"'));
       expect(runReads.length).toBeGreaterThanOrEqual(2);
     });
 

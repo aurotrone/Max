@@ -9,7 +9,7 @@ import {
   listenLoopback,
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { resolvePendingFinalDeliveryCompletion } from "../auto-reply/reply/pending-final-delivery.js";
 import { cliRecoveryEntrypoints } from "../cli/cli-entrypoint.test-support.js";
@@ -19,7 +19,7 @@ import { getRuntimeConfig } from "../config/config.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { computeBackoffMs } from "../infra/delivery-recovery.shared.js";
 import { migrateLegacyDesktopStreamOptOuts } from "../infra/device-pairing-node-desktop-migration.js";
@@ -37,19 +37,19 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 import { withSecureTestNodeCommand } from "../secrets/test-node-command.test-support.js";
 import type { SessionsUsageResult } from "../shared/usage-types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../state/max-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { writeSinkPlugin } from "./gateway.sessions-send-provenance.transport.test-support.js";
 import {
@@ -66,9 +66,9 @@ import { startGatewayServer } from "./server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
 import { startClaimedGateway } from "./test-helpers.listener.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
-const DSN_ENV = "AUROTRONE_PGPREP_BOOTSTRAP_DSN";
+const DSN_ENV = "MAX_PGPREP_BOOTSTRAP_DSN";
 const PREFIX = `pgprep_boot_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const PREFS_PATH = "/synthetic/postgres-bootstrap";
 
@@ -101,7 +101,7 @@ async function bootstrap() {
 
 describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => {
   const client = new pg.Client({ connectionString: connection });
-  let state: AurotroneTestState | undefined;
+  let state: MaxTestState | undefined;
 
   beforeAll(() => client.connect());
   afterAll(() => client.end());
@@ -134,20 +134,20 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
     }
   });
 
-  async function fixture(dsn = connection ?? "", execCommand?: string): Promise<AurotroneTestState> {
-    state = await createAurotroneTestState({
+  async function fixture(dsn = connection ?? "", execCommand?: string): Promise<MaxTestState> {
+    state = await createMaxTestState({
       label: "gateway-postgres-bootstrap",
       env: {
         [DSN_ENV]: dsn,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_GATEWAY_RESTART_TRACE: "0",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_RESTART_TRACE: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "1",
         VITEST: "1",
       },
     });
@@ -170,10 +170,10 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
                   command: execCommand,
                   args: [
                     "-e",
-                    "process.stdin.resume(); require('node:fs').appendFileSync(process.env.AUROTRONE_PGPREP_EXEC_CALLS, 'resolved\\n'); process.stdout.write(process.env.AUROTRONE_PGPREP_BOOTSTRAP_DSN)",
+                    "process.stdin.resume(); require('node:fs').appendFileSync(process.env.MAX_PGPREP_EXEC_CALLS, 'resolved\\n'); process.stdout.write(process.env.MAX_PGPREP_BOOTSTRAP_DSN)",
                   ],
                   passEnv: [DSN_ENV],
-                  env: { AUROTRONE_PGPREP_EXEC_CALLS: state.path("exec-calls.log") },
+                  env: { MAX_PGPREP_EXEC_CALLS: state.path("exec-calls.log") },
                   jsonOnly: false,
                 },
               },
@@ -222,15 +222,15 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
           ...process.env,
           ...current.env,
           ...(engine === "sqlite"
-            ? { AUROTRONE_CONFIG_PATH: sqliteConfigPath, AUROTRONE_STATE_DIR: current.path("sqlite") }
+            ? { MAX_CONFIG_PATH: sqliteConfigPath, MAX_STATE_DIR: current.path("sqlite") }
             : {}),
           NODE_ENV: undefined,
           NODE_OPTIONS: undefined,
           VITEST: undefined,
           VITEST_POOL_ID: undefined,
           VITEST_WORKER_ID: undefined,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_HIDE_BANNER: "1",
+          MAX_NO_RESPAWN: "1",
+          MAX_HIDE_BANNER: "1",
         },
       });
       const output = `${result.stdout}\n${result.stderr}`;
@@ -249,7 +249,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       expect(await fs.readFile(current.configPath, "utf8")).not.toContain(connection);
       expect(anchor.namespace).toMatch(new RegExp(`^${PREFIX}_state_[a-f0-9]{16}$`, "u"));
       const metadata = await queryRows(
-        `SELECT store_id FROM ${quoteIdentifier(anchor.namespace)}.aurotrone_schema_meta WHERE store = $1`,
+        `SELECT store_id FROM ${quoteIdentifier(anchor.namespace)}.max_schema_meta WHERE store = $1`,
         ["state"],
       );
       expect(metadata).toEqual([{ store_id: anchor.storeId }]);
@@ -284,13 +284,13 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       } finally {
         await workers.store.close();
       }
-      const context = captureAurotroneStateWorkerContext({ env: current.env });
+      const context = captureMaxStateWorkerContext({ env: current.env });
       await withEnvAsync({ [DSN_ENV]: "postgresql://127.0.0.1:1/unreachable" }, async () => {
-        await executeAurotroneStateWorker(context, {
+        await executeMaxStateWorker(context, {
           type: "machineState.write",
           input: { key: "tts.prefsPath", value: PREFS_PATH },
         });
-        const read = await executeExistingAurotroneStateRead(
+        const read = await executeExistingMaxStateRead(
           { env: current.env },
           { type: "tts.prefsPath" },
           { context },
@@ -353,7 +353,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       resources.defer(() => closeHttpServer(server));
       const nodeExecutable = resolveTestNodeExecPath();
       const gatewayPrefix = [nodeExecutable];
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "postgres-final-receipt-crash",
         signal,
         entrypoint: resolveRuntimeWorkerArgv(
@@ -363,10 +363,10 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
         gatewayCommandPrefix: gatewayPrefix,
         env: {
           [DSN_ENV]: connection,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_GATEWAY_RESTART_TRACE: "0",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_NO_RESPAWN: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_GATEWAY_RESTART_TRACE: "0",
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_NO_RESPAWN: "1",
           NODE_DISABLE_COMPILE_CACHE: "1",
         },
         config: {
@@ -386,7 +386,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       const current = instance.state;
       current.applyEnv();
       const sinkPlugin = await writeSinkPlugin(current.workspaceDir, `${serverUrl}/sink`);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...JSON.parse(await fs.readFile(current.configPath, "utf8")),
         agents: {
           defaults: {
@@ -419,7 +419,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       } finally {
         await preflight.pluginCache?.[Symbol.asyncDispose]();
       }
-      await closeAurotroneAgentDatabasesAsync(current.stateDir);
+      await closeMaxAgentDatabasesAsync(current.stateDir);
       await closeStateDatabaseForTest();
       const bootstrapAnchor = await readPostgresAnchor(current);
       if (!bootstrapAnchor) {
@@ -437,7 +437,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       const scope = {
         agentId: "main",
         sessionKey,
-        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: current.env }),
+        storePath: resolveMaxAgentSqlitePath({ agentId: "main", env: current.env }),
       };
       const payloads = [{ text: summary }];
       const context = { channel: "telegram", to: target, accountId: "default" };
@@ -456,7 +456,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
         completion.deliveryId,
         current.stateDir,
       );
-      await closeAurotroneAgentDatabasesAsync(current.stateDir);
+      await closeMaxAgentDatabasesAsync(current.stateDir);
       await closeStateDatabaseForTest();
       gatewayPrefix.push(
         "--import",
@@ -470,7 +470,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       const anchor = await readPostgresAnchor(current);
       const agentAnchor = await readPostgresAnchor(
         current,
-        resolveAurotroneAgentSqlitePath({ agentId: "main", env: current.env }),
+        resolveMaxAgentSqlitePath({ agentId: "main", env: current.env }),
       );
       if (!anchor || !agentAnchor) {
         throw new Error("Gateway final delivery did not persist both PostgreSQL anchors");
@@ -596,7 +596,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       agentId: "main",
       sessionKey,
       sessionId,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: current.env }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "main", env: current.env }),
     };
     const at = Date.now() - 3_600_000;
     await replaceSessionEntry(scope, { sessionId, updatedAt: at });
@@ -623,7 +623,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
 
   it("hot-reloads the agent roster with PostgreSQL shared state", async () => {
     const current = await fixture();
-    await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: "0" }, async () => {
+    await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: "0" }, async () => {
       await using resources = new AsyncDisposableStack();
       const claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       const token = "postgres-bootstrap-synthetic-token";
@@ -665,7 +665,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
 
   it("refuses existing SQLite data and directs the operator to the port command", async () => {
     const current = await fixture();
-    const pathname = resolveAurotroneStateSqlitePath(current.env);
+    const pathname = resolveMaxStateSqlitePath(current.env);
     await fs.mkdir(current.statePath("state"), { recursive: true });
     {
       using original = openNodeSqliteDatabase(pathname);
@@ -673,7 +673,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL shared-state bootstrap", () => 
       original.prepare("INSERT INTO existing_data (value) VALUES (?)").run("preserved");
     }
 
-    await expect(bootstrap()).rejects.toThrow(/existing SQLite[\s\S]*aurotrone database port/iu);
+    await expect(bootstrap()).rejects.toThrow(/existing SQLite[\s\S]*max database port/iu);
     await closeStateDatabaseForTest();
     expect(await readPostgresAnchor(current)).toBeUndefined();
     using unchanged = openNodeSqliteDatabase(pathname, { readOnly: true });

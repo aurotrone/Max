@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatPluginConfigIssue } from "aurotrone/plugin-sdk/extension-shared";
+import { formatPluginConfigIssue } from "max/plugin-sdk/extension-shared";
 import {
   resolvePackageRuntimeProcessEntrypointUrl,
   resolveRuntimeWorkerArgv,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/process-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { splitCommandParts } from "./command-line.js";
 import { AcpxPluginConfigSchema } from "./config-schema.js";
 import type {
@@ -22,13 +22,13 @@ import type {
 export { type ResolvedAcpxPluginConfig } from "./config-schema.js";
 
 const MANAGED_MCP_BRIDGES = [
-  ["pluginToolsMcpBridge", "aurotrone-plugin-tools", "pluginToolsServe"],
-  ["openAuroToolsMcpBridge", "aurotrone-tools", "aurotroneToolsServe"],
+  ["pluginToolsMcpBridge", "max-plugin-tools", "pluginToolsServe"],
+  ["openAuroToolsMcpBridge", "max-tools", "maxToolsServe"],
 ] as const;
 
 function isAcpxPluginRoot(dir: string): boolean {
   return (
-    fs.existsSync(path.join(dir, "aurotrone.plugin.json")) &&
+    fs.existsSync(path.join(dir, "max.plugin.json")) &&
     fs.existsSync(path.join(dir, "package.json"))
   );
 }
@@ -65,7 +65,7 @@ function resolveRepoAcpxPluginRoot(currentRoot: string): string | null {
   return isAcpxPluginRoot(workspaceRoot) ? workspaceRoot : null;
 }
 
-function resolveAcpxPluginRootFromAurotroneLayout(moduleUrl: string): string | null {
+function resolveAcpxPluginRootFromMaxLayout(moduleUrl: string): string | null {
   let cursor = path.dirname(fileURLToPath(moduleUrl));
   for (let i = 0; i < 5; i += 1) {
     const candidates = [
@@ -91,7 +91,7 @@ export function resolveAcpxPluginRoot(moduleUrl: string = import.meta.url): stri
   return (
     resolveWorkspaceAcpxPluginRoot(resolvedRoot) ??
     resolveRepoAcpxPluginRoot(resolvedRoot) ??
-    resolveAcpxPluginRootFromAurotroneLayout(moduleUrl) ??
+    resolveAcpxPluginRootFromMaxLayout(moduleUrl) ??
     resolvedRoot
   );
 }
@@ -99,7 +99,7 @@ export function resolveAcpxPluginRoot(moduleUrl: string = import.meta.url): stri
 const DEFAULT_PERMISSION_MODE: AcpxPermissionMode = "approve-reads";
 const DEFAULT_NON_INTERACTIVE_POLICY: AcpxNonInteractivePermissionPolicy = "fail";
 
-export function resolveAurotroneRoot(currentRoot: string): string {
+export function resolveMaxRoot(currentRoot: string): string {
   if (
     path.basename(currentRoot) === "acpx" &&
     path.basename(path.dirname(currentRoot)) === "extensions"
@@ -128,7 +128,7 @@ function resolveHostPackageRoot(argv1: string | undefined): string | null {
       const manifest: unknown = JSON.parse(
         fs.readFileSync(path.join(cursor, "package.json"), "utf8"),
       );
-      if (isRecord(manifest) && manifest.name === "aurotrone") {
+      if (isRecord(manifest) && manifest.name === "max") {
         return cursor;
       }
     } catch {}
@@ -141,11 +141,11 @@ function resolveHostPackageRoot(argv1: string | undefined): string | null {
 }
 
 function resolveManagedToolsMcpServerConfig(
-  entryPoint: "pluginToolsServe" | "aurotroneToolsServe",
+  entryPoint: "pluginToolsServe" | "maxToolsServe",
   moduleUrl: string = import.meta.url,
 ): McpServerConfig {
   const pluginRoot = resolveAcpxPluginRoot(moduleUrl);
-  const openAuroRoot = resolveAurotroneRoot(pluginRoot);
+  const openAuroRoot = resolveMaxRoot(pluginRoot);
   const entry = resolvePackageRuntimeProcessEntrypointUrl(entryPoint, openAuroRoot);
   return {
     command: process.execPath,

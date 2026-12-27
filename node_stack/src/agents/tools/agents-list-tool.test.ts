@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAgentsListTool } from "./agents-list-tool.js";
 
-const loadConfigMock = vi.fn<() => AurotroneConfig>();
-type AgentsConfig = NonNullable<AurotroneConfig["agents"]>;
+const loadConfigMock = vi.fn<() => MaxConfig>();
+type AgentsConfig = NonNullable<MaxConfig["agents"]>;
 function configureAgents(
   defaults: AgentsConfig["defaults"],
   entries: AgentsConfig["entries"] = { main: {} },
@@ -124,7 +124,7 @@ describe("agents_list tool", () => {
       agents: {
         entries: { main: { subagents: { allowAgents: ["stale"] } } },
       },
-    } satisfies AurotroneConfig);
+    } satisfies MaxConfig);
 
     await expectAgents([]);
   });

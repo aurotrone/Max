@@ -2,7 +2,7 @@
 import { emptyConfig, ttsMocks } from "./dispatch-from-config.shared.test-harness.js";
 import path from "node:path";
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -228,7 +228,7 @@ describe("source completion", () => {
             "../../config/sessions/session-accessor.js",
           )
         : undefined;
-      const storePath = path.join(tempDirs.make("aurotrone-source-completion-"), "sessions.json");
+      const storePath = path.join(tempDirs.make("max-source-completion-"), "sessions.json");
       const preparedScope = actualSessions
         ? { storePath, sessionKey: "agent:main:discord:direct:source-completion" }
         : undefined;

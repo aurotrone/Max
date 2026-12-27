@@ -1,5 +1,5 @@
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { buildApprovalResolutionRef } from "../infra/approval-resolution-ref.js";
 import {
   executeSqliteQuerySync,
@@ -10,10 +10,10 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   matchesOperatorApprovalSelection,
   type OperatorApprovalExecSelection,
@@ -62,7 +62,7 @@ const ensureExecutionIdentitySchema = createSqliteSchemaEnsurer(
 
 export function insertOperatorApprovalInDatabase(params: {
   approval: NewOperatorApproval;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): InsertOperatorApprovalResult {
   const input = params.approval;
   const id = requireApprovalId(input.id);
@@ -98,7 +98,7 @@ export function insertOperatorApprovalInDatabase(params: {
   };
   const executionIdentityBinding = normalizeExecutionIdentityBinding(input);
 
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
     const pruned = executeSqliteQuerySync(
       database.db,
@@ -225,10 +225,10 @@ export function getOperatorApprovalDetailedInDatabase(params: {
   id: string;
   allowTransportRef?: boolean;
   nowMs?: number;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): GetOperatorApprovalResult {
   const locator = requireApprovalId(params.id);
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = params.allowTransportRef
       ? selectOperatorApprovalRowByLocator(database, locator)
@@ -375,9 +375,9 @@ export function readOperatorApprovalReplayInDatabase(
 }
 
 export function listPendingOperatorApprovalsInDatabase(
-  params: PendingApprovalInput & { databaseOptions?: AurotroneStateDatabaseOptions } = {},
+  params: PendingApprovalInput & { databaseOptions?: MaxStateDatabaseOptions } = {},
 ): OperatorApprovalRecord[] {
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     const { records, corrupt } = readPendingOperatorApprovalsInDatabase(
       { ...params, nowMs },

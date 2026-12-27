@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { logWarn } from "../../logger.js";
 import { formatErrorMessage } from "../errors.js";
 import { resolveEnvHttpProxyAgentOptions } from "./proxy-env.js";
@@ -9,7 +9,7 @@ import {
   loadUndiciRuntimeDeps,
 } from "./undici-runtime.js";
 
-const PROXY_FETCH_PROXY_URL = Symbol.for("aurotrone.proxyFetch.proxyUrl");
+const PROXY_FETCH_PROXY_URL = Symbol.for("max.proxyFetch.proxyUrl");
 type ProxyFetchWithMetadata = typeof fetch & {
   [PROXY_FETCH_PROXY_URL]?: string;
 };

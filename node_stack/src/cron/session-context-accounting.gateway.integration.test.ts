@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { resolveCompactionThreshold } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { resolveCompactionThreshold } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { isCompactionSummaryRequest } from "../../test/helpers/compaction-summary-request.js";
 import { writeOpenAiResponsesItem } from "../../test/helpers/openai-responses-item.test-support.js";
@@ -18,7 +18,7 @@ import type { GatewaySessionRow, SessionsListResult } from "../gateway/session-u
 import { disconnectGatewayClient, startGatewayWithClient } from "../gateway/test-helpers.e2e.js";
 import { createAuthorityGatewayTestEnv } from "../gateway/test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "../gateway/test-openai-responses-model.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import type { CronRunLogEntry } from "./run-log-types.js";
 import type { CronJob } from "./types.js";
@@ -29,10 +29,10 @@ it(
   "publishes completed and growing scheduled context through sessions.list",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "scheduled-context-accounting",
-        env: { ...createAuthorityGatewayTestEnv(), AUROTRONE_SKIP_CRON: undefined },
+        env: { ...createAuthorityGatewayTestEnv(), MAX_SKIP_CRON: undefined },
       },
       async (state) => {
         const shortKey = "agent:main:scheduled-accounting";
@@ -233,7 +233,7 @@ it(
                 providers: {
                   [provider.providerId]: {
                     ...provider.config,
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     request: { allowPrivateNetwork: true },
                   },
                 },

@@ -1,5 +1,5 @@
 import { assertDoctorServiceSelection } from "../../commands/doctor-service-repair-policy.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withGatewayServiceOperationLock } from "../../daemon/service-operation-lock.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -51,13 +51,13 @@ import type {
 } from "./update-finalization-lifecycle.js";
 
 function stoppedGatewayGuidance(reason: string, env: NodeJS.ProcessEnv): string {
-  return `Gateway service remains stopped: ${reason}. After resolving this, start it with \`${formatCliCommand("aurotrone gateway start", env)}\`, then check \`${formatCliCommand("aurotrone gateway status --deep", env)}\`.`;
+  return `Gateway service remains stopped: ${reason}. After resolving this, start it with \`${formatCliCommand("max gateway start", env)}\`, then check \`${formatCliCommand("max gateway status --deep", env)}\`.`;
 }
 
 export async function verifyRecordedDataAtRisk(params: {
   marks: readonly RecordedDataAtRisk[];
   repairRunId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   json: boolean;
   phase: UpdateFinalizationPhase;
@@ -150,7 +150,7 @@ export async function restoreRepairGateway(params: {
   originalRunId: string;
   repairRunId: string;
   root: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   json: boolean;
   phase: UpdateFinalizationPhase;
@@ -184,7 +184,7 @@ export async function restoreRepairGateway(params: {
       const pending = findUpdateGatewayStop(listUpdateRuns({ limit: 100 }, { env }));
       if (!pending || pending.runId !== originalRunId) {
         throw new Error(
-          "Recovered update's Gateway stop intent changed. Run aurotrone gateway status --deep.",
+          "Recovered update's Gateway stop intent changed. Run max gateway status --deep.",
         );
       }
       return pending;
@@ -195,7 +195,7 @@ export async function restoreRepairGateway(params: {
       const dataAtRisk = risk();
       if (dataAtRisk) {
         throw new Error(
-          `Update ${originalRunId} recorded data at risk (${dataAtRisk}) that this repair did not verify; the Gateway was not started. Run \`${formatCliCommand("aurotrone update repair", env)}\` again.`,
+          `Update ${originalRunId} recorded data at risk (${dataAtRisk}) that this repair did not verify; the Gateway was not started. Run \`${formatCliCommand("max update repair", env)}\` again.`,
         );
       }
     };
@@ -243,7 +243,7 @@ export async function restoreRepairGateway(params: {
         );
         if (readPendingStop().started) {
           throw new Error(
-            "Recovered update's Gateway stop intent changed. Run aurotrone gateway status --deep.",
+            "Recovered update's Gateway stop intent changed. Run max gateway status --deep.",
           );
         }
         assertCurrent();
@@ -296,7 +296,7 @@ export async function restoreRepairGateway(params: {
     }
     if (health.outcome !== "ready") {
       throw new Error(
-        `Gateway recovery was not verified: ${renderRestartDiagnostics(health).join(" ")} Run aurotrone gateway status --deep.`,
+        `Gateway recovery was not verified: ${renderRestartDiagnostics(health).join(" ")} Run max gateway status --deep.`,
       );
     }
     return { restart, verification };
@@ -308,7 +308,7 @@ export async function restoreRepairGateway(params: {
       return { restart: false, warning: stoppedGatewayGuidance(error.message, env) };
     }
     throw new Error(
-      `Gateway recovery after update repair failed: ${formatErrorMessage(error)}. After resolving the failure, start it with \`${formatCliCommand("aurotrone gateway start", env)}\`, then check \`${formatCliCommand("aurotrone gateway status --deep", env)}\`.`,
+      `Gateway recovery after update repair failed: ${formatErrorMessage(error)}. After resolving the failure, start it with \`${formatCliCommand("max gateway start", env)}\`, then check \`${formatCliCommand("max gateway status --deep", env)}\`.`,
       { cause: error },
     );
   });

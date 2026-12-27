@@ -2,33 +2,33 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
-import type { AurotronePluginServiceContext } from "../runtime-api.js";
+import type { MaxPluginServiceContext } from "../runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./empty-keyed-store.test-support.js";
 import { fixtureSession, ownerAgentScript } from "./runtime-process.test-support.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 import { createAcpxRuntimeService } from "./service.js";
 
-const HOST_SECRET = "AUROTRONE_GATEWAY_TOKEN";
-const WATCHED = [HOST_SECRET, "AUROTRONE_ACPX_PROOF_KEPT", "TOKIO_WORKER_THREADS", "PATH"];
+const HOST_SECRET = "MAX_GATEWAY_TOKEN";
+const WATCHED = [HOST_SECRET, "MAX_ACPX_PROOF_KEPT", "TOKIO_WORKER_THREADS", "PATH"];
 
 it.each([
   [{}, WATCHED],
   [{ agentProcessEnvBlock: [HOST_SECRET] }, WATCHED.slice(1)],
   [{ agentProcessEnvAllow: [HOST_SECRET], agentProcessEnvBlock: [HOST_SECRET] }, WATCHED.slice(2)],
 ])("ACP agents inherit only permitted Gateway env with %j", async (envConfig, expected) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "acpx-service-env",
       env: {
         CODEX_HOME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: undefined,
-        AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "1",
+        MAX_SKIP_ACPX_RUNTIME: undefined,
+        MAX_SKIP_ACPX_RUNTIME_PROBE: undefined,
+        MAX_ACPX_RUNTIME_STARTUP_PROBE: "1",
         TOKIO_WORKER_THREADS: undefined,
         [HOST_SECRET]: ["fake", "gateway", randomUUID()].join("-"),
-        AUROTRONE_ACPX_PROOF_KEPT: "1",
+        MAX_ACPX_PROOF_KEPT: "1",
       },
     },
     async (state) => {
@@ -44,7 +44,7 @@ await fs.appendFile(${JSON.stringify(launches)}, JSON.stringify(watched.filter((
 await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 `,
       );
-      const ctx: AurotronePluginServiceContext = {
+      const ctx: MaxPluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: state.root,
         config: {},

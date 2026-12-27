@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { afterEach, expect } from "vitest";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { createSqliteAcpEventLedger, type AcpEventLedger } from "./event-ledger.js";
 
@@ -14,8 +14,8 @@ type TestAcpLedgerHandle = {
 const testLedgerHandles: TestAcpLedgerHandle[] = [];
 
 export function createTestAcpEventLedger(): AcpEventLedger {
-  const tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-acp-ledger-")));
-  const databasePath = path.join(tempDir, "aurotrone.sqlite");
+  const tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-acp-ledger-")));
+  const databasePath = path.join(tempDir, "max.sqlite");
   testLedgerHandles.push({ tempDir });
   return createSqliteAcpEventLedger({ path: databasePath });
 }
@@ -23,12 +23,12 @@ export function createTestAcpEventLedger(): AcpEventLedger {
 export async function withTestAcpEventLedgerDatabase<T>(
   fn: (paths: { databasePath: string }) => T | Promise<T>,
 ): Promise<T> {
-  return await withTestDir({ prefix: "aurotrone-acp-ledger-" }, async (dir) => {
-    const databasePath = path.join(dir, "aurotrone.sqlite");
+  return await withTestDir({ prefix: "max-acp-ledger-" }, async (dir) => {
+    const databasePath = path.join(dir, "max.sqlite");
     try {
       return await fn({ databasePath });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     }
   });
 }
@@ -41,7 +41,7 @@ async function closeTestAcpEventLedgers(): Promise<void> {
   }
   for (const { tempDir } of handles) {
     try {
-      await closeAurotroneStateDatabaseByPathAsync(path.join(tempDir, "aurotrone.sqlite"));
+      await closeMaxStateDatabaseByPathAsync(path.join(tempDir, "max.sqlite"));
       fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
     } catch (error) {
       errors.push(error);

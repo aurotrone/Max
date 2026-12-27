@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 it("captures New Session failures before closing their contexts and starting the next test", (context) => {
   const run = Promise.resolve().then(async () => {
     context.signal.throwIfAborted();
-    // aurotrone-temp-dir: allow retain native-fork evidence when process-tree shutdown fails.
+    // max-temp-dir: allow retain native-fork evidence when process-tree shutdown fails.
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "new-session-context-"));
     let joined = false;
     try {
@@ -99,9 +99,9 @@ export default defineConfig({
           PATH: process.env.PATH,
           HOME: path.join(root, "home"),
           USERPROFILE: path.join(root, "home"),
-          AUROTRONE_HOME: path.join(root, "home"),
-          AUROTRONE_STATE_DIR: path.join(root, "home/.aurotrone"),
-          AUROTRONE_UI_E2E_DIAGNOSTIC_DIR: diagnostics,
+          MAX_HOME: path.join(root, "home"),
+          MAX_STATE_DIR: path.join(root, "home/.max"),
+          MAX_UI_E2E_DIAGNOSTIC_DIR: diagnostics,
           CI: "true",
           NO_COLOR: "1",
         },

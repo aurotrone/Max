@@ -2,9 +2,9 @@ import path from "node:path";
 import { vi } from "vitest";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
 import * as configModule from "../config/config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { RuntimeEnv } from "../runtime.js";
 
@@ -14,31 +14,31 @@ type ConfigSnapshot = {
   path: string;
   hash: string | null;
   parsed: unknown;
-  sourceConfigBeforeMigrations?: AurotroneConfigWithLegacyRoster;
-  config: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig;
+  sourceConfigBeforeMigrations?: MaxConfigWithLegacyRoster;
+  config: MaxConfig;
+  sourceConfig: MaxConfig;
+  runtimeConfig?: MaxConfig;
   issues: Array<{ path?: string; message: string }>;
 };
 
 export type CommitTransform = (
-  currentConfig: AurotroneConfig,
+  currentConfig: MaxConfig,
   context: {
     previousHash: string | null;
     snapshot: ConfigSnapshot;
     attempt: number;
   },
 ) =>
-  | { nextConfig: AurotroneConfig; result?: unknown }
-  | Promise<{ nextConfig: AurotroneConfig; result?: unknown }>;
+  | { nextConfig: MaxConfig; result?: unknown }
+  | Promise<{ nextConfig: MaxConfig; result?: unknown }>;
 
 const mocks = vi.hoisted(() => ({
   state: {
     initialSnapshot: {} as ConfigSnapshot,
-    commitConfig: {} as AurotroneConfig,
+    commitConfig: {} as MaxConfig,
     commitSnapshot: {} as ConfigSnapshot,
     commitPreviousHash: "probe" as string | null,
-    persistedConfig: undefined as AurotroneConfig | undefined,
+    persistedConfig: undefined as MaxConfig | undefined,
   },
   events: [] as string[],
   readSnapshot: vi.fn<() => Promise<ConfigSnapshot>>(),
@@ -75,7 +75,7 @@ vi.mock("../wizard/setup.shared.js", async (importOriginal) => ({
 }));
 
 vi.mock("../commands/onboard-helpers.js", () => ({
-  applyWizardMetadata: (config: AurotroneConfig) => ({
+  applyWizardMetadata: (config: MaxConfig) => ({
     ...config,
     wizard: {
       ...config.wizard,
@@ -111,7 +111,7 @@ vi.mock("../infra/exec-approvals.js", () => ({
 
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
-  resolveAgentDir: (config: AurotroneConfig, agentId: string) =>
+  resolveAgentDir: (config: MaxConfig, agentId: string) =>
     resolveAgentEntry(config, agentId)?.agentDir ?? `/agents/${agentId}`,
 }));
 
@@ -127,15 +127,15 @@ export const runtime: RuntimeEnv = {
 
 export function snapshot(
   hash: string | null,
-  sourceConfig: AurotroneConfigWithLegacyRoster,
-  runtimeConfig: AurotroneConfig = materializeRuntimeConfig(sourceConfig, {
+  sourceConfig: MaxConfigWithLegacyRoster,
+  runtimeConfig: MaxConfig = materializeRuntimeConfig(sourceConfig, {
     manifestRegistry: { plugins: [] },
   }),
 ): ConfigSnapshot {
   return {
     exists: hash !== null,
     valid: true,
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     hash,
     parsed: structuredClone(sourceConfig),
     sourceConfigBeforeMigrations: structuredClone(sourceConfig),
@@ -198,7 +198,7 @@ export function committed(
   mocks.state.persistedConfig = config;
   return {
     nextConfig: config,
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     previousHash,
     persistedHash: "persisted",
     result: result.result,
@@ -206,9 +206,9 @@ export function committed(
 }
 
 export function materializePluginDefaults(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginMetadataSnapshot: ReturnType<typeof codexPluginMetadataSnapshot>,
-): AurotroneConfig {
+): MaxConfig {
   const result = configModule.validateConfigObjectWithPlugins(config, { pluginMetadataSnapshot });
   if (!result.ok) {
     throw new Error(result.issues[0]?.message ?? "test config failed validation");
@@ -220,18 +220,18 @@ export function baseParams(
   overrides: Partial<Parameters<typeof import("./setup-apply.js").applySystemAgentSetup>[0]> = {},
 ) {
   return {
-    workspace: "/tmp/aurotrone-workspace",
+    workspace: "/tmp/max-workspace",
     surface: "gateway" as const,
     runtime,
     ...overrides,
   };
 }
 
-export function mainAgentModelConfig(model = "openai/gpt-5.5"): AurotroneConfig {
+export function mainAgentModelConfig(model = "openai/gpt-5.5"): MaxConfig {
   return { agents: { defaults: { model }, entries: { main: {} } } };
 }
 
-export function setSetupCommitState(config: AurotroneConfig, initialSnapshot: ConfigSnapshot): void {
+export function setSetupCommitState(config: MaxConfig, initialSnapshot: ConfigSnapshot): void {
   mocks.state.initialSnapshot = initialSnapshot;
   mocks.state.commitConfig = config;
   mocks.state.commitSnapshot = initialSnapshot;
@@ -240,7 +240,7 @@ export function setSetupCommitState(config: AurotroneConfig, initialSnapshot: Co
 export function resetSetupApplyMocks(): void {
   vi.resetAllMocks();
   mocks.events.length = 0;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: { model: { primary: "openai/gpt-5.5" } },
       entries: { main: {} },

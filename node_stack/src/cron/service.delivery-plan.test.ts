@@ -6,7 +6,7 @@ import {
   withCronServiceForTest,
 } from "./service.test-harness.js";
 
-const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-cron-delivery-" });
+const { makeStorePath } = createCronStoreHarness({ prefix: "max-cron-delivery-" });
 
 it("records delivered delivery without a duplicate relay", async () => {
   await withCronServiceForTest(

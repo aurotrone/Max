@@ -6,7 +6,7 @@ import {
   createRuntimeConfigReader,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as agentTools from "./agent-tools.async.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 import { createAgentHarnessHostCapabilities } from "./harness/host-capability.js";
@@ -34,19 +34,19 @@ import {
 
 const fixture = usePreparedModelRuntimeHarness({ label: "prepared-model-runtime" });
 const { mocks } = fixture;
-const prepare = (config: AurotroneConfig) =>
+const prepare = (config: MaxConfig) =>
   prepareModelRuntimeSnapshot(fixture.agentInput("default", config));
 const dispatch = () => loadPublishedGatewayReplyDispatchRuntime({ agentId: "default" });
-const hotConfig = (): AurotroneConfig => ({ gateway: { reload: { mode: "hot" } } });
+const hotConfig = (): MaxConfig => ({ gateway: { reload: { mode: "hot" } } });
 const publish = (
   config: Parameters<typeof refreshPreparedModelRuntimeSnapshots>[0],
   options: Parameters<typeof refreshPreparedModelRuntimeSnapshots>[1] = {},
 ) => refreshPreparedModelRuntimeSnapshots(config, { gatewayLifecycle: true, ...options });
-async function expectPublished(config: AurotroneConfig) {
+async function expectPublished(config: MaxConfig) {
   await expect(prepare(config)).resolves.toMatchObject({ config });
   await expect(dispatch()).resolves.toMatchObject({ agentId: "default", config });
 }
-function expectOwner(reader: Awaited<ReturnType<typeof prepare>>, config: AurotroneConfig) {
+function expectOwner(reader: Awaited<ReturnType<typeof prepare>>, config: MaxConfig) {
   expect(resolvePublishedModelCatalogOwner(reader)).toMatchObject({
     agentId: "default",
     workspaceDir: "/tmp/unused-workspace",
@@ -56,7 +56,7 @@ function expectOwner(reader: Awaited<ReturnType<typeof prepare>>, config: Aurotr
 
 function holdPublication(
   resources: AsyncDisposableStack,
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Parameters<typeof publish>[1] = {},
 ) {
   const gate = createEnteredGate();
@@ -77,7 +77,7 @@ describe("prepared model runtime config stamps", () => {
   });
 
   it("keeps Gateway policy live through startup publication and config stamps", async () => {
-    const initial: AurotroneConfig = { tools: { aurotrone: { autoApproveChanges: true } } };
+    const initial: MaxConfig = { tools: { max: { autoApproveChanges: true } } };
     clearRuntimeConfigSnapshot();
     try {
       await publish(initial, { catalogMode: "static" });
@@ -104,7 +104,7 @@ describe("prepared model runtime config stamps", () => {
         },
         { catalogMode: "static", pluginGeneration: runtime.pluginGeneration },
       );
-      const revoked = { tools: { aurotrone: { autoApproveChanges: false } } };
+      const revoked = { tools: { max: { autoApproveChanges: false } } };
       setRuntimeConfigSnapshot(revoked);
       expect(getPreparedModelRuntimePolicyConfigReader(lease.snapshot)!()).toBe(revoked);
     } finally {
@@ -115,7 +115,7 @@ describe("prepared model runtime config stamps", () => {
   it.each(["live-first", "scoped-first"] as const)(
     "shares model inventory without sharing admitted policy: %s",
     async (order) => {
-      const live = { tools: { aurotrone: { autoApproveChanges: true } } };
+      const live = { tools: { max: { autoApproveChanges: true } } };
       const scoped = structuredClone(live);
       clearRuntimeConfigSnapshot();
       const readScoped = createRuntimeConfigReader(scoped);
@@ -126,16 +126,16 @@ describe("prepared model runtime config stamps", () => {
         await using first = await acquireReadOnlyPreparedModelRuntime(
           order === "live-first" ? liveInput : scopedInput,
         );
-        const builds = mocks.ensureAurotroneModelsJson.mock.calls.length;
+        const builds = mocks.ensureMaxModelsJson.mock.calls.length;
         await using second = await acquireReadOnlyPreparedModelRuntime(
           order === "live-first" ? scopedInput : liveInput,
         );
-        expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(builds);
+        expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(builds);
         expect(second.snapshot.config).toBe(first.snapshot.config);
         expect(second.snapshot.observationConfig).toBe(first.snapshot.observationConfig);
         const liveLease = order === "live-first" ? first : second;
         const scopedLease = order === "scoped-first" ? first : second;
-        const revoked = { tools: { aurotrone: { autoApproveChanges: false } } };
+        const revoked = { tools: { max: { autoApproveChanges: false } } };
         setRuntimeConfigSnapshot(revoked);
         expect(getPreparedModelRuntimePolicyConfigReader(liveLease.snapshot)!()).toBe(revoked);
         expect(getPreparedModelRuntimePolicyConfigReader(scopedLease.snapshot)!()).toBe(scoped);
@@ -146,7 +146,7 @@ describe("prepared model runtime config stamps", () => {
         });
         const host = createAgentHarnessHostCapabilities({ attempt, pluginId: "codex" });
         using build = vi
-          .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
+          .spyOn(agentTools, "createMaxCodingToolsInternalAsync")
           .mockResolvedValue([]);
         try {
           await host.capabilities.createToolSurfaceAsync!({ config: structuredClone(live) });
@@ -195,14 +195,14 @@ describe("prepared model runtime config stamps", () => {
     await expect(loadPreparedModelRuntimeAuth(advanced, { providerIds: [] })).resolves.toEqual(
       loadedAuth,
     );
-    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
+    expect(mocks.ensureMaxModelsJson).toHaveBeenCalledOnce();
     await expect(dispatch()).resolves.toMatchObject({ config: nextConfig });
   });
 
   it("keeps native observation and selection facts on their discovery config after a stamp advances", async () => {
     const runtime = "native-observation-fixture";
     const row = { provider: "custom", id: "model", name: "Native model", nativeRuntime: runtime };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: "custom/model",
@@ -212,7 +212,7 @@ describe("prepared model runtime config stamps", () => {
       plugins: { entries: { [runtime]: { config: { home: "synthetic-home" } } } },
     };
     const observations = new WeakMap<
-      AurotroneConfig,
+      MaxConfig,
       { agentDir: string; workspaceDir: string; pluginConfig: unknown }
     >();
     const loadModelCatalog = vi.fn(async (params: AgentHarnessModelCatalogParams) => {
@@ -280,7 +280,7 @@ describe("prepared model runtime config stamps", () => {
 
   it("resolves startup config inside the serialized publication", async () => {
     const nextConfig = hotConfig();
-    let currentConfig: AurotroneConfig = {};
+    let currentConfig: MaxConfig = {};
 
     const publication = publish(() => currentConfig);
     currentConfig = nextConfig;
@@ -364,7 +364,7 @@ describe("prepared model runtime config stamps", () => {
     await vi.waitFor(() => expect(readerSettled).toHaveBeenCalledWith(expect.any(Error)));
     await reader;
     await publish(nextConfig);
-    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(2);
+    expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(2);
     await expectPublished(nextConfig);
   });
 
@@ -372,7 +372,7 @@ describe("prepared model runtime config stamps", () => {
     const nextConfig = hotConfig();
     await publish({});
     const authRefresh = createEnteredGate();
-    mocks.ensureAurotroneModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
+    mocks.ensureMaxModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
       await authRefresh.wait();
       return {};
     });
@@ -386,7 +386,7 @@ describe("prepared model runtime config stamps", () => {
 
       const snapshot = await prepare(nextConfig);
       expectOwner(snapshot, nextConfig);
-      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(2);
+      expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(2);
     } finally {
       authRefresh.release();
       await Promise.allSettled([dispatch()]);

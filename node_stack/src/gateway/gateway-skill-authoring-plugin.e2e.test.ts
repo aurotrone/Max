@@ -12,7 +12,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
@@ -54,7 +54,7 @@ import {
   commitSkillChange,
   SkillAuthoringError,
   writeSkillFile,
-} from "aurotrone/plugin-sdk/skill-authoring-runtime";
+} from "max/plugin-sdk/skill-authoring-runtime";
 
 export default {
   id: ${JSON.stringify(pluginId)},
@@ -215,17 +215,17 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "aurotrone-gw-skill-authoring-",
+      prefix: "max-gw-skill-authoring-",
     });
-    vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
+    vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
     const token = nextGatewayId("skill-authoring-token");
     const eventsFile = path.join(tempHome, "skill-changed.jsonl");
     const pauseFile = path.join(tempHome, "revoke-pause.txt");
     const writePlugin = async (id: string, manifest: Record<string, unknown>, source: string) => {
-      const dir = path.join(workspaceDir, ".aurotrone", "extensions", id);
+      const dir = path.join(workspaceDir, ".max", "extensions", id);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(
-        path.join(dir, "aurotrone.plugin.json"),
+        path.join(dir, "max.plugin.json"),
         JSON.stringify({
           id,
           activation: { onStartup: true },
@@ -245,7 +245,7 @@ it(
       { agentSkillsDir: "other-skills" },
       `export default { id: ${JSON.stringify(OTHER_PLUGIN_ID)}, register() {} };\n`,
     );
-    deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
+    deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
     await shareCoreWithWorkshopPluginForTest();
     await writePlugin(
       NOROOT_PLUGIN_ID,
@@ -342,7 +342,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,
@@ -364,7 +364,7 @@ it(
         gateway: { auth: { mode: "token", token } },
       };
       await fs.writeFile(configPath, JSON.stringify(cfg, null, 2) + "\n");
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+      setTestEnvValue("MAX_CONFIG_PATH", configPath);
       clearRuntimeConfigSnapshot();
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       const { port } = portClaim;
@@ -419,7 +419,7 @@ it(
         expect(outputs[1]).toContain("SKILL_REFUSED path_escape");
         expect(outputs[2]).toContain("SKILL_REFUSED no_skills_root");
 
-        const agentDir = path.join(tempHome, ".aurotrone", "agents", "main", "agent");
+        const agentDir = path.join(tempHome, ".max", "agents", "main", "agent");
         const skillDir = path.join(agentDir, "proof-skills", SKILL_NAME);
         await expect(fs.readFile(path.join(skillDir, "SKILL.md"), "utf8")).resolves.toBe(SKILL_MD);
         await expect(fs.stat(path.join(agentDir, "other-skills"))).rejects.toMatchObject({

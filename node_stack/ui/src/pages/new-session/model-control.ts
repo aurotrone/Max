@@ -1,5 +1,5 @@
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
-import type { UserModelAccount } from "@aurotrone/gateway-protocol";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
+import type { UserModelAccount } from "@max/gateway-protocol";
 import type {
   CyberAccessProgram,
   GatewayAgentRow,

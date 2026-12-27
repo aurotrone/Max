@@ -9,7 +9,7 @@ workspace roots.
 import {
   readLocalFileFromRoots,
   resolveLocalPathFromRootsSync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 ## Input shape
@@ -50,7 +50,7 @@ type LocalRootsPathResult = {
 For an existing upload:
 
 ```ts
-import { resolveLocalPathFromRootsSync } from "@aurotrone/fs-safe/advanced";
+import { resolveLocalPathFromRootsSync } from "@max/fs-safe/advanced";
 
 const r = resolveLocalPathFromRootsSync({
   filePath: "/srv/uploads/photo.jpg",
@@ -127,7 +127,7 @@ import {
   isWindowsNetworkPath,
   safeFileURLToPath,
   trySafeFileURLToPath,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 - `safeFileURLToPath(fileUrl)` parses a local file URL and refuses remote hosts

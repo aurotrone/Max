@@ -82,33 +82,33 @@ const runScript = (script, env, bundledShard) =>
 
 const startedAt = Date.now();
 let status = await runScript("scripts/e2e/plugins-docker.sh", {
-  AUROTRONE_PLUGINS_E2E_AUROHUB: "1",
-  AUROTRONE_PLUGINS_E2E_LIVE_AUROHUB: "0",
+  MAX_PLUGINS_E2E_AUROHUB: "1",
+  MAX_PLUGINS_E2E_LIVE_AUROHUB: "0",
 });
 missingMarkers.push(...requiredMarkers.filter((marker) => !seenMarkers.has(marker)));
 if (status === 0) {
   const { env } = process;
   const script = "scripts/e2e/bundled-plugin-install-uninstall-docker.sh";
   if (
-    env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_TOTAL ||
-    env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX ||
-    env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS ||
-    env.AUROTRONE_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE
+    env.MAX_BUNDLED_PLUGIN_SWEEP_TOTAL ||
+    env.MAX_BUNDLED_PLUGIN_SWEEP_INDEX ||
+    env.MAX_BUNDLED_PLUGIN_SWEEP_IDS ||
+    env.MAX_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE
   ) {
-    status = await runScript(script, {}, env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX ?? "0");
+    status = await runScript(script, {}, env.MAX_BUNDLED_PLUGIN_SWEEP_INDEX ?? "0");
   } else {
     const image =
-      env.AUROTRONE_PLUGINS_E2E_IMAGE || env.AUROTRONE_DOCKER_E2E_IMAGE || "aurotrone-plugins-e2e";
+      env.MAX_PLUGINS_E2E_IMAGE || env.MAX_DOCKER_E2E_IMAGE || "max-plugins-e2e";
     const results = await Promise.all(
       [0, 1].map((index) =>
         runScript(
           script,
           {
-            AUROTRONE_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE: image,
-            AUROTRONE_SKIP_DOCKER_BUILD: "1",
-            AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-            AUROTRONE_BUNDLED_PLUGIN_SWEEP_TOTAL: "2",
-            AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX: String(index),
+            MAX_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE: image,
+            MAX_SKIP_DOCKER_BUILD: "1",
+            MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+            MAX_BUNDLED_PLUGIN_SWEEP_TOTAL: "2",
+            MAX_BUNDLED_PLUGIN_SWEEP_INDEX: String(index),
           },
           index,
         ),

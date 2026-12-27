@@ -1,20 +1,20 @@
 import "./process-reaper.test-support.js";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { runExec } from "max/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AUROTRONE_ACPX_LEASE_ID_ARG, AUROTRONE_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
+import { MAX_ACPX_LEASE_ID_ARG, MAX_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
 import {
-  cleanupAurotroneOwnedAcpxPendingLease,
-  cleanupAurotroneOwnedAcpxProcessTree,
-  reapStaleAurotroneOwnedAcpxOrphans,
+  cleanupMaxOwnedAcpxPendingLease,
+  cleanupMaxOwnedAcpxProcessTree,
+  reapStaleMaxOwnedAcpxOrphans,
 } from "./process-reaper.js";
 const { mockAcpxProcessSystem } = await import("./process-reaper.test-support.js");
 type AcpxProcessSystemFixture = import("./process-reaper.test-support.js").AcpxProcessSystemFixture;
 
 const WRAPPER_ROOT = "/tmp/owner's state/acpx";
 const CODEX_WRAPPER_COMMAND = `node ${WRAPPER_ROOT}/codex-acp-wrapper.mjs`;
-const CODEX_WRAPPER_COMMAND_WITH_LEASE = `${CODEX_WRAPPER_COMMAND} --label owner's-choice ${AUROTRONE_ACPX_LEASE_ID_ARG} lease-1 ${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} gateway-1`;
+const CODEX_WRAPPER_COMMAND_WITH_LEASE = `${CODEX_WRAPPER_COMMAND} --label owner's-choice ${MAX_ACPX_LEASE_ID_ARG} lease-1 ${MAX_GATEWAY_INSTANCE_ID_ARG} gateway-1`;
 const runExecMock = vi.mocked(runExec);
 
 it.each(["inspection", "grace"])(
@@ -38,7 +38,7 @@ it.each(["inspection", "grace"])(
         await release.promise;
       },
     });
-    const pending = cleanupAurotroneOwnedAcpxProcessTree({
+    const pending = cleanupMaxOwnedAcpxProcessTree({
       rootPid: 101,
       wrapperRoot: WRAPPER_ROOT,
       assertCurrent: () => {
@@ -58,11 +58,11 @@ it.each(["inspection", "grace"])(
 );
 const CLAUDE_WRAPPER_COMMAND = `node ${WRAPPER_ROOT}/claude-agent-acp-wrapper.mjs`;
 const PLUGIN_DEPS_CODEX_COMMAND =
-  "node /tmp/aurotrone/plugin-runtime-deps/node_modules/@agentclientprotocol/codex-acp/dist/index.js";
+  "node /tmp/max/plugin-runtime-deps/node_modules/@agentclientprotocol/codex-acp/dist/index.js";
 const PLUGIN_DEPS_CODEX_APP_SERVER_COMMAND =
-  "node /tmp/aurotrone/plugin-runtime-deps/node_modules/@openai/codex/bin/codex.js app-server";
+  "node /tmp/max/plugin-runtime-deps/node_modules/@openai/codex/bin/codex.js app-server";
 const PLUGIN_DEPS_CODEX_PLATFORM_COMMAND =
-  "/tmp/aurotrone/plugin-runtime-deps/node_modules/@openai/codex-linux-x64/vendor/codex app-server";
+  "/tmp/max/plugin-runtime-deps/node_modules/@openai/codex-linux-x64/vendor/codex app-server";
 const LOCAL_NODE_MODULES_CODEX_COMMAND = `node ${path.resolve(
   "node_modules/@agentclientprotocol/codex-acp/dist/index.js",
 )}`;
@@ -90,9 +90,9 @@ function cleanupDeps(processes: AcpxProcessInfo[]) {
 
 function cleanupTree(
   rootPid: number,
-  overrides: Parameters<typeof cleanupAurotroneOwnedAcpxProcessTree>[0] = {},
+  overrides: Parameters<typeof cleanupMaxOwnedAcpxProcessTree>[0] = {},
 ) {
-  return cleanupAurotroneOwnedAcpxProcessTree({
+  return cleanupMaxOwnedAcpxProcessTree({
     rootPid,
     rootCommand: CODEX_WRAPPER_COMMAND,
     wrapperRoot: WRAPPER_ROOT,
@@ -101,7 +101,7 @@ function cleanupTree(
 }
 
 function cleanupPendingLease() {
-  return cleanupAurotroneOwnedAcpxPendingLease({
+  return cleanupMaxOwnedAcpxPendingLease({
     leaseId: "lease-1",
     gatewayInstanceId: "gateway-1",
     wrapperRoot: WRAPPER_ROOT,
@@ -150,14 +150,14 @@ describe("process reaper", () => {
       {
         pid: 113,
         ppid: 1,
-        command: `${CODEX_WRAPPER_COMMAND} ${AUROTRONE_ACPX_LEASE_ID_ARG} other-lease ${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} gateway-1`,
+        command: `${CODEX_WRAPPER_COMMAND} ${MAX_ACPX_LEASE_ID_ARG} other-lease ${MAX_GATEWAY_INSTANCE_ID_ARG} gateway-1`,
       },
     ]);
     const result = await cleanupTree(113, {
       expectedLeaseId: "lease-1",
       expectedGatewayInstanceId: "gateway-1",
     });
-    expect(result).toEqual(skippedResult("not-aurotrone-owned"));
+    expect(result).toEqual(skippedResult("not-max-owned"));
     expect(killed).toStrictEqual([]);
   });
 
@@ -168,7 +168,7 @@ describe("process reaper", () => {
       {
         pid: 121,
         ppid: 1,
-        command: `${CODEX_WRAPPER_COMMAND} ${AUROTRONE_ACPX_LEASE_ID_ARG} lease-1 ${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} gateway-foreign`,
+        command: `${CODEX_WRAPPER_COMMAND} ${MAX_ACPX_LEASE_ID_ARG} lease-1 ${MAX_GATEWAY_INSTANCE_ID_ARG} gateway-foreign`,
       },
       { pid: 122, ppid: 120, command: "node adapter-child.js" },
     ]);
@@ -212,7 +212,7 @@ describe("process reaper", () => {
   ])("does not kill %s", async (_name, command, rootCommand) => {
     const { killed } = cleanupDeps([{ pid: 250, ppid: 1, command }]);
     await expect(cleanupTree(250, { rootCommand })).resolves.toEqual(
-      skippedResult("not-aurotrone-owned"),
+      skippedResult("not-max-owned"),
     );
     expect(killed).toStrictEqual([]);
   });
@@ -234,7 +234,7 @@ describe("process reaper", () => {
       { pid: 511, ppid: 510, command: PLUGIN_DEPS_CODEX_PLATFORM_COMMAND },
       { pid: 512, ppid: 1, command: LOCAL_CODEX_APP_SERVER_COMMAND },
     ]);
-    const result = await reapStaleAurotroneOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
+    const result = await reapStaleMaxOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
     expect(result.skippedReason).toBeUndefined();
     expect(killed.filter((entry) => entry.signal === "SIGTERM").map((entry) => entry.pid)).toEqual([
       402, 401, 400, 404, 403, 405, 501, 500, 511, 510,
@@ -244,7 +244,7 @@ describe("process reaper", () => {
   it("keeps startup scans quiet when process listing is unavailable", async () => {
     mockAcpxProcessSystem();
     runExecMock.mockRejectedValueOnce(new Error("ps unavailable"));
-    const result = await reapStaleAurotroneOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
+    const result = await reapStaleMaxOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
     expect(result).toEqual(skippedResult("process-list-unavailable"));
   });
 });

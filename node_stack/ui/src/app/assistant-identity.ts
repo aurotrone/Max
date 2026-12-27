@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import { fetchAgentIdentity } from "../lib/agents/identity.ts";
 import { normalizeAssistantIdentity, type AssistantIdentity } from "../lib/assistant-identity.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const LOCAL_ASSISTANT_IDENTITY_KEY = "aurotrone.control.assistant.v1";
+const LOCAL_ASSISTANT_IDENTITY_KEY = "max.control.assistant.v1";
 
 export function loadLocalAssistantIdentity(opts?: { agentId?: string | null }): {
   avatar: string | null;

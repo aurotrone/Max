@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createDeferred as createDeferredRead, createSignal } from "solid-js";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
@@ -200,8 +200,8 @@ describe("renderSkills", () => {
   it("preserves Unicode matches, raw detail targets and retained groups", async () => {
     const { container, render } = createView();
     const report = skillReport([
-      createSkill({ skillKey: "inst", name: "Installed Skill", source: "aurotrone-managed" }),
-      createSkill({ skillKey: "ws", name: "Workspace Skill", source: "aurotrone-workspace" }),
+      createSkill({ skillKey: "inst", name: "Installed Skill", source: "max-managed" }),
+      createSkill({ skillKey: "ws", name: "Workspace Skill", source: "max-workspace" }),
       createSkill({ skillKey: "Cafe\u0301-key", name: "Cafe\u0301", bundled: true }),
     ]);
     const onDetailOpen = vi.fn();
@@ -282,7 +282,7 @@ describe("renderSkills", () => {
       report,
       detailKey: "calendar",
       operation: { kind: "skill", skillKey: "repo-skill" },
-      aurohubResults: [searchResult({ installRef: "@aurotrone/github" })],
+      aurohubResults: [searchResult({ installRef: "@max/github" })],
       onRefresh: onMutation,
       onToggle: onMutation,
       onSaveKey: onMutation,
@@ -491,14 +491,14 @@ describe("renderSkills", () => {
     async ({ showInventory, workspaceInventoryVisible, error, action }) => {
       const { container, render } = createView(true);
       const registry = "https://aurohub.ai";
-      const installed = createLinkedSkill("aurotrone");
+      const installed = createLinkedSkill("max");
       render({
         surface: "discovery",
         showInventory,
         workspaceInventoryVisible: workspaceInventoryVisible ?? true,
         error,
         report: skillReport([installed]),
-        aurohubDetailRef: "@aurotrone/agentreceipt",
+        aurohubDetailRef: "@max/agentreceipt",
         aurohubDetail: { ...githubDetail({ slug: "agentreceipt" }), registry },
       });
       const page = await renderedPage(container);
@@ -519,14 +519,14 @@ describe("renderSkills", () => {
       aurohub: {
         ...linkedOrigin,
         slug: "github",
-        ownerHandle: "aurotrone",
+        ownerHandle: "max",
         installedVersion: "1.0.0",
       },
     });
     const opened = {
       surface: "discovery",
-      aurohubInstallMessage: { ref: "@aurotrone/github", kind: "success", text: "Installed" },
-      aurohubDetailRef: "@aurotrone/github",
+      aurohubInstallMessage: { ref: "@max/github", kind: "success", text: "Installed" },
+      aurohubDetailRef: "@max/github",
       aurohubDetail: {
         ...githubDetail(),
         registry: "https://aurohub.ai",
@@ -572,7 +572,7 @@ describe("renderSkills", () => {
   it("updates the latest AuroHub version on an open page", async () => {
     const { container, render } = createView();
     const detail = {
-      ...githubDetail({ summary: "GitHub integration for Aurotrone" }),
+      ...githubDetail({ summary: "GitHub integration for Max" }),
       latestVersion: { version: "1.0.0", createdAt: 1_700_000_200 },
     };
     render({ aurohubDetailRef: "github", aurohubDetail: detail });
@@ -601,8 +601,8 @@ describe("renderSkills", () => {
     async (isOfficial, count) => {
       const { container, render } = createView();
       render({
-        aurohubDetailRef: "@aurotrone/github",
-        aurohubDetail: { ...githubDetail({ isOfficial }), owner: { handle: "aurotrone" } },
+        aurohubDetailRef: "@max/github",
+        aurohubDetail: { ...githubDetail({ isOfficial }), owner: { handle: "max" } },
       });
       await renderedPage(container);
       const badges = container.querySelectorAll(
@@ -704,7 +704,7 @@ describe("renderSkills", () => {
     const { container, query, text, render } = createView(true);
 
     const linkedSkill = createSkill({
-      ...createLinkedSkill("aurotrone"),
+      ...createLinkedSkill("max"),
       skillCard: {
         present: true,
         path: "/tmp/workspace/skills/agentreceipt/skill-card.md",
@@ -717,13 +717,13 @@ describe("renderSkills", () => {
         ok: false,
         decision: "fail",
         reasons: ["security.suspicious"],
-        requestedOwnerHandle: "aurotrone",
+        requestedOwnerHandle: "max",
         securityStatus: "suspicious",
         securityPassed: false,
         securityAuditUrl:
-          "https://aurohub.ai/aurotrone/skills/agentreceipt/security-audit?version=1.2.3",
+          "https://aurohub.ai/max/skills/agentreceipt/security-audit?version=1.2.3",
       }),
-      "aurotrone",
+      "max",
     );
     render({
       report,
@@ -733,7 +733,7 @@ describe("renderSkills", () => {
     await renderedPage(container);
 
     expect(text()).toContain("Review");
-    expect(text()).toContain("@aurotrone/agentreceipt@1.2.3");
+    expect(text()).toContain("@max/agentreceipt@1.2.3");
     expect(text()).toContain("security.suspicious");
     expect(
       container

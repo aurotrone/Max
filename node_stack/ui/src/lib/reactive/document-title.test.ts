@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 it("updates the title and restores the original when its owner is disposed", () => {
-  document.title = "Aurotrone";
+  document.title = "Max";
   const [title, setTitle] = createSignal("Question pending");
   const dispose = createRoot((stop) => {
     createDocumentTitle(title);
@@ -23,14 +23,14 @@ it("updates the title and restores the original when its owner is disposed", () 
   expect(document.title).toBe("Question answered");
 
   dispose();
-  expect(document.title).toBe("Aurotrone");
+  expect(document.title).toBe("Max");
   setTitle("Question expired");
   flush();
-  expect(document.title).toBe("Aurotrone");
+  expect(document.title).toBe("Max");
 });
 
 it("preserves another writer's title when its owner is disposed", () => {
-  document.title = "Aurotrone";
+  document.title = "Max";
   const dispose = createRoot((stop) => {
     createDocumentTitle(() => "Approval pending");
     return stop;
@@ -45,7 +45,7 @@ it("preserves another writer's title when its owner is disposed", () => {
 });
 
 it("preserves another writer's title when disposed before the first effect runs", () => {
-  document.title = "Aurotrone";
+  document.title = "Max";
   createRoot((dispose) => {
     createDocumentTitle(() => "Question pending");
     document.title = "Chat";

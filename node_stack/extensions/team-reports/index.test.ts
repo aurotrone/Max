@@ -2,14 +2,14 @@ import fs from "node:fs";
 import paths from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type {
-  AurotroneConfig,
-  AurotronePluginApi,
-  AurotronePluginServiceContextV2,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+  MaxConfig,
+  MaxPluginApi,
+  MaxPluginServiceContextV2,
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { reportDocument } from "./src/reports-data.test-support.js";
 import { teamReportsSqliteBackendEntrypoint } from "./src/sqlite-backend-entrypoint.test-support.js";
@@ -52,7 +52,7 @@ function captureReports(
   runtimeSource = fileURLToPath(new URL("./index.ts", import.meta.url)),
   enabled?: boolean,
 ) {
-  const runtimeConfig: AurotroneConfig = {
+  const runtimeConfig: MaxConfig = {
     plugins: {
       entries: {
         "team-reports": { enabled: true, config: { ...pluginConfig, schedule: { enabled } } },
@@ -61,9 +61,9 @@ function captureReports(
   };
   const scheduler = createTestPluginServiceScheduler();
   onTestFinished(() => scheduler.stop());
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
-  const registerHttpRoute = vi.fn<AurotronePluginApi["registerHttpRoute"]>();
-  const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
+  const registerHttpRoute = vi.fn<MaxPluginApi["registerHttpRoute"]>();
+  const registerGatewayMethod = vi.fn<MaxPluginApi["registerGatewayMethod"]>();
   const captured = capturePluginRegistration({
     id: plugin.id,
     config: runtimeConfig,
@@ -97,7 +97,7 @@ function captureReports(
       scheduler,
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       serviceHealth: { reportFailure: vi.fn(), clearFailure: vi.fn() },
-    } satisfies AurotronePluginServiceContextV2,
+    } satisfies MaxPluginServiceContextV2,
     routes: registerHttpRoute.mock.calls.map(([route]) => route),
     methods: registerGatewayMethod.mock.calls,
   };
@@ -127,9 +127,9 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.restoreAllMocks());
 
 it.each([
-  ["extensions/team-reports", "ts", "aurotrone"],
-  ["dist", "js", "@aurotrone/team-reports"],
-  ["dist/extensions/team-reports", "js", "aurotrone"],
+  ["extensions/team-reports", "ts", "max"],
+  ["dist", "js", "@max/team-reports"],
+  ["dist/extensions/team-reports", "js", "max"],
 ] as const)("locates the %s runtime worker", async (root, extension, packageName) => {
   const fixtureRoot = tempDirs.make("team-reports-worker-layout-");
   const runtimeSource = paths.resolve(fixtureRoot, root, `index.${extension}`);

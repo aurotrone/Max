@@ -1,6 +1,6 @@
 import type { NodeDesktopService } from "./node-source.js";
 
-export const NODE_DESKTOP_SERVICE_CONTEXT = Symbol("aurotrone.nodeDesktopService");
+export const NODE_DESKTOP_SERVICE_CONTEXT = Symbol("max.nodeDesktopService");
 
 type NodeDesktopServiceContext = {
   [NODE_DESKTOP_SERVICE_CONTEXT]?: NodeDesktopService;

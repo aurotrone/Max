@@ -1,8 +1,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
-import { readProcessIdentity } from "@aurotrone/proc-safe/identity";
+import { ProcSafeError } from "@max/proc-safe/errors";
+import { readProcessIdentity } from "@max/proc-safe/identity";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPidAlive, isPidDefinitelyDead } from "../shared/pid-alive.js";
@@ -70,7 +70,7 @@ it.skipIf(process.platform !== "win32")(
 );
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
-vi.mock("@aurotrone/proc-safe/identity", { spy: true });
+vi.mock("@max/proc-safe/identity", { spy: true });
 
 it.runIf(process.platform === "win32")(
   "requires an expired heartbeat and a missing Windows PID when handle access is denied",
@@ -79,10 +79,10 @@ it.runIf(process.platform === "win32")(
       await import("./gateway-lock.js");
     const child = spawnSync(process.execPath, ["-e", ""], { timeout: 5000, windowsHide: true });
     expect(child.status).toBe(0);
-    const lockDir = temp.make("aurotrone-denied-pid-");
+    const lockDir = temp.make("max-denied-pid-");
     const env = {
-      AUROTRONE_STATE_DIR: lockDir,
-      AUROTRONE_CONFIG_PATH: path.join(lockDir, "aurotrone.json"),
+      MAX_STATE_DIR: lockDir,
+      MAX_CONFIG_PATH: path.join(lockDir, "max.json"),
     };
     const { configLockPath, configPath } = resolveGatewayLockPaths(env, lockDir);
     const inspect = () => readActiveGatewayLockIdentity({ env, lockDir, requireInspection: true });

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatCliCommand } from "../cli/command-format.js";
 import { isPrimarySessionTranscriptFileName } from "../config/sessions/artifacts.js";
 import {
@@ -13,7 +13,7 @@ import {
   resolveConfiguredAgentDatabaseTargets,
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDeferredPluginMigrations,
   withDeferredPluginMigrationsCurrent,
@@ -59,7 +59,7 @@ import {
   createRetainedAgentDatabaseMatcher,
   hasSqliteFileFamily,
 } from "../state/agent-deletion-discovery.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { planSessionJsonlArchiveMove } from "./doctor-session-sqlite-archive.js";
 import { countLegacyTranscript } from "./doctor-session-sqlite-diagnostics.js";
 import {
@@ -83,7 +83,7 @@ export function collectRetainedTrajectoryPointers(
     const target = source.endsWith(".trajectory-path.json") && tryReadJsonSync(source);
     return (
       isRecord(target) &&
-      target.traceSchema === "aurotrone-trajectory-pointer" &&
+      target.traceSchema === "max-trajectory-pointer" &&
       typeof target.runtimeFile === "string" &&
       !fs.existsSync(transcript) &&
       !fs.existsSync(path.resolve(path.dirname(source), target.runtimeFile))
@@ -121,7 +121,7 @@ export function retireDeferredPluginSessionImport(
   if (hasRemainingSources()) {
     return;
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) =>
       withDeferredPluginMigrationsCurrent(
         { env: params.env, expectedPending, phase: "session source retirement" },
@@ -179,7 +179,7 @@ export async function prepareRetainedSessionImport(
     ) {
       issues.push({
         code: "plugin_migration_source_retained",
-        message: `Retained session sources skipped: store held for agent ${params.target.agentId} database ${sqlitePath}. Run aurotrone doctor --fix for deletion-history repair and explicit restoration guidance.`,
+        message: `Retained session sources skipped: store held for agent ${params.target.agentId} database ${sqlitePath}. Run max doctor --fix for deletion-history repair and explicit restoration guidance.`,
       });
       return undefined;
     }
@@ -218,7 +218,7 @@ export async function prepareRetainedSessionImport(
         code: fs.existsSync(params.target.storePath)
           ? "retained_plugin_source_conflict"
           : "historical_transcript_deferred",
-        message: `${artifactPath}: ${reason} The SQLite sessions remain the active records. Preserve this input and its backups. Restore the verified original at ${sourcePath}, then run aurotrone doctor --session-sqlite recover --session-sqlite-all-agents against the same state/config.`,
+        message: `${artifactPath}: ${reason} The SQLite sessions remain the active records. Preserve this input and its backups. Restore the verified original at ${sourcePath}, then run max doctor --session-sqlite recover --session-sqlite-all-agents against the same state/config.`,
       });
     },
   };
@@ -236,7 +236,7 @@ export async function prepareRetainedSessionImport(
         if (recoveryDeferred) {
           issues.push({
             code: "legacy_import_deferred",
-            message: `Retained session recovery for agent ${params.target.agentId} is deferred: it needs an integrity check of ${sqlitePath}, which automatic runs that may share it with a live Gateway do not perform. The retained sources and import receipt are kept. Run ${formatCliCommand(`aurotrone doctor --session-sqlite recover --session-sqlite-agent ${params.target.agentId}`, params.env)} to complete it.`,
+            message: `Retained session recovery for agent ${params.target.agentId} is deferred: it needs an integrity check of ${sqlitePath}, which automatic runs that may share it with a live Gateway do not perform. The retained sources and import receipt are kept. Run ${formatCliCommand(`max doctor --session-sqlite recover --session-sqlite-agent ${params.target.agentId}`, params.env)} to complete it.`,
           });
           return undefined;
         }
@@ -281,7 +281,7 @@ export async function prepareRetainedSessionImport(
       }
       issues.push({
         code: "historical_transcript_deferred",
-        message: `Retained history source unavailable: ${source.path}.${detail} The foreign receipt cannot prove its history exists in ${sqlitePath}; restore this original from a verified backup and rerun aurotrone doctor --fix.`,
+        message: `Retained history source unavailable: ${source.path}.${detail} The foreign receipt cannot prove its history exists in ${sqlitePath}; restore this original from a verified backup and rerun max doctor --fix.`,
       });
     }
   }
@@ -315,7 +315,7 @@ export async function prepareRetainedSessionImport(
 }
 
 function appendRetainedIndexComparison(
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv; target: SessionStoreTarget },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv; target: SessionStoreTarget },
   issues: DoctorSessionSqliteIssue[],
 ): void {
   try {
@@ -375,7 +375,7 @@ function appendRetainedIndexComparison(
 
 export async function archiveConflictingRetainedSessionSources(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     target: SessionStoreTarget;
     activeRun?: ActiveSessionSqliteMigrationRun;

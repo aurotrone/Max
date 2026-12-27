@@ -1,6 +1,6 @@
 name: iroh Node binding
 
-# Builds and tests crates/aurotrone-iroh-node, a standalone Cargo workspace that nothing in Aurotrone
+# Builds and tests crates/max-iroh-node, a standalone Cargo workspace that nothing in Max
 # loads yet. Runs only when the crate or this workflow changes, in its own concurrency group, so
 # it never adds to the main CI path.
 
@@ -9,7 +9,7 @@ on:
     branches: [main]
     paths: &iroh_node_paths
       - ".github/workflows/iroh-node.yml"
-      - "crates/aurotrone-iroh-node/**"
+      - "crates/max-iroh-node/**"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: *iroh_node_paths
@@ -50,7 +50,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: crates/aurotrone-iroh-node
+        working-directory: crates/max-iroh-node
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           source .github/actions/setup-pnpm-store-cache/ensure-node.sh
-          aurotrone_ensure_node "24.24.0"
+          max_ensure_node "24.24.0"
 
       - name: Install Rust
         env:
@@ -92,7 +92,7 @@ jobs:
         with:
           prefix-key: iroh-node
           key: ${{ matrix.target }}
-          workspaces: crates/aurotrone-iroh-node -> target
+          workspaces: crates/max-iroh-node -> target
           cache-bin: "false"
           cmd-format: rustup run 1.99.0 {0}
 
@@ -150,6 +150,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: iroh-node-${{ matrix.target }}
-          path: crates/aurotrone-iroh-node/*.node
+          path: crates/max-iroh-node/*.node
           retention-days: 7
           if-no-files-found: error

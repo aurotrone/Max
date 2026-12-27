@@ -93,8 +93,8 @@ it("keeps working SQL local and resumes durable bytes without early cleanup", as
     plugins: { enabled: false },
   };
   fs.writeFileSync(mocks.configPath, JSON.stringify(mocks.config), { mode: 0o600 });
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", mocks.configPath);
+  vi.stubEnv("MAX_STATE_DIR", state);
+  vi.stubEnv("MAX_CONFIG_PATH", mocks.configPath);
   vi.stubEnv("XDG_CACHE_HOME", cache);
   const source = path.join(state, "main.sqlite");
   const db = new DatabaseSync(source);

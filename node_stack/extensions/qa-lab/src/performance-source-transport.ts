@@ -16,7 +16,7 @@ const sourceTransportSchema = z.object({
 });
 export type QaSourceTransport = z.infer<typeof sourceTransportSchema>;
 export function readQaSourceTransport(
-  serialized = process.env.AUROTRONE_PERFORMANCE_TRANSPORT_JSON,
+  serialized = process.env.MAX_PERFORMANCE_TRANSPORT_JSON,
 ): QaSourceTransport | undefined {
   if (!serialized) {
     return undefined;

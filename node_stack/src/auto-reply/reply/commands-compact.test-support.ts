@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
@@ -46,7 +46,7 @@ export const {
 } = await import("./commands-compact.runtime.js");
 export const { handleCompactCommand } = await import("./commands-compact.js");
 
-export function buildCompactParams(body: string, cfg: AurotroneConfig): HandleCommandsParams {
+export function buildCompactParams(body: string, cfg: MaxConfig): HandleCommandsParams {
   return {
     cfg,
     ctx: { CommandSource: "text", commandText: body },
@@ -75,7 +75,7 @@ export function resetCompactCommandMocks() {
   vi.mocked(incrementCompactionCount).mockResolvedValue(1);
   vi.mocked(prepareCurrentSessionEntry).mockImplementation(prepareEntry);
   resolveAgentDirMock.mockImplementation(
-    (_cfg: unknown, agentId: string) => `/tmp/workspace/.aurotrone/agents/${agentId}/agent`,
+    (_cfg: unknown, agentId: string) => `/tmp/workspace/.max/agents/${agentId}/agent`,
   );
   resolveSessionAgentIdMock.mockImplementation(({ sessionKey, agentId }) =>
     resolveAgentIdFromSessionKey(sessionKey, agentId ?? "main"),
@@ -128,7 +128,7 @@ export const requireIncrementCompactionCountCall = requireFirstArg(
 export const requireResolveSessionAgentIdCall = requireFirstArg(resolveSessionAgentIdMock);
 
 export function requireResolveAgentDirCall(index = 0) {
-  const call = resolveAgentDirMock.mock.calls[index] as [AurotroneConfig, string] | undefined;
+  const call = resolveAgentDirMock.mock.calls[index] as [MaxConfig, string] | undefined;
   assert(call, `resolveAgentDir call ${index} missing`);
   return call;
 }

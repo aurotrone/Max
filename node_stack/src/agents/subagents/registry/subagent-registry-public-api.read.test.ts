@@ -1,6 +1,6 @@
 import { aroundEach, expect, it, vi } from "vitest";
-import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import * as stateReads from "../../../state/max-state-db-readonly.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { createSubagentRegistryPublicApi } from "./subagent-registry-public-api.js";
@@ -45,10 +45,10 @@ function createReadApi(runs = new Map<string, SubagentRunRecord>()) {
 }
 
 aroundEach((run) =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       scenario: "minimal",
-      env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+      env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
     },
     async () => {
       clearSubagentRunsReadCacheForTest();
@@ -179,7 +179,7 @@ it("counts retained children without preparing unrelated descendant graphs", asy
   const memory = new Map<string, SubagentRunRecord>();
   const api = createReadApi(memory);
   expect(() => api.countActiveRunsForSession("agent:main:main")).toThrow("must be prepared");
-  const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   try {
     await prepareSubagentSessionListReadCache();
     const count = () =>

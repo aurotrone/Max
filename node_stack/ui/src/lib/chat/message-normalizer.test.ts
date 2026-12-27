@@ -123,10 +123,10 @@ describe("message-normalizer", () => {
       const notice = {
         type: "text",
         text: "Operational status",
-        aurotroneFallback: true,
+        maxFallback: true,
       };
       const answer = { type: "text", text: "The work continued." };
-      const ordinary = { type: "text", text: "Other status", aurotroneStatusNotice: true };
+      const ordinary = { type: "text", text: "Other status", maxStatusNotice: true };
       const source = { role, content: [notice, answer, ordinary] };
       const normalized = normalizeMessage(source);
       expect(
@@ -181,7 +181,7 @@ describe("message-normalizer", () => {
         text("Here."),
         canvas({
           viewId: "cv_status",
-          url: "/__aurotrone__/canvas/documents/cv_status/index.html",
+          url: "/__max__/canvas/documents/cv_status/index.html",
           title: "Status",
           preferredHeight: 320,
         }),
@@ -292,7 +292,7 @@ describe("message-normalizer", () => {
   it("extracts ordered MEDIA attachments with persisted delivery facts", () => {
     const result = assistant(
       "Intro\nMEDIA:https://example.com/image.png\nOutro\nMEDIA:https://example.com/voice.ogg",
-      { aurotroneDelivery: { audioAsVoice: true, replyToId: "thread-123" } },
+      { maxDelivery: { audioAsVoice: true, replyToId: "thread-123" } },
     );
     expect(result.replyTarget).toEqual({ kind: "id", id: "thread-123" });
     expect(result.audioAsVoice).toBe(true);
@@ -315,25 +315,25 @@ describe("message-normalizer", () => {
       [media("/media/voice.ogg", "audio", "Audio")],
     ],
   ])("keeps current reply facts independently of content %j", (input, delivery, content) => {
-    const result = assistant(input, { aurotroneDelivery: delivery });
+    const result = assistant(input, { maxDelivery: delivery });
     expect(result.replyTarget).toEqual({ kind: "current" });
     expect(result.content).toStrictEqual(content);
   });
 
   it("prefers trimmed transcript reply metadata over delivery facts", () => {
     const result = assistant([{ type: "image", url: "/media/image.png" }], {
-      aurotroneDelivery: { replyToId: "delivery-target", replyToCurrent: true },
-      __aurotrone: { replyToId: "  transcript-target  " },
+      maxDelivery: { replyToId: "delivery-target", replyToCurrent: true },
+      __max: { replyToId: "  transcript-target  " },
     });
     expect(result.replyTarget).toEqual({ kind: "id", id: "transcript-target" });
   });
 
   it.each([
-    [{ __aurotrone: { senderId: "alice@example.com" } }, "alice", { id: "alice@example.com" }],
+    [{ __max: { senderId: "alice@example.com" } }, "alice", { id: "alice@example.com" }],
     [
-      { senderLabel: "aurotrone (c3e32452-0467-47e5-aafa-233cd5dae29f)" },
-      "aurotrone",
-      { name: "aurotrone" },
+      { senderLabel: "max (c3e32452-0467-47e5-aafa-233cd5dae29f)" },
+      "max",
+      { name: "max" },
     ],
   ])("formats sender attribution %j without inventing identity", (fields, label, sender) => {
     const result = user({ content: "Hello", ...fields });
@@ -348,11 +348,11 @@ describe("message-normalizer", () => {
     const metadata = { senderId: sender.id, senderName: sender.name, senderProfileAvatarUrl: url };
     const attributed = user({
       content: "hello",
-      __aurotrone: { ...metadata, senderIdentity: identity },
+      __max: { ...metadata, senderIdentity: identity },
     });
     expect(attributed.senderLabel).toBe("Person");
     expect(attributed.sender).toEqual({ ...sender, profileAvatarUrl: url, identity });
-    expect(user({ content: "hello", __aurotrone: metadata }).sender).toEqual(sender);
+    expect(user({ content: "hello", __max: metadata }).sender).toEqual(sender);
   });
 
   it.each([

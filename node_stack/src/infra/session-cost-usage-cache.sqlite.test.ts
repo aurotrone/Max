@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
-import * as validationCache from "../state/aurotrone-agent-db-validation-cache.js";
-import { withAurotroneAgentDatabaseWrite } from "../state/aurotrone-agent-db-write.js";
+import { unregisterMaxAgentDatabase } from "../state/max-agent-db-registry.js";
+import * as validationCache from "../state/max-agent-db-validation-cache.js";
+import { withMaxAgentDatabaseWrite } from "../state/max-agent-db-write.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
 import { migrateSessionCostUsageRollupStorage } from "./session-cost-usage-cache-migration.js";
 import {
@@ -78,7 +78,7 @@ async function cacheSession(
   return { options, record, row };
 }
 
-function cacheRows(db: ReturnType<typeof openAurotroneAgentDatabase>["db"]) {
+function cacheRows(db: ReturnType<typeof openMaxAgentDatabase>["db"]) {
   return db.prepare("SELECT * FROM cache_entries ORDER BY scope, key").all();
 }
 
@@ -89,7 +89,7 @@ function writeRollup(
   rollupId = "session.jsonl",
   blob: Uint8Array | null = null,
 ) {
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     ({ db }) =>
       writeSessionCostUsageRollupsInDatabase(db, [{ rollupId, valueJson, updatedAt, blob }]),
     { agentId },
@@ -98,7 +98,7 @@ function writeRollup(
 }
 
 function countRegisteredAgentDatabases(): number {
-  const row = openAurotroneStateDatabase()
+  const row = openMaxStateDatabase()
     .db.prepare("SELECT count(*) AS count FROM agent_databases")
     .get() as { count: number };
   return row.count;
@@ -106,8 +106,8 @@ function countRegisteredAgentDatabases(): number {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 describe("session cost usage SQLite cache", () => {
@@ -168,10 +168,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("rolls back checkpoint and partition updates together", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-partitions-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-partitions-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "usage-partitions";
-      const { db } = openAurotroneAgentDatabase({ agentId });
+      const { db } = openMaxAgentDatabase({ agentId });
       await using owner = await acquireUsageLock(agentId);
       const write = (updatedAt: number) =>
         owner.writeRollup([
@@ -210,10 +210,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("migrates valid old reports once while preserving newer cache rows and unrelated scopes", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-migrate-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-cache-migrate-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "usage-migration";
-      const { db } = openAurotroneAgentDatabase({ agentId });
+      const { db } = openMaxAgentDatabase({ agentId });
       const entry = fixtures.createUsageRollupEntry(createSessionUsageRollupData(), {
         version: 6,
         pricingFingerprint: "synthetic",
@@ -238,7 +238,7 @@ describe("session cost usage SQLite cache", () => {
       insert.run("session-cost-usage-rollup-v3", "newer", newer.valueJson, newer.blob, 999);
       insert.run("other", "valid\0雪", "unchanged", null, 1);
       const migrate = () =>
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           ({ db: current }) =>
             migrateSessionCostUsageRollupStorage(requireNativeSqliteDatabase(current)),
           { agentId },
@@ -274,10 +274,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("replaces a large prior value without reading it back", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-cas-payload-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-cache-cas-payload-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "worker-1";
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId }).db);
       const previousValueJson = JSON.stringify({ history: "雪".repeat(400_000) });
       expect(writeRollup(agentId, utf8Json(previousValueJson), 1, "large.jsonl")).toBe(true);
       const executions = trackSqliteStatementExecutions(db, ["cache"], (sql) =>
@@ -299,10 +299,10 @@ describe("session cost usage SQLite cache", () => {
   it.each([undefined, "{invalid"])(
     "upserts UTF-8 reports over prior value %s while preserving other scopes",
     async (current) => {
-      const stateDir = tempDirs.make("aurotrone-usage-cache-upsert-");
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      const stateDir = tempDirs.make("max-usage-cache-upsert-");
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         const agentId = "worker-1";
-        const { db } = openAurotroneAgentDatabase({ agentId });
+        const { db } = openMaxAgentDatabase({ agentId });
         const rollupId = "session\0雪";
         const valueJson = '{"label":"€🦞", "total":2}';
         const insert = db.prepare(
@@ -326,10 +326,10 @@ describe("session cost usage SQLite cache", () => {
   );
 
   it("persists a usage refresh when a sibling adopts shared admission during schema refresh", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-readmission-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-cache-readmission-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "worker-1";
-      const database = await withAurotroneAgentDatabaseWrite({ agentId }, (opened) => opened);
+      const database = await withMaxAgentDatabaseWrite({ agentId }, (opened) => opened);
       const write = async (valueJson: string, updatedAt: number) => {
         await using owner = await acquireUsageLock(agentId, database.path);
         return await owner.writeRollup([
@@ -338,13 +338,13 @@ describe("session cost usage SQLite cache", () => {
       };
       expect(await write('{"totalTokens":1}', 1)).toBe(true);
       database.db.exec("CREATE TABLE usage_readmission_fixture(value TEXT)");
-      const capture = validationCache.captureAurotroneAgentDatabaseAdmissionPublication;
+      const capture = validationCache.captureMaxAgentDatabaseAdmissionPublication;
       vi.spyOn(
         validationCache,
-        "captureAurotroneAgentDatabaseAdmissionPublication",
+        "captureMaxAgentDatabaseAdmissionPublication",
       ).mockImplementation((target) => {
         const publish = capture(target);
-        validationCache.getAurotroneAgentDatabaseValidation(database);
+        validationCache.getMaxAgentDatabaseValidation(database);
         return publish;
       });
       expect(await write('{"totalTokens":2}', 2)).toBe(true);
@@ -355,28 +355,28 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("returns empty values without creating a missing agent database", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-missing-");
+    const stateDir = tempDirs.make("max-usage-cache-missing-");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "worker-1" });
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
+      const databasePath = resolveMaxAgentSqlitePath({ agentId: "worker-1" });
 
       expect(readSessionCostUsageRollupRows("worker-1", databasePath)).toEqual([]);
       expect(await isSessionCostUsageRefreshRunning("worker-1", databasePath)).toBe(false);
       expect(fs.existsSync(databasePath)).toBe(false);
-      expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+      expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(false);
     });
   });
 
   it("does not register readonly cache reads while writes still register", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-registry-");
+    const stateDir = tempDirs.make("max-usage-cache-registry-");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "worker-1";
-      const database = openAurotroneAgentDatabase({ agentId });
+      const database = openMaxAgentDatabase({ agentId });
       const databasePath = database.path;
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
 
-      unregisterAurotroneAgentDatabase({ agentId, path: databasePath });
+      unregisterMaxAgentDatabase({ agentId, path: databasePath });
       expect(countRegisteredAgentDatabases()).toBe(0);
 
       expect(readSessionCostUsageRollupRows(agentId, databasePath)).toEqual([]);
@@ -389,10 +389,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("refreshes a one-row estimate before pruning a grown usage cache", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-prune-plan-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-cache-prune-plan-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "prune-cache";
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId }).db);
       db.exec(`
         INSERT INTO cache_entries (scope, key, value_json, updated_at)
           VALUES ('session-cost-usage-rollup-v3', 'gone.jsonl', '{}', 1);
@@ -417,10 +417,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("refreshes a stale child estimate before pruning usage quarters", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "prune-quarters";
       const { row } = await cacheSession(agentId, state.path("gone.jsonl"));
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId }).db);
       db.exec(`
         INSERT INTO session_usage_tools (source_id, quarter_time, tool, calls)
           SELECT source_id, quarter_time, 'first', 1 FROM session_usage_quarters LIMIT 1;
@@ -444,10 +444,10 @@ describe("session cost usage SQLite cache", () => {
   });
 
   it("prunes stale rollups off-thread while preserving each snapshot comparison", async () => {
-    const stateDir = tempDirs.make("aurotrone-usage-cache-prune-batch-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-usage-cache-prune-batch-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const agentId = "worker-1";
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId }).db);
       const scope = "session-cost-usage-rollup-v3";
       const insert = db.prepare(
         "INSERT INTO cache_entries (scope, key, value_json, blob, expires_at, updated_at) VALUES (?, ?, ?, NULL, NULL, ?)",
@@ -509,10 +509,10 @@ describe("session cost usage SQLite cache", () => {
   it.each(["string", "utf8"] as const)(
     "rolls back all %s stale cleanup when a later deletion fails",
     async (format) => {
-      const stateDir = tempDirs.make("aurotrone-usage-cache-prune-rollback-");
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      const stateDir = tempDirs.make("max-usage-cache-prune-rollback-");
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         const agentId = "worker-1";
-        const { db } = openAurotroneAgentDatabase({ agentId });
+        const { db } = openMaxAgentDatabase({ agentId });
         await using owner = await acquireUsageLock(agentId);
         await owner.pruneRows([]);
         const insert = db.prepare(
@@ -552,11 +552,11 @@ describe("session cost usage SQLite cache", () => {
 });
 
 it("writes SQLite refreshes only to session_usage_* tables and retires migrated quarters but keeps rollups and projections for older builds", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-sqlite-tables-only";
     const sessionFile = state.path("tables-only.jsonl");
     await cacheSession(agentId, sessionFile);
-    const { db } = openAurotroneAgentDatabase({ agentId });
+    const { db } = openMaxAgentDatabase({ agentId });
     expect(
       db
         .prepare(
@@ -570,7 +570,7 @@ it("writes SQLite refreshes only to session_usage_* tables and retires migrated 
 
     // Older builds carry unreadable-transcript spend forward only from rollup-v3 rows plus their
     // projection rows, so retirement keeps both; older builds rebuild quarter rows from projections.
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db: writeDb }) => {
         const insert = writeDb.prepare(
           "INSERT INTO cache_entries (scope, key, value_json, blob, updated_at) VALUES (?, ?, ?, ?, ?)",
@@ -627,7 +627,7 @@ it.each([
 ] as const)(
   "keeps a rollup across a pricing change only when every turn %s",
   async (_label, costOptions, rebuilds) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "usage-pricing-change";
       const sessionFile = state.path("pricing-change.jsonl");
       const { options } = await cacheSession(

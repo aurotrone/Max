@@ -92,8 +92,8 @@ export function admitWorkerConnection(params: {
     return { ok: false, reason: "bundle-mismatch" };
   }
   if (
-    admission.handshake.aurotroneVersion !== environment.bootstrapReceipt.aurotroneVersion ||
-    admission.handshake.aurotroneVersion !== params.expectedBuild.aurotroneVersion
+    admission.handshake.maxVersion !== environment.bootstrapReceipt.maxVersion ||
+    admission.handshake.maxVersion !== params.expectedBuild.maxVersion
   ) {
     return { ok: false, reason: "version-mismatch" };
   }

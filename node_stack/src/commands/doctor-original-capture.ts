@@ -30,10 +30,10 @@ export async function preserveDoctorOriginalState(params: {
   const findings: HealthFinding[] = [];
   const warnings: string[] = [];
   const docsUrl =
-    "https://docs.aurotrone.ai/cli/doctor/state-migrations#plugin-migration-recovery-coverage";
+    "https://docs.max.ai/cli/doctor/state-migrations#plugin-migration-recovery-coverage";
   const original = params.writeAuthority?.originalRecoveryCapture;
   const runId = original?.runId ?? params.env[UPDATE_RUN_ID_ENV]?.trim();
-  const updateInProgress = original !== undefined || params.env.AUROTRONE_UPDATE_IN_PROGRESS === "1";
+  const updateInProgress = original !== undefined || params.env.MAX_UPDATE_IN_PROGRESS === "1";
   const assertCallerCurrent = () => {
     params.signal.throwIfAborted();
     params.assertCurrent();
@@ -200,9 +200,9 @@ export async function preserveDoctorOriginalState(params: {
         severity: "warning",
         category: "recommended",
         message,
-        docsUrl: "https://docs.aurotrone.ai/cli/update/repair-and-recovery#original-state-captures",
+        docsUrl: "https://docs.max.ai/cli/update/repair-and-recovery#original-state-captures",
         fixHint:
-          "Keep the saved recovery copy. Check disk space and stop other Aurotrone processes before creating another verified backup; inspect the named database snapshot before manual restoration.",
+          "Keep the saved recovery copy. Check disk space and stop other Max processes before creating another verified backup; inspect the named database snapshot before manual restoration.",
       })),
     );
   } catch (error) {
@@ -215,14 +215,14 @@ export async function preserveDoctorOriginalState(params: {
     }
     if (original?.ref) {
       throw new DoctorMaintenanceRefusalError(
-        `Doctor could not verify its admitted original recovery copy: ${formatErrorMessage(error)}. State repair has not started. Keep the original recovery copy, check the named paths and disk space, then inspect aurotrone update status --json before retrying Doctor.`,
+        `Doctor could not verify its admitted original recovery copy: ${formatErrorMessage(error)}. State repair has not started. Keep the original recovery copy, check the named paths and disk space, then inspect max update status --json before retrying Doctor.`,
         { kind: "data-at-risk", reason: "unreadable-state" },
         { cause: error },
       );
     }
     const message = `Pre-repair recovery copy was unavailable: ${formatErrorMessage(error)}.`;
     const fixHint =
-      "Save a verified backup of your Aurotrone state and configured plugin data before further repairs. Check installation access and disk space, then rerun aurotrone doctor --fix; inspect retained evidence before restoring state.";
+      "Save a verified backup of your Max state and configured plugin data before further repairs. Check installation access and disk space, then rerun max doctor --fix; inspect retained evidence before restoring state.";
     warnings.push(`${message} ${fixHint}`);
     findings.push({
       checkId: "core/doctor/recovery-capture",

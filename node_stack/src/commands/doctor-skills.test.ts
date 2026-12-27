@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEmptyInstallChecks } from "../cli/requirements-test-fixtures.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SkillStatusEntry, SkillStatusReport } from "../skills/discovery/status.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 import { maybeRepairSkillReadiness } from "./doctor-skills.js";
@@ -89,12 +89,12 @@ describe("doctor skills", () => {
   it.each(["bins", "anyBins"] as const)(
     "preserves skills whose missing %s may be available on a paired node",
     async (requirement) => {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
       mocks.note.mockClear();
       mocks.buildWorkspaceSkillStatus.mockReturnValue(
         createReport([unavailable("node-tool", { [requirement]: ["node-tool-bin"] })]),
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         skills: { entries: { "node-tool": { enabled: true } } },
       };
 
@@ -112,11 +112,11 @@ describe("doctor skills", () => {
     { mode: "standalone repair", update: false, expectedEnabled: false },
   ])("honors skill-repair authority for $mode", async ({ update, expectedEnabled }) => {
     mocks.note.mockClear();
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", update ? "1" : undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", update ? "1" : undefined);
     mocks.buildWorkspaceSkillStatus.mockReturnValue(
       createReport([unavailable("optional-tool", { env: ["MISSING_TOOL_KEY"] })]),
     );
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       skills: { entries: { "optional-tool": { enabled: true, env: { EXISTING: "1" } } } },
     };
 
@@ -128,7 +128,7 @@ describe("doctor skills", () => {
     });
     expect(cfg.skills?.entries?.["optional-tool"]?.enabled).toBe(true);
     const output = mocks.note.mock.calls.map(([message]) => String(message)).join("\n");
-    expect(output.includes("Disable unused skills: aurotrone doctor --fix")).toBe(update);
+    expect(output.includes("Disable unused skills: max doctor --fix")).toBe(update);
   });
 
   it("formats unavailable skill names compactly and alphabetically", async () => {
@@ -147,13 +147,13 @@ describe("doctor skills", () => {
       "2 allowed skills are not usable in this environment (missing binaries, env vars, or config).",
       "- calendar, places",
       "Missing local binaries may exist on paired nodes; these skills remain enabled.",
-      "Disable unused skills: aurotrone doctor --fix",
-      "Inspect details: aurotrone skills check --agent <id> or aurotrone skills info <name> --agent <id>",
+      "Disable unused skills: max doctor --fix",
+      "Inspect details: max skills check --agent <id> or max skills info <name> --agent <id>",
     ]);
   });
 
   const processHome = "/agent/home";
-  const serviceHome = "/var/lib/aurotrone/agent";
+  const serviceHome = "/var/lib/max/agent";
   const windowsHome = "C:\\Users\\agent";
   const appData = `${windowsHome}\\AppData\\Roaming`;
   const windowsHosts = `${appData}\\GitHub CLI\\hosts.yml`;
@@ -194,18 +194,18 @@ describe("doctor skills", () => {
       const alternate = `${alternateHome}/.config/gh`;
       expect(await githubHint(env, `${alternate}/hosts.yml`, platform)).toBe(
         [
-          "GitHub CLI auth was found at a different HOME than the one this Aurotrone process uses.",
+          "GitHub CLI auth was found at a different HOME than the one this Max process uses.",
           `  Process gh config dir: ${env.HOME}/.config/gh`,
           `  Authenticated config:  ${alternate} (contains hosts.yml)`,
           `  Authenticated HOME:    ${alternateHome}`,
-          `  Fix: set GH_CONFIG_DIR=${alternate} on the Aurotrone service environment, then restart the gateway.`,
+          `  Fix: set GH_CONFIG_DIR=${alternate} on the Max service environment, then restart the gateway.`,
         ].join("\n"),
       );
     },
   );
 
   it.each<NoHintCase>([
-    ["explicit config directory", { HOME: processHome, GH_CONFIG_DIR: "/etc/aurotrone/gh" }],
+    ["explicit config directory", { HOME: processHome, GH_CONFIG_DIR: "/etc/max/gh" }],
     ["missing home", {}],
     ["no known auth", { HOME: processHome }, undefined, "linux", "/root/.config/gh/hosts.yml"],
     ["XDG precedence", { HOME: processHome, XDG_CONFIG_HOME: "/agent/xdg" }, xdgHosts],
@@ -225,7 +225,7 @@ describe("doctor skills", () => {
   it.each(["eligible", "missing binary"])(
     "does not offer a global disable when another agent's skill is %s",
     async (readiness) => {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
       mocks.note.mockClear();
       mocks.buildWorkspaceSkillStatus.mockClear();
       const otherAgentSkill =
@@ -236,7 +236,7 @@ describe("doctor skills", () => {
       mocks.buildWorkspaceSkillStatus.mockImplementation((_workspaceDir, { agentId }) =>
         createReport(agentId === "secondary" ? [missing] : [otherAgentSkill], agentId),
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: {
             main: { workspace: "/tmp/main" },

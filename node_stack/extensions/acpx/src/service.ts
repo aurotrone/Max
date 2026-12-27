@@ -3,16 +3,16 @@ import fs from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { createAgentRegistry, createFileSessionStore } from "acpx/runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { finiteSecondsToTimerSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "max/plugin-sdk/number-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resolveSessionMaintenanceConfig } from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
-import type { AurotronePluginService, AurotronePluginServiceContext } from "../runtime-api.js";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { resolveSessionMaintenanceConfig } from "max/plugin-sdk/session-store-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
+import type { MaxPluginService, MaxPluginServiceContext } from "../runtime-api.js";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { DEFAULT_ACPX_TIMEOUT_SECONDS } from "./config-schema.js";
 import { resolveAcpxPluginConfig, toAcpMcpServers } from "./config.js";
@@ -24,9 +24,9 @@ import {
   type AcpxProcessLeaseStore,
 } from "./process-lease.js";
 import {
-  cleanupAurotroneOwnedAcpxPendingLease,
-  cleanupAurotroneOwnedAcpxProcessTree,
-  reapStaleAurotroneOwnedAcpxOrphans,
+  cleanupMaxOwnedAcpxPendingLease,
+  cleanupMaxOwnedAcpxProcessTree,
+  reapStaleMaxOwnedAcpxOrphans,
 } from "./process-reaper.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 import { AcpxRuntime } from "./runtime.js";
@@ -42,8 +42,8 @@ import {
 type AcpxRuntimeLike = CompleteAcpRuntime & {
   isHealthy(): boolean;
 };
-const ENABLE_STARTUP_PROBE_ENV = "AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE";
-const SKIP_RUNTIME_PROBE_ENV = "AUROTRONE_SKIP_ACPX_RUNTIME_PROBE";
+const ENABLE_STARTUP_PROBE_ENV = "MAX_ACPX_RUNTIME_STARTUP_PROBE";
+const SKIP_RUNTIME_PROBE_ENV = "MAX_SKIP_ACPX_RUNTIME_PROBE";
 const MAX_ACPX_TOKIO_WORKER_THREADS = 8;
 
 type AcpxBackendLifecycle = {
@@ -88,7 +88,7 @@ function formatDoctorFailureMessage(report: { message: string; details?: string[
 }
 
 async function measureAcpxStartup<T>(
-  ctx: AurotronePluginServiceContext,
+  ctx: MaxPluginServiceContext,
   name: string,
   run: () => T | Promise<T>,
 ): Promise<T> {
@@ -136,14 +136,14 @@ async function reapOpenAcpxProcessLeases(params: {
     }
     await params.leaseStore.markState(lease.leaseId, "closing");
     const result = pending
-      ? await cleanupAurotroneOwnedAcpxPendingLease({
+      ? await cleanupMaxOwnedAcpxPendingLease({
           leaseId: lease.leaseId,
           gatewayInstanceId: lease.gatewayInstanceId,
           wrapperRoot: lease.wrapperRoot,
           wrapperPath: lease.wrapperPath,
           assertCurrent,
         })
-      : await cleanupAurotroneOwnedAcpxProcessTree({
+      : await cleanupMaxOwnedAcpxProcessTree({
           rootPid: lease.rootPid,
           expectedLeaseId: lease.leaseId,
           expectedGatewayInstanceId: lease.gatewayInstanceId,
@@ -165,7 +165,7 @@ async function reapOpenAcpxProcessLeases(params: {
     );
   }
   for (const wrapperRoot of legacyWrapperRoots) {
-    const legacyResult = await reapStaleAurotroneOwnedAcpxOrphans({
+    const legacyResult = await reapStaleMaxOwnedAcpxOrphans({
       wrapperRoot,
       assertCurrent,
     });
@@ -176,8 +176,8 @@ async function reapOpenAcpxProcessLeases(params: {
 
 export function createAcpxRuntimeService(
   params: CreateAcpxRuntimeServiceParams,
-): AurotronePluginService & {
-  promote(ctx: AurotronePluginServiceContext, assertCurrent?: () => void): Promise<void>;
+): MaxPluginService & {
+  promote(ctx: MaxPluginServiceContext, assertCurrent?: () => void): Promise<void>;
 } {
   let runtime: AcpxRuntimeLike | null = null;
   let recoverProcesses:
@@ -187,7 +187,7 @@ export function createAcpxRuntimeService(
   let pruneOnPromotion: (() => void) | undefined;
   let lifecycleRevision = 0;
 
-  const promote = async (ctx: AurotronePluginServiceContext, assertOwner = params.assertCurrent) => {
+  const promote = async (ctx: MaxPluginServiceContext, assertOwner = params.assertCurrent) => {
     const recover = recoverProcesses;
     if (!recover) {
       throw new Error("ACPX runtime service is not initialized");
@@ -204,7 +204,7 @@ export function createAcpxRuntimeService(
       const result = await recover(assertCurrent);
       if (result.terminatedPids.length > 0) {
         ctx.logger.info(
-          `reaped ${result.terminatedPids.length} stale Aurotrone-owned ACPX processes`,
+          `reaped ${result.terminatedPids.length} stale Max-owned ACPX processes`,
         );
       }
     });
@@ -217,9 +217,9 @@ export function createAcpxRuntimeService(
   return {
     id: "acpx-runtime",
     promote,
-    async start(ctx: AurotronePluginServiceContext): Promise<void> {
-      if (process.env.AUROTRONE_SKIP_ACPX_RUNTIME === "1") {
-        ctx.logger.info("skipping embedded acpx runtime backend (AUROTRONE_SKIP_ACPX_RUNTIME=1)");
+    async start(ctx: MaxPluginServiceContext): Promise<void> {
+      if (process.env.MAX_SKIP_ACPX_RUNTIME === "1") {
+        ctx.logger.info("skipping embedded acpx runtime backend (MAX_SKIP_ACPX_RUNTIME=1)");
         return;
       }
       const openKeyedStore = params.openKeyedStore;
@@ -298,7 +298,7 @@ export function createAcpxRuntimeService(
           const recordId = decodeURIComponent(name.slice(0, -5));
           if (
             !recordId.startsWith("agent:") &&
-            !recordId.startsWith(".aurotrone-owner-") &&
+            !recordId.startsWith(".max-owner-") &&
             !recordId.includes(":oneshot:")
           ) {
             legacyBareSessionKeys.add(recordId.toLowerCase());
@@ -309,10 +309,10 @@ export function createAcpxRuntimeService(
           agentProcessEnv: resolveAgentProcessEnv(),
           agentProcessEnvAllow: pluginConfig.agentProcessEnvAllow,
           agentProcessEnvBlock: pluginConfig.agentProcessEnvBlock,
-          aurotroneLegacyBareSessionKeys: legacyBareSessionKeys,
-          aurotroneGatewayInstanceId: gatewayInstanceId,
-          aurotroneProcessLeaseStore: processLeaseStore,
-          aurotroneWrapperRoot: wrapperRoot,
+          maxLegacyBareSessionKeys: legacyBareSessionKeys,
+          maxGatewayInstanceId: gatewayInstanceId,
+          maxProcessLeaseStore: processLeaseStore,
+          maxWrapperRoot: wrapperRoot,
           sessionStore,
           agentRegistry: createAgentRegistry({
             overrides: withNativeCliLaunches(pluginConfig.agents),
@@ -320,7 +320,7 @@ export function createAcpxRuntimeService(
           getProbeAgent,
           mcpServers: toAcpMcpServers(pluginConfig.mcpServers),
           pluginToolsMcpBridgeEnabled: pluginConfig.pluginToolsMcpBridge,
-          aurotroneToolsMcpBridgeEnabled: pluginConfig.openAuroToolsMcpBridge,
+          maxToolsMcpBridgeEnabled: pluginConfig.openAuroToolsMcpBridge,
           permissionMode: pluginConfig.permissionMode,
           nonInteractivePermissions: pluginConfig.nonInteractivePermissions,
           elicitationModes: ["form", "url"],
@@ -400,7 +400,7 @@ export function createAcpxRuntimeService(
         ctx.logger.warn(`embedded acpx runtime setup failed: ${formatErrorMessage(err)}`);
       }
     },
-    async stop(_ctx: AurotronePluginServiceContext): Promise<void> {
+    async stop(_ctx: MaxPluginServiceContext): Promise<void> {
       lifecycleRevision += 1;
       if (runtime) {
         params.backendLifecycle.retract(runtime);

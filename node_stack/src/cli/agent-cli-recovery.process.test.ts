@@ -7,12 +7,12 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { createCliProcessFixture } from "./isolated-process-fixture.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-fork-recovery-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-fork-recovery-");
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 it("keeps a concurrent durable rebind when a stale CLI fork reports its successor", async () => {
   const root = sessionDirs.make();
@@ -36,9 +36,9 @@ it("keeps a concurrent durable rebind when a stale CLI fork reports its successo
   await Promise.all([
     writeJson(path.join(pluginDir, "package.json"), {
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
-    writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+    writeJson(path.join(pluginDir, "max.plugin.json"), {
       id: "cli-fork-process-proof",
       cliBackends: ["proof-cli"],
       activation: { onStartup: false },
@@ -106,15 +106,15 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
     ...process.env,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_STATE_DIR: stateDir,
     TMPDIR: tmpDir,
     NODE_DISABLE_COMPILE_CACHE: "1",
     NODE_ENV: undefined,
     NODE_OPTIONS: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_HOME: root,
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: root,
+    MAX_NO_RESPAWN: "1",
     VITEST: undefined,
   });
   const { env } = fixture;
@@ -135,7 +135,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
   });
 
   const entry = {
-    sessionId: "aurotrone-process-session",
+    sessionId: "max-process-session",
     lifecycleRevision: "process-lifecycle",
     activeWriterRunId: "process-writer",
     updatedAt: 1,
@@ -147,7 +147,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
     resumeCheckpointId: checkpointId,
   });
   await replaceSessionEntry({ sessionKey, storePath, env }, entry);
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 
   const result = await fixture.run([
     "agent",
@@ -163,7 +163,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
 
   expect(result, JSON.stringify(result)).toMatchObject({ code: 1, signal: null });
   expect(result.stderr).toContain("Session state changed while preparing session-entry.patch");
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   expect(
     loadSessionEntryReadOnly({ sessionKey, storePath, env })?.cliSessionBindings?.["proof-cli"]
       ?.sessionId,

@@ -25,22 +25,22 @@ mkdirSync(path.dirname(output), { recursive: true });
 mkdirSync(output);
 process.env.TMPDIR = output;
 const [
-  { withAurotroneTestState },
+  { withMaxTestState },
   { createPluginStateKeyedStore },
   { getWorkerMessageMetrics },
-  { openAurotroneAgentDatabase },
-  { readAurotroneAgentDatabaseIdentity },
+  { openMaxAgentDatabase },
+  { readMaxAgentDatabaseIdentity },
   { writeSessionEntry, readExactSessionEntryRow },
   { runSqliteImmediateTransactionSync },
   { createSessionActorFactory },
   { buildSessionTranscriptTurnExpectedState },
   { applySessionEntryOperation },
 ] = await Promise.all([
-  import("../../src/test-utils/aurotrone-test-state.js"),
+  import("../../src/test-utils/max-test-state.js"),
   import("../../src/plugin-state/plugin-state-store.js"),
   import("../../src/infra/worker-message-metrics.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-agent-db-identity.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-agent-db-identity.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/infra/sqlite-transaction.js"),
   import("../../src/config/sessions/session-actor-durable.js"),
@@ -58,9 +58,9 @@ const pluginSizes = [
   ...Array<number>(6).fill(16384),
   ...Array<number>(2).fill(65536),
 ];
-await withAurotroneTestState({ scenario: "minimal", label: "authority-census" }, async ({ env }) => {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env });
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+await withMaxTestState({ scenario: "minimal", label: "authority-census" }, async ({ env }) => {
+  const database = openMaxAgentDatabase({ agentId: "main", env });
+  const identity = readMaxAgentDatabaseIdentity(database);
   assert(typeof identity.identity === "string");
   const key = (index: number) => `agent:main:subagent:synthetic-authority-${index}`;
   runSqliteImmediateTransactionSync(database.db, () => {

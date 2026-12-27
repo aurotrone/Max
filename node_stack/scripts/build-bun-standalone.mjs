@@ -152,7 +152,7 @@ try {
     cause: error,
   });
 }
-const aurotroneIdentity = resolveStandaloneBuildIdentity(
+const maxIdentity = resolveStandaloneBuildIdentity(
   runtimeBuildInfo,
   JSON.parse(fs.readFileSync(path.join(runtimeRoot, "package.json"), "utf8")).version,
 );
@@ -163,14 +163,14 @@ const sqlite = stageStandaloneSqlite({
 });
 
 fs.writeFileSync(
-  path.join(runtimeRoot, "aurotrone-install-owner.json"),
+  path.join(runtimeRoot, "max-install-owner.json"),
   JSON.stringify(
     {
       schemaVersion: 1,
       owner: "desktop-app",
-      displayName: "Aurotrone standalone build",
+      displayName: "Max standalone build",
       updateHint:
-        "Update the owning app, or rebuild and replace aurotrone, runtime/ and manifest.json together. See https://docs.aurotrone.ai/install/standalone#update-the-complete-artifact.",
+        "Update the owning app, or rebuild and replace max, runtime/ and manifest.json together. See https://docs.max.ai/install/standalone#update-the-complete-artifact.",
     },
     null,
     2,
@@ -213,7 +213,7 @@ for (const packageDir of WORKSPACE_PACKAGE_EXPORT_DIRS) {
   }
   workspaceEntries.push(
     ...workspacePackageExportAliasEntries({
-      packageName: `@aurotrone/${packageDir}`,
+      packageName: `@max/${packageDir}`,
       packageDir,
       exports: manifest.exports,
     }),
@@ -261,7 +261,7 @@ moduleEntries = native.discover(metadataEntries, {
   selectRuntimeEntries: sourceEntries?.selectRuntimeEntries,
   scanOnlyEntries: [pluginLoader.modulePath],
 });
-for (const packageName of ["@aurotrone/fs-safe", "@aurotrone/proc-safe", "sqlite-vec", "ws"]) {
+for (const packageName of ["@max/fs-safe", "@max/proc-safe", "sqlite-vec", "ws"]) {
   const manifest = fs.realpathSync(
     path.join(runtimeRoot, "node_modules", packageName, "package.json"),
   );
@@ -450,27 +450,27 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainThread } from "node:worker_threads";
 const root = path.join(path.dirname(process.execPath), "runtime");
-globalThis.__aurotroneStandaloneRootUrl = pathToFileURL(root + "/").href;
-globalThis.__aurotroneStandaloneBuildInfo = Object.freeze(${JSON.stringify(STANDALONE_BUILD_MARKER)});
+globalThis.__maxStandaloneRootUrl = pathToFileURL(root + "/").href;
+globalThis.__maxStandaloneBuildInfo = Object.freeze(${JSON.stringify(STANDALONE_BUILD_MARKER)});
 ${createUnrenderedModuleUrlBootstrap()}
 ${mode === "aot" ? "globalThis.__zod_globalConfig = { ...globalThis.__zod_globalConfig, jitless: true };" : ""}
 const entries = ${initialEmbeddedPathsExpression};
 const commonJsEntries = new Set(${JSON.stringify(commonJsEntries)});
 function embedded(pathname) {
-  pathname = globalThis.__aurotroneStandaloneOriginalPath?.(pathname) ?? pathname;
+  pathname = globalThis.__maxStandaloneOriginalPath?.(pathname) ?? pathname;
   return entries(pathname) ?? entries(path.relative(root, pathname).split(path.sep).join("/"));
 }
-globalThis.__aurotroneStandaloneEmbeddedPath = embedded;
+globalThis.__maxStandaloneEmbeddedPath = embedded;
 ${artifacts.bootstrap}
 ${metadata.bootstrap}
 ${native.bootstrap}
-globalThis.__aurotroneStandaloneResolve = (parent, specifier, from = parent) => {
-  const resolved = globalThis.__aurotroneStandaloneNativeResolve(from, specifier);
+globalThis.__maxStandaloneResolve = (parent, specifier, from = parent) => {
+  const resolved = globalThis.__maxStandaloneNativeResolve(from, specifier);
   return resolved === undefined ? import.meta.resolve(specifier, from) : pathToFileURL(resolved).href;
 };
-globalThis.__aurotroneStandaloneImport = (parent, specifier, options) => {
+globalThis.__maxStandaloneImport = (parent, specifier, options) => {
   const text = String(specifier);
-  let target = globalThis.__aurotroneStandaloneNativeResolve(parent, text) ?? text;
+  let target = globalThis.__maxStandaloneNativeResolve(parent, text) ?? text;
   if (target.startsWith("file:")) target = fileURLToPath(target);
   else if (target === text && !path.isAbsolute(text) && !text.startsWith("node:") && !text.startsWith("bun:")) {
     target = Bun.resolveSync(text, path.dirname(fileURLToPath(parent)));
@@ -482,8 +482,8 @@ globalThis.__aurotroneStandaloneImport = (parent, specifier, options) => {
 ${requireAdapter.bootstrap}
 ${createStandaloneExternalModuleBootstrap()}
 ${createStandaloneModuleResolverBootstrap()}
-if (process.env.AUROTRONE_STANDALONE_TRACE_PRELOAD) {
-  await import(process.env.AUROTRONE_STANDALONE_TRACE_PRELOAD);
+if (process.env.MAX_STANDALONE_TRACE_PRELOAD) {
+  await import(process.env.MAX_STANDALONE_TRACE_PRELOAD);
 }
 `,
 );
@@ -495,8 +495,8 @@ fs.writeFileSync(
   bootstrap,
   createStandaloneEntrySource({ runtimeBootstrap, runtimeRoot, workerEntries }),
 );
-const audit = process.env.AUROTRONE_STANDALONE_AUDIT_MODULE
-  ? await import(pathToFileURL(process.env.AUROTRONE_STANDALONE_AUDIT_MODULE).href)
+const audit = process.env.MAX_STANDALONE_AUDIT_MODULE
+  ? await import(pathToFileURL(process.env.MAX_STANDALONE_AUDIT_MODULE).href)
   : undefined;
 const auditSites = [];
 const codegen = await createStandaloneCodegenAdapter({
@@ -564,7 +564,7 @@ const buildOptions = {
   metafile: true,
   plugins: [
     {
-      name: "aurotrone-standalone-paths",
+      name: "max-standalone-paths",
       setup(build) {
         if (sourceGraph) {
           build.onResolve({ filter: /.*/ }, async (args) => {
@@ -682,7 +682,7 @@ const buildOptions = {
                 parse(contents, { ecmaVersion: "latest", sourceType: "module" }),
               );
             }
-            if (relative === "aurotrone.mjs") {
+            if (relative === "max.mjs") {
               const candidates = [
                 ...new Set(
                   [...contents.matchAll(/["'](\.\/dist\/[^"']+\.[cm]?js)["']/g)].map(
@@ -698,7 +698,7 @@ const buildOptions = {
                 .join("");
               contents = contents.replaceAll(
                 "await import(specifier)",
-                `await (${choices}import(new URL(specifier, globalThis.__aurotroneStandaloneRootUrl).href))`,
+                `await (${choices}import(new URL(specifier, globalThis.__maxStandaloneRootUrl).href))`,
               );
             }
             contents = native.transform({ filename: nativeFilename(filename), contents }).contents;
@@ -1006,7 +1006,7 @@ const artifactsToPublish = await compileStandaloneArtifacts({
   external,
   bunExecutable: process.execPath,
   bun: bunIdentity,
-  aurotrone: aurotroneIdentity,
+  max: maxIdentity,
   plugins,
   prunedSourceDirs,
   nativeModules,
@@ -1087,7 +1087,7 @@ await publishStandaloneArtifacts({
   runtimeRoot,
   manifestInputs: {
     bun: bunIdentity,
-    aurotrone: aurotroneIdentity,
+    max: maxIdentity,
     plugins,
     pluginContract,
     nativeModules,

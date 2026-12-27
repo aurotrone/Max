@@ -5,7 +5,7 @@ import {
   isBaseFieldActiveForChannelSurface,
   isEnabledFlag,
   isRecord,
-} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+} from "max/plugin-sdk/channel-secret-basic-runtime";
 
 export const channelSecrets = createChannelSecretContract({
   channelKey: "irc",

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CliJsonlStreamingParserOptions, CliUsage } from "./cli-output-contracts.js";
 import {
   isClaudeStreamJsonDialect,
@@ -231,7 +231,7 @@ export function createCliUsageObserver(
         hasClosedQuery = false;
       }
       const nativeComplete =
-        parsed.aurotrone_source_reply === true &&
+        parsed.max_source_reply === true &&
         !supplied &&
         calls.size > 0 &&
         !calls.has(undefined) &&
@@ -249,7 +249,7 @@ export function createCliUsageObserver(
       }
       mergeUsageIntoAccumulator(closed, measurement);
       missingClosedUsage ||= !complete && !nativeComplete;
-      awaitingFinal = parsed.aurotrone_interim_result === true;
+      awaitingFinal = parsed.max_interim_result === true;
       const combined =
         hasClosedQuery || !complete ? (toNormalizedUsage(closed) ?? measurement) : measurement;
       const hasPositiveTokens = [

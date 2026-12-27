@@ -20,8 +20,8 @@ it.runIf(process.platform === "win32")(
   async () => {
     const root = tempDirs.make("gateway-april-maintenance-");
     vi.spyOn(os, "tmpdir").mockReturnValue(root);
-    const env = { AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json") };
-    const lockDir = path.join(root, "aurotrone");
+    const env = { MAX_CONFIG_PATH: path.join(root, "max.json") };
+    const lockDir = path.join(root, "max");
     fs.mkdirSync(lockDir);
     const { configPath, configLockPath } = resolveGatewayLockPaths(env, lockDir);
     await using listener = createServer();
@@ -69,18 +69,18 @@ describe.each(platforms)("legacy $platform maintenance", ({ platform, provable }
     vi.spyOn(processIdentity, "getFileLockProcessStartTime").mockReturnValue(test.startTime);
     const env = {
       HOME: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
     };
     const uid = process.getuid?.();
-    const lockDir = path.join(root, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
+    const lockDir = path.join(root, uid === undefined ? "max" : `max-${uid}`);
     const { configLockPath } = resolveGatewayLockPaths(env, lockDir);
     fs.mkdirSync(lockDir, { recursive: true });
     const record = JSON.stringify({
       pid: 2_147_483_647,
       startTime: 123,
       createdAt: "2026-06-01T00:00:00.000Z",
-      configPath: env.AUROTRONE_CONFIG_PATH,
+      configPath: env.MAX_CONFIG_PATH,
     });
     fs.writeFileSync(configLockPath, record);
     const stamp = new Date(
@@ -95,7 +95,7 @@ describe.each(platforms)("legacy $platform maintenance", ({ platform, provable }
       await expect(admission).rejects.toThrow("live or unverified owner");
       await expect(admission).rejects.toThrow("remove that file as the Gateway service account");
       if (platform === "linux") {
-        await expect(admission).rejects.toThrow("run `aurotrone gateway recover-lock`");
+        await expect(admission).rejects.toThrow("run `max gateway recover-lock`");
       }
     }
     expect(fs.readFileSync(configLockPath, "utf8")).toBe(record);
@@ -106,10 +106,10 @@ it("names recover-lock for an unverifiable record at the state-local lock path",
   const root = tempDirs.make("gateway-legacy-state-local-");
   const env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
-  vi.spyOn(os, "tmpdir").mockReturnValue(path.join(env.AUROTRONE_STATE_DIR, "tmp"));
+  vi.spyOn(os, "tmpdir").mockReturnValue(path.join(env.MAX_STATE_DIR, "tmp"));
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   const { configLockPath } = resolveGatewayLockPaths(env);
   fs.mkdirSync(path.dirname(configLockPath), { recursive: true });
@@ -119,12 +119,12 @@ it("names recover-lock for an unverifiable record at the state-local lock path",
       pid: 2_147_483_647,
       startTime: 123,
       createdAt: "2026-06-01T00:00:00.000Z",
-      configPath: env.AUROTRONE_CONFIG_PATH,
+      configPath: env.MAX_CONFIG_PATH,
     }),
   );
 
   const refusal = await assertLegacyGatewayStoppedForMaintenance(env).catch(String);
   expect(refusal).toContain(`Legacy Gateway lock ${configLockPath}`);
-  expect(refusal).toContain("run `aurotrone gateway recover-lock`");
+  expect(refusal).toContain("run `max gateway recover-lock`");
   expect(refusal).not.toContain("Stop that process");
 });

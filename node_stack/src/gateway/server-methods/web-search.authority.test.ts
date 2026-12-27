@@ -1,6 +1,6 @@
 import "./web-search-runtime.test-support.js";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginWebSearchProviderEntry, WebSearchProviderPlugin } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { holdPushStorage as holdAsyncBoundary } from "./push.test-support.js";
@@ -27,7 +27,7 @@ vi.mock("../../plugins/plugin-registry-contributions.js", () => ({
 vi.mock("../../plugins/web-search-providers.runtime.js", () => ({
   resolvePluginWebSearchProviders: () => mocks.providers,
 }));
-vi.mock("aurotrone/plugin-sdk/lazy-runtime", () => ({
+vi.mock("max/plugin-sdk/lazy-runtime", () => ({
   createLazyRuntimeModule: (importer: () => Promise<unknown>) => async () => {
     await mocks.beforeImport();
     return await importer();
@@ -35,7 +35,7 @@ vi.mock("aurotrone/plugin-sdk/lazy-runtime", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-let config: AurotroneConfig;
+let config: MaxConfig;
 
 beforeAll(async () => {
   const { createParallelWebSearchProvider } = await loadBundledPluginFacade<{
@@ -52,7 +52,7 @@ beforeEach(() => {
     plugins: { entries: { parallel: { config: { webSearch: { apiKey: "synthetic" } } } } },
   };
   runtimeMocks.catalog.mockImplementation(async () => preparedCatalog());
-  runtimeMocks.runtime.mockReturnValue({ id: "aurotrone" });
+  runtimeMocks.runtime.mockReturnValue({ id: "max" });
 });
 
 afterEach(() => vi.unstubAllGlobals());

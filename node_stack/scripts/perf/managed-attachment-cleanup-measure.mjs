@@ -50,9 +50,9 @@ if (values.prepare) {
 } else {
   assert(existsSync(marker), "Refusing state without the synthetic cleanup fixture marker");
 }
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = path.join(stateDir, "home");
-process.env.HOME = process.env.AUROTRONE_HOME;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = path.join(stateDir, "home");
+process.env.HOME = process.env.MAX_HOME;
 process.env.TMPDIR = path.join(stateDir, "tmp");
 mkdirSync(process.env.HOME, { recursive: true });
 mkdirSync(process.env.TMPDIR, { recursive: true });
@@ -120,8 +120,8 @@ const config = await source("src/config/config.ts");
 const sessions = await source("src/config/sessions/session-accessor.ts");
 const media = await source("src/gateway/managed-image-attachments.ts");
 const records = await source("src/gateway/managed-image-record-store.ts");
-const agentDatabase = await source("src/state/aurotrone-agent-db.ts");
-const stateDatabase = await source("src/state/aurotrone-state-db.ts");
+const agentDatabase = await source("src/state/max-agent-db.ts");
+const stateDatabase = await source("src/state/max-state-db.ts");
 const metrics = await source("src/infra/worker-message-metrics.ts");
 config.setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
 const scope = {
@@ -181,7 +181,7 @@ try {
     await writer.replaceTranscriptEvents(scope, events);
     await sessions.waitForSessionTranscriptProjection(scope);
     const fixture = {
-      format: "aurotrone-managed-cleanup-v1",
+      format: "max-managed-cleanup-v1",
       messageCount,
       messageBytes,
       attachments: attachmentCount,
@@ -192,7 +192,7 @@ try {
     console.log(JSON.stringify({ prepared: true, fixture }));
   } else {
     const fixture = JSON.parse(readFileSync(marker, "utf8"));
-    assert.equal(fixture.format, "aurotrone-managed-cleanup-v1");
+    assert.equal(fixture.format, "max-managed-cleanup-v1");
     if (values.unavailable) {
       config.setRuntimeConfigSnapshot({
         session: { store: path.join(stateDir, "missing.sqlite") },
@@ -350,7 +350,7 @@ try {
     await inspector.post("HeapProfiler.disable").catch(() => {});
     inspector.disconnect();
   }
-  await agentDatabase.closeAurotroneAgentDatabasesAsync();
-  await stateDatabase.closeAurotroneStateDatabaseAsync();
+  await agentDatabase.closeMaxAgentDatabasesAsync();
+  await stateDatabase.closeMaxStateDatabaseAsync();
   config.clearRuntimeConfigSnapshot();
 }

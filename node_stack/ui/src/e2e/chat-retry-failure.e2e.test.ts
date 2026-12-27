@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { assert, expect, it } from "vitest";
 import type { MockGatewayWindow } from "../test-helpers/control-ui-e2e-contract.ts";
@@ -39,7 +39,7 @@ function message(
   extra: Payload = {},
 ) {
   const identity = role === "user" ? { idempotencyKey: runId + ":user" } : { runId };
-  return { role, content, timestamp, __aurotrone: { id, seq, ...identity }, ...extra };
+  return { role, content, timestamp, __max: { id, seq, ...identity }, ...extra };
 }
 function chat(gateway: Gateway, runId: string, state: string, payload: Payload) {
   return gateway.emitGatewayEvent("chat", { sessionKey, runId, state, ...payload });
@@ -82,7 +82,7 @@ suite.define(() => {
         const setLocalItem = localStorage.setItem.bind(localStorage);
         const setSessionItem = sessionStorage.setItem.bind(sessionStorage);
         Storage.prototype.setItem = function (key: string, value: string) {
-          if (key.startsWith("aurotrone.control.chatComposer.v4:")) {
+          if (key.startsWith("max.control.chatComposer.v4:")) {
             throw new DOMException("Synthetic outbox quota", "QuotaExceededError");
           }
           (this === localStorage ? setLocalItem : setSessionItem)(key, value);
@@ -98,7 +98,7 @@ suite.define(() => {
           message("assistant", partial, now - 1, ["partial", 2, runId]),
           message("custom", summary, now, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            aurotroneRunError: { runId, summary },
+            maxRunError: { runId, summary },
           }),
         ],
       });
@@ -142,7 +142,7 @@ suite.define(() => {
         const runId = "chunk-recovery";
         const failedMessage = message("custom", summary, now, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          aurotroneRunError: { runId, summary },
+          maxRunError: { runId, summary },
         });
         const gateway = await installMockGateway(page, {
           sessionKey,
@@ -210,7 +210,7 @@ suite.define(() => {
           expect(await row.count()).toBe(0);
           expect(await page.locator(".chat-thread .lazy-view-error__action").count()).toBe(0);
           expect(await gateway.getRequests("chat.send")).toHaveLength(1);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: suite.artifactDir + "/failed-reply-chunk-retired.png",
               animations: "disabled",
@@ -219,7 +219,7 @@ suite.define(() => {
           return;
         }
         await retry.waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.screenshot({
             path: suite.artifactDir + "/failed-reply-chunk-recovered.png",
             animations: "disabled",
@@ -264,7 +264,7 @@ suite.define(() => {
               [runId, seq, runId],
               {
                 customType: "run-failed-before-reply",
-                aurotroneRunError: {
+                maxRunError: {
                   runId,
                   summary: "Private synthetic provider diagnostic",
                   presentation,
@@ -334,7 +334,7 @@ suite.define(() => {
           const thread = page.locator(".chat-thread");
           const row = (title: string) => thread.getByRole("status").filter({ hasText: title });
           const capture = async (stage: string) => {
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await page.screenshot({
                 path:
                   suite.artifactDir +
@@ -457,7 +457,7 @@ suite.define(() => {
             message("assistant", partial, now + 1, ["partial", 2, runId]),
             message("custom", freeTierTitle, now + 2, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 summary: freeTierTitle,
                 presentation: { title: freeTierTitle },
@@ -485,7 +485,7 @@ suite.define(() => {
               ({ run, privateScope }) => {
                 const marker = JSON.stringify(privateScope ? run : { runId: run, inline: true });
                 return Object.keys(sessionStorage)
-                  .filter((entry) => entry.startsWith("aurotrone.control.chatComposer.v4:"))
+                  .filter((entry) => entry.startsWith("max.control.chatComposer.v4:"))
                   .reduce(
                     (count, entry) =>
                       count + (sessionStorage.getItem(entry) ?? "").split(marker).length - 1,
@@ -516,7 +516,7 @@ suite.define(() => {
             await gateway.closeLatest(1001, "Synthetic access change");
             await action.waitFor({ state: "detached" });
             await page.waitForFunction(
-              () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+              () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
             );
           }
           if (kind !== "unknown") {
@@ -539,7 +539,7 @@ suite.define(() => {
             await gateway.closeLatest(1001, "Synthetic history catch-up");
           }
           await thread.getByText(remoteText, { exact: true }).waitFor();
-          if (kind === "snapshot" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (kind === "snapshot" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: suite.artifactDir + "/remote-history-" + width + ".png",
               animations: "disabled",
@@ -562,7 +562,7 @@ suite.define(() => {
               document.addEventListener(
                 "DOMContentLoaded",
                 () => {
-                  const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+                  const mock = (window as MockGatewayWindow).maxControlUiE2eGateway;
                   mock?.setOperatorScopes(scopes);
                   mock?.setHistoryMessages(messages);
                   mock?.setSessionRow(session);
@@ -622,7 +622,7 @@ suite.define(() => {
             message("assistant", partial, now + 1, ["partial", 2, runId]),
             message("custom", freeTierTitle, now + 2, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 summary: freeTierTitle,
                 presentation: { title: freeTierTitle },
@@ -652,7 +652,7 @@ suite.define(() => {
             await gateway.closeLatest(1001, "Synthetic access change");
             await openModels.waitFor({ state: "detached" });
             await page.waitForFunction(
-              () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+              () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
             );
           }
           if (kind === "picker" || kind === "continue") {
@@ -686,7 +686,7 @@ suite.define(() => {
             ? [
                 ...history,
                 message("user", text, now + 3, ["next", 4, next], {
-                  __aurotrone: { id: "next", seq: 4, idempotencyKey: next },
+                  __max: { id: "next", seq: 4, idempotencyKey: next },
                 }),
               ]
             : history;
@@ -715,7 +715,7 @@ suite.define(() => {
               document.addEventListener(
                 "DOMContentLoaded",
                 () => {
-                  const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+                  const mock = (window as MockGatewayWindow).maxControlUiE2eGateway;
                   mock?.setOperatorScopes(scopes);
                   mock?.setHistoryMessages(messages);
                   mock?.setSessionRow(session);
@@ -746,14 +746,14 @@ suite.define(() => {
         content: pluginText,
         timestamp: now + 4,
         provenance: { kind: "internal_system", sourceTool: "plugin" },
-        __aurotrone: { id: "plugin", seq: 4 },
+        __max: { id: "plugin", seq: 4 },
       };
       const messages = [
         message("user", prompt, now - 3, ["input", 1, runId]),
         message("assistant", partial, now - 2, ["partial", 2, runId]),
         message("custom", summary, now - 1, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          aurotroneRunError: { runId, summary },
+          maxRunError: { runId, summary },
         }),
       ];
       const gateway = await installMockGateway(page, {
@@ -781,7 +781,7 @@ suite.define(() => {
       expect(
         await page.locator(".chat-thread").getByText(pluginText, { exact: true }).count(),
       ).toBe(0);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await page.screenshot({
           path: suite.artifactDir + "/projected-plugin-event.png",
           animations: "disabled",
@@ -799,7 +799,7 @@ suite.define(() => {
       expect(sent.params).toMatchObject({ message: followup });
       await notice.waitFor({ state: "detached" });
       await paragraph(page, partial).waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await page.screenshot({
           path: suite.artifactDir + "/after-real-send.png",
           animations: "disabled",
@@ -818,7 +818,7 @@ suite.define(() => {
     async (width) => {
       await suite.withPage({ viewport: { width, height: 850 } }, async ({ page }) => {
         const now = Date.now();
-        const title = "Aurotrone couldn’t check your sign-in.";
+        const title = "Max couldn’t check your sign-in.";
         const guidance = "Wait a moment, then try again.";
         const authRunId = "temporary-sign-in";
         const backgroundRunId = "background-failure";
@@ -835,7 +835,7 @@ suite.define(() => {
         const failure = (runId: string, seq: number, text: string, extra: Payload = {}) => ({
           ...message("custom", text, now + seq, [runId, seq, runId]),
           customType: "run-failed-before-reply",
-          aurotroneRunError: { runId, summary: text, ...extra },
+          maxRunError: { runId, summary: text, ...extra },
         });
         const auth = failure(authRunId, 3, title, {
           cause: { code: "auth_unavailable" },
@@ -864,7 +864,7 @@ suite.define(() => {
         const guidanceRow = row(authRunId).getByText(guidance, { exact: true });
         const rejected = page.locator('.chat-send-status[data-send-state="failed"]');
         const evidence = async (name: string) => {
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
               page.locator(".chat-thread"),
@@ -883,12 +883,12 @@ suite.define(() => {
             runId,
             clientRunId: runId,
             message: entry,
-            messageId: entry["__aurotrone"].id,
-            messageSeq: entry["__aurotrone"].seq,
+            messageId: entry["__max"].id,
+            messageSeq: entry["__max"].seq,
             hasActiveRun: false,
             activeRunIds: [],
           });
-          await chat(gateway, runId, "error", { errorMessage: entry.aurotroneRunError.summary });
+          await chat(gateway, runId, "error", { errorMessage: entry.maxRunError.summary });
         };
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await retries(authRunId).waitFor();
@@ -920,7 +920,7 @@ suite.define(() => {
             .locator(".chat-thread")
             .getByRole("status")
             .filter({
-              hasText: /Aurotrone couldn’t check your sign-in|The background reply stopped/,
+              hasText: /Max couldn’t check your sign-in|The background reply stopped/,
             });
           expect.soft(await statuses.count(), stage).toBe(0);
         };
@@ -961,7 +961,7 @@ suite.define(() => {
         const replay = {
           ...background,
           timestamp: now + 6,
-          __aurotrone: { ...background["__aurotrone"], id: "replayed-background-receipt", seq: 6 },
+          __max: { ...background["__max"], id: "replayed-background-receipt", seq: 6 },
         };
         await gateway.setMethodResponse("chat.history", {
           messages: [...combined, later, replay],
@@ -982,7 +982,7 @@ suite.define(() => {
       const failure = (runId: string, seq: number) =>
         message("custom", summary, now + seq, ["failure-" + seq, seq, runId], {
           customType: "run-failed-before-reply",
-          aurotroneRunError: { runId, summary },
+          maxRunError: { runId, summary },
         });
       const reply = message("assistant", partial, now, ["partial", 1, "latest-failure"]);
       const latest = failure("latest-failure", 4);
@@ -1059,7 +1059,7 @@ suite.define(() => {
             message("assistant", partial, now - 2, ["partial", 2, runId]),
             message("custom", title, now - 1, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              aurotroneRunError: inline
+              maxRunError: inline
                 ? { runId, summary: title, presentation: { title }, cause: freeTierCause }
                 : { runId, summary: title },
             }),
@@ -1074,7 +1074,7 @@ suite.define(() => {
           page.evaluate(
             ({ failedRun, chatKey }) => {
               const raw = Object.keys(sessionStorage)
-                .filter((entry) => entry.startsWith("aurotrone.control.chatComposer.v4:"))
+                .filter((entry) => entry.startsWith("max.control.chatComposer.v4:"))
                 .map((entry) => sessionStorage.getItem(entry) ?? "");
               const retirement = raw.some((value) =>
                 [failedRun, "legacy-private-hidden", "legacy-private-inline"].some((id) =>
@@ -1110,7 +1110,7 @@ suite.define(() => {
         await page.evaluate((chatKey) => {
           const storeKey = Object.keys(sessionStorage).find(
             (entry) =>
-              entry.startsWith("aurotrone.control.chatComposer.v4:") &&
+              entry.startsWith("max.control.chatComposer.v4:") &&
               sessionStorage.getItem(entry)?.includes(chatKey),
           );
           if (!storeKey) {
@@ -1171,7 +1171,7 @@ suite.define(() => {
                 message("assistant", partial, now - 2, ["partial", 2, lastRunId]),
                 message("custom", summary, now - 1, ["failure", 3, lastRunId], {
                   customType: "run-failed-before-reply",
-                  aurotroneRunError: { runId: lastRunId, summary },
+                  maxRunError: { runId: lastRunId, summary },
                 }),
               ],
             },
@@ -1236,7 +1236,7 @@ suite.define(() => {
         message("user", prompt, now, ["input", 1, runId]),
         message("custom", summary, failedAt, ["failure", 2, runId], {
           customType: "run-failed-before-reply",
-          aurotroneRunError: {
+          maxRunError: {
             runId,
             summary,
             cause: { provider: "fixture", failoverReason: "rate_limit", rateLimitResetAt: resetAt },
@@ -1342,7 +1342,7 @@ suite.define(() => {
           message("assistant", partial, now - 1, ["partial", 2, runId]),
           message("custom", summary, now, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            aurotroneRunError: { runId, summary, cause },
+            maxRunError: { runId, summary, cause },
           }),
         ];
         await gateway.setHistoryMessages(historyMessages);
@@ -1409,7 +1409,7 @@ suite.define(() => {
         if (knownReset && !sameProvider) {
           await proceed.waitFor();
         }
-        if (finish !== "expire" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (finish !== "expire" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await failure.locator(".chat-run-failure__description").waitFor();
           const prefix = !knownReset
             ? "no-reset-"
@@ -1515,7 +1515,7 @@ suite.define(() => {
         message("assistant", partial, now - 1, ["partial", 2, runId]),
         message("custom", summary, now, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          aurotroneRunError: {
+          maxRunError: {
             runId,
             summary,
             cause: { provider: "fixture", failoverReason: "rate_limit", rateLimitResetAt: resetAt },
@@ -1787,7 +1787,7 @@ suite.define(() => {
         now + 24_000,
         ["switch-1", 2, runId],
         {
-          aurotroneDeliveryMirror: {
+          maxDeliveryMirror: {
             kind: "model-fallback",
             fromModel: "example/primary",
             toModel: "example/fallback",
@@ -1865,7 +1865,7 @@ suite.define(() => {
             ]),
             message("custom", title, updatedAt, ["rewrite-failure", 3, runId], {
               customType: "run-failed-before-reply",
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 summary: title,
                 summaryAsTitle: true,
@@ -1904,7 +1904,7 @@ suite.define(() => {
           await row.getByText(title, { exact: true }).waitFor();
           await paragraph(page, partial).waitFor();
           await actionButton.waitFor();
-          if (reason === "server_error" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (reason === "server_error" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
             for (const width of [1280, 320]) {
               const frame = await takeControlUiScreenshotFrame(page, row, [row], {
                 viewport: { width, height: 900 },
@@ -1970,7 +1970,7 @@ suite.define(() => {
           message("assistant", partial, now - 2, ["partial", 2, runId]),
           message("custom", summary, now - 1, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            aurotroneRunError: { runId, summary },
+            maxRunError: { runId, summary },
           }),
         ];
         await gateway.setHistoryMessages(historyMessages.slice(0, 2));
@@ -2113,7 +2113,7 @@ suite.define(() => {
           await assertDismissed();
           await gateway.setOnline(false);
           await page.waitForFunction(
-            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
+            () => window.maxControlUi?.snapshot().gatewayPhase === "reconnecting",
           );
           await paragraph(page, partial).waitFor();
           await page.screenshot({
@@ -2124,7 +2124,7 @@ suite.define(() => {
           await assertDismissed();
           await gateway.setOnline(true);
           await page.waitForFunction(
-            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+            () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
           );
           await assertDismissed();
           await page.reload();
@@ -2158,11 +2158,11 @@ suite.define(() => {
           const laterHistory = [
             ...historyMessages,
             message("user", laterText, laterFailedAt - 1, ["later-input", 4, laterRunId], {
-              __aurotrone: { id: "later-input", seq: 4, idempotencyKey: laterRunId },
+              __max: { id: "later-input", seq: 4, idempotencyKey: laterRunId },
             }),
             message("custom", summary, laterFailedAt, ["later-failure", 5, laterRunId], {
               customType: "run-failed-before-reply",
-              aurotroneRunError: { runId: laterRunId, summary },
+              maxRunError: { runId: laterRunId, summary },
             }),
           ];
           await gateway.setSessionsListResponse({ sessions: [laterFailed] });

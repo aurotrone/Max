@@ -1,7 +1,7 @@
 import { X509Certificate } from "node:crypto";
 import { request } from "node:https";
 import { json } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Mock } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
@@ -16,10 +16,10 @@ import {
   withGatewayToolCallerIdentity,
 } from "../agents/tools/gateway-caller-context.js";
 import { createSessionsSpawnTool } from "../agents/tools/sessions-spawn-tool.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
@@ -118,9 +118,9 @@ export function subagentToolCallEvents(
 export function createSubagentModelConfig(
   workspace: string,
   options: { modelId?: string; name?: string; baseUrl?: string; runtime?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   const modelId = options.modelId ?? "stop-proof";
-  const runtime = options.runtime ? { agentRuntime: { id: "aurotrone" as const } } : {};
+  const runtime = options.runtime ? { agentRuntime: { id: "max" as const } } : {};
   const { api, baseUrl, provider, ...model } = makeProviderModelFixture<"openai-responses">({
     id: modelId,
     name: options.name ?? "Stop proof",
@@ -216,7 +216,7 @@ export function postSubagentKill(port: number, sessionKey: string) {
         path: `/sessions/${encodeURIComponent(sessionKey)}/kill`,
         method: "POST",
         rejectUnauthorized: false,
-        headers: { ...subagentStopProxyHeaders, "x-aurotrone-scopes": "operator.admin" },
+        headers: { ...subagentStopProxyHeaders, "x-max-scopes": "operator.admin" },
       },
       (response) => {
         void json(response).then(
@@ -231,12 +231,12 @@ export function postSubagentKill(port: number, sessionKey: string) {
 }
 
 export async function createSubagentStopFixture(label: string, modelUrl?: string) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label,
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_TEST_MINIMAL_GATEWAY: undefined },
   });
   setUserProfileRole(ensureProfileForEmail(proxyUser).id, "administrator");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...createSubagentModelConfig(state.workspaceDir, { baseUrl: modelUrl || undefined }),
     gateway: {
       auth: {

@@ -8,10 +8,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { invokeProjectMethod } from "./projects.test-support.js";
 import {
@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 it.for(methods)("%s follows invited membership and drops a revoked source", async (method) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         gateway: {
           roles: {

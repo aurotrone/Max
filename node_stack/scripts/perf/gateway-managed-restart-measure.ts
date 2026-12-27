@@ -39,8 +39,8 @@ fs.mkdirSync(path.join(output, "profiles"));
 const scratch = fs.mkdtempSync(path.join(tempRoot, "managed-restart-"));
 const profile = "qa-boottime-" + randomUUID();
 const state = path.join(scratch, "state");
-const profilePath = path.join(accountHome, ".aurotrone-" + profile);
-const label = "ai.aurotrone." + profile;
+const profilePath = path.join(accountHome, ".max-" + profile);
+const label = "ai.max." + profile;
 const target = "gui/" + process.getuid!() + "/" + label;
 const plistPath = path.join(accountHome, "Library", "LaunchAgents", label + ".plist");
 const trashPath = path.join(accountHome, ".Trash", label + ".plist");
@@ -48,7 +48,7 @@ const logPath = path.join(
   accountHome,
   "Library",
   "Logs",
-  "aurotrone",
+  "max",
   "gateway-" + profile + ".log",
 );
 const errorLogPath = logPath.replace(/\.log$/, ".err.log");
@@ -328,7 +328,7 @@ try {
   await new Promise<void>((resolve, reject) => {
     reservation.close((error) => (error ? reject(error) : resolve()));
   });
-  const configPath = path.join(profilePath, "aurotrone.json");
+  const configPath = path.join(profilePath, "max.json");
   fs.mkdirSync(path.join(scratch, "workspace"));
   fs.writeFileSync(
     configPath,
@@ -360,15 +360,15 @@ try {
     XDG_CONFIG_HOME: path.join(scratch, "config"),
     XDG_DATA_HOME: path.join(scratch, "data"),
     XDG_CACHE_HOME: path.join(scratch, "cache"),
-    AUROTRONE_HOME: accountHome,
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_STATE_DIR: profilePath,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_LAUNCHD_LABEL: label,
-    AUROTRONE_GATEWAY_PORT: String(port),
-    AUROTRONE_GATEWAY_TOKEN: token,
-    AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_HOME: accountHome,
+    MAX_PROFILE: profile,
+    MAX_STATE_DIR: profilePath,
+    MAX_CONFIG_PATH: configPath,
+    MAX_LAUNCHD_LABEL: label,
+    MAX_GATEWAY_PORT: String(port),
+    MAX_GATEWAY_TOKEN: token,
+    MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+    MAX_NO_RESPAWN: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     NODE_OPTIONS: nodeOptions,
     SQLMEASURE_OUT: output,

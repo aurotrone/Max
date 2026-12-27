@@ -28,7 +28,7 @@ import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -291,7 +291,7 @@ describe("qa suite", () => {
     ] as const) {
       expect(
         resolveQaSuiteTransportReadyTimeoutMs(timeout, {
-          AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: value,
+          MAX_QA_TRANSPORT_READY_TIMEOUT_MS: value,
         }),
       ).toBe(expected);
     }
@@ -329,12 +329,12 @@ describe("qa suite", () => {
     const option = "--heapsnapshot-signal=SIGQUIT";
     expect(
       buildQaGatewayHeapCheckpointRuntimeEnvPatch({
-        AUROTRONE_QA_GATEWAY_HEAP_CHECKPOINTS: "0",
+        MAX_QA_GATEWAY_HEAP_CHECKPOINTS: "0",
       }),
     ).toBeUndefined();
     expect(
       buildQaGatewayHeapCheckpointRuntimeEnvPatch({
-        AUROTRONE_QA_GATEWAY_HEAP_CHECKPOINTS: "1",
+        MAX_QA_GATEWAY_HEAP_CHECKPOINTS: "1",
         NODE_OPTIONS: "--max-old-space-size=4096",
       }),
     ).toEqual({
@@ -364,7 +364,7 @@ describe("qa suite", () => {
   it("remaps mock-openai refs only for the codex runtime", () => {
     for (const [forcedRuntime, expected] of [
       ["codex", "openai/gpt-5.6-luna"],
-      ["aurotrone", "mock-openai/gpt-5.6-luna"],
+      ["max", "mock-openai/gpt-5.6-luna"],
     ] as const) {
       expect(
         remapModelRefForForcedRuntime({

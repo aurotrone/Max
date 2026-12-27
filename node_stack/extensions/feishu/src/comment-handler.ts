@@ -1,14 +1,14 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
+import type { ChannelInboundTurnPlan } from "max/plugin-sdk/channel-inbound";
 import {
   bindIngressLifecycleToReplyOptions,
   createReplyPrefixContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
-import type { AurotroneConfig as AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
+import type { MaxConfig as MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 import { createCommentTypingReactionLifecycle } from "./comment-reaction.js";
@@ -32,7 +32,7 @@ import {
 import { getFeishuRuntime } from "./runtime.js";
 
 type HandleFeishuCommentEventParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   runtime?: RuntimeEnv;
   event: FeishuDriveCommentNoticeEvent;
@@ -81,7 +81,7 @@ export async function handleFeishuCommentEvent(
     accountId: account.accountId,
   });
   const resolveCommentAuthorization = async (
-    candidateCfg: AurotroneConfig,
+    candidateCfg: MaxConfig,
     mayPair: boolean,
     contextBinding?: Parameters<typeof resolveFeishuDmIngressAccess>[0]["contextBinding"],
   ) => {
@@ -145,7 +145,7 @@ export async function handleFeishuCommentEvent(
   }
 
   let effectiveCfg = params.cfg;
-  const currentCfg = core.config.current() as AurotroneConfig;
+  const currentCfg = core.config.current() as MaxConfig;
   if (currentCfg !== effectiveCfg) {
     const currentAuthorization = await resolveCommentAuthorization(currentCfg, true);
     if (currentAuthorization.ingress.ingress.admission !== "dispatch") {
@@ -154,7 +154,7 @@ export async function handleFeishuCommentEvent(
     }
     effectiveCfg = currentCfg;
   }
-  const resolveRoute = (cfg: AurotroneConfig) =>
+  const resolveRoute = (cfg: MaxConfig) =>
     core.channel.routing.resolveAgentRoute({
       cfg,
       channel: "feishu",

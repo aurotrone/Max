@@ -7,7 +7,7 @@ import { scrollChatThreadToTop, waitForChatScrollIdle } from "./chat-flow.test-s
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Expanded video gallery" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const video = readFileSync(new URL("./fixtures/video-poster.mp4", import.meta.url));
 
 type NativeControlNode = {
@@ -19,7 +19,7 @@ type NativeControlNode = {
 
 async function nativeVideoControlBox(cdp: CDPSession, control: string) {
   const { result } = await cdp.send("Runtime.evaluate", {
-    expression: 'document.querySelector("aurotrone-image-lightbox").querySelector("video")',
+    expression: 'document.querySelector("max-image-lightbox").querySelector("video")',
   });
   if (!result.objectId) {
     throw new Error("Missing expanded native player");
@@ -121,7 +121,7 @@ suite.define(() => {
             await page.screenshot({ path: `${dir}/inline.png` });
           }
           await expand.click();
-          const viewer = page.locator("aurotrone-image-lightbox");
+          const viewer = page.locator("max-image-lightbox");
           const player = viewer.locator("video");
           const counter = viewer.locator(".gallery-counter");
           await expect

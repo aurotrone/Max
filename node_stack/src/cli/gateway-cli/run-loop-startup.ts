@@ -1,5 +1,5 @@
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { markGatewayRestartTrace } from "../../gateway/restart-trace.js";
 import type { GatewayServerOptions, GatewayStartupOperation } from "../../gateway/server-public.js";
 import type { startGatewayServer } from "../../gateway/server.js";
@@ -92,7 +92,7 @@ export type GatewayRunLoopParams = {
   resolveRestartPort?: () => Promise<number>;
   lifecycleLockDeadlineMs?: number;
   healthHost?: string;
-  healthConfig?: AurotroneConfig;
+  healthConfig?: MaxConfig;
   beginBoot?: (
     startedAtMs: number,
     previousOwner?: { pid: number; heartbeatAt?: number },
@@ -139,7 +139,7 @@ export function createGatewayRestartRecovery(
       replacement: GatewayInstallationReplacement,
     ): GatewayBootLifecycleCompletion {
       logger.error(
-        `${replacement.message} Cannot continue in this process. Run: ${formatCliCommand(supervisor ? "aurotrone gateway restart" : "aurotrone gateway run")}`,
+        `${replacement.message} Cannot continue in this process. Run: ${formatCliCommand(supervisor ? "max gateway restart" : "max gateway run")}`,
       );
       return { outcome: "planned_restart", reason: "gateway.installation_replaced" };
     },
@@ -156,11 +156,11 @@ export function createGatewayRestartRecovery(
           ? "use your external supervisor to restart the Gateway"
           : process.platform === "win32"
             ? supervisor
-              ? `restart with: ${formatCliCommand("aurotrone gateway restart")}`
+              ? `restart with: ${formatCliCommand("max gateway restart")}`
               : "press Ctrl+C, then rerun your original Gateway command"
             : `reload with: kill -USR2 ${process.pid}`;
       logger.error(
-        `Process will stay alive for manual recovery. Fix the startup refusal above, run ${formatCliCommand("aurotrone doctor --fix")}, then ${resume}`,
+        `Process will stay alive for manual recovery. Fix the startup refusal above, run ${formatCliCommand("max doctor --fix")}, then ${resume}`,
       );
     },
     abort() {

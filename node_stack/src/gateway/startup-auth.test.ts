@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { getConfigResolutionFacts, setConfigResolutionFacts } from "../config/resolution-facts.js";
 import { applyGatewayAuthOverridesForStartupPreflight } from "./server-startup-config-helpers.js";
@@ -7,7 +7,7 @@ import { ensureGatewayStartupAuth } from "./startup-auth.js";
 
 const WEAK_TOKEN = "change-me-to-a-long-random-token";
 const mocks = vi.hoisted(() => ({
-  replaceConfigFile: vi.fn(async (_params: { nextConfig: AurotroneConfig }) => {}),
+  replaceConfigFile: vi.fn(async (_params: { nextConfig: MaxConfig }) => {}),
 }));
 vi.mock("../config/mutate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/mutate.js")>()),
@@ -16,11 +16,11 @@ vi.mock("../config/mutate.js", async (importOriginal) => ({
 
 type StartupInput = Parameters<typeof ensureGatewayStartupAuth>[0];
 type StartupResult = Awaited<ReturnType<typeof ensureGatewayStartupAuth>>;
-type Auth = NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>;
+type Auth = NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>;
 const secretRef = (id: string) => ({ source: "env" as const, provider: "default", id });
-const authConfig = (auth: Auth): AurotroneConfig => ({ gateway: { auth } });
+const authConfig = (auth: Auth): MaxConfig => ({ gateway: { auth } });
 const authInput = (auth: Auth): StartupInput => ({ cfg: authConfig(auth) });
-const refConfig = (auth: Auth): AurotroneConfig => ({
+const refConfig = (auth: Auth): MaxConfig => ({
   ...authConfig(auth),
   secrets: { providers: { default: { source: "env" } } },
 });
@@ -48,7 +48,7 @@ function refCase(field: "token" | "password", resolved: boolean) {
     name: `${field} SecretRef ${resolved ? "takes precedence over" : "cannot be masked by"} environment`,
     cfg: refConfig({ mode: field, [field]: configured.value }),
     env: {
-      [`AUROTRONE_GATEWAY_${field.toUpperCase()}`]: `${field}-from-env`,
+      [`MAX_GATEWAY_${field.toUpperCase()}`]: `${field}-from-env`,
       ...(resolved ? { [id]: `${field}-from-config-ref` } : {}),
     },
     configured,
@@ -69,7 +69,7 @@ describe("ensureGatewayStartupAuth", () => {
           trustedProxy: { userHeader: "x-forwarded-user" },
           ...(source === "config" ? { password: REDACTED_SENTINEL } : {}),
         }),
-        env: source === "environment" ? { AUROTRONE_GATEWAY_PASSWORD: REDACTED_SENTINEL } : {},
+        env: source === "environment" ? { MAX_GATEWAY_PASSWORD: REDACTED_SENTINEL } : {},
         warn,
       });
       expectNoGeneratedToken(result);
@@ -84,10 +84,10 @@ describe("ensureGatewayStartupAuth", () => {
         run({
           cfg: refConfig({
             mode: "token",
-            token: source === "inline" ? REDACTED_SENTINEL : secretRef("AUROTRONE_GATEWAY_TOKEN"),
+            token: source === "inline" ? REDACTED_SENTINEL : secretRef("MAX_GATEWAY_TOKEN"),
             allowTailscale: true,
           }),
-          env: { AUROTRONE_GATEWAY_TOKEN: REDACTED_SENTINEL },
+          env: { MAX_GATEWAY_TOKEN: REDACTED_SENTINEL },
         }),
       ).rejects.toThrow(/redaction (?:sentinel|placeholder).*doctor --fix/);
     },
@@ -138,7 +138,7 @@ describe("ensureGatewayStartupAuth", () => {
     {
       name: "environment fallback for unresolved token substitution",
       cfg: unresolvedConfig({ mode: "token", token: "${MISSING_TOKEN}" }),
-      env: { AUROTRONE_GATEWAY_TOKEN: "environment-token" },
+      env: { MAX_GATEWAY_TOKEN: "environment-token" },
       expectedAuth: { mode: "token", token: "environment-token" },
     },
     {
@@ -182,7 +182,7 @@ describe("ensureGatewayStartupAuth", () => {
       },
       /gateway\.auth\.mode is unset/i,
     ],
-    [{ cfg: {}, env: { AUROTRONE_GATEWAY_TOKEN: WEAK_TOKEN } }, /example placeholder/i],
+    [{ cfg: {}, env: { MAX_GATEWAY_TOKEN: WEAK_TOKEN } }, /example placeholder/i],
     [authInput({ mode: "token", token: WEAK_TOKEN }), /example placeholder/i],
     [authInput({ mode: "token", token: "undefined" }), /example placeholder/i],
     [
@@ -191,7 +191,7 @@ describe("ensureGatewayStartupAuth", () => {
     ],
     [
       authInput({ mode: "password", password: "  undefined  " }),
-      /gateway auth password.*Generate a real secret.*AUROTRONE_GATEWAY_PASSWORD.*gateway.auth.password/,
+      /gateway auth password.*Generate a real secret.*MAX_GATEWAY_PASSWORD.*gateway.auth.password/,
     ],
     [authInput({ mode: "token", token: "" }), /blank/],
   ])("rejects invalid startup credentials %j", async (input, error) => {
@@ -222,14 +222,14 @@ describe("ensureGatewayStartupAuth", () => {
           ? authConfig({ mode: "password", password: "shared-gateway-password-1234567890" })
           : {}), // pragma: allowlist secret
       },
-      env: reuse ? { AUROTRONE_GATEWAY_TOKEN: shared } : {},
+      env: reuse ? { MAX_GATEWAY_TOKEN: shared } : {},
       warn,
     });
     expectNoGeneratedToken(result);
     if (reuse) {
       expect(result.auth).toMatchObject({ mode: "token", token: shared });
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Security warning"));
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone security audit"));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("max security audit"));
     } else {
       expect(result.auth.mode).toBe("password");
       expect(warn).not.toHaveBeenCalled();

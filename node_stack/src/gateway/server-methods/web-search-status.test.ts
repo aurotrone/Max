@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { WebSearchStatusParams } from "../../../packages/gateway-protocol/src/index.js";
 import { createProtocolValidator } from "../../../packages/gateway-protocol/src/protocol-validator.js";
 import { WebSearchStatusResultSchema } from "../../../packages/gateway-protocol/src/schema/web-search.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginWebSearchProviderEntry } from "../../plugins/web-provider-types.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import type { GatewayRequestContext, GatewayRequestHandlerOptions } from "./types.js";
@@ -63,7 +63,7 @@ const validateStatus = createProtocolValidator(WebSearchStatusResultSchema, (val
   Check(WebSearchStatusResultSchema, value),
 );
 
-let config: AurotroneConfig;
+let config: MaxConfig;
 const secret = "synthetic-key-never-return";
 const credential = {
   path: ["plugins", "entries", "example", "config", "webSearch", "apiKey"],
@@ -135,7 +135,7 @@ beforeEach(() => {
   mocks.metadata.mockReturnValue({ byPluginId: new Map([["example", { id: "example" }]]) });
   mocks.policy.mockReturnValue({ allowed: true });
   mocks.native.mockReturnValue({ kind: "managed" });
-  runtimeMocks.runtime.mockReturnValue({ id: "aurotrone" });
+  runtimeMocks.runtime.mockReturnValue({ id: "max" });
   mocks.decisions.mockReturnValue({
     evaluateEntry: () => ({}),
     evaluateNative: (_entry: unknown, host: unknown) => host,
@@ -164,7 +164,7 @@ it.each(["missing-catalog", "unknown-model", "native"])(
     expect(result).toMatchObject({
       model:
         scenario === "native"
-          ? { provider: "local", id: "local-model", runtime: "aurotrone" }
+          ? { provider: "local", id: "local-model", runtime: "max" }
           : { runtime: "unknown" },
       route: scenario === "native" ? nativeRoute : unavailableRoute,
       testProvider: { id: "example" },
@@ -175,7 +175,7 @@ it.each(["missing-catalog", "unknown-model", "native"])(
 it("uses the authenticated requester's existing model account decision", async () => {
   mocks.decisions.mockImplementation(({ requesterProfileId }: { requesterProfileId?: string }) => ({
     evaluateEntry: () => ({
-      runtimeAuth: { id: requesterProfileId === "personal" ? "custom-harness" : "aurotrone" },
+      runtimeAuth: { id: requesterProfileId === "personal" ? "custom-harness" : "max" },
     }),
     evaluateNative: (_entry: unknown, host: unknown) => host,
   }));

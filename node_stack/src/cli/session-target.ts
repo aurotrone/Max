@@ -71,7 +71,7 @@ function candidateId(key: string): string {
 function sessionsListHint(gatewayUrl: string | undefined): string {
   return gatewayUrl
     ? `Choose a full session key from that gateway's Control UI (${controlUiBaseUrl(gatewayUrl)}).`
-    : "Run `aurotrone sessions list` to choose a full session key.";
+    : "Run `max sessions list` to choose a full session key.";
 }
 
 function controlUiBaseUrl(gatewayUrl: string): string {

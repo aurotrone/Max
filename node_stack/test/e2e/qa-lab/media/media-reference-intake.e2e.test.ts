@@ -22,7 +22,7 @@ describe("media reference intake product proof", () => {
   });
 
   it("loads every supported reference and trusts PNG bytes over text hints", async () => {
-    const root = tempDirs.make("aurotrone-media-reference-intake-");
+    const root = tempDirs.make("max-media-reference-intake-");
     const png = createSolidPngBuffer(2, 2, { r: 32, g: 96, b: 224 });
     const localPath = path.join(root, "misleading.txt");
     await fs.writeFile(localPath, png);
@@ -41,7 +41,7 @@ describe("media reference intake product proof", () => {
     );
     const remoteUrl = `${server.url}/misleading.txt`;
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: path.join(root, "state") }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: path.join(root, "state") }, async () => {
       const stored = await saveMediaBuffer(png, "text/plain", "inbound", 1024 * 1024, "stored.txt");
       expect(stored.contentType).toBe("image/png");
       expect(stored.id).toMatch(/\.txt$/);

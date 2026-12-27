@@ -1,7 +1,7 @@
-import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { listAgentIds, resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   modelEntryWithClaudeCliRuntime,
   normalizeAnthropicProviderId,
@@ -20,7 +20,7 @@ const ANTHROPIC_API_KEY_DEFAULT_ALLOWLIST_REFS = [
 ] as const;
 
 function resolveAnthropicDefaultAuthMode(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): "api_key" | "oauth" | null {
   if (usesRetiredClaudeCliProviderEntry(config)) {
@@ -77,7 +77,7 @@ function resolveAnthropicDefaultAuthMode(
   return null;
 }
 
-function usesRetiredClaudeCliProviderEntry(config: AurotroneConfig): boolean {
+function usesRetiredClaudeCliProviderEntry(config: MaxConfig): boolean {
   return Object.entries(config.models?.providers ?? {}).some(
     ([provider, entry]) =>
       normalizeAnthropicProviderId(provider) === "anthropic" &&
@@ -96,7 +96,7 @@ function isAnthropicCacheRetentionTarget(
   );
 }
 
-function usesClaudeCliModelSelection(config: AurotroneConfig): boolean {
+function usesClaudeCliModelSelection(config: MaxConfig): boolean {
   const primary = resolveAgentModelPrimaryValue(config.agents?.defaults?.model);
   const parsedPrimary = primary ? parseAnthropicModelRef(primary) : null;
   if (parsedPrimary?.provider === CLAUDE_CLI_BACKEND_ID) {
@@ -115,7 +115,7 @@ function usesClaudeCliModelSelection(config: AurotroneConfig): boolean {
   });
 }
 
-function usesSelectedClaudeCliAuthProfile(config: AurotroneConfig): boolean {
+function usesSelectedClaudeCliAuthProfile(config: MaxConfig): boolean {
   if (usesRetiredClaudeCliProviderEntry(config)) {
     return true;
   }
@@ -147,7 +147,7 @@ function usesSelectedClaudeCliAuthProfile(config: AurotroneConfig): boolean {
   return hasClaudeCliProfile && !hasAnthropicProfile;
 }
 
-function collectClaudeCliRuntimeRefsFromConfig(config: AurotroneConfig): string[] {
+function collectClaudeCliRuntimeRefsFromConfig(config: MaxConfig): string[] {
   type ClaudeCliModelSelection = string | { primary?: string; fallbacks?: string[] } | undefined;
   const selections: Array<{
     model: ClaudeCliModelSelection;
@@ -197,9 +197,9 @@ export function normalizeAnthropicProviderConfigForProvider<
 }
 
 export function applyAnthropicConfigDefaults(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
-}): AurotroneConfig {
+}): MaxConfig {
   const defaults = params.config.agents?.defaults;
   if (!defaults) {
     return params.config;
@@ -299,7 +299,7 @@ export function applyAnthropicConfigDefaults(params: {
 }
 
 export function resolveAnthropicProactiveCadenceMs(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): number | undefined {
   const authMode = resolveAnthropicDefaultAuthMode(params.config, params.env);

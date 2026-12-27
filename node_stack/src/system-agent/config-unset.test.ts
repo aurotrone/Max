@@ -39,7 +39,7 @@ describe("setup config unset", () => {
           },
         },
       });
-      await withConfigFileHarness("aurotrone-setup-unset-", raw, async ({ configPath }) => {
+      await withConfigFileHarness("max-setup-unset-", raw, async ({ configPath }) => {
         audit.mockClear();
         const proposalRef: NonNullable<SystemAgentToolOptions["proposalRef"]> = {};
         const directiveRef: NonNullable<SystemAgentToolOptions["directiveRef"]> = {};
@@ -132,7 +132,7 @@ describe("setup config unset env.vars end to end", () => {
           },
         },
       });
-      await withConfigFileHarness("aurotrone-unset-env-vars-", raw, async ({ configPath }) => {
+      await withConfigFileHarness("max-unset-env-vars-", raw, async ({ configPath }) => {
         audit.mockClear();
 
         expect(

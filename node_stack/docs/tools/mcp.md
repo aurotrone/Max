@@ -1,23 +1,23 @@
 ---
-summary: "Connect MCP servers to Aurotrone from the Control UI, CLI, or config"
+summary: "Connect MCP servers to Max from the Control UI, CLI, or config"
 title: "Connect MCP servers"
 read_when:
-  - Adding an MCP server for Aurotrone agents
-  - Choosing between Settings and `aurotrone mcp`
+  - Adding an MCP server for Max agents
+  - Choosing between Settings and `max mcp`
   - Troubleshooting MCP transport, OAuth, or tool discovery
 ---
 
-The Model Context Protocol (MCP) is how an agent borrows tools from another program: an MCP server exposes tools, resources, and prompts, and Aurotrone connects to it and makes those tools available to your agents. Server definitions live under `mcp.servers` in config, and the tools they expose go through the same tool-profile and tool-policy controls as everything else — connecting a server does not bypass your policy.
+The Model Context Protocol (MCP) is how an agent borrows tools from another program: an MCP server exposes tools, resources, and prompts, and Max connects to it and makes those tools available to your agents. Server definitions live under `mcp.servers` in config, and the tools they expose go through the same tool-profile and tool-policy controls as everything else — connecting a server does not bypass your policy.
 
 When a server publishes usage instructions, the agent receives them with its
 tools: in the system prompt for direct tools, or through discovery for tools
 behind Tool Search or Code Mode. If discovery shows an `instructionsHint`, load
 the guidance with `tool_describe` or the Code Mode handle's `describe()` before
-calling the tool. Aurotrone keeps the first 2,000 characters per server; native
+calling the tool. Max keeps the first 2,000 characters per server; native
 Claude CLI connections receive the complete guidance.
 
 <Note>
-This guide is about connecting third-party MCP servers **to Aurotrone**. For the reverse — exposing Aurotrone channel conversations to another MCP client — use [`aurotrone mcp serve`](/cli/mcp#aurotrone-as-an-mcp-server).
+This guide is about connecting third-party MCP servers **to Max**. For the reverse — exposing Max channel conversations to another MCP client — use [`max mcp serve`](/cli/mcp#max-as-an-mcp-server).
 </Note>
 
 ## Add a server from Settings
@@ -33,7 +33,7 @@ That writes the new `mcp.servers` entry through the Gateway. For anything beyond
 Once the server is saved, verify it actually answers:
 
 ```bash
-aurotrone mcp doctor <name> --probe
+max mcp doctor <name> --probe
 ```
 
 Saving a definition proves nothing about reachability; the check does. With
@@ -47,15 +47,15 @@ with a recovery step, and the tool inventory shows the diagnostic. If a connecte
 server exits, the agent keeps its last listed tools while recovery runs; calls
 still report the server as unavailable.
 
-When a server cannot start, Aurotrone retries in the background with exponential
+When a server cannot start, Max retries in the background with exponential
 backoff (30 seconds, doubling up to 10 minutes); turns never wait for retries,
 and recovered tools appear at the next turn. A successful connection, config
-change, or `aurotrone mcp reload` clears the backoff. Reload the process that owns
+change, or `max mcp reload` clears the backoff. Reload the process that owns
 the connection; a CLI reload does not reset a separate Gateway.
 
-After an OAuth authorization failure, Aurotrone hides that server's tools until
+After an OAuth authorization failure, Max hides that server's tools until
 you sign in again, update the credential, change the server configuration, or
-reload MCP. Run `aurotrone mcp status --verbose` or `aurotrone mcp doctor <name>`
+reload MCP. Run `max mcp status --verbose` or `max mcp doctor <name>`
 for authorization status and sign-in instructions.
 
 ## Add a server from the composer
@@ -72,24 +72,24 @@ or deny individual tools for that session. Denials apply from the next turn.
 A local stdio server:
 
 ```bash
-aurotrone mcp add local-tools \
+max mcp add local-tools \
   --command node \
   --arg ./dist/mcp-server.js \
-  --cwd /srv/aurotrone-tools
-aurotrone mcp doctor local-tools --probe
+  --cwd /srv/max-tools
+max mcp doctor local-tools --probe
 ```
 
 A remote Streamable HTTP server, exposing only some of its tools:
 
 ```bash
-aurotrone mcp add docs \
+max mcp add docs \
   --url https://mcp.example.com/mcp \
   --transport streamable-http \
   --include 'search,read_*'
-aurotrone mcp doctor docs --probe
+max mcp doctor docs --probe
 ```
 
-Useful companions: `aurotrone mcp status --verbose` for a config-only summary, `aurotrone mcp probe <name>` for live capabilities, and `aurotrone mcp login <name>` when an HTTP server uses OAuth. Login works while the Gateway runs. You can also ask the agent to connect in a direct chat; it returns a sign-in link in the same turn. After approval, send another message to use the server. The [MCP CLI reference](/cli/mcp) documents every command, flag, and output shape, plus the separate `mcp serve` bridge.
+Useful companions: `max mcp status --verbose` for a config-only summary, `max mcp probe <name>` for live capabilities, and `max mcp login <name>` when an HTTP server uses OAuth. Login works while the Gateway runs. You can also ask the agent to connect in a direct chat; it returns a sign-in link in the same turn. After approval, send another message to use the server. The [MCP CLI reference](/cli/mcp) documents every command, flag, and output shape, plus the separate `mcp serve` bridge.
 
 ## Configure a server directly
 
@@ -120,7 +120,7 @@ Local `claude-cli` turns receive configured server tools through the Gateway's
 MCP bridge as `<server>__<tool>`, including when `tools.exec.host` is `"node"`,
 so Claude does not start duplicate stdio servers. See [CLI backend MCP overlays](/gateway/cli-backends#bundle-mcp-overlays).
 Native ACP chats, such as Antigravity, get the same tools inside the turn's
-`aurotrone` server; see [Aurotrone tools in native chat](/tools/acp-agents-setup#aurotrone-tools-in-native-chat).
+`max` server; see [Max tools in native chat](/tools/acp-agents-setup#max-tools-in-native-chat).
 
 ## Interactive apps and plugin extensions
 
@@ -140,13 +140,13 @@ apps, native plugin servers, and computer-use servers are excluded. Grants
 survive restarts and apply from the next session; the current session uses
 Codex's remembered decision.
 
-Override a server with `aurotrone mcp configure <server> --approval approve|prompt|auto`; an explicit mode takes precedence over the posture-derived default. Stored grants apply only under `auto` or an unspecified server mode; explicit `prompt` keeps asking. Inspect or revoke grants through [MCP tool grants](/tools/exec-approvals#mcp-tool-grants). See [Codex tool approvals](/cli/mcp#codex-tool-approvals) for details and [Native approvals in Slack](/channels/slack/messaging#native-approvals-in-slack) for Slack button delivery.
+Override a server with `max mcp configure <server> --approval approve|prompt|auto`; an explicit mode takes precedence over the posture-derived default. Stored grants apply only under `auto` or an unspecified server mode; explicit `prompt` keeps asking. Inspect or revoke grants through [MCP tool grants](/tools/exec-approvals#mcp-tool-grants). See [Codex tool approvals](/cli/mcp#codex-tool-approvals) for details and [Native approvals in Slack](/channels/slack/messaging#native-approvals-in-slack) for Slack button delivery.
 
 ## Troubleshooting
 
 ### A tool returns an error
 
-When an MCP tool returns `isError: true`, Aurotrone passes its error content to
+When an MCP tool returns `isError: true`, Max passes its error content to
 the agent so it can follow the server's recovery guidance. The tool's
 `outputSchema` validates successful structured results only; structured error
 details do not need to match that schema.
@@ -160,7 +160,7 @@ registered by the same MCP client resolve.
 
 ### The server appears in Settings but exposes no tools
 
-Run `aurotrone mcp doctor <name> --probe`. Doctor validates the saved definition first, then opens a live connection and reports the tools and other capabilities the server advertises. If it connects but expected tools are missing, check `toolFilter.include` and `toolFilter.exclude`.
+Run `max mcp doctor <name> --probe`. Doctor validates the saved definition first, then opens a live connection and reports the tools and other capabilities the server advertises. If it connects but expected tools are missing, check `toolFilter.include` and `toolFilter.exclude`.
 
 ### A stdio server does not start
 
@@ -176,29 +176,29 @@ Set `auth: "oauth"` plus any required `oauth` metadata. In **Settings → MCP**,
 
 **Authentication saved** means credentials were saved on the Gateway; it does not prove the server is reachable. Run a check or use the server next. A Gateway restart ends an unfinished browser sign-in but keeps saved credentials.
 
-Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked auro's address when reached through [Aurotrone ID](/gateway/remote#aurotrone-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
+Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked auro's address when reached through [Max ID](/gateway/remote#max-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
 
 You can also sign in from the terminal of the installation that owns the server. The running Gateway owns the shared sign-in; no stop or restart is needed:
 
 ```bash
-aurotrone mcp login <name>
+max mcp login <name>
 ```
 
-Follow the printed authorization URL. With a running Gateway, the provider redirects to `<gateway.publicOrigin>/oauth/mcp/callback`, or the Gateway's own loopback address without a public origin. If a browser on another device cannot load that address, paste the complete failed redirect URL into the direct chat that started sign-in, or run `aurotrone mcp login <name> --callback-url '<url>'`. Keep `state` and any `iss` value intact.
+Follow the printed authorization URL. With a running Gateway, the provider redirects to `<gateway.publicOrigin>/oauth/mcp/callback`, or the Gateway's own loopback address without a public origin. If a browser on another device cannot load that address, paste the complete failed redirect URL into the direct chat that started sign-in, or run `max mcp login <name> --callback-url '<url>'`. Keep `state` and any `iss` value intact.
 
 Online CLI login supports both configured and plugin-declared shared OAuth servers. With the Gateway stopped, the CLI keeps its local loopback flow for `mcp.servers` entries; use its printed `--code` instructions if that callback cannot reach the terminal.
 
-To sign out of a plugin-declared server, open the plugin's page and select **Accounts** → **Sign out**. Aurotrone removes the saved credentials on the Gateway; the plugin's tools need a new sign-in before their next call. Uninstalling the plugin also removes the saved sign-ins for its servers, so a reinstall starts signed out. A server under `mcp.servers` with the same name and URL keeps its credentials.
+To sign out of a plugin-declared server, open the plugin's page and select **Accounts** → **Sign out**. Max removes the saved credentials on the Gateway; the plugin's tools need a new sign-in before their next call. Uninstalling the plugin also removes the saved sign-ins for its servers, so a reinstall starts signed out. A server under `mcp.servers` with the same name and URL keeps its credentials.
 
 ### A stdio server needs a new sign-in
 
-A server that manages its own credentials, such as a local stdio server, can ask for a new sign-in through MCP URL-mode elicitation (including a `-32042` URL elicitation error). The owner sees a sign-in button in a direct chat: **Sign in** on a card below the reply in the Control UI, showing the destination domain, or a `Connect <server>` button in other channels. Aurotrone never opens the address itself or shows it to the model. After signing in, ask again. Group chats and other senders get no button.
+A server that manages its own credentials, such as a local stdio server, can ask for a new sign-in through MCP URL-mode elicitation (including a `-32042` URL elicitation error). The owner sees a sign-in button in a direct chat: **Sign in** on a card below the reply in the Control UI, showing the destination domain, or a `Connect <server>` button in other channels. Max never opens the address itself or shows it to the model. After signing in, ask again. Group chats and other senders get no button.
 
-With the [MCP Apps host](/cli/mcp/apps) enabled, a server can ask you to fill in a form while your agent calls a tool, reads a resource, or retrieves a prompt. Answer in the same chat to let the server continue; the card shows the server's message above the fields. With the built-in `aurotrone` runtime, channel runs such as Telegram also get the question: a single-choice form shows a button per choice where supported, and other forms arrive as text.
+With the [MCP Apps host](/cli/mcp/apps) enabled, a server can ask you to fill in a form while your agent calls a tool, reads a resource, or retrieves a prompt. Answer in the same chat to let the server continue; the card shows the server's message above the fields. With the built-in `max` runtime, channel runs such as Telegram also get the question: a single-choice form shows a button per choice where supported, and other forms arrive as text.
 
 ### Changes do not reach an active agent
 
-`aurotrone mcp reload` refreshes runtimes owned by the current CLI process. A Gateway or agent running elsewhere needs its own reload, config publish, or restart.
+`max mcp reload` refreshes runtimes owned by the current CLI process. A Gateway or agent running elsewhere needs its own reload, config publish, or restart.
 
 ## Related
 

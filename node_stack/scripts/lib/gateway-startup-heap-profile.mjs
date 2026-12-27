@@ -12,7 +12,7 @@ if (isMainThread && process.send) {
   });
   const capture = (message, exiting = false) => {
     if (
-      message?.type !== "aurotrone-startup-heap:capture" ||
+      message?.type !== "max-startup-heap:capture" ||
       typeof message.outputPath !== "string"
     ) {
       return;
@@ -30,14 +30,14 @@ if (isMainThread && process.send) {
         );
         if (!exiting) {
           process.send(
-            { type: "aurotrone-startup-heap:captured", outputPath: message.outputPath },
+            { type: "max-startup-heap:captured", outputPath: message.outputPath },
             () => {},
           );
         }
       } catch (captureError) {
         if (!exiting) {
           process.send(
-            { type: "aurotrone-startup-heap:captured", error: String(captureError) },
+            { type: "max-startup-heap:captured", error: String(captureError) },
             () => {},
           );
         } else {
@@ -59,8 +59,8 @@ if (isMainThread && process.send) {
   const onExit = () =>
     capture(
       {
-        type: "aurotrone-startup-heap:capture",
-        outputPath: process.env.AUROTRONE_BENCH_HEAP_EXIT_PATH,
+        type: "max-startup-heap:capture",
+        outputPath: process.env.MAX_BENCH_HEAP_EXIT_PATH,
       },
       true,
     );

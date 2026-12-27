@@ -12,7 +12,7 @@ describe("Telegram transcript echo durable ownership", () => {
   const sendText = vi.fn();
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+    vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
     sendText.mockReset().mockResolvedValue({ channel: "telegram", messageId: "echo-fixture" });
     setActivePluginRegistry(
       createTestRegistry([

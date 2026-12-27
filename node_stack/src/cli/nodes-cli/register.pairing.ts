@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { getTerminalTableWidth } from "../../../packages/terminal-core/src/table.js";
@@ -77,7 +77,7 @@ function buildUnknownNodePairRequestIdMessage(
       lines.push("No pending node pairing requests are currently visible.");
     }
   }
-  lines.push(`Run ${formatCliCommand("aurotrone nodes pending")} to inspect current requests.`);
+  lines.push(`Run ${formatCliCommand("max nodes pending")} to inspect current requests.`);
   const connectionReminder = formatConnectionFlagReminder(opts);
   if (connectionReminder) {
     lines.push(connectionReminder);
@@ -187,7 +187,7 @@ export function registerNodesPairingCommands(nodes: Command) {
           const name = normalizeOptionalString(opts.name) ?? "";
           if (!name) {
             throw new Error(
-              `--name must not be empty. Run ${formatCliCommand("aurotrone nodes list")} to see paired nodes, then rerun with --name <displayName>.`,
+              `--name must not be empty. Run ${formatCliCommand("max nodes list")} to see paired nodes, then rerun with --name <displayName>.`,
             );
           }
           const nodeId = await resolveCliNodeId(opts, normalizeOptionalString(opts.node) ?? "");

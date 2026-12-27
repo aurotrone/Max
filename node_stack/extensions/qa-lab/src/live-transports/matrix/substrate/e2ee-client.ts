@@ -7,12 +7,12 @@ import type {
   MatrixVerificationBootstrapResult,
   MatrixVerificationSummary,
   MessageEventContent,
-} from "@aurotrone/matrix/test-api.js";
+} from "@max/matrix/test-api.js";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { buildMatrixQaMessageContent } from "./client-message-content.js";
 import {
   MATRIX_QA_E2EE_SYNC_FILTER,
@@ -23,7 +23,7 @@ import {
 import { findMatrixQaObservedEventMatch, normalizeMatrixQaObservedEvent } from "./events.js";
 import type { MatrixQaObservedEvent } from "./events.js";
 
-type MatrixQaE2eeRuntime = typeof import("@aurotrone/matrix/test-api.js");
+type MatrixQaE2eeRuntime = typeof import("@max/matrix/test-api.js");
 type MatrixQaCrypto = NonNullable<MatrixClient["crypto"]>;
 const matrixQaStateOwners = new Map<string, { active: boolean }>();
 
@@ -58,14 +58,14 @@ async function withMatrixQaE2eeTimeout<T>(
 
 export async function loadMatrixQaE2eeRuntime(): Promise<MatrixQaE2eeRuntime> {
   const { loadQaRunnerBundledPluginTestApi } =
-    await import("aurotrone/plugin-sdk/qa-runner-runtime");
+    await import("max/plugin-sdk/qa-runner-runtime");
   return loadQaRunnerBundledPluginTestApi<MatrixQaE2eeRuntime>("matrix");
 }
 
 async function createMatrixQaE2eeMatrixClient(params: MatrixQaE2eeClientParams) {
   const runtime = await loadMatrixQaE2eeRuntime();
   const { createPluginStateKeyedStoreV2 } =
-    await import("aurotrone/plugin-sdk/plugin-state-store-runtime");
+    await import("max/plugin-sdk/plugin-state-store-runtime");
   const storage = await prepareMatrixQaE2eeStorage({
     actorId: params.actorId,
     outputDir: params.outputDir,
@@ -100,7 +100,7 @@ async function createMatrixQaE2eeMatrixClient(params: MatrixQaE2eeClientParams) 
         options: OpenAsyncKeyedStoreOptions,
         authority?: PluginStateActionAuthority,
       ) => {
-        const storeStateDir = path.resolve(options.env?.AUROTRONE_STATE_DIR ?? stateDir);
+        const storeStateDir = path.resolve(options.env?.MAX_STATE_DIR ?? stateDir);
         const owner = matrixQaStateOwners.get(storeStateDir);
         return createPluginStateKeyedStoreV2<T>(
           "matrix",
@@ -109,7 +109,7 @@ async function createMatrixQaE2eeMatrixClient(params: MatrixQaE2eeClientParams) 
             env: {
               ...process.env,
               ...options.env,
-              AUROTRONE_STATE_DIR: storeStateDir,
+              MAX_STATE_DIR: storeStateDir,
             },
           },
           {

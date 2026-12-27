@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { persistCompactionBoundaryWithSessionEntryAsync } from "../../config/sessions/session-accessor.sqlite-compaction-runtime.js";
@@ -21,7 +21,7 @@ import {
 } from "../../plugin-sdk/session-transcript-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { rewriteTranscriptEntriesInSessionManager } from "../embedded-agent-runner/transcript-rewrite.js";
 import { isRecordedModelFallbackStop } from "../model-fallback-stop.js";
 import { installSessionToolResultGuard } from "../session-tool-result-guard.js";
@@ -52,13 +52,13 @@ afterEach(async () => {
   resetLogger();
 });
 async function create(name: string) {
-  const env = { AUROTRONE_STATE_DIR: `/synthetic/session-manager-contract/${name}` };
+  const env = { MAX_STATE_DIR: `/synthetic/session-manager-contract/${name}` };
   const target = {
     agentId: "main",
     env,
     sessionKey: `agent:main:dashboard:incognito-${name}`,
     sessionId: name,
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   const binding = await acquireSessionActorStorage(target, {
     authority,

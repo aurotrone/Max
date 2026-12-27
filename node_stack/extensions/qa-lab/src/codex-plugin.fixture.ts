@@ -6,7 +6,7 @@ export const CODEX_PLUGIN_ID = "codex";
 
 export const CODEX_PLUGIN_LIFECYCLE_MESSAGES = Object.freeze({
   missingPlugin:
-    'Codex plugin is required for Codex runtime. Run "aurotrone doctor --fix" to install @aurotrone/codex, then retry.',
+    'Codex plugin is required for Codex runtime. Run "max doctor --fix" to install @max/codex, then retry.',
 });
 
 export type CodexPluginState = {
@@ -40,7 +40,7 @@ function collectStaleLegacyRuntimePins(config: unknown): string[] {
   };
   const markers = new Set<string>();
   const collectRuntimePin = (value: unknown) => {
-    if (value === "aurotrone") {
+    if (value === "max") {
       markers.add(`agentRuntime.id=${value}`);
     }
   };
@@ -62,11 +62,11 @@ export async function installCodexPluginFixture(agentDir: string): Promise<void>
   await fs.mkdir(targetDir, { recursive: true });
   await fs.writeFile(
     path.join(targetDir, "package.json"),
-    `${JSON.stringify({ name: "@aurotrone/codex" }, null, 2)}\n`,
+    `${JSON.stringify({ name: "@max/codex" }, null, 2)}\n`,
     "utf8",
   );
   await fs.writeFile(
-    path.join(targetDir, "aurotrone.plugin.json"),
+    path.join(targetDir, "max.plugin.json"),
     `${JSON.stringify({ id: CODEX_PLUGIN_ID, name: "Codex" }, null, 2)}\n`,
     "utf8",
   );

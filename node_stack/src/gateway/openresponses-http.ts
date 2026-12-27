@@ -140,7 +140,7 @@ export async function handleOpenResponsesHttpRequest(
     client: createSyntheticPluginRuntimeClient({
       authenticatedUserProfile: handled.requestAuth.authenticatedUserProfile,
       operatorRoleActor: handled.requestAuth.operatorRoleActor,
-      aurotroneIdPrincipal: handled.requestAuth.aurotroneIdPrincipal,
+      maxIdPrincipal: handled.requestAuth.maxIdPrincipal,
     }),
     agentId,
   });
@@ -293,7 +293,7 @@ export async function handleOpenResponsesHttpRequest(
       resolveGatewayContext: opts.resolveGatewayContext,
     }).trim(),
     agentId: resolved.agentId,
-    requestedSessionKey: getHeader(req, "x-aurotrone-session-key")?.trim() || undefined,
+    requestedSessionKey: getHeader(req, "x-max-session-key")?.trim() || undefined,
   };
   const previousSessionKey = payload.previous_response_id
     ? await lookupResponseSession({
@@ -450,7 +450,7 @@ export async function handleOpenResponsesHttpRequest(
           output.push(
             createAssistantOutputItem({
               id: outputItemId,
-              text: assistantText || "No response from Aurotrone.",
+              text: assistantText || "No response from Max.",
               phase: toolCalls ? "commentary" : "final_answer",
               status,
             }),

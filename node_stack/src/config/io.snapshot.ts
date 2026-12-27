@@ -1,13 +1,13 @@
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { isSqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { preparePluginMetadataMachineStateAsync } from "../plugins/installed-plugin-index-record-state.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
 import {
   includeContributionOwnsAgentRoster,
   includeContributionOwnsBindings,
@@ -57,7 +57,7 @@ import { warnIfConfigFromFuture } from "./io.warnings.js";
 import { captureConfigFileWritePathProof } from "./io.write-safety.js";
 import { materializeRuntimeConfig } from "./materialize.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
-import type { ConfigFileSnapshot, LegacyConfigIssue, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, LegacyConfigIssue, MaxConfig } from "./types.js";
 import {
   composeConfigWriteAssertions,
   createConfigWriteAuthorityGuard,
@@ -73,8 +73,8 @@ type InternalReadOptions = {
   skipSuspiciousRecovery?: boolean;
   onSourceEnvApplied?: ConfigSnapshotReadOptions["onSourceEnvApplied"];
   allowSuspiciousRecovery?: (
-    candidate: AurotroneConfig,
-    current: AurotroneConfig,
+    candidate: MaxConfig,
+    current: MaxConfig,
   ) => boolean | Promise<boolean>;
 };
 
@@ -101,7 +101,7 @@ async function readConfigSnapshot(
   let restoreReadEnv: (() => void) | undefined;
   let fallbackRaw: string | null = null;
   let fallbackParsed: unknown = {};
-  let fallbackSourceConfig: AurotroneConfig = {};
+  let fallbackSourceConfig: MaxConfig = {};
   let fallbackHash = hashConfigRaw(null);
   let fallbackEnvSnapshotForRestore: Record<string, string | undefined> | undefined;
   const includeFileHashesForWrite: Record<string, string> = {};
@@ -112,7 +112,7 @@ async function readConfigSnapshot(
   let bindingsIncludeOwned = false;
   const invalidSourceSnapshot = (
     issue: ConfigFileSnapshot["issues"][number],
-    runtimeConfig: AurotroneConfig = fallbackSourceConfig,
+    runtimeConfig: MaxConfig = fallbackSourceConfig,
     readError?: ConfigFileSnapshot["readError"],
     cause?: unknown,
   ) => {
@@ -343,7 +343,7 @@ async function readConfigSnapshot(
       !containsConfigIncludeDirective(effectiveParsed)
     ) {
       const allowSuspiciousRecovery = options.allowSuspiciousRecovery;
-      let recoveryCandidate: AurotroneConfig | null = null;
+      let recoveryCandidate: MaxConfig | null = null;
       const recovery = await deps.measure("config.snapshot.read.recover-suspicious", () =>
         maybeRecoverSuspiciousConfigRead({
           deps,
@@ -414,7 +414,7 @@ async function readConfigSnapshot(
       findStartupMaintenanceRequiredError(error) ||
       collectNestedErrorCandidates(error).some(
         (failure) =>
-          failure instanceof AurotroneStateOwnershipError || isSqliteSchemaMismatchError(failure),
+          failure instanceof MaxStateOwnershipError || isSqliteSchemaMismatchError(failure),
       )
     ) {
       throw error;
@@ -631,7 +631,7 @@ export async function readBestEffortConfigSnapshotFromContext(
 
 export async function readSourceConfigBestEffortFromContext(
   context: ConfigIoContext,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const { deps, configPath } = context;
   maybeLoadDotEnvForConfig(deps.env);
   if (!deps.fs.existsSync(configPath)) {

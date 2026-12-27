@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { hasLiveWorktreeRunLease } from "../agents/worktrees/run-lease.test-support.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveReusableWorkspaceSkillSnapshot } from "../skills/runtime/session-snapshot.js";
 import type { writeSessionStoreSeed } from "./agent-session.test-support.js";
 
@@ -15,7 +15,7 @@ export function registerAgentManagedWorktreeTests({
   seedSession,
 }: {
   withTempHome: <T>(fn: (home: string) => Promise<T>) => Promise<T>;
-  mockConfig: (home: string, store: string) => AurotroneConfig;
+  mockConfig: (home: string, store: string) => MaxConfig;
   runIngress: (opts: {
     message: string;
     sessionKey: string;
@@ -35,8 +35,8 @@ export function registerAgentManagedWorktreeTests({
       const git = (...args: string[]) => execFileSync("git", ["-C", canonicalWorkspace, ...args]);
       fs.mkdirSync(canonicalWorkspace, { recursive: true });
       git("init", "-b", "main");
-      git("config", "user.name", "Aurotrone Test");
-      git("config", "user.email", "aurotrone-test@example.invalid");
+      git("config", "user.name", "Max Test");
+      git("config", "user.email", "max-test@example.invalid");
       fs.writeFileSync(path.join(canonicalWorkspace, "README.md"), "base\n");
       git("add", "README.md");
       git("commit", "-m", "initial");
@@ -63,7 +63,7 @@ export function registerAgentManagedWorktreeTests({
       expect(hasLiveWorktreeRunLease(process.env, worktree.id)).toBe(false);
 
       const skillRoots = vi.mocked(resolveReusableWorkspaceSkillSnapshot).mock.calls.at(-1)?.[0];
-      expect(skillRoots?.workspaceDir).toBe(path.join(home, "aurotrone"));
+      expect(skillRoots?.workspaceDir).toBe(path.join(home, "max"));
       expect(skillRoots?.executionWorkspaceDir).toBe(canonicalWorkspace);
     });
   });

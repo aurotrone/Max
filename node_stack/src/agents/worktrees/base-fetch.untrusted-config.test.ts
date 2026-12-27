@@ -12,9 +12,9 @@ const gitEnv = {
   ...process.env,
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_CONFIG_GLOBAL: "/dev/null",
-  GIT_AUTHOR_NAME: "Aurotrone Test",
+  GIT_AUTHOR_NAME: "Max Test",
   GIT_AUTHOR_EMAIL: "test@example.invalid",
-  GIT_COMMITTER_NAME: "Aurotrone Test",
+  GIT_COMMITTER_NAME: "Max Test",
   GIT_COMMITTER_EMAIL: "test@example.invalid",
 };
 const git = (cwd: string, ...args: string[]) =>
@@ -34,7 +34,7 @@ describe("worktree base resolution with repository-controlled Git config", () =>
   let origin: string;
 
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-untrusted-git-config-");
+    root = tempDirs.make("max-untrusted-git-config-");
     workspace = path.join(root, "workspace");
     marker = path.join(root, "ran");
     git(root, "init", "-b", "main", workspace);

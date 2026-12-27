@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runNativeCliSignIn } from "./native-cli-sign-in.js";
 
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function fakeCli() {
-  const dir = tempDirs.make("aurotrone-acpx-cli-sign-in-");
+  const dir = tempDirs.make("max-acpx-cli-sign-in-");
   const pidFile = path.join(dir, "pid");
   const cli = path.join(dir, "agy");
   fs.writeFileSync(
@@ -20,7 +20,7 @@ function fakeCli() {
     `#!${process.execPath}
 require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
 require("node:fs").writeFileSync(${JSON.stringify(pidFile)} + ".env", JSON.stringify(Object.keys(process.env)));
-if (process.env.AUROTRONE_GATEWAY_TOKEN) { console.error("gateway secret leaked"); process.exit(3); }
+if (process.env.MAX_GATEWAY_TOKEN) { console.error("gateway secret leaked"); process.exit(3); }
 const url = ${JSON.stringify(SIGN_IN_URL)};
 process.stdout.write("Open this link in a browser to log in with Google:\\n\\n  " + url.slice(0, 50), () => {
   // The second half follows only after the first write is flushed to the parent.
@@ -57,7 +57,7 @@ function context(answer: () => Promise<string>, controller = new AbortController
 it.skipIf(process.platform === "win32")(
   "shows the CLI's sign-in link and sends the pasted code to the CLI",
   async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "secret-for-test");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "secret-for-test");
     const { cli } = fakeCli();
     const ctx = context(async () => " good-code ");
 

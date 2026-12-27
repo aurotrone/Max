@@ -51,7 +51,7 @@ it.each([
   ],
   ["escaped terminal-control filenames", ["src/line\nbreak.ts"], "claim-control", undefined],
 ] as const)("renders %s in durable history", (_label, paths, ref, totalCount) => {
-  const stagedResultRef = `refs/aurotrone/worker-results/${ref}`;
+  const stagedResultRef = `refs/max/worker-results/${ref}`;
   renderGroupedMessage(
     {
       role: "custom",
@@ -126,7 +126,7 @@ describe("grouped chat rendering", () => {
   });
   it("keeps the delivered user footer", () => {
     const delivered = createUserMessage("Use the shorter approach.", {
-      __aurotrone: { idempotencyKey: "send:user", seq: 3, steerTargetRunId: "active-run" },
+      __max: { idempotencyKey: "send:user", seq: 3, steerTargetRunId: "active-run" },
     });
     renderGroupedMessage(delivered, "user", {
       pendingSteer: createPendingSteerLookup([steerInput({ status: "blocked", tools: [] })]),
@@ -162,7 +162,7 @@ describe("grouped chat rendering", () => {
     expect(row("c")).toBeUndefined();
     lookup = createPendingSteerLookup(inputs, [
       createUserMessage("Delivered", {
-        __aurotrone: { idempotencyKey: "run-b:user", seq: 3, steerTargetRunId: "active-run" },
+        __max: { idempotencyKey: "run-b:user", seq: 3, steerTargetRunId: "active-run" },
       }),
     ]);
     expect(row("a")).toBe(true);
@@ -215,7 +215,7 @@ describe("grouped chat rendering", () => {
     renderGroupedMessage(
       createUserMessage("Fast", {
         timestamp: 1_000,
-        __aurotrone: { id: "fast", kind: "pending-send", state: "sending" },
+        __max: { id: "fast", kind: "pending-send", state: "sending" },
       }),
       "user",
     );
@@ -286,7 +286,7 @@ describe("grouped chat rendering", () => {
       renderGroupedMessage(
         createUserMessage("Attempted message", {
           timestamp: 1_000,
-          __aurotrone: {
+          __max: {
             id: "attempted-send",
             kind: "pending-send",
             state,
@@ -464,7 +464,7 @@ describe("grouped chat rendering", () => {
       {
         senderId: "profile-buns",
         senderIdentity: { type: "profile", id: "profile-buns" },
-        transport: { clients: [{ id: "aurotrone-macos", mode: "ui" }] },
+        transport: { clients: [{ id: "max-macos", mode: "ui" }] },
       },
       { userId: "profile-buns", userName: "Buns" },
       "Buns",
@@ -489,7 +489,7 @@ describe("grouped chat rendering", () => {
       {
         transport: {
           clients: [
-            { id: "aurotrone-control-ui", mode: "webchat" },
+            { id: "max-control-ui", mode: "webchat" },
             { id: "cli", mode: "cli", displayName: "Release helper" },
             { id: "gateway-client", mode: "backend", displayName: "Build helper" },
           ],
@@ -509,7 +509,7 @@ describe("grouped chat rendering", () => {
     (_label, metadata, options, sender, source, avatar) => {
       const message = createUserMessage("Follow up on the current task.", {
         timestamp: 1000,
-        __aurotrone: metadata,
+        __max: metadata,
       });
       const group = prepareMessageGroup(createMessageEntry("source-message", message));
       render(renderTestMessageGroup(group, options));
@@ -531,7 +531,7 @@ describe("grouped chat rendering", () => {
   it("shows an approved suggestion as the approver's turn credited to its author", () => {
     const message = createUserMessage("why you no answer", {
       timestamp: 1000,
-      __aurotrone: {
+      __max: {
         senderId: "profile-josh",
         senderName: "Josh",
         senderIdentity: { type: "profile", id: "profile-josh" },
@@ -725,7 +725,7 @@ describe("grouped chat rendering", () => {
     const onOpenReply = vi.fn();
     const preview = { senderLabel: "Marie", text: "The original answer" };
     const message = createUserMessage("Follow up", {
-      __aurotrone: { replyToId: "transcript-123", replyToPreview: preview },
+      __max: { replyToId: "transcript-123", replyToPreview: preview },
     });
     const show = (loading: boolean) =>
       renderGroupedMessage(message, "user", {

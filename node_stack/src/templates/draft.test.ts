@@ -32,7 +32,7 @@ const manifestText = (draft: { files: Array<{ path: string; content?: string }> 
   draft.files.find((file) => file.path === "AURO.md")?.content ?? "";
 const expectNoSharedDraft = (workspaceDir: string) =>
   expect(
-    readFile(join(workspaceDir, ".aurotrone/template-drafts/current.json"), "utf8"),
+    readFile(join(workspaceDir, ".max/template-drafts/current.json"), "utf8"),
   ).rejects.toMatchObject({ code: "ENOENT" });
 
 describe("agent-created Template drafts", () => {
@@ -120,11 +120,11 @@ describe("agent-created Template drafts", () => {
             name: "notes",
             version: "1.0.0",
             type: "module",
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           }),
         },
         {
-          path: "notes/aurotrone.plugin.json",
+          path: "notes/max.plugin.json",
           content: JSON.stringify({
             id: "notes",
             configSchema: { type: "object", properties: {} },
@@ -279,7 +279,7 @@ describe("agent-created Template drafts", () => {
       {
         name: "@maker/research-brief",
         version: "0.1.0",
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       },
     );
   });
@@ -370,7 +370,7 @@ describe("agent-created Template draft avatars", () => {
     ["avatars/harbor.gif", () => gif, 1],
     ["avatars/harbor.webp", webp, 1],
     ["harbor.svg", () => SVG, 512],
-    [".aurotrone/template-drafts/inline-avatar.png", () => PNG, 1],
+    [".max/template-drafts/inline-avatar.png", () => PNG, 1],
   ])("packages %s as the icon and the new agent's avatar", async (path, bytes, width) => {
     const { prepare } = await avatarFixture(path, await bytes());
     await using prepared = await prepare();

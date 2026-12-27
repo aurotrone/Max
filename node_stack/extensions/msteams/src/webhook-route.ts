@@ -1,11 +1,11 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { MSTeamsConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { MSTeamsConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   classifyGatewayProbePath,
   isProtectedPluginRoutePathFromContext,
   resolveGatewayPort,
   resolvePluginRoutePathContext,
-} from "aurotrone/plugin-sdk/gateway-config-runtime";
+} from "max/plugin-sdk/gateway-config-runtime";
 import {
   listMSTeamsAccountIds,
   resolveMSTeamsAccountConfig,
@@ -15,7 +15,7 @@ import {
 
 const LEGACY_MESSAGES_PATH = "/api/messages";
 
-function listEnabledMSTeamsWebhookPaths(cfg: AurotroneConfig) {
+function listEnabledMSTeamsWebhookPaths(cfg: MaxConfig) {
   return listMSTeamsAccountIds(cfg).flatMap((accountId) => {
     const account = resolveMSTeamsAccountConfig(cfg, accountId);
     if (account.enabled === false) {
@@ -26,13 +26,13 @@ function listEnabledMSTeamsWebhookPaths(cfg: AurotroneConfig) {
   });
 }
 
-export function resolveMSTeamsLegacyMessagesOwner(cfg: AurotroneConfig): string | undefined {
+export function resolveMSTeamsLegacyMessagesOwner(cfg: MaxConfig): string | undefined {
   const legacy = resolvePluginRoutePathContext(LEGACY_MESSAGES_PATH).canonicalPath;
   return listEnabledMSTeamsWebhookPaths(cfg).find(({ canonical }) => canonical === legacy)
     ?.accountId;
 }
 
-export function resolveMSTeamsWebhookCollisionIssue(cfg: AurotroneConfig): string | undefined {
+export function resolveMSTeamsWebhookCollisionIssue(cfg: MaxConfig): string | undefined {
   const owners = new Map<string, string>();
   for (const { accountId, path, canonical } of listEnabledMSTeamsWebhookPaths(cfg)) {
     const owner = owners.get(canonical);
@@ -59,7 +59,7 @@ export function resolveMSTeamsLegacyWebhook(
   return listener || undefined;
 }
 
-export function resolveMSTeamsLegacyWebhookConfigPath(cfg: AurotroneConfig, accountId: string) {
+export function resolveMSTeamsLegacyWebhookConfigPath(cfg: MaxConfig, accountId: string) {
   const accountKey = resolveMSTeamsAccountEntryKey(cfg.channels?.msteams?.accounts, accountId);
   return accountKey && cfg.channels?.msteams?.accounts?.[accountKey]?.legacyWebhook
     ? `${resolveMSTeamsAccountConfigPath(cfg, accountId)}.legacyWebhook`
@@ -72,7 +72,7 @@ export function resolveMSTeamsWebhookPathIssue({
   accountId = DEFAULT_ACCOUNT_ID,
   accountConfig = resolveMSTeamsAccountConfig(cfg, accountId),
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   accountId?: string;
   accountConfig?: MSTeamsConfig;

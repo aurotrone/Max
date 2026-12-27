@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AgentsCreateResult } from "../../packages/gateway-protocol/src/schema/agents-create.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -10,7 +10,7 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as configJournal from "../config/config-journal-snapshot.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
@@ -151,7 +151,7 @@ it(
         `http://127.0.0.1:${address.port}/v1`,
         "agent-creation-authority",
       );
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           label: "agent-create-inference-authority",
           env: createAuthorityGatewayTestEnv(),
@@ -184,7 +184,7 @@ it(
                 providers: {
                   [provider.providerId]: {
                     ...provider.config,
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     request: { allowPrivateNetwork: true },
                   },
                 },

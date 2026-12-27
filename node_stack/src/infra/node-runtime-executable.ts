@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { nodeRuntimePathEntries } from "../../node-runtime-env.mjs";
-import { isSupportedAurotroneNodeVersion } from "../../node-version.mjs";
+import { isSupportedMaxNodeVersion } from "../../node-version.mjs";
 import {
   createRuntimeProcessScriptFile,
   createRuntimeProcessScriptFileAsync,
@@ -70,7 +70,7 @@ function prepareNodeRuntimeResolution(
   if (
     !pathCommand &&
     !process.versions.bun &&
-    isSupportedAurotroneNodeVersion(process.versions.node) &&
+    isSupportedMaxNodeVersion(process.versions.node) &&
     (!requiredFlag || process.allowedNodeEnvironmentFlags.has(requiredFlag))
   ) {
     return { resolved: process.execPath };

@@ -6,24 +6,24 @@ import { ChannelType } from "../internal/discord.js";
 
 const loadConfigMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     captureRuntimeConfigAsyncReader: () => async () => loadConfigMock(),
   };
 });
 
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   registerSessionBindingAdapter,
   type SessionBindingBindInput,
   type SessionBindingRecord,
   testing as sessionBindingTesting,
-} from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/conversation-runtime";
 import { preflightDiscordMessage } from "./message-handler.preflight.js";
 import {
   createDiscordMessage,
@@ -36,7 +36,7 @@ import { createNoopThreadBindingManager } from "./thread-bindings.js";
 const baseCfg = {
   session: { mainKey: "main", scope: "per-sender", threadBindings: { enabled: true } },
   acp: { enabled: true, dispatch: { enabled: true }, backend: "acpx" },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 function createDmClient(channelId: string): DiscordClient {
   return {

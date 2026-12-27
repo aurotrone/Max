@@ -1,10 +1,10 @@
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import {
-  executeExistingAurotroneStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshot,
-} from "../../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+  executeExistingMaxStateRead,
+  getActiveMaxStateDatabaseReadSnapshot,
+} from "../../../state/max-state-db-readonly.js";
+import { captureMaxStateReadWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { shouldPreserveSubagentForMaintenance } from "./subagent-delivery-state.js";
 import {
   getSubagentActivationRuns,
@@ -139,13 +139,13 @@ export async function prepareSubagentRunReadSnapshot<S extends SubagentRunReadSe
 }): Promise<PreparedSubagentRunRead<S>> {
   const { inMemoryRuns, fullCache, compactCache, select, readScope } = params;
   const requestSignal = getAsyncWorkSignal();
-  const privateSnapshot = getActiveAurotroneStateDatabaseReadSnapshot();
+  const privateSnapshot = getActiveMaxStateDatabaseReadSnapshot();
   const readPersisted = shouldReadPersistedSubagentRuns();
-  let context = readPersisted ? captureAurotroneStateReadWorkerContext() : undefined;
+  let context = readPersisted ? captureMaxStateReadWorkerContext() : undefined;
   const assertCurrent = () => {
     requestSignal?.throwIfAborted();
     getAsyncWorkSignal()?.throwIfAborted();
-    if (getActiveAurotroneStateDatabaseReadSnapshot() !== privateSnapshot) {
+    if (getActiveMaxStateDatabaseReadSnapshot() !== privateSnapshot) {
       throw new Error("Prepared subagent read left its database snapshot scope");
     }
     if (context) {
@@ -179,7 +179,7 @@ export async function prepareSubagentRunReadSnapshot<S extends SubagentRunReadSe
     }
   }
   if (evicted.size) {
-    context ??= captureAurotroneStateReadWorkerContext();
+    context ??= captureMaxStateReadWorkerContext();
   }
   if (context) {
     const scopes = [
@@ -271,16 +271,16 @@ export async function prepareSubagentSessionRunReadSnapshot(params: {
   inMemoryRuns: Map<string, SubagentRunRecord>;
   fullCache: SubagentRunsCache<SubagentRunRecord>;
   sessionKeys: readonly string[];
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
 }): Promise<PreparedSubagentRunsRead> {
   const { inMemoryRuns, fullCache } = params;
-  const context = params.context ?? captureAurotroneStateReadWorkerContext();
+  const context = params.context ?? captureMaxStateReadWorkerContext();
   const signal = getAsyncWorkSignal();
   const roots = [
     ...new Set(params.sessionKeys.map((key) => key.trim()).filter(Boolean)),
   ].toSorted();
   const links = getSubagentSessionReadLookup(inMemoryRuns).captureTopology();
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     {
       type: "subagents.runs",
@@ -334,7 +334,7 @@ export async function prepareSubagentMaintenanceReadSnapshot(
   options?: { live?: true },
 ) {
   const context = shouldReadPersistedSubagentRuns()
-    ? captureAurotroneStateReadWorkerContext()
+    ? captureMaxStateReadWorkerContext()
     : undefined;
   const signal = getAsyncWorkSignal();
   function* capture(persisted: ReadonlyMap<string, SubagentRunMaintenanceRecord>) {
@@ -368,7 +368,7 @@ export async function prepareSubagentMaintenanceReadSnapshot(
   const persisted = await prepareSubagentRunsCache(
     cache,
     async () => {
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         { path: context.admission.databasePath, env: context.environment },
         { type: "subagents.runs", scope: { kind: "maintenance" } },
         { context, current: true, live: options?.live },

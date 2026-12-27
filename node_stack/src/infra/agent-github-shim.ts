@@ -8,8 +8,8 @@ if [ -z "$token" ]; then
   family=GH_ENTERPRISE_TOKEN
   token=\${GH_ENTERPRISE_TOKEN:-}
 fi
-if [ -n "\${AUROTRONE_GITHUB_LAUNCH:-}" ] && [ -n "$token" ]; then
-  selection=\${AUROTRONE_GITHUB_LAUNCH#*:}
+if [ -n "\${MAX_GITHUB_LAUNCH:-}" ] && [ -n "$token" ]; then
+  selection=\${MAX_GITHUB_LAUNCH#*:}
   hosts=\${selection#*:}/hosts.yml
   section=
   current=
@@ -23,13 +23,13 @@ if [ -n "\${AUROTRONE_GITHUB_LAUNCH:-}" ] && [ -n "$token" ]; then
   fi
   case $current in *[!A-Za-z0-9._-]*) current= ;; esac
   if [ "$current" != "$token" ] &&
-     [ "$(printf %s "$token" | command -p cksum)" = "\${AUROTRONE_GITHUB_LAUNCH%%:*}" ]; then
+     [ "$(printf %s "$token" | command -p cksum)" = "\${MAX_GITHUB_LAUNCH%%:*}" ]; then
     if [ -n "$current" ]; then
       export "$family=$current"
     else
       case "$tool $* " in
         gh\\ *|*\\ push\\ *|*\\ fetch\\ *|*\\ pull\\ *|*\\ clone\\ *|*\\ ls-remote\\ *)
-          printf '%s\\n' "Aurotrone could not refresh this command's GitHub credential, so it is using the one it started with. If GitHub returns 401, reconnect GitHub Identity in Settings, then start this command again." >&2 ;;
+          printf '%s\\n' "Max could not refresh this command's GitHub credential, so it is using the one it started with. If GitHub returns 401, reconnect GitHub Identity in Settings, then start this command again." >&2 ;;
       esac
     fi
   fi

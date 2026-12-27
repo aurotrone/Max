@@ -382,7 +382,7 @@ it("retires a task's snapshot copy after its admission budget lapses", async () 
   expect(fs.readdirSync(root)).toEqual([]);
 });
 
-it.each([undefined, "aurotrone doctor --fix"])(
+it.each([undefined, "max doctor --fix"])(
   "settles encoded service failures through the owning lifecycle (next step: %s)",
   async (nextStep) => {
     const { port, task, closed, serveOwnedWorkerTasks } = await workerFixture();

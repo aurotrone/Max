@@ -6,7 +6,7 @@ import { resolveServiceManagerEnv } from "../daemon/service-process-env.js";
 import { isChildProcessTreeAlive } from "../process/child-process-tree.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 import type { SqliteTransactionOptions } from "./sqlite-transaction.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import { createManagedHandoffBootIdentityReader } from "./update-managed-service-handoff-boot.js";
 import { createManagedHandoffCancellation } from "./update-managed-service-handoff-cancellation.js";
 import {
@@ -73,9 +73,9 @@ export type {
 export function resolveManagedUpdateLeaseDatabasePath(): string {
   const uid = process.getuid?.();
   const base = resolveManagedUpdateLeaseTempRoot();
-  const preferredDir = path.join(base, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
+  const preferredDir = path.join(base, uid === undefined ? "max" : `max-${uid}`);
   return path.join(
-    resolvePreferredAurotroneTmpDir({ preferredDir, tmpdir: () => base, purpose: "coordination" }),
+    resolvePreferredMaxTmpDir({ preferredDir, tmpdir: () => base, purpose: "coordination" }),
     "managed-update-handoffs.sqlite",
   );
 }
@@ -178,7 +178,7 @@ function createLeaseStore(
     originalParent?: ManagedHandoffParent,
   ): LeaseAcquisition {
     const custody = managedCommandCustody(parseManagedHandoffLeasePayload(payload));
-    if (custody && (custody !== "reserved" || !root.includes("/.aurotrone-update-child-"))) {
+    if (custody && (custody !== "reserved" || !root.includes("/.max-update-child-"))) {
       throw new Error("Managed command custody requires a child reservation");
     }
     return withDatabase(true, (db): LeaseAcquisition => {
@@ -209,7 +209,7 @@ function createLeaseStore(
         if (source && (!mutationCurrent(source, db) || hasUnsettledChildren(source, db))) {
           return { kind: "busy", owner: source.owner };
         }
-        const childMarker = root.indexOf("/.aurotrone-update-child-");
+        const childMarker = root.indexOf("/.max-update-child-");
         if (childMarker >= 0) {
           const parentKey = root.slice(0, childMarker);
           const parent = row(db, parentKey);
@@ -218,7 +218,7 @@ function createLeaseStore(
               throw new Error("Borrowed legacy update parent changed during child admission");
             }
             if (
-              root.lastIndexOf("/.aurotrone-update-child-") === childMarker &&
+              root.lastIndexOf("/.max-update-child-") === childMarker &&
               hasUnsettledChildren(legacyParent, db)
             ) {
               return { kind: "busy", owner: legacyParent.owner };
@@ -417,7 +417,7 @@ function createLeaseStore(
           lease.version !== 2 ||
           lease.action.kind !== "update" ||
           managedCommandCustody(lease) === "bound" ||
-          !lease.key.includes("/.aurotrone-update-child-") ||
+          !lease.key.includes("/.max-update-child-") ||
           !owns(lease) ||
           !isDeepStrictEqual(lease.helper, lease.executor),
       )
@@ -556,7 +556,7 @@ function createLeaseStore(
       hasOriginalUpdateExecutorCustody(lease) ||
       !withDatabase(false, (db) => storedCurrent(lease, db)) ||
       hasUnsettledChildren(lease) ||
-      (lease.key.includes("/.aurotrone-update-child-") &&
+      (lease.key.includes("/.max-update-child-") &&
         lease.executor.pid !== lease.helper.pid &&
         process.platform !== "win32" &&
         isChildProcessTreeAlive(lease.executor))

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flush, waitForSolid } from "../../test-helpers/solid-settle.ts";
 import { createComposerContainer } from "./chat-composer.test-support.ts";
@@ -87,7 +87,7 @@ it("closes from the search button after its tooltip and restores focus without c
     "search control",
   );
   target.focus();
-  const tooltip = expectDefined(target.closest("aurotrone-tooltip"), "search tooltip");
+  const tooltip = expectDefined(target.closest("max-tooltip"), "search tooltip");
   await tooltip.updateComplete;
   expect(tooltip.hasAttribute("open")).toBe(true);
   target.dispatchEvent(escape());

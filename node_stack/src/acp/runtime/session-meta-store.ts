@@ -11,7 +11,7 @@ import { resolveSqliteSessionKey } from "../../config/sessions/session-accessor.
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { rethrowIncognitoSessionError } from "../../state/incognito-session-error.js";
 
@@ -20,9 +20,9 @@ export type { AcpSessionStoreEntry } from "./session-meta-read.types.js";
 export function resolveSessionStorePathForAcp(params: {
   sessionKey: string;
   agentId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
-}): { cfg: AurotroneConfig; agentId: string; storePath: string; storeSessionKey: string } {
+}): { cfg: MaxConfig; agentId: string; storePath: string; storeSessionKey: string } {
   const cfg = params.cfg ?? getRuntimeConfig();
   const sessionKey = normalizeStoreSessionKey(params.sessionKey);
   const parsed = parseAgentSessionKey(sessionKey);
@@ -90,11 +90,11 @@ export function resolveSessionStorePathForAcp(params: {
 export function readSessionEntryFromStore(params: {
   sessionKey: string;
   agentId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   clone?: boolean;
 }): {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   storePath: string;
   storeSessionKey: string;

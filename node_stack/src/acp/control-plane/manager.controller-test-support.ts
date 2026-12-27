@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import {
   captureSessionControllerStop,
@@ -7,7 +7,7 @@ import {
 import { resolveSessionStorePathForAcp } from "../runtime/session-meta-store.js";
 
 type AcpControllerStopParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   reason?: string;

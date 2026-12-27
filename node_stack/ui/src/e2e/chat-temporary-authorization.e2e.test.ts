@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it } from "vitest";
 import { controlUiSessionUrl, installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -12,9 +12,9 @@ const question = "Review the observatory notes.";
 
 suite.define(() => {
   it.each([
-    ["legacy", "Aurotrone couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
+    ["legacy", "Max couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
     ["legacy", "Another sign-in is still in progress.", "refresh_contention"],
-    ["live", "Aurotrone couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
+    ["live", "Max couldn't check your sign-in.", "MCP_AUTHORIZATION_UNAVAILABLE"],
     ["live", "Another sign-in is still in progress.", "refresh_contention"],
   ] as const)("keeps %s recovery for %s", async (mode, title, code) => {
     const summary = title + " " + description;
@@ -38,7 +38,7 @@ suite.define(() => {
           role: "custom",
           customType: "run-failed-before-reply",
           content: summary,
-          aurotroneRunError: {
+          maxRunError: {
             runId,
             summary,
             summaryAsTitle: true,
@@ -90,7 +90,7 @@ suite.define(() => {
       await card.locator(".chat-run-failure__description").getByText(description).waitFor();
       const retry = card.getByRole("button", { name: "Try again", exact: true });
       await retry.waitFor();
-      if (mode === "legacy" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (mode === "legacy" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
         for (const width of [1280, 320]) {
           await page.setViewportSize({ width, height: 800 });
           await page.screenshot({

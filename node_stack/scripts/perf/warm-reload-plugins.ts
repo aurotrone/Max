@@ -43,11 +43,11 @@ export function seedWarmReloadPlugins(stateDir: string) {
         name: id,
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.mjs"] },
+        max: { extensions: ["./index.mjs"] },
       }),
     );
     writeFileSync(
-      path.join(root, "aurotrone.plugin.json"),
+      path.join(root, "max.plugin.json"),
       JSON.stringify({
         id,
         name: id,

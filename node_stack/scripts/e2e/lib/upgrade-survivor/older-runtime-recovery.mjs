@@ -127,19 +127,19 @@ async function main() {
     "transferManagedServiceUpdateHandoff",
   );
   phase = "seed-operator-state";
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   const settings = () => {
     const config = read(configPath);
     return { gateway: config.gateway, plugins: config.plugins };
   };
   const beforeSettings = settings();
-  const workspace = process.env.AUROTRONE_TEST_WORKSPACE_DIR;
+  const workspace = process.env.MAX_TEST_WORKSPACE_DIR;
   assert(workspace, "isolated workspace is required");
   fs.mkdirSync(workspace, { recursive: true });
   const dataFile = path.join(workspace, "MEMORY.md");
   fs.writeFileSync(dataFile, "# Existing memory\n\nPreserve the operator's archive — 東京.\n");
   const dataDigest = hash(dataFile);
-  const runtimeFile = `${process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG}.runtime.json`;
+  const runtimeFile = `${process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG}.runtime.json`;
   phase = "read-serving-gateway";
   const parentPid = read(runtimeFile).pid;
   assert(Number.isSafeInteger(parentPid) && parentPid > 1);
@@ -171,7 +171,7 @@ async function main() {
   });
   const anchor = path.join(
     path.dirname(root),
-    `.aurotrone.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
+    `.max.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
   );
   const faultPath = path.join(artifacts, "package-activation-fault.json");
   const faultEvidence = path.join(artifacts, "package-activation-cut.json");
@@ -185,8 +185,8 @@ async function main() {
   const fault = new URL("./package-activation-fault.mjs", import.meta.url).pathname;
   const env = {
     ...process.env,
-    AUROTRONE_SURVIVOR_OLDER_RUNTIME: specPath,
-    AUROTRONE_SURVIVOR_PACKAGE_FAULT: faultPath,
+    MAX_SURVIVOR_OLDER_RUNTIME: specPath,
+    MAX_SURVIVOR_PACKAGE_FAULT: faultPath,
     NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${observer} --import=${fault}`.trim(),
   };
   phase = "start-candidate-handoff";
@@ -197,7 +197,7 @@ async function main() {
     parentPid,
     supervisor: "systemd",
     execPath: process.execPath,
-    argv1: path.join(root, "aurotrone.mjs"),
+    argv1: path.join(root, "max.mjs"),
     env,
     tag: tarball,
     timeoutMs: 900_000,

@@ -10,7 +10,7 @@ import {
 } from "../../../../extensions/qa-lab/src/qa-credentials-bootstrap.ts";
 
 const ENDPOINT_PREFIX = "/qa-credentials/v1";
-const CHUNKED_PAYLOAD_MARKER = "__aurotroneQaCredentialPayloadChunksV1";
+const CHUNKED_PAYLOAD_MARKER = "__maxQaCredentialPayloadChunksV1";
 const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
 const DEFAULT_PAYLOAD_MAX_BYTES = 64 * 1024 * 1024;
 const DEFAULT_PAYLOAD_MAX_CHUNKS = 4096;

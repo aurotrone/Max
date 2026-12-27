@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
 import { describe, expect, it, vi } from "vitest";
 import * as compiler from "./compile.js";
 import { lintMemoryWikiVault } from "./lint.js";
@@ -13,8 +13,8 @@ import {
 import { writeMemoryWikiSourceSyncState } from "./source-sync-state.js";
 import { createMemoryWikiTestHarness } from "./test-helpers.js";
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   return {
     ...actual,
     replaceFileAtomic: vi.fn(actual.replaceFileAtomic),
@@ -93,7 +93,7 @@ describe("lintMemoryWikiVault", () => {
           },
         });
       } else {
-        const notes = "## Notes\n<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->";
+        const notes = "## Notes\n<!-- max:human:start -->\n<!-- max:human:end -->";
         for (const [file, title, metadata] of [
           [
             paths[0],
@@ -320,7 +320,7 @@ describe("lintMemoryWikiVault", () => {
       expect.arrayContaining(["missing-import-provenance", "claim-missing-evidence"]),
     );
     const report = await fs.readFile(result.reportPath, "utf8");
-    expect(report).toContain("<!-- aurotrone:wiki:lint:start -->\n- Errors: 3\n- Warnings: 25");
+    expect(report).toContain("<!-- max:wiki:lint:start -->\n- Errors: 3\n- Warnings: 25");
     for (const [heading, detail] of [
       ["Errors", "Expected pageType `concept`, found `entity`."],
       ["Warnings", "Broken wikilink target `missing-page`."],
@@ -332,7 +332,7 @@ describe("lintMemoryWikiVault", () => {
       expect(section).toContain(detail);
       expect(section).toContain("`concepts/alpha.md`");
     }
-    expect(report).toContain("<!-- aurotrone:wiki:lint:end -->");
+    expect(report).toContain("<!-- max:wiki:lint:end -->");
   });
 
   it("reports unparsable frontmatter as a lint issue instead of failing the whole vault (#96125)", async () => {
@@ -413,8 +413,8 @@ describe("lintMemoryWikiVault", () => {
     const reportsDir = path.dirname(reportPath);
     await fs.chmod(reportPath, 0o640);
     const previousBytes = await fs.readFile(reportPath);
-    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/security-runtime")>(
-      "aurotrone/plugin-sdk/security-runtime",
+    const actual = await vi.importActual<typeof import("max/plugin-sdk/security-runtime")>(
+      "max/plugin-sdk/security-runtime",
     );
     const publicationError = Object.assign(new Error("injected lint report publication failure"), {
       code: "EIO",

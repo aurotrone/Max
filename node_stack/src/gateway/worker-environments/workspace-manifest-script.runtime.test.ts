@@ -70,7 +70,7 @@ it("keeps overlapping captures and their mutation authority bound to each invoca
     const raw = await fs.readFile(
       path.join(
         second.home,
-        ".aurotrone-worker",
+        ".max-worker",
         "manifests",
         `${envelope.manifestRef.slice(7)}.json`,
       ),
@@ -84,7 +84,7 @@ it("keeps overlapping captures and their mutation authority bound to each invoca
       ],
     });
     expect(first.stdout()).toBe("");
-    expect(await fs.readdir(path.join(first.home, ".aurotrone-worker", "manifests"))).toEqual([]);
+    expect(await fs.readdir(path.join(first.home, ".max-worker", "manifests"))).toEqual([]);
   } finally {
     firstCurrent = false;
     inventory.resolve(Buffer.from("file.txt\0"));
@@ -130,7 +130,7 @@ it.skipIf(process.platform === "win32")(
     );
     const manifest = JSON.parse(
       await fs.readFile(
-        path.join(home, ".aurotrone-worker", "manifests", `${stdout.trim().slice(7)}.json`),
+        path.join(home, ".max-worker", "manifests", `${stdout.trim().slice(7)}.json`),
         "utf8",
       ),
     );

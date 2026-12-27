@@ -1,6 +1,6 @@
 import { getDeferredPluginMigrationConfigFacts } from "../../../config/deferred-plugin-migration-config.js";
 import { inheritLegacyDefaultAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type { ValidateConfigWithPluginsParams } from "../../../config/validation-plugin-rules.js";
 import { validateConfigObjectRawWithPlugins } from "../../../config/validation.js";
 import {
@@ -13,8 +13,8 @@ export function migrateLegacyConfig(
   options: LegacyDoctorMigrationOptions,
   semanticValidation?: ValidateConfigWithPluginsParams["semanticValidation"],
 ): {
-  config: AurotroneConfig | null;
-  sourceConfig?: AurotroneConfig;
+  config: MaxConfig | null;
+  sourceConfig?: MaxConfig;
   changes: string[];
   warnings?: string[];
   partiallyValid?: boolean;
@@ -35,11 +35,11 @@ export function migrateLegacyConfig(
   });
   if (!validated.ok) {
     changes.push("Migration applied; other validation issues remain — run doctor to review.");
-    return { config: next as AurotroneConfig, ...diagnostics, partiallyValid: true };
+    return { config: next as MaxConfig, ...diagnostics, partiallyValid: true };
   }
   return {
     config: inheritLegacyDefaultAgentId(resolvedCandidate, validated.config),
-    sourceConfig: next as AurotroneConfig,
+    sourceConfig: next as MaxConfig,
     ...diagnostics,
   };
 }

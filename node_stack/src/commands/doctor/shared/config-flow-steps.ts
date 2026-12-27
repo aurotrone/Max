@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../../../packages/terminal-core/src/note.js";
 import {
   getDeferredPluginMigrationConfigFacts,
@@ -11,7 +11,7 @@ import { projectAuthoredAgentRosterForWrite } from "../../../config/io.write-pre
 import { formatConfigIssueLines } from "../../../config/issue-format.js";
 import { createMergePatch } from "../../../config/merge-patch.js";
 import { cloneConfigWithResolutionFacts } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.max.js";
 import {
   restoreDoctorConfigEnvRefsWithTransform as restoreConfigEnvRefsWithContracts,
   type PluginDoctorConfigContracts,
@@ -144,7 +144,7 @@ export async function applyRetiredConfigStep(params: {
   state: DoctorConfigMutationState;
   shouldRepair: boolean;
   doctorFixCommand: string;
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
   emitChanges: (changeLines: readonly string[]) => void;
   preflight?: {
     heartbeatMigrationDeferred?: true;
@@ -213,8 +213,8 @@ export async function applyRetiredConfigStep(params: {
 }
 
 export type DoctorConfigReferenceSource = {
-  authored: AurotroneConfig;
-  resolved: AurotroneConfig;
+  authored: MaxConfig;
+  resolved: MaxConfig;
   parsed: unknown;
   installedPluginIdRecovery?: InstalledPluginIdRecovery;
 };
@@ -282,17 +282,17 @@ function retainValuePreservingMigrationRefs(
 
 export function restoreDoctorConfigReferences(
   contracts: PluginDoctorConfigContracts,
-  candidate: AurotroneConfig,
+  candidate: MaxConfig,
   source: DoctorConfigReferenceSource | undefined,
   explicitSetPaths?: readonly (readonly string[])[],
   migrationOptions: {
     appliedPluginIdMigrations?: Readonly<Record<string, string>>;
   } = {},
-): AurotroneConfig {
+): MaxConfig {
   if (!source) {
     return candidate;
   }
-  const projectRoster = (rootAuthoredConfig: AurotroneConfig) =>
+  const projectRoster = (rootAuthoredConfig: MaxConfig) =>
     projectAuthoredAgentRosterForWrite({
       rootAuthoredConfig,
       sourceConfigBeforeMigrations: source.resolved,

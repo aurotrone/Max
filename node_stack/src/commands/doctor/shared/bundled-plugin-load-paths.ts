@@ -1,8 +1,8 @@
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   buildBundledPluginLoadPathAliases,
   normalizeBundledLookupPath,
@@ -21,15 +21,15 @@ type BundledPluginLoadPathHit = {
   pathLabel: string;
 };
 
-function isAurotroneNodeModulesPackageRoot(packageRoot: string): boolean {
+function isMaxNodeModulesPackageRoot(packageRoot: string): boolean {
   const normalized = normalizeBundledLookupPath(packageRoot);
   const packageDir = path.basename(normalized);
   const parentDir = path.basename(path.dirname(normalized));
-  return packageDir === "aurotrone" && parentDir === "node_modules";
+  return packageDir === "max" && parentDir === "node_modules";
 }
 
 export function scanBundledPluginLoadPathMigrations(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): BundledPluginLoadPathHit[] {
   const plugins = asNullableRecord(cfg.plugins);
@@ -87,7 +87,7 @@ export function scanBundledPluginLoadPathMigrations(
       const old =
         parsePackagedBundledPluginPath(normalized) ?? parseLegacyBundledPluginPath(normalized);
       match =
-        old?.packageRoot && old.bundledLeaf && isAurotroneNodeModulesPackageRoot(old.packageRoot)
+        old?.packageRoot && old.bundledLeaf && isMaxNodeModulesPackageRoot(old.packageRoot)
           ? packagedBundledLeafMap.get(normalizeBundledLookupPath(old.bundledLeaf))
           : undefined;
     }
@@ -114,17 +114,17 @@ export function collectBundledPluginLoadPathWarnings(params: {
   }
   const lines = params.hits.map(
     (hit) =>
-      `- ${hit.pathLabel}: bundled plugin path "${hit.fromPath}" still aliases ${hit.pluginId}; Aurotrone loads the packaged bundled plugin from "${hit.toPath}".`,
+      `- ${hit.pathLabel}: bundled plugin path "${hit.fromPath}" still aliases ${hit.pluginId}; Max loads the packaged bundled plugin from "${hit.toPath}".`,
   );
   lines.push(`- Run "${params.doctorFixCommand}" to remove these redundant bundled plugin paths.`);
   return lines.map((line) => sanitizeForLog(line));
 }
 
 export function maybeRepairBundledPluginLoadPaths(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
 } {
   const hits = scanBundledPluginLoadPathMigrations(cfg, env);

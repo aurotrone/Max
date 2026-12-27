@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { extractText } from "../../lib/chat/message-extract.ts";
 import { prepareHistoryStream as prepareLiveHistoryStream } from "./chat-history-live-stream.ts";
 import type { ChatHistoryResult } from "./chat-history-snapshot.ts";

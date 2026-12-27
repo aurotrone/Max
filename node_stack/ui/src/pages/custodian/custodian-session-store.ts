@@ -1,4 +1,4 @@
-import type { SystemAgentChatParams, SystemAgentChatResult } from "@aurotrone/gateway-protocol";
+import type { SystemAgentChatParams, SystemAgentChatResult } from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { sameRouteLocation } from "../../app-route-paths.ts";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -678,7 +678,7 @@ export class CustodianSessionStore {
         }
         return "rejected";
       }
-      const pending = client.request<SystemAgentChatResult>("aurotrone.chat", params, {
+      const pending = client.request<SystemAgentChatResult>("max.chat", params, {
         timeoutMs: SYSTEM_AGENT_CHAT_TIMEOUT_MS,
         onSent: () => {
           delivery = "sent";

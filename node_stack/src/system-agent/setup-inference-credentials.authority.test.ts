@@ -7,13 +7,13 @@ import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import type { AgentHarness } from "../agents/harness/types.js";
 import * as runtimePluginInstall from "../commands/runtime-plugin-install.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   fixture,
   modelRef,
@@ -29,8 +29,8 @@ import { saveSetupCredential } from "./setup-inference-credentials.js";
 afterEach(() => vi.restoreAllMocks());
 
 it.each([false, true])("fences credential writes after OAuth lock (revoked=%s)", (revoke) =>
-  withAurotroneTestState({ label: "setup-credential-authority" }, async (state) => {
-    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ label: "setup-credential-authority" }, async (state) => {
+    const config: MaxConfig = { agents: { entries: { main: {} } } };
     const existing = { type: "api_key" as const, provider: "fixture", key: "existing-fixture-key" };
     await state.writeAuthProfiles({ version: 1, profiles: { "fixture:existing": existing } });
     const lockEntered = createTestCheckpoint();
@@ -95,9 +95,9 @@ it.each([false, true])("fences credential writes after OAuth lock (revoked=%s)",
 
 describe("native setup authority", () => {
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     tempDirs.cleanup();
     vi.unstubAllEnvs();
   });

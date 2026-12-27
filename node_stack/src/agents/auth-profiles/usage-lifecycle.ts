@@ -6,7 +6,7 @@ import {
 import { AsyncWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
 
 const acceptedUsage = new AsyncLocalStorage<UsageWork>();
 
@@ -16,7 +16,7 @@ type UsageWork = {
   settled?: Promise<void>;
 };
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.authProfileUsageWork"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.authProfileUsageWork"), () => ({
   owners: new WeakMap<LegacyPluginSdkResourceHost, UsageWork>(),
   preparations: new Map<string, Promise<void>>(),
 }));
@@ -56,7 +56,7 @@ export function reserveAuthProfileUsagePreparation(ownerKeys: readonly string[])
 }
 
 export async function runAuthProfileUsage<T>(operation: () => Promise<T>): Promise<T> {
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const run = () => (maintenance ? maintenance.run(operation) : operation());
   const host = getBoundLegacyPluginSdkResourceHost();
   if (!host) {

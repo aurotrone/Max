@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -185,7 +185,7 @@ async function startTalkFixtureServer() {
                       id: `fc_${callId}`,
                       call_id: callId,
                       status: "completed",
-                      name: "aurotrone_agent_consult",
+                      name: "max_agent_consult",
                       arguments: JSON.stringify({ question }),
                     },
                   ],
@@ -242,7 +242,7 @@ async function startTalkFixtureServer() {
   };
 }
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let fixture: Awaited<ReturnType<typeof startTalkFixtureServer>>;
 
 const suite = createControlUiE2eSuite({
@@ -260,9 +260,9 @@ const suite = createControlUiE2eSuite({
         () => fixture.stop(),
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "talk-end-detach",
-        env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+        env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
         config: {
           update: { checkOnStart: false },
           gateway: { controlUi: { enabled: true, root: "dist/control-ui" } },

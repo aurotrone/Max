@@ -1,6 +1,6 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import { createPluginManifestRecordFixture } from "./plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
@@ -11,8 +11,8 @@ import { setPluginRuntimeLoadContext } from "./runtime/load-context.js";
 import type { WebProviderRuntimeResolution } from "./web-provider-runtime-shared.js";
 
 const mocks = vi.hoisted(() => ({
-  loadAurotronePlugins: vi.fn(),
-  loadAurotronePluginsAsync: vi.fn(),
+  loadMaxPlugins: vi.fn(),
+  loadMaxPluginsAsync: vi.fn(),
   getActivePluginRegistryWorkspaceDir: vi.fn(() => undefined),
   buildPluginRuntimeLoadOptions: vi.fn((values: unknown, overrides?: Record<string, unknown>) => ({
     values,
@@ -22,8 +22,8 @@ const mocks = vi.hoisted(() => ({
 
 // mock-isolation: Load calls are the observed boundary; no real plugin registers.
 vi.mock("./loader.js", () => ({
-  loadAurotronePlugins: mocks.loadAurotronePlugins,
-  loadAurotronePluginsAsync: mocks.loadAurotronePluginsAsync,
+  loadMaxPlugins: mocks.loadMaxPlugins,
+  loadMaxPluginsAsync: mocks.loadMaxPluginsAsync,
 }));
 
 // mock-isolation: No process-global registry participates in lookup selection.
@@ -57,8 +57,8 @@ function commitGeneration(
   registry: PluginRegistry,
   entries: Record<string, boolean>,
   providers: Record<string, string[]> = {},
-): AurotroneConfig {
-  const config: AurotroneConfig = {
+): MaxConfig {
+  const config: MaxConfig = {
     plugins: {
       entries: Object.fromEntries(
         Object.entries(entries).map(([id, enabled]) => [id, { enabled }]),
@@ -88,7 +88,7 @@ function commitGeneration(
 }
 
 function loadSearchPlugins(providerFor: (id: string) => string = (id) => id) {
-  mocks.loadAurotronePlugins.mockImplementation(({ onlyPluginIds }: { onlyPluginIds: string[] }) => {
+  mocks.loadMaxPlugins.mockImplementation(({ onlyPluginIds }: { onlyPluginIds: string[] }) => {
     const registry = createEmptyPluginRegistry();
     for (const id of onlyPluginIds) {
       registry.plugins.push(pluginRecord(id, "loaded"));
@@ -128,7 +128,7 @@ function resolution(
 }
 
 function loadedPluginScopes() {
-  return mocks.loadAurotronePlugins.mock.calls.map(
+  return mocks.loadMaxPlugins.mock.calls.map(
     ([options]) => requireRecord(options).onlyPluginIds,
   );
 }
@@ -145,7 +145,7 @@ function preparedSearchRegistry(entries: Record<string, boolean>) {
   return registry;
 }
 
-function callerSearchResolution(config: AurotroneConfig, candidates: readonly string[]) {
+function callerSearchResolution(config: MaxConfig, candidates: readonly string[]) {
   return resolution({
     resolveBundledResolutionConfig: ({ manifestRecords }) => ({
       config,
@@ -165,8 +165,8 @@ describe("web-provider-runtime-shared", () => {
   });
 
   beforeEach(() => {
-    mocks.loadAurotronePlugins.mockReset();
-    mocks.loadAurotronePluginsAsync.mockReset();
+    mocks.loadMaxPlugins.mockReset();
+    mocks.loadMaxPluginsAsync.mockReset();
     mocks.buildPluginRuntimeLoadOptions.mockClear();
   });
 
@@ -198,7 +198,7 @@ describe("web-provider-runtime-shared", () => {
         registry,
         onlyPluginIds: candidates,
       });
-      expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+      expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
     },
   );
 
@@ -240,7 +240,7 @@ describe("web-provider-runtime-shared", () => {
         registry,
         onlyPluginIds: ["brave"],
       });
-      expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+      expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
     },
   );
 
@@ -259,8 +259,8 @@ describe("web-provider-runtime-shared", () => {
     const extra = createEmptyPluginRegistry();
     extra.plugins.push(pluginRecord("delegate-search", "loaded"));
     extra.webSearchProviders.push(delegateEntry);
-    mocks.loadAurotronePlugins.mockReturnValue(extra);
-    mocks.loadAurotronePluginsAsync.mockResolvedValue(extra);
+    mocks.loadMaxPlugins.mockReturnValue(extra);
+    mocks.loadMaxPluginsAsync.mockResolvedValue(extra);
 
     let seenRegistry: PluginRegistry | undefined;
     const deps = resolution({
@@ -295,16 +295,16 @@ describe("web-provider-runtime-shared", () => {
       "failed-search:error",
       "delegate-search:loaded",
     ]);
-    expect(mocks.loadAurotronePlugins).toHaveBeenCalledTimes(2);
-    expect(mocks.loadAurotronePlugins.mock.calls[0]?.[0]).toEqual(
-      mocks.loadAurotronePlugins.mock.calls[1]?.[0],
+    expect(mocks.loadMaxPlugins).toHaveBeenCalledTimes(2);
+    expect(mocks.loadMaxPlugins.mock.calls[0]?.[0]).toEqual(
+      mocks.loadMaxPlugins.mock.calls[1]?.[0],
     );
-    expect(requireRecord(mocks.loadAurotronePlugins.mock.calls[0]?.[0])).toMatchObject({
+    expect(requireRecord(mocks.loadMaxPlugins.mock.calls[0]?.[0])).toMatchObject({
       cache: true,
       activate: false,
       onlyPluginIds: ["delegate-search"],
     });
-    expect(mocks.loadAurotronePluginsAsync).toHaveBeenCalledOnce();
+    expect(mocks.loadMaxPluginsAsync).toHaveBeenCalledOnce();
   });
 
   it("loads each unrecorded owner in its own scope and never widens an explicit request", () => {
@@ -407,7 +407,7 @@ describe("web-provider-runtime-shared", () => {
   ])(
     "keeps listing and explicit owner selection on the caller allowlist (%s)",
     (_label, allowed, entries, listed, explicit, loads) => {
-      const caller: AurotroneConfig = { plugins: { allow: [allowed] } };
+      const caller: MaxConfig = { plugins: { allow: [allowed] } };
       const generationRegistry = preparedSearchRegistry(entries);
       const deps = callerSearchResolution(caller, ["lazy-search", "prepared-search"]);
 
@@ -432,7 +432,7 @@ describe("web-provider-runtime-shared", () => {
   ])(
     "keeps a caller allowlist that %s the prepared owner when plugins are disabled",
     (_label, allowed, expected) => {
-      const caller: AurotroneConfig = { plugins: { enabled: false, allow: [allowed] } };
+      const caller: MaxConfig = { plugins: { enabled: false, allow: [allowed] } };
       const generationRegistry = preparedSearchRegistry({
         "prepared-search": true,
         "lazy-search": true,
@@ -450,11 +450,11 @@ describe("web-provider-runtime-shared", () => {
           ),
         ).toEqual(expected);
       });
-      expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+      expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
     },
   );
 
-  it.each<[string, AurotroneConfig, string[]]>([
+  it.each<[string, MaxConfig, string[]]>([
     ["caller deny", { plugins: { deny: ["prepared-search"] } }, []],
     [
       "caller entry disable",
@@ -477,16 +477,16 @@ describe("web-provider-runtime-shared", () => {
         ),
       ).toEqual(expected);
     });
-    expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+    expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
   });
 
   describe.each(["sync", "async"] as const)("caller exclusions in %s resolution", (mode) => {
-    const deny = (id: string): AurotroneConfig => ({ plugins: { deny: [id] } });
-    const disable = (id: string): AurotroneConfig => ({
+    const deny = (id: string): MaxConfig => ({ plugins: { deny: [id] } });
+    const disable = (id: string): MaxConfig => ({
       plugins: { entries: { [id]: { enabled: false } } },
     });
-    const allow = (id: string): AurotroneConfig => ({ plugins: { allow: [id] } });
-    it.each<[string, string, Record<string, boolean>, AurotroneConfig, string[], string[][]]>([
+    const allow = (id: string): MaxConfig => ({ plugins: { allow: [id] } });
+    it.each<[string, string, Record<string, boolean>, MaxConfig, string[], string[][]]>([
       [
         "mixed",
         "deny prepared first",
@@ -562,8 +562,8 @@ describe("web-provider-runtime-shared", () => {
           "second-search": ["shared-search"],
         });
         loadSearchPlugins(() => "shared-search");
-        mocks.loadAurotronePluginsAsync.mockImplementation(async (options: unknown) =>
-          mocks.loadAurotronePlugins(options),
+        mocks.loadMaxPluginsAsync.mockImplementation(async (options: unknown) =>
+          mocks.loadMaxPlugins(options),
         );
         const deps = callerSearchResolution(caller, ["first-search", "second-search"]);
         const resolve = (params: Parameters<typeof resolvePluginWebProviders>[0]) =>
@@ -595,7 +595,7 @@ describe("web-provider-runtime-shared", () => {
       { "legacy-search": true, "config-only": true, partial: true },
       { "legacy-search": [], "config-only": [], partial: ["decl-search"] },
     );
-    mocks.loadAurotronePlugins.mockImplementation(
+    mocks.loadMaxPlugins.mockImplementation(
       ({ onlyPluginIds }: { onlyPluginIds: string[] }) => {
         const registry = createEmptyPluginRegistry();
         for (const id of onlyPluginIds) {
@@ -676,7 +676,7 @@ describe("web-provider-runtime-shared", () => {
   ])(
     "lists and selects one manifest-order owner per declared ID: $label",
     async ({ caller, prepared, firstRegisters, listed, shared, loaded }) => {
-      const callerConfig: AurotroneConfig = caller;
+      const callerConfig: MaxConfig = caller;
       const generationRegistry = createEmptyPluginRegistry();
       generationRegistry.plugins.push(pluginRecord("legacy-search", "loaded"));
       generationRegistry.webSearchProviders.push(searchEntry("legacy-search"));
@@ -706,10 +706,10 @@ describe("web-provider-runtime-shared", () => {
         }
         return registry;
       };
-      mocks.loadAurotronePlugins.mockImplementation(
+      mocks.loadMaxPlugins.mockImplementation(
         ({ onlyPluginIds }: { onlyPluginIds: string[] }) => build(onlyPluginIds),
       );
-      mocks.loadAurotronePluginsAsync.mockImplementation(
+      mocks.loadMaxPluginsAsync.mockImplementation(
         async ({ onlyPluginIds }: { onlyPluginIds: string[] }) => build(onlyPluginIds),
       );
       const deps = callerSearchResolution(callerConfig, ["first", "legacy-search", "second"]);
@@ -733,8 +733,8 @@ describe("web-provider-runtime-shared", () => {
         }
       });
       const loads = [
-        ...mocks.loadAurotronePlugins.mock.calls,
-        ...mocks.loadAurotronePluginsAsync.mock.calls,
+        ...mocks.loadMaxPlugins.mock.calls,
+        ...mocks.loadMaxPluginsAsync.mock.calls,
       ].map(([options]) => requireRecord(options).onlyPluginIds);
       expect([...new Set(loads.flat())]).toEqual(loaded);
     },
@@ -745,7 +745,7 @@ describe("web-provider-runtime-shared", () => {
     first: PluginRecord["status"];
     firstEntry: boolean;
     secondPrepared: boolean;
-    caller: AurotroneConfig;
+    caller: MaxConfig;
     expected: string[];
     loaded: string[];
   }>([
@@ -839,8 +839,8 @@ describe("web-provider-runtime-shared", () => {
         { first: ["shared-search"], second: ["shared-search"] },
       );
       loadSearchPlugins(() => "shared-search");
-      mocks.loadAurotronePluginsAsync.mockImplementation(async (options: unknown) =>
-        mocks.loadAurotronePlugins(options),
+      mocks.loadMaxPluginsAsync.mockImplementation(async (options: unknown) =>
+        mocks.loadMaxPlugins(options),
       );
       const deps = callerSearchResolution(callerConfig, ["first", "second"]);
 
@@ -859,7 +859,7 @@ describe("web-provider-runtime-shared", () => {
       });
       expect([
         ...new Set(
-          mocks.loadAurotronePlugins.mock.calls.flatMap(
+          mocks.loadMaxPlugins.mock.calls.flatMap(
             ([options]) => requireRecord(options).onlyPluginIds,
           ),
         ),
@@ -868,7 +868,7 @@ describe("web-provider-runtime-shared", () => {
   );
 
   it("applies the caller allowlist to a registered alternate owner", () => {
-    const caller: AurotroneConfig = { plugins: { allow: ["lazy-search"] } };
+    const caller: MaxConfig = { plugins: { allow: ["lazy-search"] } };
     const generationRegistry = preparedSearchRegistry({
       "lazy-search": false,
       "prepared-search": true,
@@ -886,7 +886,7 @@ describe("web-provider-runtime-shared", () => {
         ),
       ).toEqual([]);
     });
-    expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+    expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -959,13 +959,13 @@ describe("web-provider-runtime-shared", () => {
         resolvePluginWebProviders({ config: staleConfig, includeUnloadedCandidates: true }, deps),
       ).toEqual(["search-a:search-a"]);
     });
-    expect(mocks.loadAurotronePlugins).toHaveBeenCalledOnce();
-    const options = requireRecord(mocks.loadAurotronePlugins.mock.calls[0]?.[0]);
+    expect(mocks.loadMaxPlugins).toHaveBeenCalledOnce();
+    const options = requireRecord(mocks.loadMaxPlugins.mock.calls[0]?.[0]);
     expect(requireRecord(options.values).config).toBe(committedConfig);
     expect(options).toMatchObject({ cache: true, activate: false, onlyPluginIds: ["search-a"] });
   });
 
-  it.each<[string, AurotroneConfig, string[], number]>([
+  it.each<[string, MaxConfig, string[], number]>([
     ["no caller restriction", {}, ["search-a:search-a", "search-b:search-b"], 2],
     ["caller deny", { plugins: { deny: ["search-b"] } }, ["search-a:search-a"], 1],
     [
@@ -1013,7 +1013,7 @@ describe("web-provider-runtime-shared", () => {
       const requestRegistry = createEmptyPluginRegistry();
       requestRegistry.plugins.push({ id: pluginId, status: "loaded" } as never);
       const loadedRegistry = createEmptyPluginRegistry();
-      mocks.loadAurotronePlugins.mockReturnValue(loadedRegistry);
+      mocks.loadMaxPlugins.mockReturnValue(loadedRegistry);
       const mapRegistryProviders = vi.fn(() => []);
 
       withPluginRuntimeRegistryScope(requestRegistry, () =>
@@ -1024,7 +1024,7 @@ describe("web-provider-runtime-shared", () => {
         registry: owner ? requestRegistry : loadedRegistry,
         onlyPluginIds: ["brave"],
       });
-      expect(mocks.loadAurotronePlugins).toHaveBeenCalledTimes(owner ? 0 : 1);
+      expect(mocks.loadMaxPlugins).toHaveBeenCalledTimes(owner ? 0 : 1);
     },
   );
 
@@ -1035,7 +1035,7 @@ describe("web-provider-runtime-shared", () => {
     const manifestRecords: PluginManifestRecord[] = [];
     const resolveCandidatePluginIds = vi.fn(() => ["brave"]);
     const mapRegistryProviders = vi.fn(() => ["provider"]);
-    mocks.loadAurotronePlugins.mockReturnValue(loadedRegistry);
+    mocks.loadMaxPlugins.mockReturnValue(loadedRegistry);
 
     const providers = resolvePluginWebProviders(
       {
@@ -1067,7 +1067,7 @@ describe("web-provider-runtime-shared", () => {
       origin: "bundled",
       manifestRecords,
     });
-    const loadOptions = requireRecord(mocks.loadAurotronePlugins.mock.calls[0]?.[0]);
+    const loadOptions = requireRecord(mocks.loadMaxPlugins.mock.calls[0]?.[0]);
     expect(loadOptions).toMatchObject({ cache: true, activate: false, onlyPluginIds: ["brave"] });
     expect(requireRecord(loadOptions.values)).toMatchObject({
       config: resolvedConfig,
@@ -1088,13 +1088,13 @@ describe("web-provider-runtime-shared", () => {
     );
 
     expect(providers).toEqual(["artifact"]);
-    expect(mocks.loadAurotronePlugins).not.toHaveBeenCalled();
+    expect(mocks.loadMaxPlugins).not.toHaveBeenCalled();
   });
 
   it("caches a scoped setup load when artifacts do not cover the candidates", () => {
     const loadedRegistry = createEmptyPluginRegistry();
     const mapRegistryProviders = vi.fn(() => ["provider"]);
-    mocks.loadAurotronePlugins.mockReturnValue(loadedRegistry);
+    mocks.loadMaxPlugins.mockReturnValue(loadedRegistry);
 
     const providers = resolvePluginWebProviders(
       { config: {}, mode: "setup" },
@@ -1102,7 +1102,7 @@ describe("web-provider-runtime-shared", () => {
     );
 
     expect(providers).toEqual(["provider"]);
-    const loadOptions = requireRecord(mocks.loadAurotronePlugins.mock.calls[0]?.[0]);
+    const loadOptions = requireRecord(mocks.loadMaxPlugins.mock.calls[0]?.[0]);
     expect(loadOptions).toMatchObject({ cache: true, onlyPluginIds: ["brave"] });
     expect(mapRegistryProviders).toHaveBeenCalledWith({
       registry: loadedRegistry,

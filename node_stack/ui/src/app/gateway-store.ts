@@ -3,9 +3,9 @@ import {
   gatewayCredentialScope,
   isRetryableGatewayStartupUnavailableError,
   readControlUiBuildMismatchId,
-} from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { registerListener } from "../../../src/shared/listeners.js";
 import type { EventLogEntry } from "../api/event-log.ts";
 import { GatewayRequestError } from "../api/gateway-connect-errors.ts";
@@ -322,7 +322,7 @@ export function createApplicationGateway(
       setSnapshot({
         phase: "offline",
         lastError:
-          "This development server targets a different Gateway. Restart ui:dev with AUROTRONE_UI_DEV_GATEWAY_URL set to that Gateway, or reconnect to the configured Gateway.",
+          "This development server targets a different Gateway. Restart ui:dev with MAX_UI_DEV_GATEWAY_URL set to that Gateway, or reconnect to the configured Gateway.",
       });
       return;
     }
@@ -408,7 +408,7 @@ export function createApplicationGateway(
     };
     const clientOptions: GatewayBrowserClientOptions = {
       ...credentials.prepare(nextConnection, credentialsChanged, client),
-      clientName: options.clientOptions?.clientName ?? "aurotrone-control-ui",
+      clientName: options.clientOptions?.clientName ?? "max-control-ui",
       clientVersion: CONTROL_UI_BUILD_INFO.version ?? "dev",
       clientBuildId: CONTROL_UI_BUILD_INFO.buildId,
       platform: options.clientOptions?.platform,

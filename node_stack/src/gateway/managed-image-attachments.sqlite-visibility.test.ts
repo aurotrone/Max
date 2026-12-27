@@ -31,19 +31,19 @@ import * as operationAdmission from "../infra/sqlite-worker-operation-admission.
 import { appendSessionTranscriptMessageByIdentity } from "../plugin-sdk/session-transcript-runtime.js";
 import { withChannelReadAuthority } from "../shared/channel-read-authority.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  MAX_SQLITE_BUSY_TIMEOUT_MS,
+} from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   cleanupManagedOutgoingMediaRecords,
   createManagedOutgoingMediaBlocks,
@@ -160,16 +160,16 @@ async function expectRetained(f: Pick<Fixture, "attachmentId" | "originalPath">)
 
 describe("managed attachment SQLite visibility", () => {
   beforeEach(() => {
-    savedEnv = captureEnv(["AUROTRONE_STATE_DIR"]);
+    savedEnv = captureEnv(["MAX_STATE_DIR"]);
     stateDir = fs.realpathSync(tempDirs.make("managed-visibility-"));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
   });
 
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     savedEnv.restore();
   });
@@ -238,7 +238,7 @@ describe("managed attachment SQLite visibility", () => {
       if (source === "missing") {
         setRuntimeConfigSnapshot({ session: { store: path.join(stateDir, "missing.sqlite") } });
       } else if (source === "invalid-row") {
-        const database = openAurotroneAgentDatabase({ agentId: "main" });
+        const database = openMaxAgentDatabase({ agentId: "main" });
         database.db
           .prepare(
             "UPDATE session_nodes SET entry_json = ?, entry_valid = -1 WHERE session_key = ?",
@@ -299,7 +299,7 @@ describe("managed attachment SQLite visibility", () => {
       );
     }
     const env = process.env;
-    const probe = "AUROTRONE_TEST_MANAGED_MEDIA_UNRELATED_ENV";
+    const probe = "MAX_TEST_MANAGED_MEDIA_UNRELATED_ENV";
     const saved = captureEnv([probe]);
     setTestEnvValue(probe, "synthetic");
     onTestFinished(() => saved.restore());
@@ -406,7 +406,7 @@ describe("managed attachment SQLite visibility", () => {
     const sessionKey = `agent:main:dashboard:incognito-${randomUUID()}`;
     const location = {
       agentId,
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: process.env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId, env: process.env }),
     };
     const owner = memorySessionActorOwners.get(location);
     onTestFinished(() => memorySessionActorOwners.closeDatabase(location));
@@ -477,7 +477,7 @@ describe("managed attachment SQLite visibility", () => {
           },
         )) {
           selected.push(
-            ...page.messages.map((row) => (row as { __aurotrone: { id: string } })["__aurotrone"].id),
+            ...page.messages.map((row) => (row as { __max: { id: string } })["__max"].id),
           );
         }
         expect(selected.toSorted()).toEqual(["message-a", "message-b"]);
@@ -531,7 +531,7 @@ describe("managed attachment SQLite visibility", () => {
       const legacy = {
         type: "message",
         timestamp,
-        message: { role: "assistant", content: [f.block], __aurotrone: { id: f.messageId } },
+        message: { role: "assistant", content: [f.block], __max: { id: f.messageId } },
       };
       await seed(f, [legacy], source);
       await cleanup({ sessionKey: f.scope.sessionKey });
@@ -595,12 +595,12 @@ describe("managed attachment SQLite visibility", () => {
         });
         expect(await readSessionMessagesMatchingIdAsync(f.scope, id)).toEqual(
           full.messages.filter(
-            (row) => (row as { __aurotrone: { id: string } })["__aurotrone"].id === id,
+            (row) => (row as { __max: { id: string } })["__max"].id === id,
           ),
         );
       });
     }
-    expect(openAurotroneAgentDatabase({ agentId: "main" }).db.isTransaction).toBe(false);
+    expect(openMaxAgentDatabase({ agentId: "main" }).db.isTransaction).toBe(false);
   });
 
   it.each(["visible", "retained"] as const)(
@@ -614,7 +614,7 @@ describe("managed attachment SQLite visibility", () => {
         attached,
         ...(kind === "retained" ? [message("active", "other", [])] : []),
       ]);
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const row = database.db
         .prepare(
           "SELECT seq, event_json FROM transcript_events WHERE session_id = ? AND seq = (SELECT seq FROM transcript_event_identities WHERE session_id = ? AND event_id = ?)",
@@ -624,7 +624,7 @@ describe("managed attachment SQLite visibility", () => {
         event_json: string;
       };
       const writer = openNodeSqliteDatabase(database.path, {
-        timeout: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+        timeout: MAX_SQLITE_BUSY_TIMEOUT_MS,
       });
       admitSqliteSchema(writer);
       const parse = JSON.parse;
@@ -666,9 +666,9 @@ describe("managed attachment SQLite visibility", () => {
         expect(
           selected?.filter(
             (candidate) =>
-              (candidate as { __aurotrone: { id: string } })["__aurotrone"].id === f.messageId,
+              (candidate as { __max: { id: string } })["__max"].id === f.messageId,
           ),
-        ).toMatchObject([{ content: [f.block], __aurotrone: { id: f.messageId } }]);
+        ).toMatchObject([{ content: [f.block], __max: { id: f.messageId } }]);
         expect(rewrote).toBe(true);
         expect(database.db.isTransaction).toBe(false);
       } finally {
@@ -708,7 +708,7 @@ describe("managed attachment SQLite visibility", () => {
     const corrupt = await fixture("hidden");
     await seed(corrupt, [message("hidden", null, "hidden history")]);
     await seed(f, [message(f.messageId, null, [f.block])]);
-    openAurotroneAgentDatabase({ agentId: "main" })
+    openMaxAgentDatabase({ agentId: "main" })
       .db.prepare(`UPDATE transcript_events SET event_json = event_json || ? WHERE session_id = ? AND seq = (
         SELECT seq FROM transcript_event_identities WHERE session_id = ? AND event_id = 'hidden'
       )`)
@@ -745,7 +745,7 @@ describe("managed media worker custody", () => {
     "lost ordinary reply",
     "lost native receipt",
   ] as const)("settles file, record and authority after %s", async (failure) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "state-only", label: "managed-media-custody" },
       async (state) => {
         const entries = () => listManagedImageRecordEntries({ stateDir: state.stateDir });
@@ -809,8 +809,8 @@ describe("managed media worker custody", () => {
                 scopedOnly ? undefined : assertCurrent,
               );
               if (failure === "closed database") {
-                await closeAurotroneStateDatabaseByPathAsync(
-                  state.statePath("state", "aurotrone.sqlite"),
+                await closeMaxStateDatabaseByPathAsync(
+                  state.statePath("state", "max.sqlite"),
                 );
               } else if (failure === "replaced original") {
                 const records = await entries();

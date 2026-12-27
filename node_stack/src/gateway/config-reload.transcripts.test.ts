@@ -6,16 +6,16 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { createConfigIO } from "../config/io.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createTranscriptsAutoStartService } from "../transcripts/auto-start.js";
 import type {
   TranscriptSourceProvider,
@@ -32,8 +32,8 @@ type ReloadOptions = Parameters<typeof startGatewayConfigReloader>[0];
 afterEach(async () => {
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -41,9 +41,9 @@ it.for([false, true])(
   "keeps an admitted capture through a real title config commit (pending=%s) and applies the future title",
   async (pending, { signal }) => {
     const stateDir = await fs.realpath(tempDirs.make("transcripts-title-reload-"));
-    const configPath = path.join(stateDir, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(stateDir, "max.json");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const requests: TranscriptStartRequest[] = [];
     let providerEntered: ReturnType<typeof createDeferred<TranscriptStartRequest>> | undefined;
     const startupGate = createDeferred();
@@ -71,7 +71,7 @@ it.for([false, true])(
       provider,
       source: import.meta.url,
     });
-    const initial: AurotroneConfig = {
+    const initial: MaxConfig = {
       gateway: { mode: "local", reload: { mode: "hybrid" } },
       transcripts: {
         enabled: true,
@@ -95,9 +95,9 @@ it.for([false, true])(
       error: vi.fn(),
     };
     const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
-    const library = (config: AurotroneConfig) => readTranscriptLibraryStatus(store, config);
+    const library = (config: MaxConfig) => readTranscriptLibraryStatus(store, config);
     const owner = await acquireGatewayLock({ allowInTests: true });
     if (!owner) {
       throw new Error("Expected Gateway state ownership");
@@ -105,11 +105,11 @@ it.for([false, true])(
     await using gatewayOwnership = {
       assertCurrent: owner.assertCurrent,
       async [Symbol.asyncDispose]() {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         await owner.release();
       },
     };
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const initialOwner = captureGatewayStateOwner(databasePath);
     expect(initialOwner?.role).toBe("gateway");
     await withPluginRuntimeRegistryScope(registry, async () => {
@@ -122,7 +122,7 @@ it.for([false, true])(
       expect(snapshot.valid).toBe(true);
       let current = snapshot.config;
       setRuntimeConfigSnapshot(current, current);
-      const createService = (config: AurotroneConfig) =>
+      const createService = (config: MaxConfig) =>
         createTranscriptsAutoStartService({ stateDir, config, agentId: "notes", logger });
       let service = createService(current);
       let startupSettled = Promise.resolve();

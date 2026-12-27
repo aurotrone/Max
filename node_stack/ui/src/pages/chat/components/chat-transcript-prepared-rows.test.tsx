@@ -415,7 +415,7 @@ it("mounts prewarmed assistant text around an image without parsing it again", a
   await waitForSolid(() =>
     expect(view.container.querySelector('img[alt="Synthetic prepared image"]')).not.toBeNull(),
   );
-  expect(view.container.textContent).not.toContain("AUROTRONEMEDIASLOT");
+  expect(view.container.textContent).not.toContain("MAXMEDIASLOT");
   expect(parse).not.toHaveBeenCalled();
 });
 

@@ -4,7 +4,7 @@ import {
   createAgentRegistry,
   createFileSessionStore,
 } from "acpx/runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveAcpxPluginConfig } from "./config.js";
 import { readAcpxProcessLeaseIdentity } from "./process-lease.js";
@@ -96,9 +96,9 @@ it.skipIf(process.platform === "win32").each([false, true])(
         return {
           sessionStore: createFileSessionStore({ stateDir: config.stateDir }),
           agentRegistry: createAgentRegistry({ overrides: config.agents }),
-          aurotroneWrapperRoot: state.path("acpx"),
-          aurotroneGatewayInstanceId: "close-overlap",
-          aurotroneProcessLeaseStore: leases,
+          maxWrapperRoot: state.path("acpx"),
+          maxGatewayInstanceId: "close-overlap",
+          maxProcessLeaseStore: leases,
         };
       },
     );

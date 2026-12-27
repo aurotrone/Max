@@ -5,7 +5,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 # scripts/run-opengrep.sh
 #
-# Run the Aurotrone precise OpenGrep rulepack against the local working tree
+# Run the Max precise OpenGrep rulepack against the local working tree
 # using the same paths and exclusions as CI. The .semgrepignore at the repo root
 # is the single source of truth for skipped paths.
 #
@@ -131,7 +131,7 @@ if (( CHANGED_ONLY && PATHS_PASSED )); then
 fi
 
 resolve_changed_diff_ref() {
-  local diff_ref="${AUROTRONE_OPENGREP_BASE_REF:-origin/main...HEAD}"
+  local diff_ref="${MAX_OPENGREP_BASE_REF:-origin/main...HEAD}"
   local base_ref
   local head_ref
   local resolved_base
@@ -140,7 +140,7 @@ resolve_changed_diff_ref() {
     printf '%s\n' "$diff_ref"
     return 0
   fi
-  if [[ "${AUROTRONE_OPENGREP_MERGE_HEAD_FIRST_PARENT:-0}" != "1" ]]; then
+  if [[ "${MAX_OPENGREP_MERGE_HEAD_FIRST_PARENT:-0}" != "1" ]]; then
     printf '%s\n' "$diff_ref"
     return 0
   fi

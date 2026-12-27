@@ -51,11 +51,11 @@ describeLaunchdIntegration("launchd integration", () => {
 
   beforeAll(async () => {
     const id = `launchd-int-${randomUUID().slice(0, 8)}`;
-    homeDir = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-${id}-`));
+    homeDir = await fs.mkdtemp(path.join(os.tmpdir(), `max-${id}-`));
     env = {
       HOME: homeDir,
-      AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${id}`,
-      AUROTRONE_LOG_PREFIX: `gateway-${id}`,
+      MAX_LAUNCHD_LABEL: `ai.max.${id}`,
+      MAX_LOG_PREFIX: `gateway-${id}`,
     };
   });
 

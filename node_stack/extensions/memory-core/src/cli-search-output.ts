@@ -1,11 +1,11 @@
-import type { MemoryCliSearchOutcome } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryCliSearchOutcome } from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   defaultRuntime,
   formatCliJsonFailure,
   shortenHomePath,
   theme,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
-import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/memory-core-host-runtime-cli";
+import { terminalText } from "max/plugin-sdk/terminal-safe-text";
 
 export function renderMemorySearch(result: MemoryCliSearchOutcome, json?: boolean): void {
   if ("status" in result) {

@@ -46,7 +46,7 @@ const { createTrajectoryRuntimeRecorder } = await import("../../src/trajectory/r
 hook.deregister();
 const recorder = await createTrajectoryRuntimeRecorder({
   sessionId: "synthetic",
-  env: { AUROTRONE_TRAJECTORY: "1" },
+  env: { MAX_TRAJECTORY: "1" },
 });
 assert(recorder);
 const replay = {
@@ -90,14 +90,14 @@ const started = {
 const metadata = {
   capturedAt: "2026-10-28T00:00:00.000Z",
   harness: {
-    type: "aurotrone",
-    name: "Aurotrone",
+    type: "max",
+    name: "Max",
     version: "synthetic",
     gitSha: "synthetic",
     os: { platform: "darwin", arch: "arm64", release: "synthetic", label: "synthetic" },
     runtime: { node: process.version },
-    invocation: ["node", "aurotrone"],
-    entrypoint: "<workspace>/aurotrone",
+    invocation: ["node", "max"],
+    entrypoint: "<workspace>/max",
     workspaceDir: "<workspace>",
     sessionFile: "<state>/session",
   },
@@ -141,7 +141,7 @@ const metadata = {
       activationSource: "config",
       activationReason: "enabled",
       status: "loaded",
-      format: "aurotrone",
+      format: "max",
       kind: "tool",
       source: `/synthetic/plugins/plugin_${i}/index.ts`,
       rootDir: `/synthetic/plugins/plugin_${i}`,

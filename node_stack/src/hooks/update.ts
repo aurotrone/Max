@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   requestDeferredPackageDirInstall,
   resolvePackageDirInstallTransaction,
@@ -37,7 +37,7 @@ type HookPackUpdateIntegrityDriftParams = HookNpmIntegrityDriftParams & {
 };
 
 export async function updateNpmInstalledHookPacks(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   logger?: Parameters<typeof installHooksFromNpmSpec>[0]["logger"];
   hookIds?: string[];

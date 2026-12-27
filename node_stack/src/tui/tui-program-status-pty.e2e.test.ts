@@ -30,7 +30,7 @@ function programStatusSequences(output: string): string[] {
 function expectStates(fixture: Awaited<ReturnType<typeof startTuiFixture>>, states: string[]) {
   expect(programStatusSequences(fixture.run.output())).toEqual(
     states.map((state) =>
-      state === "?" ? state : `state=${state}${state === "clear" ? "" : ":app=aurotrone"}`,
+      state === "?" ? state : `state=${state}${state === "clear" ? "" : ":app=max"}`,
     ),
   );
 }

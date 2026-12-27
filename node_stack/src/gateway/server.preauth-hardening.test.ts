@@ -64,7 +64,7 @@ async function withUpgradeServer(
     clients,
     resolvedAuth,
     preauthConnectionBudget: withEnv(
-      { AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "1" },
+      { MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "1" },
       createPreauthConnectionBudget,
     ),
     ...options,
@@ -289,14 +289,14 @@ describe("gateway pre-auth hardening", () => {
   });
 
   it("rejects excess simultaneous unauthenticated sockets when trusted proxy headers are missing", async () => {
-    const env = captureEnv(["AUROTRONE_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP"]);
+    const env = captureEnv(["MAX_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP"]);
     const previousAuth = testState.gatewayAuth;
-    setTestEnvValue("AUROTRONE_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP", "1");
+    setTestEnvValue("MAX_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP", "1");
     testState.gatewayAuth = { mode: "none" };
     try {
       await withTempConfig({
         cfg: { gateway: { trustedProxies: ["127.0.0.1"] } },
-        prefix: "aurotrone-preauth-proxy-",
+        prefix: "max-preauth-proxy-",
         run: async () =>
           withGateway(async (harness) => {
             const firstWs = await harness.openWs();

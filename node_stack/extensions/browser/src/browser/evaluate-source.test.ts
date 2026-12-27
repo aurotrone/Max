@@ -15,8 +15,8 @@ describe("normalizeBrowserEvaluateFunctionSource", () => {
     expect(normalizeBrowserEvaluateFunctionSource("document.title")).toBe(
       [
         "() => {",
-        "const __aurotroneEvaluateExpressionResult = (document.title);",
-        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult() : __aurotroneEvaluateExpressionResult;',
+        "const __maxEvaluateExpressionResult = (document.title);",
+        'return typeof __maxEvaluateExpressionResult === "function" ? __maxEvaluateExpressionResult() : __maxEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );
@@ -26,16 +26,16 @@ describe("normalizeBrowserEvaluateFunctionSource", () => {
     expect(normalizeBrowserEvaluateFunctionSource("extractTitle")).toBe(
       [
         "() => {",
-        "const __aurotroneEvaluateExpressionResult = (extractTitle);",
-        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult() : __aurotroneEvaluateExpressionResult;',
+        "const __maxEvaluateExpressionResult = (extractTitle);",
+        'return typeof __maxEvaluateExpressionResult === "function" ? __maxEvaluateExpressionResult() : __maxEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );
     expect(normalizeBrowserEvaluateFunctionSource("extractText", { argumentName: "el" })).toBe(
       [
         "(el) => {",
-        "const __aurotroneEvaluateExpressionResult = (extractText);",
-        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult(el) : __aurotroneEvaluateExpressionResult;',
+        "const __maxEvaluateExpressionResult = (extractText);",
+        'return typeof __maxEvaluateExpressionResult === "function" ? __maxEvaluateExpressionResult(el) : __maxEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );

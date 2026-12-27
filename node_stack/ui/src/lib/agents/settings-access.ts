@@ -3,7 +3,7 @@ import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
   readMissingScopeError,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import type { ApplicationGatewaySnapshot } from "../../app/gateway.ts";
 import { canPresentGatewayMethod, type GatewayMethodOperatorScope } from "../gateway-methods.ts";
 import type { AgentsPanel } from "./panels.ts";

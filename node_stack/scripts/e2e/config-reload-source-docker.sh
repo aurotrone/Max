@@ -8,11 +8,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-config-reload-e2e" AUROTRONE_CONFIG_RELOAD_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_CONFIG_RELOAD_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-config-reload-e2e" MAX_CONFIG_RELOAD_E2E_IMAGE)"
+SKIP_BUILD="${MAX_CONFIG_RELOAD_E2E_SKIP_BUILD:-0}"
 PORT="18789"
 TOKEN="reload-e2e-token"
-CONTAINER_NAME="aurotrone-config-reload-e2e-$$"
+CONTAINER_NAME="max-config-reload-e2e-$$"
 
 cleanup() {
   docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
@@ -20,14 +20,14 @@ cleanup() {
 trap cleanup EXIT
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" config-reload "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "" "$SKIP_BUILD"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 config-reload empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 config-reload empty)"
 
 check_rpc_status() {
   local out_file="$1"
   docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "
-source /tmp/aurotrone-test-state-env
-source scripts/lib/aurotrone-e2e-instance.sh
-entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
+source /tmp/max-test-state-env
+source scripts/lib/max-e2e-instance.sh
+entry=\"\$(max_e2e_resolve_entrypoint)\"
 deadline=\$((SECONDS + 120))
 last_status=1
 while [ \"\$SECONDS\" -lt \"\$deadline\" ]; do
@@ -48,27 +48,27 @@ docker_e2e_run_detached_with_harness \
   --name "$CONTAINER_NAME" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e GATEWAY_AUTH_TOKEN_REF="$TOKEN" \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e AUROTRONE_SKIP_GMAIL_WATCHER=1 \
-  -e AUROTRONE_SKIP_CRON=1 \
-  -e AUROTRONE_SKIP_CANVAS_HOST=1 \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e MAX_SKIP_GMAIL_WATCHER=1 \
+  -e MAX_SKIP_CRON=1 \
+  -e MAX_SKIP_CANVAS_HOST=1 \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
-aurotrone_e2e_write_state_env
-entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
+source scripts/lib/max-e2e-instance.sh
+max_e2e_eval_test_state_from_b64 \"\${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}\"
+max_e2e_write_state_env
+entry=\"\$(max_e2e_resolve_entrypoint)\"
 PORT=$PORT node scripts/e2e/lib/fixture.mjs config-reload
 # Bootstrap the real canonical owner, then recreate the retired writer's no-socket conflict.
 node scripts/e2e/lib/config-reload/exec-approvals-conflict.mjs seed
 node \"\$entry\" doctor --fix --non-interactive >/tmp/exec-approvals-seed.log 2>&1 || { cat /tmp/exec-approvals-seed.log; exit 1; }
 node scripts/e2e/lib/config-reload/exec-approvals-conflict.mjs conflict
-aurotrone_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/config-reload-e2e.log" >/dev/null
+max_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/config-reload-e2e.log" >/dev/null
 
 echo "Waiting for gateway readiness..."
-if ! docker_e2e_wait_container_bash "$CONTAINER_NAME" 180 0.5 "source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_probe_http http://127.0.0.1:$PORT/readyz gateway-ready"; then
+if ! docker_e2e_wait_container_bash "$CONTAINER_NAME" 180 0.5 "source scripts/lib/max-e2e-instance.sh; max_e2e_probe_http http://127.0.0.1:$PORT/readyz gateway-ready"; then
   echo "Gateway did not become ready"
   docker_e2e_docker_cmd inspect -f 'Gateway process exited: status={{.State.ExitCode}}; restarts={{.RestartCount}}' "$CONTAINER_NAME" || true
   failure_log="$(mktemp)"
@@ -85,7 +85,7 @@ gateway_pid="$(docker_e2e_docker_cmd inspect -f '{{.State.Pid}}' "$CONTAINER_NAM
 echo "Gateway ready: /readyz=200; RPC health ok"
 
 echo "Mutating hot-reload gateway metadata..."
-docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "source /tmp/aurotrone-test-state-env
+docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "source /tmp/max-test-state-env
 node scripts/e2e/lib/config-reload/mutate-metadata.mjs"
 
 sleep 2
@@ -101,7 +101,7 @@ check_rpc_status /tmp/config-reload-status-after.log
 
 echo "Checking reload log..."
 docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "node scripts/e2e/lib/config-reload/assert-log.mjs"
-docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "source /tmp/aurotrone-test-state-env
+docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "source /tmp/max-test-state-env
 node scripts/e2e/lib/config-reload/exec-approvals-conflict.mjs assert"
 test "$(docker_e2e_docker_cmd inspect -f '{{.State.Pid}}' "$CONTAINER_NAME")" = "$gateway_pid"
 test "$(docker_e2e_docker_cmd inspect -f '{{.RestartCount}}' "$CONTAINER_NAME")" = "0"

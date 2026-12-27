@@ -1,5 +1,5 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveGatewayDiscoveryEndpoint, type GatewayBonjourBeacon } from "./bonjour-discovery.js";
 import { formatHostForUrl } from "./net/hostname.js";
 

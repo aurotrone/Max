@@ -27,7 +27,7 @@ function selectField(element: Element) {
   }
 }
 
-describe.runIf(process.env.AUROTRONE_BROWSER_PASTE_E2E === "1")("Chromium focused paste", () => {
+describe.runIf(process.env.MAX_BROWSER_PASTE_E2E === "1")("Chromium focused paste", () => {
   it("inserts at the selection in password, multiline, editable, and cross-origin fields", async () => {
     await withChromiumPage(
       {
@@ -70,7 +70,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_PASTE_E2E === "1")("Chromium focuse
   }, 30_000);
 });
 
-describe.runIf(process.env.AUROTRONE_BROWSER_CONTENT_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_CONTENT_E2E === "1")(
   "Chromium browser content routes",
   () => {
     it.each(["", "  padded 🦞  "])(

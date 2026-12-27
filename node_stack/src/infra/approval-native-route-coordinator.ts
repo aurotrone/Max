@@ -1,12 +1,12 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   filterStringEntries,
   sortUniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { ChannelOutboundTargetRef as RouteNoticeTarget } from "../channels/plugins/outbound.types.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { formatHumanList } from "../shared/human-list.js";
@@ -349,7 +349,7 @@ function resolveApprovalRouteNotice(params: {
         allowedDecisions?.length ? allowedDecisions : ["allow-once", "allow-always", "deny"]
       ).join("|");
       return [
-        "Approval required. Aurotrone couldn’t deliver the approval request automatically.",
+        "Approval required. Max couldn’t deliver the approval request automatically.",
         `Reply with: /approve ${commandId} ${decisions}`,
         "If the short code is ambiguous, use the full id in /approve.",
       ].join("\n");

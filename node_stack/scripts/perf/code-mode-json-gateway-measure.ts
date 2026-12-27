@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -270,8 +270,8 @@ try {
   );
   fixtureCreated = true;
   report.fixture = fixture.summary;
-  const configPath = path.join(root, "aurotrone.json");
-  const config = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
+  const configPath = path.join(root, "max.json");
+  const config = JSON.parse(readFileSync(configPath, "utf8")) as MaxConfig;
   applyMockOpenAiModelConfig(config, { mockPort, modelRef: "openai/json-fit-small" });
   const provider = config.models!.providers!.openai!;
   const modelTemplate = provider.models[0]!;
@@ -285,7 +285,7 @@ try {
   config.agents!.defaults!.models = Object.fromEntries(
     variants.map(({ name }) => [
       `openai/json-fit-${name}`,
-      { agentRuntime: { id: "aurotrone" }, params: { transport: "sse" } },
+      { agentRuntime: { id: "max" }, params: { transport: "sse" } },
     ]),
   );
   config.agents!.defaults!.maxConcurrent = turnSenders;
@@ -295,7 +295,7 @@ try {
   const networkManifestPath = path.join(
     plugins.pluginsDir,
     plugins.pluginIds[0]!,
-    "aurotrone.plugin.json",
+    "max.plugin.json",
   );
   const networkManifest: Record<string, unknown> = JSON.parse(
     readFileSync(networkManifestPath, "utf8"),

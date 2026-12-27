@@ -3,9 +3,9 @@ import {
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "aurotrone/plugin-sdk/channel-actions";
-import { createChannelProgressDraftCompositor } from "aurotrone/plugin-sdk/channel-outbound";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-actions";
+import { createChannelProgressDraftCompositor } from "max/plugin-sdk/channel-outbound";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDiscordAccount } from "../accounts.js";
 import { prepareDiscordOutboundText } from "../outbound-text.js";
 import * as discordMessagingActionRuntime from "../send.js";
@@ -13,7 +13,7 @@ import { buildDiscordTextChunks } from "../send.shared.js";
 import { resolveDiscordChannelId } from "../target-parsing.js";
 import type { DiscordMessagingActionContext } from "./runtime.messaging.shared.js";
 
-const appliedMutation = Symbol.for("aurotrone.messageAction.appliedMutation");
+const appliedMutation = Symbol.for("max.messageAction.appliedMutation");
 
 function parseDiscordMessageLink(link: string) {
   const match = link

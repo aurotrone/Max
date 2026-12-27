@@ -9,16 +9,16 @@ import { settlesWithin } from "./settle-within.js";
 type AsyncWorkScopeFrame = { scope: AsyncWorkScope; parent?: AsyncWorkScopeFrame };
 
 const currentWorkScope = resolveGlobalSingleton(
-  Symbol.for("aurotrone.asyncWorkScope"),
+  Symbol.for("max.asyncWorkScope"),
   () => new AsyncLocalStorage<AsyncWorkScope | undefined>(),
 );
 const currentWorkScopeAncestry = resolveGlobalSingleton(
-  Symbol.for("aurotrone.asyncWorkScopeAncestry"),
+  Symbol.for("max.asyncWorkScopeAncestry"),
   () => new AsyncLocalStorage<AsyncWorkScopeFrame | undefined>(),
 );
 
 export const AsyncWorkScopeClosedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.asyncWorkScopeClosedError"),
+  Symbol.for("max.asyncWorkScopeClosedError"),
   () =>
     class ClosedError extends Error {
       constructor() {
@@ -156,7 +156,7 @@ export class AsyncWorkScope {
 }
 
 export const GatewayRetainedWorkTimeoutError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayRetainedWorkTimeoutError"),
+  Symbol.for("max.gatewayRetainedWorkTimeoutError"),
   () =>
     class RetainedWorkTimeoutError extends Error {
       constructor() {

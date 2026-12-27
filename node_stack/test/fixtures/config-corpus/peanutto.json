@@ -58,7 +58,7 @@
         "openai/gpt-5.4": {
           "alias": "fixture-2",
           "agentRuntime": {
-            "id": "aurotrone"
+            "id": "max"
           },
           "params": {
             "responsesServerCompaction": true,
@@ -135,7 +135,7 @@
           "obsidian",
           "openai-whisper",
           "openai-whisper-api",
-          "aurotrone-operations-recovery",
+          "max-operations-recovery",
           "openhue",
           "oracle",
           "ordercli",
@@ -162,7 +162,7 @@
         "models": {
           "ollama/minimax-m2.7": {
             "agentRuntime": {
-              "id": "aurotrone"
+              "id": "max"
             }
           }
         },
@@ -640,7 +640,7 @@
         "apiKey": {
           "source": "env",
           "provider": "default",
-          "id": "AUROTRONE_MEMORY_OPENAI_API_KEY"
+          "id": "MAX_MEMORY_OPENAI_API_KEY"
         }
       }
     }

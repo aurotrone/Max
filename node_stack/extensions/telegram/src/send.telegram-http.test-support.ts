@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { Bot } from "grammy";
-import type { TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { captureEnv } from "aurotrone/plugin-sdk/test-env";
+import type { TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { captureEnv } from "max/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { deliverReplies } from "./bot/delivery.js";
 import { createTelegramOutboundAdapter } from "./outbound-adapter.js";
@@ -74,23 +74,23 @@ export function useTelegramHttpFixture() {
 
   beforeAll(async () => {
     const proxyKeys = [
-      "AUROTRONE_DEBUG_PROXY_ENABLED",
-      "AUROTRONE_DEBUG_PROXY_URL",
+      "MAX_DEBUG_PROXY_ENABLED",
+      "MAX_DEBUG_PROXY_URL",
       ...["ALL_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"].flatMap((key) => [
         key,
         key.toLowerCase(),
       ]),
-      "AUROTRONE_PROXY_URL",
-      "AUROTRONE_PROXY_ACTIVE",
-      "AUROTRONE_PROXY_CA_FILE",
+      "MAX_PROXY_URL",
+      "MAX_PROXY_ACTIVE",
+      "MAX_PROXY_CA_FILE",
     ];
-    env = captureEnv([...proxyKeys, "AUROTRONE_TELEGRAM_DNS_RESULT_ORDER"]);
+    env = captureEnv([...proxyKeys, "MAX_TELEGRAM_DNS_RESULT_ORDER"]);
     for (const key of proxyKeys) {
       delete process.env[key];
     }
     process.env.NO_PROXY = "127.0.0.1,localhost,::1";
     process.env.no_proxy = process.env.NO_PROXY;
-    process.env.AUROTRONE_TELEGRAM_DNS_RESULT_ORDER = "ipv4first";
+    process.env.MAX_TELEGRAM_DNS_RESULT_ORDER = "ipv4first";
     resetTelegramClientOptionsCacheForTests();
     state.mediaDir = await fs.mkdtemp(path.join(os.tmpdir(), "telegram-physical-send-"));
     state.photoPath = path.join(state.mediaDir, "pixel.png");

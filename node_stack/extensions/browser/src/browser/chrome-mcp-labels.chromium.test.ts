@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import * as fixture from "./chrome-mcp.chromium.test-support.js";
 import { evaluateChromeMcpScript } from "./chrome-mcp.js";
 
-describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")("Chrome MCP frame labels", () => {
+describe.runIf(process.env.MAX_BROWSER_MCP_E2E === "1")("Chrome MCP frame labels", () => {
   it.each(["page", "iframe", "removed iframe element", "cross-origin page", "cross-origin iframe"])(
     "keeps labels bound to their documents: %s",
     async (mode) => {
@@ -93,7 +93,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")("Chrome MCP frame 
             if (mode === "removed iframe element") {
               await frameButton.evaluate((button) => {
                 const observer = new MutationObserver(() => {
-                  if (document.querySelector("[data-aurotrone-mcp-overlay]")) {
+                  if (document.querySelector("[data-max-mcp-overlay]")) {
                     button.remove();
                     observer.disconnect();
                   }
@@ -117,9 +117,9 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")("Chrome MCP frame 
               expect(screenshot.labelsCount).toBe(clipToFrameRef ? 1 : crossOrigin ? 34 : 2);
               expect((await fs.stat(imagePath)).size).toBeGreaterThan(0);
             }
-            expect(await page.locator("[data-aurotrone-mcp-overlay]").count()).toBe(0);
+            expect(await page.locator("[data-max-mcp-overlay]").count()).toBe(0);
             expect(
-              await page.frameLocator("iframe").locator("[data-aurotrone-mcp-overlay]").count(),
+              await page.frameLocator("iframe").locator("[data-max-mcp-overlay]").count(),
             ).toBe(0);
           } finally {
             if (imagePath) {

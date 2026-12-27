@@ -4,7 +4,7 @@ import type {
   IsolatedCompletionBoundaryFixture,
   IsolatedCompletionBoundaryFixtureParams,
 } from "../agents/isolated-completion.adapter.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import type { ReplyOperation } from "../sessions/session-controller.contracts.js";
@@ -13,7 +13,7 @@ export { createAgentHarnessCompletionScope as createAgentHarnessCompletionScopeF
 
 export async function createTestPluginGatewayRuntime(params: {
   pluginId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<{ gateway: PluginRuntime["gateway"]; close: () => Promise<void> }> {
   const [
     runtimeModule,
@@ -149,17 +149,17 @@ export async function createAgentHarnessHostCapabilitiesForTest(params: {
 }
 
 export async function loadPluginInstanceForTest(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   workspaceDir?: string;
 }) {
-  const [{ loadAurotronePlugins }, { getPluginInstance }, { disposePluginRegistryInstances }] =
+  const [{ loadMaxPlugins }, { getPluginInstance }, { disposePluginRegistryInstances }] =
     await Promise.all([
       import("../plugins/loader.js"),
       import("../plugins/plugin-instance-scope.js"),
       import("../plugins/runtime.js"),
     ]);
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     config: params.config,
     ...(params.workspaceDir ? { workspaceDir: params.workspaceDir } : {}),
     cache: false,
@@ -182,7 +182,7 @@ export async function loadPluginInstanceForTest(params: {
 }
 
 export async function activatePluginForTest(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
 }): Promise<() => Promise<void>> {
   const { getActivePluginRegistry, resetPluginRuntimeStateForTest, setActivePluginRegistry } =

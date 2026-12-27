@@ -2,15 +2,15 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import * as jsonReader from "@aurotrone/fs-safe/json";
+import * as jsonReader from "@max/fs-safe/json";
 import { describe, expect, it, vi } from "vitest";
-import { CODEX_ACP_PACKAGE, AUROTRONE_CODEX_CONFIG_ARG } from "./codex-adapter.js";
+import { CODEX_ACP_PACKAGE, MAX_CODEX_CONFIG_ARG } from "./codex-adapter.js";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { useAuthBridgeFixture } from "./codex-auth-bridge.test-support.js";
 import { splitCommandParts } from "./command-line.js";
 
-vi.mock("@aurotrone/fs-safe/json", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/json")>()),
+vi.mock("@max/fs-safe/json", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/json")>()),
 }));
 const execFileAsync = promisify(execFile);
 const fixture = useAuthBridgeFixture((bin) =>
@@ -37,7 +37,7 @@ describe("prepareAcpxCodexAuthConfig command migration", () => {
     expect(splitCommandParts(resolved.agents.codex ?? "")).toEqual([
       process.execPath,
       generated.wrapperPath,
-      AUROTRONE_CODEX_CONFIG_ARG,
+      MAX_CODEX_CONFIG_ARG,
       JSON.stringify({ model: "gpt-5.4" }),
     ]);
   });
@@ -92,7 +92,7 @@ describe("prepareAcpxCodexAuthConfig command migration", () => {
     }
     const { stdout } = await execFileAsync(
       command!,
-      [...args, AUROTRONE_CODEX_CONFIG_ARG, JSON.stringify(startup)],
+      [...args, MAX_CODEX_CONFIG_ARG, JSON.stringify(startup)],
       { cwd: root, env: { ...process.env, CODEX_CONFIG: "" } },
     );
     const launched: { argv?: unknown; config?: unknown } = JSON.parse(stdout);

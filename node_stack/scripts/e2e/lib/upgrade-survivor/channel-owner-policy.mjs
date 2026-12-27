@@ -6,17 +6,17 @@ import { DatabaseSync } from "node:sqlite";
 
 const stage = process.argv[2];
 assert(["seed", "upgraded", "first", "second"].includes(stage));
-const state = process.env.AUROTRONE_STATE_DIR;
-const runtime = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const state = process.env.MAX_STATE_DIR;
+const runtime = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(state && runtime && artifacts && configPath, "Missing isolated survivor paths");
 assert(path.resolve(state).startsWith(`${path.resolve(runtime)}/`));
 assert(path.resolve(configPath).startsWith(`${path.resolve(state)}/`));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const policy = { roles: null, identityScopes: null };
 const owners = ["discord:upgrade-survivor-owner"];
-const db = new DatabaseSync(path.join(state, "state", "aurotrone.sqlite"), {
+const db = new DatabaseSync(path.join(state, "state", "max.sqlite"), {
   readOnly: stage !== "seed",
 });
 try {

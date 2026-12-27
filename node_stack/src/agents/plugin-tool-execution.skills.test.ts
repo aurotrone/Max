@@ -3,8 +3,8 @@ import path from "node:path";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
-import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
-import type { AurotronePluginToolFactory } from "../plugins/tool-types.js";
+import type { MaxPluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { MaxPluginToolFactory } from "../plugins/tool-types.js";
 import { buildSkillSnapshot } from "../skills/loading/workspace-skill-prompt.js";
 import { readWorkspaceSkillSources } from "../skills/loading/workspace-skill-source-reader.js";
 import { syncWorkspaceSkills } from "../skills/loading/workspace-skill-sync.runtime.js";
@@ -26,10 +26,10 @@ import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandb
 import { registerAgentWorkspaceAccess } from "./workspace-access.js";
 
 const tempDirs = createTempDirTracker();
-let factory: AurotronePluginToolFactory<2> | undefined;
+let factory: MaxPluginToolFactory<2> | undefined;
 beforeAll(async () => {
   const { default: autoreview } = await loadBundledPluginFacade<{
-    default: AurotronePluginDefinition;
+    default: MaxPluginDefinition;
   }>({ pluginId: "autoreview", artifactBasename: "index.js" });
   autoreview.register!(
     createTestPluginApi({
@@ -153,7 +153,7 @@ it.each(
       }
       const { capabilities, tool } = await bind();
       expect(capabilities.sandbox?.installedSkillRoots).toEqual(
-        admitted ? { autoreview: "/guest/repo/.aurotrone/sandbox-skills/skills/autoreview" } : {},
+        admitted ? { autoreview: "/guest/repo/.max/sandbox-skills/skills/autoreview" } : {},
       );
       expect(tool === null).toBe(!admitted);
       const syncedHelper = path.join(sandboxDir, "skills", "autoreview", helperPath);

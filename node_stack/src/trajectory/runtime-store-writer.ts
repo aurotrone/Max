@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   formatSqliteSessionFileMarker,
   parseSqliteSessionFileMarker,
@@ -32,15 +32,15 @@ import {
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "../state/aurotrone-agent-execution-admission-contract.js";
-import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "../state/max-agent-execution-admission-contract.js";
+import { toAgentExecutionConstraints } from "../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../state/aurotrone-agent-write-admission.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../state/max-agent-write-admission.js";
 import { appendTrajectoryLog, retainTrajectorySession } from "./runtime-log-store.js";
 import { trajectoryLogPath, trajectoryLogQueue } from "./runtime-log.js";
 import type { TrajectoryRuntimeRetentionPolicy } from "./runtime-retention.contract.js";
@@ -86,7 +86,7 @@ function captureTrajectoryTarget(params: TrajectoryRuntimeSinkParams) {
 export async function createSqliteTrajectoryRuntimeSink(input: TrajectoryRuntimeSinkParams) {
   const params = {
     ...input,
-    env: { ...input.env, AUROTRONE_STATE_DIR: resolveStateDir(input.env) },
+    env: { ...input.env, MAX_STATE_DIR: resolveStateDir(input.env) },
     sessionTarget: input.sessionTarget && { ...input.sessionTarget },
   };
   const target = captureTrajectoryTarget(params);
@@ -149,7 +149,7 @@ export async function createSqliteTrajectoryRuntimeSink(input: TrajectoryRuntime
 function buildSqliteTrajectoryRuntimeSink(
   params: TrajectoryRuntimeSinkParams,
   readEntry: typeof loadSessionEntry,
-  preparedDatabase?: AurotroneAgentDatabaseOptions,
+  preparedDatabase?: MaxAgentDatabaseOptions,
 ) {
   const target = captureTrajectoryTarget(params);
   const legacyMarker = parseSqliteSessionFileMarker(params.sessionFile);
@@ -207,12 +207,12 @@ function buildSqliteTrajectoryRuntimeSink(
     return null;
   }
   const env = { ...params.env };
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const databaseOptions =
     preparedDatabase ?? toDatabaseOptions(resolveSqliteReadScope({ ...marker, env }));
   const postgres = getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres";
   if (!postgres && !preparedDatabase) {
-    databaseOptions.path = resolveDatabasePathKey(resolveAurotroneAgentSqlitePath(databaseOptions));
+    databaseOptions.path = resolveDatabasePathKey(resolveMaxAgentSqlitePath(databaseOptions));
   }
   const sharedStore = resolveUnsuffixedSqliteTargetFromSessionStorePath(marker.storePath).shared;
   const readRetentionPolicy = (): TrajectoryRuntimeRetentionPolicy => {
@@ -255,9 +255,9 @@ function buildSqliteTrajectoryRuntimeSink(
   };
   const serialize = (task: () => Promise<void>) =>
     postgres
-      ? runAurotroneAgentWriteAdmission(databaseOptions, task, true)
+      ? runMaxAgentWriteAdmission(databaseOptions, task, true)
       : trajectoryLogQueue.enqueue(
-          trajectoryLogPath(resolveAurotroneAgentSqlitePath(databaseOptions), marker.sessionId),
+          trajectoryLogPath(resolveMaxAgentSqlitePath(databaseOptions), marker.sessionId),
           task,
         );
   const flushPending = async () => {
@@ -288,7 +288,7 @@ function buildSqliteTrajectoryRuntimeSink(
           sessionId: marker.sessionId,
         };
         if (!postgres) {
-          const execution = await captureAurotroneAgentDatabaseExecutionAsync(databaseOptions);
+          const execution = await captureMaxAgentDatabaseExecutionAsync(databaseOptions);
           try {
             using session = retainTrajectorySession(execution.path, input.sessionId, () => {
               execution.assertCurrent();
@@ -399,12 +399,12 @@ function buildSqliteTrajectoryRuntimeSink(
 }
 
 async function appendPostgresTrajectoryRuntimeEvents(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   input: SqliteTrajectoryRuntimeAppend,
   assertCommitAllowed: (() => void) | undefined,
   settle: (outcome: "committed" | "unknown") => void,
 ): Promise<void> {
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+  const execution = await captureMaxAgentDatabaseExecutionAsync(options);
   const assertCurrent = () => {
     execution.assertCurrent();
     assertCommitAllowed?.();
@@ -431,7 +431,7 @@ async function appendPostgresTrajectoryRuntimeEvents(
     },
   };
   try {
-    await runAurotroneAgentWorkerWrite(options, async () => {
+    await runMaxAgentWorkerWrite(options, async () => {
       const written = await execution.runExisting(source, async (worker) => {
         const fileIdentity = execution.fileIdentity;
         const windowFacts = fileIdentity

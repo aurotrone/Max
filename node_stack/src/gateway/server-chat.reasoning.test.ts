@@ -83,7 +83,7 @@ it.each([
         message: {
           role: "assistant",
           content: [{ type: "thinking", thinking: "Checking" }],
-          __aurotrone: { runId },
+          __max: { runId },
         },
       });
     const receipts = () =>
@@ -178,7 +178,7 @@ it("hands paced native reasoning to stable durable identity despite rewritten po
     first.content.push({ type: "text", text: "The first answer is ready." });
     emit({ type: "message_end", message: first });
     await subscription.waitForPendingEvents();
-    const committed = { ...first, __aurotrone: { runId } };
+    const committed = { ...first, __max: { runId } };
     source.committedMessageSeq = 18;
     bindAgentAssistantSource(committed, source);
     gateway.handler.retireTranscript({
@@ -215,7 +215,7 @@ it("hands paced native reasoning to stable durable identity despite rewritten po
     }).payload;
     expect(durable).toMatchObject({
       runId,
-      message: { __aurotrone: { id: messageId, runId, seq: 7 } },
+      message: { __max: { id: messageId, runId, seq: 7 } },
     });
     vi.advanceTimersByTime(100);
     expect(thoughts()).toHaveLength(3);

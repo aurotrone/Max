@@ -6,11 +6,11 @@ import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { retainPersistedCredential } from "./credential-authority.test-support.js";
@@ -61,8 +61,8 @@ afterEach(async () => {
     closeAuthProfileReadPool({ kind: "root", rootPath: stateDir });
     await cleanupSessionStateForTest({ stateDir });
   }
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   clearAuthProfileMigrationDiagnostics();
 });
 
@@ -103,20 +103,20 @@ function rotate(agentDir: string, profileId: string, credential: OAuthCredential
   });
 }
 async function withPeers(run: (root: string, main: string, peer: string) => Promise<void>) {
-  const root = tempDirs.make("aurotrone-auth-peers-");
+  const root = tempDirs.make("max-auth-peers-");
   const main = path.join(root, "agents", "main", "agent");
   const peer = path.join(root, "agents", "peer", "agent");
   [main, peer].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root, AUROTRONE_AGENT_DIR: main }, () =>
+  await withEnvAsync({ MAX_STATE_DIR: root, MAX_AGENT_DIR: main }, () =>
     run(root, main, peer),
   );
 }
 
 async function withAgentDir(run: (agentDir: string) => Promise<void>): Promise<void> {
-  const root = tempDirs.make("aurotrone-auth-batch-");
+  const root = tempDirs.make("max-auth-batch-");
   const agentDir = path.join(root, "agents", "work", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => await run(agentDir));
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => await run(agentDir));
 }
 
 it("persists OAuth login credentials without querying SQLite on the host", async () => {
@@ -173,13 +173,13 @@ it.each([
       }
       const release = createDeferredCore();
       const entered = createDeferredCore();
-      const predecessor = runAurotroneAgentWriteAdmission(
+      const predecessor = runMaxAgentWriteAdmission(
         { agentId: "work", path: resolveAuthProfileDatabasePath(agentDir) },
         async () => {
           await release.promise;
           save({ [profileId]: authoritative }, ownerDir);
           if (otherStateDir) {
-            process.env.AUROTRONE_STATE_DIR = otherStateDir;
+            process.env.MAX_STATE_DIR = otherStateDir;
           }
         },
       );
@@ -196,7 +196,7 @@ it.each([
       } finally {
         release.resolve();
         await Promise.allSettled([predecessor, upsert]);
-        process.env.AUROTRONE_STATE_DIR = selectedStateDir;
+        process.env.MAX_STATE_DIR = selectedStateDir;
       }
       await predecessor;
       await expect(upsert).resolves.toBeNull();
@@ -346,8 +346,8 @@ it.each(["rotated", "appeared", "unrelated"] as const)(
 it.each(["upsert", "batch"] as const)(
   "compares a scoped %s OAuth refresh against the store it writes",
   async (writer) => {
-    const processRoot = tempDirs.make("aurotrone-auth-process-root-");
-    const scopedRoot = tempDirs.make("aurotrone-auth-scoped-root-");
+    const processRoot = tempDirs.make("max-auth-process-root-");
+    const scopedRoot = tempDirs.make("max-auth-scoped-root-");
     const agentDir = path.join(scopedRoot, "agents", "work", "agent");
     fs.mkdirSync(agentDir, { recursive: true });
     const profileId = "openai:default";
@@ -355,10 +355,10 @@ it.each(["upsert", "batch"] as const)(
     const refreshed = { ...current, access: "refreshed-access", expires: Date.now() + 120_000 };
     const store = { version: 1, profiles: { [profileId]: current } };
     const targetDir = writer === "upsert" ? agentDir : undefined;
-    await withEnvAsync({ AUROTRONE_STATE_DIR: scopedRoot }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: scopedRoot }, async () => {
       saveAuthProfileStore(store, targetDir);
     });
-    await withEnvAsync({ AUROTRONE_STATE_DIR: processRoot }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: processRoot }, async () => {
       await withAuthProfileStoreAgentDir(agentDir, scopedRoot, async () => {
         if (writer === "upsert") {
           await expect(
@@ -369,7 +369,7 @@ it.each(["upsert", "batch"] as const)(
         }
       });
     });
-    await withEnvAsync({ AUROTRONE_STATE_DIR: scopedRoot }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: scopedRoot }, async () => {
       expect(readPersistedStore(targetDir)?.profiles[profileId]).toEqual(refreshed);
     });
   },
@@ -621,7 +621,7 @@ it.each(["migration", "schema"] as const)(
           profileId: "openai:existing",
           credential: apiKey("sk-existing"),
         });
-        openAurotroneAgentDatabase({
+        openMaxAgentDatabase({
           agentId: "work",
           path: resolveAuthProfileDatabasePath(agentDir),
         }).db.exec("ALTER TABLE auth_profile_store DROP COLUMN updated_at");
@@ -640,7 +640,7 @@ it.each(["migration", "schema"] as const)(
           ? "column definitions differ for auth_profile_store"
           : "requires legacy credential migration",
       );
-      expect(String(failure)).toContain("aurotrone doctor --fix");
+      expect(String(failure)).toContain("max doctor --fix");
       expect(String(failure)).not.toContain("lock may be busy");
     });
   },

@@ -1,16 +1,16 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeGooglePreviewModelId } from "@aurotrone/model-catalog-core/provider-model-id-normalize";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeGooglePreviewModelId } from "@max/model-catalog-core/provider-model-id-normalize";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { liveProvidersShareOwningPlugin } from "../live-provider-owner.js";
 
 type TargetFilters = {
   providerFilter: Set<string> | null;
   modelFilter: Set<string> | null;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 };

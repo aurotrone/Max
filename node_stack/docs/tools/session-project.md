@@ -32,7 +32,7 @@ project…** operator action or undo a move that already happened.
 ## What a move does
 
 - The conversation keeps its key, transcript, model and permissions.
-- If Aurotrone can't continue the turn automatically, the chat reports that
+- If Max can't continue the turn automatically, the chat reports that
   separately from whether the move completed.
 - For sandboxed conversations, project moves require Docker or Podman.
 - The move prepares the same [managed worktree](/concepts/managed-worktrees)

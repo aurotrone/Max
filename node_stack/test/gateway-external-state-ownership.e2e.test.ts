@@ -5,22 +5,22 @@ import { withStateDatabaseSchemaMaintenance } from "../src/infra/state-database-
 import { readUpdateRunDriver, type UpdateRunDriver } from "../src/infra/update-run-driver.js";
 import { createUpdateRun, finishUpdateRun } from "../src/infra/update-run-ledger.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../src/infra/update-run-timeouts.js";
-import { closeAurotroneStateDatabaseByPath } from "../src/state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPath } from "../src/state/max-state-db-cache.js";
 import {
-  AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../src/state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
+  MAX_SQLITE_BUSY_TIMEOUT_MS,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../src/state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../src/state/max-state-db.js";
 import { withEnv } from "../src/test-utils/env.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const publicationGraceMs = 5 * 60_000;
 
 async function createPublicationInstance(name: string) {
-  return createAurotroneTestInstance({
+  return createMaxTestInstance({
     name,
     config: { update: { checkOnStart: false, auto: { enabled: false } } },
     env: {
@@ -29,22 +29,22 @@ async function createPublicationInstance(name: string) {
       VITEST_WORKER_ID: undefined,
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_SUPERVISOR_MODE: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_NO_RESPAWN: "1",
+      MAX_SUPERVISOR_MODE: undefined,
     },
   });
 }
 
-function seedDeferredState(instance: AurotroneTestInstance, terminal: boolean) {
+function seedDeferredState(instance: MaxTestInstance, terminal: boolean) {
   const options = { env: instance.env };
-  const { db, path: databasePath } = openAurotroneStateDatabase(options);
+  const { db, path: databasePath } = openMaxStateDatabase(options);
   try {
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, options);
     const now = Date.now();
     db.prepare(`INSERT INTO config_machine_state (state_key, value_json, updated_at_ms)
       VALUES ('state.schema.contentVersion', ?, ?)`).run(
-      String(AUROTRONE_STATE_SCHEMA_VERSION),
+      String(MAX_STATE_SCHEMA_VERSION),
       now,
     );
     db.prepare(`UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?,
@@ -60,16 +60,16 @@ function seedDeferredState(instance: AurotroneTestInstance, terminal: boolean) {
       UPDATE schema_meta SET schema_version = 15 WHERE meta_key = 'primary';`);
     return { databasePath, runId: run.runId };
   } finally {
-    closeAurotroneStateDatabaseByPath(databasePath);
+    closeMaxStateDatabaseByPath(databasePath);
   }
 }
 
 function seedInactiveUpdateRun(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   input: { ageMs: number; phase?: "requested" | "staging"; driver?: UpdateRunDriver },
 ) {
   const options = { env: instance.env };
-  const { db, path: databasePath } = openAurotroneStateDatabase(options);
+  const { db, path: databasePath } = openMaxStateDatabase(options);
   try {
     const run = createUpdateRun(
       {
@@ -103,7 +103,7 @@ function seedInactiveUpdateRun(
     );
     return { databasePath, runId: run.runId, lastActivity };
   } finally {
-    closeAurotroneStateDatabaseByPath(databasePath);
+    closeMaxStateDatabaseByPath(databasePath);
   }
 }
 
@@ -114,8 +114,8 @@ function readUpdateOutcome(db: DatabaseSync, runId: string) {
 }
 
 async function expectGatewayStillServing(
-  instance: AurotroneTestInstance,
-  child: NonNullable<AurotroneTestInstance["child"]>,
+  instance: MaxTestInstance,
+  child: NonNullable<MaxTestInstance["child"]>,
 ) {
   expect(instance.child).toBe(child);
   expect(child.exitCode).toBeNull();
@@ -144,7 +144,7 @@ function readSchemaVersions(db: DatabaseSync) {
   };
 }
 
-function expectGatewayOwnsState(instance: AurotroneTestInstance, databasePath: string) {
+function expectGatewayOwnsState(instance: MaxTestInstance, databasePath: string) {
   withEnv({ HOME: instance.env.HOME, USERPROFILE: instance.env.USERPROFILE }, () =>
     expect(() =>
       withStateDatabaseSchemaMaintenance({ databasePath }, () => "unexpected authority"),
@@ -271,7 +271,7 @@ describe("Gateway external shared-state ownership", () => {
           { env: instance.env },
         );
       }
-      closeAurotroneStateDatabaseByPath(inactive.databasePath);
+      closeMaxStateDatabaseByPath(inactive.databasePath);
       const repair = await instance.cli(["update", "repair", "--json"]);
       expect(repair.code, `${repair.stderr}\n${repair.stdout}`).toBe(0);
       expect(JSON.parse(repair.stdout)).toMatchObject({
@@ -361,7 +361,7 @@ describe("Gateway external shared-state ownership", () => {
       observer = new DatabaseSync(databasePath, { readOnly: true });
       await instance.startGateway();
       expectGatewayOwnsState(instance, databasePath);
-      const deferred = { published: 15, metadata: 15, content: AUROTRONE_STATE_SCHEMA_VERSION };
+      const deferred = { published: 15, metadata: 15, content: MAX_STATE_SCHEMA_VERSION };
       expect(readSchemaVersions(observer)).toEqual(deferred);
 
       for (const args of [
@@ -396,14 +396,14 @@ describe("Gateway external shared-state ownership", () => {
       expect(readSchemaVersions(observer)).toEqual({
         published: 15,
         metadata: 15,
-        content: AUROTRONE_STATE_SCHEMA_VERSION,
+        content: MAX_STATE_SCHEMA_VERSION,
       });
 
       const publishAfterMs = Date.now() + 10_000;
       const finishedAtMs = publishAfterMs - publicationGraceMs;
       const writer = new DatabaseSync(databasePath);
       try {
-        setSqliteBusyTimeout(writer, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
+        setSqliteBusyTimeout(writer, MAX_SQLITE_BUSY_TIMEOUT_MS);
         writer
           .prepare(`UPDATE update_runs SET status = 'succeeded', phase = 'finished',
           finished_at_ms = ?, updated_at_ms = ? WHERE run_id = ?`)
@@ -425,9 +425,9 @@ describe("Gateway external shared-state ownership", () => {
           { timeout: 20_000, interval: 100 },
         )
         .toEqual({
-          published: AUROTRONE_STATE_SCHEMA_VERSION,
-          metadata: AUROTRONE_STATE_SCHEMA_VERSION,
-          content: AUROTRONE_STATE_SCHEMA_VERSION,
+          published: MAX_STATE_SCHEMA_VERSION,
+          metadata: MAX_STATE_SCHEMA_VERSION,
+          content: MAX_STATE_SCHEMA_VERSION,
         });
       expect(publishedBeforeDeadline).toBe(false);
       expect(
@@ -446,9 +446,9 @@ describe("Gateway external shared-state ownership", () => {
   }, 120_000);
 
   it("refuses unmarked startup and accepts the external supervisor marker", async () => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-external-state-owner",
-      env: { AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { MAX_SUPERVISOR_MODE: "external" },
       startTimeoutMs: 30_000,
     });
     try {
@@ -480,7 +480,7 @@ describe("Gateway external shared-state ownership", () => {
       const preflight = await instance.cli(["database", "preflight", preflightPath, "--json"]);
       expect(preflight.code, `${preflight.stderr}\n${preflight.stdout}`).toBe(0);
       expect(JSON.parse(preflight.stdout)).toMatchObject({
-        schema: "aurotrone.state-schema-preflight.v1",
+        schema: "max.state-schema-preflight.v1",
         status: "exact",
         requiresWrite: false,
       });
@@ -492,7 +492,7 @@ describe("Gateway external shared-state ownership", () => {
       ]);
       expect(unreadable.code).toBe(1);
       expect(JSON.parse(unreadable.stdout)).toMatchObject({
-        schema: "aurotrone.state-schema-preflight.v1",
+        schema: "max.state-schema-preflight.v1",
         status: "indeterminate",
       });
       const status = await instance.cli(["database", "ownership", "status", "--json"]);
@@ -520,11 +520,11 @@ describe("Gateway external shared-state ownership", () => {
         },
       });
 
-      delete instance.env.AUROTRONE_SUPERVISOR_MODE;
+      delete instance.env.MAX_SUPERVISOR_MODE;
       await expect(instance.startGateway()).rejects.toThrow(/gateway-supervisor/u);
-      expect(instance.logs()).toMatch(/AUROTRONE_SUPERVISOR_MODE=external/u);
+      expect(instance.logs()).toMatch(/MAX_SUPERVISOR_MODE=external/u);
 
-      instance.env.AUROTRONE_SUPERVISOR_MODE = "external";
+      instance.env.MAX_SUPERVISOR_MODE = "external";
       await instance.startGateway();
       expect(instance.child).toBeDefined();
     } finally {

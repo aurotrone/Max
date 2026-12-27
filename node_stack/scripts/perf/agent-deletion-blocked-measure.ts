@@ -29,21 +29,21 @@ for (const count of [iterations, warmup, samples]) {
 }
 const root = path.resolve(values["state-dir"]);
 const summary = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(summary.format, "aurotrone-team-shape-v1");
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+assert.equal(summary.format, "max-team-shape-v1");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const { isAgentDeletionBlocked, prepareAgentDeletionBlocked } = (await import(
   pathToFileURL(path.resolve(values.owner ?? "src/agents/agent-lifecycle-registry.ts")).href
 )) as typeof import("../../src/agents/agent-lifecycle-registry.js");
 const { readAgentDeletionJournalStatusInWorker } =
   await import("../../src/state/agent-deletion-journal.read.js");
-const { executeExistingAurotroneStateRead, withAurotroneStateDatabaseReadSnapshot } =
-  await import("../../src/state/aurotrone-state-db-readonly.js");
+const { executeExistingMaxStateRead, withMaxStateDatabaseReadSnapshot } =
+  await import("../../src/state/max-state-db-readonly.js");
 const {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} = await import("../../src/state/aurotrone-state-db.js");
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} = await import("../../src/state/max-state-db.js");
 const { loadAgentDeletionJournalStatus } = (await import(
   pathToFileURL(
     path.resolve(values["status-owner"] ?? "src/state/agent-deletion-journal-status.ts"),
@@ -56,12 +56,12 @@ const agents = ["main", "reviewer", "researcher", "planner"];
 const inspector = new Session();
 inspector.connect();
 try {
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const prepare = async () => {
     for (const agent of agents) {
       const status = values["first-use-audit"]
         ? await loadAgentDeletionJournalStatus(database.path, agent, async () => {
-            const reply = await executeExistingAurotroneStateRead(
+            const reply = await executeExistingMaxStateRead(
               options,
               { type: "agentDeletionJournal.status", agentId: agent },
               { current: true },
@@ -94,14 +94,14 @@ try {
   };
   if (values["first-use-audit"]) {
     const reset = async () => {
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => db.exec("DROP TABLE IF EXISTS execution_owner_lifecycle_bindings"),
         options,
       );
       await prepare();
     };
     const firstUse = () =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => ensureExecutionOwnerLifecycleBindingSchema(db),
         options,
       );
@@ -155,12 +155,12 @@ try {
   };
   for (let sample = 1; sample <= samples; sample++) {
     await measure("ordinary", sample);
-    await withAurotroneStateDatabaseReadSnapshot(() => measure("snapshot", sample), {
+    await withMaxStateDatabaseReadSnapshot(() => measure("snapshot", sample), {
       ...options,
       lazy: true,
     });
   }
 } finally {
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }

@@ -2,9 +2,9 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { pluginPathFailureDiagnostic } from "./discovery-availability.js";
 import { discoverConfiguredPluginLoadPaths } from "./discovery.js";
 import { getPersistedInstalledPluginIndexCacheEntry } from "./installed-plugin-index-record-state.js";
@@ -20,13 +20,13 @@ import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   clearPluginMetadataLifecycleCaches();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 it("retains discovery's preserve disposition when the installed index is reopened from SQLite", async () => {
-  const stateDir = tempDirs.make("aurotrone-index-availability-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-index-availability-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const discovery = discoverConfiguredPluginLoadPaths({
     loadPaths: [path.join(stateDir, "missing-plugin")],
     env,
@@ -76,7 +76,7 @@ it("retains discovery's preserve disposition when the installed index is reopene
     },
   });
   clearPluginMetadataLifecycleCaches();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 
   const reopened = readPersistedInstalledPluginIndexSync({ env, stateDir });
   expect(reopened?.diagnostics).toEqual(index.diagnostics);

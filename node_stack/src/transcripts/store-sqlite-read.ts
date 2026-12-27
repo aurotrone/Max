@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { resolveOptionalIntegerOption } from "@aurotrone/normalization-core/number-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { resolveOptionalIntegerOption } from "@max/normalization-core/number-coercion";
 import type { InferResult } from "kysely";
 import {
   createSqliteQueryCache,

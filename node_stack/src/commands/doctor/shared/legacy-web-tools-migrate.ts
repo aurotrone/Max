@@ -208,7 +208,7 @@ function assertXSearchDestination(root: JsonRecord, target: "webSearch" | "xSear
     }
     if (!isRecord(value)) {
       throw new Error(
-        `Cannot migrate tools.web.x_search. Fix ${path.slice(0, index + 1).join(".")} to be an object, then rerun "aurotrone doctor --fix".`,
+        `Cannot migrate tools.web.x_search. Fix ${path.slice(0, index + 1).join(".")} to be an object, then rerun "max doctor --fix".`,
       );
     }
     parent = value;

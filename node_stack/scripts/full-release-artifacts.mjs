@@ -33,7 +33,7 @@ import {
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
 
 const WORKFLOW = ".github/workflows/full-release-artifacts.yml";
-const SCHEMA = "aurotrone.full-release-artifact-receipt/v1";
+const SCHEMA = "max.full-release-artifact-receipt/v1";
 const MAX_ARCHIVE_BYTES = 1024 * 1024;
 const MAX_RECEIPT_BYTES = 256 * 1024;
 const WAIT_MINUTES = 350;
@@ -567,7 +567,7 @@ async function reusePublicationArtifacts(env) {
   }
   const admission = source.qualificationAdmission;
   const validator =
-    env.AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR ??
+    env.MAX_RELEASE_CI_SUMMARY_VALIDATOR ??
     fileURLToPath(new URL("./release-ci-summary.mjs", import.meta.url));
   const evidence = JSON.parse(
     execFileSync(
@@ -608,7 +608,7 @@ async function reusePublicationArtifacts(env) {
   );
   const root = evidence.manifest;
   requireValue(
-    evidence.schema === "aurotrone.release-validation-evidence/v4" &&
+    evidence.schema === "max.release-validation-evidence/v4" &&
       evidence.valid === true &&
       evidence.directRoot === true &&
       evidence.current?.conclusion === "success" &&
@@ -1170,7 +1170,7 @@ async function effectiveNpmPreparationAttempt(request, runId, runAttempt) {
   requireValue(BigInt(runAttempt) <= 100n, "Artifact producer attempt history exceeds its limit.");
   const successfulAttempts = [];
   for (let attempt = 1; attempt <= Number(runAttempt); attempt += 1) {
-    const name = `aurotrone-npm-package-descriptor-${runId}-${attempt}`;
+    const name = `max-npm-package-descriptor-${runId}-${attempt}`;
     if (!findArtifact(request, runId, name)) {
       continue;
     }
@@ -1251,7 +1251,7 @@ async function waitForArtifact(request, env) {
       : await effectiveNpmPreparationAttempt(request, runId, runAttempt)
     : undefined;
   const name = raw
-    ? `aurotrone-npm-package-descriptor-${runId}-${rawAttempt}`
+    ? `max-npm-package-descriptor-${runId}-${rawAttempt}`
     : `full-release-artifact-receipt-${runId}-${runAttempt}`;
   const deadline = Date.now() + WAIT_MINUTES * 60_000;
   let terminalGraceMs;

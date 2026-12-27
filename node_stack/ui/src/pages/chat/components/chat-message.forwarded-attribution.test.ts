@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GatewayBrowserClient } from "../../../api/gateway.ts";
@@ -76,7 +76,7 @@ function renderGroup(group: MessageGroup, options: Partial<NativeMessageGroupOpt
   return view.render(group, {
     showReasoning: true,
     showToolCalls: true,
-    assistantName: "Aurotrone",
+    assistantName: "Max",
     assistantAvatar: null,
     ...options,
   });
@@ -207,7 +207,7 @@ it.each([
   async ({ frame, forwarded }) => {
     const group = createGroup(forwarded ? { sessionKey } : undefined, {
       runId: "forwarded-tools",
-      __aurotrone: { id: "entry-read" },
+      __max: { id: "entry-read" },
       content: [
         readCall("parent-read", reportPath),
         ...(forwarded ? [readCall("child-read", "reports/styles.css", "parent-read")] : []),
@@ -384,7 +384,7 @@ it.each([
 const message = {
   role: "user",
   content: "Please review the release fixes.",
-  __aurotrone: { id: "original", senderIsOwner: true },
+  __max: { id: "original", senderIsOwner: true },
 };
 const viewers = [
   { userId: "alex", userName: "Alex", userAvatar: "AV" },
@@ -414,7 +414,7 @@ it.each([
   ["unqualified sender", "gutter", recordedSender],
   ["remote sender", "gutter", remoteSender],
 ] as const)("does not borrow viewer identity for %s", (_name, avatarPlacement, sender) => {
-  const input = sender ? { ...message, __aurotrone: sender } : message;
+  const input = sender ? { ...message, __max: sender } : message;
   const original = structuredClone(input);
   for (const viewer of sender ? [viewers[0]] : viewers) {
     view.render(groupFor(input), {
@@ -438,7 +438,7 @@ it.each([
 });
 
 it.each(["loaded", "fetched"] as const)("keeps viewer identity out of %s replies", (location) => {
-  const props = { ...viewers[0], assistantName: "Aurotrone" };
+  const props = { ...viewers[0], assistantName: "Max" };
   const chain = projectTranscriptChain([groupFor(message)], {
     sessionKey: "agent:main:historical",
     runWorking: false,

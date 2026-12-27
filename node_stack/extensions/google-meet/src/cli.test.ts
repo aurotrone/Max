@@ -14,7 +14,7 @@ const health = {
   captioning: true,
   transcriptLines: 2,
   lastCaptionSpeaker: "Alice",
-  lastCaptionText: "Can everyone hear Aurotrone?",
+  lastCaptionText: "Can everyone hear Max?",
   providerConnected: true,
   audioInputActive: true,
   audioOutputActive: false,
@@ -92,7 +92,7 @@ it.each([
 it.each(["resolve-space", "preflight"])(
   "rejects missing %s meeting before OAuth",
   async (command) => {
-    vi.stubEnv("AUROTRONE_GOOGLE_MEET_DEFAULT_MEETING", "");
+    vi.stubEnv("MAX_GOOGLE_MEET_DEFAULT_MEETING", "");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(run([command])).rejects.toThrow(
@@ -121,7 +121,7 @@ it.each([
       "provider connected: yes",
       "captioning: yes",
       "transcript lines: 2",
-      "last caption text: Alice: Can everyone hear Aurotrone?",
+      "last caption text: Alice: Can everyone hear Max?",
       "audio input active: yes",
       "audio output active: no",
     ],
@@ -289,7 +289,7 @@ it.each([
 });
 
 it("recovers and summarizes an existing Meet tab", async () => {
-  const message = "Admit the Aurotrone browser participant in Google Meet.";
+  const message = "Admit the Max browser participant in Google Meet.";
   await run(["recover-tab"], {
     config: { defaultTransport: "chrome-node" },
     runtime: {

@@ -62,7 +62,7 @@ For faster QA Lab UI iteration without rebuilding the Docker image each time,
 start the stack with a bind-mounted QA Lab bundle:
 
 ```bash
-pnpm aurotrone qa docker-build-image
+pnpm max qa docker-build-image
 pnpm qa:lab:build
 pnpm qa:lab:up:fast
 pnpm qa:lab:watch
@@ -93,13 +93,13 @@ changing diagnostics instrumentation.
 `qa:otel:smoke` starts a local OTLP/HTTP receiver, runs a minimal QA-channel
 agent turn, then asserts traces, metrics, and logs are exported. It decodes
 the exported protobuf trace spans and checks the release-critical shape:
-`aurotrone.run`, `aurotrone.harness.run`, a latest GenAI semantic-convention
-model-call span, `aurotrone.context.assembled`, and `aurotrone.message.delivery`
+`max.run`, `max.harness.run`, a latest GenAI semantic-convention
+model-call span, `max.context.assembled`, and `max.message.delivery`
 must all be present. The smoke forces
 `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, so the model-call
 span must use the `{gen_ai.operation.name} {gen_ai.request.model}` name; model
 calls must not export `StreamAbandoned` on successful turns; raw diagnostic
-IDs and `aurotrone.content.*` attributes must stay out of the trace. The scenario
+IDs and `max.content.*` attributes must stay out of the trace. The scenario
 prompt asks the model to reply with a fixed marker and to withhold a fixed
 secret string; the raw OTLP payloads must not contain either, or the QA
 session key derived from the scenario id. It writes `otel-smoke-summary.json`
@@ -116,18 +116,18 @@ For a transport-real Matrix lane that does not require model-provider
 credentials, use the fixed-response mock OpenAI provider:
 
 ```bash
-pnpm aurotrone qa matrix --provider-mode mock-openai
+pnpm max qa matrix --provider-mode mock-openai
 ```
 
 For the live-frontier provider lane, supply OpenAI-compatible credentials
 explicitly:
 
 ```bash
-AUROTRONE_LIVE_OPENAI_KEY="${OPENAI_API_KEY}" \
-  pnpm aurotrone qa matrix --provider-mode live-frontier
+MAX_LIVE_OPENAI_KEY="${OPENAI_API_KEY}" \
+  pnpm max qa matrix --provider-mode live-frontier
 ```
 
-Plain `pnpm aurotrone qa matrix` runs every flow scenario that explicitly
+Plain `pnpm max qa matrix` runs every flow scenario that explicitly
 declares Matrix eligibility through `execution.channel` or
 `execution.channels`, and it continues after scenario failures. Use
 `--fail-fast` for a shorter feedback loop or repeat `--scenario <id>` for an
@@ -168,8 +168,8 @@ Common options:
 Matrix QA does not lease shared Matrix credentials: the adapter creates
 disposable users locally, so it does not accept `--credential-source` or
 `--credential-role`. Override the homeserver image with
-`AUROTRONE_QA_MATRIX_TUWUNEL_IMAGE`; tune negative no-reply assertions with
-`AUROTRONE_QA_MATRIX_NO_REPLY_WINDOW_MS` (default `8000`, clamped to the active
+`MAX_QA_MATRIX_TUWUNEL_IMAGE`; tune negative no-reply assertions with
+`MAX_QA_MATRIX_NO_REPLY_WINDOW_MS` (default `8000`, clamped to the active
 scenario timeout). The single-shot command exits normally after artifacts
 flush; errors are reported through the standard error path and set exit code 1.
 
@@ -185,7 +185,7 @@ end: mention gating, allow-bot policies, allowlists, top-level and threaded
 replies, DM routing, reaction handling, inbound edit suppression, restart
 replay dedupe, homeserver interruption recovery, approval metadata delivery,
 media handling, and Matrix E2EE bootstrap/recovery/verification flows. The
-E2EE CLI scenarios also drive `aurotrone matrix encryption setup` and
+E2EE CLI scenarios also drive `max matrix encryption setup` and
 verification commands through the same disposable homeserver before checking
 gateway replies.
 
@@ -195,7 +195,7 @@ manual runs execute the catalog-derived selection in one job with up to four
 isolated host workers. Each worker owns its disposable homeserver, Gateway,
 state, and artifacts. Scenario membership stays catalog-owned; `--fail-fast`
 keeps execution serial and stops after the first failure.
-Use `aurotrone qa matrix --concurrency <count>` to request fewer workers;
+Use `max qa matrix --concurrency <count>` to request fewer workers;
 values above the transport limit stay capped.
 
 ### Discord Mantis scenarios
@@ -216,11 +216,11 @@ decision still comes from the Discord REST oracle.
 For the other transport-real smoke lanes:
 
 ```bash
-pnpm aurotrone qa buzz
-pnpm aurotrone qa discord
-pnpm aurotrone qa slack
-pnpm aurotrone qa telegram
-pnpm aurotrone qa whatsapp
+pnpm max qa buzz
+pnpm max qa discord
+pnpm max qa slack
+pnpm max qa telegram
+pnpm max qa whatsapp
 ```
 
 They target a pre-existing real channel with two bots or accounts (driver +
@@ -233,7 +233,7 @@ credential pool for those five transports are documented in
 For a full Slack desktop VM run with VNC rescue, run:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --gateway-setup \
   --scenario slack-canary \
   --keep-lease
@@ -255,7 +255,7 @@ runs install/build inside the VM. Use `--hydrate-mode prehydrated` only when
 the reused remote workspace already has `node_modules` and a built `dist/`;
 that mode skips the expensive install/build step and refuses to run when the
 workspace is not ready. With `--gateway-setup`, Mantis leaves a persistent
-Aurotrone Slack gateway running inside the VM on port `38973`; without it, the
+Max Slack gateway running inside the VM on port `38973`; without it, the
 command runs the normal bot-to-bot Slack QA lane and exits after artifact
 capture.
 
@@ -263,7 +263,7 @@ To prove native Slack approval UI with desktop evidence, run the Mantis
 approval checkpoint mode:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --approval-checkpoints \
   --credential-source convex \
   --credential-role maintainer
@@ -295,7 +295,7 @@ handling steps live in
 For an agent/CV style desktop task, run:
 
 ```bash
-pnpm aurotrone qa mantis visual-task \
+pnpm max qa mantis visual-task \
   --browser-url https://example.net \
   --expect-text "Example Domain" \
   --vision-model openai/gpt-5.6-luna
@@ -303,7 +303,7 @@ pnpm aurotrone qa mantis visual-task \
 
 `visual-task` leases or reuses a Crabbox desktop/browser machine, starts
 `crabbox record --while`, drives the visible browser through a nested
-`visual-driver`, captures `visual-task.png`, runs `aurotrone infer image
+`visual-driver`, captures `visual-task.png`, runs `max infer image
 describe` against the screenshot when `--vision-mode image-describe` is
 selected, and writes `visual-task.mp4`, `mantis-visual-task-summary.json`,
 `mantis-visual-task-driver-result.json`, and
@@ -324,11 +324,11 @@ and `--keep-lease` was not set.
 Before using pooled live credentials, run:
 
 ```bash
-pnpm aurotrone qa credentials doctor
+pnpm max qa credentials doctor
 ```
 
-The doctor checks Convex broker env (`AUROTRONE_QA_CONVEX_SITE_URL`,
-`AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX`), validates endpoint settings, reports
-only set/missing status for `AUROTRONE_QA_CONVEX_SECRET_CI` and
-`AUROTRONE_QA_CONVEX_SECRET_MAINTAINER`, and verifies admin/list reachability
+The doctor checks Convex broker env (`MAX_QA_CONVEX_SITE_URL`,
+`MAX_QA_CONVEX_ENDPOINT_PREFIX`), validates endpoint settings, reports
+only set/missing status for `MAX_QA_CONVEX_SECRET_CI` and
+`MAX_QA_CONVEX_SECRET_MAINTAINER`, and verifies admin/list reachability
 when the maintainer secret is present.

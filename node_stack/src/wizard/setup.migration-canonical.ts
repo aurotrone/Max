@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function canonicalizeSetupMigrationValue(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -17,7 +17,7 @@ export function canonicalizeSetupMigrationValue(value: unknown): unknown {
   );
 }
 
-export function hashSetupMigrationConfig(config: AurotroneConfig): string {
+export function hashSetupMigrationConfig(config: MaxConfig): string {
   return crypto
     .createHash("sha256")
     .update(JSON.stringify(canonicalizeSetupMigrationValue(config)))

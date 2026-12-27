@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { shouldSuppressMissingCodexPluginDiagnostics } from "./codex-plugin-diagnostics.js";
 import { normalizeSubmittedConfigModelRefs } from "./model-input-normalization.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import type { MaxConfig } from "./types.max.js";
+import { MaxSchema } from "./zod-schema.js";
 
 const anthropic = "anthropic/claude-sonnet-4-6";
 const codex = "openai/gpt-5.3-codex-spark";
@@ -14,9 +14,9 @@ it.each([
   { utilityModel: { fallbacks: [codex] }, override: { fallbacks: [] }, warns: false },
   { utilityModel: codex, override: "", warns: false },
 ])("diagnoses effective utility routes for Codex: %j", ({ utilityModel, override, warns }) => {
-  const agents: AurotroneConfig["agents"] = {
+  const agents: MaxConfig["agents"] = {
     defaults: { model: { primary: anthropic, fallbacks: [] }, utilityModel },
-    entries: { aurotrone: { utilityModel: override } },
+    entries: { max: { utilityModel: override } },
   };
 
   expect(shouldSuppressMissingCodexPluginDiagnostics({ agents }, {})).toBe(!warns);
@@ -37,7 +37,7 @@ it("accepts string and primary/fallback forms without changing their authored sh
     },
   };
 
-  expect(AurotroneSchema.parse({ agents }).agents).toEqual(agents);
+  expect(MaxSchema.parse({ agents }).agents).toEqual(agents);
 });
 
 it.each([{ fallbacks: "local/backup" }, { fallbacks: [false] }, { timeoutMs: 1000 }])(
@@ -47,13 +47,13 @@ it.each([{ fallbacks: "local/backup" }, { fallbacks: [false] }, { timeoutMs: 100
       { defaults: { utilityModel }, entries: { worker: {} } },
       { entries: { worker: { utilityModel } } },
     ]) {
-      expect(AurotroneSchema.safeParse({ agents }).success).toBe(false);
+      expect(MaxSchema.safeParse({ agents }).success).toBe(false);
     }
   },
 );
 
 it("normalizes utility primary and fallback refs through the shared config writer policy", () => {
-  const agents: AurotroneConfig["agents"] = {
+  const agents: MaxConfig["agents"] = {
     defaults: {
       utilityModel: { primary: " helper ", fallbacks: [" google/gemini-3-pro-preview "] },
     },

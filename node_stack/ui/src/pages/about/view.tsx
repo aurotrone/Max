@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { For, Show, createMemo } from "solid-js";
 import type { ControlUiBuildInfo } from "../../build-info.ts";
 import { LobsterSvg } from "../../components/lobster-pet-artwork.tsx";
@@ -51,16 +51,16 @@ const ABOUT_LINKS: readonly AboutLink[] = [
     name: "messageSquare",
     labelKey: "aboutPage.linkSupport",
   },
-  { href: "https://docs.aurotrone.ai", kind: "icon", name: "book", labelKey: "aboutPage.linkDocs" },
+  { href: "https://docs.max.ai", kind: "icon", name: "book", labelKey: "aboutPage.linkDocs" },
   {
-    href: "https://docs.aurotrone.ai/releases",
+    href: "https://docs.max.ai/releases",
     kind: "icon",
     name: "scrollText",
     labelKey: "aboutPage.linkChangelog",
   },
-  { href: "https://aurotrone.ai", kind: "icon", name: "globe", labelKey: "aboutPage.linkWebsite" },
+  { href: "https://max.ai", kind: "icon", name: "globe", labelKey: "aboutPage.linkWebsite" },
   {
-    href: "https://github.com/aurotrone/aurotrone",
+    href: "https://github.com/max/Max",
     kind: "brand",
     name: "github",
     labelKey: "aboutPage.linkGitHub",
@@ -71,7 +71,7 @@ const ABOUT_LINKS: readonly AboutLink[] = [
     name: "discord",
     labelKey: "aboutPage.linkDiscord",
   },
-  { href: "https://x.com/aurotrone", kind: "brand", name: "x", labelKey: "aboutPage.linkX" },
+  { href: "https://x.com/max", kind: "brand", name: "x", labelKey: "aboutPage.linkX" },
 ];
 
 const BUILT_AT_FORMAT: Intl.DateTimeFormatOptions = {

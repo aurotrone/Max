@@ -42,8 +42,8 @@ describe("Slack home events", () => {
   });
 
   it.each([
-    [undefined, "Send a DM or mention Aurotrone in a channel to start a session."],
-    ["acme", "Send a DM, mention Aurotrone in a channel, or use `/acme` to start a session."],
+    [undefined, "Send a DM or mention Max in a channel to start a session."],
+    ["acme", "Send a DM, mention Max in a channel, or use `/acme` to start a session."],
   ])("publishes the Home tab with command %s", async (slashCommandName, text) => {
     const trackEvent = vi.fn();
     const { publish, openHome } = createHomeContext({ trackEvent, slashCommandName });

@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Command } from "commander";
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
 import type { ChannelSetupPlugin } from "../../channels/plugins/setup-wizard-types.js";
 import { createConfigIO, readConfigFileSnapshot } from "../../config/config.js";
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { listSecretStoreEntries, readSecretStoreValue } from "../../secrets/store/secret-store.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as setupShared from "../../wizard/setup.shared.js";
 import { registerConfigureCommand } from "./register.configure.js";
 
@@ -65,7 +65,7 @@ vi.mock("../../commands/channel-setup/discovery.js", async (importOriginal) => (
 afterEach(restoreAndClearMocks);
 
 it("registered configure continues with canonical config after the committed-path channel callback", () =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       layout: "split",
       env: { SETUP_REPLY_PREFIX: "resolved prefix" },
@@ -105,7 +105,7 @@ it("registered configure continues with canonical config after the committed-pat
       const catalogEntry = {
         id: "telegram",
         meta: plugin.meta,
-        install: { npmSpec: "@aurotrone/test-channel" },
+        install: { npmSpec: "@max/test-channel" },
       };
       mocks.listPlugins.mockReturnValue([plugin]);
       mocks.discover.mockReturnValue({
@@ -135,7 +135,7 @@ it("registered configure continues with canonical config after the committed-pat
           observe: false,
         }).readConfigFileSnapshot();
         events.push("persisted");
-        process.env.AUROTRONE_CONFIG_PATH = decoy;
+        process.env.MAX_CONFIG_PATH = decoy;
         return committed;
       });
       const program = new Command();
@@ -177,8 +177,8 @@ it("registered configure continues with canonical config after the committed-pat
   ));
 
 it.each([false, true])("registered configure checks writability (read-only: %s)", (readOnly) =>
-  withAurotroneTestState(
-    { layout: "split", env: { AUROTRONE_CONFIG_READONLY: readOnly ? "1" : "0" } },
+  withMaxTestState(
+    { layout: "split", env: { MAX_CONFIG_READONLY: readOnly ? "1" : "0" } },
     async (state) => {
       await state.writeConfig({
         gateway: { mode: "local", port: 19001 },
@@ -219,7 +219,7 @@ it.each([false, true])("registered configure checks writability (read-only: %s)"
         from: "user",
       });
       if (readOnly) {
-        await expect(configure).rejects.toThrow("AUROTRONE_CONFIG_READONLY=1");
+        await expect(configure).rejects.toThrow("MAX_CONFIG_READONLY=1");
         expect(await fs.readFile(state.configPath, "utf8")).toBe(before);
         expect(await listSecretStoreEntries({ scope: { kind: "team" } })).toEqual([]);
         return;

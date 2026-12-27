@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { getZalouserRuntime } from "./runtime.js";
 import type { Credentials } from "./zca-client.js";
 
@@ -103,8 +103,8 @@ export function isZaloCredentialRevocation(
 export function captureZalouserCredentialsEnv(): NodeJS.ProcessEnv {
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: resolveStateDir(process.env),
-    AUROTRONE_SUPERVISOR_MODE: process.env.AUROTRONE_SUPERVISOR_MODE,
+    MAX_STATE_DIR: resolveStateDir(process.env),
+    MAX_SUPERVISOR_MODE: process.env.MAX_SUPERVISOR_MODE,
   };
 }
 

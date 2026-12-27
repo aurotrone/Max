@@ -400,10 +400,10 @@ export function renderPluginConsentDialog(props: PluginConsentDialogProps): JSX.
     );
   }
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       class="plugins-consent-modal"
       label={name()}
-      style={{ "--aurotrone-modal-width": "min(560px, calc(100vw - 32px))" }}
+      style={{ "--max-modal-width": "min(560px, calc(100vw - 32px))" }}
       onModal-cancel={() => props.onCancel()}
     >
       <section class="oc-dialog plugins-consent" data-plugin-consent={consent().intent.kind}>
@@ -460,7 +460,7 @@ export function renderPluginConsentDialog(props: PluginConsentDialogProps): JSX.
             </Errored>
           </Loading>
         </div>
-        <aurotrone-modal-actions class="oc-dialog__footer plugins-consent__actions">
+        <max-modal-actions class="oc-dialog__footer plugins-consent__actions">
           <button
             type="button"
             class="btn oc-action oc-action-secondary"
@@ -471,8 +471,8 @@ export function renderPluginConsentDialog(props: PluginConsentDialogProps): JSX.
           <ReasonedDisabledControl reason={props.mutationBlockedReason}>
             {confirm}
           </ReasonedDisabledControl>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </section>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

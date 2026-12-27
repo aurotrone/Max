@@ -1,11 +1,11 @@
-# Aurotrone Google Chat
+# Max Google Chat
 
-Official Aurotrone channel plugin for Google Chat spaces and direct messages.
+Official Max channel plugin for Google Chat spaces and direct messages.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/googlechat
+max plugins install @max/googlechat
 ```
 
-Configure the Google Chat app credentials and allowed spaces in Aurotrone. The plugin lets agents receive Google Chat events and reply through the configured app.
+Configure the Google Chat app credentials and allowed spaces in Max. The plugin lets agents receive Google Chat events and reply through the configured app.

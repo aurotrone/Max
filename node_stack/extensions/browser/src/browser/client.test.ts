@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   browserAct,
@@ -138,13 +138,13 @@ describe("browser client", () => {
     const download = {
       url: "https://y/report.csv",
       suggestedFilename: "report.csv",
-      path: "/tmp/aurotrone/downloads/report.csv",
+      path: "/tmp/max/downloads/report.csv",
     };
     const downloads = [
       {
         url: "https://x/report.pdf",
         suggestedFilename: "report.pdf",
-        path: "/tmp/aurotrone/downloads/report.pdf",
+        path: "/tmp/max/downloads/report.pdf",
       },
     ];
     const responses: Record<string, object> = {
@@ -163,7 +163,7 @@ describe("browser client", () => {
       "/pdf": { ok: true, path: "/tmp/a.pdf" },
       "/screenshot": { ok: true, path: "/tmp/a.png" },
       "/snapshot": { ok: true, format: "aria" },
-      "/doctor": { ok: true, profile: "aurotrone" },
+      "/doctor": { ok: true, profile: "max" },
       "/": { running: true, cdpPort: 18792 },
     };
     const calls = captureFetch(undefined, (url, init) => {
@@ -176,7 +176,7 @@ describe("browser client", () => {
     };
     await check("/", browserStatus(baseUrl));
     await check("/doctor", browserDoctor(baseUrl));
-    await check("/doctor", browserDoctor(baseUrl, { profile: "aurotrone", deep: true }));
+    await check("/doctor", browserDoctor(baseUrl, { profile: "max", deep: true }));
     await expect(browserTabs(baseUrl)).resolves.toEqual({
       running: true,
       tabs: [expect.objectContaining({ targetId: "t1" })],
@@ -207,7 +207,7 @@ describe("browser client", () => {
       return parsed.pathname === "/doctor" && parsed.searchParams.get("deep") === "true";
     });
     expect(Object.fromEntries(new URL(deepDoctor!.url).searchParams)).toEqual({
-      profile: "aurotrone",
+      profile: "max",
       deep: "true",
     });
     expect(deepDoctor?.init?.timeoutMs).toBe(10_000);
@@ -233,11 +233,11 @@ describe("browser client", () => {
     const calls = captureFetch({ ok: true });
 
     await browserCloseTabByRawTargetId(baseUrl, "RAW_TARGET", {
-      profile: "aurotrone",
+      profile: "max",
     });
 
     const { url, init } = calls[0]!;
-    expect(url).toBe("http://127.0.0.1:18791/tabs/RAW_TARGET?targetIdMode=raw&profile=aurotrone");
+    expect(url).toBe("http://127.0.0.1:18791/tabs/RAW_TARGET?targetIdMode=raw&profile=max");
     expect(init).toMatchObject({ method: "DELETE" });
     expect(init?.body).toBeUndefined();
   });

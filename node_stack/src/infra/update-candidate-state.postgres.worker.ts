@@ -1,6 +1,6 @@
 import path from "node:path";
-import { openExistingStatePostgresConnectionFromAnchor } from "../state/aurotrone-state-db-engine.js";
-import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { openExistingStatePostgresConnectionFromAnchor } from "../state/max-state-db-engine.js";
+import { readStateSchemaContentVersion } from "../state/max-state-db-schema-version.js";
 import { isNativeClientCredentialBootstrap } from "./client-credential-native-bootstrap.js";
 import { runEngineStoreReadSnapshot } from "./database-engine/adapters.js";
 import { getDatabaseEngineSelection } from "./database-engine/context.js";
@@ -35,7 +35,7 @@ serveWorkerTasks<UpdatePostgresStateReply, UpdatePostgresStateTask>(
         version: { userVersion: metadata.version },
       }));
     }
-    const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
+    const shared = path.resolve(input.stateDir, "state", "max.sqlite");
     const identity = readBackupEngine(shared);
     if (identity.engine !== "postgres") {
       const snapshot = prepareSqliteReadOnlyLocationSyncInProcess(shared);
@@ -51,7 +51,7 @@ serveWorkerTasks<UpdatePostgresStateReply, UpdatePostgresStateTask>(
           !facts.triggers.size;
         if (credentials) {
           throw new Error(
-            "Native credential bootstrap cannot become a PostgreSQL anchor. Start the Gateway once on SQLite and run aurotrone doctor --fix, then use aurotrone database port before selecting PostgreSQL.",
+            "Native credential bootstrap cannot become a PostgreSQL anchor. Start the Gateway once on SQLite and run max doctor --fix, then use max database port before selecting PostgreSQL.",
           );
         }
         if (!empty) {

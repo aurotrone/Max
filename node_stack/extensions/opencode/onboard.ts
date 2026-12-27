@@ -1,8 +1,8 @@
-import { withAgentModelAliases, type AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { withAgentModelAliases, type MaxConfig } from "max/plugin-sdk/provider-onboard";
 
 export const OPENCODE_ZEN_DEFAULT_MODEL_REF = "opencode/claude-opus-5";
 
-export function applyOpencodeZenProviderConfig(cfg: AurotroneConfig): AurotroneConfig {
+export function applyOpencodeZenProviderConfig(cfg: MaxConfig): MaxConfig {
   return {
     ...cfg,
     agents: {

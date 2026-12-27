@@ -32,7 +32,7 @@ export function registerSharedClientManagedFallbackTests(params: {
     const startOptions = params.configureManagedDesktopFallback();
 
     const acquire = getSharedCodexAppServerClient({ startOptions, timeoutMs: 1_000 });
-    await params.sendInitializeResult(desktop, `aurotrone/${desktopVersion} (macOS; test)`);
+    await params.sendInitializeResult(desktop, `max/${desktopVersion} (macOS; test)`);
     const client = await acquire;
 
     expect(client).toBe(desktop.client);
@@ -40,11 +40,11 @@ export function registerSharedClientManagedFallbackTests(params: {
     expect(startSpy.mock.calls[0]?.[0]).toMatchObject({
       command: "/Applications/Codex.app/Contents/Resources/codex",
       commandSource: "resolved-managed",
-      managedFallbackCommandPaths: ["/cache/aurotrone/codex"],
+      managedFallbackCommandPaths: ["/cache/max/codex"],
     });
     expect(desktop.process.stdin.destroyed).toBe(false);
     expect(params.warn).toHaveBeenCalledExactlyOnceWith(
-      "codex app-server is newer than Aurotrone's managed runtime; continuing with normal startup validation",
+      "codex app-server is newer than Max's managed runtime; continuing with normal startup validation",
       {
         detectedVersion: desktopVersion,
         validatedVersion: CODEX_APP_SERVER_VERSION,
@@ -59,7 +59,7 @@ export function registerSharedClientManagedFallbackTests(params: {
     const installedCommand = "/usr/local/lib/node_modules/@openai/codex/bin/codex.js";
     const installedVersion = new SemVer(CODEX_APP_SERVER_VERSION).inc("minor").version;
     const installedState = (globalThis as Record<PropertyKey, unknown>)[
-      Symbol.for("aurotrone.codexInstalledAppServer")
+      Symbol.for("max.codexInstalledAppServer")
     ] as {
       selection?: Promise<unknown>;
       selected?: { command: string; nativeCommand: string; version: string };
@@ -82,7 +82,7 @@ export function registerSharedClientManagedFallbackTests(params: {
       };
       installedState.selected = selected;
       installedState.selection = Promise.resolve(selected);
-      selectCommand(installedCommand, ["/cache/aurotrone/codex"]);
+      selectCommand(installedCommand, ["/cache/max/codex"]);
       return createStartOptions({
         commandSource: "managed",
         args: ["app-server", "--listen", "stdio://"],
@@ -143,13 +143,13 @@ export function registerSharedClientManagedFallbackTests(params: {
       expect(await acquire).toBe(bundled.client);
       expect(startSpy.mock.calls.map(([options]) => options?.command)).toEqual([
         installedCommand,
-        "/cache/aurotrone/codex",
+        "/cache/max/codex",
       ]);
       expect(params.warn).toHaveBeenCalledWith(expect.stringContaining("failed to start"));
       await expect(installedState.selection).resolves.toBeUndefined();
       expect(installedState.selected).toBeUndefined();
       if (!isolated) {
-        selectCommand("/cache/aurotrone/codex");
+        selectCommand("/cache/max/codex");
         await expect(
           getSharedCodexAppServerClient({ startOptions: requested, timeoutMs: 1_000 }),
         ).resolves.toBe(bundled.client);
@@ -216,7 +216,7 @@ export function registerSharedClientManagedFallbackTests(params: {
         const options = { startOptions: requested, timeoutMs: 1_000 };
         const first = getLeasedSharedCodexAppServerClient(options);
         await installed.waitForWrite(0);
-        selectCommand("/cache/aurotrone/codex");
+        selectCommand("/cache/max/codex");
         if (rejector === "this startup") {
           await params.sendInitializeResult(installed, `codex-cli/${CODEX_APP_SERVER_VERSION}`);
           await bundled.waitForWrite(0);

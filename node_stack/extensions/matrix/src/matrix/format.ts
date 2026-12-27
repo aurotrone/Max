@@ -1,12 +1,12 @@
 import MarkdownIt from "markdown-it";
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { isAutoLinkedFileRef } from "aurotrone/plugin-sdk/text-autolink-runtime";
+import type { MarkdownTableMode } from "max/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { isAutoLinkedFileRef } from "max/plugin-sdk/text-autolink-runtime";
 import {
   markdownToIR,
   renderMarkdownWithMarkers,
   tokenizeHtmlTags,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 import { createMatrixPrivateMarkers, MATRIX_FORMAT_PROFILE } from "./format-profile.js";
 import type { MatrixSpoilerMarkers, MatrixSpoilerProtection } from "./format-profile.js";
 import { analyzeMatrixSpoilers, type MatrixSpoilerAnalysis } from "./format-spoiler-ranges.js";

@@ -22,8 +22,8 @@ type ObserverEvent = {
   stateVersion?: { presence?: number };
 };
 it("exposes stable identity, host information, presence broadcasts, and heartbeat controls", async () => {
-  if (!process.env.AUROTRONE_STATE_DIR) {
-    throw new Error("AUROTRONE_STATE_DIR is required");
+  if (!process.env.MAX_STATE_DIR) {
+    throw new Error("MAX_STATE_DIR is required");
   }
   await loadOrCreateProcessDeviceIdentityAsync();
   const proactiveJob = await provisionDefaultProactiveJob(loadGatewayTestConfig(), "main", {

@@ -2,17 +2,17 @@ import fsNode from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { createConfigIO } from "./io.factory.js";
 import { mutateConfigFile } from "./mutate.js";
 
 describe("config writes through a symlinked state root", () => {
-  const roots = createSuiteTempRootTracker({ prefix: "aurotrone-config-symlink-" });
+  const roots = createSuiteTempRootTracker({ prefix: "max-config-symlink-" });
   beforeAll(() => roots.setup());
   afterEach(() => {
     vi.restoreAllMocks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
   afterAll(() => roots.cleanup());
 
@@ -24,11 +24,11 @@ describe("config writes through a symlinked state root", () => {
     if (symlinkedState) {
       await fs.symlink(target, stateDir, "junction");
     }
-    const configPath = path.join(stateDir, "aurotrone.json");
-    const physicalPath = path.join(await fs.realpath(target), "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
+    const physicalPath = path.join(await fs.realpath(target), "max.json");
     const raw = JSON.stringify({ gateway: { mode: "local", port: 18789 } });
     await fs.writeFile(configPath, raw);
-    const env: NodeJS.ProcessEnv = { HOME: home, NODE_ENV: "test", AUROTRONE_STATE_DIR: stateDir };
+    const env: NodeJS.ProcessEnv = { HOME: home, NODE_ENV: "test", MAX_STATE_DIR: stateDir };
     const io = createConfigIO({
       env,
       homedir: () => home,
@@ -41,7 +41,7 @@ describe("config writes through a symlinked state root", () => {
     const home = await roots.make();
     const stateDir = path.join(home, "fresh", "state");
     const io = createConfigIO({
-      env: { HOME: home, NODE_ENV: "test", AUROTRONE_STATE_DIR: stateDir },
+      env: { HOME: home, NODE_ENV: "test", MAX_STATE_DIR: stateDir },
       homedir: () => home,
       logger: { warn: vi.fn(), error: vi.fn() },
     });
@@ -58,7 +58,7 @@ describe("config writes through a symlinked state root", () => {
       const home = await roots.make();
       const stateDir = path.join(home, "mixed-case-state");
       await fs.mkdir(stateDir);
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       if (withInclude) {
         await fs.writeFile(configPath, JSON.stringify({ gateway: { $include: "gateway.json" } }));
         await fs.writeFile(
@@ -67,7 +67,7 @@ describe("config writes through a symlinked state root", () => {
         );
       }
       const io = createConfigIO({
-        env: { HOME: home, NODE_ENV: "test", AUROTRONE_STATE_DIR: stateDir.toUpperCase() },
+        env: { HOME: home, NODE_ENV: "test", MAX_STATE_DIR: stateDir.toUpperCase() },
         homedir: () => home,
         logger: { warn: vi.fn(), error: vi.fn() },
       });
@@ -92,7 +92,7 @@ describe("config writes through a symlinked state root", () => {
       const snapshot = await io.readConfigFileSnapshot();
       expect(snapshot.valid).toBe(true);
       expect(snapshot.config.gateway?.port).toBe(19001);
-      expect(io.configPath).toBe(path.join(stateDir.toUpperCase(), "aurotrone.json"));
+      expect(io.configPath).toBe(path.join(stateDir.toUpperCase(), "max.json"));
     },
   );
 
@@ -103,7 +103,7 @@ describe("config writes through a symlinked state root", () => {
       const sourcePath = path.join(home, "external.json");
       const includePath = path.join(home, "gateway.json");
       const raw = JSON.stringify({ $include: includePath });
-      env.AUROTRONE_INCLUDE_ROOTS = home;
+      env.MAX_INCLUDE_ROOTS = home;
       await fs.writeFile(includePath, JSON.stringify({ gateway: { mode: "local", port: 19001 } }));
       await fs.unlink(configPath);
       await fs.writeFile(sourcePath, raw);
@@ -154,7 +154,7 @@ describe("config writes through a symlinked state root", () => {
       const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();
       const alternate = path.join(home, "alternate");
       await fs.mkdir(alternate);
-      const alternatePath = path.join(alternate, "aurotrone.json");
+      const alternatePath = path.join(alternate, "max.json");
       await fs.writeFile(alternatePath, raw);
       let originalPath = physicalPath;
       if (symlinkedState) {
@@ -162,7 +162,7 @@ describe("config writes through a symlinked state root", () => {
       } else {
         const moved = path.join(home, "original-state");
         await fs.rename(stateDir, moved);
-        originalPath = path.join(moved, "aurotrone.json");
+        originalPath = path.join(moved, "max.json");
       }
       await fs.symlink(alternate, stateDir, "junction");
 
@@ -175,7 +175,7 @@ describe("config writes through a symlinked state root", () => {
 
       expect(await fs.readFile(originalPath, "utf8")).toBe(raw);
       expect(await fs.readFile(alternatePath, "utf8")).toBe(raw);
-      expect(await fs.readdir(alternate)).toEqual(["aurotrone.json"]);
+      expect(await fs.readdir(alternate)).toEqual(["max.json"]);
     },
   );
 
@@ -274,7 +274,7 @@ describe("config writes through a symlinked state root", () => {
       const snapshot = await io.readConfigFileSnapshot();
 
       await expect(io.recoverConfigFromJsonRootSuffix(snapshot)).rejects.toThrow(
-        "is a symlink. Point AUROTRONE_CONFIG_PATH at the real file",
+        "is a symlink. Point MAX_CONFIG_PATH at the real file",
       );
       expect(await fs.readlink(configPath)).toBe(sourcePath);
       expect(await fs.readFile(sourcePath, "utf8")).toBe(broken);
@@ -285,7 +285,7 @@ describe("config writes through a symlinked state root", () => {
     const { env, home, stateDir, physicalPath, raw } = await fixture();
     const broken = '{"update":{"channel":"beta"}}\n';
     const alternate = path.join(home, "alternate");
-    const alternatePath = path.join(alternate, "aurotrone.json");
+    const alternatePath = path.join(alternate, "max.json");
     await fs.mkdir(alternate);
     await fs.writeFile(alternatePath, broken);
     await fs.writeFile(physicalPath, broken);
@@ -324,7 +324,7 @@ describe("config writes through a symlinked state root", () => {
       const { io, home, stateDir, physicalPath, raw } = await fixture();
       const alternate = path.join(home, "alternate");
       await fs.mkdir(alternate);
-      const alternatePath = path.join(alternate, "aurotrone.json");
+      const alternatePath = path.join(alternate, "max.json");
       await fs.writeFile(alternatePath, raw);
       const retarget = async () => {
         await fs.unlink(stateDir);
@@ -342,7 +342,7 @@ describe("config writes through a symlinked state root", () => {
 
       expect(await fs.readFile(physicalPath, "utf8")).toBe(raw);
       expect(await fs.readFile(alternatePath, "utf8")).toBe(raw);
-      expect(await fs.readdir(alternate)).toEqual(["aurotrone.json"]);
+      expect(await fs.readdir(alternate)).toEqual(["max.json"]);
       await expect(fs.stat(`${physicalPath}.bak`)).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
@@ -354,7 +354,7 @@ describe("config writes through a symlinked state root", () => {
       const originalLink = await fs.readlink(stateDir);
       const alternate = path.join(home, "alternate");
       await fs.mkdir(alternate);
-      const alternatePath = path.join(alternate, "aurotrone.json");
+      const alternatePath = path.join(alternate, "max.json");
       await fs.writeFile(alternatePath, raw);
       const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();
       let committed = false;
@@ -364,7 +364,7 @@ describe("config writes through a symlinked state root", () => {
         if (destination === physicalPath && !committed) {
           committed = true;
           if (change === "selection") {
-            env.AUROTRONE_CONFIG_PATH = alternatePath;
+            env.MAX_CONFIG_PATH = alternatePath;
           } else {
             fsNode.unlinkSync(stateDir);
             fsNode.symlinkSync(alternate, stateDir, "junction");
@@ -393,7 +393,7 @@ describe("config writes through a symlinked state root", () => {
       }
       expect(await fs.readFile(`${physicalPath}.bak`, "utf8")).toBe(raw);
       expect(await fs.readFile(alternatePath, "utf8")).toBe(raw);
-      expect(await fs.readdir(alternate)).toEqual(["aurotrone.json"]);
+      expect(await fs.readdir(alternate)).toEqual(["max.json"]);
     },
   );
 });

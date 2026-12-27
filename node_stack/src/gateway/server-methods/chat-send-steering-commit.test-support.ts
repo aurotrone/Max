@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { steerActiveSessionWithOptionalDeliveryWait } from "../../agents/embedded-agent-runner/run/attempt-queue-message.js";
@@ -253,7 +253,7 @@ export function registerChatSteeringCommitCases(
               message: expect.objectContaining({
                 role: "assistant",
                 stopReason: "error",
-                __aurotrone: expect.objectContaining({ runId: "native-backing-run" }),
+                __max: expect.objectContaining({ runId: "native-backing-run" }),
               }),
             }),
           );

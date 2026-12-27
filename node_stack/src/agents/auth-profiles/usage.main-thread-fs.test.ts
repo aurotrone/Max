@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/io.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveAgentDir } from "../agent-scope.js";
 import { persistInlineAuthFailure } from "./inline-usage.js";
 import {
@@ -29,7 +29,7 @@ afterEach(() => {
 it.each(["health", "store", "inline"] as const)(
   "keeps admitted %s auth writes off main-thread filesystem identity calls",
   async (kind) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = { agents: { entries: { main: {}, voice: {} } } };
       setRuntimeConfigSnapshot(config, config);
       resolveAgentDir(config, "main", state.env);
@@ -89,7 +89,7 @@ it.each(["health", "store", "inline"] as const)(
 it.each(["transaction", "commit"] as const)(
   "refuses inline auth replacement during the %s host grant",
   async (stage) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentDir = state.agentDir("voice");
       const databasePath = resolveAuthProfileDatabasePath(agentDir);
       saveAuthProfileStore({ version: 1, profiles: {} }, agentDir, saveOptions);

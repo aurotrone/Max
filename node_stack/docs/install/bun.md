@@ -2,17 +2,17 @@
 summary: "Bun workflow for installs, package scripts, and opt-in runtime use"
 read_when:
   - You want to install dependencies or run package scripts with Bun
-  - You want to run Aurotrone with the latest stable Bun or pinned Aurotrone fork
+  - You want to run Max with the latest stable Bun or pinned Max fork
   - You hit Bun install/patch/lifecycle script issues
 title: "Bun"
 ---
 
 <Warning>
-Node remains Aurotrone's primary, default, and recommended runtime. The latest stable Bun (currently 1.4.4) and pinned Aurotrone fork can run the CLI, Gateway, and managed node host as an explicit opt-in. Older stock Bun releases are rejected; upgrade before running Aurotrone. [Aurotrone requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x](/install/bun-compatibility); older Bun versions and builds with unsafe SQLite are rejected.
+Node remains Max's primary, default, and recommended runtime. The latest stable Bun (currently 1.4.4) and pinned Max fork can run the CLI, Gateway, and managed node host as an explicit opt-in. Older stock Bun releases are rejected; upgrade before running Max. [Max requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x](/install/bun-compatibility); older Bun versions and builds with unsafe SQLite are rejected.
 </Warning>
 
 Desktop apps manage their own runtime: the native macOS app and fresh local
-Tauri installations on Linux and Windows use the same pinned Aurotrone Bun fork.
+Tauri installations on Linux and Windows use the same pinned Max Bun fork.
 On Windows, [Windows Hub](/platforms/windows#recommended-windows-hub) is the
 recommended desktop app; Tauri is the backup. Existing
 Linux Tauri installations retain their runtime across startup and app updates
@@ -22,9 +22,9 @@ existing behavior, separate from the native macOS app. See
 
 Bun remains usable as an optional package-script runner. The default package manager remains `pnpm`, which is fully supported and used by docs tooling. Bun cannot use `pnpm-lock.yaml` and ignores it, and current Bun versions fail to resolve this repo's `pnpm-workspace.yaml` layout during `bun install`, so dependency installs should use `pnpm install`.
 
-To compile Aurotrone into an executable with a companion runtime directory, see
+To compile Max into an executable with a companion runtime directory, see
 [Standalone builds](/install/standalone). That build uses the production-pinned
-Aurotrone Bun fork and supports JIT and bytecode modes.
+Max Bun fork and supports JIT and bytecode modes.
 
 ## Install
 
@@ -43,28 +43,28 @@ Aurotrone Bun fork and supports JIT and bytecode modes.
     bun run vitest run
     ```
 
-    Use Node by default for commands that launch Aurotrone.
+    Use Node by default for commands that launch Max.
 
     When running from source under Bun, workers that reuse the current executable use Bun's native TypeScript support even if the executable has a custom filename. Workers that explicitly require Node keep their Node loader.
 
   </Step>
-  <Step title="Run Aurotrone with Bun">
+  <Step title="Run Max with Bun">
     To run onboarding under Bun and install the managed Gateway under Bun:
 
     ```sh
-    bun --no-install aurotrone.mjs onboard --install-daemon --daemon-runtime bun
+    bun --no-install max.mjs onboard --install-daemon --daemon-runtime bun
     ```
 
     For a managed node host, select Bun separately:
 
     ```sh
-    bun --no-install aurotrone.mjs node install --runtime bun
+    bun --no-install max.mjs node install --runtime bun
     ```
 
   </Step>
 </Steps>
 
-Aurotrone adds `--no-install` to its Bun service commands and owned runtime
+Max adds `--no-install` to its Bun service commands and owned runtime
 subprocesses, including plugin-integrated exec secret providers. Missing imports
 fail instead of fetching packages, even when the working directory's `bunfig.toml`
 sets `[install] auto = "fallback"`. Install required dependencies explicitly.
@@ -78,14 +78,14 @@ directly, as shown above.
 The recommended Bun-only installation on macOS and glibc Linux (arm64 or x64) is:
 
 ```sh
-curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --runtime bun
+curl -fsSL https://max.ai/install.sh | bash -s -- --runtime bun
 ```
 
 Node remains the default when `--runtime` is omitted. The Bun path installs no
-Node runtime: it resolves the published Aurotrone version, downloads that release's
-pinned [Aurotrone Bun fork](/install/bun-compatibility), and verifies the archive,
+Node runtime: it resolves the published Max version, downloads that release's
+pinned [Max Bun fork](/install/bun-compatibility), and verifies the archive,
 executable, revision, and installed package pin. On macOS it installs Homebrew
-SQLite if needed, or uses `AUROTRONE_SQLITE_LIBRARY`. Published releases that predate the packaged Bun pin, including `2026.10.1`,
+SQLite if needed, or uses `MAX_SQLITE_LIBRARY`. Published releases that predate the packaged Bun pin, including `2026.10.1`,
 use the verified pin from their exact release tag and must report the requested
 version through the generated launcher. Custom packages must include their pin.
 
@@ -96,7 +96,7 @@ onboarding installs the Gateway with Bun and records its exact runtime path.
 `--no-onboard` does not create a service on a fresh installation.
 
 With an existing fork executable, add `--bun-path /absolute/path/to/bun` or set
-`AUROTRONE_BUN_PATH`. Its filename must be `bun` or `bun.exe` (case-insensitive) so
+`MAX_BUN_PATH`. Its filename must be `bun` or `bun.exe` (case-insensitive) so
 Gateway services can pin it. Published versions require the exact pinned executable;
 custom package specs also require `--bun-path` and are checked against the
 installed package's pin before running the CLI. Stock Bun, git-checkout builds,
@@ -105,10 +105,10 @@ Windows, and musl/Alpine are unsupported by this installer path.
 For a manual install with a supported fork executable:
 
 ```sh
-AUROTRONE_PACKAGE_BUN_LAUNCHER=/absolute/path/to/bun /absolute/path/to/bun add -g --trust aurotrone
+MAX_PACKAGE_BUN_LAUNCHER=/absolute/path/to/bun /absolute/path/to/bun add -g --trust max
 export PATH="$(/absolute/path/to/bun pm bin -g):$PATH"
-aurotrone --version
-aurotrone status --json
+max --version
+max status --json
 ```
 
 The preinstall check ignores Bun's temporary lifecycle shims and accepts its
@@ -117,7 +117,7 @@ supported Node runtime; an alias to Bun does not satisfy that check.
 
 On macOS and Linux without Node, the trusted package lifecycle installs a launcher
 that uses that exact Bun executable. Updates preserve it. To repair an older or
-missing launcher, run `/absolute/path/to/bun <package-root>/aurotrone.mjs doctor --fix`.
+missing launcher, run `/absolute/path/to/bun <package-root>/max.mjs doctor --fix`.
 Paths with spaces, quotes, dollar signs, backticks, backslashes, and globs remain
 literal. Paths containing newlines or carriage returns require explicit Bun
 invocation instead of a generated launcher.
@@ -128,7 +128,7 @@ rollback, and custom-bin behavior.
 
 Bun blocks dependency lifecycle scripts unless explicitly trusted. For this repo, the commonly blocked scripts are not required:
 
-- `baileys` `preinstall`: checks Node major >= 20 (Aurotrone accepts Node 24.16.0+ on 24.x or 26.1.0+, with 24.24.0+/26.15.1+ strongly recommended for security)
+- `baileys` `preinstall`: checks Node major >= 20 (Max accepts Node 24.16.0+ on 24.x or 26.1.0+, with 24.24.0+/26.15.1+ strongly recommended for security)
 - `protobufjs` `postinstall`: emits warnings about incompatible version schemes (no build artifacts)
 
 If you hit a runtime issue that needs these scripts, trust them explicitly:
@@ -139,7 +139,7 @@ bun pm trust baileys protobufjs
 
 ## Caveats
 
-On macOS, run `brew install sqlite` first: Aurotrone on Bun refuses Apple's system SQLite, which also lacks native vector search. Bun 1.4.3 can retain SQLite handles and WAL/shared-memory files after close; use Node when prompt file release matters. See [Bun compatibility](/install/bun-compatibility) for library selection, requirements, and limitations.
+On macOS, run `brew install sqlite` first: Max on Bun refuses Apple's system SQLite, which also lacks native vector search. Bun 1.4.3 can retain SQLite handles and WAL/shared-memory files after close; use Node when prompt file release matters. See [Bun compatibility](/install/bun-compatibility) for library selection, requirements, and limitations.
 
 Some package scripts hardcode `pnpm` internally (for example `check:docs`, `ui:*`, `protocol:check`). Running them via `bun run` still shells out to `pnpm`, so just run those via `pnpm` directly.
 
@@ -154,7 +154,7 @@ Gateway process inspection recognizes Bun's `--watch` and `--hot` flags. ACP bri
 ### Updating from 2026.9.9 with a Bun Gateway
 
 The 2026.9.9 updater checks a Bun-hosted Gateway's runtime as if it were Node.
-After you pin the Gateway service to Bun, `aurotrone update` from 2026.9.9 fails
+After you pin the Gateway service to Bun, `max update` from 2026.9.9 fails
 at the package swap with `global-install-failed` ("Recovery requires a supported
 external Node executable") and leaves the existing install and Gateway running.
 Updates driven by **2026.10.1** and later recognize the Bun runtime.
@@ -165,17 +165,17 @@ install to 2026.10.1 on macOS:
 
 ```sh
 node=/path/to/node-24/bin/node
-bun=/path/to/aurotrone-bun
-package=/path/to/lib/node_modules/aurotrone
+bun=/path/to/max-bun
+package=/path/to/lib/node_modules/max
 
-"$node" "$package/aurotrone.mjs" gateway install --runtime node --runtime-path "$node" --force --json
-"$node" "$package/aurotrone.mjs" update --yes
-"$bun" --no-install "$package/aurotrone.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
+"$node" "$package/max.mjs" gateway install --runtime node --runtime-path "$node" --force --json
+"$node" "$package/max.mjs" update --yes
+"$bun" --no-install "$package/max.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
 ```
 
 Wait for each Gateway restart to report ready before the next command. On macOS,
 run the last command from a shell with Homebrew `sqlite` installed or
-`AUROTRONE_SQLITE_LIBRARY` set (see
+`MAX_SQLITE_LIBRARY` set (see
 [SQLite library selection](/install/bun-compatibility#sqlite-library-selection));
 the service keeps that selection. The re-pinned service includes `--no-install`,
 which 2026.10.1 adds to Bun service commands.
@@ -196,10 +196,10 @@ sequence used Node 24.19.0 and completed the update in 270.9 seconds:
 ```sh
 runtime=/path/to/node-24/bin/node
 bun=/path/to/bun
-package=/path/to/lib/node_modules/aurotrone
+package=/path/to/lib/node_modules/max
 export PATH="/path/to/node-24/bin:$PATH"
 
-"$runtime" "$package/aurotrone.mjs" gateway install --runtime node --runtime-path "$runtime" --force --json
+"$runtime" "$package/max.mjs" gateway install --runtime node --runtime-path "$runtime" --force --json
 ```
 
 Use your actual absolute paths and the same installation prefix, profile, and
@@ -207,7 +207,7 @@ state/configuration as your Gateway. Wait for the Node Gateway to be ready, then
 run the normal update:
 
 ```sh
-"$runtime" "$package/aurotrone.mjs" update --yes
+"$runtime" "$package/max.mjs" update --yes
 ```
 
 To target a specific version, add `--tag <version>`. For a source checkout,
@@ -217,13 +217,13 @@ then add `--tag` with the path to that tarball to the Node command above.
 Only after the update succeeds, restore Bun:
 
 ```sh
-"$bun" "$package/aurotrone.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
+"$bun" "$package/max.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
 ```
 
 Wait for the Bun Gateway to be ready, then verify its status:
 
 ```sh
-"$bun" "$package/aurotrone.mjs" gateway status --json
+"$bun" "$package/max.mjs" gateway status --json
 ```
 
 ### Rollback finalization on 2026.9.7
@@ -233,8 +233,8 @@ byte-for-byte, then wait for Gateway readiness before reporting that rollback
 succeeded, even with `--no-restart`. Verified Node and Bun runs both waited about
 20 minutes with `--timeout 1200`; this is not specific to Bun. Let the updater
 finish, then follow its printed recovery command. If the
-Gateway service is stopped, run `aurotrone gateway start`, or run
-`aurotrone doctor` for recovery guidance (invoke it with Bun explicitly if needed,
+Gateway service is stopped, run `max gateway start`, or run
+`max doctor` for recovery guidance (invoke it with Bun explicitly if needed,
 as shown above). A successful package rollback does not
 mean the failed update succeeded or that Gateway readiness was verified.
 

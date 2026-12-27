@@ -389,7 +389,7 @@ describe("retained transcript source", () => {
         releaseRegistry = release;
       }
       const agent = new PluginInvocationScope(registry, [instance, sibling], { retained: true });
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const tool = captureActions(
         createTranscriptsTool({
           config: { transcripts: { enabled: true } },

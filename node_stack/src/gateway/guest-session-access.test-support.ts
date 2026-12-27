@@ -6,11 +6,11 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import * as lifecycleRuntime from "../cli/gateway-cli/lifecycle.runtime.js";
 import { prepareGatewayRestartIteration } from "../cli/gateway-cli/run-loop-startup.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setDisplayName, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -40,10 +40,10 @@ type GuestGatewayOptions = {
   invitedAlsoAllow?: string[];
   invitedProjects?: "*" | string[];
   setupPlugins?: (
-    state: Awaited<ReturnType<typeof createAurotroneTestState>>,
-  ) => Promise<AurotroneConfig["plugins"]>;
-  tools?: AurotroneConfig["tools"];
-  worktreeMaxCount?: AurotroneConfig["worktreeMaxCount"];
+    state: Awaited<ReturnType<typeof createMaxTestState>>,
+  ) => Promise<MaxConfig["plugins"]>;
+  tools?: MaxConfig["tools"];
+  worktreeMaxCount?: MaxConfig["worktreeMaxCount"];
   onInvitedEvent?: (event: GatewayEvent) => void;
   onSenderEvent?: (event: GatewayEvent) => void;
 };
@@ -53,14 +53,14 @@ async function startInvitedGuestGateway(
   cleanup: AsyncDisposableStack,
   options: GuestGatewayOptions,
 ) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "committed-mention",
     env: {
       ...KERNEL_TEST_ENV,
       VITEST: process.env.VITEST,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_SKIP_CRON: options.cronEnabled ? undefined : "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_CRON: options.cronEnabled ? undefined : "1",
     },
     prepareProfileCatalog: true,
   });
@@ -129,7 +129,7 @@ async function startInvitedGuestGateway(
     ? buildMockOpenAiResponsesProvider(model.config.baseUrl, options.fallbackModelId)
     : undefined;
   const modelParams = {
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     params: { transport: "sse", openaiWsWarmup: false },
   } as const;
   const scopes: OperatorScope[] = ["operator.admin"];
@@ -182,7 +182,7 @@ async function startInvitedGuestGateway(
     tlsFingerprint,
     origin,
     edgeAuthHeaders: headers("bob@committed-mention.example.test"),
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     scopes: guestScopes,
     onEvent: (event) => events.guest.push(event),
@@ -280,7 +280,7 @@ async function startInvitedGuestGateway(
       tlsFingerprint,
       origin,
       edgeAuthHeaders: headers(senderEmail),
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       scopes: ["operator.admin"],
       caps: [GATEWAY_CLIENT_CAPS.APPROVALS],
@@ -301,7 +301,7 @@ async function startInvitedGuestGateway(
       tlsFingerprint,
       origin,
       edgeAuthHeaders: headers(email),
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       scopes: invitedScopes,
       caps: [GATEWAY_CLIENT_CAPS.APPROVALS],
@@ -352,7 +352,7 @@ async function startInvitedGuestGateway(
         tlsFingerprint,
         origin,
         edgeAuthHeaders: headers(senderEmail),
-        clientName: "aurotrone-control-ui",
+        clientName: "max-control-ui",
         mode: "webchat",
         scopes: ["operator.admin"],
         caps,

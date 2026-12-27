@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { uniqueStrings, uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings, uniqueValues } from "max/plugin-sdk/string-coerce-runtime";
 import type { z } from "zod";
 import type {
   QaLabResolvedRunPlan,
@@ -160,17 +160,17 @@ function normalizeQaRuntimePair(input: unknown): QaLabRunSelection["runtimePair"
   if (
     !Array.isArray(input) ||
     input.length !== 2 ||
-    !input.every((runtime) => runtime === "aurotrone" || runtime === "codex")
+    !input.every((runtime) => runtime === "max" || runtime === "codex")
   ) {
-    throw new Error('QA runner runtimePair must be ["aurotrone", "codex"]');
+    throw new Error('QA runner runtimePair must be ["max", "codex"]');
   }
   if (input[0] === input[1]) {
     throw new Error("QA runner runtimePair must compare two different runtimes");
   }
-  if (input[0] !== "aurotrone" || input[1] !== "codex") {
-    throw new Error('QA runner runtimePair must be ["aurotrone", "codex"]');
+  if (input[0] !== "max" || input[1] !== "codex") {
+    throw new Error('QA runner runtimePair must be ["max", "codex"]');
   }
-  return ["aurotrone", "codex"];
+  return ["max", "codex"];
 }
 
 export function normalizeQaRunSelection(

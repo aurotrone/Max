@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-export function createAdminMemberRoleConfig(): AurotroneConfig {
+export function createAdminMemberRoleConfig(): MaxConfig {
   return {
     gateway: {
       roles: {

@@ -1,17 +1,17 @@
 ---
-summary: "Tool Search: compact large Aurotrone tool catalogs behind search, describe, and call"
+summary: "Tool Search: compact large Max tool catalogs behind search, describe, and call"
 title: "Tool Search"
 doc-schema-version: 1
 read_when:
-  - You want Aurotrone agents to use a large tool catalog without adding every tool schema to the prompt
-  - You want Aurotrone tools, MCP tools, and client tools exposed through one compact runtime surface
-  - You are implementing or debugging tool discovery for Aurotrone runs
+  - You want Max agents to use a large tool catalog without adding every tool schema to the prompt
+  - You want Max tools, MCP tools, and client tools exposed through one compact runtime surface
+  - You are implementing or debugging tool discovery for Max runs
 ---
 
-Tool Search lets Aurotrone agents discover and call large tool catalogs without
+Tool Search lets Max agents discover and call large tool catalogs without
 sending every tool schema to the model.
 
-Aurotrone embedded and Copilot runs use it by default when `tools.toolSearch` is
+Max embedded and Copilot runs use it by default when `tools.toolSearch` is
 unset. Schemas are deferred, but every policy-approved tool stays available.
 Engaged [Code Mode](/tools/code-mode) takes precedence. Change the global setting in
 **Settings → Agents → Agent defaults → Tools → Tool Search**; changes apply to future
@@ -24,7 +24,7 @@ Other runtimes:
 
 - **Codex harness** uses its own code mode, tool search, and deferred tools, independent of `tools.toolSearch`.
 - **Claude CLI** uses Claude's native `ToolSearch` for deferred MCP tools. Only the enabled/disabled setting applies. See [CLI backends](/gateway/cli-backends#keeping-claude-code-orchestration-tools-on-managed-turns).
-- **Native ACP agents** that receive Aurotrone tools over the `aurotrone` MCP server get the controls in `tools` mode. See [Aurotrone tools in native chat](/tools/acp-agents-setup#aurotrone-tools-in-native-chat).
+- **Native ACP agents** that receive Max tools over the `max` MCP server get the controls in `tools` mode. See [Max tools in native chat](/tools/acp-agents-setup#max-tools-in-native-chat).
 
 ## What the model sees
 
@@ -45,7 +45,7 @@ default and does not rank search results or change permissions.
 
 ## How a turn runs
 
-Aurotrone applies tool policy first, then your include/exclude selectors, then adds the
+Max applies tool policy first, then your include/exclude selectors, then adds the
 directory to the cache-stable prompt prefix. The directory is limited to 18,000
 characters and is reused while the catalog is unchanged. Prompt-hook `toolsAllow`
 restrictions apply before the prompt is sent.
@@ -55,7 +55,7 @@ model gets the start and end inline, and the full text goes to a private file na
 `Full output:` footer (no path for sandboxed or remote agents). Do not follow a
 continuation cursor in truncated text.
 
-Invalid arguments for Aurotrone and MCP tools fail before the tool runs. The error names
+Invalid arguments for Max and MCP tools fail before the tool runs. The error names
 the rejected field and received type, and includes the full input schema when it fits in
 8,192 characters, otherwise a bounded signature and a `tool_describe` reference. Sensitive
 fields are redacted.
@@ -68,7 +68,7 @@ fields are redacted.
 | `directory` | The three controls plus a bounded prompt directory. Core file and shell primitives, client tools, direct-only tools, and policy-required delivery tools stay visible. No MCP tool directory is added. |
 
 The [Copilot harness](/plugins/copilot) treats `directory` as `tools`. In `directory` mode,
-client tool names must not collide with Aurotrone, plugin, or MCP tool names.
+client tool names must not collide with Max, plugin, or MCP tool names.
 
 ## Select which tools to defer
 
@@ -90,7 +90,7 @@ defers MCP tools but keeps the read tools of the `github` server direct:
 Use the **registered tool name**. Tools from `mcp.servers` register as
 `<safe-server>__<safe-tool>`, such as `github__read_file`. Unsupported characters become
 `-`, names that do not start with a letter get an `mcp-` or `tool-` prefix, and long or
-colliding names are shortened or get a numeric suffix. `aurotrone mcp probe --json` previews
+colliding names are shortened or get a numeric suffix. `max mcp probe --json` previews
 names, but collision suffixes can differ at run time.
 
 Each selector needs `source`, `name`, or both. Empty selectors, blank names, unsupported
@@ -98,7 +98,7 @@ sources, and unknown fields are rejected.
 
 | Field    | Matching                                                                                                                                                                         |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source` | `aurotrone` (core and non-MCP plugins), `mcp` (registered MCP provenance, not inferred from a name prefix), or `client`.                                                          |
+| `source` | `max` (core and non-MCP plugins), `mcp` (registered MCP provenance, not inferred from a name prefix), or `client`.                                                          |
 | `name`   | Registered name, trimmed and lowercased, with aliases such as `bash` → `exec`. `*` matches any sequence. No regex or `group:*` expansion. Name-only selectors match all sources. |
 
 Fields in one selector are ANDed; selectors in a list are ORed. Exclusion wins. Omitted
@@ -117,7 +117,7 @@ schemas in both modes and remain searchable. [Code Mode](/tools/code-mode) honor
 for native plugin tools only.
 
 For a plugin that declares `mcpServers`, use the case-sensitive name the server advertises.
-To keep `notion__search` loaded, add to `aurotrone.plugin.json`:
+To keep `notion__search` loaded, add to `max.plugin.json`:
 
 ```json
 {
@@ -154,7 +154,7 @@ descriptions to one line of at most 96 characters with markup and control charac
 These precautions do not judge meaning. Choose MCP servers you trust.
 
 The directory is limited to 4,096 UTF-8 bytes (about 1,000 tokens). When rows do not fit,
-Aurotrone drops descriptions first, then replaces the largest servers with count lines such as
+Max drops descriptions first, then replaces the largest servers with count lines such as
 `- github server: 40 tools, names omitted`. No server is omitted silently.
 
 Each turn waits for the bounded MCP connection and `tools/list` timeouts. A server that fails
@@ -175,11 +175,11 @@ Write queries in English. Ranking is lexical over tool names and descriptions (p
 for first-party tools), so a query in another language usually matches nothing. Exact names
 come first.
 
-Each Aurotrone and MCP hit includes a compact `input` signature, such as
+Each Max and MCP hit includes a compact `input` signature, such as
 `{ channel: string; limit?: number /* integer, <= 500, > 0 */ }`, capped at 300 characters, four
 nesting levels, 16 properties per object, and eight enum values. Larger parts render as `unknown`
 or `...`. Client tools always show `input: "unknown"`. Use `tool_describe` when the signature is
-not enough. Trusted Aurotrone tools can also include an `output` hint, such as
+not enough. Trusted Max tools can also include an `output` hint, such as
 `Array<{ id: string; paid: boolean }>`.
 
 ### Batch search
@@ -234,7 +234,7 @@ Pass `includeRarelyNeededOutputSchema: true` to include `outputSchema`.
 }
 ```
 
-Aurotrone validates trusted core and plugin input before execution, and a declared `outputSchema`
+Max validates trusted core and plugin input before execution, and a declared `outputSchema`
 against the final `details`. Nest arguments under `args` when a field matches another tool name.
 Calling a direct-only tool returns guidance to call it directly. Unknown names, names removed by
 policy, and names that need an exact ID return not-found errors.
@@ -252,7 +252,7 @@ With Tool Search or Code Mode active, `computer` and `github_publish` can stay i
 
 ## Execution policy
 
-Final calls follow normal Aurotrone rules: allow and deny policies, per-agent, per-sandbox, and
+Final calls follow normal Max rules: allow and deny policies, per-agent, per-sandbox, and
 channel restrictions, approval hooks, plugin `before_tool_call` hooks, and each tool's own timeout.
 Tools with sequential `executionMode` run exclusively within the catalog. Search never returns tools
 outside the effective policy.
@@ -289,8 +289,8 @@ Tool Search.
 The dispatcher is named `dispatch_action`; update custom instructions to use it with the same `id` and
 `args`. Tool-policy entries and plugin hook matchers for `tool_call` still govern it.
 
-Tool Search code mode (`tool_search_code`) is retired. Run `aurotrone doctor --fix` to migrate
-`tools.toolSearch.mode: "code"` to `"tools"` and remove `codeTimeoutMs`. `aurotrone update` normally runs
+Tool Search code mode (`tool_search_code`) is retired. Run `max doctor --fix` to migrate
+`tools.toolSearch.mode: "code"` to `"tools"` and remove `codeTimeoutMs`. `max update` normally runs
 it; a Gateway started on an unmigrated config exits and names the key and this command. Use
 [Code Mode](/tools/code-mode) for JavaScript orchestration.
 
@@ -304,7 +304,7 @@ logs show the searches and describes a run made, the tool it called, and the too
 Compare direct and structured Tool Search through the Gateway with a mock provider:
 
 ```bash
-pnpm aurotrone qa suite --provider-mode mock-openai --scenario tool-search-gateway-e2e
+pnpm max qa suite --provider-mode mock-openai --scenario tool-search-gateway-e2e
 ```
 
 For an opt-in real-model comparison (skipped without OpenAI credentials):

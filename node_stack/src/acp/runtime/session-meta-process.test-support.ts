@@ -1,10 +1,10 @@
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { upsertAcpSessionMeta } from "./session-meta-write.js";
 import { writeAcpSessionMetaForMigration } from "./session-meta.js";
 
@@ -12,7 +12,7 @@ export async function writeAcpMetadataFromProcess(params: {
   mutation:
     | {
         kind: "upsert";
-        scope: { cfg: AurotroneConfig; agentId: string; sessionKey: string };
+        scope: { cfg: MaxConfig; agentId: string; sessionKey: string };
         clear: boolean;
       }
     | {
@@ -39,7 +39,7 @@ export async function writeAcpMetadataFromProcess(params: {
         },
       });
     } else {
-      runAurotroneStateWriteTransaction((database) => {
+      runMaxStateWriteTransaction((database) => {
         for (const row of mutation.rows) {
           writeAcpSessionMetaForMigration({ ...row, database });
         }
@@ -49,11 +49,11 @@ export async function writeAcpMetadataFromProcess(params: {
   } finally {
     try {
       phase("agent-close-start");
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       phase("agent-close-end");
     } finally {
       phase("state-close-start");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       phase("state-close-end");
     }
   }

@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setPluginEnabledInConfig } from "./toggle-config.js";
 
-const PLUGIN_PACKAGE_UNINSTALL_PLAN = Symbol.for("aurotrone.pluginPackageUninstallPlan");
+const PLUGIN_PACKAGE_UNINSTALL_PLAN = Symbol.for("max.pluginPackageUninstallPlan");
 
 type PluginPackageUninstallPlanMetadata = {
   runtimePluginIds: readonly string[];
@@ -29,10 +29,10 @@ export function resolvePluginPackageUninstallPlan(
 }
 
 export function prepareConfigForDisabledPluginSet(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginIds: readonly string[],
-  plannedUninstall?: AurotroneConfig,
-): AurotroneConfig {
+  plannedUninstall?: MaxConfig,
+): MaxConfig {
   let disabled = config;
   for (const entryId of new Set(pluginIds)) {
     disabled = setPluginEnabledInConfig(disabled, entryId, false, { updateChannelConfig: false });

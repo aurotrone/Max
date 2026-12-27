@@ -1,4 +1,4 @@
-import { assertSecretOwnerAvailable } from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
+import { assertSecretOwnerAvailable } from "max/plugin-sdk/channel-secret-owner-runtime";
 import type { ResolvedIrcAccount } from "./accounts.js";
 import type { IrcClientOptions } from "./client.js";
 

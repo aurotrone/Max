@@ -1,6 +1,6 @@
-export const LOG_PREFIX = "aurotrone";
+export const LOG_PREFIX = "max";
 export const LOG_SUFFIX = ".log";
-export const ROLLING_LOG_FILE_RE = /^(aurotrone(?:-[a-z0-9-]+)?)-(\d{4}-\d{2}-\d{2})\.log$/u;
+export const ROLLING_LOG_FILE_RE = /^(max(?:-[a-z0-9-]+)?)-(\d{4}-\d{2}-\d{2})\.log$/u;
 
 export function canUseNodeFs(): boolean {
   try {

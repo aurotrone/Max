@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelAccountSnapshot, ChannelId } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -27,7 +27,7 @@ export function resolveRuntimeAccountSnapshot(params: {
 export function resolveChannelGatewayAccountId(
   params: {
     plugin: ChannelPlugin;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
   },
   getRuntimeSnapshot?: () => ChannelRuntimeSnapshot,
@@ -62,7 +62,7 @@ type ChannelLogoutPayload = {
 export type ChannelAccountParams = {
   channelId: ChannelId;
   accountId?: string | null;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: GatewayRequestContext;
   plugin: ChannelPlugin;
 };

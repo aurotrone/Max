@@ -36,7 +36,7 @@ function fixture(publicModes = false, shared = false) {
   const alias = path.join(directory, "shared.js");
   const entry = path.join(root, "entry");
   fs.mkdirSync(directory);
-  fs.writeFileSync(manifest, '{"name":"aurotrone","version":"1.0.0"}\n');
+  fs.writeFileSync(manifest, '{"name":"max","version":"1.0.0"}\n');
   fs.writeFileSync(payload, "export {};\n");
   const files = [root, directory, manifest, payload];
   for (const [index, file] of files.entries()) {

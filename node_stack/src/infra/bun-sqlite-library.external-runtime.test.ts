@@ -12,11 +12,11 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 
 it("selects bundled SQLite from a renamed standalone executable in generic mode", () => {
   const root = directories.make("sqlite-generic-sidecar-");
-  const executable = path.join(root, "renamed-aurotrone");
+  const executable = path.join(root, "renamed-max");
   const bundled = path.join(root, "runtime", "lib", "libsqlite3.dylib");
   fs.writeFileSync(
     path.join(root, "manifest.json"),
-    JSON.stringify(standaloneManifestFixture("aot", "renamed-aurotrone", "1", "1")),
+    JSON.stringify(standaloneManifestFixture("aot", "renamed-max", "1", "1")),
   );
   const native = mockBunSqliteNativeBoundary();
   const originalExecutable = process.execPath;
@@ -33,7 +33,7 @@ it.each([undefined, "/operator/libsqlite3.dylib"])(
   "keeps external-runtime artifact selection behind the operator override %s",
   (override) => {
     const native = mockBunSqliteNativeBoundary({
-      env: { AUROTRONE_SQLITE_LIBRARY: override },
+      env: { MAX_SQLITE_LIBRARY: override },
     });
     const selected = ensureSqliteLibrarySelected({ standaloneRoot: "/artifact/runtime" });
     const expected = override ?? "/artifact/runtime/lib/libsqlite3.dylib";

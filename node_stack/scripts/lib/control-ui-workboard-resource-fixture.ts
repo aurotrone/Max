@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import path from "node:path";
-import { WORKBOARD_CHANGED_EVENT } from "@aurotrone/workboard-contract";
+import { WORKBOARD_CHANGED_EVENT } from "@max/workboard-contract";
 import type { Page } from "playwright";
 import type { GatewaySessionRow } from "../../ui/src/api/types.ts";
 import { pathForWorkboardBoard } from "../../ui/src/app-route-paths.ts";
@@ -189,13 +189,13 @@ export async function prepareWorkboardResourceFixture(
 async function snapshot(page: Page) {
   return page.evaluate(() => {
     // SAFETY: The runner installs this known native-counter reader before navigation when enabled.
-    const reader = Reflect.get(window, "aurotroneResourceCounts") as
+    const reader = Reflect.get(window, "maxResourceCounts") as
       | (() => ControlUiResourceCounts)
       | undefined;
     const resources = reader?.();
     return {
       mountedCards: document.querySelectorAll(".workboard-card").length,
-      mountedStatuses: document.querySelectorAll("aurotrone-workboard-session-status").length,
+      mountedStatuses: document.querySelectorAll("max-workboard-session-status").length,
       mountedStatusTriggers: document.querySelectorAll(".workboard-session-status__trigger").length,
       mountedLabelStrips: document.querySelectorAll(".workboard-card__labels").length,
       mountedMenus: document.querySelectorAll(".workboard-card__action-menu-panel").length,
@@ -361,7 +361,7 @@ async function exerciseNativePendingHover(page: Page, cancellationKind: "scroll"
   await triggerLocator.scrollIntoViewIfNeeded();
   await page.locator(".workboard-page-title > span").hover();
   const recorder = await triggerLocator.evaluateHandle((trigger, kind) => {
-    const host = trigger.closest("aurotrone-workboard-session-status");
+    const host = trigger.closest("max-workboard-session-status");
     const panel = host?.querySelector(".workboard-session-status__popover");
     if (!host || !panel) {
       throw new Error("Expected actual Workboard status surface");
@@ -654,7 +654,7 @@ export async function exerciseWorkboardResourceFixture(
     await page.locator(".workboard-page-title > span").click();
     try {
       await page.waitForFunction((expected) => {
-        const read = Reflect.get(window, "aurotroneResourceCounts");
+        const read = Reflect.get(window, "maxResourceCounts");
         if (typeof read !== "function") {
           throw new Error("Native resource probe disappeared");
         }

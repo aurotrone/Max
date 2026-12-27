@@ -39,8 +39,8 @@ async function rowEvidence(page: Page) {
 async function emit(page: Page, event: string, payload: unknown) {
   await page.evaluate(
     ({ event: eventName, payload: eventPayload }) => {
-      window.aurotroneEngineMarkGatewayInput?.();
-      (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(eventName, eventPayload);
+      window.maxEngineMarkGatewayInput?.();
+      (window as MockGatewayWindow).maxControlUiE2eGateway!.emit(eventName, eventPayload);
     },
     { event, payload },
   );
@@ -147,8 +147,8 @@ export function createNoopPushScenarios(): readonly EngineScenario[] {
         });
         const payload = await sessionsList(request.params);
         await page.evaluate((response) => {
-          const transport = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
-          window.aurotroneEngineMarkGatewayInput?.();
+          const transport = (window as MockGatewayWindow).maxControlUiE2eGateway!;
+          window.maxEngineMarkGatewayInput?.();
           transport.resolveDeferred("sessions.list", response, {
             match: { source: "sessions-page" },
           });
@@ -207,8 +207,8 @@ export function createNoopPushScenarios(): readonly EngineScenario[] {
         await gateway.emitGatewayEvent("chat.metadata.changed", { agentId: "main" });
         await gateway.waitForRequest("models.list", { after });
         await page.evaluate(() => {
-          window.aurotroneEngineMarkGatewayInput?.();
-          (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.resolveDeferred("models.list");
+          window.maxEngineMarkGatewayInput?.();
+          (window as MockGatewayWindow).maxControlUiE2eGateway!.resolveDeferred("models.list");
         });
         await page.waitForFunction(
           () => !document.querySelector(".chat-controls__model-menu [data-chat-model-refresh]"),

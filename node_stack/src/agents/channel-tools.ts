@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { getChannelPlugin, listChannelPlugins } from "../channels/plugins/index.js";
 import {
   type ChannelMessageActionDiscoveryInput,
@@ -15,7 +15,7 @@ import type {
   ChannelMessageActionName,
 } from "../channels/plugins/types.public.js";
 import { normalizeAnyChannelId } from "../channels/registry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isAccountEnabled } from "../shared/account-enabled.js";
 import { setChannelAgentToolMeta } from "./channel-tool-metadata.js";
 
@@ -38,7 +38,7 @@ export function* listChannelSupportedActionsSteps(
   return discovered?.actions ?? [];
 }
 
-export function listChannelAgentTools(params: { cfg?: AurotroneConfig }): ChannelAgentTool[] {
+export function listChannelAgentTools(params: { cfg?: MaxConfig }): ChannelAgentTool[] {
   const tools: ChannelAgentTool[] = [];
   for (const plugin of listChannelPlugins()) {
     if (!isAccountEnabled(params.cfg?.channels?.[plugin.id])) {
@@ -60,7 +60,7 @@ export function listChannelAgentTools(params: { cfg?: AurotroneConfig }): Channe
 }
 
 type ChannelPromptParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   channel?: string | null;
   accountId?: string | null;
 };

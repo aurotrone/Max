@@ -1,4 +1,4 @@
-// Schema module supports Aurotrone QA credential workflows.
+// Schema module supports Max QA credential workflows.
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 

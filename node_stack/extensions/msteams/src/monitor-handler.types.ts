@@ -1,4 +1,4 @@
-import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
+import type { MaxConfig, RuntimeEnv } from "../runtime-api.js";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import type { MSTeamsConversationStore } from "./conversation-store.js";
 import type { MSTeamsMonitorLogger } from "./monitor-types.js";
@@ -6,10 +6,10 @@ import type { MSTeamsPollStore } from "./polls.js";
 import type { MSTeamsApp } from "./sdk.js";
 
 export type MSTeamsMessageHandlerDeps = {
-  cfg: AurotroneConfig;
-  accountPolicyCfg?: AurotroneConfig;
+  cfg: MaxConfig;
+  accountPolicyCfg?: MaxConfig;
   accountId: string;
-  readConfig?: () => AurotroneConfig;
+  readConfig?: () => MaxConfig;
   runtime: RuntimeEnv;
   appId: string;
   app: MSTeamsApp;

@@ -16,7 +16,7 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 import {
   clearSessionProgressCardForReset,
   readSessionProgressCard,
@@ -82,7 +82,7 @@ describe("session progress card store", () => {
   const open = (location: string) => {
     db = openNodeSqliteDatabase(location);
     db.exec("PRAGMA foreign_keys = ON;");
-    db.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+    db.exec(MAX_AGENT_SCHEMA_SQL);
     db.prepare(
       "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, ?, ?)",
     ).run(SESSION_KEY, "session-1", JSON.stringify({ sessionId: "session-1" }), 1);

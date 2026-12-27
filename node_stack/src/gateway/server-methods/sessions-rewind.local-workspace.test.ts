@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as containerEngine from "../../agents/sandbox/container-engine.js";
 import * as docker from "../../agents/sandbox/docker.js";
@@ -24,11 +24,11 @@ import { markSessionTranscriptIndexDirtyInTransaction } from "../../config/sessi
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import * as agentExecution from "../../state/aurotrone-agent-execution.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import * as agentExecution from "../../state/max-agent-execution.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import {
   resolveLocalWorkspaceOwner,
   reuseLocalWorkspaceProjection,
@@ -110,12 +110,12 @@ it.each([
           const native =
             failure === "invalid native"
               ? vi
-                  .spyOn(agentExecution, "supportsAurotroneAgentDatabaseExecution")
+                  .spyOn(agentExecution, "supportsMaxAgentDatabaseExecution")
                   .mockReturnValue(false)
               : undefined;
           try {
             if (failure === "invalid worker") {
-              runAurotroneAgentWriteTransaction(
+              runMaxAgentWriteTransaction(
                 (current) =>
                   markSessionTranscriptIndexDirtyInTransaction(current.db, scope.sessionId),
                 toDatabaseOptions(resolveSqliteScope(scope)),
@@ -264,8 +264,8 @@ it.each([
             committed.sessionId,
           );
         } else if (method === "sessions.rewind" && failure === "none") {
-          await closeAurotroneAgentDatabasesAsync();
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxAgentDatabasesAsync();
+          await closeMaxStateDatabaseAsync();
         }
         using resumed = expectDefined(
           await resolveLocalWorkspaceOwner({ cfg, ...scope }),

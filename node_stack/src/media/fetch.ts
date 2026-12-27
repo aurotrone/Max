@@ -1,9 +1,9 @@
 import { MIMEType } from "node:util";
-import { MAX_DOCUMENT_BYTES } from "@aurotrone/media-core/constants";
-import { parseMediaContentLength } from "@aurotrone/media-core/content-length";
-import { basenameFromAnyPath, extnameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { detectMime, extensionForMime } from "@aurotrone/media-core/mime";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { MAX_DOCUMENT_BYTES } from "@max/media-core/constants";
+import { parseMediaContentLength } from "@max/media-core/content-length";
+import { basenameFromAnyPath, extnameFromAnyPath } from "@max/media-core/file-name";
+import { detectMime, extensionForMime } from "@max/media-core/mime";
+import { expectDefined } from "@max/normalization-core";
 import { isAbortError, racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { sleepWithAbort } from "../infra/backoff.js";
 import { formatErrorMessage } from "../infra/errors.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AuthProfileStore } from "../auth-profiles.js";
 import { prepareAgentRuntimeAuth } from "./prepare-auth.js";
 
@@ -33,7 +33,7 @@ const config = {
       models: { "claude-cli/claude-fable-5": { alias: "fable5" } },
     },
   },
-} as unknown as AurotroneConfig;
+} as unknown as MaxConfig;
 
 describe("ambient provider credentials are not queued behind a declared profile", () => {
   it("does not substitute ambient auth", () => {

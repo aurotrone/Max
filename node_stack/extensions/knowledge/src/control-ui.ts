@@ -1,5 +1,5 @@
-import { defineControlUiPlugin } from "aurotrone/plugin-sdk/control-ui";
-import { createFeatureClient } from "aurotrone/plugin-sdk/feature-contract";
+import { defineControlUiPlugin } from "max/plugin-sdk/control-ui";
+import { createFeatureClient } from "max/plugin-sdk/feature-contract";
 import { browse } from "./browse-view.js";
 import { browserContract } from "./browser-contract.js";
 import { coalesceChanges } from "./change-refresh.js";

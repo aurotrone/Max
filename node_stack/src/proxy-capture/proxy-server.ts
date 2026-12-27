@@ -31,7 +31,7 @@ import type { DebugProxyCliStore } from "./store.types.js";
 import type { CaptureEventRecord } from "./types.js";
 
 const DEBUG_PROXY_DIRECT_CONNECT_OVERRIDE =
-  "AUROTRONE_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY";
+  "MAX_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY";
 const CAPTURE_BODY_PREVIEW_BYTES = 8192;
 const BAD_GATEWAY_BODY = "Bad Gateway\n";
 const DEBUG_PROXY_CONNECT_TIMEOUT_MS = 30_000;
@@ -45,7 +45,7 @@ type BodyPreviewCapture = {
 
 function assertDebugProxyDirectUpstreamAllowed(env: NodeJS.ProcessEnv = process.env): void {
   if (
-    !isTruthyEnvValue(env["AUROTRONE_PROXY_ACTIVE"]) ||
+    !isTruthyEnvValue(env["MAX_PROXY_ACTIVE"]) ||
     isTruthyEnvValue(env[DEBUG_PROXY_DIRECT_CONNECT_OVERRIDE])
   ) {
     return;
@@ -245,7 +245,7 @@ export async function startDebugProxyServer(params: {
     const operation = store.recordEvent({
       sessionId: settings.sessionId,
       ts: Date.now(),
-      sourceScope: "aurotrone",
+      sourceScope: "max",
       sourceProcess: settings.sourceProcess,
       ...event,
       host: event.host && redactCaptureText(event.host, redactHeaderValues),
@@ -562,7 +562,7 @@ export async function startDebugProxyServer(params: {
     let stopping: Promise<void> | undefined;
     return {
       proxyUrl,
-      captureEnv: { AUROTRONE_DEBUG_PROXY_URL: endpoint.toString() },
+      captureEnv: { MAX_DEBUG_PROXY_URL: endpoint.toString() },
       stop: () => {
         stopping ??= (async () => {
           accepting = false;

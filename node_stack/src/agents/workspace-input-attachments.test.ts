@@ -33,8 +33,8 @@ let f: Awaited<ReturnType<typeof fixture>>;
 let release: () => void;
 
 beforeEach(async () => {
-  root = await fs.realpath(dirs.make("aurotrone-workspace-inputs-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  root = await fs.realpath(dirs.make("max-workspace-inputs-"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   await fs.mkdir(path.join(getMediaDir(), "inbound"), { recursive: true });
   await fs.mkdir(path.join(getMediaDir(), "remote-cache"));
   f = await fixture();

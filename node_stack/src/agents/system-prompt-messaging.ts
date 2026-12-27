@@ -79,7 +79,7 @@ export function buildMessagingSection(params: {
     : `- Final text normally goes to the source conversation.${messageToolAvailable ? " If the turn says the final is private, send visible output with `message(action=send)`." : ""}`;
   const messageToolTargetInstruction = `- ${buildMessageToolTargetGuidance(params.requireExplicitMessageTarget === true)}`;
   const routingGuidance =
-    "- Use Aurotrone messaging tools for channel messages to keep sender attribution. External services (e.g. email) may use authorized CLI/API under normal approvals.";
+    "- Use Max messaging tools for channel messages to keep sender attribution. External services (e.g. email) may use authorized CLI/API under normal approvals.";
   if (params.isMinimal) {
     if (
       !messageToolOnly &&

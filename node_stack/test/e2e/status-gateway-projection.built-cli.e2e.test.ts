@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it("reports why Gateway configuration could not be read and recovers with the correct token", async () => {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "status-projection-error",
-    entrypoint: ["aurotrone.mjs"],
+    entrypoint: ["max.mjs"],
     config: { plugins: { enabled: false } },
   });
   try {
@@ -22,7 +22,7 @@ it("reports why Gateway configuration could not be read and recovers with the co
         },
       }),
     );
-    instance.env.AUROTRONE_CONFIG_PATH = clientConfig;
+    instance.env.MAX_CONFIG_PATH = clientConfig;
     const denied = await instance.cli(["status", "--json"]);
     expect(denied.code, denied.stderr).toBe(0);
     expect(JSON.parse(denied.stdout)).toMatchObject({
@@ -36,7 +36,7 @@ it("reports why Gateway configuration could not be read and recovers with the co
       },
     });
 
-    instance.env.AUROTRONE_CONFIG_PATH = instance.configPath;
+    instance.env.MAX_CONFIG_PATH = instance.configPath;
     const recovered = await instance.cli(["status", "--json"]);
     expect(recovered.code, recovered.stderr).toBe(0);
     expect(JSON.parse(recovered.stdout)).toMatchObject({ agents: { defaultId: "main" } });

@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createClient } from "matrix-js-sdk";
 import type { CryptoCallbacks } from "matrix-js-sdk/lib/crypto-api/index.js";
 import { encodeRecoveryKey } from "matrix-js-sdk/lib/crypto-api/recovery-key.js";
 import { RustCrypto } from "matrix-js-sdk/lib/rust-crypto/rust-crypto.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
@@ -32,7 +32,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     await Promise.all(pending.splice(0));
     await Promise.all(stores.splice(0).map((store) => store.close()));
     clients.splice(0).forEach((stop) => stop());
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -442,7 +442,7 @@ describe("MatrixRecoveryKeyStore", () => {
       const warn = vi.spyOn(LogService, "warn").mockImplementation(() => {});
       const { store, callbacks } = createStore(undefined, recoveryKeyPath);
       const remediation =
-        'Install Aurotrone 2026.9.5, run "aurotrone doctor --fix", and start the Matrix channel once to migrate it, then upgrade to latest.';
+        'Install Max 2026.9.5, run "max doctor --fix", and start the Matrix channel once to migrate it, then upgrade to latest.';
 
       await expect(store.getRecoveryKeySummary()).rejects.toThrow(remediation);
       await expect(store.getSecretStorageKeyCandidate("SSSS")).rejects.toThrow(remediation);
@@ -480,7 +480,7 @@ describe("MatrixRecoveryKeyStore", () => {
     const store = new MatrixRecoveryKeyStore();
     const callbacks = store.buildCryptoCallbacks();
 
-    callbacks.cacheSecretStorageKey?.("KEY123", { name: "aurotrone" }, new Uint8Array([9, 8, 7]));
+    callbacks.cacheSecretStorageKey?.("KEY123", { name: "max" }, new Uint8Array([9, 8, 7]));
 
     expect(await store.getSecretStorageKeyCandidate("KEY123")).toBeNull();
   });

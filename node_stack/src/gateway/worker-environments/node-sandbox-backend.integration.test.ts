@@ -24,10 +24,10 @@ import {
   clearGatewayAgentCliShim,
   mergeGatewayAgentCliPath,
   prepareGatewayAgentCliShim,
-} from "../../infra/aurotrone-cli-shim.js";
+} from "../../infra/max-cli-shim.js";
 import { invokeNodeWorkerSupervisorCommand } from "../../node-host/node-worker-supervisor-commands.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import type { AurotronePluginNodeHostCommandIo } from "../../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommandIo } from "../../plugins/types.node-host.js";
 import { assertionSucceeds } from "../../shared/assertion.js";
 import {
   NODE_WORKER_EXECUTION_ENV,
@@ -110,7 +110,7 @@ async function startPairedNodeSandbox(
       onError: (error) => controller.abort(error),
     });
     invocations.set(frame.id, { endpoint, controller });
-    const io: AurotronePluginNodeHostCommandIo = {
+    const io: MaxPluginNodeHostCommandIo = {
       signal: controller.signal,
       emitChunk: async () => {
         throw new Error("unexpected raw output");
@@ -423,7 +423,7 @@ it.skipIf(process.platform === "win32")(
     });
 
     const result = await node.exec.execute("exec-node-execution", {
-      command: 'printf \'tool=%s git=%s\' "$AUROTRONE_WORKER_TOOL_DATA" "$GIT_CONFIG_SYSTEM"',
+      command: 'printf \'tool=%s git=%s\' "$MAX_WORKER_TOOL_DATA" "$GIT_CONFIG_SYSTEM"',
     });
 
     expect(text(result)).toContain(`tool={"region":"test-1"} git=${gitConfigFile}`);
@@ -474,7 +474,7 @@ it.skipIf(process.platform === "win32")(
     const nodeFirst = tempDirs.make("node-sandbox-own-path-");
     const nodePath = [nodeFirst, process.env.PATH ?? ""].join(path.delimiter);
     // The shipped exec assembly also adds the Gateway's agent-cli/agent-git dirs.
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("node-sandbox-gateway-state-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("node-sandbox-gateway-state-"));
     await prepareGatewayAgentCliShim();
     const pathPrepend = mergeGatewayAgentCliPath() ?? [];
     expect(pathPrepend.length).toBeGreaterThan(0);

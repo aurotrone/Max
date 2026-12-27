@@ -37,9 +37,9 @@ import {
 } from "./full-release-publication-artifacts.mjs";
 import { isWaived, readReleaseValidationWaiversAsync } from "./release-validation-waivers.mjs";
 
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const WORKFLOW = ".github/workflows/full-release-receipt-recovery.yml";
-const KIND = "aurotrone.full-release-recovery-dispatch/v1";
+const KIND = "max.full-release-recovery-dispatch/v1";
 const MAX_BYTES = 256 * 1024;
 function requireValue(value, message) {
   if (!value) {
@@ -368,7 +368,7 @@ export async function discoverReceiptRecoveryRequest(
   );
   return validateReceiptRecoveryRequest({
     ...(policyQualification && { policyQualification }),
-    schema: "aurotrone.full-release-receipt-recovery/v1",
+    schema: "max.full-release-receipt-recovery/v1",
     requestId,
     workflowSha,
     repository: REPOSITORY,

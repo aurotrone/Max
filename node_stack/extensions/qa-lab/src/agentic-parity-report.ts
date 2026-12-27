@@ -69,21 +69,21 @@ type QaRuntimeParityScenarioReport = {
   runtimeParityUsage: RuntimeParityUsagePolicy;
   drift: RuntimeParityDrift | "missing";
   driftDetails?: string;
-  aurotroneStatus: "pass" | "fail" | "skip" | "missing";
+  maxStatus: "pass" | "fail" | "skip" | "missing";
   codexStatus: "pass" | "fail" | "skip" | "missing";
-  aurotroneTokens: number;
+  maxTokens: number;
   codexTokens: number;
-  aurotroneUsage: QaRuntimeParityCacheUsage | null;
+  maxUsage: QaRuntimeParityCacheUsage | null;
   codexUsage: QaRuntimeParityCacheUsage | null;
-  aurotroneRestartTrace?: QaRestartTrace;
+  maxRestartTrace?: QaRestartTrace;
   codexRestartTrace?: QaRestartTrace;
-  aurotroneCacheDiagnostics?: RuntimeParityCacheDiagnostics;
+  maxCacheDiagnostics?: RuntimeParityCacheDiagnostics;
   codexCacheDiagnostics?: RuntimeParityCacheDiagnostics;
-  aurotroneToolCalls: number;
+  maxToolCalls: number;
   codexToolCalls: number;
-  aurotroneWallClockMs: number | null;
+  maxWallClockMs: number | null;
   codexWallClockMs: number | null;
-  aurotroneBootstrapWallClockMs?: number;
+  maxBootstrapWallClockMs?: number;
   codexBootstrapWallClockMs?: number;
   fasterRuntime: RuntimeId | "tie" | null;
   speedupPercent: number | null;
@@ -133,7 +133,7 @@ function scenarioHasRuntimeToolCallEvidence(scenario: QaRuntimeParitySuiteScenar
   return (
     scenario.status === "pass" &&
     isRuntimeParityResultPass(parity) &&
-    parity.cells.aurotrone.toolCalls.length > 0 &&
+    parity.cells.max.toolCalls.length > 0 &&
     parity.cells.codex.toolCalls.length > 0
   );
 }
@@ -368,7 +368,7 @@ export function buildQaAgenticParityComparison(params: {
 
 export function renderQaAgenticParityMarkdownReport(comparison: QaAgenticParityComparison): string {
   const lines = [
-    `# Aurotrone Agentic Parity Report — ${comparison.candidateLabel} vs ${comparison.baselineLabel}`,
+    `# Max Agentic Parity Report — ${comparison.candidateLabel} vs ${comparison.baselineLabel}`,
     "",
     `- Compared at: ${comparison.comparedAt}`,
     `- Candidate: ${comparison.candidateLabel}`,
@@ -445,13 +445,13 @@ export function buildQaRuntimeParityReport(params: { summary: QaParitySuiteSumma
     } else {
       driftCounts[parity.drift] += 1;
     }
-    const aurotroneCell = parity?.cells.aurotrone;
+    const maxCell = parity?.cells.max;
     const codexCell = parity?.cells.codex;
     const parityStatus = (parity ? isRuntimeParityResultPass(parity) : scenario.status === "pass")
       ? "pass"
       : "fail";
     const runtimeParityUsage = resolveRuntimeParityUsagePolicy(parity?.runtimeParityUsage);
-    const aurotroneWallClockMs = aurotroneCell ? aurotroneCell.wallClockMs : null;
+    const maxWallClockMs = maxCell ? maxCell.wallClockMs : null;
     const codexWallClockMs = codexCell ? codexCell.wallClockMs : null;
     const reportScenario = {
       name: scenario.name,
@@ -459,37 +459,37 @@ export function buildQaRuntimeParityReport(params: { summary: QaParitySuiteSumma
       runtimeParityUsage,
       drift: parity ? parity.drift : "missing",
       driftDetails: parity ? parity.driftDetails : scenario.details,
-      aurotroneStatus: aurotroneCell ? runtimeParityCellStatus(aurotroneCell) : "missing",
+      maxStatus: maxCell ? runtimeParityCellStatus(maxCell) : "missing",
       codexStatus: codexCell ? runtimeParityCellStatus(codexCell) : "missing",
-      aurotroneRestartTrace: restartTrace(aurotroneCell),
+      maxRestartTrace: restartTrace(maxCell),
       codexRestartTrace: restartTrace(codexCell),
-      aurotroneTokens: aurotroneCell ? aurotroneCell.usage.totalTokens : 0,
+      maxTokens: maxCell ? maxCell.usage.totalTokens : 0,
       codexTokens: codexCell ? codexCell.usage.totalTokens : 0,
-      aurotroneUsage:
-        !aurotroneCell || runtimeParityUsage.expectation === "not-applicable"
+      maxUsage:
+        !maxCell || runtimeParityUsage.expectation === "not-applicable"
           ? null
-          : summarizeRuntimeParityCacheUsage(aurotroneCell.usage),
+          : summarizeRuntimeParityCacheUsage(maxCell.usage),
       codexUsage:
         !codexCell || runtimeParityUsage.expectation === "not-applicable"
           ? null
           : summarizeRuntimeParityCacheUsage(codexCell.usage),
-      ...(aurotroneCell?.cacheDiagnostics === undefined
+      ...(maxCell?.cacheDiagnostics === undefined
         ? {}
-        : { aurotroneCacheDiagnostics: aurotroneCell.cacheDiagnostics }),
+        : { maxCacheDiagnostics: maxCell.cacheDiagnostics }),
       ...(codexCell?.cacheDiagnostics === undefined
         ? {}
         : { codexCacheDiagnostics: codexCell.cacheDiagnostics }),
-      aurotroneToolCalls: aurotroneCell ? aurotroneCell.toolCalls.length : 0,
+      maxToolCalls: maxCell ? maxCell.toolCalls.length : 0,
       codexToolCalls: codexCell ? codexCell.toolCalls.length : 0,
-      aurotroneWallClockMs,
+      maxWallClockMs,
       codexWallClockMs,
-      ...(aurotroneCell?.bootstrapWallClockMs === undefined
+      ...(maxCell?.bootstrapWallClockMs === undefined
         ? {}
-        : { aurotroneBootstrapWallClockMs: aurotroneCell.bootstrapWallClockMs }),
+        : { maxBootstrapWallClockMs: maxCell.bootstrapWallClockMs }),
       ...(codexCell?.bootstrapWallClockMs === undefined
         ? {}
         : { codexBootstrapWallClockMs: codexCell.bootstrapWallClockMs }),
-      ...compareRuntimeWallClockMs(aurotroneWallClockMs, codexWallClockMs),
+      ...compareRuntimeWallClockMs(maxWallClockMs, codexWallClockMs),
     } satisfies QaRuntimeParityScenarioReport;
     if (!parity) {
       return reportScenario;
@@ -501,9 +501,9 @@ export function buildQaRuntimeParityReport(params: { summary: QaParitySuiteSumma
     }
     if (requiresLiveUsage && runtimeParityUsage.expectation === "assistant-message-required") {
       const missing = [
-        reportScenario.aurotroneTokens > 0
+        reportScenario.maxTokens > 0
           ? undefined
-          : `${reportScenario.aurotroneStatus === "pass" ? "aurotrone" : "aurotrone failed"}=0`,
+          : `${reportScenario.maxStatus === "pass" ? "max" : "max failed"}=0`,
         reportScenario.codexTokens > 0
           ? undefined
           : `${reportScenario.codexStatus === "pass" ? "codex" : "codex failed"}=0`,
@@ -536,7 +536,7 @@ export function buildQaRuntimeParityReport(params: { summary: QaParitySuiteSumma
     scenarios,
     timing: summarizeRuntimeParityTiming(scenarios),
     usage: {
-      aurotrone: aggregateRuntimeParityCacheUsage(scenarios, "aurotrone"),
+      max: aggregateRuntimeParityCacheUsage(scenarios, "max"),
       codex: aggregateRuntimeParityCacheUsage(scenarios, "codex"),
     },
     pass: failures.length === 0 && failedScenarios === 0,
@@ -563,7 +563,7 @@ function formatRuntimeCacheMisses(diagnostics: RuntimeParityCacheDiagnostics | u
 
 export function renderQaRuntimeParityMarkdownReport(report: QaRuntimeParityReport): string {
   const lines = [
-    `# Aurotrone Runtime Parity Report — ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
+    `# Max Runtime Parity Report — ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
     "",
     `- Compared at: ${report.comparedAt}`,
     `- Provider mode: ${report.providerMode ?? "unknown"}`,
@@ -588,14 +588,14 @@ export function renderQaRuntimeParityMarkdownReport(report: QaRuntimeParityRepor
     "",
     "| Runtime | Gross input | Uncached input | Cached input | Cache writes | Output | Total tokens | Cache hit |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    `| aurotrone | ${formatRuntimeCacheCount(report.usage.aurotrone?.grossInputTokens)} | ${formatRuntimeCacheCount(report.usage.aurotrone?.uncachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.aurotrone?.cachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.aurotrone?.cacheWriteTokens)} | ${formatRuntimeCacheCount(report.usage.aurotrone?.outputTokens)} | ${formatRuntimeCacheCount(report.usage.aurotrone?.totalTokens)} | ${formatRuntimeCacheHitPercent(report.usage.aurotrone?.cacheHitPercent)} |`,
+    `| max | ${formatRuntimeCacheCount(report.usage.max?.grossInputTokens)} | ${formatRuntimeCacheCount(report.usage.max?.uncachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.max?.cachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.max?.cacheWriteTokens)} | ${formatRuntimeCacheCount(report.usage.max?.outputTokens)} | ${formatRuntimeCacheCount(report.usage.max?.totalTokens)} | ${formatRuntimeCacheHitPercent(report.usage.max?.cacheHitPercent)} |`,
     `| codex | ${formatRuntimeCacheCount(report.usage.codex?.grossInputTokens)} | ${formatRuntimeCacheCount(report.usage.codex?.uncachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.codex?.cachedInputTokens)} | ${formatRuntimeCacheCount(report.usage.codex?.cacheWriteTokens)} | ${formatRuntimeCacheCount(report.usage.codex?.outputTokens)} | ${formatRuntimeCacheCount(report.usage.codex?.totalTokens)} | ${formatRuntimeCacheHitPercent(report.usage.codex?.cacheHitPercent)} |`,
     "",
     "## Runtime Timing",
     "",
     "| Runtime | Total wall time | p50 per scenario | p90 per scenario |",
     "| --- | ---: | ---: | ---: |",
-    `| aurotrone | ${formatRuntimeWallClockMs(report.timing.aurotrone.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.aurotrone.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.aurotrone.p90WallClockMs)} |`,
+    `| max | ${formatRuntimeWallClockMs(report.timing.max.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.max.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.max.p90WallClockMs)} |`,
     `| codex | ${formatRuntimeWallClockMs(report.timing.codex.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.codex.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.codex.p90WallClockMs)} |`,
     "",
     `- Faster runtime: ${formatRuntimeSpeedComparison(report.timing)}`,
@@ -607,7 +607,7 @@ export function renderQaRuntimeParityMarkdownReport(report: QaRuntimeParityRepor
       "",
       "| Runtime | Total bootstrap | p50 per scenario | p90 per scenario |",
       "| --- | ---: | ---: | ---: |",
-      `| aurotrone | ${formatRuntimeWallClockMs(report.timing.bootstrap.aurotrone.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.aurotrone.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.aurotrone.p90WallClockMs)} |`,
+      `| max | ${formatRuntimeWallClockMs(report.timing.bootstrap.max.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.max.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.max.p90WallClockMs)} |`,
       `| codex | ${formatRuntimeWallClockMs(report.timing.bootstrap.codex.totalWallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.codex.p50WallClockMs)} | ${formatRuntimeWallClockMs(report.timing.bootstrap.codex.p90WallClockMs)} |`,
       "",
     );
@@ -618,33 +618,33 @@ export function renderQaRuntimeParityMarkdownReport(report: QaRuntimeParityRepor
   lines.push("## Scenario Comparison", "");
   for (const scenario of report.scenarios) {
     const usageNotApplicable = scenario.runtimeParityUsage.expectation === "not-applicable";
-    const aurotroneTokens = usageNotApplicable ? "N/A" : String(scenario.aurotroneTokens);
+    const maxTokens = usageNotApplicable ? "N/A" : String(scenario.maxTokens);
     const codexTokens = usageNotApplicable ? "N/A" : String(scenario.codexTokens);
     lines.push(`### ${scenario.name}`, "");
     lines.push(`- status: ${scenario.status}`);
     lines.push(`- drift: ${scenario.drift}`);
     lines.push(
-      `- aurotrone: ${scenario.aurotroneStatus} (${scenario.aurotroneToolCalls} tool calls, ${aurotroneTokens} tokens)`,
+      `- max: ${scenario.maxStatus} (${scenario.maxToolCalls} tool calls, ${maxTokens} tokens)`,
     );
     lines.push(
       `- codex: ${scenario.codexStatus} (${scenario.codexToolCalls} tool calls, ${codexTokens} tokens)`,
     );
     lines.push(
-      `- wall time: aurotrone ${formatRuntimeWallClockMs(scenario.aurotroneWallClockMs)}; codex ${formatRuntimeWallClockMs(scenario.codexWallClockMs)}; ${formatRuntimeSpeedComparison(scenario)}`,
+      `- wall time: max ${formatRuntimeWallClockMs(scenario.maxWallClockMs)}; codex ${formatRuntimeWallClockMs(scenario.codexWallClockMs)}; ${formatRuntimeSpeedComparison(scenario)}`,
     );
     if (
-      scenario.aurotroneBootstrapWallClockMs !== undefined ||
+      scenario.maxBootstrapWallClockMs !== undefined ||
       scenario.codexBootstrapWallClockMs !== undefined
     ) {
       lines.push(
-        `- gateway bootstrap (excluded): aurotrone ${formatRuntimeWallClockMs(scenario.aurotroneBootstrapWallClockMs ?? null)}; codex ${formatRuntimeWallClockMs(scenario.codexBootstrapWallClockMs ?? null)}`,
+        `- gateway bootstrap (excluded): max ${formatRuntimeWallClockMs(scenario.maxBootstrapWallClockMs ?? null)}; codex ${formatRuntimeWallClockMs(scenario.codexBootstrapWallClockMs ?? null)}`,
       );
     }
     lines.push(
-      `- prompt cache: aurotrone ${formatRuntimeCacheHitPercent(scenario.aurotroneUsage?.cacheHitPercent)} (${formatRuntimeCacheCount(scenario.aurotroneUsage?.cachedInputTokens)} cached, ${formatRuntimeCacheCount(scenario.aurotroneUsage?.uncachedInputTokens)} uncached input); codex ${formatRuntimeCacheHitPercent(scenario.codexUsage?.cacheHitPercent)} (${formatRuntimeCacheCount(scenario.codexUsage?.cachedInputTokens)} cached, ${formatRuntimeCacheCount(scenario.codexUsage?.uncachedInputTokens)} uncached input)`,
+      `- prompt cache: max ${formatRuntimeCacheHitPercent(scenario.maxUsage?.cacheHitPercent)} (${formatRuntimeCacheCount(scenario.maxUsage?.cachedInputTokens)} cached, ${formatRuntimeCacheCount(scenario.maxUsage?.uncachedInputTokens)} uncached input); codex ${formatRuntimeCacheHitPercent(scenario.codexUsage?.cacheHitPercent)} (${formatRuntimeCacheCount(scenario.codexUsage?.cachedInputTokens)} cached, ${formatRuntimeCacheCount(scenario.codexUsage?.uncachedInputTokens)} uncached input)`,
     );
     lines.push(
-      `- post-warm cache misses: aurotrone ${formatRuntimeCacheMisses(scenario.aurotroneCacheDiagnostics)}; codex ${formatRuntimeCacheMisses(scenario.codexCacheDiagnostics)}`,
+      `- post-warm cache misses: max ${formatRuntimeCacheMisses(scenario.maxCacheDiagnostics)}; codex ${formatRuntimeCacheMisses(scenario.codexCacheDiagnostics)}`,
     );
     if (scenario.runtimeParityUsage.expectation === "not-applicable") {
       lines.push(`- assistant-message usage: N/A (${scenario.runtimeParityUsage.reason})`);

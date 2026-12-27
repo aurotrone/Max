@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { getControlUiContextHandle } from "../test-helpers/control-ui-e2e-context.ts";
@@ -44,7 +44,7 @@ suite.define(() => {
       await suite.withPage(
         setupContext({ viewport: { width: 390, height: 844 } }),
         async ({ page }) => {
-          const message = "Aurotrone setup is already in progress; try again when it finishes.";
+          const message = "Max setup is already in progress; try again when it finishes.";
           const gateway = await installSetupGateway(page, {
             featureMethods: [rpc.detect, rpc.activate, rpc.next, rpc.cancel],
             methodResponses: {
@@ -90,10 +90,10 @@ suite.define(() => {
           );
           const toast = page
             .getByRole("dialog", { name: "Available models" })
-            .locator("aurotrone-toast-host")
+            .locator("max-toast-host")
             .getByRole("alert");
           await toast.filter({ hasText: message }).waitFor();
-          expect(await page.locator(".model-setup__dialogs aurotrone-modal-dialog").count()).toBe(0);
+          expect(await page.locator(".model-setup__dialogs max-modal-dialog").count()).toBe(0);
           expect(await page.getByRole("alert").filter({ hasText: message }).count()).toBe(1);
           if (entry === "manual") {
             expect(await key.inputValue()).toBe("synthetic-refused-draft");
@@ -250,7 +250,7 @@ suite.define(() => {
             ? { kind: "api-key", authChoice: "openai", apiKey: "invalid-test-key" }
             : { kind: "provider-auto:local", modelRef: "local/model-5" },
         );
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         const progress = dialog.getByRole("status");
         await progress.waitFor();
         expect(await progress.count()).toBe(1);
@@ -327,8 +327,8 @@ suite.define(() => {
             agentId: "main",
             sessionId: expect.any(String),
           });
-          await expectCount(page.locator("aurotrone-modal-dialog"), 1);
-          const dialog = page.locator("aurotrone-modal-dialog");
+          await expectCount(page.locator("max-modal-dialog"), 1);
+          const dialog = page.locator("max-modal-dialog");
           const progress = dialog.getByRole("status");
           await progress.waitFor();
           expect.soft(await viewportIntersection(progress)).toBeGreaterThan(0.99);

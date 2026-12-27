@@ -232,7 +232,7 @@ it.each(["local", "owner", "member", "unavailable", "sender", "linked", "v2", "d
     const request = cronRpc({
       "cron.list": () => cronListResponse([job]),
       "cron.get": () => job,
-      "aurotroneId.status": () => {
+      "maxId.status": () => {
         if (kind === "unavailable") {
           throw new Error("Unavailable");
         }
@@ -253,13 +253,13 @@ it.each(["local", "owner", "member", "unavailable", "sender", "linked", "v2", "d
     await page.settle();
     const banner = page.querySelector('[data-test-id="cron-transfer-pending"]')?.textContent;
     if (kind === "v2" || kind === "denied") {
-      expect(request.mock.calls.some(([method]) => method === "aurotroneId.status")).toBe(false);
+      expect(request.mock.calls.some(([method]) => method === "maxId.status")).toBe(false);
     }
     if (kind === "unavailable") {
-      expect(banner).toContain("Couldn’t verify your Aurotrone ID");
-      expect(banner).not.toContain("connect as the Aurotrone ID owner");
+      expect(banner).toContain("Couldn’t verify your Max ID");
+      expect(banner).not.toContain("connect as the Max ID owner");
     } else if (kind !== "owner") {
-      expect(banner).toContain("connect as the Aurotrone ID owner");
+      expect(banner).toContain("connect as the Max ID owner");
       expect(banner).not.toContain("Reopen this automation");
     }
     const button = () =>
@@ -732,7 +732,7 @@ it("waits for a full read of the saved Shared offer before allowing acceptance",
       failed = true;
       return saved;
     },
-    "aurotroneId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
+    "maxId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
   });
   const { page, gateway } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
   page.selectJob(job, undefined, true);
@@ -743,7 +743,7 @@ it("waits for a full read of the saved Shared offer before allowing acceptance",
   const accept = () => page.querySelector('[data-test-id="cron-accept-transfer"]');
   await page.settle();
   expect(accept()).toBeNull();
-  expect(request.mock.calls.some(([method]) => method === "aurotroneId.status")).toBe(false);
+  expect(request.mock.calls.some(([method]) => method === "maxId.status")).toBe(false);
   failed = false;
   current = { ...saved, canAcceptTransfer: true };
   emitEvent(gateway);
@@ -768,7 +768,7 @@ it("refreshes Shared eligibility at the same revision and retires it on reconnec
   const request = cronRpc({
     "cron.list": () => cronListResponse([current]),
     "cron.get": () => (reconnecting ? next.promise : current),
-    "aurotroneId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
+    "maxId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
   });
   const { gateway, page } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
   page.selectJob(offer);
@@ -805,7 +805,7 @@ it.each(["alex", "gateway-owner", "sam"])(
         current = { ...job, ownerProfileId: viewer, configRevision: sender ? "same" : "accepted" };
         return current;
       },
-      "aurotroneId.status": () => ({
+      "maxId.status": () => ({
         channel: "tunnel",
         owner: true,
         connection: { kind: "owner" },
@@ -869,7 +869,7 @@ it.each(["accept", "cancel", "reopen", "navigate", "access loss"])(
       "cron.list": () => cronListResponse([current, other]),
       "cron.get": () => (scenario === "navigate" ? other : current),
       "cron.update": () => pending.promise,
-      "aurotroneId.status": () => ({
+      "maxId.status": () => ({
         channel: "tunnel",
         owner: true,
         connection: { kind: "owner" },
@@ -949,7 +949,7 @@ it.each(["refresh", "selection"])(
     const request = cronRpc({
       "cron.list": () => cronListResponse([first, second]),
       "cron.get": () => first,
-      "aurotroneId.status": status,
+      "maxId.status": status,
     });
     const { gateway, page } = await mountOwner(request, "gateway-owner", 2, ["operator.admin"]);
     page.selectJob(first);
@@ -990,7 +990,7 @@ it.each(["verified", "unavailable"])(
     const request = cronRpc({
       "cron.list": () => cronListResponse([job]),
       "cron.get": () => job,
-      "aurotroneId.status": status,
+      "maxId.status": status,
     });
     const { gateway, page } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
     page.selectJob(job);
@@ -1005,7 +1005,7 @@ it.each(["verified", "unavailable"])(
     }
     await waitForCronPage(() => expect(status).toHaveBeenCalledTimes(2));
     await page.settle();
-    expect(page.textContent).toContain("connect as the Aurotrone ID owner");
+    expect(page.textContent).toContain("connect as the Max ID owner");
     expect(page.textContent).not.toContain("Reopen this automation");
     expect(page.querySelector('[data-test-id="cron-accept-transfer"]')).toBeNull();
   },

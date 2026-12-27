@@ -68,7 +68,7 @@ describe("same-origin browser bootstrap recovery", () => {
     await vi.waitFor(() => expect(store.clients).toHaveLength(2));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/operator/.well-known/aurotrone/browser-bootstrap",
+      "/operator/.well-known/max/browser-bootstrap",
       expect.objectContaining({
         credentials: "same-origin",
         redirect: "error",

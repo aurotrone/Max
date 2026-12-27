@@ -3,7 +3,7 @@ import { readInterSessionPromptEnvelope } from "../sessions/input-provenance.js"
 type CliSessionContentDriftReason = "system-prompt" | "prompt-tools";
 
 const CLI_SESSION_DRIFT_NOTE_PREFIX =
-  "Aurotrone resumed this CLI session after prompt content changed.";
+  "Max resumed this CLI session after prompt content changed.";
 
 export function buildCliSessionDriftNote(reasons: readonly CliSessionContentDriftReason[]): string {
   return `${CLI_SESSION_DRIFT_NOTE_PREFIX} Follow the current turn's instructions; changed=${reasons.join(",")}.`;

@@ -168,7 +168,7 @@ describe("createScopedVitestConfig", () => {
   });
 
   it("intersects a watch-mode directory target with project ownership", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-vitest-scoped-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-vitest-scoped-"));
     try {
       const includeFile = path.join(tempDir, "include.json");
       fs.writeFileSync(includeFile, JSON.stringify(["src/gateway/**/*.test.ts"]), "utf8");
@@ -176,7 +176,7 @@ describe("createScopedVitestConfig", () => {
       const config = createScopedVitestConfig(["src/gateway/**/*server*.test.ts"], {
         dir: "src/gateway",
         env: {
-          AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
+          MAX_VITEST_INCLUDE_FILE: includeFile,
         },
         intersectIncludeFile: true,
       });
@@ -188,7 +188,7 @@ describe("createScopedVitestConfig", () => {
   });
 
   it("keeps shared gateway include files inside their actual child projects", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-vitest-scoped-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-vitest-scoped-"));
     try {
       const includeFile = path.join(tempDir, "include.json");
       fs.writeFileSync(
@@ -196,7 +196,7 @@ describe("createScopedVitestConfig", () => {
         JSON.stringify(["src/gateway/server.node-pairing-ssh-verify.test.ts"]),
         "utf8",
       );
-      const env = { AUROTRONE_VITEST_INCLUDE_FILE: includeFile };
+      const env = { MAX_VITEST_INCLUDE_FILE: includeFile };
 
       expect(requireTestConfig(createGatewayServerVitestConfig(env)).include).toEqual([
         "server.node-pairing-ssh-verify.test.ts",
@@ -360,11 +360,11 @@ describe("scoped vitest configs", () => {
   ])(
     "discovers current and new $root watch files once across database owners",
     async ({ root, createOwner, workerFiles, names, existing, createWorker }) => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-worker-watch-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-worker-watch-"));
       try {
         const includeFile = path.join(tempDir, "include.json");
         fs.writeFileSync(includeFile, JSON.stringify([`${root}/**/*.test.ts`]));
-        const env = { AUROTRONE_VITEST_INCLUDE_FILE: includeFile };
+        const env = { MAX_VITEST_INCLUDE_FILE: includeFile };
         const owner = createOwner(env);
         const aggregate = createDatabaseWorkerWatchVitestConfig(
           owner,
@@ -393,7 +393,7 @@ describe("scoped vitest configs", () => {
         expect(projects[0]?.maxWorkers).toBe(owner.test?.maxWorkers);
         const workerConfig = await resolveConfig(
           { config: false },
-          createWorker({ ...env, AUROTRONE_VITEST_INCLUDE_FILE: undefined }),
+          createWorker({ ...env, MAX_VITEST_INCLUDE_FILE: undefined }),
         );
         expect(projects[1]?.maxWorkers).toBe(workerConfig.test.maxWorkers);
 
@@ -508,7 +508,7 @@ describe("scoped vitest configs", () => {
       ["extensions/workboard/browser/catalog.test.ts", true],
       ["extensions/workboard/browser/native.browser.test.ts", false],
     ] as const;
-    const tempDir = tempDirs.make("aurotrone-ui-scoped-");
+    const tempDir = tempDirs.make("max-ui-scoped-");
     for (const [file] of files) {
       const target = path.join(tempDir, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });

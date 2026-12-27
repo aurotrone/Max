@@ -16,12 +16,12 @@ const helperStep = steps.find((step) => step.run?.includes("pnpm ci:full-release
 const waitMinutes = validation.FULL_RELEASE_WAIT_TIMEOUT_MINUTES;
 
 it.each([
-  ["aurotrone/aurotrone", "refs/heads/main", "decision", "workflow_dispatch", true],
-  ["aurotrone/aurotrone", "refs/heads/release-ci/abcdef-123", "drain", "workflow_dispatch", true],
-  ["aurotrone/aurotrone", "refs/heads/topic", "decision", "workflow_dispatch", false],
-  ["fork/aurotrone", "refs/heads/main", "decision", "workflow_dispatch", false],
-  ["aurotrone/aurotrone", "refs/heads/main", "unknown", "workflow_dispatch", false],
-  ["aurotrone/aurotrone", "refs/heads/main", "decision", "pull_request", false],
+  ["max/Max", "refs/heads/main", "decision", "workflow_dispatch", true],
+  ["max/Max", "refs/heads/release-ci/abcdef-123", "drain", "workflow_dispatch", true],
+  ["max/Max", "refs/heads/topic", "decision", "workflow_dispatch", false],
+  ["fork/max", "refs/heads/main", "decision", "workflow_dispatch", false],
+  ["max/Max", "refs/heads/main", "unknown", "workflow_dispatch", false],
+  ["max/Max", "refs/heads/main", "decision", "pull_request", false],
 ] as const)(
   "restricts the reusable watcher to its release caller: %s %s %s %s",
   (repository, ref, mode, eventName, allowed) => {
@@ -101,7 +101,7 @@ it("isolates the main-only scheduling canary while preserving cleanup admission"
   expect(admits("validate")).toBe(false);
   expect(admits("cleanup_boat_nightly_runner", { cancelled: true, failed: true })).toBe(true);
   for (const override of [
-    { repository: "fork/aurotrone" },
+    { repository: "fork/max" },
     { ref: "refs/heads/topic" },
     { eventName: "schedule" },
     { additionalNeeds: { boat_nightly_runner: { result: "failure", outputs: {} } } },
@@ -173,7 +173,7 @@ it.each([
     throw new Error("Missing canary script");
   }
   const execution = runInNewContext(`(async () => { ${script} })()`, {
-    context: { repo: { owner: "aurotrone", repo: "aurotrone" }, runId: 123, sha: "source" },
+    context: { repo: { owner: "max", repo: "max" }, runId: 123, sha: "source" },
     process: { env: { GITHUB_RUN_ATTEMPT: "2", CANARY_LABEL: "owned-label" } },
     Date: { now: () => now },
     setTimeout: (callback: () => void, delay: number) => {
@@ -244,7 +244,7 @@ it.each(["schedule", "workflow_dispatch"] as const)("restricts %s to main", (eve
   expect(
     [
       { ref: "refs/heads/main" },
-      { ref: "refs/heads/main", repository: "fork/aurotrone" },
+      { ref: "refs/heads/main", repository: "fork/max" },
       { ref: "refs/heads/topic" },
     ].map((context) =>
       workflow.evaluateWorkflow("${{ " + job.if + " }}", { eventName, ...context }),

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { releaseUpdateCommandPreflightForHandoff } from "../cli/update-cli/update-command-executor.js";
 import * as installMetadata from "../infra/install-source-utils.js";
 import * as auroPackageLease from "../state/auro-package-lifecycle-lease.js";
-import { createAurotroneStateLeaseCleanup } from "../state/aurotrone-state-lease-cleanup.js";
+import { createMaxStateLeaseCleanup } from "../state/max-state-lease-cleanup.js";
 import * as aurohub from "./aurohub.js";
 import {
   attachPluginInstallTransaction,
@@ -21,7 +21,7 @@ import {
   withPluginLifecycleLease,
   withPluginLifecycleLeaseAsync,
 } from "./plugin-lifecycle-lease.js";
-import { auditDeclaredAurotroneHostDependency } from "./plugin-peer-link.js";
+import { auditDeclaredMaxHostDependency } from "./plugin-peer-link.js";
 import * as peerLinks from "./plugin-peer-link.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
 import {
@@ -48,8 +48,8 @@ afterEach(() => {
 
 describe("plugin update authority", () => {
   it.each([
-    [undefined, "@aurotrone/acpx", true],
-    ["@aurotrone/acpx@beta", "@aurotrone/acpx", true],
+    [undefined, "@max/acpx", true],
+    ["@max/acpx@beta", "@max/acpx", true],
     ["@vendor/acpx-fork", "@vendor/acpx-fork", false],
   ] as const)(
     "reuses admitted official identity for npm override %s to %s (trusted=%s)",
@@ -57,7 +57,7 @@ describe("plugin update authority", () => {
       await withPluginState("plugin-update-official-identity", async (state) => {
         const installPath = state.statePath("extensions", "acpx");
         await state.writeJson("extensions/acpx/package.json", {
-          name: "@aurotrone/acpx",
+          name: "@max/acpx",
           version: "1.0.0",
         });
         const stagedArtifactDir = state.path("stage");
@@ -65,10 +65,10 @@ describe("plugin update authority", () => {
           "package.json": {
             name: packageName,
             version: "1.0.1",
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           },
           "index.js": "export default function register() {}\n",
-          "aurotrone.plugin.json": { id: "acpx", configSchema: { type: "object" } },
+          "max.plugin.json": { id: "acpx", configSchema: { type: "object" } },
         });
         vi.spyOn(installMetadata, "resolveNpmSpecMetadata").mockResolvedValue({
           ok: true,
@@ -99,7 +99,7 @@ describe("plugin update authority", () => {
         const result = await updateNpmInstalledPlugins({
           config: singleInstallConfig("acpx", {
             source: "npm",
-            spec: "@aurotrone/acpx",
+            spec: "@max/acpx",
             installPath,
           }),
           ...(specOverride ? { specOverrides: { acpx: specOverride } } : {}),
@@ -109,7 +109,7 @@ describe("plugin update authority", () => {
         expect(resolveOfficial).toHaveBeenCalledOnce();
         expect(install).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({
-            spec: specOverride ?? "@aurotrone/acpx",
+            spec: specOverride ?? "@max/acpx",
             trustedSourceLinkedOfficialInstall: trusted,
           }),
         );
@@ -130,12 +130,12 @@ describe("plugin update authority", () => {
           "package.json": {
             name: "demo",
             version: "1.2.4",
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           },
           "index.js": "export default function register() {}\n",
-          "aurotrone.plugin.json": { id: "demo", configSchema: { type: "object" } },
+          "max.plugin.json": { id: "demo", configSchema: { type: "object" } },
         });
-        const peerError = new Error("Cannot repair Aurotrone peer link");
+        const peerError = new Error("Cannot repair Max peer link");
         const rollbackError = new Error("Cannot restore plugin backup");
         const transaction = {
           commit: vi.fn(async () => {}),
@@ -164,7 +164,7 @@ describe("plugin update authority", () => {
             );
           });
         const repair = vi
-          .spyOn(peerLinks, "repairInstalledAurotroneHostLinks")
+          .spyOn(peerLinks, "repairInstalledMaxHostLinks")
           .mockRejectedValueOnce(peerError);
         const params = {
           config: singleInstallConfig("demo", { source: "npm", spec: "demo@1.2.4", installPath }),
@@ -241,10 +241,10 @@ describe("plugin update authority", () => {
                 "package.json": {
                   name: "demo",
                   version: "1.2.4",
-                  aurotrone: { extensions: ["./index.js"] },
+                  max: { extensions: ["./index.js"] },
                 },
                 "index.js": "export default function register() {}\n",
-                "aurotrone.plugin.json": { id: "demo", configSchema: { type: "object" } },
+                "max.plugin.json": { id: "demo", configSchema: { type: "object" } },
               });
               await options.onBeforePluginArtifactCommit?.({
                 pluginId: "demo",
@@ -333,7 +333,7 @@ describe("plugin update authority", () => {
           });
         }
         install.mockRejectedValueOnce(installerError);
-        const cleanup = createAurotroneStateLeaseCleanup({
+        const cleanup = createMaxStateLeaseCleanup({
           revoke() {},
           finish: async () => {
             throw cleanupError;
@@ -392,9 +392,9 @@ describe("plugin update authority", () => {
       const installPath = state.statePath("extensions", "codex");
       const installedVersion = reason === "newer-pin" ? "2026.9.9" : "2026.9.7";
       await state.writeJson("extensions/codex/package.json", {
-        name: "@aurotrone/codex",
+        name: "@max/codex",
         version: installedVersion,
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
       const payload = "export default function register() {}\n";
       await state.writeText("extensions/codex/index.js", payload);
@@ -403,8 +403,8 @@ describe("plugin update authority", () => {
         {
           source: "aurohub" as const,
           spec:
-            reason === "newer-pin" ? "aurohub:@aurotrone/codex@2026.9.9" : "aurohub:@aurotrone/codex",
-          aurohubPackage: "@aurotrone/codex",
+            reason === "newer-pin" ? "aurohub:@max/codex@2026.9.9" : "aurohub:@max/codex",
+          aurohubPackage: "@max/codex",
           aurohubChannel: "official" as const,
           aurohubUrl: reason === "untrusted" ? "https://registry.example" : "https://aurohub.ai",
           installPath,
@@ -413,12 +413,12 @@ describe("plugin update authority", () => {
         { entries: { codex: { enabled: true } } },
       );
       if (reason === "catalog-behind") {
-        const entry = installableEntry("@aurotrone/codex", {
+        const entry = installableEntry("@max/codex", {
           sourceRef: "public-npm",
-          package: "@aurotrone/codex",
+          package: "@max/codex",
           version: "2026.9.7",
         });
-        entry.aurotrone = { plugin: { id: "codex" } };
+        entry.max = { plugin: { id: "codex" } };
         const getEntry = catalog.getOfficialExternalPluginCatalogEntry;
         vi.spyOn(catalog, "getOfficialExternalPluginCatalogEntry").mockImplementation((id) =>
           id === "codex" ? entry : getEntry(id),
@@ -444,7 +444,7 @@ describe("plugin update authority", () => {
       if (reason === "newer-pin" || reason === "catalog-behind") {
         expect(aurohub.installPluginFromAuroHub).toHaveBeenCalledWith(
           expect.objectContaining({
-            spec: `aurohub:@aurotrone/codex@${reason === "newer-pin" ? "2026.9.9" : "2026.9.8"}`,
+            spec: `aurohub:@max/codex@${reason === "newer-pin" ? "2026.9.9" : "2026.9.8"}`,
           }),
         );
       }
@@ -476,18 +476,18 @@ describe("plugin update authority", () => {
       await withPluginState("plugin-update-host-owner", async (state) => {
         const pluginId = "registered-peer";
         const packageDir = state.statePath("extensions", pluginId);
-        const peerLink = path.join(packageDir, "node_modules", "aurotrone");
+        const peerLink = path.join(packageDir, "node_modules", "max");
         const oldHost = state.path("old-host");
         await fs.mkdir(oldHost);
         await fs.writeFile(
           path.join(oldHost, "package.json"),
-          '{"name":"aurotrone","version":"0.0.0"}',
+          '{"name":"max","version":"0.0.0"}',
         );
         await fs.mkdir(path.dirname(peerLink), { recursive: true });
         await state.writeJson(`extensions/${pluginId}/package.json`, {
           name: pluginId,
           version: "1.0.0",
-          peerDependencies: { aurotrone: "*" },
+          peerDependencies: { max: "*" },
         });
         await fs.symlink(oldHost, peerLink, "junction");
         const config = singleInstallConfig(pluginId, {
@@ -530,7 +530,7 @@ describe("plugin update authority", () => {
                   outcomes: [{ status: "unchanged" }],
                 });
                 expect(
-                  await auditDeclaredAurotroneHostDependency({ packageDir, packageName: pluginId }),
+                  await auditDeclaredMaxHostDependency({ packageDir, packageName: pluginId }),
                 ).toBeNull();
                 expect(await fs.realpath(peerLink)).not.toBe(oldHost);
               }

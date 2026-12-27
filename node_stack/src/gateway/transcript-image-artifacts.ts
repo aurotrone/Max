@@ -1,5 +1,5 @@
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readTranscriptDisplayPosition } from "../chat/transcript-display-position.js";
 import { ASSISTANT_DISPLAY_CONTENT_FIELD } from "../shared/assistant-display-content.js";
 
@@ -14,7 +14,7 @@ type TranscriptImageReference = {
 };
 
 function imageReference(message: Record<string, unknown>, contentIndex: number) {
-  const metadata = asOptionalRecord(message["__aurotrone"]);
+  const metadata = asOptionalRecord(message["__max"]);
   const position = readTranscriptDisplayPosition(metadata?.transcriptPosition);
   const messageId = metadata?.id;
   const messageSeq = asPositiveSafeInteger(metadata?.seq);

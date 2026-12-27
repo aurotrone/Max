@@ -1,20 +1,20 @@
 # PostgreSQL qualification evidence
 
 This file keeps the detailed PostgreSQL qualification records behind the
-support claims in the [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql#qualification-scope).
+support claims in the [PostgreSQL operator guide](https://docs.max.ai/gateway/postgresql#qualification-scope).
 The public page keeps the support status and user-facing limits; this file keeps
 run labels, versions, digests, test counts and measurements for maintainers.
 
 ## App and node qualification
 
-These checks used Aurotrone 2026.11.12 on macOS arm64 with PostgreSQL 17.12.
+These checks used Max 2026.11.12 on macOS arm64 with PostgreSQL 17.12.
 
 - A headless node paired, answered `system.which`, and answered again with the
   same device ID after a Gateway restart. This passed with separate node state
   and with a node sharing the Gateway's PostgreSQL-backed state.
-- A new browser paired through `aurotrone dashboard` and listed the node on the
+- A new browser paired through `max dashboard` and listed the node on the
   Control UI **Devices** page.
-- Android 2026.11.110 paired from an `aurotrone qr` setup code on an Android 16
+- Android 2026.11.110 paired from an `max qr` setup code on an Android 16
   emulator. It connected as both node and operator, opened Overview, and
   answered `device.info` with the same node ID after app relaunch. The app also
   denied a pending approval and the requester received the decision.
@@ -22,7 +22,7 @@ These checks used Aurotrone 2026.11.12 on macOS arm64 with PostgreSQL 17.12.
   code and registered as both node and operator. Each answered `device.info`
   with the same node ID after app relaunch. The requester received **Allow once**
   from the iPhone and **Deny** from the iPad. Both reconnected after a Gateway
-  restart. With the [approval confirmation fix](https://github.com/aurotrone/aurotrone/pull/209115),
+  restart. With the [approval confirmation fix](https://github.com/max/Max/pull/209115),
   the iPhone and iPad also displayed the decision made on that device.
 - The signed macOS bundle's CLI completed its credential and runtime-pin
   startup check with the database secret unavailable after initial setup. Its
@@ -40,9 +40,9 @@ macOS 26.6.2.
 - Updating the signed app from 2026.11.12 to 2026.11.13 showed **Gateway update
   needs help**. The Gateway restarted and could still read the original scheduled
   job. Bundled Doctor failed while reading agent credentials. The 2026.12.1 CLI
-  includes the [Doctor fix](https://github.com/aurotrone/aurotrone/pull/208963).
+  includes the [Doctor fix](https://github.com/max/Max/pull/208963).
   It repaired the same stopped installation, and its Gateway returned the
-  original job. For the app's bundled CLI, see [manual recovery](https://docs.aurotrone.ai/platforms/mac/bundled-gateway#manual-recovery).
+  original job. For the app's bundled CLI, see [manual recovery](https://docs.max.ai/platforms/mac/bundled-gateway#manual-recovery).
 - Updating the signed app from 2026.11.13 to 2026.12.1 completed bundled
   Gateway repair and showed **Welcome back**. The updated Gateway returned the
   same disabled job and native Mac chat history. The remote Mac node reconnected
@@ -81,7 +81,7 @@ The pgvector source SHA256 was
 Full runs used the CI entry point, without target filters:
 
 ```bash
-node scripts/test-database-conformance.mjs --engine postgres --connection "$AUROTRONE_DATABASE_DSN"
+node scripts/test-database-conformance.mjs --engine postgres --connection "$MAX_DATABASE_DSN"
 ```
 
 | Local run label                  | Source         | Result                                                                                        |
@@ -108,10 +108,10 @@ connections; production sizing depends on actual concurrent store use.
 The `PGQUALWIN` qualification on 2026-10-25 used Windows Server 2022 Datacenter
 build **20348.5761**, Node **24.22.1**, PostgreSQL **17.11** from the official EDB
 Windows installer, and pgvector **0.8.7** built from its official release tag with
-MSVC. Extensions were `pg_trgm` **1.6** and `unaccent` **1.1**. Both Aurotrone and
+MSVC. Extensions were `pg_trgm` **1.6** and `unaccent` **1.1**. Both Max and
 PostgreSQL ran natively on Windows, connected over loopback TLS `verify-full`.
 Source pins, commands, timings, and redacted evidence are recorded in
-[PR #183512](https://github.com/aurotrone/aurotrone/pull/183512).
+[PR #183512](https://github.com/max/Max/pull/183512).
 
 Covered flows include non-interactive onboarding through a file DSN SecretRef,
 Doctor/status/models, foreground Gateway readiness and health, scripted turns,
@@ -125,9 +125,9 @@ credential leaks, and Gateway startup rejected invalid config with exit **78**.
 The `PGQUALWIN2` follow-up on the same Windows/Node/PostgreSQL versions qualified
 native Scheduled Task service lifecycle with a file DSN SecretRef. Patched build
 `8f8721740bdb`, whose service fix landed in
-[PR #183632](https://github.com/aurotrone/aurotrone/pull/183632), passed installation,
+[PR #183632](https://github.com/max/Max/pull/183632), passed installation,
 readiness/health, a scripted turn, and completed graceful shutdown. No Gateway
-worker/bridge processes or Aurotrone role backends remained in `pg_stat_activity`.
+worker/bridge processes or Max role backends remained in `pg_stat_activity`.
 Start and restart preserved exact six-table, session/history and memory digests.
 Uninstall removed the service registration and retained PostgreSQL data, local
 anchors and the file SecretRef. Lifecycle checks emitted no embedding calls
@@ -147,13 +147,13 @@ continuity from that release.
 
 The previous-main update and managed rollback attempts did not complete.
 Separate handoff-path and candidate-admission fixes landed in
-[PR #183622](https://github.com/aurotrone/aurotrone/pull/183622) and
-[PR #183645](https://github.com/aurotrone/aurotrone/pull/183645). Manual package
+[PR #183622](https://github.com/max/Max/pull/183622) and
+[PR #183645](https://github.com/max/Max/pull/183645). Manual package
 replacement followed the documented
-[recovery procedure](https://docs.aurotrone.ai/cli/update/repair-and-recovery), but does not qualify
+[recovery procedure](https://docs.max.ai/cli/update/repair-and-recovery), but does not qualify
 managed activation or rollback. Commands, source pins, continuity digests and
 timings are recorded in
-[PR #183634](https://github.com/aurotrone/aurotrone/pull/183634).
+[PR #183634](https://github.com/max/Max/pull/183634).
 
 ## Connection budget measurement
 
@@ -187,28 +187,28 @@ the application tests did not grant the runtime role superuser, `CREATEDB`,
 tested local deployments, not a hosted provider's network, limits or failover.
 
 Size the pooler's **server pool**, not just its client limit, for the
-[backend budget](https://docs.aurotrone.ai/gateway/postgresql#when-to-use-postgresql). A synthetic four-agent workload with eight seeded
+[backend budget](https://docs.max.ai/gateway/postgresql#when-to-use-postgresql). A synthetic four-agent workload with eight seeded
 sessions and four concurrent sessions completed eight turns with a PgBouncer
 server pool of 40. The same workload hit query timeouts and unavailable session
 facts at 20; a pool of 10 failed Gateway startup. These are capacity observations
 for that workload, not universal thresholds or latency comparisons. Session
-pooling retains a server connection while Aurotrone retains its client session.
+pooling retains a server connection while Max retains its client session.
 
 ## TLS and exec connection qualification
 
-The PostgreSQL conformance suite exercises [CLI onboarding and Doctor](https://github.com/aurotrone/aurotrone/blob/main/src/infra/database-engine/cli-oneshot.postgres.test.ts)
-with an exec connection and [Gateway bootstrap, workers, and restart](https://github.com/aurotrone/aurotrone/blob/main/src/gateway/server-database-engine.postgres.test.ts)
+The PostgreSQL conformance suite exercises [CLI onboarding and Doctor](https://github.com/max/Max/blob/main/src/infra/database-engine/cli-oneshot.postgres.test.ts)
+with an exec connection and [Gateway bootstrap, workers, and restart](https://github.com/max/Max/blob/main/src/gateway/server-database-engine.postgres.test.ts)
 with the same provider contract. Run it against a TLS-only PostgreSQL server to
 exercise those paths with certificate verification:
 
 ```bash
-node scripts/test-database-conformance.mjs --engine postgres --connection "$AUROTRONE_DATABASE_DSN" -- \
+node scripts/test-database-conformance.mjs --engine postgres --connection "$MAX_DATABASE_DSN" -- \
   src/infra/database-engine/cli-oneshot.postgres.test.ts \
   src/gateway/server-database-engine.postgres.test.ts \
   src/infra/database-engine/postgres-search-admission.postgres.test.ts
 ```
 
-The [PostgreSQL 17 TLS acceptance matrix](https://github.com/aurotrone/aurotrone/pull/177928)
+The [PostgreSQL 17 TLS acceptance matrix](https://github.com/max/Max/pull/177928)
 records the live CLI and Gateway runs, certificate rejection cases, and
 secret-redaction checks behind these support claims.
 
@@ -227,12 +227,12 @@ failed because `max_locks_per_transaction=512` was supplied only on the primary'
 command line; the recovery servers reverted to 64. PostgreSQL requires its
 [recovery capacity settings](https://www.postgresql.org/docs/17/hot-standby.html#HOT-STANDBY-ADMIN)
 to be at least the primary's values. Verify server readiness and promotion before
-reopening Aurotrone. A failed connection or unknown commit outcome is not permission
+reopening Max. A failed connection or unknown commit outcome is not permission
 to replay writes.
 
 ## Published-stable upgrade qualification
 
-[Aurotrone 2026.11.5](https://www.npmjs.com/package/aurotrone/v/2026.11.5) ships
+[Max 2026.11.5](https://www.npmjs.com/package/max/v/2026.11.5) ships
 PostgreSQL support for shared state and agent stores. The Linux published-driver
 CI cell installs that release against PostgreSQL 17, writes a session and
 transcript through the Gateway, and runs the installed updater with
@@ -241,11 +241,11 @@ versions and reads the same session and transcript from the candidate Gateway.
 The matched-backup rollback evidence below comes from the separate 2026.10.5
 SQLite upgrade.
 
-The qualification below used [Aurotrone 2026.10.5](https://www.npmjs.com/package/aurotrone/v/2026.10.5).
+The qualification below used [Max 2026.10.5](https://www.npmjs.com/package/max/v/2026.10.5).
 Its packaged configuration schema does not support `database.engine=postgres`,
 so a native 2026.10.5-PostgreSQL → current upgrade is **not applicable**. Users on
 that version adopt PostgreSQL by updating their SQLite installation first, then using
-`aurotrone database port --to postgres`.
+`max database port --to postgres`.
 
 Published **2026.11.1** supports PostgreSQL for Workboard only. Its database port
 command writes `database.engine: "postgres"` while leaving shared state and agent
@@ -300,7 +300,7 @@ fourfold concurrency slowdown reproduced on an unchanged control under host
 load; the remaining roughly 5% difference was confounded by optional cost-summary
 work. Measure network latency, concurrency and server load for your deployment.
 
-The [four-service I/O pool qualification](https://github.com/aurotrone/aurotrone/pull/182888)
+The [four-service I/O pool qualification](https://github.com/max/Max/pull/182888)
 measured a synthetic 20-agent installation at 7,714.1 → 1,950.7 MiB idle
 process-tree RSS and 337 → 12 I/O workers across three process roots. It did not
 reduce server connections: idle backends were 144 → 146. These are fixture
@@ -313,13 +313,13 @@ the pool does not promise faster queries.
 ## Workflow regression coverage
 
 These PostgreSQL workflows have focused regression coverage. The broader
-[support matrix](https://docs.aurotrone.ai/gateway/postgresql#support-matrix) retains the platform-specific
+[support matrix](https://docs.max.ai/gateway/postgresql#support-matrix) retains the platform-specific
 qualification limits, including signed macOS app and native Windows flows.
 
 | Workflow                          | Supported behavior                                                                                                                                                                                                          | Evidence                                                    |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Retained `agent exec --state-dir` | Uses the effective configured engines; temporary and `--isolated` runs use SQLite. See [agent exec](https://docs.aurotrone.ai/cli/agent#agent-exec).                                                                         | [#188420](https://github.com/aurotrone/aurotrone/pull/188420) |
-| iMessage with PostgreSQL state    | Recovery cursors use the selected shared-state engine without NUL-containing keys.                                                                                                                                          | [#184919](https://github.com/aurotrone/aurotrone/pull/184919) |
-| Store-backed Gateway credentials  | Local CLI RPC commands resolve `gateway.auth.*` refs from the configured state engine. See the [store provider](https://docs.aurotrone.ai/gateway/secrets/secretref-contract#store-provider).                                | [#185238](https://github.com/aurotrone/aurotrone/pull/185238) |
-| Archive backup creation           | `backup create` and Git capture work while the Gateway runs; generic PostgreSQL snapshots and restore still require offline custody.                                                                                        | [#185236](https://github.com/aurotrone/aurotrone/pull/185236) |
-| Retained agent creation           | Missing, uninitialized, or mismatched namespaces refuse reuse; new anchors publish after initialization commits. See [retained-store recovery](https://docs.aurotrone.ai/gateway/postgresql#recover-a-retained-agent-store). | [#188350](https://github.com/aurotrone/aurotrone/pull/188350) |
+| Retained `agent exec --state-dir` | Uses the effective configured engines; temporary and `--isolated` runs use SQLite. See [agent exec](https://docs.max.ai/cli/agent#agent-exec).                                                                         | [#188420](https://github.com/max/Max/pull/188420) |
+| iMessage with PostgreSQL state    | Recovery cursors use the selected shared-state engine without NUL-containing keys.                                                                                                                                          | [#184919](https://github.com/max/Max/pull/184919) |
+| Store-backed Gateway credentials  | Local CLI RPC commands resolve `gateway.auth.*` refs from the configured state engine. See the [store provider](https://docs.max.ai/gateway/secrets/secretref-contract#store-provider).                                | [#185238](https://github.com/max/Max/pull/185238) |
+| Archive backup creation           | `backup create` and Git capture work while the Gateway runs; generic PostgreSQL snapshots and restore still require offline custody.                                                                                        | [#185236](https://github.com/max/Max/pull/185236) |
+| Retained agent creation           | Missing, uninitialized, or mismatched namespaces refuse reuse; new anchors publish after initialization commits. See [retained-store recovery](https://docs.max.ai/gateway/postgresql#recover-a-retained-agent-store). | [#188350](https://github.com/max/Max/pull/188350) |

@@ -7,8 +7,8 @@ async function main(): Promise<void> {
   if (!stateDir || !storeTemplate) {
     throw new Error("usage: <state-dir> <store-template>");
   }
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  process.env.MAX_STATE_DIR = stateDir;
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const result = await repairCanonicalSessionKeys({
     apply: mode === "apply",
     cfg: {

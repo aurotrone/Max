@@ -1,12 +1,12 @@
 import path from "node:path";
-import { asNullableRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as toOptionalTrimmedString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as toOptionalTrimmedString } from "@max/normalization-core/string-coerce";
 import { readProviderJsonResponse } from "../agents/provider-http-errors.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import { buildTimeoutAbortSignal } from "../utils/fetch-timeout.js";
 import { cancelUnreadResponseBody } from "./http-body.js";
 import { tryReadJson } from "./json-files.js";
@@ -15,7 +15,7 @@ import { UPDATE_NETWORK_TIMEOUT_MS } from "./update-network-budget.js";
 type NpmPackageTargetStatus = {
   version: string | null;
   nodeEngine: string | null;
-  schemaVersions?: AurotroneSchemaVersions;
+  schemaVersions?: MaxSchemaVersions;
   unpackedSize?: number;
   error?: string;
   versionMissing?: boolean;
@@ -32,7 +32,7 @@ export async function readInstalledPackageTarget(root: string, options?: { maxBy
   return {
     version,
     nodeEngine: toOptionalTrimmedString(asNullableRecord(manifest?.engines)?.node),
-    schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
+    schemaVersions: parsePackageMaxSchemaVersions(manifest),
   };
 }
 
@@ -73,12 +73,12 @@ function parseNpmPackageTargetMetadata(
   const nodeEngine =
     toOptionalTrimmedString(rec["engines.node"]) ??
     (engines ? toOptionalTrimmedString((engines as Record<string, unknown>).node) : null);
-  const schemaVersions = parsePackageAurotroneSchemaVersions({
+  const schemaVersions = parsePackageMaxSchemaVersions({
     name: packageName,
     version: rec.version,
-    aurotrone: Object.hasOwn(rec, "aurotrone.schemaVersions")
-      ? { schemaVersions: rec["aurotrone.schemaVersions"] }
-      : rec.aurotrone,
+    max: Object.hasOwn(rec, "max.schemaVersions")
+      ? { schemaVersions: rec["max.schemaVersions"] }
+      : rec.max,
   });
   const unpackedSize = readUnpackedSize(
     rec["dist.unpackedSize"] ?? (isRecord(rec.dist) ? rec.dist.unpackedSize : undefined),
@@ -92,7 +92,7 @@ function parseNpmPackageTargetMetadata(
 }
 
 const PUBLIC_NPM_REGISTRY_URL = "https://registry.npmjs.org/";
-const PUBLIC_NPM_PACKAGE_NAME = "aurotrone";
+const PUBLIC_NPM_PACKAGE_NAME = "max";
 
 class NpmRegistryHttpError extends Error {}
 
@@ -184,10 +184,10 @@ export async function fetchNpmPackageTargetStatus(params: {
       const json = await fetchRegistryPackageDocument<{
         version?: unknown;
         engines?: { node?: unknown };
-        aurotrone?: { schemaVersions?: unknown };
+        max?: { schemaVersions?: unknown };
         dist?: { unpackedSize?: unknown };
       }>(params);
-      const schemaVersions = parsePackageAurotroneSchemaVersions({
+      const schemaVersions = parsePackageMaxSchemaVersions({
         ...json,
         name: params.packageName ?? PUBLIC_NPM_PACKAGE_NAME,
       });
@@ -200,7 +200,7 @@ export async function fetchNpmPackageTargetStatus(params: {
       };
     }
     const runCommand = params.runCommand ?? runCommandWithTimeout;
-    const spec = params.spec?.trim() || `aurotrone@${params.target.trim() || "latest"}`;
+    const spec = params.spec?.trim() || `max@${params.target.trim() || "latest"}`;
     const res = await runCommand(
       [
         params.command ?? "npm",
@@ -208,7 +208,7 @@ export async function fetchNpmPackageTargetStatus(params: {
         spec,
         "version",
         "engines.node",
-        "aurotrone.schemaVersions",
+        "max.schemaVersions",
         "dist.unpackedSize",
         "--json",
         "--global",
@@ -229,7 +229,7 @@ export async function fetchNpmPackageTargetStatus(params: {
     }
     return parseNpmPackageTargetMetadata(
       res.stdout,
-      spec === "aurotrone" || /^aurotrone@[^:/]+$/.test(spec) ? "aurotrone" : "",
+      spec === "max" || /^max@[^:/]+$/.test(spec) ? "max" : "",
     );
   } catch (err) {
     return {

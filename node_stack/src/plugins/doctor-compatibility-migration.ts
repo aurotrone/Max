@@ -5,7 +5,7 @@ import {
 } from "../commands/doctor/shared/legacy-webhook-pins.js";
 import type { LegacyConfigRule } from "../config/legacy.shared.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type {
   PluginDoctorCompatibilityNormalizer,
@@ -15,7 +15,7 @@ import type {
 import type { PluginOrigin } from "./plugin-origin.types.js";
 
 export type PluginDoctorCompatibilityResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
   warnings?: string[];
 };
@@ -29,7 +29,7 @@ export type PluginDoctorCompatibilityOptions = {
 };
 
 export function applyPluginDoctorCompatibilitySequence(
-  config: AurotroneConfig,
+  config: MaxConfig,
   entries: Iterable<{
     pluginId: string;
     normalizeCompatibilityConfig?: PluginDoctorCompatibilityNormalizer;
@@ -59,7 +59,7 @@ export function applyPluginDoctorCompatibilitySequence(
       warnings.push(...(mutation?.warnings ?? []));
     } catch (error) {
       warnings.push(
-        `Plugin "${pluginId}" config repair failed: ${formatErrorMessage(error)}. Its config was preserved; run \`aurotrone doctor --fix\` after repairing the plugin.`,
+        `Plugin "${pluginId}" config repair failed: ${formatErrorMessage(error)}. Its config was preserved; run \`max doctor --fix\` after repairing the plugin.`,
       );
     }
   }
@@ -67,7 +67,7 @@ export function applyPluginDoctorCompatibilitySequence(
 }
 
 export function applyResolvedPluginDoctorCompatibilityMigrations(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entries: readonly {
     pluginId: string;
     origin?: PluginOrigin;

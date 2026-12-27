@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import { prepareAttemptSystemPromptAdditions } from "./embedded-agent-runner/run/attempt-system-prompt-additions.js";
 
 describe("incognito system prompt", () => {
@@ -13,7 +13,7 @@ describe("incognito system prompt", () => {
           provider: "synthetic",
           sessionId: "synthetic-session",
           extraSystemPrompt: "Existing context.\n",
-          storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+          storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
         })
       ).extraSystemPrompt,
     ).toBe(

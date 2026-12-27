@@ -5,16 +5,16 @@ vi.mock("node:dns", async (importOriginal) => ({
   getDefaultResultOrder: () => "verbatim",
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   isWSL2Sync: vi.fn(() => false),
 }));
 
-let isWSL2Sync: typeof import("aurotrone/plugin-sdk/runtime-env").isWSL2Sync;
+let isWSL2Sync: typeof import("max/plugin-sdk/runtime-env").isWSL2Sync;
 let resolveTelegramAutoSelectFamilyDecision: typeof import("./network-config.js").resolveTelegramAutoSelectFamilyDecision;
 
 async function loadModule() {
-  const { isWSL2Sync: loadedIsWSL2Sync } = await import("aurotrone/plugin-sdk/runtime-env");
+  const { isWSL2Sync: loadedIsWSL2Sync } = await import("max/plugin-sdk/runtime-env");
   isWSL2Sync = loadedIsWSL2Sync;
   ({ resolveTelegramAutoSelectFamilyDecision } = await import("./network-config.js"));
 }
@@ -25,16 +25,16 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+  vi.doUnmock("max/plugin-sdk/runtime-env");
   vi.resetModules();
 });
 
 describe("resolveTelegramAutoSelectFamilyDecision", () => {
   beforeEach(() => {
     vi.mocked(isWSL2Sync).mockReset().mockReturnValue(false);
-    vi.stubEnv("AUROTRONE_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY", undefined);
-    vi.stubEnv("AUROTRONE_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY", undefined);
-    vi.stubEnv("AUROTRONE_TELEGRAM_DNS_RESULT_ORDER", undefined);
+    vi.stubEnv("MAX_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY", undefined);
+    vi.stubEnv("MAX_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY", undefined);
+    vi.stubEnv("MAX_TELEGRAM_DNS_RESULT_ORDER", undefined);
   });
 
   afterEach(() => {
@@ -71,7 +71,7 @@ describe("resolveTelegramAutoSelectFamilyDecision", () => {
       },
     ])("$name", ({ enabled, network, expected, wsl2 = true }) => {
       vi.mocked(isWSL2Sync).mockReturnValue(wsl2);
-      vi.stubEnv("AUROTRONE_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY", enabled ? "1" : undefined);
+      vi.stubEnv("MAX_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY", enabled ? "1" : undefined);
       const decision = resolveTelegramAutoSelectFamilyDecision({
         network,
       });

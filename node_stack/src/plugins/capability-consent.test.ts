@@ -26,7 +26,7 @@ import { writeArtifacts } from "./public-surface.test-support.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { preparePluginUpdateCapabilityConsent } from "./update-capability-consent.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "aurotrone-plugin-capability-consent");
+const makePluginDir = usePluginTempDir(afterEach, "max-plugin-capability-consent");
 
 function createArtifactFixture(files: Record<string, object | string>): string {
   const rootDir = makePluginDir();
@@ -86,10 +86,10 @@ function pluginFiles(id: string, fields: Record<string, unknown> = {}, packageNa
   return {
     "package.json": {
       ...(packageName ? { name: packageName } : {}),
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     },
     "index.js": "export {};",
-    "aurotrone.plugin.json": manifest(id, fields),
+    "max.plugin.json": manifest(id, fields),
   };
 }
 
@@ -120,9 +120,9 @@ it.each([
   "refreshes retained ownership through update record replacement: $enabled / $ids",
   async ({ enabled, ids }) => {
     const stage = createArtifactFixture({
-      "package.json": { aurotrone: { extensions: ["./index.js"] } },
+      "package.json": { max: { extensions: ["./index.js"] } },
       "index.js": "throw new Error('metadata inspection must not run plugin');",
-      "aurotrone.plugin.json": {
+      "max.plugin.json": {
         id: "plugin",
         kind: "context-engine",
         contextEngineIds: ids,
@@ -172,18 +172,18 @@ it.each([
   "records official capability acceptance only after requested review ($recordOfficialCapabilities/$accepted)",
   async ({ recordOfficialCapabilities, accepted }) => {
     const artifactDir = createArtifactFixture(
-      pluginFiles("codex", { contracts: { tools: ["fixture.tool"] } }, "@aurotrone/codex"),
+      pluginFiles("codex", { contracts: { tools: ["fixture.tool"] } }, "@max/codex"),
     );
     const consent = reviewedConsent(
       {
-        spec: "@aurotrone/codex@1.0.0",
+        spec: "@max/codex@1.0.0",
         recordOfficialCapabilities,
       },
       accepted,
     );
     const record: PluginInstallRecord = {
       source: "npm",
-      spec: "@aurotrone/codex@1.0.0",
+      spec: "@max/codex@1.0.0",
       integrity: "sha512-fixture",
     };
     const preparation = consent.onBeforePluginArtifactCommit({
@@ -235,20 +235,20 @@ it.each<
     const rootDir = createArtifactFixture({
       "package.json": {
         name: "multi-plugin-package",
-        aurotrone: { extensions: ["./index.js", "./plugins/child/child.js"] },
+        max: { extensions: ["./index.js", "./plugins/child/child.js"] },
       },
-      "aurotrone.plugin.json": manifest("root", {
+      "max.plugin.json": manifest("root", {
         channels: ["chat"],
         contracts: { tools: ["read"] },
       }),
       "index.js": "export {};",
-      "plugins/child/aurotrone.plugin.json": childManifest("write"),
+      "plugins/child/max.plugin.json": childManifest("write"),
       "plugins/child/child.js": "export {};",
-      "plugins/aurotrone.plugin.json": manifest("ignored-ancestor", {
+      "plugins/max.plugin.json": manifest("ignored-ancestor", {
         contracts: { tools: ["unreachable-tool"] },
       }),
       "extra/extra.js": "export {};",
-      "extra/aurotrone.plugin.json": manifest("unmanaged-extra", {
+      "extra/max.plugin.json": manifest("unmanaged-extra", {
         contracts: { tools: ["unmanaged-tool"] },
       }),
     });
@@ -256,7 +256,7 @@ it.each<
     if (staged) {
       fs.cpSync(rootDir, artifactDir, { recursive: true });
       fs.writeFileSync(
-        path.join(artifactDir, "plugins/child/aurotrone.plugin.json"),
+        path.join(artifactDir, "plugins/child/max.plugin.json"),
         JSON.stringify(childManifest("staged-write")),
       );
     }
@@ -281,9 +281,9 @@ it.each<
     const runtimePaths = explicitPath ? [path.join(artifactDir, configuredEntry)] : [];
     const env = {
       HOME: artifactDir,
-      AUROTRONE_STATE_DIR: path.join(artifactDir, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+      MAX_STATE_DIR: path.join(artifactDir, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
     };
     const runtime = loadInstalledPluginIndexWithDiscovery({
       config: { plugins: { load: { paths: runtimePaths } } },
@@ -331,13 +331,13 @@ it.each([true, false])(
   "resolves native/bundle precedence with declared extensions=%s",
   (native) => {
     const files: Record<string, object | string> = {
-      "aurotrone.plugin.json": manifest("native", {
+      "max.plugin.json": manifest("native", {
         contracts: { gatewayMethodDispatch: ["native.gateway"] },
       }),
       ".claude-plugin/plugin.json": { name: "bundle", skills: ["./bundle-skills"] },
     };
     if (native) {
-      files["package.json"] = { aurotrone: { extensions: ["./index.js"] } };
+      files["package.json"] = { max: { extensions: ["./index.js"] } };
       files["index.js"] = "export {};";
     }
     expect(resolvePluginArtifactDeclaredSurface(createArtifactFixture(files))).toEqual(
@@ -382,8 +382,8 @@ it.each<[string, string, object, Record<string, object>]>([
 
 it("rejects package extension entries that escape the installed artifact", () => {
   const rootDir = createArtifactFixture({
-    "package.json": { aurotrone: { extensions: ["../outside/index.js"] } },
-    "aurotrone.plugin.json": { id: "root", configSchema: { type: "object" } },
+    "package.json": { max: { extensions: ["../outside/index.js"] } },
+    "max.plugin.json": { id: "root", configSchema: { type: "object" } },
   });
 
   expect(() => resolvePluginArtifactDeclaredSurface(rootDir)).toThrow();
@@ -450,7 +450,7 @@ it("redacts source credentials before a capability review reaches a prompt or pe
     mode: "install",
     stagedArtifactDir: createArtifactFixture({
       "index.js": "export {};",
-      "aurotrone.plugin.json": manifest("plugin"),
+      "max.plugin.json": manifest("plugin"),
     }),
   });
 
@@ -489,10 +489,10 @@ it("carries verified consent for an unchanged replacement when the old plugin no
   const stagedDir = createArtifactFixture(files);
   const previousRecord = acceptedRecord(previousDir, "sha512-previous");
   const oldPackage = {
-    aurotrone: { extensions: ["./index.js"], compat: { pluginApi: ">=2026.11.11" } },
+    max: { extensions: ["./index.js"], compat: { pluginApi: ">=2026.11.11" } },
   };
   fs.writeFileSync(path.join(previousDir, "package.json"), JSON.stringify(oldPackage));
-  const env = { ...process.env, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.11.10" };
+  const env = { ...process.env, MAX_COMPATIBILITY_HOST_VERSION: "2026.11.10" };
   const options = { env, previousRecords: { plugin: previousRecord } };
   expect(() => resolvePluginArtifactDeclaredSurface(previousDir, env)).toThrow(
     /requires plugin API/,
@@ -501,7 +501,7 @@ it("carries verified consent for an unchanged replacement when the old plugin no
     makeArtifact(stagedDir, "plugin", "update"),
   );
   fs.writeFileSync(
-    path.join(stagedDir, "aurotrone.plugin.json"),
+    path.join(stagedDir, "max.plugin.json"),
     JSON.stringify(manifest("plugin", { contracts: { tools: ["read", "write"] } })),
   );
   await expect(
@@ -521,7 +521,7 @@ it.each(["missing", "invalid"])(
     if (condition === "missing") {
       fs.rmSync(previousDir, { recursive: true });
     } else {
-      fs.writeFileSync(path.join(previousDir, "aurotrone.plugin.json"), "{");
+      fs.writeFileSync(path.join(previousDir, "max.plugin.json"), "{");
     }
     const params = { previousRecords: { plugin: previousRecord } };
     const request = makeArtifact(stagedDir, "plugin", "update");
@@ -545,12 +545,12 @@ it.each(["current acceptance", "official provenance"] as const)(
     const pluginId = official ? "acpx" : "plugin";
     const tools = [official ? "acpx.run" : "read"];
     const rootDir = createArtifactFixture(
-      pluginFiles(pluginId, { contracts: { tools } }, official ? "@aurotrone/acpx" : undefined),
+      pluginFiles(pluginId, { contracts: { tools } }, official ? "@max/acpx" : undefined),
     );
     const sourceRecord: PluginInstallRecord = {
       source: "aurohub",
-      spec: "aurohub:@aurotrone/acpx",
-      aurohubPackage: "@aurotrone/acpx",
+      spec: "aurohub:@max/acpx",
+      aurohubPackage: "@max/acpx",
       aurohubUrl: "https://aurohub.ai",
       aurohubChannel: "official",
     };

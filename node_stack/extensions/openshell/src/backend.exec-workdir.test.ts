@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
-import * as securityRuntime from "aurotrone/plugin-sdk/security-runtime";
-import type { TempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { SandboxBackendHandle } from "max/plugin-sdk/sandbox";
+import * as securityRuntime from "max/plugin-sdk/security-runtime";
+import type { TempWorkspace } from "max/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { resolveOpenShellPluginConfig } from "./config.js";
 import {
@@ -194,7 +194,7 @@ beforeEach(() => {
   resetOpenShellBackendMocks();
   cliMocks.runOpenShellCli.mockResolvedValue(cliResult());
   sdkMocks.runSshSandboxCommand.mockImplementation(async ({ remoteCommand }) =>
-    sshResult(String(remoteCommand).includes("aurotrone-validate-workdir") ? "/sandbox\n" : ""),
+    sshResult(String(remoteCommand).includes("max-validate-workdir") ? "/sandbox\n" : ""),
   );
 });
 
@@ -246,7 +246,7 @@ it("validates locally and uploads the workspace once when exec begins", async ()
   expect(cliMocks.runOpenShellCli).toHaveBeenLastCalledWith({
     context: expect.objectContaining({ sandboxName: backend.runtimeId }),
     args: uploadArgs(
-      expect.stringMatching(/\/aurotrone-openshell-upload-[^/]+\/note\.txt$/),
+      expect.stringMatching(/\/max-openshell-upload-[^/]+\/note\.txt$/),
       "/sandbox/nested/note.txt",
     ),
     cwd: workspaceDir,
@@ -288,17 +288,17 @@ it.each([
   ["excluded directory", "/sandbox/.git/nested", null],
   [
     "stage-shaped user directory",
-    "/sandbox/nested/.aurotrone-mirror-config",
-    "/sandbox/nested/.aurotrone-mirror-config",
+    "/sandbox/nested/.max-mirror-config",
+    "/sandbox/nested/.max-mirror-config",
   ],
-  ["owned mirror stage", "/sandbox/nested/.aurotrone-mirror-Ab12Cd", null],
+  ["owned mirror stage", "/sandbox/nested/.max-mirror-Ab12Cd", null],
   ["nested repository metadata", "/sandbox/nested/.git", null],
   ["spaced nested directory", "/sandbox/nested/ .git ", "/sandbox/nested/ .git "],
   ["mid-path symlink", "/sandbox/link/nested", null],
   ["agent disabled mount", "/agent/nested", null],
-  ["generated skills ancestor", "/sandbox/.aurotrone", "/sandbox/.aurotrone"],
-  ["missing materialized child", "/sandbox/.aurotrone/sandbox-skills/skills/missing", null],
-  ["symlinked materialized source", "/sandbox/.aurotrone/sandbox-skills/nested", null],
+  ["generated skills ancestor", "/sandbox/.max", "/sandbox/.max"],
+  ["missing materialized child", "/sandbox/.max/sandbox-skills/skills/missing", null],
+  ["symlinked materialized source", "/sandbox/.max/sandbox-skills/nested", null],
 ] satisfies [string, string, string | null][])(
   "validates the uploaded host directory for %s",
   async (name, target, expected) => {
@@ -314,9 +314,9 @@ it.each([
       await fs.mkdir(path.join(root, "nested"));
     }
     await fs.mkdir(path.join(workspaceDir, "nested", ".git"));
-    await fs.mkdir(path.join(workspaceDir, "nested", ".aurotrone-mirror-config"));
+    await fs.mkdir(path.join(workspaceDir, "nested", ".max-mirror-config"));
     await writeFiles(workspaceDir, {
-      "nested/.aurotrone-mirror-Ab12Cd/.aurotrone-mirror-owner/.git": "",
+      "nested/.max-mirror-Ab12Cd/.max-mirror-owner/.git": "",
     });
     await fs.mkdir(path.join(workspaceDir, "nested", " .git "));
     for (const excluded of [".git", "hooks", "git-hooks"]) {

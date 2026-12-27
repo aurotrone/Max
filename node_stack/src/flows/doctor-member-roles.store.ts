@@ -1,17 +1,17 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { operatorRoleSubject } from "../gateway/operator-role-enforcement.js";
 import { resolveOperatorRoleSelection } from "../gateway/operator-role-policy.js";
 import { prepareCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { readAurotroneIdUserProfiles } from "../state/user-profile-aurotrone-id.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { readMaxIdUserProfiles } from "../state/user-profile-max-id.js";
 
 export async function readDoctorMemberRoles(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): Promise<Map<string, string>> {
   const rows = await prepareCorePluginStateReplacement<unknown>({
-    ownerId: "core:aurotrone-id",
+    ownerId: "core:max-id",
     namespace: "auro",
     retention: "retained",
     env,
@@ -23,7 +23,7 @@ export async function readDoctorMemberRoles(
   const entries = new Map(rows.map(({ key, value }) => [key, value]));
   const record = entries.get("current");
   if (!isRecord(record) || (record.v !== 1 && record.v !== 2)) {
-    throw new Error("Invalid Aurotrone ID auro record");
+    throw new Error("Invalid Max ID auro record");
   }
   if (record.v === 2) {
     const required = ["invite-reports", "member-approvals", "token-bindings"];
@@ -31,14 +31,14 @@ export async function readDoctorMemberRoles(
       required.push("owner-devices", "members", "invites");
     }
     if (required.some((key) => !entries.has(key))) {
-      throw new Error("Incomplete Aurotrone ID auro record");
+      throw new Error("Incomplete Max ID auro record");
     }
   }
   if (record.authority === null) {
     return members;
   }
   if (!isRecord(record.authority)) {
-    throw new Error("Invalid Aurotrone ID authority");
+    throw new Error("Invalid Max ID authority");
   }
   const chunks =
     record.v === 1
@@ -48,17 +48,17 @@ export async function readDoctorMemberRoles(
           .map(({ value }) => value);
   for (const chunk of chunks) {
     if (!isRecord(chunk)) {
-      throw new Error("Aurotrone ID auro storage has an invalid member collection");
+      throw new Error("Max ID auro storage has an invalid member collection");
     }
     for (const [accountId, member] of Object.entries(chunk)) {
       if (!isRecord(member) || typeof member.role !== "string") {
-        throw new Error("Invalid Aurotrone ID member role");
+        throw new Error("Invalid Max ID member role");
       }
       members.set(accountId, member.role);
     }
   }
-  const profiles = await readAurotroneIdUserProfiles([...members.keys()], { env });
-  const snapshot = await executeExistingAurotroneStateRead(
+  const profiles = await readMaxIdUserProfiles([...members.keys()], { env });
+  const snapshot = await executeExistingMaxStateRead(
     { env },
     { type: "userProfiles.catalog" },
   );

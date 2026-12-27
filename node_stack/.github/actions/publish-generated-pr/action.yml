@@ -71,7 +71,7 @@ runs:
     - name: Checkout pinned Git owner
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        repository: aurotrone/aurotrone
+        repository: max/Max
         ref: 8743f1bfafa41aebdb3a33a7137eaa6d70bd0eb7
         path: .publisher-owner
         fetch-depth: 1

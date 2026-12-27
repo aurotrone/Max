@@ -49,7 +49,7 @@ describe("cli credentials", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "max-cli-"));
     vi.stubEnv("CODEX_HOME", tempHome);
     execSyncMock.mockImplementation(() => {
       throw Object.assign(new Error("Keychain item not found"), { status: 44 });
@@ -83,11 +83,11 @@ describe("cli credentials", () => {
 
   it("keeps external CLI credential files anchored to the OS home", () => {
     const osHome = path.join(tempHome, "os");
-    const openAuroHome = path.join(tempHome, "aurotrone");
+    const openAuroHome = path.join(tempHome, "max");
     const expires = Date.parse("2036-04-25T12:00:00Z");
     const codexExpiry = Math.floor(expires / 1000);
     vi.stubEnv("HOME", osHome);
-    vi.stubEnv("AUROTRONE_HOME", openAuroHome);
+    vi.stubEnv("MAX_HOME", openAuroHome);
     delete process.env.CODEX_HOME;
     for (const [home, prefix] of [
       [osHome, ""],

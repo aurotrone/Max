@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   attributeDelegatedSessionCreator,
   inheritSessionCreationPolicy,
 } from "../../../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveRunProjectRequester } from "../../../gateway/project-access.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import { resolveUserPath } from "../../../utils.js";
@@ -45,7 +45,7 @@ export async function resolveSubagentChildPlan(params: {
   request: SpawnSubagentParams;
   ctx: SpawnSubagentContext;
   operatorAuthority?: AdmittedRunOperatorAuthority;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterInternalKey: string;
   requesterAgentId: string;
   requesterEntry: SessionEntry | undefined;
@@ -213,7 +213,7 @@ export async function resolveSubagentChildPlan(params: {
       return rejectSubagentSpawnRequest(
         "forbidden",
         params.operatorAuthority?.participationCeiling
-          ? "Participating helpers require the Aurotrone runtime; host-executed CLI models are unavailable."
+          ? "Participating helpers require the Max runtime; host-executed CLI models are unavailable."
           : `This spawn targets a sandboxed child, but model "${resolvedModel}" runs on host-executed CLI backend "${cliExecutionProvider}" and cannot honor the sandbox. Choose a sandbox-compatible (embedded/API) model for the child, or change the agent's sandbox policy explicitly.`,
       );
     }
@@ -249,11 +249,11 @@ export async function resolveSubagentChildPlan(params: {
   params.ctx.assertActive?.();
   if (
     params.operatorAuthority?.participationCeiling &&
-    billingRoute.resolvedRuntime !== "aurotrone"
+    billingRoute.resolvedRuntime !== "max"
   ) {
     return rejectSubagentSpawnRequest(
       "forbidden",
-      "Participating helpers require the Aurotrone runtime. Select an Aurotrone model for the child.",
+      "Participating helpers require the Max runtime. Select an Max model for the child.",
     );
   }
   const launchAuthorization: SubagentLaunchAuthorization | undefined = params.request.model?.trim()

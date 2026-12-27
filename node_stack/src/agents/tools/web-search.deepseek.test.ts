@@ -1,14 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { Value } from "typebox/value";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { validateConfigObjectWithPlugins as validateConfig } from "../../config/validation.js";
 import { listSearchProviderOptions } from "../../flows/search-setup.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { resolveManifestContractOwnerPluginId as contractOwner } from "../../plugins/plugin-registry-contributions.js";
 import { createResolverContext } from "../../secrets/runtime-shared.js";
 import { resolveRuntimeWebTools as resolveTools } from "../../secrets/runtime-web-tools.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   hasUsableWebSearchProvider,
   resolveWebSearchProviderId,
@@ -19,13 +19,13 @@ import { createWebSearchTool } from "./web-search.js";
 const API_KEY = "sk-synthetic-deepseek-search-key";
 const SEARCH_URL = "https://api.deepseek.com/v1/tools/search";
 const CREDENTIAL_PATH = "plugins.entries.deepseek.config.webSearch.apiKey";
-const DOCS = "https://docs.aurotrone.ai/providers/deepseek#web-search";
+const DOCS = "https://docs.max.ai/providers/deepseek#web-search";
 const fetchMock = vi.fn<typeof fetch>();
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 
 function searchConfig(
   options: { apiKey?: unknown; explicit?: boolean; enabled?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   const { explicit = true } = options;
   const search = { ...(explicit ? { provider: "deepseek" } : {}), cacheTtlMinutes: 0 };
   const apiKey = options.apiKey ?? API_KEY;
@@ -71,12 +71,12 @@ function expectResult(result: SearchResult, entry: object, details = {}) {
 }
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-deepseek-search-",
+  state = await createMaxTestState({
+    prefix: "max-deepseek-search-",
     applyEnv: true,
     prepareProfileCatalog: false,
     env: {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
       DEEPSEEK_API_KEY: undefined,
       HTTP_PROXY: undefined,
       HTTPS_PROXY: undefined,
@@ -186,7 +186,7 @@ it("prepares a plugin SecretRef through the real web-tools secret owner before e
 });
 
 const CHAT_PROXY = "https://chat-proxy.example/v1";
-function modelKeyConfig(baseUrl: string, explicit: boolean): AurotroneConfig {
+function modelKeyConfig(baseUrl: string, explicit: boolean): MaxConfig {
   const config = searchConfig({ explicit, apiKey: "" });
   config.models = { providers: { deepseek: { baseUrl, models: [], apiKey: API_KEY } } };
   return config;

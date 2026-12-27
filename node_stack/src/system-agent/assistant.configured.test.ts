@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -15,7 +15,7 @@ import {
   PreparedModelRuntimeOwnerNotPublishedError,
   PreparedModelRuntimePublicationSupersededError,
 } from "../agents/prepared-model-runtime.errors.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { CommandLane } from "../process/lanes.js";
@@ -88,17 +88,17 @@ afterAll(() => {
 
 function overview(defaultModel?: string) {
   return createSystemAgentOverviewFixture({
-    config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: "hash" },
+    config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: "hash" },
     ...(defaultModel ? { defaultModel } : {}),
     gateway: { url: "ws://127.0.0.1:18789", source: "local loopback", reachable: false },
   });
 }
 
-const defaultConfig = (): AurotroneConfig => ({ agents: { defaults: { model: "openai/gpt-5.5" } } });
+const defaultConfig = (): MaxConfig => ({ agents: { defaults: { model: "openai/gpt-5.5" } } });
 
-function snapshot(config: AurotroneConfig) {
+function snapshot(config: MaxConfig) {
   return {
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     exists: true,
     valid: true,
     hash: "hash",
@@ -109,7 +109,7 @@ function snapshot(config: AurotroneConfig) {
   };
 }
 
-describe("Aurotrone configured-model planner", () => {
+describe("Max configured-model planner", () => {
   it.each([
     { provider: "ollama", model: "qwen3.5:4b", external: false, timeoutMs: 120_000 },
     { provider: "ollama-cloud", model: "glm-5.2:cloud", external: true, timeoutMs: 30_000 },
@@ -117,10 +117,10 @@ describe("Aurotrone configured-model planner", () => {
     "uses the manifest-owned $provider timeout at dispatch",
     async ({ provider, model, external, timeoutMs }) => {
       const workspaceDir = path.resolve("timeout-workspace");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
-            models: { [`${provider}/${model}`]: { agentRuntime: { id: "aurotrone" } } },
+            models: { [`${provider}/${model}`]: { agentRuntime: { id: "max" } } },
           },
           entries: { main: { workspace: workspaceDir, model: `${provider}/${model}` } },
         },
@@ -162,7 +162,7 @@ describe("Aurotrone configured-model planner", () => {
   it.each(["embedded", "cli"] as const)(
     "rejects a failed %s completion before interpreting retained command text",
     async (runner) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             model:
@@ -189,7 +189,7 @@ describe("Aurotrone configured-model planner", () => {
             ...(runner === "cli"
               ? { runCliAgent: run as never }
               : { runEmbeddedAgent: run as never }),
-            createTempDir: async () => "/tmp/aurotrone-planner",
+            createTempDir: async () => "/tmp/max-planner",
             removeTempDir,
           },
         }),
@@ -246,7 +246,7 @@ describe("Aurotrone configured-model planner", () => {
         verifiedInference: undefined as never,
         deps: { readConfigFileSnapshot, runCliAgent, runEmbeddedAgent },
       }),
-    ).rejects.toMatchObject({ message: expect.stringContaining("aurotrone onboard") });
+    ).rejects.toMatchObject({ message: expect.stringContaining("max onboard") });
 
     expect(readConfigFileSnapshot).not.toHaveBeenCalled();
     expect(runCliAgent).not.toHaveBeenCalled();
@@ -258,13 +258,13 @@ describe("Aurotrone configured-model planner", () => {
       agents: {
         defaults: {
           model: "openai/gpt-5.5",
-          models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
         },
       },
       auth: {
         profiles: { "openai:p2": { provider: "openai", mode: "api_key" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const configuredRoute = await resolveSystemAgentConfiguredRouteFromConfig(config);
     if (!configuredRoute) {
       throw new Error("missing test route");
@@ -302,7 +302,7 @@ describe("Aurotrone configured-model planner", () => {
       deps: {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runEmbeddedAgent: runEmbeddedAgent as never,
-        createTempDir: async () => "/tmp/aurotrone-planner",
+        createTempDir: async () => "/tmp/max-planner",
         removeTempDir: async () => {},
       },
     });
@@ -362,9 +362,9 @@ describe("Aurotrone configured-model planner", () => {
     const config = defaultConfig();
     const changedConfig = {
       agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(config);
-    let currentConfig: AurotroneConfig = config;
+    let currentConfig: MaxConfig = config;
     const runEmbeddedAgent = vi.fn(async () => ({
       payloads: [{ text: '{"reply":"Ready."}' }],
     }));
@@ -377,7 +377,7 @@ describe("Aurotrone configured-model planner", () => {
         deps: {
           readConfigFileSnapshot: vi.fn(async () => snapshot(currentConfig)) as never,
           runEmbeddedAgent: runEmbeddedAgent as never,
-          createTempDir: async () => "/tmp/aurotrone-planner",
+          createTempDir: async () => "/tmp/max-planner",
           removeTempDir: async () => {
             currentConfig = changedConfig;
           },
@@ -390,7 +390,7 @@ describe("Aurotrone configured-model planner", () => {
   });
 
   it("plans through the configured default agent CLI route with native tools disabled", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {},
         entries: {
@@ -419,7 +419,7 @@ describe("Aurotrone configured-model planner", () => {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runCliAgent: runCliAgent as never,
         runEmbeddedAgent: vi.fn() as never,
-        createTempDir: async () => "/tmp/aurotrone-planner",
+        createTempDir: async () => "/tmp/max-planner",
         removeTempDir,
       },
     });
@@ -438,24 +438,24 @@ describe("Aurotrone configured-model planner", () => {
         authProfileId: "claude-cli:ops",
         executionMode: "side-question",
         disableTools: true,
-        workspaceDir: "/tmp/aurotrone-planner",
-        cwd: "/tmp/aurotrone-planner",
+        workspaceDir: "/tmp/max-planner",
+        cwd: "/tmp/max-planner",
         cleanupCliLiveSessionOnRunEnd: true,
       }),
     );
     expect(runCliAgent.mock.calls[0]?.[0]?.toolsAllow).toBeUndefined();
     expect(runCliAgent.mock.calls[0]?.[0]?.lane).toBeUndefined();
-    expect(removeTempDir).toHaveBeenCalledWith("/tmp/aurotrone-planner");
+    expect(removeTempDir).toHaveBeenCalledWith("/tmp/max-planner");
   });
 
   it("plans through the configured runtime without tools or owner persona context", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-planner-persona-");
+    const workspaceDir = tempDirs.make("max-planner-persona-");
     await Promise.all(
       ["SOUL.md", "IDENTITY.md"].map((name) =>
         fs.writeFile(path.join(workspaceDir, name), `Owner persona: ${name}`),
       ),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: {
           ops: {
@@ -507,7 +507,7 @@ describe("Aurotrone configured-model planner", () => {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runCliAgent: vi.fn() as never,
         runEmbeddedAgent: runEmbeddedAgent as never,
-        createTempDir: async () => "/tmp/aurotrone-planner",
+        createTempDir: async () => "/tmp/max-planner",
         removeTempDir: async () => {},
       },
     });

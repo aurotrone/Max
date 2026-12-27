@@ -102,12 +102,12 @@ export const toolUsageHandlers: GatewayRequestHandlers = {
       const inventory = await resolveEffectiveToolInventory({
         cfg: config,
         agentId,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       });
       const catalog = inventory.groups.flatMap((group) =>
         group.tools
           .filter((tool) => tool.source !== "mcp")
-          .map((tool) => ({ id: `aurotrone:${tool.pluginId || "core"}:${tool.id}`, name: tool.id })),
+          .map((tool) => ({ id: `max:${tool.pluginId || "core"}:${tool.id}`, name: tool.id })),
       );
       authority.assertCurrent();
       const result = await importAgentToolUsage({

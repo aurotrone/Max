@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import type { PortUsage } from "../../infra/ports-types.js";
 import type { killProcessTree as killProcessTreeImpl } from "../../process/kill-tree.js";
@@ -31,8 +31,8 @@ export async function withWindowsEnv(
   const env = {
     USERPROFILE: tmpDir,
     APPDATA: path.join(tmpDir, "AppData", "Roaming"),
-    AUROTRONE_PROFILE: "default",
-    AUROTRONE_GATEWAY_PORT: "18789",
+    MAX_PROFILE: "default",
+    MAX_GATEWAY_PORT: "18789",
   };
   try {
     await run({ tmpDir, env });
@@ -58,16 +58,16 @@ async function writeScript(scriptPath: string, lines: string[]) {
 
 export async function writeGatewayScript(
   env: Record<string, string>,
-  port = Number(env.AUROTRONE_GATEWAY_PORT || "18789"),
+  port = Number(env.MAX_GATEWAY_PORT || "18789"),
 ) {
   return writeScript(resolveTaskScriptPath(env), [
-    `set "AUROTRONE_GATEWAY_PORT=${port}"`,
-    `"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aurotrone\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port ${port}`,
+    `set "MAX_GATEWAY_PORT=${port}"`,
+    `"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\max\\AppData\\Roaming\\npm\\node_modules\\max\\dist\\index.js" gateway --port ${port}`,
   ]);
 }
 
 export function resolveStartupFixturePath(env: Record<string, string>, extension = "cmd") {
-  const taskName = env.AUROTRONE_WINDOWS_TASK_NAME ?? "Aurotrone Gateway";
+  const taskName = env.MAX_WINDOWS_TASK_NAME ?? "Max Gateway";
   return path.join(
     expectDefined(env.APPDATA, "env.APPDATA test invariant"),
     "Microsoft/Windows/Start Menu/Programs/Startup",

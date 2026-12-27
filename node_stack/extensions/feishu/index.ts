@@ -1,8 +1,8 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "aurotrone/plugin-sdk/channel-entry-contract";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
+} from "max/plugin-sdk/channel-entry-contract";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
 import { registerFeishuSubagentHooks } from "./subagent-hooks-api.js";
 
 export default defineBundledChannelEntry({
@@ -32,7 +32,7 @@ export default defineBundledChannelEntry({
       "registerFeishuPermTools",
       "registerFeishuBitableTools",
     ]) {
-      const register = loadBundledEntryExportSync<(api: AurotronePluginApi) => void>(
+      const register = loadBundledEntryExportSync<(api: MaxPluginApi) => void>(
         import.meta.url,
         { specifier: "./api.js", exportName },
       );

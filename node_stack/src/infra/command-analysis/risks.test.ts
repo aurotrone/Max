@@ -124,7 +124,7 @@ describe("command-analysis risks", () => {
       expectPayloads(["sudo", flag, "/approve", "abc"], [["/approve", "abc"]]);
     }
     expectPayloads(["sudo", "--command-timeout=1", "/approve", "abc"], [["/approve", "abc"]]);
-    expectPayloads(["sudo", "AUROTRONE_ENV=1", "/approve", "abc"], [["/approve", "abc"]]);
+    expectPayloads(["sudo", "MAX_ENV=1", "/approve", "abc"], [["/approve", "abc"]]);
     expectPayloads(["sudo", "--preserve-groups", "/approve", "abc"], [["/approve", "abc"]]);
     expectPayloads(["sudo", "-uroot", "bash", "-lc", "/approve req allow-once"], allowOnce);
     expectPayloads(["doas", "-uroot", "bash", "-lc", "/approve req allow-once"], allowOnce);
@@ -132,9 +132,9 @@ describe("command-analysis risks", () => {
     expectPayloads(["env", "-S", "bash -lc", "/approve abc deny"], deny);
     expectPayloads(["env", "-iSbash -lc", "/approve abc deny"], deny);
     expectPayloads(["env", "-P", "/usr/bin", "/approve", "abc"], [["/approve", "abc"]]);
-    expectPayloads(["exec", "-a", "aurotrone", "/approve", "abc"], [["/approve", "abc"]]);
+    expectPayloads(["exec", "-a", "max", "/approve", "abc"], [["/approve", "abc"]]);
     expectPayloads(["command", "-v", "/approve"], [["command", "-v", "/approve"]]);
-    const command = ["aurotrone", "channels", "login", "--channel", "whatsapp"];
+    const command = ["max", "channels", "login", "--channel", "whatsapp"];
     expectPayloads(
       ["env", "env", "env", "env", "env", "env", ...command],
       [5, 4, 3, 2, 1, 0].map((count) => Array<string>(count).fill("env").concat(command)),

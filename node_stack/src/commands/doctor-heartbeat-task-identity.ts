@@ -6,7 +6,7 @@ import { migrateHeartbeatPrompt } from "./doctor-heartbeat-legacy.js";
 
 const HEARTBEAT_TASK_DECLARATION_PREFIX = "heartbeat-task:";
 export const MIGRATED_HEARTBEAT_TASK_DESCRIPTION =
-  "Migrated from heartbeat monitor scratch by aurotrone doctor.";
+  "Migrated from heartbeat monitor scratch by max doctor.";
 
 export function resolveHeartbeatTaskPromptRepair(
   job: DoctorCronJob,

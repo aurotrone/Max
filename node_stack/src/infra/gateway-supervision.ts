@@ -9,7 +9,7 @@ import {
   resolveLegacyGatewayProfileUnit,
 } from "../daemon/constants.js";
 
-const GATEWAY_SUPERVISOR_MODE_ENV = "AUROTRONE_SUPERVISOR_MODE";
+const GATEWAY_SUPERVISOR_MODE_ENV = "MAX_SUPERVISOR_MODE";
 export const EXTERNAL_SUPERVISOR_UPDATE_REQUIRED_REASON = "external-supervisor-update-required";
 export const NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON =
   "service management skipped: non-default state dir or config path";
@@ -31,14 +31,14 @@ export function resolveGatewayPlatformSupervisor(
 
 export function formatExternalSupervisorActionRequired(action: string): string {
   return [
-    `Aurotrone gateway lifecycle is managed by an external supervisor (${GATEWAY_SUPERVISOR_MODE_ENV}=external).`,
+    `Max gateway lifecycle is managed by an external supervisor (${GATEWAY_SUPERVISOR_MODE_ENV}=external).`,
     `Use that supervisor to ${action}.`,
   ].join(" ");
 }
 
 export function formatExternalSupervisorUpdateRequired(): string {
   return [
-    `Aurotrone self-update is disabled while gateway lifecycle is managed by an external supervisor (${GATEWAY_SUPERVISOR_MODE_ENV}=external).`,
+    `Max self-update is disabled while gateway lifecycle is managed by an external supervisor (${GATEWAY_SUPERVISOR_MODE_ENV}=external).`,
     "Use the external supervisor's update workflow so it can stop the gateway, update and finalize the runtime, then restart it safely.",
   ].join(" ");
 }
@@ -60,13 +60,13 @@ export type SystemdUserUnitIdentity = {
 };
 
 export function resolveGatewayServiceInspectionIdentity(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const unit = env.AUROTRONE_SYSTEMD_UNIT?.trim();
+  const unit = env.MAX_SYSTEMD_UNIT?.trim();
   if (process.platform !== "linux" || !unit || !isNamedProfile(env)) {
     return env;
   }
-  const legacy = resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE);
+  const legacy = resolveLegacyGatewayProfileUnit(env.MAX_PROFILE);
   return legacy && (unit === legacy || `${unit}.service` === legacy)
-    ? { ...env, AUROTRONE_SYSTEMD_UNIT: undefined }
+    ? { ...env, MAX_SYSTEMD_UNIT: undefined }
     : env;
 }
 
@@ -95,20 +95,20 @@ export function assertGatewayServiceMutationAllowed(
   if (process.platform === "linux" && systemdUserUnit && isNamedProfile(env)) {
     const { unitName, savedUnit } = systemdUserUnit;
     const name = unitName.replace(/\.service$/u, "");
-    const selected = env.AUROTRONE_SYSTEMD_UNIT?.trim();
+    const selected = env.MAX_SYSTEMD_UNIT?.trim();
     const saved = savedUnit?.trim();
     if (saved && saved !== name && saved !== unitName) {
       throw new GatewayServiceMutationRefusalError(
-        "The saved service name doesn't match the installed service. Correct AUROTRONE_SYSTEMD_UNIT in the service file and try again.",
+        "The saved service name doesn't match the installed service. Correct MAX_SYSTEMD_UNIT in the service file and try again.",
       );
     }
     if (selected && selected !== name && selected !== unitName) {
       throw new SystemdProfileConflictError(
         "The service name in your shell doesn't match the installed service.",
-        "Unset AUROTRONE_SYSTEMD_UNIT in your shell and try again.",
+        "Unset MAX_SYSTEMD_UNIT in your shell and try again.",
       );
     }
-    const kind = env.AUROTRONE_SERVICE_KIND?.trim();
+    const kind = env.MAX_SERVICE_KIND?.trim();
     if (!kind || kind === GATEWAY_SERVICE_KIND) {
       identityEnv = resolveGatewayServiceInspectionIdentity(env);
     }
@@ -118,12 +118,12 @@ export function assertGatewayServiceMutationAllowed(
     const platformName =
       process.platform === "darwin" ? "macOS" : process.platform === "win32" ? "Windows" : "Linux";
     throw new GatewayServiceMutationRefusalError(
-      `service management skipped: named profiles cannot override ${serviceIdentityConflict.envKey} for ${platformName} service management. Unset ${serviceIdentityConflict.envKey} so Aurotrone derives the native service identity from AUROTRONE_PROFILE to ${action}, or keep this profile runtime-only without a native service.`,
+      `service management skipped: named profiles cannot override ${serviceIdentityConflict.envKey} for ${platformName} service management. Unset ${serviceIdentityConflict.envKey} so Max derives the native service identity from MAX_PROFILE to ${action}, or keep this profile runtime-only without a native service.`,
     );
   }
   if (!isDefaultInstallIdentity(identityEnv, undefined, undefined, checkDeadline)) {
     throw new GatewayServiceMutationRefusalError(
-      `${NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON}. Rerun with HOME set to the OS account home, AUROTRONE_HOME either unset or pointing at that same home, and AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH either unset or pointing at the canonical paths for that account home and profile to ${action}.`,
+      `${NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON}. Rerun with HOME set to the OS account home, MAX_HOME either unset or pointing at that same home, and MAX_STATE_DIR and MAX_CONFIG_PATH either unset or pointing at the canonical paths for that account home and profile to ${action}.`,
     );
   }
 }

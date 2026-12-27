@@ -1,16 +1,16 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import {
   createCapturedPluginRegistration,
   registerSingleProviderPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import deepinfraPlugin from "./index.js";
 
 const baseUrl = "https://api.deepinfra.com/v1/openai";
-const DEEPINFRA_MODELS_URL = `${baseUrl}/models?sort_by=aurotrone&filter=with_meta`;
+const DEEPINFRA_MODELS_URL = `${baseUrl}/models?sort_by=max&filter=with_meta`;
 const providerConfig = { baseUrl, api: "openai-completions", apiKey: "profile-key" };
 const cost = { input: 4, output: 8, cacheRead: 0, cacheWrite: 0 };
 const liveModel = expect.objectContaining({ id: "profile/live-model", cost });
@@ -18,7 +18,7 @@ const liveModel = expect.objectContaining({ id: "profile/live-model", cost });
 const catalogContext: ProviderCatalogContext = {
   config: {},
   env: {},
-  agentDir: "/tmp/aurotrone-agent",
+  agentDir: "/tmp/max-agent",
   resolveProviderApiKey: () => ({ apiKey: "profile-key" }),
   resolveProviderAuth: () => ({ apiKey: "profile-key", mode: "api_key", source: "profile" }),
 };
@@ -126,7 +126,7 @@ describe("deepinfra capability registration", () => {
     });
   });
 
-  it("registers all DeepInfra-backed Aurotrone provider surfaces", () => {
+  it("registers all DeepInfra-backed Max provider surfaces", () => {
     const captured = createCapturedPluginRegistration();
     deepinfraPlugin.register(captured.api);
 

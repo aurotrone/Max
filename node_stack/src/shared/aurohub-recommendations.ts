@@ -1,7 +1,7 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export const AUROHUB_RECOMMENDATION_LIMIT = 3;
-export const AUROHUB_RECOMMENDATIONS_CHANNEL_DATA_KEY = "aurotroneAuroHubRecommendations";
+export const AUROHUB_RECOMMENDATIONS_CHANNEL_DATA_KEY = "maxAuroHubRecommendations";
 
 type AuroHubRecommendationKind =
   | { kind: "plugin"; official: boolean; pluginId?: string; loadOn?: "interaction" }

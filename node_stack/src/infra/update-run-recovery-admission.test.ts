@@ -9,10 +9,10 @@ import { useExecutorFixture } from "../cli/update-cli/update-command-executor.te
 import { assertUpdateCommandRecoveryState } from "../cli/update-cli/update-command-recovery.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { defaultPayload } from "./gateway-state-owner-record.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
@@ -36,7 +36,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 const executorFixture = useExecutorFixture("update-cohort-admission-", {
   beforeCleanup: closeStateDatabaseForTest,
 });
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 afterEach(() => vi.restoreAllMocks());
 
 describe("current update ownership and physical restore admission", () => {
@@ -44,16 +44,16 @@ describe("current update ownership and physical restore admission", () => {
     "reconciles and records progress with a live writer (warm=%s)",
     async (warm) => {
       const { root } = executorFixture();
-      const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "profile") };
+      const env = { HOME: root, MAX_STATE_DIR: path.join(root, "profile") };
       const driver = readUpdateRunDriver();
       expect(driver).toBeDefined();
       const run = createUpdateRun({ trigger: "cli", origin: { driver } }, { env });
       if (warm) {
-        openAurotroneStateDatabase({ env });
+        openMaxStateDatabase({ env });
       } else {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
-      const databasePath = resolveAurotroneStateSqlitePath(env);
+      const databasePath = resolveMaxStateSqlitePath(env);
       const copies = [
         vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationSync"),
         vi.spyOn(snapshots, "prepareSqliteReadOnlyLocation"),
@@ -113,7 +113,7 @@ describe("current update ownership and physical restore admission", () => {
 
   it("continues only its paired intent under the same live executor and source", async () => {
     const { root } = executorFixture();
-    const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "profile") };
+    const env = { HOME: root, MAX_STATE_DIR: path.join(root, "profile") };
     const runId = randomUUID();
     const continuation = await withUpdateCommandExecutor(runId, async (executor) => {
       const fence = await executor.enter(root);
@@ -153,7 +153,7 @@ describe("current update ownership and physical restore admission", () => {
         assertUpdateCommandRecoveryState({
           run: {
             runId,
-            env: { ...env, AUROTRONE_CONFIG_PATH: path.join(root, "other.json") },
+            env: { ...env, MAX_CONFIG_PATH: path.join(root, "other.json") },
             executorFence: fence,
           },
         }),
@@ -183,7 +183,7 @@ describe("current update ownership and physical restore admission", () => {
 
   it("admits absent state without creating it", async () => {
     const root = path.join(dirs.make("update-admission-"), "absent");
-    await assertUpdateRecoveryAdmission({ env: { AUROTRONE_STATE_DIR: root } });
+    await assertUpdateRecoveryAdmission({ env: { MAX_STATE_DIR: root } });
     expect(fs.existsSync(root)).toBe(false);
   });
 
@@ -193,14 +193,14 @@ describe("current update ownership and physical restore admission", () => {
       const f = createRetainedCheckpointFixture(dirs.make("update-admission-target-"));
       const replacement = path.join(dirs.make("update-admission-replacement-"), "absent");
       const before = fs.readFileSync(f.file);
-      fs.mkdirSync(path.join(path.dirname(f.file), ".aurotrone-restore-fixture"));
+      fs.mkdirSync(path.join(path.dirname(f.file), ".max-restore-fixture"));
       let changed = false;
       const lstat = asyncFs.lstat.bind(asyncFs);
       vi.spyOn(asyncFs, "lstat").mockImplementation(async (...args) => {
         const result = await lstat(...args);
         if (String(args[0]) === path.dirname(f.file)) {
           changed = true;
-          f.env.AUROTRONE_STATE_DIR = replacement;
+          f.env.MAX_STATE_DIR = replacement;
         }
         return result;
       });
@@ -222,7 +222,7 @@ describe("current update ownership and physical restore admission", () => {
         kind === "orphan beside canonical"
           ? createUpdateRun({ trigger: "cli" }, f.options)
           : undefined;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const files = [
         f.file,
         f.displaced,

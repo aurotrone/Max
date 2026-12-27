@@ -1,9 +1,9 @@
-import { formatErrorMessage as formatErrorWithRedactor } from "@aurotrone/normalization-core/error-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { formatErrorMessage as formatErrorWithRedactor } from "@max/normalization-core/error-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   hasOutboundReplyContent,
   isFastModeAutoProgressPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/reply-payload";
 import { GENERIC_EXTERNAL_RUN_FAILURE_TEXT } from "../../agents/failover/user-copy.js";
 import { isRequiredReplyExpectation } from "../../agents/reply-completion.js";
 import { isAskUserPromptPending } from "../../agents/tools/ask-user-tool.js";

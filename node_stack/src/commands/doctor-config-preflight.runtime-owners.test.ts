@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -15,14 +15,14 @@ import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 const runtimeId = "fixture-cli";
 const pluginId = "runtime-owner";
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   gateway: { mode: "local" },
   agents: { defaults: { models: { "example/starter": { agentRuntime: { id: runtimeId } } } } },
 };
 const pending: DeferredPluginMigration = {
   pluginId: runtimeId,
   reason: "The configured plugin package is missing or has not converged.",
-  command: "aurotrone update repair",
+  command: "max update repair",
 };
 
 const doctorOptions = {
@@ -40,10 +40,10 @@ async function withRuntimeOwner(run: (configPath: string) => Promise<void>) {
     await writeFixtureJson(path.join(root, "package.json"), {
       name: pluginId,
       version: "1.0.0",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     });
     await fs.writeFile(path.join(root, "index.cjs"), "module.exports = {};\n");
-    await writeFixtureJson(path.join(root, "aurotrone.plugin.json"), {
+    await writeFixtureJson(path.join(root, "max.plugin.json"), {
       id: pluginId,
       enabledByDefault: true,
       doctorContract: {},
@@ -54,10 +54,10 @@ async function withRuntimeOwner(run: (configPath: string) => Promise<void>) {
         additionalProperties: false,
       },
     });
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(home, ".max", "max.json");
     await fs.mkdir(path.dirname(configPath), { recursive: true });
     await writeFixtureJson(configPath, config);
-    await withEnvAsync({ AUROTRONE_BUNDLED_PLUGINS_DIR: bundled }, () => run(configPath));
+    await withEnvAsync({ MAX_BUNDLED_PLUGINS_DIR: bundled }, () => run(configPath));
   });
 }
 

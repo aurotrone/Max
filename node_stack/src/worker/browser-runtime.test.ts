@@ -35,7 +35,7 @@ beforeEach(() => {
 
 it.each([
   { launcherArgs: undefined },
-  { launcherArgs: ["-File", "C:\\ProgramData\\Aurotrone\\browser.ps1", "literal;$(text)"] },
+  { launcherArgs: ["-File", "C:\\ProgramData\\Max\\browser.ps1", "literal;$(text)"] },
 ])(
   "launches the provider executable with fixed args $launcherArgs without a shell",
   async ({ launcherArgs }) => {

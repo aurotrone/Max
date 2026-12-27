@@ -47,7 +47,7 @@ it.each([
   dialog.querySelector<HTMLButtonElement>("button[aria-label='Close']")?.click();
   await dialog.updateComplete;
   expect(dialog.isOpen).toBe(false);
-  expect(dialog.querySelector("aurotrone-modal-dialog")).toBeNull();
+  expect(dialog.querySelector("max-modal-dialog")).toBeNull();
 });
 
 it("keeps mobile Return for a new line and omits submission shortcuts", async () => {
@@ -80,7 +80,7 @@ it.each(
 )(
   "hands off New Session after help closes: $platform/native=$native",
   async ({ platform, native }) => {
-    vi.stubGlobal("__AUROTRONE_NATIVE_WEB_CHROME__", native);
+    vi.stubGlobal("__MAX_NATIVE_WEB_CHROME__", native);
     vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
     const dialog = makeDialog();
     const openNewSession = vi.fn(() => {
@@ -127,7 +127,7 @@ it.each(
       expect(dialog.isOpen).toBe(true);
     };
     expect(key({ repeat: true }).defaultPrevented).toBe(false);
-    const otherModal = document.body.appendChild(document.createElement("aurotrone-modal-dialog"));
+    const otherModal = document.body.appendChild(document.createElement("max-modal-dialog"));
     await otherModal.updateComplete;
     expect(otherModal.querySelector("dialog")?.open).toBe(true);
     blocked();
@@ -150,7 +150,7 @@ it("closes on modal Escape cancellation", async () => {
   const dialog = await openDialog();
 
   const cancellation = new CustomEvent("modal-cancel", { cancelable: true });
-  dialog.querySelector("aurotrone-modal-dialog")?.dispatchEvent(cancellation);
+  dialog.querySelector("max-modal-dialog")?.dispatchEvent(cancellation);
   expect(cancellation.defaultPrevented).toBe(true);
   await dialog.updateComplete;
 

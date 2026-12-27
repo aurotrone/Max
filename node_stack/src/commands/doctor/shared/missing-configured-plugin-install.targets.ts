@@ -1,10 +1,10 @@
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../../../infra/aurohub-spec.js";
 import {
   parseRegistryNpmSpec,
-  resolveAurotroneReleaseCohortVersion,
+  resolveMaxReleaseCohortVersion,
 } from "../../../infra/npm-registry-spec.js";
 import {
   expectedIntegrityForUpdate,
@@ -51,7 +51,7 @@ export type InstallCandidateRepairReason =
 type InstallContext = Awaited<ReturnType<typeof resolveConfiguredPluginInstallContext>>;
 
 export function resolveConfiguredPluginRepairVersions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   context: Pick<
     InstallContext,
@@ -85,8 +85,8 @@ export function resolveConfiguredPluginRepairVersions(params: {
           return (
             version &&
             isPackageVersionDowngrade(
-              resolveAurotroneReleaseCohortVersion(version),
-              resolveAurotroneReleaseCohortVersion(coreVersion),
+              resolveMaxReleaseCohortVersion(version),
+              resolveMaxReleaseCohortVersion(coreVersion),
             )
           );
         })
@@ -113,7 +113,7 @@ export function resolveConfiguredPluginRepairVersions(params: {
             resolveTrustedSourceLinkedOfficialNpmInstall({ pluginId, record })?.replacementPluginId
           ) {
             params.onWarning(
-              `Plugin "${pluginId}" needs a package-id migration. Run ${formatCliCommand(`aurotrone plugins update ${cohortSpecs[pluginId]}`, env)}.`,
+              `Plugin "${pluginId}" needs a package-id migration. Run ${formatCliCommand(`max plugins update ${cohortSpecs[pluginId]}`, env)}.`,
               pluginId,
             );
             return [];
@@ -134,7 +134,7 @@ export function resolveRecordedInstallCandidate(params: {
   if (!record && params.candidate.trustedSourceLinkedOfficialInstall) {
     const packageName = parseRegistryNpmSpec(params.candidate.npmSpec ?? "")?.name;
     const officialReleasePackage =
-      packageName?.startsWith("@aurotrone/") &&
+      packageName?.startsWith("@max/") &&
       listOfficialExternalPluginCatalogEntries().some(
         (entry) =>
           entry.source === "official" &&
@@ -144,7 +144,7 @@ export function resolveRecordedInstallCandidate(params: {
             packageName,
       );
     if (officialReleasePackage) {
-      return { ...params.candidate, versionBoundToAurotrone: true };
+      return { ...params.candidate, versionBoundToMax: true };
     }
   }
   const recordedSource =
@@ -238,7 +238,7 @@ type ConfiguredNpmPluginTarget = Parameters<typeof resolveNpmInstallSpecsForUpda
 };
 
 export async function collectConfiguredNpmPluginTargets(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   targetVersion: string;
   channel: UpdateChannel;
@@ -320,7 +320,7 @@ export async function collectConfiguredNpmPluginTargets(params: {
           officialPackageName: selected.trustedSourceLinkedOfficialInstall
             ? parseRegistryNpmSpec(source.spec)?.name
             : undefined,
-          versionBoundToCore: selected.versionBoundToAurotrone,
+          versionBoundToCore: selected.versionBoundToMax,
         });
       }
     } else if (record?.source === "npm") {
@@ -330,7 +330,7 @@ export async function collectConfiguredNpmPluginTargets(params: {
         syncOfficialPluginInstalls: true,
         updateChannel: params.channel,
         coreVersion: params.targetVersion,
-        versionBoundToCore: candidate?.versionBoundToAurotrone,
+        versionBoundToCore: candidate?.versionBoundToMax,
       });
       if (target && parseRegistryNpmSpec(target.spec)) {
         targets.push({ pluginId, ...target });

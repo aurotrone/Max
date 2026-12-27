@@ -7,10 +7,10 @@ export {
   resolvePairingGatewayUrl,
   revokeDeviceBootstrapToken,
   type DeviceBootstrapProfile,
-} from "aurotrone/plugin-sdk/device-bootstrap";
-export { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/device-bootstrap";
+export { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 export {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   runPluginCommandWithTimeout,
-} from "aurotrone/plugin-sdk/sandbox";
-export { renderQrPngBase64, writeQrPngTempFile } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/sandbox";
+export { renderQrPngBase64, writeQrPngTempFile } from "max/plugin-sdk/media-runtime";

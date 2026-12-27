@@ -5,7 +5,7 @@ import * as channelExposure from "../channels/plugins/exposure.js";
 import * as channelIds from "../channels/plugins/index.js";
 import type { ChannelAccountSnapshot, ChannelPlugin } from "../channels/plugins/types.public.js";
 import type { AgentRouteBinding, IdentityConfig } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAccountListHelpers } from "../plugin-sdk/account-helpers.js";
 import { createScopedChannelConfigBase } from "../plugin-sdk/channel-config-helpers.js";
 import * as configuredChannelIds from "../plugins/channel-plugin-ids.js";
@@ -64,10 +64,10 @@ const telegramPlugin = (label = "Telegram", name?: string) =>
     label,
   );
 function setEntries(
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
-  bindings?: AurotroneConfig["bindings"],
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
+  bindings?: MaxConfig["bindings"],
 ) {
-  mocks.config.mockResolvedValue({ agents: { entries }, bindings } satisfies AurotroneConfig);
+  mocks.config.mockResolvedValue({ agents: { entries }, bindings } satisfies MaxConfig);
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,7 +85,7 @@ describe("agentsListCommand", () => {
     const migrated = createCanonicalAgentConfigFixture({
       agents: { list: ["main", "research"].map((id) => ({ id, default: id === "research" })) },
     }).config;
-    const persisted = structuredClone<AurotroneConfig>({
+    const persisted = structuredClone<MaxConfig>({
       ...migrated,
       agents: { ...migrated.agents, ownership: "explicit" },
     });
@@ -145,7 +145,7 @@ describe("agentsListCommand", () => {
     ]);
   });
   it("lists configured, inherited, and local avatar identities without changing the workspace", async () => {
-    await withTestDir({ prefix: "aurotrone-agent-identity-list-" }, async (workspace) => {
+    await withTestDir({ prefix: "max-agent-identity-list-" }, async (workspace) => {
       const identityPath = path.join(workspace, "IDENTITY.md");
       const identityFile = "- Name: Workspace\n- Emoji: 🦞\n- Avatar: https://e.test/w.png\n";
       fs.writeFileSync(identityPath, identityFile);
@@ -219,7 +219,7 @@ describe("agentsListCommand", () => {
   it.skipIf(process.platform !== "win32")(
     "shortens real Windows home casing aliases in human output",
     async () => {
-      await withTestDir({ prefix: "aurotrone-home-display-" }, async (home) => {
+      await withTestDir({ prefix: "max-home-display-" }, async (home) => {
         const workspace = path.join(home, "workspace");
         const agentDir = path.join(home, "agents", "main", "agent");
         await fs.promises.mkdir(workspace, { recursive: true });
@@ -232,10 +232,10 @@ describe("agentsListCommand", () => {
             agentDir: path.join(homeAlias, "agents", "main", "agent"),
           },
         });
-        const { text: output } = await withEnvAsync({ AUROTRONE_HOME: home }, () => list({}));
-        expect(output).toContain(`Workspace: $AUROTRONE_HOME${path.sep}workspace`);
+        const { text: output } = await withEnvAsync({ MAX_HOME: home }, () => list({}));
+        expect(output).toContain(`Workspace: $MAX_HOME${path.sep}workspace`);
         expect(output).toContain(
-          `Agent dir: $AUROTRONE_HOME${path.sep}agents${path.sep}main${path.sep}agent`,
+          `Agent dir: $MAX_HOME${path.sep}agents${path.sep}main${path.sep}agent`,
         );
         expect(output).not.toContain(homeAlias);
       });
@@ -260,7 +260,7 @@ const providerMocks = {
 };
 const expectProviders = (output: unknown, providers: string[]) =>
   expect(output).toMatchObject([{ providers }]);
-async function listProviders(cfg: AurotroneConfig = {}, bindings: AgentRouteBinding[] = []) {
+async function listProviders(cfg: MaxConfig = {}, bindings: AgentRouteBinding[] = []) {
   mocks.config.mockResolvedValue({
     ...cfg,
     bindings,
@@ -306,9 +306,9 @@ const feishuRepair: ReturnType<
   channelId: "feishu",
   pluginId: "feishu",
   label: "Feishu",
-  installSpec: "@aurotrone/feishu",
-  installCommand: "aurotrone plugins install @aurotrone/feishu",
-  doctorFixCommand: "aurotrone doctor --fix",
+  installSpec: "@max/feishu",
+  installCommand: "max plugins install @max/feishu",
+  doctorFixCommand: "max doctor --fix",
   repairHint,
 };
 const route = (channel: string, accountId?: string): AgentRouteBinding => ({
@@ -348,11 +348,11 @@ describe("agent provider inventories", () => {
 
   it("builds a read-only mixed account inventory without exposing unavailable credentials", async () => {
     const accounts = { Alpha: { name: "Alias" }, alpha: { name: "Exact" }, Secret: {} };
-    const cfg: AurotroneConfig = { channels: { imessage: { accounts } } };
+    const cfg: MaxConfig = { channels: { imessage: { accounts } } };
     const resolveAccount = vi.fn(() => fail("must inspect read-only accounts"));
     const isLinked = vi.fn(() => fail("linkage unavailable"));
     const calls: Array<string | null | undefined> = [];
-    const resolveRawAccount = (config: AurotroneConfig, requestedId?: string | null) => {
+    const resolveRawAccount = (config: MaxConfig, requestedId?: string | null) => {
       calls.push(requestedId);
       if (requestedId === "Secret") {
         throw new Error("unresolved SecretRef: PRIVATE_PROVIDER_TOKEN");

@@ -1,7 +1,7 @@
-import type { MusicGenerationSourceImage } from "aurotrone/plugin-sdk/music-generation";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import type { VideoGenerationSourceAsset } from "aurotrone/plugin-sdk/video-generation";
+import type { MusicGenerationSourceImage } from "max/plugin-sdk/music-generation";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
+import type { VideoGenerationSourceAsset } from "max/plugin-sdk/video-generation";
 import {
   DEFAULT_COMFY_MODEL,
   isComfyCapabilityConfigured,

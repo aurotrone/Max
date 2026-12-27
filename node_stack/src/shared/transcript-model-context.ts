@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { UserMessage } from "../../packages/llm-core/src/types.js";
 import { wrapPromptDataBlock } from "../agents/sanitize-for-prompt.js";
 import {
@@ -7,11 +7,11 @@ import {
 } from "../sessions/input-provenance.js";
 import {
   isExcludedFromModelReplay,
-  isAurotroneDeliveryMirrorAssistantMessage,
-  isTranscriptOnlyAurotroneAssistantMessage,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
+  isMaxDeliveryMirrorAssistantMessage,
+  isTranscriptOnlyMaxAssistantMessage,
+  MAX_TRANSCRIPT_ARTIFACT_PROVIDER,
   PLUGIN_NOTICE_KIND,
-} from "./transcript-only-aurotrone-assistant.js";
+} from "./transcript-only-max-assistant.js";
 
 const SCHEDULER_NOTICE_MAX_CHARS = 1_500;
 
@@ -36,10 +36,10 @@ export const SCRIPT_NOTICE_IDEMPOTENCY_PREFIX = "cron-script-notice:";
 
 function readVisibleSchedulerNotice(message: unknown) {
   const entry = asOptionalRecord(message);
-  const marker = asOptionalRecord(entry?.aurotroneDeliveryMirror);
+  const marker = asOptionalRecord(entry?.maxDeliveryMirror);
   const key = entry?.idempotencyKey;
   if (
-    !isAurotroneDeliveryMirrorAssistantMessage(entry) ||
+    !isMaxDeliveryMirrorAssistantMessage(entry) ||
     marker?.kind !== PLUGIN_NOTICE_KIND ||
     marker.pluginId !== "cron" ||
     marker.type !== "system-notice" ||
@@ -76,20 +76,20 @@ function isVisibleInterveningNote(message: unknown): boolean {
     return false;
   }
   if (
-    entry.provider === AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER &&
+    entry.provider === MAX_TRANSCRIPT_ARTIFACT_PROVIDER &&
     entry.model === "gateway-injected"
   ) {
     return true;
   }
   return (
-    isAurotroneDeliveryMirrorAssistantMessage(entry) &&
-    asOptionalRecord(entry.aurotroneDeliveryMirror)?.kind === PLUGIN_NOTICE_KIND
+    isMaxDeliveryMirrorAssistantMessage(entry) &&
+    asOptionalRecord(entry.maxDeliveryMirror)?.kind === PLUGIN_NOTICE_KIND
   );
 }
 
 function omitsFromModel(message: unknown, options: TranscriptModelOptions | undefined): boolean {
   return options?.stoppedPartials === "omit"
-    ? isTranscriptOnlyAurotroneAssistantMessage(message)
+    ? isTranscriptOnlyMaxAssistantMessage(message)
     : isExcludedFromModelReplay(message);
 }
 

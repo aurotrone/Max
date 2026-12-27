@@ -1,9 +1,9 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import { getSessionEntryAsync } from "max/plugin-sdk/session-store-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 
 export async function resolveFeishuReasoningPreviewEnabled(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   storePath: string;
   sessionKey: string;

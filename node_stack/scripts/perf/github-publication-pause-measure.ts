@@ -97,15 +97,15 @@ import { installGitHubPublicationTestHarness } from "./github-publication.test-s
 installGitHubPublicationTestHarness({ creatorEmail: "publication-guest@example.test", sandbox: "required", realWorktree: true });
 
 it("measures immutable object acquisition beside a live guest", async () => {
-  const output = process.env.AUROTRONE_PUBLICATION_PAUSE_OUTPUT!;
-  const fixtureRoot = process.env.AUROTRONE_PUBLICATION_PAUSE_FIXTURE!;
+  const output = process.env.MAX_PUBLICATION_PAUSE_OUTPUT!;
+  const fixtureRoot = process.env.MAX_PUBLICATION_PAUSE_FIXTURE!;
   const seed = JSON.parse(await fs.readFile(path.join(fixtureRoot, "seed.json"), "utf8"));
   console.log("publication-pause: preparing workspace");
   const f = await fixture({ fork: true });
   console.log("publication-pause: workspace ready");
-  const nativeImage = process.env.AUROTRONE_PUBLICATION_PAUSE_NATIVE_IMAGE;
-  const nativeEngine = process.env.AUROTRONE_PUBLICATION_PAUSE_NATIVE_ENGINE ?? "docker";
-  const nativeName = process.env.AUROTRONE_PUBLICATION_PAUSE_NATIVE_NAME!;
+  const nativeImage = process.env.MAX_PUBLICATION_PAUSE_NATIVE_IMAGE;
+  const nativeEngine = process.env.MAX_PUBLICATION_PAUSE_NATIVE_ENGINE ?? "docker";
+  const nativeName = process.env.MAX_PUBLICATION_PAUSE_NATIVE_NAME!;
   const docker = (args: string[], input?: string | Buffer, allowFailure = false) =>
     new Promise<{ code: number; stdout: string; stderr: string }>((resolve, reject) => {
       const child = execFile(nativeEngine, args, { encoding: "utf8", maxBuffer: 16 * 1024 ** 2 }, (error, stdout, stderr) => {
@@ -128,7 +128,7 @@ it("measures immutable object acquisition beside a live guest", async () => {
   }
   const runtime = await bindFixtureRuntime(f);
   using _projection = runtime.projection;
-  const snapshotMode = process.env.AUROTRONE_PUBLICATION_PAUSE_SNAPSHOT === "1";
+  const snapshotMode = process.env.MAX_PUBLICATION_PAUSE_SNAPSHOT === "1";
   const { captureGitHubPublicationWorkspaceSnapshot } = await import("./github-publication-git-transport.js");
   const snapshotFiles = Math.min(1000, seed.files);
   const snapshotContents = "synthetic publication edit\n".padEnd(seed.fileBytes, "y");
@@ -160,7 +160,7 @@ it("measures immutable object acquisition beside a live guest", async () => {
     head = await f.advanceHead({ "pr.txt": "current PR contents\n" });
   }
   console.log("publication-pause: upstream history ready");
-  const retryEntries = Number(process.env.AUROTRONE_PUBLICATION_PAUSE_RETRY_ENTRIES ?? 0);
+  const retryEntries = Number(process.env.MAX_PUBLICATION_PAUSE_RETRY_ENTRIES ?? 0);
   const retryFiles: Record<string, string> = {};
   if (retryEntries) {
     for (let index = 0; index < retryEntries; index++) {
@@ -257,8 +257,8 @@ it("measures immutable object acquisition beside a live guest", async () => {
     fetched.push({ durationMs: performance.now() - started, pausedAtStart, pausedAtEnd: runtime.isPaused() });
     return result;
   });
-  const allocation = process.env.AUROTRONE_PUBLICATION_PAUSE_ALLOCATION === "1";
-  const traffic = process.env.AUROTRONE_PUBLICATION_PAUSE_TRAFFIC === "1";
+  const allocation = process.env.MAX_PUBLICATION_PAUSE_ALLOCATION === "1";
+  const traffic = process.env.MAX_PUBLICATION_PAUSE_TRAFFIC === "1";
   class TrafficSerializer extends DefaultSerializer {
     private nextSharedId = 0;
     _getSharedArrayBufferId() { return this.nextSharedId++; }
@@ -322,7 +322,7 @@ it("measures immutable object acquisition beside a live guest", async () => {
     await inspector.post("HeapProfiler.startSampling", { samplingInterval: 32768, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
   }
   const filesystem = await fs.statfs(f.projection);
-  const agentDatabaseBytes = (await fs.stat(path.join(process.env.AUROTRONE_STATE_DIR!, "agents/main/agent/aurotrone-agent.sqlite"))).size;
+  const agentDatabaseBytes = (await fs.stat(path.join(process.env.MAX_STATE_DIR!, "agents/main/agent/max-agent.sqlite"))).size;
   const cgroupCpuBefore = await cgroupCpu();
   const workerMessagesBefore = workerMessages.getWorkerMessageMetrics();
   const allocatedBefore = Reflect.get(getHeapStatistics(), "total_allocated_bytes");
@@ -482,7 +482,7 @@ if (values["freeze-source"] || values["refresh-harness"]) {
     before.replace(
       needle,
       [
-        '  await fs.cp(path.join(process.env.AUROTRONE_PUBLICATION_PAUSE_FIXTURE!, "payload"), path.join(local.cwd, "payload"), { recursive: true });',
+        '  await fs.cp(path.join(process.env.MAX_PUBLICATION_PAUSE_FIXTURE!, "payload"), path.join(local.cwd, "payload"), { recursive: true });',
         '  await local.git("config", "gc.auto", "0");',
         '  await local.git("add", "-A");',
         '  await local.git("commit", "--quiet", "-m", "Synthetic large project baseline");',
@@ -501,7 +501,7 @@ if (values["freeze-source"] || values["refresh-harness"]) {
       .readFileSync(support, "utf8")
       .replace(
         'containerName: "existing-pr-recovery",',
-        'containerName: process.env.AUROTRONE_PUBLICATION_PAUSE_NATIVE_NAME ?? "existing-pr-recovery",',
+        'containerName: process.env.MAX_PUBLICATION_PAUSE_NATIVE_NAME ?? "existing-pr-recovery",',
       ),
   );
   fs.writeFileSync(
@@ -514,7 +514,7 @@ if (values["freeze-source"] || values["refresh-harness"]) {
   );
   fs.writeFileSync(path.join(destination, testPath), fixtureTest);
   const harness = fs.readFileSync(path.join(sourceRoot, harnessPath), "utf8");
-  const stateNeedle = '    vi.stubEnv("AUROTRONE_STATE_DIR", root);';
+  const stateNeedle = '    vi.stubEnv("MAX_STATE_DIR", root);';
   assert.equal(harness.split(stateNeedle).length, 2);
   fs.writeFileSync(
     path.join(destination, harnessPath),
@@ -522,7 +522,7 @@ if (values["freeze-source"] || values["refresh-harness"]) {
       stateNeedle,
       stateNeedle +
         String.raw`
-    const seedAgents = path.join(process.env.AUROTRONE_PUBLICATION_PAUSE_FIXTURE!, "state", "agents");
+    const seedAgents = path.join(process.env.MAX_PUBLICATION_PAUSE_FIXTURE!, "state", "agents");
     if (await fs.stat(seedAgents).then(() => true, () => false)) {
       await fs.cp(seedAgents, path.join(root, "agents"), { recursive: true, mode: fs.constants.COPYFILE_FICLONE });
     }
@@ -592,17 +592,17 @@ try {
       env: {
         ...process.env,
         TMPDIR: temporaryRoot,
-        AUROTRONE_VITEST_RUNTIME: "node",
-        AUROTRONE_PUBLICATION_PAUSE_FIXTURE: path.resolve(values.fixture),
-        AUROTRONE_PUBLICATION_PAUSE_OUTPUT: output,
-        AUROTRONE_PUBLICATION_PAUSE_SNAPSHOT: values.snapshot ? "1" : "0",
-        AUROTRONE_PUBLICATION_PAUSE_ALLOCATION: values.allocation ? "1" : "0",
-        AUROTRONE_PUBLICATION_PAUSE_TRAFFIC: values.traffic ? "1" : "0",
-        AUROTRONE_PUBLICATION_PAUSE_RETRY_ENTRIES: values["retry-entries"],
-        AUROTRONE_PUBLICATION_PAUSE_NATIVE_IMAGE: values["native-image"],
-        AUROTRONE_PUBLICATION_PAUSE_NATIVE_ENGINE: values["native-engine"],
-        AUROTRONE_PUBLICATION_PAUSE_NATIVE_NAME: "aurotrone-pause-proof-" + process.pid,
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(output, "vitest-fs-cache"),
+        MAX_VITEST_RUNTIME: "node",
+        MAX_PUBLICATION_PAUSE_FIXTURE: path.resolve(values.fixture),
+        MAX_PUBLICATION_PAUSE_OUTPUT: output,
+        MAX_PUBLICATION_PAUSE_SNAPSHOT: values.snapshot ? "1" : "0",
+        MAX_PUBLICATION_PAUSE_ALLOCATION: values.allocation ? "1" : "0",
+        MAX_PUBLICATION_PAUSE_TRAFFIC: values.traffic ? "1" : "0",
+        MAX_PUBLICATION_PAUSE_RETRY_ENTRIES: values["retry-entries"],
+        MAX_PUBLICATION_PAUSE_NATIVE_IMAGE: values["native-image"],
+        MAX_PUBLICATION_PAUSE_NATIVE_ENGINE: values["native-engine"],
+        MAX_PUBLICATION_PAUSE_NATIVE_NAME: "max-pause-proof-" + process.pid,
+        MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(output, "vitest-fs-cache"),
       },
     },
   );

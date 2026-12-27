@@ -9,7 +9,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginRuntimeStore } from "../plugin-sdk/runtime-store.js";
 import { createPluginRecord } from "./loader-records.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
@@ -44,7 +44,7 @@ const recordOptions = {
   configSchema: false,
 };
 
-function setLoadContext(registry: PluginRegistry, config: AurotroneConfig) {
+function setLoadContext(registry: PluginRegistry, config: MaxConfig) {
   setPluginRuntimeLoadContext(registry, createToolLoadContext(config, workspaceDir));
 }
 
@@ -57,7 +57,7 @@ afterEach(() => {
   resetPluginRuntimeStateForTest();
 });
 
-function createAdoptionPair(config: AurotroneConfig = {}) {
+function createAdoptionPair(config: MaxConfig = {}) {
   const runtime = createEmptyPluginRegistry();
   const target = createEmptyPluginRegistry();
   const record = createPluginRecord(recordOptions);

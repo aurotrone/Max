@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import { publicSessionTitle } from "./control-ui-public-session-card-input.js";
 import type { PublicSessionCardRenderer } from "./control-ui-public-session-card.js";
@@ -24,7 +24,7 @@ import type { SessionRowProjection } from "./session-row-projection.js";
 export async function servePublicSessionCardRepresentation(params: {
   req: IncomingMessage;
   res: ServerResponse;
-  config: AurotroneConfig;
+  config: MaxConfig;
   gate: ControlUiPublicSessionRequestGate;
   locator: PublicSessionShareLocator;
   projection: SessionRowProjection;

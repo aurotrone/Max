@@ -1,6 +1,6 @@
 import { resolveAgentEffectiveModelPrimary } from "../../agents/agent-scope.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { callGateway } from "../../gateway/call.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { toSavedAuthSetupKind } from "../../system-agent/setup-inference-core.js";
@@ -32,7 +32,7 @@ export async function modelsAuthActivateCommand(
   if (refreshed === "refreshed") {
     try {
       const current = await callGateway<{
-        config: AurotroneConfig;
+        config: MaxConfig;
         configRevisionHash: string;
         appliedConfigHash: string | null;
       }>({
@@ -50,6 +50,6 @@ export async function modelsAuthActivateCommand(
   runtime.log(
     applied
       ? `Saved sign-in activated for ${agentId}: ${opts.profileId}`
-      : "Sign-in verified and saved. The running connection could not be confirmed. Run `aurotrone gateway restart` to apply the saved settings.",
+      : "Sign-in verified and saved. The running connection could not be confirmed. Run `max gateway restart` to apply the saved settings.",
   );
 }

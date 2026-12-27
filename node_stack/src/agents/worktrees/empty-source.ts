@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sha256Hex as sourceName } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex as sourceName } from "@max/normalization-core/node-crypto";
 import { resolveStateDir } from "../../config/state-dir.js";
 import { gitNullConfigPath } from "../../infra/git-exec.js";
 import { mergeProcessEnv } from "../../infra/process-env.js";
@@ -13,7 +13,7 @@ import { captureWorktreeRunEndContext } from "./run-end-lifecycle.js";
 import type { ManagedWorktreeRecord } from "./types.js";
 
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-const INITIAL_COMMIT = `tree ${EMPTY_TREE}\nauthor Aurotrone <aurotrone@localhost> 0 +0000\ncommitter Aurotrone <aurotrone@localhost> 0 +0000\n\nEmpty workspace\n`;
+const INITIAL_COMMIT = `tree ${EMPTY_TREE}\nauthor Max <max@localhost> 0 +0000\ncommitter Max <max@localhost> 0 +0000\n\nEmpty workspace\n`;
 const INITIAL_COMMIT_ID = createHash("sha1")
   .update(`commit ${Buffer.byteLength(INITIAL_COMMIT)}\0${INITIAL_COMMIT}`)
   .digest("hex");
@@ -156,7 +156,7 @@ export async function ensureEmptyWorktreeSource(params: {
     params.signal?.throwIfAborted();
     commitGuard();
     throw new Error(
-      `Empty workspace source is unavailable or modified: ${sourceRoot}. Restore its original Git metadata and keep existing session files; Aurotrone will not recreate it over existing data.`,
+      `Empty workspace source is unavailable or modified: ${sourceRoot}. Restore its original Git metadata and keep existing session files; Max will not recreate it over existing data.`,
       { cause },
     );
   }

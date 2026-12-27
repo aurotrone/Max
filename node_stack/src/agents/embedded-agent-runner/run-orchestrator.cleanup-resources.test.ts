@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { CliPluginInvocationResources } from "../../cli/plugin-invocation-resources.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
@@ -13,7 +13,7 @@ import { getPluginRegistryForContext } from "../../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { captureAsyncWorkTracker, getAsyncWorkSignal } from "../../shared/async-work-scope.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
@@ -38,7 +38,7 @@ type Registration = {
   disposed: number;
   close: { promise: Promise<void>; resolve: () => void };
 };
-const fixtureKey = "__aurotroneCandidateCleanupResources";
+const fixtureKey = "__maxCandidateCleanupResources";
 
 it.each([
   "model-denied",
@@ -51,9 +51,9 @@ it.each([
 ] as const)(
   "keeps candidate registration and cleanup within execution authority for %s",
   async (mode) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "candidate-cleanup-resources",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS: "25" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_AGENT_CLEANUP_TIMEOUT_MS: "25" },
     });
     const records = new Map<string, Registration>();
     Object.defineProperty(globalThis, fixtureKey, {
@@ -121,12 +121,12 @@ it.each([
       const modelProvider = createEmbeddedAgentRunnerOpenAiConfig(["candidate-model"]).models
         ?.providers?.openai;
       assert(modelProvider, "Expected the model catalog fixture");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
             models: {
-              "candidate-provider/candidate-model": { agentRuntime: { id: "aurotrone" } },
+              "candidate-provider/candidate-model": { agentRuntime: { id: "max" } },
               ...(mode === "model-denied"
                 ? { "candidate-provider/restricted-model": { alias: "blocked-alias" } }
                 : {}),
@@ -327,7 +327,7 @@ it.each([
         );
         const embeddedRunState = Reflect.get(
           globalThis,
-          Symbol.for("aurotrone.embeddedRunState"),
+          Symbol.for("max.embeddedRunState"),
         ) as { pendingCleanupOwners?: Set<{ runId: string }> } | undefined;
         expect(embeddedRunState?.pendingCleanupOwners).toBeUndefined();
       } else {

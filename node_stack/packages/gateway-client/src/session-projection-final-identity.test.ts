@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { describe, expect, it } from "vitest";
 import {
   readFinalContentIdentity,
@@ -41,7 +41,7 @@ describe("terminal content fingerprints", () => {
       cliSessionId: "source",
       externalId: "entry",
     };
-    const message = { role: "assistant", content, __aurotrone: metadata };
+    const message = { role: "assistant", content, __max: metadata };
     const identity = readFinalContentIdentity(message);
     expect(identity).toBe(
       digest(["assistant", "rich reply", content, media, ["fixture", "source", "entry"]]),
@@ -53,7 +53,7 @@ describe("terminal content fingerprints", () => {
           content[0],
           { source: { mediaType: "image/png", data: "synthetic" }, type: "image" },
         ],
-        __aurotrone: { ...metadata, media: [{ mimeType: "image/png", url: attachment.url }] },
+        __max: { ...metadata, media: [{ mimeType: "image/png", url: attachment.url }] },
       }),
     ).toBe(identity);
     for (const changed of [
@@ -64,14 +64,14 @@ describe("terminal content fingerprints", () => {
       },
       {
         ...message,
-        __aurotrone: {
+        __max: {
           ...metadata,
           media: [{ ...attachment, url: "https://example.com/other.png" }],
         },
       },
-      { ...message, __aurotrone: { ...metadata, importedFrom: "other" } },
-      { ...message, __aurotrone: { ...metadata, cliSessionId: "other" } },
-      { ...message, __aurotrone: { ...metadata, externalId: "other" } },
+      { ...message, __max: { ...metadata, importedFrom: "other" } },
+      { ...message, __max: { ...metadata, cliSessionId: "other" } },
+      { ...message, __max: { ...metadata, externalId: "other" } },
     ]) {
       expect(readFinalContentIdentity(changed)).not.toBe(identity);
     }
@@ -83,7 +83,7 @@ describe("terminal content fingerprints", () => {
       readFinalContentIdentity({
         ...message,
         content: [
-          { type: "text", text: "status diagnostic", aurotroneStatusNotice: true },
+          { type: "text", text: "status diagnostic", maxStatusNotice: true },
           ...message.content,
         ],
       }),
@@ -110,7 +110,7 @@ describe("terminal content fingerprints", () => {
     expect(
       readSessionProjectionFinalMessageIdentity({
         ...reply("unrelated content"),
-        __aurotrone: metadata,
+        __max: metadata,
       }),
     ).toBe(expected);
   });

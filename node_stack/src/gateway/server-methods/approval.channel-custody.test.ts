@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
@@ -80,7 +80,7 @@ function createFixture(includeSystemAgent = false) {
 }
 
 function brokenDatabaseFixture(testContext: TestContext) {
-  const databasePath = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-broken-db-"));
+  const databasePath = fs.mkdtempSync(path.join(os.tmpdir(), "max-approval-broken-db-"));
   tempDirs.push(databasePath);
   const request = bindApprovalHandlers(
     createApprovalHandlers({
@@ -103,15 +103,15 @@ describe("approval authority boundaries", () => {
 
   it("hides foreign pending and terminal approvals from roles without foreign-session access", async () => {
     const { databaseOptions, request, exec } = createFixture();
-    const stateDir = databaseOptions.env?.AUROTRONE_STATE_DIR;
+    const stateDir = databaseOptions.env?.MAX_STATE_DIR;
     if (!stateDir) {
       throw new Error("expected isolated approval state directory");
     }
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const profile = ensureProfileForEmail("approval-guest@example.test", databaseOptions);
       setUserProfileRole(profile.id, "guest", databaseOptions);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog(databaseOptions)).release };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           roles: {
             default: "guest",
@@ -385,13 +385,13 @@ describe("approval authority boundaries", () => {
       },
     });
     const reviewerId = (userId: string) => `team:T11111111:user:${userId}`;
-    const configWithReviewer = (userId: string): AurotroneConfig => ({
+    const configWithReviewer = (userId: string): MaxConfig => ({
       approvals: { plugin: { slack: { approvers: [reviewerId(userId)] } } },
     });
     const nextConfig = configWithReviewer("U22222222");
     let config = configWithReviewer("U11111111");
     prepareApprovalChannelCustodyMock.mockImplementation(
-      ({ cfg, reviewer }: { cfg: AurotroneConfig; reviewer: { senderId: string } }) => {
+      ({ cfg, reviewer }: { cfg: MaxConfig; reviewer: { senderId: string } }) => {
         const authorized = cfg.approvals?.plugin?.slack?.approvers?.includes(
           reviewerId(reviewer.senderId),
         );

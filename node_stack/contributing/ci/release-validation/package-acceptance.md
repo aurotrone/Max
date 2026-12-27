@@ -1,7 +1,7 @@
 ---
 summary: "Package Acceptance jobs, candidate sources, suite profiles, and dispatch examples"
 read_when:
-  - You are validating an installable Aurotrone package
+  - You are validating an installable Max package
   - You are debugging a failed package acceptance run
 title: "Package Acceptance"
 sidebarTitle: "Package Acceptance"
@@ -11,20 +11,20 @@ Package Acceptance jobs, candidate sources, suite profiles, compatibility window
 
 ## Package Acceptance
 
-Use `Package Acceptance` when the question is "does this installable Aurotrone package work as a product?" It is different from normal CI: normal CI validates the source tree, while package acceptance validates a single tarball through the same Docker E2E harness users exercise after install or update.
+Use `Package Acceptance` when the question is "does this installable Max package work as a product?" It is different from normal CI: normal CI validates the source tree, while package acceptance validates a single tarball through the same Docker E2E harness users exercise after install or update.
 
 ### Jobs
 
-1. `resolve_package` checks out `workflow_ref`, resolves one package candidate and unconditionally enforces the public tarball contract with `scripts/check-aurotrone-package-tarball.mjs` from the captured qualification tooling, writes `.artifacts/docker-e2e-package/aurotrone-current.tgz`, writes `.artifacts/docker-e2e-package/package-candidate.json`, uploads both as the `package-under-test` artifact, and prints the source, workflow ref, package ref, version, SHA-256, and profile in the GitHub step summary.
+1. `resolve_package` checks out `workflow_ref`, resolves one package candidate and unconditionally enforces the public tarball contract with `scripts/check-max-package-tarball.mjs` from the captured qualification tooling, writes `.artifacts/docker-e2e-package/max-current.tgz`, writes `.artifacts/docker-e2e-package/package-candidate.json`, uploads both as the `package-under-test` artifact, and prints the source, workflow ref, package ref, version, SHA-256, and profile in the GitHub step summary.
 2. `package_integrity` requires successful resolution, downloads the canonical `package-under-test` artifact by its exact artifact/run IDs, and verifies its SHA-256 against the resolver output. Every acceptance transport retains this gate; it does not repeat the resolver's full tarball check. Docker imports retain their independent full validation.
 3. `npm_12_install_sh` installs that exact artifact through the public Linux installer under npm 12 in an isolated home/prefix, then verifies the CLI version and lifecycle-completion guard and enforces the installed-package tree budget.
-4. `docker_acceptance` calls `aurotrone-live-and-e2e-checks-reusable.yml` with the resolved package source SHA (falling back to `workflow_ref`) and `package_artifact_name=package-under-test`. The reusable workflow downloads that artifact, validates the tarball inventory, prepares package-digest Docker images when needed, and runs the selected Docker lanes against that package instead of packing the workflow checkout. When a profile selects multiple targeted `docker_lanes`, the reusable workflow prepares the package and shared images once, then fans those lanes out as parallel targeted Docker jobs with unique artifacts.
+4. `docker_acceptance` calls `max-live-and-e2e-checks-reusable.yml` with the resolved package source SHA (falling back to `workflow_ref`) and `package_artifact_name=package-under-test`. The reusable workflow downloads that artifact, validates the tarball inventory, prepares package-digest Docker images when needed, and runs the selected Docker lanes against that package instead of packing the workflow checkout. When a profile selects multiple targeted `docker_lanes`, the reusable workflow prepares the package and shared images once, then fans those lanes out as parallel targeted Docker jobs with unique artifacts.
 5. `package_telegram` optionally calls `NPM Telegram Beta E2E`. It runs when `telegram_mode` is not `none` and installs the same `package-under-test` artifact when Package Acceptance resolved one; standalone Telegram dispatch can still install a published npm spec.
 6. `summary` fails the workflow if package resolution, integrity, npm 12 installer acceptance, Docker acceptance, or the optional Telegram lane failed. Selected lanes keep their first failure; callers cannot downgrade a failing test to a warning.
 
 ### Installed package tree budget
 
-`scripts/check-aurotrone-installed-package-budget.mts` measures the npm-installed
+`scripts/check-max-installed-package-budget.mts` measures the npm-installed
 package tree, including dependencies that the tarball check cannot see. It counts
 the root and every directory entry without following symlinks, and sums every
 regular file's size, including npm's hidden `node_modules/.package-lock.json`
@@ -50,7 +50,7 @@ and publication with directory identity, version, and launcher checks if a scan
 reaches those resource limits, warning that full package contents are unverified.
 This does not change the release budgets or the already-installed drivers.
 Candidate admission under a supervisor version of 2026.9.8 or earlier refuses
-trees with more than 50,000 entries and gives a manual `npm i -g aurotrone@latest`
+trees with more than 50,000 entries and gives a manual `npm i -g max@latest`
 command (preserving the requested version or tag when specified); it cannot
 bypass the old driver's walk.
 
@@ -58,8 +58,8 @@ To reproduce locally with a candidate tarball:
 
 ```bash
 tmp="$(mktemp -d)"
-npm install -g --prefix "$tmp" ./aurotrone.tgz
-node scripts/check-aurotrone-installed-package-budget.mts "$tmp/lib/node_modules/aurotrone"
+npm install -g --prefix "$tmp" ./max.tgz
+node scripts/check-max-installed-package-budget.mts "$tmp/lib/node_modules/max"
 ```
 
 This check also verifies that the installed Anthropic SDK can resolve its required
@@ -73,10 +73,10 @@ Already-shipped updaters enforce their original caps.
 
 ### Candidate sources
 
-- `source=npm` accepts only `aurotrone@extended-stable`, `aurotrone@beta`, `aurotrone@latest`, or an exact Aurotrone release version such as `aurotrone@2026.9.5`. Use this for published extended-stable, prerelease, or stable acceptance.
-- `source=ref` packs a trusted `package_ref` branch, tag, or full commit SHA. The resolver fetches Aurotrone branches/tags, verifies the selected commit is reachable from repository branch history or a release tag, installs deps in a detached worktree, and packs it with `scripts/package-aurotrone-for-docker.mjs`.
+- `source=npm` accepts only `max@extended-stable`, `max@beta`, `max@latest`, or an exact Max release version such as `max@2026.9.5`. Use this for published extended-stable, prerelease, or stable acceptance.
+- `source=ref` packs a trusted `package_ref` branch, tag, or full commit SHA. The resolver fetches Max branches/tags, verifies the selected commit is reachable from repository branch history or a release tag, installs deps in a detached worktree, and packs it with `scripts/package-max-for-docker.mjs`.
 - `source=url` downloads a public HTTPS `.tgz`; `package_sha256` is required. This path rejects URL credentials, non-default HTTPS ports, private/internal/special-use hostnames or resolved IPs, and redirects outside the same public safety policy.
-- `source=trusted-url` downloads an HTTPS `.tgz` from a named trusted-source policy in `.github/package-trusted-sources.json`; `package_sha256` and `trusted_source_id` are required. Use this only for maintainer-owned enterprise mirrors or private package repositories that need configured hosts, ports, path prefixes, redirect hosts, or private-network resolution. If the policy declares bearer auth, the workflow uses the fixed `AUROTRONE_TRUSTED_PACKAGE_TOKEN` secret; URL-embedded credentials are still rejected.
+- `source=trusted-url` downloads an HTTPS `.tgz` from a named trusted-source policy in `.github/package-trusted-sources.json`; `package_sha256` and `trusted_source_id` are required. Use this only for maintainer-owned enterprise mirrors or private package repositories that need configured hosts, ports, path prefixes, redirect hosts, or private-network resolution. If the policy declares bearer auth, the workflow uses the fixed `MAX_TRUSTED_PACKAGE_TOKEN` secret; URL-embedded credentials are still rejected.
 - `source=artifact` downloads one `.tgz` from `artifact_run_id` and `artifact_name`; `package_sha256` is optional but should be supplied for externally shared artifacts.
 
 Keep `workflow_ref` and `package_ref` separate. `workflow_ref` is the trusted workflow/harness code that runs the test. `package_ref` is the source commit that gets packed when `source=ref`. This lets the current test harness validate older trusted source commits without running old workflow logic.
@@ -93,9 +93,9 @@ The `package` profile uses offline plugin coverage so published-package validati
 
 For the dedicated update and plugin testing policy, including local commands,
 Docker lanes, Package Acceptance inputs, release defaults, and failure triage,
-see [Testing updates and plugins](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-updates-plugins.md).
+see [Testing updates and plugins](https://github.com/max/Max/blob/main/contributing/help/testing-updates-plugins.md).
 
-Release checks call Package Acceptance with `source=artifact`, the prepared release package artifact, `suite_profile=custom`, `docker_lanes='doctor-switch update-channel-switch skill-install update-corrupt-plugin upgrade-survivor published-upgrade-survivor root-managed-vps-upgrade update-restart-auth plugins-offline plugin-update plugin-binding-command-escape'`, and `telegram_mode=mock-openai`. This keeps package migration, update, live AuroHub skill install, stale-plugin-dependency cleanup, configured-plugin install repair, offline plugin, plugin-update, and Telegram proof on the same resolved package tarball. Set `release_package_spec` on Full Release Validation or Aurotrone Release Checks after publishing a beta to run the same matrix against the shipped npm package without rebuilding; set `package_acceptance_package_spec` only when Package Acceptance needs a different package from the rest of release validation. Cross-OS release checks still cover OS-specific onboarding, installer, and platform behavior; package/update product validation should start with Package Acceptance.
+Release checks call Package Acceptance with `source=artifact`, the prepared release package artifact, `suite_profile=custom`, `docker_lanes='doctor-switch update-channel-switch skill-install update-corrupt-plugin upgrade-survivor published-upgrade-survivor root-managed-vps-upgrade update-restart-auth plugins-offline plugin-update plugin-binding-command-escape'`, and `telegram_mode=mock-openai`. This keeps package migration, update, live AuroHub skill install, stale-plugin-dependency cleanup, configured-plugin install repair, offline plugin, plugin-update, and Telegram proof on the same resolved package tarball. Set `release_package_spec` on Full Release Validation or Max Release Checks after publishing a beta to run the same matrix against the shipped npm package without rebuilding; set `package_acceptance_package_spec` only when Package Acceptance needs a different package from the rest of release validation. Cross-OS release checks still cover OS-specific onboarding, installer, and platform behavior; package/update product validation should start with Package Acceptance.
 
 Upgrade-survivor assertion ownership follows the selected target's release train,
 read from its immutable package metadata after source-identity validation.
@@ -107,9 +107,9 @@ versions and unsupported extended-stable correction versions fail before Docker.
 
 Docker seed CI resolves an exact published stable predecessor of the selected source package version before running `published-upgrade-survivor`. It uses the release baseline resolver and selected release context, so publishing `latest` never turns the first upgrade into an already-current operation. Missing predecessors fail before Docker starts; the separate already-current control remains unchanged.
 
-The `published-upgrade-survivor` Docker lane validates one published package baseline per scenario. In Package Acceptance, the resolved `package-under-test` tarball is always the candidate and `published_upgrade_survivor_baseline` selects the fallback published baseline, defaulting to `aurotrone@latest`; failed-lane rerun commands preserve that baseline. Current source release checks set `published_upgrade_survivor_baselines=supported-lines` for `legacy-operator-state`: npm's current `latest`, the preceding stable version, `extended-stable` when that tag exists, and the documented oldest supported baseline `2026.8.33`. The resolver reads `npm view aurotrone versions` and `npm view aurotrone dist-tags` at run time, pins exact versions before fanout, and deduplicates overlapping lines. Normal current-source release checks retain `base` and add `legacy-operator-state` and `custom-plugin-siblings`; release soak selects `reported-issues`, including these and the existing issue-shaped fixtures. The sibling-source scenario uses baselines from 2026.9.4 onward and requires actual custom-plugin Doctor contract execution from the private update canary, plus intact source files and plugin loading after the update.
+The `published-upgrade-survivor` Docker lane validates one published package baseline per scenario. In Package Acceptance, the resolved `package-under-test` tarball is always the candidate and `published_upgrade_survivor_baseline` selects the fallback published baseline, defaulting to `max@latest`; failed-lane rerun commands preserve that baseline. Current source release checks set `published_upgrade_survivor_baselines=supported-lines` for `legacy-operator-state`: npm's current `latest`, the preceding stable version, `extended-stable` when that tag exists, and the documented oldest supported baseline `2026.8.33`. The resolver reads `npm view max versions` and `npm view max dist-tags` at run time, pins exact versions before fanout, and deduplicates overlapping lines. Normal current-source release checks retain `base` and add `legacy-operator-state` and `custom-plugin-siblings`; release soak selects `reported-issues`, including these and the existing issue-shaped fixtures. The sibling-source scenario uses baselines from 2026.9.4 onward and requires actual custom-plugin Doctor contract execution from the private update canary, plus intact source files and plugin loading after the update.
 
-Before targeted Docker fanout, the trusted group planner installs each distinct published baseline in a throwaway npm prefix and checks `aurotrone --version` plus `aurotrone config set gateway.mode local` against synthetic isolated state. The config write loads the CLI setup path because version/help and config reads can use fast paths. An installed CLI that exits unsuccessfully is recorded as an **unusable published baseline**, with its skipped scenarios and captured error in the job summary and `upgrade-baseline-checks-*` artifact. Skipped scenarios are never counted as successful upgrades. Install errors, check timeouts, and process-launch failures fail planning. Candidate installs and upgrades retain their existing failure gates.
+Before targeted Docker fanout, the trusted group planner installs each distinct published baseline in a throwaway npm prefix and checks `max --version` plus `max config set gateway.mode local` against synthetic isolated state. The config write loads the CLI setup path because version/help and config reads can use fast paths. An installed CLI that exits unsuccessfully is recorded as an **unusable published baseline**, with its skipped scenarios and captured error in the job summary and `upgrade-baseline-checks-*` artifact. Skipped scenarios are never counted as successful upgrades. Install errors, check timeouts, and process-launch failures fail planning. Candidate installs and upgrades retain their existing failure gates.
 
 When a prerelease registry is mounted, the baseline package install and the
 initial manual baseline Gateway start use the configured published upstream.
@@ -137,7 +137,7 @@ A separate `package_acceptance_package_spec` override resolves its predecessor
 from the override's actual package version inside Package Acceptance.
 
 Within the supported-lines release profile, `custom-plugin-siblings` always uses
-the exact published `aurotrone@2026.9.4` regression driver. This retains the
+the exact published `max@2026.9.4` regression driver. This retains the
 reported first hop when the source candidate has the same version; base and
 legacy-operator scenarios keep their existing baseline selection.
 
@@ -163,12 +163,12 @@ there is no new manual-dispatch input.
 Expanded published-upgrade survivor and update-migration selections use one job per supported baseline/scenario pair. The targeted Docker matrix admits up to 64 jobs when it uses GitHub-hosted runners without a custom `runner_group`, consumes a validated package artifact, selects `published-upgrade-survivor` with a nonempty scenario list, and does not select `update-migration`. All other targeted matrices retain the 32-job cap, including self-hosted/custom-group, source-only, unexpanded, and update-migration work. Compared with the previous 48-job hosted cap, this raises peak demand by 16 jobs per matching matrix without adding rows or changing per-runner limits; available hosted and registry capacity still determine realized wall time. The planner admits existing groups containing `update-restart-auth`, `plugin-update`, and `root-managed-vps-upgrade` first so those long update jobs do not wait behind the expanded scenario matrix. Within each expanded upgrade family, exact baseline cohorts run newest first, putting the measured slower recent upgrades ahead of older baselines. Scenarios within a cohort and other groups retain their input order; unresolved baseline tags preserve caller order. Grouping shares the execution planner's baseline-compatibility policy, so every supported scenario runs exactly once without creating empty shards for old baselines. Each scenario owns a fresh container and the unchanged npm resource limit; package and image identities remain shared across the matrix. `Update Migration` runs weekly on Sunday at 03:17 UTC and on manual dispatch. It defaults to `supported-lines` with both `plugin-deps-cleanup` and `legacy-operator-state`, keeps the existing cleanup coverage, and forwards no provider secrets. The weekly run keeps cleanup on the candidate-relative predecessor and exercises native operator state on each supported baseline. A planning allowance of 12 minutes per scenario plus 30 minutes for shared package/image preparation and controls gives about 78 runner-minutes weekly with three distinct baselines, or 90 with four; actual timing artifacts determine the observed cost.
 
 Only at the 64-job hosted capacity, the long-job priority also admits
-`acpx-aurotrone-tools-bridge` survivor rows after `plugin-update` and before
+`acpx-max-tools-bridge` survivor rows after `plugin-update` and before
 `legacy-operator-state`. Smaller matrices retain their original ordering. This
 can shorten late waves without adding jobs or raising capacity, but cannot
 shorten a first-hop job that is already the longest path.
 
-Pass `baselines=all-since-2026.6.1` for exhaustive historical cleanup; `last-stable-4`, `release-history`, and exact historical versions remain explicit manual selections. Local aggregate runs can pass the resolved exact specs through `AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS`, keep a single lane with `AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC`, or set `AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS` for the scenario matrix. Existing scenarios retain their baked `aurotrone config set` recipes and summary records. The new operator-state scenario instead uses the baseline's own agent, exec-approvals, cron, and plugin CLIs, then verifies preserved state and a mock-provider turn after upgrade. Gateway checks include `/healthz`, `/readyz`, and RPC status. See [Testing updates and plugins](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-updates-plugins.md) for the preserved-state and successful-upgrade requirements.
+Pass `baselines=all-since-2026.6.1` for exhaustive historical cleanup; `last-stable-4`, `release-history`, and exact historical versions remain explicit manual selections. Local aggregate runs can pass the resolved exact specs through `MAX_UPGRADE_SURVIVOR_BASELINE_SPECS`, keep a single lane with `MAX_UPGRADE_SURVIVOR_BASELINE_SPEC`, or set `MAX_UPGRADE_SURVIVOR_SCENARIOS` for the scenario matrix. Existing scenarios retain their baked `max config set` recipes and summary records. The new operator-state scenario instead uses the baseline's own agent, exec-approvals, cron, and plugin CLIs, then verifies preserved state and a mock-provider turn after upgrade. Gateway checks include `/healthz`, `/readyz`, and RPC status. See [Testing updates and plugins](https://github.com/max/Max/blob/main/contributing/help/testing-updates-plugins.md) for the preserved-state and successful-upgrade requirements.
 
 All supported baseline rows require successful updates. Existing synthetic
 `base` and reported-issue fixtures retain their success assertions and run once
@@ -183,7 +183,7 @@ variants; the Node 26 jobs and artifacts have distinct names. Installer and
 source-update lanes keep their existing Node 24 coverage. Explicitly selecting
 older `workflow_ref` tooling retains that revision's historical matrix.
 
-The Windows packaged and installer fresh lanes also verify that an installed package can import a browser-control override from a raw absolute Windows path. The OpenAI cross-OS agent-turn smoke defaults to `AUROTRONE_CROSS_OS_OPENAI_MODEL` when set, otherwise `openai/gpt-5.6-luna`, so the install and gateway proof uses the lower-cost GPT-5.6 test tier.
+The Windows packaged and installer fresh lanes also verify that an installed package can import a browser-control override from a raw absolute Windows path. The OpenAI cross-OS agent-turn smoke defaults to `MAX_CROSS_OS_OPENAI_MODEL` when set, otherwise `openai/gpt-5.6-luna`, so the install and gateway proof uses the lower-cost GPT-5.6 test tier.
 
 ### Legacy compatibility windows
 
@@ -209,7 +209,7 @@ gh workflow run package-acceptance.yml \
   --ref main \
   -f workflow_ref=main \
   -f source=npm \
-  -f package_spec=aurotrone@beta \
+  -f package_spec=max@beta \
   -f suite_profile=product \
   -f telegram_mode=mock-openai
 
@@ -218,7 +218,7 @@ gh workflow run package-acceptance.yml \
   --ref main \
   -f workflow_ref=main \
   -f source=npm \
-  -f package_spec=aurotrone@extended-stable \
+  -f package_spec=max@extended-stable \
   -f suite_profile=package \
   -f telegram_mode=mock-openai
 
@@ -236,7 +236,7 @@ gh workflow run package-acceptance.yml \
   --ref main \
   -f workflow_ref=main \
   -f source=url \
-  -f package_url=https://example.com/aurotrone-current.tgz \
+  -f package_url=https://example.com/max-current.tgz \
   -f package_sha256=<64-char-sha256> \
   -f suite_profile=smoke
 
@@ -246,7 +246,7 @@ gh workflow run package-acceptance.yml \
   -f workflow_ref=main \
   -f source=trusted-url \
   -f trusted_source_id=enterprise-artifactory \
-  -f package_url=https://packages.example.internal:8443/artifactory/aurotrone/aurotrone-current.tgz \
+  -f package_url=https://packages.example.internal:8443/artifactory/max/Max-current.tgz \
   -f package_sha256=<64-char-sha256> \
   -f suite_profile=smoke
 

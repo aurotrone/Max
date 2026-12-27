@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
+import { ProcSafeError } from "@max/proc-safe/errors";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const { readCommand, dead, spawn } = vi.hoisted(() => ({
@@ -11,8 +11,8 @@ vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   spawnSync: spawn,
 }));
-vi.mock("@aurotrone/proc-safe/inspect", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/inspect")>()),
+vi.mock("@max/proc-safe/inspect", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/inspect")>()),
   readProcessCommand: readCommand,
 }));
 vi.mock("../../logging/subsystem.js", async (importOriginal) => ({
@@ -40,13 +40,13 @@ beforeEach(() => {
 });
 
 it.each([
-  { argv: ["node", "/app with spaces/aurotrone.mjs", "", "doctor"], serviceMarker: undefined },
-  { argv: ["aurotrone-gateway", "", "", ""], serviceMarker: "" },
-  { argv: ["node", "dist/index.js"], serviceMarker: "aurotrone" },
+  { argv: ["node", "/app with spaces/max.mjs", "", "doctor"], serviceMarker: undefined },
+  { argv: ["max-gateway", "", "", ""], serviceMarker: "" },
+  { argv: ["node", "dist/index.js"], serviceMarker: "max" },
   {
     executable: "/opt/homebrew/bin/op",
     argv: ["op", "daemon"],
-    serviceMarker: "aurotrone",
+    serviceMarker: "max",
     inherited: true,
   },
 ])("preserves exact argv $argv and selects only the service marker", (row) => {
@@ -54,7 +54,7 @@ it.each([
   readCommand.mockReturnValue({
     executable,
     argv: Object.freeze(argv),
-    environment: serviceMarker === undefined ? {} : { AUROTRONE_SERVICE_MARKER: serviceMarker },
+    environment: serviceMarker === undefined ? {} : { MAX_SERVICE_MARKER: serviceMarker },
   });
   expect(readDarwinProcessCommand(12, "same")).toEqual({
     argv,
@@ -62,7 +62,7 @@ it.each([
     ...(serviceMarker === undefined || "inherited" in row ? {} : { serviceMarker }),
   });
   expect(readCommand).toHaveBeenCalledExactlyOnceWith(12, {
-    environmentKeys: ["AUROTRONE_SERVICE_MARKER"],
+    environmentKeys: ["MAX_SERVICE_MARKER"],
   });
 });
 
@@ -120,7 +120,7 @@ it.each(
     ...(serviceMarker && profile.isRuntime ? { serviceMarkerUnavailable: true } : {}),
   });
   expect(readCommand.mock.calls).toEqual(
-    serviceMarker ? [[12, { environmentKeys: ["AUROTRONE_SERVICE_MARKER"] }], [12]] : [[12]],
+    serviceMarker ? [[12, { environmentKeys: ["MAX_SERVICE_MARKER"] }], [12]] : [[12]],
   );
   expect(command).toEqual(before);
   expect(spawn).not.toHaveBeenCalled();

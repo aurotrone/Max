@@ -27,7 +27,7 @@ suite.define(() => {
       chatMessage(
         index % 2 === 0 ? "user" : "assistant",
         `Report item ${index + 1}\n\n${"Synthetic weekly report detail. ".repeat(65)}`,
-        { __aurotrone: { id: `report-${index + 1}`, seq: index + 1 } },
+        { __max: { id: `report-${index + 1}`, seq: index + 1 } },
       ),
     );
     const reportHistory = {
@@ -53,7 +53,7 @@ suite.define(() => {
       expect(await requests("chat.startup")).toHaveLength(1);
       const reportTarget = { sessionKey: reportKey };
       const reportLink = page
-        .locator(`aurotrone-app-sidebar [data-session-key="${reportKey}"] a`)
+        .locator(`max-app-sidebar [data-session-key="${reportKey}"] a`)
         .first();
       await reportLink.hover();
       await expect.poll(async () => (await requests("chat.history", reportTarget)).length).toBe(1);
@@ -72,7 +72,7 @@ suite.define(() => {
         .toBeGreaterThan(before);
       await expect
         .poll(() =>
-          page.locator(`aurotrone-app-sidebar [data-session-key="${workKey}"]`).textContent(),
+          page.locator(`max-app-sidebar [data-session-key="${workKey}"]`).textContent(),
         )
         .toContain("Workspace updated");
       const warmRequest = (await requests("chat.history", reportTarget))[0]!;
@@ -97,14 +97,14 @@ suite.define(() => {
       await gateway.deferNext("chat.history", reportTarget);
       await gateway.deferNext("chat.startup", reportTarget);
       await reportLink.click();
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       const thread = pane.locator(".chat-thread");
       await pane.getByText(/^Report item 80\b/).waitFor();
       await expectTranscriptLayoutCommitted(thread);
       await thread.evaluate((element) => {
         element.scrollTop = 0;
       });
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const directory = createControlUiE2eArtifactDir("session-prefetch-window");
         const frame = await takeControlUiScreenshotFrame(
           page,

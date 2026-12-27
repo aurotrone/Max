@@ -88,8 +88,8 @@ jobs:
     env:
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
       EXPECTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
-      AUROTRONE_VITEST_RUNTIME: node
-      AUROTRONE_VITEST_MAX_WORKERS: "2"
+      MAX_VITEST_RUNTIME: node
+      MAX_VITEST_MAX_WORKERS: "2"
     steps:
       - name: Checkout PR source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

@@ -306,11 +306,11 @@ describe("UsagePage detail requests", () => {
     { key: "global", agentId: "opus", needsOwnerHint: true, globalScope: true, href: "/chat/opus" },
     { key: "unknown", agentId: "opus", needsOwnerHint: true, globalScope: true, href: null },
     {
-      key: "agent:aurotrone:usage",
-      agentId: "aurotrone",
+      key: "agent:max:usage",
+      agentId: "max",
       needsOwnerHint: false,
       globalScope: false,
-      href: "/chat/aurotrone/usage",
+      href: "/chat/max/usage",
     },
   ])(
     "routes every selected $key detail through its listed agent",

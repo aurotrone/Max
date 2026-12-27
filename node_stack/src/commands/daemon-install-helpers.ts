@@ -3,7 +3,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { resolveConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
 import { collectEnvSecretRefIds, resolveConfigSecretRef } from "../config/resolution-facts.js";
 import { collectDurableServiceEnvVarSources } from "../config/state-dir-dotenv.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayLaunchAgentLabel } from "../daemon/constants.js";
 import { resolveLaunchAgentLabel } from "../daemon/launchd-label.js";
@@ -12,9 +12,9 @@ import { repairLinuxGatewayRuntimePath } from "../daemon/linux-gateway-runtime-p
 import { resolveMacosAppCliBinDir } from "../daemon/macos-app-cli.js";
 import { resolveGatewayStateDir, resolveGatewayTaskScriptPath } from "../daemon/paths.js";
 import {
-  AUROTRONE_WRAPPER_ENV_KEY,
+  MAX_WRAPPER_ENV_KEY,
   resolveGatewayProgramArguments,
-  resolveAurotroneWrapperPath,
+  resolveMaxWrapperPath,
 } from "../daemon/program-args.js";
 import { buildServiceEnvironment } from "../daemon/service-env.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
@@ -89,7 +89,7 @@ function collectAuthProfileSecretRefs(authStore: AuthProfileStore | undefined): 
   });
 }
 
-function* configSecretRefsForService(config: AurotroneConfig) {
+function* configSecretRefsForService(config: MaxConfig) {
   for (const target of discoverConfigSecretTargets(config)) {
     if (!target.entry.includeInPlan) {
       continue;
@@ -111,12 +111,12 @@ function* configSecretRefsForService(config: AurotroneConfig) {
   }
 }
 
-const PRESERVED_AUROTRONE_OPERATOR_OPT_IN_ENV_KEYS = new Set([
-  "AUROTRONE_CLI_CONTAINER_BYPASS",
-  "AUROTRONE_CONFIG_READONLY",
-  "AUROTRONE_CONFIG_READONLY_NOTICE",
-  "AUROTRONE_CONTAINER_HINT",
-  "AUROTRONE_GATEWAY_STARTUP_TRACE",
+const PRESERVED_MAX_OPERATOR_OPT_IN_ENV_KEYS = new Set([
+  "MAX_CLI_CONTAINER_BYPASS",
+  "MAX_CONFIG_READONLY",
+  "MAX_CONFIG_READONLY_NOTICE",
+  "MAX_CONTAINER_HINT",
+  "MAX_GATEWAY_STARTUP_TRACE",
 ]);
 
 function collectExistingServiceEnvVars(
@@ -165,7 +165,7 @@ function omitEnvironmentEntriesShadowedBy(
 
 async function buildGatewayInstallEnvironment(params: {
   env: Record<string, string | undefined>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   authStore?: AuthProfileStore;
   warn?: DaemonInstallWarnFn;
   serviceEnvironment: Record<string, string | undefined>;
@@ -453,7 +453,7 @@ async function buildGatewayInstallEnvironment(params: {
       key !== "PATH" &&
       key !== "TMPDIR" &&
       key !== "HOMEBREW_PREFIX" &&
-      (!key.startsWith("AUROTRONE_") || PRESERVED_AUROTRONE_OPERATOR_OPT_IN_ENV_KEYS.has(key)) &&
+      (!key.startsWith("MAX_") || PRESERVED_MAX_OPERATOR_OPT_IN_ENV_KEYS.has(key)) &&
       !existingManagedKeys.has(key),
   );
   const environment: Record<string, string | undefined> = {};
@@ -521,16 +521,16 @@ async function buildGatewayInstallEnvironment(params: {
   );
   const { serviceEnvironment, platform } = params;
   const launchAgent =
-    platform === "darwin" && Boolean(serviceEnvironment.AUROTRONE_LAUNCHD_LABEL?.trim());
+    platform === "darwin" && Boolean(serviceEnvironment.MAX_LAUNCHD_LABEL?.trim());
   writeManagedServiceEnvKeysToEnvironment(environment, managedServiceEnvKeys);
-  if (environment.AUROTRONE_SERVICE_MANAGED_ENV_KEYS) {
-    environmentValueSources.AUROTRONE_SERVICE_MANAGED_ENV_KEYS = "inline";
+  if (environment.MAX_SERVICE_MANAGED_ENV_KEYS) {
+    environmentValueSources.MAX_SERVICE_MANAGED_ENV_KEYS = "inline";
   }
   addServiceEnvPlanEntries(authProfileEnvironment, {
     valueSource: platform === "linux" ? "file" : "inline",
   });
   const managedKeys = readManagedServiceEnvKeysFromEnvironment({
-    AUROTRONE_SERVICE_MANAGED_ENV_KEYS: managedServiceEnvKeys,
+    MAX_SERVICE_MANAGED_ENV_KEYS: managedServiceEnvKeys,
   });
   if (managedKeys.size > 0) {
     if (launchAgent || platform === "linux") {
@@ -596,7 +596,7 @@ export async function buildGatewayInstallPlan(params: {
   wrapperPath?: string;
   platform?: NodeJS.Platform;
   warn?: DaemonInstallWarnFn;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   authStore?: AuthProfileStore;
   existingEnvironmentValueSources?: Record<
     string,
@@ -612,7 +612,7 @@ export async function buildGatewayInstallPlan(params: {
   env.NODE_EXTRA_CA_CERTS =
     resolveEnvironmentValue(env, "NODE_EXTRA_CA_CERTS", platform) ??
     resolveEnvironmentValue(existingEnvironment, "NODE_EXTRA_CA_CERTS", platform);
-  const wrapperInput = params.wrapperPath ?? env[AUROTRONE_WRAPPER_ENV_KEY];
+  const wrapperInput = params.wrapperPath ?? env[MAX_WRAPPER_ENV_KEY];
   const generatedWrapperPath =
     platform === "win32"
       ? resolveGatewayTaskScriptPath(env)
@@ -626,13 +626,13 @@ export async function buildGatewayInstallPlan(params: {
   if (wrapperPointsAtGeneratedScript) {
     params.warn?.(
       platform === "win32"
-        ? `Ignoring ${AUROTRONE_WRAPPER_ENV_KEY} because it points to the Windows task script; using the Aurotrone gateway entrypoint directly to avoid a recursive gateway.cmd wrapper.`
-        : `Ignoring ${AUROTRONE_WRAPPER_ENV_KEY} because it points to the generated LaunchAgent environment wrapper; using the Aurotrone gateway entrypoint directly to avoid a self-referencing wrapper.`,
+        ? `Ignoring ${MAX_WRAPPER_ENV_KEY} because it points to the Windows task script; using the Max gateway entrypoint directly to avoid a recursive gateway.cmd wrapper.`
+        : `Ignoring ${MAX_WRAPPER_ENV_KEY} because it points to the generated LaunchAgent environment wrapper; using the Max gateway entrypoint directly to avoid a self-referencing wrapper.`,
     );
   }
   const wrapperPath = wrapperPointsAtGeneratedScript
     ? undefined
-    : await resolveAurotroneWrapperPath(wrapperInput);
+    : await resolveMaxWrapperPath(wrapperInput);
   const { devMode, runtime, runtimePath, cliEntrypoint, durableCliReplacement } =
     await resolveDaemonInstallPlanInputs({
       ...params,
@@ -642,9 +642,9 @@ export async function buildGatewayInstallPlan(params: {
     });
   const serviceInputEnv = { ...env };
   if (wrapperPath) {
-    serviceInputEnv[AUROTRONE_WRAPPER_ENV_KEY] = wrapperPath;
+    serviceInputEnv[MAX_WRAPPER_ENV_KEY] = wrapperPath;
   } else if (wrapperPointsAtGeneratedScript) {
-    delete serviceInputEnv[AUROTRONE_WRAPPER_ENV_KEY];
+    delete serviceInputEnv[MAX_WRAPPER_ENV_KEY];
   }
   const { programArguments, workingDirectory } = await resolveGatewayProgramArguments({
     env,
@@ -688,7 +688,7 @@ export async function buildGatewayInstallPlan(params: {
       ?.NODE_OPTIONS,
     launchdLabel:
       platform === "darwin"
-        ? resolveGatewayLaunchAgentLabel(serviceInputEnv.AUROTRONE_PROFILE)
+        ? resolveGatewayLaunchAgentLabel(serviceInputEnv.MAX_PROFILE)
         : undefined,
     platform,
     extraPathDirs: resolveDaemonServicePathDirs({
@@ -710,12 +710,12 @@ export async function buildGatewayInstallPlan(params: {
           serviceEnvironment.PATH?.split(":") ?? [],
           appBinDir,
           executable,
-          previous?.environment?.AUROTRONE_WRAPPER ? undefined : previous?.programArguments[0],
-          existingEnvironment.AUROTRONE_PATH_BOOTSTRAPPED,
+          previous?.environment?.MAX_WRAPPER ? undefined : previous?.programArguments[0],
+          existingEnvironment.MAX_PATH_BOOTSTRAPPED,
         )
       : undefined;
   if (bootstrap) {
-    serviceEnvironment.AUROTRONE_PATH_BOOTSTRAPPED = bootstrap;
+    serviceEnvironment.MAX_PATH_BOOTSTRAPPED = bootstrap;
   }
   const { environment, environmentValueSources } = await buildGatewayInstallEnvironment({
     env: serviceInputEnv,
@@ -752,5 +752,5 @@ export async function buildGatewayInstallPlan(params: {
 export function gatewayInstallErrorHint(platform = process.platform): string {
   return platform === "win32"
     ? "Tip: native Windows now falls back to a per-user Startup-folder login item when Scheduled Task creation is denied; if install still fails, rerun from an elevated PowerShell or skip service install."
-    : `Tip: rerun \`${formatCliCommand("aurotrone gateway install")}\` after fixing the error.`;
+    : `Tip: rerun \`${formatCliCommand("max gateway install")}\` after fixing the error.`;
 }

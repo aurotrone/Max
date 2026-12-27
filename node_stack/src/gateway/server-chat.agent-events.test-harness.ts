@@ -55,7 +55,7 @@ export function widgetResult(id: string, target = "assistant_message", title = i
         text: JSON.stringify({
           kind: "canvas",
           presentation: { target, title, sandbox: "scripts" },
-          view: { id, url: `/__aurotrone__/canvas/documents/${id}/index.html` },
+          view: { id, url: `/__max__/canvas/documents/${id}/index.html` },
         }),
       },
     ],

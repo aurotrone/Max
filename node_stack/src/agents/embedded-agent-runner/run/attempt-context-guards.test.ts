@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import nodePath from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { createDiagnosticTraceContext } from "../../../infra/diagnostic-trace-context.js";
@@ -150,14 +150,14 @@ describe("installEmbeddedAttemptContextGuards", () => {
   });
 
   it("hydrates current images and their failure notice before context transforms", async () => {
-    const message: AgentMessage & { __aurotrone: unknown } = {
+    const message: AgentMessage & { __max: unknown } = {
       role: "user",
       content: [
         { type: "text", text: "inspect" },
         { type: "image", data: "%%%", mimeType: "image/png" },
       ],
       timestamp: 1,
-      __aurotrone: {
+      __max: {
         media: [{ kind: "image" }],
         mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
       },

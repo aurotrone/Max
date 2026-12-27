@@ -2,16 +2,16 @@ import { realpath } from "node:fs/promises";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorConfigMutation,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { readRegularFile } from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { readRegularFile } from "max/plugin-sdk/file-access-runtime";
 import {
   asObjectRecord,
   collectChannelAccountScopes,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { listWhatsAppAccountIds, resolveWhatsAppAuthDir } from "./accounts.js";
 
-type AckScope = NonNullable<NonNullable<AurotroneConfig["messages"]>["ackReactionScope"]>;
+type AckScope = NonNullable<NonNullable<MaxConfig["messages"]>["ackReactionScope"]>;
 
 type LegacyAckSource = {
   path: string;
@@ -52,7 +52,7 @@ function resolveDefaultAgentEmoji(cfg: unknown): string | undefined {
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const sources: LegacyAckSource[] = [];
@@ -132,7 +132,7 @@ export const whatsappDoctor: ChannelDoctorAdapter = {
         }
         if (!(error instanceof SyntaxError)) {
           warnings.push(
-            `Could not inspect WhatsApp connection lock ${lockPath}. Check its permissions and file type, then rerun aurotrone doctor.`,
+            `Could not inspect WhatsApp connection lock ${lockPath}. Check its permissions and file type, then rerun max doctor.`,
           );
           continue;
         }

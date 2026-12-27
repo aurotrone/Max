@@ -1,5 +1,5 @@
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   captureZalouserCredentialsEnv,
   clearStoredZaloCredentials,

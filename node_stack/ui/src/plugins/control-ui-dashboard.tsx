@@ -1,4 +1,4 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import {
   Errored,
   Loading,
@@ -224,7 +224,7 @@ function PluginSessionDashboardContent(
 }
 
 export const PluginSessionDashboard = defineSolidBridge<PluginSessionDashboardProps>(
-  "aurotrone-plugin-session-dashboard",
+  "max-plugin-session-dashboard",
   PluginSessionDashboardContent,
   {
     properties: {
@@ -240,6 +240,6 @@ export const PluginSessionDashboard = defineSolidBridge<PluginSessionDashboardPr
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-plugin-session-dashboard": SolidBridgeElement<PluginSessionDashboardProps>;
+    "max-plugin-session-dashboard": SolidBridgeElement<PluginSessionDashboardProps>;
   }
 }

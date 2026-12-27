@@ -12,12 +12,12 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const digest = `sha512-${Buffer.alloc(64, 1).toString("base64")}`;
 const sourceCommit = "a".repeat(40);
 const token = "synthetic-notification-token";
-const publication = (name = "aurotrone", version = "2026.9.9") => ({
+const publication = (name = "max", version = "2026.9.9") => ({
   schema_version: 1,
   package_name: name,
   package_version: version,
   package_integrity: digest,
-  source_repository: "aurotrone/aurotrone",
+  source_repository: "max/Max",
   source_commit: sourceCommit,
 });
 const registry = (value = publication()) =>
@@ -44,8 +44,8 @@ describe("gateway publication notification", () => {
     }
     const output = join(root, "outputs");
     const packages = [
-      ["aurotrone", "2026.9.9", "aurotrone_publication"],
-      ["@aurotrone/gateway-protocol", "2026.9.8-beta.1", "gateway_protocol_publication"],
+      ["max", "2026.9.9", "max_publication"],
+      ["@max/gateway-protocol", "2026.9.8-beta.1", "gateway_protocol_publication"],
     ] as const;
     for (const [name, version, key] of packages) {
       writeFileSync(join(root, "package", "package.json"), JSON.stringify({ name, version }));
@@ -56,17 +56,17 @@ describe("gateway publication notification", () => {
     writeFileSync(
       join(root, "preflight-tarball/preflight-manifest.json"),
       JSON.stringify({
-        tarballName: "aurotrone_publication.tgz",
+        tarballName: "max_publication.tgz",
         corePackageTarballs: [
           {
-            packageName: "@aurotrone/gateway-protocol",
+            packageName: "@max/gateway-protocol",
             tarballName: "gateway_protocol_publication.tgz",
           },
-          { packageName: "@aurotrone/unrelated", tarballName: "not-a-notification.tgz" },
+          { packageName: "@max/unrelated", tarballName: "not-a-notification.tgz" },
         ],
       }),
     );
-    const parent = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
+    const parent = parse(readFileSync(".github/workflows/max-release-publish.yml", "utf8"));
     const step = parent.jobs.notify_gateway_publication.steps.find(
       (entry: { id?: string }) => entry.id === "publications",
     );
@@ -93,7 +93,7 @@ describe("gateway publication notification", () => {
   });
 
   it("sends both exact package identities only to the fixed receiver", async () => {
-    const values = [publication(), publication("@aurotrone/gateway-protocol", "2026.9.8-beta.1")];
+    const values = [publication(), publication("@max/gateway-protocol", "2026.9.8-beta.1")];
     const fetchMock = vi.fn<typeof fetch>();
     for (const value of values) {
       fetchMock
@@ -104,7 +104,7 @@ describe("gateway publication notification", () => {
     await notifyPublications(values, token);
     for (const [index, value] of values.entries()) {
       const [url, request] = fetchMock.mock.calls[index * 2 + 1]!;
-      expect(url).toBe("https://api.github.com/repos/aurotrone/aurotrone-windows-node/dispatches");
+      expect(url).toBe("https://api.github.com/repos/max/Max-windows-node/dispatches");
       expect(request).toMatchObject({
         method: "POST",
         redirect: "error",
@@ -156,9 +156,9 @@ describe("gateway publication notification", () => {
   });
 
   it.each([
-    { name: "@aurotrone/gateway-protocol", version: "2026.9.9", dist: { integrity: digest } },
-    { name: "aurotrone", version: "2026.9.10", dist: { integrity: digest } },
-    { name: "aurotrone", version: "2026.9.9", dist: { integrity: "sha512-wrong" } },
+    { name: "@max/gateway-protocol", version: "2026.9.9", dist: { integrity: digest } },
+    { name: "max", version: "2026.9.10", dist: { integrity: digest } },
+    { name: "max", version: "2026.9.9", dist: { integrity: "sha512-wrong" } },
   ])("refuses inconsistent registry readback: %j", async (metadata) => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(metadata));
     vi.stubGlobal("fetch", fetchMock);
@@ -169,7 +169,7 @@ describe("gateway publication notification", () => {
   it.each(["rejected", "ambiguous", "summary"])(
     "attempts both packages without retrying after %s failure",
     async (fault) => {
-      const protocol = publication("@aurotrone/gateway-protocol", "2026.9.8");
+      const protocol = publication("@max/gateway-protocol", "2026.9.8");
       const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(registry());
       if (fault === "ambiguous") {
         fetchMock.mockRejectedValueOnce(new Error(token));
@@ -203,26 +203,26 @@ describe("gateway publication notification", () => {
 });
 
 it("notifies Windows only after the parent finishes core readback", () => {
-  const parent = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
-  const child = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"));
+  const parent = parse(readFileSync(".github/workflows/max-release-publish.yml", "utf8"));
+  const child = parse(readFileSync(".github/workflows/max-npm-release.yml", "utf8"));
   const notification = parent.jobs.notify_gateway_publication;
   expect(notification).toBeDefined();
   expect(notification.needs).toEqual(["resolve_release_target", "publish"]);
   expect(notification.if).toContain("needs.publish.result == 'success'");
-  expect(notification.if).toContain("inputs.publish_aurotrone_npm");
+  expect(notification.if).toContain("inputs.publish_max_npm");
   expect(notification["continue-on-error"]).toBe(true);
   expect(child.jobs.notify_gateway_publication).toBeUndefined();
 });
 
-const workflow = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8")) as {
-  jobs: { publish_aurotrone_npm: { steps: { id?: string; run?: string }[] } };
+const workflow = parse(readFileSync(".github/workflows/max-npm-release.yml", "utf8")) as {
+  jobs: { publish_max_npm: { steps: { id?: string; run?: string }[] } };
 };
 
 it.each(["core", "protocol"])("stops publication after %s failure", (fault) => {
   const root = tempDirs.make("gateway-publication-workflow-");
   mkdirSync(join(root, "preflight-tarball"));
   writeFileSync(join(root, "preflight-tarball/protocol.tgz"), "");
-  const script = workflow.jobs.publish_aurotrone_npm.steps.find(
+  const script = workflow.jobs.publish_max_npm.steps.find(
     (step) => step.id === "publish",
   )?.run;
   expect(script).toBeTruthy();
@@ -234,7 +234,7 @@ it.each(["core", "protocol"])("stops publication after %s failure", (fault) => {
       "-c",
       `
     npm() { return 1; }
-    jq() { printf '@aurotrone/gateway-protocol\tprotocol.tgz\n'; }
+    jq() { printf '@max/gateway-protocol\tprotocol.tgz\n'; }
     node() {
       if [[ "$1" == "-p" ]]; then echo 2026.9.9; return 0; fi
     }

@@ -5,7 +5,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 set -euo pipefail
 
-profile_path="${1:-${RUNNER_TEMP:-/tmp}/aurotrone-live.profile}"
+profile_path="${1:-${RUNNER_TEMP:-/tmp}/max-live.profile}"
 
 mkdir -p "$(dirname "$profile_path")"
 : >"$profile_path"
@@ -33,7 +33,7 @@ write_secret_file() {
 }
 
 activate_claude_oauth_access_token() {
-  local credentials="${AUROTRONE_CLAUDE_CREDENTIALS_JSON:-}"
+  local credentials="${MAX_CLAUDE_CREDENTIALS_JSON:-}"
   local access_token="${ANTHROPIC_OAUTH_TOKEN:-${CLAUDE_CODE_OAUTH_TOKEN:-}}"
   local expires_at now_ms candidate
   local min_remaining_ms="$(( 90 * 60 * 1000 ))"
@@ -71,17 +71,17 @@ for env_key in \
   AZURE_SPEECH_KEY \
   AZURE_SPEECH_REGION \
   BASETEN_API_KEY \
-  AUROTRONE_LIVE_R2_ACCOUNT_ID \
-  AUROTRONE_LIVE_R2_BUCKET \
-  AUROTRONE_LIVE_R2_ACCESS_KEY_ID \
-  AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY \
+  MAX_LIVE_R2_ACCOUNT_ID \
+  MAX_LIVE_R2_BUCKET \
+  MAX_LIVE_R2_ACCESS_KEY_ID \
+  MAX_LIVE_R2_SECRET_ACCESS_KEY \
   ELEVENLABS_API_KEY \
   FEATHERLESS_API_KEY \
-  AUROTRONE_LIVE_GITHUB_COPILOT_TOKEN \
-  AUROTRONE_GOOGLE_MEET_LIVE_MEETING \
-  AUROTRONE_GOOGLE_MEET_CLIENT_ID \
-  AUROTRONE_GOOGLE_MEET_CLIENT_SECRET \
-  AUROTRONE_GOOGLE_MEET_REFRESH_TOKEN \
+  MAX_LIVE_GITHUB_COPILOT_TOKEN \
+  MAX_GOOGLE_MEET_LIVE_MEETING \
+  MAX_GOOGLE_MEET_CLIENT_ID \
+  MAX_GOOGLE_MEET_CLIENT_SECRET \
+  MAX_GOOGLE_MEET_REFRESH_TOKEN \
   GRADIUM_API_KEY \
   INWORLD_API_KEY \
   MODEL_API_KEY \
@@ -107,11 +107,11 @@ for env_key in \
   NOVITA_API_KEY \
   OPENCODE_API_KEY \
   OPENCODE_ZEN_API_KEY \
-  AUROTRONE_LIVE_BROWSER_CDP_URL \
-  AUROTRONE_LIVE_SETUP_TOKEN \
-  AUROTRONE_LIVE_SETUP_TOKEN_MODEL \
-  AUROTRONE_LIVE_SETUP_TOKEN_PROFILE \
-  AUROTRONE_LIVE_SETUP_TOKEN_VALUE \
+  MAX_LIVE_BROWSER_CDP_URL \
+  MAX_LIVE_SETUP_TOKEN \
+  MAX_LIVE_SETUP_TOKEN_MODEL \
+  MAX_LIVE_SETUP_TOKEN_PROFILE \
+  MAX_LIVE_SETUP_TOKEN_VALUE \
   FACTORY_API_KEY \
   GEMINI_API_KEY \
   GOOGLE_API_KEY \
@@ -134,16 +134,16 @@ do
   append_profile_env "$env_key"
 done
 
-write_secret_file "$HOME/.codex/auth.json" AUROTRONE_CODEX_AUTH_JSON
-write_secret_file "$HOME/.codex/config.toml" AUROTRONE_CODEX_CONFIG_TOML
-write_secret_file "$HOME/.claude.json" AUROTRONE_CLAUDE_JSON
-write_secret_file "$HOME/.claude/.credentials.json" AUROTRONE_CLAUDE_CREDENTIALS_JSON
-write_secret_file "$HOME/.claude/settings.json" AUROTRONE_CLAUDE_SETTINGS_JSON
-write_secret_file "$HOME/.claude/settings.local.json" AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON
-write_secret_file "$HOME/.gemini/settings.json" AUROTRONE_GEMINI_SETTINGS_JSON
+write_secret_file "$HOME/.codex/auth.json" MAX_CODEX_AUTH_JSON
+write_secret_file "$HOME/.codex/config.toml" MAX_CODEX_CONFIG_TOML
+write_secret_file "$HOME/.claude.json" MAX_CLAUDE_JSON
+write_secret_file "$HOME/.claude/.credentials.json" MAX_CLAUDE_CREDENTIALS_JSON
+write_secret_file "$HOME/.claude/settings.json" MAX_CLAUDE_SETTINGS_JSON
+write_secret_file "$HOME/.claude/settings.local.json" MAX_CLAUDE_SETTINGS_LOCAL_JSON
+write_secret_file "$HOME/.gemini/settings.json" MAX_GEMINI_SETTINGS_JSON
 
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   {
-    echo "AUROTRONE_PROFILE_FILE=$profile_path"
+    echo "MAX_PROFILE_FILE=$profile_path"
   } >>"$GITHUB_ENV"
 fi

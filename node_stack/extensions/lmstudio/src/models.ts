@@ -3,18 +3,18 @@ import {
   type ModelDefinitionConfig,
   type ModelProviderConfig,
   type ProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
   SELF_HOSTED_DEFAULT_COST,
-} from "aurotrone/plugin-sdk/provider-setup";
+} from "max/plugin-sdk/provider-setup";
 import {
   asPositiveSafeInteger,
   normalizeOptionalLowercaseString,
   normalizeTrimmedStringList,
   normalizeUniqueTrimmedStringList,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   LMSTUDIO_DEFAULT_BASE_URL,
   LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH,

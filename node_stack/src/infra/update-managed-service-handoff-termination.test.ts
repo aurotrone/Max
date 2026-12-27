@@ -63,8 +63,8 @@ function createBoundary(action: "update" | "triage" = "update") {
     runId: "fixture-run",
     recoveryTimeoutMs: 60_000,
     recoveryModulePath: "/fixture/install/dist/cli/daemon-cli.js",
-    serviceRecovery: { kind: "systemd", unit: "aurotrone-gateway.service" },
-    scopeUnit: "aurotrone-update-fixture.scope",
+    serviceRecovery: { kind: "systemd", unit: "max-gateway.service" },
+    scopeUnit: "max-update-fixture.scope",
     updateLeaseKey: "/fixture/install",
     runtimeArgs: [],
     nodeExecArgv: [],
@@ -72,7 +72,7 @@ function createBoundary(action: "update" | "triage" = "update") {
     triageCommandArgv: ["/fixture/node", "/fixture/cli.mjs", "triage", "--non-interactive"],
     triageInputPath: "/fixture/diagnostics.json",
     triageContextPath: "/fixture/failure.json",
-    triageContextCommand: "aurotrone triage --run --update-result /fixture/failure.json",
+    triageContextCommand: "max triage --run --update-result /fixture/failure.json",
     sensitivePaths: ["/fixture/params.json", "/fixture/diagnostics.json"],
   };
   const lease = {
@@ -313,7 +313,7 @@ it.each([0, 7])(
     child.emit("close", code, null);
     await completed;
     expect(fixture.logs).toContain(
-      "The installed update does not support automatic diagnostics. Run aurotrone triage manually.",
+      "The installed update does not support automatic diagnostics. Run max triage manually.",
     );
     expect(fixture.logs).toContain("managed update helper completed code=" + (code || 1));
     expect(fixture.process.exitCode).toBe(code || 1);

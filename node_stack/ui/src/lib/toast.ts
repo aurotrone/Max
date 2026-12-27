@@ -56,7 +56,7 @@ export function resolveToastAnchorRect(anchor: Element | undefined) {
 function activeModalToastLayer() {
   const owner = [...(document.openAuroModalLayers ?? [])]
     .findLast((candidate) => candidate.isConnected)
-    ?.closest("aurotrone-modal-dialog");
+    ?.closest("max-modal-dialog");
   const container = owner?.getOverlayContainer();
   return owner && container ? { owner, container } : undefined;
 }
@@ -71,7 +71,7 @@ function restingToastLayer() {
 }
 
 const toastContainers = new Map<HTMLElement, "shell" | "drawer">();
-const connectedHosts = new Set<AurotroneToastHost>();
+const connectedHosts = new Set<MaxToastHost>();
 
 export function registerToastContainer(element: HTMLElement, role: "shell" | "drawer") {
   toastContainers.set(element, role);
@@ -99,7 +99,7 @@ function toastLane(options: ToastOptions): ToastLane {
 }
 
 class ToastOwner {
-  constructor(private readonly host: AurotroneToastHost) {}
+  constructor(private readonly host: MaxToastHost) {}
   private live: LiveToast[] = [];
   private readonly hovered = new Set<ToastLane>();
   private readonly focused = new Set<ToastLane>();
@@ -181,14 +181,14 @@ class ToastOwner {
       if (
         this.live.length > 0 &&
         overlay instanceof HTMLElement &&
-        overlay.localName === "aurotrone-modal-dialog"
+        overlay.localName === "max-modal-dialog"
       ) {
         this.moveToActiveModal();
       }
     });
     this.stopPlacementSync?.();
     this.stopPlacementSync = undefined;
-    const inModal = Boolean(this.host.closest("aurotrone-modal-dialog"));
+    const inModal = Boolean(this.host.closest("max-modal-dialog"));
     if (!inModal) {
       const parent = this.host.parentElement;
       this.homeLayer =
@@ -239,7 +239,7 @@ class ToastOwner {
     connectedHosts.delete(this.host);
     this.releaseCutouts?.();
     this.releaseCutouts = undefined;
-    if (this.host.closest("aurotrone-modal-dialog") && this.restorePresentationLayer()) {
+    if (this.host.closest("max-modal-dialog") && this.restorePresentationLayer()) {
       return;
     }
     this.homeLayer = undefined;
@@ -470,13 +470,13 @@ class ToastOwner {
 
 export type ToastProperties = { toasts: readonly ToastEntry[]; open: readonly ToastPlacement[] };
 export type ToastMethods = { show(options: ToastOptions): void };
-type AurotroneToastHost = HTMLElement &
+type MaxToastHost = HTMLElement &
   ToastProperties &
   ToastMethods & {
     readonly updateComplete: Promise<boolean>;
   };
-const owners = new WeakMap<AurotroneToastHost, ToastOwner>();
-export function toastOwnerFor(host: AurotroneToastHost) {
+const owners = new WeakMap<MaxToastHost, ToastOwner>();
+export function toastOwnerFor(host: MaxToastHost) {
   let owner = owners.get(host);
   if (!owner) {
     owner = new ToastOwner(host);

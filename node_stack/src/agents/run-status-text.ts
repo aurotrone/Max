@@ -1,4 +1,4 @@
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import { renderUserFacingText } from "./embedded-agent-helpers/user-facing-text.js";
 import {
   INTERNAL_RUNTIME_CONTEXT_BEGIN,
@@ -10,12 +10,12 @@ function stripInlineLeakedInternalContext(value: string): string {
   if (
     beginIndex !== -1 &&
     (value.includes(INTERNAL_RUNTIME_CONTEXT_END) ||
-      value.includes("Aurotrone runtime context (internal):") ||
+      value.includes("Max runtime context (internal):") ||
       value.includes("[Internal task completion event]"))
   ) {
     return value.slice(0, beginIndex);
   }
-  const legacyHeaderIndex = value.indexOf("Aurotrone runtime context (internal):");
+  const legacyHeaderIndex = value.indexOf("Max runtime context (internal):");
   if (
     legacyHeaderIndex !== -1 &&
     (value.includes("Keep internal details private.") ||

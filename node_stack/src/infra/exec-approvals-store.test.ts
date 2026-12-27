@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -13,14 +13,14 @@ import {
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { publishAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -79,13 +79,13 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => ({
 }));
 
 const tempDirs = createTempDirTracker();
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 
 function row() {
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   return executeSqliteQueryTakeFirstSync(
     db,
-    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "exec_approvals_config">>(db)
+    getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "exec_approvals_config">>(db)
       .selectFrom("exec_approvals_config")
       .selectAll()
       .where("config_key", "=", "current"),
@@ -93,13 +93,13 @@ function row() {
 }
 
 function fixturePath(name: string) {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   assert(stateDir, "missing test state dir");
   return path.join(stateDir, name);
 }
 
 function makeStateDatabaseUnavailable(): void {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   fs.writeFileSync(fixturePath("state"), "not a directory");
 }
 
@@ -139,7 +139,7 @@ function policy(
 }
 
 async function withForeignDatabase<T>(run: (db: DatabaseSync) => T | Promise<T>) {
-  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  const db = new DatabaseSync(resolveMaxStateSqlitePath());
   try {
     return await run(db);
   } finally {
@@ -170,7 +170,7 @@ async function pauseDeletion(agentId: string) {
 }
 
 beforeEach(() => {
-  setTestEnvValue("AUROTRONE_STATE_DIR", tempDirs.make("exec-approvals-db-"));
+  setTestEnvValue("MAX_STATE_DIR", tempDirs.make("exec-approvals-db-"));
   loggerWarn.mockReset();
   execApprovalsStoreTesting.reset();
 });
@@ -221,7 +221,7 @@ describe("exec approvals SQLite store", () => {
   it.each(readOnlyLoaders)(
     "does not create shared state for a $name read-only load",
     async ({ load }) => {
-      const statePath = resolveAurotroneStateSqlitePath();
+      const statePath = resolveMaxStateSqlitePath();
       expect(fs.existsSync(statePath)).toBe(false);
 
       expect(await load()).toMatchObject({ version: 1, agents: {} });
@@ -238,7 +238,7 @@ describe("exec approvals SQLite store", () => {
   it("rejects MCP grants for the legacy default agent and preserves the stored policy", () => {
     saveExecApprovals(policy({ security: "deny" }));
     const before = readExecApprovalsSnapshot();
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
 
     expect(() =>
       runSqliteImmediateTransactionSync(db, () =>
@@ -310,7 +310,7 @@ describe("exec approvals SQLite store", () => {
     const initialized = await ensureExecApprovalsSnapshot();
     const first = initialized.file;
     const policyRow = row();
-    const probe = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+    const probe = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
     for (let poll = 0; poll < 18; poll++) {
       await ensureExecApprovalsSnapshot();
     }
@@ -371,7 +371,7 @@ describe("exec approvals SQLite store", () => {
   it("aborts agent deletion before commit when policy storage disappears", async () => {
     const commit = vi.fn(async () => "committed");
     await withDeletion("removed", async (deletion) => {
-      openAurotroneStateDatabase().db.exec("DROP TABLE exec_approvals_config");
+      openMaxStateDatabase().db.exec("DROP TABLE exec_approvals_config");
       await expect(withAgentExecApprovalsRemoved("removed", commit, deletion)).rejects.toThrow();
       expect(commit).not.toHaveBeenCalled();
     });
@@ -443,7 +443,7 @@ describe("exec approvals SQLite store", () => {
             )
             .run();
           if (journal === "missing") {
-            publishAgentDeletionJournalStatus(openAurotroneStateDatabase().db, "removed", "absent");
+            publishAgentDeletionJournalStatus(openMaxStateDatabase().db, "removed", "absent");
           }
         });
         await expect(withAgentExecApprovalsRemoved("removed", commit, deletion)).rejects.toThrow(
@@ -477,7 +477,7 @@ describe("exec approvals SQLite store", () => {
   it("retires prepared cron uses before COMMIT and keeps the row when the host refuses that grant", async () => {
     saveExecApprovals(policy({ security: "deny" }, { removed: { security: "full" } }));
     await withDeletion("removed", async (deletion) => {
-      const use = await prepareCronExecHostPolicyUse(captureAurotroneStateWorkerContext(), {
+      const use = await prepareCronExecHostPolicyUse(captureMaxStateWorkerContext(), {
         agentId: "removed",
         security: "full",
         ask: "off",
@@ -721,7 +721,7 @@ describe("exec approvals SQLite store", () => {
   ])(
     "blocks runtime reads without canonical policy while the retired %s exists, then rechecks after removal",
     async (_, suffix) => {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const sourcePath = fixturePath("exec-approvals.json");
       const legacyPath = `${sourcePath}${suffix}`;
       fs.writeFileSync(legacyPath, serializeExecApprovals({ version: 1, agents: {} }));
@@ -729,7 +729,7 @@ describe("exec approvals SQLite store", () => {
       expect(loadExecApprovals).toThrow(
         expect.objectContaining({
           constructor: ExecApprovalsMigrationRequiredError,
-          message: `Legacy exec approvals exist at ${sourcePath}. Run \`aurotrone doctor --fix\` with AUROTRONE_STATE_DIR set to ${path.dirname(sourcePath)} before using exec approvals.`,
+          message: `Legacy exec approvals exist at ${sourcePath}. Run \`max doctor --fix\` with MAX_STATE_DIR set to ${path.dirname(sourcePath)} before using exec approvals.`,
         }),
       );
       await expect(loadExecApprovalsReadOnlyAsync()).rejects.toBeInstanceOf(
@@ -749,7 +749,7 @@ describe("exec approvals SQLite store", () => {
     const selected = tempDirs.make("exec-approvals-selected-");
     fs.writeFileSync(path.join(selected, "exec-approvals.json"), '{"version":1}');
     await expect(
-      loadExecApprovalsReadOnlyAsync({ path: path.join(selected, "state", "aurotrone.sqlite") }),
+      loadExecApprovalsReadOnlyAsync({ path: path.join(selected, "state", "max.sqlite") }),
     ).rejects.toBeInstanceOf(ExecApprovalsMigrationRequiredError);
     expect(fs.existsSync(path.join(selected, "state"))).toBe(false);
     expect(loadExecApprovals().defaults?.security).toBe("deny");

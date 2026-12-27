@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessions from "../config/sessions/session-accessor.js";
 import { runSessionStartupMigration } from "../config/sessions/startup-migration-runtime.js";
-import * as agentDb from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as agentDb from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
 
 const note = vi.hoisted(() => vi.fn());
@@ -12,7 +12,7 @@ const expectNote = (text: string) =>
   expect(note).toHaveBeenCalledWith(expect.stringContaining(text), "Session worktrees");
 
 it("repairs discovered worktree sessions only through Doctor and releases their databases", () =>
-  withAurotroneTestState({ layout: "state-only", label: "doctor-worktree" }, async (state) => {
+  withMaxTestState({ layout: "state-only", label: "doctor-worktree" }, async (state) => {
     const { env, workspaceDir: workspace } = state;
     const cfg = { agents: { entries: { main: { workspace }, ops: { workspace } } } };
     setRuntimeConfigSnapshot(cfg);
@@ -27,7 +27,7 @@ it("repairs discovered worktree sessions only through Doctor and releases their 
         updatedAt: Date.now(),
         worktree: {
           id: scope.agentId,
-          branch: "aurotrone/legacy",
+          branch: "max/legacy",
           repoRoot: workspace,
         },
       });
@@ -44,7 +44,7 @@ it("repairs discovered worktree sessions only through Doctor and releases their 
     await noteSessionTranscriptHealth({ cfg, env, shouldRepair: false });
     expect(readEntries()).toEqual(before);
     expectNote("Found 2 managed-worktree session(s)");
-    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
 
     await noteSessionTranscriptHealth({ cfg, env, shouldRepair: true });
     for (const [index, scope] of scopes.entries()) {
@@ -54,7 +54,7 @@ it("repairs discovered worktree sessions only through Doctor and releases their 
         worktree: { ...original.worktree, canonicalWorkspaceDir: workspace },
       });
       expect(
-        agentDb.isAurotroneAgentDatabaseOpen(agentDb.resolveAurotroneAgentSqlitePath(scope)),
+        agentDb.isMaxAgentDatabaseOpen(agentDb.resolveMaxAgentSqlitePath(scope)),
       ).toBe(false);
     }
     expectNote("Repaired saved workspace metadata for 2 of 2");

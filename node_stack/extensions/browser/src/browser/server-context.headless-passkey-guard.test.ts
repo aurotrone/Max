@@ -31,16 +31,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function aurotroneProfile(headless: boolean) {
+function maxProfile(headless: boolean) {
   globalThis.fetch = withBrowserFetchPreconnect(
     vi.fn(async () => {
       throw new Error("browser identity unavailable");
     }),
   );
-  const state = makeState("aurotrone");
-  const aurotrone = createTestBrowserRouteContext({ getState: () => state }).forProfile("aurotrone");
-  state.profiles.get("aurotrone")!.running = { ...mockLaunchedChrome(vi.fn(), 1234), headless };
-  return aurotrone;
+  const state = makeState("max");
+  const max = createTestBrowserRouteContext({ getState: () => state }).forProfile("max");
+  state.profiles.get("max")!.running = { ...mockLaunchedChrome(vi.fn(), 1234), headless };
+  return max;
 }
 
 describe("managed headless tab creation", () => {
@@ -49,7 +49,7 @@ describe("managed headless tab creation", () => {
     const controller = new AbortController();
 
     await expect(
-      aurotroneProfile(true).openTab("https://example.com", {
+      maxProfile(true).openTab("https://example.com", {
         signal: controller.signal,
         timeoutMs: 9000,
       }),
@@ -70,7 +70,7 @@ describe("managed headless tab creation", () => {
   it("keeps headed managed tabs on their existing CDP path", async () => {
     const create = vi.spyOn(cdp, "createTargetViaCdp").mockResolvedValue({ targetId: "NEW" });
 
-    await aurotroneProfile(false).openTab("https://example.com");
+    await maxProfile(false).openTab("https://example.com");
 
     expect(createPageViaPlaywright).not.toHaveBeenCalled();
     expect(create).toHaveBeenCalledOnce();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { statusSummaryRuntime } from "../status/summary.runtime.js";
 
-function runtimeConfig(id: "codex" | "aurotrone") {
+function runtimeConfig(id: "codex" | "max") {
   return { agents: { defaults: { models: { "openai/gpt-5.5": { agentRuntime: { id } } } } } };
 }
 
@@ -18,7 +18,7 @@ describe("statusSummaryRuntime", () => {
       statusSummaryRuntime.resolveSessionRuntime({
         cfg: {
           agents: {
-            ...runtimeConfig("aurotrone").agents,
+            ...runtimeConfig("max").agents,
             entries: {
               research: {
                 models: {
@@ -46,27 +46,27 @@ describe("statusSummaryRuntime", () => {
       statusSummaryRuntime.resolveSessionRuntime({
         cfg: runtimeConfig("codex"),
         entry: {
-          sessionId: "aurotrone-produced-session",
+          sessionId: "max-produced-session",
           updatedAt: 0,
-          agentHarnessId: "aurotrone",
+          agentHarnessId: "max",
         },
         provider: "openai",
         model: "gpt-5.5",
         sessionKey: "agent:main:main",
         acpMeta: null,
       }),
-    ).toEqual({ id: "codex", label: "OpenAI Codex (previous runtime: Aurotrone Default)" });
+    ).toEqual({ id: "codex", label: "OpenAI Codex (previous runtime: Max Default)" });
   });
 
-  it("reports the owning Codex harness for a locked session with stale Aurotrone metadata", () => {
+  it("reports the owning Codex harness for a locked session with stale Max metadata", () => {
     expect(
       statusSummaryRuntime.resolveSessionRuntime({
-        cfg: runtimeConfig("aurotrone"),
+        cfg: runtimeConfig("max"),
         entry: {
           sessionId: "locked-codex-session",
           updatedAt: 0,
           agentHarnessId: "codex",
-          agentRuntimeOverride: "aurotrone",
+          agentRuntimeOverride: "max",
           modelSelectionLocked: true,
         },
         provider: "openai",

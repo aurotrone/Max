@@ -1,4 +1,4 @@
-name: aurotrone-codeql-process-exec-boundary-critical-security
+name: max-codeql-process-exec-boundary-critical-security
 
 disable-default-queries: true
 

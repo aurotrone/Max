@@ -28,9 +28,9 @@ import { readConfiguredParsedLogTail } from "../logging/log-tail.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { ExitError } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { claimAurotroneAgentDatabaseLease } from "../state/aurotrone-agent-db-lease.js";
-import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { claimMaxAgentDatabaseLease } from "../state/max-agent-db-lease.js";
+import { closeMaxStateDatabaseByPath } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { writeDoctorGatewayConfig } from "./doctor-health-contribution-runners.gateway.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
@@ -79,7 +79,7 @@ describe("Doctor refused-migration maintenance outcome", () => {
     async (fails) => {
       await withDoctorState(async () => {
         const resultPath = createUpdatePostInstallDoctorResultPath();
-        vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
+        vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
         const entered = createDeferredCore();
         const release = createDeferredCore();
         const failure = new Error("maintenance cleanup remains unsettled");
@@ -124,13 +124,13 @@ describe("Doctor refused-migration maintenance outcome", () => {
   ])(
     "cleans updater runtimes before the stop and gates SQLite repairs before restoration (fix=$fix, update=$updating, request=$request)",
     async ({ fix, updating, request, repair, conversion }) => {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", updating);
-      vi.stubEnv("AUROTRONE_DOCTOR_SQLITE_NOCOW_REPAIR", request);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", updating);
+      vi.stubEnv("MAX_DOCTOR_SQLITE_NOCOW_REPAIR", request);
       const entered = createDeferredCore();
       const proceed = createDeferredCore();
       const events: string[] = [];
       const advisory =
-        "SQLite store on btrfs without NOCOW: /synthetic/store.sqlite. Run aurotrone doctor --fix to rewrite it while the Gateway is stopped.";
+        "SQLite store on btrfs without NOCOW: /synthetic/store.sqlite. Run max doctor --fix to rewrite it while the Gateway is stopped.";
       vi.spyOn(nocow, "inspectDoctorSqliteNoCow").mockReturnValue({
         paths: ["/synthetic/store.sqlite"],
         notes: [advisory],
@@ -197,7 +197,7 @@ describe("Doctor refused-migration maintenance outcome", () => {
     await withDoctorState(
       async (state) => {
         await state.writeConfig({ gateway: { mode: "local" } });
-        const databaseGenerations = { [state.statePath("state/aurotrone.sqlite")]: null };
+        const databaseGenerations = { [state.statePath("state/max.sqlite")]: null };
         const databaseWrites = { unchanged: false, generations: databaseGenerations };
         let released = false;
         const release = vi.fn(async () => {
@@ -235,7 +235,7 @@ describe("Doctor refused-migration maintenance outcome", () => {
           databaseWrites,
         });
       },
-      { AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: resultPath },
+      { MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: resultPath },
     );
   });
 
@@ -345,7 +345,7 @@ describe("Doctor refused-migration maintenance outcome", () => {
             "Checking out the previous source is not enough: state repairs have already run.",
           );
           expect(failure.message).toContain("Follow the migration recovery instructions above");
-          for (const instruction of ["git -C", "pnpm install", "aurotrone gateway start"]) {
+          for (const instruction of ["git -C", "pnpm install", "max gateway start"]) {
             expect(failure.message).not.toContain(instruction);
           }
           expect(JSON.parse(fs.readFileSync(state.configPath, "utf8"))).toEqual({
@@ -378,21 +378,21 @@ describe("Doctor maintenance admission", () => {
     async ({ owner, updating }) => {
       const resultPath = updating ? createUpdatePostInstallDoctorResultPath() : undefined;
       const env = {
-        AUROTRONE_UPDATE_IN_PROGRESS: updating ? "1" : undefined,
-        AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: resultPath,
+        MAX_UPDATE_IN_PROGRESS: updating ? "1" : undefined,
+        MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: resultPath,
       };
       await withDoctorState(async (state) => {
         mocks.config.mockReturnValue({});
         mocks.packageRoot.mockReturnValue(undefined);
-        const database = openAurotroneStateDatabase({ env: state.env });
+        const database = openMaxStateDatabase({ env: state.env });
         if (owner === "agent") {
-          claimAurotroneAgentDatabaseLease({
+          claimMaxAgentDatabaseLease({
             agentId: "main",
-            path: state.statePath("agents/main/agent/aurotrone-agent.sqlite"),
+            path: state.statePath("agents/main/agent/max-agent.sqlite"),
             env: state.env,
           });
         }
-        closeAurotroneStateDatabaseByPath(database.path);
+        closeMaxStateDatabaseByPath(database.path);
         const before = readConfig(state.configPath);
         const readDatabaseFamily = () =>
           resolveSqliteDatabaseFilePaths(database.path).map((file) =>
@@ -434,7 +434,7 @@ describe("Doctor maintenance admission", () => {
                 throw new Error("Lease inspection did not identify its temporary image");
               }
               expect(path.dirname(temporaryRoot)).toBe(mocks.runtimeTmpDir());
-              expect(path.basename(temporaryRoot)).toMatch(/^aurotrone-sqlite-readonly-v2-/);
+              expect(path.basename(temporaryRoot)).toMatch(/^max-sqlite-readonly-v2-/);
               expect(fs.existsSync(temporaryRoot)).toBe(false);
             }
           } else {
@@ -466,7 +466,7 @@ describe("Doctor maintenance admission", () => {
                 check: "doctor",
                 code: "agent-database-lease-active",
                 message:
-                  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Aurotrone processes or reboot, then rerun aurotrone doctor --fix.",
+                  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Max processes or reboot, then rerun max doctor --fix.",
               },
             ]);
           } else {

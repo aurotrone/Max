@@ -10,7 +10,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import type * as confirmedVisible from "../sessions/confirmed-visible-message.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { sendGatewayCronFailureAlert } from "./server-cron-notifications.js";
 
@@ -51,13 +51,13 @@ function stallPoint() {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+  vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   resetGatewayWorkAdmission();
 });
 afterEach(() => {
   vi.useRealTimers();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   vi.unstubAllEnvs();
   resetPluginRuntimeStateForTest();
   setActivePluginRegistry(createEmptyPluginRegistry());

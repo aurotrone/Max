@@ -99,7 +99,7 @@ describe("ui package vitest config", () => {
         ],
         signal,
         {
-          AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "transforms"),
+          MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "transforms"),
         },
       );
       expect(result.stdout).toContain("[ui-runtime] file shuffle seed: 37");
@@ -307,7 +307,7 @@ export default {
           XDG_CONFIG_HOME: path.join(home, ".config"),
           XDG_DATA_HOME: path.join(home, ".local", "share"),
           XDG_CACHE_HOME: path.join(home, ".cache"),
-          AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "transforms"),
+          MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "transforms"),
         });
         const reports = JSON.parse(readFileSync(reportPath, "utf8")) as Array<{
           projects: Array<{
@@ -372,7 +372,7 @@ export default {
     writeJson(includeFile, ["ui/src/lib/chat/outbox-payload-store.browser.test.ts"]);
     const { createUiBrowserVitestConfig } = await import("../ui/vitest.config.ts");
     const config = requireTestConfig(
-      createUiBrowserVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }, "webkit"),
+      createUiBrowserVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile }, "webkit"),
     );
     const isolated = config.browser?.instances?.find(
       (instance) =>
@@ -393,7 +393,7 @@ export default {
     writeJson(includeFile, ["ui/src/lib/chat/composer-draft-scan.browser.test.ts"]);
     const { createUiBrowserVitestConfig } = await import("../ui/vitest.config.ts");
     const config = requireTestConfig(
-      createUiBrowserVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }, "webkit"),
+      createUiBrowserVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile }, "webkit"),
     );
     const isolated = config.browser?.instances?.find(
       (instance) =>
@@ -410,7 +410,7 @@ export default {
   });
 
   it("runs full-render timing budgets after ordinary UI work with one owner per entry point", async () => {
-    vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", "");
+    vi.stubEnv("MAX_VITEST_INCLUDE_FILE", "");
     vi.resetModules();
     const config = (await import("../ui/vitest.config.ts")).default;
     const projects = (requireTestConfig(config).projects ?? []).map(requireTestConfig);
@@ -448,8 +448,8 @@ export default {
     writeJson(includeFile, patterns);
     const runtimeIncludeFile = path.join(path.dirname(includeFile), "runtime-include.json");
     writeJson(runtimeIncludeFile, ["ui/src/pages/chat/chat-pane-retained-presentation.test.ts"]);
-    vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", includeFile);
-    vi.stubEnv("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE", runtimeIncludeFile);
+    vi.stubEnv("MAX_VITEST_INCLUDE_FILE", includeFile);
+    vi.stubEnv("MAX_VITEST_POST_SHARD_INCLUDE_FILE", runtimeIncludeFile);
     const resolveChromium = vi.fn((_defaultExecutablePath: string) => includeFile);
     vi.doMock("../ui/src/test-helpers/playwright-chromium.ts", async (importOriginal) => ({
       ...(await importOriginal<typeof import("../ui/src/test-helpers/playwright-chromium.ts")>()),
@@ -498,7 +498,7 @@ export default {
       writeJson(runtimeIncludeFile, files);
       const partitionedBrowser = requireTestConfig(
         createUiBrowserVitestConfig({
-          AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: runtimeIncludeFile,
+          MAX_VITEST_POST_SHARD_INCLUDE_FILE: runtimeIncludeFile,
         }),
       );
       expect(partitionedBrowser).toMatchObject({
@@ -522,13 +522,13 @@ export default {
     for (const files of [[], ["ui/src/components/markdown-mermaid.runtime.browser.test.ts"]]) {
       writeJson(includeFile, files);
       const scoped = requireTestConfig(
-        createUiBrowserVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }),
+        createUiBrowserVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile }),
       );
       expect(scoped.browser?.instances).toHaveLength(1);
     }
     writeJson(includeFile, [...nativeFiles, ...nodeFiles]);
     const scopedRoot = requireTestConfig(
-      createUiVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }),
+      createUiVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile }),
     );
     expect(discover(scopedRoot).toSorted()).toEqual(nodeFiles.toSorted());
   });

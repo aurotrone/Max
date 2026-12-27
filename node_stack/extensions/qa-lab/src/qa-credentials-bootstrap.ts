@@ -141,7 +141,7 @@ export async function runQaConvexLookup(
 function parseConnection(siteUrl: string, secret: string, allowInsecureHttp?: string) {
   const parsed = URL.parse(siteUrl);
   if (!parsed) {
-    throw new Error("AUROTRONE_QA_CONVEX_SITE_URL must be a valid URL.");
+    throw new Error("MAX_QA_CONVEX_SITE_URL must be a valid URL.");
   }
   const loopback =
     parsed.hostname === "localhost" ||
@@ -157,7 +157,7 @@ function parseConnection(siteUrl: string, secret: string, allowInsecureHttp?: st
     )
   ) {
     throw new Error(
-      "AUROTRONE_QA_CONVEX_SITE_URL must use https://. Loopback http:// requires AUROTRONE_QA_ALLOW_INSECURE_HTTP=1.",
+      "MAX_QA_CONVEX_SITE_URL must use https://. Loopback http:// requires MAX_QA_ALLOW_INSECURE_HTTP=1.",
     );
   }
   return { siteUrl: parsed.toString().replace(/\/+$/u, ""), secret };
@@ -171,16 +171,16 @@ export async function resolveQaConvexBrokerConnection(options: {
   signal?: AbortSignal;
 }): Promise<{ siteUrl: string; secret: string; source: "env" | "convex-cli" }> {
   const { env, signal } = options;
-  const siteUrl = env.AUROTRONE_QA_CONVEX_SITE_URL?.trim();
-  const secret = env.AUROTRONE_QA_CONVEX_SECRET_CI?.trim();
+  const siteUrl = env.MAX_QA_CONVEX_SITE_URL?.trim();
+  const secret = env.MAX_QA_CONVEX_SECRET_CI?.trim();
   if (siteUrl || secret) {
     if (!siteUrl || !secret) {
       throw new Error(
-        "Set both AUROTRONE_QA_CONVEX_SITE_URL and AUROTRONE_QA_CONVEX_SECRET_CI, or leave both unset to use Convex CLI authentication.",
+        "Set both MAX_QA_CONVEX_SITE_URL and MAX_QA_CONVEX_SECRET_CI, or leave both unset to use Convex CLI authentication.",
       );
     }
     return {
-      ...parseConnection(siteUrl, secret, env.AUROTRONE_QA_ALLOW_INSECURE_HTTP),
+      ...parseConnection(siteUrl, secret, env.MAX_QA_ALLOW_INSECURE_HTTP),
       source: "env",
     };
   }
@@ -192,7 +192,7 @@ export async function resolveQaConvexBrokerConnection(options: {
     try {
       const cliSecret = (
         await options.runConvexCliImpl(
-          ["env", "--deployment", BROKER_DEPLOYMENT, "get", "AUROTRONE_QA_CONVEX_SECRET_CI"],
+          ["env", "--deployment", BROKER_DEPLOYMENT, "get", "MAX_QA_CONVEX_SECRET_CI"],
           { cwd, env, signal, launcher },
         )
       ).trim();

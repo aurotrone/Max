@@ -26,7 +26,7 @@ describe("config form map integrity", () => {
     const modelSettings = (codeMode?: boolean) => ({
       alias: "test",
       params: { temperature: 0.5 },
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       streaming: false,
       ...(codeMode === undefined ? {} : { codeMode }),
     });
@@ -235,7 +235,7 @@ describe("config form map integrity", () => {
       expect(keyInput.value).toBe("primary");
 
       const draft = expectElement(
-        container.querySelector("aurotrone-config-form-collection-draft"),
+        container.querySelector("max-config-form-collection-draft"),
         "map draft",
       );
       clickButton(container, "Add");

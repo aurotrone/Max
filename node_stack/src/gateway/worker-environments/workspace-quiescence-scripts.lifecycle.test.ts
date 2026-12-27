@@ -114,7 +114,7 @@ it("starts and retires the detached watchdog without runtime function source", (
 
 it("renews and releases an initialized Windows lease without repeating DDL", () => {
   const root = nativeFs.realpathSync(tempDirs.make("workspace-quiescence-warm-schema-"));
-  const directory = path.join(root, ".aurotrone-worker", "quiescence");
+  const directory = path.join(root, ".max-worker", "quiescence");
   const databasePath = path.join(directory, "windows-shared-host.sqlite");
   const workspaceKey = crypto.createHash("sha256").update(root).digest("hex");
   const output: string[] = [];
@@ -196,7 +196,7 @@ it("closes the generated Windows lease database when admission fails", () => {
 it("retires the generated sidecar transport and rejects already-queued acquisition", () => {
   const root = nativeFs.realpathSync(tempDirs.make("workspace-quiescence-sidecar-"));
   const events = new EventEmitter();
-  const files = () => nativeFs.readdirSync(path.join(root, ".aurotrone-worker", "quiescence"));
+  const files = () => nativeFs.readdirSync(path.join(root, ".max-worker", "quiescence"));
   const timers = new Set<() => void>();
   const forcedExit = vi.fn(() => {
     throw new Error("unexpected forced exit");

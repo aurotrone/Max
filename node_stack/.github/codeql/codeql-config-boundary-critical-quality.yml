@@ -1,4 +1,4 @@
-name: aurotrone-codeql-config-boundary-critical-quality
+name: max-codeql-config-boundary-critical-quality
 
 disable-default-queries: true
 

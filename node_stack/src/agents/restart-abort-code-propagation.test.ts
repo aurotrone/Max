@@ -1,4 +1,4 @@
-import { failTransportStream, finalizeTransportStream } from "@aurotrone/ai/transports";
+import { failTransportStream, finalizeTransportStream } from "@max/ai/transports";
 import { describe, expect, it, vi } from "vitest";
 import {
   createAssistantOutput,
@@ -35,18 +35,18 @@ describe("restart abort code propagation", () => {
     controller.abort(createAgentRunRestartAbortError());
 
     const message = runTerminalTransportTurn(controller.signal);
-    expect(message.errorCode).toBe("AUROTRONE_RESTART_ABORT");
+    expect(message.errorCode).toBe("MAX_RESTART_ABORT");
   });
 
   it("preserves a timeout code without relabeling it as a restart", () => {
     const controller = new AbortController();
     const timeout = Object.assign(new Error("First stream event timed out"), {
       name: "TimeoutError",
-      code: "AUROTRONE_FIRST_EVENT_TIMEOUT",
+      code: "MAX_FIRST_EVENT_TIMEOUT",
     });
     controller.abort(timeout);
 
     const message = runTerminalTransportTurn(controller.signal);
-    expect(message.errorCode).toBe("AUROTRONE_FIRST_EVENT_TIMEOUT");
+    expect(message.errorCode).toBe("MAX_FIRST_EVENT_TIMEOUT");
   });
 });

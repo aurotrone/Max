@@ -1,6 +1,6 @@
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { isUpdateDoctorLintPass } from "../commands/doctor/shared/update-phase.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV } from "../infra/update-doctor-result.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import type { HealthFinding } from "./health-checks.js";
@@ -41,7 +41,7 @@ function resolveCommandStartedAt(
 }
 
 export async function resolveDoctorUpdateBudget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   preparedAgentCount?: number;
   commandStartedAtMs?: number;
@@ -146,7 +146,7 @@ export function admitDoctorUpdateInspection(
       requirement: "update-validation-budget",
       message: `${check.label} deferred until after activation: ${budget.agentCount} agent scopes need a ${allowance}ms inspection allowance, with ${Math.max(0, budget.inspectionDeadlineMs - Date.now())}ms remaining in the ${budget.phase} inspection window (${budget.source}).`,
       fixHint:
-        "Run `aurotrone doctor --fix` after activation to complete deferred checks and repairs.",
+        "Run `max doctor --fix` after activation to complete deferred checks and repairs.",
     });
   }
   return false;

@@ -1,5 +1,5 @@
 ---
-summary: "Run multiple Aurotrone Gateways on one host (isolation, ports, and profiles)"
+summary: "Run multiple Max Gateways on one host (isolation, ports, and profiles)"
 read_when:
   - Running more than one Gateway on the same machine
   - You need isolated config/state/ports per Gateway
@@ -21,13 +21,13 @@ This keeps the rescue bot able to debug or apply config changes if the primary b
 
 ```bash
 # Rescue bot (separate Telegram bot, separate profile, port 19789)
-aurotrone --profile rescue onboard
-aurotrone --profile rescue gateway install --port 19789
+max --profile rescue onboard
+max --profile rescue gateway install --port 19789
 ```
 
 If your main bot is already running, that's usually all you need. If onboarding already installed the rescue service, skip the final `gateway install`.
 
-During `aurotrone --profile rescue onboard`:
+During `max --profile rescue onboard`:
 
 - Use a separate Telegram bot token, dedicated to the rescue account. It is easy to keep operator-only, it stays independent from the main bot's channel and app install, and it gives a simple DM-based recovery path.
 - Keep the `rescue` profile name.
@@ -40,7 +40,7 @@ During `aurotrone --profile rescue onboard`:
 
 - Profile/config file
 - State directory
-- Workspace (default: `~/.aurotrone/workspace-rescue`)
+- Workspace (default: `~/.max/workspace-rescue`)
 - Managed service name
 - Base port (plus derived ports)
 - Telegram bot token
@@ -52,11 +52,11 @@ Prompts are otherwise identical to normal onboarding.
 Both profiles run from the same installation. On releases that update in place (the 2026.11 stable line and earlier), if an update stops with `runtime-artifact-publication` and says that another Gateway, such as `"rescue"`, still uses this installation, the rescue bot is still running from files the update would replace. The updater does not stop or restart another profile's Gateway. Stop the rescue bot, update, run Doctor for the rescue profile, then start it again:
 
 ```bash
-aurotrone --profile rescue gateway stop --force
-aurotrone update
-aurotrone --profile rescue doctor --fix
-aurotrone --profile rescue gateway status
-aurotrone --profile rescue gateway start
+max --profile rescue gateway stop --force
+max update
+max --profile rescue doctor --fix
+max --profile rescue gateway status
+max --profile rescue gateway start
 ```
 
 `--force` is needed when the shell is not interactive, for example over SSH without a terminal. Doctor migrates the rescue profile's own state if the new version needs it, and it may start the rescue service itself, so check the status before you start it. [How updates run](/cli/update/how-updates-run) describes Gateways that share an installation.
@@ -65,33 +65,33 @@ aurotrone --profile rescue gateway start
 
 The same isolation pattern works for any pair or group of Gateways on one host. Give each extra Gateway its own named profile and base port.
 
-`aurotrone setup` runs onboarding on a profile that is not configured yet. It does the same first-run job as the `onboard` command used for the rescue bot above. Use `onboard` when you want the onboarding flow on a profile that is already configured.
+`max setup` runs onboarding on a profile that is not configured yet. It does the same first-run job as the `onboard` command used for the rescue bot above. Use `onboard` when you want the onboarding flow on a profile that is already configured.
 
 ```bash
 # main (default profile)
-aurotrone setup
-aurotrone gateway --port 18789
+max setup
+max gateway --port 18789
 
 # extra gateway
-aurotrone --profile ops setup
-aurotrone --profile ops gateway --port 19789
+max --profile ops setup
+max --profile ops gateway --port 19789
 ```
 
 Named profiles on both sides also work:
 
 ```bash
-aurotrone --profile main setup
-aurotrone --profile main gateway --port 18789
+max --profile main setup
+max --profile main gateway --port 18789
 
-aurotrone --profile ops setup
-aurotrone --profile ops gateway --port 19789
+max --profile ops setup
+max --profile ops gateway --port 19789
 ```
 
 Services follow the same pattern:
 
 ```bash
-aurotrone gateway install
-aurotrone --profile ops gateway install --port 19789
+max gateway install
+max --profile ops gateway install --port 19789
 ```
 
 Use the rescue-bot quickstart for a fallback operator lane. Use the general profile pattern for multiple long-lived Gateways across different channels, tenants, workspaces, or operational roles.
@@ -102,23 +102,23 @@ Keep these unique per Gateway instance:
 
 | Setting                           | Purpose                              |
 | --------------------------------- | ------------------------------------ |
-| `AUROTRONE_CONFIG_PATH`            | Per-instance config file             |
-| `AUROTRONE_STATE_DIR`              | Per-instance sessions, creds, caches |
+| `MAX_CONFIG_PATH`            | Per-instance config file             |
+| `MAX_STATE_DIR`              | Per-instance sessions, creds, caches |
 | `agents.defaults.workspace`       | Per-instance workspace root          |
 | `gateway.port` (or `--port`)      | Unique per instance                  |
 | Derived sandbox/browser/CDP ports | See below                            |
 
 Sharing any of these causes config, state, or port conflicts. Gateway startup
 enforces unique state-directory ownership, including when
-`AUROTRONE_ALLOW_MULTI_GATEWAY=1` is set.
+`MAX_ALLOW_MULTI_GATEWAY=1` is set.
 
 <Warning>
-`AUROTRONE_STATE_DIR` alone does not isolate a managed Gateway service. Service names follow the profile, not the state directory. For onboarding or service-install tests, use a dedicated named profile and unique ports, or an isolated machine. Do not install or restart the default service against a temporary state directory.
+`MAX_STATE_DIR` alone does not isolate a managed Gateway service. Service names follow the profile, not the state directory. For onboarding or service-install tests, use a dedicated named profile and unique ports, or an isolated machine. Do not install or restart the default service against a temporary state directory.
 </Warning>
 
 ## Port mapping (derived)
 
-Base port = `gateway.port` (or `AUROTRONE_GATEWAY_PORT` / `--port`).
+Base port = `gateway.port` (or `MAX_GATEWAY_PORT` / `--port`).
 
 - Sandbox host listener port = base + 1 when the isolated widget/MCP App host is active (unless `mcp.apps.sandboxPort` overrides it).
 - Browser control service port = base + 2 (loopback only).
@@ -137,29 +137,29 @@ Override any of these in config or env and you must keep them unique per instanc
 ## Manual env example
 
 ```bash
-AUROTRONE_CONFIG_PATH=~/.aurotrone/main.json \
-AUROTRONE_STATE_DIR=~/.aurotrone \
-aurotrone gateway --port 18789
+MAX_CONFIG_PATH=~/.max/main.json \
+MAX_STATE_DIR=~/.max \
+max gateway --port 18789
 
-AUROTRONE_CONFIG_PATH=~/.aurotrone/rescue.json \
-AUROTRONE_STATE_DIR=~/.aurotrone-rescue \
-aurotrone gateway --port 19789
+MAX_CONFIG_PATH=~/.max/rescue.json \
+MAX_STATE_DIR=~/.max-rescue \
+max gateway --port 19789
 ```
 
 ## Quick checks
 
 ```bash
-aurotrone gateway status --deep
-aurotrone --profile rescue gateway status --deep
-aurotrone --profile rescue gateway probe
-aurotrone status
-aurotrone --profile rescue status
-aurotrone --profile rescue browser status
+max gateway status --deep
+max --profile rescue gateway status --deep
+max --profile rescue gateway probe
+max status
+max --profile rescue status
+max --profile rescue browser status
 ```
 
 - `gateway status --deep` catches stale launchd/systemd/schtasks services from older installs.
 - `doctor --deep` also reports when a recognizable service definition or native service manager could not be inspected. Restore inspection access and rerun Doctor; an incomplete scan does not prove that no other service exists. Inspection warnings never authorize service cleanup.
-- `gateway probe` warning text such as `multiple reachable gateway identities detected` is expected in two cases. You intentionally run more than one isolated gateway, or Aurotrone cannot prove that reachable check targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
+- `gateway probe` warning text such as `multiple reachable gateway identities detected` is expected in two cases. You intentionally run more than one isolated gateway, or Max cannot prove that reachable check targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
 
 ## Related
 

@@ -33,12 +33,12 @@ import { toolingMtsEntrypoints } from "./tooling-mts-runtime.test-support.mts";
 const posixIt = process.platform === "win32" ? it.skip : it;
 const laneNames = ["gateway-network", "gateway-concurrency", "live-models"];
 const parallelEnv = {
-  AUROTRONE_DOCKER_ALL_PARALLELISM: "2",
-  AUROTRONE_DOCKER_ALL_WEIGHT_LIMIT: "8",
-  AUROTRONE_DOCKER_ALL_DOCKER_LIMIT: "8",
-  AUROTRONE_DOCKER_ALL_LIVE_LIMIT: "4",
-  AUROTRONE_DOCKER_ALL_LIVE_CLAUDE_LIMIT: "4",
-  AUROTRONE_DOCKER_ALL_LIVE_GEMINI_LIMIT: "4",
+  MAX_DOCKER_ALL_PARALLELISM: "2",
+  MAX_DOCKER_ALL_WEIGHT_LIMIT: "8",
+  MAX_DOCKER_ALL_DOCKER_LIMIT: "8",
+  MAX_DOCKER_ALL_LIVE_LIMIT: "4",
+  MAX_DOCKER_ALL_LIVE_CLAUDE_LIMIT: "4",
+  MAX_DOCKER_ALL_LIVE_GEMINI_LIMIT: "4",
 };
 const callbackGateSource = `
 function callbackGate(readyPath, snapshot = () => {}) {
@@ -90,7 +90,7 @@ function writeLaneMarker(fixture: ReturnType<typeof setupFixture>, lines: string
     path.join(fixture.selectedHarness, "marker.cjs"),
     [
       "const fs = require('node:fs');",
-      `fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({ lane: process.env.AUROTRONE_DOCKER_ALL_LANE_NAME }) + '\\n');`,
+      `fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({ lane: process.env.MAX_DOCKER_ALL_LANE_NAME }) + '\\n');`,
       ...lines,
     ].join("\n"),
   );
@@ -135,23 +135,23 @@ function fixtureEnv(fixture: ReturnType<typeof setupFixture>, mode: string, lane
   const logDir = path.join(fixture.root, "logs");
   return {
     ...process.env,
-    AUROTRONE_DOCKER_ALL_BUILD: "0",
-    AUROTRONE_DOCKER_ALL_PREFLIGHT: "0",
-    AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-    AUROTRONE_DOCKER_ALL_START_STAGGER_MS: "0",
-    AUROTRONE_DOCKER_ALL_LANES: lanes.join(","),
-    AUROTRONE_DOCKER_ALL_LOG_DIR: logDir,
-    AUROTRONE_DOCKER_ALL_PNPM_COMMAND: fixture.pinnedPnpm,
-    AUROTRONE_DOCKER_E2E_REPO_ROOT: mode === "local" ? "" : fixture.target,
-    AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR:
+    MAX_DOCKER_ALL_BUILD: "0",
+    MAX_DOCKER_ALL_PREFLIGHT: "0",
+    MAX_DOCKER_ALL_TIMINGS: "0",
+    MAX_DOCKER_ALL_START_STAGGER_MS: "0",
+    MAX_DOCKER_ALL_LANES: lanes.join(","),
+    MAX_DOCKER_ALL_LOG_DIR: logDir,
+    MAX_DOCKER_ALL_PNPM_COMMAND: fixture.pinnedPnpm,
+    MAX_DOCKER_E2E_REPO_ROOT: mode === "local" ? "" : fixture.target,
+    MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR:
       mode === "override" ? path.relative(fixture.target, fixture.selectedHarness) : "",
-    AUROTRONE_DOCKER_E2E_SELECTED_SHA: fixture.selectedSha,
-    AUROTRONE_CURRENT_PACKAGE_TGZ: fixture.tarball,
-    AUROTRONE_CURRENT_PACKAGE_VERSION: "2026.8.1",
-    AUROTRONE_CURRENT_PACKAGE_SHA256: fixture.sha256,
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: fixture.registry,
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: fixture.registrySha256,
+    MAX_DOCKER_E2E_SELECTED_SHA: fixture.selectedSha,
+    MAX_CURRENT_PACKAGE_TGZ: fixture.tarball,
+    MAX_CURRENT_PACKAGE_VERSION: "2026.8.1",
+    MAX_CURRENT_PACKAGE_SHA256: fixture.sha256,
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: fixture.registry,
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: fixture.registrySha256,
   };
 }
 
@@ -186,7 +186,7 @@ function runFixture(
     },
   );
   expect(result.status, result.stdout + result.stderr).toBe(options.expectedStatus ?? 0);
-  return { result, logDir: env.AUROTRONE_DOCKER_ALL_LOG_DIR };
+  return { result, logDir: env.MAX_DOCKER_ALL_LOG_DIR };
 }
 
 function configureSignalFixtureLanes(
@@ -194,7 +194,7 @@ function configureSignalFixtureLanes(
   names: readonly string[],
 ) {
   const catalog = path.join(fixture.harness, "scripts/lib/docker-e2e-scenarios.mts");
-  const command = `exec ${quote(process.execPath)} "$AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR/marker.cjs"`;
+  const command = `exec ${quote(process.execPath)} "$MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR/marker.cjs"`;
   writeFileSync(
     catalog,
     `${readFileSync(catalog, "utf8")}\n` +
@@ -281,8 +281,8 @@ function startOwnedScheduler(
       env: withRuntimePreload(
         {
           ...fixtureEnv(fixture, "split", laneNames),
-          AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS: "0",
-          AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture.selectedHarness,
+          MAX_DOCKER_ALL_STATUS_INTERVAL_MS: "0",
+          MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture.selectedHarness,
           ...env,
         },
         preload,
@@ -629,7 +629,7 @@ describe("Docker scheduler trusted harness execution", () => {
         `  const child = spawn(process.execPath, ['-e', ${JSON.stringify(leaf)}], { stdio: ${JSON.stringify(phase === "version" ? ["ignore", "inherit", "inherit", "ipc"] : ["ignore", "ignore", "ignore", "ipc"])} });`,
         "  child.once('message', () => child.disconnect()); child.unref();",
         "  setInterval(() => {}, 1000);",
-        "} else if (phase === 'list') console.log('aurotrone-fixture-e2e-123 Exited');",
+        "} else if (phase === 'list') console.log('max-fixture-e2e-123 Exited');",
         "else console.log('fixture');",
       ].join("\n");
       writeFileSync(
@@ -644,9 +644,9 @@ describe("Docker scheduler trusted harness execution", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_BUILD: "1",
-          AUROTRONE_DOCKER_ALL_PREFLIGHT: phase === "foreground" ? "0" : "1",
-          AUROTRONE_DOCKER_ALL_PREFLIGHT_CLEANUP: "1",
+          MAX_DOCKER_ALL_BUILD: "1",
+          MAX_DOCKER_ALL_PREFLIGHT: phase === "foreground" ? "0" : "1",
+          MAX_DOCKER_ALL_PREFLIGHT_CLEANUP: "1",
           PATH: dockerPath,
         },
         "",
@@ -716,10 +716,10 @@ describe("Docker scheduler trusted harness execution", () => {
     { timeout: 30_000 },
     async ({ family, signal }, { signal: abortSignal }) => {
       const fixture = ownedFixture([
-        "@aurotrone/codex",
-        "@aurotrone/discord",
-        "@aurotrone/matrix",
-        "@aurotrone/whatsapp",
+        "@max/codex",
+        "@max/discord",
+        "@max/matrix",
+        "@max/whatsapp",
       ]);
       const lane = family;
       configureSignalFixtureLanes(fixture, [lane]);
@@ -757,10 +757,10 @@ describe("Docker scheduler trusted harness execution", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_PARALLELISM: "1",
-          AUROTRONE_DOCKER_ALL_LANES: "gateway-network",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "base",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.7.1-2",
+          MAX_DOCKER_ALL_PARALLELISM: "1",
+          MAX_DOCKER_ALL_LANES: "gateway-network",
+          MAX_UPGRADE_SURVIVOR_SCENARIOS: "base",
+          MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "max@2026.7.1-2",
         },
         "",
         [pidFile],
@@ -813,7 +813,7 @@ describe("Docker scheduler trusted harness execution", () => {
       const observed = path.join(fixture.root, "lane-result-observed");
       const leaf = signalLeaf(leafPidPath);
       writeLaneMarker(fixture, [
-        `if (process.env.AUROTRONE_DOCKER_ALL_LANE_NAME === ${JSON.stringify(laneOrder[0])}) {`,
+        `if (process.env.MAX_DOCKER_ALL_LANE_NAME === ${JSON.stringify(laneOrder[0])}) {`,
         "  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(3));",
         `  process.once('SIGUSR1', () => process.exit(${order === "success-first" ? 0 : 3}));`,
         `  fs.writeFileSync(${JSON.stringify(firstPidPath)}, String(process.pid));`,
@@ -845,9 +845,9 @@ describe("Docker scheduler trusted harness execution", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_LANES: laneOrder.join(","),
+          MAX_DOCKER_ALL_LANES: laneOrder.join(","),
           ...parallelEnv,
-          AUROTRONE_DOCKER_ALL_FAIL_FAST: "0",
+          MAX_DOCKER_ALL_FAIL_FAST: "0",
         },
         probe,
         [firstPidPath, siblingPidPath, leafPidPath],
@@ -928,7 +928,7 @@ describe("Docker scheduler trusted harness execution", () => {
               "for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0));",
             ]
           : []),
-        `if (process.env.AUROTRONE_DOCKER_ALL_LANE_NAME === ${JSON.stringify(laneOrder[0])}) {`,
+        `if (process.env.MAX_DOCKER_ALL_LANE_NAME === ${JSON.stringify(laneOrder[0])}) {`,
         `  fs.writeFileSync(${JSON.stringify(leaderPath)}, String(process.pid));`,
         `  process.once('SIGUSR1', () => process.exit(${fatal ? 0 : 3}));`,
         "  setInterval(() => {}, 1000);",
@@ -954,10 +954,10 @@ describe("Docker scheduler trusted harness execution", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_LANES: laneOrder.join(","),
+          MAX_DOCKER_ALL_LANES: laneOrder.join(","),
           ...parallelEnv,
-          AUROTRONE_DOCKER_ALL_START_STAGGER_MS: signal || fatal || failFast ? "600000" : "3000",
-          ...(!signal ? { AUROTRONE_DOCKER_ALL_FAIL_FAST: failFast ? "1" : "0" } : {}),
+          MAX_DOCKER_ALL_START_STAGGER_MS: signal || fatal || failFast ? "600000" : "3000",
+          ...(!signal ? { MAX_DOCKER_ALL_FAIL_FAST: failFast ? "1" : "0" } : {}),
         },
         `${timer.probe}\n${probe}\n${cleanupClock?.probe ?? ""}`,
         [leaderPath],
@@ -1127,13 +1127,13 @@ describe("Docker scheduler trusted harness execution", () => {
             };
           }
           `,
-          "fs.mkdirSync(process.env.AUROTRONE_DOCKER_ALL_LOG_DIR, { recursive: true });",
+          "fs.mkdirSync(process.env.MAX_DOCKER_ALL_LOG_DIR, { recursive: true });",
           "try {",
-          "const failure = await runCleanupSmokePhase(process.env, process.env.AUROTRONE_DOCKER_ALL_LOG_DIR, phases);",
+          "const failure = await runCleanupSmokePhase(process.env, process.env.MAX_DOCKER_ALL_LOG_DIR, phases);",
           "state.returned = true; snapshot();",
           ...(order === "ordinary"
             ? [
-                "await writeRunSummary(process.env.AUROTRONE_DOCKER_ALL_LOG_DIR, { failures: [failure], lanes: [], phases, status: 'failed' });",
+                "await writeRunSummary(process.env.MAX_DOCKER_ALL_LOG_DIR, { failures: [failure], lanes: [], phases, status: 'failed' });",
               ]
             : []),
           `const next = ${order === "signal-first" ? `await runShellCommand({ command: ${JSON.stringify(nextCommand)}, env: process.env, label: 'post-signal-admission' })` : "undefined"};`,
@@ -1282,7 +1282,7 @@ describe("Docker scheduler trusted harness execution", () => {
         path.join(fixture.selectedHarness, "marker.cjs"),
         [
           "const fs = require('node:fs');",
-          `const phase = ${priorFailure} && process.argv[2] === 'package-image' ? process.env.AUROTRONE_DOCKER_E2E_TARGET : process.argv[2] ?? 'lane';`,
+          `const phase = ${priorFailure} && process.argv[2] === 'package-image' ? process.env.MAX_DOCKER_E2E_TARGET : process.argv[2] ?? 'lane';`,
           `fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({ phase }) + '\\n');`,
           ...(priorFailure ? ["if (phase === 'live-build') process.exit(3);"] : []),
           `if (phase === ${JSON.stringify(priorFailure ? "bare" : "live-build")}) {`,
@@ -1302,14 +1302,14 @@ describe("Docker scheduler trusted harness execution", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_BUILD: "1",
-          AUROTRONE_DOCKER_ALL_LANES: (priorFailure
+          MAX_DOCKER_ALL_BUILD: "1",
+          MAX_DOCKER_ALL_LANES: (priorFailure
             ? [...laneNames, "cli-installer-distribution"]
             : laneNames
           ).join(","),
-          AUROTRONE_DOCKER_ALL_START_STAGGER_MS: process.env.AUROTRONE_DOCKER_ALL_START_STAGGER_MS,
-          AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS:
-            process.env.AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS,
+          MAX_DOCKER_ALL_START_STAGGER_MS: process.env.MAX_DOCKER_ALL_START_STAGGER_MS,
+          MAX_DOCKER_ALL_STATUS_INTERVAL_MS:
+            process.env.MAX_DOCKER_ALL_STATUS_INTERVAL_MS,
         },
         [
           "  const kill = process.kill.bind(process);",
@@ -1363,9 +1363,9 @@ describe("Docker scheduler trusted harness execution", () => {
       runFixture(fixture, {
         lanes: ["docker-package-install"],
         env: {
-          AUROTRONE_CURRENT_PACKAGE_VERSION: "",
-          AUROTRONE_CURRENT_PACKAGE_SHA256: "",
-          AUROTRONE_DOCKER_ALL_BUILD: "1",
+          MAX_CURRENT_PACKAGE_VERSION: "",
+          MAX_CURRENT_PACKAGE_SHA256: "",
+          MAX_DOCKER_ALL_BUILD: "1",
         },
       });
 
@@ -1429,7 +1429,7 @@ describe("Docker scheduler trusted harness execution", () => {
     const { result, logDir } = runFixture(fixture, {
       lanes: ["gateway-concurrency"],
       expectedStatus: 1,
-      env: { GITHUB_ACTIONS: "true", AUROTRONE_DOCKER_ALL_FAILURE_TAIL_LINES: "1" },
+      env: { GITHUB_ACTIONS: "true", MAX_DOCKER_ALL_FAILURE_TAIL_LINES: "1" },
     });
     expect(readFileSync(cleaned, "utf8")).toBe("settled");
     expect(readFileSync(path.join(logDir, "gateway-concurrency.log"), "utf8")).toContain(
@@ -1486,8 +1486,8 @@ if (${JSON.stringify(failure)} === "timeout") {
         expectedStatus: 1,
         env: {
           GITHUB_ACTIONS: "true",
-          AUROTRONE_DOCKER_ALL_FAIL_FAST: "0",
-          AUROTRONE_DOCKER_ALL_PARALLELISM: "1",
+          MAX_DOCKER_ALL_FAIL_FAST: "0",
+          MAX_DOCKER_ALL_PARALLELISM: "1",
         },
       });
       expect(readFileSync(attemptLog, "utf8").trim().split("\n")).toHaveLength(1);
@@ -1514,9 +1514,9 @@ if (${JSON.stringify(failure)} === "timeout") {
       const { logDir } = runFixture(fixture, {
         mode,
         env: {
-          AUROTRONE_DOCKER_ALL_PNPM_COMMAND: path.relative(fixture.target, fixture.pinnedPnpm),
-          AUROTRONE_DOCKER_CACHE_HOME_DIR: "relative cache",
-          AUROTRONE_DOCKER_CLI_TOOLS_DIR: "relative tools",
+          MAX_DOCKER_ALL_PNPM_COMMAND: path.relative(fixture.target, fixture.pinnedPnpm),
+          MAX_DOCKER_CACHE_HOME_DIR: "relative cache",
+          MAX_DOCKER_CLI_TOOLS_DIR: "relative tools",
         },
       });
       expect(existsSync(fixture.poison)).toBe(false);
@@ -1565,8 +1565,8 @@ if (${JSON.stringify(failure)} === "timeout") {
             timeout: 30_000,
             env: {
               ...process.env,
-              AUROTRONE_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "rerun logs"),
-              AUROTRONE_DOCKER_ALL_TIMINGS: "0",
+              MAX_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "rerun logs"),
+              MAX_DOCKER_ALL_TIMINGS: "0",
             },
           },
         );
@@ -1596,9 +1596,9 @@ console.log('fixture-docker');
     );
     runFixture(fixture, {
       env: {
-        AUROTRONE_DOCKER_ALL_BUILD: "1",
-        AUROTRONE_DOCKER_ALL_PREFLIGHT: "1",
-        AUROTRONE_DOCKER_ALL_PREFLIGHT_CLEANUP: "0",
+        MAX_DOCKER_ALL_BUILD: "1",
+        MAX_DOCKER_ALL_PREFLIGHT: "1",
+        MAX_DOCKER_ALL_PREFLIGHT_CLEANUP: "0",
         PATH: dockerPath,
       },
     });
@@ -1624,10 +1624,10 @@ console.log('fixture-docker');
   posixIt("prepares target bytes through the trusted packer before any Docker work", () => {
     const fixture = setupFixture("split");
     const packedMarker = path.join(fixture.root, "packed-source");
-    const targetPacker = path.join(fixture.target, "scripts/package-aurotrone-for-docker.mjs");
+    const targetPacker = path.join(fixture.target, "scripts/package-max-for-docker.mjs");
     writeFileSync(targetPacker, "process.exit(47);\n");
     writeFileSync(
-      path.join(fixture.harness, "scripts/package-aurotrone-for-docker.mjs"),
+      path.join(fixture.harness, "scripts/package-max-for-docker.mjs"),
       `
 import fs from 'node:fs'; import path from 'node:path';
 const value = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -1703,7 +1703,7 @@ describe("Docker scheduler publication settlement", () => {
         const marker = path.join(fixture.selectedHarness, "marker.cjs");
         writeFileSync(
           marker,
-          `${readFileSync(marker, "utf8")}\nconsole.log('lane stdout ' + process.env.AUROTRONE_DOCKER_ALL_LANE_NAME); console.error('lane stderr ' + process.env.AUROTRONE_DOCKER_ALL_LANE_NAME);\n`,
+          `${readFileSync(marker, "utf8")}\nconsole.log('lane stdout ' + process.env.MAX_DOCKER_ALL_LANE_NAME); console.error('lane stderr ' + process.env.MAX_DOCKER_ALL_LANE_NAME);\n`,
         );
       }
       const timer = observeStaggerTimer(fixture);
@@ -1772,7 +1772,7 @@ describe("Docker scheduler publication settlement", () => {
         const child = nativeSpawn(...args);
         if (args[0] === 'bash' && child.pid) {
           commandPids.add(child.pid);
-          if (paths.shutdownOnly && args[2]?.env?.AUROTRONE_DOCKER_ALL_LANE_NAME === 'live-models') {
+          if (paths.shutdownOnly && args[2]?.env?.MAX_DOCKER_ALL_LANE_NAME === 'live-models') {
             siblingPid = child.pid;
             // Let spawn return so the scheduler registers the sibling's ownership.
             const callback = gate.take();
@@ -1878,13 +1878,13 @@ describe("Docker scheduler publication settlement", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_LANES:
+          MAX_DOCKER_ALL_LANES:
             fence || shutdownOnly || siblingLogs
               ? "gateway-concurrency,live-models"
               : "gateway-concurrency",
-          AUROTRONE_DOCKER_ALL_RUN_ID: "owned-log-invocation",
+          MAX_DOCKER_ALL_RUN_ID: "owned-log-invocation",
           ...(fence || shutdownOnly || siblingLogs
-            ? { ...parallelEnv, AUROTRONE_DOCKER_ALL_START_STAGGER_MS: fence ? "600000" : "0" }
+            ? { ...parallelEnv, MAX_DOCKER_ALL_START_STAGGER_MS: fence ? "600000" : "0" }
             : {}),
         },
         `${fence ? timer.probe : ""}\n${probe}\n${cleanupClock?.probe ?? ""}`,
@@ -2127,8 +2127,8 @@ describe("Docker scheduler publication settlement", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_LANES: "gateway-concurrency",
-          AUROTRONE_DOCKER_ALL_RUN_ID: "publication-signal-invocation",
+          MAX_DOCKER_ALL_LANES: "gateway-concurrency",
+          MAX_DOCKER_ALL_RUN_ID: "publication-signal-invocation",
         },
         probe,
       );
@@ -2238,10 +2238,10 @@ describe("Docker scheduler publication settlement", () => {
         fixture,
         abortSignal,
         {
-          AUROTRONE_DOCKER_ALL_LANES: "gateway-concurrency",
-          AUROTRONE_DOCKER_ALL_RUN_ID: "owned-publication-invocation",
-          AUROTRONE_DOCKER_ALL_TIMINGS: mode === "late timing" ? "1" : "0",
-          AUROTRONE_DOCKER_ALL_TIMINGS_FILE: path.join(fixture.root, "timings.json"),
+          MAX_DOCKER_ALL_LANES: "gateway-concurrency",
+          MAX_DOCKER_ALL_RUN_ID: "owned-publication-invocation",
+          MAX_DOCKER_ALL_TIMINGS: mode === "late timing" ? "1" : "0",
+          MAX_DOCKER_ALL_TIMINGS_FILE: path.join(fixture.root, "timings.json"),
         },
         probe,
       );

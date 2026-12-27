@@ -1,15 +1,15 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { PreparedAgentRunAdmission } from "../agents/admitted-run-context.js";
 import { waitForExecScope } from "../agents/bash-process-registry.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { drainSystemEvents, peekSystemEventEntries } from "../infra/system-events.js";
 import * as proxyServer from "../secrets/egress-proxy/proxy-server.js";
 import * as proxyRegistry from "../secrets/egress-proxy/registry.js";
-import * as testState from "../test-utils/aurotrone-test-state.js";
+import * as testState from "../test-utils/max-test-state.js";
 import { revokeMcpLoopbackClientGrant, type McpLoopbackRequestContext } from "./mcp-grant-store.js";
 import * as mcp from "./mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
@@ -21,9 +21,9 @@ vi.mock("../auto-reply/dispatch.js", async () => {
   return createDeferredExecDispatchMock("completion");
 });
 
-let state: testState.AurotroneTestState;
+let state: testState.MaxTestState;
 let proxy: proxyServer.SecretEgressProxyHandle;
-let config: AurotroneConfig;
+let config: MaxConfig;
 const admissions: PreparedAgentRunAdmission[] = [];
 const grants: string[] = [];
 const completionSessionKey = "agent:probe:telegram:group:-100155462274:topic:42";
@@ -32,10 +32,10 @@ const completions = () =>
   enqueue.mock.results.flatMap((entry) => (entry.type === "return" ? [entry.value] : []));
 
 beforeAll(async () => {
-  state = await testState.createAurotroneTestState({
-    prefix: "aurotrone-mcp-exec-egress-",
+  state = await testState.createMaxTestState({
+    prefix: "max-mcp-exec-egress-",
     layout: "state-only",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_EXEC_SHELL_SNAPSHOT: "0" },
   });
   config = {
     agents: {

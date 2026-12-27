@@ -15,7 +15,7 @@ import {
 type ServiceRepairPolicy = "auto" | "external" | "update";
 const GATEWAY_SERVICE_MANAGER_TIMEOUT_MS = 5_000;
 
-export const SERVICE_REPAIR_POLICY_ENV = "AUROTRONE_SERVICE_REPAIR_POLICY";
+export const SERVICE_REPAIR_POLICY_ENV = "MAX_SERVICE_REPAIR_POLICY";
 
 const EXTERNAL_SERVICE_REPAIR_NOTE =
   "Gateway service is managed externally; skipped service install/start repair. Start or repair the gateway through your supervisor.";

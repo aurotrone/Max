@@ -72,8 +72,8 @@ export function materializeSkillLibrarySelection(
         description: revision.description,
         baseDir,
         filePath,
-        source: "aurotrone-library",
-        sourceOptions: { source: "aurotrone-library" },
+        source: "max-library",
+        sourceOptions: { source: "max-library" },
       }),
       frontmatter,
       invocation,
@@ -98,7 +98,7 @@ export async function executeSkillLibraryFilesystemTask(
       return {
         kind: "selection",
         entries: materializeSkillLibrarySelection(input.selections, input.revisions, {
-          AUROTRONE_STATE_DIR: input.stateDir,
+          MAX_STATE_DIR: input.stateDir,
         }),
       };
     }

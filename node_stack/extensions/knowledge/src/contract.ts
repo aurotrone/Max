@@ -1,4 +1,4 @@
-import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
+import { defineFeatureContract } from "max/plugin-sdk/feature-contract";
 import { Type } from "typebox";
 import {
   AttachInput,

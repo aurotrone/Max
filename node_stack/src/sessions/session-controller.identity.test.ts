@@ -200,7 +200,7 @@ it("reports each ambiguous selector in a known store while the key alone resolve
     for (const alias of ["previous", "other", "previous", "other"]) {
       const overlap = captureTarget({ storeScope, sessionKey: key, aliases: [alias] });
       expect(() => reserve(overlap)).toThrow(
-        "Aurotrone found conflicting session records and couldn’t tell which session to use. Try again in a moment.",
+        "Max found conflicting session records and couldn’t tell which session to use. Try again in a moment.",
       );
       expect(findEntry(key)?.mailbox).toBe(current.mailbox);
     }

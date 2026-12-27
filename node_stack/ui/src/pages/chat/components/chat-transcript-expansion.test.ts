@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { projectAgentToolActivity } from "../../../../../src/infra/agent-activity-events.js";
 import { waitForSolid } from "../../../test-helpers/solid-settle.ts";
@@ -32,7 +32,7 @@ const storedCall = (id: string, name: string, args: unknown, seq: number) => ({
   role: "assistant",
   runId,
   timestamp: seq * 1_000,
-  __aurotrone: { id: `stored-${id}`, seq, runId },
+  __max: { id: `stored-${id}`, seq, runId },
   content: [{ type: "toolCall", id, name, arguments: args }],
 });
 
@@ -41,7 +41,7 @@ function mountThread(id: string, messages: unknown[]) {
     role: "user",
     content: "Inspect sources",
     timestamp: 1_000,
-    __aurotrone: { id: "request", seq: 1, idempotencyKey: runId },
+    __max: { id: "request", seq: 1, idempotencyKey: runId },
   };
   const run = { runId, runActive: true, runWorking: true, showToolCalls: true };
   const props = threadProps(id, `agent:main:dashboard:${id}`, [prompt, ...messages], run);

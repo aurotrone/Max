@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runSessionTranscriptsHealth } from "../flows/doctor-health-contribution-runners.state.js";
 import { prepareLivePluginDoctorStateMigrationInventory as resolveMigrations } from "../plugins/doctor-contract-preparation.js";
 import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contract-registry.test-fixtures.js";
@@ -11,8 +11,8 @@ import {
   writePersistedInstalledPluginIndexInstallRecordsWithLease as writeInstallRecords,
 } from "../plugins/installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -22,8 +22,8 @@ const withHome = useDoctorConfigPreflightHome();
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginDoctorContractRegistryCache();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each([false, true])(
@@ -31,15 +31,15 @@ it.each([false, true])(
   (existingOwner) =>
     withHome(async (home) => {
       const bundledRoot = path.join(home, "bundled");
-      const stateDir = path.join(home, ".aurotrone");
+      const stateDir = path.join(home, ".max");
       const writePlugin = (pluginId: string) => {
         const root = path.join(bundledRoot, pluginId);
         const markerPath = path.join(stateDir, `${pluginId}-migrated`);
         const action = { id: "session-state", phase: "after-session-repair", doctorOnly: true };
         fs.mkdirSync(root, { recursive: true });
         const files = {
-          "package.json": JSON.stringify({ aurotrone: { extensions: ["./index.cjs"] } }),
-          "aurotrone.plugin.json": JSON.stringify({
+          "package.json": JSON.stringify({ max: { extensions: ["./index.cjs"] } }),
+          "max.plugin.json": JSON.stringify({
             id: pluginId,
             configSchema: {},
             doctorContract: { stateMigrations: [action] },
@@ -64,16 +64,16 @@ module.exports = { stateMigrations: [{
         writePlugin("early-owner");
       }
       const fixtureEnv = {
-        AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-        AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_UPDATE_IN_PROGRESS: undefined,
+        MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+        MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       };
       await withEnvAsync(fixtureEnv, async () => {
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           gateway: { mode: "local" },
           agents: { entries: { main: { workspace: path.join(home, "workspace") } } },
           plugins: { allow: pluginIds },

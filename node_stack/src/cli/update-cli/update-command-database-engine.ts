@@ -1,4 +1,4 @@
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { createUpdateConfigFailure } from "./update-command-config-failure.js";
 
 async function readUpdateDatabaseEngineConfig(env: NodeJS.ProcessEnv) {
@@ -58,7 +58,7 @@ async function withConfiguredUpdateDatabaseEngine<T>(
   const selection = await resolveDatabaseEngineSelection(config, env);
   return await withDatabaseEngineSelection(selection, async () => {
     const { preparePostgresPoolForUpdate } = await import("../../infra/postgres-sync/pool.js");
-    await preparePostgresPoolForUpdate("aurotrone update repair");
+    await preparePostgresPoolForUpdate("max update repair");
     return await run();
   });
 }

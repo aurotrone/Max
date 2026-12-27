@@ -1,11 +1,11 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import * as sessionEventHandoff from "../auto-reply/reply/session-event-handoff.js";
 import { openEventToolHost } from "../auto-reply/reply/session-event.test-support.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronOperatorExecutionRevision } from "../cron/service/jobs-tool-policy.js";
 import { persistDevicePairingStoreState } from "../infra/device-pairing-store.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../plugin-sdk/session-transcript-runtime.js";
@@ -60,7 +60,7 @@ it.for(
       plugins: { enabled: false },
       channels: { telegram: {} },
       commands: { ownerAllowFrom: ["456"] },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const revoke = () =>
       setRuntimeConfigSnapshot({ ...config, commands: { ownerAllowFrom: ["789"] } });
     setRuntimeConfigSnapshot(config);
@@ -114,7 +114,7 @@ it.for(
       const { tools, close } = await openEventToolHost(
         { ...params, preparedRunAdmission: admitted },
         "repair admission",
-        { includeAurotroneTools: true },
+        { includeMaxTools: true },
       );
       if (requester === "revoked-after-admission") {
         revoke();
@@ -191,7 +191,7 @@ it.for(Object.keys(operatorOutcomes) as Array<keyof typeof operatorOutcomes>)(
     const config = {
       agents: { entries: { main: { model: "openai/gpt-4.1" } } },
       plugins: { enabled: false },
-    } as AurotroneConfig;
+    } as MaxConfig;
     setRuntimeConfigSnapshot(config);
     const { context, read } = createCronFixture(undefined, config);
     const recovery = await createOperatorRecoveryFixture({
@@ -267,7 +267,7 @@ it.for(Object.keys(operatorOutcomes) as Array<keyof typeof operatorOutcomes>)(
       const { tools, close } = await openEventToolHost(
         { ...params, preparedRunAdmission: admitted },
         "operator repair admission",
-        { includeAurotroneTools: true },
+        { includeMaxTools: true },
       );
       update = await tools
         .find((tool) => tool.name === "automations")!

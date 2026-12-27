@@ -27,7 +27,7 @@ import { withSessionTranscriptHydrationCaller } from "../config/sessions/session
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import { serializeJsonlLines } from "../config/sessions/transcript-jsonl.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -39,19 +39,19 @@ import {
 } from "../infra/session-sqlite-migration-readers.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { normalizeMainKey } from "../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isSameAurotroneAgentDatabasePath,
-} from "../state/aurotrone-agent-db.paths.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  createMaxAgentDatabasePathMatcher,
+  isSameMaxAgentDatabasePath,
+} from "../state/max-agent-db.paths.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   collectCanonicalSessionRepairPlan,
   type CanonicalPlacementKey,
@@ -174,7 +174,7 @@ function mergeCanonicalSessionEntryCandidates(
         ? winner.entry.updatedAt
         : 0;
     const incomingPreferred =
-      isSameAurotroneAgentDatabasePath(candidate.sqlitePath, destinationPath) &&
+      isSameMaxAgentDatabasePath(candidate.sqlitePath, destinationPath) &&
       candidate.sessionKey === candidate.canonicalKey;
     if (
       !winner ||
@@ -197,7 +197,7 @@ function mergeCanonicalSessionEntryCandidates(
 
 function selectCanonicalSessionCandidate(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv },
 ) {
   const first = candidates[0];
   if (!first) {
@@ -227,7 +227,7 @@ function selectCanonicalSessionCandidate(
   const authoritativeStamp =
     requiredCandidates.find(
       (candidate) =>
-        isSameAurotroneAgentDatabasePath(candidate.sqlitePath, destination.sqlitePath) &&
+        isSameMaxAgentDatabasePath(candidate.sqlitePath, destination.sqlitePath) &&
         candidate.sessionKey === candidate.canonicalKey,
     )?.entry ??
     mergeCanonicalSessionEntryCandidates(requiredCandidates, destination.sqlitePath)?.entry;
@@ -245,14 +245,14 @@ type SingleDatabaseCanonicalRepairGroup = {
 
 function resolveSingleDatabaseCanonicalRepairGroup(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv },
 ): SingleDatabaseCanonicalRepairGroup | undefined {
   const selected = selectCanonicalSessionCandidate(candidates, params);
   if (
     !selected ||
     candidates.some(
       (candidate) =>
-        !isSameAurotroneAgentDatabasePath(candidate.sqlitePath, selected.destination.sqlitePath),
+        !isSameMaxAgentDatabasePath(candidate.sqlitePath, selected.destination.sqlitePath),
     )
   ) {
     return undefined;
@@ -294,7 +294,7 @@ function listCanonicalDestinationAliasKeys(
 
 function applyCanonicalDestinationArtifacts(params: {
   copyWinnerAlias: boolean;
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   destinationStore: readonly CanonicalSessionCandidate[];
   rehomeDeliveries: boolean;
   winner: CanonicalSessionCandidate;
@@ -382,7 +382,7 @@ async function repairCanonicalSessionGroupsInSingleDatabase(
 
 async function repairCanonicalSessionGroup(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv },
 ): Promise<string[]> {
   const selected = selectCanonicalSessionCandidate(candidates, params);
   if (!selected) {
@@ -391,7 +391,7 @@ async function repairCanonicalSessionGroup(
   await ensureTranscriptGenerationsForCanonicalRepair(candidates);
   const winner = selected.winner;
   const destination = selected.destination;
-  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
+  const isSameDatabasePath = createMaxAgentDatabasePathMatcher();
   const databaseKey = isSameDatabasePath.createIndex();
   const byDatabase = groupRecords(candidates, (candidate) => databaseKey(candidate.sqlitePath));
 
@@ -454,7 +454,7 @@ async function repairCanonicalSessionGroup(
     }
   }
   setCanonicalSqliteSessionMainKey(
-    openAurotroneAgentDatabase(resolveTargetSqliteOptions(destination, params.env)),
+    openMaxAgentDatabase(resolveTargetSqliteOptions(destination, params.env)),
     params.cfg.session?.mainKey,
   );
   const winnerResult = await applySessionEntryLifecycleMutation({
@@ -521,7 +521,7 @@ async function repairCanonicalLocalPlacementKeys(
   if (keys.size === 0) {
     return 0;
   }
-  const repairs = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const repairs = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       if (!tableExists(db, "worker_session_placements")) {
         return [];
@@ -546,7 +546,7 @@ async function repairCanonicalLocalPlacementKeys(
   if (!params.apply || !repairs?.length) {
     return repairs?.length ?? 0;
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       let updated = 0;
       for (const repair of repairs) {
@@ -572,7 +572,7 @@ async function repairCanonicalLocalPlacementKeys(
 
 export async function repairCanonicalSessionKeys(params: {
   apply: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<CanonicalSessionKeyRepairReport> {
   const env = params.env ?? process.env;
@@ -587,10 +587,10 @@ export async function repairCanonicalSessionKeys(params: {
   if (params.apply) {
     for (const store of stores) {
       const options = resolveTargetSqliteOptions(store, env);
-      const stored = withAurotroneAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options);
+      const stored = withMaxAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options);
       if (!stored.found || stored.value !== normalizeMainKey(params.cfg.session?.mainKey)) {
         setCanonicalSqliteSessionMainKey(
-          openAurotroneAgentDatabase(options),
+          openMaxAgentDatabase(options),
           params.cfg.session?.mainKey,
         );
       }
@@ -632,7 +632,7 @@ export async function repairCanonicalSessionKeys(params: {
           );
           if (
             !nextSingleDatabaseGroup ||
-            !isSameAurotroneAgentDatabasePath(
+            !isSameMaxAgentDatabasePath(
               nextSingleDatabaseGroup.selected.destination.sqlitePath,
               singleDatabaseGroup.selected.destination.sqlitePath,
             )
@@ -675,7 +675,7 @@ export async function repairCanonicalSessionKeys(params: {
   if (skipped.size) {
     throw new Error(
       `Unreadable saved input result. Session groups repaired: ${repairedGroups}; skipped: ${skipped.size}. ` +
-        'Keep both copies and ask for help before retrying. Learn more: aurotrone docs "Get support"',
+        'Keep both copies and ask for help before retrying. Learn more: max docs "Get support"',
     );
   }
   return {

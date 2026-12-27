@@ -23,7 +23,7 @@ describe("embedded conversation delivery evidence", () => {
         content: [{ type: "text" as const, text: "Queued" }],
         details: { status: "queued", messageId: "prepared-1" },
       };
-      const middleware = createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }, [
+      const middleware = createAgentToolResultMiddlewareRunner({ runtime: "max" }, [
         () => ({
           result: {
             content: [{ type: "text", text: "Presentation says sent" }],

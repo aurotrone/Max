@@ -35,9 +35,9 @@ function canonicalPackages(value) {
   if (
     packages.length === 0 ||
     new Set(packages).size !== packages.length ||
-    packages.some((entry) => !/^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u.test(entry))
+    packages.some((entry) => !/^@max\/[a-z0-9][a-z0-9._-]*$/u.test(entry))
   ) {
-    fail("AuroHub bootstrap approval requires a unique @aurotrone/* package set.");
+    fail("AuroHub bootstrap approval requires a unique @max/* package set.");
   }
   return packages.toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
@@ -78,7 +78,7 @@ if (approvalPath) {
     expectedApproval = {
       version: approval.version === 3 ? 3 : 2,
       repository: process.env.GITHUB_REPOSITORY,
-      workflow: "Aurotrone Release Publish",
+      workflow: "Max Release Publish",
       parentRunId: releasePublishRunId,
       parentRunAttempt: positiveRunAttempt(expectedRunAttempt),
       workflowBranch: expectedBranch,
@@ -97,7 +97,7 @@ if (approvalPath) {
       version: 2,
       kind: "aurohub-bootstrap",
       repository: process.env.GITHUB_REPOSITORY,
-      workflow: "Aurotrone Release Publish",
+      workflow: "Max Release Publish",
       parentRunId: releasePublishRunId,
       parentRunAttempt: positiveRunAttempt(expectedRunAttempt),
       workflowBranch: expectedBranch,
@@ -209,7 +209,7 @@ if (expectedWorkflowSha && run.headSha !== expectedWorkflowSha) {
   );
 }
 const [workflowPath, workflowFullRef] = String(run.path ?? "").split("@", 2);
-if (workflowPath !== ".github/workflows/aurotrone-release-publish.yml") {
+if (workflowPath !== ".github/workflows/max-release-publish.yml") {
   fail(`Referenced release publish run ${releasePublishRunId} has untrusted workflow path.`);
 }
 if (expectedWorkflowFullRef && workflowFullRef && workflowFullRef !== expectedWorkflowFullRef) {

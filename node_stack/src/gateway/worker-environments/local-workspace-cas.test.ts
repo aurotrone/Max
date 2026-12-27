@@ -9,7 +9,7 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import {
   decodeLocalWorkspaceTree,
   localWorkspaceDigestBytes,
@@ -552,7 +552,7 @@ it("releases sweep read pages for checkpoints while retaining live and concurren
   const databasePath = path.join(dirs.make("workspace-sweep-pages-"), "state.sqlite");
   using db = new DatabaseSync(databasePath);
   db.exec("PRAGMA journal_mode=WAL");
-  db.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "config_machine_state"));
+  db.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "config_machine_state"));
   const id = "m-existing-projection";
   const baseline = createLocalWorkspaceManifestTree(
     Array.from({ length: 300 }, (_, index) => [
@@ -609,7 +609,7 @@ it("releases sweep read pages for checkpoints while retaining live and concurren
       tree_root_digest: localWorkspaceDigestBytes(root(baseline)),
       source_paths_digest: localWorkspaceDigestBytes(livePaths.digest),
       baseline_ref: reference(baseline),
-      pending_ref: "refs/aurotrone/results/synthetic",
+      pending_ref: "refs/max/results/synthetic",
       pending_target: "canonical",
       checkpoint_json: JSON.stringify(checkpoint),
     },

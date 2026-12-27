@@ -172,7 +172,7 @@ describe("finalizeSetupWizard", () => {
       password: { source: "env", provider: "default", id: "SETUP_PROXY_PASSWORD" },
     });
     await withEnvAsync(
-      { SETUP_PROXY_PASSWORD: "resolved-gateway-password", AUROTRONE_GATEWAY_PASSWORD: undefined },
+      { SETUP_PROXY_PASSWORD: "resolved-gateway-password", MAX_GATEWAY_PASSWORD: undefined },
       () => finalizeSetupWizard(args),
     );
 
@@ -188,7 +188,7 @@ describe("finalizeSetupWizard", () => {
   });
 
   it("probes a trusted-proxy gateway with an ambient environment password", async () => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_PASSWORD: "ambient-gateway-password" }, () =>
+    await withEnvAsync({ MAX_GATEWAY_PASSWORD: "ambient-gateway-password" }, () =>
       finalizeSetupWizard(proxyArgs()),
     );
 

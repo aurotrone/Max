@@ -5,23 +5,23 @@ import { resetConfigRuntimeState } from "../../src/config/runtime-snapshot.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../src/infra/kysely-sync.js";
 import { clearPluginStateStoreForTests } from "../../src/plugin-state/plugin-state-store.test-helpers.js";
 import { AsyncWorkScope } from "../../src/shared/async-work-scope.js";
-import type { DB as AgentDatabase } from "../../src/state/aurotrone-agent-db.generated.js";
-import { runAurotroneAgentWriteTransaction } from "../../src/state/aurotrone-agent-db.js";
-import type { DB as StateDatabase } from "../../src/state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../src/state/aurotrone-state-db.js";
+import type { DB as AgentDatabase } from "../../src/state/max-agent-db.generated.js";
+import { runMaxAgentWriteTransaction } from "../../src/state/max-agent-db.js";
+import type { DB as StateDatabase } from "../../src/state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../src/state/max-state-db.js";
 import { captureEnv } from "../../src/test-utils/env.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "../../src/test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../../src/test-utils/session-state-cleanup.js";
 
 export function useCanonicalDescendantState(env: Record<string, string>) {
-  let shared: AurotroneTestState;
+  let shared: MaxTestState;
   let sequence = 0;
   beforeAll(async () => {
-    shared = await createAurotroneTestState({
+    shared = await createMaxTestState({
       label: "canonical-descendant",
       env,
       applyEnv: false,
@@ -32,9 +32,9 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
     await shared?.cleanup();
   });
 
-  return async (run: (state: AurotroneTestState) => Promise<void>, isolated = false) => {
+  return async (run: (state: MaxTestState) => Promise<void>, isolated = false) => {
     if (isolated) {
-      await withAurotroneTestState({ label: "canonical-descendant-worker", env }, run);
+      await withMaxTestState({ label: "canonical-descendant-worker", env }, run);
       return;
     }
     const previousEnv = captureEnv(Object.keys(shared.envVars));
@@ -48,7 +48,7 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
       try {
         await work.drain();
         await drainSessionStateForTest({ stateDir: shared.stateDir, rootPath: shared.root });
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           ({ db }) => {
             const kysely = getNodeSqliteKysely<AgentDatabase>(db);
             executeSqliteQuerySync(db, kysely.deleteFrom("session_transcript_fts_rows"));
@@ -56,7 +56,7 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
           },
           { agentId: "main" },
         );
-        runAurotroneStateWriteTransaction(({ db }) => {
+        runMaxStateWriteTransaction(({ db }) => {
           const kysely = getNodeSqliteKysely<StateDatabase>(db);
           for (const table of [
             "session_upstream_links",

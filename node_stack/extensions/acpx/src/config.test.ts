@@ -4,13 +4,13 @@ import { pathToFileURL } from "node:url";
 import {
   resolveRuntimeProcessEntrypointUrl,
   useAutoCleanupTempDirTracker,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveAcpxPluginConfig, resolveAcpxPluginRoot } from "./config.js";
 
 const runtimeArgs = process.versions.bun ? ["--no-install"] : [];
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const workspaceDir = path.resolve("/tmp/aurotrone-acpx");
+const workspaceDir = path.resolve("/tmp/max-acpx");
 const resolve = (
   rawConfig?: unknown,
   options: Omit<Parameters<typeof resolveAcpxPluginConfig>[0], "rawConfig"> = {},
@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 it("resolves state independently of the session working directory", () => {
-  const stateDir = path.resolve("/tmp/aurotrone-state");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = path.resolve("/tmp/max-state");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const resolved = resolve();
   expect(resolved).toMatchObject({
     cwd: workspaceDir,
@@ -59,15 +59,15 @@ it("passes agent process env lists through and leaves them unset by default", ()
   expect(resolved.agentProcessEnvAllow).toBeUndefined();
   expect(resolved.agentProcessEnvBlock).toBeUndefined();
   expect(
-    resolve({ agentProcessEnvAllow: [], agentProcessEnvBlock: ["AUROTRONE_GATEWAY_TOKEN"] }),
+    resolve({ agentProcessEnvAllow: [], agentProcessEnvBlock: ["MAX_GATEWAY_TOKEN"] }),
   ).toMatchObject({
     agentProcessEnvAllow: [],
-    agentProcessEnvBlock: ["AUROTRONE_GATEWAY_TOKEN"],
+    agentProcessEnvBlock: ["MAX_GATEWAY_TOKEN"],
   });
 });
 
 it.each([
-  ["agentProcessEnvBlock", "AUROTRONE_GATEWAY_TOKEN"],
+  ["agentProcessEnvBlock", "MAX_GATEWAY_TOKEN"],
   ["agentProcessEnvBlock", [""]],
   ["agentProcessEnvBlock", ["NAME=value"]],
   ["agentProcessEnvAllow", [" PATH"]],
@@ -81,7 +81,7 @@ it.each([
 
 it("injects the built-in plugin-tools MCP server only when explicitly enabled", () => {
   const distEntry = path.resolve("dist/mcp/plugin-tools-serve.js");
-  expect(resolve({ pluginToolsMcpBridge: true }).mcpServers["aurotrone-plugin-tools"]).toEqual({
+  expect(resolve({ pluginToolsMcpBridge: true }).mcpServers["max-plugin-tools"]).toEqual({
     command: process.execPath,
     args: fs.existsSync(distEntry)
       ? [...runtimeArgs, distEntry]
@@ -96,24 +96,24 @@ it("injects the built-in plugin-tools MCP server only when explicitly enabled", 
 });
 
 it("launches managed bridges from the host package when acpx is an external package", () => {
-  const tmp = fs.realpathSync(tempDirs.make("aurotrone-acpx-external-"));
-  const hostRoot = path.join(tmp, "lib", "node_modules", "aurotrone");
+  const tmp = fs.realpathSync(tempDirs.make("max-acpx-external-"));
+  const hostRoot = path.join(tmp, "lib", "node_modules", "max");
   fs.mkdirSync(path.join(hostRoot, "dist", "mcp"), { recursive: true });
-  fs.writeFileSync(path.join(hostRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  fs.writeFileSync(path.join(hostRoot, "aurotrone.mjs"), "");
+  fs.writeFileSync(path.join(hostRoot, "package.json"), JSON.stringify({ name: "max" }));
+  fs.writeFileSync(path.join(hostRoot, "max.mjs"), "");
   fs.writeFileSync(path.join(hostRoot, "dist", "mcp", "plugin-tools-serve.js"), "");
-  fs.writeFileSync(path.join(hostRoot, "dist", "mcp", "aurotrone-tools-serve.js"), "");
+  fs.writeFileSync(path.join(hostRoot, "dist", "mcp", "max-tools-serve.js"), "");
   fs.mkdirSync(path.join(tmp, "bin"));
-  fs.symlinkSync(path.join(hostRoot, "aurotrone.mjs"), path.join(tmp, "bin", "aurotrone"));
-  const pluginRoot = path.join(tmp, "captures", "package-0", "node_modules", "@aurotrone", "acpx");
+  fs.symlinkSync(path.join(hostRoot, "max.mjs"), path.join(tmp, "bin", "max"));
+  const pluginRoot = path.join(tmp, "captures", "package-0", "node_modules", "@max", "acpx");
   fs.mkdirSync(path.join(pluginRoot, "dist"), { recursive: true });
   fs.writeFileSync(
     path.join(pluginRoot, "package.json"),
-    JSON.stringify({ name: "@aurotrone/acpx" }),
+    JSON.stringify({ name: "@max/acpx" }),
   );
-  fs.writeFileSync(path.join(pluginRoot, "aurotrone.plugin.json"), "{}");
+  fs.writeFileSync(path.join(pluginRoot, "max.plugin.json"), "{}");
   const originalArgv = process.argv;
-  process.argv = [process.execPath, path.join(tmp, "bin", "aurotrone"), "gateway"];
+  process.argv = [process.execPath, path.join(tmp, "bin", "max"), "gateway"];
   try {
     const resolved = resolve(
       { pluginToolsMcpBridge: true, openAuroToolsMcpBridge: true },
@@ -123,13 +123,13 @@ it("launches managed bridges from the host package when acpx is an external pack
     );
 
     expect(resolved.mcpServers).toEqual({
-      "aurotrone-plugin-tools": {
+      "max-plugin-tools": {
         command: process.execPath,
         args: [...runtimeArgs, path.join(hostRoot, "dist", "mcp", "plugin-tools-serve.js")],
       },
-      "aurotrone-tools": {
+      "max-tools": {
         command: process.execPath,
-        args: [...runtimeArgs, path.join(hostRoot, "dist", "mcp", "aurotrone-tools-serve.js")],
+        args: [...runtimeArgs, path.join(hostRoot, "dist", "mcp", "max-tools-serve.js")],
       },
     });
   } finally {

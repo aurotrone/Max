@@ -11,7 +11,7 @@ describe("gateway protocol push schema", () => {
         ok: true,
         status: 200,
         tokenSuffix: "abcd1234",
-        topic: "ai.aurotrone.ios",
+        topic: "ai.max.ios",
         environment: "production",
         transport: "relay",
       }),

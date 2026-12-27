@@ -54,7 +54,7 @@ import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.tes
 import { readUserTurnPromptReactionSource } from "../../sessions/user-turn-transcript-admission.js";
 import { attachRuntimeUserTurnTranscriptContext } from "../../sessions/user-turn-transcript-runtime-context.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   resolveMessageActionTurnAuthorization,
   revokeMessageActionTurnCapability,
@@ -114,7 +114,7 @@ function createBindingClient(options: {
       role: "operator",
       scopes: options.scopes,
       client: options.dashboard
-        ? { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" }
+        ? { id: "max-control-ui", version: "test", platform: "web", mode: "webchat" }
         : { id: "cli", version: "test", platform: "test", mode: "cli" },
     },
   };
@@ -176,7 +176,7 @@ it.each(admissionScenarios)(
           : dashboard
             ? "released"
             : scenario;
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await loadOrCreateProcessDeviceIdentityAsync();
       setRuntimeConfigSnapshot({});
       const runId = "retained-preparation";
@@ -460,7 +460,7 @@ it.each(admissionScenarios)(
 );
 
 it("grants skill authoring to the first message typed after a Control UI reconnect", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await loadOrCreateProcessDeviceIdentityAsync();
     setRuntimeConfigSnapshot({});
     const runId = "reconnect-resume-authoring";
@@ -526,7 +526,7 @@ it.each([
 ] as const)(
   "uses the right clock for the first webchat reminder ($sender, grant=$grant)",
   async ({ sender, grant, device, utcHour }) => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await loadOrCreateProcessDeviceIdentityAsync();
       setRuntimeConfigSnapshot({
         agents: { defaults: { userTimezone: "America/New_York" } },
@@ -623,7 +623,7 @@ it.each(
 )(
   "keeps authenticated $mode prompt reactions scoped through SQLite ($outcome)",
   async ({ mode, outcome }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         await loadOrCreateProcessDeviceIdentityAsync();

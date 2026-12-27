@@ -2,7 +2,7 @@ import {
   createPluginInstallRecordMap,
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveSourceCheckoutBundledPluginIds } from "./bundled-sources.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "./config-state.js";
@@ -18,7 +18,7 @@ import {
 } from "./payload-verification.js";
 
 export async function runActivePluginPayloadSmokeCheck(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   records: Record<string, PluginInstallRecord>;
   env: NodeJS.ProcessEnv;
 }): Promise<PluginPayloadSmokeResult> {
@@ -29,7 +29,7 @@ export async function runActivePluginPayloadSmokeCheck(params: {
 }
 
 export function filterRecordsToActive(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   records: Record<string, PluginInstallRecord>;
   env?: NodeJS.ProcessEnv;
 }): Record<string, PluginInstallRecord> {

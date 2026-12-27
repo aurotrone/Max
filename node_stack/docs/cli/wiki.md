@@ -1,17 +1,17 @@
 ---
-summary: "CLI reference for `aurotrone wiki` (memory-wiki vault status, search, compile, lint, apply, bridge, ChatGPT import, and Obsidian helpers)"
+summary: "CLI reference for `max wiki` (memory-wiki vault status, search, compile, lint, apply, bridge, ChatGPT import, and Obsidian helpers)"
 read_when:
   - You want to use the memory-wiki CLI
-  - You are documenting or changing `aurotrone wiki`
+  - You are documenting or changing `max wiki`
 title: "Wiki"
 ---
 
-# `aurotrone wiki`
+# `max wiki`
 
 Inspect and maintain the `memory-wiki` vault. Provided by the bundled optional `memory-wiki` plugin. Enable it before first use:
 
 ```bash
-aurotrone plugins enable memory-wiki
+max plugins enable memory-wiki
 ```
 
 Related: [Memory Wiki plugin](/plugins/memory-wiki), [Memory Overview](/concepts/memory), [CLI: memory](/cli/memory)
@@ -19,36 +19,36 @@ Related: [Memory Wiki plugin](/plugins/memory-wiki), [Memory Overview](/concepts
 ## Common commands
 
 ```bash
-aurotrone wiki status
-aurotrone wiki doctor
-aurotrone wiki init
-aurotrone wiki ingest ./notes/alpha.md
-aurotrone wiki okf import ./knowledge-catalog/okf/bundles/ga4
-aurotrone wiki compile
-aurotrone wiki lint
-aurotrone wiki search "alpha"
-aurotrone wiki search "who should I ask about Teams?" --mode route-question
-aurotrone wiki get entity.alpha --from 1 --lines 80
+max wiki status
+max wiki doctor
+max wiki init
+max wiki ingest ./notes/alpha.md
+max wiki okf import ./knowledge-catalog/okf/bundles/ga4
+max wiki compile
+max wiki lint
+max wiki search "alpha"
+max wiki search "who should I ask about Teams?" --mode route-question
+max wiki get entity.alpha --from 1 --lines 80
 
-aurotrone wiki apply synthesis "Alpha Summary" \
+max wiki apply synthesis "Alpha Summary" \
   --body "Short synthesis body" \
   --source-id source.alpha
 
-aurotrone wiki apply metadata entity.alpha \
+max wiki apply metadata entity.alpha \
   --source-id source.alpha \
   --status review \
   --question "Still active?"
 
-aurotrone wiki bridge import
-aurotrone wiki unsafe-local import
-aurotrone wiki chatgpt import --export ./chatgpt-export --dry-run
-aurotrone wiki chatgpt rollback <run-id>
+max wiki bridge import
+max wiki unsafe-local import
+max wiki chatgpt import --export ./chatgpt-export --dry-run
+max wiki chatgpt rollback <run-id>
 
-aurotrone wiki obsidian status
-aurotrone wiki obsidian search "alpha"
-aurotrone wiki obsidian open syntheses/alpha-summary.md
-aurotrone wiki obsidian command workspace:quick-switcher
-aurotrone wiki obsidian daily
+max wiki obsidian status
+max wiki obsidian search "alpha"
+max wiki obsidian open syntheses/alpha-summary.md
+max wiki obsidian command workspace:quick-switcher
+max wiki obsidian daily
 ```
 
 ## Agent selection
@@ -57,9 +57,9 @@ When `plugins.entries.memory-wiki.config.vault.scope` is `agent`, select the
 vault with the command's `--agent <id>` option:
 
 ```bash
-aurotrone wiki status --agent support
-aurotrone wiki search "refund policy" --agent support
-aurotrone wiki ingest ./campaign-notes.md --agent marketing
+max wiki status --agent support
+max wiki search "refund policy" --agent support
+max wiki ingest ./campaign-notes.md --agent marketing
 ```
 
 When `--agent` is omitted, CLI operations use the configured default agent,
@@ -133,15 +133,15 @@ Imported pages are flattened under `concepts/` so existing wiki compile, search,
 Examples:
 
 ```bash
-aurotrone wiki okf import ./bundles/ga4
-aurotrone wiki okf import ./bundles/ga4 --json
-aurotrone wiki search "BigQuery Table" --mode source-evidence --json
-aurotrone wiki get <path-from-json-result>
+max wiki okf import ./bundles/ga4
+max wiki okf import ./bundles/ga4 --json
+max wiki search "BigQuery Table" --mode source-evidence --json
+max wiki get <path-from-json-result>
 ```
 
 ### `wiki compile`
 
-Rebuild indexes, related blocks, dashboards, and the compiled query/prompt snapshot. The snapshot is persisted in Aurotrone's shared SQLite plugin state and kept in memory for synchronous prompt projection; it does not create cache files in the vault.
+Rebuild indexes, related blocks, dashboards, and the compiled query/prompt snapshot. The snapshot is persisted in Max's shared SQLite plugin state and kept in memory for synchronous prompt projection; it does not create cache files in the vault.
 
 If `render.createDashboards` is enabled, compile also refreshes report pages.
 
@@ -170,7 +170,7 @@ Search wiki content. Behavior depends on config:
 - `search.corpus`: `wiki`, `memory`, or `all`
 - `--mode`: `auto`, `find-person`, `route-question`, `source-evidence`, or `raw-claim`
 
-Use `wiki search` for wiki-specific ranking and provenance. For one broad shared recall pass, prefer `aurotrone memory search` when the active memory plugin exposes shared search.
+Use `wiki search` for wiki-specific ranking and provenance. For one broad shared recall pass, prefer `max memory search` when the active memory plugin exposes shared search.
 
 Search modes:
 
@@ -182,10 +182,10 @@ Search modes:
 Examples:
 
 ```bash
-aurotrone wiki search "bgroux" --mode find-person
-aurotrone wiki search "who knows Teams rollout?" --mode route-question
-aurotrone wiki search "maintainer-whois" --mode source-evidence
-aurotrone wiki search "strong route Teams" --mode raw-claim --json
+max wiki search "bgroux" --mode find-person
+max wiki search "who knows Teams rollout?" --mode route-question
+max wiki search "maintainer-whois" --mode source-evidence
+max wiki search "strong route Teams" --mode raw-claim --json
 ```
 
 Text output includes `Claim:` and `Evidence:` lines when a result matches a structured claim. JSON output additionally exposes `matchedClaimId`, `matchedClaimStatus`, `matchedClaimConfidence`, `evidenceKinds`, and `evidenceSourceIds` for agent-side drilldown.
@@ -207,8 +207,8 @@ newline. A read ending on the last line reports `truncated: false`; intentional
 blank lines are preserved.
 
 ```bash
-aurotrone wiki get entity.alpha
-aurotrone wiki get syntheses/alpha-summary.md --from 1 --lines 80
+max wiki get entity.alpha
+max wiki get syntheses/alpha-summary.md --from 1 --lines 80
 ```
 
 ### `wiki apply`
@@ -258,8 +258,8 @@ Imported transcript text preserves line breaks, code indentation, and internal
 spacing, including text parts stored as serialized JSON in the export.
 
 ```bash
-aurotrone wiki chatgpt import --export ./chatgpt-export
-aurotrone wiki chatgpt import --export ./conversations.json --dry-run
+max wiki chatgpt import --export ./chatgpt-export
+max wiki chatgpt import --export ./conversations.json --dry-run
 ```
 
 | Flag              | Default    | Description                                                   |
@@ -281,7 +281,7 @@ Re-imports preserve handwritten Notes, including literal marker examples inside 
 
 ### `wiki chatgpt rollback <run-id>`
 
-Roll back a previously applied ChatGPT import run, removing pages it created and restoring pages it overwrote. Pages changed after import are moved under the run's `.aurotrone-wiki/import-runs/<run-id>/recovered/` directory instead of being deleted. Recovery paths remain in the command result on retries and later `alreadyRolledBack` responses. Interrupted runs remain `rolling_back` while target recovery or derived-artifact compilation is incomplete. A persisted process-restart fence separates those phases: after it, retries rebuild indexes and compiled caches without rewriting source pages or moving later pathname writes. A later normal compile may refresh machine-managed Related blocks. This covers in-process failure and process restart after ordinary filesystem calls return, not kernel or host power-loss ordering.
+Roll back a previously applied ChatGPT import run, removing pages it created and restoring pages it overwrote. Pages changed after import are moved under the run's `.max-wiki/import-runs/<run-id>/recovered/` directory instead of being deleted. Recovery paths remain in the command result on retries and later `alreadyRolledBack` responses. Interrupted runs remain `rolling_back` while target recovery or derived-artifact compilation is incomplete. A persisted process-restart fence separates those phases: after it, retries rebuild indexes and compiled caches without rewriting source pages or moving later pathname writes. A later normal compile may refresh machine-managed Related blocks. This covers in-process failure and process restart after ordinary filesystem calls return, not kernel or host power-loss ordering.
 
 ### `wiki obsidian ...`
 
@@ -303,7 +303,7 @@ available.
 
 ## Configuration tie-ins
 
-`aurotrone wiki` behavior is shaped by:
+`max wiki` behavior is shaped by:
 
 - `plugins.entries.memory-wiki.config.vaultMode`
 - `plugins.entries.memory-wiki.config.vault.scope`

@@ -49,7 +49,7 @@ const webhook = { mode: "webhook", to: "https://example.invalid/cron" } as const
 it("rejects an unrepaired primary route while retaining an explicit failure destination", () => {
   const job = { delivery: announce("telegram", "123") };
   Reflect.deleteProperty(job.delivery, "mode");
-  expect(() => resolveCronDeliveryPlan(job)).toThrow("aurotrone doctor --fix");
+  expect(() => resolveCronDeliveryPlan(job)).toThrow("max doctor --fix");
   expect(resolveFailureDestination(job, { channel: "telegram", to: "123" })).toEqual(
     announce("telegram", "123"),
   );

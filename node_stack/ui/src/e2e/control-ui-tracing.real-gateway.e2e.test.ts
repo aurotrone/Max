@@ -6,9 +6,9 @@ import {
   startLocalOtlpReceiver,
 } from "../../../test/e2e/qa-lab/runtime/otel-test-support.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { chatControls } from "./chat-lifecycle.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -18,7 +18,7 @@ const prompt = "control-ui-tracing-private-prompt";
 const replyDelayMs = 1_500;
 const longTaskMs = 150;
 const errorMarker = "control-ui-tracing-browser-error";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let receiver: ReturnType<typeof startLocalOtlpReceiver>;
 
 const suite = createControlUiE2eSuite({
@@ -43,7 +43,7 @@ const suite = createControlUiE2eSuite({
       }
     };
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "control-ui-tracing",
         reserveIdlePort: false,
         env: {
@@ -52,16 +52,16 @@ const suite = createControlUiE2eSuite({
               .filter(
                 (key) =>
                   key.startsWith("OTEL_") ||
-                  key.startsWith("AUROTRONE_PROXY_") ||
+                  key.startsWith("MAX_PROXY_") ||
                   /^(?:https?|all|no)_proxy$/i.test(key) ||
                   key === "NODE_USE_ENV_PROXY",
               )
               .map((key) => [key, undefined]),
           ),
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
           NODE_ENV: undefined,
-          AUROTRONE_OTEL_PRELOADED: "0",
+          MAX_OTEL_PRELOADED: "0",
           OTEL_SDK_DISABLED: "false",
           OTEL_NODE_RESOURCE_DETECTORS: "none",
         },
@@ -116,7 +116,7 @@ async function dashboardUrl(route: string) {
     timeoutMs: 60_000,
   });
   expect(document.ready, JSON.stringify(document)).toBe(true);
-  // Same token handoff `aurotrone dashboard` prints, without its timing-sensitive CLI round trip.
+  // Same token handoff `max dashboard` prints, without its timing-sensitive CLI round trip.
   const url = new URL(route, `http://127.0.0.1:${instance.port}/`);
   url.hash = `token=${encodeURIComponent(instance.gatewayToken)}`;
   return url.href;
@@ -129,7 +129,7 @@ function findSendTrace(spans: CapturedSpan[], traceId: string) {
     }
     const interaction = spans.find((span) => span.spanId === rpc.parentSpanId);
     const server = spans.find(
-      (span) => span.parentSpanId === rpc.spanId && span.name.startsWith("aurotrone.gateway.rpc"),
+      (span) => span.parentSpanId === rpc.spanId && span.name.startsWith("max.gateway.rpc"),
     );
     const reply = spans.find(
       (span) => span.name === "ui.chat.reply" && span.parentSpanId === interaction?.spanId,
@@ -247,7 +247,7 @@ suite.define(() => {
                   span.name === "ui.click" ||
                   span.name === "gateway.rpc chat.send" ||
                   span.name === "ui.chat.reply" ||
-                  span.name.startsWith("aurotrone.gateway.rpc")),
+                  span.name.startsWith("max.gateway.rpc")),
             );
             process.stderr.write(
               `${JSON.stringify({

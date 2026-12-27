@@ -37,7 +37,7 @@ Reject assertions that copy the subject, mocks or fixtures that supply the resul
 - Before audit edit: read [candidate evidence and workflow](references/audit.md#candidate-evidence);
   inspect full owners/callers/history; record remaining proof before deletion.
 - Delete obsolete production seams with their tests.
-- Follow [proof policy](../aurotrone-testing/SKILL.md#proof-policy); preserve active
+- Follow [proof policy](../max-testing/SKILL.md#proof-policy); preserve active
   Vitest checkouts; run owner/sibling proof and changed checks.
 - For publication, follow the [local review route](../../../contributing/reference/pull-request-review-flow.md#local-review-before-a-pr).
 - Report causes, retained contracts, proof/cost, production versus test LOC,

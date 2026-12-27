@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
@@ -20,12 +20,12 @@ import {
   SessionTranscriptWriterClaimReboundError,
   withSessionTranscriptWriteAssertion,
 } from "../../config/sessions/transcript-write-context.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createGatewayMetadataCloseFixture } from "../server-close.metadata.test-support.js";
 import {
   enrichAssistantTranscriptMediaForRun,
@@ -55,7 +55,7 @@ function withFixture<T>(
   run: (fixture: Awaited<ReturnType<typeof seed>>, value: T) => Promise<void>,
 ) {
   return (value: T) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       await run(await seed(env), value);
     });
@@ -69,13 +69,13 @@ async function seed(env: NodeJS.ProcessEnv) {
     env,
   };
   await replaceSessionEntry(identity, { sessionId: identity.sessionId, updatedAt: 1 });
-  const scope = { ...identity, storePath: openAurotroneAgentDatabase(identity).path };
+  const scope = { ...identity, storePath: openMaxAgentDatabase(identity).path };
   const append = (eventId: string, message: Record<string, unknown>) =>
     expect(appendTranscriptMessageSync(scope, { eventId, message })).toMatchObject({ ok: true });
   for (const eventId of ["earlier", "selected"]) {
     append(eventId, {
       role: "assistant",
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
       idempotencyKey: eventId === "selected" ? mirror.idempotencyKey : "other-delivery-key",
       content: [{ type: "text", text: `Original delivery.\nMEDIA:${mediaUrl}` }],
@@ -111,7 +111,7 @@ const authoritativeMessage = {
 };
 const correctedMessage = {
   idempotencyKey: "delivery-key",
-  aurotroneDisplayContent: expect.arrayContaining(content),
+  maxDisplayContent: expect.arrayContaining(content),
 };
 const replaceSelected = (events: Events) =>
   events.map((event) =>
@@ -149,7 +149,7 @@ describe("durable transcript mirror corrections", () => {
       const releaseRetirement = createDeferred();
       let following: Promise<void> | undefined;
       const waitForWriter = () => {
-        following ??= runAurotroneAgentWriteAdmission({ agentId, env, path }, () => {});
+        following ??= runMaxAgentWriteAdmission({ agentId, env, path }, () => {});
         retirementEntered.resolve();
         return Promise.race([following, releaseRetirement.promise]);
       };
@@ -285,7 +285,7 @@ it("settles an accepted correction across the Gateway close prelude before closi
   try {
     const { server, kernel } = await fixture.startServer();
     const { scope, keyed } = await seed(fixture.state.env);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     held = patchSessionEntryCore(
       scope,
       async () => {
@@ -361,7 +361,7 @@ const transcriptEvent = (eventId: string, role: string, blocks: Content, extra =
 const assistant = (eventId: string, blocks: Content, runId = RUN_ID, extra = {}) =>
   transcriptEvent(eventId, "assistant", blocks, {
     stopReason: "stop",
-    __aurotrone: { runId, externalId: eventId },
+    __max: { runId, externalId: eventId },
     ...extra,
   });
 function displayOrder(display: unknown[]) {
@@ -379,13 +379,13 @@ async function withTranscriptFixture(
   run: (fixture: Awaited<ReturnType<typeof seedTranscript>>) => Promise<void>,
   singleText = false,
 ): Promise<void> {
-  await withAurotroneTestState({ label: "generated-media-transcript" }, async (state) => {
+  await withMaxTestState({ label: "generated-media-transcript" }, async (state) => {
     await run(await seedTranscript(state, lifecycleRevision, singleText));
   });
 }
 
 async function seedTranscript(
-  state: AurotroneTestState,
+  state: MaxTestState,
   lifecycleRevision: SessionLifecycleRevisionExpectation,
   singleText: boolean,
 ) {
@@ -422,7 +422,7 @@ async function seedTranscript(
       { stopReason: "toolUse" },
     ),
     transcriptEvent("generation-tool-result", "toolResult", [text("Generated one image.")], {
-      __aurotrone: { runId: RUN_ID },
+      __max: { runId: RUN_ID },
     }),
     assistant(
       MESSAGE_ID,
@@ -440,7 +440,7 @@ async function seedTranscript(
             text(`\n${choice}`, "signed-choice"),
           ],
       RUN_ID,
-      { aurotroneDelivery: { replyToCurrent: true } },
+      { maxDelivery: { replyToCurrent: true } },
     ),
     transcriptEvent("later-request", "user", [text("Show that sheet again.")]),
     assistant(
@@ -454,7 +454,7 @@ async function seedTranscript(
     expect(result).toMatchObject({ ok: true, value: { appended: true, messageId: eventId } });
   }
   const snapshot = () => {
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const rows = database.db
       .prepare("SELECT seq, event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
       .all(scope.sessionId)
@@ -515,10 +515,10 @@ describe("generated-media transcript enrichment", () => {
             expect(rewritten.seq).toBe(row.seq);
             expect(rewrittenEnvelope).toEqual(originalEnvelope);
             expect(rewritten.event.message.content).toEqual(row.event.message.content);
-            expect(rewritten.event.message.aurotroneDelivery).toMatchObject({
+            expect(rewritten.event.message.maxDelivery).toMatchObject({
               replyToCurrent: true,
             });
-            const display = rewritten.event.message.aurotroneDisplayContent;
+            const display = rewritten.event.message.maxDisplayContent;
             assert(Array.isArray(display));
             expect(display.filter((block) => isRecord(block) && block.type === "image")).toEqual([
               mediaBlock,

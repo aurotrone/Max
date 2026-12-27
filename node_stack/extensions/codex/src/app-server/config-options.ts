@@ -1,10 +1,10 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import {
   normalizeTrimmedStringList,
   parseBooleanValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { parse as parseToml } from "smol-toml";
 import type {
   CodexAppServerCommandSource,
@@ -14,16 +14,16 @@ import type {
   CodexManagedCommandOrder,
   CodexComputerUseConfig,
   CodexPluginConfig,
-  AurotroneExecMode,
-  AurotroneExecPolicyForCodexAppServer,
+  MaxExecMode,
+  MaxExecPolicyForCodexAppServer,
   ProviderAuthAliasConfig,
   ResolvedCodexComputerUseConfig,
 } from "./config-contracts.js";
 import {
-  assertCodexAppServerAllowedForAurotroneExecMode,
+  assertCodexAppServerAllowedForMaxExecMode,
   resolveApprovalPolicy,
-  resolveCodexPolicyModeForAurotroneExecMode,
-  resolveEffectiveAurotroneExecModeForCodexAppServer,
+  resolveCodexPolicyModeForMaxExecMode,
+  resolveEffectiveMaxExecModeForCodexAppServer,
   resolveSandbox,
   selectForcedDangerFullAccessSandbox,
   selectForcedPromptingSandbox,
@@ -82,8 +82,8 @@ export function createCodexAppServerConfig({
   function resolveRuntimeOptions(
     params: {
       pluginConfig?: CodexPluginConfig;
-      execMode?: AurotroneExecMode;
-      execPolicy?: AurotroneExecPolicyForCodexAppServer;
+      execMode?: MaxExecMode;
+      execPolicy?: MaxExecPolicyForCodexAppServer;
       sessionPermissionMode?: "read-only" | "guarded" | "workspace" | "full";
       modelProvider?: string;
       model?: string;
@@ -110,7 +110,7 @@ export function createCodexAppServerConfig({
       );
     }
     const configCommand = readNonEmptyString(config.command);
-    const envCommand = readNonEmptyString(env.AUROTRONE_CODEX_APP_SERVER_BIN);
+    const envCommand = readNonEmptyString(env.MAX_CODEX_APP_SERVER_BIN);
     const command = configCommand ?? envCommand ?? "codex";
     const commandSource: CodexAppServerCommandSource = configCommand
       ? "config"
@@ -120,7 +120,7 @@ export function createCodexAppServerConfig({
     if (commandSource === "config" || commandSource === "env") {
       assertCodexAppServerCommandHasNoInlineArgs({ command, source: commandSource });
     }
-    const args = resolveArgs(config.args, env.AUROTRONE_CODEX_APP_SERVER_ARGS);
+    const args = resolveArgs(config.args, env.MAX_CODEX_APP_SERVER_ARGS);
     const headers = normalizeHeaders(config.headers);
     const clearEnv = normalizeTrimmedStringList(config.clearEnv);
     const authToken = normalizeResolvedSecretInputString({
@@ -130,15 +130,15 @@ export function createCodexAppServerConfig({
     const url = readNonEmptyString(config.url) ?? (transport === "unix" ? "unix://" : undefined);
     const connectionClass = inferCodexAppServerConnectionClass({ transport, url });
     const remoteWorkspaceRoot = readNonEmptyString(config.remoteWorkspaceRoot);
-    const execMode = resolveEffectiveAurotroneExecModeForCodexAppServer(params);
+    const execMode = resolveEffectiveMaxExecModeForCodexAppServer(params);
     if (!params.sessionPermissionMode) {
-      assertCodexAppServerAllowedForAurotroneExecMode(execMode);
+      assertCodexAppServerAllowedForMaxExecMode(execMode);
     }
-    const explicitPolicyMode = config.mode ?? resolvePolicyMode(env.AUROTRONE_CODEX_APP_SERVER_MODE);
+    const explicitPolicyMode = config.mode ?? resolvePolicyMode(env.MAX_CODEX_APP_SERVER_MODE);
     const configuredSandbox =
-      config.sandbox ?? resolveSandbox(env.AUROTRONE_CODEX_APP_SERVER_SANDBOX);
+      config.sandbox ?? resolveSandbox(env.MAX_CODEX_APP_SERVER_SANDBOX);
     const explicitApprovalsReviewer = config.approvalsReviewer;
-    const normalizedPolicyMode = resolveCodexPolicyModeForAurotroneExecMode(execMode);
+    const normalizedPolicyMode = resolveCodexPolicyModeForMaxExecMode(execMode);
     const ignoreLegacyYoloPolicyMode =
       normalizedPolicyMode === "guardian" && explicitPolicyMode === "yolo";
     const canUseModelBackedReviewer = canUseCodexModelBackedApprovalsReviewerForModel(
@@ -167,7 +167,7 @@ export function createCodexAppServerConfig({
     const forceUserReviewer = forceUserReviewerForUnknownModel || forceUserReviewerForExecMode;
     const forceGuardianReviewer = execMode === "auto" && canUseModelBackedReviewer;
     const execModeRequiringPromptingApprovals:
-      | Extract<AurotroneExecMode, "auto" | "ask">
+      | Extract<MaxExecMode, "auto" | "ask">
       | undefined =
       execMode === "auto" || execMode === "ask" ? execMode : forceUserReviewer ? "ask" : undefined;
     const forceDangerFullAccessSandbox =
@@ -266,7 +266,7 @@ export function createCodexAppServerConfig({
     });
 
     const configApprovalPolicy = config.approvalPolicy;
-    const envApprovalPolicy = resolveApprovalPolicy(env.AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY);
+    const envApprovalPolicy = resolveApprovalPolicy(env.MAX_CODEX_APP_SERVER_APPROVAL_POLICY);
     const approvalPolicy =
       configApprovalPolicy ??
       envApprovalPolicy ??
@@ -349,7 +349,7 @@ export function resolveCodexAppServerStartOptionsForAgent(params: {
     return { ...startOptions, managedCommandOrder: "desktop-first" };
   }
   if (!params.agentDir) {
-    throw new Error("Agent-scoped Codex requires an Aurotrone agent directory");
+    throw new Error("Agent-scoped Codex requires an Max agent directory");
   }
   const nativeComputerUseEnabled = codexConfigEnablesNativeComputerUse({
     agentDir: params.agentDir,
@@ -378,7 +378,7 @@ export function resolveCodexComputerUseConfig(
   const option = <K extends keyof CodexComputerUseConfig>(key: K) =>
     params.overrides?.[key] ?? config[key];
   const envOption = (key: keyof CodexComputerUseConfig) =>
-    env[`AUROTRONE_CODEX_COMPUTER_USE_${key.replace(/[A-Z]/g, "_$&").toUpperCase()}`];
+    env[`MAX_CODEX_COMPUTER_USE_${key.replace(/[A-Z]/g, "_$&").toUpperCase()}`];
   const stringOption = (key: keyof CodexComputerUseConfig) =>
     readNonEmptyString(params.overrides?.[key]) ??
     readNonEmptyString(config[key]) ??
@@ -421,7 +421,7 @@ export function resolveCodexComputerUseConfig(
   const autoRepair = booleanOption("autoRepair");
   const enabled =
     option("enabled") ??
-    parseBooleanValue(env.AUROTRONE_CODEX_COMPUTER_USE) ??
+    parseBooleanValue(env.MAX_CODEX_COMPUTER_USE) ??
     Boolean(
       autoInstall ||
       marketplaceSource ||

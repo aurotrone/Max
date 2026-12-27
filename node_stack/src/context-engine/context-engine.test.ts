@@ -1,4 +1,4 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createContextEngineLogicalTurnLease as createLease } from "../agents/harness/context-engine-logical-turn.js";
@@ -10,7 +10,7 @@ import {
   runWithSessionTranscriptReadFence,
   SessionTranscriptReadFenceError,
 } from "../config/sessions/session-transcript-read-fence.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   clearMemoryPluginState,
   registerMemoryPromptPreparation,
@@ -71,7 +71,7 @@ let sequence = 0;
 let id: string;
 let raw: ContextEngine;
 const owned = new Set<ContextEngine>();
-const config = (engineId = id): AurotroneConfig => ({
+const config = (engineId = id): MaxConfig => ({
   plugins: { slots: { contextEngine: engineId }, allow: ["fixture"] },
 });
 const engine = () => resolve(config());
@@ -131,7 +131,7 @@ async function expectFallback(value: ContextEngine, operation: string, reason: s
 }
 
 it("delegates compaction with caller identity overriding runtime context", async () => {
-  const sessionTarget = { ...target, storePath: "/tmp/aurotrone-agent.sqlite" };
+  const sessionTarget = { ...target, storePath: "/tmp/max-agent.sqlite" };
   const result = {
     ok: true,
     compacted: false,
@@ -319,7 +319,7 @@ it("bounds configured and fallback disposal in parallel", async () => {
   const fallback = { ...makeEngine("legacy"), dispose: fallbackDispose };
   await register("legacy", () => fallback, "core", refresh);
   vi.spyOn(initialization, "ensureContextEnginesInitialized").mockResolvedValue(undefined);
-  vi.stubEnv("AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS", "25");
+  vi.stubEnv("MAX_AGENT_CLEANUP_TIMEOUT_MS", "25");
   const scope = createAgentCleanupScope();
   const value = await lease();
   vi.useFakeTimers();

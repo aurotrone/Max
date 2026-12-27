@@ -9,14 +9,14 @@ export const SYSTEM_AGENT_ERROR_HISTORY_TEXT = "Explain error: [error text omitt
 const explanations = [
   {
     matches: (line: string) =>
-      /^Aurotrone config is invalid\.?$|^Invalid config at .+:$/iu.test(line),
-    cause: "Aurotrone found a configuration file it could not parse or validate.",
-    next: "Run `aurotrone config validate` on the machine running Aurotrone to identify the invalid settings without saving changes.",
+      /^Max config is invalid\.?$|^Invalid config at .+:$/iu.test(line),
+    cause: "Max found a configuration file it could not parse or validate.",
+    next: "Run `max config validate` on the machine running Max to identify the invalid settings without saving changes.",
   },
   {
     matches: (line: string) => /^No API key found for provider "[^"\r\n]+"\./iu.test(line),
-    cause: "Aurotrone couldn't find an API key it could use for the selected model provider.",
-    next: "Run `aurotrone models status` for the affected agent to see its model and authentication status.",
+    cause: "Max couldn't find an API key it could use for the selected model provider.",
+    next: "Run `max models status` for the affected agent to see its model and authentication status.",
   },
   {
     matches: (line: string) =>
@@ -60,7 +60,7 @@ export function explainSystemAgentError(error: string): string {
     .filter(Boolean);
   const match = headline ? explanations.find(({ matches }) => matches(headline)) : undefined;
   if (!match) {
-    return "There isn't enough information to identify the cause. For a local check, send `explain error:` followed by the exact error line, without secrets. For further troubleshooting, note what you were doing and your Aurotrone version.";
+    return "There isn't enough information to identify the cause. For a local check, send `explain error:` followed by the exact error line, without secrets. For further troubleshooting, note what you were doing and your Max version.";
   }
   if (explanations.some((other) => other !== match && details.some(other.matches))) {
     return "This paste contains more than one recognizable error. Send `explain error:` followed by just the error line for the action that failed, with secrets removed.";

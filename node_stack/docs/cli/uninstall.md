@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone uninstall` (remove gateway service + local data)"
+summary: "CLI reference for `max uninstall` (remove gateway service + local data)"
 read_when:
   - You want to remove the gateway service and/or local state
   - You want a dry-run first
 title: "Uninstall CLI"
 ---
 
-# `aurotrone uninstall`
+# `max uninstall`
 
 Uninstall the Gateway service and/or local data. There is no separate CLI-removal scope.
 Remove any remaining CLI through the [installation-specific steps](/install/uninstall#remove-the-cli).
@@ -26,17 +26,17 @@ Remove any remaining CLI through the [installation-specific steps](/install/unin
 
 With no scope flags, an interactive multiselect prompts for which components
 to remove (defaults to the Gateway service only). Take an archive with
-[`aurotrone backup`](/cli/backup) first if you may want the state back.
+[`max backup`](/cli/backup) first if you may want the state back.
 
 ## Examples
 
 ```bash
-aurotrone backup create
-aurotrone uninstall
-aurotrone uninstall --service --yes --non-interactive
-aurotrone uninstall --state --workspace --yes --non-interactive
-aurotrone uninstall --all --yes
-aurotrone uninstall --dry-run
+max backup create
+max uninstall
+max uninstall --service --yes --non-interactive
+max uninstall --state --workspace --yes --non-interactive
+max uninstall --all --yes
+max uninstall --dry-run
 ```
 
 ## Partial state cleanup
@@ -47,8 +47,8 @@ directory. Other safe state cleanup continues, but the command exits with status
 `1` because removal is incomplete. A dry run reports the same partial result
 without changing files.
 
-On retry, explicitly supply the same `AUROTRONE_CONFIG_PATH`, `AUROTRONE_STATE_DIR`,
-`AUROTRONE_WORKSPACE_DIR`, and any other path-resolution environment settings.
+On retry, explicitly supply the same `MAX_CONFIG_PATH`, `MAX_STATE_DIR`,
+`MAX_WORKSPACE_DIR`, and any other path-resolution environment settings.
 Removed environment files may no longer supply those values.
 
 To finish cleanup, either:
@@ -66,7 +66,7 @@ are rediscovered independently of the agent roster.
 
 Uninstall reports each requested scope and exits nonzero if any requested cleanup fails or is blocked. A failed gateway service inspection, stop, or uninstall blocks state and workspace mutation, but independent macOS app cleanup is still attempted. After service teardown is safe, other permitted scopes continue so failures can be reported together. On non-macOS systems, `--app` reports that the scope is not applicable.
 
-- Run `aurotrone backup create` first for a restorable snapshot before removing
+- Run `max backup create` first for a restorable snapshot before removing
   state or workspaces.
 - Workspace-only removal preserves credentials and session stores. If a retained
   storage or plugin-discovery path cannot be verified, follow the [same-path recovery steps](/install/uninstall#workspace-only-removal)

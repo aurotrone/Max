@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   createAgentToolResultMiddlewareRunner,
   type AgentToolResultMiddlewareEvent,
-} from "aurotrone/plugin-sdk/agent-harness";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/agent-harness";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { clearRuleCache, loadRules } from "tokenjuice";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { createTokenjuiceAgentToolResultMiddleware } from "./tool-result-middleware.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -51,19 +51,19 @@ it("bounds compiled rules across shell worktrees without evicting for unrelated 
       details: { status: "completed", exitCode: 0, cwd: `/synthetic/${context}` },
     },
   });
-  const first = await middleware(event(0), { runtime: "aurotrone" });
+  const first = await middleware(event(0), { runtime: "max" });
   const options = { cwd: "/synthetic-tokenjuice/worktree-0" };
   const rules = await loadRules(options);
   for (let worktree = 1; worktree <= 128; worktree++) {
-    await middleware({ ...event(worktree), toolName: "read" }, { runtime: "aurotrone" });
+    await middleware({ ...event(worktree), toolName: "read" }, { runtime: "max" });
   }
   expect(await loadRules(options)).toBe(rules);
   for (let turn = 0; turn < 256; turn++) {
-    await middleware(event(turn % 2, turn), { runtime: "aurotrone" });
+    await middleware(event(turn % 2, turn), { runtime: "max" });
   }
   expect(await loadRules(options)).toBe(rules);
   for (let worktree = 1; worktree < 128; worktree++) {
-    expect(await middleware(event(worktree), { runtime: "aurotrone" })).toEqual(first);
+    expect(await middleware(event(worktree), { runtime: "max" })).toEqual(first);
   }
   const reloaded = await loadRules(options);
   expect(reloaded).not.toBe(rules);
@@ -76,7 +76,7 @@ function packagedRunner() {
     contracts: manifest.contracts,
     register: plugin.register,
   });
-  return createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }, [
+  return createAgentToolResultMiddlewareRunner({ runtime: "max" }, [
     captured.agentToolResultMiddlewares[0]!.handler,
   ]);
 }

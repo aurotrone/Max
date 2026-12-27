@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAbortError, racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getResourceProfile } from "../infra/gateway-resource-profile.js";
@@ -96,7 +96,7 @@ export function isPreparedModelRuntimeOwnerInRefreshScope(
 }
 
 export function listConfiguredRefreshInputs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: PreparedModelRuntimeRefreshOptions,
   owners: Map<string, PreparedModelRuntimeOwner>,
 ): PreparedModelRuntimeInput[] {
@@ -136,7 +136,7 @@ export function updateOwnersForScopedRefresh(
   agentIds: ReadonlySet<string> | undefined,
   staleError: Error,
   options: {
-    retainedConfig?: AurotroneConfig;
+    retainedConfig?: MaxConfig;
     retireStandalone?: boolean;
     clearPending?: boolean;
     resetPluginGeneration?: boolean;
@@ -173,7 +173,7 @@ export function updateOwnersForScopedRefresh(
 }
 
 export function resolveSafeRefreshAgentIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: PreparedModelRuntimeRefreshOptions,
   owners: Map<string, PreparedModelRuntimeOwner>,
 ): ReadonlySet<string> | undefined {
@@ -217,7 +217,7 @@ export function createPreparedModelRuntimeRecovery(host: {
   getAdmissionReplacement: () => PreparedModelRuntimeReplacement | undefined;
   captureLifetime: () => () => void;
   publish: (
-    config: AurotroneConfig | (() => AurotroneConfig | Promise<AurotroneConfig>),
+    config: MaxConfig | (() => MaxConfig | Promise<MaxConfig>),
     options: PreparedModelRuntimeRefreshOptions,
   ) => Promise<void>;
 }) {

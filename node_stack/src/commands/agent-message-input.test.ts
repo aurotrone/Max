@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
@@ -34,7 +34,7 @@ let messageFile: string;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
   const dir = tempDirs.make("agent-message-input-");
   messageFile = path.join(dir, "-");
   loadConfig.mockReturnValue({

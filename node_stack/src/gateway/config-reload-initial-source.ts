@@ -1,12 +1,12 @@
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import type { createConfigSource } from "../config/source.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { diffConfigPaths } from "./config-diff.js";
 
 export async function reconcileInitialConfigSource(params: {
   source: ReturnType<typeof createConfigSource>;
   isCurrent: () => boolean;
-  getAcceptedSource: () => { rawHash: string | null; config: AurotroneConfig };
+  getAcceptedSource: () => { rawHash: string | null; config: MaxConfig };
   initialIncludedPaths?: readonly string[];
   log: { warn: (message: string) => void };
 }): Promise<void> {

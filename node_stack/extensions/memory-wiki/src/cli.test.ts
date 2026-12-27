@@ -1,10 +1,10 @@
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatGptImportResult, ChatGptRollbackResult } from "./chatgpt-import.js";
 import { registerWikiCli } from "./cli.js";
@@ -24,12 +24,12 @@ const afterCompileHook = vi.hoisted<{ run?: () => Promise<void> }>(() => ({}));
 const afterMoveHook = vi.hoisted(() => ({ run: undefined as RootMoveHooks["afterMove"] }));
 
 // mock-isolation: Capture CLI requests without connecting to an operator Gateway.
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/gateway-runtime", () => ({
   callGatewayFromCli: gatewayCall,
 }));
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   const { observeRootMoves } = await import("./guarded-root.test-support.js");
   return {
     ...actual,
@@ -120,7 +120,7 @@ describe("memory-wiki cli", () => {
 
   function createProgram(
     config: ResolvedMemoryWikiConfig,
-    appConfig?: AurotroneConfig,
+    appConfig?: MaxConfig,
     positional = false,
     writeErr: (text: string) => void = () => {},
   ) {
@@ -152,7 +152,7 @@ describe("memory-wiki cli", () => {
   async function runWiki(
     config: ResolvedMemoryWikiConfig,
     args: string[],
-    appConfig?: AurotroneConfig,
+    appConfig?: MaxConfig,
     positional = false,
   ): Promise<string> {
     stdoutWrite.mockClear();
@@ -607,7 +607,7 @@ describe("memory-wiki cli", () => {
     expect(applied.runId).toMatch(/^chatgpt-[a-f0-9]{12}$/u);
     expect(applied.createdCount).toBe(1);
     await expect(
-      fs.stat(path.join(rootDir, ".aurotrone-wiki", "import-runs", `${applied.runId ?? ""}.json`)),
+      fs.stat(path.join(rootDir, ".max-wiki", "import-runs", `${applied.runId ?? ""}.json`)),
     ).rejects.toMatchObject({ code: "ENOENT" });
     const pageContent = await fs.readFile(await vault.sourcePath(), "utf8");
     expect(pageContent).toContain("ChatGPT Export: Travel preference check");
@@ -639,7 +639,7 @@ describe("memory-wiki cli", () => {
       const contents =
         input === "export"
           ? await fs.readFile(inputPath, "utf8")
-          : "# Existing page\n\n## Notes\n<!-- aurotrone:human:start -->\nKeep my note.\n<!-- aurotrone:human:end -->\n";
+          : "# Existing page\n\n## Notes\n<!-- max:human:start -->\nKeep my note.\n<!-- max:human:end -->\n";
       if (input === "export") {
         await fs.unlink(inputPath);
       }
@@ -674,8 +674,8 @@ describe("memory-wiki cli", () => {
       expect(applied.createdCount).toBe(1);
       const pagePath = path.join(rootDir, "sources", await findImportedSourceFile(rootDir));
       const notes = (await fs.readFile(pagePath, "utf8")).replace(
-        "<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
-        "<!-- aurotrone:human:start -->\nKeep my handwritten note.\n<!-- aurotrone:human:end -->",
+        "<!-- max:human:start -->\n<!-- max:human:end -->",
+        "<!-- max:human:start -->\nKeep my handwritten note.\n<!-- max:human:end -->",
       );
       const targetPath = path.join(exportDir, "source-page.md");
       await fs.writeFile(targetPath, notes);
@@ -697,7 +697,7 @@ describe("memory-wiki cli", () => {
 
       const output = await runWiki(config, [command, "--json"]);
 
-      const log = await fs.readFile(path.join(rootDir, ".aurotrone-wiki", "log.jsonl"), "utf8");
+      const log = await fs.readFile(path.join(rootDir, ".max-wiki", "log.jsonl"), "utf8");
       const cycles = log.split("\n").filter((line) => line.includes('"pageCounts"')).length;
       expect(cycles).toBe(1);
       if (command === "compile") {
@@ -753,7 +753,7 @@ describe("memory-wiki cli", () => {
     expect(failedRunId).toBeDefined();
     expect(failedRunId).not.toBe(firstRunId);
     expect(message).toContain("changed source pages, but vault compilation failed");
-    expect(message).toContain(`aurotrone wiki chatgpt rollback ${failedRunId}`);
+    expect(message).toContain(`max wiki chatgpt rollback ${failedRunId}`);
     await expect(fs.readFile(pagePath, "utf8")).resolves.not.toBe(firstContent);
 
     await fs.writeFile(reportPath, validReport, "utf8");
@@ -779,7 +779,7 @@ describe("memory-wiki cli", () => {
     const canonicalPagePath = await fs.realpath(pagePath);
     const recoveryRoot = path.join(
       await fs.realpath(rootDir),
-      ".aurotrone-wiki",
+      ".max-wiki",
       "import-runs",
       secondRunId,
       "recovered",
@@ -820,7 +820,7 @@ describe("memory-wiki cli", () => {
       await expect(
         runWiki(config, ["apply", "metadata", "entity.alpha"], appConfig, true),
       ).rejects.toThrow(
-        "No default memory-wiki agent is configured. Pass --agent <id>, or add an agent with `aurotrone agents add`.",
+        "No default memory-wiki agent is configured. Pass --agent <id>, or add an agent with `max agents add`.",
       );
     });
 

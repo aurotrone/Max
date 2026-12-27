@@ -24,7 +24,7 @@ endpoint (`http://127.0.0.1:11434`).
   </Step>
   <Step title="Connect the node host">
     ```bash
-    aurotrone node run \
+    max node run \
       --host <gateway-host> \
       --port 18789 \
       --display-name "Local inference"
@@ -33,16 +33,16 @@ endpoint (`http://127.0.0.1:11434`).
     Approve the device and its node commands on the Gateway host, then verify:
 
     ```bash
-    aurotrone devices list
-    aurotrone devices approve <deviceRequestId>
-    aurotrone nodes pending
-    aurotrone nodes approve <nodeRequestId>
-    aurotrone nodes status --connected
+    max devices list
+    max devices approve <deviceRequestId>
+    max nodes pending
+    max nodes approve <nodeRequestId>
+    max nodes status --connected
     ```
 
     A first connection, or an upgrade that adds Ollama commands, can trigger
     node-command approval. If the node connects without advertising
-    `ollama.models` and `ollama.chat`, check `aurotrone nodes pending` again.
+    `ollama.models` and `ollama.chat`, check `max nodes pending` again.
 
   </Step>
   <Step title="Use it from an agent">
@@ -65,26 +65,26 @@ do not support disabling thinking and may still emit reasoning tokens.
 To keep Ollama running on a node without exposing it to agents:
 
 ```bash
-aurotrone config set plugins.entries.ollama.config.nodeInference.enabled false
+max config set plugins.entries.ollama.config.nodeInference.enabled false
 ```
 
-Restart the node (`aurotrone node restart`, or stop/rerun `aurotrone node run`
+Restart the node (`max node restart`, or stop/rerun `max node run`
 for a foreground session). The node stops advertising `ollama.models` and
 `ollama.chat`; Ollama itself and the Gateway's Ollama provider are unaffected.
 Set the value back to `true` and restart to re-enable; a changed command
-surface may need `aurotrone nodes pending` approval again after reconnect.
+surface may need `max nodes pending` approval again after reconnect.
 
 Verify the node commands directly, without an agent turn:
 
 ```bash
-aurotrone nodes invoke \
+max nodes invoke \
   --node "Local inference" \
   --command ollama.models \
   --params '{}' \
   --invoke-timeout 90000 \
   --timeout 100000
 
-aurotrone nodes invoke \
+max nodes invoke \
   --node "Local inference" \
   --command ollama.chat \
   --params '{"model":"qwen3:0.6b","prompt":"Reply with exactly: pong","maxTokens":32,"timeoutMs":120000}' \

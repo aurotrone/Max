@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -43,7 +43,7 @@ it.each([
 ])(
   "Crabbox transport: $change standing policy (recovered=$recovered)",
   async ({ change, recovered }) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", f.root);
+    vi.stubEnv("MAX_STATE_DIR", f.root);
     vi.stubEnv("HOME", f.root);
     const gate = f.gate();
     const commands: string[] = [];
@@ -106,7 +106,7 @@ it.each([
                     id,
                     ready: true,
                     state: "running",
-                    sshUser: "aurotrone",
+                    sshUser: "max",
                     providerMetadata: { instanceProfileAttached: false },
                   })
                 : "";

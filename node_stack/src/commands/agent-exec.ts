@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { findAgentRunTerminalOutcome } from "../agents/agent-run-terminal-error.js";
 import { createAgentToolExecutionBudget } from "../agents/agent-tool-source-execution-guard.js";
 import {
@@ -109,7 +109,7 @@ export async function agentExecCommand(
   let runtimePaths: typeof import("../config/paths.js") | undefined;
   let configIo: typeof import("../config/io.js") | undefined;
   let temporaryDatabaseScope:
-    | import("../state/aurotrone-state-db-async-lifecycle.js").AurotroneDatabaseMaintenanceScope
+    | import("../state/max-state-db-async-lifecycle.js").MaxDatabaseMaintenanceScope
     | undefined;
   let abortSignal = signal;
   let signalBridge:
@@ -125,7 +125,7 @@ export async function agentExecCommand(
     abortSignal = AbortSignal.any([signal, signalBridge.signal]);
     const stateDir = opts.stateDir
       ? await requireDirectory(opts.stateDir, "State directory")
-      : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-exec-"));
+      : await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-exec-"));
     temporaryStateDir = opts.stateDir ? undefined : stateDir;
     configIo = await import("../config/io.js");
     const previousRuntimeConfigSnapshot = configIo.getRuntimeConfigSnapshot();
@@ -205,19 +205,19 @@ export async function agentExecCommand(
     runtimePaths = await import("../config/paths.js");
     const storedAuthStateDir = runtimePaths.resolveStateDir();
     const previous = {
-      AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
-      AUROTRONE_CONFIG_PATH: process.env.AUROTRONE_CONFIG_PATH,
-      AUROTRONE_WORKSPACE_DIR: process.env.AUROTRONE_WORKSPACE_DIR,
+      MAX_STATE_DIR: process.env.MAX_STATE_DIR,
+      MAX_CONFIG_PATH: process.env.MAX_CONFIG_PATH,
+      MAX_WORKSPACE_DIR: process.env.MAX_WORKSPACE_DIR,
     };
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    delete process.env.AUROTRONE_CONFIG_PATH;
-    process.env.AUROTRONE_WORKSPACE_DIR = cwd;
+    process.env.MAX_STATE_DIR = stateDir;
+    delete process.env.MAX_CONFIG_PATH;
+    process.env.MAX_WORKSPACE_DIR = cwd;
     restoreEnvironment = () => applyProcessEnvKeys(Object.keys(previous), previous);
     runtimePaths.pinRuntimePaths();
     if (temporaryStateDir) {
-      const { createAurotroneDatabaseMaintenanceScope } =
-        await import("../state/aurotrone-state-db-async-lifecycle.js");
-      temporaryDatabaseScope = createAurotroneDatabaseMaintenanceScope();
+      const { createMaxDatabaseMaintenanceScope } =
+        await import("../state/max-state-db-async-lifecycle.js");
+      temporaryDatabaseScope = createMaxDatabaseMaintenanceScope();
     }
     const [{ resolveDatabaseEngineSelection }, { installDatabaseEngineSelection }] =
       await Promise.all([
@@ -360,21 +360,21 @@ export async function agentExecCommand(
     await waitForLocalBackgroundWork(abortSignal);
   }
   if (!cleanupError && temporaryStateDir) {
-    const { closeAurotroneAgentDatabasesAsync } =
-      await import("../state/aurotrone-agent-db-lifecycle.js");
-    await closeAurotroneAgentDatabasesAsync(temporaryStateDir).catch(recordCleanupError);
+    const { closeMaxAgentDatabasesAsync } =
+      await import("../state/max-agent-db-lifecycle.js");
+    await closeMaxAgentDatabasesAsync(temporaryStateDir).catch(recordCleanupError);
   }
   if (!cleanupError && temporaryStateDir) {
-    const [{ closeAurotroneStateDatabaseByPathAsync }, { resolveAurotroneStateSqlitePath }] =
+    const [{ closeMaxStateDatabaseByPathAsync }, { resolveMaxStateSqlitePath }] =
       await Promise.all([
-        import("../state/aurotrone-state-db-cache.js"),
-        import("../state/aurotrone-state-db.paths.js"),
+        import("../state/max-state-db-cache.js"),
+        import("../state/max-state-db.paths.js"),
       ]);
-    const temporaryStatePath = resolveAurotroneStateSqlitePath({
+    const temporaryStatePath = resolveMaxStateSqlitePath({
       ...process.env,
-      AUROTRONE_STATE_DIR: temporaryStateDir,
+      MAX_STATE_DIR: temporaryStateDir,
     });
-    await closeAurotroneStateDatabaseByPathAsync(temporaryStatePath).catch(recordCleanupError);
+    await closeMaxStateDatabaseByPathAsync(temporaryStatePath).catch(recordCleanupError);
   }
   if (!cleanupError) {
     await temporaryDatabaseScope?.close().catch(recordCleanupError);

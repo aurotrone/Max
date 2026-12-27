@@ -1,4 +1,4 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import type { BrowserDashboardDefinition } from "./browser-dashboard.types.js";
 import type { BrowserSessionTabAuthority } from "./browser-runtime-state.js";
 import { closeBrowserDashboardTabs } from "./browser/session-tab-registry.js";

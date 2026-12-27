@@ -38,4 +38,4 @@ export {
   redactSensitiveText,
   redactToolPayloadText,
 } from "../logging/redact.js";
-export { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+export { redactIdentifier } from "@max/normalization-core/node-crypto";

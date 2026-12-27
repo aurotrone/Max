@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { resolveStateDir } from "../config/paths.js";
 import { KeyedAsyncQueue } from "../plugin-sdk/keyed-async-queue.js";
 import { captureCurrentPluginBackgroundRunner } from "../plugins/plugin-instance-invocation.js";
@@ -128,7 +128,7 @@ export function createMeetingDurableTranscriptBridge<
             active.summaryUpdates = await createTranscriptSummaryUpdates({
               stateDir,
               config,
-              cfg: params.options.aurotroneConfig,
+              cfg: params.options.maxConfig,
               store,
               session: descriptor,
               logger: params.logger,
@@ -320,7 +320,7 @@ export function createMeetingDurableTranscriptBridge<
               await persistTranscriptSummary({
                 stateDir,
                 config,
-                cfg: params.options.aurotroneConfig,
+                cfg: params.options.maxConfig,
                 store,
                 session: stopped,
                 assertCurrent: () => {

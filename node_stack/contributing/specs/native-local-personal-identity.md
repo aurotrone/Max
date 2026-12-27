@@ -9,14 +9,14 @@ read_when:
 # Native local personal identity proposal
 
 **Status: not planned.** This proposal is kept as a record. It is not an implemented or accepted authentication contract, and it defines no usable endpoint, credential format, or configuration option.
-Part of [native personal identity umbrella #162164](https://github.com/aurotrone/aurotrone/issues/162164).
+Part of [native personal identity umbrella #162164](https://github.com/max/Max/issues/162164).
 
 ## Outcome
 
 Personal identity in native apps shipped without a new credential:
 
-- iOS ([#163765](https://github.com/aurotrone/aurotrone/pull/163765)), Windows Companion ([aurotrone-windows-node#1989](https://github.com/aurotrone/aurotrone-windows-node/pull/1989)) and the macOS app for saved Gateways ([#210053](https://github.com/aurotrone/aurotrone/pull/210053)) have a per-Gateway **Sign in with my Tailscale account** setting. It is off by default. When it is on, chat and the embedded Dashboard stop sending the Gateway's shared token, so the Gateway's existing Tailscale Serve admission (`tailscale whois`) identifies the person. A refusal is shown as-is; the app never retries with the shared secret.
-- A paired device that connects through Tailscale Serve already keeps the verified person ([#209538](https://github.com/aurotrone/aurotrone/pull/209538)).
+- iOS ([#163765](https://github.com/max/Max/pull/163765)), Windows Companion ([max-windows-node#1989](https://github.com/max/Max-windows-node/pull/1989)) and the macOS app for saved Gateways ([#210053](https://github.com/max/Max/pull/210053)) have a per-Gateway **Sign in with my Tailscale account** setting. It is off by default. When it is on, chat and the embedded Dashboard stop sending the Gateway's shared token, so the Gateway's existing Tailscale Serve admission (`tailscale whois`) identifies the person. A refusal is shown as-is; the app never retries with the shared secret.
+- A paired device that connects through Tailscale Serve already keeps the verified person ([#209538](https://github.com/max/Max/pull/209538)).
 
 The device-bound continuation credential and loopback TLS pinning proposed below are not planned. They add a new issuer, credential store, revocation policy, and certificate-rotation path to identify a person on the machine's own local connection, and that local connection also carries the node, Talk, and local Gateway lifecycle.
 
@@ -38,10 +38,10 @@ Shared-only operation remains a deliberate supported choice, including when Tail
 
 Core owns authenticated admission, canonical profiles, permissions, pairing, persistent authority, and revocation. Native clients consume those decisions; they do not maintain another profile authority.
 
-- [#163765](https://github.com/aurotrone/aurotrone/pull/163765) supplies the iOS personal Tailscale choice and same-authority Dashboard work. At contributor head `706c6fccf7596f67f0504664bb3a74d7833dad65`, personal eligibility requires a TLS `.ts.net` endpoint, suppresses shared/stored-device fallback, and requires Tailscale admission. Reuse its intent and guards; do not treat that candidate as a shipped loopback continuation.
-- [#158051](https://github.com/aurotrone/aurotrone/pull/158051) composes the native Cloudflare session and embedded Dashboard path. Its origin-bound session is not permission to copy browser cookies to a different local origin.
-- [#164593](https://github.com/aurotrone/aurotrone/pull/164593), [#164607](https://github.com/aurotrone/aurotrone/pull/164607), and [#164825](https://github.com/aurotrone/aurotrone/pull/164825) concern shared-name presentation, existing-profile channel links, and optional naming. None turns a name or channel association into personal authentication.
-- [#159167](https://github.com/aurotrone/aurotrone/pull/159167) fixes origin-scoped device-token lookup for local probes. That diagnostic credential lookup is a separate responsibility, not this proposed human sign-in mechanism.
+- [#163765](https://github.com/max/Max/pull/163765) supplies the iOS personal Tailscale choice and same-authority Dashboard work. At contributor head `706c6fccf7596f67f0504664bb3a74d7833dad65`, personal eligibility requires a TLS `.ts.net` endpoint, suppresses shared/stored-device fallback, and requires Tailscale admission. Reuse its intent and guards; do not treat that candidate as a shipped loopback continuation.
+- [#158051](https://github.com/max/Max/pull/158051) composes the native Cloudflare session and embedded Dashboard path. Its origin-bound session is not permission to copy browser cookies to a different local origin.
+- [#164593](https://github.com/max/Max/pull/164593), [#164607](https://github.com/max/Max/pull/164607), and [#164825](https://github.com/max/Max/pull/164825) concern shared-name presentation, existing-profile channel links, and optional naming. None turns a name or channel association into personal authentication.
+- [#159167](https://github.com/max/Max/pull/159167) fixes origin-scoped device-token lookup for local probes. That diagnostic credential lookup is a separate responsibility, not this proposed human sign-in mechanism.
 
 The source audit for this proposal is pinned to main `6070074dabf6b45f74d4039590cd307640317862`:
 
@@ -112,11 +112,11 @@ Use meaningful boundary regressions for inexpensive proof and a bounded end-to-e
 
 Keeping all traffic on Serve is an existing useful route but does not satisfy direct literal-loopback operation. Inferring a human from daemon ownership, merging Shared owner into a person, or copying proxy headers/cookies bypasses existing authority boundaries. A bespoke local broker or cryptographic transport is not the preferred first step while existing Gateway/session/TLS owners can serve the responsibility. Authenticated local IPC would change the TCP-loopback requirement.
 
-Applicable guidance, not proof of an Aurotrone implementation:
+Applicable guidance, not proof of an Max implementation:
 
 - [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html): native external-user-agent authorization and PKCE; its HTTP loopback exception concerns callbacks, not a general plaintext authenticated API.
 - [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): least privilege, sender/resource restriction, and renewal protection.
 - [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449.html): proof of possession does not replace TLS or server authentication.
 - [Tailscale Serve identity headers](https://tailscale.com/docs/features/tailscale-serve#identity-headers): identity provenance belongs to the verified proxied request; tagged devices do not supply human identity headers.
 - [Apple ASWebAuthenticationSession](https://developer.apple.com/documentation/authenticationservices/aswebauthenticationsession): platform-owned native web-authentication and callback delivery, not browser credential scraping.
-- [MCP local transport security](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http): authentication and Origin validation remain relevant on loopback. This is analogous agent-tool guidance, not an Aurotrone protocol requirement.
+- [MCP local transport security](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http): authentication and Origin validation remain relevant on loopback. This is analogous agent-tool guidance, not an Max protocol requirement.

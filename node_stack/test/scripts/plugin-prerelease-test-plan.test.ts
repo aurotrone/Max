@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, matchesGlob } from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { listAvailableExtensionIds } from "../../scripts/lib/changed-extensions.mts";
@@ -60,7 +60,7 @@ function pluginCandidateArtifactJson(selectedSha = "a".repeat(40)) {
     packageArtifactDigest: "b".repeat(64),
     packageArtifactRunId: "123",
     packageArtifactRunAttempt: "1",
-    packageFileName: "aurotrone-current.tgz",
+    packageFileName: "max-current.tgz",
     packageSourceSha: selectedSha,
     packageSha256: "c".repeat(64),
     packageVersion: "2026.8.1",
@@ -112,7 +112,7 @@ function runPluginManifest(
   if (!step?.run) {
     throw new Error("Missing plugin prerelease manifest step");
   }
-  const root = tempDirs.make("aurotrone-plugin-prerelease-phase-");
+  const root = tempDirs.make("max-plugin-prerelease-phase-");
   const outputPath = join(root, "github-output");
   const run = step.run.replace(
     "./.frv-tooling/scripts/lib/ci-blacksmith-capacity.mjs",
@@ -124,14 +124,14 @@ function runPluginManifest(
     env: {
       FULL_RELEASE_VALIDATION: eventName === "schedule" ? "false" : "true",
       GITHUB_EVENT_NAME: eventName,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_RUN_ATTEMPT: "1",
       GITHUB_OUTPUT: outputPath,
       PATH: process.env.PATH,
       PHASE: phase,
-      AUROTRONE_CI_RUNNER_BACKEND: runnerBackend,
-      AUROTRONE_CI_BOAT_NODE_JOB_LIMIT: boatJobLimit,
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: runtimePolicy,
+      MAX_CI_RUNNER_BACKEND: runnerBackend,
+      MAX_CI_BOAT_NODE_JOB_LIMIT: boatJobLimit,
+      MAX_CI_TEST_RUNTIME_POLICY: runtimePolicy,
     },
   });
   return {
@@ -211,7 +211,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
       expect(
         await resolvePluginPrereleaseExtensionRuntime({
           fullReleaseValidation,
-          env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: runtimePolicy },
+          env: { MAX_CI_TEST_RUNTIME_POLICY: runtimePolicy },
         }),
       ).toEqual({ test_runtime_policy: expectedPolicy, requires_bun: requiresBun });
     },
@@ -245,9 +245,9 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
       expect(getDockerLane(lane).name).toBe(lane);
     }
     const candidateLane = getDockerLane("npm-onboard-discord-candidate-channel-agent");
-    expect(candidateLane.command).toContain("AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR");
+    expect(candidateLane.command).toContain("MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR");
     expect(candidateLane.command).toContain(
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$PWD}"',
+      'MAX_LIVE_DOCKER_REPO_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$PWD}"',
     );
   });
 
@@ -261,7 +261,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     );
 
     expect(lane).toEqual({
-      command: "AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:kitchen-sink-plugin",
+      command: "MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:kitchen-sink-plugin",
       e2eImageKind: "functional",
       live: false,
       name: "kitchen-sink-plugin",
@@ -274,12 +274,12 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
       "utf8",
     ).trim();
     expect(recordedVersion).toMatch(/^\d+\.\d+\.\d+(?:[+-][0-9A-Za-z.-]+)?$/);
-    expect(script).toContain("npm:@aurotrone/kitchen-sink@beta");
-    expect(script).toContain("aurohub:@aurotrone/kitchen-sink@latest");
-    expect(script).toContain("aurohub:@aurotrone/kitchen-sink@beta");
-    expect(script).toContain("AUROTRONE_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB");
+    expect(script).toContain("npm:@max/kitchen-sink@beta");
+    expect(script).toContain("aurohub:@max/kitchen-sink@latest");
+    expect(script).toContain("aurohub:@max/kitchen-sink@beta");
+    expect(script).toContain("MAX_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB");
     expect(script).toContain(
-      "npm-to-aurohub|aurohub:@aurotrone/kitchen-sink@latest|aurotrone-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}",
+      "npm-to-aurohub|aurohub:@max/kitchen-sink@latest|max-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}",
     );
     expect(script).toContain("scripts/e2e/lib/kitchen-sink-plugin/sweep.sh");
     expect(sweepScript).toContain('plugins install "$KITCHEN_SINK_SPEC" --force');
@@ -287,7 +287,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     expect(sweepScript).toContain("assert-cutover-preinstalled");
     expect(sweepScript).toContain('install_args+=("--force")');
     expect(sweepScript).toContain("KITCHEN_SINK_PERSONALITY");
-    expect(sweepScript).toContain("AUROTRONE_KITCHEN_SINK_PERSONALITY");
+    expect(sweepScript).toContain("MAX_KITCHEN_SINK_PERSONALITY");
     expect(sweepScript).toContain('plugins uninstall "$KITCHEN_SINK_SPEC" --force');
     const successScenario = sweepScript.slice(
       sweepScript.indexOf("run_success_scenario()"),
@@ -313,7 +313,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     );
     expect(assertionsScript).toContain("!INVALID_PROBE_DIAGNOSTIC_SURFACE_MODES.has(surfaceMode)");
     expect(readFileSync("scripts/e2e/lib/aurohub-fixture-server.cjs", "utf8")).toContain(
-      'from "aurotrone/plugin-sdk/plugin-entry"',
+      'from "max/plugin-sdk/plugin-entry"',
     );
     expect(readFileSync("scripts/e2e/lib/aurohub-fixture-server.cjs", "utf8")).toContain(
       "X-AuroHub-Artifact-Sha256",
@@ -332,7 +332,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     const prereleasePlan = createPluginPrereleaseTestPlan();
 
     expect(lane).toEqual({
-      command: "AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:plugins",
+      command: "MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:plugins",
       e2eImageKind: "functional",
       live: false,
       name: "plugins",
@@ -345,7 +345,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     expect(aurohubScript).toContain('plugins install "$AUROHUB_PLUGIN_SPEC"');
     expect(assertionsScript).toContain("assertAuroHubExternalInstallContract");
     expect(fixtureServer).toContain('"is-number": "7.0.0"');
-    expect(fixtureServer).toContain('aurotrone: ">=2026.4.11"');
+    expect(fixtureServer).toContain('max: ">=2026.4.11"');
     expect(fixtureServer).toContain(
       "const versionPath = `${packagePath}/versions/${fixture.version}`;",
     );
@@ -370,7 +370,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     expect(extensionStep.env.FRV_TEST_EXCLUDE_PATHS_JSON).toBe(
       "${{ needs.preflight.outputs.extension_test_exclude_patterns_json }}",
     );
-    expect(extensionStep.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI).toBe("1");
+    expect(extensionStep.env.MAX_ENABLE_PRIVATE_QA_CLI).toBe("1");
     expect(extensionStep.run).not.toContain("extensions/codex/src/app-server/run-attempt.test.ts");
   });
 
@@ -386,7 +386,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
       default: "",
       type: "string",
     });
-    expect(manifest.env.AUROTRONE_CI_TEST_RUNTIME_POLICY).toBe("${{ inputs.test_runtime_policy }}");
+    expect(manifest.env.MAX_CI_TEST_RUNTIME_POLICY).toBe("${{ inputs.test_runtime_policy }}");
     expect(manifest.env.FULL_RELEASE_VALIDATION).toBe(
       "${{ inputs.full_release_validation && 'true' || 'false' }}",
     );
@@ -418,7 +418,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
           workflow.jobs["plugin-prerelease-extension-shard"]["timeout-minutes"],
           {
             eventName: "workflow_dispatch",
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runAttempt: 1,
             matrix: { test_runtime_policy: runtimePolicy },
           },
@@ -444,7 +444,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
   ])(
     "rejects an unsupported explicit override with a frozen target's $name",
     ({ returnedRuntime }) => {
-      const targetRoot = tempDirs.make("aurotrone-plugin-runtime-target-");
+      const targetRoot = tempDirs.make("max-plugin-runtime-target-");
       const scriptsRoot = join(targetRoot, "scripts", "lib");
       mkdirSync(scriptsRoot, { recursive: true });
       symlinkSync(join(process.cwd(), "node_modules"), join(targetRoot, "node_modules"), "dir");
@@ -516,7 +516,7 @@ export const createExtensionTestShards = () => [{
     const workflow = readPluginPrereleaseWorkflow();
     const context = {
       eventName: "schedule" as const,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       ref: "refs/heads/main",
       sha: "a".repeat(40),
       runAttempt: 1,
@@ -529,13 +529,13 @@ export const createExtensionTestShards = () => [{
     expect(workflow.on.schedule).toEqual([{ cron: "37 * * * *" }]);
     expect(workflow.permissions).toEqual({ contents: "read" });
     expect(evaluate(workflow.jobs.resolve_target.if)).toBe(true);
-    expect(evaluate(workflow.jobs.resolve_target.if, { repository: "contributor/aurotrone" })).toBe(
+    expect(evaluate(workflow.jobs.resolve_target.if, { repository: "contributor/max" })).toBe(
       false,
     );
     expect(evaluate(workflow.jobs.resolve_target.if, { ref: "refs/heads/topic" })).toBe(false);
     expect(
       evaluate(workflow.jobs["plugin-prerelease-suite"].if, {
-        repository: "contributor/aurotrone",
+        repository: "contributor/max",
         preflightOutputs: {},
       }),
     ).toBe(false);
@@ -565,7 +565,7 @@ export const createExtensionTestShards = () => [{
     expect(evaluate(parallelism, boat)).toBe(14);
     expect(evaluate(parallelism)).toBe(12);
     expect(evaluate(parallelism, { ...boat, runAttempt: 2 })).toBe(12);
-    expect(evaluate(parallelism, { ...boat, repository: "contributor/aurotrone" })).toBe(12);
+    expect(evaluate(parallelism, { ...boat, repository: "contributor/max" })).toBe(12);
     expect(evaluate(parallelism, { ...boat, eventName: "workflow_dispatch" })).toBe(12);
     expect(
       evaluate(parallelism, {
@@ -577,8 +577,8 @@ export const createExtensionTestShards = () => [{
     expect(
       extensionJob.steps.find((step: WorkflowStep) => step.name === "Run extension shard").env,
     ).toMatchObject({
-      AUROTRONE_CI_TEST_RUNTIME: "${{ matrix.test_runtime }}",
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: "${{ matrix.test_runtime_policy || 'node' }}",
+      MAX_CI_TEST_RUNTIME: "${{ matrix.test_runtime }}",
+      MAX_CI_TEST_RUNTIME_POLICY: "${{ matrix.test_runtime_policy || 'node' }}",
     });
     expect(
       extensionJob.steps.find(
@@ -605,8 +605,8 @@ export const createExtensionTestShards = () => [{
     const manifestStep = workflow.jobs.preflight.steps.find(
       (step: WorkflowStep) => step.id === "manifest",
     );
-    expect(manifestStep.env.AUROTRONE_CI_RUNNER_BACKEND).toBe(
-      "${{ vars.AUROTRONE_CI_RUNNER_BACKEND }}",
+    expect(manifestStep.env.MAX_CI_RUNNER_BACKEND).toBe(
+      "${{ vars.MAX_CI_RUNNER_BACKEND }}",
     );
     const physicalRows = JSON.parse(
       expectDefined(selected.plugin_prerelease_extension_matrix, "hourly extension matrix"),
@@ -871,13 +871,13 @@ export const createExtensionTestShards = () => [{
 
   it("keeps exact release tuples independent without cancelling adopted children", () => {
     const releaseChecksWorkflow = parse(
-      readFileSync(".github/workflows/aurotrone-release-checks.yml", "utf8"),
+      readFileSync(".github/workflows/max-release-checks.yml", "utf8"),
     );
     const fullReleaseWorkflow = readFullReleaseValidationWorkflow();
 
     expect(releaseChecksWorkflow.concurrency).toEqual({
       group:
-        "aurotrone-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
+        "max-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
       "cancel-in-progress": false,
     });
     expect(readPluginPrereleaseWorkflow().concurrency).toEqual({
@@ -1039,7 +1039,7 @@ export const createExtensionTestShards = () => [{
   });
 
   it("allows Unreleased notes only for current-tree release checks", () => {
-    const workflow = parse(readFileSync(".github/workflows/aurotrone-release-checks.yml", "utf8"));
+    const workflow = parse(readFileSync(".github/workflows/max-release-checks.yml", "utf8"));
     const fullReleaseWorkflow = readFullReleaseValidationWorkflow();
     const resolveTarget = workflow.jobs.resolve_target;
     const captureInputs = resolveTarget.steps.find(
@@ -1093,7 +1093,7 @@ export const createExtensionTestShards = () => [{
 
   it("keeps runtime tool coverage blocking in release checks", () => {
     const releaseChecksSource = readFileSync(
-      ".github/workflows/aurotrone-release-checks.yml",
+      ".github/workflows/max-release-checks.yml",
       "utf8",
     );
     const releaseChecksWorkflow = parse(releaseChecksSource);
@@ -1108,7 +1108,7 @@ export const createExtensionTestShards = () => [{
       expect.arrayContaining([
         expect.objectContaining({
           name: "Enforce core runtime tool coverage",
-          run: expect.stringContaining("pnpm aurotrone qa coverage"),
+          run: expect.stringContaining("pnpm max qa coverage"),
         }),
       ]),
     );
@@ -1150,7 +1150,7 @@ export const createExtensionTestShards = () => [{
     );
 
     expect(output).toContain("provider-openai: present (OPENAI_API_KEY, OPENAI_BASE_URL)");
-    expect(output).toContain("channel-discord: present (DISCORD_TOKEN, AUROTRONE_DISCORD_TOKEN)");
+    expect(output).toContain("channel-discord: present (DISCORD_TOKEN, MAX_DISCORD_TOKEN)");
     expect(output).not.toContain("openai-token-should-not-print");
     expect(output).not.toContain("discord-token-should-not-print");
   });

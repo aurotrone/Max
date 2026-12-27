@@ -9,15 +9,15 @@ import { applyLoggingConfig, resetLogger } from "./logger.js";
 let tempDirs: string[] = [];
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-logging-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-logging-config-"));
   tempDirs.push(dir);
-  const configPath = path.join(dir, "aurotrone.json");
+  const configPath = path.join(dir, "max.json");
   fs.writeFileSync(configPath, source);
   return configPath;
 }
 
 function readConfig(configPath: string, env: Record<string, string | undefined> = {}) {
-  return withEnv({ AUROTRONE_CONFIG_PATH: configPath, ...env }, readLoggingConfig);
+  return withEnv({ MAX_CONFIG_PATH: configPath, ...env }, readLoggingConfig);
 }
 
 describe("readLoggingConfig", () => {
@@ -41,15 +41,15 @@ describe("readLoggingConfig", () => {
     const configPath = writeConfig(`{
       logging: {
         level: "debug",
-        file: "/tmp/aurotrone-custom.log",
+        file: "/tmp/max-custom.log",
         maxFileBytes: 1234,
       },
     }`);
 
-    withEnv({ AUROTRONE_CONFIG_PATH: configPath }, () => {
+    withEnv({ MAX_CONFIG_PATH: configPath }, () => {
       expect(readLoggingConfig()).toStrictEqual({
         level: "debug",
-        file: "/tmp/aurotrone-custom.log",
+        file: "/tmp/max-custom.log",
         maxFileBytes: 1234,
       });
     });
@@ -59,13 +59,13 @@ describe("readLoggingConfig", () => {
     const configPath = writeConfig(`{ logging: { $include: "./logging.json5" } }`);
     fs.writeFileSync(
       path.join(path.dirname(configPath), "logging.json5"),
-      `{ consoleStyle: "\${AUROTRONE_TEST_CONSOLE_STYLE}", file: "\${MISSING_LOG_FILE}" }`,
+      `{ consoleStyle: "\${MAX_TEST_CONSOLE_STYLE}", file: "\${MISSING_LOG_FILE}" }`,
     );
 
     withEnv(
       {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_TEST_CONSOLE_STYLE: "json",
+        MAX_CONFIG_PATH: configPath,
+        MAX_TEST_CONSOLE_STYLE: "json",
         MISSING_LOG_FILE: undefined,
       },
       () => {
@@ -83,7 +83,7 @@ describe("readLoggingConfig", () => {
 
     withEnv(
       {
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_CONFIG_PATH: configPath,
         MISSING_DEMO_KEY: undefined,
         MISSING_LOG_FILE: undefined,
       },
@@ -105,7 +105,7 @@ describe("readLoggingConfig", () => {
 
     withEnv(
       {
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_CONFIG_PATH: configPath,
         MISSING_LOG_FILE: undefined,
       },
       () => {
@@ -116,14 +116,14 @@ describe("readLoggingConfig", () => {
 
   it("does not cache a partial style while environment-backed fields are unresolved", () => {
     const configPath = writeConfig(`{
-      logging: { consoleStyle: "json", file: "\${AUROTRONE_TEST_LOG_FILE}", level: "debug" },
+      logging: { consoleStyle: "json", file: "\${MAX_TEST_LOG_FILE}", level: "debug" },
     }`);
-    expect(readConfig(configPath, { AUROTRONE_TEST_LOG_FILE: undefined })).toStrictEqual({
+    expect(readConfig(configPath, { MAX_TEST_LOG_FILE: undefined })).toStrictEqual({
       consoleStyle: "json",
     });
     expect(
-      readConfig(configPath, { AUROTRONE_TEST_LOG_FILE: "/tmp/aurotrone-env-backed.log" }),
-    ).toStrictEqual({ consoleStyle: "json", file: "/tmp/aurotrone-env-backed.log", level: "debug" });
+      readConfig(configPath, { MAX_TEST_LOG_FILE: "/tmp/max-env-backed.log" }),
+    ).toStrictEqual({ consoleStyle: "json", file: "/tmp/max-env-backed.log", level: "debug" });
   });
 
   it("preserves custom redaction patterns while another logging field is unresolved", () => {
@@ -137,23 +137,23 @@ describe("readLoggingConfig", () => {
   });
 
   it("returns undefined for missing or malformed config files", () => {
-    expect(readConfig(path.join(os.tmpdir(), "aurotrone-missing-config.json"))).toBeUndefined();
+    expect(readConfig(path.join(os.tmpdir(), "max-missing-config.json"))).toBeUndefined();
     expect(readConfig(writeConfig(`{ logging: `))).toBeUndefined();
   });
 
   it("caches a missing config until the path selector changes", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-logging-config-missing-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-logging-config-missing-"));
     tempDirs.push(dir);
     const firstPath = path.join(dir, "missing-first.json");
     const secondPath = path.join(dir, "missing-second.json");
     const existsSync = vi.spyOn(fs, "existsSync");
 
     try {
-      withEnv({ AUROTRONE_CONFIG_PATH: firstPath }, () => {
+      withEnv({ MAX_CONFIG_PATH: firstPath }, () => {
         expect(readLoggingConfig()).toBeUndefined();
         expect(readLoggingConfig()).toBeUndefined();
       });
-      withEnv({ AUROTRONE_CONFIG_PATH: secondPath }, () => {
+      withEnv({ MAX_CONFIG_PATH: secondPath }, () => {
         expect(readLoggingConfig()).toBeUndefined();
       });
 

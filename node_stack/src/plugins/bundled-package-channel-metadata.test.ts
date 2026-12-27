@@ -21,8 +21,8 @@ import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.
 
 const tempDirs: string[] = [];
 const originalEnv = captureEnv([
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
 ]);
 
 afterEach(() => {
@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 function writePackage(packagePath: string, channel: PluginPackageChannel) {
-  writeJsonFile(packagePath, { name: "@aurotrone/matrix", aurotrone: { channel } });
+  writeJsonFile(packagePath, { name: "@max/matrix", max: { channel } });
 }
 
 function fixture(channel: PluginPackageChannel) {
@@ -42,14 +42,14 @@ function fixture(channel: PluginPackageChannel) {
   const pluginRoot = path.join(extensionsRoot, "matrix");
   const packagePath = path.join(pluginRoot, "package.json");
   writePackage(packagePath, channel);
-  writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(pluginRoot, "max.plugin.json"), {
     id: "matrix",
     configSchema: { type: "object" },
     channels: ["matrix"],
   });
   fs.writeFileSync(path.join(pluginRoot, "index.js"), "export default {};\n", "utf8");
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = extensionsRoot;
-  process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+  process.env.MAX_BUNDLED_PLUGINS_DIR = extensionsRoot;
+  process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
   vi.mocked(resolveBundledPluginsDir).mockReturnValue(extensionsRoot);
   return packagePath;
 }
@@ -92,7 +92,7 @@ it("keeps bundled channel schemas single-sourced from the generated metadata", (
   const tracked =
     listGitTrackedFiles({
       repoRoot: pluginTestRepoRoot,
-      pathspecs: "extensions/*/aurotrone.plugin.json",
+      pathspecs: "extensions/*/max.plugin.json",
     }) ?? [];
   expect(tracked.length).toBeGreaterThan(0);
   const generatedChannelIds = new Set(

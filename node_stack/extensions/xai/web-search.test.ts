@@ -1,8 +1,8 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { requireApiKey } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { jsonResponse, withEnvAsync, withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestWizardPrompter } from "max/plugin-sdk/plugin-test-runtime";
+import { requireApiKey } from "max/plugin-sdk/provider-auth-runtime";
+import { createNonExitingRuntime } from "max/plugin-sdk/runtime-env";
+import { jsonResponse, withEnvAsync, withFetchPreconnect } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodeExecutionTool } from "./code-execution.js";
 import { xaiPluginConfig } from "./plugin-config.test-support.js";
@@ -22,17 +22,17 @@ const providerAuthMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-runtime", () => {
+vi.mock("max/plugin-sdk/agent-runtime", () => {
   throw new Error("xAI web search must not load the broad agent runtime");
 });
 
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   listUsableProviderAuthProfileIdsAsync: providerAuthMocks.listUsableProviderAuthProfileIdsAsync,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: providerAuthMocks.resolveApiKeyForProvider,
 }));
 
@@ -101,7 +101,7 @@ function search(
   return requireXaiWebSearchTool(ctx).execute({ query }, signal ? { signal } : undefined);
 }
 
-const defaultAgentDir = "/tmp/aurotrone-xai-main-agent";
+const defaultAgentDir = "/tmp/max-xai-main-agent";
 const defaultAgentConfig = { agents: { entries: { main: { agentDir: defaultAgentDir } } } };
 
 function setupConfig(options: Parameters<typeof xaiPluginConfig>[0]) {
@@ -234,7 +234,7 @@ describe("xai web search config resolution", () => {
 
   it("treats unresolved non-env SecretRefs as missing credentials instead of using env fallback", async () => {
     await withEnvAsync({ XAI_API_KEY: "ambient-xai-test-key" }, async () => {
-      const result = await search("Aurotrone", {
+      const result = await search("Max", {
         config: xaiPluginConfig({
           enabled: true,
           webSearch: {
@@ -351,7 +351,7 @@ describe("xai web search config resolution", () => {
         inline_citations: [inlineCitation],
       }),
     );
-    const result = await search("Aurotrone Grok proxy test", {
+    const result = await search("Max Grok proxy test", {
       config: xaiPluginConfig({
         webSearch: {
           apiKey: "xai-config-test",
@@ -377,7 +377,7 @@ describe("xai web search config resolution", () => {
   it("converts internal xAI timeout aborts into structured tool errors", async () => {
     const abort = new DOMException("This operation was aborted", "AbortError");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abort));
-    await expect(search("Aurotrone timeout")).rejects.toMatchObject({
+    await expect(search("Max timeout")).rejects.toMatchObject({
       name: "TimeoutError",
       cause: abort,
       code: "ETIMEDOUT",
@@ -430,7 +430,7 @@ describe("xai web search config resolution", () => {
 });
 
 describe("xai x_search tool", () => {
-  const citation = "https://x.com/aurotrone/status/1";
+  const citation = "https://x.com/max/status/1";
 
   function createConfiguredXSearchTool(config: Parameters<typeof xaiPluginConfig>[0] = {}) {
     const tool = createXSearchTool({
@@ -521,7 +521,7 @@ describe("xai x_search tool", () => {
   it.each([
     {
       name: "combined handle filters",
-      args: { allowed_x_handles: ["aurotrone"], excluded_x_handles: ["spam"] },
+      args: { allowed_x_handles: ["max"], excluded_x_handles: ["spam"] },
       error: "allowed_x_handles and excluded_x_handles cannot be used together",
     },
     {

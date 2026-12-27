@@ -1,4 +1,4 @@
-# Copilot Proxy (Aurotrone plugin)
+# Copilot Proxy (Max plugin)
 
 Provider plugin for the **Copilot Proxy** VS Code extension.
 
@@ -7,7 +7,7 @@ Provider plugin for the **Copilot Proxy** VS Code extension.
 This bundled plugin is enabled by default. If you previously disabled it, re-enable it:
 
 ```bash
-aurotrone plugins enable copilot-proxy
+max plugins enable copilot-proxy
 ```
 
 Restart the Gateway after enabling.
@@ -15,7 +15,7 @@ Restart the Gateway after enabling.
 ## Authenticate
 
 ```bash
-aurotrone models auth login --provider copilot-proxy --set-default
+max models auth login --provider copilot-proxy --set-default
 ```
 
 ## Notes

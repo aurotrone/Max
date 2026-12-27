@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { safeStatSync } from "@max/fs-safe/path";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isExecutableFile } from "../infra/executable-path.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import { matchesVersionManagerPath } from "../shared/version-manager-path.js";
@@ -45,7 +45,7 @@ export function runtimeCliPaths(runtime: string, executable?: string): string[] 
   if (!executable || resolved === executable) {
     paths.add(runtime);
   }
-  return [...paths].map((file) => path.join(path.dirname(file), "aurotrone"));
+  return [...paths].map((file) => path.join(path.dirname(file), "max"));
 }
 
 function cliFileId(file: string): string | undefined {
@@ -62,7 +62,7 @@ export function pendingCliExclusions(bootstrap?: string): Set<string> {
 
 export function appCliSearchDirs(dirs: string[], excluded: Set<string>) {
   return excluded.size
-    ? dirs.filter((dir) => !excluded.has(cliFileId(`${dir}/aurotrone`) ?? ""))
+    ? dirs.filter((dir) => !excluded.has(cliFileId(`${dir}/max`) ?? ""))
     : dirs;
 }
 
@@ -83,8 +83,8 @@ export function resolveAppPathBootstrap(
       ids.add(id);
     }
   }
-  const saved = new Set(dirs.map((dir) => cliFileId(`${dir}/aurotrone`)));
-  for (const file of [path.join(bin, "aurotrone"), ...runtimeCliPaths(runtime)]) {
+  const saved = new Set(dirs.map((dir) => cliFileId(`${dir}/max`)));
+  for (const file of [path.join(bin, "max"), ...runtimeCliPaths(runtime)]) {
     saved.delete(cliFileId(file));
   }
   const retired = [...ids].filter((id) => saved.has(id));
@@ -96,7 +96,7 @@ export function resolveAppPathBootstrap(
 export function hasNonRuntimeCli(dirs: string[], runtime: string, bootstrap?: string): boolean {
   const siblings = new Set(runtimeCliPaths(runtime).map(cliFileId));
   return appCliSearchDirs(dirs, pendingCliExclusions(bootstrap)).some((dir) => {
-    const file = `${dir}/aurotrone`;
+    const file = `${dir}/max`;
     return isExecutableFile(file) && !siblings.has(cliFileId(file));
   });
 }

@@ -8,8 +8,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 
-BASE_IMAGE="${BASE_IMAGE:-aurotrone-sandbox:trixie-slim}"
-TARGET_IMAGE="${TARGET_IMAGE:-aurotrone-sandbox-common:trixie-slim}"
+BASE_IMAGE="${BASE_IMAGE:-max-sandbox:trixie-slim}"
+TARGET_IMAGE="${TARGET_IMAGE:-max-sandbox-common:trixie-slim}"
 PACKAGES="${PACKAGES:-curl wget jq coreutils grep python3 git ca-certificates golang-go rustc cargo unzip pkg-config libasound2-dev build-essential file}"
 INSTALL_NODE="${INSTALL_NODE:-1}"
 NODE_MAJOR="${NODE_MAJOR:-24}"
@@ -19,9 +19,9 @@ BUN_INSTALL_DIR="${BUN_INSTALL_DIR:-/opt/bun}"
 INSTALL_BREW="${INSTALL_BREW:-1}"
 BREW_INSTALL_DIR="${BREW_INSTALL_DIR:-/home/linuxbrew/.linuxbrew}"
 FINAL_USER="${FINAL_USER:-sandbox}"
-AUROTRONE_DOCKER_BUILD_USE_BUILDX="${AUROTRONE_DOCKER_BUILD_USE_BUILDX:-0}"
-AUROTRONE_DOCKER_BUILD_CACHE_FROM="${AUROTRONE_DOCKER_BUILD_CACHE_FROM:-}"
-AUROTRONE_DOCKER_BUILD_CACHE_TO="${AUROTRONE_DOCKER_BUILD_CACHE_TO:-}"
+MAX_DOCKER_BUILD_USE_BUILDX="${MAX_DOCKER_BUILD_USE_BUILDX:-0}"
+MAX_DOCKER_BUILD_CACHE_FROM="${MAX_DOCKER_BUILD_CACHE_FROM:-}"
+MAX_DOCKER_BUILD_CACHE_TO="${MAX_DOCKER_BUILD_CACHE_TO:-}"
 
 if ! docker image inspect "${BASE_IMAGE}" >/dev/null 2>&1; then
   echo "Base image missing: ${BASE_IMAGE}"
@@ -50,5 +50,5 @@ cat <<NOTE
 Built ${TARGET_IMAGE}.
 To use it, set agents.defaults.sandbox.docker.image to "${TARGET_IMAGE}" and restart.
 If you want a clean re-create, remove old sandbox containers:
-  docker rm -f \$(docker ps -aq --filter label=aurotrone.sandbox=1)
+  docker rm -f \$(docker ps -aq --filter label=max.sandbox=1)
 NOTE

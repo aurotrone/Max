@@ -79,7 +79,7 @@ describe("statusAllCommand report data", () => {
         "cold capability:tts (tts.providers.elevenlabs.apiKey): secret reference was not found",
         "stale provider:openai (models.providers.openai.apiKey): secret provider failed",
         "channels.discord.accounts.ops.token: ***",
-        "Retry: aurotrone secrets reload",
+        "Retry: max secrets reload",
       ],
       ["synthetic-secret", "✓ Secret diagnostics (0)"],
     );
@@ -90,7 +90,7 @@ describe("statusAllCommand report data", () => {
     const fixText =
       resolveGatewayAuthTokenSourceConflict({
         cfg: { gateway: { auth: { token: secretValue } } },
-        env: { AUROTRONE_GATEWAY_TOKEN: `${secretValue}-env` },
+        env: { MAX_GATEWAY_TOKEN: `${secretValue}-env` },
       })?.diagnostic ?? "";
     expect(redactSensitiveText(fixText)).toBe(fixText);
     expect(redactSensitiveText(`gateway.auth.token: ${secretValue}`)).toBe(
@@ -105,7 +105,7 @@ describe("statusAllCommand report data", () => {
     expectReport(
       output,
       [
-        "Remove AUROTRONE_GATEWAY_TOKEN from the shell",
+        "Remove MAX_GATEWAY_TOKEN from the shell",
         "if the environment variable should supply the token.",
         "gateway.remote.token: ***",
         `long diagnostic ${"x".repeat(384)}`,
@@ -114,14 +114,14 @@ describe("statusAllCommand report data", () => {
     );
   });
 
-  const success = "✅ Aurotrone updated to 2026.9.2.";
+  const success = "✅ Max updated to 2026.9.2.";
   const runLine = `Update run: ${success}`,
     restartLine = `Update restart: ${success}`,
     sentinelLine = "Update restart: Gateway restart update ok";
   it.each`
     history               | phase         | sentinel     | reference                                 | expected
     ${"completed"}        | ${"finished"} | ${null}      | ${null}                                   | ${[runLine]}
-    ${"active"}           | ${"active"}   | ${null}      | ${null}                                   | ${["Update run: ⬆️ Aurotrone update in progress: verifying."]}
+    ${"active"}           | ${"active"}   | ${null}      | ${null}                                   | ${["Update run: ⬆️ Max update in progress: verifying."]}
     ${"sentinel"}         | ${null}       | ${"ok"}      | ${null}                                   | ${[sentinelLine]}
     ${"none"}             | ${null}       | ${null}      | ${null}                                   | ${[]}
     ${"mixed-sentinel"}   | ${"finished"} | ${"error"}   | ${null}                                   | ${[runLine, "Update restart: Gateway restart update error"]}
@@ -129,7 +129,7 @@ describe("statusAllCommand report data", () => {
     ${"different-run"}    | ${"finished"} | ${"ok"}      | ${"1e36e13e-8cbf-4c33-bd2b-03adbd8f7a64"} | ${[runLine, restartLine]}
     ${"same-prose"}       | ${"finished"} | ${"ok"}      | ${null}                                   | ${[runLine, sentinelLine]}
     ${"generic-sentinel"} | ${"finished"} | ${"restart"} | ${null}                                   | ${[runLine]}
-    ${"failed-healthy"}   | ${"failed"}   | ${null}      | ${null}                                   | ${["Update run: ⚠️ Aurotrone couldn't finish updating."]}
+    ${"failed-healthy"}   | ${"failed"}   | ${null}      | ${null}                                   | ${["Update run: ⚠️ Max couldn't finish updating."]}
   `(
     "keeps current availability alongside $history history without observing config",
     async ({ phase, sentinel, reference, expected }) => {
@@ -244,14 +244,14 @@ describe("statusAllCommand report data", () => {
 
   it("renders the system agent's unfiltered readiness and refreshes installed binaries", async () => {
     const workspaceDir = tempDirs.make("status-readiness-beta-");
-    const missingBin = "aurotrone-readiness-fixture-bin";
+    const missingBin = "max-readiness-fixture-bin";
     for (const name of ["ready", "missing"]) {
       await writeSkill({
         dir: path.join(workspaceDir, "skills", name),
         name,
         description: name,
         metadata: JSON.stringify({
-          aurotrone: { requires: { bins: name === "missing" ? [missingBin] : [] } },
+          max: { requires: { bins: name === "missing" ? [missingBin] : [] } },
         }),
       });
     }
@@ -281,7 +281,7 @@ describe("statusAllCommand report data", () => {
     };
     await withEnvAsync(
       {
-        AUROTRONE_BUNDLED_SKILLS_DIR: path.join(workspaceDir, "bundled"),
+        MAX_BUNDLED_SKILLS_DIR: path.join(workspaceDir, "bundled"),
         PATH: workspaceDir,
         PATHEXT: ".CMD",
       },
@@ -370,7 +370,7 @@ describe("statusAllCommand report data", () => {
     const lines = await runStatusAllReport({
       overview: {
         configDiagnostics: {
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           issues: [{ path: "gateway.port", message: "invalid" }],
         },
         channels: {
@@ -424,12 +424,12 @@ describe("statusAllCommand report data", () => {
     const output = lines.join("\n");
     expectReport(output, [
       "Config diagnostics:",
-      "Config file is invalid: /tmp/aurotrone.json",
+      "Config file is invalid: /tmp/max.json",
       "gateway.port: invalid",
-      "Fix: aurotrone doctor --fix",
+      "Fix: max doctor --fix",
     ]);
     expect(output.indexOf("Config diagnostics:")).toBeLessThan(
-      output.indexOf("Aurotrone status --all"),
+      output.indexOf("Max status --all"),
     );
     expect(output).not.toContain(`${String.fromCharCode(0xd83d)}…`);
     expect(
@@ -449,6 +449,6 @@ describe("statusAllCommand report data", () => {
     expect(output.indexOf("Diagnosis (read-only)")).toBeLessThan(
       output.indexOf("Gateway connection details:"),
     );
-    expect(output).toContain("Support: https://community.aurotrone.ai/");
+    expect(output).toContain("Support: https://community.max.ai/");
   });
 });

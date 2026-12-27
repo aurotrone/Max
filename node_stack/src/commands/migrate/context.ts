@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isValidAgentId, normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { timestampMsToIsoFileStamp } from "@aurotrone/normalization-core/number-coercion";
+import { isValidAgentId, normalizeAgentId } from "@max/normalization-core/agent-id";
+import { timestampMsToIsoFileStamp } from "@max/normalization-core/number-coercion";
 import { resolveConfiguredAgentId } from "../../agents/agent-scope-config.js";
 import { loadConfig } from "../../config/config.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MigrationProviderContext } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 
@@ -12,7 +12,7 @@ export function createMigrationLogger(runtime: RuntimeEnv, opts: { json?: boolea
   const info = opts.json ? runtime.error : runtime.log;
   return {
     debug: (message: string) => {
-      if (process.env.AUROTRONE_VERBOSE === "1") {
+      if (process.env.MAX_VERBOSE === "1") {
         info(message);
       }
     },
@@ -32,7 +32,7 @@ export function buildMigrationReportDir(
 }
 
 function resolveMigrationTargetAgentId(
-  config: AurotroneConfig,
+  config: MaxConfig,
   rawAgentId: string | undefined,
 ): string | undefined {
   const raw = rawAgentId?.trim();
@@ -57,7 +57,7 @@ export function buildMigrationContext(params: {
   overwrite?: boolean;
   providerOptions?: Record<string, unknown>;
   backupPath?: string;
-  configOverride?: AurotroneConfig;
+  configOverride?: MaxConfig;
   runtime: RuntimeEnv;
   reportDir?: string;
   json?: boolean;

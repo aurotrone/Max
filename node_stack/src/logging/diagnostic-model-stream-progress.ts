@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   areDiagnosticsEnabledForProcess,
   emitTrustedDiagnosticEvent,
@@ -19,7 +19,7 @@ export function createModelCallStreamProgressReporter({
   target,
 }: {
   recordProgress?: () => boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   target: {
     runId: string;
     sessionKey?: string;

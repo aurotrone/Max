@@ -13,12 +13,12 @@ import { loadInstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { defaultRuntime } from "../runtime.js";
 import { withFetchPreconnect } from "../test-utils/fetch-mock.js";
 import { unstubGlobalsAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { resolveModelAsync } from "./embedded-agent-runner/model.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
 import { resetModelsJsonReadyCacheForTest } from "./models-config-state.test-support.js";
-import { ensureAurotroneModelsJson } from "./models-config.js";
+import { ensureMaxModelsJson } from "./models-config.js";
 import { loadPersistedPluginModelCatalogsReadOnly } from "./plugin-model-catalog.js";
 import { resetPreparedModelCatalogStateForTest } from "./prepared-model-runtime.test-support.js";
 
@@ -88,7 +88,7 @@ it.each([
 ])(
   "keeps healthy oMLX facts after setup: $name",
   async ({ flag, existing, sparse, different }) => {
-    await withAurotroneTestState({ applyEnv: true }, async (state) => {
+    await withMaxTestState({ applyEnv: true }, async (state) => {
       // Exercise real setup and cold catalog reads without indexing unrelated bundled plugins.
       const bundled = path.join(state.root, "extensions");
       await fs.cp(
@@ -99,9 +99,9 @@ it.each([
           filter: (source) => path.basename(source) !== "node_modules",
         },
       );
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundled);
-      vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundled);
+      vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+      vi.stubEnv("MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
       vi.stubEnv("OMLX_API_KEY", undefined);
       const requests = stubHealthyListing();
       const agentDir = state.agentDir("main");
@@ -145,7 +145,7 @@ it.each([
       const index = loadInstalledPluginIndex({ config: cold, env: process.env });
       expect(index.plugins.map((plugin) => plugin.pluginId)).toEqual(["omlx"]);
       await writePersistedInstalledPluginIndex(index, { env: process.env });
-      await ensureAurotroneModelsJson(cold, agentDir, { providerDiscoveryProviderIds: ["omlx"] });
+      await ensureMaxModelsJson(cold, agentDir, { providerDiscoveryProviderIds: ["omlx"] });
       expect(requests.length).toBeGreaterThan(setupRequests);
       const [entry] = loadPersistedPluginModelCatalogsReadOnly(agentDir, ["omlx"]);
       assert(entry?.pluginId === "omlx");

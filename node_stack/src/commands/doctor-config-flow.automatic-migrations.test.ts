@@ -4,12 +4,12 @@ import { afterEach, expect, it } from "vitest";
 import { isToolAllowed, resolveSandboxToolPolicyForAgent } from "../agents/sandbox/tool-policy.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { stageBundledPluginSourceRoot } from "../plugins/test-helpers/vitest-plugin-host-graph.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { getFreePort } from "../test-utils/ports.js";
 import {
@@ -18,17 +18,17 @@ import {
 } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 function withMigrationHome(run: (home: string) => Promise<void>, env: NodeJS.ProcessEnv = {}) {
   return withDoctorConfigPreflightHome((home) =>
     withEnvAsync(
       {
-        AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-        AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_UPDATE_IN_PROGRESS: undefined,
+        MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+        MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         ...env,
       },
       () => run(home),
@@ -42,7 +42,7 @@ async function runDoctor(configPath: string, repair?: boolean) {
 }
 
 async function writeFixture(home: string, config: unknown) {
-  const configPath = await writeAurotroneConfig(home, config);
+  const configPath = await writeMaxConfig(home, config);
   return { configPath, original: await fs.readFile(configPath, "utf8") };
 }
 
@@ -158,9 +158,9 @@ function writeVoiceCallReviewFixture(home: string, config: unknown, tts?: unknow
 
 function voiceCallMigrationEnv() {
   return {
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: stageBundledPluginSourceRoot("voice-call"),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: stageBundledPluginSourceRoot("voice-call"),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
   };
 }
 
@@ -377,7 +377,7 @@ it.each([
       const tools = sandbox
         ? { sandbox: { tools: { allow: ["read", "message"], alsoAllow: [extra] } } }
         : { profile: "minimal" as const, allow: ["session_status", "exec"], alsoAllow: [extra] };
-      const raw: AurotroneConfig = {
+      const raw: MaxConfig = {
         gateway: { mode: "local", port: await getFreePort() },
         plugins: { enabled: false },
         tools: sandbox ? { sandbox: { tools: { alsoAllow: ["exec"] } } } : { alsoAllow: ["exec"] },
@@ -439,17 +439,17 @@ it("normalizes retired metadata and Code Mode config for an unmarked npm updater
   }));
 
 it.each<[string, NodeJS.ProcessEnv?]>([
-  ["legacy", { AUROTRONE_UPDATE_IN_PROGRESS: "legacy" }],
+  ["legacy", { MAX_UPDATE_IN_PROGRESS: "legacy" }],
   ["include"],
   ["invalid"],
   ["future"],
-  ["readonly", { AUROTRONE_CONFIG_READONLY: "1" }],
-  ["nix", { AUROTRONE_NIX_MODE: "1" }],
+  ["readonly", { MAX_CONFIG_READONLY: "1" }],
+  ["nix", { MAX_NIX_MODE: "1" }],
   [
     "handoff",
-    { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" },
+    { MAX_UPDATE_IN_PROGRESS: "1", MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" },
   ],
-  ["missing-plugin", { AUROTRONE_UPDATE_IN_PROGRESS: "1" }],
+  ["missing-plugin", { MAX_UPDATE_IN_PROGRESS: "1" }],
 ])("preserves %s config bytes during ordinary Doctor", (kind, env) =>
   withMigrationHome(
     async (home) => {
@@ -462,7 +462,7 @@ it.each<[string, NodeJS.ProcessEnv?]>([
           { config: { plugins: { enabled: false } } },
         );
       }
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         ...(legacy
           ? { agents: { list: [{ id: "main", name: "Operator" }, { id: "helper" }] } }
           : {}),
@@ -492,9 +492,9 @@ it.each<[string, NodeJS.ProcessEnv?]>([
       }
     },
     {
-      AUROTRONE_CONFIG_READONLY: undefined,
-      AUROTRONE_NIX_MODE: undefined,
-      AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined,
+      MAX_CONFIG_READONLY: undefined,
+      MAX_NIX_MODE: undefined,
+      MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined,
       ...env,
     },
   ),

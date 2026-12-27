@@ -36,7 +36,7 @@ export function createDoctorPrompterFixture(
 export function createDoctorHealthFlowContext(overrides: ContextFixture = {}): Context {
   const { configResult, ...contextOverrides } = overrides;
   const cfg = overrides.cfg ?? {};
-  const configPath = overrides.configPath ?? "/tmp/aurotrone.json";
+  const configPath = overrides.configPath ?? "/tmp/max.json";
   return {
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     options: {},

@@ -12,7 +12,7 @@ export function prepareLocalAgentAvatar(
   input: LocalAgentAvatarRead,
 ): Promise<LocalAgentAvatarResult> {
   return prepareCachedIdentityRead<"localAgentAvatar", LocalAgentAvatarResult, LoadedAvatar>({
-    runtimeKey: Symbol.for("aurotrone.localAgentAvatars"),
+    runtimeKey: Symbol.for("max.localAgentAvatars"),
     worker: "localAgentAvatar",
     readerName: "Avatar reader",
     key: () => JSON.stringify([input.workspaceDir, input.source, input.readBody]),

@@ -12,9 +12,9 @@ import {
 import { runOutsideAsyncWorkScope } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import * as writerQueue from "../../../shared/store-writer-queue.js";
-import type { AurotroneAgentDatabaseExecution } from "../../../state/aurotrone-agent-execution-contract.js";
-import * as executionOwner from "../../../state/aurotrone-agent-execution.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../../state/aurotrone-agent-write-admission-state.js";
+import type { MaxAgentDatabaseExecution } from "../../../state/max-agent-execution-contract.js";
+import * as executionOwner from "../../../state/max-agent-execution.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../../state/max-agent-write-admission-state.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
 import { enqueueSwarmRun } from "../swarm/swarm-scheduler.lifecycle.test-support.js";
 import { registerSubagentRun } from "./subagent-registry.js";
@@ -181,7 +181,7 @@ export function holdControlSessionPublication<Consumer>(options: {
     options.afterReleased?.();
     return value;
   };
-  const wrap = <Execution extends AurotroneAgentDatabaseExecution>(execution: Execution) => {
+  const wrap = <Execution extends MaxAgentDatabaseExecution>(execution: Execution) => {
     if (!producerScope.getStore()) {
       return execution;
     }
@@ -217,12 +217,12 @@ export function holdControlSessionPublication<Consumer>(options: {
       },
     });
   };
-  const capture = executionOwner.captureAurotroneAgentDatabaseExecution;
-  vi.spyOn(executionOwner, "captureAurotroneAgentDatabaseExecution").mockImplementation((...args) =>
+  const capture = executionOwner.captureMaxAgentDatabaseExecution;
+  vi.spyOn(executionOwner, "captureMaxAgentDatabaseExecution").mockImplementation((...args) =>
     wrap(capture(...args)),
   );
-  const captureAsync = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
-  vi.spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+  const captureAsync = executionOwner.captureMaxAgentDatabaseExecutionAsync;
+  vi.spyOn(executionOwner, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
     async (...args) => wrap(await captureAsync(...args)),
   );
   return {

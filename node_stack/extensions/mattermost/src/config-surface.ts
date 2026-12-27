@@ -1,6 +1,6 @@
-import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
+import { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/channel-core";
 import { MattermostConfigSchema } from "./config-schema-core.js";
 
 const mattermostChannelConfigUiHints = {

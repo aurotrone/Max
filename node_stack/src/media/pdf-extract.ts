@@ -1,6 +1,6 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { z } from "zod";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   DocumentExtractedImage,
   DocumentExtractionRequest,
@@ -26,7 +26,7 @@ const extractionMetadataSchema = z.object({
 });
 
 export async function extractPdfContent(
-  params: Omit<DocumentExtractionRequest, "mimeType"> & { config?: AurotroneConfig },
+  params: Omit<DocumentExtractionRequest, "mimeType"> & { config?: MaxConfig },
 ): Promise<PdfExtractedContent> {
   const mimeType = "application/pdf";
   params.signal?.throwIfAborted();

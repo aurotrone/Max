@@ -1,17 +1,17 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import {
   listSessionCatalogEntries,
   sessionCatalogAdoptedSessionKey,
   sessionCatalogAdoptedSourceKey,
   type SessionCatalogEntrySnapshot,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexThread } from "./app-server/protocol.js";
 import { CatalogParamsError, MAX_SESSION_ID_LENGTH } from "./session-catalog-parsing.js";
 import type { CodexSessionCatalogSession } from "./session-catalog-types.js";
@@ -101,7 +101,7 @@ export function readNodeSessionMarker(
 const nodeAdoptionsByRevision = new WeakMap<
   object,
   {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     includeInitializing?: boolean;
     adopted: ReadonlyMap<string, AdoptedSessionEntry>;
@@ -110,7 +110,7 @@ const nodeAdoptionsByRevision = new WeakMap<
 
 export function listNodeAdoptedSessionEntries(params: {
   agentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime: PluginRuntime;
   includeInitializing?: boolean;
   sessionEntries?: SessionCatalogEntrySnapshot;
@@ -155,7 +155,7 @@ export function listNodeAdoptedSessionEntries(params: {
     );
     if (adopted.has(sourceKey)) {
       throw new Error(
-        `multiple Aurotrone sessions adopt Codex thread ${marker.sourceThreadId} on ${marker.sourceHostId}`,
+        `multiple Max sessions adopt Codex thread ${marker.sourceThreadId} on ${marker.sourceHostId}`,
       );
     }
     adopted.set(sourceKey, {
@@ -178,7 +178,7 @@ export function listNodeAdoptedSessionEntries(params: {
 
 export function findNodeAdoptedSessionEntry(params: {
   agentId?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: PluginRuntime;
   hostId: string;
   threadId: string;
@@ -207,12 +207,12 @@ export function nodeSessionMarker(params: {
 }
 
 export async function finalizeNodeAdoptedSession(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   adopted: AdoptedSessionEntry;
   marker: ReturnType<typeof nodeSessionMarker>;
 }): Promise<void> {
   const changedError = () =>
-    new CatalogParamsError("Codex Aurotrone session changed before it could be bound. Retry.");
+    new CatalogParamsError("Codex Max session changed before it could be bound. Retry.");
   const finalized = await params.api.runtime.agent.session.prepareSessionEntryPatch({
     sessionKey: params.adopted.key,
     readConsistency: "latest",
@@ -254,8 +254,8 @@ export async function finalizeNodeAdoptedSession(params: {
 
 export async function createOrReuseNodeAdoptedSession(params: {
   agentId: string;
-  api: AurotronePluginApi;
-  config: AurotroneConfig;
+  api: MaxPluginApi;
+  config: MaxConfig;
   hostId: string;
   nodeId: string;
   sourceHomeId: string;

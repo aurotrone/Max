@@ -6,7 +6,7 @@ import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { loadavg } from "node:os";
 import { parseArgs } from "node:util";
 import type { SessionCatalogEntrySnapshot } from "../../src/plugins/session-catalog.js";
-import type { AurotronePluginApi } from "../../src/plugins/types.js";
+import type { MaxPluginApi } from "../../src/plugins/types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -30,14 +30,14 @@ export const resolveEffectiveAgentRuntime = () => { throw new Error('Unexpected 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
     if (context.parentURL === ownerUrl.href) {
-      if (specifier === "aurotrone/plugin-sdk/command-auth-native") {
+      if (specifier === "max/plugin-sdk/command-auth-native") {
         return { url: fixtureUrl, shortCircuit: true };
       }
-      if (specifier === "aurotrone/plugin-sdk/session-catalog") {
+      if (specifier === "max/plugin-sdk/session-catalog") {
         return { url: catalogUrl.href, shortCircuit: true };
       }
-      if (specifier === "aurotrone/plugin-sdk/string-coerce-runtime") {
-        return next("@aurotrone/normalization-core/record-coerce", context);
+      if (specifier === "max/plugin-sdk/string-coerce-runtime") {
+        return next("@max/normalization-core/record-coerce", context);
       }
     }
     return context.parentURL === catalogUrl.href && specifier.endsWith("/agent-scope.js")
@@ -82,7 +82,7 @@ const config = {};
 const api = {
   id: "anthropic",
   runtime: { config: { current: () => config } },
-} as AurotronePluginApi;
+} as MaxPluginApi;
 const snapshot: SessionCatalogEntrySnapshot = {
   revision: {},
   entriesForAgent: () => entries,

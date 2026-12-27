@@ -1,10 +1,10 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
 import {
   gatewayCredentialScope,
   gatewayOriginScope,
 } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { isSecureWebSocketUrl } from "../gateway/net.js";
@@ -31,7 +31,7 @@ export function validateGatewayWebSocketUrl(value: string): string | undefined {
   }
   if (
     !isSecureWebSocketUrl(trimmed, {
-      allowPrivateWs: process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS === "1",
+      allowPrivateWs: process.env.MAX_ALLOW_INSECURE_PRIVATE_WS === "1",
     })
   ) {
     return t("wizard.remote.insecureRemoteUrl");
@@ -40,10 +40,10 @@ export function validateGatewayWebSocketUrl(value: string): string | undefined {
 }
 
 export async function promptRemoteGatewayConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prompter: WizardPrompter,
   options?: { secretInputMode?: SecretInputMode; remoteOriginUrl?: string },
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   let selectedBeacon: GatewayBonjourBeacon | null = null;
   let suggestedUrl = cfg.gateway?.remote?.url ?? DEFAULT_GATEWAY_URL;
   let discoveryRemote:
@@ -62,7 +62,7 @@ export async function promptRemoteGatewayConfig(
     await prompter.note(
       [
         "Bonjour discovery requires dns-sd (macOS) or avahi-browse (Linux).",
-        "Docs: https://docs.aurotrone.ai/gateway/discovery",
+        "Docs: https://docs.max.ai/gateway/discovery",
       ].join("\n"),
       "Discovery",
     );
@@ -150,7 +150,7 @@ export async function promptRemoteGatewayConfig(
           [
             "Start a tunnel before using the CLI:",
             terminalText`ssh -N -L 18789:127.0.0.1:${port} <user>@${host}${target.sshPort ? ` -p ${target.sshPort}` : ""}`,
-            "Docs: https://docs.aurotrone.ai/gateway/remote",
+            "Docs: https://docs.max.ai/gateway/remote",
           ].join("\n"),
           t("wizard.remote.sshTunnelTitle"),
         );
@@ -195,10 +195,10 @@ export async function promptRemoteGatewayConfig(
         provider: "gateway-remote-token",
         config: cfg,
         prompter,
-        preferredEnvVar: "AUROTRONE_GATEWAY_TOKEN",
+        preferredEnvVar: "MAX_GATEWAY_TOKEN",
         copy: {
           sourceMessage: t("wizard.remote.gatewayTokenStoredMessage"),
-          envVarPlaceholder: "AUROTRONE_GATEWAY_TOKEN",
+          envVarPlaceholder: "MAX_GATEWAY_TOKEN",
         },
       });
       token = resolved.ref;

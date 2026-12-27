@@ -741,8 +741,8 @@ describe("dispatchGatewayCronFinishedNotifications", () => {
     const job = createCompletionWebhookJob();
     const guidance = [
       "Next run: 2026-01-15 10:30 EST",
-      "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
-      "Aurotrone will check again on a later scheduled run.",
+      "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.",
+      "Max will check again on a later scheduled run.",
     ];
     await sendFailureWebhook({
       job: cronNotificationJob(job),

@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AllMiddlewareArgs } from "@slack/bolt";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-binding-runtime";
 import {
   parseAgentSessionKey,
   parseThreadSessionSuffix,
   resolveAgentIdFromSessionKey,
-} from "aurotrone/plugin-sdk/routing";
-import { normalizeSessionKeyForComparison } from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/routing";
+import { normalizeSessionKeyForComparison } from "max/plugin-sdk/session-key-runtime";
 import {
   dispatchSlackPluginInteractiveHandler,
   type SlackInteractiveHandlerResult,
@@ -49,7 +49,7 @@ type SlackModalEventHandlerArgs = { ack: () => Promise<void>; body: unknown } & 
   "context" | "client"
 >;
 
-const AUROTRONE_MODAL_CALLBACK_PREFIX = "aurotrone:";
+const MAX_MODAL_CALLBACK_PREFIX = "max:";
 
 function resolveSlackModalSession(sessionKey: string, teamId: string) {
   const { baseSessionKey, threadId } = parseThreadSessionSuffix(sessionKey);
@@ -138,7 +138,7 @@ export function registerModalLifecycleHandler(params: {
       const typedBody = body as SlackModalBody;
       const metadata = parseSlackModalPrivateMetadata(typedBody.view?.private_metadata);
       if (
-        !typedBody.view?.callback_id?.startsWith(AUROTRONE_MODAL_CALLBACK_PREFIX) &&
+        !typedBody.view?.callback_id?.startsWith(MAX_MODAL_CALLBACK_PREFIX) &&
         !metadata.pluginInteractiveData
       ) {
         return;
@@ -191,8 +191,8 @@ export function registerModalLifecycleHandler(params: {
       };
       const pluginInteractiveData =
         metadata.pluginInteractiveData ||
-        (callbackId.startsWith(AUROTRONE_MODAL_CALLBACK_PREFIX)
-          ? callbackId.slice(AUROTRONE_MODAL_CALLBACK_PREFIX.length).trim() || undefined
+        (callbackId.startsWith(MAX_MODAL_CALLBACK_PREFIX)
+          ? callbackId.slice(MAX_MODAL_CALLBACK_PREFIX.length).trim() || undefined
           : undefined);
       const isViewClosed = interactionType === "view_closed";
       const isCleared = typedBody.is_cleared === true;

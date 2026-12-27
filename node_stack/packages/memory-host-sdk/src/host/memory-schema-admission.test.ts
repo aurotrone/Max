@@ -10,7 +10,7 @@ import {
 import { assertSqliteIntegrity } from "../../../../src/infra/sqlite-integrity.js";
 import { admitSqliteSchema } from "../../../../src/infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../../../src/infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../../../src/state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../../../src/state/max-agent-schema.js";
 import { runNodeScript } from "../../../../test/helpers/run-node-script.js";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
@@ -65,7 +65,7 @@ function observe(before?: Parameters<typeof observeHostDataSql>[0]) {
 
 it("reuses agent-created memory objects on first admission and repairs later DDL", () => {
   using db = openNodeSqliteDatabase(":memory:");
-  db.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+  db.exec(MAX_AGENT_SCHEMA_SQL);
   admitSqliteSchema(db);
   const observed = observeHostDataSql();
   using _ = { [Symbol.dispose]: observed.restore };

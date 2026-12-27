@@ -3,13 +3,13 @@ import { expect, it } from "vitest";
 import type { SessionsCreateResult } from "../../packages/gateway-protocol/src/schema/sessions.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { persistSessionTranscriptTurn } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
@@ -22,13 +22,13 @@ type SessionIdentity = { key: string; sessionId: string; incognito: boolean };
 const eventNames = ["sessions.changed", "session.message"];
 
 it("serves authorized incognito descriptions, events, and active-branch history", async () => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "incognito-reconcile-gateway",
     env: {
       ...KERNEL_TEST_ENV,
       VITEST: process.env.VITEST,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -46,7 +46,7 @@ it("serves authorized incognito descriptions, events, and active-branch history"
         plugins: { slots: { memory: "none" } },
         tools: { profile: "minimal" },
         gateway: { auth: { mode: "token", token: "incognito-reconcile-test" } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,
@@ -123,9 +123,9 @@ it("serves authorized incognito descriptions, events, and active-branch history"
         { role: "user", content: "root" },
         { role: "assistant", content: "active" },
       ]);
-      const memoryPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+      const memoryPath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
       expect(fs.existsSync(memoryPath)).toBe(false);
-      const durablePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+      const durablePath = resolveMaxAgentSqlitePath({ agentId: "main" });
       if (fs.existsSync(durablePath)) {
         using db = openNodeSqliteDatabase(durablePath, { readOnly: true });
         for (const [table, column, value] of [

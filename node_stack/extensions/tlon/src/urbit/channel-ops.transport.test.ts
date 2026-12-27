@@ -3,7 +3,7 @@ import { createServer, type RequestListener, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it } from "vitest";
 import { tlonRuntimeOutbound } from "../channel.runtime.js";
 import { ensureUrbitChannelOpen, pokeUrbitChannel, scryUrbitPath } from "./channel-ops.js";
@@ -99,7 +99,7 @@ it.each(["client", "outbound"])("waits for the ship's poke result through %s", a
                 network: { dangerouslyAllowPrivateNetwork: true },
               },
             },
-          } as AurotroneConfig,
+          } as MaxConfig,
           to: "~nec",
           text: "hello",
         });
@@ -243,7 +243,7 @@ it("confirms an authenticated outbound message and closes its unread poke body",
     network: { dangerouslyAllowPrivateNetwork: true },
   };
   const result = await sendText({
-    cfg: { channels: { tlon } } as AurotroneConfig,
+    cfg: { channels: { tlon } } as MaxConfig,
     to: "~nec",
     text: "hello",
   });

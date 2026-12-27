@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   ConnectErrorDetailCodes,
   type readPairingConnectErrorDetails,
@@ -136,7 +136,7 @@ function buildFeedback(
     refreshAction?: { label: string };
   },
 ): LoginFailureFeedback {
-  const docsHref = params.docsHref ?? "https://docs.aurotrone.ai/web/dashboard";
+  const docsHref = params.docsHref ?? "https://docs.max.ai/web/dashboard";
   const rawError = redactLoginFailureError(error);
   const translate = (key: string) => t(`${copy}.${key}`, params.stepParams);
   return {
@@ -192,7 +192,7 @@ export function resolveLoginFailureFeedback(
           ? "staleTitle"
           : "legacyTitle",
       stepKeys: [],
-      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair",
+      docsHref: "https://docs.max.ai/web/control-ui/connect-and-pair",
     });
   }
 
@@ -200,15 +200,15 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.bootstrapInvalid", {
       kind: "bootstrap-invalid",
       tone: "warn",
-      primaryCommand: "aurotrone dashboard",
+      primaryCommand: "max dashboard",
       stepKeys: [
         "stepOpen",
         {
           key: "stepJson",
-          commands: ["aurotrone dashboard --json --browser-only"],
+          commands: ["max dashboard --json --browser-only"],
         },
       ],
-      docsHref: "https://docs.aurotrone.ai/cli/dashboard",
+      docsHref: "https://docs.max.ai/cli/dashboard",
     });
   }
 
@@ -217,7 +217,7 @@ export function resolveLoginFailureFeedback(
       kind: "profile-unavailable",
       tone: "pending",
       stepKeys: ["stepRetry", "stepAdmin"],
-      docsHref: "https://docs.aurotrone.ai/concepts/user-model#gateway-profile-and-github-credit",
+      docsHref: "https://docs.max.ai/concepts/user-model#gateway-profile-and-github-credit",
     });
   }
 
@@ -225,7 +225,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.verifiedUserRequired", {
       kind: "verified-user-required",
       stepKeys: ["stepIdentity", "stepSharedSecret"],
-      docsHref: "https://docs.aurotrone.ai/gateway/operator-scopes",
+      docsHref: "https://docs.max.ai/gateway/operator-scopes",
     });
   }
 
@@ -235,7 +235,7 @@ export function resolveLoginFailureFeedback(
       tone: "warn",
       stepKeys: ["stepAdmin", "stepReconnect"],
       detailKeys: ["stepFindProfile"],
-      docsHref: "https://docs.aurotrone.ai/gateway/operator-scopes#named-operator-roles",
+      docsHref: "https://docs.max.ai/gateway/operator-scopes#named-operator-roles",
     });
   }
 
@@ -247,7 +247,7 @@ export function resolveLoginFailureFeedback(
       summaryKey: "serverUpdatedRefresh",
       refreshAction: { label: t("login.failure.protocol.refresh") },
       stepKeys: [],
-      docsHref: "https://docs.aurotrone.ai/web/control-ui",
+      docsHref: "https://docs.max.ai/web/control-ui",
     });
   }
 
@@ -262,7 +262,7 @@ export function resolveLoginFailureFeedback(
       titleKey: declined ? "declinedTitle" : "expiredTitle",
       summaryKey: declined ? "declinedSummary" : "expiredSummary",
       stepKeys: [],
-      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair",
+      docsHref: "https://docs.max.ai/web/control-ui/connect-and-pair",
     });
   }
 
@@ -274,14 +274,14 @@ export function resolveLoginFailureFeedback(
       kind: "pairing-required",
       tone: "pending",
       docsHref:
-        "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#device-pairing-first-connection",
+        "https://docs.max.ai/web/control-ui/connect-and-pair#device-pairing-first-connection",
       titleKey: copy.titleKey,
       summaryKey: copy.summaryKey,
-      primaryCommand: `aurotrone ${approve}`,
+      primaryCommand: `max ${approve}`,
       stepKeys: [
         ...(pairing.requestId ? [] : ["stepLatest"]),
         "stepProfile",
-        { key: "stepDashboard", commands: ["aurotrone dashboard"] },
+        { key: "stepDashboard", commands: ["max dashboard"] },
         ...(params.reconnectPending ? [] : ["stepReconnect"]),
       ],
       stepParams: { host, approve, ...copy.params },
@@ -304,7 +304,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.browserBlocked", {
       kind: "insecure-context",
       placement: "form",
-      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#insecure-http",
+      docsHref: "https://docs.max.ai/web/control-ui/connect-and-pair#insecure-http",
       stepKeys: [],
     });
   }
@@ -312,7 +312,7 @@ export function resolveLoginFailureFeedback(
   if (shouldShowInsecureContextHint(rawError, lastErrorCode)) {
     return buildFeedback(rawError, "login.failure.insecure", {
       kind: "insecure-context",
-      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#insecure-http",
+      docsHref: "https://docs.max.ai/web/control-ui/connect-and-pair#insecure-http",
       stepKeys: ["stepHttps", "stepAvoidDisable"],
     });
   }
@@ -324,7 +324,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.origin", {
       kind: "origin-not-allowed",
       docsHref:
-        "https://docs.aurotrone.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
+        "https://docs.max.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
       stepKeys: [],
       detailKeys: ["stepAllowedOrigins", "stepFullOrigin", "stepRestart"],
     });
@@ -337,10 +337,10 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.protocol", {
       kind: "protocol-mismatch",
       docsHref:
-        "https://docs.aurotrone.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
+        "https://docs.max.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
       refreshAction: { label: t("login.failure.protocol.refresh") },
       stepKeys: [
-        { key: "stepDashboard", commands: ["aurotrone dashboard"] },
+        { key: "stepDashboard", commands: ["max dashboard"] },
         { key: "stepDevUi", commands: ["pnpm ui:dev"] },
         "stepRestart",
       ],
@@ -354,7 +354,7 @@ export function resolveLoginFailureFeedback(
       kind: "trusted-proxy",
       stepKeys: ["stepSignIn", "stepNoToken"],
       detailKeys: ["stepHeaders"],
-      docsHref: "https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
+      docsHref: "https://docs.max.ai/gateway/trusted-proxy-auth",
     });
   }
   if (authHintKind === "required" || authHintKind === "failed") {
@@ -382,19 +382,19 @@ export function resolveLoginFailureFeedback(
           ? [
               {
                 key: "failure.authRequired.stepPaste",
-                commands: ["aurotrone gateway auth-token --show"],
+                commands: ["max gateway auth-token --show"],
               },
               "failure.authRequired.stepProfile",
               {
                 key: "failure.authRequired.stepGenerate",
-                commands: ["aurotrone doctor --generate-gateway-token"],
+                commands: ["max doctor --generate-gateway-token"],
               },
               "failure.authRequired.stepConnect",
             ]
           : [
               {
                 key: "failure.authFailed.stepDashboard",
-                commands: ["aurotrone dashboard --no-open", "aurotrone gateway auth-token --show"],
+                commands: ["max dashboard --no-open", "max gateway auth-token --show"],
               },
               "failure.authRequired.stepProfile",
               "failure.authFailed.stepReplace",
@@ -411,12 +411,12 @@ export function resolveLoginFailureFeedback(
     stepKeys: [
       {
         key: "stepGateway",
-        commands: ["aurotrone status", "aurotrone gateway run"],
+        commands: ["max status", "max gateway run"],
       },
       "stepUrl",
       {
         key: "stepDashboard",
-        commands: ["aurotrone dashboard --no-open"],
+        commands: ["max dashboard --no-open"],
       },
     ],
     stepParams: { host },

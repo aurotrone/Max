@@ -9,7 +9,7 @@ it("settles asynchronous compensation before reporting a committed write failure
   const compensationFailure = new Error("snapshot owner retired");
   let settled = false;
   const outcome = recoverConfigWriteFailure({
-    configPath: "/fixture/aurotrone.json",
+    configPath: "/fixture/max.json",
     cause: writeFailure,
     restoreFile: async () => true,
     restoreEffects: () => {

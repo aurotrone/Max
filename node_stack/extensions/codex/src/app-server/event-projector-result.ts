@@ -1,14 +1,14 @@
-import { AgentHarnessProjectionSettlement } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { AgentHarnessProjectionSettlement } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessModelRequestPolicyError,
   AgentHarnessRuntimeUpdateRequiredError,
   classifyAgentHarnessTerminalOutcome,
   prepareAgentRunTerminalReply,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessToolResultTelemetry } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { resolveCodexTtsProvenanceTransfer } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessToolResultTelemetry } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { resolveCodexTtsProvenanceTransfer } from "max/plugin-sdk/codex-mcp-projection";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
   attemptTerminal,
@@ -221,7 +221,7 @@ export abstract class CodexTurnProjection {
       },
     );
     this.toolSearchEvidenceProjection =
-      options.trajectoryRecorder && process.env.AUROTRONE_BUILD_PRIVATE_QA === "1"
+      options.trajectoryRecorder && process.env.MAX_BUILD_PRIVATE_QA === "1"
         ? new CodexToolSearchEvidenceProjection(options.trajectoryRecorder, threadId, turnId)
         : undefined;
     this.eventProjection = new CodexEventProjection(

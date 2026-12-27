@@ -1,5 +1,5 @@
 import { readAcpSessionMetaForEntryAsync } from "../../acp/runtime/session-meta-readonly.js";
-import { agentHarnessExposesAurotroneTools } from "../../agents/harness/tool-surface.js";
+import { agentHarnessExposesMaxTools } from "../../agents/harness/tool-surface.js";
 import { NO_MODEL_CONFIGURED_MESSAGE } from "../../agents/model-selection-config.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import {
@@ -175,7 +175,7 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
         sessionBound &&
         gateway &&
         !gateway.localEmbedded &&
-        agentHarnessExposesAurotroneTools(agentRuntime) &&
+        agentHarnessExposesMaxTools(agentRuntime) &&
         !(await readAcpSessionMetaForEntryAsync({
           cfg: params.cfg,
           sessionKey: params.sessionKey,

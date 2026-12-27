@@ -11,8 +11,8 @@ const { captureWsEventAsyncMock } = vi.hoisted(() => ({
   captureWsEventAsyncMock: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>();
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>();
   return { ...actual, captureWsEventAsync: captureWsEventAsyncMock };
 });
 
@@ -627,7 +627,7 @@ it("maps audio, transcripts, and delegations onto the shared bridge contract", a
   expectCall(harness.onToolCall, {
     itemId: "delegation-1",
     callId: "delegation-1",
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question: "check the repository" },
   });
 

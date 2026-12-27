@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
@@ -15,15 +15,15 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../../state/user-profile-max-id.worker.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-} from "../aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+} from "../max-id/tunnel-principal.js";
 import {
   cfg,
   expectCutFailure,
@@ -174,7 +174,7 @@ async function appendEditorMessage(
           data: Buffer.from([index]).toString("base64"),
         })),
       ],
-      __aurotrone: { media },
+      __max: { media },
     },
   });
   await waitForSessionTranscriptIndexReconcile({ agentId: "main" });
@@ -230,7 +230,7 @@ beforeEach(async () => {
     };
   });
   setActivePluginRegistry(createEmptyPluginRegistry());
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-rewind-handler-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-rewind-handler-"));
   setRuntimeConfigSnapshot(cfg);
   await upsertSessionEntryCore(sourceScope, { sessionId: sourceSessionId, updatedAt: Date.now() });
   await appendTranscriptEvent(transcriptScope, {
@@ -248,7 +248,7 @@ beforeEach(async () => {
           { type: "text", text: "edit me" },
           { type: "image", data: "aW1hZ2U=", mimeType: "image/png" },
         ],
-        __aurotrone: {
+        __max: {
           media: [
             { path: storedImagePath, contentType: "image/png" },
             { path: storedImagePath, contentType: "image/png" },
@@ -294,8 +294,8 @@ afterEach(async () => {
     }
     resetPluginRuntimeStateForTest();
     clearRuntimeConfigSnapshot();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.unstubAllEnvs();
@@ -407,7 +407,7 @@ describe("session message-cut methods", () => {
   });
 
   it.each([false, true])(
-    "stamps a required sandbox on a session fork created by a restricted operator (Aurotrone ID=%s)",
+    "stamps a required sandbox on a session fork created by a restricted operator (Max ID=%s)",
     async (member) => {
       const { profile, options } = await restrictedOperator(
         "sandbox-required-fork-creator@example.com",
@@ -418,7 +418,7 @@ describe("session message-cut methods", () => {
       if (member) {
         const config = options.context.getRuntimeConfig();
         delete config.gateway!.roles!.default;
-        config.gateway!.aurotroneId = { enabled: true };
+        config.gateway!.maxId = { enabled: true };
         setRuntimeConfigSnapshot(config);
         const principal = {
           kind: "member" as const,
@@ -426,16 +426,16 @@ describe("session message-cut methods", () => {
           accountId: "guest",
           role: "guest",
         };
-        linkAurotroneIdUserProfile(
+        linkMaxIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-        options.client.internal = { aurotroneIdPrincipal: principal };
-        setAurotroneIdTunnelPrincipalLookup(() => principal);
+        setMaxIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+        options.client.internal = { maxIdPrincipal: principal };
+        setMaxIdTunnelPrincipalLookup(() => principal);
         onTestFinished(() => {
-          setAurotroneIdTunnelPrincipalLookup(undefined);
-          setAurotroneIdMemberAccountLookup(undefined);
+          setMaxIdTunnelPrincipalLookup(undefined);
+          setMaxIdMemberAccountLookup(undefined);
         });
       }
 
@@ -572,7 +572,7 @@ describe("session message-cut methods", () => {
     });
     await waitForSessionTranscriptIndexReconcile({ agentId: "main" });
     const native = await invoke("sessions.fork", "long-recording", {
-      client: editorWarningClient({ id: "aurotrone-ios", mode: "ui", platform: "iOS" }),
+      client: editorWarningClient({ id: "max-ios", mode: "ui", platform: "iOS" }),
     });
     expectReplyFields(native, { editorAttachmentsIncomplete: true });
     expect(native.mock.calls[0]?.[1]).not.toHaveProperty("editorAttachments");
@@ -745,8 +745,8 @@ describe("session message-cut methods", () => {
 
   it.each([
     ["sessions.fork", editorWarningClient()],
-    ["sessions.rewind", editorWarningClient({ id: "aurotrone-ios", mode: "ui", platform: "iOS" })],
-    ["sessions.fork", editorWarningClient({ id: "aurotrone-android", mode: "ui" })],
+    ["sessions.rewind", editorWarningClient({ id: "max-ios", mode: "ui", platform: "iOS" })],
+    ["sessions.fork", editorWarningClient({ id: "max-android", mode: "ui" })],
   ] as const)(
     "%s restores a historical PDF and ten inline images after upload limits change",
     async (method, client) => {
@@ -776,8 +776,8 @@ describe("session message-cut methods", () => {
   });
 
   it.each([
-    ["aurotrone-ios", 4],
-    ["aurotrone-android", 8],
+    ["max-ios", 4],
+    ["max-android", 8],
   ] as const)("returns the PDF the %s composer can restore", async (id, survivorMiB) => {
     await appendEditorMessage([
       { name: "archive.pdf", bytes: Buffer.alloc(9 * 1024 * 1024) },
@@ -797,7 +797,7 @@ describe("session message-cut methods", () => {
       { name: "lake.png", bytes },
       { name: "notes.pdf", bytes: document },
     ]);
-    const client = editorWarningClient({ id: "aurotrone-macos", mode: "ui", platform: "darwin" });
+    const client = editorWarningClient({ id: "max-macos", mode: "ui", platform: "darwin" });
     const native = await invoke("sessions.fork", "editor-entry", { client });
     expectReplyFields(native, { editorAttachmentsIncomplete: true });
     expect(native.mock.calls[0]![1]).not.toHaveProperty("editorAttachments");
@@ -856,7 +856,7 @@ describe("session message-cut methods", () => {
           ? editorWarningClient()
           : {
               connect: gatewayConnect(["operator.admin"], {
-                id: "aurotrone-ios",
+                id: "max-ios",
                 mode: "ui",
                 platform: "iPadOS 26.6",
               }),

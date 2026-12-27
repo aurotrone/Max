@@ -212,7 +212,7 @@ it("defaults to the disabled slot owner and offers Enable even when another engi
       ...(element.querySelector<HTMLSelectElement>("select[aria-label='Memory engine']")?.options ??
         []),
     ].map((option) => option.textContent?.trim()),
-  ).toEqual(["Aurotrone Memory", "Memory LanceDB", "Off"]);
+  ).toEqual(["Max Memory", "Memory LanceDB", "Off"]);
   await waitText(element, "This engine is disabled");
   const enable = [...element.querySelectorAll("button")].find(
     (button) => button.textContent?.trim() === "Enable",
@@ -516,7 +516,7 @@ it("mounts the presentation for the Settings agent and keeps it through a same-c
   const { element, settingsViews, setPhase, settingsAgentSelection } = page;
   await waitForSolid(() => expect(settingsViews.at(-1)?.snapshot.agentId).toBe("research"));
   const first = settingsViews.at(-1)!;
-  expect(element.querySelectorAll("aurotrone-agent-select")).toHaveLength(0);
+  expect(element.querySelectorAll("max-agent-select")).toHaveLength(0);
   settingsAgentSelection.set("main");
   await waitForSolid(() => expect(settingsViews.at(-1)?.snapshot.agentId).toBe("main"));
   expect(first.context.signal.aborted).toBe(true);

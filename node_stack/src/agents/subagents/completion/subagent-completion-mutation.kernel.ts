@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { loadDeliveryQueueEntryInDatabase } from "../../../infra/delivery-queue-sqlite-bound.js";
 import {
   isProducedSessionDelivery,
   SESSION_DELIVERY_QUEUE_NAME,
   type QueuedSessionDelivery,
 } from "../../../infra/session-delivery-queue.records.js";
-import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db-contract.js";
+import type { MaxStateDatabase } from "../../../state/max-state-db-contract.js";
 import {
   matchesSubagentChildSessionOwner,
   resolveSubagentChildAgentId,
@@ -98,7 +98,7 @@ export function retiredCancellationEndedAt(
 }
 
 function ownsRetiredCancellation(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   subagent: SubagentRunRecord,
   expected: SubagentRunRecord,
 ): boolean {
@@ -161,7 +161,7 @@ function prepareHistorySettledCompletion(
 }
 
 function commitCompletionMutations(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   mutations: readonly CompletionMutation[],
 ): SubagentCompletionMutationResult {
   const rows = mutations
@@ -217,7 +217,7 @@ function prepareRequesterBatch(
 }
 
 function mutateRequesterBatch(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: Extract<SubagentCompletionMutation, { kind: "requesterWake" | "requesterBatch" }>,
 ): SubagentCompletionMutationResult {
   if (params.committed) {
@@ -266,7 +266,7 @@ function mutateRequesterBatch(
 }
 
 function reconcileRequesterWake(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: Extract<SubagentCompletionMutation, { kind: "requesterWake" | "requesterBatch" }>,
 ): SubagentCompletionMutationResult {
   const committed = params.committed;
@@ -334,7 +334,7 @@ function reconcileRequesterWake(
 }
 
 export function mutateSubagentCompletionInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   mutation: SubagentCompletionMutation,
 ): SubagentCompletionMutationResult {
   switch (mutation.kind) {

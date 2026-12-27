@@ -2,10 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { isTruthyEnvValue, isVitestRuntimeEnv } from "../infra/env.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { resolveUserPath } from "../utils.js";
@@ -21,8 +21,8 @@ import {
   type PluginRuntimeArtifactPreference,
 } from "./plugin-runtime-artifact-selection.js";
 
-const DISABLED_BUNDLED_PLUGINS_DIR = path.join(os.tmpdir(), "aurotrone-empty-bundled-plugins");
-const TEST_TRUST_BUNDLED_PLUGINS_DIR_ENV = "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR";
+const DISABLED_BUNDLED_PLUGINS_DIR = path.join(os.tmpdir(), "max-empty-bundled-plugins");
+const TEST_TRUST_BUNDLED_PLUGINS_DIR_ENV = "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR";
 
 type SourceCheckoutDependencyDiagnostic = {
   source: string;
@@ -30,7 +30,7 @@ type SourceCheckoutDependencyDiagnostic = {
 };
 
 export function areBundledPluginsDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const raw = normalizeOptionalLowercaseString(env.AUROTRONE_DISABLE_BUNDLED_PLUGINS);
+  const raw = normalizeOptionalLowercaseString(env.MAX_DISABLE_BUNDLED_PLUGINS);
   return raw === "1" || raw === "true";
 }
 
@@ -73,7 +73,7 @@ export function hasUsableBundledPluginTree(pluginsDir: string): boolean {
       const pluginDir = path.join(pluginsDir, entry.name);
       return (
         pluginCacheExistsSync(path.join(pluginDir, "package.json")) ||
-        pluginCacheExistsSync(path.join(pluginDir, "aurotrone.plugin.json"))
+        pluginCacheExistsSync(path.join(pluginDir, "max.plugin.json"))
       );
     });
   } catch {
@@ -97,14 +97,14 @@ function trustedBundledPluginRootsForPackageRoot(packageRoot: string): string[] 
 }
 
 function resolvePackageRootsForBundledPlugins(rejectedOverride?: string | null): string[] {
-  const argvRoot = resolveAurotronePackageRootSync({ argv1: process.argv[1] });
+  const argvRoot = resolveMaxPackageRootSync({ argv1: process.argv[1] });
   const safeArgvRoot =
     argvRoot &&
     rejectedOverride &&
     isPluginInPackageBundledRoots({ rootDir: rejectedOverride, packageRoot: argvRoot })
       ? null
       : argvRoot;
-  const moduleRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const moduleRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   return uniqueStrings(
     [safeArgvRoot, moduleRoot].filter((entry): entry is string => Boolean(entry)),
   );
@@ -133,7 +133,7 @@ export function resolveSourceCheckoutDependencyDiagnostic(
     return {
       source: packageRoot,
       message:
-        "Aurotrone source checkout detected without pnpm workspace dependencies; run `pnpm install` from the repo root so bundled plugins can load package-local dependencies.",
+        "Max source checkout detected without pnpm workspace dependencies; run `pnpm install` from the repo root so bundled plugins can load package-local dependencies.",
     };
   }
   return null;
@@ -145,7 +145,7 @@ function resolveTrustedExistingOverride(resolvedOverride: string): string | null
     return null;
   }
 
-  const modulePackageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const modulePackageRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (
     !modulePackageRoot ||
     !isPluginInPackageBundledRoots({ rootDir: realOverride, packageRoot: modulePackageRoot })
@@ -198,7 +198,7 @@ export function isForeignBundledPluginRoot(
   }
   const packageRoot = path.dirname(compiledDir);
   if (
-    resolveAurotronePackageRootSync({ cwd: packageRoot }) !== packageRoot ||
+    resolveMaxPackageRootSync({ cwd: packageRoot }) !== packageRoot ||
     !isPluginInPackageBundledRoots({ rootDir: realRootDir, packageRoot })
   ) {
     return false;
@@ -247,7 +247,7 @@ function resolveBundledPluginsDirUncached(env: NodeJS.ProcessEnv): string | unde
     return resolveDisabledBundledPluginsDir();
   }
 
-  const override = env.AUROTRONE_BUNDLED_PLUGINS_DIR?.trim();
+  const override = env.MAX_BUNDLED_PLUGINS_DIR?.trim();
   let rejectedExistingOverride: string | null = null;
   if (override) {
     const resolvedOverride = resolveUserPath(override, env);
@@ -303,7 +303,7 @@ function resolveBundledPluginsDirUncached(env: NodeJS.ProcessEnv): string | unde
 
 export function resolveBundledPluginsDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
   const disabled = areBundledPluginsDisabled(env);
-  const override = disabled ? undefined : env.AUROTRONE_BUNDLED_PLUGINS_DIR?.trim();
+  const override = disabled ? undefined : env.MAX_BUNDLED_PLUGINS_DIR?.trim();
   const resolvedOverride = override ? resolveUserPath(override, env) : undefined;
   const trustOverride = shouldTrustTestBundledPluginsDirOverride(env);
   const argv1 = process.argv[1];

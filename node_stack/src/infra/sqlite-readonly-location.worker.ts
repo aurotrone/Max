@@ -1,7 +1,7 @@
 import path from "node:path";
 import { deserialize } from "node:v8";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import { scheduleAurotroneCompileCacheFlush } from "../../node-compile-cache.mjs";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
+import { scheduleMaxCompileCacheFlush } from "../../node-compile-cache.mjs";
 import type { AuthProfileReadDatabaseOpener } from "../agents/auth-profiles/sqlite-read-pool.js";
 import { routeLogsToStderr } from "../logging/console.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
@@ -270,7 +270,7 @@ function runSession(): void {
           }
         })
         .catch((error: unknown) => fail(id, error))
-        .finally(scheduleAurotroneCompileCacheFlush);
+        .finally(scheduleMaxCompileCacheFlush);
       return;
     }
     if (
@@ -314,7 +314,7 @@ function runSession(): void {
         });
       })
       .catch((error: unknown) => fail(id, error))
-      .finally(scheduleAurotroneCompileCacheFlush);
+      .finally(scheduleMaxCompileCacheFlush);
   });
   if (process.argv[4] === SQLITE_READONLY_SESSION_READY_ARG) {
     try {

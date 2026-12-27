@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readImageProbeFromHeader } from "../media/image-ops.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import { resolveProviderPresentation } from "./provider-presentation.js";
@@ -18,7 +18,7 @@ const AUTH = "Bearer test-token";
 function configuration(
   icon: NonNullable<ModelProviderConfig["icon"]>,
   provider = "workstation",
-): AurotroneConfig {
+): MaxConfig {
   return {
     models: {
       providers: {
@@ -32,7 +32,7 @@ function configuration(
     },
   };
 }
-function iconUrl(cfg: AurotroneConfig): string {
+function iconUrl(cfg: MaxConfig): string {
   const icon = resolveProviderPresentation(cfg, "workstation").providerIcon;
   if (icon?.source !== "asset") {
     throw new Error("expected scoped icon asset");
@@ -55,7 +55,7 @@ describe("provider artwork through authenticated Gateway HTTP", () => {
         getRuntimeConfig: () => cfg,
       },
       run: async (server) => {
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(dir, "aurotrone.json"));
+        vi.stubEnv("MAX_CONFIG_PATH", path.join(dir, "max.json"));
         const url = "/dashboard" + iconUrl(cfg);
         cfg = configuration({ source: "file", path: "workstation.png" }, " Workstation ");
         expect(url).not.toContain("workstation.png");

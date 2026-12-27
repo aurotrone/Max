@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import type { EnvironmentSummary } from "../../../packages/gateway-protocol/src/index.js";
 import { registerAgentHarness } from "../../agents/harness/registry.js";
@@ -40,7 +40,7 @@ vi.mock("../../infra/device-pairing-node-facts.js", () => ({
 
 const CODEX_COMMAND = "codex.exec-server.stdio.v1";
 
-it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from current inventory", async () => {
+it("scopes an outdated v6 host to Max and refreshes eligibility from current inventory", async () => {
   const previousRegistry = getActivePluginRegistry();
   setActivePluginRegistry(createEmptyPluginRegistry(), "node-exec-eligibility-test", "default");
   registerAgentHarness({
@@ -81,7 +81,7 @@ it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from curre
   devices.bindNodeTransport(transport);
   bindDeviceWorkerAvailability(environmentService, devices.resolveAvailability);
   const isPlacementCurrent = createDevicePlacementAuthority(() => transport);
-  const aurotroneRequirement = {
+  const maxRequirement = {
     requiredNodeCommands: [],
     consumesWorkerSlot: false,
     sandboxExec: true as const,
@@ -129,18 +129,18 @@ it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from curre
       environmentService,
       runtimeId,
       config,
-      requirement: runtimeId === "aurotrone" ? aurotroneRequirement : codexRequirement,
+      requirement: runtimeId === "max" ? maxRequirement : codexRequirement,
     });
   try {
     await publish();
-    expect(await node("aurotrone")).toMatchObject({
+    expect(await node("max")).toMatchObject({
       status: "available",
       sessionHost: true,
       issues: [NODE_RUNNER_UPDATE_REQUIRED_ISSUE],
     });
-    expect(await select("aurotrone")).toMatchObject({
+    expect(await select("max")).toMatchObject({
       ok: false,
-      error: expect.stringContaining("run aurotrone update, then reconnect"),
+      error: expect.stringContaining("run max update, then reconnect"),
     });
     for (const runtimeId of [undefined, "codex"]) {
       expect(await node(runtimeId)).not.toHaveProperty("issues");
@@ -154,18 +154,18 @@ it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from curre
     const admitted = expectDefined(await transport.getCurrentNode("node-1"), "current node proof");
     const admittedRequirement = { requiredNodeCommands: [], consumesWorkerSlot: false };
     expect(isPlacementCurrent(admitted, admittedRequirement)).toBe(true);
-    expect(await node("aurotrone")).not.toHaveProperty("issues");
-    expect(await select("aurotrone")).toEqual(eligible);
+    expect(await node("max")).not.toHaveProperty("issues");
+    expect(await select("max")).toEqual(eligible);
     await publish();
     expect(isPlacementCurrent(admitted, admittedRequirement)).toBe(true);
     expect(transport.isCurrent(admitted, false, [CODEX_COMMAND])).toBe(true);
-    expect(await select("aurotrone")).toMatchObject({ ok: false });
+    expect(await select("max")).toMatchObject({ ok: false });
     await publish(true);
     runtime.nodeRegistry.unregister(client.connId);
     client.connId = "replacement-connection";
     register();
     await publish();
-    expect(await select("aurotrone")).toMatchObject({ ok: false });
+    expect(await select("max")).toMatchObject({ ok: false });
     expect(await select("codex")).toMatchObject({ ok: true });
   } finally {
     if (previousRegistry) {

@@ -3,7 +3,7 @@ import * as runtimeOwnership from "../../agents/harness/session-runtime-ownershi
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import {
@@ -24,11 +24,11 @@ afterEach(async () => {
 });
 
 it("selects delivery aliases across agents without narrowing provider planning", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make());
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make());
   const cfg = { agents: { ownership: "explicit" as const, entries: { main: {}, work: {} } } };
   setRuntimeConfigSnapshot(cfg, cfg);
   for (const agentId of ["main", "work"]) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (const name of ["main", "unused"]) {
           writeSessionEntry(database, `agent:${agentId}:${name}`, {

@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import {
   nativeHistoryMessageSourceId,
@@ -23,7 +23,7 @@ export function resolveFailedInputText(
       continue;
     }
     const record = asNullableRecord(message);
-    const meta = asNullableRecord(record?.["__aurotrone"]);
+    const meta = asNullableRecord(record?.["__max"]);
     const sender = readTranscriptSenderIdentity(meta?.senderIdentity);
     const id = nativeHistoryMessageSourceId(message);
     const content = record?.content;

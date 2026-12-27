@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import {
@@ -21,7 +21,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCronJobConfigRevision } from "../../cron/config-revision.js";
 import { resolveCronLegacyPinnedProfileId } from "../../cron/inference-binding.js";
 import { cronJobDefinitionFromReadView, cronJobReadView } from "../../cron/job-read-view.js";
@@ -42,11 +42,11 @@ import { createPluginServiceCronGetter } from "../../plugins/service-cron.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
-  linkCanonicalAurotroneIdUserProfile,
+  linkCanonicalMaxIdUserProfile,
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
@@ -59,12 +59,12 @@ import {
 import { restoreCronOperatorSource } from "../cron-operator-source.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import { cronListShareKey } from "../methods/read-share-keys.js";
-import { setAurotroneIdOwnerAccountResolver } from "../aurotrone-id/owner-account.js";
+import { setMaxIdOwnerAccountResolver } from "../max-id/owner-account.js";
 import {
   guardBrowserChannel,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "../aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "../max-id/tunnel-principal.js";
 import { readOperatorRefusalCause, refuseMissingCronPinnedAccount } from "../operator-refusal.js";
 import { pairedOperator, recoveryFixture } from "../operator-run-recovery.test-support.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -92,8 +92,8 @@ const managed = {
       automations: { scope: "caller", allowCommandJobs: false },
     },
   },
-} satisfies AurotroneConfig;
-const commandRestricted: AurotroneConfig = {
+} satisfies MaxConfig;
+const commandRestricted: MaxConfig = {
   tools: {
     gatewayPolicy: {
       ...managed.tools.gatewayPolicy,
@@ -250,7 +250,7 @@ function createPolicyFixture(storePath: string) {
 }
 
 async function withCron(run: (fixture: ReturnType<typeof createPolicyFixture>) => Promise<void>) {
-  await withAurotroneTestState({ label: "cron-gateway-policy" }, async (state) => {
+  await withMaxTestState({ label: "cron-gateway-policy" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const fixture = createPolicyFixture(state.statePath("cron", "jobs.json"));
     try {
@@ -265,7 +265,7 @@ async function withCron(run: (fixture: ReturnType<typeof createPolicyFixture>) =
 
 describe("Gateway automation policy", () => {
   it("separates personal management, shared attribution, and host execution", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -345,7 +345,7 @@ describe("Gateway automation policy", () => {
   });
 
   it("requires write scope for authenticated owners to mutate their jobs", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         const cfg = rolePolicyConfig();
@@ -713,7 +713,7 @@ describe("Gateway automation policy", () => {
 });
 
 it("refuses enabled host command creation for a sandbox-required role without saving a job", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();
@@ -799,7 +799,7 @@ it("refuses enabled host command creation for a sandbox-required role without sa
 });
 
 it("finishes an admitted cron retarget after role access changes and refuses the next retarget", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();
@@ -851,7 +851,7 @@ it("finishes an admitted cron retarget after role access changes and refuses the
 });
 
 it.each([true, false])("transfers an automation without changing enabled=%s", async (enabled) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();
@@ -996,7 +996,7 @@ const principal = {
   kind: "owner",
   peerKey: `iroh:${"ae".repeat(32)}`,
   authority: { auroId: "schedule", rootPub: "owner-root", listedSeq: 1 },
-} satisfies AurotroneIdTunnelPrincipal;
+} satisfies MaxIdTunnelPrincipal;
 
 const profileActor = (id: string) => ({ type: "human", source: "profile", id }) as const;
 const profileWriter = (profileName: string) =>
@@ -1025,24 +1025,24 @@ async function withSharedOwner(
     },
   ) => Promise<void>,
   expectedEnqueues = 0,
-  ownerPrincipal: AurotroneIdTunnelPrincipal = principal,
+  ownerPrincipal: MaxIdTunnelPrincipal = principal,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       setRuntimeConfigSnapshot({});
       const owner = await ensureCanonicalGatewayOwnerProfile("Shared");
       const fixture = createPolicyFixture(state.path("cron", "jobs.json"));
       const { context, cron, scheduler } = fixture;
-      setAurotroneIdTunnelPrincipalLookup((key) =>
+      setMaxIdTunnelPrincipalLookup((key) =>
         key === ownerPrincipal.peerKey ? ownerPrincipal : undefined,
       );
       const device = captureGatewayDeviceRevocation(context, { role: "operator" }, () => true);
       try {
         const { client: admin, snapshot } = await recoveryFixture(state.stateDir, owner.id, {
           context,
-          config: { gateway: { aurotroneId: { enabled: true } } },
-          aurotroneIdPrincipal: ownerPrincipal,
+          config: { gateway: { maxId: { enabled: true } } },
+          maxIdPrincipal: ownerPrincipal,
         });
         admin.internal = {
           ...admin.internal,
@@ -1072,7 +1072,7 @@ async function withSharedOwner(
           tokenAdmin: {
             ...admin,
             authenticatedUserId: undefined,
-            internal: { ...admin.internal, aurotroneIdPrincipal: undefined },
+            internal: { ...admin.internal, maxIdPrincipal: undefined },
             authPolicy: captureGatewayAuthPolicy(context.getRuntimeConfig(), {
               role: "operator",
               authMethod: "token",
@@ -1096,7 +1096,7 @@ async function withSharedOwner(
         expect(fixture.agentRunner).not.toHaveBeenCalled();
       } finally {
         device.release();
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
         cron.stop();
         await scheduler.stop();
       }
@@ -1126,9 +1126,9 @@ it.each([
   async (kind, payload, delivery) => {
     await withSharedOwner(async ({ cron, writer, rpc, context, source, readJobs }) => {
       const second = { ...principal, peerKey: `iroh:${"ac".repeat(32)}` };
-      const editor = { ...writer, internal: { ...writer.internal, aurotroneIdPrincipal: second } };
+      const editor = { ...writer, internal: { ...writer.internal, maxIdPrincipal: second } };
       const lookup = (key: string) => (key === second.peerKey ? second : undefined);
-      setAurotroneIdTunnelPrincipalLookup((key) =>
+      setMaxIdTunnelPrincipalLookup((key) =>
         key === principal.peerKey ? principal : lookup(key),
       );
       const { id } = await cron.add(
@@ -1205,7 +1205,7 @@ it.each([
         expect(cleared.operatorSource).toEqual(original);
       }
       expectDefined(await admit(), "renamed admission").release();
-      setAurotroneIdTunnelPrincipalLookup(lookup);
+      setMaxIdTunnelPrincipalLookup(lookup);
       await expect(admit().then((grant) => grant?.release())).rejects.toThrow();
     });
   },
@@ -1250,8 +1250,8 @@ it.each(["agentTurn", "systemEvent"] as const)(
 it("rejects a passive rename racing an administrator's command change", async () => {
   await withSharedOwner(async ({ cron, writer, admin, rpc, source }) => {
     const replacement = { ...principal, peerKey: `iroh:${"ac".repeat(32)}` };
-    const editor = { ...admin, internal: { ...admin.internal, aurotroneIdPrincipal: replacement } };
-    setAurotroneIdTunnelPrincipalLookup((key) =>
+    const editor = { ...admin, internal: { ...admin.internal, maxIdPrincipal: replacement } };
+    setMaxIdTunnelPrincipalLookup((key) =>
       key === principal.peerKey ? principal : key === replacement.peerKey ? replacement : undefined,
     );
     const { id } = await cron.add(
@@ -1273,7 +1273,7 @@ it("rejects a passive rename racing an administrator's command change", async ()
     expect(cron.getJob(id)).toMatchObject({
       payload: commandJob.payload,
       name: commandJob.name,
-      operatorSource: { source: { snapshot: { aurotroneIdPrincipal: replacement } } },
+      operatorSource: { source: { snapshot: { maxIdPrincipal: replacement } } },
     });
   });
 });
@@ -1340,7 +1340,7 @@ it.each(["personal", "Shared"] as const)(
       };
       await read(sender, false);
       await read(recipient, false);
-      await cron.suspendAurotroneIdJobs({ auroId: "schedule", rootPub: "owner-root" }, () => {});
+      await cron.suspendMaxIdJobs({ auroId: "schedule", rootPub: "owner-root" }, () => {});
       const before = await readJobs();
       const job = expectDefined(cron.getJob(id), "suspended offer");
       const expectedConfigRevision = resolveCronJobConfigRevision(job);
@@ -1410,7 +1410,7 @@ it("restores paused and enabled main events with their reviewed delivery after r
             createdActor: profileActor("gateway-owner"),
             operatorSource: {
               ...source,
-              snapshot: { ...source.snapshot, aurotroneIdPrincipal: retired },
+              snapshot: { ...source.snapshot, maxIdPrincipal: retired },
             },
           },
         );
@@ -1425,7 +1425,7 @@ it("restores paused and enabled main events with their reviewed delivery after r
           failureDestination: { mode: "webhook", to: "https://example.org/failed" },
         }),
       ];
-      await cron.suspendAurotroneIdJobs(previous, () => {});
+      await cron.suspendMaxIdJobs(previous, () => {});
       const suspended = (await readJobs()).jobs;
       const jobs = events.map(({ id, enabled }) => {
         const job = expectDefined(
@@ -1461,7 +1461,7 @@ it("restores paused and enabled main events with their reviewed delivery after r
         expect.soft(saved.enabled).toBe(event.enabled);
         expect.soft(saved.delivery).toEqual(event.delivery);
         expect.soft(saved.openAuroIdSuspension).toBeUndefined();
-        expect.soft(saved.operatorSource?.source.snapshot.aurotroneIdPrincipal).toEqual(current);
+        expect.soft(saved.operatorSource?.source.snapshot.maxIdPrincipal).toEqual(current);
         expect
           .soft(saved.operatorSource?.executionRevision)
           .toBe(event.operatorSource?.executionRevision);
@@ -1488,7 +1488,7 @@ it("checks the Shared owner generation and host approval on each reset review it
             snapshot: {
               ...source.snapshot,
               profileId: id,
-              aurotroneIdPrincipal: retired,
+              maxIdPrincipal: retired,
             },
           },
         });
@@ -1504,7 +1504,7 @@ it("checks the Shared owner generation and host approval on each reset review it
       const edit = { id: old.id, patch: { name: "Changed" } };
       expect((await call(writer, "cron.update", edit))[0]).toBe(false);
       expect(await readJobs()).toEqual(initial);
-      await cron.suspendAurotroneIdJobs(previous, () => {});
+      await cron.suspendMaxIdJobs(previous, () => {});
       const before = await readJobs();
       const jobs = before.jobs
         .filter((job) => job.openAuroIdSuspension)
@@ -1574,7 +1574,7 @@ it("checks the Shared owner generation and host approval on each reset review it
         profileId,
         scopes: ["operator.write"],
       });
-      expect(restored.operatorSource?.source.snapshot.aurotroneIdPrincipal).toBeUndefined();
+      expect(restored.operatorSource?.source.snapshot.maxIdPrincipal).toBeUndefined();
       const accept = await expectSharedOfferAccess(context, admin, ordinary.id, true);
       expect((await call(admin, "cron.get", { id: ordinary.id }))[1]).not.toHaveProperty(
         "transferBlockedBySuspension",
@@ -1766,9 +1766,9 @@ it("uses the admitted Shared owner for direct mutations and verifies each new re
       ["cron.scratch.set", { content: "Note" }],
       ["cron.remove", {}],
     ] as const) {
-      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      setMaxIdTunnelPrincipalLookup(() => principal);
       reads.mockImplementationOnce((...args) => {
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
         return read(...args);
       });
       const admitted = await request(method, params);
@@ -1819,13 +1819,13 @@ it("verifies the personal turn's owner device before delegated edits and runs", 
     let enqueued = 0;
     enqueue.mockImplementation(async (_id, _mode, options) => {
       if (revoke) {
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
       }
       options?.commitGuard?.();
       enqueued++;
       return { ok: true, enqueued: true, runId: "fixture" };
     });
-    const call = async (method: string, device?: AurotroneIdTunnelPrincipal) => {
+    const call = async (method: string, device?: MaxIdTunnelPrincipal) => {
       const operationalRunInstance =
         createTestAdmittedRunContext("personal-turn").operationalRunInstance;
       const authority = claimAgentRunDelegatedAuthority(operationalRunInstance);
@@ -1845,7 +1845,7 @@ it("verifies the personal turn's owner device before delegated edits and runs", 
           scopes: ["operator.write"],
           profileId: id,
           canonicalIdentity: { profileId: id },
-          aurotroneIdPrincipal: device,
+          maxIdPrincipal: device,
         }),
       };
       try {
@@ -1892,11 +1892,11 @@ it("verifies the personal turn's owner device before delegated edits and runs", 
       ...principal,
       authority: { auroId: "other", rootPub: "unrelated", listedSeq: 1 },
     };
-    setAurotroneIdTunnelPrincipalLookup(() => other);
+    setMaxIdTunnelPrincipalLookup(() => other);
     expect((await call("cron.run", other))[0]).toBe(false);
     expect(enqueue).not.toHaveBeenCalled();
     expect(await readJobs()).toEqual(before);
-    setAurotroneIdTunnelPrincipalLookup(() => principal);
+    setMaxIdTunnelPrincipalLookup(() => principal);
     for (const method of ["cron.update", "cron.run"]) {
       const result = await call(method, principal);
       expect(result[0], result[2]?.message).toBe(true);
@@ -1912,7 +1912,7 @@ it("verifies the personal turn's owner device before delegated edits and runs", 
   }, 2);
 });
 
-it("checks Aurotrone ID before offering an active job to Shared owner and permits cancellation when disabled", async () => {
+it("checks Max ID before offering an active job to Shared owner and permits cancellation when disabled", async () => {
   await withSharedOwner(async ({ cron, context, call, readJobs }) => {
     const alice = profileWriter("alice");
     const id = expectDefined(alice.authenticatedUserProfile, "owner").profileId;
@@ -1922,7 +1922,7 @@ it("checks Aurotrone ID before offering an active job to Shared owner and permit
     const config = vi.spyOn(context, "getRuntimeConfig");
     const update = cron.updateWithPrecondition.bind(cron);
     const locked = vi.spyOn(cron, "updateWithPrecondition").mockImplementationOnce((...args) => {
-      config.mockReturnValue({ gateway: { aurotroneId: { enabled: false } } });
+      config.mockReturnValue({ gateway: { maxId: { enabled: false } } });
       return update(...args);
     });
     const eligible = await offer("gateway-owner");
@@ -1935,9 +1935,9 @@ it("checks Aurotrone ID before offering an active job to Shared owner and permit
     expect(saved?.pendingOwnerProfileId).toBeUndefined();
     expect(saved).toMatchObject({ ownerProfileId: id, enabled: true, state: job.state });
     const before = await readJobs();
-    expectDenied(await offer("gateway-owner"), "Aurotrone ID is disabled");
+    expectDenied(await offer("gateway-owner"), "Max ID is disabled");
     config.mockReturnValue({});
-    expectDenied(await offer("gateway-owner"), "Aurotrone ID is disabled");
+    expectDenied(await offer("gateway-owner"), "Max ID is disabled");
     expect(locked).toHaveBeenCalledTimes(2);
     expect(await readJobs()).toEqual(before);
     const alex = profileWriter("alex");
@@ -1971,18 +1971,18 @@ it("checks paused Shared destinations at read and commit without requiring the s
     const update = cron.updateWithPrecondition.bind(cron);
     const locked = vi.spyOn(cron, "updateWithPrecondition");
     const config = vi.spyOn(context, "getRuntimeConfig").mockReturnValue({});
-    expectDenied(await transfer(), "Aurotrone ID is disabled");
+    expectDenied(await transfer(), "Max ID is disabled");
     expect(locked).not.toHaveBeenCalled();
     expect(await readJobs()).toEqual(before);
     config.mockRestore();
     const accountId = "linked-owner";
-    await linkCanonicalAurotroneIdUserProfile({
+    await linkCanonicalMaxIdUserProfile({
       profileId: id,
       accountId,
       email: "alice@example.test",
     });
     locked.mockImplementationOnce((...args) => {
-      setAurotroneIdOwnerAccountResolver(() => accountId);
+      setMaxIdOwnerAccountResolver(() => accountId);
       return update(...args);
     });
     try {
@@ -1991,7 +1991,7 @@ it("checks paused Shared destinations at read and commit without requiring the s
       expect(locked).toHaveBeenCalledOnce();
       expect(await readJobs()).toEqual(before);
     } finally {
-      setAurotroneIdOwnerAccountResolver(undefined);
+      setMaxIdOwnerAccountResolver(undefined);
     }
     locked.mockImplementationOnce((...args) => {
       vi.spyOn(context, "getRuntimeConfig").mockReturnValue({});
@@ -2062,7 +2062,7 @@ it("directs a Shared owner offer to the linked profile before creating a pending
     const alex = createOperatorClient({ profileName: "alex", scopes: ["operator.admin"] });
     const profileId = expectDefined(alex.authenticatedUserProfile, "recipient").profileId;
     const accountId = "test-account";
-    await linkCanonicalAurotroneIdUserProfile({ profileId, accountId, email: "alex@example.test" });
+    await linkCanonicalMaxIdUserProfile({ profileId, accountId, email: "alex@example.test" });
     const job = await cron.add(
       { ...jobInput, enabled: true },
       {
@@ -2076,7 +2076,7 @@ it("directs a Shared owner offer to the linked profile before creating a pending
     const before = await readJobs();
     const update = cron.updateWithPrecondition.bind(cron);
     const locked = vi.spyOn(cron, "updateWithPrecondition").mockImplementationOnce((...args) => {
-      setAurotroneIdOwnerAccountResolver(() => accountId);
+      setMaxIdOwnerAccountResolver(() => accountId);
       return update(...args);
     });
     try {
@@ -2088,7 +2088,7 @@ it("directs a Shared owner offer to the linked profile before creating a pending
       expect(personal[0], personal[2]?.message).toBe(true);
       expect((await readJobs()).jobs[0]?.pendingOwnerProfileId).toBe(profileId);
     } finally {
-      setAurotroneIdOwnerAccountResolver(undefined);
+      setMaxIdOwnerAccountResolver(undefined);
     }
   });
 });
@@ -2173,7 +2173,7 @@ it("offers an ownerless automation to the verified Shared recipient", async () =
 });
 
 it("projects a pending Shared offer for the current browser after each cached read", async () => {
-  const browser: AurotroneIdTunnelPrincipal = {
+  const browser: MaxIdTunnelPrincipal = {
     ...principal,
     authority: { v: 2, auroId: "schedule", generation: "current", grantId: "active" },
   };
@@ -2181,7 +2181,7 @@ it("projects a pending Shared offer for the current browser after each cached re
   guardBrowserChannel(browser, () => connected);
   await withSharedOwner(
     async ({ admin, tokenAdmin, writer, cron, context, invoke, call, readJobs }) => {
-      setAurotroneIdTunnelPrincipalLookup(() => undefined);
+      setMaxIdTunnelPrincipalLookup(() => undefined);
       const sender = profileWriter("alex");
       const job = createCronJob({
         ...jobInput,
@@ -2211,7 +2211,7 @@ it("projects a pending Shared offer for the current browser after each cached re
         {
           ...admin,
           connId: "other-browser",
-          internal: { ...admin.internal, aurotroneIdPrincipal: undefined },
+          internal: { ...admin.internal, maxIdPrincipal: undefined },
         },
         false,
       );
@@ -2292,17 +2292,17 @@ it("projects management for each viewer after sharing the full automation list",
       { v: 2, auroId: "schedule", generation: "current", grantId: "active" },
     ] as const) {
       const device = { ...principal, authority };
-      setAurotroneIdTunnelPrincipalLookup((key) => (key === device.peerKey ? device : undefined));
-      const client = { ...writer, internal: { ...writer.internal, aurotroneIdPrincipal: device } };
+      setMaxIdTunnelPrincipalLookup((key) => (key === device.peerKey ? device : undefined));
+      const client = { ...writer, internal: { ...writer.internal, maxIdPrincipal: device } };
       expect((await edit(client))[0]).toBe(false);
     }
     expect(await readJobs()).toEqual(before);
     const replacement = { ...principal, peerKey: `iroh:${"ac".repeat(32)}` };
     const replacementClient = {
       ...writer,
-      internal: { ...writer.internal, aurotroneIdPrincipal: replacement },
+      internal: { ...writer.internal, maxIdPrincipal: replacement },
     };
-    setAurotroneIdTunnelPrincipalLookup((key) =>
+    setMaxIdTunnelPrincipalLookup((key) =>
       key === replacement.peerKey ? replacement : undefined,
     );
     expect((await edit(writer))[0]).toBe(false);
@@ -2461,7 +2461,7 @@ it.each([
       expect(accepted.operatorSource?.source).not.toEqual(source);
       expect(accepted.operatorSource?.source.snapshot).toMatchObject({
         profileId: destination.ownerProfileId,
-        aurotroneIdPrincipal: principal,
+        maxIdPrincipal: principal,
       });
     });
   },
@@ -2525,7 +2525,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
           const before = await readJobs();
           await expect(rpc(tokenAdmin, request)).rejects.toThrow("save its full settings");
           const denied = await call(tokenAdmin, "cron.update", full);
-          expectDenied(denied, "Aurotrone ID owner");
+          expectDenied(denied, "Max ID owner");
           expect(denied[2]?.message).toContain("Select an available personal profile");
           expect(denied[2]?.code).toBe("FORBIDDEN");
           expect(readOperatorRefusalCause(denied[2]?.message)).toBe(
@@ -2534,7 +2534,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
           await expect(rpc(admin, request)).rejects.toThrow("save its full settings");
           const update = cron.updateWithPrecondition.bind(cron);
           vi.spyOn(cron, "updateWithPrecondition").mockImplementationOnce((...args) => {
-            setAurotroneIdTunnelPrincipalLookup(undefined);
+            setMaxIdTunnelPrincipalLookup(undefined);
             return update(...args);
           });
           expect(await readJobs()).toEqual(before);
@@ -2542,7 +2542,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
         } else {
           const before = await readJobs();
           const denied = await call(tokenAdmin, "cron.update", request);
-          expectDenied(denied, "Aurotrone ID owner");
+          expectDenied(denied, "Max ID owner");
           expect(denied[2]?.message).toContain(
             "Ask that administrator to open this automation and accept the transfer.",
           );
@@ -2570,7 +2570,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
             await rpc(admin, full);
             const update = cron.updateWithPrecondition.bind(cron);
             vi.spyOn(cron, "updateWithPrecondition").mockImplementationOnce(async (...args) => {
-              setAurotroneIdTunnelPrincipalLookup(undefined);
+              setMaxIdTunnelPrincipalLookup(undefined);
               return update(...args);
             });
           }
@@ -2603,7 +2603,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
           ...destination,
           enabled: mode === "enabled" || mode === "admin",
           operatorSource: {
-            source: { snapshot: { profileId: "gateway-owner", aurotroneIdPrincipal: principal } },
+            source: { snapshot: { profileId: "gateway-owner", maxIdPrincipal: principal } },
           },
         });
         expect(persisted.pendingOwnerProfileId).toBeUndefined();
@@ -2618,7 +2618,7 @@ it.each(["enabled", "admin", "paused", "save"] as const)(
 );
 
 it("rechecks the requester's sandbox requirement at a scheduled host start", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const config = rolePolicyConfig();

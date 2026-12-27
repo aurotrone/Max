@@ -1,4 +1,4 @@
-// Http module supports Aurotrone QA credential workflows.
+// Http module supports Max QA credential workflows.
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -49,14 +49,14 @@ function resolveAuthRole(token: string | null, maintainerOnly = false): ActorRol
       "Missing Authorization: Bearer <secret> header.",
     );
   }
-  const maintainerSecret = process.env.AUROTRONE_QA_CONVEX_SECRET_MAINTAINER?.trim();
-  let ciSecret = maintainerOnly ? undefined : process.env.AUROTRONE_QA_CONVEX_SECRET_CI?.trim();
+  const maintainerSecret = process.env.MAX_QA_CONVEX_SECRET_MAINTAINER?.trim();
+  let ciSecret = maintainerOnly ? undefined : process.env.MAX_QA_CONVEX_SECRET_CI?.trim();
   if (!maintainerSecret && (maintainerOnly || !ciSecret)) {
     throw new BrokerHttpError(
       500,
       "SERVER_MISCONFIGURED",
       maintainerOnly
-        ? "Admin endpoints require AUROTRONE_QA_CONVEX_SECRET_MAINTAINER on this deployment."
+        ? "Admin endpoints require MAX_QA_CONVEX_SECRET_MAINTAINER on this deployment."
         : "No Convex broker role secrets are configured on this deployment.",
     );
   }
@@ -64,7 +64,7 @@ function resolveAuthRole(token: string | null, maintainerOnly = false): ActorRol
     return "maintainer";
   }
   if (maintainerOnly) {
-    ciSecret = process.env.AUROTRONE_QA_CONVEX_SECRET_CI?.trim();
+    ciSecret = process.env.MAX_QA_CONVEX_SECRET_CI?.trim();
   }
   if (ciSecret && token === ciSecret) {
     if (maintainerOnly) {

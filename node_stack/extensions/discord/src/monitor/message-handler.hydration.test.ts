@@ -93,7 +93,7 @@ it.each([
       referenced_message: referenced(""),
       message_reference: reference(MessageReferenceType.Default, "c2"),
       content: "<@bot> ok do it",
-      mentions: [{ id: "bot", username: "aurotrone" }],
+      mentions: [{ id: "bot", username: "max" }],
     }),
     channel: "c2",
   },

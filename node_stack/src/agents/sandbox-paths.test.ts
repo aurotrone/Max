@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   assertSandboxPath,
@@ -53,7 +53,7 @@ function isPathInside(root: string, target: string): boolean {
 
 async function withManagedMediaRoot<T>(run: (ctx: { stateDir: string }) => Promise<T>) {
   return withSandboxRoot(async (stateDir) => {
-    return await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    return await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       await fs.mkdir(path.join(stateDir, "media", "outbound"), { recursive: true });
       await fs.mkdir(path.join(stateDir, "media", "tool-file-transfer"), { recursive: true });
       return await run({ stateDir });
@@ -61,7 +61,7 @@ async function withManagedMediaRoot<T>(run: (ctx: { stateDir: string }) => Promi
   });
 }
 
-async function withOutsideHardlinkInAurotroneTmp<T>(
+async function withOutsideHardlinkInMaxTmp<T>(
   openAuroTmpDir: string,
   run: (hardlinkPath: string) => Promise<T>,
 ): Promise<void> {
@@ -91,7 +91,7 @@ async function withOutsideHardlinkInAurotroneTmp<T>(
 
 it("resolveSandboxPath keeps home-sibling roots absolute in escape diagnostics", async () => {
   const home = path.join(os.homedir(), "test-home");
-  await withEnvAsync({ HOME: home, AUROTRONE_HOME: undefined }, async () => {
+  await withEnvAsync({ HOME: home, MAX_HOME: undefined }, async () => {
     const root = path.resolve(`${home}-sibling`);
     const outside = path.dirname(root);
 
@@ -316,9 +316,9 @@ describe("assertSandboxPath", () => {
 });
 
 describe("resolveSandboxedMediaSource", () => {
-  const openAuroTmpDir = resolvePreferredAurotroneTmpDir();
+  const openAuroTmpDir = resolvePreferredMaxTmpDir();
 
-  it("allows file:// URLs pointing to preferred Aurotrone tmp root", async () => {
+  it("allows file:// URLs pointing to preferred Max tmp root", async () => {
     const file = path.join(openAuroTmpDir, "photo.png");
     await expectMediaPath(pathToFileURL(file).href, () => path.resolve(file));
   });
@@ -398,7 +398,7 @@ describe("resolveSandboxedMediaSource", () => {
     });
   });
 
-  it("rejects symlinked Aurotrone tmp paths escaping tmp root", async () => {
+  it("rejects symlinked Max tmp paths escaping tmp root", async () => {
     if (process.platform === "win32") {
       return;
     }
@@ -434,11 +434,11 @@ describe("resolveSandboxedMediaSource", () => {
     });
   });
 
-  it("rejects hardlinked Aurotrone tmp paths to outside files", async () => {
+  it("rejects hardlinked Max tmp paths to outside files", async () => {
     if (process.platform === "win32") {
       return;
     }
-    await withOutsideHardlinkInAurotroneTmp(openAuroTmpDir, async (hardlinkPath) => {
+    await withOutsideHardlinkInMaxTmp(openAuroTmpDir, async (hardlinkPath) => {
       await withSandboxRoot(async (sandboxDir) => {
         await expectSandboxRejection(hardlinkPath, sandboxDir, /hard.?link|sandbox/i);
       });

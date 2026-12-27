@@ -1,20 +1,20 @@
-import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { resolveGeneratedMediaMaxBytes } from "max/plugin-sdk/media-generation-runtime";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
 import {
   downloadGeneratedMusicAsset,
   type GeneratedMusicAsset,
   type MusicGenerationProvider,
-} from "aurotrone/plugin-sdk/music-generation";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/music-generation";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
   createProviderOperationTimeoutError,
   postJsonRequest,
   resolveProviderOperationTimeoutMs,
-} from "aurotrone/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   assertMinimaxBaseResp,
   normalizeMinimaxHexAudio,

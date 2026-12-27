@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import {
   listAgentIds,
   resolveAgentEntry,
@@ -37,9 +37,9 @@ import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveAgentModelPrimaryValue } from "./model-input.js";
 import type { AgentDefaultsConfig } from "./types.agent-defaults.js";
 import type { AgentEntryConfig } from "./types.agents.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
-function catalogInputs(config: AurotroneConfig) {
+function catalogInputs(config: MaxConfig) {
   const agents = config.agents;
   const agentInputs = (agent: AgentDefaultsConfig | AgentEntryConfig = {}) => ({
     workspace: agent.workspace,
@@ -74,7 +74,7 @@ function catalogInputs(config: AurotroneConfig) {
   };
 }
 
-function modelTargets(cfg: AurotroneConfig, agentId?: string) {
+function modelTargets(cfg: MaxConfig, agentId?: string) {
   let image: ReturnType<typeof configuredImageRoutes> | undefined;
   if (!agentId) {
     try {
@@ -173,12 +173,12 @@ function modelTargets(cfg: AurotroneConfig, agentId?: string) {
 }
 
 function aliasSelectionChanged(
-  before: AurotroneConfig,
-  after: AurotroneConfig,
+  before: MaxConfig,
+  after: MaxConfig,
   refs: ReturnType<typeof collectConfiguredModelRefs>,
 ): boolean {
   const ids = [undefined, ...listAgentIds(after)];
-  const aliases = (cfg: AurotroneConfig) =>
+  const aliases = (cfg: MaxConfig) =>
     withAgentRosterFactsBatch(cfg, () => ids.map((id) => listModelAliasCandidates(cfg, id)));
   const previous = aliases(before);
   const next = aliases(after);
@@ -217,13 +217,13 @@ function aliasSelectionChanged(
     return true;
   }
   const selected = changed.filter((id) => scopes.has(undefined) || scopes.has(id));
-  const routes = (cfg: AurotroneConfig) =>
+  const routes = (cfg: MaxConfig) =>
     withAgentRosterFactsBatch(cfg, () => selected.map((id) => modelTargets(cfg, id)));
   const baseline = routes(before);
   if (baseline.includes(undefined) || !isDeepStrictEqual(baseline, routes(after))) {
     return true;
   }
-  const declared = (cfg: AurotroneConfig) =>
+  const declared = (cfg: MaxConfig) =>
     withAgentRosterFactsBatch(cfg, () => {
       const snapshot = getCurrentPluginMetadataSnapshot({
         config: cfg,
@@ -234,7 +234,7 @@ function aliasSelectionChanged(
   return !isDeepStrictEqual(declared(before), declared(after));
 }
 
-export function compareCatalogInputs(before: AurotroneConfig, after: AurotroneConfig) {
+export function compareCatalogInputs(before: MaxConfig, after: MaxConfig) {
   const previous = catalogInputs(before);
   const next = catalogInputs(after);
   const selectionChanged =

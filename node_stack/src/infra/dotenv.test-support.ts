@@ -34,10 +34,10 @@ export function useDotEnvFixture() {
   });
   beforeEach(async () => {
     snapshot = captureFullEnv();
-    fixture.base = dirs.make("aurotrone-dotenv-test-");
+    fixture.base = dirs.make("max-dotenv-test-");
     fixture.cwdDir = path.join(fixture.base, "cwd");
     fixture.stateDir = path.join(fixture.base, "state");
-    setTestEnvValue("AUROTRONE_STATE_DIR", fixture.stateDir);
+    setTestEnvValue("MAX_STATE_DIR", fixture.stateDir);
     await fs.mkdir(fixture.cwdDir);
     await fs.mkdir(fixture.stateDir);
     vi.spyOn(process, "cwd").mockReturnValue(fixture.cwdDir);

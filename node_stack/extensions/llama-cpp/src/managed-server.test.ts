@@ -3,8 +3,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 
 const installMocks = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ vi.mock("./llama-server-assets.js", async (importOriginal) => ({
   resolveManagedLlamaServerPaths: installMocks.resolveManagedLlamaServerPaths,
 }));
 
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import {
   DEFAULT_LLAMA_CPP_MODEL_CACHE_FILE,
   DEFAULT_LLAMA_CPP_MODEL_SIZE_BYTES,
@@ -521,7 +521,7 @@ it("reconciles a mutation after the child reads the preset but before it listens
 
 it("reports a missing local GGUF with the setup repair path", async () => {
   await expect(
-    loadCachedModel(path.join(os.tmpdir(), "missing-aurotrone-model.gguf"), os.tmpdir()),
+    loadCachedModel(path.join(os.tmpdir(), "missing-max-model.gguf"), os.tmpdir()),
   ).rejects.toThrow("Run interactive llama.cpp setup or correct params.modelPath");
 });
 
@@ -638,7 +638,7 @@ it.each(["missing", "truncated"] as const)(
         (state === "missing"
           ? `Model is not cached at ${destination}.`
           : `Model file is damaged or incomplete at ${destination}.`) +
-        " Run aurotrone models auth login --provider llama-cpp --method local to download and verify the model.",
+        " Run max models auth login --provider llama-cpp --method local to download and verify the model.",
     });
     expect(fetch).not.toHaveBeenCalled();
     expect(hash).not.toHaveBeenCalled();

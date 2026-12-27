@@ -17,7 +17,7 @@ describe("chat observer visibility rpc", () => {
     async ({ visible, preference, sent }) => {
       const request = vi.fn(async () => ({ ok: true as const }));
       const storage = createStorageMock();
-      storage.setItem("aurotrone.chat.observerHud.display", preference);
+      storage.setItem("max.chat.observerHud.display", preference);
       vi.stubGlobal("localStorage", storage);
 
       await expect(

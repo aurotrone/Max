@@ -10,7 +10,7 @@ import { readSessionSqliteMigrationManifest } from "../infra/session-sqlite-migr
 import * as migrationReaders from "../infra/session-sqlite-migration-readers.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import * as transcriptArchives from "./doctor-session-sqlite-archive.js";
 import { withRetainedSource, expectIssue } from "./doctor-session-sqlite.fixtures.test-support.js";
@@ -44,8 +44,8 @@ afterEach(() => {
 });
 
 async function startGateway(env: NodeJS.ProcessEnv, cfg: object) {
-  closeAurotroneAgentDatabasesForTest();
-  const configPath = env.AUROTRONE_CONFIG_PATH!;
+  closeMaxAgentDatabasesForTest();
+  const configPath = env.MAX_CONFIG_PATH!;
   if (!fs.existsSync(configPath)) {
     fs.writeFileSync(configPath, JSON.stringify({ ...cfg, gateway: { mode: "local" } }));
   }
@@ -54,7 +54,7 @@ async function startGateway(env: NodeJS.ProcessEnv, cfg: object) {
     () => withLiveStateReads(() => upgradeStateOnGatewayStart(env, () => true)),
     { deferInspections: false },
   );
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   return startupLog.join("\n");
 }
 
@@ -140,7 +140,7 @@ it.each(["verification", "archive"] as const)(
       const events = readEvents("legacy-kept");
       fs.writeFileSync(`${source}.bak-15767-200`, bytes);
       fs.writeFileSync(source, "");
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       const db = openNodeSqliteDatabase(
         resolveSqliteTargetFromSessionStorePath(storePath, scope).path,
       );
@@ -246,7 +246,7 @@ it("defers empty-original recovery in an automatic update Doctor run, then recov
       containsObjects(issues, {
         code: "legacy_import_deferred",
         message: expect.stringContaining(
-          "aurotrone doctor --session-sqlite recover --session-sqlite-agent main",
+          "max doctor --session-sqlite recover --session-sqlite-agent main",
         ),
       });
       expect(quickCheck).not.toHaveBeenCalled();
@@ -312,7 +312,7 @@ it("keeps retained sources at Gateway start when the agent database fails quick_
     });
     const log = await startGateway(state.env, cfg);
     expect(log).toContain("Cannot verify retained session history");
-    expect(log).toContain("aurotrone doctor --session-sqlite validate");
+    expect(log).toContain("max doctor --session-sqlite validate");
     expectFiles("", source);
     expect(receipt(state.env)).toEqual(before);
   }));
@@ -322,7 +322,7 @@ it("reports missing history while superseding a foreign empty-source receipt", (
     await run("import");
     const source = file("legacy-kept.jsonl");
     fs.writeFileSync(source, "");
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     const sqlitePath = resolveSqliteTargetFromSessionStorePath(storePath, scope).path;
     fs.copyFileSync(sqlitePath, `${sqlitePath}.replacement`);
     fs.renameSync(`${sqlitePath}.replacement`, sqlitePath);
@@ -347,7 +347,7 @@ it("protects retained history when replacement events are reordered", () =>
   withReceipt(async ({ state, cfg, storePath, scope, run, readEvents }) => {
     const imported = await run("import");
     const before = receipt(state.env);
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     const sqlitePath = resolveSqliteTargetFromSessionStorePath(storePath, scope).path;
     fs.copyFileSync(sqlitePath, `${sqlitePath}.replacement`);
     fs.renameSync(`${sqlitePath}.replacement`, sqlitePath);

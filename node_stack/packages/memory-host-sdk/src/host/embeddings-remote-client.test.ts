@@ -1,4 +1,4 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { createServer } from "node:http";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchWithSsrFGuard } from "../../../../src/infra/net/fetch-guard.js";
@@ -260,7 +260,7 @@ describe("resolveRemoteEmbeddingBearerClient", () => {
 
   it("does not inherit a chat-only subscription base URL for embeddings", async () => {
     vi.stubEnv("OPENAI_API_KEY", "");
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
     const client = await resolveClient(
       {
         ...configuredProvider,
@@ -275,9 +275,9 @@ describe("resolveRemoteEmbeddingBearerClient", () => {
       Authorization: "Bearer provider-key",
       "Content-Type": "application/json",
       "X-Provider-Tenant": "provider-a",
-      originator: "aurotrone",
+      originator: "max",
       version: "2026.3.22",
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
   });
 

@@ -37,7 +37,7 @@ describe("collectProviderApiKeys", () => {
     expect(
       collectProviderApiKeys(provider, {
         ...options,
-        env: { ...env, AUROTRONE_LIVE_GEMINI_KEY: " pinned " },
+        env: { ...env, MAX_LIVE_GEMINI_KEY: " pinned " },
       }),
     ).toEqual(["pinned"]);
   });
@@ -46,7 +46,7 @@ describe("collectProviderApiKeys", () => {
     expect(
       collectProviderApiKeys("anthropic", {
         env: {
-          AUROTRONE_LIVE_ANTHROPIC_KEYS: " first\nsecond ",
+          MAX_LIVE_ANTHROPIC_KEYS: " first\nsecond ",
           ANTHROPIC_API_KEYS: "unused-generic-list",
           ANTHROPIC_API_KEY: " second ",
           ANTHROPIC_API_KEY_EXTRA: " third ",

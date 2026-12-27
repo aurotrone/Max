@@ -32,13 +32,13 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
   };
 });
 
-vi.mock("../state/aurotrone-state-db.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/aurotrone-state-db.js")>();
+vi.mock("../state/max-state-db.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/max-state-db.js")>();
   return {
     ...actual,
-    openAurotroneStateDatabase: intercept(actual.openAurotroneStateDatabase, mockThrowOpen),
-    runAurotroneStateWriteTransaction: intercept(
-      actual.runAurotroneStateWriteTransaction,
+    openMaxStateDatabase: intercept(actual.openMaxStateDatabase, mockThrowOpen),
+    runMaxStateWriteTransaction: intercept(
+      actual.runMaxStateWriteTransaction,
       mockThrowWrite,
     ),
   };
@@ -49,23 +49,23 @@ vi.mock("../version.js", async (importOriginal) => {
   return { ...actual, resolveRuntimeServiceCommit: () => "aaaaaaa" };
 });
 
-vi.mock("../state/aurotrone-state-worker-store.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/aurotrone-state-worker-store.js")>();
+vi.mock("../state/max-state-worker-store.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/max-state-worker-store.js")>();
   return {
     ...actual,
-    runAurotroneStateWorkerOperation: intercept(
-      actual.runAurotroneStateWorkerOperation,
+    runMaxStateWorkerOperation: intercept(
+      actual.runMaxStateWorkerOperation,
       mockThrowWorkerWrite,
     ),
   };
 });
 
-vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>();
+vi.mock("../state/max-state-db-readonly.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/max-state-db-readonly.js")>();
   return {
     ...actual,
-    executeExistingAurotroneStateRead: intercept(
-      actual.executeExistingAurotroneStateRead,
+    executeExistingMaxStateRead: intercept(
+      actual.executeExistingMaxStateRead,
       mockThrowWorkerRead,
     ),
   };
@@ -87,10 +87,10 @@ vi.mock("./sqlite-worker-store.js", async (importOriginal) => {
 });
 
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createPackageReleasePrefixFixture } from "./package-release-slot.test-support.js";
@@ -126,10 +126,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     cleanup();
   }),
 );
-const stateDir = tempDirs.make("aurotrone-sentinel-");
+const stateDir = tempDirs.make("max-sentinel-");
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   sentinelDb().exec("DELETE FROM gateway_restart_sentinel");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -184,7 +184,7 @@ async function expectPayload(payload: Partial<Parameters<typeof writeRestartSent
 }
 
 function sentinelDb() {
-  return openAurotroneStateDatabase().db;
+  return openMaxStateDatabase().db;
 }
 
 function readSentinelRow(key = "current") {
@@ -222,14 +222,14 @@ function updateSentinelRow(
 
 describe("restart sentinel", () => {
   it("persists and consumes through workers without caller-thread SQL", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-sentinel-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-sentinel-"));
     const rejectHostSql = () => {
       throw new Error("caller-thread SQL");
     };
     mockThrowOpen.mockImplementation(rejectHostSql);
     mockThrowWrite.mockImplementation(rejectHostSql);
     await expect(readRestartSentinelReadOnly()).resolves.toBeNull();
-    await expect(fs.access(resolveAurotroneStateSqlitePath())).rejects.toHaveProperty(
+    await expect(fs.access(resolveMaxStateSqlitePath())).rejects.toHaveProperty(
       "code",
       "ENOENT",
     );
@@ -276,8 +276,8 @@ describe("restart sentinel", () => {
   );
 
   it("ignores legacy files without mutating them", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-sentinel-"));
-    const legacyPath = path.join(process.env.AUROTRONE_STATE_DIR ?? "", "restart-sentinel.json");
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-sentinel-"));
+    const legacyPath = path.join(process.env.MAX_STATE_DIR ?? "", "restart-sentinel.json");
     const legacyContents = `${JSON.stringify({ version: 1, payload: updatePayload() })}\n`;
     await fs.writeFile(legacyPath, legacyContents, "utf-8");
 
@@ -356,7 +356,7 @@ describe("restart sentinel", () => {
       const before = rows();
       const payload = updatePayload({ status: "error", ts: 2 });
       const write = () =>
-        runAurotroneStateWriteTransaction(({ db: transactionDb }) =>
+        runMaxStateWriteTransaction(({ db: transactionDb }) =>
           state === "replaced"
             ? writeRestartSentinelRowIfRevisionSync(
                 transactionDb,
@@ -452,11 +452,11 @@ describe("restart sentinel", () => {
   it("finalizes only the captured database when the environment changes during its read", async () => {
     const payload = updatePayload({ ts: 1, stats: { after: { version: "before" } } });
     function seed(message: string) {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make(`aurotrone-sentinel-${message}-`) };
-      openAurotroneStateDatabase({ env });
+      const env = { MAX_STATE_DIR: tempDirs.make(`max-sentinel-${message}-`) };
+      openMaxStateDatabase({ env });
       using clock = vi.spyOn(Date, "now");
       clock.mockReturnValue(1000);
-      const sentinel = runAurotroneStateWriteTransaction(
+      const sentinel = runMaxStateWriteTransaction(
         ({ db }) => writeRestartSentinelRowSync(db, { ...payload, message }),
         { env },
       );
@@ -468,7 +468,7 @@ describe("restart sentinel", () => {
 
     await withEnvAsync(originalEnv, async () => {
       mockThrowWorkerRead.mockImplementationOnce(() => {
-        process.env.AUROTRONE_STATE_DIR = replacementEnv.AUROTRONE_STATE_DIR;
+        process.env.MAX_STATE_DIR = replacementEnv.MAX_STATE_DIR;
       });
       await expect(
         finalizeUpdateRestartSentinelRunningVersion("running-version"),
@@ -506,7 +506,7 @@ describe("restart sentinel", () => {
     ["ok", undefined],
     ["error", "managed-service-handoff-failed"],
   ] as const)("persists the verified Git install receipt after %s (%s)", async (status, reason) => {
-    const tempDir = tempDirs.make("aurotrone-install-root-");
+    const tempDir = tempDirs.make("max-install-root-");
     const installRoot = path.join(tempDir, "checkout");
     const installAlias = path.join(tempDir, "checkout-alias");
     await fs.mkdir(installRoot);
@@ -541,7 +541,7 @@ describe("restart sentinel", () => {
   it("keeps the verified update outcome when optional install history cannot be written", async () => {
     const continuation = { kind: "agentTurn" as const, message: "Continue after the update." };
     await writeGit({}, { continuation });
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     db.exec(`
       CREATE TRIGGER reject_install_history BEFORE INSERT ON gateway_restart_sentinel
       WHEN NEW.sentinel_key = 'latest-update-install'
@@ -594,7 +594,7 @@ describe("restart sentinel", () => {
   it.skipIf(process.platform === "win32")(
     "verifies a package restart from the release its link selects, and only that release",
     async () => {
-      const releases = createPackageReleasePrefixFixture(tempDirs.make("aurotrone-release-root-"));
+      const releases = createPackageReleasePrefixFixture(tempDirs.make("max-release-root-"));
       const previous = releases.addRelease("r1", "2026.11.3");
       const selected = releases.addRelease("r2", "2026.12.1");
       releases.linkTo("r2");
@@ -614,8 +614,8 @@ describe("restart sentinel", () => {
   );
 
   it("rejects the same Git revision when the restarted checkout root differs", async () => {
-    const expectedRoot = tempDirs.make("aurotrone-install-expected-");
-    const runningRoot = tempDirs.make("aurotrone-install-running-");
+    const expectedRoot = tempDirs.make("max-install-expected-");
+    const runningRoot = tempDirs.make("max-install-running-");
     await writeGit({ root: expectedRoot });
     await finalizeGit("bbbbbbbb1234", runningRoot);
     await expectPayload({ status: "error", stats: { reason: "restart-root-mismatch" } });

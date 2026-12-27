@@ -16,7 +16,7 @@ import type { listRegisteredNodeHostCapsAndCommands } from "./plugin-node-host.j
 
 export const preferMacAppExecHost =
   process.platform === "darwin" &&
-  process.env.AUROTRONE_NODE_EXEC_HOST?.trim().toLowerCase() === "app";
+  process.env.MAX_NODE_EXEC_HOST?.trim().toLowerCase() === "app";
 
 export type NodeHostManifest = ReturnType<typeof buildNodeHostManifest>;
 

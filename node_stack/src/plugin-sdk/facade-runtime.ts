@@ -28,13 +28,13 @@ export {
   resetFacadeLoaderStateForTest as resetFacadeRuntimeStateForTest,
 } from "./facade-loader.js";
 
-const AUROTRONE_PACKAGE_ROOT =
+const MAX_PACKAGE_ROOT =
   resolveLoaderPackageRoot({
     modulePath: fileURLToPath(import.meta.url),
     moduleUrl: import.meta.url,
   }) ?? fileURLToPath(new URL("../..", import.meta.url));
 const CURRENT_MODULE_PATH = fileURLToPath(import.meta.url);
-const AUROTRONE_SOURCE_EXTENSIONS_ROOT = path.resolve(AUROTRONE_PACKAGE_ROOT, "extensions");
+const MAX_SOURCE_EXTENSIONS_ROOT = path.resolve(MAX_PACKAGE_ROOT, "extensions");
 function resolveFacadeModuleLocationUncached(
   params: BundledPluginPublicSurfaceParams,
 ): { modulePath: string; boundaryRoot: string } | null {
@@ -62,7 +62,7 @@ function resolveFacadeModuleLocation(
     ...params,
     bundledPluginsDir: resolveBundledPluginsDir(params.env ?? process.env),
   })}`;
-  const artifacts = getPluginCacheRoot(AUROTRONE_PACKAGE_ROOT).artifacts;
+  const artifacts = getPluginCacheRoot(MAX_PACKAGE_ROOT).artifacts;
   const cached = artifacts.get(resolutionKey);
   if (cached !== undefined) {
     return cached;
@@ -132,7 +132,7 @@ function buildFacadeActivationCheckParams(
   return {
     ...params,
     location,
-    sourceExtensionsRoot: AUROTRONE_SOURCE_EXTENSIONS_ROOT,
+    sourceExtensionsRoot: MAX_SOURCE_EXTENSIONS_ROOT,
   };
 }
 

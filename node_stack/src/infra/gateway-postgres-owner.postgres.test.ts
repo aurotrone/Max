@@ -19,7 +19,7 @@ import {
   tryBorrowGatewayStateOwner,
 } from "./gateway-state-owner.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const cleanup: (() => Promise<unknown>)[] = [];
@@ -54,7 +54,7 @@ function install(postgres: { connection: string; ownership?: "installation" }) {
 async function acquireOnHost(role: "maintenance" | "gateway" = "maintenance") {
   const stateDir = tempDirs.make("gateway-pg-owner-host-");
   const lock = await acquireGatewayLock({
-    env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: path.join(stateDir, "c.json") },
+    env: { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: path.join(stateDir, "c.json") },
     lockDir: path.join(stateDir, "locks"),
     ...(role === "maintenance" ? { databaseAccess: "none" as const } : {}),
     allowInTests: true,
@@ -64,12 +64,12 @@ async function acquireOnHost(role: "maintenance" | "gateway" = "maintenance") {
     throw new Error("Gateway ownership was not acquired");
   }
   cleanup.push(lock.release);
-  return { lock, databasePath: path.join(stateDir, "state", "aurotrone.sqlite") };
+  return { lock, databasePath: path.join(stateDir, "state", "max.sqlite") };
 }
 
 function ownerBackends(schemaPrefix: string) {
   const key = createHash("sha256")
-    .update(`aurotrone.gateway-owner:${schemaPrefix}`)
+    .update(`max.gateway-owner:${schemaPrefix}`)
     .digest()
     .readBigUInt64BE();
   return query<{ pid: number }>(
@@ -127,7 +127,7 @@ describe.skipIf(!connection)("Gateway ownership with ownership installation", ()
           .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
       ),
     );
-    await expect(refused).rejects.not.toThrow(/aurotrone\.sqlite/);
+    await expect(refused).rejects.not.toThrow(/max\.sqlite/);
 
     await first.lock.release();
     await first.lock.release();
@@ -219,7 +219,7 @@ describe.skipIf(!connection)("Gateway ownership with ownership installation", ()
     const gateway = await acquireOnHost("gateway");
     resetDatabaseEngineSelectionForTest();
     const stateDir = tempDirs.make("gateway-pg-owner-cli-");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
@@ -229,8 +229,8 @@ describe.skipIf(!connection)("Gateway ownership with ownership installation", ()
         },
       }),
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const runLocal = vi.fn(async () => "ran");
     const runCli = () =>
       runWithLocalStateOwner({

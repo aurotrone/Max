@@ -20,12 +20,12 @@ import type { ResolvedConversationCapabilityProfile } from "./conversation-capab
 import type { DelegationCapability } from "./delegation-capability.js";
 import type { HostFileMutationPreparer } from "./host-file-write.js";
 import type { ModelAuthMode } from "./model-auth.js";
-import type { ModelAwareToolContext } from "./aurotrone-tools.model-context.js";
-import type { AurotroneToolsOptions, AurotroneSharedToolsOptions } from "./aurotrone-tools.types.js";
+import type { ModelAwareToolContext } from "./max-tools.model-context.js";
+import type { MaxToolsOptions, MaxSharedToolsOptions } from "./max-tools.types.js";
 import type { SandboxContext } from "./sandbox/types.js";
 import type { SpawnedToolContext } from "./spawned-context.js";
 import type { TrustedSubagentCompletionHandoff } from "./subagents/announce/subagent-announce-handoff.js";
-import type { AurotroneCodingToolConstructionPlan } from "./tool-catalog.js";
+import type { MaxCodingToolConstructionPlan } from "./tool-catalog.js";
 import type { PreparedSessionPermissionPolicy } from "./tool-fs-policy.js";
 import type { ToolOutcomeObserver } from "./tool-outcome-observation.js";
 import type { ToolSearchConfig } from "./tool-search-protocol.js";
@@ -36,7 +36,7 @@ import type {
 } from "./tool-search.js";
 import type { CronCreatorToolAllowlistEntry, CronToolsAllowCaptureRef } from "./tools/cron-tool.js";
 
-export type AurotroneCodingToolsOptions = {
+export type MaxCodingToolsOptions = {
   agentId?: string;
   policyAgentId?: string;
   exec?: ExecToolDefaults & ProcessToolDefaults;
@@ -81,7 +81,7 @@ export type AurotroneCodingToolsOptions = {
   toolSearchCatalogExecutor?: ToolSearchCatalogToolExecutor;
   toolSearchCatalogRef?: ToolSearchCatalogRef;
   codeModeSkills?: ToolSearchToolContext["codeModeSkills"];
-  toolConstructionPlan?: AurotroneCodingToolConstructionPlan;
+  toolConstructionPlan?: MaxCodingToolConstructionPlan;
   systemAgentTool?: import("./tools/system-agent-tool.js").SystemAgentToolOptions;
   onToolOutcome?: ToolOutcomeObserver;
   allocateToolOutcomeOrdinal?: (toolCallId?: string) => number;
@@ -90,17 +90,17 @@ export type AurotroneCodingToolsOptions = {
   conversationToolPolicy?: GroupToolPolicyConfig;
   inputProvenance?: InputProvenance;
   trustedInternalHandoff?: TrustedSubagentCompletionHandoff;
-} & AurotroneSharedToolsOptions &
+} & MaxSharedToolsOptions &
   Omit<ModelAwareToolContext, "requesterAgentIdOverride"> &
   AgentRunClientContext &
   AgentRunMessageContext &
   AgentRunChannelContext;
 
-export type InternalCodingToolsOptions = AurotroneCodingToolsOptions & {
+export type InternalCodingToolsOptions = MaxCodingToolsOptions & {
   exactToolGrant?: import("../shared/tool-grant.js").ExactToolGrant;
   childToolPolicyCapture?: { refresh?: (tools: Array<{ name: string }>) => void };
   deferToolAbortWrapping?: true;
-  readDelegationConfig?: AurotroneToolsOptions["readDelegationConfig"];
+  readDelegationConfig?: MaxToolsOptions["readDelegationConfig"];
   githubPublicationConfigurationAware?: true;
   githubPublicationPreview?: true;
   assertInvocationCurrent?: () => void;
@@ -122,7 +122,7 @@ export type InternalCodingToolsOptions = AurotroneCodingToolsOptions & {
 };
 
 export type PluginCodingToolsOptions = Omit<
-  AurotroneCodingToolsOptions,
+  MaxCodingToolsOptions,
   | "sessionReadScopeKey"
   | "onProgressCardPlanSaved"
   | "onWebSearchConfiguration"

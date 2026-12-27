@@ -5,7 +5,7 @@ import { publishFileExclusive } from "../infra/directory-durability.js";
 import { statIfExists } from "../infra/path-existence.js";
 import { writeSiblingTempFile } from "../infra/sibling-temp-file.js";
 
-const DEFAULT_CLI_OUTPUT_TEMP_PREFIX = ".aurotrone-media-output";
+const DEFAULT_CLI_OUTPUT_TEMP_PREFIX = ".max-media-output";
 
 export async function publishOutputFileAtomically<T>(params: {
   filePath: string;

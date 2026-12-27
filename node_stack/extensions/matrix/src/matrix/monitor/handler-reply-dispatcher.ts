@@ -3,7 +3,7 @@ import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createChannelDeliveryAccumulator,
   createPreviewMessageReceipt,
@@ -11,26 +11,26 @@ import {
   createTypingCallbacks,
   type MessageReceipt,
   type LivePreviewDeliveryResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
 import {
   buildTtsSupplementMediaPayload,
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
-} from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+} from "max/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { stripReasoningTagsFromText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { stripReasoningTagsFromText } from "max/plugin-sdk/text-chunking";
 import { resolveMatrixExtraContent } from "../../outbound.js";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { CoreConfig, MatrixStreamingMode, ReplyToMode } from "../../types.js";
 import type { MatrixClient } from "../sdk.js";
 import { sendMessageMatrix } from "../send.js";
-import { MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY, type MatrixSendResult } from "../send/types.js";
+import { MATRIX_MAX_FINALIZED_PREVIEW_KEY, type MatrixSendResult } from "../send/types.js";
 import type {
   createMatrixDraftController,
   MatrixReplyDispatchInfo,
@@ -98,7 +98,7 @@ export function createMatrixReplyDispatcher(config: {
   cfg: CoreConfig;
   prefixOptions: Omit<ReturnType<typeof createReplyPrefixOptions>, "onModelSelected">;
   humanDelay: ReturnType<
-    typeof import("aurotrone/plugin-sdk/agent-runtime").resolveHumanDelayConfig
+    typeof import("max/plugin-sdk/agent-runtime").resolveHumanDelayConfig
   >;
   typingCallbacks: ReturnType<typeof createTypingCallbacks>;
   streaming: MatrixStreamingMode;
@@ -329,7 +329,7 @@ export function createMatrixReplyDispatcher(config: {
                     : resolveMatrixExtraContent(payload);
                   const extraContent = {
                     ...(quietDraftStreaming
-                      ? { [MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY]: true }
+                      ? { [MATRIX_MAX_FINALIZED_PREVIEW_KEY]: true }
                       : {}),
                     ...presentationContent,
                   };

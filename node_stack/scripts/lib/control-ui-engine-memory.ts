@@ -193,7 +193,7 @@ async function createWebKitMemoryCollector(page: Page) {
         let detachedNodes = 0;
         let detachedBytes = 0;
         let unresolvedDetachedness = 0;
-        const objectGroup = "aurotrone-memory-checkpoint";
+        const objectGroup = "max-memory-checkpoint";
         try {
           const inspectNode = async (node: (typeof domNodes)[number]) => {
             try {

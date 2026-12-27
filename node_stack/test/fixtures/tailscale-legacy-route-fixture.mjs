@@ -2,8 +2,8 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
-const marker = process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER;
-const mode = process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MODE;
+const marker = process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER;
+const mode = process.env.MAX_TEST_TAILSCALE_FIXTURE_MODE;
 if (!marker || (mode !== "serve" && mode !== "funnel")) {
   process.stderr.write("missing fixture state\n");
   process.exit(2);
@@ -48,7 +48,7 @@ if (JSON.stringify(args) === JSON.stringify([mode, "--yes", "--bg=false", "19000
     process.stderr.write("listener already exists for port 443\n");
     process.exit(1);
   }
-  const claims = process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_CLAIMS;
+  const claims = process.env.MAX_TEST_TAILSCALE_FIXTURE_CLAIMS;
   if (claims) {
     await appendFile(claims, `${JSON.stringify({ pid: process.pid, target: args.at(-1) })}\n`);
   }

@@ -43,7 +43,7 @@ The `cron` block is strict; `cron.enabled`, `cron.skipMissedJobs`, `cron.labelRe
 `cron.webhookSsrfPolicy`, `cron.sessionRetention`, `cron.delivery`, `cron.failureAlert`, `cron.agents`, and `cron.creators` are the only accepted keys. The
 retired `cron.webhook` fallback URL is gone: runtime delivery uses per-job
 `delivery.mode = "webhook"` plus `delivery.to`, or `delivery.completionDestination`
-when preserving announce delivery. `aurotrone doctor --fix` strips a leftover
+when preserving announce delivery. `max doctor --fix` strips a leftover
 `cron.webhook` from existing config files.
 
 ### `cron.delivery`, `cron.agents`, and `cron.creators`
@@ -77,7 +77,7 @@ when preserving announce delivery. `aurotrone doctor --fix` strips a leftover
 - `agents.<agentId>.failureAlert`: failure-alert route fields only (`mode`, `channel`, `to`, `threadId`, `accountId`) for jobs owned by that agent. They replace the route fields of `cron.failureAlert` whole; `enabled`, `after`, `cooldownMs`, and `includeSkipped` stay Gateway-wide, so `cron.failureAlert.enabled: false` still disables inherited alerts. Like a `cron.failureAlert` object, an agent route activates the alert policy for that agent's jobs.
 - `creators.<profileId>.delivery` and `creators.<profileId>.failureAlert`: the same shapes, for jobs created by that person. The key is the Gateway profile id recorded as the job's creator when it was created: the operator profile that created it, or the human profile that asked an agent to create it. Jobs created before creator recording, and jobs whose creator is channel-only, unknown, an agent with no delegating human, or the system, have no creator default. Keys match exactly. A creator entry wins over the owner agent's entry and replaces it whole.
 - Defaults resolve at run time and never rewrite stored jobs. Editing them moves future results of every job that relies on them.
-- Config validation rejects a `channel` in `delivery` or in an `agents`/`creators` `failureAlert` route that names no installed channel plugin (built-in aliases such as `gchat` are accepted). An unknown `cron.failureAlert.channel` only warns, so existing configs keep loading. `aurotrone doctor` also lists any default destination whose channel plugin is not active.
+- Config validation rejects a `channel` in `delivery` or in an `agents`/`creators` `failureAlert` route that names no installed channel plugin (built-in aliases such as `gchat` are accepted). An unknown `cron.failureAlert.channel` only warns, so existing configs keep loading. `max doctor` also lists any default destination whose channel plugin is not active.
 - `agents` keys that resolve to the same agent id, such as `ops` and `OPS`, are rejected.
 - Primary precedence: the job's own routing fields, then `creators.<profileId>.delivery`, then `agents.<agentId>.delivery`, then `delivery`, then the remembered session route. Failure routes follow the same order: the job's own `failureAlert` route, then the creator route, then the agent route, then `cron.failureAlert`.
 
@@ -107,7 +107,7 @@ with an existing failure route are covered by default from the first
 execution failure, with a 1-hour cooldown; a `cron.failureAlert` object explicitly
 activates/tunes the policy even when no route existed. The retired
 `cron.failureDestination` block is merged into it by
-[`aurotrone doctor --fix`](/cli/doctor).
+[`max doctor --fix`](/cli/doctor).
 
 - `enabled`: explicitly enable or disable the global policy. `false` disables inherited notifications unless a job has its own `failureAlert` object; `true` explicitly enables globally. Omitting it preserves route-backed defaults.
 - `after`: consecutive failures before an alert fires (positive integer, min: `1`; default: `1`).

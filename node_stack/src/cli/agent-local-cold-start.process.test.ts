@@ -32,8 +32,8 @@ import path from "node:path";
 import childProcess from "node:child_process";
 import workerThreads from "node:worker_threads";
 import { registerHooks, syncBuiltinESMExports } from "node:module";
-const ledger = process.env.AUROTRONE_TEST_COLD_START_LEDGER;
-const marker = Symbol.for("aurotrone.test.coldStartLedger");
+const ledger = process.env.MAX_TEST_COLD_START_LEDGER;
+const marker = Symbol.for("max.test.coldStartLedger");
 if (ledger && !globalThis[marker]) {
   globalThis[marker] = true;
   const record = (kind) => fs.appendFileSync(ledger, Date.now() + " " + kind + "\\n");
@@ -81,7 +81,7 @@ it.skipIf(process.platform === "win32")(
   "agent --local stays within its process and worker budget before the first request",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-local-cold-start-");
+    const root = tempDirs.make("max-local-cold-start-");
     const ledger = path.join(root, "ledger.txt");
     const preload = path.join(root, "ledger-preload.mjs");
     await fs.writeFile(preload, LEDGER_PRELOAD);
@@ -89,10 +89,10 @@ it.skipIf(process.platform === "win32")(
       TMPDIR: root,
       NO_COLOR: "1",
       NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_NO_RESPAWN: undefined,
-      AUROTRONE_NODE_EXTRA_CA_CERTS_READY: "1",
-      AUROTRONE_TEST_COLD_START_LEDGER: ledger,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_NO_RESPAWN: undefined,
+      MAX_NODE_EXTRA_CA_CERTS_READY: "1",
+      MAX_TEST_COLD_START_LEDGER: ledger,
     });
     let firstRequestAt: number | undefined;
     const server = await startOpenAiResponsesModelServer({

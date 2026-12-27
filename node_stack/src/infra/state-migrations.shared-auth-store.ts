@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { resolveEffectiveAgentDir } from "../agents/agent-scope-config.js";
 import {
@@ -33,29 +33,29 @@ import {
   resolveConfiguredAgentDatabaseTargets,
   selectConfiguredAgentDatabaseOwner,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
   AgentDatabaseAdmissionError,
   skipUnownedAgentDatabaseCorruption,
 } from "../state/agent-database-admission.js";
 import { createRetainedAgentDatabaseMatcher } from "../state/agent-deletion-discovery.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabaseByPathAsync,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { isSameMaxAgentDatabasePath } from "../state/max-agent-db.paths.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  getActiveMaxStateDatabaseReadSnapshotAsync,
   withArtifactPreservingStateReads,
-  withCurrentAurotroneStateReadScope,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { prepareAurotroneStateReadSource } from "../state/aurotrone-state-worker-context.js";
+  withCurrentMaxStateReadScope,
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { prepareMaxStateReadSource } from "../state/max-state-worker-context.js";
 import { sha256Hex } from "./crypto-digest.js";
 import {
   executeSqliteQuerySync,
@@ -80,11 +80,11 @@ const TARGET_STORE_KEY = "shared";
 const SOURCE_AUTH_TABLES = ["auth_profile_store", "auth_profile_state"] as const;
 
 type SourceAuthDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "auth_profile_store" | "auth_profile_state"
 >;
 type SharedAuthMigrationDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "config_machine_state" | "migration_runs" | "migration_sources"
 >;
 
@@ -116,7 +116,7 @@ async function readSourceSnapshot(params: {
     return { rows: { store: null, state: null }, size: null };
   }
   try {
-    const rows = runAurotroneAgentWriteTransaction(
+    const rows = runMaxAgentWriteTransaction(
       ({ db }) => readSharedAuthLegacyRowsFromDatabase(db),
       {
         agentId:
@@ -133,7 +133,7 @@ async function readSourceSnapshot(params: {
       },
     );
     closeAuthProfileReadPool({ kind: "database", databasePath: params.sourcePath });
-    await closeAurotroneAgentDatabaseByPathAsync(params.sourcePath);
+    await closeMaxAgentDatabaseByPathAsync(params.sourcePath);
     return { rows, size: fs.statSync(params.sourcePath).size };
   } catch (error) {
     throw new SharedAuthStoreSourceInspectionError(params.sourcePath, "read", error);
@@ -340,7 +340,7 @@ function rewriteAuthJsonMigrationReceipts(
 }
 
 function copyRowsToState(params: MigrationSnapshot): AuthRows {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db: database, path: targetDatabasePath }) => {
       const db = getNodeSqliteKysely<SharedAuthMigrationDatabase>(database);
       const target = readTargetRows(database);
@@ -362,7 +362,7 @@ function copyRowsToState(params: MigrationSnapshot): AuthRows {
       }
       if (conflicts.length > 0) {
         throw new Error(
-          `shared auth rows conflict with the relocation target: ${conflicts.join("; ")}. Back up source ${JSON.stringify(params.sourcePath)} and target ${JSON.stringify(targetDatabasePath)} with Aurotrone stopped. Preserve target-only profiles, copy missing source profiles into the target, and reconcile differing entries/metadata/state locally; then rerun aurotrone doctor --fix. No auth rows were changed.`,
+          `shared auth rows conflict with the relocation target: ${conflicts.join("; ")}. Back up source ${JSON.stringify(params.sourcePath)} and target ${JSON.stringify(targetDatabasePath)} with Max stopped. Preserve target-only profiles, copy missing source profiles into the target, and reconcile differing entries/metadata/state locally; then rerun max doctor --fix. No auth rows were changed.`,
         );
       }
       if (params.sourceRows.store && !target.store) {
@@ -404,7 +404,7 @@ function advanceMigration(
 ): boolean {
   const flipping = params.stage === "ownership-flipped";
   const flipped = flipping && resolveSharedAuthStoreOwnership(params.env).location !== "state-db";
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db: database }) => {
       if (flipping) {
         const db = getNodeSqliteKysely<SharedAuthMigrationDatabase>(database);
@@ -445,7 +445,7 @@ async function cleanupSourceRows(params: {
     return false;
   }
   try {
-    const removed = runAurotroneAgentWriteTransaction(
+    const removed = runMaxAgentWriteTransaction(
       ({ db: database }) => {
         const db = getNodeSqliteKysely<SourceAuthDatabase>(database);
         const before = readSharedAuthLegacyRowsFromDatabase(database);
@@ -474,7 +474,7 @@ async function cleanupSourceRows(params: {
       },
     );
     closeAuthProfileReadPool({ kind: "database", databasePath: params.sourcePath });
-    await closeAurotroneAgentDatabaseByPathAsync(params.sourcePath);
+    await closeMaxAgentDatabaseByPathAsync(params.sourcePath);
     return removed;
   } catch (error) {
     throw new SharedAuthStoreSourceInspectionError(params.sourcePath, "clean", error);
@@ -482,14 +482,14 @@ async function cleanupSourceRows(params: {
 }
 
 export function resolveSharedAuthMigrationSources(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   env: NodeJS.ProcessEnv,
 ): [
   Pick<SharedAuthStoreMigrationDetection, "sourcePath" | "ownerId">,
   ...Pick<SharedAuthStoreMigrationDetection, "sourcePath" | "ownerId">[],
 ] {
   const main = {
-    sourcePath: path.join(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite"),
+    sourcePath: path.join(resolveSharedMainAuthAgentDir(env), "max-agent.sqlite"),
   };
   const ownerId = config && normalizeAgentId(resolveLegacyInheritedAuthAgentId(config));
   return !ownerId || ownerId === "main"
@@ -500,7 +500,7 @@ export function resolveSharedAuthMigrationSources(
           ownerId,
           sourcePath: path.join(
             resolveEffectiveAgentDir(config, ownerId, { env }),
-            "aurotrone-agent.sqlite",
+            "max-agent.sqlite",
           ),
         },
       ];
@@ -517,7 +517,7 @@ function rowsHaveCredentials(rows: AuthRows | undefined): boolean {
 export async function readSharedAuthSourceRows(
   source: Pick<SharedAuthStoreMigrationDetection, "sourcePath" | "ownerId">,
   params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     env: NodeJS.ProcessEnv;
     skipCorruptAgentStores?: boolean;
     artifactPreservingReadOnly?: boolean;
@@ -561,14 +561,14 @@ async function retainedSource(source: SharedAuthStoreMigrationDetection, env: No
     return undefined;
   }
   const signal = resolveSqliteInspectionSignal();
-  const authority = prepareAurotroneStateReadSource({
+  const authority = prepareMaxStateReadSource({
     env,
-    path: resolveAurotroneStateSqlitePath(env),
+    path: resolveMaxStateSqlitePath(env),
   });
   const retained = await withArtifactPreservingStateReads(() =>
-    withAurotroneStateDatabaseReadSnapshot(
+    withMaxStateDatabaseReadSnapshot(
       async () => {
-        await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
+        await getActiveMaxStateDatabaseReadSnapshotAsync({ env });
         return createRetainedAgentDatabaseMatcher(env, () => [])(
           source.sourcePath,
           source.ownerId ?? "main",
@@ -596,12 +596,12 @@ function skipSharedAuthMigration(warning: string): MigrationMessages {
 export async function detectSharedAuthStoreMigration(params: {
   stateDir: string;
   env?: NodeJS.ProcessEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   doctorOnlyStateMigrations?: boolean;
   artifactPreservingReadOnly?: boolean;
   skipCorruptAgentStores?: boolean;
 }): Promise<SharedAuthStoreMigrationDetection> {
-  const env = { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir };
   const [main, owner] = resolveSharedAuthMigrationSources(params.config, env);
   let source: SharedAuthStoreMigrationDetection = { ...main, hasLegacy: false };
   if (params.doctorOnlyStateMigrations !== true) {
@@ -610,15 +610,15 @@ export async function detectSharedAuthStoreMigration(params: {
   const readRows = (candidate: Pick<SharedAuthStoreMigrationDetection, "sourcePath" | "ownerId">) =>
     readSharedAuthSourceRows(candidate, { ...params, env });
   const inspect = () =>
-    withAurotroneStateDatabaseReadSnapshot(
+    withMaxStateDatabaseReadSnapshot(
       async () => {
-        await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
+        await getActiveMaxStateDatabaseReadSnapshotAsync({ env });
         const ownership = params.artifactPreservingReadOnly
           ? inspectSharedAuthStoreOwnership(env)
           : resolveSharedAuthStoreOwnership(env);
         if (
           owner &&
-          !isSameAurotroneAgentDatabasePath(owner.sourcePath, source.sourcePath) &&
+          !isSameMaxAgentDatabasePath(owner.sourcePath, source.sourcePath) &&
           (hasPendingSharedAuthCleanup(env, owner.sourcePath, params) ||
             (ownership.location === "legacy-main" && rowsHaveCredentials(await readRows(owner))))
         ) {
@@ -662,7 +662,7 @@ export async function migrateSharedAuthStore(params: {
   if (!params.detected.hasLegacy) {
     return { changes: [], warnings: [] };
   }
-  const heldWarning = `Shared auth migration skipped: store held for agent ${params.detected.ownerId ?? "main"} at ${sanitizeForLog(params.detected.sourcePath)}; run aurotrone doctor --fix after restoring the agent.`;
+  const heldWarning = `Shared auth migration skipped: store held for agent ${params.detected.ownerId ?? "main"} at ${sanitizeForLog(params.detected.sourcePath)}; run max doctor --fix after restoring the agent.`;
   if (params.detected.held) {
     return skipSharedAuthMigration(heldWarning);
   }
@@ -673,7 +673,7 @@ export async function migrateSharedAuthStore(params: {
   }
   if (params.detected.conflictingSourcePath) {
     return skipSharedAuthMigration(
-      `Shared auth migration skipped: configured inheritance owner ${params.detected.ownerId} stores credentials at ${sanitizeForLog(params.detected.sourcePath)}, but ${sanitizeForLog(params.detected.conflictingSourcePath)} also stores credentials. Keep the credentials agents should share in one store, then run aurotrone doctor --fix.`,
+      `Shared auth migration skipped: configured inheritance owner ${params.detected.ownerId} stores credentials at ${sanitizeForLog(params.detected.sourcePath)}, but ${sanitizeForLog(params.detected.conflictingSourcePath)} also stores credentials. Keep the credentials agents should share in one store, then run max doctor --fix.`,
     );
   }
   return await withLegacyMigrationStateLock({
@@ -689,12 +689,12 @@ export async function migrateSharedAuthStore(params: {
           databasePath: params.detected.sourcePath,
         });
       } finally {
-        await closeAurotroneAgentDatabaseByPathAsync(params.detected.sourcePath);
+        await closeMaxAgentDatabaseByPathAsync(params.detected.sourcePath);
       }
     },
     run: async (env) => {
       const readRetained = () =>
-        withCurrentAurotroneStateReadScope({ env }, () => retainedSource(params.detected, env));
+        withCurrentMaxStateReadScope({ env }, () => retainedSource(params.detected, env));
       const held = await readRetained();
       if (held && held !== "unavailable") {
         return skipSharedAuthMigration(heldWarning);
@@ -711,7 +711,7 @@ export async function migrateSharedAuthStore(params: {
         resolveSharedAuthStoreOwnership(env).location === "legacy-main" &&
         rowsHaveCredentials(
           await inspectSharedAuthLegacyRowsReadOnlyAsync(
-            path.join(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite"),
+            path.join(resolveSharedMainAuthAgentDir(env), "max-agent.sqlite"),
           ),
         );
       const retained = await readRetained();
@@ -720,7 +720,7 @@ export async function migrateSharedAuthStore(params: {
       }
       if (mainHasCredentials) {
         return skipSharedAuthMigration(
-          "Shared auth migration skipped: main also stores credentials. Keep shared credentials in one store, then run aurotrone doctor --fix.",
+          "Shared auth migration skipped: main also stores credentials. Keep shared credentials in one store, then run max doctor --fix.",
         );
       }
       const snapshot = {

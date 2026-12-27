@@ -8,9 +8,9 @@ import {
 } from "../cron/store/run-receipt-store.test-support.js";
 import type { CronRunFinalizationOutcome } from "../cron/store/runtime-worker.types.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { createTestGate, readClosedDatabase } from "./server-close.lifecycle.test-support.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 
@@ -53,7 +53,7 @@ it("joins cron writes and receipt finalization before close", async ({ signal })
     };
     const snapshot = { nowMs: 3, defaultAgentId: "main", outcomes: [outcome] };
     const finishing = kernel.connectionWork.track(() =>
-      stateWorker.runAurotroneStateWorkerOperation(captureAurotroneStateWorkerContext(), (scope) =>
+      stateWorker.runMaxStateWorkerOperation(captureMaxStateWorkerContext(), (scope) =>
         scope.execute({
           type: "cron.finalizeRuns",
           input: { storeKey: handle.storeKey, snapshot },
@@ -66,7 +66,7 @@ it("joins cron writes and receipt finalization before close", async ({ signal })
     expect(race.closed).toBe(false);
     await race.finish(Promise.all([saving, finishing]));
     const rows = readClosedDatabase(
-      resolveAurotroneStateSqlitePath(fixture.state.env),
+      resolveMaxStateSqlitePath(fixture.state.env),
       `SELECT status, finished_at_ms, enabled FROM cron_run_receipts, cron_jobs
        WHERE receipt_id = ? AND cron_jobs.store_key = ? AND cron_jobs.job_id = ?`,
       handle.receiptId,

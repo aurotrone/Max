@@ -1,17 +1,17 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi, PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi, PluginCommandContext } from "max/plugin-sdk/plugin-entry";
 import { issueTelegramMiniAppUrl, type TelegramMiniAppLaunchTickets } from "./launch-ticket.js";
 import { isTelegramMiniAppOwner } from "./owner.js";
 import { TELEGRAM_MINIAPP_URL_ERROR } from "./url.js";
 
 export function registerTelegramMiniAppCommand(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   launchTickets: TelegramMiniAppLaunchTickets,
 ): void {
   api.registerCommand({
     name: "controlui",
-    description: "Open Aurotrone",
+    description: "Open Max",
     channels: ["telegram"],
     acceptsArgs: true,
     requireAuth: true,
@@ -20,7 +20,7 @@ export function registerTelegramMiniAppCommand(
       if (!isTelegramDirectCommand(ctx)) {
         return { text: "open this in a DM with the bot" };
       }
-      const cfg = api.runtime.config.current() as AurotroneConfig;
+      const cfg = api.runtime.config.current() as MaxConfig;
       const accountId = normalizeAccountId(ctx.accountId ?? DEFAULT_ACCOUNT_ID);
       const senderId = ctx.senderId?.trim() ?? "";
       const userId = /^\d+$/.test(senderId)
@@ -29,9 +29,9 @@ export function registerTelegramMiniAppCommand(
       if (!(await isTelegramMiniAppOwner({ cfg, accountId, userId }))) {
         return {
           text:
-            "Restricted to the bot owner. Ask your Aurotrone administrator to add your numeric " +
+            "Restricted to the bot owner. Ask your Max administrator to add your numeric " +
             `Telegram user ID${userId ? ` (${userId})` : ""} to this bot account's allowFrom or ` +
-            "commands.ownerAllowFrom, then retry /controlui. Wildcards and usernames do not grant access to Aurotrone.",
+            "commands.ownerAllowFrom, then retry /controlui. Wildcards and usernames do not grant access to Max.",
         };
       }
       const args = ctx.args?.trim();
@@ -49,7 +49,7 @@ export function registerTelegramMiniAppCommand(
       if (!url) {
         return { text: TELEGRAM_MINIAPP_URL_ERROR };
       }
-      const label = portalId ? "Open Portal" : "Open Aurotrone";
+      const label = portalId ? "Open Portal" : "Open Max";
       return {
         text: `${label}.`,
         presentation: {

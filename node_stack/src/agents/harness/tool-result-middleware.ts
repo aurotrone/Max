@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type {
   AgentToolResultMiddleware,
   AgentToolResultMiddlewareContext,
   AgentToolResultMiddlewareEvent,
-  AurotroneAgentToolResult,
+  MaxAgentToolResult,
 } from "../../plugins/agent-tool-result-middleware-types.js";
 import { listAgentToolResultMiddlewareRegistrations } from "../../plugins/agent-tool-result-middleware.js";
 import { truncateUtf16Safe } from "../../utils.js";
@@ -19,7 +19,7 @@ const MAX_MIDDLEWARE_TEXT_CHARS = 100_000;
 const MAX_MIDDLEWARE_CONTENT_DEPTH = 20;
 const NESTED_TOOL_RESULT_BLOCK_TYPES = new Set(["toolresult", "tool_result"]);
 
-type MiddlewareContentBlock = AurotroneAgentToolResult["content"][number];
+type MiddlewareContentBlock = MaxAgentToolResult["content"][number];
 
 function serializeMiddlewareValue(value: unknown): string | undefined {
   const seen = new WeakSet<object>();
@@ -160,7 +160,7 @@ function coerceMiddlewareContentBlocks(value: unknown, depth: number): Middlewar
   ];
 }
 
-function normalizeNativeToolResult(value: AurotroneAgentToolResult): AurotroneAgentToolResult {
+function normalizeNativeToolResult(value: MaxAgentToolResult): MaxAgentToolResult {
   if (
     !Array.isArray(value.content) ||
     !value.content.some(
@@ -179,7 +179,7 @@ function normalizeNativeToolResult(value: AurotroneAgentToolResult): AurotroneAg
   return { ...value, content };
 }
 
-function buildMiddlewareFailureResult(): AurotroneAgentToolResult {
+function buildMiddlewareFailureResult(): MaxAgentToolResult {
   return {
     content: [
       {
@@ -196,8 +196,8 @@ function buildMiddlewareFailureResult(): AurotroneAgentToolResult {
 
 function buildDeliveredMessagingFailureFallback(
   event: AgentToolResultMiddlewareEvent,
-  result: AurotroneAgentToolResult,
-): AurotroneAgentToolResult | undefined {
+  result: MaxAgentToolResult,
+): MaxAgentToolResult | undefined {
   const deliveryFact = readEmbeddedMessageDeliveryFact(
     isRecord(result.details) ? result.details.messageDelivery : undefined,
   );
@@ -228,9 +228,9 @@ function buildDeliveredMessagingFailureFallback(
 }
 
 function reconcileDeliveredMessagingFailure(
-  result: AurotroneAgentToolResult,
-  fallback: AurotroneAgentToolResult | undefined,
-): AurotroneAgentToolResult {
+  result: MaxAgentToolResult,
+  fallback: MaxAgentToolResult | undefined,
+): MaxAgentToolResult {
   return fallback && isRecord(result.details) && result.details.middlewareError === true
     ? fallback
     : result;
@@ -242,7 +242,7 @@ export function createAgentToolResultMiddlewareApplier(
 ) {
   return async (
     event: AgentToolResultMiddlewareEvent,
-  ): Promise<AurotroneAgentToolResult | undefined> => {
+  ): Promise<MaxAgentToolResult | undefined> => {
     const handlersForRun =
       handlers ??
       listAgentToolResultMiddlewareRegistrations(ctx.runtime, event.toolName).map(
@@ -280,7 +280,7 @@ export function createAgentToolResultMiddlewareRunner(
   return {
     async applyToolResultMiddleware(
       event: AgentToolResultMiddlewareEvent,
-    ): Promise<AurotroneAgentToolResult> {
+    ): Promise<MaxAgentToolResult> {
       return (await apply(event)) ?? event.result;
     },
   };

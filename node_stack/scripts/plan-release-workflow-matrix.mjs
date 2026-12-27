@@ -117,7 +117,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-gateway-docker",
     label: "Docker live gateway OpenAI",
     command:
-      'AUROTRONE_LIVE_GATEWAY_THINKING=off AUROTRONE_LIVE_GATEWAY_PROVIDERS=openai AUROTRONE_LIVE_GATEWAY_MODELS=openai/gpt-5.6-luna AUROTRONE_LIVE_GATEWAY_MAX_MODELS=1 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_THINKING=off MAX_LIVE_GATEWAY_PROVIDERS=openai MAX_LIVE_GATEWAY_MODELS=openai/gpt-5.6-luna MAX_LIVE_GATEWAY_MAX_MODELS=1 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "beta minimum stable full",
@@ -127,7 +127,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-gateway-anthropic-docker",
     label: "Docker live gateway Anthropic",
     command:
-      'AUROTRONE_LIVE_GATEWAY_THINKING=low AUROTRONE_LIVE_GATEWAY_PROVIDERS=anthropic AUROTRONE_LIVE_GATEWAY_MODELS=anthropic/claude-sonnet-4-6,anthropic/claude-haiku-4-5 AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_THINKING=low MAX_LIVE_GATEWAY_PROVIDERS=anthropic MAX_LIVE_GATEWAY_MODELS=anthropic/claude-sonnet-4-6,anthropic/claude-haiku-4-5 MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable",
@@ -137,7 +137,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-gateway-anthropic-docker",
     label: "Docker live gateway Anthropic (full)",
     command:
-      'AUROTRONE_LIVE_GATEWAY_THINKING=low AUROTRONE_LIVE_GATEWAY_PROVIDERS=anthropic AUROTRONE_LIVE_GATEWAY_MODELS=anthropic/claude-sonnet-4-6,anthropic/claude-haiku-4-5 AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_THINKING=low MAX_LIVE_GATEWAY_PROVIDERS=anthropic MAX_LIVE_GATEWAY_MODELS=anthropic/claude-sonnet-4-6,anthropic/claude-haiku-4-5 MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=600000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "full",
@@ -146,7 +146,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-gateway-google-docker",
     label: "Docker live gateway Google",
     command:
-      'AUROTRONE_LIVE_GATEWAY_PROVIDERS=google AUROTRONE_LIVE_GATEWAY_MODELS=google/gemini-3.1-pro-preview AUROTRONE_LIVE_GATEWAY_MAX_MODELS=1 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_PROVIDERS=google MAX_LIVE_GATEWAY_MODELS=google/gemini-3.1-pro-preview MAX_LIVE_GATEWAY_MAX_MODELS=1 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable full",
@@ -155,7 +155,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-gateway-minimax-docker",
     label: "Docker live gateway MiniMax",
     command:
-      'AUROTRONE_LIVE_GATEWAY_PROVIDERS=minimax,minimax-portal AUROTRONE_LIVE_GATEWAY_MODELS=minimax/MiniMax-M3,minimax-portal/MiniMax-M3 AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_PROVIDERS=minimax,minimax-portal MAX_LIVE_GATEWAY_MODELS=minimax/MiniMax-M3,minimax-portal/MiniMax-M3 MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "full",
@@ -165,7 +165,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-gateway-advisory-docker",
     label: "Docker live gateway DeepSeek/Fireworks",
     command:
-      'AUROTRONE_LIVE_GATEWAY_PROVIDERS=deepseek,fireworks AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_PROVIDERS=deepseek,fireworks MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "full",
@@ -175,7 +175,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-gateway-advisory-docker",
     label: "Docker live gateway OpenCode/OpenRouter",
     command:
-      'AUROTRONE_LIVE_GATEWAY_PROVIDERS=opencode-go,openrouter AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_PROVIDERS=opencode-go,openrouter MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "full",
@@ -185,7 +185,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-gateway-advisory-docker",
     label: "Docker live gateway xAI/Z.ai",
     command:
-      'AUROTRONE_LIVE_GATEWAY_PROVIDERS=xai,zai AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2 AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
+      'MAX_LIVE_GATEWAY_PROVIDERS=xai,zai MAX_LIVE_GATEWAY_MAX_MODELS=2 MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS=90000 MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS=180000 MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-gateway-models-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "full",
@@ -194,7 +194,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-cli-backend-docker",
     label: "Docker live CLI backend",
     command:
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
     timeout_minutes: 50,
     profile_env_only: false,
     profiles: "stable full",
@@ -203,7 +203,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-cli-cache-docker",
     label: "Docker live Claude CLI prompt cache",
     command:
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
     timeout_minutes: 50,
     profile_env_only: false,
     profiles: "stable full",
@@ -212,7 +212,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-acp-bind-docker",
     label: "Docker live ACP bind",
     command:
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-acp-bind-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-acp-bind-docker.sh',
     timeout_minutes: 50,
     profile_env_only: false,
     profiles: "stable full",
@@ -221,7 +221,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-codex-harness-docker",
     label: "Docker live Codex harness",
     command:
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable full",
@@ -231,7 +231,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-codex-harness-gpt56-docker",
     label: "Docker live Codex GPT-5.6 Sol Ultra",
     command:
-      'AUROTRONE_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-sol=ultra AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
+      'MAX_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-sol=ultra MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable full",
@@ -241,7 +241,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-codex-harness-gpt56-docker",
     label: "Docker live Codex GPT-5.6 Terra Ultra",
     command:
-      'AUROTRONE_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-terra=ultra AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
+      'MAX_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-terra=ultra MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable full",
@@ -251,7 +251,7 @@ const LIVE_DOCKER_SUITES = [
     suite_group: "live-codex-harness-gpt56-docker",
     label: "Docker live Codex GPT-5.6 Luna Max",
     command:
-      'AUROTRONE_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-luna=max AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
+      'MAX_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-luna=max MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
     timeout_minutes: 40,
     profile_env_only: false,
     profiles: "stable full",
@@ -260,7 +260,7 @@ const LIVE_DOCKER_SUITES = [
     suite_id: "live-subagent-announce-docker",
     label: "Docker live subagent announce",
     command:
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 20m bash .release-harness/scripts/test-live-subagent-announce-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 20m bash .release-harness/scripts/test-live-subagent-announce-docker.sh',
     timeout_minutes: 25,
     profile_env_only: false,
     profiles: "stable full",

@@ -1,13 +1,13 @@
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
-import type { AurotroneStateWorkerLeaseContext } from "../state/aurotrone-state-lease-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
+import type { MaxStateWorkerLeaseContext } from "../state/max-state-lease-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 
-export type TemplateMutationStateOptions = AurotroneStateDatabaseOptions & {
+export type TemplateMutationStateOptions = MaxStateDatabaseOptions & {
   stateMode?: "worker";
   assertCurrent?: () => void;
   prepareEffect?: () => Promise<void>;
   leaseSet?: {
-    context: AurotroneStateWorkerContext;
-    leases: readonly AurotroneStateWorkerLeaseContext[];
+    context: MaxStateWorkerContext;
+    leases: readonly MaxStateWorkerLeaseContext[];
   };
 };

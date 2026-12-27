@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -19,7 +19,7 @@ it("infers only untagged entries and lets runtime audio metadata override config
   const metadataSnapshot = createPluginMetadataSnapshotFixture({
     plugins: ids.map((id) => ({ id, contracts: { mediaUnderstandingProviders: [id] } })),
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { allow: ids },
     models: mediaModels("google", "fixture-image", ["text", "image"]),
     tools: {

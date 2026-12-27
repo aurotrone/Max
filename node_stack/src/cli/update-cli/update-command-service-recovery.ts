@@ -20,7 +20,7 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createNullWriter } from "../../shared/null-writer.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import {
   renderRestartDiagnostics,
@@ -243,7 +243,7 @@ export async function admitInstalledGatewayRecovery(
       params.preManagedServiceStop.serviceEnv ??
       params.opts.run?.env ??
       process.env;
-    const sharedPath = resolveAurotroneStateSqlitePath(env);
+    const sharedPath = resolveMaxStateSqlitePath(env);
     const schemaPaths = resolveGatewayRecoverySchemaPaths(env);
     const inspect = async () => {
       const databases = await readUpdateStateSchemaVersions({
@@ -281,7 +281,7 @@ export async function admitInstalledGatewayRecovery(
     const recordMigrationRecovery = (exitCode: 0 | 1, message: string) => {
       result.steps.push({
         name: "gateway migration recovery",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         cwd: root,
         durationMs: Date.now() - startedAt,
         exitCode,
@@ -331,7 +331,7 @@ export async function admitInstalledGatewayRecovery(
         throw error;
       }
       assertCurrent();
-      const message = `Run \`${formatCliCommand("aurotrone doctor --fix", env)}\`, then \`${formatCliCommand("aurotrone gateway start", env)}\`. Gateway migration recovery did not finish: ${formatErrorMessage(error)}.`;
+      const message = `Run \`${formatCliCommand("max doctor --fix", env)}\`, then \`${formatCliCommand("max gateway start", env)}\`. Gateway migration recovery did not finish: ${formatErrorMessage(error)}.`;
       result.recovery = {
         serviceRestartSafe: false,
         reason: "runtime-verification-failed",
@@ -399,7 +399,7 @@ export async function maybeRestartServiceAfterFailedMutableUpdate(params: {
       : undefined;
   if (!original && !packageRecovery) {
     defaultRuntime.error(
-      "Managed gateway remains stopped: update safety is unverified. Run `aurotrone doctor` and inspect the update failure before restarting.",
+      "Managed gateway remains stopped: update safety is unverified. Run `max doctor` and inspect the update failure before restarting.",
     );
     return "failed";
   }
@@ -570,7 +570,7 @@ export async function maybeRestartServiceAfterFailedMutableUpdate(params: {
     if (err instanceof UpdateCommandRecoveryPendingError) {
       throw err;
     }
-    const message = `Failed to restart managed gateway service after failed update: ${String(err)}. Run \`aurotrone update repair\` and \`aurotrone gateway status --deep\`.`;
+    const message = `Failed to restart managed gateway service after failed update: ${String(err)}. Run \`max update repair\` and \`max gateway status --deep\`.`;
     if (params.finalRecovery) {
       throw new Error(message, { cause: err });
     }
@@ -624,7 +624,7 @@ export async function compensateOriginalManagedService(
         ...result.steps,
         {
           name: "original-managed-service-compensation",
-          command: "aurotrone gateway restart --preserve-definition",
+          command: "max gateway restart --preserve-definition",
           cwd: original.root,
           durationMs: 0,
           exitCode: healthy ? 0 : 1,

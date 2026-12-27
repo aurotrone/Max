@@ -13,17 +13,17 @@ import { assertSqliteSchemaContains as assertSchema } from "../../infra/sqlite-s
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/aurotrone-agent-db-schema-compatibility.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/max-agent-db-schema-compatibility.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -44,8 +44,8 @@ import type { StoredMessageReactionSummary } from "./session-reaction-store.type
 let root: string;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     cleanup();
     clearRuntimeConfigSnapshot();
@@ -77,9 +77,9 @@ const read = (sessionId = "session-a", target = scope) =>
   listSessionReactions(target, { sessionId });
 const upsert = (sessionId = "session-a", updatedAt = 1, target = scope) =>
   upsertSessionEntryCore(target, { sessionId, updatedAt });
-const write = <T>(callback: Parameters<typeof runAurotroneAgentWriteTransaction<T>>[0]) =>
-  runAurotroneAgentWriteTransaction(callback, scope);
-const deleteNode = (database: AurotroneAgentDatabase) =>
+const write = <T>(callback: Parameters<typeof runMaxAgentWriteTransaction<T>>[0]) =>
+  runMaxAgentWriteTransaction(callback, scope);
+const deleteNode = (database: MaxAgentDatabase) =>
   executeSqliteQuerySync(
     database.db,
     getNodeSqliteKysely<Pick<DB, "session_nodes">>(database.db)
@@ -88,7 +88,7 @@ const deleteNode = (database: AurotroneAgentDatabase) =>
   );
 
 beforeAll(() => {
-  root = tempDirs.make("aurotrone-session-reactions-");
+  root = tempDirs.make("max-session-reactions-");
 });
 
 const messages = (sessionId: string, messageIds: readonly string[]) => [
@@ -121,7 +121,7 @@ function stampReaction(emoji: string, identityId: string, createdAt: number) {
 beforeEach(async () => {
   scope = {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: root },
+    env: { ...process.env, MAX_STATE_DIR: root },
     sessionKey: `agent:main:reaction-${sessionIndex++}`,
   };
   setRuntimeConfigSnapshot({});
@@ -370,8 +370,8 @@ it("preserves reaction rows when logical nodes are repaired into a canonical nod
 });
 
 it("installs the companion when opening an existing current-version database without it", () => {
-  const previousSchema = AUROTRONE_AGENT_SCHEMA_SQL.replace(
-    extractSqliteTableSchema(AUROTRONE_AGENT_SCHEMA_SQL, "session_reactions", {
+  const previousSchema = MAX_AGENT_SCHEMA_SQL.replace(
+    extractSqliteTableSchema(MAX_AGENT_SCHEMA_SQL, "session_reactions", {
       endMarker: "CREATE TABLE IF NOT EXISTS board_tabs (",
       includeEndMarker: false,
     }),
@@ -381,18 +381,18 @@ it("installs the companion when opening an existing current-version database wit
   const previous = new DatabaseSync(options.path);
   try {
     previous.exec(previousSchema);
-    previous.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+    previous.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
     previous
       .prepare(
         "INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at) VALUES ('primary', 'agent', ?, 'main', 1, 1)",
       )
-      .run(AUROTRONE_AGENT_SCHEMA_VERSION);
+      .run(MAX_AGENT_SCHEMA_VERSION);
   } finally {
     previous.close();
   }
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+    user_version: MAX_AGENT_SCHEMA_VERSION,
   });
   expect(database.db.prepare("SELECT COUNT(*) AS count FROM session_reactions").get()).toEqual({
     count: 0,

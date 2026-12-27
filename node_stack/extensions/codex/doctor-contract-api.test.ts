@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { getSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { getSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   legacyConfigRules,
@@ -88,9 +88,9 @@ async function bindingFixture(
     threadId?: string;
   } = {},
 ) {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-doctor-"));
   fixtureDirs.push(stateDir);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const sessionsDir =
     options.storeRoot === "fixed"
       ? path.join(stateDir, "fixed-sessions")
@@ -155,9 +155,9 @@ async function bindingFixture(
 }
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
   resetPluginStateStoreForTests();
   for (const stateDir of fixtureDirs.splice(0)) {
     await fs.rm(stateDir, { recursive: true, force: true });
@@ -175,13 +175,13 @@ describe("codex doctor contract", () => {
         candidate.match(original.plugins.entries.codex.config.appServer) &&
         candidate.message.includes("loopDetectionPreToolUseRelay"),
     );
-    expect(rule?.message).toContain("aurotrone doctor --fix");
+    expect(rule?.message).toContain("max doctor --fix");
 
     const result = normalizeCompatibilityConfig({ cfg: original });
 
     expect(result.config).toEqual(codexConfig({ appServer }));
     expect(result.changes).toEqual([
-      "Removed retired plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay; the tool repeat guard runs in the Aurotrone agent loop.",
+      "Removed retired plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay; the tool repeat guard runs in the Max agent loop.",
     ]);
   });
 
@@ -201,7 +201,7 @@ describe("codex doctor contract", () => {
       candidate.match(original.plugins.entries.codex.config.appServer),
     );
     expect(rule?.path).toEqual(["plugins", "entries", "codex", "config", "appServer"]);
-    expect(rule?.message).toContain("aurotrone doctor --fix");
+    expect(rule?.message).toContain("max doctor --fix");
 
     const result = normalizeCompatibilityConfig({ cfg: original });
 
@@ -665,7 +665,7 @@ describe("codex doctor contract", () => {
     },
   ])("retains binding sidecars for an indeterminate $label index", async ({ contents, detail }) => {
     const fixture = await bindingFixture("unknown-owner");
-    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-store-"));
+    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-store-"));
     fixtureDirs.push(externalDir);
     const externalStore = path.join(externalDir, "sessions.json");
     await fs.writeFile(externalStore, contents, "utf8");
@@ -705,7 +705,7 @@ describe("codex doctor contract", () => {
 
   it("reports malformed UTF-8 external indexes when no sidecar can be discovered", async () => {
     const fixture = await bindingFixture("utf8-external-index");
-    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-external-"));
+    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-external-"));
     fixtureDirs.push(externalDir);
     const externalStore = path.join(externalDir, "sessions.json");
     const externalSidecar = path.join(externalDir, path.basename(fixture.sidecarPath));
@@ -733,8 +733,8 @@ describe("codex doctor contract", () => {
   });
 
   it("does not scan above stateDir or follow escaped external store locators", async () => {
-    const outerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-outer-"));
-    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-outside-"));
+    const outerDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-doctor-outer-"));
+    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-doctor-outside-"));
     fixtureDirs.push(outerDir, outsideDir);
     const stateDir = path.join(outerDir, "state");
     await fs.mkdir(stateDir, { recursive: true });
@@ -753,7 +753,7 @@ describe("codex doctor contract", () => {
     await writeJson(externalStore, {
       "agent:main:foreign": legacySession("foreign", { sessionFile: "escaped/foreign.jsonl" }),
     });
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const params = {
       config: { session: { store: externalStore } },
       env,
@@ -773,7 +773,7 @@ describe("codex doctor contract", () => {
       allow_destructive_actions,
     });
     const original = codexConfig({
-      codexDynamicToolsProfile: "aurotrone-compat",
+      codexDynamicToolsProfile: "max-compat",
       codexPlugins: {
         ...policy("on-request"),
         plugins: { "google-calendar": policy("on-request"), slack: policy(false) },

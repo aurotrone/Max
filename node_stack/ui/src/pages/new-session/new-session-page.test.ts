@@ -32,7 +32,7 @@ function routeData(agentId: string, catalogId = ""): NewSessionRouteData {
 }
 
 async function mount(data: NewSessionRouteData): Promise<NewSessionElement> {
-  const page = document.createElement("aurotrone-new-session-page") as NewSessionElement;
+  const page = document.createElement("max-new-session-page") as NewSessionElement;
   page.data = data;
   document.body.append(page);
   await settle(page);
@@ -60,7 +60,7 @@ function message(page: NewSessionElement): string {
 }
 
 afterEach(async () => {
-  document.querySelectorAll("aurotrone-new-session-page").forEach((element) => element.remove());
+  document.querySelectorAll("max-new-session-page").forEach((element) => element.remove());
   await vi.dynamicImportSettled();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -248,7 +248,7 @@ describe("new session draft route ownership", () => {
       await settle(page);
       await vi.dynamicImportSettled();
       await expect
-        .poll(() => page.querySelector("aurotrone-chat-pasted-text .chat-attachment-file__open"))
+        .poll(() => page.querySelector("max-chat-pasted-text .chat-attachment-file__open"))
         .not.toBeNull();
       if (transition === "finish dictation") {
         dictating = true;
@@ -257,28 +257,28 @@ describe("new session draft route ownership", () => {
         expect(page.querySelector<HTMLTextAreaElement>("textarea")?.readOnly).toBe(true);
       }
       page
-        .querySelector<HTMLElement>("aurotrone-chat-pasted-text .chat-attachment-file__open")
+        .querySelector<HTMLElement>("max-chat-pasted-text .chat-attachment-file__open")
         ?.click();
-      await customElements.whenDefined("aurotrone-chat-detail-panel");
+      await customElements.whenDefined("max-chat-detail-panel");
       await settle(page);
-      await expect.poll(() => page.querySelector("aurotrone-chat-detail-panel")).not.toBeNull();
-      await page.querySelector<ChatDetailPanel>("aurotrone-chat-detail-panel")?.updateComplete;
+      await expect.poll(() => page.querySelector("max-chat-detail-panel")).not.toBeNull();
+      await page.querySelector<ChatDetailPanel>("max-chat-detail-panel")?.updateComplete;
       await expect
         .poll(() => {
           const source = page
-            .querySelector<HTMLAnchorElement>("aurotrone-chat-detail-panel a[download]")
+            .querySelector<HTMLAnchorElement>("max-chat-detail-panel a[download]")
             ?.getAttribute("href");
           return Boolean(source && fetchMock.mock.calls.some(([url]) => url === source));
         })
         .toBe(true);
       await expect
-        .poll(() => page.querySelector("aurotrone-chat-detail-panel pre")?.textContent)
+        .poll(() => page.querySelector("max-chat-detail-panel pre")?.textContent)
         .toBe(original);
 
       if (transition === "finish dictation") {
         const actionButtons = () => [
           ...page.querySelectorAll<HTMLButtonElement>(
-            "aurotrone-chat-detail-panel .chat-attachment-text-action, aurotrone-chat-detail-panel button[aria-label^='Remove']",
+            "max-chat-detail-panel .chat-attachment-text-action, max-chat-detail-panel button[aria-label^='Remove']",
           ),
         ];
         expect(actionButtons()).toHaveLength(2);
@@ -290,13 +290,13 @@ describe("new session draft route ownership", () => {
       if (transition === "show in composer" || transition === "finish dictation") {
         await enterMessage(page, "Typed while preview is open");
         const show = [
-          ...page.querySelectorAll<HTMLButtonElement>("aurotrone-chat-detail-panel button"),
+          ...page.querySelectorAll<HTMLButtonElement>("max-chat-detail-panel button"),
         ].find((button) => button.textContent?.trim() === t("chat.attachments.showInTextField"));
         expect(show).toBeDefined();
         show?.click();
         await settle(page);
         expect(message(page)).toBe(`Typed while preview is open\n\n${original}`);
-        expect(page.querySelector("aurotrone-chat-pasted-text")).toBeNull();
+        expect(page.querySelector("max-chat-pasted-text")).toBeNull();
       } else if (transition === "change route") {
         window.history.replaceState({}, "", "/new?agent=main");
         page.data = routeData("main");
@@ -305,7 +305,7 @@ describe("new session draft route ownership", () => {
         page.remove();
         await settle(page);
       }
-      expect(page.querySelector("aurotrone-chat-detail-panel")).toBeNull();
+      expect(page.querySelector("max-chat-detail-panel")).toBeNull();
     },
   );
 

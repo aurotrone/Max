@@ -1,15 +1,15 @@
 ---
 name: bootstrap-extra-files
 description: "Inject additional workspace bootstrap files via glob/path patterns"
-homepage: https://docs.aurotrone.ai/automation/hooks#bootstrap-extra-files
+homepage: https://docs.max.ai/automation/hooks#bootstrap-extra-files
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📎",
         "events": ["agent:bootstrap"],
         "requires": { "config": ["workspace.dir"] },
-        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Aurotrone" }],
+        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Max" }],
       },
   }
 ---

@@ -3,7 +3,7 @@ import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { isTerminalSqliteIntegrityError } from "../infra/sqlite-integrity.js";
-import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { isSqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { formatStartupStateDatabaseCorruption } from "../infra/state-repair-message.js";
@@ -13,7 +13,7 @@ import {
   AgentDatabaseAdmissionError,
   isAgentDatabaseOwnershipMismatchError,
 } from "../state/agent-database-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 export function isStartupConfigRefusal(error: unknown): boolean {
   return (
@@ -22,7 +22,7 @@ export function isStartupConfigRefusal(error: unknown): boolean {
     collectNestedErrorCandidates(error).some(
       (failure) =>
         failure instanceof Error &&
-        (failure instanceof AurotroneStateOwnershipError ||
+        (failure instanceof MaxStateOwnershipError ||
           failure instanceof ConfigMutationConflictError ||
           isSqliteSchemaMismatchError(failure) ||
           isTerminalSqliteIntegrityError(failure) ||
@@ -43,10 +43,10 @@ export function rethrowStartupConfigFailure(error: unknown): never {
     (failure) =>
       failure instanceof AgentDatabaseAdmissionError ||
       (failure instanceof Error &&
-        ("sourcePath" in failure || failure.message.includes("aurotrone-agent.sqlite"))),
+        ("sourcePath" in failure || failure.message.includes("max-agent.sqlite"))),
   );
   if (corruption && !agentFailure) {
-    const statePath = resolveAurotroneStateSqlitePath(process.env);
+    const statePath = resolveMaxStateSqlitePath(process.env);
     const reason = formatErrorMessage(corruption);
     return throwStartupMigrationRefusal(
       formatStartupStateDatabaseCorruption(statePath, reason),
@@ -70,7 +70,7 @@ function throwStartupMigrationRefusal(message: string, cause?: unknown): never {
 
 export function throwStartupMigrationGuardRejected(): never {
   throw new Error(
-    "Aurotrone startup migrations were skipped because the selected config changed during startup; refusing to report the gateway ready. Retry startup so the new config can be validated.",
+    "Max startup migrations were skipped because the selected config changed during startup; refusing to report the gateway ready. Retry startup so the new config can be validated.",
   );
 }
 
@@ -84,7 +84,7 @@ export async function refuseStartupMigrationsForLiveGatewayOwner(
   const activeGateway = await readActiveGatewayLockIdentity({ env });
   if (activeGateway) {
     throwStartupMigrationRefusal(
-      `Another gateway (pid ${activeGateway.pid}) already owns this state directory; refusing to run automatic startup migrations or report the gateway ready. Stop it with "aurotrone gateway stop" (or select a different AUROTRONE_STATE_DIR), then retry startup.`,
+      `Another gateway (pid ${activeGateway.pid}) already owns this state directory; refusing to run automatic startup migrations or report the gateway ready. Stop it with "max gateway stop" (or select a different MAX_STATE_DIR), then retry startup.`,
     );
   }
 }

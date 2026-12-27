@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collectVitestAssertionDurations,
@@ -141,7 +141,7 @@ describe("scripts/test-report-utils runVitestJsonReport", () => {
   it("fails when Vitest exits successfully without writing a JSON report", async () => {
     const { runVitestJsonReport } = await import("../../scripts/test-report-utils.mts");
     spawnSyncMock.mockReturnValue({ status: 0 });
-    const reportPath = path.join(os.tmpdir(), `aurotrone-vitest-json-missing-${Date.now()}.json`);
+    const reportPath = path.join(os.tmpdir(), `max-vitest-json-missing-${Date.now()}.json`);
     const exitSpy = vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new Error(`process.exit ${String(code)}`);
     });

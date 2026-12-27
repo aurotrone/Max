@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
 type PositionedMarkdownNode = {

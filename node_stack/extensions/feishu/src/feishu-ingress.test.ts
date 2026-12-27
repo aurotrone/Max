@@ -1,12 +1,12 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createNonExitingRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { feishuDedupeState } from "./dedup-state.js";
 import { claimUnprocessedFeishuMessage, finalizeFeishuMessageProcessing } from "./dedup.js";
@@ -90,7 +90,7 @@ function createTestIngress(params: {
 async function withQueue<T>(
   fn: (queue: FeishuIngressQueue, startIngress: typeof createTestIngress) => Promise<T>,
 ) {
-  return withAurotroneTestState({ label: "feishu-ingress" }, async ({ stateDir }) => {
+  return withMaxTestState({ label: "feishu-ingress" }, async ({ stateDir }) => {
     const queue = createChannelIngressQueueForTests<FeishuIngressPayload>({
       channelId: "feishu",
       accountId: "default",
@@ -147,9 +147,9 @@ async function withWebhook(
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   feishuDedupeState.reset();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -181,7 +181,7 @@ describe("Feishu durable ingress", () => {
         }
         const response = await responsePromise;
         expect(response.status).toBe(200);
-        expect(response.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
+        expect(response.headers.get("x-max-delivery-accepted")).toBe("durable");
       });
     });
   });
@@ -198,7 +198,7 @@ describe("Feishu durable ingress", () => {
       await withWebhook(ingress, async (url) => {
         const response = await postSignedPayload(url, messageEnvelope("evt-append-fail"));
         expect(response.status).toBe(500);
-        expect(response.headers.get("x-aurotrone-delivery-accepted")).toBeNull();
+        expect(response.headers.get("x-max-delivery-accepted")).toBeNull();
       });
 
       expect(enqueue).toHaveBeenCalledTimes(3);
@@ -413,7 +413,7 @@ describe("Feishu durable ingress", () => {
           namespace: "default",
         }),
       ).resolves.toBe(true);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       feishuDedupeState.reset();
 
       const redelivery: FeishuMessageEvent = {

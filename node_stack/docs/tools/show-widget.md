@@ -119,7 +119,7 @@ External code runs with the widget's content and granted capabilities, and CDN r
 </ParamField>
 
 <ParamField path="widget_code" type="string">
-  HTML or SVG. Required unless you provide `report`. Input beginning with `<svg` is rendered as SVG. Up to 10 MiB of UTF-8 data, including Aurotrone's wrapper. Discord accepts HTML up to 48 KiB.
+  HTML or SVG. Required unless you provide `report`. Input beginning with `<svg` is rendered as SVG. Up to 10 MiB of UTF-8 data, including Max's wrapper. Discord accepts HTML up to 48 KiB.
 </ParamField>
 
 <ParamField path="report" type="object">
@@ -189,7 +189,7 @@ To replace a report's data, reuse the same `name` with `pin: true`, or use the `
 
 ## Show on a device
 
-When a widget presenter plugin is active, `presentation.target` also offers `node_panel`, which opens the widget in a native panel on a connected Mac. Widget actions are disabled there. If no eligible Mac is connected, the widget appears inline. Pair a Mac running Aurotrone or open the macOS app, then retry.
+When a widget presenter plugin is active, `presentation.target` also offers `node_panel`, which opens the widget in a native panel on a connected Mac. Widget actions are disabled there. If no eligible Mac is connected, the widget appears inline. Pair a Mac running Max or open the macOS app, then retry.
 
 ## Audio and video
 
@@ -243,13 +243,13 @@ Hover over or tab to a widget's **Granted** badge to see its approved access.
 
 | Host API                                 | Behavior                                                                                                                            |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone.host.controlUiBaseUrl`         | Control UI origin plus base path. `null` outside the dashboard and before it initializes, so read it in a click handler.            |
-| `aurotrone.prompt.send(text)`             | Posts a visible message, with the `sendPrompt` rules. The `prompt` tool grant skips the per-click confirmation.                     |
-| `aurotrone.state.emit(payload)`           | Adds a session notice. At most 8 KiB; identical emissions within five seconds are combined.                                         |
-| `aurotrone.data.read(bindingId, params?)` | Reads `sessions.list`, `usage.status`, `usage.cost`, `cron.list`, `cron.status`, `agents.list`, `health`, or `github.actions.runs`. |
-| `aurotrone.data.query(queryName)`         | Runs an approved named GitHub Actions query. Session readers can use it.                                                            |
-| `aurotrone.action.run(actionId, params?)` | Runs an operator-granted plugin dashboard action.                                                                                   |
-| `aurotrone.cron.trigger(jobId)`           | Runs an existing job now. Needs the exact `cron.trigger:<jobId>` capability.                                                        |
+| `max.host.controlUiBaseUrl`         | Control UI origin plus base path. `null` outside the dashboard and before it initializes, so read it in a click handler.            |
+| `max.prompt.send(text)`             | Posts a visible message, with the `sendPrompt` rules. The `prompt` tool grant skips the per-click confirmation.                     |
+| `max.state.emit(payload)`           | Adds a session notice. At most 8 KiB; identical emissions within five seconds are combined.                                         |
+| `max.data.read(bindingId, params?)` | Reads `sessions.list`, `usage.status`, `usage.cost`, `cron.list`, `cron.status`, `agents.list`, `health`, or `github.actions.runs`. |
+| `max.data.query(queryName)`         | Runs an approved named GitHub Actions query. Session readers can use it.                                                            |
+| `max.action.run(actionId, params?)` | Runs an operator-granted plugin dashboard action.                                                                                   |
+| `max.cron.trigger(jobId)`           | Runs an existing job now. Needs the exact `cron.trigger:<jobId>` capability.                                                        |
 
 The tool schema lists active plugin read bindings and action verbs.
 
@@ -284,7 +284,7 @@ With a connected agent GitHub identity, declare a named query when the widget ne
       }
     ]
   },
-  "widget_code": "<pre id='runs'>Loading…</pre><script>aurotrone.data.query('main-ci').then(data=>{document.getElementById('runs').textContent=data.workflow_runs.map(run=>run.display_title+': '+(run.conclusion||run.status)).join('\\n')}).catch(error=>{document.getElementById('runs').textContent=String(error)});</script>"
+  "widget_code": "<pre id='runs'>Loading…</pre><script>max.data.query('main-ci').then(data=>{document.getElementById('runs').textContent=data.workflow_runs.map(run=>run.display_title+': '+(run.conclusion||run.status)).join('\\n')}).catch(error=>{document.getElementById('runs').textContent=String(error)});</script>"
 }
 ```
 
@@ -297,7 +297,7 @@ Approval shares the selected Actions fields with the widget and its session audi
 - The identity is the agent override, then the configured System identity, then native GitHub authentication. Check it in **Agent settings → Tools → GitHub account** (administrators: **Settings → Profile → GitHub accounts**). If it is unavailable, the request is blocked; reconnect it.
 - Direct fetches to `api.github.com` do not use the agent's login and share an anonymous quota.
 
-The flexible `aurotrone.data.read('github.actions.runs', params)` API needs general Gateway read access and an exact `github.actions.runs:owner/repo` tool grant. Session readers cannot use it, and the grant does not approve named queries. Parameters:
+The flexible `max.data.read('github.actions.runs', params)` API needs general Gateway read access and an exact `github.actions.runs:owner/repo` tool grant. Session readers cannot use it, and the grant does not approve named queries. Parameters:
 
 | Parameter             | Contract                                                                                                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -318,8 +318,8 @@ Reads are cached for about 30 seconds. After that, a read returns the last resul
 - Widgets run in an opaque origin with a restrictive Content Security Policy. They cannot read the Control UI or reach the Gateway directly. The iframe never gets `allow-same-origin`, even when the embed mode is `trusted`.
 - Inline widgets cannot make API connections. A pinned widget can fetch only the HTTPS origins that were declared and granted.
 - [`gateway.controlUi.embedSandbox`](/web/control-ui/chat#hosted-embeds) also applies. The default `scripts` tier allows interactive widgets; `strict` renders them without scripts.
-- One known gap is data leaving through [WebRTC data channels](https://github.com/aurotrone/aurotrone/blob/main/contributing/web/dashboard-architecture.md#modeled-residual-webrtc-data-channels). Only render widget code you are willing to run in this frame.
-- Aurotrone keeps at most 32 widgets per session (or per agent when there is no session). A new widget removes the oldest one.
+- One known gap is data leaving through [WebRTC data channels](https://github.com/max/Max/blob/main/contributing/web/dashboard-architecture.md#modeled-residual-webrtc-data-channels). Only render widget code you are willing to run in this frame.
+- Max keeps at most 32 widgets per session (or per agent when there is no session). A new widget removes the oldest one.
 
 ## Related
 

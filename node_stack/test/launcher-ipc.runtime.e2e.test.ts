@@ -14,9 +14,9 @@ it(
   "sends the launcher ready frame with an inherited compile cache",
   { timeout: 90_000 },
   async ({ signal }) => {
-    const home = tempDirs.make("aurotrone-launcher-ipc-");
+    const home = tempDirs.make("max-launcher-ipc-");
     const claim = await acquireTestPortBlock({ offsets: [0, 1, 2] });
-    const config = path.join(home, "aurotrone.json");
+    const config = path.join(home, "max.json");
     await fs.writeFile(
       config,
       JSON.stringify({
@@ -30,7 +30,7 @@ it(
       }),
     );
     const env = Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("MAX_")),
     );
     delete env.NODE_DISABLE_COMPILE_CACHE;
     delete env.NODE_OPTIONS;
@@ -43,10 +43,10 @@ it(
         env: {
           ...env,
           HOME: home,
-          AUROTRONE_STATE_DIR: path.join(home, "state"),
-          AUROTRONE_CONFIG_PATH: config,
-          AUROTRONE_LAUNCHER_IPC: "1",
-          AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "1",
+          MAX_STATE_DIR: path.join(home, "state"),
+          MAX_CONFIG_PATH: config,
+          MAX_LAUNCHER_IPC: "1",
+          MAX_RELEASE_LAUNCHER_FORWARDED: "1",
           NODE_COMPILE_CACHE: path.join(home, "inherited-cache"),
         },
         stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -68,7 +68,7 @@ it(
           message &&
           typeof message === "object" &&
           "type" in message &&
-          message.type === "aurotrone.ready"
+          message.type === "max.ready"
         ) {
           resolve(message);
         }
@@ -86,7 +86,7 @@ it(
         { once: true },
       );
       const message = await ready;
-      expect(message).toMatchObject({ type: "aurotrone.ready", buildId: expect.any(String) });
+      expect(message).toMatchObject({ type: "max.ready", buildId: expect.any(String) });
       expect(child.connected).toBe(true);
     } finally {
       terminateManagedChild(child, "SIGKILL");

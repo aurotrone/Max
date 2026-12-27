@@ -21,7 +21,7 @@ export function ComposerAddServerDialog(props: {
   let nameInput!: HTMLInputElement;
   return (
     <Show when={props.open}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         prop:initialFocus={() => nameInput}
         label={t("chat.composer.menu.addMcpServerTitle")}
         description={t("chat.composer.menu.addMcpServerDescription")}
@@ -71,7 +71,7 @@ export function ComposerAddServerDialog(props: {
             onCancel={props.onCancel}
           />
         </div>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }

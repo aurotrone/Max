@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { jsonResponse, withServer } from "aurotrone/plugin-sdk/test-env";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { jsonResponse, withServer } from "max/plugin-sdk/test-env";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildAzureSpeechProvider } from "./speech-provider.js";

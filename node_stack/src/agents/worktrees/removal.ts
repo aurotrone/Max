@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../../config/config.js";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../../config/config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { startGitOperationTiming } from "../../infra/git-operation-timing.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
@@ -123,7 +123,7 @@ export async function removeManagedWorktreeWithAllocation(
     assertExactStateOwner(record, params.exactState);
     const pending = await runGit(
       record.repoRoot,
-      ["show-ref", "--verify", "--quiet", `refs/aurotrone/removals/${record.id}`],
+      ["show-ref", "--verify", "--quiet", `refs/max/removals/${record.id}`],
       { signal: params.signal, beforeRun: params.commitGuard },
     );
     if (pending.code === 0) {
@@ -216,7 +216,7 @@ async function removeSettledManagedWorktree(
   input: RemoveWorktreeParams & WorktreeAllocationGuard & { claimToken: string },
   context: {
     env: NodeJS.ProcessEnv;
-    getConfig: () => AurotroneConfig;
+    getConfig: () => MaxConfig;
     snapshotRetentionMs: number;
   },
   timing: ReturnType<typeof startGitOperationTiming>,
@@ -271,7 +271,7 @@ async function removeSettledManagedWorktree(
   };
   timing?.markRemovalStage("preparation", "git");
   return await withManagedWorktreeGit({ record, env, getConfig, ...gitOptions }, async (git) => {
-    const pendingRef = `refs/aurotrone/removals/${record.id}`;
+    const pendingRef = `refs/max/removals/${record.id}`;
     const pending = await git.run(
       record.repoRoot,
       ["show-ref", "--verify", "--quiet", pendingRef],
@@ -299,7 +299,7 @@ async function removeSettledManagedWorktree(
       throw new WorktreeRemovalLockError(
         state.kind === "live" ? "busy" : "foreign-lock",
         state.kind === "live"
-          ? `worktree is locked by live Aurotrone pid ${state.pid}`
+          ? `worktree is locked by live Max pid ${state.pid}`
           : `worktree has a foreign lock${state.reason ? `: ${state.reason}` : ""}`,
       );
     }
@@ -312,7 +312,7 @@ async function removeSettledManagedWorktree(
       });
     }
     timing?.markRemovalStage("snapshot");
-    const retirementName = params.exactState ? `.aurotrone-retiring-${randomUUID()}` : undefined;
+    const retirementName = params.exactState ? `.max-retiring-${randomUUID()}` : undefined;
     let snapshotRef: string | undefined;
     let snapshotError: string | undefined;
     let exactStateDigest: string | undefined;
@@ -500,7 +500,7 @@ async function removeSettledManagedWorktree(
         await fs.rmdir(path.dirname(record.path)).catch(() => undefined);
         await finalizeGit(
           record.repoRoot,
-          ["update-ref", "-d", `refs/aurotrone/removals/${record.id}`, snapshot ?? head],
+          ["update-ref", "-d", `refs/max/removals/${record.id}`, snapshot ?? head],
           options,
         );
         options.beforeRun();

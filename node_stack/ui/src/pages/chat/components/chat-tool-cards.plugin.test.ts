@@ -55,7 +55,7 @@ it("passes raw Tool Search identity and live then terminal output to plugin repl
     },
   } as unknown as ApplicationContext;
   const provider = createSolidApplicationContextProvider(context);
-  const input = { id: "web_search", args: { query: "Aurotrone release notes" } };
+  const input = { id: "web_search", args: { query: "Max release notes" } };
   const card: ToolCard = {
     id: "search-release",
     callId: "search-release",

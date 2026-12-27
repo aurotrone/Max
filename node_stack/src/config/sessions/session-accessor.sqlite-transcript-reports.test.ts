@@ -3,7 +3,7 @@ import { symlink } from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it as baseIt, onTestFinished, vi } from "vitest";
 import { expectBytesEqual } from "../../../test/helpers/file-snapshots.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
@@ -21,15 +21,15 @@ import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-eve
 import { ACCESS_PROGRAM_FALLBACK_CUSTOM_TYPE } from "../../shared/access-program-notice.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendSessionTranscriptReport,
@@ -81,7 +81,7 @@ const selected = { customType: "status", content: body, details: { selected: tru
 const header = { type: "session", id: scope.sessionId, version: CURRENT_SESSION_VERSION };
 
 const statusReport = (content: string) => ({ customType: "status", content, display: true });
-const agentDatabase = () => openAurotroneAgentDatabase({ agentId: scope.agentId });
+const agentDatabase = () => openMaxAgentDatabase({ agentId: scope.agentId });
 const nativeDatabase = () => requireNativeSqliteDatabase(agentDatabase().db);
 const row = (db: DatabaseSync, sql: string) => db.prepare(sql).get(scope.sessionId);
 const textContent = (text: string, textSignature?: string) => [
@@ -116,10 +116,10 @@ const abortPartial = (
     ...overrides,
   });
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: [
     async ({ task: _task }, use) =>
-      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      withMaxTestState({ scenario: "minimal" }, async (state) => {
         setRuntimeConfigSnapshot({});
         await use(state);
       }),
@@ -135,7 +135,7 @@ const custom = (
 async function blockWriter() {
   const release = createDeferredCore();
   const admitted = createDeferredCore();
-  const blocker = runAurotroneAgentWriteAdmission({ agentId: scope.agentId }, async () => {
+  const blocker = runMaxAgentWriteAdmission({ agentId: scope.agentId }, async () => {
     admitted.resolve();
     await release.promise;
   });
@@ -153,7 +153,7 @@ async function seedReports() {
     messageEvent("root", null, { role: "user", content: body }),
     { type: "custom_message", id: "old", parentId: "root", ...statusReport(body) },
     { type: "custom_message", id: "selected", parentId: "old", ...selected, display: true },
-    messageEvent("assistant", "selected", { ...assistant, __aurotrone: { runId: "run" } }),
+    messageEvent("assistant", "selected", { ...assistant, __max: { runId: "run" } }),
     messageEvent("tail", "assistant", { role: "user", content: body }),
   ]);
 }
@@ -435,7 +435,7 @@ describe("SQLite report payload selection", () => {
     const options = { agentId: scope.agentId };
     const { release, blocker } = await blockWriter();
     const order: string[] = [];
-    const target = { ...scope, env: { AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR } };
+    const target = { ...scope, env: { MAX_STATE_DIR: process.env.MAX_STATE_DIR } };
     const report = appendSessionTranscriptReport(target, {
       kind: "custom",
       customTypes: ["status"],
@@ -445,8 +445,8 @@ describe("SQLite report payload selection", () => {
       },
     });
     target.sessionId = "successor";
-    target.env.AUROTRONE_STATE_DIR = state.path("successor-state");
-    const later = runAurotroneAgentWriteAdmission(options, () => {
+    target.env.MAX_STATE_DIR = state.path("successor-state");
+    const later = runMaxAgentWriteAdmission(options, () => {
       order.push("later write");
     });
     release.resolve();
@@ -462,7 +462,7 @@ describe("SQLite report payload selection", () => {
     const db = await seedReports();
     db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     const { path: databasePath } = agentDatabase();
-    await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+    await closeMaxAgentDatabaseByPathAsync(databasePath);
     const replacement = state.path("same-report.sqlite");
     const retired = state.path("retired-report.sqlite");
     copyFileSync(databasePath, replacement);
@@ -640,7 +640,7 @@ describe("SQLite report payload selection", () => {
     expect(events.at(-1)).toMatchObject({
       type: "message",
       parentId: "tail",
-      message: { idempotencyKey: "stopped-run:assistant", __aurotrone: { runId: "stopped-run" } },
+      message: { idempotencyKey: "stopped-run:assistant", __max: { runId: "stopped-run" } },
     });
 
     const partitions = [
@@ -653,7 +653,7 @@ describe("SQLite report payload selection", () => {
       }),
       partition("media-only", {
         content: [],
-        aurotroneDisplayContent: [{ type: "image", mimeType: "image/png", data: "synthetic" }],
+        maxDisplayContent: [{ type: "image", mimeType: "image/png", data: "synthetic" }],
       }),
       partition("nonterminal"),
       partition("same-text-other-run"),
@@ -665,7 +665,7 @@ describe("SQLite report payload selection", () => {
         ...message,
         responseId: `response-${name}`,
         idempotencyKey: `native-${name}:assistant`,
-        __aurotrone: {
+        __max: {
           runId: name === "same-text-other-run" ? `other-${runId}` : runId,
           mirrorOrigin: "codex-app-server",
           ...(name !== "nonterminal" ? { runTerminal: true } : {}),
@@ -679,7 +679,7 @@ describe("SQLite report payload selection", () => {
         ok: true,
         value: skipped
           ? { skipped: true }
-          : { skipped: false, append: { appended: true, message: { __aurotrone: { runId } } } },
+          : { skipped: false, append: { appended: true, message: { __max: { runId } } } },
       });
       const after = transcriptSnapshot(db);
       expect(onUpdate, name).toHaveBeenCalledTimes(skipped ? 0 : 1);

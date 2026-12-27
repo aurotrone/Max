@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { gatewayOriginScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import {
@@ -12,7 +12,7 @@ import {
   type MissingScopeErrorDetails,
 } from "../../packages/gateway-protocol/src/gateway-error-details.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   loadDeviceAuthTokenReadOnly,
   loadOriginDeviceTokenReadOnly,
@@ -222,7 +222,7 @@ export async function probeGateway(opts: {
   preparedSshTunnel?: GatewayClientOptions["preparedSshTunnel"];
   suppressStoredDeviceAuth?: boolean;
   auth?: GatewayProbeAuth;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   timeoutMs: number;
   preauthHandshakeTimeoutMs?: number;
   includeDetails?: boolean;

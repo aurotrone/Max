@@ -2,14 +2,14 @@ import { readBoundedResponseBytes } from "../../../lib/bounded-response.mjs";
 import { readPositiveIntEnv, readTcpPortEnv } from "../env-limits.mjs";
 
 const portText = process.env.PORT;
-const token = process.env.AUROTRONE_GATEWAY_TOKEN;
+const token = process.env.MAX_GATEWAY_TOKEN;
 const backendModel = process.env.MODEL_REF || "openai/gpt-5.4-mini";
 
-const timeoutSeconds = readPositiveIntEnv("AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180);
-const maxBodyBytes = readPositiveIntEnv("AUROTRONE_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES", 1048576);
+const timeoutSeconds = readPositiveIntEnv("MAX_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180);
+const maxBodyBytes = readPositiveIntEnv("MAX_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES", 1048576);
 
 if (!portText || !token) {
-  throw new Error("missing PORT/AUROTRONE_GATEWAY_TOKEN");
+  throw new Error("missing PORT/MAX_GATEWAY_TOKEN");
 }
 const port = readTcpPortEnv("PORT", portText);
 
@@ -33,10 +33,10 @@ try {
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
-        "x-aurotrone-model": backendModel,
+        "x-max-model": backendModel,
       },
       body: JSON.stringify({
-        model: "aurotrone",
+        model: "max",
         stream: false,
         messages: [
           {

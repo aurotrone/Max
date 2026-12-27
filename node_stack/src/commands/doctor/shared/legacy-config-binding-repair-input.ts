@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds } from "../../../agents/agent-roster.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
-export function resolveChannelAccountBindingRepairInput(cfg: AurotroneConfig) {
+export function resolveChannelAccountBindingRepairInput(cfg: MaxConfig) {
   const agentIds = new Set(listAgentIds(cfg));
   const bindings = cfg.bindings === undefined ? [] : cfg.bindings;
   if (

@@ -11,7 +11,7 @@ import fs from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import { parseBooleanValue } from "../utils/boolean.js";
 
-const CHILD_OOM_SCORE_ADJ_ENV_KEY = "AUROTRONE_CHILD_OOM_SCORE_ADJ";
+const CHILD_OOM_SCORE_ADJ_ENV_KEY = "MAX_CHILD_OOM_SCORE_ADJ";
 export const OOM_SCORE_WRAP_SHELL = "/bin/sh";
 export const OOM_SCORE_WRAP_SCRIPT =
   '{ echo 1000 > /proc/self/oom_score_adj; } 2>/dev/null; exec "$0" "$@"';

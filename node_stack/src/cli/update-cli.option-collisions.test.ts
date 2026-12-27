@@ -53,15 +53,15 @@ const run = (args: string | string[]) =>
     argv: ["update", ...(typeof args === "string" ? args.split(" ") : args)],
   });
 const adoptionArgs =
-  "adopt-immutable --root /opt/example --service example.service --account aurotrone --state-dir /var/lib/example --config /etc/example/aurotrone.json --runtime /usr/bin/node";
+  "adopt-immutable --root /opt/example --service example.service --account max --state-dir /var/lib/example --config /etc/example/max.json --runtime /usr/bin/node";
 const adoptionOptions = {
   root: "/opt/example",
   service: {
     unit: "example.service",
     scope: "system",
-    account: "aurotrone",
+    account: "max",
     stateDir: "/var/lib/example",
-    configPath: "/etc/example/aurotrone.json",
+    configPath: "/etc/example/max.json",
     profile: null,
   },
   runtime: "/usr/bin/node",
@@ -188,7 +188,7 @@ it.each`
   ${"--no-restart cleanup"}             | ${expect.stringContaining("is not supported")}
   ${"--accept-capabilities cleanup"}    | ${expect.stringContaining("is not supported")}
   ${"--reapply-local-overrides status"} | ${expect.stringContaining("--reapply-local-overrides is not supported")}
-  ${"--dry-run repair"}                 | ${"--dry-run is not supported for `aurotrone update repair`. Run `aurotrone update --dry-run` instead."}
+  ${"--dry-run repair"}                 | ${"--dry-run is not supported for `max update repair`. Run `max update --dry-run` instead."}
   ${`--sha ${sha} status`}              | ${expect.stringContaining("--sha is supported only")}
   ${"--drain-timeout 30 status"}        | ${expect.stringContaining("--drain-timeout is supported only")}
 `("rejects $args before invoking an update action", async ({ args, expected }: Invocation) => {

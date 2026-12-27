@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   inspectAcpSessionClaimsForDoctor,
   updateAcpSessionIdentityForDoctor,
@@ -23,7 +23,7 @@ import {
   dedupeSessionStoreTargetsBySqliteTarget,
   type SessionStoreTarget as DoctorSessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pluginStatePublication } from "../plugin-state/plugin-state-publication.js";
 import { runWriteTransaction } from "../plugin-state/plugin-state-store.database.js";
 import {
@@ -50,7 +50,7 @@ import type {
   PluginDoctorStateMigrationContext,
 } from "../plugins/doctor-contract-module.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   readDeferredPluginSessionImport,
   resolveVerifiedSessionSource,
@@ -72,7 +72,7 @@ type SessionSourceEvidence = { imported: boolean; sessionIds: ReadonlySet<string
 function hasUnimportedSessionIdentity(params: {
   agentId: string;
   sessionId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   cache: Map<string, SessionSourceEvidence>;
 }): boolean {
@@ -159,7 +159,7 @@ function hasUnimportedSessionIdentity(params: {
 
 function resolveDoctorSessionIdentityEvidence(params: {
   cache: SessionStoreTargetsReadCache;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   requests: readonly { agentId: string; sessionId: string }[];
   targetsByAgent: Map<string, readonly DoctorSessionStoreTarget[] | null>;
@@ -325,7 +325,7 @@ async function repairPluginStateEntriesForDoctor(params: {
     return { changes: [], warnings: [] };
   }
   authority.assertCurrent();
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const identity = readDatabasePathIdentitySync(databasePath);
   const assertCurrent = () => {
     authority.assertCurrent();
@@ -394,7 +394,7 @@ async function repairPluginStateEntriesForDoctor(params: {
 export function createPluginDoctorStateMigrationContext(params: {
   pluginId: string;
   env: NodeJS.ProcessEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   repairAuthority?: PluginDoctorRepairAuthority;
   trustedForDurableStores?: boolean;
   channelIngress?: PluginDoctorChannelIngressAccessOptions;

@@ -27,15 +27,15 @@ describe("qa channel transport", () => {
         "qa-channel": {
           enabled: true,
           baseUrl: "http://127.0.0.1:43123",
-          botUserId: "aurotrone",
-          botDisplayName: "Aurotrone QA",
+          botUserId: "max",
+          botDisplayName: "Max QA",
           allowFrom: ["*"],
           pollTimeoutMs: 250,
         },
       },
       messages: {
         visibleReplies: "automatic",
-        groupChat: { mentionPatterns: ["\\b@?aurotrone\\b"], visibleReplies: "automatic" },
+        groupChat: { mentionPatterns: ["\\b@?max\\b"], visibleReplies: "automatic" },
       },
     });
   });

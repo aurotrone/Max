@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getSpawnBroker } from "../../process/spawn-broker/context.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -26,7 +26,7 @@ afterEach(disposeAllSessionMcpRuntimes);
 it.skipIf(process.platform === "win32").each(["app-server", "cli"] as const)(
   "%s native MCP discovery keeps prepared servers usable until session end and retires excluded discovery servers",
   async (adapter) => {
-    const workspaceDir = tempDirs.make("aurotrone-mcp-discovery-");
+    const workspaceDir = tempDirs.make("max-mcp-discovery-");
     const pidPath = path.join(workspaceDir, "children.jsonl");
     const serverPath = path.join(workspaceDir, "server.mjs");
     await fs.writeFile(pidPath, "");
@@ -58,14 +58,14 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         });
     };
     const sessions: string[] = [];
-    await withEnvAsync({ AUROTRONE_STATE_DIR: workspaceDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: workspaceDir }, async () => {
       try {
         for (const denied of [false, false, false, true]) {
           const sessionId = `${adapter}-discovery-${sessions.length}`;
           sessions.push(sessionId);
           const before = (await children()).length;
           const expectedServers = denied ? [] : ["alpha", "beta"];
-          const config: AurotroneConfig = {
+          const config: MaxConfig = {
             plugins: { enabled: false },
             agents: {
               entries: {

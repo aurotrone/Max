@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { formatErrorMessage as formatToolErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { computeBackoffSchedule, sleepWithAbort } from "@aurotrone/retry";
+import { formatErrorMessage as formatToolErrorMessage } from "@max/normalization-core/error-coercion";
+import { computeBackoffSchedule, sleepWithAbort } from "@max/retry";
 import { getRuntimeConfig } from "../../config/config.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
@@ -33,7 +33,7 @@ import { parseCronRunScopeSuffix } from "../../sessions/session-key-utils.js";
 import { runOutsideAsyncWorkScope } from "../../shared/async-work-scope.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { monotonicNow } from "../../shared/monotonic-time.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import { normalizeMessageChannel } from "../../utils/message-channel-core.js";
@@ -273,7 +273,7 @@ async function createMediaGenerationTaskRun(
       throw new Error("Review-before-delivery requires a durable chat session");
     }
     const deliveryQueueContext = requesterTranscript
-      ? captureAurotroneStateWorkerContext()
+      ? captureMaxStateWorkerContext()
       : undefined;
     const task = createMediaGenerationOperation({
       taskId: runId,

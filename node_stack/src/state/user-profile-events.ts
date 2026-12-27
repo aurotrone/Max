@@ -5,14 +5,14 @@ import { getAdmittedSqlSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
-import { isStateSchemaVersionAtLeast } from "./aurotrone-state-db-admission.js";
-import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
+import { isStateSchemaVersionAtLeast } from "./max-state-db-admission.js";
+import type { MaxStateDatabaseReadAdmission } from "./max-state-db-async-lifecycle.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseLifecycleListener,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "./aurotrone-state-db-cache.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseLifecycleListener,
+  registerMaxStateDatabaseAsyncResource,
+} from "./max-state-db-cache.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import {
   prepareProfileAuthorityRead,
   readProfileAuthority,
@@ -48,7 +48,7 @@ type ProfileAuthorityBinding = (() => boolean) & {
   readonly transferable: ProfileAuthorityDescriptor;
 };
 type ProfileAuthorityStore = {
-  admission: AurotroneStateDatabaseReadAdmission;
+  admission: MaxStateDatabaseReadAdmission;
   identityKey: string;
   lifetime: { revision: BigInt64Array<SharedArrayBuffer>; epoch: bigint };
   generation: Int32Array<SharedArrayBuffer>;
@@ -84,7 +84,7 @@ function isAuthorityStoreCurrent(store: ProfileAuthorityStore): boolean {
   return changes.authorityStores.get(store.admission.coordinationKey) === store;
 }
 
-function authorityStore(admission: AurotroneStateDatabaseReadAdmission): ProfileAuthorityStore {
+function authorityStore(admission: MaxStateDatabaseReadAdmission): ProfileAuthorityStore {
   let store = changes.authorityStores.get(admission.coordinationKey);
   if (store && !isAuthorityStoreCurrent(store)) {
     store = undefined;
@@ -128,16 +128,16 @@ function observeAuthorityLifecycle(): void {
     return;
   }
   changes.authorityLifecycleRegistered = true;
-  registerAurotroneStateDatabaseAsyncResource({
+  registerMaxStateDatabaseAsyncResource({
     async close(identity) {
       retireAuthorityStores(identity?.key);
     },
   });
-  registerAurotroneStateDatabaseLifecycleListener((event) => {
+  registerMaxStateDatabaseLifecycleListener((event) => {
     if (event.kind === "opened") {
       changes.authorityHandles.set(
         event.database.db,
-        authorityStore(captureAurotroneStateDatabaseReadAdmission(event.database.path)),
+        authorityStore(captureMaxStateDatabaseReadAdmission(event.database.path)),
       );
     } else if (event.identity) {
       retireAuthorityStores(event.identity.key);
@@ -191,7 +191,7 @@ function authorityDescriptor(
 }
 
 function authorityBinding(
-  admission: AurotroneStateDatabaseReadAdmission,
+  admission: MaxStateDatabaseReadAdmission,
   store: ProfileAuthorityStore,
   descriptor: ProfileAuthorityDescriptor,
 ): ProfileAuthorityBinding {
@@ -244,7 +244,7 @@ export function publishUserProfileModelAccountLinksChange(
 }
 
 export function captureUserProfileModelAccountLinksAuthority(
-  admission: AurotroneStateDatabaseReadAdmission,
+  admission: MaxStateDatabaseReadAdmission,
   profileId: string,
 ): ProfileAuthorityBinding {
   observeAuthorityLifecycle();
@@ -316,7 +316,7 @@ function fenceAuthorityEntries(
 }
 
 export function fenceUserProfileModelAccountLinks(
-  admission: AurotroneStateDatabaseReadAdmission,
+  admission: MaxStateDatabaseReadAdmission,
   profileId: string,
 ): { settle: (known: boolean) => void } {
   observeAuthorityLifecycle();
@@ -397,7 +397,7 @@ function publishAuthorityStoreChange(
 }
 
 export function fenceUserProfileMutationAuthority(
-  admission: AurotroneStateDatabaseReadAdmission,
+  admission: MaxStateDatabaseReadAdmission,
   changed: UserProfileMutationChanges,
 ): { settle: (known: boolean) => void } {
   observeAuthorityLifecycle();
@@ -427,7 +427,7 @@ export function fenceUserProfileMutationAuthority(
 }
 
 export async function captureUserProfileAuthorityRead(
-  admission: AurotroneStateDatabaseReadAdmission,
+  admission: MaxStateDatabaseReadAdmission,
   subject?: string,
   dependency: "authority" | "identity" = "authority",
 ) {

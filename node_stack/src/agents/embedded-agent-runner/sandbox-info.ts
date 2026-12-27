@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ExecElevatedDefaults, ExecToolDefaults } from "../bash-tools.js";
 import { withPreparedExecDefaults } from "../exec-defaults.preparation.js";
 import type { resolveSandboxContext } from "../sandbox/context.js";
@@ -47,7 +47,7 @@ export function resolveEmbeddedFullAccessState(params: {
 
 export async function resolveEmbeddedSandboxInfoExecPolicy(
   params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     sessionKey?: string;
     permissionMode?: SessionEntry["permissionMode"];

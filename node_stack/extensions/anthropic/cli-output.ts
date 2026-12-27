@@ -1,12 +1,12 @@
 import type {
   CliBackendParseJsonlEvent,
   CliBackendParseJsonlLifecycleEvent,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { findCodeRegions, isInsideCode, type CodeRegion } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/cli-backend";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { findCodeRegions, isInsideCode, type CodeRegion } from "max/plugin-sdk/text-chunking";
 
 const CLAUDE_RAW_TOOL_OUTPUT_ERROR =
-  "Claude CLI returned malformed tool output (invalid request format): raw tool protocol appeared as assistant text. Aurotrone refused to persist or deliver it.";
+  "Claude CLI returned malformed tool output (invalid request format): raw tool protocol appeared as assistant text. Max refused to persist or deliver it.";
 
 export function classifyClaudeCliErrorCode(message: string): string | undefined {
   return /Failed to refresh OAuth token: another Claude Code process is refreshing it or exited mid-refresh\b/i.test(

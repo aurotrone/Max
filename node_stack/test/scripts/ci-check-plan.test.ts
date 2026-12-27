@@ -57,7 +57,7 @@ function selectLint(
     mode: mode === "full" ? "full" : "selected",
     extensionRoots: roots,
     reasons: Object.fromEntries(roots.map((root) => [root, ["changed owner"]])),
-    fullReasons: mode === "full" ? ["AUROTRONE_CI_EXTENSION_LINT_FULL"] : [],
+    fullReasons: mode === "full" ? ["MAX_CI_EXTENSION_LINT_FULL"] : [],
   });
   return roots;
 }
@@ -79,7 +79,7 @@ const createPlan = (overrides: Partial<CiCheckPlanInput>) =>
 type WorkflowContext = Parameters<typeof evaluateWorkflowExpression>[1];
 const prContext = (overrides: Partial<WorkflowContext>): WorkflowContext => ({
   eventName: "pull_request",
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runAttempt: 1,
   ...overrides,
 });
@@ -123,7 +123,7 @@ function materializePlan(runnerProfile: string, rows: number, changedBaseRef?: s
   const context = prContext({ preflightOutputs: { check_plan_input_json: JSON.stringify(input) } });
   const run = runStep(step, context, process.cwd(), {
     GITHUB_OUTPUT: output,
-    AUROTRONE_CI_CHECK_PLAN_INPUT_JSON: step.env.AUROTRONE_CI_CHECK_PLAN_INPUT_JSON,
+    MAX_CI_CHECK_PLAN_INPUT_JSON: step.env.MAX_CI_CHECK_PLAN_INPUT_JSON,
   });
   return { run, outputs: existsSync(output) ? readWorkflowOutputs(output) : {} };
 }

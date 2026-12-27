@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it as baseIt, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../infra/node-sqlite.js";
@@ -14,13 +14,13 @@ import {
 } from "../infra/state-migrations.shared-auth-store.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxAgentDatabasesForTest,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { resolveAgentDir } from "./agent-scope.js";
 import { refreshAuthProfileFileState } from "./auth-profiles/file-state.js";
 import { resolveAuthProfileOrder } from "./auth-profiles/order.js";
@@ -94,7 +94,7 @@ function seedAsync(agentDir: string, profileId: string, key: string) {
 
 const it = baseIt.extend<{ auth: { agentDir: string; stateDir: string } }>({
   auth: async ({ task }, use) =>
-    withAgentDirEnv(`aurotrone-auth-${task.id}-`, (agentDir, stateDir) =>
+    withAgentDirEnv(`max-auth-${task.id}-`, (agentDir, stateDir) =>
       use({ agentDir, stateDir }),
     ),
 });
@@ -186,9 +186,9 @@ it("persists fresh shared auth through the shared adapter", async ({ auth: { age
     profiles: [{ profileId: "openai:default", credential: apiKeyCredential("sk-shared") }],
     order: { openai: ["openai:default"] },
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   {
-    using database = new DatabaseSync(resolveAurotroneStateSqlitePath());
+    using database = new DatabaseSync(resolveMaxStateSqlitePath());
     expect(sharedValue(database, "authProfiles.store")).toEqual(expect.any(String));
     expect(sharedValue(database, "authProfiles.state")).toEqual(expect.any(String));
     expect(sharedValue(database, "auth.sharedStore")).toBe(
@@ -250,7 +250,7 @@ it("persists fresh shared auth through the shared adapter", async ({ auth: { age
 it("keeps borrowed auth reads lazy and propagates native state errors", ({
   auth: { agentDir },
 }) => {
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "main",
     path: resolveAuthProfileDatabasePath(agentDir),
   });
@@ -303,7 +303,7 @@ it("tracks Doctor ownership", async ({ auth: { agentDir, stateDir } }) => {
 it("keeps legacy ownership while cleanup is pending", async ({ auth: { agentDir } }) => {
   const sourcePath = resolveAuthProfileDatabasePath(agentDir);
   writeConfigMachineState("test.seed", true);
-  const sharedDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  const sharedDatabase = new DatabaseSync(resolveMaxStateSqlitePath());
   sharedDatabase.exec(`INSERT INTO migration_runs (id, started_at, finished_at, status, report_json)
     VALUES ('shared-auth-pending', 1, NULL, 'copied', '{}')`);
   sharedDatabase
@@ -319,7 +319,7 @@ it("keeps legacy ownership while cleanup is pending", async ({ auth: { agentDir 
     .run(sourcePath);
   sharedDatabase.close();
   await upsert(agentDir, "sk-after-crash");
-  using after = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  using after = new DatabaseSync(resolveMaxStateSqlitePath());
   expect(sharedValue(after, "auth.sharedStore")).toBeUndefined();
   expect(sharedValue(after, "authProfiles.store")).toBeUndefined();
   expect(inspectStore(agentDir).status).toBe("readable");
@@ -343,7 +343,7 @@ it("keeps legacy ownership when inspection fails", async ({ auth: { agentDir } }
   }
 
   expect(sourceInspectionFailed).toBe(true);
-  using sharedDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  using sharedDatabase = new DatabaseSync(resolveMaxStateSqlitePath());
   expect(sharedValue(sharedDatabase, "auth.sharedStore")).toBeUndefined();
   expect(inspectStore(agentDir).status).toBe("readable");
 });
@@ -374,7 +374,7 @@ it("serves SQLite credentials despite a retired source", async ({ auth: { agentD
 
 it("rejects newer databases without the auth table", async ({ auth: { agentDir } }) => {
   const database = new DatabaseSync(resolveAuthProfileDatabasePath(agentDir));
-  database.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION + 1};`);
+  database.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION + 1};`);
   database.close();
 
   expect(inspectStore(agentDir)).toEqual({ status: "unreadable" });
@@ -426,7 +426,7 @@ it("refreshes schema classifications after owner changes", async ({ auth: { agen
 
 it("waits for rollback-journal contention before reading", async ({ auth: { agentDir } }) => {
   saveAuthProfileStore(apiKeyStore("sk-test"), agentDir);
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 
   const databasePath = resolveAuthProfileDatabasePath(agentDir);
   const setup = new DatabaseSync(databasePath);
@@ -491,7 +491,7 @@ it("respects custom agent IDs", async ({ auth: { agentDir: envAgentDir } }) => {
 
   saveAuthProfileStore(apiKeyStore("sk-test"), agentDir);
 
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "coder",
     path: resolveAuthProfileDatabasePath(agentDir),
   });

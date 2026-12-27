@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolvePluginUpdateSelection } from "../cli/plugins-update-selection.js";
 import type { PluginInstallRecord as InstallRecord } from "../config/types.plugins.js";
@@ -24,11 +24,11 @@ vi.mock("../infra/aurohub-packages.js", () => ({
   resolveLatestVersionFromPackage: vi.fn(),
 }));
 
-const hubPackage = "@aurotrone/whatsapp";
+const hubPackage = "@max/whatsapp";
 const hubSpec = (tag = "") => `aurohub:${hubPackage}${tag ? `@${tag}` : ""}`;
 
 function npmRecord(version: string, patch: Partial<InstallRecord> = {}): InstallRecord {
-  const resolvedName = patch.resolvedName ?? "@aurotrone/whatsapp";
+  const resolvedName = patch.resolvedName ?? "@max/whatsapp";
   return {
     source: "npm",
     spec: `${resolvedName}@latest`,
@@ -52,7 +52,7 @@ function firstDrift(report: ReturnType<typeof detectDrift>) {
   return expectDefined(report.drifts[0], "detected plugin drift");
 }
 
-function expectRegistryLookup(name = "@aurotrone/whatsapp") {
+function expectRegistryLookup(name = "@max/whatsapp") {
   expect(fetchAuroHubPackageDetail).toHaveBeenCalledWith({ name, baseUrl: "https://aurohub.ai" });
 }
 
@@ -71,18 +71,18 @@ it("reports only active, unpinned cohort mismatches in plugin order", () => {
     gatewayVersion: "2026.5.4-1",
     installRecords: {
       whatsapp: npmRecord("2026.5.4"),
-      discord: npmRecord("2026.5.4-1", { resolvedName: "@aurotrone/discord" }),
+      discord: npmRecord("2026.5.4-1", { resolvedName: "@max/discord" }),
       slack: npmRecord("2026.5.3", {
-        resolvedName: "@aurotrone/slack",
+        resolvedName: "@max/slack",
         resolvedVersion: undefined,
         version: "2026.5.3",
       }),
-      matrix: npmRecord("2026.5.3", { resolvedName: "@aurotrone/matrix" }),
-      telegram: npmRecord("2026.5.3", { resolvedName: "@aurotrone/telegram" }),
-      brave: { source: "npm", spec: "@aurotrone/brave-plugin@latest" },
-      "wecom-aurotrone-plugin": npmRecord("2026.5.6", {
-        resolvedName: "@wecom/wecom-aurotrone-plugin",
-        spec: "@wecom/wecom-aurotrone-plugin@2026.5.6",
+      matrix: npmRecord("2026.5.3", { resolvedName: "@max/matrix" }),
+      telegram: npmRecord("2026.5.3", { resolvedName: "@max/telegram" }),
+      brave: { source: "npm", spec: "@max/brave-plugin@latest" },
+      "wecom-max-plugin": npmRecord("2026.5.6", {
+        resolvedName: "@wecom/wecom-max-plugin",
+        spec: "@wecom/wecom-max-plugin@2026.5.6",
       }),
     },
     config: { plugins: { entries: { telegram: { enabled: false }, slack: { enabled: true } } } },
@@ -97,31 +97,31 @@ describe("resolvePluginVersionDriftTargets", () => {
 
   function driftReport(
     gatewayVersion = "2026.7.1-2",
-    spec = "@aurotrone/brave-plugin@2026.7.1-beta.2",
+    spec = "@max/brave-plugin@2026.7.1-beta.2",
   ) {
     return detectDrift({
       gatewayVersion,
       installRecords: {
-        brave: npmRecord("2026.7.1-beta.2", { resolvedName: "@aurotrone/brave-plugin", spec }),
+        brave: npmRecord("2026.7.1-beta.2", { resolvedName: "@max/brave-plugin", spec }),
       },
     });
   }
 
   it.each([
-    { version: "2026.7.1", command: "aurotrone plugins update @aurotrone/brave-plugin@2026.7.1" },
+    { version: "2026.7.1", command: "max plugins update @max/brave-plugin@2026.7.1" },
     { version: null, error: "HTTP 404", command: undefined },
     { version: "2026.7.1-2", command: undefined },
   ])("repairs confirmed npm cohorts: $version", async ({ command, ...result }) => {
     vi.mocked(fetchNpmPackageTargetStatus).mockResolvedValue({ nodeEngine: null, ...result });
     const entry = firstDrift(await resolveTargets(driftReport()));
     expect(fetchNpmPackageTargetStatus).toHaveBeenCalledWith({
-      packageName: "@aurotrone/brave-plugin",
+      packageName: "@max/brave-plugin",
       target: "2026.7.1",
     });
     if (!command) {
       expect(entry.targetResolution).toMatchObject({
         status: "unresolved",
-        packageName: "@aurotrone/brave-plugin",
+        packageName: "@max/brave-plugin",
         requestedTarget: "2026.7.1",
         error: expect.stringContaining(result.error ?? JSON.stringify(result.version)),
       });
@@ -132,8 +132,8 @@ describe("resolvePluginVersionDriftTargets", () => {
   it("does not query npm for non-release cohorts or floating installs", async () => {
     const invalid = await resolveTargets(driftReport("unknown"));
     expect(repairCommand(firstDrift(invalid))).toBeUndefined();
-    const floating = await resolveTargets(driftReport("2026.7.1", "@aurotrone/brave-plugin@latest"));
-    expect(repairCommand(firstDrift(floating))).toBe("aurotrone plugins update brave");
+    const floating = await resolveTargets(driftReport("2026.7.1", "@max/brave-plugin@latest"));
+    expect(repairCommand(firstDrift(floating))).toBe("max plugins update brave");
     expect(fetchNpmPackageTargetStatus).not.toHaveBeenCalled();
   });
 });
@@ -184,7 +184,7 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
       installed: "2026.9.3+hotfix.1",
       latest: "2026.9.3+hotfix.2",
       resolution: expect.objectContaining({ status: "resolved", version: "2026.9.3+hotfix.2" }),
-      command: "aurotrone plugins update whatsapp",
+      command: "max plugins update whatsapp",
     },
   ])("AuroHub $installed -> $latest", async ({ installed, latest, resolution, lag, command }) => {
     vi.mocked(resolveLatestVersionFromPackage).mockReturnValue(latest);
@@ -198,9 +198,9 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
   });
 
   it.each([
-    { spec: "aurohub:@aurotrone/slack", aurohubPackage: "@aurotrone/slack" },
-    { spec: "aurohub:@aurotrone/slack", aurohubPackage: undefined },
-    { spec: undefined, aurohubPackage: "@aurotrone/slack" },
+    { spec: "aurohub:@max/slack", aurohubPackage: "@max/slack" },
+    { spec: "aurohub:@max/slack", aurohubPackage: undefined },
+    { spec: undefined, aurohubPackage: "@max/slack" },
   ])("resolves recorded AuroHub identities: %j", async (identity) => {
     const entry = await hubEntry("2026.9.3", {
       pluginId: "slack",
@@ -208,10 +208,10 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
       aurohubChannel: "official",
       aurohubUrl: "https://aurohub.ai",
     });
-    expectRegistryLookup("@aurotrone/slack");
+    expectRegistryLookup("@max/slack");
     expect(entry.targetResolution).toMatchObject({
       status: "registry-current",
-      packageName: "@aurotrone/slack",
+      packageName: "@max/slack",
       version: "2026.9.3",
     });
   });
@@ -221,13 +221,13 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
     { aurohubChannel: "community" },
     { resolvedName: "@vendor/slack" },
     { aurohubPackage: "@vendor/slack" },
-    { spec: undefined, aurohubPackage: undefined, resolvedSpec: "aurohub:@aurotrone/slack" },
+    { spec: undefined, aurohubPackage: undefined, resolvedSpec: "aurohub:@max/slack" },
   ])("rejects untrusted AuroHub identities: %j", async (overrides) => {
     const report = await resolveTargets(
       hubReport("2026.9.3", {
         pluginId: "slack",
-        spec: "aurohub:@aurotrone/slack",
-        aurohubPackage: "@aurotrone/slack",
+        spec: "aurohub:@max/slack",
+        aurohubPackage: "@max/slack",
         aurohubChannel: "official",
         aurohubUrl: "https://aurohub.ai",
         ...overrides,
@@ -238,7 +238,7 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
   });
 
   it("prefers the recorded registry to the environment", async () => {
-    await withEnvAsync({ AUROTRONE_AUROHUB_URL: "https://alternate.example.test" }, async () => {
+    await withEnvAsync({ MAX_AUROHUB_URL: "https://alternate.example.test" }, async () => {
       const entry = await hubEntry("2026.9.3", {
         aurohubUrl: "https://aurohub.ai",
         aurohubChannel: "official",
@@ -263,8 +263,8 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
     const entry = firstDrift(report);
     expect(entry.targetResolution).toEqual(hubTarget({ status: "resolved", version: "2026.9.3" }));
     const command = repairCommand(entry);
-    expect(command).toBe("aurotrone plugins update whatsapp");
-    const rawId = expectDefined(command, "repair command").replace("aurotrone plugins update ", "");
+    expect(command).toBe("max plugins update whatsapp");
+    const rawId = expectDefined(command, "repair command").replace("max plugins update ", "");
     const selectorInput = {
       installs: installRecords,
       rawIds: [rawId, "whatsapp-alias"],
@@ -281,7 +281,7 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
       officialPackageName: entry.aurohubPackage,
       coreVersion: entry.gatewayVersion,
     });
-    expect(specs.installSpec).toBe("aurohub:@aurotrone/whatsapp");
+    expect(specs.installSpec).toBe("aurohub:@max/whatsapp");
     for (const rejectedId of ["whatsapp", "whatsapp-alias"]) {
       expect(
         resolvePluginUpdateSelection({
@@ -306,7 +306,7 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
   ])("withholds repair while a newer AuroHub beta is selected: %s %j", async (...args) => {
     vi.mocked(fetchAuroHubPackageDetail).mockResolvedValue({
       package: {
-        name: "@aurotrone/whatsapp",
+        name: "@max/whatsapp",
         displayName: "WhatsApp",
         family: "code-plugin",
         channel: "official",
@@ -329,7 +329,7 @@ describe("resolvePluginVersionDriftTargets for AuroHub installs", () => {
     async (compatibility) => {
       vi.mocked(fetchAuroHubPackageDetail).mockResolvedValue({
         package: {
-          name: "@aurotrone/whatsapp",
+          name: "@max/whatsapp",
           displayName: "WhatsApp",
           family: "code-plugin",
           channel: "official",
@@ -375,14 +375,14 @@ it("prefers the parsed exact npm spec package over inconsistent drift metadata",
       installedVersion: "2026.6.9",
       gatewayVersion: "2026.6.10-beta.1",
       source: "npm",
-      packageName: "@aurotrone/other-plugin",
-      spec: "@aurotrone/brave-plugin@2026.6.9",
+      packageName: "@max/other-plugin",
+      spec: "@max/brave-plugin@2026.6.9",
       targetResolution: {
         status: "resolved",
-        packageName: "@aurotrone/brave-plugin",
+        packageName: "@max/brave-plugin",
         requestedTarget: "2026.6.10-beta.1",
         version: "2026.6.10-beta.1",
       },
     }),
-  ).toBe("aurotrone plugins update @aurotrone/brave-plugin@2026.6.10-beta.1");
+  ).toBe("max plugins update @max/brave-plugin@2026.6.10-beta.1");
 });

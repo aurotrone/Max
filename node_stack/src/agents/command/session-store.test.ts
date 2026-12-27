@@ -5,7 +5,7 @@ import {
   isSessionEntryDataSql,
   observeHostDataSql,
 } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions.js";
 import { contextBudgetStatusFixture } from "../../config/sessions/context-budget.test-support.js";
 import {
@@ -38,7 +38,7 @@ const { loadSessionEntry } = sessionAccessor;
 
 vi.mock("../model-selection.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../model-selection.js")>()),
-  isCliProvider: (provider: string, _cfg?: AurotroneConfig) =>
+  isCliProvider: (provider: string, _cfg?: MaxConfig) =>
     ["claude-cli", "codex-cli", "google-gemini-cli"].includes(provider.trim().toLowerCase()),
   normalizeProviderId: (provider: string) => provider.trim().toLowerCase(),
 }));
@@ -222,7 +222,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
     },
     {
       label: "failed started provider",
-      harness: "aurotrone",
+      harness: "max",
       cli: false,
       usage: undefined,
       started: true,
@@ -232,7 +232,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
     },
     {
       label: "failure before provider start",
-      harness: "aurotrone",
+      harness: "max",
       cli: false,
       usage: undefined,
       started: false,
@@ -514,7 +514,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
             openai: { baseUrl: "https://api.openai.com/v1", models: [model] },
           },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       agentDir,
       sessionKey: costKey,
       result: runResult({ usage: { input: 1_000_000, output: 1_000_000 } }),
@@ -531,7 +531,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
       elevatedLevel: "full",
       inheritedToolAllow: ["exec"],
       sendPolicy: "allow",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
     });
     const concurrent: SessionEntry = {
       ...stale,
@@ -697,7 +697,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
     const visible = {
       modelProvider: "anthropic",
       model: "claude-opus-4-6",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       contextTokens: 1_000_000,
       cliSessionBindings: { "claude-cli": { sessionId: "existing-cli-session" } },
       cliSessionIds: { "claude-cli": "existing-cli-session" },

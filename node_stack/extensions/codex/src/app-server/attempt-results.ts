@@ -1,5 +1,5 @@
-import type { AgentHarnessAttemptTimeout } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptTimeout } from "max/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import type { CodexSystemPromptReport } from "./attempt-context.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { attemptTerminal, type EmbeddedRunAttemptResult } from "./attempt-terminal.js";
@@ -27,7 +27,7 @@ export function buildCodexAppServerPromptTimeoutOutcome(
     message:
       (timeout.kind === "execution"
         ? "Codex reached the configured execution time limit. Some work may already have been performed; verify the current state before continuing."
-        : "Codex finished its turn, but Aurotrone could not finish processing the result. Some work may already have been performed; verify the current state before continuing.") +
+        : "Codex finished its turn, but Max could not finish processing the result. Some work may already have been performed; verify the current state before continuing.") +
       details,
     replayInvalid: true,
     livenessState: "abandoned",

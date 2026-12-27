@@ -32,7 +32,7 @@ assert(values["event-lookup"] === "scan" || values["event-lookup"] === "indexed"
 assert(values["state-dir"], "Pass a new isolated --state-dir");
 const stateDir = path.resolve(values["state-dir"]);
 mkdirSync(stateDir, { mode: 0o700 });
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 writeFileSync(configPath, JSON.stringify({ plugins: { enabled: false } }));
 process.env = createGatewayBenchEnv(stateDir, configPath, { startupTrace: false });
 const iterations = parseStrictIntegerOption({

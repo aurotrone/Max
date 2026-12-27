@@ -2,12 +2,12 @@ import {
   addGatewayClientOptions,
   callGatewayFromCli,
   type GatewayRpcOpts,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { z } from "zod";
 import { periodSchema } from "./periods.js";
 
-type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<MaxPluginApi["registerCli"]>[0]>[0];
 
 function request(method: string, options: GatewayRpcOpts, params: unknown): Promise<unknown> {
   return callGatewayFromCli(`team-reports.${method}`, options, params, {

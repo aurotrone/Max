@@ -8,15 +8,15 @@ title: "FaceTime recovery and removal"
 
 This procedure removes the FaceTime plugin's native artifacts and describes
 the separate operator actions needed to restore the Mac's standard security
-posture. Aurotrone never changes SIP automatically.
+posture. Max never changes SIP automatically.
 
 ## Remove driver and helper artifacts
 
 End any active call, then run:
 
 ```bash
-aurotrone gateway call facetime.uninstall --json
-aurotrone plugins disable facetime
+max gateway call facetime.uninstall --json
+max plugins disable facetime
 ```
 
 The uninstall removes the HAL driver, cached driver output, staged and
@@ -28,7 +28,7 @@ Phone as well so it releases the old helper.
 If an app will not quit normally, terminate only that exact app from Activity
 Monitor and reopen it. Do not use broad process-name kill commands.
 
-Verify that `Aurotrone-Mic` and `Aurotrone-Feed` no longer appear:
+Verify that `Max-Mic` and `Max-Feed` no longer appear:
 
 ```bash
 system_profiler SPAudioDataType

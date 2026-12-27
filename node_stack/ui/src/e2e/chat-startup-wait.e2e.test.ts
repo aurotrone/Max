@@ -27,7 +27,7 @@ suite.define(() => {
       const working = page.locator(".chat-working-indicator");
       await prompt.waitFor();
       await working.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const artifacts = createControlUiE2eArtifactDir("smooth-prompt-send");
         await writeFile(
           path.join(artifacts, "pending.png"),
@@ -71,7 +71,7 @@ suite.define(() => {
             role: "user",
             content: message,
             timestamp: 1,
-            __aurotrone: { id: "pending:first-input" },
+            __max: { id: "pending:first-input" },
           },
         };
         const gateway = await installMockGateway(page, {

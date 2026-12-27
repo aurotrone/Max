@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SessionGitHubActionResult } from "../../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import { jsonResult, textResult } from "./common.js";
 

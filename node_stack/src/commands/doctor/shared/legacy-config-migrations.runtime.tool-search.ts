@@ -7,11 +7,11 @@ export const LEGACY_CONFIG_MIGRATION_RUNTIME_TOOL_SEARCH: LegacyConfigMigrationS
       path: ["tools", "toolSearch", "mode"],
       match: (value) => value === "code",
       message:
-        'Tool Search code mode (tool_search_code) is retired; use structured Tool Search. Run "aurotrone doctor --fix".',
+        'Tool Search code mode (tool_search_code) is retired; use structured Tool Search. Run "max doctor --fix".',
     },
     {
       path: ["tools", "toolSearch", "codeTimeoutMs"],
-      message: 'tools.toolSearch.codeTimeoutMs is retired. Run "aurotrone doctor --fix".',
+      message: 'tools.toolSearch.codeTimeoutMs is retired. Run "max doctor --fix".',
     },
   ],
   apply: (raw, changes) => {

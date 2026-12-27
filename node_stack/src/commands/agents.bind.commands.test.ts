@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultRuntime } from "../runtime.js";
 import {
   loadFreshAgentsBindCommandModuleForTest,
@@ -49,7 +49,7 @@ const update = (operation: "bind" | "unbind" | "list", options: UpdateOptions) =
   operation === "list"
     ? commands.agentsBindingsCommand(options)
     : commands.agentsUpdateBindingsCommand(operation, options);
-const setConfig = (config: AurotroneConfig) =>
+const setConfig = (config: MaxConfig) =>
   readConfigFileSnapshotMock.mockResolvedValue({ ...baseConfigSnapshot, config });
 const expectWriteOptions = (options: { allowConfigSizeDrop?: boolean }) =>
   expect(replaceConfigFileMock.mock.lastCall?.[0]).toHaveProperty("writeOptions", {
@@ -61,7 +61,7 @@ const route = (channel: string, accountId?: string, agentId = "main") => ({
   agentId,
   match: { channel, ...(accountId ? { accountId } : {}) },
 });
-const conflictConfig: AurotroneConfig = {
+const conflictConfig: MaxConfig = {
   agents: { entries: { ops: { workspace: "/tmp/ops" } } },
   bindings: [route("telegram", "ops")],
 };
@@ -69,7 +69,7 @@ const json = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
 const expectNoCalls = (...mocks: ReturnType<typeof vi.fn>[]) =>
   mocks.forEach((mock) => expect(mock).not.toHaveBeenCalled());
 const unknownAgent = (id: string) =>
-  `Agent "${id}" not found. Run aurotrone agents list to see configured agents.`;
+  `Agent "${id}" not found. Run max agents list to see configured agents.`;
 const explicitAgents = { ownership: "explicit" as const, entries: { main: {}, ops: {} } };
 type Rejection = [Parameters<typeof update>[0], UpdateOptions, string];
 
@@ -95,7 +95,7 @@ describe("agents bind/unbind commands", () => {
   });
 
   it("uses the persisted default ops for bind and unbind", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { ...explicitAgents, defaults: { systemAgent: { agentId: "ops" } } },
     };
     setConfig(config);
@@ -127,7 +127,7 @@ describe("agents bind/unbind commands", () => {
       bindings: [{ ...route("telegram", "default", "ops"), match: { channel: "Telegram" } }],
     });
     await update("unbind", { agent: "ops", bind: ["telegram:default"] });
-    const written = writeConfigFileMock.mock.calls.at(-1)?.[0] as AurotroneConfig;
+    const written = writeConfigFileMock.mock.calls.at(-1)?.[0] as MaxConfig;
     expect(written.bindings ?? []).toEqual([]);
   });
 
@@ -188,7 +188,7 @@ describe("agents bind/unbind commands", () => {
       [
         'Invalid binding "telegram:". Account id is empty. Use <channel>:<account>, for example telegram:default.',
         'Invalid binding "telegram:work:extra". Account id cannot contain ":". Use <channel>:<account>, for example telegram:default.',
-        'Unknown channel "definitely-not-a-channel". Run `aurotrone channels list --all` to see configured and installable channels.',
+        'Unknown channel "definitely-not-a-channel". Run `max channels list --all` to see configured and installable channels.',
       ].join("\n"),
     ],
     ["unbind", { all: true, bind: ["telegram"] }, "Use either --all or --bind, not both."],

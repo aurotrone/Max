@@ -25,7 +25,7 @@ afterEach(async () => {
 async function withBroker(
   run: (broker: ReturnType<typeof createSpawnBrokerHost>) => Promise<void>,
 ) {
-  vi.stubEnv("AUROTRONE_GATEWAY_HOST_LIFELINE", undefined);
+  vi.stubEnv("MAX_GATEWAY_HOST_LIFELINE", undefined);
   const broker = createSpawnBrokerHost();
   try {
     await broker.ready();
@@ -45,18 +45,18 @@ async function installGitFixture(
   await fs.writeFile(
     path.join(directory, "git"),
     `#!/bin/sh
-if [ "$3" = "$AUROTRONE_TEST_GIT_COMMAND" ] || { [ "$3" = "-c" ] && [ "$5" = "$AUROTRONE_TEST_GIT_COMMAND" ]; }; then
-  exec "$AUROTRONE_TEST_NODE" "$AUROTRONE_TEST_GIT_FIXTURE/handler.cjs" "$2"
+if [ "$3" = "$MAX_TEST_GIT_COMMAND" ] || { [ "$3" = "-c" ] && [ "$5" = "$MAX_TEST_GIT_COMMAND" ]; }; then
+  exec "$MAX_TEST_NODE" "$MAX_TEST_GIT_FIXTURE/handler.cjs" "$2"
 fi
-exec "$AUROTRONE_TEST_REAL_GIT" "$@"
+exec "$MAX_TEST_REAL_GIT" "$@"
 `,
     { mode: 0o700 },
   );
   vi.stubEnv("PATH", `${directory}:${process.env.PATH}`);
-  vi.stubEnv("AUROTRONE_TEST_GIT_COMMAND", command);
-  vi.stubEnv("AUROTRONE_TEST_GIT_FIXTURE", directory);
-  vi.stubEnv("AUROTRONE_TEST_REAL_GIT", realGit);
-  vi.stubEnv("AUROTRONE_TEST_NODE", process.execPath);
+  vi.stubEnv("MAX_TEST_GIT_COMMAND", command);
+  vi.stubEnv("MAX_TEST_GIT_FIXTURE", directory);
+  vi.stubEnv("MAX_TEST_REAL_GIT", realGit);
+  vi.stubEnv("MAX_TEST_NODE", process.execPath);
 }
 
 describe.runIf(process.platform === "linux" && supportsSpawnBrokerCommandTransport())(
@@ -78,7 +78,7 @@ describe.runIf(process.platform === "linux" && supportsSpawnBrokerCommandTranspo
           `const fs = require("node:fs");
 const path = require("node:path");
 const cwd = process.argv[2];
-const fastImport = process.env.AUROTRONE_TEST_GIT_COMMAND === "fast-import";
+const fastImport = process.env.MAX_TEST_GIT_COMMAND === "fast-import";
 const file = path.join(cwd, fastImport ? ".git/snapshot-input" : "base.pack");
 if (!fastImport) process.stdout.write("partial pack");
 process.on("SIGTERM", () => {
@@ -214,7 +214,7 @@ setTimeout(() => process.exit(2), 8_000);
           expect(await fs.readFile(path.join(root, "file.txt"), "utf8")).toBe("before\n");
         } finally {
           intercept.mockRestore();
-          vi.stubEnv("AUROTRONE_TEST_GIT_COMMAND", undefined);
+          vi.stubEnv("MAX_TEST_GIT_COMMAND", undefined);
         }
         await runWorkspaceFilesystemComputation({ type: "workspace.reconcile.apply", input });
         expect(await fs.readFile(path.join(root, "file.txt"), "utf8")).toBe(after);

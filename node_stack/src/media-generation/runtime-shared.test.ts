@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { expect, it } from "vitest";
 import { parseGenerationModelRef } from "../../packages/media-generation-core/src/model-ref.js";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
@@ -355,7 +355,7 @@ it("uses the credential actually resolved by resolveApiKeyForProviderCore for 40
       });
     }),
   ).rejects.toThrow(
-    /auth source: profile openrouter:second; note: env: OPENROUTER_API_KEY is set but shadowed by this saved profile — update it with `aurotrone models auth paste-api-key --provider openrouter --profile-id openrouter:second`/,
+    /auth source: profile openrouter:second; note: env: OPENROUTER_API_KEY is set but shadowed by this saved profile — update it with `max models auth paste-api-key --provider openrouter --profile-id openrouter:second`/,
   );
 });
 

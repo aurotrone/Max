@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import type { AssistantMessage } from "@aurotrone/ai";
+import type { AssistantMessage } from "@max/ai";
 import { execa } from "execa";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -49,8 +49,8 @@ const tsxArgs = ["--import", "./scripts/tsx.mjs"];
 const runNode = (args: string[], env?: NodeJS.ProcessEnv) =>
   execa(testNodeExecPath, [...tsxArgs, ...args], { ...childOptions, env });
 const runI18n = (command: string) => runNode(["scripts/control-ui-i18n.ts", ...command.split(" ")]);
-vi.mock("@aurotrone/ai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/ai")>();
+vi.mock("@max/ai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/ai")>();
   return {
     ...actual,
     createLlmRuntime: () => ({ ...actual.createLlmRuntime(), completeSimple: llm.completeSimple }),
@@ -87,9 +87,9 @@ describe("translation provider privacy and fallback", () => {
   beforeEach(() => {
     llm.completeSimple.mockReset();
     vi.stubEnv("OPENAI_API_KEY", "test-key");
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_PROVIDER", "openai");
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_MODEL", primary);
-    vi.stubEnv("AUROTRONE_I18N_FALLBACK_MODEL", fallback);
+    vi.stubEnv("MAX_CONTROL_UI_I18N_PROVIDER", "openai");
+    vi.stubEnv("MAX_CONTROL_UI_I18N_MODEL", primary);
+    vi.stubEnv("MAX_I18N_FALLBACK_MODEL", fallback);
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
   });
   afterEach(() => {
@@ -123,7 +123,7 @@ describe("translation provider privacy and fallback", () => {
   it("requires provider authentication for targeted refresh even when auth is optional", async () => {
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_AUTH_OPTIONAL", "1");
+    vi.stubEnv("MAX_CONTROL_UI_I18N_AUTH_OPTIONAL", "1");
     const result = await runI18n("sync --write --locale pl --refresh-key chat.parentSession");
     expect(result.exitCode).toBe(1);
     expect(result.stderr).toContain("--refresh-key requires a configured translation provider");
@@ -131,8 +131,8 @@ describe("translation provider privacy and fallback", () => {
 
   it("translates native artifacts without Gateway state or Control UI catalogs", async () => {
     const temp = createTempDirTracker();
-    const stateDir = path.join(temp.make("aurotrone-translation-runtime-"), "state");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = path.join(temp.make("max-translation-runtime-"), "state");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     try {
       const scriptUrl = pathToFileURL(path.resolve("scripts/native-app-i18n.ts")).href;
       const uiOnlyModules = [
@@ -208,8 +208,8 @@ describe("translation provider privacy and fallback", () => {
 
   it("does not let a timed-out batch switch models after its split replacements complete", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_PROMPT_TIMEOUT", "50");
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_BATCH_CHAR_BUDGET", "2000");
+    vi.stubEnv("MAX_CONTROL_UI_I18N_PROMPT_TIMEOUT", "50");
+    vi.stubEnv("MAX_CONTROL_UI_I18N_BATCH_CHAR_BUDGET", "2000");
     const late = Promise.withResolvers<AssistantMessage>();
     llm.completeSimple.mockReturnValueOnce(late.promise).mockResolvedValue(response());
     try {
@@ -232,12 +232,12 @@ describe("translation provider privacy and fallback", () => {
   });
 
   it("includes native owner context in the translation batch budget", async () => {
-    vi.stubEnv("AUROTRONE_CONTROL_UI_I18N_BATCH_CHAR_BUDGET", "500");
+    vi.stubEnv("MAX_CONTROL_UI_I18N_BATCH_CHAR_BUDGET", "500");
     llm.completeSimple.mockResolvedValue(response());
     const contextualEntries = entries.slice(0, 2).map((entry) => ({
       id: entry.id,
       source: entry.source,
-      sourcePath: "apps/android/app/src/main/java/ai/aurotrone/app/ui/CronJobManagementPanel.kt",
+      sourcePath: "apps/android/app/src/main/java/ai/max/app/ui/CronJobManagementPanel.kt",
       sourceContext: "Button(enabled = !runPending) ".repeat(6),
     }));
 
@@ -375,10 +375,10 @@ describe("control-ui-i18n generated ownership", () => {
   it("admits plugin bundle repairs only from the trusted locale publisher", () => {
     const memory = generated("fr.tm.jsonl");
     const bundle = "extensions/example/src/i18n/locales/translated.json";
-    const manifest = "extensions/example/aurotrone.plugin.json";
+    const manifest = "extensions/example/max.plugin.json";
     const branch = "automation/control-ui-locale-refresh";
     const trusted = allowedBranch(
-      { GITHUB_ACTIONS: "true", AUROTRONE_ALLOW_RELEASE_GENERATED_MIX: "true" },
+      { GITHUB_ACTIONS: "true", MAX_ALLOW_RELEASE_GENERATED_MIX: "true" },
       branch,
     );
     const fork = allowedBranch({ GITHUB_ACTIONS: "true" }, branch);
@@ -430,7 +430,7 @@ describe("control-ui-i18n generated ownership", () => {
     (event, ref, branch, trusted, expected) => {
       const env = {
         GITHUB_ACTIONS: "true",
-        AUROTRONE_ALLOW_RELEASE_GENERATED_MIX: trusted,
+        MAX_ALLOW_RELEASE_GENERATED_MIX: trusted,
         GITHUB_EVENT_NAME: event,
         GITHUB_REF: ref,
       };

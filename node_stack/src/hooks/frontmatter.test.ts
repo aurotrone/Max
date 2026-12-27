@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { parseHookFrontmatter, resolveHookManifestMetadata } from "./frontmatter.js";
 
@@ -19,11 +19,11 @@ describe("resolveHookManifestMetadata", () => {
   it("handles install specs", () => {
     const frontmatter = {
       metadata: JSON.stringify({
-        aurotrone: {
+        max: {
           events: ["command"],
           install: [
-            { id: "bundled", kind: "bundled", label: "Bundled with Aurotrone" },
-            { id: "npm", kind: "npm", package: "@aurotrone/hook" },
+            { id: "bundled", kind: "bundled", label: "Bundled with Max" },
+            { id: "npm", kind: "npm", package: "@max/hook" },
           ],
         },
       }),
@@ -38,14 +38,14 @@ describe("resolveHookManifestMetadata", () => {
       "npm",
     );
     expect(expectDefined(result?.install?.[1], "result?.install?.[1] test invariant").package).toBe(
-      "@aurotrone/hook",
+      "@max/hook",
     );
   });
 
   it("handles os restrictions", () => {
     const frontmatter = {
       metadata: JSON.stringify({
-        aurotrone: {
+        max: {
           events: ["command"],
           os: ["darwin", "linux"],
         },
@@ -60,15 +60,15 @@ describe("resolveHookManifestMetadata", () => {
     const content = `---
 name: session-memory
 description: "Save session context to memory when a session is reset"
-homepage: https://docs.aurotrone.ai/automation/hooks#session-memory
+homepage: https://docs.max.ai/automation/hooks#session-memory
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "💾",
         "events": ["command:new", "command:reset", "session:auto-reset"],
         "requires": { "config": ["workspace.dir"] },
-        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Aurotrone" }],
+        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Max" }],
       },
   }
 ---
@@ -82,11 +82,11 @@ metadata:
       '"command:reset"',
     );
 
-    const aurotrone = expectDefined(resolveHookManifestMetadata(frontmatter), "hook metadata");
-    expect(aurotrone.emoji).toBe("💾");
-    expect(aurotrone.events).toEqual(["command:new", "command:reset", "session:auto-reset"]);
-    expect(aurotrone.requires?.config).toEqual(["workspace.dir"]);
-    expect(expectDefined(aurotrone.install?.[0], "aurotrone.install?.[0] test invariant").kind).toBe(
+    const max = expectDefined(resolveHookManifestMetadata(frontmatter), "hook metadata");
+    expect(max.emoji).toBe("💾");
+    expect(max.events).toEqual(["command:new", "command:reset", "session:auto-reset"]);
+    expect(max.requires?.config).toEqual(["workspace.dir"]);
+    expect(expectDefined(max.install?.[0], "max.install?.[0] test invariant").kind).toBe(
       "bundled",
     );
   });

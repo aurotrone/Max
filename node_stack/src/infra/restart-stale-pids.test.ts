@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
+import { ProcSafeError } from "@max/proc-safe/errors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as pidAlive from "../shared/pid-alive.js";
@@ -21,10 +21,10 @@ import {
 
 const readProcessIdentity = vi.hoisted(() => vi.fn());
 const readProcessAncestry = vi.hoisted(() =>
-  vi.fn<typeof import("@aurotrone/proc-safe/identity").readProcessAncestry>(),
+  vi.fn<typeof import("@max/proc-safe/identity").readProcessAncestry>(),
 );
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
   readProcessAncestry,
   readProcessIdentity,
 }));
@@ -60,7 +60,7 @@ const mockDarwinCommand = vi.hoisted(() => vi.fn());
 const observedArgv = vi.hoisted(() => new Map<number, string[]>());
 
 vi.mock("node:fs", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:fs")>("node:fs"),
     (actual) => ({
@@ -77,7 +77,7 @@ vi.mock("node:fs", async () => {
 });
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     {
@@ -131,9 +131,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function gatewayLsofOutput(pids: number[]): string {
   for (const pid of pids) {
-    observedArgv.set(pid, ["aurotrone-gateway"]);
+    observedArgv.set(pid, ["max-gateway"]);
   }
-  return pids.map((pid) => `p${pid}\ncaurotrone-gateway\n`).join("");
+  return pids.map((pid) => `p${pid}\ncmax-gateway\n`).join("");
 }
 
 function processIdentity(pid: number, parentPid: number) {
@@ -165,7 +165,7 @@ function createLsofResult(overrides: Partial<MockLsofResult> = {}): MockLsofResu
   };
 }
 
-function createAurotroneBusyResult(pid: number) {
+function createMaxBusyResult(pid: number) {
   return createLsofResult({ stdout: gatewayLsofOutput([pid]) });
 }
 
@@ -217,7 +217,7 @@ function recordedOwner(pid: number, state: "live" | "dead" = "live", expired = t
     startedAt: 1000,
     port: 18789,
     mode: "supervised" as const,
-    supervisor: { kind: "schtasks" as const, name: "Aurotrone Gateway" },
+    supervisor: { kind: "schtasks" as const, name: "Max Gateway" },
     state,
     expired,
   };
@@ -346,10 +346,10 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
       });
       const output = gatewayLsofOutput([parentPid, grandparentPid, stalePid]);
       mockSpawnSync.mockImplementation((command: string) =>
-        createLsofResult({ stdout: command === "ps" ? "aurotrone gateway" : output }),
+        createLsofResult({ stdout: command === "ps" ? "max gateway" : output }),
       );
       mockReadWindowsListeningPids.mockReturnValue([parentPid, grandparentPid, stalePid]);
-      mockReadWindowsProcessArgs.mockReturnValue(["aurotrone", "gateway"]);
+      mockReadWindowsProcessArgs.mockReturnValue(["max", "gateway"]);
       withMockedPlatform(platform, () => {
         const pids = withStubbedPpid(parentPid, () => findGatewayPidsOnPortSync(18789));
         expect(pids).toEqual([stalePid]);
@@ -363,7 +363,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     const unrelatedStalePid = process.pid + 2102;
     withMockedPlatform("win32", () => {
       mockReadWindowsListeningPids.mockReturnValue([parentGatewayPid, unrelatedStalePid]);
-      mockReadWindowsProcessArgs.mockReturnValue(["aurotrone", "gateway"]);
+      mockReadWindowsProcessArgs.mockReturnValue(["max", "gateway"]);
       const pids = withStubbedPpid(parentGatewayPid, () => findGatewayPidsOnPortSync(18789));
       expect(pids).not.toContain(parentGatewayPid);
       expect(pids).toContain(unrelatedStalePid);
@@ -376,10 +376,10 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     const second = process.pid + 701;
     const unknown = process.pid + 702;
     const foreign = process.pid + 703;
-    const stdout = `p0\ncaurotrone-gateway\np${unknown}\nf8\np${foreign}\ncnode\n${gatewayLsofOutput(
+    const stdout = `p0\ncmax-gateway\np${unknown}\nf8\np${foreign}\ncnode\n${gatewayLsofOutput(
       [first, process.pid, second, first],
     )}`;
-    observedArgv.set(second, ["aurotrone", "gateway"]);
+    observedArgv.set(second, ["max", "gateway"]);
     observedArgv.set(foreign, ["python", "server.py"]);
     mockSpawnSync.mockImplementation(
       (command: unknown, _args: unknown, options: { timeout?: number }) => {
@@ -402,7 +402,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
       },
       () => createLsofResult({ error: new Error("timeout"), status: null }),
       () => createLsofResult({ status: 2, stderr: "permission denied" }),
-      () => createLsofResult({ stdout: "p111abc\ncaurotrone-gateway\n" }),
+      () => createLsofResult({ stdout: "p111abc\ncmax-gateway\n" }),
       () => createLsofResult({ status: 1, stdout: "p123\nccaddy\n" }),
       () => createLsofResult({ status: 1 }),
     ];
@@ -428,12 +428,12 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     { platform: "win32", boundary: "before escalation" },
   ] as const)("protects a recorded owner $boundary on $platform", ({ platform, boundary }) => {
     const pid = process.pid + 7100;
-    const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-synchronous-cleanup" };
+    const env = { MAX_STATE_DIR: "/tmp/max-synchronous-cleanup" };
     const events: string[] = [];
     let ownerAvailable = boundary === "before scan";
     let scanned = false;
     mockReadGatewayOwnerLease.mockImplementation((params) =>
-      ownerAvailable && params?.env?.AUROTRONE_STATE_DIR === env.AUROTRONE_STATE_DIR
+      ownerAvailable && params?.env?.MAX_STATE_DIR === env.MAX_STATE_DIR
         ? recordedOwner(pid)
         : undefined,
     );
@@ -456,7 +456,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     };
     mockSpawnSync.mockImplementation((command: string, args: string[]) => {
       if (command === "lsof") {
-        return scan() ? createAurotroneBusyResult(pid) : createLsofResult({ status: 1 });
+        return scan() ? createMaxBusyResult(pid) : createLsofResult({ status: 1 });
       }
       if (command.endsWith("taskkill.exe")) {
         recordSignal(args.includes("/F") ? "SIGKILL" : "SIGTERM");
@@ -467,7 +467,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
       ok: true,
       pids: scan() ? [pid] : [],
     }));
-    mockReadWindowsProcessArgsResult.mockReturnValue({ ok: true, args: ["aurotrone", "gateway"] });
+    mockReadWindowsProcessArgsResult.mockReturnValue({ ok: true, args: ["max", "gateway"] });
     vi.spyOn(process, "kill").mockImplementation((_pid, signal) => {
       if (typeof signal === "string") {
         recordSignal(signal);
@@ -607,7 +607,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
 
   it("fails closed when the refreshed protected pid cannot be resolved", () => {
     const listenerPid = process.pid + 4301;
-    mockSpawnSync.mockReturnValue(createAurotroneBusyResult(listenerPid));
+    mockSpawnSync.mockReturnValue(createMaxBusyResult(listenerPid));
     const resolveProtectedPid = vi.fn(() => {
       throw new Error("launchctl print failed");
     });
@@ -657,7 +657,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     withMockedPlatform("win32", () => {
       mockReadWindowsProcessArgsResult.mockReturnValue({
         ok: true,
-        args: ["aurotrone", "gateway"],
+        args: ["max", "gateway"],
       });
       mockSpawnSync.mockReturnValue(createLsofResult());
       mockWindowsPoll({ ok: true, pids: [stalePid] }, { ok: false, permanent: false });
@@ -711,7 +711,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
       mockReadWindowsListeningPidsResult.mockReturnValue({ ok: true, pids: [stalePid] });
       mockReadWindowsProcessArgsResult.mockReturnValue({
         ok: true,
-        args: ["aurotrone", "gateway"],
+        args: ["max", "gateway"],
       });
       mockSpawnSync.mockImplementation((command: string) => {
         if (
@@ -779,7 +779,7 @@ it.each(["linux", "darwin"] as const)(
     const directories = new Map<number, string>();
     mockDarwinCommand.mockReturnValue({ argv: ["node", "dist/index.js", "gateway"] });
     for (const [pid, name] of [
-      [ownedPid, "aurotrone"],
+      [ownedPid, "max"],
       [unrelatedPid, "other-service"],
     ] as const) {
       const directory = path.join(
@@ -834,14 +834,14 @@ it.each(["linux", "darwin"] as const)(
 );
 
 it.each([
-  { platform: "darwin", packageName: "aurotrone", command: "node", verified: true },
+  { platform: "darwin", packageName: "max", command: "node", verified: true },
   {
     platform: "darwin",
     packageName: "unrelated-indexer",
-    command: "aurotrone-indexer",
+    command: "max-indexer",
     verified: false,
   },
-  { platform: "linux", packageName: "aurotrone", command: "node", verified: true },
+  { platform: "linux", packageName: "max", command: "node", verified: true },
 ] as const)(
   "classifies the $platform $command listener from argv and package ownership",
   async ({ platform, packageName, command, verified }) => {

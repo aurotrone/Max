@@ -76,7 +76,7 @@ it("auto-disables job after 3 consecutive schedule errors", async () => {
     consecutiveErrors: 3,
   });
   expect(state.deps.enqueueSessionEvent).toHaveBeenCalledWith(
-    expect.stringContaining("aurotrone automations enable bad-job"),
+    expect.stringContaining("max automations enable bad-job"),
     expect.objectContaining({ contextKey: "cron:bad-job:auto-disabled" }),
   );
   const notification = vi.mocked(state.deps.enqueueSessionEvent!).mock.calls[0]?.[0];

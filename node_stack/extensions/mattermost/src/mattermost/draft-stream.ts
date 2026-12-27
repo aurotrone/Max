@@ -1,8 +1,8 @@
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createFinalizableDraftLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createFinalizableDraftLifecycle } from "max/plugin-sdk/channel-outbound";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { chunkMarkdownTextWithMode } from "max/plugin-sdk/reply-chunking";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
 import {
   createMattermostPost,
   deleteMattermostPost,

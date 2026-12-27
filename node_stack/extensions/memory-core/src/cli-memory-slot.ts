@@ -2,17 +2,17 @@ import {
   formatErrorMessage,
   getMemoryEmbeddingCommandSecretTargetIds,
   resolveCommandSecretRefsViaGateway,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { getActiveMemoryProvider, type MemoryHealth } from "aurotrone/plugin-sdk/memory-host-search";
-import { normalizePluginsConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/memory-core-host-runtime-cli";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { getActiveMemoryProvider, type MemoryHealth } from "max/plugin-sdk/memory-host-search";
+import { normalizePluginsConfig } from "max/plugin-sdk/plugin-config-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export async function loadMemoryCommandConfig(
   commandName: string,
   mode?: "enforce_resolved" | "read_only_status",
-  providedConfig?: AurotroneConfig,
+  providedConfig?: MaxConfig,
 ) {
   const targetIds = getMemoryEmbeddingCommandSecretTargetIds(providedConfig);
   const config =
@@ -63,7 +63,7 @@ export type SelectedMemoryProviderStatus = {
   memoryCore: "consolidation-sidecar";
 };
 
-export function resolveForeignMemorySlotOwner(cfg: AurotroneConfig): string | undefined {
+export function resolveForeignMemorySlotOwner(cfg: MaxConfig): string | undefined {
   const owner = normalizePluginsConfig(cfg.plugins).slots.memory;
   return typeof owner === "string" && owner !== "memory-core" ? owner : undefined;
 }
@@ -73,7 +73,7 @@ export function formatMemoryCoreSidecarNotice(owner: string): string {
 }
 
 export async function readSelectedMemoryProviderStatus(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   owner: string;
 }): Promise<SelectedMemoryProviderStatus> {

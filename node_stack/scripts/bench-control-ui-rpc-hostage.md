@@ -96,5 +96,5 @@ includes driver work. The default boot fixture has 1,000 sessions, 400 messages 
 session, 1,000 models and 500 jobs. Route-specific inventories come from the engine
 scenario (Devices, for example, uses its 30-node inventory). A 45-second host
 watchdog records renderer stalls separately from product readiness. Use
-`AUROTRONE_CAPTURE_UI_PROOF=1 --diagnose` for a diagnostic run with the existing
+`MAX_CAPTURE_UI_PROOF=1 --diagnose` for a diagnostic run with the existing
 stall collector; exclude diagnostic runs from timing comparisons.

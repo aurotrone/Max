@@ -6,27 +6,27 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 FUNCTIONAL_IMAGE="$(docker_e2e_resolve_image \
-  "aurotrone-sandbox-browser-sidecar-functional:local" \
-  AUROTRONE_SANDBOX_BROWSER_SIDECAR_FUNCTIONAL_IMAGE)"
-RUNNER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_SIDECAR_RUNNER_IMAGE:-aurotrone-sandbox-browser-sidecar-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}}"
-SANDBOX_IMAGE="${AUROTRONE_SANDBOX_IMAGE:-aurotrone-sandbox:trixie-slim}"
-BROWSER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_IMAGE:-aurotrone-sandbox-browser:trixie-slim}"
+  "max-sandbox-browser-sidecar-functional:local" \
+  MAX_SANDBOX_BROWSER_SIDECAR_FUNCTIONAL_IMAGE)"
+RUNNER_IMAGE="${MAX_SANDBOX_BROWSER_SIDECAR_RUNNER_IMAGE:-max-sandbox-browser-sidecar-e2e:${MAX_DOCKER_ALL_LANE_NAME:-local}}"
+SANDBOX_IMAGE="${MAX_SANDBOX_IMAGE:-max-sandbox:trixie-slim}"
+BROWSER_IMAGE="${MAX_SANDBOX_BROWSER_IMAGE:-max-sandbox-browser:trixie-slim}"
 RUN_ID="$$-$(date +%s)"
-SANDBOX_PREFIX="aurotrone-e2e-sbx-${RUN_ID}-"
-BROWSER_PREFIX="aurotrone-e2e-browser-${RUN_ID}-"
-NETWORK_NAME="aurotrone-e2e-browser-${RUN_ID}"
-SCENARIO_ROOT="$(mktemp -d /tmp/aurotrone-sandbox-browser-sidecar.XXXXXX)"
-GATEWAY_ROOT="/home/appuser/.aurotrone-e2e"
+SANDBOX_PREFIX="max-e2e-sbx-${RUN_ID}-"
+BROWSER_PREFIX="max-e2e-browser-${RUN_ID}-"
+NETWORK_NAME="max-e2e-browser-${RUN_ID}"
+SCENARIO_ROOT="$(mktemp -d /tmp/max-sandbox-browser-sidecar.XXXXXX)"
+GATEWAY_ROOT="/home/appuser/.max-e2e"
 BASE_SESSION_KEY="agent:main:sandbox-browser-sidecar:${RUN_ID}"
 WORKSPACE_HASH="$(node -e 'process.stdout.write(require("node:crypto").createHash("sha256").update(process.argv[1]).digest("hex").slice(0, 32))' "$GATEWAY_ROOT/workspace")"
-BUILD_DIR="$(mktemp -d /tmp/aurotrone-sandbox-browser-sidecar-build.XXXXXX)"
-DOCKER_SOCKET="${AUROTRONE_DOCKER_SOCKET:-/var/run/docker.sock}"
+BUILD_DIR="$(mktemp -d /tmp/max-sandbox-browser-sidecar-build.XXXXXX)"
+DOCKER_SOCKET="${MAX_DOCKER_SOCKET:-/var/run/docker.sock}"
 SCENARIO_SOURCE="$ROOT_DIR/scripts/e2e/lib/sandbox-browser-sidecar/scenario.mjs"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_SANDBOX_BROWSER_SIDECAR_DOCKER_TIMEOUT:-1200s}"
+DOCKER_COMMAND_TIMEOUT="${MAX_SANDBOX_BROWSER_SIDECAR_DOCKER_TIMEOUT:-1200s}"
 
 docker_socket_gid() {
   if stat -c "%g" "$DOCKER_SOCKET" >/dev/null 2>&1; then
@@ -44,7 +44,7 @@ remove_task_containers() {
     scope_key="${BASE_SESSION_KEY}:$access:workspace:${WORKSPACE_HASH}"
     while IFS= read -r name; do
       docker_e2e_docker_cmd rm -f "$name" >/dev/null 2>&1 || true
-    done < <(docker_e2e_docker_cmd ps -a --filter "label=aurotrone.sessionKey=$scope_key" --format '{{.Names}}' 2>/dev/null || true)
+    done < <(docker_e2e_docker_cmd ps -a --filter "label=max.sessionKey=$scope_key" --format '{{.Names}}' 2>/dev/null || true)
   done
 }
 
@@ -119,23 +119,23 @@ docker_e2e_run_logged_print_with_harness sandbox-browser-sidecar \
   --hostname sandbox-gateway-e2e \
   --group-add "$SOCKET_GID" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e "AUROTRONE_E2E_ROOT=$GATEWAY_ROOT" \
-  -e "AUROTRONE_E2E_HOST_ROOT=$SCENARIO_ROOT" \
-  -e "AUROTRONE_E2E_WORKSPACE_ACCESS=$access" \
-  -e "AUROTRONE_E2E_SESSION_KEY=$SESSION_KEY" \
-  -e "AUROTRONE_E2E_SANDBOX_IMAGE=$SANDBOX_IMAGE" \
-  -e "AUROTRONE_E2E_BROWSER_IMAGE=$BROWSER_IMAGE" \
-  -e "AUROTRONE_E2E_SANDBOX_PREFIX=$SANDBOX_PREFIX" \
-  -e "AUROTRONE_E2E_BROWSER_PREFIX=$BROWSER_PREFIX" \
-  -e "AUROTRONE_E2E_BROWSER_NETWORK=$NETWORK_NAME" \
+  -e "MAX_E2E_ROOT=$GATEWAY_ROOT" \
+  -e "MAX_E2E_HOST_ROOT=$SCENARIO_ROOT" \
+  -e "MAX_E2E_WORKSPACE_ACCESS=$access" \
+  -e "MAX_E2E_SESSION_KEY=$SESSION_KEY" \
+  -e "MAX_E2E_SANDBOX_IMAGE=$SANDBOX_IMAGE" \
+  -e "MAX_E2E_BROWSER_IMAGE=$BROWSER_IMAGE" \
+  -e "MAX_E2E_SANDBOX_PREFIX=$SANDBOX_PREFIX" \
+  -e "MAX_E2E_BROWSER_PREFIX=$BROWSER_PREFIX" \
+  -e "MAX_E2E_BROWSER_NETWORK=$NETWORK_NAME" \
   -v "$DOCKER_SOCKET:/var/run/docker.sock" \
   -v "$SCENARIO_ROOT:$GATEWAY_ROOT" \
   -v "$SCENARIO_ROOT/agent workspace:$GATEWAY_ROOT/workspace" \
   -v "$SCENARIO_ROOT/nested data:$GATEWAY_ROOT/workspace/data:ro" \
-  -v "$SCENARIO_SOURCE:/tmp/aurotrone-sandbox-browser-sidecar-scenario.mjs:ro" \
+  -v "$SCENARIO_SOURCE:/tmp/max-sandbox-browser-sidecar-scenario.mjs:ro" \
   "$RUNNER_IMAGE" \
   bash -lc \
-  'cp /tmp/aurotrone-sandbox-browser-sidecar-scenario.mjs /app/sandbox-browser-sidecar-scenario.mjs
+  'cp /tmp/max-sandbox-browser-sidecar-scenario.mjs /app/sandbox-browser-sidecar-scenario.mjs
    exec node /app/sandbox-browser-sidecar-scenario.mjs'
 done
 

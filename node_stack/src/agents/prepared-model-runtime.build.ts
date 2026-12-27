@@ -1,8 +1,8 @@
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runAbortableTimeout } from "../node-host/with-timeout.js";
 import { getPluginMetadataSnapshotCache } from "../plugins/plugin-cache.js";
 import {
@@ -13,7 +13,7 @@ import { settlePluginNativeAdmissions } from "../plugins/plugin-native-admission
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
-import { prepareAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { prepareMaxAgentDatabaseExecution } from "../state/max-agent-execution.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import {
   resolveAuthProfileDatabaseOwnerId,
@@ -135,8 +135,8 @@ async function buildSnapshotBatch(
   providerDiscoveryTimeoutMs?: number,
 ): Promise<PreparedModelRuntimeBuildResult[]> {
   const configs = new Map<
-    AurotroneConfig,
-    { config: AurotroneConfig; nativeConfigFingerprint: string }
+    MaxConfig,
+    { config: MaxConfig; nativeConfigFingerprint: string }
   >();
   const candidates = requestedCandidates.map((candidate) => {
     const source = candidate.input.config;
@@ -236,9 +236,9 @@ async function buildSnapshotBatch(
     };
     const loadInboundPluginRegistry = createPreparedInboundRegistryLoader();
     const configuredModelRegistries: PreparedConfiguredModelRegistries = new Map();
-    const configuredHarnessRuntimesByConfig = new Map<AurotroneConfig, readonly string[]>();
+    const configuredHarnessRuntimesByConfig = new Map<MaxConfig, readonly string[]>();
     const configuredModelFactsByConfig = new Map<
-      AurotroneConfig,
+      MaxConfig,
       Map<
         PreparedModelRuntimePluginGeneration["pluginMetadataSnapshot"],
         ReturnType<typeof prepareConfiguredModelFacts>
@@ -283,7 +283,7 @@ async function buildSnapshotBatch(
           const agentId = input.agentId ?? resolveAuthProfileDatabaseOwnerId(input.agentDir);
           const env = input.env ?? process.env;
           if (!readAgentDatabaseAdmissionRefusal(agentId, { env })) {
-            await prepareAurotroneAgentDatabaseExecution(
+            await prepareMaxAgentDatabaseExecution(
               { agentId, path: resolveAuthProfileDatabasePath(input.agentDir), env },
               () => assertBuildCurrent(input),
               signal,

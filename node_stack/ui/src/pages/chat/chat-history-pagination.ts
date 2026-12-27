@@ -1,9 +1,9 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { readTranscriptDisplayPosition } from "../../../../src/chat/transcript-display-position.ts";
 
 export function nativeHistoryMessagePosition(message: unknown) {
   return readTranscriptDisplayPosition(
-    asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.transcriptPosition,
+    asNullableRecord(asNullableRecord(message)?.["__max"])?.transcriptPosition,
   );
 }
 

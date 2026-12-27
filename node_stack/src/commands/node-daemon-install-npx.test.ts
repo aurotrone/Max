@@ -51,34 +51,34 @@ it.skipIf(process.platform === "win32")(
   "keeps generated node commands runnable after npm removes its exec cache",
   async () => {
     const nodePath = resolveTestNodeExecPath();
-    const home = tempDirs.make("aurotrone-npx-node-");
-    const sourceRoot = path.join(home, ".npm", "_npx", "hash", "node_modules", "aurotrone");
+    const home = tempDirs.make("max-npx-node-");
+    const sourceRoot = path.join(home, ".npm", "_npx", "hash", "node_modules", "max");
     const state = path.join(home, "profile-state");
     const env = {
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
-      AUROTRONE_PROFILE: "npx-test",
+      MAX_HOME: home,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: path.join(home, "max.json"),
+      MAX_PROFILE: "npx-test",
       XDG_CONFIG_HOME: path.join(home, "config"),
       XDG_DATA_HOME: path.join(home, "data"),
       XDG_CACHE_HOME: path.join(home, "cache"),
       XDG_STATE_HOME: path.join(home, "state"),
-      AUROTRONE_NIX_MODE: undefined,
-      AUROTRONE_WRAPPER: undefined,
+      MAX_NIX_MODE: undefined,
+      MAX_WRAPPER: undefined,
     };
     await fs.mkdir(path.join(sourceRoot, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(sourceRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.3.1" }),
+      JSON.stringify({ name: "max", version: "2026.3.1" }),
     );
-    await fs.writeFile(path.join(sourceRoot, "aurotrone.mjs"), 'import "./dist/index.js";');
+    await fs.writeFile(path.join(sourceRoot, "max.mjs"), 'import "./dist/index.js";');
     await fs.writeFile(
       path.join(sourceRoot, "dist", "index.js"),
       'console.log("node service fixture");',
     );
     process.argv = [nodePath, path.join(sourceRoot, "dist", "index.js")];
-    const durableRoot = path.join(state, "npm", "lib", "node_modules", "aurotrone");
+    const durableRoot = path.join(state, "npm", "lib", "node_modules", "max");
     await fs.cp(sourceRoot, durableRoot, { recursive: true });
     await withEnvAsync(env, () =>
       runNodeDaemonInstall({
@@ -99,8 +99,8 @@ it.skipIf(process.platform === "win32")(
       "npm",
       "lib",
       "node_modules",
-      "aurotrone",
-      "aurotrone.mjs",
+      "max",
+      "max.mjs",
     );
     expect(plan.programArguments[1]).toBe(expectedEntrypoint);
     expect(writeJson).toHaveBeenCalledWith(
@@ -108,7 +108,7 @@ it.skipIf(process.platform === "win32")(
         ok: true,
         result: "installed",
         message: expect.stringContaining(
-          "npx -y aurotrone@latest --profile npx-test node install --force",
+          "npx -y max@latest --profile npx-test node install --force",
         ),
       }),
     );

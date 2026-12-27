@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setMSTeamsRuntime } from "./runtime.js";
 import { createMSTeamsSsoTokenStoreFs } from "./sso-token-store.js";
@@ -27,8 +27,8 @@ afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   resetPluginStateStoreForTests();
   setMSTeamsRuntime(msteamsRuntimeStub);
-  stateDir = tempDirs.make("aurotrone-msteams-sso-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-msteams-sso-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 });
 
 it("keeps long delimiter-colliding token keys distinct through removal", async () => {
@@ -48,7 +48,7 @@ it("keeps long delimiter-colliding token keys distinct through removal", async (
   expect(await store.get(second)).toEqual(second);
 
   await expect(fs.access(legacyPath())).rejects.toThrow();
-  await fs.access(path.join(stateDir, "state", "aurotrone.sqlite"));
+  await fs.access(path.join(stateDir, "state", "max.sqlite"));
 });
 
 it("orders concurrent token changes while isolating account namespaces", async () => {
@@ -92,7 +92,7 @@ it("preserves migrated default tokens and isolates named-account updates and rem
   const legacyStore = createPluginStateKeyedStoreForTests<typeof token>("msteams", {
     namespace: "sso-tokens",
     maxEntries: 5000,
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   await legacyStore.register(legacyKey, token);
   const defaultStore = createMSTeamsSsoTokenStoreFs({ accountId: "default" });
@@ -100,7 +100,7 @@ it("preserves migrated default tokens and isolates named-account updates and rem
   expect(await defaultStore.get(token)).toEqual(token);
   expect(await namedStore.get(token)).toBeNull();
   await namedStore.save({ ...token, token: "named-token" });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   const reopened = createMSTeamsSsoTokenStoreFs({ accountId: "support" });
   expect(await reopened.get(token)).toEqual({ ...token, token: "named-token" });

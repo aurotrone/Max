@@ -3,7 +3,7 @@ summary: "Hook directory layout, the handler contract, reply delivery, and the H
 read_when:
   - You are writing a new internal hook and need the file layout
   - You need the handler signature, event fields, or reply-delivery boundary
-  - You need the `HOOK.md` frontmatter and `metadata.aurotrone` contract
+  - You need the `HOOK.md` frontmatter and `metadata.max` contract
 title: "Writing hooks"
 ---
 
@@ -21,14 +21,14 @@ assume the default state directory and that `reset-greeting` does not already
 exist; choose another name rather than overwrite an existing hook.
 
 ```bash
-mkdir -p ~/.aurotrone/hooks/reset-greeting
+mkdir -p ~/.max/hooks/reset-greeting
 
-cat > ~/.aurotrone/hooks/reset-greeting/HOOK.md <<'HOOK'
+cat > ~/.max/hooks/reset-greeting/HOOK.md <<'HOOK'
 ---
 name: reset-greeting
 description: "Confirm that a reset hook ran"
 metadata:
-  { "aurotrone": { "events": ["command:new", "command:reset"] } }
+  { "max": { "events": ["command:new", "command:reset"] } }
 ---
 
 # Reset greeting
@@ -36,7 +36,7 @@ metadata:
 Send a short confirmation after an authorized reset command.
 HOOK
 
-cat > ~/.aurotrone/hooks/reset-greeting/handler.js <<'HANDLER'
+cat > ~/.max/hooks/reset-greeting/handler.js <<'HANDLER'
 export default function handler(event) {
   if (event.type !== "command" || !["new", "reset"].includes(event.action)) {
     return;
@@ -56,8 +56,8 @@ needed.
 Enable and load it:
 
 ```bash
-aurotrone hooks info reset-greeting
-aurotrone hooks enable reset-greeting
+max hooks info reset-greeting
+max hooks enable reset-greeting
 ```
 
 Send `/new` in a disposable conversation on a configured chat channel that can
@@ -65,7 +65,7 @@ route replies, such as a direct message to the bot. Expect **Reset hook ran.**
 in that conversation and `[reset-greeting] reset hook ran` in Gateway logs.
 `/reset` triggers the same example. Normal command authorization still applies.
 
-Use an ordinary Aurotrone conversation, not an ACP-bound thread; bound sessions
+Use an ordinary Max conversation, not an ACP-bound thread; bound sessions
 delegate reset handling to their owning runtime. Do not use Control UI/webchat
 or a `sessions.reset` RPC as the chat-reply check:
 those paths do not deliver this hook's `event.messages` to the UI. The log marker
@@ -75,7 +75,7 @@ can still show that a reset event ran. See
 Disable the example when finished:
 
 ```bash
-aurotrone hooks disable reset-greeting
+max hooks disable reset-greeting
 ```
 
 Disabling leaves the files in place. To use a workspace directory instead, put
@@ -86,7 +86,7 @@ Gateway will load that workspace's hooks.
 ### Handler implementation
 
 A handler exports a function returning `void` or `Promise<void>`. The loader uses
-the default export unless `metadata.aurotrone.export` names another export.
+the default export unless `metadata.max.export` names another export.
 Returned values do not block, cancel, or rewrite the operation.
 
 Every event has these fields:
@@ -132,7 +132,7 @@ name: my-hook
 description: "Short description of what this hook does"
 homepage: https://example.com/my-hook
 metadata:
-  { "aurotrone": { "emoji": "🔗", "events": ["command:new"], "requires": { "bins": ["node"] } } }
+  { "max": { "emoji": "🔗", "events": ["command:new"], "requires": { "bins": ["node"] } } }
 ---
 
 # My Hook
@@ -142,12 +142,12 @@ Explain the side effects, configuration, and verification steps here.
 
 `name` defaults to the directory name; use a unique, stable name.
 `description` is shown in reports. The following fields belong under
-`metadata.aurotrone`.
+`metadata.max`.
 
-The pre-July 2026 `metadata.aurotrone` format is no longer read. Update an older
-`HOOK.md` by renaming that metadata block to `aurotrone`, preserving its event
-list and other fields. If an `aurotrone` block already exists, keep its values
-and merge only the legacy fields you still want. Aurotrone does not rewrite the
+The pre-July 2026 `metadata.max` format is no longer read. Update an older
+`HOOK.md` by renaming that metadata block to `max`, preserving its event
+list and other fields. If an `max` block already exists, keep its values
+and merge only the legacy fields you still want. Max does not rewrite the
 file; event declarations and requirements in the old block are ignored.
 
 | Field              | Contract                                                                                                                                                                                                                 |

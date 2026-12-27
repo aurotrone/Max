@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { listAgentEntries, resolveAgentEntry } from "../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../agents/identity-file.js";
 import { resolveAgentIdentity } from "../agents/identity.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
@@ -39,13 +39,13 @@ type ResolvedAssistantIdentity = AssistantIdentity & {
   nameSource: AssistantIdentityNameSource;
 };
 type AssistantIdentityParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string | null;
   workspaceDir?: string | null;
 };
 
 const preparedIdentities = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   Map<
     string,
     {
@@ -110,7 +110,7 @@ function normalizeEmojiValue(value: string | undefined): string | undefined {
   return value;
 }
 
-export function resolveAssistantAgentId(cfg: AurotroneConfig, agentId?: string | null): string {
+export function resolveAssistantAgentId(cfg: MaxConfig, agentId?: string | null): string {
   return normalizeAgentId(
     agentId ?? tryResolveLegacyCompatibilityAgentId(cfg) ?? listAgentEntries(cfg)[0]?.id ?? "main",
   );

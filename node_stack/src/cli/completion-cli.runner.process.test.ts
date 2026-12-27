@@ -65,11 +65,11 @@ process.stdout.write("completion primary failure\\n");
     let childStdout = "";
     const readinessTimeout = message === "PowerShell completion runner did not become ready";
     try {
-      const executable = path.join(tempDirs.make("aurotrone-completion-exit-"), "pwsh");
+      const executable = path.join(tempDirs.make("max-completion-exit-"), "pwsh");
       writeFileSync(executable, script, { mode: 0o700 });
       const closed = createDeferred<ChildExit>();
       vi.resetModules();
-      vi.stubEnv("AUROTRONE_TEST_PWSH", executable);
+      vi.stubEnv("MAX_TEST_PWSH", executable);
       if (readinessTimeout) {
         vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
       }
@@ -104,10 +104,10 @@ process.stdout.write("completion primary failure\\n");
       }));
       const { PowerShellCompletionRunner } = await import("./completion-cli.test-support.js");
       const runner = new PowerShellCompletionRunner();
-      const program = new Command().name("aurotrone");
-      const firstCompletion = runner.complete(program, "aurotrone ");
+      const program = new Command().name("max");
+      const firstCompletion = runner.complete(program, "max ");
       const first = observeSettlement(firstCompletion);
-      const second = observeSettlement(runner.complete(program, "aurotrone --"));
+      const second = observeSettlement(runner.complete(program, "max --"));
       const caller = observeSettlement(
         (async () => {
           try {

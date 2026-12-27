@@ -40,7 +40,7 @@ div.chat-thread:where(.chat-thread--comment-pins) {
   position: relative;
 }
 
-aurotrone-chat-comment-pins {
+max-chat-comment-pins {
   contain: layout;
   position: absolute;
   top: 0;
@@ -67,9 +67,9 @@ aurotrone-chat-comment-pins {
 }
 
 .chat-comment-preview {
-  --aurotrone-tooltip-max-width: min(360px, calc(100vw - 24px));
-  --aurotrone-tooltip-padding: 12px;
-  --aurotrone-tooltip-border-radius: var(--menu-radius);
+  --max-tooltip-max-width: min(360px, calc(100vw - 24px));
+  --max-tooltip-padding: 12px;
+  --max-tooltip-border-radius: var(--menu-radius);
 }
 
 .chat-comment-preview__scroll {
@@ -187,7 +187,7 @@ aurotrone-chat-comment-pins {
 }
 
 .chat-comment-preview--editable {
-  --aurotrone-tooltip-padding: 6px;
+  --max-tooltip-padding: 6px;
 
   .chat-comment-preview__scroll {
     width: min(346px, calc(100vw - 38px));

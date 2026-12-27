@@ -30,8 +30,8 @@ for (const api of [dns, dns.promises]) {
 }
 syncBuiltinESMExports();
 
-if (process.env.AUROTRONE_TEST_RELEASED_MODEL) {
-  const { dist, source, contents } = JSON.parse(process.env.AUROTRONE_TEST_RELEASED_MODEL);
+if (process.env.MAX_TEST_RELEASED_MODEL) {
+  const { dist, source, contents } = JSON.parse(process.env.MAX_TEST_RELEASED_MODEL);
   const catalog = readdirSync(dist)
     .filter((name) => name.startsWith("defaults-") && name.endsWith(".mjs"))
     .map((name) => path.join(dist, name))

@@ -12,7 +12,7 @@ import type { NodeWorkspaceTransferHttpCallback } from "./worker-environments/no
 
 const digest = "a".repeat(64);
 const blobDigest = "b".repeat(64);
-const transferPath = "/__aurotrone__/worker-transfer/v1/environments/worker%3Afixture";
+const transferPath = "/__max__/worker-transfer/v1/environments/worker%3Afixture";
 const authorizedFetch = (url: string, bearer: string, method = "GET") =>
   fetch(url, { method, headers: { authorization: `Bearer ${bearer}` } });
 const unauthorized = async () => ({ kind: "unauthorized" as const });
@@ -38,7 +38,7 @@ async function withTransferServer({
   if (tunnel) {
     server.prependListener("request", (req) =>
       markGatewayIngressTransport(req, {
-        kind: "aurotrone-id-tunnel",
+        kind: "max-id-tunnel",
         peerKey: `iroh:${"a3".repeat(32)}`,
         clientIp: "fd69:726f:6800::3",
       }),
@@ -54,7 +54,7 @@ async function withTransferServer({
 }
 
 it.each([
-  ["bundle", `/__aurotrone__/worker-bundle/v1/bundles/${digest}`],
+  ["bundle", `/__max__/worker-bundle/v1/bundles/${digest}`],
   ["workspace", `${transferPath}/snapshots/${digest}/pack`],
 ] as const)(
   "reserves the %s namespace before hooks and collapses rejected auth",
@@ -100,11 +100,11 @@ it("serves only an authorized exact artifact before node enrollment and reserves
     handleWorkerBootstrapArtifactTransferRequest: callback,
     run: async (origin) => {
       const artifactDigest = "c".repeat(64);
-      const url = `${origin}/__aurotrone__/worker-bootstrap/artifacts/${artifactDigest}`;
+      const url = `${origin}/__max__/worker-bootstrap/artifacts/${artifactDigest}`;
       for (const target of [
         url,
         `${url}?token=bootstrap-capability`,
-        `${origin}/__aurotrone__/worker-bootstrap/invalid`,
+        `${origin}/__max__/worker-bootstrap/invalid`,
       ]) {
         const response = await fetch(target);
         expect(response.status).toBe(404);
@@ -213,7 +213,7 @@ it("accepts tunnel-attributed bundle and workspace transfers only with their own
     handleNodeWorkspaceTransferRequest: callback,
     run: async (origin) => {
       for (const path of [
-        `/__aurotrone__/worker-bundle/v1/bundles/${digest}`,
+        `/__max__/worker-bundle/v1/bundles/${digest}`,
         `${transferPath}/snapshots/${digest}/pack`,
       ]) {
         const refused = await authorizedFetch(`${origin}${path}`, "unrelated-gateway-token");

@@ -2,8 +2,8 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import nodePath from "node:path";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
-import { root as openFsRoot, type Root } from "@aurotrone/fs-safe/root";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
+import { root as openFsRoot, type Root } from "@max/fs-safe/root";
 import type {
   SessionDiffFile,
   SessionsDiffResult,
@@ -198,7 +198,7 @@ async function collectUntrackedFiles(
   }
   const directory = hasGitWorkerContext()
     ? await requestGitWorkerEffect({ type: "git.temporary-directory", input: {} })
-    : await fs.mkdtemp(nodePath.join(os.tmpdir(), "aurotrone-diff-"));
+    : await fs.mkdtemp(nodePath.join(os.tmpdir(), "max-diff-"));
   try {
     const objectsPath = await gitOut(root, ["rev-parse", "--git-path", "objects"]);
     if (objectsPath === null) {

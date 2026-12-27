@@ -11,7 +11,7 @@ import {
   resetSessionEntryLifecycle,
 } from "../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../config/sessions/session-accessor.sqlite-read.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   clearCronJobActive,
   noteActiveCronJobRemoval,
@@ -49,22 +49,22 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { finalizeCronCompletionAnnouncement } from "./server-cron-completion.js";
 import { sendGatewayCronFailureAlert } from "./server-cron-notifications.js";
 import * as assistantContent from "./server-methods/chat-assistant-content.js";
 
 async function createCompletionFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   kind: "script" | "command",
   hookText?: string,
 ) {
@@ -137,7 +137,7 @@ async function createCompletionFixture(
     activeJobMarker: marker,
     signal: controller.signal,
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: { workspace: state.workspaceDir } } },
     session: { store: storePath, dmScope: "per-channel-peer" },
     gateway: { publicOrigin: "https://automation.example.test" },
@@ -201,7 +201,7 @@ async function createCompletionFixture(
   const assertResult = (scope = destination) =>
     assertMessages(scope, scope.sessionKey === source.sessionKey ? text : inspectText, {
       model: "automation-result",
-      aurotroneAutomation: { kind: "cron", jobId: job.id, runId: `cron:${job.id}:1000` },
+      maxAutomation: { kind: "cron", jobId: job.id, runId: `cron:${job.id}:1000` },
     });
   const finalize = (
     overrides: Partial<Parameters<typeof finalizeCronCompletionAnnouncement>[0]> = {},
@@ -245,7 +245,7 @@ async function createCompletionFixture(
     },
     async loadReleasedRows() {
       const jobJson = JSON.stringify(releasedJob);
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         db.prepare("UPDATE cron_jobs SET job_json = ? WHERE store_key = ? AND job_id = ?").run(
           jobJson,
           cronStoreKey(cronStorePath),
@@ -263,7 +263,7 @@ async function createCompletionFixture(
       });
       const loaded = (await loadCronStore(cronStorePath)).jobs[0]!;
       expect(loaded).not.toHaveProperty("sourceConversation");
-      const database = openAurotroneStateDatabase().db;
+      const database = openMaxStateDatabase().db;
       expect(readActiveCronRunReceiptsInDatabase(database, receipt.storeKey, [job.id])).toEqual([
         receipt,
       ]);
@@ -322,7 +322,7 @@ async function withCompletionFixture(
   run: (fixture: Awaited<ReturnType<typeof createCompletionFixture>>) => Promise<void>,
   hookText?: string,
 ) {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const registry = captureActivePluginRegistrySnapshot();
     const fixture = await createCompletionFixture(state, kind, hookText);
     try {
@@ -469,7 +469,7 @@ describe("completion announcement", () => {
           expect.objectContaining({ text: "Scheduled command failed." }),
         );
         await fixture.assertText("Scheduled command failed.", {
-          provider: "aurotrone",
+          provider: "max",
           model: "automation-result",
         });
         expect(onDeliverySettled).toHaveBeenCalledExactlyOnceWith({

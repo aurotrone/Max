@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, onTestFinished, test, vi } from "vitest";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
 import { waitForGatewayStartup } from "../../test/helpers/gateway-startup.js";
@@ -35,7 +35,7 @@ let kernel: Awaited<ReturnType<typeof captureGatewayKernel>>;
 installGatewayTestHooks({
   scope: "suite",
   setup: async () => {
-    vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+    vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "0");
     kernel = await captureGatewayKernel(async () => {
       harness = await startGatewayServerHarness();
     });

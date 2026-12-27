@@ -7,12 +7,12 @@ let calls = 0;
 let blockedMs = 0;
 export const readSpawnProbe = () => ({ calls, blockedMs });
 
-if (process.env.AUROTRONE_STDIO_BENCH_SAMPLE === "1") {
+if (process.env.MAX_STDIO_BENCH_SAMPLE === "1") {
   const started = process.threadCpuUsage();
   const initialHeapBytes = process.memoryUsage().heapUsed;
   let peakHeapBytes = initialHeapBytes;
   const inspector =
-    !isMainThread && process.env.AUROTRONE_STDIO_BENCH_ALLOCATION === "1"
+    !isMainThread && process.env.MAX_STDIO_BENCH_ALLOCATION === "1"
       ? new Session()
       : undefined;
   inspector?.connect();
@@ -37,7 +37,7 @@ if (process.env.AUROTRONE_STDIO_BENCH_SAMPLE === "1") {
     }
     calls++;
     const before = performance.now();
-    const delayMs = Number(process.env.AUROTRONE_STDIO_BENCH_DELAY_MS ?? 0);
+    const delayMs = Number(process.env.MAX_STDIO_BENCH_DELAY_MS ?? 0);
     if (delayMs > 0) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delayMs);
     }

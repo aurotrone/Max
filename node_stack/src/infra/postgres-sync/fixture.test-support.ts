@@ -22,7 +22,7 @@ export function usePostgresFixture() {
     connection() {
       const db = Object.create(PostgresSyncConnection.prototype) as PostgresSyncConnection;
       Object.defineProperties(db, {
-        [Symbol.for("aurotrone.postgres-sync-connection")]: { value: true },
+        [Symbol.for("max.postgres-sync-connection")]: { value: true },
         anchor: { value: nativeDatabase() },
         advisoryLockKey: { value: -42n },
         bridgeParameters: { value: {} },

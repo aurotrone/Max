@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
   mockedClassifyFailoverReason,
@@ -14,7 +14,7 @@ import {
 } from "./run.shared-integration-harness.test-support.js";
 import type { EmbeddedRunAttemptResult } from "./run/types.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 let onAgentEvent: typeof import("../../infra/agent-events.js").onAgentEvent;
 let resetAgentEventsForTest: typeof import("../../infra/agent-events.js").resetAgentEventsForTest;
@@ -161,7 +161,7 @@ describe("runEmbeddedAgent fast auto progress", () => {
       for (const output of [summaries(), globalSummaries, texts()]) {
         expect(output).toContain(offText);
       }
-      expect(toolResults.at(-1)?.channelData?.aurotroneProgressKind).toBe("fast-mode-auto");
+      expect(toolResults.at(-1)?.channelData?.maxProgressKind).toBe("fast-mode-auto");
 
       await vi.advanceTimersByTimeAsync(14_000);
       await toolPhase("result");

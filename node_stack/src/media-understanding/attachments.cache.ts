@@ -1,15 +1,15 @@
 import { realpathSync, statSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
 import {
   classifyAttachmentBytes,
   type AttachmentClassification,
-} from "@aurotrone/media-core/attachment-classify";
+} from "@max/media-core/attachment-classify";
 import {
   isInboundPathAllowed,
   mergeInboundPathRoots,
-} from "@aurotrone/media-core/inbound-path-policy";
+} from "@max/media-core/inbound-path-policy";
 import { MediaUnderstandingSkipError } from "../../packages/media-understanding-common/src/errors.js";
 import { resolveStateDir } from "../config/paths.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
@@ -356,7 +356,7 @@ export class MediaAttachmentCache {
     const bufferResult = await this.getBuffer(params);
     const extension = path.extname(bufferResult.fileName || "") || "";
     const tmpPath = buildRandomTempFilePath({
-      prefix: "aurotrone-media",
+      prefix: "max-media",
       extension,
     });
     this.stagedPaths.add(tmpPath);

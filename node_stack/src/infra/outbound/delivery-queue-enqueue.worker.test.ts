@@ -3,9 +3,9 @@ import { setImmediate } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { outboundDeliveryNotifications } from "../delivery-queue-cache.js";
 import { captureDeliveryQueueStateContext } from "../delivery-queue-sqlite.js";
 import {
@@ -38,7 +38,7 @@ describe("outbound enqueue worker", () => {
   });
 
   const openState = (stateDir: string) =>
-    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } });
   const status = (queue: string, id: string) =>
     getDeliveryQueueEntryStatus(queue, id, fixtures.tmpDir());
   const seed = (queueName: string, entry: Parameters<typeof seedDeliveryQueueEntry>[0]["entry"]) =>
@@ -58,14 +58,14 @@ describe("outbound enqueue worker", () => {
       callable: () => "process local",
       custom: {
         toJSON: () => {
-          process.env.AUROTRONE_STATE_DIR = path.join(stateDir, "serializer-state");
+          process.env.MAX_STATE_DIR = path.join(stateDir, "serializer-state");
           return { canonical: true };
         },
       },
       nested: { value: "before" },
     };
     const input = { ...payload, payloads: [{ text: "before", channelData }] };
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     db.exec("BEGIN IMMEDIATE");
     let settled = false;
     const before = Date.now();
@@ -74,7 +74,7 @@ describe("outbound enqueue worker", () => {
     });
     input.payloads[0]!.text = "after";
     channelData.nested.value = "after";
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(stateDir, "other-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(stateDir, "other-state"));
     try {
       await Promise.race([
         reply.posted,
@@ -115,7 +115,7 @@ describe("outbound enqueue worker", () => {
   it("admits a cold enqueue without host data SQL", async () => {
     const stateDir = fixtures.tmpDir();
     openState(stateDir);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const context = captureDeliveryQueueStateContext(stateDir);
     const sql = observeHostDataSql();
     let id: string;

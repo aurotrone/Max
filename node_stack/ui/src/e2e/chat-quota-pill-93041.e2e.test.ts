@@ -196,7 +196,7 @@ function expectTextExcludes(text: string, ...excluded: string[]) {
   }
 }
 
-const visiblePaneSelector = "aurotrone-chat-pane.chat-pane-cache__pane--visible";
+const visiblePaneSelector = "max-chat-pane.chat-pane-cache__pane--visible";
 type ChatPane = HTMLElement & {
   state?: {
     assistantAgentId?: string | null;
@@ -211,7 +211,7 @@ type ChatPane = HTMLElement & {
 };
 
 async function setSelectedAgent(page: Page, name: string): Promise<void> {
-  const sidebar = page.locator("aurotrone-app-sidebar");
+  const sidebar = page.locator("max-app-sidebar");
   await sidebar.getByRole("button", { name: /Switch agent/ }).click();
   await sidebar.getByRole("menuitem", { name, exact: true }).click();
 }
@@ -324,7 +324,7 @@ suite.define(() => {
         "OpenAI",
       );
       const popoverText = (await page.locator(".context-usage__popover").textContent()) ?? "";
-      expectTextExcludes(popoverText, "aurotrone", "gateway-injected", "Model:");
+      expectTextExcludes(popoverText, "max", "gateway-injected", "Model:");
     });
   });
 
@@ -378,7 +378,7 @@ suite.define(() => {
         const contextRing = page.locator(".context-ring");
         await contextRing.waitFor({ state: "visible" });
         await page.waitForFunction(() => {
-          const pane = document.querySelector<ChatPane>("aurotrone-chat-pane");
+          const pane = document.querySelector<ChatPane>("max-chat-pane");
           return Array.isArray(pane?.state?.modelAuthStatusResult?.providers);
         });
         await contextRing.click();
@@ -387,7 +387,7 @@ suite.define(() => {
         await popover.screenshot({ path: path.join(artifactDir, "04-usage-unavailable.png") });
         expect(await page.locator('[data-chat-provider-usage="true"]').count()).toBe(0);
         const popoverText = (await popover.textContent()) ?? "";
-        expectTextExcludes(popoverText, "aurotrone", "gateway-injected", "Model:");
+        expectTextExcludes(popoverText, "max", "gateway-injected", "Model:");
       },
     );
   });
@@ -399,7 +399,7 @@ suite.define(() => {
       displayName: null,
       plan: null,
       ts: null,
-      name: bootstrapScope === "unscoped" ? "Aurotrone" : "",
+      name: bootstrapScope === "unscoped" ? "Max" : "",
       avatar: null,
       renderedAvatar: null,
     };

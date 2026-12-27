@@ -5,15 +5,15 @@ import path from "node:path";
 import { readJson } from "../fixtures/common.mjs";
 import { readDatabase } from "./observations.mjs";
 
-const root = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const root = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const stateDir = process.env.MAX_STATE_DIR;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(root && artifacts && stateDir && configPath, "Missing isolated survivor paths");
 const repository = path.join(root, "git-backups");
 const archive = path.join(root, "archive-backup.tar.gz");
 const beforePath = path.join(artifacts, "backup-schedule-before.json");
-const declarationKey = "aurotrone-backup-scheduled";
+const declarationKey = "max-backup-scheduled";
 
 function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -21,7 +21,7 @@ function writeJson(file, value) {
 
 function cli(label, args, json = false) {
   const started = Date.now();
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 900_000,
     maxBuffer: 16 * 1024 * 1024,
@@ -51,7 +51,7 @@ function schedule(label) {
   assert.equal(job.schedule.everyMs, 86_400_000);
   assert.equal(job.payload.kind, "command");
   assert.deepEqual(job.payload.argv, [
-    "aurotrone",
+    "max",
     "backup",
     "git",
     "create",
@@ -63,7 +63,7 @@ function schedule(label) {
 }
 
 function ledgerRows() {
-  return readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) =>
+  return readDatabase(path.join(stateDir, "state", "max.sqlite"), (db) =>
     db
       .prepare(
         "SELECT id, created_at, archive_path, status, manifest_json FROM backup_runs ORDER BY created_at, id",
@@ -160,7 +160,7 @@ if (mode === "configure") {
     );
   }
   const overview = cli("backup-overview-after", ["status"]);
-  assert.match(overview, /Backups[^\n]*last ok/u, "aurotrone status omitted successful backup line");
+  assert.match(overview, /Backups[^\n]*last ok/u, "max status omitted successful backup line");
   const errors = doctorErrors("backup-doctor-after");
   assert.deepEqual(errors, before.errors, "Doctor introduced new errors");
   assertNoStorageConfig();

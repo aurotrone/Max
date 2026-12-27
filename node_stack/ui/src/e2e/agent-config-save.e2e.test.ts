@@ -65,9 +65,9 @@ suite.define(() => {
       ).toBe(200);
       await gateway.waitForRequest("agents.list");
       await gateway.waitForRequest("config.get");
-      const agentsPage = page.locator("aurotrone-agents-page");
-      const primary = agentsPage.locator("aurotrone-select-picker:has(#agent-primary-model)");
-      const decision = agentsPage.locator("aurotrone-select-picker:has(#agent-decision-model)");
+      const agentsPage = page.locator("max-agents-page");
+      const primary = agentsPage.locator("max-select-picker:has(#agent-primary-model)");
+      const decision = agentsPage.locator("max-select-picker:has(#agent-decision-model)");
       const trigger = primary.locator(".picker-select__trigger");
       const error = agentsPage
         .getByRole("alert")
@@ -86,8 +86,8 @@ suite.define(() => {
       await expect.poll(() => trigger.getAttribute("disabled")).toBeNull();
 
       await openMoreModelSettings(agentsPage);
-      expect(await pickerValue(decision)).toBe("__aurotrone_inherit_decision__");
-      const indicator = page.locator("aurotrone-settings-save-indicator");
+      expect(await pickerValue(decision)).toBe("__max_inherit_decision__");
+      const indicator = page.locator("max-settings-save-indicator");
       const writesBeforeReconnect = (await gateway.getRequests("config.set")).length;
       await gateway.deferNext("config.set");
       await selectPickerValue(primary, "openai/reconnect-draft");
@@ -108,7 +108,7 @@ suite.define(() => {
       await expect.poll(() => pickerValue(primary)).toBe("openai/reconnect-draft");
       await expect.poll(() => indicator.textContent()).toContain("Settings save needs attention");
       expect(await indicator.getByRole("status").textContent()).toContain(
-        "Aurotrone couldn’t confirm the last settings change. Your draft is kept.",
+        "Max couldn’t confirm the last settings change. Your draft is kept.",
       );
       expect(await indicator.getByRole("button", { name: "Retry", exact: true }).isEnabled()).toBe(
         true,
@@ -147,7 +147,7 @@ suite.define(() => {
       });
       await expect.poll(() => pickerValue(primary)).toBe("openai/after-reload");
       await openMoreModelSettings(agentsPage);
-      expect(await pickerValue(decision)).toBe("__aurotrone_inherit_decision__");
+      expect(await pickerValue(decision)).toBe("__max_inherit_decision__");
       await expect.poll(() => indicator.textContent()).toContain("Apply changes");
     });
   });
@@ -272,7 +272,7 @@ suite.define(() => {
         createSkill({
           name: skillName,
           description: `${skillName} skill`,
-          source: "aurotrone-managed",
+          source: "max-managed",
           skillKey: skillName,
           blockedByAgentFilter,
         });

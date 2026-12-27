@@ -12,19 +12,19 @@ const urlFor = (fixture) => `ws://127.0.0.1:${fixture.port}`;
 
 async function releaseIdentity(codeRoot) {
   const root = path.resolve(codeRoot);
-  await fs.access(path.join(root, "aurotrone.mjs"));
+  await fs.access(path.join(root, "max.mjs"));
   const [build, manifest] = await Promise.all([
     readJson(path.join(root, "dist", "build-info.json")),
     readJson(path.join(root, "package.json")),
   ]);
   assert(build.version && build.buildId, "Release lacks positive build identity");
   assert.equal(build.version, manifest.version, "Release manifest/build version mismatch");
-  assert(manifest.aurotrone?.schemaVersions, "Release manifest lacks schema versions");
-  return { build: { ...build, root }, schemaVersions: manifest.aurotrone?.schemaVersions };
+  assert(manifest.max?.schemaVersions, "Release manifest lacks schema versions");
+  return { build: { ...build, root }, schemaVersions: manifest.max?.schemaVersions };
 }
 
 export async function runReaderCommand(fixture, codeRoot, args, timeout = 30_000) {
-  const process = startNodeFixture([path.resolve(codeRoot, "aurotrone.mjs"), ...args], fixture.env);
+  const process = startNodeFixture([path.resolve(codeRoot, "max.mjs"), ...args], fixture.env);
   let timer;
   /** @type {Error | undefined} */
   let failure;
@@ -170,7 +170,7 @@ async function checkRunningGateway(fixture, codeRoot, gateway, run) {
 
 async function withGateway(fixture, codeRoot, run) {
   const gateway = startNodeFixture(
-    [path.resolve(codeRoot, "aurotrone.mjs"), "gateway", "run", "--port", String(fixture.port)],
+    [path.resolve(codeRoot, "max.mjs"), "gateway", "run", "--port", String(fixture.port)],
     fixture.env,
   );
   let receipt;
@@ -190,7 +190,7 @@ async function withGateway(fixture, codeRoot, run) {
 
 function historyMessages(history) {
   return history.messages.map((message) => {
-    const { __aurotrone: metadata } = message;
+    const { __max: metadata } = message;
     const id = metadata?.id ?? message.id;
     assert.equal(typeof id, "string", "History message lacks a public stable ID");
     return { id, role: message.role, content: message.content };
@@ -261,14 +261,14 @@ export async function createReaderFixture({ codeRoot, root, port, env = process.
   const home = path.resolve(root, "home");
   const fixtureEnv = {
     ...createBuildSmokeEnv(home, env),
-    AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "1",
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_NO_ONBOARD: "1",
-    AUROTRONE_NO_PROMPT: "1",
+    MAX_RELEASE_LAUNCHER_FORWARDED: "1",
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_NO_ONBOARD: "1",
+    MAX_NO_PROMPT: "1",
     CI: "true",
   };
-  const stateDir = fixtureEnv.AUROTRONE_STATE_DIR;
-  const configPath = fixtureEnv.AUROTRONE_CONFIG_PATH;
+  const stateDir = fixtureEnv.MAX_STATE_DIR;
+  const configPath = fixtureEnv.MAX_CONFIG_PATH;
   await fs.mkdir(path.dirname(home), { recursive: true });
   await fs.mkdir(home, { mode: 0o700 });
   await fs.mkdir(stateDir, { mode: 0o700 });

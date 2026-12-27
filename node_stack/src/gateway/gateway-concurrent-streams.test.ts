@@ -4,7 +4,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/index.js";
 import * as gatewayBenchChild from "../../scripts/lib/gateway-bench-child.js";
@@ -17,13 +17,13 @@ import { inspectManagedProcessGroup } from "../../scripts/lib/managed-child-proc
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { closeGatewayTestWebSocket } from "../../test/helpers/gateway-websocket.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { waitForGate } from "../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import type { Deferred } from "../shared/deferred.js";
@@ -219,7 +219,7 @@ async function cleanupConcurrentStreamResources(owners: {
 }
 
 function resourceCleanup(
-  gateway: AurotroneTestInstance | undefined,
+  gateway: MaxTestInstance | undefined,
   mock: MockProcessOwner | undefined,
   closeClient: () => Promise<void> = async () => {},
   settleStreams: () => Promise<unknown> = async () => {},
@@ -256,12 +256,12 @@ const cases = [
 
 describe("Gateway concurrent HTTP streams", () => {
   it("retains backing state when mock shutdown resolves without native closure", (context) => {
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let mock: MockProcessOwner | undefined;
     return runConcurrentStreamFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        const stateOwner = await createAurotroneTestInstance({
+        const stateOwner = await createMaxTestInstance({
           name: "concurrent-stream-retention",
           signal,
           verifyCleanup,
@@ -328,7 +328,7 @@ describe("Gateway concurrent HTTP streams", () => {
   it("keeps both streams isolated while global observers retain every run", (context) => {
     const { signal } = context;
     const abort = new AbortController();
-    let ownedGateway: AurotroneTestInstance | undefined;
+    let ownedGateway: MaxTestInstance | undefined;
     let client: ReturnType<typeof createGatewayWsClient> | undefined;
     let mock: MockProcessOwner | undefined;
     const streams: Array<{
@@ -362,20 +362,20 @@ describe("Gateway concurrent HTTP streams", () => {
         expect(buildInfo.commit).toBe(checkoutSha);
         signal.throwIfAborted();
         const token = `fanout-${randomUUID()}`;
-        const gateway = await createAurotroneTestInstance({
+        const gateway = await createMaxTestInstance({
           name: "concurrent-streams",
           cwd,
           signal,
           verifyCleanup,
           gatewayToken: token,
           env: {
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-            AUROTRONE_TEST_CONSOLE: "1",
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_STARTUP_TRACE: "1",
+            MAX_TEST_CONSOLE: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           },
         });
         ownedGateway = gateway;
@@ -443,7 +443,7 @@ describe("Gateway concurrent HTTP streams", () => {
                 model: { primary: provider.modelRef },
                 models: {
                   [provider.modelRef]: {
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     params: { transport: "sse", openaiWsWarmup: false },
                   },
                 },
@@ -460,7 +460,7 @@ describe("Gateway concurrent HTTP streams", () => {
             },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies AurotroneConfig;
+          } satisfies MaxConfig;
           signal.throwIfAborted();
           await state.writeConfig(cfg);
           signal.throwIfAborted();
@@ -500,7 +500,7 @@ describe("Gateway concurrent HTTP streams", () => {
             signal.throwIfAborted();
             expect(subscribed.ok, JSON.stringify(subscribed.error)).toBe(true);
             const body = {
-              model: "aurotrone:main",
+              model: "max:main",
               stream: true,
               ...(item.endpoint === "/v1/responses"
                 ? { input: item.marker }
@@ -513,7 +513,7 @@ describe("Gateway concurrent HTTP streams", () => {
                 headers: {
                   authorization: `Bearer ${token}`,
                   "content-type": "application/json",
-                  "x-aurotrone-session-key": item.sessionKey,
+                  "x-max-session-key": item.sessionKey,
                 },
                 body: JSON.stringify(body),
                 signal: abort.signal,

@@ -13,17 +13,17 @@ export function cliChildEnv(root: string, overrides: NodeJS.ProcessEnv = {}): No
     SystemRoot: process.env.SystemRoot,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_HOME: root,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
     ...overrides,
   };
 }
 
 export function stateOwnerEnv(root: string, overrides: NodeJS.ProcessEnv = {}) {
   return cliChildEnv(root, {
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_NO_RESPAWN: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     ...overrides,
   });
@@ -55,10 +55,10 @@ export function cliOutputScript(options: {
       });
       const registration = await import(${JSON.stringify(options.registration[0])});
       const { runCliWithExitFinalization } = await import(${JSON.stringify(options.exitUrl)});
-      process.argv = [process.execPath, "aurotrone", ...${JSON.stringify(options.argv)}];
+      process.argv = [process.execPath, "max", ...${JSON.stringify(options.argv)}];
       await runCliWithExitFinalization({
         run: async () => {
-          const program = new Command().name("aurotrone");
+          const program = new Command().name("max");
           registration[${JSON.stringify(options.registration[1])}](program);
           ${options.setup ?? ""}
           await program.parseAsync(process.argv);

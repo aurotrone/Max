@@ -8,7 +8,7 @@ import {
   type ConfigSchemaResponse,
 } from "./schema.shared.js";
 import { applyResolvedConfigTierHints } from "./schema.tiers.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 
 type ConfigSchema = Record<string, unknown>;
 
@@ -85,7 +85,7 @@ let baseConfigSchemaStablePayload: BaseConfigSchemaStablePayload | null = null;
 let baseConfigUiHints: ConfigUiHints | undefined;
 
 export function computeBaseConfigUiHints(): ConfigUiHints {
-  baseConfigUiHints ??= mapSensitivePaths(AurotroneSchema, "", buildBaseHints());
+  baseConfigUiHints ??= mapSensitivePaths(MaxSchema, "", buildBaseHints());
   return structuredClone(baseConfigUiHints);
 }
 
@@ -93,12 +93,12 @@ function computeBaseConfigSchemaStablePayload(): BaseConfigSchemaStablePayload {
   if (baseConfigSchemaStablePayload) {
     return baseConfigSchemaStablePayload;
   }
-  const schema = AurotroneSchema.toJSONSchema({
+  const schema = MaxSchema.toJSONSchema({
     io: "input",
     target: "draft-07",
     unrepresentable: "any",
   });
-  schema.title = "AurotroneConfig";
+  schema.title = "MaxConfig";
   const schemaRoot = asSchemaObject(schema);
   if (schemaRoot) {
     applyFieldDocumentation(schemaRoot);

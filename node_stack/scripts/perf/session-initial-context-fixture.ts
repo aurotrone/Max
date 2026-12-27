@@ -14,15 +14,15 @@ const inactiveEntries = parseStrictIntegerOption({
   min: 0,
   label: "--inactive-entries",
 });
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(
   stateDir && path.isAbsolute(stateDir),
-  "Set AUROTRONE_STATE_DIR to a fresh synthetic state directory",
+  "Set MAX_STATE_DIR to a fresh synthetic state directory",
 );
 await mkdir(stateDir);
 const { CURRENT_SESSION_VERSION } = await import("../../src/agents/sessions/session-manager.js");
-const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
+const { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { appendTranscriptEventsInTransaction } =
@@ -60,7 +60,7 @@ for (let index = 0; index < 400; index++) {
         role: "user",
         content: `Synthetic request ${index}`,
         timestamp: index,
-        __aurotrone: {
+        __max: {
           media: [{ url: `media://inbound/synthetic-${index}.txt`, contentType: "text/plain" }],
         },
       },
@@ -138,13 +138,13 @@ const scope = {
   sessionKey: "agent:main:synthetic-session",
 };
 try {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) =>
       writeSessionEntry(database, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 }),
     scope,
   );
   for (let offset = 0; offset < entries.length; offset += 150) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         appendTranscriptEventsInTransaction(database, scope, entries.slice(offset, offset + 150)),
       scope,
@@ -152,7 +152,7 @@ try {
   }
   await waitForSessionTranscriptProjection(scope);
 } finally {
-  await closeAurotroneAgentDatabasesAsync(stateDir);
+  await closeMaxAgentDatabasesAsync(stateDir);
 }
 console.log(
   JSON.stringify({
@@ -161,6 +161,6 @@ console.log(
     fixtureBytes: Buffer.byteLength(json),
     sessionVersion: CURRENT_SESSION_VERSION,
     projectionReady: true,
-    storePath: path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
+    storePath: path.join(stateDir, "agents/main/agent/max-agent.sqlite"),
   }),
 );

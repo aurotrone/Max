@@ -1,4 +1,4 @@
-import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
+import { getRootOptionAwareCommandPath } from "max/plugin-sdk/cli-argv";
 
 const MACHINE_OUTPUT_COMMANDS = new Set([
   "call",

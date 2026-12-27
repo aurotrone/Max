@@ -1,9 +1,9 @@
-import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginServiceContext } from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord as record } from "max/plugin-sdk/string-coerce-runtime";
 import type { SubscriptionBinding } from "./state.js";
 
 type PreparedEventSource = Awaited<
-  ReturnType<NonNullable<AurotronePluginServiceContext["mcpEvents"]>["prepareSource"]>
+  ReturnType<NonNullable<MaxPluginServiceContext["mcpEvents"]>["prepareSource"]>
 >;
 export type SourceBinding = {
   facts: SubscriptionBinding;
@@ -22,7 +22,7 @@ function isAuthorityRetired(error: unknown): boolean {
 export class McpEventsSourceAuthority {
   constructor(
     private readonly prepareSource: NonNullable<
-      AurotronePluginServiceContext["mcpEvents"]
+      MaxPluginServiceContext["mcpEvents"]
     >["prepareSource"],
     private readonly assertService: () => void,
   ) {}

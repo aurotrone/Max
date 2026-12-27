@@ -64,7 +64,7 @@ it("keeps occurrence cuts and pending budgets after releasing the source payload
       ...toolResultText("synthetic", 4),
       toolCallId: "repeat",
       isError: true,
-      details: { aurotroneSyntheticMissingToolResult: true },
+      details: { maxSyntheticMissingToolResult: true },
     },
     callingAssistant("read", "other"),
     { ...toolResultText("late real result", 5), toolCallId: "repeat" },
@@ -178,7 +178,7 @@ describe("findCutPoint", () => {
     messages.splice(2, 0, {
       ...toolResultText("Missing result.", 2),
       isError: true,
-      details: { aurotroneSyntheticMissingToolResult: true },
+      details: { maxSyntheticMissingToolResult: true },
     });
     const entries = messages.map(messageEntry);
 
@@ -297,11 +297,11 @@ describe("findCutPoint with metadata before the selected message", () => {
   const transcript = (turn2User: string, turn2Reply: string) => [
     messageEntry(userText(long("turn 1"), 1), 0),
     messageEntry(assistantText("reply 1", 2), 1),
-    metadata(2, "aurotrone:bootstrap-context:full"),
+    metadata(2, "max:bootstrap-context:full"),
     messageEntry(userText(turn2User, 4), 3),
     metadata(4, "model-snapshot"),
     messageEntry(assistantText(turn2Reply, 6), 5),
-    metadata(6, "aurotrone:bootstrap-context:full"),
+    metadata(6, "max:bootstrap-context:full"),
   ];
 
   it("keeps the marker without splitting the previous complete turn", () => {

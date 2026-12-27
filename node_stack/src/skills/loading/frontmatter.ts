@@ -2,22 +2,22 @@ import {
   normalizeOptionalString,
   readNonEmptyStringPreservingWhitespace,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeCsvOrLooseStringList } from "@max/normalization-core/string-normalization";
 import { parseFrontmatterBlockResult } from "../../../packages/markdown-core/src/frontmatter.js";
 import { validateRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
 import {
-  applyAurotroneManifestInstallCommonFields,
+  applyMaxManifestInstallCommonFields,
   getFrontmatterString,
-  parseAurotroneManifestInstallBase,
+  parseMaxManifestInstallBase,
   parseFrontmatterBool,
-  resolveAurotroneManifestBlock,
-  resolveAurotroneManifestInstall,
-  resolveAurotroneManifestOs,
-  resolveAurotroneManifestRequires,
+  resolveMaxManifestBlock,
+  resolveMaxManifestInstall,
+  resolveMaxManifestOs,
+  resolveMaxManifestRequires,
 } from "../../shared/frontmatter.js";
 import type {
-  AurotroneSkillMetadata,
+  MaxSkillMetadata,
   ParsedSkillFrontmatter,
   SkillInstallSpec,
   SkillInvocationPolicy,
@@ -71,12 +71,12 @@ function normalizeSafeDownloadUrl(raw: unknown): string | undefined {
 }
 
 function parseInstallSpec(input: unknown): SkillInstallSpec | undefined {
-  const parsed = parseAurotroneManifestInstallBase(input, ["brew", "node", "go", "uv", "download"]);
+  const parsed = parseMaxManifestInstallBase(input, ["brew", "node", "go", "uv", "download"]);
   if (!parsed) {
     return undefined;
   }
   const { raw } = parsed;
-  const common = applyAurotroneManifestInstallCommonFields<SkillInstallSpec>(
+  const common = applyMaxManifestInstallCommonFields<SkillInstallSpec>(
     {
       kind: parsed.kind as SkillInstallSpec["kind"],
     },
@@ -128,14 +128,14 @@ function parseInstallSpec(input: unknown): SkillInstallSpec | undefined {
 
 export function resolveSkillManifestMetadata(
   frontmatter: ParsedSkillFrontmatter,
-): AurotroneSkillMetadata | undefined {
-  const metadataObj = resolveAurotroneManifestBlock({ frontmatter });
+): MaxSkillMetadata | undefined {
+  const metadataObj = resolveMaxManifestBlock({ frontmatter });
   if (!metadataObj) {
     return undefined;
   }
-  const requires = resolveAurotroneManifestRequires(metadataObj);
-  const install = resolveAurotroneManifestInstall(metadataObj, parseInstallSpec);
-  const osRaw = resolveAurotroneManifestOs(metadataObj);
+  const requires = resolveMaxManifestRequires(metadataObj);
+  const install = resolveMaxManifestInstall(metadataObj, parseInstallSpec);
+  const osRaw = resolveMaxManifestOs(metadataObj);
   return {
     always: typeof metadataObj.always === "boolean" ? metadataObj.always : undefined,
     emoji: readStringValue(metadataObj.emoji),

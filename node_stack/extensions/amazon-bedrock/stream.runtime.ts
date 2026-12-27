@@ -18,8 +18,8 @@ import {
   ToolResultStatus,
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   adjustMaxTokensForThinking,
   AssistantMessageEventStream,
@@ -42,8 +42,8 @@ import {
   type Tool,
   type ToolCall,
   type ToolResultMessage,
-} from "aurotrone/plugin-sdk/llm";
-import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/llm";
+import { canonicalizeBase64 } from "max/plugin-sdk/media-runtime";
 import {
   bindsClaudeThinkingPrefix,
   resolveClaudeFable5ModelIdentity,
@@ -54,14 +54,14 @@ import {
   supportsClaudeAdaptiveThinking,
   supportsClaudeNativeXhighEffort,
   usesClaude5RequestContract,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import type { ConverseProxyTransportFactory } from "aurotrone/plugin-sdk/provider-stream-family";
+} from "max/plugin-sdk/provider-model-shared";
+import type { ConverseProxyTransportFactory } from "max/plugin-sdk/provider-stream-family";
 import {
   applyAnthropicRefusal,
   applyAnthropicThinkingBindingControls,
   createDeferredEventBuffer,
   notifyLlmRequestActivity,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-stream-shared";
 import {
   applyProviderPayloadHook,
   buildAssistantMessage,
@@ -72,8 +72,8 @@ import {
   finalizeTerminalToolCallArguments,
   notifyProviderHttpMetadata,
   sortPromptCacheToolsByName,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createBedrockStreamClient, getConfiguredBedrockRegion } from "./bedrock-client.js";
 import { formatBedrockError, readBedrockRejectedEarlierItem } from "./bedrock-error.js";
 import {
@@ -113,7 +113,7 @@ function normalizeAdaptiveClaudeToolChoice(
   return toolChoice;
 }
 
-const AUROTRONE_FALLBACK_MODEL_MAX_TOKENS = new Set([4096, 8192, 16_384]);
+const MAX_FALLBACK_MODEL_MAX_TOKENS = new Set([4096, 8192, 16_384]);
 
 function resolveAdaptiveBedrockMaxTokens(
   model: Model<"bedrock-converse-stream">,
@@ -122,7 +122,7 @@ function resolveAdaptiveBedrockMaxTokens(
   if (baseMaxTokens !== undefined) {
     return baseMaxTokens;
   }
-  return AUROTRONE_FALLBACK_MODEL_MAX_TOKENS.has(model.maxTokens) ? undefined : model.maxTokens;
+  return MAX_FALLBACK_MODEL_MAX_TOKENS.has(model.maxTokens) ? undefined : model.maxTokens;
 }
 
 function streamBedrock(

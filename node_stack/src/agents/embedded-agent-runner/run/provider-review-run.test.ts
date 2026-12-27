@@ -62,7 +62,7 @@ it("settles a research precaution without clearing main's shared global queue", 
     runtime: {
       provider: "openai",
       modelId: "test-model",
-      snapshot: () => ({ agentHarness: { id: "aurotrone" }, effectiveModel: { api: "test-api" } }),
+      snapshot: () => ({ agentHarness: { id: "max" }, effectiveModel: { api: "test-api" } }),
     } as Input["runtime"],
     session: {
       sessionId,

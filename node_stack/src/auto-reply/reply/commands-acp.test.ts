@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bindTestChannelParticipantAdmissionEvidence } from "../../../test/helpers/channel-admission-evidence.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -13,7 +13,7 @@ import {
   withConversationBindingRouteFacts,
 } from "../../channels/conversation-binding-route-facts.js";
 import { createChannelAdmissionAudit } from "../../channels/message-access/admission-evidence.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import type { SessionBindingBindInput } from "../../infra/outbound/session-binding.types.js";
@@ -153,11 +153,11 @@ const baseCfg = {
     scope: "per-sender",
     threadBindings: { enabled: true, spawnSessions: true },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 function createParams(
   commandBody: string,
-  cfg: AurotroneConfig = baseCfg,
+  cfg: MaxConfig = baseCfg,
   ctx: Partial<MsgContext> = {},
 ) {
   const channel = ctx.Provider ?? "discord";
@@ -307,13 +307,13 @@ function mockBoundThreadSession(options?: Parameters<typeof createAcpSessionEntr
 
 async function runCommand(
   commandBody: string,
-  cfg: AurotroneConfig = baseCfg,
+  cfg: MaxConfig = baseCfg,
   ctx: Partial<MsgContext> = {},
 ) {
   return handleAcpCommand(createParams(commandBody, cfg, ctx), true);
 }
 
-async function runThreadAcpCommand(commandBody: string, cfg: AurotroneConfig = baseCfg) {
+async function runThreadAcpCommand(commandBody: string, cfg: MaxConfig = baseCfg) {
   return runCommand(commandBody, cfg, { MessageThreadId: defaultThreadId });
 }
 
@@ -425,7 +425,7 @@ describe("/acp command", () => {
   });
 
   it("spawns a configured owner's workspace and binds a child thread", async () => {
-    const workspace = tempDirs.make("aurotrone-codex-");
+    const workspace = tempDirs.make("max-codex-");
     const cfg = { ...baseCfg, agents: { entries: { codex: { workspace } } } };
     const result = await runCommand("/acp spawn codex", cfg);
     expectReplyText(
@@ -487,20 +487,20 @@ describe("/acp command", () => {
   });
 
   it("keeps freshly spawned Slack-bound ACP metadata readable for the immediate follow-up", async () => {
-    const directory = tempDirs.make("aurotrone-acp-bound-followup-");
-    const databasePath = path.join(directory, "state", "aurotrone.sqlite");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: directory }, async () => {
+    const directory = tempDirs.make("max-acp-bound-followup-");
+    const databasePath = path.join(directory, "state", "max.sqlite");
+    await withEnvAsync({ MAX_STATE_DIR: directory }, async () => {
       const cfg = {
         ...baseCfg,
         session: { ...baseCfg.session, store: path.join(directory, "sessions.json") },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const sessionMeta = await vi.importActual<typeof import("../../acp/runtime/session-meta.js")>(
         "../../acp/runtime/session-meta.js",
       );
       const { createTestAdmittedRunContext } =
         await import("../../agents/admitted-run-context.test-support.js");
-      const { closeAurotroneStateDatabaseByPathAsync } =
-        await import("../../state/aurotrone-state-db-cache.js");
+      const { closeMaxStateDatabaseByPathAsync } =
+        await import("../../state/max-state-db-cache.js");
 
       hoisted.upsertAcpSessionMetaMock.mockImplementation((input) =>
         sessionMeta.upsertAcpSessionMeta({ ...input, cfg, databasePath, now: () => 1 }),
@@ -549,10 +549,10 @@ describe("/acp command", () => {
         expect(hoisted.runTurnMock).toHaveBeenCalledTimes(1);
       } finally {
         acpManagerTesting.resetAcpSessionManagerForTests();
-        const { closeAurotroneAgentDatabasesAsync } =
-          await import("../../state/aurotrone-agent-db.js");
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseByPathAsync(databasePath);
+        const { closeMaxAgentDatabasesAsync } =
+          await import("../../state/max-agent-db.js");
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseByPathAsync(databasePath);
       }
     });
   });
@@ -600,7 +600,7 @@ describe("/acp command", () => {
   ])(
     "applies the operator's agent limit to ACP spawn $harness (configured=$configured)",
     async ({ harness, configured, allowed }) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...baseCfg,
         agents: {
           ownership: "explicit",
@@ -637,7 +637,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       channels: { matrix: { threadBindings: { enabled: true, spawnSessions: false } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = await runCommand("/acp spawn codex", cfg, {
       Provider: "matrix",
@@ -741,7 +741,7 @@ describe("/acp command", () => {
           ownership: "explicit",
           entries: { research: { sandbox: { mode: sandboxMode } }, ops: {} },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const params = createParams("/acp spawn codex --thread off", cfg);
       params.sessionKey = "global";
       params.agentId = "research";
@@ -771,7 +771,7 @@ describe("/acp command", () => {
       const cfg = {
         ...baseCfg,
         logging: { audit: { executionIdentity: true } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const params = createParams(
         `/acp steer --session ${defaultAcpSessionKey} tighten logging`,
         cfg,
@@ -895,7 +895,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       agents: { ownership: "explicit", entries: { main: {}, work: {} } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     mockGatewaySessionResolution("global");
     hoisted.readAcpSessionEntryMock.mockReturnValue(
       createAcpSessionEntry({ sessionKey: "global" }),
@@ -951,7 +951,7 @@ describe("/acp command", () => {
       cfg: {
         ...baseCfg,
         channels: { discord: { defaultAccount: "work" } },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       accountId: "work",
     },
     { name: "default account without channel config", cfg: {}, accountId: "default" },
@@ -993,7 +993,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       acp: { ...baseCfg.acp, dispatch: { enabled: false } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const result = await runCommand("/acp steer tighten logging", cfg);
     expect(result?.reply?.text).toContain("ACP dispatch is disabled by policy");
     expect(hoisted.runTurnMock).not.toHaveBeenCalled();
@@ -1113,7 +1113,7 @@ describe("/acp command", () => {
 
   it("renders invalid timestamps and sanitizes leaked task and runtime details in ACP status", async () => {
     const leakedDetails = [
-      "Aurotrone runtime context (internal):",
+      "Max runtime context (internal):",
       "This context is runtime-generated, not user-authored. Keep internal details private.",
       "",
       "[Internal task completion event]",
@@ -1146,7 +1146,7 @@ describe("/acp command", () => {
     expect(result?.reply?.text).toContain("capabilities:");
     expect(result?.reply?.text).toContain("lastActivityAt: n/a");
     expect(result?.reply?.text).not.toContain("taskUpdatedAt:");
-    expect(result?.reply?.text).not.toContain("Aurotrone runtime context (internal):");
+    expect(result?.reply?.text).not.toContain("Max runtime context (internal):");
     expect(result?.reply?.text).not.toContain("Internal task completion event");
   });
 
@@ -1236,12 +1236,12 @@ describe("/acp command", () => {
 
   it.each([
     [
-      { runtime: { installCommand: "pnpm aurotrone plugins install acpx" } },
-      "pnpm aurotrone plugins install acpx",
+      { runtime: { installCommand: "pnpm max plugins install acpx" } },
+      "pnpm max plugins install acpx",
     ],
     [
       { backend: "acpx" },
-      `aurotrone plugins install ${path.join(process.cwd(), "extensions", "acpx")}`,
+      `max plugins install ${path.join(process.cwd(), "extensions", "acpx")}`,
     ],
     [
       { backend: "custom-backend" },
@@ -1265,7 +1265,7 @@ describe("/acp command", () => {
       expectReplyText(
         await runCommand("/acp install"),
         "ACP install:",
-        "run: aurotrone plugins install acpx\nthen:",
+        "run: max plugins install acpx\nthen:",
       );
     } finally {
       cwd.mockRestore();

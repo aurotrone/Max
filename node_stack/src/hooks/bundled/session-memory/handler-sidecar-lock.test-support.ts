@@ -72,7 +72,7 @@ async function holdLock(memory: string) {
       "--eval",
       `import fs from "node:fs/promises";
        import path from "node:path";
-       import { acquireFileLock } from "@aurotrone/fs-safe/file-lock";
+       import { acquireFileLock } from "@max/fs-safe/file-lock";
        const memory = process.argv[1];
        const lock = await acquireFileLock(path.join(memory, ".session-memory"), {
          retry: { retries: 0 },
@@ -106,7 +106,7 @@ async function assertReleased(memory: string): Promise<void> {
 }
 
 const closeFilesystemWorkers = () =>
-  resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.workspaceFilesystem"));
+  resetGlobalSingletonLifecycleState(Symbol.for("max.workspaceFilesystem"));
 
 try {
   const contended = path.join(root, "contended");
@@ -219,7 +219,7 @@ try {
   try {
     await fs.stat(path.join(releaseErrorMemory, ".session-memory.lock"));
     await fs.stat(path.join(releaseErrorPeerMemory, ".session-memory.lock"));
-    channel("aurotrone.memory.critical").publish(true);
+    channel("max.memory.critical").publish(true);
     const unaffected = path.join(root, "unaffected");
     await runHook(unaffected);
     assert.match(

@@ -8,7 +8,7 @@ it("reloads an unobserved pre-join document at most once", async () => {
     autoJoin: true,
     captionSessionId: "session-1",
     captureCaptions: false,
-    guestName: "Aurotrone Agent",
+    guestName: "Max Agent",
   });
   const stored = new Map<string, string>();
   const reload = vi.fn();
@@ -47,7 +47,7 @@ it.each([
     autoJoin,
     captionSessionId: "session-1",
     captureCaptions: false,
-    guestName: "Aurotrone Agent",
+    guestName: "Max Agent",
   });
   const setTimeout = vi.fn();
   const setItem = vi.fn();

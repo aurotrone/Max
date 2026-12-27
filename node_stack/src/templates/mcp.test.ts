@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import * as mcpLease from "../agents/mcp-lifecycle-lease.js";
 import { listConfiguredMcpServers, mcpConfigInternal } from "../config/mcp-config.js";
@@ -61,11 +61,11 @@ it.aroundEach((run) =>
       }
     },
     {
-      prefix: "aurotrone-template-mcp-write-",
+      prefix: "max-template-mcp-write-",
       skipSessionCleanup: true,
       env: {
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_STATE_DIR: (home) => path.join(home, ".aurotrone"),
+        MAX_CONFIG_PATH: undefined,
+        MAX_STATE_DIR: (home) => path.join(home, ".max"),
       },
     },
   ),

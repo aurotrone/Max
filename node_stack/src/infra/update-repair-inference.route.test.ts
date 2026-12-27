@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "../system-agent/inference-route.js";
 import { selectUpdateRepairInference } from "./update-repair-inference.js";
@@ -27,7 +27,7 @@ vi.mock("../agents/model-auth.js", () => ({
 }));
 vi.mock("../system-agent/setup-inference-turn.js", () => ({ runSetupInferenceTurn: probe }));
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     defaults: { systemAgent: { agentId: "owner" } },
     entries: {
@@ -82,7 +82,7 @@ it.each([false, true])(
       provider: "fixture",
       authProfileId: "owner-profile",
       agentDir: "/isolated/owner",
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
     });
     expect(selected).toMatchObject({
       ok: true,

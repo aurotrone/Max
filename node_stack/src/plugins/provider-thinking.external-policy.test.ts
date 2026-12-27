@@ -7,12 +7,12 @@ import { externalProviderPolicyRegistry } from "./provider-external-policy.test-
 
 const fixtureState = vi.hoisted(() => ({ pluginRoot: "" }));
 const envSnapshot = captureEnv([
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
 ]);
-const emptyBundledPluginsDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-empty-plugins-"));
+const emptyBundledPluginsDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-empty-plugins-"));
 const externalPluginRoot = fs.mkdtempSync(
-  path.join(os.tmpdir(), "aurotrone-provider-policy-external-"),
+  path.join(os.tmpdir(), "max-provider-policy-external-"),
 );
 fs.writeFileSync(
   path.join(externalPluginRoot, "provider-policy-api.js"),
@@ -27,8 +27,8 @@ fs.writeFileSync(
   "utf8",
 );
 fixtureState.pluginRoot = externalPluginRoot;
-process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = emptyBundledPluginsDir;
-process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+process.env.MAX_BUNDLED_PLUGINS_DIR = emptyBundledPluginsDir;
+process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
 
 vi.mock("./current-plugin-metadata-snapshot.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./current-plugin-metadata-snapshot.js")>()),

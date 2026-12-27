@@ -5,10 +5,10 @@ import { load as loadSqliteVec } from "sqlite-vec";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSqliteSchemaCatalog } from "../../scripts/lib/sqlite-schema-catalog.mts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
-import { AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS } from "../state/aurotrone-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/max-agent-db-schema-compatibility.js";
+import { AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS } from "../state/max-agent-schema-history.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../state/max-agent-session-transcript-archive-schema.js";
 import {
   observeMainThreadReads,
   observeMainThreadSql,
@@ -148,7 +148,7 @@ it("excludes named expected indexes without accepting unexpected actual uniquene
 
 it("keeps same-version agent contracts compatible with and without the cleanup mark table", () => {
   using database = new DatabaseSync(":memory:");
-  database.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+  database.exec(MAX_AGENT_SCHEMA_SQL);
   const previous = {
     ...AGENT_SCHEMA_COMPATIBILITY,
     allowedMissingTables: AGENT_SCHEMA_COMPATIBILITY.allowedMissingTables.filter(
@@ -160,9 +160,9 @@ it("keeps same-version agent contracts compatible with and without the cleanup m
   ).toEqual([]);
   database.exec(`DROP TABLE ${SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE}`);
   expect(
-    collectSqliteSchemaIssues(database, AUROTRONE_AGENT_SCHEMA_SQL, AGENT_SCHEMA_COMPATIBILITY),
+    collectSqliteSchemaIssues(database, MAX_AGENT_SCHEMA_SQL, AGENT_SCHEMA_COMPATIBILITY),
   ).toEqual([]);
-  expect(collectSqliteSchemaIssues(database, AUROTRONE_AGENT_SCHEMA_SQL, previous)).toMatchObject([
+  expect(collectSqliteSchemaIssues(database, MAX_AGENT_SCHEMA_SQL, previous)).toMatchObject([
     { objectName: SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE },
   ]);
 });
@@ -207,7 +207,7 @@ describe("assertSqliteSchemaContains", () => {
 
   it("compares the real agent schema with five catalog reads and detects drift", () => {
     const schema = readFileSync(
-      new URL("../state/aurotrone-agent-schema.sql", import.meta.url),
+      new URL("../state/max-agent-schema.sql", import.meta.url),
       "utf8",
     ).replace("session_entry_snapshots_after_insert", "MixedCaseSnapshotInsert");
     using database = createDatabase(schema);
@@ -622,7 +622,7 @@ it("reports missing tables in canonical order across a large schema", () => {
   database.exec(schema);
   database.exec("DROP TABLE table_0001; DROP TABLE table_0501;");
   expect(() => assertSqliteSchemaTablesPresent(database, "large database", schema)).toThrow(
-    "SQLite schema is incomplete or noncanonical for large database: missing table table_0001; missing table table_0501; run aurotrone doctor --fix to repair it.",
+    "SQLite schema is incomplete or noncanonical for large database: missing table table_0001; missing table table_0501; run max doctor --fix to repair it.",
   );
   database.exec(
     "CREATE TABLE table_0001 (id INTEGER PRIMARY KEY); CREATE TABLE table_0501 (id INTEGER PRIMARY KEY);",
@@ -642,7 +642,7 @@ it("refuses table presence when the authorizer ignores the SELECT", () => {
       action === constants.SQLITE_SELECT ? constants.SQLITE_IGNORE : constants.SQLITE_OK,
     );
     expect(() => assertSqliteSchemaTablesPresent(database, "restricted database", schema)).toThrow(
-      "missing table retained; run aurotrone doctor --fix to repair it.",
+      "missing table retained; run max doctor --fix to repair it.",
     );
   } finally {
     database.setAuthorizer(null);

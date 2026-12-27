@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ImageGenerationProvider } from "../image-generation/provider-types.js";
 import { withAcquiredPluginCapabilityProviders } from "../plugins/capability-provider-acquisition.js";
 import { createMediaProviderRegistry } from "./provider-registry.js";
@@ -19,7 +19,7 @@ export const {
 } = createMediaProviderRegistry("videoGenerationProviders");
 
 export function withImageGenerationProviders<T>(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   run: (providers: ImageGenerationProvider[]) => T | Promise<T>,
 ): Promise<T> {
   return withAcquiredPluginCapabilityProviders({ key: "imageGenerationProviders", cfg }, run);

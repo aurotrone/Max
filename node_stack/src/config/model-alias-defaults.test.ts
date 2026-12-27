@@ -2,11 +2,11 @@ import { expect, it, vi } from "vitest";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { applyModelDefaults as applyModelDefaultsWithPolicy } from "./defaults.js";
-import type { ModelDefinitionConfig, ModelProviderConfig, AurotroneConfig } from "./types.js";
+import type { ModelDefinitionConfig, ModelProviderConfig, MaxConfig } from "./types.js";
 
 // mock-isolation: model default tests must not load provider plugins or apply provider-owned policy.
 vi.mock("./provider-policy.js", () => ({
-  applyProviderConfigDefaultsForConfig: (params: { config: AurotroneConfig }) => params.config,
+  applyProviderConfigDefaultsForConfig: (params: { config: MaxConfig }) => params.config,
   normalizeProviderConfigForConfigDefaults: (params: { providerConfig: ModelProviderConfig }) =>
     params.providerConfig,
 }));
@@ -14,7 +14,7 @@ vi.mock("./provider-policy.js", () => ({
 const emptyManifestRegistry = { plugins: [] } satisfies Pick<PluginManifestRegistry, "plugins">;
 
 function applyModelDefaults(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: Parameters<typeof applyModelDefaultsWithPolicy>[1],
 ) {
   return applyModelDefaultsWithPolicy(cfg, options ?? { manifestRegistry: emptyManifestRegistry });
@@ -24,7 +24,7 @@ function providerConfig(
   provider: string,
   model: Partial<ModelDefinitionConfig> = {},
   defaults: { maxTokens?: number } = {},
-): AurotroneConfig {
+): MaxConfig {
   const config = {
     baseUrl: "https://proxy.example/v1",
     api: "openai-completions",
@@ -35,7 +35,7 @@ function providerConfig(
 }
 
 function defaultModels(
-  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
+  models: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["models"],
 ) {
   return applyModelDefaults({ agents: { defaults: { models } } }).agents?.defaults?.models;
 }

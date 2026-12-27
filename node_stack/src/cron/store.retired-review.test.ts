@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { runDoctorConfigPreflight } from "../commands/doctor-config-preflight.js";
 import { prepareCronOwnerWriteRefusal } from "../config/io.cron-owner-refusal.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { saveCronJobsStore } from "./store.js";
 import { createReloadCronJob } from "./store.test-support.js";
 import { withCronStore, writeCronJobScratch } from "./store.worker.test-support.js";
@@ -39,7 +39,7 @@ it.each([
           nowMs: 1,
         });
       }
-      const db = openAurotroneStateDatabase().db;
+      const db = openMaxStateDatabase().db;
       const version = db.prepare("PRAGMA user_version").get();
       db.prepare(
         "UPDATE cron_jobs SET payload_kind = ?, job_json = ?, declaration_key = ? WHERE job_id = ?",
@@ -74,7 +74,7 @@ it("allows writable-update Doctor to persist config repair while the retired row
         agents: { list: [{ id: "main", default: true }] },
       });
       await state.save({ version: 1, jobs: [job("retired")] });
-      const db = openAurotroneStateDatabase().db;
+      const db = openMaxStateDatabase().db;
       db.prepare("UPDATE cron_jobs SET payload_kind = ?, job_json = ? WHERE job_id = ?").run(
         "skillCollectionReview",
         JSON.stringify(legacyReview),
@@ -97,7 +97,7 @@ it("allows writable-update Doctor to persist config repair while the retired row
       });
     },
     {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
     },
   ));

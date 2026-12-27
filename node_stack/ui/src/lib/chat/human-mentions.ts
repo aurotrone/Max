@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { MAX_HUMAN_MENTIONS } from "../../../../packages/gateway-protocol/src/human-mention-limits.js";
 import type { HumanMention } from "./chat-types.ts";
 
 export { MAX_HUMAN_MENTIONS } from "../../../../packages/gateway-protocol/src/human-mention-limits.js";
 
-export const HUMAN_MENTION_CLIPBOARD_TYPE = "application/x-aurotrone-mentions";
+export const HUMAN_MENTION_CLIPBOARD_TYPE = "application/x-max-mentions";
 
 export function withoutMemberInvitations(
   mentions: readonly HumanMention[] | undefined,

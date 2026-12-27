@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createSignal } from "solid-js";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { WebPushNotificationPreferences } from "../../../../packages/gateway-protocol/src/schema/push.js";
@@ -115,11 +115,11 @@ it("does not replay a native failure from a status snapshot", () => {
 
 it("announces newly blocked notifications through the permission row instead of a retry toast", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
   const bridge = expectDefined(createNativeNotificationsCapability(), "native bridge");
   const [native, setNative] = createSignal(bridge.snapshot);
   const stop = bridge.subscribe(setNative);
-  const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+  const host = document.body.appendChild(document.createElement("max-toast-host"));
   onTestFinished(() => {
     stop();
     bridge.dispose();
@@ -127,7 +127,7 @@ it("announces newly blocked notifications through the permission row instead of 
     vi.unstubAllGlobals();
   });
   const publish = (detail: unknown) =>
-    window.dispatchEvent(new CustomEvent("aurotrone:native-notifications-status", { detail }));
+    window.dispatchEvent(new CustomEvent("max:native-notifications-status", { detail }));
   publish({ permission: "granted", test: null });
   const view = renderSection({
     get nativeNotifications() {
@@ -140,7 +140,7 @@ it("announces newly blocked notifications through the permission row instead of 
   publish({ permission: "granted", test: { state: "pending" } });
   await waitForSolid(() => expect(button.hasAttribute("disabled")).toBe(true));
   publish({ permission: "denied", test: { state: "error", message: "Synthetic native failure" } });
-  const hint = "Allow Aurotrone in macOS System Settings > Notifications.";
+  const hint = "Allow Max in macOS System Settings > Notifications.";
   await waitForSolid(() => {
     expect(view.queryByRole("button", { name: "Send test" })).toBeNull();
     expect(view.getByRole("button", { name: "Open System Settings" })).toBeDefined();
@@ -199,7 +199,7 @@ it.for([
         test: null,
       },
     );
-    const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+    const host = document.body.appendChild(document.createElement("max-toast-host"));
     onTestFinished(() => host.remove());
     type Snapshot = NonNullable<NotificationProps["nativeNotifications"]>;
     let completion = createDeferredCore<Snapshot>();

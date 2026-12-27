@@ -1,10 +1,10 @@
-import "aurotrone/plugin-sdk/provider-transport-runtime";
+import "max/plugin-sdk/provider-transport-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import { buildGoogleProvider } from "./provider-registration.js";
 
 const { guardedFetch } = vi.hoisted(() => ({ guardedFetch: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => guardedFetch,
 }));
@@ -98,7 +98,7 @@ describe("Google stream lifecycle", () => {
   });
 
   it("rotates keys on the first provider frame's quota status", async () => {
-    vi.stubEnv("AUROTRONE_LIVE_GEMINI_KEY", "");
+    vi.stubEnv("MAX_LIVE_GEMINI_KEY", "");
     vi.stubEnv("GEMINI_API_KEYS", "fixture-key-2");
     guardedFetch
       .mockResolvedValueOnce(response([quotaError]))
@@ -113,7 +113,7 @@ describe("Google stream lifecycle", () => {
 
   it("keeps the deadline while only metadata and empty content arrive", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
+    vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "10");
     const cancel = vi.fn();
     const emptyFrames = [
       { usageMetadata: { promptTokenCount: 10 } },

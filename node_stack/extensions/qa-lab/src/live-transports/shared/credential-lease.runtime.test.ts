@@ -1,5 +1,5 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { jsonResponse, withServer } from "aurotrone/plugin-sdk/test-env";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { jsonResponse, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   acquireQaCredentialLease,
@@ -8,10 +8,10 @@ import {
 
 type CredentialPayload = { groupId: string; driverToken: string; sutToken: string };
 const brokerUrl = "https://qa-cred.example.convex.site";
-const ciEnv = { AUROTRONE_QA_CONVEX_SITE_URL: brokerUrl, AUROTRONE_QA_CONVEX_SECRET_CI: "ci-secret" };
+const ciEnv = { MAX_QA_CONVEX_SITE_URL: brokerUrl, MAX_QA_CONVEX_SECRET_CI: "ci-secret" };
 const maintainerEnv = {
-  AUROTRONE_QA_CONVEX_SITE_URL: brokerUrl,
-  AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "maintainer-secret",
+  MAX_QA_CONVEX_SITE_URL: brokerUrl,
+  MAX_QA_CONVEX_SECRET_MAINTAINER: "maintainer-secret",
 };
 const convexOptions = {
   kind: "telegram",
@@ -56,7 +56,7 @@ function acquired(payload: unknown, credentialId = "owned", leaseToken = "synthe
 
 function chunked(byteLength: number, chunkCount: number, id: string) {
   return acquired(
-    { __aurotroneQaCredentialPayloadChunksV1: true, byteLength, chunkCount },
+    { __maxQaCredentialPayloadChunksV1: true, byteLength, chunkCount },
     `cred-${id}`,
     `lease-${id}`,
   );
@@ -228,7 +228,7 @@ describe("credential lease runtime", () => {
       async (baseUrl) => {
         await expect(
           acquireWithEnv(
-            { AUROTRONE_QA_CONVEX_SITE_URL: baseUrl, AUROTRONE_QA_ALLOW_INSECURE_HTTP: "1" },
+            { MAX_QA_CONVEX_SITE_URL: baseUrl, MAX_QA_ALLOW_INSECURE_HTTP: "1" },
             fetch,
           ),
         ).rejects.toThrow("Convex credential broker: text response exceeds 1048576 bytes");
@@ -272,7 +272,7 @@ describe("credential lease runtime", () => {
       await expect(
         acquireCi(fetchImpl, {
           ...ciEnv,
-          [`AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_${key}`]: cap,
+          [`MAX_QA_CREDENTIAL_PAYLOAD_MAX_${key}`]: cap,
         }),
       ).rejects.toThrow(`Chunked credential payload marker exceeds ${error}.`);
       expectOperations(fetchImpl, "acquire", "release");
@@ -328,12 +328,12 @@ describe("credential lease runtime", () => {
   });
 
   it.each([
-    [{ AUROTRONE_QA_CONVEX_SITE_URL: "http://qa-cred.example.convex.site" }, "must use https://"],
+    [{ MAX_QA_CONVEX_SITE_URL: "http://qa-cred.example.convex.site" }, "must use https://"],
     [
-      { AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX: "//evil.example" },
-      "AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX must be an absolute path",
+      { MAX_QA_CONVEX_ENDPOINT_PREFIX: "//evil.example" },
+      "MAX_QA_CONVEX_ENDPOINT_PREFIX must be an absolute path",
     ],
-    [{ AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "" }, "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER"],
+    [{ MAX_QA_CONVEX_SECRET_MAINTAINER: "" }, "MAX_QA_CONVEX_SECRET_MAINTAINER"],
   ])("rejects unsafe or unauthenticated broker config %j", async (env, error) => {
     await expect(acquireMaintainer({}, env)).rejects.toThrow(error);
   });
@@ -342,8 +342,8 @@ describe("credential lease runtime", () => {
     const fetchImpl = replies(acquired(credentials));
     await acquireWithEnv(
       {
-        AUROTRONE_QA_CONVEX_SITE_URL: "http://127.0.0.1:3210",
-        AUROTRONE_QA_ALLOW_INSECURE_HTTP: "1",
+        MAX_QA_CONVEX_SITE_URL: "http://127.0.0.1:3210",
+        MAX_QA_ALLOW_INSECURE_HTTP: "1",
       },
       fetchImpl,
     );
@@ -355,7 +355,7 @@ describe("credential lease runtime", () => {
     const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutController.signal);
     const fetchImpl = replies(acquired(credentials));
     await acquireWithEnv(
-      { AUROTRONE_QA_CREDENTIAL_HTTP_TIMEOUT_MS: String(Number.MAX_SAFE_INTEGER) },
+      { MAX_QA_CREDENTIAL_HTTP_TIMEOUT_MS: String(Number.MAX_SAFE_INTEGER) },
       fetchImpl,
     );
 

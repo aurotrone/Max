@@ -16,45 +16,45 @@ type GuidanceCase = {
 const CASES: GuidanceCase[] = [
   {
     file: "skills/gh-issues/SKILL.md",
-    required: ["AUROTRONE_CONFIG_PATH"],
-    forbidden: ["cat ~/.aurotrone/aurotrone.json"],
+    required: ["MAX_CONFIG_PATH"],
+    forbidden: ["cat ~/.max/Max.json"],
   },
   {
     file: "extensions/canvas/skills/canvas/SKILL.md",
     forbidden: [
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_STATE_DIR",
-      "~/.aurotrone/canvas",
-      "cat ~/.aurotrone/aurotrone.json",
+      "MAX_CONFIG_PATH",
+      "MAX_STATE_DIR",
+      "~/.max/canvas",
+      "cat ~/.max/Max.json",
     ],
   },
   {
     file: "skills/openai-whisper-api/SKILL.md",
-    required: ["AUROTRONE_CONFIG_PATH"],
+    required: ["MAX_CONFIG_PATH"],
   },
   {
     file: "skills/sherpa-onnx-tts/SKILL.md",
     required: [
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      'STATE_DIR="${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}"',
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      'STATE_DIR="${MAX_STATE_DIR:-$HOME/.max}"',
     ],
     forbidden: [
-      'SHERPA_ONNX_RUNTIME_DIR: "~/.aurotrone/tools/sherpa-onnx-tts/runtime"',
-      'SHERPA_ONNX_MODEL_DIR: "~/.aurotrone/tools/sherpa-onnx-tts/models/vits-piper-en_US-lessac-high"',
+      'SHERPA_ONNX_RUNTIME_DIR: "~/.max/tools/sherpa-onnx-tts/runtime"',
+      'SHERPA_ONNX_MODEL_DIR: "~/.max/tools/sherpa-onnx-tts/models/vits-piper-en_US-lessac-high"',
       "<state-dir>",
     ],
   },
   {
     file: "skills/coding-agent/SKILL.md",
     required: [
-      "AUROTRONE_STATE_DIR",
+      "MAX_STATE_DIR",
       "CODEX_WORKER_HOME",
       'CODEX_HOME="$CODEX_WORKER_HOME" codex login status',
       "env -u CODEX_API_KEY -u CODEX_ACCESS_TOKEN -u OPENAI_API_KEY",
     ],
     forbidden: [
-      "NEVER start Codex in ~/.aurotrone/",
+      "NEVER start Codex in ~/.max/",
       'command:"codex exec - < \\"$PROMPT\\""',
       "CODEX_HOME=~/.codex",
       "CODEX_HOME=/absolute/codex-worker-home",
@@ -77,7 +77,7 @@ describe("bundled skill env-path guidance", () => {
   });
 
   it.each(CASES)(
-    "keeps $file aligned with AUROTRONE env overrides",
+    "keeps $file aligned with MAX env overrides",
     ({ file, required, forbidden }) => {
       const content = fs.readFileSync(path.join(REPO_ROOT, file), "utf8");
       for (const needle of required ?? []) {

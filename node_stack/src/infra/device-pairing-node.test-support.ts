@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { approveDevicePairing } from "./device-pairing-approval.js";
 import { approveNodePairing, requestNodePairing } from "./device-pairing-node.js";
 import {

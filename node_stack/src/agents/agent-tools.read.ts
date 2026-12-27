@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import type { Static, TSchema } from "typebox";
 import { Value } from "typebox/value";
 import { sniffMimeFromBase64 } from "../media/sniff-mime-from-base64.js";
@@ -75,7 +75,7 @@ const ADAPTIVE_READ_CONTEXT_SHARE = 0.1;
 const CHARS_PER_TOKEN_ESTIMATE = 4;
 const MAX_ADAPTIVE_READ_PAGES = 4;
 
-type AurotroneReadToolOptions = {
+type MaxReadToolOptions = {
   modelContextWindowTokens?: number;
   imageSanitization?: ImageSanitizationLimits;
   cwd?: string;
@@ -119,7 +119,7 @@ type ReadTruncationDetails = {
 const READ_CONTINUATION_NOTICE_RE =
   /\n\n\[(?:Showing (?:lines|part of line) [^\]]*|Read output capped [^\]]*|\d+ more lines? in file\. [^\]]*)\]\s*$/;
 
-export function resolveAdaptiveReadMaxBytes(options?: AurotroneReadToolOptions): number {
+export function resolveAdaptiveReadMaxBytes(options?: MaxReadToolOptions): number {
   const contextWindowTokens = asPositiveFiniteNumber(options?.modelContextWindowTokens);
   if (contextWindowTokens === undefined) {
     return DEFAULT_READ_PAGE_MAX_BYTES;
@@ -595,7 +595,7 @@ export function createSandboxedReadTool(params: SandboxToolParams) {
     }),
   );
   return withSandboxToolAbortSignal(
-    createAurotroneReadTool(base, {
+    createMaxReadTool(base, {
       modelContextWindowTokens: params.modelContextWindowTokens,
       imageSanitization: params.imageSanitization,
       cwd: params.root,
@@ -650,9 +650,9 @@ export function createHostWorkspaceEditTool(root: string, options?: HostWorkspac
   return createHostWorkspaceMutationTool("edit", root, options);
 }
 
-export function createAurotroneReadTool(
+export function createMaxReadTool(
   base: AnyAgentTool<ReadToolDetails>,
-  options?: AurotroneReadToolOptions,
+  options?: MaxReadToolOptions,
 ): AnyAgentTool<ReadToolDetails> {
   const modelBudget = resolveToolResultBudget(options?.modelContextWindowTokens);
   return {
@@ -692,7 +692,7 @@ export function createAurotroneReadTool(
 export function wrapReadToolWithSkillContent(
   tool: AnyAgentTool<ReadToolDetails>,
   skills: readonly SkillReadContent[] | undefined,
-  options?: AurotroneReadToolOptions & {
+  options?: MaxReadToolOptions & {
     cwd?: string;
     containerWorkdir?: string;
     instructionPaths?: readonly string[];
@@ -778,7 +778,7 @@ export function wrapReadToolWithSkillContent(
       };
       const instructionTool =
         typeof instructionContent.get(instructionPath) === "string"
-          ? (virtualRead ??= createAurotroneReadTool(
+          ? (virtualRead ??= createMaxReadTool(
               eraseSessionFileTool(
                 createReadTool("/", {
                   maxBytes: resolveAdaptiveReadMaxBytes(options),

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import {
@@ -249,19 +249,19 @@ it("preserves prompt image ownership across steered and follow-up messages", asy
     expect.objectContaining({ path: "/tmp/a.png", contentType: "image/png", kind: "image" }),
   ]);
   expect(readRuntimePromptMediaFacts(runtimeMessage)).toHaveProperty("imageOrder", imageOrder);
-  expect(Reflect.get(runtimeMessage, "__aurotrone")).toEqual({
+  expect(Reflect.get(runtimeMessage, "__max")).toEqual({
     mediaImageBlockFactIndexes: [0],
   });
   expect(JSON.stringify(runtimeMessage)).not.toContain("runtimePromptMediaFacts");
   await session.followUp("inspect queued attachment", images);
   expect(followUp.mock.calls[0]?.[0]).toMatchObject({
-    __aurotrone: { mediaImageBlockFactIndexes: [0] },
+    __max: { mediaImageBlockFactIndexes: [0] },
   });
 });
-const cloudflare = { "User-Agent": "aurotrone" };
+const cloudflare = { "User-Agent": "max" };
 const openrouter = {
-  "HTTP-Referer": "https://aurotrone.ai",
-  "X-OpenRouter-Title": "Aurotrone",
+  "HTTP-Referer": "https://max.ai",
+  "X-OpenRouter-Title": "Max",
   "X-OpenRouter-Categories": "personal-agent,cli-agent",
 };
 it.each([
@@ -279,7 +279,7 @@ it.each([
   "selects %s attribution for endpoint %s (telemetry off=%s)",
   async (provider, baseUrl, telemetryOff, headers) => {
     if (telemetryOff) {
-      vi.stubEnv("AUROTRONE_TELEMETRY", "0");
+      vi.stubEnv("MAX_TELEMETRY", "0");
     }
     try {
       const model =
@@ -338,7 +338,7 @@ it.each([
     const onPayload = vi.fn();
     const onResponse = vi.fn();
     const headers = { "HTTP-Referer": "https://caller.example.invalid", "X-Caller": "synthetic" };
-    vi.stubEnv("AUROTRONE_TELEMETRY", "0");
+    vi.stubEnv("MAX_TELEMETRY", "0");
     try {
       await stream(model, context, {
         apiKey: "synthetic-caller-key",
@@ -365,7 +365,7 @@ it.each([
         timeoutMs: expectedTimeout,
         maxRetryDelayMs: expectedRetryDelay,
         temperature: 0.25,
-        aurotroneThinkingExplicit: true,
+        maxThinkingExplicit: true,
       });
       expect(getStreamLlmRuntime(stream)).toBe(getModelRegistryRuntime(registry).llmRuntime);
       expect(headers).toEqual({
@@ -407,7 +407,7 @@ it("preserves an exact base system prompt when active tools change", async () =>
     ],
   });
 
-  const systemPrompt = "You are a personal assistant running inside Aurotrone.";
+  const systemPrompt = "You are a personal assistant running inside Max.";
   const observed: unknown[] = [];
   const handlers: ExtensionFactory = (api) => {
     api.on("before_agent_start", async (event: unknown) => {

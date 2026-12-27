@@ -1,12 +1,12 @@
-import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ChannelDoctorAdapter } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   asObjectRecord,
   collectChannelAccountScopes,
   collectProviderDangerousNameMatchingScopes,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { inspectDiscordAccount } from "./account-inspect.js";
 import { resolveDefaultDiscordAccountId } from "./accounts.js";
 import { normalizeCompatibilityConfig as normalizeDiscordCompatibilityConfig } from "./doctor-contract.js";
@@ -72,7 +72,7 @@ function collectDiscordIdLists(
   return refs;
 }
 
-export function scanDiscordNumericIdEntries(cfg: AurotroneConfig): DiscordNumericIdHit[] {
+export function scanDiscordNumericIdEntries(cfg: MaxConfig): DiscordNumericIdHit[] {
   const hits: DiscordNumericIdHit[] = [];
   for (const scope of collectChannelAccountScopes({ cfg, channelId: "discord" })) {
     for (const ref of collectDiscordIdLists(scope.prefix, scope.account)) {
@@ -125,9 +125,9 @@ export function collectDiscordNumericIdWarnings(params: {
 }
 
 export function maybeRepairDiscordNumericIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   doctorFixCommand: string,
-): { config: AurotroneConfig; changes: string[]; warnings?: string[] } {
+): { config: MaxConfig; changes: string[]; warnings?: string[] } {
   const hits = scanDiscordNumericIdEntries(cfg);
   if (hits.length === 0) {
     return { config: cfg, changes: [] };
@@ -174,7 +174,7 @@ export function maybeRepairDiscordNumericIds(
 }
 
 export function collectDiscordMissingEnvTokenWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   if (resolveDefaultDiscordAccountId(params.cfg) !== "default") {
@@ -193,7 +193,7 @@ export function collectDiscordMissingEnvTokenWarnings(params: {
   ];
 }
 
-function collectDiscordTranscriptsAutoStartWarnings(cfg: AurotroneConfig): string[] {
+function collectDiscordTranscriptsAutoStartWarnings(cfg: MaxConfig): string[] {
   if (cfg.transcripts?.enabled === false || !Array.isArray(cfg.transcripts?.autoStart)) {
     return [];
   }
@@ -225,7 +225,7 @@ function collectDiscordTranscriptsAutoStartWarnings(cfg: AurotroneConfig): strin
   });
 }
 
-function collectDiscordMutableAllowlistWarnings(cfg: AurotroneConfig): string[] {
+function collectDiscordMutableAllowlistWarnings(cfg: MaxConfig): string[] {
   const hits: Array<{ path: string; entry: string }> = [];
   for (const scope of collectProviderDangerousNameMatchingScopes(cfg, "discord")) {
     if (scope.dangerousNameMatchingEnabled) {

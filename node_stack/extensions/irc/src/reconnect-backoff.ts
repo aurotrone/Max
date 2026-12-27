@@ -1,4 +1,4 @@
-import { computeBackoff } from "aurotrone/plugin-sdk/runtime-env";
+import { computeBackoff } from "max/plugin-sdk/runtime-env";
 
 const IRC_RECONNECT_BACKOFF = {
   initialMs: 1_000,

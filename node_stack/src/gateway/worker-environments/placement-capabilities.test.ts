@@ -83,20 +83,20 @@ describe("resolveWorkerPlacementCapabilities", () => {
 const placement = { executionMode: "remote-exec", state: "active" } as const;
 const device = (inference?: "worker") => (inference ? { inference } : {});
 
-it("refuses switching a worker-inference device placement to the Aurotrone runtime", () => {
-  const aurotrone = resolveWorkerPlacementCapabilities("aurotrone");
+it("refuses switching a worker-inference device placement to the Max runtime", () => {
+  const max = resolveWorkerPlacementCapabilities("max");
 
   expect(
     resolveWorkerPlacementRuntimeChangeError(
       placement,
-      aurotrone,
+      max,
       "Session s",
       false,
       device("worker"),
     ),
-  ).toContain("worker-local inference, which Aurotrone runtimes don't support");
+  ).toContain("worker-local inference, which Max runtimes don't support");
   expect(
-    resolveWorkerPlacementRuntimeChangeError(placement, aurotrone, "Session s", false, device()),
+    resolveWorkerPlacementRuntimeChangeError(placement, max, "Session s", false, device()),
   ).toBeUndefined();
   expect(
     resolveWorkerPlacementRuntimeChangeError(

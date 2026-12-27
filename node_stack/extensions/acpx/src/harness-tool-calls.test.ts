@@ -9,19 +9,19 @@ const ATTRIBUTION = {
 
 const LOOPBACK_TOOL_TITLES = new Map<string, string>(
   ["exec", "read", "edit", "workboard_list"].flatMap((name) => [
-    [`aurotrone_${name}`, name],
-    [`mcp_aurotrone_${name}`, name],
+    [`max_${name}`, name],
+    [`mcp_max_${name}`, name],
   ]),
 );
 
 type ObserveEvent = Parameters<ReturnType<typeof createAcpToolCallProjection>["observe"]>[0];
 
-function setup(aurotroneToolTitles = LOOPBACK_TOOL_TITLES) {
+function setup(maxToolTitles = LOOPBACK_TOOL_TITLES) {
   const emit = vi.fn<Parameters<typeof createAcpToolCallProjection>[0]["emit"]>(async () => {});
   const projection = createAcpToolCallProjection({
     label: "Antigravity",
     emit,
-    aurotroneToolTitles,
+    maxToolTitles,
   });
   const observe = (toolCallId: string, overrides: Partial<ObserveEvent> = {}) =>
     projection.observe({
@@ -51,13 +51,13 @@ const pair = (id: string, name: string, args: Record<string, unknown>) => [
 ];
 
 describe("createAcpToolCallProjection", () => {
-  it("unwraps Aurotrone MCP call_mcp_tool envelopes for live events and transcript rows", async () => {
+  it("unwraps Max MCP call_mcp_tool envelopes for live events and transcript rows", async () => {
     const { emit, observe, rows } = setup();
 
     await observe("call-exec", {
       title: "MCP Tool exec",
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "uname -a" } },
+      rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "uname -a" } },
     });
     await observe("call-exec", {
       title: "MCP Tool exec",
@@ -65,7 +65,7 @@ describe("createAcpToolCallProjection", () => {
     });
     await observe("call-read", {
       title: "MCP Tool read",
-      rawInput: { ServerName: "aurotrone", ToolName: "read", Arguments: { path: "/w/README.md" } },
+      rawInput: { ServerName: "max", ToolName: "read", Arguments: { path: "/w/README.md" } },
       content: [{ type: "content", content: { type: "text", text: "# README" } }],
     });
 
@@ -127,15 +127,15 @@ describe("createAcpToolCallProjection", () => {
     ]);
   });
 
-  it("handles omitted and JSON-string Arguments in Aurotrone MCP envelopes", async () => {
+  it("handles omitted and JSON-string Arguments in Max MCP envelopes", async () => {
     const { observe, rows } = setup();
 
     await observe("call-empty", {
-      rawInput: { ServerName: "aurotrone", ToolName: "workboard_list" },
+      rawInput: { ServerName: "max", ToolName: "workboard_list" },
     });
     await observe("call-json", {
       rawInput: {
-        ServerName: "aurotrone",
+        ServerName: "max",
         ToolName: "edit",
         Arguments: JSON.stringify({ path: "/w/a.ts" }),
       },
@@ -147,8 +147,8 @@ describe("createAcpToolCallProjection", () => {
     ]);
   });
 
-  it("preserves non-aurotrone MCP servers, malformed envelopes, unexposed tools, and native ACP calls", async () => {
-    const { observe, rows } = setup(new Map([["mcp_aurotrone_read", "read"]]));
+  it("preserves non-max MCP servers, malformed envelopes, unexposed tools, and native ACP calls", async () => {
+    const { observe, rows } = setup(new Map([["mcp_max_read", "read"]]));
     const cases: Array<[string, Partial<ObserveEvent>, string, Record<string, unknown>]> = [
       [
         "call-foreign",
@@ -163,10 +163,10 @@ describe("createAcpToolCallProjection", () => {
         "call-bad-args",
         {
           title: "MCP Tool read",
-          rawInput: { ServerName: "aurotrone", ToolName: "read", Arguments: "not-json" },
+          rawInput: { ServerName: "max", ToolName: "read", Arguments: "not-json" },
         },
         "execute",
-        { ServerName: "aurotrone", ToolName: "read", Arguments: "not-json" },
+        { ServerName: "max", ToolName: "read", Arguments: "not-json" },
       ],
       [
         "call-native",
@@ -179,19 +179,19 @@ describe("createAcpToolCallProjection", () => {
         {
           kind: "read",
           title: "Read wrapper",
-          rawInput: { ServerName: "aurotrone", ToolName: "read", Arguments: { path: "/w/x" } },
+          rawInput: { ServerName: "max", ToolName: "read", Arguments: { path: "/w/x" } },
         },
         "read",
-        { ServerName: "aurotrone", ToolName: "read", Arguments: { path: "/w/x" } },
+        { ServerName: "max", ToolName: "read", Arguments: { path: "/w/x" } },
       ],
       [
         "call-unexposed",
         {
           title: "MCP Tool exec",
-          rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "ls" } },
+          rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "ls" } },
         },
         "execute",
-        { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "ls" } },
+        { ServerName: "max", ToolName: "exec", Arguments: { command: "ls" } },
       ],
     ];
 
@@ -202,25 +202,25 @@ describe("createAcpToolCallProjection", () => {
     expect(rows()).toEqual(cases.flatMap(([id, , name, args]) => pair(id, name, args)));
   });
 
-  it("unwraps eager mcp_aurotrone_ titles and starts late-arriving envelopes once they resolve", async () => {
+  it("unwraps eager mcp_max_ titles and starts late-arriving envelopes once they resolve", async () => {
     const { emit, observe, rows } = setup();
 
-    await observe("call-eager", { title: "mcp_aurotrone_exec", status: "in_progress" });
+    await observe("call-eager", { title: "mcp_max_exec", status: "in_progress" });
     await observe("call-eager", {
       kind: undefined,
       rawInput: { command: "echo hi" },
       content: [{ type: "content", content: { type: "text", text: "hi" } }],
     });
-    await observe("call-unknown-eager", { title: "mcp_aurotrone_unknown", rawInput: { x: 1 } });
+    await observe("call-unknown-eager", { title: "mcp_max_unknown", rawInput: { x: 1 } });
     await observe("call-late", {
       title: "MCP Tool exec",
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone" },
+      rawInput: { ServerName: "max" },
     });
     await observe("call-late", {
       kind: undefined,
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "pwd" } },
+      rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "pwd" } },
     });
     await observe("call-late", {
       title: "MCP Tool exec",
@@ -250,12 +250,12 @@ describe("createAcpToolCallProjection", () => {
 
     await observe("call-sparse-exec", {
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec" },
+      rawInput: { ServerName: "max", ToolName: "exec" },
     });
     await observe("call-sparse-exec", {
       kind: undefined,
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "pwd" } },
+      rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "pwd" } },
     });
     await observe("call-sparse-exec", {
       kind: undefined,
@@ -264,13 +264,13 @@ describe("createAcpToolCallProjection", () => {
 
     await observe("call-sparse-read", {
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "read" },
+      rawInput: { ServerName: "max", ToolName: "read" },
     });
     await observe("call-sparse-read", {
       kind: undefined,
       status: "in_progress",
       rawInput: {
-        ServerName: "aurotrone",
+        ServerName: "max",
         ToolName: "read",
         Arguments: JSON.stringify({ path: "/w/sparse.txt" }),
       },
@@ -282,12 +282,12 @@ describe("createAcpToolCallProjection", () => {
 
     await observe("call-mismatch", {
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec" },
+      rawInput: { ServerName: "max", ToolName: "exec" },
     });
     await observe("call-mismatch", {
       kind: undefined,
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "read", Arguments: { path: "/w/x" } },
+      rawInput: { ServerName: "max", ToolName: "read", Arguments: { path: "/w/x" } },
     });
     await observe("call-mismatch", { kind: undefined });
 
@@ -318,17 +318,17 @@ describe("createAcpToolCallProjection", () => {
 
     await observe("call-explicit-empty", {
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "workboard_list", Arguments: {} },
+      rawInput: { ServerName: "max", ToolName: "workboard_list", Arguments: {} },
     });
     expect(starts()).toEqual([["call-explicit-empty", "workboard_list", {}]]);
 
-    await observe("call-pending", { status: "in_progress", rawInput: { ServerName: "aurotrone" } });
+    await observe("call-pending", { status: "in_progress", rawInput: { ServerName: "max" } });
     await observe("call-pending", { kind: undefined, status: "in_progress" });
     expect(starts()).toHaveLength(1);
     await observe("call-pending", {
       kind: undefined,
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "pwd" } },
+      rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "pwd" } },
     });
     expect(starts()).toEqual([
       ["call-explicit-empty", "workboard_list", {}],
@@ -343,11 +343,11 @@ describe("createAcpToolCallProjection", () => {
     ]);
   });
   it("starts envelopes for unexposed tools immediately with the generic projection", async () => {
-    const { emit, observe } = setup(new Map([["aurotrone_read", "read"]]));
+    const { emit, observe } = setup(new Map([["max_read", "read"]]));
 
     await observe("call-unexposed-live", {
       status: "in_progress",
-      rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "ls" } },
+      rawInput: { ServerName: "max", ToolName: "exec", Arguments: { command: "ls" } },
     });
 
     expect(
@@ -356,7 +356,7 @@ describe("createAcpToolCallProjection", () => {
         .filter((event) => event.stream === "tool" && event.data.phase === "start")
         .map((event) => [event.data.name, event.data.args]),
     ).toEqual([
-      ["execute", { ServerName: "aurotrone", ToolName: "exec", Arguments: { command: "ls" } }],
+      ["execute", { ServerName: "max", ToolName: "exec", Arguments: { command: "ls" } }],
     ]);
   });
 });

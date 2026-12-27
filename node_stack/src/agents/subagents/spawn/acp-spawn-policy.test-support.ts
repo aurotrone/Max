@@ -1,11 +1,11 @@
 import os from "node:os";
 import { expect, it, type Mock } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { spawnAcpDirect } from "./acp-spawn.js";
 
 export function registerAcpSpawnPolicyTests(fixture: {
   spawn: typeof spawnAcpDirect;
-  state: { cfg: AurotroneConfig };
+  state: { cfg: MaxConfig };
   initializeSessionMock: unknown;
   upsertSessionEntryMock: unknown;
   callGatewayMock: unknown;

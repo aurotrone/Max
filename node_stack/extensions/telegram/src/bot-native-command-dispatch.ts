@@ -1,13 +1,13 @@
 import type { Bot, Context } from "grammy";
 import type {
   ChannelGroupPolicy,
-  AurotroneConfig,
+  MaxConfig,
   TelegramAccountConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "max/plugin-sdk/conversation-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { logVerbose, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { resolveTelegramDmAllow } from "./access-groups.js";
 import { resolveTelegramAccount } from "./accounts.js";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
@@ -79,7 +79,7 @@ export type TelegramCommandExecutorParams = {
   runtime: RuntimeEnv;
   accountId: string;
   mediaMaxBytes?: number;
-  resolveGroupPolicy: (chatId: string | number, cfg: AurotroneConfig) => ChannelGroupPolicy;
+  resolveGroupPolicy: (chatId: string | number, cfg: MaxConfig) => ChannelGroupPolicy;
   resolveTelegramGroupConfig: TelegramGroupConfigResolver;
   opts: Pick<
     TelegramBotOptions,
@@ -99,7 +99,7 @@ type TelegramCommandAuthResult = NonNullable<
 
 export type TelegramCommandDispatch = TelegramCommandExecutorParams &
   TelegramCommandAuthResult & {
-    runtimeCfg: AurotroneConfig;
+    runtimeCfg: MaxConfig;
     runtimeTelegramCfg: TelegramAccountConfig;
     nativeCommandRuntime: TelegramNativeCommandRuntime;
     deliveryOptions: DeliveryBaseOptions;
@@ -143,7 +143,7 @@ async function resolveTelegramCommandAuth(params: {
   botUser: Context["me"];
   msg: NonNullable<Context["message"]>;
   bot: Bot;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   telegramCfg: TelegramAccountConfig;
   allowFrom?: Array<string | number>;

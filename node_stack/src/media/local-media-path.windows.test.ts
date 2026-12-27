@@ -28,7 +28,7 @@ async function withTempMedia<T>(
   name: string,
   run: (media: { root: string; sourcePath: string; url: string }) => Promise<T>,
 ): Promise<T> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-local-media-url-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-local-media-url-"));
   try {
     const sourcePath = path.join(root, "workspace", "Media Folder Ω", name);
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
@@ -80,7 +80,7 @@ describe.runIf(process.platform === "win32")("Windows local media file URLs", ()
       sourceUrl.searchParams.set("sig", "secret");
       sourceUrl.hash = "preview";
 
-      await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
         const blocks = await createManagedOutgoingMediaBlocks({
           stateDir: root,
           sessionKey: "agent:main:main",

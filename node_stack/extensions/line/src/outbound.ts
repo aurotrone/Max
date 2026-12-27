@@ -3,18 +3,18 @@ import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-inbound";
+import { createChannelMessageAdapterFromOutbound } from "max/plugin-sdk/channel-outbound";
 import {
   createAttachedChannelResultAdapter,
   createEmptyChannelResult,
-} from "aurotrone/plugin-sdk/channel-send-result";
-import type { ChannelPlugin, AurotroneConfig } from "aurotrone/plugin-sdk/core";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveOutboundMediaAccess } from "aurotrone/plugin-sdk/outbound-media";
-import { resolveOutboundMediaUrls } from "aurotrone/plugin-sdk/reply-payload";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/channel-send-result";
+import type { ChannelPlugin, MaxConfig } from "max/plugin-sdk/core";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveOutboundMediaAccess } from "max/plugin-sdk/outbound-media";
+import { resolveOutboundMediaUrls } from "max/plugin-sdk/reply-payload";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import { buildLineMediaMessage } from "./outbound-media.js";
 import { buildLineQuickReplyFallbackText } from "./quick-reply-fallback.js";
 import {
@@ -367,7 +367,7 @@ export const lineOutboundAdapter: NonNullable<ChannelPlugin<ResolvedLineAccount>
   }),
 };
 
-export const lineMessageAdapter = createChannelMessageAdapterFromOutbound<AurotroneConfig>({
+export const lineMessageAdapter = createChannelMessageAdapterFromOutbound<MaxConfig>({
   id: "line",
   capabilities: {
     text: true,

@@ -32,7 +32,7 @@ describe("workspace .env Homebrew controls", () => {
   it("blocks dangerous controls while preserving benign Homebrew preferences", async () => {
     const envSnapshot = captureFullEnv();
     try {
-      const rootDir = tempDirs.make("aurotrone-dotenv-homebrew-");
+      const rootDir = tempDirs.make("max-dotenv-homebrew-");
       const workspaceDir = path.join(rootDir, "workspace");
       const stateDir = path.join(rootDir, "state");
       const shellKey = "HOMEBREW_API_DOMAIN";
@@ -62,7 +62,7 @@ describe("workspace .env Homebrew controls", () => {
       ]) {
         deleteTestEnvValue(key);
       }
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
       setTestEnvValue(shellKey, "https://shell.example/api");
       vi.spyOn(process, "cwd").mockReturnValue(workspaceDir);
 

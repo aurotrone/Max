@@ -234,8 +234,8 @@ if (gateway) {
     for (const [file] of observers) {
       instrument(root, file);
     }
-    const { createAurotroneTestInstance }: typeof import("./helpers/aurotrone-test-instance.js") =
-      await source("test/helpers/aurotrone-test-instance.ts");
+    const { createMaxTestInstance }: typeof import("./helpers/max-test-instance.js") =
+      await source("test/helpers/max-test-instance.ts");
     const {
       BASE_GATEWAY_BENCH_CONFIG,
       createGatewayBenchEnv,
@@ -334,7 +334,7 @@ if (gateway) {
           });
         });
         const baseUrl = await listenLoopback(provider);
-        const instance = await createAurotroneTestInstance({
+        const instance = await createMaxTestInstance({
           name: `compaction-residency-${size}`,
           cwd: root,
           gatewayCommandPrefix: ["node"],
@@ -354,7 +354,7 @@ if (gateway) {
             agents: {
               defaults: {
                 model: { primary: "residency/fixture" },
-                models: { "residency/fixture": { agentRuntime: { id: "aurotrone" } } },
+                models: { "residency/fixture": { agentRuntime: { id: "max" } } },
                 skipBootstrap: true,
                 skills: [],
                 contextPruning: { mode: "off" },
@@ -393,14 +393,14 @@ if (gateway) {
         const safeEnv = createGatewayBenchEnv(instance.homeDir, instance.configPath, {
           startupTrace: false,
           caseEnv: {
-            AUROTRONE_STATE_DIR: instance.stateDir,
+            MAX_STATE_DIR: instance.stateDir,
             COMPACTION_RESIDENCY_ROOT: root,
             ...(preparedDeclaration ? { COMPACTION_RESIDENCY_WORKERS: preparedDeclaration } : {}),
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-            AUROTRONE_SKIP_CANVAS_HOST: "1",
-            AUROTRONE_SKIP_GMAIL_WATCHER: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+            MAX_SKIP_CANVAS_HOST: "1",
+            MAX_SKIP_GMAIL_WATCHER: "1",
           },
         });
         for (const name of Object.keys(instance.env)) {
@@ -421,7 +421,7 @@ if (gateway) {
             sessionId,
             sessionKey: key,
             env: safeEnv,
-            storePath: path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
+            storePath: path.join(instance.state.agentDir("main"), "max-agent.sqlite"),
           };
           let seeded = fixture(size * MiB);
           const payloadBytes = seeded.payloadBytes;

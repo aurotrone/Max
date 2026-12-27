@@ -72,8 +72,8 @@ export {
   withToolResultContentSource,
 } from "../../packages/agent-core/src/turn-taint.js";
 
-type AurotroneCodingToolsOptions = NonNullable<
-  Parameters<typeof import("./agent-harness.js").createAurotroneCodingToolsAsync>[0]
+type MaxCodingToolsOptions = NonNullable<
+  Parameters<typeof import("./agent-harness.js").createMaxCodingToolsAsync>[0]
 >;
 
 type CoreCompactTools = ReturnType<typeof createAgentHarnessToolSurfaceRuntimeCore>["compactTools"];
@@ -90,7 +90,7 @@ export type AgentHarnessToolSurfaceRuntimeParams = Omit<
   | "loadsOnDemandTools"
   | "exactToolGrant"
 > & {
-  executeTool: NonNullable<AurotroneCodingToolsOptions["toolSearchCatalogExecutor"]>;
+  executeTool: NonNullable<MaxCodingToolsOptions["toolSearchCatalogExecutor"]>;
 };
 
 type ToolSurfaceParams = Omit<
@@ -175,10 +175,10 @@ function projectToolSurfaceRuntime(
   exact?: ExactToolGrant,
 ) {
   const catalog: Pick<
-    AurotroneCodingToolsOptions,
+    MaxCodingToolsOptions,
     "toolSearchCatalogExecutor" | "toolSearchCatalogRef"
   > = runtime;
-  const preparedToolSearch: Pick<AurotroneCodingToolsOptions, "toolSearchConfig"> = {
+  const preparedToolSearch: Pick<MaxCodingToolsOptions, "toolSearchConfig"> = {
     toolSearchConfig: runtime.plan.toolSearchConfig,
   };
   return {

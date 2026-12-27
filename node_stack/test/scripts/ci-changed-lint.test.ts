@@ -351,7 +351,7 @@ describe("CI changed lint", () => {
         const result = spawnSync(
           process.execPath,
           ["--import", path.resolve("scripts/tsx.mjs"), "--input-type=module", "--eval", driver],
-          { cwd, encoding: "utf8", env: { ...process.env, AUROTRONE_LOCAL_CHECK: "0" } },
+          { cwd, encoding: "utf8", env: { ...process.env, MAX_LOCAL_CHECK: "0" } },
         );
         expect(result.error).toBeUndefined();
         expect(result.stderr).toContain(`CI_LINT_SELECTED_FILES=${JSON.stringify(selectedFiles)}`);
@@ -361,7 +361,7 @@ describe("CI changed lint", () => {
         const result = spawnSync(
           process.execPath,
           [path.resolve("scripts/run-oxlint.mjs"), ...args, "--format", "json", "--threads=1"],
-          { cwd, encoding: "utf8", env: { ...process.env, AUROTRONE_LOCAL_CHECK: "0" } },
+          { cwd, encoding: "utf8", env: { ...process.env, MAX_LOCAL_CHECK: "0" } },
         );
         expect(result.error).toBeUndefined();
         return result;

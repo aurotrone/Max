@@ -6,14 +6,14 @@ import {
   getAiTransportHost,
   type Api,
   type AssistantMessageEventStreamContract,
-} from "@aurotrone/ai";
-import { prepareModelForSimpleCompletion } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { getApiProvider, streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+} from "@max/ai";
+import { prepareModelForSimpleCompletion } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { getApiProvider, streamSimple, type Model } from "max/plugin-sdk/llm";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompatibleLiveModels } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMetaProvider } from "./api.js";
 import plugin from "./index.js";
@@ -48,7 +48,7 @@ function resolveCatalogModel(modelId: string): Model<"openai-responses"> {
 function projectedModel(): Model {
   return {
     ...resolveCatalogModel(CATALOG_CAP_MODEL_ID),
-    api: "aurotrone-provider-stream:meta:muse-spark-1.3",
+    api: "max-provider-stream:meta:muse-spark-1.3",
   } as Model;
 }
 
@@ -200,7 +200,7 @@ describe("meta provider", () => {
         captureThinkingResolver()({
           provider: model.provider,
           modelId,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           api: "openai-responses",
           modelProfileDefaultThinkingLevel: level,
         })?.requestedDefaultLevel;
@@ -260,7 +260,7 @@ describe("meta provider", () => {
     });
 
     const preparedModel = prepareModelForSimpleCompletion({ apiRegistry: registry, model: base });
-    expect(preparedModel.api).toMatch(/^aurotrone-provider-simple:/);
+    expect(preparedModel.api).toMatch(/^max-provider-simple:/);
 
     const result = await runtime.completeSimple(
       preparedModel,
@@ -287,7 +287,7 @@ describe("meta provider", () => {
     }
   });
 
-  it.each(["muse", "aurotrone"])(
+  it.each(["muse", "max"])(
     "accepts available Wonder profile efforts on %s",
     (agentRuntime) => {
       const resolveProfile = captureThinkingResolver();

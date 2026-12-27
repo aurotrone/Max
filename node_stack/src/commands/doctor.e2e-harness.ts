@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { LegacyStateDetection } from "../infra/state-migrations.types.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
@@ -36,7 +36,7 @@ const select = vi.fn().mockResolvedValue("node");
 const note = vi.fn();
 export const transformConfigFile =
   vi.fn<typeof import("../config/config.js").transformConfigFile>();
-export const resolveAurotronePackageRoot = vi.fn().mockResolvedValue(null);
+export const resolveMaxPackageRoot = vi.fn().mockResolvedValue(null);
 export const updateCommand =
   vi.fn<typeof import("../cli/update-cli/update-command.js").updateCommand>();
 const listPluginDoctorLegacyConfigRules = vi.fn(() => []);
@@ -58,7 +58,7 @@ export const ensureAuthProfileStore = vi.fn().mockReturnValue({ version: 1, prof
 
 const legacyReadConfigFileSnapshot = vi.fn().mockResolvedValue(createLegacyConfigSnapshot());
 const createConfigIO = vi.fn(() => ({
-  configPath: "/tmp/aurotrone.json",
+  configPath: "/tmp/max.json",
   readConfigFileSnapshot: legacyReadConfigFileSnapshot,
 }));
 
@@ -212,7 +212,7 @@ function createLegacyStateMigrationDetectionResult(params?: {
       preview: [],
     },
     sharedAuthStore: {
-      sourcePath: "/tmp/state/agents/main/agent/aurotrone-agent.sqlite",
+      sourcePath: "/tmp/state/agents/main/agent/max-agent.sqlite",
       hasLegacy: false,
     },
     worktrees: { hasLegacy: false, legacyIds: [], pathRewrites: [] },
@@ -250,7 +250,7 @@ function createLegacyStateMigrationDetectionResult(params?: {
       hasLegacy: false,
     },
     rescuePending: {
-      sourcePaths: ["/tmp/state/crestodian/rescue-pending", "/tmp/state/aurotrone/rescue-pending"],
+      sourcePaths: ["/tmp/state/crestodian/rescue-pending", "/tmp/state/max/rescue-pending"],
       hasLegacy: false,
     },
     channelPairing: {
@@ -292,7 +292,7 @@ vi.mock("../skills/discovery/status.js", () => ({
 
 vi.mock("../plugins/loader.js", () => ({
   isPluginRegistryLoadInFlight: () => false,
-  loadAurotronePlugins: () => createEmptyPluginRegistry(),
+  loadMaxPlugins: () => createEmptyPluginRegistry(),
   loadPluginRegistryHandle: () => createEmptyPluginRegistry(),
   resolveCompatibleRuntimePluginRegistry: () => null,
   resolveRuntimePluginRegistry: () => null,
@@ -302,7 +302,7 @@ vi.mock("../config/config.js", async () => {
   const actual = await vi.importActual<typeof import("../config/config.js")>("../config/config.js");
   return {
     ...actual,
-    CONFIG_PATH: "/tmp/aurotrone.json",
+    CONFIG_PATH: "/tmp/max.json",
     createConfigIO,
     readConfigFileSnapshot,
     transformConfigFile,
@@ -367,22 +367,22 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
   runCommandWithTimeout,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
+vi.mock("max/plugin-sdk/provider-auth", () => ({
   isNonSecretApiKeyMarker: () => false,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-model-shared", () => ({
+vi.mock("max/plugin-sdk/provider-model-shared", () => ({
   DEFAULT_CONTEXT_TOKENS: 32768,
   normalizeProviderId: (value: string) => normalizeLowercaseStringOrEmpty(value),
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-stream-shared", () => ({
+vi.mock("max/plugin-sdk/provider-stream-shared", () => ({
   createMoonshotThinkingWrapper: () => undefined,
   resolveMoonshotThinkingType: () => undefined,
   streamWithPayloadPatch: () => undefined,
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
+vi.mock("max/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({
     debug: () => {},
     info: () => {},
@@ -391,11 +391,11 @@ vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   }),
 }));
 
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/aurotrone-root.js")>();
+vi.mock("../infra/max-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/max-root.js")>();
   return {
     ...actual,
-    resolveAurotronePackageRoot,
+    resolveMaxPackageRoot,
   };
 });
 
@@ -599,7 +599,7 @@ beforeEach(() => {
   transformConfigFile
     .mockReset()
     .mockImplementation(createDoctorConfigTransform(readConfigFileSnapshot));
-  resolveAurotronePackageRoot.mockReset().mockResolvedValue(null);
+  resolveMaxPackageRoot.mockReset().mockResolvedValue(null);
   updateCommand.mockReset().mockResolvedValue(undefined);
   listPluginDoctorLegacyConfigRules.mockReset().mockReturnValue([]);
   runDoctorHealthContributions.mockReset().mockImplementation(defaultRunDoctorHealthContributions);
@@ -607,7 +607,7 @@ beforeEach(() => {
   noteMemorySearchHealth.mockReset().mockResolvedValue(undefined);
   legacyReadConfigFileSnapshot.mockReset().mockResolvedValue(createLegacyConfigSnapshot());
   createConfigIO.mockReset().mockImplementation(() => ({
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     readConfigFileSnapshot: legacyReadConfigFileSnapshot,
   }));
   runExec.mockReset().mockResolvedValue({ stdout: "", stderr: "" });
@@ -649,11 +649,11 @@ beforeEach(() => {
 
   originalIsTTY = process.stdin.isTTY;
   setDoctorStdinTty(true);
-  originalStateDir = process.env.AUROTRONE_STATE_DIR;
-  originalUpdateInProgress = process.env.AUROTRONE_UPDATE_IN_PROGRESS;
-  process.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
-  tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-"));
-  process.env.AUROTRONE_STATE_DIR = tempStateDir;
+  originalStateDir = process.env.MAX_STATE_DIR;
+  originalUpdateInProgress = process.env.MAX_UPDATE_IN_PROGRESS;
+  process.env.MAX_UPDATE_IN_PROGRESS = "1";
+  tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-state-"));
+  process.env.MAX_STATE_DIR = tempStateDir;
   fs.mkdirSync(path.join(tempStateDir, "agents", "main", "sessions"), {
     recursive: true,
   });
@@ -663,14 +663,14 @@ beforeEach(() => {
 afterEach(() => {
   setDoctorStdinTty(originalIsTTY);
   if (originalStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = originalStateDir;
+    process.env.MAX_STATE_DIR = originalStateDir;
   }
   if (originalUpdateInProgress === undefined) {
-    delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
+    delete process.env.MAX_UPDATE_IN_PROGRESS;
   } else {
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS = originalUpdateInProgress;
+    process.env.MAX_UPDATE_IN_PROGRESS = originalUpdateInProgress;
   }
   if (tempStateDir) {
     fs.rmSync(tempStateDir, { recursive: true, force: true });

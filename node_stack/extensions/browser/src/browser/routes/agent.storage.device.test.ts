@@ -9,7 +9,7 @@ import { createBrowserRouteApp } from "./test-helpers.js";
 import type { BrowserRequest } from "./types.js";
 
 const routeState = vi.hoisted(() => ({
-  driver: "aurotrone",
+  driver: "max",
   cookiesGetViaPlaywright: vi.fn(async () => ({ cookies: [] })),
   cookiesSetManyViaPlaywright: vi.fn(async () => ({ added: 2 })),
   setDeviceViaPlaywright: vi.fn(async () => {}),
@@ -59,7 +59,7 @@ const target = { cdpUrl: "http://127.0.0.1:18800", targetId: "tab-1" };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  routeState.driver = "aurotrone";
+  routeState.driver = "max";
   routeState.withPlaywrightRouteContext
     .mockReset()
     .mockImplementation(async (params: PlaywrightRouteParams) => {

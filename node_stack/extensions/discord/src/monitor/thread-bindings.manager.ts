@@ -1,22 +1,22 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { isPluginOwnedSessionBindingRecord } from "max/plugin-sdk/conversation-binding-runtime";
 import {
   resolveThreadBindingFarewellText,
   resolveThreadBindingThreadName,
   unregisterSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/conversation-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
 import {
   getRuntimeConfigSnapshot,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+  type MaxConfig,
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { registerSessionBindingAdapterV2 } from "aurotrone/plugin-sdk/thread-bindings-runtime";
-import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { registerSessionBindingAdapterV2 } from "max/plugin-sdk/thread-bindings-runtime";
+import { warnPluginSdkDeprecation } from "max/plugin-sdk/thread-bindings-session-runtime";
 import { createDiscordRestClient } from "../client.js";
 import { getChannel } from "../internal/discord.js";
 import { getOptionalDiscordRuntime } from "../runtime.js";
@@ -86,7 +86,7 @@ function touchBindingRecord(record: ThreadBindingRecord, at: number): ThreadBind
 export async function createThreadBindingManager(input: {
   accountId?: string;
   token?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   persist?: boolean;
   enableSweeper?: boolean;
   idleTimeoutMs?: number;

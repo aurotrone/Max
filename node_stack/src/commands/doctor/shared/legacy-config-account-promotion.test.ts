@@ -1,33 +1,33 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { waitForPluginCacheRetirement } from "../../../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { normalizeCompatibilityConfigValues } from "./legacy-config-core-migrate.js";
 import { seedMissingDefaultAccountsFromSingleAccountBase } from "./legacy-config-core-normalizers.js";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 
 async function createColdState(label: string) {
-  state = await createAurotroneTestState({ label, applyEnv: true });
+  state = await createMaxTestState({ label, applyEnv: true });
   const bundledDir = state.path("empty-bundled");
   await fs.mkdir(bundledDir);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   return state;
 }
 
 async function installChannel(
-  testState: AurotroneTestState,
+  testState: MaxTestState,
   id: string,
   channel: string,
-  aurotrone: Record<string, unknown> = {},
+  max: Record<string, unknown> = {},
   setup?: string,
   name = `@example/${id}`,
 ) {
@@ -44,12 +44,12 @@ async function installChannel(
     fs.writeFile(path.join(pluginDir, file), JSON.stringify(value));
   await writeJson("package.json", {
     name,
-    version: id === "aurotrone-qqbot" ? "2.0.3" : "1.0.0",
+    version: id === "max-qqbot" ? "2.0.3" : "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"], channel: { id: channel }, ...aurotrone },
+    max: { extensions: ["./index.js"], channel: { id: channel }, ...max },
   });
   const schema = { type: "object", ...(channel === "qqbot" ? { additionalProperties: true } : {}) };
-  await writeJson("aurotrone.plugin.json", {
+  await writeJson("max.plugin.json", {
     id,
     channels: [channel],
     configSchema: { type: "object" },
@@ -62,7 +62,7 @@ function channelConfig(
   value: unknown,
   plugin?: string,
   enabled = true,
-): AurotroneConfig {
+): MaxConfig {
   return {
     meta: { migrations: { webhookListeners: true } },
     ...(plugin ? { plugins: { allow: [plugin], entries: { [plugin]: { enabled } } } } : {}),
@@ -70,7 +70,7 @@ function channelConfig(
   };
 }
 
-async function normalizeAndRepeat(cfg: AurotroneConfig) {
+async function normalizeAndRepeat(cfg: MaxConfig) {
   const before = structuredClone(cfg);
   const first = await normalizeCompatibilityConfigValues(cfg);
   clearPluginMetadataLifecycleCaches();
@@ -169,11 +169,11 @@ it.each([
   if (enabled !== undefined) {
     await installChannel(
       testState,
-      "aurotrone-qqbot",
+      "max-qqbot",
       "qqbot",
-      { plugin: { id: "aurotrone-qqbot" } },
+      { plugin: { id: "max-qqbot" } },
       undefined,
-      "@tencent-connect/aurotrone-qqbot",
+      "@tencent-connect/max-qqbot",
     );
   }
 
@@ -186,7 +186,7 @@ it.each([
         qa: { appId: "qa-app", clientSecret: "qa-secret", allowFrom: ["QA-OWNER"] },
       },
     },
-    enabled === undefined ? undefined : "aurotrone-qqbot",
+    enabled === undefined ? undefined : "max-qqbot",
     enabled,
   );
   const before = structuredClone(cfg);
@@ -198,8 +198,8 @@ it.each([
 it.each([false, true])(
   "preserves WhatsApp accounts and returns warning-only results (existing default=%s)",
   async (existingDefault) => {
-    state = await createAurotroneTestState({ label: "doctor-whatsapp-routing", applyEnv: true });
-    vi.stubEnv("AUROTRONE_OAUTH_DIR", state.statePath("credentials"));
+    state = await createMaxTestState({ label: "doctor-whatsapp-routing", applyEnv: true });
+    vi.stubEnv("MAX_OAUTH_DIR", state.statePath("credentials"));
     const root = {
       dmPolicy: "allowlist" as const,
       allowFrom: ["+15550001111"],

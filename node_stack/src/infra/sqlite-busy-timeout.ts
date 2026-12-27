@@ -6,7 +6,7 @@ export type SqliteLockFailureReporting = "report" | "suppress";
 
 const lockFailureReportingByDatabase = new WeakMap<DatabaseSync, SqliteLockFailureReporting>();
 const { busyTimeoutByDatabase, trackedDatabases } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteBusyTimeout"),
+  Symbol.for("max.sqliteBusyTimeout"),
   () => ({
     busyTimeoutByDatabase: new WeakMap<DatabaseSync, number>(),
     trackedDatabases: new WeakSet<DatabaseSync>(),

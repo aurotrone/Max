@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
-import { imageMimeFromFormat } from "@aurotrone/media-core/mime";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { imageMimeFromFormat } from "@max/media-core/mime";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getAgentToolExecutionContext } from "../../../packages/agent-core/src/tool-execution-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { registerAgentRunDelegatedAuthorityClosedHandler } from "../../infra/agent-run-registry.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { readImageMetadataFromHeader } from "../../media/image-header-metadata.js";
@@ -278,7 +278,7 @@ function prepareComputerArguments(args: unknown): unknown {
 }
 
 export function createComputerTool(options?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   computerExecutionId?: string;
   idempotencyScope?: string;
   contextEpoch?: ComputerContextEpoch;

@@ -304,7 +304,7 @@ async function makeRunReplyAgentParams(
 }
 
 export function resetAgentRunnerMediaTestState() {
-  testWorkspaceDir = tempDirs.make("aurotrone-agent-media-workspace-");
+  testWorkspaceDir = tempDirs.make("max-agent-media-workspace-");
   runEmbeddedAgentMock.mockReset();
   runWithModelFallbackMock.mockReset();
   abortEmbeddedAgentRunMock.mockReset();
@@ -345,7 +345,7 @@ export function resetAgentRunnerMediaTestState() {
   }));
   resolveOutboundAttachmentFromUrlMock.mockReset();
   createReplyMediaContextRuntimeMock.mockReset();
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   resolveOutboundAttachmentFromUrlMock.mockImplementation(async (mediaUrl: string) => ({
     path: path.join("/tmp/outbound-media", path.basename(mediaUrl)),
   }));

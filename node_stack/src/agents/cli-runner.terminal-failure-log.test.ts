@@ -19,9 +19,9 @@ afterEach(async () => {
 
 describe("CLI terminal failure logging", () => {
   it("writes one redacted warning after a real CLI subprocess exhausts recovery", async () => {
-    const dir = tempDirs.make("aurotrone-cli-terminal-log-");
+    const dir = tempDirs.make("max-cli-terminal-log-");
     const scriptPath = path.join(dir, "fail.mjs");
-    const logFile = path.join(dir, "aurotrone.log");
+    const logFile = path.join(dir, "max.log");
     const sessionFile = path.join(dir, "agents", "main", "sessions", "session-test.jsonl");
     fs.mkdirSync(path.dirname(sessionFile), { recursive: true });
     fs.writeFileSync(

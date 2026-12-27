@@ -1,5 +1,5 @@
-import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { clearRuntimeAuthProfileStoreSnapshots } from "max/plugin-sdk/agent-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import {
   interactiveContext,

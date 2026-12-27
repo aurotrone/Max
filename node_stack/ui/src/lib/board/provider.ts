@@ -1,4 +1,4 @@
-import type { BoardCommandEvent, BoardGetParams, BoardSnapshot } from "@aurotrone/gateway-protocol";
+import type { BoardCommandEvent, BoardGetParams, BoardSnapshot } from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import {
   normalizeDefaultMainSessionAliasForUi,

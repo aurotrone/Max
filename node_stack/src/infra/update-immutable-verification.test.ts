@@ -55,11 +55,11 @@ const descriptor: ImmutableInstallDescriptor = {
     scope: "system",
     account: "synthetic",
     stateDir: "/synthetic/state",
-    configPath: "/synthetic/state/aurotrone.json",
+    configPath: "/synthetic/state/max.json",
     profile: null,
   },
   runtime: { path: "/synthetic/bin/node", identity: "node-fixture" },
-  source: "https://github.com/aurotrone/aurotrone.git",
+  source: "https://github.com/max/Max.git",
 };
 function serviceObservation(): ImmutableServiceObservation {
   return {
@@ -141,7 +141,7 @@ it("verifies the preserved service's explicit port instead of the config default
   readBestEffortConfig.mockResolvedValue({ gateway: { port: 18789, auth: { mode: "none" } } });
   const service = serviceObservation();
   service.state.command = {
-    programArguments: ["/synthetic/install/bin/aurotrone-gateway", "--port", "19678"],
+    programArguments: ["/synthetic/install/bin/max-gateway", "--port", "19678"],
   };
   mocks.inspect.mockResolvedValue(service);
   inspectPortUsage.mockImplementation(async (port) => ({

@@ -1,6 +1,6 @@
-import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { MAX_VERSION } from "max/plugin-sdk/agent-harness-registration";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import { parse as parseSemver } from "semver";
 import { buildCodexAppServerRuntimeFingerprint } from "./plugin-app-cache-key.js";
 import type { CodexAppServerThreadBinding } from "./session-binding.js";
@@ -42,12 +42,12 @@ export function matchCodexRemoteResumeRuntimeFingerprint(
     return undefined;
   }
 
-  const echoStart = " (aurotrone; ";
-  const liveEcho = `${echoStart}${AUROTRONE_VERSION})`;
+  const echoStart = " (max; ";
+  const liveEcho = `${echoStart}${MAX_VERSION})`;
   const userAgentPrefix = runtimeIdentity.userAgent.slice(0, -liveEcho.length);
   if (
     !runtimeIdentity.userAgent.endsWith(liveEcho) ||
-    !parseSemver(AUROTRONE_VERSION) ||
+    !parseSemver(MAX_VERSION) ||
     !userAgentPrefix ||
     userAgentPrefix.includes(echoStart)
   ) {
@@ -58,7 +58,7 @@ export function matchCodexRemoteResumeRuntimeFingerprint(
   const savedUserAgent = asOptionalRecord(savedFingerprint?.runtimeIdentity)?.userAgent;
   const savedVersion =
     typeof savedUserAgent === "string"
-      ? savedUserAgent.match(/ \(aurotrone; ([0-9][0-9A-Za-z.+-]*)\)$/u)?.[1]
+      ? savedUserAgent.match(/ \(max; ([0-9][0-9A-Za-z.+-]*)\)$/u)?.[1]
       : undefined;
   if (!savedVersion || !parseSemver(savedVersion)) {
     return undefined;

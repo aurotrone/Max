@@ -7,7 +7,7 @@ import type {
   SqliteWalCheckpointSnapshot,
   SqliteWalHealth,
 } from "../../infra/sqlite-wal-checkpoint.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
 import {
   measureSessionPhysicalDiskUsage,
   pruneSessionTranscriptArchivesToHighWater,
@@ -40,7 +40,7 @@ type ArchivePruningParams = Pick<
   "onCheckpointIncomplete" | "checkpointGate" | "checkpointRetry"
 > & {
   archiveDirectory: string;
-  databaseOptions: AurotroneAgentDatabaseOptions;
+  databaseOptions: MaxAgentDatabaseOptions;
   diagnostics?: SqliteSessionArchivePruningDiagnostics;
   highWaterBytes: number;
   storePath: string;
@@ -60,7 +60,7 @@ export type SessionArchivePruningResult = {
 };
 
 export async function reclaimSqliteFreePages(
-  databaseOptions: AurotroneAgentDatabaseOptions,
+  databaseOptions: MaxAgentDatabaseOptions,
   diagnostics?: SqliteSessionArchivePruningDiagnostics,
   limits?: PageReclamation & { maxPages?: number; maxElapsedMs?: number },
 ): Promise<boolean> {

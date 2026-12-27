@@ -141,7 +141,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
       ? getActiveAgentRunDelegatedAuthority(callerIdentity.operationalRunInstance)
       : undefined);
   if (!approvalAuthority) {
-    throw new Error("delegated Aurotrone approval requires an active run authority");
+    throw new Error("delegated Max approval requires an active run authority");
   }
   const runtimeApprovalAuthority: AgentRuntimeDelegatedAuthority = callerIdentity?.workerTurnClaim
     ? { kind: "worker", ...approvalAuthority, turnClaim: callerIdentity.workerTurnClaim }
@@ -208,7 +208,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
         if (pending?.proposalHash === proposal.hash) {
           return { kind: "approval", ...pending };
         }
-        throw new Error("Aurotrone change is no longer pending. Retry the request.");
+        throw new Error("Max change is no longer pending. Retry the request.");
       }
       const applyDecision = async (
         decision: ExecApprovalDecision | null,
@@ -251,7 +251,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
           await retireSystemAgentProposal(params.session, manager, correction.hash);
           const notice = pluginCapabilityContinuation
             ? "The plugin changed during capability review. No plugin change was committed; ask again here to review the current plugin."
-            : "Aurotrone repair stopped after one corrective attempt. Check the current settings before making a new request.";
+            : "Max repair stopped after one corrective attempt. Check the current settings before making a new request.";
           params.session.engine.noteAssistantMessage(notice);
           return { kind: "completed", reply: { ...reply, text: `${reply.text}\n\n${notice}` } };
         }
@@ -291,7 +291,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
       if (automatic) {
         await appendSystemAgentAuditEntry({
           operation: "approval.automatic",
-          summary: "Automatically approved an Aurotrone change",
+          summary: "Automatically approved an Max change",
           details: {
             decision: "allow-once",
             source: callerIdentity?.sessionFullAccessConsent ? "session-full" : "delegation",
@@ -301,32 +301,32 @@ export async function prepareDelegatedSystemAgentApproval(params: {
           },
         }).catch((error: unknown) => {
           params.context.logGateway?.warn?.(
-            `Automatic Aurotrone approval audit failed: ${String(error)}`,
+            `Automatic Max approval audit failed: ${String(error)}`,
           );
         });
         const reply = await applyDecision("allow-once");
         if (!reply) {
-          throw new Error("Aurotrone change is no longer pending. Retry the request.");
+          throw new Error("Max change is no longer pending. Retry the request.");
         }
         return (await resolveCorrection(reply)) ?? { kind: "completed", reply };
       }
       if (!manager) {
-        throw new Error("Aurotrone approval registry unavailable");
+        throw new Error("Max approval registry unavailable");
       }
       const configReview = describeSystemAgentConfigApproval(proposal.operation);
       if (configReview && "unavailable" in configReview) {
         const reply = await applyDecision("deny");
         if (!reply) {
-          throw new Error("Aurotrone change is no longer pending. Retry the request.");
+          throw new Error("Max change is no longer pending. Retry the request.");
         }
         const guidance =
           configReview.retry === "arguments"
             ? "No change was made. Retry with config set and the complete updated args list so the command and its credential arguments can be reviewed together."
             : configReview.retry === "reference"
-              ? "No change was made. Retry with config set-ref and the complete SecretRef source, provider, and id so its target can be reviewed. For a file or exec reference whose identity cannot be shown safely, an admin with access to the computer running Aurotrone can use aurotrone config set locally with --ref-source, --ref-provider, and --ref-id. See https://docs.aurotrone.ai/cli/config#config-set-modes."
+              ? "No change was made. Retry with config set-ref and the complete SecretRef source, provider, and id so its target can be reviewed. For a file or exec reference whose identity cannot be shown safely, an admin with access to the computer running Max can use max config set locally with --ref-source, --ref-provider, and --ref-id. See https://docs.max.ai/cli/config#config-set-modes."
               : proposal.operation.kind === "config-unset"
-                ? "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Aurotrone can inspect the configuration and use aurotrone config unset locally."
-                : "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Aurotrone can inspect the configuration and use aurotrone config set locally. For a SecretRef, use --ref-source, --ref-provider, and --ref-id. See https://docs.aurotrone.ai/cli/config#config-set-modes.";
+                ? "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Max can inspect the configuration and use max config unset locally."
+                : "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Max can inspect the configuration and use max config set locally. For a SecretRef, use --ref-source, --ref-provider, and --ref-id. See https://docs.max.ai/cli/config#config-set-modes.";
         params.session.engine.noteAssistantMessage(guidance);
         return { kind: "completed", reply: { ...reply, text: guidance } };
       }
@@ -340,7 +340,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
         ? `${operationDescription}\n\n${escapeApprovalReviewText(approvalReason)}`
         : operationDescription;
       const request: SystemAgentApprovalRequestPayload = {
-        title: "Aurotrone change",
+        title: "Max change",
         description,
         command: description,
         proposalHash: proposal.hash,
@@ -407,7 +407,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
           .forwardSystemAgentApprovalResolved?.(resolvedEvent)
           .catch((error: unknown) => {
             params.context.logGateway?.error?.(
-              `Aurotrone approval chat resolution failed: ${String(error)}`,
+              `Max approval chat resolution failed: ${String(error)}`,
             );
           });
       };
@@ -416,7 +416,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
         record,
         respond: () => undefined,
         context: params.context,
-        requestEventName: "aurotrone.approval.requested",
+        requestEventName: "max.approval.requested",
         requestEvent,
         twoPhase: true,
         approvalKind: "system-agent",
@@ -427,7 +427,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
             );
           } catch (error) {
             params.context.logGateway?.error?.(
-              `Aurotrone approval chat delivery failed: ${String(error)}`,
+              `Max approval chat delivery failed: ${String(error)}`,
             );
             return false;
           }
@@ -449,7 +449,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
                     assertCurrent: () => {
                       if (params.sessions.get(params.sessionId) !== params.session) {
                         throw new Error(
-                          "Aurotrone approval session changed during audit persistence",
+                          "Max approval session changed during audit persistence",
                         );
                       }
                     },
@@ -508,7 +508,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
             throw error;
           }
         },
-        afterDecisionErrorLabel: "Aurotrone approval apply failed",
+        afterDecisionErrorLabel: "Max approval apply failed",
       }).catch((error: unknown) => {
         if (!(error instanceof ApprovalObserverClosedError)) {
           completion.resolve(failedReply);

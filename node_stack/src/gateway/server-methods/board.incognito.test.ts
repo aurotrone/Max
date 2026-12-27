@@ -8,7 +8,7 @@ import { withSessionActorStorage } from "../../config/sessions/session-actor-sto
 import * as approvals from "../../infra/exec-approvals-store.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { boardStore } from "../board-store.js";
 import { progressCardStore } from "../progress-card-store.js";
@@ -27,8 +27,8 @@ const cfg = {
   agents: { entries: { main: {}, absent: {} } },
   tools: { exec: { mode: "auto" as const } },
 };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/board-incognito-rpc" };
-const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+const env = { MAX_STATE_DIR: "/synthetic/board-incognito-rpc" };
+const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
 const widget = {
   name: "status",
   content: { kind: "html" as const, html: "<p>Private status</p>" },
@@ -46,7 +46,7 @@ function privateBoard(sessionKey: string) {
 
 beforeEach(() => {
   setRuntimeConfigSnapshot(cfg, cfg);
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   resetPluginRuntimeStateForTest();
   review.mockReset();
   const policy = vi.spyOn(approvals, "readExecApprovalsPolicyReadOnlyAsync").mockResolvedValue({

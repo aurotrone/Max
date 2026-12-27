@@ -8,25 +8,25 @@ Building the sandbox images from a source checkout or an npm install, and the ne
 
 ## Images and setup
 
-Default Docker image: `aurotrone-sandbox:trixie-slim`
+Default Docker image: `max-sandbox:trixie-slim`
 
 The bundled images use Debian 13 (trixie). After upgrading from the previous
 Bookworm defaults, build the trixie images before starting new sandboxes. Explicit
 custom image settings stay unchanged; update them only when you want to switch
-images, then [recreate the affected sandboxes](/cli/sandbox#aurotrone-sandbox-recreate).
+images, then [recreate the affected sandboxes](/cli/sandbox#max-sandbox-recreate).
 
 <Note>
 **Source checkout vs npm install**
 
 The npm package includes the standalone `scripts/sandbox-image-build.sh` builder
-and the default Dockerfile. `aurotrone doctor --fix` locates this builder in the
+and the default Dockerfile. `max doctor --fix` locates this builder in the
 installed package, so you can run it from any directory with Docker available.
 Doctor skips image checks when sandbox mode is `off` (the default).
 
-The common and browser image builders still require a [source checkout](https://github.com/aurotrone/aurotrone)
+The common and browser image builders still require a [source checkout](https://github.com/max/Max)
 or the manual build instructions below. Doctor runs builders from the installation
 you invoked. To use a trusted source checkout, run its setup script directly or
-start Doctor there with `pnpm aurotrone doctor --fix`.
+start Doctor there with `pnpm max doctor --fix`.
 </Note>
 
 <Steps>
@@ -40,7 +40,7 @@ start Doctor there with `pnpm aurotrone doctor --fix`.
     From an npm install with Docker sandboxing already enabled (no source checkout needed):
 
     ```bash
-    aurotrone doctor --fix
+    max doctor --fix
     ```
 
     For a fresh install, first configure the Docker backend and enable sandboxing
@@ -52,18 +52,18 @@ start Doctor there with `pnpm aurotrone doctor --fix`.
     directly. For a global npm install:
 
     ```bash
-    bash "$(npm root -g)/aurotrone/scripts/sandbox-image-build.sh"
+    bash "$(npm root -g)/max/scripts/sandbox-image-build.sh"
     ```
 
     For a local npm install, use that installation's
-    `node_modules/aurotrone/scripts/sandbox-image-build.sh` path instead.
+    `node_modules/max/scripts/sandbox-image-build.sh` path instead.
 
     The default image does **not** include Node. If a skill needs Node (or other runtimes), either bake a custom image or install via `sandbox.docker.setupCommand` (requires network egress + writable root + root user).
 
-    Aurotrone does not silently substitute plain `debian:trixie-slim` when `aurotrone-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
+    Max does not silently substitute plain `debian:trixie-slim` when `max-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
 
     Doctor reports a missing default image as an update warning. Updates continue;
-    image builds remain a separate runtime repair. Aurotrone also does not silently
+    image builds remain a separate runtime repair. Max also does not silently
     reuse a previous Bookworm image: its operating system and installed tools differ
     from this version's default. An explicit `sandbox.docker.image` setting remains
     the operator's choice.
@@ -80,15 +80,15 @@ start Doctor there with `pnpm aurotrone doctor --fix`.
     scripts/sandbox-common-setup.sh
     ```
 
-    From an npm install, build the default image first (see above). Download [`scripts/docker/sandbox/Dockerfile.common`](https://github.com/aurotrone/aurotrone/blob/main/scripts/docker/sandbox/Dockerfile.common) and the root [`package.json`](https://github.com/aurotrone/aurotrone/blob/main/package.json) from the same Aurotrone commit or tag into an empty directory. Keep their filenames, then run from that directory:
+    From an npm install, build the default image first (see above). Download [`scripts/docker/sandbox/Dockerfile.common`](https://github.com/max/Max/blob/main/scripts/docker/sandbox/Dockerfile.common) and the root [`package.json`](https://github.com/max/Max/blob/main/package.json) from the same Max commit or tag into an empty directory. Keep their filenames, then run from that directory:
 
     ```bash
-    docker build -t aurotrone-sandbox-common:trixie-slim -f Dockerfile.common .
+    docker build -t max-sandbox-common:trixie-slim -f Dockerfile.common .
     ```
 
     `package.json` supplies the pinned pnpm and Playwright versions and must be in the build context, even with `--build-arg INSTALL_PNPM=0`. It is a read-only build input; you do not need a source checkout or a host pnpm installation.
 
-    Then set `agents.defaults.sandbox.docker.image` to `aurotrone-sandbox-common:trixie-slim`.
+    Then set `agents.defaults.sandbox.docker.image` to `max-sandbox-common:trixie-slim`.
 
   </Step>
   <Step title="Optional: build the sandbox browser image">
@@ -130,7 +130,7 @@ image or `sandbox.docker.env`.
     The bundled sandbox browser image applies conservative Chromium startup flags for containerized workloads:
 
     - `--remote-debugging-address=127.0.0.1`
-    - `--remote-debugging-port=<derived from AUROTRONE_BROWSER_CDP_PORT>`
+    - `--remote-debugging-port=<derived from MAX_BROWSER_CDP_PORT>`
     - `--user-data-dir=${HOME}/.chrome`
     - `--no-first-run`
     - `--no-default-browser-check`
@@ -144,9 +144,9 @@ image or `sandbox.docker.env`.
     - `--use-mock-keychain`
     - `--headless=new` when `browser.headless` is enabled.
     - `--no-sandbox --disable-setuid-sandbox` (always enabled in the sandbox browser container).
-    - `--disable-3d-apis`, `--disable-gpu`, `--disable-software-rasterizer` by default; these graphics-hardening flags help containers without GPU support. Set `AUROTRONE_BROWSER_DISABLE_GRAPHICS_FLAGS=0` if your workload needs WebGL or other 3D features.
-    - `--disable-extensions` by default; set `AUROTRONE_BROWSER_DISABLE_EXTENSIONS=0` for extension-reliant flows.
-    - `--renderer-process-limit=2` by default; controlled by `AUROTRONE_BROWSER_RENDERER_PROCESS_LIMIT=<N>`, where `0` keeps Chromium's default.
+    - `--disable-3d-apis`, `--disable-gpu`, `--disable-software-rasterizer` by default; these graphics-hardening flags help containers without GPU support. Set `MAX_BROWSER_DISABLE_GRAPHICS_FLAGS=0` if your workload needs WebGL or other 3D features.
+    - `--disable-extensions` by default; set `MAX_BROWSER_DISABLE_EXTENSIONS=0` for extension-reliant flows.
+    - `--renderer-process-limit=2` by default; controlled by `MAX_BROWSER_RENDERER_PROCESS_LIMIT=<N>`, where `0` keeps Chromium's default.
 
     If you need a different runtime profile, use a custom browser image and provide your own entrypoint. For local (non-container) Chromium profiles, use `browser.extraArgs` to append additional startup flags.
 
@@ -155,7 +155,7 @@ image or `sandbox.docker.env`.
     - `network: "host"` is blocked.
     - New Podman sandboxes are blocked by default for explicit host-access options: `slirp4netns:allow_host_loopback=true`, pasta `--map-gw` and `--map-host-loopback`, and container-to-host TCP forwards (`-T`/`--tcp-ns`). Existing sandboxes keep working after an update without changing their network or granting consent. Set `agents.defaults.sandbox.dangerous_network_mode: true` or the corresponding per-agent sandbox setting to permit new sandboxes with these options. Security audit still reports the dangerous mode. The saved config remains valid, so the Gateway, updates, and config tools continue working. Pasta's `none` operands and explicit `--no-map-gw` remain allowed.
     - `bridge`, `none`, custom network names, and bare `slirp4netns`/`pasta` modes remain allowed. Docker network behavior is unchanged.
-    - Explicit recreation, removal, or normal pruning ends the existing sandbox's lifetime. Its next allocation uses the new-creation policy. Changing saved config does not change a running container's network; normal config-mismatch and mount-safety rules still apply. A forbidden automatic replacement preserves the old container rather than deleting it first. To remove host access, set `sandbox.docker.network` to a safe mode such as `"none"` or `"bridge"`, preserve needed container data, stop the Gateway through its service owner, and use [`aurotrone sandbox list`](/cli/sandbox#aurotrone-sandbox-list) to select the exact runtime for [`aurotrone sandbox recreate`](/cli/sandbox#aurotrone-sandbox-recreate). A blocked new allocation never falls back to unsandboxed execution.
+    - Explicit recreation, removal, or normal pruning ends the existing sandbox's lifetime. Its next allocation uses the new-creation policy. Changing saved config does not change a running container's network; normal config-mismatch and mount-safety rules still apply. A forbidden automatic replacement preserves the old container rather than deleting it first. To remove host access, set `sandbox.docker.network` to a safe mode such as `"none"` or `"bridge"`, preserve needed container data, stop the Gateway through its service owner, and use [`max sandbox list`](/cli/sandbox#max-sandbox-list) to select the exact runtime for [`max sandbox recreate`](/cli/sandbox#max-sandbox-recreate). A blocked new allocation never falls back to unsandboxed execution.
     - This is a targeted configuration guardrail, not a complete host-network boundary. Namespace-path joins (`ns:<path>`), pasta UDP forwarding, and options inherited from Podman's own configuration remain outside this check.
     - `network: "container:<id>"` is blocked by default (namespace join bypass risk).
     - Break-glass override: `agents.defaults.sandbox.docker.dangerouslyAllowContainerNamespaceJoin: true`.
@@ -165,4 +165,4 @@ image or `sandbox.docker.env`.
 
 Docker installs and the containerized gateway live here: [Docker](/install/docker)
 
-For Docker gateway deployments, `scripts/docker/setup.sh` can bootstrap sandbox config. Set `AUROTRONE_SANDBOX=1` (or `true`/`yes`/`on`) to enable that path. Override the socket location with `AUROTRONE_DOCKER_SOCKET`. Full setup and env reference: [Docker](/install/docker#agent-sandbox).
+For Docker gateway deployments, `scripts/docker/setup.sh` can bootstrap sandbox config. Set `MAX_SANDBOX=1` (or `true`/`yes`/`on`) to enable that path. Override the socket location with `MAX_DOCKER_SOCKET`. Full setup and env reference: [Docker](/install/docker#agent-sandbox).

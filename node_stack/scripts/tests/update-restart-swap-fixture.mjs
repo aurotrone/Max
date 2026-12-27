@@ -11,15 +11,15 @@ import { resolveRuntimeWorkerThreadExecArgv } from "../../src/infra/runtime-work
 export async function createDiskSwap(sourceRoot, base) {
   const require = createRequire(path.join(sourceRoot, "package.json"));
   const expected = JSON.parse(await fs.readFile(path.join(sourceRoot, "package.json"), "utf8"))
-    .dependencies["@aurotrone/fs-safe"];
+    .dependencies["@max/fs-safe"];
   const installed = JSON.parse(
-    await fs.readFile(require.resolve("@aurotrone/fs-safe/package.json"), "utf8"),
+    await fs.readFile(require.resolve("@max/fs-safe/package.json"), "utf8"),
   ).version;
   assert.equal(installed, expected, "filesystem dependency must match the candidate manifest");
-  const atomic = await import(pathToFileURL(require.resolve("@aurotrone/fs-safe/atomic")).href);
+  const atomic = await import(pathToFileURL(require.resolve("@max/fs-safe/atomic")).href);
   const fsSafe = new Map();
   for (const subpath of ["errors", "path", "root"]) {
-    const specifier = `@aurotrone/fs-safe/${subpath}`;
+    const specifier = `@max/fs-safe/${subpath}`;
     fsSafe.set(specifier, await import(pathToFileURL(require.resolve(specifier)).href));
   }
   const unexpected = [];
@@ -144,9 +144,9 @@ export async function createDiskSwap(sourceRoot, base) {
 
   const prefix = path.join(base, "live");
   const globalRoot = path.join(prefix, "lib/node_modules");
-  const root = path.join(globalRoot, "aurotrone");
+  const root = path.join(globalRoot, "max");
   const stagePrefix = path.join(base, "stage");
-  const stagedRoot = path.join(stagePrefix, "lib/node_modules/aurotrone");
+  const stagedRoot = path.join(stagePrefix, "lib/node_modules/max");
   for (const [directory, version, chunk] of [
     [root, "2026.9.3", "old-142102.mjs"],
     [stagedRoot, "2026.9.4", "new-142102.mjs"],
@@ -154,7 +154,7 @@ export async function createDiskSwap(sourceRoot, base) {
     await fs.mkdir(path.join(directory, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(directory, "package.json"),
-      JSON.stringify({ name: "aurotrone", version, type: "module" }),
+      JSON.stringify({ name: "max", version, type: "module" }),
     );
     await fs.writeFile(
       path.join(directory, "dist", chunk),
@@ -168,7 +168,7 @@ export async function createDiskSwap(sourceRoot, base) {
   const oldEntry = await import(pathToFileURL(path.join(root, "dist/entry.mjs")).href);
   let transaction;
   const result = await entry.namespace.swapStagedPackageInstall({
-    packageName: "aurotrone",
+    packageName: "max",
     installTarget: { globalRoot, packageRoot: root },
     stage: {
       prefix: stagePrefix,

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 import { requiredWorkerHelperError } from "../config/required-worker-profile.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { withTargetedRateLimitProbe } from "../llm/provider-rate-limit.js";
 import type { Model } from "../llm/types.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -271,7 +271,7 @@ async function runIsolatedCompletionOwned(
       }
       if (cliOwner) {
         return await withTempWorkspace(
-          { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-isolated-completion-" },
+          { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-isolated-completion-" },
           async ({ dir }) => {
             const { runCliAgent } = await import("./cli-runner.runtime.js");
             request.assertCurrent?.();
@@ -419,7 +419,7 @@ async function runIsolatedCompletionOwned(
       }
 
       const harness = selection.builtIn
-        ? (await import("./harness/builtin-aurotrone.js")).createAurotroneAgentHarness()
+        ? (await import("./harness/builtin-max.js")).createMaxAgentHarness()
         : selection.harness;
       assertCurrent();
       if (!harness.runIsolatedCompletionV2 && !harness.runIsolatedCompletion) {

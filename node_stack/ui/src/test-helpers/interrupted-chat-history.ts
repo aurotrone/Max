@@ -16,7 +16,7 @@ export function interruptedChatHistory() {
     const seq = messages.length + 1;
     messages.push({
       ...message,
-      __aurotrone: {
+      __max: {
         id: `synthetic-entry-${seq}`,
         seq,
         runId,

@@ -1,9 +1,9 @@
 import type { AnyChunk } from "@slack/types";
-import type { LivePreviewDeliveryResult } from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyDispatchKind, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { LivePreviewDeliveryResult } from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import type { ReplyDispatchKind, ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
 import { resolveSlackMarkdownOptions } from "../../accounts.js";
 import { trackSlackDraftMessage } from "../../draft-message-boundaries.js";
 import { formatSlackError, getSlackWebApiErrorData } from "../../errors.js";

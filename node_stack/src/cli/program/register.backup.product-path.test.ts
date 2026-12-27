@@ -11,19 +11,19 @@ import {
 } from "../../infra/runtime-worker-url.js";
 import { sqliteWorkerPreloadEnv } from "../../infra/sqlite-worker-preload.test-support.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { cliRecoveryEntrypoints } from "../cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "../cli-process-child.test-helpers.js";
 
 function runBackupCli(
-  state: AurotroneTestState,
+  state: MaxTestState,
   includeWorkspace = false,
   env: NodeJS.ProcessEnv = {},
   extraArgs: string[] = [],
@@ -40,23 +40,23 @@ function runBackupCli(
       "--json",
       ...extraArgs,
     ],
-    env: { ...process.env, ...state.env, ...env, AUROTRONE_TEST_RUNTIME_LOG: "1" },
+    env: { ...process.env, ...state.env, ...env, MAX_TEST_RUNTIME_LOG: "1" },
   });
 }
 
 it.each([true, false])(
   "backup create retains workspace-discovered owners under state write load (includeWorkspace=%s)",
   async (includeWorkspace) => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
-      const pluginRoot = path.join(state.workspaceDir, ".aurotrone/extensions/backup-fixture");
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
+      const pluginRoot = path.join(state.workspaceDir, ".max/extensions/backup-fixture");
       await fs.writeFile(path.join(state.workspaceDir, "workspace-only-marker.txt"), "workspace");
       writeJsonFile(path.join(pluginRoot, "package.json"), {
         name: "backup-fixture",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
       await fs.writeFile(path.join(pluginRoot, "index.cjs"), "module.exports = { register() {} };");
-      writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
+      writeJsonFile(path.join(pluginRoot, "max.plugin.json"), {
         id: "backup-fixture",
         configSchema: { type: "object", properties: {} },
         backupResources: [{ disposition: "include", scope: "state", relativePath: "plugin-data" }],
@@ -65,8 +65,8 @@ it.each([true, false])(
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         plugins: { allow: ["backup-fixture"], entries: { "backup-fixture": { enabled: true } } },
       });
-      const rootPath = openAurotroneStateDatabase().path;
-      closeAurotroneStateDatabase();
+      const rootPath = openMaxStateDatabase().path;
+      closeMaxStateDatabase();
       await fs.mkdir(state.statePath("plugin-data"));
       const writer = new Worker(
         `
@@ -116,16 +116,16 @@ it.each([true, false])(
 );
 
 it("backup create refuses unreadable discovery state even without workspaces", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     await state.writeConfig({ agents: { entries: { main: {} } } });
     await fs.mkdir(state.statePath("state"));
-    await fs.writeFile(state.statePath("state/aurotrone.sqlite"), "unreadable database");
+    await fs.writeFile(state.statePath("state/max.sqlite"), "unreadable database");
     const result = await runBackupCli(state);
     expect(result.code).toBe(1);
     const failure = JSON.parse(result.stdout);
     expect(failure).toMatchObject({ ok: false, error: { type: "cli_error" } });
     expect(failure.error.message).toContain(
-      `Cannot read shared state for discovery: ${state.statePath("state/aurotrone.sqlite")}.`,
+      `Cannot read shared state for discovery: ${state.statePath("state/max.sqlite")}.`,
     );
     expect(failure.error.message).toContain("file is not a database");
     expect(failure.error.message).not.toContain(
@@ -136,7 +136,7 @@ it("backup create refuses unreadable discovery state even without workspaces", a
 });
 
 it("completes when the SQLite snapshot outlives the audit lease", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "state-only", prefix: "backup-cli-audit-lease-", scenario: "minimal" },
     async (state) => {
       await state.writeConfig({ gateway: { mode: "local" } });
@@ -146,7 +146,7 @@ it("completes when the SQLite snapshot outlives the audit lease", async () => {
           ts: "2026-09-03T00:00:00.000Z",
           source: "config-io",
           event: "config.write",
-          argv: ["aurotrone", "config", "set", "proof", "lease"],
+          argv: ["max", "config", "set", "proof", "lease"],
           execArgv: [],
         })}\n`,
       );
@@ -161,7 +161,7 @@ it("completes when the SQLite snapshot outlives the audit lease", async () => {
             if (process.versions.bun) {
               const workerThreads = require("node:worker_threads");
               const OriginalWorker = workerThreads.Worker;
-              const preload = process.env.AUROTRONE_TEST_SQLITE_WORKER_PRELOAD;
+              const preload = process.env.MAX_TEST_SQLITE_WORKER_PRELOAD;
               // The CLI's nested Workers do not inherit the Vitest parent's preload spy.
               workerThreads.Worker = class Worker extends OriginalWorker {
                 constructor(filename, options = {}) {
@@ -187,7 +187,7 @@ it("completes when the SQLite snapshot outlives the audit lease", async () => {
       );
       const result = await runBackupCli(state, false, {
         ...sqliteWorkerPreloadEnv(preloadPath),
-        AUROTRONE_TEST_CONSOLE: "1",
+        MAX_TEST_CONSOLE: "1",
         PROOF_SNAPSHOT_MARKER: markerPath,
       });
 
@@ -199,7 +199,7 @@ it("completes when the SQLite snapshot outlives the audit lease", async () => {
 });
 
 it("excludes only registered templates while preserving checkout edits and nested durable owners", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const templates = state.statePath("worktrees/repository/.templates");
     const template = path.join(templates, "generation");
     const checkout = state.statePath("worktrees/repository/live");
@@ -251,10 +251,10 @@ it("excludes only registered templates while preserving checkout edits and neste
     );
     await (await import("../../test-utils/database-cleanup.js")).closeStateDatabaseForTest();
     const env = {
-      AUROTRONE_INCLUDE_ROOTS: template,
-      AUROTRONE_OAUTH_DIR: credentials,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+      MAX_INCLUDE_ROOTS: template,
+      MAX_OAUTH_DIR: credentials,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
     };
     const { resolveBackupPlanFromDisk } = await import("../../commands/backup-shared.js");
     await withEnvAsync(env, async () => {

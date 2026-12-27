@@ -38,7 +38,7 @@ import {
   type PluginInstanceModuleLoaderParams,
 } from "./plugin-module-loader-recovery.js";
 import { bindNativePluginInstanceModuleLoader } from "./plugin-native-module-loader.js";
-import { installAurotronePluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installMaxPluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { bindSharedPluginModuleLoader } from "./plugin-shared-module-loader.js";
 import {
   buildPluginTypeScriptSource,
@@ -64,10 +64,10 @@ type RetainedNativeEsm = {
 };
 
 const retainedNativeEsmModules = resolveGlobalMap<string, RetainedNativeEsm>(
-  Symbol.for("aurotrone.retainedNativeEsmPluginModules"),
+  Symbol.for("max.retainedNativeEsmPluginModules"),
 );
 const inspectionNativeEsmModules = resolveGlobalSingleton(
-  Symbol.for("aurotrone.inspectionNativeEsmPluginModules"),
+  Symbol.for("max.inspectionNativeEsmPluginModules"),
   () => new WeakMap<InspectionNativeEsmRetention, Map<string, RetainedNativeEsm>>(),
 );
 
@@ -242,7 +242,7 @@ export function bindPluginInstanceModuleLoader(input: PluginInstanceModuleLoader
     if (params.createHostModuleLoader) {
       loader = params.createHostModuleLoader();
     } else {
-      installAurotronePluginSdkNativeResolver({
+      installMaxPluginSdkNativeResolver({
         moduleUrl: import.meta.url,
         pluginModulePath: params.source,
         devSourceRoot: params.devSourceRoot,
@@ -371,7 +371,7 @@ export function bindPluginInstanceModuleLoader(input: PluginInstanceModuleLoader
     artifact.linkHost(aliases.packageRoot);
   }
   bindPluginStateOperationModuleSource({ ...params, artifact });
-  installAurotronePluginSdkNativeResolver({
+  installMaxPluginSdkNativeResolver({
     moduleUrl: import.meta.url,
     pluginModulePath: params.source,
     devSourceRoot: params.devSourceRoot,

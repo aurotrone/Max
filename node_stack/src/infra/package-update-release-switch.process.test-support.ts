@@ -13,7 +13,7 @@ assert(cut && dir && layout, "Crash fixture requires cut, directory and layout")
 const plainStage = layout === "swap" || layout === "journal";
 
 const temporary = (file: unknown) =>
-  path.basename(String(file)).startsWith(".aurotrone.release-link-");
+  path.basename(String(file)).startsWith(".max.release-link-");
 const interrupt = (when: boolean) => {
   if (!when) {
     return;
@@ -38,7 +38,7 @@ const params = await stagePackageRelease(
   fixture,
   "2026.12.1",
   "build-new",
-  plainStage ? path.join(fixture.globalRoot, ".aurotrone.update-stage-fixture") : undefined,
+  plainStage ? path.join(fixture.globalRoot, ".max.update-stage-fixture") : undefined,
 );
 if (layout === "journal") {
   const worker = path.join(
@@ -53,7 +53,7 @@ if (layout === "journal") {
   const root = params.stage.packageRoot;
   const write = (file: string, value: object) =>
     fs.writeFileSync(path.join(root, file), JSON.stringify(value));
-  write("package.json", { name: "aurotrone", version: "2026.12.1", type: "module" });
+  write("package.json", { name: "max", version: "2026.12.1", type: "module" });
   write("dist/build-info.json", { version: "2026.12.1", buildId: "build-new" });
   const { writePackageDistInventory } = await import("../../scripts/lib/package-dist-inventory.js");
   await writePackageDistInventory(root);
@@ -90,13 +90,13 @@ const boundary = (label: string) => {
 const located = (value: unknown) =>
   (path.isAbsolute(String(value)) ? path.relative(fixture.prefix, String(value)) : String(value))
     .replace(/(releases\/[\d.]+)-[a-z\d]+-[a-f\d]{8}/u, "$1")
-    .replace(/(\.aurotrone\.release-link)-\d+-\d+-[a-f\d]{8}/u, "$1")
-    .replace(/(\.aurotrone\.package-backup)-\d+-\d+/u, "$1")
+    .replace(/(\.max\.release-link)-\d+-\d+-[a-f\d]{8}/u, "$1")
+    .replace(/(\.max\.package-backup)-\d+-\d+/u, "$1")
     .replace(
       /(shim-backup|shim-stage|local-overrides|activation-anchor|activation-control)-[A-Za-z\d]{6}/gu,
       "$1",
     )
-    .replace(/(\.aurotrone\.package-activation)-[a-f\d]+/gu, "$1");
+    .replace(/(\.max\.package-activation)-[a-f\d]+/gu, "$1");
 for (const name of [
   "mkdir",
   "mkdtemp",
@@ -166,7 +166,7 @@ const install = async (
     },
     activation,
     ...(plainStage
-      ? { localOverrides: { reapply: false, env: { AUROTRONE_STATE_DIR: path.join(dir, "state") } } }
+      ? { localOverrides: { reapply: false, env: { MAX_STATE_DIR: path.join(dir, "state") } } }
       : {}),
     ...(verification === "fails"
       ? {

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
@@ -73,7 +73,7 @@ function ownershipError(pluginId: string, detail: string): InstalledPluginPackag
     ok: false,
     error:
       `Plugin "${pluginId}" ${detail}. ` +
-      "Package maintenance requires an unambiguous install record and its discovered package owner. Refresh the plugin registry and run aurotrone plugins doctor to inspect the install record before retrying.",
+      "Package maintenance requires an unambiguous install record and its discovered package owner. Refresh the plugin registry and run max plugins doctor to inspect the install record before retrying.",
   };
 }
 

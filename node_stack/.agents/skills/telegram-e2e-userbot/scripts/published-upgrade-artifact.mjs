@@ -55,20 +55,20 @@ with tarfile.open(sys.argv[1]) as archive:
 
 export async function preparePublishedUpgradeInputs(options, signal) {
   const prefix = dirname(dirname(options.baseline));
-  const packageRoot = join(prefix, "lib/node_modules/aurotrone");
-  if (realpathSync(options.baseline) !== join(packageRoot, "aurotrone.mjs")) {
+  const packageRoot = join(prefix, "lib/node_modules/max");
+  if (realpathSync(options.baseline) !== join(packageRoot, "max.mjs")) {
     throw new Error("INSTALLED_BASELINE_REQUIRED");
   }
   const manifest = json(join(packageRoot, "package.json"));
   const buildInfo = json(join(packageRoot, "dist/build-info.json"));
   if (
-    manifest.name !== "aurotrone" ||
+    manifest.name !== "max" ||
     manifest.version !== options.version ||
     buildInfo.version !== options.version ||
     !/^[0-9a-f]{40}$/.test(buildInfo.commit ?? "") ||
     !buildInfo.buildId ||
-    existsSync(join(packageRoot, ".aurotrone-lifecycle-pending")) ||
-    existsSync(join(packageRoot, "dist/aurotrone-install-guard"))
+    existsSync(join(packageRoot, ".max-lifecycle-pending")) ||
+    existsSync(join(packageRoot, "dist/max-install-guard"))
   ) {
     throw new Error("PUBLISHED_BASELINE_IDENTITY_OR_LIFECYCLE_INVALID");
   }
@@ -83,7 +83,7 @@ export async function preparePublishedUpgradeInputs(options, signal) {
   };
   const candidate = await inspectCandidateArchive(options.candidate, signal);
   if (
-    candidate.packageName !== "aurotrone" ||
+    candidate.packageName !== "max" ||
     candidate.packageVersion !== candidate.buildInfo.version ||
     !/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(candidate.packageVersion ?? "") ||
     !/^[0-9a-f]{40}$/.test(candidate.buildInfo.commit ?? "") ||

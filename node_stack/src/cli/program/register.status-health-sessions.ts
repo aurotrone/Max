@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import type { Command } from "commander";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import type { sessionsCommand } from "../../commands/sessions.js";
@@ -117,24 +117,24 @@ function registerSessionsLifecycleCommand(
   const destructive = operation === "delete";
   const examples: Array<[string, string]> = destructive
     ? [
-        ['aurotrone sessions delete "agent:main:scratch-1"', "Delete with confirmation."],
+        ['max sessions delete "agent:main:scratch-1"', "Delete with confirmation."],
         [
-          'aurotrone sessions delete "agent:main:scratch-1" "agent:main:scratch-2" --yes',
+          'max sessions delete "agent:main:scratch-1" "agent:main:scratch-2" --yes',
           "Delete several sessions non-interactively.",
         ],
         [
-          'aurotrone sessions delete "agent:work:scratch-1" --agent work --dry-run',
+          'max sessions delete "agent:work:scratch-1" --agent work --dry-run',
           "Preview an agent-scoped delete.",
         ],
       ]
     : [
-        ['aurotrone sessions archive "agent:main:scratch-1"', "Archive one session."],
+        ['max sessions archive "agent:main:scratch-1"', "Archive one session."],
         [
-          'aurotrone sessions archive "agent:main:scratch-1" "agent:main:scratch-2"',
+          'max sessions archive "agent:main:scratch-1" "agent:main:scratch-2"',
           "Archive several sessions.",
         ],
         [
-          'aurotrone sessions archive "agent:work:scratch-1" --agent work --dry-run',
+          'max sessions archive "agent:work:scratch-1" --agent work --dry-run',
           "Preview an agent-scoped archive.",
         ],
       ];
@@ -156,7 +156,7 @@ function registerSessionsLifecycleCommand(
         `\n${theme.heading("Examples:")}\n${formatHelpExamples(examples)}${
           destructive
             ? `\n\n${theme.muted(
-                "Deletion uses the Control UI lifecycle operation, including transcript archival and runtime cleanup. Retained deleted-session archives can remain eligible for memory search. To remove indexed memories, run `aurotrone memory forget --agent <agent-id> --session <id-or-key>` on the Gateway host or container using its state and configuration. Use the agent that owned the deleted session, including for global keys. Memory cleanup runs locally; --url does not forward it to a remote Gateway.",
+                "Deletion uses the Control UI lifecycle operation, including transcript archival and runtime cleanup. Retained deleted-session archives can remain eligible for memory search. To remove indexed memories, run `max memory forget --agent <agent-id> --session <id-or-key>` on the Gateway host or container using its state and configuration. Use the agent that owned the deleted session, including for global keys. Memory cleanup runs locally; --url does not forward it to a remote Gateway.",
               )}`
             : ""
         }`,
@@ -218,15 +218,15 @@ export function registerStatusHealthSessionsCommands(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone status", "Show channel health + session summary."],
-          ["aurotrone status --all", "Full diagnosis (read-only)."],
-          ["aurotrone status --json", "Machine-readable output."],
-          ["aurotrone status --usage", "Show model provider usage/quota snapshots."],
+          ["max status", "Show channel health + session summary."],
+          ["max status --all", "Full diagnosis (read-only)."],
+          ["max status --json", "Machine-readable output."],
+          ["max status --usage", "Show model provider usage/quota snapshots."],
           [
-            "aurotrone status --deep",
+            "max status --deep",
             "Run channel checks (WA + Telegram + Discord + Slack + Signal).",
           ],
-          ["aurotrone status --deep --timeout 5000", "Tighten check timeout."],
+          ["max status --deep --timeout 5000", "Tighten check timeout."],
         ])}`,
     )
     .addHelpText("after", () => formatDocsHelp("/cli/status"))
@@ -278,13 +278,13 @@ export function registerStatusHealthSessionsCommands(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone sessions", "List all sessions."],
-          ["aurotrone sessions --agent work", "List sessions for one agent."],
-          ["aurotrone sessions --all-agents", "Aggregate sessions across agents."],
-          ["aurotrone sessions --active 120", "Only last 2 hours."],
-          ["aurotrone sessions --limit 25", "Show the newest 25 sessions."],
-          ["aurotrone sessions --json", "Machine-readable output."],
-          ["aurotrone sessions --store ./tmp/sessions.sqlite", "Use a specific session store."],
+          ["max sessions", "List all sessions."],
+          ["max sessions --agent work", "List sessions for one agent."],
+          ["max sessions --all-agents", "Aggregate sessions across agents."],
+          ["max sessions --active 120", "Only last 2 hours."],
+          ["max sessions --limit 25", "Show the newest 25 sessions."],
+          ["max sessions --json", "Machine-readable output."],
+          ["max sessions --store ./tmp/sessions.sqlite", "Use a specific session store."],
         ])}\n\n${theme.muted(
           "Shows token usage per session when the agent reports it; set the model entry's contextTokens to cap the window and show %.",
         )}`,
@@ -335,21 +335,21 @@ export function registerStatusHealthSessionsCommands(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone sessions cleanup --dry-run", "Preview stale/cap cleanup."],
+          ["max sessions cleanup --dry-run", "Preview stale/cap cleanup."],
           [
-            "aurotrone sessions cleanup --dry-run --fix-missing",
+            "max sessions cleanup --dry-run --fix-missing",
             "Also preview pruning entries with missing transcript files.",
           ],
           [
-            "aurotrone sessions cleanup --dry-run --fix-dm-scope",
+            "max sessions cleanup --dry-run --fix-dm-scope",
             "Preview stale direct-DM rows after returning dmScope to main.",
           ],
-          ["aurotrone sessions cleanup --enforce", "Apply maintenance now."],
-          ["aurotrone sessions cleanup --agent work --dry-run", "Preview one agent store."],
-          ["aurotrone sessions cleanup --all-agents --dry-run", "Preview all agent stores."],
+          ["max sessions cleanup --enforce", "Apply maintenance now."],
+          ["max sessions cleanup --agent work --dry-run", "Preview one agent store."],
+          ["max sessions cleanup --all-agents --dry-run", "Preview all agent stores."],
           [
-            "aurotrone sessions cleanup --enforce --store ./tmp/sessions.sqlite",
-            "Use an offline store inside AUROTRONE_STATE_DIR.",
+            "max sessions cleanup --enforce --store ./tmp/sessions.sqlite",
+            "Use an offline store inside MAX_STATE_DIR.",
           ],
         ])}`,
     )
@@ -390,7 +390,7 @@ export function registerStatusHealthSessionsCommands(program: Command) {
     .command("export-trajectory")
     .description("Export a redacted trajectory bundle for a stored session")
     .option("--session-key <key>", "Session key to export")
-    .option("--output <path>", "Output directory name inside .aurotrone/trajectory-exports")
+    .option("--output <path>", "Output directory name inside .max/trajectory-exports")
     .option("--workspace <path>", "Workspace root for the export (default: current directory)")
     .option("--store <path>", "Legacy session store selector path")
     .option("--agent <id>", "Agent id for resolving the default session store")
@@ -436,7 +436,7 @@ export function registerStatusHealthSessionsCommands(program: Command) {
   registerSessionsLifecycleCommand(sessionsCmd, "delete");
 
   addSessionsGatewayOptions(sessionsCmd.command("import [catalogId] [threadId]"))
-    .description("Preserve native catalog transcripts in ordinary Aurotrone sessions")
+    .description("Preserve native catalog transcripts in ordinary Max sessions")
     .option("--all", "Import every visible catalog session, paging each source", false)
     .option("--catalog <id>", "Catalog to import with --all (for example: claude or codex)")
     .option("--host <hostId>", "Source host (single transcript default: discover the Gateway host)")
@@ -447,11 +447,11 @@ export function registerStatusHealthSessionsCommands(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone sessions import claude <thread-id>", "Preserve a Claude Code transcript."],
-          ["aurotrone sessions import codex <thread-id>", "Preserve a Codex transcript."],
-          ["aurotrone sessions import --all --json", "Import or sync every visible transcript."],
+          ["max sessions import claude <thread-id>", "Preserve a Claude Code transcript."],
+          ["max sessions import codex <thread-id>", "Preserve a Codex transcript."],
+          ["max sessions import --all --json", "Import or sync every visible transcript."],
           [
-            "aurotrone sessions import --all --catalog claude --limit 20 --dry-run",
+            "max sessions import --all --catalog claude --limit 20 --dry-run",
             "Preview a bounded Claude Code import.",
           ],
         ])}`,
@@ -497,15 +497,15 @@ export function registerStatusHealthSessionsCommands(program: Command) {
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
           [
-            'aurotrone sessions compact "agent:main:main"',
+            'max sessions compact "agent:main:main"',
             "LLM-summarize a session to reclaim context budget.",
           ],
           [
-            'aurotrone sessions compact "agent:main:main" --max-lines 200',
+            'max sessions compact "agent:main:main" --max-lines 200',
             "Truncate to the last 200 transcript lines instead.",
           ],
           [
-            'aurotrone sessions compact "agent:work:main" --agent work --json',
+            'max sessions compact "agent:work:main" --agent work --json',
             "Target one agent's session and emit JSON.",
           ],
         ])}\n\n${theme.muted(

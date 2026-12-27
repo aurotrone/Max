@@ -1,7 +1,7 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
 
 const DEFAULT_FALLBACK_SKIP_TTL_MS = 0;
-const FALLBACK_SKIP_TTL_ENV = "AUROTRONE_FALLBACK_SKIP_TTL_MS";
+const FALLBACK_SKIP_TTL_ENV = "MAX_FALLBACK_SKIP_TTL_MS";
 const FALLBACK_SKIP_TTL_MIN_MS = 1_000;
 const FALLBACK_SKIP_TTL_MAX_MS = 10 * 60_000;
 
@@ -32,9 +32,9 @@ const GLOBAL_PRUNE_INTERVAL_MS = 5_000;
 
 function getState(): SkipCacheState {
   const globalStore = globalThis as typeof globalThis & {
-    aurotroneFallbackSkipCacheState?: SkipCacheState;
+    maxFallbackSkipCacheState?: SkipCacheState;
   };
-  return (globalStore.aurotroneFallbackSkipCacheState ??= {
+  return (globalStore.maxFallbackSkipCacheState ??= {
     buckets: new Map(),
     lastGlobalPruneAtMs: 0,
   });

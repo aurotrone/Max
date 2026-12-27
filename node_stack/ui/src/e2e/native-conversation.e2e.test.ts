@@ -24,19 +24,19 @@ type ConversationTestWindow = Window &
     windowDragMessages: { type: "window-drag" }[];
     actionMenuReceipts: { requestId: unknown; expanded: string | null }[];
     dashboardResponse?: "rejected" | "throw";
-    __AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__: { documentId: string };
+    __MAX_NATIVE_CONVERSATION_DOCUMENT__: { documentId: string };
   };
 const messages = (page: Page) =>
   page.evaluate(() => (window as ConversationTestWindow).conversationMessages);
 async function installConversationHost(page: Page, features?: string[]) {
   await page.addInitScript((requestedFeatures) => {
     Object.assign(window, {
-      __AUROTRONE_NATIVE_EMBED__: {
+      __MAX_NATIVE_EMBED__: {
         platform: "macos",
         formFactor: "desktop",
         surface: "conversation",
       },
-      __AUROTRONE_NATIVE_CONVERSATION__: {
+      __MAX_NATIVE_CONVERSATION__: {
         contract: 1,
         ...(requestedFeatures ? { features: requestedFeatures } : {}),
       },
@@ -45,18 +45,18 @@ async function installConversationHost(page: Page, features?: string[]) {
       actionMenuReceipts: [],
       webkit: {
         messageHandlers: {
-          aurotroneWindowDrag: {
+          maxWindowDrag: {
             postMessage(message: { type: "window-drag" }) {
               (window as ConversationTestWindow).windowDragMessages.push(message);
             },
           },
-          aurotroneConversation: {
+          maxConversation: {
             postMessage(message: Record<string, unknown>) {
               const host = window as ConversationTestWindow;
               host.conversationMessages.push(message);
               if (message.type === "ready") {
                 window.dispatchEvent(
-                  new CustomEvent("aurotrone:native-conversation-command", {
+                  new CustomEvent("max:native-conversation-command", {
                     detail: {
                       contract: 1,
                       documentId: message.documentId,
@@ -93,7 +93,7 @@ async function installConversationHost(page: Page, features?: string[]) {
       },
     });
     document.addEventListener("DOMContentLoaded", () => {
-      document.documentElement.style.setProperty("--aurotrone-native-titlebar-height", "52px");
+      document.documentElement.style.setProperty("--max-native-titlebar-height", "52px");
     });
   }, features);
 }
@@ -109,10 +109,10 @@ async function command(
     (commandDetails) => {
       const host = window as ConversationTestWindow;
       window.dispatchEvent(
-        new CustomEvent("aurotrone:native-conversation-command", {
+        new CustomEvent("max:native-conversation-command", {
           detail: {
             contract: 1,
-            documentId: host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"].documentId,
+            documentId: host["__MAX_NATIVE_CONVERSATION_DOCUMENT__"].documentId,
             ...commandDetails,
           },
         }),
@@ -214,7 +214,7 @@ suite.define(() => {
       expect(
         await page
           .locator(
-            "aurotrone-app-sidebar, aurotrone-app-topbar, .shell-nav, .native-embed-header, .settings-sidebar__agent",
+            "max-app-sidebar, max-app-topbar, .shell-nav, .native-embed-header, .settings-sidebar__agent",
           )
           .count(),
       ).toBe(0);
@@ -247,14 +247,14 @@ suite.define(() => {
         ["", 56],
       ] as const) {
         await page.evaluate((value) => {
-          document.documentElement.style.setProperty("--aurotrone-native-titlebar-height", value);
+          document.documentElement.style.setProperty("--max-native-titlebar-height", value);
         }, height);
         await expect.poll(() => header.boundingBox()).toMatchObject({ y: 0, height: expected });
         expect(await pane.locator(".chat-thread").boundingBox()).toMatchObject({ y: expected });
       }
       await page.setViewportSize(viewport);
       await page.evaluate(() => {
-        document.documentElement.style.setProperty("--aurotrone-native-titlebar-height", "52px");
+        document.documentElement.style.setProperty("--max-native-titlebar-height", "52px");
       });
       const first = (await messages(page))[0];
       expect(first).toMatchObject({ type: "ready", contract: 1, surface: "conversation" });
@@ -507,7 +507,7 @@ suite.define(() => {
           "sessions.reclaim": { ok: true },
         },
       });
-      await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+      await page.route("**/__max__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
         route.fulfill({
           status: 200,
           contentType: "text/javascript",
@@ -540,7 +540,7 @@ suite.define(() => {
       expect((await messages(page)).findLast((message) => message.type === "state")).toMatchObject({
         context: sessionB,
       });
-      const menu = pane.locator("aurotrone-chat-header-session-menu");
+      const menu = pane.locator("max-chat-header-session-menu");
       await menu.getByRole("menuitem", { name: "Run session proof", exact: true }).waitFor();
       await menu.getByRole("menuitem", { name: "Stop cloud device…", exact: true }).waitFor();
       expect(await gateway.getRequests("fixture.sessionAction")).toHaveLength(0);
@@ -554,7 +554,7 @@ suite.define(() => {
       await page.getByText("Synthetic session action failed.", { exact: true }).waitFor();
       await command(page, "open-session-actions", sessionB, "open-stop-cancel");
       await menu.getByRole("menuitem", { name: "Stop cloud device…", exact: true }).click();
-      const dialog = page.locator("aurotrone-modal-dialog");
+      const dialog = page.locator("max-modal-dialog");
       await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
       expect(await gateway.getRequests("sessions.reclaim")).toHaveLength(0);
       await command(page, "open-session-actions", sessionB, "open-stop-confirm");

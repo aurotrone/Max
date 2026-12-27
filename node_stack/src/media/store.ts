@@ -6,24 +6,24 @@ import {
   createAsyncLock,
   readFileHandleBounded,
   sanitizeUntrustedFileName,
-} from "@aurotrone/fs-safe/advanced";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { fileStore, type FileStorePruneOptions } from "@aurotrone/fs-safe/store";
+} from "@max/fs-safe/advanced";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { fileStore, type FileStorePruneOptions } from "@max/fs-safe/store";
 import {
   basenameFromAnyPath,
   extnameFromAnyPath,
   nameFromAnyPath,
-} from "@aurotrone/media-core/file-name";
+} from "@max/media-core/file-name";
 import {
   detectMime,
   extensionForMime,
   getFileExtension,
   isZipContainerMime,
   normalizeMimeType,
-} from "@aurotrone/media-core/mime";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { DEFAULT_WORKER_PENDING_BYTES, WorkerTaskError } from "@aurotrone/worker-runtime";
+} from "@max/media-core/mime";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { DEFAULT_WORKER_PENDING_BYTES, WorkerTaskError } from "@max/worker-runtime";
 import {
   assertFsSafeFilesystemSuccess,
   runFsSafeFilesystemTask,
@@ -34,7 +34,7 @@ import { writeSiblingTempFile } from "../infra/sibling-temp-file.js";
 import { createWorkerMutationAuthority } from "../infra/worker-mutation-authority.js";
 import { captureChannelReadScope } from "../shared/channel-read-authority.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { pruneGeneratedHtmlProvenance } from "./generated-html-provenance.js";
 import { getMediaDir } from "./store-path.js";
 import { deleteInboundImageDerivatives } from "./store.image-derivatives.js";
@@ -208,7 +208,7 @@ async function prunePlaybackTranscodeCacheToSize(): Promise<void> {
 // Each turn owns a separate sweep root. Keep its original mtime so the next
 // sweep can expire it immediately after settlement, including after a restart.
 const activeInputRoots = resolveGlobalSingleton(
-  Symbol.for("aurotrone.media.activeInputRoots"),
+  Symbol.for("max.media.activeInputRoots"),
   () => new Set<string>(),
 );
 
@@ -312,7 +312,7 @@ export async function prunePlaybackTranscodeCache(): Promise<void> {
 }
 
 export async function pruneOutboundMedia(): Promise<void> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const outboundDir = resolveMediaScopedDir(OUTBOUND_STAGING_SUBDIR, "pruneOutboundMedia");
   await pruneMediaStore(
     {
@@ -326,7 +326,7 @@ export async function pruneOutboundMedia(): Promise<void> {
 }
 
 export async function cleanOldMedia(ttlMs = DEFAULT_TTL_MS, options: CleanOldMediaOptions = {}) {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   await pruneNonPlaybackMedia(ttlMs, options);
   await pruneGeneratedHtmlProvenance(context);
 }

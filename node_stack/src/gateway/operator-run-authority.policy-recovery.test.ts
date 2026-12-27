@@ -8,7 +8,7 @@ import {
 } from "../agents/admitted-run-context.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindPluginGatewayAccessPolicy } from "../plugins/gateway-access-policy-registration.js";
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import { PluginInvocationScope } from "../plugins/plugin-invocation-scope.js";
@@ -20,15 +20,15 @@ import {
 } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { GatewayOperatorAccessUnavailableError } from "./operator-access-policy.js";
 import { createGatewayRequestContext } from "./server-request-context.js";
 import { makeContextParams } from "./server-request-context.test-support.js";
 import { prepareSessionPrincipalRunAuthority } from "./session-sharing-authorization-async.js";
 
 it("keeps admitted lineage through policy changes and checks fresh work once", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = {
       gateway: {
         roles: {
           default: "writer",

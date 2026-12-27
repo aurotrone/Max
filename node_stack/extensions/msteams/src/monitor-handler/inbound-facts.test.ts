@@ -1,4 +1,4 @@
-import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "max/plugin-sdk/channel-inbound";
 import { describe, expect, it } from "vitest";
 import type { MSTeamsTurnContext } from "../sdk-types.js";
 import { assembleMSTeamsInboundFacts, prepareMSTeamsDebounceEntry } from "./inbound-facts.js";

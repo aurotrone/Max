@@ -39,7 +39,7 @@ it("keeps bootstrap outside the hold deadline and reports progress with console 
 
   vi.spyOn(Date, "now").mockImplementation(() => now);
   vi.spyOn(console, "log").mockImplementation(() => {});
-  vi.stubEnv("AUROTRONE_PROVIDER_TIMEOUT_RECOVERY_PROOF", "1");
+  vi.stubEnv("MAX_PROVIDER_TIMEOUT_RECOVERY_PROOF", "1");
   vi.doMock("vitest", () => ({
     expect,
     describe: { runIf: (enabled: boolean) => (_name: string, run: () => void) => enabled && run() },

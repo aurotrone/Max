@@ -12,7 +12,7 @@ it("resolves an empty catalog without loading the model-selection facade", () =>
       config: {},
       provider: "test",
       modelIds: [],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     }),
   ).toBeUndefined();
 });

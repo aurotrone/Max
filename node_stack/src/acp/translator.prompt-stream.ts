@@ -6,15 +6,15 @@ import type {
   PromptResponse,
   StopReason,
 } from "@agentclientprotocol/sdk";
-import { readBool, readMetadataString, readNonNegativeInteger } from "@aurotrone/acp-core/meta";
-import type { AcpSessionStore } from "@aurotrone/acp-core/session";
-import type { AcpServerOptions, AcpSession } from "@aurotrone/acp-core/types";
-import { createAsyncLock } from "@aurotrone/fs-safe/advanced";
+import { readBool, readMetadataString, readNonNegativeInteger } from "@max/acp-core/meta";
+import type { AcpSessionStore } from "@max/acp-core/session";
+import type { AcpServerOptions, AcpSession } from "@max/acp-core/types";
+import { createAsyncLock } from "@max/fs-safe/advanced";
 import {
   classifyAgentRunTerminalOutcome,
   resolveAgentRunWaitTerminalFacts,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/agent-run-terminal-outcome";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { mergeChatStreamMessage } from "../../packages/gateway-client/src/chat-stream-message.js";
 import { recoverTerminalReply } from "../../packages/gateway-client/src/run-recovery-text.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
@@ -249,7 +249,7 @@ export class AcpTranslatorPromptStream {
           sessionId: pending.sessionId,
           update: {
             sessionUpdate: "agent_message_chunk",
-            content: { type: "text", text: isError ? `[Aurotrone interruption] ${text}` : text },
+            content: { type: "text", text: isError ? `[Max interruption] ${text}` : text },
           },
         });
         await this.finishPrompt(pending.sessionId, pending, "end_turn", { claimed: true });
@@ -813,7 +813,7 @@ export class AcpTranslatorPromptStream {
     return this.emitPromptChunk(
       pending,
       "agent_message_chunk",
-      `[Aurotrone interruption] ${message}`,
+      `[Max interruption] ${message}`,
       false,
     );
   }
@@ -935,7 +935,7 @@ export class AcpTranslatorPromptStream {
                 (type === "tool_result" || type === "toolresult") &&
                 (starts.has(id) || isPendingTool(id))
               ) {
-                const blockMetadata = asRecord(block["__aurotrone"]);
+                const blockMetadata = asRecord(block["__max"]);
                 const omitted =
                   blockMetadata.truncated === true && blockMetadata.reason === "oversized";
                 const content = omitted ? undefined : block.content;
@@ -945,7 +945,7 @@ export class AcpTranslatorPromptStream {
                     phase: "result",
                     toolCallId: id,
                     isError: block.is_error === true || block.isError === true,
-                    outputTruncated: omitted || asRecord(message["__aurotrone"]).truncated === true,
+                    outputTruncated: omitted || asRecord(message["__max"]).truncated === true,
                     result:
                       type === "tool_result" && !Array.isArray(content)
                         ? content
@@ -1159,8 +1159,8 @@ export class AcpTranslatorPromptStream {
     try {
       if (options.recordDisconnectNotice) {
         const text = pending.sendAccepted
-          ? "[Aurotrone interruption] The Gateway disconnected after accepting this message, so its final outcome is unknown. Check the session before retrying."
-          : "[Aurotrone interruption] The Gateway disconnected before Aurotrone could confirm whether this message was accepted, so its final outcome is unknown. Check the session before retrying.";
+          ? "[Max interruption] The Gateway disconnected after accepting this message, so its final outcome is unknown. Check the session before retrying."
+          : "[Max interruption] The Gateway disconnected before Max could confirm whether this message was accepted, so its final outcome is unknown. Check the session before retrying.";
         await this.emitPromptChunk(pending, "agent_message_chunk", text, false);
       }
     } catch (noticeError) {

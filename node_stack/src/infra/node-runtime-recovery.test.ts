@@ -7,7 +7,7 @@ import {
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { CLI_PARENT_BOUND_PRELOAD } from "../../cli-parent-lifetime.mjs";
 import {
@@ -145,7 +145,7 @@ beforeEach(async () => {
     "--fix",
   ];
   process.execArgv = [];
-  home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-recovery-"));
+  home = await fs.mkdtemp(path.join(os.tmpdir(), "max-node-recovery-"));
   home = await fs.realpath(home);
   for (const [name, value] of Object.entries({
     HOME: home,
@@ -159,11 +159,11 @@ beforeEach(async () => {
   }
   for (const key of [
     "XDG_CONFIG_HOME",
-    "AUROTRONE_NODE_UPDATE_RESPAWNED",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_LAUNCHD_LABEL",
-    "AUROTRONE_SYSTEMD_UNIT",
-    "AUROTRONE_TASK_SCRIPT",
+    "MAX_NODE_UPDATE_RESPAWNED",
+    "MAX_PROFILE",
+    "MAX_LAUNCHD_LABEL",
+    "MAX_SYSTEMD_UNIT",
+    "MAX_TASK_SCRIPT",
   ]) {
     vi.stubEnv(key, undefined);
   }
@@ -261,12 +261,12 @@ describe("runtime recovery discovery", () => {
     },
   );
 
-  it.each(["HOME", "AUROTRONE_HOME"])(
+  it.each(["HOME", "MAX_HOME"])(
     "reuses a private runtime when cwd equals %s",
     async (homeVariable) => {
-      const candidate = await writeFixture(".aurotrone/tools/cli-node/tools/node/bin/node");
-      vi.stubEnv("AUROTRONE_HOME", homeVariable === "AUROTRONE_HOME" ? home : undefined);
-      if (homeVariable === "AUROTRONE_HOME") {
+      const candidate = await writeFixture(".max/tools/cli-node/tools/node/bin/node");
+      vi.stubEnv("MAX_HOME", homeVariable === "MAX_HOME" ? home : undefined);
+      if (homeVariable === "MAX_HOME") {
         vi.stubEnv("HOME", path.dirname(home));
       }
       vi.stubEnv("PATH", "");
@@ -282,7 +282,7 @@ describe("runtime recovery discovery", () => {
   it.each(["none", "executable", "parent", "root"])(
     "rejects workspace and manager Nodes from HOME (private symlink escape=%s)",
     async (privateEscape) => {
-      vi.stubEnv("AUROTRONE_HOME", undefined);
+      vi.stubEnv("MAX_HOME", undefined);
       vi.stubEnv("PATH", ".");
       vi.spyOn(process, "cwd").mockReturnValue(home);
       const workspaceNode = await writeFixture("node");
@@ -290,13 +290,13 @@ describe("runtime recovery discovery", () => {
       const plantedNodes = [workspaceNode, managerNode, await fs.realpath(process.execPath)];
       await writeFixture(".nvm/alias/default", "24");
       if (privateEscape !== "none") {
-        const privateNode = path.join(home, ".aurotrone/tools/cli-node/tools/node/bin/node");
+        const privateNode = path.join(home, ".max/tools/cli-node/tools/node/bin/node");
         if (privateEscape === "root") {
           const workspaceRoot = path.join(home, "workspace-state");
           plantedNodes.push(
             await writeFixture(path.join(workspaceRoot, "tools/cli-node/tools/node/bin/node")),
           );
-          await fs.symlink(workspaceRoot, path.join(home, ".aurotrone"), "junction");
+          await fs.symlink(workspaceRoot, path.join(home, ".max"), "junction");
         } else if (privateEscape === "executable") {
           await fs.mkdir(path.dirname(privateNode), { recursive: true });
           await fs.symlink(workspaceNode, privateNode);
@@ -305,8 +305,8 @@ describe("runtime recovery discovery", () => {
           const redirectedNode = path.join(workspaceTools, "cli-node/tools/node/bin/node");
           await fs.mkdir(path.dirname(redirectedNode), { recursive: true });
           await fs.symlink(process.execPath, redirectedNode);
-          await fs.mkdir(path.join(home, ".aurotrone"));
-          await fs.symlink(workspaceTools, path.join(home, ".aurotrone/tools"), "junction");
+          await fs.mkdir(path.join(home, ".max"));
+          await fs.symlink(workspaceTools, path.join(home, ".max/tools"), "junction");
         }
       }
       mocks.admissible.add(workspaceNode);
@@ -415,10 +415,10 @@ describe("runtime recovery discovery", () => {
         ...process.env,
         HOME: daemonHome,
         USERPROFILE: daemonHome,
-        AUROTRONE_HOME: path.join(root, "private-home"),
-        AUROTRONE_STATE_DIR: state,
-        AUROTRONE_TASK_SCRIPT: scriptOverride,
-        AUROTRONE_TASK_SCRIPT_NAME: undefined,
+        MAX_HOME: path.join(root, "private-home"),
+        MAX_STATE_DIR: state,
+        MAX_TASK_SCRIPT: scriptOverride,
+        MAX_TASK_SCRIPT_NAME: undefined,
         PATH: "",
         NVM_DIR: undefined,
         FNM_DIR: undefined,
@@ -478,11 +478,11 @@ describe("runtime recovery discovery", () => {
         const service = path.join(home, "service/bin/node");
         alias =
           source === "private"
-            ? path.join(home, ".aurotrone/tools/cli-node/tools/node/bin/node")
+            ? path.join(home, ".max/tools/cli-node/tools/node/bin/node")
             : service;
         mocks.virtualPaths.set(alias, candidate);
         await writeFixture(
-          ".config/systemd/user/aurotrone-gateway.service",
+          ".config/systemd/user/max-gateway.service",
           `[Service]\nExecStart="${service.replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway\n`,
         );
       }
@@ -530,11 +530,11 @@ describe("runtime recovery discovery", () => {
     expect(mocks.spawn.mock.calls[0]?.[0]).toBe(candidate);
   });
 
-  it.each(["HOME", "USERPROFILE", "AUROTRONE_HOME"])(
+  it.each(["HOME", "USERPROFILE", "MAX_HOME"])(
     "expands inherited %s before private discovery",
     async (key) => {
       const candidate = await writeFixture(
-        "custom-home/.aurotrone/tools/cli-node/tools/node/bin/node",
+        "custom-home/.max/tools/cli-node/tools/node/bin/node",
       );
       vi.spyOn(os, "userInfo").mockReturnValue({
         homedir: home,
@@ -543,7 +543,7 @@ describe("runtime recovery discovery", () => {
         gid: 1000,
         shell: null,
       });
-      vi.stubEnv("AUROTRONE_HOME", undefined);
+      vi.stubEnv("MAX_HOME", undefined);
       vi.stubEnv("USERPROFILE", undefined);
       if (key === "USERPROFILE") {
         vi.stubEnv("HOME", undefined);
@@ -579,7 +579,7 @@ describe("runtime recovery discovery", () => {
     expect(mocks.spawn.mock.calls[0]?.[2].env).toEqual({
       ...env,
       PATH: [path.dirname(inheritedNode), path.dirname(systemNode)].join(path.delimiter),
-      AUROTRONE_NODE_UPDATE_RESPAWNED: "1",
+      MAX_NODE_UPDATE_RESPAWNED: "1",
     });
   });
 
@@ -602,7 +602,7 @@ describe("runtime recovery discovery", () => {
       const script = path.join(home, "gateway.cmd");
       mocks.encoding = encoding;
       const content = buildTaskScript({
-        programArguments: [candidate, "C:\\Aurotrone\\dist\\index.js", "gateway"],
+        programArguments: [candidate, "C:\\Max\\dist\\index.js", "gateway"],
       });
       let bytes = encodeWindowsLauncherScript({
         format: format.startsWith("utf16") ? "vbs" : "cmd",
@@ -621,7 +621,7 @@ describe("runtime recovery discovery", () => {
       vi.spyOn(path, "basename").mockImplementation(windowsPath.basename);
       vi.spyOn(path, "dirname").mockImplementation(windowsPath.dirname);
       vi.spyOn(path, "relative").mockImplementation(windowsPath.relative);
-      vi.stubEnv("AUROTRONE_TASK_SCRIPT", script);
+      vi.stubEnv("MAX_TASK_SCRIPT", script);
       vi.stubEnv("PATH", "");
       mocks.virtualPaths.set(candidate, candidate);
       mocks.admissible.add(candidate);
@@ -631,7 +631,7 @@ describe("runtime recovery discovery", () => {
         expect(mocks.probe).not.toHaveBeenCalled();
         expect(mocks.spawn).not.toHaveBeenCalled();
         expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(
-          `aurotrone: service script uses code page ${encoding === "euc-kr" ? 949 : 850}; not decodable here\n`,
+          `max: service script uses code page ${encoding === "euc-kr" ? 949 : 850}; not decodable here\n`,
         );
         const fallback = await writeFixture("fallback/bin/node.exe");
         vi.stubEnv("PATH", path.dirname(fallback));
@@ -661,7 +661,7 @@ describe("runtime recovery discovery", () => {
         service = path.join(alias, "node");
       }
       await writeFixture(
-        ".config/systemd/user/aurotrone-gateway.service",
+        ".config/systemd/user/max-gateway.service",
         `[Service]\nExecStart="${service.replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway\n`,
       );
       vi.spyOn(process, "cwd").mockReturnValue(cwd);
@@ -674,7 +674,7 @@ describe("runtime recovery discovery", () => {
   );
 
   it.each([
-    [0, "cached Aurotrone runtime", undefined, undefined],
+    [0, "cached Max runtime", undefined, undefined],
     [1, "managed Gateway service", undefined, undefined],
     [1, "managed Gateway service", undefined, "relative"],
     [7, "Homebrew node@24", undefined, undefined],
@@ -688,7 +688,7 @@ describe("runtime recovery discovery", () => {
   ] as const)("selects runtime %s: %s (cwd=%s, config=%s)", async (index, source, cwd, config) => {
     const candidates = await Promise.all(
       [
-        ".aurotrone/tools/cli-node/tools/node/bin/node",
+        ".max/tools/cli-node/tools/node/bin/node",
         "service/bin/node",
         "bin/node",
         ".nvm/versions/node/v24.22.1/bin/node",
@@ -706,7 +706,7 @@ describe("runtime recovery discovery", () => {
       );
     }
     await writeFixture(
-      `${configDir}/systemd/user/aurotrone-gateway.service`,
+      `${configDir}/systemd/user/max-gateway.service`,
       `[Service]\nExecStart="${expectDefined(candidates[1], "service candidate").replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway run\n`,
     );
     await writeFixture(".nvm/alias/default", "lts/test\n");
@@ -750,9 +750,9 @@ describe("runtime recovery discovery", () => {
 
       const candidate = await writeFixture("service & runtime/bin/node");
       mocks.admissible.add(candidate);
-      process.argv = [process.execPath, "/fixture/aurotrone.mjs", "--profile", "fixture", "doctor"];
-      const wrapper = path.join(home, "service-env/ai.aurotrone.fixture-env-wrapper.sh");
-      const envFile = path.join(home, "service-env/ai.aurotrone.fixture.env");
+      process.argv = [process.execPath, "/fixture/max.mjs", "--profile", "fixture", "doctor"];
+      const wrapper = path.join(home, "service-env/ai.max.fixture-env-wrapper.sh");
+      const envFile = path.join(home, "service-env/ai.max.fixture.env");
       const prefix =
         form === "direct"
           ? []
@@ -761,7 +761,7 @@ describe("runtime recovery discovery", () => {
             : [wrapper, envFile];
       const args = [...prefix, candidate, "/fixture/dist/index.js", "gateway"];
       await writeFixture(
-        "Library/LaunchAgents/ai.aurotrone.fixture.plist",
+        "Library/LaunchAgents/ai.max.fixture.plist",
         `<key>ProgramArguments</key><array>${args.map((arg) => `<string>${arg.replaceAll("&", "&amp;")}</string>`).join("")}</array>`,
       );
 
@@ -808,7 +808,7 @@ describe("runtime recovery discovery", () => {
       mocks.admissible.add(candidate);
       mocks.currentAdmitted = reason === "already admitted";
       if (reason === "replacement child") {
-        vi.stubEnv("AUROTRONE_NODE_UPDATE_RESPAWNED", "1");
+        vi.stubEnv("MAX_NODE_UPDATE_RESPAWNED", "1");
       }
 
       expect(await recoverNodeRuntime({ homeDir: home })).toBe(false);
@@ -824,7 +824,7 @@ describe("runtime recovery discovery", () => {
   ])("keeps exact-PID invocation %j in its original process", async (...args) => {
     const candidate = await writeFixture("bin/node");
     mocks.admissible.add(candidate);
-    process.argv = [process.execPath, "/fixture/aurotrone.mjs", ...args];
+    process.argv = [process.execPath, "/fixture/max.mjs", ...args];
 
     expect(await recoverNodeRuntime({ homeDir: home })).toBe(false);
     expect(mocks.probe).not.toHaveBeenCalled();
@@ -844,7 +844,7 @@ describe("runtime recovery discovery", () => {
       const candidate = await writeFixture("bin/node");
       mocks.admissible.add(candidate);
       process.execArgv = ["--trace-warnings"];
-      vi.stubEnv("AUROTRONE_TEST_VALUE", "preserved");
+      vi.stubEnv("MAX_TEST_VALUE", "preserved");
       vi.stubEnv("NODE_OPTIONS", "--no-warnings");
       const originalEnv = { ...process.env };
       const originalCwd = process.cwd();
@@ -864,7 +864,7 @@ describe("runtime recovery discovery", () => {
         ],
         {
           stdio: ["inherit", "inherit", "inherit", "ipc"],
-          env: { ...originalEnv, AUROTRONE_NODE_UPDATE_RESPAWNED: "1" },
+          env: { ...originalEnv, MAX_NODE_UPDATE_RESPAWNED: "1" },
           windowsHide: hide,
         },
       );
@@ -897,7 +897,7 @@ describe("candidate admission probe", () => {
       "NODE_PATH",
       "LD_PRELOAD",
       "DYLD_INSERT_LIBRARIES",
-      "AUROTRONE_TEST_SECRET",
+      "MAX_TEST_SECRET",
     ]) {
       vi.stubEnv(key, "synthetic-untrusted-value");
     }

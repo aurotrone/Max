@@ -16,9 +16,9 @@ import {
   StartSensitivity,
   TurnCoverage,
 } from "@google/genai";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/provider-onboard";
 import type {
   RealtimeVoiceAudioFormat,
   RealtimeVoiceBridge,
@@ -31,15 +31,15 @@ import type {
   RealtimeVoiceTool,
   RealtimeVoiceToolResultOptions,
   RealtimeVoiceBargeInOptions,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   createRealtimeVoiceAudioQueue,
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   realtimeVoiceAudioDurationMs,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { warn } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/realtime-voice-provider";
+import { warn } from "max/plugin-sdk/runtime-env";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import {
   asBoolean,
   asFiniteNumber,
@@ -47,7 +47,7 @@ import {
   asSafeIntegerInRange,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { canonicalizeGoogleProviderBase64 } from "./base64.js";
 import { resolveGoogleEnvApiKey } from "./gemini-auth.js";
@@ -205,7 +205,7 @@ const googleLive4SettingsSchema = z.object({
   translationInstruction: z.string().trim().min(1).optional(),
 });
 
-function normalizeProviderConfig(config: RealtimeVoiceProviderConfig, cfg?: AurotroneConfig) {
+function normalizeProviderConfig(config: RealtimeVoiceProviderConfig, cfg?: MaxConfig) {
   const providers = asOptionalRecord(config.providers);
   const raw = asOptionalRecord(providers?.google) ?? asOptionalRecord(config.google) ?? config;
   return {

@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
-import * as registries from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "@max/normalization-core";
+import * as registries from "max/plugin-sdk/channel-test-helpers";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../src/agents/admitted-run-context.js";
 import { testing as cliBackendsTesting } from "../src/agents/cli-backends.test-support.js";
@@ -14,13 +14,13 @@ import * as prepareDeps from "../src/agents/cli-runner/prepare.test-support.js";
 import { claimPendingAgentQuestionAnswerFromCaller } from "../src/agents/harness/gateway-question.js";
 import { withQuestionGateway } from "../src/agents/harness/gateway-question.test-support.js";
 import * as runtimeConfig from "../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { resolveMcpLoopbackClientGrant } from "../src/gateway/mcp-grant-store.js";
 import * as mcp from "../src/gateway/mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "../src/gateway/mcp-http.js";
 import * as toolResolution from "../src/gateway/tool-resolution.js";
 import { createDeferredCore } from "../src/shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../src/state/max-state-db.js";
 import {
   closeHttpServer,
   listenLoopback,
@@ -102,7 +102,7 @@ it("publishes the prompt through Bot API and completes after the answer", async 
     isWorkspaceBootstrapPending: async () => false,
     makeBootstrapWarn: () => () => {},
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     loadManifestModelCatalog: () => [],
   });
   const { telegramPlugin } = await import("../extensions/telegram/api.js");
@@ -115,7 +115,7 @@ it("publishes the prompt through Bot API and completes after the answer", async 
     );
     const cli = createCliRunnerPrepareFixture(prepareCliRunContext);
     const exercise: Parameters<typeof withQuestionGateway>[0] = async (gateway) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...expectDefined(
           runtimeConfig.getRuntimeConfigSnapshot(),
           "isolated question gateway config",
@@ -188,7 +188,7 @@ it("publishes the prompt through Bot API and completes after the answer", async 
             toolsAllow: ["ask_user"],
           });
           const token = expectDefined(
-            context.preparedBackend.env?.AUROTRONE_MCP_TOKEN,
+            context.preparedBackend.env?.MAX_MCP_TOKEN,
             "prepared CLI grant",
           );
           context.preparedBackend.mcpClientGrantCapture?.activate(captureKey, () =>
@@ -257,7 +257,7 @@ it("publishes the prompt through Bot API and completes after the answer", async 
     };
     await runQaGatewayFixture(
       () => withQuestionGateway(exercise),
-      () => closeAurotroneStateDatabaseForTest(),
+      () => closeMaxStateDatabaseForTest(),
       () => cli.cleanup(),
     );
   } finally {

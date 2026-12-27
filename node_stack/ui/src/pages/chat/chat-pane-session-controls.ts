@@ -465,7 +465,7 @@ export function renderChatPaneComposerControls(params: {
       appliesNextTurn:
         selectedSession?.hasActiveRun === true &&
         selectedSession.agentRuntime !== undefined &&
-        selectedSession.agentRuntime.id !== "aurotrone",
+        selectedSession.agentRuntime.id !== "max",
       onSelect: async (permissionMode) => {
         const activeChange = selection.pending;
         if (

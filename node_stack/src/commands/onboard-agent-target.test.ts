@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { applyPrimaryModel } from "../plugins/provider-model-primary.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
@@ -26,9 +26,9 @@ function modelSettings(primary: string, alias: string) {
   };
 }
 
-function fleet<T extends NonNullable<AurotroneConfig["agents"]>["entries"]>(
+function fleet<T extends NonNullable<MaxConfig["agents"]>["entries"]>(
   entries: T,
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {},
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"] = {},
 ) {
   return { agents: { ownership: "explicit" as const, defaults, entries } };
 }
@@ -37,7 +37,7 @@ describe("onboarding agent target", () => {
   it.each([undefined, "explicit"] as const)(
     "keeps utility selection on its %s owner",
     (ownership) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           ...(ownership ? { ownership } : {}),
           defaults: {
@@ -74,7 +74,7 @@ describe("onboarding agent target", () => {
     "preserves a %s utility fallback chain when changing its primary",
     (owner) => {
       const utilityModel = { primary: "local/old", fallbacks: ["local/backup"] };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: { utilityModel },
           entries: { main: owner === "agent" ? { utilityModel } : {} },
@@ -151,10 +151,10 @@ describe("onboarding agent target", () => {
   });
 
   it("resolves a pending first agent without nesting the selected workspace", async () => {
-    const stateDir = tempDirs.make("aurotrone-pending-onboard-target-");
+    const stateDir = tempDirs.make("max-pending-onboard-target-");
     const workspaceDir = path.join(stateDir, "requested-workspace");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       for (const entries of [undefined, { main: {} }] as const) {
         const config = {
           agents: { defaults: { workspace: workspaceDir }, ...(entries ? { entries } : {}) },
@@ -272,12 +272,12 @@ describe("onboarding agent target", () => {
   });
 
   it("provisions the sole configured agent workspace and sessions", async () => {
-    const stateDir = tempDirs.make("aurotrone-onboard-target-");
+    const stateDir = tempDirs.make("max-onboard-target-");
     const globalWorkspace = path.join(stateDir, "global-workspace");
     const opsWorkspace = path.join(stateDir, "ops-workspace");
     const runtime = { log: vi.fn() } as unknown as RuntimeEnv;
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const config = {
         agents: {
           defaults: { workspace: globalWorkspace },

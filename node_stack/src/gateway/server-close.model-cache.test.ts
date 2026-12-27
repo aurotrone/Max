@@ -41,9 +41,9 @@ it(
         name: id,
         version: "1.0.0",
         type: "commonjs",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      writeJson("aurotrone.plugin.json", {
+      writeJson("max.plugin.json", {
         id,
         providers: [id],
         configSchema: { type: "object", properties: {} },

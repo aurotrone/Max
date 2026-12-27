@@ -7,7 +7,7 @@ import {
   readAgentToolUsageForRanking,
 } from "../../config/sessions/tool-usage.js";
 import { seedAgentToolUsageRunForTest } from "../../config/sessions/tool-usage.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildCodeModeCatalogPrompt } from "../code-mode.js";
 import type { SessionEntry } from "../sessions/session-manager-types.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
@@ -25,14 +25,14 @@ import {
 } from "./session-prompt-state.js";
 
 it("imports stored transcript calls into both real listings and freezes bytes while worker scores change", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "usage-ranked-prefix", scenario: "minimal" },
     async ({ env }) => {
       const now = Date.UTC(2026, 10, 1);
       const hot = "zzz_fixture_hot";
       const later = "zzz_fixture_later";
-      const hotId = `aurotrone:core:${hot}`;
-      const laterId = `aurotrone:core:${later}`;
+      const hotId = `max:core:${hot}`;
+      const laterId = `max:core:${later}`;
       const options = { agentId: "main", env, now };
       const tools = [
         ...Array.from({ length: 100 }, (_, index) => `fixture_${String(index).padStart(3, "0")}`),
@@ -114,7 +114,7 @@ it("imports stored transcript calls into both real listings and freezes bytes wh
       const routeKey = buildSystemPromptRouteKey({
         provider: "synthetic",
         model: "fixture",
-        harness: "aurotrone",
+        harness: "max",
         surface: "tools",
       });
       let reads = 0;
@@ -192,16 +192,16 @@ it("imports stored transcript calls into both real listings and freezes bytes wh
 });
 
 it("ages newcomers from the agent's first sight of a tool, not each fresh session", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "usage-ranked-first-seen", scenario: "minimal" },
     async ({ env }) => {
       const day = 24 * 60 * 60 * 1000;
       const start = Date.UTC(2026, 10, 1);
-      const old = "aurotrone:core:old";
-      const added = "aurotrone:core:added";
-      const late = "aurotrone:core:late";
+      const old = "max:core:old";
+      const added = "max:core:added";
+      const late = "max:core:late";
       const route = (model: string) =>
-        buildSystemPromptRouteKey({ provider: "synthetic", model, harness: "aurotrone" });
+        buildSystemPromptRouteKey({ provider: "synthetic", model, harness: "max" });
       const prepare = async (
         state: ReturnType<typeof retainEmbeddedSessionPromptState>["state"],
         now: number,

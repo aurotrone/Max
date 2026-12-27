@@ -24,7 +24,7 @@ import { readUpdateConfigFileSnapshot } from "./update-command-config.js";
 export async function updateWizardCommand(opts: UpdateWizardOptions = {}): Promise<void> {
   if (!process.stdin.isTTY) {
     defaultRuntime.error(
-      "Update wizard requires a TTY. Use `aurotrone update --channel <stable|extended-stable|beta|dev>` instead.",
+      "Update wizard requires a TTY. Use `max update --channel <stable|extended-stable|beta|dev>` instead.",
     );
     defaultRuntime.exit(1);
     return;
@@ -50,7 +50,7 @@ export async function updateWizardCommand(opts: UpdateWizardOptions = {}): Promi
   }
   if (updateStatus.installKind === "immutable") {
     defaultRuntime.log(
-      "Use aurotrone update for official main, or aurotrone update --sha <full-sha> for an exact revision. Immutable activation runs only when explicitly enabled in the adoption record; --no-restart prepares only.",
+      "Use max update for official main, or max update --sha <full-sha> for an exact revision. Immutable activation runs only when explicitly enabled in the adoption record; --no-restart prepares only.",
     );
     return;
   }
@@ -98,7 +98,7 @@ export async function updateWizardCommand(opts: UpdateWizardOptions = {}): Promi
     if (!hasGit) {
       if ((await pathExists(gitDir)) && !(await isEmptyDir(gitDir))) {
         defaultRuntime.error(
-          `AUROTRONE_GIT_DIR points at a non-git directory: ${gitDir}. Set AUROTRONE_GIT_DIR to an empty folder or an aurotrone checkout.`,
+          `MAX_GIT_DIR points at a non-git directory: ${gitDir}. Set MAX_GIT_DIR to an empty folder or an max checkout.`,
         );
         defaultRuntime.exit(1);
         return;
@@ -106,7 +106,7 @@ export async function updateWizardCommand(opts: UpdateWizardOptions = {}): Promi
 
       const ok = await confirm({
         message: stylePromptMessage(
-          `Create a git checkout at ${gitDir}? (override via AUROTRONE_GIT_DIR)`,
+          `Create a git checkout at ${gitDir}? (override via MAX_GIT_DIR)`,
         ),
         initialValue: true,
       });

@@ -1,16 +1,16 @@
-import { extractBalancedJsonPrefix } from "@aurotrone/normalization-core";
+import { extractBalancedJsonPrefix } from "@max/normalization-core";
 import {
   sliceUtf16Safe,
   truncateUtf16Safe,
   truncateWithMarker,
-} from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/utf16-slice";
 import { z } from "zod";
 import { createReasoningTagTextPartitioner } from "../../packages/markdown-core/src/reasoning-tags.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveNativeModelPrimary } from "../agents/agent-scope.js";
 import type { UtilityCompletionAttempt } from "../agents/utility-completion.js";
 import { resolveUtilityModelRefForAgent } from "../agents/utility-model.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { runSummaryWork } from "./summary-work.js";
@@ -135,7 +135,7 @@ function buildSummaryPrompt(
 }
 
 export async function summarizeTranscriptsWithModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   session: TranscriptSessionDescriptor;
   base: TranscriptsSummary;

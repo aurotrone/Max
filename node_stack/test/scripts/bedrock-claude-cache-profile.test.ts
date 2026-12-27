@@ -1,16 +1,16 @@
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyExtraParamsToAgent,
   resolvePreparedExtraParams,
 } from "../../src/agents/embedded-agent-runner/extra-params.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
-import { prepareAurotroneModelProfiles } from "../../src/agents/model-profile.js";
+import { prepareMaxModelProfiles } from "../../src/agents/model-profile.js";
 import type { PreparedCandidateModelProfile } from "../../src/agents/model-profile.types.js";
 import { buildAgentRuntimePlan } from "../../src/agents/runtime-plan/build.js";
 import type { StreamFn } from "../../src/agents/runtime/index.js";
 import { makeProviderModelFixture } from "../../src/agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { Model, StreamOptions } from "../../src/llm/types.js";
 import { createAssistantMessageEventStream } from "../../src/llm/utils/event-stream.js";
 import { attachModelProviderRuntimePluginHandle } from "../../src/plugins/provider-hook-runtime.js";
@@ -19,8 +19,8 @@ import { registerSingleProviderPlugin } from "../../src/test-utils/plugin-regist
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
 const provider = "amazon-bedrock";
-const profileId = "aurotrone/amazon-bedrock-claude-cache";
-const classId = "aurotrone:amazon-bedrock-claude-cache";
+const profileId = "max/amazon-bedrock-claude-cache";
+const classId = "max:amazon-bedrock-claude-cache";
 const sonnet = "anthropic.claude-sonnet-5";
 const dottedOpus = [
   { modelId: "anthropic.claude-opus-4.8-v1:0", canonicalModelId: undefined },
@@ -38,7 +38,7 @@ function bedrockTarget(
   modelId: string,
   wireModelId: string,
   canonicalModelId: string | undefined,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ) {
   const handle = { provider, modelId, plugin, config, prepared: true } as const;
   const model = attachModelProviderRuntimePluginHandle(
@@ -61,12 +61,12 @@ function prepare({
   config = {},
   override,
   previous,
-  runtime = "aurotrone",
+  runtime = "max",
 }: {
   modelId?: string;
   wireModelId?: string;
   canonicalModelId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   override?: Record<string, unknown>;
   previous?: PreparedCandidateModelProfile;
   runtime?: string;
@@ -136,12 +136,12 @@ describe("Bedrock Claude chat cache profile", () => {
         },
       });
       expect(resolved?.ancestry.map((entry) => entry.profileId)).toEqual([
-        "aurotrone/base",
+        "max/base",
         profileId,
       ]);
       expect(cachePreference).toEqual({
         retention: "short",
-        origin: { profileId, kind: "profile", packIdentity: "aurotrone/built-in", inherited: false },
+        origin: { profileId, kind: "profile", packIdentity: "max/built-in", inherited: false },
       });
       expect(plan.transport.extraParams).not.toHaveProperty("cacheRetention");
       expect(plan.transport.extraParams).not.toHaveProperty("cacheRetentionDefault");
@@ -171,7 +171,7 @@ describe("Bedrock Claude chat cache profile", () => {
   });
 
   it("forwards an alternate prepared long preference without making it explicit", async () => {
-    const resolve = prepareAurotroneModelProfiles(
+    const resolve = prepareMaxModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -232,10 +232,10 @@ describe("Bedrock Claude chat cache profile", () => {
     "prepares native checkpoints for $modelId on $wireModelId with $retention",
     async ({ modelId, wireModelId, canonicalModelId, retention, point }) => {
       await withEnvAsync(
-        { AUROTRONE_CACHE_RETENTION: undefined, AWS_BEDROCK_SKIP_AUTH: "1" },
+        { MAX_CACHE_RETENTION: undefined, AWS_BEDROCK_SKIP_AUTH: "1" },
         async () => {
           const alternateId = "fixture/alternate-cache";
-          const resolve = prepareAurotroneModelProfiles(
+          const resolve = prepareMaxModelProfiles(
             {
               schemaVersion: 2,
               profiles: [
@@ -362,7 +362,7 @@ describe("Bedrock Claude chat cache profile", () => {
     { modelId: `arn:aws:bedrock:us-east-1::foundation-model/${sonnet}` },
   ])("leaves $modelId outside the cache class", async (route) => {
     const { plan, cachePreference, capture } = prepare(route);
-    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
+    expect(plan.modelProfile?.resolved.profileId).toBe("max/base");
     expect(cachePreference).toBeUndefined();
     expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
   });
@@ -388,7 +388,7 @@ describe("Bedrock Claude chat cache profile", () => {
     },
   ])("rejects explicit and automatic cache selection for %j", (route) => {
     const { plan, cachePreference } = prepare(route);
-    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
+    expect(plan.modelProfile?.resolved.profileId).toBe("max/base");
     expect(cachePreference).toBeUndefined();
     const config = { agents: { defaults: { modelProfile: profileId } } };
     expect(() => prepare({ ...route, config })).toThrow("Explicit profile does not apply");
@@ -399,7 +399,7 @@ describe("Bedrock Claude chat cache profile", () => {
       modelId: `${sonnet}-v1:0/gpt-5.4`,
       canonicalModelId: "claude-sonnet-5",
     });
-    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(plan.modelProfile?.resolved.profileId).toBe("max/gpt-5");
     expect(cachePreference).toBeUndefined();
     expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
   });
@@ -409,16 +409,16 @@ describe("Bedrock Claude chat cache profile", () => {
       provider,
       modelId: sonnet,
       wireModelId: sonnet,
-      runtime: "aurotrone",
+      runtime: "max",
       policy: plugin,
     });
     expect(previous.modelProfile.resolved.profileId).toBe(profileId);
     for (const route of [
       { canonicalModelId: shortOnly },
-      { config: { agents: { defaults: { modelProfile: "aurotrone/base" } } } },
+      { config: { agents: { defaults: { modelProfile: "max/base" } } } },
     ]) {
       const { plan, cachePreference, capture } = prepare({ previous, ...route });
-      expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
+      expect(plan.modelProfile?.resolved.profileId).toBe("max/base");
       expect(cachePreference).toBeUndefined();
       expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
     }

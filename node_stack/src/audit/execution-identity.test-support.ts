@@ -3,9 +3,9 @@ import {
   resolveOperatorApproval,
 } from "../gateway/operator-approval-store.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import {
   configureExecutionIdentityAdmissionSink,
   createExecutionIdentityAdmissionToken,
@@ -66,7 +66,7 @@ export function persistExecutionIdentityAdmissionEnvelope(
 ) {
   return processExecutionIdentityAdmissionWorkInDatabase(
     { kind: "capture", envelope },
-    { ...options, database: openAurotroneStateDatabase(options) },
+    { ...options, database: openMaxStateDatabase(options) },
   );
 }
 
@@ -83,7 +83,7 @@ export function prepareExecutionIdentityContextAtAdmission(
 
 export async function recordDeniedApprovalForRun(
   runId: string,
-  database: AurotroneStateDatabaseOptions,
+  database: MaxStateDatabaseOptions,
   id: string,
   binding: { contextId: string; executionId: string },
 ): Promise<void> {

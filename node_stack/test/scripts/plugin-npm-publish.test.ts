@@ -16,11 +16,11 @@ function publish(args: string[], env: NodeJS.ProcessEnv = {}) {
 }
 
 function makePackage(version: string) {
-  const root = tempDirs.make("aurotrone-plugin-publish-test-");
+  const root = tempDirs.make("max-plugin-publish-test-");
   const packageDir = join(root, "plugin");
   const binDir = join(root, "bin");
   mkdirSync(binDir, { recursive: true });
-  writeJsonFile(join(packageDir, "package.json"), { name: "@aurotrone/demo", version });
+  writeJsonFile(join(packageDir, "package.json"), { name: "@max/demo", version });
   const npmPath = join(binDir, "npm");
   writeFileSync(npmPath, "#!/bin/sh\nexit 1\n");
   chmodSync(npmPath, 0o755);
@@ -63,13 +63,13 @@ it("runs trusted tooling against an explicit repository root", () => {
   expect(result.status).toBe(0);
   expect(result.stdout).toContain(`Resolved repository root: ${fixture.root}`);
   expect(result.stdout).toContain(`Resolved package dir: ${fixture.packageDir}`);
-  expect(result.stdout).toContain("Resolved package name: @aurotrone/demo");
+  expect(result.stdout).toContain("Resolved package name: @max/demo");
 });
 
 it("uses the extended-stable plan without latest or beta mirrors", () => {
   const fixture = makePackage("2026.7.33");
   const result = publish(["--dry-run", fixture.packageDir], {
-    AUROTRONE_PLUGIN_NPM_PUBLISH_TAG: "extended-stable",
+    MAX_PLUGIN_NPM_PUBLISH_TAG: "extended-stable",
     PATH: fixture.path,
   });
 

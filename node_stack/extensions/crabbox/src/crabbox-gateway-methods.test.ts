@@ -1,11 +1,11 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import {
@@ -42,13 +42,13 @@ const expectError = (respond: ReturnType<typeof vi.fn>, code = "INVALID_REQUEST"
   );
 
 beforeEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-crabbox-gateway-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-crabbox-gateway-"));
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
 });
@@ -77,7 +77,7 @@ function createApi() {
     setupSecrets: { SYNTHETIC_SETUP_INPUT: { source: "store", provider: "default", id: "SETUP" } },
   };
   const api = createTestPluginApi({
-    runtime: { state: crabboxState } as AurotronePluginApi["runtime"],
+    runtime: { state: crabboxState } as MaxPluginApi["runtime"],
     id: "crabbox",
     config: {
       cloudWorkers: {
@@ -198,7 +198,7 @@ describe("Crabbox snapshots Gateway methods", () => {
     const registerGatewayMethod = vi.fn();
     plugin.register(
       createTestPluginApi({
-        runtime: { state: crabboxState } as AurotronePluginApi["runtime"],
+        runtime: { state: crabboxState } as MaxPluginApi["runtime"],
         registerGatewayMethod,
       }),
     );

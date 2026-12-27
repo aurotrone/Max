@@ -41,8 +41,8 @@ jobs:
           github.event_name == 'issue_comment' &&
           github.event.issue.pull_request &&
           (
-            contains(github.event.comment.body, '@aurotrone-mantis') ||
-            contains(github.event.comment.body, '/aurotrone-mantis')
+            contains(github.event.comment.body, '@max-mantis') ||
+            contains(github.event.comment.body, '/max-mantis')
           )
         )
       }}
@@ -149,7 +149,7 @@ jobs:
           echo "output_dir=${root}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Setup Node environment
         uses: ./.github/actions/setup-node-env
@@ -193,8 +193,8 @@ jobs:
 
             cd "$candidate_repo"
             node --import tsx scripts/ensure-playwright-chromium.mts
-            AUROTRONE_MANTIS_WEB_UI_CHAT_OUTPUT_DIR="$root" \
-              AUROTRONE_UI_E2E_ARTIFACT_DIR="$root" \
+            MAX_MANTIS_WEB_UI_CHAT_OUTPUT_DIR="$root" \
+              MAX_UI_E2E_ARTIFACT_DIR="$root" \
               node scripts/run-vitest.mjs run \
                 --config test/vitest/vitest.ui-e2e.config.ts \
                 --configLoader runner \
@@ -404,9 +404,9 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.mantis_app_token.outputs.token }}
           MANTIS_ARTIFACT_R2_ACCESS_KEY_ID: ${{ secrets.MANTIS_ARTIFACT_R2_ACCESS_KEY_ID }}
-          MANTIS_ARTIFACT_R2_BUCKET: aurotrone-crabbox-artifacts
+          MANTIS_ARTIFACT_R2_BUCKET: max-crabbox-artifacts
           MANTIS_ARTIFACT_R2_ENDPOINT: ${{ vars.MANTIS_ARTIFACT_R2_ENDPOINT }}
-          MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL: https://artifacts.aurotrone.ai
+          MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL: https://artifacts.max.ai
           MANTIS_ARTIFACT_R2_REGION: auto
           MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY: ${{ secrets.MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY }}
           REQUEST_SOURCE: ${{ needs.resolve_request.outputs.request_source }}

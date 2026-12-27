@@ -1,6 +1,6 @@
 import { writeSync } from "node:fs";
 import os from "node:os";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { UPDATE_RUN_PHASES } from "../../../packages/gateway-protocol/src/update-run-vocabulary.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { extractErrorCode, formatErrorMessage } from "../../infra/errors.js";
@@ -48,7 +48,7 @@ import { redactSensitiveText } from "../../logging/redact.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { resolveCommandProcessSignal, withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { watchCliExitAfterOutput } from "../one-shot-exit.js";
 import { hasCliProcessScope } from "../runtime-cleanup-scope.js";
 import { getPendingCliDisposers } from "../runtime-cleanup.js";
@@ -352,7 +352,7 @@ export class UpdateFinalizationLifecycle {
       this.timeoutMs ??
       resolveAggregateSqliteInspectionTimeoutMs(
         "update finalization",
-        await readUpdateStateDatabaseSizes([resolveAurotroneStateSqlitePath(process.env)], {
+        await readUpdateStateDatabaseSizes([resolveMaxStateSqlitePath(process.env)], {
           nodeRunner: process.execPath,
           sourceEnv: { ...process.env },
           stagingRoot: os.tmpdir(),

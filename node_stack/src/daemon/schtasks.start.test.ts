@@ -25,7 +25,7 @@ const native = vi.hoisted(() => ({
   enabledAvailable: true,
   running: false,
   scriptPath: "",
-  taskName: "Aurotrone Gateway",
+  taskName: "Max Gateway",
   afterEnable: undefined as (() => void | Promise<void>) | undefined,
   files: new Map<string, string>(),
   calls: [] as string[][],
@@ -50,8 +50,8 @@ vi.mock("./program-args.js", async (original) => {
   const actual = await original<typeof import("./program-args.js")>();
   return {
     ...actual,
-    resolveAurotroneWrapperPath: (file?: string) =>
-      actual.resolveAurotroneWrapperPath(
+    resolveMaxWrapperPath: (file?: string) =>
+      actual.resolveMaxWrapperPath(
         file === undefined ? undefined : (native.files.get(file) ?? file),
       ),
   };
@@ -108,9 +108,9 @@ afterEach(() => {
   ttyMock.restore();
 });
 
-async function packageEntry(root: string, name = "aurotrone") {
+async function packageEntry(root: string, name = "max") {
   await fs.mkdir(root);
-  const entry = path.join(root, "aurotrone.mjs");
+  const entry = path.join(root, "max.mjs");
   await fs.writeFile(entry, "export {};\n");
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name }));
   return entry;
@@ -129,7 +129,7 @@ function startTask(
 
 async function fixture(
   kind = "gateway",
-  packageName = "aurotrone",
+  packageName = "max",
   args = kind === "node" ? "node run" : "gateway",
 ) {
   const root = temporary.make("schtasks-start-");
@@ -138,14 +138,14 @@ async function fixture(
   const file = path.join(root, "gateway.cmd");
   native.files.set(native.scriptPath, file);
   await writeLauncher(file, nodeCommand(entry, args));
-  native.taskName = kind === "node" ? "Aurotrone Node" : "Aurotrone Gateway";
+  native.taskName = kind === "node" ? "Max Node" : "Max Gateway";
   const env: Record<string, string> = {
     USERPROFILE: root,
     APPDATA: path.join(root, "appdata"),
-    AUROTRONE_PROFILE: "default",
-    AUROTRONE_WINDOWS_TASK_NAME: native.taskName,
-    AUROTRONE_TASK_SCRIPT: native.scriptPath,
-    AUROTRONE_SERVICE_KIND: kind,
+    MAX_PROFILE: "default",
+    MAX_WINDOWS_TASK_NAME: native.taskName,
+    MAX_TASK_SCRIPT: native.scriptPath,
+    MAX_SERVICE_KIND: kind,
   };
   return { env, file, root, entry };
 }
@@ -191,9 +191,9 @@ it.each([
       {
         ...env,
         HOME: root,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-        AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+        MAX_STATE_DIR: root,
+        MAX_SERVICE_REPAIR_POLICY: undefined,
+        MAX_UPDATE_IN_PROGRESS: undefined,
       },
       () =>
         maybeRepairGatewayDaemon({
@@ -213,7 +213,7 @@ it.each([
       expect(note).toHaveBeenCalledWith(
         expect.stringMatching(
           scenario === "foreign"
-            ? /Gateway service start failed: .*not the requested Aurotrone service/
+            ? /Gateway service start failed: .*not the requested Max service/
             : /Gateway service start failed: .*service command could not be inspected/,
         ),
         "Gateway",
@@ -275,8 +275,8 @@ it("preserves native Run with missing policy metadata (enabled=true)", async () 
 
 it.each([
   ["foreign entrypoint filename", "unrelated", "gateway"],
-  ["wrong profile", "aurotrone", "--profile other gateway"],
-  ["multiple commands", "aurotrone", "gateway\r\necho additional-command"],
+  ["wrong profile", "max", "--profile other gateway"],
+  ["multiple commands", "max", "gateway\r\necho additional-command"],
 ])(
   "does not enable or run an unverified selected task (%s)",
   async (_kind, packageName, program) => {
@@ -364,11 +364,11 @@ it.each([
   if (kind !== "missing executable") {
     await fs.writeFile(executable, "fixture executable\n", { mode: 0o700 });
   }
-  env.AUROTRONE_WRAPPER = wrapper;
+  env.MAX_WRAPPER = wrapper;
   const saved =
     kind === "ambient only"
       ? ""
-      : `set "AUROTRONE_WRAPPER=${kind === "mismatched" ? "C:\\fixture\\different-wrapper.exe" : wrapper}"\r\n`;
+      : `set "MAX_WRAPPER=${kind === "mismatched" ? "C:\\fixture\\different-wrapper.exe" : wrapper}"\r\n`;
   await writeLauncher(file, `${saved}"${wrapper}" gateway`);
   if (kind === "changed after enable") {
     native.afterEnable = () => fs.writeFile(executable, "replacement executable\n");

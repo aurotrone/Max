@@ -9,7 +9,7 @@ import {
 
 describe("tool usage scoring", () => {
   it("decays to the later call and merges independently of flush order", () => {
-    const a = { toolId: "aurotrone:sample:lookup", score: 4, updatedAt: 100 };
+    const a = { toolId: "max:sample:lookup", score: 4, updatedAt: 100 };
     const b = { toolId: a.toolId, score: 1, updatedAt: 100 + TOOL_USAGE_HALF_LIFE_MS };
     expect(decayToolUsage(a, b.updatedAt)).toBe(2);
     expect(mergeToolUsage(a, b)).toEqual({ ...b, score: 3 });
@@ -42,20 +42,20 @@ describe("tool usage scoring", () => {
   });
 });
 
-it("rejects ambiguous historical names but resolves exact Aurotrone and MCP ids", () => {
+it("rejects ambiguous historical names but resolves exact Max and MCP ids", () => {
   const resolve = createToolUsageCatalogResolver([
-    { id: "aurotrone:notes:lookup", name: "lookup" },
+    { id: "max:notes:lookup", name: "lookup" },
     { id: "mcp:bundle:lookup", name: "lookup" },
   ]);
   const evidence = { details: { mcpServer: "bundle" } };
   expect(resolve("lookup", evidence)).toBeUndefined();
   expect(resolve("mcp:bundle:lookup")).toBe("mcp:bundle:lookup");
-  expect(resolve("aurotrone:notes:lookup")).toBe("aurotrone:notes:lookup");
+  expect(resolve("max:notes:lookup")).toBe("max:notes:lookup");
   expect(resolve("mcp:granola:granola__list")).toBe("mcp:granola:granola__list");
   expect(resolve("granola__list", { details: { mcpServer: "granola" } })).toBe(
     "mcp:granola:granola__list",
   );
   expect(resolve("granola__list", { details: { mcpServer: "linear" } })).toBeUndefined();
   expect(resolve("granola__list")).toBeUndefined();
-  expect(resolve("aurotrone:other:lookup")).toBeUndefined();
+  expect(resolve("max:other:lookup")).toBeUndefined();
 });

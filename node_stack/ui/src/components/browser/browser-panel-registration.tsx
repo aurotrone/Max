@@ -34,7 +34,7 @@ function ownerFor(host: Host) {
 }
 
 export const BrowserPanelHost = defineSolidBridge<BrowserPanelInputs, BrowserPanelMethods>(
-  "aurotrone-browser-panel",
+  "max-browser-panel",
   (_props, host) => {
     const content = browserPanelContent(ownerFor(host));
     return (

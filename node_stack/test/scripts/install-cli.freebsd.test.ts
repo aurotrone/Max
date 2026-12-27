@@ -18,7 +18,7 @@ const scriptPath = "scripts/install-cli.sh";
 const nodeExecutable = requireNodeTool("node");
 
 function fixture(preserveRuntime = false) {
-  const root = tempDirs.make("aurotrone-freebsd-installer-");
+  const root = tempDirs.make("max-freebsd-installer-");
   const bin = join(root, "system bin");
   const prefix = join(root, "prefix");
   mkdirSync(bin);
@@ -41,7 +41,7 @@ function run(body: string, env: NodeJS.ProcessEnv = {}) {
     ["--noprofile", "--norc", "-c", `source ${scriptPath}\n${body}`],
     {
       encoding: "utf8",
-      env: { ...process.env, AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1", ...env, BASH_ENV: "", ENV: "" },
+      env: { ...process.env, MAX_INSTALL_CLI_SH_NO_RUN: "1", ...env, BASH_ENV: "", ENV: "" },
     },
   );
 }
@@ -121,23 +121,23 @@ describe("FreeBSD source-install admission", () => {
     ["--npm --git", true],
     ["", false],
   ] as const)("refuses %s before installation side effects (JSON: %s)", (args, json) => {
-    const root = tempDirs.make("aurotrone-freebsd-admission-");
+    const root = tempDirs.make("max-freebsd-admission-");
     const result = run(
       `
       os_detect() { printf 'freebsd\\n'; }
       prepare_tmpdir() { printf 'unexpected temporary setup\\n'; exit 91; }
       preflight_fresh_git_disk_space() { printf 'unexpected disk preflight\\n'; exit 92; }
       install_node() { printf 'unexpected runtime change\\n'; exit 93; }
-      install_aurotrone_from_git() { printf 'unexpected checkout change\\n'; exit 94; }
+      install_max_from_git() { printf 'unexpected checkout change\\n'; exit 94; }
       refresh_gateway_service_if_loaded() { printf 'unexpected service change\\n'; exit 95; }
       main ${json ? "--json" : ""} ${args}
       `,
       {
         HOME: root,
         TMPDIR: root,
-        AUROTRONE_PREFIX: join(root, "prefix"),
-        AUROTRONE_GIT_DIR: join(root, "checkout"),
-        AUROTRONE_INSTALL_METHOD: args ? "npm" : "git",
+        MAX_PREFIX: join(root, "prefix"),
+        MAX_GIT_DIR: join(root, "checkout"),
+        MAX_INSTALL_METHOD: args ? "npm" : "git",
       },
     );
     expect(result.status, result.stdout + result.stderr).toBe(1);
@@ -172,16 +172,16 @@ describe("FreeBSD source-install admission", () => {
       install_node() { printf 'selected:%s:%s\\n' "$1" "$INSTALL_METHOD"; exit 73; }
       main ${args}
       `,
-      { AUROTRONE_INSTALL_METHOD: "git", AUROTRONE_GIT_DIR: tempDirs.make("aurotrone-route-") },
+      { MAX_INSTALL_METHOD: "git", MAX_GIT_DIR: tempDirs.make("max-route-") },
     );
     expect(result.status, result.stdout + result.stderr).toBe(73);
     expect(result.stdout.trim()).toBe(`selected:${os}:${args === "--git" ? "git" : "npm"}`);
   });
 
-  it.each(["", "main", "github:aurotrone/aurotrone#main"])(
+  it.each(["", "main", "github:max/Max#main"])(
     "explains the FreeBSD refusal for version %j",
     (version) => {
-      const command = version ? "install_aurotrone" : "main --node-only --git";
+      const command = version ? "install_max" : "main --node-only --git";
       const message = version
         ? "--install-method npm"
         : "Private Node.js recovery is unavailable on FreeBSD";
@@ -194,7 +194,7 @@ describe("FreeBSD source-install admission", () => {
       JSON=${version ? "1" : "0"}
       ${command}
       `,
-        { HOME: root, TMPDIR: root, AUROTRONE_PREFIX: prefix, AUROTRONE_VERSION: version },
+        { HOME: root, TMPDIR: root, MAX_PREFIX: prefix, MAX_VERSION: version },
       );
       expect(result.status).toBe(1);
       if (version) {

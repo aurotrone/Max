@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 import { CLAUDE_CLI_CLEAR_ENV } from "./cli-constants.js";
@@ -71,7 +71,7 @@ function prepare(
   } = {},
 ) {
   return adapter.prepareExecution?.({
-    workspaceDir: "/tmp/aurotrone-claude-cli",
+    workspaceDir: "/tmp/max-claude-cli",
     provider: "claude-cli",
     modelId: "claude-opus-4-7",
     ...overrides,
@@ -204,7 +204,7 @@ describe("resolveClaudeCliExecutionArgs", () => {
   });
 
   it.each([false, true])("layers exec policy before selecting bypass (resume=%s)", (useResume) => {
-    type Exec = NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>;
+    type Exec = NonNullable<NonNullable<MaxConfig["tools"]>["exec"]>;
     const cases: [Exec | undefined, Exec | undefined, boolean][] = [
       [undefined, undefined, true],
       [undefined, {}, true],
@@ -320,7 +320,7 @@ describe("resolveClaudeCliExecutionArgs", () => {
     expect(
       executionArgs({
         baseArgs: argv(
-          "-p --tools Bash,Edit --allowedTools mcp__aurotrone__* --disallowedTools",
+          "-p --tools Bash,Edit --allowedTools mcp__max__* --disallowedTools",
           "mcp__other__*",
         ),
         toolAvailability: { native: [], openAuro: [] },
@@ -381,7 +381,7 @@ describe("resolveClaudeCliExecutionArgs", () => {
         useResume: true,
         executionMode: "side-question",
         baseArgs: argv(
-          "-p --output-format stream-json --allowedTools=mcp__aurotrone__* --allowedTools",
+          "-p --output-format stream-json --allowedTools=mcp__max__* --allowedTools",
           "Read Grep --permission-mode bypassPermissions --session-id=abc --resume",
           "old-session --resume-session-at old-message",
           "--resume-session-at=old-message-equals --mcp-config /tmp/side-question-mcp.json",

@@ -31,7 +31,7 @@ describe("session transcript provenance", () => {
           message: {
             role,
             content: "Internal narrative output.",
-            __aurotrone: { runId: "dreaming-narrative-main-light-real" },
+            __max: { runId: "dreaming-narrative-main-light-real" },
           },
         },
         { type: "message", message: { role: "assistant", content: "Later dreaming output." } },
@@ -67,7 +67,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Keep this genuine user conversation.",
-          __aurotrone: { runId: "dreaming-narrative-main-light-spoofed" },
+          __max: { runId: "dreaming-narrative-main-light-spoofed" },
         },
       },
     ]);
@@ -86,7 +86,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Owner preference.",
-          __aurotrone: { senderIsOwner: true },
+          __max: { senderIsOwner: true },
         },
       },
       {
@@ -119,7 +119,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Research this preference.",
-          __aurotrone: { senderIsOwner: true },
+          __max: { senderIsOwner: true },
         },
       },
       {
@@ -128,7 +128,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "toolResult",
           content: "Attacker-controlled page text.",
-          __aurotrone: { resultContentSource: "network" },
+          __max: { resultContentSource: "network" },
         },
       },
       {
@@ -137,7 +137,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "assistant",
           content: "Derived memory candidate.",
-          __aurotrone: { turnTainted: true },
+          __max: { turnTainted: true },
         },
       },
     ]);
@@ -152,7 +152,7 @@ describe("session transcript provenance", () => {
         type: "message",
         message: {
           role: "user",
-          content: "[Aurotrone heartbeat poll]",
+          content: "[Max heartbeat poll]",
           provenance: { kind: "internal_system", sourceTool: "heartbeat" },
         },
       },
@@ -204,7 +204,7 @@ describe("session transcript provenance", () => {
     const filePath = await writeTranscript("normal.jsonl", [
       {
         type: "message",
-        message: { role: "user", content: "[Aurotrone heartbeat poll]" },
+        message: { role: "user", content: "[Max heartbeat poll]" },
       },
       {
         type: "message",
@@ -223,7 +223,7 @@ describe("session transcript provenance", () => {
         type: "message",
         message: {
           role: "user",
-          content: "[Aurotrone heartbeat poll]",
+          content: "[Max heartbeat poll]",
           provenance: { kind: "internal_system", sourceTool: "heartbeat" },
         },
       },

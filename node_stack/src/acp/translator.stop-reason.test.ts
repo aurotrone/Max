@@ -1,5 +1,5 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestAcpEventLedger } from "./event-ledger.test-support.js";
@@ -67,8 +67,8 @@ function reconnect(agent: ReturnType<typeof harness>["agent"]) {
 
 async function expectNotice(h: ReturnType<typeof harness>, accepted: boolean) {
   const text = accepted
-    ? "[Aurotrone interruption] The Gateway disconnected after accepting this message, so its final outcome is unknown. Check the session before retrying."
-    : "[Aurotrone interruption] The Gateway disconnected before Aurotrone could confirm whether this message was accepted, so its final outcome is unknown. Check the session before retrying.";
+    ? "[Max interruption] The Gateway disconnected after accepting this message, so its final outcome is unknown. Check the session before retrying."
+    : "[Max interruption] The Gateway disconnected before Max could confirm whether this message was accepted, so its final outcome is unknown. Check the session before retrying.";
   const update = { sessionUpdate: "agent_message_chunk", content: { type: "text", text } } as const;
   expect(h.sessionUpdate).toHaveBeenCalledWith({ sessionId, update });
   const replay = await h.eventLedger.readReplay({ sessionId, sessionKey });
@@ -197,7 +197,7 @@ it.each([true, false])(
       send: () => ({}),
       wait,
       history: () => ({
-        messages: [{ role: "assistant", content: text, __aurotrone: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: text, __max: { runId: h.runIds[0] } }],
       }),
     });
     const prompt = await start(h);
@@ -258,7 +258,7 @@ it("preserves a newer disconnect deadline during reconciliation", async () => {
 
 it("recovers the saved reply when a second disconnect interrupts the history read", async () => {
   const history = vi.fn((): unknown => ({
-    messages: [{ role: "assistant", content: "saved reply", __aurotrone: { runId: h.runIds[0] } }],
+    messages: [{ role: "assistant", content: "saved reply", __max: { runId: h.runIds[0] } }],
   }));
   const h = timedHarness({ send: () => ({}), wait: () => visibleReply("summary"), history });
   history.mockImplementationOnce(() => {
@@ -400,7 +400,7 @@ async function recoveryHarness(
               {
                 role: "assistant",
                 content: historyText,
-                __aurotrone: { runId: h.runIds[0] },
+                __max: { runId: h.runIds[0] },
               },
             ],
     }),
@@ -437,12 +437,12 @@ async function recordedMessages(h: ReturnType<typeof harness>) {
 
 it.each([
   ["ok", undefined, undefined, ["A1"]],
-  ["error", undefined, undefined, ["A1", "[Aurotrone interruption] run failed"]],
+  ["error", undefined, undefined, ["A1", "[Max interruption] run failed"]],
   [
     "error",
     "rpc",
     "RPC cancelled the run",
-    ["A1", "[Aurotrone interruption] RPC cancelled the run"],
+    ["A1", "[Max interruption] RPC cancelled the run"],
   ],
 ] as const)(
   "delivers the recovered %s/%s outcome before Stop and the next question during a slow ledger write",
@@ -451,7 +451,7 @@ it.each([
       send: vi.fn().mockImplementationOnce(throwClose).mockReturnValue({ status: "started" }),
       wait: () => ({ ...visibleReply("A1", status), stopReason, error }),
       history: (): unknown => ({
-        messages: [{ role: "assistant", content: "A1", __aurotrone: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: "A1", __max: { runId: h.runIds[0] } }],
       }),
     });
     await h.eventLedger.startSession({ sessionId, sessionKey, cwd: "/tmp", complete: true });
@@ -495,7 +495,7 @@ it("records only the confirmed question when Stop wins during reconnect history 
       reading.resolve();
       await release.promise;
       return {
-        messages: [{ role: "assistant", content: "A1", __aurotrone: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: "A1", __max: { runId: h.runIds[0] } }],
       };
     },
   });
@@ -526,7 +526,7 @@ it.each(["reconciled", "live final", "history unavailable"] as const)(
           throw new Error("history unavailable");
         }
         return {
-          messages: [{ role: "assistant", content: text, __aurotrone: { runId: h.runIds[0] } }],
+          messages: [{ role: "assistant", content: text, __max: { runId: h.runIds[0] } }],
         };
       },
     });
@@ -547,7 +547,7 @@ it.each(["reconciled", "live final", "history unavailable"] as const)(
       ["user_message_chunk", "hello"],
       [
         "agent_message_chunk",
-        completion === "history unavailable" ? `[Aurotrone interruption] ${failure}` : text,
+        completion === "history unavailable" ? `[Max interruption] ${failure}` : text,
       ],
     ]);
   },
@@ -565,7 +565,7 @@ it.each(["empty", "silent"] as const)(
     });
     h.reconnect();
     await expect(h.promptPromise).resolves.toEqual({ stopReason: "cancelled" });
-    expect(h.chunks()).toEqual([`[Aurotrone interruption] ${error}`]);
+    expect(h.chunks()).toEqual([`[Max interruption] ${error}`]);
     expect(await h.replay()).toEqual(h.chunks());
   },
 );
@@ -612,7 +612,7 @@ it.each(["offline", "during grace", "still active"] as const)(
       subscribe,
       wait,
       history: (): unknown => ({
-        messages: [{ role: "assistant", content: reply, __aurotrone: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: reply, __max: { runId: h.runIds[0] } }],
       }),
     });
     const prompt = h.agent.prompt(createPromptRequest(sessionId, "hello", { deliver: true }));
@@ -671,7 +671,7 @@ it("reports missing authoritative history instead of settling with the terminal 
   h.reconnect();
   await expect(h.promptPromise).rejects.toThrow("Full reply recovery unavailable");
   expect(h.chunks()).toEqual([
-    "[Aurotrone interruption] Full reply recovery unavailable (reply-not-found). Check the session history.",
+    "[Max interruption] Full reply recovery unavailable (reply-not-found). Check the session history.",
   ]);
 });
 
@@ -701,7 +701,7 @@ it.each([
         stopReason: stopReason ? "max_tokens" : "end_turn",
       });
     }
-    const expected = ["final answer", ...(error ? [`[Aurotrone interruption] ${error}`] : [])];
+    const expected = ["final answer", ...(error ? [`[Max interruption] ${error}`] : [])];
     if (!deliveryRejects) {
       expect(h.chunks()).toEqual(expected);
     }

@@ -10,7 +10,7 @@ type Waiter = PairingRequest & {
 };
 
 const waiters = resolveGlobalSingleton(
-  Symbol.for("aurotrone.devicePairingResolutionWaiters"),
+  Symbol.for("max.devicePairingResolutionWaiters"),
   () => new Map<string, Set<Waiter>>(),
 );
 

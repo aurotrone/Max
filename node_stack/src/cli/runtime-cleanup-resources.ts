@@ -1,4 +1,4 @@
-import { cleanupSessionResources } from "@aurotrone/ai/internal/session-resources";
+import { cleanupSessionResources } from "@max/ai/internal/session-resources";
 import {
   listRegisteredAgentHarnesses,
   disposeRegisteredAgentHarnesses,
@@ -13,8 +13,8 @@ import { cleanupSnapshotOperations } from "../infra/sqlite-readonly-location-cle
 import { hasMemoryRuntime } from "../plugins/memory-state.js";
 import { markPluginRegistryRetired } from "../plugins/registry-lifecycle.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../state/max-agent-db-resources.js";
 import type { CliHarnessCleanup } from "./runtime-cleanup-scope.js";
 import { runCliDisposer, waitForPendingCliDisposers } from "./runtime-cleanup.js";
 
@@ -103,8 +103,8 @@ export async function finalizeCliResources(cleanup?: CliHarnessCleanup): Promise
   await runCliDisposer(
     "agent-databases",
     async () => {
-      if (hasAurotroneAgentDatabaseAsyncResources()) {
-        await closeAurotroneAgentDatabasesAsync();
+      if (hasMaxAgentDatabaseAsyncResources()) {
+        await closeMaxAgentDatabasesAsync();
       }
     },
     runCleanup,

@@ -2,7 +2,7 @@
 import {
   normalizeWorkboardSessionsBoardSpec,
   type WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import { action, createOptimistic, createSignal, Show, For, onSettled } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { AppearancePicker, Dialog } from "../../components/host-components.tsx";
@@ -299,7 +299,7 @@ export function BoardModal(props: {
         label: heading(),
         className: phone() ? "workboard-board-modal oc-mobile-panel" : "workboard-board-modal",
         returnFocusTarget: initialReturnFocusTarget,
-        style: `--aurotrone-modal-width: ${draft().sessions ? "640px" : "420px"}; --aurotrone-modal-backdrop-filter: blur(1px);`,
+        style: `--max-modal-width: ${draft().sessions ? "640px" : "420px"}; --max-modal-backdrop-filter: blur(1px);`,
         onCancel: () => {
           if (busy) {
             return false;
@@ -621,7 +621,7 @@ export function BoardModal(props: {
                 {validationError() ?? props.pageError}
               </div>
             )}
-            <aurotrone-modal-actions
+            <max-modal-actions
               class={phone() ? "oc-mobile-panel__capsule" : "workboard-modal__actions"}
               hidden={Boolean(detail())}
             >
@@ -645,7 +645,7 @@ export function BoardModal(props: {
               >
                 {t(draft().create ? "common.create" : "common.save")}
               </button>
-            </aurotrone-modal-actions>
+            </max-modal-actions>
           </div>
         </form>
       </>

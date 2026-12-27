@@ -61,7 +61,7 @@ async function releaseHeld(
   await Promise.all([closing, ...work]);
 }
 const carrier = resolveGlobalSingleton(
-  Symbol.for("aurotrone.asyncWorkScope"),
+  Symbol.for("max.asyncWorkScope"),
   () => new AsyncLocalStorage<AsyncWorkScope>(),
 );
 

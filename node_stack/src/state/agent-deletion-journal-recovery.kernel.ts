@@ -1,13 +1,13 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { DuplicateAgentError } from "../agents/agent-create-error.js";
 import { isTransientSqliteBackupPath } from "../infra/backup-volatile-filter.js";
 import { readLegacyMigrationReceiptFromDatabase } from "../infra/state-migrations.receipts.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { HeldAgentDatabase } from "./agent-deletion-journal.types.js";
-import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
-import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
+import type { MaxStateDatabase } from "./max-state-db-contract.js";
+import { resolveMaxRegisteredAgentDatabasePath } from "./max-state-db.paths.js";
 
-export type RecoveryDatabase = Pick<AurotroneStateDatabase, "db" | "path">;
+export type RecoveryDatabase = Pick<MaxStateDatabase, "db" | "path">;
 export type RecoveryReport = {
   description: string;
   held: HeldAgentDatabase[];
@@ -77,7 +77,7 @@ export function decodeHolds(database: RecoveryDatabase, held: readonly HeldAgent
   return held
     .map((entry) => ({
       agentId: entry.agentId,
-      path: resolveAurotroneRegisteredAgentDatabasePath(database.path, entry.path),
+      path: resolveMaxRegisteredAgentDatabasePath(database.path, entry.path),
     }))
     .filter((entry) => !isTransientSqliteBackupPath(entry.path));
 }

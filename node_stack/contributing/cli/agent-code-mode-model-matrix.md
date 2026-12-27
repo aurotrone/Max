@@ -8,7 +8,7 @@ From a source checkout, run the bounded evaluation matrix against any explicit m
 pnpm qa:code-mode-models -- --model ollama/qwen3.5:9b
 ```
 
-Repeat `--model` to compare models, or use `--mode`, `--task`, and `--repetitions` to narrow the selection. Basic and file-workflow tasks run through isolated `agent exec` invocations; Gateway tasks below use a disposable Gateway and explicitly select the Aurotrone agent runtime. Each cell records model/provider identity, timing, result status, failure class, tool activity, and task-specific correctness checks.
+Repeat `--model` to compare models, or use `--mode`, `--task`, and `--repetitions` to narrow the selection. Basic and file-workflow tasks run through isolated `agent exec` invocations; Gateway tasks below use a disposable Gateway and explicitly select the Max agent runtime. Each cell records model/provider identity, timing, result status, failure class, tool activity, and task-specific correctness checks.
 
 The default remains two tasks (`read` and `dependent-read-write`), three modes, and three repetitions: 18 cells per model. Extended tasks are opt-in, so the default model-call budget does not grow:
 
@@ -43,14 +43,14 @@ This is evaluation-only evidence, not a CI or release gate. Results do not chang
 
 ## Paired performance workloads
 
-These opt-in workloads compare Code Mode with normal Aurotrone tool exposure.
+These opt-in workloads compare Code Mode with normal Max tool exposure.
 `--mode direct` explicitly disables Code Mode and retains normal Tool Search;
 `--mode code` enables it. To validate default activation instead, select
 `--mode direct --mode auto`. Gateway auto omits the entire `tools.codeMode`
 setting and rejects `--executor`, so it exercises the default executor and the
 selected model's catalog tier. Both arms use the same prompt, seeded inputs,
-allowed tools, model, and thinking setting. They pin the Aurotrone runtime,
-disable fast mode, and skip follow-up interviews. OpenAI models use Aurotrone
+allowed tools, model, and thinking setting. They pin the Max runtime,
+disable fast mode, and skip follow-up interviews. OpenAI models use Max
 here, rather than their native agent harness.
 
 Auto evidence records the resolved provider, model, catalog tier, and actual

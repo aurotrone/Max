@@ -11,7 +11,7 @@ import {
   readConfigFileSnapshot,
   writeConfigFile as writeUpdateFixtureConfig,
 } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { installPluginFromPath } from "../plugins/install.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
@@ -67,7 +67,7 @@ describe("Gateway startup plugin quarantine", () => {
   let cache: PluginCache;
   let server: Awaited<ReturnType<typeof startTestGatewayServer>> | undefined;
   const tempDirs = createTempDirTracker();
-  const importChannel = channel(`aurotrone.test.plugin-quarantine.${randomUUID()}`);
+  const importChannel = channel(`max.test.plugin-quarantine.${randomUUID()}`);
   const imported = new Set<unknown>();
   const observeImport = (id: unknown) => imported.add(id);
 
@@ -81,7 +81,7 @@ describe("Gateway startup plugin quarantine", () => {
       additionalProperties = false,
     } = {},
   ) {
-    const root = tempDirs.make("aurotrone-quarantine-");
+    const root = tempDirs.make("max-quarantine-");
     const write = (name: string, value: unknown) =>
       fs.writeFileSync(path.join(root, name), JSON.stringify(value), "utf8");
     write("package.json", {
@@ -89,11 +89,11 @@ describe("Gateway startup plugin quarantine", () => {
       version: "1.0.0",
       type: "commonjs",
       main,
-      aurotrone: { extensions: ["./index.cjs"] },
-      ...(peer ? { peerDependencies: { aurotrone: ">=2026.1.1" } } : {}),
+      max: { extensions: ["./index.cjs"] },
+      ...(peer ? { peerDependencies: { max: ">=2026.1.1" } } : {}),
     });
     if (payload) {
-      write("aurotrone.plugin.json", {
+      write("max.plugin.json", {
         id,
         configSchema: { type: "object", additionalProperties, properties: {} },
       });
@@ -135,15 +135,15 @@ module.exports = { id: '${id}', register() {} };`,
   }
 
   async function loadRegistry(
-    config: AurotroneConfig,
+    config: MaxConfig,
     onlyPluginIds: string[],
     previousRegistry?: PluginRegistry,
     pluginCache = cache,
   ) {
-    const { loadAurotronePlugins } =
+    const { loadMaxPlugins } =
       await vi.importActual<typeof import("../plugins/loader.js")>("../plugins/loader.js");
     const registry = withPluginCache(pluginCache, () =>
-      loadAurotronePlugins({ cache: false, config, onlyPluginIds, previousRegistry }),
+      loadMaxPlugins({ cache: false, config, onlyPluginIds, previousRegistry }),
     );
     registries.push(registry);
     return registry;
@@ -192,7 +192,7 @@ module.exports = { id: '${id}', register() {} };`,
     expect(findPlugin(registry, brokenPluginId)).toMatchObject({
       status: "error",
       activated: false,
-      activationReason: "configured-unavailable: missing-aurotrone-peer-link",
+      activationReason: "configured-unavailable: missing-max-peer-link",
     });
     expect(findPlugin(registry, validPluginId)).toMatchObject({
       status: "loaded",
@@ -247,7 +247,7 @@ module.exports = { id: '${id}', register() {} };`,
     },
   );
   it("keeps the core ready and authored state intact while a broken optional payload is repaired", async () => {
-    const root = tempDirs.make("aurotrone-plugin-degradation-");
+    const root = tempDirs.make("max-plugin-degradation-");
     const pluginId = "optional-update-fixture";
     const sourceDir = fixturePlugin(pluginId, { additionalProperties: true });
     const extensionsDir = path.join(root, "extensions");
@@ -261,7 +261,7 @@ module.exports = { id: '${id}', register() {} };`,
     const installPath = installed.targetDir;
     const dataPath = path.join(root, "plugin-user-data.txt");
     await fsPromises.writeFile(dataPath, "newer state must survive\n");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } },
       plugins: {
         enabled: true,

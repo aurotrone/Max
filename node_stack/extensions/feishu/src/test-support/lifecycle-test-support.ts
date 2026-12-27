@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createInboundDebouncer, createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createInboundDebouncer, createReplyDispatcher } from "max/plugin-sdk/reply-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../../runtime-api.js";
+import type { MaxConfig, PluginRuntime, RuntimeEnv } from "../../runtime-api.js";
 import { resolveFeishuAccount } from "../accounts.js";
 import {
   createFeishuTestConfig,
@@ -26,7 +26,7 @@ export async function stopFeishuLifecycleMonitors(): Promise<void> {
     monitor.controller.abort();
   }
   const results = await Promise.allSettled(monitors.map((monitor) => monitor.completion));
-  results.push(...(await Promise.allSettled([closeAurotroneStateDatabaseAsync()])));
+  results.push(...(await Promise.allSettled([closeMaxStateDatabaseAsync()])));
   const errors = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
   if (errors.length === 1) {
     throw errors[0];
@@ -40,15 +40,15 @@ type ChannelRuntime = PluginRuntime["channel"];
 type LifecycleMocks = ReturnType<typeof getFeishuLifecycleTestMocks>;
 
 export function setFeishuLifecycleStateDir(prefix: string) {
-  process.env.AUROTRONE_STATE_DIR = `/tmp/${prefix}-${randomUUID()}`;
+  process.env.MAX_STATE_DIR = `/tmp/${prefix}-${randomUUID()}`;
 }
 
 export function restoreFeishuLifecycleStateDir(originalStateDir: string | undefined) {
   if (originalStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
     return;
   }
-  process.env.AUROTRONE_STATE_DIR = originalStateDir;
+  process.env.MAX_STATE_DIR = originalStateDir;
 }
 
 export function createFeishuLifecycleReplyDispatcher() {
@@ -129,7 +129,7 @@ type LifecycleConfigParams = LifecycleCredentials & {
 const lifecycleDefaults = { enabled: true, requireMention: false, resolveSenderNames: false };
 const lifecycleAccountDefaults = { ...lifecycleDefaults, connectionMode: "websocket" as const };
 
-export function createFeishuLifecycleConfig(params: LifecycleConfigParams): AurotroneConfig {
+export function createFeishuLifecycleConfig(params: LifecycleConfigParams): MaxConfig {
   return withFeishuRuntimeDefaults(
     createFeishuTestConfig(
       {
@@ -245,7 +245,7 @@ export function expectFeishuReplyDispatcherSentFinalReplyOnce(params: {
 export async function setupFeishuLifecycleHandler(params: {
   createEventDispatcherMock: LifecycleMocks["createEventDispatcherMock"];
   runtime: RuntimeEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedFeishuAccount;
   handlerKey: string;
   missingHandlerMessage: string;

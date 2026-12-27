@@ -1,13 +1,13 @@
 import {
   asPositiveFiniteNumber,
   resolvePositiveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   resolveMeetingAudioRuntimeForFormat,
   type MeetingAudioBackendSelection,
@@ -59,7 +59,7 @@ export function resolveMeetingChromeConfig(
     audioBufferBytes,
     launch: typeof chrome.launch === "boolean" ? chrome.launch : true,
     browserProfile: normalizeOptionalString(chrome.browserProfile),
-    guestName: normalizeOptionalString(chrome.guestName) ?? "Aurotrone Agent",
+    guestName: normalizeOptionalString(chrome.guestName) ?? "Max Agent",
     reuseExistingTab: typeof chrome.reuseExistingTab === "boolean" ? chrome.reuseExistingTab : true,
     autoJoin: typeof chrome.autoJoin === "boolean" ? chrome.autoJoin : true,
     joinTimeoutMs: resolvePositiveTimerTimeoutMs(chrome.joinTimeoutMs, 30_000),

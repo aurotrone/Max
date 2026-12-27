@@ -1,6 +1,6 @@
-import { normalizeResolvedPricing, omitNullRequestHeaders } from "@aurotrone/llm-core";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeResolvedPricing, omitNullRequestHeaders } from "@max/llm-core";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { MODEL_APIS } from "../../config/model-config-vocabulary.js";
 import { resolveMergedModelProviderModels } from "../../config/model-provider-config.js";
 import {

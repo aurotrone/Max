@@ -1,5 +1,5 @@
 ---
-summary: "Use Ollama Cloud directly with Aurotrone"
+summary: "Use Ollama Cloud directly with Max"
 read_when:
   - You want to use hosted Ollama models without a local Ollama server
   - You need the ollama-cloud provider id, key, or endpoint
@@ -11,7 +11,7 @@ directly at `https://ollama.com` over Ollama's native `/api/chat` API, with no
 local Ollama server and no local Ollama app signed into cloud mode. Use model
 refs like `ollama-cloud/kimi-k2.6`.
 
-Aurotrone registers `ollama-cloud` as its own provider id so cloud-only
+Max registers `ollama-cloud` as its own provider id so cloud-only
 credentials, live catalog discovery, and model selection do not get mixed with
 a local `ollama` host. For local Ollama, hybrid cloud-plus-local routing,
 embeddings, and custom host details, see [Ollama](/providers/ollama).
@@ -21,7 +21,7 @@ embeddings, and custom host details, see [Ollama](/providers/ollama).
 Follow [Ollama's API key instructions](https://docs.ollama.com/api/authentication#api-keys), then run:
 
 ```bash
-aurotrone onboard --auth-choice ollama-cloud
+max onboard --auth-choice ollama-cloud
 ```
 
 Or set:
@@ -33,10 +33,10 @@ export OLLAMA_API_KEY="<your-ollama-cloud-api-key>" # pragma: allowlist secret
 Non-interactive onboarding accepts the key directly:
 
 ```bash
-aurotrone onboard --auth-choice ollama-cloud --ollama-cloud-api-key "<key>"
+max onboard --auth-choice ollama-cloud --ollama-cloud-api-key "<key>"
 ```
 
-Onboarding sets the default model to the first model in Aurotrone's
+Onboarding sets the default model to the first model in Max's
 recommended Ollama Cloud list that your key can use. If that lookup can't run
 (offline, or `models.catalogRefresh.enabled: false`), it uses
 `ollama-cloud/minimax-m3`. When `models.providers.ollama-cloud.baseUrl` points
@@ -45,12 +45,12 @@ uses the first model configured for `ollama-cloud`, or the earlier default
 `ollama-cloud/minimax-m2.7` if none is.
 
 Any model Ollama Cloud serves works as soon as it's selected, including on the
-first run before Aurotrone has listed the account's models.
+first run before Max has listed the account's models.
 
 Ollama retired `minimax-m2.7`, `mistral-large-3:675b`, and
 `nemotron-3-nano:30b` on 2026-11-09. On `https://ollama.com`, a config that
-still names one fails with a message saying so. Aurotrone doesn't change the
-saved config; switch with `aurotrone models set`. A custom `baseUrl` that still
+still names one fails with a message saying so. Max doesn't change the
+saved config; switch with `max models set`. A custom `baseUrl` that still
 serves one keeps working.
 
 The setup flow rejects `ollama-local`, including when it comes from
@@ -69,7 +69,7 @@ it is not a hosted API key.
 ## When to choose Ollama Cloud
 
 - You want hosted Ollama models without running `ollama serve` locally.
-- You want the same native Ollama chat API shape Aurotrone uses for local
+- You want the same native Ollama chat API shape Max uses for local
   Ollama, but pointed at `https://ollama.com`.
 - You want a simple cloud path for models that are already in Ollama's hosted
   catalog.
@@ -83,17 +83,17 @@ semantics or provider-specific OpenAI-style features.
 ## Models
 
 The provider requires an API key; without one it stays inactive. With a key,
-Aurotrone discovers Ollama Cloud models live from the hosted catalog:
+Max discovers Ollama Cloud models live from the hosted catalog:
 
 ```bash
-aurotrone models list --provider ollama-cloud
-aurotrone models set ollama-cloud/kimi-k2.6
+max models list --provider ollama-cloud
+max models set ollama-cloud/kimi-k2.6
 ```
 
 Hosted ids in the live catalog include `deepseek-v4-pro`, `glm-5.2`,
 `gpt-oss:20b`, `kimi-k3`, and `minimax-m3`. Failed discovery keeps the last
 successful inventory for the same credentials. Without a prior inventory,
-Aurotrone offers bundled suggestions and records the discovery failure. A
+Max offers bundled suggestions and records the discovery failure. A
 successful empty response clears discovered models; later failures preserve
 that empty result. Retired models are removed from bundled suggestions;
 existing configurations are not rewritten automatically.
@@ -110,24 +110,24 @@ endpoint and choose a model from your current catalog:
 ```bash
 export OLLAMA_API_KEY="<your-ollama-cloud-api-key>" # pragma: allowlist secret
 
-AUROTRONE_LIVE_TEST=1 \
-AUROTRONE_LIVE_OLLAMA=1 \
-AUROTRONE_LIVE_OLLAMA_BASE_URL=https://ollama.com \
-AUROTRONE_LIVE_OLLAMA_MODEL=kimi-k2.6 \
+MAX_LIVE_TEST=1 \
+MAX_LIVE_OLLAMA=1 \
+MAX_LIVE_OLLAMA_BASE_URL=https://ollama.com \
+MAX_LIVE_OLLAMA_MODEL=kimi-k2.6 \
 pnpm test:live -- extensions/ollama/ollama.live.test.ts
 ```
 
 The cloud smoke runs text, native stream, and web search; set
-`AUROTRONE_LIVE_OLLAMA_WEB_SEARCH=0` to skip web search. It skips embeddings by
+`MAX_LIVE_OLLAMA_WEB_SEARCH=0` to skip web search. It skips embeddings by
 default for `https://ollama.com` because Ollama Cloud API keys may not
-authorize `/api/embed`; force them with `AUROTRONE_LIVE_OLLAMA_EMBEDDINGS=1`.
+authorize `/api/embed`; force them with `MAX_LIVE_OLLAMA_EMBEDDINGS=1`.
 
 ## Troubleshooting
 
 - `Ollama Cloud requires an API key` / `Set OLLAMA_API_KEY` errors: provide a
   real cloud API key. The local `ollama-local` marker is only for local or
   private Ollama hosts.
-- Unknown model errors: run `aurotrone models list --provider ollama-cloud` and
+- Unknown model errors: run `max models list --provider ollama-cloud` and
   copy the hosted model id exactly.
 - Tool-call or raw JSON issues on custom Ollama hosts: check whether you are
   accidentally using an OpenAI-compatible `/v1` URL. Ollama routes should use

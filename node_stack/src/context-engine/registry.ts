@@ -1,7 +1,7 @@
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { hasSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { cloneTranscriptView } from "../config/sessions/transcript-snapshot.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { runPluginCleanup } from "../plugins/plugin-instance-scope.js";
 import { isPluginReloadingError } from "../plugins/plugin-replacement-retry.js";
 import type {
@@ -82,7 +82,7 @@ type ResolvedContextEngineMetadata = {
 };
 
 const resolvedEngineMetadata = resolveGlobalSingleton(
-  Symbol.for("aurotrone.contextEngine.resolvedMetadata"),
+  Symbol.for("max.contextEngine.resolvedMetadata"),
   () => new WeakMap<ContextEngine, ResolvedContextEngineMetadata>(),
 );
 
@@ -592,7 +592,7 @@ async function resolveRawContextEngineRef(
 }
 
 export async function resolveLogicalTurnContextEngines(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   options?: ResolveContextEngineOptions & {
     beforeCustomEngine?: () => Promise<void>;
     configuredFailure?: string;
@@ -692,7 +692,7 @@ export async function resolveLogicalTurnContextEngines(
 }
 
 export async function resolveContextEngine(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   options?: ResolveContextEngineOptions,
 ): Promise<ContextEngine> {
   const abortSignal = getAsyncWorkSignal();

@@ -5,15 +5,15 @@ import {
   type AgentMessage,
   type EmbeddedRunAttemptParams,
   type ExecApprovalDecision,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { applyEmbeddedToolGrant } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { applyEmbeddedToolGrant } from "max/plugin-sdk/agent-harness-tool-runtime";
 import {
   captureFinalCodexCronCreatorToolAllowlist,
   formatMcpCodexApprovalRemedy,
   materializeStaticMcpToolsForHarnessRun,
-} from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
-import { formatStageTimings } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/codex-mcp-projection";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
+import { formatStageTimings } from "max/plugin-sdk/time-runtime";
 import { isCodexAppServerStartupError } from "./attempt-timeouts.js";
 import { codexPreparedInferenceAuthKind } from "./auth-types.js";
 import { isCodexAppServerBrokenPipeError } from "./client-diagnostics.js";
@@ -638,7 +638,7 @@ export async function prepareCodexAttemptTools(runtime: CodexAttemptRuntime) {
       directToolNames: resolveCodexDynamicToolDirectNames(
         params,
         registeredWithScopedMcp,
-        isHostScopedAgentToolActive("aurotrone"),
+        isHostScopedAgentToolActive("max"),
       ),
       hookContext,
     });

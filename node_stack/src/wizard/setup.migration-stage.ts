@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { findExistingAncestor } from "@aurotrone/fs-safe/advanced";
-import { isNotFoundPathError } from "@aurotrone/fs-safe/path";
+import { findExistingAncestor } from "@max/fs-safe/advanced";
+import { isNotFoundPathError } from "@max/fs-safe/path";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { clearRuntimeAuthProfileStoreSnapshot } from "../agents/auth-profiles/store.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import type {
   MigrationApplyResult,
@@ -16,17 +16,17 @@ import type {
   MigrationPlan,
 } from "../plugins/types.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../state/aurotrone-agent-db-disposal.js";
+import { disposeMaxAgentDatabaseByPath } from "../state/max-agent-db-disposal.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   restoreSetupInferenceConfig,
   type SetupInferenceConfigTarget,
@@ -64,7 +64,7 @@ async function makePrivateStageNear(target: string, label: string): Promise<stri
   if (!ancestor) {
     throw new Error(`Could not find an existing parent for migration staging at ${parent}.`);
   }
-  const staged = await fs.mkdtemp(path.join(ancestor, `.aurotrone-${label}-`));
+  const staged = await fs.mkdtemp(path.join(ancestor, `.max-${label}-`));
   await fs.chmod(staged, 0o700);
   return staged;
 }
@@ -153,10 +153,10 @@ export async function createSetupMigrationStage(params: {
   stateDir: string;
   workspaceDir: string;
   reportDir: string;
-  targetConfig: AurotroneConfig;
+  targetConfig: MaxConfig;
 }) {
   const agentId = resolveDefaultAgentId(params.targetConfig);
-  const finalEnv = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const finalEnv = { ...process.env, MAX_STATE_DIR: params.stateDir };
   const finalAgentDir = resolveAgentDir(params.targetConfig, agentId, finalEnv);
   const stagedStateDir = await makePrivateStageNear(params.stateDir, "migration-state");
   const stagedWorkspaceDir = await makePrivateStageNear(params.workspaceDir, "migration-workspace");
@@ -167,7 +167,7 @@ export async function createSetupMigrationStage(params: {
     params.providerId,
     path.basename(params.reportDir),
   );
-  const stageEnv = { ...process.env, AUROTRONE_STATE_DIR: stagedStateDir };
+  const stageEnv = { ...process.env, MAX_STATE_DIR: stagedStateDir };
   let currentStagedConfig = structuredClone(params.targetConfig);
   currentStagedConfig.agents ??= {};
   currentStagedConfig.agents.defaults ??= {};
@@ -185,11 +185,11 @@ export async function createSetupMigrationStage(params: {
     [params.reportDir, stagedReportDir],
   ] as const;
   const toFinal = toStage.map(([finalPath, stagedPath]) => [stagedPath, finalPath] as const);
-  const projectConfigToFinal = (config: AurotroneConfig) =>
-    mapNestedStrings(config, (value) => projectPath(value, toFinal)) as AurotroneConfig;
+  const projectConfigToFinal = (config: MaxConfig) =>
+    mapNestedStrings(config, (value) => projectPath(value, toFinal)) as MaxConfig;
   let finalConfig = structuredClone(params.targetConfig);
   const getStagedConfig = () => structuredClone(currentStagedConfig);
-  const replaceStagedConfig = (config: AurotroneConfig) => {
+  const replaceStagedConfig = (config: MaxConfig) => {
     finalConfig = projectConfigToFinal(config);
     currentStagedConfig = structuredClone(config);
   };
@@ -217,9 +217,9 @@ export async function createSetupMigrationStage(params: {
     mutateConfigFile: mutateConfigFile as MigrationConfigRuntime["mutateConfigFile"],
   };
   const writeInferenceConfig = async (
-    config: AurotroneConfig,
+    config: MaxConfig,
     options: SetupInferenceConfigWriteOptions,
-    expected?: AurotroneConfig,
+    expected?: MaxConfig,
   ) => {
     const before = getStagedConfig();
     if (expected && !isDeepStrictEqual(before, expected)) {
@@ -244,7 +244,7 @@ export async function createSetupMigrationStage(params: {
       return { config, write: (next, options) => writeInferenceConfig(next, options, config) };
     },
   };
-  openAurotroneAgentDatabase({ agentId, env: stageEnv });
+  openMaxAgentDatabase({ agentId, env: stageEnv });
   let databasesDisposed = false;
   let finalAgentDatabaseRegistered = false;
   let retainForRecovery = false;
@@ -254,9 +254,9 @@ export async function createSetupMigrationStage(params: {
       return;
     }
     clearRuntimeAuthProfileStoreSnapshot(stagedAgentDir);
-    const stagedAgentDatabasePath = path.join(stagedAgentDir, "aurotrone-agent.sqlite");
-    await disposeAurotroneAgentDatabaseByPath(stagedAgentDatabasePath, { env: stageEnv });
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(stageEnv));
+    const stagedAgentDatabasePath = path.join(stagedAgentDir, "max-agent.sqlite");
+    await disposeMaxAgentDatabaseByPath(stagedAgentDatabasePath, { env: stageEnv });
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(stageEnv));
     databasesDisposed = true;
   };
 
@@ -277,16 +277,16 @@ export async function createSetupMigrationStage(params: {
         readConfigFile,
         commitConfigFile,
       }: {
-        expectedConfig: AurotroneConfig;
+        expectedConfig: MaxConfig;
         continuation: Omit<
           SetupMigrationPromotionContinuation,
           "stagedReportDir" | "stagedRoots" | "workspaceDir"
         >;
-        readConfigFile: () => Promise<AurotroneConfig>;
+        readConfigFile: () => Promise<MaxConfig>;
         commitConfigFile: (
-          config: AurotroneConfig,
-          expectedConfig: AurotroneConfig,
-        ) => Promise<AurotroneConfig>;
+          config: MaxConfig,
+          expectedConfig: MaxConfig,
+        ) => Promise<MaxConfig>;
       },
     ) {
       await disposeDatabases();
@@ -368,16 +368,16 @@ export async function createSetupMigrationStage(params: {
           }
           await fs.mkdir(path.dirname(component.finalPath), { recursive: true, mode: 0o700 });
           if (component.name === "agent") {
-            openAurotroneStateDatabase({
+            openMaxStateDatabase({
               env: finalEnv,
-              initializationAgentPaths: [path.join(finalAgentDir, "aurotrone-agent.sqlite")],
+              initializationAgentPaths: [path.join(finalAgentDir, "max-agent.sqlite")],
             });
           }
           await fs.rename(component.stagedPath, component.finalPath);
           if (component.name === "agent") {
-            registerAurotroneAgentDatabase({
+            registerMaxAgentDatabase({
               agentId,
-              path: path.join(finalAgentDir, "aurotrone-agent.sqlite"),
+              path: path.join(finalAgentDir, "max-agent.sqlite"),
               env: finalEnv,
             });
             finalAgentDatabaseRegistered = true;
@@ -385,7 +385,7 @@ export async function createSetupMigrationStage(params: {
           component.status = "promoted";
           await writePromotionJournal(journalPath, journal);
         }
-        let committed: AurotroneConfig;
+        let committed: MaxConfig;
         try {
           committed = await commitConfigFile(configTarget, expectedConfig);
         } catch (error) {
@@ -399,7 +399,7 @@ export async function createSetupMigrationStage(params: {
             retainForRecovery = true;
             await writePromotionJournal(journalPath, journal);
             throw new Error(
-              `Migration config commit is indeterminate. Review ${journalPath} and run aurotrone doctor before retrying.`,
+              `Migration config commit is indeterminate. Review ${journalPath} and run max doctor before retrying.`,
               { cause: error },
             );
           }
@@ -414,9 +414,9 @@ export async function createSetupMigrationStage(params: {
           throw error;
         }
         if (finalAgentDatabaseRegistered) {
-          unregisterAurotroneAgentDatabase({
+          unregisterMaxAgentDatabase({
             agentId,
-            path: path.join(finalAgentDir, "aurotrone-agent.sqlite"),
+            path: path.join(finalAgentDir, "max-agent.sqlite"),
             env: finalEnv,
           });
           finalAgentDatabaseRegistered = false;
@@ -430,7 +430,7 @@ export async function createSetupMigrationStage(params: {
         retainForRecovery = true;
         await writePromotionJournal(journalPath, journal);
         throw new Error(
-          `Migration promotion could not be rolled back. Review ${journalPath} and run aurotrone doctor before retrying.`,
+          `Migration promotion could not be rolled back. Review ${journalPath} and run max doctor before retrying.`,
           { cause: error },
         );
       }

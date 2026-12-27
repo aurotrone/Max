@@ -6,20 +6,20 @@ read_when:
 title: "Agent send"
 ---
 
-`aurotrone agent` runs a single agent turn from the command line without an
+`max agent` runs a single agent turn from the command line without an
 inbound chat message. Use it for scripted workflows, testing, and
 programmatic delivery. Full flag and behavior reference:
 [Agent CLI reference](/cli/agent).
 
 For strict, ephemeral CI or coding automation that should own setup, cleanup,
-output projection, and process status, use [`aurotrone agent exec`](/cli/agent#agent-exec).
+output projection, and process status, use [`max agent exec`](/cli/agent#agent-exec).
 
 ## Quick start
 
 <Steps>
   <Step title="Run a simple agent turn">
     ```bash
-    aurotrone agent --agent main --message "What is the weather today?"
+    max agent --agent main --message "What is the weather today?"
     ```
 
     Sends the message through the Gateway and prints the reply.
@@ -28,13 +28,13 @@ output projection, and process status, use [`aurotrone agent exec`](/cli/agent#a
 
   <Step title="Send a multiline prompt from a file">
     ```bash
-    aurotrone agent --agent ops --message-file ./task.md
+    max agent --agent ops --message-file ./task.md
     ```
 
     Reads a valid UTF-8 file as the agent message body. To pipe a prompt:
 
     ```bash
-    cat task.md | aurotrone agent --agent ops --message-file -
+    cat task.md | max agent --agent ops --message-file -
     ```
 
   </Step>
@@ -42,16 +42,16 @@ output projection, and process status, use [`aurotrone agent exec`](/cli/agent#a
   <Step title="Target a specific agent or session">
     ```bash
     # Target a specific agent
-    aurotrone agent --agent ops --message "Summarize logs"
+    max agent --agent ops --message "Summarize logs"
 
     # Target a phone number (derives session key)
-    aurotrone agent --to +15555550123 --message "Status update"
+    max agent --to +15555550123 --message "Status update"
 
     # Reuse an existing session
-    aurotrone agent --session-id abc123 --message "Continue the task"
+    max agent --session-id abc123 --message "Continue the task"
 
     # Target an exact session key
-    aurotrone agent --session-key agent:ops:incident-42 --message "Summarize status"
+    max agent --session-key agent:ops:incident-42 --message "Summarize status"
     ```
 
   </Step>
@@ -59,10 +59,10 @@ output projection, and process status, use [`aurotrone agent exec`](/cli/agent#a
   <Step title="Deliver the reply to a channel">
     ```bash
     # Deliver to WhatsApp (default channel)
-    aurotrone agent --to +15555550123 --message "Report ready" --deliver
+    max agent --to +15555550123 --message "Report ready" --deliver
 
     # Deliver to Slack
-    aurotrone agent --agent ops --message "Generate report" \
+    max agent --agent ops --message "Generate report" \
       --deliver --reply-channel slack --reply-to "#reports"
     ```
 
@@ -130,32 +130,32 @@ output projection, and process status, use [`aurotrone agent exec`](/cli/agent#a
 
 ```bash
 # Simple turn with JSON output
-aurotrone agent --to +15555550123 --message "Trace logs" --verbose on --json
+max agent --to +15555550123 --message "Trace logs" --verbose on --json
 
 # Turn with a model override
-aurotrone agent --agent ops --model openai/gpt-5.4 --message "Summarize logs"
+max agent --agent ops --model openai/gpt-5.4 --message "Summarize logs"
 
 # Turn with thinking level
-aurotrone agent --session-id 1234 --message "Summarize inbox" --thinking medium
+max agent --session-id 1234 --message "Summarize inbox" --thinking medium
 
 # Multiline prompt from a file
-aurotrone agent --agent ops --message-file ./task.md
+max agent --agent ops --message-file ./task.md
 
 # Exact session key
-aurotrone agent --session-key agent:ops:incident-42 --message "Summarize status"
+max agent --session-key agent:ops:incident-42 --message "Summarize status"
 
 # Bare key scoped to an agent
-aurotrone agent --agent ops --session-key incident-42 --message "Summarize status"
+max agent --agent ops --session-key incident-42 --message "Summarize status"
 
 # Deliver to a different channel than the session
-aurotrone agent --agent ops --message "Alert" --deliver --reply-channel telegram --reply-to "@admin"
+max agent --agent ops --message "Alert" --deliver --reply-channel telegram --reply-to "@admin"
 ```
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Agent CLI reference" href="/cli/agent" icon="terminal">
-    Full `aurotrone agent` flag and option reference.
+    Full `max agent` flag and option reference.
   </Card>
   <Card title="Sub-agents" href="/tools/subagents" icon="users">
     Background sub-agent spawning.

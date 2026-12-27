@@ -9,14 +9,14 @@ title: "Secrets management"
 sidebarTitle: "Secrets management"
 ---
 
-Aurotrone supports additive SecretRefs so supported credentials do not need to live as plaintext in configuration.
+Max supports additive SecretRefs so supported credentials do not need to live as plaintext in configuration.
 
 <Note>
 Plaintext still works. SecretRefs are opt-in per credential.
 </Note>
 
 <Warning>
-Plaintext credentials remain agent-readable when they sit in files the agent can inspect, including `aurotrone.json`, `.env`, retired auth-profile JSON archives, or generated `agents/*/agent/models.json` files. SecretRefs reduce that local credential exposure once every supported credential is migrated and `aurotrone secrets audit --check` reports no plaintext residue.
+Plaintext credentials remain agent-readable when they sit in files the agent can inspect, including `max.json`, `.env`, retired auth-profile JSON archives, or generated `agents/*/agent/models.json` files. SecretRefs reduce that local credential exposure once every supported credential is migrated and `max secrets audit --check` reports no plaintext residue.
 </Warning>
 
 This page is an index. Secrets management is documented on five pages, one per reader job.
@@ -74,9 +74,9 @@ page that now holds the content.
 - <a id="exec-provider" />[Exec provider](/gateway/secrets/secretref-contract#exec-provider)
 - <a id="store-provider" />[Store provider](/gateway/secrets/secretref-contract#store-provider)
 - <a id="1password" />[1Password](/gateway/secrets/integration-examples#1password)
-- <a id="bitwarden-secrets-manager-aurotroneverbatim568end" />[Bitwarden Secrets Manager (`bws`)](/gateway/secrets/integration-examples#bitwarden-secrets-manager-bws)
+- <a id="bitwarden-secrets-manager-maxverbatim568end" />[Bitwarden Secrets Manager (`bws`)](/gateway/secrets/integration-examples#bitwarden-secrets-manager-bws)
 - <a id="hashicorp-vault-cli" />[HashiCorp Vault CLI](/gateway/secrets/integration-examples#hashicorp-vault-cli)
-- <a id="password-store-aurotroneverbatim579end" />[password-store (`pass`)](/gateway/secrets/integration-examples#password-store-pass)
+- <a id="password-store-maxverbatim579end" />[password-store (`pass`)](/gateway/secrets/integration-examples#password-store-pass)
 - <a id="sops" />[sops](/gateway/secrets/integration-examples#sops)
 - <a id="strict-command-paths" />[Strict command paths](/gateway/secrets/operations#strict-command-paths)
 - <a id="read-only-command-paths" />[Read-only command paths](/gateway/secrets/operations#read-only-command-paths)

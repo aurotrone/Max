@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { withMemoryMigrationProviders } from "../commands/migrate/memory-import.js";
@@ -53,13 +53,13 @@ it.each(["accept", "decline", "empty", "lost response", "plan unavailable", "off
   async (mode) => {
     const fixture = createMigrationResourceFixture({ detectFound: mode !== "empty" });
     const stateDir = path.join(fixture.root, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.mkdir(stateDir, { recursive: true });
     const configBytes = JSON.stringify(fixture.config);
     await fs.writeFile(configPath, configBytes);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-    vi.stubEnv("AUROTRONE_LOCALE", "en");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_LOCALE", "en");
     const owner =
       mode === "offline"
         ? null
@@ -182,8 +182,8 @@ it("lets classic setup pass migration detection while a Gateway owns state", asy
   const fixture = createMigrationResourceFixture();
   const stateDir = path.join(fixture.root, "state");
   await fs.mkdir(stateDir, { recursive: true });
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   const owner = await acquireGatewayLock({ allowInTests: true, role: "gateway", port: 18789 });
   transport.external = true;
   try {

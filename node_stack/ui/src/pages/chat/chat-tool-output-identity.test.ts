@@ -10,7 +10,7 @@ it("preserves result references and provenance when two calls share a transcript
       role: "assistant",
       runId: "run",
       timestamp: 1,
-      __aurotrone: { id: "calls" },
+      __max: { id: "calls" },
       content: ["a", "b"].map((id) => ({ type: "toolCall", id, name: "exec", arguments: {} })),
     },
     ...["a", "b"].map((id, index) => ({
@@ -19,7 +19,7 @@ it("preserves result references and provenance when two calls share a transcript
       toolName: "exec",
       runId: "run",
       timestamp: index + 2,
-      __aurotrone: {
+      __max: {
         id: `result-${id}`,
         truncated: index === 1,
         reason: index === 1 ? "display-cap" : undefined,
@@ -63,7 +63,7 @@ it("preserves result references and provenance when two calls share a transcript
 describe("raw tool text", () => {
   it("does not interpret runtime context or reply directives in standalone tool output", () => {
     const text =
-      "  [[reply_to_current]]\r\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>literal<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\r\n";
+      "  [[reply_to_current]]\r\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>literal<<<END_MAX_INTERNAL_CONTEXT>>>\r\n";
     expect(
       extractToolCardsCached({
         role: "toolResult",

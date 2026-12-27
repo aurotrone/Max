@@ -1,12 +1,12 @@
-import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
-import { ensureRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { isRecord } from "max/plugin-sdk/channel-secret-basic-runtime";
+import { ensureRecord } from "max/plugin-sdk/collection-input-runtime";
 import type {
   HealthFinding,
   HealthRepairContext,
   HealthRepairResult,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/health";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxConfig,
+} from "max/plugin-sdk/health";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { CHECK_IDS, type POLICY_CHECK_IDS } from "./check-ids.js";
 import { POLICY_FIX_METADATA_BY_CHECK_ID } from "./fix-metadata.js";
 import { workspaceRepairsEnabled } from "./policy-runtime.js";
@@ -14,14 +14,14 @@ import { workspaceRepairsEnabled } from "./policy-runtime.js";
 type PolicyCheckId = (typeof POLICY_CHECK_IDS)[number];
 type ConfigRecord = Record<string, unknown>;
 type RepairPatch = {
-  readonly config: AurotroneConfig;
+  readonly config: MaxConfig;
   readonly changes: readonly string[];
   readonly warnings?: readonly string[];
 };
 
 const AUTOMATIC_REPAIRS = new Map<
   PolicyCheckId,
-  (cfg: AurotroneConfig, findings: readonly HealthFinding[]) => RepairPatch
+  (cfg: MaxConfig, findings: readonly HealthFinding[]) => RepairPatch
 >([
   [CHECK_IDS.policyAgentsToolNotDenied, mergeRequiredDenyTools],
   [CHECK_IDS.policyToolsElevatedEnabled, disableElevatedTools],
@@ -89,7 +89,7 @@ export function repairPolicyAutomaticNarrower(
 }
 
 function mergeRequiredDenyTools(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
 ): RepairPatch {
   const next = cloneConfig(cfg);
@@ -102,7 +102,7 @@ function mergeRequiredDenyTools(
     }
     if (
       hasScopedPolicyRequirement([finding]) &&
-      finding.ocPath === "oc://aurotrone.config/tools/deny"
+      finding.ocPath === "oc://max.config/tools/deny"
     ) {
       warnings.push(
         `Skipped scoped deny repair for ${tool}. The finding reports inherited root tools.deny, so changing it would affect more than the scoped policy target.`,
@@ -114,12 +114,12 @@ function mergeRequiredDenyTools(
     }
   }
   return changes.length > 0
-    ? { config: next as AurotroneConfig, changes: uniqueStrings(changes), warnings }
+    ? { config: next as MaxConfig, changes: uniqueStrings(changes), warnings }
     : { config: cfg, changes, warnings: uniqueStrings(warnings) };
 }
 
 function disableElevatedTools(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
 ): RepairPatch {
   if (hasScopedPolicyRequirement(findings)) {
@@ -129,7 +129,7 @@ function disableElevatedTools(
     );
   }
   if (
-    !findings.some((finding) => finding.ocPath === "oc://aurotrone.config/tools/elevated/enabled")
+    !findings.some((finding) => finding.ocPath === "oc://max.config/tools/elevated/enabled")
   ) {
     return { config: cfg, changes: [] };
   }
@@ -137,7 +137,7 @@ function disableElevatedTools(
 }
 
 function disableInsecureControlUi(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
 ): RepairPatch {
   const fields = ["dangerouslyDisableDeviceAuth", "dangerouslyAllowHostHeaderOriginFallback"];
@@ -147,24 +147,24 @@ function disableInsecureControlUi(
     ["gateway", "controlUi"],
     Object.fromEntries(
       fields
-        .filter((field) => findingPaths.has(`oc://aurotrone.config/gateway/controlUi/${field}`))
+        .filter((field) => findingPaths.has(`oc://max.config/gateway/controlUi/${field}`))
         .map((field) => [field, false]),
     ),
   );
 }
 
 function disableRemoteGatewayMode(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
 ): RepairPatch {
-  if (!findings.some((finding) => finding.ocPath === "oc://aurotrone.config/gateway/mode")) {
+  if (!findings.some((finding) => finding.ocPath === "oc://max.config/gateway/mode")) {
     return { config: cfg, changes: [] };
   }
   return setFixedConfigFields(cfg, ["gateway"], { mode: "local" }, "remote");
 }
 
 function disableTelemetryContentCapture(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
 ): RepairPatch {
   if (hasScopedPolicyRequirement(findings)) {
@@ -177,7 +177,7 @@ function disableTelemetryContentCapture(
 }
 
 function setFixedConfigFields(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   path: readonly string[],
   values: Readonly<Record<string, unknown>>,
   requiredCurrentValue?: string,
@@ -195,11 +195,11 @@ function setFixedConfigFields(
     parent[field] = value;
     changes.push(`Set ${[...path, field].join(".")}=${String(value)} for policy conformance.`);
   }
-  return { config: changes.length > 0 ? (next as AurotroneConfig) : cfg, changes };
+  return { config: changes.length > 0 ? (next as MaxConfig) : cfg, changes };
 }
 
 function setFindingConfigValues(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   findings: readonly HealthFinding[],
   fieldName: string,
   value: unknown,
@@ -224,11 +224,11 @@ function setFindingConfigValues(
     changes.push(`Set ${configPathLabel(finding.ocPath)}=${String(value)} for policy conformance.`);
   }
   return changes.length > 0
-    ? { config: next as AurotroneConfig, changes: uniqueStrings(changes), warnings }
+    ? { config: next as MaxConfig, changes: uniqueStrings(changes), warnings }
     : { config: cfg, changes, warnings: uniqueStrings(warnings) };
 }
 
-function cloneConfig(cfg: AurotroneConfig): ConfigRecord {
+function cloneConfig(cfg: MaxConfig): ConfigRecord {
   return structuredClone(cfg) as ConfigRecord;
 }
 
@@ -254,7 +254,7 @@ function mergeStringArrayAtOcPath(cfg: ConfigRecord, ocPath: string, entry: stri
 }
 
 function configPathSegments(ocPath: string): readonly string[] {
-  const prefix = "oc://aurotrone.config/";
+  const prefix = "oc://max.config/";
   if (!ocPath.startsWith(prefix)) {
     return [];
   }
@@ -382,13 +382,13 @@ function hasScopedPolicyRequirement(findings: readonly HealthFinding[]): boolean
   return findings.some((finding) => finding.requirement?.includes("/scopes/") === true);
 }
 
-function skippedUnsafeScopedRepair(cfg: AurotroneConfig, warning: string): RepairPatch {
+function skippedUnsafeScopedRepair(cfg: MaxConfig, warning: string): RepairPatch {
   return { config: cfg, changes: [], warnings: [warning] };
 }
 
 function isScopedInheritedChannelDefaultFinding(finding: HealthFinding): boolean {
   return (
     hasScopedPolicyRequirement([finding]) &&
-    finding.ocPath?.startsWith("oc://aurotrone.config/channels/defaults/") === true
+    finding.ocPath?.startsWith("oc://max.config/channels/defaults/") === true
   );
 }

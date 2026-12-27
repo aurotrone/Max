@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCrabboxNodeEnrollmentSetup,
@@ -26,7 +26,7 @@ async function enroll(home: string, settings = workerCodex) {
     enrollment: {
       mode: "resume",
       deviceId: "fixture-node",
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       displayName: "Codex enrollment fixture",
       nodeBootstrap: createNodeBootstrapFixture({ enabledPluginIds: [] }),
       waitForDeviceId: async () => "fixture-node",
@@ -52,28 +52,28 @@ async function enroll(home: string, settings = workerCodex) {
 describe.skipIf(process.platform !== "linux")("private Codex node enrollment", () => {
   it("stages before launch, strips transport env, and rejects changed version or contents on replay", async () => {
     const home = fs.realpathSync(tempDirs.make("crabbox-codex-enrollment-"));
-    const stateDir = path.join(home, ".aurotrone", "cloud-workers", leaseId);
+    const stateDir = path.join(home, ".max", "cloud-workers", leaseId);
     const runtime = path.join(
       home,
-      ".aurotrone-worker",
+      ".max-worker",
       "node-runtimes",
       "a".repeat(64),
       "node_modules",
-      "aurotrone",
+      "max",
     );
     fs.mkdirSync(runtime, { recursive: true });
     fs.writeFileSync(
       path.join(runtime, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.8.1" }),
+      JSON.stringify({ name: "max", version: "2026.8.1" }),
     );
     fs.writeFileSync(
-      path.join(runtime, "aurotrone.mjs"),
+      path.join(runtime, "max.mjs"),
       [
         'import fs from "node:fs";',
         'import path from "node:path";',
-        'if (process.argv[2] === "--version") console.log("Aurotrone 2026.8.1");',
+        'if (process.argv[2] === "--version") console.log("Max 2026.8.1");',
         "else {",
-        "const state = process.env.AUROTRONE_STATE_DIR;",
+        "const state = process.env.MAX_STATE_DIR;",
         'const version = path.join(state, "codex-runtime", "version");',
         'fs.writeFileSync(path.join(state, "observed.json"), JSON.stringify({',
         'version: fs.existsSync(version) ? fs.readFileSync(version, "utf8") : undefined,',

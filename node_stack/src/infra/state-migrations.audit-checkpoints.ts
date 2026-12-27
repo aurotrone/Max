@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { statRegularFileSync } from "@aurotrone/fs-safe/advanced";
-import { sha256FileSync } from "@aurotrone/fs-safe/durability";
+import { statRegularFileSync } from "@max/fs-safe/advanced";
+import { sha256FileSync } from "@max/fs-safe/durability";
 import { createSqliteAuditRecordStore } from "./sqlite-audit-record-store.js";
 import type {
   LegacyAuditLogSource,
@@ -40,7 +40,7 @@ export function openLegacyAuditRawCheckpointStore(stateDir: string) {
   return createSqliteAuditRecordStore<LegacyAuditRawCheckpoint>({
     scope: LEGACY_AUDIT_RAW_CHECKPOINT_SCOPE,
     maxEntries: LEGACY_AUDIT_RAW_CHECKPOINT_MAX_ENTRIES,
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
 }
 

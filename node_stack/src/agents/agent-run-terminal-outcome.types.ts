@@ -1,4 +1,4 @@
-import type { AgentRunTerminalFacts } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
+import type { AgentRunTerminalFacts } from "@max/normalization-core/agent-run-terminal-outcome";
 
 export type AgentRunTerminalOutcome = AgentRunTerminalFacts & {
   activeSteer?: {

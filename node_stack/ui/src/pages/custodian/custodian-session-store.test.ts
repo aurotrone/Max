@@ -3,7 +3,7 @@
 import type {
   SystemAgentChatResult as ChatResult,
   SystemAgentChatHistoryResult as History,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSystemAgentSessionInvalidatedErrorDetails } from "../../../../packages/gateway-protocol/src/system-agent-error-details.ts";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
@@ -28,8 +28,8 @@ const inferenceDetails = { code: "system_agent_inference_unavailable" };
 const inferenceFailure = (message: string) =>
   new GatewayRequestError({ code: "UNAVAILABLE", message, details: inferenceDetails });
 const reloadFailure = { configReload: { hotReloadStatus: "disabled" }, channels: {} };
-const historyMethod = "aurotrone.chat.history";
-const historyMethods = ["aurotrone.chat", historyMethod];
+const historyMethod = "max.chat.history";
+const historyMethods = ["max.chat", historyMethod];
 type ChatParams = { sessionId?: string; message?: string };
 type RequestOptions = { signal?: AbortSignal };
 type RequestArgs = [method: string, params: ChatParams, options?: RequestOptions];
@@ -69,7 +69,7 @@ function chatReply<T extends string | undefined>(sessionId: T, reply = "Ready.")
 function setupStore(
   request = vi.fn().mockResolvedValue(chatReply("plugin-help-session")),
   variant: Parameters<CustodianSessionStore["connect"]>[1] = "caretaker",
-  methods = ["aurotrone.chat"],
+  methods = ["max.chat"],
   options: Parameters<typeof createContext>[2] = {},
 ) {
   const harness = createContext(request, methods, options);
@@ -158,7 +158,7 @@ async function flakyGateway() {
       harness.setGatewaySnapshot({ phase: "connected" });
       void agents.ensureList();
     },
-    chatCalls: () => request.mock.calls.filter(([method]) => method === "aurotrone.chat"),
+    chatCalls: () => request.mock.calls.filter(([method]) => method === "max.chat"),
     historyReads: () => request.mock.calls.filter(([method]) => method === historyMethod).length,
   };
 }
@@ -250,7 +250,7 @@ it("redacts nested secrets, references, sentinels and credential URLs", async ()
   const values = [
     { work: { opaque: "nested-secret" } },
     { source: "env", provider: "default", id: "PRIVATE_KEY" },
-    { value: "__AUROTRONE_REDACTED__" },
+    { value: "__MAX_REDACTED__" },
     "https://fixture-user:fixture-password@example.invalid/",
     "https://example.invalid/?access_token=fixture-token&safe=keep",
     { endpoints: ["https://example.invalid/#client_secret=fixture-secret"] },
@@ -325,7 +325,7 @@ it("shares and persists one session across surfaces and stores", async () => {
   expect(store.hasRealUserTurn()).toBe(true);
   expect(firstSurfaceUpdates).toHaveBeenCalled();
   expect(panelSurfaceUpdates).toHaveBeenCalled();
-  expect(localStorage.getItem("aurotrone.custodian.session.v1")).toBe("shared-session");
+  expect(localStorage.getItem("max.custodian.session.v1")).toBe("shared-session");
   new CustodianSessionStore().connect(context, "caretaker");
   await waitForFast(() => expect(request).toHaveBeenCalledTimes(3));
   expect(request.mock.calls[2]?.[1].sessionId).toBe("shared-session");
@@ -334,7 +334,7 @@ it("shares and persists one session across surfaces and stores", async () => {
 it.each([false, true])("remints an invalidated session (live=%s)", async (live) => {
   const error = gatewayRequestError(
     live ? "UNAVAILABLE" : "INVALID_REQUEST",
-    live ? "Aurotrone session expired." : "Aurotrone session belongs to another caller.",
+    live ? "Max session expired." : "Max session belongs to another caller.",
     { details: buildSystemAgentSessionInvalidatedErrorDetails() },
   );
   const request = live
@@ -353,9 +353,9 @@ it.each([false, true])("remints an invalidated session (live=%s)", async (live) 
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(3));
     const replacementSessionId = request.mock.calls[2]?.[1].sessionId;
     expect(replacementSessionId).not.toBe(staleSessionId);
-    expect(localStorage.getItem("aurotrone.custodian.session.v1")).toBe(replacementSessionId);
+    expect(localStorage.getItem("max.custodian.session.v1")).toBe(replacementSessionId);
   } else {
-    expect(localStorage.getItem("aurotrone.custodian.session.v1")).not.toBe(staleSessionId);
+    expect(localStorage.getItem("max.custodian.session.v1")).not.toBe(staleSessionId);
     expect(store.canRetry()).toBe(true);
   }
 });
@@ -441,7 +441,7 @@ it("rejoins abandoned turns with authoritative history and controls", async () =
         ["user", "Finish the repair", 20],
         ["assistant", "Repair complete", 21],
       ),
-      "aurotrone.chat": {
+      "max.chat": {
         ...chatReply(params.sessionId, "Welcome back."),
         wizardInputPending: true,
         step: liveStep,
@@ -460,7 +460,7 @@ it("rejoins abandoned turns with authoritative history and controls", async () =
   await waitForFast(() => expect(store.messages.at(-1)?.step).toMatchObject({ id: "repair-step" }));
   expect(store).toMatchObject({ abandonedTurnOutcomeUnknown: false, wizardInputPending: true });
   expect(text(store)).toContain("Repair complete");
-  expect(reconnectRequest.mock.calls.some(([method]) => method === "aurotrone.chat")).toBe(true);
+  expect(reconnectRequest.mock.calls.some(([method]) => method === "max.chat")).toBe(true);
 });
 
 describe.each([
@@ -545,7 +545,7 @@ describe.each([
     gateway.drop(wake);
     gateway.finishTurn();
     gateway.failNextRejoin(
-      gatewayRequestError("INVALID_REQUEST", "Aurotrone session belongs to another caller.", {
+      gatewayRequestError("INVALID_REQUEST", "Max session belongs to another caller.", {
         details: buildSystemAgentSessionInvalidatedErrorDetails(),
       }),
     );
@@ -680,7 +680,7 @@ it("leaves onboarding without saving a welcome before a model is ready", async (
   const store = new CustodianSessionStore();
   store.connect(context, "onboarding");
   await store.exitSetup();
-  expect(request).not.toHaveBeenCalledWith("aurotrone.setup.welcome", expect.anything());
+  expect(request).not.toHaveBeenCalledWith("max.setup.welcome", expect.anything());
   expect(context.navigate).toHaveBeenCalledWith("chat");
 });
 

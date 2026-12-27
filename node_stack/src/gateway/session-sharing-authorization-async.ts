@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
@@ -187,7 +187,7 @@ export async function prepareSessionPrincipalRunAuthority(
         memberOnly:
           !params.preserveRecordedSource &&
           isOperatorRoleEnforcedFor(getConfig(), subject) &&
-          !subject.aurotroneIdMember,
+          !subject.maxIdMember,
         assertCurrent,
       });
     }
@@ -204,7 +204,7 @@ export async function prepareSessionPrincipalRunAuthority(
         await prepareOperatorAdmission(facts, params.context),
       );
     }
-    const { scopes, aurotroneIdPrincipal } = admitted.authority;
+    const { scopes, maxIdPrincipal } = admitted.authority;
     const ceiling = params.participationCeiling;
     const delegatedTarget =
       Boolean(params.preserveRecordedSource && ceiling) &&
@@ -233,7 +233,7 @@ export async function prepareSessionPrincipalRunAuthority(
       internal: {
         syntheticClient: true,
         operatorRoleActor: { kind: "operator", profileId: params.profileId },
-        aurotroneIdPrincipal,
+        maxIdPrincipal,
         ...(delegatedTarget ? { operatorRunAuthority: admitted.authority } : {}),
       },
     };

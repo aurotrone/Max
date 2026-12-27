@@ -65,9 +65,9 @@ assert(
 const stateDir = path.resolve(values["state-dir"]);
 await fs.mkdir(stateDir, { recursive: true });
 const root = await fs.mkdtemp(path.join(stateDir, "invocation-scope-"));
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 const profilePath = path.resolve(
   `${values.output ?? path.join(stateDir, "allocation")}.heapprofile`,
 );
@@ -117,7 +117,7 @@ class ProbeEngine extends LegacyContextEngine {
     disposals++;
   }
 }
-const key = Symbol.for("aurotrone.perf.pluginInvocationScope");
+const key = Symbol.for("max.perf.pluginInvocationScope");
 Object.defineProperty(globalThis, key, {
   configurable: true,
   value: {
@@ -136,7 +136,7 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.mkdir(directory);
   const entry = path.join(directory, "index.cjs");
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id,
       ...(index === 0 ? { kind: "context-engine", contextEngineIds: [id] } : {}),
@@ -146,7 +146,7 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.writeFile(
     entry,
     `module.exports = { id: ${JSON.stringify(id)}, register(api) {
-    ${index === 0 ? 'api.registerContextEngine("invocation-0", () => globalThis[Symbol.for("aurotrone.perf.pluginInvocationScope")].create());' : ""}
+    ${index === 0 ? 'api.registerContextEngine("invocation-0", () => globalThis[Symbol.for("max.perf.pluginInvocationScope")].create());' : ""}
     api.registerTool(() => ({ name: ${JSON.stringify(id)}, label: "Synthetic", description: "Synthetic unused sibling", parameters: { type: "object", properties: {} }, execute: async () => ({ content: [] }) }), { name: ${JSON.stringify(id)} });
   } };`,
   );
@@ -212,7 +212,7 @@ try {
   if (values.gateway) {
     const { BASE_GATEWAY_BENCH_CONFIG } = await import("../lib/gateway-bench-runtime.js");
     await fs.writeFile(
-      process.env.AUROTRONE_CONFIG_PATH,
+      process.env.MAX_CONFIG_PATH,
       JSON.stringify({
         ...BASE_GATEWAY_BENCH_CONFIG,
         ...config,

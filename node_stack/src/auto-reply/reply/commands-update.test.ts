@@ -34,7 +34,7 @@ function startedHandoff(overrides: Record<string, unknown>) {
     ok: true,
     runId,
     result: { status: "skipped", reason: "managed-service-handoff-started", steps: [] },
-    handoff: { status: "started", command: "aurotrone update" },
+    handoff: { status: "started", command: "max update" },
     ...overrides,
   };
 }
@@ -85,7 +85,7 @@ it.each([
     "non-owner",
     true,
     false,
-    "You are not authorized to use this owner-only command. Ask the operator to run `aurotrone config set commands.ownerAllowFrom '[\"telegram:123456789\"]'` in a terminal to make this sender a command owner.",
+    "You are not authorized to use this owner-only command. Ask the operator to run `max config set commands.ownerAllowFrom '[\"telegram:123456789\"]'` in a terminal to make this sender a command owner.",
   ],
   ["disabled", true, true, "⚠️ /update is disabled (commands.restart=false)."],
 ] as const)("rejects %s without dispatching", async (gate, authorized, owner, text) => {
@@ -203,14 +203,14 @@ it("acknowledges an accepted OCM webchat update without waiting for readback", a
     }),
   );
 
-  await expectStopped("Aurotrone is updating.");
+  await expectStopped("Max is updating.");
   expect(dispatch).toHaveBeenCalledTimes(1);
 });
 
 it.each([true, false])(
   "preserves queued ack custody without a duplicate reply (%s)",
   async (ackQueued) => {
-    const acknowledgement = "⬆️ Updating Aurotrone… You'll get a message here when it's done.";
+    const acknowledgement = "⬆️ Updating Max… You'll get a message here when it's done.";
     dispatch.mockResolvedValueOnce(
       startedHandoff({
         ackDelivered: false,
@@ -227,7 +227,7 @@ it.each([true, false])(
 const handoffUnavailable = "managed-service-handoff-unavailable";
 const notStarted = "The update didn’t start automatically.";
 const unknownOutcome = "Couldn’t confirm the outcome of the update request.";
-const directions = "Check Settings → Updates in the Aurotrone app.";
+const directions = "Check Settings → Updates in the Max app.";
 
 it.each([
   {
@@ -235,14 +235,14 @@ it.each([
       publicOrigin: "https://gateway.example.test",
       controlUi: { basePath: "/operator/" },
     },
-    command: "aurotrone update --channel stable",
-    next: " Run `aurotrone update --channel stable` in a terminal on the Gateway host to continue.\n\n[Open Updates](https://gateway.example.test/operator/settings/updates)",
+    command: "max update --channel stable",
+    next: " Run `max update --channel stable` in a terminal on the Gateway host to continue.\n\n[Open Updates](https://gateway.example.test/operator/settings/updates)",
   },
-  { gateway: {}, command: "aurotrone update; arbitrary text", next: " " + directions },
+  { gateway: {}, command: "max update; arbitrary text", next: " " + directions },
   {
     gateway: { controlUi: { enabled: false } },
-    command: "aurotrone update",
-    next: " Run `aurotrone update` in a terminal on the Gateway host to continue.",
+    command: "max update",
+    next: " Run `max update` in a terminal on the Gateway host to continue.",
   },
 ])(
   "reports a confirmed handoff refusal with the available next step (%j)",
@@ -268,11 +268,11 @@ it.each([
 it.each([
   [
     "external-supervisor-update-required",
-    "The update didn’t start. Use the service that manages this Gateway to update Aurotrone and restart the Gateway.",
+    "The update didn’t start. Use the service that manages this Gateway to update Max and restart the Gateway.",
   ],
   [
     "restart-unavailable",
-    "The Gateway can’t restart itself. Ask its operator to stop it, run `aurotrone update` on the Gateway host, and start it again.",
+    "The Gateway can’t restart itself. Ask its operator to stop it, run `max update` on the Gateway host, and start it again.",
   ],
   [
     "container-image-install",
@@ -280,19 +280,19 @@ it.each([
   ],
   [
     "unmanaged-package-install",
-    "Aurotrone wasn’t updated. Use the installation’s original install method to update it.",
+    "Max wasn’t updated. Use the installation’s original install method to update it.",
   ],
   [
     "package-update-requires-cli",
-    "The update didn’t start from chat. Run `aurotrone update` through this installation’s package-manager launcher on the Gateway host.",
+    "The update didn’t start from chat. Run `max update` through this installation’s package-manager launcher on the Gateway host.",
   ],
   [
     "owner_required",
-    "Only the Aurotrone owner can start an update from chat. Ask the owner to update Aurotrone.",
+    "Only the Max owner can start an update from chat. Ask the owner to update Max.",
   ],
   [
     "restart-disabled",
-    "Updates from chat are disabled. Ask the Gateway operator to update Aurotrone.",
+    "Updates from chat are disabled. Ask the Gateway operator to update Max.",
   ],
   [
     "update-target-campaign-mismatch",
@@ -328,11 +328,11 @@ const admissionRefusal = (reason: string) => ({
 it.each([
   [
     "host-owned-install",
-    "The update didn’t start. Update Aurotrone through the app or deployment that manages this installation.",
+    "The update didn’t start. Update Max through the app or deployment that manages this installation.",
   ],
   [
     "immutable-native-updater-required",
-    "The update didn’t start. Ask the installation owner to run `aurotrone update` as root on the Gateway host, outside the Gateway service. Without explicitly enabled activation, the command prepares the release but doesn’t switch versions.",
+    "The update didn’t start. Ask the installation owner to run `max update` as root on the Gateway host, outside the Gateway service. Without explicitly enabled activation, the command prepares the release but doesn’t switch versions.",
   ],
 ] as const)(
   "explains the typed pre-run refusal %s without offering a report",
@@ -432,7 +432,7 @@ it("does not suggest a manual update if a request’s run cannot be read back", 
     ok: false,
     runId,
     result: { status: "skipped", reason: handoffUnavailable },
-    handoff: { status: "unavailable", command: "aurotrone update" },
+    handoff: { status: "unavailable", command: "max update" },
   });
   dispatch.mockResolvedValueOnce({ run: null });
   await expectStopped(unknownOutcome + " " + directions);

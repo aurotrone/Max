@@ -1,4 +1,4 @@
-import { isCloudModelRef } from "aurotrone/plugin-sdk/model-ref-parse";
+import { isCloudModelRef } from "max/plugin-sdk/model-ref-parse";
 
 export const OLLAMA_DEFAULT_BASE_URL = "http://127.0.0.1:11434";
 export const OLLAMA_DEFAULT_API_KEY = "ollama-local";
@@ -82,7 +82,7 @@ export const OLLAMA_DEFAULT_MODEL = "gemma4";
 export const DEFAULT_OLLAMA_EMBEDDING_MODEL = "nomic-embed-text";
 
 export function resolveOllamaSetupDefaultBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return ["1", "true", "yes", "on"].includes(env.AUROTRONE_DOCKER_SETUP?.trim().toLowerCase() ?? "")
+  return ["1", "true", "yes", "on"].includes(env.MAX_DOCKER_SETUP?.trim().toLowerCase() ?? "")
     ? OLLAMA_DOCKER_HOST_BASE_URL
     : OLLAMA_DEFAULT_BASE_URL;
 }

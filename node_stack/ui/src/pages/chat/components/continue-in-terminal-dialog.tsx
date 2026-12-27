@@ -9,7 +9,7 @@ export type ContinueInTerminalDialogProps = { command: string; onClose: () => vo
 
 export function ContinueInTerminalDialog(props: ContinueInTerminalDialogProps) {
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       class="continue-in-terminal-dialog"
       label={t("chat.sessionHeader.continueInTerminal.title")}
       description={t("chat.sessionHeader.continueInTerminal.description")}
@@ -24,12 +24,12 @@ export function ContinueInTerminalDialog(props: ContinueInTerminalDialogProps) {
         <p class="continue-in-terminal-dialog__note">
           {t("chat.sessionHeader.continueInTerminal.authNote")}
         </p>
-        <aurotrone-modal-actions class="exec-approval-actions">
+        <max-modal-actions class="exec-approval-actions">
           <button type="button" class="btn primary" onClick={() => props.onClose()}>
             {t("common.close")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </section>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

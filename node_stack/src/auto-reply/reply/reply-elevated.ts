@@ -1,15 +1,15 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeAtHashSlug,
   normalizeStringEntries,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
 import { getChannelPlugin, normalizeChannelId } from "../../channels/plugins/index.js";
 import { CHAT_CHANNEL_ORDER } from "../../channels/registry.js";
-import type { AgentElevatedAllowFromConfig, AurotroneConfig } from "../../config/config.js";
+import type { AgentElevatedAllowFromConfig, MaxConfig } from "../../config/config.js";
 import { shouldUseFromAsSenderFallback } from "../sender-identity.js";
 import type { MsgContext } from "../templating.js";
 export { formatElevatedUnavailableMessage } from "./elevated-unavailable.js";
@@ -123,7 +123,7 @@ function matchesMutableTokens(value: string, tokens: Set<string>): boolean {
 }
 
 function resolveAllowFromFormatter(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   accountId?: string;
 }): AllowFromFormatter {
@@ -213,7 +213,7 @@ function isApprovedElevatedSender(params: {
 }
 
 export function resolveElevatedPermissions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   ctx: MsgContext;
   provider: string;

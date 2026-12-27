@@ -1,4 +1,4 @@
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   planCodexCyberEscalation,

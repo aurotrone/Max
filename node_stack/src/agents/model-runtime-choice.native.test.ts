@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyModelRuntimeDirective } from "../auto-reply/reply/directive-handling.model-runtime.js";
 import { prepareModelSelectionRuntime } from "../auto-reply/reply/model-runtime-normalization.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createClaudeCliBackends,
   testing as cliBackendsTesting,
@@ -57,15 +57,15 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 const request = { agentId: "main", provider: "fixture", model: "model" };
-const custom: AurotroneConfig = {
+const custom: MaxConfig = {
   plugins: { enabled: false },
   ...configFor("fixture", "https://custom.invalid/v1", { api: "openai-completions" }),
 };
 
-it.each(["auto", "aurotrone"])(
+it.each(["auto", "max"])(
   "preflights the %s turn runtime without borrowing a signed-in alternative",
   async (runtime) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: true },
       agents: { defaults: { models: { "fixture/model": { agentRuntime: { id: runtime } } } } },
     };
@@ -106,7 +106,7 @@ it.each(["auto", "aurotrone"])(
     });
     expect(
       await preparePublishedModelRuntimeChoice({ ...request, cfg, useConfiguredRuntime: true }),
-    ).toMatchObject({ kind: "ready", runtimeId: "aurotrone" });
+    ).toMatchObject({ kind: "ready", runtimeId: "max" });
   },
 );
 
@@ -138,7 +138,7 @@ it.each([
     source: "fixture",
     provider: { id: "fixture", label: "Fixture", auth: [], prepareDynamicModel },
   });
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   published.owner = createModelRuntimeChoiceOwnerFixture(cfg, () => current, {
     pluginRegistry: registry,
     modelCatalog: { entries: [], routeVariants: [] },
@@ -152,7 +152,7 @@ it.each([
           ...request,
           cfg,
           model: "off-catalog",
-          runtimeId: "aurotrone",
+          runtimeId: "max",
         })
       : prepareModelChoice({
           cfg,
@@ -177,9 +177,9 @@ it.each([
 });
 
 it.each(["worker", "gateway", "optional", "account"] as const)(
-  "admits an explicit keyless Aurotrone selection only for required worker inference (%s)",
+  "admits an explicit keyless Max selection only for required worker inference (%s)",
   async (inference) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...custom,
       cloudWorkers: {
         ...(inference !== "optional" ? { requiredProfile: "node" } : {}),
@@ -202,7 +202,7 @@ it.each(["worker", "gateway", "optional", "account"] as const)(
       updatedAt: 0,
       providerOverride: "fixture",
       modelOverride: "model",
-      agentRuntimeOverride: "aurotrone",
+      agentRuntimeOverride: "max",
       ...(inference === "account"
         ? { authProfileOverride: "fixture:missing", authProfileOverrideSource: "user" as const }
         : {}),
@@ -210,23 +210,23 @@ it.each(["worker", "gateway", "optional", "account"] as const)(
     const selection = await prepareModelSelectionRuntime({
       cfg,
       ...request,
-      rawRuntime: "aurotrone",
+      rawRuntime: "max",
       sessionEntry: entry,
       catalog: owner.modelCatalog.entries,
       hydrateThinkingCatalog: false,
     });
     expect(selection.status).toBe(inference === "worker" ? "ready" : "rejected");
     if (selection.status === "ready") {
-      expect(selection.runtime).toEqual({ kind: "set", runtime: "aurotrone", source: "user" });
+      expect(selection.runtime).toEqual({ kind: "set", runtime: "max", source: "user" });
       expect(selection.validateRuntimeSelection?.()).toBeUndefined();
     } else {
-      expect(selection.message).toContain('Runtime "aurotrone" is not available');
+      expect(selection.message).toContain('Runtime "max" is not available');
     }
   },
 );
 
-it("keeps a saved keyless Aurotrone runtime for required worker inference", async () => {
-  const cfg: AurotroneConfig = {
+it("keeps a saved keyless Max runtime for required worker inference", async () => {
+  const cfg: MaxConfig = {
     ...custom,
     cloudWorkers: {
       requiredProfile: "node",
@@ -255,17 +255,17 @@ it("keeps a saved keyless Aurotrone runtime for required worker inference", asyn
   const selection = await prepareModelSelectionRuntime({
     cfg,
     ...request,
-    sessionEntry: { agentRuntimeOverride: "aurotrone" },
+    sessionEntry: { agentRuntimeOverride: "max" },
     catalog: [nativeEntry],
     hydrateThinkingCatalog: false,
   });
   expect(selection).toMatchObject({ status: "ready", runtime: { kind: "unchanged" } });
 });
 
-it("validates a saved Aurotrone runtime against a model whose config declares another runtime", async () => {
+it("validates a saved Max runtime against a model whose config declares another runtime", async () => {
   const cfg = {
     agents: { defaults: { models: { "fixture/model": { agentRuntime: { id: "native-test" } } } } },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const entry: ModelCatalogEntry = { provider: "fixture", id: "model", name: "Model" };
   const owner = createModelRuntimeChoiceOwnerFixture(cfg, () => true, {
     pluginRegistry: harnessRegistry("native-test", {
@@ -280,12 +280,12 @@ it("validates a saved Aurotrone runtime against a model whose config declares an
     ...request,
     cfg,
     catalog: [entry],
-    sessionEntry: { agentRuntimeOverride: "aurotrone" },
+    sessionEntry: { agentRuntimeOverride: "max" },
     thinkingPolicyRequired: false,
   });
   expect(selection).toMatchObject({
     status: "rejected",
-    message: expect.stringContaining('Runtime "aurotrone" is not available for fixture/model'),
+    message: expect.stringContaining('Runtime "max" is not available for fixture/model'),
   });
 });
 
@@ -296,12 +296,12 @@ it("reports missing sign-in instead of a catalog refresh", async () => {
   const selection = await preparePublishedModelRuntimeChoice({
     ...request,
     cfg: custom,
-    runtimeId: "aurotrone",
+    runtimeId: "max",
   });
   expect(selection).toEqual({
     kind: "unavailable",
     message:
-      'Runtime "aurotrone" is not available for fixture/model: sign-in needed. Connect its provider account, or choose another model.',
+      'Runtime "max" is not available for fixture/model: sign-in needed. Connect its provider account, or choose another model.',
   });
 });
 
@@ -316,7 +316,7 @@ it("keeps the configured Claude CLI runtime when switching models with saved set
     name: "Claude Sonnet",
     api: "anthropic-messages",
   };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: { primary: "anthropic/claude-opus-5" },
@@ -394,7 +394,7 @@ it("points a signed-out Claude CLI route at claude auth login", async () => {
     name: "Claude Fixture",
     reasoning: false,
   };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { models: { "anthropic/*": { agentRuntime: { id: "claude-cli" } } } } },
   };
   const owner = createModelRuntimeChoiceOwnerFixture(cfg, undefined, {
@@ -421,7 +421,7 @@ it("points a signed-out Claude CLI route at claude auth login", async () => {
 it.each([
   { source: "default", runtime: "claude-cli", rejected: false, profileId: "anthropic:selected" },
   { source: "session", runtime: "claude-cli", rejected: false, profileId: "anthropic:selected" },
-  { source: "session", runtime: "aurotrone", rejected: false, profileId: "anthropic:selected" },
+  { source: "session", runtime: "max", rejected: false, profileId: "anthropic:selected" },
   { source: "default", runtime: "claude-cli", rejected: true, profileId: "anthropic:selected" },
   { source: "session", runtime: "claude-cli", rejected: true, profileId: "personal:work" },
 ] as const)(
@@ -435,7 +435,7 @@ it.each([
       name: "Claude Fixture",
       api: "anthropic-messages",
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           model: {
@@ -508,7 +508,7 @@ it("retains the missing personal account privately but hides its locator in runt
     unavailableReason: "missing-auth",
     selectedProfileId: profileId,
   });
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "missing-personal-runtime", prepareProfileCatalog: true },
     async () => {
       bindPreparedModelRuntimeAuth(owner, { store: { version: 1, profiles: {} } });
@@ -553,7 +553,7 @@ it("keeps keyless host selection after an explicit runtime reset without grantin
     await preparePublishedModelRuntimeChoice({
       ...request,
       cfg: custom,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
     }),
   ).toMatchObject({ kind: "unavailable" });
 });
@@ -569,7 +569,7 @@ it.each(["configured", "literal"] as const)(
       }
       return entry;
     });
-    const config: AurotroneConfig =
+    const config: MaxConfig =
       source === "configured"
         ? {
             agents: {
@@ -632,11 +632,11 @@ it.each(["configured", "literal"] as const)(
 it.each([true, false])(
   "selects an opt-in harness only when supported with a host default (%s)",
   async (supported) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...custom,
       plugins: { entries: { copilot: { enabled: true } } },
       agents: {
-        defaults: { models: { "fixture/model": { agentRuntime: { id: "aurotrone" } } } },
+        defaults: { models: { "fixture/model": { agentRuntime: { id: "max" } } } },
       },
     };
     const registry = harnessRegistry("copilot", {
@@ -667,13 +667,13 @@ it.each([true, false])(
 );
 
 it("does not let a retained host pin bypass a forced unavailable native runtime", async () => {
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
-  vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", "codex");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
+  vi.stubEnv("MAX_QA_FORCE_RUNTIME", "codex");
   expect(
     await prepareModelSelectionRuntime({
       ...request,
       cfg: {},
-      sessionEntry: { agentRuntimeOverride: "aurotrone" },
+      sessionEntry: { agentRuntimeOverride: "max" },
       catalog: [{ provider: "fixture", id: "model", name: "Model", reasoning: false }],
     }),
   ).toMatchObject({ status: "rejected", reason: "invalid-runtime" });
@@ -686,7 +686,7 @@ it("validates off-catalog host routes without granting an incompatible runtime",
     ...request,
     cfg: custom,
     model: "off-catalog",
-    runtimeId: "aurotrone",
+    runtimeId: "max",
   });
   expect(choice.kind).toBe("ready");
   if (choice.kind !== "ready") {
@@ -717,7 +717,7 @@ it.each(["implicit", "configured"] as const)(
       contextWindow: 65_536,
       nativeRuntime: "native-test",
     };
-    const cfg: AurotroneConfig =
+    const cfg: MaxConfig =
       routing === "configured"
         ? {
             agents: {
@@ -776,7 +776,7 @@ it.each([
 ])(
   "checks native alias chat=$chat with an opposite API twin=$apiTwin",
   async ({ chat, apiTwin }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           modelPolicy: { allow: ["fixture/*"] },
@@ -876,7 +876,7 @@ it.each([true, false])(
     const choice = await preparePublishedModelRuntimeChoice({
       ...request,
       cfg: custom,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
     });
     if (!chat) {
       expect(choice).toMatchObject({
@@ -968,7 +968,7 @@ it.each([
 ])(
   "renews alias with ready=$ready chat=$chat sibling=$sibling",
   async ({ ready, chat, sibling, error }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           modelPolicy: { allow: ["fixture/model"] },

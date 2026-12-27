@@ -40,9 +40,9 @@ describe("command-registry", () => {
 
   it("registers grouped core entry placeholders without duplicate command errors", async () => {
     const program = new Command();
-    registerCoreCliCommands(program, testProgramContext, ["node", "aurotrone", "vitest"]);
+    registerCoreCliCommands(program, testProgramContext, ["node", "max", "vitest"]);
     program.exitOverride();
-    await program.parseAsync(["node", "aurotrone", "status"]);
+    await program.parseAsync(["node", "max", "status"]);
 
     const names = namesOf(program);
     expect(names).toEqual(expect.arrayContaining(["status", "health", "sessions"]));

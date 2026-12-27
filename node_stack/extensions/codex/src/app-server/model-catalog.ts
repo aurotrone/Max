@@ -1,6 +1,6 @@
-import type { AgentHarnessModelCatalogParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ModelCatalogEntry } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ProviderCatalogOutcome } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { AgentHarnessModelCatalogParams } from "max/plugin-sdk/agent-harness-runtime";
+import type { ModelCatalogEntry } from "max/plugin-sdk/agent-runtime";
+import type { ProviderCatalogOutcome } from "max/plugin-sdk/provider-catalog-shared";
 import { CODEX_MODEL_CACHE_TTL_MS, rememberCodexAccessProgramCatalog } from "./access-program.js";
 import {
   resolveCodexAppServerAuthProfileId,

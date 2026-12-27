@@ -34,8 +34,8 @@ export function fakeNativeBrowser(tabs: Bridge.NativeBrowserTab[] = [], legacy =
   let state: Bridge.NativeBrowserState = { revision: 0, tabs };
   const publish = (nextTabs: Bridge.NativeBrowserTab[]) => {
     state = { revision: state.revision + 1, tabs: nextTabs };
-    vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", state);
-    window.dispatchEvent(new CustomEvent("aurotrone:native-browser-state", { detail: state }));
+    vi.stubGlobal("__MAX_NATIVE_BROWSER__", state);
+    window.dispatchEvent(new CustomEvent("max:native-browser-state", { detail: state }));
   };
   const postMessage = vi.fn(async (message: Bridge.NativeBrowserMessage) => {
     switch (message.type) {
@@ -69,8 +69,8 @@ export function fakeNativeBrowser(tabs: Bridge.NativeBrowserTab[] = [], legacy =
     }
     return { ok: true };
   });
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
-  vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", state);
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage } } });
+  vi.stubGlobal("__MAX_NATIVE_BROWSER__", state);
   const messages = () => postMessage.mock.calls.map(([message]) => message);
   return { publish, postMessage, messages };
 }
@@ -146,7 +146,7 @@ export function setupNativeBrowserPanelTests() {
 }
 
 export async function mountSessionPanel(sessionKey: string) {
-  const panel = document.createElement("aurotrone-browser-panel");
+  const panel = document.createElement("max-browser-panel");
   panel.sessionKey = sessionKey;
   panel.available = true;
   panel.remoteAvailable = false;

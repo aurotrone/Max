@@ -2,17 +2,17 @@ import { randomUUID } from "node:crypto";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-api";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import type { BuzzBus } from "./buzz-bus.js";
 import { createBuzzRelayFixture, useBuzzRelayTestHarness } from "./buzz-relay.test-harness.js";
@@ -32,7 +32,7 @@ const { messages, fatal, startBus, closeBus } = useBuzzRelayTestHarness(
     beforeClose: async () => {
       await cleanupAccount?.();
     },
-    afterClose: closeAurotroneStateDatabaseAsync,
+    afterClose: closeMaxStateDatabaseAsync,
   },
 );
 
@@ -151,7 +151,7 @@ it("recovers silent presence without replaying pre-activation messages", async (
         groups: { [fixture.roomId]: { requireMention: false } },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const abort = new AbortController();
   const states: string[] = [];
   const ready = [createDeferred<void>(), createDeferred<void>()] as const;

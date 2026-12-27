@@ -71,7 +71,7 @@ await fs.writeFile(
 );
 Object.assign(process.env, env, {
   PATH: `${bin}:${process.env.PATH}`,
-  AUROTRONE_STATE_DIR: path.join(fixture, "isolated-state"),
+  MAX_STATE_DIR: path.join(fixture, "isolated-state"),
   GIT_TRACE2_PERF: path.join(output, "git.perf"),
   GIT_TRACE_PACKET: path.join(output, "git.packet"),
 });
@@ -205,10 +205,10 @@ try {
     values.present ? base : target,
   ]);
   const retainedFetchedRefs = [...readRefs().keys()].filter((ref) =>
-    ref.startsWith("refs/aurotrone/fetched/"),
+    ref.startsWith("refs/max/fetched/"),
   );
   if (sequential && !values["base-file"]) {
-    assert.equal(readRefs().get(`refs/aurotrone/fetched/${target}`), target);
+    assert.equal(readRefs().get(`refs/max/fetched/${target}`), target);
     assert(packet.includes(`fetch> have ${sequential.first}`));
   }
   if (values.contents) {

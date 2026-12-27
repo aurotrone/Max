@@ -1,19 +1,19 @@
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
 import {
   addGatewayClientOptions,
   callGatewayFromCli,
   type GatewayRpcOpts,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/gateway-runtime";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import type {
   SessionCatalogHost as CodexSessionCatalogHost,
   SessionCatalogSession as CodexSessionCatalogSession,
   SessionsCatalogListParams,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shellEscape, truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { shellEscape, truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
+import { sanitizeTerminalText } from "max/plugin-sdk/text-chunking";
 import {
   CODEX_LOCAL_SESSION_HOST_ID,
   CODEX_SESSION_CATALOG_MAX_PAGE_LIMIT,
@@ -265,7 +265,7 @@ async function runCodexSessionAction(
   }
   writeLine(
     "sessionKey" in result
-      ? `Aurotrone session: ${singleLineTerminalText(result.sessionKey)}`
+      ? `Max session: ${singleLineTerminalText(result.sessionKey)}`
       : `Archived Codex thread ${singleLineTerminalText(threadId)}.`,
   );
 }
@@ -289,7 +289,7 @@ export function registerCodexSessionCli(program: Command): void {
   ).action(listCodexSessions);
 
   for (const [action, description] of [
-    ["continue", "Continue a Gateway-local Codex thread as an Aurotrone branch"],
+    ["continue", "Continue a Gateway-local Codex thread as an Max branch"],
     ["archive", "Archive a stored or idle Gateway-local Codex thread"],
   ] as const) {
     const command = codex
@@ -300,7 +300,7 @@ export function registerCodexSessionCli(program: Command): void {
     if (action === "archive") {
       command.option(
         "--confirm-no-other-runner",
-        "Confirm no other Codex client or Aurotrone runner is using this thread",
+        "Confirm no other Codex client or Max runner is using this thread",
         false,
       );
     }

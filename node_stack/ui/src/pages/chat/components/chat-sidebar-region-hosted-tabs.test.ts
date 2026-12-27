@@ -68,7 +68,7 @@ async function mount(
   if (wrapped) {
     content.append(panel);
   }
-  const region = document.createElement("aurotrone-chat-sidebar-region");
+  const region = document.createElement("max-chat-sidebar-region");
   region.panelIdPrefix = `sidebar-region-fixture-${shells.length}`;
   region.layout = activatePanel(
     openSlot(openSlot(openSlot({ columns: [] }, "detail"), slot), "workspace"),
@@ -118,7 +118,7 @@ function closeFocused(shell: HTMLElement, source: "native" | "header") {
     shell.querySelector<HTMLButtonElement>('button[aria-label="Close tab: First page"]')!.click();
     return;
   }
-  const command = new CustomEvent("aurotrone:native-close-focused-panel", { cancelable: true });
+  const command = new CustomEvent("max:native-close-focused-panel", { cancelable: true });
   window.dispatchEvent(command);
   expect(command.defaultPrevented).toBe(true);
 }
@@ -138,7 +138,7 @@ afterEach(() => {
 
 it.each([true, false])("delivers panel commands with wrapped=%s", async (wrapped) => {
   const { panel, region } = await mount({ wrapped });
-  const event = new CustomEvent("aurotrone:browser-toggle", {
+  const event = new CustomEvent("max:browser-toggle", {
     detail: { open: true, newTab: true },
   });
 
@@ -157,7 +157,7 @@ it("restores an expanded hosted panel only from its active page tab", async () =
 
 it("drags passive header chrome while keeping changing tabs and controls interactive", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxWindowDrag: { postMessage } } });
   const { panel, region, shell, changed, find } = await mount();
   region.panelDefinitions = region.panelDefinitions.map((definition) =>
     Object.assign(definition, {
@@ -216,7 +216,7 @@ it.each([false, true])("closes pages before the empty panel (native=%s)", async 
       find(`button[aria-label="${label}"]`).click();
       return;
     }
-    const event = new CustomEvent("aurotrone:native-close-focused-panel", { cancelable: true });
+    const event = new CustomEvent("max:native-close-focused-panel", { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
   };

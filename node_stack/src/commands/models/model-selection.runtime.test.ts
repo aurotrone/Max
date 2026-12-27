@@ -6,12 +6,12 @@ import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.j
 import {
   readConfigFileSnapshot,
   resetConfigRuntimeState,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../config/config.js";
 import { DEFAULT_MODEL_ALIASES } from "../../config/defaults.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import {
-  loadAurotronePlugins,
+  loadMaxPlugins,
   resetPluginLoaderTestStateForTest,
 } from "../../plugins/loader.test-fixtures.js";
 import { loadManifestMetadataSnapshot } from "../../plugins/manifest-contract-eligibility.js";
@@ -26,7 +26,7 @@ import { modelsSetCommand } from "./set.js";
 
 let root: string;
 let configPath: string;
-let config: AurotroneConfig;
+let config: MaxConfig;
 let runtime: RuntimeEnv;
 
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value));
@@ -44,7 +44,7 @@ function fallback(action: "add" | "remove", model: string, key: "model" | "image
   );
 }
 function manifest(dir: string, id: string, providers: string[]) {
-  writeJson(path.join(dir, "aurotrone.plugin.json"), {
+  writeJson(path.join(dir, "max.plugin.json"), {
     id,
     providers,
     configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -69,8 +69,8 @@ function plugin(id: string, providers: [string, ...string[]], definition: string
 }
 
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-model-command-"));
-  configPath = path.join(root, "aurotrone.json");
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "max-model-command-"));
+  configPath = path.join(root, "max.json");
   const pluginDir = plugin(
     "alias-fixture",
     ["fixture", "custom"],
@@ -85,10 +85,10 @@ beforeEach(() => {
     plugins: { allow: ["alias-fixture"], load: { paths: [pluginDir] } },
   };
   runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
 });
 
 afterEach(async () => {
@@ -100,7 +100,7 @@ afterEach(async () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-function readConfig(): AurotroneConfig {
+function readConfig(): MaxConfig {
   return JSON.parse(fs.readFileSync(configPath, "utf8"));
 }
 
@@ -180,7 +180,7 @@ it("preserves alias settings and includes across canonical moves", async () => {
   const agentsPath = path.join(root, "agents.json");
   writeJson(agentsPath, config.agents);
   writeJson(configPath, { ...config, agents: { $include: "agents.json" } });
-  const readAgents = (): AurotroneConfig["agents"] =>
+  const readAgents = (): MaxConfig["agents"] =>
     JSON.parse(fs.readFileSync(agentsPath, "utf8"));
   await alias("friendly", "fixture/legacy");
   const expectedModels = {
@@ -257,7 +257,7 @@ it("ignores foreign hooks in an existing registry", async () => {
   config.plugins!.load!.paths!.unshift(foreignDir);
   config.agents!.entries!.probe = { workspace: root };
   writeConfig();
-  loadAurotronePlugins({ config, workspaceDir: root, env: process.env });
+  loadMaxPlugins({ config, workspaceDir: root, env: process.env });
   await setModel("fixture/legacy");
   expectModel({ primary: "fixture/current" });
 });
@@ -285,7 +285,7 @@ it.each(["exact", "retained", "empty"] as const)(
     writeConfig();
     const context = { config, env: process.env, workspaceDir: root };
     const metadataSnapshot = loadManifestMetadataSnapshot(context);
-    const registry = loadAurotronePlugins(context);
+    const registry = loadMaxPlugins(context);
     const lookup = { ...context, providerRefs: ["compat"] };
     expect(resolvePluginProviderRegistryCore(lookup)?.registry).toBe(registry);
     expect(fs.readFileSync(marker, "utf8")).toBe("registered\n");

@@ -1,5 +1,5 @@
-import type { AgentRunTimeoutPhase } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { AgentRunTimeoutPhase } from "@max/normalization-core/agent-run-terminal-outcome";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type { ThinkLevel } from "../../../auto-reply/thinking.js";
 import type {
   SessionContextBudgetStatus,
@@ -330,7 +330,7 @@ export type EmbeddedRunAttemptResult = {
   messagesSnapshot: AgentMessage[];
   pluginRuntimeRefreshMessages?: AgentMessage[];
   settledTurnFinalizationContext?:
-    | { readonly source: "aurotrone-transcript"; readonly messages: readonly AgentMessage[] }
+    | { readonly source: "max-transcript"; readonly messages: readonly AgentMessage[] }
     | { readonly source: "harness"; readonly data: unknown }
     | { readonly source: "unavailable" };
   beforeAgentFinalizeRevisionReason?: string;

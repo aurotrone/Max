@@ -47,8 +47,8 @@ describe("cloud target menu", () => {
         { id: "future", type: "future", status: "available" },
       ],
     });
-    const catalog = await requestPlaceCatalog({ request }, "aurotrone");
-    expect(request).toHaveBeenCalledExactlyOnceWith("environments.list", { runtimeId: "aurotrone" });
+    const catalog = await requestPlaceCatalog({ request }, "max");
+    expect(request).toHaveBeenCalledExactlyOnceWith("environments.list", { runtimeId: "max" });
     expect(catalog.profiles.map((entry) => entry.id)).toEqual(["alpha", "zeta"]);
     expect(catalog.environments.map((entry) => entry.id)).toEqual(["node:alpha", "node:zeta"]);
     expect(catalog.profiles[1]).toEqual({
@@ -79,8 +79,8 @@ describe("cloud target menu", () => {
       "Session hosting is disabled. Run these commands on the paired device:",
     );
     expect(Array.from(card!.querySelectorAll("code"), (command) => command.textContent)).toEqual([
-      "aurotrone config set nodeHost.workerRuns.enabled true",
-      "aurotrone node install --force",
+      "max config set nodeHost.workerRuns.enabled true",
+      "max node install --force",
     ]);
   });
 

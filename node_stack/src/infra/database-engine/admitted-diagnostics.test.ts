@@ -27,7 +27,7 @@ it("projects retained SQLite facts and unknowns without reading stores or the fi
     "CREATE TABLE workboard_schema_migrations (version INTEGER); PRAGMA user_version = 0;",
   );
   admitSqliteSchema(plugin);
-  const agentFile = path.join(directory, "aurotrone-agent.sqlite");
+  const agentFile = path.join(directory, "max-agent.sqlite");
   const missingAgentDir = path.join(directory, "missing");
   using agent = openNodeSqliteDatabase(agentFile);
   agent.exec(`
@@ -77,12 +77,12 @@ it("projects retained SQLite facts and unknowns without reading stores or the fi
     observed: "sqlite",
   });
   expect(
-    rows.find((row) => row.path === path.join(missingAgentDir, "aurotrone-agent.sqlite")),
+    rows.find((row) => row.path === path.join(missingAgentDir, "max-agent.sqlite")),
   ).toMatchObject({
     observed: "unknown",
     connectivity: "unknown",
     schema: { version: null, pending: null },
-    nextSteps: [expect.stringContaining("aurotrone doctor")],
+    nextSteps: [expect.stringContaining("max doctor")],
   });
   expect(rows.find((row) => row.family === "credentials")).toMatchObject({
     configured: { effective: "sqlite", fixedLocal: true },

@@ -5,7 +5,7 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { buildConversationIdentity } from "./conversation-identity.js";
 import { captureConversationBindingFacts } from "./conversation-registry.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
@@ -56,7 +56,7 @@ type ConversationCondition = {
 type SessionEntryCurrentCheckParams = {
   agentId: string;
   storePath?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   isActive?: () => boolean;
   matchGeneration?: boolean;

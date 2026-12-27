@@ -1,7 +1,7 @@
 import type { ToolsGitHubStatusResult } from "../../packages/gateway-protocol/src/index.js";
 import type { GitHubIdentityScope, GitHubOAuthRecord } from "../agents/github-oauth-records.js";
 import type { GitHubToolAccount } from "../agents/github-tool-account.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 
 export const NOW = Date.parse("2026-08-19T12:00:00.000Z");
@@ -32,7 +32,7 @@ export function identity(profileId: string, options: { oauth?: boolean; author?:
 export function configForScope(
   scope: GitHubIdentityScope,
   selected?: GitHubToolIdentityConfig,
-): AurotroneConfig {
+): MaxConfig {
   const tools = selected ? { github: selected } : {};
   return {
     tools: scope === "system" ? tools : { github: identity(OTHER_PROFILE) },
@@ -41,11 +41,11 @@ export function configForScope(
 }
 
 export function configWithSelectedIdentity(
-  config: AurotroneConfig,
+  config: MaxConfig,
   scope: GitHubIdentityScope,
   agentId: string,
   nextIdentity: GitHubToolIdentityConfig,
-): AurotroneConfig {
+): MaxConfig {
   const next = structuredClone(config);
   const owner = scope === "system" ? next : (((next.agents ??= {}).entries ??= {})[agentId] ??= {});
   (owner.tools ??= {}).github = structuredClone(nextIdentity);

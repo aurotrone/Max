@@ -5,17 +5,17 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 RUN_ID="$(node -p 'require("node:crypto").randomUUID()')"
-IMAGE_NAME="${AUROTRONE_CONTAINER_IMAGE_UPGRADE_IMAGE:-aurotrone-container-image-upgrade:local}"
+IMAGE_NAME="${MAX_CONTAINER_IMAGE_UPGRADE_IMAGE:-max-container-image-upgrade:local}"
 ARTIFACTS="$ROOT_DIR/.artifacts/docker-tests/container-image-upgrade-$RUN_ID"
 mkdir -p "$ARTIFACTS"
 CONTAINERS=()
 ACTIVE_HELPER=""
 VOLUMES=()
-LABEL="org.aurotrone.e2e.run"
+LABEL="org.max.e2e.run"
 cleanup() {
   local result=$?
   trap - EXIT
@@ -60,7 +60,7 @@ node "$ROOT_DIR/scripts/e2e/lib/container-image-upgrade/assert-launch.mjs" "$ART
 IMAGE_ID="$(docker_e2e_docker_cmd image inspect -f '{{.Id}}' "$IMAGE_NAME")"
 
 for cell in default compose unsafe; do
-  name="aurotrone-image-upgrade-$RUN_ID-$cell"
+  name="max-image-upgrade-$RUN_ID-$cell"
   volume="$name-state"
   if docker_e2e_docker_cmd volume inspect "$volume" >/dev/null 2>&1; then
     echo "Refusing preexisting fixture volume $volume" >&2
@@ -69,16 +69,16 @@ for cell in default compose unsafe; do
   docker_e2e_docker_cmd volume create --label "$LABEL=$RUN_ID" "$volume" >/dev/null
   VOLUMES+=("$volume")
   mounts=(
-    -v "$volume:/home/node/.aurotrone"
+    -v "$volume:/home/node/.max"
     -v "$ROOT_DIR/scripts/e2e/lib/container-image-upgrade/fixture.mjs:/proof/scripts/e2e/lib/container-image-upgrade/fixture.mjs:ro"
     -v "$ROOT_DIR/scripts/lib/sqlite-transcript-payload.mjs:/proof/scripts/lib/sqlite-transcript-payload.mjs:ro"
     -v "$SOURCE_ROOT/test/fixtures/state-corpus/2026.9.2:/proof/state-corpus/2026.9.2:ro"
   )
   environment=(
-    -e HOME=/home/node -e AUROTRONE_STATE_DIR=/home/node/.aurotrone
-    -e AUROTRONE_CONFIG_PATH=/home/node/.aurotrone/aurotrone.json
-    -e "AUROTRONE_GATEWAY_TOKEN=synthetic-container-$RUN_ID"
-    -e AUROTRONE_DISABLE_BONJOUR=1 -e AUROTRONE_DISABLE_BUNDLED_PLUGINS=1
+    -e HOME=/home/node -e MAX_STATE_DIR=/home/node/.max
+    -e MAX_CONFIG_PATH=/home/node/.max/Max.json
+    -e "MAX_GATEWAY_TOKEN=synthetic-container-$RUN_ID"
+    -e MAX_DISABLE_BONJOUR=1 -e MAX_DISABLE_BUNDLED_PLUGINS=1
   )
 
   helper="$name-seed"

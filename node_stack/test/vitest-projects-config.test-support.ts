@@ -27,12 +27,12 @@ export async function listVitestConfigTestFiles(
 ): Promise<string[]> {
   const config =
     typeof configPath === "string"
-      ? await withEnvAsync({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }, async () => {
+      ? await withEnvAsync({ MAX_VITEST_INCLUDE_FILE: includeFile }, async () => {
           const previousArgv = process.argv;
           process.argv = [previousArgv[0] ?? "node", previousArgv[1] ?? "vitest"];
           try {
             const configUrl = pathToFileURL(path.resolve(process.cwd(), configPath));
-            configUrl.searchParams.set("aurotrone-vitest-ownership-audit", String(configImportId++));
+            configUrl.searchParams.set("max-vitest-ownership-audit", String(configImportId++));
             const mod = (await import(configUrl.href)) as Record<string, unknown>;
             const defaultConfig = (mod.default ?? {}) as VitestConfig;
             const factory = Object.entries(mod).find(
@@ -84,7 +84,7 @@ export async function auditFullSuiteTestFileOwnership(): Promise<{
         !file.includes(".e2e.test.") &&
         !file.startsWith("test/fixtures/") &&
         !file.startsWith("scripts/control-ui-retention/") &&
-        !file.startsWith("crates/aurotrone-iroh-node/") &&
+        !file.startsWith("crates/max-iroh-node/") &&
         file !== "src/gateway/gateway.test.ts",
     )
     .toSorted((left, right) => left.localeCompare(right));

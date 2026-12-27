@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "max/plugin-sdk/ssrf-runtime";
+import { withFetchPreconnect, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { beginAppRegistration, pollAppRegistration, printQrCode } from "./app-registration.js";
 import { readRequestBody, stripDispatcher, writeOversizedJson } from "./http.test-support.js";
@@ -11,7 +11,7 @@ const { renderQrTerminalMock } = vi.hoisted(() => ({
   renderQrTerminalMock: vi.fn(async () => "terminal-qr"),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({
+vi.mock("max/plugin-sdk/media-runtime", () => ({
   renderQrTerminal: renderQrTerminalMock,
 }));
 

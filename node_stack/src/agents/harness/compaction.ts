@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
   assertProviderAuthAuthority,
@@ -77,7 +77,7 @@ function runtimePlanRequiresHostApiKey(plan?: AgentRuntimeAuthPlan): boolean {
 }
 
 function unsupportedHarnessCompaction(harnessId: string): EmbeddedAgentCompactResult | undefined {
-  return harnessId === "aurotrone"
+  return harnessId === "max"
     ? undefined
     : {
         ok: false,
@@ -552,7 +552,7 @@ async function maybeCompactAgentHarnessSessionInGeneration(
     }
     if (
       nativeToolPolicyRestricted &&
-      harness.id !== "aurotrone" &&
+      harness.id !== "max" &&
       harness.conversationToolPolicySupport !== "exact"
     ) {
       throw new Error(

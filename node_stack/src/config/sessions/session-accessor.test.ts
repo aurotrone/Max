@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
@@ -20,20 +20,20 @@ import {
   type SessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  isAurotroneAgentDatabaseOpen,
-  listAurotroneRegisteredAgentDatabases,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  isMaxAgentDatabaseOpen,
+  listMaxRegisteredAgentDatabases,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   deliveryContextFromSession,
   sessionDeliveryRoute,
 } from "../../utils/delivery-context.read.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { contextBudgetStatusFixture } from "./context-budget.test-support.js";
 import {
   applySessionEntryReplacements as replaceEntries,
@@ -92,7 +92,7 @@ const tempDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "aurotrone-session-accessor-",
+  "max-session-accessor-",
 );
 
 describe("session accessor seam", () => {
@@ -211,11 +211,11 @@ describe("session accessor seam", () => {
       resolveSqliteTargetFromSessionStorePath(storePath, { agentId }).path,
       "session database path",
     );
-    return openAurotroneAgentDatabase({ agentId, path: databasePath });
+    return openMaxAgentDatabase({ agentId, path: databasePath });
   }
 
   const sqlRow = (
-    database: ReturnType<typeof openAurotroneAgentDatabase>,
+    database: ReturnType<typeof openMaxAgentDatabase>,
     sql: string,
     ...values: (string | number)[]
   ) => database.db.prepare(sql).get(...values);
@@ -434,7 +434,7 @@ describe("session accessor seam", () => {
         patchSessionEntryTarget(lifecycleTarget("agent:main:work", storeKeys), () => ({
           label: "patched alias",
         })),
-      ).rejects.toThrow("aurotrone doctor --fix");
+      ).rejects.toThrow("max doctor --fix");
     }
     await deleteLifecycle({ ...lifecycleTarget("agent:main:main"), archiveTranscript: false });
     await patchSessionEntryTarget(lifecycleTarget("agent:main:work"), () => ({ label: "patched" }));
@@ -445,7 +445,7 @@ describe("session accessor seam", () => {
     const scope = agentScope("agent:main:child");
     for (const entry of [{ parentSessionKey: "Agent:Main:Parent " }, { spawnedBy: " " }]) {
       await expect(replaceEntry(scope, makeEntry("child", 10, entry))).rejects.toThrow(
-        "aurotrone doctor --fix",
+        "max doctor --fix",
       );
     }
     expect(readEntry(scope)).toBeUndefined();
@@ -467,7 +467,7 @@ describe("session accessor seam", () => {
         sessionKey: "global",
       };
       await seed(storedScope, `${storeOwner}-session`, { label: "original owner label" }, 1);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { store: sharedStorePath, scope: "global" },
         agents: {
           entries: { research: {}, ops: {} },
@@ -503,7 +503,7 @@ describe("session accessor seam", () => {
       const scope = {
         agentId: "main",
         ...(source === "default store"
-          ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }
+          ? { env: { ...process.env, MAX_STATE_DIR: stateDir } }
           : { storePath, sessionStore: {} }),
         sessionId: "old-default-rotate",
         sessionKey: "agent:main:default-rotate",
@@ -565,12 +565,12 @@ describe("session accessor seam", () => {
   it("does not create database state for rejected memory-only transcript turns", async () => {
     for (const source of ["sessionStore", "sessionEntry"] as const) {
       const stateDir = path.join(tempDir, `rejected-memory-only-${source}`);
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const agentId = "main";
       const sessionKey = `agent:main:rejected-memory-only-${source}`;
       const sessionId = `rejected-memory-only-${source}`;
       const memoryStorePath = path.join(stateDir, "agents", agentId, "sessions", "sessions.json");
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env });
+      const databasePath = resolveMaxAgentSqlitePath({ agentId, env });
       const sessionEntry: SessionEntry = { sessionId, updatedAt: Date.now() };
       const memorySource =
         source === "sessionStore"
@@ -592,8 +592,8 @@ describe("session accessor seam", () => {
 
       expect(result).toMatchObject({ messages: [] });
       expect(fs.existsSync(databasePath)).toBe(false);
-      expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
-      expect(listAurotroneRegisteredAgentDatabases({ env })).toEqual([]);
+      expect(isMaxAgentDatabaseOpen(databasePath)).toBe(false);
+      expect(listMaxRegisteredAgentDatabases({ env })).toEqual([]);
     }
   });
 
@@ -696,7 +696,7 @@ describe("session accessor seam", () => {
       ),
     ).rejects.toMatchObject({ code: "SESSION_CANONICAL_KEY_MIGRATION_REQUIRED" });
     const insertRawEntry = async (sessionKey: string, sessionId: string, updatedAt: number) => {
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const database = openDatabase("ops");
       database.db
         .prepare(
@@ -704,7 +704,7 @@ describe("session accessor seam", () => {
         )
         .run(sessionKey, sessionId, JSON.stringify({ sessionId, updatedAt }), updatedAt);
       markCanonicalSessionValidationPending(database, [sessionKey]);
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     };
     for (const [storedKey, canonicalKey] of [
       ["agent:ops:padded ", "agent:ops:padded"],
@@ -716,13 +716,13 @@ describe("session accessor seam", () => {
       await expect(
         seed({ agentId: "ops", sessionKey: canonicalKey, storePath }, "new-session"),
       ).rejects.toMatchObject({ code: "SESSION_CANONICAL_KEY_MIGRATION_REQUIRED" });
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       const canonicalSessionId = `${canonicalKey}-canonical-session`;
       await insertRawEntry(canonicalKey, canonicalSessionId, 6);
       expect(() => readEntry({ agentId: "ops", sessionKey: canonicalKey, storePath })).toThrow(
-        "aurotrone doctor --fix",
+        "max doctor --fix",
       );
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     }
   });
 
@@ -1377,7 +1377,7 @@ describe("session accessor seam", () => {
           {
             message:
               index === 1
-                ? Object.assign({}, message, { __aurotrone: { runId: "run-ordered-turn" } })
+                ? Object.assign({}, message, { __max: { runId: "run-ordered-turn" } })
                 : message,
             messageId: result.messages[index]?.messageId,
             messageSeq: index + 2,

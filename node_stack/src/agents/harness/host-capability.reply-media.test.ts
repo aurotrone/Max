@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import * as mediaMime from "@aurotrone/media-core/mime";
+import * as mediaMime from "@max/media-core/mime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import { saveMediaBuffer } from "../../media/store.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { ensureSandboxWorkspaceForSession } from "../sandbox/context.js";
 import {
   buildEmbeddedRunnerAssistant,
@@ -14,11 +14,11 @@ import {
 } from "../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { createAdmittedHostCapabilityTestFixture } from "./host-capability.test-support.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let host: Awaited<ReturnType<typeof createAdmittedHostCapabilityTestFixture>> | undefined;
 beforeEach(async () => {
   host = undefined;
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   try {

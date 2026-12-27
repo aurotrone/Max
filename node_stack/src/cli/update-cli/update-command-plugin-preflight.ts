@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { collectConfiguredNpmPluginTargets } from "../../commands/doctor/shared/missing-configured-plugin-install.targets.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveNpmSpecMetadata } from "../../infra/install-source-utils.js";
@@ -34,7 +34,7 @@ function incompatibleRequirement(
     minHostVersion: install?.minHostVersion,
     allowLegacyBareSemver: installed,
   });
-  return !host.ok && host.kind === "incompatible" ? `Aurotrone ${host.requirement.raw}` : undefined;
+  return !host.ok && host.kind === "incompatible" ? `Max ${host.requirement.raw}` : undefined;
 }
 
 export async function preflightConfiguredNpmPluginTargets(
@@ -67,7 +67,7 @@ export async function preflightConfiguredNpmPluginTargets(
         const manifest = record?.installPath
           ? readInstalledPackageManifest(record.installPath)
           : undefined;
-        const requirement = incompatibleRequirement(manifest?.aurotrone, targetVersion, true);
+        const requirement = incompatibleRequirement(manifest?.max, targetVersion, true);
         if (!requirement || typeof manifest?.version !== "string") {
           continue;
         }
@@ -89,7 +89,7 @@ export async function preflightConfiguredNpmPluginTargets(
                 : resolution.error;
           } else {
             const candidateRequirement = incompatibleRequirement(
-              resolution.metadata.packageAurotrone,
+              resolution.metadata.packageMax,
               targetVersion,
             );
             if (!candidateRequirement) {

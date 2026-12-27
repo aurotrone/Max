@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatErrorMessage } from "../infra/errors.js";
 
 type SystemAgentInferenceStage = "agent-turn" | "planner" | "conversation";
@@ -13,7 +13,7 @@ type SystemAgentInferenceGuidance =
 
 const INFERENCE_GUIDANCE: Record<SystemAgentInferenceGuidance, string> = {
   setup:
-    "Aurotrone could not reach working inference. Run `aurotrone onboard` on the machine running Aurotrone to reconnect — it live-tests the route before saving it. Then try again.",
+    "Max could not reach working inference. Run `max onboard` on the machine running Max to reconnect — it live-tests the route before saving it. Then try again.",
   retry:
     "The inference request failed or returned no usable reply. Try again; if it persists, check the model runtime logs.",
   timeout:
@@ -23,9 +23,9 @@ const INFERENCE_GUIDANCE: Record<SystemAgentInferenceGuidance, string> = {
   "runtime-unavailable":
     "The prepared inference runtime became unavailable or was superseded during this turn. Try again; if it persists, check the model runtime logs.",
   "route-changed":
-    "The verified inference route changed or could not be reverified during this turn. Start a new Aurotrone conversation to verify the current route.",
+    "The verified inference route changed or could not be reverified during this turn. Start a new Max conversation to verify the current route.",
   "compatible-route":
-    "The configured CLI runtime cannot enforce Aurotrone's tool restrictions. Select a compatible model/runtime route and try again.",
+    "The configured CLI runtime cannot enforce Max's tool restrictions. Select a compatible model/runtime route and try again.",
 };
 const INFERENCE_FAILURE_SUMMARY_MAX_CHARS = 300;
 

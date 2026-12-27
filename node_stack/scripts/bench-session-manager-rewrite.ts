@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { SessionManager } from "../src/agents/sessions/session-manager.js";
 import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
-await withAurotroneTestState({ label: "session-rewrite" }, async (state) => {
+await withMaxTestState({ label: "session-rewrite" }, async (state) => {
   const scope = {
     agentId: "main",
     sessionId: "rewrite",

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import {
@@ -13,8 +13,8 @@ import {
 } from "../infra/device-pairing.js";
 import { loadApnsRegistration, registerApnsRegistration } from "../infra/push-apns.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { pruneSupersededSilentPairingsAfterApproval } from "./device-pairing-prune.js";
 import {
@@ -37,7 +37,7 @@ import {
 import { bindDeviceWorkerReconciliation } from "./worker-environments/device-provider.js";
 
 const pairingStateDirs: string[] = [];
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-gateway-pairing-prune-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-gateway-pairing-prune-" });
 
 type PruneContext = Parameters<typeof pruneSupersededSilentPairingsAfterApproval>[0]["context"];
 
@@ -103,7 +103,7 @@ async function pairSilentDevice(baseDir: string, deviceId: string, roles = ["ope
 
 async function makeStateDir() {
   const baseDir = await suiteRootTracker.make("case");
-  vi.stubEnv("AUROTRONE_STATE_DIR", baseDir);
+  vi.stubEnv("MAX_STATE_DIR", baseDir);
   pairingStateDirs.push(baseDir);
   return baseDir;
 }
@@ -113,7 +113,7 @@ const registerApns = (baseDir: string, nodeId: string) =>
     baseDir,
     transport: "direct",
     token: "ABCD1234ABCD1234ABCD1234ABCD1234",
-    topic: "ai.aurotrone.ios",
+    topic: "ai.max.ios",
     environment: "sandbox",
   });
 const prune = async (context: ReturnType<typeof createPruneContext>, deviceId = "cli-anchor") => {
@@ -130,8 +130,8 @@ describe("pruneSupersededSilentPairingsAfterApproval", () => {
 
   afterAll(async () => {
     for (const stateDir of pairingStateDirs) {
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: stateDir }),
       );
     }
     await suiteRootTracker.cleanup();

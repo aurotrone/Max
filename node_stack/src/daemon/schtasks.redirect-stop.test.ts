@@ -55,17 +55,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 it("refuses shortened argv from an unquoted redirect expansion during restart", async () => {
-  await withWindowsEnv("aurotrone-win-redirect-", async ({ env }) => {
+  await withWindowsEnv("max-win-redirect-", async ({ env }) => {
     const commandLine =
-      '"C:\\Program Files\\nodejs\\node.exe" "C:\\Aurotrone\\gateway.js" gateway --port 18789';
+      '"C:\\Program Files\\nodejs\\node.exe" "C:\\Max\\gateway.js" gateway --port 18789';
     const scriptPath = resolveTaskScriptPath(env);
     await fs.mkdir(path.dirname(scriptPath), { recursive: true });
     await fs.writeFile(
       scriptPath,
       [
         "@echo off",
-        'set "AUROTRONE_TEST_LOG_PATH=C:\\Logs\\gateway output.log"',
-        `${commandLine} < NUL >> %AUROTRONE_TEST_LOG_PATH% 2>&1`,
+        'set "MAX_TEST_LOG_PATH=C:\\Logs\\gateway output.log"',
+        `${commandLine} < NUL >> %MAX_TEST_LOG_PATH% 2>&1`,
       ].join("\r\n"),
     );
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");

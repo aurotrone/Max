@@ -1,5 +1,5 @@
 import os from "node:os";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { runExec } from "../process/exec.js";
 
 let cachedPromise: Promise<string> | null = null;
@@ -18,7 +18,7 @@ async function tryScutil(key: "ComputerName" | "LocalHostName") {
 
 function fallbackHostName() {
   const trimmed = normalizeNullableString(os.hostname()) ?? "";
-  return trimmed.replace(/\.local$/i, "") || "aurotrone";
+  return trimmed.replace(/\.local$/i, "") || "max";
 }
 
 export async function getMachineDisplayName(): Promise<string> {

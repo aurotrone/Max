@@ -40,7 +40,7 @@ describe("gateway stale install errors", () => {
   it.each(["ERR_MODULE_NOT_FOUND", "ENOENT"])(
     "turns an own runtime %s into restart guidance",
     async (code) => {
-      vi.stubEnv("AUROTRONE_PROFILE", "sd1");
+      vi.stubEnv("MAX_PROFILE", "sd1");
       const missingChunk = fileURLToPath(
         new URL("../../dist/missing-own-chunk.js", import.meta.url),
       );
@@ -56,17 +56,17 @@ describe("gateway stale install errors", () => {
 
       expectUnavailable(respond, {
         retryable: false,
-        message: expect.stringContaining("aurotrone --profile sd1 gateway restart"),
+        message: expect.stringContaining("max --profile sd1 gateway restart"),
         details: {
           code: "STALE_INSTALL",
-          restartCommand: "aurotrone --profile sd1 gateway restart",
+          restartCommand: "max --profile sd1 gateway restart",
         },
       });
     },
   );
 
-  it("does not rewrite a missing module outside the Aurotrone install", async () => {
-    const outsideInstall = path.join(path.parse(process.cwd()).root, "outside-aurotrone/missing.js");
+  it("does not rewrite a missing module outside the Max install", async () => {
+    const outsideInstall = path.join(path.parse(process.cwd()).root, "outside-max/missing.js");
     const error = moduleNotFoundError(outsideInstall);
     const respond = vi.fn();
 

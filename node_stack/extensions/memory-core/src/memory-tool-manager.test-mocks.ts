@@ -2,8 +2,8 @@ import type {
   MemoryReadResult,
   MemorySearchDeadlineControlOptions,
   MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import type { MemorySearchRuntimeDebug } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import type { MemorySearchRuntimeDebug } from "max/plugin-sdk/memory-core-host-runtime-files";
 import { vi } from "vitest";
 import type { getMemorySearchManager } from "./tools.runtime.js";
 

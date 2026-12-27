@@ -30,7 +30,7 @@ import { createMockPluginRegistry } from "../../../plugins/hooks.test-helpers.js
 import { withSessionTurn } from "../../../sessions/session-controller.admission.js";
 import * as lifecycle from "../../../sessions/session-controller.lifecycle.js";
 import { trackAsyncWork } from "../../../shared/async-work-scope.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import { prepareAgentRunTerminalReply } from "../../agent-run-terminal-reply.js";
@@ -40,7 +40,7 @@ import {
   registerTestEmbeddedRun as attachRun,
   createEmbeddedRunHandle,
 } from "../../embedded-agent-runner/runs.test-support.js";
-import { createAurotroneToolsAsync } from "../../aurotrone-tools.js";
+import { createMaxToolsAsync } from "../../max-tools.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import * as records from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -112,7 +112,7 @@ function registration(runId: string, sessionKey: string, task = "original") {
   });
 }
 async function subagentsTool(config = getRuntimeConfig(), agentSessionKey = "agent:main:main") {
-  const tools = await createAurotroneToolsAsync({
+  const tools = await createMaxToolsAsync({
     config,
     agentSessionKey,
     workspaceDir: fixture.stateDir,
@@ -234,8 +234,8 @@ it("keeps the child's streamed partial when its parent cancels it through subage
       expect.arrayContaining([
         expect.objectContaining({
           message: expect.objectContaining({
-            aurotroneDisplayContent: [{ type: "text", text }],
-            aurotroneAbort: { aborted: true, origin: "rpc", runId },
+            maxDisplayContent: [{ type: "text", text }],
+            maxAbort: { aborted: true, origin: "rpc", runId },
           }),
         }),
       ]),
@@ -312,7 +312,7 @@ it.each(["caller admission", "session generation", "session rotation"] as const)
 it.each(["same-ID replacement", "cold hydration"] as const)(
   "preserves registered Stop selection across %s",
   async (kind) =>
-    withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+    withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
       const runId = "replace-during-control-preparation";
       const sessionKey = `agent:main:subagent:${runId}`;
       seedSession(sessionKey, { lifecycleRevision: "same-session" });
@@ -386,13 +386,13 @@ it.each([
   "subagent caller with cross-agent key",
   "earlier success",
 ] as const)("settles registered runId Stop for an %s native child", async (kind) =>
-  withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+  withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
     const runId = `native-run-stop-${kind.replaceAll(" ", "-")}`;
     const siblingId = `${runId}-untouched`;
     const missingStore = kind === "queued without child store";
     const queued = kind === "queued" || missingStore;
     const registryOnly = kind === "unattached";
-    const missingPath = resolveAurotroneAgentSqlitePath({ agentId: "missing" });
+    const missingPath = resolveMaxAgentSqlitePath({ agentId: "missing" });
     const key = (id: string) =>
       `agent:${missingStore && id === runId ? "missing" : "main"}:subagent:${id}`;
     const capacityOwner = `${runId}-capacity`;

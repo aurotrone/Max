@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveChannelAccountKey,
   type ChannelAccountKeyPolicy,
@@ -20,7 +20,7 @@ type ChannelSectionBase = Record<string, unknown> & {
 };
 
 export function readChannelConfigSection(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelKey: string,
 ): ChannelSectionBase | undefined {
   const section = (cfg.channels as Record<string, unknown> | undefined)?.[channelKey];
@@ -44,13 +44,13 @@ function resolveSetupAccountKey(
 }
 
 export function applyAccountNameToChannelSection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   accountId: string;
   name?: string;
   alwaysUseAccounts?: boolean;
-}): AurotroneConfig {
+}): MaxConfig {
   const trimmed = params.name?.trim();
   if (!trimmed) {
     return params.cfg;
@@ -77,11 +77,11 @@ export function applyAccountNameToChannelSection(params: {
 }
 
 export function migrateBaseNameToDefaultAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   alwaysUseAccounts?: boolean;
-}): AurotroneConfig {
+}): MaxConfig {
   if (params.alwaysUseAccounts) {
     return params.cfg;
   }
@@ -104,7 +104,7 @@ export function migrateBaseNameToDefaultAccount(params: {
 
 export function prepareScopedSetupConfig(
   params: Parameters<typeof applyAccountNameToChannelSection>[0] & { migrateBaseName?: boolean },
-): AurotroneConfig {
+): MaxConfig {
   const namedConfig = applyAccountNameToChannelSection(params);
   if (!params.migrateBaseName || normalizeAccountId(params.accountId) === DEFAULT_ACCOUNT_ID) {
     return namedConfig;
@@ -116,12 +116,12 @@ export function prepareScopedSetupConfig(
 }
 
 export function applySetupAccountConfigPatch(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   accountId: string;
   patch: Record<string, unknown>;
-}): AurotroneConfig {
+}): MaxConfig {
   return patchScopedAccountConfig(params);
 }
 
@@ -229,7 +229,7 @@ export function createEnvPatchedAccountSetupAdapter(
 }
 
 export function patchScopedAccountConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   accountId: string;
@@ -239,7 +239,7 @@ export function patchScopedAccountConfig(params: {
   ensureChannelEnabled?: boolean;
   ensureAccountEnabled?: boolean;
   scopeDefaultToAccounts?: boolean;
-}): AurotroneConfig {
+}): MaxConfig {
   const accountId = normalizeAccountId(params.accountId);
   const base = readChannelConfigSection(params.cfg, params.channelKey);
   const ensureChannelEnabled = params.ensureChannelEnabled ?? true;
@@ -320,10 +320,10 @@ function resolveSingleAccountPromotionTarget(params: {
 }
 
 export function moveSingleAccountChannelSectionToDefaultAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   setupSurface?: ChannelSetupAdapter | ChannelSetupPromotionSurface;
-}): AurotroneConfig {
+}): MaxConfig {
   const base = readChannelConfigSection(params.cfg, params.channelKey);
   if (!base) {
     return params.cfg;

@@ -17,13 +17,13 @@ import {
   readAgentDatabaseCorruption,
 } from "./agent-database-admission.js";
 import { withArtifactPreservingStateReads } from "./artifact-preserving-state-reads.js";
-import { seedLegacyAgentFixture } from "./aurotrone-agent-db.test-support.js";
+import { seedLegacyAgentFixture } from "./max-agent-db.test-support.js";
 import {
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./aurotrone-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "./max-schema-versions.js";
+import { MAX_STATE_SCHEMA_SQL } from "./max-state-schema.js";
 import {
   discoverDatabases,
   hasLegacyStateSources,
@@ -44,14 +44,14 @@ it.each(["external", "logs", "tmp", "npm", "node_modules", "git-install", "deep"
     const agentId = ["external", "deep", "symlink"].includes(layout) ? "main" : layout;
     const file =
       layout === "external"
-        ? path.join(outside, "aurotrone-agent.sqlite")
+        ? path.join(outside, "max-agent.sqlite")
         : path.join(
             root,
             "agents",
             agentId,
             "agent",
             ...(layout === "deep" ? ["a", "b"] : []),
-            "aurotrone-agent.sqlite",
+            "max-agent.sqlite",
           );
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (layout === "symlink") {
@@ -60,30 +60,30 @@ it.each(["external", "logs", "tmp", "npm", "node_modules", "git-install", "deep"
     }
     {
       using db = new DatabaseSync(file);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+      db.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
     }
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
-    const env = { AUROTRONE_STATE_DIR: root };
+    const env = { MAX_STATE_DIR: root };
     {
       using db = new DatabaseSync(shared);
-      db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+      db.exec(MAX_STATE_SCHEMA_SQL);
+      db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
       db.prepare("INSERT INTO agent_databases VALUES (?, ?, ?, 1, 0)").run(
         agentId,
         file,
-        AUROTRONE_AGENT_SCHEMA_VERSION,
+        MAX_AGENT_SCHEMA_VERSION,
       );
     }
     await preflightStateUpgrade(env, {});
     {
       using db = new DatabaseSync(shared);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1}`);
+      db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1}`);
     }
     await preflightStateUpgrade(env, {});
     {
       using db = new DatabaseSync(file);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1}`);
+      db.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1}`);
     }
     await preflightStateUpgrade(env, {});
     {
@@ -106,12 +106,12 @@ it.each(["closed", "empty-wal", "live"])(
   "inventories a %s WAL database without changing source artifacts",
   async (mode) => {
     const root = dirs.make("state-boundary-wal-");
-    const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const file = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const writer = new DatabaseSync(file);
     try {
       writer.exec("PRAGMA journal_mode = WAL");
-      writer.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1}`);
+      writer.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1}`);
       if (mode !== "live") {
         writer.close();
         if (mode === "empty-wal") {
@@ -129,14 +129,14 @@ it.each(["closed", "empty-wal", "live"])(
         );
       const before = artifacts();
       const { targets } = await withArtifactPreservingStateReads(() =>
-        discoverDatabases(root, {}, { AUROTRONE_STATE_DIR: root }),
+        discoverDatabases(root, {}, { MAX_STATE_DIR: root }),
       );
       expect(targets).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             kind: "agent",
             path: file,
-            version: AUROTRONE_AGENT_SCHEMA_VERSION - 1,
+            version: MAX_AGENT_SCHEMA_VERSION - 1,
           }),
         ]),
       );
@@ -151,17 +151,17 @@ it.each(["closed", "empty-wal", "live"])(
 
 it("inspects current stores on ordinary boot without allocating a private whole-file image", async () => {
   const root = dirs.make("state-boundary-current-");
-  const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const file = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   {
     using db = new DatabaseSync(file);
-    db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+    db.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
   }
   const prepare = vi.spyOn(sqliteSource, "prepareSqliteReadOnlyLocation");
-  const { targets } = await discoverDatabases(root, {}, { AUROTRONE_STATE_DIR: root });
+  const { targets } = await discoverDatabases(root, {}, { MAX_STATE_DIR: root });
   expect(targets).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ path: file, version: AUROTRONE_AGENT_SCHEMA_VERSION }),
+      expect.objectContaining({ path: file, version: MAX_AGENT_SCHEMA_VERSION }),
     ]),
   );
   expect(prepare).not.toHaveBeenCalled();
@@ -169,14 +169,14 @@ it("inspects current stores on ordinary boot without allocating a private whole-
 
 function seedCorruptAgentStore(prefix: string) {
   const root = dirs.make(prefix);
-  const env = { AUROTRONE_STATE_DIR: root };
-  const healthy = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
-  const corrupt = path.join(root, "agents", "beta", "agent", "aurotrone-agent.sqlite");
+  const env = { MAX_STATE_DIR: root };
+  const healthy = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
+  const corrupt = path.join(root, "agents", "beta", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(healthy), { recursive: true });
   fs.mkdirSync(path.dirname(corrupt), { recursive: true });
   {
     using db = new DatabaseSync(healthy);
-    db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+    db.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
   }
   fs.writeFileSync(corrupt, Buffer.alloc(8192, 0x5a));
   return { root, env, healthy, corrupt };
@@ -185,7 +185,7 @@ function seedCorruptAgentStore(prefix: string) {
 it("keeps update discovery strict for a corrupt agent store", async () => {
   const { root, env, corrupt } = seedCorruptAgentStore("state-boundary-strict-");
   await expect(discoverDatabases(root, {}, env)).rejects.toThrow(
-    `Cannot inspect database ${corrupt}. Stop the Gateway, back up this database and its SQLite sidecars, then run "aurotrone doctor --session-sqlite recover --session-sqlite-agent beta"`,
+    `Cannot inspect database ${corrupt}. Stop the Gateway, back up this database and its SQLite sidecars, then run "max doctor --session-sqlite recover --session-sqlite-agent beta"`,
   );
   await expect(preflightStateUpgrade(env, {})).rejects.toThrow(
     `Cannot inspect database ${corrupt}`,
@@ -209,7 +209,7 @@ it("skips a corrupt agent store at Gateway start with one typed refusal", async 
       agentId: "beta",
       reason: expect.stringContaining(`database ${corrupt} is corrupt`),
       repairHint: expect.stringContaining(
-        "aurotrone doctor --session-sqlite recover --session-sqlite-agent beta",
+        "max doctor --session-sqlite recover --session-sqlite-agent beta",
       ),
     }),
   ]);
@@ -221,18 +221,18 @@ function openCurrentStores(root: string, sql: string) {
   function open(id: string) {
     const file =
       id === "state"
-        ? path.join(root, "state", "aurotrone.sqlite")
-        : path.join(root, "agents", id, "agent", "aurotrone-agent.sqlite");
-    const version = id === "state" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION;
+        ? path.join(root, "state", "max.sqlite")
+        : path.join(root, "agents", id, "agent", "max-agent.sqlite");
+    const version = id === "state" ? MAX_STATE_SCHEMA_VERSION : MAX_AGENT_SCHEMA_VERSION;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const db = new DatabaseSync(file);
-    db.exec(`${sql}; ${id === "state" ? AUROTRONE_STATE_SCHEMA_SQL : ""}`);
+    db.exec(`${sql}; ${id === "state" ? MAX_STATE_SCHEMA_SQL : ""}`);
     db.exec(`PRAGMA user_version = ${version}`);
     return { file, db, version };
   }
   const state = open("state");
   const main = open("main");
-  const catalogs = [state, main, open("aurotrone"), open("crestodian")];
+  const catalogs = [state, main, open("max"), open("crestodian")];
   return {
     state,
     main,
@@ -249,7 +249,7 @@ it("skips a corrupt legacy main auth source at Gateway start beside a fresh agen
     .run(JSON.stringify({ location: "legacy-main" }));
   stores.forEach((db) => db.close());
   fs.writeFileSync(main.file, Buffer.alloc(4096, "X"));
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const config = { agents: { entries: { main: {}, pending: {} } } };
   await expect(discoverDatabases(root, config, env)).rejects.toThrow("Cannot inspect database");
   const { targets } = await discoverDatabases(root, config, env, { skipCorruptAgentStores: true });
@@ -267,10 +267,10 @@ it("keeps a moved main agent available when its old default auth store is corrup
     .run(JSON.stringify({ location: "legacy-main" }));
   stores.forEach((db) => db.close());
   const movedDir = path.join(root, "moved-main");
-  seedAgentStore(path.join(movedDir, "aurotrone-agent.sqlite"));
+  seedAgentStore(path.join(movedDir, "max-agent.sqlite"));
   seedAgentStore(main.file, true);
   const leftover = fs.readFileSync(main.file);
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const config = {
     session: { store: path.join(root, "moved-sessions", "{agentId}.sqlite") },
     agents: { entries: { main: { agentDir: movedDir }, pending: {} } },
@@ -305,7 +305,7 @@ it("inventories live stores in place during the update check while a writer comm
       return statSync(...args);
     }) as typeof statSync);
     const prepare = vi.spyOn(sqliteSource, "prepareSqliteReadOnlyLocation");
-    const { targets } = await preflightStateUpgrade({ AUROTRONE_STATE_DIR: root }, {});
+    const { targets } = await preflightStateUpgrade({ MAX_STATE_DIR: root }, {});
     expect(prepare).not.toHaveBeenCalled();
     expect(main.db.prepare("SELECT count(*) AS n FROM rig").get()).not.toEqual({ n: 0 });
     expect(new Map(targets.map((target) => [target.path, target.version]))).toEqual(expected);
@@ -332,7 +332,7 @@ it.each([
       CREATE TABLE auth_profile_state (state_key TEXT PRIMARY KEY, state_json TEXT NOT NULL, updated_at INTEGER NOT NULL);
       INSERT INTO auth_profile_state VALUES ('primary', '{"version":1}', 1);
     `);
-      expected.set(path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite"), 0);
+      expected.set(path.join(root, "agents", "pending", "agent", "max-agent.sqlite"), 0);
     }
     main.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 64)
     INSERT INTO rig SELECT zeroblob(4096) FROM n`);
@@ -357,7 +357,7 @@ it.each([
     expect(before.journal.length).toBeGreaterThan(0);
     const prepare = vi.spyOn(sqliteSource, "prepareSqliteReadOnlyLocation");
     const inventory = await preflightStateUpgrade(
-      { AUROTRONE_STATE_DIR: root },
+      { MAX_STATE_DIR: root },
       legacyAuthScan ? { agents: { entries: { main: {}, pending: {} } } } : {},
     );
     expect(prepare.mock.calls.filter(([file]) => file === main.file)).toHaveLength(
@@ -376,26 +376,26 @@ it.each([
 it("does not refuse an unrelated upgrade for a missing unconfigured retained registration", async () => {
   const root = dirs.make("state-boundary-missing-");
   const outside = dirs.make("state-boundary-missing-external-");
-  const shared = path.join(root, "state", "aurotrone.sqlite");
+  const shared = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(shared), { recursive: true });
   {
     using db = new DatabaseSync(shared);
-    db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-    db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1}`);
+    db.exec(MAX_STATE_SCHEMA_SQL);
+    db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1}`);
     db.prepare("INSERT INTO agent_databases VALUES ('archive', ?, ?, 1, 0)").run(
       path.join(outside, "missing.sqlite"),
-      AUROTRONE_AGENT_SCHEMA_VERSION,
+      MAX_AGENT_SCHEMA_VERSION,
     );
   }
-  await preflightStateUpgrade({ AUROTRONE_STATE_DIR: root }, {});
+  await preflightStateUpgrade({ MAX_STATE_DIR: root }, {});
 });
 
 it("refuses a missing database with unresolved journal data instead of bootstrapping over it", async () => {
   const root = dirs.make("state-boundary-orphan-");
-  const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const file = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}-journal`, "retained journal bytes");
-  await expect(preflightStateUpgrade({ AUROTRONE_STATE_DIR: root }, {})).rejects.toThrow(
+  await expect(preflightStateUpgrade({ MAX_STATE_DIR: root }, {})).rejects.toThrow(
     /incomplete.*Preserve.*restore/is,
   );
   expect(fs.readFileSync(`${file}-journal`, "utf8")).toBe("retained journal bytes");
@@ -405,14 +405,14 @@ it.each(["direct", "artifact-preserving"] as const)(
   "refuses a non-SQLite store on %s inspection",
   async (read) => {
     const root = dirs.make("state-boundary-not-sqlite-");
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     for (const bytes of ["abc", "not a database ".repeat(100)]) {
       fs.writeFileSync(shared, bytes);
-      const discover = () => discoverDatabases(root, {}, { AUROTRONE_STATE_DIR: root });
+      const discover = () => discoverDatabases(root, {}, { MAX_STATE_DIR: root });
       await expect(
         read === "direct" ? discover() : withArtifactPreservingStateReads(discover),
-      ).rejects.toThrow(`Cannot inspect database ${shared}. Run aurotrone doctor`);
+      ).rejects.toThrow(`Cannot inspect database ${shared}. Run max doctor`);
       expect(fs.readFileSync(shared, "utf8")).toBe(bytes);
     }
   },
@@ -422,18 +422,18 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
   "keeps a live reader's lock on the state database while inventorying it",
   async () => {
     const root = dirs.make("state-boundary-live-reader-");
-    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     {
       using db = new DatabaseSync(shared);
-      db.exec(`PRAGMA journal_mode = WAL; ${AUROTRONE_STATE_SCHEMA_SQL}`);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+      db.exec(`PRAGMA journal_mode = WAL; ${MAX_STATE_SCHEMA_SQL}`);
+      db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
     }
     using reader = new DatabaseSync(shared, { readOnly: true });
     reader.prepare("SELECT count(*) FROM sqlite_master").get();
     const held = [{ length: 510, pid: process.pid, start: 1073741826, type: "read" }];
     expect(readMainDatabasePosixLocks(shared)).toEqual(held);
-    await discoverDatabases(root, {}, { AUROTRONE_STATE_DIR: root });
+    await discoverDatabases(root, {}, { MAX_STATE_DIR: root });
     expect(readMainDatabasePosixLocks(shared)).toEqual(held);
   },
 );
@@ -442,12 +442,12 @@ it.each(["missing", "zero-byte", "uninitialized", "current-state"] as const)(
   "omits %s fresh catalogs from a schema-only upgrade inventory",
   async (layout) => {
     const root = dirs.make("state-boundary-fresh-");
-    const shared = path.join(root, "state", "aurotrone.sqlite");
-    const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
+    const agent = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     {
       using database = new DatabaseSync(agent);
-      database.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1}`);
+      database.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1}`);
     }
     if (layout !== "missing") {
       fs.mkdirSync(path.dirname(shared), { recursive: true });
@@ -457,7 +457,7 @@ it.each(["missing", "zero-byte", "uninitialized", "current-state"] as const)(
         using database = new DatabaseSync(shared);
         database.exec(
           layout === "current-state"
-            ? `${AUROTRONE_STATE_SCHEMA_SQL}; PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`
+            ? `${MAX_STATE_SCHEMA_SQL}; PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`
             : "CREATE TABLE unrelated (value TEXT)",
         );
       }
@@ -465,26 +465,26 @@ it.each(["missing", "zero-byte", "uninitialized", "current-state"] as const)(
     const { targets } = await discoverDatabases(
       root,
       { agents: { entries: { main: {}, pending: {} } } },
-      { AUROTRONE_STATE_DIR: root },
+      { MAX_STATE_DIR: root },
     );
     expect(targets).toEqual([
       ...(layout === "current-state"
-        ? [expect.objectContaining({ path: shared, version: AUROTRONE_STATE_SCHEMA_VERSION })]
+        ? [expect.objectContaining({ path: shared, version: MAX_STATE_SCHEMA_VERSION })]
         : []),
       expect.objectContaining({
         path: agent,
-        version: AUROTRONE_AGENT_SCHEMA_VERSION - 1,
+        version: MAX_AGENT_SCHEMA_VERSION - 1,
       }),
     ]);
     expect(
-      fs.existsSync(path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite")),
+      fs.existsSync(path.join(root, "agents", "pending", "agent", "max-agent.sqlite")),
     ).toBe(false);
   },
 );
 
 it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbox session", async () => {
   const root = dirs.make("state-boundary-session-sandbox-");
-  const agent = path.join(root, "agents", "keeper", "agent", "aurotrone-agent.sqlite");
+  const agent = path.join(root, "agents", "keeper", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(agent), { recursive: true });
   {
     using db = new DatabaseSync(agent);
@@ -498,7 +498,7 @@ it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbo
     workspaceRoot: path.join(root, "sandboxes"),
   } as const;
   const config = { agents: { entries: { keeper: { workspace, sandbox }, fresh: {} } } };
-  const inventory = () => preflightStateUpgrade({ AUROTRONE_STATE_DIR: root }, config);
+  const inventory = () => preflightStateUpgrade({ MAX_STATE_DIR: root }, config);
   const marker = (rawSessionKey: string) => {
     const { sandboxWorkspaceDir } = resolveSandboxWorkspaceLayoutPaths({
       cfg: sandbox,
@@ -508,7 +508,7 @@ it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbo
     });
     fs.mkdirSync(sandboxWorkspaceDir, { recursive: true });
     fs.writeFileSync(
-      path.join(sandboxWorkspaceDir, "aurotrone-workspace-state.json"),
+      path.join(sandboxWorkspaceDir, "max-workspace-state.json"),
       '{"version":1}',
     );
   };
@@ -516,7 +516,7 @@ it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbo
   marker("agent:keeper:removed");
   expect((await inventory()).targets.map((target) => target.path)).toEqual([agent]);
   marker("agent:keeper:stable-upgrade");
-  const fresh = path.join(root, "agents", "fresh", "agent", "aurotrone-agent.sqlite");
+  const fresh = path.join(root, "agents", "fresh", "agent", "max-agent.sqlite");
   expect((await inventory()).targets).toContainEqual(
     expect.objectContaining({ path: fresh, version: 0 }),
   );
@@ -538,7 +538,7 @@ it.each([
   const sessionsDir = path.join(root, "agents", "main", "sessions");
   fs.mkdirSync(agentDir, { recursive: true });
   if (source.startsWith("auth-rows-")) {
-    using database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
+    using database = new DatabaseSync(path.join(agentDir, "max-agent.sqlite"));
     database.exec(`
       PRAGMA user_version = ${Number(source.slice("auth-rows-".length))};
       CREATE TABLE auth_profile_store (
@@ -566,37 +566,37 @@ it.each([
   const { targets } = await discoverDatabases(
     root,
     { agents: { entries: { main: {}, pending: {} } } },
-    { AUROTRONE_STATE_DIR: root },
+    { MAX_STATE_DIR: root },
   );
   expect(targets).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         kind: "state",
-        path: path.join(root, "state", "aurotrone.sqlite"),
+        path: path.join(root, "state", "max.sqlite"),
         version: 0,
       }),
       expect.objectContaining({
         kind: "agent",
-        path: path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite"),
+        path: path.join(root, "agents", "pending", "agent", "max-agent.sqlite"),
         version: 0,
       }),
     ]),
   );
-  expect(fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(root, "state", "max.sqlite"))).toBe(false);
 });
 
 it.each(["legacy-main", "state-db"])(
   "uses %s auth ownership rather than agent-file presence for fresh catalogs",
   async (location) => {
     const root = dirs.make("state-boundary-auth-owner-");
-    const shared = path.join(root, "state", "aurotrone.sqlite");
-    const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const shared = path.join(root, "state", "max.sqlite");
+    const agent = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     {
       using database = new DatabaseSync(shared);
-      database.exec(AUROTRONE_STATE_SCHEMA_SQL);
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+      database.exec(MAX_STATE_SCHEMA_SQL);
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
       database
         .prepare("INSERT INTO config_machine_state VALUES ('auth.sharedStore', ?, 1)")
         .run(JSON.stringify({ location }));
@@ -616,7 +616,7 @@ it.each(["legacy-main", "state-db"])(
     const { targets } = await discoverDatabases(
       root,
       { agents: { entries: { main: {}, pending: {} } } },
-      { AUROTRONE_STATE_DIR: root },
+      { MAX_STATE_DIR: root },
     );
     expect(targets.some((target) => target.version === 0)).toBe(location === "legacy-main");
   },
@@ -625,25 +625,25 @@ it.each(["legacy-main", "state-db"])(
 it("inventories a state database reached through a file symlink under its locator", async () => {
   const root = dirs.make("state-boundary-db-symlink-");
   const targetDir = dirs.make("state-boundary-db-symlink-target-");
-  const realDb = path.join(targetDir, "real-aurotrone.sqlite");
+  const realDb = path.join(targetDir, "real-max.sqlite");
   {
     using database = new DatabaseSync(realDb);
-    database.exec(AUROTRONE_STATE_SCHEMA_SQL);
-    database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+    database.exec(MAX_STATE_SCHEMA_SQL);
+    database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
   }
-  const shared = path.join(root, "state", "aurotrone.sqlite");
+  const shared = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(shared), { recursive: true });
   fs.symlinkSync(realDb, shared);
 
   const { targets } = await withArtifactPreservingStateReads(() =>
-    discoverDatabases(root, {}, { AUROTRONE_STATE_DIR: root }),
+    discoverDatabases(root, {}, { MAX_STATE_DIR: root }),
   );
   expect(targets).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         kind: "state",
         path: shared,
-        version: AUROTRONE_STATE_SCHEMA_VERSION,
+        version: MAX_STATE_SCHEMA_VERSION,
       }),
     ]),
   );
@@ -653,7 +653,7 @@ function seedAgentStore(file: string, malformed = false) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   {
     using db = new DatabaseSync(file);
-    db.exec(`CREATE TABLE rows (v); PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+    db.exec(`CREATE TABLE rows (v); PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
   }
   if (malformed) {
     const fd = fs.openSync(file, "r+");
@@ -665,26 +665,26 @@ function seedAgentStore(file: string, malformed = false) {
 
 it("keeps update discovery strict for a malformed agent store with its recover command", async () => {
   const root = dirs.make("state-boundary-malformed-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const file = seedAgentStore(
-    path.join(root, "agents", "beta", "agent", "aurotrone-agent.sqlite"),
+    path.join(root, "agents", "beta", "agent", "max-agent.sqlite"),
     true,
   );
   const config = { agents: { entries: { main: {}, beta: {} } } };
   await expect(discoverDatabases(root, config, env)).rejects.toThrow(
-    `Cannot inspect database ${file}. Stop the Gateway, back up this database and its SQLite sidecars, then run "aurotrone doctor --session-sqlite recover --session-sqlite-agent beta"`,
+    `Cannot inspect database ${file}. Stop the Gateway, back up this database and its SQLite sidecars, then run "max doctor --session-sqlite recover --session-sqlite-agent beta"`,
   );
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([]);
 });
 
 it("never files a corrupt dot directory under a real agent", async () => {
   const root = dirs.make("state-boundary-dot-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const healthy = seedAgentStore(
-    path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+    path.join(root, "agents", "main", "agent", "max-agent.sqlite"),
   );
   const dot = seedAgentStore(
-    path.join(root, "agents", ".main", "agent", "aurotrone-agent.sqlite"),
+    path.join(root, "agents", ".main", "agent", "max-agent.sqlite"),
     true,
   );
   const config = { agents: { entries: { main: {} } } };
@@ -692,15 +692,15 @@ it("never files a corrupt dot directory under a real agent", async () => {
   expect(targets.map((target) => target.path)).toContain(healthy);
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([]);
   await expect(discoverDatabases(root, config, env)).rejects.toThrow(
-    `Cannot inspect database ${dot}. Run aurotrone doctor with the current version before retrying the update.`,
+    `Cannot inspect database ${dot}. Run max doctor with the current version before retrying the update.`,
   );
 });
 
 it("files a corrupt store under the agent configured to use it", async () => {
   const root = dirs.make("state-boundary-archive-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const agentDir = path.join(root, "agents", "archive", "agent");
-  seedAgentStore(path.join(agentDir, "aurotrone-agent.sqlite"), true);
+  seedAgentStore(path.join(agentDir, "max-agent.sqlite"), true);
   const config = { agents: { entries: { main: { agentDir } } } };
   await discoverDatabases(root, config, env, { skipCorruptAgentStores: true });
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([
@@ -713,25 +713,25 @@ it("files a corrupt store under the agent configured to use it", async () => {
 
 it("files a corrupt store reached through a symlinked agentDir under its configured agent", async () => {
   const root = dirs.make("state-boundary-symlink-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const archive = path.join(root, "agents", "archive", "agent");
-  const file = seedAgentStore(path.join(archive, "aurotrone-agent.sqlite"), true);
+  const file = seedAgentStore(path.join(archive, "max-agent.sqlite"), true);
   const agentDir = path.join(root, "links", "main-agent");
   fs.mkdirSync(path.dirname(agentDir), { recursive: true });
   fs.symlinkSync(archive, agentDir, "dir");
   const config = { agents: { entries: { main: { agentDir } } } };
   await expect(discoverDatabases(root, config, env)).rejects.toThrow(
-    `Cannot inspect database ${file}. Stop the Gateway, back up this database and its SQLite sidecars, then run "aurotrone doctor --session-sqlite recover --session-sqlite-agent main"`,
+    `Cannot inspect database ${file}. Stop the Gateway, back up this database and its SQLite sidecars, then run "max doctor --session-sqlite recover --session-sqlite-agent main"`,
   );
 });
 
 it("does not let a corrupt old default store refuse an agent that moved", async () => {
   const root = dirs.make("state-boundary-moved-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   const custom = path.join(dirs.make("state-boundary-moved-custom-"), "agents");
   const agentDir = path.join(custom, "main", "agent");
-  const current = seedAgentStore(path.join(agentDir, "aurotrone-agent.sqlite"));
-  seedAgentStore(path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"), true);
+  const current = seedAgentStore(path.join(agentDir, "max-agent.sqlite"));
+  seedAgentStore(path.join(root, "agents", "main", "agent", "max-agent.sqlite"), true);
   const config = {
     session: { store: path.join(custom, "{agentId}", "sessions", "sessions.json") },
     agents: { entries: { main: { agentDir } } },

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import fsAsync from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -31,7 +31,7 @@ function resolveZshForTest(): string | null {
 }
 
 function setSnapshotStateForTest(stateDir: string, home: string): void {
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
   setTestEnvValue("HOME", home);
   delete process.env.ZDOTDIR;
 }
@@ -39,7 +39,7 @@ function setSnapshotStateForTest(stateDir: string, home: string): void {
 describe("exec shell snapshots", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   let envSnapshot: ReturnType<typeof captureEnv>;
-  const makeDir = () => tempDirs.make("aurotrone-snapshot-");
+  const makeDir = () => tempDirs.make("max-snapshot-");
   const setup = (shell: string) => {
     const home = makeDir(),
       stateDir = makeDir(),
@@ -106,8 +106,8 @@ describe("exec shell snapshots", () => {
     envSnapshot = captureEnv([
       "HOME",
       "USERPROFILE",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_EXEC_SHELL_SNAPSHOT",
+      "MAX_STATE_DIR",
+      "MAX_EXEC_SHELL_SNAPSHOT",
       "PATH",
       "PNPM_HOME",
       "CONDA_EXE",
@@ -207,8 +207,8 @@ describe("exec shell snapshots", () => {
       env: {
         ...process.env,
         HOME: untrustedHome,
-        AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
-        AUROTRONE_STATE_DIR: untrustedStateDir,
+        MAX_EXEC_SHELL_SNAPSHOT: "0",
+        MAX_STATE_DIR: untrustedStateDir,
         SSH_CLIENT: "127.0.0.1 1000 22",
         SSH_CONNECTION: "127.0.0.1 1000 127.0.0.1 22",
       },
@@ -216,10 +216,10 @@ describe("exec shell snapshots", () => {
 
     expect(wrapped).not.toBe(command);
     expect(
-      fs.existsSync(resolveShellSnapshotDirForTest({ AUROTRONE_STATE_DIR: untrustedStateDir })),
+      fs.existsSync(resolveShellSnapshotDirForTest({ MAX_STATE_DIR: untrustedStateDir })),
     ).toBe(false);
     expect(
-      fs.existsSync(resolveShellSnapshotDirForTest({ AUROTRONE_STATE_DIR: trustedStateDir })),
+      fs.existsSync(resolveShellSnapshotDirForTest({ MAX_STATE_DIR: trustedStateDir })),
     ).toBe(true);
     expect(fs.existsSync(sideEffectPath)).toBe(false);
   });
@@ -235,7 +235,7 @@ describe("exec shell snapshots", () => {
       "case $- in *i*) ;; *) return;; esac",
       "alias oc_snap_alias='printf alias-ok'",
       'alias oc_snap_secret="printf $OPENAI_API_KEY"',
-      '[ "$AUROTRONE_SHELL" = exec ] && alias oc_snap_exec_alias="printf marker-ok"',
+      '[ "$MAX_SHELL" = exec ] && alias oc_snap_exec_alias="printf marker-ok"',
       'oc_snap_fn() { "$CONDA_EXE" "%s" "fn-ok:$CONDA_PREFIX_1:$CONDA_STACKED_2"; }',
       'export CONDA_EXE="$(type -P printf)"',
       'export CONDA_PREFIX_1="/snapshot/base"',
@@ -252,7 +252,7 @@ describe("exec shell snapshots", () => {
     expect(
       await run(
         "oc_snap_fn; printf ' '; oc_snap_alias; printf ' '; oc_snap_exec_alias; printf ' '; case \":$PATH:\" in *:/snapshot/bin:*) printf path-ok;; *) printf path-missing;; esac",
-        { AUROTRONE_SHELL: "exec", OPENAI_API_KEY: "inherited-secret" },
+        { MAX_SHELL: "exec", OPENAI_API_KEY: "inherited-secret" },
       ),
     ).toBe("fn-ok:/snapshot/base:true alias-ok marker-ok path-ok");
     const snapshot = readSnapshot();
@@ -476,7 +476,7 @@ describe("exec shell snapshots", () => {
         runShell(bash, cwd, {
           ...process.env,
           HOME: home,
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
         });
 
       if (fallback === "USERPROFILE") {

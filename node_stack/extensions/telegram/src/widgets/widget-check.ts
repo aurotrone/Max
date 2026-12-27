@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   WorkerTaskPool,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/process-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import type { TelegramWidgetCheckInput, TelegramWidgetCheckResult } from "./widget-check-run.js";
 
 const log = createSubsystemLogger("telegram/widgets");

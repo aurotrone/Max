@@ -2,12 +2,12 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { ExistingAgentDatabaseTarget } from "../infra/session-sqlite-migration-readers.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { withAurotroneAgentDatabaseWrite } from "../state/aurotrone-agent-db-write.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { withMaxAgentDatabaseWrite } from "../state/max-agent-db-write.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+} from "../state/max-agent-db.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 
 const STALE_WINDOW_AGE_MS = 24 * 60 * 60 * 1_000;
@@ -35,7 +35,7 @@ function staleInvalidEntryWindowQuery(
 type StaleWindowOptions = { agentId: string; env: NodeJS.ProcessEnv; path: string };
 
 async function countStaleWindows(options: StaleWindowOptions, cutoff: number): Promise<number> {
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     (database) =>
       executeSqliteQuerySync(database.db, staleInvalidEntryWindowQuery(database, cutoff)).rows
         .length,
@@ -45,7 +45,7 @@ async function countStaleWindows(options: StaleWindowOptions, cutoff: number): P
 }
 
 function endStaleWindows(options: StaleWindowOptions, cutoff: number, now: number) {
-  return withAurotroneAgentDatabaseWrite(options, (database) =>
+  return withMaxAgentDatabaseWrite(options, (database) =>
     Number(
       executeSqliteQuerySync(
         database.db,
@@ -70,7 +70,7 @@ export async function repairStaleInvalidEntryWindows(params: {
   let repaired = 0;
   for (const target of params.targets) {
     const options = { agentId: target.agentId, env: params.env, path: target.sqlitePath };
-    const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
+    const wasOpen = isMaxAgentDatabaseOpen(target.sqlitePath);
     try {
       const operation = await runDoctorAgentDatabaseOperationAsync({
         agentId: target.agentId,
@@ -84,7 +84,7 @@ export async function repairStaleInvalidEntryWindows(params: {
       }
     } finally {
       if (!wasOpen) {
-        await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
+        await closeMaxAgentDatabaseByPathAsync(target.sqlitePath);
       }
     }
   }
@@ -92,7 +92,7 @@ export async function repairStaleInvalidEntryWindows(params: {
     note(
       [
         `- ${params.apply ? "Ended" : "Would end"} ${found} running session window(s) whose session entry was already deleted.`,
-        ...(params.apply ? [] : ['- Run "aurotrone doctor --fix" to end them.']),
+        ...(params.apply ? [] : ['- Run "max doctor --fix" to end them.']),
       ].join("\n"),
       "Session windows",
     );

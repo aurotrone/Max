@@ -1,4 +1,4 @@
-import { defineChannelAliasMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { defineChannelAliasMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 
 export const { legacyConfigRules, normalizeChannelConfig: normalizeCompatibilityConfig } =
   defineChannelAliasMigration({

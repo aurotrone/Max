@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isMemoryPressureHigh } from "../infra/host-memory.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import { createGitHubPublicationWorkerScope } from "../state/github-publication-worker.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   listRepositoryGitHubPublicationsAsync,
   listSharedGitHubPublicationsAsync,
@@ -19,11 +19,11 @@ import type {
 export function createGitHubPublicationRuntime(params: {
   placements: WorkerSessionPlacementStore;
   environments?: Parameters<typeof createGitHubPublicationCoordinator>[0]["environments"];
-  getCommittedRuntimeConfig: () => AurotroneConfig;
+  getCommittedRuntimeConfig: () => MaxConfig;
   loadSessionRuntime: Parameters<typeof reportGitHubPublicationTranscript>[0];
   warn: (message: string) => void;
 }) {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const scope = createGitHubPublicationWorkerScope(context);
   const pendingRequests = new Set<string>();
   let pendingKnown = false;

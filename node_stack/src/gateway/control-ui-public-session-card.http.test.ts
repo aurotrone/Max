@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   buildControlUiPublicSessionCardPath,
   buildControlUiPublicSessionSharePath,
-} from "@aurotrone/session-url-contract/public-share";
+} from "@max/session-url-contract/public-share";
 import { expect, it, vi, type MockInstance } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
@@ -14,9 +14,9 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { encodePngRgb } from "../media/png-encode.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { loadPublicSessionShareTokenCodec } from "./control-ui-public-session-token.js";
 import { AUTH_TOKEN, createTestGatewayServer } from "./server-http.test-harness.js";
@@ -54,10 +54,10 @@ const FALLBACK = Buffer.from(
 );
 
 it.for([false, true])("serves and revokes cards (custom: %s)", async (custom, { signal }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const artwork = `data:image/png;base64,${encodePngRgb(Buffer.from([19, 110, 166]), 1, 1).toString("base64")}`;
     const publicCard = custom ? { artwork } : undefined;
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: { main: { identity: { name: "Scout", avatar: "private.png" }, publicCard } },
       },

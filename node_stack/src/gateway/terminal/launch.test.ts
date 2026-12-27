@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../../infra/process-env.js";
 import { withEnv } from "../../test-utils/env.js";
 import {
@@ -11,20 +11,20 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const disabled: AurotroneConfig = { gateway: { terminal: { enabled: false } } };
-const enabled: AurotroneConfig = { gateway: { terminal: { enabled: true } } };
+const disabled: MaxConfig = { gateway: { terminal: { enabled: false } } };
+const enabled: MaxConfig = { gateway: { terminal: { enabled: true } } };
 const hot = { restartPending: false };
 const restart = { restartPending: true };
 const acceptHot = { retireRejectedRestart: false };
 const retireRestart = { retireRejectedRestart: true };
 function terminalConfig(
-  terminal: NonNullable<NonNullable<AurotroneConfig["gateway"]>["terminal"]>,
+  terminal: NonNullable<NonNullable<MaxConfig["gateway"]>["terminal"]>,
   port?: number,
-): AurotroneConfig {
+): MaxConfig {
   return { gateway: { terminal, ...(port === undefined ? {} : { port }) } };
 }
 const shellConfig = (shell: string) => terminalConfig({ enabled: true, shell });
-function fleetConfig(blocked?: "alpha" | "beta"): AurotroneConfig {
+function fleetConfig(blocked?: "alpha" | "beta"): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -35,7 +35,7 @@ function fleetConfig(blocked?: "alpha" | "beta"): AurotroneConfig {
     },
   };
 }
-const sandboxConfig = (mode: "all" | "off"): AurotroneConfig => ({
+const sandboxConfig = (mode: "all" | "off"): MaxConfig => ({
   ...enabled,
   agents: { defaults: { sandbox: { mode } } },
 });
@@ -108,7 +108,7 @@ describe("createTerminalLaunchPolicy", () => {
   });
 
   it("preserves restart revocations across updates and isolates hot restrictions by agent", () => {
-    const baseConfig: AurotroneConfig = fleetConfig();
+    const baseConfig: MaxConfig = fleetConfig();
     const policy = createTerminalLaunchPolicy(baseConfig);
 
     policy.prepareConfig(fleetConfig("alpha"), restart);
@@ -129,7 +129,7 @@ describe("createTerminalLaunchPolicy", () => {
   it.each(["sandboxed", "unknown-agent"] as const)(
     "retains a pending %s restriction when hot-enabling an initially disabled terminal",
     (kind) => {
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         ...disabled,
         agents: { ownership: "explicit", entries: { ops: {}, other: {} } },
       };
@@ -204,7 +204,7 @@ describe("createTerminalLaunchPolicy", () => {
   });
 
   it("retires a failed hot restriction when the replacement restart is accepted", () => {
-    const baseConfig: AurotroneConfig = sandboxConfig("off");
+    const baseConfig: MaxConfig = sandboxConfig("off");
     const restartPolicy = createTerminalLaunchPolicy(baseConfig);
     restartPolicy.prepareConfig(sandboxConfig("all"), hot);
     restartPolicy.prepareConfig(baseConfig, restart);
@@ -304,7 +304,7 @@ describe("buildTerminalEnv", () => {
         FOO: "bar",
         TERM: "xterm-256color",
         COLORTERM: "truecolor",
-        AUROTRONE_TERMINAL: "1",
+        MAX_TERMINAL: "1",
       },
     ],
     [

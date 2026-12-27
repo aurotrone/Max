@@ -1,12 +1,12 @@
 import { expect, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import * as heartbeatOwner from "../../state/aurotrone-state-lease-heartbeat.js";
-import { releaseAurotroneStateLeaseInTransaction } from "../../state/aurotrone-state-lease-store.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import * as heartbeatOwner from "../../state/max-state-lease-heartbeat.js";
+import { releaseMaxStateLeaseInTransaction } from "../../state/max-state-lease-store.js";
 import { WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 
 export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Promise<void> {
-  const start = heartbeatOwner.startAurotroneStateLeaseHeartbeat;
+  const start = heartbeatOwner.startMaxStateLeaseHeartbeat;
   const heartbeats = new Map<
     string,
     {
@@ -15,7 +15,7 @@ export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Prom
       lost: Promise<void>;
     }
   >();
-  vi.spyOn(heartbeatOwner, "startAurotroneStateLeaseHeartbeat").mockImplementation((params) => {
+  vi.spyOn(heartbeatOwner, "startMaxStateLeaseHeartbeat").mockImplementation((params) => {
     const lost = createDeferredCore();
     const heartbeat = start({
       ...params,
@@ -34,12 +34,12 @@ export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Prom
     if (!retained) {
       throw new Error(`Worktree mutation heartbeat is not live: ${worktreeId}`);
     }
-    runAurotroneStateWriteTransaction(
-      ({ db }) => releaseAurotroneStateLeaseInTransaction(db, retained.params.identity),
+    runMaxStateWriteTransaction(
+      ({ db }) => releaseMaxStateLeaseInTransaction(db, retained.params.identity),
       { path: retained.params.path },
     );
     await expect(retained.heartbeat.verify()).rejects.toMatchObject({
-      code: "AUROTRONE_STATE_LEASE_LOST",
+      code: "MAX_STATE_LEASE_LOST",
     });
     await retained.lost;
   };

@@ -100,7 +100,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page, { sessionKey: first, historyMessages: [] });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, first));
       await page.evaluate(() => {
-        const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+        const mockGateway = (window as MockGatewayWindow).maxControlUiE2eGateway;
         if (!mockGateway) {
           throw new Error("Mock Gateway is unavailable");
         }

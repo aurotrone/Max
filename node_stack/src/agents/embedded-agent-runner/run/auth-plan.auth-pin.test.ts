@@ -1,14 +1,14 @@
 import "../../auth-profiles/external-auth.test-support.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { Model } from "../../../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshot, type OAuthCredential } from "../../auth-profiles.js";
 import { clearAuthProfileMigrationDiagnostics } from "../../auth-profiles/legacy-source-diagnostic.js";
 import { writePersistedAuthProfileStoreRaw } from "../../auth-profiles/sqlite.js";
@@ -45,15 +45,15 @@ const platformModel: Model = {
 };
 
 const openAuroHarness: AgentHarness = {
-  id: "aurotrone",
-  label: "Aurotrone fixture",
+  id: "max",
+  label: "Max fixture",
   supports: () => ({ supported: true }),
   runAttempt: async () => {
     throw new Error("Auth preparation must not execute a model turn");
   },
 };
 
-function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {}): AurotroneConfig {
+function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {}): MaxConfig {
   return {
     models: {
       providers: { [model.provider]: { baseUrl: model.baseUrl, models: [], ...overrides } },
@@ -61,15 +61,15 @@ function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {})
   };
 }
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let agentDir: string;
 let stores: ReturnType<typeof modelRuntime.createEmptyAgentDiscoveryStores>;
 
 async function prepare(
   initialModel: Model,
-  config: AurotroneConfig,
+  config: MaxConfig,
   runParams: Partial<Parameters<typeof prepareEmbeddedRunAuthPlan>[0]["runParams"]> = {},
-  resolveModel: (cfg?: AurotroneConfig) => Model = () => initialModel,
+  resolveModel: (cfg?: MaxConfig) => Model = () => initialModel,
   native?: AgentHarness,
 ) {
   let model = initialModel;
@@ -118,8 +118,8 @@ async function prepare(
 }
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-auth-pin-",
+  state = await createMaxTestState({
+    prefix: "max-auth-pin-",
     env: { OPENAI_API_KEY: "platform-api-key" },
   });
   agentDir = state.agentDir();

@@ -37,7 +37,7 @@ import {
   sqlPublicationAnchor,
   type PostgresSqlConnection,
   type SqliteDatabaseAdmissionKey,
-} from "./aurotrone-runtime-sqlite.js";
+} from "./max-runtime-sqlite.js";
 export {
   markInvalidImportedMemoryEmbeddings,
   migrateMemoryIndexStorage,
@@ -61,7 +61,7 @@ export {
   MEMORY_PATH_FTS_TRIGGER_DEFINITIONS,
   MEMORY_CHUNK_FTS_TRIGGER_DEFINITIONS,
   rebuildMemoryChunkFts,
-} from "./aurotrone-runtime-sqlite.js";
+} from "./max-runtime-sqlite.js";
 export {
   ensureMemoryChunkProvenance,
   MEMORY_INDEX_CHUNK_PROVENANCE_TABLE,
@@ -474,7 +474,7 @@ export function ensureMemoryIndexSchema(params: {
     ])
   ) {
     throw new Error(
-      "Retired memory index format detected. Preserve a complete copy of your state and configuration, then use Aurotrone 2026.9.7 to migrate a compatible copy of this index before retrying the upgrade.",
+      "Retired memory index format detected. Preserve a complete copy of your state and configuration, then use Max 2026.9.7 to migrate a compatible copy of this index before retrying the upgrade.",
     );
   }
   const tables = params.fresh ? undefined : getAdmittedSqliteSchemaFacts(params.db)?.tables;

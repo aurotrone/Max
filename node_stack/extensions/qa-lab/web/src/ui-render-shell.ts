@@ -20,7 +20,7 @@ export function renderHeader(state: UiState): string {
         </div>
       </div>
       <div class="header-right">
-        ${controlUrl ? `<a class="header-link" href="${esc(controlUrl)}" target="_blank" rel="noreferrer">Aurotrone</a>` : ""}
+        ${controlUrl ? `<a class="header-link" href="${esc(controlUrl)}" target="_blank" rel="noreferrer">Max</a>` : ""}
         <button class="btn-ghost btn-sm" data-action="toggle-sidebar">${state.sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}</button>
         <button class="btn-ghost btn-sm" data-action="refresh"${state.busy ? " disabled" : ""}>Refresh</button>
         <button class="btn-ghost btn-sm" data-action="reset"${state.busy ? " disabled" : ""}>Reset</button>
@@ -114,10 +114,10 @@ export function renderSidebar(state: UiState): string {
               ${renderSelect(
                 "runtime-pair",
                 "Runtime pair",
-                selection?.runtimePair ? "aurotrone,codex" : "",
+                selection?.runtimePair ? "max,codex" : "",
                 [
                   ["", "Single runtime"],
-                  ["aurotrone,codex", "Aurotrone × Codex"],
+                  ["max,codex", "Max × Codex"],
                 ],
               )}
               ${renderSelect(

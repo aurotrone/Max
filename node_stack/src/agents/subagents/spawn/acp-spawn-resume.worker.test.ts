@@ -1,5 +1,5 @@
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runManagerInitializeSession } from "../../../acp/control-plane/manager.initialize-session.js";
@@ -22,13 +22,13 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import * as entryReader from "../../../config/sessions/session-entry-read-runtime.js";
 import type { SessionAcpMeta } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../../config/types.max.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 
 it("resolves resume ownership off-thread, preserving backend, order, and lifecycle fences", async () => {
-  await withAurotroneTestState({ scenario: "minimal", label: "acp-resume" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal", label: "acp-resume" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, coder: {}, other: {}, reviewer: {} } },
     };
     await state.writeConfig(cfg);

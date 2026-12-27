@@ -5,7 +5,7 @@ read_when:
 title: "Remote access"
 ---
 
-Aurotrone runs one Gateway (the master) on a host and connects every client to it. The Gateway owns sessions, auth profiles, channels, and state; everything else is a client.
+Max runs one Gateway (the master) on a host and connects every client to it. The Gateway owns sessions, auth profiles, channels, and state; everything else is a client.
 
 - **Operators** (you, or the macOS app): direct LAN/Tailnet WebSocket is simplest when the Gateway is reachable; SSH tunneling is the universal fallback.
 - **Nodes** (iOS/Android and other devices): connect to the Gateway **WebSocket** (LAN/tailnet or SSH tunnel).
@@ -13,10 +13,10 @@ Aurotrone runs one Gateway (the master) on a host and connects every client to i
 Remote clients can continue the same Gateway-owned conversation by URL or short
 reference. See [Session synchronization and attachment](/concepts/session-attachment).
 
-## Aurotrone ID from a source checkout
+## Max ID from a source checkout
 
 Maintainers running from `main` must build the local iroh transport before using
-Aurotrone ID. From the repository root, run:
+Max ID. From the repository root, run:
 
 ```bash
 pnpm build:iroh
@@ -28,7 +28,7 @@ Rust 1.99.0, matching its CI builds, without changing your default toolchain.
 If your shell sets `RUSTUP_TOOLCHAIN`, unset it for this command so rustup uses
 the crate pin.
 The command writes the native `.node` file beside
-`crates/aurotrone-iroh-node/index.js` and skips compilation when it is newer than
+`crates/max-iroh-node/index.js` and skips compilation when it is newer than
 the crate's sources and build inputs. Run it again after pulling native changes.
 It is opt-in: `pnpm build` does not compile Rust. Restart your source Gateway
 after building to use the binding.
@@ -41,16 +41,16 @@ current Gateway keeps running. Check the build error, fix the toolchain, and ret
 Updates do not build iroh on checkouts without a local host binary.
 
 If the Gateway already serves from a prepared release and the binding is missing,
-run `pnpm build:iroh` in that release's `aurotrone` directory, not in the original
+run `pnpm build:iroh` in that release's `max` directory, not in the original
 checkout. Then restart the Gateway.
 
-An installed build without the transport cannot enable Aurotrone ID remote access;
+An installed build without the transport cannot enable Max ID remote access;
 the Gateway keeps running and other access methods remain available.
 
-## Aurotrone ID nodes (Labs)
+## Max ID nodes (Labs)
 
-With **Aurotrone ID** enabled in Labs, headless nodes can reach a auro through its
-relay and encrypted tunnel, without Tailscale, an Aurotrone ID account, or a shared
+With **Max ID** enabled in Labs, headless nodes can reach a auro through its
+relay and encrypted tunnel, without Tailscale, an Max ID account, or a shared
 Gateway token. Each node generates and keeps its own tunnel key. The owner
 registers a signed, single-use node invitation; the link defaults to 10 minutes
 and cannot last longer than one hour.
@@ -58,24 +58,24 @@ and cannot last longer than one hour.
 From an approved owner browser, open **Access → Nodes → Add node**, enter a
 label, and choose **Create invite**. The dialog shows the single-use invite link
 with **Copy invite link**. Expand **Use the
-command line** for a POSIX shell command that uses the Gateway's Aurotrone version
+command line** for a POSIX shell command that uses the Gateway's Max version
 through `npx` and installs the node as a service after approval, and for the
 installed CLI command.
 
 The browser builds the secret-bearing link and both commands locally. Neither the
 link nor the secret is sent to the Gateway, stored by the UI, or logged. Closing
 the dialog discards the link; pending requests remain available under **Nodes**.
-When the Gateway has `gateway.aurotroneId.discoveryUrl` configured, the link carries
+When the Gateway has `gateway.maxId.discoveryUrl` configured, the link carries
 that Discovery origin, so the link alone is enough to join. If Discovery is
 unconfigured, the dialog still shows the link but no command: configure
-`gateway.aurotroneId.discoveryUrl` on the Gateway first. The relay must be running.
+`gateway.maxId.discoveryUrl` on the Gateway first. The relay must be running.
 
 Run the join command supplied by the owner. `--discovery-url` is needed only when
 the link carries no Discovery origin and none is saved, and it overrides the
 link's origin when given:
 
 ```bash
-aurotrone node join '<node-join-link>' --discovery-url https://discovery.example.test
+max node join '<node-join-link>' --discovery-url https://discovery.example.test
 ```
 
 Treat the join link as a secret. The node terminal and the owner's approval dialog
@@ -89,7 +89,7 @@ no access; ask the node operator to stop the waiting command.
 
 The **Nodes** list shows each node's name, platform, last seen, and approving owner
 device. **Remove node** explains and confirms disconnection and deletion of the
-node pairing. Removing only a pairing in **Devices** leaves its Aurotrone ID key
+node pairing. Removing only a pairing in **Devices** leaves its Max ID key
 admitted but makes subsequent pairing manual. Members and viewers cannot manage
 nodes.
 
@@ -98,7 +98,7 @@ no owner or member identity, operator scopes, plugin cookies, or operator HTTP
 access. Session-hosting nodes continue to authenticate their worker WebSocket and
 HTTP transfers with those routes' separate credentials.
 
-See [node pairing](/gateway/pairing#aurotrone-id-nodes-labs) for the one-time pairing
+See [node pairing](/gateway/pairing#max-id-nodes-labs) for the one-time pairing
 approval and removal behavior. Creating or signing node invitations on the Gateway
 host's command line is not supported by this flow; an owner device or recovery
 root signs admission.
@@ -112,7 +112,7 @@ The Gateway WebSocket binds to **loopback** by default, on port `18789` (`gatewa
 | Setup                             | Where the Gateway runs                                                                                    | Best for                                                                                                                                          |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Always-on Gateway in your tailnet | Persistent host (VPS or home server), reached via Tailscale or SSH                                        | Laptops that sleep often but need the agent always-on. See [exe.dev](/install/exe-dev) (easy VM) or [Hetzner](/install/hetzner) (production VPS). |
-| Home desktop                      | Desktop; laptop connects remotely via the macOS app's remote mode (Settings → Connection → Aurotrone runs) | Keeping the agent on hardware that stays powered on. Runbook: [macOS remote access](/platforms/mac/remote).                                       |
+| Home desktop                      | Desktop; laptop connects remotely via the macOS app's remote mode (Settings → Connection → Max runs) | Keeping the agent on hardware that stays powered on. Runbook: [macOS remote access](/platforms/mac/remote).                                       |
 | Laptop                            | Laptop, exposed safely via SSH tunnel or Tailscale Serve (keep `gateway.bind: "loopback"`)                | Single-machine setups. See [Tailscale](/gateway/tailscale) and [Web](/web).                                                                       |
 
 For the always-on and laptop setups, prefer keeping `gateway.bind: "loopback"` and using **Tailscale Serve** for the Control UI, or a trusted LAN/Tailnet bind with `gateway.remote.transport: "direct"`. SSH tunnel is the fallback that works from any machine.
@@ -122,13 +122,13 @@ the Gateway port does not forward portals. Use [managed private Serve or wildcar
 portal ingress](/gateway/portals#remote-access); the browser and application must
 use the service's returned portal URLs without replacing their host or port.
 
-## Aurotrone ID alongside existing access
+## Max ID alongside existing access
 
-Aurotrone ID remote access is an additional entrance, not a replacement for
+Max ID remote access is an additional entrance, not a replacement for
 Tailscale, Cloudflare Access, or the Gateway's token/password. Each entrance
 keeps its own authentication and permissions:
 
-- Aurotrone ID tunnel requests use the admitted device's owner, operator, or
+- Max ID tunnel requests use the admitted device's owner, operator, or
   viewer role. Proxy identity headers and other Gateway credentials cannot
   widen that role. Viewers remain read-only; members cannot manage People.
 - Tailscale Serve and Cloudflare Access users keep their existing Gateway
@@ -137,17 +137,17 @@ keeps its own authentication and permissions:
 - Turning on remote access requires an authenticated direct-loopback
   connection without proxy or identity headers. People, owner
   devices, and invites are available to that local operator or an active
-  Aurotrone ID owner device, not merely to any proxy-authenticated administrator.
+  Max ID owner device, not merely to any proxy-authenticated administrator.
   Recovery-kit secrets are generated and exported in the browser, not downloaded
   from the Gateway.
 
-**Settings → Profile → Identity** shows the Aurotrone ID linked to your personal
-profile, including when you connect through the Aurotrone ID tunnel. Reading that
+**Settings → Profile → Identity** shows the Max ID linked to your personal
+profile, including when you connect through the Max ID tunnel. Reading that
 saved link does not enable linking or unlinking over the tunnel; use a personal
 sign-in such as Tailscale to change the link.
 
-**Removing someone in People revokes their Aurotrone ID access only.** It closes
-their Aurotrone ID connections, cancels their active or queued runs from those
+**Removing someone in People revokes their Max ID access only.** It closes
+their Max ID connections, cancels their active or queued runs from those
 connections, and revokes the associated device tokens. It does not remove them
 from your tailnet or Cloudflare Access policy, or rotate a shared Gateway token
 or password. Revoke those independent permissions separately if they must lose
@@ -175,14 +175,14 @@ Nodes do not run the Gateway service. Only one Gateway should run per host unles
 ssh -N -L 18789:127.0.0.1:18789 user@gateway-host
 ```
 
-With the tunnel up, `aurotrone health` and `aurotrone status --deep` reach the remote Gateway via `ws://127.0.0.1:18789`. `aurotrone gateway status`, `aurotrone gateway health`, `aurotrone gateway probe`, and `aurotrone gateway call` can also target a forwarded URL via `--url`.
+With the tunnel up, `max health` and `max status --deep` reach the remote Gateway via `ws://127.0.0.1:18789`. `max gateway status`, `max gateway health`, `max gateway probe`, and `max gateway call` can also target a forwarded URL via `--url`.
 
 To replace per-client SSH tunnels with one private `wss://` endpoint while keeping the Gateway on loopback, follow [Give your Gateway a stable HTTPS URL](/gateway/stable-https-url).
 
 <Note>
 The first port is local; the final port is the remote Gateway destination. To keep
 the local URL above, replace only the remote destination with your
-configured `gateway.port` (or `--port` / `AUROTRONE_GATEWAY_PORT`). For example,
+configured `gateway.port` (or `--port` / `MAX_GATEWAY_PORT`). For example,
 `ssh -N -L 18789:127.0.0.1:29443 user@gateway-host` reaches a Gateway on remote port
 `29443` through the same local URL. Discovery and onboarding use the resolved
 Gateway service port for this destination.
@@ -249,7 +249,7 @@ binding leaves both credential sets intact. If an older binary rejects an
 independently upgraded database schema, restore compatible pre-update state;
 retained token rows alone are not a database downgrade.
 
-Running `aurotrone configure --section gateway` or interactive onboarding again
+Running `max configure --section gateway` or interactive onboarding again
 preserves the remote TLS fingerprint and transport settings when you keep the
 same URL (ignoring surrounding whitespace). Changing the URL clears those
 endpoint settings. A newly confirmed discovery fingerprint replaces the saved
@@ -366,7 +366,7 @@ SecretRefs:
 }
 ```
 
-Aurotrone's Gateway connection code never runs `cloudflared` itself and has no
+Max's Gateway connection code never runs `cloudflared` itself and has no
 Cloudflare dependency or login flow. Only the generic exec secret provider
 invokes the exact command an operator configures. Resolved edge-auth headers are
 sent only when the target matches the configured `gateway.remote.url` scope,
@@ -374,7 +374,7 @@ only over `wss://`, and never across redirects.
 
 When the Gateway uses [trusted-proxy auth](/gateway/trusted-proxy-auth), the
 proxy identity authenticates these connections, so a CLI or TUI behind it needs
-no Gateway token or password: its first `aurotrone tui` connection sends a device
+no Gateway token or password: its first `max tui` connection sends a device
 pairing request for an administrator to approve. The approved device grant
 limits that device; no named operator role (`gateway.roles.default`) is needed.
 A Gateway on token or password auth still requires that credential; edgeAuth
@@ -387,13 +387,13 @@ Gateway credential resolution follows one shared contract across call/check/stat
 - Explicit credentials (`--token` or `--password`) always win on call paths that accept explicit auth. Agent tools take no per-call URL or credential; they always use the configured connection.
 - URL override safety:
   - CLI `--url` never reuses implicit config/env credentials.
-  - Env `AUROTRONE_GATEWAY_URL` may use env credentials only (`AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD`).
+  - Env `MAX_GATEWAY_URL` may use env credentials only (`MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD`).
 - Local mode defaults:
-  - token: `gateway.auth.token` -> `AUROTRONE_GATEWAY_TOKEN` -> `gateway.remote.token` (remote fallback only when the local token is unset)
-  - password: `gateway.auth.password` -> `AUROTRONE_GATEWAY_PASSWORD` -> `gateway.remote.password` (remote fallback only when the local password is unset)
+  - token: `gateway.auth.token` -> `MAX_GATEWAY_TOKEN` -> `gateway.remote.token` (remote fallback only when the local token is unset)
+  - password: `gateway.auth.password` -> `MAX_GATEWAY_PASSWORD` -> `gateway.remote.password` (remote fallback only when the local password is unset)
 - Remote mode defaults:
-  - token: `gateway.remote.token` -> `AUROTRONE_GATEWAY_TOKEN` -> `gateway.auth.token`
-  - password: `AUROTRONE_GATEWAY_PASSWORD` -> `gateway.remote.password` -> `gateway.auth.password`
+  - token: `gateway.remote.token` -> `MAX_GATEWAY_TOKEN` -> `gateway.auth.token`
+  - password: `MAX_GATEWAY_PASSWORD` -> `gateway.remote.password` -> `gateway.auth.password`
 - Node-host local-mode exception: environment credentials stay first and `gateway.remote.token` / `gateway.remote.password` are ignored because node commands target an explicit host and port.
 - Remote startup/status/wizard checks with SecretRef support treat configured
   `gateway.remote.token` and `gateway.remote.password` as authoritative for the configured
@@ -401,7 +401,7 @@ Gateway credential resolution follows one shared contract across call/check/stat
   is configured. If a configured remote SecretRef cannot be resolved, the check warns and does
   not fall back to environment credentials; a separately configured sibling credential that
   resolves successfully remains usable.
-- Gateway env overrides use `AUROTRONE_GATEWAY_*` only.
+- Gateway env overrides use `MAX_GATEWAY_*` only.
 
 ## Chat UI remote access
 
@@ -459,14 +459,14 @@ ssh-copy-id -i ~/.ssh/id_rsa <REMOTE_USER>@<REMOTE_IP>
 #### Step 3: configure the gateway token
 
 ```bash
-aurotrone config set gateway.remote.token "<your-token>"
+max config set gateway.remote.token "<your-token>"
 ```
 
-The Gateway accepts its configured secret in either field: `gateway.remote.token` or `gateway.remote.password` both work, including for password-mode Gateways. The server's `gateway.auth.mode` selects which configured secret to use. `AUROTRONE_GATEWAY_TOKEN` is still valid as a shell-level override, but the durable remote-client setup is `gateway.remote.token` / `gateway.remote.password`.
+The Gateway accepts its configured secret in either field: `gateway.remote.token` or `gateway.remote.password` both work, including for password-mode Gateways. The server's `gateway.auth.mode` selects which configured secret to use. `MAX_GATEWAY_TOKEN` is still valid as a shell-level override, but the durable remote-client setup is `gateway.remote.token` / `gateway.remote.password`.
 
 #### Step 4: create the LaunchAgent
 
-Save as `~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist`:
+Save as `~/Library/LaunchAgents/ai.max.ssh-tunnel.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -474,7 +474,7 @@ Save as `~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist`:
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>ai.aurotrone.ssh-tunnel</string>
+    <string>ai.max.ssh-tunnel</string>
     <key>ProgramArguments</key>
     <array>
         <string>/usr/bin/ssh</string>
@@ -492,16 +492,16 @@ Save as `~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist`:
 #### Step 5: load the LaunchAgent
 
 ```bash
-launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist
+launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ai.max.ssh-tunnel.plist
 ```
 
 The tunnel starts automatically at login, restarts on crash, and keeps the forwarded port live.
 
-Open or reopen Aurotrone.app after setup, then verify the connection using the
+Open or reopen Max.app after setup, then verify the connection using the
 [macOS remote access](/platforms/mac/remote) checks.
 
 <Note>
-If you have a leftover `com.aurotrone.ssh-tunnel` LaunchAgent from an older setup, unload and delete it.
+If you have a leftover `com.max.ssh-tunnel` LaunchAgent from an older setup, unload and delete it.
 </Note>
 
 #### Troubleshooting
@@ -512,10 +512,10 @@ ps aux | grep "ssh -N remote-gateway" | grep -v grep
 lsof -i :18789
 
 # Restart the tunnel
-launchctl kickstart -k gui/$UID/ai.aurotrone.ssh-tunnel
+launchctl kickstart -k gui/$UID/ai.max.ssh-tunnel
 
 # Stop the tunnel
-launchctl bootout gui/$UID/ai.aurotrone.ssh-tunnel
+launchctl bootout gui/$UID/ai.max.ssh-tunnel
 ```
 
 | Config entry                         | What it does                                                 |
@@ -530,4 +530,4 @@ launchctl bootout gui/$UID/ai.aurotrone.ssh-tunnel
 - [Tailscale](/gateway/tailscale)
 - [Authentication](/gateway/authentication)
 - [Trusted proxy auth](/gateway/trusted-proxy-auth) — authenticating remote access through a reverse proxy
-- [Network](/network) — the hub for how Aurotrone connects, pairs, and secures devices across localhost, LAN, and tailnet
+- [Network](/network) — the hub for how Max connects, pairs, and secures devices across localhost, LAN, and tailnet

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { matchesSkillFilter } from "../discovery/filter.js";
@@ -33,7 +33,7 @@ type ReusableSkillSnapshotParams = {
   workspaceDir: string;
   executionWorkspaceDir?: string;
   executionWorkspaceFileHost?: "gateway";
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   skillFilter?: string[];
   skillOverrides?: Record<string, boolean>;

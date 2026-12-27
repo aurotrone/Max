@@ -5,7 +5,7 @@ import {
   GroupPolicySchema,
   MarkdownConfigSchema,
   buildGroupEntrySchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
+} from "max/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 export const ZalouserGroupConfigSchema = buildGroupEntrySchema()

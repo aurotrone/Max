@@ -1,20 +1,20 @@
 ---
-summary: "CLI reference for `aurotrone voicecall` (voice-call plugin command surface)"
+summary: "CLI reference for `max voicecall` (voice-call plugin command surface)"
 read_when:
   - You use the voice-call plugin and want every CLI entry point
   - You need flag tables and defaults for setup, smoke, call, continue, speak, dtmf, end, status, tail, latency, expose, and start
 title: "Voicecall"
 ---
 
-# `aurotrone voicecall`
+# `max voicecall`
 
 `voicecall` is a plugin-provided command. It only appears when the voice-call
-plugin is installed and enabled. If `aurotrone voicecall` is not recognized,
+plugin is installed and enabled. If `max voicecall` is not recognized,
 install and enable the plugin on the Gateway host:
 
 ```bash
-aurotrone plugins install @aurotrone/voice-call
-aurotrone plugins enable voice-call
+max plugins install @max/voice-call
+max plugins enable voice-call
 ```
 
 The commands apply to a running Gateway automatically; start it if it is offline.
@@ -30,7 +30,7 @@ runtime.
 
 Fallback is limited to transport-level absence. If the Gateway responds with a
 request or authentication error, or does not answer before the timeout, the
-command exits nonzero and points to `aurotrone gateway status`; it does not start
+command exits nonzero and points to `max gateway status`; it does not start
 a second webhook server. If standalone fallback cannot bind the configured
 `serve.port`, the error identifies the likely running Gateway instead of
 printing a raw `EADDRINUSE` failure.
@@ -41,19 +41,19 @@ link when supplied, so otherwise identical refusal messages can be distinguished
 ## Subcommands
 
 ```bash
-aurotrone voicecall setup    [--json]
-aurotrone voicecall smoke    [-t <phone>] [--message <text>] [--mode <m>] [--yes] [--json]
-aurotrone voicecall call     -m <text> [-t <phone>] [--mode <m>] [--brief <text-or-json> | --brief-file <path>]
-aurotrone voicecall start    --to <phone> [--message <text>] [--mode <m>] [--brief <text-or-json> | --brief-file <path>]
-aurotrone voicecall continue --call-id <id> --message <text>
-aurotrone voicecall speak    --call-id <id> --message <text>
-aurotrone voicecall steer    --call-id <id> --message <text> [--mode say|guidance]
-aurotrone voicecall dtmf     --call-id <id> --digits <digits>
-aurotrone voicecall end      --call-id <id>
-aurotrone voicecall status   [--call-id <id>] [--json]
-aurotrone voicecall tail     [--file <path>] [--since <n>] [--poll <ms>]
-aurotrone voicecall latency  [--file <path>] [--last <n>]
-aurotrone voicecall expose   [--mode <m>] [--path <p>] [--port <port>] [--serve-path <p>]
+max voicecall setup    [--json]
+max voicecall smoke    [-t <phone>] [--message <text>] [--mode <m>] [--yes] [--json]
+max voicecall call     -m <text> [-t <phone>] [--mode <m>] [--brief <text-or-json> | --brief-file <path>]
+max voicecall start    --to <phone> [--message <text>] [--mode <m>] [--brief <text-or-json> | --brief-file <path>]
+max voicecall continue --call-id <id> --message <text>
+max voicecall speak    --call-id <id> --message <text>
+max voicecall steer    --call-id <id> --message <text> [--mode say|guidance]
+max voicecall dtmf     --call-id <id> --digits <digits>
+max voicecall end      --call-id <id>
+max voicecall status   [--call-id <id>] [--json]
+max voicecall tail     [--file <path>] [--since <n>] [--poll <ms>]
+max voicecall latency  [--file <path>] [--last <n>]
+max voicecall expose   [--mode <m>] [--path <p>] [--port <port>] [--serve-path <p>]
 ```
 
 | Subcommand | Description                                                     |
@@ -78,8 +78,8 @@ aurotrone voicecall expose   [--mode <m>] [--path <p>] [--port <port>] [--serve-
 Prints human-readable readiness checks by default. Pass `--json` for scripts.
 
 ```bash
-aurotrone voicecall setup
-aurotrone voicecall setup --json
+max voicecall setup
+max voicecall setup --json
 ```
 
 ### `smoke`
@@ -90,15 +90,15 @@ Runs the same readiness checks. Places a real phone call only when both
 | Flag               | Default                           | Description                             |
 | ------------------ | --------------------------------- | --------------------------------------- |
 | `-t, --to <phone>` | (none)                            | Phone number to call for a live smoke.  |
-| `--message <text>` | `Aurotrone voice call smoke test.` | Message to speak during the smoke call. |
+| `--message <text>` | `Max voice call smoke test.` | Message to speak during the smoke call. |
 | `--mode <mode>`    | `notify`                          | Call mode: `notify` or `conversation`.  |
 | `--yes`            | `false`                           | Actually place the live outbound call.  |
 | `--json`           | `false`                           | Print machine-readable JSON.            |
 
 ```bash
-aurotrone voicecall smoke
-aurotrone voicecall smoke --to "+15555550123"        # dry run
-aurotrone voicecall smoke --to "+15555550123" --yes  # live notify call
+max voicecall smoke
+max voicecall smoke --to "+15555550123"        # dry run
+max voicecall smoke --to "+15555550123" --yes  # live notify call
 ```
 
 <Note>
@@ -118,8 +118,8 @@ Initiate an outbound voice call.
 | `--mode <mode>`        | no       | `conversation`    | Call mode: `notify` (hang up after message) or `conversation` (stay open). |
 
 ```bash
-aurotrone voicecall call --to "+15555550123" --message "Hello"
-aurotrone voicecall call -m "Heads up" --mode notify
+max voicecall call --to "+15555550123" --message "Hello"
+max voicecall call -m "Heads up" --mode notify
 ```
 
 Use `--brief` for a task in plain text or a JSON object. `--brief-file` reads a
@@ -168,8 +168,8 @@ Speak a message without waiting for a response.
 Send a new owner instruction to an active realtime call:
 
 ```bash
-aurotrone voicecall steer --call-id "<call-id>" --message "Ask for Tuesday morning"
-aurotrone voicecall steer --call-id "<call-id>" --mode say --message "Tuesday morning works for us."
+max voicecall steer --call-id "<call-id>" --message "Ask for Tuesday morning"
+max voicecall steer --call-id "<call-id>" --mode say --message "Tuesday morning works for us."
 ```
 
 `guidance` is the default. `say` requests the exact words now. The instruction is
@@ -204,9 +204,9 @@ Inspect active calls.
 | `--json`         | `false` | Print machine-readable JSON. |
 
 ```bash
-aurotrone voicecall status
-aurotrone voicecall status --json
-aurotrone voicecall status --call-id <id>
+max voicecall status
+max voicecall status --json
+max voicecall status --call-id <id>
 ```
 
 ## Logs and metrics
@@ -268,9 +268,9 @@ comes from `tailscale.port` (default `443`); Funnel supports `443`, `8443`, or
 | `--serve-path <path>` | config `serve.path` or `/voice/webhook`   | Local webhook path.                             |
 
 ```bash
-aurotrone voicecall expose --mode serve
-aurotrone voicecall expose --mode funnel
-aurotrone voicecall expose --mode off
+max voicecall expose --mode serve
+max voicecall expose --mode funnel
+max voicecall expose --mode off
 ```
 
 <Warning>

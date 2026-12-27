@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createJwt } from "../../packages/ai/src/providers/openai-chatgpt-responses.test-helpers.js";
 import {
@@ -18,8 +18,8 @@ import { labelRuntimeContextText } from "../llm/types.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { bindSessionMcpRuntimeTestScheduler } from "./agent-bundle-mcp-manager.test-support.js";
 import { upsertAuthProfileAsync } from "./auth-profiles/profiles.js";
@@ -58,7 +58,7 @@ it.each([
     const unsafe = mode === "deferred-after-tool";
     const exhausted = mode === "deferred-exhausted";
     const delivered = mode === "deferred-delivered";
-    await withAurotroneTestState({ label: "responses-cold-prefix" }, async (state) => {
+    await withMaxTestState({ label: "responses-cold-prefix" }, async (state) => {
       const sessionId = "responses-cold-prefix";
       const sessionKey = "agent:main:" + sessionId;
       const model = "gpt-5-cold-prefix-fixture";
@@ -102,7 +102,7 @@ it.each([
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "max-agent.sqlite"),
       };
       await upsertSessionEntryCore(sessionTarget, { sessionId, updatedAt: 1 });
       const host = getAiTransportHost();
@@ -240,7 +240,7 @@ it.each([
           const deliveredBlocks: string[] = [];
           if (turn > 1) {
             clearEmbeddedSessionPromptStates([sessionId]);
-            await closeAurotroneAgentDatabasesAsync(state.stateDir);
+            await closeMaxAgentDatabasesAsync(state.stateDir);
             cleanupSessionResources(sessionId);
           }
           const runId = sessionId + "-" + turn;
@@ -281,7 +281,7 @@ it.each([
               config,
               provider: "openai",
               model,
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
               modelSelectionLocked: true,
               codeModeOverride: false,
               thinkLevel: "off",
@@ -421,7 +421,7 @@ it.each([
   async (scenario) => {
     const { api, provider, baseUrl, apiKey } = scenario;
     const varyStyle = "varyStyle" in scenario;
-    await withAurotroneTestState({ label: `responses-family-${api}` }, async (state) => {
+    await withMaxTestState({ label: `responses-family-${api}` }, async (state) => {
       await bindSessionMcpRuntimeTestScheduler();
       const sessionId = `responses-family-${api}`;
       const model = "gpt-5.5";
@@ -516,7 +516,7 @@ it.each([
         agentId: "main",
         sessionId,
         sessionKey: `agent:main:${sessionId}`,
-        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "max-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const host = getAiTransportHost();
@@ -595,7 +595,7 @@ it.each([
             // Reopen from persisted state while style is disabled. The replay must keep both turns.
             if (index === 2) {
               clearEmbeddedSessionPromptStates([sessionId]);
-              await closeAurotroneAgentDatabasesAsync(state.stateDir);
+              await closeMaxAgentDatabasesAsync(state.stateDir);
               cleanupSessionResources(sessionId);
             }
             await state.writeConfig(config);
@@ -619,7 +619,7 @@ it.each([
               config,
               provider,
               model: selectedModel,
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
               modelSelectionLocked: true,
               codeModeOverride: false,
               ...(varyStyle ? { toolsAllow: ["cache_probe"] } : {}),
@@ -642,7 +642,7 @@ it.each([
           const style = GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY;
           expect(friendly.split(style)).toHaveLength(2);
           expect(friendly.split(GPT5_BEHAVIOR_CONTRACT)).toHaveLength(2);
-          expect(cacheKey).toMatch(/^aurotrone-[0-9a-f]{32}$/);
+          expect(cacheKey).toMatch(/^max-[0-9a-f]{32}$/);
           expect(keys).toEqual(styles.map(() => cacheKey));
           expect(requests[2]?.previous_response_id).toBeUndefined();
           const expectedStyleHistory: Array<{ role: string; text: unknown }> = [];
@@ -696,8 +696,8 @@ it.each([
         }
         if (switched) {
           expect(requests.map((request) => request.model)).toEqual(models);
-          expect(cacheKey).toMatch(/^aurotrone-[0-9a-f]{32}$/);
-          expect(otherKey).toMatch(/^aurotrone-[0-9a-f]{32}$/);
+          expect(cacheKey).toMatch(/^max-[0-9a-f]{32}$/);
+          expect(otherKey).toMatch(/^max-[0-9a-f]{32}$/);
           expect(otherKey).not.toBe(cacheKey);
           expect(keys).toEqual([cacheKey, otherKey, otherKey, cacheKey]);
           expect(requests.map((request) => request.prompt_cache_retention)).toEqual([
@@ -717,7 +717,7 @@ it.each([
         if (api === "azure-openai-responses") {
           expect(cacheKey).toBeUndefined();
         } else {
-          expect(cacheKey).toMatch(/^aurotrone-[0-9a-f]{32}$/);
+          expect(cacheKey).toMatch(/^max-[0-9a-f]{32}$/);
         }
         expect(keys).toEqual([cacheKey, cacheKey]);
         assertStableProviderPrefix(prefixes[0]!, prefixes[1]!, { label: `${api} turn 2` });
@@ -733,7 +733,7 @@ it.each([
 );
 
 it("gives two new sessions with the same config one cache key and one prefix", async () => {
-  await withAurotroneTestState({ label: "responses-shared-session-prefix" }, async (state) => {
+  await withMaxTestState({ label: "responses-shared-session-prefix" }, async (state) => {
     await bindSessionMcpRuntimeTestScheduler();
     const model = "gpt-5.5";
     writeTempPlugin({
@@ -788,7 +788,7 @@ it("gives two new sessions with the same config one cache key and one prefix", a
           agentId: "main",
           sessionId,
           sessionKey: `agent:main:${sessionId}`,
-          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const runId = `${sessionId}-1`;
@@ -809,7 +809,7 @@ it("gives two new sessions with the same config one cache key and one prefix", a
             config,
             provider: "openai",
             model,
-            agentHarnessRuntimeOverride: "aurotrone",
+            agentHarnessRuntimeOverride: "max",
             modelSelectionLocked: true,
             codeModeOverride: false,
             thinkLevel: "off",
@@ -824,7 +824,7 @@ it("gives two new sessions with the same config one cache key and one prefix", a
       }
       const [first, second] = requests;
       assert(first && second && Array.isArray(first.input) && Array.isArray(second.input));
-      expect(first.prompt_cache_key).toMatch(/^aurotrone-[0-9a-f]{32}$/);
+      expect(first.prompt_cache_key).toMatch(/^max-[0-9a-f]{32}$/);
       expect(second.prompt_cache_key).toBe(first.prompt_cache_key);
       const userIndex = first.input.findIndex((item) => isRecord(item) && item.role === "user");
       expect(userIndex).toBeGreaterThan(0);

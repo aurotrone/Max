@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { resolveBrewAurotronePath } from "./brew.js";
+import { resolveBrewMaxPath } from "./brew.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
@@ -12,19 +12,19 @@ describe.skipIf(process.platform === "win32")("Homebrew formula paths", () => {
   it.each(["/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew"])(
     "recognizes only formula layouts immediately beneath %s",
     async (prefix) => {
-      const suffix = "/libexec/lib/node_modules/aurotrone";
-      const stable = `${prefix}/opt/aurotrone-cli${suffix}`;
+      const suffix = "/libexec/lib/node_modules/max";
+      const stable = `${prefix}/opt/max-cli${suffix}`;
       await expect(
-        resolveBrewAurotronePath(`${prefix}/Cellar/aurotrone-cli/2026.9.4_1${suffix}`),
+        resolveBrewMaxPath(`${prefix}/Cellar/max-cli/2026.9.4_1${suffix}`),
       ).resolves.toBe(stable);
-      await expect(resolveBrewAurotronePath(stable)).resolves.toBe(stable);
+      await expect(resolveBrewMaxPath(stable)).resolves.toBe(stable);
       for (const root of [
-        `${prefix}/lib/node_modules/aurotrone`,
-        `${prefix}/Cellar/aurotrone-cli${suffix}`,
-        `${prefix}/project/opt/aurotrone-cli${suffix}`,
-        `${prefix}-other/Cellar/aurotrone-cli/2026.9.4${suffix}`,
+        `${prefix}/lib/node_modules/max`,
+        `${prefix}/Cellar/max-cli${suffix}`,
+        `${prefix}/project/opt/max-cli${suffix}`,
+        `${prefix}-other/Cellar/max-cli/2026.9.4${suffix}`,
       ]) {
-        await expect(resolveBrewAurotronePath(root)).resolves.toBeNull();
+        await expect(resolveBrewMaxPath(root)).resolves.toBeNull();
       }
     },
   );
@@ -43,10 +43,10 @@ describe.skipIf(process.platform === "win32")("Homebrew formula paths", () => {
       );
       vi.stubEnv("PATH", bin);
       vi.stubEnv("HOMEBREW_PREFIX", source === "environment" ? prefix : undefined);
-      const suffix = "/libexec/lib/node_modules/aurotrone";
-      const root = `${prefix}/Cellar/aurotrone-cli/2026.9.4${suffix}`;
-      await expect(resolveBrewAurotronePath(root)).resolves.toBe(
-        source === "unavailable" ? null : `${prefix}/opt/aurotrone-cli${suffix}`,
+      const suffix = "/libexec/lib/node_modules/max";
+      const root = `${prefix}/Cellar/max-cli/2026.9.4${suffix}`;
+      await expect(resolveBrewMaxPath(root)).resolves.toBe(
+        source === "unavailable" ? null : `${prefix}/opt/max-cli${suffix}`,
       );
     },
   );

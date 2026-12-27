@@ -13,20 +13,20 @@ COMPOSE_FILE="$ROOT_DIR/docker-compose.yml"
 EXTRA_COMPOSE_FILE="$ROOT_DIR/docker-compose.extra.yml"
 SANDBOX_COMPOSE_FILE="$ROOT_DIR/docker-compose.sandbox.yml"
 ENV_FILE="$ROOT_DIR/.env"
-IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
-EXTRA_MOUNTS="${AUROTRONE_EXTRA_MOUNTS:-}"
-HOME_VOLUME_NAME="${AUROTRONE_HOME_VOLUME:-}"
-RAW_SANDBOX_SETTING="${AUROTRONE_SANDBOX:-}"
+IMAGE_NAME="${MAX_IMAGE:-max:local}"
+EXTRA_MOUNTS="${MAX_EXTRA_MOUNTS:-}"
+HOME_VOLUME_NAME="${MAX_HOME_VOLUME:-}"
+RAW_SANDBOX_SETTING="${MAX_SANDBOX:-}"
 SANDBOX_ENABLED=""
 PRESERVE_SANDBOX=""
-DOCKER_SOCKET_PATH="${AUROTRONE_DOCKER_SOCKET:-}"
-TIMEZONE="${AUROTRONE_TZ:-}"
-RAW_SKIP_ONBOARDING="${AUROTRONE_SKIP_ONBOARDING:-}"
+DOCKER_SOCKET_PATH="${MAX_DOCKER_SOCKET:-}"
+TIMEZONE="${MAX_TZ:-}"
+RAW_SKIP_ONBOARDING="${MAX_SKIP_ONBOARDING:-}"
 SKIP_ONBOARDING=""
-DOCKER_PULL_TIMEOUT="${AUROTRONE_DOCKER_SETUP_PULL_TIMEOUT:-600s}"
+DOCKER_PULL_TIMEOUT="${MAX_DOCKER_SETUP_PULL_TIMEOUT:-600s}"
 OFFLINE_MODE=""
-DEFAULT_SANDBOX_IMAGE="aurotrone-sandbox:trixie-slim"
-DEFAULT_SANDBOX_BROWSER_IMAGE="aurotrone-sandbox-browser:trixie-slim"
+DEFAULT_SANDBOX_IMAGE="max-sandbox:trixie-slim"
+DEFAULT_SANDBOX_BROWSER_IMAGE="max-sandbox-browser:trixie-slim"
 SANDBOX_BROWSER_IMAGE_CONTRACT_EPOCH="2026-05-12-cdp-relay-auth"
 
 fail() {
@@ -55,7 +55,7 @@ require_cmd() {
 
 run_docker_pull() {
   local image="$1"
-  aurotrone_host_timeout_cmd "$DOCKER_PULL_TIMEOUT" docker pull "$image"
+  max_host_timeout_cmd "$DOCKER_PULL_TIMEOUT" docker pull "$image"
 }
 
 require_local_docker_image() {
@@ -76,7 +76,7 @@ is_truthy_value() {
 }
 
 read_config_gateway_token() {
-  local config_path="$AUROTRONE_CONFIG_DIR/aurotrone.json"
+  local config_path="$MAX_CONFIG_DIR/max.json"
   if [[ ! -f "$config_path" ]]; then
     return 0
   fi
@@ -143,8 +143,8 @@ read_setup_env_value() {
 }
 
 sync_gateway_config() {
-  run_prestart_cli config set --batch-json "$(printf '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"%s"}]' "$AUROTRONE_GATEWAY_BIND")" >/dev/null
-  echo "Pinned gateway.mode=local and gateway.bind=$AUROTRONE_GATEWAY_BIND for Docker setup."
+  run_prestart_cli config set --batch-json "$(printf '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"%s"}]' "$MAX_GATEWAY_BIND")" >/dev/null
+  echo "Pinned gateway.mode=local and gateway.bind=$MAX_GATEWAY_BIND for Docker setup."
 }
 
 run_compose_one_off() {
@@ -168,12 +168,12 @@ run_prestart_cli() {
 
   run_prestart_gateway \
     -e HOME=/home/node \
-    -e AUROTRONE_HOME=/home/node \
-    -e AUROTRONE_STATE_DIR=/home/node/.aurotrone \
-    -e AUROTRONE_CONFIG_PATH=/home/node/.aurotrone/aurotrone.json \
-    -e AUROTRONE_CONFIG_DIR=/home/node/.aurotrone \
-    -e AUROTRONE_WORKSPACE_DIR=/home/node/.aurotrone/workspace \
-    --entrypoint node aurotrone-gateway \
+    -e MAX_HOME=/home/node \
+    -e MAX_STATE_DIR=/home/node/.max \
+    -e MAX_CONFIG_PATH=/home/node/.max/Max.json \
+    -e MAX_CONFIG_DIR=/home/node/.max \
+    -e MAX_WORKSPACE_DIR=/home/node/.max/workspace \
+    --entrypoint node max-gateway \
     dist/index.js "$@"
 }
 
@@ -201,7 +201,7 @@ run_runtime_cli() {
     *) fail "Unknown runtime CLI deps mode: $deps_mode" ;;
   esac
 
-  docker compose "${compose_args[@]}" "${run_args[@]}" aurotrone-cli "$@"
+  docker compose "${compose_args[@]}" "${run_args[@]}" max-cli "$@"
 }
 
 run_gateway_up() {
@@ -222,7 +222,7 @@ run_gateway_up() {
   fi
   up_args+=("$@")
 
-  docker compose "${compose_args[@]}" "${up_args[@]}" aurotrone-gateway
+  docker compose "${compose_args[@]}" "${up_args[@]}" max-gateway
 }
 
 wait_for_gateway_health() {
@@ -231,11 +231,11 @@ wait_for_gateway_health() {
   local timeout_seconds=180
   local deadline=$((SECONDS + timeout_seconds))
   echo "Waiting for gateway health..."
-  until aurotrone_host_timeout_cmd 15s docker compose "${COMPOSE_ARGS[@]}" \
-    exec -T aurotrone-gateway node dist/docker-healthcheck.js >/dev/null 2>&1; do
+  until max_host_timeout_cmd 15s docker compose "${COMPOSE_ARGS[@]}" \
+    exec -T max-gateway node dist/docker-healthcheck.js >/dev/null 2>&1; do
     if ((SECONDS >= deadline)); then
       echo "WARNING: Gateway did not report healthy within ${timeout_seconds}s; config writes may fail." >&2
-      echo "  Inspect it with: ${COMPOSE_HINT} logs aurotrone-gateway" >&2
+      echo "  Inspect it with: ${COMPOSE_HINT} logs max-gateway" >&2
       return 0
     fi
     sleep 1
@@ -256,7 +256,7 @@ resolve_offline_sandbox_images() {
   fi
 
   printf '%s' "$agents_json" | run_prestart_gateway \
-    -T --entrypoint node aurotrone-gateway -e '
+    -T --entrypoint node max-gateway -e '
 const fs = require("node:fs");
 const agents = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
 const globalToolPolicy = JSON.parse(process.argv[3] || "{}");
@@ -271,7 +271,7 @@ const entries = configuredEntries.length > 0 ? configuredEntries : [{ sandbox: {
 
 const matchesBrowser = (rawPattern) => {
   const pattern = String(rawPattern ?? "").trim().toLowerCase();
-  if (pattern === "group:aurotrone" || pattern === "group:ui") {
+  if (pattern === "group:max" || pattern === "group:ui") {
     return true;
   }
   if (!pattern) {
@@ -358,7 +358,7 @@ validate_offline_sandbox_prerequisites() {
       browser)
         if ! browser_contract="$(
           docker --host "unix://$DOCKER_SOCKET_PATH" image inspect \
-            -f '{{ index .Config.Labels "org.aurotrone.sandbox-browser.contract" }}' \
+            -f '{{ index .Config.Labels "org.max.sandbox-browser.contract" }}' \
             "$sandbox_image" 2>/dev/null
         )"; then
           sandbox_image_errors+=("$sandbox_image (missing)")
@@ -391,7 +391,7 @@ validate_offline_sandbox_prerequisites() {
     fi
   done <<<"$sandbox_images"
 
-  if ! run_compose_one_off --rm --entrypoint docker aurotrone-gateway --version >/dev/null 2>&1; then
+  if ! run_compose_one_off --rm --entrypoint docker max-gateway --version >/dev/null 2>&1; then
     fail "Offline sandbox setup requires Docker CLI in $IMAGE_NAME."
   fi
 }
@@ -427,14 +427,14 @@ validate_mount_path_value() {
 validate_named_volume() {
   local value="$1"
   if [[ ! "$value" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]; then
-    fail "AUROTRONE_HOME_VOLUME must match [A-Za-z0-9][A-Za-z0-9_.-]* when using a named volume."
+    fail "MAX_HOME_VOLUME must match [A-Za-z0-9][A-Za-z0-9_.-]* when using a named volume."
   fi
 }
 
 validate_mount_spec() {
   local mount="$1"
   if contains_disallowed_chars "$mount"; then
-    fail "AUROTRONE_EXTRA_MOUNTS entries cannot contain control characters."
+    fail "MAX_EXTRA_MOUNTS entries cannot contain control characters."
   fi
 
 
@@ -458,16 +458,16 @@ fi
 
 
 
-if [[ -z "${AUROTRONE_SANDBOX+x}" && -f "$SANDBOX_COMPOSE_FILE" ]] &&
-  is_truthy_value "$(read_setup_env_value "$ENV_FILE" AUROTRONE_SANDBOX)"; then
+if [[ -z "${MAX_SANDBOX+x}" && -f "$SANDBOX_COMPOSE_FILE" ]] &&
+  is_truthy_value "$(read_setup_env_value "$ENV_FILE" MAX_SANDBOX)"; then
   PRESERVE_SANDBOX="1"
   SANDBOX_ENABLED="1"
-  DOCKER_SOCKET_PATH="$(read_setup_env_value "$ENV_FILE" AUROTRONE_DOCKER_SOCKET)"
-  saved_sandbox_config_dir="$(read_setup_env_value "$ENV_FILE" AUROTRONE_CONFIG_DIR)"
+  DOCKER_SOCKET_PATH="$(read_setup_env_value "$ENV_FILE" MAX_DOCKER_SOCKET)"
+  saved_sandbox_config_dir="$(read_setup_env_value "$ENV_FILE" MAX_CONFIG_DIR)"
   if [[ -n "$saved_sandbox_config_dir" ]]; then
-    AUROTRONE_CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$saved_sandbox_config_dir}"
-    if [[ "$AUROTRONE_CONFIG_DIR" != "$saved_sandbox_config_dir" ]]; then
-      fail "Existing sandbox uses a different AUROTRONE_CONFIG_DIR. Keep the original config directory or set AUROTRONE_SANDBOX explicitly."
+    MAX_CONFIG_DIR="${MAX_CONFIG_DIR:-$saved_sandbox_config_dir}"
+    if [[ "$MAX_CONFIG_DIR" != "$saved_sandbox_config_dir" ]]; then
+      fail "Existing sandbox uses a different MAX_CONFIG_DIR. Keep the original config directory or set MAX_SANDBOX explicitly."
     fi
   fi
 fi
@@ -484,69 +484,69 @@ if is_truthy_value "$RAW_SKIP_ONBOARDING"; then
   SKIP_ONBOARDING="1"
 fi
 
-AUROTRONE_CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
-AUROTRONE_WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$HOME/.aurotrone/workspace}"
-AUROTRONE_AUTH_PROFILE_SECRET_DIR="${AUROTRONE_AUTH_PROFILE_SECRET_DIR:-$HOME/.aurotrone-auth-profile-secrets}"
+MAX_CONFIG_DIR="${MAX_CONFIG_DIR:-$HOME/.max}"
+MAX_WORKSPACE_DIR="${MAX_WORKSPACE_DIR:-$HOME/.max/workspace}"
+MAX_AUTH_PROFILE_SECRET_DIR="${MAX_AUTH_PROFILE_SECRET_DIR:-$HOME/.max-auth-profile-secrets}"
 
-validate_mount_path_value "AUROTRONE_CONFIG_DIR" "$AUROTRONE_CONFIG_DIR"
-validate_mount_path_value "AUROTRONE_WORKSPACE_DIR" "$AUROTRONE_WORKSPACE_DIR"
-validate_mount_path_value "AUROTRONE_AUTH_PROFILE_SECRET_DIR" "$AUROTRONE_AUTH_PROFILE_SECRET_DIR"
+validate_mount_path_value "MAX_CONFIG_DIR" "$MAX_CONFIG_DIR"
+validate_mount_path_value "MAX_WORKSPACE_DIR" "$MAX_WORKSPACE_DIR"
+validate_mount_path_value "MAX_AUTH_PROFILE_SECRET_DIR" "$MAX_AUTH_PROFILE_SECRET_DIR"
 if [[ -n "$HOME_VOLUME_NAME" ]]; then
   if [[ "$HOME_VOLUME_NAME" == *"/"* ]]; then
-    validate_mount_path_value "AUROTRONE_HOME_VOLUME" "$HOME_VOLUME_NAME"
+    validate_mount_path_value "MAX_HOME_VOLUME" "$HOME_VOLUME_NAME"
   else
     validate_named_volume "$HOME_VOLUME_NAME"
   fi
 fi
 if contains_disallowed_chars "$EXTRA_MOUNTS"; then
-  fail "AUROTRONE_EXTRA_MOUNTS cannot contain control characters."
+  fail "MAX_EXTRA_MOUNTS cannot contain control characters."
 fi
 if [[ -n "$SANDBOX_ENABLED" ]]; then
-  validate_mount_path_value "AUROTRONE_DOCKER_SOCKET" "$DOCKER_SOCKET_PATH"
+  validate_mount_path_value "MAX_DOCKER_SOCKET" "$DOCKER_SOCKET_PATH"
 fi
 if [[ -n "$PRESERVE_SANDBOX" && ! -S "$DOCKER_SOCKET_PATH" ]]; then
-  fail "Existing sandbox Docker socket not found at $DOCKER_SOCKET_PATH. Restore it, or explicitly disable sandbox with AUROTRONE_SANDBOX=0."
+  fail "Existing sandbox Docker socket not found at $DOCKER_SOCKET_PATH. Restore it, or explicitly disable sandbox with MAX_SANDBOX=0."
 fi
 if [[ -n "$TIMEZONE" ]]; then
   if contains_disallowed_chars "$TIMEZONE"; then
-    fail "AUROTRONE_TZ contains unsupported control characters."
+    fail "MAX_TZ contains unsupported control characters."
   fi
   if [[ ! "$TIMEZONE" =~ ^[A-Za-z0-9/_+\-]+$ ]]; then
-    fail "AUROTRONE_TZ must be a valid IANA timezone string (e.g. Asia/Shanghai)."
+    fail "MAX_TZ must be a valid IANA timezone string (e.g. Asia/Shanghai)."
   fi
 fi
 
-mkdir -p "$AUROTRONE_CONFIG_DIR"
-mkdir -p "$AUROTRONE_WORKSPACE_DIR"
-mkdir -p "$AUROTRONE_AUTH_PROFILE_SECRET_DIR"
+mkdir -p "$MAX_CONFIG_DIR"
+mkdir -p "$MAX_WORKSPACE_DIR"
+mkdir -p "$MAX_AUTH_PROFILE_SECRET_DIR"
 
 
-mkdir -p "$AUROTRONE_CONFIG_DIR/identity"
-mkdir -p "$AUROTRONE_CONFIG_DIR/agents/main/agent"
-mkdir -p "$AUROTRONE_CONFIG_DIR/agents/main/sessions"
+mkdir -p "$MAX_CONFIG_DIR/identity"
+mkdir -p "$MAX_CONFIG_DIR/agents/main/agent"
+mkdir -p "$MAX_CONFIG_DIR/agents/main/sessions"
 
-export AUROTRONE_CONFIG_DIR
-export AUROTRONE_WORKSPACE_DIR
-export AUROTRONE_AUTH_PROFILE_SECRET_DIR
-export AUROTRONE_GATEWAY_PORT="${AUROTRONE_GATEWAY_PORT:-18789}"
-export AUROTRONE_BRIDGE_PORT="${AUROTRONE_BRIDGE_PORT:-18790}"
-export AUROTRONE_GATEWAY_BIND="${AUROTRONE_GATEWAY_BIND:-lan}"
-export AUROTRONE_DISABLE_BONJOUR="${AUROTRONE_DISABLE_BONJOUR:-}"
-export AUROTRONE_IMAGE="$IMAGE_NAME"
-export AUROTRONE_IMAGE_APT_PACKAGES="${AUROTRONE_IMAGE_APT_PACKAGES-${AUROTRONE_DOCKER_APT_PACKAGES:-}}"
-export AUROTRONE_IMAGE_PIP_PACKAGES="${AUROTRONE_IMAGE_PIP_PACKAGES:-}"
-export AUROTRONE_EXTENSIONS="${AUROTRONE_EXTENSIONS:-}"
-export AUROTRONE_DOCKER_BUILD_NODE_OPTIONS="${AUROTRONE_DOCKER_BUILD_NODE_OPTIONS---max-old-space-size=8192}"
-export AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB="${AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB:-}"
-export AUROTRONE_DOCKER_BUILD_SKIP_DTS="${AUROTRONE_DOCKER_BUILD_SKIP_DTS:-1}"
-export AUROTRONE_INSTALL_BROWSER="${AUROTRONE_INSTALL_BROWSER:-}"
-export AUROTRONE_EXTRA_MOUNTS="$EXTRA_MOUNTS"
-export AUROTRONE_HOME_VOLUME="$HOME_VOLUME_NAME"
-export AUROTRONE_ALLOW_INSECURE_PRIVATE_WS="${AUROTRONE_ALLOW_INSECURE_PRIVATE_WS:-}"
-export AUROTRONE_SANDBOX="$SANDBOX_ENABLED"
-export AUROTRONE_DOCKER_SOCKET="$DOCKER_SOCKET_PATH"
-export AUROTRONE_DOCKER_SETUP=1
-export AUROTRONE_TZ="$TIMEZONE"
+export MAX_CONFIG_DIR
+export MAX_WORKSPACE_DIR
+export MAX_AUTH_PROFILE_SECRET_DIR
+export MAX_GATEWAY_PORT="${MAX_GATEWAY_PORT:-18789}"
+export MAX_BRIDGE_PORT="${MAX_BRIDGE_PORT:-18790}"
+export MAX_GATEWAY_BIND="${MAX_GATEWAY_BIND:-lan}"
+export MAX_DISABLE_BONJOUR="${MAX_DISABLE_BONJOUR:-}"
+export MAX_IMAGE="$IMAGE_NAME"
+export MAX_IMAGE_APT_PACKAGES="${MAX_IMAGE_APT_PACKAGES-${MAX_DOCKER_APT_PACKAGES:-}}"
+export MAX_IMAGE_PIP_PACKAGES="${MAX_IMAGE_PIP_PACKAGES:-}"
+export MAX_EXTENSIONS="${MAX_EXTENSIONS:-}"
+export MAX_DOCKER_BUILD_NODE_OPTIONS="${MAX_DOCKER_BUILD_NODE_OPTIONS---max-old-space-size=8192}"
+export MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB="${MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB:-}"
+export MAX_DOCKER_BUILD_SKIP_DTS="${MAX_DOCKER_BUILD_SKIP_DTS:-1}"
+export MAX_INSTALL_BROWSER="${MAX_INSTALL_BROWSER:-}"
+export MAX_EXTRA_MOUNTS="$EXTRA_MOUNTS"
+export MAX_HOME_VOLUME="$HOME_VOLUME_NAME"
+export MAX_ALLOW_INSECURE_PRIVATE_WS="${MAX_ALLOW_INSECURE_PRIVATE_WS:-}"
+export MAX_SANDBOX="$SANDBOX_ENABLED"
+export MAX_DOCKER_SOCKET="$DOCKER_SOCKET_PATH"
+export MAX_DOCKER_SETUP=1
+export MAX_TZ="$TIMEZONE"
 export OTEL_EXPORTER_OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT:-}"
 export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}"
 export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT="${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-}"
@@ -557,8 +557,8 @@ export OTEL_EXPORTER_OTLP_METRICS_PROTOCOL="${OTEL_EXPORTER_OTLP_METRICS_PROTOCO
 export OTEL_EXPORTER_OTLP_LOGS_PROTOCOL="${OTEL_EXPORTER_OTLP_LOGS_PROTOCOL:-}"
 export OTEL_SERVICE_NAME="${OTEL_SERVICE_NAME:-}"
 export OTEL_SEMCONV_STABILITY_OPT_IN="${OTEL_SEMCONV_STABILITY_OPT_IN:-}"
-export AUROTRONE_OTEL_PRELOADED="${AUROTRONE_OTEL_PRELOADED:-}"
-export AUROTRONE_SKIP_ONBOARDING="$SKIP_ONBOARDING"
+export MAX_OTEL_PRELOADED="${MAX_OTEL_PRELOADED:-}"
+export MAX_SKIP_ONBOARDING="$SKIP_ONBOARDING"
 
 DOCKER_GID=""
 if [[ -n "$SANDBOX_ENABLED" && -S "$DOCKER_SOCKET_PATH" ]]; then
@@ -566,20 +566,20 @@ if [[ -n "$SANDBOX_ENABLED" && -S "$DOCKER_SOCKET_PATH" ]]; then
 fi
 export DOCKER_GID
 
-if [[ -z "${AUROTRONE_GATEWAY_TOKEN:-}" ]]; then
+if [[ -z "${MAX_GATEWAY_TOKEN:-}" ]]; then
   EXISTING_CONFIG_TOKEN="$(read_config_gateway_token || true)"
   if [[ -n "$EXISTING_CONFIG_TOKEN" ]]; then
-    AUROTRONE_GATEWAY_TOKEN="$EXISTING_CONFIG_TOKEN"
-    echo "Reusing gateway token from $AUROTRONE_CONFIG_DIR/aurotrone.json"
+    MAX_GATEWAY_TOKEN="$EXISTING_CONFIG_TOKEN"
+    echo "Reusing gateway token from $MAX_CONFIG_DIR/max.json"
   else
-    DOTENV_GATEWAY_TOKEN="$(read_setup_env_value "$ENV_FILE" AUROTRONE_GATEWAY_TOKEN || true)"
+    DOTENV_GATEWAY_TOKEN="$(read_setup_env_value "$ENV_FILE" MAX_GATEWAY_TOKEN || true)"
     if [[ -n "$DOTENV_GATEWAY_TOKEN" ]]; then
-      AUROTRONE_GATEWAY_TOKEN="$DOTENV_GATEWAY_TOKEN"
+      MAX_GATEWAY_TOKEN="$DOTENV_GATEWAY_TOKEN"
       echo "Reusing gateway token from $ROOT_DIR/.env"
     elif command -v openssl >/dev/null 2>&1; then
-      AUROTRONE_GATEWAY_TOKEN="$(openssl rand -hex 32)"
+      MAX_GATEWAY_TOKEN="$(openssl rand -hex 32)"
     else
-      AUROTRONE_GATEWAY_TOKEN="$(python3 - <<'PY'
+      MAX_GATEWAY_TOKEN="$(python3 - <<'PY'
 import secrets
 print(secrets.token_hex(32))
 PY
@@ -587,7 +587,7 @@ PY
     fi
   fi
 fi
-export AUROTRONE_GATEWAY_TOKEN
+export MAX_GATEWAY_TOKEN
 
 COMPOSE_FILES=("$COMPOSE_FILE")
 COMPOSE_ARGS=()
@@ -601,17 +601,17 @@ write_extra_compose() {
   if [[ -n "$home_volume" ]]; then
     home_mounts=(
       "${home_volume}:/home/node"
-      "${AUROTRONE_CONFIG_DIR}:/home/node/.aurotrone"
-      "${AUROTRONE_WORKSPACE_DIR}:/home/node/.aurotrone/workspace"
-      "${AUROTRONE_AUTH_PROFILE_SECRET_DIR}:/home/node/.config/aurotrone"
+      "${MAX_CONFIG_DIR}:/home/node/.max"
+      "${MAX_WORKSPACE_DIR}:/home/node/.max/workspace"
+      "${MAX_AUTH_PROFILE_SECRET_DIR}:/home/node/.config/max"
     )
   fi
 
   printf 'services:\n' >"$EXTRA_COMPOSE_FILE"
-  for service in aurotrone-gateway aurotrone-cli; do
+  for service in max-gateway max-cli; do
     printf '  %s:\n    volumes:\n' "$service" >>"$EXTRA_COMPOSE_FILE"
     if [[ -n "$home_volume" ]]; then
-      if [[ "$service" == "aurotrone-gateway" ]]; then
+      if [[ "$service" == "max-gateway" ]]; then
         for mount in "${home_mounts[@]}"; do
           validate_mount_spec "$mount"
         done
@@ -638,8 +638,8 @@ YAML
 
 
 if [[ -n "$SANDBOX_ENABLED" ]]; then
-  if [[ -z "${AUROTRONE_INSTALL_DOCKER_CLI:-}" ]]; then
-    export AUROTRONE_INSTALL_DOCKER_CLI=1
+  if [[ -z "${MAX_INSTALL_DOCKER_CLI:-}" ]]; then
+    export MAX_INSTALL_DOCKER_CLI=1
   fi
 fi
 
@@ -713,30 +713,30 @@ upsert_env() {
 }
 
 upsert_env "$ENV_FILE" \
-  AUROTRONE_CONFIG_DIR \
-  AUROTRONE_WORKSPACE_DIR \
-  AUROTRONE_AUTH_PROFILE_SECRET_DIR \
-  AUROTRONE_GATEWAY_PORT \
-  AUROTRONE_BRIDGE_PORT \
-  AUROTRONE_GATEWAY_BIND \
-  AUROTRONE_DISABLE_BONJOUR \
-  AUROTRONE_GATEWAY_TOKEN \
-  AUROTRONE_IMAGE \
-  AUROTRONE_EXTRA_MOUNTS \
-  AUROTRONE_HOME_VOLUME \
-  AUROTRONE_IMAGE_APT_PACKAGES \
-  AUROTRONE_IMAGE_PIP_PACKAGES \
-  AUROTRONE_EXTENSIONS \
-  AUROTRONE_DOCKER_BUILD_NODE_OPTIONS \
-  AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB \
-  AUROTRONE_DOCKER_BUILD_SKIP_DTS \
-  AUROTRONE_INSTALL_BROWSER \
-  AUROTRONE_SANDBOX \
-  AUROTRONE_DOCKER_SOCKET \
+  MAX_CONFIG_DIR \
+  MAX_WORKSPACE_DIR \
+  MAX_AUTH_PROFILE_SECRET_DIR \
+  MAX_GATEWAY_PORT \
+  MAX_BRIDGE_PORT \
+  MAX_GATEWAY_BIND \
+  MAX_DISABLE_BONJOUR \
+  MAX_GATEWAY_TOKEN \
+  MAX_IMAGE \
+  MAX_EXTRA_MOUNTS \
+  MAX_HOME_VOLUME \
+  MAX_IMAGE_APT_PACKAGES \
+  MAX_IMAGE_PIP_PACKAGES \
+  MAX_EXTENSIONS \
+  MAX_DOCKER_BUILD_NODE_OPTIONS \
+  MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB \
+  MAX_DOCKER_BUILD_SKIP_DTS \
+  MAX_INSTALL_BROWSER \
+  MAX_SANDBOX \
+  MAX_DOCKER_SOCKET \
   DOCKER_GID \
-  AUROTRONE_INSTALL_DOCKER_CLI \
-  AUROTRONE_ALLOW_INSECURE_PRIVATE_WS \
-  AUROTRONE_TZ \
+  MAX_INSTALL_DOCKER_CLI \
+  MAX_ALLOW_INSECURE_PRIVATE_WS \
+  MAX_TZ \
   OTEL_EXPORTER_OTLP_ENDPOINT \
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT \
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT \
@@ -747,30 +747,30 @@ upsert_env "$ENV_FILE" \
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL \
   OTEL_SERVICE_NAME \
   OTEL_SEMCONV_STABILITY_OPT_IN \
-  AUROTRONE_OTEL_PRELOADED \
-  AUROTRONE_SKIP_ONBOARDING
+  MAX_OTEL_PRELOADED \
+  MAX_SKIP_ONBOARDING
 
 if [[ -n "$OFFLINE_MODE" ]]; then
   require_local_docker_image "$IMAGE_NAME"
   echo "==> Using preloaded Docker image: $IMAGE_NAME"
-elif [[ "$IMAGE_NAME" == "aurotrone:local" ]]; then
+elif [[ "$IMAGE_NAME" == "max:local" ]]; then
   echo "==> Building Docker image: $IMAGE_NAME"
-  BUILD_GIT_COMMIT="$(aurotrone_resolve_git_commit "$ROOT_DIR")"
-  BUILD_TIMESTAMP="$(aurotrone_resolve_build_timestamp)"
-  PROVENANCE_BUILD_ARGS=(--build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}")
+  BUILD_GIT_COMMIT="$(max_resolve_git_commit "$ROOT_DIR")"
+  BUILD_TIMESTAMP="$(max_resolve_build_timestamp)"
+  PROVENANCE_BUILD_ARGS=(--build-arg "MAX_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}")
   if [[ "$BUILD_GIT_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]; then
     PROVENANCE_BUILD_ARGS+=(--build-arg "GIT_COMMIT=${BUILD_GIT_COMMIT}")
   fi
   docker_build_exec \
     "${PROVENANCE_BUILD_ARGS[@]}" \
-    --build-arg "AUROTRONE_IMAGE_APT_PACKAGES=${AUROTRONE_IMAGE_APT_PACKAGES}" \
-    --build-arg "AUROTRONE_IMAGE_PIP_PACKAGES=${AUROTRONE_IMAGE_PIP_PACKAGES}" \
-    --build-arg "AUROTRONE_EXTENSIONS=${AUROTRONE_EXTENSIONS}" \
-    --build-arg "AUROTRONE_DOCKER_BUILD_NODE_OPTIONS=${AUROTRONE_DOCKER_BUILD_NODE_OPTIONS}" \
-    --build-arg "AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=${AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB}" \
-    --build-arg "AUROTRONE_DOCKER_BUILD_SKIP_DTS=${AUROTRONE_DOCKER_BUILD_SKIP_DTS}" \
-    --build-arg "AUROTRONE_INSTALL_BROWSER=${AUROTRONE_INSTALL_BROWSER}" \
-    --build-arg "AUROTRONE_INSTALL_DOCKER_CLI=${AUROTRONE_INSTALL_DOCKER_CLI:-}" \
+    --build-arg "MAX_IMAGE_APT_PACKAGES=${MAX_IMAGE_APT_PACKAGES}" \
+    --build-arg "MAX_IMAGE_PIP_PACKAGES=${MAX_IMAGE_PIP_PACKAGES}" \
+    --build-arg "MAX_EXTENSIONS=${MAX_EXTENSIONS}" \
+    --build-arg "MAX_DOCKER_BUILD_NODE_OPTIONS=${MAX_DOCKER_BUILD_NODE_OPTIONS}" \
+    --build-arg "MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=${MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB}" \
+    --build-arg "MAX_DOCKER_BUILD_SKIP_DTS=${MAX_DOCKER_BUILD_SKIP_DTS}" \
+    --build-arg "MAX_INSTALL_BROWSER=${MAX_INSTALL_BROWSER}" \
+    --build-arg "MAX_INSTALL_DOCKER_CLI=${MAX_INSTALL_DOCKER_CLI:-}" \
     -t "$IMAGE_NAME" \
     -f "$ROOT_DIR/Dockerfile" \
     "$ROOT_DIR"
@@ -783,7 +783,7 @@ else
 fi
 
 if [[ -n "$TIMEZONE" ]] && ! is_valid_timezone_in_image "$TIMEZONE"; then
-  fail "AUROTRONE_TZ must be supported by $IMAGE_NAME (e.g. Asia/Shanghai)."
+  fail "MAX_TZ must be supported by $IMAGE_NAME (e.g. Asia/Shanghai)."
 fi
 
 
@@ -801,29 +801,29 @@ echo "==> Fixing data-directory permissions"
 
 
 
-run_prestart_gateway --user root --entrypoint sh aurotrone-gateway -c \
+run_prestart_gateway --user root --entrypoint sh max-gateway -c \
   'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; export PATH; \
-   /usr/bin/find -P /home/node/.aurotrone -xdev \( ! -path /home/node/.aurotrone/workspace -o -prune \) -execdir /usr/bin/chown -h node:node {} +; \
+   /usr/bin/find -P /home/node/.max -xdev \( ! -path /home/node/.max/workspace -o -prune \) -execdir /usr/bin/chown -h node:node {} +; \
    /usr/bin/chown -h node:node /home/node/.config; \
-   /usr/bin/find -P /home/node/.config/aurotrone -xdev -execdir /usr/bin/chown -h node:node {} +; \
-   if [ -d /home/node/.aurotrone/workspace/.aurotrone ] && [ ! -L /home/node/.aurotrone/workspace/.aurotrone ]; then \
-     /usr/bin/find -P /home/node/.aurotrone/workspace/.aurotrone -xdev -execdir /usr/bin/chown -h node:node {} +; \
+   /usr/bin/find -P /home/node/.config/max -xdev -execdir /usr/bin/chown -h node:node {} +; \
+   if [ -d /home/node/.max/workspace/.max ] && [ ! -L /home/node/.max/workspace/.max ]; then \
+     /usr/bin/find -P /home/node/.max/workspace/.max -xdev -execdir /usr/bin/chown -h node:node {} +; \
    fi || true'
 
 echo ""
 if [[ -n "$SKIP_ONBOARDING" ]]; then
-  echo "==> Skipping onboarding (AUROTRONE_SKIP_ONBOARDING is set)"
+  echo "==> Skipping onboarding (MAX_SKIP_ONBOARDING is set)"
 else
   echo "==> Onboarding (interactive)"
   echo "Docker setup pins Gateway mode to local."
-  echo "Gateway runtime bind comes from AUROTRONE_GATEWAY_BIND (default: lan)."
-  echo "Current runtime bind: $AUROTRONE_GATEWAY_BIND"
-  if is_truthy_value "$AUROTRONE_DISABLE_BONJOUR"; then
-    echo "Bonjour/mDNS advertising: force disabled (AUROTRONE_DISABLE_BONJOUR=$AUROTRONE_DISABLE_BONJOUR)."
-  elif [[ -z "$AUROTRONE_DISABLE_BONJOUR" ]]; then
+  echo "Gateway runtime bind comes from MAX_GATEWAY_BIND (default: lan)."
+  echo "Current runtime bind: $MAX_GATEWAY_BIND"
+  if is_truthy_value "$MAX_DISABLE_BONJOUR"; then
+    echo "Bonjour/mDNS advertising: force disabled (MAX_DISABLE_BONJOUR=$MAX_DISABLE_BONJOUR)."
+  elif [[ -z "$MAX_DISABLE_BONJOUR" ]]; then
     echo "Bonjour/mDNS advertising: auto (disabled inside the Gateway container unless explicitly enabled)."
   else
-    echo "Bonjour/mDNS advertising: explicitly enabled (AUROTRONE_DISABLE_BONJOUR=$AUROTRONE_DISABLE_BONJOUR)."
+    echo "Bonjour/mDNS advertising: explicitly enabled (MAX_DISABLE_BONJOUR=$MAX_DISABLE_BONJOUR)."
   fi
   echo "Gateway token: stored in Docker environment/config (not printed)."
   echo "Tailscale exposure: Off (use host-level tailnet/Tailscale setup separately)."
@@ -833,7 +833,7 @@ else
     --mode local \
     --no-install-daemon \
     --gateway-auth token \
-    --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
+    --gateway-token-ref-env MAX_GATEWAY_TOKEN \
     --skip-ui \
     --suppress-gateway-token-output
 fi
@@ -846,19 +846,19 @@ if [[ -n "$PRESERVE_SANDBOX" ]]; then
   saved_sandbox_mode="$(run_prestart_cli config get agents.defaults.sandbox.mode 2>/dev/null || true)"
   case "$saved_sandbox_mode" in
     all | non-main) ;;
-    *) fail "Existing sandbox overlay has no enabled sandbox configuration. Set AUROTRONE_SANDBOX=1 to repair it, or AUROTRONE_SANDBOX=0 to remove it." ;;
+    *) fail "Existing sandbox overlay has no enabled sandbox configuration. Set MAX_SANDBOX=1 to repair it, or MAX_SANDBOX=0 to remove it." ;;
   esac
 fi
 
 echo ""
 echo "==> Provider setup (optional)"
 echo "WhatsApp (QR):"
-echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels login"
+echo "  ${COMPOSE_HINT} run --rm max-cli channels login"
 echo "Telegram (bot token):"
-echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels add --channel telegram --token <token>"
+echo "  ${COMPOSE_HINT} run --rm max-cli channels add --channel telegram --token <token>"
 echo "Discord (bot token):"
-echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels add --channel discord --token <token>"
-echo "Docs: https://docs.aurotrone.ai/channels"
+echo "  ${COMPOSE_HINT} run --rm max-cli channels add --channel discord --token <token>"
+echo "Docs: https://docs.max.ai/channels"
 
 if [[ -n "$SANDBOX_ENABLED" && -n "$OFFLINE_MODE" ]]; then
   echo ""
@@ -871,7 +871,7 @@ if [[ -n "$SANDBOX_ENABLED" && -z "$OFFLINE_MODE" ]]; then
 
   sandbox_dockerfile="$ROOT_DIR/scripts/docker/sandbox/Dockerfile"
   if [[ -z "$PRESERVE_SANDBOX" && ! -S "$DOCKER_SOCKET_PATH" ]]; then
-    echo "WARNING: AUROTRONE_SANDBOX enabled but Docker socket not found at $DOCKER_SOCKET_PATH." >&2
+    echo "WARNING: MAX_SANDBOX enabled but Docker socket not found at $DOCKER_SOCKET_PATH." >&2
     echo "  Sandbox requires Docker socket access. Skipping sandbox setup." >&2
     SANDBOX_ENABLED=""
   fi
@@ -890,13 +890,13 @@ if [[ -n "$SANDBOX_ENABLED" && -z "$OFFLINE_MODE" ]]; then
 
 
   if [[ -n "$SANDBOX_ENABLED" ]] &&
-    ! run_compose_one_off --rm --entrypoint docker aurotrone-gateway --version >/dev/null 2>&1; then
+    ! run_compose_one_off --rm --entrypoint docker max-gateway --version >/dev/null 2>&1; then
     if [[ -n "$PRESERVE_SANDBOX" ]]; then
-      fail "Existing sandbox requires Docker CLI in $IMAGE_NAME. Rebuild with AUROTRONE_INSTALL_DOCKER_CLI=1 or use an image that includes it."
+      fail "Existing sandbox requires Docker CLI in $IMAGE_NAME. Rebuild with MAX_INSTALL_DOCKER_CLI=1 or use an image that includes it."
     fi
     echo "WARNING: Docker CLI not found inside the container image." >&2
-    echo "  Sandbox requires Docker CLI. Rebuild with --build-arg AUROTRONE_INSTALL_DOCKER_CLI=1" >&2
-    echo "  or use a local build (AUROTRONE_IMAGE=aurotrone:local). Skipping sandbox setup." >&2
+    echo "  Sandbox requires Docker CLI. Rebuild with --build-arg MAX_INSTALL_DOCKER_CLI=1" >&2
+    echo "  or use a local build (MAX_IMAGE=max:local). Skipping sandbox setup." >&2
     SANDBOX_ENABLED=""
   fi
 fi
@@ -919,7 +919,7 @@ if [[ -n "$SANDBOX_ENABLED" && -z "$PRESERVE_SANDBOX" ]]; then
 
   cat >"$SANDBOX_COMPOSE_FILE" <<YAML
 services:
-  aurotrone-gateway:
+  max-gateway:
     volumes:
       - $(quote_yaml_string "${DOCKER_SOCKET_PATH}:/var/run/docker.sock")
 YAML
@@ -944,7 +944,7 @@ YAML
 
   if [[ "$sandbox_config_ok" == true ]]; then
     echo "Sandbox enabled: mode=non-main, scope=agent, workspaceAccess=none"
-    echo "Docs: https://docs.aurotrone.ai/gateway/sandboxing"
+    echo "Docs: https://docs.max.ai/gateway/sandboxing"
 
     run_gateway_up current
   else
@@ -978,10 +978,10 @@ fi
 echo ""
 echo "Gateway running with host port mapping."
 echo "Access from tailnet devices via the host's tailnet IP."
-echo "Config: $AUROTRONE_CONFIG_DIR"
-echo "Workspace: $AUROTRONE_WORKSPACE_DIR"
+echo "Config: $MAX_CONFIG_DIR"
+echo "Workspace: $MAX_WORKSPACE_DIR"
 echo "Token: stored in Docker environment/config (not printed)."
 echo ""
 echo "Commands:"
-echo "  ${COMPOSE_HINT} logs -f aurotrone-gateway"
-echo "  ${COMPOSE_HINT} exec aurotrone-gateway sh -lc 'node dist/index.js gateway health --token \"\$AUROTRONE_GATEWAY_TOKEN\"'"
+echo "  ${COMPOSE_HINT} logs -f max-gateway"
+echo "  ${COMPOSE_HINT} exec max-gateway sh -lc 'node dist/index.js gateway health --token \"\$MAX_GATEWAY_TOKEN\"'"

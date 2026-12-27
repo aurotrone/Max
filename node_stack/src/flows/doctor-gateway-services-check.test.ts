@@ -44,7 +44,7 @@ it.each([
       async (file) => file,
     );
     vi.spyOn(await import("../infra/package-json.js"), "readPackageName").mockResolvedValue(
-      "aurotrone",
+      "max",
     );
     vi.spyOn(await import("../daemon/systemd-exec.js"), "isSystemctlAvailable").mockResolvedValue(
       false,
@@ -53,8 +53,8 @@ it.each([
       await import("../daemon/systemd-service-files.js"),
       "readSystemdServiceExecStart",
     ).mockResolvedValue({
-      sourcePath: "/home/test/.config/systemd/user/aurotrone-gateway.service",
-      programArguments: ["/usr/bin/node", "/opt/node_modules/aurotrone/dist/entry.js", "gateway"],
+      sourcePath: "/home/test/.config/systemd/user/max-gateway.service",
+      programArguments: ["/usr/bin/node", "/opt/node_modules/max/dist/entry.js", "gateway"],
     });
     vi.spyOn(fs, "access").mockResolvedValue(undefined);
     mocks.detectExtraGatewayServiceIssues.mockResolvedValue({
@@ -63,18 +63,18 @@ it.each([
         : [
             service("linux", "custom-gateway.service", "user", false),
             {
-              ...service("darwin", "com.aurotrone.gateway"),
-              sourcePath: "/Users/test/Library/LaunchAgents/com.aurotrone.gateway.plist",
+              ...service("darwin", "com.max.gateway"),
+              sourcePath: "/Users/test/Library/LaunchAgents/com.max.gateway.plist",
             },
             service("darwin", "missing-plist"),
             {
-              ...service("linux", "aurotrone-gateway.service"),
-              sourcePath: "/home/test/.config/systemd/user/aurotrone-gateway.service",
+              ...service("linux", "max-gateway.service"),
+              sourcePath: "/home/test/.config/systemd/user/max-gateway.service",
             },
-            service("win32", "Aurotrone Gateway"),
-            { ...service("linux", "aurotrone-gateway-custom.service"), marker: "aurotrone" },
-            service("linux", "aurotrone-system.service", "system"),
-            service("darwin", "ai.aurotrone.system", "system"),
+            service("win32", "Max Gateway"),
+            { ...service("linux", "max-gateway-custom.service"), marker: "max" },
+            service("linux", "max-system.service", "system"),
+            service("darwin", "ai.max.system", "system"),
           ],
       errors: [{ source: "unreadable.service", message: "Service path could not be inspected." }],
     });
@@ -108,19 +108,19 @@ it.each([
             {
               kind: "service",
               action: "would-remove-legacy-gateway-service",
-              target: "com.aurotrone.gateway",
+              target: "com.max.gateway",
               dryRunSafe: false,
             },
             {
               kind: "file",
               action: "would-remove-legacy-gateway-service-file",
-              target: "/home/test/.config/systemd/user/aurotrone-gateway.service",
+              target: "/home/test/.config/systemd/user/max-gateway.service",
               dryRunSafe: false,
             },
             {
               kind: "file",
               action: "would-remove-legacy-gateway-backup",
-              target: "/home/test/.config/systemd/user/aurotrone-gateway.service.bak",
+              target: "/home/test/.config/systemd/user/max-gateway.service.bak",
               dryRunSafe: false,
             },
           ],

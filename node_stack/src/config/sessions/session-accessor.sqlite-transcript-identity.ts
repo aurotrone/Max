@@ -1,9 +1,9 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQueryTakeFirstSync,
   prepareSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptMessageAppendOptions } from "./session-accessor.sqlite-contract.js";
 import {
   findAssistantTranscriptEventInDatabase,
@@ -22,7 +22,7 @@ import {
 } from "./transcript-payload.js";
 
 export function createTranscriptIdentityInserter(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   ignoreConflicts: boolean,
 ) {
@@ -61,7 +61,7 @@ export function createTranscriptIdentityInserter(
 }
 
 export function readCommittedShellReceipts(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   keys: readonly string[],
 ): Set<string> {
@@ -106,7 +106,7 @@ export function readCommittedShellReceipts(
 }
 
 export function readIdempotencyKeyOwner(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   idempotencyKey: string,
 ): { eventId: string; seq: number } | undefined {
@@ -124,7 +124,7 @@ export function readIdempotencyKeyOwner(
 }
 
 function readTranscriptMessageByIdentity(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   scope: ResolvedTranscriptScope,
   identity: { eventId: string; seq: number },
 ): { messageId: string; message: unknown } | undefined {
@@ -151,7 +151,7 @@ function readTranscriptMessageByIdentity(
 }
 
 export function readTranscriptMessageByEventId(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   eventId: string,
 ): { messageId: string; message: unknown } | undefined {
@@ -175,7 +175,7 @@ export function readTranscriptEventIdentity(event: unknown) {
 }
 
 export function readTranscriptMessageByScopedIdempotencyKey(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   scope: ResolvedTranscriptScope,
   idempotencyKey: string,
   lookup: TranscriptMessageAppendOptions<unknown>["idempotencyLookup"],

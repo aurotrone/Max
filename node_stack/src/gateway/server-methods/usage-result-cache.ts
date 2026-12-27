@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { racePromiseWithAbortSignal } from "../../../packages/retry/src/index.js";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getSessionCostUsageUpdatedAt } from "../../infra/session-cost-usage-events.js";
 import {
   addCostUsageTotals,
@@ -62,7 +62,7 @@ type SessionsUsageCacheValue = SessionsUsageSnapshot & {
 };
 const USAGE_CHANGE_LOG_MAX = 4096;
 const usageSessionChanges = resolveGlobalSingleton(
-  Symbol.for("aurotrone.usageSessionChanges"),
+  Symbol.for("max.usageSessionChanges"),
   (): {
     revision: number;
     floor: number;
@@ -212,7 +212,7 @@ function usageDayBucketCacheKey(dayBucket: UsageDailyBucket | undefined): string
 }
 
 type SessionsUsageCacheKeyParams = {
-  configRef: AurotroneConfig;
+  configRef: MaxConfig;
   visibilityIdentity?: string;
   creatorKey?: string;
   agentId?: string;
@@ -317,7 +317,7 @@ export async function loadCostUsageSummaryCached(params: {
   startMs: number;
   endMs: number;
   dayBucket?: UsageDailyBucket;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   agentScope?: "all";
 }): Promise<CostUsageSummary> {
@@ -350,7 +350,7 @@ async function loadAllAgentCostUsageSummary(params: {
   startMs: number;
   endMs: number;
   dayBucket?: UsageDailyBucket;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<CostUsageSummary> {
   return readWithSessionStoreTopology(async () => {
     const agentIds = (await listGatewayAgentsBasic(params.config)).agents.map((agent) =>

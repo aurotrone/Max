@@ -2,18 +2,18 @@ import type { MessageOptions, SessionEvent, SessionEventType } from "@microsoft/
 import {
   emitAgentEvent,
   projectAgentToolActivity,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import type {
   AgentHarnessAttemptResult,
   AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   withToolResultContentSource,
   type getInternalToolResultContentSource,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildAssistantMessage,
   buildAssistantProjectionGroup,
@@ -174,7 +174,7 @@ export function attachEventBridge(session: SessionLike, options: EventBridgeOpti
         timestamp: resolveEventTimestamp(event.timestamp, projection.now),
         idempotencyKey,
         ...(hidden ? { display: false } : {}),
-        ...(openAuroMeta ? { __aurotrone: openAuroMeta } : {}),
+        ...(openAuroMeta ? { __max: openAuroMeta } : {}),
       } as Extract<AgentMessage, { role: "user" }>,
     });
   });

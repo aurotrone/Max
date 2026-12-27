@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   detectLegacyCommitments,
   migrateLegacyCommitments,
@@ -16,18 +16,18 @@ import { LegacyMigrationSourceClaim } from "./state-migrations.source-snapshot.j
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
 let stateDir: string, source: string, claim: string, env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-commitments-cleanup-");
+  stateDir = tempDirs.make("max-commitments-cleanup-");
   source = path.join(stateDir, "commitments", "commitments.json");
   claim = `${source}.doctor-discarding`;
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
 });
-const database = () => openAurotroneStateDatabase({ env }).db;
+const database = () => openMaxStateDatabase({ env }).db;
 const rows = (...ids: string[]) => ({ version: 1, commitments: ids.map((id) => ({ id })) });
 const detect = (doctorOnlyStateMigrations = true) =>
   detectLegacyCommitments({ stateDir, env, doctorOnlyStateMigrations });

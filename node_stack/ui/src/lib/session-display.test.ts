@@ -91,7 +91,7 @@ describe("resolveSessionDisplayName", () => {
   });
 
   it("names unnamed worktree sessions after their first message before their checkout", () => {
-    const worktree = { branch: "aurotrone/warm-krill-066e9a", repoRoot: "/repo/aurotrone" };
+    const worktree = { branch: "max/warm-krill-066e9a", repoRoot: "/repo/max" };
     expect(
       resolveSessionDisplayName("agent:main:dashboard:uuid", {
         label: "Release room",
@@ -106,7 +106,7 @@ describe("resolveSessionDisplayName", () => {
       }),
     ).toBe("Quarterly launch plan");
     expect(resolveSessionDisplayName("agent:main:dashboard:uuid", { worktree })).toBe(
-      "aurotrone · warm-krill-066e9a",
+      "max · warm-krill-066e9a",
     );
   });
 
@@ -158,10 +158,10 @@ describe("resolveSessionWorkSubtitle", () => {
   it("combines repo, branch, and node host", () => {
     expect(
       resolveSessionWorkSubtitle({
-        worktree: { branch: "feature/x", repoRoot: "/repo/aurotrone" },
+        worktree: { branch: "feature/x", repoRoot: "/repo/max" },
         execNode: "macbook",
       }),
-    ).toBe("aurotrone · feature/x · macbook");
+    ).toBe("max · feature/x · macbook");
     expect(resolveSessionWorkSubtitle({ execNode: "macbook" })).toBe("macbook");
     expect(resolveSessionWorkSubtitle({})).toBeUndefined();
   });
@@ -171,13 +171,13 @@ describe("resolveSessionWorkContext", () => {
   it("projects only repository or authoritative workspace facts", () => {
     expect(
       resolveSessionWorkContext({
-        worktree: { branch: "aurotrone/session-ui", repoRoot: "/repo/aurotrone" },
+        worktree: { branch: "max/session-ui", repoRoot: "/repo/max" },
         spawnedCwd: "/worktrees/session-ui/packages/ui",
       }),
     ).toEqual({
       kind: "project",
-      name: "aurotrone",
-      path: "/repo/aurotrone",
+      name: "max",
+      path: "/repo/max",
       cwd: "/worktrees/session-ui/packages/ui",
       branch: "session-ui",
     });
@@ -196,7 +196,7 @@ describe("resolveSessionWorkContext", () => {
         execNode: "remote-node",
         execCwd: "/remote/workspace",
         spawnedWorkspaceDir: "/local/workspace",
-        worktree: { branch: "aurotrone/local-branch", repoRoot: "/gateway/repo" },
+        worktree: { branch: "max/local-branch", repoRoot: "/gateway/repo" },
       }),
     ).toEqual({ kind: "workspace", name: "workspace", path: "/remote/workspace" });
     expect(resolveSessionWorkContext({ execCwd: "/stale/local-routing-cwd" })).toBeUndefined();
@@ -204,7 +204,7 @@ describe("resolveSessionWorkContext", () => {
       resolveSessionWorkContext({
         repository: {
           url: "https://github.com/example/project.git",
-          branch: "aurotrone/feature-cloud",
+          branch: "max/feature-cloud",
         },
         execNode: "cloud-node",
         execCwd: "/remote/project",
@@ -215,13 +215,13 @@ describe("resolveSessionWorkContext", () => {
       name: "project",
       path: "https://github.com/example/project",
       cwd: "/remote/project",
-      branch: "aurotrone/feature-cloud",
+      branch: "max/feature-cloud",
     });
     expect(
       resolveSessionWorkContext({
         repository: {
           url: "https://github.com/example/project.git",
-          branch: "aurotrone/feature-cloud",
+          branch: "max/feature-cloud",
         },
         spawnedCwd: "/gateway/unrelated",
       }),
@@ -230,7 +230,7 @@ describe("resolveSessionWorkContext", () => {
       name: "project",
       path: "https://github.com/example/project",
       cwd: undefined,
-      branch: "aurotrone/feature-cloud",
+      branch: "max/feature-cloud",
     });
     expect(
       resolveSessionWorkContext({

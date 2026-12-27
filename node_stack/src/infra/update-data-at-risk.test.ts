@@ -2,21 +2,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readAgentDatabaseCorruption } from "../state/agent-database-admission.js";
-import * as registryListing from "../state/aurotrone-agent-db-registry-listing.js";
+import * as registryListing from "../state/max-agent-db-registry-listing.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "./sqlite-database-admission.js";
 import * as snapshotSource from "./sqlite-snapshot-source.js";
@@ -25,14 +25,14 @@ import { describeRecordedDataAtRisk } from "./update-run-data-at-risk.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "./update-run-ledger.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "update-data-at-risk" });
+  state = await createMaxTestState({ label: "update-data-at-risk" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await state.cleanup();
 });
 
@@ -40,9 +40,9 @@ const verify = () =>
   verifyUpdateStateConsistency({ env: process.env, formatCommand: (command) => command });
 
 function setStateUserVersion(version: number) {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   const { DatabaseSync } = requireNodeSqlite();
-  const databasePath = resolveAurotroneStateSqlitePath(process.env);
+  const databasePath = resolveMaxStateSqlitePath(process.env);
   revokeSqliteDatabaseAdmissionsForPath(databasePath);
   const database = new DatabaseSync(databasePath);
   try {
@@ -53,10 +53,10 @@ function setStateUserVersion(version: number) {
 }
 
 it("reads current state in place beside an open write transaction", async () => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const copies = vi.spyOn(snapshotSource, "prepareSqliteReadOnlyLocation");
   const { DatabaseSync } = requireNodeSqlite();
-  const writer = new DatabaseSync(resolveAurotroneStateSqlitePath(process.env));
+  const writer = new DatabaseSync(resolveMaxStateSqlitePath(process.env));
   try {
     writer.exec("BEGIN IMMEDIATE");
 
@@ -69,34 +69,34 @@ it("reads current state in place beside an open write transaction", async () => 
 });
 
 it("refuses state written at a newer schema than this build supports", async () => {
-  openAurotroneStateDatabase();
-  setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION + 1);
+  openMaxStateDatabase();
+  setStateUserVersion(MAX_STATE_SCHEMA_VERSION + 1);
 
   const verdict = await verify();
 
   expect(verdict).toMatchObject({ status: "inconsistent" });
-  expect(verdict.detail).toContain(`schema ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
-  expect(verdict.status !== "consistent" && verdict.nextAction).toContain("`aurotrone update`");
+  expect(verdict.detail).toContain(`schema ${MAX_STATE_SCHEMA_VERSION + 1}`);
+  expect(verdict.status !== "consistent" && verdict.nextAction).toContain("`max update`");
 });
 
 it("refuses state whose migration to this build did not finish", async () => {
-  openAurotroneStateDatabase();
-  setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
+  openMaxStateDatabase();
+  setStateUserVersion(MAX_STATE_SCHEMA_VERSION - 1);
 
   const verdict = await verify();
 
   expect(verdict).toMatchObject({ status: "inconsistent" });
   expect(verdict.status !== "consistent" && verdict.nextAction).toContain(
-    "`aurotrone doctor --fix`",
+    "`max doctor --fix`",
   );
   expect(verdict.detail).toContain("migration did not finish");
 });
 
 it("refuses while an interrupted state restore is still on disk", async () => {
-  openAurotroneStateDatabase();
-  closeAurotroneStateDatabaseForTest();
-  const directory = path.dirname(resolveAurotroneStateSqlitePath(process.env));
-  await fs.mkdir(path.join(directory, ".aurotrone-restore-interrupted"));
+  openMaxStateDatabase();
+  closeMaxStateDatabaseForTest();
+  const directory = path.dirname(resolveMaxStateSqlitePath(process.env));
+  await fs.mkdir(path.join(directory, ".max-restore-interrupted"));
 
   const verdict = await verify();
 
@@ -108,7 +108,7 @@ it("refuses while an interrupted state restore is still on disk", async () => {
 });
 
 it("resolves a mark that records live Doctor writers only after Doctor held the state", async () => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const check = (writersExcluded?: true) =>
     verifyUpdateStateConsistency({
       env: process.env,
@@ -124,15 +124,15 @@ it("resolves a mark that records live Doctor writers only after Doctor held the 
 it.each(["shared", "agent"] as const)(
   "refuses when the marked update's database rollback left a migrated %s database behind",
   async (store) => {
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
     const storePath =
       store === "shared"
-        ? resolveAurotroneStateSqlitePath(process.env)
-        : openAurotroneAgentDatabase({
+        ? resolveMaxStateSqlitePath(process.env)
+        : openMaxAgentDatabase({
             agentId: "external",
-            path: state.path("external-store", "aurotrone-agent.sqlite"),
+            path: state.path("external-store", "max-agent.sqlite"),
           }).path;
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     const leftover = `${storePath}.migrated-run-1`;
     const directory = path.dirname(leftover);
     await fs.mkdir(directory, { recursive: true });
@@ -169,12 +169,12 @@ it.each([
 ] as const)(
   "keeps an unfinished migration and agent leftovers both in view (registry $registry, leftover $leftover)",
   async ({ registry, leftover }) => {
-    const agentPath = openAurotroneAgentDatabase({
+    const agentPath = openMaxAgentDatabase({
       agentId: "external",
-      path: state.path("external-store", "aurotrone-agent.sqlite"),
+      path: state.path("external-store", "max-agent.sqlite"),
     }).path;
-    closeAurotroneAgentDatabasesForTest();
-    setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
+    closeMaxAgentDatabasesForTest();
+    setStateUserVersion(MAX_STATE_SCHEMA_VERSION - 1);
     if (leftover) {
       await fs.writeFile(`${agentPath}.migrated-run-1`, "migrated state");
     }
@@ -205,12 +205,12 @@ it.each([
 );
 
 it("reports an agent rollback leftover even when that agent database cannot be read", async () => {
-  openAurotroneStateDatabase();
-  const agentPath = openAurotroneAgentDatabase({
+  openMaxStateDatabase();
+  const agentPath = openMaxAgentDatabase({
     agentId: "external",
-    path: state.path("external-store", "aurotrone-agent.sqlite"),
+    path: state.path("external-store", "max-agent.sqlite"),
   }).path;
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
   await fs.writeFile(`${agentPath}.migrated-run-1`, "migrated state");
 
@@ -229,12 +229,12 @@ it("reports an agent rollback leftover even when that agent database cannot be r
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "treats a rollback leftover path it cannot inspect as unchecked, not absent",
   async () => {
-    openAurotroneStateDatabase();
-    const agentPath = openAurotroneAgentDatabase({
+    openMaxStateDatabase();
+    const agentPath = openMaxAgentDatabase({
       agentId: "external",
-      path: state.path("external-store", "aurotrone-agent.sqlite"),
+      path: state.path("external-store", "max-agent.sqlite"),
     }).path;
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await fs.chmod(path.dirname(agentPath), 0o000);
     try {
       const verdict = await verifyUpdateStateConsistency({
@@ -252,13 +252,13 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it("does not defer an unfinished migration while another database cannot be read", async () => {
-  const agentPath = openAurotroneAgentDatabase({
+  const agentPath = openMaxAgentDatabase({
     agentId: "external",
-    path: state.path("external-store", "aurotrone-agent.sqlite"),
+    path: state.path("external-store", "max-agent.sqlite"),
   }).path;
-  closeAurotroneAgentDatabasesForTest();
-  openAurotroneStateDatabase();
-  setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
+  closeMaxAgentDatabasesForTest();
+  openMaxStateDatabase();
+  setStateUserVersion(MAX_STATE_SCHEMA_VERSION - 1);
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
 
   const verdict = await verify();
@@ -270,9 +270,9 @@ it("does not defer an unfinished migration while another database cannot be read
 });
 
 it("reports a corrupt agent store as unverifiable without recording a Gateway refusal", async () => {
-  openAurotroneStateDatabase();
-  const agentPath = openAurotroneAgentDatabase({ agentId: "beta" }).path;
-  closeAurotroneAgentDatabasesForTest();
+  openMaxStateDatabase();
+  const agentPath = openMaxAgentDatabase({ agentId: "beta" }).path;
+  closeMaxAgentDatabasesForTest();
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
 
   const verdict = await verify();
@@ -283,7 +283,7 @@ it("reports a corrupt agent store as unverifiable without recording a Gateway re
 });
 
 it("keeps a completed rollback's retained files out of the check after compaction", async () => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const run = createUpdateRun({ trigger: "cli" });
   for (const step of updateRunStepsFromResultStep({
     name: "database rollback",
@@ -298,7 +298,7 @@ it("keeps a completed rollback's retained files out of the check after compactio
   const compacted = getUpdateRun(run.runId)!;
   expect(compacted.steps.some(({ step }) => step === "database rollback")).toBe(false);
   await fs.writeFile(
-    `${resolveAurotroneStateSqlitePath(process.env)}.migrated-${run.runId}`,
+    `${resolveMaxStateSqlitePath(process.env)}.migrated-${run.runId}`,
     "kept for manual recovery",
   );
 
@@ -314,9 +314,9 @@ it("keeps a completed rollback's retained files out of the check after compactio
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "reports an unlistable state directory as unverifiable, not as an interrupted restore",
   async () => {
-    openAurotroneStateDatabase();
-    closeAurotroneStateDatabaseForTest();
-    const directory = path.dirname(resolveAurotroneStateSqlitePath(process.env));
+    openMaxStateDatabase();
+    closeMaxStateDatabaseForTest();
+    const directory = path.dirname(resolveMaxStateSqlitePath(process.env));
     await fs.chmod(directory, 0o300);
     try {
       const verdict = await verify();
@@ -330,7 +330,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it("reports unreadable state as unverifiable instead of consistent", async () => {
-  const databasePath = resolveAurotroneStateSqlitePath(process.env);
+  const databasePath = resolveMaxStateSqlitePath(process.env);
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   await fs.writeFile(databasePath, "not a sqlite database".repeat(256));
 
@@ -338,6 +338,6 @@ it("reports unreadable state as unverifiable instead of consistent", async () =>
 
   expect(verdict).toMatchObject({ status: "unverifiable" });
   expect(verdict.status !== "consistent" && verdict.nextAction).toContain(
-    "`aurotrone update repair`",
+    "`max update repair`",
   );
 });

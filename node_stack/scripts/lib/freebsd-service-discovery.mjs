@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const MAX_OUTPUT_BYTES = 64 * 1024;
-const HEADER = "aurotrone-rc-discovery-v1";
+const HEADER = "max-rc-discovery-v1";
 const CONTEXT = {
   cwd: "/",
   env: { HOME: "/", PATH: "/sbin:/bin:/usr/sbin:/usr/bin", LC_ALL: "C" },
@@ -63,7 +63,7 @@ async function readNativeConfiguration(timeoutMs, registerExitCleanup) {
       "/bin/sh",
       [
         "-c",
-        `. /etc/rc.subr\nload_rc_config\nprintf '${HEADER}\\000'\nfor directory in /etc/rc.d $local_startup; do\n  executable=0\n  [ -x "$directory/aurotrone" ] && executable=1\n  printf '%s\\000%s\\000' "$directory" "$executable"\ndone`,
+        `. /etc/rc.subr\nload_rc_config\nprintf '${HEADER}\\000'\nfor directory in /etc/rc.d $local_startup; do\n  executable=0\n  [ -x "$directory/max" ] && executable=1\n  printf '%s\\000%s\\000' "$directory" "$executable"\ndone`,
       ],
       { ...CONTEXT, detached: true, stdio: ["ignore", "pipe", "pipe"] },
     );
@@ -175,7 +175,7 @@ async function discover(timeoutMs, registerExitCleanup) {
     if (!dirStat.isDirectory()) {
       fail("invalid-startup-directory");
     }
-    const filename = path.join(directory, "aurotrone");
+    const filename = path.join(directory, "max");
     const stat = inspectPath(filename, true);
     if (!stat) {
       continue;
@@ -187,7 +187,7 @@ async function discover(timeoutMs, registerExitCleanup) {
   }
   return {
     schema: 1,
-    service: "aurotrone",
+    service: "max",
     status: definitions.length ? "present" : "absent",
     context: CONTEXT,
     directories,
@@ -205,7 +205,7 @@ export async function discoverFreeBsdService({ timeoutMs = 10_000, registerExitC
   } catch (error) {
     return {
       schema: 1,
-      service: "aurotrone",
+      service: "max",
       status: "unknown",
       reason: error instanceof InspectionFailure ? error.reason : "inspection-failed",
     };

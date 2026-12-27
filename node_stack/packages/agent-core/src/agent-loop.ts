@@ -1,5 +1,5 @@
-import type { AssistantMessage, ToolResultMessage } from "@aurotrone/llm-core";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import type { AssistantMessage, ToolResultMessage } from "@max/llm-core";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { guardToolRepeatBatch } from "./agent-loop-repeat-batch.js";
 import {
   commitInputMessages,
@@ -33,7 +33,7 @@ import {
   getInternalSteeringQueueObserver,
   type InternalBeforeRequestHook,
 } from "./internal-hooks.js";
-import { isAurotroneSystemUpdateMessage } from "./operator-messages.js";
+import { isMaxSystemUpdateMessage } from "./operator-messages.js";
 import { resolveAgentReasoningOption } from "./reasoning.js";
 import type { AgentCoreStreamRuntimeDeps } from "./runtime-deps.js";
 import {
@@ -93,8 +93,8 @@ export async function runAgentLoop(
   const newMessages: AgentMessage[] = [];
   const repeatState = config.toolRepeatState ?? createToolRepeatState();
   const state = { context: { ...context, messages: [...context.messages] } };
-  const promptContext = prompts.filter(isAurotroneSystemUpdateMessage);
-  const inputPrompts = prompts.filter((message) => !isAurotroneSystemUpdateMessage(message));
+  const promptContext = prompts.filter(isMaxSystemUpdateMessage);
+  const inputPrompts = prompts.filter((message) => !isMaxSystemUpdateMessage(message));
   await emit({ type: "agent_start" });
   await emit({ type: "turn_start" });
   await commitInputMessages(inputPrompts, state.context, config, emit, newMessages, signal, () =>

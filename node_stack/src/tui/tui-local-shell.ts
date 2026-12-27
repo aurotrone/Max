@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Component, OverlayHandle, SelectItem } from "@earendil-works/pi-tui";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { getProcessSupervisor, type ManagedRun } from "../process/supervisor/index.js";
 import { createSearchableSelectList } from "./components/selectors.js";
@@ -115,7 +115,7 @@ export function createLocalShellRunner(deps: LocalShellDeps) {
         command: cmd,
         scopeKey,
         cwd,
-        env: { ...process.env, AUROTRONE_SHELL: "tui-local" },
+        env: { ...process.env, MAX_SHELL: "tui-local" },
         captureOutput: false,
         onStdout: (chunk) => {
           stdout = sliceUtf16Safe(stdout + chunk, -maxChars);

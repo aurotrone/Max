@@ -7,7 +7,7 @@ import {
   startPluginServices,
 } from "../plugins/services.test-support.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import type { AurotronePluginService } from "../plugins/types.js";
+import type { MaxPluginService } from "../plugins/types.js";
 import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
@@ -47,7 +47,7 @@ it("keeps plugin service cleanup admitted after restart draining fences ordinary
   const record = createPluginRecord({ id: "shutdown-admission-probe", origin: "bundled" });
   registry.plugins.push(record);
   const instance = new PluginInstance(record.id, { record, registry });
-  const service = instance.wrap<AurotronePluginService>({
+  const service = instance.wrap<MaxPluginService>({
     id: "shutdown-admission-probe",
     start: async () => {},
     stop: async () => {

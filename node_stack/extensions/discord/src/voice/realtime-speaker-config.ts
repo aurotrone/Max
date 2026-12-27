@@ -1,8 +1,8 @@
 import {
   assertSecretOwnerAvailable,
   isSecretOwnerAvailable,
-} from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
-import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-secret-owner-runtime";
+import type { DiscordAccountConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildRealtimeVoiceSessionInstructions,
   canonicalizeRealtimeVoiceProviderId,
@@ -14,14 +14,14 @@ import {
   resolveRealtimeVoiceSessionPolicy,
   type RealtimeVoiceTranscriptEntry,
   type ResolvedRealtimeVoiceProvider,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/realtime-voice";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { discordRealtimeVoiceSecretOwnerId } from "../secret-config-contract.js";
 
 export async function prepareDiscordRealtimeProvider(params: {
   accountId: string;
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   realtimeConfig: NonNullable<DiscordAccountConfig["voice"]>["realtime"];
   isAgentProxy: boolean;
   voiceOverride?: string;
@@ -82,7 +82,7 @@ export async function prepareDiscordRealtimeProvider(params: {
 export function resolveDiscordRealtimeSpeakerConfig(params: {
   accountId: string;
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   realtimeConfig: NonNullable<DiscordAccountConfig["voice"]>["realtime"];
   isAgentProxy: boolean;
   preparedProvider: ResolvedRealtimeVoiceProvider;
@@ -148,12 +148,12 @@ export function resolveDiscordRealtimeSpeakerConfig(params: {
     base: [
       realtimeConfig?.instructions ??
         [
-          "You are Aurotrone's Discord voice interface.",
+          "You are Max's Discord voice interface.",
           "Keep spoken replies concise, natural, and suitable for a live Discord voice channel.",
         ].join("\n"),
       ...(toolPolicy !== "none"
         ? [
-            "Delegate requests to list or change your speaking voice to the Aurotrone agent. Do not claim that your voice changed until the agent confirms it. Voice selection is scoped to the active call.",
+            "Delegate requests to list or change your speaking voice to the Max agent. Do not claim that your voice changed until the agent confirms it. Voice selection is scoped to the active call.",
           ]
         : []),
       ...(params.conversationHistory?.length

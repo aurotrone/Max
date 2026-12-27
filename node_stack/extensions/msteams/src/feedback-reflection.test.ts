@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runMSTeamsFeedbackInvokeHandler } from "./feedback-invoke.js";
 import {
@@ -8,8 +8,8 @@ import {
 
 const mocks = vi.hoisted(() => ({ reflect: vi.fn(), send: vi.fn() }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   runChannelFeedbackReflection: mocks.reflect,
   recordChannelFeedbackEvent: vi.fn(async () => true),
 }));

@@ -29,7 +29,7 @@ import { writeFixtureFiles as writeFiles } from "./z0632-fixtures.test-support.j
 
 const it = createCommandTest();
 const workerMissing = "Worker deploy artifact dist/worker/github-exec-launcher.mjs is missing.";
-const packing = "Packing Aurotrone package";
+const packing = "Packing Max package";
 const badLinker = "ERR_PNPM_BUNDLED_DEPENDENCIES_WITHOUT_HOISTED";
 const readText = (...parts: string[]) => readFileSync(join(...parts), "utf8");
 function expectExit(
@@ -47,7 +47,7 @@ function expectExit(
   }
 }
 function writeTarballs(root: string, names: string[], version: string) {
-  const files = names.map((name) => `aurotrone-${name}-${version}.tgz`);
+  const files = names.map((name) => `max-${name}-${version}.tgz`);
   writeFiles(root, Object.fromEntries(files.map((file) => [file, "fixture"])));
   return files.map((file) => join(root, file));
 }
@@ -63,7 +63,7 @@ const launcherContract =
 const legacyArtifacts = ["worker.mjs", "workspace-rsync-receiver.mjs"];
 const currentArtifacts = ["github-exec-launcher.mjs", ...legacyArtifacts];
 const currentContract = declareWorker("ARTIFACT_PATHS", JSON.stringify(currentArtifacts));
-const packageManifest = { name: "aurotrone", version: "2026.9.1", files: ["dist"] };
+const packageManifest = { name: "max", version: "2026.9.1", files: ["dist"] };
 const nodeArgs = (toolingRoot: string) =>
   process.versions.bun
     ? []
@@ -74,7 +74,7 @@ const nodeEnv = (root: string) => ({
 });
 
 function createPackedTargetFixture(command: CommandFixture) {
-  const root = command.createTempDir("aurotrone-release-check-target-");
+  const root = command.createTempDir("max-release-check-target-");
   const packageJson = JSON.stringify(packageManifest);
   const packedRoot = join(root, "package");
   const packedFiles = {
@@ -135,7 +135,7 @@ describe("release-check", () => {
     await command.lifetime.run(async () => {
       const { root, packedRoot } = createPackedTargetFixture(command);
       const toolingRoot = join(root, "tooling");
-      const workflow = parse(readText(".github/workflows/aurotrone-npm-preflight.yml"));
+      const workflow = parse(readText(".github/workflows/max-npm-preflight.yml"));
       const checkout = workflow.jobs.check_contents_npm.steps.find(
         (step: { name?: string }) => step.name === "Checkout trusted Plugin SDK API tooling",
       );
@@ -386,7 +386,7 @@ console.log(JSON.stringify({
   });
 
   it.for([true, false])("resolves core tarballs (AI=%s)", (requiresAi, { command }) => {
-    const root = command.createTempDir("aurotrone-release-check-tarball-test-");
+    const root = command.createTempDir("max-release-check-tarball-test-");
     const names = requiresAi
       ? ["ai", "gateway-client", "gateway-protocol"]
       : ["gateway-protocol", "gateway-client"];
@@ -399,38 +399,38 @@ console.log(JSON.stringify({
   });
 
   it("writes a gateway-only project when the root does not require AI", ({ command }) => {
-    const root = command.createTempDir("aurotrone-release-check-install-test-");
+    const root = command.createTempDir("max-release-check-install-test-");
     writeInstallManifest(
       root,
-      "/tmp/aurotrone.tgz",
-      ["/tmp/aurotrone-gateway-client.tgz", "/tmp/aurotrone-gateway-protocol.tgz"],
+      "/tmp/max.tgz",
+      ["/tmp/max-gateway-client.tgz", "/tmp/max-gateway-protocol.tgz"],
       false,
     );
     expect(JSON.parse(readText(root, "package.json"))).toEqual({
       private: true,
       dependencies: {
-        "@aurotrone/gateway-client": "file:///tmp/aurotrone-gateway-client.tgz",
-        "@aurotrone/gateway-protocol": "file:///tmp/aurotrone-gateway-protocol.tgz",
-        aurotrone: "file:///tmp/aurotrone.tgz",
+        "@max/gateway-client": "file:///tmp/max-gateway-client.tgz",
+        "@max/gateway-protocol": "file:///tmp/max-gateway-protocol.tgz",
+        max: "file:///tmp/max.tgz",
       },
     });
   });
 
   it("packs the local AI workspace when no prepared tarball is supplied", ({ command }) => {
-    const root = command.createTempDir("aurotrone-release-check-ai-pack-test-");
+    const root = command.createTempDir("max-release-check-ai-pack-test-");
     const tarballs = prepareTarballs({
       tmpRoot: root,
       packLocalAi: (packDestination) => {
-        const filename = "aurotrone-ai-2026.7.1-beta.3.tgz";
+        const filename = "max-ai-2026.7.1-beta.3.tgz";
         writeFileSync(join(packDestination, filename), "fixture");
         return [{ filename }];
       },
     });
-    expect(tarballs).toEqual([join(root, "ai-pack", "aurotrone-ai-2026.7.1-beta.3.tgz")]);
+    expect(tarballs).toEqual([join(root, "ai-pack", "max-ai-2026.7.1-beta.3.tgz")]);
   });
 
   it("prefers prepared core package tarballs over packing the AI workspace", ({ command }) => {
-    const root = command.createTempDir("aurotrone-release-check-ai-pack-test-");
+    const root = command.createTempDir("max-release-check-ai-pack-test-");
     const preparedDir = join(root, "prepared");
     const prepared = writeTarballs(
       preparedDir,
@@ -448,22 +448,22 @@ console.log(JSON.stringify({
   });
 
   it("rejects a packed install without the local AI tarball", ({ command }) => {
-    const root = command.createTempDir("aurotrone-release-check-install-test-");
-    for (const tarballs of [[], ["/tmp/aurotrone-ai-one.tgz", "/tmp/aurotrone-ai-two.tgz"]]) {
-      expect(() => writeInstallManifest(root, "/tmp/aurotrone.tgz", tarballs)).toThrow(
-        "requires exactly one @aurotrone/ai tarball",
+    const root = command.createTempDir("max-release-check-install-test-");
+    for (const tarballs of [[], ["/tmp/max-ai-one.tgz", "/tmp/max-ai-two.tgz"]]) {
+      expect(() => writeInstallManifest(root, "/tmp/max.tgz", tarballs)).toThrow(
+        "requires exactly one @max/ai tarball",
       );
     }
   });
 
   it("rejects missing, incomplete, or ambiguous tarball directories", ({ command }) => {
-    const root = command.createTempDir("aurotrone-release-check-tarball-test-");
+    const root = command.createTempDir("max-release-check-tarball-test-");
     expect(() => resolveTarballs(join(root, "missing"))).toThrow(
       RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV,
     );
     const empty = join(root, "empty");
     mkdirSync(empty);
-    expect(() => resolveTarballs(empty)).toThrow("must contain exactly one @aurotrone/ai tarball");
+    expect(() => resolveTarballs(empty)).toThrow("must contain exactly one @max/ai tarball");
     writeFileSync(join(empty, "one.tgz"), "fixture");
     writeFileSync(join(empty, "two.tgz"), "fixture");
     expect(() => resolveTarballs(empty)).toThrow("contains an unsupported package tarball");

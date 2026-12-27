@@ -1,13 +1,13 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeGooglePreviewModelId } from "@aurotrone/model-catalog-core/provider-model-id-normalize";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeGooglePreviewModelId } from "@max/model-catalog-core/provider-model-id-normalize";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { shouldSkipLiveProviderDrift } from "../agents/live-test-provider-drift.js";
 import { resolveBuiltInModelSuppressionFromManifest } from "../agents/model-suppression.js";
 import {
   createLiveTargetMatcher,
   findUnmatchedLiveModelSelectors,
 } from "../agents/test-helpers/live-target-matcher.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { ModelRegistry } from "../llm/model-registry.js";
 import { redactSecrets } from "../logging/redact.js";
 import {
@@ -22,7 +22,7 @@ import { getRpcSource } from "../sessions/session-controller.rpc-sources.js";
 import { extractErrorHttpStatus } from "../shared/assistant-error-format.js";
 import type { GatewayClient } from "./client.js";
 
-export function isolateLiveGatewayConfig(cfg: AurotroneConfig): AurotroneConfig {
+export function isolateLiveGatewayConfig(cfg: MaxConfig): MaxConfig {
   return {
     ...cfg,
     gateway: {
@@ -62,7 +62,7 @@ export function resolveGatewayLiveModelThinkingLevel(params: {
       provider: model.provider,
       modelId: model.id,
       api: model.api,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       reasoning: model.reasoning,
       thinkingLevelMap: model.thinkingLevelMap,
       compat: getProviderThinkingModelCompat(model),
@@ -180,7 +180,7 @@ export function createExplicitLiveFallbackModel(provider: string, id: string): M
     context: {
       provider,
       modelId: id,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       reasoning: true,
     },
   });
@@ -232,7 +232,7 @@ export function resolveExplicitLiveModelCandidates(params: {
   models: Model[];
   modelFilter: Set<string>;
   providerFilter: Set<string> | null;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): Model[] {

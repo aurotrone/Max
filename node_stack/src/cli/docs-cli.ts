@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import type { Command } from "commander";
 import { formatDocsLink } from "../../packages/terminal-core/src/links.js";
 import { isRich, theme } from "../../packages/terminal-core/src/theme.js";
@@ -11,7 +11,7 @@ import { formatCliCommand } from "./command-format.js";
 import { formatDocsHelp } from "./help-format.js";
 import { parseStrictPositiveIntOption } from "./program/helpers.js";
 
-const SEARCH_API = "https://docs.aurotrone.ai/api/search";
+const SEARCH_API = "https://docs.max.ai/api/search";
 const SEARCH_TIMEOUT_MS = 30_000;
 const DOCS_SEARCH_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -73,7 +73,7 @@ async function fetchDocsSearch(query: string, signal?: AbortSignal): Promise<Doc
 export function registerDocsCli(program: Command) {
   program
     .command("docs")
-    .description("Search the live Aurotrone docs")
+    .description("Search the live Max docs")
     .argument("[query...]", "Search query")
     .option("--json", "Output JSON", false)
     .option("--limit <count>", "Maximum results to return", (value: string) =>
@@ -88,20 +88,20 @@ export function registerDocsCli(program: Command) {
           if (json) {
             writeRuntimeJson(defaultRuntime, {
               query: null,
-              url: "https://docs.aurotrone.ai/",
+              url: "https://docs.max.ai/",
               results: [],
             });
             return;
           }
-          const docs = formatDocsLink("/", "docs.aurotrone.ai");
+          const docs = formatDocsLink("/", "docs.max.ai");
           if (isRich()) {
             defaultRuntime.log(`${theme.muted("Docs:")} ${docs}`);
             defaultRuntime.log(
-              `${theme.muted("Search:")} ${formatCliCommand('aurotrone docs "your query"')}`,
+              `${theme.muted("Search:")} ${formatCliCommand('max docs "your query"')}`,
             );
           } else {
-            defaultRuntime.log("Docs: https://docs.aurotrone.ai/");
-            defaultRuntime.log(`Search: ${formatCliCommand('aurotrone docs "your query"')}`);
+            defaultRuntime.log("Docs: https://docs.max.ai/");
+            defaultRuntime.log(`Search: ${formatCliCommand('max docs "your query"')}`);
           }
           return;
         }

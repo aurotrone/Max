@@ -1,11 +1,11 @@
 import { PassThrough } from "node:stream";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createGatewayPortalService } from "../portals/portal-service.js";
 import { portalHandlers } from "./portals.js";
 
-function fixture(config: AurotroneConfig = { tools: { profile: "full" } }) {
+function fixture(config: MaxConfig = { tools: { profile: "full" } }) {
   const binding = {
     sessionKey: "agent:main:preview",
     agentId: "main",

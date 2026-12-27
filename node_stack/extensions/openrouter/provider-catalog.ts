@@ -1,29 +1,29 @@
-import { normalizeOpenRouterModelPricing } from "aurotrone/plugin-sdk/model-catalog-pricing";
+import { normalizeOpenRouterModelPricing } from "max/plugin-sdk/model-catalog-pricing";
 import {
   buildLiveModelProviderConfig,
   resolveOpenAICompatibleModelDefaults,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { normalizeOpenRouterModelReasoning } from "aurotrone/plugin-sdk/provider-catalog-shared";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { normalizeOpenRouterModelReasoning } from "max/plugin-sdk/provider-catalog-shared";
 import {
   normalizeBaseUrl,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
   type ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   asPositiveSafeInteger,
   filterStringEntries,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { OPENROUTER_BASE_URL } from "./provider-defaults.js";
 
 export { OPENROUTER_BASE_URL } from "./provider-defaults.js";

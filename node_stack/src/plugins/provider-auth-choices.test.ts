@@ -13,7 +13,7 @@ vi.mock("./plugin-metadata-snapshot.js", () => ({
 }));
 
 vi.mock("./official-external-plugin-catalog.js", () => ({
-  getOfficialExternalPluginCatalogManifest: (entry: { aurotrone?: unknown }) => entry.aurotrone,
+  getOfficialExternalPluginCatalogManifest: (entry: { max?: unknown }) => entry.max,
   listOfficialExternalProviderCatalogEntries:
     officialCatalogMocks.listOfficialExternalProviderCatalogEntries,
 }));
@@ -311,7 +311,7 @@ describe("provider auth choice manifest helpers", () => {
       keyChoice("unavailable", "Unavailable", { platforms: [] }),
     ];
     officialCatalogMocks.listOfficialExternalProviderCatalogEntries.mockReturnValue([
-      { aurotrone: { providers: [{ authChoices }] } },
+      { max: { providers: [{ authChoices }] } },
     ]);
 
     expect(authFlags()).toEqual([

@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { constants } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { SKILL_LIBRARY_MAX_FILE_BYTES } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import { openAurotroneStateDatabase as openDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase as openDatabase } from "../../state/max-state-db.js";
 import {
   linkEmail,
   setDisplayName,
@@ -154,7 +154,7 @@ it.each([
     expect(snapshot.prompt).toContain(`<name>${pins[0]!.name}</name>`);
     const copied = {
       ...entries[0]!,
-      skill: { ...entries[0]!.skill, source: "aurotrone-workspace" },
+      skill: { ...entries[0]!.skill, source: "max-workspace" },
     };
     await expect(buildSnapshot(stateDir, { entries: [copied, ...entries] })).rejects.toThrow(
       "ambiguous",
@@ -179,7 +179,7 @@ it("discovers pinned commands through the loader without leaking them into works
   expect(() =>
     loadSelection([originalPin, { ...originalPin, revision: "0".repeat(64) }], options),
   ).toThrow(expect.objectContaining({ code: "NOT_FOUND" }));
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const cfg = { agents: { defaults: { skills: [] } } };
     const discover = (overrides: Partial<Parameters<typeof workspaceCommands>[0]> = {}) =>
       workspaceCommands({
@@ -230,7 +230,7 @@ it.each(["oversized", "hardlinked", ...(process.platform === "win32" ? [] : ["sy
     }
     const readOptions =
       replacement === "symlink"
-        ? { ...options, env: { ...options.env, AUROTRONE_STATE_DIR: alias } }
+        ? { ...options, env: { ...options.env, MAX_STATE_DIR: alias } }
         : options;
     const directory = revisionDirectory(saved, readOptions.env);
     const filePath = path.join(directory, "SKILL.md");
@@ -543,12 +543,12 @@ it("checks prerequisites without borrowing another skill's config key", async ()
     slug: "prerequisite",
     expectedRevision: null,
     content:
-      '---\nname: prerequisite\ndescription: Requires explicitly configured inputs\nmetadata: {"aurotrone":{"skillKey":"someone-elses-key","requires":{"env":["AUROTRONE_SKILL_LIBRARY_FIXTURE_REQUIRED"],"config":["channels.fixture.enabled"]}}}\n---\n# Prerequisite\n',
+      '---\nname: prerequisite\ndescription: Requires explicitly configured inputs\nmetadata: {"max":{"skillKey":"someone-elses-key","requires":{"env":["MAX_SKILL_LIBRARY_FIXTURE_REQUIRED"],"config":["channels.fixture.enabled"]}}}\n---\n# Prerequisite\n',
   });
   const selected = loadSelection(await lib.seed(), options);
   expect(selected[0]?.metadata?.skillKey).toBe(saved.entry.name);
   expect(selected[0]?.metadata?.requires).toMatchObject({
-    env: ["AUROTRONE_SKILL_LIBRARY_FIXTURE_REQUIRED"],
+    env: ["MAX_SKILL_LIBRARY_FIXTURE_REQUIRED"],
     config: ["channels.fixture.enabled"],
   });
   const snapshot = await buildSnapshot(stateDir, {
@@ -557,7 +557,7 @@ it("checks prerequisites without borrowing another skill's config key", async ()
       skills: {
         entries: {
           "someone-elses-key": {
-            env: { AUROTRONE_SKILL_LIBRARY_FIXTURE_REQUIRED: "fixture-value" },
+            env: { MAX_SKILL_LIBRARY_FIXTURE_REQUIRED: "fixture-value" },
           },
         },
       },

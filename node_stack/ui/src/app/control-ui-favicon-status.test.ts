@@ -50,7 +50,7 @@ function setup(mountPane = true, scopes = ["operator.admin"]) {
     overlays,
   };
   const shell = document.body.appendChild(document.createElement("div"));
-  const pane = document.createElement("aurotrone-chat-pane");
+  const pane = document.createElement("max-chat-pane");
   let activity: Activity = {
     client: gatewayClient,
     agentId: "main",

@@ -3,16 +3,16 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { tryReadJson } from "@aurotrone/fs-safe/json";
-import { isRecord as isConfigRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { tryReadJson } from "@max/fs-safe/json";
+import { isRecord as isConfigRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { parse as parseToml } from "smol-toml";
 import { buildAdapterWrapperScript } from "./adapter-wrapper-script.js";
 import {
   CODEX_ACP_BIN,
   CODEX_ACP_PACKAGE,
   LEGACY_CODEX_ACP_PACKAGE,
-  AUROTRONE_CODEX_CONFIG_ARG,
+  MAX_CODEX_CONFIG_ARG,
 } from "./codex-adapter.js";
 import { renderIsolatedCodexConfig } from "./codex-trust-config.js";
 import {
@@ -40,7 +40,7 @@ function readSelfManifest(): PackageManifest {
 function readManifestDependencyVersion(packageName: string): string {
   const version = readSelfManifest().dependencies?.[packageName];
   if (typeof version !== "string" || version.trim() === "") {
-    throw new Error(`Missing ${packageName} dependency version in @aurotrone/acpx manifest`);
+    throw new Error(`Missing ${packageName} dependency version in @max/acpx manifest`);
   }
   return version;
 }
@@ -99,7 +99,7 @@ function buildCodexAcpWrapperScript(installedBinPath?: string): string {
     binName: CODEX_ACP_BIN,
     installedBinPath,
     stderrLogFileNamePrefix: "codex-acp-wrapper.stderr",
-    openAuroWrapperArgs: [AUROTRONE_CODEX_CONFIG_ARG],
+    openAuroWrapperArgs: [MAX_CODEX_CONFIG_ARG],
     envSetup: `const codexHome = fileURLToPath(new URL("./codex-home/", import.meta.url));
 const codexAuthPath = fileURLToPath(new URL("./codex-home/auth.json", import.meta.url));
 const codexApiKey = (process.env.CODEX_API_KEY || process.env.OPENAI_API_KEY || "").trim();
@@ -150,9 +150,9 @@ function mergeCodexConfig(base, override) {
   return merged;
 }
 
-const openAuroCodexConfigs = readAurotroneWrapperArgs(
+const openAuroCodexConfigs = readMaxWrapperArgs(
   rawConfiguredArgs,
-  ${JSON.stringify(AUROTRONE_CODEX_CONFIG_ARG)},
+  ${JSON.stringify(MAX_CODEX_CONFIG_ARG)},
 );
 if (openAuroCodexConfigs.length > 0) {
   let existingCodexConfig = {};
@@ -164,24 +164,24 @@ if (openAuroCodexConfigs.length > 0) {
       }
       existingCodexConfig = parsedCodexConfig;
     } catch {
-      console.error("[aurotrone] CODEX_CONFIG must be a valid JSON object");
+      console.error("[max] CODEX_CONFIG must be a valid JSON object");
       process.exitCode = 1;
       return;
     }
   }
   for (const openAuroCodexConfig of openAuroCodexConfigs) {
     try {
-      const parsedAurotroneCodexConfig = JSON.parse(openAuroCodexConfig);
+      const parsedMaxCodexConfig = JSON.parse(openAuroCodexConfig);
       if (
-        !parsedAurotroneCodexConfig ||
-        typeof parsedAurotroneCodexConfig !== "object" ||
-        Array.isArray(parsedAurotroneCodexConfig)
+        !parsedMaxCodexConfig ||
+        typeof parsedMaxCodexConfig !== "object" ||
+        Array.isArray(parsedMaxCodexConfig)
       ) {
-        throw new Error("invalid Aurotrone Codex config");
+        throw new Error("invalid Max Codex config");
       }
-      existingCodexConfig = mergeCodexConfig(existingCodexConfig, parsedAurotroneCodexConfig);
+      existingCodexConfig = mergeCodexConfig(existingCodexConfig, parsedMaxCodexConfig);
     } catch {
-      console.error("[aurotrone] invalid generated Codex ACP startup config");
+      console.error("[max] invalid generated Codex ACP startup config");
       process.exitCode = 1;
       return;
     }
@@ -392,7 +392,7 @@ function resolveCodexAdapterLaunch(
     return {
       args: [
         ...(migration.hadOverrides
-          ? [AUROTRONE_CODEX_CONFIG_ARG, JSON.stringify(migration.config)]
+          ? [MAX_CODEX_CONFIG_ARG, JSON.stringify(migration.config)]
           : []),
         ...migration.forwardedArgs,
       ],

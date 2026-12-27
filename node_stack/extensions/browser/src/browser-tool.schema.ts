@@ -4,7 +4,7 @@ import {
   optionalPositiveIntegerSchema,
   optionalStringEnum,
   stringEnum,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 import { Type } from "typebox";
 import {
   BROWSER_TAB_BOUND_ACTIONS,

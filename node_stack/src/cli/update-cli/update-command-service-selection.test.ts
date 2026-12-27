@@ -69,7 +69,7 @@ it.each(cases)(
       const requested = sameRoot ? recorded : path.join(home, "invoking");
       const recordedNode = path.join(home, "bin", runtime);
       const entrypoint = path.join(recorded, "dist", "index.js");
-      const recordedState = path.join(home, ".aurotrone-recorded");
+      const recordedState = path.join(home, ".max-recorded");
       for (const root of new Set([requested, recorded])) {
         await writePackageRoot(root, "1.0.0");
       }
@@ -79,13 +79,13 @@ it.each(cases)(
       }
       if (fault === "app owner") {
         await fs.writeFile(
-          path.join(recorded, "aurotrone-install-owner.json"),
+          path.join(recorded, "max-install-owner.json"),
           MACOS_APP_INSTALL_OWNER_MARKER,
         );
       }
       for (const key of [
-        "AUROTRONE_UPDATE_POST_CORE",
-        "AUROTRONE_UPDATE_RUN_ID",
+        "MAX_UPDATE_POST_CORE",
+        "MAX_UPDATE_RUN_ID",
         CONTROL_PLANE_UPDATE_SENTINEL_META_ENV,
       ]) {
         vi.stubEnv(key, undefined);
@@ -99,10 +99,10 @@ it.each(cases)(
       const command = {
         programArguments: [recordedNode, entrypoint, "gateway"],
         environment: {
-          AUROTRONE_PROFILE: "recorded",
-          AUROTRONE_STATE_DIR: recordedState,
-          AUROTRONE_CONFIG_PATH: path.join(recordedState, "aurotrone.json"),
-          ...(runtime === "bun" ? { AUROTRONE_SQLITE_LIBRARY: "/fixture/sqlite.dylib" } : {}),
+          MAX_PROFILE: "recorded",
+          MAX_STATE_DIR: recordedState,
+          MAX_CONFIG_PATH: path.join(recordedState, "max.json"),
+          ...(runtime === "bun" ? { MAX_SQLITE_LIBRARY: "/fixture/sqlite.dylib" } : {}),
           ...(fault === "oversized command" ? { PADDING: "x".repeat(4 * 1024 * 1024) } : {}),
         },
         ...(platform === "win32" ? { sourcePath: path.join(home, "gateway.cmd") } : {}),
@@ -121,7 +121,7 @@ it.each(cases)(
             : {}),
           ...(definition === "opaque" ? { managedOverrides: { environment: true as const } } : {}),
           ...(definition === "managedOverrides"
-            ? { managedOverrides: { environment: { keys: ["AUROTRONE_PROFILE"] } } }
+            ? { managedOverrides: { environment: { keys: ["MAX_PROFILE"] } } }
             : {}),
         })),
         readRuntime: async () => ({
@@ -155,7 +155,7 @@ it.each(cases)(
       if (fault === "app owner") {
         await expect(prepareUpdateCommand({ dryRun: true })).rejects.toMatchObject({
           name: "GatewayServiceUpdateOwnershipError",
-          message: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
+          message: "Managed by Max.app. Update Max.app to update this Gateway.",
           failureFacts: [expect.objectContaining({ code: "service-mutation-refused" })],
         });
         expect(pin).not.toHaveBeenCalled();
@@ -173,7 +173,7 @@ it.each(cases)(
         fault !== "sealed definition" &&
         (definition === "plain" || definition === "empty" || definition === "managedOverrides");
       const redirect = selected && !sameRoot && !rebind;
-      const state = selected ? recordedState : path.join(home, ".aurotrone");
+      const state = selected ? recordedState : path.join(home, ".max");
       expect({
         root: prepared.servicePlan?.rootRedirect?.root ?? prepared.discoveredRoot,
         admissionRoot,
@@ -187,7 +187,7 @@ it.each(cases)(
         rebindRoot: rebind ? recorded : undefined,
         node: selected ? recordedNode : undefined,
         state,
-        config: path.join(state, "aurotrone.json"),
+        config: path.join(state, "max.json"),
       });
       if (selected) {
         expect(prepared.servicePlan?.rootRedirect).toEqual(
@@ -211,7 +211,7 @@ it.each(cases)(
           refreshDefinition: fault !== "sealed definition",
         });
       } else if (fault !== "source checkout") {
-        expect(inspection.serviceMutationSkipMessage).toContain("aurotrone gateway stop");
+        expect(inspection.serviceMutationSkipMessage).toContain("max gateway stop");
         expect(inspection.serviceEnv).toBeUndefined();
       }
       expect(native.stop).not.toHaveBeenCalled();

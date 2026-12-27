@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { openDoctorStateSchemaReadAdmission } from "../../state/aurotrone-state-db-doctor-schema.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { openDoctorStateSchemaReadAdmission } from "../../state/max-state-db-doctor-schema.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import * as outcomeTelemetry from "../update-result-telemetry.js";
 import { createUpdateRunAdmissionReader } from "../update-run-reader.js";
 import {
@@ -25,7 +25,7 @@ const rejectBookkeeping = `
     FOR EACH ROW EXECUTE FUNCTION reject_update_result_bookkeeping();`;
 
 function execState(sql: string) {
-  withEngineStoreAdmission(() => runAurotroneStateWriteTransaction(({ db }) => db.exec(sql)));
+  withEngineStoreAdmission(() => runMaxStateWriteTransaction(({ db }) => db.exec(sql)));
 }
 
 describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
@@ -56,8 +56,8 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         options,
         openDoctorStateSchemaReadAdmission,
       );
-      const pathname = resolveAurotroneStateSqlitePath(options.env);
-      const scope = createAurotroneDatabaseMaintenanceScope({
+      const pathname = resolveMaxStateSqlitePath(options.env);
+      const scope = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {},
         assertDatabaseAccess: (requested) => expect(requested).toBe(pathname),

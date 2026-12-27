@@ -1,7 +1,7 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { jsonResponse, requestUrl, withServer } from "aurotrone/plugin-sdk/test-env";
-import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { expectDefined } from "@max/normalization-core";
+import { jsonResponse, requestUrl, withServer } from "max/plugin-sdk/test-env";
+import { oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildOllamaProvider,

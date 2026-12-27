@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import {
   describeSecretResolutionOperatorDiagnostic,
@@ -21,7 +21,7 @@ export { resolveGatewayProbeTarget } from "./probe-target.js";
 export type { GatewayProbeTargetResolution } from "./probe-target.js";
 
 type GatewayProbeCredentialParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mode: "local" | "remote";
   env?: NodeJS.ProcessEnv;
   explicitAuth?: ExplicitGatewayAuth;
@@ -31,9 +31,9 @@ type GatewayProbeCredentialParams = {
 };
 
 export function resolveGatewayProbeCredentialConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mode: "local" | "remote";
-}): AurotroneConfig {
+}): MaxConfig {
   const gateway = params.cfg.gateway;
   const credentials = params.mode === "local" ? gateway?.remote : gateway?.auth;
   if (!credentials || (credentials.token === undefined && credentials.password === undefined)) {

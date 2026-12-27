@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { inheritLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDefaultProactiveJobReceiptInDatabase,
   recordDefaultProactiveJobInDatabase,
@@ -14,8 +14,8 @@ import { loadCronRows, upsertCronJobRow } from "../cron/store/row-codec.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { prepareProviderModelPolicySurfaces } from "../plugins/provider-model-routes.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   collectHeartbeatCadenceMigrationFindings,
   ensureHeartbeatMonitorJobs,
@@ -49,7 +49,7 @@ import { sanitizeDoctorNote } from "./doctor/emit-notes.js";
 import { migrateHeartbeatVisibility } from "./doctor/shared/channel-legacy-config-migrate.js";
 
 export async function retireHeartbeatWithDoctor(
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   onWarnings?: (warnings: readonly string[]) => void,
 ) {
@@ -97,7 +97,7 @@ export async function retireHeartbeatWithDoctor(
     repairedPrompts: repairedTaskPrompts,
     modelWarnings,
     recoveryWarnings: cutoverWarnings,
-  } = runAurotroneStateWriteTransaction(
+  } = runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
       let completed = false;
@@ -169,7 +169,7 @@ export async function retireHeartbeatWithDoctor(
           );
         } else if (job.enabled && !heartbeat && receipt.heartbeatEnabled === undefined) {
           recoveryWarnings.push(
-            `Agent "${agentId}" automation "${job.id}" has an incomplete heartbeat migration without its original enabled setting. If the heartbeat was disabled, run "aurotrone automations disable ${job.id}", then "aurotrone doctor --fix". Otherwise enable it after disabling and completing Doctor. Its pending receipt and job were preserved.`,
+            `Agent "${agentId}" automation "${job.id}" has an incomplete heartbeat migration without its original enabled setting. If the heartbeat was disabled, run "max automations disable ${job.id}", then "max doctor --fix". Otherwise enable it after disabling and completing Doctor. Its pending receipt and job were preserved.`,
           );
           continue;
         }
@@ -242,7 +242,7 @@ export async function retireHeartbeatWithDoctor(
   return next;
 }
 
-async function collectHeartbeatRetirementFindings(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
+async function collectHeartbeatRetirementFindings(cfg: MaxConfig, env?: NodeJS.ProcessEnv) {
   return (
     await Promise.all([
       collectHeartbeatCadenceMigrationFindings(cfg, env),
@@ -252,7 +252,7 @@ async function collectHeartbeatRetirementFindings(cfg: AurotroneConfig, env?: No
 }
 
 export async function checkHeartbeatRetirementPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<DoctorMaintenancePending> {
@@ -260,7 +260,7 @@ export async function checkHeartbeatRetirementPending(params: {
     return "none";
   }
   return decideDoctorPendingFromLiveStores(
-    [resolveAurotroneStateSqlitePath(params.env ?? process.env)],
+    [resolveMaxStateSqlitePath(params.env ?? process.env)],
     async () =>
       (await collectHeartbeatRetirementFindings(params.cfg, params.env)).length > 0
         ? "work"
@@ -269,7 +269,7 @@ export async function checkHeartbeatRetirementPending(params: {
 }
 
 export async function maybeMigrateHeartbeatCadenceToCron(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<{ changes: string[]; warnings: string[] }> {

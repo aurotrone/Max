@@ -1,11 +1,11 @@
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as sessionStore from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
+  closeMaxAgentDatabasesAsync,
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import type { CodexServerNotification } from "./protocol.js";
 import { projectCodexSessionWarning } from "./session-warnings.js";
@@ -77,7 +77,7 @@ it("deduplicates separate receipts across native threads and reopened session st
   expect(JSON.stringify(persisted?.pluginExtensions?.codex?.warningReceipts)).not.toContain(
     warning.params.summary,
   );
-  await closeAurotroneAgentDatabasesAsync(path.dirname(session.storePath));
+  await closeMaxAgentDatabasesAsync(path.dirname(session.storePath));
   await deliver(
     { ...session },
     project,

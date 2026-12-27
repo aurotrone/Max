@@ -1,5 +1,5 @@
-import type { AssistantMessage, StreamFn } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { AssistantMessage, StreamFn } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   OpenAIResponsesWebSocketSafeRetryError,
   OpenAIResponsesWebSocketPreDispatchError,

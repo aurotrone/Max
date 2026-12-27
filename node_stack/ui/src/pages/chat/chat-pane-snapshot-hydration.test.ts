@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { IDBFactory } from "fake-indexeddb";
 /* @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -55,7 +55,7 @@ describe("stored chat snapshot hydration", () => {
   ) {
     // SAFETY: The fixture uses the real pane runtime and its forwarded test surface.
     const pane = createPaneTestHost(
-      "aurotrone-chat-runtime-test",
+      "max-chat-runtime-test",
       ChatPaneRuntime,
     ) as unknown as TestChatPane;
     pane.sessionKey = targetSessionKey;
@@ -263,7 +263,7 @@ describe("stored chat snapshot hydration", () => {
         });
         expect(cached?.messages).toEqual(first.state.chatMessages);
         expect(cached?.messages).toHaveLength(1);
-        expect(cached?.messages[0]).toMatchObject({ __aurotrone: { senderId: "local-author" } });
+        expect(cached?.messages[0]).toMatchObject({ __max: { senderId: "local-author" } });
       } finally {
         first.disconnectedCallback();
       }
@@ -334,7 +334,7 @@ describe("stored chat snapshot hydration", () => {
         const custodyMessage = {
           role: "user",
           content: "Gateway accepted the initial image",
-          __aurotrone: metadata,
+          __max: metadata,
         };
         applyChatPendingInputs(remounted.state, {
           total: 1,
@@ -349,11 +349,11 @@ describe("stored chat snapshot hydration", () => {
         ).toEqual([custodyMessage]);
         expectRenderedInput(custodyMessage.content, senderName);
         expect(container.textContent).not.toContain("Keep the attributed initial image");
-        expect(custodyMessage["__aurotrone"]).toBe(metadata);
+        expect(custodyMessage["__max"]).toBe(metadata);
         const canonicalMessage = {
           ...custodyMessage,
           content: "Gateway persisted the initial image",
-          __aurotrone: {
+          __max: {
             ...metadata,
             id: "cached-input",
             seq: 1,

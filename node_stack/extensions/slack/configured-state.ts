@@ -1,9 +1,9 @@
-import { DEFAULT_ACCOUNT_ID, mergeAccountConfig } from "aurotrone/plugin-sdk/account-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID, mergeAccountConfig } from "max/plugin-sdk/account-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { hasSlackAccountCredentialsFromConfig } from "./src/account-configured.js";
 
 export function hasConfiguredSlackChannelState(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   const channel = params.cfg.channels?.slack;

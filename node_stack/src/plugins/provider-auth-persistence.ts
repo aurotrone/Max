@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { ProviderAuthPersistenceError } from "@aurotrone/normalization-core/error-coercion";
+import { ProviderAuthPersistenceError } from "@max/normalization-core/error-coercion";
 import { persistAuthProfileBatch } from "../agents/auth-profiles.js";
 import { OAUTH_REFRESH_LOCK_OPTIONS } from "../agents/auth-profiles/constants.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isValidEnvSecretRefId, type SecretRef } from "../config/types.secrets.js";
 import { toErrorObject } from "../infra/errors.js";
 import { acquireFileLock, type FileLockHandle } from "../infra/file-lock.js";
@@ -36,7 +36,7 @@ type PersistProviderAuthProfileBatchParams = Omit<
   "profiles" | "resetFailureState"
 > & {
   profiles: readonly ProviderAuthProfile[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -136,14 +136,14 @@ async function rollbackStoreWrites(
   if (errors.length > 0) {
     throw new AggregateError(
       errors,
-      "Could not confirm rollback of protected provider credentials; run aurotrone doctor --fix before retrying.",
+      "Could not confirm rollback of protected provider credentials; run max doctor --fix before retrying.",
     );
   }
 }
 
 async function materializeProviderAuthProfiles(params: {
   profiles: readonly ProviderAuthProfile[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   beforeWrite?: () => void;
 }): Promise<{
@@ -189,7 +189,7 @@ async function materializeProviderAuthProfiles(params: {
         });
       } catch (error) {
         throw new Error(
-          "Could not write the protected secret store. Check the Aurotrone state-directory permissions and retry; the auth profile was not changed.",
+          "Could not write the protected secret store. Check the Max state-directory permissions and retry; the auth profile was not changed.",
           { cause: error },
         );
       }
@@ -222,7 +222,7 @@ function resolvePersistenceEnv(params: {
   stateDir?: string;
 }): NodeJS.ProcessEnv {
   return params.stateDir
-    ? { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir }
+    ? { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir }
     : (params.env ?? process.env);
 }
 
@@ -288,7 +288,7 @@ async function releaseProviderAuthLocks(locks: readonly FileLockHandle[]): Promi
 
 async function stageProviderAuthProfilesForPersistence(params: {
   profiles: readonly ProviderAuthProfile[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   beforeWrite?: () => void;

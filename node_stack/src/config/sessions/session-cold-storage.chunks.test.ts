@@ -8,12 +8,12 @@ import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.j
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as sqliteTransactions from "../../infra/sqlite-transaction.js";
 import { copyColdArchives } from "../../infra/update-candidate-cold-archives.worker.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { applySessionEntryOperation } from "./session-accessor.sqlite-entry.js";
 import { loadTranscriptEventsSync } from "./session-accessor.sqlite-read.js";
 import { resetSessionStore } from "./session-accessor.sqlite-reset.js";
@@ -54,13 +54,13 @@ vi.mock("./session-cold-storage-codec.js", async (importOriginal) => ({
   MAX_COLD_ARCHIVE_BYTES: 4096,
 }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixture: Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 let original: ReturnType<typeof fixture.snapshot>;
 let seedPath: string;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
   fixture = await createSessionColdStorageFixture(state.statePath("chunks.sqlite"));
   await replaceTranscriptEvents(fixture.scope, [
     { type: "session", id: historicalId, version: 3 },
@@ -89,8 +89,8 @@ beforeAll(async () => {
     )
     .run(historicalId);
   original = fixture.snapshot();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   seedPath = state.statePath("seed.sqlite");
   await fs.copyFile(fixture.scope.storePath, seedPath);
 });
@@ -98,8 +98,8 @@ beforeEach(async () => {
   await fs.copyFile(seedPath, fixture.scope.storePath);
 });
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 });
 afterAll(async () => {
   await state.cleanup();
@@ -348,8 +348,8 @@ it.each(["restore", "maintenance"] as const)(
       while (remaining() !== 0) {
         sweep();
       }
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
       await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.options.path) });
       expect(remaining()).toBe(0);
       expect(
@@ -497,8 +497,8 @@ it.each(["retained", "legacy"])(
         () => {},
       ),
     ).rejects.toThrow("interrupted before hot publication");
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     expect(readSessionColdTranscript(fixture.database(), historicalId)).toEqual(descriptor);
     expect(
       [...iterateSessionColdRecords(fixture.database(), fixture.scope.storePath, descriptor)]
@@ -612,8 +612,8 @@ it("embeds every chunk for a self-contained backup and re-externalizes it", asyn
   } finally {
     decompress.mockRestore();
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.options.path) });
   expect(
     fixture
@@ -640,9 +640,9 @@ it("projects every file chunk and falls back to an independent copy across files
   const descriptor = readSessionColdTranscript(fixture.database(), historicalId)!;
   const chunks = readSessionColdChunks(fixture.database(), descriptor);
   expect(chunks.length).toBeGreaterThan(1);
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  const target = state.statePath("rehearsal", "agent", "aurotrone-agent.sqlite");
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  const target = state.statePath("rehearsal", "agent", "max-agent.sqlite");
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.copyFile(fixture.scope.storePath, target);
   using database = openNodeSqliteDatabase(target);
@@ -800,7 +800,7 @@ it("matches active events from archived navigation when the legacy hot index is 
       role: "assistant",
       stopReason: "stop",
       content: "Complete legacy answer",
-      __aurotrone: { runId: "legacy-run" },
+      __max: { runId: "legacy-run" },
     },
   };
   await replaceTranscriptEvents(fixture.scope, [

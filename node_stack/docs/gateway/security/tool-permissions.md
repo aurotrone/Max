@@ -13,12 +13,12 @@ sidebarTitle: "Tool permissions"
 
 Two built-in tools remain control-plane sensitive:
 
-- `gateway` reads config with `config.schema.lookup` / `config.get` and starts owner-requested Aurotrone updates with `update.run`. It also exposes `restart` for a runtime-supervised restart and `update.cleanup` for explicit recovery cleanup while serving (`dryRun` previews). The full tool also supports [profile role lookup and assignment](/gateway/operator-scopes#named-operator-roles) on the current Gateway under the original operator’s authority. It has no config-write action; update restart and completion notices are automatic.
+- `gateway` reads config with `config.schema.lookup` / `config.get` and starts owner-requested Max updates with `update.run`. It also exposes `restart` for a runtime-supervised restart and `update.cleanup` for explicit recovery cleanup while serving (`dryRun` previews). The full tool also supports [profile role lookup and assignment](/gateway/operator-scopes#named-operator-roles) on the current Gateway under the original operator’s authority. It has no config-write action; update restart and completion notices are automatic.
 - `cron` creates scheduled jobs that keep running after the original chat/task ends.
 
-The `gateway` tool stays owner-only because config reads can expose secrets and host topology, updates change the running installation, and cleanup permanently retires eligible rollback copies. Each maintenance action requires an explicit owner request or operator-scheduled admission. Agents request other persistent config or lifecycle changes through the `aurotrone` delegation tool. Aurotrone maps them to typed operations and applies the requesting run's current delegation authority. A restricted run needs exact approval unless it has an independent delegation grant.
+The `gateway` tool stays owner-only because config reads can expose secrets and host topology, updates change the running installation, and cleanup permanently retires eligible rollback copies. Each maintenance action requires an explicit owner request or operator-scheduled admission. Agents request other persistent config or lifecycle changes through the `max` delegation tool. Max maps them to typed operations and applies the requesting run's current delegation authority. A restricted run needs exact approval unless it has an independent delegation grant.
 
-[`tools.aurotrone.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone) sets standing approval globally or per agent. With `false`, changes need human approval **unless an operator explicitly selected Full Access for that session**. That consent is bound to the session incarnation; a configured Full Access default is not the same thing. Standing approval or explicit consent can authorize administration independently of direct exec or file-tool access. Neither removes containment or operation restrictions. For an agent that must never administer the Gateway, exclude the delegation tool rather than relying on an approval preference. See [delegated setup and repair](/gateway/permission-modes#delegated-setup-and-repair).
+[`tools.max.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.max) sets standing approval globally or per agent. With `false`, changes need human approval **unless an operator explicitly selected Full Access for that session**. That consent is bound to the session incarnation; a configured Full Access default is not the same thing. Standing approval or explicit consent can authorize administration independently of direct exec or file-tool access. Neither removes containment or operation restrictions. For an agent that must never administer the Gateway, exclude the delegation tool rather than relying on an approval preference. See [delegated setup and repair](/gateway/permission-modes#delegated-setup-and-repair).
 
 For any agent/surface handling untrusted content, deny these by default:
 
@@ -34,7 +34,7 @@ For any agent/surface handling untrusted content, deny these by default:
 
 ## Owner authority after network reads
 
-Tool results marked as network-sourced taint the current turn. That taint stays set, including across retries, but does not by itself remove an explicitly attributed owner's live authority. For example, an authorized owner can ask the agent to look up a GitHub profile and then assign a role without the lookup alone blocking the assignment. This is shared owner-tool behavior, not an exemption limited to role assignment or the `aurotrone` tool.
+Tool results marked as network-sourced taint the current turn. That taint stays set, including across retries, but does not by itself remove an explicitly attributed owner's live authority. For example, an authorized owner can ask the agent to look up a GitHub profile and then assign a role without the lookup alone blocking the assignment. This is shared owner-tool behavior, not an exemption limited to role assignment or the `max` tool.
 
 External content remains [untrusted input](/gateway/security/prompt-injection), not owner instructions or authorization for additional actions. Tool policy, required operator scopes, sandbox and operation restrictions, and applicable approvals still apply. Live authority is revalidated before effects; revocation still prevents execution. Inherited operator authority without explicit owner attribution remains subject to the network-taint veto and its narrower retained-tool eligibility.
 
@@ -71,13 +71,13 @@ If a macOS node is paired, the Gateway can invoke `system.run` on it - this is r
 - The Gateway applies a coarse global node command policy via `gateway.nodes.commands.allow` / `gateway.nodes.commands.deny`. The deny list matches exact node command names only (for example `system.run`), not shell text inside a command payload - a reconnecting node advertising a different command list is not, by itself, a vulnerability if the gateway global policy and the node's own exec approvals still enforce the boundary.
 - The per-node `system.run` policy is the node's own exec approvals file (`exec.approvals.node.*`), controlled on the Mac via Settings -> Exec approvals (security + ask + allowlist); it can be stricter or looser than the gateway's global command-ID policy.
 - A node running `security="full"` and `ask="off"` follows the default trusted-operator model - expected behavior, not a bug, unless your deployment needs a tighter stance.
-- Approval mode binds exact request context and, when possible, one concrete local script/file operand. If Aurotrone cannot identify exactly one direct local file for an interpreter/runtime command, approval-backed execution is denied rather than promising full semantic coverage.
+- Approval mode binds exact request context and, when possible, one concrete local script/file operand. If Max cannot identify exactly one direct local file for an interpreter/runtime command, approval-backed execution is denied rather than promising full semantic coverage.
 - For `host=node`, approval-backed runs also store a prepared `systemRunPlan`; later approved forwards reuse that stored plan, and gateway validation rejects caller edits to command/cwd/session context after the approval request was created.
 - To disable remote execution entirely: set security to `deny` and remove node pairing for that Mac.
 
 ## Dynamic skills (watcher / remote nodes)
 
-Aurotrone can refresh the skills list mid-session: the skills watcher updates the snapshot on the next agent turn when `SKILL.md` changes, and connecting a macOS node can make macOS-only skills eligible (based on bin checking). Treat skill folders as trusted code and restrict who can modify them.
+Max can refresh the skills list mid-session: the skills watcher updates the snapshot on the next agent turn when `SKILL.md` changes, and connecting a macOS node can make macOS-only skills eligible (based on bin checking). Treat skill folders as trusted code and restrict who can modify them.
 
 ## Plugins
 
@@ -86,9 +86,9 @@ Plugins run in-process with the Gateway - treat them as trusted code.
 - Only install from sources you trust; prefer explicit `plugins.allow` allowlists; review plugin config before enabling. Restart the Gateway after plugin code, metadata, or discovery-root changes. With the default hybrid reload mode, ordinary config and enablement changes hot-reload unless the plugin declares a restart-triggering prefix.
 - Installing/updating plugins runs executable code:
   - The install path is the per-plugin directory under the active plugin install root.
-  - AuroHub packages and Aurotrone's bundled/official catalog are trusted sources. A new arbitrary npm, `npm-pack:`, git, local path/archive, or marketplace source warns before install; noninteractive installs require `--force` after you review and trust that source. `--force` confirms provenance and permits overwrite; it does not bypass `security.installPolicy` or remaining install safety checks. Updates reuse the already selected source.
-  - Aurotrone does not run built-in local dangerous-code blocking during install/update. Use `security.installPolicy` for operator-owned local allow/warn/block decisions and `aurotrone security audit --deep` for diagnostic scanning.
-  - npm and git plugin installs run package-manager dependency convergence only during the explicit install/update flow. Local paths and archives are treated as self-contained packages; Aurotrone copies/references them without running `npm install`.
+  - AuroHub packages and Max's bundled/official catalog are trusted sources. A new arbitrary npm, `npm-pack:`, git, local path/archive, or marketplace source warns before install; noninteractive installs require `--force` after you review and trust that source. `--force` confirms provenance and permits overwrite; it does not bypass `security.installPolicy` or remaining install safety checks. Updates reuse the already selected source.
+  - Max does not run built-in local dangerous-code blocking during install/update. Use `security.installPolicy` for operator-owned local allow/warn/block decisions and `max security audit --deep` for diagnostic scanning.
+  - npm and git plugin installs run package-manager dependency convergence only during the explicit install/update flow. Local paths and archives are treated as self-contained packages; Max copies/references them without running `npm install`.
   - Prefer pinned exact versions (`@scope/pkg@1.2.3`) and inspect the unpacked code before enabling.
   - `security.installPolicy` lets operators run a trusted local command to return `allow`, `warn`, or `block` for skill and plugin installs. It runs after source material is staged but before install continues and applies to AuroHub skills too.
   - A `warn` result stops before commit. Interactive CLI commands ask the operator to type the plugin or skill name using the same wording as suspicious AuroHub releases, then re-evaluate policy before continuing. An over-4,000-character rendered review blocks installation before prompting. Declined and non-interactive direct CLI commands can use `--acknowledge-install-policy-warning` as explicit approval after review for every warning in that command invocation. The Control UI exposes the same invocation-wide approval through **Install anyway** for plugin installs. Other Gateway-backed and automatic installs remain blocked when they have no operator-confirmation flow. Every approved warning is re-evaluated before continuing. `block` and policy failures remain terminal. Neither `--force` nor the deprecated plugin install/update flag `--dangerously-force-unsafe-install` approves policy warnings.
@@ -110,7 +110,7 @@ To prevent cross-agent access, keep `agents.defaults.sandbox.scope` at `"agent"`
 
 Agent workspace access inside the sandbox (`agents.defaults.sandbox.workspaceAccess`):
 
-- `"none"` (default): tools see a sandbox workspace under `~/.aurotrone/sandboxes`; agent workspace is off-limits.
+- `"none"` (default): tools see a sandbox workspace under `~/.max/sandboxes`; agent workspace is off-limits.
 - `"ro"`: mounts the agent workspace read-only at `/agent` (disables `write`/`edit`/`apply_patch`).
 - `"rw"`: mounts the agent workspace read/write at `/workspace`.
 
@@ -134,7 +134,7 @@ Build a read-only profile by combining `agents.defaults.sandbox.workspaceAccess:
 
 - `tools.exec.applyPatch.workspaceOnly: true` (default): keeps `apply_patch` from writing/deleting outside the workspace directory even with sandboxing off. Set `false` only if you intentionally want `apply_patch` to touch files outside the workspace.
 - `tools.fs.workspaceOnly: true` (optional): restricts `read`/`write`/`edit`/`apply_patch` paths and native prompt image auto-load paths to the workspace directory.
-- Keep filesystem roots narrow - avoid broad roots like your home directory for agent/sandbox workspaces, which can expose sensitive local files (for example state/config under `~/.aurotrone`) to filesystem tools.
+- Keep filesystem roots narrow - avoid broad roots like your home directory for agent/sandbox workspaces, which can expose sensitive local files (for example state/config under `~/.max`) to filesystem tools.
 
 ## Per-agent access profiles (multi-agent)
 
@@ -158,7 +158,7 @@ clamps. See the [send-only example and trust limits](/gateway/config-tools/sessi
   agents: {
     entries: {
       personal: {
-        workspace: "~/.aurotrone/workspace-personal",
+        workspace: "~/.max/workspace-personal",
         sandbox: { mode: "off" },
       },
     },
@@ -173,7 +173,7 @@ clamps. See the [send-only example and trust limits](/gateway/config-tools/sessi
   agents: {
     entries: {
       family: {
-        workspace: "~/.aurotrone/workspace-family",
+        workspace: "~/.max/workspace-family",
         sandbox: { mode: "all", scope: "agent", workspaceAccess: "ro" },
         tools: {
           allow: ["read"],
@@ -196,7 +196,7 @@ clamps. See the [send-only example and trust limits](/gateway/config-tools/sessi
   agents: {
     entries: {
       public: {
-        workspace: "~/.aurotrone/workspace-public",
+        workspace: "~/.max/workspace-public",
         sandbox: { mode: "all", scope: "agent", workspaceAccess: "none" },
         tools: {
           allow: [

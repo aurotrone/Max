@@ -24,8 +24,8 @@ const DYNAMIC_TOOL_NAME_ALIASES: Record<string, string> = {
 };
 
 type CodexDynamicToolProfileEnv = {
-  AUROTRONE_BUILD_PRIVATE_QA?: string;
-  AUROTRONE_QA_FORCE_RUNTIME?: string;
+  MAX_BUILD_PRIVATE_QA?: string;
+  MAX_QA_FORCE_RUNTIME?: string;
 };
 
 export function normalizeCodexDynamicToolName(name: string): string {
@@ -37,7 +37,7 @@ export function isSystemAgentOnlyCodexDynamicToolAllowlist(
   toolsAllow: readonly string[] | undefined,
 ): boolean {
   return (
-    toolsAllow?.length === 1 && normalizeCodexDynamicToolName(toolsAllow[0] ?? "") === "aurotrone"
+    toolsAllow?.length === 1 && normalizeCodexDynamicToolName(toolsAllow[0] ?? "") === "max"
   );
 }
 
@@ -56,8 +56,8 @@ export function isForcedPrivateQaCodexRuntime(
   env: CodexDynamicToolProfileEnv = process.env,
 ): boolean {
   return (
-    env.AUROTRONE_BUILD_PRIVATE_QA === "1" &&
-    env.AUROTRONE_QA_FORCE_RUNTIME?.trim().toLowerCase() === "codex"
+    env.MAX_BUILD_PRIVATE_QA === "1" &&
+    env.MAX_QA_FORCE_RUNTIME?.trim().toLowerCase() === "codex"
   );
 }
 

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { resolvePluginManifestInstallOwner } from "./manifest-install-owner.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -13,7 +13,7 @@ import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fi
 
 const checkout = fs.realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
 const tempDirs: string[] = [];
-beforeEach(() => vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "0"));
+beforeEach(() => vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "0"));
 afterEach(() => {
   vi.unstubAllEnvs();
   cleanupTrackedTempDirs(tempDirs);
@@ -25,10 +25,10 @@ function makeDir(prefix: string) {
 
 function writePlugin(root: string, id: string, extension: string) {
   writeJsonFile(path.join(root, "package.json"), {
-    name: `@aurotrone/${id}`,
-    aurotrone: { extensions: [`./index.${extension}`] },
+    name: `@max/${id}`,
+    max: { extensions: [`./index.${extension}`] },
   });
-  writeJsonFile(path.join(root, "aurotrone.plugin.json"), { id, configSchema: { type: "object" } });
+  writeJsonFile(path.join(root, "max.plugin.json"), { id, configSchema: { type: "object" } });
   fs.writeFileSync(path.join(root, `index.${extension}`), "export default {};\n");
 }
 
@@ -42,34 +42,34 @@ function aliasPath(root: string, stateDir: string, alias: string) {
 
 function discoveryEnv(stateDir: string, bundledDir: string | undefined, realCheckout = true) {
   return {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DEV_SOURCE_ROOT: realCheckout ? checkout : undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: realCheckout ? "0" : "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_DEV_SOURCE_ROOT: realCheckout ? checkout : undefined,
+    MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: realCheckout ? "0" : "1",
   };
 }
 
 it.each(["home", "state"])(
   "keeps official global installs trusted when the workspace is %s",
   (workspace) => {
-    const home = makeDir("aurotrone-global-provenance");
-    const stateDir = path.join(home, ".aurotrone");
+    const home = makeDir("max-global-provenance");
+    const stateDir = path.join(home, ".max");
     const pluginDir = path.join(stateDir, "extensions", "codex");
     writePlugin(pluginDir, "codex", "js");
-    const env = { HOME: home, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+    const env = { HOME: home, MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" };
     const workspaceDir = workspace === "home" ? home : stateDir;
     const installRecords: Record<string, PluginInstallRecord> = {
       codex: {
         source: "aurohub",
-        spec: "aurohub:@aurotrone/codex",
-        aurohubPackage: "@aurotrone/codex",
+        spec: "aurohub:@max/codex",
+        aurohubPackage: "@max/codex",
         aurohubUrl: "https://aurohub.ai",
         aurohubChannel: "official",
         installPath: pluginDir,
       },
     };
     withPluginCache(createPluginCache(), () => {
-      const discovery = discoverAurotronePlugins({ env, workspaceDir, installRecords });
+      const discovery = discoverMaxPlugins({ env, workspaceDir, installRecords });
       const registry = loadPluginManifestRegistryCore({
         discovery,
         env,
@@ -90,7 +90,7 @@ it.each(["home", "state"])(
 it.each(["default", "source"])(
   "selects the checkout %s tree over a tracked local copy without trusting unrelated plugins",
   (tree) => {
-    const stateDir = makeDir("aurotrone-checkout-shadow");
+    const stateDir = makeDir("max-checkout-shadow");
     const installRecords = Object.fromEntries(
       ["codex", "diffs", "unrelated"].map((id) => {
         const pluginDir = path.join(stateDir, "extensions", id);
@@ -106,7 +106,7 @@ it.each(["default", "source"])(
       const registry = loadPluginManifestRegistryCore({
         env,
         installRecords,
-        candidates: discoverAurotronePlugins({ env, installRecords }).candidates,
+        candidates: discoverMaxPlugins({ env, installRecords }).candidates,
       });
       const selected = registry.plugins.find((plugin) => plugin.id === "codex");
       for (const [id, expected] of [
@@ -156,10 +156,10 @@ it.each(
   ),
 )("keeps $selection $alias aliases bundled in a $tree tree", ({ tree, alias, selection }) => {
   const realCheckout = tree === "checkout";
-  const stateDir = makeDir("aurotrone-host-provenance");
+  const stateDir = makeDir("max-host-provenance");
   const bundledDir = realCheckout
     ? path.join(checkout, "extensions")
-    : makeDir("aurotrone-bundled-tree");
+    : makeDir("max-bundled-tree");
   const id = realCheckout ? "codex" : "hosted";
   const pluginRoot = path.join(bundledDir, id);
   if (!realCheckout) {
@@ -173,7 +173,7 @@ it.each(
   const aliasRoot = alias.endsWith("directory") ? selectedPath : path.dirname(selectedPath);
   const env = discoveryEnv(stateDir, bundledDir, realCheckout);
   withPluginCache(createPluginCache(), () => {
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       env,
       extraPaths: selection === "configured" ? [selectedPath] : [],
       installRecords:

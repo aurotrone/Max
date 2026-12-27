@@ -48,7 +48,7 @@ vi.mock("./store.async.js", () => ({
 
 it("settles accepted capture and reports lost terminal writes after canonical retirement", async () => {
   const synchronous = vi.spyOn(synchronousStore, "getDebugProxyCaptureStore");
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("capture-retirement-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("capture-retirement-"));
   const settings = {
     ...resolveDebugProxySettings(),
     enabled: true,

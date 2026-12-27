@@ -40,15 +40,15 @@ export async function writeTemporaryBundleMcpJson(
   };
 }
 
-export function withAurotroneMcpCaptureHeader(
+export function withMaxMcpCaptureHeader(
   config: Record<string, unknown>,
   captureKey: string,
 ): Record<string, unknown> {
   return applyMergePatch(config, {
     mcpServers: {
-      aurotrone: {
+      max: {
         headers: {
-          "x-aurotrone-cli-capture-key": captureKey,
+          "x-max-cli-capture-key": captureKey,
         },
       },
     },

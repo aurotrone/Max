@@ -1,5 +1,5 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,
@@ -19,7 +19,7 @@ import type { SessionEntry } from "../config/sessions.js";
 import { updateSessionProfileInvolvementAsync } from "../config/sessions/session-accessor.js";
 import { readSessionEntriesFromStoreInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionParticipantRecord } from "../config/sessions/session-membership-facts.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
@@ -102,7 +102,7 @@ export function humanMentionDisplayLabel(label: string | undefined, profileId: s
 
 export function createHumanMentionPolicy(params: {
   databasePath: string;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   getClients: () => Iterable<GatewayClient>;
   readSessionTarget: (sessionKey: string, agentId?: string) => MentionSharingTarget | null;
 }) {
@@ -167,7 +167,7 @@ export function createHumanMentionPolicy(params: {
 
   function identify(
     client: GatewayClient | null,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ): Result<MentionReader, ErrorShape> {
     if (
       !client?.connect ||
@@ -226,7 +226,7 @@ export function createHumanMentionPolicy(params: {
   function recipientProfile(
     profileId: string,
     target: MentionTarget,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     canInvite = false,
   ): (MentionProfile & { inviteCeiling?: SessionMemberPermissionLevel }) | undefined {
     const profile = readProfile(profileId);
@@ -265,7 +265,7 @@ export function createHumanMentionPolicy(params: {
   function resolveContext(
     client: GatewayClient | null,
     input: UsersMentionableParams,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     prepared?: { readTarget: () => MentionSharingTarget | null },
   ): Result<{ target: MentionTarget; profile: MentionProfile; canInvite: boolean }, ErrorShape> {
     const identified = identify(client, cfg);
@@ -334,7 +334,7 @@ export function createHumanMentionPolicy(params: {
   function involvedProfiles(
     input: MentionCommittedInput,
     target: MentionSharingTarget | null,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ): string[] {
     if (
       target?.entry.sessionId === input.sessionId &&

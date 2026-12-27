@@ -32,7 +32,7 @@ import {
   createCodexSessionCatalogNodeHostCommands,
   CODEX_LOCAL_SESSION_HOST_ID,
   createCodexSessionCatalogNodeInvokePolicies,
-  type AurotroneConfig,
+  type MaxConfig,
   type PluginRuntime,
 } from "./session-catalog.test-helpers.js";
 
@@ -57,9 +57,9 @@ const pairedNode = (commands: string[] = [...CODEX_NODE_CONTINUE_COMMANDS]) => (
 });
 function registerProvider(
   runtime: PluginRuntime,
-  getRuntimeConfig: () => AurotroneConfig | undefined = () => config,
+  getRuntimeConfig: () => MaxConfig | undefined = () => config,
   control = createControl(),
-  startupConfig: AurotroneConfig = {},
+  startupConfig: MaxConfig = {},
 ) {
   return createCatalogTestProvider({
     runtime,
@@ -109,7 +109,7 @@ it("advertises creation from startup config before the live snapshot is availabl
         modelPolicy: { allow: [model] },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const { runtime } = createRuntime();
   const provider = registerProvider(
     runtime,
@@ -214,7 +214,7 @@ it("keeps Gateway-first upgrades compatible with the released node selector and 
   const threadId = "123e4567-e89b-12d3-a456-426614174001";
   const runtimeConfig = {
     agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const selectReleasedNodeAgent = (params: unknown) =>
     resolveSessionAgentIdsStrict({
       config: runtimeConfig,
@@ -307,7 +307,7 @@ it.each([
 
 it("builds local and paired-node terminal plans from verified catalog records", async () => {
   const threadId = "123e4567-e89b-12d3-a456-426614174000";
-  const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-terminal-"));
+  const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-terminal-"));
   tempDirs.push(binDir);
   process.env.PATH = "";
   nodeHostMocks.userShellPaths.set("codex", binDir);

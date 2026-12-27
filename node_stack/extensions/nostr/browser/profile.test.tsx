@@ -1,8 +1,8 @@
 import type {
   ControlUiChannelSettingsContext as Context,
   ControlUiChannelSettingsSnapshot as Snapshot,
-} from "aurotrone/plugin-sdk/control-ui";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/control-ui";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { settingsViews } from "./index.tsx";
@@ -339,8 +339,8 @@ it("preserves the host's actionable transport error and the unsaved draft", asyn
 });
 
 it.each([
-  ["Save and publish", "Couldn’t confirm whether Aurotrone saved the profile."],
-  ["Import from relays", "Couldn’t confirm whether Aurotrone imported the profile."],
+  ["Save and publish", "Couldn’t confirm whether Max saved the profile."],
+  ["Import from relays", "Couldn’t confirm whether Max imported the profile."],
 ])("times out and recovers %s", async (action, notice) => {
   vi.useFakeTimers();
   const pending = f.pending(action);

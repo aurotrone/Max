@@ -10,7 +10,7 @@ import {
 import * as projection from "../config/sessions/session-accessor.sqlite-active-projection.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createHandler,
   loadAccessorSessionEntryReadOnlyMock,
@@ -57,7 +57,7 @@ async function seedBroadcastHistory(storePath: string) {
 it.each(["by-id", "count"] as const)(
   "awaits the stored %s read without host SQLite before broadcasting",
   (kind) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { target, readers, handler, broadcastToConnIds } = await seedBroadcastHistory(
         state.statePath("broadcast.sqlite"),
       );

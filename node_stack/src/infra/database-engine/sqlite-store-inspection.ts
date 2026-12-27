@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
-import { readStateSchemaContentVersion } from "../../state/aurotrone-state-db-schema-version.js";
+import { assertMaxStateDatabaseForMaintenance } from "../../state/max-state-db-maintenance.js";
+import { readStateSchemaContentVersion } from "../../state/max-state-db-schema-version.js";
 import { readGatewayOwnerLeaseFromDatabase } from "../gateway-owner-lease.read.js";
 import type { GatewayOwnerLeaseIdentity } from "../gateway-owner-lease.types.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../sqlite-schema-facts.js";
@@ -34,11 +34,11 @@ export function observeVersion(result: DatabaseStoreDiagnostic, version: number)
   result.schema.pending = Math.max(0, expected - version);
   if (version < expected) {
     result.issues.push(`Schema migrations pending: version ${version}, expected ${expected}.`);
-    result.nextSteps.push("Run aurotrone doctor --fix with the matching Aurotrone version.");
+    result.nextSteps.push("Run max doctor --fix with the matching Max version.");
   } else if (version > expected) {
     result.issues.push(`Schema version ${version} is newer than supported version ${expected}.`);
     result.nextSteps.push(
-      "Use an Aurotrone version that supports this schema, or restore its matching backup.",
+      "Use an Max version that supports this schema, or restore its matching backup.",
     );
   }
 }
@@ -56,7 +56,7 @@ function inspectSqlite(
   try {
     if (result.family === "state") {
       version = readStateSchemaContentVersion(db);
-      assertAurotroneStateDatabaseForMaintenance(db, {
+      assertMaxStateDatabaseForMaintenance(db, {
         pathname: "shared-state diagnostic snapshot",
       });
       observeVersion(result, version);
@@ -75,14 +75,14 @@ function inspectSqlite(
       observeVersion(result, version);
     }
     result.issues.push("The SQLite schema could not be admitted by its store owner.");
-    result.nextSteps.push("Run aurotrone doctor --fix with the matching Aurotrone version.");
+    result.nextSteps.push("Run max doctor --fix with the matching Max version.");
   }
   if (result.family === "state") {
     try {
       observeLease(result, readGatewayOwnerLeaseFromDatabase(db));
     } catch {
       result.issues.push("The recorded Gateway lease could not be verified.");
-      result.nextSteps.push("Check the Gateway owner and rerun aurotrone doctor.");
+      result.nextSteps.push("Check the Gateway owner and rerun max doctor.");
     }
   }
 }
@@ -103,7 +103,7 @@ export function inspectSqliteStoreImage(
     result.nextSteps.push(
       result.configured.fixedLocal
         ? "Restore the fixed-local SQLite store from its verified backup."
-        : `Stop the Gateway and run aurotrone database port --family ${result.family} --to ${result.configured.effective}, or restore the matching engine configuration.`,
+        : `Stop the Gateway and run max database port --family ${result.family} --to ${result.configured.effective}, or restore the matching engine configuration.`,
     );
   }
   if (engine.engine === "sqlite") {

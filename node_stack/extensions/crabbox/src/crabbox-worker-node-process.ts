@@ -1,4 +1,4 @@
-import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import type { WorkerProvider } from "max/plugin-sdk/plugin-entry";
 import {
   CRABBOX_MACOS_APP_PATH,
   crabboxMacosDesktopDirectory,
@@ -29,7 +29,7 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
     const cwd = output?.split("\\n").filter((line) => line.startsWith("n"));
     return cwd?.length === 1 && fs.realpathSync(cwd[0].slice(1)) === runtimeDir;
   };
-  const macosHostPath = ${JSON.stringify(`${CRABBOX_MACOS_APP_PATH}/Contents/MacOS/Aurotrone`)};
+  const macosHostPath = ${JSON.stringify(`${CRABBOX_MACOS_APP_PATH}/Contents/MacOS/Max`)};
   const macosDesktopDirectory = ${JSON.stringify(desktopTarget === "macos" ? crabboxMacosDesktopDirectory(leaseId) : undefined)};
   const macosGuiLaunchScript = ${JSON.stringify(desktopTarget === "macos" ? createCrabboxMacosGuiLaunchScript() : undefined)};
   const macosHostArgs = (enrollmentMode) => ["--cloud-worker-host", "--node-executable", process.execPath, "--runtime-dir", runtimeDir, "--state-dir", stateDir, "--desktop-dir", macosDesktopDirectory, "--lease-id", leaseId, "--display-name", displayName, "--enrollment-mode", enrollmentMode];
@@ -63,13 +63,13 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
     const directory = macosRuntimeDirectory();
     const node = actual?.node;
     if (actual?.state !== "active" || !macosHostMatches(launch, actual.host, directory) || !node || node.pid !== pid || node.startTime !== launch.startTime || node.uid !== process.getuid() || node.parentPid !== launch.hostPid || !macosCwdMatches(node.cwd, directory) || !Array.isArray(node.arguments) || fs.realpathSync(node.executablePath) !== fs.realpathSync(process.execPath)) return false;
-    return ["aurotrone", "aurotrone-connect", "aurotrone-node"].includes(node.arguments[0]) || (node.arguments.length >= 2 && fs.realpathSync(node.arguments[0]) === fs.realpathSync(process.execPath) && node.arguments[1] === cli);
+    return ["max", "max-connect", "max-node"].includes(node.arguments[0]) || (node.arguments.length >= 2 && fs.realpathSync(node.arguments[0]) === fs.realpathSync(process.execPath) && node.arguments[1] === cli);
   };
   const verifyDarwinNode = (launch, pid) => {
     const startTime = processStartTime(pid);
     const command = probeProcess("ps", ["-ww", "-o", "command=", "-p", String(pid)]);
     const invocation = process.execPath + " " + cli;
-    const nodeInvocation = command !== null && (["aurotrone", "aurotrone-connect", "aurotrone-node"].includes(command) || command === invocation || command.startsWith(invocation + " "));
+    const nodeInvocation = command !== null && (["max", "max-connect", "max-node"].includes(command) || command === invocation || command.startsWith(invocation + " "));
     return launch.pid === pid && Boolean(startTime) && launch.startTime === startTime && launch.runtimeDir === runtimeDir && launch.stateDir === stateDir && launch.cli === cli && nodeInvocation && processCwdMatches(pid);
   };
   const windowsProcesses = (filter) => {
@@ -103,7 +103,7 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
     const pidText = fs.readFileSync(pidFile, "utf8").trim();
     if (!/^[1-9][0-9]*$/.test(pidText)) throw new Error("Cloud worker node PID is invalid; release and reprovision the worker");
     const pid = Number(pidText);
-    const identityUnavailable = "Aurotrone couldn’t verify the saved process. To recover, release and reprovision the worker.";
+    const identityUnavailable = "Max couldn’t verify the saved process. To recover, release and reprovision the worker.";
     let alive = true;
     try { process.kill(pid, 0); } catch (error) {
       if (error.code === "ESRCH") alive = false;
@@ -116,10 +116,10 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
         try {
           const args = fs.readFileSync(path.join("/proc", pidText, "cmdline"), "utf8").split("\\0");
           const env = fs.readFileSync(path.join("/proc", pidText, "environ"), "utf8").split("\\0");
-          // Aurotrone changes process.title; the immutable install cwd survives that argv rewrite.
+          // Max changes process.title; the immutable install cwd survives that argv rewrite.
           const title = args[0];
-          const nodeInvocation = args[1] === cli || ["aurotrone", "aurotrone-connect", "aurotrone-node"].includes(title);
-          verified = nodeInvocation && fs.realpathSync(path.join("/proc", pidText, "cwd")) === runtimeDir && env.includes("AUROTRONE_STATE_DIR=" + stateDir);
+          const nodeInvocation = args[1] === cli || ["max", "max-connect", "max-node"].includes(title);
+          verified = nodeInvocation && fs.realpathSync(path.join("/proc", pidText, "cwd")) === runtimeDir && env.includes("MAX_STATE_DIR=" + stateDir);
         } catch (error) {
           // A deleted cwd can belong to a live process. Only ESRCH confirms disappearance.
           if (["ENOENT", "ESRCH"].includes(error.code)) {
@@ -189,15 +189,15 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
     child.once("disconnect", onClose);
     if (commit) {
       resumeCommitSent = true;
-      child.send({ type: "aurotrone.node.resume-commit", deviceId: resumeDeviceId }, (error) => { if (error) fail(error); });
+      child.send({ type: "max.node.resume-commit", deviceId: resumeDeviceId }, (error) => { if (error) fail(error); });
     }
   });
   try {
-    const nodeArgs = [cli, ...(resumeHandoff ? ["--aurotrone-node-host-resume-child", resumeDeviceId] : []), ...args, "--ephemeral", "--display-name", displayName];
+    const nodeArgs = [cli, ...(resumeHandoff ? ["--max-node-host-resume-child", resumeDeviceId] : []), ...args, "--ephemeral", "--display-name", displayName];
     if (desktopTarget === "macos") {
       // LaunchServices makes the signed host its own TCC responsibility owner.
       // open is only a waiter; the host's inspected receipt identifies the actual processes.
-      child = spawn("/bin/bash", ["-c", macosGuiLaunchScript, "aurotrone-gui", "/usr/bin/open", "-n", "-g", "-W", "-a", ${JSON.stringify(CRABBOX_MACOS_APP_PATH)}, "--stdin", "/dev/null", "--stdout", logPath, "--stderr", logPath, "--args", ...macosHostArgs(mode)], { cwd: runtimeDir, env: nodeEnv, detached: true, stdio: ["ignore", log, log] });
+      child = spawn("/bin/bash", ["-c", macosGuiLaunchScript, "max-gui", "/usr/bin/open", "-n", "-g", "-W", "-a", ${JSON.stringify(CRABBOX_MACOS_APP_PATH)}, "--stdin", "/dev/null", "--stdout", logPath, "--stderr", logPath, "--args", ...macosHostArgs(mode)], { cwd: runtimeDir, env: nodeEnv, detached: true, stdio: ["ignore", log, log] });
       await once(child, "spawn");
       const deadline = Date.now() + 90000;
       while (Date.now() < deadline) {
@@ -219,7 +219,7 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
       const quote = (value) => "'" + value.replaceAll("'", "''") + "'";
       // The managed launcher owns OpenSSH job breakaway. Its hidden PowerShell child
       // owns logging because detached processes must not inherit SSH stdio handles.
-      const launchScript = "$env:AUROTRONE_STATE_DIR = " + quote(stateDir) + "; & " + [process.execPath, ...nodeArgs].map(quote).join(" ") + " *>> " + quote(logPath) + "; exit $LASTEXITCODE";
+      const launchScript = "$env:MAX_STATE_DIR = " + quote(stateDir) + "; & " + [process.execPath, ...nodeArgs].map(quote).join(" ") + " *>> " + quote(logPath) + "; exit $LASTEXITCODE";
       const argumentList = "-NoLogo -NoProfile -NonInteractive -EncodedCommand " + Buffer.from(launchScript, "utf16le").toString("base64");
       const launched = probeProcess("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", launcher, "-FilePath", "powershell.exe", "-ArgumentList", argumentList, "-WorkingDirectory", runtimeDir]);
       if (!/^[1-9][0-9]*$/.test(launched || "")) throw new Error("Cloud worker managed Windows launcher failed; release and reprovision the worker");
@@ -234,7 +234,7 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
       if (!pid) throw new Error("Cloud worker node start time is unavailable; release and reprovision the worker");
     } else {
       child = spawn(process.execPath, nodeArgs, { cwd: runtimeDir, env: nodeEnv, detached: true, windowsHide: true, stdio: resumeHandoff ? ["ignore", log, log, "ipc"] : ["ignore", log, log] });
-      await Promise.all([once(child, "spawn"), ...(resumeHandoff ? [waitResumeReply("aurotrone.node.resume-ready")] : [])]);
+      await Promise.all([once(child, "spawn"), ...(resumeHandoff ? [waitResumeReply("max.node.resume-ready")] : [])]);
       pid = child.pid;
       if (process.platform !== "linux") startTime = processStartTime(pid);
     }
@@ -253,7 +253,7 @@ ${desktopTarget === "windows/normal" ? createCrabboxWindowsDesktopNodeLauncher()
       } finally { fs.rmSync(temporaryPid, { force: true }); }
       // A lost launcher before this receipt closes the private channel and the
       // detached child exits without starting the node. Commit never precedes it.
-      if (resumeHandoff) await waitResumeReply("aurotrone.node.resume-committed", true);
+      if (resumeHandoff) await waitResumeReply("max.node.resume-committed", true);
     child?.unref();
   } catch (error) {
     if (resumeHandoff && child) {
@@ -319,21 +319,21 @@ const { once } = require("node:events");
   const mode = "resume";
   const displayName = "Cloud worker";
   const setPhase = () => {};
-  const stateDir = path.join(home, ".aurotrone", "cloud-workers", leaseId);
-  const runtimeDir = path.join(home, ".aurotrone-worker", "node-runtimes", ${JSON.stringify(request.nodeBootstrapSha256)});
+  const stateDir = path.join(home, ".max", "cloud-workers", leaseId);
+  const runtimeDir = path.join(home, ".max-worker", "node-runtimes", ${JSON.stringify(request.nodeBootstrapSha256)});
   const runtimeLink = path.join(stateDir, "runtime");
-  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
+  const cli = path.join(runtimeDir, "node_modules", "max", "max.mjs");
   const pidFile = path.join(stateDir, "node.pid");
   const launchFile = path.join(stateDir, "node-launch.json");
   const setupFile = path.join(stateDir, "setup-code");
   if (!fs.lstatSync(stateDir).isDirectory() || fs.realpathSync(stateDir) !== stateDir || !fs.lstatSync(runtimeDir).isDirectory() || fs.realpathSync(runtimeDir) !== runtimeDir || !fs.lstatSync(runtimeLink).isSymbolicLink() || fs.realpathSync(runtimeLink) !== runtimeDir) throw new Error("Cloud worker saved runtime is missing or changed; resume refused");
-  const packageRoot = path.join(runtimeDir, "node_modules", "aurotrone");
-  if ([".aurotrone-lifecycle-pending", "dist/aurotrone-install-guard"].some((file) => fs.existsSync(path.join(packageRoot, file)))) throw new Error("Cloud worker saved package requires repair; resume refused");
+  const packageRoot = path.join(runtimeDir, "node_modules", "max");
+  if ([".max-lifecycle-pending", "dist/max-install-guard"].some((file) => fs.existsSync(path.join(packageRoot, file)))) throw new Error("Cloud worker saved package requires repair; resume refused");
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-  if (manifest.name !== "aurotrone" || manifest.version !== ${JSON.stringify(request.aurotroneVersion)}) throw new Error("Cloud worker saved package identity changed; resume refused");
+  if (manifest.name !== "max" || manifest.version !== ${JSON.stringify(request.maxVersion)}) throw new Error("Cloud worker saved package identity changed; resume refused");
   // The saved process receipt names the actual CLI, not a compile-cache respawn.
-  const nodeEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir, NODE_DISABLE_COMPILE_CACHE: "1", AUROTRONE_NO_RESPAWN: "1" };
-  nodeEnv.PATH = path.dirname(process.execPath) + path.delimiter + path.join(runtimeDir, "node_modules", "aurotrone", "dist", "worker-tools", "bin") + path.delimiter + (nodeEnv.PATH || "");
+  const nodeEnv = { ...process.env, MAX_STATE_DIR: stateDir, NODE_DISABLE_COMPILE_CACHE: "1", MAX_NO_RESPAWN: "1" };
+  nodeEnv.PATH = path.dirname(process.execPath) + path.delimiter + path.join(runtimeDir, "node_modules", "max", "dist", "worker-tools", "bin") + path.delimiter + (nodeEnv.PATH || "");
   ${
     phase === "inspect"
       ? `// The supported read-only identity command may wait on runtime startup.

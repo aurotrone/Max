@@ -44,7 +44,7 @@ const NATIVE_CHECKS = new Set<string>([
   "plugin-sync",
   "plugin-convergence",
   "build",
-  "aurotrone doctor",
+  "max doctor",
   "post-install verification",
   "package rollback",
   "global install verify",

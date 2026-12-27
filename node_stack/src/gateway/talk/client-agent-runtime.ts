@@ -3,7 +3,7 @@ import type {
   OperationalRunInstanceRef,
 } from "../../agents/admitted-run-context.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { drainAgentRunTerminalWrites } from "../../infra/agent-run-terminal-writes.js";
 import { adoptExecRequestSession } from "../../infra/exec-request-context.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
@@ -44,7 +44,7 @@ const loadTalkAgentExecution = createLazyRuntimeModule(async () => {
 });
 
 export function createTalkClientAgentRuntime(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   getPreparedSessionEntry?: () => SessionEntry | undefined;
   resolveGatewayContext?: GatewayContextResolver;
   rawSourceRef?: string;

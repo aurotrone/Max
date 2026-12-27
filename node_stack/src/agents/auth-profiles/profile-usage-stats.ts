@@ -1,6 +1,6 @@
-import { asDateTimestampMs, asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asDateTimestampMs, asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isStringOption } from "../../utils/string-readers.js";
 import type {
   AuthProfileBlockedReason,

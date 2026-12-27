@@ -6,7 +6,7 @@ import {
   type WorkboardSessionFacts,
   type WorkboardSessionsColumn,
   type WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createWorkboardSessionsBoardService } from "./sessions-board.js";
 import {
@@ -20,15 +20,15 @@ import {
 import { WorkboardBoardStore } from "./store-boards.js";
 import { createKernelStores } from "./test/sqlite-kernel.js";
 
-vi.mock("aurotrone/plugin-sdk/logging-core", () => ({
+vi.mock("max/plugin-sdk/logging-core", () => ({
   redactToolPayloadText: (text: string) => text,
 }));
 
 let tempDir: string;
 let nextDatabase = 0;
 beforeAll(() => {
-  // aurotrone-temp-dir: allow keeps this synchronous SQLite fixture out of test-env's compiled-worker graph.
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sessions-board-"));
+  // max-temp-dir: allow keeps this synchronous SQLite fixture out of test-env's compiled-worker graph.
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-sessions-board-"));
 });
 afterAll(() => fs.rmSync(tempDir, { recursive: true, force: true }));
 

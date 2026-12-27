@@ -3,7 +3,7 @@ name: github
 description: "GitHub CLI for issues, PRs, CI/check logs, comments, reviews, releases, repos, and gh api queries."
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🐙",
         "requires": { "bins": ["gh"] },
@@ -48,7 +48,7 @@ When creating or refreshing a PR body, append this final footer only when the Ru
 
 ```text
 ---
-[View the Aurotrone team session](<sessionUrl>)
+[View the Max team session](<sessionUrl>)
 ```
 
 URLs work directly: `gh pr view https://github.com/owner/repo/pull/55`.

@@ -37,8 +37,8 @@ const byteReduction = Number(values["min-byte-reduction"]);
 assert(Number.isFinite(byteReduction) && byteReduction >= 0 && byteReduction < 1);
 const output = path.resolve(values.output);
 await fs.mkdir(output);
-process.env.AUROTRONE_STATE_DIR = path.join(output, "gateway-state");
-process.env.AUROTRONE_INTERNAL_WORKER_TMPDIR = "/tmp/aurotrone";
+process.env.MAX_STATE_DIR = path.join(output, "gateway-state");
+process.env.MAX_INTERNAL_WORKER_TMPDIR = "/tmp/max";
 const repo = process.cwd();
 const { createWorkerBootstrapArtifactTransferService } = await import(
   pathToFileURL(
@@ -107,7 +107,7 @@ const proxy = http.createServer((req, res) => {
   activeRequests.push({
     path: req.url,
     method: req.method,
-    representation: req.headers["x-aurotrone-artifact"] ?? "archive",
+    representation: req.headers["x-max-artifact"] ?? "archive",
     range: req.headers.range,
   });
   const upstream = http.request(
@@ -203,9 +203,9 @@ try {
         );
         const packageRoot = path.join(
           home,
-          ".aurotrone-worker/node-runtimes",
+          ".max-worker/node-runtimes",
           artifacts.node.tarballSha256,
-          "node_modules/aurotrone",
+          "node_modules/max",
         );
         if (values.install !== "npm") {
           const pin = await fs.readFile(path.join(packageRoot, "node-runtime.manifest.json"));
@@ -232,7 +232,7 @@ try {
           hostLoad,
           requests,
           phases: [
-            ...result.stderr.matchAll(/CRABBOX_TIMING:aurotrone-bootstrap-([a-z-]+):(\d+)/g),
+            ...result.stderr.matchAll(/CRABBOX_TIMING:max-bootstrap-([a-z-]+):(\d+)/g),
           ].map((m) => ({ phase: m[1], ms: Number(m[2]) })),
         });
         await fs.writeFile(

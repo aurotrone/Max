@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   isAcpEnabledByPolicy,
   resolveAcpAgentPolicyError,
@@ -10,7 +10,7 @@ import {
 
 describe("acp policy", () => {
   it("treats ACP + ACP dispatch as enabled by default", () => {
-    const cfg = {} satisfies AurotroneConfig;
+    const cfg = {} satisfies MaxConfig;
     expect(isAcpEnabledByPolicy(cfg)).toBe(true);
     expect(resolveAcpDispatchPolicyMessage(cfg)).toBeNull();
     expect(resolveAcpDispatchPolicyError(cfg)).toBeNull();
@@ -21,7 +21,7 @@ describe("acp policy", () => {
       acp: {
         enabled: false,
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(isAcpEnabledByPolicy(cfg)).toBe(false);
     expect(resolveAcpDispatchPolicyMessage(cfg)).toBe(
       "ACP is disabled by policy (`acp.enabled=false`).",
@@ -37,7 +37,7 @@ describe("acp policy", () => {
           enabled: false,
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(resolveAcpDispatchPolicyError(cfg)?.code).toBe("ACP_DISPATCH_DISABLED");
     expect(resolveAcpExplicitTurnPolicyError(cfg)).toBeNull();
     expect(resolveAcpDispatchPolicyMessage(cfg)).toBe(
@@ -53,7 +53,7 @@ describe("acp policy", () => {
           enabled: false,
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(resolveAcpExplicitTurnPolicyError(cfg)?.message).toBe(
       "ACP is disabled by policy (`acp.enabled=false`).",
     );
@@ -64,7 +64,7 @@ describe("acp policy", () => {
       acp: {
         allowedAgents: ["Codex", "claude-code", "kimi"],
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(resolveAcpAgentPolicyError(cfg, "codex")).toBeNull();
     expect(resolveAcpAgentPolicyError(cfg, "claude-code")).toBeNull();
     expect(resolveAcpAgentPolicyError(cfg, "KIMI")).toBeNull();

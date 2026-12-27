@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { getRuntimeConfig } from "../../../config/config.js";
@@ -8,9 +8,9 @@ import { getAgentEventLifecycleGeneration } from "../../../infra/agent-events.js
 import { resetHeartbeatEventsForTest } from "../../../infra/heartbeat-events.js";
 import { publishSystemEventStoreResolver } from "../../../infra/system-event-ownership.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../../state/max-state-db.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import {
   records,
@@ -129,7 +129,7 @@ it("retains a restored running child until fresh requester admission can deliver
   });
   publishCommittedRecords(subagent);
   await resetSubagentRegistryForTests({ persist: false });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await restoreSubagentRunsFromDisk({ runs: subagentRuns });
   const restored = expectDefined(subagentRuns.get(subagent.runId), "restored running child");
   expect(subagentRuns.isCompletionAuthorityRetired(restored)).toBe(true);
@@ -148,7 +148,7 @@ vi.mock("../../../config/config.js", { spy: true });
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-child-store-replaced-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-child-store-replaced-"));
   await resetSubagentRegistryForTests({ persist: false });
   vi.mocked(getRuntimeConfig).mockReturnValue({});
   settleRootWork = observeRootWork();
@@ -157,12 +157,12 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await settleRootWork();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await resetSubagentRegistryForTests({ persist: false });
   publishSystemEventStoreResolver(undefined);
   resetHeartbeatEventsForTest();
   vi.mocked(getRuntimeConfig).mockReset();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });

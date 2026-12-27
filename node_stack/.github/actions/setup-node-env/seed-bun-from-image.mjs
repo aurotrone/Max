@@ -82,7 +82,7 @@ async function seed() {
     if (!(await source.stat()).isFile()) {
       throw new Error(`${name} is not a regular archive`);
     }
-    destination = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "aurotrone-bun-"));
+    destination = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "max-bun-"));
     const archive = join(destination, name);
     await writeFile(archive, await source.readFile(), { mode: 0o600, flag: "wx" });
     if (

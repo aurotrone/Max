@@ -11,14 +11,14 @@ import {
 } from "../config/runtime-snapshot.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { cleanupManagedOutgoingMediaRecords } from "./managed-image-attachments.js";
@@ -32,9 +32,9 @@ import {
 let stateDir: string;
 const attachmentId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const agentDatabase = () =>
-  openAurotroneAgentDatabase({ agentId: "main", env: { AUROTRONE_STATE_DIR: stateDir } });
+  openMaxAgentDatabase({ agentId: "main", env: { MAX_STATE_DIR: stateDir } });
 const stateDatabase = () =>
-  openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+  openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } });
 const records = (columns = "*", suffix = "") =>
   stateDatabase()
     .db.prepare(`SELECT ${columns} FROM managed_outgoing_image_records ${suffix}`)
@@ -72,14 +72,14 @@ function cleanup(
     "stateDir"
   > = {},
 ) {
-  return withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+  return withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
     cleanupManagedOutgoingMediaRecords({ stateDir, ...options }),
   );
 }
 
 function dropSessionNodes() {
   const databasePath = agentDatabase().path;
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const { DatabaseSync } = requireNodeSqlite();
   const database = new DatabaseSync(databasePath);
   database.exec("DROP TABLE session_nodes;");
@@ -92,9 +92,9 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   fs.rmSync(stateDir, { recursive: true, force: true });
 });

@@ -6,9 +6,9 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { preparePersonalGitHubSessionReceiptDeletion } from "../../state/github-personal-publication-lifecycle.js";
 import type { GitHubSessionReceiptGeneration } from "../../state/github-publication-read.types.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { supportsMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import type { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 
 export type MemorySessionDeletionSource = Pick<
@@ -19,25 +19,25 @@ export type MemorySessionDeletionSource = Pick<
 type ReceiptDeletionSource =
   | { memory: MemorySessionDeletionSource }
   | {
-      databaseOptions: AurotroneAgentDatabaseOptions & { agentId: string };
+      databaseOptions: MaxAgentDatabaseOptions & { agentId: string };
       database: DatabasePathIdentity;
     };
 
 export type SessionReceiptDeletionGeneration = GitHubSessionReceiptGeneration & { agentId: string };
 
 export function pinSqliteSessionReceiptDeletionDatabase(
-  databaseOptions: AurotroneAgentDatabaseOptions & { agentId: string },
+  databaseOptions: MaxAgentDatabaseOptions & { agentId: string },
   memory?: MemorySessionDeletionSource,
 ): ReceiptDeletionSource | undefined {
   if (memory) {
     return { memory };
   }
-  if (!supportsAurotroneAgentDatabaseExecution(databaseOptions)) {
+  if (!supportsMaxAgentDatabaseExecution(databaseOptions)) {
     return undefined;
   }
   return {
     databaseOptions,
-    database: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(databaseOptions)),
+    database: readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(databaseOptions)),
   };
 }
 

@@ -1,6 +1,6 @@
 import { getPublicKey, type Event } from "nostr-tools";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBuzzRelayInfoFetchMock, relayMocks } from "./buzz-bus.test-helpers.js";
 import { buzzPlugin } from "./channel.js";
@@ -150,7 +150,7 @@ describe("Buzz live directory", () => {
           ? { source: "env", provider: "default", id: "UNAVAILABLE_KEY" }
           : PRIVATE_KEY,
       }).cfg.channels.buzz;
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         channels: { buzz: { enabled: rootEnabled, accounts: { ada: account } } },
       };
       const params = { cfg, accountId: "ada", runtime };
@@ -244,7 +244,7 @@ function profileState(
 ): BuzzDirectoryState {
   const state = new BuzzDirectoryState({
     publicKey: BOT_PUBLIC_KEY,
-    fallbackProfileName: "Aurotrone",
+    fallbackProfileName: "Max",
     channelIds: [ROOM_ID],
     profileLimit,
   });
@@ -373,7 +373,7 @@ describe("Buzz directory state", () => {
     const state = profileState(undefined, 0);
 
     expect(state.profilePublicKeys()).toEqual([]);
-    expect(state.self()).toMatchObject({ id: BOT_PUBLIC_KEY, name: "Aurotrone" });
+    expect(state.self()).toMatchObject({ id: BOT_PUBLIC_KEY, name: "Max" });
     expect(state.listPeers({})).toMatchObject([
       { id: MEMBER_PUBLIC_KEY, name: "bbbbbbbb...bbbbbb" },
     ]);

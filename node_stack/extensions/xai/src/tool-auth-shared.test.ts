@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveNonEnvSecretRefApiKeyMarker } from "aurotrone/plugin-sdk/secret-input";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveNonEnvSecretRefApiKeyMarker } from "max/plugin-sdk/secret-input";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   isXaiToolEnabled,
@@ -7,7 +7,7 @@ import {
   resolveXaiToolApiKeyWithAuth,
 } from "./tool-auth-shared.js";
 
-function config(apiKey: unknown, secrets?: AurotroneConfig["secrets"]): AurotroneConfig {
+function config(apiKey: unknown, secrets?: MaxConfig["secrets"]): MaxConfig {
   return {
     plugins: { entries: { xai: { config: { webSearch: { apiKey } } } } },
     ...(secrets && { secrets }),
@@ -18,7 +18,7 @@ function secretRefConfig(
   source: "env" | "file",
   provider: string,
   id: string,
-  secrets?: AurotroneConfig["secrets"],
+  secrets?: MaxConfig["secrets"],
 ) {
   return config({ source, provider, id }, secrets);
 }

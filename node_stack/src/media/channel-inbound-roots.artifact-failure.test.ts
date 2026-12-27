@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { resolveChannelInboundAttachmentRootsForChannel } from "./channel-inbound-roots.js";
 
@@ -11,20 +11,20 @@ afterEach(() => vi.unstubAllEnvs());
 
 const cfg = {
   channels: {},
-} as AurotroneConfig;
+} as MaxConfig;
 
 function installBundledMediaContractFixture(params: {
   artifactSource: string;
   pluginId: string;
 }): void {
-  const bundledPluginsDir = tempDirs.make("aurotrone-channel-media-contract-");
+  const bundledPluginsDir = tempDirs.make("max-channel-media-contract-");
   const pluginDir = path.join(bundledPluginsDir, params.pluginId);
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(path.join(pluginDir, "package.json"), '{"type":"commonjs"}\n');
   fs.writeFileSync(path.join(pluginDir, "media-contract-api.cjs"), params.artifactSource);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
 }
 
 it("propagates a bundled channel media contract artifact's own initialization failure", async () => {

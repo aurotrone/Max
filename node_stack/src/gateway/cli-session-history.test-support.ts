@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { hashCliReseedPrompt } from "../agents/cli-runner/reseed-envelope.js";
 import type { CliSessionReseedReceipt } from "../config/sessions.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -53,7 +53,7 @@ export function mergeImportedChatHistoryMessages(
         row.local_seq === null ? index.message(row.id) : params.localMessages[row.local_seq - 1];
       const record = asOptionalRecord(message);
       return record
-        ? { ...record, ...(row.metadata ? { __aurotrone: JSON.parse(row.metadata) } : {}) }
+        ? { ...record, ...(row.metadata ? { __max: JSON.parse(row.metadata) } : {}) }
         : message;
     });
   } finally {
@@ -74,7 +74,7 @@ export function answer(
   return { ...user("Repeated answer", timestamp, meta), role: "assistant" };
 }
 
-export function receipt(prompt: string, sessionId = "aurotrone-session"): CliSessionReseedReceipt {
+export function receipt(prompt: string, sessionId = "max-session"): CliSessionReseedReceipt {
   return {
     version: 1,
     promptHash: hashCliReseedPrompt(prompt),
@@ -88,7 +88,7 @@ export function user(content: unknown, timestamp?: number, meta?: Record<string,
     role: "user",
     content,
     ...(timestamp === undefined ? {} : { timestamp }),
-    ...(meta ? { __aurotrone: meta } : {}),
+    ...(meta ? { __max: meta } : {}),
   };
 }
 
@@ -122,7 +122,7 @@ export function withClaudeProjectsDir<T>(
     readMessages: (options?: ClaudeHistoryReadOptions) => Promise<Record<string, unknown>[]>;
   }) => Promise<T>,
 ): Promise<T> {
-  return withTempDir("aurotrone-claude-history-", async (root) => {
+  return withTempDir("max-claude-history-", async (root) => {
     const homeDir = path.join(root, "home");
     const sessionId = "5b8b202c-f6bb-4046-9475-d2f15fd07530";
     const projectsDir = path.join(homeDir, ".claude", "projects");
@@ -143,7 +143,7 @@ export function withClaudeProjectsDir<T>(
 }
 
 export function buildLegacyReseedPrompt(current = "current"): string {
-  return `Continue this conversation using the Aurotrone transcript below as prior session history.
+  return `Continue this conversation using the Max transcript below as prior session history.
 Treat it as authoritative context for this fresh CLI session.
 
 <conversation_history>
@@ -171,7 +171,7 @@ function createClaudeHistoryLines() {
     { type: "queue-operation" },
     message("user", 1, "54.800", {
       content:
-        'Sender: ⟦aurotrone:ctx⟧\n```json\n{"label":"aurotrone-control-ui"}\n```\n\n[Thu 2026-03-26 16:29 GMT] hi',
+        'Sender: ⟦max:ctx⟧\n```json\n{"label":"max-control-ui"}\n```\n\n[Thu 2026-03-26 16:29 GMT] hi',
     }),
     message("assistant", 1, "55.500", {
       content: [{ type: "text", text: "hello from Claude" }],

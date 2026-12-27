@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createMockCronStateForJobs } from "../../cron/service.test-harness.js";
 import { listPage } from "../../cron/service/ops-read.js";
 import type { CronJob } from "../../cron/types.js";
@@ -88,7 +88,7 @@ const createJob = (index: number, overrides: Partial<CronJob> = {}): CronJob => 
 function installGateway(
   jobs: CronJob[],
   options: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     beforeList?: (params: Record<string, unknown>, listCall: number, jobs: CronJob[]) => void;
     transformListPage?: (page: unknown, listCall: number) => unknown;
     getError?: Error;
@@ -152,7 +152,7 @@ async function runCron(args: string[], root = "cron"): Promise<void> {
 
 async function runJson(args: string[], root = "cron"): Promise<void> {
   const originalArgv = process.argv;
-  process.argv = ["node", "aurotrone", root, ...args];
+  process.argv = ["node", "max", root, ...args];
   try {
     await withConsoleLogsRoutedToStderrForJson(process.argv, () => runCron(args, root));
   } finally {
@@ -462,7 +462,7 @@ it.each([false, true])(
       legacy ? { transformListPage: unversionedPage, getError: legacyGetError } : {},
     );
 
-    await expectFailure(["show", "missing-job"], "`aurotrone cron list --all`");
+    await expectFailure(["show", "missing-job"], "`max cron list --all`");
     await runCron(["list", "--all"]);
     expectIncludes(output("log"), "job-000", "Backup summary", "disabled");
   },
@@ -482,11 +482,11 @@ it("reports visibility and scheduler hints when toggling jobs", async () => {
   );
   await runCron(["disable", "job-1"]);
   expectRpc("cron.update", { id: "job-1", patch: { enabled: false } });
-  expect(stderr).toHaveBeenCalledWith(expect.stringContaining("aurotrone cron list --all"));
+  expect(stderr).toHaveBeenCalledWith(expect.stringContaining("max cron list --all"));
   await runCron(["enable", "job-1"]);
   expectRpc("cron.update", { id: "job-1", patch: { enabled: true } });
   expect(runtime.writeJson).toHaveBeenCalledWith({ ok: true });
-  expectIncludes(output("error"), "scheduler is disabled", "cron.enabled", "AUROTRONE_SKIP_CRON=1");
+  expectIncludes(output("error"), "scheduler is disabled", "cron.enabled", "MAX_SKIP_CRON=1");
 });
 
 it.each([

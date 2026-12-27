@@ -1,27 +1,27 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { InputFile } from "grammy";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isDiagnosticsEnabled } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isDiagnosticsEnabled } from "max/plugin-sdk/diagnostic-runtime";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
 import {
   logWebhookError,
   logWebhookProcessed,
   logWebhookReceived,
-} from "aurotrone/plugin-sdk/logging-core";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { BackoffPolicy, RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/logging-core";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import type { BackoffPolicy, RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   computeBackoff,
   defaultRuntime,
   formatDurationPrecise,
   sleepWithAbort,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import { extractErrorCode, safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/runtime-env";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import { extractErrorCode, safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   applyBasicWebhookRequestGuards,
   createFixedWindowRateLimiter,
@@ -32,11 +32,11 @@ import {
   resolveRequestClientIp,
   resolveSingleWebhookTarget,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import {
   readJsonBodyWithLimit,
   sendHttpRequestRejection,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import {
   mergeTelegramAccountConfig,
   resolveTelegramLegacyWebhookListener,
@@ -58,7 +58,7 @@ import {
 const TELEGRAM_WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
 const TELEGRAM_WEBHOOK_BODY_TIMEOUT_MS = 30_000;
 const TELEGRAM_WEBHOOK_TEXT_TYPE = "text/plain; charset=utf-8";
-const TELEGRAM_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
+const TELEGRAM_WEBHOOK_ACCEPTED_HEADER = "x-max-delivery-accepted";
 const TELEGRAM_WEBHOOK_ACCEPTED_VALUE = "durable";
 const TELEGRAM_WEBHOOK_SPOOLED_DRAIN_INTERVAL_MS = 500;
 const TELEGRAM_WEBHOOK_INGRESS_STOP_GRACE_MS = 15_000;
@@ -155,7 +155,7 @@ export async function startTelegramWebhook(opts: {
   token: string;
   accountId?: string;
   ownerAgentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   path?: string;
   legacyWebhook?: false | { port: number; host?: string };
   secret?: string;

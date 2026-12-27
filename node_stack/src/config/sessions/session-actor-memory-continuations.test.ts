@@ -1,6 +1,6 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { mutateSessionGoal } from "./goals-operations.js";
 import { buildCreatedSessionGoal } from "./goals-transitions.js";
 import {
@@ -37,9 +37,9 @@ const scope = {
   agentId: "main",
   sessionKey: "agent:main:dashboard:incognito-continuations",
   sessionId: "window-1",
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({
+  storePath: resolveIncognitoMaxAgentSqlitePath({
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: "/synthetic/continuations" },
+    env: { MAX_STATE_DIR: "/synthetic/continuations" },
   }),
 };
 const authority = { assertCurrent() {}, authorize() {} };

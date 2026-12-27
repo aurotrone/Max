@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readSessionArchiveText } from "../../../test/helpers/session-archive.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { isRetainedSessionTranscriptArchiveName } from "./artifacts.js";
 import { setCleanupDeleteFault } from "./cleanup-service.delete-fault.test-support.js";
 import { runSessionsCleanup, type SessionsCleanupOptions } from "./cleanup-service.js";
@@ -33,7 +33,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
   return cleanupFaultWorker(await importOriginal<typeof import("node:worker_threads")>());
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cleanup-fix-missing-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cleanup-fix-missing-");
 
 function listDeletedArchives(directory: string): string[] {
   if (!fs.existsSync(directory)) {
@@ -53,7 +53,7 @@ const archives = () => listDeletedArchives(path.dirname(storePath));
 const databasePath = () =>
   resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path;
 const sql = (query: string) =>
-  openAurotroneAgentDatabase({ agentId: "main", path: databasePath() }).db.prepare(query);
+  openMaxAgentDatabase({ agentId: "main", path: databasePath() }).db.prepare(query);
 const archiveRow = (sessionId: string) =>
   sql("SELECT 1 FROM session_transcript_archives WHERE session_id = ?").get(sessionId);
 const pruneArchives = () =>
@@ -88,9 +88,9 @@ afterEach(() => {
 });
 
 it("inspects unscoped transcript keys in the selected agent's fixed-store partition", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     storePath = state.statePath("shared.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, beta: {} } },
       session: { store: storePath },
     };
@@ -286,7 +286,7 @@ it.each([false, true])(
     );
     let appeared = false;
     if (initiallyAbsent) {
-      await closeAurotroneAgentDatabaseByPathAsync(seedPath);
+      await closeMaxAgentDatabaseByPathAsync(seedPath);
       expect(fs.existsSync(sqlitePath)).toBe(false);
       const withReader = entryReaders.withSessionStoreReaderInWorker;
       vi.spyOn(entryReaders, "withSessionStoreReaderInWorker").mockImplementation(

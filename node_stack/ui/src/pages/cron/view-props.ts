@@ -1,7 +1,7 @@
 import {
   normalizeSortedUniqueTrimmedStringList,
   normalizeUniqueTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { GatewayAgentRow } from "../../api/types.ts";
 import { hasCronFormErrors } from "../../lib/cron/form.ts";
 import { getCronFeedback, isCronMutationBlocked } from "../../lib/cron/index.ts";

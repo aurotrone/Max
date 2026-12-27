@@ -1,25 +1,25 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   addChannelAllowFromStoreEntry,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfig,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setTelegramRuntime } from "./runtime.js";
 
-let openAuroState: AurotroneTestState | undefined;
+let openAuroState: MaxTestState | undefined;
 
 beforeEach(() => setTelegramRuntime(createPluginRuntimeMock()));
 
 afterEach(async () => {
   clearRuntimeConfigSnapshot();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await openAuroState?.cleanup();
   openAuroState = undefined;
 });
@@ -39,7 +39,7 @@ const OWNER_ID = "111";
 const STRANGER_ID = "999";
 
 function authFor(
-  telegram: NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>,
+  telegram: NonNullable<NonNullable<MaxConfig["channels"]>["telegram"]>,
 ): Parameters<typeof isTelegramSpooledUpdateSenderAuthorized>[1] {
   return { cfg: { channels: { telegram } }, accountId: "default" };
 }
@@ -124,7 +124,7 @@ describe("telegram ingress supersede policy", () => {
   const shouldSupersede = supersedeFor(auth);
 
   it("follows account runtime policy and expires prepared decisions", async () => {
-    const policy = (allowFrom: string[]): AurotroneConfig => ({
+    const policy = (allowFrom: string[]): MaxConfig => ({
       channels: {
         telegram: { accounts: { default: { dmPolicy: "allowlist", allowFrom } } },
       },
@@ -365,9 +365,9 @@ describe("telegram ingress supersede policy", () => {
 
   it("authorizes paired DM senders via the pairing store under dmPolicy pairing", async () => {
     const pairedId = "424242";
-    openAuroState = await createAurotroneTestState({
+    openAuroState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-supersede-store-",
+      prefix: "max-supersede-store-",
     });
     await addChannelAllowFromStoreEntry({
       channel: "telegram",

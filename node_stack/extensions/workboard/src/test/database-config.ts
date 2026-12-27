@@ -1,20 +1,20 @@
 import { getEnvironmentData } from "node:worker_threads";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { DatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { DatabaseEngineInput } from "max/plugin-sdk/database-engine-runtime";
 import { vi } from "vitest";
 import { createWorkboardSqliteKernel as createKernel } from "../sqlite-store-kernel.js";
 import { createWorkboardSqliteStores as createStores } from "../sqlite-store.js";
 
 // mock-isolation: Persistence tests receive a host-selected engine; core conformance proves boot resolution.
-vi.mock("aurotrone/plugin-sdk/database-engine-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/database-engine-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/database-engine-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/database-engine-runtime")>();
   const { getEnvironmentData: readEnvironmentData } = await import("node:worker_threads");
-  const connection = readEnvironmentData("aurotrone.test.workboard.connection");
+  const connection = readEnvironmentData("max.test.workboard.connection");
   if (connection !== undefined && typeof connection !== "string") {
     throw new TypeError("Conformance PostgreSQL connection must be a string");
   }
-  const input = connection === undefined ? undefined : { connection, schemaPrefix: "aurotrone" };
+  const input = connection === undefined ? undefined : { connection, schemaPrefix: "max" };
   return {
     ...actual,
     getDatabaseEngineInput: (family: Parameters<typeof actual.getDatabaseEngineInput>[0]) =>
@@ -22,8 +22,8 @@ vi.mock("aurotrone/plugin-sdk/database-engine-runtime", async (importOriginal) =
   };
 });
 
-export function workboardTestConfig(): AurotroneConfig {
-  const connection = getEnvironmentData("aurotrone.test.workboard.connection");
+export function workboardTestConfig(): MaxConfig {
+  const connection = getEnvironmentData("max.test.workboard.connection");
   if (connection === undefined) {
     return {};
   }
@@ -42,7 +42,7 @@ export function workboardTestDatabaseInput(): DatabaseEngineInput {
   if (typeof connection !== "string") {
     throw new Error("Conformance kernel fixtures require a literal test connection");
   }
-  return { connection, schemaPrefix: config.database.postgres?.schemaPrefix ?? "aurotrone" };
+  return { connection, schemaPrefix: config.database.postgres?.schemaPrefix ?? "max" };
 }
 
 export function createWorkboardSqliteStores(options: Parameters<typeof createStores>[0]) {

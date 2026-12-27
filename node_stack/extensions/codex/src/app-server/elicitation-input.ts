@@ -1,4 +1,4 @@
-import { agentHarnessStructuredInput as structuredInput } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { agentHarnessStructuredInput as structuredInput } from "max/plugin-sdk/agent-harness-runtime";
 
 type StructuredInputCompileResult = ReturnType<typeof structuredInput.compileForm>;
 
@@ -21,7 +21,7 @@ export function compileCodexOrdinaryElicitation(params: {
     if (requestTurnId !== null && typeof requestTurnId !== "string") {
       return {
         kind: "unsupported",
-        message: "Aurotrone declined an MCP elicitation with invalid turn correlation.",
+        message: "Max declined an MCP elicitation with invalid turn correlation.",
       };
     }
     const mode = readCodexElicitationString(params.snapshot, "mode");
@@ -37,7 +37,7 @@ export function compileCodexOrdinaryElicitation(params: {
     if (mode !== "form" && mode !== "openai/form" && mode !== "openaiForm") {
       return {
         kind: "unsupported",
-        message: `Aurotrone does not support MCP elicitation mode ${JSON.stringify(mode ?? "unknown")}.`,
+        message: `Max does not support MCP elicitation mode ${JSON.stringify(mode ?? "unknown")}.`,
       };
     }
     return structuredInput.compileForm({

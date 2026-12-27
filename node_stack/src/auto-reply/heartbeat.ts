@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { escapeRegExp } from "../shared/regexp.js";
 import { HEARTBEAT_TOKEN, SILENT_REPLY_TOKEN } from "./tokens.js";
 
@@ -11,11 +11,11 @@ export const HEARTBEAT_RESPONSE_TOOL_INSTRUCTIONS =
 const HEARTBEAT_RESPONSE_TOOL_FALLBACK_INSTRUCTIONS = `If the heartbeat_respond tool is not available in this run, reply ${SILENT_REPLY_TOKEN} when nothing needs the user's attention; when the user should be interrupted, reply with only the alert text instead of a prose report.`;
 export const HEARTBEAT_RESPONSE_TOOL_PROMPT = `${HEARTBEAT_CONTEXT_PROMPT} ${HEARTBEAT_RESPONSE_TOOL_INSTRUCTIONS} ${HEARTBEAT_RESPONSE_TOOL_FALLBACK_INSTRUCTIONS}`;
 export const INTERNAL_WAKE_TRANSCRIPT_PROMPTS = {
-  heartbeat: "[Aurotrone heartbeat poll]",
-  exec: "[Aurotrone exec completion]\nDisable automatic completion turns with tools.exec.notifyOnExit=false; check per-agent overrides. Background exec and process poll remain available.",
-  legacyExec: "[Aurotrone exec completion]",
-  cron: "[Aurotrone cron wake]",
-  event: "[Aurotrone session event]",
+  heartbeat: "[Max heartbeat poll]",
+  exec: "[Max exec completion]\nDisable automatic completion turns with tools.exec.notifyOnExit=false; check per-agent overrides. Background exec and process poll remain available.",
+  legacyExec: "[Max exec completion]",
+  cron: "[Max cron wake]",
+  event: "[Max session event]",
 } as const;
 export const DEFAULT_HEARTBEAT_ACK_MAX_CHARS = 300;
 

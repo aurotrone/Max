@@ -20,9 +20,9 @@ async function pickerFixture(context: TestContext, env: NodeJS.ProcessEnv = {}) 
   const fixture = await startTuiFixture({
     env: {
       TERM_PROGRAM: "vscode",
-      AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1",
-      AUROTRONE_TUI_PTY_COLS: "100",
-      AUROTRONE_TUI_PTY_ROWS: "30",
+      MAX_TUI_PTY_PICKER_FIXTURE: "1",
+      MAX_TUI_PTY_COLS: "100",
+      MAX_TUI_PTY_ROWS: "30",
       ...env,
     },
   });
@@ -39,11 +39,11 @@ async function pickerFixture(context: TestContext, env: NodeJS.ProcessEnv = {}) 
 }
 
 it("restores the editor before the model update finishes", async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "aurotrone-picker-selection-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "max-picker-selection-"));
   const releasePath = path.join(directory, "release-patch");
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const fixture = await pickerFixture(context, {
-    AUROTRONE_TUI_PTY_PATCH_RELEASE_PATH: releasePath,
+    MAX_TUI_PTY_PATCH_RELEASE_PATH: releasePath,
   });
   await fixture.write("/models\r");
   await fixture.row((row) => row.includes("Fixture 2"));

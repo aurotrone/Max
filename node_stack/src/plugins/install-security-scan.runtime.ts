@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { walkDirectory } from "@max/fs-safe/walk";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import {
   runInstallPolicy,
   type InstallPolicyOrigin,
@@ -42,7 +42,7 @@ const MAX_INSTALL_POLICY_NOTICE_CHARS = 4_000;
 const INSTALL_POLICY_REVIEW_GUIDANCE = [
   "This invocation cannot approve install policy warnings.",
   "To continue:",
-  "  • Run the matching direct `aurotrone plugins ...` or `aurotrone skills ...` command interactively.",
+  "  • Run the matching direct `max plugins ...` or `max skills ...` command interactively.",
   `  • For reviewed direct CLI automation, add ${INSTALL_POLICY_ACKNOWLEDGEMENT_FLAG}.`,
   "  • If no equivalent direct command exists, change security.installPolicy to allow this reviewed request, then retry.",
   "  • --force does not approve install policy warnings.",
@@ -123,13 +123,13 @@ function pathContainsNodeModulesSegment(relativePath: string): boolean {
     .includes("node_modules");
 }
 
-function isPackageRootAurotronePeerSymlink(segments: string[]): boolean {
+function isPackageRootMaxPeerSymlink(segments: string[]): boolean {
   return (
-    (segments.length === 2 && segments[0] === "node_modules" && segments[1] === "aurotrone") ||
+    (segments.length === 2 && segments[0] === "node_modules" && segments[1] === "max") ||
     (segments.length === 3 &&
       segments[0] === "node_modules" &&
       segments[1] === ".bin" &&
-      segments[2] === "aurotrone")
+      segments[2] === "max")
   );
 }
 
@@ -145,23 +145,23 @@ function isManagedNpmRootPackagePeerSymlink(segments: string[]): boolean {
   ) {
     return false;
   }
-  return isPackageRootAurotronePeerSymlink(segments.slice(packageEndIndex));
+  return isPackageRootMaxPeerSymlink(segments.slice(packageEndIndex));
 }
 
-function isTrustedAurotronePeerSymlink(params: {
+function isTrustedMaxPeerSymlink(params: {
   allowManagedNpmRootPackagePeerSymlinks?: boolean;
   relativePath: string;
 }): boolean {
   const segments = params.relativePath.split(/[\\/]+/);
   return (
-    isPackageRootAurotronePeerSymlink(segments) ||
+    isPackageRootMaxPeerSymlink(segments) ||
     (params.allowManagedNpmRootPackagePeerSymlinks === true &&
       isManagedNpmRootPackagePeerSymlink(segments))
   );
 }
 
-async function resolveTrustedHostAurotroneRootRealPath(): Promise<string | null> {
-  const hostRoot = resolveAurotronePackageRootSync({
+async function resolveTrustedHostMaxRootRealPath(): Promise<string | null> {
+  const hostRoot = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url,
@@ -172,13 +172,13 @@ async function resolveTrustedHostAurotroneRootRealPath(): Promise<string | null>
   return await fs.realpath(hostRoot).catch(() => path.resolve(hostRoot));
 }
 
-function isTrustedHostAurotronePath(params: {
+function isTrustedHostMaxPath(params: {
   resolvedTargetPath: string;
-  trustedHostAurotroneRootRealPath: string | null;
+  trustedHostMaxRootRealPath: string | null;
 }): boolean {
   return (
-    params.trustedHostAurotroneRootRealPath !== null &&
-    isPathInside(params.trustedHostAurotroneRootRealPath, params.resolvedTargetPath)
+    params.trustedHostMaxRootRealPath !== null &&
+    isPathInside(params.trustedHostMaxRootRealPath, params.resolvedTargetPath)
   );
 }
 
@@ -187,7 +187,7 @@ async function inspectNodeModulesSymlinkTarget(params: {
   rootRealPath: string;
   symlinkPath: string;
   symlinkRelativePath: string;
-  trustedHostAurotroneRootRealPath: string | null;
+  trustedHostMaxRootRealPath: string | null;
 }): Promise<void> {
   let resolvedTargetPath: string;
   try {
@@ -203,13 +203,13 @@ async function inspectNodeModulesSymlinkTarget(params: {
 
   if (!isPathInside(params.rootRealPath, resolvedTargetPath)) {
     if (
-      isTrustedAurotronePeerSymlink({
+      isTrustedMaxPeerSymlink({
         allowManagedNpmRootPackagePeerSymlinks: params.allowManagedNpmRootPackagePeerSymlinks,
         relativePath: params.symlinkRelativePath,
       }) &&
-      isTrustedHostAurotronePath({
+      isTrustedHostMaxPath({
         resolvedTargetPath,
-        trustedHostAurotroneRootRealPath: params.trustedHostAurotroneRootRealPath,
+        trustedHostMaxRootRealPath: params.trustedHostMaxRootRealPath,
       })
     ) {
       return;
@@ -227,11 +227,11 @@ function readPositiveIntegerEnv(name: string, fallback: number): number {
 function resolvePackageTraversalLimits(): PackageTraversalLimits {
   return {
     maxDepth: readPositiveIntegerEnv(
-      "AUROTRONE_INSTALL_SCAN_MAX_DEPTH",
+      "MAX_INSTALL_SCAN_MAX_DEPTH",
       DEFAULT_PACKAGE_TRAVERSAL_LIMITS.maxDepth,
     ),
     maxDirectories: readPositiveIntegerEnv(
-      "AUROTRONE_INSTALL_SCAN_MAX_DIRECTORIES",
+      "MAX_INSTALL_SCAN_MAX_DIRECTORIES",
       DEFAULT_PACKAGE_TRAVERSAL_LIMITS.maxDirectories,
     ),
   };
@@ -260,7 +260,7 @@ async function validatePackageDependencyBoundaries(params: {
   const limits = resolvePackageTraversalLimits();
   const rootDir = params.rootDir;
   const rootRealPath = await fs.realpath(rootDir).catch(() => rootDir);
-  const trustedHostAurotroneRootRealPath = await resolveTrustedHostAurotroneRootRealPath();
+  const trustedHostMaxRootRealPath = await resolveTrustedHostMaxRootRealPath();
   let directories = 1;
   const { failedDirs } = await walkDirectory(rootDir, {
     symlinks: "include",
@@ -271,7 +271,7 @@ async function validatePackageDependencyBoundaries(params: {
             rootRealPath,
             symlinkPath: entry.path,
             symlinkRelativePath: entry.relativePath,
-            trustedHostAurotroneRootRealPath,
+            trustedHostMaxRootRealPath,
           }).then(() => false)
         : false,
     descend: (entry) => {
@@ -380,7 +380,7 @@ function resolvePolicySource(params: {
   if (params.requestKind === "skill-install") {
     switch (params.origin?.type) {
       case "aurohub":
-        return { kind: "aurohub", authority: "aurotrone", mutable: false, network: true };
+        return { kind: "aurohub", authority: "max", mutable: false, network: true };
       case "git":
         return {
           kind: "git",
@@ -392,11 +392,11 @@ function resolvePolicySource(params: {
         return { kind: "local-path", authority: "user", mutable: true, network: false };
       case "upload":
         return { kind: "upload", authority: "user", mutable: false, network: false };
-      case "aurotrone-bundled":
-        return { kind: "bundled", authority: "aurotrone", mutable: false, network: false };
-      case "aurotrone-managed":
+      case "max-bundled":
+        return { kind: "bundled", authority: "max", mutable: false, network: false };
+      case "max-managed":
         return { kind: "managed", authority: "user", mutable: true, network: false };
-      case "aurotrone-extra":
+      case "max-extra":
         return { kind: "local-path", authority: "user", mutable: true, network: false };
       default:
         return { kind: "workspace", authority: "user", mutable: true, network: false };
@@ -418,7 +418,7 @@ function resolvePolicySource(params: {
   return { kind: "local-path", authority: "unknown", mutable: true, network: false };
 }
 
-function shouldBypassAurotroneInstallFriction(params: {
+function shouldBypassMaxInstallFriction(params: {
   source?: InstallPolicySource;
   trustedSourceLinkedOfficialInstall?: boolean;
 }): boolean {
@@ -433,13 +433,13 @@ function shouldBypassAurotroneInstallFriction(params: {
     return source.kind === "aurohub" || source.kind === "git" || source.kind === "npm";
   }
   return (
-    source.authority === "aurotrone" && (source.kind === "bundled" || source.kind === "managed")
+    source.authority === "max" && (source.kind === "bundled" || source.kind === "managed")
   );
 }
 
 async function runOperatorInstallPolicy(
   params: Omit<Parameters<typeof runBeforeInstallHook>[0], "installLabel" | "origin" | "plugin"> & {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
     origin: InstallPolicyOrigin;
     plugin?: Omit<PluginHookBeforeInstallPlugin, "contentType"> & {
@@ -571,7 +571,7 @@ type InstallPolicyAndHookRequest = Omit<
   Parameters<typeof runBeforeInstallHook>[0],
   "installLabel" | "origin"
 > & {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   hookOrigin: string;
   installLabel: string;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
@@ -596,7 +596,7 @@ async function runInstallPolicyAndHook(
 }
 
 type PluginInstallPolicyParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   logger: InstallScanLogger;
   mode?: "install" | "update";
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
@@ -647,7 +647,7 @@ async function scanPluginArtifact(
     sourcePathKind: "directory",
     requestKind,
     plugin,
-    skipHook: shouldBypassAurotroneInstallFriction({
+    skipHook: shouldBypassMaxInstallFriction({
       source: params.source,
       trustedSourceLinkedOfficialInstall: bundle
         ? undefined
@@ -700,7 +700,7 @@ async function warnPluginRuntimeCompatibility(
     }
   } catch (error) {
     logger.warn?.(
-      terminalText`Plugin runtime compatibility inspection incomplete: ${formatErrorMessage(error)}. Run aurotrone plugins lint --root <plugin-directory> for details.`,
+      terminalText`Plugin runtime compatibility inspection incomplete: ${formatErrorMessage(error)}. Run max plugins lint --root <plugin-directory> for details.`,
     );
   }
 }
@@ -708,7 +708,7 @@ async function warnPluginRuntimeCompatibility(
 export async function scanInstalledPackageDependencyTreeRuntime(params: {
   additionalPackageDirs?: string[];
   allowManagedNpmRootPackagePeerSymlinks?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   dependencyScanRootDir?: string;
   logger: InstallScanLogger;
   mode?: "install" | "update";
@@ -728,7 +728,7 @@ export async function scanInstalledPackageDependencyTreeRuntime(params: {
   const limits = resolvePackageTraversalLimits();
   const boundaryDir = dependencyScanRootDir ?? installedPackageDir;
   const boundaryRealPath = await fs.realpath(boundaryDir).catch(() => path.resolve(boundaryDir));
-  const trustedHostAurotroneRootRealPath = await resolveTrustedHostAurotroneRootRealPath();
+  const trustedHostMaxRootRealPath = await resolveTrustedHostMaxRootRealPath();
   const graph = await collectInstalledRuntimePackageGraph({
     packageDir: installedPackageDir,
     additionalPackageDirs,
@@ -740,10 +740,10 @@ export async function scanInstalledPackageDependencyTreeRuntime(params: {
       }
       if (
         allowManagedNpmRootPackagePeerSymlinks === true &&
-        dependencyName === "aurotrone" &&
-        isTrustedHostAurotronePath({
+        dependencyName === "max" &&
+        isTrustedHostMaxPath({
           resolvedTargetPath: realPath,
-          trustedHostAurotroneRootRealPath,
+          trustedHostMaxRootRealPath,
         })
       ) {
         return false;
@@ -824,7 +824,7 @@ export async function preflightPluginGitInstallPolicyRuntime(
 }
 
 export async function evaluateSkillInstallPolicyRuntime(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   installId: string;
   installSpec?: SkillInstallSpecMetadata;
   logger: InstallScanLogger;
@@ -858,6 +858,6 @@ export async function evaluateSkillInstallPolicyRuntime(params: {
     requestMode: params.mode ?? "install",
     requestedSpecifier: params.requestedSpecifier,
     skill,
-    skipHook: shouldBypassAurotroneInstallFriction({ source: params.source }),
+    skipHook: shouldBypassMaxInstallFriction({ source: params.source }),
   });
 }

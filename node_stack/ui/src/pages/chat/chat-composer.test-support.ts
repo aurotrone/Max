@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent, createSignal, getOwner, merge } from "solid-js";
 import { expect, onTestFinished, vi } from "vitest";
 import { createChatSubmissions } from "../../app/chat-submissions.ts";
@@ -126,7 +126,7 @@ export function createComposerProps(overrides: Partial<ComposerProps> = {}): Com
     selectedSession: overrides.sessions?.sessions.find(
       (row) => row.key === (overrides.sessionKey ?? "main"),
     ),
-    assistantName: "Aurotrone",
+    assistantName: "Max",
     onDraftChange: vi.fn(),
     onSend: vi.fn(),
     onQueueRemove: vi.fn(),
@@ -238,7 +238,7 @@ export function findPrimaryButton(container: Element): HTMLButtonElement {
   const buttons = container
     .querySelector(".agent-chat__composer-actions")
     ?.querySelectorAll<HTMLButtonElement>(
-      ":scope > .chat-desktop-primary-action > aurotrone-tooltip > button",
+      ":scope > .chat-desktop-primary-action > max-tooltip > button",
     );
   expect(buttons).toHaveLength(1);
   return expectDefined(buttons?.[0], "expected one primary composer button");

@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildAgentHarnessSupportContext } from "./support.js";
 
 it("asks provider policy with the API the user configured, not an assumed one", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     models: {
       providers: {
         mistral: { baseUrl: "https://api.mistral.ai/v1", apiKey: "synthetic-key", models: [] },

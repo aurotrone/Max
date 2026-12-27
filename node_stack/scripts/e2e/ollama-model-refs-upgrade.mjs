@@ -17,15 +17,15 @@ const expectedBuild = JSON.parse(
   execFileSync("tar", ["-xOf", target, "package/" + buildInfo], { encoding: "utf8" }),
 );
 assert.match(expectedBuild.commit, /^[a-f0-9]{40}$/u);
-const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ollama-upgrade-"));
+const root = mkdtempSync(path.join(tmpdir(), "max-ollama-upgrade-"));
 const prefix = path.join(root, "npm");
 const state = path.join(root, "state");
-const cli = path.join(prefix, "bin", "aurotrone");
+const cli = path.join(prefix, "bin", "max");
 const env = {
   ...process.env,
   HOME: root,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
   npm_config_prefix: prefix,
   PATH: path.dirname(cli) + path.delimiter + process.env.PATH,
 };
@@ -48,7 +48,7 @@ const config = (key) =>
 const run = (binary, args) => execFileSync(binary, args, { env, cwd: root, stdio: "inherit" });
 try {
   mkdirSync(state, { mode: 0o700 });
-  run("npm", ["install", "--global", "--no-audit", "--no-fund", `aurotrone@${baseline}`]);
+  run("npm", ["install", "--global", "--no-audit", "--no-fund", `max@${baseline}`]);
   run(cli, [
     "config",
     "set",
@@ -89,7 +89,7 @@ try {
     "--json",
   ]);
   const installed = JSON.parse(
-    readFileSync(path.join(prefix, "lib/node_modules/aurotrone", buildInfo), "utf8"),
+    readFileSync(path.join(prefix, "lib/node_modules/max", buildInfo), "utf8"),
   );
   assert.deepEqual(installed, expectedBuild, "old updater did not install the candidate archive");
   console.log("Installed candidate:", installed.commit);

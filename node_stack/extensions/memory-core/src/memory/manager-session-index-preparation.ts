@@ -3,9 +3,9 @@ import {
   enforceEmbeddingMaxInputTokens,
   extractCuratedEntryRecallMetadata,
   type MemoryEntryProvenance,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
-import type { SessionEntryPage } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import type { WorkerTaskChannel, WorkerTaskControl } from "aurotrone/plugin-sdk/worker-task-server";
+} from "max/plugin-sdk/memory-core-host-engine-indexing";
+import type { SessionEntryPage } from "max/plugin-sdk/memory-core-host-engine-sessions";
+import type { WorkerTaskChannel, WorkerTaskControl } from "max/plugin-sdk/worker-task-server";
 import type { IndexedMemoryChunk } from "./manager-chunk-writer.js";
 import {
   resolveChunkProvenance,

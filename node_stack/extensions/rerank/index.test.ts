@@ -1,6 +1,6 @@
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RERANK_DECISION_CAPABILITIES } from "./decision-metadata.js";
 import rerank from "./index.js";

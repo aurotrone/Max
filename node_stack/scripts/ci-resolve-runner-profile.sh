@@ -7,7 +7,7 @@ set -euo pipefail
 runner_profile="${CONFIGURED_RUNNER_PROFILE:-blacksmith}"
 case "$runner_profile" in
   github | hybrid | blacksmith | runson | boat) ;;
-  *) echo "AUROTRONE_CI_RUNNER_BACKEND must be github, hybrid, blacksmith, runson, or boat" >&2; exit 1 ;;
+  *) echo "MAX_CI_RUNNER_BACKEND must be github, hybrid, blacksmith, runson, or boat" >&2; exit 1 ;;
 esac
 ci_qualification=false
 ci_shape=default
@@ -45,7 +45,7 @@ if [[
   "$hosted_runner_profile_contract" == "true" &&
   (
     "$GITHUB_EVENT_NAME" == "workflow_dispatch" ||
-    "$GITHUB_REPOSITORY" != "aurotrone/aurotrone" ||
+    "$GITHUB_REPOSITORY" != "max/Max" ||
     "$fork_pull_request" == "true"
   )
 ]]; then
@@ -59,7 +59,7 @@ if [[ "$ci_qualification" == "true" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]]; the
   qualification_runner_backend="$qualified_runner_profile"
 fi
 
-if [[ "$runson_requested" == "true" && "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
+if [[ "$runson_requested" == "true" && "$GITHUB_REPOSITORY" == "max/Max" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
   grep -Fq "runson-runner-profile-contract-v1" .github/workflows/ci.yml &&
   [[ ( "$GITHUB_EVENT_NAME" == "pull_request" && "$HEAD_REPOSITORY" == "$GITHUB_REPOSITORY" ) || "$ci_qualification" == "true" ]]; then
   runner_profile=hybrid
@@ -72,7 +72,7 @@ if [[ "$ci_qualification" == "true" ]]; then
   [[ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]] || effective_runner_backend="$qualification_runner_backend"
 fi
 if [[ "$boat_requested" == "true" ]]; then
-  if [[ "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" && "$fork_pull_request" == "false" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
+  if [[ "$GITHUB_REPOSITORY" == "max/Max" && "$fork_pull_request" == "false" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
     [[ "$GITHUB_EVENT_NAME" == "push" || "$GITHUB_EVENT_NAME" == "pull_request" || "$ci_qualification" == "true" ]]; then
     runner_profile=hybrid
     node_runner_backend=boat
@@ -112,7 +112,7 @@ JS
   fi
 fi
 
-if [[ "$fork_pull_request" == "true" && "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" ]]; then
+if [[ "$fork_pull_request" == "true" && "$GITHUB_REPOSITORY" == "max/Max" ]]; then
   runner_profile=github
   node_runner_backend=github
   effective_runner_backend=github

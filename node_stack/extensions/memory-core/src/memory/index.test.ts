@@ -2,24 +2,24 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   encodeMemoryEmbedding,
   loadSqliteVecExtension,
   MEMORY_INDEX_CHUNK_PROVENANCE_TABLE,
   type MemorySyncParams,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { deleteSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { deleteSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  resolveAurotroneAgentSqlitePath,
-  withAurotroneAgentDatabaseWrite,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  resolveMaxAgentSqlitePath,
+  withMaxAgentDatabaseWrite,
+} from "max/plugin-sdk/sqlite-runtime";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
   useSqliteWorkerFault,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
 import { writeMemoryIndexArchiveTranscript } from "./index-archive.test-support.js";
@@ -70,12 +70,12 @@ describe("memory index", () => {
   } = fixture;
 
   it("reindexes memory tables in place without deleting unrelated agent rows", async () => {
-    const agentDbPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-    const agentDb = openAurotroneAgentDatabase({ agentId: "main" });
+    const agentDbPath = resolveMaxAgentSqlitePath({ agentId: "main" });
+    const agentDb = openMaxAgentDatabase({ agentId: "main" });
     agentDb.db
       .prepare("INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES (?, ?, ?, ?)")
       .run("test", "keep-me", JSON.stringify({ value: "keep-me" }), 1);
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     const manager = await getManager();
     try {
@@ -85,7 +85,7 @@ describe("memory index", () => {
       await manager.close();
     }
 
-    const reopened = openAurotroneAgentDatabase({ agentId: "main" });
+    const reopened = openMaxAgentDatabase({ agentId: "main" });
     expect(
       reopened.db
         .prepare("SELECT value_json FROM cache_entries WHERE scope = ? AND key = ?")
@@ -191,7 +191,7 @@ describe("memory index", () => {
   });
 
   it("round-trips mixed-case project keys through indexed recall consumers", async () => {
-    const projectKey = "github.com/Aurotrone/Aurotrone";
+    const projectKey = "github.com/Max/Max";
     await writeWorkspace(
       "MEMORY.md",
       `- Follow the kraken deploy ritual. <!-- trigger: kraken deploy ritual --> <!-- importance: 8 --> <!-- project: ${projectKey} -->\n`,
@@ -225,7 +225,7 @@ describe("memory index", () => {
   });
 
   it("keeps quarantined curated memory searchable but out of automatic candidates", async () => {
-    const projectKey = "github.com/aurotrone/aurotrone";
+    const projectKey = "github.com/max/Max";
     await writeWorkspace(
       "MEMORY.md",
       `- Quarantined release instruction. <!-- trigger: release instruction --> <!-- project: ${projectKey} -->\n`,
@@ -325,7 +325,7 @@ describe("memory index", () => {
     await indexingManager.sync({ reason: "test", force: true });
     await indexingManager.close?.();
 
-    const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const agentPath = resolveMaxAgentSqlitePath({ agentId: "main" });
     const writer = new DatabaseSync(agentPath);
     let statusManager: MemoryIndexManager | undefined;
     try {
@@ -546,7 +546,7 @@ describe("memory index", () => {
     await indexAndClose(await getFreshManager(cfg));
     await fs.rm(path.join(fixture.paths.memory, "2026-01-12.md"));
 
-    await withAurotroneAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
+    await withMaxAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
       db.exec(`DELETE FROM memory_index_meta WHERE key = 'memory_index_meta_v1'`),
     );
     const nextManager = await getFreshManager(cfg);
@@ -581,7 +581,7 @@ describe("memory index", () => {
       trigger: "IDLE TRIGGER TARGET 729",
     };
     const { manager, sessionKey, syncTarget } = await queueFixture("agent:main:proof", "cli");
-    const dbPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const dbPath = resolveMaxAgentSqlitePath({ agentId: "main" });
     try {
       await manager.sync({ reason: "test-baseline", force: true });
       await seedTargets(markers, sessionKey);
@@ -693,7 +693,7 @@ describe("memory index", () => {
         progress: recoveryProgress,
       });
 
-      const dbPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+      const dbPath = resolveMaxAgentSqlitePath({ agentId: "main" });
       const observer = new DatabaseSync(dbPath, { readOnly: true });
       try {
         const count = observer.prepare(
@@ -954,7 +954,7 @@ describe("memory index", () => {
   it("retires a legacy vector table when reopening an indexed database", async () => {
     const cfg = createCfg({ vectorEnabled: true });
     await indexAndClose(await getPersistentManager(cfg));
-    await withAurotroneAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
+    await withMaxAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
       db.exec("CREATE TABLE chunks_vec (id TEXT PRIMARY KEY, embedding BLOB)"),
     );
     const manager = await getPersistentManager(cfg);
@@ -1053,7 +1053,7 @@ describe("memory index", () => {
       initial.search("ORBIT-DELETE-91", { minScore: 0, sources: ["sessions"] }),
     ).resolves.not.toEqual([]);
     await initial.close?.();
-    const agentDb = new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }));
+    const agentDb = new DatabaseSync(resolveMaxAgentSqlitePath({ agentId: "main" }));
     agentDb.exec("DELETE FROM memory_embedding_cache");
     agentDb.close();
     providerFixture.embedBatchCalls = 0;

@@ -305,7 +305,7 @@ it.each([{ localPins: ["route:cron"] }])(
   ({ localPins }) => {
     patchSettings({ sidebarEntries: localPins });
     localStorage.setItem(
-      "aurotrone.control.serverPrefs.v1:" + scope,
+      "max.control.serverPrefs.v1:" + scope,
       JSON.stringify({ sidebarEntries: ["route:usage"] }),
     );
     const onApplied = vi.fn();

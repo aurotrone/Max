@@ -106,7 +106,7 @@ async function inventory(repo: string) {
 }
 
 async function timedFetch(repo: string) {
-  const timingArgs = process.platform === "darwin" ? ["-l"] : ["-f", "AUROTRONE_TIME %U %S %M"];
+  const timingArgs = process.platform === "darwin" ? ["-l"] : ["-f", "MAX_TIME %U %S %M"];
   const start = performance.now();
   const { stderr } = await execute(
     "/usr/bin/time",
@@ -117,7 +117,7 @@ async function timedFetch(repo: string) {
   const cpu =
     process.platform === "darwin"
       ? /([\d.]+)\s+user\s+([\d.]+)\s+sys/u.exec(stderr)
-      : /AUROTRONE_TIME ([\d.]+) ([\d.]+) (\d+)/u.exec(stderr);
+      : /MAX_TIME ([\d.]+) ([\d.]+) (\d+)/u.exec(stderr);
   const memory =
     process.platform === "darwin"
       ? /^\s*(\d+)\s+maximum resident set size$/mu.exec(stderr)?.[1]

@@ -8,9 +8,9 @@ import * as snapshots from "../commands/config-preflight-snapshot.js";
 import { withDoctorConfigPreflightHome } from "../commands/doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "../commands/startup-config-preflight.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   databasePortManifestPath,
   writeDatabasePortManifest,
@@ -25,7 +25,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const lockOptions = { allowInTests: true, timeoutMs: 0 };
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -33,8 +33,8 @@ afterEach(() => {
 describe.skipIf(process.platform === "win32")("port recovery admission", () => {
   it("sees a port started after successful preflight and prior admission", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const stateDir = path.join(home, ".max");
+      const configPath = path.join(stateDir, "max.json");
       await fs.writeFile(
         configPath,
         JSON.stringify({
@@ -43,8 +43,8 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
           meta: { migrations: { webhookListeners: true } },
         }),
       );
-      openAurotroneStateDatabase({ path: path.join(stateDir, "state", "aurotrone.sqlite") });
-      closeAurotroneStateDatabaseForTest();
+      openMaxStateDatabase({ path: path.join(stateDir, "state", "max.sqlite") });
+      closeMaxStateDatabaseForTest();
       const fixedPath = databasePortManifestPath(stateDir);
       expect(
         (await runStartupConfigPreflight({ gateway: true, observe: false })).snapshot.valid,
@@ -58,14 +58,14 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
   });
 
   async function fixture() {
-    const stateDir = roots.make("aurotrone-port-admission-");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const stateDir = roots.make("max-port-admission-");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     await fs.mkdir(path.dirname(databasePath));
     await fs.writeFile(databasePath, "");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, "{}");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const manifest = makeDatabasePortManifest(stateDir);
     writeDatabasePortManifest(stateDir, manifest, () => {});
     const intent: DatabasePortRecoveryIntent = {
@@ -104,8 +104,8 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
             ? acquireGatewayLock(lockOptions)
             : acquireGatewayLock({ ...lockOptions, role: "agent-embedded", timeoutMs: 1000 });
       await expect(attempt).rejects.toThrow(intent.manifestPath);
-      await expect(attempt).rejects.toThrow("aurotrone database port --resume");
-      await expect(attempt).rejects.toThrow("aurotrone database port --rollback");
+      await expect(attempt).rejects.toThrow("max database port --resume");
+      await expect(attempt).rejects.toThrow("max database port --rollback");
       expect(reader).not.toHaveBeenCalled();
       expect(lease).not.toHaveBeenCalled();
       expect(await fs.readFile(databasePath)).toEqual(Buffer.alloc(0));
@@ -141,7 +141,7 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
 
   it("keeps historical live-owner exclusion during recovery", async () => {
     const { intent, stateDir } = await fixture();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const paths = resolveGatewayLockPaths(env);
     await fs.mkdir(path.dirname(paths.configLockPath), { recursive: true });
     const record = JSON.stringify({

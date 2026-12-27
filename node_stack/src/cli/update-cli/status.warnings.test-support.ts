@@ -51,12 +51,12 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
     "retains every recorded warning and recovery path after the human %s",
     async (surface) => {
       const run = createUpdateRun({ trigger: "cli" });
-      const snapshotDirectory = `/fixture/${"long-installation-prefix/".repeat(16)}.aurotrone.package-backup-test.databases`;
+      const snapshotDirectory = `/fixture/${"long-installation-prefix/".repeat(16)}.max.package-backup-test.databases`;
       const diagnostic = "Databases snapshotted; retain recovery artifacts.";
       const migration =
         "Moved gateway.controlUi.experimental.auros to gateway.controlUi.experimental.templates.";
       recordUpdateRunStep(run.runId, {
-        step: "doctor-config:aurotrone doctor:0",
+        step: "doctor-config:max doctor:0",
         status: "completed",
         configChange: { kind: "migration", message: migration },
       });
@@ -69,7 +69,7 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
         {
           step: "warning:database snapshot",
           detail:
-            "Database write generation changed or could not be confirmed during capture (the running Gateway may have written to it); automatic rollback keeps the live database instead of this snapshot: /fixture/agents/analyst/agent/aurotrone-agent.sqlite",
+            "Database write generation changed or could not be confirmed during capture (the running Gateway may have written to it); automatic rollback keeps the live database instead of this snapshot: /fixture/agents/analyst/agent/max-agent.sqlite",
         },
         {
           step: "warning:database snapshot:3",
@@ -78,11 +78,11 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
         {
           step: "warning:local-package-overrides",
           detail:
-            "Local package overrides: preserved; 0 replayed. Recovery bundle: /fixture/update-recovery/aurotrone-local-overrides-test. Local Aurotrone changes were preserved in the recovery bundle and were not reapplied.",
+            "Local package overrides: preserved; 0 replayed. Recovery bundle: /fixture/update-recovery/max-local-overrides-test. Local Max changes were preserved in the recovery bundle and were not reapplied.",
         },
         ...[1, 2, 3].map((index) => ({
           step: `warning:doctor:${index}`,
-          detail: `Optional Doctor repair ${index} was deferred. Existing settings were preserved because this optional inspection could not complete. Review the retained diagnostics and run aurotrone doctor to inspect the current state before retrying the repair.`,
+          detail: `Optional Doctor repair ${index} was deferred. Existing settings were preserved because this optional inspection could not complete. Review the retained diagnostics and run max doctor to inspect the current state before retrying the repair.`,
         })),
       ];
       for (const warning of warnings) {
@@ -98,10 +98,10 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
           {},
         );
       }
-      expect(readConsoleOutput()).toContain("Aurotrone updated");
+      expect(readConsoleOutput()).toContain("Max updated");
       expect(readConsoleOutput()).toContain(`Settings changed:\n- ${migration}`);
       expect(readConsoleOutput()).toContain("Shell completion refresh is owed");
-      expect(readConsoleOutput()).toContain("aurotrone update repair");
+      expect(readConsoleOutput()).toContain("max update repair");
       const recorded = getUpdateRun(run.runId);
       for (const warning of warnings) {
         expect(readConsoleOutput()).toContain(warning.detail);

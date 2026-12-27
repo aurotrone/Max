@@ -5,9 +5,9 @@ import type {
   OAuthTokens,
   FetchLike,
 } from "@modelcontextprotocol/client";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import type { McpOAuthIdentity } from "./mcp-oauth-identity.js";
 import type { McpOAuthRefreshBoundary } from "./mcp-oauth-refresh-boundary.js";
 import { hasMcpOAuthIssuer, projectMcpOAuthCredentialsStatus } from "./mcp-oauth-status.js";
@@ -101,9 +101,9 @@ export async function createMcpOAuthClientProvider(params: {
   allowAuthorizationRedirect?: boolean;
   suppressStoredTokens?: boolean;
   replaceAuthorization?: boolean;
-  lease: AurotroneStateAsyncLeaseContext;
+  lease: MaxStateAsyncLeaseContext;
   login?: McpOAuthLoginLifecycle;
-  storeContext: AurotroneStateWorkerContext;
+  storeContext: MaxStateWorkerContext;
   refreshBoundary?: McpOAuthRefreshBoundary;
 }): Promise<OAuthClientProvider> {
   const config = params.config ?? {};
@@ -166,9 +166,9 @@ export async function createMcpOAuthClientProvider(params: {
       const redirectUrl = resolveOAuthRedirectUrl(config, preparedStore());
       const scope = normalizeOptionalString(config.scope);
       return {
-        client_name: "Aurotrone MCP",
-        client_uri: "https://aurotrone.ai",
-        logo_uri: "https://aurotrone.ai/apple-touch-icon.png",
+        client_name: "Max MCP",
+        client_uri: "https://max.ai",
+        logo_uri: "https://max.ai/apple-touch-icon.png",
         redirect_uris: [redirectUrl],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],

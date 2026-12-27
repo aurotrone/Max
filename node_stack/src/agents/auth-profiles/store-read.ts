@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import type { Result } from "@aurotrone/normalization-core/result";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { Result } from "@max/normalization-core/result";
+import type { MaxConfig } from "../../config/types.max.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { cloneAuthProfileStore } from "./clone.js";
@@ -617,7 +617,7 @@ export function createAuthProfileStoreReadRuntime(host: StoreReadHost) {
 
   function* readAuthProfileStoreForModelRuntime(
     agentDir: string,
-    options: { config: AurotroneConfig; inheritedAuthDir?: string; skipCredentials?: boolean },
+    options: { config: MaxConfig; inheritedAuthDir?: string; skipCredentials?: boolean },
     env: NodeJS.ProcessEnv,
   ): AuthProfileStoreReadSequence<AuthProfileStore | undefined> {
     if (!options.inheritedAuthDir) {
@@ -670,7 +670,7 @@ export function createAuthProfileStoreReadRuntime(host: StoreReadHost) {
 
   async function prepareAuthProfileStoreForModelRuntime(
     agentDir: string,
-    options: { config: AurotroneConfig; inheritedAuthDir?: string; skipCredentials?: boolean },
+    options: { config: MaxConfig; inheritedAuthDir?: string; skipCredentials?: boolean },
     assertCurrent: () => void,
     env?: NodeJS.ProcessEnv,
   ): Promise<AuthProfileStore | undefined> {

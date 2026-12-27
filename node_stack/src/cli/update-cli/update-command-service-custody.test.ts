@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as entrypoints from "../../daemon/gateway-entrypoint.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { captureManagedUpdateLeaseDatabaseIdentity } from "../../infra/update-managed-service-handoff-database.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { UpdatePreMutationError } from "../../infra/update-pre-mutation-error.js";
@@ -50,7 +50,7 @@ async function nativeFixture(nestedControl = false) {
   if (nestedControl) {
     await fs.mkdir(control);
   }
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   return { scratch, receiverRoot, control, effect: path.join(scratch, "effect") };
 }
 
@@ -136,7 +136,7 @@ it.each([
       process.stdout.write(JSON.stringify({updateExecutor:"root-spawner-v1",targetRootBinding:true}));
     }
     else try { await runGatewayServiceUpdateCommand(mode,action,async()=>{
-      fs.writeFileSync(${JSON.stringify(receipt)},JSON.stringify({pid:process.pid,parent:process.ppid,noRespawn:process.env.AUROTRONE_NO_RESPAWN}));
+      fs.writeFileSync(${JSON.stringify(receipt)},JSON.stringify({pid:process.pid,parent:process.ppid,noRespawn:process.env.MAX_NO_RESPAWN}));
       const result=await execFileUtf8(process.execPath,["-e",${JSON.stringify(`require("node:fs").writeFileSync(${JSON.stringify(effect)},"owned")`)}]);
       if(result.code!==0)throw new Error(result.stderr);
       process.stdout.write(JSON.stringify({action,ok:true,result:action==="install"?"installed":"restarted"}));
@@ -195,7 +195,7 @@ it.each([
     const probe = JSON.parse(await fs.readFile(probeReceipt, "utf8"));
     expect(probe).toMatchObject({ owner: runId, helper: process.pid });
     expect(probe.pid).not.toBe(process.pid);
-    expect(probe.key.startsWith(root + "/.aurotrone-update-child-")).toBe(true);
+    expect(probe.key.startsWith(root + "/.max-update-child-")).toBe(true);
     expect(probe.boundStart).toBe(probe.actualStart);
     expect(createManagedHandoffLeaseStore().read(root).kind).toBe("absent");
   },

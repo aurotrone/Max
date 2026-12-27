@@ -69,10 +69,10 @@ async function checkpointReceipt(params: Context, receipt: GatewayServiceDefinit
 
 function selectedDefinition<T extends Context>(params: T): T {
   const { env, command } = params;
-  if (process.platform === "linux" && !env.AUROTRONE_SYSTEMD_UNIT?.trim()) {
-    const legacy = resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE);
+  if (process.platform === "linux" && !env.MAX_SYSTEMD_UNIT?.trim()) {
+    const legacy = resolveLegacyGatewayProfileUnit(env.MAX_PROFILE);
     if (legacy) {
-      const selected = { ...env, AUROTRONE_SYSTEMD_UNIT: legacy };
+      const selected = { ...env, MAX_SYSTEMD_UNIT: legacy };
       if (command.sourcePath === resolveSystemdUnitPath(selected)) {
         return { ...params, env: selected };
       }
@@ -106,7 +106,7 @@ function definitionFiles({ env, command }: Omit<Context, "assertCurrent">): stri
       ...new Set([
         script,
         resolveTaskLauncherScriptPath(
-          { ...env, AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
+          { ...env, MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
           script,
         ),
       ]),
@@ -240,7 +240,7 @@ function mutationHooks(
       process.platform === "linux" && params.command.sourcePath
         ? {
             unitName: path.basename(params.command.sourcePath),
-            savedUnit: params.command.environment?.AUROTRONE_SYSTEMD_UNIT,
+            savedUnit: params.command.environment?.MAX_SYSTEMD_UNIT,
           }
         : undefined,
     assertCurrent,

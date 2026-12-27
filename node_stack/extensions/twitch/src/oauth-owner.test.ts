@@ -4,19 +4,19 @@ import os from "node:os";
 import path from "node:path";
 import type { AuthProvider } from "@twurple/auth";
 import type { ChatClientOptions } from "@twurple/chat";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setTwitchRuntime } from "./runtime.js";
 import { TwitchClientManager } from "./twitch-client.js";
@@ -61,7 +61,7 @@ const rotated = {
   token_type: "bearer",
 };
 const logger = { info() {}, warn() {}, error() {} };
-let current: AurotroneConfig;
+let current: MaxConfig;
 vi.mock("node:dns/promises", async (importOriginal) => {
   const actual = await importOriginal<
     typeof import("node:dns/promises") & { default: typeof import("node:dns/promises") }
@@ -79,13 +79,13 @@ function connect() {
   return manager().getClient(initial, current, "default");
 }
 async function reopenState() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 beforeEach(async () => {
   await reopenState();
   stateDir = mkdtempSync(path.join(os.tmpdir(), "twitch-oauth-owner-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   current = { channels: { twitch: { ...initial } } };
   const base = createPluginRuntimeMock();
   setTwitchRuntime({

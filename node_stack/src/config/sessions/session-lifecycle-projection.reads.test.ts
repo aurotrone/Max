@@ -12,7 +12,7 @@ it("prepares current lifecycle facts and removal snapshots across competing writ
     const sessionKey = f.target.sessionKey;
     const original = f.read().entry!;
     const backend = runWithSqliteWorkerStateContext(
-      { environment: { ...process.env, AUROTRONE_STATE_DIR: resolveStateDir() } },
+      { environment: { ...process.env, MAX_STATE_DIR: resolveStateDir() } },
       () =>
         bindSqliteWorkerBackend(
           { agentId: "main" },

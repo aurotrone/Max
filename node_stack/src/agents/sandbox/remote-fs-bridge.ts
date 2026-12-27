@@ -2,10 +2,10 @@ import path from "node:path";
 import {
   GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE,
   GUEST_FILESYSTEM_READ_NOT_FOUND_EXIT_CODE,
-} from "@aurotrone/fs-safe/guest";
+} from "@max/fs-safe/guest";
 import { parseDirectoryEntries, type DirectoryEntry } from "../../infra/directory-entries.js";
 import { FsSafeError } from "../../infra/fs-safe.js";
-import { assertNotAurotroneIdKey, omitAurotroneIdKeys } from "../aurotrone-id-key-path.js";
+import { assertNotMaxIdKey, omitMaxIdKeys } from "../max-id-key-path.js";
 import type {
   SandboxBackendCommandParams,
   SandboxBackendCommandResult,
@@ -184,7 +184,7 @@ class RemoteShellSandboxFsBridge implements SandboxFsBridge {
       }),
       signal: params.signal,
     });
-    return omitAurotroneIdKeys(
+    return omitMaxIdKeys(
       path.posix.join(pinned.mountRootPath, pinned.relativeParentPath),
       parseDirectoryEntries(result.stdout.toString("utf8")),
     );
@@ -685,7 +685,7 @@ class RemoteShellSandboxFsBridge implements SandboxFsBridge {
         `Sandbox path escapes allowed mounts; cannot ${params.action}: ${params.containerPath}`,
       );
     }
-    assertNotAurotroneIdKey(path.posix.join(canonicalPath, basename));
+    assertNotMaxIdKey(path.posix.join(canonicalPath, basename));
     if (params.requireWritable && !mount.writable) {
       throw new Error(
         `Sandbox path is read-only; cannot ${params.action}: ${params.containerPath}`,

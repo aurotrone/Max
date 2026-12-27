@@ -1,4 +1,4 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import type { CDPSession, Page } from "playwright";
 
 const RENDERER_STALL_BUDGET_MS = 3_000;
@@ -79,7 +79,7 @@ function recordLongAnimationFrames() {
   try {
     const observer = new PerformanceObserver((list) => record(list.getEntries()));
     observer.observe({ type: "long-animation-frame", buffered: true });
-    Reflect.set(window, "__AUROTRONE_CONTROL_UI_E2E_LONG_FRAMES__", () => {
+    Reflect.set(window, "__MAX_CONTROL_UI_E2E_LONG_FRAMES__", () => {
       record(observer.takeRecords());
       return frames;
     });
@@ -94,7 +94,7 @@ export async function installControlUiE2eRendererStallProbe(page: Page): Promise
     try {
       await page.addInitScript(recordLongAnimationFrames);
       const session = await page.context().newCDPSession(page);
-      const captureStack = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+      const captureStack = process.env.MAX_CAPTURE_UI_PROOF === "1";
       const scripts = new Map<string, string>();
       const parsed = ({ scriptId, url }: { scriptId: string; url: string }) => {
         const pathname = stallScriptPath(url);

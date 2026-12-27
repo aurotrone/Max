@@ -1,5 +1,5 @@
 import type { ConfigReplaceResult } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   formatBundledPluginDevReloadWarning,
@@ -19,7 +19,7 @@ export class PluginInstallPersistedError extends Error {
   ) {
     super(
       `${formatErrorMessage(cause)}
-Plugin "${pluginId}" installation is saved. Fix the reported issue, then run \`aurotrone plugins reload ${pluginId}\`.`,
+Plugin "${pluginId}" installation is saved. Fix the reported issue, then run \`max plugins reload ${pluginId}\`.`,
       { cause },
     );
     this.name = "PluginInstallPersistedError";
@@ -125,7 +125,7 @@ export function createPluginRuntimeApplication(params: {
 }
 
 export type PluginLifecycleRuntimeApply = (params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   write?: Pick<ConfigReplaceResult, "persistedHash" | "persistedSourceConfig">;
   pluginIds: readonly string[];
   reason: PluginLifecycleReason;

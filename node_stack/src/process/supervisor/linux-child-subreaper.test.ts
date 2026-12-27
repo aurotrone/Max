@@ -8,7 +8,7 @@ const native = vi.hoisted(() => ({
   inspectChildWaitState: vi.fn(() => ({ kind: "none" })),
   reapChild: vi.fn(),
 }));
-vi.mock("@aurotrone/proc-safe/reaper", () => native);
+vi.mock("@max/proc-safe/reaper", () => native);
 vi.mock("node:fs", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:fs")>()),
   readdirSync: (path: string) => (path === "/proc/self/task" ? ["1"] : [String(process.pid)]),
@@ -27,7 +27,7 @@ beforeEach(() => {
   process.execArgv = [];
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("BUN_BE_BUN", undefined);
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", undefined);
+  vi.stubGlobal("__maxStandaloneRootUrl", undefined);
 });
 afterEach(() => {
   process.execArgv = execArgv;

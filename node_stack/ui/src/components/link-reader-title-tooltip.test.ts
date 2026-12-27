@@ -19,8 +19,8 @@ vi.mock(import("./link-reader-hovercard.ts"), async (original) => {
   return original();
 });
 
-const tag = "aurotrone-link-reader-hovercard-provider";
-const href = "https://github.com/aurotrone/aurotrone/issues/99815";
+const tag = "max-link-reader-hovercard-provider";
+const href = "https://github.com/max/Max/issues/99815";
 const response = {
   url: href,
   comments: 2,
@@ -28,8 +28,8 @@ const response = {
   kind: "issue",
   login: "octocat",
   number: 99815,
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   state: "open",
   title: "Preview ready",
   updatedAt: "2026-07-05T09:55:00Z",
@@ -65,14 +65,14 @@ it("reserves supported GitHub titles through cold loading, failures, recovery an
     for (const record of records) {
       titleMounts.push(
         ...[...record.addedNodes].filter(
-          (node) => node instanceof Element && node.matches("aurotrone-tooltip"),
+          (node) => node instanceof Element && node.matches("max-tooltip"),
         ),
       );
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });
   const tooltip = () =>
-    document.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("aurotrone-tooltip");
+    document.querySelector<HTMLElementTagNameMap["max-tooltip"]>("max-tooltip");
   const titleIsOpen = () =>
     Boolean(
       tooltip()
@@ -143,7 +143,7 @@ it("reserves supported GitHub titles through cold loading, failures, recovery an
 
     for (const [url, inside] of [
       ["https://example.com/item", true],
-      ["https://github.com/aurotrone/aurotrone", true],
+      ["https://github.com/max/Max", true],
       [href, false],
     ] as const) {
       const control = document.createElement("a");
@@ -254,7 +254,7 @@ it("keeps rendered GitHub links free of native titles across preview closure and
   await vi.advanceTimersByTimeAsync(300);
   expect(document.querySelector(".link-reader-hovercard")).not.toBeNull();
   noNativeTitles();
-  expect(links[0]?.textContent).toBe("aurotrone/aurotrone#99815");
+  expect(links[0]?.textContent).toBe("max/Max#99815");
   expect(anchor.textContent).toBe("the related issue");
   expect(links[2]?.querySelector("img")?.alt).toBe("Issue icon");
   expect(links[3]?.getAttribute("aria-label")).toBe("Issue details");
@@ -279,7 +279,7 @@ it("keeps rendered GitHub links free of native titles across preview closure and
   ordinary.focus();
   await vi.advanceTimersByTimeAsync(200);
   const tooltip =
-    document.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("aurotrone-tooltip");
+    document.querySelector<HTMLElementTagNameMap["max-tooltip"]>("max-tooltip");
   await settleTooltip(tooltip!);
   expect(tooltip?.content).toBe("Read the documentation");
   expect(

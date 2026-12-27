@@ -120,10 +120,10 @@ it("keeps the sampled app helper and its callers in the interrupt stack", () => 
     lineNumber: 1,
     columnNumber: 0,
   }));
-  const leaf = "copyOwnedBuffer@aurotrone:dist/owned-buffer-test.mjs:2";
-  const caller = "appendCommandOutput@aurotrone:src/process/exec-output.ts:2";
-  const owner = "runBufferedCommand@aurotrone:src/process/exec-runner.ts:2";
-  const outer = "outerCaller@aurotrone:src/process/exec-runner.ts:2";
+  const leaf = "copyOwnedBuffer@max:dist/owned-buffer-test.mjs:2";
+  const caller = "appendCommandOutput@max:src/process/exec-output.ts:2";
+  const owner = "runBufferedCommand@max:src/process/exec-runner.ts:2";
+  const outer = "outerCaller@max:src/process/exec-runner.ts:2";
   const report = formatStallProfile([], { startedAt: 0, endedAt: 1_500 }, root, "", [
     { at: 1_000, frames },
   ]);
@@ -156,7 +156,7 @@ it("keeps the bounded report when app callers fill the byte budget", () => {
 it("keeps an ordinary app leaf in a one-frame stack when there is no app caller", () => {
   const url = new URL("../process/exec-output.ts", import.meta.url).href;
   const { result } = capture(profile(0, "appendCommandOutput", url));
-  const leaf = "appendCommandOutput@aurotrone:src/process/exec-output.ts:10";
+  const leaf = "appendCommandOutput@max:src/process/exec-output.ts:10";
   expect(result).toContain(`inclusive=${JSON.stringify([[leaf, 2]])}`);
   expect(result).toContain(`self=${JSON.stringify([[leaf, 2, 1_500, leaf]])}`);
   expect(result).toContain(`deepest=${JSON.stringify([[2, [leaf]]])}`);
@@ -172,7 +172,7 @@ it("keeps live kernel evidence when sampled stacks exhaust the shared report bud
 });
 it("retains the recorded async task when the sampled stack ends in a dependency", () => {
   const dependencyUrl = new URL(
-    "../../node_modules/@aurotrone/fs-safe/dist/write.js",
+    "../../node_modules/@max/fs-safe/dist/write.js",
     import.meta.url,
   ).href;
   const { sampleAt } = fixture(profile(0, "runPinnedWriteNative", dependencyUrl));
@@ -182,7 +182,7 @@ it("retains the recorded async task when the sampled stack ends in a dependency"
     task: "schema-store:write",
   });
   expect(result).toContain("[async task:schema-store:write]");
-  expect(result).toContain("runPinnedWriteNative@node_modules/@aurotrone/fs-safe");
+  expect(result).toContain("runPinnedWriteNative@node_modules/@max/fs-safe");
   expect(Buffer.byteLength(result!)).toBeLessThanOrEqual(2_048);
 });
 
@@ -196,7 +196,7 @@ it.each([false, true])(
     });
     const appUrl = new URL("../agents/admitted-run-context.ts", import.meta.url).href;
     const dependencyUrl = new URL(
-      "../../node_modules/@aurotrone/fs-safe/dist/write.js",
+      "../../node_modules/@max/fs-safe/dist/write.js",
       import.meta.url,
     ).href;
     const suffix = long ? "x".repeat(200) : "";
@@ -480,7 +480,7 @@ it("retains a bounded span of timely interrupted samples until the stall report"
   const { sampleAt, elapse } = fixture();
   const captureStack = Object.getOwnPropertyDescriptor(
     globalThis,
-    Symbol.for("aurotrone.stallFlightRecorder.capture"),
+    Symbol.for("max.stallFlightRecorder.capture"),
   )?.value as (requestedAt: number, beat: number) => unknown;
 
   elapse(1_000);
@@ -509,7 +509,7 @@ it.each([
   const { sampleAt, elapse } = fixture(profile(500, "(idle)", "", capturedAt));
   const captureStack = Object.getOwnPropertyDescriptor(
     globalThis,
-    Symbol.for("aurotrone.stallFlightRecorder.capture"),
+    Symbol.for("max.stallFlightRecorder.capture"),
   )?.value as (at: number, beat: number, kernelBlocked: boolean) => unknown;
   elapse(capturedAt);
   captureStack(requestedAt, 1, true);
@@ -556,20 +556,20 @@ it("redacts private frames and preserves the return stack in a full kernel-only 
   expect(report).toContain(`cpuProfile=unavailable truncated=true${evidence}`);
   expect(report).toContain("reportTruncated=true");
   expect(report).toContain("postReturnStackMode=interrupt-may-be-next-tick postReturnStack=[");
-  expect(report).toContain('"syntheticKernelWriter@aurotrone:dist/stall-probe.mjs:1"');
+  expect(report).toContain('"syntheticKernelWriter@max:dist/stall-probe.mjs:1"');
   expect(report.endsWith(" self=[] deepest=[]")).toBe(true);
   expect(report).not.toMatch(/privateCallback|private\/path/);
   expect(Buffer.byteLength(report)).toBeLessThanOrEqual(2_048);
 });
 
-it("attributes a sidecar publication to its async Aurotrone caller", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "aurotrone-stall-sidecar-"));
+it("attributes a sidecar publication to its async Max caller", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "max-stall-sidecar-"));
   const evidence = ' kernel=[{"at":500,"state":"D","syscall":"437"}]';
   native.kernel.mockReturnValue({ take: () => evidence, stop: vi.fn() });
   const { sampleAt, elapse } = fixture(profile(500, "(idle)", "", 2_000));
   const captureStack = Object.getOwnPropertyDescriptor(
     globalThis,
-    Symbol.for("aurotrone.stallFlightRecorder.capture"),
+    Symbol.for("max.stallFlightRecorder.capture"),
   )?.value as (at: number, beat: number, kernelBlocked: boolean) => unknown;
   const sync = fs.fsyncSync;
   const intercept = vi.spyOn(fs, "fsyncSync").mockImplementation((fd) => {
@@ -587,7 +587,7 @@ it("attributes a sidecar publication to its async Aurotrone caller", async () =>
     const report = sampleAt(2_000)!;
     expect(report).toContain("postReturnStackMode=interrupt-may-be-next-tick");
     expect(report).toMatch(
-      /postReturnStack=\[[^\n]+withFileLock@aurotrone:src\/plugin-sdk\/file-lock\.ts:/,
+      /postReturnStack=\[[^\n]+withFileLock@max:src\/plugin-sdk\/file-lock\.ts:/,
     );
     expect(Buffer.byteLength(report)).toBeLessThanOrEqual(2_048);
   } finally {
@@ -627,7 +627,7 @@ it.skipIf(Boolean(process.versions.bun) || Number(process.versions.node.split(".
     expect(reentered).toBe(false);
     expect(report).toContain("sampleMode=interrupt");
     expect(report).toContain(
-      "stallCpuOwner@aurotrone:src/logging/diagnostic-stall-cpu.test-support.ts",
+      "stallCpuOwner@max:src/logging/diagnostic-stall-cpu.test-support.ts",
     );
     expect(Buffer.byteLength(report)).toBeLessThanOrEqual(2_048);
   },
@@ -718,7 +718,7 @@ it.skipIf(Boolean(process.versions.bun) || Number(process.versions.node.split(".
     expect(output).toContain("spin-entered");
     expect(report).toContain("main-thread stall in progress:");
     expect(report).toContain(
-      "stallProbeSpin@aurotrone:src/logging/diagnostic-stall-spin.test-support.ts",
+      "stallProbeSpin@max:src/logging/diagnostic-stall-spin.test-support.ts",
     );
     expect(Buffer.byteLength(report)).toBeLessThanOrEqual(2_200);
   },

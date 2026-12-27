@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as upstream from "@aurotrone/fs-safe/advanced";
+import * as upstream from "@max/fs-safe/advanced";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as shim from "./boundary-file-read.js";
@@ -51,7 +51,7 @@ describe("root file open shim", () => {
   });
 
   it("preserves the existing overflow error for fs-safe descriptor reads", async () => {
-    const dir = tempDirs.make("aurotrone-boundary-file-read-");
+    const dir = tempDirs.make("max-boundary-file-read-");
     const filePath = path.join(dir, "oversized.txt");
     fs.writeFileSync(filePath, "oversized");
 

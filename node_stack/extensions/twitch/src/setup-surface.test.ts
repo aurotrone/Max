@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WizardPrompter } from "../api.js";
 import { getAccountConfig } from "./config.js";
@@ -141,7 +141,7 @@ describe("Twitch setup", () => {
   });
   it("recognizes an environment-only default token without exposing it in prompts", async () => {
     const token = "oauth:environment-only";
-    vi.stubEnv("AUROTRONE_TWITCH_ACCESS_TOKEN", token);
+    vi.stubEnv("MAX_TWITCH_ACCESS_TOKEN", token);
     const cfg = accounts({ default: { ...account, accessToken: "" } });
     expect(wizard.status?.resolveConfigured({ cfg })).toBe(true);
     const resolved = twitchSetupPlugin.config.resolveAccount(cfg, "default");
@@ -172,7 +172,7 @@ describe("Twitch setup", () => {
     });
   });
   it("persists a new selected account instead of borrowing the default environment token", async () => {
-    vi.stubEnv("AUROTRONE_TWITCH_ACCESS_TOKEN", "oauth:fromenv");
+    vi.stubEnv("MAX_TWITCH_ACCESS_TOKEN", "oauth:fromenv");
     answers(["secondary-bot", "oauth:persisted", "secondary-client", "#secondary"], [], false);
     const result = await finalize(
       accounts({ default: configured("default") }, { defaultAccount: "secondary" }),

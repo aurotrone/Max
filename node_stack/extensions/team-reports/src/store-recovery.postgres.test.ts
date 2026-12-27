@@ -5,14 +5,14 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
 import { getEnvironmentData } from "node:worker_threads";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   resolveDatabaseFamilyEngines,
   withDatabaseEngineSelection,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { parseTeamReportsConfig, resolveTeamReportsConfig } from "./config.js";
@@ -45,7 +45,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
   };
 });
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schemaPrefix = `team_recovery_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const observer = new Client({ connectionString: connection });
@@ -115,7 +115,7 @@ describe.skipIf(!connection)("Team Reports PostgreSQL worker recovery", () => {
     let schema: string;
     {
       using anchor = new DatabaseSync(databasePath, { readOnly: true });
-      const identity = anchor.prepare("SELECT engine, schema FROM aurotrone_engine_anchor").get();
+      const identity = anchor.prepare("SELECT engine, schema FROM max_engine_anchor").get();
       assert.equal(identity?.engine, "postgres");
       assert(typeof identity?.schema === "string");
       schema = identity.schema;

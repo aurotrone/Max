@@ -239,7 +239,7 @@ describe("formatHealthChannelLines", () => {
     });
     expectHealth(
       summary,
-      "Plugin ***: failed - *** password=*** *** visible context; run aurotrone doctor",
+      "Plugin ***: failed - *** password=*** *** visible context; run max doctor",
     );
   });
 
@@ -264,11 +264,11 @@ describe("formatHealthChannelLines", () => {
 
     expect(summary).toEqual(original);
     expect(lines).toHaveLength(21);
-    expect(lines[0]).toBe(`Plugin plugin-0: failed - ${"x".repeat(500)}; run aurotrone doctor`);
+    expect(lines[0]).toBe(`Plugin plugin-0: failed - ${"x".repeat(500)}; run max doctor`);
     expect(lines.filter((line) => line.startsWith("Plugin unavailable-"))).toHaveLength(10);
     expect(lines.join("\n")).not.toContain("hidden");
     expect(lines.filter((line) => line.startsWith("Plugins:"))).toEqual([
-      "Plugins: warning - 1 additional plugin warnings; run aurotrone doctor",
+      "Plugins: warning - 1 additional plugin warnings; run max doctor",
     ]);
   });
 });

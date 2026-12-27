@@ -1,7 +1,7 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { wrapExternalContent } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { wrapExternalContent } from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { extractFeishuApiErrorMeta } from "./comment-shared.js";
 
 export function feishuExternalToolResult<TDetails>(details: TDetails) {

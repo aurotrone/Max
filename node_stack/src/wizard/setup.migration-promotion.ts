@@ -5,9 +5,9 @@ import {
   probePathCaseInsensitiveSync,
   probePathSuffixAliasesSync,
   resolvePathPrefixSync,
-} from "@aurotrone/fs-safe/advanced";
-import { isNotFoundPathError, isPathInside } from "@aurotrone/fs-safe/path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/fs-safe/advanced";
+import { isNotFoundPathError, isPathInside } from "@max/fs-safe/path";
+import type { MaxConfig } from "../config/types.max.js";
 import { readClientCredentialBootstrapSource } from "../infra/client-credential-migration.js";
 import { readClientCredentialReceipt } from "../infra/client-credential-readiness.js";
 import {
@@ -20,7 +20,7 @@ import { readDurableJsonFile, writeJsonAtomic } from "../infra/json-files.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { MigrationApplyResult, MigrationPlan } from "../plugins/types.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { hashSetupMigrationConfig } from "./setup.migration-canonical.js";
 import { SetupMigrationTargetChangedError } from "./setup.migration-snapshot.js";
 
@@ -283,7 +283,7 @@ async function hasPublishedPromotionComponent(components: PromotionComponent[]):
 export async function recoverSetupMigrationPromotion(params: {
   stateDir: string;
   providerId: string;
-  readConfigFile: () => Promise<AurotroneConfig>;
+  readConfigFile: () => Promise<MaxConfig>;
 }): Promise<SetupMigrationPromotionResume | undefined> {
   const found = await readLatestPromotionJournal(params);
   if (!found) {
@@ -298,7 +298,7 @@ export async function recoverSetupMigrationPromotion(params: {
   }
   if (journal.status === "indeterminate") {
     throw new Error(
-      `An onboarding migration promotion is indeterminate. Review ${found.path} and run aurotrone doctor before retrying.`,
+      `An onboarding migration promotion is indeterminate. Review ${found.path} and run max doctor before retrying.`,
     );
   }
   const currentConfigHash = hashSetupMigrationConfig(await params.readConfigFile());
@@ -314,7 +314,7 @@ export async function recoverSetupMigrationPromotion(params: {
     journal.status = "indeterminate";
     await writePromotionJournal(found.path, journal);
     throw new Error(
-      `A committed onboarding migration no longer matches its promoted target. Review ${found.path} and run aurotrone doctor before retrying.`,
+      `A committed onboarding migration no longer matches its promoted target. Review ${found.path} and run max doctor before retrying.`,
     );
   }
   if (currentConfigHash === journal.configHashTarget && allFinal) {
@@ -327,7 +327,7 @@ export async function recoverSetupMigrationPromotion(params: {
       journal.status = "indeterminate";
       await writePromotionJournal(found.path, journal);
       throw new Error(
-        `An interrupted onboarding migration published local data before config commit. Review ${found.path} and run aurotrone doctor before retrying.`,
+        `An interrupted onboarding migration published local data before config commit. Review ${found.path} and run max doctor before retrying.`,
       );
     }
     if (await rollbackComponents(journal.components)) {
@@ -342,7 +342,7 @@ export async function recoverSetupMigrationPromotion(params: {
   journal.status = "indeterminate";
   await writePromotionJournal(found.path, journal);
   throw new Error(
-    `Could not reconcile an interrupted onboarding migration. Review ${found.path} and run aurotrone doctor before retrying.`,
+    `Could not reconcile an interrupted onboarding migration. Review ${found.path} and run max doctor before retrying.`,
   );
 }
 
@@ -373,7 +373,7 @@ export async function recordPromotionTargetState(component: PromotionComponent):
   }
   component.targetWasEmptyDirectory = true;
   const backup = await fs.mkdtemp(
-    path.join(path.dirname(component.finalPath), ".aurotrone-migration-empty-"),
+    path.join(path.dirname(component.finalPath), ".max-migration-empty-"),
   );
   await fs.rmdir(backup);
   component.emptyTargetBackupPath = backup;
@@ -404,15 +404,15 @@ async function canonicalizePromotionPath(
     ? existingPath
     : path.dirname(existingPath);
   const caseInsensitive = probePathCaseInsensitiveSync(
-    path.join(probeDirectory, ".aurotrone-migration-target"),
+    path.join(probeDirectory, ".max-migration-target"),
   );
   if (caseInsensitive === undefined) {
     throw new Error(`Could not determine filesystem case behavior for ${candidate}.`);
   }
   const normalizationInsensitive = probePathSuffixAliasesSync({
     directory: probeDirectory,
-    left: ".aurotrone-normalization-é",
-    right: ".aurotrone-normalization-e\u0301",
+    left: ".max-normalization-é",
+    right: ".max-normalization-e\u0301",
   });
   if (normalizationInsensitive === undefined) {
     throw new Error(`Could not determine filesystem normalization behavior for ${candidate}.`);
@@ -461,12 +461,12 @@ export async function assertSupportedStagedStateTree(params: {
     new Set([params.reportDirName]),
   );
   await assertEntries(path.join(params.stagedStateDir, "client"), new Set(["credentials.sqlite"]));
-  const env = { AUROTRONE_STATE_DIR: params.stagedStateDir };
+  const env = { MAX_STATE_DIR: params.stagedStateDir };
   using credentials = openClientCredentialCustody(env, { migration: true, readOnly: true });
   if (!credentials) {
     return;
   }
-  const sharedFile = readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env));
+  const sharedFile = readClientCredentialFileIdentity(resolveMaxStateSqlitePath(env));
   const stored = readClientCredentialReceipt(credentials.database);
   const expectedReceipt = emptyClientCredentialReceipt(sharedFile);
   if (sharedFile && stored?.receipt.source) {

@@ -20,7 +20,7 @@ import {
 } from "../agents/worktrees/service.test-support.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -31,7 +31,7 @@ import {
 import { resetCommandQueueStateForTest } from "../process/command-queue.test-support.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   disposeSessionReadContexts,
@@ -61,7 +61,7 @@ const modes = [
 ];
 it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", async (mode) => {
   const { required, native } = mode;
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const providerDir = state.path("provider");
     fs.mkdirSync(providerDir);
     const fixture = createColdPluginFixture({
@@ -137,7 +137,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
           ...createColdPluginHermeticEnv(state.root, {
             bundledPluginsDir: state.path("bundled-plugins"),
           }),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
           HTTP_PROXY: undefined,
           HTTPS_PROXY: undefined,
           http_proxy: undefined,
@@ -159,7 +159,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
             contextWindow: 200_000,
             maxTokens: 4096,
           });
-          const config: AurotroneConfig = {
+          const config: MaxConfig = {
             channels: { telegram: { enabled: false, dmHistoryLimit: 1 } },
             agents: {
               defaults: {
@@ -174,7 +174,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
                 },
                 models: {
                   [`${fixture.providerId}/fork-model`]: {
-                    agentRuntime: { id: native ? fixture.pluginId : "aurotrone" },
+                    agentRuntime: { id: native ? fixture.pluginId : "max" },
                   },
                 },
               },
@@ -218,10 +218,10 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
           const stranger = ensureProfileForEmail("fork-stranger@example.test");
           const repoRoot = await initializeManagedWorktreeTestRepository(state.root);
           const checkout = state.path("managed-checkout");
-          await requireGit(repoRoot, ["worktree", "add", "-b", "aurotrone/fork", checkout]);
+          await requireGit(repoRoot, ["worktree", "add", "-b", "max/fork", checkout]);
           const worktree = makeWorktreeRecord(repoRoot, randomUUID(), {
             path: checkout,
-            branch: "aurotrone/fork",
+            branch: "max/fork",
             ownerId: SESSION_KEY,
           });
           await insertRegistryWorktree(process.env, worktree, { provisionedPaths: [] });
@@ -264,7 +264,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
                 agentId: "research",
                 sessionId: SESSION_ID,
                 sessionKey: SESSION_KEY,
-                storePath: path.join(state.agentDir("research"), "aurotrone-agent.sqlite"),
+                storePath: path.join(state.agentDir("research"), "max-agent.sqlite"),
               },
               state.workspaceDir,
             );
@@ -282,7 +282,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
             );
             await appendUser("OUTSIDE_HISTORY_WINDOW_1672", 2);
             await appendUser("Parent question", 3);
-            await transcript.appendCustomEntryAsync("aurotrone.system-prompt", {
+            await transcript.appendCustomEntryAsync("max.system-prompt", {
               prefix: "Stable parent instructions",
               renderedPrefix: "Stable parent instructions",
               routeKey: JSON.stringify([
@@ -360,7 +360,7 @@ it.each(modes)("forks a managed worktree (sandbox=$required native=$native)", as
                     role: "user",
                     content: [
                       expect.objectContaining({
-                        text: expect.stringContaining("Aurotrone runtime context"),
+                        text: expect.stringContaining("Max runtime context"),
                       }),
                     ],
                   },

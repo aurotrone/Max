@@ -11,13 +11,13 @@ import {
   lifecycleAdmissionByOperation,
 } from "../../sessions/session-controller.state.js";
 import { waitForReplyRunSuccessorAdmission } from "../../sessions/session-controller.wait.js";
-import * as readOnly from "../../state/aurotrone-agent-db-readonly.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { createAgentWorkerTestLoaders } from "../../state/aurotrone-agent-execution-operations.test-support.js";
-import * as executionOwner from "../../state/aurotrone-agent-execution.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import * as readOnly from "../../state/max-agent-db-readonly.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { createAgentWorkerTestLoaders } from "../../state/max-agent-execution-operations.test-support.js";
+import * as executionOwner from "../../state/max-agent-execution.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { loadSessionEntryForAdmission } from "./session-accessor.sqlite-entry-admission.js";
 import * as entryCache from "./session-accessor.sqlite-entry-cache.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
@@ -30,7 +30,7 @@ import { addSessionMember, removeSessionMember } from "./session-sharing-store.n
 import { messageEvent } from "./transcript-message.test-support.js";
 
 async function entryReader(
-  database: ReturnType<typeof openAurotroneAgentDatabase>,
+  database: ReturnType<typeof openMaxAgentDatabase>,
   env: NodeJS.ProcessEnv,
 ) {
   const context: AgentWorkerOperationContext = {
@@ -47,8 +47,8 @@ async function entryReader(
 }
 
 it("retains complete reply-initialization cohorts and observes parent edits, reparenting and creation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:reply-child";
     const parentKey = "agent:main:reply-parent";
     const replacementParentKey = "agent:main:reply-replacement-parent";
@@ -70,9 +70,9 @@ it("retains complete reply-initialization cohorts and observes parent edits, rep
       { sessionId: "reply-replacement-parent", updatedAt: 1, label: "replacement parent" },
     );
     let entryRequests = 0;
-    const capture = executionOwner.captureAurotroneAgentDatabaseExecution;
+    const capture = executionOwner.captureMaxAgentDatabaseExecution;
     const requests = vi
-      .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecution")
+      .spyOn(executionOwner, "captureMaxAgentDatabaseExecution")
       .mockImplementation((...args) => {
         const execution = capture(...args);
         return {
@@ -162,8 +162,8 @@ it("retains complete reply-initialization cohorts and observes parent edits, rep
 });
 
 it.each([false, true])("reads complete cold entry facts with lifecycle=%s", async (lifecycle) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:fused";
     const scope = { agentId: "main", env, storePath: database.path, sessionKey };
     replaceSessionEntrySync(scope, {
@@ -270,8 +270,8 @@ it.each([false, true])("reads complete cold entry facts with lifecycle=%s", asyn
 });
 
 it("prepares bounded facts on one admitted source and refreshes after sibling and local writes without probes", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:cohort";
     const parentKey = "agent:main:parent";
     const scope = {
@@ -434,7 +434,7 @@ it("prepares bounded facts on one admitted source and refreshes after sibling an
         return rows;
       });
     const reopen = vi
-      .spyOn(readOnly, "withAurotroneAgentDatabaseReadOnly")
+      .spyOn(readOnly, "withMaxAgentDatabaseReadOnly")
       .mockImplementation(() => {
         throw new Error("An admitted cohort must not open a second read connection");
       });
@@ -531,7 +531,7 @@ it("prepares bounded facts on one admitted source and refreshes after sibling an
 });
 
 it("reports each pending reply admission operation until it settles", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:release-diagnostic";
     const scope = { agentId: "main", env: state.env, sessionKey };
     const sessionId = "release-diagnostic";
@@ -597,7 +597,7 @@ it("reports each pending reply admission operation until it settles", async () =
 });
 
 it("prepares the admitted run target with its entry and refuses source loss after target preparation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:bootstrap:cohort";
     const scope = { agentId: "bootstrap", env: state.env, sessionKey };
     replaceSessionEntrySync(scope, { sessionId: "bootstrap", updatedAt: 1 });

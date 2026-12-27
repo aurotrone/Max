@@ -1,16 +1,16 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { CONTEXT_WINDOW_HARD_MIN_TOKENS } from "../agents/context-window-guard.js";
 import { DEFAULT_PROVIDER, resolveDefaultModelMaxTokens } from "../agents/defaults.js";
 import { normalizeConfiguredProviderCatalogModelId } from "../agents/model-selection-normalize.js";
 import { buildModelAliasIndex, modelKey, type ModelRef } from "../agents/model-selection.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
 import type { ModelApi } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef, type SecretInput } from "../config/types.secrets.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { applyPrimaryModel } from "../plugins/provider-model-primary.js";
@@ -141,7 +141,7 @@ export function resolveCustomProviderApi(params: {
 export type CustomApiResult = ReturnType<typeof applyCustomApiConfig>;
 
 type ApplyCustomApiConfigParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   baseUrl: string;
   modelId: string;
   modelIds?: string[];
@@ -218,7 +218,7 @@ function configuredAliasModelKey(
 
 export function resolveCustomModelAliasError(params: {
   raw: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: ModelRef;
   manifestPlugins: readonly CustomAliasManifestPlugin[];
   agentId?: string;
@@ -387,7 +387,7 @@ function normalizeCustomSetupBaseUrl(baseUrl: string): string {
 }
 
 export function resolveCustomProviderId(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   baseUrl: string;
   providerId?: string;
 }): { providerId: string; providerIdRenamedFrom?: string } {
@@ -445,7 +445,7 @@ export function resolveCustomProviderId(params: {
 }
 
 export function resolveCustomProviderNoAuth(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   providerId: string;
   apiKey?: string;
   noAuth?: boolean;
@@ -494,7 +494,7 @@ export async function discoverCustomApiModelIds(params: {
 }
 
 export async function resolveNonInteractiveCustomApiModelIds(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   baseUrl: string;
   providerId?: string;
   modelId: string;
@@ -563,7 +563,7 @@ export async function resolveNonInteractiveCustomApiModelIds(params: {
 
 export function parseNonInteractiveCustomApiFlags(
   params: ParseNonInteractiveCustomApiFlagsParams,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ) {
   const baseUrl = normalizeOptionalString(params.baseUrl) ?? "";
   const modelId = normalizeOptionalString(params.modelId) ?? "";
@@ -744,7 +744,7 @@ export function applyCustomApiConfig(params: ApplyCustomApiConfigParams) {
         }
       : undefined;
 
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...params.config,
     models: {
       ...params.config.models,
@@ -765,7 +765,7 @@ export function applyCustomApiConfig(params: ApplyCustomApiConfigParams) {
     },
   };
 
-  const applyModelDefaults = (modelConfig: AurotroneConfig): AurotroneConfig => {
+  const applyModelDefaults = (modelConfig: MaxConfig): MaxConfig => {
     const updated =
       params.setAsPrimary === false ? modelConfig : applyPrimaryModel(modelConfig, modelRef);
     if (!params.modelIds && !reasoningModels.has(modelId) && !alias) {

@@ -83,7 +83,7 @@ it("shows a handoff's prompt sizes on the line with one plain accessible label",
   ));
   const rule = view.container.querySelector<HTMLElement>(".chat-divider__rule")!;
   expect(rule.querySelector(".chat-divider__metric")?.textContent).toBe("256.8k → 23.3k tokens");
-  expect(rule.closest("aurotrone-tooltip")).toBeNull();
+  expect(rule.closest("max-tooltip")).toBeNull();
   expect(rule.hasAttribute("title")).toBe(false);
   expect(rule.hasAttribute("aria-describedby")).toBe(false);
   expect(rule.getAttribute("aria-label")).toBe(
@@ -113,7 +113,7 @@ it.each(["queued", "cancelled", "history"] as const)(
 it("retains actionable update outcomes rather than collapsing them", async () => {
   await loadNoticeContent.preload();
   const text =
-    "Update failed. Run aurotrone doctor to inspect the installation before trying again.";
+    "Update failed. Run max doctor to inspect the installation before trying again.";
   const [item] = projectChatSystemNotice({
     kind: "message",
     key: "sentinel",
@@ -127,6 +127,6 @@ it("retains actionable update outcomes rather than collapsing them", async () =>
     throw new Error("Expected update outcome");
   }
   const view = mountSolid(() => <ChatNotice item={item} />);
-  expect(view.container.textContent).toContain("Aurotrone couldn’t finish the update");
+  expect(view.container.textContent).toContain("Max couldn’t finish the update");
   expect(view.container.textContent).not.toContain("doctor");
 });

@@ -2,7 +2,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   CliBackendExecuteV2,
   CliBackendExecuteContextV2,
@@ -27,7 +27,7 @@ export const SUCCESS_RESULT = {
 
 export async function createExecution(
   options: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     sessionEntry?: RunCliAgentParams["sessionEntry"];
     nativeTools?: string[];
     operatorScopes?: string[];
@@ -109,7 +109,7 @@ export function runPlugin(
     execute,
     executionCommand: "/bin/sh",
     executionArgs: ["-p", "--permission-mode", "bypassPermissions"],
-    env: { PATH: "/bin:/usr/bin", AUROTRONE_TEST_MARKER: "host-owned" },
+    env: { PATH: "/bin:/usr/bin", MAX_TEST_MARKER: "host-owned" },
     prompt: context.params.prompt,
     promptContext: context.promptContext,
     useResume: options.useResume ?? Boolean(options.requiredGeneration),

@@ -129,7 +129,7 @@ async function mount(
     provider.remove();
   };
   await waitForPage(() =>
-    expect(provider.querySelector("aurotrone-connection-page")).not.toBeNull(),
+    expect(provider.querySelector("max-connection-page")).not.toBeNull(),
   );
   const state = () => ({ ...pageState(provider), calls: request?.mock.calls.length });
   const check = (expected: Partial<ReturnType<typeof state>>) =>
@@ -216,7 +216,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
-  delete document.documentElement.dataset.aurotroneRemoteIngress;
+  delete document.documentElement.dataset.maxRemoteIngress;
 });
 
 it.each([
@@ -240,7 +240,7 @@ it.each([
     const { page } = await mount(gateway);
     const forget = () => findButton(page, "Forget this browser");
     const confirm = () =>
-      document.querySelector<HTMLButtonElement>("aurotrone-modal-actions button.danger");
+      document.querySelector<HTMLButtonElement>("max-modal-actions button.danger");
     const openConfirmation = async () => {
       forget()?.click();
       await waitForPage(() => expect(confirm()).not.toBeNull());
@@ -248,9 +248,9 @@ it.each([
     expect(forget()).toBeDefined();
     await openConfirmation();
     document
-      .querySelector<HTMLButtonElement>("aurotrone-modal-actions button:not(.danger)")
+      .querySelector<HTMLButtonElement>("max-modal-actions button:not(.danger)")
       ?.click();
-    await waitForPage(() => expect(document.querySelector("aurotrone-modal-actions")).toBeNull());
+    await waitForPage(() => expect(document.querySelector("max-modal-actions")).toBeNull());
     expect(gateway.forgetDeviceToken).not.toHaveBeenCalled();
     await openConfirmation();
     expect(document.querySelector(".oc-dialog__description")?.textContent).toContain(
@@ -261,7 +261,7 @@ it.each([
     }
     confirm()?.click();
     if (stale) {
-      await waitForPage(() => expect(document.querySelector("aurotrone-modal-actions")).toBeNull());
+      await waitForPage(() => expect(document.querySelector("max-modal-actions")).toBeNull());
       expect(gateway.forgetDeviceToken).not.toHaveBeenCalled();
       return;
     }
@@ -291,7 +291,7 @@ it("shares lazy-route polling with the tray and stops while hidden or disposed",
   flush();
   expect(statusReads()).toHaveLength(1);
   await vi.advanceTimersByTimeAsync(5_000);
-  const overlay = document.createElement("aurotrone-debug-overlay") as DebugOverlayElement & {
+  const overlay = document.createElement("max-debug-overlay") as DebugOverlayElement & {
     readonly updateComplete: Promise<boolean>;
   };
   provider.append(overlay);
@@ -352,7 +352,7 @@ it("keeps one ping in flight, excludes failures and hidden responses, and cancel
     signal: expect.any(AbortSignal),
   });
   responses[1]!.reject(new Error("Gateway request timed out"));
-  const failureNotice = "The last Gateway ping failed. Aurotrone will try again.";
+  const failureNotice = "The last Gateway ping failed. Max will try again.";
   await check({ pingNotice: failureNotice, average: "20.0 ms" });
   await vi.advanceTimersByTimeAsync(10_000);
   expect(pingRequest).toHaveBeenCalledTimes(3);
@@ -527,7 +527,7 @@ it("shares one host and activity poll independently of ping and reports failed r
     activity: contains("60%"),
   });
   expect(text(page, ".connection-activity__note")).toBe(
-    "Couldn’t refresh activity. Aurotrone will try again.",
+    "Couldn’t refresh activity. Max will try again.",
   );
   await tick(10_000, { activityFailed: true, busy: "true" });
   url.focus();
@@ -572,7 +572,7 @@ it.each([
     const authMode = token ? "token" : "password";
     publish(current, { hello: authHello(authMode) });
     Object.assign(current.gateway.connection, {
-      gatewayUrl: "wss://gateway.example/aurotrone",
+      gatewayUrl: "wss://gateway.example/max",
       token,
       password,
     });
@@ -590,8 +590,8 @@ it.each([
     control(page, ".connection-actions button").click();
     expect(connect).toHaveBeenLastCalledWith();
     const changedUrl = change === "url";
-    const gatewayUrl = "wss://gateway.example/aurotrone";
-    const otherUrl = "wss://other-gateway.example/aurotrone";
+    const gatewayUrl = "wss://gateway.example/max";
+    const otherUrl = "wss://other-gateway.example/max";
     editInput(page, changedUrl ? "Gateway URL" : "Gateway secret", changedUrl ? otherUrl : "");
     await waitForPage(() => expect(secret().value).toBe(""));
     if (!changedUrl) {
@@ -705,7 +705,7 @@ it.each(["advertisement", "scope"] as const)(
 );
 
 it("hides ingress credentials while preserving connection errors and recovery", async () => {
-  document.documentElement.dataset.aurotroneRemoteIngress = "true";
+  document.documentElement.dataset.maxRemoteIngress = "true";
   const { page } = await display({ phase: "offline", lastError: "Ingress unavailable" });
   expect(page.querySelector('[aria-label="Gateway URL"]')).toBeNull();
   expect(page.querySelector('[aria-label="Gateway secret"]')).toBeNull();
@@ -750,9 +750,9 @@ it("shows setup-code guidance only for a mobile setup code", async () => {
     ).replace(/[=]+$/g, ""),
   );
   await waitForPage(() =>
-    expect(hint()?.textContent).toContain("device setup code for the Aurotrone mobile app"),
+    expect(hint()?.textContent).toContain("device setup code for the Max mobile app"),
   );
-  expect(page.textContent).toContain("aurotrone gateway auth-token --show");
+  expect(page.textContent).toContain("max gateway auth-token --show");
   editInput(page, "Gateway secret", "tok");
   await waitForPage(() => expect(hint()).toBeNull());
 });

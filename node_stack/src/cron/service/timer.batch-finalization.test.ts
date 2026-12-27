@@ -5,8 +5,8 @@ import {
   setupCronRegressionFixtures,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import * as workerStore from "../../state/aurotrone-state-worker-store.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import * as workerStore from "../../state/max-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -110,7 +110,7 @@ function finalizeError(
 }
 
 function rejectWrite(jobId: string) {
-  const database = openAurotroneStateDatabase().db;
+  const database = openMaxStateDatabase().db;
   database.exec(`
     CREATE TRIGGER reject_terminal_write AFTER UPDATE ON cron_jobs
     WHEN NEW.job_id = '${jobId}' AND json_extract(NEW.state_json, '$.lastRunStatus') = 'ok'
@@ -120,9 +120,9 @@ function rejectWrite(jobId: string) {
 }
 
 function observeFinalizationRejection(onRejected: () => void) {
-  const execute = workerStore.executeAurotroneStateWorker;
+  const execute = workerStore.executeMaxStateWorker;
   return vi
-    .spyOn(workerStore, "executeAurotroneStateWorker")
+    .spyOn(workerStore, "executeMaxStateWorker")
     .mockImplementation(async (context, command) => {
       try {
         return await execute(context, command);
@@ -176,7 +176,7 @@ describe("cron batch outcome finalization", () => {
       await batch;
       expectSettled((await persistedJob(storePath, job.id))?.state);
       expect(isCronJobActive(job.id)).toBe(false);
-      const receipt = openAurotroneStateDatabase()
+      const receipt = openMaxStateDatabase()
         .db.prepare(
           "SELECT status FROM cron_run_receipts WHERE store_key = ? AND job_id = ? ORDER BY started_at_ms DESC LIMIT 1",
         )

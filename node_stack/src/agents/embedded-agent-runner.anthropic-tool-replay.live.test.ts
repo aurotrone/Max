@@ -1,4 +1,4 @@
-import type { Message, Model } from "aurotrone/plugin-sdk/llm";
+import type { Message, Model } from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { wrapStreamFnSanitizeMalformedToolCalls } from "./embedded-agent-runner/run/attempt-tool-call-replay-sanitization.js";
 import { extractEmbeddedAssistantText } from "./embedded-agent-utils.js";
@@ -37,7 +37,7 @@ function buildLiveAnthropicModel(): {
     throw new Error("missing ANTHROPIC_API_KEY");
   }
   const modelId =
-    (process.env.AUROTRONE_LIVE_ANTHROPIC_CACHE_MODEL || "claude-sonnet-4-6")
+    (process.env.MAX_LIVE_ANTHROPIC_CACHE_MODEL || "claude-sonnet-4-6")
       .split(/[/:]/)
       .findLast(Boolean) || "claude-sonnet-4-6";
   return {

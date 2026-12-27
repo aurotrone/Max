@@ -59,19 +59,19 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MCP: LegacyConfigMigrationSpec[] =
     id: "mcp.servers.canonicalize",
     legacyRules: [
       ...mcpServerRules(
-        'entries use the unsupported "disabled" key; use "enabled" with the inverse boolean value. Run "aurotrone doctor --fix" to migrate it.',
+        'entries use the unsupported "disabled" key; use "enabled" with the inverse boolean value. Run "max doctor --fix" to migrate it.',
         (server) => typeof server.disabled === "boolean",
       ),
       ...mcpServerRules(
-        'entries use Aurotrone transport names; CLI-native type aliases are legacy here. Run "aurotrone doctor --fix".',
+        'entries use Max transport names; CLI-native type aliases are legacy here. Run "max doctor --fix".',
         (server) => isKnownCliMcpTypeAlias(server.type),
       ),
       ...mcpServerRules(
-        'timeout aliases were retired; use connectionTimeoutMs and requestTimeoutMs. Run "aurotrone doctor --fix".',
+        'timeout aliases were retired; use connectionTimeoutMs and requestTimeoutMs. Run "max doctor --fix".',
         (server) => MCP_SERVER_TIMEOUT_ALIASES.some(([key]) => Object.hasOwn(server, key)),
       ),
       ...mcpServerRules(
-        'legacy aliases were retired; use camelCase spellings and cwd. Run "aurotrone doctor --fix".',
+        'legacy aliases were retired; use camelCase spellings and cwd. Run "max doctor --fix".',
         hasMcpServerLegacyAliases,
       ),
     ],

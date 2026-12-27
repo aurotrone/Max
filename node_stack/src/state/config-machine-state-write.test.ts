@@ -14,10 +14,10 @@ import {
 } from "./config-machine-state-write.js";
 import { readConfigMachineState } from "./config-machine-state.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -41,8 +41,8 @@ const credential = (key: string) => ({ type: "api_key" as const, provider: "fixt
 const store = (key: string) => ({ version: 1, profiles: { [profileId]: credential(key) } });
 
 function credentialFixture() {
-  const options = { env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("machine-auth-") } };
-  const database = openAurotroneStateDatabase(options);
+  const options = { env: { ...process.env, MAX_STATE_DIR: tempDirs.make("machine-auth-") } };
+  const database = openMaxStateDatabase(options);
   leases.push(
     acquireGatewayStateOwner({
       databasePath: database.path,
@@ -50,13 +50,13 @@ function credentialFixture() {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),
         createdAt: new Date().toISOString(),
-        configPath: `${options.env.AUROTRONE_STATE_DIR}/aurotrone.json`,
+        configPath: `${options.env.MAX_STATE_DIR}/max.json`,
         role: "gateway",
       },
     }),
   );
   writeConfigMachineState(authKey, store("original"), options);
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const capture = () =>
     captureAuthProfileCredentialAuthority(
       context,
@@ -93,7 +93,7 @@ function credentialFixture() {
   };
 }
 
-function watchCommits(database: ReturnType<typeof openAurotroneStateDatabase>, check: () => void) {
+function watchCommits(database: ReturnType<typeof openMaxStateDatabase>, check: () => void) {
   const exec = database.db.exec.bind(database.db);
   vi.spyOn(database.db, "exec").mockImplementation((sql) => {
     if (sql === "COMMIT") {
@@ -114,7 +114,7 @@ it.each(["write", "update", "delete", "update-delete"] as const)(
     });
     const expected = operation.includes("delete") ? undefined : credential("updated");
     let observed: ReturnType<typeof credential> | undefined;
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       mutate[operation]();
       deferSqlitePostCommitPublication(db, () => {
         expect(readAuthority()).toEqual(expected);
@@ -148,7 +148,7 @@ it("publishes the serialized durable value and preserves it against an overtaken
 it("keeps the original facts after rollback and unrelated writes leave authority available", () => {
   const { options, database, read, readAuthority } = credentialFixture();
   expect(() =>
-    runAurotroneStateWriteTransaction(() => {
+    runMaxStateWriteTransaction(() => {
       writeConfigMachineState(authKey, store("rolled-back"), options);
       expect(readAuthority).toThrow("authority is unavailable");
       throw new Error("cancel mutation");
@@ -199,7 +199,7 @@ it("keeps an unknown worker publication denied even after a later successful wri
 
 it("keeps shared auth discovery warm and observes machine-state worker writes", async () => {
   const { options, read, readAuthority, writeAsync, remove, importKeys } = credentialFixture();
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const rows = () => readSharedAuthProfileRows(context);
   const first = await rows();
   expect(first.store).toMatchObject({ status: "readable", raw: store("original") });
@@ -218,7 +218,7 @@ it("keeps shared auth discovery warm and observes machine-state worker writes", 
   expect(readAuthority()).toEqual(credential("changed"));
 
   expect(() =>
-    runAurotroneStateWriteTransaction(() => {
+    runMaxStateWriteTransaction(() => {
       remove();
       throw new Error("rollback");
     }, options),

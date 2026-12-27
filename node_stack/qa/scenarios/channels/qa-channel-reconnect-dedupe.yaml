@@ -28,8 +28,8 @@ scenario:
     summary: Verify qa-channel Gateway restart recovery does not replay consumed messages.
     channel: qa-channel
     config:
-      firstPrompt: "@aurotrone Reconnect dedupe setup marker. Reply exactly: RECONNECT-FIRST-OK"
-      secondPrompt: "@aurotrone Reconnect dedupe follow-up marker. Reply exactly: RECONNECT-SECOND-OK"
+      firstPrompt: "@max Reconnect dedupe setup marker. Reply exactly: RECONNECT-FIRST-OK"
+      secondPrompt: "@max Reconnect dedupe follow-up marker. Reply exactly: RECONNECT-SECOND-OK"
       firstMarker: RECONNECT-FIRST-OK
       secondMarker: RECONNECT-SECOND-OK
 

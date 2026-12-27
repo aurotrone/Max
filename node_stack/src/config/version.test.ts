@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { compareAurotroneVersions, shouldWarnOnTouchedVersion } from "./version.js";
+import { compareMaxVersions, shouldWarnOnTouchedVersion } from "./version.js";
 
-describe("compareAurotroneVersions", () => {
+describe("compareMaxVersions", () => {
   it("treats stable as newer than beta and compares beta identifiers", () => {
-    expect(compareAurotroneVersions("2026.6.5", "2026.6.6-beta.1")).toBe(-1);
-    expect(compareAurotroneVersions("2026.3.23", "2026.3.23-beta.1")).toBe(1);
-    expect(compareAurotroneVersions("2026.3.23-beta.2", "2026.3.23-beta.1")).toBe(1);
-    expect(compareAurotroneVersions("2026.3.23.beta.1", "2026.3.23-beta.2")).toBe(-1);
+    expect(compareMaxVersions("2026.6.5", "2026.6.6-beta.1")).toBe(-1);
+    expect(compareMaxVersions("2026.3.23", "2026.3.23-beta.1")).toBe(1);
+    expect(compareMaxVersions("2026.3.23-beta.2", "2026.3.23-beta.1")).toBe(1);
+    expect(compareMaxVersions("2026.3.23.beta.1", "2026.3.23-beta.2")).toBe(-1);
   });
 });
 

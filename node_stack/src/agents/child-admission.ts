@@ -19,7 +19,7 @@ type ChildAdmissionParams = {
 } & ({ collect: false } | { collect: true; totalChildren: number; maxTotalChildren: number });
 
 const pendingChildAdmissions = resolveGlobalMap<string, Set<string | symbol>>(
-  Symbol.for("aurotrone.pendingChildAdmissions"),
+  Symbol.for("max.pendingChildAdmissions"),
   "close-only",
 );
 

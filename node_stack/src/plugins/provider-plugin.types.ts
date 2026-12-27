@@ -1,4 +1,4 @@
-import type { TransportStream } from "@aurotrone/ai/transports";
+import type { TransportStream } from "@max/ai/transports";
 import type { AgentMessage, StreamFn } from "../../packages/agent-core/src/types.js";
 import type { AuthProfileCredential, OAuthCredential } from "../agents/auth-profiles/types.js";
 import type { ProviderFailoverReason } from "../agents/failover/signal.js";
@@ -7,7 +7,7 @@ import type { ProviderModelProfilePolicy } from "../agents/model-profile.types.j
 import type { ProviderSystemPromptContribution } from "../agents/system-prompt-contribution.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderUsageSnapshot } from "../infra/provider-usage.types.js";
 import type {
   OAuthCredentials as SessionOAuthCredentials,
@@ -153,7 +153,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * @deprecated Use sanitizeReplayHistoryAsync; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release.
    * Provider-owned replay-history sanitization.
    *
-   * Runs after Aurotrone performs generic transcript cleanup. Use this for
+   * Runs after Max performs generic transcript cleanup. Use this for
    * provider-specific replay rewrites that should stay with the provider
    * plugin rather than in shared core compaction helpers.
    */
@@ -250,7 +250,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * Provider-owned built-in model suppression.
    *
    * Return `{ suppress: true }` to hide a stale upstream row. Include
-   * `errorMessage` when Aurotrone should surface a provider-specific hint for
+   * `errorMessage` when Max should surface a provider-specific hint for
    * direct model resolution failures.
    *
    * @deprecated Use manifest `modelCatalog.suppressions`. Runtime suppression
@@ -267,7 +267,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * compatibility during the migration window.
    *
    * Return extra rows to append to the final catalog after discovery/config
-   * merging. Aurotrone deduplicates by `provider/id`, so plugins only need to
+   * merging. Max deduplicates by `provider/id`, so plugins only need to
    * describe the desired supplemental rows.
    */
   augmentModelCatalog?: (
@@ -297,17 +297,17 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
   textTransforms?: PluginTextTransforms;
   applyConfigDefaults?: (
     ctx: ProviderApplyConfigDefaultsContext,
-  ) => AurotroneConfig | null | undefined;
+  ) => MaxConfig | null | undefined;
   isModernModelRef?: (ctx: ProviderModernModelPolicyContext) => boolean | undefined;
   wizard?: ProviderPluginWizard;
   formatApiKey?: (cred: AuthProfileCredential) => string;
   loginOAuth?: (callbacks: OAuthLoginCallbacks) => Promise<SessionOAuthCredentials>;
   deprecatedProfileIds?: string[];
   oauthProfileIdRepairs?: ProviderOAuthProfileIdRepair[];
-  refreshOAuth?: (cred: OAuthCredential, config?: AurotroneConfig) => Promise<OAuthCredential>;
+  refreshOAuth?: (cred: OAuthCredential, config?: MaxConfig) => Promise<OAuthCredential>;
   isOAuthRefreshConfigured?: (
     profile: Pick<OAuthCredential, "tokenEndpoint">,
-    config?: AurotroneConfig,
+    config?: MaxConfig,
   ) => boolean;
   buildAuthDoctorHint?: (
     ctx: ProviderAuthDoctorHintContext,

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { reasoningTagTextPolicy } from "@aurotrone/ai/internal/openai";
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { reasoningTagTextPolicy } from "@max/ai/internal/openai";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -26,8 +26,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../llm/stream.js", () => ({ completeSimple: mocks.complete }));
 // mock-isolation: Provider bootstrap is outside the synthetic execution boundary.
 vi.mock("./ai-transport-runtime-host.js", () => ({ configureAiTransportRuntimeHost: () => {} }));
-vi.mock("@aurotrone/ai/transports", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/ai/transports")>()),
+vi.mock("@max/ai/transports", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/ai/transports")>()),
   prepareModelForSimpleCompletion: mocks.prepareModel,
 }));
 
@@ -114,8 +114,8 @@ it.each(["success", "returned-error", "thrown"])(
     });
     await withEnvAsync(
       {
-        AUROTRONE_DIAGNOSTICS: "timeline",
-        AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: file,
+        MAX_DIAGNOSTICS: "timeline",
+        MAX_DIAGNOSTICS_TIMELINE_PATH: file,
       },
       async () => {
         await withModelTransportContext(outerContext, async () => {
@@ -164,7 +164,7 @@ it.each(["interactive", "background"] as const)(
       return makeAssistantMessageFixture();
     });
     await withEnvAsync(
-      { AUROTRONE_DIAGNOSTICS: "timeline", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: file },
+      { MAX_DIAGNOSTICS: "timeline", MAX_DIAGNOSTICS_TIMELINE_PATH: file },
       () =>
         withModelTransportContext({ requestId: "outer", priority }, async () => {
           await Promise.all([complete({ model: baseModel }), complete({ model: baseModel })]);
@@ -197,7 +197,7 @@ it("preserves the caller's transport context when diagnostics are disabled", asy
     return makeAssistantMessageFixture();
   });
   await withEnvAsync(
-    { AUROTRONE_DIAGNOSTICS: undefined, AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: undefined },
+    { MAX_DIAGNOSTICS: undefined, MAX_DIAGNOSTICS_TIMELINE_PATH: undefined },
     () => withModelTransportContext(outerContext, () => complete({ model: baseModel })),
   );
   expect(completionOptions()[0]).not.toHaveProperty("requestId");
@@ -225,7 +225,7 @@ it.each<ReasoningCase>([
   ["ultra", "xhigh"],
   ["adaptive", "medium"],
   [undefined, undefined],
-  ["off", "off", sonnet, "aurotrone-provider-simple:anthropic:production-sonnet"],
+  ["off", "off", sonnet, "max-provider-simple:anthropic:production-sonnet"],
 ])(
   "preserves transport reasoning %s as %s for %j",
   async (reasoning, expected, patch, preparedApi) => {
@@ -253,7 +253,7 @@ it("passes non-secret auth facts to preparation and executes its returned transp
     authFlow: "test-subscription",
   };
   const cfg = { plugins: { enabled: false } };
-  const preparedModel = { ...baseModel, api: "aurotrone-provider-simple:test" };
+  const preparedModel = { ...baseModel, api: "max-provider-simple:test" };
   mocks.prepareModel.mockReturnValueOnce(preparedModel);
   await complete({ model: baseModel, auth: selectedAuth, cfg });
   expect(mocks.prepareModel.mock.calls[0]?.[0]).toStrictEqual({
@@ -313,7 +313,7 @@ it.each(["owner", "auth", "signal"] as const)(
     });
     const file = path.join(tempDirs.make("simple-completion-retired-"), "timeline.jsonl");
     await withEnvAsync(
-      { AUROTRONE_DIAGNOSTICS: "timeline", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: file },
+      { MAX_DIAGNOSTICS: "timeline", MAX_DIAGNOSTICS_TIMELINE_PATH: file },
       async () => {
         await expect(
           complete({

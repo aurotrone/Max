@@ -340,10 +340,10 @@ describe("Crabbox PR-derived gate plan", () => {
     });
     const digest = crabboxGatePlanDigest(plan);
     const command = buildCrabboxGateCommand(plan, bootstrapSha256);
-    expect(command).toContain(`AUROTRONE_CRABBOX_GATE_BASE=${baseSha}`);
-    expect(command).toContain(`AUROTRONE_CRABBOX_GATE_HEAD=${headSha}`);
-    expect(command).not.toContain("AUROTRONE_CRABBOX_GATE_WORKFLOW=");
-    expect(command).toContain(`AUROTRONE_CRABBOX_GATE_PLAN_SHA256=${digest}`);
+    expect(command).toContain(`MAX_CRABBOX_GATE_BASE=${baseSha}`);
+    expect(command).toContain(`MAX_CRABBOX_GATE_HEAD=${headSha}`);
+    expect(command).not.toContain("MAX_CRABBOX_GATE_WORKFLOW=");
+    expect(command).toContain(`MAX_CRABBOX_GATE_PLAN_SHA256=${digest}`);
     expect(command).toContain("test/scripts/pr-merge.test.ts");
 
     const summary = formatCrabboxGateCheckSummary({
@@ -383,9 +383,9 @@ describe("Crabbox PR-derived gate plan", () => {
         "/bin/bash",
         [
           "-c",
-          `pnpm() { :; }; node() { printf 'worker:%s\\n' "\${AUROTRONE_VITEST_MAX_WORKERS-auto}"; printf 'arg:%s\\n' "$@"; }; ${command}`,
+          `pnpm() { :; }; node() { printf 'worker:%s\\n' "\${MAX_VITEST_MAX_WORKERS-auto}"; printf 'arg:%s\\n' "$@"; }; ${command}`,
         ],
-        { encoding: "utf8", env: { ...process.env, AUROTRONE_VITEST_MAX_WORKERS: workers } },
+        { encoding: "utf8", env: { ...process.env, MAX_VITEST_MAX_WORKERS: workers } },
       );
       expect(output).toContain(`worker:${workers ?? "auto"}\n`);
       const args = output
@@ -403,7 +403,7 @@ describe("Crabbox PR-derived gate plan", () => {
           forwardedArgs: ["--reporter=dot", "--coverage.enabled=false"],
         },
       ]);
-      expect(command).not.toContain("AUROTRONE_TEST_PROJECTS_PARALLEL");
+      expect(command).not.toContain("MAX_TEST_PROJECTS_PARALLEL");
       expect(command).not.toContain("--silent");
     },
   );

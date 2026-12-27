@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createAgentIdentityCapability } from "../../lib/agents/identity.ts";
 import { flush, waitForSolid } from "../../test-helpers/solid-settle.ts";
@@ -24,7 +24,7 @@ it.each(["append", "reorder", "identity invalidation"])(
       content: `${agentId} report`,
       timestamp: index + 1,
       senderSession: { agentId, sessionKey: `agent:${agentId}:source` },
-      __aurotrone: { id: `report-${agentId}` },
+      __max: { id: `report-${agentId}` },
     }));
     const host = projectChatFields(
       Object.assign(

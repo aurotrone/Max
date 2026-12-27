@@ -137,7 +137,7 @@ describe("repository disk authority and pending-result recovery", () => {
       f.repositories.acceptCheckpoint({
         workspaceId: bound.workspaceId,
         expectedRevision: bound.revision,
-        checkpointRef: "refs/aurotrone/worker-results/stale-mirror",
+        checkpointRef: "refs/max/worker-results/stale-mirror",
         manifestHash: "sha256:" + "c".repeat(64),
         assertCurrent,
       }),
@@ -179,7 +179,7 @@ describe("repository disk authority and pending-result recovery", () => {
       await expect(
         f.placements.recordStagedWorkspaceResult(
           claim,
-          "refs/aurotrone/worker-results/stale",
+          "refs/max/worker-results/stale",
           f.repository.workspaceId,
         ),
       ).rejects.toThrow("cannot stage a mirrored checkpoint");
@@ -255,7 +255,7 @@ describe("disk recovery through the private node cleanup transport", () => {
     "settles only the retained disk/session owner: %s",
     async (condition, { signal }) => {
       const { root, stateDb: database, store } = support.testState;
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
+      vi.stubEnv("MAX_STATE_DIR", root);
       const events: string[] = [];
       const placements = createWorkerSessionPlacementStore({ database });
       const repositories = createSessionRepositoryWorkspaceStore({ path: database.path });

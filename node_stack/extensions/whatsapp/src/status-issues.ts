@@ -1,10 +1,10 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import { collectIssuesForEnabledAccounts, isRecord } from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import { collectIssuesForEnabledAccounts, isRecord } from "max/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { isWhatsApp5xx } from "./session-errors.js";
 
 const RECENT_DISCONNECT_WARNING_WINDOW_MS = 15 * 60 * 1000;
@@ -54,13 +54,13 @@ export function collectWhatsAppStatusIssues(
       const addIssue = (kind: ChannelStatusIssue["kind"], message: string, fix: string) => {
         issues.push({ channel: "whatsapp", accountId, kind, message, fix });
       };
-      const relink = `Run: ${formatCliCommand("aurotrone channels login")} (scan QR on the gateway host).`;
+      const relink = `Run: ${formatCliCommand("max channels login")} (scan QR on the gateway host).`;
       const repair =
         linked &&
         isWhatsApp5xx(lastDisconnect?.status) &&
         (healthState === "stopped" || healthState === "reconnecting")
           ? "If the channel has stopped, restart it. Check the disconnect reason if it fails again."
-          : `Run: ${formatCliCommand("aurotrone doctor")} (or restart the gateway). If it persists, relink via channels login and check logs.`;
+          : `Run: ${formatCliCommand("max doctor")} (or restart the gateway). If it persists, relink via channels login and check logs.`;
       const linkedRuntimePrefix = linked ? "Linked but " : "";
       const addRuntimeIssue = (label: string, includeReconnectAttempts = true) =>
         addIssue(
@@ -130,7 +130,7 @@ export function collectWhatsAppStatusIssues(
         addIssue(
           "runtime",
           `Linked but recently reconnected (reconnectAttempts=${reconnectAttempts})${lastError ? `: ${lastError}` : "."}`,
-          `Watch: ${formatCliCommand("aurotrone logs --follow")} and run ${formatCliCommand("aurotrone channels status --probe")} if disconnects continue. If it keeps flapping, restart the gateway or relink via channels login.`,
+          `Watch: ${formatCliCommand("max logs --follow")} and run ${formatCliCommand("max channels status --probe")} if disconnects continue. If it keeps flapping, restart the gateway or relink via channels login.`,
         );
         return;
       }

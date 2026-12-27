@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { AUTH_STORE_VERSION } from "../agents/auth-profiles/constants.js";
 import {
@@ -63,7 +63,7 @@ import { OPENAI_PROVIDER_ID } from "../agents/openai-routing.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { createConfigRuntimeEnv } from "../config/config-env-vars.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadJsonFileThroughSymlink } from "../infra/json-file.js";
 import {
@@ -74,10 +74,10 @@ import {
 import { readLegacyMigrationReceipt } from "../infra/state-migrations.receipts.js";
 import { rewritePluginAuthProfileRefs } from "../plugins/auth-profile-config-refs.js";
 import { createVerifiedDatabaseMigrationBackup } from "../snapshot/database-backup.js";
-import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { requireAurotroneStateDatabaseIdentity } from "../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { requireMaxStateDatabaseIdentity } from "../state/max-state-db-cache.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import { renameUserProfileAuthLinks } from "../state/user-model-accounts.js";
 import { shortenHomePath } from "../utils.js";
 import { normalizeSecretInput } from "../utils/normalize-secret-input.js";
@@ -203,7 +203,7 @@ type LegacyFlatAuthProfileRepairResult = {
 };
 
 function listAuthProfileSqliteMigrationCandidates(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): AuthProfileSqliteMigrationCandidate[] {
   return listAuthProfileRepairCandidates(cfg, env).map((candidate) => ({
@@ -239,7 +239,7 @@ function collectAuthOwnerProfileIds(store: unknown, state: unknown): Set<string>
 
 function isDefaultAgentCandidate(
   candidate: AuthProfileSqliteMigrationCandidate,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
   return (
@@ -366,7 +366,7 @@ function loadAuthProfileMigrationTargetStore(
 }
 
 export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: Pick<DoctorPrompter, "confirmAutoFix">;
   now?: () => number;
   env?: NodeJS.ProcessEnv;
@@ -435,7 +435,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
       reportWarning(
         `Could not finalize an interrupted auth profile archive; legacy sources were left for recovery: ${String(err)}`,
         "archive-finalization",
-        "Keep the retained sources and archives. Check the reported filesystem error and access permissions, then rerun aurotrone doctor --fix to finish archival. Verify current auth separately with aurotrone models status.",
+        "Keep the retained sources and archives. Check the reported filesystem error and access permissions, then rerun max doctor --fix to finish archival. Verify current auth separately with max models status.",
         undefined,
         "historical",
       );
@@ -488,7 +488,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
         ]);
         return `- ${shortenHomePath(candidate.authPath)} / ${shortenHomePath(candidate.statePath)}${hasCredentials ? ` (affected providers: ${providers?.join(", ") ?? "unknown; provider scope unavailable"})` : ""}`;
       }),
-      `- ${formatCliCommand("aurotrone doctor --fix")} imports legacy auth profile JSON into SQLite, verifies it, records a receipt, and archives the original bytes.`,
+      `- ${formatCliCommand("max doctor --fix")} imports legacy auth profile JSON into SQLite, verifies it, records a receipt, and archives the original bytes.`,
     ].join("\n"),
     "Auth profile SQLite migration",
   );
@@ -630,7 +630,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
               .map((filePath) => shortenHomePath(filePath))
               .join(
                 ", ",
-              )}) or macOS Keychain. The archives preserve the original material; sign in again with ${formatCliCommand("aurotrone models auth login --provider openai")}.`
+              )}) or macOS Keychain. The archives preserve the original material; sign in again with ${formatCliCommand("max models auth login --provider openai")}.`
           : undefined;
       const rawProfiles =
         isRecord(rawStore) && isRecord(rawStore.profiles) ? rawStore.profiles : undefined;
@@ -683,8 +683,8 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
               `Archived unparseable auth profile input without import for ${shortenHomePath(candidate.authPath)} (${archived.map(shortenHomePath).join(", ")}).`,
             unresolvedSidecarWarning ? "missing-oauth-sidecar" : "archived-unparsed",
             unresolvedSidecarWarning
-              ? "Run aurotrone models status to identify the unavailable profiles, then aurotrone models auth login --provider <provider-id> for their configured providers. Keep the archived sources."
-              : "Keep the listed archives. Compare aurotrone models status with your expected accounts; if credentials are missing, inspect the archive for manual recovery or sign in with aurotrone models auth login --provider <provider-id>.",
+              ? "Run max models status to identify the unavailable profiles, then max models auth login --provider <provider-id> for their configured providers. Keep the archived sources."
+              : "Keep the listed archives. Compare max models status with your expected accounts; if credentials are missing, inspect the archive for manual recovery or sign in with max models auth login --provider <provider-id>.",
             candidate.authPath,
             unresolvedSidecarWarning ? "fix-now" : "historical",
           );
@@ -693,7 +693,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
         reportWarning(
           `Left auth profile JSON in place for ${shortenHomePath(candidate.authPath)} because no importable auth profiles or state were found.`,
           "unimportable-source",
-          "Inspect the retained source and compare aurotrone models status with the accounts you expect. If credentials are unavailable, use aurotrone models auth login --provider <provider-id>; keep the source for manual recovery.",
+          "Inspect the retained source and compare max models status with the accounts you expect. If credentials are unavailable, use max models auth login --provider <provider-id>; keep the source for manual recovery.",
           candidate.authPath,
           "recommended",
         );
@@ -827,7 +827,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
           reportWarning(
             `Left auth profile JSON in place for ${shortenHomePath(candidate.authPath)} because SQLite verification failed${error.detail ? ` (${error.detail})` : ""}.`,
             "verification-failed",
-            "Keep the original JSON and recovery copy. Inspect the reported SQLite verification error and filesystem permissions; rerun aurotrone doctor --fix after correcting the cause. Do not delete the credential database.",
+            "Keep the original JSON and recovery copy. Inspect the reported SQLite verification error and filesystem permissions; rerun max doctor --fix after correcting the cause. Do not delete the credential database.",
             candidate.authPath,
           );
           continue;
@@ -917,14 +917,14 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
       if (rejectedOAuthEntries > 0) {
         const oauthArchive = receiptByPath.get(path.resolve(oauthPath))?.archivePath;
         result.warnings.push(
-          `Could not import ${rejectedOAuthEntries} legacy OAuth credential entries; original bytes are preserved in ${shortenHomePath(oauthArchive ?? oauthPath)}. Restore that archive to ${shortenHomePath(oauthPath)}, correct the entries, and rerun ${formatCliCommand("aurotrone doctor --fix")}; alternatively re-authenticate with ${formatCliCommand("aurotrone models auth login --provider <provider>")}.`,
+          `Could not import ${rejectedOAuthEntries} legacy OAuth credential entries; original bytes are preserved in ${shortenHomePath(oauthArchive ?? oauthPath)}. Restore that archive to ${shortenHomePath(oauthPath)}, correct the entries, and rerun ${formatCliCommand("max doctor --fix")}; alternatively re-authenticate with ${formatCliCommand("max models auth login --provider <provider>")}.`,
         );
       }
       if (unresolvedSidecarWarning) {
         reportWarning(
           unresolvedSidecarWarning,
           "missing-oauth-sidecar",
-          "Run aurotrone models status to identify the unavailable profiles, then aurotrone models auth login --provider <provider-id> for their configured providers. Keep the archived sources.",
+          "Run max models status to identify the unavailable profiles, then max models auth login --provider <provider-id> for their configured providers. Keep the archived sources.",
           candidate.authPath,
         );
       }
@@ -945,7 +945,7 @@ export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
       reportWarning(
         `Failed to migrate auth profile JSON for ${shortenHomePath(candidate.authPath)}: ${String(err)}`,
         "import-failed",
-        `Preserve the source and recovery copy. Restore valid UTF-8 JSON from a verified backup if unreadable; otherwise correct the reported source or database access error, then rerun ${formatCliCommand("aurotrone doctor --fix")}. Use aurotrone models status to identify credentials still requiring login.`,
+        `Preserve the source and recovery copy. Restore valid UTF-8 JSON from a verified backup if unreadable; otherwise correct the reported source or database access error, then rerun ${formatCliCommand("max doctor --fix")}. Use max models status to identify credentials still requiring login.`,
         candidate.authPath,
       );
     } finally {
@@ -1003,7 +1003,7 @@ function readAwsSdkAuthProfileMarkers(
 }
 
 function rewriteMappedAuthProfileRefs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileIdMap: ReadonlyMap<string, string>,
 ): boolean {
   let changed = false;
@@ -1049,10 +1049,10 @@ function rewriteMappedAuthProfileRefs(
 }
 
 export function maybeRepairOpenAICodexAuthConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: { profileIdMap?: ReadonlyMap<string, string> },
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
   warnings: string[];
 } {
@@ -1096,7 +1096,7 @@ export function maybeRepairOpenAICodexAuthConfig(
 }
 
 export async function maybeRepairLegacyAuthProfileStores(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   profileIdMap: ReadonlyMap<string, string>;
   renameProfileIds?: boolean;
@@ -1116,7 +1116,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     reportWarning(
       `Skipped auth-profile alias migration because ${shortenHomePath(pathname)} is unavailable.`,
       "owner-unavailable",
-      "Check that the credential owner path exists and is readable by the Aurotrone user, then rerun aurotrone doctor --fix. Keep existing credentials and archives.",
+      "Check that the credential owner path exists and is readable by the Max user, then rerun max doctor --fix. Keep existing credentials and archives.",
       pathname,
     );
   };
@@ -1155,7 +1155,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
       reportWarning(
         `Skipped auth-profile alias migration because ${shortenHomePath(databasePath)} is unreadable or invalid.`,
         "owner-invalid",
-        "Keep the database and recovery copy. Correct access permissions or recover the credential store from a verified backup before rerunning aurotrone doctor --fix; do not delete the database.",
+        "Keep the database and recovery copy. Correct access permissions or recover the credential store from a verified backup before rerunning max doctor --fix; do not delete the database.",
         databasePath,
       );
       continue;
@@ -1177,7 +1177,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
         reportWarning(
           `Skipped auth-profile alias renames because ${shortenHomePath(databasePath)} is unreadable or invalid; supported credential fields can still be repaired.`,
           "alias-state-invalid",
-          "Keep the credential database and recovery copy. Inspect the invalid auth or rotation state and restore a verified backup if needed, then rerun aurotrone doctor --fix.",
+          "Keep the credential database and recovery copy. Inspect the invalid auth or rotation state and restore a verified backup if needed, then rerun max doctor --fix.",
           databasePath,
         );
       }
@@ -1199,7 +1199,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
         reportWarning(
           `Skipped auth-profile field repair because ${shortenHomePath(databasePath)} has no stable rotation-state source.`,
           "rotation-source-unavailable",
-          "Keep the database and recovery copy. Restore readable rotation state from a verified backup or correct the reported access problem before rerunning aurotrone doctor --fix.",
+          "Keep the database and recovery copy. Restore readable rotation state from a verified backup or correct the reported access problem before rerunning max doctor --fix.",
           databasePath,
         );
         continue;
@@ -1221,7 +1221,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     reportWarning(
       "Deferred auth profile aliases because an owner could not be inspected; repair that owner and rerun Doctor.",
       "owner-inspection-incomplete",
-      "Resolve the credential-owner path or database finding shown above, then rerun aurotrone doctor --fix. Keep all account credentials until every owner can be inspected.",
+      "Resolve the credential-owner path or database finding shown above, then rerun max doctor --fix. Keep all account credentials until every owner can be inspected.",
     );
   }
   for (const target of planned) {
@@ -1235,7 +1235,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
         reportWarning(
           `Deferred auth profile alias ${from} because ${shortenHomePath(target.databasePath)} cannot safely rename its credential owner.`,
           "alias-owner-unsafe",
-          "Keep this profile and its credential owner. Repair the reported unreadable auth or rotation state from a verified backup, then rerun aurotrone doctor --fix.",
+          "Keep this profile and its credential owner. Repair the reported unreadable auth or rotation state from a verified backup, then rerun max doctor --fix.",
           from,
         );
       }
@@ -1288,7 +1288,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     reportWarning(
       `Kept auth profile ${profileId} unchanged because its provider realm or identity is unresolved.`,
       "identity-unresolved",
-      "Compare this profile and its configured provider realm with aurotrone models status. Correct the provider/account selection before retrying aurotrone doctor --fix; do not overwrite another account to force migration.",
+      "Compare this profile and its configured provider realm with max models status. Correct the provider/account selection before retrying max doctor --fix; do not overwrite another account to force migration.",
       profileId,
     );
   }
@@ -1304,7 +1304,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
         reportWarning(
           `Deferred stale auth profile alias ${from}; the target is occupied.`,
           "alias-target-occupied",
-          "Compare the source and target accounts with aurotrone models status; preserve both credential profiles and choose the intended account in auth.profiles/auth.order before rerunning aurotrone doctor --fix.",
+          "Compare the source and target accounts with max models status; preserve both credential profiles and choose the intended account in auth.profiles/auth.order before rerunning max doctor --fix.",
           from,
         );
       }
@@ -1316,7 +1316,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
       reportWarning(
         `Kept auth profile ${from} unchanged because its recorded account changed; reconcile the migration before retrying.`,
         "recorded-account-changed",
-        "Compare the retained migration archive with the current account shown by aurotrone models status. Preserve both accounts and recovery data; reconcile the intended account and its config references before rerunning aurotrone doctor --fix.",
+        "Compare the retained migration archive with the current account shown by max models status. Preserve both accounts and recovery data; reconcile the intended account and its config references before rerunning max doctor --fix.",
         from,
         "historical",
       );
@@ -1339,7 +1339,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
   if (changed.length === 0 && migrationMap.size === 0) {
     return { changes: [], warnings, findings, profileIdMap };
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const assertTargetCurrent = (
     target: (typeof migrated)[number],
     database?: AuthProfileDatabase,
@@ -1352,10 +1352,10 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     );
     if (database) {
       const native =
-        "agentId" in database ? readAurotroneAgentDatabaseIdentity(database) : undefined;
+        "agentId" in database ? readMaxAgentDatabaseIdentity(database) : undefined;
       const identity = native
         ? { key: `file:${native.identity}`, birthtime: native.birthtime }
-        : requireAurotroneStateDatabaseIdentity(database);
+        : requireMaxStateDatabaseIdentity(database);
       if (identity.key !== target.identity.key) {
         throw new Error("Auth profile database generation changed after backup; retry Doctor.");
       }
@@ -1438,7 +1438,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     normalizeCredentialFields: true,
   });
   const locked: Array<{ database: AuthProfileDatabase; target: (typeof migrated)[number] }> = [];
-  const migrate = (index: number, sharedDatabase?: AurotroneStateDatabase): void => {
+  const migrate = (index: number, sharedDatabase?: MaxStateDatabase): void => {
     const nextTarget = migrated[index];
     if (nextTarget) {
       runAuthProfileWriteTransaction(
@@ -1615,7 +1615,7 @@ function recoverArchivedAuthProfileMappings(params: {
 }
 
 export function collectOpenAICodexAuthProfileStoreIdMap(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   recoveredProfileIds?: Set<string>;
 }): Map<string, string> {

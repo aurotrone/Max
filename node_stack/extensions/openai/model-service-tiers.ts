@@ -1,9 +1,9 @@
-import type { ProviderCatalogOutcome } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ProviderCatalogOutcome } from "max/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 
 type OpenAIModelRoute = { api: string; baseUrl: string; runtimeIds: readonly string[] };
@@ -75,7 +75,7 @@ export function buildOpenAICodexReadyOutcome(rows: readonly unknown[]): Provider
   const modelAccessPrograms = readOpenAIModelAccessPrograms(rows, {
     api: "openai-chatgpt-responses",
     baseUrl: OPENAI_CODEX_RESPONSES_BASE_URL,
-    runtimeIds: ["aurotrone", "codex"],
+    runtimeIds: ["max", "codex"],
   });
   return {
     provider: "openai",

@@ -7,7 +7,7 @@ import type {
   WizardNextResult,
   WizardStartResult,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDeviceIdentityForGatewayCall } from "../gateway/call-device-auth.js";
 import {
   isGatewayClientRequestError,
@@ -35,7 +35,7 @@ const GATEWAY_RESTART_IDENTITY_ERROR =
   "Inference settings were saved, but the Gateway did not provide a boot identity. Update and restart the remote Gateway, then run onboarding again.";
 
 type RemoteGatewayInferenceTarget = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   gatewayUrl: string;
   configuredRemote?: boolean;
   token?: string;
@@ -68,7 +68,7 @@ export async function runRemoteGatewayInferenceOnboarding(
 ): Promise<void> {
   const { callGatewayCli } = await import("../gateway/call.js");
   const { runGuidedOnboarding } = await import("./onboard-guided.js");
-  const boundConfig: AurotroneConfig = {
+  const boundConfig: MaxConfig = {
     ...target.config,
     gateway: {
       ...target.config.gateway,
@@ -104,7 +104,7 @@ export async function runRemoteGatewayInferenceOnboarding(
 
   const detect = async (): Promise<SetupInferenceDetection> => {
     const result = await request<SystemAgentSetupDetectResult>({
-      method: "aurotrone.setup.detect",
+      method: "max.setup.detect",
       params: {},
       timeoutMs: GATEWAY_SETUP_DETECT_TIMEOUT_MS,
     });
@@ -123,7 +123,7 @@ export async function runRemoteGatewayInferenceOnboarding(
     let result: WizardNextResult | undefined;
     try {
       result = await request<WizardStartResult>({
-        method: "aurotrone.setup.activate.start",
+        method: "max.setup.activate.start",
         params: {
           sessionId,
           kind: params.kind,
@@ -210,7 +210,7 @@ export async function runRemoteGatewayInferenceOnboarding(
       let requestedDelay = retryDelayMs;
       try {
         const verification = await request<SystemAgentSetupVerifyResult>({
-          method: "aurotrone.setup.verify",
+          method: "max.setup.verify",
           params: {
             ...(params.modelTarget ? { modelTarget: params.modelTarget } : {}),
             ...(params.agentId ? { agentId: params.agentId } : {}),
@@ -286,11 +286,11 @@ export async function runRemoteGatewayInferenceOnboarding(
     runSystemAgentChat: async () => {
       const { createClackPrompter } = await import("../wizard/clack-prompter.js");
       const prompter = createClackPrompter();
-      await prompter.intro("Aurotrone");
+      await prompter.intro("Max");
       const deviceIdentity = await resolveDeviceIdentityForGatewayCall();
       const sessionId = randomUUID();
       let reply = await request<SystemAgentChatResult>({
-        method: "aurotrone.chat",
+        method: "max.chat",
         deviceIdentity,
         params: { sessionId, welcomeVariant: "onboarding" },
         timeoutMs: GATEWAY_SYSTEM_AGENT_CHAT_TIMEOUT_MS,
@@ -299,9 +299,9 @@ export async function runRemoteGatewayInferenceOnboarding(
       let agentDraft: SystemAgentChatResult["agentDraft"];
       try {
         for (;;) {
-          await prompter.note(reply.reply, "Aurotrone");
+          await prompter.note(reply.reply, "Max");
           if (reply.action === "exit") {
-            await prompter.outro("Aurotrone setup finished.");
+            await prompter.outro("Max setup finished.");
             return;
           }
           if (reply.action === "open-agent") {
@@ -310,12 +310,12 @@ export async function runRemoteGatewayInferenceOnboarding(
             break;
           }
           const message = await prompter.text({
-            message: "Reply to Aurotrone",
+            message: "Reply to Max",
             ...(reply.sensitive ? { sensitive: true } : {}),
             validate: (value) => (value.trim() ? undefined : "Required"),
           });
           reply = await request<SystemAgentChatResult>({
-            method: "aurotrone.chat",
+            method: "max.chat",
             deviceIdentity,
             params: { sessionId, message },
             timeoutMs: GATEWAY_SYSTEM_AGENT_CHAT_TIMEOUT_MS,
@@ -323,7 +323,7 @@ export async function runRemoteGatewayInferenceOnboarding(
         }
       } catch (error) {
         if (error instanceof WizardCancelledError) {
-          await prompter.outro("Aurotrone setup paused.");
+          await prompter.outro("Max setup paused.");
           return;
         }
         throw error;

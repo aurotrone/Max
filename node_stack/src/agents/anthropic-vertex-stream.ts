@@ -1,4 +1,4 @@
-import type { StreamFn } from "@aurotrone/llm-core";
+import type { StreamFn } from "@max/llm-core";
 import { loadBundledPluginPublicSurfaceModuleSync } from "../plugin-sdk/facade-runtime.js";
 
 export function createAnthropicVertexStreamFnForModel(

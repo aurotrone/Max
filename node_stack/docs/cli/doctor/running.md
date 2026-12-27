@@ -2,11 +2,11 @@
 summary: "Doctor postures, example invocations, and the full option table"
 title: "Run doctor"
 read_when:
-  - You want to run `aurotrone doctor` and pick the right posture
+  - You want to run `max doctor` and pick the right posture
   - You need the meaning of a doctor flag or a flag combination rule
 ---
 
-This page covers how to invoke `aurotrone doctor`: the supported postures, ready-to-run
+This page covers how to invoke `max doctor`: the supported postures, ready-to-run
 examples, and every option the command accepts.
 
 ## Postures
@@ -15,14 +15,14 @@ Doctor supports these postures:
 
 | Posture                   | Command                                   | Behavior                                                                              |
 | ------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| Guided checks             | `aurotrone doctor`                         | Interactive health flow; can copy legacy config and apply automatic state migrations. |
-| Advisory JSON             | `aurotrone doctor --json`                  | Read-only findings; exits successfully after producing a report.                      |
-| Repair                    | `aurotrone doctor --fix`                   | Applies supported repairs, using prompts unless non-interactive repair is safe.       |
-| Lint                      | `aurotrone doctor --lint [--json]`         | Read-only findings with threshold-based exit codes for CI gates.                      |
-| Shared SQLite maintenance | `aurotrone doctor --state-sqlite compact`  | Explicitly checkpoints, compacts, and verifies the shared state DB.                   |
-| Session SQLite tools      | `aurotrone doctor --session-sqlite <mode>` | Inspects or maintains SQLite sessions and explicitly imports legacy history.          |
+| Guided checks             | `max doctor`                         | Interactive health flow; can copy legacy config and apply automatic state migrations. |
+| Advisory JSON             | `max doctor --json`                  | Read-only findings; exits successfully after producing a report.                      |
+| Repair                    | `max doctor --fix`                   | Applies supported repairs, using prompts unless non-interactive repair is safe.       |
+| Lint                      | `max doctor --lint [--json]`         | Read-only findings with threshold-based exit codes for CI gates.                      |
+| Shared SQLite maintenance | `max doctor --state-sqlite compact`  | Explicitly checkpoints, compacts, and verifies the shared state DB.                   |
+| Session SQLite tools      | `max doctor --session-sqlite <mode>` | Inspects or maintains SQLite sessions and explicitly imports legacy history.          |
 
-Use `aurotrone doctor --json` for the advisory report as JSON; it exits successfully, so inspect `ok` and `findings`. Use `aurotrone doctor --lint --json` when CI should exit nonzero for findings at the selected severity. Use `--fix` when you want Doctor to edit config or state.
+Use `max doctor --json` for the advisory report as JSON; it exits successfully, so inspect `ok` and `findings`. Use `max doctor --lint --json` when CI should exit nonzero for findings at the selected severity. Use `--fix` when you want Doctor to edit config or state.
 
 For read-only diagnosis, use `--lint` or bare `--json`. Ordinary `doctor`, including `doctor --non-interactive`, can copy legacy config and migrate state even without `--fix`. `--non-interactive` suppresses prompts, not writes.
 
@@ -33,7 +33,7 @@ For read-only diagnosis, use `--lint` or bare `--json`. Ordinary `doctor`, inclu
 | `0`   | Run completed with no blocking problems.                                                                                                  |
 | `1`   | Invalid config, required migrations still deferred, an incomplete repair, or (standalone `--non-interactive`) plugin load errors.         |
 | `2`   | Config cannot be parsed or the database target cannot be resolved; no state migrations ran. Doctor names the blocker.                     |
-| `143` | On Linux and macOS, an unclosed handle kept Doctor or `aurotrone update repair` alive 10 seconds after its work finished; stderr names it. |
+| `143` | On Linux and macOS, an unclosed handle kept Doctor or `max update repair` alive 10 seconds after its work finished; stderr names it. |
 
 `Doctor complete.` means the checks finished; scripts must still check the exit
 status. When the updater runs Doctor, plugin load errors (with plugin ID, source
@@ -50,12 +50,12 @@ service afterward. Declining continues with read-only `--lint` checks and exits
 apply. While a question is waiting, phase progress messages pause.
 
 If the shared state database uses a newer schema, Doctor refuses before offering
-an update. Run Doctor from the Aurotrone install that wrote the state, or another
+an update. Run Doctor from the Max install that wrote the state, or another
 compatible build. See [Database schemas](/reference/database-schemas).
 
 When Doctor asks **Apply recommended config repairs now?** and the config file
 changed since the proposal, it keeps the newer file, writes nothing, and exits
-with an error; rerun `aurotrone doctor`. If a save succeeds but later processing
+with an error; rerun `max doctor`. If a save succeeds but later processing
 fails, Doctor names the written file and whether it was rolled back; if not,
 inspect that file before rerunning.
 
@@ -64,7 +64,7 @@ inspect that file before rerunning.
 `--fix` (alias `--repair`) and `--yes` authorize safe migrations with closed or
 piped stdin, including with `--non-interactive`; no PTY is needed. Ambiguous
 ownership changes still need an operator decision.
-`aurotrone doctor --fix --non-interactive` applies the migrations that block
+`max doctor --fix --non-interactive` applies the migrations that block
 Gateway startup (shared-state audit schema, legacy workspace setup, legacy session
 stores, exec approvals); malformed or conflicting input is kept and needs the
 manual action in the diagnostic. Non-interactive runs without `--fix`,
@@ -75,15 +75,15 @@ then restarts the service once and verifies readiness. Doctor prints why it
 stopped the Gateway and how long it was stopped. Run repair from a shell outside
 the Gateway process tree. For externally supervised or unmatched installations,
 stop and start the Gateway through its supervisor; inspect an unmatched service
-with `aurotrone gateway status --deep`. A live or unverifiable lock from an older
+with `max gateway status --deep`. A live or unverifiable lock from an older
 Gateway (such as 2026.6.33) blocks repair and names its PID and lock path; stop
-that Gateway, then run `aurotrone doctor --fix` from an independent shell.
+that Gateway, then run `max doctor --fix` from an independent shell.
 
 - [Eligible installation drift](/cli/doctor/recovery#gateway-service-recovery) in
   a running service is reconciled through the native installer. Services that
   were offline keep their launcher and stop state; use the reported
-  `aurotrone gateway install --force` command for their drift.
-- On Linux, Doctor backs up and refreshes outdated Aurotrone unit policy and runs
+  `max gateway install --force` command for their drift.
+- On Linux, Doctor backs up and refreshes outdated Max unit policy and runs
   `daemon-reload`; operator drop-ins are unchanged. The current stop policy is 330
   seconds. For a Gateway with a shorter or unreported shutdown budget (such as
   2026.9.5), Doctor asks it to drain work and waits up to the update's per-step
@@ -91,11 +91,11 @@ that Gateway, then run `aurotrone doctor --fix` from an independent shell.
   a warning; a session write in progress refuses the stop and names its phase.
 - A loaded, enabled macOS job is stopped before repair and resumed afterward.
 - Read-only database snapshots and initial integrity scans time out after 30
-  seconds per database. Stop that database's Gateway and other Aurotrone processes
+  seconds per database. Stop that database's Gateway and other Max processes
   and retry; a timeout does not prove corruption.
 - Package-root discovery, config loading and Tailscale inspection each time out
   after 60 seconds, naming the phase and recommending
-  `AUROTRONE_DEBUG=1 aurotrone doctor --lint` and a Node diagnostic report.
+  `MAX_DEBUG=1 max doctor --lint` and a Node diagnostic report.
 - A failed native SQLite snapshot makes Doctor exit with an error even when the
   check that needed it defers.
 - SIGINT or SIGTERM during preparation cancels Doctor before it stops a Gateway
@@ -105,7 +105,7 @@ that Gateway, then run `aurotrone doctor --fix` from an independent shell.
 If migration or config repair cannot finish, Doctor leaves the service stopped
 and exits `1`, naming the path and next action:
 
-- **Unsupported workspace version:** use an Aurotrone build that supports
+- **Unsupported workspace version:** use an Max build that supports
   that version. Preserve the shared database unchanged.
 - **Unreadable or conflicting exec policy:** stop the Gateway and node hosts,
   then reconcile the named legacy file or interrupted claim with a verified copy
@@ -118,22 +118,22 @@ Automatic triage after unattended update or Gateway startup failures only
 [collects diagnostics](/cli/triage#automatic-failure-handoff). Inside an older
 automatic repair handoff, Doctor refuses repairs that need to stop the managed
 Gateway; use read-only diagnosis or offline repair followed by
-`aurotrone gateway restart`, or run Doctor from an independent shell.
+`max gateway restart`, or run Doctor from an independent shell.
 
-`--force` alone does not select repair: `aurotrone doctor --force` stays guided.
+`--force` alone does not select repair: `max doctor --force` stays guided.
 With `--fix`, `--repair` or `--yes`, it allows aggressive config and state repairs.
 It does not bypass service ownership, write access or interactive-only
 confirmations.
 
-After an exec-approval format upgrade, `aurotrone doctor --fix` removes inactive
+After an exec-approval format upgrade, `max doctor --fix` removes inactive
 generated approvals that were not tied to a working directory and keeps manual
 allowlist rules. Rerun affected workflows and choose **Always allow here** to
-renew trust. `aurotrone update` runs this repair automatically.
+renew trust. `max update` runs this repair automatically.
 
 <Warning>
   `doctor --fix` follows explicitly configured workspace and store paths, including
-  paths outside `AUROTRONE_STATE_DIR`. Setting `AUROTRONE_STATE_DIR` and
-  `AUROTRONE_CONFIG_PATH` to a copy does not redirect those paths. Before rehearsing
+  paths outside `MAX_STATE_DIR`. Setting `MAX_STATE_DIR` and
+  `MAX_CONFIG_PATH` to a copy does not redirect those paths. Before rehearsing
   repairs on copied state, copy the external workspaces and stores too, then rewrite
   their paths in the copied config to point to the copies. Otherwise, Doctor can
   modify the originals.
@@ -146,18 +146,18 @@ for tables the migration rewrites or re-indexes, and foreign-key checks. Add
 `--full-integrity-check` to check every table and index during migration:
 
 ```bash
-aurotrone doctor --fix --full-integrity-check
+max doctor --fix --full-integrity-check
 ```
 
 The default can miss an index/table mismatch in an untouched table. See
-[migration integrity checks](https://github.com/aurotrone/aurotrone/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
+[migration integrity checks](https://github.com/max/Max/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
 
 ### Client credentials
 
 Gateway, node and macOS app startup prepare pending client credentials
 automatically, keeping existing identities and pairing tokens. Native clients can
 run the same step with
-`aurotrone doctor --client-credentials --repair --non-interactive` (add `--json`
+`max doctor --client-credentials --repair --non-interactive` (add `--json`
 for a report). It prepares only the client credentials, their source schema and
 pending local service-runtime intent migration; it runs no health checks and
 controls no services. Conflicting inputs stop it. The macOS app uses
@@ -168,27 +168,27 @@ If a replacement host keeps PostgreSQL state but lost `client/credentials.sqlite
 restore the matching credential backup if you have one. Otherwise run:
 
 ```bash
-aurotrone doctor --fix
+max doctor --fix
 ```
 
 Doctor asks before creating new identities. Clients on this host must re-pair;
 paired remote devices keep working. To accept without prompting, use
-`aurotrone doctor --fix --yes` (or `--repair --yes`). `--non-interactive` without
-`--yes` reports `aurotrone doctor --fix --yes` as the next step. This applies only
+`max doctor --fix --yes` (or `--repair --yes`). `--non-interactive` without
+`--yes` reports `max doctor --fix --yes` as the next step. This applies only
 when the local store is entirely missing; damaged stores keep their refusals.
-Ordinary startup never rebinds and points to `aurotrone doctor --fix`.
+Ordinary startup never rebinds and points to `max doctor --fix`.
 
 ### During updates
 
 Native release updates finish at Gateway readiness without a Doctor subprocess;
-run `aurotrone doctor --lint` to inspect the running install.
+run `max doctor --lint` to inspect the running install.
 
 During an update, Doctor follows the updater's service activation policy. If the
 running Gateway is stale or cannot load its WebSocket handler, Doctor stops it,
 runs offline repairs, restarts it and verifies the new version and build ID over
 RPC (HTTP health alone is not enough). A refused stop or unverified restart
 records the failed phase and recovery commands in the update result.
-`aurotrone update --no-restart` does not grant state repair access to a live
+`max update --no-restart` does not grant state repair access to a live
 Gateway.
 
 Legacy update-time Doctor runs required repairs first. Newer legacy updaters run
@@ -197,7 +197,7 @@ inspection-only checks after restart and save them in the
 fleets Doctor can defer auth and model diagnostics, plugin inspection, skills and
 workspace metadata, session-snapshot inspection and advisory lint. Each appears
 as an `update-inspection-deferred` warning with the reason; a deferred check was
-not run. Run `aurotrone doctor --fix` after activation to complete them. Required
+not run. Run `max doctor --fix` after activation to complete them. Required
 session, database, workspace-state and exec-approval checks always run.
 
 Doctor prints each check or repair section to stderr when it starts, repeating it
@@ -206,35 +206,35 @@ with elapsed time every 10 seconds while it runs. JSON output omits these.
 ## Examples
 
 ```bash
-aurotrone doctor
-aurotrone doctor --lint
-aurotrone doctor --json
-aurotrone doctor --lint --json
-aurotrone doctor --lint --severity-min warning
-aurotrone doctor --lint --all
-aurotrone doctor --lint --allow-exec
-aurotrone doctor --deep
-aurotrone doctor --fix
-aurotrone doctor --fix --non-interactive
-aurotrone doctor --generate-gateway-token
-aurotrone doctor --post-upgrade
-aurotrone doctor --post-upgrade --json
-aurotrone doctor --state-sqlite compact
-aurotrone doctor --state-sqlite compact --json
-aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents
-aurotrone doctor --session-sqlite dry-run --session-sqlite-agent main --json
-aurotrone doctor --session-sqlite import --session-sqlite-all-agents
-aurotrone doctor --session-sqlite validate --session-sqlite-all-agents --json
-aurotrone doctor --session-sqlite compact --session-sqlite-all-agents
-aurotrone doctor --session-sqlite recover --github-issue
-aurotrone doctor --session-sqlite restore --session-sqlite-all-agents
+max doctor
+max doctor --lint
+max doctor --json
+max doctor --lint --json
+max doctor --lint --severity-min warning
+max doctor --lint --all
+max doctor --lint --allow-exec
+max doctor --deep
+max doctor --fix
+max doctor --fix --non-interactive
+max doctor --generate-gateway-token
+max doctor --post-upgrade
+max doctor --post-upgrade --json
+max doctor --state-sqlite compact
+max doctor --state-sqlite compact --json
+max doctor --session-sqlite inspect --session-sqlite-all-agents
+max doctor --session-sqlite dry-run --session-sqlite-agent main --json
+max doctor --session-sqlite import --session-sqlite-all-agents
+max doctor --session-sqlite validate --session-sqlite-all-agents --json
+max doctor --session-sqlite compact --session-sqlite-all-agents
+max doctor --session-sqlite recover --github-issue
+max doctor --session-sqlite restore --session-sqlite-all-agents
 ```
 
 For channel-specific permissions, use the channel checks instead of `doctor`:
 
 ```bash
-aurotrone channels capabilities --channel discord --target channel:<channel-id>
-aurotrone channels status --probe
+max channels capabilities --channel discord --target channel:<channel-id>
+max channels status --probe
 ```
 
 `channels capabilities` reports the bot's effective permissions for a specific channel target. `channels status --probe` audits all configured channels and voice auto-join targets.
@@ -261,7 +261,7 @@ aurotrone channels status --probe
 | `--session-sqlite-store <path>` | With `--session-sqlite`: select a SQLite database or legacy `sessions.json` source, subject to the mode's [selection rules](/cli/doctor/sqlite-maintenance#session-sqlite-migration).                                                                 |
 | `--session-sqlite-agent <id>`   | With `--session-sqlite`: select one configured agent.                                                                                                                                                                                                 |
 | `--session-sqlite-all-agents`   | With `--session-sqlite`: select configured and discovered agent stores.                                                                                                                                                                               |
-| `--github-issue`                | With `--session-sqlite recover`: prepare a sanitized aurotrone/aurotrone issue report; doctor creates it with `gh` after `--yes` or interactive confirmation.                                                                                           |
+| `--github-issue`                | With `--session-sqlite recover`: prepare a sanitized max/Max issue report; doctor creates it with `gh` after `--yes` or interactive confirmation.                                                                                           |
 | `--json`                        | Emit read-only JSON. Bare `--json` is advisory; combine with `--lint` for threshold-based exit codes. With another machine mode, emit that mode's existing JSON report.                                                                               |
 | `--severity-min <level>`        | With `--lint`: drop findings below `info`, `warning`, or `error`.                                                                                                                                                                                     |
 | `--all`                         | With `--lint`: run all registered checks, including opt-in checks excluded from the default set.                                                                                                                                                      |
@@ -282,8 +282,8 @@ stay out of the default summary. Hiding a notice does not delete its recovery
 copy or acknowledge it.
 
 To see full structured findings and recovery-copy locations, use
-`aurotrone --log-level debug doctor` (see [Logging](/gateway/logging)). For read-only
-structured checks, use `aurotrone doctor --lint --all --json --severity-min info`;
+`max --log-level debug doctor` (see [Logging](/gateway/logging)). For read-only
+structured checks, use `max doctor --lint --all --json --severity-min info`;
 that report does not run repair-time migrations.
 
 ### Auth and browser findings
@@ -301,8 +301,8 @@ unsupported Chrome versions from optional setup; routine setup guidance stays
 informational. Doctor does not inspect personal browser profiles or the macOS
 Keychain for Chrome extension setup. If extension attach works, an uninspected
 bootstrap notice needs no action. If attach fails, run
-`aurotrone browser extension status --json`, then
-`aurotrone browser extension install` if repair is needed. See
+`max browser extension status --json`, then
+`max browser extension install` if repair is needed. See
 [browser setup](/tools/browser/setup) and
 [browser troubleshooting](/tools/browser/troubleshooting).
 
@@ -314,7 +314,7 @@ warning names the provider and shared profile.
 
 If an existing agent-local `<provider>:models-json` profile takes precedence over
 shared auth, Doctor keeps both and reports the exact
-`aurotrone models auth logout <profile-id> --agent <agent-id> --yes` command. Confirm
+`max models auth logout <profile-id> --agent <agent-id> --yes` command. Confirm
 the shared account is the one you want before running it.
 
 The final summary groups remaining auth work:
@@ -322,24 +322,24 @@ The final summary groups remaining auth work:
 - **Fix now:** an auth source or SQLite owner cannot be inspected, an import
   cannot be verified, OAuth credentials are unavailable, or an alias would
   overwrite a different account. Follow the named path or account finding.
-  Correct access or source errors before rerunning `aurotrone doctor --fix`.
-  For account conflicts, compare `aurotrone models status` with your expected
+  Correct access or source errors before rerunning `max doctor --fix`.
+  For account conflicts, compare `max models status` with your expected
   accounts and preserve both profiles before changing `auth.profiles` or
   `auth.order`. Do not delete the credential database to force an import.
 - **Recommended improvements:** plaintext catalog credentials or retired
-  profiles remain after declining a repair. `aurotrone doctor --fix` verifies
+  profiles remain after declining a repair. `max doctor --fix` verifies
   credentials in SQLite and cleans stale references. Native provider login
   remains unchanged when a retired CLI profile is removed.
 - **Historical recovery notices:** an archive could not be finalized, an
   unparseable source was archived without import, or a verified catalog's old
   source could not be removed. Keep these copies. Check expected accounts with
-  `aurotrone models status`; if they work, no credential repair is needed. Fix the
+  `max models status`; if they work, no credential repair is needed. Fix the
   reported filesystem issue and rerun Doctor only to finish archival or cleanup.
 
 A changed recorded account requires comparing the retained archive with the
 current account before retrying migration. Do not overwrite a current account
 or delete recovery data to clear a notice. For unavailable credentials, use
-`aurotrone models auth login --provider <provider-id>`. Pre-June `oauth.json`
+`max models auth login --provider <provider-id>`. Pre-June `oauth.json`
 requires the [2026.9.5 bridge upgrade](/install/updating#upgrading-very-old-versions).
 
 ## Daybreak alias migration
@@ -350,14 +350,14 @@ specific model ID and Access program available to your account. Start with
 a read-only inventory.
 
 ```bash
-aurotrone doctor --lint --only openai/daybreak-alias-retirement
+max doctor --lint --only openai/daybreak-alias-retirement
 ```
 
 Use a JSON mapping with `--fix --replace-model`. For example, **only if your
 account supports this model and Blue Access**:
 
 ```bash
-aurotrone doctor --fix --replace-model '{"from":"openai/gpt-daybreak-blue-latest","to":"openai/gpt-6.1-sol","accessProgram":"daybreak_blue"}'
+max doctor --fix --replace-model '{"from":"openai/gpt-daybreak-blue-latest","to":"openai/gpt-6.1-sol","accessProgram":"daybreak_blue"}'
 ```
 
 Repeat `--replace-model` for Red if needed. Both references must use the

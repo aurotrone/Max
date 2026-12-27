@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 
 type Trigger =

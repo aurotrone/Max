@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   readCliTranscriptRunMetadata,
   resolveCliTranscriptResumeStart,
@@ -58,7 +58,7 @@ export function resolveResetWindowStart(entries: SessionEntry[]): number {
 }
 
 function stoppedPromptKey(message: object): string | undefined {
-  const abort = asOptionalRecord(asOptionalRecord(message)?.aurotroneAbort);
+  const abort = asOptionalRecord(asOptionalRecord(message)?.maxAbort);
   return abort?.aborted === true && typeof abort.runId === "string"
     ? buildRunUserTurnIdempotencyKey(abort.runId)
     : undefined;

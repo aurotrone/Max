@@ -1,10 +1,10 @@
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
 import {
   formatMemoryIndexRebuildGuidance,
   readMemorySearchManagerStatus,
   resolveMemoryIndexIdentityDiagnostic,
   type MemoryEmbeddingProbeResult,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   defaultRuntime,
   formatCliJsonFailure,
@@ -13,20 +13,20 @@ import {
   shortenHomePath,
   theme,
   withProgress,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+} from "max/plugin-sdk/memory-core-host-runtime-cli";
 import {
   resolveMemorySearchConfig,
   resolveMemorySearchIndexConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-runtime-core";
 import {
   resolveMemoryFtsState,
   resolveMemoryVectorState,
-} from "aurotrone/plugin-sdk/memory-core-host-status";
-import { formatByteSize } from "aurotrone/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/memory-core-host-status";
+import { formatByteSize } from "max/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { terminalText } from "max/plugin-sdk/terminal-safe-text";
 import {
   readSelectedMemoryProviderStatus,
   resolveForeignMemorySlotOwner,
@@ -82,11 +82,11 @@ function formatMemoryIndexIdentityWarning(
 }
 async function runSelectedMemoryProviderStatus(
   opts: MemoryCommandOptions,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   owner: string,
 ) {
   if (opts.deep || opts.index) {
-    const message = `memory status --deep and --index inspect Memory Core's own index, but plugins.slots.memory selects "${owner}". Run "aurotrone memory index" to maintain the Memory Core sidecar index.`;
+    const message = `memory status --deep and --index inspect Memory Core's own index, but plugins.slots.memory selects "${owner}". Run "max memory index" to maintain the Memory Core sidecar index.`;
     defaultRuntime.error(terminalText`${message}`);
     if (opts.json) {
       defaultRuntime.writeJson(formatCliJsonFailure(message));

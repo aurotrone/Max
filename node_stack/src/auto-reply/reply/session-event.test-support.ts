@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import type { TestContext } from "vitest";
 import {
   applyEmbeddedToolGrant,
@@ -10,21 +10,21 @@ import { createEmbeddedRunProgressController } from "../../agents/embedded-agent
 import { createAgentHarnessHostCapabilities } from "../../agents/harness/host-capability.js";
 import { resolveAttemptWorkspaceSandbox } from "../../agents/workspace-sandbox.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { recordSessionStateEventAsync } from "../../sessions/session-state-events.js";
 import { projectToolGrant, isExactToolGrant, toolGrantNames } from "../../shared/tool-grant.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 
 export async function configureEventState(
-  state: AurotroneTestState,
-  overrides: Partial<AurotroneConfig> = {},
+  state: MaxTestState,
+  overrides: Partial<MaxConfig> = {},
 ) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { main: { workspace: state.workspaceDir } },
       defaults: createReplyAgentDefaults(state.workspaceDir),
@@ -35,7 +35,7 @@ export async function configureEventState(
   };
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   return config;
 }
 
@@ -68,9 +68,9 @@ export async function startEmbeddedTurn(params: RunEmbeddedAgentParams, label: s
 export function runEventFixture(
   label: string,
   onTestFinished: TestContext["onTestFinished"],
-  run: (state: AurotroneTestState) => Promise<void>,
+  run: (state: MaxTestState) => Promise<void>,
 ) {
-  const work = withAurotroneTestState({ label, env: { AUROTRONE_TEST_FAST: "0" } }, run);
+  const work = withMaxTestState({ label, env: { MAX_TEST_FAST: "0" } }, run);
   onTestFinished(async () => {
     await Promise.allSettled([work]);
   });
@@ -100,7 +100,7 @@ export function buildEventToolRunContext(params: RunEmbeddedAgentParams) {
 export async function openEventToolHost(
   params: RunEmbeddedAgentParams,
   label: string,
-  options: { includeAurotroneTools?: boolean } = {},
+  options: { includeMaxTools?: boolean } = {},
 ) {
   const admittedRunContext = await startEmbeddedTurn(params, label);
   const { permissionMode, sessionRoot } = admittedRunContext.executionGrant ?? {};
@@ -137,7 +137,7 @@ export async function openEventToolHost(
       messageProvider: params.messageProvider,
       agentAccountId: params.agentAccountId,
     },
-    pluginId: "aurotrone",
+    pluginId: "max",
   });
   const createToolSurface = expectDefined(
     host.capabilities.createToolSurface,
@@ -161,7 +161,7 @@ export async function openEventToolHost(
         ...construction.codingToolConstructionPlan,
         includeShellTools: false,
         includeChannelTools: false,
-        includeAurotroneTools: options.includeAurotroneTools === true,
+        includeMaxTools: options.includeMaxTools === true,
         includePluginTools: false,
       },
     }),

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { stableStringify } from "@max/normalization-core";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   assertStableProviderPrefix,
@@ -27,8 +27,8 @@ import { resolveActiveReplyOperationForSessionId } from "../sessions/session-con
 import { steerSessionControllerOperation } from "../sessions/session-controller.steer.js";
 import { bindUserTurnPromptReactionSource } from "../sessions/user-turn-transcript-admission.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { bindSessionMcpRuntimeTestScheduler } from "./agent-bundle-mcp-manager.test-support.js";
 import { disposeAllSessionMcpRuntimes, peekSessionMcpRuntime } from "./agent-bundle-mcp-tools.js";
@@ -104,14 +104,14 @@ it.for(cases)(
   { timeout: PROMPT_CACHE_TEST_TIMEOUT_MS },
   async ([api, provider, model, route], { signal, onTestFinished }) => {
     const responses = api === "openai-responses";
-    const journey = withAurotroneTestState({ label: `prompt-cache-${route}` }, async (state) => {
+    const journey = withMaxTestState({ label: `prompt-cache-${route}` }, async (state) => {
       await bindSessionMcpRuntimeTestScheduler();
       const mcp = await startPromptCacheMcpServer(signal);
       try {
         const pluginDir = state.path("cache-plugin");
         await fs.mkdir(pluginDir, { recursive: true });
         await fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           JSON.stringify({
             id: "cache-proof",
             activation: { onStartup: true },
@@ -158,7 +158,7 @@ it.for(cases)(
           agentId: "main",
           sessionId,
           sessionKey,
-          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const host = getAiTransportHost();
@@ -331,7 +331,7 @@ it.for(cases)(
             }
             if (turn === 7) {
               clearEmbeddedSessionPromptStates([sessionId]);
-              await closeAurotroneAgentDatabasesAsync(state.stateDir);
+              await closeMaxAgentDatabasesAsync(state.stateDir);
             }
             const runId = `${sessionId}-turn-${turn}`;
             const provenance =
@@ -420,7 +420,7 @@ it.for(cases)(
                 config,
                 provider,
                 model,
-                agentHarnessRuntimeOverride: "aurotrone",
+                agentHarnessRuntimeOverride: "max",
                 modelSelectionLocked: true,
                 codeModeOverride: false,
                 thinkLevel: "off",
@@ -547,12 +547,12 @@ it.for(cases)(
               item.includes("visible turn 5"),
             );
             const firstTurnIndex = previous.prefix.history[firstUserIndex - 1]?.includes(
-              "Aurotrone runtime context:",
+              "Max runtime context:",
             )
               ? firstUserIndex - 1
               : firstUserIndex;
             const retainedTurnIndex = previous.prefix.history[retainedUserIndex - 1]?.includes(
-              "Aurotrone runtime context:",
+              "Max runtime context:",
             )
               ? retainedUserIndex - 1
               : retainedUserIndex;

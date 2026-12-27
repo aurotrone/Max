@@ -1,7 +1,7 @@
 import {
   asDateTimestampMs,
   parseStrictNonNegativeInteger,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 
 export function hasMultipleHardlinks(raw: string): boolean {
   const linkCount = parseStrictNonNegativeInteger(raw);

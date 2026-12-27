@@ -1,11 +1,11 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeOptionalAgentRuntimeId } from "../../../agents/agent-runtime-id.js";
 import { tryResolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
 import {
   inheritLegacyDefaultAgentId,
   tryGetLegacyDefaultAgentId,
 } from "../../../config/legacy.default-agent-owner.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { ensureRecord } from "../../../config/legacy.shared.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import {
@@ -21,7 +21,7 @@ import {
 type MutableRecord = Record<string, unknown>;
 
 function resolvePolicyOwner(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   target: CronCodexRuntimePolicyTarget;
 }): { owner: MutableRecord; path: string; agentId: string } | undefined {
   const root = isRecord(params.cfg) ? params.cfg : {};
@@ -68,11 +68,11 @@ function resolvePolicyOwner(params: {
 }
 
 export function repairCronCodexRuntimePolicies(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   targets: ReadonlyArray<CronCodexRuntimePolicyTarget>;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
 }): {
-  config: AurotroneConfigWithLegacyRoster;
+  config: MaxConfigWithLegacyRoster;
   changes: string[];
   warnings: string[];
   blockedTargets: CronCodexRuntimePolicyTarget[];
@@ -147,7 +147,7 @@ export function repairCronCodexRuntimePolicies(params: {
 }
 
 export function planCronCodexRefRewriteAgainstPersistedConfig(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   targets: ReadonlyArray<CronCodexRuntimePolicyTarget>;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
   resolveFinalModelRef?: (input: { modelRef: string; agentId: string }) => ModelRefRepair;

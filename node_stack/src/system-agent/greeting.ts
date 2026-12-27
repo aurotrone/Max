@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SystemAgentChatQuestion } from "../../packages/gateway-protocol/src/index.js";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import { CONFIG_AUDIT_SCOPE, type ConfigAuditRecord } from "../config/io.audit.js";
@@ -232,7 +232,7 @@ function normalizeGreetingText(text: string): string | null {
 }
 
 export const SYSTEM_AGENT_EXTERNAL_EDIT_ALERT =
-  "Heads up: the config was edited outside Aurotrone while I was away — open History to review it.";
+  "Heads up: the config was edited outside Max while I was away — open History to review it.";
 
 function withHostOwnedAlerts(text: string, facts: SystemAgentGreetingFacts): string {
   if (!facts.recentExternalEdit) {
@@ -445,7 +445,7 @@ export function buildSystemAgentGreetingQuestion(
 ): SystemAgentChatQuestion {
   const exceptional: SystemAgentChatQuestion["options"] = [];
   if (!overview.config.exists) {
-    exceptional.push({ label: "Set up Aurotrone", reply: "setup" });
+    exceptional.push({ label: "Set up Max", reply: "setup" });
   } else if (!overview.config.valid) {
     exceptional.push({ label: "Inspect config", reply: "doctor" });
   } else if (!overview.defaultModel) {

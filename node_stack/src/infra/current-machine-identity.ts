@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
-export const PROCESS_MACHINE_IDENTITY_KEY = "aurotrone.processMachineIdentity";
+export const PROCESS_MACHINE_IDENTITY_KEY = "max.processMachineIdentity";
 
 export function readProcessMachineIdentity(): string | null {
   // SAFETY: Only this owner publishes the fact; new workers inherit its structured clone.
@@ -47,7 +47,7 @@ function probeMachineIdentity(): string | null {
     if (!identity || /^0+$/u.test(identity.replaceAll("-", ""))) {
       return null;
     }
-    return createHmac("sha256", "aurotrone:state-lease-process-owner:machine:v1")
+    return createHmac("sha256", "max:state-lease-process-owner:machine:v1")
       .update(`${process.platform}\0${identity}`)
       .digest("hex");
   } catch {

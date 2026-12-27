@@ -93,7 +93,7 @@ suite.define(() => {
         }
         expect.soft(await details.isVisible()).toBe(false);
         const facts = () => detail.locator("dt").allTextContents();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("whatsapp-initial-status-audit");
           const frame = await takeControlUiScreenshotFrame(page, detail, [detail], {
             elements: [detail],

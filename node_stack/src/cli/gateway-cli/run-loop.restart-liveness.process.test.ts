@@ -92,7 +92,7 @@ function startFixture(
   persistMs = "",
   blockAfterCustody = "",
 ) {
-  const directory = fixtures.make("aurotrone-restart-liveness-");
+  const directory = fixtures.make("max-restart-liveness-");
   const home = fs.mkdtempSync(path.join(directory, "home-"));
   const pendingClose = closeFailure === "pending" || closeFailure === "retained";
   const bin = pendingClose ? fs.mkdtempSync(path.join(directory, "bin-")) : "";
@@ -106,7 +106,7 @@ function startFixture(
   const faultPath = path.join(directory, "startup-fault");
   const logFile = path.join(directory, "gateway.jsonl");
   const stateDir = path.join(directory, "state");
-  const configPath = path.join(directory, "aurotrone.json");
+  const configPath = path.join(directory, "max.json");
   fs.writeFileSync(configPath, JSON.stringify({ logging: { level: "info", file: logFile } }));
   if (initialFailure) {
     fs.writeFileSync(faultPath, "refuse");
@@ -128,10 +128,10 @@ function startFixture(
         PATH: pendingClose ? `${bin}${path.delimiter}${process.env.PATH ?? ""}` : process.env.PATH,
         HOME: home,
         TMPDIR: directory,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_NO_RESPAWN: "1",
-        ...(pendingClose ? { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway.test" } : {}),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_NO_RESPAWN: "1",
+        ...(pendingClose ? { MAX_LAUNCHD_LABEL: "ai.max.gateway.test" } : {}),
         NODE_DISABLE_COMPILE_CACHE: "1",
         TSX_DISABLE_CACHE: "1",
         ESBUILD_WORKER_THREADS: "0",
@@ -213,7 +213,7 @@ describe("runGatewayLoop failed-restart process lifetime", { timeout: 60_000 }, 
       expect(fixture.output()).not.toContain("loop-returned:");
     } else {
       expect(bundle.evidence.shutdown.step).toBe("gateway-server-close");
-      const successor = await beginGatewayBootLifecycle({ AUROTRONE_STATE_DIR: fixture.stateDir });
+      const successor = await beginGatewayBootLifecycle({ MAX_STATE_DIR: fixture.stateDir });
       expect(successor.restartResumeWindow).toBeDefined();
       expect(successor.previousCrash?.reason).toBe(
         `${stop ? "stop (SIGTERM)" : "restart (SIGUSR2)"}; ${reason}`,
@@ -311,16 +311,16 @@ describe("gateway run stop before the run loop owns signals", { timeout: 60_000 
   posixIt.each(["SIGTERM", "SIGINT", "SIGHUP"] as const)(
     "releases startup custody and exits with the %s status",
     async (signal) => {
-      const directory = fixtures.make("aurotrone-startup-stop-");
-      const configPath = path.join(directory, "aurotrone.json");
+      const directory = fixtures.make("max-startup-stop-");
+      const configPath = path.join(directory, "max.json");
       fs.writeFileSync(configPath, "{}");
       const env = {
         PATH: process.env.PATH,
         HOME: fs.mkdtempSync(path.join(directory, "home-")),
         TMPDIR: directory,
-        AUROTRONE_STATE_DIR: path.join(directory, "state"),
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_NO_RESPAWN: "1",
+        MAX_STATE_DIR: path.join(directory, "state"),
+        MAX_CONFIG_PATH: configPath,
+        MAX_NO_RESPAWN: "1",
         NODE_DISABLE_COMPILE_CACHE: "1",
         TSX_DISABLE_CACHE: "1",
         ESBUILD_WORKER_THREADS: "0",

@@ -97,8 +97,8 @@ vi.mock("../harness/runtime-plugin.js", () => ({
 
 vi.mock("../harness/selection.js", () => ({
   selectAgentHarness: vi.fn(() => ({
-    id: "aurotrone",
-    label: "Aurotrone",
+    id: "max",
+    label: "Max",
     supports: () => ({ supported: true }),
     runAttempt: vi.fn(),
   })),
@@ -123,7 +123,7 @@ vi.mock("./compaction-runtime-preparation.js", async (importOriginal) => ({
       plan: { selectedAuthMode: "api-key" },
       attempts: [{ kind: "direct", plan: { selectedAuthMode: "api-key" } }],
     },
-    selectedPreparedHarness: { id: "aurotrone" },
+    selectedPreparedHarness: { id: "max" },
     providerUsesProfileScopedModelMetadata: false,
   })),
 }));
@@ -175,7 +175,7 @@ function createPreparedModelRuntime(config: Record<string, unknown>) {
   return {
     agentDir: "/tmp/agents/main/agent",
     config,
-    workspaceDir: "/tmp/aurotrone-model-resolution",
+    workspaceDir: "/tmp/max-model-resolution",
     pluginRegistry: {},
     configuredRuntimeModels: [],
     findConfiguredRuntimeModel: () => undefined,
@@ -417,7 +417,7 @@ describe("embedded model resolution consistency", () => {
     const capability = {
       provider: PROVIDER,
       modelId: STATIC_MODEL_ID,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       route: { api: staticCatalogModel.api, baseUrl: staticCatalogModel.baseUrl },
       compat: {
         supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
@@ -428,7 +428,7 @@ describe("embedded model resolution consistency", () => {
       resolvePreparedModelThinkingCompat({
         capability,
         model: staticCatalogModel,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       }),
     ).toEqual(capability.compat);
   });
@@ -471,12 +471,12 @@ describe("embedded model resolution consistency", () => {
     {
       name: "model",
       model: { ...staticCatalogModel, id: "hook-rerouted-model" },
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     },
     {
       name: "physical route",
       model: { ...staticCatalogModel, baseUrl: "https://other.example/v1" },
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     },
     {
       name: "agent harness",
@@ -490,7 +490,7 @@ describe("embedded model resolution consistency", () => {
         capability: {
           provider: PROVIDER,
           modelId: STATIC_MODEL_ID,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           route: { api: staticCatalogModel.api, baseUrl: staticCatalogModel.baseUrl },
           compat: { supportedReasoningEfforts: ["max"] },
         },

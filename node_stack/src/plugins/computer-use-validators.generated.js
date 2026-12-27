@@ -581,7 +581,7 @@ var External = [
     /(^action$|^executionId$|^browserRef$|^pageRef$|^dialogAction$|^dialogRef$|^promptText$|^deliveryMode$)/u,
     /(^action$|^executionId$|^browserRef$|^pageRef$|^dialogAction$|^dialogRef$|^deliveryMode$)/u,
     /(^action$|^executionId$|^browserRef$|^pageRef$|^observationId$|^elementRef$|^resourceHandles$)/u,
-    /^aurotrone:computer-resource:v1:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+    /^max:computer-resource:v1:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
     /(^action$|^executionId$|^browserRef$|^pageRef$|^observationId$|^elementRef$)/u,
     /(^action$|^executionId$|^browserRef$|^pageRef$|^observationId$|^pointerAction$|^inputRoute$|^elementRef$|^x$|^y$|^destinationElementRef$|^toX$|^toY$|^deltaX$|^deltaY$)/u,
     /(^action$|^executionId$|^reason$)/u,

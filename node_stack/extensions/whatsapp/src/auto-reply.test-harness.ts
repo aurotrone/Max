@@ -7,14 +7,14 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resetInboundDedupe } from "aurotrone/plugin-sdk/reply-runtime";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resetInboundDedupe } from "max/plugin-sdk/reply-runtime";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { mockPinnedHostnameResolution } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, vi, type Mock } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { createWhatsAppTestChannelRuntime } from "./auto-reply/channel-runtime.test-support.js";
@@ -68,7 +68,7 @@ type MockSessionSocket = {
 };
 
 const TEST_NET_IP = "93.184.216.34";
-const WEB_AUTO_REPLY_SOCKETS_KEY = Symbol.for("aurotrone:webAutoReplySessionSockets");
+const WEB_AUTO_REPLY_SOCKETS_KEY = Symbol.for("max:webAutoReplySessionSockets");
 
 function getSessionSockets(): MockSessionSocket[] {
   const store = globalThis as Record<PropertyKey, unknown>;
@@ -125,7 +125,7 @@ function resetWebAutoReplySessionSockets() {
 }
 
 // mock-isolation: The WhatsApp socket fixture supplies model replies and run activity without the process-wide agent runtime.
-vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-runtime", () => ({
   abortEmbeddedAgentRun: vi.fn().mockReturnValue(false),
   appendCronStyleCurrentTimeLine: (text: string) => text,
   isEmbeddedAgentRunActive: vi.fn().mockReturnValue(false),
@@ -143,8 +143,8 @@ async function rmDirWithRetries(
   dir: string,
   opts?: { attempts?: number; delayMs?: number },
 ): Promise<void> {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const attempts = opts?.attempts ?? 10;
   const delayMs = opts?.delayMs ?? 5;
   try {
@@ -185,7 +185,7 @@ let tempHomeId = 0;
 
 export function installWebAutoReplyTestHomeHooks() {
   beforeAll(async () => {
-    tempHomeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-web-home-suite-"));
+    tempHomeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-web-home-suite-"));
   });
 
   beforeEach(async () => {
@@ -197,8 +197,8 @@ export function installWebAutoReplyTestHomeHooks() {
   });
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     process.env.HOME = previousHome;
     tempHome = undefined;
   });
@@ -215,7 +215,7 @@ export function installWebAutoReplyTestHomeHooks() {
 export async function makeSessionStore(
   entries: Record<string, unknown> = {},
 ): Promise<{ storePath: string; cleanup: () => Promise<void> }> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-session-"));
   const storePath = path.join(dir, "sessions.json");
   await fs.writeFile(storePath, JSON.stringify(entries));
   const cleanup = async () => {

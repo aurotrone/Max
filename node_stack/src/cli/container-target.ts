@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { isIP } from "node:net";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getPrimaryCommand, rewriteUpdateFlagArgv } from "./argv.js";
 import { scanCliRootOptions } from "./root-option-scan.js";
 import { takeCliRootOptionValue } from "./root-option-value.js";
@@ -9,7 +9,7 @@ import { resolveSubprocessExitCode } from "./subprocess-exit-code.js";
 
 const CONTAINER_RUNTIMES = ["podman", "docker"] as const;
 
-const CONTAINER_ALLOW_LOOPBACK_PROXY_URL_ENV = "AUROTRONE_CONTAINER_ALLOW_LOOPBACK_PROXY_URL";
+const CONTAINER_ALLOW_LOOPBACK_PROXY_URL_ENV = "MAX_CONTAINER_ALLOW_LOOPBACK_PROXY_URL";
 const CONTAINER_RUNTIME_PROBE_TIMEOUT_MS = 10_000;
 
 export function parseCliContainerArgs(
@@ -41,7 +41,7 @@ export function resolveCliContainerTarget(
   if (!parsed.ok) {
     throw new Error(parsed.error);
   }
-  return parsed.container ?? normalizeOptionalString(env.AUROTRONE_CONTAINER) ?? null;
+  return parsed.container ?? normalizeOptionalString(env.MAX_CONTAINER) ?? null;
 }
 
 function assertContainerProxyUrlIsReachable(proxyUrl: string): void {
@@ -53,7 +53,7 @@ function assertContainerProxyUrlIsReachable(proxyUrl: string): void {
     return;
   }
   throw new Error(
-    `AUROTRONE_PROXY_URL=${redactProxyUrlForMessage(proxyUrl)} is loopback; 127.0.0.1 inside a container points at the container, not the host. ` +
+    `MAX_PROXY_URL=${redactProxyUrlForMessage(proxyUrl)} is loopback; 127.0.0.1 inside a container points at the container, not the host. ` +
       `Use a container-reachable proxy address, or set ${CONTAINER_ALLOW_LOOPBACK_PROXY_URL_ENV}=1 if this is intentional.`,
   );
 }
@@ -98,7 +98,7 @@ function redactProxyUrlForMessage(raw: string): string {
 export function maybeRunCliInContainer(
   argv: string[],
 ): { handled: true; exitCode: number } | { handled: false; argv: string[] } {
-  if (process.env.AUROTRONE_CLI_CONTAINER_BYPASS === "1") {
+  if (process.env.MAX_CLI_CONTAINER_BYPASS === "1") {
     return { handled: false, argv };
   }
 
@@ -106,17 +106,17 @@ export function maybeRunCliInContainer(
   if (!parsed.ok) {
     throw new Error(parsed.error);
   }
-  const containerName = parsed.container ?? normalizeOptionalString(process.env.AUROTRONE_CONTAINER);
+  const containerName = parsed.container ?? normalizeOptionalString(process.env.MAX_CONTAINER);
   if (!containerName) {
     return { handled: false, argv: parsed.argv };
   }
-  const invocationArgv = ["node", "aurotrone", ...parsed.argv.slice(2)];
+  const invocationArgv = ["node", "max", ...parsed.argv.slice(2)];
   if (
     getPrimaryCommand(invocationArgv) === "update" ||
     rewriteUpdateFlagArgv(invocationArgv) !== invocationArgv
   ) {
     throw new Error(
-      "aurotrone update is not supported with --container; rebuild or restart the container image instead.",
+      "max update is not supported with --container; rebuild or restart the container image instead.",
     );
   }
 
@@ -140,31 +140,31 @@ export function maybeRunCliInContainer(
   const runningContainer = expectDefined(matches[0], "matches capture group 0");
   const containerArgs = parsed.argv.slice(2);
   const envFlag = runningContainer === "docker" ? "-e" : "--env";
-  const proxyUrl = normalizeOptionalString(process.env.AUROTRONE_PROXY_URL);
+  const proxyUrl = normalizeOptionalString(process.env.MAX_PROXY_URL);
   if (proxyUrl) {
     assertContainerProxyUrlIsReachable(proxyUrl);
   }
-  const proxyEnvArgs = proxyUrl ? [envFlag, `AUROTRONE_PROXY_URL=${proxyUrl}`] : [];
+  const proxyEnvArgs = proxyUrl ? [envFlag, `MAX_PROXY_URL=${proxyUrl}`] : [];
   const execArgs = [
     "exec",
     "-i",
     ...(process.stdin.isTTY && process.stdout.isTTY ? ["-t"] : []),
     envFlag,
-    `AUROTRONE_CONTAINER_HINT=${containerName}`,
+    `MAX_CONTAINER_HINT=${containerName}`,
     envFlag,
-    "AUROTRONE_CLI_CONTAINER_BYPASS=1",
+    "MAX_CLI_CONTAINER_BYPASS=1",
     ...proxyEnvArgs,
     containerName,
-    "aurotrone",
+    "max",
     ...containerArgs,
   ];
   const next = { ...process.env };
-  delete next.AUROTRONE_PROFILE;
-  delete next.AUROTRONE_GATEWAY_PORT;
-  delete next.AUROTRONE_GATEWAY_URL;
-  delete next.AUROTRONE_GATEWAY_TOKEN;
-  delete next.AUROTRONE_GATEWAY_PASSWORD;
-  next.AUROTRONE_CONTAINER = "";
+  delete next.MAX_PROFILE;
+  delete next.MAX_GATEWAY_PORT;
+  delete next.MAX_GATEWAY_URL;
+  delete next.MAX_GATEWAY_TOKEN;
+  delete next.MAX_GATEWAY_PASSWORD;
+  next.MAX_CONTAINER = "";
   const result = spawnSync(runningContainer, execArgs, { stdio: "inherit", env: next });
   if (result.error) {
     throw result.error;

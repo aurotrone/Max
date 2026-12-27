@@ -2,7 +2,7 @@
 name: facetime
 description: "Inspect FaceTime internal stages, place an approved call to a configured owner handle, and request hangup through facetime_call."
 metadata:
-  { "aurotrone": { "emoji": "📞", "requires": { "config": ["plugins.entries.facetime.enabled"] } } }
+  { "max": { "emoji": "📞", "requires": { "config": ["plugins.entries.facetime.enabled"] } } }
 allowed-tools: facetime_call
 ---
 
@@ -14,7 +14,7 @@ Use only `facetime_call`. Do not use shell commands or another call tool.
   returned fields as internal stages. Never infer that a remote participant
   answered, heard audio, or can hear audio from readiness flags.
 - Use `initiate_call` only for the exact owner handle the user requested.
-  Default to `audio`; use `video` only on an explicit request. Aurotrone obtains
+  Default to `audio`; use `video` only on an explicit request. Max obtains
   one-shot approval before dialing.
 - Report only the returned `pending` or `ringing` state. Do not invent a later
   carrier state.

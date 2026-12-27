@@ -6,15 +6,15 @@ import { createReadonlySessionHistoryReader } from "../../gateway/session-histor
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
-  AurotroneAgentDatabaseReadOnlyScope,
-  withScopedAurotroneAgentDatabaseReadOnly,
-} from "../../state/aurotrone-agent-db-readonly-scope.js";
+  MaxAgentDatabaseReadOnlyScope,
+  withScopedMaxAgentDatabaseReadOnly,
+} from "../../state/max-agent-db-readonly-scope.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -47,7 +47,7 @@ async function seedHistory(sessionId: string) {
     sessionKey: `agent:main:${sessionId}`,
   };
   await seedTranscript(scope);
-  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  const database = openMaxAgentDatabase({ agentId: scope.agentId, env: scope.env });
   return { scope, database };
 }
 
@@ -101,7 +101,7 @@ function observeQueries(nativeDb: ReturnType<typeof requireNativeSqliteDatabase>
 }
 
 function readHistoryWithQueryPlans(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: SessionTranscriptReadScope,
 ) {
   const nativeDb = requireNativeSqliteDatabase(database.db);
@@ -209,12 +209,12 @@ it.each([false, true])(
       eventId: "pending-result",
       message: {
         ...makeAgentAssistantMessage({
-          provider: "aurotrone",
+          provider: "max",
           model: "automation-result",
           content: [{ type: "text", text: "Required background result" }],
         }),
         excludeFromContext: true,
-        aurotroneModelPlacement: "pending",
+        maxModelPlacement: "pending",
       },
     });
     await persistHistory(scope, [
@@ -289,7 +289,7 @@ it.each([false, true])(
       );
     } finally {
       observed.restore();
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       nativeJson.close();
     }
   },
@@ -298,7 +298,7 @@ it.each([false, true])(
 it("reads only appended metadata for a warm marker-heavy page and quoted messages", async () => {
   const { scope, database } = await seedHistory("incremental-history");
   insertSyntheticHistory(database, scope.sessionId, 2_000, true);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (writeDatabase) => clearHistoryNavigation(writeDatabase, scope.sessionId),
     { agentId: database.agentId, path: database.path },
   );
@@ -307,7 +307,7 @@ it("reads only appended metadata for a warm marker-heavy page and quoted message
     transcript: { ...scope, sessionFile: scope.sessionKey, storePath: database.path },
     database: { agentId: database.agentId, path: database.path },
   };
-  const owner = new AurotroneAgentDatabaseReadOnlyScope();
+  const owner = new MaxAgentDatabaseReadOnlyScope();
   const reader = createReadonlySessionHistoryReader(target);
   const readPage = () =>
     owner.run(target.database, () =>
@@ -330,7 +330,7 @@ it("reads only appended metadata for a warm marker-heavy page and quoted message
       }),
     ]);
     const retained = owner.run(target.database, () =>
-      withScopedAurotroneAgentDatabaseReadOnly(({ db }) => db, target.database),
+      withScopedMaxAgentDatabaseReadOnly(({ db }) => db, target.database),
     );
     if (!retained.found) {
       throw new Error("Expected the retained history reader");

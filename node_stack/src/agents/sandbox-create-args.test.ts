@@ -13,8 +13,8 @@ describe("buildSandboxCreateArgs", () => {
 
   function createSandboxConfig(overrides: Partial<SandboxDockerConfig>): SandboxDockerConfig {
     return {
-      image: "aurotrone-sandbox:trixie-slim",
-      containerPrefix: "aurotrone-sbx-",
+      image: "max-sandbox:trixie-slim",
+      containerPrefix: "max-sbx-",
       workdir: "/workspace",
       readOnlyRoot: false,
       tmpfs: [],
@@ -30,7 +30,7 @@ describe("buildSandboxCreateArgs", () => {
     labels?: Record<string, string>,
   ) {
     return buildSandboxCreateArgs({
-      name: "aurotrone-sbx-test",
+      name: "max-sbx-test",
       cfg,
       scopeKey: "main",
       bindSourceRoots,
@@ -75,24 +75,24 @@ describe("buildSandboxCreateArgs", () => {
       env: { LANG: "C.UTF-8" },
     });
 
-    const { argv: args, env } = build(cfg, undefined, { "aurotrone.sandboxBrowser": "1" });
+    const { argv: args, env } = build(cfg, undefined, { "max.sandboxBrowser": "1" });
 
     expect(args[0]).toBe("create");
     expectFlags(args, {
-      "--name": ["aurotrone-sbx-test"],
+      "--name": ["max-sbx-test"],
       "--label": [
-        "aurotrone.sandbox=1",
-        "aurotrone.sessionKey=main",
-        "aurotrone.createdAtMs=1700000000000",
-        `aurotrone.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`,
-        "aurotrone.sandboxBrowser=1",
+        "max.sandbox=1",
+        "max.sessionKey=main",
+        "max.createdAtMs=1700000000000",
+        `max.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`,
+        "max.sandboxBrowser=1",
       ],
       "--network": ["none"],
       "--security-opt": ["no-new-privileges"],
     });
     expect(args).toContain("--read-only");
     expect(args).not.toContain("--env");
-    expect(env).toEqual({ LANG: "C.UTF-8", AUROTRONE_CLI: "1" });
+    expect(env).toEqual({ LANG: "C.UTF-8", MAX_CLI: "1" });
   });
 
   it.each([
@@ -105,7 +105,7 @@ describe("buildSandboxCreateArgs", () => {
     [{ cpus: 1.5 }, "--cpus", ["1.5"]],
     [{ gpus: "device=GPU-123" }, "--gpus", ["device=GPU-123"]],
     [{ seccompProfile: "/tmp/seccomp.json" }, "--security-opt", ["seccomp=/tmp/seccomp.json"]],
-    [{ apparmorProfile: "aurotrone-sandbox" }, "--security-opt", ["apparmor=aurotrone-sandbox"]],
+    [{ apparmorProfile: "max-sandbox" }, "--security-opt", ["apparmor=max-sandbox"]],
     [{ dns: ["1.1.1.1"] }, "--dns", ["1.1.1.1"]],
     [{ extraHosts: ["internal.service:10.0.0.5"] }, "--add-host", ["internal.service:10.0.0.5"]],
     [

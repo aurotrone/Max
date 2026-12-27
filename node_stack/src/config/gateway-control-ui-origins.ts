@@ -1,9 +1,9 @@
 import { resolveGatewayPublicOrigin } from "./gateway-public-origin.js";
 import { DEFAULT_GATEWAY_PORT } from "./paths.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function resolveControlUiAllowedOrigins(
-  config: Pick<AurotroneConfig, "gateway"> | undefined,
+  config: Pick<MaxConfig, "gateway"> | undefined,
 ): string[] {
   const configured = config?.gateway?.controlUi?.allowedOrigins;
   if (configured !== undefined) {
@@ -58,7 +58,7 @@ export function buildDefaultControlUiAllowedOrigins(params: {
 }
 
 export function ensureControlUiAllowedOriginsForNonLoopbackBind(
-  config: AurotroneConfig,
+  config: MaxConfig,
   opts?: {
     requireControlUiEnabled?: boolean;
     runtimeBind?: unknown;
@@ -66,7 +66,7 @@ export function ensureControlUiAllowedOriginsForNonLoopbackBind(
     isContainerEnvironment?: () => boolean;
   },
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   seededOrigins: string[] | null;
   bind: GatewayNonLoopbackBindMode | null;
 } {

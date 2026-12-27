@@ -103,8 +103,8 @@ const REASON_CODE_MESSAGES: Record<string, string> = {
   disabled: "Plugin is disabled in Codex",
   refresh_failed: "Failed to refresh the Codex plugin marketplace",
   auth_required: "Plugin requires additional authentication",
-  already_active: "Plugin is already active in Aurotrone",
-  installed: "Plugin is already installed in Aurotrone",
+  already_active: "Plugin is already active in Max",
+  installed: "Plugin is already installed in Max",
   plugin_install_failed: "Plugin installation failed",
   codex_subscription_required: "Plugin requires an active Codex subscription",
   "not selected for migration": "Skipped because it was not selected for migration",
@@ -145,8 +145,8 @@ function formatItemMessage(item: MigrationItem, mode: FormatMode): string | unde
   if (installation) {
     if (mode === "preview") {
       return item.kind === "skill"
-        ? "Copy Codex skill into Aurotrone"
-        : "Install Codex plugin into Aurotrone";
+        ? "Copy Codex skill into Max"
+        : "Install Codex plugin into Max";
     }
     if (item.status === "migrated") {
       return "Migrated";
@@ -172,7 +172,7 @@ const RESULT_STATUS_GLYPHS: Record<string, string> = {
 export function assertConflictFreePlan(plan: MigrationPlan, providerId: string): void {
   if (plan.summary.conflicts > 0) {
     throw new Error(
-      `Migration has ${formatCount(plan.summary.conflicts, "conflict")}. Re-run with --overwrite after reviewing aurotrone migrate plan ${providerId}.`,
+      `Migration has ${formatCount(plan.summary.conflicts, "conflict")}. Re-run with --overwrite after reviewing max migrate plan ${providerId}.`,
     );
   }
 }
@@ -190,7 +190,7 @@ export function writeApplyResult(
   if (result.backupPath) {
     runtime.log(`Backup: ${result.backupPath}`);
   } else if (!opts.noBackup) {
-    runtime.log("Backup: skipped (no existing Aurotrone state found)");
+    runtime.log("Backup: skipped (no existing Max state found)");
   }
   if (result.reportDir) {
     runtime.log(`Report: ${result.reportDir}`);

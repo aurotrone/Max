@@ -34,7 +34,7 @@ import {
   updateGitRelease,
   runCommandWithTimeout,
 } from "./update-cli-modules.test-support.js";
-import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeMaxPackageFixture } from "./update-cli/update-cli-package.test-support.js";
 import * as channelConfig from "./update-cli/update-command-config.js";
 import * as legacyTarget from "./update-cli/update-command-target.js";
 
@@ -54,15 +54,15 @@ describe("update-cli", () => {
   it.each([
     {
       name: "explicit git package spec",
-      tag: "github:aurotrone/aurotrone#main",
+      tag: "github:max/Max#main",
       packageSpec: undefined,
-      expectedSpec: "github:aurotrone/aurotrone#main",
+      expectedSpec: "github:max/Max#main",
     },
     {
-      name: "AUROTRONE_UPDATE_PACKAGE_SPEC override",
+      name: "MAX_UPDATE_PACKAGE_SPEC override",
       tag: "latest",
-      packageSpec: "http://10.211.55.2:8138/aurotrone-next.tgz",
-      expectedSpec: "http://10.211.55.2:8138/aurotrone-next.tgz",
+      packageSpec: "http://10.211.55.2:8138/max-next.tgz",
+      expectedSpec: "http://10.211.55.2:8138/max-next.tgz",
     },
   ] as const)(
     "forwards $name to the release update owner",
@@ -70,7 +70,7 @@ describe("update-cli", () => {
       const root = await mockPackageInstallAtCaseDir();
       const runRelease = vi.spyOn(release, "runReleaseUpdateCli").mockResolvedValue(undefined);
 
-      await withEnvAsync({ AUROTRONE_UPDATE_PACKAGE_SPEC: packageSpec }, () =>
+      await withEnvAsync({ MAX_UPDATE_PACKAGE_SPEC: packageSpec }, () =>
         updateCommand({ yes: true, tag }),
       );
 
@@ -140,7 +140,7 @@ describe("update-cli", () => {
     },
     {
       option: { fullIntegrityCheck: true },
-      guidance: "aurotrone doctor --fix --full-integrity-check",
+      guidance: "max doctor --fix --full-integrity-check",
     },
   ])("refuses unsupported $option before release preparation", async ({ option, guidance }) => {
     await mockPackageInstallAtCaseDir();
@@ -155,7 +155,7 @@ describe("update-cli", () => {
   });
 
   it("refuses --tag main without replacing the last real update with a failed preview", async () => {
-    mockPackageInstallStatus(createCaseDir("aurotrone-update-main-refusal"));
+    mockPackageInstallStatus(createCaseDir("max-update-main-refusal"));
     const previous = createUpdateRun({ trigger: "cli" });
     finishUpdateRun(previous.runId, { status: "succeeded" });
 
@@ -183,7 +183,7 @@ describe("update-cli", () => {
     expect(packageInstallCommandCall()?.[0]).toBeUndefined();
     expectNoSideEffects(resolveGlobalManager, replaceConfigFile, updateGitRelease);
     expect(defaultRuntime.exit).not.toHaveBeenCalled();
-    expect(getErrorOutput()).toContain("aurotrone update --channel dev");
+    expect(getErrorOutput()).toContain("max update --channel dev");
     expect(await readUpdateRunStatus()).toMatchObject({ lastRun: { runId: previous.runId } });
     const preview = getUpdateRun(requireValue(result?.runId, "preview run ID"));
     expect(preview).toMatchObject({
@@ -197,14 +197,14 @@ describe("update-cli", () => {
   });
 
   it("retains the exact package and launchers for explicit rollback after managed Doctor fails", async () => {
-    const tempDir = tempDirs.make("aurotrone-update-managed-backup-");
+    const tempDir = tempDirs.make("max-update-managed-backup-");
     const { nodeModules, pkgRoot, entryPath } = await setupInstalledPackageAtNodeModules(
       path.join(tempDir, "lib", "node_modules"),
     );
     const candidateVersion = "2026.5.14";
     const packageEntry = path.join(pkgRoot, "dist", "index.js");
     const launcherDir = path.join(tempDir, "bin");
-    const launcherNames = ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"];
+    const launcherNames = ["max", "max.cmd", "max.ps1"];
     await fs.writeFile(packageEntry, "old package entry\n", "utf8");
     await fs.mkdir(launcherDir, { recursive: true });
     await Promise.all(
@@ -237,8 +237,8 @@ describe("update-cli", () => {
     mockNpmGlobalCommands(nodeModules, async (argv, options) => {
       if (argv[0] === "npm" && argv[1] === "i" && argv.includes("--prefix")) {
         const stagePrefix = requireValue(argv[argv.indexOf("--prefix") + 1], "staged prefix");
-        const stageRoot = path.join(stagePrefix, "lib", "node_modules", "aurotrone");
-        await writeAurotronePackageFixture(stageRoot, candidateVersion, {
+        const stageRoot = path.join(stagePrefix, "lib", "node_modules", "max");
+        await writeMaxPackageFixture(stageRoot, candidateVersion, {
           entrySource: "candidate package entry\n",
           inventory: true,
         });
@@ -264,7 +264,7 @@ describe("update-cli", () => {
         );
       }
       const doctorEnv = typeof options === "number" ? undefined : options.env;
-      expect(doctorEnv?.AUROTRONE_CONFIG_PATH).toBe(managedConfig);
+      expect(doctorEnv?.MAX_CONFIG_PATH).toBe(managedConfig);
       backupAtDoctorEntry = await fs
         .readFile(`${managedConfig}.pre-update`, "utf8")
         .catch(() => undefined);
@@ -279,7 +279,7 @@ describe("update-cli", () => {
       pkgRoot,
     });
     let transaction: PackageUpdateTransaction | undefined;
-    const result = await withEnvAsync({ AUROTRONE_CONFIG_PATH: callerConfig }, async () => {
+    const result = await withEnvAsync({ MAX_CONFIG_PATH: callerConfig }, async () => {
       const packageResult = await runPackageInstallUpdate({
         root: pkgRoot,
         installKind: "package",
@@ -288,14 +288,14 @@ describe("update-cli", () => {
         timeoutMs: 30_000,
         startedAt: Date.now(),
         progress: {},
-        managedServiceEnv: { AUROTRONE_CONFIG_PATH: managedConfig },
+        managedServiceEnv: { MAX_CONFIG_PATH: managedConfig },
         validateCandidate: async () => [],
         beforeActivate: async () => {},
         onTransaction: (retained) => {
           transaction = retained;
         },
       });
-      expect(process.env.AUROTRONE_CONFIG_PATH).toBe(callerConfig);
+      expect(process.env.MAX_CONFIG_PATH).toBe(callerConfig);
       return packageResult;
     });
 
@@ -321,7 +321,7 @@ describe("update-cli", () => {
     const rollback = await retained.rollback(assertCurrent);
     expect(rollback.exitCode).toBe(0);
     await retained.complete({ activationVerified: false }, assertCurrent);
-    const doctorStep = result.steps.find((step) => step.name === "aurotrone doctor");
+    const doctorStep = result.steps.find((step) => step.name === "max doctor");
     expect(doctorStep?.exitCode).toBe(1);
     expect(doctorStep?.advisory).toBeUndefined();
     await expect(fs.readFile(path.join(pkgRoot, "package.json"), "utf8")).resolves.toContain(
@@ -341,11 +341,11 @@ describe("update-cli", () => {
     expect(
       (await fs.readdir(nodeModules)).filter((entry) =>
         [
-          ".aurotrone.update-stage-",
-          ".aurotrone.package-backup-",
-          ".aurotrone-package-backup-",
-          ".aurotrone.shim-backup-",
-          ".aurotrone-shim-backup-",
+          ".max.update-stage-",
+          ".max.package-backup-",
+          ".max-package-backup-",
+          ".max.shim-backup-",
+          ".max-shim-backup-",
         ].some((prefix) => entry.startsWith(prefix)),
       ),
     ).toEqual([]);

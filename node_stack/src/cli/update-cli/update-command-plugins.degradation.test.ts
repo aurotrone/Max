@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import * as convergence from "../../commands/doctor/shared/post-core-plugin-convergence.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { withServer } from "../../plugin-sdk/test-helpers/http-test-server.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
@@ -12,7 +12,7 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import * as cohort from "../../plugins/update-cohort.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../secrets/provider-env-vars.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { preparePostCorePluginConfig } from "./update-command-config.js";
 import { updatePluginsAfterCoreUpdate } from "./update-command-plugins.js";
 
@@ -26,7 +26,7 @@ describe("post-core plugin payload degradation", () => {
           undefined,
         ]),
       );
-      await withAurotroneTestState({ label: `post-core-linked-${channel}`, env }, async (state) => {
+      await withMaxTestState({ label: `post-core-linked-${channel}`, env }, async (state) => {
         const pluginId = "llm-task";
         const linkedPath = state.statePath("linked-task");
         const bundledPath = state.statePath("bundled", pluginId);
@@ -35,15 +35,15 @@ describe("post-core plugin payload degradation", () => {
           await state.writeJson(`${directory}/package.json`, {
             name: "@example/llm-task",
             version: "1.0.0",
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           });
-          await state.writeJson(`${directory}/aurotrone.plugin.json`, {
+          await state.writeJson(`${directory}/max.plugin.json`, {
             id: pluginId,
             configSchema: { type: "object" },
           });
           await state.writeText(`${directory}/index.js`, payload);
         }
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           update: { channel },
           plugins: {
             load: { paths: [linkedPath] },
@@ -62,10 +62,10 @@ describe("post-core plugin payload degradation", () => {
         const originalConfig = await fs.readFile(state.configPath, "utf8");
         await withEnvAsync(
           {
-            AUROTRONE_BUNDLED_PLUGINS_DIR: state.statePath("bundled"),
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-            AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_BUNDLED_PLUGINS_DIR: state.statePath("bundled"),
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           },
           async () => {
             await seedInstalledPluginIndex(records, {
@@ -126,7 +126,7 @@ describe("post-core plugin payload degradation", () => {
     ["config-read-include", "error", "config-read-failed"],
     ["authority", undefined, undefined],
   ] as const)("reports %s with update status=%s", async (failure, status, reason) => {
-    await withAurotroneTestState({ label: `post-core-plugins-${failure}` }, async (state) => {
+    await withMaxTestState({ label: `post-core-plugins-${failure}` }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       const refusal = new Error("original updater authority refused");
       const retained = failure === "retained-aurohub";
@@ -285,7 +285,7 @@ describe("post-core plugin payload degradation", () => {
               expect.objectContaining({
                 pluginId: "fixture",
                 reason: "plugin-target-unavailable",
-                guidance: ["aurotrone plugins update fixture"],
+                guidance: ["max plugins update fixture"],
               }),
             ]);
           }
@@ -304,9 +304,9 @@ describe("post-core plugin payload degradation", () => {
                 message: expect.stringContaining("refusing to restart"),
                 guidance: expect.arrayContaining([
                   expect.stringContaining(
-                    failure === "config-read-file" ? "file access" : "aurotrone doctor",
+                    failure === "config-read-file" ? "file access" : "max doctor",
                   ),
-                  "Once the config loads successfully, rerun `aurotrone update repair`.",
+                  "Once the config loads successfully, rerun `max update repair`.",
                 ]),
               }),
             ]);
@@ -331,7 +331,7 @@ describe("post-core plugin payload degradation", () => {
 
 describe("failed cohort repair reporting", () => {
   it("keeps an unavailable payload visible after the real failed repair", async () => {
-    await withAurotroneTestState({ label: "unavailable-repair" }, async (state) => {
+    await withMaxTestState({ label: "unavailable-repair" }, async (state) => {
       const pluginId = "cohort-broken";
       const installPath = state.path("missing-package");
       const records: Record<string, PluginInstallRecord> = {
@@ -361,7 +361,7 @@ describe("failed cohort repair reporting", () => {
               npm_config_registry: registry,
               NPM_CONFIG_CACHE: state.path("npm-cache"),
               NPM_CONFIG_USERCONFIG: npmConfigPath,
-              AUROTRONE_BUNDLED_PLUGINS_DIR: state.path("empty-bundled"),
+              MAX_BUNDLED_PLUGINS_DIR: state.path("empty-bundled"),
             },
             async () => {
               const result = await withPluginCache(createPluginCache(), async () =>

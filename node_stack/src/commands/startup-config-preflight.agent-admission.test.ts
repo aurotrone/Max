@@ -11,11 +11,11 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  withAurotroneAgentDatabaseAsync,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  withMaxAgentDatabaseAsync,
+} from "../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
@@ -29,14 +29,14 @@ afterEach(async () => {
 });
 
 async function closeDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 }
 
 it("reports failed preparation without retaining pending agents as startup migration warnings", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const logPath = path.join(home, "startup.log");
     const config = {
       gateway: { mode: "local" },
@@ -44,11 +44,11 @@ it("reports failed preparation without retaining pending agents as startup migra
       plugins: { enabled: false },
       meta: { migrations: { webhookListeners: true } },
     };
-    await fs.writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
+    await fs.writeFile(path.join(stateDir, "max.json"), JSON.stringify(config));
     await fs.writeFile(logPath, "");
-    vi.stubEnv("AUROTRONE_LOG_LEVEL", "warn");
+    vi.stubEnv("MAX_LOG_LEVEL", "warn");
     setLoggerOverride({ level: "warn", file: logPath, consoleLevel: "silent" });
-    const paths = ["main", "worker"].map((agentId) => openAurotroneAgentDatabase({ agentId }).path);
+    const paths = ["main", "worker"].map((agentId) => openMaxAgentDatabase({ agentId }).path);
     await closeDatabases();
     for (const pathname of paths) {
       using db = new DatabaseSync(pathname);
@@ -76,7 +76,7 @@ it("reports failed preparation without retaining pending agents as startup migra
           isCurrent: () => true,
           preparationReady: Promise.resolve(),
           openAgent: async ({ agentId, env, assertCurrent }) => {
-            await withAurotroneAgentDatabaseAsync({ agentId, env }, () => {}, assertCurrent);
+            await withMaxAgentDatabaseAsync({ agentId, env }, () => {}, assertCurrent);
           },
           migrateAgent: async ({ agentId }) => {
             if (agentId === "worker") {
@@ -101,7 +101,7 @@ it("reports failed preparation without retaining pending agents as startup migra
         );
         const failure = readStartupMigrationWarning();
         expect.soft(failure).toContain("Synthetic agent preparation failure");
-        expect(failure).toContain('Run "aurotrone doctor --fix" against the same state/config');
+        expect(failure).toContain('Run "max doctor --fix" against the same state/config');
         expect.soft(failure).not.toContain("has not completed startup inspection");
         expect(failure).not.toContain(credential);
         expect(failure).not.toContain("\u001b");
@@ -112,13 +112,13 @@ it("reports failed preparation without retaining pending agents as startup migra
           .split("\n")
           .map((line): { message?: string; "1"?: { repairHint?: string } } => JSON.parse(line))
           .find((record) => record.message === "agent database remains degraded");
-        expect(failureLog?.["1"]?.repairHint).toContain("aurotrone doctor --fix");
+        expect(failureLog?.["1"]?.repairHint).toContain("max doctor --fix");
 
         recordStartupMigrationWarnings(["Retained session history requires repair"]);
         expect(readStartupMigrationWarning()).toContain("Retained session history requires repair");
         expect(readStartupMigrationWarning()).toContain("Synthetic agent preparation failure");
         expect(readStartupMigrationWarning(false)).toBe(
-          'Startup migrations need attention. Run "aurotrone doctor --fix" against the same state/config, then restart the gateway.',
+          'Startup migrations need attention. Run "max doctor --fix" against the same state/config, then restart the gateway.',
         );
       } finally {
         failWorker.resolve();

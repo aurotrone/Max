@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   readRunFailureNotice,
   type RunFailureNotice,
@@ -62,7 +62,7 @@ export function projectChatFailureRetirements(
   let latestNotice: RunFailureNotice | undefined;
   for (const entry of props.messages) {
     const message = asNullableRecord(entry);
-    const notice = asNullableRecord(message?.aurotroneRunError);
+    const notice = asNullableRecord(message?.maxRunError);
     const runId = notice?.runId;
     if (typeof runId === "string") {
       failures.push(runId);

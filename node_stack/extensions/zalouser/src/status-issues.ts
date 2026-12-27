@@ -1,11 +1,11 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import {
   standardDmPolicyOpenIssue,
   standardNotConfiguredIssue,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 
 export function collectZalouserStatusIssues(
   accounts: ChannelAccountSnapshot[],
@@ -23,7 +23,7 @@ export function collectZalouserStatusIssues(
           channel: "zalouser",
           accountId,
           message: "Not authenticated (no saved Zalo session).",
-          fix: "Run: aurotrone channels login --channel zalouser",
+          fix: "Run: max channels login --channel zalouser",
         }),
       );
       continue;

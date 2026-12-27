@@ -6,7 +6,7 @@ import {
   createConfigResolutionFacts,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnv } from "../test-utils/env.js";
 import {
   noteConfigAdvisories,
@@ -41,20 +41,20 @@ function expectContains(message: unknown, fragments: string[]) {
   }
 }
 
-async function collectWarnings(cfg: AurotroneConfig): Promise<string[]> {
+async function collectWarnings(cfg: MaxConfig): Promise<string[]> {
   await noteConfigAdvisories(cfg, (_config, run) => run());
   return noteMock.mock.calls.map(([message]) => String(message));
 }
 
 async function collectImplicitFallbackClobberWarnings(cfg: unknown): Promise<string[]> {
-  return (await collectWarnings(cfg as AurotroneConfig)).flatMap((body) => body.split(/\n(?=- )/));
+  return (await collectWarnings(cfg as MaxConfig)).flatMap((body) => body.split(/\n(?=- )/));
 }
 
 describe("doctor config analysis helpers", () => {
   it.each(["missing", "pending"] as const)(
     "reports %s hook credentials with guidance without exposing or rewriting the token",
     (kind) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         hooks: { enabled: true, token: "synthetic-private-hook-value" },
       };
       setConfigResolutionFacts(
@@ -64,12 +64,12 @@ describe("doctor config analysis helpers", () => {
           kind === "pending" ? new Map([["hooks.token", "PENDING_HOOK_SECRET"]]) : new Map(),
         ),
       );
-      noteDoctorHookConfigWarnings(cfg, "/virtual/.aurotrone/aurotrone.json");
+      noteDoctorHookConfigWarnings(cfg, "/virtual/.max/Max.json");
       const message = String(noteMock.mock.calls[0]?.[0]);
       expectContains(message, [
         "hooks.token has an unresolved environment reference",
         "CLI and service environments may differ",
-        "aurotrone config set hooks.enabled false",
+        "max config set hooks.enabled false",
       ]);
       expect(message).not.toContain("synthetic-private-hook-value");
       expect(cfg.hooks?.token).toBe("synthetic-private-hook-value");
@@ -79,23 +79,23 @@ describe("doctor config analysis helpers", () => {
   it.each([true, false])("does not warn about literal hook tokens (enabled=%s)", (enabled) => {
     noteDoctorHookConfigWarnings(
       { hooks: { enabled, token: "synthetic-literal-hook-value" } },
-      "/virtual/.aurotrone/aurotrone.json",
+      "/virtual/.max/Max.json",
     );
     expect(noteMock).not.toHaveBeenCalled();
   });
 
   it("warns when hooks transformsDir points outside the hook transforms root", () => {
-    const transformsDir = "/virtual/.aurotrone/workspace/skills/linear-webhook";
+    const transformsDir = "/virtual/.max/workspace/skills/linear-webhook";
     noteDoctorHookConfigWarnings(
       { hooks: { enabled: true, token: "hook-secret", transformsDir } },
-      "/virtual/.aurotrone/aurotrone.json",
+      "/virtual/.max/Max.json",
     );
 
     expect(noteMock).toHaveBeenCalledExactlyOnceWith(expect.any(String), "Doctor warnings");
     expectContains(noteMock.mock.calls[0]?.[0], [
       "hooks.transformsDir:",
       transformsDir,
-      "/virtual/.aurotrone/hooks/transforms",
+      "/virtual/.max/hooks/transforms",
       "move custom transforms there or remove hooks.transformsDir",
     ]);
   });
@@ -104,14 +104,14 @@ describe("doctor config analysis helpers", () => {
     const cfg = retainLegacyDefaultAgentId(
       {
         agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       "ops",
     );
 
     await collectWarnings(cfg);
 
     expect(noteMock).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("aurotrone config set agents.defaults.systemAgent.agentId <id>"),
+      expect.stringContaining("max config set agents.defaults.systemAgent.agentId <id>"),
       "Agent ownership",
     );
   });
@@ -122,7 +122,7 @@ describe("doctor config analysis helpers", () => {
       api: "openai-completions" as const,
       models: [],
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: { providers: { opencode: provider, "opencode-go": provider } },
     };
 
@@ -194,8 +194,8 @@ describe("doctor config analysis helpers", () => {
     (postCore) => {
       withEnv(
         {
-          AUROTRONE_UPDATE_IN_PROGRESS: "true",
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: postCore,
+          MAX_UPDATE_IN_PROGRESS: "true",
+          MAX_UPDATE_POST_CORE_CONVERGENCE: postCore,
         },
         () => {
           const input = { hooks: {}, deferred: { setting: true }, unexpected: true };
@@ -215,7 +215,7 @@ describe("collectImplicitFallbackClobberWarnings", () => {
     agents: { defaults: { model }, list },
   });
   it("warns when a canonical agent model suppresses default fallbacks", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { model: defaults },
         entries: { ops: { model: { primary: "openai/gpt-5.3" } } },
@@ -284,7 +284,7 @@ describe("deprecated configured models", () => {
       },
     });
     const model = { primary: "fixture/old", fallbacks: ["fixture/legacy", "fixture/family/new"] };
-    const cfg: AurotroneConfig = { agents: { defaults: { model } } };
+    const cfg: MaxConfig = { agents: { defaults: { model } } };
     const original = structuredClone(cfg);
     expect(await collectWarnings(cfg)).toEqual([
       [
@@ -302,12 +302,12 @@ describe("deprecated configured models", () => {
   it("warns with the Google catalog reason and leaves configured refs unchanged", async () => {
     const manifest = JSON.parse(
       readFileSync(
-        new URL("../../extensions/google/aurotrone.plugin.json", import.meta.url),
+        new URL("../../extensions/google/max.plugin.json", import.meta.url),
         "utf8",
       ),
     );
     manifestPlugins.push({ ...manifest, origin: "bundled" });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           model: { primary: "google/gemini-2.5-pro", fallbacks: ["google/gemini-2.5-flash-lite"] },
@@ -333,7 +333,7 @@ describe("origin warnings", () => {
     ...(identity ? { oauth: { identity } } : {}),
   });
   const mcp = { servers: { docs: server("per-requester") } };
-  it.each<[string, AurotroneConfig, string[]]>([
+  it.each<[string, MaxConfig, string[]]>([
     [
       "sandbox proxy origin",
       { gateway: { auth: { mode: "trusted-proxy" } } },

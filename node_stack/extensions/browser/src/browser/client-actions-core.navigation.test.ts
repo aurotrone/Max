@@ -17,13 +17,13 @@ describe("browser navigation client actions", () => {
       url: "https://example.com/slow",
       targetId: "tab-1",
       timeoutMs: 45_000,
-      profile: "aurotrone",
+      profile: "max",
     };
 
     await browserNavigate(undefined, options);
 
     const request = lastNavigationRequest(clientFetchMocks.fetchBrowserJson.mock.calls);
-    expect(request.url).toBe("/navigate?profile=aurotrone");
+    expect(request.url).toBe("/navigate?profile=max");
     expect(request.options.timeoutMs).toBe(50_000);
     expect(JSON.parse(request.options.body ?? "{}")).toEqual({
       url: "https://example.com/slow",

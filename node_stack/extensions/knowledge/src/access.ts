@@ -1,4 +1,4 @@
-import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
+import type { FeatureInvocationContext } from "max/plugin-sdk/feature-plugin";
 import type { MemoryCallerContext } from "./memory-provider-types.js";
 import type { Scope } from "./model.js";
 import type { GrantAccess } from "./stores-contract.js";

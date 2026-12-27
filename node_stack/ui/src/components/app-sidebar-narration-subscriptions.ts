@@ -2,7 +2,7 @@ import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
   resolveSafeTimeoutDelayMs,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { listen } from "../lib/reactive/listener.ts";
 import type { SessionCapability } from "../lib/sessions/index.ts";
 import {

@@ -145,7 +145,7 @@ export async function updateCleanupCommand(options: {
     }
     if (report.status === "refused") {
       defaultRuntime.error(
-        "Nothing removed. Review with `aurotrone update cleanup --dry-run`; use --yes to acknowledge permanent rollback loss.",
+        "Nothing removed. Review with `max update cleanup --dry-run`; use --yes to acknowledge permanent rollback loss.",
       );
       defaultRuntime.exit(1);
     } else if (report.status === "blocked") {

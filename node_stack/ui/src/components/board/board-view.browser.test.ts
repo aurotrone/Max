@@ -9,16 +9,16 @@ import "../../styles/base.css";
 import "../../styles/chat/board.css";
 import "./board-view.tsx";
 
-type AurotroneBoardView = HTMLElementTagNameMap["aurotrone-board-view"];
-const cellsOf = (view: AurotroneBoardView) => [
-  ...view.querySelectorAll("aurotrone-board-widget-cell"),
+type MaxBoardView = HTMLElementTagNameMap["max-board-view"];
+const cellsOf = (view: MaxBoardView) => [
+  ...view.querySelectorAll("max-board-widget-cell"),
 ];
-async function settle(view: AurotroneBoardView) {
+async function settle(view: MaxBoardView) {
   await view.updateComplete;
   await Promise.all(cellsOf(view).map((cell) => cell.updateComplete));
 }
 
-function expectSelectedTabVisible(view: AurotroneBoardView, track: HTMLElement) {
+function expectSelectedTabVisible(view: MaxBoardView, track: HTMLElement) {
   const selected = view.querySelector<HTMLElement>('[data-board-tab-id="tab-7"]')!;
   expect(selected.getAttribute("aria-selected")).toBe("true");
   const bounds = track.getBoundingClientRect();
@@ -63,7 +63,7 @@ const tabs = (count: number, title: (index: number) => string, id = (i: number) 
     chatDock: "right" as const,
   }));
 
-async function updateSnapshot(view: AurotroneBoardView, overrides: Partial<BoardSnapshot>) {
+async function updateSnapshot(view: MaxBoardView, overrides: Partial<BoardSnapshot>) {
   view.snapshot = boardSnapshot(overrides);
   await settle(view);
 }
@@ -71,8 +71,8 @@ async function updateSnapshot(view: AurotroneBoardView, overrides: Partial<Board
 async function mount(
   applyOps = vi.fn(async (): Promise<void> => undefined),
   parent: HTMLElement = document.body,
-): Promise<AurotroneBoardView> {
-  const view = document.createElement("aurotrone-board-view");
+): Promise<MaxBoardView> {
+  const view = document.createElement("max-board-view");
   view.snapshot = boardSnapshot();
   view.activeTabId = "main";
   view.widgetFrameUrl = () => "about:blank";
@@ -110,7 +110,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => {
+describe.skipIf(!hasBrowserLayout)("max-board-view browser layout", () => {
   it("preserves vertical ancestor scroll when a board mounts or its tabs refresh", async () => {
     const parent = document.createElement("div");
     parent.style.cssText = "height: 120px; overflow-y: auto";
@@ -195,7 +195,7 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
 
   it.each(["switch", "move"])("retains loaded widget state during %s", async (action) => {
     const view = await mount();
-    const cell = view.querySelector("aurotrone-board-widget-cell")!;
+    const cell = view.querySelector("max-board-widget-cell")!;
     const frame = cell.querySelector("iframe")!;
     const messages: string[] = [];
     const receive = (event: MessageEvent) => {
@@ -295,7 +295,7 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
       expect(first!.height).toBeGreaterThanOrEqual(BOARD_GRID_ROW_HEIGHT);
       expect(second!.height).toBe(BOARD_GRID_ROW_HEIGHT * 3 + BOARD_GRID_GAP * 2);
       expect(view.snapshot).toEqual(snapshot);
-      expect([...view.querySelectorAll("aurotrone-board-widget-cell")]).toEqual(cells);
+      expect([...view.querySelectorAll("max-board-widget-cell")]).toEqual(cells);
       expect(cells.map((cell) => cell.querySelector("iframe"))).toEqual(frames);
       view.style.width = "1200px";
       expect(cells[0]!.querySelector("section")!.getBoundingClientRect().width).toBeLessThan(600);
@@ -414,7 +414,7 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
       ),
       widgets: [source.widgets[0]!],
     });
-    const cell = view.querySelector("aurotrone-board-widget-cell")!;
+    const cell = view.querySelector("max-board-widget-cell")!;
     cell.querySelector<HTMLElement>(".board-widget")!.focus();
     await userEvent.click(cell.querySelector<HTMLButtonElement>(".board-widget__menu-trigger")!);
     const panel = cell.querySelector<HTMLElement>(".board-widget__menu-panel")!;
@@ -473,7 +473,7 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
     window.dispatchEvent(
       new MessageEvent("message", {
         source: frame.contentWindow,
-        data: { type: "aurotrone:widget-size", height: 300 },
+        data: { type: "max:widget-size", height: 300 },
       }),
     );
     await vi.waitFor(() => expect(Math.round(frame.getBoundingClientRect().height)).toBe(300));
@@ -567,7 +567,7 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
         ...(focused ? { tabs: [source.tabs[0]!] } : {}),
         widgets: [{ ...source.widgets[0]!, presentation, ...(focused ? { sizeW: 12 } : {}) }],
       });
-      const cell = view.querySelector("aurotrone-board-widget-cell")!;
+      const cell = view.querySelector("max-board-widget-cell")!;
       const frame = cell.querySelector("iframe")!;
       const initialHeight = frame.getBoundingClientRect().height;
       const reports: number[] = [];
@@ -575,11 +575,11 @@ describe.skipIf(!hasBrowserLayout)("aurotrone-board-view browser layout", () => 
       const recordSize = (event: MessageEvent) => {
         if (
           event.source === frame.contentWindow &&
-          event.data?.type === "aurotrone:widget-bridge-ready"
+          event.data?.type === "max:widget-bridge-ready"
         ) {
           ready.resolve();
         }
-        if (event.source === frame.contentWindow && event.data?.type === "aurotrone:widget-size") {
+        if (event.source === frame.contentWindow && event.data?.type === "max:widget-size") {
           reports.push(event.data.height);
         }
       };

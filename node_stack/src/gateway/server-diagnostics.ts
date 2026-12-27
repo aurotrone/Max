@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isDiagnosticsEnabled,
   setDiagnosticsEnabledForProcess,
@@ -43,15 +43,15 @@ export function createGatewayDiagnosticsConfigurator(params: {
       }
     },
   });
-  return (config: AurotroneConfig) => {
+  return (config: MaxConfig) => {
     if (params.isClosing()) {
       return;
     }
     setDiagnosticsEnabledForProcess(isDiagnosticsEnabled(config));
     notifyGatewayWorkMetricsChanged();
     const raw =
-      process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI === "1" &&
-      process.env.AUROTRONE_GATEWAY_HOST_LIFELINE?.trim() === "stdin"
+      process.env.MAX_ENABLE_PRIVATE_QA_CLI === "1" &&
+      process.env.MAX_GATEWAY_HOST_LIFELINE?.trim() === "stdin"
         ? process.env[QA_DIAGNOSTIC_ABORT_MS_ENV]?.trim()
         : undefined;
     const stuckSessionAbortMs = raw && /^\d+$/.test(raw) ? Number(raw) : undefined;

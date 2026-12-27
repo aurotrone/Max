@@ -1,5 +1,5 @@
-import { describeWebhookAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
+import { describeWebhookAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/core";
 import { hasLineCredentials } from "./account-helpers.js";
 import { lineConfigAdapter } from "./config-adapter.js";
 import { LineChannelConfigSchema } from "./config-schema.js";

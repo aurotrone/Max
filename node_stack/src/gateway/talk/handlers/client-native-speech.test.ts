@@ -23,7 +23,7 @@ describe("client speech through the public native Talk transport", () => {
           const text = "The dial is ready.";
           expect(await fixture.invoke("talk.client.say", { text })).toEqual({ accepted: true });
           const message = socket.sent.find((frame) =>
-            frame.includes("Internal Aurotrone voice playback result."),
+            frame.includes("Internal Max voice playback result."),
           );
           expect(message).toContain("The dial is ready.");
           expect(upstream.runEmbeddedAgent).not.toHaveBeenCalled();
@@ -55,9 +55,9 @@ describe("client speech through the public native Talk transport", () => {
         accepted: true,
       });
       const playback = [
-        "Internal Aurotrone voice playback result.",
-        "Do not call aurotrone_agent_consult or any other tool for this message.",
-        "Speak this exact Aurotrone answer to the caller, without adding, removing, or rephrasing words.",
+        "Internal Max voice playback result.",
+        "Do not call max_agent_consult or any other tool for this message.",
+        "Speak this exact Max answer to the caller, without adding, removing, or rephrasing words.",
         'Answer: "The dial is ready."',
       ].join("\n");
       socket.serverEvent(nativeDelegation("playback-echo", playback));

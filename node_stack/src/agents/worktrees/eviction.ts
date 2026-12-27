@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setImmediate as yieldTurn } from "node:timers/promises";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -44,7 +44,7 @@ export async function evictManagedWorktree(params: {
   retryDeferred?: boolean;
   foregroundEviction?: boolean;
   guard: WorktreeAllocationGuard;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
 }): Promise<WorktreeEvictionReason | "dirty-purged"> {
   return withWorktreeRunEnd(params.env, async () => {
     const { env, record, guard } = params;

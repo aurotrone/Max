@@ -6,18 +6,18 @@ import {
 import { seedCanonicalAcpSessionMeta } from "../acp/runtime/session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey } from "../acp/runtime/session-meta-keys.js";
 import type { AcpSessionReadInput } from "../acp/runtime/session-meta-read.types.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeRetainedAurotroneStateReadConnections } from "../state/aurotrone-state-db-read-connection.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeRetainedMaxStateReadConnections } from "../state/max-state-db-read-connection.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import type {
-  AurotroneStateReadReply,
-  AurotroneStateReadRequest,
-} from "../state/aurotrone-state-read.types.js";
+  MaxStateReadReply,
+  MaxStateReadRequest,
+} from "../state/max-state-read.types.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { createSessionRowProjection, type SessionRowProjection } from "./session-row-projection.js";
@@ -25,31 +25,31 @@ import { listProjectedSessions } from "./session-utils-list.js";
 import { writeResidentEntries } from "./session-utils.perf.test-support.js";
 
 const stateWorker = vi.hoisted(() => ({
-  read: vi.fn<(input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>>(),
+  read: vi.fn<(input: MaxStateReadRequest) => Promise<MaxStateReadReply>>(),
 }));
 vi.mock("../infra/worker-task-server.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-server.js")>()),
   serveOwnedWorkerTasks(
-    handler: (input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>,
+    handler: (input: MaxStateReadRequest) => Promise<MaxStateReadReply>,
   ) {
     stateWorker.read.mockImplementation(handler);
   },
 }));
-import "../state/aurotrone-state-read.worker.js";
+import "../state/max-state-read.worker.js";
 
 test("retains ACP batch bounds while clean lists and canonical metadata updates reuse resident facts", async () => {
-  await withStateDirEnv("aurotrone-perf-acp-", async ({ stateDir }) => {
+  await withStateDirEnv("max-perf-acp-", async ({ stateDir }) => {
     resetPluginRuntimeStateForTest();
     setActivePluginRegistry(createEmptyPluginRegistry());
     const cfg = {
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5" },
-          models: { "openai/gpt-5": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5": { agentRuntime: { id: "max" } } },
           thinkingDefault: "off",
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     resetConfigRuntimeState();
     setRuntimeConfigSnapshot(cfg);
 
@@ -91,12 +91,12 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
       meta: markerMeta,
     });
 
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     async function readMetadata(entries: AcpSessionReadInput[], expectedQueries: number) {
       const sql = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
       try {
         const reply = await stateWorker.read({
-          context: { environment: { AUROTRONE_STATE_DIR: stateDir } },
+          context: { environment: { MAX_STATE_DIR: stateDir } },
           databasePath: database.path,
           location: database.path,
           checkFreshAdmission: false,
@@ -111,7 +111,7 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
         return reply.rows;
       } finally {
         sql.restore();
-        closeRetainedAurotroneStateReadConnections();
+        closeRetainedMaxStateReadConnections();
       }
     }
     let projection: SessionRowProjection | undefined;
@@ -192,9 +192,9 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
       const result = await list();
       expect(result.sessions).toHaveLength(3);
       expect(acpSelects.counts.metadata).toBe(0);
-      for (const search of ["aurotrone", "unmatched-runtime"]) {
+      for (const search of ["max", "unmatched-runtime"]) {
         const searched = await list("runtime", search);
-        expect(searched.totalCount).toBe(search === "aurotrone" ? 55 : 0);
+        expect(searched.totalCount).toBe(search === "max" ? 55 : 0);
         expect(acpSelects.counts.metadata).toBe(0);
       }
       expect(locked()).toBe(false);

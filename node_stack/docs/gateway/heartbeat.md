@@ -29,13 +29,13 @@ require a periodic monitor or an enabled cron scheduler.
 Use the upgraded CLI to run Doctor:
 
 ```bash
-aurotrone doctor --fix
+max doctor --fix
 ```
 
 Then inspect all jobs, including disabled ones:
 
 ```bash
-aurotrone automations list --all
+max automations list --all
 ```
 
 Doctor converts each existing monitor into an ordinary editable job. It keeps
@@ -136,8 +136,8 @@ Fresh setup creates one **Proactive check** job for the ambient owner agent and
 leaves it disabled. To turn it on, find its ID and enable it:
 
 ```bash
-aurotrone automations list --all
-aurotrone automations enable <job-id>
+max automations list --all
+max automations enable <job-id>
 ```
 
 Once enabled, it runs every 30 minutes unless the provider supplies a different
@@ -156,19 +156,19 @@ Each former heartbeat monitor remains associated with its agent, not every chat
 session. You can change, disable, or remove it like any other automation:
 
 ```bash
-aurotrone automations show <job-id>
+max automations show <job-id>
 ```
 
 ```bash
-aurotrone automations edit <job-id> --message "Check for newly blocked work. Report only changes that need attention; otherwise reply NO_REPLY."
+max automations edit <job-id> --message "Check for newly blocked work. Report only changes that need attention; otherwise reply NO_REPLY."
 ```
 
 ```bash
-aurotrone automations disable <job-id>
+max automations disable <job-id>
 ```
 
 ```bash
-aurotrone automations remove <job-id>
+max automations remove <job-id>
 ```
 
 A shared-context check uses a named session target. An isolated check starts with
@@ -211,15 +211,15 @@ prompt. See [Job scratch and quiet results](/automation/cron-jobs#job-scratch-an
 for empty-checklist behavior and revision conflicts.
 
 ```bash
-aurotrone automations scratch <job-id>
+max automations scratch <job-id>
 ```
 
 ```bash
-aurotrone automations scratch <job-id> --set "Last check found no blocked work."
+max automations scratch <job-id> --set "Last check found no blocked work."
 ```
 
 ```bash
-aurotrone automations scratch <job-id> --unset
+max automations scratch <job-id> --unset
 ```
 
 Scratch writes are revision-guarded. Use `--expected-revision <n>` to pin a known
@@ -258,7 +258,7 @@ superseded by its own command. For a manual event, request immediate processing
 explicitly:
 
 ```bash
-aurotrone system event --text "Check for urgent follow-ups" --mode now
+max system event --text "Check for urgent follow-ups" --mode now
 ```
 
 The legacy `set-heartbeats` control enables or disables the corresponding

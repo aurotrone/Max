@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { z } from "zod";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
   createUpdateRun,
   finishUpdateRun,
@@ -12,12 +12,12 @@ import { UpdateRunRecordSchema } from "./update-run-schema.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it.each([1, 40])(
   "retains a bounded lint receipt with %i errors after ledger compaction",
   (errorCount) => {
-    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("update-lint-receipt-") } };
+    const options = { env: { MAX_STATE_DIR: tempDirs.make("update-lint-receipt-") } };
     const run = createUpdateRun({ trigger: "cli" }, options);
     const physical = {
       exitCode: 1,
@@ -50,7 +50,7 @@ it.each([1, 40])(
       );
     }
     finishUpdateRun(run.runId, { status: "failed", reason: "doctor-failed" }, options);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const retained = getUpdateRun(run.runId, options)!;
     const published = UpdateRunRecordSchema.extend({
       steps: z.array(

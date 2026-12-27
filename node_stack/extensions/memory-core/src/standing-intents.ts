@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { getDatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { pathEntryExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { getDatabaseEngineInput } from "max/plugin-sdk/database-engine-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { pathEntryExists } from "max/plugin-sdk/path-existence-runtime";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
 import {
-  openAurotroneAgentSqliteWorkerStoreV2,
+  openMaxAgentSqliteWorkerStoreV2,
   runQueuedStoreWrite,
   type SqliteWorkerCommand,
   type StoreWriterQueue,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/sqlite-runtime";
 import { captureMemoryAgentDatabaseOptions } from "./memory-agent-database.js";
 import { memoryCpuProcessEntrypoints } from "./memory/manager-cpu-entrypoints.js";
 import {
@@ -34,7 +34,7 @@ const maintenance = resolveGlobalSingleton<{
   knownDueAt: Map<string, number>;
   sweeps: { active: number; waiting: Array<() => void> };
   operationQueues: Map<string, StoreWriterQueue>;
-}>(Symbol.for("aurotrone.memoryCore.standingIntents"), () => ({
+}>(Symbol.for("max.memoryCore.standingIntents"), () => ({
   schedule: undefined,
   owners: new Map<MaintenanceSchedule, () => void>(),
   lifecycleFacts: new Map<string, { empty: boolean }>(),
@@ -124,7 +124,7 @@ async function executeStandingIntent(
       if (facts) {
         facts.empty = false;
       }
-      const worker = await openAurotroneAgentSqliteWorkerStoreV2<StandingIntentWorkerOperations>(
+      const worker = await openMaxAgentSqliteWorkerStoreV2<StandingIntentWorkerOperations>(
         options,
         { version: 2, assertCurrent: () => assertCurrent?.() },
         {

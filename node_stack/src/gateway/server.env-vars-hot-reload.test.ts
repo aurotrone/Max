@@ -7,9 +7,9 @@ import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GatewayClient } from "./client.js";
 import { startGatewayServer } from "./server.js";
@@ -27,7 +27,7 @@ type ConfigPatchAck = {
   sentinel: { payload: { stats: { requiresRestart: boolean } } };
 };
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: GatewayClient | undefined;
 let providerServer: http.Server | undefined;
@@ -140,21 +140,21 @@ it("hot-applies env.vars add, update, and removal via config.patch and updates l
     throw new Error("expected synthetic provider server address");
   }
 
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "env-vars-hot-reload",
     env: {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
       [API_KEY_ENV]: undefined,
       [AUX_ENV]: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   setLoggerOverride({ level: "silent", consoleLevel: "silent" });
@@ -309,19 +309,19 @@ it("hot-applies env.vars add, update, and removal via config.patch and updates l
 });
 
 it("still requires a Gateway restart for env.shellEnv and startup/selector env.vars keys", async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "env-vars-restart-exceptions",
     env: {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   setLoggerOverride({ level: "silent", consoleLevel: "silent" });
@@ -373,12 +373,12 @@ it("still requires a Gateway restart for env.shellEnv and startup/selector env.v
   const gateway = client;
   for (const patch of [
     { env: { shellEnv: { enabled: true } } },
-    { env: { vars: { AUROTRONE_SKIP_CANVAS_HOST: "0" } } },
-    { env: { vars: { AUROTRONE_SKIP_CRON: "0" } } },
-    { env: { vars: { AUROTRONE_SKIP_GMAIL_WATCHER: "0" } } },
-    { env: { vars: { AUROTRONE_SSH_PORT: "2222" } } },
-    { env: { vars: { AUROTRONE_GATEWAY_PORT: "19999" } } },
-    { env: { vars: { AUROTRONE_GATEWAY_TOKEN: "rotated-via-env" } } },
+    { env: { vars: { MAX_SKIP_CANVAS_HOST: "0" } } },
+    { env: { vars: { MAX_SKIP_CRON: "0" } } },
+    { env: { vars: { MAX_SKIP_GMAIL_WATCHER: "0" } } },
+    { env: { vars: { MAX_SSH_PORT: "2222" } } },
+    { env: { vars: { MAX_GATEWAY_PORT: "19999" } } },
+    { env: { vars: { MAX_GATEWAY_TOKEN: "rotated-via-env" } } },
   ]) {
     const current = await gateway.request<{ hash: string }>("config.get", {});
     const ack = await gateway.request<ConfigPatchAck>("config.patch", {
@@ -391,11 +391,11 @@ it("still requires a Gateway restart for env.shellEnv and startup/selector env.v
   const beforeSelector = await gateway.request<{ hash: string }>("config.get", {});
   await expect(
     gateway.request<ConfigPatchAck>("config.patch", {
-      raw: JSON.stringify({ env: { vars: { AUROTRONE_STATE_DIR: "/tmp/other-state-dir" } } }),
+      raw: JSON.stringify({ env: { vars: { MAX_STATE_DIR: "/tmp/other-state-dir" } } }),
       baseHash: beforeSelector.hash,
     }),
   ).rejects.toMatchObject({
     code: "UNAVAILABLE",
-    message: expect.stringContaining("AUROTRONE_STATE_DIR"),
+    message: expect.stringContaining("MAX_STATE_DIR"),
   });
 });

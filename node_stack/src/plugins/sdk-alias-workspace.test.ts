@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { bundledPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledPluginFile } from "max/plugin-sdk/test-fixtures";
 import { afterAll, describe, expect, it } from "vitest";
 import { withEnv } from "../test-utils/env.js";
 import { buildPluginLoaderAliasMap } from "./sdk-alias.js";
 import { createPluginSdkAliasFixtureFactory, writePluginEntry } from "./sdk-alias.test-fixtures.js";
 import { createSyncSuiteTempRootTracker, mkdirSafeDir } from "./test-helpers/fs-fixtures.js";
 
-const temp = createSyncSuiteTempRootTracker("aurotrone-workspace-alias");
+const temp = createSyncSuiteTempRootTracker("max-workspace-alias");
 const createPluginSdkAliasFixture = createPluginSdkAliasFixtureFactory(temp.makeTempDir);
 afterAll(() => temp.cleanup());
 
@@ -50,7 +50,7 @@ describe("plugin workspace package export aliases", () => {
     fs.writeFileSync(
       path.join(fixture.root, "packages/llm-core/package.json"),
       JSON.stringify({
-        name: "@aurotrone/llm-core",
+        name: "@max/llm-core",
         exports: {
           ".": { default: "./dist/entry.mjs" },
           "./renamed": { import: "./dist/nested/import.mjs", default: "./dist/nested/default.mjs" },
@@ -73,14 +73,14 @@ describe("plugin workspace package export aliases", () => {
     );
 
     for (const [alias, stem] of [
-      ["@aurotrone/llm-core", "entry"],
-      ["@aurotrone/llm-core/renamed", "nested/import"],
-      ["@aurotrone/llm-core/string", "string-entry"],
+      ["@max/llm-core", "entry"],
+      ["@max/llm-core/renamed", "nested/import"],
+      ["@max/llm-core/string", "string-entry"],
     ] as const) {
       expect(fs.realpathSync(aliases[alias] ?? "")).toBe(fs.realpathSync(targets[stem] ?? ""));
     }
     for (const subpath of ["require-only", "types-only", "missing", "../invalid"]) {
-      expect(aliases[`@aurotrone/llm-core/${subpath}`]).toBeUndefined();
+      expect(aliases[`@max/llm-core/${subpath}`]).toBeUndefined();
     }
   });
 });

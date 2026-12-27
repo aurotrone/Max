@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { DmPolicy, GroupPolicy } from "../../config/types.base.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SecretInput } from "../../config/types.secrets.js";
 import { resolveSecretInputModeForEnvSelection } from "../../plugins/provider-auth-mode.js";
 import {
@@ -224,12 +224,12 @@ export async function resolveAccountIdForConfigure(
 }
 
 export function setAccountAllowFromForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId: string;
   allowFrom: string[];
   setupSurface?: ChannelSetupAdapter | ChannelSetupPromotionSurface;
-}): AurotroneConfig {
+}): MaxConfig {
   const { cfg, channel, accountId, allowFrom } = params;
   return patchConfigForScopedAccount({
     cfg,
@@ -242,12 +242,12 @@ export function setAccountAllowFromForChannel(params: {
 }
 
 export function patchTopLevelChannelConfigSection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   enabled?: boolean;
   clearFields?: string[];
   patch: Record<string, unknown>;
-}): AurotroneConfig {
+}): MaxConfig {
   const channelConfig = {
     ...(params.cfg.channels?.[params.channel] as Record<string, unknown> | undefined),
   };
@@ -262,11 +262,11 @@ export function patchTopLevelChannelConfigSection(params: {
 }
 
 export function setTopLevelChannelDmPolicyWithAllowFrom(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   dmPolicy: DmPolicy;
-  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
-}): AurotroneConfig {
+  getAllowFrom?: (cfg: MaxConfig) => Array<string | number> | undefined;
+}): MaxConfig {
   const channelConfig =
     (params.cfg.channels?.[params.channel] as Record<string, unknown> | undefined) ?? {};
   const existingAllowFrom =
@@ -290,9 +290,9 @@ export function createTopLevelChannelDmPolicy(params: {
   channel: string;
   policyKey: string;
   allowFromKey: string;
-  getCurrent: (cfg: AurotroneConfig) => DmPolicy;
+  getCurrent: (cfg: MaxConfig) => DmPolicy;
   promptAllowFrom?: ChannelSetupDmPolicy["promptAllowFrom"];
-  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
+  getAllowFrom?: (cfg: MaxConfig) => Array<string | number> | undefined;
 }): ChannelSetupDmPolicy {
   const setPolicy = createTopLevelChannelDmPolicySetter({
     channel: params.channel,
@@ -311,8 +311,8 @@ export function createTopLevelChannelDmPolicy(params: {
 
 export function createTopLevelChannelDmPolicySetter(params: {
   channel: string;
-  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
-}): (cfg: AurotroneConfig, dmPolicy: DmPolicy) => AurotroneConfig {
+  getAllowFrom?: (cfg: MaxConfig) => Array<string | number> | undefined;
+}): (cfg: MaxConfig, dmPolicy: DmPolicy) => MaxConfig {
   return (cfg, dmPolicy) =>
     setTopLevelChannelDmPolicyWithAllowFrom({
       cfg,
@@ -325,7 +325,7 @@ export function createTopLevelChannelDmPolicySetter(params: {
 export function createTopLevelChannelAllowFromSetter(params: {
   channel: string;
   enabled?: boolean;
-}): (cfg: AurotroneConfig, allowFrom: string[]) => AurotroneConfig {
+}): (cfg: MaxConfig, allowFrom: string[]) => MaxConfig {
   return (cfg, allowFrom) =>
     patchTopLevelChannelConfigSection({
       cfg,
@@ -338,7 +338,7 @@ export function createTopLevelChannelAllowFromSetter(params: {
 export function createTopLevelChannelGroupPolicySetter(params: {
   channel: string;
   enabled?: boolean;
-}): (cfg: AurotroneConfig, groupPolicy: GroupPolicy) => AurotroneConfig {
+}): (cfg: MaxConfig, groupPolicy: GroupPolicy) => MaxConfig {
   return (cfg, groupPolicy) =>
     patchTopLevelChannelConfigSection({
       cfg,
@@ -368,10 +368,10 @@ export function createAccountScopedGroupAccessSection<TResolved>(
     channel: string;
     fallbackResolved: (entries: string[]) => TResolved;
     applyAllowlist: (params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       accountId: string;
       resolved: TResolved;
-    }) => AurotroneConfig;
+    }) => MaxConfig;
   },
 ): WizardGroupAccess {
   return {
@@ -423,21 +423,21 @@ export function createAccountScopedGroupAccessSection<TResolved>(
 }
 
 export function setSetupChannelEnabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: string,
   enabled: boolean,
-): AurotroneConfig {
+): MaxConfig {
   return setTopLevelChannelEnabledInConfigSection({ cfg, sectionKey: channel, enabled });
 }
 
 function patchConfigForScopedAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId: string;
   patch: Record<string, unknown>;
   ensureEnabled: boolean;
   setupSurface?: ChannelSetupPromotionSurface;
-}): AurotroneConfig {
+}): MaxConfig {
   const { cfg, channel, accountId, patch, ensureEnabled, setupSurface } = params;
   const channelConfig = cfg.channels?.[channel] as
     | { accounts?: Record<string, unknown> }
@@ -465,12 +465,12 @@ function patchConfigForScopedAccount(params: {
 }
 
 export function patchChannelConfigForAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId: string;
   patch: Record<string, unknown>;
   setupSurface?: ChannelSetupAdapter | ChannelSetupPromotionSurface;
-}): AurotroneConfig {
+}): MaxConfig {
   return patchConfigForScopedAccount({
     ...params,
     ensureEnabled: true,
@@ -504,15 +504,15 @@ export async function runSingleChannelSecretStep(
     allowEnv: boolean;
     envValue?: string;
     onMissingConfigured?: () => Promise<void>;
-    applyUseEnv?: (cfg: AurotroneConfig) => AurotroneConfig | Promise<AurotroneConfig>;
+    applyUseEnv?: (cfg: MaxConfig) => MaxConfig | Promise<MaxConfig>;
     applySet?: (
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       value: SecretInput,
       resolvedValue: string,
-    ) => AurotroneConfig | Promise<AurotroneConfig>;
+    ) => MaxConfig | Promise<MaxConfig>;
   },
 ): Promise<{
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   action: SingleChannelSecretInputPromptResult["action"];
   resolvedValue?: string;
 }> {
@@ -547,7 +547,7 @@ export async function runSingleChannelSecretStep(
 }
 
 export async function promptSingleChannelSecretInput(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: Pick<WizardPrompter, "confirm" | "text" | "select" | "note">;
   providerHint: string;
   credentialLabel: string;
@@ -607,9 +607,9 @@ export async function promptSingleChannelSecretInput(params: {
     preferredEnvVar: params.preferredEnvVar,
     copy: {
       sourceMessage: `Where is this ${params.credentialLabel} stored?`,
-      envVarPlaceholder: params.preferredEnvVar ?? "AUROTRONE_SECRET",
+      envVarPlaceholder: params.preferredEnvVar ?? "MAX_SECRET",
       envVarFormatError:
-        'Use an env var name like "AUROTRONE_SECRET" (uppercase letters, numbers, underscores).',
+        'Use an env var name like "MAX_SECRET" (uppercase letters, numbers, underscores).',
       noProvidersMessage:
         "No file/exec secret providers are configured yet. Add one under secrets.providers, or select Environment variable.",
     },
@@ -623,7 +623,7 @@ export async function promptSingleChannelSecretInput(params: {
 
 type ParsedAllowFromResult = { entries: string[]; error?: string };
 
-export async function promptParsedAllowFromForAccount<TConfig extends AurotroneConfig>(params: {
+export async function promptParsedAllowFromForAccount<TConfig extends MaxConfig>(params: {
   cfg: TConfig;
   accountId?: string;
   defaultAccountId: string;
@@ -677,7 +677,7 @@ export async function promptParsedAllowFromForAccount<TConfig extends AurotroneC
   });
 }
 
-export function createPromptParsedAllowFromForAccount<TConfig extends AurotroneConfig>(
+export function createPromptParsedAllowFromForAccount<TConfig extends MaxConfig>(
   params: Omit<
     Parameters<typeof promptParsedAllowFromForAccount<TConfig>>[0],
     "cfg" | "accountId" | "defaultAccountId" | "prompter"
@@ -703,7 +703,7 @@ export function createTopLevelChannelParsedAllowFromPrompt(
   > & {
     channel: string;
     enabled?: boolean;
-    getExistingAllowFrom?: (cfg: AurotroneConfig) => Array<string | number>;
+    getExistingAllowFrom?: (cfg: MaxConfig) => Array<string | number>;
   },
 ): NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]> {
   const setAllowFrom = createTopLevelChannelAllowFromSetter({
@@ -712,12 +712,12 @@ export function createTopLevelChannelParsedAllowFromPrompt(
   });
   return createPromptParsedAllowFromForAccount({
     ...params,
-    getExistingAllowFrom: ({ cfg }: { cfg: AurotroneConfig }) =>
+    getExistingAllowFrom: ({ cfg }: { cfg: MaxConfig }) =>
       params.getExistingAllowFrom?.(cfg) ??
       (cfg.channels?.[params.channel] as { allowFrom?: Array<string | number> } | undefined)
         ?.allowFrom ??
       [],
-    applyAllowFrom: ({ cfg, allowFrom }: { cfg: AurotroneConfig; allowFrom: string[] }) =>
+    applyAllowFrom: ({ cfg, allowFrom }: { cfg: MaxConfig; allowFrom: string[] }) =>
       setAllowFrom(cfg, allowFrom),
   });
 }

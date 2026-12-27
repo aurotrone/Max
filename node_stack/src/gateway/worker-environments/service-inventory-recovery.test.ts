@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../../state/aurotrone-state-db-cache.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseAsyncResource,
+} from "../../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { formatGatewayPendingCloseSteps } from "../restart-trace.js";
 import { createNodeWorkerBundleTestNode } from "./node-worker-bundle.test-support.js";
 import { createNodeWorkspaceRetainCoordinator } from "./node-workspace-retain-coordinator.js";
@@ -132,13 +132,13 @@ describe("worker inventory read-admission recovery", () => {
     await service.reconcileOnce();
     const { store, stateDb } = support.testState;
     const observer = await createWorkerEnvironmentStore({ database: stateDb });
-    const originalAdmission = captureAurotroneStateDatabaseReadAdmission(stateDb.path);
+    const originalAdmission = captureMaxStateDatabaseReadAdmission(stateDb.path);
     const originalVersion = store.inventoryVersion();
     const revoked = vi.fn();
     const unsubscribe = observer.onCredentialRevoked(revoked);
     const entered = createDeferred();
     const release = createDeferred();
-    const unregister = registerAurotroneStateDatabaseAsyncResource({
+    const unregister = registerMaxStateDatabaseAsyncResource({
       async close(identity) {
         if (identity?.key === originalAdmission.identity.key) {
           entered.resolve();
@@ -146,7 +146,7 @@ describe("worker inventory read-admission recovery", () => {
         }
       },
     });
-    const closing = closeAurotroneStateDatabaseByPathAsync(stateDb.path);
+    const closing = closeMaxStateDatabaseByPathAsync(stateDb.path);
     try {
       await entered.promise;
       expect(originalAdmission.assertCurrent).toThrow(/read admission is closed/);
@@ -157,7 +157,7 @@ describe("worker inventory read-admission recovery", () => {
       await closing;
     }
 
-    support.testState.stateDb = openAurotroneStateDatabase({ path: stateDb.path });
+    support.testState.stateDb = openMaxStateDatabase({ path: stateDb.path });
     sharedHost = true;
     await service.reconcileEnvironment(record.environmentId);
     expect(store.get(record.environmentId)?.sharedHost).toBe(true);
@@ -171,8 +171,8 @@ describe("worker inventory read-admission recovery", () => {
     expect(revoked).toHaveBeenCalledWith(record.environmentId);
     unsubscribe();
     await service.stop();
-    await closeAurotroneStateDatabaseAsync();
-    support.testState.stateDb = openAurotroneStateDatabase({ path: stateDb.path });
+    await closeMaxStateDatabaseAsync();
+    support.testState.stateDb = openMaxStateDatabase({ path: stateDb.path });
     await expect(store.ready()).rejects.toBeInstanceOf(WorkerEnvironmentInventoryClosedError);
     await expect(observer.ready()).rejects.toBeInstanceOf(WorkerEnvironmentInventoryClosedError);
     expect(() => store.list()).toThrow(WorkerEnvironmentInventoryClosedError);

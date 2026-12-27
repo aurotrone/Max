@@ -1,16 +1,16 @@
 import { Buffer } from "node:buffer";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import { resolveAgentDir } from "../agents/agent-scope.js";
 import { resolveMemorySearchConfig } from "../agents/memory-search.js";
 import { createConfiguredProviderLocalServiceAcquirer } from "../agents/provider-local-service.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { getMemoryEmbeddingProvider } from "../plugins/memory-embedding-provider-runtime.js";
@@ -31,7 +31,7 @@ import {
   authorizeOpenAiCompatibleHttpModelOverride,
   getHeader,
   isAgentSelectionRequiredError,
-  isAurotroneAgentModelId,
+  isMaxAgentModelId,
   isUnknownGatewayAgentError,
   resolveAgentIdForRequest,
 } from "./http-utils.js";
@@ -103,14 +103,14 @@ function validateInputTexts(texts: string[]): string | undefined {
   return undefined;
 }
 
-function isLocalEmbeddingProvider(cfg: AurotroneConfig, provider: string): boolean {
+function isLocalEmbeddingProvider(cfg: MaxConfig, provider: string): boolean {
   return getMemoryEmbeddingProvider(provider, cfg)?.transport === "local";
 }
 
 function resolveEmbeddingsTarget(params: {
   requestModel: string;
   configuredProvider: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): { provider: string; model: string } | { errorMessage: string } {
   const configuredProvider = params.configuredProvider;
   const raw = params.requestModel.trim();
@@ -171,8 +171,8 @@ export async function handleOpenAiEmbeddingsHttpRequest(
   }
 
   const cfg = getRuntimeConfig();
-  if (!isAurotroneAgentModelId(requestModel)) {
-    sendInvalidRequest(res, "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.");
+  if (!isMaxAgentModelId(requestModel)) {
+    sendInvalidRequest(res, "Invalid `model`. Use `max` or `max/<agentId>`.");
     return true;
   }
 
@@ -209,7 +209,7 @@ export async function handleOpenAiEmbeddingsHttpRequest(
   const memorySearch = resolveMemorySearchConfig(cfg, agentId);
   const configuredProvider = memorySearch?.provider ?? "openai";
   const overrideModel =
-    normalizeOptionalString(getHeader(req, "x-aurotrone-model")) ||
+    normalizeOptionalString(getHeader(req, "x-max-model")) ||
     normalizeOptionalString(memorySearch?.model) ||
     "";
   const target = resolveEmbeddingsTarget({

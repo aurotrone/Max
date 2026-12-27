@@ -1,9 +1,9 @@
-import { resolveCommandOwnerEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveCommandOwnerEntries } from "max/plugin-sdk/channel-config-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { resolveDefaultDiscordAccountId } from "./accounts.js";
 
 export function resolveDiscordCommandOwnerEntries(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string | null,
 ): string[] | undefined {
   const entries = resolveCommandOwnerEntries({
@@ -17,7 +17,7 @@ export function resolveDiscordCommandOwnerEntries(
 }
 
 export function resolveDiscordCommandOwnerAllowFrom(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string | null,
 ): string[] | undefined {
   return resolveDiscordCommandOwnerEntries(cfg, accountId)

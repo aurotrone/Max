@@ -120,7 +120,7 @@ export function wakeParams(
 }
 
 beforeEach(() => {
-  storePath = path.join(tempDirs.make("aurotrone-requester-settle-"), "sessions.json");
+  storePath = path.join(tempDirs.make("max-requester-settle-"), "sessions.json");
   vi.spyOn(deliveryRuntime, "captureRequesterSessionEntryCurrent").mockImplementation(
     async (sessionKey) => ({
       readCurrent: () => {

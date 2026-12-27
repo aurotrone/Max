@@ -1,16 +1,16 @@
-import { qaChannelPlugin, setQaChannelRuntime } from "@aurotrone/qa-channel/api.js";
+import { qaChannelPlugin, setQaChannelRuntime } from "@max/qa-channel/api.js";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createQaRunnerRuntime } from "./harness-runtime.js";
 import { startQaLabServer } from "./lab-server.js";
 import { createQaChannelTransport } from "./qa-channel-transport.js";
 
 async function start(runtime?: ReturnType<typeof createQaRunnerRuntime>) {
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
   setActivePluginRegistry(
     createTestRegistry([{ pluginId: "qa-channel", plugin: qaChannelPlugin, source: "test" }]),
   );

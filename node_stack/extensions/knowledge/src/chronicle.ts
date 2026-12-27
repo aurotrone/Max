@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { runSqliteImmediateTransactionSync } from "max/plugin-sdk/sqlite-worker-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { Static } from "typebox";
 import { Check } from "typebox/value";
 import {

@@ -87,7 +87,7 @@ export function resolveAndroidVersion(rootDir = path.resolve(".")) {
 
 export function resolveAndroidBuildVersion(
   rootDir = path.resolve("."),
-  planPath = process.env.AUROTRONE_ANDROID_RELEASE_PLAN,
+  planPath = process.env.MAX_ANDROID_RELEASE_PLAN,
 ): ResolvedAndroidVersion {
   if (!planPath) {
     return resolveAndroidVersion(rootDir);

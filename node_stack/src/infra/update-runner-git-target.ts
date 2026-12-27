@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { ignoreMissingPath } from "./errno.js";
 import {
@@ -103,7 +103,7 @@ export async function classifyPartialCloneGitFailure(params: {
     return withDiagnostic(`Git verified repository corruption with git fsck: ${fsckOutput}`);
   }
   return withDiagnostic(
-    "Git reported an object-database inconsistency, but Aurotrone did not verify repository " +
+    "Git reported an object-database inconsistency, but Max did not verify repository " +
       "corruption with git fsck. Retry the update; if it recurs, inspect the repository with " +
       "git fsck before attempting repair.",
   );
@@ -128,7 +128,7 @@ export async function withGitTargetInspectionRoot<T>(
   },
   inspect: (root: string, runCommand: CommandRunner) => Promise<T>,
 ): Promise<T> {
-  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-git-admission-"));
+  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-git-admission-"));
   const inspectionRoot = path.join(temporaryRoot, "repository.git");
   const command = async (
     root: string,

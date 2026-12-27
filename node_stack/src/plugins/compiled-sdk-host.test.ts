@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareCompiledSdkHost } from "./compiled-sdk-host.test-support.js";
@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const require = createRequire(import.meta.url);
 
 it("runs only the requested SDK closures from an independent package host", async () => {
-  const sourceRoot = tempDirs.make("aurotrone-sdk-source-");
+  const sourceRoot = tempDirs.make("max-sdk-source-");
   writeTree(path.join(sourceRoot, "dist"), {
     "plugin-sdk/first.js": `
 import { createRequire } from "node:module";
@@ -83,7 +83,7 @@ module.exports = {
     workerUrl: URL;
     load: () => Promise<number>;
   };
-  expect(first).toMatchObject({ result: 5, buildId: "fixture-build", packageName: "aurotrone" });
+  expect(first).toMatchObject({ result: 5, buildId: "fixture-build", packageName: "max" });
   expect(first.embeddedResult).toEqual({
     value: 13,
     name: "embedded-package",

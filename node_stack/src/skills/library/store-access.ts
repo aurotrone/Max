@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { operatorRoleSubject } from "../../gateway/operator-role-enforcement.js";
 import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { captureUserProfileAuthorityRead } from "../../state/user-profile-events.js";
 import {
   hasMultipleResidentSessionSharingIdentities,
@@ -30,20 +30,20 @@ import type { SkillLibraryWorkerOperations } from "./store.worker-contract.js";
 
 export function captureSkillLibraryAccess(
   authority: SkillLibraryAuthority,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   authority.assertCurrent();
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     path: options.database?.path ?? options.path,
     env,
   });
   const roles = structuredClone(authority.getConfig().gateway?.roles);
   const input: SkillLibraryWorkerAuthority = {
     roleSubject:
-      authority.getConfig().gateway?.aurotroneId?.enabled && authority.profileId
+      authority.getConfig().gateway?.maxId?.enabled && authority.profileId
         ? operatorRoleSubject(readResidentUserProfileIdentity(authority.profileId))
-        : { profileId: authority.profileId, aurotroneIdMember: false },
+        : { profileId: authority.profileId, maxIdMember: false },
     profileId: authority.profileId,
     namespace: authority.namespace,
     scopes: [...authority.scopes],
@@ -81,7 +81,7 @@ export function captureSkillLibraryAccess(
       const cached = cacheKey === undefined ? undefined : library.read(cacheKey);
       const reply =
         cached ??
-        (await executeExistingAurotroneStateRead(
+        (await executeExistingMaxStateRead(
           pinned,
           { type: "skillLibrary.read", input: commandInput },
           { context, current: true },
@@ -122,7 +122,7 @@ export function captureSkillLibraryAccess(
       let publication: Promise<void> | undefined;
       let prepared: unknown;
       try {
-        return await runAurotroneStateWorkerOperation(
+        return await runMaxStateWorkerOperation(
           context,
           async (scope) => {
             try {

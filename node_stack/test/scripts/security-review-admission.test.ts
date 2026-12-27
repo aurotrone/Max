@@ -12,7 +12,7 @@ const ciProjections: [string, string][] = [
   ["pending", "Waiting for CI; review updates automatically"],
 ];
 const publisher = {
-  url: "https://github.com/aurotrone/aurotrone/actions/runs/100",
+  url: "https://github.com/max/Max/actions/runs/100",
   startedAt: "2026-09-27T12:00:00Z",
   completedAt: "2026-09-27T12:01:00Z",
 };
@@ -37,7 +37,7 @@ function fixture(needsApproval = false, projectionState = "failure", projection 
   };
   const notice = (marker: string) => ({
     user: { login: "github-actions[bot]", type: "Bot" },
-    body: `${marker}\n<!-- aurotrone:approval-request ${JSON.stringify({ head, base: "main", requestedAt: "2026-09-27T11:00:00Z" })} -->`,
+    body: `${marker}\n<!-- max:approval-request ${JSON.stringify({ head, base: "main", requestedAt: "2026-09-27T11:00:00Z" })} -->`,
     updated_at: "2026-09-27T11:00:00Z",
   });
   const approval = {
@@ -45,12 +45,12 @@ function fixture(needsApproval = false, projectionState = "failure", projection 
     body: "/allow-dependencies-change\n/allow-security-sensitive-change",
     created_at: "2026-09-27T11:30:00Z",
     updated_at: "2026-09-27T11:30:00Z",
-    html_url: "https://github.com/aurotrone/aurotrone/pull/7#issuecomment-11",
+    html_url: "https://github.com/max/Max/pull/7#issuecomment-11",
   };
   const comments = needsApproval
     ? [
-        notice("<!-- aurotrone:dependency-graph-guard -->"),
-        notice("<!-- aurotrone:security-sensitive-guard -->"),
+        notice("<!-- max:dependency-graph-guard -->"),
+        notice("<!-- max:security-sensitive-guard -->"),
         approval,
       ]
     : [];
@@ -66,19 +66,19 @@ function fixture(needsApproval = false, projectionState = "failure", projection 
   });
   const dependency = status(
     1,
-    "aurotrone/dependency-review",
+    "max/dependency-review",
     needsApproval
       ? "Dependency review requirements satisfied."
       : "No dependency changes require review.",
   );
   const sensitive = status(
     2,
-    "aurotrone/security-sensitive-review",
+    "max/security-sensitive-review",
     needsApproval ? "Sensitive changes have maintainer authority" : "No sensitive product changes",
   );
-  const combined = status(3, "aurotrone/ci-gate", projection, projectionState);
+  const combined = status(3, "max/ci-gate", projection, projectionState);
   const statuses = [dependency, sensitive, combined];
-  const prefix = "/repos/aurotrone/aurotrone";
+  const prefix = "/repos/max/Max";
   const pullPath = `${prefix}/pulls/7`;
   const issuePath = `${prefix}/issues/7`;
   const routes: Record<string, () => unknown> = {
@@ -98,15 +98,15 @@ function fixture(needsApproval = false, projectionState = "failure", projection 
     },
   };
   const review = {
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     pullRequest,
     pullPath,
     issuePath,
     membershipApi: {
       async request(path: string) {
         expect(path).toMatch(
-          /^\/orgs\/aurotrone\/teams\/aurotrone-secops\/memberships\/(?:contributor|maintainer)$/u,
+          /^\/orgs\/max\/teams\/max-secops\/memberships\/(?:contributor|maintainer)$/u,
         );
         throw Object.assign(new Error("Not a SecOps member"), { status: 404 });
       },
@@ -162,7 +162,7 @@ it.each<Projection>(
     combinedStatusId: 3,
     guardStatusIds: [1, 2],
     approvals: required
-      ? ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"].map((context) => ({
+      ? ["max/dependency-review", "max/security-sensitive-review"].map((context) => ({
           context,
           kind: "comment",
           login: "maintainer",
@@ -231,15 +231,15 @@ it.each(["maintain", "write"])(
   async (role) => {
     const f = fixture();
     f.dependency.description = "PR #7: Dependency review requirements satisfied.";
-    f.routes["/repos/aurotrone/aurotrone/collaborators/contributor/permission"] = () => ({
+    f.routes["/repos/max/Max/collaborators/contributor/permission"] = () => ({
       role_name: role,
     });
-    f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [{ filename: "package.json" }];
+    f.routes["/repos/max/Max/pulls/7/files"] = () => [{ filename: "package.json" }];
     for (const [ref, version] of [
       [baseSha, "2026.11.4"],
       [head, "2026.11.5"],
     ]) {
-      f.routes[`/repos/aurotrone/aurotrone/contents/package.json?ref=${ref}`] = () => ({
+      f.routes[`/repos/max/Max/contents/package.json?ref=${ref}`] = () => ({
         type: "file",
         encoding: "base64",
         content: Buffer.from(JSON.stringify({ version })).toString("base64"),
@@ -249,7 +249,7 @@ it.each(["maintain", "write"])(
       await expect(f.run()).resolves.toMatchObject({
         approvals: [
           {
-            context: "aurotrone/dependency-review",
+            context: "max/dependency-review",
             kind: "author",
             login: "contributor",
             role,
@@ -257,7 +257,7 @@ it.each(["maintain", "write"])(
           },
         ],
       });
-      f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [];
+      f.routes["/repos/max/Max/pulls/7/files"] = () => [];
       await expect(f.run()).rejects.toThrow("complete changed-file list");
     } else {
       await expect(f.run()).rejects.toThrow("approval is no longer current");
@@ -268,25 +268,25 @@ it.each(["maintain", "write"])(
 it("revalidates Maintain dependency updates from the pinned diff without workflow analysis", async () => {
   const f = fixture();
   f.dependency.description = "PR #7: Dependency review requirements satisfied.";
-  f.routes["/repos/aurotrone/aurotrone/collaborators/contributor/permission"] = () => ({
+  f.routes["/repos/max/Max/collaborators/contributor/permission"] = () => ({
     role_name: "maintain",
   });
-  f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [{ filename: "package.json" }];
+  f.routes["/repos/max/Max/pulls/7/files"] = () => [{ filename: "package.json" }];
   const manifest = (dependencies: Record<string, string>) => ({
     type: "file",
     encoding: "base64",
     content: Buffer.from(JSON.stringify({ dependencies })).toString("base64"),
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/package.json?ref=${baseSha}`] = () =>
+  f.routes[`/repos/max/Max/contents/package.json?ref=${baseSha}`] = () =>
     manifest({ example: "1.2.3" });
-  f.routes[`/repos/aurotrone/aurotrone/contents/package.json?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/package.json?ref=${head}`] = () =>
     manifest({ example: "2.0.0" });
   await expect(f.run()).resolves.toMatchObject({
     approvals: [
-      { context: "aurotrone/dependency-review", kind: "author", role: "maintain", sha: head },
+      { context: "max/dependency-review", kind: "author", role: "maintain", sha: head },
     ],
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/package.json?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/package.json?ref=${head}`] = () =>
     manifest({ example: "2.0.0", added: "1.0.0" });
   await expect(f.run()).rejects.toThrow("approval is no longer current");
 });
@@ -299,16 +299,16 @@ it.each([
   async ({ before, after }) => {
     const f = fixture();
     f.dependency.description = "PR #7: Dependency review requirements satisfied.";
-    f.routes["/repos/aurotrone/aurotrone/collaborators/contributor/permission"] = () => ({
+    f.routes["/repos/max/Max/collaborators/contributor/permission"] = () => ({
       role_name: "maintain",
     });
-    f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [{ filename: "package.json" }];
+    f.routes["/repos/max/Max/pulls/7/files"] = () => [{ filename: "package.json" }];
     const content = (value: object) => ({
       type: "file",
       encoding: "base64",
       content: Buffer.from(JSON.stringify(value)).toString("base64"),
     });
-    const prefix = "/repos/aurotrone/aurotrone/contents";
+    const prefix = "/repos/max/Max/contents";
     f.routes[`${prefix}/package.json?ref=${baseSha}`] = () => content({});
     f.routes[`${prefix}/package.json?ref=${head}`] = () =>
       content({ dependencies: { example: after } });
@@ -318,7 +318,7 @@ it.each([
       content({ devDependencies: { example: before } });
     await expect(f.run()).resolves.toMatchObject({
       approvals: [
-        { context: "aurotrone/dependency-review", kind: "author", role: "maintain", sha: head },
+        { context: "max/dependency-review", kind: "author", role: "maintain", sha: head },
       ],
     });
     f.routes[`${prefix}/ui/package.json?ref=${baseSha}`] = () => content({});
@@ -329,29 +329,29 @@ it.each([
 it("revalidates Maintain patch removals without workflow analysis", async () => {
   const f = fixture();
   f.dependency.description = "PR #7: Dependency review requirements satisfied.";
-  f.routes["/repos/aurotrone/aurotrone/collaborators/contributor/permission"] = () => ({
+  f.routes["/repos/max/Max/collaborators/contributor/permission"] = () => ({
     role_name: "maintain",
   });
-  f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [
+  f.routes["/repos/max/Max/pulls/7/files"] = () => [
     { filename: "pnpm-workspace.yaml", status: "modified" },
   ];
   const workspace = (value: object) => ({
     type: "file",
     content: Buffer.from(JSON.stringify(value)).toString("base64"),
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${baseSha}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${baseSha}`] = () =>
     workspace({
       minimumReleaseAge: 10080,
       patchedDependencies: { "example@1": "patches/a.patch" },
     });
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
     workspace({ minimumReleaseAge: 10080 });
   await expect(f.run()).resolves.toMatchObject({
     approvals: [
-      { context: "aurotrone/dependency-review", kind: "author", role: "maintain", sha: head },
+      { context: "max/dependency-review", kind: "author", role: "maintain", sha: head },
     ],
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
     workspace({ minimumReleaseAge: 0 });
   await expect(f.run()).rejects.toThrow("approval is no longer current");
 });
@@ -359,10 +359,10 @@ it("revalidates Maintain patch removals without workflow analysis", async () => 
 it("revalidates Maintain override version updates without workflow analysis", async () => {
   const f = fixture();
   f.dependency.description = "PR #7: Dependency review requirements satisfied.";
-  f.routes["/repos/aurotrone/aurotrone/collaborators/contributor/permission"] = () => ({
+  f.routes["/repos/max/Max/collaborators/contributor/permission"] = () => ({
     role_name: "maintain",
   });
-  f.routes["/repos/aurotrone/aurotrone/pulls/7/files"] = () => [
+  f.routes["/repos/max/Max/pulls/7/files"] = () => [
     { filename: "pnpm-workspace.yaml", status: "modified" },
   ];
   const workspace = (version: string) => ({
@@ -371,16 +371,16 @@ it("revalidates Maintain override version updates without workflow analysis", as
       "base64",
     ),
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${baseSha}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${baseSha}`] = () =>
     workspace("1");
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
     workspace("2");
   await expect(f.run()).resolves.toMatchObject({
     approvals: [
-      { context: "aurotrone/dependency-review", kind: "author", role: "maintain", sha: head },
+      { context: "max/dependency-review", kind: "author", role: "maintain", sha: head },
     ],
   });
-  f.routes[`/repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
+  f.routes[`/repos/max/Max/contents/pnpm-workspace.yaml?ref=${head}`] = () =>
     workspace("npm:replacement@2");
   await expect(f.run()).rejects.toThrow("approval is no longer current");
 });

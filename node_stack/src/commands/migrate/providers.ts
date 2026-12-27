@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withPluginMigrationProviders } from "../../plugins/migration-provider-runtime.js";
 import type { MigrationPlan, MigrationProviderPlugin } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -7,7 +7,7 @@ import type { MigrateCommonOptions } from "./types.js";
 
 export async function withMigrationProvider<T>(
   providerId: string,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   run: (provider: MigrationProviderPlugin) => Promise<T>,
 ): Promise<T> {
   return await withPluginMigrationProviders({ cfg: config, providerId }, async (providers) => {

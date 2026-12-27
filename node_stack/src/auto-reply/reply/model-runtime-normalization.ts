@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core";
 import {
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
@@ -20,7 +20,7 @@ import {
 import { RUNTIME_MODEL_VISIBILITY_NORMALIZATION } from "../../agents/model-visibility-policy.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { workerInferenceMetadata } from "../../gateway/worker-environments/inference-placement.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import {
@@ -33,12 +33,12 @@ import type { HandleDirectiveOnlyParams } from "./directive-handling.params.js";
 
 export function normalizeRuntimeChoiceId(runtime: string | undefined): string {
   const normalized = normalizeLowercaseStringOrEmpty(runtime);
-  return !normalized || normalized === "auto" || normalized === "default" ? "aurotrone" : normalized;
+  return !normalized || normalized === "auto" || normalized === "default" ? "max" : normalized;
 }
 
 export type RuntimeModelNormalization = NonNullable<Parameters<typeof normalizeModelRef>[2]>;
 
-export function resolveRuntimeNormalization(cfg: AurotroneConfig): RuntimeModelNormalization {
+export function resolveRuntimeNormalization(cfg: MaxConfig): RuntimeModelNormalization {
   return {
     ...RUNTIME_MODEL_VISIBILITY_NORMALIZATION,
     manifestPlugins: getCurrentPluginMetadataSnapshot({
@@ -95,7 +95,7 @@ export function findSelectedCatalogEntry(params: {
 // Directive queries can run before turn preparation. Project a named default
 // against the selected row without choosing a profile for a pinned harness.
 export function prepareReplyThinkingProfile(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   provider: string;
   model: string;
@@ -127,7 +127,7 @@ export function prepareReplyThinkingProfile(params: {
 }
 
 export function isKnownModelSelectionProvider(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   catalog: readonly ModelCatalogEntry[];
 }): boolean {
@@ -147,7 +147,7 @@ export function isKnownModelSelectionProvider(params: {
 }
 
 export async function prepareModelSelectionRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;
@@ -241,12 +241,12 @@ export async function prepareModelSelectionRuntime(params: {
     }
     needsRuntimeChoice ||= Boolean(
       selected?.nativeRuntime ||
-      effectiveRuntime !== "aurotrone" ||
+      effectiveRuntime !== "max" ||
       inheritedCliRuntime ||
-      (policy.forcedByEnvironment && policy.runtime !== "aurotrone"),
+      (policy.forcedByEnvironment && policy.runtime !== "max"),
     );
   }
-  if (requestedRuntime === "aurotrone" && !sessionEntry?.authProfileOverride) {
+  if (requestedRuntime === "max" && !sessionEntry?.authProfileOverride) {
     const requiredProfile = params.cfg.cloudWorkers?.requiredProfile;
     const workerProfile = requiredProfile
       ? params.cfg.cloudWorkers?.profiles?.[requiredProfile]
@@ -295,9 +295,9 @@ export async function prepareModelSelectionRuntime(params: {
   let hydratedSelection: ModelCatalogEntry | undefined;
   const needsThinkingObservation =
     params.thinkingPolicyRequired !== false ||
-    agentRuntime !== "aurotrone" ||
+    agentRuntime !== "max" ||
     !selected ||
-    (selected.nativeRuntime !== undefined && selected.nativeRuntime !== "aurotrone");
+    (selected.nativeRuntime !== undefined && selected.nativeRuntime !== "max");
   if (
     params.hydrateThinkingCatalog !== false &&
     params.cfg.plugins?.enabled !== false &&

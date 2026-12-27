@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import { isFailoverError } from "../../agents/failover/error.js";
 import { IsolatedCompletionError } from "../../agents/isolated-completion-error.js";
@@ -10,7 +10,7 @@ import { resolveConfiguredModelFallbacks } from "../../agents/model-selection-re
 import { buildThinkingCatalog } from "../../agents/model-thinking-default-core.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { resolveThinkingProfile } from "../../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { boundedJsonUtf8Bytes } from "../../infra/json-utf8-bytes.js";
 import {
   createLlmCompleteError as completionError,
@@ -120,7 +120,7 @@ class IsolatedFallbackStop extends Error {
 
 export async function runIsolatedAgentRuntimeCompletion(params: {
   request: LlmIsolatedAgentRuntimeCompleteParams;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   provider: string;
   model: string;

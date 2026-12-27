@@ -42,7 +42,7 @@ function fileIdentity(file: BigIntStats, canonicalPath: string): DatabasePathIde
 }
 
 const preparedDescriptors = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteDatabasePreparedDescriptors"),
+  Symbol.for("max.sqliteDatabasePreparedDescriptors"),
   () => new WeakSet<Admission | SqliteDatabaseDescriptorCustody>(),
 );
 

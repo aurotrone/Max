@@ -24,27 +24,27 @@ it.each(["symlink", "directory"] as const)(
     const base = await fs.realpath(dirs.make("retained-package-backup-"));
     const { params, globalRoot, packageRoot: installed } = await createPackageSwapFixture(base);
     const read = (file: string) => fs.readFile(file, "utf8");
-    const backupName = ".aurotrone.package-backup-123-1700000000000";
+    const backupName = ".max.package-backup-123-1700000000000";
     const backup = path.join(globalRoot, backupName);
     const checkout = kind === "symlink" ? path.join(base, "checkout") : backup;
     const asset = path.join("dist", backupName, "asset.txt");
     const assetContent = "runtime asset outside module owner";
     await writeTree(installed, { [asset]: assetContent });
     await writeTree(checkout, {
-      "package.json": '{"name":"aurotrone"}',
+      "package.json": '{"name":"max"}',
       ".agents/skills/keep.txt": "operator checkout",
     });
     const sentinel = path.join(checkout, ".agents/skills/keep.txt");
     await fs.mkdir(path.join(checkout, ".claude"));
     await fs.mkdir(path.join(checkout, "node_modules"));
     await fs.symlink("../.agents/skills", path.join(checkout, ".claude/skills"), "dir");
-    await fs.symlink(checkout, path.join(checkout, "node_modules/aurotrone"), "junction");
+    await fs.symlink(checkout, path.join(checkout, "node_modules/max"), "junction");
     if (kind === "symlink") {
       await fs.symlink(checkout, backup, "junction");
     }
     await fs.symlink(
       checkout,
-      path.join(globalRoot, ".aurotrone-package-backup-124-1700000000000"),
+      path.join(globalRoot, ".max-package-backup-124-1700000000000"),
       "junction",
     );
     await writeTree(`${backup}.databases`, { "snapshot.sqlite": "recovery data" });
@@ -60,8 +60,8 @@ it.each(["symlink", "directory"] as const)(
       const retainedUrl = captureRuntimeWorkerSource(moduleUrl).moduleUrl;
       expect(retainedUrl.href).not.toBe(moduleUrl.href);
       const retainedModules = path.resolve(path.dirname(fileURLToPath(retainedUrl)), "../..");
-      expect(await fs.readdir(retainedModules)).toEqual(["aurotrone"]);
-      expect(await read(path.join(retainedModules, "aurotrone", asset))).toBe(assetContent);
+      expect(await fs.readdir(retainedModules)).toEqual(["max"]);
+      expect(await read(path.join(retainedModules, "max", asset))).toBe(assetContent);
       expect(await read(sentinel)).toBe("operator checkout");
       expect(await fs.lstat(backup, { bigint: true })).toMatchObject({
         dev: original.dev,

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { testing as adapterTesting } from "./adapter.runtime.js";
 import { quiesceCodexApprovalAgentRun } from "./slack-live.codex-approval.js";
@@ -23,7 +23,7 @@ import { findScenario } from "./slack-live.scenario.test-helpers.js";
 import { loadSlackQaRuntime } from "./slack-plugin.runtime.js";
 
 vi.mock("./slack-plugin.runtime.js", async () => {
-  const runtime = await import("@aurotrone/slack/test-api.js");
+  const runtime = await import("@max/slack/test-api.js");
   return { loadSlackQaRuntime: () => runtime };
 });
 
@@ -150,16 +150,16 @@ describe("Slack live QA runtime helpers", () => {
       sutAppToken: "xapp-sut",
     };
     const env = {
-      AUROTRONE_QA_SLACK_CHANNEL_ID: credentials.channelId,
-      AUROTRONE_QA_SLACK_DRIVER_BOT_TOKEN: credentials.driverBotToken,
-      AUROTRONE_QA_SLACK_SUT_BOT_TOKEN: credentials.sutBotToken,
-      AUROTRONE_QA_SLACK_SUT_APP_TOKEN: credentials.sutAppToken,
+      MAX_QA_SLACK_CHANNEL_ID: credentials.channelId,
+      MAX_QA_SLACK_DRIVER_BOT_TOKEN: credentials.driverBotToken,
+      MAX_QA_SLACK_SUT_BOT_TOKEN: credentials.sutBotToken,
+      MAX_QA_SLACK_SUT_APP_TOKEN: credentials.sutAppToken,
     };
     expect(resolveSlackQaRuntimeEnv(env)).toEqual(credentials);
     expect(parseSlackQaCredentialPayload(credentials)).toEqual(credentials);
     expect(() =>
-      resolveSlackQaRuntimeEnv({ ...env, AUROTRONE_QA_SLACK_CHANNEL_ID: "qa-channel" }),
-    ).toThrow("AUROTRONE_QA_SLACK channelId must be a Slack id like C123 or U123.");
+      resolveSlackQaRuntimeEnv({ ...env, MAX_QA_SLACK_CHANNEL_ID: "qa-channel" }),
+    ).toThrow("MAX_QA_SLACK channelId must be a Slack id like C123 or U123.");
   });
 
   it("surfaces MPIM cleanup failures and retains ownership for a retry", async () => {

@@ -58,7 +58,7 @@ export async function prepareGatewayNodeConnect(
       ? pairedDeviceForSurface?.approvedVia
       : undefined;
   const deviceApprovedNonInteractively =
-    !state.authResult.aurotroneId &&
+    !state.authResult.maxId &&
     (deviceApprovedVia === "silent" ||
       deviceApprovedVia === "ssh-verified" ||
       deviceApprovedVia === "bootstrap");
@@ -129,7 +129,7 @@ export async function prepareGatewayNodeConnect(
     !state.isControlUi &&
     !state.isWebchat;
   if (
-    !state.authResult.aurotroneId &&
+    !state.authResult.maxId &&
     (approveLocalSurface ||
       deviceApprovedVia === "ssh-verified" ||
       deviceApprovedVia === "bootstrap") &&

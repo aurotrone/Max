@@ -1,5 +1,5 @@
 import type { AgentToolSurfacePresentation } from "../../packages/gateway-protocol/src/schema/worker-gateway-tool.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ToolSearchConfig as AuthoredToolSearchConfig } from "../config/types.tools.js";
 import { isCronRunSessionKey } from "../sessions/session-key-utils.js";
 import type { ModelProfileToolSearchDefaults } from "./model-profile.types.js";
@@ -91,7 +91,7 @@ export function boundPreparedToolSearchConfig(config: ToolSearchConfig): ToolSea
 }
 
 export function resolveToolSearchConfig(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   profileDefaults: Readonly<Partial<ModelProfileToolSearchDefaults>> = BASE_TOOL_SEARCH_DEFAULTS,
   recordLimitAdjustment?: (adjustment: ToolSearchLimitAdjustment) => void,
 ): ToolSearchConfig {

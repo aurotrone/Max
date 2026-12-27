@@ -1,10 +1,10 @@
 import type { APIGatewayBotInfo } from "discord-api-types/v10";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { captureHttpExchangeAsync } from "aurotrone/plugin-sdk/proxy-capture";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { captureHttpExchangeAsync } from "max/plugin-sdk/proxy-capture";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import { Type } from "typebox";
 import { Check, Errors } from "typebox/value";
 import { isDiscordRateLimitResponseBody, summarizeDiscordResponseBody } from "../error-body.js";
@@ -15,7 +15,7 @@ const DISCORD_API_HOST = "discord.com";
 const DEFAULT_DISCORD_GATEWAY_URL = "wss://gateway.discord.gg/";
 const DEFAULT_DISCORD_GATEWAY_INFO_TIMEOUT_MS = 30_000;
 const MAX_DISCORD_GATEWAY_INFO_TIMEOUT_MS = 120_000;
-const DISCORD_GATEWAY_INFO_TIMEOUT_ENV = "AUROTRONE_DISCORD_GATEWAY_INFO_TIMEOUT_MS";
+const DISCORD_GATEWAY_INFO_TIMEOUT_ENV = "MAX_DISCORD_GATEWAY_INFO_TIMEOUT_MS";
 const DISCORD_GATEWAY_METADATA_MAX_BYTES = 4 * 1024 * 1024;
 const DISCORD_GATEWAY_METADATA_FALLBACK_LOG_INTERVAL_MS = 60_000;
 

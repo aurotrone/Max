@@ -30,7 +30,7 @@ export function createRuntimeUpdateRecoverySteps(params: {
     return [
       {
         kind: "deployment",
-        instruction: `Pull or build an Aurotrone image with version ${targetVersion} and Node ${nodeVersion}, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`,
+        instruction: `Pull or build an Max image with version ${targetVersion} and Node ${nodeVersion}, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`,
       },
     ];
   }
@@ -46,7 +46,7 @@ export function createRuntimeUpdateRecoverySteps(params: {
     {
       kind: "preserve-context",
       instruction:
-        "Use the same service account and keep the existing AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH overrides throughout recovery.",
+        "Use the same service account and keep the existing MAX_STATE_DIR and MAX_CONFIG_PATH overrides throughout recovery.",
     },
     ...(params.contextCommand
       ? [{ kind: "preserve-context" as const, command: params.contextCommand }]
@@ -68,7 +68,7 @@ export function createRuntimeUpdateRecoverySteps(params: {
       : {
           kind: "continue-update",
           instruction:
-            "Run this installation's absolute aurotrone.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
+            "Run this installation's absolute max.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
         },
   ];
 }
@@ -98,18 +98,18 @@ export function isUpdatePrerequisiteRefusal(reason: string | null | undefined): 
 export function formatUpdateActivationTimeoutGuidance(
   command: (value: string) => string = (value) => value,
 ): string {
-  return `Inspect \`${command("aurotrone update status")}\` and \`${command("aurotrone doctor")}\`. Wait for the owning updater and its child processes to stop before running \`${command("aurotrone update repair")}\`. The timeout does not make rollback or removal of retained update state safe.`;
+  return `Inspect \`${command("max update status")}\` and \`${command("max doctor")}\`. Wait for the owning updater and its child processes to stop before running \`${command("max update repair")}\`. The timeout does not make rollback or removal of retained update state safe.`;
 }
 
 export const UPDATE_INSTALL_SKIP_GUIDANCE: Readonly<Record<string, string>> = {
   "external-supervisor-update-required":
-    "This Gateway is managed by an external supervisor. Use your server or deployment's update workflow to update Aurotrone and restart the Gateway. The Aurotrone app and `aurotrone update` cannot update this installation. No package changes or Gateway restart were attempted.",
+    "This Gateway is managed by an external supervisor. Use your server or deployment's update workflow to update Max and restart the Gateway. The Max app and `max update` cannot update this installation. No package changes or Gateway restart were attempted.",
   "container-image-install":
     "Pull or build the target Docker/container image, then redeploy it with the same state/config mounts. No package changes or Gateway restart were attempted.",
   "unmanaged-package-install":
     "No npm, pnpm, or Bun global owner was detected. Reinstall using the original method; use Yarn for Yarn global installs. No package changes or Gateway restart were attempted.",
   "package-update-requires-cli":
-    "Run `aurotrone update` through this install's npm, pnpm, or Bun global launcher. No package changes or Gateway restart were attempted.",
+    "Run `max update` through this install's npm, pnpm, or Bun global launcher. No package changes or Gateway restart were attempted.",
 };
 
 export function isVerifiedUpdateRollback(result: { recovery?: UpdateRecovery }): boolean {

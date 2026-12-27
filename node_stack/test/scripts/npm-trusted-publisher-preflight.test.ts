@@ -12,7 +12,7 @@ let advanceSource: () => void;
 const githubRequestToken = "github-request-secret";
 const githubOidcToken = "github-oidc-secret";
 const npmToken = "npm-exchange-secret";
-const packageName = "@aurotrone/fish-audio-speech";
+const packageName = "@max/fish-audio-speech";
 const preflight = () => preflightNpmTrustedPublisher(packageName);
 const requestUrl = "https://token.actions.githubusercontent.com/request?job=123";
 const auth = (token: string) => ({ Accept: "application/json", Authorization: `Bearer ${token}` });
@@ -71,7 +71,7 @@ describe("npm trusted-publisher preflight", () => {
     const env = {
       PATH: `${bin}:${process.env.PATH}`,
       CI_GIT_OWNER: resolve(".github/actions/git-owner/owner.py"),
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_WORKSPACE: source,
       WORKFLOW_REF: `refs/tags/${tag}`,
       WORKFLOW_REF_NAME: tag,
@@ -130,12 +130,12 @@ describe("npm trusted-publisher preflight", () => {
     expect(fetchMock.mock.calls).toMatchObject([
       [`${requestUrl}&audience=npm%3Aregistry.npmjs.org`, { headers: auth(githubRequestToken) }],
       [
-        "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@aurotrone%2ffish-audio-speech",
+        "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@max%2ffish-audio-speech",
         { method: "POST", headers: auth(githubOidcToken) },
       ],
     ]);
     expect(log).toHaveBeenCalledWith(
-      "npm trusted-publisher OIDC exchange verified for @aurotrone/fish-audio-speech.",
+      "npm trusted-publisher OIDC exchange verified for @max/fish-audio-speech.",
     );
   });
 

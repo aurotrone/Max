@@ -1,10 +1,10 @@
 import { type WebClient, WebAPIRateLimitedError } from "@slack/web-api";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { formatSlackTarget } from "../target-parsing.js";
 import type { PreparedSlackMessage } from "./message-handler/types.js";
 

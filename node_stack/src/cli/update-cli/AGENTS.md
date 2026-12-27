@@ -4,8 +4,8 @@ This directory, `src/infra/update-*` and `src/infra/package-update-*` bridge v20
 
 ## What still runs here
 
-- Shipped updaters first install in place using old code. Preserve new-release contracts: migrated-finalize worker (`--check` and capabilities), candidate `update` with `AUROTRONE_UPDATE_POST_CORE=1`, `dist/cli/daemon-cli.js` exports and `scripts/lib/update-compat-inventory.json` chunks.
-- Remaining routes: `aurotrone update --dry-run` including install switches, historical package-to-Git switches, package `--tag main`, immutable installs, `update repair`, `update status` and `assertUpdateRecoveryAdmission`. Forward package-to-dev hands the built worktree to `src/update/`.
+- Shipped updaters first install in place using old code. Preserve new-release contracts: migrated-finalize worker (`--check` and capabilities), candidate `update` with `MAX_UPDATE_POST_CORE=1`, `dist/cli/daemon-cli.js` exports and `scripts/lib/update-compat-inventory.json` chunks.
+- Remaining routes: `max update --dry-run` including install switches, historical package-to-Git switches, package `--tag main`, immutable installs, `update repair`, `update status` and `assertUpdateRecoveryAdmission`. Forward package-to-dev hands the built worktree to `src/update/`.
 - Gateway status, history, reporting and recovery remain here. `update.run` uses the release updater.
 
 ## Rules

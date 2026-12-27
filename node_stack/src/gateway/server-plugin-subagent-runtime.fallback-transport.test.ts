@@ -14,7 +14,7 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-mo
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../config/config.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -108,7 +108,7 @@ describe("plugin background completion transport", () => {
     });
     try {
       const origin = await listenLoopback(server);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: { workspace: root, model: `${fixture.providerId}/fallback-model` },
           entries: {
@@ -154,8 +154,8 @@ describe("plugin background completion transport", () => {
         await withEnvAsync(
           {
             ...createColdPluginHermeticEnv(root, { bundledPluginsDir: roots.makeTempDir() }),
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_STATE_DIR: path.join(root, "state"),
             HTTP_PROXY: undefined,
             HTTPS_PROXY: undefined,
             http_proxy: undefined,

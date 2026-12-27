@@ -75,12 +75,12 @@ describe("exec approval reply helpers", () => {
     }).text;
 
     expect(text).toContain(
-      "Print the web app URL with `aurotrone dashboard --no-open`, open it in a browser, then use the approval inbox.",
+      "Print the web app URL with `max dashboard --no-open`, open it in a browser, then use the approval inbox.",
     );
     expect(text).toContain(
-      "Inspect the node's effective exec policy with `aurotrone approvals get --node mac-1`.",
+      "Inspect the node's effective exec policy with `max approvals get --node mac-1`.",
     );
-    expect(text).not.toContain("`aurotrone dashboard --no-open` or `aurotrone approvals get");
+    expect(text).not.toContain("`max dashboard --no-open` or `max approvals get");
     expect(text).not.toContain("Open the approval inbox with");
     expect(text).not.toContain("exec-approvals list");
     expect(listNativeExecApprovalClientLabels).toHaveBeenCalledExactlyOnceWith({

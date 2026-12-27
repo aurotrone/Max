@@ -14,11 +14,11 @@ import {
 } from "../../../config/sessions/session-accessor.sqlite-scope.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../../test-utils/database-cleanup.js";
 import { buildAgentRunTerminalOutcome } from "../../agent-run-terminal-outcome.js";
 import { prepareAgentRunTerminalReply } from "../../agent-run-terminal-reply.js";
@@ -72,7 +72,7 @@ const factsText = (facts: Awaited<ReturnType<typeof buildRuntimeFactsContext>>) 
 
 const fixture = useSubagentRegistryFixture();
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
   setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -119,11 +119,11 @@ it("reads a cold private envelope without changing delivery or processing receip
   await receipt.completeAsync(buildAgentRunTerminalOutcome({ status: "ok" }));
   receipt.finish("interrupted", "failed");
   await resetSubagentRegistryForTests({ persist: false });
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
-  const shared = openAurotroneStateDatabase().db;
-  const agent = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).db;
+  const shared = openMaxStateDatabase().db;
+  const agent = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).db;
   const rows = () => shared.prepare("SELECT * FROM subagent_runs ORDER BY run_id").all();
   const receipts = () => agent.prepare("SELECT * FROM session_input_completions").all();
   const before = rows();

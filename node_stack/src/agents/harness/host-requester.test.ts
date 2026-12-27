@@ -6,18 +6,18 @@ describe("buildHarnessHostRequester", () => {
     expect(
       buildHarnessHostRequester({
         messageChannel: "webchat",
-        senderId: "aurotrone-ios",
+        senderId: "max-ios",
         senderIsOwner: false,
         approvalReviewerDeviceId: "device-1",
       }),
     ).toEqual({
       channel: "webchat",
-      senderId: "aurotrone-ios",
+      senderId: "max-ios",
       senderIsOwner: false,
       deviceId: "device-1",
     });
-    expect(buildHarnessHostRequester({ senderId: "aurotrone-ios" })).toEqual({
-      senderId: "aurotrone-ios",
+    expect(buildHarnessHostRequester({ senderId: "max-ios" })).toEqual({
+      senderId: "max-ios",
     });
   });
 });

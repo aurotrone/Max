@@ -1,7 +1,7 @@
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { ensurePluginAllowlisted } from "../config/plugins-allowlist.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginCapabilityConsentHandler } from "./capability-consent.js";
 import { normalizePluginId, normalizePluginsConfig } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
@@ -13,9 +13,9 @@ type PluginEnableOptions = {
 };
 
 export function prepareConfigForDisabledInstall(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
-): AurotroneConfig {
+): MaxConfig {
   const next = setPluginEnabledInConfig(config, pluginId, false, { updateChannelConfig: false });
   const resolvedId = normalizePluginId(normalizeChatChannelId(pluginId) ?? pluginId);
   const entries = { ...next.plugins?.entries };
@@ -26,14 +26,14 @@ export function prepareConfigForDisabledInstall(
 }
 
 export type PluginEnableResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   enabled: boolean;
   pluginId: string;
   reason?: string;
 };
 
 export function enablePluginInConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginId: string,
   options: PluginEnableOptions = {},
 ): PluginEnableResult {
@@ -57,7 +57,7 @@ export function enablePluginInConfig(
 }
 
 export function enableExplicitlySelectedPluginInConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginId: string,
   options: PluginEnableOptions = {},
 ): PluginEnableResult {
@@ -73,7 +73,7 @@ export function enableExplicitlySelectedPluginInConfig(
 }
 
 export async function enablePluginWithCapabilityConsent(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginId: string,
   options: PluginEnableOptions & {
     env?: NodeJS.ProcessEnv;

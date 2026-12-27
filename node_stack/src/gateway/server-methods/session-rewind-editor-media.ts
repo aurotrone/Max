@@ -1,11 +1,11 @@
 import path from "node:path";
-import { estimateBase64DecodedBytes, isValidBase64 } from "@aurotrone/media-core/base64";
+import { estimateBase64DecodedBytes, isValidBase64 } from "@max/media-core/base64";
 import {
   MAX_AUDIO_BYTES,
   MAX_VIDEO_BYTES,
   isNativeAudioMime,
   mediaKindFromMime,
-} from "@aurotrone/media-core/constants";
+} from "@max/media-core/constants";
 import {
   GATEWAY_CLIENT_IDS,
   isControlUiClient,

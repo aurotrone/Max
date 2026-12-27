@@ -2,7 +2,7 @@ import {
   hashText,
   MEMORY_CHUNKING_VERSION,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it } from "vitest";
 import {
   canRepairIndexConfiguration,
@@ -78,7 +78,7 @@ describe("memory reindex state", () => {
       resolveMemoryIndexIdentityState({ ...params, ...overrides });
     expect(check()).toMatchObject({
       status: "mismatched",
-      owner: "aurotrone",
+      owner: "max",
       code: "embedding_weights",
       versionOrder: "older",
       lexicalCompatible: true,
@@ -171,7 +171,7 @@ describe("memory reindex state", () => {
       status: "mismatched",
       reason: "index embedding input format changed",
       code: "embedding_input_format",
-      owner: "aurotrone",
+      owner: "max",
       versionOrder: "older",
       lexicalCompatible: true,
     });
@@ -185,7 +185,7 @@ describe("memory reindex state", () => {
     });
     expect(resolveMemoryIndexIdentityState(params)).toMatchObject({
       code: "embedding_input_format",
-      owner: "aurotrone",
+      owner: "max",
       versionOrder: "older",
       lexicalCompatible: true,
     });
@@ -215,7 +215,7 @@ describe("memory reindex state", () => {
       meta: createMeta({ model: "embeddinggemma", scopeHash: "old-corpus" }),
       provider: { id: "openai", model: "embeddinggemma" },
     });
-    expect(state).toMatchObject({ code: "embedding_input_format", owner: "aurotrone" });
+    expect(state).toMatchObject({ code: "embedding_input_format", owner: "max" });
     expect(state).not.toHaveProperty("lexicalCompatible", true);
   });
 
@@ -274,12 +274,12 @@ describe("memory reindex state", () => {
       resolveMemoryIndexProviderIdentities({ provider: { id: "local", model: "other" } }),
     );
   });
-  it("invalidates indexes with missing provenance version as Aurotrone-owned", () => {
+  it("invalidates indexes with missing provenance version as Max-owned", () => {
     expect(identity({ meta: createMeta({ provenanceVersion: undefined }) })).toEqual({
       status: "mismatched",
       reason: "index provenance classifier changed",
       code: "provenance_version",
-      owner: "aurotrone",
+      owner: "max",
       versionOrder: "older",
     });
   });
@@ -291,19 +291,19 @@ describe("memory reindex state", () => {
         status: "mismatched",
         reason: "index chunking implementation changed",
         code: "chunking_version",
-        owner: "aurotrone",
+        owner: "max",
         versionOrder: "older",
         chunkingVersionOnly: true,
       });
     },
   );
 
-  it("classifies missing metadata as Aurotrone-owned", () => {
+  it("classifies missing metadata as Max-owned", () => {
     expect(identity({ meta: null })).toEqual({
       status: "missing",
       reason: "index metadata is missing",
       code: "metadata_missing",
-      owner: "aurotrone",
+      owner: "max",
     });
   });
 

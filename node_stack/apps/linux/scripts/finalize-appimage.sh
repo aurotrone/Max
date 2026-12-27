@@ -56,7 +56,7 @@ if [[ ${#remaining_libraries[@]} -gt 0 ]]; then
   exit 1
 fi
 
-output=$(mktemp "$bundle_dir/.aurotrone-appimage.XXXXXX")
+output=$(mktemp "$bundle_dir/.max-appimage.XXXXXX")
 rm -f -- "$output"
 trap 'rm -f -- "$output"' EXIT
 

@@ -9,26 +9,26 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-if [ "${AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP:-0}" != "1" ]; then
-  echo "blocked destructive package self-update; set AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 to run" >&2
+if [ "${MAX_QA_ALLOW_UPDATE_FIRST_HOP:-0}" != "1" ]; then
+  echo "blocked destructive package self-update; set MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 to run" >&2
   exit 2
 fi
 
 IMAGE_NAME="$(
   docker_e2e_resolve_image \
-    "aurotrone-update-first-hop-compat-e2e" \
-    AUROTRONE_UPDATE_FIRST_HOP_E2E_IMAGE
+    "max-update-first-hop-compat-e2e" \
+    MAX_UPDATE_FIRST_HOP_E2E_IMAGE
 )"
-SKIP_BUILD="${AUROTRONE_UPDATE_FIRST_HOP_E2E_SKIP_BUILD:-0}"
+SKIP_BUILD="${MAX_UPDATE_FIRST_HOP_E2E_SKIP_BUILD:-0}"
 
 
-DOCKER_RUN_TIMEOUT="${AUROTRONE_UPDATE_FIRST_HOP_DOCKER_RUN_TIMEOUT:-3200s}"
+DOCKER_RUN_TIMEOUT="${MAX_UPDATE_FIRST_HOP_DOCKER_RUN_TIMEOUT:-3200s}"
 
-SOURCE_VERSION_FILTER="${AUROTRONE_UPDATE_FIRST_HOP_SOURCE_VERSIONS:-}"
-SCENARIO="${AUROTRONE_UPDATE_FIRST_HOP_SCENARIO:-all}"
-ARTIFACT_DIR="${AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/update-first-hop-compat${SOURCE_VERSION_FILTER:+-${SOURCE_VERSION_FILTER//[ ,]/-}}}"
-SOURCE_PACKAGE="${AUROTRONE_UPDATE_FIRST_HOP_SOURCE_PACKAGE_TGZ:-}"
-FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-update-first-hop.XXXXXX")"
+SOURCE_VERSION_FILTER="${MAX_UPDATE_FIRST_HOP_SOURCE_VERSIONS:-}"
+SCENARIO="${MAX_UPDATE_FIRST_HOP_SCENARIO:-all}"
+ARTIFACT_DIR="${MAX_UPDATE_FIRST_HOP_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/update-first-hop-compat${SOURCE_VERSION_FILTER:+-${SOURCE_VERSION_FILTER//[ ,]/-}}}"
+SOURCE_PACKAGE="${MAX_UPDATE_FIRST_HOP_SOURCE_PACKAGE_TGZ:-}"
+FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/max-update-first-hop.XXXXXX")"
 PACKAGE_TGZ=""
 FIXTURE_HELPER="$ROOT_DIR/scripts/e2e/lib/update-first-hop-package-fixtures.mjs"
 
@@ -49,7 +49,7 @@ if [ -n "$SOURCE_PACKAGE" ] && [ ! -f "$SOURCE_PACKAGE" ]; then
   exit 2
 fi
 if [ -n "$SOURCE_PACKAGE" ] && [ -n "$SOURCE_VERSION_FILTER" ]; then
-  echo "an explicit source tarball cannot be combined with AUROTRONE_UPDATE_FIRST_HOP_SOURCE_VERSIONS" >&2
+  echo "an explicit source tarball cannot be combined with MAX_UPDATE_FIRST_HOP_SOURCE_VERSIONS" >&2
   exit 2
 fi
 case "$SCENARIO" in
@@ -67,7 +67,7 @@ fi
 PACKAGE_TGZ="$(
   docker_e2e_prepare_package_tgz \
     update-first-hop-compat \
-    "${AUROTRONE_UPDATE_FIRST_HOP_CANDIDATE_PACKAGE_TGZ:-}"
+    "${MAX_UPDATE_FIRST_HOP_CANDIDATE_PACKAGE_TGZ:-}"
 )"
 
 
@@ -76,14 +76,14 @@ node "$FIXTURE_HELPER" first-hop-tarball "$PACKAGE_TGZ" "$FIRST_HOP_TGZ" 0 \
   >"$ARTIFACT_DIR/first-hop-fixture.json"
 node "$FIXTURE_HELPER" future-tarball "$FIRST_HOP_TGZ" "$FIXTURE_ROOT/future.tgz" 1 \
   >"$ARTIFACT_DIR/second-hop-fixture.json"
-ADMISSION_PROTOCOL="$(tar -xOf "$PACKAGE_TGZ" package/package.json | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).aurotrone?.updateAdmissionProtocol ?? ""')"
+ADMISSION_PROTOCOL="$(tar -xOf "$PACKAGE_TGZ" package/package.json | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).max?.updateAdmissionProtocol ?? ""')"
 if [ "$ADMISSION_PROTOCOL" = "1" ] && [ "$SCENARIO" != "missing-load-path" ]; then
   node "$FIXTURE_HELPER" unsupported-admission-tarball "$FIXTURE_ROOT/future.tgz" \
     "$FIXTURE_ROOT/unsupported-admission.tgz" 2 >"$ARTIFACT_DIR/unsupported-admission-fixture.json"
 fi
-docker_e2e_package_mount_args "$FIRST_HOP_TGZ" /tmp/aurotrone-update-first-hop-candidate.tgz
+docker_e2e_package_mount_args "$FIRST_HOP_TGZ" /tmp/max-update-first-hop-candidate.tgz
 if [ "$ADMISSION_PROTOCOL" = "1" ] && [ "$SCENARIO" != "missing-load-path" ]; then
-  DOCKER_E2E_PACKAGE_ARGS+=(-v "$FIXTURE_ROOT/unsupported-admission.tgz:/tmp/aurotrone-update-first-hop-unsupported-admission.tgz:ro")
+  DOCKER_E2E_PACKAGE_ARGS+=(-v "$FIXTURE_ROOT/unsupported-admission.tgz:/tmp/max-update-first-hop-unsupported-admission.tgz:ro")
 fi
 
 mkdir -p "$FIXTURE_ROOT/packages/original"
@@ -117,7 +117,7 @@ for version in "${SOURCE_VERSIONS[@]}"; do
       lane_artifact_dir="$ARTIFACT_DIR/$version"
       mkdir -p "$lane_artifact_dir"
       cp "$ARTIFACT_DIR/second-hop-fixture.json" "$lane_artifact_dir/second-hop-fixture.json"
-      npm pack "aurotrone@$version" --ignore-scripts --json --min-release-age=0 \
+      npm pack "max@$version" --ignore-scripts --json --min-release-age=0 \
         --pack-destination "$FIXTURE_ROOT/source" >"$lane_artifact_dir/source-pack.json"
       source_package="$FIXTURE_ROOT/source/$(
         node "$FIXTURE_HELPER" pack-filename "$lane_artifact_dir/source-pack.json"
@@ -154,17 +154,17 @@ for version in "${SOURCE_VERSIONS[@]}"; do
   docker_e2e_run_with_harness \
     --init \
     --cgroupns private \
-    -e AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 \
-    -e AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR=/tmp/aurotrone-update-first-hop-artifacts \
-    -e AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK="$expected_missing_chunk" \
-    -e AUROTRONE_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL="$ADMISSION_PROTOCOL" \
-    -e AUROTRONE_UPDATE_FIRST_HOP_SCENARIO="$SCENARIO" \
-    -v "$lane_artifact_dir:/tmp/aurotrone-update-first-hop-artifacts" \
-    -v "$(docker_e2e_abs_path "$source_package"):/tmp/aurotrone-update-first-hop-source.tgz:ro" \
+    -e MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 \
+    -e MAX_UPDATE_FIRST_HOP_ARTIFACT_DIR=/tmp/max-update-first-hop-artifacts \
+    -e MAX_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK="$expected_missing_chunk" \
+    -e MAX_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL="$ADMISSION_PROTOCOL" \
+    -e MAX_UPDATE_FIRST_HOP_SCENARIO="$SCENARIO" \
+    -v "$lane_artifact_dir:/tmp/max-update-first-hop-artifacts" \
+    -v "$(docker_e2e_abs_path "$source_package"):/tmp/max-update-first-hop-source.tgz:ro" \
     "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
-    -v "$PACKAGE_TGZ:/tmp/aurotrone-update-first-hop-original.tgz:ro" \
-    -v "$negative_tgz:/tmp/aurotrone-update-first-hop-negative.tgz:ro" \
-    -v "$FIXTURE_ROOT/future.tgz:/tmp/aurotrone-update-first-hop-future.tgz:ro" \
+    -v "$PACKAGE_TGZ:/tmp/max-update-first-hop-original.tgz:ro" \
+    -v "$negative_tgz:/tmp/max-update-first-hop-negative.tgz:ro" \
+    -v "$FIXTURE_ROOT/future.tgz:/tmp/max-update-first-hop-future.tgz:ro" \
     "$IMAGE_NAME" \
     timeout --kill-after=30s "$DOCKER_RUN_TIMEOUT" \
     bash scripts/e2e/lib/upgrade-survivor/update-first-hop-compat.sh

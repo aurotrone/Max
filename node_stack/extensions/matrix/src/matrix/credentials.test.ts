@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-store-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateSyncKeyedStore } from "max/plugin-sdk/plugin-state-store-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { hasAnyMatrixAuthAsync } from "../../auth-presence.js";
 import { matrixSetupPlugin } from "../channel.setup.js";
@@ -40,7 +40,7 @@ let stateDir = "";
 
 beforeEach(() => {
   resetPluginStateStoreForTests();
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-matrix-creds-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-matrix-creds-"));
   installMatrixTestRuntime({ stateDir });
 });
 
@@ -48,7 +48,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   fs.rmSync(stateDir, { recursive: true, force: true });
 });
@@ -66,7 +66,7 @@ it.each([
     ] as const) {
       await saveMatrixCredentials(
         { ...auth, userId, accessToken: "synthetic-token" },
-        { AUROTRONE_STATE_DIR: stateDir },
+        { MAX_STATE_DIR: stateDir },
         accountId,
       );
     }
@@ -75,8 +75,8 @@ it.each([
       Matrix_Access_Token: "synthetic-token",
       Matrix_Alerts_Homeserver: "https://matrix.example.org",
       Matrix_Alerts_Access_Token: "synthetic-token",
-      Aurotrone_State_Dir: stateDir,
-      Aurotrone_Supervisor_Mode: "internal",
+      Max_State_Dir: stateDir,
+      Max_Supervisor_Mode: "internal",
     };
     const env: NodeJS.ProcessEnv = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [mixedCase ? key : key.toUpperCase(), value]),
@@ -93,22 +93,22 @@ it.each([
     }
     const runtime = getMatrixRuntime();
     vi.spyOn(runtime.state, "resolveStateDir").mockImplementation((input) =>
-      input?.AUROTRONE_STATE_DIR ? resolveStateDir(input) : stateDir,
+      input?.MAX_STATE_DIR ? resolveStateDir(input) : stateDir,
     );
     const openStore = runtime.state.openKeyedStoreV2.bind(runtime.state);
     const observedSources: Array<[string | undefined, string | undefined]> = [];
     vi.spyOn(runtime.state, "openKeyedStoreV2").mockImplementation(
       <T>(options: Parameters<typeof runtime.state.openKeyedStoreV2>[0]) => {
-        const { AUROTRONE_STATE_DIR, AUROTRONE_SUPERVISOR_MODE } = options.env ?? {};
-        observedSources.push([AUROTRONE_STATE_DIR, AUROTRONE_SUPERVISOR_MODE]);
+        const { MAX_STATE_DIR, MAX_SUPERVISOR_MODE } = options.env ?? {};
+        observedSources.push([MAX_STATE_DIR, MAX_SUPERVISOR_MODE]);
         const store = openStore<T>(options);
         const lookup = store.lookup.bind(store);
         return {
           ...store,
           lookup: async (key) => {
             const value = await lookup(key);
-            env.AUROTRONE_STATE_DIR = path.join(stateDir, "replacement");
-            env.AUROTRONE_SUPERVISOR_MODE = "external";
+            env.MAX_STATE_DIR = path.join(stateDir, "replacement");
+            env.MAX_SUPERVISOR_MODE = "external";
             env.MATRIX_ALERTS_ACCESS_TOKEN = "replacement-token";
             return value;
           },
@@ -212,7 +212,7 @@ const removalOrders = removalAccounts.flatMap((first) =>
 it.each(removalOrders.map((order) => ({ order })))(
   "revokes only removed Matrix accounts in order $order",
   async ({ order }) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const credentials = (accountId: string) => ({
       homeserver: auth.homeserver,
       userId: `@${accountId}:example.org`,
@@ -260,7 +260,7 @@ it.each(removalOrders.map((order) => ({ order })))(
     const fresh = { ...credentials(first), accessToken: "fresh-token", deviceId: "FRESH" };
     await saveMatrixCredentials(fresh, {}, first);
     const finalRecords = removalAccounts.map((accountId) => raw(accountId));
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     for (const [index, accountId] of removalAccounts.entries()) {
       expect(raw(accountId)).toEqual(finalRecords[index]);
@@ -281,12 +281,12 @@ it("keeps persisted-auth presence scoped to valid live records and the supplied 
   const accountId = "default";
   const key = `account:${accountId}`;
   const hasAuth = (root = stateDir) =>
-    hasAnyMatrixAuthAsync({ cfg: {}, env: { AUROTRONE_STATE_DIR: root } });
+    hasAnyMatrixAuthAsync({ cfg: {}, env: { MAX_STATE_DIR: root } });
   const store = createPluginStateSyncKeyedStore<unknown>("matrix", {
     namespace: "credentials",
     maxEntries: 256,
     overflowPolicy: "reject-new",
-    env: { AUROTRONE_STATE_DIR: stateDir },
+    env: { MAX_STATE_DIR: stateDir },
   });
   expect(await hasAuth()).toBe(false);
   store.register(key, { accountId, homeserver: auth.homeserver });

@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import {
   patchLiveQaGatewayConfig,
   readLiveQaGatewayConfig,
@@ -33,7 +33,7 @@ export function createDiscordQaScenarioEnvironment(params: {
           const run = implementation.buildRun(params.runtimeEnv.sutApplicationId);
           if (run.kind === "transcripts-voice-authorization" && !params.runtimeEnv.voiceChannelId) {
             throw new Error(
-              "Discord transcript authorization requires an explicit QA voiceChannelId in the leased credential or AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID. Reserve a dedicated empty QA voice channel before running; automatic room discovery is not allowed and the harness does not verify room occupancy.",
+              "Discord transcript authorization requires an explicit QA voiceChannelId in the leased credential or MAX_QA_DISCORD_VOICE_CHANNEL_ID. Reserve a dedicated empty QA voice channel before running; automatic room discovery is not allowed and the harness does not verify room occupancy.",
             );
           }
           const voiceChannel =
@@ -47,7 +47,7 @@ export function createDiscordQaScenarioEnvironment(params: {
           const applyConfig = async (transcriptVoiceAuthorized?: boolean) => {
             const snapshot = await readLiveQaGatewayConfig(input.gateway);
             const cfg = buildDiscordQaConfig(
-              snapshot.config as AurotroneConfig,
+              snapshot.config as MaxConfig,
               {
                 guildId: params.runtimeEnv.guildId,
                 channelId: params.runtimeEnv.channelId,

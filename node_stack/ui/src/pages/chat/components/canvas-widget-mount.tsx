@@ -2,12 +2,12 @@ import { spread } from "@solidjs/web";
 import { createSignal, omit, onSettled, Show, useContext } from "solid-js";
 import {
   CanvasWidgetView,
-  type AurotroneCanvasWidgetView,
+  type MaxCanvasWidgetView,
 } from "../../../components/canvas-widget-view.tsx";
 import { ContentPresentation } from "../../../lib/solid/presentation.ts";
 
 type WidgetProperties = Pick<
-  AurotroneCanvasWidgetView,
+  MaxCanvasWidgetView,
   | "docId"
   | "sessionKey"
   | "messageTimestamp"
@@ -20,10 +20,10 @@ type WidgetProperties = Pick<
 >;
 type CanvasWidgetMountProps = WidgetProperties & {
   getInputViewId?: () => string | undefined;
-  onElement?: (element: AurotroneCanvasWidgetView | undefined) => void;
+  onElement?: (element: MaxCanvasWidgetView | undefined) => void;
 };
 type ParkedWidget = {
-  element: AurotroneCanvasWidgetView;
+  element: MaxCanvasWidgetView;
   container: HTMLDivElement;
   surface: HTMLElement;
   timer: ReturnType<typeof setTimeout>;
@@ -50,7 +50,7 @@ function CanvasWidgetHost(props: {
 }) {
   const presented = useContext(ContentPresentation);
   let container!: HTMLSpanElement;
-  const [element, setElement] = createSignal<AurotroneCanvasWidgetView>();
+  const [element, setElement] = createSignal<MaxCanvasWidgetView>();
   onSettled(() => {
     const inputKey = props.inputKey();
     const onElement = props.onElement;

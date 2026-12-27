@@ -4,9 +4,9 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 
 export const PNG_BYTES = Buffer.from(
@@ -16,9 +16,9 @@ export const PNG_BYTES = Buffer.from(
 export const AUDIO_BYTES = Buffer.from([0xff, 0xfb, 0x90, 0]);
 
 export function useMediaState(cleanSessions = false) {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ layout: "state-only" });
+    state = await createMaxTestState({ layout: "state-only" });
   });
   afterEach(async () => {
     vi.restoreAllMocks();

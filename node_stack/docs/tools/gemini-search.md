@@ -8,7 +8,7 @@ read_when:
 title: "Gemini search"
 ---
 
-Aurotrone supports Gemini models with built-in
+Max supports Gemini models with built-in
 [Google Search grounding](https://ai.google.dev/gemini-api/docs/grounding),
 which returns AI-synthesized answers backed by live Google Search results with
 citations.
@@ -34,11 +34,11 @@ available in the normal web-search auto-detection order. To select it explicitly
 ```
 
 No search API key or additional option is needed. Search uses your plan allowance.
-If a search API key is configured, Aurotrone uses it instead, following the
+If a search API key is configured, Max uses it instead, following the
 precedence below.
 
 Google's [pilot guide](https://ai.dev/connect) currently lists grounding as
-unsupported. Aurotrone uses the plan's Interactions endpoint, which accepts Google
+unsupported. Max uses the plan's Interactions endpoint, which accepts Google
 Search requests. Availability can change during the pilot; use a Gemini API key
 if Google refuses a plan search.
 
@@ -54,7 +54,7 @@ if Google refuses a plan search.
     `models.providers.google.apiKey`, or configure a dedicated web-search key via:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
   </Step>
@@ -97,13 +97,13 @@ if Google refuses a plan search.
 
 **Credential precedence:** Gemini web search uses
 `plugins.entries.google.config.webSearch.apiKey` first, then `GEMINI_API_KEY`,
-then `models.providers.google.apiKey`. Without any of these keys, Aurotrone uses
+then `models.providers.google.apiKey`. Without any of these keys, Max uses
 your configured Google account, including a Google AI Ultra plan sign-in.
 For base URLs, the dedicated
 `plugins.entries.google.config.webSearch.baseUrl` wins before
 `models.providers.google.baseUrl`.
 
-For a gateway install, put env keys in `~/.aurotrone/.env`.
+For a gateway install, put env keys in `~/.max/.env`.
 
 ### Request headers
 
@@ -111,7 +111,7 @@ Set `plugins.entries.google.config.webSearch.headers` when an operator gateway
 needs extra request metadata. Plain string values use normal config handling;
 they are not automatically treated as secret merely because they are headers.
 When a header contains a secret, use a [SecretRef](/gateway/secrets) value as
-shown above. Aurotrone resolves that value at runtime and applies the existing
+shown above. Max resolves that value at runtime and applies the existing
 secret redaction path to it.
 
 The Gemini request keeps ownership of `Content-Type`, `x-goog-api-key`, and
@@ -141,7 +141,7 @@ Interactions API with Google Search grounding and draw from your plan allowance.
 Both paths use the same citation redirect handling:
 
 - Citation URLs from Gemini grounding are automatically resolved from Google
-  redirect URLs to direct URLs via a HEAD request through Aurotrone's SSRF-guarded
+  redirect URLs to direct URLs via a HEAD request through Max's SSRF-guarded
   fetch path (redirect following, http/https validation).
 - Redirect resolution uses strict SSRF defaults, so redirects to
   private/internal targets are blocked.
@@ -161,7 +161,7 @@ of a hard 24-hour range. This works with both API keys and plan sign-ins.
 With an API key, `week`, `month`, `year` (or `pw`, `pm`, `py`), and explicit
 `date_after`/`date_before` ranges set Gemini Google Search grounding's
 `timeRangeFilter`. Plan searches reject these filters because Google's
-Interactions API doesn't support them. Aurotrone doesn't silently drop them.
+Interactions API doesn't support them. Max doesn't silently drop them.
 
 `country`, `language`, and `domain_filter` are not supported with either method.
 

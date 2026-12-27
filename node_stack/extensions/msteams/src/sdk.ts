@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readSecretFile } from "aurotrone/plugin-sdk/secret-file";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readSecretFile } from "max/plugin-sdk/secret-file";
 import type { MSTeamsCloudName } from "../runtime-api.js";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import { normalizeBotFrameworkServiceUrl } from "./bot-framework-service-url.js";
@@ -11,7 +11,7 @@ import {
   msteamsConnectorHandoffInterceptor,
 } from "./send-handoff.js";
 import type { MSTeamsCredentials } from "./token-config.js";
-import { buildAurotroneUserAgentFragment } from "./user-agent.js";
+import { buildMaxUserAgentFragment } from "./user-agent.js";
 
 type MSTeamsHttpServerAdapter =
   import("@microsoft/teams.apps/dist/http/adapter.js").IHttpServerAdapter;
@@ -121,7 +121,7 @@ export async function loadMSTeamsSdkWithAuth(
   const appOptions: Record<string, unknown> = {
     client: privateQaRuntime?.client ??
       options?.httpClient ?? {
-        headers: { "User-Agent": buildAurotroneUserAgentFragment() },
+        headers: { "User-Agent": buildMaxUserAgentFragment() },
         timeout: MSTEAMS_REQUEST_TIMEOUT_MS,
         interceptors: [msteamsConnectorHandoffInterceptor],
         middlewares: [msteamsConnectorEffectMiddleware],

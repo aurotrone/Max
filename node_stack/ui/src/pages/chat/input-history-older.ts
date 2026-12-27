@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { sleepWithAbort } from "@max/retry";
 import { CHAT_MESSAGE_MAX_CHARS } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { t } from "../../i18n/index.ts";
@@ -124,7 +124,7 @@ async function loadFullInput(
       if (
         result?.ok &&
         message?.role === "user" &&
-        asOptionalRecord(message["__aurotrone"])?.truncated !== true
+        asOptionalRecord(message["__max"])?.truncated !== true
       ) {
         return extractText(message)?.replace(/\r\n?/g, "\n") ?? null;
       }

@@ -23,9 +23,9 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { getSpawnBroker, runWithSpawnBroker } from "../../process/spawn-broker/context.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../../state/aurotrone-state-db.paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-maintenance-context.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateDirForDatabasePath } from "../../state/max-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../../state/max-state-maintenance-context.js";
 import type { AuthProfileStoreOwner } from "./types.js";
 
 type FileChange = {
@@ -64,9 +64,9 @@ function retireDirectory(directory: string, state: DirectoryState): void {
   directories.delete(directory);
 }
 
-registerAurotroneStateDatabaseAsyncResource({
+registerMaxStateDatabaseAsyncResource({
   async close(identity) {
-    const root = identity && resolveAurotroneStateDirForDatabasePath(identity.canonicalPath);
+    const root = identity && resolveMaxStateDirForDatabasePath(identity.canonicalPath);
     if (!root) {
       gatewayFileChangePublisher = undefined;
     }
@@ -320,7 +320,7 @@ export function noteAuthProfileFileWrite(
 }
 
 export function authProfileSourceExists(sourcePath: string): boolean {
-  if (!isMainThread || isArtifactPreservingStateRead() || getAurotroneDatabaseMaintenanceScope()) {
+  if (!isMainThread || isArtifactPreservingStateRead() || getMaxDatabaseMaintenanceScope()) {
     return fs.existsSync(sourcePath);
   }
   const state = directoryState(path.dirname(sourcePath));

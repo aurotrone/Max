@@ -572,7 +572,7 @@ export function recordImmutablePreparedGeneration(
   assertCurrent: () => void,
 ): ImmutableInstallRecord {
   if (expected.activation?.operation) {
-    throw new Error("Immutable activation recovery is pending; run aurotrone update recover.");
+    throw new Error("Immutable activation recovery is pending; run max update recover.");
   }
   return updateImmutableInstallRecord(
     expected,

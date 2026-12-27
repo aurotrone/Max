@@ -3,11 +3,11 @@ import type { ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../packages/gateway-protocol/src/client-info.js";
 import type { ChatPendingInputsPage } from "../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { GatewayClient, type GatewayClientOptions } from "../src/gateway/client.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { RUNTIME_CONTEXT_HEADER } from "../src/llm/types.js";
@@ -23,9 +23,9 @@ import { readRequestText } from "./helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 type FirstResponseKind = "final" | "sequential-tools" | "tool";
@@ -56,7 +56,7 @@ const STEERING_PLUGIN_ID = "gateway-steering-tools";
 const STEERING_ADMISSION_PLUGIN_ID = "gateway-steering-admission";
 const STEERING_GATE_TOOL = "steering_gate";
 const STEERING_TAIL_TOOL = "steering_tail";
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const clients: GatewayChatClient[] = [];
 const diagnosticsClients: GatewayClient[] = [];
 const cleanupDirs: string[] = [];
@@ -243,7 +243,7 @@ async function writeSteeringAdmissionPlugin(
     },
     [
       'import { appendFileSync } from "node:fs";',
-      'import { Agent } from "aurotrone/plugin-sdk/agent-core";',
+      'import { Agent } from "max/plugin-sdk/agent-core";',
       "export default {",
       `  id: ${JSON.stringify(STEERING_ADMISSION_PLUGIN_ID)},`,
       "  register() {",
@@ -269,7 +269,7 @@ function createConfig(params: {
   modelServer: MockModelServer;
   steeringTools?: SteeringToolsFixture;
   steeringAdmission?: SteeringAdmissionFixture;
-}): AurotroneConfig {
+}): MaxConfig {
   const provider = buildMockOpenAiResponsesProvider(
     `${params.modelServer.baseUrl}/v1`,
     "steer-fifo",
@@ -313,7 +313,7 @@ function createConfig(params: {
 }
 
 async function connectDiagnosticsClient(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   cliMode = false,
   onEvent?: GatewayClientOptions["onEvent"],
 ): Promise<GatewayClient> {
@@ -360,7 +360,7 @@ async function createGatewayFixture(
     observeSteering?: string;
   } = {},
 ) {
-  const fixtureDir = await mkdtemp(path.join(tmpdir(), `aurotrone-${name}-`));
+  const fixtureDir = await mkdtemp(path.join(tmpdir(), `max-${name}-`));
   cleanupDirs.push(fixtureDir);
   const steeringTools = options.withSteeringTools
     ? await writeSteeringToolsPlugin(fixtureDir, options.steeringGateMode ?? "execute")
@@ -370,14 +370,14 @@ async function createGatewayFixture(
     : undefined;
   const modelServer = await startMockModelServer(options.holdSecondResponse);
   modelServers.push(modelServer);
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name,
     gatewayToken: "steer-fifo-token",
     config: createConfig({ fixtureDir, modelServer, steeringTools, steeringAdmission }),
     env: {
-      AUROTRONE_LOG_LEVEL: "debug",
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_LOG_LEVEL: "debug",
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     },
   });
   instances.push(instance);
@@ -460,7 +460,7 @@ function directChat(
   });
 }
 
-function redactedFixtureLogs(instance: AurotroneTestInstance): string {
+function redactedFixtureLogs(instance: MaxTestInstance): string {
   return instance
     .logs()
     .replaceAll("steer-fifo-token", "[REDACTED]")

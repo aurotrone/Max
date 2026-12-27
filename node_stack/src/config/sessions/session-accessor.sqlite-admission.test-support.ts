@@ -1,7 +1,7 @@
 import { beforeEach, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { invalidateMaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 
 export function createAdmissionWork() {
@@ -36,12 +36,12 @@ export function useAdmissionTestState() {
   return {
     ...createAdmissionWork(),
     invalidateAdmission: (databasePath: string) => {
-      invalidateAurotroneAgentDatabaseValidation(databasePath, "a maintenance write");
+      invalidateMaxAgentDatabaseValidation(databasePath, "a maintenance write");
       revokeSqliteDatabaseAdmissionsForPath(databasePath);
     },
     makeRoot: (prefix: string) => {
       const root = roots.make(prefix);
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
+      vi.stubEnv("MAX_STATE_DIR", root);
       return root;
     },
     cleanup: () => {

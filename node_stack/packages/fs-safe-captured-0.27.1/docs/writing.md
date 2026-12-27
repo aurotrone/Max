@@ -84,7 +84,7 @@ policy. Set `mutationSymlinks: "reject"` explicitly for uniform link rejection
 across these implementations, either in Root defaults or per call:
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const files = await root("C:/workspace", { mutationSymlinks: "reject" });
 await files.write("state.json", "{}");
@@ -374,7 +374,7 @@ For high-volume logging, consider [`openWritable`](#openwritable-for-streaming) 
 ### `fs.copyIn(rel, sourceAbsPath, options?)`
 
 Synchronous module hooks can use [`copyRootFileSync`](copy.md#synchronous-guarded-file-copies)
-from `@aurotrone/fs-safe/advanced` to create an absent destination and retain its
+from `@max/fs-safe/advanced` to create an absent destination and retain its
 descriptor for hashing. Root itself remains asynchronous.
 
 

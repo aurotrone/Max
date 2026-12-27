@@ -20,7 +20,7 @@ import {
 const suite = createControlUiE2eSuite({ name: "Control UI immediate agent creation" });
 const creationStatus = "Creating new agent";
 const previousMessage = "Synthetic Harbor conversation before agent creation.";
-const pendingSelector = 'aurotrone-pending-session-create[aria-hidden="false"]';
+const pendingSelector = 'max-pending-session-create[aria-hidden="false"]';
 const pageOptions = {
   locale: "en-US",
   serviceWorkers: "block" as const,
@@ -30,7 +30,7 @@ const pageOptions = {
 async function openCreationDialog(page: Page) {
   await page.goto(`${suite.server.baseUrl}chat`);
   await waitForControlUiRoute(page, { routeId: "chat" });
-  const sidebar = page.locator("aurotrone-app-sidebar");
+  const sidebar = page.locator("max-app-sidebar");
   await sidebar.locator(".sidebar-agent-card__main").click();
   await sidebar.locator('[data-value="command:new-agent"]').click();
   const dialog = page.locator(".agent-create-dialog");
@@ -164,11 +164,11 @@ suite.define(() => {
       );
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiRoute(page, { routeId: "chat" });
-      const originalPane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const originalPane = page.locator('max-chat-pane[aria-hidden="false"]');
       await originalPane.getByText(previousMessage, { exact: true }).waitFor();
       const originalUrl = page.url();
       const historySubscriptions = await getInitialHistoryRequests(gateway);
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       const selectorButton = sidebar.locator(".sidebar-agent-card__main");
       await selectorButton.click();
       await renderer.request;
@@ -185,7 +185,7 @@ suite.define(() => {
       await dialog.locator('input[name="name"]').fill("New agent");
       const submit = dialog.locator('button[type="submit"]');
       const proofTime = Date.now();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await page.clock.setFixedTime(proofTime);
       }
 
@@ -209,7 +209,7 @@ suite.define(() => {
                   resolve({
                     elapsedMs: presented ? elapsedMs : -1,
                     previousPanePresented:
-                      document.querySelector('aurotrone-chat-pane[aria-hidden="false"]') !== null,
+                      document.querySelector('max-chat-pane[aria-hidden="false"]') !== null,
                   });
                   return;
                 }
@@ -228,7 +228,7 @@ suite.define(() => {
       expect(firstPaint.elapsedMs).toBeGreaterThanOrEqual(0);
       expect(firstPaint.elapsedMs).toBeLessThan(5_000);
       expect(firstPaint.previousPanePresented).toBe(false);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await page.clock.setFixedTime(proofTime + 4_000);
         const pending = page.locator(pendingSelector);
         const status = pending.locator(".chat-working-indicator__status");
@@ -268,7 +268,7 @@ suite.define(() => {
       });
       await expect.poll(() => page.url()).toBe(originalUrl);
       await originalPane.getByText(previousMessage, { exact: true }).waitFor();
-      expect(await page.locator("aurotrone-pending-session-create").count()).toBe(0);
+      expect(await page.locator("max-pending-session-create").count()).toBe(0);
       expect(await gateway.getRequests("chat.send")).toHaveLength(0);
       expect(await getInitialHistoryRequests(gateway)).toEqual(historySubscriptions);
       await selectorButton.click();

@@ -1,1 +1,1 @@
-export { movePathToTrash, type MovePathToTrashOptions } from "@aurotrone/fs-safe/advanced";
+export { movePathToTrash, type MovePathToTrashOptions } from "@max/fs-safe/advanced";

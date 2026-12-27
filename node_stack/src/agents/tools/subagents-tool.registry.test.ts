@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createSubagentRunRecord } from "../subagent-test-fixtures.test-helpers.js";
 import { subagentRuns } from "../subagents/registry/subagent-registry-memory.js";
 import { persistRegistryFixture } from "../subagents/registry/subagent-registry-state.fixture.test-support.js";
@@ -23,10 +23,10 @@ const persistedRun = (overrides: Parameters<typeof createRun>[0]) =>
   });
 const createTool = () => createSubagentsTool({ agentSessionKey: ownerKey, config: {} });
 const withRegistry = (run: () => Promise<void>, persisted = false) =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       scenario: "minimal",
-      ...(persisted ? { env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } } : {}),
+      ...(persisted ? { env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } } : {}),
     },
     async () => {
       try {

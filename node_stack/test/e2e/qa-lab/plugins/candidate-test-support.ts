@@ -21,11 +21,11 @@ export async function pluginIdentity(repoRoot: string, plugin: string) {
   const packageBytes = await fs.readFile(path.join(root, "package.json"));
   const pkg = JSON.parse(packageBytes.toString("utf8")) as {
     name: string;
-    aurotrone: { extensions: string[] };
+    max: { extensions: string[] };
   };
-  expect(pkg.name).toBe(`@aurotrone/${plugin}`);
-  expect(pkg.aurotrone.extensions).toEqual([expect.stringMatching(/^\.\/index\.(?:c|m)?js$/u)]);
-  const entry = await fs.realpath(path.resolve(root, pkg.aurotrone.extensions[0]!));
+  expect(pkg.name).toBe(`@max/${plugin}`);
+  expect(pkg.max.extensions).toEqual([expect.stringMatching(/^\.\/index\.(?:c|m)?js$/u)]);
+  const entry = await fs.realpath(path.resolve(root, pkg.max.extensions[0]!));
   expect(path.dirname(entry)).toBe(root);
   return {
     entry,

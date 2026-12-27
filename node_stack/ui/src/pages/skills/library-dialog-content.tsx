@@ -91,7 +91,7 @@ export function LibraryEditor(props: { library: SkillLibraryModel; feedback: JSX
       editor={{ title: entry()?.slug ?? t("skillLibrary.create"), disabled: disabled() }}
       footer={
         <Show when={props.library.canEdit()}>
-          <aurotrone-modal-actions class="oc-dialog__footer">
+          <max-modal-actions class="oc-dialog__footer">
             <Show when={entry()}>
               <MutationButton action="remove" />
               <MutationButton action={entry()!.enabled ? "disable" : "enable"} />
@@ -121,7 +121,7 @@ export function LibraryEditor(props: { library: SkillLibraryModel; feedback: JSX
                 t("skillLibrary.save")
               )}
             </button>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </Show>
       }
     >
@@ -359,7 +359,7 @@ export function LibraryImport(props: { library: SkillLibraryModel; feedback: JSX
     <LibraryDialog
       library={props.library}
       footer={
-        <aurotrone-modal-actions class="oc-dialog__footer">
+        <max-modal-actions class="oc-dialog__footer">
           <button
             type="submit"
             class="btn primary"
@@ -379,7 +379,7 @@ export function LibraryImport(props: { library: SkillLibraryModel; feedback: JSX
               t("skillLibrary.import")
             )}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       }
     >
       <Show when={!current().importSource && !props.library.uploadsEnabled()}>

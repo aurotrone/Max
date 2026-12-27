@@ -71,7 +71,7 @@ export async function runAutoUpdateCommand(
   if (!params.root) {
     return failure(
       "missing-install-root",
-      "The Aurotrone installation root is unavailable.",
+      "The Max installation root is unavailable.",
       "skipped",
     );
   }
@@ -95,7 +95,7 @@ export async function runAutoUpdateCommand(
       }
       return failure(
         "already-current",
-        `Aurotrone ${outcome.version} is already current.`,
+        `Max ${outcome.version} is already current.`,
         "skipped",
       );
     }
@@ -111,7 +111,7 @@ export async function runAutoUpdateCommand(
 export type AutoUpdateRunner = (params: AutoUpdateRunParams) => Promise<AutoUpdateRunResult>;
 
 const ACTIVATION_CHECK_STEPS = new Set([
-  "aurotrone doctor",
+  "max doctor",
   "post-update verification",
   "activated-gateway-startup",
 ]);
@@ -210,7 +210,7 @@ export async function runCampaignUpdate(params: {
   const streak = streakEnd === -1 ? recent.length : streakEnd;
   if (streak >= 2 && activationFailureSignature(recent[0]!)) {
     const nextAction =
-      "Inspect `aurotrone update status`, resolve the reported check, then run `aurotrone update` to retry; a new candidate also resumes automatic updates.";
+      "Inspect `max update status`, resolve the reported check, then run `max update` to retry; a new candidate also resumes automatic updates.";
     params.log.info(
       `Warning: Automatic updates paused after repeated activation failure. ${nextAction}`,
       {
@@ -229,7 +229,7 @@ export async function runCampaignUpdate(params: {
       : 0;
   if (Date.now() < retryAtMs) {
     const nextAction =
-      "Inspect `aurotrone update status`, resolve the reported check, then run `aurotrone update` to retry now.";
+      "Inspect `max update status`, resolve the reported check, then run `max update` to retry now.";
     params.log.info(
       `Automatic update deferred after ${streak} identical failures; next attempt after ${new Date(retryAtMs).toISOString()}.`,
       { version: params.version, reason: recent[0]?.reason, retryAtMs, nextAction },

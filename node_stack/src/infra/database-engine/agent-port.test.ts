@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseByPath } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPath } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { resolveAgentPortRoots } from "./agent-port.js";
 import { withDatabaseEngineSelection } from "./context.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
@@ -19,18 +19,18 @@ it("discovers default, shared auth, explicit session and retained agent stores w
   const retired = path.join(root, "retired", "agent.sqlite");
   const unconfigured = path.join(stateDir, "agents", "unconfigured", "agent");
   const systemAgent = path.join(stateDir, "agents", "crestodian", "agent");
-  const registryPath = path.join(stateDir, "state", "aurotrone.sqlite");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: sharedAuth };
+  const registryPath = path.join(stateDir, "state", "max.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: sharedAuth };
   await fs.mkdir(unconfigured, { recursive: true });
   await fs.mkdir(systemAgent, { recursive: true });
   const bytes = await withDatabaseEngineSelection(
     { effectiveEngines: resolveDatabaseFamilyEngines({}) },
     async () => {
-      const { db } = openAurotroneStateDatabase({ env });
+      const { db } = openMaxStateDatabase({ env });
       db.prepare(
         "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES (?, ?, ?, 0)",
       ).run("retired", retired, 21);
-      closeAurotroneStateDatabaseByPath(registryPath);
+      closeMaxStateDatabaseByPath(registryPath);
       return fs.readFile(registryPath);
     },
   );
@@ -40,7 +40,7 @@ it("discovers default, shared auth, explicit session and retained agent stores w
     () =>
       resolveAgentPortRoots({
         stateDir,
-        env: { ...env, AUROTRONE_STATE_DIR: path.join(root, "unselected") },
+        env: { ...env, MAX_STATE_DIR: path.join(root, "unselected") },
         config: {
           database: { engine: "postgres" },
           agents: { entries: { selected: { agentDir: externalAgent } } },
@@ -51,11 +51,11 @@ it("discovers default, shared auth, explicit session and retained agent stores w
 
   expect(new Set(roots)).toEqual(
     new Set([
-      path.join(sharedAuth, "aurotrone-agent.sqlite"),
-      path.join(unconfigured, "aurotrone-agent.sqlite"),
-      path.join(systemAgent, "aurotrone-agent.sqlite"),
-      path.join(externalAgent, "aurotrone-agent.sqlite"),
-      path.join(root, "custom-session", "aurotrone-agent.sqlite"),
+      path.join(sharedAuth, "max-agent.sqlite"),
+      path.join(unconfigured, "max-agent.sqlite"),
+      path.join(systemAgent, "max-agent.sqlite"),
+      path.join(externalAgent, "max-agent.sqlite"),
+      path.join(root, "custom-session", "max-agent.sqlite"),
       retired,
     ]),
   );

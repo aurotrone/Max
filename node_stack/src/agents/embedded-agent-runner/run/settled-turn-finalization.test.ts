@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
@@ -105,7 +105,7 @@ function settledAttempt(failed = true): EmbeddedRunAttemptWithReceiptEvidence {
     currentAttemptReplayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     replayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     settledTurnFinalizationContext: {
-      source: "aurotrone-transcript",
+      source: "max-transcript",
       messages: batch.messagesSnapshot,
     },
     lastToolError: failed
@@ -164,7 +164,7 @@ describe("prepareTerminalWithSettledTurnFinalization", () => {
       ];
       const attempt = makeAttempt({
         messagesSnapshot: messages,
-        settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
+        settledTurnFinalizationContext: { source: "max-transcript", messages },
         assistantTexts: finalText ? [finalText] : [],
         lastAssistant: assistant,
         currentAttemptAssistant: assistant,
@@ -1098,7 +1098,7 @@ it.each([
       currentAttemptAssistant: assistant,
       currentAttemptCompletedAssistant: assistant,
       settledTurnFinalizationContext: {
-        source: "aurotrone-transcript",
+        source: "max-transcript",
         messages: Object.freeze([...messages]),
       },
     });

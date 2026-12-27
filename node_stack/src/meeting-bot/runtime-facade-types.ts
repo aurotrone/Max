@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import type { MeetingAudioBackend } from "./audio-backend.js";
 import type {
@@ -30,7 +30,7 @@ import type {
 
 export type MeetingRuntimeParams<Config extends MeetingPluginConfig> = {
   config: Config;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
 };

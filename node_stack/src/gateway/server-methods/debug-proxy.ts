@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { debugProxyCliCommandSchema } from "../../proxy-capture/cli-contract.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import {
   captureLocalStateMutationGuard,
   localStateOwnerChangedError,
@@ -35,8 +35,8 @@ export const debugProxyHandlers: GatewayRequestHandlers = {
       return;
     }
     try {
-      const result = await runAurotroneStateWorkerOperation(
-        captureAurotroneStateWorkerContext(),
+      const result = await runMaxStateWorkerOperation(
+        captureMaxStateWorkerContext(),
         (scope) =>
           scope.execute({ type: parsed.data.command.type, input: parsed.data.command.input }),
         { assertCurrent, signal: options.signal },

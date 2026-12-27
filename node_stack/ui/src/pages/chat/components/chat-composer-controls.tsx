@@ -151,7 +151,7 @@ export function renderComposerVoiceButtonSolid(props: ComposerVoiceButtonProps) 
       ]}
       style={microphoneHoverStyle}
     >
-      <aurotrone-tooltip prop:content={label()} prop:delay={MICROPHONE_HOVER_DELAY_MS}>
+      <max-tooltip prop:content={label()} prop:delay={MICROPHONE_HOVER_DELAY_MS}>
         <button
           class={["chat-send-btn", active() ? "chat-send-btn--dictating" : "chat-send-btn--voice"]}
           type="button"
@@ -189,7 +189,7 @@ export function renderComposerVoiceButtonSolid(props: ComposerVoiceButtonProps) 
             </>
           )}
         </button>
-      </aurotrone-tooltip>
+      </max-tooltip>
       {props.microphonePicker}
     </span>
   );
@@ -224,7 +224,7 @@ export function ComposerDictationSendAction(props: {
               : t("chat.composer.dictationListening")}
         </span>
       )}
-      <aurotrone-tooltip prop:content={t("chat.runControls.send")}>
+      <max-tooltip prop:content={t("chat.runControls.send")}>
         <button
           class="chat-send-btn chat-send-btn--send chat-send-btn--dictation-commit"
           type="button"
@@ -238,7 +238,7 @@ export function ComposerDictationSendAction(props: {
         >
           <Icon name="arrowUp" />
         </button>
-      </aurotrone-tooltip>
+      </max-tooltip>
     </Show>
   );
 }
@@ -250,7 +250,7 @@ export function renderChatAbortActionSolid(
   return (
     <>
       {props.canStop ? (
-        <aurotrone-tooltip>
+        <max-tooltip>
           <span slot="content">
             <ShortcutHint label={label()} combo={KEYBOARD_SHORTCUT_COMBOS.escape} />
           </span>
@@ -263,7 +263,7 @@ export function renderChatAbortActionSolid(
             <Icon name="stop" />
             <span class="agent-chat__control-label">{label()}</span>
           </button>
-        </aurotrone-tooltip>
+        </max-tooltip>
       ) : null}
     </>
   );
@@ -293,7 +293,7 @@ function canStartTalk(props: ChatRunControlsProps) {
 export function ComposerTalkStartButton(props: { onStart: () => void }) {
   const label = () => t("chat.composer.realtimeTalkCapability");
   return (
-    <aurotrone-tooltip prop:content={label()}>
+    <max-tooltip prop:content={label()}>
       <button
         class="chat-send-btn chat-send-btn--talk-idle"
         type="button"
@@ -303,7 +303,7 @@ export function ComposerTalkStartButton(props: { onStart: () => void }) {
       >
         <Icon name="audioLines" />
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }
 
@@ -344,7 +344,7 @@ export function renderChatPrimaryActionsSolid(
   const showShortcutTooltip = () =>
     !isMobileBrowserPlatform() && !props.preparingAttachments && sendStatus() == null;
   const SendAction = () => (
-    <aurotrone-tooltip
+    <max-tooltip
       prop:content={
         props.preparingAttachments
           ? (props.videoPreparationStatus?.message ?? t("chat.composer.preparingAttachments"))
@@ -392,7 +392,7 @@ export function renderChatPrimaryActionsSolid(
         {sendBusy() ? <span class="btn__spinner" aria-hidden="true" /> : <Icon name="arrowUp" />}
         <span class="agent-chat__control-label">{label()}</span>
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
   const talkLabel = () => t("chat.composer.stopVoiceInput");
   const showIdleTalk = () =>
@@ -412,7 +412,7 @@ export function renderChatPrimaryActionsSolid(
   const AbortAction = renderChatAbortActionSolid;
   const VoiceButton = renderComposerVoiceButtonSolid;
   const TalkAction = () => (
-    <aurotrone-tooltip prop:content={talkLabel()}>
+    <max-tooltip prop:content={talkLabel()}>
       <button
         class={[
           "chat-send-btn chat-send-btn--voice-live",
@@ -430,7 +430,7 @@ export function renderChatPrimaryActionsSolid(
           <Icon name="stop" />
         </span>
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
   const PrimaryAction = () => (
     <>
@@ -477,7 +477,7 @@ export function renderChatPrimaryActionsSolid(
         </span>
       </Show>
       <Show when={props.voiceActive && props.voiceVideoCapable && props.onToggleCamera}>
-        <aurotrone-tooltip prop:content={cameraLabel()}>
+        <max-tooltip prop:content={cameraLabel()}>
           <button
             class="chat-send-btn chat-send-btn--voice"
             type="button"
@@ -491,7 +491,7 @@ export function renderChatPrimaryActionsSolid(
             <Icon name={props.voiceVideoEnabled ? "cameraOff" : "camera"} />
             <span class="agent-chat__control-label">{cameraLabel()}</span>
           </button>
-        </aurotrone-tooltip>
+        </max-tooltip>
       </Show>
       <Show
         when={

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../../test/helpers/promise.js";
 import { extractText } from "../../../../ui/src/lib/chat/message-extract.ts";
@@ -37,10 +37,10 @@ import {
 } from "../../../sessions/session-controller.rpc-sources.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../../state/max-agent-db.js";
 import {
   registerClientVoiceConsultRun,
   resolveClientVoiceRunBinding,
@@ -71,7 +71,7 @@ import { withRegisteredNativeEmbeddedRun } from "./client-native-run.test-suppor
 import { flushNativeTranscript } from "./client-native-transcript.test-support.js";
 
 function rawTranscriptRows() {
-  return readTranscriptEventRows(openAurotroneAgentDatabase({ agentId: AGENT_ID }), SESSION_ID);
+  return readTranscriptEventRows(openMaxAgentDatabase({ agentId: AGENT_ID }), SESSION_ID);
 }
 
 function transcriptScope() {
@@ -79,7 +79,7 @@ function transcriptScope() {
     agentId: AGENT_ID,
     sessionId: SESSION_ID,
     sessionKey: SESSION_KEY,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: AGENT_ID }),
   };
 }
 
@@ -261,7 +261,7 @@ describe("native Talk action ownership through public plugin registration", () =
         await modelRun;
         await vi.waitFor(() => expect(spokenMessages(socket.sent)).toContain(answerText));
         const readback = answerText;
-        const dialogue = "Aurotrone is waiting on the model.";
+        const dialogue = "Max is waiting on the model.";
         for (const text of [readback, dialogue]) {
           await flushNativeTranscript(result, () =>
             socket.serverEvent(nativeTranscript(text, "assistant")),
@@ -278,19 +278,19 @@ describe("native Talk action ownership through public plugin registration", () =
             ? [event.message]
             : [],
         );
-        expect(assistantRecords[0]).not.toHaveProperty("__aurotrone.voiceTranscript");
+        expect(assistantRecords[0]).not.toHaveProperty("__max.voiceTranscript");
         expect(assistantRecords.slice(1)).toEqual(
           [readback, dialogue].map((text) =>
             expect.objectContaining({
               api: "realtime",
               content: [{ type: "text", text }],
-              __aurotrone: expect.objectContaining({ voiceTranscript: "provider-owned" }),
+              __max: expect.objectContaining({ voiceTranscript: "provider-owned" }),
             }),
           ),
         );
         await fixture.invoke("talk.client.close", { voiceSessionId: result.voiceSessionId });
         const rawCompleted = rawTranscriptRows();
-        expect(await closeAurotroneAgentDatabaseByPathAsync(scope.storePath)).toBe(true);
+        expect(await closeMaxAgentDatabaseByPathAsync(scope.storePath)).toBe(true);
         const reconnected = await connectNativeSession(fixture);
         activeVoiceSessionId = requireString(reconnected.result, "voiceSessionId");
         const session = await nativeCallSession();
@@ -344,7 +344,7 @@ describe("native Talk action ownership through public plugin registration", () =
       });
       const sessionEntry = loadExactSessionEntry(scope)?.entry;
       expect(sessionEntry?.sessionId).toBe(SESSION_ID);
-      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+      await closeMaxAgentDatabaseByPathAsync(scope.storePath);
       const sql = observeMainThreadSql();
       try {
         const context = await readSessionPreviewItemsFromTranscriptAsync(
@@ -618,9 +618,9 @@ describe("native Talk action ownership through public plugin registration", () =
         await vi.waitFor(() =>
           expect(spokenMessages(socket.sent.slice(before))).toEqual([
             ...(queued
-              ? [expect.stringContaining("There is no active Aurotrone run to cancel.")]
+              ? [expect.stringContaining("There is no active Max run to cancel.")]
               : []),
-            expect.stringContaining(`There is no active Aurotrone run to ${mode}.`),
+            expect.stringContaining(`There is no active Max run to ${mode}.`),
           ]),
         );
         expect(queueMessage).not.toHaveBeenCalled();
@@ -651,7 +651,7 @@ describe("native Talk action ownership through public plugin registration", () =
         socket.serverEvent(nativeDelegation("startup-control", "use the release branch instead"));
         await vi.waitFor(() =>
           expect(spokenMessages(socket.sent.slice(before))).toEqual([
-            expect.stringContaining("There is no active Aurotrone run to steer."),
+            expect.stringContaining("There is no active Max run to steer."),
           ]),
         );
         expect(signal?.aborted).toBe(false);
@@ -695,7 +695,7 @@ describe("native Talk action ownership through public plugin registration", () =
 
   it("keeps followup on retained work after same-call transport replacement", async () => {
     const text = "after that check tests";
-    const acknowledgment = "Queued that follow-up for the active Aurotrone run.";
+    const acknowledgment = "Queued that follow-up for the active Max run.";
     await withParkedNativeTask(async (task) => {
       const { create, offer, result, socket, activeRun, queueMessage, abortOwned, settleBackend } =
         task;
@@ -768,7 +768,7 @@ describe("native Talk action ownership through public plugin registration", () =
         },
         10,
       );
-      const statusReply = "Aurotrone is working on the current voice request.";
+      const statusReply = "Max is working on the current voice request.";
       await vi.waitFor(() =>
         expect(
           spokenMessages(socket.sent.slice(beforeBurst)).filter((message) =>
@@ -790,7 +790,7 @@ describe("native Talk action ownership through public plugin registration", () =
         expect(Buffer.byteLength(refusal, "utf8")).toBeLessThanOrEqual(500);
       }
       expect(socket.sent.slice(beforeBurst).join("\n")).not.toContain(
-        "Cancelled the active Aurotrone run.",
+        "Cancelled the active Max run.",
       );
       expect(queueMessage).not.toHaveBeenCalled();
       expectLiveTask(task);
@@ -805,7 +805,7 @@ describe("native Talk action ownership through public plugin registration", () =
       await vi.waitFor(() => expect(abortOwned).toHaveBeenCalledOnce());
       await vi.waitFor(() =>
         expect(spokenMessages(socket.sent.slice(beforeRecovery))).toEqual([
-          expect.stringContaining("Cancelled the active Aurotrone run."),
+          expect.stringContaining("Cancelled the active Max run."),
         ]),
       );
       expect(activeRun.abortSignal.aborted).toBe(true);

@@ -11,7 +11,7 @@ export const browserPreference = () => loadNewSessionPreference("ws://gateway.ex
 export const acceptedNameWarning = {
   severity: "error",
   message:
-    "Aurotrone couldn’t confirm it cleared the saved worktree name. Check Name before creating another worktree.",
+    "Max couldn’t confirm it cleared the saved worktree name. Check Name before creating another worktree.",
 };
 
 export function resetWorktreeMocks() {

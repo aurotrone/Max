@@ -1,11 +1,11 @@
 import { listAgentSessions } from "acpx/runtime";
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AcpRuntimeError, type AurotronePluginApi } from "../runtime-api.js";
+import { AcpRuntimeError, type MaxPluginApi } from "../runtime-api.js";
 import { createAcpNativeSessionControls } from "./harness.js";
 import { createAcpxNativeSessionCommand, type AcpxSessionAgent } from "./native-session-command.js";
 
@@ -15,8 +15,8 @@ vi.mock("acpx/runtime", async (importOriginal) => ({
 }));
 
 const activeRun = vi.hoisted(() => ({ sessionId: undefined as string | undefined }));
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>()),
   resolveActiveEmbeddedRunSessionId: vi.fn(() => activeRun.sessionId),
 }));
 
@@ -24,11 +24,11 @@ const agentId = "main";
 const sessionId = "chat-1";
 const sessionKey = `agent:${agentId}:${sessionId}`;
 const chat = { agentId, sessionId, sessionKey, workspaceDir: "/ws", cwd: "/ws" };
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
   activeRun.sessionId = undefined;
-  state = await createAurotroneTestState({ prefix: "acpx-sessions-", applyEnv: true });
+  state = await createMaxTestState({ prefix: "acpx-sessions-", applyEnv: true });
 });
 afterEach(async () => {
   await state.cleanup();
@@ -63,7 +63,7 @@ async function setup(
   const enabled = { value: true };
   const api = {
     runtime: { agent: { resolveAgentWorkspaceDir: () => "/ws" } },
-  } as unknown as AurotronePluginApi;
+  } as unknown as MaxPluginApi;
   const command = createAcpxNativeSessionCommand({
     api,
     agents: new Map([
@@ -185,7 +185,7 @@ describe("/acpx agent sessions", () => {
     const text = await run("resume s-1");
     expect(controls.bind).toHaveBeenCalledWith(chat, "s-1");
     expect(text).toBe(
-      "Attached this Aurotrone session to Google Antigravity session s-1. Messages continue it while this chat uses Google Antigravity. Restricted turns still use a private session store.",
+      "Attached this Max session to Google Antigravity session s-1. Messages continue it while this chat uses Google Antigravity. Restricted turns still use a private session store.",
     );
   });
 

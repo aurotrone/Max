@@ -88,7 +88,7 @@ it("inherits current host identity on cold compilation and real cache restoratio
           ],
           testRunnerFixtureEnv({
             CI: "1",
-            AUROTRONE_VITEST_WORKER_CACHE: "1",
+            MAX_VITEST_WORKER_CACHE: "1",
             NODE_OPTIONS: "",
             NODE_PATH: "",
             NAPI_RS_NATIVE_LIBRARY_PATH: "",

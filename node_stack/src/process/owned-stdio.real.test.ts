@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { Duplex } from "node:stream";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runGatewayCloseSteps } from "../gateway/server-shutdown.js";
@@ -46,14 +46,14 @@ async function spawnScript(source: string, options: Omit<OwnedStdioProcessOption
 
 function captureCleanupTrace() {
   const dirs = createTempDirTracker();
-  const directory = dirs.make("aurotrone-cleanup-trace-");
-  const previous = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
-  process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR = directory;
+  const directory = dirs.make("max-cleanup-trace-");
+  const previous = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR;
+  process.env.MAX_UI_E2E_DIAGNOSTIC_DIR = directory;
   onTestFinished(() => {
     if (previous === undefined) {
-      delete process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
+      delete process.env.MAX_UI_E2E_DIAGNOSTIC_DIR;
     } else {
-      process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR = previous;
+      process.env.MAX_UI_E2E_DIAGNOSTIC_DIR = previous;
     }
     dirs.cleanup();
   });
@@ -239,5 +239,5 @@ it.runIf(windows)("preserves IPC and interactive stdin inside the Job", async ()
   adapter.stdin!.write("interactive\n");
   await adapter.wait();
   await expect(adapter.waitForExtinction!()).resolves.toEqual({ status: "confirmed" });
-  expect(output.stdout).toBe("aurotrone-worker-start-v1\ninteractive\n");
+  expect(output.stdout).toBe("max-worker-start-v1\ninteractive\n");
 });

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as runtimeConfig from "../config/config.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runCommand } from "./invoke-run-command.js";
 import { handleSystemRunInvoke } from "./invoke-system-run.js";
@@ -13,12 +13,12 @@ describe("node command service identity", () => {
   let stateDir = "";
 
   beforeAll(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     stateDir = tempDirs.make("node-child-state-");
   });
 
   afterAll(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     tempDirs.cleanup();
   });
 
@@ -26,35 +26,35 @@ describe("node command service identity", () => {
     "runs child commands without inherited service identity with context %j",
     async (executionContext) => {
       const serviceEnv = {
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "node",
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node",
-        AUROTRONE_SYSTEMD_UNIT: "aurotrone-node",
-        AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Node",
-        AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
-        AUROTRONE_TASK_SCRIPT_NAME: "node.cmd",
-        AUROTRONE_LOG_PREFIX: "node",
-        AUROTRONE_GATEWAY_SERVICE_PID: "12345",
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "node",
+        MAX_LAUNCHD_LABEL: "ai.max.node",
+        MAX_SYSTEMD_UNIT: "max-node",
+        MAX_WINDOWS_TASK_NAME: "Max Node",
+        MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+        MAX_TASK_SCRIPT_NAME: "node.cmd",
+        MAX_LOG_PREFIX: "node",
+        MAX_GATEWAY_SERVICE_PID: "12345",
       };
       await withEnvAsync(
         {
           ...serviceEnv,
-          AUROTRONE_HOME: stateDir,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_PROFILE: "node-proof",
+          MAX_HOME: stateDir,
+          MAX_STATE_DIR: stateDir,
+          MAX_PROFILE: "node-proof",
         },
         async () => {
           const config = vi.spyOn(runtimeConfig, "getRuntimeConfig").mockReturnValue({
             tools: { exec: { security: "full", ask: "off" } },
           });
           onTestFinished(() => config.mockRestore());
-          const keys = [...Object.keys(serviceEnv), "AUROTRONE_STATE_DIR", "AUROTRONE_PROFILE"];
+          const keys = [...Object.keys(serviceEnv), "MAX_STATE_DIR", "MAX_PROFILE"];
           const command = [
             process.execPath,
             "-e",
             `process.stdout.write(JSON.stringify(Object.fromEntries(${JSON.stringify(keys)}.map(key => [key, process.env[key]]))))`,
           ];
-          for (const env of [undefined, { AUROTRONE_SYSTEMD_UNIT: "custom-gateway.service" }]) {
+          for (const env of [undefined, { MAX_SYSTEMD_UNIT: "custom-gateway.service" }]) {
             const sendInvokeResult = vi.fn<
               Parameters<typeof handleSystemRunInvoke>[0]["sendInvokeResult"]
             >(async () => {});
@@ -70,8 +70,8 @@ describe("node command service identity", () => {
             const result = JSON.parse(response?.payloadJSON ?? "{}");
             expect(result).toMatchObject({ success: true, exitCode: 0 });
             expect(JSON.parse(result.stdout)).toEqual({
-              AUROTRONE_STATE_DIR: stateDir,
-              AUROTRONE_PROFILE: "node-proof",
+              MAX_STATE_DIR: stateDir,
+              MAX_PROFILE: "node-proof",
               ...env,
             });
           }
@@ -99,7 +99,7 @@ describe("node command service identity", () => {
         const sendInvokeResult = vi.fn<
           Parameters<typeof handleSystemRunInvoke>[0]["sendInvokeResult"]
         >(async () => {});
-        await withEnvAsync({ AUROTRONE_HOME: stateDir, AUROTRONE_STATE_DIR: stateDir }, () =>
+        await withEnvAsync({ MAX_HOME: stateDir, MAX_STATE_DIR: stateDir }, () =>
           handleSystemRunInvoke({
             params: { command },
             skillBins: { current: async () => [] },

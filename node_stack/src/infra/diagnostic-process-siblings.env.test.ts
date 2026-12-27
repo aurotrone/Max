@@ -24,11 +24,11 @@ const mocks = vi.hoisted(() => ({
   spawn: vi.fn(),
   probe: vi.fn(),
   darwinCommand: vi.fn(),
-  identity: vi.fn<typeof import("@aurotrone/proc-safe/identity").readProcessIdentity>(() => null),
+  identity: vi.fn<typeof import("@max/proc-safe/identity").readProcessIdentity>(() => null),
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
   readProcessIdentity: mocks.identity,
 }));
 vi.mock("node:child_process", async (importOriginal) => ({
@@ -49,7 +49,7 @@ function lockRecord(root: string, extra: { pid?: number; port?: number; startTim
     pid: 424242,
     port: 43123,
     createdAt: "2026-09-03T00:00:00Z",
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     processNamespace: readGatewayLockProcessNamespace(),
     ...extra,
   });
@@ -75,13 +75,13 @@ it("enforces the lock observation deadline after native argv inspection", async 
   vi.spyOn(performance, "now").mockImplementation(() => elapsedMs);
   mocks.darwinCommand.mockImplementation(() => {
     elapsedMs += 125;
-    return { argv: ["aurotrone-gateway"] };
+    return { argv: ["max-gateway"] };
   });
 
   await expect(
     readActiveGatewayLockIdentity({
       lockDir: root,
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
       requireInspection: true,
       timeoutMs: 125,
     }),
@@ -104,7 +104,7 @@ it("stops a canceled lock observation before process inspection resumes", async 
   });
   const controller = new AbortController();
   const observed = readActiveGatewayLockIdentity({
-    env: { AUROTRONE_STATE_DIR: root },
+    env: { MAX_STATE_DIR: root },
     lockDir: root,
     requireInspection: true,
     signal: controller.signal,
@@ -145,7 +145,7 @@ it.each([
     surface === "CLI netstat" ? "win32" : surface.startsWith("CLI fuser") ? "linux" : "darwin",
   );
   mocks.darwinCommand.mockImplementation((pid: number) =>
-    pid === 424242 ? { argv: ["aurotrone-gateway"] } : undefined,
+    pid === 424242 ? { argv: ["max-gateway"] } : undefined,
   );
   let portCleared = false;
   vi.spyOn(process, "kill").mockImplementation(() => {
@@ -182,7 +182,7 @@ it.each([
           lsofCalls += 1;
           return {
             status: lsofCalls > 1 ? 1 : 0,
-            stdout: lsofCalls > 1 ? "" : "p424242\ncaurotrone-gateway\n",
+            stdout: lsofCalls > 1 ? "" : "p424242\ncmax-gateway\n",
           };
         },
       );
@@ -193,7 +193,7 @@ it.each([
             throw Object.assign(new Error("missing"), { code: "ENOENT" });
           }
           if (command === "ps") {
-            return "node aurotrone.mjs gateway";
+            return "node max.mjs gateway";
           }
           if (command === "fuser") {
             mocks.probe.mockResolvedValue(

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
@@ -22,9 +22,9 @@ import { createPluginSdkTestHarness } from "./test-helpers.js";
 
 const { createTempDirSync } = createPluginSdkTestHarness();
 const originalEnv = captureEnv([
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_STATE_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_STATE_DIR",
 ]);
 const trustedBundledFixturesRoot = path.resolve("dist-runtime", "extensions");
 const trustedBundledFixtureDirs: string[] = [];
@@ -38,7 +38,7 @@ function createTrustedBundledFixtureRoot(prefix: string): string {
   fs.mkdirSync(trustedBundledFixturesRoot, { recursive: true });
   const rootDir = fs.mkdtempSync(path.join(trustedBundledFixturesRoot, `.${prefix}`));
   trustedBundledFixtureDirs.push(rootDir);
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = rootDir;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = rootDir;
   return rootDir;
 }
 
@@ -52,9 +52,9 @@ function createBundledPluginDir(prefix: string, marker: string): string {
 }
 
 beforeEach(() => {
-  delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
-  delete process.env.AUROTRONE_STATE_DIR;
+  delete process.env.MAX_BUNDLED_PLUGINS_DIR;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
+  delete process.env.MAX_STATE_DIR;
 });
 
 afterEach(() => {
@@ -69,10 +69,10 @@ afterEach(() => {
 });
 
 it("keeps bundled browser SDK surfaces process-stable across plugin metadata generations", async () => {
-  const dir = createTrustedBundledFixtureRoot("aurotrone-browser-generation-");
+  const dir = createTrustedBundledFixtureRoot("max-browser-generation-");
   const pluginDir = writeFacadeFiles(path.join(dir, "browser"), {
     "package.json": { type: "commonjs" },
-    "aurotrone.plugin.json": { id: "browser", enabledByDefault: true },
+    "max.plugin.json": { id: "browser", enabledByDefault: true },
   });
   setRuntimeConfigSnapshot({});
   testing.setFacadeActivationCheckRuntimeForTest(facadeActivationRuntime);
@@ -106,13 +106,13 @@ it("keeps bundled browser SDK surfaces process-stable across plugin metadata gen
 });
 
 it("does not reuse enabled facade locations when bundled plugins are disabled", () => {
-  const dir = createBundledPluginDir("aurotrone-facade-location-disabled-", "enabled");
+  const dir = createBundledPluginDir("max-facade-location-disabled-", "enabled");
   expect(testing.resolveFacadeModuleLocation(demoParams)).toEqual({
     ...location(dir),
     origin: "bundled",
   });
 
-  process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+  process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
   testing.setFacadeActivationCheckRuntimeForTest({
     resolveRegistryPluginModuleLocation: () => null,
   } as never);
@@ -122,11 +122,11 @@ it("does not reuse enabled facade locations when bundled plugins are disabled", 
 
 it("does not reuse installed facade locations across custom environment profiles", () => {
   const profiles = ["a", "b"].map((id): NodeJS.ProcessEnv => ({
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(path.sep, `aurotrone-facade-profile-${id}`),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(path.sep, `max-facade-profile-${id}`),
   }));
   const resolveRegistryPluginModuleLocation = vi.fn(({ env }: { env?: NodeJS.ProcessEnv }) => {
-    const stateDir = env?.AUROTRONE_STATE_DIR;
+    const stateDir = env?.MAX_STATE_DIR;
     if (!stateDir) {
       return null;
     }
@@ -138,7 +138,7 @@ it("does not reuse installed facade locations across custom environment profiles
   } as never);
 
   for (const env of profiles) {
-    const boundaryRoot = path.join(env.AUROTRONE_STATE_DIR!, "plugins", "demo");
+    const boundaryRoot = path.join(env.MAX_STATE_DIR!, "plugins", "demo");
     expect(testing.resolveFacadeModuleLocation({ ...demoParams, env })).toEqual({
       modulePath: path.join(boundaryRoot, "api.js"),
       boundaryRoot,
@@ -147,7 +147,7 @@ it("does not reuse installed facade locations across custom environment profiles
 });
 
 it("memoizes missing facade locations until the plugin lifecycle clears", () => {
-  const dir = createTrustedBundledFixtureRoot("aurotrone-facade-location-retry-");
+  const dir = createTrustedBundledFixtureRoot("max-facade-location-retry-");
   let registryProbes = 0;
   testing.setFacadeActivationCheckRuntimeForTest({
     resolveRegistryPluginModuleLocation: () => {
@@ -177,7 +177,7 @@ it("memoizes missing facade locations until the plugin lifecycle clears", () => 
 });
 
 it("back-fills the sentinel before post-load facade tracking re-enters", () => {
-  const dir = createBundledPluginDir("aurotrone-facade-post-load-", "post-load-ok");
+  const dir = createBundledPluginDir("max-facade-post-load-", "post-load-ok");
   const moduleLocation = location(dir);
   const reentryMarkers: Array<string | undefined> = [];
   const loader = vi.fn(() => ({ marker: "post-load-ok" }));
@@ -204,10 +204,10 @@ it("back-fills the sentinel before post-load facade tracking re-enters", () => {
 });
 
 it("loads a disabled-by-default facade only while it is explicitly enabled", () => {
-  const dir = createTrustedBundledFixtureRoot("aurotrone-facade-runtime-enabled-");
+  const dir = createTrustedBundledFixtureRoot("max-facade-runtime-enabled-");
   writeFacadeFiles(path.join(dir, "fixture"), {
     "package.json": { type: "commonjs" },
-    "aurotrone.plugin.json": { id: "fixture", enabledByDefault: false },
+    "max.plugin.json": { id: "fixture", enabledByDefault: false },
     "runtime-api.js": 'exports.marker = "runtime-api-enabled";',
   });
   testing.setFacadeActivationCheckRuntimeForTest(facadeActivationRuntime);
@@ -231,7 +231,7 @@ it("loads a disabled-by-default facade only while it is explicitly enabled", () 
 });
 
 it("rejects hardlinked artifacts under installed plugin roots", () => {
-  const installedDir = createTempDirSync("aurotrone-facade-hardlink-");
+  const installedDir = createTempDirSync("max-facade-hardlink-");
   const originalPath = path.join(installedDir, "original.js");
   fs.writeFileSync(originalPath, 'export const marker = "hardlinked";\n', "utf8");
   const artifactPath = path.join(installedDir, "runtime-api.js");
@@ -246,7 +246,7 @@ it("rejects hardlinked artifacts under installed plugin roots", () => {
 });
 
 it("resolves a globally-installed plugin whose rootDir basename matches the dirName", () => {
-  const lineDir = path.join(createTempDirSync("aurotrone-facade-global-line-"), "line");
+  const lineDir = path.join(createTempDirSync("max-facade-global-line-"), "line");
   writeFacadeFiles(lineDir, {
     "runtime-api.js": 'export const marker = "global-line";',
   });
@@ -282,11 +282,11 @@ it.each([
 );
 
 it("validates current snapshot against facade boundary config and ignores on mismatch", () => {
-  const dir = createTempDirSync("aurotrone-facade-snapshot-validate-");
+  const dir = createTempDirSync("max-facade-snapshot-validate-");
   writeFacadeFiles(path.join(dir, "demo"), {
     "runtime-api.js": 'export const marker = "snapshot-validate";',
   });
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = dir;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = dir;
 
   const configWithPaths = {
     plugins: {
@@ -296,7 +296,7 @@ it("validates current snapshot against facade boundary config and ignores on mis
         demo: { enabled: true },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const matchedSnapshot = createEmptyPluginMetadataSnapshot();
   matchedSnapshot.policyHash = resolveInstalledPluginIndexPolicyHash(configWithPaths);
   matchedSnapshot.index.policyHash = matchedSnapshot.policyHash;

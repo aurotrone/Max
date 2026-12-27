@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "./service-http-mock.test-support.js";
 import {
@@ -383,7 +383,7 @@ describe("ClickClack discussion service contracts", () => {
           serverBaseUrl: "https://clickclack.example",
           workspaceId: "wsp_team",
           sessionId: "new",
-          externalRef: "aurotrone:ownership",
+          externalRef: "max:ownership",
           credentialFingerprint: discussionCredentialFingerprint("replacement-token"),
         },
       }),

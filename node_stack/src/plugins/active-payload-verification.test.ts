@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { filterRecordsToActive } from "./active-payload-verification.js";
 
 function filter(
   records: Record<string, PluginInstallRecord>,
-  plugins: AurotroneConfig["plugins"] = { enabled: true },
+  plugins: MaxConfig["plugins"] = { enabled: true },
   env?: NodeJS.ProcessEnv,
 ) {
   return filterRecordsToActive({ records, cfg: { plugins }, env });
@@ -62,14 +62,14 @@ describe("filterRecordsToActive", () => {
     const records = {
       codex: {
         source: "npm" as const,
-        spec: "@aurotrone/codex",
+        spec: "@max/codex",
         installPath: "/p/codex",
       },
     };
     const filtered = filter(
       records,
       { enabled: true, entries: { codex: { enabled: false } } },
-      { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     );
     expect(filtered).toEqual(records);
     expect(filtered.codex).toBe(records.codex);

@@ -484,7 +484,7 @@ describe("mistral reasoning_effort request shape", () => {
 });
 
 describe("Mistral thinking controls", () => {
-  const context = { provider: "mistral", modelId: "unmapped", agentRuntime: "aurotrone" };
+  const context = { provider: "mistral", modelId: "unmapped", agentRuntime: "max" };
 
   it.each([
     ["zai-glm-5-4", ["low", "high", "max"]],

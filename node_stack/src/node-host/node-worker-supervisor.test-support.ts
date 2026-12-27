@@ -17,7 +17,7 @@ const TEST_BUNDLE_HASH = "a".repeat(64);
 export const TEST_WORKER_CREDENTIAL = 'node worker/"credential\\secret?';
 export const TEST_WORKER_ENDPOINT: WorkerConnectionEndpoint = {
   kind: "unix",
-  socketPath: "/tmp/aurotrone-worker/gateway.sock",
+  socketPath: "/tmp/max-worker/gateway.sock",
 };
 
 export const TEST_WORKER_SOURCE = String.raw`
@@ -57,7 +57,7 @@ const onMessage = (message) => {
     message === null ||
     Array.isArray(message) ||
     Object.keys(message).some((key) => key !== "type" && key !== "lineageFds" && key !== "nativeProcessOwner") ||
-    message.type !== "aurotrone-worker-start-v1" ||
+    message.type !== "max-worker-start-v1" ||
     (message.nativeProcessOwner !== undefined &&
       (typeof message.nativeProcessOwner !== "string" || !message.nativeProcessOwner.startsWith("file:"))) ||
     (Object.hasOwn(message, "lineageFds") && (
@@ -149,7 +149,7 @@ if (mode === "admission-rearm") {
 } else if (mode === "diagnostic-retain") {
   fs.writeSync(2, "previous turn stderr " + credential + "\n");
   await new Promise((resolve) => process.send({
-    type: "aurotrone-worker-connection-failure-v1",
+    type: "max-worker-connection-failure-v1",
     cause: "previous turn connection " + credential,
   }, resolve));
   finish(descriptor, completedResult, true);
@@ -266,7 +266,7 @@ export function testWorkerDescriptor(
       rpcSetVersion: WORKER_RPC_SET_VERSION,
       handshake: {
         bundleHash: TEST_BUNDLE_HASH,
-        aurotroneVersion: "2026.8.1",
+        maxVersion: "2026.8.1",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
     },
@@ -320,7 +320,7 @@ export function writeNodeWorkerFixture(root: string) {
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.mkdirSync(workspaceDir, { recursive: true });
   fs.writeFileSync(path.join(bundleDir, "worker.mjs"), TEST_WORKER_SOURCE);
-  return { bundleRoot, env: { AUROTRONE_STATE_DIR: stateDir }, root, stateDir, workspaceDir };
+  return { bundleRoot, env: { MAX_STATE_DIR: stateDir }, root, stateDir, workspaceDir };
 }
 
 export function testWorkerLaunchInput(

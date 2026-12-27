@@ -1,9 +1,9 @@
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import type { LivePreviewDeliveryResult } from "aurotrone/plugin-sdk/channel-outbound";
-import type { GetReplyOptions, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import type { LivePreviewDeliveryResult } from "max/plugin-sdk/channel-outbound";
+import type { GetReplyOptions, ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { expect, it, vi, type Mock } from "vitest";
 import type { MatrixConfig } from "../../types.js";
-import { MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY } from "../send/types.js";
+import { MATRIX_MAX_FINALIZED_PREVIEW_KEY } from "../send/types.js";
 import type { MatrixReplyDispatchInfo } from "./handler-draft-controller.js";
 
 type PreviewDeliveryHarness = {
@@ -205,7 +205,7 @@ export function registerMatrixPreviewDeliveryTests(harness: PreviewDeliveryHarne
         currentId,
         text,
         expect.objectContaining({
-          extraContent: { [MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY]: true },
+          extraContent: { [MATRIX_MAX_FINALIZED_PREVIEW_KEY]: true },
         }),
       );
     }

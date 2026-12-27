@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   normalizeBackgroundPreference,
   USER_BACKGROUND_PREFERENCE_KEY,
@@ -29,9 +29,9 @@ import {
   iterateSqliteQuerySync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
-import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "./max-state-db.generated.js";
+import { createMaxStateSchemaEnsurer } from "./max-state-feature-schema-ensure.js";
 import { isOwnedBackgroundPreference } from "./user-background.store.js";
 import {
   assertUserPreferenceWriteNotHeld,
@@ -43,13 +43,13 @@ import type {
 } from "./user-preferences.types.js";
 import { publishUserProfileAuthorityChange } from "./user-profile-events.js";
 
-type UserPreferencesDatabase = Pick<AurotroneStateKyselyDatabase, "user_preferences">;
+type UserPreferencesDatabase = Pick<MaxStateKyselyDatabase, "user_preferences">;
 const personalPinPreferenceKeys: readonly string[] = [
   UI_RAIL_SHORTCUTS_PREFERENCE_KEY,
   UI_PERSONAL_SESSION_GROUPS_PREFERENCE_KEY,
 ];
 
-export const ensureUserPreferencesSchema = createAurotroneStateSchemaEnsurer({
+export const ensureUserPreferencesSchema = createMaxStateSchemaEnsurer({
   table: "user_preferences",
   operationLabel: "users.preferences.schema.ensure",
 });

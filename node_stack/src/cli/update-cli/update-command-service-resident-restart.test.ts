@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { GatewayService } from "../../daemon/service.js";
 import {
@@ -12,7 +12,7 @@ import * as processAncestry from "../../infra/restart-stale-pids.js";
 import { stopSupervisedPredecessorGateway } from "../../infra/update-candidate-predecessor-stop.js";
 import { UPDATE_RUN_ID_ENV } from "../../infra/update-control-plane-sentinel.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -88,7 +88,7 @@ async function runPredecessorStop(
 ) {
   const env = { ...process.env };
   const run = createUpdateRun({ trigger: "cli" }, { env });
-  const state = openAurotroneStateDatabase({ env });
+  const state = openMaxStateDatabase({ env });
   const lifecycle = { open: () => state, stateOptions: () => ({ path: state.path, env }) };
   const beginBoot = (pid: number) => {
     const ownPid = vi.spyOn(process, "pid", "get").mockReturnValue(pid);
@@ -132,7 +132,7 @@ async function runPredecessorStop(
       readCommand: async () => {
         const command = gatewayCommand(home);
         return restarted && successor === "has a changed definition"
-          ? { ...command, environment: { ...command.environment, AUROTRONE_PROFILE: "other" } }
+          ? { ...command, environment: { ...command.environment, MAX_PROFILE: "other" } }
           : command;
       },
       readRuntime: async () => ({

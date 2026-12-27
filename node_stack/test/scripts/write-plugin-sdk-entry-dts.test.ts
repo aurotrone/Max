@@ -98,7 +98,7 @@ describe("write-plugin-sdk-entry-dts", { timeout: WRITER_TEST_TIMEOUT_MS }, () =
     command,
   }) =>
     command.lifetime.run(async () => {
-      const watchWorker = path.resolve("node_modules/@aurotrone/fs-safe/dist/watch-io-worker.js");
+      const watchWorker = path.resolve("node_modules/@max/fs-safe/dist/watch-io-worker.js");
       const dependencyBefore = fs.readFileSync(watchWorker);
       const { root, write, declarations, production } = createFixture(command);
       for (const [name, roots] of Object.entries(declarations)) {
@@ -124,21 +124,21 @@ describe("write-plugin-sdk-entry-dts", { timeout: WRITER_TEST_TIMEOUT_MS }, () =
     }));
 
   it.concurrent.for<[string, string, NodeJS.ProcessEnv, NodeJS.ProcessEnv]>([
-    ["bounded plugins", "broken", { AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "plain" }, {}],
-    ["optional plugins", "acpx", { AUROTRONE_INCLUDE_OPTIONAL_BUNDLED: "0" }, {}],
-    ["Docker plugins", "external", {}, { AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external" }],
+    ["bounded plugins", "broken", { MAX_BUNDLED_PLUGIN_BUILD_IDS: "plain" }, {}],
+    ["optional plugins", "acpx", { MAX_INCLUDE_OPTIONAL_BUNDLED: "0" }, {}],
+    ["Docker plugins", "external", {}, { MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external" }],
   ])(
     "rejects newly selected %s instead of restoring their previous SDK cache",
     ([_name, badPlugin, before, after], { command }) =>
       command.lifetime.run(async () => {
         const { root, write } = createFixture(command);
         for (const id of ["plain", badPlugin]) {
-          write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
+          write(`extensions/${id}/max.plugin.json`, JSON.stringify({ id }));
           write(
             `extensions/${id}/package.json`,
             JSON.stringify({
-              name: `@aurotrone/${id}`,
-              aurotrone: { build: { bundledDist: id !== "external" } },
+              name: `@max/${id}`,
+              max: { build: { bundledDist: id !== "external" } },
             }),
           );
           if (id !== badPlugin) {
@@ -330,7 +330,7 @@ export default configs.map(config => ({ ...config, ${
           write(`${directory}/tsconfig.json`, JSON.stringify({ extends: "../tsconfig.json" }));
         }
         const before = treeHashes(path.join(root, "config"));
-        const result = await runWriter(command, root, false, { AUROTRONE_BUILD_CACHE: "0" });
+        const result = await runWriter(command, root, false, { MAX_BUILD_CACHE: "0" });
         expectCompiled(result);
         expectOutputs(root, production, Object.keys(treeHashes(path.join(root, "dist"))));
         expect(treeHashes(path.join(root, "config"))).toEqual(before);
@@ -394,7 +394,7 @@ import childProcess from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { syncBuiltinESMExports } from "node:module";
-process.env.AUROTRONE_TEST_WRITER_PID ??= String(process.pid);
+process.env.MAX_TEST_WRITER_PID ??= String(process.pid);
 const execFile = childProcess.execFile;
 childProcess.execFile = function (file, args, options, callback) {
   if (!Array.isArray(args) || !args.includes("--listFiles")) return Reflect.apply(execFile, this, arguments);
@@ -402,7 +402,7 @@ childProcess.execFile = function (file, args, options, callback) {
   const stage = path.dirname(JSON.parse(fs.readFileSync(config, "utf8")).compilerOptions.outDir);
   const child = execFile.call(this, process.execPath, ["-e", "process.stdin.resume()"], options, callback);
   child.once("spawn", () => {
-    const writerPid = Number(process.env.AUROTRONE_TEST_WRITER_PID);
+    const writerPid = Number(process.env.MAX_TEST_WRITER_PID);
     fs.writeFileSync("compiler-started.json", JSON.stringify({
       writerPid,
       compilerPid: child.pid,
@@ -417,8 +417,8 @@ syncBuiltinESMExports();
 `,
         );
         const env = {
-          AUROTRONE_BUILD_CACHE: "0",
-          AUROTRONE_TEST_WRITER_PID: undefined,
+          MAX_BUILD_CACHE: "0",
+          MAX_TEST_WRITER_PID: undefined,
           NODE_OPTIONS: `--import=${pathToFileURL(path.join(root, "scripts/interrupt-native.mjs")).href}`,
         };
         const result = await (kind === "SDK"
@@ -474,7 +474,7 @@ syncBuiltinESMExports();
 `,
         );
         const result = await runWriter(command, root, false, {
-          AUROTRONE_BUILD_CACHE: "0",
+          MAX_BUILD_CACHE: "0",
           NODE_OPTIONS: `--import=${pathToFileURL(path.join(root, "scripts/interrupt-receipt.mjs")).href}`,
         });
         expect(result.status).not.toBe(0);

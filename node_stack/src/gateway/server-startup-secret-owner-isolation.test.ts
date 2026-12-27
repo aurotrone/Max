@@ -5,7 +5,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ChannelGatewayContext } from "../channels/plugins/types.adapters.js";
 import type { ChannelAccountSnapshot, ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { tryReadSecretFileSync } from "../infra/secret-file.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "../infra/system-events.js";
 import {
@@ -46,7 +46,7 @@ const { webSearchProviders } = vi.hoisted(() => {
         setCredentialValue: (config: { apiKey?: unknown }, value: unknown) => {
           config.apiKey = value;
         },
-        getConfiguredCredentialValue: (config: AurotroneConfig | undefined) => {
+        getConfiguredCredentialValue: (config: MaxConfig | undefined) => {
           const pluginConfig = config?.plugins?.entries?.google?.config;
           return pluginConfig && typeof pluginConfig === "object"
             ? (pluginConfig as { webSearch?: { apiKey?: unknown } }).webSearch?.apiKey
@@ -88,12 +88,12 @@ vi.mock("../secrets/runtime-web-tools-fallback.runtime.js", () => ({
 installGatewayTestHooks({ scope: "suite" });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-async function writeConfig(config: AurotroneConfig): Promise<void> {
+async function writeConfig(config: MaxConfig): Promise<void> {
   const { writeConfigFile } = await import("../config/config.js");
   await writeConfigFile(config);
 }
 
-function baseConfig(): AurotroneConfig {
+function baseConfig(): MaxConfig {
   return { gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } } };
 }
 
@@ -184,9 +184,9 @@ describe("Gateway startup SecretRef owner isolation", () => {
 
   it("recovers only a repaired credential-file account through secrets.reload without restarting sibling accounts", async () => {
     await withEnvAsync(
-      { AUROTRONE_SKIP_CHANNELS: undefined, AUROTRONE_SKIP_PROVIDERS: undefined },
+      { MAX_SKIP_CHANNELS: undefined, MAX_SKIP_PROVIDERS: undefined },
       async () => {
-        const credentialPath = path.join(tempDirs.make("aurotrone-gateway-credential-"), "token");
+        const credentialPath = path.join(tempDirs.make("max-gateway-credential-"), "token");
         const credentialConfigPath = "channels.telegram.accounts.broken.tokenFile";
         const repairedToken = "repaired-test-token-never-public";
         type TestAccount = {
@@ -250,7 +250,7 @@ describe("Gateway startup SecretRef owner isolation", () => {
             },
           },
         });
-        const configPath = process.env.AUROTRONE_CONFIG_PATH;
+        const configPath = process.env.MAX_CONFIG_PATH;
         assert(configPath, "Gateway test did not configure a config file path");
         const originalConfig = readFileSync(configPath);
         await withAdminClient(async (ws) => {
@@ -364,7 +364,7 @@ describe("Gateway startup SecretRef owner isolation", () => {
         GEMINI_API_KEY: "test-gemini-api-key",
         HEALTHY_MEMORY_KEY: "healthy-memory-key",
         HEALTHY_SANDBOX_IDENTITY: "healthy-sandbox-identity",
-        AUROTRONE_TEST_ACTIVE_WEB_SEARCH_SECRET: undefined,
+        MAX_TEST_ACTIVE_WEB_SEARCH_SECRET: undefined,
         MISSING_MEMORY_KEY: undefined,
         MISSING_SANDBOX_IDENTITY: undefined,
         MISSING_SKILL_KEY: undefined,
@@ -410,7 +410,7 @@ describe("Gateway startup SecretRef owner isolation", () => {
           },
           cron: { webhookToken: envRef("MISSING_WEBHOOK_TOKEN") },
           skills: { entries: { cold: { apiKey: envRef("MISSING_SKILL_KEY") } } },
-          plugins: googleSearch(envRef("AUROTRONE_TEST_ACTIVE_WEB_SEARCH_SECRET")),
+          plugins: googleSearch(envRef("MAX_TEST_ACTIVE_WEB_SEARCH_SECRET")),
         });
         testState.gatewayAuth = undefined;
 

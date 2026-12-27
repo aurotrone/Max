@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
 import { registerChatMessageMetadataEnglish } from "../../i18n/locales/en-chat-message-metadata.ts";
 import { normalizeMessage } from "../../lib/chat/message-normalizer.ts";
@@ -31,7 +31,7 @@ export abstract class ChatPaneReplyNavigation extends ChatPaneSession {
       this.replyMessages.clear();
       for (const message of messages ?? []) {
         const target = normalizeMessage(message).replyTarget;
-        const meta = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
+        const meta = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
         const result = asOptionalRecord(meta?.replyToMessage);
         if (target?.kind !== "id" || !result) {
           continue;

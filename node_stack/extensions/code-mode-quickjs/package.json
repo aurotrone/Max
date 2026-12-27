@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/code-mode-quickjs",
+  "name": "@max/code-mode-quickjs",
   "version": "2026.12.15",
   "private": true,
-  "description": "QuickJS executor for Aurotrone Code Mode",
+  "description": "QuickJS executor for Max Code Mode",
   "type": "module",
   "dependencies": {
     "quickjs-wasi": "3.7.0"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],

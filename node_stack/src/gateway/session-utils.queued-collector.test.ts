@@ -2,7 +2,7 @@ import "../agents/subagents/spawn/subagent-spawn-model.mocks.shared.js";
 
 // oxfmt-ignore
 import { useQueuedCollectorFixture } from "./session-utils.queued-collector.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -35,7 +35,7 @@ import { clearAgentRunContext } from "../infra/agent-run-registry.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { captureAsyncWorkTracker } from "../shared/async-work-scope.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { handleChatAbortRequest } from "./server-methods/chat-abort-handler.js";
 import { handleChatSend } from "./server-methods/chat-send-handler.js";
 import { prepareAndAdmitChatSend } from "./server-methods/chat-send-setup.js";
@@ -451,7 +451,7 @@ describe("queued collector session projection", () => {
     expect(await exactChild()).toMatchObject({ status: "queued", hasActiveSubagentRun: true });
     expect((await exactParent())?.hasActiveSubagentRun).toBe(true);
     const compact = expectDefined(
-      loadSubagentSessionListRunsFromSqlite(undefined, openAurotroneStateDatabase()).get(
+      loadSubagentSessionListRunsFromSqlite(undefined, openMaxStateDatabase()).get(
         entry.runId,
       ),
       "compact queued record",
@@ -852,8 +852,8 @@ describe("queued collector session projection", () => {
           expect(events).toContainEqual(
             expect.objectContaining({
               message: expect.objectContaining({
-                aurotroneDisplayContent: [{ type: "text", text: "Additional run partial" }],
-                aurotroneAbort: expect.objectContaining({ runId: extraRunId, aborted: true }),
+                maxDisplayContent: [{ type: "text", text: "Additional run partial" }],
+                maxAbort: expect.objectContaining({ runId: extraRunId, aborted: true }),
               }),
             }),
           );

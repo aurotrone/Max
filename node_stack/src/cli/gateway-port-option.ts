@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import type { GatewayRpcOpts } from "./gateway-rpc.types.js";
 

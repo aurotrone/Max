@@ -76,20 +76,20 @@ describe("listManifestInstalledChannelIds", () => {
     const installedIds = listManifestInstalledChannelIds({
       cfg: {} as never,
       workspaceDir: "/tmp/workspace",
-      env: { AUROTRONE_HOME: "/tmp/home" } as NodeJS.ProcessEnv,
+      env: { MAX_HOME: "/tmp/home" } as NodeJS.ProcessEnv,
       ...(provided ? { index } : {}),
     });
 
     expect(applyPluginAutoEnable).toHaveBeenCalledWith({
       config: {},
-      env: { AUROTRONE_HOME: "/tmp/home" },
+      env: { MAX_HOME: "/tmp/home" },
     });
     expect(listPluginContributionIds).toHaveBeenCalledWith({
       contribution: "channels",
       ...(provided ? { index } : {}),
       config: autoEnabledConfig,
       workspaceDir: "/tmp/workspace",
-      env: { AUROTRONE_HOME: "/tmp/home" },
+      env: { MAX_HOME: "/tmp/home" },
     });
     expect(installedIds).toEqual(new Set(["slack"]));
   });
@@ -121,7 +121,7 @@ describe("listManifestInstalledChannelIds", () => {
         } as never,
       ],
       workspaceDir: "/tmp/workspace",
-      env: { AUROTRONE_HOME: "/tmp/home" } as NodeJS.ProcessEnv,
+      env: { MAX_HOME: "/tmp/home" } as NodeJS.ProcessEnv,
     });
 
     expect(resolved.entries.map((entry) => entry.id)).toEqual(["telegram"]);
@@ -161,7 +161,7 @@ describe("listManifestInstalledChannelIds", () => {
         } as never,
       ],
       workspaceDir: "/tmp/workspace",
-      env: { AUROTRONE_HOME: "/tmp/home" },
+      env: { MAX_HOME: "/tmp/home" },
     });
 
     expect(resolved).toStrictEqual({

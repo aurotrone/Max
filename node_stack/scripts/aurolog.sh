@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-SUBSYSTEM="ai.aurotrone"
+SUBSYSTEM="ai.max"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -39,17 +39,17 @@ LIST_CATEGORIES=false
 
 show_usage() {
     cat << EOF
-aurolog - Aurotrone Logging Utility
+aurolog - Max Logging Utility
 
 USAGE:
     aurolog [OPTIONS]
 
 DESCRIPTION:
-    View Aurotrone logs with full details (bypasses Apple's privacy redaction).
+    View Max logs with full details (bypasses Apple's privacy redaction).
     Requires sudo access configured for /usr/bin/log command.
 
 LOG FLOW ARCHITECTURE:
-    Aurotrone logs flow through the macOS unified log (subsystem: ai.aurotrone).
+    Max logs flow through the macOS unified log (subsystem: ai.max).
 
 LOG CATEGORIES (examples):
     • voicewake           - Voice wake detection/test harness

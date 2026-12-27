@@ -1,9 +1,9 @@
 import {
   readAssistantStreamSegmentIdentity,
   readSessionMessageIdentity,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ChatItem } from "../../lib/chat/chat-types.ts";
 import { normalizeRoleForGrouping } from "../../lib/chat/message-normalizer.ts";
 import type { ChatProjection, TurnInsertionBounds } from "./chat-thread-items.ts";
@@ -21,7 +21,7 @@ export function transcriptRunId(message: unknown): string | undefined {
   return (
     readLiveTerminalRunId(message) ??
     normalizeOptionalString(record?.runId) ??
-    normalizeOptionalString(asRecord(record?.aurotroneStreamFallback)?.runId)
+    normalizeOptionalString(asRecord(record?.maxStreamFallback)?.runId)
   );
 }
 

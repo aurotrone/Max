@@ -25,7 +25,7 @@ function fixture(checkpointUpload = false) {
     tarballBytes: 1,
     tarballPath: "/synthetic/worker.tgz",
     bundleHash: "c".repeat(64),
-    aurotroneVersion: "2026.12.1",
+    maxVersion: "2026.12.1",
     protocolFeatures: [],
   } satisfies WorkerInstallationArtifact;
   const record: WorkerEnvironmentRecord = {
@@ -59,7 +59,7 @@ function fixture(checkpointUpload = false) {
             nodeBootstrapSha256: "f".repeat(64),
             workerBundleHash: artifact.bundleHash,
             workerArchiveSha256: artifact.tarballSha256,
-            aurotroneVersion: artifact.aurotroneVersion,
+            maxVersion: artifact.maxVersion,
             enabledPluginIds: [],
             protocolFeatures: [],
           },
@@ -205,7 +205,7 @@ it.each([false, true])(
             command === NODE_WORKER_BUNDLE_INSTALL_COMMAND
               ? {
                   bundleHash: f.artifact.bundleHash,
-                  aurotroneVersion: f.artifact.aurotroneVersion,
+                  maxVersion: f.artifact.maxVersion,
                   protocolFeatures: f.artifact.protocolFeatures,
                 }
               : {
@@ -261,7 +261,7 @@ it("overlaps worker installation and repository registration with recorded snaps
     await new Promise<void>((resolve) => {
       setTimeout(resolve, installationMs);
     });
-    return { bundleHash: "c".repeat(64), aurotroneVersion: "2026.12.1", protocolFeatures: [] };
+    return { bundleHash: "c".repeat(64), maxVersion: "2026.12.1", protocolFeatures: [] };
   };
   f.options.registerPreparedWorkspace = async () => {
     await new Promise<void>((resolve) => {
@@ -304,7 +304,7 @@ it.each(["installation", "registration"] as const)(
     };
     f.options.ensureNodeWorkerBundle = async () => {
       await run("installation");
-      return { bundleHash: "c".repeat(64), aurotroneVersion: "2026.12.1", protocolFeatures: [] };
+      return { bundleHash: "c".repeat(64), maxVersion: "2026.12.1", protocolFeatures: [] };
     };
     f.options.registerPreparedWorkspace = async () => run("registration");
     const finishing = expect(f.finish()).rejects.toBe(error);

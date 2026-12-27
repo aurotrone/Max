@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCronJobEffectiveAgentId } from "../../cron/agent-id.js";
 import {
   CronJobConfigRevisionConflictError,
@@ -11,16 +11,16 @@ import { resolveCronSessionTargetSessionKey } from "../../cron/session-target.js
 import { cronUpdateRequiresStreamExecAuthority } from "../../cron/stream-exec-authority.js";
 import type { CronJob, CronJobPatch, CronStoredJob } from "../../cron/types.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
+import { isMaxIdEnabled } from "../../shared/max-id-policy.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
 import { prepareUserProfileSelectionAuthority } from "../../state/user-channel-identity-operations.js";
 import { readResidentUserProfileId } from "../../state/user-profile-list.js";
-import { resolveAurotroneIdOwnerProfile } from "../aurotrone-id/owner-account.js";
-import { sameScheduleLineage } from "../aurotrone-id/schedule-lineage.js";
+import { resolveMaxIdOwnerProfile } from "../max-id/owner-account.js";
+import { sameScheduleLineage } from "../max-id/schedule-lineage.js";
 import {
   currentOwnerDevicePrincipal,
-  type AurotroneIdTunnelPrincipal,
-} from "../aurotrone-id/tunnel-principal.js";
+  type MaxIdTunnelPrincipal,
+} from "../max-id/tunnel-principal.js";
 import { CronPermissionRefusal } from "../operator-refusal.js";
 import { authorizeGatewaySessionCreation } from "../operator-role-policy.js";
 import { authorizePreparedSessionMutation } from "../session-sharing-policy.js";
@@ -65,10 +65,10 @@ export function isDirectCronOwnerClient(client: GatewayClient | null | undefined
 
 export function matchesSharedCronOwner(
   job: CronStoredJob,
-  authority: AurotroneIdTunnelPrincipal["authority"],
+  authority: MaxIdTunnelPrincipal["authority"],
 ): boolean {
   const source = job.operatorSource?.source.snapshot;
-  const saved = source?.aurotroneIdPrincipal;
+  const saved = source?.maxIdPrincipal;
   return Boolean(
     authority &&
     job.ownerProfileId === GATEWAY_OWNER_PROFILE_ID &&
@@ -171,7 +171,7 @@ export async function assertSharedOwnerAssignment(
   human: HumanCronAccess,
   job: CronStoredJob,
   patch: CronJobPatch,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   acceptanceRevision?: string,
 ): Promise<void> {
   if (job.pendingOwnerProfileId === GATEWAY_OWNER_PROFILE_ID) {
@@ -204,14 +204,14 @@ export async function assertSharedOwnerAssignment(
     );
   }
   if (job.enabled || human.profileId !== GATEWAY_OWNER_PROFILE_ID) {
-    if (!isAurotroneIdEnabled(cfg.gateway?.aurotroneId)) {
+    if (!isMaxIdEnabled(cfg.gateway?.maxId)) {
       throw new TypeError(
-        "Aurotrone ID is disabled. Select an available personal profile instead of Shared owner.",
+        "Max ID is disabled. Select an available personal profile instead of Shared owner.",
       );
     }
-    if (await resolveAurotroneIdOwnerProfile()) {
+    if (await resolveMaxIdOwnerProfile()) {
       throw new TypeError(
-        "The Aurotrone ID owner signs in with a linked profile. Select that profile instead of Shared owner.",
+        "The Max ID owner signs in with a linked profile. Select that profile instead of Shared owner.",
       );
     }
     return;
@@ -346,7 +346,7 @@ export function assertHumanCronExecutionAccess(
 export async function assertHumanCronTargetAccess(
   client: GatewayClient | null,
   human: HumanCronAccess,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   previous: CronJob,
   next: CronStoredJob,
   defaultAgentId?: string,

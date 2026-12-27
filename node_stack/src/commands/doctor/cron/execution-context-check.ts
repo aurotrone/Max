@@ -12,7 +12,7 @@ import { resolveAgentMainSessionKey } from "../../../config/sessions/main-sessio
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../../../cron/agent-id.js";
 import {
   assembleScheduledAdmissionFacts,
@@ -32,7 +32,7 @@ import { isNamedOperatorRoleEnforcementEnabled } from "../../../gateway/operator
 import { resolveOperatorRolePolicyForAssignment } from "../../../gateway/operator-role-policy.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { operatorScopeSatisfied } from "../../../shared/operator-scope-compat.js";
-import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../../../state/max-state-db-readonly.js";
 import {
   classifyScheduledJob,
   emptyScheduledContextReport,
@@ -67,7 +67,7 @@ async function readCreatorProfile(
 }
 
 async function readProfileRow(env: NodeJS.ProcessEnv, profileId: string) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "userProfiles.reconcile", profileId },
   );
@@ -75,7 +75,7 @@ async function readProfileRow(env: NodeJS.ProcessEnv, profileId: string) {
 }
 
 function creatorRoleSandbox(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   job: CronStoredJob,
   profile: CreatorProfile | undefined,
 ): "required" | "none" {
@@ -94,7 +94,7 @@ function creatorRoleSandbox(
 }
 
 function checkRequesterOwnerReadOnly(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requester: ScheduledRequesterRef,
   profile: CreatorProfile | undefined,
 ): OwnerResult {
@@ -136,7 +136,7 @@ function checkRequesterOwnerReadOnly(
   return { owner: false, check: "unverified" };
 }
 
-function resolveCliBackend(cfg: AurotroneConfig, agentId: string, job: CronStoredJob) {
+function resolveCliBackend(cfg: MaxConfig, agentId: string, job: CronStoredJob) {
   if (job.payload.kind !== "agentTurn") {
     return undefined;
   }
@@ -168,7 +168,7 @@ function resolveCliBackend(cfg: AurotroneConfig, agentId: string, job: CronStore
   });
 }
 
-async function readParentEntry(cfg: AurotroneConfig, agentId: string, sessionKey: string) {
+async function readParentEntry(cfg: MaxConfig, agentId: string, sessionKey: string) {
   return readSessionEntryReadOnlyInWorker({
     agentId,
     sessionKey,
@@ -185,7 +185,7 @@ const exists = (path: string) =>
 
 async function reviewJob(
   report: ScheduledContextReport,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   job: CronStoredJob,
 ): Promise<void> {
@@ -248,7 +248,7 @@ function withCliBackend(cliBackend: string | undefined) {
 }
 
 async function collectScheduledContextReport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<ScheduledContextReport> {
   const env = params.env ?? process.env;
@@ -278,7 +278,7 @@ async function collectScheduledContextReport(params: {
 }
 
 export async function noteScheduledContextReport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
   let text: string | null;

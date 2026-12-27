@@ -1,13 +1,13 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 import canvasPlugin from "../index.js";
 
 const commands = ["canvas.present"];
 type CanvasNode = Awaited<ReturnType<PluginRuntime["nodes"]["list"]>>["nodes"][number];
-const documentUrlPath = "/__aurotrone__/canvas/documents/cv_1/index.html";
+const documentUrlPath = "/__max__/canvas/documents/cv_1/index.html";
 
 function node(nodeId: string, overrides: Partial<CanvasNode> = {}): CanvasNode {
   return {
@@ -35,7 +35,7 @@ function presentation(sessionKey?: string) {
 }
 
 function registeredPresenter(nodes: PluginRuntime["nodes"]) {
-  const registerWidgetPresenter = vi.fn<AurotronePluginApi["registerWidgetPresenter"]>();
+  const registerWidgetPresenter = vi.fn<MaxPluginApi["registerWidgetPresenter"]>();
   canvasPlugin.register(
     createTestPluginApi({
       runtime: createPluginRuntimeMock({ nodes }),

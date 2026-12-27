@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { InboundEventKind } from "../../channels/inbound-event/kind.js";
@@ -14,13 +14,13 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { persistGatewaySessionLifecycleEvent } from "../../gateway/session-lifecycle-state.js";
 import { onAgentEvent } from "../../infra/agent-events.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { ReplyPayload } from "../types.js";
 import { setupExecutionSuite } from "./agent-runner-execution-suite.test-support.js";
 import { createFollowupRun } from "./agent-runner-execution.test-support.js";
@@ -36,7 +36,7 @@ const discord = await loadBundledPluginFacade<{
   loadDiscordQueuedAdmissionFixture: () => Promise<{
     prepareDiscordQueuedAdmission: (params: {
       runtime: PluginRuntime;
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       sessionKey: string;
       messageId: string;
       thread?: boolean;
@@ -55,7 +55,7 @@ it("records revoked Discord followups once without model or channel effects", as
     flush.mockRestore();
   });
   const { prepareDiscordQueuedAdmission } = await discord.loadDiscordQueuedAdmissionFixture();
-  await withAurotroneTestState({ label: "discord-queued-admission" }, async (testState) => {
+  await withMaxTestState({ label: "discord-queued-admission" }, async (testState) => {
     for (const scenario of [
       "immediate",
       "queued-allowed",
@@ -74,7 +74,7 @@ it("records revoked Discord followups once without model or channel effects", as
       const messageId = failed ? "500000000000000005" : "400000000000000004";
       const storePath = testState.statePath("agents", "main", "sessions", "sessions.json");
       const scope = { agentId: "main", sessionKey, storePath };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { store: storePath },
         messages: {
           groupChat: { unmentionedInbound: roomEvent ? "room_event" : "user_request" },

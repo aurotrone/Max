@@ -1,9 +1,9 @@
-import { resolveImageSourceUrl, toImageDataUrl } from "aurotrone/plugin-sdk/image-generation";
+import { resolveImageSourceUrl, toImageDataUrl } from "max/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -13,11 +13,11 @@ import {
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
   type ProviderOperationDeadline,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   selectSupportedVideoDuration,
@@ -27,7 +27,7 @@ import {
   type VideoGenerationProviderCapabilities,
   type VideoGenerationRequest,
   type VideoGenerationSourceAsset,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import {
   assertMinimaxBaseResp,
   fetchMinimaxResponse,

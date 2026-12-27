@@ -5,12 +5,12 @@ import {
   formatErrorMessage,
   loadAgentHarnessMcpConfig,
   type AgentHarnessAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export async function buildAgentsApiMcpTools(
   params: Pick<AgentHarnessAttemptParamsV2, "workspaceDir" | "config" | "toolOverrides">,

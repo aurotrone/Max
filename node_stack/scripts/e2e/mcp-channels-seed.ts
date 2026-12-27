@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { applyDockerOpenAiProviderConfig, type AurotroneConfig } from "./docker-openai-seed.ts";
+import { applyDockerOpenAiProviderConfig, type MaxConfig } from "./docker-openai-seed.ts";
 
 async function main() {
-  const stateDir = process.env.AUROTRONE_STATE_DIR?.trim() || path.join(os.homedir(), ".aurotrone");
+  const stateDir = process.env.MAX_STATE_DIR?.trim() || path.join(os.homedir(), ".max");
   const configPath =
-    process.env.AUROTRONE_CONFIG_PATH?.trim() || path.join(stateDir, "aurotrone.json");
+    process.env.MAX_CONFIG_PATH?.trim() || path.join(stateDir, "max.json");
   const now = Date.now();
 
   await fs.mkdir(path.dirname(configPath), { recursive: true });
@@ -21,7 +21,7 @@ async function main() {
       plugins: {
         enabled: false,
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     "sk-docker-smoke-test",
   );
 
@@ -30,13 +30,13 @@ async function main() {
   const [
     { normalizeSessionDeliveryState, upsertSessionEntry },
     { appendSessionTranscriptMessagesByIdentity },
-    { resolveAurotroneAgentSqlitePath },
+    { resolveMaxAgentSqlitePath },
   ] = await Promise.all([
-    import("aurotrone/plugin-sdk/session-store-runtime"),
-    import("aurotrone/plugin-sdk/session-transcript-runtime"),
-    import("aurotrone/plugin-sdk/sqlite-runtime"),
+    import("max/plugin-sdk/session-store-runtime"),
+    import("max/plugin-sdk/session-transcript-runtime"),
+    import("max/plugin-sdk/sqlite-runtime"),
   ]);
-  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveMaxAgentSqlitePath({ agentId: "main" });
 
   await upsertSessionEntry({
     agentId: "main",
@@ -79,7 +79,7 @@ async function main() {
         message: {
           role: "user",
           content: "seeded image attachment",
-          __aurotrone: {
+          __max: {
             media: [
               {
                 url: "media://inbound/seeded-image.png",

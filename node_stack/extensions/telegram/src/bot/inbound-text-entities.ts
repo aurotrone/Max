@@ -3,7 +3,7 @@ import {
   createChannelCommandSource,
   type ChannelCommandSource,
   type CommandSourceRange,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import { longestBacktickRun, markdownCodeFence } from "../markdown-fence.js";
 
 type TelegramMarkdownBoundary = {

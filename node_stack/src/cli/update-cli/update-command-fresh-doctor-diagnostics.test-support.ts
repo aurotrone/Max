@@ -117,7 +117,7 @@ export function registerFreshDoctorDiagnosticTests({
   it.each(["info", "warning", "error"] as const)(
     "retains inline fallback %s findings without suppressing readiness errors",
     async (severity) => {
-      vi.stubEnv("AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS", "reported-checks");
+      vi.stubEnv("MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS", "reported-checks");
       mocks.command.mockImplementationOnce(async (_command, _args, options: CommandOptions) => {
         await fs.writeFile(
           options.env![UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV]!,
@@ -170,7 +170,7 @@ export function registerFreshDoctorDiagnosticTests({
     "falls back to inline inspection only for an unusable deferred $label",
     async ({ selectors, deferred, changed, all }) => {
       vi.stubEnv(
-        "AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS",
+        "MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS",
         deferred ? "reported-checks" : "0",
       );
       if (changed) {
@@ -194,8 +194,8 @@ export function registerFreshDoctorDiagnosticTests({
         all ? expect.arrayContaining(["--all"]) : expect.not.arrayContaining(["--all"]),
         expect.objectContaining({
           env: expect.objectContaining({
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
           }),
         }),
       );
@@ -224,7 +224,7 @@ export function registerFreshDoctorDiagnosticTests({
   it("captures an explicitly reported missing-module failure after long warnings for current and released readers", async () => {
     const root = tempDirs.make("post-plugin-validation-command-");
     const stateDir = path.join(root, "state");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const secret = "sk-test-validation-secret-1234567890";
     const script = path.join(root, "validator.mjs");
     await fs.writeFile(

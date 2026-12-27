@@ -16,7 +16,7 @@ import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { quoteCliArg } from "../quote-cli-arg.js";
 
 const SYSTEM_SERVICE_UPDATE_DOCS =
-  "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account";
+  "https://docs.max.ai/install/updating#linux-system-service-run-by-another-account";
 
 const INSPECTION_TIMEOUT_MS = 10_000;
 
@@ -56,11 +56,11 @@ export function formatSystemServiceAccountRefusal(
           ? requested
           : undefined
         : parseRegistryNpmSpec(
-            !requested || requested === "aurotrone"
-              ? `aurotrone@${params.target.tag?.trim() || channelToNpmTag(params.target.channel)}`
+            !requested || requested === "max"
+              ? `max@${params.target.tag?.trim() || channelToNpmTag(params.target.channel)}`
               : requested.includes("@")
                 ? requested
-                : `aurotrone@${requested}`,
+                : `max@${requested}`,
           )?.raw;
     if (spec) {
       try {

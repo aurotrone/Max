@@ -1,8 +1,8 @@
 import fs from "node:fs";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { extractErrorCode } from "max/plugin-sdk/security-runtime";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
 import { readExtensionRelayToken } from "./extension-relay/relay-auth.js";
 import {

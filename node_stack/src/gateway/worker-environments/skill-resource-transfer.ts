@@ -270,11 +270,11 @@ export async function transferSkillResources(params: {
         disableModelInvocation: sourceSkill?.disableModelInvocation ?? skill.modelVisible === false,
         filePath,
         baseDir: remoteBase,
-        source: sourceSkill?.source ?? "aurotrone-resources",
+        source: sourceSkill?.source ?? "max-resources",
         sourceInfo:
           sourceSkill?.sourceInfo ??
           createSyntheticSourceInfo(filePath, {
-            source: "aurotrone-resources",
+            source: "max-resources",
             baseDir: remoteBase,
           }),
         contentHash: bundle.revision,

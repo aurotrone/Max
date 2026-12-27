@@ -2,11 +2,11 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { VERSION } from "aurotrone/plugin-sdk/cli-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { VERSION } from "max/plugin-sdk/cli-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginRuntimeStateForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   createMockIncomingRequest,
   createMockServerResponse,
@@ -14,7 +14,7 @@ import {
   withEnv,
   withServer,
   withStateDirEnv,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveA2aChannelAccount } from "./accounts.js";
 import { a2aChannelPlugin } from "./channel.js";
@@ -102,7 +102,7 @@ afterEach(async () => {
 
 async function startHttpHarness(options?: {
   terminalStore?: ReturnType<typeof createTerminalStoreFixture>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   a2aConfig?: Partial<A2aChannelConfig>;
   onDispatch?: (message: Parameters<typeof dispatchA2aInbound>[0]) => Promise<void>;
 }) {
@@ -316,8 +316,8 @@ describe("A2A HTTP agent discovery", () => {
         skills: ["writer", "reviewer"].map((id) => ({
           id,
           name: id,
-          tags: ["aurotrone"],
-          description: `Aurotrone agent ${id}.`,
+          tags: ["max"],
+          description: `Max agent ${id}.`,
         })),
       });
       expect(JSON.stringify(card)).not.toContain(hiddenDescription);
@@ -776,11 +776,11 @@ describe("A2A SendMessage task references", () => {
 });
 
 describe("A2A HTTP authentication with unresolved token references", () => {
-  const PLACEHOLDER = "${AUROTRONE_A2A_HTTP_TEST_UNSET}";
+  const PLACEHOLDER = "${MAX_A2A_HTTP_TEST_UNSET}";
 
   it("rejects the literal placeholder as a bearer and never dispatches a task", async () => {
     await withStateDirEnv("a2a-http-unresolved-", async ({ stateDir }) => {
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       fs.writeFileSync(
         configPath,
         JSON.stringify({
@@ -788,7 +788,7 @@ describe("A2A HTTP authentication with unresolved token references", () => {
             a2a: {
               peers: {
                 lost: { token: PLACEHOLDER },
-                kept: { token: "${AUROTRONE_A2A_HTTP_TEST_SET}" },
+                kept: { token: "${MAX_A2A_HTTP_TEST_SET}" },
               },
             },
           },
@@ -796,9 +796,9 @@ describe("A2A HTTP authentication with unresolved token references", () => {
       );
       const cfg = withEnv(
         {
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_A2A_HTTP_TEST_UNSET: undefined,
-          AUROTRONE_A2A_HTTP_TEST_SET: "kept-secret-value",
+          MAX_CONFIG_PATH: configPath,
+          MAX_A2A_HTTP_TEST_UNSET: undefined,
+          MAX_A2A_HTTP_TEST_SET: "kept-secret-value",
         },
         () => getRuntimeConfig({ pin: false }),
       );

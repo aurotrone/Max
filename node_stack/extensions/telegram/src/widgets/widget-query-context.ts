@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { lookupTelegramSentWidget } from "./widget-store.js";
 
 export type PreparedTelegramWidgetQuery = { messageThreadId?: number };

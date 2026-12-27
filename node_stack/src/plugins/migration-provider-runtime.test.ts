@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginRuntimeStore } from "../plugin-sdk/runtime-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const logger = { info() {}, warn() {}, error() {} };
 const createContext = (): MigrationProviderContext => ({
   config: {},
-  stateDir: tempDirs.make("aurotrone-migration-"),
+  stateDir: tempDirs.make("max-migration-"),
   logger,
 });
 const writeJson = (root: string, file: string, value: unknown) =>
@@ -235,7 +235,7 @@ describe("migration provider runtime", () => {
     "enforces %s owner policy %s before executing a public artifact",
     async (origin, policy) => {
       const allowed = policy === "enabled";
-      const scanDir = tempDirs.make("aurotrone-migration-artifact-");
+      const scanDir = tempDirs.make("max-migration-artifact-");
       const rootDir = path.join(scanDir, "fixture-dir");
       const executedPath = path.join(scanDir, "artifact-executed");
       const manifest = {
@@ -245,12 +245,12 @@ describe("migration provider runtime", () => {
       };
       fs.mkdirSync(rootDir);
       writeJson(rootDir, "package.json", {
-        name: "@aurotrone/fixture",
+        name: "@max/fixture",
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
-      writeJson(rootDir, "aurotrone.plugin.json", manifest);
+      writeJson(rootDir, "max.plugin.json", manifest);
       fs.writeFileSync(
         path.join(rootDir, "index.js"),
         'throw new Error("Heavy plugin runtime loaded");',
@@ -279,7 +279,7 @@ describe("migration provider runtime", () => {
           plugins: [{ ...manifest, origin, rootDir }],
         });
       }
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", scanDir);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", scanDir);
       try {
         const label = await withPluginMigrationProviders(
           {
@@ -309,7 +309,7 @@ describe("migration provider runtime", () => {
     const provider = createMigrationProvider("fixture-import");
     const loaded = createOwnedMigrationRegistry(pluginId, provider);
     mockInspection(createEmptyPluginRegistry(), loaded);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { entries: { [pluginId]: { enabled: true }, disabled: { enabled: false } } },
     };
     if (origin === "external") {

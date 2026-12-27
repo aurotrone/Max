@@ -1,12 +1,12 @@
 import {
   listModelRefsFromConfigValue,
   type ConfiguredModelRef,
-} from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/model-catalog-core/configured-model-refs";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import type { MaxConfig } from "../config/types.max.js";
 import { isRecord } from "../utils.js";
 import {
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
 } from "./agent-runtime-id.js";
@@ -17,12 +17,12 @@ import { resolveModelRuntimePolicy } from "./model-runtime-policy.js";
 
 function isSelectablePluginRuntime(runtime: string | undefined): runtime is string {
   return (
-    Boolean(runtime) && !isDefaultAgentRuntimeId(runtime) && runtime !== AUROTRONE_AGENT_RUNTIME_ID
+    Boolean(runtime) && !isDefaultAgentRuntimeId(runtime) && runtime !== MAX_AGENT_RUNTIME_ID
   );
 }
 
 export function resolveConfiguredModelHarnessRuntime(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   includeImplicitRuntimePreferences: boolean;
   modelRef: string;
   modelRefKind: ConfiguredModelRef["kind"];
@@ -57,7 +57,7 @@ export function resolveConfiguredModelHarnessRuntime(params: {
 }
 
 function pushConfiguredModelRuntimeIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   runtimes: Set<string>,
   includeImplicitRuntimePreferences: boolean,
 ): void {
@@ -126,7 +126,7 @@ export type ConfiguredAgentHarnessRuntimeOptions = {
 };
 
 export function collectConfiguredAgentHarnessRuntimes(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: ConfiguredAgentHarnessRuntimeOptions = {},
 ): string[] {
   return withAgentRosterFactsBatch(config, () => {

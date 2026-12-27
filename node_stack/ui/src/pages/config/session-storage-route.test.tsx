@@ -1,5 +1,5 @@
-import type { SessionsStorageStatusResult } from "@aurotrone/gateway-protocol";
-import { createRouter, definePage, type Router } from "@aurotrone/uirouter";
+import type { SessionsStorageStatusResult } from "@max/gateway-protocol";
+import { createRouter, definePage, type Router } from "@max/uirouter";
 import type { JSX } from "@solidjs/web";
 import { expect, it, vi } from "vitest";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -72,7 +72,7 @@ it("leaves Storage while a submitted run is held and ignores its late completion
 
     await router.navigate("next", context);
     await waitForSolid(() => expect(outlet.textContent).toContain("Next settings page"));
-    expect(outlet.querySelector("aurotrone-session-storage-settings")).toBeNull();
+    expect(outlet.querySelector("max-session-storage-settings")).toBeNull();
     expect(runSignal?.aborted).toBe(true);
     const callsAtDeparture = request.mock.calls.length;
 

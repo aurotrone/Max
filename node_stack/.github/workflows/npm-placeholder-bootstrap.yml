@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       packages:
-        description: Ordered comma-separated @aurotrone package names to reserve at 0.0.0
+        description: Ordered comma-separated @max package names to reserve at 0.0.0
         required: true
         type: string
       dry_run:
@@ -41,7 +41,7 @@ jobs:
       target_sha: ${{ steps.target.outputs.sha }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -367,7 +367,7 @@ jobs:
                 echo "- \`${package_name}\`"
               done <<< "$created"
               echo
-              echo "Configure each package's trusted publisher for repository \`aurotrone/aurotrone\`, workflow \`plugin-npm-release.yml\`, and environment \`npm-publish\`."
+              echo "Configure each package's trusted publisher for repository \`max/Max\`, workflow \`plugin-npm-release.yml\`, and environment \`npm-publish\`."
             else
               echo "- None."
             fi

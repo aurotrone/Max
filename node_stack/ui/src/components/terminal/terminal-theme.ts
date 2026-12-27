@@ -1,7 +1,7 @@
 import type {
   CreateGhosttyTerminalOptions,
   TerminalDefaultColors,
-} from "@aurotrone/libterminal/browser";
+} from "@max/libterminal/browser";
 import { resolveThemeColor } from "../../lib/theme-color.ts";
 
 const DARK_ANSI = {

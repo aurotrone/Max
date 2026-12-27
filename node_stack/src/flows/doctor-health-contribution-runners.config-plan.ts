@@ -74,14 +74,14 @@ export async function checkWriteConfigHealthPending(
   const [
     { hasCronCodexModelRefsAfterConfigWriteWork },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("../commands/doctor/cron/legacy-repair.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
   return decideDoctorPendingFromLiveStores(
-    [resolveAurotroneStateSqlitePath(ctx.env ?? process.env)],
+    [resolveMaxStateSqlitePath(ctx.env ?? process.env)],
     async () => ((await hasCronCodexModelRefsAfterConfigWriteWork(cron)) ? "work" : "none"),
   );
 }

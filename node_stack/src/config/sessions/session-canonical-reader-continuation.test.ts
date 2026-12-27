@@ -3,9 +3,9 @@ import { DatabaseSync } from "node:sqlite";
 import { assert, expect, it } from "vitest";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import * as canonical from "./session-canonical-key.js";
@@ -13,9 +13,9 @@ import { seedCanonicalSessionValidation } from "./session-canonical-validation.j
 
 const healthy = "agent:main:healthy";
 const damaged = "agent:main:damaged";
-type FixtureDatabase = ReturnType<typeof agentDb.openAurotroneAgentDatabase>;
+type FixtureDatabase = ReturnType<typeof agentDb.openMaxAgentDatabase>;
 type FixtureReader = Extract<
-  ReturnType<typeof openAurotroneAgentDatabaseReadOnly>,
+  ReturnType<typeof openMaxAgentDatabaseReadOnly>,
   { found: true }
 >["database"];
 type Held = ReturnType<typeof capture>;
@@ -65,7 +65,7 @@ async function withReaders(
     options: { agentId: string; env: NodeJS.ProcessEnv };
   }) => void | Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
     for (const sessionId of ["healthy", "damaged"]) {
       replaceSessionEntrySync(
@@ -73,9 +73,9 @@ async function withReaders(
         { sessionId, updatedAt: 1 },
       );
     }
-    const database = agentDb.openAurotroneAgentDatabase(options);
+    const database = agentDb.openMaxAgentDatabase(options);
     canonical.assertCanonicalSqliteSessionKeysCurrent(database);
-    const opened = openAurotroneAgentDatabaseReadOnly(options);
+    const opened = openMaxAgentDatabaseReadOnly(options);
     assert(opened.found, "Expected the seeded read-only database");
     const reader = opened.database;
     try {
@@ -89,7 +89,7 @@ async function withReaders(
 it("captures and revalidates existing admission", () =>
   withReaders(({ database, reader, options }) => {
     expect(canonical.captureCanonicalSessionReaderContinuation(reader)).toBeUndefined();
-    agentDb.runAurotroneAgentWriteTransaction(() => {
+    agentDb.runMaxAgentWriteTransaction(() => {
       expect(canonical.captureCanonicalSessionReaderContinuation(database)).toBeUndefined();
     }, options);
     const held = capture(database);
@@ -122,7 +122,7 @@ it("does not export a proof whose readiness changed at its admission commit", ()
   withReaders(({ database, options }) => {
     using before = capture(database);
     Atomics.store(new Int32Array(before.receipt.validation.canonicalReady), 0, 0);
-    agentDb.runAurotroneAgentWriteTransaction((current) => {
+    agentDb.runMaxAgentWriteTransaction((current) => {
       canonical.assertCanonicalSqliteSessionKeysCurrent(current);
     }, options);
     expect(Atomics.load(new Int32Array(before.receipt.validation.canonicalReady), 0)).toBe(1);
@@ -142,9 +142,9 @@ it.each([
     withReaders(({ database, options }) => {
       using held = admitted ? capture(database) : undefined;
       if (!admitted) {
-        agentDb.closeAurotroneAgentDatabaseByPath(database.path);
+        agentDb.closeMaxAgentDatabaseByPath(database.path);
       }
-      const current = admitted ? database : agentDb.openAurotroneAgentDatabase(options);
+      const current = admitted ? database : agentDb.openMaxAgentDatabase(options);
       if (!admitted) {
         expect(canonical.captureCanonicalSessionReaderContinuation(current)).toBeUndefined();
       }
@@ -159,7 +159,7 @@ it.each([
       } else {
         const failure = admitted ? "rollback policy" : "abandoned admission";
         const run = () =>
-          agentDb.runAurotroneAgentWriteTransaction((writer) => {
+          agentDb.runMaxAgentWriteTransaction((writer) => {
             if (admitted) {
               canonical.setCanonicalSqliteSessionMainKey(writer, "custom");
             }
@@ -256,7 +256,7 @@ it.each(["capture", "publication"] as const)(
         observing = held
           ? held.prepareCurrent()
           : canonical.prepareCanonicalSessionReaderContinuation(database);
-        expect(agentDb.closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
+        expect(agentDb.closeMaxAgentDatabaseByPath(database.path)).toBe(true);
         expect(database.db.isOpen).toBe(false);
         if (held) {
           await expect(observing).rejects.toThrow("no longer current");

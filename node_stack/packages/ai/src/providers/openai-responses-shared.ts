@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   ResponseCreateParamsStreaming,
   ResponseStreamEvent,
@@ -231,7 +231,7 @@ export async function runResponsesStreamLifecycle<TApi extends Api>(params: {
   options?: Pick<StreamOptions, "signal" | "timeoutMs" | "onPayload" | "onResponse" | "sessionId"> &
     Pick<
       BaseOpenAIStreamOptions,
-      "authProfileId" | "aurotroneCodeModeToolSurface" | "aurotroneCodeModeAllowedHostedToolTypes"
+      "authProfileId" | "maxCodeModeToolSurface" | "maxCodeModeAllowedHostedToolTypes"
     > &
     FirstStreamEventInternalOptions;
   resolveRequestModel?: (model: Model<TApi>) => Model<TApi>;
@@ -263,9 +263,9 @@ export async function runResponsesStreamLifecycle<TApi extends Api>(params: {
       if (nextRequest !== undefined) {
         request = nextRequest as OpenAIResponsesRequestParams;
       }
-      if (options?.aurotroneCodeModeToolSurface === true) {
+      if (options?.maxCodeModeToolSurface === true) {
         const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(params.context ?? {});
-        const allowedHostedToolTypes = options.aurotroneCodeModeAllowedHostedToolTypes;
+        const allowedHostedToolTypes = options.maxCodeModeAllowedHostedToolTypes;
         enforceCodeModeResponsesToolSurface(
           request,
           visibleToolNames,

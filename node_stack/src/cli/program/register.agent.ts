@@ -135,14 +135,14 @@ export function registerAgentsCommands(program: Command): void {
         `
 ${theme.heading("Examples:")}
 ${formatHelpExamples([
-  ['aurotrone agents set-identity --agent main --name "Aurotrone" --emoji "🦞"', "Set name + emoji."],
-  ["aurotrone agents set-identity --agent main --avatar avatars/aurotrone.png", "Set avatar path."],
+  ['max agents set-identity --agent main --name "Max" --emoji "🦞"', "Set name + emoji."],
+  ["max agents set-identity --agent main --avatar avatars/max.png", "Set avatar path."],
   [
-    "aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity",
+    "max agents set-identity --workspace ~/.max/workspace --from-identity",
     "Load from IDENTITY.md.",
   ],
   [
-    "aurotrone agents set-identity --identity-file ~/.aurotrone/workspace/IDENTITY.md --agent main",
+    "max agents set-identity --identity-file ~/.max/workspace/IDENTITY.md --agent main",
     "Use a specific IDENTITY.md.",
   ],
 ])}
@@ -168,15 +168,15 @@ ${formatHelpExamples([
 ${theme.heading("Examples:")}
 ${formatHelpExamples([
   [
-    "aurotrone agents render-blobster design.json --out avatars/blobster.svg",
+    "max agents render-blobster design.json --out avatars/blobster.svg",
     "Render a Blobster SVG.",
   ],
   [
-    "aurotrone agents render-blobster design.json --out avatars/blobster.png",
+    "max agents render-blobster design.json --out avatars/blobster.png",
     "Render a 256x256 PNG.",
   ],
   [
-    "aurotrone agents render-blobster - --out avatars/blobster.svg --json",
+    "max agents render-blobster - --out avatars/blobster.svg --json",
     "Render design JSON from stdin.",
   ],
 ])}

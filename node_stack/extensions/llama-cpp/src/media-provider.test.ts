@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   describeImageWithModel,
   describeImagesWithModel,
   describeImagesWithModelPayloadTransform,
   ImageDescriptionRequest,
   ImagesDescriptionRequest,
-} from "aurotrone/plugin-sdk/media-understanding";
+} from "max/plugin-sdk/media-understanding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LLAMA_CPP_MEDIA_RECIPES } from "./media-catalog.js";
 import { LLAMA_CPP_MEDIA_MAX_BYTES, LLAMA_CPP_MEDIA_MAX_TOKENS } from "./media-config.js";
@@ -17,8 +17,8 @@ const transport = vi.hoisted(() => ({
   managed: vi.fn<typeof describeImagesWithModelPayloadTransform>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-understanding", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding")>()),
+vi.mock("max/plugin-sdk/media-understanding", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-understanding")>()),
   describeImageWithModel: transport.single,
   describeImagesWithModel: transport.multiple,
   describeImagesWithModelPayloadTransform: transport.managed,
@@ -90,13 +90,13 @@ function providerMethods() {
   return { single, multiple };
 }
 
-function configured(cfg: AurotroneConfig) {
+function configured(cfg: MaxConfig) {
   const provider = cfg.models?.providers?.["llama-cpp"];
   assert(provider, "fixture provider missing");
   return provider;
 }
 
-function visionModel(cfg: AurotroneConfig) {
+function visionModel(cfg: MaxConfig) {
   const model = configured(cfg).models.find((entry) => entry.id === VISION);
   assert(model, "fixture model missing");
   return model;

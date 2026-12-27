@@ -6,11 +6,11 @@ import {
   getDatabaseEngineInput,
   runEngineStoreOperation,
   type DatabaseEngineInput,
-} from "aurotrone/plugin-sdk/database-engine-runtime";
-import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { SqliteWorkerError, type SqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/database-engine-runtime";
+import { canonicalPathFromExistingAncestor } from "max/plugin-sdk/file-access-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { SqliteWorkerError, type SqliteWorkerStore } from "max/plugin-sdk/sqlite-runtime";
 import { isLogbookWriteOperation } from "./store-contract.js";
 import type {
   LogbookBatchInput,
@@ -23,7 +23,7 @@ import type { LogbookBatchStatus, LogbookCardDraft } from "./types.js";
 const MAX_FRAME_OPERATIONS = 128;
 
 function acquireLogbookFrameIo(root: string) {
-  const state = resolveGlobalSingleton(Symbol.for("aurotrone.logbookFrameIo"), () => ({
+  const state = resolveGlobalSingleton(Symbol.for("max.logbookFrameIo"), () => ({
     queue: new KeyedAsyncQueue(),
     pending: 0,
   }));

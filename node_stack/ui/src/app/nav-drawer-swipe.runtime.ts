@@ -18,7 +18,7 @@ function ownsHorizontalDrag(target: Element, extendedEdge: boolean): boolean {
   }
   if (
     extendedEdge &&
-    target.matches("a[href], canvas, video, audio, pre, table, aurotrone-canvas-widget-view")
+    target.matches("a[href], canvas, video, audio, pre, table, max-canvas-widget-view")
   ) {
     return true;
   }

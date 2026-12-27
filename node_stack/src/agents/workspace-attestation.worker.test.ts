@@ -4,13 +4,13 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   readWorkspaceStateSnapshot,
   replaceWorkspaceAttestation,
@@ -20,13 +20,13 @@ import { ensureAgentWorkspace, WORKSPACE_VANISHED_ERROR_CODE } from "./workspace
 const WORKSPACE_ATTESTATION_RECENT_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-attestation-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "workspace-attestation-" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await state.cleanup();
 });
 
@@ -109,7 +109,7 @@ it("preserves disappearance protection across a restart within the coalesced ref
   clock.mockReturnValue(refreshedAt + HOUR_MS / 2);
   await ensureAgentWorkspace({ dir: state.workspaceDir });
   expect((await readWorkspaceStateSnapshot(state.workspaceDir)).attestation).toEqual(refreshed);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await fs.rm(state.workspaceDir, { recursive: true });
   clock.mockReturnValue(refreshedAt + (3 * HOUR_MS) / 4);
 

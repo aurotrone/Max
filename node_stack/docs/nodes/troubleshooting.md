@@ -10,7 +10,7 @@ Use this page when a node is visible in status but node tools fail.
 
 ## Node goes offline after SSH logout (Linux)
 
-On Linux, `aurotrone node install` creates a **user-level** systemd service. The
+On Linux, `max node install` creates a **user-level** systemd service. The
 `systemd --user` instance is torn down when your last login session ends, so the
 node service stops the moment you log out — even though it looked healthy
 (`enabled` + `running`) while you were connected.
@@ -30,32 +30,32 @@ sudo loginctl enable-linger "$USER"
 Then restart the node service and verify it survives logout:
 
 ```bash
-aurotrone node restart
+max node restart
 # log out, then from another machine:
-aurotrone nodes status
+max nodes status
 ```
 
-`aurotrone node install` warns with this recovery command when lingering is
+`max node install` warns with this recovery command when lingering is
 disabled. Don't run a user-level and a system-level service for the same node;
 the installer does not detect this, so fully remove one before switching.
 
 ## Command ladder
 
 ```bash
-aurotrone status
-aurotrone gateway status
-aurotrone logs --follow
-aurotrone doctor
-aurotrone channels status --probe
+max status
+max gateway status
+max logs --follow
+max doctor
+max channels status --probe
 ```
 
 Then run node-specific checks:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone approvals get --node <idOrNameOrIp>
+max nodes pending
+max nodes status
+max nodes describe --node <idOrNameOrIp>
+max approvals get --node <idOrNameOrIp>
 ```
 
 Healthy signals:
@@ -72,7 +72,7 @@ Gateway response omits. Review and redact local logs before sharing; see
 If startup preparation disables container session hosting that you enabled, check the node host's
 local stderr for `node host worker hosting disabled: ...` and follow the reported
 engine or context recovery guidance. The macOS app forwards worker stderr to its
-logger under subsystem `ai.aurotrone`, category `node-host-worker`; see
+logger under subsystem `ai.max`, category `node-host-worker`; see
 [macOS logging](/platforms/mac/logging) for capture options. After fixing the cause,
 restart the node host. Explicitly disabled hosting produces no such diagnostic.
 
@@ -92,8 +92,8 @@ container-isolated workers, its container engine.
 ## Node runtime version differs from the CLI
 
 A packaged headless node can run a newer private runtime than the globally
-installed CLI. Use `aurotrone nodes status --json` to check the connected node's
-version; `aurotrone --version` reports the CLI version. For delayed updates,
+installed CLI. Use `max nodes status --json` to check the connected node's
+version; `max --version` reports the CLI version. For delayed updates,
 opt-outs, fallback, and migration or repair deferrals, see
 [Headless node updates](/install/updating/automatic-updates#headless-node-updates).
 
@@ -109,8 +109,8 @@ finish its work before updating and restarting the node manually.
 Quick check and fix:
 
 ```bash
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone logs --follow
+max nodes describe --node <idOrNameOrIp>
+max logs --follow
 ```
 
 If you see `NODE_BACKGROUND_UNAVAILABLE`, bring the node app to the foreground and retry.
@@ -130,7 +130,7 @@ If you see `NODE_BACKGROUND_UNAVAILABLE`, bring the node app to the foreground a
 Four separate approval and policy gates control whether a node command succeeds:
 
 1. **Device pairing**: can this node connect to the gateway?
-2. **Node command surface approval**: has the declared command been approved through `aurotrone nodes pending` and `aurotrone nodes approve <nodeRequestId>`?
+2. **Node command surface approval**: has the declared command been approved through `max nodes pending` and `max nodes approve <nodeRequestId>`?
 3. **Gateway node command policy**: is the RPC command ID allowed by `gateway.nodes.commands.allow` / `gateway.nodes.commands.deny` and platform defaults?
 4. **Exec approvals**: can this node run a specific shell command locally?
 
@@ -138,21 +138,21 @@ The device and surface request IDs are distinct. An unapproved surface exposes
 no commands; during a pending expansion, previously approved commands keep
 working while they remain declared and pass Gateway policy. For
 `system.run`, shell allowlist and ask policy live in the node's exec approvals
-(`aurotrone approvals get --node ...`), not the pairing record. Platform permissions
+(`max approvals get --node ...`), not the pairing record. Platform permissions
 and foreground requirements still apply.
 
 Quick checks:
 
 ```bash
-aurotrone devices list
-aurotrone nodes pending
-aurotrone nodes status
-aurotrone approvals get --node <idOrNameOrIp>
-aurotrone approvals allowlist add --node <idOrNameOrIp> "/usr/bin/uname"
+max devices list
+max nodes pending
+max nodes status
+max approvals get --node <idOrNameOrIp>
+max approvals allowlist add --node <idOrNameOrIp> "/usr/bin/uname"
 ```
 
-- Pairing missing: approve the current device request with `aurotrone devices approve <deviceRequestId>`, then restart or rerun a node paused on `PAIRING_REQUIRED`. The reconnect creates the separate surface request.
-- Node paired and connected with an initial empty command list: inspect `aurotrone nodes pending` and approve its distinct `<nodeRequestId>` with `aurotrone nodes approve <nodeRequestId>`.
+- Pairing missing: approve the current device request with `max devices approve <deviceRequestId>`, then restart or rerun a node paused on `PAIRING_REQUIRED`. The reconnect creates the separate surface request.
+- Node paired and connected with an initial empty command list: inspect `max nodes pending` and approve its distinct `<nodeRequestId>` with `max nodes approve <nodeRequestId>`.
 - `nodes describe` missing a command: check the gateway node command policy and whether the node actually declared that command on connect.
 - Surface approved but `system.run` fails: check Gateway policy, then exec approvals/allowlist on that node.
 
@@ -173,23 +173,23 @@ For approval-backed `host=node` runs, changing the command, cwd, or session afte
 | `LOCATION_PERMISSION_REQUIRED`         | Requested location mode not granted.                                                                                                                                                    |
 | `LOCATION_BACKGROUND_UNAVAILABLE`      | App is backgrounded but only While Using permission exists.                                                                                                                             |
 | `COMPUTER_DISABLED`                    | Enable **Allow Computer Control** in the macOS app, then approve the pairing update.                                                                                                    |
-| `ACCESSIBILITY_REQUIRED`               | Grant Accessibility to the current Aurotrone app bundle in macOS System Settings.                                                                                                        |
+| `ACCESSIBILITY_REQUIRED`               | Grant Accessibility to the current Max app bundle in macOS System Settings.                                                                                                        |
 | `SYSTEM_RUN_DENIED: approval required` | Exec request needs explicit approval.                                                                                                                                                   |
 | `SYSTEM_RUN_DENIED: allowlist miss`    | Command blocked by allowlist mode. On Windows node hosts, shell-wrapper forms like `cmd.exe /c ...` are treated as allowlist misses in allowlist mode unless approved via the ask flow. |
 
 ## Fast recovery loop
 
 ```bash
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone approvals get --node <idOrNameOrIp>
-aurotrone logs --follow
+max nodes status
+max nodes describe --node <idOrNameOrIp>
+max approvals get --node <idOrNameOrIp>
+max logs --follow
 ```
 
 If still stuck:
 
 - Re-approve device pairing.
-- Restart or rerun a node paused for manual pairing, then approve its pending surface request with `aurotrone nodes pending` / `aurotrone nodes approve <nodeRequestId>`.
+- Restart or rerun a node paused for manual pairing, then approve its pending surface request with `max nodes pending` / `max nodes approve <nodeRequestId>`.
 - Re-open the node app (foreground).
 - Re-grant OS permissions.
 - Recreate/adjust the exec approval policy.

@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import type { Question, QuestionRecord, QuestionResolveResult } from "@aurotrone/gateway-protocol";
+import { withTimeout } from "@max/fs-safe/advanced";
+import type { Question, QuestionRecord, QuestionResolveResult } from "@max/gateway-protocol";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { CONTROL_UI_SESSION_PULL_REQUESTS_CHANGED_EVENT } from "../../../src/gateway/control-ui-contract.js";
@@ -73,7 +73,7 @@ export function defineQuestionFooterTests({
     const panel = page.locator(".chat-question-panel");
     await panel.getByText(request.questions[0]!.question, { exact: true }).waitFor();
     await queued.waitFor();
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const frame = await takeControlUiScreenshotFrame(
         page,
         page.locator(".agent-chat__composer-shell"),
@@ -172,7 +172,7 @@ export function defineQuestionFooterTests({
         },
       ]);
       await gateway.emitGatewayEvent("question.requested", request);
-      const panel = page.locator("aurotrone-chat-question-panel");
+      const panel = page.locator("max-chat-question-panel");
       await panel.getByText(prompt, { exact: true }).waitFor();
       await panel.locator(".chat-question-panel__collapse").tap();
       await composer.waitFor();
@@ -217,7 +217,7 @@ export function defineQuestionFooterTests({
       await pullRequest.click({ trial: true });
       if (width > height) {
         await composer.locator(".chat-send-btn--send").hover();
-        await page.locator("aurotrone-tooltip .tooltip-surface[popover]:popover-open").waitFor();
+        await page.locator("max-tooltip .tooltip-surface[popover]:popover-open").waitFor();
       }
       await closeChatDetails(page);
       await waitForLayoutSettled(page, ".chat-question-panel__collapsed-button");

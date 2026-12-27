@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveDefaultAgentDir } from "../agents/agent-scope-config.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
@@ -7,7 +7,7 @@ import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
 import { hasAuthProfileForProvider } from "../agents/tools/model-config.helpers.js";
 import type { SecretInputMode } from "../commands/onboard-types.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   DEFAULT_SECRET_PROVIDER_ALIAS,
   type SecretInput,
@@ -30,11 +30,11 @@ import { t } from "../wizard/i18n/index.js";
 import { createPluginCapabilityConsentPrompter } from "../wizard/plugin-capability-consent.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 
-type SearchConfig = NonNullable<NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"]>;
+type SearchConfig = NonNullable<NonNullable<NonNullable<MaxConfig["tools"]>["web"]>["search"]>;
 type SearchProvider = NonNullable<SearchConfig["provider"]>;
 
 const SEARCH_INSTALL_CATALOG_ENTRY = Symbol("search-install-catalog-entry");
-const WEB_SEARCH_DOCS_URL = "https://docs.aurotrone.ai/tools/web";
+const WEB_SEARCH_DOCS_URL = "https://docs.max.ai/tools/web";
 const CODEX_HOSTED_SEARCH_PROVIDER_ID = "codex";
 
 type SearchProviderEntryWithInstall = PluginWebSearchProviderEntry & {
@@ -44,7 +44,7 @@ type SearchProviderEntryWithInstall = PluginWebSearchProviderEntry & {
 export { resolveSearchProviderOptions as listSearchProviderOptions };
 
 export function resolveSearchProviderOptions(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): readonly PluginWebSearchProviderEntry[] {
   const runtimeProviders = sortPluginEntriesById(
     resolvePluginWebSearchProviders({
@@ -81,7 +81,7 @@ export function resolveSearchProviderOptions(
 }
 
 function resolveSearchProviderEntry(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: SearchProvider,
 ): PluginWebSearchProviderEntry | undefined {
   return resolveSearchProviderOptions(config).find((entry) => entry.id === provider);
@@ -92,7 +92,7 @@ export function hasKeyInEnv(entry: Pick<PluginWebSearchProviderEntry, "envVars">
 }
 
 function providerIsReady(
-  config: AurotroneConfig,
+  config: MaxConfig,
   authStore: AuthProfileStore,
   entry: Pick<
     PluginWebSearchProviderEntry,
@@ -115,14 +115,14 @@ function providerIsReady(
 }
 
 export function resolveExistingKey(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: SearchProvider,
 ): string | undefined {
   const entry = resolveSearchProviderEntry(config, provider);
   return normalizeSecretInputString(entry?.getConfiguredCredentialValue?.(config));
 }
 
-export function hasExistingKey(config: AurotroneConfig, provider: SearchProvider): boolean {
+export function hasExistingKey(config: MaxConfig, provider: SearchProvider): boolean {
   const entry = resolveSearchProviderEntry(config, provider);
   return (
     hasConfiguredSecretInput(entry?.getConfiguredCredentialValue?.(config)) ||
@@ -130,7 +130,7 @@ export function hasExistingKey(config: AurotroneConfig, provider: SearchProvider
   );
 }
 
-function buildSearchEnvRef(config: AurotroneConfig, provider: SearchProvider): SecretRef {
+function buildSearchEnvRef(config: MaxConfig, provider: SearchProvider): SecretRef {
   const entry =
     resolveSearchProviderEntry(config, provider) ??
     resolveSearchProviderOptions().find((candidate) => candidate.id === provider);
@@ -146,11 +146,11 @@ function buildSearchEnvRef(config: AurotroneConfig, provider: SearchProvider): S
 }
 
 function applySearchProviderSelectionConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   providerEntry: Pick<PluginWebSearchProviderEntry, "pluginId" | "applySelectionConfig">,
   search: SearchConfig,
-): AurotroneConfig {
-  const next: AurotroneConfig = {
+): MaxConfig {
+  const next: MaxConfig = {
     ...config,
     tools: {
       ...config.tools,
@@ -167,10 +167,10 @@ function applySearchProviderSelectionConfig(
 }
 
 function applySearchProviderSelection(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: SearchProvider,
   key?: SecretInput,
-): AurotroneConfig {
+): MaxConfig {
   const providerEntry = resolveSearchProviderEntry(config, provider);
   if (!providerEntry) {
     return config;
@@ -186,12 +186,12 @@ function applySearchProviderSelection(
   return next;
 }
 
-function preserveDisabledState(original: AurotroneConfig, result: AurotroneConfig): AurotroneConfig {
+function preserveDisabledState(original: MaxConfig, result: MaxConfig): MaxConfig {
   if (original.tools?.web?.search?.enabled !== false) {
     return result;
   }
 
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...result,
     tools: {
       ...result.tools,
@@ -248,31 +248,31 @@ type SetupSearchOptions = {
 };
 
 type SearchSetupResult =
-  | { outcome: "completed"; config: AurotroneConfig }
+  | { outcome: "completed"; config: MaxConfig }
   | {
       outcome: "kept-current";
-      config: AurotroneConfig;
+      config: MaxConfig;
       reason: "no-providers" | "user-skipped";
     }
   | {
       outcome: "kept-current";
-      config: AurotroneConfig;
+      config: MaxConfig;
       reason: "provider-unavailable" | "provider-install-skipped";
       providerId: string;
     }
   | {
       outcome: "install-failed";
-      config: AurotroneConfig;
+      config: MaxConfig;
       providerId: string;
       reason: "failed" | "timed-out";
     };
 
-function completedSearchSetup(config: AurotroneConfig): SearchSetupResult {
+function completedSearchSetup(config: MaxConfig): SearchSetupResult {
   return { outcome: "completed", config };
 }
 
 export async function runSearchSetupFlow(
-  config: AurotroneConfig,
+  config: MaxConfig,
   runtime: RuntimeEnv,
   prompter: WizardPrompter,
   opts?: SetupSearchOptions,
@@ -413,7 +413,7 @@ export async function runSearchSetupFlow(
       };
     }
   }
-  const finalizeSelection = async (nextConfig: AurotroneConfig): Promise<SearchSetupResult> => {
+  const finalizeSelection = async (nextConfig: MaxConfig): Promise<SearchSetupResult> => {
     let next = nextConfig;
     const installEntry = entry[SEARCH_INSTALL_CATALOG_ENTRY];
     if (installEntry && next.tools?.web?.search?.enabled !== false) {
@@ -499,8 +499,8 @@ export async function runSearchSetupFlow(
     await prompter.note(
       [
         `${entry.label} works without an API key.`,
-        "Aurotrone will enable the plugin and use it as your web_search provider.",
-        `Docs: ${entry.docsUrl ?? "https://docs.aurotrone.ai/tools/web"}`,
+        "Max will enable the plugin and use it as your web_search provider.",
+        `Docs: ${entry.docsUrl ?? "https://docs.max.ai/tools/web"}`,
       ].join("\n"),
       "Web search",
     );
@@ -536,10 +536,10 @@ export async function runSearchSetupFlow(
     const ref = buildSearchEnvRef(config, choice);
     await prompter.note(
       [
-        "Secret references enabled — Aurotrone will store a reference instead of the API key.",
+        "Secret references enabled — Max will store a reference instead of the API key.",
         `Env var: ${ref.id}${envAvailable ? " (detected)" : ""}.`,
         ...(envAvailable ? [] : [`Set ${ref.id} in the Gateway environment.`]),
-        "Docs: https://docs.aurotrone.ai/tools/web",
+        "Docs: https://docs.max.ai/tools/web",
       ].join("\n"),
       "Web search",
     );
@@ -573,7 +573,7 @@ export async function runSearchSetupFlow(
     [
       `No ${credentialLabel} stored — web_search won't work until a key is available.`,
       `Get your key at: ${entry.signupUrl}`,
-      "Docs: https://docs.aurotrone.ai/tools/web",
+      "Docs: https://docs.max.ai/tools/web",
     ].join("\n"),
     "Web search",
   );

@@ -10,8 +10,8 @@ import {
   formatIrohEndpointKey,
   randomBytes,
   signStatement,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
-import { buildWorld, WORLD_NOW } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
+} from "../../packages/max-id-protocol/src/index.js";
+import { buildWorld, WORLD_NOW } from "../../packages/max-id-protocol/src/testing/world.js";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
 import { createBoundedChildOutput } from "../../test/helpers/bounded-child-output.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
@@ -25,12 +25,12 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import { logInfo } from "../logger.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { nodeHostConfigRuntimeEntrypoint } from "./config-runtime.test-support.js";
@@ -38,10 +38,10 @@ import {
   configureNodeHost,
   loadNodeHostConfig,
   NODE_HOST_CONFIG_KEY,
-  refreshNodeHostAurotroneIdTarget,
+  refreshNodeHostMaxIdTarget,
   type NodeHostConfig,
 } from "./config.js";
-import { dialableNodeHostAurotroneIdTarget, type NodeV1Target } from "./aurotrone-id-target.js";
+import { dialableNodeHostMaxIdTarget, type NodeV1Target } from "./max-id-target.js";
 
 const fixtureDigest = ["fixture", "digest"].join("-");
 const fixture = createFixtureLifetime();
@@ -99,7 +99,7 @@ async function runConcurrentImplicitConfigures(
       runManagedCommand({
         bin: process.execPath,
         args: [...resolveRuntimeWorkerArgv(workerUrl), candidate, String(index + 1)],
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
         shell: false,
         stdio: ["ignore", "ignore", "pipe", "ipc"],
         signal: childSignal,
@@ -155,18 +155,18 @@ async function runConcurrentImplicitConfigures(
 describe("node-host SQLite config", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fixture.cleanup();
   });
 
   function makeTestEnv() {
-    const stateDir = fixture.createTempDir("aurotrone-node-host-config-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = fixture.createTempDir("max-node-host-config-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     return {
       env,
       stateDir,
-      databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
+      databasePath: path.join(stateDir, "state", "max.sqlite"),
       configure: (overrides: Partial<Parameters<typeof configureNodeHost>[0]> = {}) =>
         configureNodeHost({ fallbackDisplayName: "node", gateway: {}, env, ...overrides }),
       load: () => loadNodeHostConfig(env),
@@ -193,57 +193,57 @@ describe("node-host SQLite config", () => {
       grantId: "node-grant",
       route: { bindingDigest, revision: 0, routeDigest: digest() },
     };
-    const gateway = { kind: "aurotrone-id" as const, aurotroneId: initial };
+    const gateway = { kind: "max-id" as const, maxId: initial };
     const { nodeId } = await configure({ gateway });
     const advanced = { ...initial, route: { bindingDigest, revision: 1, routeDigest: digest() } };
     const persist = (target: typeof initial) =>
-      refreshNodeHostAurotroneIdTarget({ env, nodeId, expected: initial, target });
+      refreshNodeHostMaxIdTarget({ env, nodeId, expected: initial, target });
     await expect(persist(advanced)).resolves.toEqual(advanced);
     await expect(persist(initial)).rejects.toThrow("advanced during refresh");
     await expect(
       persist({ ...advanced, route: { ...advanced.route, routeDigest: digest() } }),
     ).rejects.toThrow("conflicting node routes");
     await configure({ gateway });
-    await closeAurotroneStateDatabaseAsync();
-    expect((await load())?.gateway?.aurotroneId).toEqual(advanced);
+    await closeMaxStateDatabaseAsync();
+    expect((await load())?.gateway?.maxId).toEqual(advanced);
     await configure({
       gateway: {
         ...gateway,
-        aurotroneId: { ...initial, grantId: "new-grant", requestId: digest() },
+        maxId: { ...initial, grantId: "new-grant", requestId: digest() },
       },
     });
     await expect(persist(advanced)).rejects.toThrow("configuration changed");
   });
 
-  it("retains stronger Aurotrone ID trust when startup rewrites a stale saved endpoint", async () => {
+  it("retains stronger Max ID trust when startup rewrites a stale saved endpoint", async () => {
     const { configure, load } = makeTestEnv();
     const initial = await idTarget();
     const advanced = await idTarget(2, 3);
-    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: initial } });
-    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: advanced } });
+    await configure({ gateway: { kind: "max-id", maxId: initial } });
+    await configure({ gateway: { kind: "max-id", maxId: advanced } });
     await configure({
-      gateway: { kind: "aurotrone-id", aurotroneId: initial },
+      gateway: { kind: "max-id", maxId: initial },
       displayName: "Updated display name",
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       displayName: "Updated display name",
-      gateway: { kind: "aurotrone-id", aurotroneId: advanced },
+      gateway: { kind: "max-id", maxId: advanced },
     });
     await configure({
       gateway: {
-        kind: "aurotrone-id",
-        aurotroneId: {
+        kind: "max-id",
+        maxId: {
           ...initial,
           discoveryUrl: "https://next-discovery.example",
           relayUrl: "https://next-relay.example/",
         },
       },
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       gateway: {
-        aurotroneId: {
+        maxId: {
           ...advanced,
           discoveryUrl: "https://next-discovery.example",
           relayUrl: "https://next-relay.example/",
@@ -257,13 +257,13 @@ describe("node-host SQLite config", () => {
     const initial = await idTarget();
     const advanced = await idTarget(2, 3);
     const config = await configure({
-      gateway: { kind: "aurotrone-id", aurotroneId: initial },
+      gateway: { kind: "max-id", maxId: initial },
       displayName: "Build node",
       commands: ["fixture.read"],
       installedAppsSharing: true,
     });
     const refresh = (target: NodeV1Target, expected = initial, nodeId = config.nodeId) =>
-      refreshNodeHostAurotroneIdTarget({ env, nodeId, expected, target });
+      refreshNodeHostMaxIdTarget({ env, nodeId, expected, target });
     await expect(refresh(advanced)).resolves.toEqual(advanced);
     await expect(refresh(initial)).rejects.toThrow("advanced during refresh");
     await expect(refresh(advanced, initial, "another-node")).rejects.toThrow(
@@ -280,13 +280,13 @@ describe("node-host SQLite config", () => {
       },
     };
     await expect(refresh(staleBinding)).resolves.toEqual(staleBinding);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toEqual({
       ...config,
-      gateway: { kind: "aurotrone-id", aurotroneId: staleBinding },
+      gateway: { kind: "max-id", maxId: staleBinding },
     });
     await expect(refresh(advanced)).rejects.toThrow("advanced during refresh");
-    await expect(load()).resolves.toMatchObject({ gateway: { aurotroneId: staleBinding } });
+    await expect(load()).resolves.toMatchObject({ gateway: { maxId: staleBinding } });
   });
 
   it("retains the strongest pin and both concurrent snapshot high-water facts before refusing", async () => {
@@ -296,24 +296,24 @@ describe("node-host SQLite config", () => {
       auro_id: initial.pin.auro_id,
       snapshot: { seq: 5, issued_at: WORLD_NOW, binding_seq: 4, k_gw: initial.pin.k_gw! },
     };
-    const config = await configure({ gateway: { kind: "aurotrone-id", aurotroneId: initial } });
+    const config = await configure({ gateway: { kind: "max-id", maxId: initial } });
     const candidate = await idTarget(3, 6);
     candidate.freshness = {
       auro_id: candidate.pin.auro_id,
       snapshot: { seq: 6, issued_at: WORLD_NOW, binding_seq: 1, k_gw: initial.pin.k_gw! },
     };
     await expect(
-      refreshNodeHostAurotroneIdTarget({
+      refreshNodeHostMaxIdTarget({
         env,
         nodeId: config.nodeId,
         expected: initial,
         target: candidate,
       }),
     ).rejects.toThrow("advanced during refresh");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       gateway: {
-        aurotroneId: {
+        maxId: {
           pin: { binding_seq: 3 },
           evidence: candidate.evidence,
           freshness: {
@@ -336,7 +336,7 @@ describe("node-host SQLite config", () => {
         port: 18443,
         tls: true,
         tlsFingerprint: fixtureDigest,
-        contextPath: "/aurotrone-gw",
+        contextPath: "/max-gw",
         cloudflareAccess: {
           clientId: { source: "env", provider: "default", id: "CF_ACCESS_CLIENT_ID" },
           clientSecret: {
@@ -358,7 +358,7 @@ describe("node-host SQLite config", () => {
     expect(readConfigMachineStateWithMetadata(NODE_HOST_CONFIG_KEY, { env })?.updatedAtMs).toBe(
       1_234,
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toEqual(configured);
     await expect(fs.stat(path.join(stateDir, "node.json"))).rejects.toMatchObject({
       code: "ENOENT",
@@ -380,14 +380,14 @@ describe("node-host SQLite config", () => {
     vi.spyOn(Date, "now").mockReturnValue(1_236);
     const enabled = await configure({ installedAppsSharing: true });
     expect(enabled.installedAppsSharing).toBe(true);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({ installedAppsSharing: true });
   });
 
   it("normalizes command restrictions and preserves them across reopen and endpoint updates", async () => {
     const { configure, load } = makeTestEnv();
     await configure({ commands: [" fixture.read ", "fixture.list", "fixture.read"] });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       commands: ["fixture.list", "fixture.read"],
     });
@@ -395,7 +395,7 @@ describe("node-host SQLite config", () => {
       commands: ["fixture.list", "fixture.read"],
     });
     await configure({ commands: [] });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({ commands: [] });
   });
 
@@ -406,7 +406,7 @@ describe("node-host SQLite config", () => {
     const cleared = await configure({ allCommands: true });
     expect(cleared).not.toHaveProperty("commands");
     expect(cleared.nodeId).toBe(restricted.nodeId);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(readConfigMachineState(NODE_HOST_CONFIG_KEY, { env })).not.toHaveProperty("commands");
     await expect(load()).resolves.not.toHaveProperty("commands");
     await expect(configure()).resolves.not.toHaveProperty("commands");
@@ -431,9 +431,9 @@ describe("node-host SQLite config", () => {
 
   it("keeps the first committed implicit node id across processes", async ({ signal }) => {
     const { env, stateDir } = makeTestEnv();
-    openAurotroneStateDatabase({ env });
+    openMaxStateDatabase({ env });
     expect(readConfigMachineState(NODE_HOST_CONFIG_KEY, { env })).toBeUndefined();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const [first, second] = await fixture.run(() =>
       runConcurrentImplicitConfigures(stateDir, signal),
     );
@@ -450,32 +450,32 @@ describe("node-host SQLite config", () => {
     const { discoveryUrl: _origin, ...legacy } = await idTarget(2, 3);
     writeConfigMachineState(
       NODE_HOST_CONFIG_KEY,
-      { version: 1, nodeId: "preview-node", gateway: { kind: "aurotrone-id", aurotroneId: legacy } },
+      { version: 1, nodeId: "preview-node", gateway: { kind: "max-id", maxId: legacy } },
       { env },
     );
-    const saved = (await load())?.gateway?.aurotroneId;
+    const saved = (await load())?.gateway?.maxId;
     expect(saved).toEqual(legacy);
-    expect(() => dialableNodeHostAurotroneIdTarget(saved!)).toThrow(
+    expect(() => dialableNodeHostMaxIdTarget(saved!)).toThrow(
       "re-join this node with a new link and --discovery-url",
     );
     const stronger = { ...(await idTarget(3, 4)), discoveryUrl: undefined };
     await expect(
-      refreshNodeHostAurotroneIdTarget({
+      refreshNodeHostMaxIdTarget({
         env,
         nodeId: "preview-node",
         expected: saved!,
         target: stronger,
       }),
     ).resolves.toMatchObject({ pin: { binding_seq: 3 } });
-    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: await idTarget() } });
-    await closeAurotroneStateDatabaseAsync();
-    const rejoined = (await load())?.gateway?.aurotroneId;
+    await configure({ gateway: { kind: "max-id", maxId: await idTarget() } });
+    await closeMaxStateDatabaseAsync();
+    const rejoined = (await load())?.gateway?.maxId;
     expect(rejoined).toMatchObject({
       pin: { binding_seq: 3 },
       discoveryUrl: "https://discovery.example",
       freshness: { snapshot: { seq: 4, binding_seq: 3 } },
     });
-    expect(dialableNodeHostAurotroneIdTarget(rejoined!).discoveryUrl).toBe(
+    expect(dialableNodeHostMaxIdTarget(rejoined!).discoveryUrl).toBe(
       "https://discovery.example",
     );
   });
@@ -502,8 +502,8 @@ describe("node-host SQLite config", () => {
         await fs.symlink(path.join(stateDir, "missing-node.json"), sourcePath);
       }
 
-      await expect(load()).rejects.toThrow("aurotrone doctor --fix");
-      await expect(configure()).rejects.toThrow("aurotrone doctor --fix");
+      await expect(load()).rejects.toThrow("max doctor --fix");
+      await expect(configure()).rejects.toThrow("max doctor --fix");
     },
   );
   function seed(env: NodeJS.ProcessEnv) {
@@ -535,9 +535,9 @@ describe("node-host SQLite config", () => {
     expect(isMainThread).toBe(true);
     const { env } = makeTestEnv();
     const expected = await seed(env);
-    const source = openAurotroneStateDatabase({ env });
+    const source = openMaxStateDatabase({ env });
     if (mode === "fresh") {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     expect(await withoutParentSql(() => loadNodeHostConfig(env))).toEqual(expected);
     expect(source.db.isOpen).toBe(mode === "cached");
@@ -545,10 +545,10 @@ describe("node-host SQLite config", () => {
 
   it.each([false, true])("gates absent store reads on legacy=%s", async (legacy) => {
     const { env, stateDir: root, databasePath } = makeTestEnv();
-    const execute = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const execute = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     if (legacy) {
       fsSync.writeFileSync(path.join(root, "node.json"), "{}\n");
-      await expect(loadNodeHostConfig(env)).rejects.toThrow("aurotrone doctor --fix");
+      await expect(loadNodeHostConfig(env)).rejects.toThrow("max doctor --fix");
       expect(execute).not.toHaveBeenCalled();
     } else {
       expect(await loadNodeHostConfig(env)).toBeNull();
@@ -562,7 +562,7 @@ describe("node-host SQLite config", () => {
     [validRow, -1, Error, /updated_at_ms must be a non-negative integer/u],
   ] as const)("preserves row errors (%s, %s)", async (json, time, kind, message) => {
     const { env } = makeTestEnv();
-    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockResolvedValue({
+    vi.spyOn(stateReads, "executeExistingMaxStateRead").mockResolvedValue({
       ok: true,
       type: "nodeHost.config",
       sourceAdmitted: true,

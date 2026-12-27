@@ -1,9 +1,9 @@
 /* @vitest-environment jsdom */
-import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import type { UsersMentionableResult } from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
-import { showMentionInviteDialog } from "../../components/aurotrone-id/mention-invite-dialog.tsx";
+import { showMentionInviteDialog } from "../../components/max-id/mention-invite-dialog.tsx";
 import {
   composerFixture,
   mention,
@@ -15,7 +15,7 @@ import { findPrimaryButton } from "./chat-composer.test-support.ts";
 afterEach(resetMentionComposerFixture);
 
 // mock-isolation: the real dialog signs with an owner key held in IndexedDB.
-vi.mock("../../components/aurotrone-id/mention-invite-dialog.tsx", () => ({
+vi.mock("../../components/max-id/mention-invite-dialog.tsx", () => ({
   showMentionInviteDialog: vi.fn(
     async (params: {
       email: string;

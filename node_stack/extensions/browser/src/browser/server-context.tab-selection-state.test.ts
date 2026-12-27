@@ -49,7 +49,7 @@ function retainedDashboardRecord(targetId: string): DurableTabRecord {
     version: 1,
     sessionKey: "agent:main:main",
     nativeTargetId: targetId,
-    profile: "aurotrone",
+    profile: "max",
     profileFingerprint: "profile",
     browserInstanceFingerprint: "browser",
     interactionTargetKind: "native",
@@ -76,7 +76,7 @@ function seedVolatileTabActivity(entries: Array<{ targetId: string; lastUsedAt: 
       sessionKey,
       targetId,
       route: { kind: "browser-control" } as const,
-      profile: "aurotrone",
+      profile: "max",
     };
     tabs.set(volatileSessionTabTargetKey(identity), {
       ...identity,
@@ -101,12 +101,12 @@ function page(id: string, url = "about:blank", title = id) {
 
 function setup(
   fetcher: (url: string, init?: RequestInit) => Promise<Response>,
-  state = makeState("aurotrone"),
+  state = makeState("max"),
 ) {
   const fetchMock = vi.fn(async (url: unknown, init?: RequestInit) => fetcher(String(url), init));
   globalThis.fetch = withBrowserFetchPreconnect(fetchMock);
-  const aurotrone = createTestBrowserRouteContext({ getState: () => state }).forProfile("aurotrone");
-  return { state, aurotrone, runtime: state.profiles.get("aurotrone")!, fetchMock };
+  const max = createTestBrowserRouteContext({ getState: () => state }).forProfile("max");
+  return { state, max, runtime: state.profiles.get("max")!, fetchMock };
 }
 
 function setupManagedTabEviction(seedActivity?: () => void) {
@@ -164,8 +164,8 @@ async function labeled() {
     }
     throw new Error("unexpected fetch: " + url);
   });
-  await harness.aurotrone.labelTab("ABCDEF123456", "docs");
-  await harness.aurotrone.labelTab("ABC999", "app");
+  await harness.max.labelTab("ABCDEF123456", "docs");
+  await harness.max.labelTab("ABC999", "app");
   return harness;
 }
 
@@ -200,7 +200,7 @@ describe("browser tab selection and ownership", () => {
       .mockResolvedValueOnce({ targetId: "GOOD", finalUrl: "about:blank" })
       .mockResolvedValueOnce({ targetId: "BLOCKED", finalUrl: "https://example.com" });
     const closeRequests: string[] = [];
-    const { aurotrone, state, runtime } = setup(async (url) => {
+    const { max, state, runtime } = setup(async (url) => {
       if (url.includes("/json/list")) {
         return Response.json([
           create.mock.calls.length === 1 ? page("GOOD") : page("BLOCKED", "http://127.0.0.1:9/"),
@@ -213,9 +213,9 @@ describe("browser tab selection and ownership", () => {
       throw new Error("unexpected fetch: " + url);
     });
     state.resolved.ssrfPolicy = {};
-    await aurotrone.openTab("about:blank", { label: "good" });
+    await max.openTab("about:blank", { label: "good" });
     const aliases = structuredClone(runtime.tabAliases);
-    await expect(aurotrone.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
+    await expect(max.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
       /private|blocked|ssrf/i,
     );
     expect(runtime.lastTargetId).toBe("GOOD");
@@ -229,12 +229,12 @@ describe("browser tab selection and ownership", () => {
   it("returns an undiscovered target without adopting or cleaning it", async () => {
     vi.useFakeTimers();
     mockCreatedTarget("UNDISCOVERED", "https://example.com/final");
-    const { aurotrone, runtime, fetchMock } = listOnly(() => [page("GOOD")]);
+    const { max, runtime, fetchMock } = listOnly(() => [page("GOOD")]);
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
-    await aurotrone.listTabs();
+    await max.listTabs();
     runtime.lastTargetId = "GOOD";
     const aliases = structuredClone(runtime.tabAliases);
-    const opening = aurotrone.openTab("https://example.com/start", { label: "undiscovered" });
+    const opening = max.openTab("https://example.com/start", { label: "undiscovered" });
     await vi.advanceTimersByTimeAsync(2_100);
     await expect(opening).resolves.toEqual({
       targetId: "UNDISCOVERED",
@@ -246,7 +246,7 @@ describe("browser tab selection and ownership", () => {
     expect(runtime.lastTargetId).toBe("GOOD");
     expect(runtime.tabAliases).toEqual(aliases);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/json/close/"))).toBe(false);
-    await expect(aurotrone.ensureTabAvailable()).resolves.toMatchObject({
+    await expect(max.ensureTabAvailable()).resolves.toMatchObject({
       targetId: "GOOD",
       tabId: "t1",
     });
@@ -265,7 +265,7 @@ describe("browser tab selection and ownership", () => {
           page("UNSETTLED", "https://example.com"),
         );
       }
-      const { aurotrone, runtime, fetchMock } = setup(async () => {
+      const { max, runtime, fetchMock } = setup(async () => {
         throw new Error("unexpected discovery or cleanup");
       });
       runtime.running = mockLaunchedChrome(vi.fn(), 1234);
@@ -276,7 +276,7 @@ describe("browser tab selection and ownership", () => {
       };
       const aliases = structuredClone(runtime.tabAliases);
       await expect(
-        aurotrone.openTab("https://example.com", { label: "unsettled" }),
+        max.openTab("https://example.com", { label: "unsettled" }),
       ).resolves.toEqual({
         targetId: "UNSETTLED",
         title: transport === "CDP" ? "" : "UNSETTLED",
@@ -298,8 +298,8 @@ describe("browser tab selection and ownership", () => {
 
   it("rejects invalid labels before any browser mutation", async () => {
     const create = vi.spyOn(cdp, "createTargetViaCdp");
-    const { aurotrone, runtime, fetchMock } = listOnly(() => []);
-    await expect(aurotrone.openTab("about:blank", { label: "not allowed" })).rejects.toThrow(
+    const { max, runtime, fetchMock } = listOnly(() => []);
+    await expect(max.openTab("about:blank", { label: "not allowed" })).rejects.toThrow(
       /tab label/i,
     );
     expect(create).not.toHaveBeenCalled();
@@ -308,8 +308,8 @@ describe("browser tab selection and ownership", () => {
   });
 
   it("retains dashboard and just-opened tabs when evicting excess managed tabs", async () => {
-    const { aurotrone, runtime, closed, cleanup } = setupManagedTabEviction();
-    const opened = await aurotrone.openTab("http://127.0.0.1:3009");
+    const { max, runtime, closed, cleanup } = setupManagedTabEviction();
+    const opened = await max.openTab("http://127.0.0.1:3009");
     expect(opened).toMatchObject({
       targetId: "NEW",
       ownership: {
@@ -325,7 +325,7 @@ describe("browser tab selection and ownership", () => {
   });
 
   it("orders managed eviction by recorded activity, not CDP listing position", async () => {
-    const { aurotrone, closed, cleanup } = setupManagedTabEviction(() =>
+    const { max, closed, cleanup } = setupManagedTabEviction(() =>
       seedVolatileTabActivity(
         Array.from({ length: 7 }, (_, index) => ({
           targetId: `OLD${index + 2}`,
@@ -333,13 +333,13 @@ describe("browser tab selection and ownership", () => {
         })),
       ),
     );
-    await aurotrone.openTab("http://127.0.0.1:3009");
+    await max.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/OLD2"]);
   });
 
   it("evicts untracked managed tabs ahead of recently tracked ones", async () => {
-    const { aurotrone, closed, cleanup } = setupManagedTabEviction(() =>
+    const { max, closed, cleanup } = setupManagedTabEviction(() =>
       seedVolatileTabActivity(
         Array.from({ length: 5 }, (_, index) => ({
           targetId: `OLD${index + 4}`,
@@ -347,7 +347,7 @@ describe("browser tab selection and ownership", () => {
         })),
       ),
     );
-    await aurotrone.openTab("http://127.0.0.1:3009");
+    await max.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/OLD3"]);
   });
@@ -356,27 +356,27 @@ describe("browser tab selection and ownership", () => {
     {
       name: "aliased durable activity",
       profile: "chrome",
-      aliases: ["aurotrone"],
+      aliases: ["max"],
       expected: "OLD2",
     },
     { name: "unrelated durable activity", profile: "other", aliases: ["work"], expected: "OLD8" },
     {
       name: "released dashboard activity",
-      profile: "aurotrone",
+      profile: "max",
       dashboard: "released",
       expected: "OLD8",
     },
     {
       name: "active aliased dashboard",
       profile: "chrome",
-      aliases: ["aurotrone"],
+      aliases: ["max"],
       dashboard: "active",
       expected: "OLD2",
     },
     {
       name: "stopping aliased dashboard",
       profile: "chrome",
-      aliases: ["aurotrone"],
+      aliases: ["max"],
       dashboard: "stopping",
       expected: "OLD2",
     },
@@ -392,7 +392,7 @@ describe("browser tab selection and ownership", () => {
         : undefined,
     };
     vi.spyOn(sessionTabTracking, "readDurableTabs").mockResolvedValue([record]);
-    const { aurotrone, closed, cleanup } = setupManagedTabEviction(() =>
+    const { max, closed, cleanup } = setupManagedTabEviction(() =>
       seedVolatileTabActivity(
         Array.from({ length: 6 }, (_, index) => ({
           targetId: `OLD${index + 2}`,
@@ -404,7 +404,7 @@ describe("browser tab selection and ownership", () => {
       retainedDashboardRecord("OLD1"),
       ...(record.dashboard ? [record] : []),
     ]);
-    await aurotrone.openTab("http://127.0.0.1:3009");
+    await max.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual([`http://127.0.0.1:18800/json/close/${scenario.expected}`]);
   });
@@ -414,7 +414,7 @@ describe("browser tab selection and ownership", () => {
     const started = Promise.withResolvers<void>();
     const closed = Promise.withResolvers<Response>();
     const requests: string[] = [];
-    const { aurotrone, runtime } = setup(async (url) => {
+    const { max, runtime } = setup(async (url) => {
       if (url.includes("/json/list")) {
         return Response.json(makeManagedTabsWithNew());
       }
@@ -427,7 +427,7 @@ describe("browser tab selection and ownership", () => {
     });
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
     try {
-      expect((await aurotrone.openTab("http://127.0.0.1:3009")).targetId).toBe("NEW");
+      expect((await max.openTab("http://127.0.0.1:3009")).targetId).toBe("NEW");
       await started.promise;
       expect(requests).toEqual(["http://127.0.0.1:18800/json/close/OLD8"]);
     } finally {
@@ -437,22 +437,22 @@ describe("browser tab selection and ownership", () => {
 
   it("does not clean up tabs in an attach-only browser", async () => {
     mockCreatedTarget("NEW", "about:blank");
-    const state = makeState("aurotrone");
+    const state = makeState("max");
     state.resolved.attachOnly = true;
-    const { aurotrone, runtime, fetchMock } = setup(async (url) => {
+    const { max, runtime, fetchMock } = setup(async (url) => {
       if (url.includes("/json/list")) {
         return Response.json(makeManagedTabsWithNew());
       }
       throw new Error("unexpected fetch: " + url);
     }, state);
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
-    expect((await aurotrone.openTab("about:blank")).targetId).toBe("NEW");
+    expect((await max.openTab("about:blank")).targetId).toBe("NEW");
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/json/close/"))).toBe(false);
   });
 
   it("blocks file URLs before HTTP tab creation", async () => {
-    const { aurotrone, fetchMock } = listOnly(() => []);
-    await expect(aurotrone.openTab("file:///etc/passwd")).rejects.toBeInstanceOf(
+    const { max, fetchMock } = listOnly(() => []);
+    await expect(max.openTab("file:///etc/passwd")).rejects.toBeInstanceOf(
       InvalidBrowserNavigationUrlError,
     );
     expect(fetchMock).not.toHaveBeenCalled();
@@ -467,9 +467,9 @@ describe("browser tab selection and ownership", () => {
       .spyOn(cdpHelpers, "fetchJson")
       .mockRejectedValueOnce(new Error("HTTP 405"))
       .mockResolvedValueOnce(page("NEW", "https://example.com"));
-    const { state, aurotrone, runtime } = listOnly(() => []);
+    const { state, max, runtime } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    await expect(aurotrone.openTab("https://example.com", { label: "raw" })).resolves.toMatchObject({
+    await expect(max.openTab("https://example.com", { label: "raw" })).resolves.toMatchObject({
       targetId: "NEW",
       tabId: "t1",
       label: "raw",
@@ -505,9 +505,9 @@ describe("browser tab selection and ownership", () => {
       "http://127.0.0.1:9/blocked",
     );
     vi.spyOn(cdpHelpers, "fetchJson").mockResolvedValue(page("RAW_BLOCKED", "https://example.com"));
-    const { state, aurotrone, runtime } = listOnly(() => []);
+    const { state, max, runtime } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    await expect(aurotrone.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
+    await expect(max.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
       /private|blocked|ssrf/i,
     );
     expect(runtime.lastTargetId).toBeNull();
@@ -540,9 +540,9 @@ describe("browser tab selection and ownership", () => {
       addresses: ["127.0.0.1"],
       lookup: dns.lookup,
     });
-    const { state, aurotrone } = listOnly(() => []);
+    const { state, max } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    const selected = await aurotrone.ensureTabAvailable();
+    const selected = await max.ensureTabAvailable();
     expect(selected).toMatchObject({
       targetId: "NEW",
       title: "Listed",
@@ -557,25 +557,25 @@ describe("browser tab selection and ownership", () => {
   it("expires ambiguous duplicate-URL aliases but preserves a later one-for-one replacement", async () => {
     const same = "https://app.example/same";
     let targets = [page("OLD_LEFT", same), page("OLD_RIGHT", same)];
-    const { aurotrone, runtime } = listOnly(() => targets);
-    expect((await aurotrone.listTabs()).map((tab) => [tab.targetId, tab.tabId])).toEqual([
+    const { max, runtime } = listOnly(() => targets);
+    expect((await max.listTabs()).map((tab) => [tab.targetId, tab.tabId])).toEqual([
       ["OLD_LEFT", "t1"],
       ["OLD_RIGHT", "t2"],
     ]);
-    await aurotrone.labelTab("t1", "left");
-    await aurotrone.labelTab("t2", "right");
+    await max.labelTab("t1", "left");
+    await max.labelTab("t2", "right");
     runtime.lastTargetId = "OLD_LEFT";
     targets = [page("NEW_RIGHT", same), page("NEW_LEFT", same)];
-    await expect(aurotrone.listTabs()).resolves.toEqual([
+    await expect(max.listTabs()).resolves.toEqual([
       expect.objectContaining({ targetId: "NEW_RIGHT", tabId: "t3", suggestedTargetId: "t3" }),
       expect.objectContaining({ targetId: "NEW_LEFT", tabId: "t4", suggestedTargetId: "t4" }),
     ]);
     expect(runtime.lastTargetId).toBe("OLD_LEFT");
-    await expect(aurotrone.ensureTabAvailable("left")).rejects.toThrow(/tab not found/i);
-    await expect(aurotrone.ensureTabAvailable()).rejects.toThrow(/tab not found/i);
-    await aurotrone.labelTab("t3", "fresh-right");
+    await expect(max.ensureTabAvailable("left")).rejects.toThrow(/tab not found/i);
+    await expect(max.ensureTabAvailable()).rejects.toThrow(/tab not found/i);
+    await max.labelTab("t3", "fresh-right");
     targets = [page("NEW_LEFT", same), page("NEWER_RIGHT", same)];
-    await expect(aurotrone.listTabs()).resolves.toEqual([
+    await expect(max.listTabs()).resolves.toEqual([
       expect.objectContaining({ targetId: "NEW_LEFT", tabId: "t4" }),
       expect.objectContaining({
         targetId: "NEWER_RIGHT",
@@ -589,12 +589,12 @@ describe("browser tab selection and ownership", () => {
   it("rejects non-durable dashboard ownership and closes through the captured endpoint", async () => {
     mockCreatedTarget("CREATED", "http://127.0.0.1:8080");
     const closed: string[] = [];
-    const { state, aurotrone, fetchMock } = setup(async (url) => {
+    const { state, max, fetchMock } = setup(async (url) => {
       if (url.includes("/json/list")) {
         return Response.json([page("CREATED", "http://127.0.0.1:8080")]);
       }
       if (url.includes("/json/version")) {
-        state.resolved.profiles.aurotrone = {
+        state.resolved.profiles.max = {
           driver: "existing-session",
           cdpUrl: "http://127.0.0.1:19999",
           color: "#FF4500",
@@ -608,7 +608,7 @@ describe("browser tab selection and ownership", () => {
       throw new Error("unexpected fetch: " + url);
     });
     await expect(
-      aurotrone.openTab("http://127.0.0.1:8080", { requireDurableOwnership: true }),
+      max.openTab("http://127.0.0.1:8080", { requireDurableOwnership: true }),
     ).rejects.toThrow(/could not verify durable ownership/);
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/CREATED"]);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes(":19999"))).toBe(false);
@@ -619,7 +619,7 @@ describe("browser tab selection and ownership", () => {
     const started = Promise.withResolvers<void>();
     let versionSignal: AbortSignal | null | undefined;
     const closed: string[] = [];
-    const { aurotrone } = setup(async (url, init) => {
+    const { max } = setup(async (url, init) => {
       if (url.includes("/json/list")) {
         return Response.json([page("CREATED", "http://127.0.0.1:8080")]);
       }
@@ -647,7 +647,7 @@ describe("browser tab selection and ownership", () => {
     });
     const controller = new AbortController();
     const error = new Error("caller aborted managed ownership probe");
-    const opening = aurotrone.openTab("http://127.0.0.1:8080", { signal: controller.signal });
+    const opening = max.openTab("http://127.0.0.1:8080", { signal: controller.signal });
     await started.promise;
     controller.abort(error);
     expect(versionSignal?.aborted).toBe(true);
@@ -657,18 +657,18 @@ describe("browser tab selection and ownership", () => {
 
   it("resolves a case-insensitive raw prefix at every operation boundary", async () => {
     const label = await labeled();
-    expect((await label.aurotrone.labelTab("abcdef", "parity")).targetId).toBe("ABCDEF123456");
+    expect((await label.max.labelTab("abcdef", "parity")).targetId).toBe("ABCDEF123456");
     const ensure = await labeled();
-    expect((await ensure.aurotrone.ensureTabAvailable("abcdef")).targetId).toBe("ABCDEF123456");
+    expect((await ensure.max.ensureTabAvailable("abcdef")).targetId).toBe("ABCDEF123456");
     const focus = await labeled();
-    await focus.aurotrone.focusTab("abcdef");
+    await focus.max.focusTab("abcdef");
     expect(
       focus.fetchMock.mock.calls.some(([url]) =>
         String(url).endsWith("/json/activate/ABCDEF123456"),
       ),
     ).toBe(true);
     const close = await labeled();
-    expect(await close.aurotrone.closeTab("abcdef")).toBe("ABCDEF123456");
+    expect(await close.max.closeTab("abcdef")).toBe("ABCDEF123456");
     expect(
       close.fetchMock.mock.calls.some(([url]) => String(url).endsWith("/json/close/ABCDEF123456")),
     ).toBe(true);
@@ -676,19 +676,19 @@ describe("browser tab selection and ownership", () => {
 
   it("rejects ambiguous raw prefixes at every operation boundary", async () => {
     const label = await labeled();
-    await expect(label.aurotrone.labelTab("ABC", "parity")).rejects.toBeInstanceOf(
+    await expect(label.max.labelTab("ABC", "parity")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const ensure = await labeled();
-    await expect(ensure.aurotrone.ensureTabAvailable("ABC")).rejects.toBeInstanceOf(
+    await expect(ensure.max.ensureTabAvailable("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const focus = await labeled();
-    await expect(focus.aurotrone.focusTab("ABC")).rejects.toBeInstanceOf(
+    await expect(focus.max.focusTab("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const close = await labeled();
-    await expect(close.aurotrone.closeTab("ABC")).rejects.toBeInstanceOf(
+    await expect(close.max.closeTab("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
   });
@@ -700,9 +700,9 @@ describe("browser tab selection and ownership", () => {
     "reports a close once the tab leaves the target list (%s)",
     async (_label, listsBeforeGone) => {
       vi.useFakeTimers();
-      const { aurotrone, runtime, closeRequests } = closingTab(listsBeforeGone);
+      const { max, runtime, closeRequests } = closingTab(listsBeforeGone);
 
-      const closing = aurotrone.closeTab("POPUP");
+      const closing = max.closeTab("POPUP");
       await vi.advanceTimersByTimeAsync(CLOSE_TAB_VERIFY_POLL_MS * listsBeforeGone);
 
       await expect(closing).resolves.toBe("POPUP");
@@ -714,9 +714,9 @@ describe("browser tab selection and ownership", () => {
 
   it("rejects, and keeps the sticky target, when the tab survives the close request", async () => {
     vi.useFakeTimers();
-    const { aurotrone, runtime, closeRequests } = closingTab(Number.POSITIVE_INFINITY);
+    const { max, runtime, closeRequests } = closingTab(Number.POSITIVE_INFINITY);
 
-    const outcome = aurotrone.closeTab("POPUP").then(
+    const outcome = max.closeTab("POPUP").then(
       () => undefined,
       (error: unknown) => error,
     );
@@ -734,10 +734,10 @@ describe("browser tab selection and ownership", () => {
 
   it("stops verifying a close when the caller aborts", async () => {
     vi.useFakeTimers();
-    const { aurotrone, runtime } = closingTab(Number.POSITIVE_INFINITY);
+    const { max, runtime } = closingTab(Number.POSITIVE_INFINITY);
     const controller = new AbortController();
 
-    const outcome = aurotrone.closeTab("POPUP", { signal: controller.signal }).then(
+    const outcome = max.closeTab("POPUP", { signal: controller.signal }).then(
       () => undefined,
       (error: unknown) => error,
     );
@@ -754,7 +754,7 @@ describe("browser tab selection and ownership", () => {
 
   it("rejects, and keeps the sticky target, when the tab list fails after the close request", async () => {
     let closeRequested = false;
-    const { aurotrone, runtime } = setup(async (url) => {
+    const { max, runtime } = setup(async (url) => {
       if (url.includes("/json/close/")) {
         closeRequested = true;
         return new Response("Target is closing");
@@ -766,7 +766,7 @@ describe("browser tab selection and ownership", () => {
     });
     runtime.lastTargetId = "POPUP";
 
-    await expect(aurotrone.closeTab("POPUP")).rejects.toMatchObject({
+    await expect(max.closeTab("POPUP")).rejects.toMatchObject({
       name: "BrowserError",
       message: expect.stringMatching(
         /tab POPUP may still be open.*rate limit.*before closing again/s,

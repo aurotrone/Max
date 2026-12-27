@@ -71,7 +71,7 @@ function fixture(substitute = false, recoveryAttempt = 1) {
     displayTitle: "CI full-release-validation-" + origin.runId + "-1-ci",
     sourceParentRunId: origin.runId,
     sourceParentAttempt: 1,
-    url: "https://github.com/aurotrone/aurotrone/actions/runs/" + normal.runId,
+    url: "https://github.com/max/Max/actions/runs/" + normal.runId,
     receiptSha256: "a".repeat(64),
     inputs: Object.fromEntries(Object.entries(inputs).filter(([, value]) => value !== "")),
     artifact: {
@@ -84,7 +84,7 @@ function fixture(substitute = false, recoveryAttempt = 1) {
   };
   if (substitute) {
     replacement.runId = "998";
-    replacement.url = "https://github.com/aurotrone/aurotrone/actions/runs/998";
+    replacement.url = "https://github.com/max/Max/actions/runs/998";
   }
   f.plan.sha256 = releaseExecutionPlanSha256(f.plan);
   const producer = { ...f.admission.producer, runId: 991, runAttempt: recoveryAttempt };
@@ -97,7 +97,7 @@ function fixture(substitute = false, recoveryAttempt = 1) {
     head_sha: f.p,
     head_branch: producer.workflowHeadBranch,
     path: producer.workflowPath,
-    html_url: "https://github.com/aurotrone/aurotrone/actions/runs/991",
+    html_url: "https://github.com/max/Max/actions/runs/991",
   };
   const originalArtifact = f.client.loadManifest().artifact;
   const artifact = {
@@ -254,8 +254,8 @@ function fixture(substitute = false, recoveryAttempt = 1) {
 
 it("explains why a terminal direct plan with ordinary reuse cannot prepare pinned recovery", async () => {
   const { runId, client } = candidatePublicationFixture({ reuseEvidence: true });
-  mkdirSync(".aurotrone/tmp", { recursive: true });
-  const directory = mkdtempSync(".aurotrone/tmp/recovery-cli-");
+  mkdirSync(".max/tmp", { recursive: true });
+  const directory = mkdtempSync(".max/tmp/recovery-cli-");
   directories.push(directory);
   const output = join(directory, "request.json");
   await expect(
@@ -377,7 +377,7 @@ it("authenticates the sealed recovery attempt while npm and Docker keep their or
     ["991", 2],
   ]);
   const closeout = parse(
-    readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"),
+    readFileSync(".github/workflows/max-stable-main-closeout.yml", "utf8"),
   );
   const step = closeout.jobs.verify.steps.find(
     (entry: { name: string }) => entry.name === "Verify release workflow evidence",
@@ -403,7 +403,7 @@ it("authenticates the sealed recovery attempt while npm and Docker keep their or
           path === "run"
             ? {
                 ...run,
-                name: "Aurotrone Release Prepare",
+                name: "Max Release Prepare",
               }
             : manifest,
         ),
@@ -462,8 +462,8 @@ async function cliFixture(
   client: ReturnType<typeof fixture>["client"],
   selection?: ReturnType<typeof fixture>["normalCiSelection"],
 ) {
-  mkdirSync(".aurotrone/tmp", { recursive: true });
-  const directory = mkdtempSync(".aurotrone/tmp/recovery-cli-");
+  mkdirSync(".max/tmp", { recursive: true });
+  const directory = mkdtempSync(".max/tmp/recovery-cli-");
   directories.push(directory);
   const requestPath = join(directory, "request.json");
   const selectionPath = join(directory, "normal-ci.json");
@@ -554,7 +554,7 @@ it.each(["attempt", "artifact", "input", "transport", "cancelled"])(
 );
 
 it("wires the protected workflow only to evidence sealing, with read-only permissions", () => {
-  const workflow = parse(readFileSync(".github/workflows/aurotrone-release-prepare.yml", "utf8"));
+  const workflow = parse(readFileSync(".github/workflows/max-release-prepare.yml", "utf8"));
   const job = workflow.jobs.recover_qualification;
   expect(workflow.permissions).toEqual({ actions: "read", contents: "read" });
   expect(job.if).toContain("inputs.operation == 'recover-qualification'");
@@ -649,8 +649,8 @@ it.each(["selection", "dispatch"])(
       const getJobLog = client.getJobLog;
       client.getJobLog = async (id) =>
         (await getJobLog(id)).replaceAll(
-          "https://github.com/aurotrone/aurotrone/actions/runs/" + normalCiSelection.runId,
-          "https://github.com/aurotrone/aurotrone/actions/runs/998",
+          "https://github.com/max/Max/actions/runs/" + normalCiSelection.runId,
+          "https://github.com/max/Max/actions/runs/998",
         );
     }
     setSealed(manifest);

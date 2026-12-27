@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthProfileCredential, AuthProfileStore } from "../../agents/auth-profiles.js";
 import {
@@ -16,11 +16,11 @@ import {
 import * as catalogCredentials from "../../agents/plugin-model-catalog-credentials.js";
 import * as catalogs from "../../agents/plugin-model-catalog.js";
 import { createCliTtyMock } from "../../cli/test-runtime-capture.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../../gateway/server-methods.js";
 import type { RespondFn } from "../../gateway/server-methods/types.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { createCapturingTestRuntime } from "../test-runtime-config-helpers.js";
 
 const mocks = vi.hoisted(() => ({
@@ -53,7 +53,7 @@ vi.mock("./shared.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./shared.js")>();
   return {
     ...actual,
-    resolveModelsTargetAgent: (_cfg: AurotroneConfig, rawAgentId?: string) => ({
+    resolveModelsTargetAgent: (_cfg: MaxConfig, rawAgentId?: string) => ({
       agentId: rawAgentId ?? "main",
       agentDir: `/tmp/agent-${rawAgentId ?? "main"}`,
     }),
@@ -83,7 +83,7 @@ const logout = (profileId: string) =>
   modelsAuthLogoutCommand({ profileId, yes: true }, createRuntime());
 
 async function dispatchAuthLogout(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   selection: { profileIds?: string[]; credentialType?: "api_key" },
 ): Promise<void> {
   const respond = vi.fn<RespondFn>();
@@ -116,17 +116,17 @@ async function dispatchAuthLogout(
   }
   expect(payload).toHaveProperty(
     "warning",
-    "Credentials were removed, but the Gateway has not confirmed applying the change. Run `aurotrone gateway restart` to apply it.",
+    "Credentials were removed, but the Gateway has not confirmed applying the change. Run `max gateway restart` to apply it.",
   );
 }
 
 type ConfigMutator = (
-  current: AurotroneConfig,
-  context: { runtimeConfig: AurotroneConfig },
-) => AurotroneConfig | Promise<AurotroneConfig>;
+  current: MaxConfig,
+  context: { runtimeConfig: MaxConfig },
+) => MaxConfig | Promise<MaxConfig>;
 const createRuntime = () => createCapturingTestRuntime().runtime;
 
-function trackConfig(initial: AurotroneConfig, afterWrite?: (cfg: AurotroneConfig) => void) {
+function trackConfig(initial: MaxConfig, afterWrite?: (cfg: MaxConfig) => void) {
   let current = initial;
   mocks.loadModelsConfig.mockImplementation(async () => current);
   mocks.updateConfig.mockImplementation(async (mutate: ConfigMutator) => {
@@ -138,10 +138,10 @@ function trackConfig(initial: AurotroneConfig, afterWrite?: (cfg: AurotroneConfi
 }
 
 function authConfig(
-  profiles: NonNullable<AurotroneConfig["auth"]>["profiles"],
+  profiles: NonNullable<MaxConfig["auth"]>["profiles"],
   apiKey?: string,
-): AurotroneConfig {
-  const cfg: AurotroneConfig = {
+): MaxConfig {
+  const cfg: MaxConfig = {
     auth: { profiles, order: { openai: Object.keys(profiles ?? {}) } },
   };
   if (apiKey) {
@@ -162,7 +162,7 @@ function usePersistedStore(agentDir: string) {
 }
 
 function catalogDatabase(agentDir: string, main: string) {
-  return openAurotroneAgentDatabase({
+  return openMaxAgentDatabase({
     agentId: agentDir === main ? "main" : "child",
     path: resolveAuthProfileDatabasePath(agentDir),
   }).db;
@@ -206,7 +206,7 @@ describe("models auth logout", () => {
   });
 
   it("removes cached credential copies across agents without disabling another account", () =>
-    withAuthProfileTestState("aurotrone-auth-catalog-logout-", async ({ agentDirFor }) => {
+    withAuthProfileTestState("max-auth-catalog-logout-", async ({ agentDirFor }) => {
       const main = agentDirFor("main");
       const child = agentDirFor("child");
       const selected = createApiKeyCredential("fixture", "selected-secret");
@@ -219,7 +219,7 @@ describe("models auth logout", () => {
         models: [{ id: "retained", apiKey: survivor.key, headers: {} }],
       };
       const catalog = {
-        generatedBy: "aurotrone-plugin-model-catalog-v1",
+        generatedBy: "max-plugin-model-catalog-v1",
         providers: {
           fixture: {
             ...retainedProvider,
@@ -286,7 +286,7 @@ describe("models auth logout", () => {
     }));
 
   it("removes config before credentials, restores both after cleanup fails, then permits retry", () =>
-    withAuthProfileTestState("aurotrone-logout-final-scrub-", async ({ agentDir }) => {
+    withAuthProfileTestState("max-logout-final-scrub-", async ({ agentDir }) => {
       const profileId = "openai:manual";
       const credential = createApiKeyCredential("openai", "retryable-secret");
       saveAuthProfileStore(createAuthProfileStoreFixture({ [profileId]: credential }), agentDir);

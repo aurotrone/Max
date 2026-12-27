@@ -13,8 +13,8 @@ import {
   useOutboundRuntime,
 } from "../../infra/outbound/deliver.custody.test-support.js";
 import { chatRef } from "../../sessions/chat-ref.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { sendCronAnnouncePayloadStrict } from "../delivery.js";
 import { dispatchCronDelivery } from "./delivery-dispatch.js";
 import { makeBaseParams } from "./delivery-dispatch.test-fixtures.js";
@@ -56,7 +56,7 @@ function notificationParams(deps: Parameters<typeof dispatchCronDelivery>[0]["de
 }
 
 it("keeps admitted isolated reasoning in the physical notification", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { common, send } = fixture();
     const params = notificationParams(common.deps);
     params.deliveryPayloads = [
@@ -73,7 +73,7 @@ it("keeps admitted isolated reasoning in the physical notification", async () =>
 });
 
 it("does not deliver or count a directive-only report", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { common, send } = fixture();
     const params = notificationParams(common.deps);
     params.deliveryPayloads = [{ text: "[[reply_to:42]]" }];
@@ -85,7 +85,7 @@ it("does not deliver or count a directive-only report", async () => {
 });
 
 it("keeps raw notifications on their reasoning and directive normalization path", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { common, send } = fixture();
     const result = await sendCronAnnouncePayloadStrict({
       ...common,
@@ -102,8 +102,8 @@ it("keeps raw notifications on their reasoning and directive normalization path"
 it.each(["cli", "descendant"] as const)(
   "normalizes reply and media controls from the %s producer before physical delivery",
   async (producer) => {
-    await withAurotroneTestState(
-      { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+    await withMaxTestState(
+      { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async () => {
         const { common, send } = fixture();
         const params = notificationParams(common.deps);
@@ -167,9 +167,9 @@ it.each(["cli", "descendant"] as const)(
 it.each(["original", "reset"])(
   "delivers admitted reasoning to the %s conversation by its key",
   async (revision) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { common, send } = fixture();
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const sessionKey = "agent:main:structured-report";
       const entry = { sessionId: "structured-report", lifecycleRevision: "original", updatedAt: 1 };
       writeSessionEntry(database, sessionKey, entry);

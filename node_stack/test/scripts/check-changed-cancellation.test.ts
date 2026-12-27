@@ -92,7 +92,7 @@ child.once("message", () => {
           ...process.env,
           CI: "",
           GITHUB_ACTIONS: "",
-          AUROTRONE_TESTBOX: "",
+          MAX_TESTBOX: "",
           PATH: [binDir, path.dirname(process.execPath), process.env.PATH].join(path.delimiter),
           NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${pathToFileURL(clockPath).href}`]
             .filter(Boolean)

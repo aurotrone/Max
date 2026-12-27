@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   recordModelServingContextLimit,
   type ModelServingContextLimit,
@@ -21,7 +21,7 @@ type CatalogExpiryCapture = {
 };
 
 const capture = resolveGlobalSingleton(
-  Symbol.for("aurotrone.providerCatalogExpiryCapture"),
+  Symbol.for("max.providerCatalogExpiryCapture"),
   () => new AsyncLocalStorage<CatalogExpiryCapture>(),
 );
 

@@ -44,13 +44,13 @@ describe("legacy workspace reset cleanup", () => {
   let options: { env: NodeJS.ProcessEnv; homedir: () => string };
   let paths: ReturnType<typeof resolveLegacyWorkspaceSourcePaths>;
   beforeEach(() => {
-    homeDir = tempDirs.make("aurotrone-workspace-legacy-cleanup-");
+    homeDir = tempDirs.make("max-workspace-legacy-cleanup-");
     stateDir = path.join(homeDir, "state");
     workspaceDir = path.join(homeDir, "workspace");
-    vi.stubEnv("AUROTRONE_HOME", homeDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_HOME", homeDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     options = {
-      env: { ...process.env, HOME: homeDir, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, HOME: homeDir, MAX_STATE_DIR: stateDir },
       homedir: () => homeDir,
     };
     paths = resolveLegacyWorkspaceSourcePaths(workspaceDir, options);
@@ -64,8 +64,8 @@ describe("legacy workspace reset cleanup", () => {
       const selectedState = path.join(selectedHome, "selected-state");
       const env = {
         ...process.env,
-        AUROTRONE_HOME: selectedHome,
-        AUROTRONE_STATE_DIR: selectedState,
+        MAX_HOME: selectedHome,
+        MAX_STATE_DIR: selectedState,
       };
       const selectedWorkspace = path.join(selectedHome, "workspace");
       await fs.mkdir(selectedWorkspace, { recursive: true });
@@ -93,8 +93,8 @@ describe("legacy workspace reset cleanup", () => {
       for (const file of all) {
         expect(await fs.readFile(file, "utf8")).toBe("truncated owned claim\n");
       }
-      expect(process.env.AUROTRONE_HOME).toBe(homeDir);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(stateDir);
+      expect(process.env.MAX_HOME).toBe(homeDir);
+      expect(process.env.MAX_STATE_DIR).toBe(stateDir);
     },
   );
 
@@ -266,7 +266,7 @@ describe("legacy workspace reset cleanup", () => {
     await fs.writeFile(`${workspaceDir}.attested`, marker, "utf8");
 
     await expect(assertNoUnmigratedWorkspaceState({ workspaceDir })).rejects.toThrow(
-      /Run aurotrone doctor --fix/u,
+      /Run max doctor --fix/u,
     );
   });
 
@@ -369,16 +369,16 @@ describe("legacy workspace reset cleanup", () => {
     for (const dir of workspaceDirs) {
       await fs.mkdir(dir, { recursive: true });
       await assertNoUnmigratedWorkspaceState({ workspaceDir: dir });
-      await fs.writeFile(path.join(dir, "aurotrone-workspace-state.json"), '{"version":1}');
+      await fs.writeFile(path.join(dir, "max-workspace-state.json"), '{"version":1}');
     }
     expect(checkReady).toThrow(
-      `Run aurotrone doctor --fix. Legacy workspace setup state requires migration for ${workspaceDirs.join(", ")}.`,
+      `Run max doctor --fix. Legacy workspace setup state requires migration for ${workspaceDirs.join(", ")}.`,
     );
     expect(() =>
       assertWorkspaceStateMigrationReady({ workspaceDirs, ...options, operation: "doctor" }),
     ).toThrow("restore the retained setup file or claim from a verified backup");
     for (const dir of workspaceDirs) {
-      await fs.unlink(path.join(dir, "aurotrone-workspace-state.json"));
+      await fs.unlink(path.join(dir, "max-workspace-state.json"));
     }
     expect(checkReady).not.toThrow();
   });
@@ -388,7 +388,7 @@ describe("legacy workspace reset cleanup", () => {
     async (change) => {
       const targetDir = await createAlias();
       const identity = resolveWorkspaceStateIdentity(targetDir);
-      const setupPath = path.join(targetDir, "aurotrone-workspace-state.json");
+      const setupPath = path.join(targetDir, "max-workspace-state.json");
       const stateAttestationPath = path.join(
         stateDir,
         "workspace-attestations",
@@ -399,7 +399,7 @@ describe("legacy workspace reset cleanup", () => {
       await writeCandidates(candidates);
       const replacement = path.join(homeDir, "replacement-workspace");
       const replacementCandidates = [
-        path.join(replacement, "aurotrone-workspace-state.json"),
+        path.join(replacement, "max-workspace-state.json"),
         `${replacement}.attested`,
       ];
       if (change === "retargeted") {
@@ -460,7 +460,7 @@ describe("legacy workspace reset cleanup", () => {
   );
 
   it("retains replacement root contents with a cleanup warning", async () => {
-    const setupPath = path.join(workspaceDir, "aurotrone-workspace-state.json");
+    const setupPath = path.join(workspaceDir, "max-workspace-state.json");
     await writeCandidates([setupPath]);
     const plan = await prepare();
     const retiredRoot = path.join(homeDir, "retired-workspace");

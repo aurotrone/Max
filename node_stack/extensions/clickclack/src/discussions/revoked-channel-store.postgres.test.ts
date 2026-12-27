@@ -1,11 +1,11 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import * as state from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -14,14 +14,14 @@ import {
   markClickClackDiscussionChannelIdentityRevoked,
 } from "./revoked-channel-store.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 describe.skipIf(!connection)("ClickClack revoked channels on PostgreSQL state", () => {
   const client = new pg.Client({ connectionString: connection });
   const stateDir = tempDirs.make("clickclack-revoked-postgres-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const runtime = createPluginRuntimeMock({
     state: {
       openKeyedStoreV2: <T>(options: OpenAsyncKeyedStoreOptions) =>
@@ -47,11 +47,11 @@ describe.skipIf(!connection)("ClickClack revoked channels on PostgreSQL state", 
 
   afterAll(async () => {
     try {
-      await closeAurotroneStateDatabaseAsync();
-      using anchor = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+      await closeMaxStateDatabaseAsync();
+      using anchor = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
-      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get() as
+      const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get() as
         | { schema: string }
         | undefined;
       if (row) {

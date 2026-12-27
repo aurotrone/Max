@@ -5,7 +5,7 @@ import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { resolveSharedMainAuthAgentDir } from "../agents/auth-profiles/shared-main-dir.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadGatewayPlugins } from "../gateway/server-plugins.js";
 import { prepareGatewayPluginBootstrap } from "../gateway/server-startup-plugins.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -16,7 +16,7 @@ import {
 } from "./capability-provider-runtime.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import * as discovery from "./discovery.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -56,10 +56,10 @@ async function withSpeechFixture(
   const fixture = createSpeechFixture(registration);
   return withEnvAsync(
     {
-      AUROTRONE_STATE_DIR: path.join(fixture.root, "state"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(fixture.root, "extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_STATE_DIR: path.join(fixture.root, "state"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(fixture.root, "extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     },
     async () => run(fixture),
   );
@@ -86,10 +86,10 @@ export default { id: "${id}", register(api) {
     filename: "index.ts",
     body: body("source"),
   });
-  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
+  const manifestPath = path.join(plugin.dir, "max.plugin.json");
   writeJsonFile(manifestPath, { id, configSchema: EMPTY_PLUGIN_SCHEMA, contracts });
   const writeEntryPackage = (dir: string, entry: string) =>
-    writeJsonFile(path.join(dir, "package.json"), { aurotrone: { extensions: [`./${entry}`] } });
+    writeJsonFile(path.join(dir, "package.json"), { max: { extensions: [`./${entry}`] } });
   writeEntryPackage(plugin.dir, "index.ts");
   const builtDir = path.join(root, "dist", "extensions", id);
   mkdirSafe(builtDir);
@@ -102,7 +102,7 @@ export default { id: "${id}", register(api) {
     body: 'module.exports = { id: "fixture-seed", register() {} };',
   });
   writeEntryPackage(seed.dir, "index.cjs");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { defaults: { workspace: workspaceDir } },
     plugins: { enabled: false },
   };
@@ -203,7 +203,7 @@ afterAll(() => {
 });
 
 function patchManifest(dir: string, patch: object) {
-  const file = path.join(dir, "aurotrone.plugin.json");
+  const file = path.join(dir, "max.plugin.json");
   writeJsonFile(file, { ...JSON.parse(fs.readFileSync(file, "utf8")), ...patch });
 }
 
@@ -489,7 +489,7 @@ describe("capability loading from a Gateway generation", () => {
         log,
       });
       setCurrentPluginMetadataSnapshot(bootstrap.pluginMetadataSnapshot, fixture);
-      const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
+      const discover = vi.spyOn(discovery, "discoverMaxPlugins");
       const readManifests = vi.spyOn(manifests, "loadPluginManifestRegistryCore");
       inRegistry(bootstrap.pluginRegistry, () => {
         const providers = fixture.providers(key);
@@ -534,7 +534,7 @@ describe("capability loading from a Gateway generation", () => {
     declareCapabilityCatalog(fixture);
     publishMetadata(fixture);
     const registry = await loadGatewayGeneration(fixture);
-    const other = loadAurotronePlugins({
+    const other = loadMaxPlugins({
       config: { ...fixture.config, plugins: { entries: { [id]: { enabled: true } } } },
       onlyPluginIds: [id],
     });

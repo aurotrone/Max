@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { hasDescendantRunAwaitingSettleFromRuns } from "../../agents/subagents/registry/subagent-registry-queries.js";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
 
-vi.hoisted(() => vi.stubEnv("AUROTRONE_TEST_FAST", "1"));
+vi.hoisted(() => vi.stubEnv("MAX_TEST_FAST", "1"));
 
 import {
   readDescendantSubagentFallbackReply,

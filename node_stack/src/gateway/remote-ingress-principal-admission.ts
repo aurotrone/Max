@@ -3,12 +3,12 @@ import {
   GatewayControlUiIngressError,
   type GatewayIngressPrincipal,
 } from "../plugins/gateway-ingress.types.js";
-import { openAuroIdRecoveryPrincipalSchema } from "./aurotrone-id/tunnel-principal-schema.js";
+import { openAuroIdRecoveryPrincipalSchema } from "./max-id/tunnel-principal-schema.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  onAurotroneIdTunnelPrincipalsChanged,
-  prepareAurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  onMaxIdTunnelPrincipalsChanged,
+  prepareMaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/client-types.js";
 
 const admissionSchema = z.strictObject({
@@ -62,12 +62,12 @@ export function captureGatewayIngressPersonPrincipal(
   if (remote?.admission !== undefined) {
     return { kind: "delegated-person", profileId, admission: remote.admission };
   }
-  const source = client.internal.aurotroneIdPrincipal;
+  const source = client.internal.maxIdPrincipal;
   if (!source) {
     return { kind: "person", profileId };
   }
   const principal = openAuroIdRecoveryPrincipalSchema.safeParse(source);
-  if (!principal.success || !isAurotroneIdTunnelPrincipalCurrent(principal.data)) {
+  if (!principal.success || !isMaxIdTunnelPrincipalCurrent(principal.data)) {
     throw denied();
   }
   return {
@@ -89,12 +89,12 @@ export async function prepareGatewayIngressPrincipalAdmission(
   const signal = AbortSignal.any([lifetime, invalidated.signal]);
   const assertCurrent = () => {
     signal.throwIfAborted();
-    if (!isAurotroneIdTunnelPrincipalCurrent(source)) {
+    if (!isMaxIdTunnelPrincipalCurrent(source)) {
       invalidated.abort(denied());
       throw denied();
     }
   };
-  const unsubscribe = onAurotroneIdTunnelPrincipalsChanged(() => {
+  const unsubscribe = onMaxIdTunnelPrincipalsChanged(() => {
     try {
       assertCurrent();
     } catch (error) {
@@ -108,7 +108,7 @@ export async function prepareGatewayIngressPrincipalAdmission(
   signal.addEventListener("abort", release, { once: true });
   try {
     signal.throwIfAborted();
-    await prepareAurotroneIdTunnelPrincipal(source);
+    await prepareMaxIdTunnelPrincipal(source);
     assertCurrent();
     return { principal: source, signal, assertCurrent, release };
   } catch {

@@ -64,11 +64,11 @@ function expectEnv(values: Record<string, string | undefined>) {
 }
 
 function inheritProxy(inheritedUrl: string, caFile?: string) {
-  process.env.AUROTRONE_PROXY_ACTIVE = "1";
-  process.env.AUROTRONE_PROXY_LOOPBACK_MODE = "gateway-only";
+  process.env.MAX_PROXY_ACTIVE = "1";
+  process.env.MAX_PROXY_LOOPBACK_MODE = "gateway-only";
   process.env.HTTP_PROXY = inheritedUrl;
   if (caFile) {
-    process.env.AUROTRONE_PROXY_CA_FILE = caFile;
+    process.env.MAX_PROXY_CA_FILE = caFile;
   }
   ensureInheritedManagedProxyRoutingActive();
 }
@@ -76,7 +76,7 @@ function inheritProxy(inheritedUrl: string, caFile?: string) {
 describe("startProxy", () => {
   const envKeysToClean = ["http_proxy", "https_proxy", "all_proxy", "no_proxy"]
     .flatMap((key) => [key, key.toUpperCase()])
-    .concat(["ACTIVE", "CA_FILE", "LOOPBACK_MODE", "URL"].map((key) => `AUROTRONE_PROXY_${key}`));
+    .concat(["ACTIVE", "CA_FILE", "LOOPBACK_MODE", "URL"].map((key) => `MAX_PROXY_${key}`));
   const writeTempCa = useProxyCaFiles();
 
   beforeEach(() => {
@@ -105,8 +105,8 @@ describe("startProxy", () => {
     await expect(stopProxy(handle)).resolves.toBeUndefined();
   });
 
-  it("uses HTTPS proxy URLs from AUROTRONE_PROXY_URL", async () => {
-    process.env["AUROTRONE_PROXY_URL"] = "https://127.0.0.1:3128";
+  it("uses HTTPS proxy URLs from MAX_PROXY_URL", async () => {
+    process.env["MAX_PROXY_URL"] = "https://127.0.0.1:3128";
     const handle = await startProxy({});
     expect(handle.proxyUrl).toBe("https://127.0.0.1:3128");
     expect(process.env["HTTP_PROXY"]).toBe("https://127.0.0.1:3128");
@@ -120,7 +120,7 @@ describe("startProxy", () => {
       tls: { caFile },
     });
     expect(getActiveManagedProxyTlsOptions()).toEqual({ ca: "active-proxy-ca" });
-    expect(process.env["AUROTRONE_PROXY_CA_FILE"]).toBe(caFile);
+    expect(process.env["MAX_PROXY_CA_FILE"]).toBe(caFile);
     expectProxyInstall({ proxyTls: { ca: "active-proxy-ca" } });
     await stopProxy(handle);
   });
@@ -140,15 +140,15 @@ describe("startProxy", () => {
 
   it("enforces block mode and preserves loopback policy for child CLIs", async () => {
     const handle = await startProxy({ proxyUrl, loopbackMode: "block" });
-    expect(process.env["AUROTRONE_PROXY_LOOPBACK_MODE"]).toBe("block");
+    expect(process.env["MAX_PROXY_LOOPBACK_MODE"]).toBe("block");
     expect(getActiveManagedProxyLoopbackMode()).toBe("block");
     expectEnv({ NO_PROXY: "", no_proxy: "" });
     expect(() => registerManagedProxyGatewayLoopbackBypass("ws://127.0.0.1:18789")).toThrow(
       "blocked by proxy.loopbackMode",
     );
     await stopProxy(handle);
-    process.env["AUROTRONE_PROXY_ACTIVE"] = "1";
-    process.env["AUROTRONE_PROXY_LOOPBACK_MODE"] = "proxy";
+    process.env["MAX_PROXY_ACTIVE"] = "1";
+    process.env["MAX_PROXY_LOOPBACK_MODE"] = "proxy";
     expect(getActiveManagedProxyLoopbackMode()).toBe("proxy");
   });
 
@@ -192,7 +192,7 @@ describe("startProxy", () => {
     expect(process.env["HTTP_PROXY"]).toBe("http://127.0.0.1:3222");
     await stopProxy(handle);
     expect(proxylineStopMock).toHaveBeenCalledOnce();
-    expectEnv({ HTTP_PROXY: "http://127.0.0.1:3111", AUROTRONE_PROXY_ACTIVE: "1" });
+    expectEnv({ HTTP_PROXY: "http://127.0.0.1:3111", MAX_PROXY_ACTIVE: "1" });
     expect(installGlobalProxyMock).toHaveBeenCalledTimes(3);
     expectProxyInstall(inheritedInstall, 3);
   });
@@ -206,7 +206,7 @@ describe("startProxy", () => {
   ] as const)("rejects overlapping handles: %j", async (config, message) => {
     const firstHandle = await startProxy();
     await expect(startProxy(config)).rejects.toThrow(message);
-    expectEnv({ HTTP_PROXY: proxyUrl, AUROTRONE_PROXY_ACTIVE: "1" });
+    expectEnv({ HTTP_PROXY: proxyUrl, MAX_PROXY_ACTIVE: "1" });
     await stopProxy(firstHandle);
   });
 
@@ -215,7 +215,7 @@ describe("startProxy", () => {
       throw new Error("install failed");
     });
     await expect(startProxy()).rejects.toThrow("failed to activate external proxy routing");
-    expectEnv({ http_proxy: undefined, AUROTRONE_PROXY_ACTIVE: undefined });
+    expectEnv({ http_proxy: undefined, MAX_PROXY_ACTIVE: undefined });
   });
 
   it("kill restores env synchronously during hard process exit", async () => {

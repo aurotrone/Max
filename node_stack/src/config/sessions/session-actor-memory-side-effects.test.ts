@@ -4,7 +4,7 @@ import { openContextEngineTurnOutboxWorkerStore } from "../../agents/harness/con
 import { drainContextEngineTurnOutbox } from "../../agents/harness/context-engine-turn-outbox.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { recordMessageToolRunOutcome } from "../../infra/message-tool-run-outcome-store.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createSqliteTrajectoryRuntimeSink } from "../../trajectory/runtime-store-writer.js";
 import {
   loadSqliteTrajectoryRuntimeEvents,
@@ -38,10 +38,10 @@ const memoryIO = await vi.hoisted(
 vi.mock("node:sqlite", memoryIO.sqlite("Memory side data opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory side data allocated a worker"));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/side-data" };
+const env = { MAX_STATE_DIR: "/synthetic/side-data" };
 const location = {
   agentId: "main",
-  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 const filter = { engineId: "test" };
 const publishLimits = { maxEvents: 10, maxBytes: 10_000 };
@@ -147,7 +147,7 @@ function contextEngine(commitTurn: ContextEngine["commitTurn"]): ContextEngine {
 
 function trajectory(sessionId: string, text: string, seq: number): TrajectoryEvent {
   return {
-    traceSchema: "aurotrone-trajectory",
+    traceSchema: "max-trajectory",
     schemaVersion: 1,
     traceId: "trace",
     source: "runtime",
@@ -208,11 +208,11 @@ describe("memory session side-data consumers", () => {
   it("routes unbound production side data through the current memory owner without recreating closed sessions", async () => {
     const target = {
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: "/synthetic/phase-e-side-data" },
+      env: { MAX_STATE_DIR: "/synthetic/phase-e-side-data" },
       sessionKey: "agent:main:dashboard:incognito-unbound-side-data",
       sessionId: "unbound-side-data",
     };
-    const scope = { ...target, storePath: resolveIncognitoAurotroneAgentSqlitePath(target) };
+    const scope = { ...target, storePath: resolveIncognitoMaxAgentSqlitePath(target) };
     await upsertSessionEntryCore(scope, {
       sessionId: target.sessionId,
       updatedAt: 1,

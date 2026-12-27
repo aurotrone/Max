@@ -1,13 +1,13 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { planAurotroneModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { planMaxModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
 
-type PreparedPlanParams = Parameters<typeof planAurotroneModelsJson>[0];
+type PreparedPlanParams = Parameters<typeof planMaxModelsJson>[0];
 type FlatPreparedContext = Omit<
   PreparedModelsConfigContext,
   "discoveryAuthConfig" | "sourceConfigForSecrets" | "envFingerprint"
 > & {
-  discoveryAuthConfig?: AurotroneConfig;
-  sourceConfigForSecrets?: AurotroneConfig;
+  discoveryAuthConfig?: MaxConfig;
+  sourceConfigForSecrets?: MaxConfig;
 };
 type PlanParams = Omit<PreparedPlanParams, "context" | "existingRaw" | "existingParsed"> &
   FlatPreparedContext & {
@@ -23,7 +23,7 @@ export function planModelsJsonForTest(params: PlanParams) {
     pluginCatalogs,
     ...contextParams
   } = params;
-  return planAurotroneModelsJson({
+  return planMaxModelsJson({
     context: {
       ...contextParams,
       discoveryAuthConfig: params.discoveryAuthConfig ?? params.cfg,

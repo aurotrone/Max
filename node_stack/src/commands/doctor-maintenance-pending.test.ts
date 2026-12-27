@@ -11,13 +11,13 @@ import {
   databaseFixture,
   supportedVersions,
 } from "../state/database-preflight-fixtures.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_V26_SQL } from "../state/max-agent-schema-v25.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
   checkDoctorAgentDeletionJournalPending,
@@ -35,14 +35,14 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
   closeDatabases();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
 function capturePendingTrace() {
-  vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+  vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
   const lines: string[] = [];
   vi.spyOn(process.stderr, "write").mockImplementation((chunk: string | Uint8Array) => {
     lines.push(String(chunk));
@@ -109,19 +109,19 @@ describe("Doctor maintenance pending contract", () => {
 describe("legacy state directory check", () => {
   it("finds a pending move from path metadata without touching either root", () => {
     const home = tempDirs.make("doctor-pending-legacy-");
-    const legacy = path.join(home, ".aurotrone");
+    const legacy = path.join(home, ".max");
     fs.mkdirSync(path.join(legacy, "agents"), { recursive: true });
-    fs.writeFileSync(path.join(legacy, "aurotrone.json"), '{"gateway":{}}');
+    fs.writeFileSync(path.join(legacy, "max.json"), '{"gateway":{}}');
     const env = { HOME: home };
     const before = snapshotTree(home);
 
     expect(resolvePendingLegacyStateDirMigrationPaths({ env })).toEqual({
       source: legacy,
-      target: path.join(home, ".aurotrone"),
+      target: path.join(home, ".max"),
     });
     expect(snapshotTree(home)).toEqual(before);
 
-    fs.mkdirSync(path.join(home, ".aurotrone"));
+    fs.mkdirSync(path.join(home, ".max"));
     const moved = snapshotTree(home);
     expect(resolvePendingLegacyStateDirMigrationPaths({ env })).toBeUndefined();
     expect(snapshotTree(home)).toEqual(moved);
@@ -188,14 +188,14 @@ function holdOpen(pathname: string) {
 
 describe("database migrations check", () => {
   it("reports a pending agent schema migration as work until the step migrates it", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("doctor-pending-migrations-") };
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    const statePath = openAurotroneStateDatabase({ env }).path;
-    const agentPath = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/aurotrone-agent.sqlite");
+    const env = { MAX_STATE_DIR: tempDirs.make("doctor-pending-migrations-") };
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+    const statePath = openMaxStateDatabase({ env }).path;
+    const agentPath = path.join(env.MAX_STATE_DIR, "agents/main/agent/max-agent.sqlite");
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     {
       using legacy = new DatabaseSync(agentPath);
-      legacy.exec(AUROTRONE_AGENT_SCHEMA_V26_SQL);
+      legacy.exec(MAX_AGENT_SCHEMA_V26_SQL);
       legacy.exec("PRAGMA user_version = 26");
       legacy
         .prepare(
@@ -229,7 +229,7 @@ describe("database migrations check", () => {
     {
       using migrated = new DatabaseSync(agentPath, { readOnly: true });
       expect(migrated.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        AUROTRONE_AGENT_SCHEMA_VERSION,
+        MAX_AGENT_SCHEMA_VERSION,
       );
     }
 
@@ -246,26 +246,26 @@ describe("database migrations check", () => {
 
 describe("agent deletion journal check", () => {
   it("reports unusable journal history as work until Doctor quarantines it", async () => {
-    const env = { AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("doctor-pending-journal-")) };
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    const env = { MAX_STATE_DIR: fs.realpathSync(tempDirs.make("doctor-pending-journal-")) };
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
     const agentPath = createLegacyDatabaseFixture({
-      agentId: "aurotrone",
+      agentId: "max",
       env,
       eventsBySession: {},
     });
     beginAgentDeletionJournal(
       {
-        agentId: "aurotrone",
+        agentId: "max",
         operationId: "unusable-deletion",
         agentDir: path.dirname(agentPath),
-        workspaceDir: path.join(env.AUROTRONE_STATE_DIR, "workspace-aurotrone"),
-        sessionsDir: path.join(env.AUROTRONE_STATE_DIR, "agents", "aurotrone", "sessions"),
+        workspaceDir: path.join(env.MAX_STATE_DIR, "workspace-max"),
+        sessionsDir: path.join(env.MAX_STATE_DIR, "agents", "max", "sessions"),
         deleteFiles: false,
         databasePaths: [],
       },
       { env },
     );
-    const statePath = openAurotroneStateDatabase({ env }).path;
+    const statePath = openMaxStateDatabase({ env }).path;
     const cfg = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
     const preflight = await prepareDoctorDatabasePreflight({ cfg });
     const before = snapshotStores([statePath]);

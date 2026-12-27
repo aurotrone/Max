@@ -11,7 +11,7 @@ import {
   useTempStateDir,
   createAmbientVerifiedBinding,
   type MemoryImportStepParams,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -20,8 +20,8 @@ function createEngine(options: Parameters<typeof createChatEngine>[0] = {}) {
   return createChatEngine({ runAgentTurn: async () => null, ...options });
 }
 
-function prepareMemoryConfig(workspace: string): AurotroneConfig {
-  const config: AurotroneConfig = {
+function prepareMemoryConfig(workspace: string): MaxConfig {
+  const config: MaxConfig = {
     ...sharedVerifiedInferenceConfig,
     agents: { ...sharedVerifiedInferenceConfig.agents, defaults: { workspace } },
   };
@@ -34,7 +34,7 @@ it("refuses memory import before provider discovery when the default workspace i
   const engine = createEngine({ surface: "gateway" });
   const reply = await engine.handle("memory import");
   expect(reply.text).toContain("default agent workspace does not exist");
-  expect(reply.text).toContain("Finish onboarding first with `aurotrone onboard`");
+  expect(reply.text).toContain("Finish onboarding first with `max onboard`");
   expect(mocks.runSetupMemoryImportStep).not.toHaveBeenCalled();
   expect(mocks.writeWizardConfigFile).not.toHaveBeenCalled();
 });
@@ -97,7 +97,7 @@ it.each([
     if (kind === "audit-failure") {
       throw new Error("audit store is read-only");
     }
-    return "state/aurotrone.sqlite";
+    return "state/max.sqlite";
   });
   vi.spyOn(audit, "appendSystemAgentAuditEntry").mockImplementation(appendAuditEntry);
   vi.spyOn(hostedSetup, "runHostedMemoryImport").mockResolvedValueOnce(outcomes[kind]);

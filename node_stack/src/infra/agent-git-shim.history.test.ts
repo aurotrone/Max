@@ -334,14 +334,14 @@ it.skipIf(skipHistoryLock)("paces local bundle fetches without waiting on standa
         input: args.includes("--stdin") ? "HEAD\n" : "",
         env: {
           ...env,
-          GIT_TRACE2_ENV_VARS: "AUROTRONE_GIT_LOG_ACTIVE",
+          GIT_TRACE2_ENV_VARS: "MAX_GIT_LOG_ACTIVE",
           GIT_TRACE2_EVENT: trace,
         },
         encoding: "utf8",
       });
       expect(result.status, result.stderr).toBe(0);
       const events = await fs.readFile(trace, "utf8");
-      expect(events.includes("AUROTRONE_GIT_LOG_ACTIVE")).toBe(paced);
+      expect(events.includes("MAX_GIT_LOG_ACTIVE")).toBe(paced);
       expect(events.includes("core.packedGitLimit=256m")).toBe(paced);
       expect(events.includes("core.packedGitWindowSize=32m")).toBe(paced);
       expect(events.includes("--no-filter")).toBe(args.includes("--filter=blob:none"));
@@ -413,14 +413,14 @@ it.skipIf(skipHistoryLock)("paces absolute directory imports without registering
         input: args.includes("--stdin") ? `${tip}\n` : "",
         env: {
           ...env,
-          GIT_TRACE2_ENV_VARS: "AUROTRONE_GIT_LOG_ACTIVE",
+          GIT_TRACE2_ENV_VARS: "MAX_GIT_LOG_ACTIVE",
           GIT_TRACE2_EVENT: trace,
         },
         encoding: "utf8",
       });
       expect(result.status, result.stderr).toBe(0);
       const events = await fs.readFile(trace, "utf8");
-      expect(events.includes("AUROTRONE_GIT_LOG_ACTIVE")).toBe(!args.includes("--stdin"));
+      expect(events.includes("MAX_GIT_LOG_ACTIVE")).toBe(!args.includes("--stdin"));
       expect(git(linked, ["rev-parse", "FETCH_HEAD"])).toBe(`${tip}\n`);
       expect(await fs.readFile(config)).toEqual(before);
     }
@@ -512,13 +512,13 @@ it.skipIf(skipHistoryLock)("paces filtered fetches and date sorts without holdin
         input: input ?? "",
         env: {
           ...env,
-          GIT_TRACE2_ENV_VARS: "AUROTRONE_GIT_LOG_ACTIVE",
+          GIT_TRACE2_ENV_VARS: "MAX_GIT_LOG_ACTIVE",
           GIT_TRACE2_EVENT: trace,
         },
         encoding: "utf8",
       });
       expect(result.status, result.stderr).toBe(0);
-      expect((await fs.readFile(trace, "utf8")).includes("AUROTRONE_GIT_LOG_ACTIVE")).toBe(paced);
+      expect((await fs.readFile(trace, "utf8")).includes("MAX_GIT_LOG_ACTIVE")).toBe(paced);
       if (args.includes(remoteHead)) {
         expect(git(linked, ["rev-parse", "FETCH_HEAD"]).trim()).toBe(remoteHead);
       }
@@ -580,12 +580,12 @@ if ${probe} 3<${quoteCliArg(path.join(base, ".git"))}; then echo free; else echo
     ] as const) {
       const trace = path.join(root, name + ".json");
       const invalid = await invoke(["switch", "-c", name, start], linked, {
-        GIT_TRACE2_ENV_VARS: "AUROTRONE_GIT_LOG_ACTIVE",
+        GIT_TRACE2_ENV_VARS: "MAX_GIT_LOG_ACTIVE",
         GIT_TRACE2_EVENT: trace,
       });
       expect(invalid.code).not.toBe(0);
       expect(invalid.stderr).toContain(error);
-      expect(await fs.readFile(trace, "utf8")).not.toContain("AUROTRONE_GIT_LOG_ACTIVE");
+      expect(await fs.readFile(trace, "utf8")).not.toContain("MAX_GIT_LOG_ACTIVE");
     }
     await check(["switch", "-C", "attached", head], "free");
     git(linked, ["switch", "--detach", parent]);
@@ -643,7 +643,7 @@ it.skipIf(process.platform === "win32").each([
       const args = operation === "merge" ? ["merge", "--no-ff", "--no-commit"] : ["rebase"];
       const result = await invoke([...fixtureAuthor, ...args, upstream], linked, {
         GIT_TRACE2_EVENT: trace,
-        GIT_TRACE2_ENV_VARS: "AUROTRONE_GIT_LOG_ACTIVE",
+        GIT_TRACE2_ENV_VARS: "MAX_GIT_LOG_ACTIVE",
       });
       expect(result.code, result.stderr).toBe(0);
       if (operation === "merge") {
@@ -664,7 +664,7 @@ it.skipIf(process.platform === "win32").each([
       }
       const events = await fs.readFile(trace, "utf8");
       if (!skipHistoryLock) {
-        expect(events.includes("AUROTRONE_GIT_LOG_ACTIVE")).toBe(remoteFile);
+        expect(events.includes("MAX_GIT_LOG_ACTIVE")).toBe(remoteFile);
       }
       expect(events.includes("--exclude-promisor-objects")).toBe(false);
     }),

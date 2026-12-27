@@ -1,19 +1,19 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { expectObjectFields } from "../../test-utils/mock-call-assertions.js";
 import { makeIsolatedAgentJobFixture, makeIsolatedAgentParamsFixture } from "./job-fixtures.js";
 import * as harness from "./run.test-harness.js";
@@ -26,17 +26,17 @@ const { prepareCronRunContext } = await import("./run-prepare-context.js");
 const { beginCronPreparationEffect } = await import("./run-session-state.js");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 function openTestDatabase() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-cron-session-"));
-  return openAurotroneAgentDatabase({ agentId: "main", env: process.env });
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-cron-session-"));
+  return openMaxAgentDatabase({ agentId: "main", env: process.env });
 }
 function prepareRun(storePath: string, sessionKey = "cron:test-job", job = {}) {
   return prepareCronRunContext({
@@ -207,7 +207,7 @@ describe("cron session preparation", () => {
       thinkingLevel: "high",
       skillsSnapshot: { prompt: "source prompt", skills: [] },
     };
-    runAurotroneAgentWriteTransaction((current) => {
+    runMaxAgentWriteTransaction((current) => {
       writeSessionEntry(current, targetKey, target);
       writeSessionEntry(current, sourceKey, source);
       writeSessionEntry(current, "agent:main:unrelated", {

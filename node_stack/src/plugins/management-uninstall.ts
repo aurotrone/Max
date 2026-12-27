@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { ok, err, type Result } from "@aurotrone/normalization-core/result";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { expectDefined } from "@max/normalization-core/expect";
+import { ok, err, type Result } from "@max/normalization-core/result";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import {
   assertConfigWriteAllowedInCurrentMode,
@@ -9,7 +9,7 @@ import {
 } from "../config/config.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { transformConfigFileWithRetry } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { withConfigWriteLock } from "../config/write-lock.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
@@ -87,7 +87,7 @@ export type PreparedPluginUninstall = {
   channelIds: string[] | undefined;
   mcpOAuthEndpoints: PluginMcpOAuthEndpoint[];
   plan: Extract<ReturnType<typeof planPluginUninstall>, { ok: true }>;
-  planForConfig: (config: AurotroneConfig) => ReturnType<typeof planPluginUninstall>;
+  planForConfig: (config: MaxConfig) => ReturnType<typeof planPluginUninstall>;
 };
 
 type PluginUninstallOutcome = Pick<
@@ -213,7 +213,7 @@ export async function preparePluginUninstall(
     (id) => plugins.find((entry) => entry.id === id)?.source ?? [],
   );
   const extensionsDir = resolveDefaultPluginExtensionsDir(cli ? undefined : env);
-  const planForConfig = (source: AurotroneConfig) =>
+  const planForConfig = (source: MaxConfig) =>
     planPluginUninstall(
       recordPluginPackageUninstallPlan(
         {
@@ -309,7 +309,7 @@ export async function uninstallPluginWithPolicy(
           prepared.plan.runtimePluginIds.some((id) => id !== params.pluginId))
       ) {
         throw new ManagedPluginLifecycleError(
-          `Uninstall would remove plugins outside the approved target. Review the package with aurotrone plugins uninstall ${prepared.pluginId} --dry-run.`,
+          `Uninstall would remove plugins outside the approved target. Review the package with max plugins uninstall ${prepared.pluginId} --dry-run.`,
         );
       }
       await params.onPreview?.(prepared);

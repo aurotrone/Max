@@ -1,35 +1,35 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
 import type {
-  AurotronePluginToolContext,
+  MaxPluginToolContext,
   ProviderFailoverErrorContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   applyProviderManifestModelDefaults,
   type ProviderCatalogContext,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import {
   buildProviderReplayFamilyHooks,
   type ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { defaultToolStreamExtraParams } from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-model-shared";
+import { defaultToolStreamExtraParams } from "max/plugin-sdk/provider-stream-shared";
 import {
   buildUsageHttpErrorSnapshot,
   clampPercent,
   fetchJson,
   type ProviderUsageBilling,
   type UsageWindow,
-} from "aurotrone/plugin-sdk/provider-usage";
-import { jsonResult } from "aurotrone/plugin-sdk/provider-web-search";
+} from "max/plugin-sdk/provider-usage";
+import { jsonResult } from "max/plugin-sdk/provider-web-search";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildMissingCodeExecutionApiKeyPayload,
   createCodeExecutionToolDefinition,
@@ -241,7 +241,7 @@ function classifyXaiFailoverReason({
 }
 
 function isCodeExecutionEnabled(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   auth?: XaiToolAuthContext,
 ): boolean {
   return resolveCodeExecutionEnabled({
@@ -252,7 +252,7 @@ function isCodeExecutionEnabled(
   });
 }
 
-function isXSearchEnabled(config: AurotroneConfig | undefined, auth?: XaiToolAuthContext): boolean {
+function isXSearchEnabled(config: MaxConfig | undefined, auth?: XaiToolAuthContext): boolean {
   const resolved = resolveEffectiveXSearchConfig(config);
   if (resolved?.enabled === false) {
     return false;
@@ -272,9 +272,9 @@ function shouldExposeXaiBilledTool(params: {
 }
 
 function canExposeXaiBilledTool(
-  ctx: AurotronePluginToolContext,
-  readConfig: (config: AurotroneConfig | undefined) => { enabled?: unknown } | undefined,
-  isEnabled: (config: AurotroneConfig | undefined, auth?: XaiToolAuthContext) => boolean,
+  ctx: MaxPluginToolContext,
+  readConfig: (config: MaxConfig | undefined) => { enabled?: unknown } | undefined,
+  isEnabled: (config: MaxConfig | undefined, auth?: XaiToolAuthContext) => boolean,
 ): boolean {
   const effectiveConfig = ctx.runtimeConfig ?? ctx.config;
   const enabled = readConfig(effectiveConfig)?.enabled;
@@ -284,7 +284,7 @@ function canExposeXaiBilledTool(
   );
 }
 
-function createLazyCodeExecutionTool(ctx: AurotronePluginToolContext) {
+function createLazyCodeExecutionTool(ctx: MaxPluginToolContext) {
   if (!canExposeXaiBilledTool(ctx, readPluginCodeExecutionConfig, isCodeExecutionEnabled)) {
     return null;
   }
@@ -305,7 +305,7 @@ function createLazyCodeExecutionTool(ctx: AurotronePluginToolContext) {
   );
 }
 
-function canExposeXSearchWithSubscription(ctx: AurotronePluginToolContext): boolean {
+function canExposeXSearchWithSubscription(ctx: MaxPluginToolContext): boolean {
   const enabled = resolveEffectiveXSearchConfig(ctx.runtimeConfig ?? ctx.config)?.enabled;
   return (
     Boolean(ctx.activeModel?.provider?.trim()) &&
@@ -314,7 +314,7 @@ function canExposeXSearchWithSubscription(ctx: AurotronePluginToolContext): bool
   );
 }
 
-function createLazyXSearchTool(ctx: AurotronePluginToolContext) {
+function createLazyXSearchTool(ctx: MaxPluginToolContext) {
   const subscriptionOnly = !canExposeXaiBilledTool(
     ctx,
     resolveEffectiveXSearchConfig,
@@ -390,7 +390,7 @@ export default defineSingleProviderPluginEntry({
           return null;
         }
         const { resolveApiKeyForProvider } =
-          await import("aurotrone/plugin-sdk/provider-auth-runtime");
+          await import("max/plugin-sdk/provider-auth-runtime");
         const grokProxy = isXaiGrokProxyBaseUrl(
           ctx.config.models?.providers?.[PROVIDER_ID]?.baseUrl,
         );

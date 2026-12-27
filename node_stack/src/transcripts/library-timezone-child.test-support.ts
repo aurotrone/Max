@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { listTranscriptLibrary } from "./library.js";
 import { transcriptLibrarySession as session } from "./library.store.test-support.js";
 import { TranscriptsStore, transcriptSessionSelector } from "./store.js";
@@ -67,6 +67,6 @@ try {
     title: "Updated after timezone change",
   });
 } finally {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }

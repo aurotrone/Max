@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readPluginInlineViewBlock } from "../../../../src/shared/plugin-inline-view.js";
 import { readToolStreamCanvasPreview } from "../../lib/chat/tool-cards.ts";
 import { liveToolDisplays } from "../../lib/chat/tool-live-output.ts";
@@ -58,22 +58,22 @@ export function refreshToolStreamMessage(entry: ToolStreamEntry) {
     ...(entry.activity ? { activity: entry.activity } : {}),
     content,
     timestamp: entry.startedAt,
-    __aurotroneToolStreamLive: true,
+    __maxToolStreamLive: true,
     ...(entry.widgetInputPreview
       ? {
-          __aurotroneWidgetInputPreview: {
+          __maxWidgetInputPreview: {
             ...entry.widgetInputPreview,
             identity: buildToolStreamIdentity(entry.runId, entry.toolCallId),
           },
         }
       : {}),
-    ...(entry.widgetInputCompleted ? { __aurotroneWidgetInputCompleted: true } : {}),
-    __aurotroneToolStreamResultReceived: entry.resultReceived === true,
-    __aurotroneToolStreamItemEnded: itemEnded === true,
-    ...(running && entry.liveOutput ? { __aurotroneToolStreamLiveOutput: entry.liveOutput } : {}),
-    ...(running && entry.liveDiffStat ? { __aurotroneToolStreamDiffStat: entry.liveDiffStat } : {}),
-    __aurotroneToolStreamReceivedAt: entry.receivedAt,
-    ...(entry.afterUserSendId ? { aurotroneToolStreamAfterSendId: entry.afterUserSendId } : {}),
+    ...(entry.widgetInputCompleted ? { __maxWidgetInputCompleted: true } : {}),
+    __maxToolStreamResultReceived: entry.resultReceived === true,
+    __maxToolStreamItemEnded: itemEnded === true,
+    ...(running && entry.liveOutput ? { __maxToolStreamLiveOutput: entry.liveOutput } : {}),
+    ...(running && entry.liveDiffStat ? { __maxToolStreamDiffStat: entry.liveDiffStat } : {}),
+    __maxToolStreamReceivedAt: entry.receivedAt,
+    ...(entry.afterUserSendId ? { maxToolStreamAfterSendId: entry.afterUserSendId } : {}),
   };
   if (running) {
     liveToolDisplays.set(entry.message, { outputText: entry.output, liveOutput: entry.liveOutput });

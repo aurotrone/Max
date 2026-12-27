@@ -8,7 +8,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withOperatorToolGatewayAuthority } from "../gateway/server-plugin-in-process-dispatch.js";
 import { createSyntheticPluginRuntimeClient } from "../gateway/server-plugin-runtime-client.js";
 import * as currentPluginMetadata from "../plugins/current-plugin-metadata-state.js";
@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 type Host = ReturnType<typeof registered>;
-type LlmPolicy = NonNullable<NonNullable<AurotroneConfig["plugins"]>["entries"]>[string]["llm"];
+type LlmPolicy = NonNullable<NonNullable<MaxConfig["plugins"]>["entries"]>[string]["llm"];
 const spyHost = (isReady?: () => boolean, providerId?: string) => {
   const evaluate = vi.fn<DecisionProviderV1["evaluate"]>(async () => answer);
   return { ...registered(evaluate, isReady, providerId), evaluate };
@@ -48,7 +48,7 @@ const expectState = (host: Host, state: Partial<ReturnType<typeof inspect>>, cfg
 };
 const reload = (host: Host, changed = [host.record.id]) =>
   prepareDecisionProviderReload(host.registry, new Set(changed));
-const policyConfig = (llm: LlmPolicy, agents = config.agents): AurotroneConfig => ({
+const policyConfig = (llm: LlmPolicy, agents = config.agents): MaxConfig => ({
   agents,
   plugins: { entries: { owner: { llm } } },
 });
@@ -304,7 +304,7 @@ describe("registered decision capability", () => {
         .spyOn(currentPluginMetadata, "getProcessGatewayPluginMetadataSnapshot")
         .mockReturnValue(metadata);
       onTestFinished(() => snapshot.mockRestore());
-      const selected: AurotroneConfig = {
+      const selected: MaxConfig = {
         agents: {
           entries: { main: {} },
           defaults: { model: "fixture/permitted", decisionModel: `fixture/${model}` },
@@ -394,7 +394,7 @@ describe("registered decision capability", () => {
       });
       return answer;
     });
-    const selected: AurotroneConfig = {
+    const selected: MaxConfig = {
       agents: {
         entries: {
           first: { decisionModel: "fixture/first-v1" },

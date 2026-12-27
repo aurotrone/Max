@@ -5,7 +5,7 @@ description: "Pin directory identities, fsync publication metadata, and durably 
 
 # Directory durability
 
-`@aurotrone/fs-safe/durability` provides the directory side of crash-safe file
+`@max/fs-safe/durability` provides the directory side of crash-safe file
 publication. Flushing a file does not guarantee that its containing directory
 entry reached storage; callers that promise durable create, link, rename, or
 unlink operations must also synchronize the affected directory.
@@ -14,7 +14,7 @@ unlink operations must also synchronize the affected directory.
 import {
   ensureDurableDirectory,
   pinDirectory,
-} from "@aurotrone/fs-safe/durability";
+} from "@max/fs-safe/durability";
 
 const repository = await ensureDurableDirectory({
   directoryPath: "/srv/backups/sqlite",
@@ -101,7 +101,7 @@ fractional timestamps and the private exact device/inode identity.
 
 ```ts
 import { lstatSync, realpathSync, type BigIntStats } from "node:fs";
-import { syncDirectorySync, type DirectoryReceipt } from "@aurotrone/fs-safe/durability";
+import { syncDirectorySync, type DirectoryReceipt } from "@max/fs-safe/durability";
 
 const directoryPath = "/srv/backups/sqlite";
 const receipt: DirectoryReceipt<BigIntStats> = {
@@ -182,8 +182,8 @@ sync fails, keeping that complete file is more useful than conditionally
 deleting it by pathname:
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { publishFileExclusive } from "@aurotrone/fs-safe/durability";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { publishFileExclusive } from "@max/fs-safe/durability";
 
 try {
   const result = await publishFileExclusive({
@@ -292,7 +292,7 @@ keep ownership of the handle:
 
 ```ts
 import { open } from "node:fs/promises";
-import { sha256File } from "@aurotrone/fs-safe/durability";
+import { sha256File } from "@max/fs-safe/durability";
 
 const snapshot = await open(stagedArchive, "r");
 try {
@@ -366,7 +366,7 @@ These checks do not provide ancestor confinement or a snapshot of concurrent edi
 
 ```ts
 import { closeSync, openSync } from "node:fs";
-import { sha256FileSync } from "@aurotrone/fs-safe/durability";
+import { sha256FileSync } from "@max/fs-safe/durability";
 
 const fd = openSync(stagedArchive, "r");
 try {

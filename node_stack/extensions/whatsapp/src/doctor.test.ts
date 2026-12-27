@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor.js";
 
 function normalize(
-  whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"],
-  cfg: AurotroneConfig = {},
+  whatsapp: NonNullable<MaxConfig["channels"]>["whatsapp"],
+  cfg: MaxConfig = {},
 ) {
   return normalizeCompatibilityConfig({ cfg: { ...cfg, channels: { whatsapp } } });
 }

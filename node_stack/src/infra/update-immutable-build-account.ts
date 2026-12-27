@@ -6,7 +6,7 @@ import { statIfExists } from "./path-existence.js";
 import type { ImmutableInstallDescriptor } from "./update-immutable-install-schema.js";
 import { readImmutableService } from "./update-immutable-service.js";
 
-const provisioning = "https://docs.aurotrone.ai/cli/update#immutable-release-installations";
+const provisioning = "https://docs.max.ai/cli/update#immutable-release-installations";
 
 export async function resolveImmutableOperatorBuildAccount(descriptor: ImmutableInstallDescriptor) {
   if (process.geteuid?.() !== 0) {
@@ -81,6 +81,6 @@ export async function resolveImmutableOperatorBuildAccount(descriptor: Immutable
     }
   }
   throw new Error(
-    `No non-root immutable build owner could be determined; no changes were made. Run aurotrone update as the service user, or provision the isolated build account: ${provisioning}.`,
+    `No non-root immutable build owner could be determined; no changes were made. Run max update as the service user, or provision the isolated build account: ${provisioning}.`,
   );
 }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Message } from "grammy/types";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { TelegramMediaKind } from "./bot/body-helpers.js";
 import type { StickerMetadata } from "./bot/types.js";
 import type {

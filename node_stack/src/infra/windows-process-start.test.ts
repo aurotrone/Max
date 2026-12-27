@@ -1,5 +1,5 @@
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
-import type { ProcessSnapshot } from "@aurotrone/proc-safe/inspect";
+import { ProcSafeError } from "@max/proc-safe/errors";
+import type { ProcessSnapshot } from "@max/proc-safe/inspect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 
@@ -9,20 +9,20 @@ const { list, identity, spawn, pin } = vi.hoisted(() => ({
   spawn: vi.fn(),
   pin: vi.fn(),
 }));
-vi.mock("@aurotrone/proc-safe/windows-job", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/windows-job")>()),
+vi.mock("@max/proc-safe/windows-job", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/windows-job")>()),
   PinnedProcess: { open: pin },
 }));
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   spawnSync: spawn,
 }));
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
   readProcessIdentity: identity,
 }));
-vi.mock("@aurotrone/proc-safe/inspect", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/inspect")>()),
+vi.mock("@max/proc-safe/inspect", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/inspect")>()),
   listProcesses: list,
 }));
 import { readSameNamespaceProcessOwnerStatus } from "./state-lease-process-owner.js";

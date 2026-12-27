@@ -9,17 +9,17 @@ assert(
   fs.existsSync("/.dockerenv") || fs.existsSync("/run/.containerenv"),
   "requires an isolated container",
 );
-const sourceRoot = "/tmp/aurotrone-release-fixtures";
+const sourceRoot = "/tmp/max-release-fixtures";
 const source = JSON.parse(fs.readFileSync(path.join(sourceRoot, "downgrade-source.json"), "utf8"));
 assert(source.selected, "downgrade was not selected by the schema/migration diff");
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-assert(artifacts && process.env.AUROTRONE_CURRENT_PACKAGE_TGZ, "missing release artifacts");
-// aurotrone-temp-dir: allow isolated container owns the complete fixture until removal.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-schema-downgrade-"));
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+assert(artifacts && process.env.MAX_CURRENT_PACKAGE_TGZ, "missing release artifacts");
+// max-temp-dir: allow isolated container owns the complete fixture until removal.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-schema-downgrade-"));
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
     ([key]) =>
-      !key.startsWith("AUROTRONE_") &&
+      !key.startsWith("MAX_") &&
       !/^npm_config_/iu.test(key) &&
       !["NODE_OPTIONS", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR"].includes(key),
   ),
@@ -27,9 +27,9 @@ const env = Object.fromEntries(
 Object.assign(env, {
   HOME: path.join(root, "install-home"),
   CI: "true",
-  AUROTRONE_NO_PROMPT: "1",
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
+  MAX_NO_PROMPT: "1",
+  MAX_NO_ONBOARD: "1",
+  MAX_DISABLE_BONJOUR: "1",
 });
 fs.mkdirSync(env.HOME, { recursive: true });
 fs.mkdirSync(artifacts, { recursive: true });
@@ -55,9 +55,9 @@ execFileSync(
   { env, stdio: "inherit", timeout: 300_000 },
 );
 await runSchemaDowngrade({
-  previousRoot: path.join(previousPrefix, "lib", "node_modules", "aurotrone"),
+  previousRoot: path.join(previousPrefix, "lib", "node_modules", "max"),
   previousPrefix,
-  candidateTarball: process.env.AUROTRONE_CURRENT_PACKAGE_TGZ,
+  candidateTarball: process.env.MAX_CURRENT_PACKAGE_TGZ,
   previousBuild: source.previousBuild,
   candidateBuild: source.candidateBuild,
   npmCache,

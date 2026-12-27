@@ -1,18 +1,18 @@
 import type { NamedProviderConfig, ProviderModelConfig } from "@microsoft/copilot-sdk";
-import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth";
-import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isNonSecretApiKeyMarker } from "max/plugin-sdk/provider-auth";
+import { isBlockedHostnameOrIp } from "max/plugin-sdk/ssrf-runtime";
 import {
   filterStringRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { tokenFingerprint } from "./auth-bridge.js";
 
 const COPILOT_BYOK_PROVIDER_ERROR =
   "[copilot-attempt] BYOK requires an OpenAI-compatible or Anthropic model api and a non-empty baseUrl";
 const COPILOT_BYOK_TRANSPORT_POLICY_ERROR =
-  "[copilot-attempt] BYOK does not support Aurotrone provider request proxy, TLS, or private-network policy overrides";
+  "[copilot-attempt] BYOK does not support Max provider request proxy, TLS, or private-network policy overrides";
 const COPILOT_BYOK_ENDPOINT_POLICY_ERROR =
-  "[copilot-attempt] BYOK endpoint is blocked by Aurotrone SSRF policy";
+  "[copilot-attempt] BYOK endpoint is blocked by Max SSRF policy";
 
 const CREDENTIAL_QUERY_PARAM_NAMES = new Set([
   "accesstoken",
@@ -100,7 +100,7 @@ export function resolveCopilotProvider(params: {
   const usePreparedRequestAuth =
     requestAuthMode !== undefined && requestAuthMode !== "provider-default";
   const providerConfig: NamedProviderConfig = {
-    name: "aurotrone",
+    name: "max",
     type: provider.type,
     ...(provider.wireApi ? { wireApi: provider.wireApi } : {}),
     baseUrl: provider.baseUrl,

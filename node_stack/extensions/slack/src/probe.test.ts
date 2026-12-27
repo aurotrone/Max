@@ -33,17 +33,17 @@ describe("probeSlack", () => {
       ok: true,
       user_id: "U123",
       bot_id: "B123",
-      user: "aurotrone-bot",
+      user: "max-bot",
       team_id: "T123",
-      team: "Aurotrone",
+      team: "Max",
     });
 
     await expect(probeSlack("xoxb-test", 2500)).resolves.toEqual({
       ok: true,
       status: 200,
       elapsedMs: 45,
-      bot: { id: "U123", name: "aurotrone-bot" },
-      team: { id: "T123", name: "Aurotrone" },
+      bot: { id: "U123", name: "max-bot" },
+      team: { id: "T123", name: "Max" },
     });
     expect(createSlackReadClientMock).toHaveBeenCalledWith(
       "xoxb-test",
@@ -64,7 +64,7 @@ describe("probeSlack", () => {
       user_id: "UUSER",
       user: "human-installer",
       team_id: "T123",
-      team: "Aurotrone",
+      team: "Max",
     });
 
     await expect(probeSlack("xoxp-user-token", 2500, { accountId: "work" })).resolves.toMatchObject(
@@ -82,13 +82,13 @@ describe("probeSlack", () => {
       user_id: "UUSER",
       user: "test-human",
       team_id: "T123",
-      team: "Aurotrone",
+      team: "Max",
     });
 
     await expect(probeSlack("test-user-token", 2500, { identity: "user" })).resolves.toMatchObject({
       ok: true,
       user: { id: "UUSER", name: "test-human" },
-      team: { id: "T123", name: "Aurotrone" },
+      team: { id: "T123", name: "Max" },
     });
   });
 

@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { WebhookTarget } from "./monitor-types.js";
 import type { GoogleChatEvent } from "./types.js";
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   ingressStop: vi.fn(async () => undefined),
   registerTarget: vi.fn((_target: WebhookTarget) => vi.fn()),
   ingressFactory: vi.fn<(params: IngressOptions) => void>(),
-  runTurn: vi.fn<(params: { adapter: { resolveTurn: () => { cfg: AurotroneConfig } } }) => void>(),
+  runTurn: vi.fn<(params: { adapter: { resolveTurn: () => { cfg: MaxConfig } } }) => void>(),
 }));
 
 // mock-isolation: Lifecycle tests own ingress start/stop and dispatch without a live channel queue.

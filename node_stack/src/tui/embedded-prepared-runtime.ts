@@ -1,10 +1,10 @@
 import { refreshPreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export class EmbeddedPreparedModelRuntimeHost {
   private ready: Promise<void> = Promise.resolve();
 
-  publish(config: AurotroneConfig): void {
+  publish(config: MaxConfig): void {
     this.ready = refreshPreparedModelRuntimeSnapshots(config);
     void this.ready.catch(() => undefined);
   }

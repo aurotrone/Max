@@ -2,9 +2,9 @@ import {
   implicitMentionKindWhen,
   matchesMentionWithExplicit,
   normalizeMentionText,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { findCodeRegions, isInsideCode } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/channel-inbound";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { findCodeRegions, isInsideCode } from "max/plugin-sdk/text-chunking";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import type { DiscordChannelInfo } from "./message-channel-info.js";
 

@@ -1,4 +1,4 @@
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import { buildGoogleProvider } from "./provider-registration.js";
@@ -100,7 +100,7 @@ describe("Google continuation through managed HTTP", () => {
       keepBodyOpen = false,
       stopReason = "length",
     } = testCase;
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
     const requests: Record<"method" | "url" | "key", string | undefined>[] = [];
     const bodyClosed = Promise.withResolvers<void>();
     await withServer(

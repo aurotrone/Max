@@ -46,17 +46,17 @@ function sparseGuard(
   args = ["-p", "test/tsconfig/tsconfig.core.test.json"],
 ) {
   return getSparseTsgoGuardError(args, {
-    cwd: options?.cwd ?? createTempDir("aurotrone-run-tsgo-"),
+    cwd: options?.cwd ?? createTempDir("max-run-tsgo-"),
     isSparseCheckoutEnabled: () => true,
     ...options,
   });
 }
 
 it("selects the compiler from the supplied environment instead of the ambient environment", async () => {
-  vi.stubEnv("AUROTRONE_TYPECHECKER", "invalid-ambient-compiler");
+  vi.stubEnv("MAX_TYPECHECKER", "invalid-ambient-compiler");
   const command = await prepareTsgoCommand(["--version"], {
     ...process.env,
-    AUROTRONE_TYPECHECKER: "tsgo",
+    MAX_TYPECHECKER: "tsgo",
   });
   expect(command?.bin).toBe(resolveRepoToolBinPath("tsgo"));
 });
@@ -115,7 +115,7 @@ describe("run-tsgo sparse guard", () => {
   });
 
   it("rejects package-test sparse worktrees missing inherited declaration roots", () => {
-    const cwd = createTempDir("aurotrone-run-tsgo-");
+    const cwd = createTempDir("max-run-tsgo-");
 
     expect(
       getSparseTsgoGuardError(["-p", "test/tsconfig/tsconfig.test.packages.json"], {
@@ -133,7 +133,7 @@ describe("run-tsgo sparse guard", () => {
   });
 
   it("rejects sparse core worktrees that include only selected ui and package files", () => {
-    const cwd = createTempDir("aurotrone-run-tsgo-");
+    const cwd = createTempDir("max-run-tsgo-");
     const files = ["packages/one.ts", "ui/config/one.ts", "ui/src/one.ts"];
     for (const file of files) {
       write(cwd, file, "");
@@ -158,12 +158,12 @@ describe("run-tsgo sparse guard", () => {
   });
 
   it("recognizes the check:changed sparse-skip env", () => {
-    expect(shouldSkipSparseTsgoGuardError({ AUROTRONE_TSGO_SPARSE_SKIP: "1" })).toBe(true);
-    expect(shouldSkipSparseTsgoGuardError({ AUROTRONE_TSGO_SPARSE_SKIP: "true" })).toBe(true);
-    expect(shouldSkipSparseTsgoGuardError({ AUROTRONE_TSGO_SPARSE_SKIP: "0" })).toBe(false);
+    expect(shouldSkipSparseTsgoGuardError({ MAX_TSGO_SPARSE_SKIP: "1" })).toBe(true);
+    expect(shouldSkipSparseTsgoGuardError({ MAX_TSGO_SPARSE_SKIP: "true" })).toBe(true);
+    expect(shouldSkipSparseTsgoGuardError({ MAX_TSGO_SPARSE_SKIP: "0" })).toBe(false);
     expect(createSparseTsgoSkipEnv({ PATH: "/usr/bin" })).toStrictEqual({
       PATH: "/usr/bin",
-      AUROTRONE_TSGO_SPARSE_SKIP: "1",
+      MAX_TSGO_SPARSE_SKIP: "1",
     });
   });
 });
@@ -179,11 +179,11 @@ describe.skipIf(process.platform === "win32")("run-tsgo watchdog", () => {
 
   it("keeps the watchdog opt-in", () => {
     expect(resolveTsgoTimeoutMs({})).toBeUndefined();
-    expect(resolveTsgoTimeoutMs({ AUROTRONE_TSGO_TIMEOUT_MS: "  " })).toBeUndefined();
-    expect(resolveTsgoTimeoutMs({ AUROTRONE_TSGO_TIMEOUT_MS: "30000" })).toBe(30_000);
+    expect(resolveTsgoTimeoutMs({ MAX_TSGO_TIMEOUT_MS: "  " })).toBeUndefined();
+    expect(resolveTsgoTimeoutMs({ MAX_TSGO_TIMEOUT_MS: "30000" })).toBe(30_000);
   });
 
-  function writeFakeTsgo(body: string, cwd = createTempDir("aurotrone-run-tsgo-watchdog-")) {
+  function writeFakeTsgo(body: string, cwd = createTempDir("max-run-tsgo-watchdog-")) {
     if (!fs.existsSync(path.join(cwd, "package.json"))) {
       write(cwd, "package.json", '{"private":true}\n');
     }
@@ -243,9 +243,9 @@ describe.skipIf(process.platform === "win32")("run-tsgo watchdog", () => {
   ) {
     const env = {
       ...process.env,
-      AUROTRONE_TSGO_TIMEOUT_MS: timeoutMs,
-      AUROTRONE_CI_STATIC_EVIDENCE: "1",
-      AUROTRONE_TSGO_METRICS_DIR: undefined,
+      MAX_TSGO_TIMEOUT_MS: timeoutMs,
+      MAX_CI_STATIC_EVIDENCE: "1",
+      MAX_TSGO_METRICS_DIR: undefined,
     };
     try {
       return spawnTsgo(cwd, ["-p", "tsconfig.extensions.json"], withSupervisorClock(cwd, env));
@@ -258,7 +258,7 @@ describe.skipIf(process.platform === "win32")("run-tsgo watchdog", () => {
   it("rejects and drains compiler descendants left after a successful leader exit", async ({
     signal,
   }) => {
-    const cwd = createTempDir("aurotrone-run-tsgo-lingering-");
+    const cwd = createTempDir("max-run-tsgo-lingering-");
     const descendantPidPath = path.join(cwd, "descendant.pid");
     writeFakeTsgo(
       `#!/usr/bin/env node
@@ -307,7 +307,7 @@ child.once("message", () => process.exit(0));
     }
   }, 30_000);
 
-  it("explains a rejected AUROTRONE_TSGO_TIMEOUT_MS of 0 instead of crashing", () => {
+  it("explains a rejected MAX_TSGO_TIMEOUT_MS of 0 instead of crashing", () => {
     const cwd = writeFakeTsgo("#!/bin/sh\nexit 0\n");
     const result = runFakeTsgo(cwd, "0");
 
@@ -366,7 +366,7 @@ ${fixtureReceiptClientSource(receipts.endpoint)}
 for (const signal of ["SIGTERM", "SIGHUP", "SIGINT"]) process.on(signal, () => {});
 fs.writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
 sendReceipt(${JSON.stringify(pidFile)}, "ready");
-${phase === "spawn" ? 'fs.writeSync(Number(process.env.AUROTRONE_TEST_TSGO_READY_FD), "R");' : ""}
+${phase === "spawn" ? 'fs.writeSync(Number(process.env.MAX_TEST_TSGO_READY_FD), "R");' : ""}
 setInterval(() => {}, 1000);
 `,
           cwd,
@@ -387,7 +387,7 @@ childProcess.spawn = (...args) => {
     const options = args[2];
     const child = spawn(args[0], args[1], {
       ...options,
-      env: { ...options.env, AUROTRONE_TEST_TSGO_READY_FD: String(options.stdio.length) },
+      env: { ...options.env, MAX_TEST_TSGO_READY_FD: String(options.stdio.length) },
       stdio: [...options.stdio, ready],
     });
     const receipt = Buffer.alloc(1);
@@ -550,7 +550,7 @@ function createLinkedCheckoutFixture() {
 }
 
 function linkCheckoutTools(root: string) {
-  for (const name of ["tsx", "@aurotrone/fs-safe"]) {
+  for (const name of ["tsx", "@max/fs-safe"]) {
     const target = path.join(root, "node_modules", name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.symlinkSync(path.join(sourceRoot, "node_modules", name), target, "junction");
@@ -602,7 +602,7 @@ process.exitCode = result.status ?? 1;
     const cwd = path.join(root, "src");
     const result = runTsgoEntry(root, ["-p", "tsconfig.json"], {
       cwd,
-      env: { ...process.env, AUROTRONE_CI_STATIC_EVIDENCE: "1" },
+      env: { ...process.env, MAX_CI_STATIC_EVIDENCE: "1" },
     });
     const selected: { cwd: string; args: string[] } = JSON.parse(
       fs.readFileSync(selectionPath, "utf8"),
@@ -651,7 +651,7 @@ process.exitCode = result.status ?? 1;
     write(primary, "tsconfig.core.json", JSON.stringify({ files: ["entry.ts"] }));
     write(primary, "entry.ts", "export {};\n");
     const result = runTsgoEntry(primary, ["-p", "tsconfig.core.json", "--showConfig"], {
-      env: { ...process.env, AUROTRONE_TYPECHECKER: "tsgo", AUROTRONE_CI_STATIC_EVIDENCE: "0" },
+      env: { ...process.env, MAX_TYPECHECKER: "tsgo", MAX_CI_STATIC_EVIDENCE: "0" },
     });
     expect(result.stdout).toContain("entry.ts");
   }, 30_000);
@@ -668,10 +668,10 @@ process.exitCode = result.status ?? 1;
         "--tsBuildInfoFile",
         ".artifacts/should-not-exist.tsbuildinfo",
       ],
-      { env: { ...process.env, AUROTRONE_TSGO_SPARSE_SKIP: "1", AUROTRONE_CI_STATIC_EVIDENCE: "1" } },
+      { env: { ...process.env, MAX_TSGO_SPARSE_SKIP: "1", MAX_CI_STATIC_EVIDENCE: "1" } },
     );
     expect(result.stderr).toContain("skipping sparse-missing project");
-    expect(result.stderr).toContain("AUROTRONE_TSGO_SPARSE_SKIP=1");
+    expect(result.stderr).toContain("MAX_TSGO_SPARSE_SKIP=1");
     expect(result.stdout).not.toContain("[ci-static:tsgo:");
     expect(
       fs.lstatSync(path.join(root, "node_modules"), { throwIfNoEntry: false }),

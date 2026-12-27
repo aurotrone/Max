@@ -1,5 +1,5 @@
 ---
-summary: "Adds Kimi, Kimi Code, Kimi Coding model provider support to Aurotrone."
+summary: "Adds Kimi, Kimi Code, Kimi Coding model provider support to Max."
 read_when:
   - You are installing, configuring, or auditing the kimi plugin
 title: "Kimi plugin reference"
@@ -7,15 +7,15 @@ title: "Kimi plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Adds Kimi, Kimi Code, Kimi Coding model provider support to Aurotrone.
+Adds Kimi, Kimi Code, Kimi Coding model provider support to Max.
 
 ## Distribution
 
-- Package: `@aurotrone/kimi-provider`
-- Install route: npm or AuroHub: `@aurotrone/kimi-provider`
+- Package: `@max/kimi-provider`
+- Install route: npm or AuroHub: `@max/kimi-provider`
 
 ## Surface
 

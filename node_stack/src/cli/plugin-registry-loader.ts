@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import type { CliPluginRegistryScope } from "./command-catalog-types.js";
 import { measureCliCommandStartup } from "./command-startup-timing.js";
@@ -21,7 +21,7 @@ async function readPersistedSandboxBackendIds(): Promise<string[]> {
 export async function ensureCliPluginRegistryLoaded(params: {
   scope: CliPluginRegistryScope;
   routeLogsToStderr?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }) {
   const persistedSandboxBackendIds =
     params.scope === "sandbox-management"

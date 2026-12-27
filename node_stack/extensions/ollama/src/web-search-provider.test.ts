@@ -1,9 +1,9 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { SecretInput } from "aurotrone/plugin-sdk/secret-input";
-import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { SecretInput } from "max/plugin-sdk/secret-input";
+import type { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import { createOllamaWebSearchProvider } from "../web-search-provider.js";
@@ -18,15 +18,15 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
     >(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
 type OllamaProviderConfigOverride = Partial<
-  NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]
+  NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string]
 >;
 
-function createOllamaConfig(provider: OllamaProviderConfigOverride = {}): AurotroneConfig {
+function createOllamaConfig(provider: OllamaProviderConfigOverride = {}): MaxConfig {
   return createModelProviderConfig({
     ollama: { baseUrl: "http://ollama.local:11434/v1", api: "ollama", models: [], ...provider },
   });
@@ -58,8 +58,8 @@ function searchResponse() {
 const mockSuccessfulSearchResponse = () =>
   fetchWithSsrFGuardMock.mockResolvedValue(guardedResponse({ results: [] }));
 
-const runOllamaWebSearch = (config: AurotroneConfig) =>
-  createSearchTool(config).execute({ query: "aurotrone" });
+const runOllamaWebSearch = (config: MaxConfig) =>
+  createSearchTool(config).execute({ query: "max" });
 
 function createSearchTool(config = createOllamaConfig(), searchConfig?: Record<string, unknown>) {
   return expectDefined(
@@ -73,7 +73,7 @@ const authorization = (index = 0) =>
   new Headers(fetchRequest(index).init?.headers).get("Authorization");
 
 async function expectSetupNote(
-  config: AurotroneConfig,
+  config: MaxConfig,
   message: string,
   provider = createOllamaWebSearchProvider(),
 ) {
@@ -95,7 +95,7 @@ describe("ollama web search provider", () => {
     mockSuccessfulSearchResponse();
     await runOllamaWebSearch(createOllamaConfig());
     expect(fetchRequest().url).toBe("http://ollama.local:11434/api/experimental/web_search");
-    expect(fetchRequest().init?.body).toBe(JSON.stringify({ query: "aurotrone", max_results: 5 }));
+    expect(fetchRequest().init?.body).toBe(JSON.stringify({ query: "max", max_results: 5 }));
   });
 
   it("uses tools.web.search maxResults and timeoutSeconds; an explicit count wins", async () => {
@@ -104,12 +104,12 @@ describe("ollama web search provider", () => {
       .mockResolvedValueOnce(guardedResponse({ results: [] }));
     const tool = createSearchTool(createOllamaConfig(), { maxResults: 2, timeoutSeconds: 2 });
 
-    await tool.execute({ query: "aurotrone" });
-    await tool.execute({ query: "aurotrone", count: 7 });
+    await tool.execute({ query: "max" });
+    await tool.execute({ query: "max", count: 7 });
 
-    expect(fetchRequest(0).init?.body).toBe(JSON.stringify({ query: "aurotrone", max_results: 2 }));
+    expect(fetchRequest(0).init?.body).toBe(JSON.stringify({ query: "max", max_results: 2 }));
     expect(fetchRequest(0).timeoutMs).toBe(2_000);
-    expect(fetchRequest(1).init?.body).toBe(JSON.stringify({ query: "aurotrone", max_results: 7 }));
+    expect(fetchRequest(1).init?.body).toBe(JSON.stringify({ query: "max", max_results: 7 }));
   });
 
   it.each(["before dispatch", "between attempts"] as const)(

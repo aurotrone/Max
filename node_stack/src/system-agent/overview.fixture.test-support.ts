@@ -4,7 +4,7 @@ export function createSystemAgentOverviewFixture(
   overrides: Partial<SystemAgentOverview> = {},
 ): SystemAgentOverview {
   return {
-    config: { path: "/tmp/aurotrone.json", exists: false, valid: false, issues: [], hash: null },
+    config: { path: "/tmp/max.json", exists: false, valid: false, issues: [], hash: null },
     agents: [],
     defaultAgentId: "main",
     tools: {
@@ -15,8 +15,8 @@ export function createSystemAgentOverviewFixture(
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: false },
     references: {
-      docsUrl: "https://docs.aurotrone.ai",
-      sourceUrl: "https://github.com/aurotrone/aurotrone",
+      docsUrl: "https://docs.max.ai",
+      sourceUrl: "https://github.com/max/Max",
     },
     ...overrides,
   };

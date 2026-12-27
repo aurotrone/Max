@@ -21,7 +21,7 @@ const channelEnvs = vi.hoisted((): Record<string, NodeJS.ProcessEnv> => ({
   telegram: { TELEGRAM_BOT_TOKEN: "token" },
   discord: { DISCORD_BOT_TOKEN: "token" },
   slack: { SLACK_BOT_TOKEN: "xoxb-test" },
-  irc: { IRC_HOST: "irc.example.com", IRC_NICK: "aurotrone" },
+  irc: { IRC_HOST: "irc.example.com", IRC_NICK: "max" },
 }));
 
 const facadeMockHelpers = vi.hoisted(() => ({

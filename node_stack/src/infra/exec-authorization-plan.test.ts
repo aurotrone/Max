@@ -29,7 +29,7 @@ it.each([
 });
 
 it.each([
-  direct('eval "$AUROTRONE_CMD"', ["eval", "$AUROTRONE_CMD"], ["eval"]),
+  direct('eval "$MAX_CMD"', ["eval", "$MAX_CMD"], ["eval"]),
   direct("FOO=$(id) bash -c 'echo ok'", ["bash", "-c", "echo ok"], ["command-substitution"]),
   direct(
     "BASH_ENV=/tmp/pwn bash -c 'echo ok'",

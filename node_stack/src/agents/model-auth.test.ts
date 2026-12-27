@@ -1,6 +1,6 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ModelProviderConfig, AurotroneConfig } from "../config/config.js";
+import type { ModelProviderConfig, MaxConfig } from "../config/config.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import { NON_ENV_SECRETREF_MARKER } from "../secrets/provider-credential-values.js";
 import { resolveAuthProfileSecretOwnerId } from "../secrets/runtime-auth-profile-owner.js";
@@ -22,7 +22,7 @@ import {
 } from "./provider-request-config.js";
 
 vi.mock("../plugins/manifest-metadata-scan.js", () => ({
-  listAurotronePluginManifestMetadata: () => [
+  listMaxPluginManifestMetadata: () => [
     {
       pluginDir: "/bundled/anthropic-vertex",
       origin: "bundled",
@@ -58,7 +58,7 @@ vi.mock("../plugins/provider-runtime.js", () => {
     }) => params.context?.resolvedApiKey === "synthetic-defer",
     resolveProviderSyntheticAuthWithPlugin: (params: {
       provider: string;
-      config?: AurotroneConfig;
+      config?: MaxConfig;
       modelApi?: string;
       context: { providerConfig?: { api?: string; baseUrl?: string; models?: unknown[] } };
     }) => {
@@ -205,7 +205,7 @@ function configuredAuth(
 }
 
 async function expectAvailability(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   available: boolean,
   store?: AuthInput["store"],
 ) {
@@ -428,7 +428,7 @@ describe("resolveApiKeyForProviderCore", () => {
   });
 
   it("keeps a failed profile ref terminal without cooling an unrelated profile", async () => {
-    const agentDir = "/tmp/aurotrone-agent-profile-isolation";
+    const agentDir = "/tmp/max-agent-profile-isolation";
     const coldProfileId = "openai:cold";
     const healthyProfileId = "anthropic:healthy";
     const store = authStore({
@@ -485,7 +485,7 @@ describe("resolveApiKeyForProviderCore", () => {
 
   it("sentinelizes credentials resolved from auth-profile SecretRefs", async () => {
     const profileId = "openai:secretref";
-    const agentDir = "/tmp/aurotrone-agent-secretref-sentinel";
+    const agentDir = "/tmp/max-agent-secretref-sentinel";
     const store = authStore({
       [profileId]: {
         type: "api_key" as const,

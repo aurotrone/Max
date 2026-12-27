@@ -1,5 +1,5 @@
 import type { BigIntStats } from "node:fs";
-import type { RetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import type { RetainedOperation } from "@max/worker-runtime/lifecycle";
 import type { SqliteFileContent } from "./sqlite-snapshot-file.js";
 
 export type SqlitePrivateSnapshotFamily = { root: string; main: string; wal: string | null };

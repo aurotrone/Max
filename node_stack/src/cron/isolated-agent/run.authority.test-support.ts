@@ -1,7 +1,7 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
-import { createAurotroneCodingTools } from "../../agents/agent-tools.js";
+import { createMaxCodingTools } from "../../agents/agent-tools.js";
 import { persistAuthProfileBatch } from "../../agents/auth-profiles/upsert-with-lock.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
 import { createEmbeddedAgentRunnerOpenAiConfig } from "../../agents/test-helpers/embedded-agent-runner-e2e-fixtures.js";
@@ -10,7 +10,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "../../agents/tools/gateway-caller-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { stateDir } from "../../gateway/server-methods/requester-cron-authority.test-support.js";
 import { toolGrantNames } from "../../shared/tool-grant.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
@@ -23,7 +23,7 @@ import * as harness from "./run.test-harness.js";
 
 export function resetAuthorityRunHarness() {
   harness.resetRunCronIsolatedAgentTurnHarness();
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   harness.ensureAgentWorkspaceMock.mockImplementation(async ({ dir }: { dir: string }) => ({
     dir,
   }));
@@ -31,10 +31,10 @@ export function resetAuthorityRunHarness() {
   harness.mockRunCronFallbackPassthrough();
 }
 
-export async function prepareAuthorityConfig(overrides: Partial<AurotroneConfig> = {}) {
+export async function prepareAuthorityConfig(overrides: Partial<MaxConfig> = {}) {
   const { resolveAgentDir } = await import("./run.runtime.js");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     models: createEmbeddedAgentRunnerOpenAiConfig(["gpt-4.1"]).models,
     agents: {
       defaults: { skipBootstrap: true, workspace: stateDir, model: "openai/gpt-4.1" },
@@ -64,16 +64,16 @@ export async function prepareAuthorityConfig(overrides: Partial<AurotroneConfig>
 export async function withAuthorityTools<T>(
   params: RunEmbeddedAgentParams,
   run: (
-    tools: ReturnType<typeof createAurotroneCodingTools>,
+    tools: ReturnType<typeof createMaxCodingTools>,
     admitted: Awaited<
       ReturnType<NonNullable<RunEmbeddedAgentParams["preparedRunAdmission"]>["admit"]>
     >,
   ) => Promise<T>,
-  options: Partial<NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>> & {
-    includeAurotroneTools?: boolean;
+  options: Partial<NonNullable<Parameters<typeof createMaxCodingTools>[0]>> & {
+    includeMaxTools?: boolean;
   } = {},
 ) {
-  const { includeAurotroneTools = false, ...overrides } = options;
+  const { includeMaxTools = false, ...overrides } = options;
   const admitted = await expectDefined(params.preparedRunAdmission, "run admission").admit(
     "gateway",
     params.runId,
@@ -84,7 +84,7 @@ export async function withAuthorityTools<T>(
     sessionKey: overrides.sessionKey ?? params.sessionKey,
   });
   return withGatewayToolCallerIdentity(caller, () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: params.config,
       agentId: "main",
       sessionKey: params.sessionKey,
@@ -99,7 +99,7 @@ export async function withAuthorityTools<T>(
         includeBaseCodingTools: true,
         includeShellTools: false,
         includeChannelTools: false,
-        includeAurotroneTools,
+        includeMaxTools,
         includePluginTools: false,
       },
       ...overrides,
@@ -109,7 +109,7 @@ export async function withAuthorityTools<T>(
 }
 
 export function createAuthorityCronService(
-  config: AurotroneConfig,
+  config: MaxConfig,
   runCron: Awaited<ReturnType<typeof harness.loadRunCronIsolatedAgentTurn>>,
   overrides: Partial<ConstructorParameters<typeof CronService>[0]> = {},
 ) {

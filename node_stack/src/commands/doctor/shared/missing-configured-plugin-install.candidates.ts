@@ -1,12 +1,12 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { listRawChannelPluginCatalogEntries } from "../../../channels/plugins/catalog.js";
 import { resolveIsNixMode } from "../../../config/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
-  compareAurotroneReleaseVersions,
+  compareMaxReleaseVersions,
   parseRegistryNpmSpec,
 } from "../../../infra/npm-registry-spec.js";
 import { isPathInside } from "../../../infra/path-guards.js";
@@ -58,7 +58,7 @@ import { collectEffectiveConfiguredChannelOwnerPluginIds } from "./missing-confi
 import { shouldDeferConfiguredPluginInstallRepair } from "./update-phase.js";
 
 function collectInstalledPluginMissingRequiredDependencies(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   isRepairTarget: (pluginId: string) => boolean;
   snapshot: PluginMetadataSnapshot;
   installRecords: Record<string, PluginInstallRecord>;
@@ -124,11 +124,11 @@ export type DownloadableInstallCandidate = Pick<
   pluginId: string;
   label: string;
   trustedSourceLinkedOfficialInstall?: boolean;
-  versionBoundToAurotrone?: boolean;
+  versionBoundToMax?: boolean;
 };
 
 export async function resolveConfiguredPluginInstallContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   configuredPluginIds: ReadonlySet<string>;
   configuredChannelIds: ReadonlySet<string>;
@@ -275,7 +275,7 @@ export async function resolveConfiguredPluginInstallContext(params: {
       if (!installedVersion) {
         continue;
       }
-      const comparison = compareAurotroneReleaseVersions(installedVersion, normalizedCurrentVersion);
+      const comparison = compareMaxReleaseVersions(installedVersion, normalizedCurrentVersion);
       if (comparison === null ? installedVersion !== normalizedCurrentVersion : comparison < 0) {
         pluginIds.add(candidate.pluginId);
       }
@@ -506,7 +506,7 @@ function isGitSourceCheckoutRoot(root: string): boolean {
   return (
     packageJson.ok &&
     isRecord(packageJson.value) &&
-    packageJson.value.name === "aurotrone" &&
+    packageJson.value.name === "max" &&
     pluginCacheExistsSync(path.join(root, ".git")) &&
     isSourceCheckoutRoot(root)
   );
@@ -521,7 +521,7 @@ const REPAIRABLE_PACKAGE_ENTRY_DIAGNOSTIC_MARKERS = [
 ] as const;
 
 export function collectDownloadableInstallCandidates(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   missingPluginIds: ReadonlySet<string>;
   configuredPluginIds: ReadonlySet<string>;
@@ -646,8 +646,8 @@ export function collectDownloadableInstallCandidates(params: {
       continue;
     }
     const existing = candidates.get(entry.pluginId);
-    if (existing && entry.versionBoundToAurotrone) {
-      candidates.set(entry.pluginId, { ...existing, versionBoundToAurotrone: true });
+    if (existing && entry.versionBoundToMax) {
+      candidates.set(entry.pluginId, { ...existing, versionBoundToMax: true });
     } else if (!existing) {
       candidates.set(entry.pluginId, entry);
     }

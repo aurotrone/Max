@@ -71,8 +71,8 @@ it("aborts and rejects a provider that does not settle at its deadline", async (
 });
 it.each([
   ["LIVE", true, false],
-  ["AUROTRONE_LIVE_TEST", true, false],
-  ["AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS", false, true],
+  ["MAX_LIVE_TEST", true, false],
+  ["MAX_LIVE_REQUIRE_PROFILE_KEYS", false, true],
   ["unset", false, false],
 ] as const)("keeps live and profile-key gates distinct: %s", (flag, live, profileKeys) => {
   const env = flag === "unset" ? {} : { [flag]: "1" };

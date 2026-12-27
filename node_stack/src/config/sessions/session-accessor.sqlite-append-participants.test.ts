@@ -2,20 +2,20 @@ import { StatementSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { listSessionEntriesCore } from "./session-accessor.entry.js";
 import { upsertSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import { recordSessionParticipant } from "./session-accessor.sqlite-participants.native.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.transcript-turn.js";
 
-afterEach(() => closeAurotroneAgentDatabasesForTest());
+afterEach(() => closeMaxAgentDatabasesForTest());
 
 it("reuses current participants across transcript appends and publishes new actors", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -29,7 +29,7 @@ it("reuses current participants across transcript appends and publishes new acto
       promptedAt: 1,
     });
     listSessionEntriesCore({ ...scope, projection: "list" });
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const reads = observeSqliteReadSql(StatementSync.prototype);
     const participantReads = () =>
       reads.queries.filter((sql) =>

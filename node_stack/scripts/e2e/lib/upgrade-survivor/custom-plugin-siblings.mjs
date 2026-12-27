@@ -9,17 +9,17 @@ import { assertTerminalUpdateReceipt } from "../../../lib/update-receipt.mjs";
 import { readJson, write } from "../fixtures/common.mjs";
 import { readDatabase } from "./observations.mjs";
 
-const root = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const root = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const stateDir = process.env.MAX_STATE_DIR;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(root && artifacts && stateDir && configPath, "Missing isolated survivor paths");
 const pluginId = "survivor-sibling-memory";
 const pluginRoot = path.join(root, "custom-plugins", "memory");
 const sharedRoot = path.join(root, "custom-plugins", "shared");
 const registrations = path.join(artifacts, "sibling-registrations.jsonl");
 const evidencePath = path.join(artifacts, "sibling-source.json");
-const marker = "AUROTRONE_SIBLING_SOURCE_OK";
+const marker = "MAX_SIBLING_SOURCE_OK";
 const refusalArm = path.join(artifacts, "sibling-refusal.armed");
 const refusalPreload = path.join(artifacts, "sibling-refusal-preload.mjs");
 const refusalWorker = path.join(artifacts, "sibling-refusal-worker.json");
@@ -154,7 +154,7 @@ function assertRefusal(packageRoot, exitCode) {
   assert.match(fact.message, /kill-issued-by-abort/u);
   assert.doesNotMatch(fact.message, /cleanup-uncertain/u);
   assert.equal(fact.message.length <= 200, true, "Refusal exceeded the persisted fact budget");
-  const status = spawnSync("aurotrone", ["update", "status", "--json"], {
+  const status = spawnSync("max", ["update", "status", "--json"], {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 4 * 1024 * 1024,
@@ -228,7 +228,7 @@ function seed() {
       value,
       surface: ${JSON.stringify(surface)},
       pid: process.pid,
-      stateDir: process.env.AUROTRONE_STATE_DIR,
+      stateDir: process.env.MAX_STATE_DIR,
       source: import.meta.url,
       sharedSource,
       sourceSha256: createHash("sha256").update(fs.readFileSync(new URL(import.meta.url))).digest("hex"),
@@ -237,12 +237,12 @@ function seed() {
     }) + "\\n");`;
   const files = {
     [path.join(pluginRoot, "package.json")]: JSON.stringify({
-      name: "@aurotrone-test/survivor-sibling-memory",
+      name: "@max-test/survivor-sibling-memory",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     }),
-    [path.join(pluginRoot, "aurotrone.plugin.json")]: JSON.stringify({
+    [path.join(pluginRoot, "max.plugin.json")]: JSON.stringify({
       id: pluginId,
       kind: ["memory", "context-engine"],
       doctorContract: { configRepair: true },
@@ -268,15 +268,15 @@ export default {
     }));
     // Author fixture rows before the real activation owner runs. Canary and
     // inspection processes keep their existing read-only/state-copy contracts.
-    if (process.env.AUROTRONE_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION === "1" &&
+    if (process.env.MAX_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION === "1" &&
         api.registrationMode === "full" && process.argv.includes("gateway") &&
-        process.env.AUROTRONE_STATE_DIR === ${JSON.stringify(stateDir)} &&
+        process.env.MAX_STATE_DIR === ${JSON.stringify(stateDir)} &&
         !process.argv.includes("--update-canary")) {
       if (api.config.plugins.slots.contextEngine !== ${JSON.stringify(pluginId)}) {
         throw new Error("Survivor context engine is not selected");
       }
       const seeded = seedActivationHealth(
-        path.join(process.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
+        path.join(process.env.MAX_STATE_DIR, "state", "max.sqlite"),
         ${JSON.stringify(pluginId)},
       );
       fs.writeFileSync(${JSON.stringify(activationSeed)}, JSON.stringify(seeded), { flag: "wx" });
@@ -299,21 +299,21 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { isMainThread } from "node:worker_threads";
 ${processIdentity.toString()}
-const privateRoot = process.env.AUROTRONE_STATE_DIR;
+const privateRoot = process.env.MAX_STATE_DIR;
 if (isMainThread &&
     fs.existsSync(${JSON.stringify(refusalArm)}) &&
     path.isAbsolute(privateRoot ?? "") &&
     privateRoot !== ${JSON.stringify(stateDir)} &&
-    path.basename(privateRoot ?? "").startsWith("aurotrone-update-canary-") &&
-    process.env.AUROTRONE_CONFIG_PATH === path.join(privateRoot, "aurotrone.json") &&
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS === "0" &&
+    path.basename(privateRoot ?? "").startsWith("max-update-canary-") &&
+    process.env.MAX_CONFIG_PATH === path.join(privateRoot, "max.json") &&
+    process.env.MAX_UPDATE_IN_PROGRESS === "0" &&
     process.argv[1]?.endsWith("/dist/commands/doctor-lint.worker.js")) {
   fs.writeFileSync(${JSON.stringify(refusalWorker)}, JSON.stringify({
     worker: processIdentity(process.pid),
     namespaceInit: processIdentity(1),
     entry: process.argv[1],
     stateDir: privateRoot,
-    configPath: process.env.AUROTRONE_CONFIG_PATH,
+    configPath: process.env.MAX_CONFIG_PATH,
     operatorStateDir: ${JSON.stringify(stateDir)},
     operatorConfigPath: ${JSON.stringify(configPath)},
   }), { flag: "wx" });
@@ -367,7 +367,7 @@ for (let offset = 0; offset < bytes.length; offset += 64 * 1024) {
 }
 
 function inspect(stage) {
-  const result = spawnSync("aurotrone", ["plugins", "inspect", pluginId, "--runtime", "--json"], {
+  const result = spawnSync("max", ["plugins", "inspect", pluginId, "--runtime", "--json"], {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 4 * 1024 * 1024,
@@ -422,10 +422,10 @@ function assertUpdateImports(updatePath) {
     (passed("update-driver-handoff") ||
       update.steps.some((step) => step.name === "activated-gateway-startup"));
   const canary = events.filter(
-    (event) => event.stateDir !== stateDir && event.stateDir?.includes("aurotrone-update-canary-"),
+    (event) => event.stateDir !== stateDir && event.stateDir?.includes("max-update-canary-"),
   );
   if (activated) {
-    assert(passed("aurotrone doctor"), "Activated upgrade did not complete installed Doctor");
+    assert(passed("max doctor"), "Activated upgrade did not complete installed Doctor");
     const doctor = events.filter(
       (event) => event.surface === "doctor-contract" && event.stateDir === stateDir,
     );
@@ -475,7 +475,7 @@ function assertUpdateImports(updatePath) {
 
 function assertActivation() {
   const activation = readJson(activationSeed);
-  assert.equal(activation.databasePath, path.join(stateDir, "state", "aurotrone.sqlite"));
+  assert.equal(activation.databasePath, path.join(stateDir, "state", "max.sqlite"));
   assert.equal(activation.entries.length, 3, "Activation did not author all fixture records");
   process.kill(activation.processId, 0);
   const runtime = readRegistrations().find(

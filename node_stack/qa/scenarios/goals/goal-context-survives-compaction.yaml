@@ -170,7 +170,7 @@ flow:
               ref: config.senderId
             senderName: QA Goal Operator
             text:
-              expr: "`@aurotrone reply exactly: ${config.otherConversationMarker}`"
+              expr: "`@max reply exactly: ${config.otherConversationMarker}`"
         - waitForOutbound:
             conversation:
               id:
@@ -193,7 +193,7 @@ flow:
           value:
             expr: "(await readRawQaSessionStore(env))[sessionKey]"
         - assert:
-            expr: "typeof sessionBeforeCompaction?.sessionId === 'string' && sessionBeforeCompaction.agentHarnessId === 'aurotrone'"
+            expr: "typeof sessionBeforeCompaction?.sessionId === 'string' && sessionBeforeCompaction.agentHarnessId === 'max'"
             message: expected an existing embedded session before manual compaction
         - call: readSessionTranscriptSummary
           args:
@@ -239,7 +239,7 @@ flow:
             - 100
           saveAs: compactedSession
         - assert:
-            expr: "compactedSession.sessionId === sessionBeforeCompaction.sessionId && compactedSession.lifecycleRevision === sessionBeforeCompaction.lifecycleRevision && compactedSession.agentHarnessId === 'aurotrone' && Number.isFinite(compactedSession.totalTokens) && compactedSession.totalTokens >= 0 && compactedSession.totalTokensFresh === true"
+            expr: "compactedSession.sessionId === sessionBeforeCompaction.sessionId && compactedSession.lifecycleRevision === sessionBeforeCompaction.lifecycleRevision && compactedSession.agentHarnessId === 'max' && Number.isFinite(compactedSession.totalTokens) && compactedSession.totalTokens >= 0 && compactedSession.totalTokensFresh === true"
             message: manual compaction changed session identity or failed to publish fresh context
         - call: readSessionTranscriptSummary
           args:

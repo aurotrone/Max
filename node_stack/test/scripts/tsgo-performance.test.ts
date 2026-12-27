@@ -155,7 +155,7 @@ it.each([
   expect(evidence().cache.afterSha256).toMatch(/^[a-f0-9]{64}$/u);
 });
 
-it.each([{ AUROTRONE_TYPECHECKER: "tsgo" }, {}])(
+it.each([{ MAX_TYPECHECKER: "tsgo" }, {}])(
   "records the compiler version from the supplied env with profiling (%j)",
   async (env) => {
     const { write, json, run, evidence } = fixture();
@@ -166,7 +166,7 @@ it.each([{ AUROTRONE_TYPECHECKER: "tsgo" }, {}])(
     ] as const) {
       json(`node_modules/${name}/package.json`, { name, version });
     }
-    vi.stubEnv("AUROTRONE_TYPECHECKER", "tsrs");
+    vi.stubEnv("MAX_TYPECHECKER", "tsrs");
     managed.mockResolvedValueOnce(0);
     await run({ env });
     expect(evidence().compilerVersion).toBe("1.2.3");

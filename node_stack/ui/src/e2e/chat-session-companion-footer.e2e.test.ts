@@ -12,7 +12,7 @@ const exchanges = [
   {
     question: "Which repos did the session touch?",
     answer:
-      "Not just Aurotrone: the session also accessed the Hermit repo. It did not have AuroHub's source checked out.",
+      "Not just Max: the session also accessed the Hermit repo. It did not have AuroHub's source checked out.",
   },
   { question: "Did it run the tests?", answer: "Yes, the UI suite passed." },
 ];
@@ -84,7 +84,7 @@ suite.define(() => {
           expect(await transcriptShape(side)).toEqual(mainShape);
           expect(await side.getByText(/^as of /).count()).toBe(0);
         } finally {
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             const capture = async (name: string) => {
               const frame = await takeControlUiScreenshotFrame(
                 page,

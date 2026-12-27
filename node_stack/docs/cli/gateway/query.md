@@ -8,7 +8,7 @@ title: "Query a running Gateway"
 sidebarTitle: "Query"
 ---
 
-The WebSocket RPC query subcommands and their shared options. Part of the [`aurotrone gateway`](/cli/gateway) reference.
+The WebSocket RPC query subcommands and their shared options. Part of the [`max gateway`](/cli/gateway) reference.
 
 ## Query a running Gateway
 
@@ -24,7 +24,7 @@ tokens, or schema.
 
 If device identity storage cannot be read, the call stops before connecting and
 reports recovery guidance. It does not silently connect without the selected
-device identity; check state-directory access and run `aurotrone doctor --fix`
+device identity; check state-directory access and run `max doctor --fix`
 before retrying.
 
 <Tabs>
@@ -59,8 +59,8 @@ WebSocket opening-handshake timeouts report a Gateway transport error with
 ### `gateway health`
 
 ```bash
-aurotrone gateway health --url ws://127.0.0.1:18789
-aurotrone gateway health --port 18789
+max gateway health --url ws://127.0.0.1:18789
+max gateway health --port 18789
 ```
 
 `/healthz` is a liveness check: it returns as soon as the server can answer HTTP. `/readyz` is stricter and stays red while startup plugin sidecars, channels, or configured hooks are still settling. Local or authenticated detailed `/readyz` responses include an `eventLoop` diagnostic block (delay, utilization, CPU-core ratio, `degraded` flag).
@@ -68,7 +68,7 @@ aurotrone gateway health --port 18789
 <a id="param-port"></a>
 
 <ParamField path="--port <port>" type="number">
-  Target a local loopback Gateway on this port. Overrides `AUROTRONE_GATEWAY_URL` and `AUROTRONE_GATEWAY_PORT` for this call.
+  Target a local loopback Gateway on this port. Overrides `MAX_GATEWAY_URL` and `MAX_GATEWAY_PORT` for this call.
 </ParamField>
 
 ### `gateway usage-cost`
@@ -76,11 +76,11 @@ aurotrone gateway health --port 18789
 Fetch usage-cost summaries from session logs.
 
 ```bash
-aurotrone gateway usage-cost
-aurotrone gateway usage-cost --days 7
-aurotrone gateway usage-cost --agent work --json
-aurotrone gateway usage-cost --all-agents
-aurotrone gateway usage-cost --json
+max gateway usage-cost
+max gateway usage-cost --days 7
+max gateway usage-cost --agent work --json
+max gateway usage-cost --all-agents
+max gateway usage-cost --json
 ```
 
 Human-readable output warns that totals may be incomplete when the usage cache is
@@ -109,11 +109,11 @@ the `cacheStatus` object so scripts can inspect the same state.
 Fetch the recent diagnostic stability recorder from a running Gateway.
 
 ```bash
-aurotrone gateway stability
-aurotrone gateway stability --type payload.large
-aurotrone gateway stability --bundle latest
-aurotrone gateway stability --bundle latest --export
-aurotrone gateway stability --json
+max gateway stability
+max gateway stability --type payload.large
+max gateway stability --bundle latest
+max gateway stability --bundle latest --export
+max gateway stability --json
 ```
 
 <a id="param-limit"></a>
@@ -148,8 +148,8 @@ aurotrone gateway stability --json
 <AccordionGroup>
   <Accordion title="Privacy and bundle behavior">
     - Records keep operational metadata: event names, counts, byte sizes, memory readings, queue/session state, approval ids, channel/plugin names, and redacted session summaries. They exclude chat text, webhook bodies, tool outputs, raw request/response bodies, tokens, cookies, secret values, hostnames, and raw session ids. Set `diagnostics.enabled: false` to disable the recorder entirely.
-    - Fatal Gateway exits, shutdown timeouts, and restart startup failures write a diagnostic snapshot to `~/.aurotrone/logs/stability/aurotrone-stability-*.json`, even when the recorder has no events. When the error has a stack, `error.stack` retains it with secrets redacted and a limit of 8,000 UTF-16 code units. Inspect the newest bundle with `aurotrone gateway stability --bundle latest`; `--limit`, `--type`, and `--since-seq` apply to bundle output too.
-    - Failed shutdown steps include `evidence.shutdown`: the step and redacted error names, messages, codes, and stacks, including nested causes and aggregate errors. Use `aurotrone gateway stability --bundle latest --json` to inspect these details. Capture is bounded to 32 errors and 8,000 UTF-16 code units per stack. `gateway.restart_close_failed` identifies a thrown close failure; `gateway.restart_shutdown_timeout` identifies the overall shutdown deadline. A timeout also retains any shutdown error already observed. Restart and stop failures flush the existing file logger before exit, within its shutdown budget.
+    - Fatal Gateway exits, shutdown timeouts, and restart startup failures write a diagnostic snapshot to `~/.max/logs/stability/max-stability-*.json`, even when the recorder has no events. When the error has a stack, `error.stack` retains it with secrets redacted and a limit of 8,000 UTF-16 code units. Inspect the newest bundle with `max gateway stability --bundle latest`; `--limit`, `--type`, and `--since-seq` apply to bundle output too.
+    - Failed shutdown steps include `evidence.shutdown`: the step and redacted error names, messages, codes, and stacks, including nested causes and aggregate errors. Use `max gateway stability --bundle latest --json` to inspect these details. Capture is bounded to 32 errors and 8,000 UTF-16 code units per stack. `gateway.restart_close_failed` identifies a thrown close failure; `gateway.restart_shutdown_timeout` identifies the overall shutdown deadline. A timeout also retains any shutdown error already observed. Restart and stop failures flush the existing file logger before exit, within its shutdown budget.
 
   </Accordion>
 </AccordionGroup>
@@ -159,9 +159,9 @@ aurotrone gateway stability --json
 Write a local diagnostics zip designed for bug reports. For the privacy model and bundle contents, see [Diagnostics Export](/gateway/diagnostics).
 
 ```bash
-aurotrone gateway diagnostics export
-aurotrone gateway diagnostics export --output aurotrone-diagnostics.zip
-aurotrone gateway diagnostics export --json
+max gateway diagnostics export
+max gateway diagnostics export --output max-diagnostics.zip
+max gateway diagnostics export --json
 ```
 
 <ParamField path="--output <path>" type="string">
@@ -209,7 +209,7 @@ aurotrone gateway diagnostics export --json
   Print the written path, size, and manifest as JSON.
 </ParamField>
 
-The export bundles: `manifest.json` (file inventory), `summary.md` (Markdown summary), `diagnostics.json` (top-level config/logs/discovery/stability/status/health summary), `config/sanitized.json`, `status/gateway-status.json`, `health/gateway-health.json`, `logs/aurotrone-sanitized.jsonl`, and `stability/latest.json` when a bundle exists.
+The export bundles: `manifest.json` (file inventory), `summary.md` (Markdown summary), `diagnostics.json` (top-level config/logs/discovery/stability/status/health summary), `config/sanitized.json`, `status/gateway-status.json`, `health/gateway-health.json`, `logs/max-sanitized.jsonl`, and `stability/latest.json` when a bundle exists.
 
 It is designed to be shared. It keeps operational details useful for debugging — safe log fields, subsystem names, status codes, durations, configured modes, ports, plugin/provider ids, non-secret feature settings, and redacted operational log messages — and omits or redacts chat text, webhook bodies, tool outputs, credentials, cookies, account/message identifiers, prompt/instruction text, hostnames, and secret values. When a log message looks like user/chat/tool payload text (e.g. "user said", "chat text", "tool output", "webhook body"), the export keeps only the fact that a message was omitted plus its byte count.
 
@@ -218,8 +218,8 @@ It is designed to be shared. It keeps operational details useful for debugging �
 Shows the Gateway service (launchd/systemd/schtasks) plus an optional connectivity/auth check.
 
 Installed-service config, runtime intent, and log diagnostics use the service's
-own state selectors. An inspecting CLI's `AUROTRONE_HOME`, `AUROTRONE_STATE_DIR`,
-`AUROTRONE_PROFILE`, and `AUROTRONE_CONFIG_PATH` do not fill in selectors omitted
+own state selectors. An inspecting CLI's `MAX_HOME`, `MAX_STATE_DIR`,
+`MAX_PROFILE`, and `MAX_CONFIG_PATH` do not fill in selectors omitted
 from the service definition.
 
 Deep status uses the reachable local Gateway's published crash history. When the
@@ -229,13 +229,13 @@ drift checks, use read-only SQLite connections without copying or checkpointing
 the database. SQLite may update WAL/SHM coordination files.
 
 ```bash
-aurotrone gateway status
-aurotrone gateway status --json
-aurotrone gateway status --require-rpc
-aurotrone gateway status --port 19001
+max gateway status
+max gateway status --json
+max gateway status --require-rpc
+max gateway status --port 19001
 ```
 
-From a source checkout, `pnpm aurotrone gateway status` reuses current prepared
+From a source checkout, `pnpm max gateway status` reuses current prepared
 runtime artifacts when their recorded input bytes still match, even if Git marks
 those inputs dirty. Changed inputs or missing outputs still require a refresh;
 status does not bypass the live Gateway's artifact-publication safeguards.
@@ -288,7 +288,7 @@ status does not bypass the live Gateway's artifact-publication safeguards.
 
 <AccordionGroup>
   <Accordion title="Status semantics">
-    - Stays available for diagnostics even when the local CLI config is missing or invalid. Config problems are warnings with `aurotrone doctor --fix` guidance; valid connection settings and the recorded service identity remain usable.
+    - Stays available for diagnostics even when the local CLI config is missing or invalid. Config problems are warnings with `max doctor --fix` guidance; valid connection settings and the recorded service identity remain usable.
     - If service discovery cannot inspect a required file, such as a systemd environment file readable only by root, status reports the native service as unknown and continues with the caller's Gateway target and credentials. Observed service ownership refusals remain errors; status does not change file permissions or relax lifecycle checks.
     - Default output proves service state, WebSocket connect, and the auth capability visible at handshake time — not read/write/admin operations.
     - Local service checks use loopback, including `bind: "custom"` and `bind: "tailnet"`, so capability reflects the same local device credentials as ordinary CLI calls. Use `--url` with explicit credentials to check another address; its capability can differ.
@@ -296,8 +296,8 @@ status does not bypass the live Gateway's artifact-publication safeguards.
     - Resolves configured auth SecretRefs for check auth when possible. If a required SecretRef is unresolved, `--json` reports `rpc.authWarning` when check connectivity/auth fails; pass `--token`/`--password` explicitly or fix the secret source. Unresolved-auth warnings are suppressed once the check succeeds.
     - JSON output includes `gateway.version` when the running Gateway reports it; `--require-rpc` can fall back to the `status.runtimeVersion` RPC payload if the handshake check cannot supply version metadata.
     - By default, exit 0 means diagnostics completed, not that the Gateway is healthy. A missing listener or failed auth/connectivity check can still exit 0; errors that prevent diagnostics from completing exit non-zero. `--json` changes the output format, not this exit behavior.
-    - Use `aurotrone gateway status --deep --require-rpc` as a repair acceptance check or in scripts/automation that require working read-scope RPC. It exits non-zero if the read check fails, but does not certify plugin or channel readiness; inspect relevant diagnostics and reproduce the original symptom too. Status never starts or restarts the Gateway.
-    - `--deep` scans for extra launchd/systemd/schtasks installs; when multiple gateway-like services are found, human output prints cleanup hints (usually run one gateway per machine) and reports a recent supervisor restart handoff when relevant. With `AUROTRONE_SUPERVISOR_MODE=external`, detected services remain visible, but the single-gateway recommendation is omitted.
+    - Use `max gateway status --deep --require-rpc` as a repair acceptance check or in scripts/automation that require working read-scope RPC. It exits non-zero if the read check fails, but does not certify plugin or channel readiness; inspect relevant diagnostics and reproduce the original symptom too. Status never starts or restarts the Gateway.
+    - `--deep` scans for extra launchd/systemd/schtasks installs; when multiple gateway-like services are found, human output prints cleanup hints (usually run one gateway per machine) and reports a recent supervisor restart handoff when relevant. With `MAX_SUPERVISOR_MODE=external`, detected services remain visible, but the single-gateway recommendation is omitted.
     - `--deep` confirms exact npm targets before suggesting repairs for official-plugin version drift. Unpublished versions or registry failures are reported without an update command; retry deep status after registry access or the release cohort is restored. Plugin updates need the Gateway stopped, so the suggested fix stops the Gateway, updates the plugins, and starts it again. While any target is unresolved, deep status lists the confirmed updates without that procedure, so the Gateway keeps running until every target resolves. Ordinary status and readiness checks do not query npm for drift repairs.
     - `--deep` also runs config validation in plugin-aware mode (`pluginValidation: "full"`) and surfaces plugin manifest warnings (e.g. missing channel config metadata). Default `gateway status` keeps the fast read-only path that skips plugin validation.
     - On Linux, status reports the effective service currently loaded by systemd, including loaded drop-ins. If the unit or a drop-in changed on disk, `Systemd reload: pending` means you must run `systemctl --user daemon-reload` (or `sudo systemctl daemon-reload` for a system service) before those changes take effect.
@@ -330,9 +330,9 @@ If multiple check targets are reachable, all are printed. An SSH tunnel, TLS/pro
 </Note>
 
 ```bash
-aurotrone gateway probe
-aurotrone gateway probe --json
-aurotrone gateway probe --port 18789
+max gateway probe
+max gateway probe --json
+max gateway probe --port 18789
 ```
 
 `--timeout <ms>` (default `3000`) is one shared budget for discovery, SSH setup,
@@ -377,10 +377,10 @@ than timing out immediately.
   </Accordion>
   <Accordion title="Common warning codes">
     - `ssh_tunnel_failed`: SSH tunnel setup failed; the command fell back to direct checks.
-    - `multiple_gateways`: distinct gateway identities were reachable, or Aurotrone could not prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway does not trigger this.
+    - `multiple_gateways`: distinct gateway identities were reachable, or Max could not prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway does not trigger this.
     - `auth_secretref_unresolved`: a configured auth SecretRef could not be resolved for a failed target.
     - `probe_scope_limited`: WebSocket connect succeeded, but the read check was limited by missing `operator.read`.
-    - `local_tls_runtime_unavailable`: local Gateway TLS is enabled but Aurotrone could not load the local certificate fingerprint.
+    - `local_tls_runtime_unavailable`: local Gateway TLS is enabled but Max could not load the local certificate fingerprint.
 
   </Accordion>
 </AccordionGroup>
@@ -392,7 +392,7 @@ The macOS app "Remote over SSH" mode uses a local port-forward so a loopback-onl
 CLI equivalent:
 
 ```bash
-aurotrone gateway probe --ssh user@gateway-host
+max gateway probe --ssh user@gateway-host
 ```
 
 <a id="param-ssh"></a>
@@ -401,7 +401,7 @@ aurotrone gateway probe --ssh user@gateway-host
   `user@host` or `user@host:port` (port defaults to `22`).
 </ParamField>
 
-Aurotrone launches only an SSH client found in OS-managed system directories. On native Windows,
+Max launches only an SSH client found in OS-managed system directories. On native Windows,
 install the **OpenSSH Client** optional feature; Windows places it under
 `%SystemRoot%\System32\OpenSSH`.
 
@@ -428,12 +428,12 @@ Low-level RPC helper.
 
 This command loads only the configuration needed to select and authenticate the
 Gateway connection. It does not validate unrelated settings or preload plugin runtimes;
-use `aurotrone config validate` to check the full configuration.
+use `max config validate` to check the full configuration.
 
 Use `--expect-url <url>` to bind a call to a previously observed Gateway endpoint
 without changing URL selection or authentication. The CLI compares the exact
 resolved URL before connecting and fails if the destination changed. Automation
-can obtain the endpoint from `gateway.url` in `aurotrone status --json`; a redacted
+can obtain the endpoint from `gateway.url` in `max status --json`; a redacted
 URL cannot serve as an exact endpoint assertion.
 
 The CLI normally requests the method's least-privilege scopes. Pass `--admin` to
@@ -442,9 +442,9 @@ The Gateway must approve that scope. Device grants and named operator
 roles still limit access.
 
 ```bash
-aurotrone gateway call status
-aurotrone gateway call health --port 18999
-aurotrone gateway call logs.tail --params '{"limit": 200}'
+max gateway call status
+max gateway call health --port 18999
+max gateway call logs.tail --params '{"limit": 200}'
 ```
 
 To add an existing checkout to the Control UI's Place picker, use the
@@ -455,7 +455,7 @@ execution budget, not an acknowledgment timeout. Omit it for ordinary
 coordination; `--timeout` independently limits how long this CLI waits:
 
 ```bash
-aurotrone gateway call sessions.send --params '{"key":"<session-key>","message":"Status update"}' --timeout 10000
+max gateway call sessions.send --params '{"key":"<session-key>","message":"Status update"}' --timeout 10000
 ```
 
 A `started` response confirms acceptance. The receiving agent's reply may arrive later.
@@ -487,7 +487,7 @@ task completion. See [Sub-agent tool policy](/tools/subagents/tool-policy).
 <a id="param-port-3"></a>
 
 <ParamField path="--port <port>" type="number">
-  Target a local loopback Gateway on this port. Overrides `AUROTRONE_GATEWAY_URL` and `AUROTRONE_GATEWAY_PORT` for this call. Cannot combine with `--url`.
+  Target a local loopback Gateway on this port. Overrides `MAX_GATEWAY_URL` and `MAX_GATEWAY_PORT` for this call. Cannot combine with `--url`.
 </ParamField>
 <a id="param-token-2"></a>
 
@@ -515,7 +515,7 @@ task completion. See [Sub-agent tool policy](/tools/subagents/tool-policy).
   Machine-readable JSON output.
 </ParamField>
 
-`aurotrone.setup.detect` uses a 40-second default so the Gateway can finish its
+`max.setup.detect` uses a 40-second default so the Gateway can finish its
 bounded AI-access scan. An explicit `--timeout` still takes precedence.
 
 <Note>
@@ -534,9 +534,9 @@ Ctrl-C or SIGTERM stops further prepare attempts. An already dispatched prepare
 still settles and reports any acquired lease so you can resume it explicitly.
 
 ```bash
-aurotrone gateway suspend
-aurotrone gateway suspend --request-id snapshot-2026-08-11 --wait 30
-aurotrone gateway suspend --port 18999 --json
+max gateway suspend
+max gateway suspend --request-id snapshot-2026-08-11 --wait 30
+max gateway suspend --port 18999 --json
 ```
 
 The ready output includes the suspension ID, lease expiry, and the matching
@@ -558,8 +558,8 @@ Release a prepared suspension after thaw or when the host operation is
 abandoned.
 
 ```bash
-aurotrone gateway resume <suspensionId>
-aurotrone gateway resume <suspensionId> --port 18999 --json
+max gateway resume <suspensionId>
+max gateway resume <suspensionId> --port 18999 --json
 ```
 
 An already expired or resumed lease is a successful no-op. A different active

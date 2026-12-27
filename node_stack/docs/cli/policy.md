@@ -1,20 +1,20 @@
 ---
-summary: "CLI reference for `aurotrone policy` conformance checks"
+summary: "CLI reference for `max policy` conformance checks"
 read_when:
-  - You want to check Aurotrone settings against an authored policy.jsonc
+  - You want to check Max settings against an authored policy.jsonc
   - You want policy findings in doctor lint
   - You need a policy attestation hash for audit evidence
 title: "Policy"
 ---
 
-# `aurotrone policy`
+# `max policy`
 
-`aurotrone policy` is provided by the bundled Policy plugin. It is an enterprise
-conformance layer over existing Aurotrone settings, not a second configuration
-system. You author requirements in `policy.jsonc`; Aurotrone observes the active
+`max policy` is provided by the bundled Policy plugin. It is an enterprise
+conformance layer over existing Max settings, not a second configuration
+system. You author requirements in `policy.jsonc`; Max observes the active
 workspace as evidence; policy reports drift through `doctor --lint`. Policy
 does not enforce tool calls or rewrite runtime behavior at request time, and it
-does not attest per-agent credential stores such as `aurotrone-agent.sqlite`.
+does not attest per-agent credential stores such as `max-agent.sqlite`.
 
 Policy checks configured channels, MCP servers, model providers, network SSRF
 posture, ingress/channel access, Gateway exposure and node command posture,
@@ -26,12 +26,12 @@ not be enabled" or "governed tools must declare risk and owner metadata." If
 you only need local behavior with no attestation or drift detection, plain
 config is enough.
 
-Separately, [`aurotrone agent exec`](/cli/agent#agent-exec) composes its run
+Separately, [`max agent exec`](/cli/agent#agent-exec) composes its run
 config from the inherited config or `--config`, and a sandbox mode set there
 overrides its default sandbox mode, `off`. Exec calls that resolve through the
 default `auto` target use the sandbox active for the run or, when the run is
 allowed without a sandbox, the Gateway host, where the exec defaults allow full
-execution. Aurotrone filesystem tools are restricted to `--cwd` by default.
+execution. Max filesystem tools are restricted to `--cwd` by default.
 `--isolated` and `--auth-env-only` skip config inheritance and start from those
 defaults; `--isolated` still accepts `--config-override`.
 
@@ -42,7 +42,7 @@ defaults; `--isolated` still accepts `--config-override`.
     Enable the plugin and write `policy.jsonc`, with an example covering every section.
   </Card>
   <Card title="Policy rule reference" href="/cli/policy/rules" icon="table-list">
-    Every rule namespace, the Aurotrone state it observes, and when to use it.
+    Every rule namespace, the Max state it observes, and when to use it.
   </Card>
   <Card title="Scoped overlays" href="/cli/policy/scopes" icon="layer-group">
     Hold named agents or channels to stricter rules than the baseline.

@@ -14,8 +14,8 @@ import { resolveDoctorUpdateAdmission } from "../commands/doctor-maintenance-adm
 import { readGatewayOwnerLease } from "../infra/gateway-owner-lease.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveGatewayWindowsTaskName } from "./constants.js";
 import { execSchtasks } from "./schtasks-exec.js";
@@ -256,8 +256,8 @@ async function cleanupNativeTask(params: {
     cleanupErrors.push(new Error("Scheduled Task cleanup left related processes alive"));
   }
   try {
-    const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: params.stateDir });
-    const cachedStateHandleClosed = await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    const databasePath = resolveMaxStateSqlitePath({ MAX_STATE_DIR: params.stateDir });
+    const cachedStateHandleClosed = await closeMaxStateDatabaseByPathAsync(databasePath);
     console.log(`[windows-schtasks-cleanup] ${JSON.stringify({ cachedStateHandleClosed })}`);
   } catch (error) {
     cleanupErrors.push(error);
@@ -289,7 +289,7 @@ async function createIntegrationRoot(
   id: string,
 ): Promise<string> {
   if (!configuredRoot) {
-    return fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-schtasks-int-${id}-`));
+    return fs.mkdtemp(path.join(os.tmpdir(), `max-schtasks-int-${id}-`));
   }
   const rootDir = path.resolve(configuredRoot);
   try {
@@ -307,7 +307,7 @@ async function createIntegrationRoot(
 
 describe("schtasks Windows integration fixture isolation", () => {
   it("refuses to reuse or delete an existing configured root", async () => {
-    const existingRoot = path.join(os.tmpdir(), `aurotrone-schtasks-existing-${randomUUID()}`);
+    const existingRoot = path.join(os.tmpdir(), `max-schtasks-existing-${randomUUID()}`);
     await fs.mkdir(existingRoot);
     try {
       await expect(createIntegrationRoot(existingRoot, "existing")).rejects.toThrow(
@@ -321,8 +321,8 @@ describe("schtasks Windows integration fixture isolation", () => {
 
   it("redacts task identities without rewriting placeholders", () => {
     expect(
-      sanitizeDiagnosticText("aurotrone user on host-user", [
-        ["aurotrone", "<product>"],
+      sanitizeDiagnosticText("max user on host-user", [
+        ["max", "<product>"],
         ["user", "<task-user>"],
       ]),
     ).toBe("<product> <task-user> on host-<task-user>");
@@ -333,7 +333,7 @@ describe("schtasks Windows integration fixture isolation", () => {
     ).toBe("<Task><Author><task-user></Author><UserId><task-user></UserId></Task>");
     expect(
       sanitizeTaskXml("<Task><Author>private</Author><UserId>S-1-5-21</UserId></Task>", [
-        ["aurotrone", "<product>"],
+        ["max", "<product>"],
       ]),
     ).toBe("<Task><Author><task-user></Author><UserId><task-user></UserId></Task>");
   });
@@ -361,7 +361,7 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
     const rootDir = await createIntegrationRoot(configuredRoot, id);
     const accountHome = os.userInfo().homedir;
     const profile = `schtasks-int-${id}`;
-    const stateDir = path.join(accountHome, `.aurotrone-${profile}`);
+    const stateDir = path.join(accountHome, `.max-${profile}`);
     const activePidPath = path.join(rootDir, "active-pid.txt");
     const eventsPath = path.join(rootDir, "runs.txt");
     const probe = createGatewayTaskSupervisorProbe(rootDir);
@@ -380,15 +380,15 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
       APPDATA: path.join(rootDir, "appdata"),
       HOME: accountHome,
       USERPROFILE: accountHome,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_GATEWAY_PORT: String(gatewayPort),
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_TASK_SCRIPT: undefined,
-      AUROTRONE_TASK_SCRIPT_NAME: undefined,
-      AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
-      AUROTRONE_WINDOWS_TASK_NAME: undefined,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_GATEWAY_PORT: String(gatewayPort),
+      MAX_HOME: undefined,
+      MAX_PROFILE: profile,
+      MAX_STATE_DIR: stateDir,
+      MAX_TASK_SCRIPT: undefined,
+      MAX_TASK_SCRIPT_NAME: undefined,
+      MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+      MAX_WINDOWS_TASK_NAME: undefined,
     };
     const scriptPath = resolveTaskScriptPath(env);
     const launcherPath = resolveTaskLauncherScriptPath(env, scriptPath);
@@ -417,25 +417,25 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
       programArguments,
       workingDirectory: rootDir,
       environment: {
-        AUROTRONE_PROFILE: profile,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-        AUROTRONE_GATEWAY_PORT: String(gatewayPort),
-        AUROTRONE_WINDOWS_TASK_NAME: taskName,
-        AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
+        MAX_PROFILE: profile,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+        MAX_GATEWAY_PORT: String(gatewayPort),
+        MAX_WINDOWS_TASK_NAME: taskName,
+        MAX_SERVICE_KIND: "gateway",
+        MAX_SERVICE_MARKER: "max",
       },
     };
     try {
       await fs.mkdir(stateDir);
-      await fs.writeFile(path.join(stateDir, "aurotrone.json"), "{}\n");
+      await fs.writeFile(path.join(stateDir, "max.json"), "{}\n");
       pendingProof = await withEnvAsync(env, async () => {
         const startupFallbackProof = await proof.proveNativeStartupFallbackLaunch({
           env,
           rootDir,
           runtimeModuleUrl: moduleUrls.startupFallback,
         });
-        const defaultTaskBefore = await readTaskDefinitionSnapshot("Aurotrone Gateway");
+        const defaultTaskBefore = await readTaskDefinitionSnapshot("Max Gateway");
         const service = resolveGatewayService();
         const readRuntime = () => service.readRuntime(env);
         const expectRunningProbe = (
@@ -465,7 +465,7 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
           env,
           stdout,
           ...installedCommand,
-          description: `Aurotrone CI Scheduled Task integration ${id}`,
+          description: `Max CI Scheduled Task integration ${id}`,
         });
 
         const failedProcesses = await waitForGatewayTaskSupervisorProcesses({
@@ -493,9 +493,9 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
         }
         const command = await service.readCommand(env);
         expect(command?.programArguments).toEqual(programArguments);
-        expect(command?.environment?.AUROTRONE_GATEWAY_PORT).toBe(String(gatewayPort));
-        expect(command?.environment?.AUROTRONE_SERVICE_KIND).toBe("gateway");
-        expect(command?.environment?.AUROTRONE_WINDOWS_TASK_NAME).toBe(taskName);
+        expect(command?.environment?.MAX_GATEWAY_PORT).toBe(String(gatewayPort));
+        expect(command?.environment?.MAX_SERVICE_KIND).toBe("gateway");
+        expect(command?.environment?.MAX_WINDOWS_TASK_NAME).toBe(taskName);
         const recoveryMutations: string[] = [];
         await service.start({
           env,
@@ -713,7 +713,7 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
           (candidate) => candidate.phase === "bounded-environment",
         )) {
           expect(event.keys?.length).toBeGreaterThan(0);
-          expect(event.keys).toContain("AUROTRONE_WINDOWS_TASK_NAME");
+          expect(event.keys).toContain("MAX_WINDOWS_TASK_NAME");
           expect(
             event.keys?.some((key) =>
               /TOKEN|SECRET|PASSWORD|CREDENTIAL|(^|_)(KEY|KEYS)$|ACTIONS_|GITHUB_|AZURE_|AWS_/u.test(
@@ -804,7 +804,7 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
             env,
             stdout,
             ...installedCommand,
-            description: `Aurotrone CI Scheduled Task integration ${id}`,
+            description: `Max CI Scheduled Task integration ${id}`,
           },
         });
         const repairedXml = (await readTaskXml(taskName)) ?? "";
@@ -848,7 +848,7 @@ describe.runIf(nativeSchtasksIntegrationEnabled)("schtasks Windows integration",
         await expect(fs.access(scriptPath)).rejects.toThrow();
         await expect(fs.access(launcherPath)).rejects.toThrow();
         expect(await canBindLoopbackPort(gatewayPort)).toBe(true);
-        expect(await readTaskDefinitionSnapshot("Aurotrone Gateway")).toEqual(defaultTaskBefore);
+        expect(await readTaskDefinitionSnapshot("Max Gateway")).toEqual(defaultTaskBefore);
 
         const startupFallbackControlProof = await proveStartupFallbackGatewayControl({
           activePidPath,

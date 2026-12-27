@@ -20,8 +20,8 @@ npm.cmd install -g $tgz --no-fund --no-audit --loglevel=error
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0) { throw "npm install failed with exit code $LASTEXITCODE" }
 $npmPrefix = (& npm.cmd prefix -g | Select-Object -Last 1)
-if ($LASTEXITCODE -ne 0 -or -not $npmPrefix -or -not (Test-Path -LiteralPath (Join-Path $npmPrefix 'aurotrone.cmd') -PathType Leaf)) {
-  throw 'npm global prefix does not contain the installed aurotrone.cmd'
+if ($LASTEXITCODE -ne 0 -or -not $npmPrefix -or -not (Test-Path -LiteralPath (Join-Path $npmPrefix 'max.cmd') -PathType Leaf)) {
+  throw 'npm global prefix does not contain the installed max.cmd'
 }
 # Packed fixtures need the same persistent CLI handoff as the site installer.
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -30,14 +30,14 @@ if (-not (@($userPath -split ';') | Where-Object { $_ -ieq $npmPrefix })) {
   [Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
 }
 $env:PATH = "$npmPrefix;$env:PATH"
-Invoke-Aurotrone --version
-if ($LASTEXITCODE -ne 0) { throw "aurotrone --version failed with exit code $LASTEXITCODE" }`;
+Invoke-Max --version
+if ($LASTEXITCODE -ne 0) { throw "max --version failed with exit code $LASTEXITCODE" }`;
 }
 
 export const windowsFreshShellVersionScript = `& powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encodePowerShell(String.raw`$ErrorActionPreference = 'Stop'
 $env:PATH = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-& aurotrone.cmd --version
-if ($LASTEXITCODE -ne 0) { throw "fresh-shell aurotrone --version failed with exit code $LASTEXITCODE" }`)}
+& max.cmd --version
+if ($LASTEXITCODE -ne 0) { throw "fresh-shell max --version failed with exit code $LASTEXITCODE" }`)}
 if ($LASTEXITCODE -ne 0) { throw "fresh-shell CLI failed with exit code $LASTEXITCODE" }`;
 
 export const windowsScopedEnvFunction = String.raw`function Invoke-WithScopedEnv {
@@ -71,28 +71,28 @@ export function windowsAgentTurnConfigPatchScript(modelId: string): string {
     operations: batchJson ? (JSON.parse(batchJson) as unknown) : [],
     pluginId,
   });
-  return `$agentTurnConfigPatchPath = $env:AUROTRONE_CONFIG_PATH
-if (-not $agentTurnConfigPatchPath) { $agentTurnConfigPatchPath = Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json' }
-$agentTurnVersionText = Invoke-Aurotrone --version 2>$null | Out-String
+  return `$agentTurnConfigPatchPath = $env:MAX_CONFIG_PATH
+if (-not $agentTurnConfigPatchPath) { $agentTurnConfigPatchPath = Join-Path $env:USERPROFILE '.max\\max.json' }
+$agentTurnVersionText = Invoke-Max --version 2>$null | Out-String
 $agentTurnRuntimePolicySupported = $false
-if ($agentTurnVersionText -match 'Aurotrone\\s+(\\d{4})\\.(\\d{1,2})\\.(\\d{1,2})') {
+if ($agentTurnVersionText -match 'Max\\s+(\\d{4})\\.(\\d{1,2})\\.(\\d{1,2})') {
   $agentTurnYear = [int]$Matches[1]
   $agentTurnMonth = [int]$Matches[2]
   $agentTurnDay = [int]$Matches[3]
   $agentTurnRuntimePolicySupported = ($agentTurnYear -gt 2026) -or ($agentTurnYear -eq 2026 -and (($agentTurnMonth -gt 5) -or ($agentTurnMonth -eq 5 -and $agentTurnDay -ge 9)))
 }
-$env:AUROTRONE_PARALLELS_AGENT_CONFIG_PATCH = @'
+$env:MAX_PARALLELS_AGENT_CONFIG_PATCH = @'
 ${payloadJson}
 '@
-$env:AUROTRONE_PARALLELS_AGENT_CONFIG_PATH = $agentTurnConfigPatchPath
-$env:AUROTRONE_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED = if ($agentTurnRuntimePolicySupported) { '1' } else { '0' }
-$agentTurnConfigPatchScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) 'aurotrone-agent-turn-config-patch.cjs'
+$env:MAX_PARALLELS_AGENT_CONFIG_PATH = $agentTurnConfigPatchPath
+$env:MAX_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED = if ($agentTurnRuntimePolicySupported) { '1' } else { '0' }
+$agentTurnConfigPatchScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) 'max-agent-turn-config-patch.cjs'
 @'
 const fs = require("node:fs");
 const path = require("node:path");
-const configPath = process.env.AUROTRONE_PARALLELS_AGENT_CONFIG_PATH;
-const payload = JSON.parse(process.env.AUROTRONE_PARALLELS_AGENT_CONFIG_PATCH || "{}");
-const canWriteAgentRuntime = process.env.AUROTRONE_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED === "1";
+const configPath = process.env.MAX_PARALLELS_AGENT_CONFIG_PATH;
+const payload = JSON.parse(process.env.MAX_PARALLELS_AGENT_CONFIG_PATCH || "{}");
+const canWriteAgentRuntime = process.env.MAX_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED === "1";
 function readJsonFile(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8").replace(/^\\uFEFF/u, ""));
 }
@@ -109,7 +109,7 @@ cfg.plugins = cfg.plugins && typeof cfg.plugins === "object" && !Array.isArray(c
 cfg.plugins.entries = { [payload.pluginId]: { enabled: true } };
 cfg.plugins.allow = [payload.pluginId];
 const stateDir = path.dirname(configPath);
-fs.rmSync(path.join(stateDir, "npm", "node_modules", "@aurotrone", "codex"), { recursive: true, force: true });
+fs.rmSync(path.join(stateDir, "npm", "node_modules", "@max", "codex"), { recursive: true, force: true });
 for (const op of payload.operations || []) {
   const segments = String(op.path || "").match(/(?:[^.[\\]]+)|(?:\\["((?:\\\\.|[^"\\\\])*)"\\])/g) || [];
   let cursor = cfg;
@@ -128,7 +128,7 @@ for (const op of payload.operations || []) {
 const selectedModelEntry = cfg.agents.defaults.models[payload.modelId];
 if (selectedModelEntry && typeof selectedModelEntry === "object" && !Array.isArray(selectedModelEntry)) {
   if (canWriteAgentRuntime) {
-    selectedModelEntry.agentRuntime = { id: "aurotrone" };
+    selectedModelEntry.agentRuntime = { id: "max" };
   } else {
     delete selectedModelEntry.agentRuntime;
   }
@@ -152,24 +152,24 @@ fs.writeFileSync(configPath, JSON.stringify(cfg, null, 2) + "\\n", { mode: 0o600
 node.exe $agentTurnConfigPatchScriptPath
 $agentTurnConfigPatchExit = $LASTEXITCODE
 Remove-Item $agentTurnConfigPatchScriptPath -Force -ErrorAction SilentlyContinue
-Remove-Item Env:AUROTRONE_PARALLELS_AGENT_CONFIG_PATCH -Force -ErrorAction SilentlyContinue
-Remove-Item Env:AUROTRONE_PARALLELS_AGENT_CONFIG_PATH -Force -ErrorAction SilentlyContinue
-Remove-Item Env:AUROTRONE_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED -Force -ErrorAction SilentlyContinue
+Remove-Item Env:MAX_PARALLELS_AGENT_CONFIG_PATCH -Force -ErrorAction SilentlyContinue
+Remove-Item Env:MAX_PARALLELS_AGENT_CONFIG_PATH -Force -ErrorAction SilentlyContinue
+Remove-Item Env:MAX_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED -Force -ErrorAction SilentlyContinue
 if ($agentTurnConfigPatchExit -ne 0) { throw "agent turn config patch failed" }`;
 }
 
-export const windowsAurotroneResolver = String.raw`$portableNode = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\nodejs' } else { $null }
+export const windowsMaxResolver = String.raw`$portableNode = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\nodejs' } else { $null }
 if ($portableNode -and (Test-Path (Join-Path $portableNode 'node.exe'))) {
   $env:PATH = "$portableNode;$env:PATH"
 }
-function Resolve-AurotroneCommand {
-  if ($script:AurotroneResolvedCommand) { return $script:AurotroneResolvedCommand }
+function Resolve-MaxCommand {
+  if ($script:MaxResolvedCommand) { return $script:MaxResolvedCommand }
   $shimCandidates = @()
   if ($env:APPDATA) {
-    $shimCandidates += Join-Path $env:APPDATA 'npm\aurotrone.cmd'
-    $shimCandidates += Join-Path $env:APPDATA 'npm\aurotrone.ps1'
+    $shimCandidates += Join-Path $env:APPDATA 'npm\max.cmd'
+    $shimCandidates += Join-Path $env:APPDATA 'npm\max.ps1'
   }
-  foreach ($name in @('aurotrone.cmd', 'aurotrone.ps1', 'aurotrone')) {
+  foreach ($name in @('max.cmd', 'max.ps1', 'max')) {
     $command = Get-Command $name -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command -and $command.Source) { $shimCandidates += $command.Source }
   }
@@ -178,42 +178,42 @@ function Resolve-AurotroneCommand {
     $npmPrefix = (& npm.cmd prefix -g 2>$null | Select-Object -First 1)
   } catch {}
   if ($npmPrefix) {
-    $shimCandidates += Join-Path $npmPrefix 'aurotrone.cmd'
-    $shimCandidates += Join-Path $npmPrefix 'aurotrone.ps1'
+    $shimCandidates += Join-Path $npmPrefix 'max.cmd'
+    $shimCandidates += Join-Path $npmPrefix 'max.ps1'
   }
   foreach ($candidate in $shimCandidates) {
     if ($candidate -and (Test-Path $candidate)) {
-      $script:AurotroneResolvedCommand = @{ Kind = 'shim'; Path = $candidate }
-      return $script:AurotroneResolvedCommand
+      $script:MaxResolvedCommand = @{ Kind = 'shim'; Path = $candidate }
+      return $script:MaxResolvedCommand
     }
   }
   $entryCandidates = @()
   if ($env:APPDATA) {
-    $entryCandidates += Join-Path $env:APPDATA 'npm\node_modules\aurotrone\aurotrone.mjs'
+    $entryCandidates += Join-Path $env:APPDATA 'npm\node_modules\max\max.mjs'
   }
   if ($npmPrefix) {
-    $entryCandidates += Join-Path $npmPrefix 'node_modules\aurotrone\aurotrone.mjs'
+    $entryCandidates += Join-Path $npmPrefix 'node_modules\max\max.mjs'
   }
   foreach ($candidate in $entryCandidates) {
     if ($candidate -and (Test-Path $candidate)) {
-      $script:AurotroneResolvedCommand = @{ Kind = 'node'; Path = $candidate }
-      return $script:AurotroneResolvedCommand
+      $script:MaxResolvedCommand = @{ Kind = 'node'; Path = $candidate }
+      return $script:MaxResolvedCommand
     }
   }
-  throw 'aurotrone command not found in PATH, APPDATA npm, or npm global prefix'
+  throw 'max command not found in PATH, APPDATA npm, or npm global prefix'
 }
-function Invoke-Aurotrone {
-  param([Parameter(ValueFromRemainingArguments = $true)][string[]] $AurotroneArgs)
-  $command = Resolve-AurotroneCommand
+function Invoke-Max {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]] $MaxArgs)
+  $command = Resolve-MaxCommand
   $previousErrorActionPreference = $ErrorActionPreference
   $previousNativeErrorActionPreference = $PSNativeCommandUseErrorActionPreference
   $ErrorActionPreference = 'Continue'
   $PSNativeCommandUseErrorActionPreference = $false
   try {
     if ($command.Kind -eq 'node') {
-      & node.exe $command.Path @AurotroneArgs
+      & node.exe $command.Path @MaxArgs
     } else {
-      & $command.Path @AurotroneArgs
+      & $command.Path @MaxArgs
     }
   } finally {
     $ErrorActionPreference = $previousErrorActionPreference
@@ -229,7 +229,7 @@ export function windowsAgentTurnScript(input: {
   return `$agentOk = $false
 for ($attempt = 1; $attempt -le 2; $attempt++) {
   $sessionId = if ($attempt -eq 1) { ${psSingleQuote(input.sessionId)} } else { "${input.sessionId}-retry-$attempt" }
-  $sessionsDir = Join-Path $env:USERPROFILE '.aurotrone\\agents\\main\\sessions'
+  $sessionsDir = Join-Path $env:USERPROFILE '.max\\agents\\main\\sessions'
   $sessionPath = Join-Path $sessionsDir "$sessionId.jsonl"
   Remove-Item $sessionPath -Force -ErrorAction SilentlyContinue
 ${input.command}
@@ -255,5 +255,5 @@ ${
     : `  if ($agentExitCode -ne 0) { throw "agent failed with exit code $agentExitCode" }`
 }
 }
-if (-not $agentOk) { throw 'aurotrone agent finished without OK response' }`;
+if (-not $agentOk) { throw 'max agent finished without OK response' }`;
 }

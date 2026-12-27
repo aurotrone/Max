@@ -13,7 +13,7 @@ import {
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 assert(global.gc, "Run with --expose-gc");
-assert(process.env.AUROTRONE_STATE_DIR, "Use an isolated AUROTRONE_STATE_DIR");
+assert(process.env.MAX_STATE_DIR, "Use an isolated MAX_STATE_DIR");
 const mode = process.argv[2] ?? "timing";
 assert(mode === "timing" || mode === "allocation");
 const now = Date.UTC(2026, 9, 26);

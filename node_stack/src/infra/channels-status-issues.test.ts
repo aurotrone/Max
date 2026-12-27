@@ -57,7 +57,7 @@ it.each<[Partial<ChannelAccountSnapshot>, string, string]>([
   [
     { restartPending: true, ingressUnavailable: true },
     "Channel cannot admit inbound events; its durable ingress queue is unavailable. Outbound may still work.",
-    "check aurotrone logs for the ingress failure, then rerun aurotrone doctor",
+    "check max logs for the ingress failure, then rerun max doctor",
   ],
 ])("reports generic runtime diagnostics for %j", (state, message, fix) => {
   expect(collect([account(state)])).toEqual([issue(message, fix)]);

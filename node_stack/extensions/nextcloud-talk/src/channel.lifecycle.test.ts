@@ -6,8 +6,8 @@ import {
   createPluginRuntimeMock,
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAccount } from "./inbound-media.test-fixtures.js";
 import { setNextcloudTalkRuntime } from "./runtime.js";

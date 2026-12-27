@@ -1,5 +1,5 @@
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { detectMime } from "@aurotrone/media-core/mime";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
+import { detectMime } from "@max/media-core/mime";
 import pLimit from "p-limit";
 import type { openLocalFileSafely } from "../infra/fs-safe.js";
 import { LruCache } from "../infra/lru-cache.js";

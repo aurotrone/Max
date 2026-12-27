@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { applyExecApprovalsUpdate } from "../../infra/exec-approvals-mutation.kernel.js";
 import * as execApprovalsSocket from "../../infra/exec-approvals-socket.js";
@@ -6,7 +6,7 @@ import type { ExecApprovalsFile } from "../../infra/exec-approvals.js";
 import { acquireGatewayLock, readLockPayloadSync } from "../../infra/gateway-lock.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { withTempDir } from "../../test-utils/temp-dir.js";
 import * as localStateOwner from "./local-state-owner.js";
@@ -68,7 +68,7 @@ describe("exec approvals gateway methods", () => {
       "../../infra/exec-approvals.js",
     );
     await withTempDir("native-exec-request-", async (stateDir) => {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         const owner = await acquireGatewayLock({ env: process.env, allowInTests: true });
         expect(owner).not.toBeNull();
         const pattern = "/usr/bin/echo";
@@ -114,7 +114,7 @@ describe("exec approvals gateway methods", () => {
           ).toBe("echo native");
         } finally {
           admission.mockRestore();
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           await owner?.release();
         }
       });
@@ -125,7 +125,7 @@ describe("exec approvals gateway methods", () => {
     "reads the owner-routed local socket path without mutation (revoked=%s)",
     async (revoked) => {
       await withTempDir("exec-approvals-owner-", async (stateDir) => {
-        await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+        await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
           let current = true;
           const guard = vi
             .spyOn(localStateOwner, "captureLocalStateMutationGuard")
@@ -175,7 +175,7 @@ describe("exec approvals gateway methods", () => {
             read.mockRestore();
             ensure.mockRestore();
             readExecApprovalsSnapshotMock.mockReset();
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         });
       });
@@ -298,7 +298,7 @@ describe("exec approvals gateway methods", () => {
         "../../infra/exec-approvals.js",
       );
       await withTempDir("exec-approvals-request-", async (stateDir) => {
-        await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+        await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
           let current = true;
           let commitObserved = false;
           const before = actual.readExecApprovalsSnapshot();
@@ -333,7 +333,7 @@ describe("exec approvals gateway methods", () => {
             ensureExecApprovalsSnapshotMock.mockReset();
             readExecApprovalsSnapshotMock.mockReset();
             updateExecApprovalsMock.mockReset();
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         });
       });
@@ -451,7 +451,7 @@ describe("exec approvals gateway methods", () => {
           nodeId: "node-1",
           connId: "conn-1",
           pairingGeneration: "generation-1",
-          clientId: "aurotrone-macos",
+          clientId: "max-macos",
           clientMode: "node",
           platform: "macOS 26.5.2",
           deviceFamily: "Mac",
@@ -483,14 +483,14 @@ describe("exec approvals gateway methods", () => {
     },
     {
       label: "non-macOS app identity",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       clientMode: "node",
       platform: "linux",
       deviceFamily: "Linux",
     },
     {
       label: "non-node Mac App identity",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       clientMode: "ui",
       platform: "macOS 26.5.2",
       deviceFamily: "Mac",

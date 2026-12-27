@@ -4,7 +4,7 @@ import type { Runtime } from "node:inspector";
 import { Session } from "node:inspector/promises";
 import { performance } from "node:perf_hooks";
 import { workerData, type MessagePort } from "node:worker_threads";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import type { StallProfileSnapshot } from "./diagnostic-stall-profile.js";
 
 // SAFETY: createStallKernelRecorder is the sole launcher and owns this transferred payload.
@@ -151,7 +151,7 @@ async function reportStall(beat: bigint, at: number) {
     }
     session.connectToMainThread();
     const { result, exceptionDetails } = await session.post("Runtime.evaluate", {
-      expression: 'globalThis[Symbol.for("aurotrone.stallFlightRecorder.capture")]?.()',
+      expression: 'globalThis[Symbol.for("max.stallFlightRecorder.capture")]?.()',
       returnByValue: true,
     });
     if (exceptionDetails || result.type !== "object") {
@@ -190,7 +190,7 @@ async function requestStack(beat: bigint, at: number, kernelBlocked = false) {
   try {
     session.connectToMainThread();
     const params: Runtime.EvaluateParameterType & { disableBreaks: boolean } = {
-      expression: `globalThis[Symbol.for("aurotrone.stallFlightRecorder.capture")]?.(${at}, ${beat}${kernelBlocked ? ", true" : ""})`,
+      expression: `globalThis[Symbol.for("max.stallFlightRecorder.capture")]?.(${at}, ${beat}${kernelBlocked ? ", true" : ""})`,
       returnByValue: true,
       silent: true,
       disableBreaks: true,

@@ -41,7 +41,7 @@ const startAt = parseStrictIntegerOption({
   fallback: 0,
 });
 const stateDir = await mkdtemp(path.join(tmpdir(), "session-profile-reference-"));
-process.env.AUROTRONE_STATE_DIR = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
 
 const [
   registry,
@@ -60,7 +60,7 @@ const [
   import("../../src/gateway/session-row-projection-context.js"),
   import("../../src/gateway/session-row-selection.js"),
   import("../../src/state/user-profile-list.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/gateway/session-identity-projection.js"),
   import("../../src/gateway/session-utils-list.js"),
 ]);
@@ -85,7 +85,7 @@ try {
     prepareRegistry: () => undefined,
   });
   catalog = await profiles.prepareUserProfileCatalog();
-  const sqlitePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const sqlitePath = path.join(stateDir, "state", "max.sqlite");
   assert.equal(existsSync(sqlitePath), false, "preparation must not create profile storage");
   const context = owner.current;
   const identities = context.userProfileIdentityById;
@@ -441,6 +441,6 @@ try {
   inspector.disconnect();
   owner?.dispose();
   catalog?.release();
-  await database.closeAurotroneStateDatabaseAsync();
+  await database.closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true, force: true });
 }

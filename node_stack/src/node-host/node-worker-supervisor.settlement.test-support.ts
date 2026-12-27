@@ -220,7 +220,7 @@ export async function fixture(
   );
   const supervisor = createNodeWorkerSupervisor({
     bundleRoot: "/synthetic/bundles",
-    env: { AUROTRONE_STATE_DIR: "/synthetic/state", NODE_DISABLE_COMPILE_CACHE: "1" },
+    env: { MAX_STATE_DIR: "/synthetic/state", NODE_DISABLE_COMPILE_CACHE: "1" },
     capacity: 1,
     containerEngine: engine,
     onCapacityChanged: (snapshot) => snapshots.push(snapshot.available),

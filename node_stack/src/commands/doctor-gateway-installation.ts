@@ -54,7 +54,7 @@ export async function canRepairRunningGatewayDefinition(params: {
     return true;
   }
   note(
-    `Gateway native-policy repair requires a running managed service. The existing definition and stop state were preserved; inspect it with \`${formatCliCommand("aurotrone gateway status --deep", params.env)}\` before using \`${formatCliCommand("aurotrone gateway install --force", params.env)}\`.`,
+    `Gateway native-policy repair requires a running managed service. The existing definition and stop state were preserved; inspect it with \`${formatCliCommand("max gateway status --deep", params.env)}\` before using \`${formatCliCommand("max gateway install --force", params.env)}\`.`,
     "Gateway service definition",
   );
   return false;
@@ -194,7 +194,7 @@ export async function assertGatewayServiceInstallationRepairAllowed(
   }
   if (verdict.kind !== "owned" || !verdict.requiresInstallRootRefresh) {
     throw new Error(
-      `Gateway service installation is controlled by another owner; automatic installation repair was skipped. Inspect it with \`${formatCliCommand("aurotrone gateway status --deep", state.env)}\`.`,
+      `Gateway service installation is controlled by another owner; automatic installation repair was skipped. Inspect it with \`${formatCliCommand("max gateway status --deep", state.env)}\`.`,
     );
   }
 }
@@ -222,7 +222,7 @@ export function resolveSystemdScopeFromServicePath(
 
 export function resolveSystemdUnitNameFromServicePath(sourcePath: string | undefined): string {
   const base = sourcePath ? path.posix.basename(sourcePath.replaceAll("\\", "/")) : "";
-  return base.endsWith(".service") ? base : "aurotrone-gateway.service";
+  return base.endsWith(".service") ? base : "max-gateway.service";
 }
 
 export async function resolveSystemdServiceRewriteBlock(
@@ -264,7 +264,7 @@ export async function resolveSystemdServiceRewriteBlock(
       return `${intro} The effective ExecStart comes from an operator-owned systemd drop-in, so rewriting the managed unit does not change it. Inspect with \`${inspectCommand}\` and point that drop-in at the Node that owns this install.${kept}${select}`;
     }
     const kept = repair.remains ? `${repair.remains} ` : "";
-    return `${intro} Aurotrone left the running launcher unchanged. ${kept}${repair.action}`;
+    return `${intro} Max left the running launcher unchanged. ${kept}${repair.action}`;
   }
-  return `Gateway service ${unitName} is running; skipped command/entrypoint rewrites and leaving supervisor metadata unchanged. Stop the service first or use \`${formatCliCommand("aurotrone gateway install --force")}\` when you want to replace the active launcher.`;
+  return `Gateway service ${unitName} is running; skipped command/entrypoint rewrites and leaving supervisor metadata unchanged. Stop the service first or use \`${formatCliCommand("max gateway install --force")}\` when you want to replace the active launcher.`;
 }

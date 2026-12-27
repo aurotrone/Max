@@ -1,13 +1,13 @@
 import process from "node:process";
 import { format } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import {
   detectCurrentSqliteCapabilities,
   nodeRuntimeFailure,
   type SqliteCapabilities,
 } from "../../node-sqlite.mjs";
 import {
-  canRunAurotroneNodeDiagnostics,
+  canRunMaxNodeDiagnostics,
   classifyUnsupportedNodeCommand,
   emitNodeSecurityWarning,
   formatUnsupportedNodeDiagnosticWarning,
@@ -21,7 +21,7 @@ import { ExitError, type RuntimeEnv } from "../runtime.js";
 import { ensureSqliteLibrarySelected } from "./bun-sqlite-library.js";
 import { isSqliteWalResetSafeVersion } from "./sqlite-runtime-version.js";
 
-export { isSupportedAurotroneNodeVersion as isSupportedNodeVersion } from "../../node-version.mjs";
+export { isSupportedMaxNodeVersion as isSupportedNodeVersion } from "../../node-version.mjs";
 
 type RuntimeKind = "bun" | "node" | "unknown";
 
@@ -175,7 +175,7 @@ export async function assertSupportedRuntime(
   }
   if (
     details.kind === "node" &&
-    canRunAurotroneNodeDiagnostics(details.version, details.hasNodeSqlite) &&
+    canRunMaxNodeDiagnostics(details.version, details.hasNodeSqlite) &&
     argv &&
     classifyUnsupportedNodeCommand(argv)
   ) {
@@ -214,13 +214,13 @@ export async function assertSupportedRuntime(
   }
   const requirement =
     details.kind === "bun"
-      ? "aurotrone requires Bun 1.4.4 or newer with WAL-reset-safe node:sqlite (SQLite 3.51.3+ or a patched 3.50.x/3.44.x release)."
+      ? "max requires Bun 1.4.4 or newer with WAL-reset-safe node:sqlite (SQLite 3.51.3+ or a patched 3.50.x/3.44.x release)."
       : (details.sqliteProbe && nodeRuntimeFailure(details.version, details.sqliteProbe)) ||
-        `aurotrone requires Node ${SUPPORTED_NODE_VERSION_RANGE.replace(" || ", ", or ")}.`;
+        `max requires Node ${SUPPORTED_NODE_VERSION_RANGE.replace(" || ", ", or ")}.`;
   const retryHint =
     details.kind === "bun"
-      ? "Upgrade Bun or run Aurotrone with a supported Node release."
-      : "Upgrade Node and re-run aurotrone.";
+      ? "Upgrade Bun or run Max with a supported Node release."
+      : "Upgrade Node and re-run max.";
 
   runtime.error(
     [

@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { registerSubagentRun } from "../../agents/subagents/registry/subagent-registry.js";
 import { getSubagentRunByChildSessionKey } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
@@ -17,14 +17,14 @@ type AbortAcpFixtures = {
     commandsTextEnabled?: boolean;
     sessionIdsByKey?: Record<string, string>;
     nowMs?: number;
-  }) => Promise<{ root: string; storePath: string; cfg: AurotroneConfig }>;
+  }) => Promise<{ root: string; storePath: string; cfg: MaxConfig }>;
   createAbortOperation: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     sessionKey: string,
     sessionId: string,
   ) => ReplyOperation;
   createActiveAbortOperation: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     sessionKey: string,
     sessionId: string,
     runId?: string,
@@ -34,12 +34,12 @@ type AbortAcpFixtures = {
   };
   enqueueQueuedFollowupRun: (params: {
     root: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionId: string;
     sessionKey: string;
   }) => FollowupRun;
   runStopCommand: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionKey?: string;
     parentSessionKey?: string;
     from: string;

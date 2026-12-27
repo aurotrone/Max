@@ -70,7 +70,7 @@ export function createManagedHandoffBootIdentityReader(serviceManagerEnv: NodeJS
     const boot = { platform, identity: platform === "win32" ? value : value?.toLowerCase() };
     const parsed = managedHandoffBootSchema.safeParse(boot);
     if (!parsed.success) {
-      throw new Error("OS boot identity unavailable; run aurotrone triage manually");
+      throw new Error("OS boot identity unavailable; run max triage manually");
     }
     return parsed.data;
   };

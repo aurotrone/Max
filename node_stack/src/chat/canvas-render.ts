@@ -1,7 +1,7 @@
-import { expectDefined, safeParseJsonRecord } from "@aurotrone/normalization-core";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined, safeParseJsonRecord } from "@max/normalization-core";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { findCodeRegions, isInsideCode } from "../shared/text/code-ranges.js";
 
 type CanvasSurface = "assistant_message" | "node_panel";
@@ -178,7 +178,7 @@ function previewFromShortcode(attrs: Record<string, string>): CanvasPreview | un
       render: "url",
       url:
         url ??
-        `/__aurotrone__/canvas/documents/${encodeURIComponent(expectDefined(ref, "canvas reference"))}/index.html`,
+        `/__max__/canvas/documents/${encodeURIComponent(expectDefined(ref, "canvas reference"))}/index.html`,
       ...(ref ? { viewId: ref } : {}),
       ...(title ? { title } : {}),
       ...(preferredHeight ? { preferredHeight } : {}),

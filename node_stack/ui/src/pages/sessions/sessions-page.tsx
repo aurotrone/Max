@@ -105,16 +105,16 @@ export function SessionsPage(props: { routeData?: SessionsRouteData }) {
     (routeData) => page.setRouteData(routeData),
   );
   return (
-    <aurotrone-sessions-page>
+    <max-sessions-page>
       <SessionsPageContent page={page} />
-    </aurotrone-sessions-page>
+    </max-sessions-page>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-sessions-page": HTMLAttributes<HTMLElement>;
+      "max-sessions-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

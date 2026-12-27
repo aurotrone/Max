@@ -11,7 +11,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sessionsFilesHandlers } from "./sessions-files.js";
 import {
   assistantToolCall,
@@ -57,9 +57,9 @@ afterEach(() => {
 
 function prepareHostFileRead(
   overrides: Partial<InternalSessionEntry> = {},
-  inputCfg: AurotroneConfig = {},
+  inputCfg: MaxConfig = {},
 ) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...inputCfg,
     agents: {
       ...inputCfg.agents,
@@ -199,7 +199,7 @@ it("downloads Full Access host bytes without assistant-media policy", async () =
   });
 });
 
-it.each<[string, Partial<InternalSessionEntry>?, AurotroneConfig?]>([
+it.each<[string, Partial<InternalSessionEntry>?, MaxConfig?]>([
   ["read-only mode", { permissionMode: "read-only" }],
   ["global filesystem policy", undefined, { tools: { fs: { workspaceOnly: true } } }],
   ["required sandbox in full mode", { permissionMode: "full", sandbox: "required" }],
@@ -219,7 +219,7 @@ it.each<[string, Partial<InternalSessionEntry>?, AurotroneConfig?]>([
     for (const requestedPath of [
       outsidePath,
       path.relative(workspaceRoot, outsidePath),
-      "~/.aurotrone-outside-preview.txt",
+      "~/.max-outside-preview.txt",
       `${outsidePath}.missing`,
     ]) {
       expect((await fixture.files.error("get", requestedPath)).details).toMatchObject({

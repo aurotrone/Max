@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
-import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AgentHarnessCompletionCustody } from "max/plugin-sdk/agent-harness-completion";
+import { embeddedAgentLog, formatErrorMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import { readItem } from "./event-projector-values.js";
 import type { CodexNativeSubagentAdmissionCustody } from "./native-subagent-admission-custody.js";
 import type { CodexNativeSubagentAssignmentInventory } from "./native-subagent-assignment-inventory.js";

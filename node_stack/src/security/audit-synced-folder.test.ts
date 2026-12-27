@@ -15,8 +15,8 @@ describe("security audit synced folder findings", () => {
       const findings = collectSyncedFolderFindings({
         cfg: {},
         env: {},
-        stateDir: path.join("/Users/test", provider, ".aurotrone"),
-        configPath: "/Users/test/local/aurotrone.json",
+        stateDir: path.join("/Users/test", provider, ".max"),
+        configPath: "/Users/test/local/max.json",
       });
       expect(findings).toMatchObject([{ checkId: "fs.synced_dir", severity: "warn" }]);
     },
@@ -31,7 +31,7 @@ describe("security audit synced folder findings", () => {
     "neither",
     "unrelocated",
   ] as const)("checks paths against the macOS account home (%s)", (synced) => {
-    const home = fs.realpathSync(tempDirs.make("aurotrone-audit-home-"));
+    const home = fs.realpathSync(tempDirs.make("max-audit-home-"));
     const relocatedHome = path.join(home, "relocated");
     const cloudDocs = ["Library", "Mobile Documents", "com~apple~CloudDocs", "x"];
     const icloud = path.join(home, ...cloudDocs);
@@ -55,7 +55,7 @@ describe("security audit synced folder findings", () => {
       cfg: synced === "agent" ? { agents: { entries: { work: { agentDir: icloud } } } } : {},
       env: {},
       stateDir: statePaths[synced],
-      configPath: path.join(synced === "config" ? icloud : local, "aurotrone.json"),
+      configPath: path.join(synced === "config" ? icloud : local, "max.json"),
     });
 
     if (synced === "neither" || synced === "relocated home") {
@@ -67,12 +67,12 @@ describe("security audit synced folder findings", () => {
 
   it("warns when a resolved custom agent dir is in Dropbox", () => {
     const home = path.resolve("audit-home");
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const findings = collectSyncedFolderFindings({
       cfg: { agents: { entries: { work: { agentDir: "~/Dropbox/work" } } } },
-      env: { AUROTRONE_HOME: home },
+      env: { MAX_HOME: home },
       stateDir,
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
     });
 
     expect(findings).toContainEqual(

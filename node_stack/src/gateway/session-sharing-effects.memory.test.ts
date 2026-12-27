@@ -6,7 +6,7 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { sessionSuggestionHandlers } from "./server-methods/sessions-suggestions.js";
 import { skillsLibraryHandlers } from "./server-methods/skills-library.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
@@ -35,13 +35,13 @@ vi.mock("./session-row-projection-access.js", async (importOriginal) => ({
   requireSessionRowProjection: () => projection,
 }));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-gateway-effects" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-gateway-effects" };
 const cfg = { agents: { entries: { main: {} } } };
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 const location = {
   agentId: "main",
-  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 const handlers = {
   ...skillsLibraryHandlers,
@@ -51,7 +51,7 @@ const handlers = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
 });
 afterEach(() => {
   memorySessionActorOwners.closeDatabase(location);

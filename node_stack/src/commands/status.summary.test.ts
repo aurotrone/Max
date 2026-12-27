@@ -77,7 +77,7 @@ vi.mock("../status/summary.runtime.js", async (importOriginal) => {
         provider: "openai",
         model: "gpt-5.5",
       })),
-      resolveSessionRuntime: vi.fn(() => ({ id: "aurotrone", label: "Aurotrone Default" })),
+      resolveSessionRuntime: vi.fn(() => ({ id: "max", label: "Max Default" })),
       readSessionRuntimeMetadata: vi.fn(async (_cfg, candidates) => candidates.map(() => null)),
       resolveStatusModelLookupRef: vi.fn(({ provider, model }) =>
         typeof model === "string" && model.length > 0
@@ -251,8 +251,8 @@ describe("getStatusSummary", () => {
     statusSummaryMocks.getPreparedModelCatalogSnapshot.mockReturnValue(undefined);
     vi.mocked(statusSummaryRuntime.resolveContextTokensForModel).mockReturnValue(200_000);
     vi.mocked(statusSummaryRuntime.resolveSessionRuntime).mockReturnValue({
-      id: "aurotrone",
-      label: "Aurotrone Default",
+      id: "max",
+      label: "Max Default",
     });
     vi.mocked(listGatewayAgentsBasic).mockResolvedValue({
       defaultId: "main",
@@ -549,8 +549,8 @@ describe("getStatusSummary", () => {
       ["matrix", "missing-main-entry", "dist/index.js is missing", undefined],
       [
         "peer-plugin",
-        "missing-aurotrone-peer-link",
-        "/private/plugins/peer-plugin/node_modules/aurotrone points to /private/other/aurotrone instead of /private/host/aurotrone",
+        "missing-max-peer-link",
+        "/private/plugins/peer-plugin/node_modules/max points to /private/other/max instead of /private/host/max",
         "/private/plugins/peer-plugin",
       ],
     ] as const;
@@ -579,8 +579,8 @@ describe("getStatusSummary", () => {
       ["matrix", "missing-main-entry", "dist/index.js is missing"],
       [
         "peer-plugin",
-        "missing-aurotrone-peer-link",
-        'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.',
+        "missing-max-peer-link",
+        'Plugin declares peerDependency "max", but its host peer link is missing or invalid.',
       ],
     ]);
     expect(JSON.stringify(summary.degradedPlugins)).not.toContain("/private/plugins");
@@ -641,7 +641,7 @@ describe("getStatusSummary", () => {
       setSession({
         modelProvider: "ollama",
         model: "qwen3:8b",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 128_000,
         contextTokensSource: "resolved-v1",
       });

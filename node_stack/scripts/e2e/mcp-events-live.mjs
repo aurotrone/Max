@@ -38,16 +38,16 @@ assert(
   "Supply an HTTPS origin forwarding only /plugins/mcp-events/callback/* to the loopback Gateway port",
 );
 const callbackOrigin = callback.origin;
-const scratchRoot = path.join(checkout, ".aurotrone/tmp/mcp-events-proof");
+const scratchRoot = path.join(checkout, ".max/tmp/mcp-events-proof");
 const root = path.resolve(values.root ?? path.join(scratchRoot, "run-" + randomUUID()));
-assert(path.dirname(root) === scratchRoot, "Use a fresh child of .aurotrone/tmp/mcp-events-proof");
+assert(path.dirname(root) === scratchRoot, "Use a fresh child of .max/tmp/mcp-events-proof");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const writeJson = (file, value) =>
   fs.writeFile(file, JSON.stringify(value, null, 2) + "\n", { mode: 0o600 });
 const git = (...args) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
 assert(
-  process.env.AUROTRONE_MCP_EVENTS_LIVE === "1",
-  "Explicit AUROTRONE_MCP_EVENTS_LIVE=1 required",
+  process.env.MAX_MCP_EVENTS_LIVE === "1",
+  "Explicit MAX_MCP_EVENTS_LIVE=1 required",
 );
 assert(process.env.OPENAI_API_KEY, "Inherited OPENAI_API_KEY required for real-provider proof");
 const profile = "mcp-events-proof-" + randomUUID();
@@ -96,7 +96,7 @@ const changed = [
 ];
 ledger.sourceFiles = {};
 for (const file of changed) {
-  if (file.startsWith(".aurotrone/")) {
+  if (file.startsWith(".max/")) {
     continue;
   }
   try {
@@ -134,21 +134,21 @@ const baseEnv = {
   XDG_CONFIG_HOME: path.join(root, "home/.config"),
   TMPDIR: path.join(root, "tmp"),
   NODE_COMPILE_CACHE: path.join(root, "cache/node"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_PROFILE: profile,
-  AUROTRONE_WORKSPACE_DIR: path.join(root, "workspace"),
-  AUROTRONE_GATEWAY_TOKEN: token,
-  AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-  AUROTRONE_SKIP_CANVAS_HOST: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_GMAIL_WATCHER: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_PROFILE: profile,
+  MAX_WORKSPACE_DIR: path.join(root, "workspace"),
+  MAX_GATEWAY_TOKEN: token,
+  MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+  MAX_SKIP_CANVAS_HOST: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_GMAIL_WATCHER: "1",
 };
 for (const name of [
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
-  "AUROTRONE_SYSTEMD_UNIT",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
+  "MAX_SYSTEMD_UNIT",
   "INVOCATION_ID",
   "NOTIFY_SOCKET",
 ]) {
@@ -322,7 +322,7 @@ async function completed(jobId, count) {
 }
 async function startGateway() {
   gateway = start("gateway-" + ++gatewayGeneration, "pnpm", [
-    "aurotrone",
+    "max",
     "--profile",
     profile,
     "gateway",
@@ -383,7 +383,7 @@ try {
       mode: "local",
       bind: "loopback",
       port: gatewayPort,
-      auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" },
+      auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" },
       controlUi: { enabled: false },
     },
     logging: {
@@ -397,7 +397,7 @@ try {
         workspace: path.join(root, "workspace"),
         skipBootstrap: true,
         model: { primary: ledger.model },
-        models: { [ledger.model]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [ledger.model]: { agentRuntime: { id: "max" } } },
         thinkingDefault: "off",
       },
     },
@@ -423,7 +423,7 @@ try {
     },
     tools: { allow: ["exec"], exec: { host: "gateway", mode: "full" } },
   };
-  await writeJson(baseEnv.AUROTRONE_CONFIG_PATH, config);
+  await writeJson(baseEnv.MAX_CONFIG_PATH, config);
   await fs.writeFile(
     path.join(root, "workspace/effect.mjs"),
     `import fs from "node:fs";\nimport {setTimeout as delay} from "node:timers/promises";\nconst id=process.argv[2]; if(!/^[A-Za-z0-9_-]{1,128}$/.test(id??""))throw new Error("event id required");\nfs.appendFileSync(${JSON.stringify(effectsPath)},JSON.stringify({eventId:id,pid:process.pid,at:Date.now()})+"\\n");\nwhile(fs.existsSync(${JSON.stringify(gatePath)}))await delay(100);\nconsole.log("EFFECT_OK "+id);\n`,

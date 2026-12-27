@@ -11,12 +11,12 @@ import { cronJob, cronList, cronRuns } from "./cron-fixtures.test-support.ts";
 
 export async function installExistingNativeDeviceSettings(page: Page): Promise<void> {
   await page.addInitScript((snapshot) => {
-    Object.assign(window, { __AUROTRONE_NATIVE_DEVICE_SETTINGS__: snapshot });
+    Object.assign(window, { __MAX_NATIVE_DEVICE_SETTINGS__: snapshot });
     Object.defineProperty(window, "webkit", {
       configurable: true,
       value: {
         messageHandlers: {
-          aurotroneDeviceSettings: {
+          maxDeviceSettings: {
             postMessage: () => Promise.resolve(snapshot),
           },
         },
@@ -35,8 +35,8 @@ export function createNativeEmbedWebSearchStatus(providerLabel = nativeSearchPro
     model: {
       provider: "openai",
       id: "gpt-5.6-luna",
-      runtime: "aurotrone",
-      runtimeLabel: "Aurotrone",
+      runtime: "max",
+      runtimeLabel: "Max",
     },
     route: {
       kind: "managed",

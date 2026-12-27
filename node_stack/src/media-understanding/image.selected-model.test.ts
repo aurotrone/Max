@@ -5,10 +5,10 @@ import { createEmptyAgentDiscoveryStores } from "../agents/embedded-agent-runner
 import { createPreparedConfiguredRuntimeModelLookup } from "../agents/embedded-agent-runner/model.static-id.js";
 import type { PreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveImageRuntime } from "./image-model-runtime.js";
 
 const provider = "image-selected-model";
@@ -17,8 +17,8 @@ const modelRoute = { provider, baseUrl, api: "openai-completions" as const };
 const metadata = createModelAliasMetadata.bind(undefined, provider);
 
 it("uses supplied alias metadata exactly once despite conflicting ambient hooks", async () => {
-  await withAurotroneTestState({ label: "image-selected-model" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "image-selected-model" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir } },
       models: {
         providers: {

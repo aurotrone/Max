@@ -1,11 +1,11 @@
 import {
   normalizeGatewayClientId,
   normalizeGatewayClientMode,
-} from "@aurotrone/gateway-protocol/client-info";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import { buildControlUiFocusPath } from "@aurotrone/session-url-contract";
-import type { RouteLocation } from "@aurotrone/uirouter";
+} from "@max/gateway-protocol/client-info";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
+import { buildControlUiFocusPath } from "@max/session-url-contract";
+import type { RouteLocation } from "@max/uirouter";
 import {
   CONTROL_UI_BOOTSTRAP_PROFILE_FRAGMENT_PARAM,
   CONTROL_UI_OWNER_BOOTSTRAP_PROFILE_HINT,
@@ -39,7 +39,7 @@ type NativeControlAuth = {
 
 declare global {
   interface Window {
-    __AUROTRONE_NATIVE_CONTROL_AUTH__?: NativeControlAuth;
+    __MAX_NATIVE_CONTROL_AUTH__?: NativeControlAuth;
   }
 }
 
@@ -103,7 +103,7 @@ export function resolveApplicationStartupSettings(
   const injectedNativeAuth =
     remoteIngress || typeof window === "undefined"
       ? undefined
-      : window["__AUROTRONE_NATIVE_CONTROL_AUTH__"];
+      : window["__MAX_NATIVE_CONTROL_AUTH__"];
   const nativePortGateway =
     !remoteIngress && new URLSearchParams(location.hash.replace(/^#/, "")).get("nativeControlAuth");
   const nativeAuth =
@@ -112,9 +112,9 @@ export function resolveApplicationStartupSettings(
   setNativeControlHost(Boolean(nativeAuth));
   if (nativeAuth) {
     try {
-      delete window["__AUROTRONE_NATIVE_CONTROL_AUTH__"];
+      delete window["__MAX_NATIVE_CONTROL_AUTH__"];
     } catch {
-      window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = undefined;
+      window["__MAX_NATIVE_CONTROL_AUTH__"] = undefined;
     }
 
     const gatewayUrl = normalizeOptionalString(nativeAuth.gatewayUrl);
@@ -181,7 +181,7 @@ export function resolveApplicationStartupSettings(
 
   const url = new URL(
     `${location.pathname}${location.search}${location.hash}`,
-    "http://aurotrone.local",
+    "http://max.local",
   );
   const params = new URLSearchParams(url.search);
   const hashParams = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
@@ -207,7 +207,7 @@ export function resolveApplicationStartupSettings(
   if (hasTokenParam) {
     if (queryToken != null) {
       console.warn(
-        "[aurotrone] Auth token passed as query parameter (?token=). Use URL fragment instead: #token=<token>. Query parameters may appear in server logs.",
+        "[max] Auth token passed as query parameter (?token=). Use URL fragment instead: #token=<token>. Query parameters may appear in server logs.",
       );
     }
     if (token && gatewayUrlChanged) {

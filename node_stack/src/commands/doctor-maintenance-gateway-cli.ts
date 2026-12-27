@@ -9,13 +9,13 @@ import {
 import { mergeGatewayServiceEnv } from "../daemon/service-env-merge.js";
 import { resolveServiceEntrypointIndex } from "../daemon/service-layout.js";
 import { resolveIdentityPathViaExistingAncestor } from "../infra/path-existence.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 export async function describeCompatibleGatewayCli(
   env: NodeJS.ProcessEnv,
   argv: readonly string[],
 ): Promise<string | undefined> {
-  if (env.AUROTRONE_UPDATE_IN_PROGRESS || env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH) {
+  if (env.MAX_UPDATE_IN_PROGRESS || env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH) {
     return undefined;
   }
   const loaded = await readLoadedLaunchAgentState(env);
@@ -32,14 +32,14 @@ export async function describeCompatibleGatewayCli(
     return undefined;
   }
   const [databasePath, serviceDatabasePath, configPath, serviceConfigPath] = await Promise.all([
-    realpath(resolveAurotroneStateSqlitePath(env)),
-    realpath(resolveAurotroneStateSqlitePath(serviceEnv)),
+    realpath(resolveMaxStateSqlitePath(env)),
+    realpath(resolveMaxStateSqlitePath(serviceEnv)),
     resolveIdentityPathViaExistingAncestor(resolveConfigPath(env)),
     resolveIdentityPathViaExistingAncestor(resolveConfigPath(serviceEnv)),
   ]);
-  const profile = normalizeProfileName(env.AUROTRONE_PROFILE);
+  const profile = normalizeProfileName(env.MAX_PROFILE);
   if (
-    normalizeProfileName(serviceEnv.AUROTRONE_PROFILE) !== profile ||
+    normalizeProfileName(serviceEnv.MAX_PROFILE) !== profile ||
     databasePath !== serviceDatabasePath ||
     configPath !== serviceConfigPath
   ) {

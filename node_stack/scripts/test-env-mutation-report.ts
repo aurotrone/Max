@@ -42,11 +42,11 @@ const TRACKED_ENV_KEYS = new Set([
   "HOME",
   "HOMEDRIVE",
   "HOMEPATH",
-  "AUROTRONE_AGENT_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_WORKSPACE_DIR",
+  "MAX_AGENT_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_HOME",
+  "MAX_STATE_DIR",
+  "MAX_WORKSPACE_DIR",
   "USERPROFILE",
   "XDG_CACHE_HOME",
   "XDG_CONFIG_HOME",
@@ -54,12 +54,12 @@ const TRACKED_ENV_KEYS = new Set([
   "XDG_STATE_HOME",
 ]);
 const DEFAULT_ALLOWED_FILES = new Map([
-  ["src/test-utils/aurotrone-test-state.ts", "canonical Aurotrone test state helper"],
+  ["src/test-utils/max-test-state.ts", "canonical Max test state helper"],
   ["test/non-isolated-runner.ts", "shared Vitest runner restores global env between files"],
   ["test/setup.extensions.ts", "global extension-test setup owns process env isolation"],
   ["test/setup.shared.ts", "global shared-test setup owns process env isolation"],
   ["test/setup.ts", "global test setup owns process env isolation"],
-  ["test/setup-aurotrone-runtime.ts", "global runtime-test setup owns process env isolation"],
+  ["test/setup-max-runtime.ts", "global runtime-test setup owns process env isolation"],
   [
     "test/helpers/auto-reply/trigger-handling-test-harness.ts",
     "auto-reply harness owns a suite-scoped temporary home",
@@ -235,7 +235,7 @@ export function renderTestEnvMutationReport(
 ): string {
   const limit = options.limit === 0 ? Number.POSITIVE_INFINITY : (options.limit ?? 120);
   const lines = [
-    "Aurotrone test env mutation report",
+    "Max test env mutation report",
     `Scanned files: ${report.summary.scannedFileCount}`,
     `Findings: ${report.summary.activeFindingCount} active in ${report.summary.activeFileCount} file(s), ${report.summary.allowedFindingCount} allowed in ${report.summary.allowedFileCount} file(s)`,
     "",
@@ -257,7 +257,7 @@ export function renderTestEnvMutationReport(
 }
 
 function printHelp(): void {
-  process.stdout.write(`Aurotrone test env mutation report
+  process.stdout.write(`Max test env mutation report
 
 Usage:
   pnpm test:env-mutations:report [options]

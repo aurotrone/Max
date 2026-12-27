@@ -9,7 +9,7 @@ import {
   resolveAgentWorkspaceDir,
   resolveDefaultAgentId,
 } from "../agents/agent-scope.js";
-import { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import type { HookContext } from "../agents/agent-tools.before-tool-call.js";
 import { createHeadlessDeadlineScope } from "../agents/code-mode-headless.js";
 import {
@@ -44,7 +44,7 @@ import type { AnyAgentTool } from "../agents/tools/common.js";
 import { createAdmittedGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
 import { readRuntimeConfig, selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { restoreCronScriptOperatorSource } from "../gateway/cron-operator-source.js";
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
@@ -132,7 +132,7 @@ type PreparedTriggerRuntime = {
     reservedToolNames: readonly string[],
     authority?: ScriptToolAuthority,
   ) => Promise<CronScriptMcpTools | undefined>;
-  context: HookContext & { config: AurotroneConfig; agentId: string; sessionKey: string };
+  context: HookContext & { config: MaxConfig; agentId: string; sessionKey: string };
   pluginRegistry?: PluginRegistry;
   scheduledToolPolicy: ScheduledToolPolicyContext | undefined;
 };
@@ -140,7 +140,7 @@ type PreparedTriggerRuntime = {
 type CronScriptInvocation = Parameters<NonNullable<CronServiceDeps["evaluateCronTrigger"]>>[0];
 
 type PrepareTriggerRuntime = (params: {
-  runtimeConfig: AurotroneConfig;
+  runtimeConfig: MaxConfig;
   jobId: string;
   agentId?: string;
   toolsAllow?: ToolGrant;
@@ -151,13 +151,13 @@ type PrepareTriggerRuntime = (params: {
 }) => Promise<PreparedTriggerRuntime>;
 
 type LoadTriggerPluginRegistry = (input: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir: string;
   allowGatewaySubagentBinding: boolean;
 }) => PluginRegistry;
 
 type CronTriggerEvaluatorDeps = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runHeadless?: typeof runCodeModeScriptHeadless;
   prepareRuntime?: PrepareTriggerRuntime;
   loadPluginRegistry?: LoadTriggerPluginRegistry;
@@ -166,7 +166,7 @@ type CronTriggerEvaluatorDeps = {
 
 type TriggerRuntimeCacheEntry = {
   promise: Promise<CachedTriggerRuntime>;
-  configEpoch: AurotroneConfig;
+  configEpoch: MaxConfig;
   agentId: string;
   toolsAllowKey: string;
   lifetime: ReturnType<typeof createCronTriggerRuntimeLifetime>;
@@ -176,7 +176,7 @@ type CachedTriggerRuntime = PreparedTriggerRuntime & {
   isCurrent: () => boolean;
 };
 
-function resolveTriggerAgentId(config: AurotroneConfig, agentId?: string): string {
+function resolveTriggerAgentId(config: MaxConfig, agentId?: string): string {
   return agentId?.trim() ? normalizeAgentId(agentId) : resolveDefaultAgentId(config);
 }
 
@@ -290,7 +290,7 @@ async function prepareTriggerRuntime(
       ) => {
         const assertSource = resolveAdmittedRunActiveAssertion(admitted, signal);
         const allTools = toolPlan.constructTools
-          ? await createAurotroneCodingToolsInternalAsync({
+          ? await createMaxCodingToolsInternalAsync({
               ...authority,
               agentId,
               runId: admitted.operationalRunInstance.runId,

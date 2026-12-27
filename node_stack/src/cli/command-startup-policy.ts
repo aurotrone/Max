@@ -27,7 +27,7 @@ export function resolveCliStartupPolicy(params: {
   const hideBanner = machineOutputMode || commandPolicy.hideBanner;
   return {
     suppressDoctorStdout,
-    hideBanner: hideBanner || isTruthyEnvValue(env.AUROTRONE_HIDE_BANNER),
+    hideBanner: hideBanner || isTruthyEnvValue(env.MAX_HIDE_BANNER),
     skipConfigGuard: nativeCheck || configGuard === "skip" || configGuard === "defer",
     ...(configGuard === "validate" || configGuard === "defer" ? { validateConfigOnly: true } : {}),
     loadPlugins:

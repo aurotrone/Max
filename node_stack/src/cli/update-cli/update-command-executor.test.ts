@@ -170,7 +170,7 @@ describe("live update executor", () => {
       const owner = randomUUID();
       const metadata = path.join(root, "handoff.json");
       writeFixtureJsonSync(metadata, { version: 1, meta: { runId, handoffId: owner, root } });
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "1");
+      vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "1");
       vi.stubEnv(CONTROL_PLANE_UPDATE_SENTINEL_META_ENV, metadata);
       const child = spawn(
         process.execPath,
@@ -387,7 +387,7 @@ describe("candidate executor delegation", () => {
       assert(receiverStart !== null);
       const store = createManagedHandoffLeaseStore();
       const runId = randomUUID();
-      const childKey = `${root}/.aurotrone-update-child-${randomUUID()}`;
+      const childKey = `${root}/.max-update-child-${randomUUID()}`;
       assert(store.acquire(root, randomUUID(), { kind: "update" }).kind === "acquired");
       assert(store.acquire(childKey, runId, { kind: "update" }).kind === "acquired");
       const platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -508,7 +508,7 @@ describe("candidate executor delegation", () => {
   );
 
   it("refuses a revoked requester before delegated Doctor changes operator config with a retained service", async () => {
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const original = JSON.stringify({
       commands: { ownerAllowFrom: ["replacement"] },
       plugins: { enabled: false },
@@ -548,7 +548,7 @@ describe("candidate executor delegation", () => {
               repair: true,
             }),
             beforeInput,
-            env: { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath },
+            env: { HOME: root, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath },
           },
           pathToFileURL(path.resolve("scripts/tsx.mjs")).href,
         ),
@@ -764,7 +764,7 @@ describe("candidate executor delegation", () => {
     "retains dead-parent custody until its delegated process tree exits (nested=%s)",
     async (nested) => {
       const { runtimeEntry, options } = prepareStagedLeaseFixture();
-      const childKey = root + "/.aurotrone-update-child-test";
+      const childKey = root + "/.max-update-child-test";
       const command = `
         const {spawn}=require('node:child_process');
         process.stdin.once('data',()=>{

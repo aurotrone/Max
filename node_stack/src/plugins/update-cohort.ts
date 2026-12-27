@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
 import { resolveSourceCheckoutBundledPluginIds } from "./bundled-sources.js";
 import type { PluginCapabilityConsentHandler } from "./capability-consent.js";
@@ -32,7 +32,7 @@ import {
 import { syncPluginsForUpdateChannel, updateNpmInstalledPlugins } from "./update.js";
 
 export type PluginCohortConvergenceResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changed: boolean;
   npmChanged: boolean;
   sync: PluginChannelSyncResult;
@@ -44,7 +44,7 @@ export type PluginCohortConvergenceResult = {
 };
 
 export async function convergePluginReleaseCohort(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   channel: UpdateChannel;
   coreVersion?: string;
   versionBoundPluginIds?: ReadonlySet<string>;
@@ -69,7 +69,7 @@ async function convergePluginReleaseCohortWithLease(
 ): Promise<PluginCohortConvergenceResult> {
   const operatorManaged: PluginUpdateOutcome[] = [];
   const operatorManagedIds = new Set<string>();
-  const loadFreshIndex = (config: AurotroneConfig) =>
+  const loadFreshIndex = (config: MaxConfig) =>
     withPluginCache(createPluginCache(), () =>
       loadInstalledPluginIndex({
         config,

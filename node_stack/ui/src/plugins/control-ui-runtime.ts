@@ -1,6 +1,6 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "@aurotrone/retry";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "@max/retry";
 import type {
   PluginControlUiActivation,
   PluginControlUiDiagnostic,
@@ -130,7 +130,7 @@ export class ControlUiPluginRuntime implements ControlUiPluginCapability {
         )
         .map((kind) => ({
           pluginId: owner.descriptor.pluginId,
-          message: `Registered UI capability "${UI_CAPABILITY_BY_CONTRIBUTION[kind]}" is missing from uiCapabilities in aurotrone.plugin.json.`,
+          message: `Registered UI capability "${UI_CAPABILITY_BY_CONTRIBUTION[kind]}" is missing from uiCapabilities in max.plugin.json.`,
         })),
     );
     return [...this.diagnostics, ...warnings];

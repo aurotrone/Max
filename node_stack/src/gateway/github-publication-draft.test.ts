@@ -6,11 +6,11 @@ import {
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   withStateMigrationBackupForTest,
-} from "../state/aurotrone-state-schema.test-support.js";
+} from "../state/max-state-schema.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { digestGitHubPublicationRequest } from "./github-publication-receipt.js";
 import {
@@ -110,7 +110,7 @@ describe("publication draft choice", () => {
       }
       retireSqliteDatabaseAdmissionForPath(f.database.path);
       await withStateMigrationBackupForTest({ path: f.database.path }, async () => {
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         await closeStateDatabaseForTest();
       });
       const restarted = f.restart();

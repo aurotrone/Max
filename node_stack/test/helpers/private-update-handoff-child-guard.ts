@@ -46,7 +46,7 @@ sqlite.DatabaseSync = new Proxy(original, {
       const relative = relativePath(root, absolute);
       const physicalRelative = relativePath(root, physical);
       const within = (value) => !path.isAbsolute(value) && value !== ".." && !value.startsWith(".." + path.sep);
-      assert(relative !== "" && within(relative), "SQLite must stay in its owned fixture: " + JSON.stringify({ database: relative, temporaryRoot: relativePath(root, process.env.TMPDIR || process.env.TMP || process.env.TEMP || process.cwd()), stateRoot: process.env.AUROTRONE_STATE_DIR ? relativePath(root, process.env.AUROTRONE_STATE_DIR) : null }));
+      assert(relative !== "" && within(relative), "SQLite must stay in its owned fixture: " + JSON.stringify({ database: relative, temporaryRoot: relativePath(root, process.env.TMPDIR || process.env.TMP || process.env.TEMP || process.cwd()), stateRoot: process.env.MAX_STATE_DIR ? relativePath(root, process.env.MAX_STATE_DIR) : null }));
       assert(within(physicalRelative), "SQLite alias escaped its owned fixture");
     }
     if (path.basename(location) === "managed-update-handoffs.sqlite") {
@@ -58,9 +58,9 @@ sqlite.DatabaseSync = new Proxy(original, {
   },
 });
 syncBuiltinESMExports();
-globalThis[Symbol.for("aurotrone.test.privateHandoffGuard")] = expected;\n`,
+globalThis[Symbol.for("max.test.privateHandoffGuard")] = expected;\n`,
     { mode: 0o600 },
   );
   return (env: NodeJS.ProcessEnv) =>
-    withRuntimePreload({ ...env, AUROTRONE_TEST_PRIVATE_HANDOFF_PATH: databasePath }, guard);
+    withRuntimePreload({ ...env, MAX_TEST_PRIVATE_HANDOFF_PATH: databasePath }, guard);
 }

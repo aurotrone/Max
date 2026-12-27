@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { isMainThread, threadId } from "node:worker_threads";
-import { normalizeWindowsPathForComparison } from "@aurotrone/fs-safe/path";
+import { normalizeWindowsPathForComparison } from "@max/fs-safe/path";
 import type { SubsystemLogger } from "../logging/subsystem.js";
 import { AsyncContext } from "../shared/async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -88,9 +88,9 @@ const readerOwners = new AsyncContext<
       diskRead?: { context?: SqliteOperationHoldContext };
     };
   }
->(Symbol.for("aurotrone.sqliteReaderOwners"));
+>(Symbol.for("max.sqliteReaderOwners"));
 
-const connections = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteReaderConnections"), () => ({
+const connections = resolveGlobalSingleton(Symbol.for("max.sqliteReaderConnections"), () => ({
   nextId: 0,
   byDatabase: new WeakMap<DatabaseSync, Connection>(),
   byPath: new Map<string, Map<number, Connection>>(),

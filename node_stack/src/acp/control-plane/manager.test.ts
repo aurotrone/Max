@@ -1,6 +1,6 @@
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
+import { expectDefined } from "@max/normalization-core";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement as awaitGate,
@@ -28,7 +28,7 @@ import {
   readySessionMeta,
   resolvedIdentity,
   runtimeHandle,
-  type AurotroneConfig,
+  type MaxConfig,
   type SessionAcpMeta,
 } from "./manager.test-helpers.js";
 
@@ -141,7 +141,7 @@ describe("AcpSessionManager", () => {
       ...baseCfg,
       session: { mainKey: "main" },
       agents: { entries: { main: {} } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await f.run("after restart", "r-main", { cfg, sessionKey: "main" });
     expect(hoisted.readAcpSessionEntryMock.mock.calls[0]?.[0]).toEqual(
       expect.objectContaining({
@@ -160,7 +160,7 @@ describe("AcpSessionManager", () => {
   });
 
   it("marks liveness during runtime initialization, before the turn streams (#88205)", async () => {
-    await withStateDirEnv("aurotrone-acp-manager-", async () => {
+    await withStateDirEnv("max-acp-manager-", async () => {
       const f = fixture();
       const releaseInit = createDeferred();
       const { entered: streamEntered, release: releaseStream } = holdTurn(f.runtimeState);
@@ -198,7 +198,7 @@ describe("AcpSessionManager", () => {
   }, 300_000);
 
   it("clears liveness when retry setup throws before terminal publication (#88205)", async () => {
-    await withStateDirEnv("aurotrone-acp-manager-", async () => {
+    await withStateDirEnv("max-acp-manager-", async () => {
       const f = fixture();
       let initialTurnFailed = false;
       f.runtimeState.runTurn.mockImplementationOnce(async function* () {
@@ -232,7 +232,7 @@ describe("AcpSessionManager", () => {
   it("times out a hung persistent turn after partial progress without closing the session and lets queued work continue", async () => {
     vi.useFakeTimers();
     try {
-      await withStateDirEnv("aurotrone-acp-manager-", async () => {
+      await withStateDirEnv("max-acp-manager-", async () => {
         const f = fixture();
         const state = { currentMeta: readySessionMeta() };
         installMutableAcpSessionMetaUpsert(state);
@@ -247,7 +247,7 @@ describe("AcpSessionManager", () => {
         const cfg = {
           ...baseCfg,
           agents: { defaults: { timeoutSeconds: 1 } },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         enableTurnObjectCensus();
         const countAbortedAttempts = () =>
           readTurnObjectCensus()
@@ -315,7 +315,7 @@ describe("AcpSessionManager", () => {
       }
       return { id: "metadata-backend", runtime: f.runtimeState.runtime };
     });
-    const cfg = { acp: { enabled: true, dispatch: { enabled: true } } } satisfies AurotroneConfig;
+    const cfg = { acp: { enabled: true, dispatch: { enabled: true } } } satisfies MaxConfig;
     await expect(f.run("hello", "r-metadata", { cfg })).resolves.toBeUndefined();
     expect(hoisted.requireAcpRuntimeBackendMock).toHaveBeenCalledWith("metadata-backend");
     expect(f.runtimeState.runTurn).toHaveBeenCalledTimes(1);
@@ -353,8 +353,8 @@ describe("AcpSessionManager", () => {
   });
 
   it("treats unsupported close controls as recoverable during discard cleanup", async () => {
-    const sessionKey = "agent:aurotrone:acp:session-1";
-    const f = fixture(readySessionMeta({ agent: "aurotrone" }), sessionKey);
+    const sessionKey = "agent:max:acp:session-1";
+    const f = fixture(readySessionMeta({ agent: "max" }), sessionKey);
     f.runtimeState.close.mockRejectedValueOnce(
       new AcpRuntimeError(
         "ACP_BACKEND_UNSUPPORTED_CONTROL",
@@ -371,7 +371,7 @@ describe("AcpSessionManager", () => {
       metaCleared: true,
       runtimeNotice: expect.stringContaining("does not support session/close"),
     });
-    expectCalledWith(f.runtimeState.prepareFreshSession, { sessionKey, agentId: "aurotrone" });
+    expectCalledWith(f.runtimeState.prepareFreshSession, { sessionKey, agentId: "max" });
   });
 
   it.each(["resolved", "pending"] as const)(
@@ -514,7 +514,7 @@ describe("AcpSessionManager", () => {
   it.each(["signal failure", "abort", "actor replacement"] as const)(
     "releases only the current native turn when preflight ends with %s",
     async (reason) => {
-      await withStateDirEnv("aurotrone-acp-preflight-", async () => {
+      await withStateDirEnv("max-acp-preflight-", async () => {
         const sessionKey = "agent:codex:acp:preflight-child";
         const parentSessionKey = "agent:main:main";
         const requestId = "preflight-run";

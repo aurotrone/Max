@@ -19,16 +19,16 @@ import {
   resolveManagedUpdateLeaseDatabasePath,
 } from "../infra/update-managed-service-handoff-lease.js";
 import type { ManagedHandoffSentinelRequest } from "../infra/update-managed-service-handoff-sentinel.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { startGatewayServer } from "./server.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 import { acquireGatewayE2ePortBlock, startClaimedGateway } from "./test-helpers.listener.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection =
-  typeof configured === "string" ? configured : process.env.AUROTRONE_HANDOFF_TEST_CONNECTION;
+  typeof configured === "string" ? configured : process.env.MAX_HANDOFF_TEST_CONNECTION;
 const runtimeUrl = resolveRuntimeWorkerUrl({
   currentModuleUrl: import.meta.url,
   sourceWorkerName: "../infra/update-managed-service-handoff-sentinel",
@@ -37,12 +37,12 @@ const runtimeUrl = resolveRuntimeWorkerUrl({
 
 describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", () => {
   it("discovers the live successor and records through its authenticated socket from a fresh child", async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "handoff-successor-socket",
       env: {
         ...KERNEL_TEST_ENV,
-        AUROTRONE_HANDOFF_TEST_CONNECTION: connection,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_HANDOFF_TEST_CONNECTION: connection,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     });
     state.envVars.TMPDIR = state.root;
@@ -63,7 +63,7 @@ describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", (
             connection: {
               source: "env" as const,
               provider: "default",
-              id: "AUROTRONE_HANDOFF_TEST_CONNECTION",
+              id: "MAX_HANDOFF_TEST_CONNECTION",
             },
             schemaPrefix: "handoff_socket",
           },
@@ -105,10 +105,10 @@ describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", (
       );
       await server.startupSettled;
       {
-        using anchor = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(state.env), {
+        using anchor = openNodeSqliteDatabase(resolveMaxStateSqlitePath(state.env), {
           readOnly: true,
         });
-        const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+        const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
         if (typeof row?.schema !== "string") {
           throw new Error("Missing PostgreSQL anchor");
         }
@@ -153,7 +153,7 @@ describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", (
               restored: true,
               fallbackPayload: initial.payload,
               reason: "managed-service-handoff-failed",
-              triageHint: "Run aurotrone update repair",
+              triageHint: "Run max update repair",
               serviceKind: "foreground",
               handoffFailure: "candidate failed",
             },
@@ -216,7 +216,7 @@ describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", (
         const persisted = await client.query(
           `SELECT doctor_hint FROM "${namespace}".gateway_restart_sentinel WHERE sentinel_key = 'current'`,
         );
-        expect(persisted.rows).toEqual([{ doctor_hint: "Run aurotrone update repair" }]);
+        expect(persisted.rows).toEqual([{ doctor_hint: "Run max update repair" }]);
         const artifacts = [
           await fs.readFile(transferPath, "utf8"),
           await fs.readFile(shimPath, "utf8"),

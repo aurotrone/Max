@@ -1,14 +1,14 @@
 import { expect } from "vitest";
 import { createCapturedPluginRegistration } from "../../test-utils/plugin-registration.js";
 import type {
-  AurotronePluginApi,
+  MaxPluginApi,
   UnifiedModelCatalogEntry,
   UnifiedModelCatalogKind,
   UnifiedModelCatalogProviderPlugin,
 } from "../plugin-entry.js";
 
 type RegistrablePlugin = {
-  register(api: AurotronePluginApi): void;
+  register(api: MaxPluginApi): void;
 };
 
 export function expectUnifiedModelCatalogEntries(

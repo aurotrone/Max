@@ -5,9 +5,9 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("uses the legacy integer only when the preferred environment value is absent", () => {
   vi.stubEnv("PI_BASH_YIELD_MS", "250");
-  expect(readEnvInt("AUROTRONE_BASH_YIELD_MS", "PI_BASH_YIELD_MS")).toBe(250);
-  vi.stubEnv("AUROTRONE_BASH_YIELD_MS", "500");
-  expect(readEnvInt("AUROTRONE_BASH_YIELD_MS", "PI_BASH_YIELD_MS")).toBe(500);
+  expect(readEnvInt("MAX_BASH_YIELD_MS", "PI_BASH_YIELD_MS")).toBe(250);
+  vi.stubEnv("MAX_BASH_YIELD_MS", "500");
+  expect(readEnvInt("MAX_BASH_YIELD_MS", "PI_BASH_YIELD_MS")).toBe(500);
 });
 
 it("keeps quoted command labels grouped with literal single-quoted backslashes", () => {

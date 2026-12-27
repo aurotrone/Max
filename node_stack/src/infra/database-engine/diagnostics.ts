@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { hasErrnoCode } from "../errno.js";
 import { parseGatewayLockPayload } from "../gateway-lock-payload.js";
 import { decodeGatewayOwnerLease } from "../gateway-owner-lease.read.js";
@@ -81,7 +81,7 @@ async function inspectPostgres(
       "PostgreSQL connection is not resolved; connectivity and schema are unknown.",
     );
     result.nextSteps.push(
-      "Configure database.postgres.connection or repair its SecretRef, then rerun aurotrone doctor.",
+      "Configure database.postgres.connection or repair its SecretRef, then rerun max doctor.",
     );
     return;
   }
@@ -112,7 +112,7 @@ async function inspectPostgres(
           }
           observeVersion(result, metadata.version);
           const stored = await client.query<{ metadata: unknown }>(
-            `SELECT to_jsonb(meta) AS metadata FROM ${quote(engine.namespace)}.aurotrone_schema_meta AS meta`,
+            `SELECT to_jsonb(meta) AS metadata FROM ${quote(engine.namespace)}.max_schema_meta AS meta`,
           );
           inspectSearchMetadata(result, stored.rows[0]?.metadata);
           if (result.family === "agent" && !result.extensions.includes("vector")) {
@@ -121,7 +121,7 @@ async function inspectPostgres(
               "vector search unavailable: pgvector is not installed",
             ];
             result.nextSteps.push(
-              "Ask the database administrator to run CREATE EXTENSION vector; grant USAGE on its schema to the Aurotrone role.",
+              "Ask the database administrator to run CREATE EXTENSION vector; grant USAGE on its schema to the Max role.",
             );
           }
           if (result.family === "state") {
@@ -164,7 +164,7 @@ async function inspectPostgres(
     if (result.connectivity === "reachable") {
       result.issues.push("PostgreSQL store metadata or owner lease could not be verified.");
       result.nextSteps.push(
-        "Check the configured role's schema access and run aurotrone doctor --fix with the matching version; restore the matching schema and anchor if verification fails.",
+        "Check the configured role's schema access and run max doctor --fix with the matching version; restore the matching schema and anchor if verification fails.",
       );
     } else {
       result.connectivity = "unreachable";
@@ -172,7 +172,7 @@ async function inspectPostgres(
         "PostgreSQL is unreachable; schema, extensions, and ownership are unknown.",
       );
       result.nextSteps.push(
-        "Check PostgreSQL service/port, network access, and database.postgres.connection or its SecretRef, then rerun aurotrone doctor.",
+        "Check PostgreSQL service/port, network access, and database.postgres.connection or its SecretRef, then rerun max doctor.",
       );
     }
   }
@@ -218,7 +218,7 @@ export async function inspectDatabaseStore(
   result.legacyMigrations.state = input.configured.fixedLocal ? "none" : "unknown";
   if (input.inspectionError === "unreadable-root") {
     result.issues.push("The physical store root could not be read; its contents are unknown.");
-    result.nextSteps.push("Check store path permissions, then rerun aurotrone doctor.");
+    result.nextSteps.push("Check store path permissions, then rerun max doctor.");
     return result;
   }
   let absent = !input.path;
@@ -230,14 +230,14 @@ export async function inspectDatabaseStore(
         absent = true;
       } else {
         result.issues.push("The physical store path could not be inspected.");
-        result.nextSteps.push("Check store path permissions, then rerun aurotrone doctor.");
+        result.nextSteps.push("Check store path permissions, then rerun max doctor.");
         return result;
       }
     }
   }
   if (absent || !input.path) {
     result.nextSteps.push(
-      "Store is not present. Initialize it through its owning feature, then rerun aurotrone doctor.",
+      "Store is not present. Initialize it through its owning feature, then rerun max doctor.",
     );
     return result;
   }
@@ -268,7 +268,7 @@ export async function inspectDatabaseStore(
       }
     } catch {
       result.issues.push("Physical store custody could not be verified.");
-      result.nextSteps.push("Check the Gateway owner and rerun aurotrone doctor.");
+      result.nextSteps.push("Check the Gateway owner and rerun max doctor.");
     }
     let engine: BackupEngine;
     const live = await readLiveWalSource(input, result);
@@ -292,7 +292,7 @@ export async function inspectDatabaseStore(
   } catch {
     result.issues.push("The physical store could not be inspected safely.");
     result.nextSteps.push(
-      "Run aurotrone doctor --fix with the matching version, or restore this store's verified backup.",
+      "Run max doctor --fix with the matching version, or restore this store's verified backup.",
     );
   }
   if (result.observed === "postgres" && result.degraded === null) {
@@ -302,7 +302,7 @@ export async function inspectDatabaseStore(
   }
   if (result.schema.expectedVersion === null && result.schema.versioning !== "unversioned") {
     result.nextSteps.push(
-      "The store owner did not provide an expected schema version; use the matching plugin or Aurotrone version for schema verification.",
+      "The store owner did not provide an expected schema version; use the matching plugin or Max version for schema verification.",
     );
   }
   result.nextSteps = [...new Set(result.nextSteps)];

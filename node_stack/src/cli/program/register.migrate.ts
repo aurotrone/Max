@@ -1,4 +1,4 @@
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { Command } from "commander";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import {
@@ -88,7 +88,7 @@ function readSharedMigrationOptions(opts: Record<string, unknown>, command?: Com
 function rejectUnsupportedApplyDryRun(command: Command): void {
   if (inheritOptionFromParent<boolean>(command, "dryRun") === true) {
     throw new Error(
-      "--dry-run is not supported for `aurotrone migrate apply`. Run `aurotrone migrate plan <provider>` or `aurotrone migrate <provider> --dry-run` instead.",
+      "--dry-run is not supported for `max migrate apply`. Run `max migrate plan <provider>` or `max migrate <provider> --dry-run` instead.",
     );
   }
 }
@@ -104,7 +104,7 @@ export function registerMigrateCommand(program: Command) {
     .option("--yes", "Apply without prompting after preview", false);
   addMigrationSelectionOptions(migrate)
     .option("--backup-output <path>", "Pre-migration backup archive path or directory")
-    .option("--no-backup", "Skip the pre-migration Aurotrone backup")
+    .option("--no-backup", "Skip the pre-migration Max backup")
     .option("--force", "Allow dangerous options such as --no-backup", false)
     .option("--json", "Output JSON", false);
   addVerifyPluginAppsOption(migrate)
@@ -112,15 +112,15 @@ export function registerMigrateCommand(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone migrate list", "Show available migration providers."],
-          ["aurotrone migrate hermes", "Preview Hermes migration, then prompt before applying."],
-          ["aurotrone migrate hermes --dry-run", "Preview Hermes migration only."],
+          ["max migrate list", "Show available migration providers."],
+          ["max migrate hermes", "Preview Hermes migration, then prompt before applying."],
+          ["max migrate hermes --dry-run", "Preview Hermes migration only."],
           [
-            "aurotrone migrate apply hermes --yes",
+            "max migrate apply hermes --yes",
             "Apply Hermes migration non-interactively after writing a verified backup.",
           ],
           [
-            "aurotrone migrate hermes --no-auth-credentials",
+            "max migrate hermes --no-auth-credentials",
             "Preview and apply Hermes migration while skipping auth credential import.",
           ],
         ])}`,
@@ -154,7 +154,7 @@ export function registerMigrateCommand(program: Command) {
   addMigrationOptions(
     migrate
       .command("plan <provider>")
-      .description("Preview a migration without changing Aurotrone state"),
+      .description("Preview a migration without changing Max state"),
   ).action(async (provider, opts, command) => {
     await runCommandWithRuntime(defaultRuntime, async () => {
       await migratePlanCommand(defaultRuntime, {
@@ -169,7 +169,7 @@ export function registerMigrateCommand(program: Command) {
   )
     .option("--yes", "Apply without prompting", false)
     .option("--backup-output <path>", "Pre-migration backup archive path or directory")
-    .option("--no-backup", "Skip the pre-migration Aurotrone backup")
+    .option("--no-backup", "Skip the pre-migration Max backup")
     .option("--force", "Allow dangerous options such as --no-backup", false)
     .action(async (provider, opts, command) => {
       await runCommandWithRuntime(defaultRuntime, async () => {

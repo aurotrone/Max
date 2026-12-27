@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import { createConfigIO } from "../../config/io.js";
 import { isNamedProfile, resolveGatewayPort } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveLegacyGatewayProfileUnit } from "../../daemon/constants.js";
 import { isBunRuntime } from "../../daemon/runtime-binary.js";
 import { resolvePinnedDaemonRuntimePath } from "../../daemon/runtime-paths.js";
@@ -123,8 +123,8 @@ export function assertGatewayServiceAdmissionUnchanged(
   if (expectedVerdict && expectedVerdict.kind !== serviceUpdateVerdict.kind) {
     throw new GatewayServiceUpdateOwnershipError(
       serviceUpdateVerdict.kind === "unavailable"
-        ? `Gateway service inspection is unavailable. Run \`systemctl --user status aurotrone-gateway\` and \`aurotrone gateway status --deep\` before retrying.\n${serviceUpdateVerdict.message}`
-        : "Gateway service ownership changed after database admission; run `aurotrone gateway status --deep` and retry.",
+        ? `Gateway service inspection is unavailable. Run \`systemctl --user status max-gateway\` and \`max gateway status --deep\` before retrying.\n${serviceUpdateVerdict.message}`
+        : "Gateway service ownership changed after database admission; run `max gateway status --deep` and retry.",
       undefined,
       serviceUpdateVerdict.kind === "unavailable"
         ? serviceUpdateVerdict.inspectionReason
@@ -164,7 +164,7 @@ export function inspectedUpdateUserUnit(
   return installation?.kind === "user"
     ? {
         unitName: installation.user.unitName,
-        savedUnit: inspection?.command?.environment?.AUROTRONE_SYSTEMD_UNIT,
+        savedUnit: inspection?.command?.environment?.MAX_SYSTEMD_UNIT,
       }
     : undefined;
 }
@@ -197,7 +197,7 @@ export function isGatewayServiceManagementAllowedForUpdate(
 }
 
 export const GATEWAY_SERVICE_INSPECTION_WARNING =
-  "Gateway service inspection is unavailable; automatic service restart was skipped. Any recorded service definition was left unchanged; inspect it with `aurotrone gateway status --deep`.";
+  "Gateway service inspection is unavailable; automatic service restart was skipped. Any recorded service definition was left unchanged; inspect it with `max gateway status --deep`.";
 
 export async function serviceInspectionWarningMessage(
   state?: GatewayServiceState,
@@ -215,7 +215,7 @@ export async function serviceInspectionWarningMessage(
     state?.installed || state?.command?.sourcePath
       ? "A service definition is present and was left unchanged."
       : "",
-    `Stop the Gateway through its owner (\`${formatCliCommand("aurotrone gateway stop --force")}\` for the managed service), then run \`${formatCliCommand("aurotrone update repair")}\`.`,
+    `Stop the Gateway through its owner (\`${formatCliCommand("max gateway stop --force")}\` for the managed service), then run \`${formatCliCommand("max update repair")}\`.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -494,7 +494,7 @@ export function logManagedServicePackageUpdatePlan(plan: ManagedServicePackageUp
     );
     defaultRuntime.log(
       theme.warn(
-        `Shell Aurotrone root differs from the managed gateway service root: ${rootRedirect.previousRoot}`,
+        `Shell Max root differs from the managed gateway service root: ${rootRedirect.previousRoot}`,
       ),
     );
     if (nodeRunner) {
@@ -540,7 +540,7 @@ export async function resolveManagedServicePackageUpdatePlan(params: {
     if (
       inspected.verdict.refreshDefinition &&
       inspected.systemdInstallation.user.unitName ===
-        resolveLegacyGatewayProfileUnit(process.env.AUROTRONE_PROFILE)
+        resolveLegacyGatewayProfileUnit(process.env.MAX_PROFILE)
     ) {
       assertLegacySystemdLauncher(inspected.command);
     }
@@ -623,7 +623,7 @@ export async function gatewayServiceCommandUsesRoot(params: {
 }
 
 export async function resolveUpdatedGatewayRestartPort(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   processEnv?: NodeJS.ProcessEnv;
   serviceEnv?: NodeJS.ProcessEnv;
   serviceCommand?: GatewayServiceCommandConfig | null;

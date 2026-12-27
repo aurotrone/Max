@@ -14,7 +14,7 @@ describe("plugin tool hook matchers", () => {
       toolNames: ["dispatch_action"],
     });
   });
-  it("normalizes canonical Aurotrone tool ids without provider alias expansion", () => {
+  it("normalizes canonical Max tool ids without provider alias expansion", () => {
     expect(normalizePluginToolMatcher([" EXEC ", "apply_patch", "exec"])).toEqual([
       "apply_patch",
       "exec",
@@ -34,7 +34,7 @@ describe("plugin tool hook matchers", () => {
 
   it.each(["Bash", "Write"])("rejects non-canonical provider spelling %s", (toolName) => {
     expect(() => normalizePluginToolMatcher([toolName])).toThrow(
-      "tool hook matcher entries must use canonical Aurotrone tool ids",
+      "tool hook matcher entries must use canonical Max tool ids",
     );
   });
 

@@ -1,18 +1,18 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { clearRemovedQueuedAuthProfiles } from "../auto-reply/reply/queue.js";
 import { patchSessionEntryTarget } from "../config/sessions/session-accessor.js";
 import { readSessionEntryPages } from "../config/sessions/session-entry-read-pages.js";
 import { prepareSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import { withSessionHistoryWorkerReadCandidates } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
-import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
+import { prepareMaxAgentDatabaseRegistrySnapshotRead } from "../state/max-agent-db-registry-listing.js";
 
 export async function clearRemovedSessionAuthProfiles(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   removedByAgent: ReadonlyMap<string, ReadonlySet<string>>;
-  rewriteConfig: (cfg: AurotroneConfig) => AurotroneConfig;
+  rewriteConfig: (cfg: MaxConfig) => MaxConfig;
 }): Promise<void> {
   clearRemovedQueuedAuthProfiles(params);
   if (params.removedByAgent.size === 0) {
@@ -21,7 +21,7 @@ export async function clearRemovedSessionAuthProfiles(params: {
   const { candidates, ...inventory } = prepareSessionStoreTargetInventory(params.cfg, [
     ...params.removedByAgent.keys(),
   ]);
-  const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: inventory.env });
+  const registry = prepareMaxAgentDatabaseRegistrySnapshotRead({ env: inventory.env });
   await withSessionHistoryWorkerReadCandidates(candidates, async (discovery) => {
     let sources = await discovery.readTargetInventory({
       ...inventory,

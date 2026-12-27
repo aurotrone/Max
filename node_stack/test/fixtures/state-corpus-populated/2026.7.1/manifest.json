@@ -4,9 +4,9 @@
   "source": "2d2ddc43d0dcf71f31283d780f9fe9ff4cc04fe4",
   "generatedAt": 1788393600000,
   "schemaVersions": {
-    "agents/main/agent/aurotrone-agent.sqlite": 1,
-    "agents/ops/agent/aurotrone-agent.sqlite": 1,
-    "state/aurotrone.sqlite": 1
+    "agents/main/agent/max-agent.sqlite": 1,
+    "agents/ops/agent/max-agent.sqlite": 1,
+    "state/max.sqlite": 1
   },
   "surfaces": {
     "prepare.runtimeConfig": {
@@ -147,7 +147,7 @@
     "cron": {
       "status": "ok",
       "expected": {
-        "cronStorePath": "/home/fixture/.aurotrone/cron/jobs.json",
+        "cronStorePath": "/home/fixture/.max/cron/jobs.json",
         "jobs": [
           {
             "id": "corpus-enabled-job",
@@ -265,7 +265,7 @@
         "nodeId": "corpus-node-1",
         "transport": "direct",
         "token": "ABCD1234ABCD1234ABCD1234ABCD1234",
-        "topic": "ai.aurotrone.ios",
+        "topic": "ai.max.ios",
         "environment": "sandbox"
       }
     },
@@ -346,43 +346,43 @@
     "setVoiceWakeTriggers": "src/infra/voicewake.ts",
     "bindGenericCurrentConversation": "src/infra/outbound/current-conversation-bindings.ts",
     "writeRestartSentinel": "src/infra/restart-sentinel.ts",
-    "closeAurotroneAgentDatabases": "src/state/aurotrone-agent-db.ts",
-    "closeAurotroneStateDatabase": "src/state/aurotrone-state-db.ts"
+    "closeMaxAgentDatabases": "src/state/max-agent-db.ts",
+    "closeMaxStateDatabase": "src/state/max-state-db.ts"
   },
   "ownersClosed": {
     "closeAuthProfileReadPool": "absent",
-    "closeAurotroneAgentDatabases": "closed",
-    "closeAurotroneStateDatabase": "closed"
+    "closeMaxAgentDatabases": "closed",
+    "closeMaxStateDatabase": "closed"
   },
   "generatorSha1": "07c63c8a4b015647a58d53d29b20325446d2ea8f",
   "lateAsyncErrors": [],
   "cliSteps": [
     {
-      "cmd": "aurotrone setup --baseline --workspace /home/fixture/workspace --json",
+      "cmd": "max setup --baseline --workspace /home/fixture/workspace --json",
       "rc": 0
     },
     {
-      "cmd": "aurotrone agents add ops --workspace /home/fixture/workspace-ops --non-interactive --json",
+      "cmd": "max agents add ops --workspace /home/fixture/workspace-ops --non-interactive --json",
       "rc": 0
     },
     {
-      "cmd": "aurotrone approvals allowlist add --agent main /usr/bin/git --json",
+      "cmd": "max approvals allowlist add --agent main /usr/bin/git --json",
       "rc": 0
     },
     {
-      "cmd": "aurotrone approvals allowlist add --agent ops /usr/bin/rg --json",
+      "cmd": "max approvals allowlist add --agent ops /usr/bin/rg --json",
       "rc": 0
     },
     {
-      "cmd": "aurotrone plugins install /home/fixture/src/corpus-plugin",
+      "cmd": "max plugins install /home/fixture/src/corpus-plugin",
       "rc": 0
     },
     {
-      "cmd": "aurotrone plugins list --json",
+      "cmd": "max plugins list --json",
       "rc": 0
     },
     {
-      "cmd": "aurotrone backup create --output /home/fixture/backups --no-include-workspace --json",
+      "cmd": "max backup create --output /home/fixture/backups --no-include-workspace --json",
       "rc": 0
     },
     {
@@ -392,7 +392,7 @@
   ],
   "databases": [
     {
-      "db": "agents/main/agent/aurotrone-agent.sqlite",
+      "db": "agents/main/agent/max-agent.sqlite",
       "kind": "other",
       "user_version": 1,
       "integrity_check": [
@@ -400,7 +400,7 @@
       ]
     },
     {
-      "db": "agents/ops/agent/aurotrone-agent.sqlite",
+      "db": "agents/ops/agent/max-agent.sqlite",
       "kind": "other",
       "user_version": 1,
       "integrity_check": [
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "db": "state/aurotrone.sqlite",
+      "db": "state/max.sqlite",
       "kind": "shared",
       "user_version": 1,
       "integrity_check": [
@@ -417,21 +417,21 @@
     }
   ],
   "sidecars": [
-    "state/aurotrone.sqlite-shm",
-    "state/aurotrone.sqlite-wal"
+    "state/max.sqlite-shm",
+    "state/max.sqlite-wal"
   ],
   "verification": {
     "sessions": [
       {
         "value": "agent:main:corpus-alpha",
         "found_in": [
-          "state/aurotrone.sqlite:flow_runs.owner_key",
-          "state/aurotrone.sqlite:subagent_runs.controller_session_key",
-          "state/aurotrone.sqlite:subagent_runs.requester_session_key",
-          "state/aurotrone.sqlite:subagent_runs.requester_display_key",
-          "state/aurotrone.sqlite:subagent_runs.payload_json",
-          "state/aurotrone.sqlite:task_runs.requester_session_key",
-          "state/aurotrone.sqlite:task_runs.owner_key"
+          "state/max.sqlite:flow_runs.owner_key",
+          "state/max.sqlite:subagent_runs.controller_session_key",
+          "state/max.sqlite:subagent_runs.requester_session_key",
+          "state/max.sqlite:subagent_runs.requester_display_key",
+          "state/max.sqlite:subagent_runs.payload_json",
+          "state/max.sqlite:task_runs.requester_session_key",
+          "state/max.sqlite:task_runs.owner_key"
         ]
       },
       {
@@ -469,8 +469,8 @@
       {
         "value": "agent:main:corpus-beta",
         "found_in": [
-          "state/aurotrone.sqlite:current_conversation_bindings.target_session_key",
-          "state/aurotrone.sqlite:current_conversation_bindings.record_json"
+          "state/max.sqlite:current_conversation_bindings.target_session_key",
+          "state/max.sqlite:current_conversation_bindings.record_json"
         ]
       },
       {
@@ -546,51 +546,51 @@
       {
         "value": "openai:corpus-api",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json",
-          "agents/ops/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json",
+          "agents/ops/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "fixture-api-key",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json",
-          "agents/ops/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json",
+          "agents/ops/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "openai:corpus-oauth",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "fixture-oauth-access",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "anthropic:claude-cli",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "fixture-cli-access",
         "found_in": [
-          "agents/main/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/main/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "openai:ops-api",
         "found_in": [
-          "agents/ops/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/ops/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       },
       {
         "value": "fixture-ops-api-key",
         "found_in": [
-          "agents/ops/agent/aurotrone-agent.sqlite:auth_profile_store.store_json"
+          "agents/ops/agent/max-agent.sqlite:auth_profile_store.store_json"
         ]
       }
     ],
@@ -598,29 +598,29 @@
       {
         "value": "corpus-enabled-job",
         "found_in": [
-          "state/aurotrone.sqlite:cron_jobs.job_id",
-          "state/aurotrone.sqlite:cron_jobs.job_json"
+          "state/max.sqlite:cron_jobs.job_id",
+          "state/max.sqlite:cron_jobs.job_json"
         ]
       },
       {
         "value": "Corpus enabled digest ☕",
         "found_in": [
-          "state/aurotrone.sqlite:cron_jobs.name",
-          "state/aurotrone.sqlite:cron_jobs.job_json"
+          "state/max.sqlite:cron_jobs.name",
+          "state/max.sqlite:cron_jobs.job_json"
         ]
       },
       {
         "value": "corpus-disabled-job",
         "found_in": [
-          "state/aurotrone.sqlite:cron_jobs.job_id",
-          "state/aurotrone.sqlite:cron_jobs.job_json"
+          "state/max.sqlite:cron_jobs.job_id",
+          "state/max.sqlite:cron_jobs.job_json"
         ]
       },
       {
         "value": "Corpus disabled reminder",
         "found_in": [
-          "state/aurotrone.sqlite:cron_jobs.name",
-          "state/aurotrone.sqlite:cron_jobs.job_json"
+          "state/max.sqlite:cron_jobs.name",
+          "state/max.sqlite:cron_jobs.job_json"
         ]
       }
     ],
@@ -628,15 +628,15 @@
       {
         "value": "corpus-plugin",
         "found_in": [
-          "state/aurotrone.sqlite:installed_plugin_index.install_records_json",
-          "state/aurotrone.sqlite:installed_plugin_index.plugins_json",
-          "state/aurotrone.sqlite:plugin_state_entries.plugin_id"
+          "state/max.sqlite:installed_plugin_index.install_records_json",
+          "state/max.sqlite:installed_plugin_index.plugins_json",
+          "state/max.sqlite:plugin_state_entries.plugin_id"
         ]
       },
       {
         "value": "greeting",
         "found_in": [
-          "state/aurotrone.sqlite:plugin_state_entries.entry_key"
+          "state/max.sqlite:plugin_state_entries.entry_key"
         ]
       }
     ],
@@ -660,7 +660,7 @@
       {
         "value": "queued ",
         "found_in": [
-          "state/aurotrone.sqlite:delivery_queue_entries.entry_json"
+          "state/max.sqlite:delivery_queue_entries.entry_json"
         ]
       }
     ],
@@ -684,10 +684,10 @@
       {
         "value": "corpus-subagent-run-1",
         "found_in": [
-          "state/aurotrone.sqlite:subagent_runs.run_id",
-          "state/aurotrone.sqlite:subagent_runs.payload_json",
-          "state/aurotrone.sqlite:task_runs.source_id",
-          "state/aurotrone.sqlite:task_runs.run_id"
+          "state/max.sqlite:subagent_runs.run_id",
+          "state/max.sqlite:subagent_runs.payload_json",
+          "state/max.sqlite:task_runs.source_id",
+          "state/max.sqlite:task_runs.run_id"
         ]
       }
     ],
@@ -695,8 +695,8 @@
       {
         "value": "Synthetic restart",
         "found_in": [
-          "state/aurotrone.sqlite:gateway_restart_sentinel.message",
-          "state/aurotrone.sqlite:gateway_restart_sentinel.payload_json"
+          "state/max.sqlite:gateway_restart_sentinel.message",
+          "state/max.sqlite:gateway_restart_sentinel.payload_json"
         ]
       }
     ],
@@ -704,7 +704,7 @@
       {
         "value": "corpus-task-run-1",
         "found_in": [
-          "state/aurotrone.sqlite:task_runs.run_id"
+          "state/max.sqlite:task_runs.run_id"
         ]
       }
     ],
@@ -712,7 +712,7 @@
       {
         "value": "hey auro",
         "found_in": [
-          "state/aurotrone.sqlite:voicewake_triggers.trigger"
+          "state/max.sqlite:voicewake_triggers.trigger"
         ]
       }
     ],
@@ -720,8 +720,8 @@
       {
         "value": "corpus-binding",
         "found_in": [
-          "state/aurotrone.sqlite:current_conversation_bindings.metadata_json",
-          "state/aurotrone.sqlite:current_conversation_bindings.record_json"
+          "state/max.sqlite:current_conversation_bindings.metadata_json",
+          "state/max.sqlite:current_conversation_bindings.record_json"
         ]
       }
     ],
@@ -729,8 +729,8 @@
       {
         "value": "workspace-ops",
         "found_in": [
-          "file:aurotrone.json",
-          "file:aurotrone.json.bak",
+          "file:max.json",
+          "file:max.json.bak",
           "file:logs/config-audit.jsonl"
         ]
       }
@@ -747,7 +747,7 @@
       {
         "value": "/home/fixture/src/corpus-plugin",
         "found_in": [
-          "state/aurotrone.sqlite:installed_plugin_index.install_records_json"
+          "state/max.sqlite:installed_plugin_index.install_records_json"
         ]
       }
     ],

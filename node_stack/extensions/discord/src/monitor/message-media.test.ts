@@ -4,7 +4,7 @@ import {
   MessageReferenceType,
   StickerFormatType,
 } from "discord-api-types/v10";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Message } from "../internal/discord.js";
 
@@ -13,9 +13,9 @@ const saveMediaBuffer = vi.fn();
 const logVerboseMock = vi.hoisted(() => vi.fn());
 const mediaWarn = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
-    "aurotrone/plugin-sdk/media-runtime",
+vi.mock("max/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/media-runtime")>(
+    "max/plugin-sdk/media-runtime",
   );
   return {
     ...actual,
@@ -38,9 +38,9 @@ vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
-    "aurotrone/plugin-sdk/runtime-env",
+vi.mock("max/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/runtime-env")>(
+    "max/plugin-sdk/runtime-env",
   );
   return {
     ...actual,

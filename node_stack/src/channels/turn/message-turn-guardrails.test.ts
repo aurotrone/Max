@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { listGitTrackedFiles } from "../../test-utils/repo-files.js";
 import { runChannelTurn } from "./run-channel-turn.js";
@@ -20,7 +20,7 @@ const excluded =
   /(?:^|\/)(?:\.cache|\.turbo|build|coverage|dist|node_modules|tmp)\/|\.d\.ts$|\.test\./;
 
 const importOrExportPattern =
-  /\b(?:import|export)\s*\{([\s\S]*?)\}\s*from\s*["']aurotrone\/plugin-sdk\/reply-history["']/g;
+  /\b(?:import|export)\s*\{([\s\S]*?)\}\s*from\s*["']max\/plugin-sdk\/reply-history["']/g;
 
 it("drops when ingest returns null", async () => {
   const result = await runChannelTurn({

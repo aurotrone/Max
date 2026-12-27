@@ -10,7 +10,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { resolvePluginDoctorContractArtifact } from "./doctor-contract-artifact.js";
 import { buildInstalledPluginIndexRecords } from "./installed-plugin-index-record-builder.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
@@ -85,17 +85,17 @@ function installedFixture(id: string) {
       packageJson: JSON.stringify({
         name: `@fixture/${id}`,
         version,
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       }),
     };
-    fs.writeFileSync(path.join(root, "aurotrone.plugin.json"), metadata.manifest);
+    fs.writeFileSync(path.join(root, "max.plugin.json"), metadata.manifest);
     fs.writeFileSync(path.join(root, "package.json"), metadata.packageJson);
     return metadata;
   };
   const env = {
-    AUROTRONE_HOME: file("home"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: file("bundled"),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_HOME: file("home"),
+    MAX_BUNDLED_PLUGINS_DIR: file("bundled"),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
   };
   return { root, write, env };
 }
@@ -104,7 +104,7 @@ it("keeps registry metadata and index fingerprints on the captured generation", 
   const id = "generation-owner";
   const { root: pluginDir, write, env } = installedFixture(id);
   const first = write("1.0.0");
-  const discovery = discoverAurotronePlugins({ env, installRecords: {} });
+  const discovery = discoverMaxPlugins({ env, installRecords: {} });
   expect(discovery.candidates.find((candidate) => candidate.idHint === id)).toBeDefined();
   write("2.0.0");
   const registry = loadPluginManifestRegistryCore({ env, discovery, installRecords: {} });
@@ -506,7 +506,7 @@ it("retires a cache released by a borrower captured before package replacement",
   const cleaned = vi.fn();
   retainPluginCache(cache);
   const retainers = resolveGlobalSingleton(
-    Symbol.for("aurotrone.pluginCacheRetainers"),
+    Symbol.for("max.pluginCacheRetainers"),
     () =>
       new WeakMap<
         object,

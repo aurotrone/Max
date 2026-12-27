@@ -10,9 +10,9 @@ import { readQaLiveProviderConfig } from "./providers/live-config.js";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const fixtureTmpRoot = vi.hoisted(() => process.env.TMPDIR || "/tmp");
-vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
-  resolvePreferredAurotroneTmpDir: () => fixtureTmpRoot,
+vi.mock("max/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/temp-path")>()),
+  resolvePreferredMaxTmpDir: () => fixtureTmpRoot,
 }));
 const tempDirs = createTempDirHarness();
 afterEach(() => tempDirs.cleanup());
@@ -25,7 +25,7 @@ async function fixture() {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, typeof value === "string" ? value : JSON.stringify(value), "utf8");
   };
-  await write("package.json", { name: "aurotrone", type: "module" });
+  await write("package.json", { name: "max", type: "module" });
   return {
     repoRoot,
     tempRoot,
@@ -48,16 +48,16 @@ describe("qa bundled plugin dir", () => {
   it("stages a scoped mixed-source tree with working SDK, shared chunks, and dependencies", async () => {
     const f = await fixture();
     const selected = ["qa-channel", "memory-core", "runtime-only", "source-only"];
-    const sdkImport = 'import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";';
+    const sdkImport = 'import { normalizeAccountId } from "max/plugin-sdk/account-id";';
     await f.files({
       "package.json": {
-        name: "aurotrone",
+        name: "max",
         type: "module",
         exports: { "./plugin-sdk/account-id": { default: "./dist/plugin-sdk/account-id.js" } },
       },
       "dist/plugin-sdk/account-id.js": "export const normalizeAccountId = (v) => v.toLowerCase();",
       "dist/extensions/qa-channel/index.js": `${sdkImport}\nimport "../../shared-chunk.js";\nexport const accountId = normalizeAccountId("QA");`,
-      "extensions/qa-channel/aurotrone.plugin.json": {
+      "extensions/qa-channel/max.plugin.json": {
         id: "qa-channel",
         toolMetadata: { qa_read: { replaySafe: true } },
       },
@@ -88,7 +88,7 @@ describe("qa bundled plugin dir", () => {
     expect((await readdir(plugins)).toSorted()).toEqual(
       [...selected, "image-generation-core"].toSorted(),
     );
-    await expect(readFile(plugin("qa-channel/aurotrone.plugin.json"), "utf8")).resolves.toContain(
+    await expect(readFile(plugin("qa-channel/max.plugin.json"), "utf8")).resolves.toContain(
       '"replaySafe":true',
     );
     for (const [file, key, expected] of [
@@ -108,7 +108,7 @@ describe("qa bundled plugin dir", () => {
 
   it("resolves CLI and configured Responses aliases to their shared plugin owner", async () => {
     const f = await fixture();
-    await f.write("dist/extensions/cli-owner/aurotrone.plugin.json", {
+    await f.write("dist/extensions/cli-owner/max.plugin.json", {
       id: "cli-owner",
       cliBackends: ["codex-cli"],
     });
@@ -123,8 +123,8 @@ describe("qa bundled plugin dir", () => {
 
   it("copies only selected provider configs while preserving inherited and explicit auth", async () => {
     const f = await fixture();
-    const apiKey = { source: "env", id: "AUROTRONE_LIVE_CODEX_API_KEY" };
-    await f.write("aurotrone.json", {
+    const apiKey = { source: "env", id: "MAX_LIVE_CODEX_API_KEY" };
+    await f.write("max.json", {
       models: {
         providers: {
           "custom-openai": providerConfig,
@@ -134,7 +134,7 @@ describe("qa bundled plugin dir", () => {
         },
       },
     });
-    vi.stubEnv("AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH", path.join(f.repoRoot, "aurotrone.json"));
+    vi.stubEnv("MAX_QA_LIVE_PROVIDER_CONFIG_PATH", path.join(f.repoRoot, "max.json"));
     const overrides = await readQaLiveProviderConfig({
       providerIds: ["custom-openai", "openai", "inherited"],
     });
@@ -159,7 +159,7 @@ describe("qa bundled plugin dir", () => {
       ["image-generation-core", facadeFloor],
     ]) {
       await f.write(`extensions/${id}/package.json`, {
-        aurotrone: { install: { minHostVersion: `>=${floor}` } },
+        max: { install: { minHostVersion: `>=${floor}` } },
       });
     }
     expect((await f.stage(["memory-core", "qa-channel"])).runtimeHostVersion).toBe(expected);

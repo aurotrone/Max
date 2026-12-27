@@ -33,7 +33,7 @@ export const gatewayServicesExtraCheck: HealthCheck = {
       target: service.label,
       fixHint:
         service.legacy === true
-          ? "Run `aurotrone doctor` interactively to review legacy gateway services and confirm supported cleanup."
+          ? "Run `max doctor` interactively to review legacy gateway services and confirm supported cleanup."
           : "Run a single gateway per machine unless this extra gateway is intentional.",
     }));
     return findings.concat(
@@ -44,7 +44,7 @@ export const gatewayServicesExtraCheck: HealthCheck = {
         source: "doctor",
         target: error.source,
         fixHint:
-          "Restore access to the native service definition or service manager, then run `aurotrone doctor --deep` again.",
+          "Restore access to the native service definition or service manager, then run `max doctor --deep` again.",
       })),
     );
   },

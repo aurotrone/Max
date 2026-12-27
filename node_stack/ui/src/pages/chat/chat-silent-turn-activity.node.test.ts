@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { projectChatDisplayMessagesWithState } from "../../../../src/gateway/chat-display-projection.ts";
 import { MemoryCliSessionHistoryIndex } from "../../../../src/gateway/cli-session-history-index-memory.ts";
@@ -21,24 +21,24 @@ it.each(["silent", "delivered", "error"] as const)(
       stopReason: "end_turn",
       content: "NO_REPLY",
       timestamp: ts + offset,
-      __aurotrone: native(id, turn),
+      __max: native(id, turn),
     });
     const sent = {
       role: "assistant",
       stopReason: "toolUse",
       timestamp: ts + 1,
-      __aurotrone: native("sent", "send-wake"),
+      __max: native("sent", "send-wake"),
       content: [
         {
           type: "toolcall",
           id: "send",
-          name: "mcp__aurotrone__message",
+          name: "mcp__max__message",
           arguments: { action: "send", final: false, message: "Delivered answer" },
         },
         {
           type: "tool_result",
           tool_use_id: "send",
-          name: "mcp__aurotrone__message",
+          name: "mcp__max__message",
           is_error: false,
           content: [
             {
@@ -53,15 +53,15 @@ it.each(["silent", "delivered", "error"] as const)(
       role: "assistant",
       content: "Delivered answer",
       timestamp: ts + 2,
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
-      __aurotrone: { id: "delivered", runId: "delivery-run" },
+      __max: { id: "delivered", runId: "delivery-run" },
     };
     const command = (turn: string) => ({
       role: "assistant",
       stopReason: "toolUse",
       timestamp: ts + 6,
-      __aurotrone: native("cmd", turn),
+      __max: native("cmd", turn),
       content: [
         { type: "toolcall", id: "check", name: "exec", arguments: { command: "git status" } },
         {
@@ -103,12 +103,12 @@ it.each(["silent", "delivered", "error"] as const)(
     };
 
     const messageId = (message: unknown) =>
-      asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.externalId;
+      asOptionalRecord(asOptionalRecord(message)?.["__max"])?.externalId;
     const commandOf = (rows: readonly unknown[]) => rows.find((row) => messageId(row) === "cmd");
     const silent = response("silent");
     const control = response(neighbor);
-    expect(commandOf(silent.messages)).toMatchObject({ __aurotrone: { silentTurnActivity: true } });
-    expect(commandOf(silent.messages)).not.toHaveProperty("__aurotrone.runId");
+    expect(commandOf(silent.messages)).toMatchObject({ __max: { silentTurnActivity: true } });
+    expect(commandOf(silent.messages)).not.toHaveProperty("__max.runId");
     expect(silent.activity).toEqual(
       expect.arrayContaining([expect.objectContaining({ messageId: "cmd" })]),
     );
@@ -125,17 +125,17 @@ it.each(["silent", "delivered", "error"] as const)(
           }),
         ]),
       );
-      expect(commandOf(control.messages)).not.toHaveProperty("__aurotrone.silentTurnActivity");
+      expect(commandOf(control.messages)).not.toHaveProperty("__max.silentTurnActivity");
       expect(commandOf(shown)).toBeDefined();
     }
     if (neighbor === "delivered") {
       const legacyMessages = silent.messages.map((row) => {
-        const meta = asOptionalRecord(row["__aurotrone"]);
+        const meta = asOptionalRecord(row["__max"]);
         if (!meta?.silentTurnActivity) {
           return row;
         }
         const { silentTurnActivity: _marker, ...rest } = meta;
-        return { ...row, __aurotrone: rest };
+        return { ...row, __max: rest };
       });
       expect({ ...silent, messages: legacyMessages }).toEqual(control);
     }

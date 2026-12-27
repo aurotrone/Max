@@ -27,11 +27,11 @@ it.each([
   await withEnvAsync(
     {
       ...buildUpdateRehearsalPathEnv(root),
-      AUROTRONE_UPDATE_IN_PROGRESS: "0",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_UPDATE_IN_PROGRESS: "0",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
     },
     async () => {
       const error = new AgentDatabaseAdmissionError(

@@ -1,19 +1,19 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import type { ModelAccountRole } from "../gateway/model-account-authority.js";
 import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "./aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "./max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "./max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "./max-state-worker-contract.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 import { withPersonalCredentialPublication } from "./user-model-account-authority.js";
 import { parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import { registerUserModelAuthProfileSecrets } from "./user-model-accounts.js";
@@ -22,8 +22,8 @@ import {
   fenceUserProfileModelAccountLinks,
 } from "./user-profile-events.js";
 
-type AccountOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
-  context?: AurotroneStateWorkerContext;
+type AccountOptions = Pick<MaxStateDatabaseOptions, "path" | "env"> & {
+  context?: MaxStateWorkerContext;
 };
 type Mutation =
   | "userProfiles.modelAccount.connect"
@@ -31,7 +31,7 @@ type Mutation =
   | "userProfiles.modelAccount.unlink";
 
 function mutationAdmission(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   profileId: string,
   assertCurrent: (roles?: readonly ModelAccountRole[]) => void,
   authorityProfileIds: readonly string[] = [],
@@ -78,13 +78,13 @@ function mutationAdmission(
 
 function mutate<Key extends Mutation>(
   type: Key,
-  input: AurotroneStateWorkerOperations[Key]["input"],
+  input: MaxStateWorkerOperations[Key]["input"],
   assertCurrent: (roles?: readonly ModelAccountRole[]) => void,
   options: AccountOptions,
 ) {
-  const context = options.context ?? captureAurotroneStateWorkerContext(options);
+  const context = options.context ?? captureMaxStateWorkerContext(options);
   assertCurrent();
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type, input }),
     mutationAdmission(context, input.profileId, assertCurrent, input.authorityProfileIds),
@@ -99,9 +99,9 @@ export function enrollPersonalAuthProfileAuthorizationAsync(
   if (!locator) {
     throw new Error("Personal authorization enrollment requires an exact account ID");
   }
-  const context = options.context ?? captureAurotroneStateWorkerContext(options);
+  const context = options.context ?? captureMaxStateWorkerContext(options);
   params.assertCurrent();
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -126,12 +126,12 @@ export function connectUserModelAccountAsync(
   },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureAurotroneStateWorkerContext(options);
+  const context = options.context ?? captureMaxStateWorkerContext(options);
   const credential = structuredClone(params.credential);
   const { ownerProfileId: profileId, assertCurrent, matchesCredential } = params;
   const authorityProfileIds = [...(params.authorityProfileIds ?? [])];
   assertCurrent();
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     async (scope) => {
       const candidate = await scope.execute({
@@ -180,9 +180,9 @@ export function clearUserProfileAuthLinkAsync(
 
 async function read<
   Key extends "userProfiles.modelAccount.list" | "userProfiles.modelAccount.selected",
->(type: Key, input: AurotroneStateWorkerOperations[Key]["input"], options: AccountOptions) {
-  const context = options.context ?? captureAurotroneStateWorkerContext(options);
-  const result = await runAurotroneStateWorkerOperation(
+>(type: Key, input: MaxStateWorkerOperations[Key]["input"], options: AccountOptions) {
+  const context = options.context ?? captureMaxStateWorkerContext(options);
+  const result = await runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type, input }),
     { existingOnly: true },
@@ -202,8 +202,8 @@ export async function readUserModelAccountSummaryAsync(
   params: { profileId: string; authProfileId: string },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
-  const reply = await executeExistingAurotroneStateRead(
+  const context = options.context ?? captureMaxStateReadWorkerContext(options);
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.summary", ...params },
     { context, current: true, preferIndependentWarmRead: true },
@@ -216,8 +216,8 @@ export async function readUserModelAccountSelectionAsync(
   params: { profileId?: string; authProfileId: string },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
-  const reply = await executeExistingAurotroneStateRead(
+  const context = options.context ?? captureMaxStateReadWorkerContext(options);
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.selection", ...params },
     { context, current: true, preferIndependentWarmRead: true },
@@ -235,7 +235,7 @@ export async function prepareUserModelAccountAuthority(
   if (!locator) {
     return undefined;
   }
-  const context = options.context ?? captureAurotroneStateWorkerContext(options);
+  const context = options.context ?? captureMaxStateWorkerContext(options);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const authority = await captureUserProfileAuthorityRead(
       context.admission,

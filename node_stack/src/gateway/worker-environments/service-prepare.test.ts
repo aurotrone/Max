@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
@@ -29,8 +29,8 @@ describe("on-demand prepared worker admission", () => {
     await requireGit(projectPath, ["config", "user.name", "Project Test"]);
     await requireGit(projectPath, ["config", "user.email", "project@example.invalid"]);
     await requireGit(projectPath, ["config", "commit.gpgsign", "false"]);
-    await fs.mkdir(path.join(projectPath, ".aurotrone"));
-    await fs.writeFile(path.join(projectPath, ".aurotrone/worktree-setup.sh"), "#!/bin/sh\ntrue\n", {
+    await fs.mkdir(path.join(projectPath, ".max"));
+    await fs.writeFile(path.join(projectPath, ".max/worktree-setup.sh"), "#!/bin/sh\ntrue\n", {
       mode: 0o755,
     });
     await requireGit(projectPath, ["add", "."]);
@@ -58,7 +58,7 @@ describe("on-demand prepared worker admission", () => {
           enabledPluginIds: ["runtime-plugin"],
           workerBundleHash: support.BUNDLE_HASH,
           workerArchiveSha256: support.BUNDLE_ARTIFACT.tarballSha256,
-          aurotroneVersion: support.BUNDLE_ARTIFACT.aurotroneVersion,
+          maxVersion: support.BUNDLE_ARTIFACT.maxVersion,
           protocolFeatures: [],
         },
         assertCurrent: () => {},
@@ -337,7 +337,7 @@ describe("on-demand prepared worker admission", () => {
       } else if (scenario === "missing-path") {
         f.request.projectPath = path.join(support.testState.root, "missing");
       } else {
-        f.request.projectPath = path.join(f.projectPath, ".aurotrone");
+        f.request.projectPath = path.join(f.projectPath, ".max");
       }
       await expect(f.service.prepare(f.request)).rejects.toMatchObject({ code });
       expect(support.testState.store.list()).toHaveLength(0);

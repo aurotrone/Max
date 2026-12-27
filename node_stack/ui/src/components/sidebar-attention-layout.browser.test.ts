@@ -21,7 +21,7 @@ import "../test-helpers/load-styles.ts";
 import "../styles/hub-tabs.css";
 import "../styles/sidebar-attention-floating.css";
 import "../styles/sidebar-issues.css";
-import { readSidebarAurotroneIdAttention } from "./sidebar-attention-store.test-support.ts";
+import { readSidebarMaxIdAttention } from "./sidebar-attention-store.test-support.ts";
 import "./sidebar-attention.tsx";
 import { inboxMention } from "./sidebar-inbox.test-support.ts";
 import layoutCss from "../styles/layout.css?inline";
@@ -137,9 +137,9 @@ afterEach(() => {
   mountedPanels.clear();
   document.body.replaceChildren();
   document.documentElement.classList.remove(
-    "aurotrone-native-nav",
-    "aurotrone-native-macos",
-    "aurotrone-native-web-chrome",
+    "max-native-nav",
+    "max-native-macos",
+    "max-native-web-chrome",
   );
 });
 
@@ -277,13 +277,13 @@ describe.runIf("__vitest_browser__" in globalThis)("Inbox panel layout", () => {
       <nav class="macos-titlebar-controls">
         ${'<button class="topbar-icon-btn macos-titlebar-controls__button"></button>'.repeat(2)}</nav>
       <main class="content">
-        <aurotrone-sidebar-attention class="sidebar-attention--floating"></aurotrone-sidebar-attention></main>`,
+        <max-sidebar-attention class="sidebar-attention--floating"></max-sidebar-attention></main>`,
       );
       const provider = createApplicationContextProvider(panelParams([]).context);
       provider.append(shell);
       document.body.append(provider);
 
-      const attention = query(shell, "aurotrone-sidebar-attention");
+      const attention = query(shell, "max-sidebar-attention");
       const chrome = query(shell, ".shell-chrome-controls");
       const nativeChrome = query(shell, ".macos-titlebar-controls");
       nativeChrome.remove();
@@ -313,14 +313,14 @@ describe.runIf("__vitest_browser__" in globalThis)("Inbox panel layout", () => {
       inbox.setAttribute("aria-expanded", "false");
       expect(paint()).toEqual(resting);
 
-      document.documentElement.classList.add("aurotrone-native-nav");
+      document.documentElement.classList.add("max-native-nav");
       expect(bounds(attention).left).toBeGreaterThanOrEqual(8);
 
-      document.documentElement.classList.add("aurotrone-native-macos");
+      document.documentElement.classList.add("max-native-macos");
       expect(style(attention).top).toBe("52px");
 
       shell.append(nativeChrome);
-      document.documentElement.classList.add("aurotrone-native-web-chrome");
+      document.documentElement.classList.add("max-native-web-chrome");
       const expectTransparent = () =>
         expect(style(inbox)).toMatchObject({
           borderTopWidth: "0px",
@@ -489,7 +489,7 @@ it.each([
     };
     const gateway = client(
       vi.fn(async (method: string) =>
-        method === "aurotroneId.status"
+        method === "maxId.status"
           ? {
               channel: "tunnel",
               owner: true,
@@ -499,7 +499,7 @@ it.each([
           : { link: { browserRequests: [request] } },
       ),
     );
-    const attention = await readSidebarAurotroneIdAttention(gateway);
+    const attention = await readSidebarMaxIdAttention(gateway);
     const params = panelParams(attention!.items(Date.now()));
     const opened = vi.fn();
     params.onOpen = opened;
@@ -513,7 +513,7 @@ it.each([
       '[data-attention-kind="openAuroIdBrowserRequest"] .sidebar-issues-panel__entity',
     )!;
     expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
-    expect(shell.textContent).toContain("Location reported by Aurotrone ID: Example City");
+    expect(shell.textContent).toContain("Location reported by Max ID: Example City");
     expect(shell.textContent).not.toContain("private-account-id");
     await page.getByText("Browser request from Alice Example", { exact: true }).click();
     await page.screenshot({ path: `./.vitest/ocf551/member-browser-inbox-${theme}-${width}.png` });

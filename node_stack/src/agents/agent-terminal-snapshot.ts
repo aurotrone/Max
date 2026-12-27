@@ -25,7 +25,7 @@ export type AgentTerminalSnapshot = {
   mediaObserved: "true" | "false" | "unknown";
 };
 
-const selectedAgentTerminal = Symbol("aurotrone.selectedAgentTerminal");
+const selectedAgentTerminal = Symbol("max.selectedAgentTerminal");
 type SelectedAgentTerminalError = Error & { [selectedAgentTerminal]?: AgentTerminalSnapshot };
 
 export function withAgentTerminalSnapshot<T>(
@@ -48,7 +48,7 @@ export function readAgentTerminalSnapshot(error: unknown): AgentTerminalSnapshot
     : undefined;
 }
 
-const selectedPayloadTerminal = Symbol("aurotrone.selectedPayloadTerminal");
+const selectedPayloadTerminal = Symbol("max.selectedPayloadTerminal");
 type SelectedTerminalPayload = { [selectedPayloadTerminal]?: AgentTerminalSnapshot };
 
 export function withAgentTerminalPayloadSnapshot<T extends object>(

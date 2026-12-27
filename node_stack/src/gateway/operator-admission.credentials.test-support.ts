@@ -2,14 +2,14 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import type { IncomingMessage } from "node:http";
 import https from "node:https";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { assert, expect, vi } from "vitest";
 import {
   fingerprint,
   formatIrohEndpointKey,
   ROOT_EPOCH,
   signStatement,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { readAdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { expectOwnerGated } from "../agents/agent-tools.turn-authority.test-support.js";
 import * as attemptTools from "../agents/embedded-agent-runner/run/attempt-tool-prepare.js";
@@ -29,20 +29,20 @@ import { revokeDeviceToken } from "../infra/device-pairing-tokens.js";
 import { removePairedDevice, requestDevicePairing } from "../infra/device-pairing.js";
 import * as tailscale from "../infra/tailscale.js";
 import { changeCanonicalUserChannelIdentity } from "../state/user-channel-identity-operations.js";
-import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
+import { ensureCanonicalUserProfileForMaxIdIdentity } from "../state/user-profile-max-id.js";
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
 import type { GatewayClientOptions } from "./client.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
-import { linkedAuro, nowSeconds } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { setDeviceTokenBindingOwner } from "./max-id/device-token-binding.js";
+import { linkedAuro, nowSeconds } from "./max-id/max-id.test-support.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdTunnelPrincipalResolver,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdTunnelPrincipalResolver,
+} from "./max-id/tunnel-principal.js";
 import {
   expectPluginAccessGrant,
   revokePluginAccessGrant,
@@ -78,7 +78,7 @@ export async function prepareAdmissionOcidPeer(c: AdmissionCase) {
         "tunnel",
       ),
     ).toMatchObject({ ok: true });
-    const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: c.id });
+    const profile = await ensureCanonicalUserProfileForMaxIdIdentity({ accountId: c.id });
     await setCanonicalUserProfileRole(
       profile.id,
       c.scenario === "live-ocid-grant" ? "ocid-grant" : "operator",
@@ -91,9 +91,9 @@ export async function prepareAdmissionOcidPeer(c: AdmissionCase) {
     forget: (tokens) => authority.unbindTokens(tokens),
     reportMismatch() {},
   });
-  setAurotroneIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
-  setAurotroneIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
-  setAurotroneIdMemberAccountLookup((id) => id === c.id);
+  setMaxIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
+  setMaxIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
+  setMaxIdMemberAccountLookup((id) => id === c.id);
   return c.peerKey;
 }
 
@@ -239,7 +239,7 @@ export function observeAdmissionFixture(fixture: AdmissionFixture) {
       ) {
         expect(params.attempt.senderIsOwner).toBe(false);
         expect(result.toolsRaw.some((tool) => tool.name === "gateway")).toBe(true);
-        await expectOwnerGated(result.toolsRaw, "gateway", "automations", "nodes", "aurotrone");
+        await expectOwnerGated(result.toolsRaw, "gateway", "automations", "nodes", "max");
         c.ownerToolChecks++;
       }
       return result;
@@ -257,7 +257,7 @@ export function observeAdmissionFixture(fixture: AdmissionFixture) {
       const peer = request.headers["x-admission-peer"];
       if (typeof peer === "string") {
         markGatewayIngressTransport(request, {
-          kind: "aurotrone-id-tunnel",
+          kind: "max-id-tunnel",
           peerKey: peer,
           clientIp: "fd7a:115c:a1e0::1",
         });
@@ -327,7 +327,7 @@ export async function prepareAdmissionOperator(
     initialScopes.push("operator.questions");
     const next = structuredClone(fixture.config);
     assert(next.gateway?.roles?.definitions.operator && next.gateway.auth?.identityScopes);
-    next.gateway.auth.identityScopes[`aurotrone-id:${c.id}`] = [
+    next.gateway.auth.identityScopes[`max-id:${c.id}`] = [
       "operator.approvals",
       "operator.questions",
     ];
@@ -538,9 +538,9 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
   }
   if (c.scenario === "owner-disabled") {
     assert(c.row.credential === "ocid-owner");
-    next.gateway!.aurotroneId = { ...next.gateway!.aurotroneId, enabled: false };
+    next.gateway!.maxId = { ...next.gateway!.maxId, enabled: false };
     await fixture.publish(next, c.signal);
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
     return;
   }
   if (c.scenario === "pairing-unavailable") {
@@ -563,7 +563,7 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
   if (c.scenario === "legacy-method-disabled") {
     assert(c.row.credential === "fallback");
     assert(next.gateway!.auth!.password === undefined);
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
+    deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
     expect(resolveGatewayAuthForConfig({ config: fixture.config }).password).toBeUndefined();
     return;
   }
@@ -596,8 +596,8 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
   }
   if (c.scenario === "owner-unavailable") {
     assert(c.row.credential === "ocid-owner");
-    expect(fixture.config.gateway?.aurotroneId?.enabled).toBe(true);
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    expect(fixture.config.gateway?.maxId?.enabled).toBe(true);
+    setMaxIdTunnelPrincipalLookup(undefined);
     return;
   }
   switch (c.row.credential) {
@@ -610,7 +610,7 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
     case "fallback": {
       const before = resolveGatewayAuthForConfig({ config: fixture.config }).password;
       assert(before && fixture.config.gateway?.auth?.password === undefined);
-      setTestEnvValue("AUROTRONE_GATEWAY_PASSWORD", randomUUID());
+      setTestEnvValue("MAX_GATEWAY_PASSWORD", randomUUID());
       expect(resolveGatewayAuthForConfig({ config: fixture.config }).password).not.toBe(before);
       return;
     }
@@ -660,7 +660,7 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
       ).toMatchObject({ ok: true });
       assert(c.peerKey);
       expect(c.auro.authority.currentPeer(c.peerKey)).toBeUndefined();
-      setAurotroneIdTunnelPrincipalLookup(c.auro.authority.currentPeer.bind(c.auro.authority));
+      setMaxIdTunnelPrincipalLookup(c.auro.authority.currentPeer.bind(c.auro.authority));
       return;
     }
     case "principal":

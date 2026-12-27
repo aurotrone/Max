@@ -150,7 +150,7 @@ does the same for an active cloud or device session, including moving back to th
 - Continuing from an offline device requires confirmation because unsynced files
   and in-flight work may be lost.
 - Device moves require write access; cloud profiles require administrator access.
-- A [deployment-required worker profile](/gateway/cloud-workers/placement-and-machine-selection#a-deployment-required-aurotrone-destination)
+- A [deployment-required worker profile](/gateway/cloud-workers/placement-and-machine-selection#a-deployment-required-max-destination)
   is selectable only without operating-system or machine-class overrides.
 
 If a move fails, use **Retry move** from the **Move failed** chip or the banner
@@ -193,7 +193,7 @@ Tab completes a name, and Escape returns to **Browse**.
 If **Current checkout** is unavailable for the selected agent and a managed
 checkout is allowed, New session selects **New worktree** and shows why. When Git
 discovery fails with a permission denial, the message names the required access
-and directs you to the person who manages Aurotrone.
+and directs you to the person who manages Max.
 
 A custom worktree **Name** applies only to the submitted session and is cleared
 after the start is accepted. If clearing it cannot be confirmed, a warning asks you
@@ -469,7 +469,7 @@ Ctrl-click, or middle-click opens a new tab. Each agent's **+** opens
 **Destination.** Connections with `operator.write` can choose **Local** (the Gateway
 host), **Auto** (least-busy device), or a paired device from `environments.list`.
 Administrators also see configured cloud profiles and **Connect a device**. A cloud
-profile is selectable when it supports the selected runtime. Aurotrone needs a
+profile is selectable when it supports the selected runtime. Max needs a
 current session host that supports sandbox exec, so Windows hosts and hosts that
 need an update stay unavailable; Codex needs an authorized exec-server command.
 Neither uses a worker slot. Unavailable destinations stay
@@ -485,7 +485,7 @@ subscription. See [Agents API setup](/plugins/agentsapi).
 connections can use any folder inside a configured agent workspace; other absolute
 Gateway paths require `operator.admin`. The optional **Worktree** control uses
 `worktrees.branches` for the base branch and an optional name (branch
-`aurotrone/<name>`). Leave **From** empty to fetch `origin` and use its default
+`max/<name>`). Leave **From** empty to fetch `origin` and use its default
 branch; if that fails, the Gateway uses the source checkout's `HEAD`. A device or
 cloud destination with a Gateway folder uses a managed worktree. A GitHub repository
 with **Remote checkout** sends its URL and ref to the runner.
@@ -528,7 +528,7 @@ profile, normally `CODEX_HOME` or `~/.codex`. On a node, enter an existing absol
 directory. Native starts do not support cloud or **Auto** placement, attachments,
 model controls, or Incognito. Errors never fall back to another host or a Chat.
 
-### Aurotrone Chat workspace startup
+### Max Chat workspace startup
 
 After you send, the message shows **Starting** while the Gateway creates the
 session, then the chat opens. If creation is rejected, your prompt and attachments
@@ -582,9 +582,9 @@ Register a checkout from the [Gateway CLI](/cli/gateway/query#gateway-call-%3Cme
 Registration requires `operator.admin`; listing requires `operator.read`.
 
 ```bash
-aurotrone gateway call projects.register \
+max gateway call projects.register \
   --params '{"path":"/srv/projects/example","name":"example"}' --json
-aurotrone gateway call projects.list --json
+max gateway call projects.list --json
 ```
 
 Use an absolute path on the Gateway host. The Gateway service account must be able
@@ -593,7 +593,7 @@ directory name. Registering the same repository again returns the existing proje
 Rename with `projects.rename`, which keeps the project ID:
 
 ```bash
-aurotrone gateway call projects.rename \
+max gateway call projects.rename \
   --params '{"projectId":"example","name":"Example"}' --json
 ```
 

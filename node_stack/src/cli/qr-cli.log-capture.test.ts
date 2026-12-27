@@ -37,7 +37,7 @@ vi.mock("./gateway-rpc.js", () => ({ callGatewayFromCliWithTransport: mocks.call
 
 const { registerQrCli } = await import("./qr-cli.js");
 const { runDevicesJoinCodeCommand } = await import("./devices-cli-join.js");
-const logs = createSuiteLogPathTracker("aurotrone-qr-log-");
+const logs = createSuiteLogPathTracker("max-qr-log-");
 const setupCode = encodePairingSetupCode({
   url: "ws://127.0.0.1:18789",
   bootstrapToken: "synthetic-qr-bootstrap",
@@ -57,9 +57,9 @@ beforeAll(() => logs.setup());
 beforeEach(() => {
   snapshot = captureConsoleSnapshot();
   resetCaptureState();
-  vi.stubEnv("AUROTRONE_TEST_RUNTIME_LOG", "1");
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "");
+  vi.stubEnv("MAX_TEST_RUNTIME_LOG", "1");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "");
   mocks.loadConfig.mockReturnValue({
     gateway: {
       bind: "custom",
@@ -69,9 +69,9 @@ beforeEach(() => {
   });
   mocks.callGateway.mockResolvedValue({
     joinUrl,
-    command: `npx aurotrone connect ${joinUrl}`,
-    serviceCommand: `aurotrone connect ${joinUrl} --service`,
-    installedCommand: `aurotrone connect ${joinUrl}`,
+    command: `npx max connect ${joinUrl}`,
+    serviceCommand: `max connect ${joinUrl} --service`,
+    installedCommand: `max connect ${joinUrl}`,
   });
 });
 afterEach(() => {

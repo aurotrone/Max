@@ -3,14 +3,14 @@ import http from "node:http";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setImmediate as flushImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test, vi } from "vitest";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { spyOnSessionStoreSummaries } from "../config/sessions/session-store-summary.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { recordAgentDatabaseAdmissions } from "../state/agent-database-admission.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../state/aurotrone-agent-db.js";
+import { getMaxAgentDatabaseIfOpen } from "../state/max-agent-db.js";
 import type { StatusSummary } from "../status/summary.js";
 import type { HealthSummary } from "./health/types.js";
 import { startGatewayServerHarness } from "./server.e2e-ws-harness.js";
@@ -29,7 +29,7 @@ test.each(["separate", "shared"] as const)(
     const status = await import("../status/summary.js");
     const actualStatus = await vi.importActual<typeof status>("../status/summary.js");
     vi.mocked(status.prepareStatusSummary).mockImplementation(actualStatus.prepareStatusSummary);
-    const root = expectDefined(process.env.AUROTRONE_STATE_DIR, "isolated state");
+    const root = expectDefined(process.env.MAX_STATE_DIR, "isolated state");
     const agentCount = 12;
     const agentIds = Array.from({ length: agentCount }, (_, index) => `fleet${index}`);
     const storeTemplate = path.join(
@@ -113,7 +113,7 @@ test.each(["separate", "shared"] as const)(
             if (layout === "shared" && !inserted) {
               write = flushImmediate().then(() => {
                 const database = expectDefined(
-                  getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: storeFor("fleet0") }),
+                  getMaxAgentDatabaseIfOpen({ agentId: "main", path: storeFor("fleet0") }),
                   "shared database",
                 );
                 expect(database.db.isTransaction).toBe(false);

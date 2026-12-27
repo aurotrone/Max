@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { hasExactKeys } from "../../chrome-extension/modules/strict-json.js";
 import { readPrivateNativeHostFile } from "./extension-native-host-file.js";
 import {

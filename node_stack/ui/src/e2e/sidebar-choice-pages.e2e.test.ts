@@ -11,7 +11,7 @@ import { captureFrame, catalogList, expectFocused } from "./sidebar-assertions.t
 import { settleSidebarMenuMotion } from "./sidebar-session-menu.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Sidebar choice pages" });
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const artifactDir = capture ? createControlUiE2eArtifactDir("sidebar-choice-pages") : undefined;
 const viewports = [
   { width: 390, height: 844, colorScheme: "dark" },

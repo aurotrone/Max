@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { Client } from "../internal/client.js";
 

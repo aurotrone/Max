@@ -247,7 +247,7 @@ it.each([false, true])(
   },
 );
 
-it.each(["@expediagroup/expedia-aurotrone", "aurotrone-travel-themes"])(
+it.each(["@expediagroup/expedia-max", "max-travel-themes"])(
   "finds exact package %s without guessing its plugin id",
   async (packageName) => {
     callGateway.mockResolvedValue({

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resolveIsNixMode } from "../../config/paths.js";
 import { checkManagedServiceEnvDrift, checkTokenDrift } from "../../daemon/service-audit.js";
 import { readGatewayServiceLoadState } from "../../daemon/service-load-state.js";
@@ -138,7 +138,7 @@ function warnServiceConfig(
   const warning = [
     `Config needs repair: ${issue.message}`,
     ...(issue.hints ?? []),
-    formatCliCommand("aurotrone doctor --fix"),
+    formatCliCommand("max doctor --fix"),
   ].join("\n");
   context.warnings.push(warning);
   if (!context.json) {
@@ -220,7 +220,7 @@ export async function runServiceStart(params: {
   expectedPort?: number;
 }) {
   const json = Boolean(params.opts?.json);
-  const serviceCommand = formatCliCommand(`aurotrone ${params.serviceNoun.toLowerCase()}`);
+  const serviceCommand = formatCliCommand(`max ${params.serviceNoun.toLowerCase()}`);
   const { stdout, warnings, emitMessage, fail } = createDaemonActionContext({
     action: "start",
     json,
@@ -500,7 +500,7 @@ export async function runServiceRestart(params: {
   renderStartHints: () => string[];
   opts?: ServiceLifecycleOptions;
   readDriftContext?: () => {
-    config: AurotroneConfig;
+    config: MaxConfig;
     command: GatewayServiceState["command"] | undefined;
   };
   expectedPort?: number;
@@ -528,15 +528,15 @@ export async function runServiceRestart(params: {
       error.reason === "legacy-serving-owner"
     ) {
       return [
-        formatCliCommand("aurotrone gateway stop --force"),
-        formatCliCommand("aurotrone gateway start"),
+        formatCliCommand("max gateway stop --force"),
+        formatCliCommand("max gateway start"),
       ];
     }
     return error instanceof GatewayRestartPreparationError && error.reason === "serving-owner"
       ? [
-          formatCliCommand("aurotrone gateway status --deep"),
-          `If the Gateway is reachable, run \`${formatCliCommand("aurotrone gateway restart --safe")}\` to have it restart itself after active work drains.`,
-          `Otherwise, fix the reported startup failure, then run \`${formatCliCommand("aurotrone gateway start")}\` to wait for readiness without restarting the process.`,
+          formatCliCommand("max gateway status --deep"),
+          `If the Gateway is reachable, run \`${formatCliCommand("max gateway restart --safe")}\` to have it restart itself after active work drains.`,
+          `Otherwise, fix the reported startup failure, then run \`${formatCliCommand("max gateway start")}\` to wait for readiness without restarting the process.`,
         ]
       : params.renderStartHints();
   };
@@ -635,7 +635,7 @@ export async function runServiceRestart(params: {
           clearPreparedRestartIntent();
           fail(
             `${params.serviceNoun} service needs repair before restart: ${formatGatewayServiceStartRepairIssues(issues)}`,
-            [formatCliCommand("aurotrone gateway install --force")],
+            [formatCliCommand("max gateway install --force")],
           );
           return false;
         }
@@ -665,7 +665,7 @@ export async function runServiceRestart(params: {
     const warnDrift = (message: string, source?: string) => {
       const recovery = source
         ? (resolveDaemonInstallBlockMessage("gateway") ??
-          `Run \`${formatCliCommand("aurotrone gateway install --force")}\` to refresh the service ${source}.`)
+          `Run \`${formatCliCommand("max gateway install --force")}\` to refresh the service ${source}.`)
         : undefined;
       const warning = recovery ? `${message} ${recovery}` : message;
       warnings.push(warning);
@@ -679,7 +679,7 @@ export async function runServiceRestart(params: {
       try {
         const configToken = await resolveGatewayTokenForDriftCheck({ cfg, env: driftEnv });
         const issue = checkTokenDrift({
-          serviceToken: command?.environment?.AUROTRONE_GATEWAY_TOKEN,
+          serviceToken: command?.environment?.MAX_GATEWAY_TOKEN,
           configToken,
         });
         if (issue) {

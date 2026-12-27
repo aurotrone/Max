@@ -6,14 +6,14 @@ import * as crashCause from "../daemon/gateway-crash-cause.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   GATEWAY_CRASH_LOOP_BREAKER_REASON as BREAKER,
   completeGatewayBootLifecycle,
@@ -35,7 +35,7 @@ import type { GatewayCrashState } from "./gateway-crash.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { TAILSCALE_BACKEND_AUTH_REQUIRED_REASON } from "./tailscale-backend-auth-required-error.js";
 
-type GatewayBootLifecycleTestDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_boot_lifecycle">;
+type GatewayBootLifecycleTestDatabase = Pick<MaxStateKyselyDatabase, "gateway_boot_lifecycle">;
 type GatewayBootLifecycleOutcome = Parameters<typeof completeGatewayBootLifecycle>[1]["outcome"];
 type BootRow = {
   bootId: string;
@@ -62,7 +62,7 @@ function expectDecision(decision: Decision, uncleanBoots: number, extra: Partial
 const tempDirs = createTempDirTracker();
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   tempDirs.cleanup();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -72,9 +72,9 @@ afterEach(async () => {
 });
 
 function createLifecycleDb() {
-  const stateDir = tempDirs.make("aurotrone-gateway-boot-");
-  const env = { AUROTRONE_STATE_DIR: stateDir } as NodeJS.ProcessEnv;
-  const { db } = openAurotroneStateDatabase({ env });
+  const stateDir = tempDirs.make("max-gateway-boot-");
+  const env = { MAX_STATE_DIR: stateDir } as NodeJS.ProcessEnv;
+  const { db } = openMaxStateDatabase({ env });
   const kysely = getNodeSqliteKysely<GatewayBootLifecycleTestDatabase>(db);
   return {
     env,
@@ -127,9 +127,9 @@ const completedBoot = (
 ) => bootRow(id, start, { completedAtMs: end, outcome, ...details });
 
 it("retains exact pending crash intervals per physical agent until its recovery completes", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     for (const agentId of ["main", "constructor"]) {
-      openAurotroneAgentDatabase({ agentId });
+      openMaxAgentDatabase({ agentId });
     }
     await beginGatewayBootLifecycle(process.env, 100);
     const crash = await beginGatewayBootLifecycle(process.env, 200);
@@ -351,7 +351,7 @@ describe("gateway crash-loop breaker", () => {
         bootRow("prior-b", nowMs - 2),
         bootRow("prior-c", nowMs - 1),
       ]);
-      const state = openAurotroneStateDatabase({ env: lifecycle.env });
+      const state = openMaxStateDatabase({ env: lifecycle.env });
       const database = requireNativeSqliteDatabase(state.db);
       database.setAuthorizer((action, table) =>
         action === constants.SQLITE_INSERT && table === "gateway_boot_lifecycle"
@@ -396,7 +396,7 @@ describe("gateway crash-loop breaker", () => {
         }
         expect(prepare).not.toHaveBeenCalled();
         expect(exec).not.toHaveBeenCalled();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       } finally {
         prepare.mockRestore();
         exec.mockRestore();
@@ -529,7 +529,7 @@ describe("gateway crash-loop breaker", () => {
 
   it.each([
     ["Kubernetes", { KUBERNETES_SERVICE_HOST: "10.96.0.1", KUBERNETES_SERVICE_PORT: "443" }],
-    ["external supervisor", { AUROTRONE_SUPERVISOR_MODE: "external" }],
+    ["external supervisor", { MAX_SUPERVISOR_MODE: "external" }],
   ] as const)(
     "records repeated SIGTERM stops without a competing-supervisor warning under %s",
     async (owner, platformEnv) => {
@@ -708,16 +708,16 @@ describe("formatGatewayCrashLoopManualChannelStartHint", () => {
   });
 
   it.each([
-    { name: "named profile", profile: "work", container: "", command: "aurotrone --profile work" },
+    { name: "named profile", profile: "work", container: "", command: "max --profile work" },
     {
       name: "container and profile",
       profile: "work",
       container: "demo",
-      command: "aurotrone --container demo",
+      command: "max --container demo",
     },
   ])("targets the active gateway for $name", ({ profile, container, command }) => {
-    vi.stubEnv("AUROTRONE_PROFILE", profile);
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", container);
+    vi.stubEnv("MAX_PROFILE", profile);
+    vi.stubEnv("MAX_CONTAINER_HINT", container);
 
     expect(
       formatGatewayCrashLoopManualChannelStartHint({ channelId: "telegram", accountId: "work" }),

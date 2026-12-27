@@ -350,7 +350,7 @@ describe("ChannelWizard", () => {
       "Guided channel setup View docs",
     );
     expect(subtitle?.querySelector<HTMLAnchorElement>(".channels-wizard__link")?.href).toBe(
-      "https://docs.aurotrone.ai/channels/slack",
+      "https://docs.max.ai/channels/slack",
     );
     expect(container.querySelector(".channels-wizard__links")).toBeNull();
   });

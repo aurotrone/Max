@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { WEBSOCKET_NON_RETRYABLE_CLOSE_ERROR_CODE } from "@aurotrone/ai/diagnostics";
+import { WEBSOCKET_NON_RETRYABLE_CLOSE_ERROR_CODE } from "@max/ai/diagnostics";
 import { APIError } from "openai/core/error";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectProviderError } from "../../../../packages/ai/src/utils/provider-error.js";
 import { createTempDirTracker } from "../../../../test/helpers/temp-dir.js";
@@ -302,11 +302,11 @@ describe("recoverEmbeddedRunAttempt", () => {
   ] as const)(
     "records $decision recovery with prior tool settlement but no private content",
     async ({ retryAvailable, decision, reason }) => {
-      const path = join(tempDirs.make("aurotrone-recovery-timeline-"), "timeline.jsonl");
+      const path = join(tempDirs.make("max-recovery-timeline-"), "timeline.jsonl");
       await withEnvAsync(
         {
-          AUROTRONE_DIAGNOSTICS: undefined,
-          AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: path,
+          MAX_DIAGNOSTICS: undefined,
+          MAX_DIAGNOSTICS_TIMELINE_PATH: path,
         },
         async () => {
           await recoverAfterTransportDrop({
@@ -379,9 +379,9 @@ describe("recoverEmbeddedRunAttempt", () => {
   ])(
     "records a blank tool call as %s with reason %s",
     async (decision, reason, scenario, calls = 1) => {
-      const path = join(tempDirs.make("aurotrone-recovery-timeline-"), "timeline.jsonl");
+      const path = join(tempDirs.make("max-recovery-timeline-"), "timeline.jsonl");
       await withEnvAsync(
-        { AUROTRONE_DIAGNOSTICS: undefined, AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: path },
+        { MAX_DIAGNOSTICS: undefined, MAX_DIAGNOSTICS_TIMELINE_PATH: path },
         async () => {
           const fixture = await recoverAfterTransportDrop({
             config: { diagnostics: { flags: ["timeline"] } },
@@ -1241,7 +1241,7 @@ describe("recoverEmbeddedRunAttempt", () => {
       lastAssistant: assistant,
       currentAttemptAssistant: assistant,
       settledTurnFinalizationContext: {
-        source: "aurotrone-transcript",
+        source: "max-transcript",
         messages: messagesSnapshot,
       },
       replayMetadata: { hadPotentialSideEffects: false, replaySafe: true },

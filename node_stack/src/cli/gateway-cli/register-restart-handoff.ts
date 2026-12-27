@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import type { Command } from "commander";
 import {
   GATEWAY_RESTART_HANDOFF_PROTOCOL,

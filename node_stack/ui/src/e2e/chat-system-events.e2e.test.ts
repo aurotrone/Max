@@ -19,7 +19,7 @@ const warningText =
   "Two progress updates could not be delivered. Review the retained updates before continuing.";
 const connectedText = "The workspace connection is available again.";
 function message(role: string, content: string, id: string) {
-  return { role, content, timestamp, __aurotrone: { id } };
+  return { role, content, timestamp, __max: { id } };
 }
 function recovery(id: string, text: string) {
   return {
@@ -30,7 +30,7 @@ function recovery(id: string, text: string) {
 function fallback(id: string, restored = false) {
   return {
     ...message("assistant", "", id),
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "model-fallback",
       runId: "demo-run",
       fromModel: restored ? "Backup" : "Primary",
@@ -81,22 +81,22 @@ const serverNoticeScenarios = [
     name: "system-notes",
     notices: [
       serverNotice(
-        "aurotrone.system-note",
+        "max.system-note",
         "System note: model example/broken failed; reverted to example/steady.",
         "model-revert",
       ),
       serverNotice(
-        "aurotrone.system-note",
+        "max.system-note",
         "System note: 1 image attachment could not be loaded; their image contents are unavailable. Tell the user and ask them to resend the image; do not claim inspection.",
         "image-failure",
       ),
       serverNotice(
-        "aurotrone.system-note",
-        "A Codex subagent finished with status completed, but its result couldn't be delivered to this chat, and Aurotrone has stopped trying. Its result is in the subagent's Codex thread history (thread 019b2d7e-synthetic, turn turn-synthetic; child session key: codex-thread:019b2d7e-synthetic).",
+        "max.system-note",
+        "A Codex subagent finished with status completed, but its result couldn't be delivered to this chat, and Max has stopped trying. Its result is in the subagent's Codex thread history (thread 019b2d7e-synthetic, turn turn-synthetic; child session key: codex-thread:019b2d7e-synthetic).",
         "codex-undelivered",
       ),
       serverNotice(
-        "aurotrone.system-note",
+        "max.system-note",
         "I did not deliver a background task's result. The access of the person who started it has ended. Ask them or a Gateway admin to restore that access, then start the task again.",
         "restart-refusal",
       ),
@@ -239,7 +239,7 @@ suite.define(() => {
   it("shows failures separately from quiet notices and keeps unknown notices visible", async () => {
     const prompt = {
       ...history[0]!,
-      __aurotrone: {
+      __max: {
         id: "user-1",
         senderId: viewer.id,
         senderIdentity: viewer.identity,
@@ -265,7 +265,7 @@ suite.define(() => {
           await run(thread, last, page);
         },
       );
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       for (const scenario of serverNoticeScenarios) {
         await withNotices(scenario.notices, async (thread, last, page) => {
           for (const viewport of [
@@ -293,7 +293,7 @@ suite.define(() => {
       ),
     );
     await withNotices(notices, async (thread) => {
-      const failures = thread.locator("aurotrone-chat-run-failure-notice");
+      const failures = thread.locator("max-chat-run-failure-notice");
       await failures.getByText(/^Task "Fix the parser" finished/u).waitFor();
       await failures.getByText("Some files were too large to save", { exact: true }).waitFor();
       await expect.poll(() => failures.count()).toBe(6);

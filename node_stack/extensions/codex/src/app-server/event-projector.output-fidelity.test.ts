@@ -50,7 +50,7 @@ describe("Codex tool response fidelity", () => {
     return h.requireRecord(h.requireArray(result.content, "content")[0], "output").text;
   }
   function outcome(result: Record<string, unknown>) {
-    const metadata = h.requireRecord(result["__aurotrone"], "metadata");
+    const metadata = h.requireRecord(result["__max"], "metadata");
     return h.requireRecord(metadata.toolOutput, "provenance").outcome;
   }
 
@@ -140,7 +140,7 @@ describe("Codex tool response fidelity", () => {
         toolName: "spawn_agent",
         isError: true,
         content: [{ type: "text", text: "Agent started." }],
-        __aurotrone: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
+        __max: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
       });
       expect(outcome(result)).toBeUndefined();
     },
@@ -163,7 +163,7 @@ describe("Codex tool response fidelity", () => {
     await projector.handleNotification(h.turnCompleted([command]));
     const result = toolResult(projector);
     expect(outputText(result)).toBe(output);
-    expect(result["__aurotrone"]).toMatchObject({
+    expect(result["__max"]).toMatchObject({
       toolOutput: { source: "provider-response", modelInput: "unverified" },
     });
   });
@@ -359,7 +359,7 @@ describe("streamed-output-echo", () => {
     ]);
     expect(prepared.at(-1)?.data.status).toBe("failed");
     expect(
-      onToolResult.mock.calls.map(([payload]) => payload.channelData?.aurotroneToolProgressId),
+      onToolResult.mock.calls.map(([payload]) => payload.channelData?.maxToolProgressId),
     ).toEqual([prepared[0]?.data.itemId, prepared[0]?.data.itemId]);
     await rawAssistant(projector, summary, { id: "raw-echo" });
     await projector.handleNotification(h.turnCompleted());
@@ -385,7 +385,7 @@ describe("streamed-output-echo", () => {
     await startCommand(projector, item);
     expect(onToolResult.mock.calls[0]?.[0].text).toHaveLength(10_000);
     expect(onToolResult.mock.calls[0]?.[0].text).toContain(
-      "Aurotrone truncated Codex native tool output",
+      "Max truncated Codex native tool output",
     );
     const chunks = Array.from(
       { length: 40 },
@@ -406,7 +406,7 @@ describe("streamed-output-echo", () => {
     expect(toolResult).toMatchObject({ toolCallId: item.id, toolName: "bash", isError: false });
     const output = toolResult?.content.find((block) => block.type === "text")?.text;
     expect(output).toHaveLength(10_000);
-    expect(output).toContain("Aurotrone truncated Codex native tool output");
+    expect(output).toContain("Max truncated Codex native tool output");
     expect(JSON.stringify(result.messagesSnapshot)).not.toContain(summary.slice(0, 1_000));
     expect(JSON.stringify(result.messagesSnapshot)).not.toContain(chunks.join("").trim());
   });

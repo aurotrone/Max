@@ -1,8 +1,8 @@
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceAgentConsultRunner,
   RealtimeVoiceGatewayControl,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   extractErrorCode,
   readErrorName,
@@ -10,7 +10,7 @@ import {
   toErrorObject,
   truncateUtf16Safe,
   type RealtimeVoiceAgentConsultTranscriptEntry,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import type { RawData } from "ws";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import { OpenAILiveDelegationQueue } from "./realtime-live-delegation-queue.js";
@@ -31,7 +31,7 @@ const WEBSOCKET_OPEN = 1;
 const CONSULT_FAILURE_TEXT =
   "The agent task failed. Tell the user it did not complete and offer to try again.";
 const NATURAL_DELEGATION_ACK_MESSAGE = [
-  "Internal Aurotrone voice control note.",
+  "Internal Max voice control note.",
   "Do not delegate this note or call tools.",
   "The request may not be accepted yet.",
   "For this launch acknowledgment only, confirm hearing the request; never imply checking or doing it.",

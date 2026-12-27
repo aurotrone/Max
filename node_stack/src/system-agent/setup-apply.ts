@@ -13,7 +13,7 @@ import {
   resolveConfigSnapshotHash,
   validateConfigObjectWithPlugins,
 } from "../config/config.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { formatExternalSupervisorActionRequired } from "../infra/gateway-supervision.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -37,8 +37,8 @@ export type SystemAgentSetupApplyParams = {
   allowWorkspaceChange?: boolean;
   expectedInferenceRoute?: DefaultInferenceRouteProjection;
   expectedConfigHash?: string | null;
-  finalizeConfig?: (config: AurotroneConfig, sourceConfig: AurotroneConfig) => AurotroneConfig;
-  assertCommitPreconditions?: (sourceConfig: AurotroneConfig) => void;
+  finalizeConfig?: (config: MaxConfig, sourceConfig: MaxConfig) => MaxConfig;
+  assertCommitPreconditions?: (sourceConfig: MaxConfig) => void;
   resume?: boolean;
   installDaemon?: boolean;
   surface: "cli" | "gateway";
@@ -59,7 +59,7 @@ type SystemAgentSetupApplyHooks = {
 
 export function createQuickstartNotePrompter(runtime: RuntimeEnv): WizardPrompter {
   const unexpected = (kind: string) => {
-    throw new Error(`aurotrone setup hit an interactive ${kind} prompt; quickstart must not ask`);
+    throw new Error(`max setup hit an interactive ${kind} prompt; quickstart must not ask`);
   };
   return {
     intro: async () => {},
@@ -127,7 +127,7 @@ export async function applySystemAgentSetup(
   const startedWithoutAuthoredRoster = !hasResolvedRosterBeforeMigrations(snapshot);
   if (params.firstAgent?.team && !startedWithoutAuthoredRoster) {
     throw new Error(
-      "The requested team was not created because an agent roster already exists. Use `aurotrone agents team create` to add a team.",
+      "The requested team was not created because an agent roster already exists. Use `max agents team create` to add a team.",
     );
   }
   const onboardingSourceConfig =
@@ -156,17 +156,17 @@ export async function applySystemAgentSetup(
   let guardedExpectedAgentDir: string | undefined;
   let sessionMigrationWarnings: string[] = [];
   let coordinatorId: string | undefined;
-  const resolveSetupTarget = (config: AurotroneConfig) =>
+  const resolveSetupTarget = (config: MaxConfig) =>
     coordinatorId
       ? resolveOnboardingAgentTarget(config, coordinatorId)
       : resolveSystemAgentOnboardingTarget(config);
 
   if (hasExpectedConfigHash && resolveConfigSnapshotHash(snapshot) !== expectedConfigHash) {
-    throw new Error("Aurotrone config changed while AI access was being tested. Try setup again.");
+    throw new Error("Max config changed while AI access was being tested. Try setup again.");
   }
 
   let agentScope: typeof import("../agents/agent-scope.js") | undefined;
-  const assertExpectedTarget = (config: AurotroneConfig): void => {
+  const assertExpectedTarget = (config: MaxConfig): void => {
     if (!agentScope) {
       return;
     }
@@ -219,8 +219,8 @@ export async function applySystemAgentSetup(
     ) {
       throw new Error(
         phase === "before"
-          ? "The default-agent inference route changed before setup could start, so no workspace or Gateway settings were changed. Retry setup from the current Aurotrone session."
-          : "The default-agent inference route changed after the config write, so no further setup effects were applied. Retry setup from the current Aurotrone session.",
+          ? "The default-agent inference route changed before setup could start, so no workspace or Gateway settings were changed. Retry setup from the current Max session."
+          : "The default-agent inference route changed after the config write, so no further setup effects were applied. Retry setup from the current Max session.",
       );
     }
     return currentRoute;
@@ -241,14 +241,14 @@ export async function applySystemAgentSetup(
     });
     if (!created.createdAgent || !created.configHash) {
       throw new Error(
-        "Aurotrone did not create the approved first agent because the roster changed. Retry setup.",
+        "Max did not create the approved first agent because the roster changed. Retry setup.",
       );
     }
     snapshot = await readSetupConfigFileSnapshot();
     snapshotConfig = requireValidSystemAgentSetupSnapshot(snapshot);
     assertCommitPreconditions?.(snapshotConfig.sourceConfig);
     if ((resolveConfigSnapshotHash(snapshot) ?? null) !== created.configHash) {
-      throw new Error("Aurotrone config changed after first-agent creation. Retry setup.");
+      throw new Error("Max config changed after first-agent creation. Retry setup.");
     }
     const createdRoster = listAgentEntries(snapshotConfig.sourceConfig);
     const expectedAgentIds = created.createdAgentIds ?? [created.agentId];
@@ -256,7 +256,7 @@ export async function applySystemAgentSetup(
       createdRoster.length !== expectedAgentIds.length ||
       createdRoster.some((entry) => !expectedAgentIds.includes(normalizeAgentId(entry.id)))
     ) {
-      throw new Error("Aurotrone first-agent ownership changed during setup. Retry setup.");
+      throw new Error("Max first-agent ownership changed during setup. Retry setup.");
     }
     coordinatorId = params.firstAgent?.team ? created.agentId : undefined;
     const rebasedRoute = await assertVerifiedRoute(snapshot, verifiedRoute, "before", true);
@@ -275,7 +275,7 @@ export async function applySystemAgentSetup(
   const prompter = createQuickstartNotePrompter(runtime);
   const { configureGatewayForSetup } = await import("../wizard/setup.gateway-config.js");
   const buildSetupCandidate = async (
-    currentBaseConfig: AurotroneConfig,
+    currentBaseConfig: MaxConfig,
     hasAuthoredRosterEntries: boolean,
   ) => {
     const roster = listAgentEntries(currentBaseConfig);
@@ -337,7 +337,7 @@ export async function applySystemAgentSetup(
         context.previousHash !== expectedWriteHash
       ) {
         throw new Error(
-          "Aurotrone config changed while AI access was being tested. Try setup again.",
+          "Max config changed while AI access was being tested. Try setup again.",
         );
       }
       await assertVerifiedRoute(context.snapshot);
@@ -360,7 +360,7 @@ export async function applySystemAgentSetup(
           !sameSetupConfiguredRoute(expectedSourceRoute.route, verifiedRoute.route, false))
       ) {
         throw new Error(
-          "The setup candidate no longer preserves the exact verified inference route, so it was not saved. Retry setup from the current Aurotrone session.",
+          "The setup candidate no longer preserves the exact verified inference route, so it was not saved. Retry setup from the current Max session.",
         );
       }
       if (assertCommitPreconditions) {
@@ -388,7 +388,7 @@ export async function applySystemAgentSetup(
   const setupResult = committed.result;
   const settings = setupResult?.settings;
   if (!settings) {
-    throw new Error("Aurotrone setup committed without resolved Gateway settings.");
+    throw new Error("Max setup committed without resolved Gateway settings.");
   }
   const onboardingTarget = resolveSetupTarget(nextConfig);
   const effectiveWorkspace = onboardingTarget.workspaceDir;
@@ -404,7 +404,7 @@ export async function applySystemAgentSetup(
       const issue = expectedRuntime.issues[0];
       const detail = issue ? ` (${issue.path ? `${issue.path}: ` : ""}${issue.message})` : "";
       throw new Error(
-        `Aurotrone could not validate the setup route after its config write${detail}. No further setup effects were applied. Retry setup from the current Aurotrone session.`,
+        `Max could not validate the setup route after its config write${detail}. No further setup effects were applied. Retry setup from the current Max session.`,
       );
     }
     const expectedPersistedRoute = await projectInferenceRoute(
@@ -414,7 +414,7 @@ export async function applySystemAgentSetup(
     await assertVerifiedRoute(afterSnapshot, expectedPersistedRoute, "after");
     if (!sameSetupConfiguredRoute(expectedPersistedRoute.route, verifiedRoute.route, false)) {
       throw new Error(
-        "The materialized inference route no longer matches the exact verified route, so no further setup effects were applied. Retry setup from the current Aurotrone session.",
+        "The materialized inference route no longer matches the exact verified route, so no further setup effects were applied. Retry setup from the current Max session.",
       );
     }
   }
@@ -460,14 +460,14 @@ export async function applySystemAgentSetup(
         assertCurrent: beforePersistentApply,
         update: {
           kind: "ensure-agent",
-          agentId: "aurotrone",
+          agentId: "max",
           policy: { security: "full", ask: "off" },
         },
       });
     },
     (error) =>
       lines.push(
-        `Aurotrone exec approval: ${formatErrorMessage(error)}; local model harnesses may ask again.`,
+        `Max exec approval: ${formatErrorMessage(error)}; local model harnesses may ask again.`,
       ),
   );
 

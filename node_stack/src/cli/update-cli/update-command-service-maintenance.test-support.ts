@@ -112,7 +112,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
       args?.some((arg) => arg.includes("Get-CimInstance Win32_Process"))
         ? mocks.processes
         : {
-            taskPath: "\\Aurotrone Gateway",
+            taskPath: "\\Max Gateway",
             state: mocks.taskState,
             lastRunResult: 0,
             actions: [{ type: 0, path: mocks.taskScriptPath, arguments: "", workingDirectory: "" }],
@@ -138,7 +138,7 @@ export function mockRegisteredWindowsLauncher(
   home: string,
   running = false,
 ): GatewayServiceCommandConfig {
-  const entrypoint = path.join(process.cwd(), "aurotrone.mjs");
+  const entrypoint = path.join(process.cwd(), "max.mjs");
   const command = {
     programArguments: [process.execPath, entrypoint, "gateway", "--port", "18789"],
     environment: { HOME: home },

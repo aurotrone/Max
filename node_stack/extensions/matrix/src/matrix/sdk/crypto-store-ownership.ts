@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { syncDirectory } from "@aurotrone/fs-safe/durability";
+import { syncDirectory } from "@max/fs-safe/durability";
 import {
   acquireFileLock,
   FILE_LOCK_STALE_ERROR_CODE,
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   type FileLockHandle,
   type FileLockOptions,
-} from "aurotrone/plugin-sdk/file-lock";
+} from "max/plugin-sdk/file-lock";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   readMatrixIdbSnapshotOwnerGeneration,
@@ -191,8 +191,8 @@ export async function acquireMatrixCryptoStoreOwnership(
     if (await isMatrixCryptoStoreUnsafe(snapshotPath, stateRuntime)) {
       throw new Error(
         "Matrix crypto state has an unresolved unsafe final state (discarded, failed, or lost save); refusing another owner. " +
-          'Preserve the account state and run "aurotrone matrix doctor inspect". ' +
-          "Recovery guidance: https://docs.aurotrone.ai/channels/matrix/encryption",
+          'Preserve the account state and run "max matrix doctor inspect". ' +
+          "Recovery guidance: https://docs.max.ai/channels/matrix/encryption",
       );
     }
     previousGuard = await readOwnerGuard(snapshotPath);

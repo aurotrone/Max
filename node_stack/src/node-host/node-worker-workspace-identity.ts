@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { resolveRuntimeScriptPosition } from "../daemon/runtime-binary.js";
 import { normalizeExecutableToken } from "../infra/exec-wrapper-tokens.js";
 import { hasNodeErrorCode, isPathInside } from "../infra/path-guards.js";
@@ -11,7 +11,7 @@ import {
   resolveInlineCommandMatch,
 } from "../infra/shell-inline-command.js";
 import { POSIX_SHELLS_WITH_PLUS_OPTIONS } from "../infra/shell-wrapper-resolution.js";
-import type { AurotronePluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
 import type { NodeWorkerWorkspaceRetainInput } from "../worker/node-workspace-retain-protocol.js";
 import type { NodeWorkerPreparedWorkspaceRow } from "./node-worker-prepared-workspace-store.js";
 
@@ -372,6 +372,6 @@ export function buildNodeWorkerWorkspaceRetainSnapshot(input: NodeWorkerWorkspac
   };
 }
 
-export type NodeWorkerWorkspaceAcquisition = AurotronePluginNodeWorkspaceLease & {
+export type NodeWorkerWorkspaceAcquisition = MaxPluginNodeWorkspaceLease & {
   assertCurrent?: () => void;
 };

@@ -38,8 +38,8 @@ assert(
     fs.existsSync(path.join(root, "team-shape-summary.json")),
   "Only a synthetic seed is accepted",
 );
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_LOG_LEVEL = "silent";
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_LOG_LEVEL = "silent";
 const sourceUrl = (p) => pathToFileURL(path.resolve(p)).href;
 const traceBuffer = new SharedArrayBuffer((2 + 2048 * 6) * 4);
 const traceView = new Int32Array(traceBuffer);
@@ -70,15 +70,15 @@ registerHooks({
     return next(url, context);
   },
 });
-const owner = await import(sourceUrl("src/state/aurotrone-agent-db.ts"));
-const state = await import(sourceUrl("src/state/aurotrone-state-db.ts"));
+const owner = await import(sourceUrl("src/state/max-agent-db.ts"));
+const state = await import(sourceUrl("src/state/max-state-db.ts"));
 const admission = await import(sourceUrl("src/infra/sqlite-database-admission.ts"));
 const { DatabaseSync } = await import("node:sqlite");
 const shutdown = await import(sourceUrl("src/process/gateway-work-admission.ts"));
 const opts = {
   agentId: "main",
   path: databasePath,
-  env: { ...process.env, AUROTRONE_STATE_DIR: root },
+  env: { ...process.env, MAX_STATE_DIR: root },
 };
 const inspector = new Session();
 if (values.profile || values.allocation) {
@@ -86,12 +86,12 @@ if (values.profile || values.allocation) {
 }
 const sourceDigest = createHash("sha256");
 for (const file of [
-  "src/state/aurotrone-agent-db-close.ts",
-  "src/state/aurotrone-agent-db-lifecycle.ts",
-  "src/state/aurotrone-agent-db-resources.ts",
-  "src/state/aurotrone-agent-db-lease.ts",
-  "src/state/aurotrone-agent-execution-close.ts",
-  "src/state/aurotrone-state-db-handle.ts",
+  "src/state/max-agent-db-close.ts",
+  "src/state/max-agent-db-lifecycle.ts",
+  "src/state/max-agent-db-resources.ts",
+  "src/state/max-agent-db-lease.ts",
+  "src/state/max-agent-execution-close.ts",
+  "src/state/max-state-db-handle.ts",
   "src/infra/sqlite-worker-broker-lifecycle.ts",
 ]) {
   sourceDigest.update(file).update(fs.readFileSync(file));
@@ -99,7 +99,7 @@ for (const file of [
 const sourceHash = sourceDigest.digest("hex");
 const requestedArm = values.arm;
 try {
-  const seeded = owner.openAurotroneAgentDatabase(opts);
+  const seeded = owner.openMaxAgentDatabase(opts);
   if (!admission.readSqliteDatabaseIntegrityVerification(seeded.db)) {
     const { assertSqliteIntegrity } = await import(sourceUrl("src/infra/sqlite-integrity.ts"));
     assertSqliteIntegrity(seeded.db, "synthetic close fixture", { check: "full" });
@@ -110,24 +110,24 @@ try {
     .prepare("SELECT session_key FROM session_nodes LIMIT 1")
     .get()?.session_key;
   assert(sessions >= 10000 && events > 0, "Expected a populated synthetic fixture");
-  await owner.closeAurotroneAgentDatabasesAsync(root);
+  await owner.closeMaxAgentDatabasesAsync(root);
   for (let n = 0; n < Number(values.samples); n++) {
     if (requestedArm === "paired") {
       values.arm = ["close", "truncate", "truncate", "close"][n % 4];
     }
-    const database = owner.openAurotroneAgentDatabase(opts);
+    const database = owner.openMaxAgentDatabase(opts);
     if (!values.shutdown) {
       await database.walMaintenance.stop();
     }
     let execution;
     if (values.worker) {
-      const { captureAurotroneAgentDatabaseExecution } = await import(
-        sourceUrl("src/state/aurotrone-agent-execution.ts")
+      const { captureMaxAgentDatabaseExecution } = await import(
+        sourceUrl("src/state/max-agent-execution.ts")
       );
       const { createSessionWorkerExecutionSource } = await import(
         sourceUrl("src/config/sessions/session-worker-execution-source.ts")
       );
-      execution = captureAurotroneAgentDatabaseExecution(opts);
+      execution = captureMaxAgentDatabaseExecution(opts);
       await execution.prepare(
         createSessionWorkerExecutionSource(() => {}, "synthetic close probe"),
       );
@@ -155,7 +155,7 @@ try {
       }
     }
     if (values["shared-reader"]) {
-      const shared = state.openAurotroneStateDatabase({ env: opts.env });
+      const shared = state.openMaxStateDatabase({ env: opts.env });
       sharedReader = new DatabaseSync(shared.path, { readOnly: true });
       sharedReader.exec("BEGIN");
       sharedReader.prepare("SELECT count(*) FROM agent_database_leases").get();
@@ -180,7 +180,7 @@ try {
           (values.scatter ? Math.floor((i * (bounds.last - bounds.first)) / count) : i),
       ),
     );
-    owner.runAurotroneAgentWriteTransaction(() => {
+    owner.runMaxAgentWriteTransaction(() => {
       const write = database.db.prepare(
         "UPDATE transcript_events SET event_json=?, event_zstd=NULL, event_utf8_bytes=NULL, navigation_json=NULL WHERE session_id=? AND seq=?",
       );
@@ -206,7 +206,7 @@ try {
       }
     }, opts);
     const walBefore = fs.statSync(`${opts.path}-wal`).size;
-    const shared = state.openAurotroneStateDatabase({ env: opts.env });
+    const shared = state.openMaxStateDatabase({ env: opts.env });
     const leaseCount = () =>
       shared.db
         .prepare("SELECT count(*) AS n FROM agent_database_leases WHERE path = ?")
@@ -236,7 +236,7 @@ try {
     let passiveMs = 0;
     const pragmaResults = [];
     if (values.arm === "planner") {
-      owner.runAurotroneAgentWriteTransaction(() => {
+      owner.runMaxAgentWriteTransaction(() => {
         for (const sql of [
           "PRAGMA analysis_limit=1000",
           "PRAGMA optimize=0x10002",
@@ -254,7 +254,7 @@ try {
       passiveMs = performance.now() - t;
     }
     const closeStart = performance.now();
-    await owner.closeAurotroneAgentDatabasesAsync(root);
+    await owner.closeMaxAgentDatabasesAsync(root);
     const closeMs = performance.now() - closeStart;
     const leasesAfter = leaseCount();
     Atomics.store(traceView, 0, 0);
@@ -276,8 +276,8 @@ try {
     }
     if (reader) {
       reader.close();
-      owner.openAurotroneAgentDatabase(opts);
-      await owner.closeAurotroneAgentDatabasesAsync(root);
+      owner.openMaxAgentDatabase(opts);
+      await owner.closeMaxAgentDatabasesAsync(root);
     }
     sharedReader?.close();
     for (const held of historyReaders) {
@@ -330,8 +330,8 @@ try {
     }
   }
 } finally {
-  await owner.closeAurotroneAgentDatabasesAsync(root);
-  await state.closeAurotroneStateDatabaseAsync();
+  await owner.closeMaxAgentDatabasesAsync(root);
+  await state.closeMaxStateDatabaseAsync();
   if (values.profile || values.allocation) {
     inspector.disconnect();
   }

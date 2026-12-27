@@ -1,6 +1,6 @@
 # Device Pairing
 
-Connect Aurotrone devices to your Gateway with setup codes and QR codes. The
+Connect Max devices to your Gateway with setup codes and QR codes. The
 plugin adds `/pair` commands for creating codes, inspecting pending requests,
 and approving device pairing from an authorized conversation.
 
@@ -8,10 +8,10 @@ and approving device pairing from an authorized conversation.
 
 Your Gateway needs an authenticated address the new device can reach. In an
 authorized chat, run `/pair` for a setup code or `/pair qr` for a QR code, then
-connect from the Aurotrone mobile app's Gateway settings.
+connect from the Max mobile app's Gateway settings.
 
 Use `/pair pending` to review outstanding requests and `/pair cleanup` to
 invalidate unused codes when finished.
 
-See the [pairing guide](https://docs.aurotrone.ai/channels/pairing) for connection
+See the [pairing guide](https://docs.max.ai/channels/pairing) for connection
 requirements and approval behavior.

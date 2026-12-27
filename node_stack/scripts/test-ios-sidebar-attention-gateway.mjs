@@ -2,7 +2,7 @@ import { EventEmitter, once } from "node:events";
 import { createServer } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
 
-const port = Number(process.env.AUROTRONE_IOS_ATTENTION_FIXTURE_PORT ?? 19877);
+const port = Number(process.env.MAX_IOS_ATTENTION_FIXTURE_PORT ?? 19877);
 const mainKey = "agent:main:main";
 const parentKey = "agent:main:attention-parent";
 const reviewKey = "agent:main:attention-review";
@@ -117,7 +117,7 @@ const methods = [
   "question.resolve",
   "exec.approval.list",
   "plugin.approval.list",
-  "aurotrone.approval.list",
+  "max.approval.list",
   "approval.get",
   "approval.resolve",
   "cron.list",
@@ -136,10 +136,10 @@ const events = [
   "question.requested",
   "question.resolved",
   "exec.approval.requested",
-  "aurotrone.approval.requested",
+  "max.approval.requested",
   "exec.approval.resolved",
   "plugin.approval.resolved",
-  "aurotrone.approval.resolved",
+  "max.approval.resolved",
   "tick",
 ];
 const staticReplies = {
@@ -221,7 +221,7 @@ function settleApprovals(status, id) {
     approval.resolvedAtMs = Date.now();
     approval.reason = status === "expired" ? "timeout" : "run-aborted";
     const family =
-      approval.presentation.kind === "system-agent" ? "aurotrone" : approval.presentation.kind;
+      approval.presentation.kind === "system-agent" ? "max" : approval.presentation.kind;
     broadcast(`${family}.approval.resolved`, {
       id: approval.id,
       decision: "deny",
@@ -267,7 +267,7 @@ async function handleRequest(req, res) {
       proposal.presentation.title = "Review workspace changes";
       proposal.presentation.description = "Check the proposed workspace update before proceeding.";
       approvals = [proposal];
-      broadcast("aurotrone.approval.requested", {
+      broadcast("max.approval.requested", {
         id: systemReviewID,
         approvalKind: "system-agent",
         request: { sessionKey: mainKey, agentId: "main" },
@@ -372,7 +372,7 @@ wss.on("connection", (ws) => {
         }),
       );
     if (req.method.endsWith(".approval.list")) {
-      const kind = req.method.startsWith("aurotrone") ? "system-agent" : req.method.split(".")[0];
+      const kind = req.method.startsWith("max") ? "system-agent" : req.method.split(".")[0];
       reply(
         approvals
           .filter((entry) => entry.status === "pending" && entry.presentation.kind === kind)
@@ -562,7 +562,7 @@ wss.on("connection", (ws) => {
         }
         reply({ applied, approval });
         if (applied) {
-          broadcast("aurotrone.approval.resolved", {
+          broadcast("max.approval.resolved", {
             id: approval.id,
             decision: approval.decision,
             ts: approval.resolvedAtMs,

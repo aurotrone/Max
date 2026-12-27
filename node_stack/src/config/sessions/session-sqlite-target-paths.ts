@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import { ignoreMissingPath } from "../../infra/errno.js";
 
 export const MULTI_STORE_PATH_SENTINEL = "(multiple)";
@@ -29,19 +29,19 @@ export function resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath: str
   }
   const sessionsDir = path.dirname(resolved);
   if (path.basename(resolved) !== "sessions.json") {
-    const sqliteBaseName = path.basename(resolved, path.extname(resolved)) || "aurotrone-agent";
+    const sqliteBaseName = path.basename(resolved, path.extname(resolved)) || "max-agent";
     return { path: path.join(sessionsDir, `${sqliteBaseName}.sqlite`) };
   }
   if (path.basename(sessionsDir) !== "sessions") {
-    return { path: path.join(sessionsDir, "aurotrone-agent.sqlite") };
+    return { path: path.join(sessionsDir, "max-agent.sqlite") };
   }
   const agentDir = path.dirname(sessionsDir);
   if (path.basename(path.dirname(agentDir)) !== "agents") {
-    return { path: path.join(sessionsDir, "aurotrone-agent.sqlite") };
+    return { path: path.join(sessionsDir, "max-agent.sqlite") };
   }
   return {
     agentId: normalizeAgentId(path.basename(agentDir)),
-    path: path.join(agentDir, "agent", "aurotrone-agent.sqlite"),
+    path: path.join(agentDir, "agent", "max-agent.sqlite"),
   };
 }
 
@@ -92,7 +92,7 @@ export function parseSqliteTargetSuffixIndex(fileName: string, prefix: string): 
 }
 
 function resolveAgentIdFromSqliteDatabasePath(databasePath: string): string | undefined {
-  if (path.basename(databasePath) !== "aurotrone-agent.sqlite") {
+  if (path.basename(databasePath) !== "max-agent.sqlite") {
     return undefined;
   }
   const agentDbDir = path.dirname(databasePath);

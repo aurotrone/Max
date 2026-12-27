@@ -1,8 +1,8 @@
-import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
+import { createStaleWhileRevalidateCache } from "max/plugin-sdk/collection-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMattermostAccount } from "./accounts.js";
 import {
   createMattermostClient,
@@ -13,7 +13,7 @@ import {
   type MattermostClient,
 } from "./client.js";
 import { resolveMattermostTrustedChatKind } from "./monitor-auth.js";
-import type { AurotroneConfig } from "./runtime-api.js";
+import type { MaxConfig } from "./runtime-api.js";
 
 type MattermostOpaqueTargetResolution = {
   kind: "user" | "channel" | "group";
@@ -81,7 +81,7 @@ export function parseMattermostTarget(raw: string): MattermostTarget {
 
 export async function resolveMattermostOpaqueTarget(
   params: { input: string } & (
-    | { cfg: AurotroneConfig; accountId?: string | null }
+    | { cfg: MaxConfig; accountId?: string | null }
     | { client: MattermostClient }
   ),
 ): Promise<MattermostOpaqueTargetResolution | null> {

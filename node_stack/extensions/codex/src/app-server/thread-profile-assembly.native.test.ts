@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { watchCodexNativeCompactionCompletion } from "./compact-lifecycle.js";
@@ -20,7 +20,7 @@ import {
   sendNativeResponse,
 } from "./thread-native.test-support.js";
 import { refreshCodexThreadPolicy } from "./thread-policy.js";
-import { prepareCodexThreadPrompt, resolveCodexAurotroneBaseInstructions } from "./thread-prompt.js";
+import { prepareCodexThreadPrompt, resolveCodexMaxBaseInstructions } from "./thread-prompt.js";
 import { buildThreadResumeParams, buildThreadStartParams } from "./thread-requests.js";
 import { CODEX_APP_SERVER_VERSION } from "./version.js";
 
@@ -75,22 +75,22 @@ async function compactProfileThread(client: CodexAppServerClient, threadId: stri
 }
 
 it.for([
-  { profileId: "aurotrone/gpt-5", nativeFile: false },
-  { profileId: "aurotrone/gpt-5", nativeFile: true },
-  { profileId: "aurotrone/base", nativeFile: false },
+  { profileId: "max/gpt-5", nativeFile: false },
+  { profileId: "max/gpt-5", nativeFile: true },
+  { profileId: "max/base", nativeFile: false },
 ])(
   "assembles $profileId with native file=$nativeFile through start, cold resume and compaction",
   { timeout: 75_000 },
   async ({ profileId, nativeFile }, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         cleanup();
       }),
     );
     const root = await fs.realpath(tempDirs.make("codex-profile-assembly-native-"));
     const native = await createCodexNativeTestState(root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("HOME", native.env.HOME);
     vi.stubEnv("CODEX_HOME", native.codexHome);
     const captures: { body: JsonObject; hasAuthorization: boolean }[] = [];
@@ -165,7 +165,7 @@ it.for([
     const params = {
       ...createParams(path.join(root, "session.jsonl"), native.cwd, {
         agents: {
-          defaults: { modelProfile: "aurotrone/base" },
+          defaults: { modelProfile: "max/base" },
           entries: { main: { modelProfile: profileId } },
         },
       }),
@@ -184,7 +184,7 @@ it.for([
     const originalProfile = structuredClone(prepared.modelProfile?.resolved);
     const profileInstructions =
       prepared.modelProfile?.resolved.common?.behavior?.chat?.prompt?.instructions?.text;
-    const hasGptProfile = profileId === "aurotrone/gpt-5";
+    const hasGptProfile = profileId === "max/gpt-5";
     if (hasGptProfile) {
       expect(profileInstructions).toContain("<persona_latch>");
     } else {
@@ -204,7 +204,7 @@ it.for([
           ? {
               ...params,
               modelId: "gpt-4.1",
-              config: { agents: { entries: { main: { modelProfile: "aurotrone/base" } } } },
+              config: { agents: { entries: { main: { modelProfile: "max/base" } } } },
             }
           : params;
       const activeGpt = hasGptProfile && phase !== "switch";
@@ -214,7 +214,7 @@ it.for([
           : prepared;
       if (phase === "switch") {
         expect(activePrompt.modelProfile?.resolved).toMatchObject({
-          profileId: "aurotrone/base",
+          profileId: "max/base",
           selection: { source: "agent-explicit" },
           context: { providerId: provider, canonicalModelId: active.modelId, runtime: "codex" },
         });
@@ -276,7 +276,7 @@ it.for([
           developerInstructions,
           refreshableInstructions: `Refreshable guidance for ${phase}.`,
         };
-        const openAuroBase = resolveCodexAurotroneBaseInstructions(active, options);
+        const openAuroBase = resolveCodexMaxBaseInstructions(active, options);
         expect(openAuroBase).toContain("## Codex Runtime");
         if (phase === "start") {
           originalBase = openAuroBase;
@@ -311,7 +311,7 @@ it.for([
         expect(JSON.stringify(request)).not.toContain(profileId);
         if (phase === "switch") {
           expect(request).toMatchObject({ model: active.modelId, modelProvider: provider });
-          expect(JSON.stringify(request)).not.toContain("aurotrone/base");
+          expect(JSON.stringify(request)).not.toContain("max/base");
         } else if (phase === "resume") {
           expect(request).not.toHaveProperty("model");
           expect(request).not.toHaveProperty("modelProvider");
@@ -356,7 +356,7 @@ it.for([
         expect(policies).toHaveLength(1);
         const [currentPolicy] = policies;
         expect(
-          currentPolicy?.includes("The following thread_policy block replaces earlier Aurotrone"),
+          currentPolicy?.includes("The following thread_policy block replaces earlier Max"),
         ).toBe(phase !== "start");
         expect(currentPolicy).toContain(request.developerInstructions);
         expect(currentPolicy?.includes("## Codex Runtime")).toBe(nativeFile);
@@ -367,7 +367,7 @@ it.for([
           expect(developerTexts.indexOf(previousPolicy!)).toBeLessThan(
             developerTexts.indexOf(currentPolicy!),
           );
-          expect(JSON.stringify(capture.body)).not.toContain("aurotrone/base");
+          expect(JSON.stringify(capture.body)).not.toContain("max/base");
         }
         previousPolicy = currentPolicy;
         expect(developerTexts.some((text) => text.includes("<persona_latch>"))).toBe(hasGptProfile);
@@ -416,7 +416,7 @@ it.for([
           expect(rebuilt.some((text) => text.includes(lowerInstructions))).toBe(false);
           expect(rebuilt.some((text) => text.includes("<persona_latch>"))).toBe(activeGpt);
           expect(JSON.stringify(continuation.body)).not.toContain(profileId);
-          expect(JSON.stringify(continuation.body)).not.toContain("aurotrone/base");
+          expect(JSON.stringify(continuation.body)).not.toContain("max/base");
         }
       } finally {
         removeUsage();

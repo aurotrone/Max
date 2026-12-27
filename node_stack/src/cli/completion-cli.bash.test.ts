@@ -15,12 +15,12 @@ describe.skipIf(process.platform === "win32")("registered completion --shell bas
   let script: string;
 
   beforeAll(async () => {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     setProgramContext(program, createProgramContext());
     registerCompletionCli(program);
     using stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
 
-    await withEnvAsync({ AUROTRONE_COMPLETION_SKIP_PLUGIN_COMMANDS: "1" }, () =>
+    await withEnvAsync({ MAX_COMPLETION_SKIP_PLUGIN_COMMANDS: "1" }, () =>
       program.parseAsync(["completion", "--shell", "bash"], { from: "user" }),
     );
     script = stdout.mock.calls.map(([chunk]) => chunk.toString()).join("");
@@ -30,13 +30,13 @@ describe.skipIf(process.platform === "win32")("registered completion --shell bas
     "%s callback",
     (bashPath) => {
       it.each([
-        [["aurotrone", "cron", "show", "--", "--j"], []],
-        [["aurotrone", "--", "g"], ["gateway"]],
-        [["aurotrone", "gateway", "--token", "--", "status", "--j"], ["--json"]],
-        [["aurotrone", "completion", "-ys", "--", "--s"], ["--shell"]],
-        [["aurotrone", "completion", "-ysbash", "--", "--s"], []],
-        [["aurotrone", "gateway", "stability", "--bundle", "--", "--j"], []],
-        [["aurotrone", "gateway", "stability", "--bundle", "--token", "--", "--j"], ["--json"]],
+        [["max", "cron", "show", "--", "--j"], []],
+        [["max", "--", "g"], ["gateway"]],
+        [["max", "gateway", "--token", "--", "status", "--j"], ["--json"]],
+        [["max", "completion", "-ys", "--", "--s"], ["--shell"]],
+        [["max", "completion", "-ysbash", "--", "--s"], []],
+        [["max", "gateway", "stability", "--bundle", "--", "--j"], []],
+        [["max", "gateway", "stability", "--bundle", "--token", "--", "--j"], ["--json"]],
       ])("honors option operands and terminators in %j", (words, expected) => {
         expect(runBashCompletionScript(script, words, { bashPath })).toEqual(expected);
       });
@@ -46,12 +46,12 @@ describe.skipIf(process.platform === "win32")("registered completion --shell bas
 
 describe("completion-cli native Bash words", () => {
   it.skipIf(process.platform !== "darwin")("uses macOS Bash byte offsets in a UTF-8 locale", () => {
-    const prefix = "aurotrone gateway --token=é status --j";
+    const prefix = "max gateway --token=é status --j";
 
     expect(
       runGeneratedBashCompletion(
         createDocumentedCompletionProgram(),
-        ["aurotrone", "gateway", "--token=é", "status", "--json"],
+        ["max", "gateway", "--token=é", "status", "--json"],
         {
           line: `${prefix}son`,
           word: "--j",
@@ -104,8 +104,8 @@ describe("completion-cli native Bash words", () => {
   ])("respects native Bash word boundaries in %s", (line, words, word, expected, point, cword) => {
     const program = createDocumentedCompletionProgram().option("--profile <name>", "Profile");
     expect(
-      runGeneratedBashCompletion(program, ["aurotrone", ...words.split(" ")], {
-        line: `aurotrone ${line}`,
+      runGeneratedBashCompletion(program, ["max", ...words.split(" ")], {
+        line: `max ${line}`,
         word,
         point,
         cword,

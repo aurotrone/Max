@@ -56,8 +56,8 @@ export function applyPostPluginConfigValidation(
           : "Post-update plugin migration did not produce a valid config; refusing to restart.",
         guidance: [
           executionFailed
-            ? "Resolve the validation command failure, then rerun `aurotrone update repair`."
-            : "Run `aurotrone doctor --fix`, then rerun `aurotrone update repair`.",
+            ? "Resolve the validation command failure, then rerun `max update repair`."
+            : "Run `max doctor --fix`, then rerun `max update repair`.",
         ],
       },
     ],

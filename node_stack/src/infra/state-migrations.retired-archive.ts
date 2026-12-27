@@ -47,7 +47,7 @@ export async function importRetiredStateSource<T>(params: {
       await params.commit(parsed.value);
     } catch (error) {
       throw new Error(
-        `Could not persist ${label}: ${formatErrorMessage(error)}. The legacy source files remain unchanged. Resolve the database error, then rerun aurotrone doctor --fix before updating. Backup: ${source.backupPath}`,
+        `Could not persist ${label}: ${formatErrorMessage(error)}. The legacy source files remain unchanged. Resolve the database error, then rerun max doctor --fix before updating. Backup: ${source.backupPath}`,
         { cause: error },
       );
     }

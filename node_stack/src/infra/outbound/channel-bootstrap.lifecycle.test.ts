@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { sendDurableMessageBatchCore } from "../../channels/message/send.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import * as loader from "../../plugins/loader.test-fixtures.js";
 import * as cache from "../../plugins/plugin-cache.js";
@@ -12,7 +12,7 @@ import { finalizePluginMetadataSnapshot } from "../../plugins/plugin-metadata-sn
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { bootstrapOutboundChannelPluginAsync } from "./channel-bootstrap.runtime.js";
 import { runOutboundDeliveryInternal } from "./deliver-queue.js";
 import { PlatformMessageNotDispatchedError } from "./deliver-types.js";
@@ -40,8 +40,8 @@ function createFixture({
   loader.useNoBundledPlugins();
   const root = loader.makePluginLoaderTempDir();
   const stateDir = providedStateDir ?? path.join(root, "state");
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const id = "bootstrap-lifecycle";
   const events = path.join(root, "events.txt");
   const write = (dir: string, label: string) => {
@@ -85,7 +85,7 @@ function createFixture({
       dir,
       id,
       channels: [id],
-      packageJson: { name: id, aurotrone: { extensions: ["./index.cjs"] } },
+      packageJson: { name: id, max: { extensions: ["./index.cjs"] } },
     });
   };
   const pluginDir = global ? path.join(stateDir, "extensions", id) : path.join(root, "plugin");
@@ -93,7 +93,7 @@ function createFixture({
   if (!deferInstall) {
     write(pluginDir, "first");
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: [id],
       ...(global ? {} : { load: { paths: [plugin.file] } }),
@@ -126,7 +126,7 @@ describe("outbound bootstrap lifetime", () => {
   it.each(["warm", "cold"])(
     "retains the %s sender account across durable recovery",
     async (mode) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      await withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const fixture = createFixture({ accountCustody: true, stateDir });
         await using lifetime = cache.createPluginCache();
         await cache.withPluginCache(lifetime, async () => {
@@ -250,7 +250,7 @@ it("keeps an async bootstrap outcome in its captured state namespace", async () 
   await using lifetime = cache.createPluginCache();
   await cache.withPluginCache(lifetime, async () => {
     const pending = fixture.bootstrap();
-    vi.stubEnv("AUROTRONE_STATE_DIR", nextState);
+    vi.stubEnv("MAX_STATE_DIR", nextState);
     await fixture.send(await pending);
     await fixture.send(await fixture.bootstrap(), "second");
   });

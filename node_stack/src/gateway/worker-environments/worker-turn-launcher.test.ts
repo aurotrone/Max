@@ -112,7 +112,7 @@ describe("worker turn launcher local placement", () => {
       }),
     };
     await expect(provider.executeTurn(runIdentity(input.runId), input, runLocal)).rejects.toThrow(
-      "Participating inputs require Gateway-local Aurotrone execution. Worker placements cannot enforce their permission ceiling; use a Gateway-local Aurotrone session.",
+      "Participating inputs require Gateway-local Max execution. Worker placements cannot enforce their permission ceiling; use a Gateway-local Max session.",
     );
     expect(fx.placements.get(fx.SESSION_ID)).toEqual(original);
     expectUncalled(

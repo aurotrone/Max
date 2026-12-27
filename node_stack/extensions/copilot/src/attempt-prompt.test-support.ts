@@ -2,7 +2,7 @@ import type { Tool as SdkTool } from "@microsoft/copilot-sdk";
 import {
   activatePluginForTest,
   type createMockPluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, onTestFinished, vi, type Mock } from "vitest";
 import type { AttemptParamsLike } from "./attempt-types.js";
 import type { FakeSdk, FakeSession, SdkConfig } from "./attempt.test-support.js";
@@ -62,7 +62,7 @@ export function registerCopilotPromptTests({
         expect(content).toContain(
           routed
             ? "is your complete reply."
-            : "Aurotrone delivers your final response automatically to the caller",
+            : "Max delivers your final response automatically to the caller",
         );
       },
     );

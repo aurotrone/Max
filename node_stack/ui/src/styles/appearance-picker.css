@@ -1,4 +1,4 @@
-aurotrone-appearance-glyph {
+max-appearance-glyph {
   color: var(--appearance-color, inherit);
   display: inline-flex;
   align-items: center;
@@ -7,12 +7,12 @@ aurotrone-appearance-glyph {
   height: 1em;
 }
 
-aurotrone-appearance-glyph svg,
-aurotrone-appearance-glyph img {
+max-appearance-glyph svg,
+max-appearance-glyph img {
   width: 100%;
   height: 100%;
 }
 
-aurotrone-appearance-glyph img {
+max-appearance-glyph img {
   object-fit: contain;
 }

@@ -258,7 +258,7 @@ async function recoverInterruptedUpdater() {
         // advance its schema even when it fails, so terminal writes must follow it.
         terminalRuntimePath = installedPath(params.recoveryModulePath);
         const repair = await runOwnedUpdateCommand("repair", params.finalizeCommandArgv.map(installedPath),
-          params.recoveryTimeoutMs, params.cwd, { ...process.env, AUROTRONE_UPDATE_RUN_HANDOFF: "1" });
+          params.recoveryTimeoutMs, params.cwd, { ...process.env, MAX_UPDATE_RUN_HANDOFF: "1" });
         let repaired;
         try { repaired = JSON.parse(repair.updaterOutput); } catch {}
         assertCurrent();
@@ -283,18 +283,18 @@ async function recoverInterruptedUpdater() {
     if (recovered.warning) {
       appendLog(recovered.warning);
       runWarnings.set("warning:plugin-cohort-recovery", recovered.warning);
-      runOutcome.nextAction = "aurotrone update repair";
+      runOutcome.nextAction = "max update repair";
     }
     runLedger.recordUpdateRunStep(params.runId, { step: "managed-service-handoff-recovery", status: "completed",
       detail: recovered.status === "succeeded" ? "Succeeded with recovery after the updater exited without a result." : "Cancelled activation; original Gateway restored.", endedAtMs: Date.now() });
     triageFailure = undefined;
     finalExitCode = recovered.status === "succeeded" ? 0 : 1;
   } catch (error) {
-    const detail = String(error) + "; run aurotrone update repair and aurotrone gateway status --deep";
+    const detail = String(error) + "; run max update repair and max gateway status --deep";
     appendLog(detail);
     runWarnings.set("warning:gateway-availability", detail);
     await recordManagedUpdateOutcome(reason, false);
-    if (runOutcome) runOutcome.nextAction = "aurotrone update repair; aurotrone gateway status --deep";
+    if (runOutcome) runOutcome.nextAction = "max update repair; max gateway status --deep";
     finalExitCode = 1;
   }
 }

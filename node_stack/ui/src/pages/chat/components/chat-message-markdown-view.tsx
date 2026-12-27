@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { onSettled, Show } from "solid-js";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { CopyButton } from "../../../components/solid/copy-button.tsx";
@@ -203,7 +203,7 @@ export function ReplyButton(props: {
   onReply: (target: MessageReplyTarget) => void;
 }) {
   return (
-    <aurotrone-tooltip prop:content={t("chat.messages.reply")} prop:describe={false}>
+    <max-tooltip prop:content={t("chat.messages.reply")} prop:describe={false}>
       <button
         class="chat-reply-btn chat-footer-btn"
         type="button"
@@ -212,6 +212,6 @@ export function ReplyButton(props: {
       >
         <Icon name="messageSquare" />
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }

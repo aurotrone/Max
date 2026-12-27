@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { readQaScenarioById } from "./scenario-catalog.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
@@ -40,7 +40,7 @@ function replay(fault?: string) {
   return runLoadedScenarioFlow("subagent-completion-direct-fallback", {
     flow: { steps: [{ name: "committed private spawn chronology", actions: chronologyActions() }] },
     api: {
-      env: { runtimeId: "aurotrone" },
+      env: { runtimeId: "max" },
       privateSpawns: calls,
       privateRequests: fault === "message" ? [...calls, { plannedToolName: "message" }] : calls,
       privateRuns: [{ execution: { endedAt: 200 } }],

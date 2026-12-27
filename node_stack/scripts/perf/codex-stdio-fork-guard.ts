@@ -63,10 +63,10 @@ async function createSnapshotSweepWorkload() {
 if (values.measured) {
   const codexHome = path.join(stateDir, "codex-home");
   mkdirSync(codexHome, { recursive: true });
-  process.env.AUROTRONE_STATE_DIR = path.join(stateDir, "aurotrone");
+  process.env.MAX_STATE_DIR = path.join(stateDir, "max");
   process.env.CODEX_HOME = codexHome;
   process.env.XDG_CACHE_HOME = path.join(stateDir, "cache");
-  delete process.env.AUROTRONE_GATEWAY_HOST_LIFELINE;
+  delete process.env.MAX_GATEWAY_HOST_LIFELINE;
   const { createSpawnBrokerHost } = await import("../../src/process/spawn-broker/host.ts");
   const { runWithSpawnBroker } = await import("../../src/process/spawn-broker/context.ts");
   const { drainGlobalSingletonLifecycleState } =

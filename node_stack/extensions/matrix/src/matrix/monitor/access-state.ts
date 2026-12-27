@@ -2,7 +2,7 @@ import {
   defineStableChannelIngressIdentity,
   type ChannelIngressContextBinding,
   type ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import { normalizeMatrixAllowList, resolveMatrixAllowListMatch } from "./allowlist.js";
 

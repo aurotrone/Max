@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import {
@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../internal-runtime-context.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../internal-runtime-context.js";
 import type { SubagentRunRecord } from "../../subagents/registry/subagent-registry.types.js";
 import { createStubTool } from "../../test-helpers/agent-tool-stubs.js";
 import { useContextEngineAttemptHarness } from "./attempt-context-engine.test-support.js";
@@ -23,7 +23,7 @@ async function captureAttempt(sessionStore: string) {
   resetEmbeddedAttemptHarness();
   const config = { session: { store: sessionStore } };
   setRuntimeConfigSnapshot(config);
-  hoisted.createAurotroneCodingToolsMock.mockReturnValue([createStubTool("sessions_spawn")]);
+  hoisted.createMaxCodingToolsMock.mockReturnValue([createStubTool("sessions_spawn")]);
   let captured: { systemPrompt: string | undefined; messages: unknown[] } | undefined;
   const result = await runAttempt({
     attemptOverrides: {
@@ -53,7 +53,7 @@ async function captureAttempt(sessionStore: string) {
 function expectSubagentCarrier(messages: unknown[], state: string | RegExp) {
   expect(messages.at(-1)).toMatchObject({
     role: "custom",
-    customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+    customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
     display: false,
     content:
       typeof state === "string" ? expect.stringContaining(state) : expect.stringMatching(state),

@@ -222,6 +222,6 @@ export function legacyPluginModelCatalogWarning(
     ...catalogs.map(({ pathname }) => `Legacy generated provider catalog: ${pathname}`),
   ];
   return diagnostics.length
-    ? `${diagnostics.join("\n")}\nRun aurotrone doctor --fix to verify and import legacy provider catalogs.`
+    ? `${diagnostics.join("\n")}\nRun max doctor --fix to verify and import legacy provider catalogs.`
     : undefined;
 }

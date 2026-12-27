@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { writeToolCallResponse } from "./gateway-provider-fixture.test-support.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -17,7 +17,7 @@ import { buildOpenAiResponsesTestModel } from "./test-openai-responses-model.js"
 
 const describeLive = isLiveTestEnabled() ? describe : describe.skip;
 const MODEL_REF = "egress-proof/egress-proof";
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let fixture: Awaited<ReturnType<typeof startFixture>> | undefined;
 
 afterEach(async () => {
@@ -37,14 +37,14 @@ describeLive("Gateway exec loopback HTTP under the secret egress proxy", () => {
     async () => {
       const activeFixture = await startFixture();
       fixture = activeFixture;
-      const gateway = await createAurotroneTestInstance({
+      const gateway = await createMaxTestInstance({
         name: "egress-loopback",
         entrypoint: ["scripts/run-node.mjs"],
         config: createConfig(activeFixture.url),
         env: {
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_AGENT_RUNTIME: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_AGENT_RUNTIME: undefined,
           NO_PROXY: "",
           no_proxy: "",
         },
@@ -85,14 +85,14 @@ describeLive("Gateway exec loopback HTTP under the secret egress proxy", () => {
   );
 });
 
-function createConfig(url: string): AurotroneConfig {
+function createConfig(url: string): MaxConfig {
   return {
     plugins: { enabled: false },
     secrets: { egressProxy: { enabled: true } },
     agents: {
       defaults: {
         model: { primary: MODEL_REF },
-        models: { [MODEL_REF]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [MODEL_REF]: { agentRuntime: { id: "max" } } },
         skipBootstrap: true,
         skills: [],
         sandbox: { mode: "off" },

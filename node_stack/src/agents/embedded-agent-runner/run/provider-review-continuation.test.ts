@@ -1,5 +1,5 @@
 import { zstdDecompressSync } from "node:zlib";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convertToLlm } from "../../../../packages/agent-core/src/harness/messages.js";
@@ -139,7 +139,7 @@ beforeEach(() => {
       runId: "old-run",
       provider: model.provider,
       model: model.id,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       api: model.api,
       review: { explanation: "Review these findings.", continuation: { message: steer } },
     },
@@ -253,11 +253,11 @@ describe("explicit direct Responses continuation", () => {
       const f = await fixture(transport, [created, completed], strategy);
       const carrier = {
         role: "custom" as const,
-        customType: "aurotrone.runtime-context",
+        customType: "max.runtime-context",
         content: "Runtime context must survive continuation.\n",
         display: false,
         details: {
-          source: "aurotrone-runtime-context",
+          source: "max-runtime-context",
           runtimeContextCarrier: true,
         },
         timestamp: 3,
@@ -289,7 +289,7 @@ describe("explicit direct Responses continuation", () => {
       expect(f.requests[0]?.input).toEqual([
         ...reviewedInput,
         messageInput(
-          `Aurotrone runtime context:\n${carrier.content}\nEnd Aurotrone runtime context.`,
+          `Max runtime context:\n${carrier.content}\nEnd Max runtime context.`,
         ),
       ]);
       expect(JSON.stringify(messages)).toBe(before);

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { preserveLegacyDesktopStreamOptOut } from "./device-pairing-node-desktop-migration.js";
 import { withPairedDeviceRecords, type PairedDevice } from "./device-pairing.js";
 import {
@@ -62,7 +62,7 @@ function normalizeLegacyPairedDevice(
 
 export async function migrateLegacyDevicePairingStore(params?: {
   baseDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   log?: { info: (message: string) => void; warn: (message: string) => void };
 }): Promise<LegacyDevicePairingMigrationResult | null> {
   const { dir, pendingPath, pairedPath } = resolvePairingPaths(params?.baseDir, "devices");

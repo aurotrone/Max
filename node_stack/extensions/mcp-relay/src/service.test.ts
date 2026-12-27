@@ -2,8 +2,8 @@ import { once } from "node:events";
 import {
   GatewayControlUiIngressError,
   type GatewayControlUiIngressV2,
-} from "aurotrone/plugin-sdk/gateway-ingress";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/gateway-ingress";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codeHash } from "./protocol.js";
 import {
@@ -176,13 +176,13 @@ describe("MCP relay transport and authority", () => {
 
   it("requires the current principal-bound ingress capability at startup", async () => {
     await expect(fixture(undefined, { controlUiIngress: undefined })).rejects.toThrow(
-      "Update Aurotrone to enable principal-bound MCP and Control UI access.",
+      "Update Max to enable principal-bound MCP and Control UI access.",
     );
   });
 
   it("signs the relay challenge, becomes ready, and sends text pings every 30 seconds", async () => {
     const f = await fixture();
-    expect(f.addresses).toEqual([`wss://mcp.aurotrone.ai/v1/gateway/connect?key=${PUBLIC_KEY}`]);
+    expect(f.addresses).toEqual([`wss://mcp.max.ai/v1/gateway/connect?key=${PUBLIC_KEY}`]);
     await expect(f.service.status()).resolves.toMatchObject({ connected: false });
     expect(await f.ready()).toEqual({
       type: "hello",
@@ -193,7 +193,7 @@ describe("MCP relay transport and authority", () => {
     await expect(f.service.status()).resolves.toEqual({
       connected: true,
       gatewayId: GATEWAY_ID,
-      relayUrl: "https://mcp.aurotrone.ai",
+      relayUrl: "https://mcp.max.ai",
       grantsCount: 0,
       ui: unavailableUi,
     });
@@ -325,7 +325,7 @@ describe("MCP relay transport and authority", () => {
       expect(paired).toEqual({
         code: expect.stringMatching(/^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/),
         expiresAt: 601_000,
-        mcpUrl: "https://mcp.aurotrone.ai/mcp",
+        mcpUrl: "https://mcp.max.ai/mcp",
       });
       expect(offer.params).toEqual({
         codeHash: codeHash(paired.code),

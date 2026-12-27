@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone path` (inspect and edit workspace files via the `oc://` addressing scheme)"
+summary: "CLI reference for `max path` (inspect and edit workspace files via the `oc://` addressing scheme)"
 read_when:
   - You want to read or write a leaf inside a workspace file from the terminal
   - You're scripting against workspace state and want a stable, kind-agnostic addressing scheme
@@ -7,7 +7,7 @@ read_when:
 title: "Path"
 ---
 
-# `aurotrone path`
+# `max path`
 
 Shell access to the `oc://` addressing scheme: one kind-dispatched path syntax
 for inspecting and editing addressable workspace files (markdown, jsonc,
@@ -19,7 +19,7 @@ per-file parser.
 Enable it before first use:
 
 ```bash
-aurotrone plugins enable oc-path
+max plugins enable oc-path
 ```
 
 The CLI verbs mirror the addressing model:
@@ -34,13 +34,13 @@ The CLI verbs mirror the addressing model:
 
 ## Why use it
 
-Aurotrone state is spread across human-edited markdown, commented JSONC
+Max state is spread across human-edited markdown, commented JSONC
 config, append-only JSONL logs, and YAML workflow/spec files. Scripts, hooks,
 and agents often need one small value from those files: a frontmatter key, a
 plugin setting, a log record field, a YAML step, or a bullet item under a
 named section.
 
-`aurotrone path` gives those callers a stable address instead of a one-off
+`max path` gives those callers a stable address instead of a one-off
 grep, regex, or parser per file kind. The same `oc://` path can be validated,
 resolved, searched, dry-run, and written from the terminal, which keeps narrow
 automation reviewable and replayable. It preserves the rest of the file, so
@@ -59,7 +59,7 @@ varies:
 - An agent dry-runs a small workspace edit before applying it, with the
   changed bytes visible in review.
 
-Skip `aurotrone path` for ordinary whole-file edits, rich config migrations, or
+Skip `max path` for ordinary whole-file edits, rich config migrations, or
 memory-specific writes; those should use the owner command or plugin. `path`
 is for small, addressable file operations where a repeatable terminal command
 beats another bespoke parser.
@@ -69,33 +69,33 @@ beats another bespoke parser.
 Read one value from a human-edited config file:
 
 ```bash
-aurotrone path resolve 'oc://config.jsonc/plugins/github/enabled'
+max path resolve 'oc://config.jsonc/plugins/github/enabled'
 ```
 
 Preview a write without touching disk:
 
 ```bash
-aurotrone path set 'oc://config.jsonc/plugins/github/enabled' 'true' --dry-run
+max path set 'oc://config.jsonc/plugins/github/enabled' 'true' --dry-run
 ```
 
 Find matching records in an append-only JSONL log:
 
 ```bash
-aurotrone path find 'oc://session.jsonl/[event=tool_call]/name'
+max path find 'oc://session.jsonl/[event=tool_call]/name'
 ```
 
 Address an instruction in markdown by section and item instead of by line
 number:
 
 ```bash
-aurotrone path resolve 'oc://AGENTS.md/runtime-safety/aurotrone-gateway'
+max path resolve 'oc://AGENTS.md/runtime-safety/max-gateway'
 ```
 
 Validate a path in CI or a preflight script before the script reads or
 writes:
 
 ```bash
-aurotrone path validate 'oc://AGENTS.md/tools/$last/risk'
+max path validate 'oc://AGENTS.md/tools/$last/risk'
 ```
 
 These commands are meant to be copyable into shell scripts. Use `--json` when
@@ -289,74 +289,74 @@ it produces the same bytes as the write.
 
 ```bash
 # Validate a path (no filesystem access)
-aurotrone path validate 'oc://AGENTS.md/Tools/$last/risk'
+max path validate 'oc://AGENTS.md/Tools/$last/risk'
 
 # Read a leaf
-aurotrone path resolve 'oc://gateway.jsonc/version'
+max path resolve 'oc://gateway.jsonc/version'
 
 # Wildcard search
-aurotrone path find 'oc://session.jsonl/*/event' --file ./logs/session.jsonl
+max path find 'oc://session.jsonl/*/event' --file ./logs/session.jsonl
 
 # Dry-run a write
-aurotrone path set 'oc://gateway.jsonc/version' '2.0' --dry-run
+max path set 'oc://gateway.jsonc/version' '2.0' --dry-run
 
 # Dry-run a write as a unified diff
-aurotrone path set 'oc://gateway.jsonc/version' '2.0' --dry-run --diff
+max path set 'oc://gateway.jsonc/version' '2.0' --dry-run --diff
 
 # Apply the write
-aurotrone path set 'oc://gateway.jsonc/version' '2.0'
+max path set 'oc://gateway.jsonc/version' '2.0'
 
 # Byte-fidelity round-trip (diagnostic)
-aurotrone path emit ./AGENTS.md
+max path emit ./AGENTS.md
 ```
 
 More grammar examples:
 
 ```bash
 # Quote keys containing / or .
-aurotrone path resolve 'oc://config.jsonc/agents.defaults.models/"anthropic/claude-opus-4-7"/alias'
+max path resolve 'oc://config.jsonc/agents.defaults.models/"anthropic/claude-opus-4-7"/alias'
 
 # Deep JSON/JSONC paths can use slash segments; they normalize to dotted subsegments
-aurotrone path set 'oc://aurotrone.json/agents/list/0/tools/exec/security' 'allowlist' --dry-run
+max path set 'oc://max.json/agents/list/0/tools/exec/security' 'allowlist' --dry-run
 
 # Replace a JSONC leaf with a parsed object
-aurotrone path set 'oc://aurotrone.json/gateway/auth/token' '{"source":"file","provider":"secrets","id":"/test"}' --value-json --dry-run
+max path set 'oc://max.json/gateway/auth/token' '{"source":"file","provider":"secrets","id":"/test"}' --value-json --dry-run
 
 # Predicate search over JSONC children
-aurotrone path find 'oc://config.jsonc/plugins/[enabled=true]/id'
+max path find 'oc://config.jsonc/plugins/[enabled=true]/id'
 
 # Insert into a JSONC array
-aurotrone path set 'oc://config.jsonc/items/+1' '{"id":"new","enabled":true}' --dry-run
+max path set 'oc://config.jsonc/items/+1' '{"id":"new","enabled":true}' --dry-run
 
 # Insert a JSONC object key
-aurotrone path set 'oc://config.jsonc/plugins/+github' '{"enabled":true}' --dry-run
+max path set 'oc://config.jsonc/plugins/+github' '{"enabled":true}' --dry-run
 
 # Append a JSONL event
-aurotrone path set 'oc://session.jsonl/+' '{"event":"checkpoint","ok":true}' --file ./logs/session.jsonl
+max path set 'oc://session.jsonl/+' '{"event":"checkpoint","ok":true}' --file ./logs/session.jsonl
 
 # Resolve the last JSONL value line
-aurotrone path resolve 'oc://session.jsonl/$last/event' --file ./logs/session.jsonl
+max path resolve 'oc://session.jsonl/$last/event' --file ./logs/session.jsonl
 
 # Resolve a YAML workflow step
-aurotrone path resolve 'oc://workflow.yaml/steps/0/id'
+max path resolve 'oc://workflow.yaml/steps/0/id'
 
 # Update a YAML scalar
-aurotrone path set 'oc://workflow.yaml/steps/$last/id' 'classify-renamed' --dry-run
+max path set 'oc://workflow.yaml/steps/$last/id' 'classify-renamed' --dry-run
 
 # Address markdown frontmatter
-aurotrone path resolve 'oc://AGENTS.md/[frontmatter]/name'
+max path resolve 'oc://AGENTS.md/[frontmatter]/name'
 
 # Find several markdown frontmatter keys
-aurotrone path find 'oc://AGENTS.md/[frontmatter]/{name,description}'
+max path find 'oc://AGENTS.md/[frontmatter]/{name,description}'
 
 # Insert markdown frontmatter
-aurotrone path set 'oc://AGENTS.md/[frontmatter]/+description' 'Agent instructions' --dry-run
+max path set 'oc://AGENTS.md/[frontmatter]/+description' 'Agent instructions' --dry-run
 
 # Find markdown item fields
-aurotrone path find 'oc://SKILL.md/Tools/*/send_email'
+max path find 'oc://SKILL.md/Tools/*/send_email'
 
 # Validate a session-scoped path
-aurotrone path validate 'oc://AGENTS.md/Tools/$last/risk?session=cron-daily'
+max path validate 'oc://AGENTS.md/Tools/$last/risk?session=cron-daily'
 ```
 
 ## Recipes by file kind
@@ -380,13 +380,13 @@ tier: core
 ```
 
 ```bash
-$ aurotrone path resolve 'oc://x.md/[frontmatter]/tier' --file frontmatter.md --human
+$ max path resolve 'oc://x.md/[frontmatter]/tier' --file frontmatter.md --human
 leaf @ L4: "core" (string)
 
-$ aurotrone path resolve 'oc://x.md/tools/gh/gh' --file frontmatter.md --human
+$ max path resolve 'oc://x.md/tools/gh/gh' --file frontmatter.md --human
 leaf @ L9: "GitHub CLI" (string)
 
-$ aurotrone path find 'oc://x.md/tools/*' --file frontmatter.md --human
+$ max path find 'oc://x.md/tools/*' --file frontmatter.md --human
 3 matches for oc://x.md/tools/*:
   oc://x.md/tools/gh           →  node @ L9 [md-item]
   oc://x.md/tools/curl         →  node @ L10 [md-item]
@@ -410,10 +410,10 @@ even when the source uses underscores (`send_email` becomes `send-email`).
 ```
 
 ```bash
-$ aurotrone path resolve 'oc://config.jsonc/plugins/github/enabled' --file config.jsonc --human
+$ max path resolve 'oc://config.jsonc/plugins/github/enabled' --file config.jsonc --human
 leaf @ L4: "true" (boolean)
 
-$ aurotrone path set 'oc://config.jsonc/plugins/slack/enabled' 'true' --file config.jsonc --dry-run
+$ max path set 'oc://config.jsonc/plugins/slack/enabled' 'true' --file config.jsonc --dry-run
 --dry-run: would write 142 bytes to /…/config.jsonc
 {
   "plugins": {
@@ -442,11 +442,11 @@ then retry.
 ```
 
 ```bash
-$ aurotrone path find 'oc://session.jsonl/[event=action]/userId' --file session.jsonl --human
+$ max path find 'oc://session.jsonl/[event=action]/userId' --file session.jsonl --human
 1 match for oc://session.jsonl/[event=action]/userId:
   oc://session.jsonl/L2/userId  →  leaf @ L2: "u1" (string)
 
-$ aurotrone path resolve 'oc://session.jsonl/L2/ts' --file session.jsonl --human
+$ max path resolve 'oc://session.jsonl/L2/ts' --file session.jsonl --human
 leaf @ L2: "2" (number)
 ```
 
@@ -463,21 +463,21 @@ steps:
   - id: fetch
     command: gmail.search
   - id: classify
-    command: aurotrone.invoke
+    command: max.invoke
 ```
 
 ```bash
-$ aurotrone path resolve 'oc://workflow.yaml/steps/0/id' --file workflow.yaml --human
+$ max path resolve 'oc://workflow.yaml/steps/0/id' --file workflow.yaml --human
 leaf @ L3: "fetch" (string)
 
-$ aurotrone path set 'oc://workflow.yaml/steps/$last/id' 'classify-renamed' --file workflow.yaml --dry-run
+$ max path set 'oc://workflow.yaml/steps/$last/id' 'classify-renamed' --file workflow.yaml --dry-run
 --dry-run: would write 99 bytes to /…/workflow.yaml
 name: inbox-triage
 steps:
   - id: fetch
     command: gmail.search
   - id: classify-renamed
-    command: aurotrone.invoke
+    command: max.invoke
 ```
 
 YAML uses the `yaml` package's `Document` API rather than a hand-rolled
@@ -500,8 +500,8 @@ Exits `0` on a match, `1` on a clean miss, `2` on a parse error or refused
 pattern.
 
 ```bash
-aurotrone path resolve 'oc://AGENTS.md/tools/gh/risk' --human
-aurotrone path resolve 'oc://gateway.jsonc/server/port' --json
+max path resolve 'oc://AGENTS.md/tools/gh/risk' --human
+max path resolve 'oc://gateway.jsonc/server/port' --json
 ```
 
 ### `find <pattern>`
@@ -512,9 +512,9 @@ on at least one match, `1` on zero. File-slot wildcards are rejected with
 Quote a literal `?` in a filename, for example `oc://"report?.jsonc"/items/*`.
 
 ```bash
-aurotrone path find 'oc://AGENTS.md/tools/**/risk'
-aurotrone path find 'oc://session.jsonl/[event=action]/userId'
-aurotrone path find 'oc://config.jsonc/plugins/{github,slack}/enabled'
+max path find 'oc://AGENTS.md/tools/**/risk'
+max path find 'oc://session.jsonl/[event=action]/userId'
+max path find 'oc://config.jsonc/plugins/{github,slack}/enabled'
 ```
 
 ### `set <oc-path> <value>`
@@ -526,10 +526,10 @@ sentinel guard hit) or the file cannot be parsed, `2` for an invalid `oc://`
 address or a file read/write I/O error.
 
 ```bash
-aurotrone path set 'oc://gateway.jsonc/version' '2.0' --dry-run
-aurotrone path set 'oc://gateway.jsonc/version' '2.0' --dry-run --diff
-aurotrone path set 'oc://gateway.jsonc/version' '2.0'
-aurotrone path set 'oc://AGENTS.md/Tools/+gh/risk' 'low'
+max path set 'oc://gateway.jsonc/version' '2.0' --dry-run
+max path set 'oc://gateway.jsonc/version' '2.0' --dry-run --diff
+max path set 'oc://gateway.jsonc/version' '2.0'
+max path set 'oc://AGENTS.md/Tools/+gh/risk' 'low'
 ```
 
 The `+key` insertion marker creates the named child if it does not already
@@ -543,7 +543,7 @@ template path is well-formed before substituting variables, or when you want
 the structural breakdown for debugging:
 
 ```bash
-$ aurotrone path validate 'oc://AGENTS.md/tools/gh' --human
+$ max path validate 'oc://AGENTS.md/tools/gh' --human
 valid: oc://AGENTS.md/tools/gh
   file:    AGENTS.md
   section: tools
@@ -561,8 +561,8 @@ parser bug or a sentinel hit. Useful for debugging substrate behavior on
 real-world inputs.
 
 ```bash
-aurotrone path emit ./AGENTS.md
-aurotrone path emit ./gateway.jsonc --json
+max path emit ./AGENTS.md
+max path emit ./gateway.jsonc --json
 ```
 
 ## Exit codes
@@ -575,7 +575,7 @@ aurotrone path emit ./gateway.jsonc --json
 
 ## Output mode
 
-`aurotrone path` is TTY-aware: human-readable output on a terminal, JSON when
+`max path` is TTY-aware: human-readable output on a terminal, JSON when
 stdout is piped or redirected. `--json` and `--human` override the
 auto-detection.
 
@@ -585,7 +585,7 @@ object to stdout, with `ok: false` and an `error` containing `type: "cli_error"`
 
 ## Notes
 
-- `set` refuses string leaf values containing `__AUROTRONE_REDACTED__`
+- `set` refuses string leaf values containing `__MAX_REDACTED__`
   (verbatim or as a substring) before a write or dry-run preview. This includes
   Markdown insertion values for frontmatter, items, and headings. Ordinary
   edits retain unrelated pre-existing marker text.

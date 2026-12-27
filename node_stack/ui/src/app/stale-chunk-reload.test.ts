@@ -20,7 +20,7 @@ import {
   scheduleStaleChunkReload,
 } from "./stale-chunk-reload.ts";
 
-const GUARD_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
+const GUARD_KEY = "max.controlUi.staleChunkReloadBuildId";
 const PROBE_TIMEOUT_MS = 10_000;
 
 function guard(buildId: string, at = Date.now()) {
@@ -68,7 +68,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   document.body.replaceChildren();
-  document.documentElement.style.removeProperty("--aurotrone-css-ok");
+  document.documentElement.style.removeProperty("--max-css-ok");
   document.documentElement.removeAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE);
 });
 
@@ -113,7 +113,7 @@ describe("isStaleChunkImportError", () => {
             new Response(
               init?.method === "HEAD"
                 ? null
-                : `<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
+                : `<script>globalThis.MAX_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
             ),
         );
         window.dispatchEvent(new Event("online"));
@@ -773,7 +773,7 @@ describe("retryStaleChunkReloadWhenReachable single-shot", () => {
       Object.assign(window.location, { href: location.href, pathname: location.pathname });
       document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, resourceBase);
       if (devGateway) {
-        vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
+        vi.stubGlobal("MAX_UI_DEV_GATEWAY", {
           gatewayUrl: "ws://gateway.example/control",
           proxyPath: "/__gateway__",
         });
@@ -796,7 +796,7 @@ describe("retryStaleChunkReloadWhenReachable single-shot", () => {
         `${location.origin}${resourceBase}/index.html`,
         expect.objectContaining({
           cache: "no-store",
-          headers: { "X-Aurotrone-Reachability-Probe": "1" },
+          headers: { "X-Max-Reachability-Probe": "1" },
         }),
       );
       expect(replace).toHaveBeenCalledOnce();
@@ -880,7 +880,7 @@ describe("installMissingStylesheetRecovery", () => {
   it("does nothing when the stylesheet sentinel is present and removes listeners", () => {
     stubDocumentNavigation();
     setReadyState("complete");
-    document.documentElement.style.setProperty("--aurotrone-css-ok", "1");
+    document.documentElement.style.setProperty("--max-css-ok", "1");
     const fetchMock = stubDocumentFetch();
     const uninstall = installMissingStylesheetRecovery();
     try {
@@ -1060,7 +1060,7 @@ describe("proxy access refusal during chunk recovery", () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
       authenticated
         ? new Response(
-            `<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
+            `<script>globalThis.MAX_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
           )
         : Object.defineProperty(new Response(null, { status: 302 }), "type", {
             value: "opaqueredirect",

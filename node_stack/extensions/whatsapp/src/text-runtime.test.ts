@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertWebChannel,
@@ -15,7 +15,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function tempDir(mappings: Record<string, string> = {}) {
-  const dir = tempDirs.make("aurotrone-text-");
+  const dir = tempDirs.make("max-text-");
   for (const [key, value] of Object.entries(mappings)) {
     writeMapping(dir, key, value);
   }
@@ -124,7 +124,7 @@ describe("WhatsApp text runtime", () => {
     const credentialsDir = path.join(stateDir, "credentials");
     fs.mkdirSync(credentialsDir, { recursive: true });
     writeMapping(credentialsDir, "123_reverse", "5551234");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     vi.resetModules();
     try {
       const { jidToE164: freshJidToE164 } = await import("./targets-runtime.js");

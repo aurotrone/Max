@@ -2,10 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { resolveAllowedModelRefCore } from "../agents/model-selection-resolve.js";
 import { resolveConfiguredModelRef } from "../agents/model-selection-shared.js";
 import { retireHeartbeatWithDoctor } from "../commands/doctor-heartbeat-retirement.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { makeIsolatedAgentParamsFixture } from "./isolated-agent/job-fixtures.js";
 import {
   ensureAgentWorkspaceMock,
@@ -27,14 +27,14 @@ const runCronIsolatedAgentTurn = await loadRunCronIsolatedAgentTurn();
 afterEach(() => vi.restoreAllMocks());
 
 it("executes a migrated heartbeat on its allowed default and rejects an ordinary forbidden override", () =>
-  withAurotroneTestState({ prefix: "aurotrone-heartbeat-run-" }, async (state) => {
+  withMaxTestState({ prefix: "max-heartbeat-run-" }, async (state) => {
     resetRunCronIsolatedAgentTurnHarness();
     resolveConfiguredModelRefMock.mockImplementation(resolveConfiguredModelRef);
     resolveAllowedModelRefMock.mockImplementation(resolveAllowedModelRefCore);
     mockRunCronFallbackPassthrough();
     const workspace = state.workspaceDir;
     ensureAgentWorkspaceMock.mockResolvedValue({ dir: workspace });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           model: "openai/gpt-5.4",

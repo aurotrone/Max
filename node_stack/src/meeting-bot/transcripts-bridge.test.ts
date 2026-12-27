@@ -7,9 +7,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { clearTranscriptCapturesForTest } from "../transcripts/capture.test-support.js";
 import type { TranscriptStartRequest } from "../transcripts/provider-types.js";
 import { TranscriptsStore } from "../transcripts/store.js";
@@ -29,8 +29,8 @@ let store: TranscriptsStore;
 let logger: MeetingTranscriptBridgeLogger;
 
 beforeEach(async () => {
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-transcript-bridge-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-transcript-bridge-"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   current = {
     id: "meeting-1",
     url: "https://meeting.example/room",
@@ -40,14 +40,14 @@ beforeEach(async () => {
     state: "active",
     createdAt: "2026-07-23T12:00:00.000Z",
     updatedAt: "2026-07-23T12:00:00.000Z",
-    participantIdentity: "Aurotrone browser guest",
+    participantIdentity: "Max browser guest",
     realtime: { enabled: true, toolPolicy: "safe-read-only" },
     notes: [],
   };
   logger = { warn: vi.fn() };
   bridge = createBridge();
   store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
 });
 
@@ -56,8 +56,8 @@ afterEach(async () => {
   await clearTranscriptCapturesForTest();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await fs.rm(stateDir, { force: true, recursive: true });
   vi.unstubAllEnvs();
 });

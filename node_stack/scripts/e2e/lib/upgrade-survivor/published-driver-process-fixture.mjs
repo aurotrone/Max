@@ -35,22 +35,22 @@ if (role === "npm") {
     output("2026.9.7");
   } else if (args[0] === "install") {
     const prefix = process.env.npm_config_prefix;
-    assert(prefix.startsWith("/tmp/aurotrone-published-driver-"));
-    fs.mkdirSync(path.join(prefix, "lib/node_modules/aurotrone"), { recursive: true });
+    assert(prefix.startsWith("/tmp/max-published-driver-"));
+    fs.mkdirSync(path.join(prefix, "lib/node_modules/max"), { recursive: true });
     fs.writeFileSync(
-      path.join(prefix, "lib/node_modules/aurotrone/package.json"),
+      path.join(prefix, "lib/node_modules/max/package.json"),
       JSON.stringify({ version: "2026.9.7" }),
     );
     fs.writeFileSync(
-      path.join(prefix, "bin/aurotrone"),
-      '#!/bin/sh\nexec node /proof/fixture.mjs aurotrone "$@"\n',
+      path.join(prefix, "bin/max"),
+      '#!/bin/sh\nexec node /proof/fixture.mjs max "$@"\n',
       { mode: 0o755 },
     );
   } else {
     throw new Error("unexpected npm args " + args.join(","));
   }
 } else if (role === "server") {
-  const c = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH));
+  const c = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH));
   const server = http.createServer((_, r) => {
     r.setHeader("content-type", "application/json");
     r.end(JSON.stringify({ ready: true }));
@@ -74,14 +74,14 @@ if (role === "npm") {
     }
   });
   process.send("ready");
-} else if (role === "aurotrone") {
+} else if (role === "max") {
   trace("cli", { args });
-  const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+  const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
   assert.equal(config.agents.ownership, "explicit");
   assert.equal(Object.hasOwn(config.agents, "list"), false);
   assert.deepEqual(Object.keys(config.agents.entries), ["main", "second"]);
   const orphanSidecar = path.join(
-    process.env.AUROTRONE_STATE_DIR,
+    process.env.MAX_STATE_DIR,
     "credentials/auth-profiles",
     `${"e".repeat(32)}.json`,
   );
@@ -106,7 +106,7 @@ if (role === "npm") {
     } else {
       assert.equal(args[2], "chat.history");
       const updated = fs.existsSync(
-        path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist/build-info.json"),
+        path.join(process.env.npm_config_prefix, "lib/node_modules/max/dist/build-info.json"),
       );
       output({
         ...sessions[key],
@@ -115,14 +115,14 @@ if (role === "npm") {
     }
     fs.writeFileSync(file, JSON.stringify(sessions));
   } else if (args[0] === "gateway" && args[1] === "install") {
-    const unit = path.join(process.env.HOME, ".config/systemd/user/aurotrone-gateway.service");
+    const unit = path.join(process.env.HOME, ".config/systemd/user/max-gateway.service");
     fs.mkdirSync(path.dirname(unit), { recursive: true });
     fs.writeFileSync(
       unit,
-      "[Unit]\nDescription=Synthetic driver lifecycle service\n[Service]\nExecStart=/usr/local/bin/node /proof/fixture.mjs server\nEnvironment=AUROTRONE_CONFIG_PATH=/home/appuser/.aurotrone/aurotrone.json\nTimeoutStopSec=2\n[Install]\nWantedBy=default.target\n",
+      "[Unit]\nDescription=Synthetic driver lifecycle service\n[Service]\nExecStart=/usr/local/bin/node /proof/fixture.mjs server\nEnvironment=MAX_CONFIG_PATH=/home/appuser/.max/Max.json\nTimeoutStopSec=2\n[Install]\nWantedBy=default.target\n",
     );
     ctl("daemon-reload");
-    ctl("start", "aurotrone-gateway.service");
+    ctl("start", "max-gateway.service");
   } else if (args[0] === "update" && args[1] === "status") {
     const events = fs
       .readFileSync("/fixture/events.jsonl", "utf8")
@@ -214,12 +214,12 @@ if (role === "npm") {
       trace("update-settled");
       process.exitCode = 143;
     } else if (mode === "success" || mode === "success-status-failure") {
-      ctl("restart", "aurotrone-gateway.service");
-      fs.mkdirSync(path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist"), {
+      ctl("restart", "max-gateway.service");
+      fs.mkdirSync(path.join(process.env.npm_config_prefix, "lib/node_modules/max/dist"), {
         recursive: true,
       });
       fs.writeFileSync(
-        path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist/build-info.json"),
+        path.join(process.env.npm_config_prefix, "lib/node_modules/max/dist/build-info.json"),
         JSON.stringify(build),
       );
       output({

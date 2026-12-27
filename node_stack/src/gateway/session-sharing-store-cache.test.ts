@@ -8,15 +8,15 @@ import {
 } from "../config/sessions/session-sharing-store.native.js";
 import * as targetsDiscovery from "../config/sessions/targets-discovery.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   initializeSessionReadContext,
   requestContext,
@@ -40,7 +40,7 @@ afterEach(() => {
     release();
   }
   vi.restoreAllMocks();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
 async function captureMutationAuthorization(
@@ -58,13 +58,13 @@ async function captureMutationAuthorization(
   return result;
 }
 
-const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, (state) => {
+const withState = (run: (state: MaxTestState) => Promise<void>) =>
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, (state) => {
     setRuntimeConfigSnapshot({});
     return run(state);
   });
 
-async function readyContext(cfg: AurotroneConfig = {}) {
+async function readyContext(cfg: MaxConfig = {}) {
   const context = requestContext(cfg);
   await initializeSessionReadContext(context);
   await getSessionRowProjection(context)!.prepareMembership();
@@ -78,7 +78,7 @@ function seedSession(sessionKey: string, entry: Partial<SessionEntry>, agentId =
   );
 }
 
-function globalConfig(state: AurotroneTestState): AurotroneConfig {
+function globalConfig(state: MaxTestState): MaxConfig {
   return {
     session: { scope: "global" },
     agents: {
@@ -97,7 +97,7 @@ function globalConfig(state: AurotroneTestState): AurotroneConfig {
 describe("session event authorization store work", () => {
   it("does not capture a replacement for an already prepared mutation target", async () => {
     await withState(async (state) => {
-      const cfg: AurotroneConfig = {};
+      const cfg: MaxConfig = {};
       const scope = { agentId: "main", sessionKey: "agent:main:prepared-target" };
       const entry = {
         sessionId: "prepared-session",
@@ -105,7 +105,7 @@ describe("session event authorization store work", () => {
         createdActor: { type: "human", source: "profile", id: "owner" } as const,
       };
       await sessionAccessor.upsertSessionEntryCore(scope, entry);
-      await closeAurotroneAgentDatabasesAsync(state.env.AUROTRONE_STATE_DIR);
+      await closeMaxAgentDatabasesAsync(state.env.MAX_STATE_DIR);
       const reads = observeHostDataSql();
       let target;
       try {

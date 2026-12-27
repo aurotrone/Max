@@ -3,8 +3,8 @@ import { hasModelSwitchReplyShape } from "./model-switch-eval.js";
 
 describe("qa model-switch reply shape", () => {
   it.each([
-    "Model handoff noted: on the alternate model this turn, I’m QA-checking Aurotrone from source/docs via real channel+DM scenarios and reporting worked/failed/blocked/follow-up; read code f238411c-6464-4455-8220-fd2bf7aac075.",
-    "Model handoff preserved: QA still targets source-and-docs-first Aurotrone scenario testing and a worked/failed/blocked/follow-up report; previous read code `2583a54b-47ee-4473-9b90-519cc4feba30`, new read code `91bae190-1ddc-4437-bf8b-ce80f0d9426d`.",
+    "Model handoff noted: on the alternate model this turn, I’m QA-checking Max from source/docs via real channel+DM scenarios and reporting worked/failed/blocked/follow-up; read code f238411c-6464-4455-8220-fd2bf7aac075.",
+    "Model handoff preserved: QA still targets source-and-docs-first Max scenario testing and a worked/failed/blocked/follow-up report; previous read code `2583a54b-47ee-4473-9b90-519cc4feba30`, new read code `91bae190-1ddc-4437-bf8b-ce80f0d9426d`.",
   ])("accepts concise replies without judging their mission wording", (reply) => {
     expect(hasModelSwitchReplyShape(reply)).toBe(true);
   });

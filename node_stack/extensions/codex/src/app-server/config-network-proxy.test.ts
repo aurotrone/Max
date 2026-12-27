@@ -1,6 +1,6 @@
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
-import manifest from "../../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../../max.plugin.json" with { type: "json" };
 import { resolveRuntimeForTest } from "./config.test-support.js";
 
 describe("Codex network proxy config admission", () => {
@@ -41,7 +41,7 @@ describe("Codex network proxy config admission", () => {
       }
       expect(() => resolveRuntimeForTest({ pluginConfig: validated.value })).toThrow(
         new Error(
-          `Invalid plugins.entries.codex.config.${field}; fix this field before starting Codex with network restrictions. Run "aurotrone doctor --fix" for supported repairs.`,
+          `Invalid plugins.entries.codex.config.${field}; fix this field before starting Codex with network restrictions. Run "max doctor --fix" for supported repairs.`,
         ),
       );
     },
@@ -61,7 +61,7 @@ describe("Codex network proxy config admission", () => {
       }),
     ).toThrow(
       new Error(
-        'Invalid plugins.entries.codex.config.appServer.networkProxy.domains; fix this field before starting Codex with network restrictions. Run "aurotrone doctor --fix" for supported repairs.',
+        'Invalid plugins.entries.codex.config.appServer.networkProxy.domains; fix this field before starting Codex with network restrictions. Run "max doctor --fix" for supported repairs.',
       ),
     );
   });

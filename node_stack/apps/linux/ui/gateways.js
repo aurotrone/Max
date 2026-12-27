@@ -103,9 +103,9 @@ const editProfile = (profile) => {
 };
 const applyRecovery = () => {
   if (busy || !profilesReady) return;
-  const recovery = window.__AUROTRONE_GATEWAY_RECOVERY__;
+  const recovery = window.__MAX_GATEWAY_RECOVERY__;
   if (!recovery) return;
-  delete window.__AUROTRONE_GATEWAY_RECOVERY__;
+  delete window.__MAX_GATEWAY_RECOVERY__;
   if (elements["gateway-editor"].hidden) {
     const profile = profiles.find((entry) => entry.id === recovery.id);
     if (profile) editProfile(profile);
@@ -118,23 +118,23 @@ const refreshProfiles = () => {
   refreshPending = true;
   if (!busy) void perform(load);
 };
-window.addEventListener("aurotrone:gateway-recovery", (event) => {
-  window.__AUROTRONE_GATEWAY_RECOVERY__ = event.detail;
+window.addEventListener("max:gateway-recovery", (event) => {
+  window.__MAX_GATEWAY_RECOVERY__ = event.detail;
   refreshProfiles();
 });
-window.addEventListener("aurotrone:gateway-profiles-changed", (event) => {
+window.addEventListener("max:gateway-profiles-changed", (event) => {
   const { previousId, id } = event.detail;
   if (previousId) {
     if (editingId === previousId && id) editingId = id;
     if (recoveryId === previousId) recoveryId = id;
-    if (window.__AUROTRONE_GATEWAY_RECOVERY__?.id === previousId) {
-      delete window.__AUROTRONE_GATEWAY_RECOVERY__;
+    if (window.__MAX_GATEWAY_RECOVERY__?.id === previousId) {
+      delete window.__MAX_GATEWAY_RECOVERY__;
     }
     if (removingId === previousId) elements["remove-dialog"].close();
   }
   refreshProfiles();
 });
-const modalState = (open) => window.dispatchEvent(new CustomEvent("aurotrone:native-modal-state", { detail: { open } }));
+const modalState = (open) => window.dispatchEvent(new CustomEvent("max:native-modal-state", { detail: { open } }));
 const renderProfiles = (selectedId) => {
   elements.profiles.replaceChildren();
   for (const profile of profiles) {
@@ -203,7 +203,7 @@ const load = async () => {
     elements["gateway-status"].textContent = profiles.length && elements["gateway-editor"].hidden
       ? `${profiles.length} saved ${profiles.length === 1 ? "Gateway" : "Gateways"}`
       : "";
-    const recovery = window.__AUROTRONE_GATEWAY_RECOVERY__;
+    const recovery = window.__MAX_GATEWAY_RECOVERY__;
     if (recovery && recoveryId && editingId === recoveryId) editingId = recovery.id;
     if (editingId && !profiles.some((profile) => profile.id === editingId)) {
       editingId = undefined;

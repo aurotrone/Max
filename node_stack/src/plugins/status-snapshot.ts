@@ -1,9 +1,9 @@
 import path from "node:path";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { resolveUserPath } from "../utils.js";
 import {
@@ -51,7 +51,7 @@ export type PluginRegistryStatusReport = PluginRegistry & {
 };
 
 type PluginRegistrySnapshotReportParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   logger?: PluginLogger;
@@ -68,7 +68,7 @@ function isMissingInstallPath(installPath: string): boolean {
 
 export function projectPluginInstallHealth<T extends PluginDependencyHealthRegistry>(
   registry: T,
-  params: { metadata: PluginMetadataSnapshot; config?: AurotroneConfig; env?: NodeJS.ProcessEnv },
+  params: { metadata: PluginMetadataSnapshot; config?: MaxConfig; env?: NodeJS.ProcessEnv },
   ownership = createInstalledPluginOwnershipResolver(params.metadata.index, params.env),
 ): T {
   const cache = getPluginMetadataSnapshotCache(params.metadata);
@@ -160,7 +160,7 @@ export function projectPluginInstallHealth<T extends PluginDependencyHealthRegis
         const installPath = resolveUserPath(rawPath, params.env);
         if (isMissingInstallPath(installPath)) {
           const command = formatCliCommand(
-            `aurotrone plugins install --bundled ${quoteCliArg(installOwner)}`,
+            `max plugins install --bundled ${quoteCliArg(installOwner)}`,
             params.env,
           );
           diagnostics.push({
@@ -225,7 +225,7 @@ export function projectPluginInstallHealth<T extends PluginDependencyHealthRegis
               (id) =>
                 (manifests.get(id)?.format ??
                   records.get(id)?.format ??
-                  (installRecord.aurohubFamily === "bundle-plugin" ? "bundle" : "aurotrone")) !==
+                  (installRecord.aurohubFamily === "bundle-plugin" ? "bundle" : "max")) !==
                 "bundle",
             ))) &&
         (!installPath ||
@@ -272,7 +272,7 @@ function buildPluginRecordFromInstalledIndex(
   plugin: import("./installed-plugin-index.js").InstalledPluginIndexRecord,
   manifest?: import("./manifest-registry.js").PluginManifestRecord,
 ): PluginRecord {
-  const format = plugin.format ?? manifest?.format ?? "aurotrone";
+  const format = plugin.format ?? manifest?.format ?? "max";
   const bundleFormat = plugin.bundleFormat ?? manifest?.bundleFormat;
   return {
     id: plugin.pluginId,

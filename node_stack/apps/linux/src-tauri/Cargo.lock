@@ -3038,7 +3038,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aurotrone-desktop-linux"
+name = "max-desktop-linux"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
@@ -3055,7 +3055,7 @@ dependencies = [
  "objc2-app-kit",
  "objc2-foundation",
  "objc2-web-kit",
- "aurotrone-gateway-client",
+ "max-gateway-client",
  "rustls",
  "security-framework",
  "serde",
@@ -3087,7 +3087,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aurotrone-gateway-client"
+name = "max-gateway-client"
 version = "0.1.0"
 dependencies = [
  "futures-util",
@@ -4782,7 +4782,7 @@ dependencies = [
 [[package]]
 name = "tauri-plugin-notifications"
 version = "0.5.0-rc.11"
-source = "git+https://github.com/aurotrone/tauri-plugin-notifications.git?rev=35d04a6af588a5d5d438da0320c7d95a877cfe14#35d04a6af588a5d5d438da0320c7d95a877cfe14"
+source = "git+https://github.com/max/tauri-plugin-notifications.git?rev=35d04a6af588a5d5d438da0320c7d95a877cfe14#35d04a6af588a5d5d438da0320c7d95a877cfe14"
 dependencies = [
  "log",
  "notify-rust",

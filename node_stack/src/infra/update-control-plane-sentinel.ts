@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import {
   markUpdateRestartSentinelFailure,
   writeRestartSentinel,
@@ -20,15 +20,15 @@ import {
 import { getUpdateRun } from "./update-run-ledger.js";
 import type { UpdateRunResult } from "./update-run-result.js";
 
-export const CONTROL_PLANE_UPDATE_SENTINEL_META_ENV = "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META";
-export const UPDATE_RUN_ID_ENV = "AUROTRONE_UPDATE_RUN_ID";
+export const CONTROL_PLANE_UPDATE_SENTINEL_META_ENV = "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META";
+export const UPDATE_RUN_ID_ENV = "MAX_UPDATE_RUN_ID";
 export const CONTROL_PLANE_UPDATE_HANDOFF_STARTED_REASON = "managed-service-handoff-started";
 const CONTROL_PLANE_UPDATE_RESTART_HEALTH_PENDING_REASON = "restart-health-pending";
 
 export const MANAGED_SERVICE_UPDATE_UNSAFE_EXIT_CODE = 79;
 
 export function resolveManagedServiceUpdateFailureExitCode(result: UpdateRunResult): number {
-  return process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" &&
+  return process.env.MAX_UPDATE_RUN_HANDOFF === "1" &&
     result.recovery?.serviceRestartSafe === false
     ? MANAGED_SERVICE_UPDATE_UNSAFE_EXIT_CODE
     : 1;

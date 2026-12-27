@@ -58,7 +58,7 @@ export function createPluginSourceCaptureState(owner: {
       if (parent && !parent.isDirectory()) {
         throw new Error(`Plugin host link parent is outside its captured source: ${modules}`);
       }
-      const link = path.join(modules, "aurotrone");
+      const link = path.join(modules, "max");
       const entry = fs.lstatSync(link, { throwIfNoEntry: false });
       if (entry?.isSymbolicLink()) {
         try {

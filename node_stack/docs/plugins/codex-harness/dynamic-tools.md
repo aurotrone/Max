@@ -1,19 +1,19 @@
 ---
-summary: "How Aurotrone dynamic tools are exposed to Codex app-server turns"
+summary: "How Max dynamic tools are exposed to Codex app-server turns"
 read_when:
-  - You need to know which Aurotrone tools Codex can call
+  - You need to know which Max tools Codex can call
   - You are changing dynamic tool loading or exclusions
   - You are debugging the Codex tool payload
 title: "Codex dynamic tools"
 sidebarTitle: "Dynamic tools"
 ---
 
-Which Aurotrone dynamic tools reach a Codex turn, and how they are loaded. Part of the [Codex harness](/plugins/codex-harness) guide.
+Which Max dynamic tools reach a Codex turn, and how they are loaded. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Dynamic tools
 
 Codex dynamic tools default to `searchable` loading, exposed under the
-`aurotrone` namespace with `deferLoading: true`. Aurotrone normally does not
+`max` namespace with `deferLoading: true`. Max normally does not
 expose dynamic tools that duplicate Codex-native workspace operations or
 Codex's own tool-search surface:
 
@@ -28,19 +28,19 @@ Codex's own tool-search surface:
 - `tool_search`
 
 `progress_card` is not filtered with those native workspace tools. It remains
-available through the Aurotrone dynamic-tool bridge as the durable session status
+available through the Max dynamic-tool bridge as the durable session status
 surface.
 
-When the native surface is disabled, Aurotrone publishes allowed dynamic tools
+When the native surface is disabled, Max publishes allowed dynamic tools
 directly instead of requiring unavailable native discovery. This includes managed
 GitHub identity and sandbox-backed execution. Native-enabled threads retain
 searchable, direct, and code-mode-only loading. In native JavaScript `exec`,
 `ALL_TOOLS` and `tools` are JavaScript globals, never shell environment variables.
-Aurotrone shell tools execute operating-system commands.
+Max shell tools execute operating-system commands.
 
-When a finite runtime allowlist disables native Code Mode, Aurotrone sends an
+When a finite runtime allowlist disables native Code Mode, Max sends an
 empty execution-environment selection. In that direct, unsandboxed case,
-Aurotrone keeps its policy-filtered `exec` and `process` tools as the shell
+Max keeps its policy-filtered `exec` and `process` tools as the shell
 fallback. Runtime allowlists and `codexDynamicToolsExclude` still apply.
 
 `tools.gatewayPolicy` adds a required allowlist for Gateway-supplied tools and
@@ -56,7 +56,7 @@ policy; saved native declarations retain their fingerprint, so a previously
 advertised tool can return a policy denial. Direct human Gateway administration
 keeps its existing permissions.
 
-While native children protect a managed parent thread, Aurotrone retains the
+While native children protect a managed parent thread, Max retains the
 declarations accepted by that thread. Each turn still uses fresh executable
 bindings and current authority; removed tools and changed definitions remain
 unavailable until the thread can accept new declarations. Conversation context
@@ -64,29 +64,29 @@ travels through the existing parent-local inference relay on each request, while
 configured policy stays in the native thread. Connections without that relay
 retain their existing creation-policy checks.
 
-Most remaining Aurotrone integration tools, such as messaging, media, cron,
+Most remaining Max integration tools, such as messaging, media, cron,
 browser, nodes, gateway, and `web_search`, are available
 through Codex tool search under that namespace. This keeps the initial model
 context smaller. A small set of tools stay directly callable regardless of
 `codexDynamicToolsLoading`, because Codex tool search can be unavailable or
 resolve a connector-only universe: `agents_list`, `sessions_spawn`, and
-`sessions_yield`. Aurotrone does not turn off Codex native multi-agent on
+`sessions_yield`. Max does not turn off Codex native multi-agent on
 ordinary threads, so `spawn_agent` and the other native collaboration tools
 keep Codex's default. Native children can inherit dynamic tool schemas but have
-no Aurotrone executor: a call returns an error that tells the child to ask its
-parent, or the parent to use `sessions_spawn`. Explicit Aurotrone, ACP and
+no Max executor: a call returns an error that tells the child to ask its
+parent, or the parent to use `sessions_spawn`. Explicit Max, ACP and
 cross-agent delegation uses `sessions_spawn`.
 Message-tool-only source replies also stay direct, since that is a
 turn-control contract.
 
-Codex Code Mode projects generic Aurotrone dynamic-tool results as text. Parse a
+Codex Code Mode projects generic Max dynamic-tool results as text. Parse a
 JSON result before reading fields. Nested dynamic calls are serialized by the
 Codex runtime, so `Promise.all` does not submit them concurrently; use a
 bounded sequential launch loop when starting collector children.
 
-Tools marked `catalogMode: "direct-only"`, including the Aurotrone `computer`
-tool and regular-agent `aurotrone` delegation, are grouped under `aurotrone_direct`.
-Aurotrone adds that namespace to Codex's
+Tools marked `catalogMode: "direct-only"`, including the Max `computer`
+tool and regular-agent `max` delegation, are grouped under `max_direct`.
+Max adds that namespace to Codex's
 `features.code_mode.direct_only_tool_namespaces` list without replacing
 operator-supplied entries. Codex therefore exposes those tools as
 `DirectModelOnly` in normal and code-mode-only threads instead of routing them
@@ -121,7 +121,7 @@ base_url = "http://127.0.0.1:8000/permissive/v1"
 wire_api = "responses"
 ```
 
-Opt in only the strict server in Aurotrone:
+Opt in only the strict server in Max:
 
 ```json5
 {
@@ -137,10 +137,10 @@ Opt in only the strict server in Aurotrone:
 }
 ```
 
-On a fresh eligible thread, Aurotrone requests code mode off and sends its allowed
+On a fresh eligible thread, Max requests code mode off and sends its allowed
 functions directly. The native shell, approval policy and hooks stay in place.
 The same model on the permissive server keeps its normal code mode and searchable
-tools, even if Codex does not list the model. Aurotrone matches the provider Codex
+tools, even if Codex does not list the model. Max matches the provider Codex
 will use, including a provider pinned by managed requirements. Matching includes
 scheme, port and path; a trailing slash is ignored. Omit the setting or use an empty list to leave
 all endpoints unchanged. This option does not contact the named URLs or grant a
@@ -148,7 +148,7 @@ model, provider or tool access. Codex can still enforce its own model tool mode.
 
 A ChatGPT sign-in keeps its usual tools when Codex uses that account for inference.
 If a custom provider supplies its own bearer, its opted-in endpoint can use direct tools
-instead. Prefer the native provider's `env_key`: Aurotrone can identify that setting without
+instead. Prefer the native provider's `env_key`: Max can identify that setting without
 reading the key. If it cannot tell whether a literal bearer overrides the login (for example,
 when managed requirements supply the token), it keeps the signed-in behavior.
 
@@ -161,7 +161,7 @@ finish and use a new ordinary thread rather than changing the parent's tools in 
 
 ## Protected conversation continuity
 
-While native work protects a thread, Aurotrone retains its accepted tool declarations.
+While native work protects a thread, Max retains its accepted tool declarations.
 Those declarations do not grant execution: current tools and fallback executors must
 still match the accepted description and canonical JSON schema after preparation.
 Changing object-key order is compatible; changing the declaration is not. Invalid
@@ -176,7 +176,7 @@ additional-context deduplication is not used.
 
 Protected continuations with producer-annotated conversation context require a
 current parent-local inference relay, even when the context hasn't changed. If
-the relay is missing at admission or lost before native turn dispatch, Aurotrone
+the relay is missing at admission or lost before native turn dispatch, Max
 rejects the continuation without interrupting the active native work.
 
 Ordinary idle threads without a relay still use native creation or resume

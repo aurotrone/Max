@@ -1,12 +1,12 @@
-# Muse Code agent runtime (Aurotrone plugin)
+# Muse Code agent runtime (Max plugin)
 
-External Aurotrone plugin that registers a `muse` agent harness backed by
+External Max plugin that registers a `muse` agent harness backed by
 `@muse-code/sdk` and Meta's Muse Code CLI (`muse serve`).
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/muse
+max plugins install @max/muse
 ```
 
 Install Muse Code separately and sign in once on the Gateway host with `muse`
@@ -19,7 +19,7 @@ API binding or host credential takes precedence. An API catalog row alone is
 not an API credential. Explicit runtime choices and required cloud workers keep
 their existing runtime policy.
 
-See [Muse Code agent runtime](https://docs.aurotrone.ai/plugins/muse) for auth,
+See [Muse Code agent runtime](https://docs.max.ai/plugins/muse) for auth,
 approvals, sessions, limitations, and live tests.
 
 Chat switches from preparation to waiting when Muse accepts the turn, then
@@ -35,5 +35,5 @@ events cannot replace the newer state.
 ## Package
 
 - Plugin id: `muse`
-- Package: `@aurotrone/muse`
-- Minimum Aurotrone host: `2026.10.2`
+- Package: `@max/muse`
+- Minimum Max host: `2026.10.2`

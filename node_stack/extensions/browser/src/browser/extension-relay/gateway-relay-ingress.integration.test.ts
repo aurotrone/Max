@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import http from "node:http";
 import net from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createBrowserControlContext,
@@ -57,7 +57,7 @@ it.each(["peer-close", "preparation-failure", "superseded"] as const)(
       const peer = net.createConnection({ host: "127.0.0.1", port: address.port });
       const candidate = new WebSocket(
         `ws://127.0.0.1:${address.port}/browser/extension?profile=chrome`,
-        ["aurotrone-extension-relay", `aurotrone-extension-token.${token}`],
+        ["max-extension-relay", `max-extension-token.${token}`],
         {
           origin: "chrome-extension://legacy-ingress-cleanup",
           createConnection: () => peer,

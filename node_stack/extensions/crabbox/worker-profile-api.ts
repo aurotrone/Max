@@ -1,6 +1,6 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import type { WorkerProfileSuggestionDiscovery } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import type { WorkerProfileSuggestionDiscovery } from "max/plugin-sdk/plugin-entry";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import { createCrabboxProfileSuggestionDiscovery } from "./src/crabbox-worker-profile-suggestion.js";
 
 const discovery = createPluginRuntimeStore<WorkerProfileSuggestionDiscovery>({

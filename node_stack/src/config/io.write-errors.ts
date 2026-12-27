@@ -8,7 +8,7 @@ const CONFIG_INCLUDE_OWNERSHIP_CODE = "CONFIG_INCLUDE_OWNERSHIP";
 const CONFIG_WRITE_REJECTED_CODE = "CONFIG_WRITE_REJECTED";
 
 const CONFIG_WRITE_SAFETY_REJECTION_MESSAGE =
-  "Aurotrone blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run aurotrone doctor --fix first.";
+  "Max blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run max doctor --fix first.";
 
 export type ConfigWriteRollbackStatus = "restored" | "not-restored" | "unknown";
 
@@ -153,9 +153,9 @@ function formatConfigValidationFailure(pathLabel: string, issueMessage: string):
     `Configuration mismatch: ${policyPath} is "open", but ${allowPath} does not include "*".`,
     "",
     "Fix with:",
-    `  aurotrone config set ${allowPath} '["*"]'`,
+    `  max config set ${allowPath} '["*"]'`,
     "",
     "Or switch policy:",
-    `  aurotrone config set ${policyPath} "pairing"`,
+    `  max config set ${policyPath} "pairing"`,
   ].join("\n");
 }

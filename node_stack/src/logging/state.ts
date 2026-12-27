@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AsyncContext } from "../shared/async-context.js";
 
-const LOGGING_STATE_KEY = Symbol.for("aurotrone.loggingState");
+const LOGGING_STATE_KEY = Symbol.for("max.loggingState");
 export const APPLIED_LOGGING_CONFIG_UNOWNED = "unowned" as const;
-const fileLoggingSuppressed = new AsyncContext<true>(Symbol.for("aurotrone.fileLoggingSuppressed"));
+const fileLoggingSuppressed = new AsyncContext<true>(Symbol.for("max.fileLoggingSuppressed"));
 
 export function withoutFileLogging<T>(operation: () => T): T {
   return fileLoggingSuppressed.run(true, operation);
@@ -14,7 +14,7 @@ export function isFileLoggingSuppressed(): boolean {
 }
 
 function createUnownedAppliedLoggingConfig():
-  | AurotroneConfig["logging"]
+  | MaxConfig["logging"]
   | typeof APPLIED_LOGGING_CONFIG_UNOWNED {
   return APPLIED_LOGGING_CONFIG_UNOWNED;
 }

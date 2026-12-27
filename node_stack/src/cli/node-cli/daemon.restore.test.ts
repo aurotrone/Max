@@ -22,12 +22,12 @@ const service = createMockGatewayService();
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const observed = { revision: "observed", definition: "failed-node", stored: false };
 const workingDirectory = "/retained/node-workspace";
-const programArguments = ["/failed/node", "/failed/aurotrone.mjs", "node", "run"];
+const programArguments = ["/failed/node", "/failed/max.mjs", "node", "run"];
 
 async function runNode(command: string, ...args: string[]) {
   const program = new Command().exitOverride();
   registerNodeCli(program);
-  await program.parseAsync(["node", "aurotrone", "node", ...command.split(" "), ...args]);
+  await program.parseAsync(["node", "max", "node", ...command.split(" "), ...args]);
 }
 
 vi.mock("../../runtime.js", async (importOriginal) => ({
@@ -45,9 +45,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(nodeService, "resolveNodeService").mockReturnValue(service);
   vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-  vi.stubEnv("AUROTRONE_NIX_MODE", undefined);
-  vi.stubEnv("AUROTRONE_WRAPPER", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+  vi.stubEnv("MAX_NIX_MODE", undefined);
+  vi.stubEnv("MAX_WRAPPER", undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
   mocks.pin.mockReturnValue(observed);
   mocks.pending.mockReturnValue(false);
   vi.spyOn(nodeConfig, "loadNodeHostConfig").mockResolvedValue(null);
@@ -66,14 +66,14 @@ beforeEach(() => {
 afterEach(restoreMocksAndEnvs);
 
 it.each([
-  { runtime: "node", pinned: false, changed: false, launcher: "aurotrone.mjs" },
-  { runtime: "bun", pinned: true, changed: false, launcher: "aurotrone.mjs" },
+  { runtime: "node", pinned: false, changed: false, launcher: "max.mjs" },
+  { runtime: "bun", pinned: true, changed: false, launcher: "max.mjs" },
   { runtime: "node", pinned: false, changed: false, launcher: "dist/entry.js" },
-  { runtime: "node", pinned: false, changed: true, launcher: "aurotrone.mjs" },
+  { runtime: "node", pinned: false, changed: true, launcher: "max.mjs" },
 ] as const)(
   "restores $runtime via $launcher (pin=$pinned, changed=$changed)",
   async ({ runtime, pinned, changed, launcher }) => {
-    const root = tempDirs.make("aurotrone-node-restore-");
+    const root = tempDirs.make("max-node-restore-");
     const cli = {
       executable: path.join(root, runtime),
       entrypoint: path.join(root, "dist", "index.js"),
@@ -86,7 +86,7 @@ it.each([
         fs.writeFileSync(file, "", { mode: 0o755 });
       }
     }
-    vi.stubEnv("AUROTRONE_SQLITE_LIBRARY", "/controller/libsqlite3.dylib");
+    vi.stubEnv("MAX_SQLITE_LIBRARY", "/controller/libsqlite3.dylib");
     await runNode(
       "install --host=gateway.example --port=18789 --force --json --auth-from-env",
       `--runtime=${runtime}`,
@@ -120,15 +120,15 @@ it.each([
       requireDefinitionMatch: true,
     });
     expect(installed?.workingDirectory).toBe(workingDirectory);
-    expect(installed?.environment?.AUROTRONE_SQLITE_LIBRARY).toBe(cli.sqliteLibrary ?? undefined);
-    expect(process.env.AUROTRONE_SQLITE_LIBRARY).toBe("/controller/libsqlite3.dylib");
+    expect(installed?.environment?.MAX_SQLITE_LIBRARY).toBe(cli.sqliteLibrary ?? undefined);
+    expect(process.env.MAX_SQLITE_LIBRARY).toBe("/controller/libsqlite3.dylib");
   },
 );
 
 it.each([
   { status: "known", ...observed },
   { status: "unknown" },
-  { status: "migrationPending", nextStep: "run aurotrone doctor" },
+  { status: "migrationPending", nextStep: "run max doctor" },
 ])("reports $status node runtime custody", async (runtimeIntent) => {
   if (runtimeIntent.status === "unknown") {
     vi.mocked(service.readCommand).mockRejectedValueOnce(new Error("inspection unavailable"));

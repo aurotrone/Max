@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { expect, it, vi } from "vitest";
 import type { SolidRouteProps } from "../../app-route-types.tsx";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -46,9 +46,9 @@ it.each([
     let nativeDeviceSettings: NativeDeviceSettingsCapability | null = null;
     if (command === "native") {
       vi.stubGlobal("webkit", {
-        messageHandlers: { aurotroneDeviceSettings: { postMessage: nativePost } },
+        messageHandlers: { maxDeviceSettings: { postMessage: nativePost } },
       });
-      vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", nativeSnapshot);
+      vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", nativeSnapshot);
       nativeDeviceSettings = createNativeDeviceSettingsCapability();
       nativePost.mockReturnValueOnce(preview.promise);
     }

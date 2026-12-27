@@ -1,26 +1,26 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   buildSessionEntry,
   listSessionTranscriptCorpusEntriesForAgent,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   encodeMemoryEmbedding,
   MEMORY_CHUNKING_VERSION,
   type MemorySessionSyncTarget,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
-import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "max/plugin-sdk/process-runtime";
+import { deleteSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { resolveMaxAgentSqlitePath } from "max/plugin-sdk/sqlite-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "max/plugin-sdk/sqlite-runtime-testing";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { assert, describe, expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "../memory-forget.js";
 import { seedMemoryEntryOriginsForTest, seedMemoryForgetTombstones } from "../test-helpers.js";
@@ -45,7 +45,7 @@ function selectIndex(db: DatabaseSync, table: string, columns: string, suffix = 
 
 const { closeAllMemorySearchManagers, getMemorySearchManager } = await import("./index.js");
 const openObserver = () =>
-  new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }), { readOnly: true });
+  new DatabaseSync(resolveMaxAgentSqlitePath({ agentId: "main" }), { readOnly: true });
 const chunksAt = (db: DatabaseSync, pathname: string) =>
   selectIndex(db, "chunks", "hash, text", "WHERE path = ?").all(pathname);
 
@@ -95,7 +95,7 @@ describe("memory session update sync", () => {
     const title = filename === "USER.md" ? "User" : "Memory";
     await fs.writeFile(
       filePath,
-      `# ${title}\n<!-- aurotrone-memory-promotion:${entryKey} -->\n- ${fragment}\n`,
+      `# ${title}\n<!-- max-memory-promotion:${entryKey} -->\n- ${fragment}\n`,
     );
     return filePath;
   }
@@ -375,7 +375,7 @@ describe("memory session update sync", () => {
         role: "assistant",
         timestamp: Date.now(),
         content: [{ type: "text", text: "A narrative derived from that violet fragment." }],
-        __aurotrone: { runId: "dreaming-narrative-main-light-real" },
+        __max: { runId: "dreaming-narrative-main-light-real" },
       },
     });
     await expect(
@@ -608,7 +608,7 @@ describe("memory session update sync", () => {
     const snapshot = chunksAt(db, "MEMORY.md");
     expect(snapshot.some((row) => String(row.text).includes("Private violet"))).toBe(true);
     expect(
-      snapshot.some((row) => String(row.text).includes("aurotrone-memory-promotion:shared-private")),
+      snapshot.some((row) => String(row.text).includes("max-memory-promotion:shared-private")),
     ).toBe(true);
     const privateHashes = new Set(snapshot.map((row) => row.hash));
     expect(cacheHashes(db).some((row) => privateHashes.has(row.hash))).toBe(true);

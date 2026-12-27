@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import fsSync, { constants, type BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { tryReadJson } from "@aurotrone/fs-safe/json";
+import { tryReadJson } from "@max/fs-safe/json";
 import { ignoreMissingPath } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -326,9 +326,9 @@ async function declaresReleaseLeases(prefix: string, roots: string[]): Promise<b
     const manifest = path.join(physicalRoot, "package.json");
     if (
       (await fs.lstat(manifest).catch(ignoreMissingPath))?.isFile() &&
-      (await tryReadJson<{ name?: unknown; aurotrone?: { releaseLeaseProtocol?: unknown } }>(
+      (await tryReadJson<{ name?: unknown; max?: { releaseLeaseProtocol?: unknown } }>(
         manifest,
-      ).then((pkg) => pkg?.name === "aurotrone" && pkg.aurotrone?.releaseLeaseProtocol === 1))
+      ).then((pkg) => pkg?.name === "max" && pkg.max?.releaseLeaseProtocol === 1))
     ) {
       return true;
     }
@@ -338,7 +338,7 @@ async function declaresReleaseLeases(prefix: string, roots: string[]): Promise<b
 
 async function externalFallbackSlot(slot: string, prefix: string): Promise<CollectionSlot | null> {
   const canonicalSlot = path.join(await fs.realpath(path.dirname(slot)), path.basename(slot));
-  if (canonicalSlot !== path.join(prefix, "aurotrone")) {
+  if (canonicalSlot !== path.join(prefix, "max")) {
     return null;
   }
   const owner = (await fs.stat(prefix)).uid;

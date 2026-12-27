@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
 import { callGateway } from "../../../gateway/call.js";
@@ -8,9 +8,9 @@ import { onAgentEvent } from "../../../infra/agent-events.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.target.js";
 import { matchesTranscriptEvent } from "../../../sessions/transcript-visible-record.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import "../spawn/subagent-spawn-model.mocks.shared.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import { createSessionsYieldTool } from "../../tools/sessions-yield-tool.js";
@@ -124,12 +124,12 @@ vi.mock("../spawn/subagent-depth.js", () => ({
   getSubagentDepthFromSessionStoreInWorker: async () => 0,
 }));
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+  testState = await createMaxTestState({ scenario: "minimal", applyEnv: true });
   sessionStorePath = testState.statePath("agents", "main", "sessions", "sessions.json");
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   callGatewayMock.mockClear();
   vi.mocked(callGateway).mockImplementation(callGatewayMock as typeof callGateway);
   vi.mocked(loadAgentRuntimePluginRegistryHandle).mockReset();
@@ -137,7 +137,7 @@ beforeEach(async () => {
     lifecycleHandler = handler;
     return noop;
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { defaults: { subagents: { archiveAfterMinutes: 0 } } },
     session: { mainKey: "main", scope: "per-sender" },
   };
@@ -294,7 +294,7 @@ const markYielded = (requesterTurnRunId: string) =>
 const firstOutcome = () => getAgentCalls()[0]?.params?.internalEvents?.[0];
 
 function setAssistantOutput(sessionKey: string, text: string, runId: string) {
-  const message = { role: "assistant", content: text, stopReason: "stop", __aurotrone: { runId } };
+  const message = { role: "assistant", content: text, stopReason: "stop", __max: { runId } };
   chatHistoryBySessionKey.set(sessionKey, [message]);
   const events = transcriptEventsBySessionKey.get(sessionKey) ?? [];
   events.push({ type: "message", message });

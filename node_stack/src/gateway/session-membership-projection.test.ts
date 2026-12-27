@@ -11,8 +11,8 @@ import type {
 } from "../config/sessions/session-membership-facts.types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createSessionMembershipProjection } from "./session-membership-projection.js";
 
 const { readFacts, preparedReplacements } = vi.hoisted(() => ({
@@ -99,8 +99,8 @@ it.each([false, true])(
       using _ = vi.spyOn(process, "platform", "get").mockReturnValue("linux");
       await import("../infra/sqlite-worker-identity.js");
     }
-    const { registerAurotroneAgentDatabaseIdentity, readAurotroneAgentDatabaseIdentity } =
-      await import("../state/aurotrone-agent-db-identity.js");
+    const { registerMaxAgentDatabaseIdentity, readMaxAgentDatabaseIdentity } =
+      await import("../state/max-agent-db-identity.js");
     const { readSessionMembershipFactsInDatabase } =
       await import("../config/sessions/session-membership-facts.js");
     const directory = directories.make("membership-no-statx-");
@@ -118,18 +118,18 @@ it.each([false, true])(
       return file;
     });
     syncBuiltinESMExports();
-    registerAurotroneAgentDatabaseIdentity(admitted);
-    const original = readAurotroneAgentDatabaseIdentity({ db: admitted });
+    registerMaxAgentDatabaseIdentity(admitted);
+    const original = readMaxAgentDatabaseIdentity({ db: admitted });
     const before = fs.statSync(filename, { bigint: true });
     const pendingRead = createDeferredCore();
     readFacts.mockImplementationOnce(async () => {
       await pendingRead.promise;
       using reader = new DatabaseSync(filename, { readOnly: true });
-      registerAurotroneAgentDatabaseIdentity(reader);
+      registerMaxAgentDatabaseIdentity(reader);
       return readSessionMembershipFactsInDatabase({ agentId: "main", db: reader }, []);
     });
     const projection = createSessionMembershipProjection({
-      env: { AUROTRONE_STATE_DIR: directory },
+      env: { MAX_STATE_DIR: directory },
     });
     projection.updateTargets([{ ...target, ...original, storePath: filename, filename }]);
     const prepared = projection.prepare();
@@ -265,17 +265,17 @@ it("shares physical membership across logical aliases and publishes each group m
 });
 
 it("accepts committed alias membership only for the admitted physical store", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const { readAurotroneAgentDatabaseIdentity } =
-      await import("../state/aurotrone-agent-db-identity.js");
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
-    const other = openAurotroneAgentDatabase({
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const { readMaxAgentDatabaseIdentity } =
+      await import("../state/max-agent-db-identity.js");
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
+    const other = openMaxAgentDatabase({
       agentId: "main",
       path: state.statePath("other.sqlite"),
       env: state.env,
     });
-    const identity = readAurotroneAgentDatabaseIdentity(database);
-    const otherIdentity = readAurotroneAgentDatabaseIdentity(other);
+    const identity = readMaxAgentDatabaseIdentity(database);
+    const otherIdentity = readMaxAgentDatabaseIdentity(other);
     const aliasDirectory = state.path("membership-alias");
     fs.symlinkSync(
       path.dirname(database.path),

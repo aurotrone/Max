@@ -5,7 +5,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { createRetainedUpdateRecovery } from "../../infra/update-retained-recovery.test-support.js";
 import {
   createUpdateRun,
@@ -15,7 +15,7 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { registerMaintenanceCommands } from "../program/register.maintenance.js";
 import { registerCurrentCoreServiceReceiptTests } from "./update-command-current-core-service-receipt.test-support.js";
 import {
@@ -157,7 +157,7 @@ function expectReportedFailure(reason: string) {
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   ttyMock.restore();
@@ -168,7 +168,7 @@ describe("successful update finalization ordering", () => {
     vi.clearAllMocks();
     const control = tempDirs.make("post-update-native-control-");
     await fs.chmod(control, 0o700);
-    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     mocks.readServiceState.mockReset();
     mocks.restartService.mockReset().mockResolvedValue("ok");
     mocks.stopService.mockReset();
@@ -196,7 +196,7 @@ describe("successful update finalization ordering", () => {
   });
 
   const ownLedger = () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("post-update-ledger-") };
+    const env = { MAX_STATE_DIR: tempDirs.make("post-update-ledger-") };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
     return { restartEnvironment: process.env, run };
   };
@@ -228,7 +228,7 @@ describe("successful update finalization ordering", () => {
 
   it("does not finalize or clean an active durable run without its live executor", async () => {
     const home = tempDirs.make("finalizer-pending-recovery-");
-    const env = { HOME: home, AUROTRONE_STATE_DIR: home };
+    const env = { HOME: home, MAX_STATE_DIR: home };
     const run = createUpdateRun({ trigger: "cli" }, { env });
     const runtime = { root: home, nodePath: process.execPath, version: "1.0.0", buildId: null };
     const record = createRetainedUpdateRecovery(
@@ -376,9 +376,9 @@ describe("successful update finalization ordering", () => {
   });
 
   it("restarts when completion cache refresh reports failure", async () => {
-    const root = tempDirs.make("aurotrone-completion-failure-");
+    const root = tempDirs.make("max-completion-failure-");
     await fs.writeFile(
-      path.join(root, "aurotrone.mjs"),
+      path.join(root, "max.mjs"),
       'process.stderr.write("injected completion cache failure"); process.exit(1);',
     );
 
@@ -390,17 +390,17 @@ describe("successful update finalization ordering", () => {
     );
     expect(warningIndex).toBeGreaterThanOrEqual(0);
     expectBefore(mocks.restartService, vi.mocked(defaultRuntime.log), 0, warningIndex);
-    expect(logCalls[warningIndex]?.join(" ")).toContain("aurotrone completion --write-state");
+    expect(logCalls[warningIndex]?.join(" ")).toContain("max completion --write-state");
   });
 
   it("restarts when shell completion cache generation returns false", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", undefined);
+    vi.stubEnv("MAX_PROFILE", undefined);
     ttyMock.set(true);
     mocks.checkCompletionStatus.mockResolvedValueOnce({
       shell: "zsh",
       profileInstalled: true,
       cacheExists: true,
-      cachePath: "/tmp/aurotrone-completion.zsh",
+      cachePath: "/tmp/max-completion.zsh",
       usesSlowPattern: true,
     });
     mocks.ensureCompletionCache.mockResolvedValueOnce(false);
@@ -412,8 +412,8 @@ describe("successful update finalization ordering", () => {
     const output = vi.mocked(defaultRuntime.log).mock.calls.flat().map(String).join("\n");
     expect(output).toContain("completion cache generation failed");
     expect(output).toContain("Resolve the reported error before retrying");
-    expect(output).not.toContain("source /tmp/aurotrone-completion.zsh");
-    expect(output).toContain("aurotrone completion --write-state --install");
+    expect(output).not.toContain("source /tmp/max-completion.zsh");
+    expect(output).toContain("max completion --write-state --install");
     expect(mocks.restartService).toHaveBeenCalledOnce();
     expectBefore(mocks.restartService, mocks.ensureCompletionCache);
   });
@@ -471,9 +471,9 @@ describe("successful update finalization ordering", () => {
       verified: true,
     },
   ])("$name", async ({ denied, verified }) => {
-    const home = tempDirs.make("aurotrone-finalize-wrapper-");
+    const home = tempDirs.make("max-finalize-wrapper-");
     const previousRoot = path.join(home, "old-root");
-    const wrapper = path.join(home, ".local", "bin", "aurotrone");
+    const wrapper = path.join(home, ".local", "bin", "max");
     await fs.mkdir(path.dirname(wrapper), { recursive: true });
     await fs.writeFile(
       wrapper,
@@ -523,7 +523,7 @@ describe("successful update finalization ordering", () => {
               exitCode: 0,
               advisory: {
                 kind: "recoverable-maintenance",
-                message: `Could not finish removing the previous Git checkout's aurotrone wrapper: Could not retire ${wrapper}: Error: unlink denied. The package install is kept. If \`aurotrone\` still starts the old checkout, remove its wrapper from PATH.`,
+                message: `Could not finish removing the previous Git checkout's max wrapper: Could not retire ${wrapper}: Error: unlink denied. The package install is kept. If \`max\` still starts the old checkout, remove its wrapper from PATH.`,
               },
             }),
           ]
@@ -547,7 +547,7 @@ describe("successful update finalization ordering", () => {
     let identity: ReturnType<typeof createManagedServiceIdentityFixture>;
     beforeEach(() => {
       identity = createManagedServiceIdentityFixture(
-        tempDirs.make("aurotrone-post-update-service-home-"),
+        tempDirs.make("max-post-update-service-home-"),
       );
     });
     afterEach(() => {
@@ -569,7 +569,7 @@ describe("successful update finalization ordering", () => {
         const serviceEnv = {
           ...process.env,
           HOME: identity.home,
-          AUROTRONE_STATE_DIR: identity.home,
+          MAX_STATE_DIR: identity.home,
         };
         const run = {
           runId: createUpdateRun({ trigger: "cli" }, { env: serviceEnv }).runId,
@@ -664,7 +664,7 @@ describe("successful update finalization ordering", () => {
           restartFailed
             ? {
                 packageTransaction: {
-                  backupRoot: "/tmp/previous-aurotrone",
+                  backupRoot: "/tmp/previous-max",
                   rollback: vi.fn(),
                   complete,
                 },
@@ -804,7 +804,7 @@ describe("successful update finalization ordering", () => {
           serviceEnv,
           serviceUpdateVerdict: {
             kind: "owned",
-            root: "/tmp/aurotrone-update",
+            root: "/tmp/max-update",
             refreshDefinition: false,
             fingerprint: "sealed",
           },
@@ -841,7 +841,7 @@ describe("successful update finalization ordering", () => {
     });
 
     it("leaves native service management blocked when HOME is relocated", async () => {
-      const home = tempDirs.make("aurotrone-post-update-relocated-home-");
+      const home = tempDirs.make("max-post-update-relocated-home-");
       process.env.HOME = home;
       process.env.USERPROFILE = home;
 
@@ -891,20 +891,20 @@ describe("successful update finalization ordering", () => {
       await fs.writeFile(
         path.join(root, "dist", "index.js"),
         `import { writeFileSync } from "node:fs";
-writeFileSync(${JSON.stringify(lintLog)}, JSON.stringify({ argv: process.argv.slice(2), inProgress: process.env.AUROTRONE_UPDATE_IN_PROGRESS ?? null }));
+writeFileSync(${JSON.stringify(lintLog)}, JSON.stringify({ argv: process.argv.slice(2), inProgress: process.env.MAX_UPDATE_IN_PROGRESS ?? null }));
 process.stdout.write(${JSON.stringify(JSON.stringify({ ok: false, checksRun: 3, findings }))});
 process.exitCode = 1;
 `,
       );
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
       if (marker) {
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS", "reported-checks");
+        vi.stubEnv("MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS", "reported-checks");
       }
       const plugins = { ...successfulPluginUpdate, changed: false };
       mocks.updatePlugins.mockResolvedValue(plugins);
       mocks.completePluginUpdate.mockImplementation(async ({ beforeDoctor }) => {
         await beforeDoctor?.();
-        expect(process.env.AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS).toBe(
+        expect(process.env.MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS).toBe(
           runs ? "reported-checks" : "0",
         );
         return { pluginUpdate: plugins, configSnapshot: validConfigSnapshot };
@@ -923,8 +923,8 @@ process.exitCode = 1;
         return "ok";
       });
       const doctorStep = {
-        name: "aurotrone doctor",
-        command: "aurotrone doctor --fix",
+        name: "max doctor",
+        command: "max doctor --fix",
         cwd: root,
         durationMs: 1,
         exitCode: 0,
@@ -1002,7 +1002,7 @@ process.exitCode = 1;
           doctorLintFindings: findings,
           advisory: {
             kind: "recoverable-maintenance",
-            message: expect.stringContaining("aurotrone doctor --lint --all --severity-min info"),
+            message: expect.stringContaining("max doctor --lint --all --severity-min info"),
           },
         }),
       ]);

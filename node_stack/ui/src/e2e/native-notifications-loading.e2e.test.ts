@@ -11,7 +11,7 @@ type NotificationProof = {
   userActivation: boolean;
 };
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const suite = createControlUiE2eSuite({
   name: "Native notification loading",
   startServer: () => startControlUiE2eServer(undefined, { source: true }),
@@ -48,10 +48,10 @@ suite.define(() => {
               const messages: NotificationProof[] = [];
               Object.assign(window, {
                 notificationProof: messages,
-                __AUROTRONE_NATIVE_NOTIFICATIONS__: { permission: "notDetermined" },
+                __MAX_NATIVE_NOTIFICATIONS__: { permission: "notDetermined" },
                 webkit: {
                   messageHandlers: {
-                    aurotroneNotifications: {
+                    maxNotifications: {
                       postMessage(message: { type: string }) {
                         messages.push({
                           type: message.type,
@@ -234,8 +234,8 @@ suite.define(() => {
         page.on("pageerror", (error) => errors.push(error.message));
         await page.addInitScript(() => {
           Object.assign(window, {
-            __AUROTRONE_NATIVE_NOTIFICATIONS__: { permission: "granted", test: null },
-            webkit: { messageHandlers: { aurotroneNotifications: { postMessage() {} } } },
+            __MAX_NATIVE_NOTIFICATIONS__: { permission: "granted", test: null },
+            webkit: { messageHandlers: { maxNotifications: { postMessage() {} } } },
           });
         });
         await installMockGateway(page, { awaitInitialRoster: false });
@@ -251,7 +251,7 @@ suite.define(() => {
         await page.evaluate(() => {
           for (const test of [{ state: "pending" }, { state: "sent" }]) {
             window.dispatchEvent(
-              new CustomEvent("aurotrone:native-notifications-status", {
+              new CustomEvent("max:native-notifications-status", {
                 detail: { permission: "granted", test },
               }),
             );

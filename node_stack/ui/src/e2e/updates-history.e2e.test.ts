@@ -116,7 +116,7 @@ function seededRuns(now: number): UpdateRunRecord[] {
             check: "npm",
             code: "install-failed",
             npmErrorCode: "ECONNRESET",
-            packageSpec: "aurotrone@2026.12.1",
+            packageSpec: "max@2026.12.1",
             message: "npm could not download the package.",
           },
         ],
@@ -191,7 +191,7 @@ function seededRuns(now: number): UpdateRunRecord[] {
 }
 
 const DEBUG_REPORT = [
-  "## Aurotrone update debug report",
+  "## Max update debug report",
   "",
   "- Run ID: `6f0c3a1e-1d2b-4c3d-8e4f-5a6b7c8d9e02`",
   "- Trigger: campaign",
@@ -231,7 +231,7 @@ async function openUpdates(
     },
   });
   await page.addInitScript((ledger) => {
-    const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+    const mock = (window as MockGatewayWindow).maxControlUiE2eGateway!;
     mock.setRequestHandler("update.runs.list", ({ params, respond }) => {
       const limit =
         params &&
@@ -317,7 +317,7 @@ suite.define(() => {
 
         const failed = timeline.locator(`[data-run-id="${runs[1]!.runId}"]`);
         expect(await failed.locator(".updates-event__body").textContent()).toBe(
-          "The update stopped while preparing the installation. Aurotrone couldn’t download the update.",
+          "The update stopped while preparing the installation. Max couldn’t download the update.",
         );
         await failed.getByText("Show details", { exact: true }).click();
         expect((await steps(failed))[0]).toBe("prepare:failed:Failed after 1m 9s");
@@ -431,7 +431,7 @@ suite.define(() => {
           "update.run",
           "update.runs.list",
           "update.runs.get",
-          "aurotrone.chat",
+          "max.chat",
         ],
         operatorScopes: ["operator.read", "operator.write", "operator.admin"],
         methodResponses: {
@@ -446,7 +446,7 @@ suite.define(() => {
       await expect
         .poll(() => current.locator(".updates-event__body").first().textContent())
         .toContain("The acme-widgets plugin didn’t load in the new version.");
-      const ask = current.getByRole("button", { name: "Ask Aurotrone", exact: true });
+      const ask = current.getByRole("button", { name: "Ask Max", exact: true });
       await expect.poll(() => ask.getAttribute("class")).toContain("primary");
       expect(
         await current
@@ -512,7 +512,7 @@ suite.define(() => {
       currentVersion: "2026.12.2",
       latestVersion: "2026.12.2",
       currentSha: "a".repeat(40),
-      repositoryUrl: "https://github.com/example/aurotrone",
+      repositoryUrl: "https://github.com/example/max",
     };
     await suite.withPage(pageOptions(1280, "light"), async ({ page }) => {
       await openUpdates(page, runs, runs[0]!, {
@@ -564,7 +564,7 @@ suite.define(() => {
     "keeps long plugin output inside the timeline at %i px",
     async (width) => {
       const now = Date.now();
-      const source = `/var/lib/aurotrone-team-example/${"workspaces/shared/plugins/".repeat(6)}dist`;
+      const source = `/var/lib/max-team-example/${"workspaces/shared/plugins/".repeat(6)}dist`;
       const run = createUpdateRunRecordFixture("6f0c3a1e-1d2b-4c3d-8e4f-5a6b7c8d9e09", {
         trigger: "api",
         status: "succeeded",
@@ -585,13 +585,13 @@ suite.define(() => {
             status: "failed",
             detail: [
               `Plugin "team-birdauro" is operator-managed by plugins.load.paths. Source: ${source}.`,
-              'Plugin "linear" requires capability consent. Re-run the same "aurotrone plugins update" command with --accept-capabilities, keeping its source and other options.',
+              'Plugin "linear" requires capability consent. Re-run the same "max plugins update" command with --accept-capabilities, keeping its source and other options.',
             ].join("\n"),
             failureFacts: [
               {
                 check: "plugins",
                 code: "plugin-maintenance-retry",
-                message: "Run `aurotrone plugins update linear` to retry.",
+                message: "Run `max plugins update linear` to retry.",
               },
             ],
           },

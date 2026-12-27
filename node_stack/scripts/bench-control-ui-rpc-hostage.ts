@@ -5,8 +5,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { chromium, firefox, webkit, type Browser, type Page } from "playwright";
 import { APP_ROUTE_IDS, type RouteId } from "../ui/src/app-route-paths.ts";
 import type { MockGatewayWindow } from "../ui/src/test-helpers/control-ui-e2e-contract.ts";
@@ -211,7 +211,7 @@ function installProbe() {
     );
   };
   const read = (): Observation => {
-    const snapshot = window.aurotroneControlUi?.snapshot();
+    const snapshot = window.maxControlUi?.snapshot();
     const route = snapshot?.route;
     const actualRoute = route?.matches[0]?.routeId ?? null;
     const ready = snapshot?.routeReady === true && (actualRoute === routeId || redirected);
@@ -222,11 +222,11 @@ function installProbe() {
         ".agent-chat__composer-combobox textarea, .new-session-page textarea",
       ),
     ].find(visible);
-    const content = document.querySelector<HTMLElement>("aurotrone-router-outlet");
+    const content = document.querySelector<HTMLElement>("max-router-outlet");
     // eslint-disable-next-line unicorn/prefer-dom-node-text-content -- Evidence must exclude hidden parked panes; textContent includes them.
     const text = content?.innerText?.trim() ?? "";
     const states: Record<Point, boolean> = {
-      shell: visible(document.querySelector("aurotrone-app-shell")),
+      shell: visible(document.querySelector("max-app-shell")),
       route: ready,
       roster: snapshot?.rosterReady === true,
       composer: correctSession && Boolean(composer && !composer.disabled && !composer.readOnly),
@@ -237,15 +237,15 @@ function installProbe() {
       content: ready && Boolean(text),
       inventory:
         (routeId === "devices" &&
-          visible(document.querySelector("aurotrone-devices-page .device-entry[data-device-id]"))) ||
+          visible(document.querySelector("max-devices-page .device-entry[data-device-id]"))) ||
         (routeId === "systems" && visible(document.querySelector(".systems-machine"))),
       policy:
         routeId === "devices" &&
-        Boolean(document.querySelector('aurotrone-devices-page select[aria-label="Security"]')),
+        Boolean(document.querySelector('max-devices-page select[aria-label="Security"]')),
       bindings:
         routeId === "devices" &&
         Boolean(
-          document.querySelector('aurotrone-devices-page select[aria-label="Device"]:enabled'),
+          document.querySelector('max-devices-page select[aria-label="Device"]:enabled'),
         ),
     };
     for (const point of Object.keys(states) as Point[]) {
@@ -254,7 +254,7 @@ function installProbe() {
       }
     }
     const methods: Record<string, number> = {};
-    const requests = (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.requests ?? [];
+    const requests = (window as MockGatewayWindow).maxControlUiE2eGateway?.requests ?? [];
     for (let i = requestOffset; i < requests.length; i++) {
       const method = requests[i]!.method;
       methods[method] = (methods[method] ?? 0) + 1;
@@ -306,7 +306,7 @@ function installProbe() {
   };
   const probe: Probe = {
     matchesDestination(expected) {
-      const state = window.aurotroneControlUi?.snapshot();
+      const state = window.maxControlUi?.snapshot();
       return Boolean(
         state?.routeReady &&
         state.route?.status === "success" &&
@@ -323,7 +323,7 @@ function installProbe() {
       sessionKey = expectedSession;
       redirected = isRedirect;
       requestOffset =
-        (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.requests.length ?? 0;
+        (window as MockGatewayWindow).maxControlUiE2eGateway?.requests.length ?? 0;
       lastInputMs = null;
       first = {
         shell: null,
@@ -357,7 +357,7 @@ async function makeServer(directory: string) {
   const resolved = path.resolve(directory);
   const html = await readFile(path.join(resolved, "index.html"), "utf8");
   const identity = html.match(
-    /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+    /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
   )?.[1];
   assert(identity, `No build identity in ${resolved}`);
   const build: { buildId: string; version: string } = JSON.parse(identity);
@@ -414,7 +414,7 @@ async function settledBoot(page: Page, slot: Server, workboard: boolean) {
   await page.waitForFunction(
     (fromNewSession) => {
       if (fromNewSession) {
-        const state = window.aurotroneControlUi?.snapshot();
+        const state = window.maxControlUi?.snapshot();
         return state?.routeReady && state.route?.matches[0]?.routeId === "new-session";
       }
       const state = window.rpcHostageProbe.read();
@@ -428,7 +428,7 @@ async function settledBoot(page: Page, slot: Server, workboard: boolean) {
 async function applyDelays(page: Page, method: string | null, delay: Delay, methodNames: string[]) {
   await page.evaluate(
     ({ target, duration, rtt, names }) => {
-      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+      const gateway = (window as MockGatewayWindow).maxControlUiE2eGateway!;
       if (rtt) {
         for (const name of names) {
           gateway.setMethodDelay(name, rtt);
@@ -526,20 +526,20 @@ async function sample(
       recoveryKit: false,
     };
     Object.assign(fixture, {
-      aurotroneIdEnabled: true,
+      maxIdEnabled: true,
       presenceUsers: [{ self: true, id: "owner-synthetic", name: "Synthetic Owner" }],
-      featureMethods: [...defaultControlUiFeatureMethods, "aurotroneId.status", "aurotroneId.people"],
+      featureMethods: [...defaultControlUiFeatureMethods, "maxId.status", "maxId.people"],
       operatorScopes: ["operator.admin", "operator.read", "operator.write"],
       methodResponses: {
         ...fixture.methodResponses,
-        "aurotroneId.status": {
+        "maxId.status": {
           status: { state: "on" },
           owner: true,
           channel: "local_operator",
           link: identity,
           services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
         },
-        "aurotroneId.people": {
+        "maxId.people": {
           link: { ...identity, seq: 8, ownerDevices: [], members: [member], invites: [] },
         },
       },
@@ -608,7 +608,7 @@ async function sample(
         : undefined,
       afterInitScript: `;globalThis.__name = (fn) => fn; if (sessionStorage.getItem("rpc-hostage-warm")) {
       for (const [method, delay] of Object.entries(${JSON.stringify(scenario.methodDelays)})) {
-        window.aurotroneControlUiE2eGateway.setMethodDelay(method, delay);
+        window.maxControlUiE2eGateway.setMethodDelay(method, delay);
       }
     }; (${installProbe.toString()})();`,
     },
@@ -629,7 +629,7 @@ async function sample(
             await page.evaluate(
               ({ requested, redirected, expectedRoute: target }) => {
                 window.rpcHostageProbe.reset(target, requested.sessionKey ?? undefined, redirected);
-                window.aurotroneControlUi!.navigate(requested.routeId, {
+                window.maxControlUi!.navigate(requested.routeId, {
                   pathname: requested.pathname,
                   search: requested.search,
                 });
@@ -691,7 +691,7 @@ async function sample(
           await page.screenshot({ path: path.join(output, `${capturePrefix}-pending.png`) });
         }
         const navigationWorks = await page.evaluate(async () => {
-          const app = window.aurotroneControlUi;
+          const app = window.maxControlUi;
           if (!app) {
             return false;
           }
@@ -709,7 +709,7 @@ async function sample(
           return false;
         });
         await page.evaluate(({ routeId: targetRoute, pathname, search }) => {
-          window.aurotroneControlUi?.navigate(targetRoute, { pathname, search });
+          window.maxControlUi?.navigate(targetRoute, { pathname, search });
         }, requestedDestination);
         let nativeNavigationWorks = false;
         let nativeNavigationError: string | null = null;
@@ -738,7 +738,7 @@ async function sample(
           await newSession.click({ timeout: 1500 });
           await page.waitForFunction(
             () => {
-              const state = window.aurotroneControlUi?.snapshot();
+              const state = window.maxControlUi?.snapshot();
               return state?.routeReady && state.route?.matches[0]?.routeId === "new-session";
             },
             undefined,
@@ -751,11 +751,11 @@ async function sample(
         if (method && delay === "forever") {
           await page.evaluate(
             ({ requested, name }) => {
-              window.aurotroneControlUi?.navigate(requested.routeId, {
+              window.maxControlUi?.navigate(requested.routeId, {
                 pathname: requested.pathname,
                 search: requested.search,
               });
-              (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setMethodDelay(name, null);
+              (window as MockGatewayWindow).maxControlUiE2eGateway!.setMethodDelay(name, null);
             },
             {
               requested: requestedDestination,

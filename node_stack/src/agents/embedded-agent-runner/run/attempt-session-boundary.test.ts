@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { NATIVE_HISTORICAL_TOOL_CALL } from "@aurotrone/ai/provider-types";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { NATIVE_HISTORICAL_TOOL_CALL } from "@max/ai/provider-types";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ProviderMessage } from "../../../../packages/ai/src/provider-types.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -17,7 +17,7 @@ import {
   createUserTurnTranscriptRecorder,
 } from "../../../sessions/user-turn-transcript.js";
 import { freezeJsonSnapshot } from "../../../shared/immutable-data.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
@@ -66,7 +66,7 @@ describe("prepareEmbeddedAttemptSessionBoundary", () => {
   it("folds the current move continuation into the provider history before the first resumed request", async () => {
     const { activeSession } = createActiveSession();
     activeSession.agent.convertToLlm = convertHarnessMessages;
-    const completed = '{"status":"moved","projectId":"garden","branch":"aurotrone/garden"}';
+    const completed = '{"status":"moved","projectId":"garden","branch":"max/garden"}';
     const request = "Move to the garden and read the note.";
     const user: AgentMessage = {
       role: "user",
@@ -185,7 +185,7 @@ describe("prepareEmbeddedAttemptSessionBoundary", () => {
         role: "user",
         content: [{ type: "text", text: "exact probe" }],
         timestamp: 1,
-        __aurotrone: { senderName: "Must not leak" },
+        __max: { senderName: "Must not leak" },
       } as AgentMessage,
     ]);
 
@@ -229,7 +229,7 @@ describe("prepareEmbeddedAttemptSessionBoundary", () => {
         role: "user",
         content: [{ type: "text", text: "finalize exactly" }],
         timestamp: 1,
-        __aurotrone: { senderName: "Must not leak" },
+        __max: { senderName: "Must not leak" },
       } as AgentMessage,
     ]);
 
@@ -321,7 +321,7 @@ describe("prepareEmbeddedAttemptSessionBoundary", () => {
               role: "user",
               content: messages[index].text,
               timestamp: messages[index].timestamp,
-              __aurotrone: { ...messages[index].sender },
+              __max: { ...messages[index].sender },
             } as AgentMessage,
           })),
         ...createBoundaryInputDefaults(),
@@ -343,7 +343,7 @@ type Recorder = ReturnType<typeof createUserTurnTranscriptRecorder>;
 function withLiveInput(
   run: (target: Target, prior: ReturnType<typeof createAssistant>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ label: "live-input" }, async (state) => {
+  return withMaxTestState({ label: "live-input" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId: "live-input-session",
@@ -544,7 +544,7 @@ describe("turn media and replay policy boundaries", () => {
   }
 
   it("keeps historical and runtime video on their own turns across queued text and carriers", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-video-boundary-");
+    const workspaceDir = tempDirs.make("max-video-boundary-");
     const historicalVideo = Buffer.concat([MP4_HEADER, Buffer.from([0x11])]);
     const currentVideo = Buffer.concat([MP4_HEADER, Buffer.from([0x22])]);
     const historicalPath = path.join(workspaceDir, "historical.mp4");
@@ -567,7 +567,7 @@ describe("turn media and replay policy boundaries", () => {
       role: "user",
       content: "Current video",
       timestamp: 2,
-      __aurotrone: {
+      __max: {
         senderName: "Video sender",
         modelPromptProjection: { version: 1, text: "Projected current video" },
       },

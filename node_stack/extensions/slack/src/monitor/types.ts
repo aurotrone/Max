@@ -11,12 +11,12 @@ import type {
   ReactionAddedEvent,
   ReactionRemovedEvent,
 } from "@slack/types";
-import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
-import type { ChatCommandDefinition, CommandArgs } from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig, SlackSlashCommandConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginCommandReplyOptions } from "aurotrone/plugin-sdk/plugin-command-runtime";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { ChannelRuntimeSurface } from "max/plugin-sdk/channel-contract";
+import type { ChatCommandDefinition, CommandArgs } from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig, SlackSlashCommandConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginCommandReplyOptions } from "max/plugin-sdk/plugin-command-runtime";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { SlackMessageEvent } from "../types.js";
 import type { SlackEventScope } from "./event-scope.js";
 import type { getSlackSessionRuns } from "./session-run-targets.js";
@@ -50,7 +50,7 @@ export type MonitorSlackOpts = {
   appToken?: string;
   accountId?: string;
   mode?: "socket" | "http" | "relay";
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime?: RuntimeEnv;
   channelRuntime?: ChannelRuntimeSurface;
   abortSignal?: AbortSignal;

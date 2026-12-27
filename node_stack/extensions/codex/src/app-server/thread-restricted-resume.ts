@@ -1,4 +1,4 @@
-import { isHostScopedAgentToolActive } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isHostScopedAgentToolActive } from "max/plugin-sdk/agent-harness-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isSystemAgentOnlyCodexDynamicToolAllowlist } from "./dynamic-tool-profile.js";
 import type { JsonObject } from "./protocol.js";
@@ -29,7 +29,7 @@ export function resolveCodexProjectionStartupBinding(options: {
   binding: CodexAppServerThreadBinding | undefined;
   nativeToolSurfaceEnabled: boolean;
 }): CodexAppServerThreadBinding | undefined {
-  if (isTransientCodexRestrictedTurn(options.params, isHostScopedAgentToolActive("aurotrone"))) {
+  if (isTransientCodexRestrictedTurn(options.params, isHostScopedAgentToolActive("max"))) {
     return undefined;
   }
   if (!options.nativeToolSurfaceEnabled && !options.binding?.restrictedThreadConfigFingerprint) {

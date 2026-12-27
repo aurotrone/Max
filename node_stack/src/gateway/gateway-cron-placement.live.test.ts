@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, describe, expect, it } from "vitest";
 import { storeLiveApiKeyProfile } from "../../test/helpers/live-api-key-profile.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
 import type { AgentWaitResult } from "../agents/run-wait.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import type { CronJob } from "../cron/types.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
@@ -75,7 +75,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
   it(
     "writes allowed root replies and rejects a reassigned root's stale generation before execution",
     async ({ signal }) => {
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "cron-placement-live",
         signal,
         env: {
@@ -84,12 +84,12 @@ describeLive("cron placement identity through production Gateway routing", () =>
           ),
           OPENAI_BASE_URL: undefined,
           OPENAI_API_BASE: undefined,
-          AUROTRONE_AGENT_RUNTIME: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_SKIP_CRON: "0",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_AGENT_RUNTIME: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_SKIP_CRON: "0",
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
         },
       });
       const hookProbe = await createCronHookEffectProbe(instance.state);
@@ -97,7 +97,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
       const agentEvents: Array<{ runId: string; stream: string; data: unknown }> = [];
       await runQaGatewayFixture(
         async () => {
-          const config: AurotroneConfig = {
+          const config: MaxConfig = {
             gateway: {
               mode: "local",
               port: instance.port,
@@ -109,7 +109,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
                 workspace: instance.state.workspaceDir,
                 skipBootstrap: true,
                 model: { primary: MODEL_KEY },
-                models: { [MODEL_KEY]: { agentRuntime: { id: "aurotrone" } } },
+                models: { [MODEL_KEY]: { agentRuntime: { id: "max" } } },
                 thinkingDefault: "low",
                 sandbox: { mode: "off" },
                 timeoutSeconds: RUN_TIMEOUT_MS / 1000,
@@ -245,7 +245,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
           expect(firstTranscript.messages).toContainEqual(
             expect.objectContaining({
               role: "assistant",
-              __aurotrone: expect.objectContaining({ runId: firstSend }),
+              __max: expect.objectContaining({ runId: firstSend }),
               content: expect.arrayContaining([
                 expect.objectContaining({ type: "text", text: "FIRST_ROOT_OK" }),
               ]),

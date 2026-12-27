@@ -12,7 +12,7 @@ import type {
 import { formatErrorMessage } from "../infra/errors.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { chatRef } from "../sessions/chat-ref.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import type { MemoryAudience, MemoryCallerContext } from "./memory-provider-types.js";
 
 const MAX_LINEAGE_HOPS = 64;
@@ -64,7 +64,7 @@ function isSessionId(sessionId: string | undefined): sessionId is string {
 
 function resolveGenerationStorePath(agentId: string, sessionKey: string, storePath: string) {
   return isIncognitoSessionKey(sessionKey)
-    ? resolveIncognitoAurotroneAgentSqlitePath({ agentId })
+    ? resolveIncognitoMaxAgentSqlitePath({ agentId })
     : storePath;
 }
 

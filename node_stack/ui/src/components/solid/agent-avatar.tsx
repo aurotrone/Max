@@ -15,7 +15,7 @@ export type AgentAvatarProps = {
 };
 
 export const AgentAvatar = defineSolidBridge<AgentAvatarProps>(
-  "aurotrone-agent-avatar",
+  "max-agent-avatar",
   (props) => {
     const gateway = useAvatarGatewayContext();
     const loader = createIdentityAvatars();
@@ -47,6 +47,6 @@ export type AgentAvatarElement = SolidBridgeElement<AgentAvatarProps>;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-agent-avatar": AgentAvatarElement;
+    "max-agent-avatar": AgentAvatarElement;
   }
 }

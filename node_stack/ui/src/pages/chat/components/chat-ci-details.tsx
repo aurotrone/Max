@@ -111,7 +111,7 @@ export type ChatCiDetailsElement = SolidBridgeElement<ChatCiDetailsProps>;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-ci-details": ChatCiDetailsElement;
+    "max-chat-ci-details": ChatCiDetailsElement;
   }
 }
 
@@ -546,7 +546,7 @@ function ChatCiDetailsContent(props: ChatCiDetailsProps, host: ChatCiDetailsElem
 }
 
 export const ChatCiDetails = defineSolidBridge<ChatCiDetailsProps>(
-  "aurotrone-chat-ci-details",
+  "max-chat-ci-details",
   ChatCiDetailsContent,
   {
     propertyChanged: (host, key) => inputHandlers.get(host)?.(key),

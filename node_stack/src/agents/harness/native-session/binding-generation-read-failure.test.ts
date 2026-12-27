@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import * as sessionRead from "../../../config/sessions/session-entry-current-check.js";
 import { resolveCronRunErrorReason } from "../../../cron/run-error-reason.js";
 import { normalizeCronRunErrorText } from "../../../cron/service/execution-errors.js";
 import { resolveTransientCronRetryDecision } from "../../../cron/service/timer-trigger.js";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import { AgentHarnessSessionSupersededError } from "../errors.js";
 import {
   reclaimNativeSessionGenerationWithAuthority,
@@ -22,7 +22,7 @@ const createSupersededError = () => new AgentHarnessSessionSupersededError("synt
 it.each(["retain", "reclaim"] as const)(
   "preserves an actual unavailable-store read failure before %s admission",
   async (entry) => {
-    const state = await createAurotroneTestState({ layout: "state-only", applyEnv: false });
+    const state = await createMaxTestState({ layout: "state-only", applyEnv: false });
     try {
       const blocked = path.join(state.stateDir, "synthetic-not-a-directory");
       await fs.writeFile(blocked, "synthetic fixture");

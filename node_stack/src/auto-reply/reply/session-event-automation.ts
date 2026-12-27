@@ -1,5 +1,5 @@
 import { findErrorProperty, isFailoverError } from "../../agents/failover/error.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasPendingAutomationContinuation } from "../../cron/automation-result.js";
 import { resolveCronRateLimitResetAt } from "../../cron/rate-limit-reset.js";
 import {
@@ -16,7 +16,7 @@ import { runWithGatewayDetachedWorkContinuation } from "../../process/gateway-wo
 import type { ReplyOperationObservation } from "../../sessions/reply-operation-state.js";
 import { runWithSessionControllerCleanup } from "../../sessions/session-controller.cleanup-context.js";
 import { isCronRunSessionKey } from "../../sessions/session-key-utils.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import {
   getReplyPayloadMetadata,
@@ -42,7 +42,7 @@ export function prepareCronRunContinuationCleanup(
   if (!isCronRunSessionKey(sessionKey)) {
     return undefined;
   }
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   return () => {
     void runWithGatewayDetachedWorkContinuation(
       () =>
@@ -146,7 +146,7 @@ export async function prepareScheduledAutomationStart(params: {
 
 export async function settleSessionEventTurn(params: {
   automation?: ScheduledSessionAutomation;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey: string;
   binding?: Pick<SessionEventTarget, "sessionId" | "lifecycleRevision">;

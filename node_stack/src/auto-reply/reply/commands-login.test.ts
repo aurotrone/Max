@@ -1,5 +1,5 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import type { ModelsAuthLoginFlowOptions } from "../../commands/models/auth.js";
@@ -31,9 +31,9 @@ await import("./commands-core.js");
 await import("./commands-handlers.runtime.js");
 
 const privateChatRequired =
-  "Provider login requires a private chat or the Aurotrone app. Open a private chat with Aurotrone and send `/login` there.";
+  "Provider login requires a private chat or the Max app. Open a private chat with Max and send `/login` there.";
 const ownerRequired =
-  "Only an Aurotrone owner can sign in here. Ask the owner to connect this provider or grant you owner access.";
+  "Only an Max owner can sign in here. Ask the owner to connect this provider or grant you owner access.";
 const refreshedMessage = "Sign-in status refreshed. Send /models to see available models.";
 
 function stoppedReply(text: string) {
@@ -59,7 +59,7 @@ function pinnedSession(overrides: Partial<SessionEntry>): SessionEntry {
 }
 
 function persistedLoginParams(sessionEntry: SessionEntry) {
-  return loginParams({ sessionEntry, storePath: "/tmp/aurotrone-login-sessions.json" });
+  return loginParams({ sessionEntry, storePath: "/tmp/max-login-sessions.json" });
 }
 
 function mockSessionPatch(entry: SessionEntry) {
@@ -297,10 +297,10 @@ it.each(["dispatcher-less", "public", "owner-less"] as const)(
     }
     const message = {
       "dispatcher-less":
-        "OpenAI login needs a live private response path so the code can be shown before it expires. Use the Aurotrone app or a private chat and send `/login openai/openai` again.",
+        "OpenAI login needs a live private response path so the code can be shown before it expires. Use the Max app or a private chat and send `/login openai/openai` again.",
       public: privateChatRequired,
       "owner-less":
-        "No chat owner is configured. Ask the Aurotrone owner to add your chat account to `commands.ownerAllowFrom` in the Aurotrone configuration, then send `/login` again.",
+        "No chat owner is configured. Ask the Max owner to add your chat account to `commands.ownerAllowFrom` in the Max configuration, then send `/login` again.",
     }[scenario];
     const result = await handleLoginCommand(params, true);
     if (scenario === "dispatcher-less") {
@@ -365,7 +365,7 @@ it.each(["canonical", "same", "concurrently changed"] as const)(
         expect(patchSessionEntryMock).toHaveBeenCalledWith(
           expect.objectContaining({
             sessionKey: "agent:main:slack:channel:C123",
-            storePath: "/tmp/aurotrone-login-sessions.json",
+            storePath: "/tmp/max-login-sessions.json",
             requireWriteSuccess: true,
           }),
         );

@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/facetime",
+  "name": "@max/facetime",
   "version": "2026.12.15",
-  "description": "Experimental FaceTime realtime voice carrier for Aurotrone agents",
+  "description": "Experimental FaceTime realtime voice carrier for Max agents",
   "license": "MIT",
-  "author": "Aurotrone contributors",
-  "homepage": "https://docs.aurotrone.ai/plugins/facetime",
+  "author": "Max contributors",
+  "homepage": "https://docs.max.ai/plugins/facetime",
   "bugs": {
-    "url": "https://github.com/aurotrone/aurotrone/issues"
+    "url": "https://github.com/max/Max/issues"
   },
   "keywords": [
     "facetime",
-    "aurotrone",
-    "aurotrone-plugin",
+    "max",
+    "max-plugin",
     "realtime-voice"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone",
+    "url": "https://github.com/max/Max",
     "directory": "extensions/facetime"
   },
   "files": [
@@ -44,7 +44,7 @@
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
-    "aurotrone.plugin.json"
+    "max.plugin.json"
   ],
   "os": [
     "darwin"
@@ -63,24 +63,24 @@
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/facetime",
-      "npmSpec": "@aurotrone/facetime",
+      "aurohubSpec": "aurohub:@max/facetime",
+      "npmSpec": "@max/facetime",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.10.3",
       "allowInvalidConfigRecovery": true
@@ -90,7 +90,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

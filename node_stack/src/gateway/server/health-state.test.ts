@@ -116,8 +116,8 @@ describe("buildGatewaySnapshot update metadata", () => {
         const configPath = path.join(stateDir, "gateway.json");
         paths.pinRuntimePaths({
           ...process.env,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: stateDir,
         });
         const snapshot = healthState.buildGatewaySnapshot({
           client: null,
@@ -132,8 +132,8 @@ describe("buildGatewaySnapshot update metadata", () => {
     } finally {
       paths.pinRuntimePaths({
         ...process.env,
-        AUROTRONE_CONFIG_PATH: original.configPath,
-        AUROTRONE_STATE_DIR: original.stateDir,
+        MAX_CONFIG_PATH: original.configPath,
+        MAX_STATE_DIR: original.stateDir,
       });
     }
   });

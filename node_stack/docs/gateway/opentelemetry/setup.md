@@ -3,15 +3,15 @@ summary: "Install and enable diagnostics-otel, see which processes export, check
 title: "Set up OpenTelemetry export"
 sidebarTitle: "Setup"
 read_when:
-  - You want to send Aurotrone model usage, message flow, or session metrics to an OpenTelemetry collector
-  - You need to know whether a Gateway run, a one-shot local run, or `aurotrone agent exec` exports telemetry
+  - You want to send Max model usage, message flow, or session metrics to an OpenTelemetry collector
+  - You need to know whether a Gateway run, a one-shot local run, or `max agent exec` exports telemetry
   - You are checking exporter health, or turning the export pipeline off
 ---
 
 ## Quick start
 
 ```bash
-aurotrone plugins install @aurotrone/diagnostics-otel
+max plugins install @max/diagnostics-otel
 ```
 
 ```json5
@@ -28,7 +28,7 @@ aurotrone plugins install @aurotrone/diagnostics-otel
       enabled: true,
       endpoint: "http://otel-collector:4318",
       protocol: "http/protobuf",
-      serviceName: "aurotrone-gateway",
+      serviceName: "max-gateway",
       traces: true,
       metrics: true,
       logs: true,
@@ -39,7 +39,7 @@ aurotrone plugins install @aurotrone/diagnostics-otel
 }
 ```
 
-Or enable the plugin from the CLI: `aurotrone plugins enable diagnostics-otel`.
+Or enable the plugin from the CLI: `max plugins enable diagnostics-otel`.
 
 With the plugin loaded, changes to `diagnostics.otel` hot-reload only its exporter
 service. The previous generation unsubscribes and flushes before the replacement
@@ -59,7 +59,7 @@ transport: these changes do not shut down or reconfigure the host SDK.
 `diagnostics.otel.protocol` accepts only `http/protobuf`. If a persisted config,
 including a value supplied through `${VAR}` interpolation, still resolves this
 field to the retired `grpc` value, run
-[`aurotrone doctor --fix`](/cli/doctor). Doctor repairs directly authored values
+[`max doctor --fix`](/cli/doctor). Doctor repairs directly authored values
 and the deepest internal single-file include that solely owns the changed
 `diagnostics.otel` keys, including an unambiguous nested include chain. For root
 includes, actual array-entry includes, include arrays, sibling overrides,
@@ -85,9 +85,9 @@ transport selection and are not rejected by this plugin.
 ## Which processes export
 
 - **Gateway** starts the exporter at startup and exports from the Gateway
-  process for every run it executes, including `aurotrone agent` turns
+  process for every run it executes, including `max agent` turns
   dispatched to it.
-- **One-shot local runs** (`aurotrone agent --local`) execute in the CLI
+- **One-shot local runs** (`max agent --local`) execute in the CLI
   process. When OTel export is configured and
   the plugin is enabled, that same CLI process starts one exporter instance for
   the run and flushes buffered spans, metrics, and logs before the process exits.
@@ -100,14 +100,14 @@ transport selection and are not rejected by this plugin.
   In JSON output mode, these one-shot runs suppress only the stdout JSONL log
   sink so command stdout stays reserved for the JSON response; OTLP traces,
   metrics, and logs continue when configured.
-- `aurotrone agent exec` also runs the agent embedded in the CLI process, but
+- `max agent exec` also runs the agent embedded in the CLI process, but
   does not start this exporter, so its runs export no telemetry. Dispatch
-  through the Gateway, or use `aurotrone agent --local`, when you need traces
+  through the Gateway, or use `max agent --local`, when you need traces
   from a headless run.
 
 ## Exporter health
 
-`aurotrone doctor` and `aurotrone status --all` show a bounded, redacted snapshot
+`max doctor` and `max status --all` show a bounded, redacted snapshot
 of the running Gateway's latest trusted exporter state for each signal and
 transport. For `diagnostics-otel`, the snapshot distinguishes:
 
@@ -127,7 +127,7 @@ categories rather than raw errors.
 The snapshot never includes endpoint values, headers, certificates, payloads,
 or raw error messages. Transport is retained only in this local health
 projection. It is not added to the existing
-`aurotrone.telemetry.exporter.events` metric attributes, and existing Prometheus
+`max.telemetry.exporter.events` metric attributes, and existing Prometheus
 label sets are unchanged.
 
 ## Without an exporter
@@ -154,7 +154,7 @@ flags. Flags are case-insensitive and support wildcards (`telegram.*` or
 Or as a one-off env override:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=telegram.http,telegram.payload aurotrone gateway
+MAX_DIAGNOSTICS=telegram.http,telegram.payload max gateway
 ```
 
 Flag output goes to the standard log file (`logging.file`) and is still
@@ -170,11 +170,11 @@ redacted by the always-on log redaction policy. Full guide:
 ```
 
 Or leave `diagnostics-otel` out of `plugins.allow`, or run
-`aurotrone plugins disable diagnostics-otel`.
+`max plugins disable diagnostics-otel`.
 
 When the plugin would otherwise own NodeSDK, keep propagation available while
 disabling every plugin-owned exporter, listener, health route, and stdout sink:
 
 ```bash
-OTEL_SDK_DISABLED=true aurotrone gateway
+OTEL_SDK_DISABLED=true max gateway
 ```

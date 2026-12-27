@@ -48,7 +48,7 @@ import {
   type QueuedFollowupReplyBatch,
 } from "./queue/types.js";
 import type { ReplyOperationRunState } from "./reply-operation-run-state.js";
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-overflow-session-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-overflow-session-");
 installQueueRuntimeErrorSilencer();
 
 async function drainSettledQueue(key: string, execute: (run: FollowupRun) => Promise<void>) {
@@ -303,7 +303,7 @@ describe("followup queue collect routing", () => {
     "resumes %s source heartbeats when preparation failure becomes a capacity wait",
     async (mode, { signal }) => {
       vi.useFakeTimers();
-      vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+      vi.stubEnv("MAX_TEST_FAST", "0");
       const q = createQueueCase({
         mode: mode === "collect" ? "collect" : "followup",
         cap: mode === "collect" ? 2 : 1,
@@ -1884,7 +1884,7 @@ describe("followup queue collect routing", () => {
     expect(message?.idempotencyKey).toMatch(/^followup-collect:after-preflight-compaction:/);
     expect(message?.content).toContain("first transcript");
     expect(message?.content).toContain("second transcript");
-    const mentions = message?.["__aurotrone"]?.humanMentions;
+    const mentions = message?.["__max"]?.humanMentions;
     expect(mentions).toHaveLength(2);
     expect(
       mentions?.map((mention) =>
@@ -1895,8 +1895,8 @@ describe("followup queue collect routing", () => {
     ).toEqual(["@Ada", "@Ada"]);
     expect(mentions?.[1]?.start).toBeGreaterThan(mentions?.[0]?.end ?? 0);
     expect(
-      (message as unknown as { __aurotrone?: { media?: Array<{ path?: string }> } } | undefined)?.[
-        "__aurotrone"
+      (message as unknown as { __max?: { media?: Array<{ path?: string }> } } | undefined)?.[
+        "__max"
       ]?.media?.map((fact) => fact.path),
     ).toEqual(["/tmp/first.png", "/tmp/second.png"]);
     await settled.promise;

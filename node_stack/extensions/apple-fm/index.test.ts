@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createNonExitingRuntimeEnv,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { AppleFmFacts, AppleFmNative } from "./native.js";
@@ -33,7 +33,7 @@ function registeredProvider(location: { rootDir?: string; source: string } = bun
   return { provider, method, guided, setup, validate };
 }
 
-const setupContext = (config: AurotroneConfig = {}) => ({
+const setupContext = (config: MaxConfig = {}) => ({
   config,
   env: {},
   runtime: createNonExitingRuntimeEnv(),
@@ -60,7 +60,7 @@ it("serves configured native facts and local auth only on Mac hosts", async () =
     auth: { profiles: { "existing:default": { provider: "existing", mode: "api_key" } } },
     agents: { defaults: { model, models } },
     models: { mode: "replace", providers: { existing } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const expected = structuredClone(base);
   native.prepare.mockResolvedValue({ ...facts, modelName: "Future model", contextWindow: 16_384 });
   const { provider, setup } = registeredProvider();
@@ -72,7 +72,7 @@ it("serves configured native facts and local auth only on Mac hosts", async () =
   Object.assign(expected.models.providers, { "apple-fm": configured });
   Object.assign(expected.agents.defaults, {
     utilityModel: "apple-fm/system",
-    models: { ...models, "apple-fm/system": { agentRuntime: { id: "aurotrone" } } },
+    models: { ...models, "apple-fm/system": { agentRuntime: { id: "max" } } },
   });
   expect(config).toEqual(expected);
   expect(configured?.models[0]).toMatchObject({

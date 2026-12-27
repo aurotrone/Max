@@ -1,23 +1,23 @@
-import { formatCliCommand, parseDurationMs } from "aurotrone/plugin-sdk/cli-runtime";
-import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
+import { formatCliCommand, parseDurationMs } from "max/plugin-sdk/cli-runtime";
+import { resolveExpiresAtMsFromDurationMs } from "max/plugin-sdk/number-runtime";
 import type {
   ProviderAuthContext,
   ProviderAuthMethod,
   ProviderAuthMethodNonInteractiveContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   applyProviderAuthConfigPatch,
   type AuthProfileStore,
   buildTokenProfileId,
   listProfilesForProvider,
-  type AurotroneConfig as ProviderAuthConfig,
+  type MaxConfig as ProviderAuthConfig,
   type ProviderAuthResult,
   suggestOAuthProfileIdForLegacyDefault,
   validateAnthropicSetupToken,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { upsertAuthProfileWithLockOrThrow } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { applyProviderDefaultModel } from "aurotrone/plugin-sdk/provider-setup";
+} from "max/plugin-sdk/provider-auth";
+import { upsertAuthProfileWithLockOrThrow } from "max/plugin-sdk/provider-auth-api-key";
+import { applyProviderDefaultModel } from "max/plugin-sdk/provider-setup";
 import * as claudeCliAuth from "./cli-auth-seam.js";
 import { buildAnthropicCliMigrationResult } from "./cli-migration.js";
 
@@ -66,10 +66,10 @@ type ProviderAuthMethodNonInteractiveValidationContext = Parameters<
 >[0];
 
 const ANTHROPIC_SETUP_TOKEN_NOTE_LINES = [
-  "Anthropic setup-token auth is supported in Aurotrone.",
-  "Aurotrone prefers the native Claude CLI runtime when it is available on the host.",
-  "Anthropic staff told us this Aurotrone path is allowed again.",
-  `If you want a direct API billing path instead, use ${formatCliCommand("aurotrone models auth login --provider anthropic --method api-key --set-default")} or ${formatCliCommand("aurotrone models auth login --provider anthropic --method cli --set-default")}.`,
+  "Anthropic setup-token auth is supported in Max.",
+  "Max prefers the native Claude CLI runtime when it is available on the host.",
+  "Anthropic staff told us this Max path is allowed again.",
+  `If you want a direct API billing path instead, use ${formatCliCommand("max models auth login --provider anthropic --method api-key --set-default")} or ${formatCliCommand("max models auth login --provider anthropic --method cli --set-default")}.`,
 ] as const;
 
 function normalizeAnthropicSetupTokenInput(value: string): string {
@@ -262,7 +262,7 @@ export function buildAnthropicAuthDoctorHint(params: {
     }`,
     `- auth store oauth profiles: ${storeOauthProfiles || "(none)"}`,
     `- suggested profile: ${suggested}`,
-    `Fix: run "${formatCliCommand("aurotrone doctor --yes")}"`,
+    `Fix: run "${formatCliCommand("max doctor --yes")}"`,
   ].join("\n");
 }
 

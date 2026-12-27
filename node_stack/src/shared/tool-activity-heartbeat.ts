@@ -2,7 +2,7 @@ import { resolveGlobalSingleton } from "./global-singleton.js";
 import { notifyListeners } from "./listeners.js";
 
 const { runListeners } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.toolActivityHeartbeat"),
+  Symbol.for("max.toolActivityHeartbeat"),
   () => ({
     runListeners: new Map<string, Set<() => void>>(),
   }),

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { MsgContext } from "../templating.js";
 import type { ReplyPayload } from "../types.js";
@@ -31,7 +31,7 @@ describe("reply media delivery ownership", () => {
   beforeEach(setNoAbort);
 
   it("keeps dispatched media inside a direct chat's sandbox when history is shared with main", async () => {
-    const state = await createAurotroneTestState({ layout: "state-only" });
+    const state = await createMaxTestState({ layout: "state-only" });
     try {
       const real =
         await vi.importActual<typeof import("./reply-media-paths.js")>("./reply-media-paths.js");
@@ -41,7 +41,7 @@ describe("reply media delivery ownership", () => {
       void normalizer;
       const hostFile = path.join(state.workspaceDir, "notes.txt");
       await fs.writeFile(hostFile, "host workspace bytes");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,

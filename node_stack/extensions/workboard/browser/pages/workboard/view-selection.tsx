@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidjs/web */
-import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeUniqueTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
 import { createMemo, Show } from "solid-js";
 import { Dialog, SelectPicker } from "../../components/host-components.tsx";
 import { icons } from "../../components/icons.tsx";
@@ -510,7 +510,7 @@ function SelectionDialogContent(props: { workboard: WorkboardProps; draft: Workb
   return (
     <Dialog
       label={title()}
-      style="--aurotrone-modal-width: 460px; --aurotrone-modal-backdrop-filter: none;"
+      style="--max-modal-width: 460px; --max-modal-backdrop-filter: none;"
       onCancel={close}
     >
       <form
@@ -630,7 +630,7 @@ function SelectionDialogContent(props: { workboard: WorkboardProps; draft: Workb
         <Show when={labelsTooMany()}>
           <p role="alert">{t("workboard.bulkLabelLimit")}</p>
         </Show>
-        <aurotrone-modal-actions class="workboard-modal__actions">
+        <max-modal-actions class="workboard-modal__actions">
           <button class="btn" type="button" autofocus disabled={state().bulkSaving} onClick={close}>
             {t("common.cancel")}
           </button>
@@ -649,7 +649,7 @@ function SelectionDialogContent(props: { workboard: WorkboardProps; draft: Workb
               ? t("workboard.bulkApplying")
               : t(draft().kind === "delete" ? "workboard.bulkDelete" : "workboard.bulkApply")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </form>
     </Dialog>
   );

@@ -13,7 +13,7 @@ function secretTarget(
   return {
     id,
     targetType: id,
-    configFile: "aurotrone.json",
+    configFile: "max.json",
     pathPattern: id,
     secretShape: "secret_input",
     expectedResolvedValue: "string",
@@ -72,9 +72,9 @@ describe("command secret targets module import", () => {
     vi.doMock("../secrets/runtime-web-tools.js", () => {
       throw new Error("Model credential resolution loaded the web runtime");
     });
-    vi.stubEnv("AUROTRONE_TEST_MODEL_KEY", "fixture-model-key");
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+    vi.stubEnv("MAX_TEST_MODEL_KEY", "fixture-model-key");
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_PORT", undefined);
     try {
       const { resolveCommandSecretRefsViaGateway } = await import("./command-secret-gateway.js");
       const { getModelsCommandSecretTargetIds } = await import("./model-secret-targets.js");
@@ -84,7 +84,7 @@ describe("command secret targets module import", () => {
             providers: {
               fixture: {
                 baseUrl: "https://provider.example/v1",
-                apiKey: { source: "env", provider: "default", id: "AUROTRONE_TEST_MODEL_KEY" },
+                apiKey: { source: "env", provider: "default", id: "MAX_TEST_MODEL_KEY" },
                 models: [],
               },
             },

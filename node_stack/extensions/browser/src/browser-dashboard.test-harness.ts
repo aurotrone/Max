@@ -1,14 +1,14 @@
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, vi, type Mock } from "vitest";
 import { getBrowserStateRuntime } from "./browser-runtime-state.js";
 import type { BrowserOpenResult } from "./browser/client.types.js";
@@ -88,7 +88,7 @@ export function useBrowserDashboardTestHarness(
       targetId,
       title: "Remote service",
       url: fixture.widgets[0]?.props.url ?? "http://service.example/",
-      resolvedProfile: "aurotrone",
+      resolvedProfile: "max",
       ownership: {
         status: "durable",
         nativeTargetId: targetId,
@@ -102,9 +102,9 @@ export function useBrowserDashboardTestHarness(
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    previousStateDir = process.env.AUROTRONE_STATE_DIR;
-    fixture.stateDir = tempDirs.make("aurotrone-browser-dashboard-");
-    process.env.AUROTRONE_STATE_DIR = fixture.stateDir;
+    previousStateDir = process.env.MAX_STATE_DIR;
+    fixture.stateDir = tempDirs.make("max-browser-dashboard-");
+    process.env.MAX_STATE_DIR = fixture.stateDir;
     resetPluginStateStoreForTests();
     const config = { browser: { defaultProfile: "user" } };
     setRuntimeConfigSnapshot(config, config);
@@ -159,9 +159,9 @@ export function useBrowserDashboardTestHarness(
     resetPluginStateStoreForTests();
     clearRuntimeConfigSnapshot();
     if (previousStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = previousStateDir;
+      process.env.MAX_STATE_DIR = previousStateDir;
     }
   });
   return fixture;

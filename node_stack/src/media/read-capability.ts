@@ -10,7 +10,7 @@ import { resolveEffectiveToolFsRootExpansionAllowed } from "../agents/tool-fs-po
 import { isToolAllowedByPolicies } from "../agents/tool-policy-match.js";
 import { captureAgentWorkspaceOutboundMedia } from "../agents/workspace-access.js";
 import { resolveWorkspaceRoot } from "../agents/workspace-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { OpenResult } from "../infra/fs-safe.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveConfigDir } from "../utils.js";
@@ -76,7 +76,7 @@ function workspaceOwnsMediaPath(access: OutboundMediaAccess | undefined, filePat
 }
 
 type AgentScopedOutboundMediaAccessParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   mediaSources?: readonly string[];
   workspaceDir?: string;

@@ -1,5 +1,5 @@
 ---
-summary: "Synthetic Slack-class channel plugin for repeatable Aurotrone QA scenarios"
+summary: "Synthetic Slack-class channel plugin for repeatable Max QA scenarios"
 title: "QA channel"
 read_when:
   - You are wiring the synthetic QA transport into a local or CI test run
@@ -7,7 +7,7 @@ read_when:
   - You are iterating on end-to-end QA automation
 ---
 
-`qa-channel` is a repo-local synthetic message transport for automated Aurotrone QA (`extensions/qa-channel`, private package, excluded from packaged installs). It is not a production channel - it exists to exercise the same channel plugin boundary used by real transports while keeping state repeatable and fully inspectable.
+`qa-channel` is a repo-local synthetic message transport for automated Max QA (`extensions/qa-channel`, private package, excluded from packaged installs). It is not a production channel - it exists to exercise the same channel plugin boundary used by real transports while keeping state repeatable and fully inspectable.
 
 ## What it does
 
@@ -42,8 +42,8 @@ transcript summaries.
   "channels": {
     "qa-channel": {
       "baseUrl": "http://127.0.0.1:43123",
-      "botUserId": "aurotrone",
-      "botDisplayName": "Aurotrone QA",
+      "botUserId": "max",
+      "botDisplayName": "Max QA",
       "allowFrom": ["*"],
       "pollTimeoutMs": 1000
     }
@@ -57,8 +57,8 @@ Account keys:
 - `name` - optional display label.
 - `responsePrefix` - automatic reply prefix; account overrides win. Accepts a literal, `"auto"` for the agent identity name, a template such as `"[{model}]"`, or `""` to disable an inherited prefix.
 - `baseUrl` - synthetic bus URL. The account counts as configured once this is set.
-- `botUserId` - synthetic bot user id used in target grammar (default: `aurotrone`).
-- `botDisplayName` - display name for outbound messages (default: `Aurotrone QA`).
+- `botUserId` - synthetic bot user id used in target grammar (default: `max`).
+- `botDisplayName` - display name for outbound messages (default: `Max QA`).
 - `pollTimeoutMs` - long-poll wait window. Integer between 100 and 30000 (default: 1000).
 - `mediaMaxMb` - per-attachment limit in MiB for inbound bytes and outbound files. Positive fractional limits are rounded down to whole bytes. Named accounts override the channel root, then `agents.defaults.mediaMaxMb` supplies the fallback. If none is set, existing media-store and loader defaults apply. An oversized inbound attachment becomes an unavailable-attachment notice for the model. The channel loads each outbound batch before publishing it, so a failed attachment prevents that batch from being sent. Shared reply preparation can first remove oversized local files and retain valid attachments with a warning.
 - `allowFrom` - sender allowlist (user ids or `"*"`; default: `["*"]`). DMs are
@@ -89,7 +89,7 @@ This routes through `qa-lab`, starts the in-repo QA bus, boots the `qa-channel` 
 Full repo-backed scenario suite:
 
 ```bash
-pnpm aurotrone qa suite
+pnpm max qa suite
 ```
 
 The isolated `channel-participant-identity-inspection` scenario enables
@@ -98,10 +98,10 @@ mixed-participant collect paths, proves an ingress rejection creates no audit
 rows, and compares JSON plus human CLI inspection across Gateway restart:
 
 ```bash
-pnpm aurotrone qa suite --scenario channel-participant-identity-inspection
+pnpm max qa suite --scenario channel-participant-identity-inspection
 ```
 
-Runs scenarios in parallel against the QA gateway lane. See [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) for scenarios, profiles, and provider modes.
+Runs scenarios in parallel against the QA gateway lane. See [QA overview](https://docs.max.ai/concepts/qa-e2e-automation) for scenarios, profiles, and provider modes.
 
 Docker-backed QA site (gateway + QA Lab debugger UI in one stack):
 
@@ -113,7 +113,7 @@ Builds the QA site, starts the Docker-backed gateway + QA Lab stack, and prints 
 
 ## Installed-candidate fixtures
 
-Private QA plugins remain excluded from the public Aurotrone package. To exercise
+Private QA plugins remain excluded from the public Max package. To exercise
 an installed candidate, build their Gateway-only artifacts in a separate fixture
 workspace. The fixture profile keeps QA Lab's Gateway hooks, tools and providers,
 but leaves its scenario runner and CLI in the tooling checkout. QA Channel carries
@@ -131,7 +131,7 @@ mkdir "$fixture_root/artifacts"
 for plugin in qa-lab qa-channel; do
   node scripts/lib/plugin-npm-runtime-build.mjs \
     "$fixture_root/extensions/$plugin" --qa-gateway-fixture
-  AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
+  MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
     node scripts/lib/plugin-npm-package-manifest.mjs \
     --run "$fixture_root/extensions/$plugin" --qa-gateway-fixture -- \
     npm pack --pack-destination "$fixture_root/artifacts"
@@ -146,7 +146,7 @@ Do not copy checkout `node_modules` links or overwrite another run's generated
 plugin output.
 
 Use the existing `runQaSuite` API with the tooling checkout as `repoRoot` and an
-explicit `sutAurotroneCommand` pointing to the installed candidate's runtime and
+explicit `sutMaxCommand` pointing to the installed candidate's runtime and
 `dist/index.js`, with `usePackagedPlugins: true`. Extract the reviewed artifacts
 into an isolated fixture directory and add those package paths through the API's
 `mutateConfig` callback to `plugins.load.paths`, preserving the other config
@@ -154,7 +154,7 @@ fields. That callback runs for each fresh child before the candidate performs
 its own auth bootstrap and update repair. Local origin and capability-consent
 rules still apply; fixtures do not acquire official package trust.
 
-Keep the installed package unchanged. Do not set `AUROTRONE_DEV_SOURCE_ROOT` or
+Keep the installed package unchanged. Do not set `MAX_DEV_SOURCE_ROOT` or
 replace its bundled plugin/SDK roots with the tooling checkout. Record both
 revisions and verify fixture peer/API requirements and emitted host imports
 against the **installed candidate**, not just the tooling version. Required
@@ -164,8 +164,8 @@ QA pass alone does not establish installed-package compatibility.
 
 ## Related
 
-- [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) - overall stack, transport adapters, the Matrix live lane, and scenario authoring
-- [Personal agent benchmark pack](https://docs.aurotrone.ai/concepts/personal-agent-benchmark-pack) - the scenario pack that runs on this channel
-- [Pairing](https://docs.aurotrone.ai/channels/pairing)
-- [Groups](https://docs.aurotrone.ai/channels/groups)
-- [Channels overview](https://docs.aurotrone.ai/channels)
+- [QA overview](https://docs.max.ai/concepts/qa-e2e-automation) - overall stack, transport adapters, the Matrix live lane, and scenario authoring
+- [Personal agent benchmark pack](https://docs.max.ai/concepts/personal-agent-benchmark-pack) - the scenario pack that runs on this channel
+- [Pairing](https://docs.max.ai/channels/pairing)
+- [Groups](https://docs.max.ai/channels/groups)
+- [Channels overview](https://docs.max.ai/channels)

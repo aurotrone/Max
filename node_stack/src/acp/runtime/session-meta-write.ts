@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { retainSessionEntryWorkerPublication } from "../../config/sessions/session-accessor.sqlite-entry-cache.js";
 import { publishCommittedSessionIdentity } from "../../config/sessions/session-accessor.sqlite-identity.js";
 import { kickSessionEntryMaintenanceAfterWrite } from "../../config/sessions/session-accessor.sqlite-maintenance-kick.js";
@@ -17,12 +17,12 @@ import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import type { AcpSessionControlConstraint } from "./session-meta-control.types.js";
 import { captureAcpSessionEntryBinding } from "./session-meta-entry.kernel.js";
 import type {
@@ -98,7 +98,7 @@ async function mutateAcpSessionMeta(
         path: readerScope.storePath,
         env: captured.env,
       };
-      if (!supportsAurotroneAgentDatabaseExecution(options)) {
+      if (!supportsMaxAgentDatabaseExecution(options)) {
         if (control) {
           throw new Error("ACP controlled metadata mutation requires its durable worker source");
         }
@@ -110,7 +110,7 @@ async function mutateAcpSessionMeta(
         });
       }
       const identity = readDatabasePathIdentitySync(options.path);
-      const context = captureAurotroneStateWorkerContext({
+      const context = captureMaxStateWorkerContext({
         path: captured.databasePath,
         env: captured.env,
       });
@@ -131,7 +131,7 @@ async function mutateAcpSessionMeta(
         throw new Error("ACP controlled metadata mutation does not match its prepared target");
       }
       const updatedAt = params.now?.() ?? Date.now();
-      const execution = captureAurotroneAgentDatabaseExecution(
+      const execution = captureMaxAgentDatabaseExecution(
         options,
         toAgentExecutionConstraints(identity),
       );

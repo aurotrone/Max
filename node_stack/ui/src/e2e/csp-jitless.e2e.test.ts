@@ -12,11 +12,11 @@ import { fulfillWithControlUiCsp } from "./control-ui-csp.test-support.ts";
 const chromiumExecutablePath = resolvePlaywrightChromiumExecutablePath(chromium.executablePath());
 const chromiumAvailable = canRunPlaywrightBrowser(chromiumExecutablePath);
 const describeControlUiE2e =
-  chromiumAvailable || process.env.AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM !== "1"
+  chromiumAvailable || process.env.MAX_UI_E2E_ALLOW_MISSING_CHROMIUM !== "1"
     ? describe
     : describe.skip;
 type CspRuntime = typeof globalThis & {
-  __aurotroneCspEvalViolations?: number;
+  __maxCspEvalViolations?: number;
   __zod_globalConfig?: { jitless?: boolean };
 };
 
@@ -45,10 +45,10 @@ describeControlUiE2e("Control UI strict CSP E2E", () => {
       const context = await browser.newContext({ serviceWorkers: "block" });
       await context.addInitScript(() => {
         const runtime = globalThis as CspRuntime;
-        runtime["__aurotroneCspEvalViolations"] = 0;
+        runtime["__maxCspEvalViolations"] = 0;
         document.addEventListener("securitypolicyviolation", (event) => {
           if (event.blockedURI === "eval" && event.effectiveDirective.startsWith("script-src")) {
-            runtime["__aurotroneCspEvalViolations"]!++;
+            runtime["__maxCspEvalViolations"]!++;
           }
         });
       });
@@ -70,7 +70,7 @@ describeControlUiE2e("Control UI strict CSP E2E", () => {
         const runtime = globalThis as CspRuntime;
         return {
           jitless: runtime["__zod_globalConfig"]?.jitless === true,
-          evalViolations: runtime["__aurotroneCspEvalViolations"] ?? 0,
+          evalViolations: runtime["__maxCspEvalViolations"] ?? 0,
         };
       });
       expect(cspState).toEqual({ jitless: true, evalViolations: 0 });

@@ -18,34 +18,34 @@ export async function prepareColdStorageWorkload({
   );
   const { acquireGatewayStateOwner } = await load("src/infra/gateway-state-owner.ts");
   const { readGatewayLockProcessNamespace } = await load("src/infra/gateway-lock-payload.ts");
-  const { resolveAurotroneStateSqlitePath } = await load("src/state/aurotrone-state-db.paths.ts");
+  const { resolveMaxStateSqlitePath } = await load("src/state/max-state-db.paths.ts");
   const lease = acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(options.env),
+    databasePath: resolveMaxStateSqlitePath(options.env),
     payload: {
       pid: process.pid,
       role: "gateway",
       createdAt: new Date().toISOString(),
-      configPath: path.join(root, "aurotrone.json"),
+      configPath: path.join(root, "max.json"),
       processNamespace: readGatewayLockProcessNamespace(),
     },
   });
   if (operation === "state-read") {
     try {
-      const { openAurotroneStateDatabase } = await load("src/state/aurotrone-state-db.ts");
-      const { retainAurotroneStateDatabaseForIdle } = await load(
-        "src/state/aurotrone-state-db-cache.ts",
+      const { openMaxStateDatabase } = await load("src/state/max-state-db.ts");
+      const { retainMaxStateDatabaseForIdle } = await load(
+        "src/state/max-state-db-cache.ts",
       );
-      const { executeExistingAurotroneStateRead } = await load(
-        "src/state/aurotrone-state-db-readonly.ts",
+      const { executeExistingMaxStateRead } = await load(
+        "src/state/max-state-db-readonly.ts",
       );
-      const database = openAurotroneStateDatabase({ env: options.env });
-      const releaseIdle = retainAurotroneStateDatabaseForIdle(database);
+      const database = openMaxStateDatabase({ env: options.env });
+      const releaseIdle = retainMaxStateDatabaseForIdle(database);
       return {
         prepareMeasurement: () => lease.run(() => lease.assertCurrent()),
         async cycle() {
           assert(database.db.isOpen, "The measured read must retain its cached native handle");
           assert.deepEqual(
-            await executeExistingAurotroneStateRead(
+            await executeExistingMaxStateRead(
               { path: database.path, env: options.env },
               { type: "backup.runs" },
             ),
@@ -63,8 +63,8 @@ export async function prepareColdStorageWorkload({
       throw error;
     }
   }
-  const { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction } = await load(
-    "src/state/aurotrone-agent-db.ts",
+  const { openMaxAgentDatabase, runMaxAgentWriteTransaction } = await load(
+    "src/state/max-agent-db.ts",
   );
   if (operation === "page-prune") {
     try {
@@ -74,8 +74,8 @@ export async function prepareColdStorageWorkload({
         databasePath,
         iterations,
         lease,
-        openAurotroneAgentDatabase,
-        runAurotroneAgentWriteTransaction,
+        openMaxAgentDatabase,
+        runMaxAgentWriteTransaction,
       });
     } catch (error) {
       lease.release();
@@ -125,11 +125,11 @@ export async function prepareColdStorageWorkload({
   try {
     for (let index = 0; index < count; index++) {
       const target = resolveSqliteTranscriptScope(scope(index));
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         replaceSqliteTranscriptEventsInTransaction(database, target, events(index));
       }, options);
     }
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       // sqlite-allow-raw -- Synthetic fixture age, outside all measured operations.
       db.exec("UPDATE session_windows SET updated_at=1, transcript_updated_at=1");
     }, options);
@@ -156,7 +156,7 @@ export async function prepareColdStorageWorkload({
               await restoreSessionColdTranscript(scope(restored++));
             },
       verify() {
-        const inventory = readSessionColdStorageInventory(openAurotroneAgentDatabase(options));
+        const inventory = readSessionColdStorageInventory(openMaxAgentDatabase(options));
         assert.equal(inventory.coldTranscripts, count - restored);
         for (let index = 0; index < restored; index++) {
           assert.deepEqual(loadTranscriptEventsSync(scope(index)), events(index));
@@ -176,12 +176,12 @@ async function preparePagePruningWorkload({
   databasePath,
   iterations,
   lease,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
 }) {
   assert.equal(iterations, 1, "Page pruning measures one prepared pass per window");
   const { ensureSessionTranscriptArchiveSchema } = await load(
-    "src/state/aurotrone-agent-session-transcript-archive-schema.ts",
+    "src/state/max-agent-session-transcript-archive-schema.ts",
   );
   const { resolveRegisteredSqliteTranscriptArchiveName } = await load(
     "src/config/sessions/session-accessor.sqlite-archive-artifact.ts",
@@ -202,7 +202,7 @@ async function preparePagePruningWorkload({
   const content = Buffer.alloc(256 * 1024, "synthetic retained history\n");
   const digest = createHash("sha256").update(content).digest("hex");
   const databaseOptions = { ...options, path: databasePath };
-  const database = () => openAurotroneAgentDatabase(databaseOptions);
+  const database = () => openMaxAgentDatabase(databaseOptions);
   const rowCount = () =>
     database().db.prepare("SELECT count(*) AS n FROM session_transcript_archives").get().n;
   const pragma = (name) => Object.values(database().db.prepare(`PRAGMA ${name}`).get())[0];
@@ -214,7 +214,7 @@ async function preparePagePruningWorkload({
   return {
     warmupIterations: 3,
     prepareWindow() {
-      runAurotroneAgentWriteTransaction((current) => {
+      runMaxAgentWriteTransaction((current) => {
         ensureSessionTranscriptArchiveSchema(current.db);
         assert.equal(
           current.db.prepare("SELECT count(*) AS n FROM session_transcript_archives").get().n,

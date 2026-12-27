@@ -34,7 +34,7 @@ export function classifyStandalonePlugins(sourceRoot) {
     if (!entry.isDirectory()) {
       continue;
     }
-    const manifestPath = path.join(extensionsRoot, entry.name, "aurotrone.plugin.json");
+    const manifestPath = path.join(extensionsRoot, entry.name, "max.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       continue;
     }
@@ -149,7 +149,7 @@ export async function selectStandalonePluginModules(runtimeRoot, moduleEntries, 
  * @typedef {{schemaVersion: 1, sdk: Record<string, CompiledPluginEntry>,
  *   plugins: Record<string, CompiledPluginEntries>}} StandalonePluginContract
  * @typedef {{id?: string, exports?: Record<string, string | {default?: string}>,
- *   aurotrone?: {extensions?: string[], setupEntry?: string}}} PluginContractManifest
+ *   max?: {extensions?: string[], setupEntry?: string}}} PluginContractManifest
  */
 
 /** @param {string} root @param {string} name @returns {PluginContractManifest} */
@@ -195,7 +195,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
     if (typeof runtime !== "string") {
       throw new Error(`Plugin SDK export ${name} has no runtime entry`);
     }
-    sdk[`aurotrone/${name.slice(2)}`] = compiledPluginEntry(
+    sdk[`max/${name.slice(2)}`] = compiledPluginEntry(
       runtimeRoot,
       runtime,
       embeddedPaths,
@@ -210,7 +210,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
   const selected = new Set(plugins.embedded);
   for (const directory of plugins.embeddedDirs) {
     const root = `dist/extensions/${directory}`;
-    const plugin = readPluginContractManifest(runtimeRoot, `${root}/aurotrone.plugin.json`);
+    const plugin = readPluginContractManifest(runtimeRoot, `${root}/max.plugin.json`);
     if (typeof plugin.id !== "string" || !selected.delete(plugin.id)) {
       throw new Error(`Unexpected or duplicate bundled plugin ID: ${plugin.id}`);
     }
@@ -221,7 +221,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
     const resolution = resolvePackageExtensionEntries(pkg);
     if (resolution.status === "invalid" || resolution.status === "empty") {
       throw new Error(
-        `Bundled plugin ${plugin.id}: ${resolution.status === "invalid" ? resolution.error : "package.json aurotrone.extensions is empty"}`,
+        `Bundled plugin ${plugin.id}: ${resolution.status === "invalid" ? resolution.error : "package.json max.extensions is empty"}`,
       );
     }
     const fallback =
@@ -268,8 +268,8 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
   return { schemaVersion: 1, sdk, plugins: compiledPlugins };
 }
 
-const STANDALONE_PLUGIN_LOADER_SPECIFIER = "@aurotrone/plugin-loader";
-const STANDALONE_PLUGIN_LOADER_DIRECTORY = "node_modules/@aurotrone/plugin-loader";
+const STANDALONE_PLUGIN_LOADER_SPECIFIER = "@max/plugin-loader";
+const STANDALONE_PLUGIN_LOADER_DIRECTORY = "node_modules/@max/plugin-loader";
 
 /**
  * Keep the dynamic loader, including Jiti's lazy transform, in one host-owned disk package.

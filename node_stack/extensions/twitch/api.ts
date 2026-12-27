@@ -12,7 +12,7 @@ export {
   type ChannelResolveKind,
   type ChannelResolveResult,
   type ChannelStatusAdapter,
-  type AurotroneConfig,
+  type MaxConfig,
   type OutboundDeliveryResult,
   type RuntimeEnv,
   type WizardPrompter,

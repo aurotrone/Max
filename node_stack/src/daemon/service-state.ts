@@ -264,7 +264,7 @@ async function readGatewayServiceStateWithBinding(
   const mergedEnv = mergeGatewayServiceEnv(baseEnv, command, systemdReadTarget);
   const env =
     process.platform === "win32" && args.requireLoadedCommand && command?.sourcePath
-      ? { ...mergedEnv, AUROTRONE_TASK_SCRIPT: command.sourcePath }
+      ? { ...mergedEnv, MAX_TASK_SCRIPT: command.sourcePath }
       : mergedEnv;
   runServiceInspectionGuard(() =>
     args.validateEnvBeforeStatusRead?.(env, {
@@ -310,7 +310,7 @@ async function readGatewayServiceStateWithBinding(
   }
   const statusBaseEnv = systemdReadBinding ? baseEnv : env;
   const statusEnv = systemdReadTarget
-    ? { ...statusBaseEnv, AUROTRONE_SYSTEMD_UNIT: systemdReadTarget.unitName }
+    ? { ...statusBaseEnv, MAX_SYSTEMD_UNIT: systemdReadTarget.unitName }
     : statusBaseEnv;
   const readInstalled = async () =>
     command !== null

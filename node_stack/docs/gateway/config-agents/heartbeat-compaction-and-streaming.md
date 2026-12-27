@@ -12,7 +12,7 @@ title: "Configuration — agent heartbeat, compaction, and streaming"
 ## `agents.defaults.heartbeat`
 
 Heartbeat configuration has moved to ordinary automation jobs. Run
-`aurotrone doctor --fix` to migrate supported `agents.defaults.heartbeat` and
+`max doctor --fix` to migrate supported `agents.defaults.heartbeat` and
 `agents.entries.<id>.heartbeat` settings before starting the upgraded Gateway.
 Doctor preserves the job's schedule, scratch, model policy, and delivery settings;
 edit or disable the resulting job in Automations instead of restoring this key.
@@ -25,7 +25,7 @@ See [Heartbeat migration](/gateway/heartbeat) and
 
 ## `agents.defaults.systemAgent`
 
-Selects the agent whose model and credentials own ambient Aurotrone system work: system-agent and Custodian consults, and the fallback owner whenever an ambient path omits `agentId`. That includes `models.list`, `models.authStatus`, `skills.status`, and `doctor.memory.status`, the default agent directory and workspace behind auth, model-catalog, and doctor resolution, outbound channel bootstrap and queued-delivery recovery, unscoped main-session routing, Talk relay ownership, and first-run onboarding:
+Selects the agent whose model and credentials own ambient Max system work: system-agent and Custodian consults, and the fallback owner whenever an ambient path omits `agentId`. That includes `models.list`, `models.authStatus`, `skills.status`, and `doctor.memory.status`, the default agent directory and workspace behind auth, model-catalog, and doctor resolution, outbound channel bootstrap and queued-delivery recovery, unscoped main-session routing, Talk relay ownership, and first-run onboarding:
 
 ```json5
 {
@@ -41,15 +41,15 @@ An explicit request `agentId` always wins, followed by `systemAgent.agentId`, a 
 
 With `agents.ownership: "explicit"`, this setting also supplies the recorded default
 for operations that support default-agent selection, including the agent-list
-badge, unbound channel routing, unscoped Gateway reads, `aurotrone sessions`,
-`aurotrone hooks` status, and TUI startup. Doctor records the migrated default here
+badge, unbound channel routing, unscoped Gateway reads, `max sessions`,
+`max hooks` status, and TUI startup. Doctor records the migrated default here
 so these operations keep the same owner after restart. Explicit bindings, requests,
 and session-store owners take precedence. Use `--agent <id>` to select a different
-agent or `aurotrone sessions --all-agents` to inspect the whole fleet. Operations
-that require explicit selection, such as `aurotrone models`, keep that requirement.
+agent or `max sessions --all-agents` to inspect the whole fleet. Operations
+that require explicit selection, such as `max models`, keep that requirement.
 
 An ownerless multi-agent fleet has no default badge. Set a configured id with
-`aurotrone config set agents.defaults.systemAgent.agentId <id>`. A sole configured
+`max config set agents.defaults.systemAgent.agentId <id>`. A sole configured
 agent can still own unqualified Gateway session requests without a saved default
 designation. Ambient work
 without an owner fails with an actionable error, except queued-delivery recovery,
@@ -91,7 +91,7 @@ Compaction replaces older history with one checkpoint that has fixed sections, a
 - `keepRecentTokens`: how much of the most recent conversation stays verbatim after the checkpoint. Default: `20000`.
 - `timeoutSeconds`: how long a built-in compaction model request may go without progress. Each request start and each streamed output token refreshes the window, so a slow request that keeps streaming finishes while a silent one is aborted after one window. The complete compaction stops after 10 windows even if it keeps streaming. Plugin-owned compaction keeps one window unless the engine explicitly declares `"onProgress"` in `info.acceptedHostParams` and reports progress through the supplied callback. Default: `180`.
 - `postIndexSync`: post-compaction session-memory reindex mode. Default: `"async"`. Use `"await"` for strongest freshness, `"async"` for lower compaction latency, or `"off"` only when session-memory sync is handled elsewhere.
-- `maxActiveTranscriptBytes`: optional positive bytes or a size string such as `"20mb"`. Bounds history seeds for runtimes that start a fresh thread from Aurotrone history, such as [Codex app-server](/plugins/codex-harness/compaction), and narrows the history a direct API model receives after a [model switch or fallback](/concepts/model-failover). Unset or `0` disables it.
+- `maxActiveTranscriptBytes`: optional positive bytes or a size string such as `"20mb"`. Bounds history seeds for runtimes that start a fresh thread from Max history, such as [Codex app-server](/plugins/codex-harness/compaction), and narrows the history a direct API model receives after a [model switch or fallback](/concepts/model-failover). Unset or `0` disables it.
 - `notifyUser`: when `true`, sends brief notices when compaction starts and completes, and when a pre-compaction memory flush is exhausted so the reply continues in a degraded state. Default: `false`. A degraded-checkpoint warning is always shown, regardless of this setting.
 - `memoryFlush`: silent agentic turn before compaction to store durable memories. It uses the active session model and its normal fallback chain. `enabled` defaults to `true`; `softThresholdTokens` (default `4000`) runs the flush when context is that many tokens from the compaction threshold; `forceFlushTranscriptBytes` (default `"2mb"`, `0` disables) forces it when the model-visible history reaches that size even if token counters are stale. File-arm providers require writable workspace access; tools-arm providers do not.
 

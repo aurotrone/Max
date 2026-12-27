@@ -3,9 +3,9 @@ import Module, { createRequire } from "node:module";
 import path from "node:path";
 import { isMainThread, threadId } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_BENCH_PLUGIN_TRANSFORM_TRACE;
+const output = process.env.MAX_BENCH_PLUGIN_TRANSFORM_TRACE;
 if (!output || !path.isAbsolute(output)) {
-  throw new Error("Set AUROTRONE_BENCH_PLUGIN_TRANSFORM_TRACE to an absolute output file");
+  throw new Error("Set MAX_BENCH_PLUGIN_TRANSFORM_TRACE to an absolute output file");
 }
 // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply below preserves each requiring module as the receiver.
 const original = Module.prototype.require;

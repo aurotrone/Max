@@ -12,7 +12,7 @@ import {
   rewriteWorkspaceDependencyVersions,
   runPreparedRuntimePack,
 } from "../../scripts/ocm-npm-workspace-deps.mts";
-import { restorePrepackArtifacts } from "../../scripts/aurotrone-postpack.mjs";
+import { restorePrepackArtifacts } from "../../scripts/max-postpack.mjs";
 import { preparePackageChangelog } from "../../scripts/package-changelog.mjs";
 import { preparePackageDocsMap } from "../../scripts/package-docs-map.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -23,9 +23,9 @@ const adapterPath = fileURLToPath(
 const packageDocsMapPath = fileURLToPath(
   new URL("../../scripts/package-docs-map.mjs", import.meta.url),
 );
-const postpackPath = fileURLToPath(new URL("../../scripts/aurotrone-postpack.mjs", import.meta.url));
+const postpackPath = fileURLToPath(new URL("../../scripts/max-postpack.mjs", import.meta.url));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const runtimeProfile = { AUROTRONE_OCM_RUNTIME_BUILD_PROFILE: "sourcePerformance" };
+const runtimeProfile = { MAX_OCM_RUNTIME_BUILD_PROFILE: "sourcePerformance" };
 const installFlags = ["--omit=dev", "--no-save", "--package-lock=false"];
 const sourceChangelog = `# Changelog
 
@@ -57,7 +57,7 @@ function runNode(root: string, file: string, ...args: string[]) {
 
 function changelogFixture(prefix: string) {
   const root = tempDirs.make(prefix);
-  packageFixture(root, { name: "aurotrone", version: "2026.8.1" });
+  packageFixture(root, { name: "max", version: "2026.8.1" });
   writeFileSync(join(root, "CHANGELOG.md"), sourceChangelog);
   return root;
 }
@@ -68,7 +68,7 @@ it("allows Unreleased notes only for non-publishing pack commands", () => {
   expect(resolveNpmEnvironment(["pack", "--silent"], env)).toEqual({
     KEEP: "value",
     OCM_INTERNAL_NPM_BIN: adapterPath,
-    AUROTRONE_PREPACK_ALLOW_UNRELEASED_CHANGELOG: "1",
+    MAX_PREPACK_ALLOW_UNRELEASED_CHANGELOG: "1",
   });
 });
 
@@ -96,12 +96,12 @@ it("pins one timestamp and commit across the prepared runtime pack", () => {
   ).toMatchObject({
     KEEP: "value",
     GIT_COMMIT: "abcdef0123456789abcdef0123456789abcdef01",
-    AUROTRONE_BUILD_TIMESTAMP: "2026-07-11T12:34:56.000Z",
+    MAX_BUILD_TIMESTAMP: "2026-07-11T12:34:56.000Z",
   });
 });
 
 it("does not let a failed concurrent owner restore the active pack lifecycle", async () => {
-  const root = changelogFixture("aurotrone-ocm-pack-owner-");
+  const root = changelogFixture("max-ocm-pack-owner-");
   const mapPath = join(root, "docs", "docs_map.md");
   const receiptPath = join(root, ".artifacts", "package-docs-map", "receipt.json");
   const changelogBackupPath = join(
@@ -143,7 +143,7 @@ it("does not let a failed concurrent owner restore the active pack lifecycle", a
 });
 
 it("restores a prepared legacy source fixture through its changelog owner", () => {
-  const root = changelogFixture("aurotrone-ocm-historical-pack-");
+  const root = changelogFixture("max-ocm-historical-pack-");
   const scriptsDir = join(root, "scripts");
   mkdirSync(join(scriptsDir, "lib"), { recursive: true });
   for (const file of [
@@ -161,7 +161,7 @@ it("restores a prepared legacy source fixture through its changelog owner", () =
   }
   runNode(root, "scripts/package-changelog.mjs", "prepare");
   expect(readFileSync(join(root, "CHANGELOG.md"), "utf8")).not.toBe(sourceChangelog);
-  expect(existsSync(join(root, "scripts", "aurotrone-postpack.mjs"))).toBe(false);
+  expect(existsSync(join(root, "scripts", "max-postpack.mjs"))).toBe(false);
 
   restoreRuntimePack(process.env, root);
 
@@ -176,41 +176,41 @@ it("keeps normal npm commands unchanged", () => {
 });
 
 it("rejects package archives with an unconfigured workspace dependency", () => {
-  const packageJson = { dependencies: { "@aurotrone/normalization-core": "workspace:*" } };
+  const packageJson = { dependencies: { "@max/normalization-core": "workspace:*" } };
 
   expect(() => rewriteWorkspaceDependencyVersions(packageJson, [])).toThrow(
-    "package archive references unconfigured workspace dependency: @aurotrone/normalization-core",
+    "package archive references unconfigured workspace dependency: @max/normalization-core",
   );
 });
 
 it("installs a packed root with transitive local workspace dependencies", () => {
-  const root = tempDirs.make("aurotrone-ocm-adapter-test-");
+  const root = tempDirs.make("max-ocm-adapter-test-");
   const archiveRoot = join(root, "archive");
   const packagedRoot = join(archiveRoot, "package");
   const workspaceDir = join(root, "ai");
   const transitiveWorkspaceDir = join(root, "normalization-core");
   const installDir = join(root, "install");
-  const rootArchive = join(root, "aurotrone.tgz");
+  const rootArchive = join(root, "max.tgz");
   packageFixture(packagedRoot, {
-    name: "aurotrone",
-    dependencies: { "@aurotrone/ai": "workspace:*" },
+    name: "max",
+    dependencies: { "@max/ai": "workspace:*" },
     devDependencies: { chalk: "5.6.2" },
   });
-  workspaceFixture(workspaceDir, "@aurotrone/ai", "ready", {
-    "@aurotrone/normalization-core": "workspace:*",
+  workspaceFixture(workspaceDir, "@max/ai", "ready", {
+    "@max/normalization-core": "workspace:*",
   });
-  workspaceFixture(transitiveWorkspaceDir, "@aurotrone/normalization-core", "normalized");
+  workspaceFixture(transitiveWorkspaceDir, "@max/normalization-core", "normalized");
   execFileSync("tar", ["-czf", rootArchive, "-C", archiveRoot, "package"]);
 
   execFileSync(
     process.execPath,
-    [adapterPath, "install", "--prefix", "install", ...installFlags, "aurotrone.tgz"],
+    [adapterPath, "install", "--prefix", "install", ...installFlags, "max.tgz"],
     {
       cwd: root,
       env: {
         ...process.env,
-        AUROTRONE_OCM_REAL_NPM_BIN: process.platform === "win32" ? "npm.cmd" : "npm",
-        AUROTRONE_OCM_WORKSPACE_DEPENDENCY_DIRS: ["ai", "normalization-core"].join(delimiter),
+        MAX_OCM_REAL_NPM_BIN: process.platform === "win32" ? "npm.cmd" : "npm",
+        MAX_OCM_WORKSPACE_DEPENDENCY_DIRS: ["ai", "normalization-core"].join(delimiter),
         npm_config_audit: "false",
         npm_config_cache: join(root, "npm-cache"),
         npm_config_fund: "false",
@@ -222,9 +222,9 @@ it("installs a packed root with transitive local workspace dependencies", () => 
   expect(JSON.parse(readFileSync(join(installDir, "package.json"), "utf8")).private).toBe(true);
   const installed = (name: string) =>
     JSON.parse(readFileSync(join(installDir, "node_modules", name, "package.json"), "utf8"));
-  for (const name of ["aurotrone", "@aurotrone/ai", "@aurotrone/normalization-core"]) {
+  for (const name of ["max", "@max/ai", "@max/normalization-core"]) {
     expect(installed(name).version).toBe("1.0.0");
   }
-  expect(installed("@aurotrone/ai").dependencies["@aurotrone/normalization-core"]).toBe("1.0.0");
-  expect(installed("aurotrone").devDependencies.chalk).toBe("5.6.2");
+  expect(installed("@max/ai").dependencies["@max/normalization-core"]).toBe("1.0.0");
+  expect(installed("max").devDependencies.chalk).toBe("5.6.2");
 });

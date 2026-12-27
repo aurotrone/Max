@@ -13,7 +13,7 @@ import {
   persistSessionTranscriptTurn,
   upsertSessionEntryCore,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { READ_SCOPE } from "../../../../src/gateway/method-scopes.js";
 import { clearModelAuthStatusUsageCache } from "../../../../src/gateway/server-methods/models-auth-status-usage-cache.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
@@ -28,11 +28,11 @@ import {
 } from "../../../../src/gateway/test-helpers.listener.js";
 import { refreshCostUsageCacheForAgent } from "../../../../src/infra/session-cost-usage-aggregation.js";
 import { readSessionCostUsageRollupRows } from "../../../../src/infra/session-cost-usage-cache.test-support.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../../src/state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../../src/state/max-agent-db.paths.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../../src/test-utils/max-test-state.js";
 import { isolatedGatewayEnv } from "./gateway-recovery.test-support.js";
 
 const TEST_TIMEOUT_MS = 90_000;
@@ -58,10 +58,10 @@ const FIXTURE_USAGE = {
   },
 } as const;
 
-async function seedCompletedUsageSession(state: AurotroneTestState) {
+async function seedCompletedUsageSession(state: MaxTestState) {
   const agentId = "main";
   const storePath = path.join(state.sessionsDir(agentId), "sessions.json");
-  const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env: state.env });
+  const databasePath = resolveMaxAgentSqlitePath({ agentId, env: state.env });
   const sessionFile = formatSqliteSessionFileMarker({
     agentId,
     sessionId: FIXTURE_SESSION_ID,
@@ -134,7 +134,7 @@ it("projects usage and memory over authenticated RPC", { timeout: TEST_TIMEOUT_M
   const { port } = portClaim;
   let unstartedPortClaim: typeof portClaim | undefined = portClaim;
   const token = `gateway-usage-memory-${process.pid}-${process.env.VITEST_POOL_ID ?? "0"}`;
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "gateway-usage-memory-apis",
     env: isolatedGatewayEnv,
   });
@@ -154,7 +154,7 @@ it("projects usage and memory over authenticated RPC", { timeout: TEST_TIMEOUT_M
     session: {
       store: path.join(state.stateDir, "agents", "{agentId}", "sessions", "sessions.json"),
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
   let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
 

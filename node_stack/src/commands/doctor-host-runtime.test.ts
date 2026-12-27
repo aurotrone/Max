@@ -21,14 +21,14 @@ const mocks = vi.hoisted(() => ({
   repairLaunchAgentBootstrap: vi.fn(),
   note: vi.fn(),
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: mocks.root,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: mocks.root,
 }));
 vi.mock("../daemon/service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/service.js")>()),
   resolveGatewayService: () => ({
-    label: "aurotrone-gateway",
+    label: "max-gateway",
     readCommand: mocks.readCommand,
     install: mocks.install,
     restart: mocks.restart,
@@ -60,13 +60,13 @@ vi.mock("../infra/ports-inspect.js", async (importOriginal) => ({
 }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const ownerHint = "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.";
+const ownerHint = "Managed by Max.app. Update Max.app to update this Gateway.";
 async function hostRoot() {
-  const root = tempDirs.make("aurotrone-doctor-host-runtime-");
-  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  await fs.writeFile(path.join(root, "aurotrone.mjs"), "");
+  const root = tempDirs.make("max-doctor-host-runtime-");
+  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
+  await fs.writeFile(path.join(root, "max.mjs"), "");
   await fs.writeFile(
-    path.join(root, "aurotrone-install-owner.json"),
+    path.join(root, "max-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
   return root;
@@ -75,8 +75,8 @@ async function hostRoot() {
 function setHostService(root: string, running: boolean) {
   const command = {
     programArguments: running
-      ? ["/fixture/node", path.join(root, "aurotrone.mjs"), "gateway"]
-      : ["/app/bun", path.join(root, "aurotrone.mjs"), "gateway", "run"],
+      ? ["/fixture/node", path.join(root, "max.mjs"), "gateway"]
+      : ["/app/bun", path.join(root, "max.mjs"), "gateway", "run"],
     ...(!running ? { environment: {} } : {}),
   };
   mocks.readCommand.mockResolvedValue(command);

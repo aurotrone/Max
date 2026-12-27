@@ -1,33 +1,33 @@
-# Aurotrone docs i18n assets
+# Max docs i18n assets
 
 This folder stores translation config for the source docs repo.
 
 Generated locale trees and live translation memory now live in the publish repo:
 
-- repo: `aurotrone/docs`
-- local checkout: `~/path/to/aurotrone-docs`
+- repo: `max/docs`
+- local checkout: `~/path/to/max-docs`
 
 ## Source of truth
 
-- Aurotrone English docs are authored in `aurotrone/aurotrone` under `docs/`.
-- AuroHub English docs are authored in `aurotrone/aurohub` under `docs/` and mirrored into the publish repo's `docs/aurohub/` tree. Do not keep competing AuroHub pages in `aurotrone/aurotrone`; Aurotrone-specific integration guidance stays in the owning Aurotrone docs.
+- Max English docs are authored in `max/Max` under `docs/`.
+- AuroHub English docs are authored in `max/aurohub` under `docs/` and mirrored into the publish repo's `docs/aurohub/` tree. Do not keep competing AuroHub pages in `max/Max`; Max-specific integration guidance stays in the owning Max docs.
 - The source repo no longer keeps committed generated locale trees such as `docs/zh-CN/**`, `docs/zh-TW/**`, `docs/ja-JP/**`, `docs/es/**`, `docs/pt-BR/**`, `docs/ko/**`, `docs/de/**`, `docs/fr/**`, `docs/hi/**`, `docs/ar/**`, `docs/it/**`, `docs/vi/**`, `docs/nl/**`, `docs/fa/**`, `docs/ru/**`, `docs/tr/**`, `docs/uk/**`, `docs/id/**`, `docs/pl/**`, or `docs/th/**`.
 
 ## End-to-end flow
 
-Edit English docs in `aurotrone/aurotrone` and push to `main`. The sync, translation, and publish sequence is documented in [translation-workflow.md](translation-workflow.md). Keep that file as the single description of the pipeline.
+Edit English docs in `max/Max` and push to `main`. The sync, translation, and publish sequence is documented in [translation-workflow.md](translation-workflow.md). Keep that file as the single description of the pipeline.
 
 ## Why the split exists
 
 - Keep generated locale output out of the main product repo.
-- Assemble English sources and generated translations for the custom website owned by `aurotrone/docs`.
+- Assemble English sources and generated translations for the custom website owned by `max/docs`.
 
 ## Locale visibility
 
 - Control UI supports `en`, `zh-CN`, `zh-TW`, `pt-BR`, `de`, `es`, `ja-JP`, `ko`, `fr`, `hi`, `ar`, `it`, `vi`, `nl`, `fa`, `ru`, `tr`, `uk`, `id`, `pl`, `th`, and `sv`.
-- Docs translation workflows generate the same non-English locale set in `aurotrone/docs`, including Swedish (`sv`) once its first translation refresh completes.
+- Docs translation workflows generate the same non-English locale set in `max/docs`, including Swedish (`sv`) once its first translation refresh completes.
 - The custom docs website supports the generated locale set, including Thai (`th`) and Persian (`fa`).
-- Do not treat locale visibility in generated `docs/docs.json` as proof that translation artifacts exist. Verify each generated locale folder and its translation memory in `aurotrone/docs`.
+- Do not treat locale visibility in generated `docs/docs.json` as proof that translation artifacts exist. Verify each generated locale folder and its translation memory in `max/docs`.
 
 ## Files in this folder
 
@@ -80,7 +80,7 @@ that is absent, so the fallback is visible in the sync log.
 
 `cloneEnglishLanguageNav` in `scripts/docs-sync-publish.mjs` drops the `AuroHub`
 tab before it prefixes locale routes. Every locale sidebar therefore omits that
-tab and its pages. AuroHub English docs are authored in `aurotrone/aurohub` and
+tab and its pages. AuroHub English docs are authored in `max/aurohub` and
 are copied into the publish tree at publish time (`--aurohub-repo`), so most of
 them have no file in this repository and no locale translation to link to.
 
@@ -90,7 +90,7 @@ In this repo, generated locale TM files such as `docs/.i18n/zh-CN.tm.jsonl`, `do
 
 - `scripts/docs-i18n` still owns translation generation.
 - Translation rules are passed as Codex developer instructions; document text is user input, and repository `AGENTS.md` instructions are excluded from translation calls. Placeholder spelling and occurrence counts must match the input, even when the target language restructures comparisons or references.
-- Model selection comes from `AUROTRONE_DOCS_I18N_MODEL`; an optional `AUROTRONE_DOCS_I18N_FALLBACK_MODEL` is used only when the selected model is missing or unsupported. Each worker retains the fallback for its remaining translations. Authentication, quota, network, and generic service failures do not select a different model.
+- Model selection comes from `MAX_DOCS_I18N_MODEL`; an optional `MAX_DOCS_I18N_FALLBACK_MODEL` is used only when the selected model is missing or unsupported. Each worker retains the fallback for its remaining translations. Authentication, quota, network, and generic service failures do not select a different model.
 - Automated workflows inject model selections from repository secrets. Generated frontmatter, translation memory, cache keys, and failure logs omit model identifiers. Raw Codex diagnostics are not forwarded to workflow logs.
 - Doc mode writes `x-i18n.source_hash` into each translated page and requires current workflow and prompt versions before reusing it. Older workflow outputs are regenerated during incremental translation so retired metadata is removed.
 - The publish workflow precomputes a pending file list by comparing the current English source hash to the stored locale `x-i18n.source_hash`, and queues pages containing retired model/provider metadata for regeneration.
@@ -102,13 +102,13 @@ In this repo, generated locale TM files such as `docs/.i18n/zh-CN.tm.jsonl`, `do
 
 ## Operational notes
 
-- Sync metadata is written to `.aurotrone-sync/source.json` in the publish repo.
-- Source repo secret: `AUROTRONE_DOCS_SYNC_TOKEN`
-- Publish repo secret: `AUROTRONE_DOCS_I18N_OPENAI_API_KEY`
-- If locale output looks stale, check the `Translate All` workflow in `aurotrone/docs` first.
+- Sync metadata is written to `.max-sync/source.json` in the publish repo.
+- Source repo secret: `MAX_DOCS_SYNC_TOKEN`
+- Publish repo secret: `MAX_DOCS_I18N_OPENAI_API_KEY`
+- If locale output looks stale, check the `Translate All` workflow in `max/docs` first.
 
 ### Rejected translation diagnostics
 
-For an operator-approved, bounded diagnostic, set `AUROTRONE_DOCS_I18N_LOG_REJECTED_BODY=1` (the publish repo's reusable locale workflow exposes `log_rejected_body`). This opt-in logs rejected raw chunks at the placeholder-validation boundary, including the chunk ID, normalized masked input, returned translation, and error. It also logs failed leaf-fallback errors and rejected bodies at final-document validation. Validation and retry behavior stay unchanged.
+For an operator-approved, bounded diagnostic, set `MAX_DOCS_I18N_LOG_REJECTED_BODY=1` (the publish repo's reusable locale workflow exposes `log_rejected_body`). This opt-in logs rejected raw chunks at the placeholder-validation boundary, including the chunk ID, normalized masked input, returned translation, and error. It also logs failed leaf-fallback errors and rejected bodies at final-document validation. Validation and retry behavior stay unchanged.
 
 The chunk input/output are the Go translator boundary values, after its whitespace and input-wrapper handling, not raw provider transport bytes. Diagnostics can contain complete document text; limit the selected paths and attempts, retain the logs, and inspect them before sharing. Enabling the flag cannot recover responses from an earlier run.

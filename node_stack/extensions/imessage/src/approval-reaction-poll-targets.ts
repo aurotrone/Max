@@ -1,16 +1,16 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { readApprovalReactionDecisionList } from "aurotrone/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import { readApprovalReactionDecisionList } from "max/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "max/plugin-sdk/approval-reply-runtime";
 import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import {
   createPluginStateErrorReporter,
   type PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeConversationKey,
   type IMessageApprovalConversationKey,

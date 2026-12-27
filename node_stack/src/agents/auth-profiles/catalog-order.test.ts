@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createProviderApiKeyResolver,
   createProviderAuthResolver,
@@ -35,13 +35,13 @@ vi.mock("../../plugins/provider-runtime.js", () => ({
 const resolvers = [createProviderAuthResolver, createProviderApiKeyResolver];
 const first = "openai:profile-a";
 const second = "openai:profile-b";
-const authOrder = (provider: string, ids: string[]): AurotroneConfig => ({
+const authOrder = (provider: string, ids: string[]): MaxConfig => ({
   auth: { order: { [provider]: ids } },
 });
 const catalogConfig = (
   auth: "oauth" | "token",
   apiKey: ModelProviderConfig["apiKey"],
-): AurotroneConfig => ({
+): MaxConfig => ({
   models: {
     providers: { openai: { auth, apiKey, baseUrl: "https://api.openai.com/v1", models: [] } },
   },

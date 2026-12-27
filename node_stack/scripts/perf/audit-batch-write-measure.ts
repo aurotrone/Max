@@ -39,7 +39,7 @@ if (values.fixture) {
   mkdirSync(path.join(output, "state"));
   copyFileSync(
     path.resolve(values.fixture),
-    path.join(output, "state", "aurotrone.sqlite"),
+    path.join(output, "state", "max.sqlite"),
     constants.COPYFILE_FICLONE,
   );
 }
@@ -48,9 +48,9 @@ const probe = values["pager-extension"]
   : undefined;
 if (probe) {
   probe.loadExtension(path.resolve(values["pager-extension"]!));
-  probe.prepare("SELECT buf696_target(?, 1)").get(path.join(output, "state", "aurotrone.sqlite"));
+  probe.prepare("SELECT buf696_target(?, 1)").get(path.join(output, "state", "max.sqlite"));
 }
-Object.assign(process.env, { AUROTRONE_STATE_DIR: output, AUROTRONE_HOME: output });
+Object.assign(process.env, { MAX_STATE_DIR: output, MAX_HOME: output });
 const auditDir = fileURLToPath(new URL("../../src/audit/", import.meta.url));
 const sources: Record<string, string> = Object.fromEntries(
   [
@@ -93,18 +93,18 @@ const [
   fixture,
 ] = await Promise.all([
   import("../../src/audit/audit-event-writer.worker.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/audit/execution-identity.test-support.js"),
   import("../../src/audit/audit-event-writer.test-support.js"),
 ]);
 const now = Math.floor(Date.now() / 86_400_000) * 86_400_000;
-const database = state.openAurotroneStateDatabase({ env: process.env });
+const database = state.openMaxStateDatabase({ env: process.env });
 const context = {
   open: () => database,
   stateOptions: () => ({ path: database.path, env: process.env }),
 };
 if (!values.fixture) {
-  state.runAurotroneStateWriteTransaction(
+  state.runMaxStateWriteTransaction(
     ({ db }) => {
       db.prepare(
         "INSERT INTO audit_identity_keys (id, key_id, key, created_at) VALUES (1, ?, ?, ?)",
@@ -311,7 +311,7 @@ try {
   }
 } finally {
   inspector.disconnect();
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   probe?.prepare("SELECT buf696_restore()").get();
   probe?.close();
 }

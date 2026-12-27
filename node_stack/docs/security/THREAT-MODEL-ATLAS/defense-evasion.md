@@ -1,8 +1,8 @@
 ---
-summary: "Aurotrone defense evasion threats (AML.TA0007): T-EVADE-001, T-EVADE-002"
+summary: "Max defense evasion threats (AML.TA0007): T-EVADE-001, T-EVADE-002"
 title: "Defense evasion (AML.TA0007)"
 read_when:
-  - Reviewing defense evasion threats against an Aurotrone deployment
+  - Reviewing defense evasion threats against an Max deployment
   - Working on mitigations for T-EVADE-001, T-EVADE-002
 ---
 

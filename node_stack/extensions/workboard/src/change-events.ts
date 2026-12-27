@@ -1,10 +1,10 @@
-import type { WorkboardChange } from "@aurotrone/workboard-contract";
-import type { AurotronePluginService } from "../api.js";
+import type { WorkboardChange } from "@max/workboard-contract";
+import type { MaxPluginService } from "../api.js";
 import type { WorkboardStore } from "./store.js";
 
 export function createWorkboardChangeEventService(
   store: Pick<WorkboardStore, "ready" | "onChange" | "announceChangeEpoch">,
-): AurotronePluginService & { stop: () => Promise<void> } {
+): MaxPluginService & { stop: () => Promise<void> } {
   return {
     id: "workboard-change-events",
     async start(ctx) {

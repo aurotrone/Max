@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveSystemAgentConfiguredRouteFromConfig,
   type SystemAgentConfigSnapshot,
@@ -16,7 +16,7 @@ export async function completeSetupInference(
   const readSnapshot = (await import("../config/config.js")).readConfigFileSnapshot;
   const snapshot = await readSnapshot();
   if (!snapshot.exists) {
-    return { ok: false, status: "unavailable", error: "No Aurotrone config exists." };
+    return { ok: false, status: "unavailable", error: "No Max config exists." };
   }
   if (!snapshot.valid) {
     return { ok: false, status: "format", error: invalidSetupConfigError(snapshot) };
@@ -30,7 +30,7 @@ export async function completeSetupInference(
 
 export async function completeSetupInferenceConfig(
   params: SetupInferenceRequestParams & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     configSnapshot?: SystemAgentConfigSnapshot;
     prompt: string;
   },

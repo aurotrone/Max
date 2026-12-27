@@ -17,7 +17,7 @@ export function mapThinkingLevelForProvider(
     provider: model.provider,
     model: model.id,
     catalog: [model],
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     level,
   });
 }

@@ -6,8 +6,8 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 
 type Engine = "chromium" | "lightpanda" | "kitesurf";
 type Distribution = "chromium" | "chromium-headless-shell" | "lightpanda";
@@ -182,14 +182,14 @@ async function main() {
       };</script></body></html>`);
   });
   try {
-    // aurotrone-temp-dir: allow isolated CLI benchmark owns and removes its scratch tree
+    // max-temp-dir: allow isolated CLI benchmark owns and removes its scratch tree
     scratch = await fs.mkdtemp(
-      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-browser-bench-"),
+      path.join(resolvePreferredMaxTmpDir(), "max-browser-bench-"),
     );
     const scratchDir = scratch;
-    process.env.AUROTRONE_STATE_DIR = path.join(scratchDir, "state");
-    process.env.AUROTRONE_CONFIG_PATH = path.join(scratchDir, "aurotrone.json");
-    await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, "{}");
+    process.env.MAX_STATE_DIR = path.join(scratchDir, "state");
+    process.env.MAX_CONFIG_PATH = path.join(scratchDir, "max.json");
+    await fs.writeFile(process.env.MAX_CONFIG_PATH, "{}");
     const {
       resolveBrowserConfig,
       createBrowserRouteContext,
@@ -601,7 +601,7 @@ async function main() {
         memoryMethod:
           "Maximum sampled Linux /proc descendant-tree PSS/RSS, not a true peak; sampling attempts every 50 ms plus task boundaries. Excludes controller. Null for external engines and unsupported hosts. Controller RSS is a separate end-of-workload sample, not incremental overhead or a peak.",
         workload:
-          "Local synthetic form through Aurotrone routes, no LLM. One first task includes initial page open/attachment; each measured warm task includes navigation, default efficient AI snapshot (Lightpanda selects aria refs), typing, exactly one submission, wait and text extraction. Capability/session checks run after measurement.",
+          "Local synthetic form through Max routes, no LLM. One first task includes initial page open/attachment; each measured warm task includes navigation, default efficient AI snapshot (Lightpanda selects aria refs), typing, exactly one submission, wait and text extraction. Capability/session checks run after measurement.",
         engineOrder: runs.map((spec) => spec.engine),
         distributionOrder: runs.map((spec) => ("distribution" in spec ? spec.distribution : null)),
         results,

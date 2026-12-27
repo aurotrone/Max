@@ -1,7 +1,7 @@
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { ChannelProgressDraftCompositorSnapshot } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { ChannelProgressDraftCompositorSnapshot } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import { telegramPlugin } from "./channel.js";
 import { resetTelegramClientOptionsCacheForTests } from "./send.js";
@@ -10,13 +10,13 @@ import { useTelegramHttpFixture } from "./send.telegram-http.test-support.js";
 const fixture = useTelegramHttpFixture();
 const { requests } = fixture;
 const withEditState = (run: () => Promise<void>) =>
-  withAurotroneTestState({ prefix: "telegram-progress-edit-" }, async () => {
+  withMaxTestState({ prefix: "telegram-progress-edit-" }, async () => {
     resetTelegramClientOptionsCacheForTests();
     await run();
   });
 const edit = (
   params: Record<string, unknown>,
-  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"],
+  telegram: NonNullable<MaxConfig["channels"]>["telegram"],
   context: Partial<ChannelMessageActionContext> = {},
 ) =>
   telegramPlugin.actions?.handleAction?.({

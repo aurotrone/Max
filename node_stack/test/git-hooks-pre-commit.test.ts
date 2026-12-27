@@ -92,11 +92,11 @@ describe("git-hooks/pre-commit (integration)", () => {
   });
 
   it("formats with external private rules and then blocks their literals", () => {
-    const dir = makeTempRepoRoot(tempDirs, "aurotrone-pre-commit-normal-");
+    const dir = makeTempRepoRoot(tempDirs, "max-pre-commit-normal-");
     run(dir, "git", ["init", "-q", "--initial-branch=main"]);
     const fakeBinDir = installPreCommitFixture(dir);
     const logPath = installFormattingRecorder(dir);
-    const privateDir = makeTempRepoRoot(tempDirs, "aurotrone-private-rules-");
+    const privateDir = makeTempRepoRoot(tempDirs, "max-private-rules-");
     const privatePath = path.join(privateDir, "private rules.txt");
     copyFileSync(path.join(dir, rulePath), privatePath);
     unlinkSync(path.join(dir, rulePath));
@@ -391,7 +391,7 @@ describe("staged content guard", () => {
 describe("scripts/pre-commit/run-node-tool.sh", () => {
   function toolingFixture() {
     const dir = createContentGuardFixture(tempDirs);
-    const owner = makeTempRepoRoot(tempDirs, "aurotrone-hook-tooling-");
+    const owner = makeTempRepoRoot(tempDirs, "max-hook-tooling-");
     run(owner, "git", ["init", "-q", "--initial-branch=main"]);
     for (const root of [dir, owner]) {
       run(root, "git", ["remote", "add", "origin", "https://github.com/example/project.git"]);
@@ -425,7 +425,7 @@ if (process.argv.some(arg => arg.startsWith("--stdin-filepath="))) process.stdou
       dependency,
       cli,
       formatter,
-      env: { AUROTRONE_PR_TOOLING_ROOT: owner },
+      env: { MAX_PR_TOOLING_ROOT: owner },
     };
   }
 
@@ -436,8 +436,8 @@ if (process.argv.some(arg => arg.startsWith("--stdin-filepath="))) process.stdou
       let { dir } = fixture;
       const { owner, env } = fixture;
       if (selection === "config") {
-        run(dir, "git", ["config", "aurotrone.pr.toolingRoot", owner]);
-        env.AUROTRONE_PR_TOOLING_ROOT = "";
+        run(dir, "git", ["config", "max.pr.toolingRoot", owner]);
+        env.MAX_PR_TOOLING_ROOT = "";
       } else if (selection === "canonical") {
         run(owner, "git", ["add", "package.json"]);
         run(owner, "git", ["commit", "-qm", "tooling fixture"]);
@@ -445,9 +445,9 @@ if (process.argv.some(arg => arg.startsWith("--stdin-filepath="))) process.stdou
         run(owner, "git", ["worktree", "add", "--detach", dir, "HEAD"]);
         installPreCommitFixture(dir);
         rmSync(path.join(dir, "node_modules"), { recursive: true });
-        env.AUROTRONE_PR_TOOLING_ROOT = "";
+        env.MAX_PR_TOOLING_ROOT = "";
       } else {
-        run(dir, "git", ["config", "aurotrone.pr.toolingRoot", path.join(owner, "missing")]);
+        run(dir, "git", ["config", "max.pr.toolingRoot", path.join(owner, "missing")]);
       }
       const args = ["--write", "space name.ts", ":(exclude)literal.ts", "line\nbreak.ts"];
       run(dir, "/bin/bash", ["scripts/pre-commit/run-node-tool.sh", "oxfmt", ...args], {
@@ -497,15 +497,15 @@ if (process.argv.some(arg => arg.startsWith("--stdin-filepath="))) process.stdou
     } else if (kind === "sparse") {
       run(owner, "git", ["config", "core.sparseCheckout", "true"]);
     } else if (kind === "subdirectory") {
-      env.AUROTRONE_PR_TOOLING_ROOT = pkg;
+      env.MAX_PR_TOOLING_ROOT = pkg;
     } else if (kind === "escaped package") {
-      const outside = makeTempRepoRoot(tempDirs, "aurotrone-outside-formatter-");
+      const outside = makeTempRepoRoot(tempDirs, "max-outside-formatter-");
       rmSync(pkg, { recursive: true });
       symlinkSync(outside, pkg);
     } else if (kind === "broken binding") {
       write(binding, "binding.cjs", 'throw new Error("unusable native binding");');
     } else if (kind === "escaped dependency") {
-      const outside = makeTempRepoRoot(tempDirs, "aurotrone-outside-dependency-");
+      const outside = makeTempRepoRoot(tempDirs, "max-outside-dependency-");
       rmSync(dependency, { recursive: true });
       writeJson(outside, { name: "tinypool", version: "2.1.2", main: "index.cjs" });
       write(outside, "index.cjs", "module.exports = {};\n");
@@ -560,7 +560,7 @@ if (process.argv.some(arg => arg.startsWith("--stdin-filepath="))) process.stdou
   });
 
   it("reports missing dependencies without hydrating them", () => {
-    const dir = makeTempRepoRoot(tempDirs, "aurotrone-run-node-tool-");
+    const dir = makeTempRepoRoot(tempDirs, "max-run-node-tool-");
     installRunNodeToolFixture(dir);
     write(dir, "pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
 

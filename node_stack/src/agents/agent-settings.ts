@@ -1,5 +1,5 @@
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveEffectiveCompactionReserveTokens } from "./agent-compaction-constants.js";
 import type { SettingsManager } from "./sessions/settings-manager.js";
 
@@ -7,7 +7,7 @@ export const DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR = 20_000;
 
 export function applyAgentCompactionSettingsFromConfig(params: {
   settingsManager: SettingsManager;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   contextTokenBudget?: number;
 }): void {

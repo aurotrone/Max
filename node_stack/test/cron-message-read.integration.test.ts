@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { json as readJson } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, onTestFailed, onTestFinished, vi } from "vitest";
 import { persistAuthProfileBatch } from "../src/agents/auth-profiles/upsert-with-lock.js";
 import { refreshPreparedModelRuntimeSnapshots } from "../src/agents/prepared-model-runtime.js";
@@ -23,7 +23,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../src/config/config.js";
 import { replaceSessionEntry } from "../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import {
   getSuspensionVisibleCronTaskRunCount,
   waitForActiveCronTaskRuns,
@@ -41,9 +41,9 @@ import { acquireGatewayE2ePortBlock } from "../src/gateway/test-helpers.listener
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { buildAgentPeerSessionKey } from "../src/routing/session-key.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../src/state/max-state-db.js";
 import { withEnvAsync } from "../src/test-utils/env.js";
 import { createAccountOwnedScheduledJob } from "./helpers/cron/account-owned-scheduled-job.js";
 import { installScheduledMessageReadRuntime } from "./helpers/cron/message-read-runtime.js";
@@ -102,20 +102,20 @@ function expectMcpReply(response: McpResponse, isError = false) {
   expect(response.result?.isError).toBe(isError);
 }
 type Scenario = [
-  runtime: "claude-cli" | "aurotrone",
+  runtime: "claude-cli" | "max",
   action: "read" | "channel-info" | "channel-edit",
   creator: "trusted" | "account" | "native",
   disableBeforeResponse?: 200 | 429,
 ];
 const scenarios: Scenario[] = [
   ["claude-cli", "read", "trusted"],
-  ["aurotrone", "channel-info", "trusted"],
+  ["max", "channel-info", "trusted"],
   ["claude-cli", "channel-edit", "trusted"],
   ["claude-cli", "channel-edit", "trusted", 429],
   ["claude-cli", "channel-edit", "trusted", 200],
-  ["aurotrone", "channel-edit", "trusted"],
+  ["max", "channel-edit", "trusted"],
   ["claude-cli", "channel-info", "account"],
-  ["aurotrone", "read", "account"],
+  ["max", "read", "account"],
   ["claude-cli", "channel-edit", "native"],
 ];
 
@@ -133,7 +133,7 @@ const configPath = argument("--mcp-config");
 if (!process.argv.includes("--mcp-config") || !configPath) {
   throw new Error("The real CLI runner did not generate an MCP config.");
 }
-const server = JSON.parse(readFileSync(configPath, "utf8")).mcpServers.aurotrone;
+const server = JSON.parse(readFileSync(configPath, "utf8")).mcpServers.max;
 const url = new URL(server.url);
 if (url.hostname !== "127.0.0.1" || url.protocol !== "http:" || url.pathname !== "/mcp") {
   throw new Error("Expected the task-owned loopback MCP endpoint.");
@@ -163,7 +163,7 @@ const callTool = async (name, args) => {
   const response = once(input, "line");
   send({ type: "control_request", request_id: id, request: {
     subtype: "hook_callback", callback_id: preToolUse, tool_use_id: "tool-" + sequence,
-    input: { hook_event_name: "PreToolUse", cwd: process.cwd(), tool_name: "mcp__aurotrone__" + name, tool_input: args },
+    input: { hook_event_name: "PreToolUse", cwd: process.cwd(), tool_name: "mcp__max__" + name, tool_input: args },
   } });
   const [line] = await response;
   const frame = JSON.parse(line);
@@ -185,23 +185,23 @@ input.on("line", (line) => {
   } else if (message.type === "user") {
     void (async () => {
       const sessionId = message.session_id || argument("--session-id");
-      const createJob = process.env.AUROTRONE_SCHEDULED_CREATE_JOB;
+      const createJob = process.env.MAX_SCHEDULED_CREATE_JOB;
       if (!createJob) {
-        const gap = await fetch(process.env.AUROTRONE_SCHEDULED_READ_CLOCK_URL, { method: "POST" });
+        const gap = await fetch(process.env.MAX_SCHEDULED_READ_CLOCK_URL, { method: "POST" });
         if (!gap.ok) throw new Error("Could not advance the scheduled-read fixture clock.");
       }
       const listed = await rpc("tools/list");
       send({ type: "system", subtype: "init", session_id: sessionId, tools: [],
-        mcp_servers: [{ name: "aurotrone", status: "connected" }],
+        mcp_servers: [{ name: "max", status: "connected" }],
       });
       const reply = await callTool(createJob ? "${AUTOMATIONS_TOOL_NAME}" : "message",
         createJob
           ? { action: "add", job: JSON.parse(createJob) }
-          : JSON.parse(process.env.AUROTRONE_SCHEDULED_READ_ARGUMENTS),
+          : JSON.parse(process.env.MAX_SCHEDULED_READ_ARGUMENTS),
       );
       const followupArguments = createJob
         ? undefined
-        : process.env.AUROTRONE_SCHEDULED_MESSAGE_FOLLOWUP_ARGUMENTS;
+        : process.env.MAX_SCHEDULED_MESSAGE_FOLLOWUP_ARGUMENTS;
       const followupReply = followupArguments
         ? await callTool("message", JSON.parse(followupArguments))
         : undefined;
@@ -320,11 +320,11 @@ describe("scheduled message actions", () => {
       assertToolResult,
       assertToolSchema: assertAccountToolSchema,
     });
-    const isolatedHome = expectDefined(process.env.AUROTRONE_TEST_HOME, "isolated test HOME");
+    const isolatedHome = expectDefined(process.env.MAX_TEST_HOME, "isolated test HOME");
     const root = tempDirs.make("scheduled-message-read-", isolatedHome);
     const workspaceDir = path.join(root, "workspace");
     const stateDir = path.join(root, "state");
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const childPath = path.join(root, "claude.mjs");
     const teardown =
       <T>(phase: string, run: () => T) =>
@@ -363,18 +363,18 @@ describe("scheduled message actions", () => {
         await mkdir(workspaceDir, { recursive: true });
         await writeFile(childPath, `#!${process.execPath}\n${PROTOCOL_CHILD}`, { mode: 0o700 });
         for (const [key, value] of Object.entries({
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_AGENT_DIR: undefined,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_AGENT_DIR: undefined,
           CLAUDE_CONFIG_DIR: path.join(root, "claude-config"),
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_SKIP_CHANNELS: undefined,
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_GATEWAY_URL: undefined,
-          AUROTRONE_GATEWAY_TOKEN: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_SKIP_CHANNELS: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_GATEWAY_URL: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
         })) {
           vi.stubEnv(key, value);
         }
@@ -384,10 +384,10 @@ describe("scheduled message actions", () => {
         let unstartedGatewayPortClaim: typeof gatewayPortClaim | undefined = gatewayPortClaim;
         cleanup.push(() => unstartedGatewayPortClaim?.release());
         const gatewayToken = "synthetic-scheduled-read-gateway-token";
-        vi.stubEnv("AUROTRONE_SCHEDULED_READ_ARGUMENTS", JSON.stringify(actionParams));
-        vi.stubEnv("AUROTRONE_SCHEDULED_CREATE_JOB", undefined);
+        vi.stubEnv("MAX_SCHEDULED_READ_ARGUMENTS", JSON.stringify(actionParams));
+        vi.stubEnv("MAX_SCHEDULED_CREATE_JOB", undefined);
         vi.stubEnv(
-          "AUROTRONE_SCHEDULED_MESSAGE_FOLLOWUP_ARGUMENTS",
+          "MAX_SCHEDULED_MESSAGE_FOLLOWUP_ARGUMENTS",
           nativeCreator
             ? JSON.stringify({
                 action: "channel-edit",
@@ -408,8 +408,8 @@ describe("scheduled message actions", () => {
           vi.stubEnv(key, undefined);
         }
         cleanup.push(() => clearRuntimeConfigSnapshot());
-        cleanup.push(() => closeAurotroneStateDatabaseForTest());
-        cleanup.push(teardown("database close", () => closeAurotroneStateDatabaseAsync()));
+        cleanup.push(() => closeMaxStateDatabaseForTest());
+        cleanup.push(teardown("database close", () => closeMaxStateDatabaseAsync()));
 
         const provider = createServer((req, res) => {
           const work = (async () => {
@@ -422,7 +422,7 @@ describe("scheduled message actions", () => {
               return;
             }
             if (req.method === "POST" && url.pathname === "/v1/responses") {
-              expect(runtime).toBe("aurotrone");
+              expect(runtime).toBe("max");
               await embeddedModel.respond(req, res);
               return;
             }
@@ -496,13 +496,13 @@ describe("scheduled message actions", () => {
         });
         mark("provider listen");
         const providerOrigin = await listenLoopback(provider);
-        vi.stubEnv("AUROTRONE_SCHEDULED_READ_CLOCK_URL", `${providerOrigin}/scheduled-clock-gap`);
+        vi.stubEnv("MAX_SCHEDULED_READ_CLOCK_URL", `${providerOrigin}/scheduled-clock-gap`);
         const embedded = buildMockOpenAiResponsesProvider(`${providerOrigin}/v1`, embeddedModelId);
-        const selectedModelRef = runtime === "aurotrone" ? embedded.modelRef : modelRef;
-        const inferenceProvider = runtime === "aurotrone" ? embedded.providerId : "anthropic";
+        const selectedModelRef = runtime === "max" ? embedded.modelRef : modelRef;
+        const inferenceProvider = runtime === "max" ? embedded.providerId : "anthropic";
         const inferenceProfileId = `${inferenceProvider}:scheduled-message-read`;
-        const inferenceKey = runtime === "aurotrone" ? modelToken : "synthetic-unused-model-key";
-        const cfg: AurotroneConfig = {
+        const inferenceKey = runtime === "max" ? modelToken : "synthetic-unused-model-key";
+        const cfg: MaxConfig = {
           gateway: {
             mode: "local",
             port: gatewayPort,
@@ -520,7 +520,7 @@ describe("scheduled message actions", () => {
               models: {
                 [modelRef]: { agentRuntime: { id: "claude-cli" } },
                 [embedded.modelRef]: {
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   params: { transport: "sse", openaiWsWarmup: false },
                 },
               },
@@ -753,7 +753,7 @@ describe("scheduled message actions", () => {
             senderId: nativeRequesterId,
           });
           const producerReply = await withEnvAsync(
-            { AUROTRONE_SCHEDULED_CREATE_JOB: JSON.stringify(params) },
+            { MAX_SCHEDULED_CREATE_JOB: JSON.stringify(params) },
             () => getReplyFromConfig(creatorContext, { runId: "native-cron-creator" }),
           );
           for (const payload of Array.isArray(producerReply) ? producerReply : [producerReply]) {
@@ -781,8 +781,8 @@ describe("scheduled message actions", () => {
             accountId: creatorAccountId,
             sessionKey: creatorSessionKey,
             model: {
-              provider: runtime === "aurotrone" ? embedded.providerId : "anthropic",
-              model: runtime === "aurotrone" ? embedded.modelId : modelId,
+              provider: runtime === "max" ? embedded.providerId : "anthropic",
+              model: runtime === "max" ? embedded.modelId : modelId,
             },
             job: params,
           });

@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { AgentMessage } from "@max/agent-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   classifyToolPairingFacts,
   resolveLegacyToolResultId,

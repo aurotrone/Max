@@ -2,17 +2,17 @@ import { getEnvironmentData } from "node:worker_threads";
 import { Client } from "pg";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runDatabasePortTask } from "./port-command.worker.js";
 import { readPostgresPortCapabilities } from "./postgres-port-capabilities.js";
 import { workboardPortProvider } from "./workboard-port.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
-function preflight(postgres: NonNullable<AurotroneConfig["database"]>["postgres"]) {
-  const config: AurotroneConfig = { database: { engine: "postgres", postgres } };
+function preflight(postgres: NonNullable<MaxConfig["database"]>["postgres"]) {
+  const config: MaxConfig = { database: { engine: "postgres", postgres } };
   return runDatabasePortTask(
     { operation: "preflight", probe: false, config },
     { assertCurrent() {} },
@@ -33,7 +33,7 @@ it.each([
 });
 
 it("redacts unresolved connection SecretRefs", async () => {
-  const id = "AUROTRONE_PORT_TEST_UNRESOLVED_CONNECTION";
+  const id = "MAX_PORT_TEST_UNRESOLVED_CONNECTION";
   const secret = { source: "env" as const, provider: "default", id };
   const result = preflight({ connection: secret });
   await expect(result).rejects.toThrow("preflight:");
@@ -44,8 +44,8 @@ it.skipIf(!connection)(
   "preflights PostgreSQL while optional plugin artifacts are absent",
   async () => {
     const empty = tempDirs.make("port-preflight-empty-bundled-");
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", empty);
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", empty);
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
     await preflight({ connection: connection! });
   },
 );

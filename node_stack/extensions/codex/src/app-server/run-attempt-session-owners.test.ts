@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type DeleteScope = Parameters<
-  typeof import("aurotrone/plugin-sdk/session-store-runtime").deleteSessionEntry
+  typeof import("max/plugin-sdk/session-store-runtime").deleteSessionEntry
 >[0];
 
 const fixture = vi.hoisted(() => ({
@@ -12,8 +12,8 @@ const fixture = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Record session ownership without opening real session stores.
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => ({
-  resolveStorePath: () => `${process.env.AUROTRONE_STATE_DIR}/agents/main/sessions/sessions.json`,
+vi.mock("max/plugin-sdk/session-store-runtime", () => ({
+  resolveStorePath: () => `${process.env.MAX_STATE_DIR}/agents/main/sessions/sessions.json`,
   patchSessionEntry: async () => {},
   deleteSessionEntry: async (scope: DeleteScope) => {
     fixture.steps.push("delete");
@@ -22,7 +22,7 @@ vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => ({
 }));
 
 // mock-isolation: Control database drain failures and ordering without live database owners.
-vi.mock("aurotrone/plugin-sdk/sqlite-runtime-testing", () => ({
+vi.mock("max/plugin-sdk/sqlite-runtime-testing", () => ({
   withSessionHistoryBudgetSweepsForTest: async <T>(run: () => Promise<T>): Promise<T> => {
     try {
       return await run();
@@ -31,15 +31,15 @@ vi.mock("aurotrone/plugin-sdk/sqlite-runtime-testing", () => ({
       await fixture.drainMaintenance();
     }
   },
-  closeAurotroneAgentDatabasesAsync: async () => {
+  closeMaxAgentDatabasesAsync: async () => {
     fixture.steps.push("agent-drain");
     await fixture.drainAgents();
   },
-  closeAurotroneAgentDatabasesForTest: () => fixture.steps.push("agent-reset"),
-  closeAurotroneStateDatabaseAsync: async () => fixture.steps.push("shared-drain"),
+  closeMaxAgentDatabasesForTest: () => fixture.steps.push("agent-reset"),
+  closeMaxStateDatabaseAsync: async () => fixture.steps.push("shared-drain"),
 }));
 
-vi.mock("aurotrone/plugin-sdk/plugin-state-test-runtime", () => ({
+vi.mock("max/plugin-sdk/plugin-state-test-runtime", () => ({
   resetPluginStateStoreForTests: (options?: { closeDatabase?: boolean }) => {
     fixture.steps.push(options?.closeDatabase === false ? "plugin-policy-reset" : "plugin-reset");
   },
@@ -51,14 +51,14 @@ beforeEach(async () => {
   fixture.steps.length = fixture.deleted.length = 0;
   fixture.drainMaintenance.mockReset();
   fixture.drainAgents.mockReset();
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/original-state");
+  vi.stubEnv("MAX_STATE_DIR", "/synthetic/original-state");
   owners = await import("./run-attempt-session-owners.test-support.js");
 });
 
 afterEach(() => vi.unstubAllEnvs());
 
 const expectedOwner = {
-  env: { AUROTRONE_STATE_DIR: "/synthetic/original-state" },
+  env: { MAX_STATE_DIR: "/synthetic/original-state" },
   storePath: "/synthetic/original-state/agents/main/sessions/sessions.json",
   sessionKey: "agent:main:retained-session",
   expectedSessionId: "retained-session",
@@ -81,7 +81,7 @@ it("retains a seeded row when its background maintenance fails", async () => {
 it("retains the original seeded owner when an agent drain fails", async () => {
   await seed();
   fixture.steps.length = 0;
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/rebound-state");
+  vi.stubEnv("MAX_STATE_DIR", "/synthetic/rebound-state");
   const failure = new Error("synthetic agent drain failed");
   fixture.drainAgents.mockRejectedValue(failure);
   await expect(cleanup(true)).rejects.toBe(failure);

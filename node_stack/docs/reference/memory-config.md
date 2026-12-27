@@ -10,7 +10,7 @@ read_when:
   - You see a memory file-watching pressure warning
 ---
 
-This page lists every configuration knob for Aurotrone memory search. For conceptual overviews, see:
+This page lists every configuration knob for Max memory search. For conceptual overviews, see:
 
 <CardGroup cols={2}>
   <Card title="Memory overview" href="/concepts/memory">
@@ -27,7 +27,7 @@ This page lists every configuration knob for Aurotrone memory search. For concep
   </Card>
 </CardGroup>
 
-In `aurotrone.json`, `memory` holds shared settings. `agents.entries.*.memory.search` overrides `memory.search`; switching providers uses the new provider's model defaults.
+In `max.json`, `memory` holds shared settings. `agents.entries.*.memory.search` overrides `memory.search`; switching providers uses the new provider's model defaults.
 
 <Note>
 For the recommended personal-agent workflow, use
@@ -72,10 +72,10 @@ override. Any configured DM isolation defaults it off. An explicit `true` or
 `false` always wins. Enabling it implies session transcript indexing and adds
 `sessions` to the agent's resolved memory sources.
 
-Aurotrone's built-in memory provider supports this protected path. Alternate memory providers can keep using their own
+Max's built-in memory provider supports this protected path. Alternate memory providers can keep using their own
 recall hooks and advanced Active Memory tools, but this setting is skipped
 unless the current provider supports protected private transcript recall.
-`aurotrone doctor` reports an unsupported provider or an explicit Active Memory
+`max doctor` reports an unsupported provider or an explicit Active Memory
 `toolsAllow` list that omits `memory_search`.
 
 The retrieval boundary is narrower than general session search:
@@ -96,7 +96,7 @@ reply.
 
 ## Provider selection
 
-Use `aurotrone configure --section memory` for optional interactive provider/model
+Use `max configure --section memory` for optional interactive provider/model
 and credential setup. Local guided and classic onboarding offer the same step.
 The selected cloud or local HTTP route must return a valid vector for synthetic text before
 you can save it. Existing settings and per-agent overrides survive skipping or
@@ -112,7 +112,7 @@ models; see [interactive memory setup](/cli/configure#memory-section).
 | `model`    | `string`  | provider default | Embedding model name                                                                                                                                                                                                                                            |
 | `fallback` | `string`  | `"none"`         | Fallback adapter ID when the primary fails                                                                                                                                                                                                                      |
 
-When `provider` is not set, Aurotrone uses OpenAI embeddings. Set `provider`
+When `provider` is not set, Max uses OpenAI embeddings. Set `provider`
 explicitly to select another [embedding provider](/concepts/memory-builtin#supported-embedding-providers)
 or an OpenAI-compatible `/v1/embeddings` endpoint.
 Legacy configs that still say `provider: "auto"` resolve to `openai`.
@@ -133,8 +133,8 @@ rebuild of the configured corpus before serving results. This can re-embed
 content and incur provider costs.
 Other identity mismatches pause vector search and report a warning instead of
 automatically re-embedding everything. Inspect the index with
-`aurotrone memory status --index --agent <id>` or rebuild when ready with
-`aurotrone memory index --force --agent <id>`.
+`max memory status --index --agent <id>` or rebuild when ready with
+`max memory index --force --agent <id>`.
 </Warning>
 
 If an outage activates a fallback that cannot read the existing index, later
@@ -164,7 +164,7 @@ to Azure OpenAI and Azure AI Foundry hosts move that header into the URL query;
 an existing non-empty `api-version` query value takes precedence. Other
 OpenAI-compatible hosts keep the configured header unchanged.
 
-`memory.search.provider` can point at a custom `models.providers.<id>` entry for memory-specific provider adapters such as `ollama`, or for OpenAI-compatible model APIs such as `openai-responses` / `openai-completions`. Aurotrone resolves that provider's `api` owner for the embedding adapter while preserving the custom provider id for endpoint, auth, and model-prefix handling. This lets multi-GPU or multi-host setups dedicate memory embeddings to a specific local endpoint:
+`memory.search.provider` can point at a custom `models.providers.<id>` entry for memory-specific provider adapters such as `ollama`, or for OpenAI-compatible model APIs such as `openai-responses` / `openai-completions`. Max resolves that provider's `api` owner for the embedding adapter while preserving the custom provider id for endpoint, auth, and model-prefix handling. This lets multi-GPU or multi-host setups dedicate memory embeddings to a specific local endpoint:
 
 ```json5
 {
@@ -204,14 +204,14 @@ Remote embedding authentication depends on the provider. Bedrock uses the AWS SD
 | Voyage         | `VOYAGE_API_KEY`                                    | `models.providers.voyage.apiKey`    |
 
 For custom OpenAI-compatible providers, `models.providers.<id>.apiKey` can name
-an API-key or bearer-token profile saved with [`aurotrone models auth`](/cli/models#auth-profiles),
+an API-key or bearer-token profile saved with [`max models auth`](/cli/models#auth-profiles),
 such as `my-embeddings:default`. Literal keys keep their configured value even
 when other profiles are saved for the provider. Empty keys do not select a saved profile.
 
 <Note>
 OpenAI embeddings can use a stored Codex OAuth profile when the account grants
 embedding access. The separate Sign in with ChatGPT token-sharing grant does not
-authorize embeddings. Run `aurotrone memory status --deep` to check your account.
+authorize embeddings. Run `max memory status --deep` to check your account.
 </Note>
 
 ---
@@ -274,7 +274,7 @@ authentication.
 
 Set `memory.search.queryInstruction` when your embedding model requires a text
 prefix for retrieval queries, especially when a local server exposes the model
-under an alias that Aurotrone cannot recognize:
+under an alias that Max cannot recognize:
 
 ```json5
 {
@@ -290,7 +290,7 @@ under an alias that Aurotrone cannot recognize:
 ```
 
 The instruction is prepended literally to query text. Include any required
-spaces or newlines; Aurotrone does not trim it, add a separator, or expand
+spaces or newlines; Max does not trim it, add a separator, or expand
 placeholders. This changes query embeddings only. Document text, stored
 embeddings, and index identity stay unchanged, so changing the instruction does
 not require reindexing. The `queryInputType` setting is separate: it sends an
@@ -305,7 +305,7 @@ an inherited instruction.
 
 ## Query and document prefixes
 
-Aurotrone automatically formats text for EmbeddingGemma and the Nemotron-3-Embed
+Max automatically formats text for EmbeddingGemma and the Nemotron-3-Embed
 and Nemotron-3.5-Embed families when their model names are recognizable. NVIDIA's
 [Nemotron-3 model card](https://huggingface.co/nvidia/Nemotron-3-Embed-8B-BF16#usage)
 and [Nemotron-3.5 saved prompts](https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16/blob/main/config_sentence_transformers.json)
@@ -327,7 +327,7 @@ runs under an alias or needs a different text format:
 }
 ```
 
-Both strings are required. Aurotrone prepends them literally, preserving spaces
+Both strings are required. Max prepends them literally, preserving spaces
 and newlines without adding a separator. An empty string selects raw text and
 disables automatic formatting for that side. A non-empty `queryInstruction`
 still takes precedence over `inputFormat.query`. A per-agent `inputFormat`
@@ -335,7 +335,7 @@ replaces the complete inherited pair.
 
 Setting or changing the explicit document prefix changes the index and embedding-cache
 identity, including an empty prefix that disables provider formatting. Existing indexes pause semantic search until you run
-`aurotrone memory index --force`; vectors from the previous format are not reused.
+`max memory index --force`; vectors from the previous format are not reused.
 Built-in model-format upgrades rebuild affected indexes automatically once.
 Changing only the query prefix does not require reindexing.
 
@@ -351,8 +351,8 @@ The old index cannot establish whether an alias changed before that first
 observation; reset memory before indexing if it did.
 An already-open provider must reopen to detect an alias's new target. If the
 server does not expose tags or a digest, as with some embedding-only proxies,
-Aurotrone retains the configured model and endpoint identity. Run
-`aurotrone memory reset` after retargeting an alias on those servers, then index
+Max retains the configured model and endpoint identity. Run
+`max memory reset` after retargeting an alias on those servers, then index
 again to avoid reusing vectors from the previous model.
 Connection failures, timeouts, and server errors from `/api/tags` instead report
 Ollama as unavailable; they do not change the index identity. Only HTTP 404/405
@@ -377,7 +377,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     migration to the stable model.
 
     <Warning>
-    Changing model or `outputDimensionality` changes the index identity. Aurotrone
+    Changing model or `outputDimensionality` changes the index identity. Max
     pauses vector search until you explicitly rebuild the memory index.
 
     Upgrading any existing configuration that already uses
@@ -390,8 +390,8 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     default `gemini-embedding-001` keeps its existing identity when this setting
     is absent; an explicitly configured value that 2026.8.1 no longer ignores
     also changes the identity. For either path, check the affected agent with
-    `aurotrone memory status --deep --agent <id>`, then rebuild when ready with
-    `aurotrone memory index --force --agent <id>`.
+    `max memory status --deep --agent <id>`, then rebuild when ready with
+    `max memory index --force --agent <id>`.
     </Warning>
 
   </Accordion>
@@ -444,15 +444,15 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     }
     ```
 
-    These endpoints must return vectors of the requested size. Otherwise Aurotrone fails with `expected <requested> dimensions, got <returned>` without storing them, retrying, or splitting the batch. If the server ignores `dimensions`, omit the setting for native vectors or use a runtime that honors it. The `local` and `ollama` providers truncate and L2-normalize native vectors instead. Use a model that supports this projection; requests above its native size fail.
+    These endpoints must return vectors of the requested size. Otherwise Max fails with `expected <requested> dimensions, got <returned>` without storing them, retrying, or splitting the batch. If the server ignores `dimensions`, omit the setting for native vectors or use a runtime that honors it. The `local` and `ollama` providers truncate and L2-normalize native vectors instead. Use a model that supports this projection; requests above its native size fail.
 
-    The `lmstudio` provider warns at initialization and keeps native vectors; changing or removing the setting needs no rebuild. For providers that apply `outputDimensionality`, it changes index identity: rebuild with `aurotrone memory index --force --agent <id>` after changing or removing it. Also rebuild managed-local indexes that kept native vectors despite this setting.
+    The `lmstudio` provider warns at initialization and keeps native vectors; changing or removing the setting needs no rebuild. For providers that apply `outputDimensionality`, it changes index identity: rebuild with `max memory index --force --agent <id>` after changing or removing it. Also rebuild managed-local indexes that kept native vectors despite this setting.
 
   </Accordion>
   <Accordion title="Bedrock">
     ### Bedrock embedding config
 
-    Bedrock uses the AWS SDK default credential chain plus an Aurotrone-checked bearer token, so no API keys are stored in config. If Aurotrone runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
+    Bedrock uses the AWS SDK default credential chain plus an Max-checked bearer token, so no API keys are stored in config. If Max runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
 
     ```json5
     {
@@ -492,7 +492,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
 
     **Region** follows `memory.search.remote.baseUrl`, `models.providers.amazon-bedrock.baseUrl`, `AWS_REGION`, `AWS_DEFAULT_REGION`, then `us-east-1`.
 
-    **Authentication:** Aurotrone checks for `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` or `AWS_BEARER_TOKEN_BEDROCK` first, then falls through to the standard AWS SDK default credential provider chain:
+    **Authentication:** Max checks for `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` or `AWS_BEARER_TOKEN_BEDROCK` first, then falls through to the standard AWS SDK default credential provider chain:
 
     1. Environment variables (`AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY`), unless `AWS_PROFILE` is also set
     2. SSO (only when SSO fields are configured)
@@ -524,7 +524,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     | `local.modelPath` | `string` | auto-downloaded | Path to GGUF model file |
 
     Install the official [llama.cpp provider](/plugins/llama-cpp), then choose llama.cpp once in
-    interactive setup. Aurotrone installs a pinned, verified `llama-server` and
+    interactive setup. Max installs a pinned, verified `llama-server` and
     writes its loopback `localService` configuration. Fresh setup saves the default
     model explicitly:
     `embeddinggemma-2-Q8_0.gguf` (~0.3 GB, auto-downloaded, text-only).
@@ -536,11 +536,11 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     Use the standalone CLI to verify the same provider path the Gateway uses:
 
     ```bash
-    aurotrone memory status --deep --agent main
-    aurotrone memory index --force --agent main
+    max memory status --deep --agent main
+    max memory index --force --agent main
     ```
 
-    Cache placement is provider-owned. `aurotrone memory status --deep` reports
+    Cache placement is provider-owned. `max memory status --deep` reports
     server build, model path, capability, and endpoint facts observed from the
     managed server after it has handled an embedding request.
 
@@ -554,7 +554,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
 ## Indexing behavior
 
 Memory engines own synchronization, batching, watch, and post-compaction
-indexing heuristics. Aurotrone keeps these behaviors enabled with maintained
+indexing heuristics. Max keeps these behaviors enabled with maintained
 defaults rather than exposing per-install timing switches.
 
 ### File-watcher pressure
@@ -577,8 +577,8 @@ insufficient, review file-watch and open-file limits on the Gateway host. There 
 `memory.search.sync.watch` setting.
 
 After changes, restart the Gateway. To refresh the affected index, run
-`aurotrone memory index --force --agent <id>` on the Gateway host using its profile
-and environment, including any `AUROTRONE_STATE_DIR` or `AUROTRONE_CONFIG_PATH`
+`max memory index --force --agent <id>` on the Gateway host using its profile
+and environment, including any `MAX_STATE_DIR` or `MAX_CONFIG_PATH`
 overrides. Use the affected agent's ID; the command printed in the warning includes
 it and the active profile or container hint. See [memory index](/cli/memory#memory-index).
 
@@ -652,7 +652,7 @@ file entries are indexed exactly. Wildcards do not implicitly include dotfiles o
 directories: use an explicit dot pattern such as `.*.md` or `.notes/**/*.md` to include them.
 Brace alternatives and extglobs are supported. Entries with the same resolved directory share
 one scan, and scans skip subdirectories that their patterns can prove irrelevant. The builtin
-engine skips symlinks. When a configured root is a symlink, `aurotrone memory status` names the
+engine skips symlinks. When a configured root is a symlink, `max memory status` names the
 skipped root in text and JSON output and recommends
 configuring its resolved absolute directory instead.
 
@@ -678,17 +678,17 @@ ignored, and a trailing `/` covers the whole directory (`memory/archive/` equals
 Changing this list changes the index scope: the next memory search or sync rebuilds the index
 automatically and drops rows for excluded files, which can re-embed content (see the warning under
 [Provider selection](/reference/memory-config#provider-selection)).
-`aurotrone memory index --agent <id>` rebuilds on demand. Exclusions apply to search indexing and
+`max memory index --agent <id>` rebuilds on demand. Exclusions apply to search indexing and
 file watching only: they do not delete source files or block `memory_get` reads.
 
 For shared notes, keep each workspace's `memory/` directory local and add the shared directory's
 resolved filesystem path to `extraPaths`. This setting indexes notes; it does not authorize legacy host-event
 migration through a symlink.
 
-If `aurotrone doctor --fix` reports an unsafe Memory Core host-event source, check the named path and
+If `max doctor --fix` reports an unsafe Memory Core host-event source, check the named path and
 permissions. Back up the legacy journal before replacing any symlink. To import ordinary recall events, preserve its
 contents at `memory/.dreams/events.jsonl` as a regular file under regular directories inside the intended
-workspace, then rerun `aurotrone doctor --fix`. Doctor skips retired Dreaming events and leaves rejected sources untouched. A symlink to
+workspace, then rerun `max doctor --fix`. Doctor skips retired Dreaming events and leaves rejected sources untouched. A symlink to
 the workspace root itself is supported. Symlinks below that root are refused when a legacy event
 source, import claim, or migrated archive is present; directories without those sources need no repair.
 
@@ -722,7 +722,7 @@ memory search rejects an embedding model that cannot embed every configured
 modality and leaves the existing index unchanged.
 
 Set `memory.search.multimodal.allowPartial` to `true` to index the supported
-subset, or only Markdown if the model supports no media. `aurotrone memory status`
+subset, or only Markdown if the model supports no media. `max memory status`
 shows unsupported modalities under **Skipped media**. Rebuilding then removes
 their entries from the index, not the original files.
 
@@ -764,7 +764,7 @@ more batches."), fall back to halving the rejected batch. Successful slices
 retain their input order and cache entries. A single input that still exceeds a
 per-input limit fails the pass and is reported.
 
-If an ordinary indexing request reaches its embedding watchdog timeout, Aurotrone
+If an ordinary indexing request reaches its embedding watchdog timeout, Max
 halves the batch instead of resending the same request. Smaller successful slices
 retain their input order and cache entries. A single input that still times out
 fails the pass and is reported. Provider-owned timeout budgets stay unchanged.
@@ -789,15 +789,15 @@ Session indexing is opt-in and runs asynchronously. Results can be slightly stal
 Requesting `"sessions"` in `sources` does not enable transcript indexing by
 itself. Set `memory.search.experimental.sessionMemory: true` to index sessions,
 or enable `memory.search.rememberAcrossConversations` for private
-cross-conversation recall. `aurotrone memory status` and `aurotrone doctor` report
+cross-conversation recall. `max memory status` and `max doctor` report
 when an explicit `"sessions"` source is excluded by this gate.
-This informational Doctor note does not fail `aurotrone doctor --lint`.
+This informational Doctor note does not fail `max doctor --lint`.
 
 Internal dreaming-narrative, cron, and heartbeat session transcripts are not
 indexed, including retained compressed narrative archives whose live session
 metadata is gone. They may quote fragments from user conversations but are not
 searchable memory sources. Sessions purged with
-[`aurotrone memory forget`](/cli/memory#memory-forget) are also durably excluded,
+[`max memory forget`](/cli/memory#memory-forget) are also durably excluded,
 even though their source transcripts remain in the session store. A forced
 reindex removes stale transcript records without readmitting either group.
 Ordinary user-session transcripts, including retained, reset, and
@@ -811,7 +811,7 @@ both `memory` and `sessions`, resulting in overlapping search results and
 additional embedding work. For hook-only recall, set `sources: ["memory"]` and
 `rememberAcrossConversations: false`; `sources` alone is insufficient because
 cross-conversation recall automatically adds `sessions`. For full-transcript
-recall instead, run `aurotrone hooks disable session-memory`. Enable both only
+recall instead, run `max hooks disable session-memory`. Enable both only
 when you intentionally want both representations.
 </Note>
 
@@ -833,7 +833,7 @@ separate runtime-only authorization limited to same-agent private
 transcripts during the bounded Active Memory pass.
 
 An explicit `memory_search` request for the `sessions` corpus requires session
-search to be enabled for that agent. If it is unavailable, Aurotrone explains
+search to be enabled for that agent. If it is unavailable, Max explains
 how to enable session indexing instead of silently searching memory files.
 
 The examples below place these settings under top-level `memory.search`. You can also
@@ -866,16 +866,16 @@ default `all`:
 | `store.vector.enabled`       | `boolean` | `true`  | Use sqlite-vec for vector queries |
 | `store.vector.extensionPath` | `string`  | bundled | Override sqlite-vec path          |
 
-For Bun on macOS, install Homebrew SQLite to enable extension loading; see [Bun SQLite setup](/install/bun-compatibility#sqlite-library-selection) for automatic discovery and the `AUROTRONE_SQLITE_LIBRARY` library override.
+For Bun on macOS, install Homebrew SQLite to enable extension loading; see [Bun SQLite setup](/install/bun-compatibility#sqlite-library-selection) for automatic discovery and the `MAX_SQLITE_LIBRARY` library override.
 
-When sqlite-vec is unavailable, Aurotrone falls back to in-process cosine similarity automatically.
+When sqlite-vec is unavailable, Max falls back to in-process cosine similarity automatically.
 
 ---
 
 ## Index storage
 
-Built-in memory indexes live in each agent's Aurotrone SQLite database at
-`agents/<agentId>/agent/aurotrone-agent.sqlite`.
+Built-in memory indexes live in each agent's Max SQLite database at
+`agents/<agentId>/agent/max-agent.sqlite`.
 
 | Key                   | Type     | Default     | Description                               |
 | --------------------- | -------- | ----------- | ----------------------------------------- |

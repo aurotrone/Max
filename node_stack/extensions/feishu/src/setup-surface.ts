@@ -1,4 +1,4 @@
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   DEFAULT_ACCOUNT_ID,
   formatDocsLink,
@@ -11,10 +11,10 @@ import {
   createSetupTranslator,
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
-  type AurotroneConfig,
+  type MaxConfig,
   type SecretInput,
-} from "aurotrone/plugin-sdk/setup";
-import { normalizeOptionalString as normalizeString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup";
+import { normalizeOptionalString as normalizeString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultFeishuAccountId, resolveFeishuAccount } from "./accounts.js";
 import type { AppRegistrationResult } from "./app-registration.js";
 import type { FeishuConfig, FeishuDomain } from "./types.js";
@@ -25,7 +25,7 @@ const channel = "feishu" as const;
 const SCAN_TO_CREATE_TP = "ob_cli_app";
 const FEISHU_SETUP_FLOW_KEY = "_flow";
 
-function isFeishuConfigured(cfg: AurotroneConfig): boolean {
+function isFeishuConfigured(cfg: MaxConfig): boolean {
   const feishuCfg = cfg.channels?.feishu as FeishuConfig | undefined;
 
   const isAppIdConfigured = (value: unknown): boolean => {
@@ -57,10 +57,10 @@ function isFeishuConfigured(cfg: AurotroneConfig): boolean {
 }
 
 function patchFeishuConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   patch: Record<string, unknown>,
-): AurotroneConfig {
+): MaxConfig {
   return patchScopedAccountConfig({
     cfg,
     channelKey: channel,
@@ -69,7 +69,7 @@ function patchFeishuConfig(
   });
 }
 
-function resolveFeishuSetupAccount(cfg: AurotroneConfig, requestedAccountId?: string | null) {
+function resolveFeishuSetupAccount(cfg: MaxConfig, requestedAccountId?: string | null) {
   const accountId = requestedAccountId ?? resolveDefaultFeishuAccountId(cfg);
   const feishuCfg = cfg.channels?.feishu as FeishuConfig | undefined;
   const account = accountId === DEFAULT_ACCOUNT_ID ? undefined : feishuCfg?.accounts?.[accountId];
@@ -83,10 +83,10 @@ function resolveFeishuSetupAccount(cfg: AurotroneConfig, requestedAccountId?: st
 }
 
 async function promptFeishuAllowFrom(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   prompter: Parameters<NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>>[0]["prompter"];
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const account = resolveFeishuSetupAccount(params.cfg, params.accountId);
   const existingAllowFrom = account.config.allowFrom ?? [];
   await params.prompter.note(
@@ -182,10 +182,10 @@ async function runScanToCreate(
 }
 
 async function runNewAppFlow(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: WizardPrompter;
   options: Parameters<NonNullable<ChannelSetupWizard["finalize"]>>[0]["options"];
-}): Promise<{ cfg: AurotroneConfig }> {
+}): Promise<{ cfg: MaxConfig }> {
   const { prompter, options } = params;
   let next = params.cfg;
 
@@ -290,10 +290,10 @@ async function runNewAppFlow(params: {
 }
 
 async function runEditFlow(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: WizardPrompter;
   options: Parameters<NonNullable<ChannelSetupWizard["finalize"]>>[0]["options"];
-}): Promise<{ cfg: AurotroneConfig }> {
+}): Promise<{ cfg: MaxConfig }> {
   const { cfg, prompter, options } = params;
   const feishuCfg = cfg.channels?.feishu as FeishuConfig | undefined;
 
@@ -341,9 +341,9 @@ async function runEditFlow(params: {
 }
 
 export async function runFeishuLogin(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: WizardPrompter;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { cfg, prompter } = params;
   const runFlow = isFeishuConfigured(cfg) ? runEditFlow : runNewAppFlow;
   const result = await runFlow({ cfg, prompter, options: {} });

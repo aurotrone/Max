@@ -1,4 +1,4 @@
-import { expectDefined, stableStringify } from "@aurotrone/normalization-core";
+import { expectDefined, stableStringify } from "@max/normalization-core";
 import { isRecord } from "../utils.js";
 import { readSourceConfigSnapshot, readSourceConfigSnapshotForWrite } from "./io.js";
 import { canonicalizeConfiguredMcpServer } from "./mcp-config-normalize.js";
@@ -8,7 +8,7 @@ import { REDACTED_SENTINEL, redactConfigObject, restoreRedactedValues } from "./
 import { hasManagedRuntimeConfigWriteOwner } from "./runtime-snapshot.js";
 import { buildConfigSchemaCore } from "./schema.js";
 import type { McpServerToolFilterConfig } from "./types.mcp.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 
 type ConfigMcpServers = Record<string, Record<string, unknown>>;
@@ -19,7 +19,7 @@ type McpArgvRestoreResult =
 
 type ConfigMcpSuccess = {
   path: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   mcpServers: ConfigMcpServers;
 };
 type ConfigMcpReadSuccess = ConfigMcpSuccess &
@@ -44,7 +44,7 @@ type McpConfigMutationHook = (mutation: McpConfigMutation) => Promise<void>;
 type McpConfigWriteAuthority = {
   assertCurrent?: () => void;
   assertCurrentAsync?: () => Promise<void>;
-  commit?: (change: { previous: AurotroneConfig; next: AurotroneConfig }) => Promise<unknown>;
+  commit?: (change: { previous: MaxConfig; next: MaxConfig }) => Promise<unknown>;
 };
 
 function normalizeToolSelectionList(value: readonly string[] | undefined): string[] | undefined {
@@ -264,7 +264,7 @@ async function mutateConfiguredMcpServer(
       error: `Config invalid after MCP ${errorLabel} (${issue.path}: ${issue.message}).`,
     };
   }
-  let committedConfig: AurotroneConfig;
+  let committedConfig: MaxConfig;
   if (params.commit) {
     await params.commit({ previous: snapshot.sourceConfig, next });
     committedConfig = next;

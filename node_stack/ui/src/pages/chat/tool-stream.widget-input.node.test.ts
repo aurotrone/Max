@@ -66,7 +66,7 @@ it.each(["text boundary", "commentary item"] as const)(
               view: {
                 backend: "canvas",
                 id: "cv_chart",
-                url: "/__aurotrone__/canvas/documents/cv_chart/index.html",
+                url: "/__max__/canvas/documents/cv_chart/index.html",
               },
               presentation: { target: "assistant_message" },
             }),
@@ -105,7 +105,7 @@ it("uses cumulative run-scoped widget snapshots and retires them on result or ca
   input("other-run", 1, "<p>Other call");
   input("run", 4, "<p>Wrong session", "different");
   vi.advanceTimersByTime(100);
-  expect(host.chatToolMessages.map((message) => message["__aurotroneWidgetInputPreview"])).toEqual([
+  expect(host.chatToolMessages.map((message) => message["__maxWidgetInputPreview"])).toEqual([
     {
       identity: JSON.stringify(["run", "call"]),
       title: "Survey",
@@ -128,6 +128,6 @@ it("uses cumulative run-scoped widget snapshots and retires them on result or ca
   input("other-run", 3, "<p>Late cancelled input");
   vi.advanceTimersByTime(100);
   expect(
-    host.chatToolMessages.every((message) => message["__aurotroneWidgetInputPreview"] === undefined),
+    host.chatToolMessages.every((message) => message["__maxWidgetInputPreview"] === undefined),
   ).toBe(true);
 });

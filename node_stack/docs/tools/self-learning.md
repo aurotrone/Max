@@ -1,7 +1,7 @@
 ---
-summary: "How Aurotrone reviews finished work in the background and saves lessons as learned skills"
+summary: "How Max reviews finished work in the background and saves lessons as learned skills"
 read_when:
-  - You want Aurotrone to learn reusable procedures from its conversations
+  - You want Max to learn reusable procedures from its conversations
   - You are deciding whether to leave self-learning on or turn it off
   - You need to know what a background review sees, costs, or changes
   - Nothing is being learned and you want to know why
@@ -31,7 +31,7 @@ review background learning before it applies, use `propose` mode: reviews save
 
 ## When a review runs
 
-Aurotrone counts model iterations per session, across turns. When a session
+Max counts model iterations per session, across turns. When a session
 reaches 10 since its last review, a review is queued and the count starts over.
 The count also resets when the foreground turn itself changed a learned skill,
 so work the agent already saved is not reviewed again.
@@ -75,7 +75,7 @@ of guessing who requested the turn.
 
 It reuses the foreground provider, model, auth profile and output limit, and
 lasts as long as the agent's run timeout. Model fallbacks and transient provider
-retries are disabled. It runs on the embedded Aurotrone harness under a private
+retries are disabled. It runs on the embedded Max harness under a private
 session that never appears in your transcript. It is internal system work, not a
 new user turn; user-only reply hooks, including Advisor admission, do not run
 for it.
@@ -134,9 +134,9 @@ appear only in debug logs. Provider and storage failures still produce warnings.
 ## Turn it on or off
 
 ```bash
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode off
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode propose
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode auto
+max config set plugins.entries.skill-workshop.config.autonomous.mode off
+max config set plugins.entries.skill-workshop.config.autonomous.mode propose
+max config set plugins.entries.skill-workshop.config.autonomous.mode auto
 ```
 
 The Control UI **Plugins → Skill workshop** page has the same switch. `propose`
@@ -181,7 +181,7 @@ can watch, steer, or stop it. Starting one does not change the learning mode.
 3. The session is an ordinary conversation, not cron, heartbeat, hook,
    subagent, or Incognito.
 4. Tool policy allows `skill_workshop` and the session is not sandboxed. In
-   `auto` mode, `aurotrone doctor` reports the setting that hides it unless a
+   `auto` mode, `max doctor` reports the setting that hides it unless a
    matching deny intentionally opts the agent out. Denying `skill_workshop`
    or `group:agents` opts that agent out without a Doctor warning.
 5. The Gateway stayed up and idle for the 30-second wait.
@@ -192,8 +192,8 @@ expected result for routine work.
 ### Too many or unwanted changes
 
 Undo individual changes with "undo", the Control UI **Undo** button, or
-`aurotrone skills workshop restore <name>`. Archive a skill you do not want with
-`aurotrone skills workshop archive <name>`. To stop background learning, set the
+`max skills workshop restore <name>`. Archive a skill you do not want with
+`max skills workshop archive <name>`. To stop background learning, set the
 mode to `off`.
 
 ## Related
@@ -201,4 +201,4 @@ mode to `off`.
 - [Skill Workshop](/tools/skill-workshop) for the tool, storage, undo, and unused-skill cleanup
 - [Creating skills](/tools/skills#create-a-skill) for hand-written skills
 - [Skills config](/tools/skills-config#workshop-settings) for the Workshop settings
-- [Skills CLI](/cli/skills#skill-workshop) for `aurotrone skills workshop`
+- [Skills CLI](/cli/skills#skill-workshop) for `max skills workshop`

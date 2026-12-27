@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   observeSessionTranscriptDatabase,
   readObservedSessionTranscriptDatabase,
@@ -93,19 +93,19 @@ function matchesCacheTtlContext(
 
 /** @internal Fresh payload adoption and metadata consumption share one history admission. */
 export const sessionManagerReloadTranscriptCohort = Symbol.for(
-  "aurotrone.session-manager.reload-transcript-cohort",
+  "max.session-manager.reload-transcript-cohort",
 );
 
 /** @internal Initial hydration and its synchronous replay decision share one admission. */
 export const sessionManagerOpenTranscriptCohort = Symbol.for(
-  "aurotrone.session-manager.open-transcript-cohort",
+  "max.session-manager.open-transcript-cohort",
 );
 
 /** @internal Compaction planning retains its transcript and metadata from one read snapshot. */
 
 /** @internal The owner that opened this view drops its loaded transcript once its turn has settled. */
 export const sessionManagerReleaseTranscript = Symbol.for(
-  "aurotrone.session-manager.release-transcript",
+  "max.session-manager.release-transcript",
 );
 
 type CommittedAppendSelection = {
@@ -764,7 +764,7 @@ export class SessionManagerCore extends SessionManagerNavigation {
       const entry = this.fileEntries[i];
       if (
         entry?.type !== "custom" ||
-        entry.customType !== "aurotrone.cache-ttl" ||
+        entry.customType !== "max.cache-ttl" ||
         !this.byId.has(entry.id)
       ) {
         continue;

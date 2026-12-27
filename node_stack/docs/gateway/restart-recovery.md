@@ -52,7 +52,7 @@ ACP/external-harness sessions are not marked. Scheduled automation keeps its cro
 owner even when it runs in an ordinary conversation; cron owns retry and next-tick
 behavior.
 
-A command turn (`aurotrone agent --deliver`) whose final reply was already handed
+A command turn (`max agent --deliver`) whose final reply was already handed
 to delivery before shutdown is not resumed. Startup records it as
 `reply-completed` and settles the session as finished, with no interruption note
 on the next turn; the delivery queue still owns any reply that was not yet sent.
@@ -125,7 +125,7 @@ the next restart.
 ### Resume scope
 
 A supervisor can limit resume to a boundary it chooses by setting
-`AUROTRONE_GATEWAY_RESTART_RESUME_SCOPE` to an opaque token, for example one per
+`MAX_GATEWAY_RESTART_RESUME_SCOPE` to an opaque token, for example one per
 deployment. Each marker and accepted run records the token. Startup resumes only
 work recorded under the current token, including crash recovery, parked yields,
 legacy upgrade cycles, child completion wakes, and queued input left by a crash.
@@ -147,14 +147,14 @@ installation stopped for longer than six hours before upgrading loses this one-t
 resume; send a new message to continue.
 
 On upgrade from the retired restart-recovery subsystem (through 2026.10.9),
-startup and `aurotrone doctor --fix` repair tombstoned root sessions. The repair
+startup and `max doctor --fix` repair tombstoned root sessions. The repair
 backs up the original database and warns with the session key. Pending final
 delivery is retired with an unknown outcome rather than replayed; its content
 remains in the backup. Eligible roots receive one ordinary resume input. When
 retained ownership does not match the tombstone's recorded run, Doctor names the
 session and asks you to inspect it against the transcript before repairing. For
 unmatched sessions that are terminal or archived with no live execution,
-`aurotrone doctor --fix` backs up and retires the legacy fields without resuming
+`max doctor --fix` backs up and retires the legacy fields without resuming
 them; startup reports one count per agent.
 
 ## Unexpected exits
@@ -164,7 +164,7 @@ drained `SIGTERM`, deployment handoff, or planned update restart closes the run.
 the next startup finds that its predecessor did not close, it records one unexpected
 exit and logs `previous Gateway run ended unexpectedly`.
 
-The last ten crash records appear in `aurotrone gateway status`, the `health` and
+The last ten crash records appear in `max gateway status`, the `health` and
 `status` RPC results, local or authenticated `/readyz` details, and the Control
 UI's Debug health and status snapshots. Doctor shows a **Fix now** warning for any
 crash in the last 24 hours, or at least three in the last seven days. This
@@ -185,7 +185,7 @@ exit evidence:
 Missing evidence stays `cause unknown`.
 
 Installed supervisors restart the process using their own retry and crash-loop
-limits. Foreground `aurotrone gateway` does not restart itself. See
+limits. Foreground `max gateway` does not restart itself. See
 [Gateway service and process troubleshooting](/gateway/troubleshooting/gateway-service-and-process#unexpected-gateway-exits)
 when crashes repeat.
 
@@ -204,7 +204,7 @@ an external supervisor to restart automatically.
 Look for preceding `main-thread stall in progress:` lines for JavaScript profile
 evidence when the runtime supports it; Bun and native stalls may only have the
 heartbeat diagnostic. These lines go directly to stderr: use the systemd journal,
-launchd stderr log, or macOS app Gateway log rather than only `aurotrone logs`.
+launchd stderr log, or macOS app Gateway log rather than only `max logs`.
 Recovery is suppressed while an inspector is enabled, including debugger pauses,
 and when startup profiling or coverage flags conflict with diagnostics.
 
@@ -268,18 +268,18 @@ new files does not change it.
 ### Systemd stop deadlines
 
 The Gateway reads the running unit's effective `TimeoutStopUSec`, including
-drop-ins, and caps cleanup to the remaining stop budget. Aurotrone-managed units
+drop-ins, and caps cleanup to the remaining stop budget. Max-managed units
 request `TimeoutStopSec=330`; this is an outer safety allowance, not a request to
 wait for agent work to finish.
 
 Use `KillMode=mixed` so systemd's initial stop signal reaches the Gateway rather
-than every child runtime. `aurotrone doctor --fix` and updates refresh outdated
+than every child runtime. `max doctor --fix` and updates refresh outdated
 generated unit policy; operator-owned drop-ins remain your responsibility. Inspect
 them with:
 
 ```bash
-systemctl --user cat aurotrone-gateway.service
-systemctl --user show aurotrone-gateway.service -p TimeoutStopUSec
+systemctl --user cat max-gateway.service
+systemctl --user show max-gateway.service -p TimeoutStopUSec
 ```
 
 Omit `--user` for a system service. If inspection fails, the Gateway logs a warning
@@ -316,24 +316,24 @@ markers nor aborts running sessions.
 
 ## Recovery after a failed update
 
-After a failed interactive update or repair, Aurotrone finishes cleanup and any
-service recovery, then opens [`aurotrone triage`](/cli/triage). Triage starts the
+After a failed interactive update or repair, Max finishes cleanup and any
+service recovery, then opens [`max triage`](/cli/triage). Triage starts the
 first directly launchable coding agent in this order: Claude Code, Codex, OpenCode,
 then Pi. It passes the captured failure and installation paths and asks the agent to
 diagnose, repair, and verify the installation. The agent keeps its normal
 authentication, sandbox, and approval settings.
 
 For a failed Control UI or unattended update, use the command printed on the
-Gateway host, or run triage there with the same Aurotrone profile and state/config
+Gateway host, or run triage there with the same Max profile and state/config
 paths. Use `--agent` to select a coding agent:
 
 ```bash
-aurotrone triage
-aurotrone triage --agent codex
+max triage
+max triage --agent codex
 ```
 
 JSON, `--yes`, and non-interactive update invocations collect diagnostics without
-starting a coding agent. `aurotrone triage --non-interactive` does the same.
+starting a coding agent. `max triage --non-interactive` does the same.
 `--update-result <path>` includes an updater's saved failure artifact. Printed
 handoff commands keep installation selectors and use PowerShell on Windows or POSIX
 shells on macOS, Linux, and WSL.
@@ -408,19 +408,19 @@ The updater enables the task for activation and restores suspension if final
 verification fails. Task-control failures appear in the update report.
 
 On macOS, a terminated update helper can leave the Gateway LaunchAgent installed
-but unloaded and disabled. `aurotrone doctor` and `aurotrone doctor --fix` diagnose
+but unloaded and disabled. `max doctor` and `max doctor --fix` diagnose
 this state. After a successful standalone repair, `--fix` starts and verifies an
 already-stopped managed Gateway that targets the current installation. An explicit
-`aurotrone gateway stop --disable` keeps the service stopped. After interactive
+`max gateway stop --disable` keeps the service stopped. After interactive
 repairs, Doctor asks whether to turn that Gateway back on (default No). With
 `--fix`, `--yes`, or `--non-interactive`, Doctor leaves it stopped and prints the
 start command. If the update was interrupted or installation safety is uncertain,
-rerun `aurotrone update` or use Doctor and triage first. Then run
-`aurotrone gateway start` (or `aurotrone --profile <profile> gateway start`) with the
+rerun `max update` or use Doctor and triage first. Then run
+`max gateway start` (or `max --profile <profile> gateway start`) with the
 same state/config and custom-label overrides.
 
 Repair the failed Doctor or installation check before restarting. Triage can
-inspect `aurotrone gateway status --deep` and the update diagnostics. Avoid
+inspect `max gateway status --deep` and the update diagnostics. Avoid
 installing older code after a newer release has migrated configuration or
 databases. See [Updating and recovery](/install/updating). Restart sentinels report
 the outcome; copying one does not grant permission to restart a service.
@@ -497,7 +497,7 @@ or a substitute; another restart cannot deliver them twice.
 When the requester's access has ended (its grant or access record is gone, or its
 profile was deleted), startup settles that child's delivery once. The run record
 keeps the result marked discarded, and the requesting chat gets one notice:
-"Aurotrone did not deliver a background task's result. The access of the person who
+"Max did not deliver a background task's result. The access of the person who
 started it has ended. Ask them or a Gateway admin to restore that access, then
 start the task again." Results more than 7 days old settle without a notice. A
 missing requester source gets a notice that the original sign-in was not saved.
@@ -520,7 +520,7 @@ sentinel does not remove update history. See
 [Update reports](/cli/update#run-history-and-reports). Retired
 `restart-sentinel.json` and `.doctor-importing` files are not runtime inputs.
 Installations that need that old import must upgrade through `2026.9.7` and run
-`aurotrone doctor --fix` first.
+`max doctor --fix` first.
 
 ## Safety valves and observability
 
@@ -530,18 +530,18 @@ inspection. A stable process rechecks after the window drains and starts eligibl
 deferred channels; manually stopped channels remain stopped.
 
 If the Gateway is reachable but channels stay down, inspect
-`aurotrone gateway status --deep` and `aurotrone channels status --probe`, fix the
-startup failure, and use `aurotrone doctor` as needed. An authorized operator can
+`max gateway status --deep` and `max channels status --probe`, fix the
+startup failure, and use `max doctor` as needed. An authorized operator can
 override suppression for one channel:
 
 ```bash
-aurotrone gateway call channels.start --params '{"channel":"<id>"}'
+max gateway call channels.start --params '{"channel":"<id>"}'
 ```
 
 This does not disable the breaker for other channels.
 
 Startup migration warnings remain visible in status and Doctor. Unsafe required
-state still prevents startup. Run `aurotrone doctor --fix` against the same state and
+state still prevents startup. Run `max doctor --fix` against the same state and
 configuration before restarting when the diagnostic asks for repair.
 
 Marker persistence, skipped authority, and shutdown leftovers are reported in logs.

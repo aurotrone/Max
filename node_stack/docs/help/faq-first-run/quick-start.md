@@ -15,9 +15,9 @@ where to run the Gateway see
 ## Quick start and first-run setup
 
 <AccordionGroup>
-  <Accordion title="Recommended way to install and set up Aurotrone">
+  <Accordion title="Recommended way to install and set up Max">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash
     ```
 
     The installer starts guided onboarding for you, so there is no separate
@@ -26,27 +26,27 @@ where to run the Gateway see
     background service, and wait for it to be ready:
 
     ```bash
-    aurotrone gateway install
-    aurotrone gateway start
+    max gateway install
+    max gateway start
     ```
 
     Prefer the classic step-by-step wizard and a service install in one
-    command? Run `aurotrone onboard --install-daemon` instead of the
+    command? Run `max onboard --install-daemon` instead of the
     commands above. That flag selects the classic flow, so you do not see the
     guided **Quick start** and **Custom setup** choice.
 
     From source (contributors/dev):
 
     ```bash
-    git clone https://github.com/aurotrone/aurotrone.git
-    cd aurotrone
+    git clone https://github.com/max/Max.git
+    cd max
     pnpm install
     pnpm build
     pnpm ui:build
-    aurotrone onboard
+    max onboard
     ```
 
-    No global install yet? Run `pnpm aurotrone onboard` instead. If Control UI assets are
+    No global install yet? Run `pnpm max onboard` instead. If Control UI assets are
     missing, onboarding tries to build them itself, falling back to `pnpm ui:build`.
 
   </Accordion>
@@ -56,7 +56,7 @@ where to run the Gateway see
   <Accordion title="I am stuck, fastest way to get unstuck">
     Use a local AI agent that can **see your machine**. Most "I'm stuck" cases are
     **local config or environment issues** a remote helper cannot inspect.
-    For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/).
+    For official Max support, visit [community.max.ai](https://community.max.ai/).
 
     - **Claude Code**: [https://www.anthropic.com/claude-code/](https://www.anthropic.com/claude-code/)
     - **OpenAI Codex**: [https://openai.com/codex/](https://openai.com/codex/)
@@ -65,7 +65,7 @@ where to run the Gateway see
     code + docs and reason about the exact version you run:
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
     ```
 
     Ask the agent to plan and supervise the fix step-by-step, then execute only the
@@ -75,17 +75,17 @@ where to run the Gateway see
 
     | Command | Shows |
     | --- | --- |
-    | `aurotrone status` | Gateway/agent health + basic config snapshot |
-    | `aurotrone status --all` | Full read-only diagnosis, pasteable |
-    | `aurotrone models status` | Provider auth + model availability |
-    | `aurotrone doctor` | Validates and repairs common config/state issues |
-    | `aurotrone logs --follow` | Live log tail |
-    | `aurotrone gateway status --deep` | Deep gateway/config/plugin health check |
-    | `aurotrone health --verbose` | Detailed health report |
+    | `max status` | Gateway/agent health + basic config snapshot |
+    | `max status --all` | Full read-only diagnosis, pasteable |
+    | `max models status` | Provider auth + model availability |
+    | `max doctor` | Validates and repairs common config/state issues |
+    | `max logs --follow` | Live log tail |
+    | `max gateway status --deep` | Deep gateway/config/plugin health check |
+    | `max health --verbose` | Detailed health report |
 
     Found a real bug or fix? File an issue or send a PR:
-    [Issues](https://github.com/aurotrone/aurotrone/issues) /
-    [Pull requests](https://github.com/aurotrone/aurotrone/pulls).
+    [Issues](https://github.com/max/Max/issues) /
+    [Pull requests](https://github.com/max/Max/pulls).
 
     Quick debug loop: [First 60 seconds if something is broken](/help/faq#first-60-seconds-if-something-is-broken).
     Install docs: [Install](/install), [Installer flags](/install/installer), [Updating](/install/updating).
@@ -103,14 +103,14 @@ where to run the Gateway see
 
     - Open `http://127.0.0.1:18789/`.
     - If it asks for shared-secret auth, paste the configured token or password into Control UI settings.
-    - Token source: `gateway.auth.token` (or `AUROTRONE_GATEWAY_TOKEN`).
-    - Password source: `gateway.auth.password` (or `AUROTRONE_GATEWAY_PASSWORD`).
-    - No shared secret configured yet? Run `aurotrone doctor --generate-gateway-token` (or `aurotrone doctor --fix --generate-gateway-token`).
-    - Windows PowerShell says running scripts is disabled? The bare command selected npm's `aurotrone.ps1` shim. Use [npm's `aurotrone.cmd`](/platforms/windows#powershell-execution-policy) instead of changing the execution policy.
+    - Token source: `gateway.auth.token` (or `MAX_GATEWAY_TOKEN`).
+    - Password source: `gateway.auth.password` (or `MAX_GATEWAY_PASSWORD`).
+    - No shared secret configured yet? Run `max doctor --generate-gateway-token` (or `max doctor --fix --generate-gateway-token`).
+    - Windows PowerShell says running scripts is disabled? The bare command selected npm's `max.ps1` shim. Use [npm's `max.cmd`](/platforms/windows#powershell-execution-policy) instead of changing the execution policy.
 
     **Not on localhost:**
 
-    - **Tailscale Serve** (recommended): keep bind loopback, run `aurotrone gateway --tailscale serve`, open `https://<magicdns>/`. With `gateway.auth.allowTailscale: true`, identity headers satisfy Control UI/WebSocket auth (no pasted shared secret, assumes a trusted gateway host); HTTP APIs still need shared-secret auth unless you deliberately use private-ingress `none` or trusted-proxy HTTP auth.
+    - **Tailscale Serve** (recommended): keep bind loopback, run `max gateway --tailscale serve`, open `https://<magicdns>/`. With `gateway.auth.allowTailscale: true`, identity headers satisfy Control UI/WebSocket auth (no pasted shared secret, assumes a trusted gateway host); HTTP APIs still need shared-secret auth unless you deliberately use private-ingress `none` or trusted-proxy HTTP auth.
       Concurrent bad-auth Serve attempts from the same client are serialized before the failed-auth limiter records them, so a second bad retry can already show `retry later`.
     - **Identity-aware reverse proxy**: keep the Gateway behind a trusted proxy, set `gateway.auth.mode: "trusted-proxy"`, open the proxy URL. Same-host loopback proxies need explicit `gateway.auth.trustedProxy.allowLoopback: true`.
     - **SSH tunnel**: `ssh -N -L 18789:127.0.0.1:18789 user@gateway-host`, then open `http://127.0.0.1:18789/`. Shared-secret auth still applies over the tunnel; paste the configured token or password if prompted.
@@ -126,7 +126,7 @@ where to run the Gateway see
     | `empty-heartbeat-file` | Heartbeat monitor scratch exists but only has blank, comment, header, fence, or empty-checklist markup |
     | `alerts-disabled` | All heartbeat visibility is off (`showOk`, `showAlerts`, and `useIndicator` all disabled) |
 
-    Older heartbeat `tasks:` blocks migrate to independently scheduled cron jobs with `aurotrone doctor --fix`.
+    Older heartbeat `tasks:` blocks migrate to independently scheduled cron jobs with `max doctor --fix`.
 
     Docs: [Heartbeat](/gateway/heartbeat), [Automation](/automation).
 
@@ -198,32 +198,32 @@ where to run the Gateway see
 
   <Accordion title="It is stuck on wake up my friend / onboarding will not hatch. What now?">
     That screen depends on the Gateway being reachable and authenticated. On a fresh
-    single-agent setup, the TUI opens **🦞 Welcome to Aurotrone** without sending a message.
+    single-agent setup, the TUI opens **🦞 Welcome to Max** without sending a message.
     When the welcome isn't available, the TUI can still send "Wake up, my friend!"
     to start the first chat. If
     you skipped model/auth setup, onboarding shows a "Model auth missing" note and opens the
-    TUI without sending anything — add a provider by running `aurotrone onboard` again.
+    TUI without sending anything — add a provider by running `max onboard` again.
     That is the one command for changing the model provider or its authentication.
     If you see the wake-up line with **no reply** and tokens stay at 0, the agent never ran.
 
     1. Restart the Gateway:
 
     ```bash
-    aurotrone gateway restart
+    max gateway restart
     ```
 
     2. Check status + auth:
 
     ```bash
-    aurotrone status
-    aurotrone models status
-    aurotrone logs --follow
+    max status
+    max models status
+    max logs --follow
     ```
 
     3. Still hanging? Run:
 
     ```bash
-    aurotrone doctor
+    max doctor
     ```
 
     If the Gateway is remote, confirm the tunnel/Tailscale connection is up and the UI
@@ -234,10 +234,10 @@ where to run the Gateway see
   <Accordion title="Can I migrate my setup to a new machine without redoing onboarding?">
     Yes. Copy the **state directory** and **workspace**, then run Doctor once:
 
-    1. Install Aurotrone on the new machine.
-    2. Copy `$AUROTRONE_STATE_DIR` (default: `~/.aurotrone`) from the old machine.
-    3. Copy your workspace (default: `~/.aurotrone/workspace`).
-    4. Run `aurotrone doctor` and restart the Gateway service.
+    1. Install Max on the new machine.
+    2. Copy `$MAX_STATE_DIR` (default: `~/.max`) from the old machine.
+    3. Copy your workspace (default: `~/.max/workspace`).
+    4. Run `max doctor` and restart the Gateway service.
 
     This preserves config, auth profiles, WhatsApp creds, sessions, and memory - it keeps
     your bot exactly the same, as long as you copy **both** locations. In remote mode, the
@@ -245,7 +245,7 @@ where to run the Gateway see
 
     **Important:** if you only commit/push your workspace to GitHub, you back up
     **memory + bootstrap files**, but not session history or auth. Those live under
-    `~/.aurotrone/` (for example `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`).
+    `~/.max/` (for example `~/.max/agents/<agentId>/agent/max-agent.sqlite`).
 
     Related: [Migrating](/install/migrating), [Where things live on disk](/help/faq#where-things-live-on-disk),
     [Agent workspace](/concepts/agent-workspace), [Doctor](/gateway/doctor),
@@ -255,7 +255,7 @@ where to run the Gateway see
 
   <Accordion title="Where do I see what is new in the latest version?">
     Check the GitHub changelog:
-    [https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md](https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md)
+    [https://github.com/max/Max/blob/main/CHANGELOG.md](https://github.com/max/Max/blob/main/CHANGELOG.md)
 
     Newest entries are at the top. If the top section is **Unreleased**, the next dated
     section is the latest shipped version. Entries group under **Highlights**, **Changes**,
@@ -263,13 +263,13 @@ where to run the Gateway see
 
   </Accordion>
 
-  <Accordion title="Cannot access docs.aurotrone.ai (SSL error)">
-    Some Comcast/Xfinity connections incorrectly block `docs.aurotrone.ai` via Xfinity
-    Advanced Security. Disable it or allowlist `docs.aurotrone.ai`, then retry. Help us
+  <Accordion title="Cannot access docs.max.ai (SSL error)">
+    Some Comcast/Xfinity connections incorrectly block `docs.max.ai` via Xfinity
+    Advanced Security. Disable it or allowlist `docs.max.ai`, then retry. Help us
     get it unblocked: [https://spa.xfinity.com/check_url_status](https://spa.xfinity.com/check_url_status).
 
     Still blocked? Docs are mirrored on GitHub:
-    [https://github.com/aurotrone/aurotrone/tree/main/docs](https://github.com/aurotrone/aurotrone/tree/main/docs)
+    [https://github.com/max/Max/tree/main/docs](https://github.com/max/Max/tree/main/docs)
 
   </Accordion>
 
@@ -284,7 +284,7 @@ where to run the Gateway see
     can also publish straight to `latest`. That is why beta and stable can point at the
     **same version** after promotion.
 
-    See what changed: [CHANGELOG.md](https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md).
+    See what changed: [CHANGELOG.md](https://github.com/max/Max/blob/main/CHANGELOG.md).
 
     For install one-liners and the difference between beta and dev, see the next accordion.
 
@@ -297,14 +297,14 @@ where to run the Gateway see
     One-liners (macOS/Linux):
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --beta
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --beta
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
     ```
 
-    Windows installer (PowerShell): `iwr -useb https://aurotrone.ai/install.ps1 | iex`
+    Windows installer (PowerShell): `iwr -useb https://max.ai/install.ps1 | iex`
 
     More detail: [Development channels](/install/development-channels) and [Installer flags](/install/installer).
 
@@ -316,7 +316,7 @@ where to run the Gateway see
     1. **Dev channel (existing install):**
 
     ```bash
-    aurotrone update --channel dev
+    max update --channel dev
     ```
 
     This switches to a git checkout of `main`, rebases on upstream, builds, and installs
@@ -325,14 +325,14 @@ where to run the Gateway see
     2. **Hackable (git) install (fresh machine):**
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
     ```
 
     Prefer a manual clone:
 
     ```bash
-    git clone https://github.com/aurotrone/aurotrone.git
-    cd aurotrone
+    git clone https://github.com/max/Max.git
+    cd max
     pnpm install
     pnpm build
     ```
@@ -349,7 +349,7 @@ where to run the Gateway see
     - **Advanced/full onboarding:** longer when provider sign-in, channel pairing, daemon install, network downloads, or skills need extra setup.
 
     The wizard shows this timeline up front. Skip optional steps and return later with
-    `aurotrone configure`.
+    `max configure`.
 
     Hanging? See [I am stuck](#i-am-stuck) above.
 
@@ -359,9 +359,9 @@ where to run the Gateway see
     Re-run with `--verbose`:
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --verbose
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --beta --verbose
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --beta --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git --verbose
     ```
 
     `install.ps1` has no dedicated verbose switch; wrap it in `Set-PSDebug -Trace 1` /
@@ -369,7 +369,7 @@ where to run the Gateway see
 
   </Accordion>
 
-  <Accordion title="Windows install says git not found or aurotrone not recognized">
+  <Accordion title="Windows install says git not found or max not recognized">
     Two common Windows issues:
 
     **1) npm error spawn git / git not found**
@@ -377,7 +377,7 @@ where to run the Gateway see
     - Install **Git for Windows**, make sure `git` is on PATH.
     - Close and reopen PowerShell, then re-run the installer.
 
-    **2) aurotrone is not recognized after install**
+    **2) max is not recognized after install**
 
     - Your npm global bin folder is not on PATH.
     - Check it: `npm config get prefix`.
@@ -407,10 +407,10 @@ where to run the Gateway see
     Then restart the Gateway and retry:
 
     ```powershell
-    aurotrone gateway restart
+    max gateway restart
     ```
 
-    Still reproducing this on latest Aurotrone? Track/report it: [Issue #30640](https://github.com/aurotrone/aurotrone/issues/30640).
+    Still reproducing this on latest Max? Track/report it: [Issue #30640](https://github.com/max/Max/issues/30640).
 
   </Accordion>
 
@@ -419,21 +419,21 @@ where to run the Gateway see
     your bot (or Claude/Codex) **from that folder** so it can read the repo and answer precisely.
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
     ```
 
     More detail: [Install](/install) and [Installer flags](/install/installer).
 
   </Accordion>
 
-  <Accordion title="How do I install Aurotrone on Linux?">
+  <Accordion title="How do I install Max on Linux?">
     - Linux quick path + service install: [Linux](/platforms/linux).
     - Full walkthrough: [Getting Started](/start/getting-started).
     - Installer + updates: [Install & updates](/install/updating).
 
   </Accordion>
 
-  <Accordion title="How do I install Aurotrone on a VPS?">
+  <Accordion title="How do I install Max on a VPS?">
     Any Linux VPS works. Install on the server, then reach the Gateway over SSH/Tailscale.
 
     Guides: [exe.dev](/install/exe-dev), [Hetzner](/install/hetzner), [Fly.io](/install/fly).
@@ -462,17 +462,17 @@ where to run the Gateway see
 
   </Accordion>
 
-  <Accordion title="Can I ask Aurotrone to update itself?">
+  <Accordion title="Can I ask Max to update itself?">
     Possible, not recommended. The update flow can restart the Gateway (dropping the
     active session), may need a clean git checkout, and can prompt for confirmation.
     Safer to run updates from a shell as the operator.
 
     ```bash
-    aurotrone update
-    aurotrone update status
-    aurotrone update --channel beta
-    aurotrone update --tag 2026.9.3
-    aurotrone update --no-restart
+    max update
+    max update status
+    max update --channel beta
+    max update --tag 2026.9.3
+    max update --no-restart
     ```
 
     `--channel` accepts `stable`, `extended-stable`, `beta`, or `dev`. `--tag`
@@ -481,8 +481,8 @@ where to run the Gateway see
     Automating from an agent:
 
     ```bash
-    aurotrone update --yes --no-restart
-    aurotrone gateway restart
+    max update --yes --no-restart
+    max gateway restart
     ```
 
     Docs: [Update](/cli/update), [Updating](/install/updating).
@@ -490,7 +490,7 @@ where to run the Gateway see
   </Accordion>
 
   <Accordion title="What does onboarding actually do?">
-    `aurotrone onboard` is the recommended setup path. On a fresh local install it
+    `max onboard` is the recommended setup path. On a fresh local install it
     offers two lanes after a one-line pointer to the [security guide](/gateway/security):
 
     - **Quick start** detects the AI access you already have, waits for you to
@@ -507,7 +507,7 @@ where to run the Gateway see
     provider installation, model selection, or credential write.
 
     The classic step-by-step wizard is still available. Run
-    `aurotrone onboard --classic` for its Workspace, Model/Auth, Gateway,
+    `max onboard --classic` for its Workspace, Model/Auth, Gateway,
     Channels, Web search, Skills, Daemon, and Health check steps. The step list
     is in [Onboarding](/start/onboarding#what-classic-onboarding-configures).
 
@@ -518,7 +518,7 @@ where to run the Gateway see
   </Accordion>
 
   <Accordion title="Do I need a Claude or OpenAI subscription to run this?">
-    No. Run Aurotrone with **API keys** (Anthropic/OpenAI/others) or **local-only models**
+    No. Run Max with **API keys** (Anthropic/OpenAI/others) or **local-only models**
     so your data stays on your device. Subscriptions (Claude Pro/Max, ChatGPT/Codex) are
     optional ways to authenticate those providers.
 
@@ -530,7 +530,7 @@ where to run the Gateway see
     automation, an Anthropic API key is the more predictable choice.
 
     OpenAI Codex OAuth (ChatGPT/Codex subscription) is fully supported for agent models.
-    Aurotrone also supports hosted subscription-style options including **Qwen Cloud
+    Max also supports hosted subscription-style options including **Qwen Cloud
     Coding Plan**, **MiniMax Coding Plan**, and **Z.AI / GLM Coding Plan**.
 
     Docs: [Anthropic](/providers/anthropic), [OpenAI](/providers/openai),
@@ -540,8 +540,8 @@ where to run the Gateway see
   </Accordion>
 
   <Accordion title="Can I use Claude Max subscription without an API key?">
-    Yes. Aurotrone supports Claude CLI reuse for Pro/Max/Team/Enterprise plans. Anthropic
-    currently treats the `claude -p` path Aurotrone uses as subscription-plan usage subject
+    Yes. Max supports Claude CLI reuse for Pro/Max/Team/Enterprise plans. Anthropic
+    currently treats the `claude -p` path Max uses as subscription-plan usage subject
     to your plan's limits, not a separate free allowance - see
     [Anthropic](/providers/anthropic) for the current billing detail and links to
     Anthropic's own support articles. For the most predictable server-side setup, use an
@@ -554,7 +554,7 @@ where to run the Gateway see
     dated links to Anthropic's support articles before relying on specific billing
     behavior.
 
-    Anthropic setup-token auth is also still a supported token path, but Aurotrone prefers
+    Anthropic setup-token auth is also still a supported token path, but Max prefers
     Claude CLI reuse and `claude -p` when available. For production or multi-user
     workloads, an Anthropic API key remains the safer, more predictable choice. Other
     subscription-style hosted options: [OpenAI](/providers/openai), [Qwen Cloud](/providers/qwen),

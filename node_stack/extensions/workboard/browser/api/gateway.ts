@@ -1,8 +1,8 @@
 import {
   ErrorCodes,
   readMissingScopeError,
-} from "@aurotrone/gateway-protocol/gateway-error-details";
-import type { ControlUiConnection, ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+} from "@max/gateway-protocol/gateway-error-details";
+import type { ControlUiConnection, ControlUiHost } from "max/plugin-sdk/control-ui";
 
 export type GatewayBrowserClient = Pick<ControlUiHost, "request">;
 

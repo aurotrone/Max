@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "max/plugin-sdk/test-env";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import { parseBrowserNativeHostOrigins, runBrowserNativeHost } from "./extension-native-host.js";
@@ -86,18 +86,18 @@ it.each([
 });
 
 async function nativeFixture(allowedOrigins = [ORIGIN]) {
-  const root = tempDirs.make("aurotrone-native-host-");
+  const root = tempDirs.make("max-native-host-");
   const stateDir = path.join(root, "state");
   const managedDir = path.join(stateDir, "browser", "native-messaging");
   const manifestDir = path.join(root, "chrome", "NativeMessagingHosts");
   await fs.mkdir(managedDir, { recursive: true, mode: 0o700 });
   await fs.mkdir(manifestDir, { recursive: true, mode: 0o700 });
   const launcherPath = path.join(managedDir, "bootstrap.sh");
-  const manifestPath = path.join(manifestDir, "ai.aurotrone.browser_bootstrap.json");
+  const manifestPath = path.join(manifestDir, "ai.max.browser_bootstrap.json");
   await fs.writeFile(launcherPath, "#!/bin/sh\n", { mode: 0o700 });
   const manifest = {
-    name: "ai.aurotrone.browser_bootstrap",
-    description: "Aurotrone browser extension bootstrap",
+    name: "ai.max.browser_bootstrap",
+    description: "Max browser extension bootstrap",
     path: launcherPath,
     type: "stdio",
     allowed_origins: allowedOrigins,
@@ -132,7 +132,7 @@ const configuredRelay =
     ensureExtensionRelayDaemonProcess({
       port,
       cfg,
-      entryPath: "/opt/aurotrone/dist/extensions/browser/relay-daemon-entry.js",
+      entryPath: "/opt/max/dist/extensions/browser/relay-daemon-entry.js",
     });
 
 it("parses a nonempty sorted unique expected-origin list before the caller origin", () => {
@@ -249,7 +249,7 @@ it("wakes the non-first automatic profile through the native frame and config bo
     { mode: 0o600 },
   );
   await withEnvAsync(
-    { AUROTRONE_STATE_DIR: fixture.stateDir, AUROTRONE_GATEWAY_PORT: undefined },
+    { MAX_STATE_DIR: fixture.stateDir, MAX_GATEWAY_PORT: undefined },
     async () => {
       let daemon: ReturnType<typeof runExtensionRelayDaemon> | undefined;
       vi.mocked(spawn).mockImplementation((_command, args) => {

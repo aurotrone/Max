@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
-import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { discoverOpenAICompatibleLocalModels } from "aurotrone/plugin-sdk/provider-setup";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildOpenAICompatibleLiveModels } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { discoverOpenAICompatibleLocalModels } from "max/plugin-sdk/provider-setup";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   LLAMA_CPP_SERVER,
   LLAMA_SERVER_DISCOVERY_TIMEOUT_MS,

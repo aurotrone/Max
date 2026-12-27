@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import https from "node:https";
 import type { LookupFunction } from "node:net";
 import path from "node:path";
-import { expectDefined, normalizeOptionalString } from "@aurotrone/normalization-core";
+import { expectDefined, normalizeOptionalString } from "@max/normalization-core";
 import {
   extractErrorCode,
   formatErrorMessage,
   readErrorName,
-} from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -114,7 +114,7 @@ function assertLegacyWebPushMigrationComplete(baseDir?: string): void {
   });
   if (pendingLegacyPath) {
     throw new Error(
-      `legacy Web Push state requires migration; run \`aurotrone doctor --fix\` before using Web Push`,
+      `legacy Web Push state requires migration; run \`max doctor --fix\` before using Web Push`,
     );
   }
 }
@@ -122,8 +122,8 @@ function assertLegacyWebPushMigrationComplete(baseDir?: string): void {
 export async function resolveVapidKeys(baseDir?: string): Promise<VapidKeyPair> {
   assertLegacyWebPushMigrationComplete(baseDir);
 
-  const envPublic = normalizeOptionalString(process.env.AUROTRONE_VAPID_PUBLIC_KEY);
-  const envPrivate = normalizeOptionalString(process.env.AUROTRONE_VAPID_PRIVATE_KEY);
+  const envPublic = normalizeOptionalString(process.env.MAX_VAPID_PUBLIC_KEY);
+  const envPrivate = normalizeOptionalString(process.env.MAX_VAPID_PRIVATE_KEY);
   if (envPublic && envPrivate) {
     return {
       publicKey: envPublic,
@@ -152,7 +152,7 @@ export async function resolveVapidKeys(baseDir?: string): Promise<VapidKeyPair> 
 
 function resolveVapidSubjectFromEnv(): string {
   return (
-    normalizeOptionalString(process.env.AUROTRONE_VAPID_SUBJECT) ?? DEFAULT_WEB_PUSH_VAPID_SUBJECT
+    normalizeOptionalString(process.env.MAX_VAPID_SUBJECT) ?? DEFAULT_WEB_PUSH_VAPID_SUBJECT
   );
 }
 

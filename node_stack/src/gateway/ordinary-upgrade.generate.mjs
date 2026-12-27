@@ -19,10 +19,10 @@ assert.equal(
 );
 await fs.mkdir(root, { recursive: false, mode: 0o700 });
 process.env.HOME = root;
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-delete process.env.AUROTRONE_AGENT_DIR;
+process.env.MAX_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+delete process.env.MAX_AGENT_DIR;
 delete process.env.PI_CODING_AGENT_DIR;
 const load = (file) => import(pathToFileURL(path.join(baseline, file)).href);
 const { setRuntimeConfigSnapshot } = await load("src/config/runtime-snapshot.ts");
@@ -45,11 +45,11 @@ const { readSessionQueuedInputPage } = await load(
 const { CronService } = await load("src/cron/service.ts");
 const { GatewayScheduler } = await load("src/infra/gateway-scheduler.ts");
 const { resolveCronOperatorExecutionRevision } = await load("src/cron/service/jobs-tool-policy.ts");
-const { closeAurotroneAgentDatabasesAsync } = await load("src/state/aurotrone-agent-db-lifecycle.ts");
-const { closeAurotroneStateDatabaseAsync } = await load("src/state/aurotrone-state-db-cache.ts");
+const { closeMaxAgentDatabasesAsync } = await load("src/state/max-agent-db-lifecycle.ts");
+const { closeMaxStateDatabaseAsync } = await load("src/state/max-state-db-cache.ts");
 const cfg = { agents: { entries: { main: {} } }, cron: { enabled: false } };
 setRuntimeConfigSnapshot(cfg);
-await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
+await fs.writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(cfg));
 ensureUserProfilesSchema({});
 const profile = ensureProfileForEmail("ordinary-upgrade-owner@example.test");
 const catalog = await prepareUserProfileCatalog();
@@ -68,7 +68,7 @@ const client = {
     maxProtocol: 1,
     role: "operator",
     scopes: ["operator.admin"],
-    client: { id: "aurotrone-control-ui", version: "fixture", platform: "test", mode: "webchat" },
+    client: { id: "max-control-ui", version: "fixture", platform: "test", mode: "webchat" },
   },
   internal: { authenticatedOperator: true, controlUiAdmin: true, isLocalClient: true },
   authPolicy: captureGatewayAuthPolicy(cfg, { role: "operator", authMethod: "token" }),
@@ -119,7 +119,7 @@ try {
         content: "MAIN_WRITTEN_QUEUED_INPUT",
         timestamp: 1,
         idempotencyKey: runId,
-        __aurotrone: { senderIdentity: { type: "profile", id: profile.id } },
+        __max: { senderIdentity: { type: "profile", id: profile.id } },
       }),
       originSourceJson: JSON.stringify(queuedSource),
     },
@@ -180,10 +180,10 @@ catalog.release();
 cron.stop();
 await cron.waitForIdle();
 await scheduler.stop();
-await closeAurotroneAgentDatabasesAsync();
-await closeAurotroneStateDatabaseAsync();
+await closeMaxAgentDatabasesAsync();
+await closeMaxStateDatabaseAsync();
 const files = {};
-for (const relative of ["state/aurotrone.sqlite", "agents/main/agent/aurotrone-agent.sqlite"]) {
+for (const relative of ["state/max.sqlite", "agents/main/agent/max-agent.sqlite"]) {
   files[relative] = gzipSync(await fs.readFile(path.join(root, relative))).toString("base64");
 }
 await fs.writeFile(

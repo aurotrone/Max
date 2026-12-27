@@ -1,6 +1,6 @@
 import { setImmediate as waitForNextTask, setTimeout as waitMs } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 import { getActiveWebListener } from "./active-listener.js";
@@ -33,13 +33,13 @@ vi.mock("./session.js", async () => {
 });
 
 const configWrites = vi.hoisted(() => ({
-  current: {} as AurotroneConfig,
-  written: [] as AurotroneConfig[],
+  current: {} as MaxConfig,
+  written: [] as MaxConfig[],
 }));
 
-vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
-  mutateConfigFile: async (params: { mutate: (draft: AurotroneConfig) => unknown }) => {
+vi.mock("max/plugin-sdk/config-mutation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/config-mutation")>()),
+  mutateConfigFile: async (params: { mutate: (draft: MaxConfig) => unknown }) => {
     const draft = structuredClone(configWrites.current);
     await params.mutate(draft);
     configWrites.written.push(draft);
@@ -470,7 +470,7 @@ describe("login-qr", () => {
       account: { selfChatMode: false, dmPolicy: "pairing" },
     },
   ])("$name when the channel starts after a QR link", async ({ account, expected }) => {
-    const cfg: AurotroneConfig = { channels: { whatsapp: { accounts: { [accountId]: account } } } };
+    const cfg: MaxConfig = { channels: { whatsapp: { accounts: { [accountId]: account } } } };
     configWrites.current = cfg;
     configWrites.written = [];
     const owner = { cfg, accountId, e164: "+15551234567" };
@@ -502,7 +502,7 @@ describe("login-qr", () => {
       connected: false,
       code: "wait-timeout",
       message:
-        "Aurotrone couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
+        "Max couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
     });
     await expect(waitForQr(start.qrDataUrl, accountId)).resolves.toEqual({
       connected: false,
@@ -530,7 +530,7 @@ describe("login-qr", () => {
         connected: false,
         code: "wait-timeout",
         message:
-          "Aurotrone couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
+          "Max couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
       });
     } finally {
       await vi.advanceTimersByTimeAsync(60_000);

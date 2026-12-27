@@ -4,7 +4,7 @@ import { note } from "@clack/prompts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
 import { useDoctorHealthFixture } from "../flows/doctor-health.fixture.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as configFlow from "./doctor-config-flow.js";
 import { doctorCommand } from "./doctor.js";
 
@@ -50,11 +50,11 @@ it.each([
   async ({ options, shouldDownload }) => {
     downloads.specs.length = 0;
     vi.mocked(note).mockClear();
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", env: { TELNYX_API_KEY: "synthetic-doctor-plugin-key" } },
       async (state) => {
         mocks.emulateNativeInstall = false;
-        fs.writeFileSync(state.path("package.json"), '{"name":"aurotrone"}');
+        fs.writeFileSync(state.path("package.json"), '{"name":"max"}');
         mocks.packageRoot.mockReturnValue(state.root);
         await state.writeConfig({
           agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
@@ -68,7 +68,7 @@ it.each([
         expect(mocks.runContributions).toHaveBeenCalledOnce();
         if (shouldDownload) {
           expect(downloads.specs).toEqual(
-            expect.arrayContaining([expect.stringMatching(/^@telnyx\/aurotrone-provider@/)]),
+            expect.arrayContaining([expect.stringMatching(/^@telnyx\/max-provider@/)]),
           );
         } else {
           expect(downloads.specs).toEqual([]);
@@ -77,7 +77,7 @@ it.each([
             .mock.calls.map(([message]) => message)
             .join("\n");
           expect(output.replace(/\s+/g, " ")).toContain(
-            "Configured plugin telnyx is not installed. Run `aurotrone doctor --fix`",
+            "Configured plugin telnyx is not installed. Run `max doctor --fix`",
           );
         }
       },

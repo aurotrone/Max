@@ -3,7 +3,7 @@ import * as reply from "../../scripts/lib/gateway-bench-control-ui-correlation.t
 
 function fixture() {
   const correlation = new reply.ControlUiReplyCorrelation();
-  const register = (requestId = "request-1", token = "AUROTRONE_E2E_ONE", sentMs = 0) =>
+  const register = (requestId = "request-1", token = "MAX_E2E_ONE", sentMs = 0) =>
     correlation.register({ clientIndex: 0, requestId, sessionKey: "session-1", token, sentMs });
   const row = register();
   const observe = (state: string, atMs: number, extra = {}) =>
@@ -22,7 +22,7 @@ it("correlates a follow-up after custody arrives", () => {
   const { row, observe, final, ack } = fixture();
   ack();
   observe("final", 2, { runId: row.requestId });
-  expect(observe("delta", 3, { deltaText: "AUROTRONE_" })).toEqual({
+  expect(observe("delta", 3, { deltaText: "MAX_" })).toEqual({
     kind: "delta",
     sessionKey: row.sessionKey,
     runId: "reply-1",
@@ -58,7 +58,7 @@ it("keeps late custody and duplicate finals from completing the next request", (
   const { row, register, observe, final, ack } = fixture();
   ack();
   final();
-  const next = register("request-2", "AUROTRONE_E2E_TWO", 6);
+  const next = register("request-2", "MAX_E2E_TWO", 6);
   observe("final", 7, { runId: row.requestId });
   final(8);
   observe("delta", 9, { deltaText: "stale" });
@@ -96,7 +96,7 @@ it("reports late reply failures after drain without assigning them to a successo
   const { row, register, observe, final, ack } = fixture();
   ack();
   expect(final()).toBe(row);
-  const next = register("request-2", "AUROTRONE_E2E_TWO", 6);
+  const next = register("request-2", "MAX_E2E_TWO", 6);
   expect(reply.summarizeControlUiRequests([row], 10, 1).replies).toBe(1);
   const observed = observe("error", 11, { errorMessage: "late failure" });
   expect(observed).toBe(row);

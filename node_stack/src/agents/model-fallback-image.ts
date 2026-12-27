@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   assertAdmittedRunOperatorAuthority,
@@ -16,7 +16,7 @@ import type { FallbackAttempt } from "./model-fallback.types.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 
 type ImageFallbackSelectionParams = {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   modelOverride?: string;
   manifestPlugins?: ModelManifestNormalizationContext["manifestPlugins"];
   operatorAuthority?: AdmittedRunOperatorAuthority;

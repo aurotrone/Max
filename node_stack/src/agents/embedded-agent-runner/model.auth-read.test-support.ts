@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { Model } from "../../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -25,7 +25,7 @@ export function registerModelAuthReadTests({
   getAgentDir: () => string;
   getAuthSpy: () => ReturnType<typeof guardModelFixtureAuth>["spy"];
   createRuntimeHooks: () => ReturnType<typeof createProviderRuntimeTestMock>;
-  makeProviderConfig: (provider: string, overrides?: Record<string, unknown>) => AurotroneConfig;
+  makeProviderConfig: (provider: string, overrides?: Record<string, unknown>) => MaxConfig;
   expectResolvedModel: (result: Awaited<ReturnType<typeof resolveModelAsync>>) => Model;
   expectRecordFields: (
     record: unknown,
@@ -50,7 +50,7 @@ export function registerModelAuthReadTests({
     });
   const resolve = (
     id: string,
-    cfg: AurotroneConfig | undefined,
+    cfg: MaxConfig | undefined,
     hooks: Partial<ProviderRuntimeHooks>,
   ) =>
     resolveModelAsync("acme", id, getAgentDir(), cfg, {
@@ -188,7 +188,7 @@ export function registerModelAuthReadTests({
   });
 
   it("keeps a retained generation usable while its model resolution owner is active", async () => {
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     const assertCurrent = vi.fn();
     const preparedModelRuntime: PreparedModelRuntimeSnapshot = {
       ...createEmptyPreparedModelRuntimeFixture({

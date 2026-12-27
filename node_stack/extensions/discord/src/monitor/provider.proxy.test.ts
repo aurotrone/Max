@@ -46,7 +46,7 @@ const { GatewayPlugin, HttpsAgent, proxyAgent, MockWebSocket, guardedFetch } = a
     }
     const guarded = vi.fn(
       async (
-        params: Parameters<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
+        params: Parameters<typeof import("max/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
       ) => {
         const source = await mocks.fetch(params.url, params.init);
         return {
@@ -76,33 +76,33 @@ vi.mock("../internal/gateway.js", async () => ({
   GatewayPlugin,
 }));
 vi.mock("node:https", () => ({ Agent: HttpsAgent }));
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
+vi.mock("max/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/fetch-runtime")>()),
   createNodeProxyAgent: ({ proxyUrl }: { proxyUrl: string }) => {
     mocks.proxyAgent(proxyUrl);
     return proxyAgent;
   },
 }));
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: MockWebSocket,
 }));
-vi.mock("aurotrone/plugin-sdk/proxy-capture", () => ({
+vi.mock("max/plugin-sdk/proxy-capture", () => ({
   captureHttpExchangeAsync: mocks.httpCapture,
   captureWsEventAsync: mocks.wsCapture,
   resolveEffectiveDebugProxyUrl: (configured?: string) =>
-    configured?.trim() || process.env.AUROTRONE_DEBUG_PROXY_URL,
+    configured?.trim() || process.env.MAX_DEBUG_PROXY_URL,
   resolveDebugProxySettings: mocks.debugSettings,
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetch,
 }));
 
 beforeEach(() => {
   vi.unstubAllEnvs();
   for (const key of [
-    "AUROTRONE_PROXY_URL",
+    "MAX_PROXY_URL",
     "ALL_PROXY",
     "HTTPS_PROXY",
     "HTTP_PROXY",
@@ -114,8 +114,8 @@ beforeEach(() => {
   ]) {
     vi.stubEnv(key, undefined);
   }
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", "");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "");
+  vi.stubEnv("MAX_DEBUG_PROXY_URL", "");
   vi.stubGlobal("fetch", mocks.fetch);
   vi.useRealTimers();
   for (const mock of Object.values(mocks)) {
@@ -262,7 +262,7 @@ it("maps body read failures to fetch failed", async () => {
 
 it("uses env gateway metadata timeout when config is unset", async () => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_DISCORD_GATEWAY_INFO_TIMEOUT_MS", "6000");
+  vi.stubEnv("MAX_DISCORD_GATEWAY_INFO_TIMEOUT_MS", "6000");
   mocks.fetch.mockImplementation(() => new Promise(() => {}));
   const plugin = createPlugin();
   const registration = plugin.register();

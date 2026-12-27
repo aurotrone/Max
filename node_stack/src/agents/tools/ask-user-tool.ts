@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { raceWithTimeout } from "@max/retry";
 import type {
   QuestionAnswers,
   QuestionRequestQuestion,
@@ -62,7 +62,7 @@ type AskUserQuestionState = {
 };
 
 const askUserQuestions = resolveGlobalMap<string, AskUserQuestionState>(
-  Symbol.for("aurotrone.askUserQuestions"),
+  Symbol.for("max.askUserQuestions"),
 );
 
 export { normalizeAskUserParams } from "./ask-user-tool-normalization.js";

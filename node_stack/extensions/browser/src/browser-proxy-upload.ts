@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { sanitizeUntrustedFileName } from "max/plugin-sdk/security-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import {
   assertBrowserProxyFileBytesWithinLimits,
   assertBrowserProxyFileCountWithinLimit,
@@ -19,8 +19,8 @@ import { DEFAULT_UPLOAD_DIR, resolveExistingUploadPaths } from "./browser/paths.
 const logger = createSubsystemLogger("browser");
 const BROWSER_PROXY_UPLOAD_ROOT_NAME = ".proxy-uploads";
 const BROWSER_PROXY_UPLOAD_PREFIX = "upload-";
-const BROWSER_PROXY_UPLOAD_MARKER_NAME = ".aurotrone-browser-proxy-upload-v1";
-const BROWSER_PROXY_UPLOAD_MARKER_CONTENT = "aurotrone-browser-proxy-upload-v1\n";
+const BROWSER_PROXY_UPLOAD_MARKER_NAME = ".max-browser-proxy-upload-v1";
+const BROWSER_PROXY_UPLOAD_MARKER_CONTENT = "max-browser-proxy-upload-v1\n";
 const BROWSER_PROXY_UPLOAD_RETENTION_MS = 24 * 60 * 60 * 1000;
 const BROWSER_PROXY_UPLOAD_MAX_RETAINED_BYTES = 256 * 1024 * 1024;
 const BROWSER_PROXY_UPLOAD_MAX_RETAINED_DIRECTORIES = 64;

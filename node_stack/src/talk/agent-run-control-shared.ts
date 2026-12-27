@@ -1,8 +1,8 @@
-import { asNonArrayRecord, asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord, asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isStringOption, readTrimmedStringAlias } from "../utils/string-readers.js";
 import type { RealtimeVoiceTool } from "./provider-types.js";
 import type { TalkEvent } from "./talk-events.js";
@@ -16,16 +16,16 @@ export type RealtimeVoiceAgentControlProviderResult = {
   message: string;
 };
 
-export const REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME = "aurotrone_agent_control";
+export const REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME = "max_agent_control";
 
 export const AGENT_INPUT_UNCONFIRMED_MESSAGE =
-  "Aurotrone could not confirm that input. It was not sent again; check the conversation before retrying.";
+  "Max could not confirm that input. It was not sent again; check the conversation before retrying.";
 
 export const REALTIME_VOICE_AGENT_CONTROL_TOOL: RealtimeVoiceTool = {
   type: "function",
   name: REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME,
   description:
-    "Control an active Aurotrone tool-backed voice run. Use this when the caller asks in any language for status/progress, cancellation, a redirect/change to the active work, or a follow-up after the current work. Do not use this for ordinary greetings or chatter unless the caller is asking about the active work.",
+    "Control an active Max tool-backed voice run. Use this when the caller asks in any language for status/progress, cancellation, a redirect/change to the active work, or a follow-up after the current work. Do not use this for ordinary greetings or chatter unless the caller is asking about the active work.",
   parameters: {
     type: "object",
     properties: {
@@ -196,19 +196,19 @@ export function parseRealtimeVoiceAgentControlToolArgs(args: unknown): {
 }
 
 export const REALTIME_VOICE_AGENT_CONTROL_FAILURE_MESSAGE =
-  "Aurotrone could not process that voice control. Please try again.";
+  "Max could not process that voice control. Please try again.";
 
 export function buildRealtimeVoiceAgentControlSpeechMessage(text: string): string {
   return [
-    "Internal Aurotrone voice control result.",
+    "Internal Max voice control result.",
     "Do not delegate this message or call any tools.",
-    "Speak this exact Aurotrone status to the voice call, without adding, removing, or rephrasing words.",
+    "Speak this exact Max status to the voice call, without adding, removing, or rephrasing words.",
     `Status: ${JSON.stringify(text)}`,
   ].join("\n");
 }
 
 export function buildRealtimeVoiceAgentCancelProviderResult(
-  message = "Cancelled the active Aurotrone run.",
+  message = "Cancelled the active Max run.",
 ): RealtimeVoiceAgentControlProviderResult {
   return {
     status: "cancelled",
@@ -236,14 +236,14 @@ export function formatRealtimeVoiceAgentQueueRejection(
     return "This agent runtime cannot safely accept scoped voice steering. Check status, cancel the run, or start a new explicit request.";
   }
   if (reason === "compacting") {
-    return "Aurotrone is compacting the active run and cannot accept voice steering yet.";
+    return "Max is compacting the active run and cannot accept voice steering yet.";
   }
   if (reason === "injection_unavailable" || reason === "not_streaming") {
-    return "Aurotrone has an active run, but it is not currently accepting steering.";
+    return "Max has an active run, but it is not currently accepting steering.";
   }
   return mode === "followup"
-    ? "Aurotrone could not queue that follow-up."
-    : "Aurotrone could not steer the active run.";
+    ? "Max could not queue that follow-up."
+    : "Max could not steer the active run.";
 }
 
 export function formatRealtimeVoiceAgentStatus(params: {
@@ -255,7 +255,7 @@ export function formatRealtimeVoiceAgentStatus(params: {
   if (!params.active) {
     const turnEnded = recent.findLast((event) => event.type === "turn.ended");
     return turnEnded
-      ? "Aurotrone finished the last voice request."
+      ? "Max finished the last voice request."
       : "I'm not working on an active request right now.";
   }
 
@@ -270,25 +270,25 @@ export function formatRealtimeVoiceAgentStatus(params: {
     const name = normalizeOptionalString(payload.name);
     const phase = normalizeOptionalString(payload.phase);
     if (toolEvent.type === "tool.call") {
-      return name ? `Aurotrone is starting ${name}.` : "Aurotrone is starting a tool.";
+      return name ? `Max is starting ${name}.` : "Max is starting a tool.";
     }
     if (toolEvent.type === "tool.result") {
       return name
-        ? `Aurotrone finished ${name} and is continuing.`
-        : "Aurotrone finished a tool and is continuing.";
+        ? `Max finished ${name} and is continuing.`
+        : "Max finished a tool and is continuing.";
     }
     if (toolEvent.type === "tool.progress") {
       return name
-        ? `Aurotrone is working in ${name}${phase ? ` (${phase})` : ""}.`
-        : "Aurotrone is still working.";
+        ? `Max is working in ${name}${phase ? ` (${phase})` : ""}.`
+        : "Max is still working.";
     }
   }
 
   if (params.activity?.activeToolName) {
-    return `Aurotrone is running ${params.activity.activeToolName}.`;
+    return `Max is running ${params.activity.activeToolName}.`;
   }
   if (params.activity?.activeWorkKind === "model_call") {
-    return "Aurotrone is waiting on the model.";
+    return "Max is waiting on the model.";
   }
-  return "Aurotrone is working on the current voice request.";
+  return "Max is working on the current voice request.";
 }

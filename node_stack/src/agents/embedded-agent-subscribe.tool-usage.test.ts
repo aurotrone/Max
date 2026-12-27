@@ -109,15 +109,15 @@ describe("usage at the embedded completion boundary", () => {
     };
     try {
       await direct("lookup", "direct-lookup");
-      await runtime.call("aurotrone:notes:lookup", {}, { parentToolCallId: "dispatch" });
+      await runtime.call("max:notes:lookup", {}, { parentToolCallId: "dispatch" });
       await direct("dispatch_action", "dispatch");
-      await runtime.call("aurotrone:core:exec", {}, { parentToolCallId: "code-mode" });
+      await runtime.call("max:core:exec", {}, { parentToolCallId: "code-mode" });
       await direct("exec", "code-mode");
       await runtime.call("mcp:bundle-mcp:lookup", {}, { parentToolCallId: "remote" });
       expect(recorder.record.mock.calls).toEqual([
-        ["aurotrone:notes:lookup"],
-        ["aurotrone:notes:lookup"],
-        ["aurotrone:core:exec"],
+        ["max:notes:lookup"],
+        ["max:notes:lookup"],
+        ["max:core:exec"],
         ["mcp:bundle-mcp:lookup"],
       ]);
       emit({ type: "turn_end", message: { role: "assistant", content: [] }, toolResults: [] });
@@ -134,7 +134,7 @@ describe("usage at the embedded completion boundary", () => {
     const recorder = recordingSink();
     const { ctx } = createTestContext();
     ctx.params.toolUsageRecorder = recorder;
-    ctx.params.toolUsageIdsByName = new Map([["lookup", "aurotrone:notes:lookup"]]);
+    ctx.params.toolUsageIdsByName = new Map([["lookup", "max:notes:lookup"]]);
     const excluded = [
       { executionStarted: undefined },
       { executionStarted: false },
@@ -157,9 +157,9 @@ describe("usage at the embedded completion boundary", () => {
     expect(recorder.record).not.toHaveBeenCalled();
     const call = { toolName: "lookup", toolCallId: "successful" };
     await handleToolExecutionStart(ctx, { type: "tool_execution_start", ...call, args: {} });
-    ctx.params.toolUsageIdsByName = new Map([["lookup", "aurotrone:replacement:lookup"]]);
+    ctx.params.toolUsageIdsByName = new Map([["lookup", "max:replacement:lookup"]]);
     await endTool(ctx, { ...call, executionStarted: true, result: { details: { ok: true } } });
-    expect(recorder.record.mock.calls).toEqual([["aurotrone:notes:lookup"]]);
+    expect(recorder.record.mock.calls).toEqual([["max:notes:lookup"]]);
   });
 
   it("binds exact MCP identities but never client or ambiguous bare-name ownership", () => {
@@ -178,7 +178,7 @@ describe("usage at the embedded completion boundary", () => {
     );
     expect([...bindings]).toEqual([
       ["granola__list_meetings", "mcp:granola:granola__list_meetings"],
-      ["read", "aurotrone:core:read"],
+      ["read", "max:core:read"],
     ]);
   });
 

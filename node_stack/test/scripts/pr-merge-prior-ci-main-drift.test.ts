@@ -432,8 +432,8 @@ describePosix("prior-CI forward main admission", () => {
     ["conflict", "reread", "cannot establish prepared-head merge tree"],
     ["empty change", "reread", "NO NET CHANGE"],
     ["unavailable main", "reread", "cannot fetch authoritative main"],
-    ["strict", "reread", "AUROTRONE_PR_STRICT_DRIFT=1"],
-    ["strict", "first observation", "AUROTRONE_PR_STRICT_DRIFT=1"],
+    ["strict", "reread", "MAX_PR_STRICT_DRIFT=1"],
+    ["strict", "first observation", "MAX_PR_STRICT_DRIFT=1"],
   ] as const)("refuses %s at %s before dispatch", (fault, stage, message) => {
     const state = f.state();
     state.strictDrift = fault === "strict";
@@ -570,7 +570,7 @@ describePosix("prior-CI forward main admission", () => {
     expect(f.record()).toMatchObject({ phase: "intent", route: "admin" });
     expect(f.state().mutations).toBe(1);
     expect(f.recover()).toBe(false);
-    const outcome = f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"]);
+    const outcome = f.git(["rev-parse", "refs/max/pr-merge-outcomes/123"]);
     const main = f.commit(f.tree("before\n", "advanced\n"), [f.base]);
     configureMerge(f, { observations: [{}, { main }] });
 
@@ -579,6 +579,6 @@ describePosix("prior-CI forward main admission", () => {
     expect(result.status, result.output).not.toBe(0);
     expect(result.output).toContain("PR or main changed during observation");
     expect(f.state().mutations).toBe(1);
-    expect(f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"])).toBe(outcome);
+    expect(f.git(["rev-parse", "refs/max/pr-merge-outcomes/123"])).toBe(outcome);
   });
 });

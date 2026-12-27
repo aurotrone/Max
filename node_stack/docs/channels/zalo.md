@@ -9,20 +9,20 @@ Status: experimental. Direct messages and group chats are both implemented. The 
 
 ## Bundled plugin
 
-Zalo ships as a bundled plugin in current Aurotrone releases, so packaged builds do not need a separate install.
+Zalo ships as a bundled plugin in current Max releases, so packaged builds do not need a separate install.
 
 On an older build or a custom install that excludes Zalo, install the npm package directly:
 
-- Install: `aurotrone plugins install @aurotrone/zalo`
-- Pinned version: `aurotrone plugins install @aurotrone/zalo@<version>` (pin only for reproducible installs)
-- From a local checkout: `aurotrone plugins install ./path/to/local/zalo-plugin`
+- Install: `max plugins install @max/zalo`
+- Pinned version: `max plugins install @max/zalo@<version>` (pin only for reproducible installs)
+- From a local checkout: `max plugins install ./path/to/local/zalo-plugin`
 - Details: [Plugins](/tools/plugin)
 
 ## Quick setup
 
 1. Create a bot token at [https://bot.zaloplatforms.com](https://bot.zaloplatforms.com) (sign in, create a bot, configure settings). The token is `numeric_id:secret`. For Marketplace bots the usable runtime token may appear in the bot's welcome message.
 2. Set the token, either as env `ZALO_BOT_TOKEN=...` (default account only) or in config.
-3. Check `aurotrone channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload). If you changed the service environment, restart the Gateway to load it.
+3. Check `max channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload). If you changed the service environment, restart the Gateway to load it.
 4. Approve the pairing code on first DM contact (default DM policy is pairing).
 
 Minimal config:
@@ -74,8 +74,8 @@ This page covers **Zalo Bot Creator / Marketplace bots**. **Zalo Official Accoun
 
 - `channels.zalo.dmPolicy`: `pairing` (default) | `allowlist` | `open` | `disabled`.
 - Pairing: unknown senders get a pairing code. Messages are ignored until approved. Codes expire after 1 hour.
-  - `aurotrone pairing list zalo`
-  - `aurotrone pairing approve zalo <CODE>`
+  - `max pairing list zalo`
+  - `max pairing approve zalo <CODE>`
   - Details: [Pairing](/channels/pairing)
 - `channels.zalo.allowFrom` accepts numeric Zalo user IDs (no username lookup). `open` requires `"*"`.
 
@@ -86,7 +86,7 @@ Group chats are supported by the plugin (`chatTypes: ["direct", "group"]`) and g
 - `channels.zalo.groupPolicy`: `open` | `allowlist` | `disabled`.
 - `channels.zalo.groupAllowFrom` restricts which sender IDs can trigger the bot in groups. Falls back to `allowFrom` when unset.
 - Default resolution: when `channels.zalo` is configured, an unset `groupPolicy` resolves to `open`. When `channels.zalo` is missing entirely, runtime defaults to `allowlist`.
-- Reported real-world caveat: on some Marketplace-bot setups the bot could not be added to a group at all. If you hit that, verify with your bot's Zalo Bot Platform settings. It is a platform-side constraint, not an Aurotrone policy.
+- Reported real-world caveat: on some Marketplace-bot setups the bot could not be added to a group at all. If you hit that, verify with your bot's Zalo Bot Platform settings. It is a platform-side constraint, not an Max policy.
 
 ## Long-polling vs webhook
 
@@ -97,7 +97,7 @@ Group chats are supported by the plugin (`chatTypes: ["direct", "group"]`) and g
   - Zalo sends events with an `X-Bot-Api-Secret-Token` header, checked with a constant-time comparison.
   - Gateway HTTP handles webhook requests at `channels.zalo.webhookPath` (defaults to the webhook URL's path).
   - Requests must use `Content-Type: application/json` (or a `+json` media type).
-  - Aurotrone returns HTTP 200 only after it durably stores the raw event. Storage failures return HTTP 500. The durable `200` carries `x-aurotrone-delivery-accepted: durable`. Reverse proxies can require that header to distinguish Aurotrone acceptance from a generic `200`. Authentication, validation, and storage-error responses omit it.
+  - Max returns HTTP 200 only after it durably stores the raw event. Storage failures return HTTP 500. The durable `200` carries `x-max-delivery-accepted: durable`. Reverse proxies can require that header to distinguish Max acceptance from a generic `200`. Authentication, validation, and storage-error responses omit it.
   - getUpdates polling and webhook are mutually exclusive per Zalo API docs.
 
 ## Supported message types
@@ -127,17 +127,17 @@ Group chats are supported by the plugin (`chatTypes: ["direct", "group"]`) and g
 Use a chat ID as the target. Zalo chat IDs do not show whether a chat is a group, so a bare ID is a direct chat. Prefix a group chat ID with `group:`:
 
 ```bash
-aurotrone message send --channel zalo --target 123456789 --message "hi"
-aurotrone message send --channel zalo --target group:987654321 --message "hi"
+max message send --channel zalo --target 123456789 --message "hi"
+max message send --channel zalo --target group:987654321 --message "hi"
 ```
 
 ## Troubleshooting
 
 **Bot does not respond:**
 
-- Check the token: `aurotrone channels status --probe`
+- Check the token: `max channels status --probe`
 - Verify the sender is approved (pairing or `allowFrom`)
-- Check gateway logs: `aurotrone logs --follow`
+- Check gateway logs: `max logs --follow`
 
 **Webhook not receiving events:**
 

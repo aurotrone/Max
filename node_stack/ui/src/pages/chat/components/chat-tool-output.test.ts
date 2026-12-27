@@ -27,7 +27,7 @@ const execution = (output: string, fields: Record<string, unknown> = {}) =>
     JSON.stringify({ output, chunk_id: "chunk", wall_time_seconds: 0.7, exit_code: 0, ...fields }),
   );
 const truncationMarker =
-  "...(Aurotrone truncated Codex native tool output: original 20000 chars, showing 10000; rerun with narrower args.)";
+  "...(Max truncated Codex native tool output: original 20000 chars, showing 10000; rerun with narrower args.)";
 
 function outputCard(overrides: Partial<ToolCard> = {}): ToolCard {
   return {
@@ -59,7 +59,7 @@ function result(text: string) {
     ok: true,
     message: {
       role: "assistant",
-      __aurotrone: { id: "result-b" },
+      __max: { id: "result-b" },
       content: [
         { type: "toolResult", id: "a", name: "exec", text: "wrong sibling" },
         {
@@ -67,7 +67,7 @@ function result(text: string) {
           id: "b",
           name: "exec",
           text,
-          __aurotrone: { toolOutput },
+          __max: { toolOutput },
         },
       ],
     },

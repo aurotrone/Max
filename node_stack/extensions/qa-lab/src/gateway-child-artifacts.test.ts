@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+} from "max/plugin-sdk/process-runtime";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
 import {
-  openAurotroneAgentDatabase,
-  openAurotroneStateDatabase,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  openMaxAgentDatabase,
+  openMaxStateDatabase,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { qaGatewayCleanupRuntimeEntrypoint } from "./gateway-child-artifacts-runtime.test-support.js";
 import {
@@ -56,7 +56,7 @@ import { enableCompileCache, flushCompileCache } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-// aurotrone-temp-dir: allow verifies child scratch containment and cleanup
+// max-temp-dir: allow verifies child scratch containment and cleanup
 const scratch = fs.mkdtempSync(path.join(tmpdir(), "qa-child-"));
 const source = path.join(scratch, "fixture.mjs");
 fs.writeFileSync(source, "export const value = 42;\\n");
@@ -90,7 +90,7 @@ console.log(JSON.stringify({ scratch, cache }));
     async () => {
       const tempRoot = await dirs.makeTempDir("qa-cleanup-private-state-");
       const stateDir = path.join(tempRoot, "state");
-      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const databasePath = path.join(stateDir, "state", "max.sqlite");
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       await fs.writeFile(databasePath, "child-owned state");
       await fs.chmod(stateDir, 0);
@@ -135,9 +135,9 @@ console.log(JSON.stringify({ scratch, cache }));
         SystemRoot: process.env.SystemRoot,
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
-        AUROTRONE_LOG_LEVEL: "error",
+        MAX_HOME: home,
+        MAX_STATE_DIR: path.join(home, "state"),
+        MAX_LOG_LEVEL: "error",
         XDG_CONFIG_HOME: path.join(home, "config"),
         XDG_CACHE_HOME: path.join(home, "cache"),
         XDG_DATA_HOME: path.join(home, "data"),
@@ -168,19 +168,19 @@ console.log(JSON.stringify({ scratch, cache }));
       const stagedBundledPluginsRoot = await dirs.makeTempDir("qa-cleanup-store-plugins-");
       const stateDir = path.join(tempRoot, "state");
       const agentDir = path.join(stateDir, "agents", "qa", "agent");
-      const env = { AUROTRONE_STATE_DIR: stateDir };
+      const env = { MAX_STATE_DIR: stateDir };
       await writeQaAuthProfiles({
         agentId: "qa",
         stateDir,
         profiles: { fake: { type: "api_key", provider: "openai", key: "qa-synthetic" } },
       });
       await readQaAuthProfiles(agentDir);
-      const agent = openAurotroneAgentDatabase({
+      const agent = openMaxAgentDatabase({
         agentId: "qa",
         env,
-        path: path.join(agentDir, "aurotrone-agent.sqlite"),
+        path: path.join(agentDir, "max-agent.sqlite"),
       });
-      const shared = openAurotroneStateDatabase({ env });
+      const shared = openMaxStateDatabase({ env });
       const failed = failedStore === "agent" ? agent : shared;
       const close = vi.spyOn(failed.db, "close").mockImplementationOnce(() => {
         throw new Error("close failed apiKey=synthetic-close-secret", {
@@ -288,16 +288,16 @@ describe("preserveQaGatewayDebugArtifacts", () => {
     await fs.writeFile(
       stdoutLogPath,
       [
-        "AUROTRONE_GATEWAY_TOKEN=qa-suite-token",
+        "MAX_GATEWAY_TOKEN=qa-suite-token",
         'OPENAI_API_KEY="openai-live"',
         "OPENROUTER_API_KEY=openrouter-live",
         'CUSTOM_API_KEYS="custom-a,custom-b"',
         "CUSTOM_API_KEY_2=custom-b",
-        "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN=qa-token",
-        "AUROTRONE_LIVE_SETUP_TOKEN_VALUE=qa-token-alias",
-        "AUROTRONE_QA_CONVEX_SECRET_CI=convex-ci-secret",
-        "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER=convex-maintainer-secret",
-        "AUROTRONE_LIVE_CODEX_API_KEY=codex-live-secret",
+        "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN=qa-token",
+        "MAX_LIVE_SETUP_TOKEN_VALUE=qa-token-alias",
+        "MAX_QA_CONVEX_SECRET_CI=convex-ci-secret",
+        "MAX_QA_CONVEX_SECRET_MAINTAINER=convex-maintainer-secret",
+        "MAX_LIVE_CODEX_API_KEY=codex-live-secret",
         "botToken=12345:AbCdEfGhIjKl",
         "--botToken=12345:flag-secret",
         '"driverToken":"12345:driver-secr3t"',
@@ -338,16 +338,16 @@ describe("preserveQaGatewayDebugArtifacts", () => {
     ]);
     await expect(fs.readFile(path.join(artifactDir, "gateway.stdout.log"), "utf8")).resolves.toBe(
       [
-        "AUROTRONE_GATEWAY_TOKEN=<redacted>",
+        "MAX_GATEWAY_TOKEN=<redacted>",
         "OPENAI_API_KEY=<redacted>",
         "OPENROUTER_API_KEY=<redacted>",
         "CUSTOM_API_KEYS=<redacted>",
         "CUSTOM_API_KEY_2=<redacted>",
-        "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN=<redacted>",
-        "AUROTRONE_LIVE_SETUP_TOKEN_VALUE=<redacted>",
-        "AUROTRONE_QA_CONVEX_SECRET_CI=<redacted>",
-        "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER=<redacted>",
-        "AUROTRONE_LIVE_CODEX_API_KEY=<redacted>",
+        "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN=<redacted>",
+        "MAX_LIVE_SETUP_TOKEN_VALUE=<redacted>",
+        "MAX_QA_CONVEX_SECRET_CI=<redacted>",
+        "MAX_QA_CONVEX_SECRET_MAINTAINER=<redacted>",
+        "MAX_LIVE_CODEX_API_KEY=<redacted>",
         "botToken=<redacted>",
         "--botToken=<redacted>",
         '"driverToken":"<redacted>"',

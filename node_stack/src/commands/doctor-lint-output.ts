@@ -61,7 +61,7 @@ export function formatDoctorLintFailure(error: unknown) {
           severity: "error",
           source: "doctor",
           message: failure.error.message,
-          fixHint: "Resolve this inspection error, then rerun `aurotrone doctor --lint`.",
+          fixHint: "Resolve this inspection error, then rerun `max doctor --lint`.",
         },
       ],
     }),
@@ -118,7 +118,7 @@ export function createDeferredInspectionExecution(
       } else {
         for (const finding of warnings) {
           runtime.log(`[warning] ${finding.checkId} [${finding.errorCode}]: ${finding.message}`);
-          runtime.log(finding.fixHint ?? "Run `aurotrone doctor` after activation.");
+          runtime.log(finding.fixHint ?? "Run `max doctor` after activation.");
         }
       }
     },

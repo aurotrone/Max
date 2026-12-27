@@ -1,5 +1,5 @@
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { resolveVendorModelRow } from "aurotrone/plugin-sdk/vendor-model-row-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { resolveVendorModelRow } from "max/plugin-sdk/vendor-model-row-runtime";
 import {
   discoverVercelAiGatewayModels,
   getStaticVercelAiGatewayModelCatalog,

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExitError } from "../../runtime.js";
 import type { NamedCommandDescriptor } from "./command-group-descriptors.js";
 import { configureProgramHelp, formatProgramHelpOutput } from "./help.js";
-import { AurotroneCommand } from "./aurotrone-command.js";
+import { MaxCommand } from "./max-command.js";
 import { outputRootHelp } from "./root-help.js";
 
 function descriptor(
@@ -51,7 +51,7 @@ describe("configureProgramHelp", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
     resolveCommitHashMock.mockReturnValue("abc1234");
-    vi.stubEnv("AUROTRONE_SUPPRESS_HELP_BANNER", undefined);
+    vi.stubEnv("MAX_SUPPRESS_HELP_BANNER", undefined);
   });
 
   afterEach(() => {
@@ -62,9 +62,9 @@ describe("configureProgramHelp", () => {
   });
 
   function createProgram(argv: string[]) {
-    process.argv = ["node", "aurotrone", ...argv];
+    process.argv = ["node", "max", ...argv];
     const output = { stdout: "", stderr: "" };
-    const program = new AurotroneCommand().enablePositionalOptions().exitOverride();
+    const program = new MaxCommand().enablePositionalOptions().exitOverride();
     configureProgramHelp(program, testProgramContext);
     program.configureOutput({
       writeOut: (value) => {
@@ -92,7 +92,7 @@ describe("configureProgramHelp", () => {
 
   it("renders group help through both flag and help-command entrypoints", async () => {
     const groupHelp = await parseHelp(["plugins", "--help"]);
-    expect(groupHelp).toContain("Usage: aurotrone plugins [options] [command]");
+    expect(groupHelp).toContain("Usage: max plugins [options] [command]");
     expect(await parseHelp(["help", "plugins"])).toBe(groupHelp);
   });
 
@@ -108,15 +108,15 @@ describe("configureProgramHelp", () => {
       ["plugins", "--source", "list", "list", "--wat"],
       ["plugins", "lis"],
     ]) {
-      process.argv = ["node", "aurotrone", ...args];
+      process.argv = ["node", "max", ...args];
       expect(
         await program.parseAsync(process.argv).catch((error: unknown) => error),
       ).toBeInstanceOf(CommanderError);
     }
 
-    expect(output.stderr).toContain("Try: aurotrone plugins list --help");
-    expect(output.stderr).not.toContain("aurotrone plugins list list --help");
-    expect(output.stderr).toContain("Did you mean this?\n  aurotrone plugins list\n");
+    expect(output.stderr).toContain("Try: max plugins list --help");
+    expect(output.stderr).not.toContain("max plugins list list --help");
+    expect(output.stderr).toContain("Did you mean this?\n  max plugins list\n");
   });
 
   it.each<[string, string | null]>([
@@ -138,17 +138,17 @@ describe("configureProgramHelp", () => {
   });
 
   it("suppresses banner formatting when parent default help requests it", async () => {
-    process.env.AUROTRONE_SUPPRESS_HELP_BANNER = "1";
+    process.env.MAX_SUPPRESS_HELP_BANNER = "1";
     const { program, output } = createProgram(["channels"]);
     program.outputHelp();
     expect(output.stdout).not.toContain("BANNER-LINE");
   });
 
   it.each([
-    ["abc1234", "Aurotrone 9.9.9-test (abc1234)"],
-    [null, "Aurotrone 9.9.9-test"],
+    ["abc1234", "Max 9.9.9-test (abc1234)"],
+    [null, "Max 9.9.9-test"],
   ])("prints version with commit %s and exits immediately", (commit, expectedVersion) => {
-    process.argv = ["node", "aurotrone", "--version"];
+    process.argv = ["node", "max", "--version"];
     resolveCommitHashMock.mockReturnValue(commit);
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const exit = vi.spyOn(process, "exit").mockImplementation(() => {
@@ -162,7 +162,7 @@ describe("configureProgramHelp", () => {
   describe("root help", () => {
     let text = "";
     beforeEach(() => {
-      vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", undefined);
+      vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", undefined);
       text = "";
       vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
         text += String(chunk);
@@ -171,8 +171,8 @@ describe("configureProgramHelp", () => {
     });
 
     it("renders plugins using the supplied isolated config and env", async () => {
-      const config = { agents: { defaults: { workspace: "/tmp/aurotrone-root-help-workspace" } } };
-      const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-root-help-state" };
+      const config = { agents: { defaults: { workspace: "/tmp/max-root-help-workspace" } } };
+      const env = { MAX_STATE_DIR: "/tmp/max-root-help-state" };
       await outputRootHelp({ config, env });
       expect(pluginDescriptors).toHaveBeenCalledWith(config, env);
       expect(text).toContain("matrix *");
@@ -180,15 +180,15 @@ describe("configureProgramHelp", () => {
       expect(text).toContain("models *");
       expect(text).not.toContain("status *");
       expect(text).toContain("BANNER-LINE");
-      expect(text).toContain("aurotrone setup --baseline");
-      expect(text).toContain("https://docs.aurotrone.ai/cli");
-      expect(text).toContain("Support: https://community.aurotrone.ai/");
+      expect(text).toContain("max setup --baseline");
+      expect(text).toContain("https://docs.max.ai/cli");
+      expect(text).toContain("Support: https://community.max.ai/");
     });
 
     it.each([undefined, "1"])(
       "loads no plugins by default and gates private QA (%s)",
       async (enabled) => {
-        vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", enabled);
+        vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", enabled);
         await outputRootHelp();
         expect(pluginDescriptors).not.toHaveBeenCalled();
         expect(/^\s+qa(?:\s+\*)?\s+Run QA scenarios/m.test(text)).toBe(enabled === "1");

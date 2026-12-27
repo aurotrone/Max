@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { TemplatesDraftsReviewResult } from "@aurotrone/gateway-protocol";
+import type { TemplatesDraftsReviewResult } from "@max/gateway-protocol";
 import { chromium, type Locator } from "playwright";
 import { expect, inject, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -40,7 +40,7 @@ it.skipIf(!available).each([true, false])(
       ? await chromium.connect(wsEndpoint)
       : await chromium.launch({ executablePath });
     const proof =
-      process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+      process.env.MAX_CAPTURE_UI_PROOF === "1"
         ? createControlUiE2eArtifactDir("template-inline-native-" + templatesEnabled)
         : null;
     const context = await browser.newContext({
@@ -296,7 +296,7 @@ it.skipIf(!available)(
     });
     const page = await context.newPage();
     const proof =
-      process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+      process.env.MAX_CAPTURE_UI_PROOF === "1"
         ? createControlUiE2eArtifactDir("template-category-grid")
         : null;
     const measurements: unknown[] = [];

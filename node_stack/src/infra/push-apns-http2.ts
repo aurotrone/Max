@@ -1,9 +1,9 @@
 import { once } from "node:events";
 import http2 from "node:http2";
 import tls from "node:tls";
-import { decodeTextPrefix } from "@aurotrone/normalization-core";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { openProxyConnectTunnel } from "@aurotrone/proxyline";
+import { decodeTextPrefix } from "@max/normalization-core";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { openProxyConnectTunnel } from "@max/proxyline";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { toErrorObject } from "./errors.js";
 import {
@@ -277,8 +277,8 @@ export async function probeApnsHttp2ReachabilityViaProxy(
       const request = session.request({
         ":method": "POST",
         ":path": `/3/device/${"0".repeat(64)}`,
-        authorization: "bearer intentionally.invalid.aurotrone.proxy.validation",
-        "apns-topic": "ai.aurotrone.ios",
+        authorization: "bearer intentionally.invalid.max.proxy.validation",
+        "apns-topic": "ai.max.ios",
         "apns-push-type": "alert",
         "apns-priority": "10",
       });
@@ -309,7 +309,7 @@ export async function probeApnsHttp2ReachabilityViaProxy(
         }
         resolve({ status, body: getApnsResponseBodyCaptureText(body), responseHeaders });
       });
-      request.end(JSON.stringify({ aps: { alert: "Aurotrone APNs proxy validation" } }));
+      request.end(JSON.stringify({ aps: { alert: "Max APNs proxy validation" } }));
     });
   } finally {
     if (!session.closed && !session.destroyed) {

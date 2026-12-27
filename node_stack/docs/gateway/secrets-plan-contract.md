@@ -1,23 +1,23 @@
 ---
 summary: "Contract for `secrets apply` plans: target validation, path matching, and SQLite auth-profile target scope"
 read_when:
-  - Generating or reviewing `aurotrone secrets apply` plans
+  - Generating or reviewing `max secrets apply` plans
   - Debugging `Invalid plan target path` errors
   - Understanding target type and path validation behavior
 title: "Secrets apply plan contract"
 ---
 
-This page defines the strict contract enforced by `aurotrone secrets apply`. If a target does not match these rules, apply fails before mutating any file.
+This page defines the strict contract enforced by `max secrets apply`. If a target does not match these rules, apply fails before mutating any file.
 
 ## Plan file requirements
 
-`aurotrone secrets apply --from <plan.json>` accepts regular files up to 16 MiB (16,777,216 bytes). The limit applies to the complete serialized file, including whitespace. Directories, FIFOs, device files, and files larger than the limit are rejected before JSON parsing or target validation.
+`max secrets apply --from <plan.json>` accepts regular files up to 16 MiB (16,777,216 bytes). The limit applies to the complete serialized file, including whitespace. Directories, FIFOs, device files, and files larger than the limit are rejected before JSON parsing or target validation.
 
-`aurotrone secrets configure --plan-out <plan.json>` enforces the same limit on the UTF-8 serialized output before creating the file. Hand-written plans and external plan generators must also keep the serialized file within this boundary.
+`max secrets configure --plan-out <plan.json>` enforces the same limit on the UTF-8 serialized output before creating the file. Hand-written plans and external plan generators must also keep the serialized file within this boundary.
 
 ## Plan file shape
 
-`aurotrone secrets apply --from <plan.json>` expects a `targets` array of plan targets:
+`max secrets apply --from <plan.json>` expects a `targets` array of plan targets:
 
 ```json5
 {
@@ -42,16 +42,16 @@ This page defines the strict contract enforced by `aurotrone secrets apply`. If 
 }
 ```
 
-`aurotrone secrets configure` generates plans in this shape. You can also hand-write or edit one.
+`max secrets configure` generates plans in this shape. You can also hand-write or edit one.
 
 ## Provider upserts and deletes
 
 Plans may also include two optional top-level fields that mutate the `secrets.providers` map alongside the per-target writes:
 
-- `providerUpserts` -- an object keyed by provider alias. Each value is a provider definition (the same shape accepted under `secrets.providers.<alias>` in `aurotrone.json`, e.g. an `exec` or `file` provider).
+- `providerUpserts` -- an object keyed by provider alias. Each value is a provider definition (the same shape accepted under `secrets.providers.<alias>` in `max.json`, e.g. an `exec` or `file` provider).
 - `providerDeletes` -- an array of provider aliases to remove.
 
-`providerUpserts` runs before `targets`, so a `target.ref.provider` may reference a provider alias that the same plan introduces in `providerUpserts`. Without this ordering, plans that reference an alias not yet configured in `aurotrone.json` fail with `provider "<alias>" is not configured`.
+`providerUpserts` runs before `targets`, so a `target.ref.provider` may reference a provider alias that the same plan introduces in `providerUpserts`. Without this ordering, plans that reference an alias not yet configured in `max.json` fail with `provider "<alias>" is not configured`.
 
 ```json5
 {
@@ -127,7 +127,7 @@ No writes are committed for an invalid plan: target resolution and path validati
 ## Runtime and audit scope notes
 
 - Ref-only SQLite auth-profile entries (`keyRef`/`tokenRef`) are included in runtime credential resolution and audit coverage.
-- `secrets apply` writes supported `aurotrone.json` targets and SQLite auth-profile targets. Two optional scrub passes are on by default:
+- `secrets apply` writes supported `max.json` targets and SQLite auth-profile targets. Two optional scrub passes are on by default:
   - `options.scrubEnv` removes migrated plaintext values from known secret assignments in `.env` files in the effective state and active-config directories. Assignments for every surviving env SecretRef in the resulting config and effective auth stores are preserved, including inline auth-profile refs, refs the plan does not change, duplicate assignments, and file precedence. Variables declared in the remaining exec providers' `passEnv` are also preserved, including active trusted plugin-managed integrations. Those values remain plaintext and can still appear in audit findings.
   - `scrubAuthProfilesForProviderTargets` clears plaintext in auth stores for providers a plan just migrated only when the profile has a valid `keyRef` or `tokenRef`. Profiles without a replacement ref keep their credentials and produce a warning; add an explicit auth-profile target for each intended account rather than reusing another account’s provider key.
 
@@ -139,17 +139,17 @@ No writes are committed for an invalid plan: target resolution and path validati
 
 ```bash
 # Validate plan without writes
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
+max secrets apply --from /tmp/max-secrets-plan.json --dry-run
 
 # Then apply for real
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
+max secrets apply --from /tmp/max-secrets-plan.json
 
 # For exec-containing plans, opt in explicitly in both modes
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --allow-exec
+max secrets apply --from /tmp/max-secrets-plan.json --dry-run --allow-exec
+max secrets apply --from /tmp/max-secrets-plan.json --allow-exec
 ```
 
-If apply fails with an invalid target path message, regenerate the plan with `aurotrone secrets configure` or fix the target path to a supported shape above.
+If apply fails with an invalid target path message, regenerate the plan with `max secrets configure` or fix the target path to a supported shape above.
 
 ## Related docs
 

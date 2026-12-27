@@ -617,7 +617,7 @@ export function ChatDetails(props: ChatDetailsViewProps) {
     );
   }
   return (
-    <aurotrone-chat-details
+    <max-chat-details
       ref={(element) => (host = element)}
       mobile={props.mobile ? "" : undefined}
       hidden={!available()}
@@ -781,14 +781,14 @@ export function ChatDetails(props: ChatDetailsViewProps) {
           </Show>
         </div>
       </Portal>
-    </aurotrone-chat-details>
+    </max-chat-details>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-details": HTMLAttributes<HTMLElement> & { mobile?: string };
+      "max-chat-details": HTMLAttributes<HTMLElement> & { mobile?: string };
     }
   }
 }

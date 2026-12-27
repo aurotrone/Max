@@ -1,5 +1,5 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   action,
@@ -668,7 +668,7 @@ export function CloudWorkerEnvironments(props: { machines: () => JSX.Element }) 
                   message={
                     <>
                       {t("cloudWorkersPage.environments.empty")}{" "}
-                      <DocsLink url="https://docs.aurotrone.ai/gateway/cloud-workers">
+                      <DocsLink url="https://docs.max.ai/gateway/cloud-workers">
                         {t("cloudWorkersPage.environments.docs")}
                       </DocsLink>
                     </>

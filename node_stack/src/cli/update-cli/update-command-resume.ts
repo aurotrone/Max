@@ -1,9 +1,9 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import type { DoctorMaintenanceParams } from "../../commands/doctor-maintenance-types.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { normalizeUpdateChannel, type UpdateChannel } from "../../infra/update-channels.js";
 import {
   UPDATE_RUN_ID_ENV,
@@ -46,7 +46,7 @@ import { pluginIndexWriteLeaseOptions } from "../../plugins/plugin-lifecycle-lea
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { isUnfencedUpdateDriver } from "../../state/aurotrone-state-schema-publication.js";
+import { isUnfencedUpdateDriver } from "../../state/max-state-schema-publication.js";
 import { VERSION } from "../../version.js";
 import { parseUpdateTimeoutMs, readPackageVersion, type UpdateCommandOptions } from "./shared.js";
 import { createUpdateCommandAuthority } from "./update-command-authority.js";
@@ -125,13 +125,13 @@ export async function resumePostCoreUpdate(params: ResumePostCoreUpdateParams): 
       }
       const inPostCore = (current: ReturnType<typeof getUpdateRun>) =>
         current?.status === "running" &&
-        current.steps.findLast((entry) => entry.step === "aurotrone doctor")?.status ===
+        current.steps.findLast((entry) => entry.step === "max doctor")?.status ===
           "completed" &&
         current.steps.findLast((entry) => entry.step === "post-update verification")?.status ===
           "in_progress";
       const root = resolveUpdateInstallRoot(params.root);
       const executingRoot = legacyPackageBridge
-        ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
+        ? resolveMaxPackageRootSync({ moduleUrl: import.meta.url })
         : null;
       if (
         legacyPackageBridge &&
@@ -144,7 +144,7 @@ export async function resumePostCoreUpdate(params: ResumePostCoreUpdateParams): 
       const meta = legacyPackageBridge ? await readControlPlaneUpdateSentinelMeta(env) : undefined;
       const managedHandoff =
         legacyPackageBridge &&
-        (env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" || Boolean(meta?.handoffId || meta?.root));
+        (env.MAX_UPDATE_RUN_HANDOFF === "1" || Boolean(meta?.handoffId || meta?.root));
       if (
         (meta?.runId && meta.runId !== runId) ||
         (managedHandoff && (!meta?.runId || !meta.handoffId || !meta.root))
@@ -283,7 +283,7 @@ async function resumePostCoreUpdateInternal(
     throw new Error("Invalid post-core requested update channel context.");
   }
 
-  process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION =
+  process.env.MAX_COMPATIBILITY_HOST_VERSION =
     (await readPackageVersion(params.root)) ?? VERSION;
   assertCurrent?.();
 
@@ -336,7 +336,7 @@ async function resumePostCoreUpdateInternal(
             ...warnings.map((message) => ({
               reason: "doctor-advisory",
               message,
-              guidance: ["Run `aurotrone doctor --fix` after repairing the plugin."],
+              guidance: ["Run `max doctor --fix` after repairing the plugin."],
             })),
           );
           recordDoctorWarnings();
@@ -441,7 +441,7 @@ async function resumePostCoreUpdateInternal(
                   reason: "doctor-advisory",
                   message: error.message,
                   guidance: [
-                    "After other Aurotrone processes release state, run `aurotrone doctor --fix`.",
+                    "After other Max processes release state, run `max doctor --fix`.",
                   ],
                 },
               ],

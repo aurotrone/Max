@@ -25,48 +25,48 @@ first-run failures see
     model, or legacy `params.context1m: true` config), and your current credential is not
     eligible for long-context billing.
 
-    Set a **fallback model** so Aurotrone keeps replying while a provider is rate-limited.
+    Set a **fallback model** so Max keeps replying while a provider is rate-limited.
     See [Models](/cli/models), [OAuth](/concepts/oauth), and
     [Anthropic 429 extra usage required for long context](/gateway/troubleshooting#anthropic-429-extra-usage-required-for-long-context).
 
   </Accordion>
 
   <Accordion title="Is AWS Bedrock supported?">
-    Yes. Aurotrone has a bundled **Amazon Bedrock (Converse)** provider. With AWS env
+    Yes. Max has a bundled **Amazon Bedrock (Converse)** provider. With AWS env
     markers present (`AWS_ACCESS_KEY_ID`, `AWS_PROFILE`, `AWS_BEARER_TOKEN_BEDROCK`),
-    Aurotrone auto-enables the implicit Bedrock provider for model discovery; otherwise
+    Max auto-enables the implicit Bedrock provider for model discovery; otherwise
     set `plugins.entries.amazon-bedrock.config.discovery.enabled: true` or add a manual
     provider entry. See [Amazon Bedrock](/providers/bedrock) and [Model providers](/providers/models).
     An OpenAI-compatible proxy in front of Bedrock is still a valid option if you prefer a managed key flow.
   </Accordion>
 
   <Accordion title="How does Codex auth work?">
-    Aurotrone supports **OpenAI Codex** via OAuth (ChatGPT sign-in). A fresh
+    Max supports **OpenAI Codex** via OAuth (ChatGPT sign-in). A fresh
     setup with no primary model uses exact `openai/gpt-6-astra` for
     ChatGPT/Codex subscription auth plus native Codex app-server execution.
     Reauthentication preserves an existing explicit model, including
     `openai/gpt-5.5`. If the Codex workspace does not expose GPT-5.6, select
-    `openai/gpt-5.5` explicitly; Aurotrone does not silently downgrade. Legacy
-    Codex-prefixed model refs are legacy config repaired by `aurotrone doctor
+    `openai/gpt-5.5` explicitly; Max does not silently downgrade. Legacy
+    Codex-prefixed model refs are legacy config repaired by `max doctor
     --fix`. Direct OpenAI API-key access remains available for non-agent OpenAI
     API surfaces and, through an ordered `openai` API-key profile, for agent
     models too. See [Model providers](/concepts/model-providers) and
     [Onboarding](/start/onboarding#cli-onboarding).
   </Accordion>
 
-  <Accordion title="Why does Aurotrone still mention legacy OpenAI Codex prefix?">
+  <Accordion title="Why does Max still mention legacy OpenAI Codex prefix?">
     `openai` is the current provider and auth-profile id for both OpenAI API keys and
     ChatGPT/Codex OAuth - OpenAI Codex is folded into it. You may still see a legacy
     `openai-codex` prefix in older config and migration warnings:
 
     - `openai/gpt-6-astra` = fresh ChatGPT/Codex subscription setup with the native Codex runtime for agent turns.
     - `openai/gpt-5.5` = explicit supported selection for existing config or accounts without GPT-5.6 access.
-    - Legacy `openai-codex/*` model refs = legacy route repaired by `aurotrone doctor --fix`.
+    - Legacy `openai-codex/*` model refs = legacy route repaired by `max doctor --fix`.
     - `openai/gpt-5.5` plus an ordered `openai` API-key profile = API-key auth for an OpenAI agent model.
-    - Legacy `openai-codex` auth profile ids = legacy ids migrated by `aurotrone doctor --fix`.
+    - Legacy `openai-codex` auth profile ids = legacy ids migrated by `max doctor --fix`.
 
     Want direct OpenAI Platform billing? Set `OPENAI_API_KEY`. Want ChatGPT/Codex
-    subscription auth? Run `aurotrone models auth login --provider openai`. Keep
+    subscription auth? Run `max models auth login --provider openai`. Keep
     model refs under the standard `openai/*` provider. Fresh subscription
     setup uses exact `openai/gpt-6-astra`; doctor repairs legacy Codex-prefixed
     refs without upgrading an explicit `openai/gpt-5.5` selection.
@@ -77,7 +77,7 @@ first-run failures see
     Codex OAuth uses OpenAI-managed, plan-dependent quota windows that can differ from the
     ChatGPT website/app experience, even on the same account.
 
-    `aurotrone models status` shows the currently visible provider usage/quota windows, but
+    `max models status` shows the currently visible provider usage/quota windows, but
     does not invent or normalize ChatGPT-web entitlements into direct API access. For the
     direct OpenAI Platform billing/limit path, use `openai/*` with an API key.
 
@@ -85,19 +85,19 @@ first-run failures see
 
   <Accordion title="Do you support OpenAI subscription auth (Codex OAuth)?">
     Yes, fully. OpenAI explicitly allows subscription OAuth usage in external
-    tools/workflows like Aurotrone. Onboarding can run the OAuth flow for you.
+    tools/workflows like Max. Onboarding can run the OAuth flow for you.
 
     See [OAuth](/concepts/oauth), [Model providers](/concepts/model-providers), and [Onboarding](/start/onboarding#cli-onboarding).
 
   </Accordion>
 
   <Accordion title="Can I use Gemini CLI or Antigravity OAuth?">
-    Aurotrone does not offer new Gemini CLI OAuth or Antigravity OAuth setup.
+    Max does not offer new Gemini CLI OAuth or Antigravity OAuth setup.
     Connect Google with a Gemini API key or Vertex AI instead.
 
     The optional `google-gemini-cli` runtime remains available for advanced
     setups using a supported Google API-key profile. Existing valid legacy
-    Gemini CLI OAuth profiles remain executable for compatibility, but Aurotrone
+    Gemini CLI OAuth profiles remain executable for compatibility, but Max
     cannot create or repair them.
 
     Details: [Google](/providers/google), [Model providers](/concepts/model-providers).
@@ -105,7 +105,7 @@ first-run failures see
   </Accordion>
 
   <Accordion title="Is a local model OK for casual chats?">
-    Usually no. Aurotrone needs large context + strong safety; small cards truncate context
+    Usually no. Max needs large context + strong safety; small cards truncate context
     and skip provider-side safety filters. If you must, run the **largest** model build you
     can locally (LM Studio) - see [Local models](/gateway/local-models). Smaller/quantized
     models raise prompt-injection risk - see [Security](/gateway/security).
@@ -119,7 +119,7 @@ first-run failures see
   </Accordion>
 
   <Accordion title="Do I have to buy a Mac Mini to install this?">
-    No. Aurotrone runs on macOS or Linux (Windows via WSL2). A Mac mini is a popular
+    No. Max runs on macOS or Linux (Windows via WSL2). A Mac mini is a popular
     always-on host choice, but a small VPS, home server, or Raspberry Pi-class box works too.
 
     You only need a Mac **for macOS-only tools**. For iMessage, use [iMessage](/channels/imessage)
@@ -145,14 +145,14 @@ first-run failures see
 
   </Accordion>
 
-  <Accordion title="If I buy a Mac mini to run Aurotrone, can I connect it to my MacBook Pro?">
+  <Accordion title="If I buy a Mac mini to run Max, can I connect it to my MacBook Pro?">
     Yes. The **Mac mini can run the Gateway**, and your MacBook Pro connects as a **node**
     (companion device). Nodes do not run the Gateway - they add capabilities like
     screen/camera and `system.run` on that device. A Mac node can also present
     hosted widgets in its native panel.
 
     Common pattern: Gateway on the always-on Mac mini; MacBook Pro runs the macOS app or a
-    node host and pairs to the Gateway. Check with `aurotrone nodes status` / `aurotrone nodes list`.
+    node host and pairs to the Gateway. Check with `max nodes status` / `max nodes list`.
 
     Docs: [Nodes](/nodes), [Nodes CLI](/cli/nodes).
 
@@ -167,10 +167,10 @@ first-run failures see
 
   <Accordion title="Telegram: what goes in allowFrom?">
     `channels.telegram.allowFrom` is the **human sender's Telegram user ID** (numeric),
-    not the bot username. Setup asks for numeric user IDs only; `aurotrone doctor --fix`
+    not the bot username. Setup asks for numeric user IDs only; `max doctor --fix`
     can try to resolve legacy `@username` entries.
 
-    Safer (no third-party bot): DM your bot, run `aurotrone logs --follow`, read `from.id`.
+    Safer (no third-party bot): DM your bot, run `max logs --follow`, read `from.id`.
 
     Official Bot API: DM your bot, call `https://api.telegram.org/bot<bot_token>/getUpdates`, read `message.from.id`.
 
@@ -180,7 +180,7 @@ first-run failures see
 
   </Accordion>
 
-  <Accordion title="Can multiple people use one WhatsApp number with different Aurotrone instances?">
+  <Accordion title="Can multiple people use one WhatsApp number with different Max instances?">
     Yes, via **multi-agent routing**. Bind each sender's WhatsApp DM (`peer: { kind: "direct", id: "+15551234567" }`) to a different `agentId`, giving each person their own workspace and session store. Replies still come from the **same WhatsApp account**; DM access control (`channels.whatsapp.dmPolicy` / `channels.whatsapp.allowFrom`) is global per account. See [Multi-Agent Routing](/concepts/multi-agent) and [WhatsApp](/channels/whatsapp).
   </Accordion>
 
@@ -201,7 +201,7 @@ first-run failures see
     brew install <formula>
     ```
 
-    Running Aurotrone via systemd: make sure the service PATH includes
+    Running Max via systemd: make sure the service PATH includes
     `/home/linuxbrew/.linuxbrew/bin` (or your brew prefix) so `brew`-installed tools
     resolve in non-login shells. Recent builds also prepend common user bin dirs on Linux
     systemd services (for example `~/.local/bin`, `~/.npm-global/bin`,
@@ -219,20 +219,20 @@ first-run failures see
   </Accordion>
 
   <Accordion title="Can I switch between npm and git installs later?">
-    Yes, with `aurotrone update --channel ...` on an existing install. This does **not
-    delete your data** - only the Aurotrone code install changes. State (`~/.aurotrone`) and
-    workspace (`~/.aurotrone/workspace`) stay untouched.
+    Yes, with `max update --channel ...` on an existing install. This does **not
+    delete your data** - only the Max code install changes. State (`~/.max`) and
+    workspace (`~/.max/workspace`) stay untouched.
 
     npm to git:
 
     ```bash
-    aurotrone update --channel dev
+    max update --channel dev
     ```
 
     git to npm:
 
     ```bash
-    aurotrone update --channel stable
+    max update --channel stable
     ```
 
     Add `--dry-run` to preview the planned mode switch first. The updater runs Doctor
@@ -242,8 +242,8 @@ first-run failures see
     The installer can force either mode too:
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method npm
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method npm
     ```
 
     Backup tips: [Where things live on disk](/help/faq#where-things-live-on-disk).
@@ -273,7 +273,7 @@ first-run failures see
 
   </Accordion>
 
-  <Accordion title="How important is it to run Aurotrone on a dedicated machine?">
+  <Accordion title="How important is it to run Max on a dedicated machine?">
     Not required, but recommended for reliability and isolation.
 
     - **Dedicated host (VPS/Mac mini/Raspberry Pi):** always-on, fewer sleep/reboot interruptions, cleaner permissions, easier to keep running.
@@ -294,7 +294,7 @@ first-run failures see
 
   </Accordion>
 
-  <Accordion title="Can I run Aurotrone in a VM and what are the requirements?">
+  <Accordion title="Can I run Max in a VM and what are the requirements?">
     Yes. Treat a VM like a VPS: it needs to be always on, reachable, and have enough RAM
     for the Gateway and any channels you enable.
 

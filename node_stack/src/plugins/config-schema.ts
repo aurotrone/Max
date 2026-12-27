@@ -2,7 +2,7 @@ import { z, type ZodTypeAny } from "zod";
 import type { JsonSchemaObject } from "../shared/json-schema.types.js";
 import type { PluginConfigUiHint } from "./manifest-types.js";
 import { parseJsonSchemaIssuePath, validateJsonSchemaValue } from "./schema-validator.js";
-import type { AurotronePluginConfigSchema } from "./types.js";
+import type { MaxPluginConfigSchema } from "./types.js";
 
 type Issue = { path: Array<string | number>; message: string };
 
@@ -11,9 +11,9 @@ type SafeParseResult =
   | { success: false; error: { issues: Issue[] } };
 
 type BuildPluginConfigSchemaOptions = {
-  /** @deprecated Declare top-level `uiHints` in `aurotrone.plugin.json`. */
+  /** @deprecated Declare top-level `uiHints` in `max.plugin.json`. */
   uiHints?: Record<string, PluginConfigUiHint>;
-  safeParse?: AurotronePluginConfigSchema["safeParse"];
+  safeParse?: MaxPluginConfigSchema["safeParse"];
 };
 
 type BuildJsonPluginConfigSchemaOptions = BuildPluginConfigSchemaOptions & {
@@ -107,7 +107,7 @@ function safeParseJsonSchema(
 export function buildJsonPluginConfigSchema(
   schema: JsonSchemaObject,
   options?: BuildJsonPluginConfigSchemaOptions,
-): AurotronePluginConfigSchema {
+): MaxPluginConfigSchema {
   const safeParse =
     options?.safeParse ??
     ((value: unknown) =>
@@ -122,7 +122,7 @@ export function buildJsonPluginConfigSchema(
 export function buildPluginConfigSchema(
   schema: ZodTypeAny,
   options?: BuildPluginConfigSchemaOptions,
-): AurotronePluginConfigSchema {
+): MaxPluginConfigSchema {
   const safeParse = options?.safeParse ?? ((value) => safeParseRuntimeSchema(schema, value));
   const supportsJsonSchema = "_zod" in schema;
   return {
@@ -140,7 +140,7 @@ export function buildPluginConfigSchema(
   };
 }
 
-export function emptyPluginConfigSchema(): AurotronePluginConfigSchema {
+export function emptyPluginConfigSchema(): MaxPluginConfigSchema {
   return {
     safeParse(value: unknown): SafeParseResult {
       if (value === undefined) {

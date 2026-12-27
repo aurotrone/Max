@@ -464,11 +464,11 @@ it("forwards stop sequences to Google generation config", () => {
 
 it("keeps the SDK system prefix free of cache markers and session Runtime facts", () => {
   const params = buildParams(model, {
-    systemPrompt: `Stable${SYSTEM_PROMPT_CACHE_BOUNDARY}Dynamic\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\nRuntime: session=alpha\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->`,
+    systemPrompt: `Stable${SYSTEM_PROMPT_CACHE_BOUNDARY}Dynamic\n<!-- MAX-RELOCATABLE-BOUNDARY -->\nRuntime: session=alpha\n<!-- /MAX-RELOCATABLE-BOUNDARY -->`,
     messages: [user("hello")],
   });
   expect(params.config?.systemInstruction).toBe("Stable\nDynamic");
-  expect(JSON.stringify(params)).not.toContain("AUROTRONE_CACHE_BOUNDARY");
+  expect(JSON.stringify(params)).not.toContain("MAX_CACHE_BOUNDARY");
   expect(params.contents).toEqual([
     { role: "user", parts: [{ text: "Runtime: session=alpha" }] },
     { role: "user", parts: [{ text: "hello" }] },

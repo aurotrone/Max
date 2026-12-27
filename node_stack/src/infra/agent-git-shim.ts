@@ -1,5 +1,5 @@
-export const AGENT_GIT_SANDBOX_BIN = "/aurotrone/git-tools";
-export const AGENT_GIT_SANDBOX_SCRIPT = "/tmp/aurotrone-agent-git/git";
+export const AGENT_GIT_SANDBOX_BIN = "/max/git-tools";
+export const AGENT_GIT_SANDBOX_SCRIPT = "/tmp/max-agent-git/git";
 
 export const RESOLVE_AGENT_GIT = `
 remaining=$PATH
@@ -37,7 +37,7 @@ if [ ! -x "$git" ]; then
   wrapper_bin=\${0%/*}
   git=$(${RESOLVE_AGENT_GIT})
   if [ -z "$git" ]; then
-    echo 'Aurotrone: no native Git executable found. Install Git, then retry.' >&2
+    echo 'Max: no native Git executable found. Install Git, then retry.' >&2
     exit 127
   fi
 fi
@@ -240,7 +240,7 @@ resolve_fetch_path() {
         if [ "$command" = pull ]; then
           fetch_cwd=$("$git" "$@" rev-parse --show-toplevel) || return 1
         else
-          fetch_cwd=$("$git" "$@" -c 'alias.aurotrone-fetch-cwd=!pwd -P' aurotrone-fetch-cwd) || return 1
+          fetch_cwd=$("$git" "$@" -c 'alias.max-fetch-cwd=!pwd -P' max-fetch-cwd) || return 1
         fi
       fi
       local_path=$fetch_cwd/$url ;;
@@ -262,7 +262,7 @@ query_repository() {
   done
   shift "$tail_count"
   case $query in
-    projection) "$git" "$@" config --bool --get aurotrone.projection 2>/dev/null ;;
+    projection) "$git" "$@" config --bool --get max.projection 2>/dev/null ;;
     pre_commit_hook) "$git" "$@" rev-parse --path-format=absolute --git-path hooks/pre-commit 2>/dev/null ;;
     shared)
       common=$("$git" "$@" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
@@ -413,7 +413,7 @@ EOF
             # Git rejects promisor names starting with /, leaving filtered blobs unreachable.
             [ "$single_remote" = 1 ] && [ "$remote" = "$fetch_remote" ] || continue
             if [ "$explicit_filter" = 1 ]; then
-              echo 'Aurotrone: Git cannot use an absolute path as a promisor. Use a named remote with --filter.' >&2
+              echo 'Max: Git cannot use an absolute path as a promisor. Use a named remote with --filter.' >&2
               return 1
             fi
             if [ "$command" = fetch ] && [ -z "$fetch_stdin" ] && [ -d "$local_path" ]; then
@@ -421,7 +421,7 @@ EOF
             fi
             continue ;;
           -*)
-            echo 'Aurotrone: prefix a repository path that starts with a dash with ./ so Git can fetch missing objects from it.' >&2
+            echo 'Max: prefix a repository path that starts with a dash with ./ so Git can fetch missing objects from it.' >&2
             return 1 ;;
         esac
         if [ -n "$local_path" ] && [ "$local_path" != "$url" ]; then
@@ -701,7 +701,7 @@ prepare_content_search() {
   fi
 }
 pace_shared_walk() {
-  [ -z "\${AUROTRONE_GIT_LOG_ACTIVE-}" ] && [ ! -e /dev/fd/9 ] || return 0
+  [ -z "\${MAX_GIT_LOG_ACTIVE-}" ] && [ ! -e /dev/fd/9 ] || return 0
   run_shared_walk "$@" 9<"$common"
 }
 run_shared_walk() {
@@ -711,7 +711,7 @@ run_shared_walk() {
   else
     command -p lockf -s -t "$log_wait" 9 2>/dev/null || return 1
   fi
-  export AUROTRONE_GIT_LOG_ACTIVE=1
+  export MAX_GIT_LOG_ACTIVE=1
   if [ "$command" = log ]; then prepare_content_search "$@"; fi
   exec "$git" "$@"
 }
@@ -804,7 +804,7 @@ log.follow'*)
 lock_history_blobs() {
   # Serialize across linked worktrees, then inspect the objects under the lock:
   # overlapping callers fetch only the part not already supplied by the leader.
-  lock=$common/aurotrone-history-blobs.lock
+  lock=$common/max-history-blobs.lock
   attempts=0
   until mkdir "$lock" 2>/dev/null; do
     attempts=$((attempts + 1))
@@ -864,7 +864,7 @@ run_history_with_miss_handler() {
   case $history_bin in /*) ;; *) history_bin=$PWD/$history_bin ;; esac
   [ -x "$history_bin/git" ] || return 1
   native_exec_path=$("$git" --exec-path) || return 1
-  history_scratch=$(mktemp -d "\${TMPDIR:-/tmp}/aurotrone-history.XXXXXXXX") || return 1
+  history_scratch=$(mktemp -d "\${TMPDIR:-/tmp}/max-history.XXXXXXXX") || return 1
   case $history_scratch in /*) ;; *) history_scratch=$PWD/$history_scratch ;; esac
   trap 'rm -rf "$history_scratch"' 0
   trap 'exit 1' HUP INT TERM
@@ -957,7 +957,7 @@ handle_history_fetch() {
   exec "$git" "$@"
 }
 case $0 in
-  */aurotrone-history.????????/git)
+  */max-history.????????/git)
     if [ "$0" = "\${GIT_EXEC_PATH:-}/git" ]; then handle_history_fetch "$@"; fi ;;
 esac
 
@@ -1089,7 +1089,7 @@ EOF
     case $verb in checkout|switch) prepare_checkout_blobs "$@" ;; esac
     return 0
   fi
-  echo 'Aurotrone: could not fetch the requested object from origin with history negotiation; command not run. Fetch it explicitly from the remote that owns it, then retry.' >&2
+  echo 'Max: could not fetch the requested object from origin with history negotiation; command not run. Fetch it explicitly from the remote that owns it, then retry.' >&2
   return 1
 }
 prepare_commits() {
@@ -1170,14 +1170,14 @@ prepare_checkout_blobs() {
 check_shared_shallow() {
   # Both the primary checkout and its linked worktrees share this shallow file.
   if query_repository shared "$@"; then
-    echo 'Aurotrone: shallow-changing fetch/pull would alter history shared by linked worktrees; command not run. Fetch without shallow options for new tips. For older history, use gh api repos/<owner>/<repo>/commits/<sha> or gh api repos/<owner>/<repo>/compare/<base>...<head>; for local history, ask the operator to repair the managed base with aurotrone doctor --fix, then retry git log.' >&2
+    echo 'Max: shallow-changing fetch/pull would alter history shared by linked worktrees; command not run. Fetch without shallow options for new tips. For older history, use gh api repos/<owner>/<repo>/commits/<sha> or gh api repos/<owner>/<repo>/compare/<base>...<head>; for local history, ask the operator to repair the managed base with max doctor --fix, then retry git log.' >&2
     return 1
   fi
 }
 fetch_defaults() {
   if query_repository blobless "$@" && query_repository shared "$@"; then
     if [ "$unfiltered_fetch" = 1 ]; then
-      echo 'Aurotrone: unfiltered fetch would add ordinary packs to the shared partial clone; command not run. Fetch with --filter=blob:none instead.' >&2
+      echo 'Max: unfiltered fetch would add ordinary packs to the shared partial clone; command not run. Fetch with --filter=blob:none instead.' >&2
       return 1
     fi
     query_repository register_remotes "$@" || return 1
@@ -1199,13 +1199,13 @@ fetch_defaults() {
 finish_content_search() {
   [ "$1" = 0 ] && exit 0
   [ "$blob_verb" = grep ] && [ "$1" = 1 ] && exit 1
-  echo 'Aurotrone: content search could not finish within the shared partial-clone blob budget; command stopped without lazy fetching. Add a narrower pathspec after --, use git grep on specific revisions, or set a --since bound (a revision range for blame), then retry.' >&2
+  echo 'Max: content search could not finish within the shared partial-clone blob budget; command stopped without lazy fetching. Add a narrower pathspec after --, use git grep on specific revisions, or set a --since bound (a revision range for blame), then retry.' >&2
   exit 2
 }
 prepare_prefetch_helpers() {
   native_exec_path=$("$git" --exec-path) || return 1
   case $native_exec_path in /|*:*) return 1 ;; /*) ;; *) return 1 ;; esac
-  helper_dir=$(command -p mktemp -d "\${TMPDIR:-/tmp}/aurotrone-prefetch.XXXXXXXX") || return 1
+  helper_dir=$(command -p mktemp -d "\${TMPDIR:-/tmp}/max-prefetch.XXXXXXXX") || return 1
   trap 'command -p rm -rf -- "$helper_dir"' 0
   trap 'exit 1' HUP INT TERM
   case $helper_dir in *:*) return 1 ;; /*) ;; *) return 1 ;; esac
@@ -1235,7 +1235,7 @@ check_local_prefetch() {
   exit "$?"
 }
 case $0 in
-  */aurotrone-prefetch.????????/git)
+  */max-prefetch.????????/git)
     if [ "$0" = "\${GIT_EXEC_PATH-}/git" ]; then handle_prefetch_git "$@"; fi ;;
 esac
 if ! is_probe "$@"; then
@@ -1316,7 +1316,7 @@ fi
 GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL= "$git" "$@"
 result=$?
 if [ "$result" -ne 0 ] && { [ "$result" -ne 1 ] || [ "$probe_kind" != ancestor ]; }; then
-  echo 'Aurotrone: Git probe ran offline. If the commit is missing, fetch explicitly with a known local common tip: git fetch origin <sha> --negotiation-tip=origin/main; or use gh api repos/<owner>/<repo>/commits/<sha> (compare/<base>...<head> for ancestry). Then retry. Content reads such as git show still hydrate blobs normally.' >&2
+  echo 'Max: Git probe ran offline. If the commit is missing, fetch explicitly with a known local common tip: git fetch origin <sha> --negotiation-tip=origin/main; or use gh api repos/<owner>/<repo>/commits/<sha> (compare/<base>...<head> for ancestry). Then retry. Content reads such as git show still hydrate blobs normally.' >&2
 fi
 exit "$result"
 `;

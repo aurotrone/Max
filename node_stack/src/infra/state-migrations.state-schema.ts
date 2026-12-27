@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { resolveLegacyCronDefaultStoreKey } from "../state/aurotrone-state-db-cron-identity-migration.js";
+import { resolveLegacyCronDefaultStoreKey } from "../state/max-state-db-cron-identity-migration.js";
 import {
-  openAurotroneStateDatabaseForDoctor,
-  prepareAurotroneStateDatabaseSchema,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+  openMaxStateDatabaseForDoctor,
+  prepareMaxStateDatabaseSchema,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { SCHEMA_RECOVERY } from "./schema-migration-diagnostics.js";
 import type {
   LegacyStateMigrationEndpoint,
@@ -22,15 +22,15 @@ export function createStateSchemaMigrationStep(params: {
   requiredness: LegacyStateMigrationStep["requiredness"];
   integrityCheck?: "quick" | "full";
 }): LegacyStateMigrationStep {
-  const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const stateEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   const legacyCronDefaultStoreKey = resolveLegacyCronDefaultStoreKey(
-    params.env.AUROTRONE_STATE_DIR?.trim() || params.env.AUROTRONE_CONFIG_PATH?.trim()
+    params.env.MAX_STATE_DIR?.trim() || params.env.MAX_CONFIG_PATH?.trim()
       ? params.env
       : stateEnv,
   );
   const database: LegacyStateMigrationEndpoint = {
     kind: "sqlite",
-    path: resolveAurotroneStateSqlitePath(stateEnv),
+    path: resolveMaxStateSqlitePath(stateEnv),
   };
   return {
     id: "state-schema",
@@ -40,7 +40,7 @@ export function createStateSchemaMigrationStep(params: {
     requiredness: params.requiredness,
     reversibility: "checkpoint-required",
     run: async () => {
-      const result = await prepareAurotroneStateDatabaseSchema(
+      const result = await prepareMaxStateDatabaseSchema(
         { env: stateEnv, legacyCronDefaultStoreKey, integrityCheck: params.integrityCheck },
         params.mode,
       );
@@ -50,13 +50,13 @@ export function createStateSchemaMigrationStep(params: {
       if (result.warnings.length > 0) {
         return { ...result, notices: [SCHEMA_RECOVERY] };
       }
-      const maintenance = getAurotroneDatabaseMaintenanceScope();
+      const maintenance = getMaxDatabaseMaintenanceScope();
       if (
         maintenance?.ownsSchemaMaintenance &&
         hasUpdateDoctorMigrationCapture() &&
         existsSync(database.path)
       ) {
-        await openAurotroneStateDatabaseForDoctor({ env: stateEnv });
+        await openMaxStateDatabaseForDoctor({ env: stateEnv });
         maintenance.assertAdmission();
       }
       return result;

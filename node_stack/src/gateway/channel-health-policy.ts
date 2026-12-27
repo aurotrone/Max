@@ -1,9 +1,9 @@
 import {
   asFiniteNumber,
   resolveNonNegativeIntegerOption,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { ChannelAccountSnapshot, ChannelId } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeOptionalAccountId } from "../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
@@ -49,7 +49,7 @@ function resolveAccountHealthMonitorOverride(
 }
 
 export function resolveChannelHealthMonitorEnabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelId: ChannelId,
   accountId: string,
 ): boolean {

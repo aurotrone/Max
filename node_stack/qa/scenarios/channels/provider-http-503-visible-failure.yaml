@@ -38,7 +38,7 @@ scenario:
     - The mock provider plans one read before returning HTTP 503 on the post-tool request.
     - Each inbound message gets exactly one classified notice on the original account and in the shared room.
     - Both notices describe the busy service, the provider’s retry deadline and possible completed work; only the owner gets the Models recovery step.
-    - Aurotrone does not replay the tool-backed turn after the HTTP 503.
+    - Max does not replay the tool-backed turn after the HTTP 503.
     - Raw provider diagnostics are not delivered to the channel.
   docsRefs:
     - contributing/channels/qa-channel.md
@@ -55,7 +55,7 @@ scenario:
       requiredProviderMode: mock-openai
       conversationId: qa-provider-http-503
       promptSnippet: Provider HTTP 503 after tool QA check
-      prompt: "@aurotrone Provider HTTP 503 after tool QA check: read QA_KICKOFF_TASK.md, then reply."
+      prompt: "@max Provider HTTP 503 after tool QA check: read QA_KICKOFF_TASK.md, then reply."
       cause: This assistant’s AI service is busy. Check the conversation for completed work before trying again after
       retryAfterSeconds: 120
       cases:
@@ -66,7 +66,7 @@ scenario:
         - role: owner
           senderId: alice
           senderName: Alice
-          action: The Gateway owner can choose another model under Models in the Aurotrone app.
+          action: The Gateway owner can choose another model under Models in the Max app.
 
 flow:
   steps:

@@ -2,7 +2,7 @@
 summary: "Per-tool settings for exec, delegated administration, loop detection, web search and fetch, media understanding, and the plan tool"
 read_when:
   - Tuning `exec` timeouts, approvals, or `apply_patch`
-  - Controlling approvals for delegated Aurotrone setup and repair
+  - Controlling approvals for delegated Max setup and repair
   - Configuring web search, web fetch, or inbound media understanding
   - Turning tool-loop detection or `progress_card` on or off
 title: "Configuration — built-in tool settings"
@@ -36,10 +36,10 @@ Values shown are defaults except `applyPatch.allowModels` (empty/unset by defaul
 
 `tools.exec.grantExpiryDays` (unset by default) sets the default lifetime, in days (1–3650), for standing grants minted by Always allow on automation approvals. Unset keeps grants valid until revoked or the owning automation's substantive definition changes; pausing and re-enabling the same definition does not revoke them. Terms freeze at mint, so changing the value affects only future grants; see [Standing grants for automations](/tools/exec-approvals#standing-grants-for-automations).
 
-## `tools.aurotrone`
+## `tools.max`
 
-`tools.aurotrone.autoApproveChanges` controls approval for persistent setup and
-repair changes delegated through the `aurotrone` tool.
+`tools.max.autoApproveChanges` controls approval for persistent setup and
+repair changes delegated through the `max` tool.
 
 | Value   | Effect                                                                                                          |
 | ------- | --------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ repair changes delegated through the `aurotrone` tool.
 | `true`  | Grant standing authorization for permitted delegated administration.                                            |
 
 The per-agent setting is
-`agents.entries.<agentId>.tools.aurotrone.autoApproveChanges`. It overrides the
+`agents.entries.<agentId>.tools.max.autoApproveChanges`. It overrides the
 global value; an omitted per-agent value inherits the global setting.
 
 To require approval for every agent by default:
@@ -56,7 +56,7 @@ To require approval for every agent by default:
 ```json5
 {
   tools: {
-    aurotrone: {
+    max: {
       autoApproveChanges: false,
     },
   },
@@ -171,7 +171,7 @@ Configures inbound media understanding (image/audio/video):
     **CLI entry** (`type: "cli"`):
 
     - `command`: executable to run
-    - `args`: templated args (supports `{{AttachmentPath}}`, `{{AttachmentUrl}}`, `{{AttachmentContentType}}`, `{{AttachmentDir}}`, `{{AttachmentIndex}}`, `{{Prompt}}`, `{{MaxChars}}`, etc.; `aurotrone doctor --fix` migrates deprecated `{input}` placeholders to `{{AttachmentPath}}`). The older `{{MediaPath}}`, `{{MediaUrl}}`, `{{MediaType}}`, and `{{MediaDir}}` aliases remain available during their compatibility window but are deprecated.
+    - `args`: templated args (supports `{{AttachmentPath}}`, `{{AttachmentUrl}}`, `{{AttachmentContentType}}`, `{{AttachmentDir}}`, `{{AttachmentIndex}}`, `{{Prompt}}`, `{{MaxChars}}`, etc.; `max doctor --fix` migrates deprecated `{input}` placeholders to `{{AttachmentPath}}`). The older `{{MediaPath}}`, `{{MediaUrl}}`, `{{MediaType}}`, and `{{MediaDir}}` aliases remain available during their compatibility window but are deprecated.
 
     **Common fields:**
 
@@ -203,4 +203,4 @@ Kill switch for `progress_card`, the durable plan and status note used for non-t
 - The tool description tells the model to keep the plan current, mark every running step `in_progress`, and add Markdown only when it contributes information beyond the steps.
 - Use `progress_card` in new `tools.allow` and `tools.deny` policies. Existing policies that name `update_plan` map to `progress_card`, so shipped allowlists and denylists keep their meaning.
 
-Older configs used `tools.experimental.planTool`. Run `aurotrone doctor --fix` to move the value to `tools.updatePlan`.
+Older configs used `tools.experimental.planTool`. Run `max doctor --fix` to move the value to `tools.updatePlan`.

@@ -1,10 +1,10 @@
 import { realpathSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { formatErrorMessage } from "./errors.js";
 import { assertStateDatabaseAccessAllowed } from "./gateway-state-owner.js";
 import type { PostgresSyncConnection } from "./postgres-sync/connection.js";
@@ -69,7 +69,7 @@ function migrationAuthority(
   pathname: string,
   assertMigrationCurrent?: () => void,
 ) {
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     capture.refuse("Migration did not retain schema maintenance custody.");
     throw new Error("Database migration requires schema maintenance custody.");
@@ -281,7 +281,7 @@ function* updateSqliteMigrationSteps<T>(
       try {
         runWithSqliteBusyTimeout(
           db,
-          Math.max(readSqliteBusyTimeout(db), AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),
+          Math.max(readSqliteBusyTimeout(db), MAX_SQLITE_BUSY_TIMEOUT_MS),
           () => db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; ROLLBACK;"), // sqlite-allow-raw -- Bound the migration's native exclusion.
         );
       } catch (error) {
@@ -482,7 +482,7 @@ function beginUpdatePostgresMigration(
   if (!capture || !pathname || typeof expected !== "string") {
     return undefined;
   }
-  if (!getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+  if (!getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
     capture.refuse("PostgreSQL migration did not retain schema maintenance custody.");
     return undefined;
   }

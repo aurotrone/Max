@@ -1,1 +1,1 @@
-export { default as tr } from "virtual:aurotrone-control-ui-locale/tr";
+export { default as tr } from "virtual:max-control-ui-locale/tr";

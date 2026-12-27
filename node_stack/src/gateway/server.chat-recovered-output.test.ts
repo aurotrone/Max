@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { ChatEvent } from "../../packages/gateway-protocol/src/index.js";
 import {
@@ -14,7 +14,7 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { collectTextContentBlocks } from "../agents/content-blocks.js";
 import { loadPreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
 import { loadConfig } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readModelFallbackNotice } from "../shared/model-fallback-notice.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -128,9 +128,9 @@ function writeResponse(response: ServerResponse, model: string, attempt: number)
 
 beforeAll(async () => {
   resetGatewayTestState();
-  home = await setupGatewayTempHome({ prefix: "aurotrone-recovered-output-" });
-  setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
-  setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
+  home = await setupGatewayTempHome({ prefix: "max-recovered-output-" });
+  setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "0");
+  setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
   provider = createTrackedProvider(async (raw, response, request) => {
     if (request.method !== "POST" || request.url !== "/v1/responses") {
       response.writeHead(404).end();
@@ -157,7 +157,7 @@ beforeAll(async () => {
     model.maxTokens = 256;
     return model;
   });
-  const entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]> = {};
+  const entries: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]> = {};
   const fallbacks: Record<string, string[]> = {
     fallback: ["openai/recovered"],
     terminal: ["openai/terminal-fallback"],
@@ -169,14 +169,14 @@ beforeAll(async () => {
         fallbacks: fallbacks[scenario] ?? [],
       },
     };
-    const agentDir = path.join(home.tempHome, ".aurotrone", "agents", scenario, "agent");
+    const agentDir = path.join(home.tempHome, ".max", "agents", scenario, "agent");
     await fs.mkdir(agentDir, { recursive: true });
     await fs.writeFile(
       path.join(agentDir, "settings.json"),
       JSON.stringify({ retry: { provider: { maxRetries: 1 } } }),
     );
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: { workspace: home.workspaceDir, skipBootstrap: true, utilityModel: "" },
@@ -220,7 +220,7 @@ beforeAll(async () => {
     const owner = await loadPreparedModelRuntimeSnapshot({
       config: cfg,
       agentId,
-      agentDir: path.join(home.tempHome, ".aurotrone", "agents", agentId, "agent"),
+      agentDir: path.join(home.tempHome, ".max", "agents", agentId, "agent"),
     });
     await owner.loadFullModelCatalog?.({ refresh: true, wait: true });
   }
@@ -344,7 +344,7 @@ for (const scenario of scenarios) {
           const partial = lastAssistantReply(messages);
           expect(messageText(partial)).toBe(prefix);
           expect(partial).not.toHaveProperty("stopReason");
-          expect(partial).not.toHaveProperty("aurotroneRunError");
+          expect(partial).not.toHaveProperty("maxRunError");
         }
         const notices = history.messages
           .filter(isRecord)
@@ -352,7 +352,7 @@ for (const scenario of scenarios) {
         expect(notices, "durable terminal failure receipt").toHaveLength(1);
         expect(notices[0]).toMatchObject({
           role: "custom",
-          aurotroneRunError: { runId, summary: expect.stringMatching(/\S/) },
+          maxRunError: { runId, summary: expect.stringMatching(/\S/) },
         });
         expect(terminal).toMatchObject([
           {

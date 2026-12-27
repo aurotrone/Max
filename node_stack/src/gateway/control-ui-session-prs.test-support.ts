@@ -6,14 +6,14 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GitCheckoutContext } from "../infra/git-read-operations.js";
 import { runGitWorkerOperation } from "../infra/git-worker.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolveControlUiSessionPrTarget } from "./control-ui-session-pr-read.js";
 import { withControlUiSessionPrSource } from "./control-ui-session-pr-source.js";
 import { loadControlUiSessionPullRequests as loadPrs } from "./control-ui-session-prs.js";
@@ -64,19 +64,19 @@ export function pullListItem(overrides: Record<string, unknown> = {}): Record<st
   return {
     number: 103469,
     title: "fix(macos): tighten the link-browser tab header",
-    html_url: "https://github.com/aurotrone/aurotrone/pull/103469",
+    html_url: "https://github.com/max/Max/pull/103469",
     state: "open",
     draft: false,
     merged_at: null,
     head: { sha: "a".repeat(40) },
-    base: { ref: "main", repo: { name: "aurotrone", owner: { login: "aurotrone" } } },
+    base: { ref: "main", repo: { name: "max", owner: { login: "max" } } },
     ...overrides,
   };
 }
 
 export const testGitContext = {
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   branch: "claude/browser-tabs-tighter-header",
 };
 
@@ -196,11 +196,11 @@ async function prepareTestSessionPrTarget(params: { sessionKey: string; agentId?
 }
 
 export function createSessionPullRequestsFixture() {
-  let state: AurotroneTestState | undefined;
-  let cfg: AurotroneConfig;
+  let state: MaxTestState | undefined;
+  let cfg: MaxConfig;
   const seeded = new Set<string>();
   beforeEach(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
     cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);

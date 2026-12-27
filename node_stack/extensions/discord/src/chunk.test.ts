@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { countLines, hasBalancedFences } from "aurotrone/plugin-sdk/test-fixtures";
+import { countLines, hasBalancedFences } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { chunkDiscordTextWithMode } from "./chunk.js";
 

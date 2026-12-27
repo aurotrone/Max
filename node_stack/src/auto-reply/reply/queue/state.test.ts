@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { prepareCandidateModelProfile } from "../../../agents/model-profile-selection.js";
 import { makeCronJob } from "../../../cron/delivery.test-helpers.js";
@@ -110,7 +110,7 @@ it.each(["store", "agent"] as const)(
       provider,
       modelId: model,
       wireModelId: model,
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const owner = captureSessionTarget({
       agentId: "main",
@@ -166,7 +166,7 @@ it.each(["session", "thinking", "model", "runtime"] as const)(
       provider: "openai",
       modelId: "gpt-5.4",
       wireModelId: "gpt-5.4",
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const queue = getFollowupQueue(QUEUE_KEY, { mode: "followup" });
     const runs = populateRepresentations(queue, {
@@ -183,7 +183,7 @@ it.each(["session", "thinking", "model", "runtime"] as const)(
         nextThinking: {
           level: "high",
           catalog: [{ provider: "openai", id: "gpt-5.4", name: "GPT-5.4", reasoning: true }],
-          agentRuntime: change === "runtime" ? "codex" : "aurotrone",
+          agentRuntime: change === "runtime" ? "codex" : "max",
         },
       });
     }
@@ -204,7 +204,7 @@ it.each([20_000_000_001, undefined])(
       provider,
       modelId: model,
       wireModelId: model,
-      runtime: "aurotrone",
+      runtime: "max",
       selectedModel: { parameterCount: 2_000_000_000 },
     });
     const queue = getFollowupQueue(QUEUE_KEY, { mode: "followup" });
@@ -212,7 +212,7 @@ it.each([20_000_000_001, undefined])(
     const update = (parameterCount?: number) =>
       refresh(queue, {
         nextThinking: {
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           catalog: [{ provider, id: model, name: "Fixture", parameterCount }],
         },
       });

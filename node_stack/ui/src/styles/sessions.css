@@ -198,7 +198,7 @@
 
 @media not all and (max-width: 640px) {
   @container sessions-hub (max-width: 720px) {
-    aurotrone-sessions-page .sessions-search {
+    max-sessions-page .sessions-search {
       flex: 0 0 100%;
       max-width: none;
     }
@@ -1295,7 +1295,7 @@ a.worktree-row__owner:focus-visible {
 }
 
 @media (max-width: 640px) {
-  :is(aurotrone-sessions-page, aurotrone-worktrees-page, aurotrone-projects-page) {
+  :is(max-sessions-page, max-worktrees-page, max-projects-page) {
     .content-header.hub-page-header--stacked.sessions-hub-header .hub-page-header__tabs {
       min-width: 0;
       margin-block-start: 0;
@@ -1313,7 +1313,7 @@ a.worktree-row__owner:focus-visible {
     }
   }
 
-  :is(aurotrone-sessions-page, aurotrone-projects-page) {
+  :is(max-sessions-page, max-projects-page) {
     .content-header.hub-page-header--stacked {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
@@ -1326,7 +1326,7 @@ a.worktree-row__owner:focus-visible {
     }
   }
 
-  aurotrone-sessions-page .session-row input.oc-checkbox.oc-checkbox {
+  max-sessions-page .session-row input.oc-checkbox.oc-checkbox {
     inline-size: 24px;
     block-size: 24px;
     border-radius: 6px;
@@ -1394,7 +1394,7 @@ a.worktree-row__owner:focus-visible {
     font-size: 15px;
   }
 
-  :root:not(.aurotrone-native-nav, .aurotrone-native-web-chrome)
+  :root:not(.max-native-nav, .max-native-web-chrome)
     .sessions-controls
     .sessions-new-session {
     display: none;
@@ -1441,7 +1441,7 @@ a.worktree-row__owner:focus-visible {
     font-size: 12.5px;
   }
 
-  aurotrone-projects-page .sessions-search__input {
+  max-projects-page .sessions-search__input {
     padding-inline-end: 12px;
   }
 

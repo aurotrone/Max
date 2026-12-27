@@ -1,5 +1,5 @@
-import { listModelRefsFromConfigValue } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { listModelRefsFromConfigValue } from "@max/model-catalog-core/configured-model-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
 import { ensureRecord, getRecord, type LegacyConfigRule } from "../../../config/legacy.shared.js";
 import { isModelThinkingFormat } from "../../../config/types.models.js";
@@ -279,37 +279,37 @@ export const LEGACY_VLLM_QWEN_THINKING_FORMAT_RULES: LegacyConfigRule[] = [
   {
     path: ["agents", "defaults", "models"],
     message:
-      'agents.defaults.models.<vllm-model>.params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
+      'agents.defaults.models.<vllm-model>.params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
     match: hasLegacyVllmQwenThinkingFormat,
   },
   {
     path: ["models", "providers", "vllm", "params"],
     message:
-      'models.providers.vllm.params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
+      'models.providers.vllm.params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
     match: hasLegacyVllmQwenThinkingParams,
   },
   {
     path: ["models", "providers", "vllm", "models"],
     message:
-      'models.providers.vllm.models[*].params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
+      'models.providers.vllm.models[*].params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
     match: hasLegacyVllmQwenThinkingModelParams,
   },
   {
     path: ["models", "providers"],
     message:
-      'models.providers.<vllm>.params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.<vllm>.models[].compat.thinkingFormat.',
+      'models.providers.<vllm>.params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.<vllm>.models[].compat.thinkingFormat.',
     match: hasLegacyVllmQwenThinkingNormalizedProvider,
   },
   {
     path: ["agents", "defaults", "params"],
     message:
-      'agents.defaults.params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
+      'agents.defaults.params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
     match: hasLegacyVllmQwenThinkingParams,
   },
   {
     path: ["agents"],
     message:
-      'agents.entries.*.params.qwenThinkingFormat is legacy; run "aurotrone doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
+      'agents.entries.*.params.qwenThinkingFormat is legacy; run "max doctor --fix" to move it to models.providers.vllm.models[].compat.thinkingFormat.',
     match: (value) =>
       someAgentEntry(value, (agent) => hasLegacyVllmQwenThinkingParams(agent.params)),
   },
@@ -318,13 +318,13 @@ export const LEGACY_VLLM_QWEN_THINKING_FORMAT_RULES: LegacyConfigRule[] = [
 export const INVALID_THINKING_FORMAT_RULE: LegacyConfigRule = {
   path: ["models", "providers"],
   message:
-    'models.providers.<id>.models[*].compat.thinkingFormat has an unrecognized value; run "aurotrone doctor --fix" to remove it and restore the runtime default.',
+    'models.providers.<id>.models[*].compat.thinkingFormat has an unrecognized value; run "max doctor --fix" to remove it and restore the runtime default.',
   match: hasInvalidThinkingFormat,
 };
 
 export const STALE_CONTEXT_WINDOW_RULE: LegacyConfigRule = {
   path: ["models", "providers"],
   message:
-    'models.providers.<id>.models[*].contextWindow has a stale catalog value; run "aurotrone doctor --fix" to repair it.',
+    'models.providers.<id>.models[*].contextWindow has a stale catalog value; run "max doctor --fix" to repair it.',
   match: hasStaleContextWindowValue,
 };

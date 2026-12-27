@@ -1,9 +1,9 @@
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "aurotrone/plugin-sdk/test-media-understanding";
+} from "max/plugin-sdk/test-media-understanding";
 import { assert, expect, it } from "vitest";
 import googlePlugin from "./index.js";
 import { describeGeminiVideo, transcribeGeminiAudio } from "./media-understanding-provider.js";
@@ -84,7 +84,7 @@ it.each([
     "x-goog-api-key": apiKey ?? "test-key",
     "content-type": "application/json",
     "x-other": "1",
-    "x-goog-api-client": expect.stringMatching(/^aurotrone\//u),
+    "x-goog-api-client": expect.stringMatching(/^max\//u),
   });
   assert(typeof init?.body === "string", "Expected a JSON string request body");
   const body = JSON.parse(init.body);

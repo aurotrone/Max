@@ -41,7 +41,7 @@ function result(stdout: string, status = 0, error?: Error): NativeResult {
 
 function command(kind: "gateway" | "node"): GatewayServiceCommandConfig {
   return {
-    programArguments: ["C:\\node.exe", "C:\\aurotrone\\entry.js", kind, "run", "--port", "18789"],
+    programArguments: ["C:\\node.exe", "C:\\max\\entry.js", kind, "run", "--port", "18789"],
   };
 }
 
@@ -50,7 +50,7 @@ const portCalls = () =>
 const snapshot = (...entries: Array<{ ProcessId?: number; CommandLine: string | null }>) =>
   JSON.stringify([{ ProcessId: 111, CommandLine: "powershell.exe Get-CimInstance" }, ...entries]);
 const observe = (kind: "gateway" | "node" = "gateway", installed = command(kind)) =>
-  resolveFallbackRuntime({ AUROTRONE_SERVICE_KIND: kind }, installed, "observe", 100);
+  resolveFallbackRuntime({ MAX_SERVICE_KIND: kind }, installed, "observe", 100);
 
 beforeEach(() => {
   mockProcessPlatform("win32");
@@ -96,7 +96,7 @@ it.each([false, true])(
       Buffer.from(
         pathname === startup
           ? `@echo off\r\nstart "" /min C:\\Windows\\System32\\cmd.exe /d /c "${script}"\r\n`
-          : `@echo off\r\n"C:\\node.exe" "C:\\aurotrone\\entry.js" gateway run --port 18789\r\n`,
+          : `@echo off\r\n"C:\\node.exe" "C:\\max\\entry.js" gateway run --port 18789\r\n`,
       ),
     );
     processElapsed = expired ? 101 : 1;
@@ -196,7 +196,7 @@ it.each([
   const action = {
     type: 0,
     path: "C:\\node.exe",
-    arguments: '"C:\\aurotrone\\entry.js" gateway',
+    arguments: '"C:\\max\\entry.js" gateway',
     workingDirectory: "",
   };
   vi.spyOn(roots, "getWindowsPowerShellExePath").mockImplementation(() => {
@@ -208,7 +208,7 @@ it.each([
     return result(JSON.stringify({ taskPath: taskName, state: 4, actions: [action] }));
   });
   const inspection = readScheduledTaskCommand(
-    { AUROTRONE_WINDOWS_TASK_NAME: taskName },
+    { MAX_WINDOWS_TASK_NAME: taskName },
     { requireLoaded: true, timeoutMs: 100 },
   );
   if (expired) {
@@ -218,7 +218,7 @@ it.each([
     });
   } else {
     await expect(inspection).resolves.toMatchObject({
-      programArguments: [action.path, "C:\\aurotrone\\entry.js", "gateway"],
+      programArguments: [action.path, "C:\\max\\entry.js", "gateway"],
     });
   }
   expect(native.mock.calls.map((call) => call[2]?.timeout)).toEqual(
@@ -237,7 +237,7 @@ it.each([
   schedulerElapsed = queryMs;
   processElapsed = processMs;
   const inspection = readScheduledTaskRuntime(
-    missing ? { APPDATA: "C:\\fixture", AUROTRONE_SERVICE_KIND: "gateway" } : {},
+    missing ? { APPDATA: "C:\\fixture", MAX_SERVICE_KIND: "gateway" } : {},
     { timeoutMs: 100 },
   );
   if (missing) {

@@ -1,10 +1,10 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import type { ServerResponse } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { upsertAuthProfileAsync, type AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
-import { getSpeechProvider, type SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
-import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
-import { synthesizeSpeech, textToSpeechTelephony } from "aurotrone/plugin-sdk/tts-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { upsertAuthProfileAsync, type MaxConfig } from "max/plugin-sdk/provider-auth";
+import { getSpeechProvider, type SpeechSynthesisRequest } from "max/plugin-sdk/speech";
+import { withServer, withTempHome } from "max/plugin-sdk/test-env";
+import { synthesizeSpeech, textToSpeechTelephony } from "max/plugin-sdk/tts-runtime";
 import { describe, expect, it } from "vitest";
 
 const AUDIO = Buffer.from([0x49, 0x44, 0x33, 1, 2, 3]);
@@ -26,7 +26,7 @@ type Fixture = {
   catalog: Catalog;
   catalogRequests: string[];
   transport: string[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   home: string;
   requests: Request[];
   request: (providerConfig?: Record<string, unknown>) => SpeechSynthesisRequest;
@@ -34,7 +34,7 @@ type Fixture = {
     options?: Partial<Parameters<typeof synthesizeSpeech>[0]>,
   ) => ReturnType<typeof synthesizeSpeech>;
 };
-const withoutKey = (cfg: AurotroneConfig): AurotroneConfig => ({
+const withoutKey = (cfg: MaxConfig): MaxConfig => ({
   ...cfg,
   models: {
     providers: {
@@ -162,7 +162,7 @@ async function withFixture(
           });
         },
         async (baseUrl) => {
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
             agents: { defaults: { voiceModel: "aurorouter/openai/tts-1" } },
             models: {
@@ -213,7 +213,7 @@ async function withFixture(
   );
 }
 
-function speech(cfg: AurotroneConfig) {
+function speech(cfg: MaxConfig) {
   return getSpeechProvider("aurorouter", cfg)!;
 }
 
@@ -538,7 +538,7 @@ describe("AuroRouter native speech", () => {
   it("honors explicit speech keys over ambient auth while keeping selected profiles terminal", async () => {
     await withFixture(
       async ({ cfg, home, tts, requests, request }) => {
-        const agentDir = home + "/.aurotrone/agents/main/agent";
+        const agentDir = home + "/.max/agents/main/agent";
         await upsertAuthProfileAsync({
           agentDir,
           profileId: "aurorouter:speech",
@@ -620,7 +620,7 @@ describe("AuroRouter native speech", () => {
 
   it("enforces the configured audio response byte limit through TTS", async () => {
     await withFixture(async ({ cfg, tts }) => {
-      const limited: AurotroneConfig = {
+      const limited: MaxConfig = {
         ...cfg,
         agents: { defaults: { ...cfg.agents?.defaults, mediaMaxMb: 4 / (1024 * 1024) } },
       };
@@ -685,7 +685,7 @@ function selectGradium(fixture: Fixture) {
       provider: "aurorouter",
       providers: { aurorouter: { upstreamProvider: "gradium", voiceId: "synthetic-voice" } },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 const GRADIUM_WAV = Buffer.from(
@@ -862,7 +862,7 @@ describe("AuroRouter native Gradium speech", () => {
   );
 
   it.each([
-    [{ observedAt: "2000-01-01T00:00:00Z" }, "check the Aurotrone and AuroRouter clocks"],
+    [{ observedAt: "2000-01-01T00:00:00Z" }, "check the Max and AuroRouter clocks"],
     [{ authType: "access" }, "Configure a AuroRouter proxy key"],
     [{ redirectCatalog: true }, "Check models.providers.aurorouter.baseUrl"],
   ] as const)(

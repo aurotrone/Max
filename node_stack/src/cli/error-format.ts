@@ -20,7 +20,7 @@ export function formatInvalidConfigPort(path: string): string {
 
 export function formatUnknownChannelMessage(params: { channel: string }): string {
   return `Unknown channel "${params.channel}". Run ${formatInlineCliCommand(
-    "aurotrone channels list --all",
+    "max channels list --all",
   )} to see configured and installable channels.`;
 }
 
@@ -30,7 +30,7 @@ export function formatUnsupportedChannelActionMessage(params: {
   inspectCommand?: string;
 }): string {
   const inspectCommand =
-    params.inspectCommand ?? `aurotrone channels capabilities --channel ${params.channel}`;
+    params.inspectCommand ?? `max channels capabilities --channel ${params.channel}`;
   return `Channel "${params.channel}" does not support ${params.action}. Run ${formatInlineCliCommand(
     inspectCommand,
   )} to inspect supported actions.`;
@@ -41,9 +41,9 @@ export function formatMissingPluginMessage(params: {
   listCommand?: string;
   includeSearch?: boolean;
 }): string {
-  const listCommand = params.listCommand ?? "aurotrone plugins list";
+  const listCommand = params.listCommand ?? "max plugins list";
   const searchHint = params.includeSearch
-    ? `, or ${formatInlineCliCommand("aurotrone plugins search " + params.id)} to look for installable plugins`
+    ? `, or ${formatInlineCliCommand("max plugins search " + params.id)} to look for installable plugins`
     : "";
   return `Plugin not found: ${params.id}. Run ${formatInlineCliCommand(
     listCommand,

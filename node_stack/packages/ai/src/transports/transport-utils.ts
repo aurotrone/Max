@@ -1,14 +1,14 @@
-import type { Model, ModelRequestHeaders } from "@aurotrone/llm-core";
-import { consumeResponseBytes } from "@aurotrone/normalization-core";
+import type { Model, ModelRequestHeaders } from "@max/llm-core";
+import { consumeResponseBytes } from "@max/normalization-core";
 import { raceWithTimeout } from "../../../retry/src/index.js";
 import { getAiTransportHost } from "../host.js";
-export { redactIdentifier, sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+export { redactIdentifier, sha256Hex } from "@max/normalization-core/node-crypto";
 export { createAbortError } from "../../../retry/src/index.js";
 export { parseRetryAfterHeadersSeconds as parseRetryAfterSeconds } from "../internal/retry-after.js";
 export { parsePositiveInteger } from "./positive-integer.js";
 
 export const MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE =
-  "Aurotrone transport error: malformed_streaming_fragment";
+  "Max transport error: malformed_streaming_fragment";
 
 export function streamFragmentError(
   cause: unknown,

@@ -6,9 +6,9 @@ import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as channelConfig from "./update-command-config.js";
 import { retainedInspectionCleanup } from "./update-command-inspection-settlement.test-support.js";
 import { UnreportedUpdateAdmissionOutcome } from "./update-command-result.js";
@@ -26,9 +26,9 @@ vi.mock("./update-command-admission-report.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./update-command-admission-report.js")>()),
   reportPreMutationUpdateResult: boundary.report,
 }));
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   await state.cleanup();

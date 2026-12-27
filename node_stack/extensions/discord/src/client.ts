@@ -1,6 +1,6 @@
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   mergeDiscordAccountConfig,
   resolveDiscordAccount,

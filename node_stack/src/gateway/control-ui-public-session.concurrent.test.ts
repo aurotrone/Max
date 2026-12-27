@@ -1,4 +1,4 @@
-import { buildControlUiPublicSessionSharePath } from "@aurotrone/session-url-contract/public-share";
+import { buildControlUiPublicSessionSharePath } from "@max/session-url-contract/public-share";
 import { expect, it, vi } from "vitest";
 import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
@@ -7,7 +7,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as publicAttachments from "./control-ui-public-session-attachments.js";
 import { publicReadBarrier } from "./control-ui-public-session-barrier.test-support.js";
 import { loadPublicSessionShareTokenCodec } from "./control-ui-public-session-token.js";
@@ -20,7 +20,7 @@ import { createSessionRowProjection } from "./session-row-projection.js";
 it("serves public text and images through real publication, isolation, and revocation owners", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const locator = {

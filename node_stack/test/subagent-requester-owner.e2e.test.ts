@@ -1,18 +1,18 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Compilable, Expression } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadSubagentRegistryFromSqlite } from "../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js";
 import { writeSubagentSessionEntry } from "../src/agents/subagents/registry/subagent-registry.persistence.test-support.js";
 import { clearRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
 import { getSessionKysely } from "../src/config/sessions/session-accessor.sqlite-scope.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { writeToolCall } from "../src/gateway/gateway-provider-fixture.test-support.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { executeSqliteQuerySync } from "../src/infra/kysely-sync.js";
 import { extractFirstTextBlock } from "../src/shared/chat-message-content.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../src/state/aurotrone-agent-db-readonly.js";
-import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
+import { withMaxAgentDatabaseReadOnly } from "../src/state/max-agent-db-readonly.js";
+import { closeMaxStateDatabaseForTest } from "../src/state/max-state-db.js";
 import { readRequestText } from "./helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "./helpers/openai-responses-model-fixture.js";
 import {
@@ -20,9 +20,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 const TEST_TIMEOUT_MS = 180_000;
@@ -34,23 +34,23 @@ const PARENT_PROMPT = "REQUESTER-OWNER parent: spawn one worker and finish witho
 const CHILD_TASK = "REQUESTER-OWNER child task: reply with the agreed child token.";
 const CHILD_MARKER = "REQUESTER-OWNER-CHILD-OK";
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const modelServers: Awaited<ReturnType<typeof startProofModelServer>>[] = [];
 
 async function createFixture(name: string, options?: Parameters<typeof startProofModelServer>[0]) {
   const modelServer = await startProofModelServer(options);
   modelServers.push(modelServer);
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name,
     config: createTestConfig(modelServer.url),
-    env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_SKIP_PROVIDERS: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
   });
   instances.push(instance);
   instance.state.applyEnv();
   return { instance, modelServer };
 }
 
-function writeSession(instance: AurotroneTestInstance, sessionKey: string, sessionId: string) {
+function writeSession(instance: MaxTestInstance, sessionKey: string, sessionId: string) {
   return writeSubagentSessionEntry({
     stateDir: instance.stateDir,
     agentId: REQUESTER_AGENT_ID,
@@ -61,7 +61,7 @@ function writeSession(instance: AurotroneTestInstance, sessionKey: string, sessi
 
 type Client = Awaited<ReturnType<typeof connectGatewayClient>>;
 async function startClient(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   onEvent?: Parameters<typeof connectGatewayClient>[0]["onEvent"],
 ) {
   await instance.startGateway();
@@ -71,7 +71,7 @@ async function startClient(
 function readSessionRows<Row>(
   query: (db: ReturnType<typeof getSessionKysely>) => Compilable<Row> & Expression<Row>,
 ) {
-  return withAurotroneAgentDatabaseReadOnly(
+  return withMaxAgentDatabaseReadOnly(
     ({ db }) => executeSqliteQuerySync<Row>(db, query(getSessionKysely(db))).rows,
     { agentId: REQUESTER_AGENT_ID },
   );
@@ -103,7 +103,7 @@ const poll = <T>(callback: () => T, timeout: number) =>
   vi.waitFor(callback, { interval: 50, timeout });
 const successfulExecution = { status: "terminal", outcome: { status: "ok" } };
 
-function expectRun(instance: AurotroneTestInstance, expected: object, runId?: string) {
+function expectRun(instance: MaxTestInstance, expected: object, runId?: string) {
   const runs = loadSubagentRegistryFromSqlite();
   if (!runId) {
     expect(runs.size, instance.logs()).toBe(1);
@@ -138,7 +138,7 @@ describe("REQUESTER-OWNER requester agent id survives completion dispatch", () =
       const sessionId = "private-yield-requester-session";
       const sessionKey = `agent:${REQUESTER_AGENT_ID}:${REQUESTER_KEY}`;
       await writeSession(instance, sessionKey, sessionId);
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const chatErrors: unknown[] = [];
       const client = await startClient(instance, (event) => {
         if (event.event === "chat" && (event.payload as { state?: string })?.state === "error") {
@@ -222,7 +222,7 @@ describe("REQUESTER-OWNER requester agent id survives completion dispatch", () =
       try {
         await writeSession(instance, REQUESTER_KEY, "requester-owner-requester-session");
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
       const client = await startClient(instance);
       try {
@@ -255,17 +255,17 @@ describe("REQUESTER-OWNER requester agent id survives completion dispatch", () =
         });
         expect(run.requesterSettleWake).toBeUndefined();
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
       expect(instance.logs()).not.toContain("Subagent announce failed");
     },
   );
 });
 
-function createTestConfig(baseUrl: string): AurotroneConfig {
+function createTestConfig(baseUrl: string): MaxConfig {
   const model = buildMockOpenAiResponsesProvider(`${baseUrl}/v1`, "synthetic").config;
   return {
-    logging: { file: "${AUROTRONE_STATE_DIR}/logs/requester-owner-e2e.log" },
+    logging: { file: "${MAX_STATE_DIR}/logs/requester-owner-e2e.log" },
     plugins: { enabled: false },
     cron: { enabled: false },
     agents: {
@@ -274,7 +274,7 @@ function createTestConfig(baseUrl: string): AurotroneConfig {
       defaults: {
         maxConcurrent: 8,
         model: { primary: MODEL_REF },
-        models: { [MODEL_REF]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [MODEL_REF]: { agentRuntime: { id: "max" } } },
         skipBootstrap: true,
         skills: [],
       },

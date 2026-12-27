@@ -53,7 +53,7 @@ it("fences person-bound credential publication when the profile row ends", async
   state.prepareDeviceTokens = createGatewayConnectDeviceTokenPreparation(context, state, true);
   const prepared = completeGatewayConnectDeviceTokens(state, {
     profileId: "person",
-    aurotroneIdAccountIds: ["account"],
+    maxIdAccountIds: ["account"],
     isCurrent: () => current,
   });
   await expect(prepared).rejects.toThrow("Device token issuance ended. Reconnect to retry.");
@@ -69,14 +69,14 @@ it("does not issue a reusable token for a node admitted through a v2 channel", a
     {
       configSnapshot: {},
       hasBrowserOriginHeader: false,
-      handler: { clients: [], ingressAttribution: { kind: "aurotrone-id-tunnel", peerKey } },
+      handler: { clients: [], ingressAttribution: { kind: "max-id-tunnel", peerKey } },
     },
     {
       role: "node",
       authMethod: "trusted-proxy",
       authResult: {
         ok: true,
-        aurotroneId: {
+        maxId: {
           kind: "node",
           peerKey,
           authority: { v: 2, auroId: "example", generation: "g1", grantId: "n1" },
@@ -101,7 +101,7 @@ it("does not issue a reusable token for a node admitted through a v2 channel", a
     },
     true,
   );
-  await expect(prepare({ profileId: undefined, aurotroneIdMember: false })).resolves.toEqual({
+  await expect(prepare({ profileId: undefined, maxIdMember: false })).resolves.toEqual({
     deviceToken: null,
     bootstrapDeviceTokens: [],
   });

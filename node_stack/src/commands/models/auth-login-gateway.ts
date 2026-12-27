@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type {
   SystemAgentSetupAuthStartParams,
   WizardNextResult,
@@ -102,7 +102,7 @@ export function formatProviderAuthFailureForCli(
   provider?: string,
 ): string {
   const command = formatCliCommand(
-    `aurotrone models auth login${provider ? ` --provider ${provider}` : ""}`,
+    `max models auth login${provider ? ` --provider ${provider}` : ""}`,
   );
   const recovery = resolveProviderAuthRecovery(reason);
   const next =

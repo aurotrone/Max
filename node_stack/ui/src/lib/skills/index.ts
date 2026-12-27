@@ -2,7 +2,7 @@ import type {
   SkillsDetailResult,
   SkillsSecurityVerdictsResult,
   SkillsSkillCardResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { readAuroHubTrustErrorDetails } from "../../../../packages/gateway-protocol/src/aurohub-trust-error-details.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type {
@@ -630,7 +630,7 @@ export async function saveSkillApiKey(
       message:
         current === undefined
           ? "API key not saved — the configuration hasn't loaded yet. Reopen the skill and try again."
-          : `API key not saved — skills.entries.${skillKey}.apiKey is set by a SecretRef or environment variable. Change it in Settings Raw mode or aurotrone.json.`,
+          : `API key not saved — skills.entries.${skillKey}.apiKey is set by a SecretRef or environment variable. Change it in Settings Raw mode or max.json.`,
     });
     return;
   }
@@ -638,7 +638,7 @@ export async function saveSkillApiKey(
     state,
     skillKey,
     { apiKey },
-    `API key saved — stored in aurotrone.json (skills.entries.${skillKey})`,
+    `API key saved — stored in max.json (skills.entries.${skillKey})`,
     () => canDispatch() && replaceable() === true,
     "API key not saved — access or the stored key changed while saving. Reopen the skill to see how the key is stored; change a SecretRef or environment key in Settings Raw mode.",
   );

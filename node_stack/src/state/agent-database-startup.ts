@@ -54,14 +54,14 @@ import { readAgentDeletionJournalStatusInWorker } from "./agent-deletion-journal
 import {
   AGENT_DATABASE_PREFLIGHT_CONCURRENCY,
   AGENT_DATABASE_PREPARATION_CONCURRENCY,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./aurotrone-agent-db-contract.js";
+  MAX_AGENT_SCHEMA_VERSION,
+} from "./max-agent-db-contract.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  includesAurotroneAgentDatabasePath,
-} from "./aurotrone-agent-db.paths.js";
-import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  createMaxAgentDatabasePathMatcher,
+  includesMaxAgentDatabasePath,
+} from "./max-agent-db.paths.js";
+import type { MaxDatabaseSchemaPreflight } from "./max-database-preflight.types.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 const log = createSubsystemLogger("state/agent-admission");
 const startupAdmission = new AsyncLocalStorage<AgentDatabaseStartupAdmission>();
@@ -106,7 +106,7 @@ class AgentDatabaseStartupAdmission {
 
   prepareSchemaHeaders(env: NodeJS.ProcessEnv) {
     const prepared: PreparedSchemaHeaders = {
-      statePath: resolveAurotroneStateSqlitePath(env),
+      statePath: resolveMaxStateSqlitePath(env),
       headers: new Map(),
     };
     this.preparedSchemaHeaders = prepared;
@@ -114,8 +114,8 @@ class AgentDatabaseStartupAdmission {
       if (
         !this.stopped &&
         this.preparedSchemaHeaders === prepared &&
-        header.version >= AUROTRONE_AGENT_SCHEMA_VERSION &&
-        (header.minReader ?? header.version) <= AUROTRONE_AGENT_SCHEMA_VERSION
+        header.version >= MAX_AGENT_SCHEMA_VERSION &&
+        (header.minReader ?? header.version) <= MAX_AGENT_SCHEMA_VERSION
       ) {
         prepared.headers.set(pathname, header);
       }
@@ -128,7 +128,7 @@ class AgentDatabaseStartupAdmission {
     return (pathname: string, supportedVersion: number) => {
       const header = prepared?.headers.get(pathname);
       return !this.stopped &&
-        prepared?.statePath === resolveAurotroneStateSqlitePath(env) &&
+        prepared?.statePath === resolveMaxStateSqlitePath(env) &&
         header !== undefined &&
         header.version >= supportedVersion &&
         (header.minReader ?? header.version) <= supportedVersion
@@ -139,7 +139,7 @@ class AgentDatabaseStartupAdmission {
 
   recordStateSchemaPreparation(env: NodeJS.ProcessEnv): void {
     const prepared = this.preparedSchemaHeaders;
-    if (this.stopped || prepared?.statePath !== resolveAurotroneStateSqlitePath(env)) {
+    if (this.stopped || prepared?.statePath !== resolveMaxStateSqlitePath(env)) {
       return;
     }
     const schema = getOrLoadSqliteDatabaseAdmissionForPath(
@@ -160,7 +160,7 @@ class AgentDatabaseStartupAdmission {
   takePreparedStateSchema(env: NodeJS.ProcessEnv): (() => void) | undefined {
     const prepared = this.preparedSchemaHeaders;
     const state = prepared?.state;
-    if (!prepared || !state || prepared.statePath !== resolveAurotroneStateSqlitePath(env)) {
+    if (!prepared || !state || prepared.statePath !== resolveMaxStateSqlitePath(env)) {
       return undefined;
     }
     const assertCurrent = () => {
@@ -203,7 +203,7 @@ class AgentDatabaseStartupAdmission {
     runtimePaths: readonly string[],
     runtimeAgentIds: ReadonlySet<string>,
   ) {
-    const samePath = createAurotroneAgentDatabasePathMatcher();
+    const samePath = createMaxAgentDatabasePathMatcher();
     return {
       signal: this.signal,
       canDefer: (target: PendingInspection["target"]) =>
@@ -211,7 +211,7 @@ class AgentDatabaseStartupAdmission {
         target.agentId !== undefined &&
         target.agentId !== this.requiredAgentId &&
         runtimeAgentIds.has(target.agentId) &&
-        includesAurotroneAgentDatabasePath(runtimePaths, target.path, samePath),
+        includesMaxAgentDatabasePath(runtimePaths, target.path, samePath),
       track: (work: Promise<unknown>) => this.track(work),
       defer: (inspections: PendingInspection[], reason: string) =>
         this.defer({ env, inspections, reason }),
@@ -220,7 +220,7 @@ class AgentDatabaseStartupAdmission {
 
   recordInspectionFailure(
     target: PendingInspection["target"],
-    inspection: AurotroneDatabaseSchemaPreflight,
+    inspection: MaxDatabaseSchemaPreflight,
     error: unknown,
   ): boolean {
     this.signal.throwIfAborted();
@@ -248,11 +248,11 @@ class AgentDatabaseStartupAdmission {
 
   reuseRefusal(
     target: PendingInspection["target"],
-    inspection: AurotroneDatabaseSchemaPreflight,
+    inspection: MaxDatabaseSchemaPreflight,
     priorRefusals?: ReadonlyMap<string, AgentDatabaseAdmissionRefusal>,
   ): boolean {
     const refusal = target.agentId && priorRefusals?.get(target.agentId);
-    if (!refusal || !includesAurotroneAgentDatabasePath(refusal.paths, target.path)) {
+    if (!refusal || !includesMaxAgentDatabasePath(refusal.paths, target.path)) {
       return false;
     }
     (inspection.agentRefusals ??= []).push(refusal);
@@ -414,7 +414,7 @@ class AgentDatabaseStartupAdmission {
             const result = results[index];
             return (
               result?.status === "fulfilled" &&
-              includesAurotroneAgentDatabasePath(result.value.readReadyAgentPaths ?? [], target.path)
+              includesMaxAgentDatabasePath(result.value.readReadyAgentPaths ?? [], target.path)
             );
           });
           phase("readiness");

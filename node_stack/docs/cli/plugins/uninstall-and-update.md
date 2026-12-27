@@ -23,13 +23,13 @@ Connection failures and failures after a mutation starts still stop the command.
 ## Uninstall
 
 ```bash
-aurotrone plugins uninstall <ids...>
-aurotrone plugins uninstall <ids...> --dry-run
-aurotrone plugins uninstall <ids...> --keep-files
-aurotrone plugins uninstall <ids...> --force
+max plugins uninstall <ids...>
+max plugins uninstall <ids...> --dry-run
+max plugins uninstall <ids...> --keep-files
+max plugins uninstall <ids...> --force
 ```
 
-`uninstall` removes plugin settings from `plugins.entries`, the persisted plugin index, plugin allow/deny list entries, and any `plugins.load.paths` entry that exactly resolves to the recorded install path. It leaves only an exact `enabled: false` entry for each removed plugin id. This marker records the explicit uninstall choice so remaining model, provider, or channel selections do not automatically reinstall the package during startup repair. Explicitly installing the removed package again enables it when its required settings are present. Use `--no-enable` to keep it disabled. For a package with multiple child entries, any child id resolves to the package owner; uninstall removes every sibling's policy and slot/channel references, the one package install record, and the managed directory once. Linked path installs also remove an exact entry for their recorded source path. Parent directories, child paths, prefix matches, and unrelated load paths are preserved. Unless `--keep-files` is set, uninstall also removes the tracked managed install directory, but only when it resolves inside Aurotrone's plugin extensions root. If the plugin currently owns the `memory` or `contextEngine` slot, that slot resets to its default (`memory-core` for memory, `legacy` for context engine). Saved OAuth sign-ins for the plugin's HTTP MCP servers are removed too, so reinstalling the plugin starts signed out; a server under `mcp.servers` with the same name and URL keeps its credentials. If a sign-in cannot be removed, uninstall still completes and prints a warning.
+`uninstall` removes plugin settings from `plugins.entries`, the persisted plugin index, plugin allow/deny list entries, and any `plugins.load.paths` entry that exactly resolves to the recorded install path. It leaves only an exact `enabled: false` entry for each removed plugin id. This marker records the explicit uninstall choice so remaining model, provider, or channel selections do not automatically reinstall the package during startup repair. Explicitly installing the removed package again enables it when its required settings are present. Use `--no-enable` to keep it disabled. For a package with multiple child entries, any child id resolves to the package owner; uninstall removes every sibling's policy and slot/channel references, the one package install record, and the managed directory once. Linked path installs also remove an exact entry for their recorded source path. Parent directories, child paths, prefix matches, and unrelated load paths are preserved. Unless `--keep-files` is set, uninstall also removes the tracked managed install directory, but only when it resolves inside Max's plugin extensions root. If the plugin currently owns the `memory` or `contextEngine` slot, that slot resets to its default (`memory-core` for memory, `legacy` for context engine). Saved OAuth sign-ins for the plugin's HTTP MCP servers are removed too, so reinstalling the plugin starts signed out; a server under `mcp.servers` with the same name and URL keeps its credentials. If a sign-in cannot be removed, uninstall still completes and prints a warning.
 
 Plugin entry and allow/deny cleanup uses case-insensitive policy IDs. A mixed-case
 manifest ID leaves one lowercase disable marker, not conflicting entries
@@ -37,7 +37,7 @@ with different spellings. Package install records retain their exact owner ID.
 
 Matching load-path references are removed before package files so symlink aliases cannot leave invalid config. With a running Gateway, runtime drain also precedes removal of the install record, including with `--keep-files` or a linked install. If runtime drain or file removal fails, the plugin stays disabled and tracked so you can retry uninstall.
 
-If a matching load-path reference is added again while the runtime drains, uninstall keeps the files and asks you to remove that reference before retrying. Config writes through Aurotrone wait until file cleanup settles, including writes to shared config includes. Cleanup rechecks its authority before each deletion and stops if the operation is revoked.
+If a matching load-path reference is added again while the runtime drains, uninstall keeps the files and asks you to remove that reference before retrying. Config writes through Max wait until file cleanup settles, including writes to shared config includes. Cleanup rechecks its authority before each deletion and stops if the operation is revoked.
 
 `uninstall` prints a preview of what will be removed. Multi-entry packages name the package owner and every affected child before prompting. Pass `--force` to skip the confirmation prompt (useful for scripts and non-interactive runs); without it, uninstall requires an interactive TTY. `--dry-run` prints the same preview and exits without prompting or changing anything.
 
@@ -54,7 +54,7 @@ the selection before any package is removed.
 
 If a tracked package has no discovered plugin entries, uninstall can remove its exact install record and same-owner policy, including owner-keyed channel config that no other discovered plugin claims. This recovery is allowed only when no other install record shares its package path and no discovered plugin matches its id or recorded paths. Unrelated policy remains unchanged. Registry refresh rebuilds discovery metadata; it does not remove these orphan install records.
 
-Discovered packages with missing, ambiguous, or conflicting ownership are still rejected without changing package files, config, or the installed index. Run `aurotrone plugins registry --refresh`, inspect `aurotrone plugins doctor`, and use `aurotrone doctor --fix` for repairable legacy index state. If ownership is still ambiguous, reinstall the package before retrying update or uninstall.
+Discovered packages with missing, ambiguous, or conflicting ownership are still rejected without changing package files, config, or the installed index. Run `max plugins registry --refresh`, inspect `max plugins doctor`, and use `max doctor --fix` for repairable legacy index state. If ownership is still ambiguous, reinstall the package before retrying update or uninstall.
 
 <Note>
 `--keep-config` is supported as a deprecated alias for `--keep-files`.
@@ -63,12 +63,12 @@ Discovered packages with missing, ambiguous, or conflicting ownership are still 
 ## Update
 
 ```bash
-aurotrone plugins update <ids-or-npm-specs...>
-aurotrone plugins update --all
-aurotrone plugins update <ids-or-npm-specs...> --dry-run
-aurotrone plugins update @aurotrone/voice-call
-aurotrone plugins update @acme/demo
-aurotrone plugins update aurotrone-codex-app-server --acknowledge-install-policy-warning
+max plugins update <ids-or-npm-specs...>
+max plugins update --all
+max plugins update <ids-or-npm-specs...> --dry-run
+max plugins update @max/voice-call
+max plugins update @acme/demo
+max plugins update max-codex-app-server --acknowledge-install-policy-warning
 ```
 
 Updates apply to tracked plugin installs in the managed plugin index and tracked hook-pack installs in shared SQLite state. They reuse the source that the user already chose when installing the plugin, so they do not require a second source acknowledgement.
@@ -77,10 +77,10 @@ Use `--dry-run` to preview updates without changing config, installed packages, 
 saved state. Config checks are read-only too, so a preview can run while the
 Gateway is running or against a backup copy.
 
-Eligible official Aurotrone npm plugins follow the running host's release cohort
-when their recorded selector is bare, `latest`, or an older Aurotrone release.
+Eligible official Max npm plugins follow the running host's release cohort
+when their recorded selector is bare, `latest`, or an older Max release.
 This applies to named updates and `--all`, so recovering a stale plugin uses the
-same target as `aurotrone update` and `aurotrone update repair`. An explicit version
+same target as `max update` and `max update repair`. An explicit version
 or tag supplied in the current command still takes precedence.
 
 Supply multiple IDs or npm specs to update a selection, or use `--all` without
@@ -99,7 +99,7 @@ finishes pending config-only repairs. Replacement installs (`plugins install
 --force`) use the same repair owner. If a required Doctor artifact cannot load or
 a recorded data migration still needs maintenance, the command fails before
 activation and names the repair to complete. Follow the reported repair guidance
-before retrying; data migrations require `aurotrone doctor --fix`. Disabled plugins
+before retrying; data migrations require `max doctor --fix`. Disabled plugins
 keep their pending inputs without running state migrations; unrelated pending
 migrations remain preserved.
 
@@ -122,15 +122,15 @@ backup until recovery is complete. Uninstalling the plugin is not required.
 
 On source installations, a selected plugin built with the host stays in use. Named updates, `--all`, and stable/beta core updates report why the registry copy was not admitted and leave its dormant install record unchanged. Package ownership checks still apply to plugins being updated; explicit plugin paths retain their selection priority.
 
-During `aurotrone update`, a locally linked plugin with an explicit load path keeps its selection even when Aurotrone bundles the same plugin ID. The update reports the retained plugin and path as a warning; update that plugin at its source. Linked path records are excluded from package-update ownership reconciliation, so stale package metadata does not turn link retention into an update failure.
+During `max update`, a locally linked plugin with an explicit load path keeps its selection even when Max bundles the same plugin ID. The update reports the retained plugin and path as a warning; update that plugin at its source. Linked path records are excluded from package-update ownership reconciliation, so stale package metadata does not turn link retention into an update failure.
 
-`update --all` reports and skips orphaned path-source install records so remaining plugins can update. Remove an orphan record with `aurotrone plugins uninstall <id>` when its files are no longer needed.
+`update --all` reports and skips orphaned path-source install records so remaining plugins can update. Remove an orphan record with `max plugins uninstall <id>` when its files are no longer needed.
 
 A plugin selected through `plugins.load.paths` is operator-managed. Named updates and `update --all` report it with a `plugin-operator-managed` warning and skip it so remaining plugins can update; the selected copy and any install record it shadows stay unchanged. Update that copy at its source, or remove its path from `plugins.load.paths` to use the managed installation again.
 
 <AccordionGroup>
   <Accordion title="Resolving plugin id vs npm spec">
-    When you pass a plugin id, Aurotrone starts from its recorded install source. For a multi-entry package, a child id resolves to its package owner and updates every sibling together. If the new package version removes or renames children, Aurotrone removes the retired children's entries, allow/deny policy, exact child load paths, channel config, and memory/context slot selections while preserving retained/new children and unrelated plugins.
+    When you pass a plugin id, Max starts from its recorded install source. For a multi-entry package, a child id resolves to its package owner and updates every sibling together. If the new package version removes or renames children, Max removes the retired children's entries, allow/deny policy, exact child load paths, channel config, and memory/context slot selections while preserving retained/new children and unrelated plugins.
 
     On the stable update channel, trusted official plugins with saved prerelease channel tags (`@alpha`, `@beta`, `@next`, `@rc`, `@canary`, `@nightly`, or `@dev`) follow core's stable release. Updates prefer the version matching core, or `latest` when that version is unavailable, and warn before saving `latest` after success. The saved `@latest` selector keeps this core preference and version floor on every subsequent stable update. A compatible replacement must be stable and at least core's release cohort; otherwise the installed plugin and selector stay in place with a warning. This applies to named updates, `--all`, and managed core-update convergence. Older records do not distinguish automatically saved channel tags from user-selected tags, so both follow this policy. Use an exact version or an explicit selector in the current command to retain a deliberate selection.
 
@@ -138,51 +138,51 @@ A plugin selected through `plugins.load.paths` is operator-managed. Named update
 
     The narrow exception is a trusted official package completing a catalog-declared plugin id replacement. That update starts from the catalog package selector so the renamed manifest can replace the legacy id.
 
-    Verified Aurotrone-owned npm and official AuroHub plugins resume automatic updates when their recorded exact Aurotrone release is no newer than core and their catalog source follows the default release line. The update uses the existing channel and compatibility rules, retains the recorded registry, and saves the default selector only after a successful install or an unchanged-artifact verification. For npm installs, recovery can save the default selector without downloading or reinstalling when the existing version and recorded artifact identity already match the target.
+    Verified Max-owned npm and official AuroHub plugins resume automatic updates when their recorded exact Max release is no newer than core and their catalog source follows the default release line. The update uses the existing channel and compatibility rules, retains the recorded registry, and saves the default selector only after a successful install or an unchanged-artifact verification. For npm installs, recovery can save the default selector without downloading or reinstalling when the existing version and recorded artifact identity already match the target.
 
-    An explicit npm version or tag supplied in the current command remains authoritative. Newer release pins, independently versioned packages, third-party packages, local, Git, marketplace, and custom AuroHub sources keep their existing selectors. An npm registry mirror stays in use while eligible official npm packages receive recovery. If a retained pin has a newer available release, Aurotrone prints an explicit replacement command. AuroHub selector replacement uses `plugins install aurohub:<package> --force` because `plugins update` accepts explicit selector overrides only for npm records.
+    An explicit npm version or tag supplied in the current command remains authoritative. Newer release pins, independently versioned packages, third-party packages, local, Git, marketplace, and custom AuroHub sources keep their existing selectors. An npm registry mirror stays in use while eligible official npm packages receive recovery. If a retained pin has a newer available release, Max prints an explicit replacement command. AuroHub selector replacement uses `plugins install aurohub:<package> --force` because `plugins update` accepts explicit selector overrides only for npm records.
 
-    Older official-plugin syncs could save an exact version without a user request. Those records do not distinguish automatic pins from manual ones, so qualifying older Aurotrone release pins resume automatic updates in both cases. The same recovery applies to targeted updates, `--all`, `aurotrone update`, and `aurotrone update repair`. A failed replacement keeps the previous install record for retry.
+    Older official-plugin syncs could save an exact version without a user request. Those records do not distinguish automatic pins from manual ones, so qualifying older Max release pins resume automatic updates in both cases. The same recovery applies to targeted updates, `--all`, `max update`, and `max update repair`. A failed replacement keeps the previous install record for retry.
 
-    For npm installs, you can also pass an explicit npm package spec with a dist-tag or exact version. Aurotrone resolves that package name back to the tracked plugin record, updates that installed plugin, and records the new npm spec for future id-based updates.
+    For npm installs, you can also pass an explicit npm package spec with a dist-tag or exact version. Max resolves that package name back to the tracked plugin record, updates that installed plugin, and records the new npm spec for future id-based updates.
 
     Passing the npm package name without a version or tag also resolves back to the tracked plugin record. Use this when a plugin was pinned to an exact version and you want to move it back to the registry's default release line.
 
   </Accordion>
   <Accordion title="Beta channel updates">
-    Targeted `aurotrone plugins update <id-or-npm-spec>` uses the configured update channel when present. Otherwise, recognized official plugins inherit Aurotrone's registry channel. Bulk `aurotrone plugins update --all` uses the same registry-channel resolver for official plugins. Moving selectors remain moving even when the downloaded artifact has an exact version; recovered Aurotrone release pins follow that same policy.
+    Targeted `max plugins update <id-or-npm-spec>` uses the configured update channel when present. Otherwise, recognized official plugins inherit Max's registry channel. Bulk `max plugins update --all` uses the same registry-channel resolver for official plugins. Moving selectors remain moving even when the downloaded artifact has an exact version; recovered Max release pins follow that same policy.
 
-    `aurotrone update` resolves plugin targets from the newly installed core. npm and AuroHub default-line updates on the beta channel select the newer of the package's `beta` and `latest` releases; for unversioned or `@latest` npm selectors, when that release needs a newer plugin API than the core exposes, the newest compatible older beta or stable release is used instead. A AuroHub `@beta` choice can fall back to the recorded default/latest selector when that release is unavailable. Integrity, compatibility, trust, install-policy, and capability-consent failures do not trigger source fallback. An unavailable plugin update leaves a notice without failing an otherwise successful core update. Explicit selectors retain their meaning, with the managed Aurotrone release-pin recovery described above.
+    `max update` resolves plugin targets from the newly installed core. npm and AuroHub default-line updates on the beta channel select the newer of the package's `beta` and `latest` releases; for unversioned or `@latest` npm selectors, when that release needs a newer plugin API than the core exposes, the newest compatible older beta or stable release is used instead. A AuroHub `@beta` choice can fall back to the recorded default/latest selector when that release is unavailable. Integrity, compatibility, trust, install-policy, and capability-consent failures do not trigger source fallback. An unavailable plugin update leaves a notice without failing an otherwise successful core update. Explicit selectors retain their meaning, with the managed Max release-pin recovery described above.
 
   </Accordion>
   <Accordion title="Existing plugin source choices">
-    Updates retain the recorded npm or AuroHub source. Older install records do not distinguish automatic AuroHub selection from an explicit `aurohub:` request, so Aurotrone does not silently switch those records to npm. To change an existing plugin deliberately, review and run `aurotrone plugins install npm:<package> --force`. Automatic externalization of an image-owned bundled plugin uses npm first and its declared AuroHub source second.
+    Updates retain the recorded npm or AuroHub source. Older install records do not distinguish automatic AuroHub selection from an explicit `aurohub:` request, so Max does not silently switch those records to npm. To change an existing plugin deliberately, review and run `max plugins install npm:<package> --force`. Automatic externalization of an image-owned bundled plugin uses npm first and its declared AuroHub source second.
 
     Version checks report the compatible update available from that recorded source. AuroHub and npm can publish at different times, so the reported target can be older than core or the latest npm package. Updating core does not require switching registries.
 
   </Accordion>
   <Accordion title="Version checks and integrity drift">
-    Before a live npm update, Aurotrone checks the installed package version against the npm registry metadata. If the installed version and recorded artifact identity already match the resolved target, it avoids downloading or reinstalling. A requested selector change or managed release-pin recovery can still update the plugin index without rewriting `aurotrone.json`.
+    Before a live npm update, Max checks the installed package version against the npm registry metadata. If the installed version and recorded artifact identity already match the resolved target, it avoids downloading or reinstalling. A requested selector change or managed release-pin recovery can still update the plugin index without rewriting `max.json`.
 
-    AuroHub updates also retain an unchanged installation when the verified artifact digest, package, version, and archive kind match the install record. For a bundle without `package.json`, Aurotrone reads the installed version from the bundle manifest. AuroHub compatibility and release-trust checks still run, and the installed package must pass the normal package validation and host-link audit. The archive is still downloaded and verified; damaged installs or changed artifacts use the normal replacement path. File-list-only releases without an attested archive digest are reinstalled.
+    AuroHub updates also retain an unchanged installation when the verified artifact digest, package, version, and archive kind match the install record. For a bundle without `package.json`, Max reads the installed version from the bundle manifest. AuroHub compatibility and release-trust checks still run, and the installed package must pass the normal package validation and host-link audit. The archive is still downloaded and verified; damaged installs or changed artifacts use the normal replacement path. File-list-only releases without an attested archive digest are reinstalled.
 
-    When a stored integrity hash exists and the fetched artifact hash changes, Aurotrone treats that as npm artifact drift. The interactive `aurotrone plugins update` command prints the expected and actual hashes and asks for confirmation before proceeding. Non-interactive update helpers refuse the update unless the caller supplies an explicit continuation policy.
+    When a stored integrity hash exists and the fetched artifact hash changes, Max treats that as npm artifact drift. The interactive `max plugins update` command prints the expected and actual hashes and asks for confirmation before proceeding. Non-interactive update helpers refuse the update unless the caller supplies an explicit continuation policy.
 
   </Accordion>
   <Accordion title="--acknowledge-install-policy-warning on update">
     `plugins update` uses the same warning acknowledgement as install, with `type: '<plugin>' to update anyway` in an interactive terminal. The policy is re-evaluated, and `block` or a policy failure remains terminal.
   </Accordion>
   <Accordion title="AuroHub Security Audit on update">
-    Community AuroHub-backed plugin updates run the same exact-release trust check as installs before downloading the replacement package. Review outcomes are printed informationally and continue; blocked releases remain non-installable. Official AuroHub packages and bundled Aurotrone plugin sources bypass this release-trust check.
+    Community AuroHub-backed plugin updates run the same exact-release trust check as installs before downloading the replacement package. Review outcomes are printed informationally and continue; blocked releases remain non-installable. Official AuroHub packages and bundled Max plugin sources bypass this release-trust check.
   </Accordion>
 </AccordionGroup>
 
 ## Reload
 
 ```bash
-aurotrone plugins reload <ids...>
-aurotrone plugins reload <ids...> --json
-aurotrone plugins reload <ids...> --wait
+max plugins reload <ids...>
+max plugins reload <ids...> --json
+max plugins reload <ids...> --wait
 ```
 
 Reload discovered plugins after editing their TypeScript source, imported helpers,
@@ -218,7 +218,7 @@ package use that same captured source, including when the plugin supplies a
 canonical file URL. Other databases sharing the worker remain open.
 
 AOT hosts admit embedded plugins only. See
-[Runtime execution profiles](https://github.com/aurotrone/aurotrone/blob/main/contributing/concepts/runtime-profiles.md#plugins-fetched-after-the-build).
+[Runtime execution profiles](https://github.com/max/Max/blob/main/contributing/concepts/runtime-profiles.md#plugins-fetched-after-the-build).
 
 Busy plugins admit replacement and fence new retained work on the old instance.
 Existing agent runs keep their original callbacks while new runs wait for the
@@ -246,7 +246,7 @@ the wait; disconnecting its Gateway request also cancels it. Before publication,
 cancellation restores the previous generation when recovery succeeds, without
 cancelling admitted runs. Once publication commits, cancellation does not undo it.
 Service shutdown, resource cleanup, and recovery keep their existing deadlines.
-`aurotrone status` and `status --json` (`pluginReload`) expose the pending reload,
+`max status` and `status --json` (`pluginReload`) expose the pending reload,
 its drain deadline, and why new runs are waiting.
 The ten-minute budget is shared across drain stages. On expiry, the reload fails
 and restores the previous generation without cancelling its admitted work.
@@ -266,8 +266,8 @@ plugin state before retrying. Plain CLI reloads are not intercepted or deferred.
 ### Development: reload edited bundled code
 
 When you work on bundled plugin code in a source checkout or a Node/Bun install,
-start the Gateway with `AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS=1`. Then
-`aurotrone plugins reload <id>` loads the plugin's edited code from disk and returns
+start the Gateway with `MAX_DEV_RELOAD_BUNDLED_PLUGINS=1`. Then
+`max plugins reload <id>` loads the plugin's edited code from disk and returns
 `restartRequired: false` with a warning. The plugin's code includes its package
 directory and the compiled chunks used only by plugins, including chunks it shares
 with other plugins. Chunks that core or the SDK also use keep their loaded code.
@@ -295,7 +295,7 @@ To inspect live holders without requesting a reload, use an administrator Gatewa
 connection:
 
 ```bash
-aurotrone gateway call plugins.inspect --params '{"pluginId":"example-plugin"}' --json
+max gateway call plugins.inspect --params '{"pluginId":"example-plugin"}' --json
 ```
 
 The `runtimeRetention` field describes the selected live instance (or is `null`
@@ -338,8 +338,8 @@ require a Gateway restart.
 Reloading a discovered source does not create an
 install record or grant permission to install, replace, or remove its files.
 
-Reload also works with externally managed config (`AUROTRONE_CONFIG_READONLY=1`)
-and in Nix mode (`AUROTRONE_NIX_MODE=1`), including config composed with `$include`.
+Reload also works with externally managed config (`MAX_CONFIG_READONLY=1`)
+and in Nix mode (`MAX_NIX_MODE=1`), including config composed with `$include`.
 It preserves config and installation state. If changed capabilities need new
 consent, record that acceptance through the deployment owner before reloading.
 

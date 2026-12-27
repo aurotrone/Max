@@ -13,7 +13,7 @@ import {
 afterEach(resetDiscussionPanelTestState);
 
 function emptyStateText(panel: HTMLElement): string {
-  const empty = panel.querySelector("aurotrone-panel-empty-state");
+  const empty = panel.querySelector("max-panel-empty-state");
   expect(empty).not.toBeNull();
   return empty!.textContent ?? "";
 }
@@ -21,18 +21,18 @@ const frame = (panel: HTMLElement) => panel.querySelector<HTMLIFrameElement>("if
 const expectFrame = (panel: HTMLElement, url: string) =>
   vi.waitFor(() => expect(frame(panel)?.getAttribute("src")).toBe(expectedEmbedUrl(url)));
 const skeleton = (panel: HTMLElement) =>
-  panel.querySelector('aurotrone-panel-loading-skeleton[data-panel-skeleton="discussion"]');
+  panel.querySelector('max-panel-loading-skeleton[data-panel-skeleton="discussion"]');
 const openInfo = (embedUrl: string) => ({ state: "open" as const, embedUrl });
 
 describe("session discussion panel", () => {
   it("does not render a skeleton without a loadable discussion", async () => {
-    const panel = document.createElement("aurotrone-session-discussion") as HTMLElement & {
+    const panel = document.createElement("max-session-discussion") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
     document.body.append(panel);
     onTestFinished(() => panel.remove());
     await panel.updateComplete;
-    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("max-panel-loading-skeleton")).toBeNull();
   });
 
   it("opens once write access is granted after the discussion resolved", async () => {
@@ -78,7 +78,7 @@ describe("session discussion panel", () => {
 
     await vi.waitFor(() => {
       expect(postMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "aurotrone:widget-theme", mode: "light" }),
+        expect.objectContaining({ type: "max:widget-theme", mode: "light" }),
         "https://discussion.example",
       );
     });
@@ -181,7 +181,7 @@ describe("session discussion panel", () => {
     });
 
     await vi.waitFor(async () => {
-      expect(emptyStateText(panel)).toContain("Aurotrone can’t show this discussion here.");
+      expect(emptyStateText(panel)).toContain("Max can’t show this discussion here.");
     });
     expect(panel.querySelector("iframe")).toBeNull();
     expect(panel.querySelector("a")).toBeNull();

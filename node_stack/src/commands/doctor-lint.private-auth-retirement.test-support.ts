@@ -12,14 +12,14 @@ import type { RuntimeEnv } from "../runtime.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  closeAurotroneStateDatabaseByPathAsync,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  captureMaxStateDatabaseReadAdmission,
+  closeMaxStateDatabaseByPathAsync,
+  registerMaxStateDatabaseAsyncResource,
+} from "../state/max-state-db-cache.js";
+import { openMaxStateReadConnection } from "../state/max-state-db-read-connection.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateDirForDatabasePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { snapshotDoctorLintSqliteFamily } from "./doctor-lint.test-support.js";
 
@@ -32,12 +32,12 @@ export async function verifyDoctorLintPrivateAuthRetirement(
   const windows = process.platform === "win32";
   const denied = { code: expect.stringMatching(/^(EPERM|EBUSY|EACCES)$/) };
   const unchanged = { value: "unchanged" };
-  const env = { AUROTRONE_UPDATE_IN_PROGRESS: "1" };
-  await withAurotroneTestState({ prefix: "doctor-retirement-", env }, async (state) => {
+  const env = { MAX_UPDATE_IN_PROGRESS: "1" };
+  await withMaxTestState({ prefix: "doctor-retirement-", env }, async (state) => {
     await state.writeConfig({ memory: { search: { enabled: false } } });
-    const source = openAurotroneStateDatabase();
+    const source = openMaxStateDatabase();
     const before = snapshotDoctorLintSqliteFamily(source.path);
-    const sourceConfigPath = process.env.AUROTRONE_CONFIG_PATH;
+    const sourceConfigPath = process.env.MAX_CONFIG_PATH;
     const openAuthReader = (filename: string) => {
       {
         using database = openNodeSqliteDatabase(filename);
@@ -55,8 +55,8 @@ export async function verifyDoctorLintPrivateAuthRetirement(
     const callerPath = state.path("caller-auth.sqlite");
     const callerReader = openAuthReader(callerPath);
     const callerBefore = fs.readFileSync(callerPath);
-    let privateState: ReturnType<typeof openAurotroneStateDatabase> | undefined;
-    let privateRead: ReturnType<typeof openAurotroneStateReadConnection> | undefined;
+    let privateState: ReturnType<typeof openMaxStateDatabase> | undefined;
+    let privateRead: ReturnType<typeof openMaxStateReadConnection> | undefined;
     let auth: DatabaseSync | undefined;
     let blocker: DatabaseSync | undefined;
     let blockerPath: string | undefined;
@@ -77,9 +77,9 @@ export async function verifyDoctorLintPrivateAuthRetirement(
     const closeError = `synthetic ${mode} retirement failure`;
     async function detect() {
       writeConfigMachineState("doctorLint.synthetic.privateWrite", true);
-      const writer = openAurotroneStateDatabase();
-      const reader = openAurotroneStateReadConnection(writer.path, writer.path);
-      const admission = captureAurotroneStateDatabaseReadAdmission(writer.path);
+      const writer = openMaxStateDatabase();
+      const reader = openMaxStateReadConnection(writer.path, writer.path);
+      const admission = captureMaxStateDatabaseReadAdmission(writer.path);
       [privateState, privateRead] = [writer, reader];
       const privateStateDir = path.dirname(writer.path);
       const privateAuthPath = path.join(privateStateDir, "private-auth.sqlite");
@@ -99,7 +99,7 @@ export async function verifyDoctorLintPrivateAuthRetirement(
         });
         restoreAuthClose = () => close.mockRestore();
       }
-      unregister = registerAurotroneStateDatabaseAsyncResource({
+      unregister = registerMaxStateDatabaseAsyncResource({
         async close(identity) {
           if (identity !== undefined && identity.key !== admission.identity.key) {
             return;
@@ -180,7 +180,7 @@ export async function verifyDoctorLintPrivateAuthRetirement(
         });
         expect(report.checksRun).toBe(1);
       }
-      const snapshotRoot = path.dirname(resolveAurotroneStateDirForDatabasePath(privateState!.path));
+      const snapshotRoot = path.dirname(resolveMaxStateDirForDatabasePath(privateState!.path));
       if (!cleanupFailure) {
         expect(
           removal.mock.calls
@@ -216,8 +216,8 @@ export async function verifyDoctorLintPrivateAuthRetirement(
       expect(snapshotDoctorLintSqliteFamily(source.path)).toEqual(before);
       expect(readConfigMachineState("doctorLint.synthetic.privateWrite")).toBeUndefined();
       expect(process.env).toMatchObject({
-        AUROTRONE_STATE_DIR: state.stateDir,
-        AUROTRONE_CONFIG_PATH: sourceConfigPath,
+        MAX_STATE_DIR: state.stateDir,
+        MAX_CONFIG_PATH: sourceConfigPath,
       });
     } finally {
       stdout.mockRestore();
@@ -228,9 +228,9 @@ export async function verifyDoctorLintPrivateAuthRetirement(
       blocker?.close();
       privateRead?.close();
       if (privateState) {
-        const rootPath = resolveAurotroneStateDirForDatabasePath(privateState.path);
+        const rootPath = resolveMaxStateDirForDatabasePath(privateState.path);
         closeAuthProfileReadPool({ kind: "root", rootPath });
-        await closeAurotroneStateDatabaseByPathAsync(privateState.path);
+        await closeMaxStateDatabaseByPathAsync(privateState.path);
         expect(
           await (cleanupFork ? cleanupFork() : removeTempDirectoryAsync(path.dirname(rootPath))),
         ).toBe(true);

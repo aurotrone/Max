@@ -10,7 +10,7 @@ import {
   sessionStoreMocks,
   ttsMocks,
 } from "./dispatch-from-config.shared.test-harness.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
@@ -298,7 +298,7 @@ describe("dispatchReplyFromConfig reply hook scope", () => {
           isError: true,
           text: expect.stringContaining(
             participation
-              ? "Participating inputs require the Aurotrone runtime"
+              ? "Participating inputs require the Max runtime"
               : "cannot enforce its permission or tool policy",
           ),
         }),
@@ -509,10 +509,10 @@ describe("dispatchReplyFromConfig reply_dispatch hook", () => {
               abort.abort();
             }
             if (scenario === "database-replaced") {
-              const { closeAurotroneAgentDatabasesAsync } = await vi.importActual<
-                typeof import("../../state/aurotrone-agent-db.js")
-              >("../../state/aurotrone-agent-db.js");
-              await closeAurotroneAgentDatabasesAsync();
+              const { closeMaxAgentDatabasesAsync } = await vi.importActual<
+                typeof import("../../state/max-agent-db.js")
+              >("../../state/max-agent-db.js");
+              await closeMaxAgentDatabasesAsync();
               entries.replaceSessionEntrySync(
                 { storePath: mockSessionStorePath, sessionKey },
                 entry,

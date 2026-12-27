@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { persistAuthProfileBatch } from "../../agents/auth-profiles/upsert-with-lock.js";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   bindGatewayContextResolver,
   clearGatewayContextResolver,
@@ -29,7 +29,7 @@ installRequesterCronAuthorityTestHooks({
   ...CREATOR,
   delegatedBy: { type: "human", source: "profile", id: "historical-human" },
 });
-let config: AurotroneConfig;
+let config: MaxConfig;
 beforeEach(async () => {
   config = {
     ...baseCfg,

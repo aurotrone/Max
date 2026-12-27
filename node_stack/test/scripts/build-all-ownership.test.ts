@@ -37,7 +37,7 @@ const scenarios = [
 for (const scenario of scenarios) {
   it(`releases inherited artifact ownership after ${scenario.name}`, async ({ signal }) => {
     await fixture.run(async () => {
-      const root = fs.realpathSync(fixture.createTempDir("aurotrone-build-all-ownership-"));
+      const root = fs.realpathSync(fixture.createTempDir("max-build-all-ownership-"));
       fs.writeFileSync(path.join(root, "package.json"), '{"private":true,"type":"module"}\n');
       fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), "packages: []\n");
       const settled = path.join(root, "workload-settled.json");
@@ -78,9 +78,9 @@ process.exitCode = await withDistArtifactOwnership(process.cwd(), () => runManag
         env: {
           ...process.env,
           GIT_COMMIT: "a".repeat(40),
-          AUROTRONE_BUILD_ALL_NO_PNPM: "0",
-          AUROTRONE_BUILD_CACHE: "0",
-          AUROTRONE_UPDATE_IN_PROGRESS: "0",
+          MAX_BUILD_ALL_NO_PNPM: "0",
+          MAX_BUILD_CACHE: "0",
+          MAX_UPDATE_IN_PROGRESS: "0",
           npm_execpath: path.join(root, "unavailable-pnpm.cjs"),
         },
         shell: false,

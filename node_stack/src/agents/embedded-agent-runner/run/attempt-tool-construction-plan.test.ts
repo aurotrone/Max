@@ -62,7 +62,7 @@ describe("applyEmbeddedAttemptToolsAllow", () => {
     expect(resolveEmbeddedAttemptToolConstructionPlan({ toolsAllow })).toMatchObject({
       constructTools: true,
       includeCoreTools: true,
-      codingToolConstructionPlan: { includeAurotroneTools: true },
+      codingToolConstructionPlan: { includeMaxTools: true },
     });
   });
 
@@ -173,7 +173,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         includeBaseCodingTools: true,
         includeShellTools: true,
         includeChannelTools: true,
-        includeAurotroneTools: true,
+        includeMaxTools: true,
         includePluginTools: true,
       },
     });
@@ -194,7 +194,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: false,
-          includeAurotroneTools: false,
+          includeMaxTools: false,
           includePluginTools: false,
         },
       },
@@ -205,12 +205,12 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
     "constructs the installed skill tool for %s",
     (name) => {
       expectConstructionPlan(resolveEmbeddedAttemptToolConstructionPlan({ toolsAllow: [name] }), {
-        coding: { includeAurotroneTools: true, includeBaseCodingTools: false },
+        coding: { includeMaxTools: true, includeBaseCodingTools: false },
       });
     },
   );
 
-  it("materializes Aurotrone tools when a plugin-only allowlist forces message", () => {
+  it("materializes Max tools when a plugin-only allowlist forces message", () => {
     expectConstructionPlan(
       resolveEmbeddedAttemptToolConstructionPlan({
         toolsAllow: ["memory_search"],
@@ -224,7 +224,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: true,
-          includeAurotroneTools: true,
+          includeMaxTools: true,
           includePluginTools: true,
         },
       },
@@ -237,7 +237,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
       coding: {
         includeBaseCodingTools: true,
         includeShellTools: false,
-        includeAurotroneTools: false,
+        includeMaxTools: false,
       },
     });
 
@@ -249,7 +249,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         coding: {
           includeBaseCodingTools: true,
           includeShellTools: false,
-          includeAurotroneTools: false,
+          includeMaxTools: false,
         },
       },
     );
@@ -262,7 +262,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         coding: {
           includeBaseCodingTools: false,
           includeShellTools: true,
-          includeAurotroneTools: false,
+          includeMaxTools: false,
         },
       },
     );

@@ -1,7 +1,7 @@
 import fs, { lstat as mediaLstat, realpath as mediaRealpath } from "node:fs/promises";
 import path from "node:path";
 import { deserialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement as awaitGate,
@@ -13,10 +13,10 @@ import * as brokerReply from "../infra/sqlite-worker-broker-reply.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
-import { StateDatabaseReadAdmissionInvalidatedError as ReadRevoked } from "../state/aurotrone-state-db-async-lifecycle.js";
-import * as stateRead from "../state/aurotrone-state-db-readonly.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
+import { StateDatabaseReadAdmissionInvalidatedError as ReadRevoked } from "../state/max-state-db-async-lifecycle.js";
+import * as stateRead from "../state/max-state-db-readonly.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { resolveOutboundMediaMaxBytes } from "./configured-max-bytes.js";
@@ -77,8 +77,8 @@ describe("generated HTML provenance worker boundary", () => {
 
   beforeEach(() => {
     stateDir = tempDirs.make("html-provenance-state-");
-    workspace = tempDirs.make("html-provenance-workspace-", resolvePreferredAurotroneTmpDir());
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    workspace = tempDirs.make("html-provenance-workspace-", resolvePreferredMaxTmpDir());
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
   });
 
   const readHtml = (file: string) =>
@@ -139,7 +139,7 @@ describe("generated HTML provenance worker boundary", () => {
     const staged = await stageHtml();
     const refusal = new ReadRevoked("Reader authority revoked");
     const read = vi
-      .spyOn(stateRead, "executeExistingAurotroneStateRead")
+      .spyOn(stateRead, "executeExistingMaxStateRead")
       .mockRejectedValueOnce(refusal);
     await expect(readHtml(staged)).rejects.toBeInstanceOf(HostReadMediaTypeError);
     expect(read).toHaveBeenCalledTimes(1);
@@ -215,7 +215,7 @@ describe("generated HTML provenance worker boundary", () => {
       const staged = await stageHtml(operation);
       const failure = new SqliteWorkerError("Native outcome is unknown", "outcome-unknown");
       const run = vi
-        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+        .spyOn(stateWorker, "runMaxStateWorkerOperation")
         .mockRejectedValueOnce(failure);
       const writing = writeMarker(operation, staged);
       await expect(writing).rejects.toBe(failure);
@@ -236,11 +236,11 @@ describe("generated HTML provenance worker boundary", () => {
         }),
       () => markHtml(saved.path, contents),
       async () => {
-        vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("html-provenance-other-"));
+        vi.stubEnv("MAX_STATE_DIR", tempDirs.make("html-provenance-other-"));
         replacement.copy(contents);
       },
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     expect((await readHtml(saved.path)).buffer).toEqual(html);
   });
 
@@ -271,18 +271,18 @@ describe("generated HTML provenance worker boundary", () => {
             await fs.writeFile(staged, replacement);
             await markHtml(staged, replacement);
           } else {
-            vi.stubEnv("AUROTRONE_STATE_DIR", otherStateDir);
+            vi.stubEnv("MAX_STATE_DIR", otherStateDir);
           }
         },
       );
       if (change === "newer marker") {
         expect((await readHtml(staged)).buffer).toEqual(replacement);
       } else {
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+        vi.stubEnv("MAX_STATE_DIR", stateDir);
         await fs.writeFile(staged, html);
         await expect(readHtml(staged)).rejects.toBeInstanceOf(HostReadMediaTypeError);
         await expect(
-          fs.stat(path.join(otherStateDir, "state", "aurotrone.sqlite")),
+          fs.stat(path.join(otherStateDir, "state", "max.sqlite")),
         ).rejects.toMatchObject({ code: "ENOENT" });
       }
     },

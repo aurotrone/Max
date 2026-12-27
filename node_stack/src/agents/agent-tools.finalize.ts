@@ -3,9 +3,9 @@ import {
   normalizeToolParameterSchema,
   publishRuntimeToolInputSchema,
   type RuntimeToolInputSchemaProjection,
-} from "@aurotrone/ai/internal/tool-schema";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/ai/internal/tool-schema";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ModelCompatConfig } from "../config/zod-schema.model-compat.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { registerPluginMetadataProcessMemoLifecycleClear } from "../plugins/plugin-metadata-lifecycle.js";
@@ -135,7 +135,7 @@ function publishParameters(
 
 type FinalizeAgentToolsOptions = {
   tools: AnyAgentTool[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   preparedModelRuntime?: { metadataSnapshot: PluginMetadataSnapshot };
   modelProvider?: string;
   modelId?: string;

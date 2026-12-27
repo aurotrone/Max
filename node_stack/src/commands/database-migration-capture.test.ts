@@ -14,14 +14,14 @@ import {
 } from "../infra/client-credential-store.js";
 import { enqueueDelivery } from "../infra/outbound/delivery-queue-storage.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import type { BackupManifest } from "./backup-verify-manifest.js";
 import { prepareBackupArchive } from "./backup-verify.js";
 import {
@@ -30,19 +30,19 @@ import {
 } from "./database-migration-capture.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let baseArchive: string;
 let selectedStateDir: string;
 let witness: string;
 let capsule: Awaited<ReturnType<typeof createDatabaseMigrationCapture>>;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
+  state = await createMaxTestState({ layout: "state-only", scenario: "minimal" });
   await state.writeConfig({
     plugins: { enabled: false },
     agents: { entries: { main: { workspace: state.workspaceDir } } },
   });
-  const source = openAurotroneStateDatabase({ env: state.env });
+  const source = openMaxStateDatabase({ env: state.env });
   source.db.exec(
     "CREATE TABLE migration_witness(value TEXT); INSERT INTO migration_witness VALUES ('exact retained history');",
   );
@@ -69,7 +69,7 @@ beforeAll(async () => {
   );
   witness = path.join(state.workspaceDir, "user.txt");
   await fs.writeFile(witness, "retained workspace bytes");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   baseArchive = (await createBackupArchive({ output: state.path("base.tar.gz"), verify: true }))
     .archivePath;
   selectedStateDir = state.path("selected-state");
@@ -93,7 +93,7 @@ afterAll(async () => {
 
 describe("exact database migration capture", () => {
   it("captures the selected physical source through a state-root alias", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: selectedStateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: selectedStateDir }, async () => {
       const capture = await createDatabaseMigrationCapture({
         baseArchive,
         output: state.path("aliased-capsule"),
@@ -106,7 +106,7 @@ describe("exact database migration capture", () => {
       const manifest = JSON.parse(await fs.readFile(capture.manifestPath, "utf8"));
       const global = manifest.databases.find(
         (entry: { sourcePath: string }) =>
-          entry.sourcePath === state.statePath("state/aurotrone.sqlite"),
+          entry.sourcePath === state.statePath("state/max.sqlite"),
       );
       using database = new DatabaseSync(path.join(capture.directory, global.file), {
         readOnly: true,
@@ -119,7 +119,7 @@ describe("exact database migration capture", () => {
 
   it("restores exact data and admits promoted credentials through a state-root alias", async () => {
     const runtime = createTestRuntime();
-    const restored = await withEnvAsync({ AUROTRONE_STATE_DIR: selectedStateDir }, () =>
+    const restored = await withEnvAsync({ MAX_STATE_DIR: selectedStateDir }, () =>
       restoreDatabaseMigrationCapture(runtime, {
         capture: capsule.directory,
         target: state.path("staging"),
@@ -134,7 +134,7 @@ describe("exact database migration capture", () => {
     const staged = (file: string) =>
       path.join(restored.targetPath, buildBackupArchivePath(restored.archiveRoot, file));
     {
-      using database = new DatabaseSync(staged(state.statePath("state/aurotrone.sqlite")), {
+      using database = new DatabaseSync(staged(state.statePath("state/max.sqlite")), {
         readOnly: true,
       });
       expect(database.prepare("SELECT value FROM migration_witness").all()).toEqual([
@@ -164,8 +164,8 @@ describe("exact database migration capture", () => {
     expect(await fs.readFile(witness, "utf8")).toBe("retained workspace bytes");
     const promotedState = state.path("promoted-state");
     await fs.rename(staged(state.stateDir), promotedState);
-    const promotedEnv = { ...state.env, AUROTRONE_STATE_DIR: promotedState };
-    const promotedShared = path.join(promotedState, "state/aurotrone.sqlite");
+    const promotedEnv = { ...state.env, MAX_STATE_DIR: promotedState };
+    const promotedShared = path.join(promotedState, "state/max.sqlite");
     const promotedFile = readClientCredentialFileIdentity(promotedShared);
     if (!promotedFile) {
       throw new Error("Promoted synthetic shared store is missing");
@@ -191,16 +191,16 @@ describe("exact database migration capture", () => {
     await tar.x({ file: baseArchive, cwd: extracted });
     const manifestPath = path.join(extracted, prepared.result.archiveRoot, "manifest.json");
     const manifest: BackupManifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-    const sourcePath = state.statePath("state/aurotrone.sqlite");
+    const sourcePath = state.statePath("state/max.sqlite");
     const anchor = path.join(extracted, buildBackupArchivePath(manifest.archiveRoot, sourcePath));
     await fs.unlink(anchor);
     {
       using database = new DatabaseSync(anchor);
       database.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
       );
       database.exec(
-        "INSERT INTO aurotrone_engine_anchor VALUES ('companion-store', 'postgres', 'companion_namespace')",
+        "INSERT INTO max_engine_anchor VALUES ('companion-store', 'postgres', 'companion_namespace')",
       );
     }
     manifest.profile = "local-companion";
@@ -257,7 +257,7 @@ describe("exact database migration capture", () => {
     const staged = (file: string) =>
       path.join(restored.targetPath, buildBackupArchivePath(restored.archiveRoot, file));
     await expect(fs.stat(staged(local))).rejects.toMatchObject({ code: "ENOENT" });
-    using database = new DatabaseSync(staged(state.statePath("state/aurotrone.sqlite")), {
+    using database = new DatabaseSync(staged(state.statePath("state/max.sqlite")), {
       readOnly: true,
     });
     expect(database.prepare("SELECT value FROM migration_witness").all()).toEqual([

@@ -6,7 +6,7 @@ import * as diagnostics from "../../infra/diagnostics-timeline.js";
 import { readUserTurnRequesterOrigin } from "../../sessions/user-turn-transcript-admission.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   expectHistorySuccess,
   requestHistory,
@@ -21,7 +21,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["chat.history", "chat.startup"] as const)(
   "%s keeps redacted requester identity out of the serialized display response",
   async (method) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const scope = await seedHistorySession("requester-redaction");
       const requesterOrigin = {
@@ -41,14 +41,14 @@ it.each(["chat.history", "chat.startup"] as const)(
           sender: { id: requesterOrigin.senderId, name: requesterOrigin.senderName },
         },
         target: { ...scope, sessionEntry: undefined },
-        beforeMessageWrite: ({ message }) => ({ ...message, __aurotrone: redacted }),
+        beforeMessageWrite: ({ message }) => ({ ...message, __max: redacted }),
       });
       try {
         expect(
           await recorder.stageApproved!({ runId: "redacted-request", assertCurrent: () => {} }),
         ).toBe(true);
         const persisted = await recorder.persistApproved();
-        expect(persisted?.message["__aurotrone"]).toMatchObject({ ...redacted, requesterOrigin });
+        expect(persisted?.message["__max"]).toMatchObject({ ...redacted, requesterOrigin });
         expect(readUserTurnRequesterOrigin(recorder)).toMatchObject(requesterOrigin);
 
         const params = { sessionKey: scope.sessionKey };
@@ -63,7 +63,7 @@ it.each(["chat.history", "chat.startup"] as const)(
         expect(serialized).not.toContain("PRIVATE_");
         expect(serialized).not.toContain("requesterOrigin");
         expect(readUserTurnRequesterOrigin(recorder)).toMatchObject(requesterOrigin);
-        expect(persisted?.message["__aurotrone"]?.requesterOrigin).toMatchObject(requesterOrigin);
+        expect(persisted?.message["__max"]?.requesterOrigin).toMatchObject(requesterOrigin);
       } finally {
         recorder.finishPendingInput?.("interrupted", "failed");
         await recorder.waitForPendingInputSettlement?.();
@@ -73,7 +73,7 @@ it.each(["chat.history", "chat.startup"] as const)(
 );
 
 it("reads prepared history catalogs without querying the unused requester identity", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const profile = ensureProfileForEmail("history@example.test");
     const scope = { agentId: "main", sessionKey: "agent:main:requester-history" };

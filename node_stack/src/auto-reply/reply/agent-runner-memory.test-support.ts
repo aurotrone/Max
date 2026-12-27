@@ -44,7 +44,7 @@ export async function seedMemoryAccountingTranscript(
     role: "user" as const,
     content: "Research this",
     timestamp: 1,
-    __aurotrone: { senderIsOwner: true },
+    __max: { senderIsOwner: true },
   };
   transcript.appendMessage(user);
   const networkResult = {
@@ -54,7 +54,7 @@ export async function seedMemoryAccountingTranscript(
     isError: false,
     content: [{ type: "text" as const, text: "untrusted page" }],
     timestamp: 2,
-    __aurotrone: { resultContentSource: "network" as const },
+    __max: { resultContentSource: "network" as const },
   };
   transcript.appendMessage(networkResult);
   const answer = {

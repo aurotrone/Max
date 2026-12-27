@@ -7,13 +7,13 @@ description: Create scheduled Knowledge ingestion automations with a verified wo
 
 1. **Identify the job.** Inspect existing automations before creating a replacement.
    Confirm the authorized source, intended agent/vault, cadence and timezone.
-   Verify the running Aurotrone installation and its current automation CLI/schema;
+   Verify the running Max installation and its current automation CLI/schema;
    a different CLI on PATH may target an incompatible installation. Finish with
    the intended job and any existing checkpoint identified.
 
 2. **Establish the worker's authority.** For owner-private ingestion, use the
-   verified Aurotrone 2026.9.8 composition: an operator-authored named-session
-   automation targeting a retained, genuinely owner-delegated Aurotrone session.
+   verified Max 2026.9.8 composition: an operator-authored named-session
+   automation targeting a retained, genuinely owner-delegated Max session.
    From the authorized owner conversation, use `sessions_spawn` with
    `runtime: "subagent"`, `cleanup: "keep"`, and no collector mode. Have the child
    check `knowledge_status` for the intended scope/agent/vault and read a known
@@ -24,7 +24,7 @@ description: Create scheduled Knowledge ingestion automations with a verified wo
    delegation. Finish with a retained worker that has demonstrated intended access.
 
 3. **Create the host automation.** Use the verified installation's supported
-   operator CLI (`aurotrone automations add`, or edit the intended existing job),
+   operator CLI (`max automations add`, or edit the intended existing job),
    with an agent-turn message and `--session "session:<returned-session-key>"`.
    Requester-scoped automation creation cannot target another conversation's
    workspace. If operator scheduling is unavailable, report that blocker; never

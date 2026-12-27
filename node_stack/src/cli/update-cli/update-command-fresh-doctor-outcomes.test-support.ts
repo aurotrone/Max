@@ -31,14 +31,14 @@ export function registerFreshDoctorOutcomeTests(
       const pending = ["acpx", "codex"].map((pluginId): DeferredPluginMigration => ({
         pluginId,
         reason: "Doctor-only session repair remains pending.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true,
       }));
       mocks.pendingMigrations
         .mockResolvedValueOnce(pending)
         .mockResolvedValue(completed ? [] : pending);
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", "1");
 
       const { pluginUpdate: result } = await completePostCorePluginUpdate({
         ...updateOptions,
@@ -55,7 +55,7 @@ export function registerFreshDoctorOutcomeTests(
             message: expect.stringContaining(
               `Plugin "${pluginId}" data/settings upgrade is unfinished`,
             ),
-            guidance: ['Run "aurotrone doctor --fix" to finish the plugin data/settings upgrade.'],
+            guidance: ['Run "max doctor --fix" to finish the plugin data/settings upgrade.'],
           });
         }
         expect(
@@ -179,7 +179,7 @@ export function registerFreshDoctorOutcomeTests(
         ? {
             reason: "post-plugin-doctor",
             message: "state database is locked",
-            guidance: ["aurotrone update repair"],
+            guidance: ["max update repair"],
           }
         : expect.objectContaining({
             message: "Post-update plugin Doctor did not complete: Error: state database is locked",

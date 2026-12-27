@@ -1,11 +1,11 @@
 import type { webhook } from "@line/bot-sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { createNonExitingRuntime } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LineConfig } from "./types.js";
 type DeliverFn = (
@@ -31,14 +31,14 @@ vi.mock("./bot-handlers.js", () => ({
 const { createLineBot } = await import("./bot.js");
 const credentials = { channelAccessToken: "test-token", channelSecret: "test-secret" };
 
-function configWith(line: LineConfig = {}, historyLimit?: number): AurotroneConfig {
+function configWith(line: LineConfig = {}, historyLimit?: number): MaxConfig {
   return {
     messages: { groupChat: { historyLimit } },
     channels: { line: { enabled: true, ...credentials, ...line } },
   };
 }
 
-function createDelivery(config: AurotroneConfig, accountId?: string) {
+function createDelivery(config: MaxConfig, accountId?: string) {
   let deliver: DeliverFn | undefined;
   createLineWebhookSpoolMock.mockImplementation((spoolOptions: { deliver: DeliverFn }) => {
     deliver = spoolOptions.deliver;

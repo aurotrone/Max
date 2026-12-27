@@ -729,7 +729,7 @@ it("never awards passing latency for failed probes or a Stop without positive id
     fs.writeFileSync(
       path.join(resultDir, "sre-faults.json"),
       JSON.stringify({
-        format: "aurotrone-team-sre-faults-v1",
+        format: "max-team-sre-faults-v1",
         startedAtEpochMs: 1,
         stoppedAtEpochMs: 10001,
         probes: {
@@ -998,7 +998,7 @@ it("withholds comparative output for missing or mismatched fault evidence", () =
   const save = (evidence: unknown) =>
     fs.writeFileSync(
       path.join(resultDir, "sre-faults.json"),
-      JSON.stringify({ format: "aurotrone-team-sre-faults-v1", storm: evidence }),
+      JSON.stringify({ format: "max-team-sre-faults-v1", storm: evidence }),
     );
   save(valid);
   expect(comparisonProblem(run, storm)).toBeUndefined();
@@ -1070,7 +1070,7 @@ it("selects the matching S0 arm and rejects unrelated or unverifiable campaigns"
   };
   const source = {
     ...current,
-    format: "aurotrone-team-stress-v1",
+    format: "max-team-stress-v1",
     runs: [
       { ...arm, durationMs: 600_000, smoke: false, workloadWindow: { start: 1, end: 600_001 } },
     ],
@@ -1336,7 +1336,7 @@ it("loads source worker telemetry through built package exports without redirect
     fs.writeFileSync(
       path.join(pkg, "package.json"),
       JSON.stringify({
-        name: `@aurotrone/${name}`,
+        name: `@max/${name}`,
         type: "module",
         exports: { [`./${subpath}`]: `./dist/${subpath}.mjs` },
       }),
@@ -1352,7 +1352,7 @@ it("loads source worker telemetry through built package exports without redirect
   fs.writeFileSync(
     entry,
     `const {sampleTrackedWorkerMemory} = await import(${JSON.stringify(worker.href)});
-     const builtImport = await import("@aurotrone/normalization-core/record-coerce")
+     const builtImport = await import("@max/normalization-core/record-coerce")
        .then(() => "incorrectly redirected", error => error.code);
      console.log(JSON.stringify({workers: sampleTrackedWorkerMemory().workerCount, builtImport}));`,
   );
@@ -1419,7 +1419,7 @@ it.each([" {", "{"])(
     const loader = new URL("../../scripts/perf/team-shape-stress-loader.mjs", import.meta.url);
     await executeFile(resolveTestNodeExecPath(), ["--import", loader.href, entry], {
       cwd: root,
-      env: { ...process.env, AUROTRONE_BENCH_OPERATOR_MODEL_POLICY_COUNTS: "1" },
+      env: { ...process.env, MAX_BENCH_OPERATOR_MODEL_POLICY_COUNTS: "1" },
       timeout: 15_000,
     });
     const result = JSON.parse(
@@ -1469,7 +1469,7 @@ it.each([false, true])(
       `import {Worker} from "node:worker_threads";
        import {settle} from "./session-actor-durable-fixture.mjs";
        import * as owner from "./session-actor-memory-owner-fixture.mjs";
-       const key = Symbol.for("aurotrone.benchmark.session-actor-receipt-retention");
+       const key = Symbol.for("max.benchmark.session-actor-receipt-retention");
        const entry = Object.freeze({sessionId: "synthetic"});
        const reference = {writeToken: "match", entry};
        const outcome = (phase, append) => ({receipt: {phase, transcript: {append}}});
@@ -1498,7 +1498,7 @@ it.each([false, true])(
          if (!refused) throw new Error("lost token refusal");
        }
        const worker = new Worker(
-         'const {parentPort} = require("node:worker_threads"); import(' + JSON.stringify(new URL("./session-actor-durable-fixture.mjs", import.meta.url).href) + ').then(({settle}) => { settle({receipt:{phase:"appendTranscriptEvent",transcript:{append:{}}}}, {}); parentPort.postMessage({hasCounters: Symbol.for("aurotrone.benchmark.session-actor-receipt-retention") in globalThis}); });',
+         'const {parentPort} = require("node:worker_threads"); import(' + JSON.stringify(new URL("./session-actor-durable-fixture.mjs", import.meta.url).href) + ').then(({settle}) => { settle({receipt:{phase:"appendTranscriptEvent",transcript:{append:{}}}}, {}); parentPort.postMessage({hasCounters: Symbol.for("max.benchmark.session-actor-receipt-retention") in globalThis}); });',
          {eval: true}
        );
        const workerResult = await new Promise((resolve, reject) => { worker.once("message", resolve); worker.once("error", reject); });

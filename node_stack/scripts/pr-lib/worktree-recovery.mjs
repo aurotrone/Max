@@ -2,8 +2,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { configureFsSafeNative, getFsSafeNativeStatus } from "@aurotrone/fs-safe/config";
-import { root as openRoot } from "@aurotrone/fs-safe/root";
+import { configureFsSafeNative, getFsSafeNativeStatus } from "@max/fs-safe/config";
+import { root as openRoot } from "@max/fs-safe/root";
 import { isDirectRunUrl } from "../lib/direct-run.mjs";
 import { projectDependencyInputs } from "./materialize-dependencies.mjs";
 import { readRegular, requireOperationOwner } from "./preparation-state.mjs";
@@ -23,7 +23,7 @@ const protectedOutputComponents = new Set([
   ".ssh",
   ".gnupg",
   ".codex",
-  ".aurotrone",
+  ".max",
 ]);
 const reservedTrackedComponents = new Set([".git", ".local", "node_modules"]);
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -172,7 +172,7 @@ function context(pr, root, lockRef, lockOid, workflow, binding, outcome, nativeS
     "Recovery checkout differs",
   );
   const env = { ...process.env, GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0" };
-  const binary = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+  const binary = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
   const git = (args, input, overrides = {}) =>
     execFileSync(
       binary,
@@ -245,8 +245,8 @@ function authority(c) {
       expected,
       `Recovery ref changed: ${ref}`,
     );
-  direct(`refs/aurotrone/pr-workflow-bindings/${c.pr}`, c.binding);
-  direct(`refs/aurotrone/pr-merge-outcomes/${c.pr}`, c.outcome);
+  direct(`refs/max/pr-workflow-bindings/${c.pr}`, c.binding);
+  direct(`refs/max/pr-merge-outcomes/${c.pr}`, c.outcome);
   const outcome = JSON.parse(c.git(["show", `${c.outcome}:outcome.json`]));
   assert(
     outcome.version === 1 &&
@@ -304,7 +304,7 @@ function checkoutPolicy(c, entries, missing) {
     identity: stat(file) ? identity(file, true) : null,
   }));
   const config = spawnSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     [
       "-C",
       c.cwd,

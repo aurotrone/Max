@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   identifiedClient,
   initializeSessionReadContext,
@@ -29,10 +29,10 @@ export const upsertDefaultSuggestionSession = (
   );
 
 export const withSuggestionState = (
-  run: Parameters<typeof withAurotroneTestState>[1],
+  run: Parameters<typeof withMaxTestState>[1],
   options: { prepareProfileCatalog?: boolean } = {},
 ) =>
-  withAurotroneTestState({ scenario: "minimal", ...options }, async (state) => {
+  withMaxTestState({ scenario: "minimal", ...options }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(state);
   });
@@ -108,6 +108,6 @@ export function registerSessionSuggestionTestLifecycle(mocks: {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
   });
 }

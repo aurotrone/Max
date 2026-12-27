@@ -5,7 +5,7 @@ vi.mock("./shared.js", async (importOriginal) => {
   return { ...actual, safeFetchWithPolicy: vi.fn() };
 });
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: vi.fn(),
 }));
 
@@ -13,7 +13,7 @@ vi.mock("./remote-media.js", () => ({
   downloadAndStoreMSTeamsRemoteMedia: vi.fn(),
 }));
 
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import { downloadMSTeamsGraphMedia } from "./graph.js";
 import { downloadAndStoreMSTeamsRemoteMedia } from "./remote-media.js";
 import { safeFetchWithPolicy } from "./shared.js";
@@ -186,13 +186,13 @@ describe("downloadMSTeamsGraphMedia", () => {
     const [fetchParams] = vi.mocked(safeFetchWithPolicy).mock.calls[0]!;
     expect(fetchParams.timeoutMs).toBe(30_000);
     const headers = new Headers(fetchParams.requestInit?.headers);
-    expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Aurotrone\/.+$/);
+    expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Max\/.+$/);
     for (const [call] of vi.mocked(fetchWithSsrFGuard).mock.calls) {
       expect(call.url.endsWith("/attachments")).toBe(false);
       expect(call.timeoutMs).toBe(30_000);
       const graphHeaders = new Headers(call.init?.headers);
       expect(graphHeaders.get("Authorization")).toBe("Bearer test-token");
-      expect(graphHeaders.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Aurotrone\/.+$/);
+      expect(graphHeaders.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Max\/.+$/);
     }
   });
   it.each([

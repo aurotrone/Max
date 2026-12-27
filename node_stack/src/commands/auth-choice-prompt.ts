@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { expectDefined } from "@max/normalization-core";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import type { WizardPrompter, WizardSelectOption } from "../wizard/prompts.js";
 import {

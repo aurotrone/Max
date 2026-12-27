@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -10,7 +10,7 @@ import {
   loadTranscriptEvents,
   patchSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -66,7 +66,7 @@ function expectModelHidden(value: unknown, provider = "modelProvider") {
 
 function fixture() {
   const person = ensureProfileForEmail("history-model-reader@example.test");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: "example/allowed",
@@ -97,7 +97,7 @@ function fixture() {
     setUserProfileRole(person.id, role);
     invalidateOperatorRolePolicy(person.id);
   };
-  const setPolicy = (config: AurotroneConfig, allow: string[], deny?: string[]) => {
+  const setPolicy = (config: MaxConfig, allow: string[], deny?: string[]) => {
     expectDefined(config.gateway?.roles?.definitions.reader, "reader role").modelPolicy = {
       sourceAgent: "main",
       allow,
@@ -129,7 +129,7 @@ describe("historical model disclosure", () => {
           role: "assistant",
           ...(index < percent * 2 ? { provider: "example", model: "historical" } : {}),
           content: 'Unicode 雪🦞 and "model":"historical"',
-          __aurotrone: { id: `row-${index}`, nested: historicalModel },
+          __max: { id: `row-${index}`, nested: historicalModel },
         }));
         const page = encodeChatHistoryResponsePage(
           { messages: rows },
@@ -346,8 +346,8 @@ describe("historical model disclosure", () => {
       const visibleMessage = {
         role: "assistant",
         content,
-        __aurotrone: { id: "reply", seq: 1 },
-        aurotroneDeliveryMirror: { kind: "channel-final" },
+        __max: { id: "reply", seq: 1 },
+        maxDeliveryMirror: { kind: "channel-final" },
       };
       const message = { ...visibleMessage, provider: "example", model: "historical" };
       const original = structuredClone(message);
@@ -375,7 +375,7 @@ describe("historical model disclosure", () => {
       }
       expect(project.message({ ...message, provider: null })).toMatchObject({ provider: null });
       for (const model of ["gateway-injected", "delivery-mirror"]) {
-        const bookkeeping = { ...message, provider: "aurotrone", model };
+        const bookkeeping = { ...message, provider: "max", model };
         expect(project.message(bookkeeping)).toBe(bookkeeping);
       }
       for (const role of ["user", "toolResult"]) {
@@ -447,7 +447,7 @@ describe("historical model disclosure", () => {
         modelOverride: "historical",
         modelOverrideSource: "user",
         ...historicalModel,
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 200_000,
         contextTokensSource: "runtime",
         contextBudgetStatus: budget,
@@ -680,7 +680,7 @@ it.each(["history", "delta", "subscribe"] as const)(
           role: "assistant",
           ...hidden,
           content: "Synthetic assistant response",
-          __aurotrone: { nested: hidden },
+          __max: { nested: hidden },
         },
       });
       await appendTranscriptMessage(scope, {
@@ -691,7 +691,7 @@ it.each(["history", "delta", "subscribe"] as const)(
           toolCallId: "probe",
           toolName: "inspect",
           content: [{ type: "text", text: "Synthetic tool result" }],
-          __aurotrone: { nested: hidden },
+          __max: { nested: hidden },
         },
       });
       let payload: Record<string, unknown>;
@@ -739,9 +739,9 @@ it.each(["history", "delta", "subscribe"] as const)(
       expect(assistantRow).toBeDefined();
       expect(toolRow).toBeDefined();
       expectModelHidden(assistantRow, "provider");
-      expect(record(record(assistantRow)["__aurotrone"]).nested).toEqual(hidden);
+      expect(record(record(assistantRow)["__max"]).nested).toEqual(hidden);
       expect(toolRow).toMatchObject(hidden);
-      expect(record(record(toolRow)["__aurotrone"]).nested).toEqual(hidden);
+      expect(record(record(toolRow)["__max"]).nested).toEqual(hidden);
     });
   },
 );

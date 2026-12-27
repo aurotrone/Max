@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { flatMapRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { flatMapRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { afterEach, expect, it, vi } from "vitest";
 import * as pendingMigrations from "../infra/deferred-plugin-migrations.js";
 import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import * as checkpoint from "../infra/startup-migration-checkpoint.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { observeAsyncFixture } from "../state/aurotrone-state-db-readonly.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { observeAsyncFixture } from "../state/max-state-db-readonly.test-support.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
@@ -20,9 +20,9 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
   async (owner) => {
     const gateway = owner === "Gateway readiness";
     await withDoctorConfigPreflightHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
-      const configPath = path.join(stateDir, "aurotrone.json");
-      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const stateDir = path.join(home, ".max");
+      const configPath = path.join(stateDir, "max.json");
+      const databasePath = path.join(stateDir, "state", "max.sqlite");
       const baseConfig = { gateway: { mode: "local" }, plugins: { enabled: false } };
       const raw = JSON.stringify({
         ...baseConfig,
@@ -36,13 +36,13 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
       const pending = {
         pluginId: "unavailable-fixture",
         reason: "Synthetic migration owner is unavailable",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true as const,
         configPaths: [["legacyFixture"]],
         validationExcludedPaths: [["legacyFixture"]],
       };
       await pendingMigrations.recordDeferredPluginMigrations({ pending: [pending] });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const held = createDeferredCore();
       const release = createDeferredCore();
       const startSnapshot = snapshotSource.startSqliteReadOnlyLocationAsync;
@@ -133,7 +133,7 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
         try {
           await settled;
         } finally {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
       }
     });

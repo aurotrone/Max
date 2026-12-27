@@ -10,7 +10,7 @@ type MessageParams = Parameters<typeof formatGatewayAuthFailureMessage>[0];
 const cli = { id: GATEWAY_CLIENT_IDS.CLI, mode: GATEWAY_CLIENT_MODES.CLI };
 const node = { id: GATEWAY_CLIENT_IDS.NODE_HOST, mode: GATEWAY_CLIENT_MODES.NODE };
 const setupRejected =
-  "unauthorized: setup code invalid, expired, revoked, or already used (create a new code; review `aurotrone devices list`)";
+  "unauthorized: setup code invalid, expired, revoked, or already used (create a new code; review `max devices list`)";
 function format(params: Partial<MessageParams>) {
   return formatGatewayAuthFailureMessage({ authMode: "token", authProvided: "token", ...params });
 }
@@ -54,7 +54,7 @@ it.each(["token_redacted_config", "password_redacted_config"])(
   (reason) => {
     const message = format({ reason });
     expect(message).toContain("redaction sentinel");
-    expect(message).toContain("aurotrone doctor --fix");
+    expect(message).toContain("max doctor --fix");
     expect(truncateCloseReason(message)).toBe(message);
   },
 );
@@ -82,7 +82,7 @@ it.each<[Partial<MessageParams>, string, boolean?]>([
       reason: "token_missing",
       client: { id: GATEWAY_CLIENT_IDS.CONTROL_UI, mode: GATEWAY_CLIENT_MODES.WEBCHAT },
     },
-    "unauthorized: gateway token missing (run aurotrone dashboard on the Gateway host for a one-time sign-in link)",
+    "unauthorized: gateway token missing (run max dashboard on the Gateway host for a one-time sign-in link)",
     true,
   ],
   [
@@ -106,7 +106,7 @@ it.each<[Partial<MessageParams>, string, boolean?]>([
   ],
   [
     nodeRejection("trusted_proxy_missing_header_cf-access-jwt-assertion"),
-    "gateway rejected this node: trusted-proxy identity-header authentication is required and no usable machine credential was accepted; run `aurotrone doctor` on the Gateway",
+    "gateway rejected this node: trusted-proxy identity-header authentication is required and no usable machine credential was accepted; run `max doctor` on the Gateway",
   ],
   [nodeRejection("trusted_proxy_local_interface_check_failed"), "unauthorized"],
 ])("formats an actionable auth failure for %j", (params, expected, closeLimit) => {

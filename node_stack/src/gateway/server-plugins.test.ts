@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createInfoWarnErrorDebugLogger as createTestLog } from "../../test/helpers/mock-logger.js";
 import type { AgentWaitResult } from "../agents/run-wait.types.js";
@@ -37,9 +37,9 @@ import type { GatewayRequestContext, GatewayRequestOptions } from "./server-meth
 import { createSyntheticPluginRuntimeClient } from "./server-plugin-runtime-client.js";
 import { createParentTranscriptWriteContext } from "./server-plugin-transcript.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-plugin-restart-owner-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-plugin-restart-owner-");
 
-const loadAurotronePlugins = vi.hoisted(() => vi.fn());
+const loadMaxPlugins = vi.hoisted(() => vi.fn());
 const loadPluginLookUpTable = vi.hoisted(() =>
   vi.fn(() => ({
     startup: {
@@ -69,7 +69,7 @@ const dispatchReplyFromConfig = vi.hoisted(() =>
 
 vi.mock("../plugins/loader.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../plugins/loader.js")>()),
-  loadAurotronePluginsAsync: loadAurotronePlugins,
+  loadMaxPluginsAsync: loadMaxPlugins,
 }));
 
 vi.mock("../plugins/runtime/load-context.js", async (importOriginal) => ({
@@ -236,7 +236,7 @@ function getLastMockFirstArg(
 
 function getLastPluginLoadOptions(): Record<string, unknown> {
   return requireRecord(
-    getLastMockFirstArg(loadAurotronePlugins, "plugin load"),
+    getLastMockFirstArg(loadMaxPlugins, "plugin load"),
     "plugin load options",
   );
 }
@@ -314,7 +314,7 @@ async function createSubagentRuntime(
   cfg: Record<string, unknown> = {},
   requestScoped = false,
 ): Promise<PluginRuntime["subagent"]> {
-  loadAurotronePlugins.mockReturnValue(createRegistry([]));
+  loadMaxPlugins.mockReturnValue(createRegistry([]));
   await loadStartupPluginFixture({
     cfg,
     ...(requestScoped ? { resolveGatewayContext: undefined } : {}),
@@ -390,7 +390,7 @@ async function loadPluginRuntimeForTest(
   context = createTestContext("plugin-runtime"),
   requestScoped = false,
 ): Promise<PluginRuntime> {
-  loadAurotronePlugins.mockReturnValue(registry);
+  loadMaxPlugins.mockReturnValue(registry);
   await loadStartupPluginFixture(requestScoped ? { resolveGatewayContext: undefined } : {});
   serverPluginsModule.setFallbackGatewayContext(context);
   return createRuntimeFromLastGatewayLoad();
@@ -401,7 +401,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  loadAurotronePlugins.mockReset();
+  loadMaxPlugins.mockReset();
   loadPluginLookUpTable.mockReset().mockReturnValue({
     startup: {
       pluginIds: ["discord", "telegram"],
@@ -453,7 +453,7 @@ describe("loadGatewayPlugins", () => {
       terminalSessions,
     } as unknown as GatewayRequestContext;
     serverPluginsModule.setFallbackGatewayContext(context);
-    loadAurotronePlugins.mockReturnValue(createRegistry([]));
+    loadMaxPlugins.mockReturnValue(createRegistry([]));
     dispatchReplyFromConfig.mockImplementationOnce(async () => {
       const result = await createTerminalTool({
         agentId: "main",
@@ -495,7 +495,7 @@ describe("loadGatewayPlugins", () => {
     const { captureGatewaySessionControllerWork } =
       await import("../sessions/session-controller.lifecycle.js");
     const { replaceSessionEntry } = await import("../config/sessions/session-accessor.js");
-    const { closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js");
+    const { closeMaxAgentDatabasesForTest } = await import("../state/max-agent-db.js");
     const stateDir = sessionDirs.make();
     const storePath = path.join(stateDir, "sessions.json");
     const context = createTestContext("same-context-distinct-owners");
@@ -525,7 +525,7 @@ describe("loadGatewayPlugins", () => {
           { storePath, sessionKey },
           { sessionId: name, updatedAt: Date.now() },
         );
-        loadAurotronePlugins.mockReturnValue(createRegistry([]));
+        loadMaxPlugins.mockReturnValue(createRegistry([]));
         runtimes.push(
           await serverPluginsModule.loadGatewayPlugins({
             loadIntent: "startup",
@@ -621,22 +621,22 @@ describe("loadGatewayPlugins", () => {
         }
       }
       await Promise.resolve();
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     }
   });
 
   test("injects the process HOME-isolation fact into registry construction", async () => {
-    loadAurotronePlugins.mockReturnValue(createRegistry([]));
+    loadMaxPlugins.mockReturnValue(createRegistry([]));
     const home = os.userInfo().homedir;
-    const defaultStateDir = path.join(home, ".aurotrone");
+    const defaultStateDir = path.join(home, ".max");
     await withEnvAsync(
       {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: defaultStateDir,
-        AUROTRONE_CONFIG_PATH: path.join(defaultStateDir, "aurotrone.json"),
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: defaultStateDir,
+        MAX_CONFIG_PATH: path.join(defaultStateDir, "max.json"),
       },
       async () => await loadGatewayPluginsForTest(),
     );
@@ -646,10 +646,10 @@ describe("loadGatewayPlugins", () => {
       {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: "dev",
-        AUROTRONE_STATE_DIR: path.join(home, ".aurotrone-dev"),
-        AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone-dev", "aurotrone.json"),
+        MAX_HOME: undefined,
+        MAX_PROFILE: "dev",
+        MAX_STATE_DIR: path.join(home, ".max-dev"),
+        MAX_CONFIG_PATH: path.join(home, ".max-dev", "max.json"),
       },
       async () => await loadGatewayPluginsForTest(),
     );
@@ -675,7 +675,7 @@ describe("loadGatewayPlugins", () => {
         baseMethods: ["sessions.get"],
       });
 
-      expect(loadAurotronePlugins).not.toHaveBeenCalled();
+      expect(loadMaxPlugins).not.toHaveBeenCalled();
       expect(result.pluginRegistry.plugins).toStrictEqual([]);
       expect(result.gatewayMethods).toEqual(["sessions.get"]);
       expect(result.resolvedConfig).toEqual(cfg);
@@ -772,7 +772,7 @@ describe("loadGatewayPlugins", () => {
 
   test("projects effective node-command policy into the plugin node runtime", async () => {
     const command = "agent.cli.claude.run.v1";
-    loadAurotronePlugins.mockReturnValue(createRegistry([]));
+    loadMaxPlugins.mockReturnValue(createRegistry([]));
     await loadStartupPluginFixture();
     serverPluginsModule.setFallbackGatewayContext({
       getRuntimeConfig: () => ({ gateway: { nodes: { commands: { deny: [command] } } } }),
@@ -952,7 +952,7 @@ describe("loadGatewayPlugins", () => {
     { pluginId: "community-plugin", reason: /Plugin "community-plugin" is neither\./ },
     { pluginId: undefined, reason: /This call carries no plugin identity\./ },
   ])("explains the Gateway refusal for plugin identity $pluginId", async ({ pluginId, reason }) => {
-    loadAurotronePlugins.mockReturnValue(
+    loadMaxPlugins.mockReturnValue(
       addLoadedPlugin(createRegistry([]), { id: "community-plugin", origin: "global" }),
     );
     await loadStartupPluginFixture();
@@ -969,13 +969,13 @@ describe("loadGatewayPlugins", () => {
     await expect(request).rejects.toThrow(reason);
     await expect(request).rejects.toThrow("bundled or trusted official plugins");
     await expect(request).rejects.toThrow(
-      "https://docs.aurotrone.ai/plugins/sdk-runtime#api-runtime-gateway",
+      "https://docs.max.ai/plugins/sdk-runtime#api-runtime-gateway",
     );
     expect(handleGatewayRequest).not.toHaveBeenCalled();
   });
 
   test("preserves structured errors from trusted plugin gateway requests", async () => {
-    loadAurotronePlugins.mockReturnValue(addLoadedPlugin(createRegistry([]), { id: "google-meet" }));
+    loadMaxPlugins.mockReturnValue(addLoadedPlugin(createRegistry([]), { id: "google-meet" }));
     await loadStartupPluginFixture();
     serverPluginsModule.setFallbackGatewayContext(createTestContext("plugin-gateway-error"));
     handleGatewayRequest.mockImplementationOnce(async (opts: HandleGatewayRequestOptions) => {
@@ -1008,7 +1008,7 @@ describe("loadGatewayPlugins", () => {
       command: { command: "image.bridge", handle },
       source: "test",
     });
-    loadAurotronePlugins.mockReturnValue(registry);
+    loadMaxPlugins.mockReturnValue(registry);
     await loadStartupPluginFixture();
     serverPluginsModule.setFallbackGatewayContext({
       nodeRegistry: { sendInvokeInput: vi.fn() },
@@ -1047,7 +1047,7 @@ describe("loadGatewayPlugins", () => {
         source: "test",
       })),
     );
-    loadAurotronePlugins.mockReturnValue(registry);
+    loadMaxPlugins.mockReturnValue(registry);
     await loadStartupPluginFixture();
     serverPluginsModule.setFallbackGatewayContext({
       nodeRegistry: { sendInvokeInput: vi.fn() },
@@ -1072,7 +1072,7 @@ describe("loadGatewayPlugins", () => {
     async (scopeLabel) => {
       const scopes = scopeLabel === "no scopes" ? [] : ["operator.read"];
       const registry = createDuplexPluginRegistry();
-      loadAurotronePlugins.mockReturnValue(registry);
+      loadMaxPlugins.mockReturnValue(registry);
       await loadStartupPluginFixture();
       const context = {
         nodeRegistry: { sendInvokeInput: vi.fn() },
@@ -1115,7 +1115,7 @@ describe("loadGatewayPlugins", () => {
       const scopes = [callerScope];
       const callerAbort = new AbortController();
       const registry = createDuplexPluginRegistry();
-      loadAurotronePlugins.mockReturnValue(registry);
+      loadMaxPlugins.mockReturnValue(registry);
       await loadStartupPluginFixture();
       const context = {
         nodeRegistry: { sendInvokeInput: vi.fn() },
@@ -1153,7 +1153,7 @@ describe("loadGatewayPlugins", () => {
 
   test("waits for framed readiness and carries binary messages through canonical invoke transport", async () => {
     const registry = createDuplexPluginRegistry();
-    loadAurotronePlugins.mockReturnValue(registry);
+    loadMaxPlugins.mockReturnValue(registry);
     await loadStartupPluginFixture();
     const sendInvokeInput = vi.fn();
     const context = {
@@ -1227,7 +1227,7 @@ describe("loadGatewayPlugins", () => {
     "waits for terminal asynchronous message delivery and handles %s",
     async (terminalAction) => {
       const registry = createDuplexPluginRegistry();
-      loadAurotronePlugins.mockReturnValue(registry);
+      loadMaxPlugins.mockReturnValue(registry);
       await loadStartupPluginFixture();
       serverPluginsModule.setFallbackGatewayContext({
         nodeRegistry: { sendInvokeInput: vi.fn() },
@@ -1293,7 +1293,7 @@ describe("loadGatewayPlugins", () => {
 
   test("cancels a retained duplex invocation when its delegated caller authority closes", async () => {
     const registry = createDuplexPluginRegistry();
-    loadAurotronePlugins.mockReturnValue(registry);
+    loadMaxPlugins.mockReturnValue(registry);
     await loadStartupPluginFixture();
     const sendInvokeInput = vi.fn();
     const validateAgentRuntimeApprovalAuthority = vi.fn(() => true);
@@ -1358,7 +1358,7 @@ describe("loadGatewayPlugins", () => {
 
   test("cancels an open node duplex invocation before retiring its plugin runtime", async () => {
     const registry = createDuplexPluginRegistry("plugin.duplex.v1");
-    loadAurotronePlugins.mockReturnValue(registry);
+    loadMaxPlugins.mockReturnValue(registry);
     const context = {
       nodeRegistry: { sendInvokeInput: vi.fn() },
     } as unknown as GatewayRequestContext;
@@ -1634,7 +1634,7 @@ describe("loadGatewayPlugins", () => {
       pluginId: "voice-call",
       invalidAllowlist: false,
       reason:
-        'plugin "voice-call" is not trusted for fallback provider/model override requests. See https://docs.aurotrone.ai/plugins/sdk-runtime#api-runtime-subagent and search for: plugins.entries.<id>.subagent.allowModelOverride',
+        'plugin "voice-call" is not trusted for fallback provider/model override requests. See https://docs.max.ai/plugins/sdk-runtime#api-runtime-subagent and search for: plugins.entries.<id>.subagent.allowModelOverride',
     },
     {
       name: "invalid allowlist",

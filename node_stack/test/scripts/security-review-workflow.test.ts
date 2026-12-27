@@ -121,7 +121,7 @@ describe("security review workflow trust boundaries", () => {
     { name: "resolve", recovered: true },
     { name: "review", recovered: true },
   ] as const)("stages trusted $name sources (recovered=$recovered)", ({ name, recovered }) => {
-    const workspace = tempDirs.make("aurotrone-security-checkout-retry-");
+    const workspace = tempDirs.make("max-security-checkout-retry-");
     const failedSource = materializeJobSources(workspace, name);
     if (recovered) {
       mkdirSync(join(failedSource, ".git"), { recursive: true });
@@ -185,11 +185,11 @@ describe("security review workflow trust boundaries", () => {
       matrix: "${{ fromJSON(needs.resolve.outputs.matrix) }}",
     });
     expect(workflow.jobs.review?.env).toEqual({
-      AUROTRONE_SECURITY_REVIEW_PR_NUMBER: "${{ matrix.pr }}",
-      AUROTRONE_SECURITY_REVIEW_HEAD_SHA: "${{ matrix.head }}",
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_ID: "${{ matrix.ciRunId }}",
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_NUMBER: "${{ matrix.ciRunNumber }}",
-      AUROTRONE_SECURITY_REVIEW_CI_RUN_ATTEMPT: "${{ matrix.ciRunAttempt }}",
+      MAX_SECURITY_REVIEW_PR_NUMBER: "${{ matrix.pr }}",
+      MAX_SECURITY_REVIEW_HEAD_SHA: "${{ matrix.head }}",
+      MAX_SECURITY_REVIEW_CI_RUN_ID: "${{ matrix.ciRunId }}",
+      MAX_SECURITY_REVIEW_CI_RUN_NUMBER: "${{ matrix.ciRunNumber }}",
+      MAX_SECURITY_REVIEW_CI_RUN_ATTEMPT: "${{ matrix.ciRunAttempt }}",
     });
     for (const name of ["resolve", "review"]) {
       const job = workflow.jobs[name]!;
@@ -253,7 +253,7 @@ describe("security review workflow trust boundaries", () => {
             );
             continue;
           }
-          if (step.env?.AUROTRONE_SECURITY_REVIEW_MODE !== "enforce") {
+          if (step.env?.MAX_SECURITY_REVIEW_MODE !== "enforce") {
             expect(step.run).toBe(
               `node scripts/github/security-review${name === "resolve" ? "-event" : ""}.mjs`,
             );
@@ -321,7 +321,7 @@ describe("security review workflow trust boundaries", () => {
       const writes: unknown[] = [];
       await runInNewContext(`(async () => { ${String(reporter!.with!.script)} })()`, {
         process: {
-          env: { AUROTRONE_SECURITY_REVIEW_PR_NUMBER: "42", AUROTRONE_SECURITY_REVIEW_HEAD_SHA: sha },
+          env: { MAX_SECURITY_REVIEW_PR_NUMBER: "42", MAX_SECURITY_REVIEW_HEAD_SHA: sha },
         },
         context: {
           repo: { owner: "example", repo: "project" },
@@ -351,7 +351,7 @@ describe("security review workflow trust boundaries", () => {
                 owner: "example",
                 repo: "project",
                 sha,
-                context: "aurotrone/ci-gate",
+                context: "max/ci-gate",
                 state: "failure",
                 description: "PR #42: Security review setup failed; see workflow details",
                 target_url: "https://github.com/example/project/actions/runs/123",
@@ -514,7 +514,7 @@ describe("security review workflow trust boundaries", () => {
         contains: (value: string, search: string) =>
           value.toLowerCase().includes(search.toLowerCase()),
         startsWith: (value: unknown, prefix: string) => String(value).startsWith(prefix),
-        vars: { AUROTRONE_RELEASE_PRIORITY_RUN: "" },
+        vars: { MAX_RELEASE_PRIORITY_RUN: "" },
       });
       expect(Boolean(result), JSON.stringify(event)).toBe(event.allowed);
     }
@@ -560,7 +560,7 @@ describe("security review workflow trust boundaries", () => {
       ]);
     }
     expect(membershipSteps[1]?.if).toBe("steps.membership-token.outcome == 'failure'");
-    for (const step of steps.filter((candidate) => candidate.env?.AUROTRONE_SECURITY_REVIEW_MODE)) {
+    for (const step of steps.filter((candidate) => candidate.env?.MAX_SECURITY_REVIEW_MODE)) {
       expect(step.env?.GH_APP_TOKEN).toBe(
         "${{ steps.membership-token.outputs.token || steps.membership-token-fallback.outputs.token }}",
       );
@@ -570,8 +570,8 @@ describe("security review workflow trust boundaries", () => {
 
   it("limits autoscrub writes to PR events and always enforces after failures", () => {
     const steps = readWorkflow("security-review").jobs.review!.steps;
-    const commands = steps.filter((step) => step.env?.AUROTRONE_SECURITY_REVIEW_MODE);
-    expect(commands.map((step) => step.env?.AUROTRONE_SECURITY_REVIEW_MODE)).toEqual([
+    const commands = steps.filter((step) => step.env?.MAX_SECURITY_REVIEW_MODE);
+    expect(commands.map((step) => step.env?.MAX_SECURITY_REVIEW_MODE)).toEqual([
       "prepare",
       "autoscrub",
       "enforce",
@@ -632,11 +632,11 @@ describe("security review workflow trust boundaries", () => {
       ]);
     }
     expect(tokenSteps[1]?.if).toContain("steps.app-token.outcome == 'failure'");
-    expect(commands[1]?.env?.AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN).toBe(
+    expect(commands[1]?.env?.MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN).toBe(
       "${{ steps.app-token.outputs.token || steps.app-token-fallback.outputs.token }}",
     );
-    expect(commands[2]?.env).not.toHaveProperty("AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN");
-    const handoff = commands[2]?.env?.AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS;
+    expect(commands[2]?.env).not.toHaveProperty("MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN");
+    const handoff = commands[2]?.env?.MAX_SECURITY_REVIEW_CI_OBSERVATIONS;
     expect(handoff).toBeDefined();
     const snapshot = JSON.stringify({ head: "a".repeat(40), runs: [] });
     for (const [outcome, ciObservations, expected] of [
@@ -681,7 +681,7 @@ describe("security review workflow trust boundaries", () => {
   it.skipIf(process.platform === "win32")(
     "installs only the frozen trusted tooling project and makes its policy packages importable",
     () => {
-      const root = tempDirs.make("aurotrone-security-review-runtime-");
+      const root = tempDirs.make("max-security-review-runtime-");
       const workspace = join(root, "workspace");
       const runnerTemp = join(root, "runner");
       const bin = join(root, "bin");
@@ -830,7 +830,7 @@ describe("security review ownership", () => {
     ...[
       ".github/CODEOWNERS",
       "SECURITY.md",
-      ".github/codeql/aurotrone-boundary/queries/managed-proxy-runtime-mutation.ql",
+      ".github/codeql/max-boundary/queries/managed-proxy-runtime-mutation.ql",
       ".github/workflows/codeql-macos-critical-security.yml",
       ".github/workflows/security-review.yml",
       ".github/security-review-policy.yml",
@@ -844,7 +844,7 @@ describe("security review ownership", () => {
       "scripts/lib/bounded-response.mjs",
       "scripts/lib/pnpm-lockfile-documents.mjs",
       "scripts/lib/release-version.mjs",
-    ].map((path) => ({ path, owners: ["@aurotrone/aurotrone-secops"] })),
+    ].map((path) => ({ path, owners: ["@max/max-secops"] })),
     ...[
       "src/gateway/auth.ts",
       "src/secrets/store/secret-store.ts",
@@ -854,12 +854,12 @@ describe("security review ownership", () => {
       "docs/gateway/secrets.md",
     ].map((path) => ({ path, owners: [] })),
     ...[
-      ".github/workflows/aurotrone-npm-release.yml",
+      ".github/workflows/max-npm-release.yml",
       "contributing/reference/RELEASING.md",
-      "scripts/aurotrone-npm-publish.sh",
-      "scripts/aurotrone-npm-release-check.ts",
+      "scripts/max-npm-publish.sh",
+      "scripts/max-npm-release-check.ts",
       "scripts/release-check.ts",
-    ].map((path) => ({ path, owners: ["@aurotrone/release-managers-aurotrone"] })),
+    ].map((path) => ({ path, owners: ["@max/release-managers-max"] })),
   ])("keeps the designated review authority for $path", ({ path, owners }) => {
     expect(ownersFor(path)).toEqual(owners);
   });

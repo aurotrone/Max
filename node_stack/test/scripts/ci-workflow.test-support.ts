@@ -8,7 +8,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path, { matchesGlob } from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import { parse } from "yaml";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
@@ -30,7 +30,7 @@ export const testNodeExecPath = resolveTestNodeExecPath();
 export const TSX_IMPORT = import.meta.resolve("tsx");
 const defaultContext = {
   eventName: "pull_request" as const,
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runAttempt: 1,
 };
 
@@ -320,11 +320,11 @@ export function evaluateWorkflowExpression(
     },
     vars: {
       MAINTAINER_COMMAND_REACTIONS: context.maintainerCommands ?? "",
-      AUROTRONE_CI_RUNNER_BACKEND: context.runnerBackend ?? "",
-      AUROTRONE_RELEASE_RUNNER_GROUP: context.releaseRunnerGroup ?? "",
+      MAX_CI_RUNNER_BACKEND: context.runnerBackend ?? "",
+      MAX_RELEASE_RUNNER_GROUP: context.releaseRunnerGroup ?? "",
       BOAT_RELEASE_RUNNER_GROUP: context.boatReleaseRunnerGroup ?? "",
-      AUROTRONE_CI_ON_PUSH: context.ciOnPush ?? "",
-      AUROTRONE_RELEASE_PRIORITY_RUN: context.releasePriorityRun ?? "",
+      MAX_CI_ON_PUSH: context.ciOnPush ?? "",
+      MAX_RELEASE_PRIORITY_RUN: context.releasePriorityRun ?? "",
     },
   };
   return runInNewContext(evaluableSource, Object.assign(sandbox, globals));
@@ -401,7 +401,7 @@ export function runWorkflowShellScript(
   },
 ) {
   const { linuxWorkflow, tempDir, ...spawnOptions } = options;
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-workflow-shell-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-workflow-shell-"));
   const childTempDir = tempDir ?? root;
   try {
     let moduleIndex = 0;
@@ -458,7 +458,7 @@ export const readBuildArtifactsTestboxWorkflow = () =>
   readWorkflow(".github/workflows/ci-build-artifacts-testbox.yml");
 export const readMaturityScorecardWorkflow = () => readWorkflow(MATURITY_SCORECARD_WORKFLOW);
 export const readReleaseChecksWorkflow = () =>
-  readWorkflow(".github/workflows/aurotrone-release-checks.yml");
+  readWorkflow(".github/workflows/max-release-checks.yml");
 
 const parsedWorkflows = new Map<string, { source: string; workflow: ReturnType<typeof parse> }>();
 export function readWorkflow(filePath: string) {
@@ -539,7 +539,7 @@ export function runControlUiE2eWorkflow(options: { cwd: string; env: NodeJS.Proc
   const outputFile = path.join(options.cwd, "github-output");
   const env = {
     ...options.env,
-    AUROTRONE_UI_E2E_WEBKIT_FILES: job.env.AUROTRONE_UI_E2E_WEBKIT_FILES,
+    MAX_UI_E2E_WEBKIT_FILES: job.env.MAX_UI_E2E_WEBKIT_FILES,
     GITHUB_ENV: envFile,
     GITHUB_OUTPUT: outputFile,
   };

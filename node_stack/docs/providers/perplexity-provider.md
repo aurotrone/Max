@@ -26,7 +26,7 @@ This page covers the Perplexity **provider** setup. For the Perplexity **tool** 
 ## Install plugin
 
 ```bash
-aurotrone plugins install @aurotrone/perplexity-plugin
+max plugins install @max/perplexity-plugin
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -37,13 +37,13 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
 <Steps>
   <Step title="Set the API key">
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
     Or set the key directly:
 
     ```bash
-    aurotrone config set plugins.entries.perplexity.config.webSearch.apiKey "pplx-xxxxxxxxxxxx"
+    max config set plugins.entries.perplexity.config.webSearch.apiKey "pplx-xxxxxxxxxxxx"
     ```
 
     A key exported as `PERPLEXITY_API_KEY` or `OPENROUTER_API_KEY` in the Gateway
@@ -55,7 +55,7 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
     credential; no further setup is required. To pin the provider explicitly:
 
     ```bash
-    aurotrone config set tools.web.search.provider perplexity
+    max config set tools.web.search.provider perplexity
     ```
 
   </Step>
@@ -99,7 +99,7 @@ Native-only filters return a descriptive error on the chat-completions path.
     <Warning>
     A key exported only in an interactive shell is not visible to a
     launchd/systemd Gateway daemon unless that environment is explicitly
-    imported. Set the key in `~/.aurotrone/.env` or via `env.shellEnv` so the
+    imported. Set the key in `~/.max/.env` or via `env.shellEnv` so the
     Gateway process can read it. See [Environment variables](/help/environment)
     for the full precedence order.
     </Warning>
@@ -107,14 +107,14 @@ Native-only filters return a descriptive error on the chat-completions path.
 
   <Accordion title="OpenRouter proxy setup">
     To route Perplexity searches through OpenRouter, set an `OPENROUTER_API_KEY`
-    (prefix `sk-or-`) instead of a native Perplexity key. Aurotrone detects the
+    (prefix `sk-or-`) instead of a native Perplexity key. Max detects the
     key and switches to the Sonar transport automatically. Useful if you already
     have OpenRouter billing set up and want to consolidate providers there.
   </Accordion>
 
   <Accordion title="Integration header">
-    Requests to the Perplexity API (`api.perplexity.ai`) identify Aurotrone with
-    `X-Pplx-Integration: aurotrone/<version>`. Searches routed through OpenRouter
+    Requests to the Perplexity API (`api.perplexity.ai`) identify Max with
+    `X-Pplx-Integration: max/<version>`. Searches routed through OpenRouter
     send OpenRouter's app-attribution headers instead. A custom proxy `baseUrl`
     gets neither.
   </Accordion>
@@ -127,7 +127,7 @@ using the separate [Decision role](/concepts/decision-models), not Sonar chat co
 This requires a plugin/host release containing this integration and the prepared
 Decision V2 contract; older installed versions may provide search only.
 
-Connect with `aurotrone models auth login --provider perplexity-decisions --method api-key`
+Connect with `max models auth login --provider perplexity-decisions --method api-key`
 or provide `PERPLEXITY_API_KEY` to the Gateway process. Decision auth uses normal
 the separate `perplexity-decisions` provider profiles; it does **not** reuse the plugin's web-search key,
 `OPENROUTER_API_KEY`, or Sonar search routing. Existing web-search setup remains

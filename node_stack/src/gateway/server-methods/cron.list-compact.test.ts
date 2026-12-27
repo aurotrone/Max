@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CronListParams } from "../../../packages/gateway-protocol/src/index.js";
 import { CronStoreSelectionRequiredError } from "../../cron/store/selection-error.js";
@@ -32,7 +32,7 @@ it.each(["list", "prepared-list", "status", "run"] as const)(
         status: "unresolved" as const,
         storePath: "/new/state/cron/jobs.json",
         partitions: [partition],
-        message: `Run aurotrone doctor --fix and complete the "Select the default cron partition" selection step. Partition inventory: ${JSON.stringify(partition)}`,
+        message: `Run max doctor --fix and complete the "Select the default cron partition" selection step. Partition inventory: ${JSON.stringify(partition)}`,
       };
       let current = true;
       let revokeDuringRead = false;

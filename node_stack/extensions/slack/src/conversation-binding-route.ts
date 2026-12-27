@@ -1,13 +1,13 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ConversationBindingInspection } from "max/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   inspectRuntimeConversationBindingRoute,
   resolveConfiguredBindingRoute,
   type resolveRuntimeConversationBindingRoute,
   resolveRuntimeConversationBindingRouteAsync,
   type RuntimeConversationBindingRouteResult,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
 import { isSlackWorkspaceInstallation } from "./installation-identity-state.js";
 import { parseSlackTarget } from "./targets.js";
 
@@ -16,12 +16,12 @@ export const slackConversationBindings = {
   isCurrentConversationBindingSupported: ({ accountId }) => isSlackWorkspaceInstallation(accountId),
 } satisfies NonNullable<ChannelPlugin["conversationBindings"]>;
 
-type SlackRouteBinding = NonNullable<AurotroneConfig["bindings"]>[number];
+type SlackRouteBinding = NonNullable<MaxConfig["bindings"]>[number];
 type SlackRouteBindingPeer = NonNullable<SlackRouteBinding["match"]["peer"]>;
 
 const slackRouteBindingConfigCache = new WeakMap<
-  AurotroneConfig,
-  { bindingsRef: AurotroneConfig["bindings"]; normalizedCfg: AurotroneConfig }
+  MaxConfig,
+  { bindingsRef: MaxConfig["bindings"]; normalizedCfg: MaxConfig }
 >();
 
 function normalizeSlackRouteBindingPeer(peer: SlackRouteBindingPeer): SlackRouteBindingPeer {
@@ -46,7 +46,7 @@ function normalizeSlackRouteBindingPeer(peer: SlackRouteBindingPeer): SlackRoute
   }
 }
 
-export function normalizeSlackRouteBindingConfig(cfg: AurotroneConfig): AurotroneConfig {
+export function normalizeSlackRouteBindingConfig(cfg: MaxConfig): MaxConfig {
   const bindings = cfg.bindings;
   const cached = slackRouteBindingConfigCache.get(cfg);
   if (cached && cached.bindingsRef === bindings) {
@@ -57,7 +57,7 @@ export function normalizeSlackRouteBindingConfig(cfg: AurotroneConfig): Aurotron
   }
 
   let changed = false;
-  const normalizedBindings: NonNullable<AurotroneConfig["bindings"]> = bindings.map((binding) => {
+  const normalizedBindings: NonNullable<MaxConfig["bindings"]> = bindings.map((binding) => {
     if (binding.type === "acp" || binding.match.channel.trim().toLowerCase() !== "slack") {
       return binding;
     }
@@ -79,13 +79,13 @@ export function normalizeSlackRouteBindingConfig(cfg: AurotroneConfig): Aurotron
     };
   });
 
-  const normalizedCfg: AurotroneConfig = changed ? { ...cfg, bindings: normalizedBindings } : cfg;
+  const normalizedCfg: MaxConfig = changed ? { ...cfg, bindings: normalizedBindings } : cfg;
   slackRouteBindingConfigCache.set(cfg, { bindingsRef: bindings, normalizedCfg });
   return normalizedCfg;
 }
 
 type SlackConversationBindingRouteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolveRoute: NonNullable<
     Parameters<typeof resolveRuntimeConversationBindingRoute>[0]["resolveRoute"]
   >;

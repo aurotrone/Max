@@ -3,15 +3,15 @@ import os from "node:os";
 import path from "node:path";
 import { resetDiagnosticEventsForTest } from "../infra/diagnostic-events.js";
 import { withEnv } from "../test-utils/env.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import { getPluginLoaderCacheState } from "./registry-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
 
-export { loadAurotronePlugins };
+export { loadMaxPlugins };
 
 export type TempPlugin = { dir: string; file: string; id: string };
-export type PluginLoadConfig = NonNullable<Parameters<typeof loadAurotronePlugins>[0]>["config"];
-export type PluginRegistry = ReturnType<typeof loadAurotronePlugins>;
+export type PluginLoadConfig = NonNullable<Parameters<typeof loadMaxPlugins>[0]>["config"];
+export type PluginRegistry = ReturnType<typeof loadMaxPlugins>;
 
 function chmodSafeDir(dir: string) {
   if (process.platform === "win32") {
@@ -31,10 +31,10 @@ export function mkdirSafe(dir: string) {
   chmodSafeDir(dir);
 }
 
-const fixtureRoot = fs.realpathSync(mkdtempSafe(path.join(os.tmpdir(), "aurotrone-plugin-")));
+const fixtureRoot = fs.realpathSync(mkdtempSafe(path.join(os.tmpdir(), "max-plugin-")));
 let tempDirIndex = 0;
-const prevBundledDir = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-const prevDisableBundledPlugins = process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+const prevBundledDir = process.env.MAX_BUNDLED_PLUGINS_DIR;
+const prevDisableBundledPlugins = process.env.MAX_DISABLE_BUNDLED_PLUGINS;
 
 export const EMPTY_PLUGIN_SCHEMA = {
   type: "object",
@@ -94,7 +94,7 @@ export function writePluginMetadata(params: {
     );
   }
   fs.writeFileSync(
-    path.join(params.dir, "aurotrone.plugin.json"),
+    path.join(params.dir, "max.plugin.json"),
     JSON.stringify(
       {
         id: params.id,
@@ -136,12 +136,12 @@ export function writeMultiEntryPluginPack(packageDir: string): void {
     JSON.stringify({
       name: "pack",
       version: "1.0.0",
-      aurotrone: { extensions: ["./one.cjs", "./two.cjs"] },
+      max: { extensions: ["./one.cjs", "./two.cjs"] },
     }),
     "utf8",
   );
   fs.writeFileSync(
-    path.join(packageDir, "aurotrone.plugin.json"),
+    path.join(packageDir, "max.plugin.json"),
     JSON.stringify({ id: "pack", configSchema: EMPTY_PLUGIN_SCHEMA }),
     "utf8",
   );
@@ -158,8 +158,8 @@ export function writeMultiEntryPluginPack(packageDir: string): void {
 }
 
 export function useNoBundledPlugins() {
-  process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-  delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+  process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+  delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 }
 
 export function loadBundleFixture(params: {
@@ -171,10 +171,10 @@ export function loadBundleFixture(params: {
   useNoBundledPlugins();
   const workspaceDir = makePluginLoaderTempDir();
   const stateDir = makePluginLoaderTempDir();
-  const bundleRoot = path.join(workspaceDir, ".aurotrone", "extensions", params.pluginId);
+  const bundleRoot = path.join(workspaceDir, ".max", "extensions", params.pluginId);
   params.build(bundleRoot);
-  return withEnv({ AUROTRONE_STATE_DIR: stateDir, ...params.env }, () =>
-    loadAurotronePlugins({
+  return withEnv({ MAX_STATE_DIR: stateDir, ...params.env }, () =>
+    loadMaxPlugins({
       workspaceDir,
       onlyPluginIds: params.onlyPluginIds ?? [params.pluginId],
       config: {
@@ -196,14 +196,14 @@ export function resetPluginLoaderTestStateForTest() {
   resetPluginRuntimeStateForTest();
   resetDiagnosticEventsForTest();
   if (prevBundledDir === undefined) {
-    delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    delete process.env.MAX_BUNDLED_PLUGINS_DIR;
   } else {
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = prevBundledDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = prevBundledDir;
   }
   if (prevDisableBundledPlugins === undefined) {
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   } else {
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = prevDisableBundledPlugins;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = prevDisableBundledPlugins;
   }
 }
 
@@ -217,8 +217,8 @@ export function cleanupPluginLoaderFixturesForTest() {
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
   } catch {}
   if (prevDisableBundledPlugins === undefined) {
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   } else {
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = prevDisableBundledPlugins;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = prevDisableBundledPlugins;
   }
 }

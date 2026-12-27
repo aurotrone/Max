@@ -1,19 +1,19 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { normalizeChatChannelId } from "../../../channels/ids.js";
 import {
   resolveChannelDmAccess,
   setCanonicalDmAllowFrom,
 } from "../../../channels/plugins/dm-access.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readChannelAllowFromStore } from "../../../pairing/pairing-store.js";
 import { normalizeAccountId } from "../../../routing/session-key.js";
 import { getDoctorChannelCapabilities } from "../channel-capabilities.js";
 import { hasAllowFromEntries, iterateDoctorChannelAccounts } from "./allowlist.js";
 
-export async function maybeRepairAllowlistPolicyAllowFrom(cfg: AurotroneConfig): Promise<{
-  config: AurotroneConfig;
+export async function maybeRepairAllowlistPolicyAllowFrom(cfg: MaxConfig): Promise<{
+  config: MaxConfig;
   changes: string[];
 }> {
   const channels = cfg.channels;

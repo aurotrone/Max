@@ -12,9 +12,9 @@ import { SessionTranscriptColdError } from "./session-transcript-cold-error.js";
 
 export const MAX_COMPRESSED_EVENT_BYTES = 4 * 1024 * 1024;
 export type TranscriptPayloadAlias = "transcript_events" | "event" | "te" | "parent";
-const DECODE_FUNCTION = "aurotrone_transcript_payload_decode";
-const FIELD_FUNCTION = "aurotrone_transcript_payload_field";
-const FIELDS_FUNCTION = "aurotrone_transcript_payload_fields";
+const DECODE_FUNCTION = "max_transcript_payload_decode";
+const FIELD_FUNCTION = "max_transcript_payload_field";
+const FIELDS_FUNCTION = "max_transcript_payload_fields";
 const registeredDecoders = new WeakSet<DatabaseSync>();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 type TranscriptFieldProjection = { name: string; path: string; number?: boolean };
@@ -112,7 +112,7 @@ function decodeCompressedTranscriptPayload(bytes: unknown, rawBytes: unknown): s
   } catch (cause) {
     throw Object.assign(
       new Error(
-        `Corrupt transcript body: ${cause instanceof Error ? cause.message : String(cause)}. Restore a verified backup and run aurotrone doctor.`,
+        `Corrupt transcript body: ${cause instanceof Error ? cause.message : String(cause)}. Restore a verified backup and run max doctor.`,
         { cause },
       ),
       { name: "SessionTranscriptCorruptionError", code: "TRANSCRIPT_CORRUPT" },

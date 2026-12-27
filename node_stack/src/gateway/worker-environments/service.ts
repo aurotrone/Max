@@ -610,7 +610,7 @@ export function createWorkerEnvironmentService(options: WorkerEnvironmentService
             )
         : undefined;
       return target?.platform === "win32"
-        ? `Worker profile ${profileId} targets native Windows, which can't host Aurotrone sessions yet. Choose a Linux or macOS target, or run the session on the Gateway.`
+        ? `Worker profile ${profileId} targets native Windows, which can't host Max sessions yet. Choose a Linux or macOS target, or run the session on the Gateway.`
         : undefined;
     },
     requiresNodeEnrollment: (profileId: string, providerId?: string) => {

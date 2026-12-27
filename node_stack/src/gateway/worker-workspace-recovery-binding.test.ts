@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import {
@@ -17,12 +17,12 @@ import {
 import { runExclusiveSqliteSessionWrite } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { enqueueGitRefMutation } from "../infra/git-exec.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewayWorkerPlacementRuntime } from "./server-worker-placement-startup.js";
 import {
   REQUEST,
@@ -161,7 +161,7 @@ async function readCustomEvents(
 type RecoveryFixture = Awaited<ReturnType<typeof createRecoveryFixture>>;
 
 async function withRecovery(verify: (fixture: RecoveryFixture) => Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
     const fixture = await createRecoveryFixture(workspaceDir);
     try {
       await verify(fixture);
@@ -185,7 +185,7 @@ async function createRecoveryFixture(workspacePath: string) {
   });
   const a = sessionStore("a");
   const b = sessionStore("b");
-  const configFor = (storePath: string): AurotroneConfig => ({
+  const configFor = (storePath: string): MaxConfig => ({
     ...support.testState.config,
     agents: { entries: { [REQUEST.agentId]: {} } },
     session: { store: storePath, maintenance: { mode: "warn" } },
@@ -212,7 +212,7 @@ async function createRecoveryFixture(workspacePath: string) {
         display: true,
         details: {
           paths: ["previous.txt"],
-          stagedResultRef: `refs/aurotrone/worker-results/previous-${index}`,
+          stagedResultRef: `refs/max/worker-results/previous-${index}`,
           totalCount: 1,
         },
       },
@@ -367,7 +367,7 @@ it.each(["SQL recovery report", "Git conflict retirement"] as const)(
       const { a, runtime, placements, onReconcile, destroy, claim } = fixture;
       const report = scenario === "SQL recovery report";
       const hook = report ? "onReportQueued" : "onRefMutationRequested";
-      const priorRef = "refs/aurotrone/worker-results/previous-0";
+      const priorRef = "refs/max/worker-results/previous-0";
       if (!report) {
         await stageResult(priorRef);
       }

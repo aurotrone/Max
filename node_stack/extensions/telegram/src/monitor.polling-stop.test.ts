@@ -1,10 +1,10 @@
 import { createServer, type ServerResponse } from "node:http";
 import type { Worker } from "node:worker_threads";
 import { Bot } from "grammy";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { closeMaxStateDatabaseForTest } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withStateDirEnv } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import type { TelegramBotOptions } from "./bot.types.js";
@@ -22,8 +22,8 @@ const { buildBot, workers } = vi.hoisted(() => ({
 }));
 // mock-isolation: The loopback bot records deliveries without registering agent handlers.
 vi.mock("./bot.js", () => ({ createTelegramBot: buildBot }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
-  const runtime = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => {
+  const runtime = await importOriginal<typeof import("max/plugin-sdk/process-runtime")>();
   return {
     ...runtime,
     createCpuTrackedWorker(...args: Parameters<typeof runtime.createCpuTrackedWorker>) {
@@ -137,8 +137,8 @@ it("stops a pre-probed account during webhook cleanup without polling", async (c
         server.close(() => resolve());
       });
       clearTelegramRuntimeForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       workers.length = 0;
     });
     const wait = <T>(operation: Promise<T>) =>

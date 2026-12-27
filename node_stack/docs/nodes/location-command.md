@@ -8,7 +8,7 @@ title: "Location command"
 
 ## TL;DR
 
-- `location.get` is a node command, invoked via `node.invoke` or `aurotrone nodes location get`.
+- `location.get` is a node command, invoked via `node.invoke` or `max nodes location get`.
 - Off by default.
 - Android third-party builds use a selector: Off / While Using / Always. Play builds remain Off / While Using.
 - Precise Location is a separate toggle.
@@ -37,8 +37,8 @@ Optional. The macOS node reports `location` via the `permissions` map on `node.l
 Called via `node.invoke`, or the CLI helper:
 
 ```bash
-aurotrone nodes location get --node <idOrNameOrIp>
-aurotrone nodes location get --node <idOrNameOrIp> --accuracy precise --max-age 15000 --location-timeout 10000
+max nodes location get --node <idOrNameOrIp>
+max nodes location get --node <idOrNameOrIp> --accuracy precise --max-age 15000 --location-timeout 10000
 ```
 
 Params:
@@ -85,7 +85,7 @@ Errors (stable codes):
 
 ## Linux node host
 
-The bundled Linux Node plugin adds `location.get` to the CLI `aurotrone node` service, including headless hosts without the Linux desktop app. Location defaults to off. Enable it under the plugin entry, then restart the node service:
+The bundled Linux Node plugin adds `location.get` to the CLI `max node` service, including headless hosts without the Linux desktop app. Location defaults to off. Enable it under the plugin entry, then restart the node service:
 
 ```json5
 {
@@ -111,7 +111,7 @@ Linux uses the same stable errors: `LOCATION_DISABLED`, `LOCATION_TIMEOUT`, and 
 
 - Agent tool: the `nodes` tool's `location_get` action (node required).
 - `locationTimeoutMs` sets the location fix budget; the tool adds 30 seconds each for the node invocation and Gateway transport. Explicit `invokeTimeoutMs` and `timeoutMs` override those.
-- CLI: `aurotrone nodes location get --node <id>`.
+- CLI: `max nodes location get --node <id>`.
 - Agent guidelines: only call when the user enabled location and understands the scope.
 
 ## Related

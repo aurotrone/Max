@@ -47,7 +47,7 @@ vi.mock("./session-store-targets.js", () => ({
 
 let runtime: ReturnType<typeof createTestRuntime>;
 let workspace: string;
-const workspaces = useSessionStoreTempDirs(afterAll, "aurotrone-export-command-");
+const workspaces = useSessionStoreTempDirs(afterAll, "max-export-command-");
 const sessionKey = "agent:main:telegram:direct:123";
 type Options = Parameters<typeof exportTrajectoryCommand>[0];
 const encode = (request: unknown) =>
@@ -82,7 +82,7 @@ beforeEach(() => {
   runtime = createTestRuntime();
   workspace = workspaces.make();
   mocks.getRuntimeConfig.mockReturnValue({});
-  mocks.resolveStorePath.mockReturnValue("/tmp/aurotrone/sessions.json");
+  mocks.resolveStorePath.mockReturnValue("/tmp/max/sessions.json");
   mocks.resolveExplicitStorePath.mockImplementation(
     (params: { storePath: string }) => params.storePath,
   );
@@ -98,7 +98,7 @@ beforeEach(() => {
 it("points missing session key users at the sessions command", async () => {
   await expectTrajectoryFailure(
     { sessionKey: undefined },
-    "--session-key is required. Run aurotrone sessions to choose a session.",
+    "--session-key is required. Run max sessions to choose a session.",
   );
   expectNoSessionLookup();
 });
@@ -131,10 +131,10 @@ it.each(["encoded", "configured"] as const)(
   "uses the %s session store and agent",
   async (source) => {
     const encoded = source === "encoded";
-    const template = "/tmp/aurotrone/agents/{agentId}/sessions/sessions.json";
+    const template = "/tmp/max/agents/{agentId}/sessions/sessions.json";
     const store = encoded
       ? "/tmp/encoded-store.json"
-      : "/tmp/aurotrone/agents/work/sessions/sessions.json";
+      : "/tmp/max/agents/work/sessions/sessions.json";
     mocks.getRuntimeConfig.mockReturnValue(
       encoded ? { agents: { entries: { main: {}, work: {} } } } : { session: { store: template } },
     );
@@ -160,7 +160,7 @@ it("rejects an unknown explicit agent before reading a session", async () => {
   mocks.getRuntimeConfig.mockReturnValue({ agents: { entries: { main: {} } } });
   await expectTrajectoryFailure(
     { agent: "nope-agent" },
-    'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+    'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
   );
   expectNoSessionLookup();
 });
@@ -190,7 +190,7 @@ it.each([
     name: "missing session",
     options: {},
     setup: () => mocks.loadSessionEntryReadOnly.mockReturnValueOnce(undefined),
-    message: `Session not found: ${sessionKey}. Run aurotrone sessions to see available sessions.`,
+    message: `Session not found: ${sessionKey}. Run max sessions to see available sessions.`,
     blocked: [mocks.resolveSessionTranscriptReadTarget, mocks.exportTrajectoryBundle],
   },
   {

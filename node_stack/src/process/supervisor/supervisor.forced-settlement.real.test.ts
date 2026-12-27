@@ -57,7 +57,7 @@ it.skipIf(process.platform === "win32")(
       }
     });
     const fixture = await createLeakedPipeScope(
-      tempDirs.make("aurotrone-forced-settlement-"),
+      tempDirs.make("max-forced-settlement-"),
       receipts.endpoint,
     );
     const { cwd, rootPath, leakPidPath, leakTickPath, leakReadyPath } = fixture;

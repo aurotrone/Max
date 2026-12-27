@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import {
@@ -41,12 +41,12 @@ import {
 } from "../../plugins/runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import * as agentExecution from "./agent-runner-execution.js";
 import * as routedReplies from "./route-reply.js";
@@ -96,8 +96,8 @@ async function attemptRealWrite(
 it("continues a resumed turn after compaction and a runtime row notification", async ({
   signal,
 }) => {
-  await withAurotroneTestState(
-    { label: "restart-runtime-publication", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "restart-runtime-publication", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       await configureEventState(state, completionConfig(state.workspaceDir));
       const target = { agentId: "main", sessionKey: "agent:main:dashboard:runtime-recovery" };
@@ -171,8 +171,8 @@ it("continues a resumed turn after compaction and a runtime row notification", a
 });
 
 it("executes a recovery event after its producer's plugin scope closes", async ({ signal }) => {
-  await withAurotroneTestState(
-    { label: "session-event-plugin-readmission", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "session-event-plugin-readmission", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       const config = await configureEventState(state, completionConfig(state.workspaceDir));
       const target = { agentId: "main", sessionKey: "agent:main:plugin-readmission" };
@@ -251,8 +251,8 @@ it("executes a recovery event after its producer's plugin scope closes", async (
 it("finalizes a failed-before-reply event after its visitor policy scope closes", async ({
   signal,
 }) => {
-  await withAurotroneTestState(
-    { label: "session-event-visitor-finalization", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "session-event-visitor-finalization", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       const config = await configureEventState(state, completionConfig(state.workspaceDir));
       const target = { agentId: "main", sessionKey: "agent:main:visitor-finalization" };
@@ -346,8 +346,8 @@ it.for([
 ] as const)(
   "re-admits accepted deferred work after a config publication: %s",
   async (scenario, { signal }) => {
-    await withAurotroneTestState(
-      { label: "session-event-config-readmission", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "session-event-config-readmission", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const config = completionConfig(state.workspaceDir);
         const scheduled = scenario.startsWith("scheduled-");
@@ -385,8 +385,8 @@ it.for([
           }
           defaults.models = {
             ...defaults.models,
-            "mock-openai/gpt-5.6-sol": { agentRuntime: { id: "aurotrone" } },
-            [`${scheduledProvider}/gpt-5.6-sol`]: { agentRuntime: { id: "aurotrone" } },
+            "mock-openai/gpt-5.6-sol": { agentRuntime: { id: "max" } },
+            [`${scheduledProvider}/gpt-5.6-sol`]: { agentRuntime: { id: "max" } },
           };
         }
         if (gmail) {
@@ -394,7 +394,7 @@ it.for([
         }
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         if (scheduledAccount) {
           await state.writeAuthProfiles({
             version: 1,
@@ -633,7 +633,7 @@ it.for([
               expect(completedOutcome.error).toEqual(
                 overflow
                   ? expect.stringContaining(
-                      "Aurotrone couldn’t shorten this chat enough to continue",
+                      "Max couldn’t shorten this chat enough to continue",
                     )
                   : "Provider retry limit reached",
               );
@@ -699,7 +699,7 @@ it.for([
           }
           if (locked) {
             expect(completedOutcome.error).toBe(
-              "⚠️ This model was not found. Choose another model in the Aurotrone app or run `aurotrone configure`.",
+              "⚠️ This model was not found. Choose another model in the Max app or run `max configure`.",
             );
             expect((await readSessionEntryInWorker(scope))?.modelSelectionLocked).toBe(true);
           }
@@ -759,8 +759,8 @@ it.for([
 it.for(["changed", "unchanged", "no-delivery", "gmail-policy"] as const)(
   "revalidates queued scheduled content and destination: %s",
   async (scenario, { signal }) => {
-    await withAurotroneTestState(
-      { label: "scheduled-message-route", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "scheduled-message-route", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const gmail = scenario === "gmail-policy";
         const config = completionConfig(state.workspaceDir);
@@ -769,7 +769,7 @@ it.for(["changed", "unchanged", "no-delivery", "gmail-policy"] as const)(
         }
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         const registry = captureActivePluginRegistrySnapshot();
         const currentRegistry = expectDefined(registry.activeRegistry, "active plugin registry");
         const sendText = vi.fn<NonNullable<ChannelOutboundAdapter["sendText"]>>(async () => ({

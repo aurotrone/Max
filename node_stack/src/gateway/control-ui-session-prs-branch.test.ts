@@ -39,7 +39,7 @@ import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils-store.js";
 const { load: loadControlUiSessionPullRequests } = createSessionPullRequestsFixture();
 const branchIdentity = { ...context, branch: "feature" };
 const resetGitWorkers = () =>
-  resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.gitOperations"));
+  resetGlobalSingletonLifecycleState(Symbol.for("max.gitOperations"));
 
 describe("session branch diff stats", () => {
   const execFileAsync = promisify(execFile);
@@ -48,7 +48,7 @@ describe("session branch diff stats", () => {
   let root: string;
 
   const gitIn = (cwd: string, ...args: string[]) =>
-    execFileAsync("git", ["-c", "user.email=test@aurotrone.ai", "-c", "user.name=Test", ...args], {
+    execFileAsync("git", ["-c", "user.email=test@max.ai", "-c", "user.name=Test", ...args], {
       cwd,
     });
   const git = (...args: string[]) => gitIn(root, ...args);
@@ -111,7 +111,7 @@ describe("session branch diff stats", () => {
     const routes = [{ match: "/pulls?head=", response: () => githubJson(pullRequests ?? []) }];
     if (pullRequests === undefined) {
       routes.push({
-        match: "/repos/aurotrone/aurotrone",
+        match: "/repos/max/Max",
         response: () => githubJson({ fork: false }),
       });
     }
@@ -135,7 +135,7 @@ describe("session branch diff stats", () => {
       { resolveGitRoot: async () => root },
     );
   const connectGithub = async () => {
-    await git("remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git");
+    await git("remote", "add", "origin", "https://github.com/max/Max.git");
     await git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
   };
   const expectedBranch = (additions: number, deletions: number, changedFiles: number) => ({
@@ -143,16 +143,16 @@ describe("session branch diff stats", () => {
     additions,
     deletions,
     changedFiles,
-    createUrl: "https://github.com/aurotrone/aurotrone/pull/new/feature",
+    createUrl: "https://github.com/max/Max/pull/new/feature",
   });
 
   beforeAll(async () => {
-    templateRepo = templateDirs.make("aurotrone-session-prs-template-");
+    templateRepo = templateDirs.make("max-session-prs-template-");
     await initializeRepo("one\n", templateRepo);
   });
 
   beforeEach(async () => {
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-prs-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-session-prs-")));
   });
 
   afterEach(async () => {
@@ -172,7 +172,7 @@ describe("session branch diff stats", () => {
     const initial = {
       pullRequests: [],
       rateLimited: false,
-      repository: { owner: "aurotrone", repo: "aurotrone" },
+      repository: { owner: "max", repo: "max" },
     };
     expect(await load()).toEqual(initial);
     const reads = vi.spyOn(worktreeGit, "runGitBytes");
@@ -181,9 +181,9 @@ describe("session branch diff stats", () => {
     expect(await load()).toEqual(initial);
     expect(reads).not.toHaveBeenCalled();
     reads.mockRestore();
-    await git("remote", "set-url", "origin", "https://gitlab.com/aurotrone/aurotrone.git");
+    await git("remote", "set-url", "origin", "https://gitlab.com/max/Max.git");
     await expect(load()).resolves.toEqual({ pullRequests: [], rateLimited: false });
-    await git("remote", "set-url", "origin", "https://github.com/aurotrone/aurotrone.git");
+    await git("remote", "set-url", "origin", "https://github.com/max/Max.git");
     await git("checkout", "--detach");
     await expect(load()).resolves.toEqual(initial);
     expect(vi.mocked(globalThis.fetch).mock.calls).toHaveLength(0);
@@ -235,7 +235,7 @@ describe("session branch diff stats", () => {
       const result = await loadControlUiSessionPullRequests({ sessionKey: "agent:main:main" });
       return result.repository;
     };
-    const repository = { owner: "aurotrone", repo: "aurotrone" };
+    const repository = { owner: "max", repo: "max" };
     expect(await read(nested, "off", "none")).toEqual(repository);
     expect.soft(await read(nested, "all", "ro")).toBeUndefined();
     expect(await read(nested, "off", "none")).toEqual(repository);
@@ -316,13 +316,13 @@ describe("session branch diff stats", () => {
     await writeFile("upstream.txt", "first edit\n", true);
     await checkChanges(["after.txt", "upstream.txt"]);
     const read = () => loadControlUiSessionPullRequests({ sessionKey });
-    expect.soft((await read()).repository).toEqual({ owner: "aurotrone", repo: "aurotrone" });
+    expect.soft((await read()).repository).toEqual({ owner: "max", repo: "max" });
     await patchSessionEntryCore(target, () => ({ execNode: undefined }));
     expect(await loadSessionDiff({ sessionKey })).toMatchObject({
       root,
       files: [{ path: "after.txt" }, { path: "upstream.txt" }],
     });
-    expect.soft((await read()).repository).toEqual({ owner: "aurotrone", repo: "aurotrone" });
+    expect.soft((await read()).repository).toEqual({ owner: "max", repo: "max" });
     await patchSessionEntryCore(target, () => ({ worktree: { ...worktree, branch: "other" } }));
     await expect(read()).rejects.toThrow(/owner changed/i);
   });
@@ -347,7 +347,7 @@ describe("session branch diff stats", () => {
     });
     expect((await load()).repository).toBeUndefined();
     expect(probe.mock.calls[0]?.[1]).toContain("rev-parse");
-    const repository = { owner: "aurotrone", repo: "aurotrone" };
+    const repository = { owner: "max", repo: "max" };
     expect((await load()).repository).toEqual(repository);
     probe.mockClear();
     expect((await load()).repository).toEqual(repository);
@@ -378,7 +378,7 @@ describe("session branch diff stats", () => {
       return result;
     });
     await expect(readContext()).rejects.toThrow();
-    await expect(readContext()).resolves.toMatchObject({ root, repo: "aurotrone" });
+    await expect(readContext()).resolves.toMatchObject({ root, repo: "max" });
     await git("remote", "remove", "origin");
     await expect(readContext()).resolves.toBeNull();
   });
@@ -406,14 +406,14 @@ describe("session branch diff stats", () => {
         );
       vi.stubGlobal("fetch", routedFetch([]));
       await fs.symlink(inside, current, "junction");
-      expect((await load()).repository?.repo).toBe("aurotrone");
+      expect((await load()).repository?.repo).toBe("max");
       await fs.unlink(current);
       await fs.symlink(outside, current, "junction");
       expect.soft((await load()).repository).toBeUndefined();
       expect.soft((await load(true)).repository).toBeUndefined();
       await fs.unlink(current);
       await fs.symlink(inside, current, "junction");
-      expect((await load()).repository?.repo).toBe("aurotrone");
+      expect((await load()).repository?.repo).toBe("max");
       expect(globalThis.fetch).not.toHaveBeenCalled();
     },
   );
@@ -549,7 +549,7 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
     const initial = await load();
     expect(initial.branch).toMatchObject({ additions: 1, changedFiles: 1 });
     const reads = vi.spyOn(worktreeGit, "runGitBytes");
-    await git("update-ref", "refs/aurotrone/snapshots/unrelated", "HEAD");
+    await git("update-ref", "refs/max/snapshots/unrelated", "HEAD");
     expect(await load()).toEqual(initial);
     expect(reads.mock.calls.length).toBe(0);
     await git("pack-refs", "--all", "--prune");
@@ -791,7 +791,7 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
     await connectGithub();
     const earlier = pullListItem({
       number: 154218,
-      html_url: "https://github.com/aurotrone/aurotrone/pull/154218",
+      html_url: "https://github.com/max/Max/pull/154218",
       created_at: "2026-09-21T00:44:17Z",
       head: { sha: "b".repeat(40), ref: "feature" },
     });
@@ -825,7 +825,7 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
     it("derives bounded candidates from tracking refs and invalidates a renamed remote", async () => {
       await initializeFeatureWork();
       await connectGithub();
-      await git("remote", "add", "fork", `https://github.com/${forkOwner}/aurotrone.git`);
+      await git("remote", "add", "fork", `https://github.com/${forkOwner}/max.git`);
       vi.stubGlobal(
         "fetch",
         routedFetch([
@@ -837,7 +837,7 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
                   head: {
                     sha: "a".repeat(40),
                     ref: "feature",
-                    repo: { full_name: `${forkOwner}/aurotrone` },
+                    repo: { full_name: `${forkOwner}/max` },
                   },
                 }),
               ]),
@@ -845,7 +845,7 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
           { match: "/pulls?head=", response: () => githubJson([]) },
           { match: "/pulls/103469", response: () => githubJson({ additions: 1, deletions: 0 }) },
           { match: "/commits/", response: () => githubJson({ total_count: 0, check_runs: [] }) },
-          { match: "/repos/aurotrone/aurotrone", response: () => githubJson({ fork: false }) },
+          { match: "/repos/max/Max", response: () => githubJson({ fork: false }) },
         ]),
       );
       const load = () => loadCheckout("fork-discovery");
@@ -853,17 +853,17 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
       await git("update-ref", "refs/remotes/fork/feature", "HEAD");
       await git("pack-refs", "--all", "--prune");
       const discovered = await load();
-      expect(discovered.repository).toEqual({ owner: "aurotrone", repo: "aurotrone" });
+      expect(discovered.repository).toEqual({ owner: "max", repo: "max" });
       expect(discovered.pullRequests.map((pull) => pull.number)).toEqual([103469]);
       for (const name of ["zz-a", "zz-b", "zz-c"]) {
-        await git("remote", "add", name, `https://github.com/${name}/aurotrone.git`);
+        await git("remote", "add", name, `https://github.com/${name}/max.git`);
         await git("update-ref", `refs/remotes/${name}/feature`, "HEAD");
       }
-      await git("remote", "add", "not-github", "https://gitlab.com/someone/aurotrone.git");
+      await git("remote", "add", "not-github", "https://gitlab.com/someone/max.git");
       await git("update-ref", "refs/remotes/not-github/feature", "HEAD");
-      await git("remote", "add", "same-owner", "https://github.com/aurotrone/aurotrone.git");
+      await git("remote", "add", "same-owner", "https://github.com/max/Max.git");
       await git("update-ref", "refs/remotes/same-owner/feature", "HEAD");
-      await git("remote", "add", "untracked", "https://github.com/untracked/aurotrone.git");
+      await git("remote", "add", "untracked", "https://github.com/untracked/max.git");
       const keys = ["branch.feature.pushRemote", "remote.pushDefault", "branch.feature.remote"];
       for (const key of keys) {
         await expect(git("config", "--get", key)).rejects.toThrow();
@@ -872,14 +872,14 @@ PATH=${quote(process.env.PATH ?? "")} exec ${quote(binary)} "$@"
       await git("tag", "feature");
       await git("tag", "origin/main");
       expect(await forkContext()).toMatchObject({
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         branch: "feature",
         defaultBranch: "main",
         forkHeadCandidates: [
-          { owner: forkOwner, repo: "aurotrone" },
-          { owner: "zz-a", repo: "aurotrone" },
-          { owner: "zz-b", repo: "aurotrone" },
+          { owner: forkOwner, repo: "max" },
+          { owner: "zz-a", repo: "max" },
+          { owner: "zz-b", repo: "max" },
         ],
       });
 

@@ -1,10 +1,10 @@
 import {
   resolveAllowlistMatchByCandidates,
   type AllowlistMatch,
-} from "aurotrone/plugin-sdk/allow-from";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/allow-from";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntries } from "max/plugin-sdk/string-normalization-runtime";
 
 function normalizeMatrixUser(raw?: string | null): string {
   const value = (raw ?? "").trim();

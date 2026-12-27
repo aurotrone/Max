@@ -1,5 +1,5 @@
 import type { AgentPromptSurfaceKind } from "../plugins/types.js";
-import { buildAurotroneToolFallbackText } from "./prompt-surface.js";
+import { buildMaxToolFallbackText } from "./prompt-surface.js";
 import { AUTOMATIONS_TOOL_NAME } from "./tools/automations-tool-name.js";
 
 type SystemPromptToolListParams = {
@@ -44,10 +44,10 @@ export function buildSystemPromptToolLines(params: SystemPromptToolListParams): 
     conversations_list: "List exact external conversation addresses",
     conversations_send: "Send directly to an external conversation",
     conversations_turn: "Send and wait for one correlated external reply",
-    aurotrone: "Gateway restart/system setup/config",
+    max: "Gateway restart/system setup/config",
     gateway: "Read this Gateway's config/schema; owner-only update/restart",
     agents_list: acpSpawnRuntimeEnabled
-      ? "List allowed Aurotrone subagent ids; not ACP ids"
+      ? "List allowed Max subagent ids; not ACP ids"
       : "List allowed subagent ids",
     sessions_list: "List visible sessions; filters/last",
     sessions_history: "Read visible session/subagent history",
@@ -107,7 +107,7 @@ export function buildSystemPromptToolingSection(params: {
           "Tools allowed by policy. Call each by its exact name.",
           toolLines.length > 0
             ? toolLines.join("\n")
-            : buildAurotroneToolFallbackText({
+            : buildMaxToolFallbackText({
                 surface: promptSurface,
               }),
           ...(toolSchemaDirectoryPrompt
@@ -129,7 +129,7 @@ export function buildSystemPromptToolingSection(params: {
       : []),
     ...(params.webSearchUnconfigured && !availableTools.has("web_search")
       ? [
-          "`web_search` is unavailable until web search is configured: `aurotrone configure --section web` or Settings → Ask Aurotrone.",
+          "`web_search` is unavailable until web search is configured: `max configure --section web` or Settings → Ask Max.",
         ]
       : []),
   ];

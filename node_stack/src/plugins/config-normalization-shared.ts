@@ -1,12 +1,12 @@
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   filterStringEntries,
   normalizeArrayBackedTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { DEFAULT_PLUGINS_ENABLED } from "./default-enablement.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
@@ -205,7 +205,7 @@ function normalizePluginEntries(
 }
 
 export function normalizePluginsConfigWithResolverCore(
-  config?: AurotroneConfig["plugins"],
+  config?: MaxConfig["plugins"],
   normalizePluginId: NormalizePluginId = identityNormalizePluginId,
 ): NormalizedPluginsConfig {
   const memorySlot = resolveSlotSelection("memory", config?.slots?.memory);
@@ -224,7 +224,7 @@ export function normalizePluginsConfigWithResolverCore(
 }
 
 export function resolveChannelConfigEnablement(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   pluginId: string,
   channelIds?: readonly string[],
 ): boolean | undefined {

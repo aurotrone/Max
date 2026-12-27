@@ -31,7 +31,7 @@ suite.define(() => {
       { colorScheme: "dark", viewport: { width: 1280, height: 900 } },
       async ({ page }) => {
         await page.addInitScript(() =>
-          localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]"),
+          localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]"),
         );
         const gateway = await installMockGateway(page, {
           sessionKey: selected,

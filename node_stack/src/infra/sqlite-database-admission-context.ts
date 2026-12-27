@@ -14,7 +14,7 @@ import {
   type StagedAdmissionFact,
 } from "./sqlite-database-admission-record.js";
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteDatabaseAdmissions"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.sqliteDatabaseAdmissions"), () => ({
   registry: new SqliteDatabaseAdmissionRegistry(),
   descriptorPreparation: Promise.resolve(),
   connections: new WeakMap<DatabaseSync, Admission>(),

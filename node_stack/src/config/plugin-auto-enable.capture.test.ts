@@ -13,7 +13,7 @@ import { withPluginSourceCaptureStorage } from "../plugins/plugin-source-capture
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
 import { applyPluginAutoEnable } from "./plugin-auto-enable.js";
 import { preparePluginAutoEnableSetup } from "./plugin-auto-enable.shared.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -50,13 +50,13 @@ function makeSetupPlugin(id: string, overrides: Partial<PluginManifestRecord> = 
 
 async function measureAutoEnable(
   stateDir: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   plugins: PluginManifestRecord[],
   env: NodeJS.ProcessEnv = {},
 ) {
   const params = {
     config,
-    env: { AUROTRONE_STATE_DIR: stateDir, ...env },
+    env: { MAX_STATE_DIR: stateDir, ...env },
     manifestRegistry: { plugins, diagnostics: [] },
   };
   const metrics = createPluginGenerationMetrics();
@@ -81,7 +81,7 @@ it.each(["enabled", "readiness", "pending", "allowlist", "preference"] as const)
       channelCatalogMeta:
         mode === "preference" ? { id: "browser", preferOver: ["other"] } : undefined,
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: mode === "allowlist" ? ["other"] : undefined,
         entries: {
@@ -139,7 +139,7 @@ it.each(["manifest", "default catalog"] as const)(
       fs.writeFileSync(
         path.join(catalogDir, "catalog.json"),
         JSON.stringify({
-          entries: [{ aurotrone: { channel: { id: "feishu", preferOver: ["rival"] } } }],
+          entries: [{ max: { channel: { id: "feishu", preferOver: ["rival"] } } }],
         }),
       );
     }
@@ -148,7 +148,7 @@ it.each(["manifest", "default catalog"] as const)(
       contracts: { webSearchProviders: ["brave"] },
     });
     for (const outcome of ["match", "miss", "denied"] as const) {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: { web: { search: { provider: "brave" } } },
         plugins: {
           allow: ["feishu"],

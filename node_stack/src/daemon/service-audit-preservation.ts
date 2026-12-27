@@ -1,5 +1,5 @@
 import path from "node:path";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { parseNodeOptionsEnvVar } from "../../node-runtime-env.mjs";
 import { resolveNodeStartupTlsEnvironment } from "../bootstrap/node-startup-env.js";
 import {
@@ -45,7 +45,7 @@ export function serviceDefinitionUnknown(
 }
 
 export function isInstallerServiceDescription(value: unknown, env: GatewayServiceEnv): boolean {
-  if (env.AUROTRONE_SERVICE_KIND === NODE_SERVICE_KIND) {
+  if (env.MAX_SERVICE_KIND === NODE_SERVICE_KIND) {
     return value === undefined || value === NODE_SERVICE_DESCRIPTION;
   }
   const current = resolveGatewayServiceDescription({ env });
@@ -115,7 +115,7 @@ function describeEnvironmentValue(key: string, value: string | undefined): strin
   }
   if (
     key !== "PATH" &&
-    !(key === "AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS" && /^\d+$/u.test(value))
+    !(key === "MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS" && /^\d+$/u.test(value))
   ) {
     return "<redacted>";
   }
@@ -173,10 +173,10 @@ export function auditGatewayInstallPreservation(
       replacement === value ||
       isProcessLocalServiceEnv(current.environment ?? {}, key, platform) ||
       managed.has(upper) ||
-      upper === "AUROTRONE_SERVICE_MANAGED_ENV_KEYS" ||
-      upper === "AUROTRONE_GATEWAY_PORT" ||
+      upper === "MAX_SERVICE_MANAGED_ENV_KEYS" ||
+      upper === "MAX_GATEWAY_PORT" ||
       (platform === "linux" && key === "MALLOC_ARENA_MAX" && replacement !== undefined) ||
-      (upper === "AUROTRONE_SERVICE_VERSION" && /^\d{4}\.\d+\.\d+(?:[-+][\w.-]+)?$/u.test(value))
+      (upper === "MAX_SERVICE_VERSION" && /^\d{4}\.\d+\.\d+(?:[-+][\w.-]+)?$/u.test(value))
     ) {
       continue;
     }

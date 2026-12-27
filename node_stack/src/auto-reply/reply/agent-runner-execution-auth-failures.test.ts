@@ -57,7 +57,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(await executeAgentTurn(params)).toMatchObject({
       kind: "final",
       payload: {
-        text: `⚠️ ${label} was removed. Select a connected account or sign in again under Models, then retry. Aurotrone did not submit this turn.`,
+        text: `⚠️ ${label} was removed. Select a connected account or sign in again under Models, then retry. Max did not submit this turn.`,
         isError: true,
       },
     });
@@ -102,7 +102,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "⚠️ Your model provider needs a new login. Send /login openai from a private chat or the Aurotrone app.",
+        "⚠️ Your model provider needs a new login. Send /login openai from a private chat or the Max app.",
       );
       expect(result.payload.presentation).toEqual(PROVIDER_LOGIN_PRESENTATION);
     }
@@ -208,7 +208,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "⚠️ Your model provider needs a new login. Send /login from a private chat or the Aurotrone app.",
+        "⚠️ Your model provider needs a new login. Send /login from a private chat or the Max app.",
       );
       expect(result.payload.presentation).toEqual(providerLoginPresentation("/login"));
     }
@@ -254,7 +254,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "⚠️ Couldn't connect to OpenAI. Run `aurotrone doctor --fix`, then try again. If it still fails, open Models in the Aurotrone app or run `aurotrone configure`.",
+        "⚠️ Couldn't connect to OpenAI. Run `max doctor --fix`, then try again. If it still fails, open Models in the Max app or run `max configure`.",
       );
     }
   });
@@ -276,8 +276,8 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toContain("Couldn't sign in to OpenAI.");
-      expect(result.payload.text).toContain("Open Models in the Aurotrone app to sign in again");
-      expect(result.payload.text).not.toMatch(/aurotrone (configure|models)/u);
+      expect(result.payload.text).toContain("Open Models in the Max app to sign in again");
+      expect(result.payload.text).not.toMatch(/max (configure|models)/u);
       expect(result.payload.text).not.toContain("invalid_grant");
       expect(result.payload.text).not.toContain("Auth profile failover exhausted");
     }
@@ -324,7 +324,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "This saved login isn't available. Choose another login under Models in the Aurotrone app or run `aurotrone configure`.",
+        "This saved login isn't available. Choose another login under Models in the Max app or run `max configure`.",
       );
       expect(result.payload.text).not.toContain("openai:private");
       expect(result.payload.text).not.toContain("arbitrary plugin detail");
@@ -348,7 +348,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "⚠️ This AI service isn't set up yet. Sign in under Models in the Aurotrone app or run `aurotrone configure`.",
+        "⚠️ This AI service isn't set up yet. Sign in under Models in the Max app or run `max configure`.",
       );
     }
   });
@@ -364,7 +364,7 @@ describe("executeAgentTurn: authentication failures", () => {
     expect(result.kind).toBe("final");
     if (result.kind === "final") {
       expect(result.payload.text).toBe(
-        "⚠️ Your model provider needs a new login. Send /login from a private chat or the Aurotrone app.",
+        "⚠️ Your model provider needs a new login. Send /login from a private chat or the Max app.",
       );
       expect(result.payload.presentation).toEqual(providerLoginPresentation("/login"));
     }

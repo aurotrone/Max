@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { HealthCheck, HealthFinding, HealthRepairContext } from "aurotrone/plugin-sdk/health";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { HealthCheck, HealthFinding, HealthRepairContext } from "max/plugin-sdk/health";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import * as managedBinary from "./crabbox-managed-binary.js";
@@ -31,7 +31,7 @@ const CRABBOX_WARM_IMAGES_CHECK_ID = "crabbox/warm-images";
 const outdated = {
   severity: "warning",
   requirement: `Crabbox ${managedBinary.CRABBOX_MIN_VERSION} or newer`,
-  fixHint: expect.stringContaining("aurotrone doctor --fix"),
+  fixHint: expect.stringContaining("max doctor --fix"),
 };
 const protectedSecret = (id: string, provider = "default") => ({ source: "store", provider, id });
 const context = (
@@ -50,7 +50,7 @@ function captureCrabboxDoctorCheck(
 ): HealthCheck {
   const checks = new Map<string, HealthCheck>();
   registerCrabboxWorkerProviderDoctorChecks({
-    aurotroneRoot: path.resolve(path.sep, "workspace", "aurotrone"),
+    maxRoot: path.resolve(path.sep, "workspace", "max"),
     inspectSetupSecrets,
     listPluginStateEntries: <T>(options: OpenKeyedStoreOptions) =>
       crabboxState.openKeyedStoreV2<T>(options).entries(),
@@ -90,7 +90,7 @@ describe("Crabbox worker doctor", () => {
                       entries: { crabbox: { config: { sandbox: { binary: process.execPath } } } },
                     },
                   },
-                  env: { AUROTRONE_STATE_DIR: tempDirs.make("crabbox-doctor-sandbox-"), PATH: "" },
+                  env: { MAX_STATE_DIR: tempDirs.make("crabbox-doctor-sandbox-"), PATH: "" },
                 },
               )
             : workerContext(kind === "wsl2" ? "windows/wsl2" : "linux");
@@ -121,12 +121,12 @@ describe("Crabbox worker doctor", () => {
   it.each(["0.56.0", managedBinary.CRABBOX_MIN_VERSION])(
     "detects managed-only %s without downloading",
     async (version) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("crabbox-doctor-managed-"), PATH: "" };
+      const env = { MAX_STATE_DIR: tempDirs.make("crabbox-doctor-managed-"), PATH: "" };
       const target = path.basename(
         path.dirname(managedBinary.resolveManagedCrabboxBinaryPath(env)),
       );
       const binary = path.join(
-        env.AUROTRONE_STATE_DIR,
+        env.MAX_STATE_DIR,
         "tools",
         "crabbox",
         version,
@@ -189,14 +189,14 @@ describe("Crabbox worker doctor", () => {
 describe("Crabbox warm-image doctor", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
   });
 
   it.each(["creating", "scrubbing", "uncertain", "retire", "unsupported"] as const)(
     "reports %s without mutation or provider probes",
     async (operation) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-crabbox-warm-doctor-") };
+      const env = { MAX_STATE_DIR: tempDirs.make("max-crabbox-warm-doctor-") };
       const store = warmStore(env);
       const now = Date.now();
       const record = warmRecord({
@@ -262,7 +262,7 @@ describe("Crabbox warm-image doctor", () => {
           fixHint: expect.stringContaining(
             operation === "unsupported"
               ? "settings.warmImage: false"
-              : "aurotrone crabbox warm-images",
+              : "max crabbox warm-images",
           ),
         },
       ]);
@@ -368,8 +368,8 @@ describe("Crabbox setup secret migration", () => {
     });
     const check = captureCrabboxDoctorCheck(CRABBOX_SETUP_SECRETS_CHECK_ID, inspect);
     const ctx = context({
-      setup: "use $AUROTRONE_CW_TS_AUTHKEY",
-      setupEnv: ["AUROTRONE_CW_TS_AUTHKEY"],
+      setup: "use $MAX_CW_TS_AUTHKEY",
+      setupEnv: ["MAX_CW_TS_AUTHKEY"],
     });
     const before = structuredClone(ctx.cfg);
     const findings = await check.detect(ctx);

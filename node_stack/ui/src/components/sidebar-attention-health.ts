@@ -1,23 +1,23 @@
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import type { ModelAuthStatusResult } from "../api/types.ts";
 import { t } from "../i18n/index.ts";
-import { registerAurotroneIdEnglish } from "../i18n/locales/en-aurotrone-id.ts";
+import { registerMaxIdEnglish } from "../i18n/locales/en-max-id.ts";
 import { formatDurationHuman } from "../lib/format-duration.ts";
 import { formatDateTimeMs } from "../lib/format.ts";
-import { readMembership, usesMembership } from "../lib/aurotrone-id/membership.ts";
+import { readMembership, usesMembership } from "../lib/max-id/membership.ts";
 import type {
-  AurotroneIdPeopleLink,
-  AurotroneIdPublication,
-  AurotroneIdStatusResult,
-} from "../lib/aurotrone-id/types.ts";
+  MaxIdPeopleLink,
+  MaxIdPublication,
+  MaxIdStatusResult,
+} from "../lib/max-id/types.ts";
 import { planDeadlineItems, nextChangeAt } from "./sidebar-attention-auth-deadline.ts";
 import type { SidebarAttentionItem } from "./sidebar-attention-entries.ts";
 
-registerAurotroneIdEnglish();
+registerMaxIdEnglish();
 
-function buildAurotroneIdKeyAttention(
-  status: AurotroneIdStatusResult,
-  publication?: AurotroneIdPublication | null,
+function buildMaxIdKeyAttention(
+  status: MaxIdStatusResult,
+  publication?: MaxIdPublication | null,
 ): SidebarAttentionItem | null {
   if (status.channel !== "local_operator" || !status.link.linked || status.status.state === "off") {
     return null;
@@ -41,17 +41,17 @@ function buildAurotroneIdKeyAttention(
     label: t(
       refused
         ? status.status.reason === "key_mismatch"
-          ? "aurotroneId.keysMismatch"
-          : "aurotroneId.keysMissing"
-        : "aurotroneId.bindingSuperseded",
+          ? "maxId.keysMismatch"
+          : "maxId.keysMissing"
+        : "maxId.bindingSuperseded",
     ),
-    detail: t(refused ? "aurotroneId.keysRefusedDetail" : "aurotroneId.bindingSupersededDetail"),
-    action: { kind: "openAuroIdRecovery", label: t("aurotroneId.moveToNewKeys") },
+    detail: t(refused ? "maxId.keysRefusedDetail" : "maxId.bindingSupersededDetail"),
+    action: { kind: "openAuroIdRecovery", label: t("maxId.moveToNewKeys") },
   };
 }
 
-function buildAurotroneIdStandbyAttention(
-  status: AurotroneIdStatusResult,
+function buildMaxIdStandbyAttention(
+  status: MaxIdStatusResult,
 ): SidebarAttentionItem | null {
   const reason = status.status.reason;
   if (
@@ -76,15 +76,15 @@ function buildAurotroneIdStandbyAttention(
     requiresAction: true,
     dismissal: null,
     signature: JSON.stringify([status.link.auroId, reason]),
-    label: t(`aurotroneId.${label}`),
-    detail: t(`aurotroneId.${label}Detail`, {
-      hostname: status.status.hostname ?? status.link.hostname ?? t("aurotroneId.thisAuro"),
+    label: t(`maxId.${label}`),
+    detail: t(`maxId.${label}Detail`, {
+      hostname: status.status.hostname ?? status.link.hostname ?? t("maxId.thisAuro"),
     }),
     action: { kind: "openAuroIdStandby" },
   };
 }
 
-function listJoinRequests(link: AurotroneIdPeopleLink) {
+function listJoinRequests(link: MaxIdPeopleLink) {
   return [
     ...(link.invites ?? []).map((invite) => ({
       kind: "member" as const,
@@ -126,12 +126,12 @@ function joinRequestAttention(
     dismissal: null,
     signature: JSON.stringify([request.kind, request.inviteId, request.requestedAt]),
     label: t(
-      request.kind === "node" ? "aurotroneId.nodeAskedToJoin" : "aurotroneId.memberAskedToJoin",
+      request.kind === "node" ? "maxId.nodeAskedToJoin" : "maxId.memberAskedToJoin",
       { name: request.name },
     ),
-    detail: t("aurotroneId.joinRequestDetail"),
+    detail: t("maxId.joinRequestDetail"),
     meta: {
-      status: t("aurotroneId.joinRequestTimeLeft", {
+      status: t("maxId.joinRequestTimeLeft", {
         time: formatDurationHuman(request.decideByMs - nowMs),
       }),
     },
@@ -146,7 +146,7 @@ function joinRequestAttention(
 
 function recoveryUseAttention(
   auroId: string | undefined,
-  use: NonNullable<AurotroneIdPeopleLink["recoveryUses"]>[number],
+  use: NonNullable<MaxIdPeopleLink["recoveryUses"]>[number],
 ): SidebarAttentionItem {
   const signature = JSON.stringify([auroId, use.seq]);
   return {
@@ -158,8 +158,8 @@ function recoveryUseAttention(
     requiresAction: true,
     dismissal: { kind: "openAuroIdRecoveryUse", signature },
     signature,
-    label: t("aurotroneId.memberUsedRecoveryKit", { name: use.memberName }),
-    detail: t("aurotroneId.memberRecoveryUseDetail", { browser: use.deviceLabel }),
+    label: t("maxId.memberUsedRecoveryKit", { name: use.memberName }),
+    detail: t("maxId.memberRecoveryUseDetail", { browser: use.deviceLabel }),
     meta: {
       context: use.deviceLabel,
       status: formatDateTimeMs(use.usedAt * 1000, {
@@ -185,16 +185,16 @@ function timeLeftRefreshMs(remainingMs: number): number {
   return remainingMs > 86_400_000 ? 3_600_000 : remainingMs > 3_600_000 ? 60_000 : 5_000;
 }
 
-type AurotroneIdAttention = {
+type MaxIdAttention = {
   items(nowMs: number): SidebarAttentionItem[];
   nextChangeAt(nowMs: number): number | undefined;
 };
 
-async function readAurotroneIdAttention(
+async function readMaxIdAttention(
   client: GatewayBrowserClient,
   current: () => boolean,
-): Promise<AurotroneIdAttention | null> {
-  const status = await client.request<AurotroneIdStatusResult>("aurotroneId.status", {});
+): Promise<MaxIdAttention | null> {
+  const status = await client.request<MaxIdStatusResult>("maxId.status", {});
   if (!current()) {
     return null;
   }
@@ -212,7 +212,7 @@ async function readAurotroneIdAttention(
                   accountId?: string;
                   expiresAtMs: number;
                 } | null;
-              }>("aurotroneId.enrollment.pending", {})
+              }>("maxId.enrollment.pending", {})
               .then(
                 ({ pending }) => pending,
                 () => null,
@@ -226,11 +226,11 @@ async function readAurotroneIdAttention(
     status.status.state !== "off" &&
     status.owner &&
     status.link.linked
-      ? (await client.request<{ link: AurotroneIdPeopleLink }>("aurotroneId.people", {})).link
+      ? (await client.request<{ link: MaxIdPeopleLink }>("maxId.people", {})).link
       : null;
   const key =
-    buildAurotroneIdStandbyAttention(status) ??
-    buildAurotroneIdKeyAttention(status, link?.publication);
+    buildMaxIdStandbyAttention(status) ??
+    buildMaxIdKeyAttention(status, link?.publication);
   const requests =
     inventory?.role === "owner"
       ? inventory.invites.flatMap((invite) =>
@@ -280,15 +280,15 @@ async function readAurotroneIdAttention(
                 enrollment.role,
                 enrollment.expiresAtMs,
               ]),
-              label: t("aurotroneId.approveAnotherDevice"),
-              detail: t("aurotroneId.joinRequestTimeLeft", {
+              label: t("maxId.approveAnotherDevice"),
+              detail: t("maxId.joinRequestTimeLeft", {
                 time: formatDurationHuman(enrollment.expiresAtMs - nowMs),
               }),
               action: {
                 kind: "openAuroIdBrowserApproval",
                 remote: status.channel === "tunnel",
                 enrollment: true,
-                label: t("aurotroneId.approveNewDevice"),
+                label: t("maxId.approveNewDevice"),
               },
             } satisfies SidebarAttentionItem,
           ]
@@ -302,24 +302,24 @@ async function readAurotroneIdAttention(
         requiresAction: true,
         dismissal: null,
         signature: JSON.stringify(["member-browser", request.requestId, request.requestedAt]),
-        label: t("aurotroneId.browserRequestClaim", {
-          name: request.displayName || request.email || t("aurotroneId.browserRequestMember"),
+        label: t("maxId.browserRequestClaim", {
+          name: request.displayName || request.email || t("maxId.browserRequestMember"),
         }),
         detail: [
-          t("aurotroneId.browserRequestContext", {
+          t("maxId.browserRequestContext", {
             browser: request.label,
             time: formatDurationHuman(request.expiresAt * 1000 - nowMs),
           }),
           request.email && request.email !== request.displayName ? request.email : null,
           request.location
-            ? t("aurotroneId.browserRequestLocation", { location: request.location })
+            ? t("maxId.browserRequestLocation", { location: request.location })
             : null,
         ]
           .filter(Boolean)
           .join("\n"),
         meta: {
-          status: t("aurotroneId.browserRequestUnverified"),
-          context: t("aurotroneId.browserRequestContext", {
+          status: t("maxId.browserRequestUnverified"),
+          context: t("maxId.browserRequestContext", {
             browser: request.label,
             time: formatDurationHuman(request.expiresAt * 1000 - nowMs),
           }),
@@ -328,7 +328,7 @@ async function readAurotroneIdAttention(
         action: {
           kind: "openAuroIdBrowserApproval",
           remote: status.channel === "tunnel",
-          label: t("aurotroneId.approveNewDevice"),
+          label: t("maxId.approveNewDevice"),
         },
       })),
       ...(inventory?.role === "owner"
@@ -353,8 +353,8 @@ async function readAurotroneIdAttention(
   };
 }
 
-export type SidebarHealthAttention = AurotroneIdAttention & {
-  openAuroId: AurotroneIdAttention | null;
+export type SidebarHealthAttention = MaxIdAttention & {
+  openAuroId: MaxIdAttention | null;
 };
 
 export function readSidebarHealthAttention(
@@ -380,7 +380,7 @@ export function readSidebarHealthAttention(
   };
   publish(attention);
   if (enabled) {
-    void readAurotroneIdAttention(client, current)
+    void readMaxIdAttention(client, current)
       .then((openAuroId) => {
         if (openAuroId && current()) {
           attention.openAuroId = openAuroId;

@@ -1,12 +1,12 @@
-import { AUROTRONE_MCP_TOOL_PREFIX } from "./cli-constants.js";
+import { MAX_MCP_TOOL_PREFIX } from "./cli-constants.js";
 
-const CLAUDE_CLI_TOOL_NAMING_HEADING = "## Aurotrone tool names in Claude Code";
+const CLAUDE_CLI_TOOL_NAMING_HEADING = "## Max tool names in Claude Code";
 
 const CLAUDE_CLI_TOOL_NAMING_SECTION = [
   CLAUDE_CLI_TOOL_NAMING_HEADING,
-  `Aurotrone MCP: \`${AUROTRONE_MCP_TOOL_PREFIX}<name>\`. Deferred: ToolSearch \`select:${AUROTRONE_MCP_TOOL_PREFIX}<name>\` first.`,
+  `Max MCP: \`${MAX_MCP_TOOL_PREFIX}<name>\`. Deferred: ToolSearch \`select:${MAX_MCP_TOOL_PREFIX}<name>\` first.`,
 ].join("\n");
-const CLAUDE_CLI_MESSAGE_TOOL_GUIDANCE = `Tool-only replies: \`${AUROTRONE_MCP_TOOL_PREFIX}message(action=send)\`. Native \`SendMessage\`/\`PushNotification\` cannot deliver Aurotrone replies.`;
+const CLAUDE_CLI_MESSAGE_TOOL_GUIDANCE = `Tool-only replies: \`${MAX_MCP_TOOL_PREFIX}message(action=send)\`. Native \`SendMessage\`/\`PushNotification\` cannot deliver Max replies.`;
 
 export function appendClaudeCliToolNamingGuidance(
   systemPrompt: string,

@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import type {
   SessionCatalogHost,
   SessionCatalogProvider,
   SessionCatalogTranscriptItem,
-} from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
 import {
   createSessionCatalogAdoptionCoordinator,
   sessionCatalogPaging,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_DEFAULT_MODEL_REF } from "./cli-constants.js";
 import {
   adoptedSessionKey,
@@ -170,7 +170,7 @@ function toGenericClaudeHost(
 }
 
 export function createClaudeSessionCatalogRuntime(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
 ): Required<
   Pick<
     SessionCatalogProvider,

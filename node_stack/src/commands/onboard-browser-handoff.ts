@@ -1,10 +1,10 @@
-import { buildControlUiSessionPath } from "@aurotrone/session-url-contract";
+import { buildControlUiSessionPath } from "@max/session-url-contract";
 import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
 } from "../../packages/gateway-protocol/src/client-info.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { callGateway } from "../gateway/call.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "../gateway/credentials-secret-inputs.js";
 import { READ_SCOPE } from "../gateway/operator-scopes.js";
@@ -35,7 +35,7 @@ const HANDOFF_POLL_INTERVAL_MS = 1_000;
 const HANDOFF_PROBE_TIMEOUT_MS = 5_000;
 
 type BrowserHatchTarget = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   links: ControlUiHandoffTarget["links"];
   documentUrl: string;
   sshHint?: string;
@@ -81,7 +81,7 @@ async function probeDashboardPresence(
 
 export async function resolveOnboardingDashboardTarget(
   dashboardUrl: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId?: string,
   sessionKey?: string,
 ): Promise<{ url: URL; setupOnly: boolean }> {
@@ -105,7 +105,7 @@ export async function resolveOnboardingDashboardTarget(
     });
     if (path) {
       url.pathname = path;
-      url.searchParams.set("__aurotroneComposerFocus", "1");
+      url.searchParams.set("__maxComposerFocus", "1");
     }
   } else if (agentId) {
     url.searchParams.set("session", `agent:${agentId}:main`);
@@ -114,7 +114,7 @@ export async function resolveOnboardingDashboardTarget(
 }
 
 export async function runBrowserHatchHandoff(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   suppressTokenOutput?: boolean;
   agentId?: string;

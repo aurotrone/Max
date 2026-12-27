@@ -22,7 +22,7 @@ import { copyFileHandle } from "../infra/file-descriptor.js";
 import { root as fsRoot, FsSafeError } from "../infra/fs-safe.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import {
   ensureStagedInputDirectory,
   isStagedInputPath,
@@ -229,7 +229,7 @@ async function downloadWorkspace(params: WorkspaceTransferOperation<"download">)
         let packPath: string | undefined;
         if (!seeded) {
           baseSource = "gateway-pack";
-          packPath = path.join(staging, ".aurotrone-base.pack");
+          packPath = path.join(staging, ".max-base.pack");
           await downloadFile({
             request: {
               ...params.request,
@@ -240,7 +240,7 @@ async function downloadWorkspace(params: WorkspaceTransferOperation<"download">)
               method: "GET",
             },
             root: stagingRoot,
-            relativePath: ".aurotrone-base.pack",
+            relativePath: ".max-base.pack",
           });
         }
         await initializeNodeWorkerGitWorkspace({
@@ -506,7 +506,7 @@ async function uploadWorkspace(params: WorkspaceTransferOperation<"upload">): Pr
   params.setStage("snapshot");
   return await withNodeWorkerTempWorkspace(
     {
-      rootDir: resolvePreferredAurotroneTmpDir(),
+      rootDir: resolvePreferredMaxTmpDir(),
       prefix: "worker-workspace-upload-",
     },
     async (workspace) => {
@@ -562,7 +562,7 @@ async function uploadWorkspace(params: WorkspaceTransferOperation<"upload">): Pr
           ),
           method: "POST",
           headers: {
-            "content-type": `application/vnd.aurotrone.worker-workspace-reconcile-v${params.transfer.resultVersion ?? 1}`,
+            "content-type": `application/vnd.max.worker-workspace-reconcile-v${params.transfer.resultVersion ?? 1}`,
             "content-length": String(contentLength),
           },
           writeBody: async (write, signal) => {

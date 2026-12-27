@@ -13,11 +13,11 @@ assert(global.gc, "Use --expose-gc");
 const sourceRoot = path.resolve(sourceArg);
 const outputRoot = path.resolve(outputArg);
 await fs.mkdir(outputRoot);
-process.env.AUROTRONE_HOME = path.join(outputRoot, "home");
-process.env.AUROTRONE_STATE_DIR = path.join(outputRoot, "state");
-process.env.AUROTRONE_AGENT_DIR = path.join(outputRoot, "state", "agents", "main", "agent");
-process.env.AUROTRONE_CONFIG_PATH = path.join(outputRoot, "aurotrone.json");
-await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, "{}\n");
+process.env.MAX_HOME = path.join(outputRoot, "home");
+process.env.MAX_STATE_DIR = path.join(outputRoot, "state");
+process.env.MAX_AGENT_DIR = path.join(outputRoot, "state", "agents", "main", "agent");
+process.env.MAX_CONFIG_PATH = path.join(outputRoot, "max.json");
+await fs.writeFile(process.env.MAX_CONFIG_PATH, "{}\n");
 const ownerFile = path.join(
   sourceRoot,
   "src/agents/subagents/registry/subagent-registry-memory.ts",

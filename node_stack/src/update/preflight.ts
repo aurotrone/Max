@@ -91,7 +91,7 @@ export async function checkGatewayReleasePin(prefix: string, env: NodeJS.Process
   return pinned
     ? {
         reason: "service-pins-release",
-        message: `The effective ExecStart of ${command.sourcePath ?? "the Gateway unit"} starts ${pinned} directly. In the unit or its drop-in, restore the absolute path to ${path.join(prefix, "aurotrone-launcher.mjs")} (expand ~ if shown). Keep the runtime and Gateway arguments. Reload the systemd manager and retry the update. Nothing was staged and no restart was requested.`,
+        message: `The effective ExecStart of ${command.sourcePath ?? "the Gateway unit"} starts ${pinned} directly. In the unit or its drop-in, restore the absolute path to ${path.join(prefix, "max-launcher.mjs")} (expand ~ if shown). Keep the runtime and Gateway arguments. Reload the systemd manager and retry the update. Nothing was staged and no restart was requested.`,
       }
     : undefined;
 }
@@ -113,13 +113,13 @@ export async function preflight(params: {
     const ancestor = await existingAncestor(params.prefix);
     reason = "unsupported-install";
     const realInstallPath = await fs.realpath(await existingAncestor(params.runningRoot));
-    if (env.AUROTRONE_NIX_MODE === "1" || /(?:^|[\\/])nix[\\/]store[\\/]/u.test(realInstallPath)) {
+    if (env.MAX_NIX_MODE === "1" || /(?:^|[\\/])nix[\\/]store[\\/]/u.test(realInstallPath)) {
       return refuse("nix-install", "This installation belongs to Nix. Update it with Nix instead.");
     }
     if (/(?:^|[\\/])(?:Cellar|Homebrew)[\\/]/u.test(realInstallPath)) {
       return refuse(
         "homebrew-install",
-        "This installation belongs to Homebrew. Run brew upgrade aurotrone instead.",
+        "This installation belongs to Homebrew. Run brew upgrade max instead.",
       );
     }
     reason = "prefix-not-writable";
@@ -146,18 +146,18 @@ export async function preflight(params: {
         killProcessTree: true,
       });
       let changes = status.stdout.trim().split("\n").filter(Boolean);
-      if (changes.includes("?? .aurotrone-launcher")) {
+      if (changes.includes("?? .max-launcher")) {
         const marker = await fs
-          .readFile(path.join(checkout, ".aurotrone-launcher"), "utf8")
+          .readFile(path.join(checkout, ".max-launcher"), "utf8")
           .catch(ignoreMissingPath);
-        if (marker === `${path.join(params.prefix, "aurotrone-launcher.mjs")}\n`) {
-          changes = changes.filter((line) => line !== "?? .aurotrone-launcher");
+        if (marker === `${path.join(params.prefix, "max-launcher.mjs")}\n`) {
+          changes = changes.filter((line) => line !== "?? .max-launcher");
         }
       }
       if (status.code !== 0 || changes.length > 0) {
         return refuse(
           reason,
-          "This checkout has local changes. Commit your changes and retry, or run `aurotrone triage` for help.",
+          "This checkout has local changes. Commit your changes and retry, or run `max triage` for help.",
         );
       }
     }
@@ -232,7 +232,7 @@ export async function preflight(params: {
             const account = await resolveServiceAccountName(String(owner.uid)).catch(
               () => `uid ${owner.uid}`,
             );
-            message = `'${ancestor}' is owned by ${account}; update as that user, or run sudo aurotrone update.`;
+            message = `'${ancestor}' is owned by ${account}; update as that user, or run sudo max update.`;
           } else if (user.uid !== 0) {
             const home = await fs.realpath(user.homedir).catch(() => null);
             const relative =
@@ -240,7 +240,7 @@ export async function preflight(params: {
             const outsideHome =
               !relative || relative === ".." || relative.startsWith(`..${path.sep}`);
             message = outsideHome
-              ? `The installation at '${ancestor}' is owned by root. Run: sudo aurotrone update`
+              ? `The installation at '${ancestor}' is owned by root. Run: sudo max update`
               : `Files in '${ancestor}' are not writable by ${user.username}. Fix ownership with: sudo chown -R ${shellEscape(user.username)} ${shellEscape(ancestor)}. Then retry the update.`;
           }
         }

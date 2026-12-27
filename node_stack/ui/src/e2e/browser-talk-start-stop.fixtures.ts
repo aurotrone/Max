@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 export const TALK_READY_HISTORY_MESSAGE = {
   role: "assistant",
   content: "Talk history is ready.",
-  __aurotrone: { id: "talk-ready" },
+  __max: { id: "talk-ready" },
 };
 
 export async function waitForTalkReady(page: Page): Promise<void> {
@@ -15,8 +15,8 @@ export async function waitForTalkReady(page: Page): Promise<void> {
 export async function dispatchOpenAiTalkEvent(page: Page, event: unknown) {
   await page.evaluate((payload) => {
     const channel = (
-      window as Window & { aurotroneVideoTalkE2e?: { peer: { channel: EventTarget } } }
-    ).aurotroneVideoTalkE2e?.peer.channel;
+      window as Window & { maxVideoTalkE2e?: { peer: { channel: EventTarget } } }
+    ).maxVideoTalkE2e?.peer.channel;
     if (!channel) {
       throw new Error("Expected the browser Talk data channel");
     }
@@ -40,10 +40,10 @@ function installTalkMediaBrowserFixture(profile: TalkMediaFixtureProfile) {
     meterLevel: 0,
   };
   const nativeGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  const trackWindow = window as Window & { aurotroneVideoTalkTracks?: MediaStreamTrack[] };
+  const trackWindow = window as Window & { maxVideoTalkTracks?: MediaStreamTrack[] };
   const recordTracks = (stream: MediaStream) => {
-    trackWindow.aurotroneVideoTalkTracks = [
-      ...(trackWindow.aurotroneVideoTalkTracks ?? []),
+    trackWindow.maxVideoTalkTracks = [
+      ...(trackWindow.maxVideoTalkTracks ?? []),
       ...stream.getTracks(),
     ];
   };
@@ -157,7 +157,7 @@ function installTalkMediaBrowserFixture(profile: TalkMediaFixtureProfile) {
     configurable: true,
     value: MockAudioContext,
   });
-  Object.defineProperty(window, "aurotroneTalkE2eState", {
+  Object.defineProperty(window, "maxTalkE2eState", {
     configurable: true,
     value: state,
   });
@@ -199,12 +199,12 @@ export async function installOpenAiTalkFixture(page: Page) {
         super();
         (
           window as Window & {
-            aurotroneVideoTalkE2e?: {
+            maxVideoTalkE2e?: {
               dataChannelCreated: boolean;
               peer: FakePeerConnection;
             };
           }
-        ).aurotroneVideoTalkE2e = { dataChannelCreated: false, peer: this };
+        ).maxVideoTalkE2e = { dataChannelCreated: false, peer: this };
       }
 
       addTrack() {}
@@ -212,9 +212,9 @@ export async function installOpenAiTalkFixture(page: Page) {
       createDataChannel() {
         const harness = (
           window as Window & {
-            aurotroneVideoTalkE2e?: { dataChannelCreated: boolean };
+            maxVideoTalkE2e?: { dataChannelCreated: boolean };
           }
-        ).aurotroneVideoTalkE2e;
+        ).maxVideoTalkE2e;
         if (harness) {
           harness.dataChannelCreated = true;
         }
@@ -301,7 +301,7 @@ export async function installMicrophoneLossWebRtcFixture(page: Page) {
       },
       endMicrophone: () => microphone?.dispatchEvent(new Event("ended")),
     };
-    Object.defineProperty(window, "aurotroneMicrophoneLossE2e", { value: proof });
+    Object.defineProperty(window, "maxMicrophoneLossE2e", { value: proof });
     const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (constraints) => {
       proof.stage = "microphone-requested";
@@ -382,7 +382,7 @@ export async function installTalkBrowserFixtures(
 
 async function installWebRtcSdpResponseFixture(page: Page, fixture: WebRtcSdpResponseFixture) {
   await page.addInitScript(() => {
-    const proofWindow = window as Window & { aurotroneWebRtcSdpE2e?: WebRtcSdpE2eProof };
+    const proofWindow = window as Window & { maxWebRtcSdpE2e?: WebRtcSdpE2eProof };
     const microphoneTrack = Object.assign(new EventTarget(), { stop() {} });
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -393,7 +393,7 @@ async function installWebRtcSdpResponseFixture(page: Page, fixture: WebRtcSdpRes
         }),
       },
     });
-    proofWindow.aurotroneWebRtcSdpE2e = {
+    proofWindow.maxWebRtcSdpE2e = {
       bodyCancelCount: 0,
       bodyCancelResolvedCount: 0,
       fetchCount: 0,
@@ -407,7 +407,7 @@ async function installWebRtcSdpResponseFixture(page: Page, fixture: WebRtcSdpRes
       if (!url.includes("api.openai.com/v1/realtime/calls")) {
         return response;
       }
-      const proof = proofWindow.aurotroneWebRtcSdpE2e;
+      const proof = proofWindow.maxWebRtcSdpE2e;
       if (!proof || !response.body) {
         return response;
       }
@@ -446,7 +446,7 @@ async function installWebRtcSdpResponseFixture(page: Page, fixture: WebRtcSdpRes
       }
       async setLocalDescription() {}
       async setRemoteDescription() {
-        const proof = proofWindow.aurotroneWebRtcSdpE2e;
+        const proof = proofWindow.maxWebRtcSdpE2e;
         if (proof) {
           proof.remoteDescriptionCount += 1;
         }

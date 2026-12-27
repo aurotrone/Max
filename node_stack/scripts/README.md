@@ -46,7 +46,7 @@ new directory taxonomy.
 ## Compare packaged SDK runtime exports
 
 Run `node scripts/report-plugin-sdk-runtime-exports.mts stable.tgz candidate.tgz`
-with two packed Aurotrone releases. The report lists missing JavaScript names
+with two packed Max releases. The report lists missing JavaScript names
 and subpaths for SDK entries that had a `default` target and no `types`
 condition in the first package. It reads export statements without loading
 the modules. Missing targets and unresolved wildcard exports stop the scan.
@@ -64,7 +64,7 @@ runtime header rather than relying on the launcher command or log filename.
 
 Run `node scripts/bench-ci-ui-workers.mts` on Linux with Node 24.24.0, four
 available CPUs, and at least 8 GiB of memory capacity. The `ui-worker-pilot` mode
-of Aurotrone Performance runs this command on ordinary hosted CI. Its
+of Max Performance runs this command on ordinary hosted CI. Its
 `target_ref` must match the workflow commit.
 
 The pilot runs four complete browser test files with 4, 2, then 4 workers,
@@ -276,10 +276,10 @@ the revisions serially, reversing their order between pairs.
 # The driver does not build. First build each clean source checkout with
 # pnpm build sourcePerformance and pnpm ui:build.
 TZ=UTC node --import ./scripts/tsx.mjs scripts/bench-usage-open.ts \
-  --seed --fixture .aurotrone/tmp/usage-team-projected
+  --seed --fixture .max/tmp/usage-team-projected
 TZ=UTC node --import ./scripts/tsx.mjs scripts/bench-usage-open.ts \
   --base <baseline-checkout> --head <candidate-checkout> \
-  --fixture .aurotrone/tmp/usage-team-projected --out .aurotrone/tmp/usage-open-proof \
+  --fixture .max/tmp/usage-team-projected --out .max/tmp/usage-open-proof \
   --pairs 5 --preset --screenshots
 ```
 
@@ -300,8 +300,8 @@ original 6,000-family missing-rollup fixture and fresh copies for each role:
 ```sh
 TZ=UTC node --import ./scripts/tsx.mjs scripts/bench-usage-open.ts \
   --base <baseline-checkout> --head <candidate-checkout> \
-  --fixture .aurotrone/tmp/usage-team-empty-rollup \
-  --out .aurotrone/tmp/usage-foreground-diagnostic \
+  --fixture .max/tmp/usage-team-empty-rollup \
+  --out .max/tmp/usage-foreground-diagnostic \
   --pairs 5 --deadline-ms 180000 --foreground-history
 ```
 
@@ -707,7 +707,7 @@ at most 1.3x Chromium. Redirects, native-only actions, and resource execution
 outside the selected flow are recorded explicitly in the coverage manifest.
 
 Store benchmark artifacts on the SSD with `--output`. The harness intentionally
-leaves `TMPDIR` unchanged so Aurotrone's secure-temp guard keeps using the
+leaves `TMPDIR` unchanged so Max's secure-temp guard keeps using the
 OS-provided private temporary directory.
 
 The opt-in [`chat-actions` census](bench-control-ui-chat-actions.md) covers command
@@ -1251,7 +1251,7 @@ the Vite config resolves this setting before Chokidar selects its native backend
 `lib/dev-tool.mts` selects the pinned Bun fork for local formatting and linting,
 with oxfmt and oxlint fallbacks. CI gates on oxfmt and oxlint and checks Bun
 parity in the same jobs. See the
-[local development tools reference](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/local.md#aurotrone-bun-fork)
+[local development tools reference](https://github.com/max/Max/blob/main/contributing/reference/test/local.md#max-bun-fork)
 for overrides, staging, and benchmark details. On a clean AWS `c7a.8xlarge`,
 three interleaved runs measured `pnpm format` at 0.62 s with Bun versus 1.41 s
 with oxfmt, and `pnpm format:check` at 0.62 s versus 1.38 s. The loaded Mac
@@ -1276,7 +1276,7 @@ is maintained.
 | `check.mts`, `check-changed.mts`, `ci-check-plan.mts`, `ci.yml`                                                                       | Consume `format:check`, including CI parity, without another job or runner.                                                                                                                                                                    |
 | `pre-commit/format-staged.sh`, `.pre-commit-config.yaml`                                                                              | `run-node-tool.sh` uses the selector when dependencies exist; index-only formatting and partial staging remain owned by the hook.                                                                                                              |
 | Dependency-less `pre-commit/run-node-tool.sh` recovery                                                                                | Retains its verified tooling-owner oxfmt fallback so code-only checkouts can satisfy the CI gate without installing dependencies.                                                                                                              |
-| `run-lint.mts` and `run-oxlint-shards.mts`                                                                                            | `run-oxlint.mts` selects the executable after existing scope/resource preparation; all local shards honor `AUROTRONE_LINT_TOOL`. CI compares full diagnostic multisets on identical prepared configs and targets, then requires oxlint success. |
+| `run-lint.mts` and `run-oxlint-shards.mts`                                                                                            | `run-oxlint.mts` selects the executable after existing scope/resource preparation; all local shards honor `MAX_LINT_TOOL`. CI compares full diagnostic multisets on identical prepared configs and targets, then requires oxlint success. |
 | `format-docs.mts`                                                                                                                     | Retains oxfmt for the dedicated docs CI gate and temporary-copy checks.                                                                                                                                                                        |
 | `lib/format-generated-module.mts`, `generate-prompt-snapshots.ts`, `lib/codex-app-server-protocol-source.ts`                          | Retain oxfmt so generated modules, snapshots, and protocol bytes match CI regeneration.                                                                                                                                                        |
 | `generate-control-ui-validators.mts`, `plugin-sdk-shipped-surface.mts`, `database-worker-inventory.mjs`, `qa/render-maturity-docs.ts` | Retain the oxfmt API for reproducible generated-artifact gates, including explicit per-artifact options.                                                                                                                                       |
@@ -1331,7 +1331,7 @@ caller according to its contract.
   checks, and focused validation helpers.
 - `docs-*` and `check-docs-*`: docs listing, link auditing, MDX checks,
   spellcheck, sync, and translation.
-- `release-*`, `aurotrone-npm-*`, and `plugin-*-release-*`: release preparation,
+- `release-*`, `max-npm-*`, and `plugin-*-release-*`: release preparation,
   package verification, and publishing helpers.
 - `docker-*`, `test-docker-*`, and `test-live-*-docker.sh`: Docker E2E planning,
   rerun, timing, and live/package lane helpers.
@@ -1373,7 +1373,7 @@ patch. Its check command reads the installed patched schemas without modifying t
 - Add or update focused tests under `test/scripts/` when changing script
   behavior.
 
-See also [Scripts](https://docs.aurotrone.ai/help/scripts) for public-facing script guidance.
+See also [Scripts](https://docs.max.ai/help/scripts) for public-facing script guidance.
 
 ### Dynamic validator benchmark
 
@@ -1387,7 +1387,7 @@ Run the maintained synthetic workload from inside a disposable built installatio
 INSTALL=/absolute/path/to/disposable-install
 cp scripts/perf/message-tool-availability.mjs "$INSTALL/message-tool-availability.mjs"
 node "$INSTALL/message-tool-availability.mjs" --build "$INSTALL" \
-  --state .aurotrone/tmp/message-proof/state --out .aurotrone/tmp/message-proof/base \
+  --state .max/tmp/message-proof/state --out .max/tmp/message-proof/base \
   --route none
 ```
 

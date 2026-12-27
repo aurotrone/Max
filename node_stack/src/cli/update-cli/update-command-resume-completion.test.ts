@@ -14,8 +14,8 @@ import {
   seedInstalledPluginIndex,
 } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { runExec } from "../../process/exec.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../../state/max-state-worker-store.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { expectMissing } from "./update-boundary.test-support.js";
@@ -48,20 +48,20 @@ const localConfig = {
   plugins: { enabled: false },
 } as const;
 const deferredCompletions = () =>
-  executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
+  executeMaxStateWorker(captureMaxStateWorkerContext(), {
     type: "plugins.deferredMigrations.completions.read",
     input: undefined,
   });
 
 async function legacyResume(metadata?: boolean) {
-  vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
+  vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
   if (metadata !== undefined) {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", metadata ? "1" : undefined);
-    vi.stubEnv("AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR", undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", metadata ? "1" : undefined);
+    vi.stubEnv("MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR", undefined);
   }
-  vi.stubEnv("AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE", undefined);
+  vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   await writeScenario("resume", { runDoctorConfigFlow: true });
   await fs.rm(state.path("handoff.json"));
 }
@@ -70,7 +70,7 @@ describe("update completion ownership", () => {
   it.each([false, true])(
     "retires the settled model warning (other advisory=%s)",
     async (otherAdvisory) => {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
       const deferred = "Model retirement deferred until configured plugin installation converges.";
       const unrelated = "An unrelated Doctor advisory remains.";
       await state.writeConfig({
@@ -127,14 +127,14 @@ describe("update completion ownership", () => {
       const pending = {
         pluginId: "acpx",
         reason: "The installed plugin has not confirmed its saved data and settings.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
       };
       const swapWarning = formatDeferredPluginMigration(pending, {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
       });
       const finalPassWarning = formatDeferredPluginMigration(pending, {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
       });
       await recordDeferredPluginMigrations({ pending: [pending] });
       await writeScenario("repair", {
@@ -171,7 +171,7 @@ describe("update completion ownership", () => {
   );
 
   it("repair completes deferred migrations after unchanged plugin convergence", async () => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const pluginId = "repair-convergence";
     const pluginRoot = `extensions/${pluginId}`;
     const reason =
@@ -180,9 +180,9 @@ describe("update completion ownership", () => {
       name: pluginId,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
-    await state.writeJson(`${pluginRoot}/aurotrone.plugin.json`, {
+    await state.writeJson(`${pluginRoot}/max.plugin.json`, {
       id: pluginId,
       activation: { onStartup: true },
       doctorContract: { stateMigrations: [] },
@@ -208,7 +208,7 @@ describe("update completion ownership", () => {
       runDoctorConfigFlow: true,
       verifyRepairOwner: true,
       doctorWarningsByInvocation: [
-        [formatDeferredPluginMigration({ pluginId, reason, command: "aurotrone update repair" })],
+        [formatDeferredPluginMigration({ pluginId, reason, command: "max update repair" })],
         [],
       ],
     });
@@ -241,7 +241,7 @@ describe("update completion ownership", () => {
         await fs.rm(state.path("handoff.json"));
       }
       const resultPath = state.path("legacy-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
       mocks.plugins.mockImplementationOnce(async () => {
         expect(await events()).toEqual(
           parentOwnsCompletion ? [] : ["post-attempt", "post-acquired"],
@@ -297,7 +297,7 @@ describe("update completion ownership", () => {
         {
           reason: "doctor-advisory",
           message: beforeWarning.trim(),
-          guidance: ["Run `aurotrone doctor --fix` after repairing the plugin."],
+          guidance: ["Run `max doctor --fix` after repairing the plugin."],
         },
       ],
     });
@@ -378,7 +378,7 @@ describe("update completion ownership", () => {
       const saved = await readConfig();
       const firstEvents = await events();
       expect(firstEvents).toEqual(readyEvents);
-      expect(process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE).toBeUndefined();
+      expect(process.env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE).toBeUndefined();
 
       await invoke("resume");
 

@@ -141,8 +141,8 @@ export function MessageReactionPicker(props: {
     }
   };
   return (
-    <aurotrone-message-reaction-picker ref={(element) => (host = element)} class={props.class}>
-      <aurotrone-tooltip prop:content={props.summary ? "" : t("chat.reactions.add")}>
+    <max-message-reaction-picker ref={(element) => (host = element)} class={props.class}>
+      <max-tooltip prop:content={props.summary ? "" : t("chat.reactions.add")}>
         <button
           ref={(element) => {
             trigger = element;
@@ -178,7 +178,7 @@ export function MessageReactionPicker(props: {
         <Show when={props.summaryDetails}>
           <div slot="content">{props.summaryDetails}</div>
         </Show>
-      </aurotrone-tooltip>
+      </max-tooltip>
       <Show when={activated()}>
         <Popover
           lazy="while-open"
@@ -243,7 +243,7 @@ export function MessageReactionPicker(props: {
                     )}
                   </For>
                   <span class="divider" aria-hidden="true" />
-                  <aurotrone-tooltip prop:content={t("chat.reactions.more")}>
+                  <max-tooltip prop:content={t("chat.reactions.more")}>
                     <button
                       ref={(button) => {
                         paletteButtons[QUICK_REACTIONS.length] = button;
@@ -255,7 +255,7 @@ export function MessageReactionPicker(props: {
                     >
                       <Icon name="moreHorizontal" />
                     </button>
-                  </aurotrone-tooltip>
+                  </max-tooltip>
                 </div>
               }
             >
@@ -304,6 +304,6 @@ export function MessageReactionPicker(props: {
           </Show>
         </Popover>
       </Show>
-    </aurotrone-message-reaction-picker>
+    </max-message-reaction-picker>
   );
 }

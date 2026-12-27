@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test, vi } from "vitest";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
@@ -264,12 +264,12 @@ test("preserves session privacy, archive refusal, and reset delivery through RPC
 });
 
 test("sessions.list configuredAgentsOnly keeps configured-agent children and hides unrelated stores", async () => {
-  const rootStateDir = expectDefined(process.env.AUROTRONE_STATE_DIR, "AUROTRONE_STATE_DIR");
+  const rootStateDir = expectDefined(process.env.MAX_STATE_DIR, "MAX_STATE_DIR");
   const stateDir = path.join(rootStateDir, "configured-list-regression");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     testState.agentsConfig = { ownership: "explicit", entries: { ops: {} } };
     testState.agentConfig = { sessionStore: { agentId: "ops" } };
-    const configPath = expectDefined(process.env.AUROTRONE_CONFIG_PATH, "AUROTRONE_CONFIG_PATH");
+    const configPath = expectDefined(process.env.MAX_CONFIG_PATH, "MAX_CONFIG_PATH");
     const configJson = '{"acp":{"defaultAgent":"claude","allowedAgents":["gemini"]}}';
     await fs.writeFile(configPath, configJson, "utf-8");
     const agentsDir = path.join(stateDir, "agents");
@@ -368,7 +368,7 @@ test("write-scoped operators manage chat organization but not admin session sett
         openai: {
           api: "openai-responses",
           baseUrl: "https://openai.invalid/v1",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           models: [
             modelDefinition("gpt-test-a", {
               name: "A",

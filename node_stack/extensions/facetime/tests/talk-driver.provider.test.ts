@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { RealtimeVoicePlaybackItem } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { RealtimeVoicePlaybackItem } from "max/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "../../openai/api.js";
 import { resolveFaceTimeConfig } from "../src/config.js";
@@ -42,7 +42,7 @@ vi.mock("node:child_process", async (importOriginal) => {
     fork: unexpectedProcess,
   };
 });
-vi.mock("aurotrone/plugin-sdk/realtime-bootstrap-context", () => ({
+vi.mock("max/plugin-sdk/realtime-bootstrap-context", () => ({
   resolveRealtimeVoiceAgentContextInstructions: async () =>
     "Agent context: shared voice agent context.",
 }));
@@ -67,23 +67,23 @@ const providerMocks = await vi.hoisted(async () => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: providerMocks.FakeWebSocket,
 }));
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   isProviderAuthProfileConfigured: providerMocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: providerMocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: providerMocks.resolveProviderAuthProfileApiKeyMock,
 }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-http")>()),
   resolveProviderRequestHeaders: ({ defaultHeaders }: { defaultHeaders: Record<string, string> }) =>
     defaultHeaders,
 }));
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>()),
   resolveDebugProxySettings: vi.fn(),
   createDebugProxyWebSocketAgent: vi.fn(),
   captureWsEventAsync: vi.fn().mockResolvedValue(undefined),
@@ -167,7 +167,7 @@ describe("FaceTime realtime provider boundary", () => {
 
   it("connects using the selected agent's API-key profile", async () => {
     const agentDir = "/synthetic/agents/voice-owner";
-    const fullConfig: AurotroneConfig = {
+    const fullConfig: MaxConfig = {
       agents: {
         entries: {
           main: {},
@@ -179,7 +179,7 @@ describe("FaceTime realtime provider boundary", () => {
       (params: { agentDir?: string }) => params.agentDir === agentDir,
     );
     providerMocks.resolveProviderAuthProfileApiKeyMock.mockImplementation(
-      async (params: { cfg?: AurotroneConfig; agentDir?: string }) => {
+      async (params: { cfg?: MaxConfig; agentDir?: string }) => {
         if (params.cfg !== fullConfig || params.agentDir !== agentDir) {
           throw new Error("No API-key profile for the selected agent");
         }

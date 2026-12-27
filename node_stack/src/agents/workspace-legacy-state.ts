@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveLegacyStateDirs, resolveStateDir } from "../config/paths.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
@@ -24,10 +24,10 @@ import {
   normalizeWorkspaceIdentityPath,
 } from "./workspace-state-identity.js";
 
-export const LEGACY_WORKSPACE_STATE_CURRENT_FILENAME = "aurotrone-workspace-state.json";
+export const LEGACY_WORKSPACE_STATE_CURRENT_FILENAME = "max-workspace-state.json";
 export const LEGACY_WORKSPACE_ATTESTATION_DIRNAME = "workspace-attestations";
 const LEGACY_WORKSPACE_ATTESTATION_SUFFIX = ".attested";
-export const LEGACY_WORKSPACE_ATTESTATION_HEADER = "aurotrone-workspace-attestation:v1";
+export const LEGACY_WORKSPACE_ATTESTATION_HEADER = "max-workspace-attestation:v1";
 export const LEGACY_WORKSPACE_ATTESTATION_MAX_BYTES = 2048;
 export const WORKSPACE_DOCTOR_CLAIM_SUFFIX = ".doctor-importing";
 
@@ -226,12 +226,12 @@ function workspaceMigrationError(
     "legacy-workspace",
     operation === "doctor"
       ? blockedByStepId
-        ? `Legacy workspace setup at ${blockedPaths.join(", ")} was not imported because migration step "${blockedByStepId}" refused; resolve that refusal, then rerun ${formatCliCommand("aurotrone doctor --fix", env)}.`
+        ? `Legacy workspace setup at ${blockedPaths.join(", ")} was not imported because migration step "${blockedByStepId}" refused; resolve that refusal, then rerun ${formatCliCommand("max doctor --fix", env)}.`
         : formatDoctorStateRepairFailure(
             `Legacy workspace setup state requires migration at ${blockedPaths.join(", ")}`,
             "Stop the Gateway, then restore the retained setup file or claim from a verified backup.",
           )
-      : `Run ${formatCliCommand("aurotrone doctor --fix", env)}. Legacy workspace setup state requires migration for ${blockedPaths.join(", ")}.`,
+      : `Run ${formatCliCommand("max doctor --fix", env)}. Legacy workspace setup state requires migration for ${blockedPaths.join(", ")}.`,
   );
 }
 
@@ -324,7 +324,7 @@ function resetLegacyWorkspaceStateCheckForTest(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.workspaceLegacyStateTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.workspaceLegacyStateTestApi")] =
     { resetLegacyWorkspaceStateCheckForTest };
 }
 

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { initializeGlobalHookRunner, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { initializeGlobalHookRunner, registerInternalHook } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
@@ -278,7 +278,7 @@ it("delivers fresh prompt-hook parent context on the same protected thread", asy
       expect(received[index]?.split(hookContext)).toHaveLength(3);
       expect(received[index]).not.toContain("<available_skills>");
       expect(received[index]).toMatch(
-        /Native model-owned policy[\s\S]*Aurotrone plugin-injected system context\./,
+        /Native model-owned policy[\s\S]*Max plugin-injected system context\./,
       );
     }
     expect(received[1]).not.toContain("Synthetic first-turn recall");
@@ -472,7 +472,7 @@ it.each([
       expect(tool).toMatchObject({
         isError: false,
         content: [{ type: "text", text: expect.stringContaining("still running") }],
-        __aurotrone: { toolOutput: { outcome: "unknown" } },
+        __max: { toolOutput: { outcome: "unknown" } },
       });
       expect(JSON.stringify(tool)).toContain("52627");
       const unsubscribe = { method: "thread/unsubscribe", params: { threadId: "thread-1" } };

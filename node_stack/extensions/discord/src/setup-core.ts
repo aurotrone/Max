@@ -1,7 +1,7 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { resolveBasicAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
-import type { DiscordGuildEntry, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { resolveBasicAllowFromEntries } from "max/plugin-sdk/allow-from";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
+import type { DiscordGuildEntry, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   type ChannelSetupWizard,
   createAccountScopedAllowFromSection,
@@ -17,9 +17,9 @@ import {
   resolveSetupAccountId,
   splitSetupEntries,
   type WizardPrompter,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultDiscordAccountId, resolveDiscordAccountAllowFrom } from "./accounts.js";
 import { resolveDiscordChannelAllowlist } from "./resolve-channels.js";
 import { resolveDiscordUserAllowlist } from "./resolve-users.js";
@@ -67,10 +67,10 @@ type DiscordSetupAllowlistResolution = {
 };
 
 function setDiscordGuildChannelAllowlist(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   resolved: unknown,
-): AurotroneConfig {
+): MaxConfig {
   const entries = Array.isArray(resolved)
     ? resolved.flatMap((entry): DiscordGuildChannelAllowlistEntry[] => {
         if (!entry || typeof entry !== "object") {
@@ -122,10 +122,10 @@ function parseDiscordAllowFromId(value: string): string | null {
 }
 
 async function promptDiscordAllowFrom(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: WizardPrompter;
   accountId?: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const accountId = resolveSetupAccountId({
     accountId: params.accountId,
     defaultAccountId: resolveDefaultDiscordAccountId(params.cfg),
@@ -265,5 +265,5 @@ export const discordSetupWizard: ChannelSetupWizard = {
       }),
   }),
   dmPolicy: discordDmPolicy,
-  disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
+  disable: (cfg: MaxConfig) => setSetupChannelEnabled(cfg, channel, false),
 };

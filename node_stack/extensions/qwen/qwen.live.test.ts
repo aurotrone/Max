@@ -1,7 +1,7 @@
-import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { buildOpenAICompatibleLiveModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { streamSimple, type Context, type Model } from "max/plugin-sdk/llm";
+import { buildOpenAICompatibleLiveModelProviderConfig } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { beforeAll, describe, expect, it } from "vitest";
 import {

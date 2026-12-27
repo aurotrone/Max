@@ -1,6 +1,6 @@
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 
 export function transcriptScope(env: NodeJS.ProcessEnv, sessionId: string, storePath: string) {
   return { agentId: "main", env, sessionId, sessionKey: `agent:main:${sessionId}`, storePath };
@@ -9,13 +9,13 @@ export function transcriptScope(env: NodeJS.ProcessEnv, sessionId: string, store
 export function withTranscriptDatabase<T>(
   sessionId: string,
   run: (fixture: {
-    state: AurotroneTestState;
-    database: ReturnType<typeof openAurotroneAgentDatabase>;
+    state: MaxTestState;
+    database: ReturnType<typeof openMaxAgentDatabase>;
     scope: ReturnType<typeof transcriptScope>;
   }) => Promise<T>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  return withMaxTestState({ scenario: "minimal" }, (state) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     return run({ state, database, scope: transcriptScope(state.env, sessionId, database.path) });
   });
 }

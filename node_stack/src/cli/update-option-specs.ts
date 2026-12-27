@@ -1,5 +1,5 @@
 export const UPDATE_FULL_INTEGRITY_HELP =
-  "Prepared updates cannot run full migration checks; after switching to dev, use aurotrone doctor --fix --full-integrity-check for remaining migrations";
+  "Prepared updates cannot run full migration checks; after switching to dev, use max doctor --fix --full-integrity-check for remaining migrations";
 export const UPDATE_OPTION_SPECS: readonly [
   flags: string,
   description: string,

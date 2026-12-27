@@ -23,13 +23,13 @@ afterEach(clearPluginMetadataLifecycleCaches);
 const tempDirs = useStateDatabaseTempDirs();
 
 function createFixture() {
-  const stateDir = tempDirs.make("aurotrone-provider-compat-index-");
+  const stateDir = tempDirs.make("max-provider-compat-index-");
   const pluginDir = path.join(stateDir, PLUGIN_ID);
   fs.mkdirSync(pluginDir, { recursive: true });
   const write = (file: string, text: string) => fs.writeFileSync(path.join(pluginDir, file), text);
   write("index.ts", "throw new Error('metadata must not load runtime');\n");
   write(
-    "aurotrone.plugin.json",
+    "max.plugin.json",
     JSON.stringify({
       id: PLUGIN_ID,
       enabledByDefault: true,
@@ -44,8 +44,8 @@ function createFixture() {
     origin: "bundled",
   };
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_STATE_DIR: stateDir,
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
   };
   return {
@@ -67,8 +67,8 @@ it("keeps host eligibility separate while sharing a captured discovery generatio
   fs.writeFileSync(
     path.join(candidate.rootDir, "package.json"),
     JSON.stringify({
-      name: "@aurotrone/contract-provider",
-      aurotrone: { extensions: ["./index.ts"], install: { minHostVersion: ">=2099.1.1" } },
+      name: "@max/contract-provider",
+      max: { extensions: ["./index.ts"], install: { minHostVersion: ">=2099.1.1" } },
     }),
   );
   const config = captureRuntimeConfig({ plugins: { load: { paths: [candidate.rootDir] } } });
@@ -81,7 +81,7 @@ it("keeps host eligibility separate while sharing a captured discovery generatio
     ] as const) {
       const index = loadInstalledPluginIndex({
         config,
-        env: { ...env, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_VERSION: version },
+        env: { ...env, MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_VERSION: version },
       });
       expect(index.plugins.map((plugin) => plugin.pluginId)).toEqual(expected);
     }
@@ -126,7 +126,7 @@ it("owns passthrough install metadata before freezing a shared inventory", async
   withPluginCache(cache, () => {
     const snapshot = loadPluginMetadataSnapshot({
       config,
-      env: { ...env, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { ...env, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       installRecords,
     });
     metadata.note = "edited by caller";

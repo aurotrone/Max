@@ -6,7 +6,7 @@ import { recordPersistedContextEngineQuarantine } from "../context-engine/quaran
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as pluginStateWorker from "../plugin-state/plugin-state-worker-client.js";
 import * as pluginRuntime from "../plugins/runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   clearInstanceBindingProbeCoordinators,
   INSTANCE_BINDING_PROBE_METHOD,
@@ -78,12 +78,12 @@ it.each([false, true])(
   { timeout: 600_000 },
   async (publicationThrows) => {
     const { coordinator } = await prepareInstanceBindingFixture(
-      tempDirs.make("aurotrone-activation-health-"),
+      tempDirs.make("max-activation-health-"),
     );
     const engineId = "gateway-activation-health";
     coordinator.contextEngineId = engineId;
     await quarantine(engineId);
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     expect(readPersistedCount(databasePath, engineId)).toEqual({ count: 1 });
     const reached = createDeferred();
     const release = createDeferred();
@@ -138,7 +138,7 @@ it.each([false, true])(
         observer.mockRestore();
         kernelSpy.mockRestore();
         clearInstanceBindingProbeCoordinators();
-        delete process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+        delete process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
       }
     }
   },
@@ -149,7 +149,7 @@ it.each([false, true])(
   { timeout: 600_000 },
   async (publicationRefuses) => {
     const { coordinator } = await prepareInstanceBindingFixture(
-      tempDirs.make("aurotrone-reload-health-"),
+      tempDirs.make("max-reload-health-"),
     );
     const engineId = "gateway-reload-health";
     coordinator.contextEngineId = engineId;
@@ -168,7 +168,7 @@ it.each([false, true])(
       await maintenance.settled;
       socket = await connectWebchatClient({ port: started.port, scopes: ["operator.admin"] });
       await quarantine(engineId);
-      const databasePath = resolveAurotroneStateSqlitePath();
+      const databasePath = resolveMaxStateSqlitePath();
       expect(readPersistedCount(databasePath, engineId)).toEqual({ count: 1 });
       if (publicationRefuses) {
         commit = vi

@@ -30,12 +30,12 @@ For durable admitted turns, a context engine must:
 2. Implement `commitTurn(...)` as an atomic write keyed by `advancementKey` that has
    no additional effect when repeated.
 
-Aurotrone supplies only the accepted turn, from its user entry through its terminal
+Max supplies only the accepted turn, from its user entry through its terminal
 entry. Use `readSessionTranscriptVisibleMessageDelta(...)` from
-`aurotrone/plugin-sdk/context-engine-transcript-runtime` to bootstrap or rebuild earlier
+`max/plugin-sdk/context-engine-transcript-runtime` to bootstrap or rebuild earlier
 history (see
 [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor)).
-Without the full contract, Aurotrone uses the legacy context path for that turn and its
+Without the full contract, Max uses the legacy context path for that turn and its
 retries.
 
 ## Memory embedding adapters
@@ -51,7 +51,7 @@ separate memory-only registry.
 | `runtime`                            | Host search support. Optional, for example when the plugin uses its own hooks.                                                                                                         |
 | `runtime.authorizeSearchHits(...)`   | Required to return session-transcript hits; without it they are withheld. Receives the requesting agent, session key, and sandbox state. Return only hits the requester may see.       |
 | `runtime.searchForCli(...)`          | Memory Core's handler for Gateway-routed CLI searches.                                                                                                                                 |
-| `publicArtifacts.listArtifacts(...)` | Host-managed exports. Companion plugins read them with `listActiveMemoryPublicArtifacts(...)` from `aurotrone/plugin-sdk/memory-host-core`, never from another plugin's private layout. |
+| `publicArtifacts.listArtifacts(...)` | Host-managed exports. Companion plugins read them with `listActiveMemoryPublicArtifacts(...)` from `max/plugin-sdk/memory-host-core`, never from another plugin's private layout. |
 
 In `authorizeSearchHits`, when the host sets `trustedAgentScope` (a host or operator
 caller without a session), return that agent's own session hits only. When it passes
@@ -95,7 +95,7 @@ A tools-arm flush runs in a detached internal session with the source turn's
 skipped with a debug log. The turn has `senderIsOwner: false`, so authorize through the
 supplied audience and its current-authority check.
 
-`AurotronePluginToolContext` then includes `memoryFlush: { flushId: string }`. Retries
+`MaxPluginToolContext` then includes `memoryFlush: { flushId: string }`. Retries
 within one compaction cycle share an ID; a later cycle, or a session reset, gets a new
 one. Combine it with your mutation's identity to deduplicate retries. It grants no
 authority.
@@ -116,7 +116,7 @@ organization, and maintenance. The file-shaped `MemoryPluginRuntime` contract st
 Derive provider types from the public `MemoryPluginCapability`:
 
 ```ts
-import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
+import type { MemoryPluginCapability } from "max/plugin-sdk/memory-host-core";
 
 type MemoryProviderRuntime = NonNullable<MemoryPluginCapability["providerRuntime"]>;
 type MemoryProviderOpenResult = Awaited<ReturnType<MemoryProviderRuntime["open"]>>;
@@ -196,7 +196,7 @@ before releasing data.
 
 ### Memory audience
 
-Aurotrone resolves the audience from trusted turn facts and session lineage:
+Max resolves the audience from trusted turn facts and session lineage:
 
 ```ts
 type MemoryAudience =
@@ -210,19 +210,19 @@ type MemoryAudience =
 | Direct turn from another sender; group, channel, or thread turn | `conversation` for the durable root session                                                                                       |
 | Spawned child, same agent                                       | The root's audience, while every recorded parent still exists and was not recreated or reassigned                                 |
 | Spawned child, another agent                                    | `owner-private` for its own agent, only if the spawn was owner-attributed and the root is the owner's direct chat; otherwise none |
-| `aurotrone agent exec`                                           | `owner-private`                                                                                                                   |
+| `max agent exec`                                           | `owner-private`                                                                                                                   |
 | Missing, malformed, cyclic, or stale lineage; unknown chat type | None                                                                                                                              |
 
 The Gateway logs each denial as `memory_audience_denied` with the session key and reason.
 
 Sessions need a durable chat type to get an audience. Operator-created root sessions record
 `direct`. Sessions first created by the Gateway `agent` method, such as
-`aurotrone agent --session-id <id>` or a main session used only that way, have none and log
+`max agent --session-id <id>` or a main session used only that way, have none and log
 `root session <key> has no durable chat type`. To fix that:
 
 - Create a standalone root with `sessions.create`, or send a message turn in the session,
   which records the chat type.
-- Run `aurotrone doctor --fix` for older dashboard chats grouped under their agent's main
+- Run `max doctor --fix` for older dashboard chats grouped under their agent's main
   session. Dashboard roots created under another `dmScope` are left unchanged; create a new
   session instead.
 
@@ -318,12 +318,12 @@ const providerRuntime: MemoryProviderRuntime = {
 - When the caller has no [memory audience](#memory-audience), an audience-scoped backend returns no
   private or conversation memory. Report it with `warning` and `coverage: "partial"`.
 - `memoryBackend` has no effect on the slot owner, when `plugins.slots.memory` is `"none"`, or on a
-  non-memory plugin; config validation warns. `aurotrone plugins enable <id>` selects the memory slot
+  non-memory plugin; config validation warns. `max plugins enable <id>` selects the memory slot
   and does not set `memoryBackend`.
 
 ## Memory host event diagnostics
 
-`readMemoryHostEventRecords` from `aurotrone/plugin-sdk/memory-host-events` accepts an optional `type`
+`readMemoryHostEventRecords` from `max/plugin-sdk/memory-host-events` accepts an optional `type`
 filter, applied before `limit`. For example, `type: "memory.recall.recorded"` with `limit: 1` returns
 the latest recall event.
 

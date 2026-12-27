@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, resetConfigRuntimeState } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { RuntimeEnv } from "../../runtime.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import type { OnboardOptions } from "../onboard-types.js";
 
 const mocks = vi.hoisted(() => ({
@@ -26,7 +26,7 @@ vi.mock("../../config/logging.js", async (importOriginal) => ({
 
 vi.mock("../onboard-helpers.js", () => ({
   DEFAULT_WORKSPACE: "/tmp/default-workspace",
-  applyWizardMetadata: (config: AurotroneConfig) => config,
+  applyWizardMetadata: (config: MaxConfig) => config,
   ensureWorkspaceAndSessions: mocks.ensureWorkspaceAndSessions,
   resolveLocalControlUiProbeLinks: vi.fn(),
   waitForGatewayReachable: vi.fn(),
@@ -55,8 +55,8 @@ import { runNonInteractiveSetup } from "../onboard-non-interactive.js";
 import { runNonInteractiveLocalSetup } from "./local.js";
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
 });
 
@@ -72,7 +72,7 @@ const localOptions = {
 
 function runLocal(
   opts: Partial<OnboardOptions>,
-  baseConfig: AurotroneConfig = {},
+  baseConfig: MaxConfig = {},
   sourceConfigBeforeMigrations = baseConfig,
 ) {
   return runNonInteractiveLocalSetup({
@@ -102,10 +102,10 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.applyAuthChoice.mockImplementation(
-      async ({ nextConfig }: { nextConfig: AurotroneConfig }) => nextConfig,
+      async ({ nextConfig }: { nextConfig: MaxConfig }) => nextConfig,
     );
     mocks.applyGatewayConfig.mockImplementation(
-      ({ nextConfig }: { nextConfig: AurotroneConfig }) => ({
+      ({ nextConfig }: { nextConfig: MaxConfig }) => ({
         nextConfig,
         port: 18789,
         bind: "loopback",
@@ -115,9 +115,9 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
     );
     mocks.commitConfig
       .mockReset()
-      .mockImplementation(async ({ nextConfig }: { nextConfig: AurotroneConfig }) => nextConfig);
+      .mockImplementation(async ({ nextConfig }: { nextConfig: MaxConfig }) => nextConfig);
     mocks.ensureOnboardingAgent.mockImplementation(
-      async ({ config }: { config: AurotroneConfig }) => ({
+      async ({ config }: { config: MaxConfig }) => ({
         config,
         agentId: "ops",
         bootstrapPending: false,
@@ -127,7 +127,7 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
   });
 
   it.each([
-    [".aurotrone", undefined, false, "/tmp/default-workspace"],
+    [".max", undefined, false, "/tmp/default-workspace"],
     ["scratch-state", "explicit-workspace", false, "explicit-workspace"],
     ["scratch-state", "   ", false, "scratch-state/workspace"],
     ["scratch-state", undefined, true, "scratch-state/workspace"],
@@ -157,9 +157,9 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
         },
         {
           env: {
-            AUROTRONE_HOME: (home) => home,
-            AUROTRONE_STATE_DIR: (home) => path.join(home, stateDir),
-            AUROTRONE_WORKSPACE_DIR: (home) =>
+            MAX_HOME: (home) => home,
+            MAX_STATE_DIR: (home) => path.join(home, stateDir),
+            MAX_WORKSPACE_DIR: (home) =>
               envWorkspace?.trim() ? path.join(home, envWorkspace) : envWorkspace,
           },
         },
@@ -176,7 +176,7 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
     "records saved $saved and requested $requested skills manager as $expected",
     ({ saved, requested, expected, skipSkills }) =>
       withTempHome(async () => {
-        const baseConfig: AurotroneConfig = {
+        const baseConfig: MaxConfig = {
           agents: { entries: { ops: {} } },
           skills: { install: { nodeManager: saved, preferBrew: false } },
         };
@@ -259,8 +259,8 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
         await vi.importActual<typeof import("./config-write.js")>("./config-write.js");
       return withTempHome(async (rawHome) => {
         const home = await fs.realpath(rawHome);
-        const configDir = path.join(home, ".aurotrone");
-        const configPath = path.join(configDir, "aurotrone.json");
+        const configDir = path.join(home, ".max");
+        const configPath = path.join(configDir, "max.json");
         const workspace = path.join(home, "workspace");
         const agentId = existing ? "robby" : "main";
         await fs.rm(path.join(configDir, "agents"), { recursive: true });
@@ -273,14 +273,14 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
         }
         resetConfigRuntimeState();
         let foreignRaw: string | undefined;
-        const withModel = (config: AurotroneConfig, primary: string): AurotroneConfig => ({
+        const withModel = (config: MaxConfig, primary: string): MaxConfig => ({
           ...config,
           agents: {
             ...config.agents,
             defaults: { ...config.agents?.defaults, model: { primary } },
           },
         });
-        const writeForeignConfig = async (config: AurotroneConfig) => {
+        const writeForeignConfig = async (config: MaxConfig) => {
           foreignRaw = JSON.stringify(withModel(config, "fixture/foreign"));
           await fs.writeFile(configPath, foreignRaw);
         };
@@ -359,7 +359,7 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
       await vi.importActual<typeof import("./config-write.js")>("./config-write.js");
     return withTempHome(async (rawHome) => {
       const home = await fs.realpath(rawHome);
-      const configDir = path.join(home, ".aurotrone");
+      const configDir = path.join(home, ".max");
       const workspace = path.join(home, "team-workspaces");
       await fs.rm(path.join(configDir, "agents"), { recursive: true });
       resetConfigRuntimeState();

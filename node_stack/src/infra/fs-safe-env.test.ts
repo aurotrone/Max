@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { clearFsSafeEnvFallback, fsSafeEnvInput, normalizeFsSafeNativeEnv } from "./fs-safe-env.js";
 
 describe("deprecated fs-safe environment modes", () => {
-  it.each(["FS_SAFE_PYTHON_MODE", "AUROTRONE_FS_SAFE_PYTHON_MODE"])(
+  it.each(["FS_SAFE_PYTHON_MODE", "MAX_FS_SAFE_PYTHON_MODE"])(
     "preserves raw %s values and retires its derived fallback",
     (key) => {
       const env: NodeJS.ProcessEnv = { [key]: " Required " };
       normalizeFsSafeNativeEnv(env);
-      expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe(" Required ");
+      expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe(" Required ");
       expect(fsSafeEnvInput(env)).toEqual({ [key]: " Required " });
       delete env[key];
       normalizeFsSafeNativeEnv(env);
@@ -15,7 +15,7 @@ describe("deprecated fs-safe environment modes", () => {
     },
   );
 
-  it.each(["FS_SAFE_NATIVE_MODE", "AUROTRONE_FS_SAFE_NATIVE_MODE"])(
+  it.each(["FS_SAFE_NATIVE_MODE", "MAX_FS_SAFE_NATIVE_MODE"])(
     "matches fs-safe's exact native mode normalization in %s",
     (key) => {
       for (const value of [
@@ -36,40 +36,40 @@ describe("deprecated fs-safe environment modes", () => {
       }
       const env: NodeJS.ProcessEnv = { [key]: "fal\u017fe", FS_SAFE_PYTHON_MODE: "require" };
       normalizeFsSafeNativeEnv(env);
-      expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("require");
+      expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("require");
     },
   );
 
   it.each(["", "invalid", "off"])("keeps first-defined legacy precedence for %j", (value) => {
     const env: NodeJS.ProcessEnv = {
       FS_SAFE_PYTHON_MODE: value,
-      AUROTRONE_FS_SAFE_PYTHON_MODE: "require",
+      MAX_FS_SAFE_PYTHON_MODE: "require",
     };
     normalizeFsSafeNativeEnv(env);
-    expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe(value);
+    expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe(value);
   });
 
   it.each([undefined, "invalid"])(
     "restores an existing native input %j when the legacy fallback disappears",
     (previous) => {
       const env: NodeJS.ProcessEnv = {
-        AUROTRONE_FS_SAFE_NATIVE_MODE: previous,
+        MAX_FS_SAFE_NATIVE_MODE: previous,
         FS_SAFE_PYTHON_MODE: "off",
       };
       normalizeFsSafeNativeEnv(env);
-      expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("off");
+      expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("off");
       delete env.FS_SAFE_PYTHON_MODE;
       normalizeFsSafeNativeEnv(env);
-      expect(env).toStrictEqual({ AUROTRONE_FS_SAFE_NATIVE_MODE: previous });
+      expect(env).toStrictEqual({ MAX_FS_SAFE_NATIVE_MODE: previous });
     },
   );
 
   it("keeps case-sensitive environment slots distinct when deriving a native mode", () => {
-    const input = { aurotrone_fs_safe_native_mode: "invalid", FS_SAFE_PYTHON_MODE: "require" };
+    const input = { max_fs_safe_native_mode: "invalid", FS_SAFE_PYTHON_MODE: "require" };
     const env: NodeJS.ProcessEnv = { ...input };
     normalizeFsSafeNativeEnv(env);
-    expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("require");
-    expect(env.aurotrone_fs_safe_native_mode).toBe("invalid");
+    expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("require");
+    expect(env.max_fs_safe_native_mode).toBe("invalid");
     expect(fsSafeEnvInput(env)).toStrictEqual(input);
     clearFsSafeEnvFallback(env);
     expect(env).toStrictEqual(input);
@@ -78,9 +78,9 @@ describe("deprecated fs-safe environment modes", () => {
   it("preserves a later real native write while retiring old fallback provenance", () => {
     const env: NodeJS.ProcessEnv = { FS_SAFE_PYTHON_MODE: "require" };
     normalizeFsSafeNativeEnv(env);
-    env.AUROTRONE_FS_SAFE_NATIVE_MODE = "off";
+    env.MAX_FS_SAFE_NATIVE_MODE = "off";
     clearFsSafeEnvFallback(env);
-    expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("off");
+    expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("off");
     normalizeFsSafeNativeEnv(env);
     expect(fsSafeEnvInput(env)).toBe(env);
   });

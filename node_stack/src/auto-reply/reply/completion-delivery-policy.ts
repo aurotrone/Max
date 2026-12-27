@@ -1,6 +1,6 @@
 import { normalizeChatType, type ChatType } from "../../channels/chat-type.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { deriveSessionChatTypeFromKey } from "../../sessions/session-chat-type-shared.js";
 import { sessionDeliveryOrigin } from "../../utils/delivery-context.read.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
@@ -45,7 +45,7 @@ function resolveCompletionChatType(params: {
 
 export function completionRequiresMessageToolDelivery(
   params: Parameters<typeof resolveCompletionChatType>[0] & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
   },
 ): boolean {
   return (

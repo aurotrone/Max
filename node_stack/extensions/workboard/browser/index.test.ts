@@ -1,12 +1,12 @@
 import "./test/dom.setup.ts";
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import type {
   ControlUiAccessory,
   ControlUiNavigationItem,
   ControlUiPage,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import workboardPlugin from "./index.ts";
 import { createGatewaySession, createWorkboardCard } from "./lib/workboard/test/index-helpers.ts";

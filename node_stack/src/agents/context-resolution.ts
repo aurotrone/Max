@@ -2,18 +2,18 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   supportsClaude1MContext,
-} from "@aurotrone/llm-core";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/llm-core";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeConfiguredProviderCatalogModelId,
   stripSelfProviderModelPrefix,
-} from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/model-catalog-core/provider-model-id-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   createConfiguredProviderModelResolver,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   lookupCachedContextTokens as lookupContextTokens,
   lookupCachedContextWindow as lookupContextWindow,
@@ -31,7 +31,7 @@ export type ModelsConfig = {
 };
 
 export type ContextTokenResolutionParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider?: string;
   modelProvider?: string;
   model?: string;
@@ -77,7 +77,7 @@ function resolveProviderModelRef(params: {
 }
 
 function resolveConfiguredProviderModel(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
   model: string,
 ): ConfigModelEntry | undefined {
@@ -90,7 +90,7 @@ function resolveConfiguredProviderModel(
 }
 
 function resolveConfiguredRuntimeModel(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
   modelProvider: string | undefined,
   model: string,

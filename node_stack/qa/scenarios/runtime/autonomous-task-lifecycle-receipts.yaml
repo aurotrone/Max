@@ -33,7 +33,7 @@ scenario:
   execution:
     kind: script
     path: test/e2e/qa-lab/runtime/autonomous-task-lifecycle-receipts.ts
-    summary: Requires a current private-QA dist build (AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build). Starts an ephemeral Gateway and mock provider from that build, proves pre-admission suppression and admitted mapped webhook identity/privacy, runs cron receipts and agent execution, replaces the Gateway, and compares persisted contexts and inspection output.
+    summary: Requires a current private-QA dist build (MAX_BUILD_PRIVATE_QA=1 pnpm build). Starts an ephemeral Gateway and mock provider from that build, proves pre-admission suppression and admitted mapped webhook identity/privacy, runs cron receipts and agent execution, replaces the Gateway, and compares persisted contexts and inspection output.
     args:
       - --artifact-base
       - ${outputDir}

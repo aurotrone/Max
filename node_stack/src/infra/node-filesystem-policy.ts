@@ -10,12 +10,12 @@ export function captureNodeTrustedWritableAncestors(): readonly string[] | undef
   if (nodeFilesystemPolicy) {
     return nodeFilesystemPolicy.trustedWritableAncestors;
   }
-  const raw = process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS;
-  delete process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS;
+  const raw = process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS;
+  delete process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS;
   let trustedWritableAncestors: readonly string[] | undefined;
   if (raw !== undefined) {
     const invalidPolicy =
-      "AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS must be a JSON array of canonical absolute paths";
+      "MAX_NODE_TRUSTED_WRITABLE_ANCESTORS must be a JSON array of canonical absolute paths";
     try {
       const value: unknown = JSON.parse(raw);
       const fs = process.getBuiltinModule("fs");

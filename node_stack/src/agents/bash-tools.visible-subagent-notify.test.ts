@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { acknowledgeInternalToolResult } from "../../packages/agent-core/src/internal-hooks.js";
 import type { dispatchInboundMessageWithRoutedChannelDispatcher } from "../auto-reply/dispatch.js";
 import { enqueueSessionEventForHost as enqueueSessionEvent } from "../auto-reply/reply/session-event-handoff.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   setRuntimeConfigSnapshot,
   clearRuntimeConfigSnapshot,
@@ -16,9 +16,9 @@ import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createReplyOperation } from "../sessions/session-controller.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { getFinishedSession, waitForExecScope } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -53,9 +53,9 @@ vi.mock("../auto-reply/reply/session-event-handoff.js", async (importOriginal) =
 });
 
 const RUN_ID = "visible-exec-channel-fixture";
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "exec-visible-owner-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "exec-visible-owner-" });
   vi.mocked(enqueueSessionEvent).mockClear();
   sendTextMock.mockClear();
   const plugin = createOutboundTestPlugin({
@@ -107,7 +107,7 @@ it.skipIf(process.platform === "win32").each([
     const notified = !child || visibleSpawn;
     const tmpDir = state.root;
     const storePath = path.join(state.sessionsDir(), "sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: tmpDir } },
       channels: { telegram: { allowFrom: ["*"] } },
       session: { store: storePath },

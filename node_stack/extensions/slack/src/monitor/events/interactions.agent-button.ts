@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveSlackReplyToMode } from "../../account-reply-mode.js";
 import { resolveSlackAccount } from "../../accounts.js";
 import { resolveSlackChannelConfig } from "../channel-config.js";

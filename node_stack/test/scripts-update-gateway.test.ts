@@ -44,7 +44,7 @@ function writeShim(name: string, body: string) {
 
 function runUpdater(overrides: Record<string, string> = {}) {
   const env = { ...process.env, ...overrides };
-  for (const name of ["AUROTRONE_UPDATE_RESTART_CMD", "AUROTRONE_UPDATE_STOP_CMD"]) {
+  for (const name of ["MAX_UPDATE_RESTART_CMD", "MAX_UPDATE_STOP_CMD"]) {
     if (!Object.hasOwn(overrides, name)) {
       delete env[name];
     }
@@ -70,7 +70,7 @@ const calls = () =>
     : [];
 
 beforeEach(() => {
-  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-gateway-"));
+  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "max-update-gateway-"));
   workdir = path.join(scratch, "checkout");
   shimDir = path.join(scratch, "bin");
   invocationLog = path.join(scratch, "calls");
@@ -106,10 +106,10 @@ process.exitCode = await runUpdateGatewayBuild(...process.argv.slice(2));
     fs.writeFileSync(
       path.join(seed, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.1",
         packageManager: "pnpm@12.4.0",
-        aurotrone: { updateAdmissionProtocol: 1 },
+        max: { updateAdmissionProtocol: 1 },
       }),
     );
     fs.writeFileSync(
@@ -145,18 +145,18 @@ fs.writeFileSync('dist/marker', process.argv[2] || 'new');
       "pnpm",
       'if [ "$1" = --version ]; then echo 12.4.0; exit 0; fi\necho "pnpm $*" >> "$UPDATE_TEST_LOG"',
     );
-    writeShim("aurotrone", 'echo "aurotrone $*" >> "$UPDATE_TEST_LOG"');
+    writeShim("max", 'echo "max $*" >> "$UPDATE_TEST_LOG"');
   });
 
   it.each([
-    ["stop only", { AUROTRONE_UPDATE_STOP_CMD: "custom-stop" }],
+    ["stop only", { MAX_UPDATE_STOP_CMD: "custom-stop" }],
     [
       "blank stop",
-      { AUROTRONE_UPDATE_STOP_CMD: " \t\n", AUROTRONE_UPDATE_RESTART_CMD: "custom-restart" },
+      { MAX_UPDATE_STOP_CMD: " \t\n", MAX_UPDATE_RESTART_CMD: "custom-restart" },
     ],
     [
       "manual with automatic stop",
-      { AUROTRONE_UPDATE_STOP_CMD: "custom-stop", AUROTRONE_UPDATE_RESTART_CMD: "" },
+      { MAX_UPDATE_STOP_CMD: "custom-stop", MAX_UPDATE_RESTART_CMD: "" },
     ],
   ] satisfies Array<[string, Record<string, string>]>)(
     "rejects %s before effects",
@@ -195,8 +195,8 @@ fs.writeFileSync('dist/marker', process.argv[2] || 'new');
     writeShim("refuse-stop", 'echo stop-refused >> "$UPDATE_TEST_LOG"\nexit 23');
     writeShim("restart-proof", 'echo unexpected-restart >> "$UPDATE_TEST_LOG"');
     const result = runUpdater({
-      AUROTRONE_UPDATE_STOP_CMD: "refuse-stop",
-      AUROTRONE_UPDATE_RESTART_CMD: "restart-proof",
+      MAX_UPDATE_STOP_CMD: "refuse-stop",
+      MAX_UPDATE_RESTART_CMD: "restart-proof",
       ...overrides,
     });
     return { result, original, dependency };
@@ -430,7 +430,7 @@ process.exitCode = await runUpdateGatewayBuild(...process.argv.slice(2));
         `
 const fs = require('node:fs');
 const path = require('node:path');
-const names = fs.readdirSync('.').filter(name => name.startsWith('dist.aurotrone-update-'));
+const names = fs.readdirSync('.').filter(name => name.startsWith('dist.max-update-'));
 if (names.length !== 1) throw new Error('Expected exactly one owned staged dist');
 fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({head:'invalid'}));
 `,
@@ -449,8 +449,8 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         );
       }
       const { result, original, dependency } = runRefusedSourceUpdate([], {
-        AUROTRONE_UPDATE_STOP_CMD: "stop-ok",
-        AUROTRONE_UPDATE_RESTART_CMD: "restart-observe",
+        MAX_UPDATE_STOP_CMD: "stop-ok",
+        MAX_UPDATE_RESTART_CMD: "restart-observe",
         UPDATE_TEST_RESTART_EXIT: mode === "restart-failed" ? "29" : "0",
       });
       expect(result.status, result.stdout + result.stderr).toBe(
@@ -471,7 +471,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         expect(calls().some((call) => call.startsWith("restart:"))).toBe(false);
         expect(fs.readFileSync(dependency, "utf8")).toBe("original dependency\n");
         expect(fs.readFileSync(path.join(workdir, "dist/marker"), "utf8")).toBe("old");
-        expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(
+        expect(fs.readdirSync(workdir).some((name) => name.includes(".max-update-"))).toBe(
           true,
         );
         return;
@@ -497,24 +497,24 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       expect(fs.readFileSync(path.join(workdir, "dist/marker"), "utf8")).toBe(
         published ? "new" : "old",
       );
-      const backups = fs.readdirSync(workdir).filter((name) => name.includes(".aurotrone-update-"));
+      const backups = fs.readdirSync(workdir).filter((name) => name.includes(".max-update-"));
       expect(backups.length > 0).toBe(mode === "restart-failed");
       expect(calls()).not.toContain("live-install");
       if (mode === "restart-failed") {
         const retained = new Map(
           backups.map((name) => [name, fs.statSync(path.join(workdir, name)).ino]),
         );
-        const retainedMarker = backups.find((name) => name.startsWith("dist.aurotrone-update-"))!;
+        const retainedMarker = backups.find((name) => name.startsWith("dist.max-update-"))!;
         const originalMarker = path.join(workdir, retainedMarker, "previous/marker");
         expect(fs.readFileSync(originalMarker, "utf8")).toBe("old");
         const observation = path.join(scratch, "retry-inputs");
         fs.appendFileSync(
           runtimeWriter,
-          '\nfs.writeFileSync(process.env.UPDATE_TEST_RETRY_INPUTS, JSON.stringify(fs.readdirSync(".").filter(name => name.includes(".aurotrone-update-"))));\n',
+          '\nfs.writeFileSync(process.env.UPDATE_TEST_RETRY_INPUTS, JSON.stringify(fs.readdirSync(".").filter(name => name.includes(".max-update-"))));\n',
         );
         const retry = runUpdater({
-          AUROTRONE_UPDATE_STOP_CMD: "refuse-stop",
-          AUROTRONE_UPDATE_RESTART_CMD: "restart-proof",
+          MAX_UPDATE_STOP_CMD: "refuse-stop",
+          MAX_UPDATE_RESTART_CMD: "restart-proof",
           UPDATE_TEST_RETRY_INPUTS: observation,
         });
         expect(retry.status, retry.stdout + retry.stderr).toBe(23);
@@ -526,7 +526,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         expect(
           fs
             .readdirSync(workdir)
-            .filter((name) => name.includes(".aurotrone-update-"))
+            .filter((name) => name.includes(".max-update-"))
             .toSorted(),
         ).toEqual(backups.toSorted());
       }
@@ -561,7 +561,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         ].join("\n"),
       );
       const { result, original, dependency } = runRefusedSourceUpdate([], {
-        AUROTRONE_UPDATE_STOP_CMD: "stop-ok",
+        MAX_UPDATE_STOP_CMD: "stop-ok",
       });
       expect(result.status, result.stdout + result.stderr).toBe(1);
       expect(calls()).toContain("reset-refused");
@@ -574,7 +574,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       expect(git(workdir, "rev-parse", "HEAD")).toBe(original);
       expect(fs.readFileSync(dependency, "utf8")).toBe("original dependency\n");
       expect(calls()).not.toContain("unexpected-restart");
-      expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(true);
+      expect(fs.readdirSync(workdir).some((name) => name.includes(".max-update-"))).toBe(true);
     },
   );
 
@@ -601,7 +601,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         );
       }
       const { result, original, dependency } = runRefusedSourceUpdate([], {
-        AUROTRONE_UPDATE_STOP_CMD: "stop-with-cleanup-failure",
+        MAX_UPDATE_STOP_CMD: "stop-with-cleanup-failure",
       });
       expect(result.status, result.stdout + result.stderr).toBe(
         mode === "cleanup-refused" ? 1 : 23,
@@ -613,7 +613,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       } else {
         expect(calls()).toContain("pack-cleanup-refused");
         expect(result.stderr.match(/Git update pack could not be removed:/gu)).toHaveLength(1);
-        expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(
+        expect(fs.readdirSync(workdir).some((name) => name.includes(".max-update-"))).toBe(
           false,
         );
       }
@@ -703,7 +703,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         UPDATE_TEST_EXTERNAL_INPUT: mutationTarget,
         UPDATE_TEST_EXTERNAL_OTHER: replacementExternalFile,
         ...(published
-          ? { AUROTRONE_UPDATE_STOP_CMD: "allow-stop", AUROTRONE_UPDATE_RESTART_CMD: "allow-restart" }
+          ? { MAX_UPDATE_STOP_CMD: "allow-stop", MAX_UPDATE_RESTART_CMD: "allow-restart" }
           : {}),
       },
     );

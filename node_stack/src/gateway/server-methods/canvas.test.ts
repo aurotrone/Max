@@ -3,7 +3,7 @@ import { Socket } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { buildSandboxHostDocument, decodeSandboxHostCsp } from "../../agents/sandbox-host.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
@@ -16,7 +16,7 @@ import {
 } from "../ingress-attribution.js";
 import { createCoreGatewayMethodDescriptors } from "../methods/core-method-policy.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
-import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
+import { setMaxIdAuroOriginResolver } from "../max-id/auro-origin.js";
 import { resolveGatewayWsBrowserOrigin } from "../server/ws-origin-policy.js";
 import { prepareTailscalePublishedOrigin } from "../tailscale-published-origin.js";
 import { canvasHandlers } from "./canvas.js";
@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   resetGatewayWorkAdmission();
-  setAurotroneIdAuroOriginResolver(undefined);
+  setMaxIdAuroOriginResolver(undefined);
 });
 
 describe("canvas.document.view", () => {
@@ -126,7 +126,7 @@ describe("canvas.document.view", () => {
         }
         const ingress = prepareGatewayIngressAttribution({ req });
         client.browserOrigin = resolveGatewayWsBrowserOrigin({
-          client: { id: "aurotrone-control-ui", mode: "ui", version: "test", platform: "test" },
+          client: { id: "max-control-ui", mode: "ui", version: "test", platform: "test" },
           origin,
           isLocalClient: ingress.kind === "direct-local",
           enforceOriginCheckForAnyClient: false,
@@ -260,7 +260,7 @@ describe.each(["canvas.document.view", "canvas.document.preview"])("%s embed pol
 
   it("uses the current policy when config changes during sandbox provisioning", async () => {
     const { context, invoke } = createHarness(method);
-    let config: AurotroneConfig = {
+    let config: MaxConfig = {
       gateway: { controlUi: { embedSandbox: "trusted" } },
       mcp: { apps: { sandboxOrigin: "https://retired-sandbox.example" } },
     };
@@ -486,9 +486,9 @@ describe.each(["canvas.document.view", "canvas.document.preview"])(
       const params =
         method === "canvas.document.view" ? { docId: "cv_widget" } : { html: "<p>Preview</p>" };
       const direct = (await invoke(params)).mock.calls[0]![1];
-      client.browserOrigin = { aurotroneIdTunnel: true };
+      client.browserOrigin = { maxIdTunnel: true };
       expect((await invoke(params)).mock.calls[0]![1]).toEqual(direct);
-      setAurotroneIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
+      setMaxIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
       const tunnel = (await invoke(params)).mock.calls[0]![1];
       const url = new URL(tunnel.sandboxUrl);
       expect(url.origin).toBe("https://sbx--5hc3teeyegqctvmnit76geymerpsvbtq.crabd.xyz");
@@ -500,7 +500,7 @@ describe.each(["canvas.document.view", "canvas.document.preview"])(
         buildSandboxHostDocument(decodeSandboxHostCsp(url.searchParams.get("csp"))).html,
       );
       expect(tunnel.html).toBe(direct.html);
-      client.browserOrigin = { aurotroneIdTunnel: false };
+      client.browserOrigin = { maxIdTunnel: false };
       expect((await invoke(params)).mock.calls[0]![1]).toEqual(direct);
     });
   },

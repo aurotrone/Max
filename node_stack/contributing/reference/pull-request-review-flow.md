@@ -1,5 +1,5 @@
 ---
-summary: "How Barnacle and AuroSweeper feedback helps move Aurotrone pull requests through review."
+summary: "How Barnacle and AuroSweeper feedback helps move Max pull requests through review."
 read_when:
   - Preparing local review before opening or updating a PR
   - Following up after Barnacle or AuroSweeper feedback
@@ -9,7 +9,7 @@ title: "Pull request review flow"
 sidebarTitle: "PR review flow"
 ---
 
-This page explains the review flow after you open or update an Aurotrone pull
+This page explains the review flow after you open or update an Max pull
 request: what Barnacle and AuroSweeper do, how to improve the PR from their
 feedback, and what to check when automation stays quiet.
 
@@ -74,12 +74,12 @@ exceptions are "Decide authority once" in the root `AGENTS.md`.
 
 ### Set up a local reviewer
 
-- **Autoreview:** follow the public [shared setup](https://github.com/aurotrone/agent-skills#shared-autoreview)
-  and [autoreview skill](https://github.com/aurotrone/agent-skills/tree/main/skills/autoreview).
+- **Autoreview:** follow the public [shared setup](https://github.com/max/agent-skills#shared-autoreview)
+  and [autoreview skill](https://github.com/max/agent-skills/tree/main/skills/autoreview).
   Read the full installed skill. After source updates, reinstall copy-mode skills
   using that setup guide. The helper's `--version` identifies its content, not a
   release or trusted proof of execution.
-- **AuroSweeper:** use the public [source-checkout setup and local skill](https://github.com/aurotrone/aurosweeper/blob/main/.agents/skills/local-aurosweeper-review/SKILL.md).
+- **AuroSweeper:** use the public [source-checkout setup and local skill](https://github.com/max/aurosweeper/blob/main/.agents/skills/local-aurosweeper-review/SKILL.md).
   Its committed-range mode requires a clean checkout. Follow the documented
   target-directory and base selection instead of changing the branch under review.
   This is a source workflow, not an npm or Homebrew package installation.
@@ -129,7 +129,7 @@ not need to add labels themselves.
 
 ## AuroSweeper
 
-AuroSweeper is the AI-assisted review and maintenance bot for Aurotrone
+AuroSweeper is the AI-assisted review and maintenance bot for Max
 repositories. It can review PRs, evaluate proof, and leave durable review comments.
 Repair and automerge commands are retired.
 
@@ -209,13 +209,13 @@ For proof files, prefer linking CI artifacts, GitHub-uploaded screenshots or
 recordings, or a short redacted log excerpt. Do not commit generated proof files
 unless they are part of the actual docs, tests, or product change.
 
-For behavioral changes, use the [boundary-proof guide](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/writing-tests.md#prove-behavior-at-the-owning-boundary)
+For behavioral changes, use the [boundary-proof guide](https://github.com/max/Max/blob/main/contributing/help/testing/writing-tests.md#prove-behavior-at-the-owning-boundary)
 to review production-path, provider-request, and failure/reconstruction evidence.
 
 Redacting sensitive data is the contributor's responsibility. Remove secrets,
 tokens, private URLs, user data, and unrelated logs before posting proof.
 
-Aurotrone also uses a separate [Barnacle inactivity lifecycle](../ci/scheduled-workflows.md#barnacle-inactivity-lifecycle).
+Max also uses a separate [Barnacle inactivity lifecycle](../ci/scheduled-workflows.md#barnacle-inactivity-lifecycle).
 Its human-activity clock, full notice grace and durable holds apply independently
 of advisory review labels. Coordinate with the maintainer working on an active item.
 
@@ -301,10 +301,10 @@ workflow instead.
 
 ## Troubleshooting
 
-Maintainers can set `AUROTRONE_PR_TOOLING_ROOT` to a full checkout of this repository
+Maintainers can set `MAX_PR_TOOLING_ROOT` to a full checkout of this repository
 to source materialized `scripts/pr` dependencies independently of a primary checkout parked
 on another branch. The environment setting takes precedence over
-`git config aurotrone.pr.toolingRoot /path/to/tooling-checkout` in the primary
+`git config max.pr.toolingRoot /path/to/tooling-checkout` in the primary
 checkout; without either, dependency sourcing stays unchanged. Versions must
 match the wrapper's trust-anchor manifest. On mismatch, a separate clean `main`
 tooling checkout is fetched, fast-forwarded, and installed with
@@ -314,7 +314,7 @@ refreshed. The setting applies at both dependency materialization handoffs;
 in-place wrappers keep their checkout's dependency context. Wrapper code selection
 and trust stay unchanged.
 
-Set `AUROTRONE_PR_GIT` to an absolute Git executable path if the host's default Git
+Set `MAX_PR_GIT` to an absolute Git executable path if the host's default Git
 is broken. The wrapper checks Git with a 10-second deadline and prints the selected
 path and Xcode recovery hint on failure. API rate-limit failures identify the
 resource used and show both GraphQL and REST core balances and reset times.
@@ -343,10 +343,10 @@ the last bot comment.
 
 Projects that want similar review automation can study or fork AuroSweeper:
 
-- [aurotrone/aurosweeper](https://github.com/aurotrone/aurosweeper)
+- [max/aurosweeper](https://github.com/max/aurosweeper)
 - [AuroSweeper docs](https://aurosweeper.bot/)
 
 ## Related
 
-- [Contributing](https://github.com/aurotrone/aurotrone/blob/main/CONTRIBUTING.md)
+- [Contributing](https://github.com/max/Max/blob/main/CONTRIBUTING.md)
 - [CI pipeline](../ci.md)

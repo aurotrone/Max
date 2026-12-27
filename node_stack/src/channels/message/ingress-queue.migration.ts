@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -13,8 +13,8 @@ import {
   recordLegacyMigrationReceipt,
   resolveLegacyMigrationSourceKey,
 } from "../../infra/state-migrations.receipts.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { DB } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { resolveChannelIngressStateEnv } from "./ingress-queue-client.js";
 
 export type ChannelIngressLegacyEntry = {
@@ -112,7 +112,7 @@ export function importLegacyChannelIngressEntries(params: {
         }
         return key;
       });
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           params.assertCurrent();
           for (const key of keys) {
@@ -127,7 +127,7 @@ export function importLegacyChannelIngressEntries(params: {
   if (!prepared.length) {
     return result;
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       params.assertCurrent();
       const now = Date.now();

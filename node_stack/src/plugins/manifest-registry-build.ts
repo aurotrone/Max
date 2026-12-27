@@ -1,7 +1,7 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { resolveUserPath } from "../utils.js";
@@ -15,7 +15,7 @@ import {
 import { configuredPackEntryId, normalizePluginsConfigWithResolver } from "./config-policy.js";
 import { isBundledPluginInsideDevSourceRoot } from "./dev-source-root.js";
 import {
-  discoverAurotronePlugins,
+  discoverMaxPlugins,
   type PluginCandidate,
   type PluginDiscoveryResult,
 } from "./discovery.js";
@@ -39,7 +39,7 @@ import {
   PLUGIN_MANIFEST_FILENAME,
   type PluginManifest,
 } from "./manifest.js";
-import { checkAurotronePackageCompatibility } from "./package-compat.js";
+import { checkMaxPackageCompatibility } from "./package-compat.js";
 import {
   pluginCacheExistsSync,
   pluginCacheRealpathSync,
@@ -116,7 +116,7 @@ function pushNonBundledChannelConfigDescriptorDiagnostic(params: {
     level: "warn",
     pluginId: sanitizeForLog(params.record.id),
     source: sanitizeForLog(params.record.manifestPath),
-    message: `channel plugin manifest declares ${safeMissingChannels.join(", ")} without channelConfigs metadata; add aurotrone.plugin.json#channelConfigs so config schema and setup surfaces work before runtime loads. Channels without channelConfigs still appear in channel listings, but setup UI may be limited.`,
+    message: `channel plugin manifest declares ${safeMissingChannels.join(", ")} without channelConfigs metadata; add max.plugin.json#channelConfigs so config schema and setup surfaces work before runtime loads. Channels without channelConfigs still appear in channel listings, but setup UI may be limited.`,
   });
 }
 
@@ -198,7 +198,7 @@ function isSameGlobalPackageDuplicate(left: PluginCandidate, right: PluginCandid
 export type PluginManifestRegistryBuildParams = {
   inspectingPreviousArtifact?: boolean;
   registryPath?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   candidates?: PluginCandidate[];
@@ -223,7 +223,7 @@ export function buildPluginManifestRegistry(
         diagnostics: params.diagnostics ?? [],
       }
     : (params.discovery ??
-      discoverAurotronePlugins({
+      discoverMaxPlugins({
         workspaceDir: params.workspaceDir,
         extraPaths: normalized.loadPaths,
         env,
@@ -258,7 +258,7 @@ export function buildPluginManifestRegistry(
       rootDir: candidate.rootDir,
       env,
     });
-    const isBundleRecord = (candidate.format ?? "aurotrone") === "bundle";
+    const isBundleRecord = (candidate.format ?? "max") === "bundle";
     const isManifestlessConfiguredFile =
       candidate.origin === "config" &&
       explicitConfiguredFileSources.has(path.resolve(candidate.source)) &&
@@ -268,7 +268,7 @@ export function buildPluginManifestRegistry(
         level: "error",
         pluginId: candidate.idHint,
         source: candidate.source,
-        message: `plugin manifest id "${candidate.idHint}" is reserved by Aurotrone core`,
+        message: `plugin manifest id "${candidate.idHint}" is reserved by Max core`,
       });
       continue;
     }
@@ -328,7 +328,7 @@ export function buildPluginManifestRegistry(
           env,
           installRecords: getInstallRecords(),
         });
-      const compatibility = checkAurotronePackageCompatibility({
+      const compatibility = checkMaxPackageCompatibility({
         currentHostVersion,
         packageMetadata: candidate.packageManifest,
         allowLegacyBareSemver: allowLegacyBareMinHostVersion,
@@ -351,10 +351,10 @@ export function buildPluginManifestRegistry(
             compatibility.kind === "invalid" || compatibility.kind === "invalid_plugin_api"
               ? `plugin manifest invalid | ${compatibility.error}`
               : compatibility.kind === "unknown_host_version"
-                ? `plugin requires Aurotrone >=${compatibility.requirement.minimumLabel}, but this host version could not be determined; skipping load`
+                ? `plugin requires Max >=${compatibility.requirement.minimumLabel}, but this host version could not be determined; skipping load`
                 : compatibility.kind === "incompatible"
-                  ? `plugin requires Aurotrone >=${compatibility.requirement.minimumLabel}, but this host is ${compatibility.currentVersion}; skipping load`
-                  : `plugin requires plugin API ${compatibility.range}, but this host is ${currentHostVersion}; skipping load (check "aurotrone --version", AUROTRONE_COMPATIBILITY_HOST_VERSION, or run "aurotrone doctor")`,
+                  ? `plugin requires Max >=${compatibility.requirement.minimumLabel}, but this host is ${compatibility.currentVersion}; skipping load`
+                  : `plugin requires plugin API ${compatibility.range}, but this host is ${currentHostVersion}; skipping load (check "max --version", MAX_COMPATIBILITY_HOST_VERSION, or run "max doctor")`,
         });
         continue;
       }
@@ -502,7 +502,7 @@ export function buildPluginManifestRegistry(
         pluginId: effectivePluginId,
         source: overriddenCandidate.source,
         message: staleForeignPin
-          ? `stale plugin install record: "${effectivePluginId}" is pinned to ${overriddenCandidate.rootDir}, which belongs to a different Aurotrone installation. This installation's bundled plugin is being used instead. No uninstall is needed to use the bundled plugin. Uninstalling, even with \`--keep-files\`, removes plugin configuration; re-enabling does not restore it.`
+          ? `stale plugin install record: "${effectivePluginId}" is pinned to ${overriddenCandidate.rootDir}, which belongs to a different Max installation. This installation's bundled plugin is being used instead. No uninstall is needed to use the bundled plugin. Uninstalling, even with \`--keep-files\`, removes plugin configuration; re-enabling does not restore it.`
           : explicitOverride
             ? `duplicate plugin id resolved by explicit config-selected plugin; ${overriddenCandidate.origin} plugin will be overridden by config plugin (${winnerCandidate.source})`
             : `duplicate plugin id detected; ${overriddenCandidate.origin} plugin will be overridden by ${winnerCandidate.origin} plugin (${winnerCandidate.source}); ignored plugin source: ${overriddenCandidate.source}`,
@@ -537,7 +537,7 @@ export function loadBundledPluginManifestRegistry(
   return buildPluginManifestRegistry({
     env,
     getInstallRecords: () => installRecords,
-    discovery: discoverAurotronePlugins({
+    discovery: discoverMaxPlugins({
       env,
       installRecords,
       rootScope: "bundled",

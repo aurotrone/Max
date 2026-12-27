@@ -10,7 +10,7 @@ import {
   recordUpdateRunVerification,
 } from "../infra/update-run-ledger.js";
 import type { UpdateRunRecord, UpdateRunStep } from "../infra/update-run-record.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { VERSION } from "../version.js";
 import { buildStatusUpdateRows } from "./status-update-restart.ts";
 import {
@@ -24,15 +24,15 @@ vi.mock(import("../infra/update-check.js"), async (original) => ({
   ...(await original()),
   checkUpdateStatus: mocks.checkUpdateStatus,
 }));
-vi.mock(import("../infra/aurotrone-root.js"), async (original) => ({
+vi.mock(import("../infra/max-root.js"), async (original) => ({
   ...(await original()),
-  resolveAurotronePackageRoot: async () => "/repo",
+  resolveMaxPackageRoot: async () => "/repo",
 }));
 
 const tempDirs = createTempDirTracker();
 let now: number;
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-status-ledger-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-status-ledger-"));
   now = 1_000_000;
   vi.spyOn(Date, "now").mockImplementation(() => now);
   mocks.checkUpdateStatus.mockReset().mockImplementation(
@@ -46,7 +46,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
@@ -109,13 +109,13 @@ const recovered = (identity: {
 describe("status update ledger evidence", () => {
   it.each`
     name                                                                 | params                                                                                                                                                                                   | server                                       | historical | detail                                                                                                                          | healthy
-    ${"old healthy version after a failed swap"}                         | ${{ after: { version: "2026.9.6" }, verification: observed({ version: "2026.9.6" }, false) }}                                                                                            | ${{ version: "2026.9.6" }}                   | ${false}   | ${"Gateway is still serving 2026.9.6; the update to 2026.9.7 did not complete — run `aurotrone update`."}                        | ${true}
-    ${"unknown serving version"}                                         | ${{}}                                                                                                                                                                                    | ${{ version: null }}                         | ${false}   | ${"Gateway serving version is unknown; the update to 2026.9.7 is unverified — run `aurotrone update`."}                          | ${true}
+    ${"old healthy version after a failed swap"}                         | ${{ after: { version: "2026.9.6" }, verification: observed({ version: "2026.9.6" }, false) }}                                                                                            | ${{ version: "2026.9.6" }}                   | ${false}   | ${"Gateway is still serving 2026.9.6; the update to 2026.9.7 did not complete — run `max update`."}                        | ${true}
+    ${"unknown serving version"}                                         | ${{}}                                                                                                                                                                                    | ${{ version: null }}                         | ${false}   | ${"Gateway serving version is unknown; the update to 2026.9.7 is unverified — run `max update`."}                          | ${true}
     ${"after identity without an explicit target"}                       | ${{ target: {}, after: target, verification: observed({ version: "2026.9.6" }, false) }}                                                                                                 | ${undefined}                                 | ${true}    | ${undefined}                                                                                                                    | ${true}
-    ${"rejected after identity without an independent target"}           | ${{ target: {}, after: { version: "2026.9.6" }, verification: observed({ version: "2026.9.6" }, false) }}                                                                                | ${{ version: "2026.9.6" }}                   | ${false}   | ${"Gateway is serving 2026.9.6; the update target is unknown — run `aurotrone update`."}                                         | ${true}
+    ${"rejected after identity without an independent target"}           | ${{ target: {}, after: { version: "2026.9.6" }, verification: observed({ version: "2026.9.6" }, false) }}                                                                                | ${{ version: "2026.9.6" }}                   | ${false}   | ${"Gateway is serving 2026.9.6; the update target is unknown — run `max update`."}                                         | ${true}
     ${"after identity with a different build from the rejected process"} | ${{ target: {}, after: candidate, verification: observed(previous, false) }}                                                                                                             | ${candidate}                                 | ${true}    | ${undefined}                                                                                                                    | ${true}
-    ${"matching recovery observation without a selected target"}         | ${{ target: {}, verification: observed(candidate, true) }}                                                                                                                               | ${candidate}                                 | ${false}   | ${"Gateway is serving 2026.9.7; the update target is unknown — run `aurotrone update`."}                                         | ${true}
-    ${"rejected build despite an explicit matching target version"}      | ${{ after: previous, verification: observed(previous, false) }}                                                                                                                          | ${previous}                                  | ${false}   | ${"Gateway is still serving 2026.9.7 (build previous); the intended build for 2026.9.7 is unverified — run `aurotrone update`."} | ${true}
+    ${"matching recovery observation without a selected target"}         | ${{ target: {}, verification: observed(candidate, true) }}                                                                                                                               | ${candidate}                                 | ${false}   | ${"Gateway is serving 2026.9.7; the update target is unknown — run `max update`."}                                         | ${true}
+    ${"rejected build despite an explicit matching target version"}      | ${{ after: previous, verification: observed(previous, false) }}                                                                                                                          | ${previous}                                  | ${false}   | ${"Gateway is still serving 2026.9.7 (build previous); the intended build for 2026.9.7 is unverified — run `max update`."} | ${true}
     ${"same-version rollback with successful recovery verification"}     | ${{ before: previous, after: previous, verification: recovered(previous) }}                                                                                                              | ${previous}                                  | ${false}   | ${"the intended build for 2026.9.7 is unverified"}                                                                              | ${true}
     ${"same-version rollback with a file restoration receipt"}           | ${{ before: previous, after: previous, verification: { ...observed(previous, true), rollbackOutcome: { status: "succeeded", reason: "Previous package and configuration restored" } } }} | ${previous}                                  | ${false}   | ${"the intended build for 2026.9.7 is unverified"}                                                                              | ${true}
     ${"distinct target version after package rollback"}                  | ${{ before: oldPrevious, after: oldPrevious, verification: recovered(oldPrevious) }}                                                                                                     | ${candidate}                                 | ${true}    | ${undefined}                                                                                                                    | ${true}
@@ -169,7 +169,7 @@ describe("status update ledger evidence", () => {
       expect(rows[0]?.Item).toBe("Update run");
       if (historical) {
         expect(rows[0]?.Value).toContain("Last update run failed (post-update-failed)");
-        expect(rows[0]?.Value).not.toContain("aurotrone update");
+        expect(rows[0]?.Value).not.toContain("max update");
       } else {
         expect(rows[0]?.Value).not.toContain("(post-update-failed)");
         expect(rows[0]?.Value).toContain(
@@ -243,11 +243,11 @@ describe("status update ledger evidence", () => {
       expect(rows).toHaveLength(1);
       if (historical) {
         expect(rows[0]?.Value).toContain("Last update run failed (preflight-no-good-commit)");
-        expect(rows[0]?.Value).not.toContain("aurotrone update");
+        expect(rows[0]?.Value).not.toContain("max update");
       } else {
         expect(rows[0]?.Value).toContain("(preflight-no-good-commit).");
         if (healthy) {
-          expect(rows[0]?.Value).toContain("run `aurotrone update`");
+          expect(rows[0]?.Value).toContain("run `max update`");
         }
       }
       expect(getUpdateRun(run.runId)).toEqual(saved);
@@ -442,7 +442,7 @@ describe("update formatting", () => {
           artifacts: { ready: false },
         },
       },
-      contains: "runtime artifacts missing or unverified; run aurotrone update",
+      contains: "runtime artifacts missing or unverified; run max update",
     },
     {
       name: "git status with registry summary",
@@ -568,7 +568,7 @@ describe("update formatting", () => {
   it.each([false, true])(
     "distinguishes missing runtime artifacts from source execution (source=%s)",
     (source) => {
-      vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", source ? "/repo" : "");
+      vi.stubEnv("MAX_DEV_SOURCE_ROOT", source ? "/repo" : "");
       const line = formatUpdateOneLiner(
         buildUpdate({
           installKind: "git",
@@ -580,7 +580,7 @@ describe("update formatting", () => {
       } else {
         expect(line).not.toContain("up to date");
         expect(line).toContain("runtime artifacts missing or unverified");
-        expect(line).toContain("run aurotrone update");
+        expect(line).toContain("run max update");
       }
     },
   );
@@ -616,7 +616,7 @@ describe("update formatting", () => {
     expect(formatUpdateAvailableHint(update)).toBe(
       mode === "none"
         ? null
-        : `Update available (${cached ? "git behind 2 (cached) · " : ""}npm ${latestVersion}). Run: aurotrone update`,
+        : `Update available (${cached ? "git behind 2 (cached) · " : ""}npm ${latestVersion}). Run: max update`,
     );
   });
 });

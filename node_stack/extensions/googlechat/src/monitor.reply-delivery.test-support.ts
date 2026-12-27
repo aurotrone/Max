@@ -1,4 +1,4 @@
-import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelInboundTurnPlan } from "max/plugin-sdk/channel-inbound";
 import { vi } from "vitest";
 import type { setGoogleChatWebhookEventProcessor } from "./monitor-routing.js";
 import type { WebhookTarget } from "./monitor-types.js";
@@ -9,16 +9,16 @@ type Delivery = ChannelInboundTurnPlan["delivery"];
 type RunDelivery = (delivery: Delivery) => Promise<void>;
 const routing = vi.hoisted<{ processEvent?: EventProcessor }>(() => ({}));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   createChannelInboundEnvelopeBuilderAsync:
     async () =>
     ({ body }: { body: string }) =>
       body,
 }));
 
-vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
+vi.mock("max/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/routing")>()),
   resolveAgentRoute: ({ accountId }: { accountId: string }) => ({
     agentId: "agent-1",
     accountId,

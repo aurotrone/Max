@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readSqliteShmPosixLocks } from "../infra/sqlite-posix-locks.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { readBackupEngine, runOfflineDatabaseBackup } from "./database-backup.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
@@ -20,13 +20,13 @@ it.each(["sqlite", "postgres"] as const)(
     using writer = openNodeSqliteDatabase(source);
     writer.exec("PRAGMA journal_mode=WAL; CREATE TABLE evidence(value TEXT)");
     if (engine === "postgres") {
-      writer.exec(`CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
-        INSERT INTO aurotrone_engine_anchor VALUES ('store-1', 'postgres', 'retained_store')`);
+      writer.exec(`CREATE TABLE max_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
+        INSERT INTO max_engine_anchor VALUES ('store-1', 'postgres', 'retained_store')`);
     }
     const unavailableCache = path.join(root, "cache-is-a-file");
     await fs.writeFile(unavailableCache, "occupied");
     vi.stubEnv("XDG_CACHE_HOME", unavailableCache);
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "0");
     const before = await Promise.all([fs.readFile(source), fs.readFile(`${source}-wal`)]);
     writer.exec("BEGIN IMMEDIATE; INSERT INTO evidence VALUES ('uncommitted')");
     const locks = () =>
@@ -60,19 +60,19 @@ it.each(["hot-journal", "missing-shm", "offline-owner", "locked-source"])(
     const source = path.join(root, "source.sqlite");
     {
       using db = openNodeSqliteDatabase(source);
-      db.exec(`CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
-        INSERT INTO aurotrone_engine_anchor VALUES ('store-1', 'postgres', 'committed_store')`);
+      db.exec(`CREATE TABLE max_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
+        INSERT INTO max_engine_anchor VALUES ('store-1', 'postgres', 'committed_store')`);
     }
     if (recovery === "hot-journal") {
       createHotSqliteRollbackJournal({
         path: source,
-        mutationSql: "UPDATE aurotrone_engine_anchor SET schema='uncommitted_store'",
+        mutationSql: "UPDATE max_engine_anchor SET schema='uncommitted_store'",
       });
     } else if (recovery === "missing-shm") {
       using writer = openNodeSqliteDatabase(path.join(root, "writer.sqlite"));
       writer.exec("PRAGMA journal_mode=WAL; CREATE TABLE evidence(value)");
-      writer.exec(`CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
-        INSERT INTO aurotrone_engine_anchor VALUES ('store-1', 'postgres', 'committed_store')`);
+      writer.exec(`CREATE TABLE max_engine_anchor(store_id TEXT, engine TEXT, schema TEXT);
+        INSERT INTO max_engine_anchor VALUES ('store-1', 'postgres', 'committed_store')`);
       await fs.copyFile(path.join(root, "writer.sqlite"), source);
       await fs.copyFile(path.join(root, "writer.sqlite-wal"), `${source}-wal`);
     }
@@ -108,13 +108,13 @@ it.each(["empty", "duplicate", "invalid-namespace", "unreadable"])(
       await fs.writeFile(source, "not a SQLite database");
     } else {
       using db = openNodeSqliteDatabase(source);
-      db.exec("CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT)");
+      db.exec("CREATE TABLE max_engine_anchor(store_id TEXT, engine TEXT, schema TEXT)");
       if (kind !== "empty") {
-        db.prepare("INSERT INTO aurotrone_engine_anchor VALUES ('store-1', 'postgres', ?)").run(
+        db.prepare("INSERT INTO max_engine_anchor VALUES ('store-1', 'postgres', ?)").run(
           kind === "invalid-namespace" ? "invalid.schema" : "valid_schema",
         );
         if (kind === "duplicate") {
-          db.exec("INSERT INTO aurotrone_engine_anchor SELECT * FROM aurotrone_engine_anchor");
+          db.exec("INSERT INTO max_engine_anchor SELECT * FROM max_engine_anchor");
         }
       }
     }
@@ -133,7 +133,7 @@ describe("offline database backup admission", () => {
   it.each([false, true])(
     "rejects invalid recovery config before dispatch (archived: %s)",
     async (archived) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         await state.writeConfig({
           database: {
             engine: "postgres",

@@ -3,9 +3,9 @@ import {
   createWorkspaceAttachmentPreparer,
   declareAgentWorkspaceAccess,
   registerAgentWorkspaceAccess,
-} from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-workspace-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { usesBoundedReplies } from "./shared/bounded-replies.js";
 
 function readWorkspaces(config: unknown) {
@@ -26,7 +26,7 @@ function readWorkspaces(config: unknown) {
   });
 }
 
-export function registerNodeWorkspaces(api: AurotronePluginApi): void {
+export function registerNodeWorkspaces(api: MaxPluginApi): void {
   if (api.registrationMode !== "full") {
     return;
   }

@@ -5,16 +5,16 @@ import {
   markMigrationItemError,
   markMigrationItemSkipped,
   MIGRATION_REASON_MISSING_SOURCE_OR_TARGET,
-} from "aurotrone/plugin-sdk/migration";
-import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
-import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/migration";
+import { safeStat } from "max/plugin-sdk/path-existence-runtime";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
+import { decodeUtf8Input } from "max/plugin-sdk/runtime-doctor-migrations";
 import {
   appendRegularFile,
   pathExists,
   readRegularFile,
-} from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export function resolveHomePath(input: string): string {
   const trimmed = input.trim();

@@ -1,4 +1,4 @@
-import { WORKBOARD_STATUSES } from "@aurotrone/workboard-contract";
+import { WORKBOARD_STATUSES } from "@max/workboard-contract";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "../../e2e/control-ui-e2e-suite.test-support.ts";
@@ -15,7 +15,7 @@ import { configSnapshot, makeBoard } from "./workboard.e2e.test-support.ts";
 const suite = createControlUiE2eSuite({
   name: "Control UI Workboard mobile scroll E2E",
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed at ${executablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed at ${executablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 const baseTime = Date.parse("2026-06-01T18:00:00.000Z");

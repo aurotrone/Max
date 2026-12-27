@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeAssistantMessage } from "../../packages/agent-core/src/agent-loop.test-support.js";
@@ -677,7 +677,7 @@ it.each([
     value: {
       code,
       effectStatus: "unknown",
-      location: expect.stringContaining("aurotrone-code-mode:user.js:1:"),
+      location: expect.stringContaining("max-code-mode:user.js:1:"),
     },
   });
   expect(target.execute).toHaveBeenCalledTimes(calls);

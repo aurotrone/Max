@@ -1,10 +1,10 @@
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
 import {
   resolveMemorySearchSyncConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 
-export async function prewarmMemorySearchWorker(cfg: AurotroneConfig): Promise<void> {
+export async function prewarmMemorySearchWorker(cfg: MaxConfig): Promise<void> {
   if (!listAgentIds(cfg).some((id) => resolveMemorySearchSyncConfig(cfg, id))) {
     return;
   }

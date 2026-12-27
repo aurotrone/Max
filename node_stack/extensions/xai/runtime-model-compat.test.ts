@@ -31,7 +31,7 @@ const unsupportedLevels = {
 };
 
 describe("xai runtime model compat", () => {
-  it("maps Aurotrone thinking levels to xAI efforts for reasoning-capable models", () => {
+  it("maps Max thinking levels to xAI efforts for reasoning-capable models", () => {
     expectReasoning(
       "grok-4.3",
       ["none", "low", "medium", "high"],

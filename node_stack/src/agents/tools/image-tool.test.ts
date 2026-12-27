@@ -2,11 +2,11 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isInboundPathAllowed } from "@aurotrone/media-core/inbound-path-policy";
-import { collectManifestModelIdNormalizationPolicies } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { isInboundPathAllowed } from "@max/media-core/inbound-path-policy";
+import { collectManifestModelIdNormalizationPolicies } from "@max/model-catalog-core/provider-model-id-normalization";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { createPluginMetadataSnapshot } from "../../config/plugin-auto-enable.test-helpers.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
 import {
@@ -22,9 +22,9 @@ import { createEmptyPluginMetadataSnapshot } from "../../plugins/plugin-metadata
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import { withFetchPreconnect } from "../../test-utils/fetch-mock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   createApiKeyCredential,
   createAuthProfileStoreFixture,
@@ -73,7 +73,7 @@ const publicSurfaceLoaderMocks = vi.hoisted(() => ({
             cfg,
           }: {
             accountId?: string | null;
-            cfg: AurotroneConfig;
+            cfg: MaxConfig;
           }) => [
             ...((accountId
               ? cfg.channels?.imessage?.accounts?.[accountId]?.attachmentRoots
@@ -94,7 +94,7 @@ vi.mock("../../plugins/public-surface-loader.js", () => publicSurfaceLoaderMocks
 
 vi.mock("../../media/channel-inbound-roots.js", () => ({
   resolveChannelInboundAttachmentRootsForChannel: (params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     channelId?: string | null;
     accountId?: string | null;
   }) => {
@@ -130,7 +130,7 @@ function readMockAuthProfileStore(agentDir?: string): AuthProfileStore {
 
 function readMockRuntimeAuthProfileStore(agentDir?: string) {
   const store = readMockAuthProfileStore(agentDir);
-  if (process.env.AUROTRONE_TEST_CODEX_CLI_OAUTH === "1") {
+  if (process.env.MAX_TEST_CODEX_CLI_OAUTH === "1") {
     store.profiles["openai:default"] = {
       provider: "openai",
       type: "oauth",
@@ -162,7 +162,7 @@ vi.mock("../auth-profiles.js", () => ({
       .filter(([, profile]) => profile?.provider === provider)
       .map(([profileId]) => profileId),
   resolveAuthProfileOrder: (params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store: { profiles?: Record<string, { provider?: string }> };
     provider: string;
   }) => {
@@ -184,7 +184,7 @@ vi.mock("../auth-profiles/external-cli-sync.js", () => ({
       Array.from(options?.providerIds ?? []).map((providerId) => providerId.toLowerCase()),
     );
     if (
-      process.env.AUROTRONE_TEST_CODEX_CLI_OAUTH !== "1" ||
+      process.env.MAX_TEST_CODEX_CLI_OAUTH !== "1" ||
       (!providerIds.has("openai") && !providerIds.has("codex"))
     ) {
       return [];
@@ -206,7 +206,7 @@ vi.mock("../auth-profiles/external-cli-sync.js", () => ({
 
 vi.mock("../model-auth.js", () => ({
   resolveProviderEntryApiKeyProfileReference: (params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     provider: string;
     store: { profiles?: Record<string, { provider?: string; type?: string }> };
   }) => {
@@ -222,7 +222,7 @@ vi.mock("../model-auth.js", () => ({
   },
   hasRuntimeAvailableProviderAuth: (params: {
     provider: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     modelApi?: string;
   }) => {
     const providerConfig = params.cfg?.models?.providers?.[params.provider];
@@ -231,7 +231,7 @@ vi.mock("../model-auth.js", () => ({
     }
     return Boolean(providerConfig?.apiKey);
   },
-  hasUsableCustomProviderApiKey: (cfg?: AurotroneConfig, provider?: string) => {
+  hasUsableCustomProviderApiKey: (cfg?: MaxConfig, provider?: string) => {
     const providerConfig = cfg?.models?.providers?.[provider ?? ""];
     const apiKey = providerConfig?.apiKey;
     return typeof apiKey === "string" && apiKey.trim().length > 0;
@@ -279,7 +279,7 @@ async function writeAuthProfiles(agentDir: string, profiles: unknown) {
 }
 
 async function withTempAgentDir<T>(run: (agentDir: string) => Promise<T>): Promise<T> {
-  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-image-"));
+  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-image-"));
   try {
     return await run(agentDir);
   } finally {
@@ -304,7 +304,7 @@ async function withTempWorkspacePng(
   options?: { parentDir?: string },
 ) {
   const parentDir = options?.parentDir ?? os.tmpdir();
-  const workspaceParent = await fs.mkdtemp(path.join(parentDir, "aurotrone-workspace-image-"));
+  const workspaceParent = await fs.mkdtemp(path.join(parentDir, "max-workspace-image-"));
   try {
     const workspaceDir = path.join(workspaceParent, "workspace");
     await fs.mkdir(workspaceDir, { recursive: true });
@@ -507,7 +507,7 @@ type ImageToolInstance = ReturnType<typeof createRequiredImageTool>;
 async function withTempSandboxState(
   run: (ctx: { stateDir: string; agentDir: string; sandboxRoot: string }) => Promise<void>,
 ) {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-image-sandbox-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-image-sandbox-"));
   const agentDir = path.join(stateDir, "agent");
   const sandboxRoot = path.join(stateDir, "sandbox");
   await fs.mkdir(agentDir, { recursive: true });
@@ -532,7 +532,7 @@ describe("image tool implicit imageModel config", () => {
   type Profiles = AuthProfileStore["profiles"];
   const openAiPrimaryCfg = {
     agents: { defaults: { model: { primary: "openai/gpt-5.4" } } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 
   const openAiOAuthProfile = (provider = "openai"): AuthProfileCredential => ({
     provider,
@@ -559,7 +559,7 @@ describe("image tool implicit imageModel config", () => {
     "DASHSCOPE_API_KEY",
     "ZAI_API_KEY",
     "Z_AI_API_KEY",
-    "AUROTRONE_TEST_CODEX_CLI_OAUTH",
+    "MAX_TEST_CODEX_CLI_OAUTH",
     "COPILOT_GITHUB_TOKEN",
     "GH_TOKEN",
     "GITHUB_TOKEN",
@@ -589,7 +589,7 @@ describe("image tool implicit imageModel config", () => {
           installImageUnderstandingProviderStubs(minimaxProvider, codexMediaProvider);
         }
         if (cli) {
-          vi.stubEnv("AUROTRONE_TEST_CODEX_CLI_OAUTH", "1");
+          vi.stubEnv("MAX_TEST_CODEX_CLI_OAUTH", "1");
         }
         const execution = executeImplicitImageTool({
           config: openAiPrimaryCfg,
@@ -620,7 +620,7 @@ describe("image tool implicit imageModel config", () => {
   );
 
   it("pairs minimax-portal primary with MiniMax-VL-01 and fallbacks", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { model: { primary: "minimax-portal/MiniMax-M2.7" } } },
     };
     vi.stubEnv("OPENAI_API_KEY", "openai-test");
@@ -699,7 +699,7 @@ describe("image tool implicit imageModel config", () => {
         resolveDefaultMediaModel: resolveDefaultMediaModelSpy,
         resolveAutoMediaKeyProviders: resolveAutoMediaKeyProvidersSpy,
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "openai/gpt-5.4" } } },
       };
 
@@ -726,7 +726,7 @@ describe("image tool implicit imageModel config", () => {
         describeImage,
       });
       const profiles = { profile: "google:vision", preferredProfile: "google:backup" };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "google/gemini-3.1-pro-preview" } } },
         tools: {
           media: {
@@ -814,7 +814,7 @@ describe("image tool implicit imageModel config", () => {
               : undefined,
         });
       }
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...(primary
           ? { agents: { defaults: { model: { primary: "minimax-cn/MiniMax-M2.5" } } } }
           : {}),
@@ -926,7 +926,7 @@ describe("image tool implicit imageModel config", () => {
           capabilities: ["image"],
           describeImage,
         });
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { imageModel: { primary } } },
           tools: {
             media: {
@@ -958,7 +958,7 @@ describe("image tool implicit imageModel config", () => {
             [`${provider}:default`]: { type: "api_key", provider, key: "sk-test" },
           }),
         );
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { model: { primary: `${provider}/text-1` } } },
           models: {
             providers: {
@@ -996,7 +996,7 @@ describe("image tool implicit imageModel config", () => {
           "amazon-bedrock:default": createApiKeyCredential("amazon-bedrock", "sk-test"),
         }),
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "aws-bedrock/text-1" } } },
         models: {
           providers: {
@@ -1041,7 +1041,7 @@ describe("image tool implicit imageModel config", () => {
     },
   ])("resolves $name", async ({ imageModel, providers, models, expected }) => {
     await withTempAgentDir(async (agentDir) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { imageModel } },
         ...(providers
           ? {
@@ -1077,7 +1077,7 @@ describe("image tool implicit imageModel config", () => {
 
   it("loads parameterized data URLs for native-vision models without resolving an image model", async () => {
     await withTempAgentDir(async (agentDir) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             model: { primary: "acme/vision-1" },
@@ -1247,14 +1247,14 @@ describe("image tool implicit imageModel config", () => {
         describeImage,
       });
       const attachmentRootParent = await fs.mkdtemp(
-        path.join(os.tmpdir(), "aurotrone-imessage-root-"),
+        path.join(os.tmpdir(), "max-imessage-root-"),
       );
       const attachmentRoot = attachmentRootParent;
       const imagePath = path.join(attachmentRoot, "photo.png");
       await fs.mkdir(attachmentRoot, { recursive: true });
       await fs.writeFile(imagePath, Buffer.from(ONE_PIXEL_PNG_B64, "base64"));
       try {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { imageModel: { primary: "ollama/moondream" } } },
           models: {
             providers: {
@@ -1316,7 +1316,7 @@ describe("image tool implicit imageModel config", () => {
     vi.stubEnv("MINIMAX_API_KEY", "minimax-test");
 
     await withTempAgentDir(async (agentDir) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...createMinimaxImageConfig(),
         tools: { web: { fetch: { ssrfPolicy: { allowRfc2544BenchmarkRange: true } } } },
       };
@@ -1335,7 +1335,7 @@ describe("image tool implicit imageModel config", () => {
       const sandbox = { root: sandboxRoot, bridge: createHostSandboxFsBridge(sandboxRoot) };
 
       vi.stubEnv("OPENAI_API_KEY", "openai-test");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { model: { primary: "minimax/MiniMax-M2.7" } } },
       };
       const tool = createRequiredImageTool({ config: cfg, agentDir, sandbox });
@@ -1411,7 +1411,7 @@ describe("image tool implicit imageModel config", () => {
 
       const fetch = stubMinimaxResponse();
 
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             model: { primary: "minimax/MiniMax-M2.7" },
@@ -1424,7 +1424,7 @@ describe("image tool implicit imageModel config", () => {
 
       const res = await tool.execute("t1", {
         prompt: "Describe the image.",
-        path: "@/Users/aurotrone/.aurotrone/media/inbound/photo.png",
+        path: "@/Users/max/.max/media/inbound/photo.png",
       });
 
       expect(fetch).toHaveBeenCalledTimes(1);
@@ -1434,7 +1434,7 @@ describe("image tool implicit imageModel config", () => {
 
   it("resolves a producer-staged bare upload handle", async () => {
     await withTempSandboxState(async ({ agentDir, sandboxRoot }) => {
-      const stagedPath = "media/inbound/aurotrone-staged-proof/input-file_upload.png";
+      const stagedPath = "media/inbound/max-staged-proof/input-file_upload.png";
       await fs.mkdir(path.dirname(path.join(sandboxRoot, stagedPath)), { recursive: true });
       await fs.writeFile(
         path.join(sandboxRoot, stagedPath),
@@ -1471,10 +1471,10 @@ describe("image tool implicit imageModel config", () => {
 });
 
 describe("image tool MiniMax VLM routing", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "minimax-vlm", applyEnv: false });
+    state = await createMaxTestState({ label: "minimax-vlm", applyEnv: false });
     installImageUnderstandingProviderStubs(minimaxProvider);
   });
 
@@ -1652,7 +1652,7 @@ describe("image compression policy", () => {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 
   beforeEach(() => {
     installImageUnderstandingProviderStubs();
@@ -1665,11 +1665,11 @@ describe("image compression policy", () => {
   it.each([{ label: "static catalog", runtimeAugment: false, staticMaxSidePx: undefined }])(
     "keeps image policy pinned to the prepared generation: $label",
     async ({ runtimeAugment }) => {
-      const state = await createAurotroneTestState({ label: "image-model-generation" });
+      const state = await createMaxTestState({ label: "image-model-generation" });
       try {
         const provider = "prepared-image-provider";
         const model = "prepared-image-model";
-        const cfg = {} satisfies AurotroneConfig;
+        const cfg = {} satisfies MaxConfig;
         const generationA = createModelGenerationFixture({
           agentDir: state.agentDir("prepared"),
           workspaceDir: state.workspaceDir,
@@ -1743,7 +1743,7 @@ describe("image compression policy", () => {
   ])(
     "uses $supplied metadata for $route image selection and compression",
     async ({ route, supplied, expected, maxSidePx }) => {
-      const state = await createAurotroneTestState({ label: "image-captured-planning" });
+      const state = await createMaxTestState({ label: "image-captured-planning" });
       try {
         const provider = "image-planning";
         const usesFallback = route === "fallback" || route === "override fallback";
@@ -1774,7 +1774,7 @@ describe("image compression policy", () => {
               },
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         const generation = (modelId: string) => {
           const fixture = createModelGenerationFixture({
             agentDir: state.agentDir("image"),
@@ -1896,7 +1896,7 @@ describe("image compression policy", () => {
     const run = async (model: string, fallbacks?: string[], withProxy = false) => {
       attempts.length = 0;
       const imageModel = fallbacks ? { primary, fallbacks } : { primary };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { imageQuality: "high", imageModel } },
         models: { providers: withProxy ? { ...p, "vision-proxy": proxy } : p },
       };

@@ -52,7 +52,7 @@ function resolveBunCliLauncherOwner(params: {
   if (!owner) {
     return undefined;
   }
-  const entryPath = path.join(params.root, "aurotrone.mjs");
+  const entryPath = path.join(params.root, "max.mjs");
   const pathIssue = getBunCliLauncherPathIssue({ bunPath: process.execPath, entryPath });
   if (pathIssue) {
     const command = `${quoteCliArg(process.execPath)} ${quoteCliArg(entryPath)}`;
@@ -113,18 +113,18 @@ export async function noteBunCliLauncherIssues(params: {
     }
     if (inspection.state === "conflict") {
       note(
-        `The aurotrone command at ${inspection.path} belongs to another installation. Resolve the conflicting command before repairing this Bun installation.`,
+        `The max command at ${inspection.path} belongs to another installation. Resolve the conflicting command before repairing this Bun installation.`,
         "Bun CLI launcher",
       );
       return;
     }
     note(
-      `The Bun CLI launcher is ${inspection.state}: ${inspection.path}. The aurotrone command needs a launcher that uses this installation's Bun executable.`,
+      `The Bun CLI launcher is ${inspection.state}: ${inspection.path}. The max command needs a launcher that uses this installation's Bun executable.`,
       "Bun CLI launcher",
     );
     if (
       !(await params.prompter.confirmAutoFix({
-        message: "Repair the aurotrone command for this Bun installation?",
+        message: "Repair the max command for this Bun installation?",
         initialValue: false,
       }))
     ) {

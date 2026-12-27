@@ -1,4 +1,4 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type { ProgressCard } from "../../../packages/gateway-protocol/src/index.js";
 import type { BoardReadOperations } from "../../boards/sqlite-board-operations.js";
 import type { PreparedSessionHistoryReadTarget } from "../../gateway/session-history-read.types.js";
@@ -7,7 +7,7 @@ import type { SessionMemoryTranscript } from "../../hooks/bundled/session-memory
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
 import type { SkillCommandSpec } from "../../skills/types.js";
 import type { AgentCreationClaimWitness } from "../../state/agent-creation-claim.js";
-import type { AurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { MaxAgentDatabaseReadValidation } from "../../state/max-agent-db-validation-cache.js";
 import type { VoiceSessionMatch } from "../../talk/client-voice-session-store.js";
 import type { SqliteTrajectoryRuntimeReadScope } from "../../trajectory/runtime-store.contract.js";
 import type { TrajectoryEvent } from "../../trajectory/types.js";
@@ -430,7 +430,7 @@ export type SessionTranscriptWorkerInput =
 
 export type SessionTranscriptWorkerRequest = SessionTranscriptWorkerInput & {
   creationClaim?: AgentCreationClaimWitness;
-  validation?: AurotroneAgentDatabaseReadValidation;
+  validation?: MaxAgentDatabaseReadValidation;
   readCustody?: readonly SessionStoreReadCustody[];
   projectionReceipt?: SessionTranscriptProjectionReceipt;
 };

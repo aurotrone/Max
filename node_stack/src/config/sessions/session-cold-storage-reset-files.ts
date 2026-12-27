@@ -3,15 +3,15 @@ import { readProcessMachineIdentity } from "../../infra/current-machine-identity
 import { getPostgresPhysicalFacts } from "../../infra/database-engine/physical-facts.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { readSessionColdChunks } from "./session-cold-storage-chunks.js";
 
 export const SESSION_RESET_COLD_FILES_SCOPE = "session-reset-cold-files";
 export const SESSION_PURGE_COLD_FILES_SCOPE = "session-purge-cold-files";
-type Store = Pick<AurotroneAgentDatabase, "db">;
+type Store = Pick<MaxAgentDatabase, "db">;
 type ColdFile = Pick<SessionColdArchive, "archive_name" | "archive_sha256">;
 
 export function sessionColdResetStoreBinding(
@@ -22,7 +22,7 @@ export function sessionColdResetStoreBinding(
     ? getPostgresPhysicalFacts(database.db)
     : undefined,
 ): string {
-  const { identity, birthtime } = readAurotroneAgentDatabaseIdentity(database);
+  const { identity, birthtime } = readMaxAgentDatabaseIdentity(database);
   const binding = [
     readProcessMachineIdentity(),
     identity,

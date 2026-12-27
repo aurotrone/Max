@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { extractTextCached } from "../../lib/chat/message-extract.ts";
 import { normalizeRoleForGrouping } from "../../lib/chat/message-normalizer.ts";
@@ -53,7 +53,7 @@ export function messageRecoveryKey(agentId: string | undefined, messageId: strin
 
 export function resolveSourceMessageId(message: unknown): string | undefined {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__aurotrone"]);
+  const metadata = asNullableRecord(record?.["__max"]);
   return typeof metadata?.id === "string"
     ? metadata.id
     : typeof record?.messageId === "string"
@@ -63,11 +63,11 @@ export function resolveSourceMessageId(message: unknown): string | undefined {
 
 export function resolveCappedMessageId(message: unknown, role: string): string | undefined {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__aurotrone"]);
+  const metadata = asNullableRecord(record?.["__max"]);
   const messageId = resolveSourceMessageId(message);
   return (normalizeRoleForGrouping(role) === "assistant" ||
     messageId?.startsWith(CHAT_PENDING_INPUT_MESSAGE_PREFIX)) &&
-    !record?.aurotroneMessageToolMirror &&
+    !record?.maxMessageToolMirror &&
     metadata?.truncated === true
     ? messageId
     : undefined;

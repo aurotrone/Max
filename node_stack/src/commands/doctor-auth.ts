@@ -31,13 +31,13 @@ import { prepareAgentAuthProfileRowsRead } from "../agents/auth-profiles/sqlite-
 import { resolveAuthProfileDatabasePath } from "../agents/auth-profiles/sqlite.js";
 import { buildProviderAuthRecoveryHint } from "../agents/provider-auth-recovery-hint.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { formatInlineCodeSpan } from "../shared/markdown-code.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { isRecord } from "../utils.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -55,7 +55,7 @@ const DOCTOR_REAUTH_PROVIDER_ALIASES: Readonly<Record<string, string>> = {
 };
 
 async function isCopilotAmbientTokenNoticePending(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
   if (
@@ -84,7 +84,7 @@ async function isCopilotAmbientTokenNoticePending(
 }
 
 export async function collectCopilotAmbientTokenFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env = process.env,
 ): Promise<readonly HealthFinding[]> {
   if (!(await isCopilotAmbientTokenNoticePending(cfg, env))) {
@@ -107,8 +107,8 @@ export async function collectCopilotAmbientTokenFindings(
         category: "recommended",
         message: "GitHub Copilot is no longer enabled by GH_TOKEN/GITHUB_TOKEN.",
         fixHint:
-          "To use Copilot, run aurotrone models auth login --provider github-copilot or set COPILOT_GITHUB_TOKEN. No action needed if you do not use Copilot.",
-        docsUrl: "https://docs.aurotrone.ai/providers/github-copilot",
+          "To use Copilot, run max models auth login --provider github-copilot or set COPILOT_GITHUB_TOKEN. No action needed if you do not use Copilot.",
+        docsUrl: "https://docs.max.ai/providers/github-copilot",
       },
     ];
   }
@@ -145,13 +145,13 @@ export async function collectSharedAuthStoreFindings(
       category: "recommended",
       message: "Shared auth profiles still live in the main agent database.",
       fixHint:
-        "Run aurotrone doctor --fix to move them into shared SQLite state and make the main agent deletable.",
-      docsUrl: "https://docs.aurotrone.ai/concepts/oauth",
+        "Run max doctor --fix to move them into shared SQLite state and make the main agent deletable.",
+      docsUrl: "https://docs.max.ai/concepts/oauth",
     },
   ];
 }
 
-function hasConfiguredCodexOAuthProfile(cfg: AurotroneConfig): boolean {
+function hasConfiguredCodexOAuthProfile(cfg: MaxConfig): boolean {
   return Object.values(cfg.auth?.profiles ?? {}).some(
     (profile) =>
       (profile.provider === OPENAI_PROVIDER_ID || profile.provider === LEGACY_CODEX_PROVIDER_ID) &&
@@ -228,7 +228,7 @@ function buildCodexProviderOverrideWarning(providerOverride: unknown): string {
 }
 
 export async function collectLegacyCodexProviderOverrideFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly HealthFinding[]> {
   const providerOverride = cfg.models?.providers?.[LEGACY_CODEX_PROVIDER_ID];
   if (!providerOverride) {
@@ -250,7 +250,7 @@ export async function collectLegacyCodexProviderOverrideFindings(
       path: `models.providers.${LEGACY_CODEX_PROVIDER_ID}`,
       target: LEGACY_CODEX_PROVIDER_ID,
       fixHint: buildCodexProviderOverrideWarning(providerOverride),
-      docsUrl: "https://docs.aurotrone.ai/providers/openai",
+      docsUrl: "https://docs.max.ai/providers/openai",
     },
   ];
 }
@@ -264,7 +264,7 @@ type AuthProfileHealthTarget = {
 };
 
 async function listAuthProfileHealthTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<AuthProfileHealthTarget[]> {
   await prepareSharedAuthStoreOwnership();
   const targets = new Map<string, AuthProfileHealthTarget>();
@@ -303,14 +303,14 @@ function formatOAuthRefreshFailureReason(reason: OAuthRefreshFailureReason | nul
 
 async function resolveAuthIssueHint(
   issue: AuthIssue,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   store: AuthProfileStore,
 ): Promise<string> {
   if (issue.reasonCode === "invalid_expires") {
     return "Invalid token expires metadata. Set a future Unix ms timestamp or remove expires.";
   }
   if (issue.reasonCode === "malformed_api_key") {
-    return "Paste the API key value, not an Aurotrone onboarding command.";
+    return "Paste the API key value, not an Max onboarding command.";
   }
   const providerHint = await formatAuthDoctorHint({
     cfg,
@@ -361,7 +361,7 @@ function isAuthProfileHealthIssue(profile: AuthHealthSummary["profiles"][number]
 }
 
 async function loadAuthProfileHealth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: AuthProfileHealthTarget;
   allowKeychainPrompt: boolean;
   readOnly?: boolean;
@@ -401,7 +401,7 @@ async function loadAuthProfileHealth(params: {
 }
 
 async function collectAuthProfileTargetFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: AuthProfileHealthTarget;
   labelStores: boolean;
   store: AuthProfileStore;
@@ -433,8 +433,8 @@ async function collectAuthProfileTargetFindings(params: {
       path,
       target: profileId,
       requirement: "missing_ordered_profile",
-      fixHint: `Inspect available accounts with aurotrone models auth list${params.target.agentId ? ` --agent ${quoteCliArg(params.target.agentId)}` : ""} --provider ${quoteCliArg(provider)}. Restore the missing credential or explicitly change the saved account order.`,
-      docsUrl: "https://docs.aurotrone.ai/concepts/oauth",
+      fixHint: `Inspect available accounts with max models auth list${params.target.agentId ? ` --agent ${quoteCliArg(params.target.agentId)}` : ""} --provider ${quoteCliArg(provider)}. Restore the missing credential or explicitly change the saved account order.`,
+      docsUrl: "https://docs.max.ai/concepts/oauth",
     });
   }
   for (const cooldown of await collectAuthProfileCooldowns(params.store)) {
@@ -446,7 +446,7 @@ async function collectAuthProfileTargetFindings(params: {
       path,
       target: cooldown.profileId,
       fixHint: cooldown.hint,
-      docsUrl: "https://docs.aurotrone.ai/concepts/oauth",
+      docsUrl: "https://docs.max.ai/concepts/oauth",
     });
   }
   for (const issue of params.summary.profiles) {
@@ -470,14 +470,14 @@ async function collectAuthProfileTargetFindings(params: {
       fixHint: healthIssue
         ? await resolveAuthIssueHint(issue, params.cfg, params.store)
         : undefined,
-      docsUrl: "https://docs.aurotrone.ai/concepts/oauth",
+      docsUrl: "https://docs.max.ai/concepts/oauth",
     });
   }
   return findings;
 }
 
 export async function collectAuthProfileHealthFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   allowKeychainPrompt?: boolean;
 }): Promise<readonly HealthFinding[]> {
   const targets = await listAuthProfileHealthTargets(params.cfg);
@@ -510,7 +510,7 @@ function listAuthProfileRefreshTargets(
 }
 
 export async function checkAuthProfileRefreshPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   inspectProfiles: boolean;
 }): Promise<DoctorMaintenancePending> {
@@ -538,12 +538,12 @@ export async function checkAuthProfileRefreshPending(params: {
 }
 
 async function decideFromHeldAuthStores(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   decide: () => Promise<DoctorMaintenancePending>,
 ): Promise<DoctorMaintenancePending> {
   const stores = [
-    resolveAurotroneStateSqlitePath(env),
+    resolveMaxStateSqlitePath(env),
     ...listAgentIds(cfg).map((agentId) =>
       resolveAuthProfileDatabasePath(resolveAgentDir(cfg, agentId, env)),
     ),
@@ -555,7 +555,7 @@ async function decideFromHeldAuthStores(
 }
 
 export async function inspectAuthProfileHealth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: DoctorPrompter;
   allowKeychainPrompt: boolean;
 }): Promise<readonly HealthFinding[]> {

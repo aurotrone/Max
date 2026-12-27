@@ -2,25 +2,25 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { loadPersistedSharedAuthProfileStore } from "../../../src/agents/auth-profiles/persisted.js";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 import { expandProvider } from "./model-providers.test-support.ts";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const key = "synthetic-shared-model-key";
 const suite = createControlUiE2eSuite({
   name: "Shared model API keys through Models and CLI",
   startServerBeforeBrowser: true,
   async startServer() {
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "shared-model-api-keys",
       reserveIdlePort: false,
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
       gatewayArgs: ["--verbose", "--ws-log", "full", "--log-level", "debug"],
       config: {
         gateway: { controlUi: { enabled: true } },
@@ -53,7 +53,7 @@ const suite = createControlUiE2eSuite({
 });
 
 async function persistedAuth() {
-  const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+  const config: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
   return {
     profiles: loadPersistedSharedAuthProfileStore(instance.env)?.profiles ?? {},
     auth: config.auth,
@@ -104,7 +104,7 @@ suite.define(() => {
           .getByRole("button", { name: "Remove saved access: fixture", exact: true })
           .click();
         await page
-          .locator("aurotrone-modal-dialog")
+          .locator("max-modal-dialog")
           .getByRole("button", { name: "Remove saved access", exact: true })
           .click();
         await expect

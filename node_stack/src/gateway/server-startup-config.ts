@@ -1,9 +1,9 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { hasLegacyAuthProfileSourcesForStartup } from "../agents/auth-profiles/legacy-source-diagnostic.js";
 import { prepareSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.async.js";
 import { getRuntimeAuthProfileStoreSnapshotsRevision } from "../agents/auth-profiles/runtime-snapshots.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { measureDiagnosticsTimelineSpan } from "../infra/diagnostics-timeline.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -120,11 +120,11 @@ export function createRuntimeSecretsActivator(params: {
   emitStateEvent: (
     code: GatewaySecretsStateEventCode,
     message: string,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ) => void;
   prepareRuntimeSecretsSnapshot?: PrepareRuntimeSecretsSnapshot;
   activateRuntimeSecretsSnapshot?: ActivateRuntimeSecretsSnapshot;
-  beforeSnapshotPublication?: (config: AurotroneConfig | null) => Promise<void>;
+  beforeSnapshotPublication?: (config: MaxConfig | null) => Promise<void>;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "plugins" | "manifestRegistry">;
 }): ActivateRuntimeSecrets {
@@ -132,7 +132,7 @@ export function createRuntimeSecretsActivator(params: {
   let degradation:
     | {
         generation: number;
-        config: AurotroneConfig;
+        config: MaxConfig;
         supportsSourceOnlyRecovery: boolean;
         scope: SecretsStateScope;
       }
@@ -151,7 +151,7 @@ export function createRuntimeSecretsActivator(params: {
     return await run;
   };
 
-  const loadActivateRuntimeSecretsSnapshot = async (source?: AurotroneConfig) => {
+  const loadActivateRuntimeSecretsSnapshot = async (source?: MaxConfig) => {
     if (source) {
       const runtime = await import("../secrets/runtime.js");
       return (snapshot: PreparedRuntimeSecretsSnapshot) =>
@@ -165,7 +165,7 @@ export function createRuntimeSecretsActivator(params: {
 
   const supersededActivation = new Error("Secrets runtime publication was superseded.");
   const publishSnapshot = async (
-    config: AurotroneConfig | null,
+    config: MaxConfig | null,
     isCurrent: () => boolean,
     publish: () => void,
     checkpoint?: () => Promise<void>,
@@ -232,7 +232,7 @@ export function createRuntimeSecretsActivator(params: {
   };
 
   const publishRecovery = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     expectedGeneration?: number,
     scope: SecretsStateScope = "full",
   ) => {
@@ -250,7 +250,7 @@ export function createRuntimeSecretsActivator(params: {
   };
 
   const recordDegradation = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     supportsSourceOnlyRecovery: boolean,
     scope: SecretsStateScope,
   ) => {
@@ -370,7 +370,7 @@ export function createRuntimeSecretsActivator(params: {
   const handleSecretsActivationError = (
     err: unknown,
     activationParams: RuntimeSecretsActivationParams,
-    eventConfig: AurotroneConfig,
+    eventConfig: MaxConfig,
   ): never => {
     const mayPublishReloadDegradation =
       (activationParams.activate || activationParams.publishFailureAsDegraded === true) &&
@@ -426,7 +426,7 @@ export function createRuntimeSecretsActivator(params: {
   };
 
   const prepareRuntimeSecrets = async (
-    config: AurotroneConfig,
+    config: MaxConfig,
     activationParams: RuntimeSecretsActivationParams,
   ) =>
     await runWithSecretsActivationLock(async () => {

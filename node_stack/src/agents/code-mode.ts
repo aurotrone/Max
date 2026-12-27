@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import {
   copyInternalToolResultState,
   getInternalToolResultProvenance,
 } from "../../packages/agent-core/src/internal-hooks.js";
 import { getAgentToolAssistantTurnId } from "../../packages/agent-core/src/tool-execution-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { truncateUtf8Prefix, truncateUtf8Suffix } from "../utils/utf8-truncate.js";
 import {
@@ -141,7 +141,7 @@ function formatCodeModeCatalogIndex(
   const rows = bindings
     .map(({ entry, callableName }) => {
       const pinned =
-        entry.id === `aurotrone:core:${entry.name}` &&
+        entry.id === `max:core:${entry.name}` &&
         (isCoreCodingSurfaceToolName(entry.name) ||
           entry.name === AUTOMATIONS_TOOL_NAME ||
           entry.name === "progress_card");
@@ -207,7 +207,7 @@ function formatCodeModeCatalogIndex(
   return renderCodeModeCatalogIndex(included, rows.length);
 }
 
-const CODE_MODE_SHELL_ID = "aurotrone:core:exec";
+const CODE_MODE_SHELL_ID = "max:core:exec";
 export function hasCallableCodeModeShell(
   catalog: readonly ToolSearchCatalogEntry[] | undefined,
 ): boolean {
@@ -267,7 +267,7 @@ export function buildCodeModeCatalogPrompt(
     ? "\n- nodes: paired Gateway nodes; nodes.list(), (await nodes.get(id)).invoke(command, params)\n"
     : "";
   const hasSkillTool = (name: string) =>
-    bindings.some(({ entry }) => entry.source === "aurotrone" && entry.name === name);
+    bindings.some(({ entry }) => entry.source === "max" && entry.name === name);
   const skillsGuidance =
     (hasSkillTool("skills_search")
       ? " Installed skills: use `await skills.search(query, limit)` to find relevant skills. `await skills.list()` lists up to 20 entries; pass an offset for later pages."
@@ -281,12 +281,12 @@ export function buildCodeModeCatalogPrompt(
     ? ` Use the shell tool \`${shellTool.callableName}\` for commands and heavier computation. For multiline commands, join JavaScript strings with \`"\\n"\`, e.g. \`${shellTool.callableName}({command:["pwd","git diff --check"].join("\\n")})\`; never put literal newlines inside ordinary quoted strings.`
     : "";
   const editTools = bindings.filter(
-    ({ entry }) => entry.id === "aurotrone:core:edit" || entry.id === "aurotrone:core:apply_patch",
+    ({ entry }) => entry.id === "max:core:edit" || entry.id === "max:core:apply_patch",
   );
   const editGuidance = editTools.length
     ? ` Prefer ${editTools.map((entry) => `\`${entry.callableName}\``).join(" or ")} for file changes instead of shell/Python rewriting with nested escaping.`
     : "";
-  const askUserTool = bindings.find(({ entry }) => entry.id === "aurotrone:core:ask_user");
+  const askUserTool = bindings.find(({ entry }) => entry.id === "max:core:ask_user");
   const humanActionGuidance = askUserTool
     ? describeRequiredHumanActionTool(askUserTool.callableName)
     : "";
@@ -316,7 +316,7 @@ export function buildCodeModeCatalogPrompt(
 function createCodeModeExecDescription(config: CodeModeConfig): string {
   const [timeoutMs, maxOutputBytes, inboxBytes] = projectCodeModeExecBudget(config);
   return (
-    `Run JavaScript in Aurotrone. Each \`exec\` runs in a fresh JavaScript context; variables, functions and imports never carry over between cells. Use the optional \`title\` for a 3–7 word purpose. Guest work and inline tool waits share a ${timeoutMs} ms wall-clock budget per \`exec\`/\`wait\`; approvals pause it. Guest computation over this budget times out. awaitResults:true keeps needed results owned and pauses only off-VM tool waits; run/tool deadlines still apply. Other pending tools may return \`waiting\` for \`wait\`.` +
+    `Run JavaScript in Max. Each \`exec\` runs in a fresh JavaScript context; variables, functions and imports never carry over between cells. Use the optional \`title\` for a 3–7 word purpose. Guest work and inline tool waits share a ${timeoutMs} ms wall-clock budget per \`exec\`/\`wait\`; approvals pause it. Guest computation over this budget times out. awaitResults:true keeps needed results owned and pauses only off-VM tool waits; run/tool deadlines still apply. Other pending tools may return \`waiting\` for \`wait\`.` +
     ` Enabled tools are async global functions. Await dependent calls in order; independent calls may run with Promise.all. Declared output fields may feed later calls in the same program; avoid extra inspection calls. Emit output with \`text(value)\` or \`json(value)\`. Return the final value, otherwise \`null\`. Oversized final objects/arrays may return \`value.reference\`. \`-> ?\` means unknown output: do not feed it into guessed field-dependent logic in the same program. Return it raw or \`await results.save(value)\`; use a later \`exec\` for dependent composition. Save returns \`{id,bytes,count,shape,preview,previewTruncated}\`: emit that descriptor directly; full JSON stays stored. Load/delete with \`results.load(id)\`/\`results.delete(id)\`. Saved results references expire when the current reply ends; never reuse reference ids from earlier turns; use \`store\` for data needed later. \`await store(key, value)\`/\`await load(key)\` keep small JSON values across cells and turns in this session (survive restarts); contract: \`API.read("results.d.ts")\`. For omitted tools, use \`catalog.search(query)\`; results are callable: \`const [tool] = await catalog.search("..."); return await tool({...});\`. Use handle \`describe()\` for schemas. \`setTimeout\` and \`clearTimeout\` work. \`TextEncoder\`/\`TextDecoder\` convert local text and bytes. Console log/info/warn/error/debug emit bounded text. Nested calls enforce normal tool policy and approvals. Thrown tool errors are catchable. Returned values may instead report failure. Follow the tool's result contract, and inspect possible effects before retrying. Nested results are intact or throw resource errors. Cell reply inbox: ${inboxBytes} bytes; consume replies or paginate if full. Output/value/errors share ${maxOutputBytes} bytes across waits. Other truncation reports original JSON prefixes/omitted bytes; rerun with narrower args. Output is incremental; changed cumulative summaries replace earlier ones. Node.js modules and \`require\`/\`import\` are NOT available; use tools for external actions.` +
     " `code` is JavaScript, never a shell command; do not retry failed shell source."
   );
@@ -526,7 +526,7 @@ export function createCodeModeTools(
 
 export function applyCodeModeCatalog(params: {
   tools: AnyAgentTool[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   catalogRef?: ToolSearchCatalogRef;
   toolHookContext?: HookContext;

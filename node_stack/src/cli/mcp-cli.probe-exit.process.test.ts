@@ -5,7 +5,7 @@ import path from "node:path";
 import { json } from "node:stream/consumers";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import { McpServer } from "@modelcontextprotocol/server";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
@@ -17,18 +17,18 @@ import { cliChildEnv } from "./cli-process-fixture.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createTempHome(): Promise<string> {
-  return tempDirs.make("aurotrone-mcp-probe-process-");
+  return tempDirs.make("max-mcp-probe-process-");
 }
 
 async function writeConfig(home: string, servers: Record<string, unknown>): Promise<string> {
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   await fs.writeFile(configPath, `${JSON.stringify({ mcp: { servers } })}\n`, "utf8");
   return configPath;
 }
 
 function runProbe(home: string, args: string[]) {
   const env = cliChildEnv(home, {
-    AUROTRONE_TEST_FAST: "1",
+    MAX_TEST_FAST: "1",
   });
   return runCliProcessChild({
     nodeExecutable: "node",

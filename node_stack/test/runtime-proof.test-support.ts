@@ -5,7 +5,7 @@ import { clearRuntimeConfigSnapshot } from "../src/config/config.js";
 import { clearSessionStoreCacheForTest } from "../src/config/sessions/store-writer-state.js";
 import type { AgentDefaultsConfig } from "../src/config/types.agent-defaults.js";
 import type { ModelProviderConfig } from "../src/config/types.models.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import type { startGatewayWithClient } from "../src/gateway/test-helpers.e2e.js";
 import { captureEnv, setTestEnvValue } from "../src/test-utils/env.js";
@@ -19,25 +19,25 @@ export function useRuntimeProofFixture(hook: Parameters<typeof useAutoCleanupTem
   const tempDirs = useAutoCleanupTempDirTracker(hook);
   return async (prefix: string, token: string, skipCron = "1") => {
     const tempHome = tempDirs.make(prefix);
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const stateDir = path.join(tempHome, ".max");
     const workspace = path.join(tempHome, "workspace");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
     const env = {
       HOME: tempHome,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: skipCron,
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_GATEWAY_TOKEN: token,
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: skipCron,
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
-    const envSnapshot = captureEnv([...Object.keys(env), "AUROTRONE_GATEWAY_URL"]);
+    const envSnapshot = captureEnv([...Object.keys(env), "MAX_GATEWAY_URL"]);
     await Promise.all(
       [workspace, bundledPluginsDir, stateDir].map((dir) => fs.mkdir(dir, { recursive: true })),
     );
@@ -51,8 +51,8 @@ export function useRuntimeProofFixture(hook: Parameters<typeof useAutoCleanupTem
       config(
         { providerId, modelRef, config }: Provider,
         defaults: AgentDefaultsConfig = {},
-        extra: AurotroneConfig = {},
-      ): AurotroneConfig {
+        extra: MaxConfig = {},
+      ): MaxConfig {
         return {
           agents: {
             defaults: { workspace, skipBootstrap: true, model: { primary: modelRef }, ...defaults },

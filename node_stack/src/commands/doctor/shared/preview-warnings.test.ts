@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfig } from "../../../config/config.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { collectDoctorPreviewNotes } from "./preview-warnings.js";
 
@@ -19,27 +19,27 @@ async function collectProfileConfiguredToolSectionWarningsThroughDoctor(
 ): Promise<string[]> {
   const warnings = await collectDoctorPreviewWarnings({
     cfg,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
   });
   return warnings.filter((warning) => warning.includes("is configured, but configured sections"));
 }
 
 async function collectVisibleReplyToolPolicyWarningsThroughDoctor(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<string[]> {
   const warnings = await collectDoctorPreviewWarnings({
     cfg,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
   });
   return warnings.filter((warning) => warning.includes("visibleReplies is set"));
 }
 
 async function collectChannelBoundMessageToolPolicyWarningsThroughDoctor(
-  cfg: AurotroneConfigWithLegacyRoster,
+  cfg: MaxConfigWithLegacyRoster,
 ): Promise<string[]> {
   const warnings = await collectDoctorPreviewWarnings({
     cfg,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
   });
   return warnings.filter((warning) => warning.includes("is routed from channel"));
 }
@@ -54,14 +54,14 @@ vi.mock("../../../state/user-profiles-owner-migration.js", () => ({
 
 const commandSecretState = vi.hoisted(() => ({
   targetIds: new Set<string>(),
-  resolvedConfig: undefined as AurotroneConfig | undefined,
+  resolvedConfig: undefined as MaxConfig | undefined,
   diagnostics: [] as string[],
 }));
 
 const tempRoots = new Set<string>();
 
 vi.mock("../../../cli/command-secret-gateway.js", () => ({
-  resolveCommandSecretRefsViaGateway: vi.fn(async (params: { config: AurotroneConfig }) => ({
+  resolveCommandSecretRefsViaGateway: vi.fn(async (params: { config: MaxConfig }) => ({
     resolvedConfig: commandSecretState.resolvedConfig ?? params.config,
     diagnostics: commandSecretState.diagnostics,
     targetStatesByPath: {},
@@ -131,7 +131,7 @@ vi.mock("../../../plugins/manifest-contract-eligibility.js", async (importOrigin
 
 vi.mock("../../../plugins/installed-plugin-index-records.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../plugins/installed-plugin-index-records.js")>()),
-  loadInstalledPluginIndexInstallRecordsSync: () => ({ "aurotrone-weixin": { source: "npm" } }),
+  loadInstalledPluginIndexInstallRecordsSync: () => ({ "max-weixin": { source: "npm" } }),
 }));
 
 // mock-isolation: Keep preview checks out of host auth stores.
@@ -218,7 +218,7 @@ describe("doctor preview warnings", () => {
           messages: { visibleReplies: "message_tool" },
           tools: { byProvider: { google: { profile: "minimal", allow: ["read"] } } },
         },
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
       });
       const relevant = warnings.filter(
         (warning) =>
@@ -236,8 +236,8 @@ describe("doctor preview warnings", () => {
   );
 
   it("reports merged gateway owner profiles without applying the repair", async () => {
-    const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-preview" };
-    const warning = 'Gateway owner profile is merged. Run "aurotrone doctor --fix" to repair it.';
+    const env = { MAX_STATE_DIR: "/tmp/max-doctor-preview" };
+    const warning = 'Gateway owner profile is merged. Run "max doctor --fix" to repair it.';
     repairMergedGatewayOwnerProfile.mockReturnValue({
       repaired: false,
       changes: [],
@@ -246,7 +246,7 @@ describe("doctor preview warnings", () => {
 
     const notes = await collectDoctorPreviewNotes({
       cfg: {},
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       env,
     });
 
@@ -256,7 +256,7 @@ describe("doctor preview warnings", () => {
   });
 
   it("routes personal Codex asset notices to info instead of warnings", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-preview-codex-assets-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-preview-codex-assets-"));
     tempRoots.add(root);
     const codexHome = path.join(root, ".codex");
     await fs.mkdir(path.join(root, ".agents", "skills", "agent-helper"), { recursive: true });
@@ -276,8 +276,8 @@ describe("doctor preview warnings", () => {
             },
           },
         },
-      } satisfies AurotroneConfigWithLegacyRoster,
-      doctorFixCommand: "aurotrone doctor --fix",
+      } satisfies MaxConfigWithLegacyRoster,
+      doctorFixCommand: "max doctor --fix",
       env: { CODEX_HOME: codexHome, HOME: root },
     });
 
@@ -302,7 +302,7 @@ describe("doctor preview warnings", () => {
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(
@@ -325,7 +325,7 @@ describe("doctor preview warnings", () => {
           botToken: { source: "env", provider: "default", id: "TELEGRAM_BOT_TOKEN" },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const resolvedConfig = {
       channels: {
         telegram: {
@@ -333,7 +333,7 @@ describe("doctor preview warnings", () => {
           allowFrom: ["@alice"],
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     commandSecretState.targetIds = new Set(["channels.telegram.botToken"]);
     commandSecretState.resolvedConfig = resolvedConfig;
     commandSecretState.diagnostics = [
@@ -344,7 +344,7 @@ describe("doctor preview warnings", () => {
       await import("../../../cli/command-secret-gateway.js");
     const notes = await collectDoctorPreviewNotes({
       cfg: rawConfig,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       env: {},
     });
 
@@ -378,7 +378,7 @@ describe("doctor preview warnings", () => {
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       env: {},
       allowExec: true,
     });
@@ -411,7 +411,7 @@ describe("doctor preview warnings", () => {
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     const warning = expectSingleWarningContaining(
@@ -435,7 +435,7 @@ describe("doctor preview warnings", () => {
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     const warning = expectSingleWarningContaining(
@@ -450,15 +450,15 @@ describe("doctor preview warnings", () => {
     const warnings = await collectDoctorPreviewWarnings({
       cfg: {
         channels: {
-          "aurotrone-weixin": {
+          "max-weixin": {
             enabled: true,
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
-    expectSingleWarningContaining(warnings, "channels.aurotrone-weixin: dangling channel config");
+    expectSingleWarningContaining(warnings, "channels.max-weixin: dangling channel config");
   });
 
   it("warns when a configured external channel plugin is omitted from plugins.allow", async () => {
@@ -485,7 +485,7 @@ describe("doctor preview warnings", () => {
           },
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     const warning = expectSingleWarningContaining(
@@ -513,7 +513,7 @@ describe("doctor preview warnings", () => {
           enabled: false,
         },
       },
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     const warning = expectSingleWarningContaining(
@@ -660,7 +660,7 @@ describe("doctor preview warnings", () => {
         profile: "coding",
         byProvider: { openai: policy },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expectWarningsContaining(
       await collectVisibleReplyToolPolicyWarningsThroughDoctor(cfg),

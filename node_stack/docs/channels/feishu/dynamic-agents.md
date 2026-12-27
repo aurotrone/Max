@@ -23,7 +23,7 @@ This is essential for public bots where you want each user to have their own pri
 <Note>
 Dynamic bindings include the normalized Feishu `accountId`, so default and named accounts route each sender to the correct dynamic agent.
 
-If a named account created an unscoped dynamic agent on an older release, that legacy agent still counts toward `maxAgents`. Confirm that it is not used by the default account before removing it, or temporarily increase `maxAgents`; Aurotrone cannot safely infer which account owns ambiguous legacy state.
+If a named account created an unscoped dynamic agent on an older release, that legacy agent still counts toward `maxAgents`. Confirm that it is not used by the default account before removing it, or temporarily increase `maxAgents`; Max cannot safely infer which account owns ambiguous legacy state.
 </Note>
 
 ### Quick setup
@@ -36,8 +36,8 @@ If a named account created an unscoped dynamic agent on an older release, that l
       allowFrom: ["*"],
       dynamicAgentCreation: {
         enabled: true,
-        workspaceTemplate: "~/.aurotrone/workspace-{agentId}",
-        agentDirTemplate: "~/.aurotrone/agents/{agentId}/agent",
+        workspaceTemplate: "~/.max/workspace-{agentId}",
+        agentDirTemplate: "~/.max/agents/{agentId}/agent",
       },
     },
   },
@@ -65,8 +65,8 @@ When a new user sends their first DM:
 | Setting                                                  | Description                                | Default                              |
 | -------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
 | `channels.feishu.dynamicAgentCreation.enabled`           | Enable automatic per-user agent creation   | `false`                              |
-| `channels.feishu.dynamicAgentCreation.workspaceTemplate` | Path template for dynamic agent workspaces | `~/.aurotrone/workspace-{agentId}`    |
-| `channels.feishu.dynamicAgentCreation.agentDirTemplate`  | Agent directory name template              | `~/.aurotrone/agents/{agentId}/agent` |
+| `channels.feishu.dynamicAgentCreation.workspaceTemplate` | Path template for dynamic agent workspaces | `~/.max/workspace-{agentId}`    |
+| `channels.feishu.dynamicAgentCreation.agentDirTemplate`  | Agent directory name template              | `~/.max/agents/{agentId}/agent` |
 | `channels.feishu.dynamicAgentCreation.maxAgents`         | Maximum number of dynamic agents to create | unlimited                            |
 
 Template variables:
@@ -105,8 +105,8 @@ Use `"per-account-channel-peer"` when named Feishu accounts should keep separate
       requireMention: true,
       dynamicAgentCreation: {
         enabled: true,
-        workspaceTemplate: "~/.aurotrone/workspace-{agentId}",
-        agentDirTemplate: "~/.aurotrone/agents/{agentId}/agent",
+        workspaceTemplate: "~/.max/workspace-{agentId}",
+        agentDirTemplate: "~/.max/agents/{agentId}/agent",
       },
     },
   },
@@ -125,14 +125,14 @@ Check gateway logs to confirm dynamic creation is working:
 
 ```text
 feishu: creating dynamic agent "feishu-ou_xxxxxx" for user ou_xxxxxx
-  workspace: /home/user/.aurotrone/workspace-feishu-ou_xxxxxx
-  agentDir: /home/user/.aurotrone/agents/feishu-ou_xxxxxx/agent
+  workspace: /home/user/.max/workspace-feishu-ou_xxxxxx
+  agentDir: /home/user/.max/agents/feishu-ou_xxxxxx/agent
 ```
 
 List all created workspaces:
 
 ```bash
-ls -la ~/.aurotrone/workspace-*
+ls -la ~/.max/workspace-*
 ```
 
 ### Notes

@@ -12,7 +12,7 @@ import { AUTH_STORE_VERSION } from "../../agents/auth-profiles/constants.js";
 import { buildOAuthRefreshFailureLoginCommand } from "../../agents/auth-profiles/oauth-refresh-failure.js";
 import { getPreparedRuntimeAuthProfileStoreSnapshot } from "../../agents/auth-profiles/store.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "../../agents/harness/builtin-aurotrone-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "../../agents/harness/builtin-max-metadata.js";
 import {
   prepareModelCatalogDecisions,
   resolveCatalogDecisionRuntime,
@@ -220,7 +220,7 @@ async function prepareWebSearchStatus(
         const chatLogin = buildOAuthRefreshFailureLoginCommand(health.provider, {
           surface: "chat",
         });
-        selectedAuthIssue = `The ${health.provider} sign-in this provider uses is ${health.status}. If a test search fails, send \`${chatLogin}\` from a private chat or the Aurotrone app, or run \`${buildOAuthRefreshFailureLoginCommand(health.provider)}\`.`;
+        selectedAuthIssue = `The ${health.provider} sign-in this provider uses is ${health.status}. If a test search fails, send \`${chatLogin}\` from a private chat or the Max app, or run \`${buildOAuthRefreshFailureLoginCommand(health.provider)}\`.`;
       }
     }
   }
@@ -261,7 +261,7 @@ async function prepareWebSearchStatus(
         pluginRegistry: catalog.pluginRegistry,
         resolveOpenAIProviderRoutes: decisions.resolveOpenAIProviderRoutes,
       });
-      status.model.runtime = runtime?.id ?? "aurotrone";
+      status.model.runtime = runtime?.id ?? "max";
       status.model.runtimeLabel =
         status.model.runtime === BUILTIN_AGENT_HARNESS_METADATA.id
           ? BUILTIN_AGENT_HARNESS_METADATA.label
@@ -280,7 +280,7 @@ async function prepareWebSearchStatus(
         modelParams: entry.params,
         pluginMetadataSnapshot: catalog.metadataSnapshot,
       });
-      if (status.model.runtime === "aurotrone" && native.kind === "native") {
+      if (status.model.runtime === "max" && native.kind === "native") {
         status.route = {
           kind: "native",
           provider: native.provider,
@@ -291,14 +291,14 @@ async function prepareWebSearchStatus(
         };
         return { status, config, agentDir: scope.agentDir };
       }
-      if (status.model.runtime !== "aurotrone") {
+      if (status.model.runtime !== "max") {
         status.route = {
           kind: "external",
           provider: status.model.runtime,
           label: `${status.model.runtimeLabel} controls search`,
           testable: false,
           reason:
-            "The selected harness determines native search availability when the turn starts. A configured Aurotrone provider does not prove which tool that harness will use. Test search in a chat with this model.",
+            "The selected harness determines native search availability when the turn starts. A configured Max provider does not prove which tool that harness will use. Test search in a chat with this model.",
         };
         return { status, config, agentDir: scope.agentDir };
       }

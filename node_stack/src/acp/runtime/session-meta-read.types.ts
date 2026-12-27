@@ -1,9 +1,9 @@
 import type { Selectable } from "kysely";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 
-export type AcpSessionsTable = AurotroneStateKyselyDatabase["acp_sessions"];
+export type AcpSessionsTable = MaxStateKyselyDatabase["acp_sessions"];
 export type AcpSessionRow = Selectable<AcpSessionsTable>;
 export type AcpSessionEntryBinding = Pick<SessionEntry, "lifecycleRevision"> &
   Partial<Pick<SessionEntry, "sessionId" | "sessionStartedAt">>;
@@ -36,7 +36,7 @@ export type AcpSessionReadResult =
   | { type: "acpSessions.resume"; rows: AcpResumeSessionRow[] };
 
 export type AcpSessionStoreEntry = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   storePath: string;
   sessionKey: string;
@@ -47,7 +47,7 @@ export type AcpSessionStoreEntry = {
 };
 
 export type AcpSessionReadContextInput = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
   assertCurrent?: () => void;

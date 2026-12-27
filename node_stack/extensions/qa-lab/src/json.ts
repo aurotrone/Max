@@ -1,7 +1,7 @@
 import {
   isRecord as isJsonRecord,
   truncateUtf16Safe,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export function safeParseQaJson(raw: string): unknown {
   try {

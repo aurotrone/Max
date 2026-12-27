@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import {
   childStatusTarget,
@@ -469,14 +469,14 @@ async function settleRefusedRestartCompletions(params: {
     const result = await runWithoutOwnedSessionTranscriptWrites(() =>
       appendSessionTranscriptReport(chat, {
         kind: "custom",
-        customTypes: ["aurotrone.system-note"],
+        customTypes: ["max.system-note"],
         selectReport: (latest) => {
           return isRecord(latest?.details) &&
             latest.details.source === REFUSED_NOTICE_SOURCE &&
             latest.details.resultsKey === resultsKey
             ? undefined
             : {
-                customType: "aurotrone.system-note",
+                customType: "max.system-note",
                 content: notice,
                 display: true,
                 details: { source: REFUSED_NOTICE_SOURCE, resultsKey },

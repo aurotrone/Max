@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE } from "@aurotrone/fs-safe/guest";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE } from "@max/fs-safe/guest";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { readFileDescriptorBounded } from "../../infra/boundary-file-read.js";
 import { parseDirectoryEntries, type DirectoryEntry } from "../../infra/directory-entries.js";
 import { isMissingPathError } from "../../infra/errors.js";
-import { assertNotAurotroneIdKey, omitAurotroneIdKeys } from "../aurotrone-id-key-path.js";
+import { assertNotMaxIdKey, omitMaxIdKeys } from "../max-id-key-path.js";
 import type {
   SandboxBackendCommandResult,
   SandboxFsBridgeContext,
@@ -156,7 +156,7 @@ class SandboxFsBridgeImpl implements SandboxFsBridge {
       }),
       signal: params.signal,
     });
-    return omitAurotroneIdKeys(
+    return omitMaxIdKeys(
       canonicalHostPath,
       parseDirectoryEntries(result.stdout.toString("utf8")),
     );
@@ -435,7 +435,7 @@ class SandboxFsBridgeImpl implements SandboxFsBridge {
 
   private resolveResolvedPath(params: { filePath: string; cwd?: string }): SandboxResolvedFsPath {
     const target = resolveSandboxFsPathWithMounts(this.pathInput(params));
-    assertNotAurotroneIdKey(target.hostPath);
+    assertNotMaxIdKey(target.hostPath);
     return target;
   }
 

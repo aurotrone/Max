@@ -7,7 +7,7 @@ import { requiresAgentHarnessPluginSelection } from "../agents/harness/runtime-p
 import { resolveAgentHarnessSelectionDecision } from "../agents/harness/selection-decision.js";
 import { requestNativeRuntimeConsent } from "../agents/harness/setup-consent.js";
 import { hasRememberedNativeRuntimeConsent } from "../config/native-runtime-consent.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginCache } from "../plugins/plugin-cache.js";
 import { withPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
@@ -40,12 +40,12 @@ export async function prepareSetupNativeRuntimeConsent(
   ctx: StageContext,
   staged: StagedCandidate,
   cache: PluginCache,
-): Promise<{ config: AurotroneConfig; generation?: SetupInferencePluginGeneration }> {
+): Promise<{ config: MaxConfig; generation?: SetupInferencePluginGeneration }> {
   const { config, agentRuntimeId: runtime } = staged;
   if (
     !ctx.params.prompter ||
     !runtime ||
-    runtime === "aurotrone" ||
+    runtime === "max" ||
     runtime === "auto" ||
     hasRememberedNativeRuntimeConsent(config, ctx.routeAgentId, runtime) ||
     resolveCliRuntimeCanonicalProvider({ runtime, config, includeSetupRegistry: true })
@@ -91,7 +91,7 @@ export async function prepareSetupNativeRuntimeConsent(
 export async function prepareSetupVerificationGeneration(
   ctx: StageContext,
   staged: StagedCandidate,
-  candidate: AurotroneConfig,
+  candidate: MaxConfig,
   cache: PluginCache,
   preparedGeneration?: SetupInferencePluginGeneration,
 ): Promise<{ generation?: SetupInferencePluginGeneration; metadata: PluginMetadataSnapshot }> {
@@ -123,7 +123,7 @@ export async function prepareSetupVerificationGeneration(
             workspaceDir: ctx.workspace,
             selection: {
               ...selection,
-              runtime: staged.agentRuntimeId ?? (implicitHarness ? undefined : "aurotrone"),
+              runtime: staged.agentRuntimeId ?? (implicitHarness ? undefined : "max"),
             },
             pendingPluginInstalls: staged.pendingPluginInstalls,
           }),
@@ -148,7 +148,7 @@ export async function verifySetupHarness(params: {
 }): Promise<SetupHarnessVerification | undefined> {
   const { route } = params;
   const runtime = route.runner === "embedded" ? route.agentHarnessRuntimeOverride : undefined;
-  if (route.authProfileId || !runtime || runtime === "aurotrone" || runtime === "auto") {
+  if (route.authProfileId || !runtime || runtime === "max" || runtime === "auto") {
     return undefined;
   }
   params.assertCurrent();

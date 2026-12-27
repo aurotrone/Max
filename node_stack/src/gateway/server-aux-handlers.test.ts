@@ -21,7 +21,7 @@ import {
   setRuntimeAuthProfileStoreSnapshot,
 } from "../agents/auth-profiles/runtime-snapshots.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   setActiveCredentialDegradedOwner,
   type DegradedSecretOwner,
@@ -32,7 +32,7 @@ import {
   getActiveSecretsRuntimeSnapshot,
   type PreparedSecretsRuntimeSnapshot,
 } from "../secrets/runtime.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import * as reloadPlans from "./config-reload-plan.js";
 import type { GatewayReloadPlan } from "./config-reload.js";
 import { createGatewayAuxHandlers } from "./server-aux-handlers.js";
@@ -52,7 +52,7 @@ import {
 } from "./server-startup-config.test-support.js";
 
 const auxiliaries: ReturnType<typeof createGatewayAuxHandlers>[] = [];
-let fixture: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+let fixture: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
 
 function publishSharedGatewayGeneration(
   state: SharedGatewaySessionGenerationState,
@@ -66,8 +66,8 @@ function publishSharedGatewayGeneration(
   });
 }
 
-function asConfig(value: unknown): AurotroneConfig {
-  return value as AurotroneConfig;
+function asConfig(value: unknown): MaxConfig {
+  return value as MaxConfig;
 }
 
 function createReloadPlan(overrides?: Partial<GatewayReloadPlan>): GatewayReloadPlan {
@@ -78,7 +78,7 @@ function createReloadPlan(overrides?: Partial<GatewayReloadPlan>): GatewayReload
   });
 }
 
-function createSnapshot(config: AurotroneConfig): PreparedSecretsRuntimeSnapshot {
+function createSnapshot(config: MaxConfig): PreparedSecretsRuntimeSnapshot {
   return createSourceSnapshot(config, { sourceConfig: {} });
 }
 
@@ -91,11 +91,11 @@ function slackConfig(signingSecret: string, webhookSecret?: string) {
   });
 }
 
-function activateSnapshot(config: AurotroneConfig) {
+function activateSnapshot(config: MaxConfig) {
   activateSecretsRuntimeSnapshot(createSnapshot(config));
 }
 
-function mockResolvedSecrets(config: AurotroneConfig) {
+function mockResolvedSecrets(config: MaxConfig) {
   return vi.fn().mockResolvedValue(createSnapshot(config));
 }
 
@@ -247,11 +247,11 @@ beforeEach(async () => {
   if (fixture) {
     throw new Error("Previous auxiliary owner cleanup did not finish");
   }
-  fixture = await createAurotroneTestState({ label: "gateway-aux-secrets-reload" });
+  fixture = await createMaxTestState({ label: "gateway-aux-secrets-reload" });
   vi.spyOn(modelRuntimeReload, "refreshModelRuntimeAfterHotReload").mockResolvedValue(undefined);
   await resetPreparedModelRuntimeSnapshotsForTest();
-  delete process.env.AUROTRONE_SKIP_CHANNELS;
-  delete process.env.AUROTRONE_SKIP_PROVIDERS;
+  delete process.env.MAX_SKIP_CHANNELS;
+  delete process.env.MAX_SKIP_PROVIDERS;
   secretStoreMocks.writeEntry.mockReset();
 });
 
@@ -265,8 +265,8 @@ afterEach(async () => {
   clearSecretsRuntimeSnapshot();
   await fixture?.cleanup();
   fixture = undefined;
-  delete process.env.AUROTRONE_SKIP_CHANNELS;
-  delete process.env.AUROTRONE_SKIP_PROVIDERS;
+  delete process.env.MAX_SKIP_CHANNELS;
+  delete process.env.MAX_SKIP_PROVIDERS;
 });
 
 describe("gateway aux handlers", () => {
@@ -274,7 +274,7 @@ describe("gateway aux handlers", () => {
     "refuses reload restarts under %s",
     async (suppression) => {
       if (suppression === "channel skip flag") {
-        process.env.AUROTRONE_SKIP_CHANNELS = "1";
+        process.env.MAX_SKIP_CHANNELS = "1";
       }
       const { reload, respond, startChannel, stopChannel } = createRotationHarness({
         buildReloadPlan: buildRestartChannelsPlan("slack"),
@@ -390,7 +390,7 @@ describe("gateway aux handlers", () => {
     const initialConfig = slackConfig("initial-secret");
     const canonicalConfig = slackConfig("canonical-secret");
     activateSecretsRuntimeSnapshot(createSourceSnapshot(initialConfig));
-    const prepareRuntimeSecretsSnapshot = vi.fn(async ({ config }: { config: AurotroneConfig }) => {
+    const prepareRuntimeSecretsSnapshot = vi.fn(async ({ config }: { config: MaxConfig }) => {
       if (prepareRuntimeSecretsSnapshot.mock.calls.length === 1) {
         activateSecretsRuntimeSnapshot(createSourceSnapshot(canonicalConfig));
       }
@@ -409,7 +409,7 @@ describe("gateway aux handlers", () => {
   });
 
   it("rolls back only exact stopped accounts when a later account restart fails", async () => {
-    const authAgentDir = "/tmp/aurotrone-secrets-reload-concurrent-oauth";
+    const authAgentDir = "/tmp/max-secrets-reload-concurrent-oauth";
     const buildReloadPlan = () =>
       createReloadPlan({
         restartChannelAccounts: new Map([

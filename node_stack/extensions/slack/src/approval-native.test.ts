@@ -1,14 +1,14 @@
 import path from "node:path";
-import type { ExecApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ExecApprovalRequest } from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it } from "vitest";
 import { slackApprovalCapability as capability } from "./approval-native.js";
 import {
@@ -28,7 +28,7 @@ const shouldSuppress = capability.delivery?.shouldSuppressForwardingFallbackAsyn
 type SuppressionInput = Parameters<NonNullable<typeof shouldSuppress>>[0];
 type Route = Parameters<NonNullable<NonNullable<typeof native>["resolveOriginTarget"]>>[0];
 function route(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   request: Route["request"],
   approvalKind: Route["approvalKind"] = "plugin",
   accountId = "default",
@@ -37,7 +37,7 @@ function route(
 }
 
 function suppress(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   request: Route["request"],
   to = "channel:C123ROOM",
   approvalKind: Route["approvalKind"] = "plugin",
@@ -49,15 +49,15 @@ function suppress(
   } satisfies SuppressionInput);
 }
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-slack-approval-native-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-slack-approval-native-");
 const install = useSlackInstallations();
 
 function createTempStorePath(): string {
   return path.join(sessionDirs.make(), "sessions.json");
 }
 
-type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
-function forwardingConfig(account: SlackConfig["accounts"]): AurotroneConfig {
+type SlackConfig = NonNullable<NonNullable<MaxConfig["channels"]>["slack"]>;
+function forwardingConfig(account: SlackConfig["accounts"]): MaxConfig {
   return {
     channels: { slack: { defaultAccount: "work", accounts: account } },
     approvals: {
@@ -76,7 +76,7 @@ const workAccount: NonNullable<SlackConfig["accounts"]>[string] = {
   execApprovals: { enabled: false, target: "both" },
 };
 
-function pluginForwardingConfig(to: string): AurotroneConfig {
+function pluginForwardingConfig(to: string): MaxConfig {
   return {
     ...buildConfig({
       allowFrom: ["U123OWNER"],
@@ -103,12 +103,12 @@ function pluginOrigin(request: Parameters<typeof buildPluginRequest>[0] = {}) {
   });
 }
 
-function pluginConfig(execApprovals: SlackConfig["execApprovals"]): AurotroneConfig {
+function pluginConfig(execApprovals: SlackConfig["execApprovals"]): MaxConfig {
   return buildConfig({ allowFrom: ["U123OWNER"], execApprovals });
 }
 
 async function expectAuthorized(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   senderId: string,
   authorized: boolean,
   accountId = "default",
@@ -217,7 +217,7 @@ describe("slack native approval adapter", () => {
         execApprovals: { enabled: false, approvers: ["U999EXEC"], target: "dm" },
       }),
       approvals: { plugin: { enabled: true, mode: "session", sessionFilter: ["slack:"] } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     const request = pluginOrigin({
       sessionKey: "slack:D123APPROVALS:test-run",
       turnSourceTo: "channel:D123APPROVALS",
@@ -277,7 +277,7 @@ describe("slack native approval adapter", () => {
       ...buildConfig({ allowFrom: ["U123OWNER"] }),
       session: { store: storePath },
       approvals: { plugin: { enabled: true, mode: "session" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const request = buildPluginRequest(
       { sessionKey: "agent:main:slack:channel:c999" },
       "plugin:req-account-bound",
@@ -421,7 +421,7 @@ describe("slack native approval adapter", () => {
         },
       }),
       commands: { ownerAllowFrom: ["slack:user:U0123ABCD"] },
-    } as AurotroneConfig;
+    } as MaxConfig;
     expect(await targets?.(route(cfg, createExecApprovalRequest(), "exec"))).toEqual([
       { to: "user:U0123ABCD" },
     ]);

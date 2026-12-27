@@ -47,8 +47,8 @@ vi.mock("../process/spawn-broker/context.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../process/spawn-broker/context.js")>()),
   startGatewaySpawnBroker: async () => undefined,
 }));
-vi.mock("../state/aurotrone-state-lease-heartbeat.js", () => ({
-  startAurotroneStateLeaseHeartbeat: () => ({ ready: Promise.resolve(), stop: async () => {} }),
+vi.mock("../state/max-state-lease-heartbeat.js", () => ({
+  startMaxStateLeaseHeartbeat: () => ({ ready: Promise.resolve(), stop: async () => {} }),
 }));
 vi.mock("./server-start.js", () => ({
   startGatewayServerCore: async () => {
@@ -66,9 +66,9 @@ vi.mock("./server-start.js", () => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  const root = tempDirs.make("aurotrone-server-owner-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  const root = tempDirs.make("max-server-owner-");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   runtime.close = async () => {};
   runtime.start = async () => {};
   runtime.startupError = undefined;

@@ -69,10 +69,10 @@ function fixture() {
   const root = fs.realpathSync(dirs.make("immutable-inspection-"));
   const stateDir = path.join(root, "state");
   const files = {
-    configPath: path.join(stateDir, "aurotrone.json"),
-    shared: path.join(stateDir, "state", "aurotrone.sqlite"),
-    external: path.join(root, "external", "aurotrone-agent.sqlite"),
-    absentRegistered: path.join(root, "absent-registered", "aurotrone-agent.sqlite"),
+    configPath: path.join(stateDir, "max.json"),
+    shared: path.join(stateDir, "state", "max.sqlite"),
+    external: path.join(root, "external", "max-agent.sqlite"),
+    absentRegistered: path.join(root, "absent-registered", "max-agent.sqlite"),
     resource: path.join(root, "plugin-data", "preserved.txt"),
     missingResource: path.join(root, "plugin-data", "missing.txt"),
     currentPath: path.join(root, "releases", currentSha),
@@ -81,10 +81,10 @@ function fixture() {
   const pluginRoot = path.join(root, "plugin");
   const env = {
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: files.configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: files.configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     XDG_CACHE_HOME: path.join(root, "cache"),
   };
   for (const [key, value] of Object.entries(env)) {
@@ -97,7 +97,7 @@ function fixture() {
   insert.run("missing", files.absentRegistered);
   registry.close();
   write(files.resource, "plugin-owned synthetic content");
-  writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
+  writeJson(path.join(pluginRoot, "max.plugin.json"), {
     id: "inspection-fixture",
     configSchema: {},
     doctorContract: { stateMigrations: true },
@@ -133,10 +133,10 @@ function fixture() {
     [files.candidatePath, 25],
   ] as const) {
     writeJson(path.join(generationPath, "package.json"), {
-      name: "aurotrone",
-      aurotrone: { schemaVersions: { state: 1, agent } },
+      name: "max",
+      max: { schemaVersions: { state: 1, agent } },
     });
-    write(path.join(generationPath, "aurotrone.mjs"), noBoot);
+    write(path.join(generationPath, "max.mjs"), noBoot);
   }
   const record: ImmutableInstallRecord = {
     revision: 1,
@@ -283,7 +283,7 @@ it("reports recorded build isolation for current and prepared generations", asyn
     ),
   ]);
   expect(formatImmutableUpdateCoverage(coverage).join("\n")).toContain(
-    "https://docs.aurotrone.ai/cli/update",
+    "https://docs.max.ai/cli/update",
   );
 });
 
@@ -302,7 +302,7 @@ it("keeps an unprepared SHA unknown without reading or running the retained cand
     [f.external]: { userVersion: 24, coverage: "unknown" },
   });
   expect(formatImmutableUpdateCoverage(coverage).join("\n")).toContain(
-    "Prepare the exact target with aurotrone update --sha <commit> --no-restart",
+    "Prepare the exact target with max update --sha <commit> --no-restart",
   );
   expectUnchanged(f, before);
 });

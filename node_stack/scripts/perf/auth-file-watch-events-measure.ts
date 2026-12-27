@@ -45,7 +45,7 @@ const limit =
 assert.ok(limit === undefined || (values.allocations && Number.isFinite(limit) && limit >= 0));
 const stateDir = path.resolve(values["state-dir"]);
 fs.mkdirSync(stateDir);
-process.env.AUROTRONE_STATE_DIR = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
 const ownerUrl = values.owner
   ? pathToFileURL(path.resolve(values.owner)).href
   : new URL("../../src/agents/auth-profiles/file-state.ts", import.meta.url).href;
@@ -53,8 +53,8 @@ const {
   captureAuthProfileFileIdentityAsync,
   authProfileFileChanges,
 }: typeof import("../../src/agents/auth-profiles/file-state.js") = await import(ownerUrl);
-const { closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db-cache.js");
+const { closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db-cache.js");
 const native: {
   watch(
     this: void,
@@ -221,5 +221,5 @@ try {
   loop.disable();
   observer.disconnect();
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }

@@ -22,7 +22,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     launchAgentOperatorDisable: runtimeProcessEntrypoint("daemon/launchd-operator-disable.worker"),
     daemonRuntimeProbe: runtimeProcessEntrypoint("infra/daemon-runtime-probe.entry"),
     pluginToolsServe: runtimeProcessEntrypoint("mcp/plugin-tools-serve"),
-    aurotroneToolsServe: runtimeProcessEntrypoint("mcp/aurotrone-tools-serve"),
+    maxToolsServe: runtimeProcessEntrypoint("mcp/max-tools-serve"),
     mcpLoopbackStdioBridge: runtimeProcessEntrypoint("mcp/loopback-stdio-bridge"),
     repositoryPublicationRestore: loaderFreeEntrypoint(
       "gateway/repository-publication-restore.generated.worker",
@@ -54,7 +54,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     stallObserver: runtimeProcessEntrypoint("logging/diagnostic-stall-observer.worker"),
     fileLog: runtimeProcessEntrypoint("logging/logger-file.worker"),
     systemCaWarmup: runtimeProcessEntrypoint("gateway/system-ca-warmup.worker"),
-    aurotroneIdTunnel: runtimeProcessEntrypoint("gateway/aurotrone-id/tunnel-child/entry"),
+    maxIdTunnel: runtimeProcessEntrypoint("gateway/max-id/tunnel-child/entry"),
     shutdownHardExit: loaderFreeEntrypoint("cli/gateway-cli/shutdown-hard-exit.worker"),
     packageIntegrityHasher: runtimeProcessEntrypoint(
       "infra/package-update-integrity-hasher.worker",
@@ -91,7 +91,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     secretEgressProxy: runtimeProcessEntrypoint("secrets/egress-proxy/proxy.worker"),
     codeModeNode: runtimeProcessEntrypoint("agents/code-mode-node.worker"),
     cronReadOnly: runtimeProcessEntrypoint("cron/store/read-only.worker"),
-    stateRead: runtimeProcessEntrypoint("state/aurotrone-state-read.worker"),
+    stateRead: runtimeProcessEntrypoint("state/max-state-read.worker"),
     workerNativeLifecycle: runtimeProcessEntrypoint("infra/worker-native-lifecycle.worker"),
     sharedWorkerHost: runtimeProcessEntrypoint("infra/shared-worker-host.worker"),
     spawnBroker: runtimeProcessEntrypoint("process/spawn-broker/worker"),
@@ -114,7 +114,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     gitPackCleanup: runtimeProcessEntrypoint("agents/worktrees/git-pack-cleanup.worker"),
     fsSafeCopy: runtimeProcessEntrypoint("infra/fs-safe-copy.worker"),
     execRealpath: runtimeProcessEntrypoint("infra/exec-realpath.worker"),
-    sharedStateStore: runtimeProcessEntrypoint("state/aurotrone-state.worker"),
+    sharedStateStore: runtimeProcessEntrypoint("state/max-state.worker"),
     clientCredentials: runtimeProcessEntrypoint("infra/client-credential.worker"),
     secretFileRead: runtimeProcessEntrypoint("infra/secret-file-read.worker"),
     ttsPreferences: runtimeProcessEntrypoint("tts/tts-settings-write.worker"),
@@ -130,7 +130,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     pluginGenerationPreparation: runtimeProcessEntrypoint(
       "plugins/plugin-generation-preparation.worker",
     ),
-    agentDatabaseExecution: runtimeProcessEntrypoint("state/aurotrone-agent-execution.worker"),
+    agentDatabaseExecution: runtimeProcessEntrypoint("state/max-agent-execution.worker"),
     workspaceMemory: runtimeProcessEntrypoint(
       "worker/memory-worker-entry",
       "agents/workspace-memory.worker",
@@ -160,7 +160,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     sqliteStore: runtimeProcessEntrypoint("infra/sqlite-store.worker"),
     sqliteWriterAdmission: runtimeProcessEntrypoint("infra/sqlite-writer-admission.worker"),
     agentSchemaInspection: runtimeProcessEntrypoint(
-      "state/aurotrone-agent-schema-inspection.worker",
+      "state/max-agent-schema-inspection.worker",
     ),
     stateMigrationSnapshot: runtimeProcessEntrypoint("infra/state-migrations.snapshot.worker"),
     githubExec: runtimeProcessEntrypoint("agents/github-exec-launcher"),
@@ -188,9 +188,9 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     updateCandidateState: runtimeProcessEntrypoint("infra/update-candidate-state.worker"),
     doctorLint: runtimeProcessEntrypoint("commands/doctor-lint.worker"),
     doctor: runtimeProcessEntrypoint("commands/doctor.worker"),
-    databaseVerify: runtimeProcessEntrypoint("state/aurotrone-database-verify.worker"),
-    stateOwnership: runtimeProcessEntrypoint("state/aurotrone-state-ownership.worker"),
-    stateLeaseHeartbeat: runtimeProcessEntrypoint("state/aurotrone-state-lease-heartbeat.worker"),
+    databaseVerify: runtimeProcessEntrypoint("state/max-database-verify.worker"),
+    stateOwnership: runtimeProcessEntrypoint("state/max-state-ownership.worker"),
+    stateLeaseHeartbeat: runtimeProcessEntrypoint("state/max-state-lease-heartbeat.worker"),
     gatewayStateOwnerHeartbeat: runtimeProcessEntrypoint(
       "infra/gateway-state-owner-heartbeat.worker",
     ),
@@ -240,26 +240,26 @@ function pluginRuntimeProcess<
     ownerSource: `extensions/${plugin}/${owner}.ts`,
     sourceWorkerName: worker,
     distWorkerPath: `extensions/${plugin}/${worker}.js`,
-    package: { name: `@aurotrone/${plugin}`, distWorkerPath: `${worker}.js` },
+    package: { name: `@max/${plugin}`, distWorkerPath: `${worker}.js` },
   } as const;
 }
 
 export const pluginRuntimeProcessManifest = {
   browserNativeHost: {
     ...pluginRuntimeProcess("browser", "native-host-entry", "native-host-entry"),
-    package: { name: "@aurotrone/browser-plugin", distWorkerPath: "native-host-entry.js" },
+    package: { name: "@max/browser-plugin", distWorkerPath: "native-host-entry.js" },
   },
   browserRelayDaemon: {
     ...pluginRuntimeProcess("browser", "native-host-entry", "relay-daemon-entry"),
-    package: { name: "@aurotrone/browser-plugin", distWorkerPath: "relay-daemon-entry.js" },
+    package: { name: "@max/browser-plugin", distWorkerPath: "relay-daemon-entry.js" },
   },
   browserProfileFilesystem: {
     ...pluginRuntimeProcess("browser", "profile-filesystem", "profile-filesystem.worker"),
-    package: { name: "@aurotrone/browser-plugin", distWorkerPath: "profile-filesystem.worker.js" },
+    package: { name: "@max/browser-plugin", distWorkerPath: "profile-filesystem.worker.js" },
   },
   browserSetup: {
     ...pluginRuntimeProcess("browser", "setup-entry", "setup-entry"),
-    package: { name: "@aurotrone/browser-plugin", distWorkerPath: "setup-entry.js" },
+    package: { name: "@max/browser-plugin", distWorkerPath: "setup-entry.js" },
   },
   quickJsCodeMode: {
     ...pluginRuntimeProcess("code-mode-quickjs", "src/executor", "src/code-mode.worker"),
@@ -291,7 +291,7 @@ export const pluginRuntimeProcessManifest = {
       "document-extractor.worker",
     ),
     package: {
-      name: "@aurotrone/document-extract-plugin",
+      name: "@max/document-extract-plugin",
       distWorkerPath: "document-extractor.worker.js",
     },
   },
@@ -302,7 +302,7 @@ export const pluginRuntimeProcessManifest = {
       "web-content-extractor.worker",
     ),
     package: {
-      name: "@aurotrone/web-readability-plugin",
+      name: "@max/web-readability-plugin",
       distWorkerPath: "web-content-extractor.worker.js",
     },
   },
@@ -342,7 +342,7 @@ export const pluginRuntimeProcessManifest = {
     build: "static-asset",
     distWorkerPath: "extensions/mxc/mxc-spawn-launcher.mjs",
     package: {
-      name: "@aurotrone/mxc-sandbox",
+      name: "@max/mxc-sandbox",
       distWorkerPath: "mxc-spawn-launcher.mjs",
     },
   },
@@ -354,7 +354,7 @@ export const pluginRuntimeProcessManifest = {
     build: "static-asset",
     distWorkerPath: "extensions/onepassword/onepassword-secret-ref-resolver.js",
     package: {
-      name: "@aurotrone/onepassword",
+      name: "@max/onepassword",
       distWorkerPath: "onepassword-secret-ref-resolver.js",
     },
   },
@@ -366,7 +366,7 @@ export const pluginRuntimeProcessManifest = {
     build: "static-asset",
     distWorkerPath: "extensions/vault/vault-secret-ref-resolver.js",
     package: {
-      name: "@aurotrone/vault",
+      name: "@max/vault",
       distWorkerPath: "vault-secret-ref-resolver.js",
     },
   },
@@ -431,7 +431,7 @@ export const pluginRuntimeProcessManifest = {
       "realtime-quicksilver-audio.worker",
     ),
     package: {
-      name: "@aurotrone/openai-provider",
+      name: "@max/openai-provider",
       distWorkerPath: "realtime-quicksilver-audio.worker.js",
     },
   },
@@ -442,7 +442,7 @@ export const pluginRuntimeProcessManifest = {
       "realtime-quicksilver-socket.worker",
     ),
     package: {
-      name: "@aurotrone/openai-provider",
+      name: "@max/openai-provider",
       distWorkerPath: "realtime-quicksilver-socket.worker.js",
     },
   },
@@ -513,7 +513,7 @@ export const runtimeProcessDeployManifest = {
     source: "src/worker/worker-deploy-sqlite-source-revision.ts",
     split: false,
   },
-  "aurotrone-state-read.worker": { source: "src/worker/worker-deploy-state-read.ts", split: true },
+  "max-state-read.worker": { source: "src/worker/worker-deploy-state-read.ts", split: true },
   "worker-native-lifecycle.worker": {
     source: "src/infra/worker-native-lifecycle.worker.ts",
     split: false,
@@ -546,7 +546,7 @@ export const runtimeProcessSealedManifest = {
     entries: [
       ["clientCredentials", "client-credential.worker"],
       ["codeModeNode", "code-mode-node.worker"],
-      ["stateRead", "aurotrone-state-read.worker"],
+      ["stateRead", "max-state-read.worker"],
       ["workerNativeLifecycle", "worker-native-lifecycle.worker"],
       ["fileLog", "file-log.worker"],
       ["fileToolPlanning", "file-tool-planning.worker"],
@@ -600,7 +600,7 @@ export const runtimeProcessExternalPackageEntrypoints = {
   sourceUiBuild: "scripts/ui.js",
   sourcePluginMetadata: "scripts/copy-bundled-plugin-metadata.mjs",
   sourceRunner: "scripts/run-node.mjs",
-  cliLauncher: "aurotrone.mjs",
+  cliLauncher: "max.mjs",
   gatewayIndex: "dist/index.js",
   gatewayIndexModule: "dist/index.mjs",
   gatewayEntry: "dist/entry.js",
@@ -619,7 +619,7 @@ export const runtimeProcessGatewayEntrypointNames = [
 
 const standaloneModulePaths = [
   "../runtime-process-scripts.generated.mjs",
-  "../aurotrone.mjs",
+  "../max.mjs",
   "../node-compile-cache.mjs",
   "../runtime-process-bootstrap.generated.mjs",
   "tooling/managed-memory-launcher.js",
@@ -628,7 +628,7 @@ const standaloneModulePaths = [
 
 export const runtimeProcessWorkerDependencies = {
   "worker-chunk-highlight": "node_modules/highlight.js/lib/index.js",
-  "worker-chunk-fs-safe-watch-io": "node_modules/@aurotrone/fs-safe/dist/watch-io-worker.js",
+  "worker-chunk-fs-safe-watch-io": "node_modules/@max/fs-safe/dist/watch-io-worker.js",
 } as const;
 
 export function createStandaloneRuntimeProcessEntrypoints(

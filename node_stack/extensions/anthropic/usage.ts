@@ -4,7 +4,7 @@ import type {
   ProviderFetchUsageSnapshotContext,
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   addProviderUsageModel,
   asProviderUsageObject,
@@ -21,7 +21,7 @@ import {
   resolveProviderUsageDailyPeriod,
   resolveProviderUsageDisplayName,
   type ProviderUsageSnapshot,
-} from "aurotrone/plugin-sdk/provider-usage";
+} from "max/plugin-sdk/provider-usage";
 import {
   fetchClaudeUsage,
   fetchClaudeWebUsage,
@@ -37,8 +37,8 @@ import {
 const ANTHROPIC_COST_URL = "https://api.anthropic.com/v1/organizations/cost_report";
 const ANTHROPIC_MESSAGES_USAGE_URL =
   "https://api.anthropic.com/v1/organizations/usage_report/messages";
-const ANTHROPIC_ADMIN_TOKEN_PREFIX = "aurotrone:anthropic-admin:v1:";
-const CLAUDE_WEB_SESSION_TOKEN_PREFIX = "aurotrone:anthropic-web-session:v1:";
+const ANTHROPIC_ADMIN_TOKEN_PREFIX = "max:anthropic-admin:v1:";
+const CLAUDE_WEB_SESSION_TOKEN_PREFIX = "max:anthropic-web-session:v1:";
 const ANTHROPIC_USAGE_RESPONSE_MAX_BYTES = 4 * 1024 * 1024;
 const ANTHROPIC_USAGE_HISTORY_DAYS = 30;
 
@@ -271,7 +271,7 @@ export async function resolveAnthropicUsageAuth(
 
   const apiKey = storedCandidates[0];
   if (apiKey) {
-    const { validateAnthropicSetupToken } = await import("aurotrone/plugin-sdk/provider-auth");
+    const { validateAnthropicSetupToken } = await import("max/plugin-sdk/provider-auth");
     if (validateAnthropicSetupToken(apiKey) === undefined) {
       return { token: apiKey };
     }
@@ -332,7 +332,7 @@ async function storedProfileType(agentDir: string | undefined, profileId: string
     return undefined;
   }
   const { findPersistedAuthProfileCredentialAsync } =
-    await import("aurotrone/plugin-sdk/agent-runtime");
+    await import("max/plugin-sdk/agent-runtime");
   return (await findPersistedAuthProfileCredentialAsync({ agentDir, profileId }))?.type;
 }
 

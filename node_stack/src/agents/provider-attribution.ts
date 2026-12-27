@@ -1,8 +1,8 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type {
   PluginManifestProviderEndpoint,
   PluginManifestProviderRequestProvider,
@@ -131,8 +131,8 @@ function readCompatBoolean(
   return asBoolean((compat as Record<string, unknown>)[key]);
 }
 
-const AUROTRONE_ATTRIBUTION_PRODUCT = "Aurotrone";
-const AUROTRONE_ATTRIBUTION_ORIGINATOR = "aurotrone";
+const MAX_ATTRIBUTION_PRODUCT = "Max";
+const MAX_ATTRIBUTION_ORIGINATOR = "max";
 const OPENROUTER_ATTRIBUTION_CATEGORIES = "personal-agent,cli-agent";
 
 const LOCAL_ENDPOINT_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -261,13 +261,13 @@ function resolveProviderAttributionPolicy(
 ): ProviderAttributionPolicy | undefined {
   const normalized = normalizeProviderId(provider ?? "");
   const version = resolveRuntimeServiceVersion(env);
-  const userAgent = `${AUROTRONE_ATTRIBUTION_ORIGINATOR}/${version}`;
+  const userAgent = `${MAX_ATTRIBUTION_ORIGINATOR}/${version}`;
   const policy = {
     provider: normalized,
     enabledByDefault: true,
     verification: "vendor-documented",
     hook: "request-headers",
-    product: AUROTRONE_ATTRIBUTION_PRODUCT,
+    product: MAX_ATTRIBUTION_PRODUCT,
     version,
   } satisfies ProviderAttributionPolicy;
   switch (normalized) {
@@ -278,7 +278,7 @@ function resolveProviderAttributionPolicy(
         reviewNote:
           "Documented app attribution headers. Applied on OpenRouter endpoints regardless of configured provider id.",
         headers: {
-          "HTTP-Referer": "https://aurotrone.ai",
+          "HTTP-Referer": "https://max.ai",
           "X-OpenRouter-Title": policy.product,
           "X-OpenRouter-Categories": OPENROUTER_ATTRIBUTION_CATEGORIES,
         },
@@ -305,7 +305,7 @@ function resolveProviderAttributionPolicy(
         reviewNote:
           'Vercel documents: "AI Gateway reads two request headers when present: http-referer … x-title". Applied on ai-gateway.vercel.sh regardless of configured provider id.',
         headers: {
-          "HTTP-Referer": "https://aurotrone.ai",
+          "HTTP-Referer": "https://max.ai",
           "X-Title": policy.product,
         },
       };
@@ -327,9 +327,9 @@ function resolveProviderAttributionPolicy(
         reviewNote:
           normalized === "openai"
             ? "OpenAI native traffic supports hidden originator/User-Agent attribution. Verified against the Codex wire contract."
-            : "xAI api.x.ai accepts a standard aurotrone User-Agent. Companion originator/version headers mirror the OpenAI attribution shape for consistency; they are not validated against an xAI-specific spec and are expected to be ignored by xAI's OpenAI-compatible surface.",
+            : "xAI api.x.ai accepts a standard max User-Agent. Companion originator/version headers mirror the OpenAI attribution shape for consistency; they are not validated against an xAI-specific spec and are expected to be ignored by xAI's OpenAI-compatible surface.",
         headers: {
-          originator: AUROTRONE_ATTRIBUTION_ORIGINATOR,
+          originator: MAX_ATTRIBUTION_ORIGINATOR,
           version: normalized === "openai" ? gateVersion : version,
           "User-Agent": userAgent,
         },
@@ -340,7 +340,7 @@ function resolveProviderAttributionPolicy(
         ...policy,
         verification: "internal-runtime",
         reviewNote:
-          "Identify Aurotrone on native OpenCode Zen requests without impersonating OpenCode.",
+          "Identify Max on native OpenCode Zen requests without impersonating OpenCode.",
         headers: { "User-Agent": userAgent },
       };
     case "opencode-go":

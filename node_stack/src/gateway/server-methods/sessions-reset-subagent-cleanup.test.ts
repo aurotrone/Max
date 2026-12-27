@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
 import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.js";
@@ -40,7 +40,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import * as sessionLifecycleOwner from "../../config/sessions/session-accessor.sqlite-lifecycle.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -79,8 +79,8 @@ vi.mock("../server-lifecycle-runtime-context.js", async (importOriginal) => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stateDir: string;
-let cfg: AurotroneConfig;
-const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+let cfg: MaxConfig;
+const env = captureEnv(["MAX_STATE_DIR"]);
 const key = "agent:main:subagent:reset-cleanup";
 const runId = "reset-cleanup-run";
 const originalSessionId = "reset-cleanup-session";
@@ -146,8 +146,8 @@ async function request(
 }
 
 beforeEach(async () => {
-  stateDir = tempDirs.make("aurotrone-reset-cleanup-");
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-reset-cleanup-");
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
   cfg = { agents: { entries: { main: { workspace: stateDir } } } };
   setRuntimeConfigSnapshot(cfg);
   await resetSubagentRegistryForTests({ persist: false });

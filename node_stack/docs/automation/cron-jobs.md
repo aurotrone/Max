@@ -3,15 +3,15 @@ doc-schema-version: 1
 summary: "Automations: scheduled jobs, webhooks, and Gmail PubSub triggers for the Gateway scheduler"
 read_when:
   - Scheduling background jobs or wakeups
-  - Wiring external triggers (webhooks, Gmail) into Aurotrone
+  - Wiring external triggers (webhooks, Gmail) into Max
   - Migrating heartbeat monitoring to ordinary scheduled jobs
 title: "Automations"
 sidebarTitle: "Automations"
 ---
 
-Automations are Aurotrone's built-in scheduler. The scheduler persists jobs, wakes the agent at the right time, and can deliver output to a chat channel, a webhook, or nowhere.
+Automations are Max's built-in scheduler. The scheduler persists jobs, wakes the agent at the right time, and can deliver output to a chat channel, a webhook, or nowhere.
 
-Manage automations with the `aurotrone automations` CLI; `aurotrone cron` remains an alias for the same commands.
+Manage automations with the `max automations` CLI; `max cron` remains an alias for the same commands.
 
 In the Control UI, right-click an automation in the sidebar or use its **More actions** button. On a keyboard, press **Shift+F10** or the **Menu** key; on a touchscreen, press and hold the row. **Clone** opens a draft, and **Delete** asks for confirmation.
 
@@ -20,7 +20,7 @@ In the Control UI, right-click an automation in the sidebar or use its **More ac
 <Steps>
   <Step title="Add a one-shot reminder">
     ```bash
-    aurotrone automations create "2027-02-01T16:00:00Z" \
+    max automations create "2027-02-01T16:00:00Z" \
       --name "Reminder" \
       --session main \
       --system-event "Reminder: check the automations docs draft" \
@@ -29,14 +29,14 @@ In the Control UI, right-click an automation in the sidebar or use its **More ac
   </Step>
   <Step title="Check your jobs">
     ```bash
-    aurotrone automations list
-    aurotrone automations get <job-id>
-    aurotrone automations show <job-id>
+    max automations list
+    max automations get <job-id>
+    max automations show <job-id>
     ```
   </Step>
   <Step title="See run history">
     ```bash
-    aurotrone automations runs <job-id>
+    max automations runs <job-id>
     ```
   </Step>
 </Steps>
@@ -168,15 +168,15 @@ This page is an index. Each section below moved to a child page, and every ancho
 ### Per-job Access
 
 Agent-turn jobs accept optional `cyberAccessProgram`: `standard`, `daybreak_blue`,
-or `daybreak_red`. Use `aurotrone automations add --access standard` to pin a job
-to Standard, or `aurotrone automations edit <jobId> --access daybreak_blue`.
+or `daybreak_red`. Use `max automations add --access standard` to pin a job
+to Standard, or `max automations edit <jobId> --access daybreak_blue`.
 `--clear-access` (or an update patch with `cyberAccessProgram: null`) removes
 the override. Jobs without the field keep their existing selection behavior.
 The choice is reported in full and compact job reads and does not change the
 conversation's saved Access. Current role, account, model, and runtime grants
 still apply when the job runs; saving a choice does not grant access.
 OpenAI CLI runtimes reject explicit Daybreak because they cannot honor that choice;
-select Standard or use the Aurotrone or native Codex runtime.
+select Standard or use the Max or native Codex runtime.
 
 Jobs with explicit Access persist with a private `accessAgentTurn` payload kind.
 Readers from before this feature reject that unknown kind and quarantine the job

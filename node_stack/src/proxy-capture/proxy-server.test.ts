@@ -11,7 +11,7 @@ import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { startDebugProxyServer } from "./proxy-server.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
@@ -27,10 +27,10 @@ function originalMethod<Owner, Key extends keyof Owner>(owner: Owner, key: Key) 
 }
 
 async function startProxy(host?: string) {
-  const testRoot = tempDirs.make("aurotrone-debug-proxy-server-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", testRoot);
+  const testRoot = tempDirs.make("max-debug-proxy-server-");
+  vi.stubEnv("MAX_STATE_DIR", testRoot);
   const settings = {
-    ...resolveDebugProxySettings({ AUROTRONE_STATE_DIR: testRoot }),
+    ...resolveDebugProxySettings({ MAX_STATE_DIR: testRoot }),
     enabled: true,
     sessionId: "debug-proxy-server-test",
     sourceProcess: "test",
@@ -285,7 +285,7 @@ afterEach(async () => {
     await stop();
   }
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -560,14 +560,14 @@ describe("debug proxy managed-proxy direct upstream policy", () => {
   }
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY", undefined);
+    vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
+    vi.stubEnv("MAX_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY", undefined);
   });
 
   it.each([false, true])("gates direct HTTP upstreams on diagnostic override=%s", async (allow) => {
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "1");
     if (allow) {
-      vi.stubEnv("AUROTRONE_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY", "1");
+      vi.stubEnv("MAX_DEBUG_PROXY_ALLOW_DIRECT_CONNECT_WITH_MANAGED_PROXY", "1");
     }
     const origin = await startOrigin();
     const { proxy } = await startProxy();
@@ -588,7 +588,7 @@ describe("debug proxy managed-proxy direct upstream policy", () => {
   it.each(["example.com:443", "[::1]:8443"])(
     "rejects CONNECT to %s under managed proxy policy after parsing the target",
     async (target) => {
-      process.env["AUROTRONE_PROXY_ACTIVE"] = "true";
+      process.env["MAX_PROXY_ACTIVE"] = "true";
       const { proxy, captured } = await startProxy();
       const response = await requestRawThroughProxy(
         proxy.proxyUrl,

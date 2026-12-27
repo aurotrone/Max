@@ -1,6 +1,6 @@
-# @aurotrone/zalouser
+# @max/zalouser
 
-Aurotrone extension for Zalo Personal Account messaging via native `zca-js` integration.
+Max extension for Zalo Personal Account messaging via native `zca-js` integration.
 
 > **Warning:** Using Zalo automation may result in account suspension or ban. Use at your own risk. This is an unofficial integration.
 
@@ -14,7 +14,7 @@ Aurotrone extension for Zalo Personal Account messaging via native `zca-js` inte
 
 ## Prerequisites
 
-- Aurotrone Gateway
+- Max Gateway
 - Zalo mobile app (for QR login)
 
 No external `zca`, `openzca`, or `zca-cli` binary is required.
@@ -24,14 +24,14 @@ No external `zca`, `openzca`, or `zca-cli` binary is required.
 ### Option A: npm
 
 ```bash
-aurotrone plugins install @aurotrone/zalouser
+max plugins install @max/zalouser
 ```
 
 ### Option B: local source checkout
 
 ```bash
 PLUGIN_SRC=./path/to/local/zalouser-plugin
-aurotrone plugins install "$PLUGIN_SRC"
+max plugins install "$PLUGIN_SRC"
 cd "$PLUGIN_SRC" && pnpm install
 ```
 
@@ -42,7 +42,7 @@ Restart the Gateway after install.
 ### Login (QR)
 
 ```bash
-aurotrone channels login --channel zalouser
+max channels login --channel zalouser
 ```
 
 Scan the QR code with the Zalo app on your phone.
@@ -59,7 +59,7 @@ channels:
 ### Send a message
 
 ```bash
-aurotrone message send --channel zalouser --target <threadId> --message "Hello from Aurotrone"
+max message send --channel zalouser --target <threadId> --message "Hello from Max"
 ```
 
 ## Configuration
@@ -92,15 +92,15 @@ channels:
 ## Useful commands
 
 ```bash
-aurotrone channels login --channel zalouser
-aurotrone channels login --channel zalouser --account work
-aurotrone channels status --probe
-aurotrone channels logout --channel zalouser
+max channels login --channel zalouser
+max channels login --channel zalouser --account work
+max channels status --probe
+max channels logout --channel zalouser
 
-aurotrone directory self --channel zalouser
-aurotrone directory peers list --channel zalouser --query "name"
-aurotrone directory groups list --channel zalouser --query "work"
-aurotrone directory groups members --channel zalouser --group-id <id>
+max directory self --channel zalouser
+max directory peers list --channel zalouser --query "name"
+max directory groups list --channel zalouser --query "work"
+max directory groups members --channel zalouser --group-id <id>
 ```
 
 ## Agent tool
@@ -111,8 +111,8 @@ Available actions: `send`, `image`, `link`, `friends`, `groups`, `me`, `status`
 
 ## Troubleshooting
 
-- Login not persisted: `aurotrone channels logout --channel zalouser && aurotrone channels login --channel zalouser`
-- Check status: `aurotrone channels status --probe`
+- Login not persisted: `max channels logout --channel zalouser && max channels login --channel zalouser`
+- Check status: `max channels status --probe`
 - Name resolution issues (allowlist/groups): use numeric IDs or exact Zalo names
 
 ## Runtime lifetime

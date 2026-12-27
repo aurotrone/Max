@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { asOptionalRecord, expectDefined } from "@aurotrone/normalization-core";
-import { CURRENT_SESSION_VERSION } from "aurotrone/plugin-sdk/agent-sessions";
+import { asOptionalRecord, expectDefined } from "@max/normalization-core";
+import { CURRENT_SESSION_VERSION } from "max/plugin-sdk/agent-sessions";
 import { expect, vi } from "vitest";
 import {
   GATEWAY_CLIENT_MODES as MODES,
@@ -18,7 +18,7 @@ import {
   type SessionAccessScope,
 } from "../../config/sessions/session-accessor.js";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import {
   retainGatewayPluginMetadata,
@@ -27,11 +27,11 @@ import {
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import type { ReplyBackendHandle } from "../../sessions/session-controller.contracts.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { drainAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { drainAgentDatabaseResources } from "../../state/max-agent-db-resources.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import type { DedupeEntry } from "../server-shared.js";
@@ -140,7 +140,7 @@ export function createExpectedAcpUserTurn(params: {
     content: params.content,
     timestamp: expect.any(Number),
     idempotencyKey: params.idempotencyKey,
-    __aurotrone: {
+    __max: {
       chatRequestIdentity: expect.stringMatching(/^[a-f0-9]{64}$/u),
       modelSelection: { provider: "openai", model: "gpt-6-astra" },
       requesterOrigin: {
@@ -280,7 +280,7 @@ export type ChatDirectiveSessionState = {
   transcriptPath: string;
 };
 
-export function createGlobalChatDirectiveConfig(): AurotroneConfig {
+export function createGlobalChatDirectiveConfig(): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -296,9 +296,9 @@ export function createGlobalChatDirectiveConfig(): AurotroneConfig {
 
 export function readChatDirectiveConfig(
   state: Pick<ChatDirectiveSessionState, "config" | "mainSessionKey" | "storePath">,
-): AurotroneConfig {
-  const session = state.config.session as AurotroneConfig["session"];
-  const agents = state.config.agents as AurotroneConfig["agents"];
+): MaxConfig {
+  const session = state.config.session as MaxConfig["session"];
+  const agents = state.config.agents as MaxConfig["agents"];
   const withModel = agents?.defaults?.model
     ? state.config
     : {
@@ -317,15 +317,15 @@ export function readChatDirectiveConfig(
 
 export function createChatDirectiveSuiteResources() {
   const fixtureLifetime = createFixtureLifetime();
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-chat-directive-suite-"));
-  const databasePath = path.join(root, "aurotrone-agent.sqlite");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const previousEnv = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-chat-directive-suite-"));
+  const databasePath = path.join(root, "max-agent.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const previousEnv = captureEnv(["MAX_STATE_DIR"]);
   const databaseOwners = new Map([[databasePath, "main"]]);
   let metadataOwner: GatewayPluginMetadataOwner | undefined;
   const closeDatabase = async (storePath: string, agentId: string) => {
     await drainAgentDatabaseResources({ path: storePath, agentId }, async () =>
-      disposeAurotroneAgentDatabaseByPath(storePath, { env }),
+      disposeMaxAgentDatabaseByPath(storePath, { env }),
     );
     databaseOwners.delete(storePath);
   };
@@ -338,7 +338,7 @@ export function createChatDirectiveSuiteResources() {
     settleFixtures: () => fixtureLifetime.cleanup(),
     openDatabase(agentId: string, storePath: string) {
       databaseOwners.set(storePath, agentId);
-      openAurotroneAgentDatabase({ agentId, env, path: storePath });
+      openMaxAgentDatabase({ agentId, env, path: storePath });
     },
     async closeCaseDatabases() {
       for (const [storePath, agentId] of databaseOwners) {
@@ -348,8 +348,8 @@ export function createChatDirectiveSuiteResources() {
       }
     },
     open() {
-      setTestEnvValue("AUROTRONE_STATE_DIR", root);
-      openAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
+      setTestEnvValue("MAX_STATE_DIR", root);
+      openMaxAgentDatabase({ agentId: "main", env, path: databasePath });
       metadataOwner = retainGatewayPluginMetadata(createTestGatewayScheduler());
       const snapshot = metadataOwner.runBootstrap(() =>
         loadPluginMetadataSnapshot({ config: {}, allowCurrent: false }),
@@ -413,7 +413,7 @@ export function createChatDirectiveSuiteResources() {
         for (const [storePath, agentId] of databaseOwners) {
           await closeDatabase(storePath, agentId);
         }
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
         fs.rmSync(root, { recursive: true, force: true });
       } finally {
         previousEnv.restore();
@@ -444,8 +444,8 @@ export function expectClaimOnlyTranscriptMedia(
   forbiddenValues: string[],
 ) {
   const media = (
-    message as { __aurotrone?: { media?: Array<Record<string, unknown>> } } | undefined
-  )?.["__aurotrone"]?.media;
+    message as { __max?: { media?: Array<Record<string, unknown>> } } | undefined
+  )?.["__max"]?.media;
   expect(media).toEqual(expectedMedia);
   for (const fact of media ?? []) {
     expect(fact.url).toMatch(/^media:\/\/inbound\/[^?#]+$/u);

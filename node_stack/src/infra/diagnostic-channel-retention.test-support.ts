@@ -27,7 +27,7 @@ function publishPressure() {
 publishPressure();
 await setImmediate();
 collect();
-const pressure = channel("aurotrone.memory.critical");
+const pressure = channel("max.memory.critical");
 let delivered = 0;
 const receive = () => delivered++;
 pressure.subscribe(receive);

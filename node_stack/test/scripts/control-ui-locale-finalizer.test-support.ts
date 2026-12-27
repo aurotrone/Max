@@ -66,12 +66,12 @@ function providerEnv(root: string, log: string, phase: string): NodeJS.ProcessEn
     ...process.env,
     NODE_OPTIONS: "--import=" + pathToFileURL(provider).href,
     TSX_DISABLE_CACHE: "1",
-    AUROTRONE_STATE_DIR: path.join(root, ".isolated-state"),
+    MAX_STATE_DIR: path.join(root, ".isolated-state"),
     OPENAI_API_KEY: "fixture-key",
     ANTHROPIC_API_KEY: "",
-    AUROTRONE_CONTROL_UI_I18N_PROVIDER: "openai",
-    AUROTRONE_CONTROL_UI_I18N_MODEL: "fixture-primary",
-    AUROTRONE_I18N_FALLBACK_MODEL: "fixture-fallback",
+    MAX_CONTROL_UI_I18N_PROVIDER: "openai",
+    MAX_CONTROL_UI_I18N_MODEL: "fixture-primary",
+    MAX_I18N_FALLBACK_MODEL: "fixture-fallback",
     LOCALE_PROOF_REQUESTS: log,
     LOCALE_PROOF_PHASE: phase,
   };
@@ -154,7 +154,7 @@ export const readControlUiSourceCatalog = () =>
 `,
       );
       fs.symlinkSync(path.join(repo, "node_modules"), target("node_modules"), "junction");
-      put(template, "extensions/fixture/aurotrone.plugin.json", '{"id":"fixture"}\n');
+      put(template, "extensions/fixture/max.plugin.json", '{"id":"fixture"}\n');
       put(template, "extensions/fixture/i18n/.i18n/fixture.json", "{}\n");
       put(template, "extensions/fixture/i18n/locales/translated.json", "{}\n");
       put(template, ".gitignore", "node_modules/\n.artifacts/\n.isolated-state/\n");
@@ -215,20 +215,20 @@ export const readControlUiSourceCatalog = () =>
       };
       const context: Context = {
         eventName: scenario.eventName ?? "workflow_dispatch",
-        repository: scenario.repository ?? "aurotrone/aurotrone",
+        repository: scenario.repository ?? "max/Max",
         ref: scenario.ref ?? "refs/heads/main",
         runAttempt: 1,
         runId: 123,
         runnerTemp: fixture.env.RUNNER_TEMP,
         workflowToken: "fixture-runtime-token",
-        githubEvent: { repository: { default_branch: "main", name: "aurotrone" } },
+        githubEvent: { repository: { default_branch: "main", name: "max" } },
         inputs: { full_refresh: scenario.fullRefresh ?? false, token_preflight_only: false },
         additionalNeeds: states,
         steps: {},
         secrets: {
-          AUROTRONE_DOCS_I18N_OPENAI_API_KEY: "fixture-key",
-          AUROTRONE_I18N_MODEL: "fixture-primary",
-          AUROTRONE_I18N_FALLBACK_MODEL: "fixture-fallback",
+          MAX_DOCS_I18N_OPENAI_API_KEY: "fixture-key",
+          MAX_I18N_MODEL: "fixture-primary",
+          MAX_I18N_FALLBACK_MODEL: "fixture-fallback",
         },
       };
       const expression = (source: string) =>
@@ -243,8 +243,8 @@ export const readControlUiSourceCatalog = () =>
       };
       delete baseEnv.OPENAI_API_KEY;
       delete baseEnv.ANTHROPIC_API_KEY;
-      delete baseEnv.AUROTRONE_CONTROL_UI_I18N_MODEL;
-      delete baseEnv.AUROTRONE_I18N_FALLBACK_MODEL;
+      delete baseEnv.MAX_CONTROL_UI_I18N_MODEL;
+      delete baseEnv.MAX_I18N_FALLBACK_MODEL;
       Object.assign(baseEnv, {
         GITHUB_RUN_ID: "123",
         GITHUB_RUN_ATTEMPT: "1",

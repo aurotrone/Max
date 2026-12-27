@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
-import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
+import { SsrFBlockedError } from "max/plugin-sdk/security-runtime";
+import { acquireTestPortBlock } from "max/plugin-sdk/test-env";
 import { chromium, type Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isLiveTestEnabled } from "../../test-support.js";
@@ -140,7 +140,7 @@ describe.skipIf(!isLiveTestEnabled())(
             await page.waitForFunction(() => document.title === "denied");
           }
           expect(methods).toEqual(["OPTIONS"]);
-          if (process.env.AUROTRONE_LIVE_PROOF === "1") {
+          if (process.env.MAX_LIVE_PROOF === "1") {
             console.info(`[browser-proof] cors owner=${owner} methods=OPTIONS put=0`);
           }
         } finally {
@@ -177,7 +177,7 @@ describe.skipIf(!isLiveTestEnabled())(
         expect(documents).toBe(0);
         expect(page.url()).toBe(sourceUrl + "/allowed");
         expect(await page.title()).toBe("allowed");
-        if (process.env.AUROTRONE_LIVE_PROOF === "1") {
+        if (process.env.MAX_LIVE_PROOF === "1") {
           console.info(
             "[browser-proof] cors consenting=OPTIONS,PUT deniedDocuments=0 sourcePreserved=true",
           );
@@ -209,7 +209,7 @@ describe.skipIf(!isLiveTestEnabled())(
           "child complete",
         );
         expect(await page.title()).toBe("Finite complete");
-        if (process.env.AUROTRONE_LIVE_PROOF === "1") {
+        if (process.env.MAX_LIVE_PROOF === "1") {
           console.info(
             "[browser-proof] successfulAction pendingMain=true pendingChild=true delayedMain=complete delayedChild=complete load=complete",
           );
@@ -236,7 +236,7 @@ describe.skipIf(!isLiveTestEnabled())(
         expect(await page.title()).toBe("Committed action stream");
         await page.goto(sourceUrl + "/after-stream");
         expect(page.url()).toBe(sourceUrl + "/after-stream");
-        if (process.env.AUROTRONE_LIVE_PROOF === "1") {
+        if (process.env.MAX_LIVE_PROOF === "1") {
           console.info("[browser-proof] stream committed=true subsequentNavigation=true");
         }
       } finally {

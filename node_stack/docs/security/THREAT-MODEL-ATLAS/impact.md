@@ -1,8 +1,8 @@
 ---
-summary: "Aurotrone impact threats (AML.TA0011): T-IMPACT-001, T-IMPACT-002, T-IMPACT-003"
+summary: "Max impact threats (AML.TA0011): T-IMPACT-001, T-IMPACT-002, T-IMPACT-003"
 title: "Impact (AML.TA0011)"
 read_when:
-  - Reviewing impact threats against an Aurotrone deployment
+  - Reviewing impact threats against an Max deployment
   - Working on mitigations for T-IMPACT-001, T-IMPACT-002, T-IMPACT-003
 ---
 

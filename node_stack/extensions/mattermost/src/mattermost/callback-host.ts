@@ -1,7 +1,7 @@
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_SLASH_CALLBACK_PATH = "/api/channels/mattermost/command";
 

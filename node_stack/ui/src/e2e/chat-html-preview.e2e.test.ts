@@ -137,13 +137,13 @@ suite.define(() => {
           await gateway.waitForRequest("sessions.messages.subscribe");
           await page.locator('a.markdown-file-link[data-file-path="page.html"]').click();
           const outer = page.locator(
-            "aurotrone-chat-detail-panel:visible .chat-html-preview__frame",
+            "max-chat-detail-panel:visible .chat-html-preview__frame",
           );
           const document = outer.contentFrame().frameLocator("iframe");
           const summary = document.locator("summary");
           await summary.waitFor();
           await page
-            .locator("aurotrone-chat-detail-panel:visible aurotrone-chat-html-preview [role=status]")
+            .locator("max-chat-detail-panel:visible max-chat-html-preview [role=status]")
             .waitFor({ state: "hidden" });
           await page.locator(".sidebar-region").evaluate(async (region) => {
             await Promise.all(
@@ -206,8 +206,8 @@ suite.define(() => {
           },
           async ({ page }) => {
             const mediaUrl =
-              "/__aurotrone__/assistant-media?source=attachment.htm&mediaTicket=html-preview";
-            await page.route("**/__aurotrone__/assistant-media?**", (route) =>
+              "/__max__/assistant-media?source=attachment.htm&mediaTicket=html-preview";
+            await page.route("**/__max__/assistant-media?**", (route) =>
               route.fulfill({
                 contentType: "text/html; charset=utf-8",
                 body: attachmentSource,
@@ -276,7 +276,7 @@ suite.define(() => {
             }
             await page.goto(`${suite.server.baseUrl}chat`);
             await gateway.waitForRequest("sessions.messages.subscribe");
-            const panel = page.locator("aurotrone-chat-detail-panel:visible");
+            const panel = page.locator("max-chat-detail-panel:visible");
             const outer = panel.locator(".chat-html-preview__frame");
             const frameTop = () =>
               outer.evaluate(
@@ -301,7 +301,7 @@ suite.define(() => {
             const document = outer.contentFrame().frameLocator("iframe");
             await document.getByRole("heading", { name: "Local HTML page" }).waitFor();
             await panel
-              .locator("aurotrone-chat-html-preview [role=status]")
+              .locator("max-chat-html-preview [role=status]")
               .waitFor({ state: "hidden" });
             expect(await frameTop()).toBe(loadingTop);
             expect(await outer.contentFrame().locator("iframe").getAttribute("sandbox")).toBe(
@@ -335,7 +335,7 @@ suite.define(() => {
                 } catch {
                   topDenied = true;
                 }
-                return { topDenied, api: typeof Reflect.get(window, "aurotrone") };
+                return { topDenied, api: typeof Reflect.get(window, "max") };
               });
               expect(isolation).toEqual({ topDenied: true, api: "undefined" });
             }
@@ -394,7 +394,7 @@ suite.define(() => {
             const attachmentDocument = outer.contentFrame().frameLocator("iframe");
             await attachmentDocument.getByRole("heading", { name: "Local HTML page" }).waitFor();
             await panel
-              .locator("aurotrone-chat-html-preview [role=status]")
+              .locator("max-chat-html-preview [role=status]")
               .waitFor({ state: "hidden" });
             const header = await page.locator(".side-panel__header:visible").boundingBox();
             const paneWidth = {
@@ -476,7 +476,7 @@ suite.define(() => {
 </head><body><h1>Review notes</h1><a href="#details">Read details</a>
 <input aria-label="Local note"><script>document.documentElement.dataset.ran="yes"</script>
 <section><h2 id="details">Details</h2><p>The selected report stays open.</p></section></body></html>`;
-      const artifactDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR ? suite.artifactDir : undefined;
+      const artifactDir = process.env.MAX_UI_E2E_ARTIFACT_DIR ? suite.artifactDir : undefined;
       const viewport = { width: 1440, height: 1000 };
       await withSandbox(test, async (sandboxPort) => {
         await suite.withPage(
@@ -521,7 +521,7 @@ suite.define(() => {
             await page.goto(`${suite.server.baseUrl}chat`);
             await gateway.waitForRequest("sessions.messages.subscribe");
             await page.locator('a.markdown-file-link[data-file-path="page.html"]').click();
-            const panel = page.locator("aurotrone-chat-detail-panel:visible");
+            const panel = page.locator("max-chat-detail-panel:visible");
             const outer = panel.locator(".chat-html-preview__frame");
             const document = outer.contentFrame().frameLocator("iframe");
             const heading = document.getByRole("heading", { name: "Review notes", exact: true });

@@ -1,12 +1,12 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/conversation-runtime";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { handleLineWebhookEvents } from "./bot-handlers.js";
 import { lineAccount } from "./channel-account.test-support.js";
@@ -44,7 +44,7 @@ it.each([
       groupAllowFrom: rejection === "allowlist" ? ["other-sender"] : ["sender"],
       groups: { "*": { requireMention: true, enabled: !disabled } },
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: {
           main: { groupChat: { mentionPatterns: ["wrong-owner"] } },

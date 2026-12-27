@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { sortUniqueStrings } from "../../packages/normalization-core/src/string-normalization.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
 import { shouldRejectHardlinkedPluginFiles } from "./hardlink-policy.js";
 import { loadManifestMetadataSnapshot } from "./manifest-contract-eligibility.js";
@@ -169,7 +169,7 @@ function needsRuntimeCatalog(discovery: string | undefined): boolean {
 
 function prepareManifestCatalogDiscovery(
   pluginRecords: readonly PluginManifestRecord[],
-  config: AurotroneConfig,
+  config: MaxConfig,
   includeProviders: boolean,
 ): Pick<ProviderDiscoveryEntryResult, "providers" | "runtimeManifestCatalogProviders"> {
   const providers: ProviderPlugin[] = [];

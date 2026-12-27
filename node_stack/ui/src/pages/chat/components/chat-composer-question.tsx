@@ -8,7 +8,7 @@ export function ComposerQuestionDock(props: { panel: QuestionPanelProps | null }
   return (
     <Show when={props.panel}>
       <div class="agent-chat__question-dock">
-        <aurotrone-chat-question-card prop:props={props.panel ?? undefined} />
+        <max-chat-question-card prop:props={props.panel ?? undefined} />
       </div>
     </Show>
   );

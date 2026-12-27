@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AurotroneSchema } from "../config/zod-schema.js";
+import { MaxSchema } from "../config/zod-schema.js";
 import type { Model } from "../llm/types.js";
 import { toLiveModelConfig } from "./gateway-models.profiles.live.model-config.test-helpers.js";
 
@@ -29,7 +29,7 @@ describe("toLiveModelConfig", () => {
         },
       };
       const serialized = JSON.stringify(config);
-      const parsed = AurotroneSchema.parse(JSON.parse(serialized));
+      const parsed = MaxSchema.parse(JSON.parse(serialized));
       expect(parsed.models?.providers?.qwen?.baseUrl).toBe(providerBaseUrl);
       if (baseUrl) {
         expect(modelConfig.baseUrl).toBe(baseUrl);

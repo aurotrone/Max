@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { createComponent, createSignal } from "solid-js";
 import { resolveThemeBranding } from "../../../../packages/gateway-protocol/src/theme.ts";
 import { pathForRoute } from "../../app-route-paths.ts";
@@ -33,7 +33,7 @@ export function createConfigRouteContext(): ApplicationContext {
     agentSelection: { state: { selectedId: "main" }, subscribe },
     agents: { state: { agentsList: null }, subscribe },
     config: {
-      current: { assistantIdentity: { name: "Aurotrone" }, serverVersion: "test" },
+      current: { assistantIdentity: { name: "Max" }, serverVersion: "test" },
       subscribe,
     },
     runtimeConfig: {
@@ -98,7 +98,7 @@ export function completeConfigContext(context: ApplicationContext): ApplicationC
   Object.assign(context, {
     basePath: context.basePath ?? "",
     router: context.router ?? createRouter({ routes: [] }),
-    config: context.config ?? { current: { assistantIdentity: { name: "Aurotrone" } }, subscribe },
+    config: context.config ?? { current: { assistantIdentity: { name: "Max" } }, subscribe },
     settingsAgentSelection: context.settingsAgentSelection ?? {
       state: { selectedId: "main" },
       subscribe,
@@ -144,7 +144,7 @@ export function completeConfigContext(context: ApplicationContext): ApplicationC
     Object.assign(context.agentIdentity, { get: () => null });
   }
   Object.assign(context.config, {
-    current: context.config.current ?? { assistantIdentity: { name: "Aurotrone" } },
+    current: context.config.current ?? { assistantIdentity: { name: "Max" } },
   });
   Object.assign(context.overlays, { snapshot: context.overlays.snapshot ?? {} });
   Object.assign(context.webPush, { snapshot: context.webPush.snapshot ?? {} });
@@ -215,7 +215,7 @@ export function mountConfigPage(
   return {
     container: view.container,
     get page() {
-      return view.container.querySelector<HTMLElement>("aurotrone-config-page")!;
+      return view.container.querySelector<HTMLElement>("max-config-page")!;
     },
     setContext(next: ApplicationContext) {
       provider.setContext(completeConfigContext(next));
@@ -235,7 +235,7 @@ export function mountConfigPageState(
 ) {
   const context = completeConfigContext(initialContext);
   const [route, setRoute] = createSignal(initial);
-  const host = document.createElement("aurotrone-config-page");
+  const host = document.createElement("max-config-page");
   let state!: ReturnType<typeof createConfigPage>;
   const view = mountSolid(() => {
     state = createConfigPage(context, () => ({

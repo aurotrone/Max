@@ -18,7 +18,7 @@ import {
   readRequestText,
   respondJson,
 } from "./helpers/gateway-integration-fixtures.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 function historyWindow(raw: string): string {
   const body = JSON.parse(raw) as {
@@ -106,7 +106,7 @@ async function runAccountHistoryProof() {
   provider.apiKey = "test-token-placeholder";
   provider.models[0].name = "History proof";
   provider.request = { allowPrivateNetwork: true };
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "account-history",
     config: {
       plugins: { slots: { memory: "none" } },
@@ -115,7 +115,7 @@ async function runAccountHistoryProof() {
           model: { primary: "history-proof/history-proof" },
           models: {
             "history-proof/history-proof": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
             },
           },
           skipBootstrap: true,
@@ -161,9 +161,9 @@ async function runAccountHistoryProof() {
       },
     },
     env: {
-      AUROTRONE_SKIP_CHANNELS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_CHANNELS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       TELEGRAM_BOT_TOKEN: undefined,
     },
   });
@@ -226,7 +226,7 @@ async function runAccountHistoryProof() {
     const conversation = (
       await listConversations({
         agentId: "main",
-        storePath: path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
+        storePath: path.join(instance.state.agentDir("main"), "max-agent.sqlite"),
       })
     ).find(
       (entry) =>

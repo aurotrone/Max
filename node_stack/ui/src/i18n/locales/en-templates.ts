@@ -51,7 +51,7 @@ const enTemplates = {
     checkingSetup: "Checking setup with the Gateway…",
     setupRunning: "Setup is still running. This chat will update when it finishes.",
     setupUnconfirmed:
-      "Aurotrone couldn’t confirm whether setup finished. Select Check setup status to look for the result without running setup again.",
+      "Max couldn’t confirm whether setup finished. Select Check setup status to look for the result without running setup again.",
     setupRecoveryRequired:
       "{name} was saved. The Gateway is restarting to finish adding it. When it reconnects, select Retry setup.",
     addFailed: "Couldn’t add the agent. Try again.",
@@ -66,7 +66,7 @@ const enTemplates = {
     viewTemplate: "View template",
     byCreator: "by {creator}",
     noneIncluded: "None included",
-    publisher: "@aurotrone",
+    publisher: "@max",
     scriptsSection: "Optional scripts",
     scriptsHint:
       "Off by default. After adding this agent, review scripts in Settings → Agents → Files.",

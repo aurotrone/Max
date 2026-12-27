@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { afterAll, expect, it } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   generateStoredDeviceIdentity,
   insertStoredDeviceIdentityIfAbsent,
@@ -18,16 +18,16 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
-import { ensureAurotroneAgentDatabaseSchema } from "../state/aurotrone-agent-db.js";
-import { repairAuditEventsSchema } from "../state/aurotrone-state-db-audit-migration.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { ensureMaxAgentDatabaseSchema } from "../state/max-agent-db.js";
+import { repairAuditEventsSchema } from "../state/max-state-db-audit-migration.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import type { DB as StateDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   createBuiltRuntime,
   createSourceRuntime,
@@ -56,7 +56,7 @@ function manifest(root: string): Record<string, string> {
 }
 
 function schemaMetadata(databasePath: string) {
-  const root = tempDirs.createTempDir("aurotrone-admission-schema-");
+  const root = tempDirs.createTempDir("max-admission-schema-");
   const copy = path.join(root, "database.sqlite");
   for (const suffix of ["", "-wal", "-shm"]) {
     if (fs.existsSync(`${databasePath}${suffix}`)) {
@@ -93,9 +93,9 @@ function fixtureEnv(root: string, stateDir: string, configPath: string): NodeJS.
   return {
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     NO_COLOR: "1",
   };
 }
@@ -126,7 +126,7 @@ it.each<[string, AdmissionCase]>([
   ["Missing config", { config: "absent" }],
   ["Missing config", { config: "absent", consolidated: true }],
   ["Configured plugin load path is unavailable", { consolidated: true, unavailablePlugin: true }],
-  ["Aurotrone config is invalid", { consolidated: true, unavailablePlugin: true, repairable: true }],
+  ["Max config is invalid", { consolidated: true, unavailablePlugin: true, repairable: true }],
   ["Legacy device identity is invalid or unsupported", { identityFile: "device.json" }],
   ["__CANONICAL_IDENTITY_READY__", { identityFile: "device.json", canonicalIdentity: true }],
 ])(
@@ -146,7 +146,7 @@ it.each<[string, AdmissionCase]>([
       canonicalIdentity,
     },
   ) => {
-    const root = fs.realpathSync(tempDirs.createTempDir("aurotrone-startup-admission-"));
+    const root = fs.realpathSync(tempDirs.createTempDir("max-startup-admission-"));
     const preparedPreflightUrl = resolveRuntimeWorkerUrl(doctorConfigRuntimeEntrypoints.preflight);
     const compiled = preparedPreflightUrl.pathname.endsWith(".js");
     const runtimeRoot = compiled
@@ -166,21 +166,21 @@ it.each<[string, AdmissionCase]>([
       stateDir,
       config === "clobbered" ? "recovered-workspace" : "workspace",
     );
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const baseEnv = fixtureEnv(root, stateDir, configPath);
     const admitted = restored || canonicalIdentity || (unavailablePlugin && !repairable);
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(stateDir, { mode: 0o700 });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     fs.mkdirSync(path.join(stateDir, "agents", "main", "agent"), { recursive: true });
     fs.mkdirSync(workspaceDir);
     if (selectedSession || admitted) {
-      openAurotroneStateDatabase({ path: databasePath, env: baseEnv });
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      openMaxStateDatabase({ path: databasePath, env: baseEnv });
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     } else {
       fs.writeFileSync(
         databasePath,
-        gunzipSync(fs.readFileSync("test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz")),
+        gunzipSync(fs.readFileSync("test/fixtures/sqlite/max-state-v2026.7.1-2.sqlite.gz")),
       );
     }
     const prepared = new DatabaseSync(databasePath);
@@ -217,7 +217,7 @@ it.each<[string, AdmissionCase]>([
           fs.copyFileSync(configPath, `${configPath}.bak`);
           fs.writeFileSync(
             configPath,
-            '{"update":{"channel":"stable"},"env":{"vars":{"AUROTRONE_GATEWAY_TOKEN":"discarded-test-token"}}}\n',
+            '{"update":{"channel":"stable"},"env":{"vars":{"MAX_GATEWAY_TOKEN":"discarded-test-token"}}}\n',
           );
         }
       }
@@ -238,7 +238,7 @@ it.each<[string, AdmissionCase]>([
         );
       }
       if (workspace) {
-        writeJson(path.join(workspaceDir, "aurotrone-workspace-state.json"), {
+        writeJson(path.join(workspaceDir, "max-workspace-state.json"), {
           version: 1,
           bootstrapSeededAt: "2026-07-02T00:00:00.000Z",
           setupCompletedAt: "2026-07-02T00:00:00.000Z",
@@ -258,10 +258,10 @@ it.each<[string, AdmissionCase]>([
       const schemaBefore = schemaMetadata(databasePath);
       const before = manifest(stateDir);
       expect(schemaBefore.userVersion).toBe(
-        selectedSession || admitted ? AUROTRONE_STATE_SCHEMA_VERSION : 1,
+        selectedSession || admitted ? MAX_STATE_SCHEMA_VERSION : 1,
       );
       if (!selectedSession && !admitted) {
-        expect(Boolean(before[path.join("state", "aurotrone.sqlite-wal")])).toBe(!consolidated);
+        expect(Boolean(before[path.join("state", "max.sqlite-wal")])).toBe(!consolidated);
       }
       const entry = `
         const { ensureConfigReady } = await import(${JSON.stringify(runtimeUrl(doctorConfigRuntimeEntrypoints.configGuard))});
@@ -275,7 +275,7 @@ it.each<[string, AdmissionCase]>([
           const { snapshot } = await runStartupConfigPreflight({ gateway: false, observe: false });
           console.log("AVAILABILITY_WARNINGS=" + JSON.stringify(snapshot.warnings));
         }
-        if (${Boolean(restored)} && process.env.AUROTRONE_GATEWAY_TOKEN) {
+        if (${Boolean(restored)} && process.env.MAX_GATEWAY_TOKEN) {
           throw new Error("Discarded clobbered config environment leaked through admission.");
         }
         if (${Boolean(redirected)} &&
@@ -301,23 +301,23 @@ it.each<[string, AdmissionCase]>([
       const env: NodeJS.ProcessEnv = {
         ...baseEnv,
         PATH: process.env.PATH,
-        AUROTRONE_WORKSPACE_DIR:
+        MAX_WORKSPACE_DIR:
           config === "clobbered" ? path.join(stateDir, "empty-workspace") : workspaceDir,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+        MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
       };
       if (redirected) {
-        fs.mkdirSync(path.join(root, ".aurotrone"));
-        writeJson(path.join(root, ".aurotrone", "aurotrone.json"), {
+        fs.mkdirSync(path.join(root, ".max"));
+        writeJson(path.join(root, ".max", "max.json"), {
           env: {
             vars: {
-              AUROTRONE_STATE_DIR: stateDir,
+              MAX_STATE_DIR: stateDir,
               PGCLI_ADMISSION_BOOTSTRAP: "retained",
             },
           },
         });
         fs.writeFileSync(path.join(stateDir, ".env"), "PGCLI_ADMISSION_DOTENV=retained\n");
-        delete env.AUROTRONE_STATE_DIR;
-        delete env.AUROTRONE_CONFIG_PATH;
+        delete env.MAX_STATE_DIR;
+        delete env.MAX_CONFIG_PATH;
       }
       const result = await runFixture(
         runtimeRoot,
@@ -335,7 +335,7 @@ it.each<[string, AdmissionCase]>([
       expect(result.code, output).toBe(admitted ? 0 : 78);
       expect(output).toContain(reason);
       if (admitted) {
-        expect(schemaMetadata(databasePath).userVersion).toBe(AUROTRONE_STATE_SCHEMA_VERSION);
+        expect(schemaMetadata(databasePath).userVersion).toBe(MAX_STATE_SCHEMA_VERSION);
       }
       if (identityPath) {
         expect(fs.readFileSync(identityPath, "utf8")).toBe(legacyIdentityRaw);
@@ -361,7 +361,7 @@ it.each<[string, AdmissionCase]>([
         );
         const after = manifest(stateDir);
         for (const [file, hash] of Object.entries(before)) {
-          if (!file.startsWith(path.join("state", "aurotrone.sqlite"))) {
+          if (!file.startsWith(path.join("state", "max.sqlite"))) {
             expect(after[file], file).toBe(hash);
           }
         }
@@ -369,7 +369,7 @@ it.each<[string, AdmissionCase]>([
         expect(fs.readFileSync(configPath, "utf8")).toBe(configBefore);
         const after = manifest(stateDir);
         for (const [file, hash] of Object.entries(before)) {
-          if (!file.startsWith(path.join("state", "aurotrone.sqlite"))) {
+          if (!file.startsWith(path.join("state", "max.sqlite"))) {
             expect(after[file], file).toBe(hash);
           }
         }
@@ -377,7 +377,7 @@ it.each<[string, AdmissionCase]>([
           .readdirSync(path.dirname(databasePath))
           .filter(
             (name) =>
-              name.startsWith("aurotrone.sqlite.pre-startup-migration-") &&
+              name.startsWith("max.sqlite.pre-startup-migration-") &&
               name.endsWith(".bak") &&
               !name.endsWith(".scoped.bak"),
           );
@@ -386,11 +386,11 @@ it.each<[string, AdmissionCase]>([
           schemaBefore,
         );
         const live = schemaMetadata(databasePath);
-        expect(live.userVersion).toBe(AUROTRONE_STATE_SCHEMA_VERSION);
+        expect(live.userVersion).toBe(MAX_STATE_SCHEMA_VERSION);
         expect(live.schemaMeta).toContainEqual(
           expect.objectContaining({
             meta_key: "primary",
-            schema_version: AUROTRONE_STATE_SCHEMA_VERSION,
+            schema_version: MAX_STATE_SCHEMA_VERSION,
           }),
         );
       } else if (!canonicalIdentity) {
@@ -405,11 +405,11 @@ it.each<[string, AdmissionCase]>([
           expect(added).toHaveLength(1);
           const logFile = added[0]!;
           expect(path.dirname(logFile)).toBe("logs");
-          expect(path.basename(logFile)).toMatch(/^aurotrone-\d{4}-\d{2}-\d{2}\.log$/u);
+          expect(path.basename(logFile)).toMatch(/^max-\d{4}-\d{2}-\d{2}\.log$/u);
           const warning =
             `Configured plugin load path is unavailable: ${path.join(root, "missing-plugin")}. ` +
             "Uninspected plugin configuration is preserved. Restore access to the path, " +
-            "then run `aurotrone doctor --fix`.";
+            "then run `max doctor --fix`.";
           expect(output).toContain(warning);
           const records = fs
             .readFileSync(path.join(stateDir, logFile), "utf8")
@@ -438,7 +438,7 @@ it.each<[string, AdmissionCase]>([
               ? "session store migration"
               : "state migration";
           expect(result.stderr).toContain(`Gateway requires ${migration}`);
-          expect(result.stderr).toContain("aurotrone doctor --fix");
+          expect(result.stderr).toContain("max doctor --fix");
         }
         expect(after).toEqual(before);
         expect(schemaMetadata(databasePath)).toEqual(schemaBefore);
@@ -456,18 +456,18 @@ async function seedMalformedDatabase(
   mutation: string,
   shared = false,
 ): Promise<string> {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const statePath = openAurotroneStateDatabase({ env }).path;
-  closeAurotroneStateDatabaseForTest();
-  await closeAurotroneStateDatabaseAsync();
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  const statePath = openMaxStateDatabase({ env }).path;
+  closeMaxStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
   const databasePath = shared
     ? statePath
-    : path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    : path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
     if (!shared) {
-      ensureAurotroneAgentDatabaseSchema(database, {
+      ensureMaxAgentDatabaseSchema(database, {
         agentId: "main",
         env,
         path: databasePath,
@@ -494,15 +494,15 @@ it.each<[string, string, boolean, string?]>([
     "ownership metadata is invalid",
     "INSERT OR REPLACE INTO config_machine_state(state_key, value_json, updated_at_ms) VALUES ('gateway.supervision', '\"invalid\"', 1)",
     true,
-    "aurotrone database ownership claim",
+    "max database ownership claim",
   ],
 ])(
   "preserves unused legacy state but refuses an unsafe required store: %s",
-  async (reason, mutation, shared, recovery = "aurotrone doctor --fix") => {
+  async (reason, mutation, shared, recovery = "max doctor --fix") => {
     const database = mutation !== "";
-    const root = fs.realpathSync(tempDirs.createTempDir("aurotrone-legacy-owner-refusal-"));
+    const root = fs.realpathSync(tempDirs.createTempDir("max-legacy-owner-refusal-"));
     const stateDir = path.join(root, "state");
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const config = {
       meta: { migrations: { webhookListeners: true } },
       gateway: { mode: "local", auth: { mode: "none" } },
@@ -511,14 +511,14 @@ it.each<[string, string, boolean, string?]>([
         ...(database ? { defaults: { systemAgent: { agentId: "main" } } } : {}),
         entries: { main: {}, blocker: {}, digest: {} },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       ...fixtureEnv(root, stateDir, configPath),
-      AUROTRONE_TEST_FAST: "1",
+      MAX_TEST_FAST: "1",
     };
     delete env.NODE_ENV;
-    delete env.AUROTRONE_HOME;
+    delete env.MAX_HOME;
     delete env.VITEST;
 
     fs.mkdirSync(path.join(stateDir, "agent"), { recursive: true });
@@ -572,7 +572,7 @@ it.each<[string, string, boolean, string?]>([
       if (process.platform !== "win32") {
         expect(fs.statSync(archivePath).mode & 0o777).toBe(0o600);
       }
-      using migrated = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+      using migrated = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       const query =

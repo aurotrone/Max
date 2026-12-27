@@ -9,9 +9,9 @@ import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 import {
   withUpdateCommandExecutor,
@@ -24,12 +24,12 @@ const receiverUrl = resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.incl
 it.for(["healthy", "original-owner-replaced", "include-parent-replaced"] as const)(
   "delegated candidate include effect retains original owner and directory: %s",
   async (fault, { onTestFailed }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const control = state.path("control");
       const root = state.path("install");
       fs.mkdirSync(control);
       fs.mkdirSync(root);
-      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+      vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
       await state.writeConfig({
         plugins: { enabled: false },
         update: { $include: "./fragments/channel.json" },

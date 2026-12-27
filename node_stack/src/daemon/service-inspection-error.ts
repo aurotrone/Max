@@ -10,23 +10,23 @@ const SERVICE_INSPECTION_MESSAGES = {
   "systemd-user-bus-unavailable":
     "The systemd user session bus is unavailable. Check XDG_RUNTIME_DIR for the service account. Log in once or enable the user manager with sudo loginctl enable-linger <user>, then verify systemctl --user status. On Debian/Ubuntu, install dbus-user-session and run systemctl --user start dbus.socket if the runtime bus is missing. Verify busctl --user list with DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus, then retry.",
   "systemd-inspection-deadline-exceeded":
-    "The systemd manager inspection deadline expired while checking the manager or checking custody/admission guards. This does not establish that the user session bus is unavailable. Run aurotrone gateway status --deep to inspect the service after recovery.",
+    "The systemd manager inspection deadline expired while checking the manager or checking custody/admission guards. This does not establish that the user session bus is unavailable. Run max gateway status --deep to inspect the service after recovery.",
   "systemd-busctl-unavailable":
     "The busctl executable is unavailable. Install the systemd package providing busctl and verify busctl --user list from the service account, then retry.",
   "service-manager-access-denied":
     "The service-manager check could not start (EACCES/EPERM). Check executable permissions and directory access for the service account, then retry from an accessible directory.",
   "windows-task-inspection-failed":
-    "Effective Scheduled Task service command could not be inspected. Verify that Windows Task Scheduler is available and that this account can query the task, then run aurotrone gateway status --deep before retrying.",
+    "Effective Scheduled Task service command could not be inspected. Verify that Windows Task Scheduler is available and that this account can query the task, then run max gateway status --deep before retrying.",
   "launchd-gui-domain-unavailable":
     "Could not inspect the macOS launchd GUI domain for this account; it may be missing or inaccessible. From the Gateway owner's account, check launchctl print gui/$(id -u). If the domain is missing, log in to the macOS desktop as that user, then retry over SSH. SSH alone does not create a GUI session.",
   "launchd-system-domain-unavailable":
-    "The launchd system domain cannot be queried by this account. Ask root to inspect it with sudo launchctl print system/<label>. Aurotrone manages user LaunchAgents, not custom system LaunchDaemons.",
+    "The launchd system domain cannot be queried by this account. Ask root to inspect it with sudo launchctl print system/<label>. Max manages user LaunchAgents, not custom system LaunchDaemons.",
   "launchd-system-owned":
-    "The Gateway label belongs to a system LaunchDaemon. Aurotrone manages user LaunchAgents; the custom system daemon belongs to its deployment owner.",
+    "The Gateway label belongs to a system LaunchDaemon. Max manages user LaunchAgents; the custom system daemon belongs to its deployment owner.",
 } as const;
 
 const EXTERNAL_SERVICE_RECOVERY =
-  "If an external supervisor owns this Gateway, have its owner stop it, then run Doctor as the state-owning account with AUROTRONE_SERVICE_REPAIR_POLICY=external. This skips native maintenance inspection and service mutations, keeps Gateway/state coordinators and agent-database lease checks, and leaves shutdown/restart with the owner. See https://docs.aurotrone.ai/gateway#existing-system-launchdaemons.";
+  "If an external supervisor owns this Gateway, have its owner stop it, then run Doctor as the state-owning account with MAX_SERVICE_REPAIR_POLICY=external. This skips native maintenance inspection and service mutations, keeps Gateway/state coordinators and agent-database lease checks, and leaves shutdown/restart with the owner. See https://docs.max.ai/gateway#existing-system-launchdaemons.";
 
 export type ServiceInspectionReason = keyof typeof SERVICE_INSPECTION_MESSAGES;
 
@@ -109,9 +109,9 @@ const SERVICE_OWNERSHIP_REFUSALS = {
   "systemd-account-refused":
     "System systemd Gateway runs as another account; run Doctor as the service's User= account.",
   "systemd-manager-changed":
-    "The systemd manager identity changed after Gateway inspection; refusing service activation. Run aurotrone gateway status --deep and inspect its current owner.",
+    "The systemd manager identity changed after Gateway inspection; refusing service activation. Run max gateway status --deep and inspect its current owner.",
   "systemd-unit-changed":
-    "The systemd Gateway unit identity changed after inspection; refusing service activation. Run aurotrone gateway status --deep and inspect its current definition.",
+    "The systemd Gateway unit identity changed after inspection; refusing service activation. Run max gateway status --deep and inspect its current definition.",
   "systemd-competing-managers":
     "Both user and system Gateways point to the same database. Keep one service or set up separate data folders before trying again.",
   "launchd-system-owned": SERVICE_INSPECTION_MESSAGES["launchd-system-owned"],

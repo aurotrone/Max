@@ -1,12 +1,12 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
   selectApplicableRuntimeConfig,
 } from "../config/config.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type { Model, ModelRequestHeaders } from "../llm/types.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -44,7 +44,7 @@ export type ModelAuthMode = "api-key" | "oauth" | "token" | "mixed" | "aws-sdk" 
 
 function resolvePluginOwnedAuthMode(
   provider: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   workspaceDir?: string,
 ): ModelAuthMode | null {
   if (resolveProviderAuthScope({ provider, config: cfg, workspaceDir }) !== "plugin") {
@@ -60,7 +60,7 @@ function resolvePluginOwnedAuthMode(
 /** @deprecated Use resolveModelAuthModeAsync. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
 export function resolveModelAuthMode(
   provider?: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   store?: AuthProfileStore,
   options?: { workspaceDir?: string },
 ): ModelAuthMode | undefined {
@@ -96,7 +96,7 @@ export function resolveModelAuthMode(
 
 export async function resolveModelAuthModeAsync(
   provider?: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   store?: AuthProfileStore,
   options?: { workspaceDir?: string },
 ): Promise<ModelAuthMode | undefined> {
@@ -118,7 +118,7 @@ export async function resolveModelAuthModeAsync(
 
 function resolveModelAuthModeFromStore(
   resolved: string,
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   authStore: AuthProfileStore,
   options: { workspaceDir?: string } | undefined,
 ): ModelAuthMode {
@@ -157,7 +157,7 @@ function resolveModelAuthModeFromStore(
 
 export async function hasAvailableAuthForProvider(params: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   preferredProfile?: string;
   store?: AuthProfileStore;
   agentDir?: string;
@@ -285,7 +285,7 @@ export async function hasAvailableAuthForProvider(params: {
 
 export async function getApiKeyForModelCore(params: {
   model: Model;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   profileId?: string;
   preferredProfile?: string;
   store?: AuthProfileStore;
@@ -317,7 +317,7 @@ export { applyLocalNoAuthHeaderOverride } from "./model-auth-markers.js";
 
 export function applySecretRefHeaderSentinels<T extends Pick<Model, "provider" | "headers">>(
   model: T,
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
 ): T {
   if (!model.headers) {
     return model;
@@ -446,7 +446,7 @@ export function applySecretRefHeaderSentinels<T extends Pick<Model, "provider" |
 export function applyAuthHeaderOverride<T extends Pick<Model, "provider" | "headers">>(
   model: T,
   auth: ResolvedProviderAuth | null | undefined,
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
 ): T {
   const sentinelModel = applySecretRefHeaderSentinels(model, cfg);
   if (!auth?.apiKey) {

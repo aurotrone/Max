@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { isMissingPathError } from "../infra/errors.js";
@@ -262,7 +262,7 @@ function formatSystemSystemdOwnershipError(ownership: SystemSystemdConflict): st
   return [
     summary,
     "Refusing to create or activate a user systemd unit with the same name because duplicate managers can restart-loop the gateway.",
-    "Aurotrone does not manage system-scope units, and --force does not override system ownership.",
+    "Max does not manage system-scope units, and --force does not override system ownership.",
     recovery,
   ].join("\n");
 }

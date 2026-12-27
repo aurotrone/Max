@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
@@ -30,7 +30,7 @@ const contains = (frames: Frame[], id: string, phase: string, key: string) =>
   );
 
 it("delivers configured-store child approvals to the parent session without routing them to unrelated subscribers", async () => {
-  const home = await setupGatewayTempHome({ prefix: "aurotrone-approval-audience-wire-" });
+  const home = await setupGatewayTempHome({ prefix: "max-approval-audience-wire-" });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   const peers: Awaited<ReturnType<typeof connectGatewayClient>>[] = [];
   let phase = "Gateway setup";

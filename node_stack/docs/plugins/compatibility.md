@@ -2,18 +2,18 @@
 summary: "Plugin compatibility contracts, deprecation metadata, and migration expectations"
 title: "Plugin compatibility"
 read_when:
-  - You maintain an Aurotrone plugin
+  - You maintain an Max plugin
   - You see a plugin compatibility warning
   - You are planning a plugin SDK or manifest migration
 ---
 
-Aurotrone keeps older plugin contracts wired through named compatibility
+Max keeps older plugin contracts wired through named compatibility
 adapters before removing them. This protects existing bundled and external
 plugins while the SDK, manifest, setup, config, and agent runtime contracts
 evolve.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability).
-Plugin authors should pin and test supported Aurotrone host versions. This
+Plugin authors should pin and test supported Max host versions. This
 stability designation does not cancel existing deprecation windows,
 compatibility adapters, or supported-upgrade migrations described below.
 
@@ -67,7 +67,7 @@ and channels move out of core.
 
 ## Observed SDK usage
 
-Aurotrone records deprecated SDK subpaths when a plugin imports them and
+Max records deprecated SDK subpaths when a plugin imports them and
 deprecated members when the plugin calls them. Importing a supported module
 does not flag its unused deprecated members. Observations stay in memory,
 once per plugin and API per Gateway process; they do not add database work.
@@ -86,7 +86,7 @@ clear previous observations and collect its current usage.
 
 ## Deprecation policy
 
-Aurotrone should not remove a documented plugin contract in the same release
+Max should not remove a documented plugin contract in the same release
 that introduces its replacement. Migration sequence:
 
 1. Add the new contract.
@@ -171,10 +171,10 @@ to dated `deprecated` records. Reader references are surface-token matches for
 triage; use the published-artifact sweep before authorizing removal.
 
 The deprecated `sourceVisibleReplies` harness field remains supported because
-July 2026 releases of `@aurotrone/codex` still produce it. Use
+July 2026 releases of `@max/codex` still produce it. Use
 [`deliveryDefaults.visibleReplies`](/plugins/sdk-agent-harness/sessions-and-results#harness-delivery-defaults)
 in new plugins. Terminal-result aliases also remain supported for published
-producers, including `aurotrone-deepseek-harness@0.2.0`.
+producers, including `max-deepseek-harness@0.2.0`.
 
 ### Session-store bridge retirement
 
@@ -185,12 +185,12 @@ release that imports the retired whole-store or transcript-path bridge.
 Upgrade those plugins to versions using scoped row operations and
 identity-backed transcript APIs before upgrading the host.
 
-The published `@aurotrone/codex@2026.9.7` and `@aurotrone/feishu@2026.9.7`
+The published `@max/codex@2026.9.7` and `@max/feishu@2026.9.7`
 packages have migrated off the retired imports. Their `2026.7.1-beta.5`
 packages still use the bridge; a newer version number alone does not prove
 migration for other releases or plugins.
 
-`aurotrone/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` remain
+`max/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` remain
 supported. The removed exports, option types, and package-root aliases are
 listed in the [session API migration guide](/plugins/sdk-migration/removed-surfaces#removed-session-and-transcript-file-apis).
 This retirement changes the supported SDK surface; SQLite storage
@@ -270,31 +270,31 @@ Plugins should inspect `label`, `source`, and `type` before treating its
 
 ## Plugin inspector package
 
-The plugin inspector should live outside the core Aurotrone repo as a
+The plugin inspector should live outside the core Max repo as a
 separate package/repository backed by the versioned compatibility and
 manifest contracts. The day-one CLI should be:
 
 ```sh
-aurotrone-plugin-inspector ./my-plugin
+max-plugin-inspector ./my-plugin
 ```
 
 It should emit manifest/schema validation, the contract compatibility
 version being checked, install/source metadata checks, cold-path import
 checks, and deprecation/compatibility warnings. Use `--json` for stable
-machine-readable output in CI annotations. Aurotrone core should expose
+machine-readable output in CI annotations. Max core should expose
 contracts and fixtures the inspector can consume, but should not publish the
-inspector binary from the main `aurotrone` package.
+inspector binary from the main `max` package.
 
 ### Maintainer acceptance lane
 
 Use Crabbox-backed Blacksmith Testbox for the installable-package acceptance
-lane when validating the external inspector against Aurotrone plugin
-packages. Run it from a clean Aurotrone checkout after the package is built:
+lane when validating the external inspector against Max plugin
+packages. Run it from a clean Max checkout after the package is built:
 
 ```sh
-pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "pnpm install && pnpm build && npm exec --yes @aurotrone/plugin-inspector@0.1.0 -- ./extensions/telegram --json"
-pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "npm exec --yes @aurotrone/plugin-inspector@0.1.0 -- ./extensions/discord --json"
-pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "npm exec --yes @aurotrone/plugin-inspector@0.1.0 -- <aurohub-plugin-dir> --json"
+pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "pnpm install && pnpm build && npm exec --yes @max/plugin-inspector@0.1.0 -- ./extensions/telegram --json"
+pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "npm exec --yes @max/plugin-inspector@0.1.0 -- ./extensions/discord --json"
+pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "npm exec --yes @max/plugin-inspector@0.1.0 -- <aurohub-plugin-dir> --json"
 ```
 
 Keep this lane opt-in for maintainers, since it installs an external npm

@@ -3,8 +3,8 @@ import {
   type AssistantMessage,
   type Context,
   type Model,
-} from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { WebSocketError } from "openai/resources/responses/internal-base.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -282,7 +282,7 @@ async function run(
 
 describe("native OpenAI Responses WebSocket client integration", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     cleanupSessionResources();
     transport.closeCount = 0;
     for (const value of Object.values(transport)) {
@@ -299,20 +299,20 @@ describe("native OpenAI Responses WebSocket client integration", () => {
           turn += 1;
           return {
             headers: {
-              "x-aurotrone-session-id": context.sessionId ?? "",
-              "x-aurotrone-turn-id": `turn-${turn}`,
-              "x-aurotrone-turn-attempt": "1",
+              "x-max-session-id": context.sessionId ?? "",
+              "x-max-turn-id": `turn-${turn}`,
+              "x-max-turn-attempt": "1",
             },
             metadata: {
-              aurotrone_session_id: context.sessionId ?? "",
-              aurotrone_turn_id: `turn-${turn}`,
-              aurotrone_turn_attempt: "1",
-              aurotrone_transport: context.transport,
+              max_session_id: context.sessionId ?? "",
+              max_turn_id: `turn-${turn}`,
+              max_turn_attempt: "1",
+              max_transport: context.transport,
             },
             websocket: {
               headers: {
                 "x-client-request-id": context.sessionId ?? "",
-                "x-aurotrone-session-id": context.sessionId ?? "",
+                "x-max-session-id": context.sessionId ?? "",
                 "x-provider-route": "route-a",
               },
               degradeCooldownMs: 1_000,
@@ -517,7 +517,7 @@ describe("native OpenAI Responses WebSocket client integration", () => {
     { explicit: "short", key: "session-1", ttl: undefined },
     { explicit: "none", key: undefined, ttl: undefined },
   ] as const)("preserves WebSocket cache precedence with explicit $explicit", async (row) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+    vi.stubEnv("MAX_CACHE_RETENTION", "long");
     transport.responseBatches.push(reply("resp_env", "ok"));
     const result = await run(history(user("hello", 1)), {
       cacheRetentionDefault: "none",
@@ -581,7 +581,7 @@ describe("native OpenAI Responses WebSocket client integration", () => {
     expect(transport.wsOptions[0]?.headers).toMatchObject({
       "X-OpenCode-Session": "configured-session",
       "x-client-request-id": "session-1",
-      "x-aurotrone-session-id": "session-1",
+      "x-max-session-id": "session-1",
       "x-provider-route": "route-a",
     });
   });

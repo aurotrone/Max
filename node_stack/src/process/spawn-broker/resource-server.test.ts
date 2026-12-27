@@ -23,7 +23,7 @@ it("joins the same native close after transport loss instead of abandoning or du
   const receive = vi.fn(() => {
     throw new Error("owner callback refused");
   });
-  vi.stubGlobal("__aurotroneResourceRetirementFixture", { close, receive });
+  vi.stubGlobal("__maxResourceRetirementFixture", { close, receive });
   const responses: string[] = [];
   const connected = Object.getOwnPropertyDescriptor(process, "connected");
   Object.defineProperty(process, "connected", { configurable: true, value: true });
@@ -77,7 +77,7 @@ it("joins the same native close after transport loss instead of abandoning or du
         moduleUrl:
           "data:text/javascript," +
           encodeURIComponent(
-            "export function createNativeWorkerResource(_target,_input,owner){const fixture=globalThis.__aurotroneResourceRetirementFixture;owner.on('message',fixture.receive);return fixture;}",
+            "export function createNativeWorkerResource(_target,_input,owner){const fixture=globalThis.__maxResourceRetirementFixture;owner.on('message',fixture.receive);return fixture;}",
           ),
       },
     });

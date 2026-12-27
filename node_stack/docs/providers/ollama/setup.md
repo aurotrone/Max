@@ -1,7 +1,7 @@
 ---
-summary: "Connect Aurotrone to Ollama: auth rules, onboarding, and cloud models through a local host"
+summary: "Connect Max to Ollama: auth rules, onboarding, and cloud models through a local host"
 read_when:
-  - You are connecting Aurotrone to Ollama for the first time
+  - You are connecting Max to Ollama for the first time
   - You need the auth rules for local, LAN, remote, or cloud hosts
   - You want cloud and local models served through one Ollama host
 title: "Ollama setup"
@@ -12,7 +12,7 @@ sidebarTitle: "Setup"
 
 <AccordionGroup>
   <Accordion title="Local and LAN hosts">
-    Loopback, private-network, `.local`, and bare-hostname Ollama URLs do not need a real bearer token. Aurotrone uses the `ollama-local` marker for these.
+    Loopback, private-network, `.local`, and bare-hostname Ollama URLs do not need a real bearer token. Max uses the `ollama-local` marker for these.
   </Accordion>
   <Accordion title="Remote and Ollama Cloud hosts">
     Public remote hosts and `https://ollama.com` require a real credential: `OLLAMA_API_KEY`, an auth profile, or the provider's `apiKey`. For direct hosted use, prefer the `ollama-cloud` provider.
@@ -21,7 +21,7 @@ sidebarTitle: "Setup"
     A custom provider with `api: "ollama"` follows the same rules. For example, an `ollama-remote` provider pointed at a private LAN host can use `apiKey: "ollama-local"`; sub-agents resolve that marker through the Ollama provider hook instead of treating it as a missing credential. `memory.search.provider` can also point at a custom provider id so embeddings use that Ollama endpoint.
   </Accordion>
   <Accordion title="Auth profiles">
-    SQLite auth stores hold the credential for a provider id; put endpoint settings (`baseUrl`, `api`, models, headers, timeouts) in `models.providers.<id>`. Older flat `auth-profiles.json` files such as `{ "ollama-windows": { "apiKey": "ollama-local" } }` are not a runtime format; `aurotrone doctor --fix` imports them into SQLite as an `ollama-windows:default` API-key profile with a backup. A `baseUrl` value in that legacy file is noise and should move to provider config.
+    SQLite auth stores hold the credential for a provider id; put endpoint settings (`baseUrl`, `api`, models, headers, timeouts) in `models.providers.<id>`. Older flat `auth-profiles.json` files such as `{ "ollama-windows": { "apiKey": "ollama-local" } }` are not a runtime format; `max doctor --fix` imports them into SQLite as an `ollama-windows:default` API-key profile with a backup. A `baseUrl` value in that legacy file is noise and should move to provider config.
   </Accordion>
   <Accordion title="Memory embedding scope">
     Bearer auth for Ollama memory embeddings is scoped to the host it was declared for:
@@ -40,17 +40,17 @@ sidebarTitle: "Setup"
     <Steps>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard
+        max onboard
         ```
 
         Select **Ollama**, then pick a mode: **Cloud + Local** or **Local only**. For hosted models without a local Ollama host, choose **Ollama Cloud** instead.
 
-        On a fresh guided setup, Aurotrone first checks the default or configured
+        On a fresh guided setup, Max first checks the default or configured
         Ollama host. Automatic discovery considers only models already loaded in
         memory, as reported by `/api/ps`, with tool support and at least 16K of
         context confirmed by `/api/show`. An eligible model installed on disk but
         not loaded is not an automatic candidate. The selected route still needs
-        a real completion before Aurotrone saves it; discovery never pulls or
+        a real completion before Max saves it; discovery never pulls or
         loads an idle model.
 
         To use an installed but idle model in desktop Models, choose
@@ -65,7 +65,7 @@ sidebarTitle: "Setup"
       </Step>
       <Step title="Verify">
         ```bash
-        aurotrone models list --provider ollama
+        max models list --provider ollama
         ```
       </Step>
     </Steps>
@@ -73,7 +73,7 @@ sidebarTitle: "Setup"
     Non-interactive:
 
     ```bash
-    aurotrone onboard --non-interactive --accept-risk --skip-health \
+    max onboard --non-interactive --accept-risk --skip-health \
       --auth-choice ollama \
       --custom-base-url "http://ollama-host:11434" \
       --custom-model-id "qwen3.5:27b"
@@ -99,7 +99,7 @@ sidebarTitle: "Setup"
     the requested Cloud model or choosing a substitute. Run `ollama signin` on the
     configured host and retry. Otherwise, setup asks the daemon for the selected
     model's capabilities without pulling it. If the daemon doesn't report capabilities,
-    Aurotrone uses its bundled Cloud catalog for image support. Unrecognized tags
+    Max uses its bundled Cloud catalog for image support. Unrecognized tags
     then default to text only. An installed alias pointing to a self-hosted Ollama
     server does not require an Ollama Cloud sign-in.
 
@@ -140,12 +140,12 @@ sidebarTitle: "Setup"
         export OLLAMA_API_KEY="your-real-key"
         ```
 
-        Or in config: `aurotrone config set models.providers.ollama.apiKey "OLLAMA_API_KEY"`.
+        Or in config: `max config set models.providers.ollama.apiKey "OLLAMA_API_KEY"`.
       </Step>
       <Step title="Select the model">
         ```bash
-        aurotrone models list
-        aurotrone models set ollama/gemma4
+        max models list
+        max models set ollama/gemma4
         ```
 
         Or in config:
@@ -171,7 +171,7 @@ sidebarTitle: "Setup"
 Ollama host — this is Ollama's hybrid flow and the mode to pick during setup
 when you want both.
 
-Aurotrone prompts for the base URL, discovers local models, and checks
+Max prompts for the base URL, discovers local models, and checks
 `ollama signin` status. When signed in, it suggests hosted defaults
 (`minimax-m3:cloud`, `kimi-k3:cloud`, `glm-5.2:cloud`).
 If the host is signed out, setup skips cloud models even if `ollama list`
@@ -180,13 +180,13 @@ run `ollama signin` on the host and repeat setup. If account verification is
 temporarily unavailable, `Cloud + Local` keeps the models listed by the host
 but does not suggest additional cloud models.
 
-For cloud-only access without a local daemon, use `aurotrone onboard --auth-choice ollama-cloud` and see [Ollama Cloud](/providers/ollama-cloud) — that path does not need `ollama signin` or a running server:
+For cloud-only access without a local daemon, use `max onboard --auth-choice ollama-cloud` and see [Ollama Cloud](/providers/ollama-cloud) — that path does not need `ollama signin` or a running server:
 
 ```bash
-aurotrone onboard --auth-choice ollama-cloud
-aurotrone models set ollama-cloud/minimax-m3
+max onboard --auth-choice ollama-cloud
+max models set ollama-cloud/minimax-m3
 ```
 
 The Ollama Cloud model list comes from live `https://ollama.com/api/tags`
 discovery with your key, so the picker reflects the current hosted catalog.
-Without a usable key, Aurotrone shows its bundled Ollama Cloud catalog.
+Without a usable key, Max shows its bundled Ollama Cloud catalog.

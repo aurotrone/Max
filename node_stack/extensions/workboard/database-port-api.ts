@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { WorkboardDatabasePortApi } from "@aurotrone/workboard-contract";
-import type { DatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { WorkboardDatabasePortApi } from "@max/workboard-contract";
+import type { DatabaseEngineInput } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   admitSqliteSchema,
   getAdmittedSqliteSchemaFacts,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { createWorkboardDatabase } from "./src/sqlite-store-schema.js";
 import { WORKBOARD_POSTGRES_SCHEMA_SQL } from "./src/workboard-postgres-schema.js";
 import { SCHEMA_VERSION } from "./src/workboard-schema.js";

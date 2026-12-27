@@ -1,6 +1,6 @@
 import path from "node:path";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   claimCodexAppServerLiveThread,
@@ -364,7 +364,7 @@ export function registerThreadPolicyRefreshTests({
         ]);
         const policy = JSON.stringify(requests.at(-1)?.params);
         expect(policy).toContain(developerInstructions || "an empty block withdraws that policy");
-        expect(policy).toContain("legacy unframed Aurotrone generic policy");
+        expect(policy).toContain("legacy unframed Max generic policy");
         expect((await readCodexAppServerBinding(sessionFile))?.threadId).toBe(threadId);
       } finally {
         close(wire);
@@ -454,14 +454,14 @@ export function registerThreadPolicyRefreshTests({
     },
   );
   it.each([
-    { change: "policy", policy: "generic policy v2", skills: "## Aurotrone Skills\n\nweather" },
+    { change: "policy", policy: "generic policy v2", skills: "## Max Skills\n\nweather" },
     { change: "skills", policy: "generic policy", skills: undefined },
-    { change: "questions", policy: "generic policy", skills: "## Aurotrone Skills\n\nweather" },
-    { change: "compaction", policy: "generic policy", skills: "## Aurotrone Skills\n\nweather" },
+    { change: "questions", policy: "generic policy", skills: "## Max Skills\n\nweather" },
+    { change: "compaction", policy: "generic policy", skills: "## Max Skills\n\nweather" },
     {
       change: "compaction-scope",
       policy: "generic policy",
-      skills: "## Aurotrone Skills\n\nweather",
+      skills: "## Max Skills\n\nweather",
     },
   ] as const)(
     "refreshes live incognito instructions but refuses generic policy drift ($change: $skills)",
@@ -501,7 +501,7 @@ export function registerThreadPolicyRefreshTests({
         userMcpServersEnabled: false,
       };
       const firstSkills =
-        "## Aurotrone Skills\n\nweather\n\n<AGENT_SOUL>Original persona</AGENT_SOUL>";
+        "## Max Skills\n\nweather\n\n<AGENT_SOUL>Original persona</AGENT_SOUL>";
       const first = await startOrResumeThread({
         ...common,
         developerInstructions: "generic policy",
@@ -597,7 +597,7 @@ export function registerThreadPolicyRefreshTests({
                   {
                     type: "input_text",
                     text: expect.stringContaining(
-                      skills ?? "The current Aurotrone refreshable thread instructions are empty",
+                      skills ?? "The current Max refreshable thread instructions are empty",
                     ),
                   },
                 ],

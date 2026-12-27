@@ -12,7 +12,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as operatorCapture from "./operator-run-authority.js";
 import { retainGatewayOperatorRun } from "./operator-run-cancellation.js";
 import { createOperatorRecoveryFixture } from "./operator-run-recovery.test-support.js";
@@ -84,7 +84,7 @@ describe("typed in-process agent continuation authorization", () => {
   });
 
   it("dispatches only the captured plugin reload once", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const requests: unknown[] = [];
       const reload: GatewayRequestHandler = async ({ params, respond }) => {
         requests.push(params);
@@ -117,7 +117,7 @@ describe("typed in-process agent continuation authorization", () => {
   it.each(["parent settled", "parent retired before acceptance"] as const)(
     "checks an accepted child independently of recovered parent work: %s",
     (boundary) =>
-      withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         setRuntimeConfigSnapshot({});
         const context = createContext();
         context.resolveGatewayContext = () => context;
@@ -268,7 +268,7 @@ describe("typed in-process agent continuation authorization", () => {
   it.each([false, true])(
     "preserves roles-enabled dispatch without promoting scoped unknown callers (%s)",
     (scopedUnknown) =>
-      withAurotroneTestState({ scenario: "minimal" }, async () => {
+      withMaxTestState({ scenario: "minimal" }, async () => {
         const context = createContext();
         context.getRuntimeConfig = () => ({
           agents: { entries: { main: {} } },

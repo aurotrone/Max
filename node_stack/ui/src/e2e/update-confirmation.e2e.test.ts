@@ -24,7 +24,7 @@ const UPDATE_RUN_RESPONSE = {
 } as const;
 
 function confirmationCopy(page: Page) {
-  return page.locator("aurotrone-modal-dialog");
+  return page.locator("max-modal-dialog");
 }
 
 function button(root: Page | Locator, name: string) {
@@ -65,7 +65,7 @@ async function restoreNative(page: Page) {
       configurable: true,
       value: {
         messageHandlers: {
-          aurotroneUpdate: {
+          maxUpdate: {
             postMessage: () => {
               document.documentElement.dataset.nativeUpdatePosted = "yes";
             },
@@ -77,7 +77,7 @@ async function restoreNative(page: Page) {
 }
 
 function updateCard(page: Page) {
-  return page.locator('aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]');
+  return page.locator('max-sidebar-update-card[data-attention-kind="updateAvailable"]');
 }
 
 function revisions(page: Page) {
@@ -129,7 +129,7 @@ suite.define(() => {
         await page.addInitScript(() => {
           Object.defineProperty(window, "webkit", {
             configurable: true,
-            value: { messageHandlers: { aurotroneUpdate: { postMessage: () => undefined } } },
+            value: { messageHandlers: { maxUpdate: { postMessage: () => undefined } } },
           });
         });
         const stale = gitStatus("b", 7);
@@ -286,7 +286,7 @@ suite.define(() => {
       const status = (sha: string, behind: number) =>
         gitStatus(sha, behind, {
           upstreamRef: "origin/main",
-          repositoryUrl: "https://github.com/aurotrone/aurotrone",
+          repositoryUrl: "https://github.com/max/Max",
         });
       const stale = status("b", 7);
       const gateway = await installMockGateway(page, {
@@ -304,7 +304,7 @@ suite.define(() => {
       await card.locator(".update-git-revisions code", { hasText: "cccccccc" }).waitFor();
       expect(await gateway.getRequests("update.status", { refreshCheckout: true })).toHaveLength(1);
       expect(await card.locator(".update-git-revisions a").getAttribute("href")).toBe(
-        `https://github.com/aurotrone/aurotrone/compare/${"a".repeat(40)}...${"c".repeat(40)}`,
+        `https://github.com/max/Max/compare/${"a".repeat(40)}...${"c".repeat(40)}`,
       );
       await gateway.setMethodResponse("update.status", status("d", 10));
       await card.locator(".sidebar-update-card__action").click();
@@ -336,7 +336,7 @@ suite.define(() => {
       await inboxBadge.waitFor();
       expect(
         await page
-          .locator("aurotrone-sidebar-attention")
+          .locator("max-sidebar-attention")
           .evaluate((attention) =>
             [...attention.children]
               .map((child) => child.className)
@@ -517,15 +517,15 @@ suite.define(() => {
       await button(confirmationCopy(page), "Update and restart").click();
       await gateway.waitForRequest("update.run");
       await button(confirmationCopy(page), "Updating…").waitFor();
-      await confirmationCopy(page).locator("aurotrone-update-run-view").waitFor();
+      await confirmationCopy(page).locator("max-update-run-view").waitFor();
 
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
-      await button(page.locator("aurotrone-modal-dialog aurotrone-modal-actions"), "Close").click();
+      await button(page.locator("max-modal-dialog max-modal-actions"), "Close").click();
       await page.locator(".sidebar-issues-button").click();
       const updateIssue = updateCard(page);
       await updateIssue.locator("summary").click();
       await button(updateIssue, "View update details").click();
-      await confirmationCopy(page).locator("aurotrone-update-run-view").waitFor();
+      await confirmationCopy(page).locator("max-update-run-view").waitFor();
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
     }, 720);
   });

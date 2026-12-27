@@ -1,5 +1,5 @@
 import { isMainThread } from "node:worker_threads";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { removeSpillFiles } from "../../agents/sessions/tools/private-temp-file.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
@@ -13,23 +13,23 @@ import {
 } from "../../sessions/agent-harness-session-key.js";
 import { collectSessionControllerTargets } from "../../sessions/session-controller.lifecycle.js";
 import { emitSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { retainAgentDatabase } from "../../state/aurotrone-agent-db-borrower.js";
+import { retainAgentDatabase } from "../../state/max-agent-db-borrower.js";
 import {
-  createAurotroneAgentDatabaseClaim,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+  createMaxAgentDatabaseClaim,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
+  deferMaxAgentPostCommitPublication,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/max-agent-execution-contract.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import type { ResetSessionEntryLifecycleMutation } from "./session-accessor.lifecycle-types.js";
 import {
   deleteMemorySessionEntryLifecycle,
@@ -47,7 +47,7 @@ import type {
   SqliteSessionReclamationDiagnostics,
 } from "./session-accessor.sqlite-contract.js";
 import {
-  runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction,
+  runSqliteSessionDeletionTransaction as runMaxAgentWriteTransaction,
   withSqliteSessionDeletions,
 } from "./session-accessor.sqlite-deletion.js";
 import {
@@ -94,7 +94,7 @@ function collectControllerIdentities(storePath: string): string[] {
 async function withCommittedHistoryMaintenance<T>(
   { agentId, env, storePath }: { agentId?: string; env?: NodeJS.ProcessEnv; storePath: string },
   run: (
-    recordCommit: (database: AurotroneAgentDatabase) => void,
+    recordCommit: (database: MaxAgentDatabase) => void,
     markCommitted: () => void,
   ) => Promise<T>,
   options: { scheduleNext?: boolean } = {},
@@ -103,7 +103,7 @@ async function withCommittedHistoryMaintenance<T>(
   try {
     return await run(
       (database) => {
-        deferAurotroneAgentPostCommitPublication(database, () => {
+        deferMaxAgentPostCommitPublication(database, () => {
           committed = true;
         });
       },
@@ -141,7 +141,7 @@ export async function resetSessionEntryLifecycle(
     (prepared) => {
       const resolved = captureLifecycleDatabaseScope(prepared);
       const databaseOptions = { ...toDatabaseOptions(resolved), path: resolved.path };
-      if (isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions)) {
+      if (isMainThread && supportsMaxAgentDatabaseExecution(databaseOptions)) {
         return withCommittedHistoryMaintenance(
           { agentId: resolved.agentId, env: resolved.env, storePath: params.storePath },
           (_recordCommit, markCommitted) =>
@@ -159,7 +159,7 @@ async function resetSessionEntryLifecycleForMaintenance(
 ): Promise<ResetSessionEntryLifecycleResult> {
   if (params.resetBoundary) {
     params.commitGuard?.();
-    const source = withAurotroneAgentDatabaseReadOnly(
+    const source = withMaxAgentDatabaseReadOnly(
       (database) => readLifecycleTargetSnapshot(database, params.target)[0]?.entry.sessionId,
       toDatabaseOptions(resolved),
     );
@@ -180,7 +180,7 @@ async function resetSessionEntryLifecycleForMaintenance(
         resolved,
         async () => {
           params.commitGuard?.();
-          const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+          const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
           const targetSnapshot = readLifecycleTargetSnapshot(database, params.target);
           const current = targetSnapshot[0];
           const nextEntry = await params.buildNextEntry({
@@ -192,7 +192,7 @@ async function resetSessionEntryLifecycleForMaintenance(
             ...(current ? { previousEntry: structuredClone(current.entry) } : {}),
             ...(current?.entry.sessionId ? { previousSessionId: current.entry.sessionId } : {}),
           };
-          const databaseIdentity = runAurotroneAgentWriteTransaction(
+          const databaseIdentity = runMaxAgentWriteTransaction(
             (transactionDb) => {
               params.commitGuard?.();
               const { nextEntry: committedEntry } = applySessionResetInDatabase(transactionDb, {
@@ -205,7 +205,7 @@ async function resetSessionEntryLifecycleForMaintenance(
               });
               mutation.nextEntry = structuredClone(committedEntry);
               recordCommit(transactionDb);
-              return readAurotroneAgentDatabaseIdentity(transactionDb).identity;
+              return readMaxAgentDatabaseIdentity(transactionDb).identity;
             },
             toDatabaseOptions(resolved),
             { operationLabel: "session.lifecycle.reset" },
@@ -225,8 +225,8 @@ async function resetSessionEntryLifecycleForMaintenance(
               sessionKeys: [params.target.canonicalKey],
             },
           });
-          const identity = readAurotroneAgentDatabaseIdentity(database);
-          const claim = createAurotroneAgentDatabaseClaim(
+          const identity = readMaxAgentDatabaseIdentity(database);
+          const claim = createMaxAgentDatabaseClaim(
             database,
             retainAgentDatabase(database.db),
           );
@@ -289,7 +289,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
   input: DeleteSessionEntryLifecycleParams,
   allowLockedEntryRemoval: boolean,
   expectedPluginOwnerId: string | undefined,
-  recordCommit: (database: AurotroneAgentDatabase) => void,
+  recordCommit: (database: MaxAgentDatabase) => void,
   markCommitted: () => void,
 ): Promise<DeleteSessionEntryLifecycleResult> {
   // Lookup, reference checks and removal must agree on the exact key. Qualify
@@ -304,9 +304,9 @@ async function deleteSqliteSessionEntryLifecycleLocked(
   const useWorker =
     isMainThread &&
     params.expectedDatabaseIdentity === undefined &&
-    supportsAurotroneAgentDatabaseExecution(requestedDatabaseOptions);
-  const opened = useWorker ? getAurotroneAgentDatabaseIfOpen(requestedDatabaseOptions) : undefined;
-  const openedIdentity = opened ? readAurotroneAgentDatabaseIdentity(opened) : undefined;
+    supportsMaxAgentDatabaseExecution(requestedDatabaseOptions);
+  const opened = useWorker ? getMaxAgentDatabaseIfOpen(requestedDatabaseOptions) : undefined;
+  const openedIdentity = opened ? readMaxAgentDatabaseIdentity(opened) : undefined;
   const expectedIdentity: AgentDatabaseExecutionFileIdentity | undefined =
     openedIdentity && typeof openedIdentity.identity === "string"
       ? {
@@ -324,7 +324,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
     ? resolveSessionReclamationDatabaseOptions(preparedDatabaseOptions)
     : undefined;
   const execution = reclamationOptions
-    ? captureAurotroneAgentDatabaseExecution(
+    ? captureMaxAgentDatabaseExecution(
         reclamationOptions,
         expectedIdentity ? { expectedIdentity } : {},
       )
@@ -544,7 +544,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
                     assertCommitAllowed: assertDeletionCurrent,
                     onInProcessCommit: (database) => {
                       committedDatabaseIdentity =
-                        readAurotroneAgentDatabaseIdentity(database).identity;
+                        readMaxAgentDatabaseIdentity(database).identity;
                       recordCommit(database);
                     },
                     onWorkerResult,

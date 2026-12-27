@@ -35,7 +35,7 @@ import {
   createRosterRefreshContext,
   resetAppHostTestGlobals,
 } from "./app-host.test-support.ts";
-import { AurotroneShell, ShellOwner } from "./app-host.tsx";
+import { MaxShell, ShellOwner } from "./app-host.tsx";
 import { SHELL_COMPONENT_TAGS } from "./app-shell-components.ts";
 import { ShellGatewayOwner, type ShellGatewayHost } from "./app-shell-gateway.ts";
 import type { ShellNavigationOwner } from "./app-shell-navigation.ts";
@@ -64,7 +64,7 @@ vi.mock("../components/command-palette.tsx", () => ({
   CommandPalette: (
     props: Parameters<(typeof import("../components/command-palette.tsx"))["CommandPalette"]>[0],
   ) => {
-    const element = Object.assign(document.createElement("aurotrone-command-palette"), {
+    const element = Object.assign(document.createElement("max-command-palette"), {
       isOpen: false,
       openPalette: vi.fn(),
       togglePalette: vi.fn(),
@@ -158,7 +158,7 @@ async function withConnectedShell(shell: TestShell, run: () => void | Promise<vo
 
 afterEach(resetAppHostTestGlobals);
 
-describe("Aurotrone shell context lifecycle", () => {
+describe("Max shell context lifecycle", () => {
   setupSidebarTest();
 
   it("restores a modal toast to a late-mounted shell after its navigation drawer closes", async () => {
@@ -176,7 +176,7 @@ describe("Aurotrone shell context lifecycle", () => {
     shell.runtime = runtime;
     document.body.append(shell.element);
     const view = mountShellView(shell);
-    let modal: HTMLElementTagNameMap["aurotrone-modal-dialog"] | undefined;
+    let modal: HTMLElementTagNameMap["max-modal-dialog"] | undefined;
     try {
       await settleShell(shell);
       expect(shell.routeState).toEqual({});
@@ -191,7 +191,7 @@ describe("Aurotrone shell context lifecycle", () => {
       shell.shellElement!.append(trigger);
       shell.toggleNavigationSurface(trigger);
       await settleShell(shell);
-      const toast = shell.toastElement as HTMLElementTagNameMap["aurotrone-toast-host"];
+      const toast = shell.toastElement as HTMLElementTagNameMap["max-toast-host"];
       expect(toast.parentElement).toBe(shell.navDrawerElement);
       expect(showToast({ severity: undefined, message: "Drawer result", durationMs: 60_000 })).toBe(
         true,
@@ -200,7 +200,7 @@ describe("Aurotrone shell context lifecycle", () => {
       await vi.dynamicImportSettled();
       flush();
 
-      modal = document.createElement("aurotrone-modal-dialog");
+      modal = document.createElement("max-modal-dialog");
       document.body.append(modal);
       await modal.updateComplete;
       expect(showToast({ severity: undefined, message: "Modal result", durationMs: 60_000 })).toBe(
@@ -247,7 +247,7 @@ describe("Aurotrone shell context lifecycle", () => {
     let view: ReturnType<typeof render> | undefined;
     try {
       view = render(() =>
-        createComponent(AurotroneShell, {
+        createComponent(MaxShell, {
           get runtime() {
             return runtime();
           },
@@ -274,7 +274,7 @@ describe("Aurotrone shell context lifecycle", () => {
   });
 });
 
-describe("Aurotrone shell source initialization", () => {
+describe("Max shell source initialization", () => {
   it("delegates repeated locale import failures to guarded stale-chunk recovery", () => {
     const scheduleReload = vi.mocked(scheduleStaleChunkReload);
     scheduleReload.mockClear();
@@ -387,7 +387,7 @@ describe("Aurotrone shell source initialization", () => {
   });
 });
 
-describe("Aurotrone shell route session commits", () => {
+describe("Max shell route session commits", () => {
   it("settles shell commits after the invalidating caller is disposed", async () => {
     const runtime = bootstrapApplication();
     onTestFinished(() => runtime.stop());
@@ -509,7 +509,7 @@ describe("Aurotrone shell route session commits", () => {
   });
 });
 
-describe("Aurotrone shell server preferences", () => {
+describe("Max shell server preferences", () => {
   it("refreshes live navigation from profile preferences rather than shared config", async () => {
     vi.stubGlobal("localStorage", createStorageMock());
     resetServerUiPrefsSync();
@@ -561,7 +561,7 @@ describe("Aurotrone shell server preferences", () => {
   });
 });
 
-describe("Aurotrone shell keyboard shortcuts", () => {
+describe("Max shell keyboard shortcuts", () => {
   it("resolves onboarding mode from the active route search", () => {
     expect(resolveOnboardingMode("?onboarding=1")).toBe(true);
     expect(resolveOnboardingMode("?onboarding=true")).toBe(true);
@@ -582,7 +582,7 @@ describe("Aurotrone shell keyboard shortcuts", () => {
     expect(shouldMerge({ routeId: "sessions" })).toBe(false);
     expect(shouldMerge({ onboarding: true })).toBe(false);
 
-    document.documentElement.classList.add("aurotrone-native-nav");
+    document.documentElement.classList.add("max-native-nav");
     expect(shouldMerge()).toBe(false);
   });
 
@@ -764,10 +764,10 @@ describe("Aurotrone shell keyboard shortcuts", () => {
 
   it("ignores agent UI commands before native mobile navigation or panel delivery", () => {
     Object.assign(window, {
-      __AUROTRONE_NATIVE_EMBED__: { platform: "android", formFactor: "phone" },
+      __MAX_NATIVE_EMBED__: { platform: "android", formFactor: "phone" },
     });
     onTestFinished(() => {
-      Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+      Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
     });
     const update = vi.fn();
     const setSessionKey = vi.fn();

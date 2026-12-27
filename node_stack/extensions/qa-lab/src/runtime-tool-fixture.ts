@@ -4,7 +4,7 @@ import {
   asBoolean,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { QaSuiteScenarioSkipError } from "./errors.js";
 import { resolveQaLiveTurnTimeoutMs as liveTurnTimeoutMs } from "./live-timeout.js";
 import { readQaNativeWorkspaceBehaviorId } from "./native-workspace-behavior.js";
@@ -559,12 +559,12 @@ export async function runRuntimeToolFixture(
     !env.mock && searchEvidence.needsSearchEvidence(env, metadata.capabilityLayer);
   const requireCodeModeSearchEvidence =
     !env.mock &&
-    env.runtimeId === "aurotrone" &&
+    env.runtimeId === "max" &&
     asBoolean(config.requireCodeModeSearchDiscovery) === true;
   const discoveryPrompt = requireCodeModeSearchEvidence
     ? `First discover ${toolName} with catalog.search using query "${toolName}". If search finds no match, still exercise the tool through an available fallback and report the failed discovery. `
     : requireSearchEvidence
-      ? `First discover aurotrone.${toolName} with native tool_search using query "aurotrone ${toolName}". `
+      ? `First discover max.${toolName} with native tool_search using query "max ${toolName}". `
       : "";
   const happyPrompt =
     normalizeOptionalString(config.happyPrompt) ??

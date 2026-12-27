@@ -1,9 +1,9 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentEntriesWithSource } from "../agents/agent-scope-config.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/read-only.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig, GatewayBindMode } from "../config/config.js";
+import type { MaxConfig, GatewayBindMode } from "../config/config.js";
 import { hasConfiguredSecretInput, resolveSecretInputRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
 import { resolveGatewayAuth } from "../gateway/auth.js";
@@ -23,7 +23,7 @@ import { collectChannelSecurityFindingsCore } from "../security/audit-channel.js
 import type { SecurityAuditFinding } from "../security/audit.types.js";
 import { collectExecFilesystemPolicyDriftHits } from "../security/exec-filesystem-policy.js";
 
-function collectImplicitHeartbeatDirectPolicyWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+function collectImplicitHeartbeatDirectPolicyWarnings(cfg: MaxConfig): SecurityAuditFinding[] {
   return [
     {
       label: "Heartbeat defaults",
@@ -61,7 +61,7 @@ function collectImplicitHeartbeatDirectPolicyWarnings(cfg: AurotroneConfig): Sec
 }
 
 function collectExecPolicyConflictWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   approvals: ExecApprovalsFile,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -105,8 +105,8 @@ function collectExecPolicyConflictWarnings(
       configParts.push(`${canonicalModeSource}="${snapshot.mode.requested}"`);
     }
     for (const [key, defaultSource] of [
-      ["security", "Aurotrone default (full)"],
-      ["ask", "Aurotrone default (off)"],
+      ["security", "Max default (full)"],
+      ["ask", "Max default (off)"],
     ] as const) {
       const policy = snapshot[key];
       if (policy.requestedSource === defaultSource || policy.requested === policy.effective) {
@@ -131,7 +131,7 @@ function collectExecPolicyConflictWarnings(
         `Host: ${hostParts.join(", ")}`,
         `Effective host exec stays security="${snapshot.security.effective}" ask="${snapshot.ask.effective}" because the stricter side wins.`,
         "Headless runs like isolated cron cannot answer approval prompts; align both files, or keep the Control UI or a macOS/iOS/Android app connected so gateway automation runs can raise approval cards.",
-        `Inspect with: ${formatCliCommand("aurotrone approvals get --gateway")}`,
+        `Inspect with: ${formatCliCommand("max approvals get --gateway")}`,
       ].join("\n"),
     });
   }
@@ -151,7 +151,7 @@ function collectDurableExecApprovalWarnings(approvals: ExecApprovalsFile): Secur
       title: "Exec approvals need renewal",
       detail: `${count} older generated ${count === 1 ? "approval is" : "approvals are"} inactive because they are not tied to a working directory.`,
       remediation: [
-        `Run ${formatCliCommand("aurotrone doctor --fix")} to remove the inactive entries.`,
+        `Run ${formatCliCommand("max doctor --fix")} to remove the inactive entries.`,
         'Then rerun affected workflows and choose "Always allow here" when prompted.',
         "Manual allowlist rules are unchanged.",
       ].join("\n"),
@@ -159,7 +159,7 @@ function collectDurableExecApprovalWarnings(approvals: ExecApprovalsFile): Secur
   ];
 }
 
-function collectExecFilesystemPolicyWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+function collectExecFilesystemPolicyWarnings(cfg: MaxConfig): SecurityAuditFinding[] {
   return collectExecFilesystemPolicyDriftHits(cfg).map((hit) => ({
     checkId: "doctor.exec_filesystem_policy",
     severity: "warn",
@@ -174,7 +174,7 @@ function collectExecFilesystemPolicyWarnings(cfg: AurotroneConfig): SecurityAudi
   }));
 }
 
-function collectPlaintextConfigSecretWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+function collectPlaintextConfigSecretWarnings(cfg: MaxConfig): SecurityAuditFinding[] {
   const plaintextPaths = discoverConfigSecretTargets(cfg)
     .filter((target) => classifyConfigSecretTarget(cfg, target).plaintext)
     .map((target) => target.path);
@@ -193,9 +193,9 @@ function collectPlaintextConfigSecretWarnings(cfg: AurotroneConfig): SecurityAud
       checkId: "config.plaintext_secrets",
       severity: "warn",
       title: "WARNING",
-      detail: "aurotrone.json contains plaintext secret-bearing config fields.",
+      detail: "max.json contains plaintext secret-bearing config fields.",
       remediation: [
-        `Migrate them to SecretRefs with ${formatCliCommand("aurotrone secrets configure")} or ${formatCliCommand("aurotrone secrets apply")}, then verify with ${formatCliCommand("aurotrone secrets audit --check")}.`,
+        `Migrate them to SecretRefs with ${formatCliCommand("max secrets configure")} or ${formatCliCommand("max secrets apply")}, then verify with ${formatCliCommand("max secrets audit --check")}.`,
         `Paths: ${pathLine}`,
         "Agents or workspace tools that can read config files may see these API keys/tokens.",
       ].join("\n"),
@@ -204,7 +204,7 @@ function collectPlaintextConfigSecretWarnings(cfg: AurotroneConfig): SecurityAud
 }
 
 export async function collectSecurityWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];
@@ -217,7 +217,7 @@ export async function collectSecurityWarnings(
       detail: "approvals.exec.enabled=false disables approval forwarding only.",
       remediation: [
         `Host exec gating still comes from ${resolveExecApprovalsDisplayPath()}.`,
-        `Check local policy with: ${formatCliCommand("aurotrone approvals get --gateway")}`,
+        `Check local policy with: ${formatCliCommand("max approvals get --gateway")}`,
       ].join("\n"),
     });
   }
@@ -249,8 +249,8 @@ export async function collectSecurityWarnings(
         detail: finding.message,
         remediation:
           gatewayTokenRef?.source === "store" && gatewayTokenRef.id === finding.name
-            ? "Run `aurotrone doctor --fix` to regenerate the Gateway token, then restart and reconnect or re-pair devices."
-            : `This credential remains unavailable until replaced. Run \`aurotrone secrets store set ${finding.name}\` with the real credential, then \`aurotrone secrets reload\`.`,
+            ? "Run `max doctor --fix` to regenerate the Gateway token, then restart and reconnect or re-pair devices."
+            : `This credential remains unavailable until replaced. Run \`max secrets store set ${finding.name}\` with the real credential, then \`max secrets reload\`.`,
       }),
     ),
   );
@@ -288,11 +288,11 @@ export async function collectSecurityWarnings(
   const saferRemoteAccessLines = [
     "Safer remote access: keep bind loopback and use Tailscale Serve or an SSH tunnel.",
     "Example tunnel: ssh -N -L 18789:127.0.0.1:18789 user@gateway-host",
-    "Docs: https://docs.aurotrone.ai/gateway/remote",
+    "Docs: https://docs.max.ai/gateway/remote",
   ];
 
   const funnelAuthFix =
-    'Tailscale Funnel requires gateway.auth.mode="password"; set gateway.auth.password or AUROTRONE_GATEWAY_PASSWORD.';
+    'Tailscale Funnel requires gateway.auth.mode="password"; set gateway.auth.password or MAX_GATEWAY_PASSWORD.';
   if (tailscaleMode === "funnel") {
     findings.push({
       checkId: "gateway.tailscale_funnel",
@@ -313,13 +313,13 @@ export async function collectSecurityWarnings(
           ? [funnelAuthFix]
           : resolvedAuth.mode === "password"
             ? [
-                `Fix: ${formatCliCommand("aurotrone configure")} to set a password`,
-                `Or switch to token: ${formatCliCommand("aurotrone config set gateway.auth.mode token")}`,
+                `Fix: ${formatCliCommand("max configure")} to set a password`,
+                `Or switch to token: ${formatCliCommand("max config set gateway.auth.mode token")}`,
               ]
             : [
-                `Fix: ${formatCliCommand("aurotrone doctor --fix")} to generate a token`,
+                `Fix: ${formatCliCommand("max doctor --fix")} to generate a token`,
                 `Or set token directly: ${formatCliCommand(
-                  "aurotrone config set gateway.auth.mode token",
+                  "max config set gateway.auth.mode token",
                 )}`,
               ];
       findings.push({
@@ -331,7 +331,7 @@ export async function collectSecurityWarnings(
           "Anyone on your network (or internet if port-forwarded) can fully control your agent.",
         ].join("\n"),
         remediation: [
-          `Fix: ${formatCliCommand("aurotrone config set gateway.bind loopback")}`,
+          `Fix: ${formatCliCommand("max config set gateway.bind loopback")}`,
           ...saferRemoteAccessLines,
           ...authFixLines,
         ].join("\n"),
@@ -384,11 +384,11 @@ function renderSecurityFindingLines(finding: SecurityAuditFinding): string[] {
   return lines;
 }
 
-export async function noteSecurityWarnings(cfg: AurotroneConfig) {
+export async function noteSecurityWarnings(cfg: MaxConfig) {
   const findings = await collectSecurityWarnings(cfg);
   if (findings.length > 0) {
     const lines = findings.flatMap(renderSecurityFindingLines);
-    lines.push(`- Run: ${formatCliCommand("aurotrone security audit --deep")}`);
+    lines.push(`- Run: ${formatCliCommand("max security audit --deep")}`);
     note(lines.join("\n"), "Security");
   }
   return findings;

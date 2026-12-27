@@ -7,24 +7,24 @@ import { readSessionArchiveText } from "../../../test/helpers/session-archive.js
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as queue from "../../shared/store-writer-queue.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { clearAurotroneAgentDatabaseValidationCache } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
+import { clearMaxAgentDatabaseValidationCache } from "../../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { drainSessionDiskBudgetWorkers } from "./disk-budget-runtime.js";
 import * as diskBudget from "./disk-budget.js";
 import { appendTranscriptMessage, resetSessionEntryLifecycle } from "./session-accessor.js";
@@ -45,7 +45,7 @@ import {
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 
-const states: AurotroneTestState[] = [];
+const states: MaxTestState[] = [];
 const work: Promise<unknown>[] = [];
 const releaseGates: Array<() => void> = [];
 afterEach(async () => {
@@ -55,10 +55,10 @@ afterEach(async () => {
   await Promise.allSettled(work.splice(0));
   vi.restoreAllMocks();
   await drainSessionDiskBudgetWorkers();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   for (const state of states.splice(0).toReversed()) {
     await state.cleanup();
@@ -91,7 +91,7 @@ function currentRow(databasePath: string, sessionKey: string) {
 }
 
 async function makeState(scenario: "minimal" | "empty" = "minimal") {
-  const state = await createAurotroneTestState({ layout: "state-only", scenario });
+  const state = await createMaxTestState({ layout: "state-only", scenario });
   states.push(state);
   return state;
 }
@@ -149,7 +149,7 @@ it.each([
         : state.path("custom", layout === "shared" ? "shared.sqlite" : "sessions.json");
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
     if (layout === "shared") {
-      openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+      openMaxAgentDatabase({ agentId: "main", path: storePath, env: state.env });
     }
     const sessionKey =
       victim === "cap-entry"
@@ -197,12 +197,12 @@ it.each([
       env: state.env,
     };
     const forgetCachedDatabase = () => {
-      const cached = getAurotroneAgentDatabaseIfOpen(databaseOptions);
+      const cached = getMaxAgentDatabaseIfOpen(databaseOptions);
       if (cached) {
-        closeCachedAurotroneAgentDatabase(cached);
+        closeCachedMaxAgentDatabase(cached);
       }
-      clearAurotroneAgentDatabaseValidationCache(state.root);
-      expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+      clearMaxAgentDatabaseValidationCache(state.root);
+      expect(getMaxAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
     };
     forgetCachedDatabase();
 
@@ -301,7 +301,7 @@ it.each([
       );
       work.push(patch);
       await awaitGateBeforeSettlement(updaterStarted.promise, patch, "Patch ended before updater");
-      vi.stubEnv("AUROTRONE_STATE_DIR", successor);
+      vi.stubEnv("MAX_STATE_DIR", successor);
       finishUpdater.resolve();
       await expect(patch).resolves.toMatchObject({
         sessionId: currentId,
@@ -312,7 +312,7 @@ it.each([
       let suppliedEnv: NodeJS.ProcessEnv | undefined;
       if (trigger === "relative-kick") {
         const cwd = vi.spyOn(process, "cwd").mockReturnValue(state.root);
-        suppliedEnv = { ...state.env, AUROTRONE_STATE_DIR: "state" };
+        suppliedEnv = { ...state.env, MAX_STATE_DIR: "state" };
         expect(path.join(state.root, "state")).toBe(state.stateDir);
         expect(path.isAbsolute(storePath)).toBe(true);
         moveRelativeCwd = () => {
@@ -341,7 +341,7 @@ it.each([
       work.push(sweep);
     }
     await awaitGateBeforeSettlement(measured.promise, sweep, "Sweep ended before measurement");
-    vi.stubEnv("AUROTRONE_STATE_DIR", successor);
+    vi.stubEnv("MAX_STATE_DIR", successor);
     moveRelativeCwd?.();
     forgetCachedDatabase();
     release.resolve();
@@ -377,8 +377,8 @@ it.each([
       .map((walkEntry) => walkEntry.relativePath)
       .map(String)
       .toSorted();
-    const successorStatePath = resolveAurotroneStateSqlitePath({
-      AUROTRONE_STATE_DIR: trigger === "relative-kick" ? path.join(successor, "state") : successor,
+    const successorStatePath = resolveMaxStateSqlitePath({
+      MAX_STATE_DIR: trigger === "relative-kick" ? path.join(successor, "state") : successor,
     });
     const successorRow = (sql: string) =>
       fs.existsSync(successorStatePath) ? readRow(successorStatePath, sql) : undefined;
@@ -440,7 +440,7 @@ it("skips an originating incognito budget kick without disk or background work",
   const state = await makeState("empty");
   const successor = state.path("successor-state");
   fs.mkdirSync(successor);
-  const sentinel = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+  const sentinel = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env });
   const queueSpy = vi.spyOn(queue, "runQueuedStoreWrite");
   const measureSpy = vi.spyOn(diskBudget, "measureSessionPhysicalDiskUsage");
   kickSessionHistoryDiskBudgetMaintenance({
@@ -449,7 +449,7 @@ it("skips an originating incognito budget kick without disk or background work",
     force: true,
     maintenanceConfig: budgetConfig(),
   });
-  vi.stubEnv("AUROTRONE_STATE_DIR", successor);
+  vi.stubEnv("MAX_STATE_DIR", successor);
   expect(budgetCalls(queueSpy)).toEqual([]);
   expect(measureSpy).not.toHaveBeenCalled();
   expect(fs.existsSync(path.dirname(sentinel))).toBe(false);

@@ -3,7 +3,7 @@ import {
   assertConfigWriteAllowedInCurrentMode,
   readConfigFileSnapshot,
 } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { retainCurrentDeferredUpdateWarnings } from "../../infra/deferred-update-warnings.js";
 import { readInstallOwner } from "../../infra/install-owner.js";
 import { tryProcessCwd } from "../../infra/safe-cwd.js";
@@ -34,8 +34,8 @@ import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.j
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { createNonExitingRuntime, defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../../state/max-state-ownership-preflight.js";
 import { formatCliCommand } from "../command-format.js";
 import { exitCliAfterOutput } from "../one-shot-exit.js";
 import { retainCliProcessJobUntilExit } from "../runtime-cleanup-scope.js";
@@ -177,8 +177,8 @@ async function finalizeUpdate(
               lifecycle.run("preflight", async (phase) => {
                 await assertUpdateRecoveryAdmission({ env: process.env });
                 assertConfigWriteAllowedInCurrentMode();
-                await assertAurotroneStateWriteAllowedAtPath({
-                  databasePath: resolveAurotroneStateSqlitePath(process.env),
+                await assertMaxStateWriteAllowedAtPath({
+                  databasePath: resolveMaxStateSqlitePath(process.env),
                   recoverOrphanedSidecars: false,
                 });
                 await retainCliProcessJobUntilExit();
@@ -200,7 +200,7 @@ async function finalizeUpdate(
                 }
                 if (resolvedInstallKind === "immutable") {
                   throw new Error(
-                    "Use aurotrone update recover --root <installation-root> for immutable activation recovery.",
+                    "Use max update recover --root <installation-root> for immutable activation recovery.",
                   );
                 }
                 lifecycle.recordInstallKind(
@@ -260,7 +260,7 @@ async function finalizeUpdate(
               error instanceof DoctorMaintenanceRefusalError &&
               error.refusal.kind === "deferred"
             ) {
-              const nextAction = `Stop the Gateway through its service owner (\`${formatCliCommand("aurotrone gateway stop --force")}\` for the managed service), stop other Aurotrone processes using this state, then rerun \`${formatCliCommand("aurotrone update repair")}\`.`;
+              const nextAction = `Stop the Gateway through its service owner (\`${formatCliCommand("max gateway stop --force")}\` for the managed service), stop other Max processes using this state, then rerun \`${formatCliCommand("max update repair")}\`.`;
               const warnings = normalizeUpdatePostInstallDoctorWarnings([
                 `Doctor and plugin maintenance remain pending. ${nextAction}`,
                 error.message,
@@ -395,7 +395,7 @@ async function updateFinalizeCommandInternal(
     lifecycle.serviceUpdateVerdict = maintenance?.serviceUpdateVerdict;
     await maintenance?.releaseState();
   };
-  const restoreMaintenance = async (cfg: AurotroneConfig) => {
+  const restoreMaintenance = async (cfg: MaxConfig) => {
     const owned = maintenance;
     maintenance = undefined;
     await owned?.finish(cfg);

@@ -84,7 +84,7 @@ function runSyntheticWaiverState(
   writeFileSync(
     policyPath,
     JSON.stringify({
-      schema: "aurotrone.release-validation-waivers/v1",
+      schema: "max.release-validation-waivers/v1",
       waivers,
     }),
   );
@@ -92,7 +92,7 @@ function runSyntheticWaiverState(
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_RELEASE_WAIVERS_PATH: policyPath,
+      MAX_RELEASE_WAIVERS_PATH: policyPath,
       STATE_FIXTURE: JSON.stringify(fixture),
     },
     timeout: 10_000,
@@ -198,7 +198,7 @@ describe("full release execution plan", () => {
       },
     );
     const selection = {
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       targetSha: TARGET_SHA,
       role: "normalCi",
       runId: "999",
@@ -208,7 +208,7 @@ describe("full release execution plan", () => {
       displayTitle: "CI full-release-validation-88-1-ci",
       sourceParentRunId: "88",
       sourceParentAttempt: 1,
-      url: "https://github.com/aurotrone/aurotrone/actions/runs/999",
+      url: "https://github.com/max/Max/actions/runs/999",
       receiptSha256: "d".repeat(64),
       inputs: { target_ref: TARGET_SHA },
       artifact: { id: "701" },
@@ -638,7 +638,7 @@ exit 1
       ...betaCoverage,
       childPhaseVersion: 3,
       children: {},
-      releasePackageSpec: "aurotrone@2026.8.28-beta.1",
+      releasePackageSpec: "max@2026.8.28-beta.1",
     };
     const historical = plan({ ...input, coveragePolicy: undefined });
     const bounded = plan(input);
@@ -733,10 +733,10 @@ exit 1
         validateReleaseChildDispatchBinding({
           child: { key: "normalCi", runId: "101" },
           plannedRunAttempt: 1,
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           targetSha: TARGET_SHA,
           coveragePolicy,
-          log: `TARGET_SHA: ${TARGET_SHA}\n${scope ? `CI_RELEASE_SCOPE: ${scope}\n` : ""}Dispatched ci.yml: https://github.com/aurotrone/aurotrone/actions/runs/101 (attempt 1)`,
+          log: `TARGET_SHA: ${TARGET_SHA}\n${scope ? `CI_RELEASE_SCOPE: ${scope}\n` : ""}Dispatched ci.yml: https://github.com/max/Max/actions/runs/101 (attempt 1)`,
         });
       if (accepted) {
         expect(verify).not.toThrow();
@@ -987,7 +987,7 @@ process.stdout.write(JSON.stringify({
   created_at: "2026-08-21T00:00:00Z", updated_at: "2026-08-21T00:01:00Z",
   html_url: child.url, actor: { login: "github-actions[bot]" },
   triggering_actor: { login: "github-actions[bot]" },
-  repository: { full_name: "aurotrone/aurotrone" }
+  repository: { full_name: "max/Max" }
 }));
 `,
     );
@@ -1027,7 +1027,7 @@ process.stdout.write(JSON.stringify({
     });
     expect(plan({ rerunGroup: "windows-node" }).gates.at(-1)).toMatchObject({ required: true });
     expect(
-      plan({ rerunGroup: "windows-node", releasePackageSpec: "aurotrone@2026.9.9" }).gates.at(-1),
+      plan({ rerunGroup: "windows-node", releasePackageSpec: "max@2026.9.9" }).gates.at(-1),
     ).toMatchObject({ required: false });
   });
 
@@ -1350,12 +1350,12 @@ describe("release decision policy", () => {
     status: "completed",
     url: "https://example.invalid/windows",
   };
-  const ciGate = { name: "aurotrone/ci-gate", conclusion: "success", status: "completed" };
+  const ciGate = { name: "max/ci-gate", conclusion: "success", status: "completed" };
 
   let ambientRepository: string | undefined;
   beforeEach(() => {
     ambientRepository = process.env.GITHUB_REPOSITORY;
-    process.env.GITHUB_REPOSITORY = "aurotrone/aurotrone";
+    process.env.GITHUB_REPOSITORY = "max/Max";
   });
   afterEach(() => {
     if (ambientRepository === undefined) {
@@ -1894,7 +1894,7 @@ describe("release state artifacts", () => {
       jobs: composite.jobs,
       observedRunAttempts: attempts.map((attempt) => attempt.runAttempt),
       plannedRunAttempt: 1,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt,
       triggeringActor: "release-operator",
     });
@@ -1933,7 +1933,7 @@ describe("release state artifacts", () => {
       jobs: composite.jobs,
       observedRunAttempts: [1],
       plannedRunAttempt: 1,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       status,
       triggeringActor: "github-actions[bot]",
@@ -2682,7 +2682,7 @@ cp.execFile = Object.assign(() => { throw new Error("unexpected callback executi
       head_sha: ${JSON.stringify(SHA)}, run_attempt: 1, status: "in_progress", conclusion: null,
       created_at: "2026-08-21T00:00:00Z", updated_at: "2026-08-21T00:01:00Z",
       html_url: "https://example.invalid/runs/101", actor: { login: "github-actions[bot]" },
-      triggering_actor: { login: "github-actions[bot]" }, repository: { full_name: "aurotrone/aurotrone" },
+      triggering_actor: { login: "github-actions[bot]" }, repository: { full_name: "max/Max" },
     }) };
   },
 });
@@ -2832,7 +2832,7 @@ console.log(JSON.stringify({
       FULL_RELEASE_EXECUTION_PLAN_PATH: output,
       FULL_RELEASE_PLAN_INPUTS_JSON: JSON.stringify(planInputs),
       GITHUB_RUN_ATTEMPT: "1",
-      AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: validator,
+      MAX_RELEASE_CI_SUMMARY_VALIDATOR: validator,
       RERUN_GROUP: "all",
     });
     if (reuse.name.startsWith("wrong-")) {
@@ -2900,7 +2900,7 @@ console.log(JSON.stringify({
         FRV_EVIDENCE_MANIFEST: JSON.stringify(sourceManifest),
         FRV_REUSED_CHILDREN: JSON.stringify(reusedEvidenceChildren()),
         FRV_VALIDATOR_ARGS: validatorArgs,
-        AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: validator,
+        MAX_RELEASE_CI_SUMMARY_VALIDATOR: validator,
         RELEASE_EXECUTION_PLAN_PATH: output,
         DIAGNOSTIC_DRAIN_PATH: drainPath,
         RERUN_GROUP: "all",
@@ -2972,7 +2972,7 @@ case "$*" in
     exit 0
     ;;
 esac
-printf '%s\\n' '{"id":101,"event":"workflow_dispatch","path":".github/workflows/ci.yml@refs/heads/release-ci/tooling","display_title":"CI full-release-validation-77-1-ci","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"completed","conclusion":"success","created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/101","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"aurotrone/aurotrone"}}'
+printf '%s\\n' '{"id":101,"event":"workflow_dispatch","path":".github/workflows/ci.yml@refs/heads/release-ci/tooling","display_title":"CI full-release-validation-77-1-ci","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"completed","conclusion":"success","created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/101","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"max/Max"}}'
 `,
     );
     chmodSync(gh, 0o755);
@@ -2990,7 +2990,7 @@ printf '%s\\n' '{"id":101,"event":"workflow_dispatch","path":".github/workflows/
       FAIL_FAST: "false",
       FULL_RELEASE_EXECUTION_PLAN_PATH: executionPlanPath,
       FULL_RELEASE_STATE_PATH: output,
-      AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: validator,
+      MAX_RELEASE_CI_SUMMARY_VALIDATOR: validator,
       PATH: `${root}:${process.env.PATH}`,
     });
     expect(result.status, result.stderr).not.toBe(2);
@@ -3061,7 +3061,7 @@ printf '%s\\n' '{"id":101,"event":"workflow_dispatch","path":".github/workflows/
         jobs: composite.jobs,
         observedRunAttempts: [1],
         plannedRunAttempt: 1,
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runId: plannedChild.runId,
         triggeringActor: "github-actions[bot]",
       };
@@ -3181,7 +3181,7 @@ printf '%s\\n' '{"id":101,"event":"workflow_dispatch","path":".github/workflows/
     const env = {
       FULL_RELEASE_EXECUTION_PLAN_PATH: planPath,
       GITHUB_RUN_ATTEMPT: "1",
-      AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: validator,
+      MAX_RELEASE_CI_SUMMARY_VALIDATOR: validator,
       RERUN_GROUP: "all",
     };
     const result = runCollector("plan", {
@@ -3449,8 +3449,8 @@ import { writeFileSync } from "node:fs";
 ${fixtureReceiptClientSource(receipts.endpoint)}
 writeFileSync(process.env.FRV_GH_READY, "ready");
 sendReceipt(process.env.FRV_GH_READY, "ready");
-if (process.argv.slice(2).join(" ") !== "api --paginate repos/aurotrone/aurotrone/actions/runs/101/attempts/1/jobs?per_page=100 --jq .jobs[] | @json") {
-  console.log('{"id":101,"event":"workflow_dispatch","path":".github/workflows/ci.yml@refs/heads/release-ci/tooling","display_title":"CI full-release-validation-77-1-ci","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"in_progress","conclusion":null,"created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/101","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"aurotrone/aurotrone"}}');
+if (process.argv.slice(2).join(" ") !== "api --paginate repos/max/Max/actions/runs/101/attempts/1/jobs?per_page=100 --jq .jobs[] | @json") {
+  console.log('{"id":101,"event":"workflow_dispatch","path":".github/workflows/ci.yml@refs/heads/release-ci/tooling","display_title":"CI full-release-validation-77-1-ci","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"in_progress","conclusion":null,"created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/101","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"max/Max"}}');
 }
 `,
     );
@@ -3513,12 +3513,12 @@ title="CI full-release-validation-77-1-ci"
 workflow="ci.yml"
 case "$run_id" in
   202) title="Plugin Prerelease full-release-validation-77-1-plugin-prerelease"; workflow="plugin-prerelease.yml" ;;
-  303) title="Aurotrone Release Checks full-release-validation-77-1-release-checks"; workflow="aurotrone-release-checks.yml" ;;
-  505) title="Aurotrone Performance full-release-validation-77-1"; workflow="aurotrone-performance.yml" ;;
+  303) title="Max Release Checks full-release-validation-77-1-release-checks"; workflow="max-release-checks.yml" ;;
+  505) title="Max Performance full-release-validation-77-1"; workflow="max-performance.yml" ;;
 esac
 status="completed"
 [ "$run_id" = 101 ] && status="$FRV_FAILED_RUN_STATUS"
-printf '{"id":%s,"event":"workflow_dispatch","path":".github/workflows/%s@refs/heads/release-ci/tooling","display_title":"%s","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"%s","conclusion":"%s","created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/%s","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"aurotrone/aurotrone"}}\\n' "$run_id" "$workflow" "$title" "$status" "$([ "$run_id" = 101 ] && echo failure || echo success)" "$run_id"
+printf '{"id":%s,"event":"workflow_dispatch","path":".github/workflows/%s@refs/heads/release-ci/tooling","display_title":"%s","head_branch":"release-ci/tooling","head_sha":"${SHA}","run_attempt":1,"status":"%s","conclusion":"%s","created_at":"2026-08-21T00:00:00Z","updated_at":"2026-08-21T00:01:00Z","html_url":"https://example.invalid/runs/%s","actor":{"login":"github-actions[bot]"},"triggering_actor":{"login":"github-actions[bot]"},"repository":{"full_name":"max/Max"}}\\n' "$run_id" "$workflow" "$title" "$status" "$([ "$run_id" = 101 ] && echo failure || echo success)" "$run_id"
 `,
     );
     chmodSync(gh, 0o755);

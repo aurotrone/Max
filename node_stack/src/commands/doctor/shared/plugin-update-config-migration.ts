@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { resolveConfigWidePluginMetadataSnapshot } from "../../../config/io.plugin-metadata.js";
 import { findLegacyConfigRuleIssues } from "../../../config/legacy.shared.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   readDeferredPluginMigrationsAsync,
@@ -25,7 +25,7 @@ import { HISTORICAL_WEBHOOK_CHANNELS } from "./legacy-webhook-pins.js";
 import { inspectPluginMigrationAvailability } from "./plugin-migration-availability.js";
 
 export async function preparePluginUpdateConfigMigration(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   snapshot: ConfigFileSnapshot;
   installRecords: Record<string, PluginInstallRecord>;
   installOwners: readonly string[];
@@ -39,7 +39,7 @@ export async function preparePluginUpdateConfigMigration(params: {
   const selectedOwners = new Set(params.installOwners);
   const cache = createPluginCache();
   const inspect = <T>(
-    config: AurotroneConfig,
+    config: MaxConfig,
     run: (metadata: ReturnType<typeof resolveConfigWidePluginMetadataSnapshot>) => T,
   ) =>
     withPluginCache(cache, () => {
@@ -119,7 +119,7 @@ export async function preparePluginUpdateConfigMigration(params: {
         ...(migrated.warnings ?? []),
         ...unavailable.map(
           (plugin) =>
-            `Plugin "${plugin.id}" config repair could not be loaded. Its config was preserved; run \`aurotrone doctor --fix\` after repairing the plugin.`,
+            `Plugin "${plugin.id}" config repair could not be loaded. Its config was preserved; run \`max doctor --fix\` after repairing the plugin.`,
         ),
       ];
       if (migrated.changes.length === 0 && selectedPending.length === 0) {
@@ -147,7 +147,7 @@ export async function preparePluginUpdateConfigMigration(params: {
       async [Symbol.asyncDispose]() {
         await cache[Symbol.asyncDispose]();
       },
-      async publish<T>(activationConfig: AurotroneConfig, commit: () => Promise<T>): Promise<T> {
+      async publish<T>(activationConfig: MaxConfig, commit: () => Promise<T>): Promise<T> {
         params.assertCurrent();
         const availability =
           selectedPending.length > 0
@@ -218,7 +218,7 @@ export async function preparePluginUpdateConfigMigration(params: {
                 (entry.requiresStateMigration || !stateless.has(entry.pluginId))),
           );
           if (unresolved.length > 0) {
-            activationWarning = `Plugin packages are saved; activation is deferred for ${unresolved.map((entry) => entry.pluginId).join(", ")}. Existing data and settings are kept. Run aurotrone doctor --fix to complete their data migrations, then reload the plugins.`;
+            activationWarning = `Plugin packages are saved; activation is deferred for ${unresolved.map((entry) => entry.pluginId).join(", ")}. Existing data and settings are kept. Run max doctor --fix to complete their data migrations, then reload the plugins.`;
           }
           const unresolvedIds = new Set(unresolved.map((entry) => entry.pluginId));
           return selectedPending

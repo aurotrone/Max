@@ -1,5 +1,5 @@
 import type { AgentWaitParams } from "../../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ResolveContextEngineOptions } from "../../../context-engine/registry.js";
 import type { callGateway } from "../../../gateway/call.js";
 import { bindGatewayLifecycleRequest } from "../../../gateway/server-lifecycle-runtime-context.js";
@@ -52,7 +52,7 @@ export function createSubagentRegistryGatewayCaller(
 }
 
 export function loadSubagentRegistryPluginRuntimeHandle(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -80,7 +80,7 @@ async function loadPluginRuntimeHandle(
 }
 
 export function resolveSubagentRegistryContextEngine(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: ResolveContextEngineOptions,
 ) {
   return runOutsidePluginInvocationScope(async () => {

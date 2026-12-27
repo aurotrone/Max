@@ -1,5 +1,5 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 type ResolveAuthLabelResult = {
   label?: "token" | "password" | "trusted-proxy";
@@ -15,13 +15,13 @@ type PairingCommandAuthParams = {
 const PAIRING_SCOPE = "operator.pairing";
 const ADMIN_SCOPE = "operator.admin";
 
-export function resolveAuthLabel(cfg: AurotronePluginApi["config"]): ResolveAuthLabelResult {
+export function resolveAuthLabel(cfg: MaxPluginApi["config"]): ResolveAuthLabelResult {
   const mode = cfg.gateway?.auth?.mode;
   const token =
-    normalizeOptionalString(process.env.AUROTRONE_GATEWAY_TOKEN) ??
+    normalizeOptionalString(process.env.MAX_GATEWAY_TOKEN) ??
     normalizeOptionalString(cfg.gateway?.auth?.token);
   const password =
-    normalizeOptionalString(process.env.AUROTRONE_GATEWAY_PASSWORD) ??
+    normalizeOptionalString(process.env.MAX_GATEWAY_PASSWORD) ??
     normalizeOptionalString(cfg.gateway?.auth?.password);
 
   if (mode === "token" || mode === "password") {

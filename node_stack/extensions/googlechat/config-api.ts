@@ -1,2 +1,2 @@
-export { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
-export { GoogleChatConfigSchema } from "aurotrone/plugin-sdk/bundled-channel-config-schema";
+export { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
+export { GoogleChatConfigSchema } from "max/plugin-sdk/bundled-channel-config-schema";

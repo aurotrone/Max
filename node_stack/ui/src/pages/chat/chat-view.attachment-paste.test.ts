@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { createChatAttachmentHandoff } from "../../app/chat-attachment-handoff.ts";
@@ -420,7 +420,7 @@ describe("chat attachment reading", () => {
       );
     const send = sendButton();
     expect(sendState(send)).toEqual([true, "true"]);
-    expect(send.closest("aurotrone-tooltip")?.content).toBe("Preparing attachments…");
+    expect(send.closest("max-tooltip")?.content).toBe("Preparing attachments…");
     getComposerTextarea(container).dispatchEvent(
       new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Enter" }),
     );

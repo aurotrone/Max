@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewayWorkerPlacementMoveDestinationResolver } from "./server-worker-placement-move-destination.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
 import { bindDeviceWorkerAvailability } from "./worker-environments/device-provider.js";
@@ -18,7 +18,7 @@ const SESSION_KEY = "agent:main:move-source";
 const CODEX_COMMAND = "codex.exec-server.stdio.v1";
 const DEVICE_REQUIREMENT = { requiredNodeCommands: [CODEX_COMMAND], consumesWorkerSlot: false };
 const DEVICE_TARGET = { kind: "device", deviceId: "paired-build-mac" } as const;
-const AUROTRONE_REQUIREMENT = {
+const MAX_REQUIREMENT = {
   requiredNodeCommands: [],
   consumesWorkerSlot: false,
   sandboxExec: true,
@@ -38,13 +38,13 @@ it.each<[WorkerPlacementMoveTarget, boolean, string, object?]>([
     true,
     "source placement barrier started",
   ],
-  [WORKER_INFERENCE, false, "uses worker-local inference", AUROTRONE_REQUIREMENT],
+  [WORKER_INFERENCE, false, "uses worker-local inference", MAX_REQUIREMENT],
   [WORKER_INFERENCE, true, "source placement barrier started"],
   [
     { kind: "profile", profileId: "windows-cloud", os: "windows/normal" },
     false,
     "targets native Windows",
-    AUROTRONE_REQUIREMENT,
+    MAX_REQUIREMENT,
   ],
   [
     { kind: "profile", profileId: "windows-cloud", os: "windows/normal" },
@@ -60,12 +60,12 @@ it.each<[WorkerPlacementMoveTarget, boolean, string, object?]>([
     { kind: "profile", profileId: "gateway-device" },
     false,
     'nodeHost.workerRuns.isolation="filesystem"',
-    AUROTRONE_REQUIREMENT,
+    MAX_REQUIREMENT,
   ],
 ])(
   "validates worker move destination %j (device-capable runtime: %s)",
   (target, supported, expectedError, requirement = DEVICE_REQUIREMENT) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const sessionId = "session-move-source";
       const source = { generation: 4, environmentId: "environment-source", ownerEpoch: 2 };
       const worktree = { id: "worktree-recovery", ownerId: SESSION_KEY, path: state.root };
@@ -109,7 +109,7 @@ it.each<[WorkerPlacementMoveTarget, boolean, string, object?]>([
           ].includes(profileId),
         sandboxExecTargetError: (profileId: string, _machineClass?: string, os?: string) =>
           profileId === "windows-cloud" && os === "windows/normal"
-            ? `Worker profile ${profileId} targets native Windows, which can't host Aurotrone sessions yet.`
+            ? `Worker profile ${profileId} targets native Windows, which can't host Max sessions yet.`
             : undefined,
       };
       bindDeviceWorkerAvailability(environments, async (deviceId) => ({

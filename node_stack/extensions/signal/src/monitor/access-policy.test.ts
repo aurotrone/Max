@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AccessGroupsConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { AccessGroupsConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, expect, it } from "vitest";
 import { resolveSignalSender } from "../identity.js";
 import { setSignalRuntime } from "../runtime.js";

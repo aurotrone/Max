@@ -13,20 +13,20 @@ export function createWorkerLaunchDescriptorForTest({
   connectionEndpoint?: WorkerLaunchDescriptor["connectionEndpoint"];
 } = {}): WorkerLaunchDescriptor {
   const descriptor = testWorkerDescriptor(
-    "/tmp/aurotrone-worker/workspace",
+    "/tmp/max-worker/workspace",
     "Inspect the workspace.",
   );
   return {
     ...descriptor,
     connectionEndpoint: connectionEndpoint ?? {
       kind: "unix",
-      socketPath: "/tmp/aurotrone-worker/gateway.sock",
+      socketPath: "/tmp/max-worker/gateway.sock",
     },
     admission: {
       ...descriptor.admission,
       credential: "worker-fixture-value",
       ownerEpoch: 1,
-      handshake: { ...descriptor.admission.handshake, aurotroneVersion: "2026.7.12" },
+      handshake: { ...descriptor.admission.handshake, maxVersion: "2026.7.12" },
       ...admission,
     },
     assignment: {

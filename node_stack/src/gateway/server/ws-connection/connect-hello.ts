@@ -22,7 +22,7 @@ import { gatewaySubsystems } from "../../../infra/gateway-subsystems.js";
 import { NODE_MCP_ELICITATION_CAPABILITY } from "../../../infra/node-commands.js";
 import { commitPresence } from "../../../infra/system-presence.js";
 import { getGatewaySuspendAdmissionPhase } from "../../../process/gateway-work-admission.js";
-import { isAurotroneIdEnabled } from "../../../shared/aurotrone-id-policy.js";
+import { isMaxIdEnabled } from "../../../shared/max-id-policy.js";
 import { hasMultipleResidentSessionSharingIdentities } from "../../../state/user-profile-list.js";
 import {
   resolveRuntimeServiceBuildId,
@@ -50,7 +50,7 @@ import { projectHealthSummary } from "../../health/presentation.js";
 import { getRemoteControlUiIngressContext } from "../../ingress-attribution.js";
 import { ADMIN_SCOPE } from "../../method-scopes.js";
 import { scheduleNodeConnectionNotification } from "../../node-connection-notifications.js";
-import { resolveAurotroneIdAuroOrigin } from "../../aurotrone-id/auro-origin.js";
+import { resolveMaxIdAuroOrigin } from "../../max-id/auro-origin.js";
 import {
   resolveGatewayOperatorRoleActor,
   resolveOperatorRolePolicy,
@@ -177,9 +177,9 @@ export async function sendGatewayHello(
     ? { origin: ingress.publicOrigin, basePath: controlUiBasePath }
     : resolveControlUiLinkLocation(context.configSnapshot);
   const auroOrigin =
-    context.handler.ingressAttribution.kind === "aurotrone-id-tunnel" &&
+    context.handler.ingressAttribution.kind === "max-id-tunnel" &&
     context.configSnapshot.gateway?.controlUi?.enabled !== false
-      ? resolveAurotroneIdAuroOrigin()
+      ? resolveMaxIdAuroOrigin()
       : undefined;
   const controlUiBuildSource = context.configSnapshot.gateway?.controlUi?.root
     ? ("configured" as const)
@@ -221,12 +221,12 @@ export async function sendGatewayHello(
     features: projectHelloFeatures(context.helloFeatureCatalogRevision, {
       methods: gatewayMethods.filter(
         (method) =>
-          isAurotroneIdEnabled(context.configSnapshot.gateway?.aurotroneId) ||
-          !method.startsWith("aurotroneId."),
+          isMaxIdEnabled(context.configSnapshot.gateway?.maxId) ||
+          !method.startsWith("maxId."),
       ),
-      events: isAurotroneIdEnabled(context.configSnapshot.gateway?.aurotroneId)
+      events: isMaxIdEnabled(context.configSnapshot.gateway?.maxId)
         ? events
-        : events.filter((event) => !event.startsWith("aurotroneId.")),
+        : events.filter((event) => !event.startsWith("maxId.")),
       capabilities: [
         GATEWAY_SERVER_CAPS.AGENT_SESSION_ID_CREATE,
         SYSTEM_RUN_EXECUTION_CONTEXT_CAPABILITY,

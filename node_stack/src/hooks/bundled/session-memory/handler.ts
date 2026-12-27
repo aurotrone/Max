@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
 import {
   normalizeOptionalString,
   normalizeLowercaseStringOrEmpty,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   resolveAgentIdByWorkspacePath,
   resolveAgentDir,
@@ -18,7 +18,7 @@ import { resolveUserTimezone } from "../../../agents/date-time.js";
 import { resolveAgentTimeoutMs } from "../../../agents/timeout.js";
 import { resolveStateDir } from "../../../config/paths.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isVitestRuntimeEnv } from "../../../infra/env.js";
 import { publishSessionMemoryNote } from "../../../infra/fs-safe-filesystem-worker.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
@@ -110,7 +110,7 @@ function formatLocalSessionTimestamp(
 }
 
 function resolveDisplaySessionKey(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   sessionKey: string;
 }): string {
@@ -149,7 +149,7 @@ async function saveSessionMemoryNow(
 ): Promise<void> {
   try {
     const context = event.context || {};
-    const cfg = context.cfg as AurotroneConfig | undefined;
+    const cfg = context.cfg as MaxConfig | undefined;
     const contextWorkspaceDir = readNonBlankString(context.workspaceDir);
     const workspaceDir =
       contextWorkspaceDir ||
@@ -342,7 +342,7 @@ const saveSessionToMemory: HookHandler = async (event) => {
     return undefined;
   }
   const agentId = requireSessionMemoryAgentId(event);
-  const cfg = context.cfg as AurotroneConfig | undefined;
+  const cfg = context.cfg as MaxConfig | undefined;
   const captureComplete = createDeferredCore();
   const captureAndSave = async () => {
     const transcript =

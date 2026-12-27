@@ -18,9 +18,9 @@ it("reuses audience signatures across senders while encrypting each message inde
   const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "push-web-wire-"));
   cleanup.push(() => fs.rm(stateDir, { recursive: true, force: true }));
   const identity = webPush.generateVAPIDKeys();
-  vi.stubEnv("AUROTRONE_VAPID_PUBLIC_KEY", identity.publicKey);
-  vi.stubEnv("AUROTRONE_VAPID_PRIVATE_KEY", identity.privateKey);
-  vi.stubEnv("AUROTRONE_VAPID_SUBJECT", "mailto:synthetic@example.com");
+  vi.stubEnv("MAX_VAPID_PUBLIC_KEY", identity.publicKey);
+  vi.stubEnv("MAX_VAPID_PRIVATE_KEY", identity.privateKey);
+  vi.stubEnv("MAX_VAPID_SUBJECT", "mailto:synthetic@example.com");
   const receiver = crypto.createECDH("prime256v1");
   receiver.generateKeys();
   const auth = crypto.randomBytes(16);
@@ -145,15 +145,15 @@ it("reuses audience signatures across senders while encrypting each message inde
   now.mockReturnValue(hourStart + 3_600_000);
   await send({ subscriptions: [subscription], payload });
   expect(sign).toHaveBeenCalledTimes(3);
-  vi.stubEnv("AUROTRONE_VAPID_SUBJECT", "mailto:changed@example.com");
+  vi.stubEnv("MAX_VAPID_SUBJECT", "mailto:changed@example.com");
   const changed = await prepareWebPushNotificationSender(stateDir);
   await changed({ subscriptions: [subscription], payload });
   expect(sign).toHaveBeenCalledTimes(4);
   await send({ subscriptions: [subscription], payload });
   expect(sign).toHaveBeenCalledTimes(4);
   const rotated = webPush.generateVAPIDKeys();
-  vi.stubEnv("AUROTRONE_VAPID_PUBLIC_KEY", rotated.publicKey);
-  vi.stubEnv("AUROTRONE_VAPID_PRIVATE_KEY", rotated.privateKey);
+  vi.stubEnv("MAX_VAPID_PUBLIC_KEY", rotated.publicKey);
+  vi.stubEnv("MAX_VAPID_PRIVATE_KEY", rotated.privateKey);
   await (
     await prepareWebPushNotificationSender(stateDir)
   )({ subscriptions: [subscription], payload });
@@ -164,9 +164,9 @@ async function prepareRealSender() {
   const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "push-web-endpoint-"));
   cleanup.push(() => fs.rm(stateDir, { recursive: true, force: true }));
   const identity = webPush.generateVAPIDKeys();
-  vi.stubEnv("AUROTRONE_VAPID_PUBLIC_KEY", identity.publicKey);
-  vi.stubEnv("AUROTRONE_VAPID_PRIVATE_KEY", identity.privateKey);
-  vi.stubEnv("AUROTRONE_VAPID_SUBJECT", "mailto:synthetic@example.com");
+  vi.stubEnv("MAX_VAPID_PUBLIC_KEY", identity.publicKey);
+  vi.stubEnv("MAX_VAPID_PRIVATE_KEY", identity.privateKey);
+  vi.stubEnv("MAX_VAPID_SUBJECT", "mailto:synthetic@example.com");
   const receiver = crypto.createECDH("prime256v1");
   receiver.generateKeys();
   const send = await prepareWebPushNotificationSender(stateDir);

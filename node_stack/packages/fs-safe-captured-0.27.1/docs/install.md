@@ -1,23 +1,23 @@
 # Install
 
-`fs-safe` is published to npm as `@aurotrone/fs-safe`. It targets Node 22 or newer, ships ESM only, and works on macOS, Linux, and Windows.
+`fs-safe` is published to npm as `@max/fs-safe`. It targets Node 22 or newer, ships ESM only, and works on macOS, Linux, and Windows.
 
 ## Package managers
 
 ```bash
-pnpm add @aurotrone/fs-safe
+pnpm add @max/fs-safe
 ```
 
 ```bash
-npm install @aurotrone/fs-safe
+npm install @max/fs-safe
 ```
 
 ```bash
-yarn add @aurotrone/fs-safe
+yarn add @max/fs-safe
 ```
 
 ```bash
-bun add @aurotrone/fs-safe
+bun add @max/fs-safe
 ```
 
 ## Node version
@@ -67,12 +67,12 @@ and the broader diagnostic suite.
 
 ## TypeScript
 
-Types ship with the package — no `@types/aurotrone__fs-safe` needed. The `exports` map in `package.json` provides typed entries for every subpath:
+Types ship with the package — no `@types/max__fs-safe` needed. The `exports` map in `package.json` provides typed entries for every subpath:
 
 ```ts
-import { root, FsSafeError } from "@aurotrone/fs-safe";
-import { writeJson } from "@aurotrone/fs-safe/json";
-import { extractArchive } from "@aurotrone/fs-safe/archive";
+import { root, FsSafeError } from "@max/fs-safe";
+import { writeJson } from "@max/fs-safe/json";
+import { extractArchive } from "@max/fs-safe/archive";
 ```
 
 A working `tsconfig.json` for consumers:
@@ -96,40 +96,40 @@ Use the main entry for the common surface, or the focused subpaths when you want
 
 | Subpath | Contents |
 |---|---|
-| `@aurotrone/fs-safe` | Common root, config, output, lock, native-mode, and error exports. |
-| `@aurotrone/fs-safe/root` | `root()`, `Root`, `RootDefaults`, and root-walk types. |
-| `@aurotrone/fs-safe/copy` | [Directory copying and cloning](copy.md), clone-source creation, filesystem probes, and clone metadata. |
-| `@aurotrone/fs-safe/guest` | [Guest filesystem protocol](guest.md): Python source and exit constants for caller-owned transports. |
-| `@aurotrone/fs-safe/config` | Process-global native helper and lock defaults. |
-| `@aurotrone/fs-safe/path` | `isPathInside`, `safeRealpathSync`, `isWithinDir`, error helpers. |
-| `@aurotrone/fs-safe/output` | Guarded staging/finalization for libraries that require an absolute output path. |
-| `@aurotrone/fs-safe/json` | `tryReadJson`, `readJson`, `readJsonIfExists`, `writeJson`, sync variants. |
-| `@aurotrone/fs-safe/store` | `fileStore()`, `fileStoreSync()`, and `jsonStore<T>()`. |
-| `@aurotrone/fs-safe/secret` | Secret file read/write helpers. |
-| `@aurotrone/fs-safe/pipe` | Native-owned, reopenable anonymous pipes for one-shot child input. |
-| `@aurotrone/fs-safe/atomic` | `replaceFileAtomic`, `writeTextAtomic`, `replaceDirectoryAtomic`, `movePathWithCopyFallback`. |
-| `@aurotrone/fs-safe/durability` | Pinned directories, strict sync, durable directory creation, exclusive publication, and streaming SHA-256. |
-| `@aurotrone/fs-safe/temp` | `tempWorkspace`, `withTempWorkspace`, sync variants, `resolveSecureTempRoot`. |
-| `@aurotrone/fs-safe/secure-temp-root` | [Secure temp root](temp.md#secure-temp-root) resolution without workspace/store imports. |
-| `@aurotrone/fs-safe/secure-file` | `readSecureFile` for pinned absolute file reads with permissions checks. |
-| `@aurotrone/fs-safe/file-lock` | `acquireFileLock`, `withFileLock`, `createFileLockManager`, and related lock types. |
-| `@aurotrone/fs-safe/watch` | [Guarded filesystem observation](watch.md) with advisory native hints and polling. |
-| `@aurotrone/fs-safe/permissions` | POSIX mode helpers, Windows ACL inspection/remediation, raw owner/ACE facts, and private-directory creation. |
-| `@aurotrone/fs-safe/walk` | `walkDirectory`, `walkDirectorySync`, related types. Budget-bounded, not root-bounded. |
-| `@aurotrone/fs-safe/archive` | `extractArchive`, `readArchiveEntry`, kind resolution, policy types, limits, and preflight helpers. |
-| `@aurotrone/fs-safe/advanced` | Lower-level composition helpers: path scopes, root-file open, install paths, local-root readers, temp-file targets, sibling-temp writes, regular-file helpers, `pathExists`, `withTimeout`, and related advanced types. This surface is less stable than the focused public subpaths. |
-| `@aurotrone/fs-safe/errors` | `FsSafeError`, `FsSafeErrorCode`. |
-| `@aurotrone/fs-safe/types` | Shared types: `DirEntry`, `PathStat`, `BasePathOptions`, … |
-| `@aurotrone/fs-safe/test-hooks` | [Test-only hooks](testing.md#hooks-api) for injecting races; registration requires `NODE_ENV=test` or `VITEST=true`. |
+| `@max/fs-safe` | Common root, config, output, lock, native-mode, and error exports. |
+| `@max/fs-safe/root` | `root()`, `Root`, `RootDefaults`, and root-walk types. |
+| `@max/fs-safe/copy` | [Directory copying and cloning](copy.md), clone-source creation, filesystem probes, and clone metadata. |
+| `@max/fs-safe/guest` | [Guest filesystem protocol](guest.md): Python source and exit constants for caller-owned transports. |
+| `@max/fs-safe/config` | Process-global native helper and lock defaults. |
+| `@max/fs-safe/path` | `isPathInside`, `safeRealpathSync`, `isWithinDir`, error helpers. |
+| `@max/fs-safe/output` | Guarded staging/finalization for libraries that require an absolute output path. |
+| `@max/fs-safe/json` | `tryReadJson`, `readJson`, `readJsonIfExists`, `writeJson`, sync variants. |
+| `@max/fs-safe/store` | `fileStore()`, `fileStoreSync()`, and `jsonStore<T>()`. |
+| `@max/fs-safe/secret` | Secret file read/write helpers. |
+| `@max/fs-safe/pipe` | Native-owned, reopenable anonymous pipes for one-shot child input. |
+| `@max/fs-safe/atomic` | `replaceFileAtomic`, `writeTextAtomic`, `replaceDirectoryAtomic`, `movePathWithCopyFallback`. |
+| `@max/fs-safe/durability` | Pinned directories, strict sync, durable directory creation, exclusive publication, and streaming SHA-256. |
+| `@max/fs-safe/temp` | `tempWorkspace`, `withTempWorkspace`, sync variants, `resolveSecureTempRoot`. |
+| `@max/fs-safe/secure-temp-root` | [Secure temp root](temp.md#secure-temp-root) resolution without workspace/store imports. |
+| `@max/fs-safe/secure-file` | `readSecureFile` for pinned absolute file reads with permissions checks. |
+| `@max/fs-safe/file-lock` | `acquireFileLock`, `withFileLock`, `createFileLockManager`, and related lock types. |
+| `@max/fs-safe/watch` | [Guarded filesystem observation](watch.md) with advisory native hints and polling. |
+| `@max/fs-safe/permissions` | POSIX mode helpers, Windows ACL inspection/remediation, raw owner/ACE facts, and private-directory creation. |
+| `@max/fs-safe/walk` | `walkDirectory`, `walkDirectorySync`, related types. Budget-bounded, not root-bounded. |
+| `@max/fs-safe/archive` | `extractArchive`, `readArchiveEntry`, kind resolution, policy types, limits, and preflight helpers. |
+| `@max/fs-safe/advanced` | Lower-level composition helpers: path scopes, root-file open, install paths, local-root readers, temp-file targets, sibling-temp writes, regular-file helpers, `pathExists`, `withTimeout`, and related advanced types. This surface is less stable than the focused public subpaths. |
+| `@max/fs-safe/errors` | `FsSafeError`, `FsSafeErrorCode`. |
+| `@max/fs-safe/types` | Shared types: `DirEntry`, `PathStat`, `BasePathOptions`, … |
+| `@max/fs-safe/test-hooks` | [Test-only hooks](testing.md#hooks-api) for injecting races; registration requires `NODE_ENV=test` or `VITEST=true`. |
 
 ## Runtime dependencies
 
-`@aurotrone/fs-safe` bundles an import-free WASM build of its Rust TAR parser and zstd/bzip2 codecs for guarded [archive extraction and bounded entry reads](archive.md). Plain TAR, gzip, zstd, and bzip2 work in `off` and missing-native `auto`, including installs with all optional dependencies omitted; gzip uses Node's built-in decoder. These archive fallbacks need no runtime interpreter, download, or consumer compiler. ZIP fallback uses lazily loaded optional `jszip` and reports a missing-dependency error without it. Public subpaths remain safe to import with all optional dependencies omitted, but imports do not prove native availability. Native `require` remains strict, and an available native operation's failure never triggers a WASM retry.
+`@max/fs-safe` bundles an import-free WASM build of its Rust TAR parser and zstd/bzip2 codecs for guarded [archive extraction and bounded entry reads](archive.md). Plain TAR, gzip, zstd, and bzip2 work in `off` and missing-native `auto`, including installs with all optional dependencies omitted; gzip uses Node's built-in decoder. These archive fallbacks need no runtime interpreter, download, or consumer compiler. ZIP fallback uses lazily loaded optional `jszip` and reports a missing-dependency error without it. Public subpaths remain safe to import with all optional dependencies omitted, but imports do not prove native availability. Native `require` remains strict, and an available native operation's failure never triggers a WASM retry.
 
 There are no peer dependencies. Exact-version optional packages carry the
 native targets and npm-compatible OS, CPU, and Linux libc filters install only
 the matching binary. Windows ARM64 Node selects
-`@aurotrone/fs-safe-win32-arm64-msvc`; x64 Node on the same host selects the x64
+`@max/fs-safe-win32-arm64-msvc`; x64 Node on the same host selects the x64
 package. Consumers do not run a Rust build, download code at
 runtime, or execute a postinstall step. Omitting optional dependencies keeps
 fallback-capable operations working in `auto` or `off`. Native-only
@@ -178,7 +178,7 @@ It names the native availability reason and expected package version; see
 [troubleshooting fallback warnings](native-helper.md#troubleshooting-fallback-warnings).
 
 Release Windows native addons and `windows-security-helper.exe` are
-Authenticode-signed by **Aurotrone Foundation** with a timestamp. The executable
+Authenticode-signed by **Max Foundation** with a timestamp. The executable
 is included in the main npm package and covered by its npm provenance, just
 like its JavaScript. Source lives in the repository; consumers receive only the
 executable. Missing or disallowed execution fails closed with a rebuild/reinstall
@@ -224,7 +224,7 @@ see the [temp workspace contract](temp.md#private-temp-workspaces).
 ## Verify the install
 
 ```ts
-import { root, FsSafeError } from "@aurotrone/fs-safe";
+import { root, FsSafeError } from "@max/fs-safe";
 import os from "node:os";
 import path from "node:path";
 

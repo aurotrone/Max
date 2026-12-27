@@ -1,17 +1,17 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: google-batch-transcription
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/google/media-understanding-provider.ts#L22
+    - uri: https://github.com/max/Max/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/google/media-understanding-provider.ts#L22
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [google]
   runtimes: [embedded]
   tasks: [transcription]
-  classes: ["aurotrone:google-batch-transcription"]
+  classes: ["max:google-batch-transcription"]
 spec:
   common:
     behavior:

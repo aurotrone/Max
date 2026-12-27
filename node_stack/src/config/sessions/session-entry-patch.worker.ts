@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Transferable } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { readSqliteDatabaseScopedWriteToken } from "../../infra/sqlite-database-admission.js";
 import { bindSqliteWorkerDatabase } from "../../infra/sqlite-worker-binding.js";
@@ -11,13 +11,13 @@ import type {
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { createSqliteWorkerTransferOwner } from "../../infra/sqlite-worker-transfer.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+  getMaxAgentDatabaseIfOpen,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/max-agent-execution-domain.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import {
   applySessionEntryPatchInDatabase,
@@ -69,7 +69,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
   domain: string,
   createExecute: (
     context: AgentWorkerOperationContext,
-    database: AurotroneAgentDatabase,
+    database: MaxAgentDatabase,
   ) => SqliteWorkerBackend<Operations>["execute"],
   owner = domain,
 ): SqliteWorkerBackend<Operations> {
@@ -78,7 +78,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
     path: bound.databasePath,
     env: getSqliteWorkerStateContext().environment,
   };
-  const database = getAurotroneAgentDatabaseIfOpen(options);
+  const database = getMaxAgentDatabaseIfOpen(options);
   if (!database || database.db !== bound.database || database.path !== bound.databasePath) {
     throw new Error(`${owner} lost its canonical database owner`);
   }
@@ -89,7 +89,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
 }
 
 function createSessionWorkerOperationContext(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   options: AgentWorkerOperationContext["options"],
   bound: Pick<SessionWorkerDatabaseBinding, "admit">,
   domain: string,
@@ -112,7 +112,7 @@ function createSessionWorkerOperationContext(
     },
     writeTransaction(operationLabel, owner, write, diagnosticContext) {
       context.admit("transaction");
-      return runAurotroneAgentWriteTransaction(
+      return runMaxAgentWriteTransaction(
         (current) => {
           if (current.db !== native) {
             throw new Error(`${owner} lost its canonical database owner`);
@@ -128,7 +128,7 @@ function createSessionWorkerOperationContext(
 }
 
 export function readSessionEntryPatchSnapshot(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   selection: SessionEntryPatchSelection,
   includeWindowFacts?: true,
 ) {
@@ -335,18 +335,18 @@ export function commitSessionEntryPatch(
 }
 
 export function transferSessionEntryWorkerCandidate(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
 ): SessionEntryPatchReceipt;
 export function transferSessionEntryWorkerCandidate<Receipt extends object>(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
   wrapReceipt: (receipt: SessionEntryPatchReceipt) => Receipt,
 ): Receipt;
 export function transferSessionEntryWorkerCandidate<Receipt extends object>(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
   wrapReceipt?: (receipt: SessionEntryPatchReceipt) => Receipt,

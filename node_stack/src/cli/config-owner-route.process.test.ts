@@ -19,7 +19,7 @@ import {
   resetGatewayRestartStateForInProcessRestart,
 } from "../infra/restart.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -90,13 +90,13 @@ describe("config mutations against a running Gateway", () => {
   let releaseProfiles: (() => void) | undefined;
   const restoreEnv = captureEnv([
     ...GATEWAY_TEST_ENV_KEYS,
-    "AUROTRONE_HOME",
-    "AUROTRONE_PATH_BOOTSTRAPPED",
+    "MAX_HOME",
+    "MAX_PATH_BOOTSTRAPPED",
     ...Object.keys(prefixEnv),
   ]);
   const hotReloadRecovery = vi.fn(() => ({ status: "emitted" as const }));
   const readConfig = async () =>
-    JSON.parse(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")) as Record<string, any>;
+    JSON.parse(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")) as Record<string, any>;
   const gatewayConfig = async () =>
     (await observer!.request<{ sourceConfig: Record<string, any> }>("config.get", {})).sourceConfig;
   const expectGatewayKeptRunning = () => {
@@ -106,11 +106,11 @@ describe("config mutations against a running Gateway", () => {
   };
 
   beforeAll(async () => {
-    const root = await fs.realpath(roots.make("aurotrone-config-owner-route-"));
+    const root = await fs.realpath(roots.make("max-config-owner-route-"));
     claim = await acquireTestPortBlock({ offsets: [0] });
-    env = stateOwnerEnv(root, { AUROTRONE_GATEWAY_TOKEN: token, ...prefixEnv });
-    await fs.mkdir(env.AUROTRONE_STATE_DIR!, { recursive: true });
-    await writeFixtureJson(env.AUROTRONE_CONFIG_PATH!, {
+    env = stateOwnerEnv(root, { MAX_GATEWAY_TOKEN: token, ...prefixEnv });
+    await fs.mkdir(env.MAX_STATE_DIR!, { recursive: true });
+    await writeFixtureJson(env.MAX_CONFIG_PATH!, {
       gateway: {
         mode: "local",
         port: claim.port,
@@ -123,17 +123,17 @@ describe("config mutations against a running Gateway", () => {
     Object.assign(process.env, {
       HOME: env.HOME,
       USERPROFILE: env.USERPROFILE,
-      AUROTRONE_HOME: env.AUROTRONE_HOME,
-      AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
-      AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+      MAX_HOME: env.MAX_HOME,
+      MAX_STATE_DIR: env.MAX_STATE_DIR,
+      MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
       ...prefixEnv,
     });
     lock = await acquireGatewayLock({ port: claim.port, allowInTests: true, timeoutMs: 0 });
@@ -177,7 +177,7 @@ describe("config mutations against a running Gateway", () => {
     releaseProfiles?.();
     await server?.close();
     resetGatewayRestartStateForInProcessRestart();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await lock?.release();
     await claim?.release();
     restoreEnv.restore();
@@ -452,7 +452,7 @@ describe("config mutations against a running Gateway", () => {
     await writeBatch("~/sessions-a/sessions.json");
     const assign = await run(env, ["config", "set", "--batch-file", ownerBatch]);
     expect(assign.code, assign.stderr).toBe(0);
-    const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+    const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
     expect(JSON.parse(before)).toMatchObject({
       messages: { responsePrefix: "$${SYNTH_ROUTE_PREFIX}" },
       agents: { defaults: { sessionStore: { agentId: "main" } } },
@@ -467,26 +467,26 @@ describe("config mutations against a running Gateway", () => {
       expect(result.code).toBe(1);
       expect(result.stderr).toContain("The running Gateway would save a different result");
       expect(result.stderr).toContain("Nothing was sent and no settings were saved.");
-      expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(before);
+      expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(before);
     }
     expectGatewayKeptRunning();
   });
 
   it("keeps the missing-path error for an unset of an absent path", async () => {
-    const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+    const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
     const result = await run(env, ["config", "unset", "agents.defaults.model.primary"]);
     expect(result.code).toBe(1);
     expect(result.stderr).toContain(
       "Config path not found: agents.defaults.model.primary. Nothing was changed.",
     );
-    expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(before);
+    expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(before);
   });
 
   it("refuses a config file other than the one the Gateway writes", async () => {
-    const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
-    const otherPath = path.join(env.HOME!, "other.aurotrone.json");
+    const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
+    const otherPath = path.join(env.HOME!, "other.max.json");
     await fs.writeFile(otherPath, before);
-    const result = await run({ ...env, AUROTRONE_CONFIG_PATH: otherPath }, [
+    const result = await run({ ...env, MAX_CONFIG_PATH: otherPath }, [
       "config",
       "set",
       "gateway.reload.mode",
@@ -494,14 +494,14 @@ describe("config mutations against a running Gateway", () => {
     ]);
     expect(result.code).toBe(1);
     expect(result.stderr).toContain("Nothing was sent and no settings were saved.");
-    expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(before);
+    expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(before);
     expect(await fs.readFile(otherPath, "utf8")).toBe(before);
   });
 
-  it.each(["AUROTRONE_CONFIG_READONLY", "AUROTRONE_NIX_MODE"])(
+  it.each(["MAX_CONFIG_READONLY", "MAX_NIX_MODE"])(
     "keeps immutable config immutable under %s",
     async (key) => {
-      const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+      const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
       const result = await run({ ...env, [key]: "1" }, [
         "config",
         "set",
@@ -509,22 +509,22 @@ describe("config mutations against a running Gateway", () => {
         "off",
       ]);
       expect(result.code).toBe(1);
-      expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(before);
+      expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(before);
       expect((await gatewayConfig()).gateway.reload.mode).toBe("hybrid");
     },
   );
 
   it("runs baseline setup through the Gateway with the offline result, then as a no-op", async () => {
-    const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
-    const offlineRoot = await fs.realpath(roots.make("aurotrone-setup-offline-"));
+    const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
+    const offlineRoot = await fs.realpath(roots.make("max-setup-offline-"));
     const offlineEnv = stateOwnerEnv(offlineRoot, prefixEnv);
-    await fs.mkdir(offlineEnv.AUROTRONE_STATE_DIR!, { recursive: true });
-    await fs.writeFile(offlineEnv.AUROTRONE_CONFIG_PATH!, before);
+    await fs.mkdir(offlineEnv.MAX_STATE_DIR!, { recursive: true });
+    await fs.writeFile(offlineEnv.MAX_CONFIG_PATH!, before);
     const setup = (runEnv: NodeJS.ProcessEnv, ...extra: string[]) =>
       run(runEnv, ["setup", "--baseline", "--workspace", path.join(runEnv.HOME!, "ws"), ...extra]);
     const comparable = async (runEnv: NodeJS.ProcessEnv) => {
       const { meta: _meta, ...config } = JSON.parse(
-        (await fs.readFile(runEnv.AUROTRONE_CONFIG_PATH!, "utf8")).replaceAll(runEnv.HOME!, "~"),
+        (await fs.readFile(runEnv.MAX_CONFIG_PATH!, "utf8")).replaceAll(runEnv.HOME!, "~"),
       ) as Record<string, unknown>;
       return config;
     };
@@ -537,11 +537,11 @@ describe("config mutations against a running Gateway", () => {
     expect(await comparable(env)).toEqual(await comparable(offlineEnv));
     expect((await gatewayConfig()).agents.defaults.workspace).toBe(path.join(env.HOME!, "ws"));
 
-    const written = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+    const written = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
     const rerun = await setup(env, "--json");
     expect(rerun.code, rerun.stderr).toBe(0);
     expect(JSON.parse(rerun.stdout)).toMatchObject({ ok: true, configStatus: "unchanged" });
-    expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(written);
+    expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(written);
 
     const skip = await setup(env, "--skip-bootstrap", "--json");
     expect(skip.code, skip.stderr).toBe(0);
@@ -551,12 +551,12 @@ describe("config mutations against a running Gateway", () => {
   });
 
   it("refuses database settings, which stay offline-only", async () => {
-    const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
+    const before = await fs.readFile(env.MAX_CONFIG_PATH!, "utf8");
     const result = await run(env, ["config", "set", "database.postgres.schemaPrefix", "repaired"]);
     expect(result.code).toBe(1);
     expect(result.stderr).toContain("This command is offline-only. Database settings");
     expect(result.stderr).toContain("stop the Gateway through its service owner");
-    expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe(before);
+    expect(await fs.readFile(env.MAX_CONFIG_PATH!, "utf8")).toBe(before);
     expectGatewayKeptRunning();
   });
 

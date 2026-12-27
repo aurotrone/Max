@@ -100,7 +100,7 @@ export async function samplePhoneDictation(
       wave: rect(".agent-chat__voice-activity[data-status=listening]"),
     };
   });
-  if (capture && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+  if (capture && process.env.MAX_CAPTURE_UI_PROOF === "1") {
     const browser = page.context().browser()?.browserType().name() ?? "webkit";
     console.info(browser, capture, JSON.stringify(geometry));
     const frame = await takeControlUiScreenshotFrame(page, surface, [], {
@@ -144,8 +144,8 @@ export async function emulateDesktopSafariTouch(page: Page) {
 
 export async function setPhoneProofMeter(page: Page) {
   await page.evaluate(() => {
-    const fixture = (window as Window & { aurotroneTalkE2eState?: { meterLevel: number } })
-      .aurotroneTalkE2eState;
+    const fixture = (window as Window & { maxTalkE2eState?: { meterLevel: number } })
+      .maxTalkE2eState;
     if (!fixture) {
       throw new Error("Talk media fixture was not installed");
     }

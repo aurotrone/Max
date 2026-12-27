@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import {
   chromium,
   webkit,
@@ -283,7 +283,7 @@ async function inspectBuild(root: string) {
   const entry = path.join(dist, "entry.js");
   const workers = [
     "infra/session-cost-usage-overview-report.worker.js",
-    "state/aurotrone-state-read.worker.js",
+    "state/max-state-read.worker.js",
   ];
   const files = Object.fromEntries(
     await Promise.all(
@@ -427,7 +427,7 @@ async function prepareFixture(
         env: {
           ...createGatewayBenchEnv(directory, "", { startupTrace: false }),
           NODE_DISABLE_COMPILE_CACHE: "1",
-          AUROTRONE_USAGE_BENCH_TOKEN: token,
+          MAX_USAGE_BENCH_TOKEN: token,
         },
         stdio: ["ignore", "pipe", "pipe", "ipc"],
         timeoutMs: MANAGED_CHILD_TIMEOUT_MS,
@@ -525,16 +525,16 @@ async function prepareFixture(
             env: createGatewayBenchEnv(ready.home, ready.configPath, {
               startupTrace: false,
               caseEnv: {
-                AUROTRONE_STATE_DIR: ready.stateDir,
+                MAX_STATE_DIR: ready.stateDir,
                 NODE_DISABLE_COMPILE_CACHE: "1",
-                AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-                AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-                AUROTRONE_SKIP_CANVAS_HOST: "1",
-                AUROTRONE_SKIP_CHANNELS: "1",
-                AUROTRONE_SKIP_CRON: "1",
-                AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-                AUROTRONE_SKIP_PROVIDERS: "1",
-                ...(values["cold-backend-utc-switch"] && { AUROTRONE_USAGE_BENCH_COUNT_READS: "1" }),
+                MAX_DISABLE_BUNDLED_PLUGINS: "1",
+                MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+                MAX_SKIP_CANVAS_HOST: "1",
+                MAX_SKIP_CHANNELS: "1",
+                MAX_SKIP_CRON: "1",
+                MAX_SKIP_GMAIL_WATCHER: "1",
+                MAX_SKIP_PROVIDERS: "1",
+                ...(values["cold-backend-utc-switch"] && { MAX_USAGE_BENCH_COUNT_READS: "1" }),
               },
             }),
             stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -760,7 +760,7 @@ function observeWire(page: Page) {
 
 async function startUsageStructure(entry: PageEntry) {
   const handle = await entry.page.evaluateHandle(() => {
-    const root = document.querySelector("aurotrone-usage-page");
+    const root = document.querySelector("max-usage-page");
     if (!root) {
       throw new Error("Usage host missing before structural trace");
     }
@@ -825,7 +825,7 @@ async function startUsageStructure(entry: PageEntry) {
           finishedMs: performance.now(),
           before,
           after: snapshot(),
-          sameHost: root === document.querySelector("aurotrone-usage-page"),
+          sameHost: root === document.querySelector("max-usage-page"),
           hostConnected: root.isConnected,
           mutations,
         };
@@ -1152,7 +1152,7 @@ async function prepareUsageBackend(owner: Owner, mode: "cold" | "warm", coldPair
     url,
     origin: `http://127.0.0.1:${owner.ready.port}`,
     token: owner.ready.token,
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     platform: "MacIntel",
     scopes: [
@@ -1523,7 +1523,7 @@ try {
           }
           await page.addInitScript(() =>
             localStorage.setItem(
-              "aurotrone:control-ui:community-invite:v3",
+              "max:control-ui:community-invite:v3",
               JSON.stringify({ dismissedAtMs: 1770000000000 }),
             ),
           );
@@ -1693,12 +1693,12 @@ try {
           if (values.structure) {
             const build = roleUiBuilds[owner.role];
             const observed = await page.evaluate(() => ({
-              buildScript: document.getElementById("aurotrone-control-ui-build-info")?.textContent,
+              buildScript: document.getElementById("max-control-ui-build-info")?.textContent,
               resources: performance.getEntriesByType("resource").map((resource) => resource.name),
             }));
             const index = await readFile(path.join(build.root, "index.html"), "utf8");
             const frozenScript =
-              /<script[^>]*id="aurotrone-control-ui-build-info"[^>]*>(.*?)<\/script>/u.exec(
+              /<script[^>]*id="max-control-ui-build-info"[^>]*>(.*?)<\/script>/u.exec(
                 index,
               )?.[1];
             assert(frozenScript, "Frozen UI build identity missing");

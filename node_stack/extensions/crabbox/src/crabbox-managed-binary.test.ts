@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { inspect } from "node:util";
 import JSZip from "jszip";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { buildTimeoutAbortSignal, createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import * as network from "aurotrone/plugin-sdk/ssrf-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { buildTimeoutAbortSignal, createDeferred } from "max/plugin-sdk/extension-shared";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import * as network from "max/plugin-sdk/ssrf-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import * as tar from "tar/raw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
@@ -42,7 +42,7 @@ function download(body: BodyInit, init?: ResponseInit) {
 
 async function fixture(version = "0.66.0") {
   const root = tempDirs.make("crabbox-managed-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const candidate = path.join(root, "operator-crabbox");
   await fs.writeFile(candidate, version);
   const binary = resolveManagedCrabboxBinaryPath(env);
@@ -183,13 +183,13 @@ describe("managed Crabbox", () => {
       }),
     ).rejects.toThrow("deployment probe cancelled");
     expect(test.fetch).not.toHaveBeenCalled();
-    await expect(fs.access(test.env.AUROTRONE_STATE_DIR)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(fs.access(test.env.MAX_STATE_DIR)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("probes the executable in the caller's supplied environment and working directory", async () => {
     const root = tempDirs.make("crabbox-probe-env-");
     const binary = path.join(root, "crabbox");
-    const env = { PATH: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { PATH: root, MAX_STATE_DIR: path.join(root, "state") };
     const command = vi.spyOn(processRuntime, "runCommandWithTimeout").mockResolvedValue({
       ...versionResult(CRABBOX_MIN_VERSION),
       stdout: `crabbox ${CRABBOX_MIN_VERSION}`,
@@ -239,7 +239,7 @@ describe("managed Crabbox", () => {
     vi.useRealTimers();
     await result;
     expect(test.fetch).not.toHaveBeenCalled();
-    await expect(fs.access(test.env.AUROTRONE_STATE_DIR)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(fs.access(test.env.MAX_STATE_DIR)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("upgrades an old candidate, preserves its distribution, and reuses it offline", async () => {

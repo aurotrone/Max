@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DaemonStatus } from "../cli/daemon-cli/status.gather.js";
 import type { GatewayBindMode } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ExitError } from "../runtime.js";
 import { CONTROL_UI_OWNER_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
 import { expectNoCalls } from "../test-utils/mock-call-assertions.js";
@@ -114,7 +114,7 @@ const notReady = {
   ...stopped,
   service: {
     ...stopped.service,
-    command: { programArguments: ["aurotrone", "gateway", "run"] },
+    command: { programArguments: ["max", "gateway", "run"] },
     runtime: { status: "stopped" },
   },
   rpc: { ok: false, error: "connect ECONNREFUSED 127.0.0.1:18789" },
@@ -155,7 +155,7 @@ beforeEach(() => {
   resolveSecretRefValues.mockReset();
   resolveGatewayPort.mockReturnValue(18789);
   mockSnapshot();
-  delete process.env.AUROTRONE_GATEWAY_TOKEN;
+  delete process.env.MAX_GATEWAY_TOKEN;
   delete process.env.CUSTOM_GATEWAY_TOKEN;
 });
 
@@ -235,7 +235,7 @@ it.each(["", "synthetic-shared-token"])(
     expect(detectBrowserOpenSupport).not.toHaveBeenCalled();
     expect(openUrlPrivately).not.toHaveBeenCalled();
     expect(runtime.log).toHaveBeenCalledWith(
-      "One-time pairing URL not delivered. Run `aurotrone dashboard --json --browser-only` and open its `browserUrl` within ten minutes.",
+      "One-time pairing URL not delivered. Run `max dashboard --json --browser-only` and open its `browserUrl` within ten minutes.",
     );
   },
 );
@@ -325,12 +325,12 @@ function mockBoundSnapshot(
   mockSnapshot("abc123", params);
 }
 
-function mockAliasOwnership(loopbackPid = 4242, commandLine = "aurotrone-gateway") {
+function mockAliasOwnership(loopbackPid = 4242, commandLine = "max-gateway") {
   inspectPortUsage.mockResolvedValue({
     port: 18789,
     status: "busy",
     listeners: [
-      { pid: 4242, commandLine: "aurotrone-gateway", address: "10.0.0.5:18789" },
+      { pid: 4242, commandLine: "max-gateway", address: "10.0.0.5:18789" },
       { pid: loopbackPid, commandLine, address: "127.0.0.1:18789" },
     ],
     hints: [],
@@ -393,7 +393,7 @@ describe("verified custom-bind handoff", () => {
       const untouched = missingDocument ? [copyToClipboard, openUrlPrivately] : [gatherStatus];
       expectHandoffFailure(issueDeviceBootstrapToken, ...untouched);
       expect(runtime.error).toHaveBeenCalledWith(
-        missingDocument ? reason : expect.stringContaining("aurotrone doctor --fix"),
+        missingDocument ? reason : expect.stringContaining("max doctor --fix"),
       );
     },
   );
@@ -468,7 +468,7 @@ describe("dashboardCommand --json", () => {
     browserBootstrapExpiresAtMs: 123_456,
   };
 
-  function mockGateway(gateway: AurotroneConfig["gateway"]) {
+  function mockGateway(gateway: MaxConfig["gateway"]) {
     readConfigFileSnapshot.mockResolvedValue({ valid: true, sourceConfig: { gateway } });
   }
 
@@ -485,7 +485,7 @@ describe("dashboardCommand --json", () => {
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expectNoCalls(runtime.log, copyToClipboard, openUrlPrivately);
     expect(runtime.error).toHaveBeenCalledWith(
-      `${reason}\nRun \`aurotrone gateway status --deep\` for details, then retry \`aurotrone dashboard --json --browser-only\`.`,
+      `${reason}\nRun \`max gateway status --deep\` for details, then retry \`max dashboard --json --browser-only\`.`,
     );
   }
 

@@ -1,12 +1,12 @@
 import type { Bot, Context } from "grammy";
 import type {
   ChannelGroupPolicy,
-  AurotroneConfig,
+  MaxConfig,
   TelegramAccountConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginCommandDispatch } from "aurotrone/plugin-sdk/plugin-command-runtime";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/config-contracts";
+import type { PluginCommandDispatch } from "max/plugin-sdk/plugin-command-runtime";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type {
   BuildTelegramMessageContextParams,
   TelegramChannelIngressResolver,
@@ -28,7 +28,7 @@ export type TelegramPendingInboundTarget = {
 };
 
 type TelegramMessageProcessorTurnContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   telegramCfg: TelegramAccountConfig;
   onDispatchStart?: () => Promise<void> | void;
   onTurnDeferred?: () => void;
@@ -87,7 +87,7 @@ type TelegramHandlerLogger = {
 
 export type RegisterTelegramHandlerParams = {
   nativeCommandNames?: ReadonlyMap<string, string>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   ownerAgentId: string;
   bot: Bot;
@@ -95,7 +95,7 @@ export type RegisterTelegramHandlerParams = {
   telegramTransport?: TelegramTransport;
   runtime: RuntimeEnv;
   telegramCfg: TelegramAccountConfig;
-  resolveGroupPolicy: (chatId: string | number, cfg: AurotroneConfig) => ChannelGroupPolicy;
+  resolveGroupPolicy: (chatId: string | number, cfg: MaxConfig) => ChannelGroupPolicy;
   resolveGroupActivation: BuildTelegramMessageContextParams["resolveGroupActivation"];
   resolveGroupRequireMention: BuildTelegramMessageContextParams["resolveGroupRequireMention"];
   resolveTelegramGroupConfig: BuildTelegramMessageContextParams["resolveTelegramGroupConfig"];

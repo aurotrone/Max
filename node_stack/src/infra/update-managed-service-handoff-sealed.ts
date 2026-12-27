@@ -1,5 +1,5 @@
 import "./sealed-runtime-bootstrap.js";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import {
   coerceConfig,
@@ -30,11 +30,11 @@ routeLogsToStderr();
 registerSealedRuntimeProcessEntrypoints("managedHandoff", import.meta.url);
 
 export { parseLaunchctlJob } from "../daemon/launchctl-job.js";
-export { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+export { formatErrorMessage } from "@max/normalization-core/error-coercion";
 export { classifyUpdateOutcome } from "../shared/update-outcome-classification.js";
 
-export { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
-export { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
+export { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
+export { assertMaxStateWriteAllowed } from "../state/max-state-ownership.js";
 export { resolveImmutableSqliteFileUri } from "./node-sqlite.js";
 export { procCgroupMembershipMatches } from "./update-managed-service-handoff-scope.js";
 export { packageActivationIdentity } from "./package-update-activation-paths.js";
@@ -75,7 +75,7 @@ export async function prepareManagedHandoffLedger(isCurrent: () => boolean) {
   assertCurrent();
   installDatabaseProcessRole("cli-oneshot");
   installDatabaseEngineSelection(selection);
-  await preparePostgresPoolForUpdate("aurotrone update repair");
+  await preparePostgresPoolForUpdate("max update repair");
   assertCurrent();
   return {
     adoptUpdateRun,

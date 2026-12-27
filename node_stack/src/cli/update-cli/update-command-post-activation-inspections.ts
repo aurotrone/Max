@@ -1,4 +1,4 @@
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import {
   UPDATE_IN_PROGRESS_ENV,
   UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV,
@@ -48,7 +48,7 @@ export async function runPostActivationInspections(params: {
   const incomplete = (reason: string): UpdateRunResult => {
     step.advisory = {
       kind: "recoverable-maintenance",
-      message: `Deferred Doctor inspections did not complete after restart (${reason}). Run \`aurotrone doctor --lint --all --severity-min info\` to inspect them.`,
+      message: `Deferred Doctor inspections did not complete after restart (${reason}). Run \`max doctor --lint --all --severity-min info\` to inspect them.`,
     };
     defaultRuntime.error(step.advisory.message);
     return { ...params.result, steps: [...params.result.steps, step] };
@@ -84,7 +84,7 @@ export async function runPostActivationInspections(params: {
     step.command = args.map(quote).join(" ");
     const entryPath = await resolveGatewayInstallEntrypoint(params.root);
     if (!entryPath) {
-      return incomplete("updated Aurotrone entrypoint not found");
+      return incomplete("updated Max entrypoint not found");
     }
     const execution = await withOwnedManagedUpdateEnv(params.ownedManagedUpdateEnv, () => {
       const baseEnv = stripGatewayServiceMarkerEnv(
@@ -99,7 +99,7 @@ export async function runPostActivationInspections(params: {
       ]) {
         delete baseEnv[key];
       }
-      const invocation = resolveAurotroneCliInvocation({
+      const invocation = resolveMaxCliInvocation({
         execPath: params.nodeRunner ?? resolveNodeRunner(),
         entryPath,
         execArgv: [],
@@ -156,8 +156,8 @@ export async function runPostActivationInspections(params: {
         kind: "recoverable-maintenance",
         message:
           warnings.length > 0
-            ? `Doctor inspections reported ${warnings.length} advisory finding${warnings.length === 1 ? "" : "s"} after restart. Run \`aurotrone doctor --lint --all --severity-min info\` to inspect them.`
-            : "Doctor inspections completed with informational findings. Run `aurotrone doctor --lint --all --severity-min info` to see them.",
+            ? `Doctor inspections reported ${warnings.length} advisory finding${warnings.length === 1 ? "" : "s"} after restart. Run \`max doctor --lint --all --severity-min info\` to inspect them.`
+            : "Doctor inspections completed with informational findings. Run `max doctor --lint --all --severity-min info` to see them.",
       };
     }
     return { ...params.result, steps: [...params.result.steps, step] };

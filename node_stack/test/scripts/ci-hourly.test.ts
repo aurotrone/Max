@@ -16,7 +16,7 @@ const auxiliary = [
   "plugin-npm-release",
 ].map((name) => [name, readWorkflow(`.github/workflows/${name}.yml`)] as const);
 const ci = readCiWorkflow();
-const base = { repository: "aurotrone/aurotrone", runAttempt: 1, releasePriorityRun: "123" } as const;
+const base = { repository: "max/Max", runAttempt: 1, releasePriorityRun: "123" } as const;
 type Context = Parameters<typeof evaluateWorkflowExpression>[1];
 
 function evaluate(expression: string, context: Partial<Context> = {}) {
@@ -27,7 +27,7 @@ function evaluate(expression: string, context: Partial<Context> = {}) {
 }
 function expectAdmission(expression: string, mainOnly = false) {
   expect(evaluate(expression)).toBe(true);
-  expect(evaluate(expression, { repository: "fork/aurotrone" })).toBe(false);
+  expect(evaluate(expression, { repository: "fork/max" })).toBe(false);
   if (mainOnly) {
     expect(evaluate(expression, { ref: "refs/heads/topic" })).toBe(false);
   }
@@ -177,8 +177,8 @@ describe("hourly main CI admission", () => {
     );
     const baseSha = "a".repeat(40);
     const command =
-      'node() { if [[ "$1" == "-e" ]]; then command node "$@"; else echo "$* ${AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS}"; fi; }\n' +
-      'pnpm() { echo "$*"; [[ "${AUROTRONE_CONTROL_UI_ENFORCE_BUDGETS:-}" != 1 ]]; }\n' +
+      'node() { if [[ "$1" == "-e" ]]; then command node "$@"; else echo "$* ${MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS}"; fi; }\n' +
+      'pnpm() { echo "$*"; [[ "${MAX_CONTROL_UI_ENFORCE_BUDGETS:-}" != 1 ]]; }\n' +
       check.run;
     for (const [event, calls, status] of [
       [

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { requesterMcpOAuthStoreKeyPrefix } from "../agents/mcp-oauth-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const mocks = vi.hoisted(() => ({
   complete: vi.fn(),
@@ -16,8 +16,8 @@ vi.mock("../agents/mcp-oauth-store.js", () => ({
   readMcpOAuthPendingAuthorization: mocks.readPending,
   readMcpOAuthStore: mocks.readStore,
 }));
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => mocks.context,
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => mocks.context,
 }));
 
 import { handleMcpOAuthCallback } from "./mcp-oauth-callback.js";
@@ -26,7 +26,7 @@ import { createRequest, createResponse } from "./server-http.test-harness.js";
 const SERVER_URL = "https://calendar.example.com/mcp";
 const STORE_KEY = `${requesterMcpOAuthStoreKeyPrefix("calendar", SERVER_URL)}fedcba9876543210`;
 const AUTHORIZATION_URL =
-  "https://accounts.example.com/authorize?state=state-1234567890&client_id=aurotrone";
+  "https://accounts.example.com/authorize?state=state-1234567890&client_id=max";
 const server = {
   url: SERVER_URL,
   transport: "streamable-http",
@@ -34,13 +34,13 @@ const server = {
   oauth: { identity: "per-requester" },
 } as const;
 
-function callbackConfig(serverName = "calendar"): AurotroneConfig {
+function callbackConfig(serverName = "calendar"): MaxConfig {
   return { mcp: { servers: { [serverName]: server } } };
 }
 
 async function dispatch(
   path = "/oauth/mcp/callback?code=authorization-code&state=state-1234567890",
-  options?: { config?: AurotroneConfig; method?: string },
+  options?: { config?: MaxConfig; method?: string },
 ) {
   const response = createResponse();
   const warn = vi.fn();

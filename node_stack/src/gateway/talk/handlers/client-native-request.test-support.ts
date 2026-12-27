@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { upstream } from "./client-native-control.test-support.js";
 
 type NativeCallSession = {

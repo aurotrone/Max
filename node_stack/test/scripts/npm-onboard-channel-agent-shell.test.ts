@@ -35,13 +35,13 @@ function installArgs(id: string, source: boolean) {
   return [
     "plugins",
     "install",
-    ...(source ? [`npm:@aurotrone/${id}@${version}`, "--pin"] : [id]),
+    ...(source ? [`npm:@max/${id}@${version}`, "--pin"] : [id]),
     "--accept-capabilities",
   ];
 }
 
 function runScenario(scenario: Scenario = {}) {
-  const root = tempDirs.make("aurotrone-onboard-shell-");
+  const root = tempDirs.make("max-onboard-shell-");
   const home = join(root, "home");
   const bin = join(root, "bin");
   const packageRoot = join(root, "package");
@@ -49,9 +49,9 @@ function runScenario(scenario: Scenario = {}) {
   const redactorPath = join(root, "redactor.mjs");
   const channel = scenario.channel ?? "telegram";
   const bundled = scenario.bundled ?? channel === "telegram";
-  mkdirSync(join(home, ".aurotrone"), { recursive: true });
+  mkdirSync(join(home, ".max"), { recursive: true });
   if (scenario.dirtyState) {
-    writeFixture(join(home, ".aurotrone", "existing-state"), "unrelated fixture state");
+    writeFixture(join(home, ".max", "existing-state"), "unrelated fixture state");
   }
   mkdirSync(packageRoot);
   writeFixture(eventsPath, "");
@@ -62,8 +62,8 @@ function runScenario(scenario: Scenario = {}) {
   if (bundled) {
     mkdirSync(join(packageRoot, "dist/extensions", channel), { recursive: true });
   }
-  const cli = join(bin, "aurotrone");
-  const cliModule = join(bin, "aurotrone.mjs");
+  const cli = join(bin, "max");
+  const cliModule = join(bin, "max.mjs");
   writeFixture(
     cli,
     `#!/bin/bash
@@ -82,13 +82,13 @@ const events = fs.readFileSync(env.EVENTS, "utf8").trim().split("\\n").map(JSON.
 const current = env.CONSENT === "1";
 const fail = (message) => { console.error(message); process.exit(31); };
 if (args.includes("--help")) {
-  console.log("Aurotrone ${version}\\nUsage: aurotrone plugins install [options] <source>");
+  console.log("Max ${version}\\nUsage: max plugins install [options] <source>");
   if (current) console.log("  --accept-capabilities  Accept reviewed plugin capabilities");
   if (env.HELP_FAILURE === "1") process.exit(29);
 } else if (args[0] === "plugins") {
   if (!current) fail("legacy package must retain automatic setup");
   if (!args.includes("--accept-capabilities")) fail("capability consent missing");
-  if (args[2] === "codex" || args[2].startsWith("npm:@aurotrone/codex@")) {
+  if (args[2] === "codex" || args[2].startsWith("npm:@max/codex@")) {
     if (events.some((event) => event[0] === "onboard")) fail("runtime installed after onboard");
   } else {
     if (!events.some((event) => event[0] === "onboard")) fail("channel installed before onboard");
@@ -107,7 +107,7 @@ if (args.includes("--help")) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model: "fixture", messages: [{ role: "user", content: "hello" }] }),
   });
-  if (!(await response.text()).includes("AUROTRONE_AGENT_E2E_OK_ASSISTANT")) fail("wrong mock listener");
+  if (!(await response.text()).includes("MAX_AGENT_E2E_OK_ASSISTANT")) fail("wrong mock listener");
 } else if (args[0] === "identity") {
   console.log("execution-fixture");
 } else if (args[0] === "doctor" && env.DOCTOR_EXIT_CODE) {
@@ -115,8 +115,8 @@ if (args.includes("--help")) {
   process.exit(Number(env.DOCTOR_EXIT_CODE));
 }
 function dependencyPath() {
-  const dep = { telegram: "grammy", discord: "discord-api-types", slack: "@slack/bolt" }[env.AUROTRONE_NPM_ONBOARD_CHANNEL];
-  return path.join(env.HOME, ".aurotrone/node_modules", dep, "package.json");
+  const dep = { telegram: "grammy", discord: "discord-api-types", slack: "@slack/bolt" }[env.MAX_NPM_ONBOARD_CHANNEL];
+  return path.join(env.HOME, ".max/node_modules", dep, "package.json");
 }
 function installChannelDependency() {
   const file = dependencyPath();
@@ -150,21 +150,21 @@ exec "$REAL_NODE" "$@"
     throw new Error("npm onboarding container program not found");
   }
   const testState = `
-AUROTRONE_TEST_STATE_HOME="$HOME"
-export AUROTRONE_STATE_DIR="$HOME/.aurotrone"
-export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-aurotrone_e2e_install_package() { mkdir -p "$HOME/.aurotrone"; }
-aurotrone_e2e_package_root() { printf '%s' "$PACKAGE_ROOT"; }
-aurotrone_e2e_package_entrypoint() { printf '%s/aurotrone.mjs' "$PACKAGE_ROOT"; }
+MAX_TEST_STATE_HOME="$HOME"
+export MAX_STATE_DIR="$HOME/.max"
+export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+max_e2e_install_package() { mkdir -p "$HOME/.max"; }
+max_e2e_package_root() { printf '%s' "$PACKAGE_ROOT"; }
+max_e2e_package_entrypoint() { printf '%s/max.mjs' "$PACKAGE_ROOT"; }
 ${
   scenario.realMock
     ? ""
-    : `aurotrone_e2e_start_mock_openai() { :; }
-aurotrone_e2e_wait_mock_openai() { printf '%s' 44080; }`
+    : `max_e2e_start_mock_openai() { :; }
+max_e2e_wait_mock_openai() { printf '%s' 44080; }`
 }
-aurotrone_e2e_start_gateway() { "$FIXTURE_CLI" gateway-start; printf '%s' fixture-gateway; }
-aurotrone_e2e_wait_gateway_ready() { :; }
-aurotrone_e2e_stop_process() {
+max_e2e_start_gateway() { "$FIXTURE_CLI" gateway-start; printf '%s' fixture-gateway; }
+max_e2e_wait_gateway_ready() { :; }
+max_e2e_stop_process() {
   if [ "$1" = fixture-gateway ]; then
     "$FIXTURE_CLI" gateway-stop
   elif [ -n "$1" ]; then
@@ -174,7 +174,7 @@ aurotrone_e2e_stop_process() {
 }
 `;
   const registryEnv = scenario.registry
-    ? registryFixture(root, ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/slack"], version)
+    ? registryFixture(root, ["@max/codex", "@max/discord", "@max/slack"], version)
         .env
     : {};
   const result = spawnSync("bash", ["-s"], {
@@ -183,7 +183,7 @@ aurotrone_e2e_stop_process() {
     timeout: 20_000,
     env: {
       HOME: home,
-      AUROTRONE_HOME: home,
+      MAX_HOME: home,
       PATH: [bin, dirname(testNodeExecPath), process.env.PATH].filter(Boolean).join(delimiter),
       TMPDIR: root,
       REAL_NODE: testNodeExecPath,
@@ -196,12 +196,12 @@ aurotrone_e2e_stop_process() {
       BUNDLED: bundled ? "1" : "0",
       HELP_FAILURE: scenario.helpFailure ? "1" : "0",
       DOCTOR_EXIT_CODE: scenario.doctorExitCode ? String(scenario.doctorExitCode) : "",
-      AUROTRONE_E2E_REDACTOR_MODULE: redactorPath,
-      AUROTRONE_E2E_COMMAND_TIMEOUT: "5s",
-      AUROTRONE_E2E_TIMEOUT_KILL_GRACE_MS: "10",
-      AUROTRONE_NPM_ONBOARD_CHANNEL: channel,
-      AUROTRONE_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE: scenario.sourcePlugin ? "1" : "0",
-      AUROTRONE_TEST_STATE_SCRIPT_B64: Buffer.from(testState).toString("base64"),
+      MAX_E2E_REDACTOR_MODULE: redactorPath,
+      MAX_E2E_COMMAND_TIMEOUT: "5s",
+      MAX_E2E_TIMEOUT_KILL_GRACE_MS: "10",
+      MAX_NPM_ONBOARD_CHANNEL: channel,
+      MAX_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE: scenario.sourcePlugin ? "1" : "0",
+      MAX_TEST_STATE_SCRIPT_B64: Buffer.from(testState).toString("base64"),
       ...registryEnv,
     },
   });
@@ -212,7 +212,7 @@ aurotrone_e2e_stop_process() {
     .map((line) => JSON.parse(line) as string[]);
   const installs = events.filter((args) => args[0] === "plugins" && !args.includes("--help"));
   const logs = readdirSync(root)
-    .filter((file) => file.startsWith("aurotrone-") && file.endsWith(".log"))
+    .filter((file) => file.startsWith("max-") && file.endsWith(".log"))
     .map((file) => readFileSync(join(root, file), "utf8"))
     .join("\n");
   const detail = `${result.stdout}\n${result.stderr}\n${logs}`;
@@ -229,7 +229,7 @@ it("publishes redirected Doctor diagnostics with its exit status", () => {
 });
 
 it("does not load the redactor for empty failure logs", () => {
-  const root = tempDirs.make("aurotrone-onboard-empty-log-");
+  const root = tempDirs.make("max-onboard-empty-log-");
   const logPath = join(root, "onboard.json");
   const redactorPath = join(root, "redactor.mjs");
   writeFixture(logPath, "");
@@ -238,12 +238,12 @@ it("does not load the redactor for empty failure logs", () => {
     "/bin/bash",
     [
       "-c",
-      'source "$1"; aurotrone_e2e_print_log "$2"',
+      'source "$1"; max_e2e_print_log "$2"',
       "fixture",
-      "scripts/lib/aurotrone-e2e-instance.sh",
+      "scripts/lib/max-e2e-instance.sh",
       logPath,
     ],
-    { encoding: "utf8", env: { ...process.env, AUROTRONE_E2E_REDACTOR_MODULE: redactorPath } },
+    { encoding: "utf8", env: { ...process.env, MAX_E2E_REDACTOR_MODULE: redactorPath } },
   );
   expect(result).toMatchObject({ status: 0, stderr: "", stdout: `--- ${logPath} ---\n` });
 });
@@ -309,7 +309,7 @@ it.each<[Scenario, string]>([
   [{ dirtyState: true }, "package proof inherited existing state"],
   [
     { channel: "discord", sourcePlugin: true },
-    "source channel fixture requires AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR",
+    "source channel fixture requires MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR",
   ],
 ])("rejects invalid fixture admission before any CLI call: %j", (scenario, error) => {
   const { result, events, detail } = runScenario(scenario);

@@ -3,9 +3,9 @@ import {
   AgentHarnessRuntimeUpdateRequiredError,
   embeddedAgentLog,
   formatErrorMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { markAuthProfileBlockedUntil } from "aurotrone/plugin-sdk/agent-runtime";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { markAuthProfileBlockedUntil } from "max/plugin-sdk/agent-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { CODEX_CONTROL_METHODS } from "./capabilities.js";
 import type { CodexAppServerClient } from "./client.js";
@@ -61,7 +61,7 @@ function formatCodexUpdateInstruction(facts: CodexRuntimeUpdateFacts): string {
     case "config":
       return `Update the Codex at ${facts.command} (set by plugins.entries.codex.config.appServer.command), then restart the Gateway.`;
     case "env":
-      return `Update the Codex at ${facts.command} (set by AUROTRONE_CODEX_APP_SERVER_BIN), then restart the Gateway.`;
+      return `Update the Codex at ${facts.command} (set by MAX_CODEX_APP_SERVER_BIN), then restart the Gateway.`;
     default:
       return 'Update your global Codex with "npm i -g @openai/codex", then restart the Gateway.';
   }

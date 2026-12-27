@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import * as transcript from "../../config/sessions/transcript.js";
@@ -6,7 +6,7 @@ import { readModelFallbackNotice } from "../../shared/model-fallback-notice.js";
 import { useAccountingFixture } from "./agent-runner-accounting.test-support.js";
 import { agentAccountingPersistenceDiagnostic as primary } from "./agent-runner-result-accounting.persistence.test-support.js";
 
-const { database, createFixture } = useAccountingFixture("aurotrone-restoration-");
+const { database, createFixture } = useAccountingFixture("max-restoration-");
 const fallback = { provider: "fallback-fixture", model: "available" };
 afterEach(() => vi.restoreAllMocks());
 

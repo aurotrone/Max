@@ -178,7 +178,7 @@ async function connectClient(options: ControlUiDriverSetup, index: number) {
     const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
     const scopes = ["operator.read", "operator.write", "operator.admin"];
     const identity = {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       mode: "webchat",
       platform: "web",
       version: "benchmark",
@@ -256,7 +256,7 @@ async function connectClient(options: ControlUiDriverSetup, index: number) {
     index,
     async turn() {
       const requestId = `bench-${index}-${ordinal++}`;
-      const token = `AUROTRONE_E2E_CONTROLUI_${index}_${ordinal}`;
+      const token = `MAX_E2E_CONTROLUI_${index}_${ordinal}`;
       const row = correlation.register({
         clientIndex: index,
         requestId,

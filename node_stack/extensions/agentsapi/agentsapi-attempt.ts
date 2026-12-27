@@ -8,7 +8,7 @@ import {
   racePromiseWithAbortSignal,
   resolveAgentHarnessHistoryLimits,
   type AgentHarnessAttemptTimeout,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   agentHarnessAttemptTerminal,
   AgentHarnessPreflightError,
@@ -19,9 +19,9 @@ import {
   setActiveEmbeddedRun,
   type AgentHarnessAttemptParamsV2,
   type EmbeddedRunAttemptResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createAgentsApiAttemptHooks } from "./agentsapi-attempt-hooks.js";
 import type { AgentsApiBinding } from "./agentsapi-bindings.js";
 import { AgentsApiClient } from "./agentsapi-client.js";
@@ -343,7 +343,7 @@ export async function runAgentsApiAttempt(
       signal: controller.signal,
       onTimeout: () => {
         const message =
-          "Agents API startup stalled for 120 seconds without a native event. Inspect the native session or use /reset to settle it before starting fresh; if reset fails, resolve the native service failure and retry reset. Aurotrone will not replace the native session automatically.";
+          "Agents API startup stalled for 120 seconds without a native event. Inspect the native session or use /reset to settle it before starting fresh; if reset fails, resolve the native service failure and retry reset. Max will not replace the native session automatically.";
         firstProgressError = new AgentHarnessPreflightError(message, { userMessage: message });
         controller.abort(firstProgressError);
       },

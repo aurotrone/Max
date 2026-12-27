@@ -15,7 +15,7 @@ Completed calls return command output directly. Use `process` only when `exec` r
 On the Gateway or in its sandbox:
 
 - Workdir errors and failed foreground results include a concise diagnostic in `message`, separate from command output in `aggregated`.
-- A successful foreground command returns exactly what it wrote in `aggregated`. Notes Aurotrone adds about the call are in `warningText`.
+- A successful foreground command returns exactly what it wrote in `aggregated`. Notes Max adds about the call are in `warningText`.
 - A foreground command that ran for 10 seconds or more (without timing out) ends its model-visible text with its duration, such as `(took 1m14s)`. `durationMs` carries the exact value.
 
 Headless node-host commands terminated by a signal include the signal name in the result. Output printed before termination does not mean the command succeeded.
@@ -30,7 +30,7 @@ On Linux, Gateway-hosted foreground, PTY, background, and durable exec commands 
 - **Swap allowance:** the smallest of host swap, the inherited swap limit, and one quarter of capacity. Swap does not enlarge the RAM allowance.
 - **Accounting:** each process is charged its proportional share (PSS) of RAM and swap. Durable units also get hard RAM and swap bounds equal to the shared allowance.
 - **Soft limit:** with writable Linux service delegation, ordinary commands share a `memory.high` limit equal to the RAM allowance, so cache-heavy work can slow under reclaim. If the policy cannot be applied, exec continues with a warning. Changing service delegation requires a Gateway restart.
-- **Enforcement:** usage is sampled every one to five seconds. On excess, Aurotrone cancels a large contributor and the result reports `memory-limit`, with a RAM and swap diagnostic in the process output.
+- **Enforcement:** usage is sampled every one to five seconds. On excess, Max cancels a large contributor and the result reports `memory-limit`, with a RAM and swap diagnostic in the process output.
 
 Sampled enforcement can overshoot during rapid allocation. PTY commands track only the live command's descendants; for supervised long-running work whose children daemonize, use `background: true` without PTY. Dedicated Azure Sandbox workers use the provider's outer memory boundary instead.
 
@@ -73,9 +73,9 @@ Start a deliberately independent service immediately. Request Stop leaves it run
 
 A Gateway-hosted service without `pty: true` runs as a [durable process](/gateway/background-process#durable-processes) and survives Gateway restarts on Linux with systemd 250 or newer and a reachable user manager (`XDG_RUNTIME_DIR` or `DBUS_SESSION_BUS_ADDRESS`), or on macOS in a logged-in GUI session (`launchctl managername` reports `Aqua`). Elsewhere it runs as an ordinary background process with no error: sandbox, node, worker, and Windows execution, hosts without a user manager (for example a service account without linger), incognito sessions, `pty: true`, and while the [secret-egress proxy](/gateway/secrets#secret-egress-proxy) is enabled. Yielded commands always stay ordinary.
 
-A durable service has no interactive input (`process write`, `send-keys`, `submit`, and `paste` are refused); use `pty: true` when it needs input. A managed GitHub identity token is injected at launch and is not refreshed. Output appends under `$AUROTRONE_STATE_DIR/processes/`.
+A durable service has no interactive input (`process write`, `send-keys`, `submit`, and `paste` are refused); use `pty: true` when it needs input. A managed GitHub identity token is injected at launch and is not refreshed. Output appends under `$MAX_STATE_DIR/processes/`.
 
-On Linux, a durable unit's launch environment is held in user-manager unit properties that the same Unix user can read with `systemctl --user show`. On macOS it is written to a private (`0600`) spec file under `$AUROTRONE_STATE_DIR/processes/` that the wrapper deletes before the command starts; it is never placed in the launchd job definition. Launch environment values are not copied into Aurotrone state-database records or logs.
+On Linux, a durable unit's launch environment is held in user-manager unit properties that the same Unix user can read with `systemctl --user show`. On macOS it is written to a private (`0600`) spec file under `$MAX_STATE_DIR/processes/` that the wrapper deletes before the command starts; it is never placed in the launchd job definition. Launch environment values are not copied into Max state-database records or logs.
 </ParamField>
 
 <ParamField path="timeoutSeconds" type="number" default="tools.exec.timeoutSeconds">
@@ -89,7 +89,7 @@ The kill deadline applies even after `background` or `yieldMs` returns a session
 </ParamField>
 
 <ParamField path="pty" type="boolean" default="false">
-Run in a pseudo-terminal when available, for TTY-only CLIs, coding agents, and terminal UIs. On a paired Linux node that supports PTYs, the command gets a terminal but cannot receive follow-up input. In a sandbox, on an unsupported paired device, or on an Aurotrone cloud worker, the command runs without a PTY and returns a warning; use noninteractive flags.
+Run in a pseudo-terminal when available, for TTY-only CLIs, coding agents, and terminal UIs. On a paired Linux node that supports PTYs, the command gets a terminal but cannot receive follow-up input. In a sandbox, on an unsupported paired device, or on an Max cloud worker, the command runs without a PTY and returns a warning; use noninteractive flags.
 </ParamField>
 
 <ParamField path="host" type="'auto' | 'sandbox' | 'gateway' | 'node'" default="auto">
@@ -116,20 +116,20 @@ Escape the sandbox onto the configured host path (`gateway`, or `node` when `too
 - While a sandbox runtime is active, `auto` keeps exec in the sandbox and rejects per-call `host=node` and `host=gateway`. Set `tools.exec.host` (or `/exec host=...`) to run there.
 - `gateway` and `node` approvals are controlled by the [host approvals file](/tools/exec-approvals).
 - With `host=node` and no target or binding, exec selects the only connected device that supports `system.run`. If several qualify, set `tools.exec.node`, the agent's `exec.node`, or `/exec node=...`. It never selects an SSH machine automatically or uses the active Canvas target. Results identify the device.
-- If the Gateway is unreachable (for example `aurotrone agent --local` with no Gateway running) or the target is unavailable, `host=node` is refused and never falls back to local execution. To use the configured host instead, omit both `node` and `host`.
-- Remote `host=node` calls ignore `background`/`yieldMs` and return a warning with the result. For background work on a paired device, use an [Aurotrone worker session](/nodes/session-hosting); see [Worker environments](/gateway/background-process#worker-environments).
+- If the Gateway is unreachable (for example `max agent --local` with no Gateway running) or the target is unavailable, `host=node` is refused and never falls back to local execution. To use the configured host instead, omit both `node` and `host`.
+- Remote `host=node` calls ignore `background`/`yieldMs` and return a warning with the result. For background work on a paired device, use an [Max worker session](/nodes/session-hosting); see [Worker environments](/gateway/background-process#worker-environments).
 - In Gateway allowlist mode, `exec denied: executable could not be resolved` means static analysis could not locate the executable. Check spelling and the Gateway's `PATH`, or use an absolute path.
 
 ### Shell and environment
 
 - On non-Windows hosts, exec uses `SHELL`. If `SHELL` is unset or a placeholder such as `/usr/sbin/nologin` or `/usr/bin/false`, it uses `bash` from `PATH`, then `sh`. If `SHELL` is `fish`, it prefers `bash` or `sh`. The `shell=` field in the runtime prompt names the shell host exec uses.
 - On Windows, exec prefers PowerShell 7 (`pwsh`) and falls back to Windows PowerShell 5.1. Native Windows shells keep `SystemRoot` when launched with a replacement environment.
-- On non-Windows gateway hosts, bash and zsh commands source a startup snapshot of aliases, functions, and a safe environment set (including Conda, micromamba, asdf, pyenv, and rbenv state) stored under `$AUROTRONE_STATE_DIR/cache/shell-snapshots/`. Secret-looking variables are excluded. Sandbox and node exec do not use it. Set `AUROTRONE_EXEC_SHELL_SNAPSHOT=0` in the Gateway environment to disable it.
+- On non-Windows gateway hosts, bash and zsh commands source a startup snapshot of aliases, functions, and a safe environment set (including Conda, micromamba, asdf, pyenv, and rbenv state) stored under `$MAX_STATE_DIR/cache/shell-snapshots/`. Secret-looking variables are excluded. Sandbox and node exec do not use it. Set `MAX_EXEC_SHELL_SNAPSHOT=0` in the Gateway environment to disable it.
 - Host execution rejects `env.PATH` and loader overrides (`LD_*`/`DYLD_*`).
 - `GIT_PAGER` and `PAGER` values of exactly `"cat"` or empty are normalized to empty, which disables Git paging. Other pager values and `MANPAGER` overrides are blocked.
-- Spawned commands receive `AUROTRONE_SHELL=exec`. Channel-origin runs also receive sender and chat ids in `AUROTRONE_CHANNEL_CONTEXT` when the channel provides them. Nodes receive routing context separately; see [node execution context](/nodes/node-exec#channel-and-subagent-context).
+- Spawned commands receive `MAX_SHELL=exec`. Channel-origin runs also receive sender and chat ids in `MAX_CHANNEL_CONTEXT` when the channel provides them. Nodes receive routing context separately; see [node execution context](/nodes/node-exec#channel-and-subagent-context).
 - Gateway, container sandbox, and node POSIX shells receive the command through an environment variable instead of `-c` argv, so `pgrep -f` or `pkill -f` inside a command does not match its own shell. `ps e` still shows it. Saved SSH machines, SSH and OpenShell sandboxes, and Windows shells pass the command as argv. Without a shell snapshot, bash reports a signal-killed final command as exit code 128+N.
-- `exec` cannot run `aurotrone channels login` or `/approve`. Run channel login in a terminal on the gateway host or use a channel login tool such as `whatsapp_login`.
+- `exec` cannot run `max channels login` or `/approve`. Run channel login in a terminal on the gateway host or use a channel login tool such as `whatsapp_login`.
 
 ### Git in shared clones
 
@@ -161,7 +161,7 @@ For `git show`, use one full hexadecimal ID with `-U0` or `--unified=0`. Only `-
 
 **Refused options.**
 
-- When linked worktrees share `.git/shallow`, `git fetch` and `git pull` refuse `--depth`, `--deepen`, `--shallow-since`, `--shallow-exclude`, `--unshallow`, and `--update-shallow` in every checkout. Fetch without them to get new tips. For older history, use the GitHub API or ask the operator to run `aurotrone doctor --fix`.
+- When linked worktrees share `.git/shallow`, `git fetch` and `git pull` refuse `--depth`, `--deepen`, `--shallow-since`, `--shallow-exclude`, `--unshallow`, and `--update-shallow` in every checkout. Fetch without them to get new tips. For older history, use the GitHub API or ask the operator to run `max doctor --fix`.
 - Shared blobless clones refuse `--no-filter`. For `--filter`, use a named remote instead of an absolute directory path.
 
 Standalone repositories, including sandbox projections, keep normal shallow and filter behavior.
@@ -180,7 +180,7 @@ In every security mode, including `full`, `exec` rejects commands it cannot insp
 
 - Raw carriage returns, vertical tabs, or form feeds in ambiguous shell text. On POSIX, a simple command can pass them inside an ordinary quoted argument. Convert CRLF to LF or use escapes such as `printf '\r'`. Windows exec accepts CRLF line endings in PowerShell and CMD commands.
 - Commands longer than 131,072 UTF-16 code units or nested more than two shell wrappers deep (such as `bash -c`). Split the command or use a script file.
-- Every command while the Bash command parser cannot load. The next call retries; if failures persist, restart Aurotrone, then reinstall or update it.
+- Every command while the Bash command parser cannot load. The next call retries; if failures persist, restart Max, then reinstall or update it.
 
 Exec does not read or lint script files. When a chain or pipeline runs Python or Node from a file or stdin, approval policy on the Gateway host treats it as an allowlist miss where it asks (`security=allowlist` with `ask=on-miss`).
 
@@ -190,7 +190,7 @@ Exec does not read or lint script files. When a chain or pipeline runs Python or
 - The exit wake carries the exit code, duration, and last 2,000 characters of output. For longer Gateway-host output, it ends with `Full output: <path> (<N> bytes)`; read the needed part with `read`.
 - Gateway-host commands write stdout and stderr to an owner-only file in the conversation's temp folder, up to 64 MiB. The file is kept only when a result omits output, and is removed with the conversation. Durable commands use their saved log instead. Sandbox and node commands have no output file. With `tools.fs.workspaceOnly`, `read` still opens these files.
 - With `tools.exec.notifyOnExit=false`, or `tools.exec.notifyOnExitEmptySuccess=false` for silent successes, the running result gives manual-collection guidance in its text and structured `followUp`. Collect the result with `process poll` and a timeout before ending the turn.
-- Results keep execution warnings in structured `warningText`, including processes a foreground command left running and cleanup Aurotrone could not confirm.
+- Results keep execution warnings in structured `warningText`, including processes a foreground command left running and cleanup Max could not confirm.
 - Hidden subagent runs and isolated cron runs are one-shot. Their running result tells the agent to call `sessions_yield`, which waits for the run's commands and resumes the same run with the exit result. A command with `timeoutSeconds: 0` gets manual-collection guidance instead. Without `sessions_yield`, a hidden subagent sees the exit only in its next turn, and a finished cron run gets no completion turn. A cron job with delivery `none` suppresses exec completion.
 - A background command's continuation uses the original requester's current authority. Revoked authority prevents further execution. Durable completions adopted after a Gateway restart run under the session owner's current authority instead.
 - Approved asynchronous commands continue with the normal agent run timeout from `agents.defaults.timeoutSeconds`.
@@ -286,7 +286,7 @@ Tightening a full session's ask mode restores the check. See [Session permission
 
 ### PATH handling
 
-Gateway-hosted commands get an `aurotrone` launcher tied to the running Gateway's installation. They do not inherit the Gateway's port, token, password, or service markers; the launcher adds them back only when the command uses the Gateway's own state directory and config path, so `aurotrone status`, `aurotrone update`, and `aurotrone gateway restart` reach the running Gateway. Pass `--port`, `--token`, or an explicit `env` entry to target it from elsewhere.
+Gateway-hosted commands get an `max` launcher tied to the running Gateway's installation. They do not inherit the Gateway's port, token, password, or service markers; the launcher adds them back only when the command uses the Gateway's own state directory and config path, so `max status`, `max update`, and `max gateway restart` reach the running Gateway. Pass `--port`, `--token`, or an explicit `env` entry to target it from elsewhere.
 
 - `host=gateway`: merges your login-shell `PATH` into the exec environment. The daemon itself runs with a minimal `PATH` (macOS: `/opt/homebrew/bin`, `/usr/local/bin`, `/usr/bin`, `/bin`; Linux: `/usr/local/bin`, `/usr/bin`, `/bin`). `tools.exec.pathPrepend` entries are prepended inside the command after shell startup, so files such as `~/.zshenv` cannot override them.
 - `host=sandbox`: runs `sh -lc` in the container, so `/etc/profile` may reset `PATH`. `env.PATH` and `tools.exec.pathPrepend` are applied after profile sourcing.
@@ -300,8 +300,8 @@ In **Settings → Devices → Device binding**, choose a default device or set o
 From the CLI, replace `main` with the agent ID:
 
 ```bash
-aurotrone config get agents.entries
-aurotrone config set 'agents.entries.main.tools.exec.node' "node-id-or-name"
+max config get agents.entries
+max config set 'agents.entries.main.tools.exec.node' "node-id-or-name"
 ```
 
 ### Saved SSH machines
@@ -312,7 +312,7 @@ To restrict an agent, open **Settings → Agents**, choose the agent, then open 
 
 Ask the agent to list available nodes, then choose a machine. For example, `{"node":"ssh:Lab","command":"hostname"}` runs one command on Lab. An admin can also select Lab in **New session**; the chat and workspace stay on the Gateway. SSH runs foreground commands only, without `env` overrides or `pty`.
 
-Your exec approval settings apply. In `full` mode, ordinary SSH commands run without a prompt. In `ask` and `auto` modes, a person must approve each SSH command, and saved allowlist entries don't authorize it. Aurotrone checks the destination and the agent's access again before connecting.
+Your exec approval settings apply. In `full` mode, ordinary SSH commands run without a prompt. In `ask` and `auto` modes, a person must approve each SSH command, and saved allowlist entries don't authorize it. Max checks the destination and the agent's access again before connecting.
 
 If a command times out, check the remote machine before retrying. The command may still be running.
 
@@ -359,7 +359,7 @@ With `security=allowlist`, every pipeline and chained (`;`, `&&`, `||`) segment 
 
 - Do not add interpreters or runtimes such as `python3`, `node`, `ruby`, or `bash`. Use explicit allowlist entries with approval prompts, and enable [`strictInlineEval`](#inline-eval-strictinlineeval).
 - `jq` is denied as a safe bin even when listed, because it can read environment data and load code.
-- `aurotrone security audit` warns about interpreter entries without profiles and broad-behavior bins. `aurotrone doctor --fix` can scaffold missing `safeBinProfiles` entries.
+- `max security audit` warns about interpreter entries without profiles and broad-behavior bins. `max doctor --fix` can scaffold missing `safeBinProfiles` entries.
 
 See [Allowlist](/tools/exec-approvals#allowlist-per-agent), [Safe bins](/tools/exec-approvals#safe-bins-stdin-only), and [Safe bins versus allowlist](/tools/exec-approvals#safe-bins-versus-allowlist).
 

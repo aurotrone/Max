@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { applyMergePatch } from "../../config/merge-patch.js";
 import type { SessionToolOverrides } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { tryReadJson } from "../../infra/json-files.js";
 import {
-  AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV,
-  AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV,
-  AUROTRONE_TOOLS_MCP_TOOLS_ENV,
-} from "../../mcp/aurotrone-tools-serve-config.js";
+  MAX_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV,
+  MAX_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV,
+  MAX_TOOLS_MCP_TOOLS_ENV,
+} from "../../mcp/max-tools-serve-config.js";
 import { extractMcpServerMap } from "../../plugins/bundle-mcp.js";
 import type { BundleMcpConfig, BundleMcpServerConfig } from "../../plugins/bundle-mcp.types.js";
 import type { CliBackendConfig, CliBackendPlugin } from "../../plugins/cli-backend.types.js";
@@ -46,7 +46,7 @@ import {
 } from "./bundle-mcp-gemini.js";
 import {
   injectBundleMcpBackendArgs,
-  withAurotroneMcpCaptureHeader,
+  withMaxMcpCaptureHeader,
   writeTemporaryBundleMcpJson,
 } from "./bundle-mcp-runtime.js";
 
@@ -68,7 +68,7 @@ type PreparedCliBundleMcpConfig = {
 };
 
 export function resolveCliNativeWebSearchEnabled(
-  params: { config?: AurotroneConfig; toolOverrides?: SessionToolOverrides },
+  params: { config?: MaxConfig; toolOverrides?: SessionToolOverrides },
   backend: Pick<CliBackendPlugin, "bundleMcp" | "bundleMcpMode">,
 ): boolean {
   if (params.toolOverrides?.webSearch === false) {
@@ -95,12 +95,12 @@ function sortJsonValue(value: unknown): unknown {
   );
 }
 
-function normalizeAurotroneLoopbackUrl(value: string): string {
+function normalizeMaxLoopbackUrl(value: string): string {
   const match = /^(http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])):\d+(\/mcp)$/.exec(value.trim());
   if (!match) {
     return value;
   }
-  return `${match[1]}:<aurotrone-loopback>${match[2]}`;
+  return `${match[1]}:<max-loopback>${match[2]}`;
 }
 
 function mapMcpServers(
@@ -128,15 +128,15 @@ function filterMcpServers(
 function canonicalizeSystemAgentTurnStateForResume(
   server: BundleMcpConfig["mcpServers"][string],
 ): BundleMcpConfig["mcpServers"][string] {
-  if (!isRecord(server.env) || server.env[AUROTRONE_TOOLS_MCP_TOOLS_ENV] !== "aurotrone") {
+  if (!isRecord(server.env) || server.env[MAX_TOOLS_MCP_TOOLS_ENV] !== "max") {
     return server;
   }
   return {
     ...server,
     env: {
       ...server.env,
-      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV]: "<aurotrone-turn-state>",
-      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV]: "<aurotrone-turn-state>",
+      [MAX_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV]: "<max-turn-state>",
+      [MAX_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV]: "<max-turn-state>",
     },
   };
 }
@@ -144,13 +144,13 @@ function canonicalizeSystemAgentTurnStateForResume(
 function canonicalizeBundleMcpConfigForResume(config: BundleMcpConfig): BundleMcpConfig {
   const canonical = mapMcpServers(config, (server, name) => {
     const canonicalServer = canonicalizeSystemAgentTurnStateForResume(server);
-    if (name !== "aurotrone") {
+    if (name !== "max") {
       return canonicalServer;
     }
     const { url, alwaysLoad } = canonicalServer;
     return {
       ...canonicalServer,
-      ...(typeof url === "string" ? { url: normalizeAurotroneLoopbackUrl(url) } : {}),
+      ...(typeof url === "string" ? { url: normalizeMaxLoopbackUrl(url) } : {}),
       ...(alwaysLoad === undefined ? {} : { alwaysLoad: true }),
     };
   });
@@ -159,7 +159,7 @@ function canonicalizeBundleMcpConfigForResume(config: BundleMcpConfig): BundleMc
   };
 }
 
-const AUROTRONE_MCP_ENV_TEMPLATE_PATTERN = /\$\{(AUROTRONE_MCP_[A-Z0-9_]+)\}/g;
+const MAX_MCP_ENV_TEMPLATE_PATTERN = /\$\{(MAX_MCP_[A-Z0-9_]+)\}/g;
 
 function normalizeMcpToolDenials(
   value?: Record<string, string[]>,
@@ -214,12 +214,12 @@ function selectBundleMcpServers(
   return filterMcpServers(config, (name) => Object.hasOwn(selected.mcpServers, name));
 }
 
-function resolveAurotroneMcpEnvTemplates(value: unknown, env?: Record<string, string>): unknown {
+function resolveMaxMcpEnvTemplates(value: unknown, env?: Record<string, string>): unknown {
   if (!env) {
     return value;
   }
   return mapNestedStrings(value, (text) =>
-    text.replace(AUROTRONE_MCP_ENV_TEMPLATE_PATTERN, (match, name: string) => {
+    text.replace(MAX_MCP_ENV_TEMPLATE_PATTERN, (match, name: string) => {
       const replacement = env[name];
       return Object.hasOwn(env, name) && replacement !== undefined ? replacement : match;
     }),
@@ -283,13 +283,13 @@ async function prepareModeSpecificBundleMcpConfig(params: {
   }
 
   const render = async (launchEnv: typeof params.env): Promise<PreparedCliBundleMcpConfig> => {
-    const runtimeConfig = resolveAurotroneMcpEnvTemplates(cliConfig, launchEnv) as BundleMcpConfig;
+    const runtimeConfig = resolveMaxMcpEnvTemplates(cliConfig, launchEnv) as BundleMcpConfig;
     const claudeConfig = mapMcpServers(runtimeConfig, (server) => {
       const { toolFilter: _toolFilter, ...nativeServer } = server;
       return nativeServer;
     });
     const temporary = await writeTemporaryBundleMcpJson(
-      "aurotrone-cli-mcp-",
+      "max-cli-mcp-",
       claudeConfig,
       "mcp.json",
       false,
@@ -304,16 +304,16 @@ async function prepareModeSpecificBundleMcpConfig(params: {
       prepareCaptureAttempt: async (captureKey, env) => {
         await fs.writeFile(
           temporary.filePath,
-          `${JSON.stringify(withAurotroneMcpCaptureHeader(claudeConfig, captureKey), null, 2)}\n`,
+          `${JSON.stringify(withMaxMcpCaptureHeader(claudeConfig, captureKey), null, 2)}\n`,
           "utf-8",
         );
-        return { env: { ...env, AUROTRONE_MCP_CLI_CAPTURE_KEY: captureKey } };
+        return { env: { ...env, MAX_MCP_CLI_CAPTURE_KEY: captureKey } };
       },
     };
   };
   return {
     ...(await render(params.env)),
-    renderRecoveryOverlay: (token) => render({ ...params.env, AUROTRONE_MCP_TOKEN: token }),
+    renderRecoveryOverlay: (token) => render({ ...params.env, MAX_MCP_TOKEN: token }),
   };
 }
 
@@ -346,7 +346,7 @@ export async function prepareCliBundleMcpConfig(params: {
   mode?: CliBundleMcpMode;
   backend: CliBackendConfig;
   workspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   toolOverrides?: SessionToolOverrides;
   agentDir?: string;
   additionalConfig?: BundleMcpConfig;
@@ -457,7 +457,7 @@ export async function prepareCliBundleMcpConfig(params: {
   );
   if (params.nativeMcpPolicy && Object.keys(policyConfig.mcpServers).length > 0) {
     const nativePolicyConfig = selectBundleMcpServers(mergedConfig, policyConfig);
-    const runtimeConfig: AurotroneConfig = {
+    const runtimeConfig: MaxConfig = {
       ...params.config,
       mcp: { ...params.config?.mcp, servers: nativePolicyConfig.mcpServers },
     };
@@ -535,7 +535,7 @@ export async function prepareCliBundleMcpCaptureAttempt(params: {
   return {
     env: {
       ...env,
-      AUROTRONE_MCP_CLI_CAPTURE_KEY: params.captureKey,
+      MAX_MCP_CLI_CAPTURE_KEY: params.captureKey,
     },
   };
 }

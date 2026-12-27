@@ -1,32 +1,32 @@
-# Aurotrone Codex
+# Max Codex
 
-Official Aurotrone plugin for OpenAI Codex app-server integration. It exposes the Codex-managed GPT model catalog, the Codex runtime surfaces used by Aurotrone agents, and opt-in supervision of native Codex sessions.
+Official Max plugin for OpenAI Codex app-server integration. It exposes the Codex-managed GPT model catalog, the Codex runtime surfaces used by Max agents, and opt-in supervision of native Codex sessions.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/codex
+max plugins install @max/codex
 ```
 
-Use this plugin when you want Aurotrone to run Codex-backed model turns, media understanding, and prompt overlays through the Codex app-server harness, or to browse non-archived Codex CLI, VS Code, Atlas, and ChatGPT sessions and paginated transcripts across paired computers.
+Use this plugin when you want Max to run Codex-backed model turns, media understanding, and prompt overlays through the Codex app-server harness, or to browse non-archived Codex CLI, VS Code, Atlas, and ChatGPT sessions and paginated transcripts across paired computers.
 
 Guided onboarding attempts to install and enable supervision after it detects a native Codex installation and the selected inference backend passes its live check; Codex does not need to be the primary backend. Supervision activates when that opportunistic plugin setup succeeds. App Server availability is checked when supervision connects. An explicit Codex plugin disable, plugin-policy block, or `supervision.enabled: false` prevents opportunistic enablement. Manual setups enable `plugins.entries.codex.config.supervision.enabled`. Without explicit App Server connection settings, supervision uses a managed user-home stdio connection; explicit `appServer` settings are honored.
 
 The Gateway-backed operator CLI is:
 
 ```bash
-aurotrone codex sessions [--search <text>] [--host <id>] [--limit <count>] [--cursor <cursor>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
-aurotrone codex continue <thread-id> [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
-aurotrone codex archive <thread-id> --confirm-no-other-runner [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex sessions [--search <text>] [--host <id>] [--limit <count>] [--cursor <cursor>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex continue <thread-id> [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex archive <thread-id> --confirm-no-other-runner [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
 ```
 
-The catalog never includes archived threads and has no archived or include-archived option. Rows appear in the normal Control UI sessions sidebar and open in the normal Chat pane. Transcript history requires a recent Codex App Server with `thread/turns/list` and is fetched 20 full-item turns at a time through opaque cursors; Aurotrone does not fall back to an unbounded `thread/read`, and rejects a serialized transcript page above 20 MiB before transport. `--limit` defaults to 50 sessions per host, `--cursor` requires `--host`, and the sessions Gateway timeout defaults to 75,000 ms so cold paired-node catalogs can complete. Continue and archive retain the shared 30,000 ms default. All operator surfaces require `operator.write`. Paired-node rows can be listed and read; continue and archive operate only on the Gateway-local host, and archive requires the no-other-runner confirmation. Catalog registration does not require `supervision.enabled`; that setting gates agent-facing supervision tools.
+The catalog never includes archived threads and has no archived or include-archived option. Rows appear in the normal Control UI sessions sidebar and open in the normal Chat pane. Transcript history requires a recent Codex App Server with `thread/turns/list` and is fetched 20 full-item turns at a time through opaque cursors; Max does not fall back to an unbounded `thread/read`, and rejects a serialized transcript page above 20 MiB before transport. `--limit` defaults to 50 sessions per host, `--cursor` requires `--host`, and the sessions Gateway timeout defaults to 75,000 ms so cold paired-node catalogs can complete. Continue and archive retain the shared 30,000 ms default. All operator surfaces require `operator.write`. Paired-node rows can be listed and read; continue and archive operate only on the Gateway-local host, and archive requires the no-other-runner confirmation. Catalog registration does not require `supervision.enabled`; that setting gates agent-facing supervision tools.
 
 Local discovery reads native provenance from plain or compressed rollouts. A failed read can fall back to the other representation and does not cache an unknown originator as a permanent unmanaged result.
 
-With `appServer.remoteWorkspaceRoot`, Aurotrone maps workspace-relative paths to the remote root. Local filesystem-root workspaces, including `/` and Windows drive roots, follow the same mapping.
+With `appServer.remoteWorkspaceRoot`, Max maps workspace-relative paths to the remote root. Local filesystem-root workspaces, including `/` and Windows drive roots, follow the same mapping.
 
-A supervised Aurotrone Chat cannot be deleted while its model-selection lock protects the native binding. Before native archive, Aurotrone checks the exact target and every non-archived spawned descendant reported by Codex; any active Aurotrone binding blocks the operation. Descendant pagination errors, cycles, and safety-limit exhaustion also block archive. Codex still does not expose a conditional archive operation or cross-process runner lease, so the confirmation covers unknown native clients and the race between the status read and archive request.
+A supervised Max Chat cannot be deleted while its model-selection lock protects the native binding. Before native archive, Max checks the exact target and every non-archived spawned descendant reported by Codex; any active Max binding blocks the operation. Descendant pagination errors, cycles, and safety-limit exhaustion also block archive. Codex still does not expose a conditional archive operation or cross-process runner lease, so the confirmation covers unknown native clients and the race between the status read and archive request.
 
 Disabling or uninstalling the plugin leaves supervised Chats locked and unavailable rather than rerouting them. Reinstall or re-enable the same plugin and restart the Gateway to resume those Chats.
 
@@ -36,7 +36,7 @@ Native Codex plugin catalogs are discoverable with `/codex plugins available`, i
 
 Catalog and app-inventory refreshes are best effort while settings, installed plugins, or desktop artifacts change. An in-flight read can publish its captured metadata; a later refresh, cache expiry, or restart picks up the change. Normal parallel refreshes retain unrelated apps, while authorization is checked separately when work executes. An app-server or desktop replacement during an operation may return an error instead of automatically replaying the operation.
 
-For a supervised branch, Codex App Server selects the snapshot fork's model and provider from its current native configuration. Aurotrone starts the Aurotrone harness thread with exactly that returned pair. Codex persists the harness thread's native selection, and later resumes preserve it because Aurotrone omits model and provider overrides. Aurotrone cannot substitute its outer runtime, model, or fallback. The returned initial pair can differ from the source's last recorded model.
+For a supervised branch, Codex App Server selects the snapshot fork's model and provider from its current native configuration. Max starts the Max harness thread with exactly that returned pair. Codex persists the harness thread's native selection, and later resumes preserve it because Max omits model and provider overrides. Max cannot substitute its outer runtime, model, or fallback. The returned initial pair can differ from the source's last recorded model.
 
 The visible-history mirror keeps at most 200 user or assistant messages, 512 KiB total, and 64 KiB per message. Image inputs become `[Image attachment]`; image data and local paths are not copied.
 
@@ -55,4 +55,4 @@ correlated by `itemId` (the native `call_id`). Raw receipt events carry only pha
 item ID, and type, not arguments or results. An outer code-mode call remains open
 even when its child command items have completed.
 
-See the [Codex harness](https://docs.aurotrone.ai/plugins/codex-harness) and [Codex supervision](https://docs.aurotrone.ai/plugins/codex-supervision) guides.
+See the [Codex harness](https://docs.max.ai/plugins/codex-harness) and [Codex supervision](https://docs.max.ai/plugins/codex-supervision) guides.

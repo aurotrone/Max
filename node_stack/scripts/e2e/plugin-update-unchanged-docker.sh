@@ -10,23 +10,23 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-plugin-update-e2e" AUROTRONE_PLUGIN_UPDATE_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_PLUGIN_UPDATE_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-plugin-update-e2e" MAX_PLUGIN_UPDATE_E2E_IMAGE)"
+SKIP_BUILD="${MAX_PLUGIN_UPDATE_E2E_SKIP_BUILD:-0}"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz plugin-update "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz plugin-update "${MAX_CURRENT_PACKAGE_TGZ:-}")"
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 CORE_UPDATE_CONSENT=1
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
+TARGET_ROOT_DIR="$(cd "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
 context_status=0
-aurotrone_prepare_frozen_target_context "$TARGET_ROOT_DIR" || context_status=$?
+max_prepare_frozen_target_context "$TARGET_ROOT_DIR" || context_status=$?
 case "$context_status" in
   0)
     source_status=0
-    aurotrone_frozen_target_source_has_path \
+    max_frozen_target_source_has_path \
       "$TARGET_ROOT_DIR" scripts/lib/update-compat-contract.mjs || source_status=$?
     case "$source_status" in
       0) ;;
@@ -39,15 +39,15 @@ case "$context_status" in
 esac
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" plugin-update "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "bare" "$SKIP_BUILD"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 plugin-update empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 plugin-update empty)"
 
 echo "Running unchanged plugin update and capability consent smoke..."
 docker_e2e_run_with_harness \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e "AUROTRONE_E2E_CORE_UPDATE_CONSENT=$CORE_UPDATE_CONSENT" \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_E2E_CORE_UPDATE_CONSENT=$CORE_UPDATE_CONSENT" \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   "$IMAGE_NAME" \
   bash -e -c '

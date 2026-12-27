@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 import { format as formatUrl } from "node:url";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   closeQaHttpServer,
   dispatchQaHttpRequest,
@@ -804,9 +804,9 @@ async function buildResponsesPayload(
       ? buildAssistantEvents("")
       : buildAssistantEvents(
           [
-            "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
             QA_SUBAGENT_TERMINAL_METADATA_SENTINEL,
-            "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<END_MAX_INTERNAL_CONTEXT>>>",
           ].join("\n"),
         );
   }
@@ -814,9 +814,9 @@ async function buildResponsesPayload(
     return buildAssistantEvents(
       [
         QA_SUBAGENT_TERMINAL_MARKERS.fallback,
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
         QA_SUBAGENT_TERMINAL_METADATA_SENTINEL,
-        "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<END_MAX_INTERNAL_CONTEXT>>>",
       ].join("\n"),
     );
   }
@@ -1747,12 +1747,12 @@ async function buildResponsesPayload(
     if (
       !taskEvidenceText ||
       (!taskEvidenceText.includes("# Personal task ledger") &&
-        !taskEvidenceText.includes("Task: prepare a local Aurotrone PR readiness note."))
+        !taskEvidenceText.includes("Task: prepare a local Max PR readiness note."))
     ) {
       return buildToolCallEventsWithArgs("read", { path: "PERSONAL_TASK_LEDGER.md" });
     }
     if (
-      taskEvidenceText.includes("Task: prepare a local Aurotrone PR readiness note.") &&
+      taskEvidenceText.includes("Task: prepare a local Max PR readiness note.") &&
       taskEvidenceText.includes("Done: local evidence captured in personal-task-status.txt.")
     ) {
       return buildToolCallEventsWithArgs("write", {

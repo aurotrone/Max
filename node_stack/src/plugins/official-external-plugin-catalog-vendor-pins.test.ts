@@ -18,10 +18,10 @@ describe("official external plugin catalog vendor pins", () => {
     const entry = expectCatalogEntry("telnyx");
 
     expect(entry).toMatchObject({
-      name: "@telnyx/aurotrone-provider",
+      name: "@telnyx/max-provider",
       source: "external",
       kind: "provider",
-      aurotrone: {
+      max: {
         plugin: { id: "telnyx", label: "Telnyx" },
         providers: [
           {
@@ -50,8 +50,8 @@ describe("official external plugin catalog vendor pins", () => {
       },
     });
     expect(resolveOfficialExternalPluginInstall(entry)).toEqual({
-      aurohubSpec: "aurohub:@telnyx/aurotrone-provider@0.2.0",
-      npmSpec: "@telnyx/aurotrone-provider@0.2.0",
+      aurohubSpec: "aurohub:@telnyx/max-provider@0.2.0",
+      npmSpec: "@telnyx/max-provider@0.2.0",
       defaultChoice: "npm",
       expectedIntegrity:
         "sha512-htqOJfPx+TlLWE/nmpdJJVgrg8zDqRIX87smzY3CnKcdJPlx51Rc1kWzarvE+2hvhpm2lzD5sKkxRSIWKz2AaA==",

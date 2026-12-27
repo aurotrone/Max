@@ -1,7 +1,7 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 
 export { collectNestedErrorCandidates };
-export { extractErrorCodeOrErrno } from "@aurotrone/normalization-core/error-coercion";
+export { extractErrorCodeOrErrno } from "@max/normalization-core/error-coercion";
 
 export async function settleWithCleanup<T>(
   operation: Promise<T>,

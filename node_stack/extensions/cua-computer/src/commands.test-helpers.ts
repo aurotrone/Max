@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
+import { createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
 import { onTestFinished, vi } from "vitest";
 import { createCuaComputerProvider } from "./commands.js";
 import { cuaToolResult } from "./cua-driver-contract.test-fixtures.js";
@@ -20,12 +20,12 @@ const geometry = {
 };
 const sessionState = { captureScope: 2, effectiveScope: 1, desktopUnlocked: true };
 
-const CUA_DRIVER_ENDPOINT_ENV = "AUROTRONE_CUA_DRIVER_ENDPOINT";
+const CUA_DRIVER_ENDPOINT_ENV = "MAX_CUA_DRIVER_ENDPOINT";
 
 export const macOsEndpoint = (overrides: Record<string, unknown> = {}): NodeJS.ProcessEnv => ({
   [CUA_DRIVER_ENDPOINT_ENV]: JSON.stringify({
     v: 1,
-    socketPath: "/tmp/aurotrone-cua-test/driver.sock",
+    socketPath: "/tmp/max-cua-test/driver.sock",
     binaryPath: process.execPath,
     ...overrides,
   }),

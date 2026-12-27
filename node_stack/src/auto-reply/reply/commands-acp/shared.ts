@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { AcpRuntimeSessionMode } from "@aurotrone/acp-core/runtime/types";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { AcpRuntimeSessionMode } from "@max/acp-core/runtime/types";
+import type { Result } from "@max/normalization-core/result";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { toAcpRuntimeErrorText, type AcpRuntimeErrorCode } from "../../../acp/runtime/errors.js";
 import { supportsAutomaticThreadBindingSpawn } from "../../../channels/thread-bindings-policy.js";
 import type { AcpSessionRuntimeOptions } from "../../../config/sessions/types.js";
@@ -318,7 +318,7 @@ export function resolveAcpHelpText(): string {
     "/acp sessions",
     "",
     "Notes:",
-    "- /acp spawn harness-id is an ACP runtime harness alias (for example codex), not an Aurotrone agents.entries id.",
+    "- /acp spawn harness-id is an ACP runtime harness alias (for example codex), not an Max agents.entries id.",
     "- Use --bind here to pin the current conversation to the ACP session without creating a child thread.",
     "- /session unbind detaches this conversation without closing its ACP session.",
     "- ACP dispatch of normal thread messages is controlled by acp.dispatch.enabled.",

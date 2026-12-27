@@ -1,11 +1,11 @@
 import type { ServerResponse } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { createEmptyTransportUsage } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { Context, Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { createEmptyTransportUsage } from "max/plugin-sdk/provider-stream-shared";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import eventFixture from "./fixtures/converse-eventstream.json" with { type: "json" };
 import aurorouter from "./index.js";
@@ -196,7 +196,7 @@ async function withFixture(
 }
 
 async function setup(root: string, state: FixtureState, requests: Request[]) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     models: {
       providers: {
         aurorouter: {
@@ -346,7 +346,7 @@ it.each(["foreign", "profile", "format", "capability", "stale", "origin"])(
       const result = await (await f.call()(f.model, context, { apiKey: KEY })).result();
       expect(result.stopReason).toBe("error");
       if (failure === "stale") {
-        expect(result.errorMessage).toContain("check the Aurotrone and AuroRouter clocks");
+        expect(result.errorMessage).toContain("check the Max and AuroRouter clocks");
       }
       expect(f.requests).toHaveLength(0);
     });

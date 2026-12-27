@@ -26,8 +26,8 @@ export function runtimeTarget(triple) {
   return { platform, arch };
 }
 
-export function runtimeFlavor(value = process.env.AUROTRONE_DESKTOP_RUNTIME ?? "jit") {
-  assert.ok(["jit", "aot"].includes(value), "AUROTRONE_DESKTOP_RUNTIME must be jit or aot");
+export function runtimeFlavor(value = process.env.MAX_DESKTOP_RUNTIME ?? "jit") {
+  assert.ok(["jit", "aot"].includes(value), "MAX_DESKTOP_RUNTIME must be jit or aot");
   return value;
 }
 
@@ -41,7 +41,7 @@ export async function stageWindowsRuntime(work, target, pin) {
     return false;
   }
   const download = async (name) => {
-    const url = `https://github.com/aurotrone/bun/releases/download/${encodeURIComponent(pin.tag)}/${encodeURIComponent(name)}`;
+    const url = `https://github.com/max/bun/releases/download/${encodeURIComponent(pin.tag)}/${encodeURIComponent(name)}`;
     const options = { signal: AbortSignal.timeout(300_000) };
     let response = await fetch(url, options);
     if (response.status === 618) {
@@ -64,7 +64,7 @@ export async function stageWindowsRuntime(work, target, pin) {
   const manifestBytes = await download("manifest.json");
   assert.equal(digest(manifestBytes), checksum("manifest.json"), "Bun manifest sha256 mismatch");
   const manifest = JSON.parse(manifestBytes);
-  assert.equal(manifest.repository, "aurotrone/bun", "Bun release repository mismatch");
+  assert.equal(manifest.repository, "max/bun", "Bun release repository mismatch");
   assert.equal(manifest.tag, pin.tag, "Bun release tag mismatch");
   assert.equal(manifest.bun.commit, pin.commit, "Bun release commit mismatch");
   assert.equal(manifest.bun.revision, pin.revision, "Bun release revision mismatch");
@@ -75,7 +75,7 @@ export async function stageWindowsRuntime(work, target, pin) {
   assert.equal(published.arch, target.arch, "Bun release architecture mismatch");
   assert.equal(published.executable.authenticodeSigned, true, "Windows Bun must be Authenticode signed");
   assert.equal(published.executable.testOnly, false, "Test-only Windows Bun cannot be bundled");
-  assert.equal(published.executable.signerSubject, "CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US", "Windows Bun signer mismatch");
+  assert.equal(published.executable.signerSubject, "CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US", "Windows Bun signer mismatch");
   const expected = {
     asset: published.name, sha256: published.sha256, executable: published.executable.path,
     executableSha256: published.executable.sha256,
@@ -97,13 +97,13 @@ export async function stageWindowsRuntime(work, target, pin) {
     if (process.platform === "win32") {
       execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `
         Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $zip = [System.IO.Compression.ZipFile]::OpenRead($env:AUROTRONE_BUN_ARCHIVE)
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($env:MAX_BUN_ARCHIVE)
         try {
-          $entry = $zip.GetEntry($env:AUROTRONE_BUN_EXECUTABLE)
+          $entry = $zip.GetEntry($env:MAX_BUN_EXECUTABLE)
           if ($null -eq $entry) { throw 'Pinned Bun executable is missing' }
-          [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $env:AUROTRONE_BUN_OUTPUT)
+          [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $env:MAX_BUN_OUTPUT)
         } finally { $zip.Dispose() }
-      `], { stdio: "inherit", env: { ...process.env, AUROTRONE_BUN_ARCHIVE: archive, AUROTRONE_BUN_EXECUTABLE: artifact.executable, AUROTRONE_BUN_OUTPUT: executablePath } });
+      `], { stdio: "inherit", env: { ...process.env, MAX_BUN_ARCHIVE: archive, MAX_BUN_EXECUTABLE: artifact.executable, MAX_BUN_OUTPUT: executablePath } });
     } else {
       const output = fs.openSync(executablePath, "wx");
       try {
@@ -129,7 +129,7 @@ export async function stageWindowsRuntime(work, target, pin) {
   return true;
 }
 
-export async function stageRuntime(triple, { runtimeOnly = false, flavor = runtimeFlavor(), artifact = process.env.AUROTRONE_DESKTOP_AOT_ARTIFACT } = {}) {
+export async function stageRuntime(triple, { runtimeOnly = false, flavor = runtimeFlavor(), artifact = process.env.MAX_DESKTOP_AOT_ARTIFACT } = {}) {
   runtimeFlavor(flavor);
   const target = runtimeTarget(triple);
   fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -143,13 +143,13 @@ export async function stageRuntime(triple, { runtimeOnly = false, flavor = runti
       }
       await stageAotRuntime(work, target, artifact, version);
     } else if (target?.platform === "windows") {
-      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/aurotrone-bun.json"), "utf8"));
+      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/max-bun.json"), "utf8"));
       if (!(await stageWindowsRuntime(work, target, pin))) {
         fs.writeFileSync(path.join(work, "manifest.json"), "{}\n");
       }
     } else if (target) {
-      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/aurotrone-bun.json"), "utf8"));
-      execFileSync(path.join(root, "scripts/stage-aurotrone-bun.sh"), [work, target.platform, target.arch], {
+      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/max-bun.json"), "utf8"));
+      execFileSync(path.join(root, "scripts/stage-max-bun.sh"), [work, target.platform, target.arch], {
         cwd: root,
         stdio: "inherit",
       });

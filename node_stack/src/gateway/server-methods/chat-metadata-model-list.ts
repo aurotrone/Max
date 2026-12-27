@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles.js";
 import { resolveAdditionalConfiguredModelRefs } from "../../agents/model-visibility-policy.js";
 import { getPreparedModelRuntimeAuthMaterializations } from "../../agents/prepared-model-runtime-auth.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { CurrentReadAuthority } from "../../shared/current-read-authority.js";
-import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateReadContext } from "../../state/max-state-worker-context.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { listUserProfileAuthLinksAsync } from "../../state/user-model-accounts.js";
 import { captureUserProfileModelAccountLinksAuthority } from "../../state/user-profile-events.js";
@@ -31,7 +31,7 @@ type SharedModelsListRequest = Omit<
 type PreparedModels = Awaited<ReturnType<typeof prepareModelsListResult>>;
 
 type ProviderIdentitySource = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   authStore: AuthProfileStore;
   providerPlugins: ReadonlyMap<string, readonly string[]>;
@@ -210,7 +210,7 @@ export function createChatMetadataModelList(params: {
       }
       if (requesterProfileId && request.params.view !== "provider-config") {
         const authority = captureUserProfileModelAccountLinksAuthority(
-          captureAurotroneStateReadContext().admission,
+          captureMaxStateReadContext().admission,
           requesterProfileId,
         );
         const links = await listUserProfileAuthLinksAsync(requesterProfileId);

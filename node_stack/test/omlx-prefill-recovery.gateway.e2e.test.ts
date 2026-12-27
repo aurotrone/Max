@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { connectRestartClient, restartEnv } from "./gateway-restart.test-support.js";
 import { isCompactionSummaryRequest } from "./helpers/compaction-summary-request.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -58,7 +58,7 @@ function writeChatCompletion(response: ServerResponse, text: string) {
   );
 }
 
-function createConfig(baseUrl: string): AurotroneConfig {
+function createConfig(baseUrl: string): MaxConfig {
   return {
     update: { checkOnStart: false },
     browser: { enabled: false },
@@ -72,7 +72,7 @@ function createConfig(baseUrl: string): AurotroneConfig {
         modelPolicy: { allow: [modelRef] },
         models: {
           [modelRef]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         },
@@ -166,11 +166,11 @@ it("compacts and retries a real Gateway turn after an oMLX HTTP 400 prefill reje
         });
       }),
   });
-  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
+  let instance: Awaited<ReturnType<typeof createMaxTestInstance>> | undefined;
   let client: Awaited<ReturnType<typeof connectRestartClient>> | undefined;
   await runQaGatewayFixture(
     async () => {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "omlx-prefill-recovery",
         signal,
         config: createConfig(`http://127.0.0.1:${provider.claim.port}/v1`),

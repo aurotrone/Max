@@ -19,7 +19,7 @@ mkdirSync(directory);
 for (const name of ["home", "workspace"]) {
   mkdirSync(path.join(directory, name));
 }
-const configPath = path.join(directory, "aurotrone.json");
+const configPath = path.join(directory, "max.json");
 const port = await getFreePort();
 const config = {
   ...BASE_GATEWAY_BENCH_CONFIG,
@@ -37,8 +37,8 @@ writeFileSync(configPath, JSON.stringify(config));
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: directory,
+    MAX_SKIP_CHANNELS: "1",
     ...(process.env.SQLMEASURE_OUT ? { SQLMEASURE_OUT: process.env.SQLMEASURE_OUT } : {}),
     ...(process.env.NODE_OPTIONS ? { NODE_OPTIONS: process.env.NODE_OPTIONS } : {}),
   },
@@ -54,7 +54,7 @@ const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
 const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
 const { stageSessionPendingInput } =
   await import("../../src/config/sessions/session-accessor.pending-inputs.js");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:pending-read-bench",
@@ -75,7 +75,7 @@ const receipt = await stageSessionPendingInput(scope, {
 assert(receipt);
 receipt.finish("interrupted", "failed");
 await receipt.settled?.();
-await closeAurotroneAgentDatabasesAsync();
+await closeMaxAgentDatabasesAsync();
 clearRuntimeConfigSnapshot();
 phase("boot");
 const { startGatewayServer } = await import("../../src/gateway/server.js");
@@ -85,7 +85,7 @@ const ready = Promise.withResolvers<void>();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-pending-read",

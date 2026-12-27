@@ -6,7 +6,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import * as cronLifecycle from "../cron/service/ops-lifecycle.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { startGatewayServer } from "./server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -14,17 +14,17 @@ import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2
 it("applies agent creation after detached cron startup with CLI service facts", async ({
   signal,
 }) => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "config-service-context",
     env: {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "0",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "0",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   const claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
@@ -51,7 +51,7 @@ it("applies agent creation after detached cron startup with CLI service facts", 
             root: path.join(state.home, "global-installation"),
             version: "2026.7.1",
             cliVersion: "2026.10.9",
-            databasePath: path.join(state.home, "global-state", "aurotrone.sqlite"),
+            databasePath: path.join(state.home, "global-state", "max.sqlite"),
           },
         },
         async () => {

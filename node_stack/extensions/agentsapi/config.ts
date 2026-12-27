@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import type { AgentToolParam, EnvironmentParam } from "openai/resources/beta/agents/agents";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
 import { z } from "zod";
 
 const DEFAULT_NATIVE_TOOLS = [
@@ -40,7 +40,7 @@ export const agentsApiConfigSchema = z.strictObject({
   executorController: z
     .never({
       error:
-        "Agents API executorController is no longer supported. Retire controlled sessions with the previous Aurotrone version and original controller plugin, then remove executorController and configure an external executor lifecycle owner before upgrading.",
+        "Agents API executorController is no longer supported. Retire controlled sessions with the previous Max version and original controller plugin, then remove executorController and configure an external executor lifecycle owner before upgrading.",
     })
     .optional(),
   openai_host: z
@@ -126,7 +126,7 @@ export function requireAgentsApiSessionFingerprint({
   const fingerprint = createHash("sha256").update(JSON.stringify(identity)).digest("hex");
   if (existingFingerprint && existingFingerprint !== fingerprint) {
     throw new Error(
-      "Agents API model, environment, MCP, web-search, or forwarding policy changed; reset the Aurotrone session before continuing",
+      "Agents API model, environment, MCP, web-search, or forwarding policy changed; reset the Max session before continuing",
     );
   }
   return fingerprint;

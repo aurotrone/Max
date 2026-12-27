@@ -57,17 +57,17 @@ it.each([
   const output = tempDirs.make("diagnostic-preload-ipc-");
   await writeFile(
     path.join(output, "team-shape-summary.json"),
-    JSON.stringify({ format: "aurotrone-team-shape-v1" }),
+    JSON.stringify({ format: "max-team-shape-v1" }),
   );
   const preload = new URL(preloadUrl(name));
   if (name === "owned-directory-load-counts-preload.mjs") {
     preload.searchParams.set("output", path.join(output, "counts.json"));
   }
   const { closed, stderr } = childWithPreload(preload.href, "process.send({ ready: true });", {
-    AUROTRONE_STATE_DIR: output,
-    AUROTRONE_PLUGIN_BOOT_OUTPUT: output,
-    AUROTRONE_DELETE_PHASE_OUTPUT: output,
-    AUROTRONE_BENCH_OPERATOR_MODEL_POLICY_COUNTS: "1",
+    MAX_STATE_DIR: output,
+    MAX_PLUGIN_BOOT_OUTPUT: output,
+    MAX_DELETE_PHASE_OUTPUT: output,
+    MAX_BENCH_OPERATOR_MODEL_POLICY_COUNTS: "1",
   });
   expect(await closed, stderr()).toEqual([0, null]);
 });
@@ -80,7 +80,7 @@ it("handles census start/stop before releasing the host's last resource", async 
     process.stdin.resume();
     process.on("message", (message) => {
       if (message.action === "start") {
-        const census = globalThis[Symbol.for("aurotrone.frame-census")];
+        const census = globalThis[Symbol.for("max.frame-census")];
         census.end(census.begin("synthetic-event"));
       }
       process.send({ handled: message.action });
@@ -106,8 +106,8 @@ it("handles census start/stop before releasing the host's last resource", async 
 it.each([
   {
     name: "plugin-preparation-boot-preload.mjs",
-    command: { channel: "aurotrone.plugin-preparation-boot", action: "sample" },
-    expected: { channel: "aurotrone.plugin-preparation-boot" },
+    command: { channel: "max.plugin-preparation-boot", action: "sample" },
+    expected: { channel: "max.plugin-preparation-boot" },
   },
   {
     name: "approval-replay-burst-probe.mjs",
@@ -125,7 +125,7 @@ it.each([
     process.once("message", () => process.stdin.destroy());
     process.send({ ready: true });
   `,
-      { AUROTRONE_PLUGIN_BOOT_OUTPUT: output },
+      { MAX_PLUGIN_BOOT_OUTPUT: output },
     );
     await once(child, "message");
     const received = once(child, "message");

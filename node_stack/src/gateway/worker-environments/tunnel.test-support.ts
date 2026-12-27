@@ -61,11 +61,11 @@ function rsyncReceiverInvocation(argv: readonly string[]) {
   const [workspace] = JSON.parse(context) as [string, string, string];
   const target =
     mode === "git-pack"
-      ? path.join(workspace, ".aurotrone-base.pack")
+      ? path.join(workspace, ".max-base.pack")
       : mode === "accepted-next"
         ? path.join(
             path.dirname(workspace),
-            `.aurotrone-accepted-${createHash("sha256").update(workspace).digest("hex")}-${nonce}`,
+            `.max-accepted-${createHash("sha256").update(workspace).digest("hex")}-${nonce}`,
             "next",
           )
         : workspace;
@@ -91,10 +91,10 @@ export async function prepareLocalWorkspaceRsyncBoundary(
   }
   const receiverEntry = path.join(remoteHome, invocation.receiverEntryPath);
   await prepareLocalWorkspaceRsyncReceiver(receiverEntry);
-  const fakeSsh = path.join(remoteHome, ".aurotrone-test-ssh");
+  const fakeSsh = path.join(remoteHome, ".max-test-ssh");
   await fs.writeFile(
     fakeSsh,
-    '#!/bin/sh\nset -eu\nwhile [ "$#" -gt 0 ]; do\n  case "$1" in -l|-p) shift 2 ;; -*) shift ;; *) shift; break ;; esac\ndone\ncd "$HOME"\nif [ -n "${AUROTRONE_TEST_RECEIVER_PATH:-}" ]; then PATH=$AUROTRONE_TEST_RECEIVER_PATH; export PATH; fi\nexec sh -c "$*"\n',
+    '#!/bin/sh\nset -eu\nwhile [ "$#" -gt 0 ]; do\n  case "$1" in -l|-p) shift 2 ;; -*) shift ;; *) shift; break ;; esac\ndone\ncd "$HOME"\nif [ -n "${MAX_TEST_RECEIVER_PATH:-}" ]; then PATH=$MAX_TEST_RECEIVER_PATH; export PATH; fi\nexec sh -c "$*"\n',
     { mode: 0o755 },
   );
   const localArgv = [...argv];
@@ -136,7 +136,7 @@ export function workspaceSetup(
 ) {
   const remoteWorkspaceDir = path.posix.join(
     canonicalHome,
-    ".aurotrone-worker/workspaces",
+    ".max-worker/workspaces",
     stableWorkerPathComponent(environmentId, 16),
     stableWorkerPathComponent(sessionId, 32),
     String(generation),
@@ -144,7 +144,7 @@ export function workspaceSetup(
   return {
     remoteWorkspaceDir,
     stdout: `${JSON.stringify({
-      tag: "aurotrone-workspace-setup-v1",
+      tag: "max-workspace-setup-v1",
       canonicalHome,
       canonicalWorkspace: remoteWorkspaceDir,
     })}\n`,

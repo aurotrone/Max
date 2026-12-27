@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { listNodeTestConfigFiles } from "../../scripts/lib/ci-node-test-inventory.mts";
 import * as inventories from "../../scripts/lib/ci-node-test-inventory.mts";
@@ -152,9 +152,9 @@ describe("CI runtime job inventory", () => {
   });
 
   it.each([
-    { AUROTRONE_VITEST_INCLUDE_FILE: "opaque-includes.json" },
-    { AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "opaque-post-includes.json" },
-    { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: '["--config","unknown.config.ts"]' },
+    { MAX_VITEST_INCLUDE_FILE: "opaque-includes.json" },
+    { MAX_VITEST_POST_SHARD_INCLUDE_FILE: "opaque-post-includes.json" },
+    { MAX_NODE_TEST_VITEST_ARGS_JSON: '["--config","unknown.config.ts"]' },
   ])("keeps opaque accounting unknown despite a complete inventory: %j", (env) => {
     const execution = { configs: [timerConfig] };
     const planner = vi.spyOn(testProjects, "buildVitestRunPlans");
@@ -236,11 +236,11 @@ describe("CI runtime job inventory", () => {
     expect(filterCiTestRuntimeSelections(selections, {})).toBe(selections);
     for (const runtime of ["node", "bun"] as const) {
       expect(
-        filterCiTestRuntimeSelections(selections, { AUROTRONE_CI_TEST_RUNTIME: runtime }),
+        filterCiTestRuntimeSelections(selections, { MAX_CI_TEST_RUNTIME: runtime }),
       ).toEqual([{ runtime }]);
     }
     expect(() =>
-      filterCiTestRuntimeSelections(selections, { AUROTRONE_CI_TEST_RUNTIME: "other" }),
+      filterCiTestRuntimeSelections(selections, { MAX_CI_TEST_RUNTIME: "other" }),
     ).toThrow("expected node or bun");
   });
 });

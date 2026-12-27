@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeCatalogTimestamp } from "../../packages/gateway-protocol/src/public-session-catalog.js";
 import type {
   SessionCatalogHost,
@@ -9,7 +9,7 @@ import type {
 } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
 import { resolveSessionAgentIdsStrict } from "../agents/agent-scope.js";
 import { allowsProcessHomeSessionScan } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { truncateUtf16Safe } from "../utils.js";
 import type { PluginRegistry } from "./registry-types.js";
 
@@ -50,7 +50,7 @@ export type PluginServiceExportCatalog = {
 export type PluginServiceCatalogExports = { listCatalogs(): PluginServiceExportCatalog[] };
 
 function readAllowedIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   path: readonly string[],
 ): Set<string> {
@@ -103,7 +103,7 @@ export function createPluginServiceCatalogExports(params: {
   registry: Pick<PluginRegistry, "sessionCatalogs">;
   signal: AbortSignal;
   assertActive(): void;
-  getConfig(): AurotroneConfig | undefined;
+  getConfig(): MaxConfig | undefined;
 }): PluginServiceCatalogExports {
   const configPath = [...params.configPath];
   let currentGrant: symbol;

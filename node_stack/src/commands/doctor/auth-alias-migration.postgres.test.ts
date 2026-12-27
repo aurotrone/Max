@@ -11,7 +11,7 @@ import {
 } from "../../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { loadConfig } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   installDatabaseProcessRole,
   withEngineStoreAdmission,
@@ -22,8 +22,8 @@ import {
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as databaseBackup from "../../snapshot/database-backup.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   collectOpenAICodexAuthProfileStoreIdMap,
   maybeRepairLegacyAuthProfileStores,
@@ -43,9 +43,9 @@ describe.skipIf(!mixedAgentConnection).each(["shared-state", "agent"] as const)(
       const agentDir =
         kind === "agent" ? path.join(fixture.root, "agents", "worker", "agent") : undefined;
       const database = withEngineStoreAdmission(() =>
-        agentDir ? openAurotroneAgentDatabase({ agentId: "worker" }) : openAurotroneStateDatabase(),
+        agentDir ? openMaxAgentDatabase({ agentId: "worker" }) : openMaxStateDatabase(),
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...loadConfig(),
         plugins: { enabled: false },
         auth: {

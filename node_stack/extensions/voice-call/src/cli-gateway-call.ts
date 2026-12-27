@@ -1,17 +1,17 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   callGatewayFromCli,
   isGatewayClientRequestError,
   isGatewayTransportError,
   redactSensitiveUrlLikeString,
-} from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/gateway-runtime";
 import {
   addTimerTimeoutGraceMs,
   clampTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CallBrief } from "./call-brief.js";
 import { writeCliJson } from "./cli-command-io.js";
 import type { VoiceCallConfig } from "./config.js";
@@ -48,21 +48,21 @@ function gatewayOperationalError(err: unknown): Error {
   const message = formatErrorMessage(err);
   const detail = (() => {
     if (isGatewayClientRequestError(err)) {
-      return `Gateway responded but voicecall failed: ${message}\nThe running Gateway owns the voice-call runtime; check \`aurotrone gateway status\` or restart it.`;
+      return `Gateway responded but voicecall failed: ${message}\nThe running Gateway owns the voice-call runtime; check \`max gateway status\` or restart it.`;
     }
     if (isGatewayCredentialFailure(err)) {
-      return `Gateway requires credentials: ${message}\nConfigure gateway.auth or pair this device with \`aurotrone devices approve --latest\`.`;
+      return `Gateway requires credentials: ${message}\nConfigure gateway.auth or pair this device with \`max devices approve --latest\`.`;
     }
     if (isGatewayTransportError(err)) {
       const url = err.connectionDetails.url;
       if (err.kind === "timeout") {
         const timeout =
           err.timeoutMs === undefined ? "the configured timeout" : `${err.timeoutMs}ms`;
-        return `Gateway at ${url} did not answer within ${timeout}: ${message}\nIt may be starting or wedged; check \`aurotrone gateway status\`.`;
+        return `Gateway at ${url} did not answer within ${timeout}: ${message}\nIt may be starting or wedged; check \`max gateway status\`.`;
       }
-      return `Gateway connection at ${url} failed: ${message}\nCheck gateway.auth and \`aurotrone gateway status\`, then retry.`;
+      return `Gateway connection at ${url} failed: ${message}\nCheck gateway.auth and \`max gateway status\`, then retry.`;
     }
-    return `Gateway voicecall request failed: ${message}\nCheck \`aurotrone gateway status\`, then retry.`;
+    return `Gateway voicecall request failed: ${message}\nCheck \`max gateway status\`, then retry.`;
   })();
   return new Error(redactSensitiveUrlLikeString(detail));
 }
@@ -187,7 +187,7 @@ async function ensureStandaloneRuntime(params: {
   } catch (err) {
     if (err instanceof Error && "code" in err && err.code === "EADDRINUSE") {
       throw new Error(
-        `Voice-call webhook port ${params.config.serve.port} is already in use. A running Gateway probably already serves it; operational commands route through that Gateway. Check \`aurotrone gateway status\` and retry.`,
+        `Voice-call webhook port ${params.config.serve.port} is already in use. A running Gateway probably already serves it; operational commands route through that Gateway. Check \`max gateway status\` and retry.`,
         { cause: err },
       );
     }

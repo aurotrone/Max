@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import { closeCodexStartupClientBestEffort } from "./attempt-client-cleanup.js";
 import {
   isCodexAppServerLiveThreadBackgroundOnly,

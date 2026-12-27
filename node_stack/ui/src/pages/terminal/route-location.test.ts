@@ -21,8 +21,8 @@ describe("terminal route location", () => {
   it("reads the shared catalog query grammar", () => {
     expect(
       resolveTerminalRouteLocation(
-        { pathname: "/aurotrone/terminal", search: catalogSessionSearch(catalog), hash: "" },
-        "/aurotrone",
+        { pathname: "/max/terminal", search: catalogSessionSearch(catalog), hash: "" },
+        "/max",
       ),
     ).toEqual({ catalog });
   });
@@ -41,11 +41,11 @@ describe("terminal route location", () => {
     expect(
       resolveTerminalRouteLocation(
         {
-          pathname: "/aurotrone/terminal",
-          search: `?${new URLSearchParams({ [INTERNAL_TERMINAL_PATH_PARAM]: "/aurotrone/terminal/pty-1" })}`,
+          pathname: "/max/terminal",
+          search: `?${new URLSearchParams({ [INTERNAL_TERMINAL_PATH_PARAM]: "/max/terminal/pty-1" })}`,
           hash: "",
         },
-        "/aurotrone",
+        "/max",
       ),
     ).toEqual({ sessionId: "pty-1" });
   });

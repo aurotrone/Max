@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   cancelProviderLoginFlow,
   decideProviderLoginSessionAdoption,
@@ -12,16 +12,16 @@ import {
   releaseProviderLoginFlow,
   reserveProviderLoginFlow,
   runProviderChannelLoginFlow,
-} from "aurotrone/plugin-sdk/provider-auth-login-flow-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/provider-auth-login-flow-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger } from "max/plugin-sdk/runtime-env";
 import {
   prepareSessionEntryPatch,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeHtml } from "max/plugin-sdk/text-utility-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import type { TelegramCommandDispatch } from "./bot-native-command-dispatch.js";
 import { buildTelegramRoutingTarget } from "./bot/helpers.js";

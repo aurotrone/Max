@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 /* oxlint-disable typescript/unbound-method -- assertions inspect vi.fn-backed object methods, not unbound class methods. */
 import { expect, it, vi } from "vitest";
 import type { CodexThreadListParams } from "./app-server/protocol.js";
@@ -20,7 +20,7 @@ import {
   withEnvAsync,
   createCodexTestBindingStore,
   CODEX_LOCAL_SESSION_HOST_ID,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./session-catalog.test-helpers.js";
 
 async function expectArchiveBlocked(
@@ -99,7 +99,7 @@ it("pins one App Server connection while archive configuration changes live", as
         appServer: { command: "codex-archive-b", homeScope: "agent" },
         supervision: { enabled: false },
       };
-      runtimeConfig = { agents: { defaults: { workspace: "/workspace/b" } } } as AurotroneConfig;
+      runtimeConfig = { agents: { defaults: { workspace: "/workspace/b" } } } as MaxConfig;
       return { thread: idleThread({ source: "cli" }) };
     },
     "thread/list": (params) => ({
@@ -153,8 +153,8 @@ it("refuses archive when current membership contains only another thread", async
 });
 
 it.each([
-  ["owned parent", "thread-1", "attached to an Aurotrone session"],
-  ["owned archived descendant", "descendant", "spawned descendant is owned by an Aurotrone session"],
+  ["owned parent", "thread-1", "attached to an Max session"],
+  ["owned archived descendant", "descendant", "spawned descendant is owned by an Max session"],
   ["active archived descendant", undefined, "Codex session is active in this App Server"],
 ] as const)("rejects archive of an %s", async (_name, ownedThread, error) => {
   const bindingStore = ownedThread

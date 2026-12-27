@@ -41,12 +41,12 @@ it.each([
     };
     const reply = {
       role: "assistant",
-      api: "aurotrone-transcript",
-      provider: "aurotrone",
+      api: "max-transcript",
+      provider: "max",
       model: "delivery-mirror",
       stopReason: "stop",
       content: [{ type: "text", text: "Synthetic audit complete: three checks passed." }],
-      __aurotrone: { id: "source-reply", seq: 2, runId },
+      __max: { id: "source-reply", seq: 2, runId },
     };
     const stale = createDeferred<ChatHistoryResult>();
     const readStarted = createDeferred();

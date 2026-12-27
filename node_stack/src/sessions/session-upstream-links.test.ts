@@ -12,12 +12,12 @@ import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
 import { withPluginRuntimePluginScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import {
   observeMainThreadSql,
   expectNoMainThreadSql as withoutHostSql,
@@ -65,14 +65,14 @@ function linkInput(
 }
 
 function createDatabaseOptions() {
-  const stateDir = makeTempDir(tempDirs, "aurotrone-session-upstream-links-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = makeTempDir(tempDirs, "max-session-upstream-links-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   setRuntimeConfigSnapshot({}, {});
-  return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  return { env: { ...process.env, MAX_STATE_DIR: stateDir } };
 }
 
 function readLink(sessionKey = key) {
-  return readInDatabase(openAurotroneStateDatabase(database).db, sessionKey, "main");
+  return readInDatabase(openMaxStateDatabase(database).db, sessionKey, "main");
 }
 function watch(targetSessionKey = key, watcherSessionKey = "agent:main:main") {
   return registerSessionStateWatch({ watcherSessionKey, targetSessionKey }, database);
@@ -104,8 +104,8 @@ beforeEach(() => {
 afterEach(async () => {
   vi.restoreAllMocks();
   resetSystemEventsForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -117,7 +117,7 @@ afterAll(() => {
 describe("session upstream links", () => {
   it("reuses only the admitted exact link and observes mutation and snapshot boundaries", () => {
     upsertLink();
-    const { db: connection, path: databasePath } = openAurotroneStateDatabase(database);
+    const { db: connection, path: databasePath } = openMaxStateDatabase(database);
     const db = requireNativeSqliteDatabase(connection);
     const read = (sessionKey = key, agentId = "main") =>
       runSqliteReadOperationSync(db, () => readInDatabase(db, sessionKey, agentId));
@@ -321,7 +321,7 @@ describe("session upstream links", () => {
     const source = (await prepareLink(reader, key, "main"))!;
     const child = { ...source, sessionKey: "agent:main:adopted:child" };
     const sourceCurrent = {
-      context: captureAurotroneStateWorkerContext(database),
+      context: captureMaxStateWorkerContext(database),
       expected: source,
       withCurrent: <T>(run: () => T) => run(),
     };
@@ -353,7 +353,7 @@ describe("session upstream links", () => {
       } else {
         upsertLink();
       }
-      const requests = vi.spyOn(stateWorker, "executeAurotroneStateWorker");
+      const requests = vi.spyOn(stateWorker, "executeMaxStateWorker");
       const listRequests = () =>
         requests.mock.calls.filter(([, command]) => command.type === "sessionUpstream.listWatched");
       expect([...(await listWatched(database))]).toEqual([]);
@@ -427,7 +427,7 @@ describe("session upstream links", () => {
     ).toBe(true);
     expect(await watch(ambiguous)).toBe(true);
 
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await withoutHostSql(async () => {
       const watched = await listWatched(database);
       expect(watched.size).toBe(1);
@@ -478,12 +478,12 @@ describe("session upstream links", () => {
       expect([...(await listWatched(database))]).toEqual([]);
       hostSql.expectIdle();
       expect(
-        existsSync(path.join(database.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite")),
+        existsSync(path.join(database.env.MAX_STATE_DIR, "state", "max.sqlite")),
       ).toBe(true);
       expect([
         ...(await listWatched({
           ...database,
-          path: database.env.AUROTRONE_STATE_DIR,
+          path: database.env.MAX_STATE_DIR,
         })),
       ]).toEqual([]);
       hostSql.expectIdle();

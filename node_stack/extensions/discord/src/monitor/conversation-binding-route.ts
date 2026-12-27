@@ -1,18 +1,18 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ConversationBindingInspection } from "max/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   inspectRuntimeConversationBindingRoute,
   resolveConfiguredBindingRoute,
   type resolveRuntimeConversationBindingRoute,
   type RuntimeConversationBindingRouteResult,
   resolveRuntimeConversationBindingRouteAsync,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/conversation-binding-runtime";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { shouldIgnoreStaleDiscordRouteBinding } from "./route-resolution.js";
 
 type DiscordConversationBindingRouteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolveRoute: NonNullable<
     Parameters<typeof resolveRuntimeConversationBindingRoute>[0]["resolveRoute"]
   >;

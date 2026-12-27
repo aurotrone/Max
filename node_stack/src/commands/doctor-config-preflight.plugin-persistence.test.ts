@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { discoverConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as migrationCheckpoint from "../infra/startup-migration-checkpoint.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import {
@@ -22,9 +22,9 @@ import {
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createConfigPreflightSnapshotReader } from "./config-preflight-snapshot.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { createDoctorPluginMetadataSnapshotScope } from "./doctor/shared/plugin-metadata-snapshot-scope.js";
@@ -48,7 +48,7 @@ const pluginIds = (plugins: { id: string }[]) =>
     .toSorted();
 const fixtureIds = ["preflight-alpha", "preflight-beta"];
 const pluginRoot = (workspace: string, id: string) =>
-  path.join(workspace, ".aurotrone/extensions", id);
+  path.join(workspace, ".max/extensions", id);
 const metadata = (names: string[], version: string) => ({
   registrySource: "derived",
   plugins: expect.arrayContaining(
@@ -62,13 +62,13 @@ const expectNotPersisted = () => {
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 const snapshotVersion = (snapshot: PluginMetadataSnapshot | undefined, name = "fixture") =>
   snapshot?.plugins.find((p) => p.id === `preflight-${name}`)?.version;
-const discover = (config: AurotroneConfig, workspaceDir?: string) =>
+const discover = (config: MaxConfig, workspaceDir?: string) =>
   discoverConfigWidePluginManifestRegistry({ config, env: process.env, workspaceDir });
 
 async function withPreflightPluginFixture(
   run: (
     writeVersion: (version: string) => Promise<void>,
-    config: AurotroneConfig,
+    config: MaxConfig,
     workspaces: Record<string, string>,
   ) => Promise<void>,
   workspaceNames: string[] = [],
@@ -76,7 +76,7 @@ async function withPreflightPluginFixture(
   await withDoctorConfigPreflightHome(async (home) => {
     const bundledRoot = path.join(home, "bundled");
     await fs.mkdir(bundledRoot, { recursive: true });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
     const workspaces = Object.fromEntries(
       workspaceNames.map((name) => [name, path.join(home, name)]),
     );
@@ -95,9 +95,9 @@ async function withPreflightPluginFixture(
         await writeJson(path.join(root, "package.json"), {
           name: id,
           version,
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         });
-        await writeJson(path.join(root, "aurotrone.plugin.json"), {
+        await writeJson(path.join(root, "max.plugin.json"), {
           id,
           version,
           configSchema: { type: "object", properties: { label: { type: "string" } } },
@@ -105,7 +105,7 @@ async function withPreflightPluginFixture(
       }
     };
     await writeVersion("1.0.0");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       meta: { migrations: { webhookListeners: true } },
       plugins: { allow: plugins.map(({ id }) => id) },
     };
@@ -124,8 +124,8 @@ async function withPreflightPluginFixture(
     } else {
       config.plugins!.load = { paths: plugins.map(({ root }) => root) };
     }
-    await writeAurotroneConfig(home, config);
-    openAurotroneStateDatabase({ env: process.env });
+    await writeMaxConfig(home, config);
+    openMaxStateDatabase({ env: process.env });
     await run(writeVersion, config, workspaces);
   });
 }
@@ -135,7 +135,7 @@ const readPluginPreflight = async () => {
   return snapshots.read(metadataReadOptions);
 };
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it("admits validated derived metadata while the startup writer lease is unavailable", async () => {
   await withPreflightPluginFixture(async () => {
@@ -229,7 +229,7 @@ it.each(["secondary-schema", "duplicate-owner"])(
         } else {
           const manifestPath = path.join(
             pluginRoot(workspaces.beta!, "preflight-beta"),
-            "aurotrone.plugin.json",
+            "max.plugin.json",
           );
           const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
           await writeJson(manifestPath, { ...manifest, id: "preflight-alpha" });

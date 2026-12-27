@@ -97,9 +97,9 @@ const legacyConfig = {
 afterEach(() => vi.unstubAllEnvs());
 
 it("closes the temporary schema window without reloading modules", () => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   expect(SignalConfigSchema.safeParse(legacyConfig).success).toBe(true);
 
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "0");
   expect(SignalConfigSchema.safeParse(legacyConfig).success).toBe(false);
 });

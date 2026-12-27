@@ -44,11 +44,11 @@ suite.define(() => {
           return context.gateway.snapshot.client === original && original?.connected === true;
         }, requester);
       const rfb = await installScriptedRfbServer(page);
-      const panel = page.locator("aurotrone-desktop-panel");
+      const panel = page.locator("max-desktop-panel");
       const open = () =>
         page.evaluate((target) => {
           window.dispatchEvent(
-            new CustomEvent("aurotrone:desktop-toggle", {
+            new CustomEvent("max:desktop-toggle", {
               detail: { open: true, environmentId: target },
             }),
           );

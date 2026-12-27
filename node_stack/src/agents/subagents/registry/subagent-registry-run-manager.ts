@@ -5,8 +5,8 @@ import {
 import { throwIfSettledRejected } from "../../../infra/error-graph-internal.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { retireExecYieldWake } from "../../bash-process-registry.js";
 import { subagentTerminalTransition } from "../completion/subagent-terminal-transition.js";
 import { clearPublishedSwarmCollectorOutput } from "../swarm/swarm-collector.js";
@@ -91,7 +91,7 @@ class SubagentRunManager extends SubagentLaunchManager {
     sessionLifecycleRevision?: string;
     suppressTaskDelivery?: boolean;
     assertCurrent?: () => void;
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
   }): Promise<SubagentRunRecord["killIntent"]> => {
     const runId = claimParams.runId.trim();
     const claim = {
@@ -102,7 +102,7 @@ class SubagentRunManager extends SubagentLaunchManager {
       sessionLifecycleRevision: claimParams.sessionLifecycleRevision?.trim() || undefined,
       suppressTaskDelivery: claimParams.suppressTaskDelivery === true ? true : undefined,
     };
-    const context = claimParams.context ?? captureAurotroneStateWorkerContext();
+    const context = claimParams.context ?? captureMaxStateWorkerContext();
     const assertClaimCurrent = () => {
       claimParams.assertCurrent?.();
       if (!isAgentEventLifecycleGenerationCurrent(claim.lifecycleGeneration)) {
@@ -140,7 +140,7 @@ class SubagentRunManager extends SubagentLaunchManager {
     expected: SubagentRunRecord;
     claim: NonNullable<SubagentRunRecord["killIntent"]>;
     assertCurrent?: () => void;
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
   }): Promise<boolean> => {
     const runId = releaseParams.runId.trim();
     return mutateSubagentRuns(
@@ -181,7 +181,7 @@ class SubagentRunManager extends SubagentLaunchManager {
     assertCurrent?: () => void;
     assertPublicationCurrent?: () => void;
     onPublished?: (count: number) => void;
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
   }): Promise<number> => {
     const runIds = new Set<string>();
     if (typeof markParams.runId === "string" && markParams.runId.trim()) {
@@ -200,7 +200,7 @@ class SubagentRunManager extends SubagentLaunchManager {
       return 0;
     }
 
-    const context = markParams.context ?? captureAurotroneStateWorkerContext();
+    const context = markParams.context ?? captureMaxStateWorkerContext();
     const lifecycleGeneration = getAgentEventLifecycleGeneration();
     const selected = new Map(
       [...runIds].flatMap((id) => {

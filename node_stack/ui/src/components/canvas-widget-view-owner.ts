@@ -3,10 +3,10 @@ import {
   GatewayProtocolRequestTimeoutError,
   resolveSafeTimeoutDelayMs,
   type GatewaySessionMessageSubscription,
-} from "@aurotrone/gateway-client/browser";
-import type { CanvasDocumentViewResult } from "@aurotrone/gateway-protocol";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/gateway-client/browser";
+import type { CanvasDocumentViewResult } from "@max/gateway-protocol";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { ApplicationContext } from "../app/context.ts";
 import { hasOperatorReadAccess, hasOperatorSelfReadAccess } from "../app/operator-access.ts";
 import { getCanvasWidgetFrameConnectionGeneration } from "../lib/chat/canvas-widget-frame-generation.ts";
@@ -565,10 +565,10 @@ export function createCanvasWidget(
       return;
     }
     postWidgetTheme(frame, sandboxOrigin);
-    const hostState = { type: "aurotrone:widget-chat-host", measure: reportedHeight !== undefined };
+    const hostState = { type: "max:widget-chat-host", measure: reportedHeight !== undefined };
     frame.contentWindow?.postMessage(hostState, sandboxOrigin);
     frame.contentWindow?.postMessage(
-      { type: "aurotrone:widget-board-host", nonce: scrollNonce },
+      { type: "max:widget-board-host", nonce: scrollNonce },
       sandboxOrigin,
     );
   }
@@ -594,7 +594,7 @@ export function createCanvasWidget(
     host.handleMessage(event);
     const data = asOptionalRecord(event.data);
     if (
-      data?.type === "aurotrone:widget-scroll" &&
+      data?.type === "max:widget-scroll" &&
       scrollNonce &&
       data.nonce === scrollNonce &&
       typeof data.deltaY === "number" &&
@@ -606,7 +606,7 @@ export function createCanvasWidget(
       );
       return;
     }
-    if (data?.type === "aurotrone:widget-runtime-error") {
+    if (data?.type === "max:widget-runtime-error") {
       if (!props.presentationActive || !props.sessionKey || typeof data.message !== "string") {
         return;
       }
@@ -661,7 +661,7 @@ export function createCanvasWidget(
       return;
     }
     if (
-      data?.type === "aurotrone:widget-size" &&
+      data?.type === "max:widget-size" &&
       typeof data.height === "number" &&
       Number.isFinite(data.height) &&
       data.height > 0
@@ -669,11 +669,11 @@ export function createCanvasWidget(
       reportHeight(Math.min(8000, Math.max(48, Math.trunc(data.height))));
       notify();
     }
-    if (data?.type === "aurotrone:widget-bridge-ready") {
+    if (data?.type === "max:widget-bridge-ready") {
       postHostState();
     }
-    if (data?.type !== "aurotrone:widget-prompt-offer") {
-      if (data?.type === "aurotrone:widget-bridge-port-offer") {
+    if (data?.type !== "max:widget-prompt-offer") {
+      if (data?.type === "max:widget-bridge-port-offer") {
         event.ports[0]?.close();
       }
       return;
@@ -695,7 +695,7 @@ export function createCanvasWidget(
         return;
       }
       const payload = asOptionalRecord(message.data);
-      if (payload?.type === "aurotrone:widget-prompt") {
+      if (payload?.type === "max:widget-prompt") {
         void dispatchWidgetPrompt(
           host.frame,
           payload.prompt,
@@ -706,7 +706,7 @@ export function createCanvasWidget(
       }
     });
     port.start();
-    port.postMessage({ type: "aurotrone:widget-prompt-host-ready" });
+    port.postMessage({ type: "max:widget-prompt-host-ready" });
   };
   return {
     state,

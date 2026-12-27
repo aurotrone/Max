@@ -15,7 +15,7 @@ export default {
         throw new Error("Voice Call fixture is bridge-only");
       },
       createBridge(request) {
-        append(process.env.AUROTRONE_QA_VOICE_BRIDGE_CALLS_PATH, {
+        append(process.env.MAX_QA_VOICE_BRIDGE_CALLS_PATH, {
           instructions: request.instructions,
           tools: request.tools?.map((tool) => tool.name) ?? [],
         });
@@ -30,7 +30,7 @@ export default {
               request.onToolCall?.({
                 itemId: "qa-consult-item",
                 callId: "qa-consult-call",
-                name: "aurotrone_agent_consult",
+                name: "max_agent_consult",
                 args: {
                   question: "Use the embedded agent context to identify the caller request.",
                   context: "Realtime provider context marker: VOICE-CONSULT-42",
@@ -41,7 +41,7 @@ export default {
           sendAudio() {},
           setMediaTimestamp() {},
           submitToolResult(callId, result, options) {
-            const filePath = process.env.AUROTRONE_QA_VOICE_TOOL_RESULTS_PATH;
+            const filePath = process.env.MAX_QA_VOICE_TOOL_RESULTS_PATH;
             append(filePath, { callId, result, options });
             // Media closure can beat the receipt; keep its durable result authoritative.
             sendReceipt(filePath, "tool result appended");
@@ -58,7 +58,7 @@ export default {
       },
     });
     api.registerGatewayMethod("qa.voiceCall.streamSession", async ({ params, respond }) => {
-      const coordinator = globalThis[Symbol.for("aurotrone.voice-call.runtimeCoordinator")];
+      const coordinator = globalThis[Symbol.for("max.voice-call.runtimeCoordinator")];
       const runtime = await coordinator?.current?.ensureRuntime();
       const callId = typeof params?.callId === "string" ? params.callId : "";
       const call = runtime?.manager?.getCall?.(callId);

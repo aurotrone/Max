@@ -1,7 +1,7 @@
 import {
   collectManifestModelIdNormalizationPolicies,
   type ManifestModelIdNormalizationProvider,
-} from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+} from "@max/model-catalog-core/provider-model-id-normalization";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import {
   getCurrentPluginMetadataSnapshotRuntime,

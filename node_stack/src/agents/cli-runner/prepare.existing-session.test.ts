@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createConfigIO } from "../../config/io.factory.js";
 import {
@@ -12,7 +12,7 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools,
@@ -113,7 +113,7 @@ beforeEach(() => {
     revokeMintedMcpLoopbackClientGrant: () => true,
     resolveMcpLoopbackPolicyTools,
     resolveMcpLoopbackScopedTools,
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({
       args: ["--plugin-dir", "/synthetic/native-skills"],
       cleanup: async () => {},
@@ -146,7 +146,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
     2,
   );
   fs.writeFileSync(nativeSettingsPath, nativeSettings);
-  fs.writeFileSync(path.join(dir, "AGENTS.md"), "AUROTRONE_CONTEXT_SURVIVES_UPGRADE");
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), "MAX_CONTEXT_SURVIVES_UPGRADE");
   fs.writeFileSync(path.join(dir, "CLAUDE.md"), "NATIVE_CUSTOMIZATION_MUST_NOT_BE_INJECTED");
   const skills = createWeatherSkillFixture(dir, true);
   const nativeSkillsPlugin = vi.fn(async () => ({
@@ -159,7 +159,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
       contextFiles: [
         {
           path: path.join(dir, "AGENTS.md"),
-          content: "AUROTRONE_CONTEXT_SURVIVES_UPGRADE",
+          content: "MAX_CONTEXT_SURVIVES_UPGRADE",
         },
       ],
     }),
@@ -235,7 +235,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
   ];
   installBackend(previousBackendArgs);
 
-  const configPath = path.join(dir, "aurotrone.json");
+  const configPath = path.join(dir, "max.json");
   const storedConfig = JSON.stringify({
     meta: { lastTouchedVersion: "2026.10.3" },
     agents: {
@@ -247,11 +247,11 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
     session: { store: sessionTarget.storePath },
     plugins: { enabled: false },
     tools: { allow: ["read"], ...(toolSearch === undefined ? {} : { toolSearch }) },
-  } satisfies AurotroneConfig);
+  } satisfies MaxConfig);
   fs.writeFileSync(configPath, storedConfig);
   const io = createConfigIO({
     configPath,
-    env: { HOME: dir, AUROTRONE_STATE_DIR: dir },
+    env: { HOME: dir, MAX_STATE_DIR: dir },
     homedir: () => dir,
     observe: false,
   });
@@ -383,10 +383,10 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
       openAuro: ["read"],
       ...(toolSearch === false && index < 2 ? {} : { discovery: ["ToolSearch"] }),
     });
-    expect(turn.systemPrompt).toContain("AUROTRONE_CONTEXT_SURVIVES_UPGRADE");
+    expect(turn.systemPrompt).toContain("MAX_CONTEXT_SURVIVES_UPGRADE");
     expect(turn.systemPrompt).toContain("weather");
     expect(turn.systemPrompt).not.toContain("NATIVE_CUSTOMIZATION_MUST_NOT_BE_INJECTED");
-    expect(turn.prompt).not.toContain("Aurotrone resumed this CLI session");
+    expect(turn.prompt).not.toContain("Max resumed this CLI session");
   }
   expect(nativeSkillsPlugin).not.toHaveBeenCalled();
   expect(sent[0]?.prompt).toContain("<conversation_history>");
@@ -395,7 +395,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
     "<next_user_message>\nWhat did I ask you to remember?\n</next_user_message>",
   );
   expect(sent[2]?.promptContext?.prependContext).toContain(
-    "Aurotrone resumed this CLI session after prompt content changed.",
+    "Max resumed this CLI session after prompt content changed.",
   );
   expect(sent[2]?.prompt).toBe("What did I ask you to remember?");
   expect(sent[1]?.prompt).toContain(`[Inter-session message] sourceSession=${childSessionKey}`);

@@ -27,11 +27,11 @@ describe("reset boundary planning", () => {
     const pending = timedMessageEvent("pending", null, "2026-07-22T00:00:00.000Z", {
       ...createExactAssistantMessage({
         text: "background",
-        provider: "aurotrone",
+        provider: "max",
         model: "automation-result",
       }),
       excludeFromContext: true,
-      aurotroneModelPlacement: "pending",
+      maxModelPlacement: "pending",
     });
     const events: unknown[] = [pending];
     for (let turn = 1; turn <= 3; turn++) {

@@ -1,16 +1,16 @@
-import { resolveApprovalReactionDecision } from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import { resolveApprovalReactionDecision } from "max/plugin-sdk/approval-reaction-runtime";
 import {
   createChannelIngressError,
   createChannelIngressMonitor,
   type ChannelIngressQueue,
   type ChannelIngressMonitorDeliveryResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   asPositiveSafeInteger,
   isRecord,
   normalizeNullableString as normalizeRawString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { SignalSseEvent } from "./client-adapter.js";
 import { isSignalActiveRunControlText } from "./monitor/event-handler.control-lane.js";
 import type {

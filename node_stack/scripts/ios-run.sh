@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IOS_DIR="${ROOT_DIR}/apps/ios"
 
-APP_NAME="${IOS_APP_NAME:-Aurotrone}"
+APP_NAME="${IOS_APP_NAME:-Max}"
 CONFIGURATION="${IOS_CONFIGURATION:-Debug}"
 DERIVED_DATA_DIR="${IOS_DERIVED_DATA_DIR:-${IOS_DIR}/build/DerivedData}"
 IOS_DESTINATION="${IOS_DEST:-platform=iOS Simulator,name=iPhone 17}"
@@ -25,10 +25,10 @@ Options:
       internal simulator proof secret.
   --push-relay-base-url <url>
       Override the sandbox relay URL used with --push-sandbox-simulator.
-      Defaults to https://ios-push-relay-sandbox.aurotrone.ai.
+      Defaults to https://ios-push-relay-sandbox.max.ai.
   --simulator-proof-secret-env <name>
       Environment variable that contains the simulator proof secret.
-      Defaults to AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET.
+      Defaults to MAX_SIMULATOR_PUSH_PROOF_SECRET.
   -h, --help
       Show this help.
 EOF
@@ -40,8 +40,8 @@ run_simctl() {
 }
 
 push_sandbox_simulator=0
-push_relay_base_url="${AUROTRONE_PUSH_SANDBOX_RELAY_BASE_URL:-https://ios-push-relay-sandbox.aurotrone.ai}"
-simulator_proof_secret_env="${AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET_ENV:-AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET}"
+push_relay_base_url="${MAX_PUSH_SANDBOX_RELAY_BASE_URL:-https://ios-push-relay-sandbox.max.ai}"
+simulator_proof_secret_env="${MAX_SIMULATOR_PUSH_PROOF_SECRET_ENV:-MAX_SIMULATOR_PUSH_PROOF_SECRET}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -97,15 +97,15 @@ if [[ "${push_sandbox_simulator}" == "1" ]]; then
   fi
 
   xcodebuild_overrides+=(
-    "AUROTRONE_PUSH_MODE=simulatorSandbox"
-    "AUROTRONE_PUSH_RELAY_BASE_URL=${push_relay_base_url}"
-    "AUROTRONE_APNS_ENTITLEMENT_ENVIRONMENT=development"
+    "MAX_PUSH_MODE=simulatorSandbox"
+    "MAX_PUSH_RELAY_BASE_URL=${push_relay_base_url}"
+    "MAX_APNS_ENTITLEMENT_ENVIRONMENT=development"
   )
 fi
 
 unset "${simulator_proof_secret_env}"
-if [[ "${simulator_proof_secret_env}" != "AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET" ]]; then
-  unset AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET
+if [[ "${simulator_proof_secret_env}" != "MAX_SIMULATOR_PUSH_PROOF_SECRET" ]]; then
+  unset MAX_SIMULATOR_PUSH_PROOF_SECRET
 fi
 
 "${ROOT_DIR}/scripts/ios-configure-signing.sh"
@@ -115,8 +115,8 @@ node "${ROOT_DIR}/scripts/ios-write-swift-filelist.mjs"
 cd "${IOS_DIR}"
 "${XCODEGEN_BIN}" generate
 "${XCODEBUILD_BIN}" \
-  -project Aurotrone.xcodeproj \
-  -scheme Aurotrone \
+  -project Max.xcodeproj \
+  -scheme Max \
   -destination "${IOS_DESTINATION}" \
   -configuration "${CONFIGURATION}" \
   -derivedDataPath "${DERIVED_DATA_DIR}" \
@@ -146,7 +146,7 @@ fi
 run_simctl install "${SIMULATOR_TARGET}" "${app_path}"
 if [[ "${push_sandbox_simulator}" == "1" ]]; then
   # shellcheck disable=SC2086
-  SIMCTL_CHILD_AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET="${simulator_proof_secret}" \
+  SIMCTL_CHILD_MAX_SIMULATOR_PUSH_PROOF_SECRET="${simulator_proof_secret}" \
     ${SIMCTL_BIN} launch "${SIMULATOR_TARGET}" "${bundle_id}"
 else
   run_simctl launch "${SIMULATOR_TARGET}" "${bundle_id}"

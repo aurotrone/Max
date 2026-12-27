@@ -3,7 +3,7 @@ import { resolveConfigPathCandidate } from "../config/paths.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import type { DatabaseEngineId } from "../infra/database-engine/types.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveNodeServiceIdentityEnvironment } from "./constants.js";
 import { resolveLaunchAgentLabel } from "./launchd-label.js";
 import {
@@ -49,7 +49,7 @@ export function readDaemonRuntimePinMigrationPending(
   if (completeUnshippedDaemonRuntimePinMigration(env, stateEngine)) {
     return false;
   }
-  const source = resolveAurotroneStateSqlitePath(env);
+  const source = resolveMaxStateSqlitePath(env);
   if (!migrationPending.has(source)) {
     const receipt = readDaemonRuntimePinMigrationReceipt(env);
     migrationPending.set(
@@ -72,7 +72,7 @@ export function withDaemonRuntimePinMigration<T>(
       const { copyDaemonRuntimePins } =
         await import("../infra/state-migrations.daemon-runtime-pins.js");
       copyDaemonRuntimePins(env);
-      migrationPending.set(resolveAurotroneStateSqlitePath(env), false);
+      migrationPending.set(resolveMaxStateSqlitePath(env), false);
     }
     return read();
   });
@@ -80,7 +80,7 @@ export function withDaemonRuntimePinMigration<T>(
 
 function readPinValue(scope: PinScope): unknown {
   if (readDaemonRuntimePinMigrationPending(scope.env)) {
-    throw new Error("Runtime pin migration pending; run aurotrone doctor.");
+    throw new Error("Runtime pin migration pending; run max doctor.");
   }
   const key = resolveKey(scope);
   return withDaemonRuntimePinStore(scope.env, false, (db) => readDaemonRuntimePinValue(db, key));

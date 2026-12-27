@@ -5,13 +5,13 @@ import {
   asNonArrayRecord,
   asOptionalRecord as asObjectRecord,
   isRecord as isPlainObject,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { TtsAutoMode, TtsConfig, TtsMode, TtsProvider } from "../config/types.tts.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import { hasErrnoCode } from "../infra/errno.js";
@@ -68,7 +68,7 @@ function asTtsConfig(value: unknown): TtsConfig | undefined {
 }
 
 export function resolveEffectiveTtsConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   contextOrAgentId?: string | TtsConfigResolutionContext,
 ): TtsConfig {
   const context =
@@ -92,7 +92,7 @@ export function resolveEffectiveTtsConfig(
 }
 
 export function resolveConfiguredTtsMode(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   contextOrAgentId?: string | TtsConfigResolutionContext,
 ): TtsMode {
   return resolveEffectiveTtsConfig(cfg, contextOrAgentId).mode ?? "final";
@@ -105,7 +105,7 @@ export function resolveTtsPrefsPathValue(
   if (prefsPath?.trim()) {
     return resolveUserPath(prefsPath.trim());
   }
-  const envPath = process.env.AUROTRONE_TTS_PREFS?.trim();
+  const envPath = process.env.MAX_TTS_PREFS?.trim();
   if (envPath) {
     return resolveUserPath(envPath);
   }
@@ -174,7 +174,7 @@ export function resolveTtsAutoModeFromPrefs(prefs: TtsUserPrefs): TtsAutoMode | 
 }
 
 export async function shouldAttemptTtsPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   preparedTtsPreferences: PreparedTtsPreferences;
   ttsAuto?: string;
   agentId?: string;

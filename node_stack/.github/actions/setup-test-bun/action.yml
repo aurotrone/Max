@@ -23,11 +23,11 @@ runs:
           exit 1
         fi
         root="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
-        pin="$root/scripts/lib/aurotrone-bun.json"
+        pin="$root/scripts/lib/max-bun.json"
         digest="$(sha256sum "$pin" | cut -d ' ' -f 1)"
         tag="$(node -p 'require(process.argv[1]).tag' "$pin")"
-        echo "key=$RUNNER_OS-$RUNNER_ARCH-aurotrone-test-bun-v1-$digest" >> "$GITHUB_OUTPUT"
-        echo "path=~/.cache/aurotrone-bun/$tag" >> "$GITHUB_OUTPUT"
+        echo "key=$RUNNER_OS-$RUNNER_ARCH-max-test-bun-v1-$digest" >> "$GITHUB_OUTPUT"
+        echo "path=~/.cache/max-bun/$tag" >> "$GITHUB_OUTPUT"
 
     - name: Restore pinned Bun release assets
       id: cache
@@ -40,27 +40,27 @@ runs:
     - name: Install pinned Bun test runtime
       shell: bash
       env:
-        AUROTRONE_BUN_ACTION_PATH: ${{ github.action_path }}
+        MAX_BUN_ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
         if [[ "$RUNNER_OS/$RUNNER_ARCH" != "Linux/X64" ]]; then
           echo "::error::The pinned Bun test runtime requires Linux/X64."
           exit 1
         fi
-        bun_dir="$(mktemp -d "$RUNNER_TEMP/aurotrone-test-bun.XXXXXX")"
+        bun_dir="$(mktemp -d "$RUNNER_TEMP/max-test-bun.XXXXXX")"
         # Resolve from the action: frozen CI/release harnesses own their own pin.
         # One external cache path avoids both Actions version drift between
         # harness roots and unrelated files entering compiler input snapshots.
-        AUROTRONE_BUN_CACHE_ROOT="$HOME/.cache/aurotrone-bun" \
-          /bin/bash "$AUROTRONE_BUN_ACTION_PATH/../../../scripts/stage-aurotrone-bun.sh" "$bun_dir" linux x64
+        MAX_BUN_CACHE_ROOT="$HOME/.cache/max-bun" \
+          /bin/bash "$MAX_BUN_ACTION_PATH/../../../scripts/stage-max-bun.sh" "$bun_dir" linux x64
         "$bun_dir/bin/bun" --version
         "$bun_dir/bin/bun" --revision
         echo "$bun_dir/bin" >> "$GITHUB_PATH"
         # Parity checks clear CI and resolve this explicit, already-verified runtime.
-        echo "AUROTRONE_BUN_PATH=$bun_dir/bin/bun" >> "$GITHUB_ENV"
+        echo "MAX_BUN_PATH=$bun_dir/bin/bun" >> "$GITHUB_ENV"
 
     - name: Save pinned Bun release assets
-      if: ${{ success() && inputs.cache-mode == 'read-write' && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && github.workflow == 'Vitest Cache Warm' && steps.cache.outputs.cache-hit != 'true' }}
+      if: ${{ success() && inputs.cache-mode == 'read-write' && github.repository == 'max/Max' && github.ref == 'refs/heads/main' && github.workflow == 'Vitest Cache Warm' && steps.cache.outputs.cache-hit != 'true' }}
       continue-on-error: true
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

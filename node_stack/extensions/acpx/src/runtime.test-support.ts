@@ -19,7 +19,7 @@ type TestSessionStore = {
   load(sessionId: string): Promise<Record<string, unknown> | undefined>;
   save(record: Record<string, unknown>): Promise<void>;
 };
-export const CODEX_ACP_WRAPPER_COMMAND = 'node "/tmp/aurotrone/acpx/codex-acp-wrapper.mjs"';
+export const CODEX_ACP_WRAPPER_COMMAND = 'node "/tmp/max/acpx/codex-acp-wrapper.mjs"';
 type RuntimeDelegate = {
   shutdown(): Promise<void>;
 } & Pick<AcpRuntime, "cancel" | "close" | "ensureSession"> &
@@ -31,19 +31,19 @@ export function makeRuntime(
   baseStore: TestSessionStore,
   options: Partial<ConstructorParameters<typeof AcpxRuntime>[0]> = {},
   testOptions?: ConstructorParameters<typeof AcpxRuntime>[1] & {
-    aurotroneProcessCleanup?: AcpxProcessSystemFixture;
+    maxProcessCleanup?: AcpxProcessSystemFixture;
   },
 ) {
-  const { aurotroneProcessCleanup, ...delegateTestOptions } = testOptions ?? {};
-  mockAcpxProcessSystem(aurotroneProcessCleanup);
+  const { maxProcessCleanup, ...delegateTestOptions } = testOptions ?? {};
+  mockAcpxProcessSystem(maxProcessCleanup);
   const probe = vi.fn(async (_options: AcpRuntimeOptions) => ({ ok: true, message: "ready" }));
   const runtime = new AcpxRuntime(
     {
       cwd: "/tmp",
       sessionStore: baseStore as unknown as AcpSessionStore,
       agentRegistry: {
-        resolve: (agentName: string) => (agentName === "aurotrone" ? "aurotrone acp" : agentName),
-        list: () => ["codex", "aurotrone"],
+        resolve: (agentName: string) => (agentName === "max" ? "max acp" : agentName),
+        list: () => ["codex", "max"],
       },
       permissionMode: "approve-reads",
       ...options,
@@ -99,9 +99,9 @@ export function makeManagedRuntime() {
     sessionStore: baseStore,
     permissionMode: "deny-all",
     agentRegistry: { resolve: () => CODEX_ACP_WRAPPER_COMMAND, list: () => ["fixture"] },
-    aurotroneToolsMcpBridgeEnabled: true,
-    aurotroneWrapperRoot: "/tmp/aurotrone/acpx",
-    mcpServers: [{ name: "aurotrone-tools", command: "node", args: [], env: [] }],
+    maxToolsMcpBridgeEnabled: true,
+    maxWrapperRoot: "/tmp/max/acpx",
+    mcpServers: [{ name: "max-tools", command: "node", args: [], env: [] }],
   });
   return {
     runtime,
@@ -212,19 +212,19 @@ export function makeLeasedRuntime(
   leases: ReturnType<typeof makeLeaseStore>,
   cleanup?: AcpxProcessSystemFixture,
   command: AcpxAgentCommand = CODEX_ACP_WRAPPER_COMMAND,
-  wrapperRoot = "/tmp/aurotrone/acpx",
+  wrapperRoot = "/tmp/max/acpx",
 ) {
   return makeRuntime(
     baseStore,
     {
-      aurotroneGatewayInstanceId: "gateway-test",
-      aurotroneProcessLeaseStore: leases.store,
-      aurotroneWrapperRoot: wrapperRoot,
+      maxGatewayInstanceId: "gateway-test",
+      maxProcessLeaseStore: leases.store,
+      maxWrapperRoot: wrapperRoot,
       agentRegistry: {
         resolve: (agent) => (agent === "codex" ? command : agent),
         list: () => ["codex"],
       },
     },
-    { aurotroneProcessCleanup: cleanup },
+    { maxProcessCleanup: cleanup },
   );
 }

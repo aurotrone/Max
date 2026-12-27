@@ -1,30 +1,30 @@
 import fs from "node:fs";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import type {
   OpenKeyedStoreOptions,
   PluginStateSyncKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import * as initialStateRuntime from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-runtime";
+import * as initialStateRuntime from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, vi } from "vitest";
 import { setIMessageRuntime } from "../runtime.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 afterAll(async () => {
-  const { closeAurotroneAgentDatabasesAsync, closeAurotroneStateDatabaseAsync } =
-    await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  const { closeMaxAgentDatabasesAsync, closeMaxStateDatabaseAsync } =
+    await import("max/plugin-sdk/sqlite-runtime-testing");
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
-function createIMessageTestEnv(): NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string } {
+function createIMessageTestEnv(): NodeJS.ProcessEnv & { MAX_STATE_DIR: string } {
   const stateDir = fs.realpathSync(
-    tempDirs.make("aurotrone-imessage-state-", resolvePreferredAurotroneTmpDir()),
+    tempDirs.make("max-imessage-state-", resolvePreferredMaxTmpDir()),
   );
-  return { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  return { ...process.env, MAX_STATE_DIR: stateDir };
 }
 
 let imessageTestEnv = createIMessageTestEnv();
@@ -60,7 +60,7 @@ function installRuntime(
   };
   setRuntime({
     state: {
-      resolveStateDir: () => imessageTestEnv.AUROTRONE_STATE_DIR,
+      resolveStateDir: () => imessageTestEnv.MAX_STATE_DIR,
       openChannelIngressQueue: (
         options?: Omit<
           Parameters<typeof stateRuntime.createChannelIngressQueueForTests>[0],
@@ -70,7 +70,7 @@ function installRuntime(
         stateRuntime.createChannelIngressQueueForTests({
           ...options,
           channelId: "imessage",
-          stateDir: options?.stateDir ?? imessageTestEnv.AUROTRONE_STATE_DIR,
+          stateDir: options?.stateDir ?? imessageTestEnv.MAX_STATE_DIR,
         }),
       openKeyedStoreV2: (failStores
         ? failStore
@@ -116,10 +116,10 @@ export async function loadFreshIMessageReplyCacheForTest(options?: {
       await clear();
     }
   } else if (!options?.preservePersistentState) {
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
-    await closeAurotroneStateDatabaseAsync();
-    stateRuntime.closeAurotroneStateDatabaseForTest();
+    const { closeMaxStateDatabaseAsync } =
+      await import("max/plugin-sdk/sqlite-runtime-testing");
+    await closeMaxStateDatabaseAsync();
+    stateRuntime.closeMaxStateDatabaseForTest();
     imessageTestEnv = createIMessageTestEnv();
   }
   if (!options?.preservePersistentState) {
@@ -127,14 +127,14 @@ export async function loadFreshIMessageReplyCacheForTest(options?: {
   }
   stateRuntime.resetPluginStateStoreForTests({ closeDatabase: !options?.reuseDatabase });
   vi.resetModules();
-  stateRuntime = await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
+  stateRuntime = await import("max/plugin-sdk/plugin-state-test-runtime");
   const { setIMessageRuntime: setFreshIMessageRuntime } = await import("../runtime.js");
   installRuntime(setFreshIMessageRuntime, { reuseDatabase: options?.reuseDatabase });
   return await import("../monitor-reply-cache.js");
 }
 
 export function installIMessageFailingStateRuntimeForTest(): void {
-  stateRuntime.closeAurotroneStateDatabaseForTest();
+  stateRuntime.closeMaxStateDatabaseForTest();
   imessageTestEnv = createIMessageTestEnv();
   installRuntime(setIMessageRuntime, { failStores: true });
 }

@@ -201,7 +201,7 @@ describe("CommandPalette search", () => {
     expect(findPaletteOption(palette, "Needle old")).toBeUndefined();
     await settlePalette(palette);
     expect(query('.cmd-palette__search [role="status"]')?.textContent).toContain(
-      "Aurotrone couldn’t load the model list. Edit your search to try again.",
+      "Max couldn’t load the model list. Edit your search to try again.",
     );
     expect(findPaletteOption(palette, "Needle old")).toBeUndefined();
 
@@ -348,14 +348,14 @@ describe("CommandPalette search", () => {
       const context = createContext(gateway, async () => null);
       const { palette, query } = await mountPalette({
         ...agentContext(context, [{ id: "reviewer.team", name: "Reviewer" }]),
-        basePath: "/aurotrone",
+        basePath: "/max",
       });
       await searchPalette(palette, label);
       const item = query<HTMLElement>('[role="option"]');
       expect(item?.textContent).toContain(label);
       pressKey(paletteInput(palette), "Enter");
       expect(palette.onNavigate).toHaveBeenCalledExactlyOnceWith(route, {
-        pathname: `/aurotrone${pathname}`,
+        pathname: `/max${pathname}`,
       });
       expect(palette.isOpen).toBe(false);
     },
@@ -576,7 +576,7 @@ describe("CommandPalette search", () => {
       }
       expect(findPaletteOption(palette, "Needle conversation")).toBeDefined();
       expectActive(palette, findPaletteOption(palette, "Older conversation")!);
-      expect(palette.textContent).not.toContain("Aurotrone couldn’t finish the search.");
+      expect(palette.textContent).not.toContain("Max couldn’t finish the search.");
       expect(Boolean(findPaletteOption(palette, "Archived needle"))).toBe(outcome === "success");
       pressKey(paletteInput(palette), "Enter");
       expect(palette.onNavigate).toHaveBeenCalledWith("chat", {
@@ -598,7 +598,7 @@ describe("CommandPalette search", () => {
 
     expect(list).toHaveBeenCalledOnce();
     expect(palette.textContent).toContain(
-      "Aurotrone couldn’t finish the search. Edit your search to try again.",
+      "Max couldn’t finish the search. Edit your search to try again.",
     );
     expect(palette.textContent).not.toContain("No results");
     expect(findPaletteOption(palette, "Plugins")).toBeDefined();
@@ -616,10 +616,10 @@ describe("CommandPalette search", () => {
     if (viaCompose) {
       pressKey(input, "Tab", { cancelable: true });
       await palette.updateComplete;
-      expect(palette.textContent).not.toContain("Aurotrone couldn’t finish the search.");
+      expect(palette.textContent).not.toContain("Max couldn’t finish the search.");
     }
     await settlePalette(palette);
-    expect(palette.textContent).not.toContain("Aurotrone couldn’t finish the search.");
+    expect(palette.textContent).not.toContain("Max couldn’t finish the search.");
     expect(list).toHaveBeenCalledTimes(2);
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ search: "zz" }));
     expect(palette.textContent).toContain("Recovered chat");
@@ -645,7 +645,7 @@ describe("CommandPalette search", () => {
 
   it.each([
     ["desktop", true, "Desktop", DESKTOP_PANEL_TOGGLE_EVENT],
-    ["aurotrone", false, "Ask Aurotrone", CUSTODIAN_PANEL_TOGGLE_EVENT],
+    ["max", false, "Ask Max", CUSTODIAN_PANEL_TOGGLE_EVENT],
   ] as const)("opens the %s panel action", async (query, desktop, label, event) => {
     const { palette } = await mountSearch();
     palette.desktopAvailable = desktop;

@@ -9,7 +9,7 @@ const suite = createControlUiE2eSuite({
   name: "Native session discovery settings",
   startServerBeforeBrowser: true,
 });
-const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const objectSchema = (properties: Record<string, unknown>) => ({ type: "object", properties });
 const plugins = [
   { id: "codex", name: "Codex", enabled: true },

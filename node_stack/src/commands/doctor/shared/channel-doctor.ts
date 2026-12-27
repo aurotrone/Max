@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   getBundledChannelPlugin,
   getBundledChannelSetupPlugin,
@@ -11,7 +11,7 @@ import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorSequenceResult,
 } from "../../../channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isUnresolvedSecretInputError } from "../../../config/types.secrets.js";
 import { findUninspectedPluginDiagnostic } from "../../../plugins/discovery-availability.js";
 import { applyPluginDoctorCompatibilitySequence } from "../../../plugins/doctor-compatibility-migration.js";
@@ -25,7 +25,7 @@ type ChannelDoctorEntry = {
 };
 
 type ChannelDoctorLookupContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -33,7 +33,7 @@ export type ChannelDoctorEmptyAllowlistPolicyHooks = {
   extraWarningsForAccount: NonNullable<ChannelDoctorAdapter["collectEmptyAllowlistExtraWarnings"]>;
 } & Required<Pick<ChannelDoctorAdapter, "shouldSkipDefaultEmptyGroupAllowlistWarning">>;
 
-function isChannelDoctorBlockedByConfig(channelId: string, cfg: AurotroneConfig): boolean {
+function isChannelDoctorBlockedByConfig(channelId: string, cfg: MaxConfig): boolean {
   if (cfg.plugins?.enabled === false) {
     return true;
   }
@@ -145,7 +145,7 @@ async function collectChannelDoctorMutations(
   context: ChannelDoctorLookupContext,
   mutate: (
     doctor: ChannelDoctorAdapter,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ) => ChannelDoctorConfigMutation | undefined | Promise<ChannelDoctorConfigMutation | undefined>,
   channelIds?: readonly string[],
 ): Promise<ChannelDoctorConfigMutation[]> {
@@ -216,7 +216,7 @@ export async function runChannelDoctorConfigSequences(
 }
 
 export async function collectChannelDoctorCompatibilityMutations(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: { env?: NodeJS.ProcessEnv } = {},
 ): Promise<ChannelDoctorConfigMutation[]> {
   const preserved = preserveUnavailableChannelConfig({ cfg, env: options.env });
@@ -234,7 +234,7 @@ export async function collectChannelDoctorCompatibilityMutations(
 }
 
 export async function collectChannelDoctorStaleConfigMutations(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: { env?: NodeJS.ProcessEnv; channelIds?: readonly string[] } = {},
 ): Promise<ChannelDoctorConfigMutation[]> {
   return collectChannelDoctorMutations(

@@ -1,10 +1,10 @@
-import { asPositiveFiniteNumber as readPositiveNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveDefaultModelMaxTokens } from "aurotrone/plugin-sdk/provider-model-shared";
+import { asPositiveFiniteNumber as readPositiveNumber } from "max/plugin-sdk/number-runtime";
+import { resolveDefaultModelMaxTokens } from "max/plugin-sdk/provider-model-shared";
 import {
   asNonArrayRecord,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeHermesEnvReferenceName, resolveMcpEnvReferences } from "./config-env.js";
 import {
   normalizeHermesCustomProviderId,
@@ -12,7 +12,7 @@ import {
   readHermesBaseUrl,
 } from "./model.js";
 
-type AurotroneModelApi =
+type MaxModelApi =
   | "anthropic-messages"
   | "openai-completions"
   | "openai-responses"
@@ -23,14 +23,14 @@ type HermesModelConfig = ReturnType<typeof readModelMetadata> & { id: string };
 export type HermesProviderConfig = {
   id: string;
   baseUrl: string;
-  api: AurotroneModelApi;
+  api: MaxModelApi;
   apiKeyEnv?: string;
   headers?: Record<string, unknown>;
   models: HermesModelConfig[];
   sensitive?: boolean;
 };
 
-export const HERMES_TRANSPORTS: Record<string, AurotroneModelApi> = {
+export const HERMES_TRANSPORTS: Record<string, MaxModelApi> = {
   anthropic_messages: "anthropic-messages",
   chat_completions: "openai-completions",
   codex_responses: "openai-responses",
@@ -154,7 +154,7 @@ export function resolveHermesImplicitBaseUrl(providerId: string | undefined): st
 export function resolveProviderApi(
   raw: Record<string, unknown>,
   providerId?: string,
-): AurotroneModelApi | undefined {
+): MaxModelApi | undefined {
   const transport = readProviderTransport(raw);
   const sourceProvider = providerId?.trim().toLowerCase() ?? "";
   if (sourceProvider === "openai-codex") {
@@ -195,7 +195,7 @@ export function resolveProviderApi(
   return "openai-completions";
 }
 
-function normalizeProviderBaseUrl(baseUrl: string, api: AurotroneModelApi): string {
+function normalizeProviderBaseUrl(baseUrl: string, api: MaxModelApi): string {
   const parsed = api === "anthropic-messages" ? URL.parse(baseUrl) : null;
   if (!parsed) {
     return baseUrl;

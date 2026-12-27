@@ -105,7 +105,7 @@ function mockRemoteMarketplaceClone(params: {
     await writeMarketplaceManifest(repoDir, params.manifest);
     if (params.symlinkPath) {
       const outsideDir = await makeTrackedTempDirAsync(
-        "aurotrone-marketplace-outside",
+        "max-marketplace-outside",
         tempOutsideDirs,
       );
       const link = path.join(repoDir, params.symlinkPath);
@@ -128,7 +128,7 @@ function expectLocalMarketplaceInstallResult(
 describe("marketplace plugins", () => {
   let rootDir: string;
   beforeEach(async () => {
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-marketplace-test-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-marketplace-test-"));
   });
 
   afterEach(async () => {
@@ -143,8 +143,8 @@ describe("marketplace plugins", () => {
 
   async function known(marketplaces: Record<string, unknown>) {
     vi.stubEnv("HOME", rootDir);
-    vi.stubEnv("AUROTRONE_HOME", path.join(rootDir, "aurotrone-home"));
-    await fs.mkdir(path.join(rootDir, "aurotrone-home"), { recursive: true });
+    vi.stubEnv("MAX_HOME", path.join(rootDir, "max-home"));
+    await fs.mkdir(path.join(rootDir, "max-home"), { recursive: true });
     const registryPath = path.join(rootDir, ".claude", "plugins", "known_marketplaces.json");
     await fs.mkdir(path.dirname(registryPath), { recursive: true });
     await fs.writeFile(registryPath, JSON.stringify(marketplaces));

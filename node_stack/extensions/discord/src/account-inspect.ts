@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeSecretInputString } from "max/plugin-sdk/secret-input";
 import { resolveDiscordAccountAvailability } from "./account-token-inspect.js";
 import {
   listDiscordAccountIds,
@@ -14,7 +14,7 @@ export type InspectedDiscordAccount = ResolvedDiscordAccount & {
 };
 
 function inspectDiscordAccountPrimary(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   envToken?: string | null;
 }): InspectedDiscordAccount {

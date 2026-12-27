@@ -36,7 +36,7 @@ function workshopRequest(content: string, files = ["SKILL.md"]) {
 it("keeps the learning state off the hub tabs row in native embeds at phone width", async () => {
   const { page } = await import("vitest/browser");
   await page.viewport(390, 844);
-  vi.stubGlobal("__AUROTRONE_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
+  vi.stubGlobal("__MAX_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
   const mounted = mountSolid(() => <SkillWorkshopPage />, {
     wrapper: createSolidApplicationContextProvider(
       createContext(workshopRequest("# Review procedure"), {
@@ -73,7 +73,7 @@ it.each([
   async ({ width, height, nativeChrome }) => {
     const { page } = await import("vitest/browser");
     await page.viewport(width, height);
-    vi.stubGlobal("__AUROTRONE_NATIVE_WEB_CHROME__", nativeChrome);
+    vi.stubGlobal("__MAX_NATIVE_WEB_CHROME__", nativeChrome);
     const scrollingPage = () => (
       <div style={{ height: "100vh", overflow: "auto" }}>
         <SkillWorkshopPage />

@@ -1,10 +1,10 @@
 import path from "node:path";
 import { ChannelType, GatewayDispatchEvents, type APIMessage } from "discord-api-types/v10";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { closeMaxAgentDatabasesAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client, Message, MessageType } from "../internal/discord.js";
 import { setDiscordRuntime } from "../runtime.js";
@@ -25,7 +25,7 @@ import { createBaseDiscordMessageContext as baseContext } from "./message-handle
 const startedAt = Date.parse("2026-01-01T00:00:00.000Z");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync(sessionRoot);
+    await closeMaxAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
@@ -328,7 +328,7 @@ describe("Discord native recent history through process context", () => {
     const current = new Message(
       client,
       nativeMessage(1000, "<@777> addressed current turn", {
-        mentions: [{ ...nativeMessage(1000).author, id: "777", username: "aurotrone" }],
+        mentions: [{ ...nativeMessage(1000).author, id: "777", username: "max" }],
       }),
     );
     const event = (message: Message) =>

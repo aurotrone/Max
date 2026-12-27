@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { DiscordApiError, requestDiscord } from "@aurotrone/discord/api.js";
+import { DiscordApiError, requestDiscord } from "@max/discord/api.js";
 import type { QaChannelE2eDriver, QaChannelE2eMessage } from "../shared/channel-e2e.types.js";
 import { inspectDiscordE2eReadiness, type DiscordE2eChannel } from "./channel-e2e-doctor.js";
 import { createDiscordE2eRecorder, type DiscordE2eNativeMessage } from "./channel-e2e-recorder.js";
@@ -212,8 +212,8 @@ export function createDiscordChannelE2eSession(params: {
   function messageBody(text: string, mention?: boolean) {
     return {
       content: mention
-        ? text.includes("@aurotrone")
-          ? text.replaceAll("@aurotrone", `<@${params.sutId}>`)
+        ? text.includes("@max")
+          ? text.replaceAll("@max", `<@${params.sutId}>`)
           : `<@${params.sutId}> ${text}`
         : text,
       allowed_mentions: { parse: [], users: mention ? [params.sutId] : [], replied_user: false },

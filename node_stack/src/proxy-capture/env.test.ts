@@ -21,7 +21,7 @@ it.each(["HTTPS_PROXY", "https_proxy"])("retains the inherited %s for guarded re
   );
   const env = readDebugProxyChildUpstreamEnv({
     ...wrapper,
-    AUROTRONE_DEBUG_PROXY_URL: "http://aurotrone-capture:fixture@127.0.0.1:7799/",
+    MAX_DEBUG_PROXY_URL: "http://max-capture:fixture@127.0.0.1:7799/",
   });
   expect(wrapper.HTTPS_PROXY).toBe("http://127.0.0.1:7799");
   expect(env).toBeDefined();
@@ -39,8 +39,8 @@ it.each([false, true])(
     );
     const env = readDebugProxyChildUpstreamEnv({
       ...wrapped,
-      AUROTRONE_DEBUG_PROXY_URL: "http://aurotrone-capture:fixture@127.0.0.1:7799/",
-      ...(malformed ? { AUROTRONE_DEBUG_PROXY_UPSTREAM: "[" } : {}),
+      MAX_DEBUG_PROXY_URL: "http://max-capture:fixture@127.0.0.1:7799/",
+      ...(malformed ? { MAX_DEBUG_PROXY_UPSTREAM: "[" } : {}),
     });
     expect(env).toBeDefined();
     expect(resolveEnvHttpProxyUrl("http", env)).toBe(malformed ? undefined : http);
@@ -64,26 +64,26 @@ it.each([
     },
   );
   const endpoint = new URL(proxyUrl);
-  endpoint.username = "aurotrone-capture";
+  endpoint.username = "max-capture";
   endpoint.password = "fixture";
   const env = readDebugProxyChildUpstreamEnv({
     ...wrapped,
     http_proxy: wrapped.HTTP_PROXY,
     https_proxy: wrapped.HTTPS_PROXY,
-    AUROTRONE_DEBUG_PROXY_URL: endpoint.href,
+    MAX_DEBUG_PROXY_URL: endpoint.href,
   });
   expect(env).toBeDefined();
   expect(resolveEnvHttpProxyUrl("http", env)).toBeUndefined();
   expect(resolveEnvHttpProxyUrl("https", env)).toBe(expected);
 });
 
-const AUROTRONE_DEBUG_PROXY_ENABLED = "AUROTRONE_DEBUG_PROXY_ENABLED";
-const AUROTRONE_DEBUG_PROXY_SESSION_ID = "AUROTRONE_DEBUG_PROXY_SESSION_ID";
+const MAX_DEBUG_PROXY_ENABLED = "MAX_DEBUG_PROXY_ENABLED";
+const MAX_DEBUG_PROXY_SESSION_ID = "MAX_DEBUG_PROXY_SESSION_ID";
 
 describe("resolveDebugProxySettings", () => {
   it("keeps an implicit debug proxy session id stable within one process", () => {
     const env = {
-      [AUROTRONE_DEBUG_PROXY_ENABLED]: "1",
+      [MAX_DEBUG_PROXY_ENABLED]: "1",
     } satisfies NodeJS.ProcessEnv;
 
     const first = resolveDebugProxySettings(env);
@@ -94,8 +94,8 @@ describe("resolveDebugProxySettings", () => {
 
   it("prefers an explicit session id from the environment", () => {
     const settings = resolveDebugProxySettings({
-      [AUROTRONE_DEBUG_PROXY_ENABLED]: "1",
-      [AUROTRONE_DEBUG_PROXY_SESSION_ID]: "session-explicit",
+      [MAX_DEBUG_PROXY_ENABLED]: "1",
+      [MAX_DEBUG_PROXY_SESSION_ID]: "session-explicit",
     });
 
     expect(settings.sessionId).toBe("session-explicit");
@@ -106,10 +106,10 @@ describe("resolveEffectiveDebugProxyUrl", () => {
   afterEach(unstubEnvsAndRestoreMocks);
 
   it("does not discover capture paths while disabled and retains configured URL precedence", () => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
-    vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-    vi.stubEnv(AUROTRONE_DEBUG_PROXY_ENABLED, "0");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", "http://ambient.example.test:8080");
+    vi.stubEnv("MAX_TEST_FAST", "0");
+    vi.stubEnv("MAX_STATE_DIR", undefined);
+    vi.stubEnv(MAX_DEBUG_PROXY_ENABLED, "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_URL", "http://ambient.example.test:8080");
     const existsSync = vi.spyOn(fs, "existsSync");
 
     expect(resolveEffectiveDebugProxyUrl()).toBeUndefined();
@@ -118,12 +118,12 @@ describe("resolveEffectiveDebugProxyUrl", () => {
     );
     expect(existsSync).not.toHaveBeenCalled();
 
-    vi.stubEnv(AUROTRONE_DEBUG_PROXY_ENABLED, "1");
+    vi.stubEnv(MAX_DEBUG_PROXY_ENABLED, "1");
     expect(resolveEffectiveDebugProxyUrl()).toBe("http://ambient.example.test:8080");
     expect(resolveEffectiveDebugProxyUrl("http://configured.example.test:8080")).toBe(
       "http://configured.example.test:8080",
     );
-    vi.stubEnv(AUROTRONE_DEBUG_PROXY_ENABLED, "0");
+    vi.stubEnv(MAX_DEBUG_PROXY_ENABLED, "0");
     expect(resolveEffectiveDebugProxyUrl()).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
 import { resolveGatewaySessionDisplayName } from "../../gateway/session-utils-display.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { sessionDeliveryOrigin } from "../../utils/delivery-context.read.js";
 import {
@@ -14,13 +14,13 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 });
 
 async function sharedSession() {
   const sessionKey = "agent:main:main";
-  const storePath = path.join(tempDirs.make("aurotrone-direct-label-"), "sessions.json");
+  const storePath = path.join(tempDirs.make("max-direct-label-"), "sessions.json");
   const scope = { storePath, sessionKey };
   await replaceSessionEntry(scope, { sessionId: "direct-label", updatedAt: 123 });
   return async (ctx: MsgContext) => {

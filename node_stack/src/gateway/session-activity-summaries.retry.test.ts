@@ -21,7 +21,7 @@ import { assignSessionOwnerInWorker } from "../config/sessions/session-metadata-
 import { isSessionTranscriptIndexReconcileRunning } from "../config/sessions/session-transcript-reconcile.js";
 import * as transcriptWatermark from "../config/sessions/session-transcript-watermark.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
@@ -29,16 +29,16 @@ import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagno
 import { PluginStateStoreError } from "../plugin-state/plugin-state-error.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionSharingTestContext } from "./server-methods/sessions-sharing.test-support.js";
@@ -72,10 +72,10 @@ const scope = (target: ActivitySummaryTarget) => ({
 });
 
 describe("Activity recap admission, refresh, and provider recovery", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   let service: SessionActivitySummaryService;
   let scheduler: GatewayScheduler;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   const complete = vi.fn<typeof defaultCompleteModel>();
   const prepareModel: typeof defaultPrepareModel = async ({ agentId, modelRef }) => ({
     ...preparedActivityRecapModel,
@@ -170,7 +170,7 @@ describe("Activity recap admission, refresh, and provider recovery", () => {
     );
 
   beforeEach(async () => {
-    testState = await createAurotroneTestState({ scenario: "minimal" });
+    testState = await createMaxTestState({ scenario: "minimal" });
     cfg = { agents: { defaults: { utilityModel: "test/utility" } } };
     setRuntimeConfigSnapshot(cfg);
     complete.mockReset().mockResolvedValue(result);
@@ -379,7 +379,7 @@ describe("Activity recap admission, refresh, and provider recovery", () => {
         event_json: JSON.stringify(event),
       })),
     });
-    openAurotroneAgentDatabase(databaseOptions)
+    openMaxAgentDatabase(databaseOptions)
       .db.prepare(
         "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
       )

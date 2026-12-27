@@ -5,11 +5,11 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../src/state/aurotrone-state-db.js";
-import { resolveLeaseDatabasePath } from "../../src/state/aurotrone-state-lease-storage.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../src/state/max-state-db.js";
+import { resolveLeaseDatabasePath } from "../../src/state/max-state-lease-storage.js";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -30,11 +30,11 @@ for (const count of [payloadKiB, iterations, rounds]) {
 }
 const root = path.resolve(values["state-dir"]);
 mkdirSync(root, { recursive: true });
-const options = { env: { AUROTRONE_STATE_DIR: root } };
+const options = { env: { MAX_STATE_DIR: root } };
 const inspector = new Session();
 inspector.connect();
 try {
-  let database = openAurotroneStateDatabase(options);
+  let database = openMaxStateDatabase(options);
   const scope = "synthetic-state-cache-benchmark";
   const rows = 10_000;
   const existing = database.db
@@ -42,7 +42,7 @@ try {
     .get(scope)?.count;
   if (existing !== rows) {
     const payload = JSON.stringify({ synthetic: "x".repeat(payloadKiB * 1024) });
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT OR REPLACE INTO diagnostic_events (scope, event_key, payload_json, created_at) VALUES (?, ?, ?, ?)",
       );
@@ -50,8 +50,8 @@ try {
         insert.run(scope, `session-${index}`, payload, index);
       }
     }, options);
-    await closeAurotroneStateDatabaseAsync();
-    database = openAurotroneStateDatabase(options);
+    await closeMaxStateDatabaseAsync();
+    database = openMaxStateDatabase(options);
   }
   const lease = { scope: "shared" as const, options };
   const run = (count: number) => {
@@ -80,7 +80,7 @@ try {
     run(iterations);
     const { profile } = await inspector.post("HeapProfiler.stopSampling");
     const allocatedBytes = sumSampledHeapBytes(profile.head);
-    assert.equal(openAurotroneStateDatabase(options), database);
+    assert.equal(openMaxStateDatabase(options), database);
     console.log(
       JSON.stringify({
         round,
@@ -94,5 +94,5 @@ try {
   }
 } finally {
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }

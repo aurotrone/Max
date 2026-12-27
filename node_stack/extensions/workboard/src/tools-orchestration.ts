@@ -1,6 +1,6 @@
-import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/core";
-import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult, readStringParam } from "max/plugin-sdk/core";
+import type { AnyAgentTool, MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { Type } from "typebox";
 import { redactClaimToken, redactDispatchResult } from "./card-redaction.js";
 import {
@@ -190,7 +190,7 @@ export function createWorkboardOrchestrationTools(params: {
   ownerId: string;
   runId: string | undefined;
   gateway?: SessionReferenceGateway;
-  context?: AurotronePluginToolContext;
+  context?: MaxPluginToolContext;
 }): AnyAgentTool[] {
   const { store, ownerId, gateway } = params;
   const sessionReader = () =>

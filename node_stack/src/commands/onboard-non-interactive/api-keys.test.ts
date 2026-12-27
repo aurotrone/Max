@@ -43,8 +43,8 @@ function resolveKey(options: KeyOptions) {
   });
 }
 
-const commandError = "Paste the API key value, not an Aurotrone onboarding command.";
-const malformedKey = "aurotrone onboard --non-interactive --auth-choice fixture-api-key";
+const commandError = "Paste the API key value, not an Max onboarding command.";
+const malformedKey = "max onboard --non-interactive --auth-choice fixture-api-key";
 const malformedEnv = { apiKey: malformedKey, source: "env: CUSTOM_API_KEY" };
 const envCommandError = `${commandError} Check CUSTOM_API_KEY.`;
 type RejectedCase = [KeyOptions, string, number, (typeof malformedEnv | null)?, string?];
@@ -52,7 +52,7 @@ type RejectedCase = [KeyOptions, string, number, (typeof malformedEnv | null)?, 
 describe("resolveNonInteractiveApiKey", () => {
   it("resolves provider environment auth against the staged config and agent workspace", async () => {
     const cfg = { plugins: { entries: { example: { enabled: true } } } };
-    const workspaceDir = "/tmp/aurotrone-example-workspace";
+    const workspaceDir = "/tmp/max-example-workspace";
     resolveEnvApiKey.mockReturnValue({
       apiKey: "example-manifest-key",
       source: "env: EXAMPLE_WORKSPACE_API_KEY",

@@ -18,7 +18,7 @@ afterEach(() => {
   process.exitCode = 0;
 });
 function createRepoWithPrChangelogDiff(entry: string): string {
-  const repo = tempRoots.make("aurotrone-changelog-credit-");
+  const repo = tempRoots.make("max-changelog-credit-");
   const git = fixtureGit(repo, "Test User", "test@example.com");
   git("init", "-q", "--initial-branch=main");
   const header = "# Changelog\n\n## Unreleased\n\n### Fixes\n\n";
@@ -36,13 +36,13 @@ function createRepoWithPrChangelogDiff(entry: string): string {
 
 describe("check-changelog-attributions", () => {
   it.each([false, true])("checks Windows changelog paths (frozen=%s)", async (frozen) => {
-    const repo = tempRoots.make("aurotrone-windows-changelog-");
+    const repo = tempRoots.make("max-windows-changelog-");
     const artifact = frozen ? "records/2026.9.4.md" : "2026.9.4.md";
     fs.mkdirSync(path.dirname(path.join(repo, "CHANGELOG", artifact)), { recursive: true });
     writeFileSync(path.join(repo, "CHANGELOG.md"), "# Changelog\n");
     writeFileSync(
       path.join(repo, "CHANGELOG", artifact),
-      "<!-- aurotrone-docs-mirror-v1 -->\n- Fix. Thanks @aurotrone and @codex.\n",
+      "<!-- max-docs-mirror-v1 -->\n- Fix. Thanks @max and @codex.\n",
     );
     const walk = directoryWalk.listDirectoryTreeStrictSync;
     vi.spyOn(directoryWalk, "listDirectoryTreeStrictSync").mockImplementation((root) =>
@@ -67,7 +67,7 @@ describe("check-changelog-attributions", () => {
       Object.defineProperty(process, "platform", { value: platform });
     }
   });
-  it.each(["aurotrone", "codex"])("checks human and bot CLI credit: %s", (handle) => {
+  it.each(["max", "codex"])("checks human and bot CLI credit: %s", (handle) => {
     const repo = createRepoWithPrChangelogDiff(`- Fix. Thanks @${handle}.`);
     const scripts = path.resolve("scripts");
     const alias = path.join(repo, "script-alias");
@@ -79,7 +79,7 @@ describe("check-changelog-attributions", () => {
       timeout: 10_000,
     });
     expect(result.error).toBeUndefined();
-    expect(result.status).toBe(handle === "aurotrone" ? 0 : 1);
+    expect(result.status).toBe(handle === "max" ? 0 : 1);
     expect(result.stdout).toBe("");
     if (handle === "codex") {
       expect(result.stderr).toContain("- CHANGELOG.md:7 uses Thanks @codex");
@@ -89,7 +89,7 @@ describe("check-changelog-attributions", () => {
   });
 
   it("flags forbidden bot and organization thanks attributions", () => {
-    const handles = ["codex", "Aurotrone", "aurosweeper", "dependabot[bot]", "app/worker"];
+    const handles = ["codex", "Max", "aurosweeper", "dependabot[bot]", "app/worker"];
     const lines = handles.map((handle) => `- Fix. Thanks @${handle}.`);
     expect(findForbiddenChangelogThanks(lines.join("\n"))).toEqual(
       handles.map((handle, index) => ({
@@ -101,10 +101,10 @@ describe("check-changelog-attributions", () => {
   });
 
   it("allows human maintainer authorship and thanks", () => {
-    const text = "- Fix. Authored by @aurotrone. Thanks @human-aurosweeper-fan.";
+    const text = "- Fix. Authored by @max. Thanks @human-aurosweeper-fan.";
     expect(findForbiddenChangelogThanks(text)).toStrictEqual([]);
     expect(
-      findForbiddenChangelogThanks("- Fix. Thanks @external-contributor and @aurotrone."),
+      findForbiddenChangelogThanks("- Fix. Thanks @external-contributor and @max."),
     ).toStrictEqual([]);
   });
 
@@ -119,13 +119,13 @@ describe("check-changelog-attributions", () => {
   it("requires explicit human thanks for bot PR changelog entries", () => {
     const repo = createRepoWithPrChangelogDiff("- Bot repair (#123).");
     const script =
-      'source "$AUROTRONE_PR_CHANGELOG_SH"; PR_MAIN_SHA=$(git rev-parse --verify refs/remotes/origin/main); validate_changelog_entry_for_pr 123 "dependabot[bot]"';
+      'source "$MAX_PR_CHANGELOG_SH"; PR_MAIN_SHA=$(git rev-parse --verify refs/remotes/origin/main); validate_changelog_entry_for_pr 123 "dependabot[bot]"';
     const result = spawnSync("bash", ["-c", script], {
       cwd: repo,
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_PR_CHANGELOG_SH: path.resolve("scripts/pr-lib/changelog.sh"),
+        MAX_PR_CHANGELOG_SH: path.resolve("scripts/pr-lib/changelog.sh"),
       },
     });
     expect(result.status).not.toBe(0);

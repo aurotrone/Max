@@ -1,8 +1,8 @@
 import {
   normalizeProviderId,
   normalizeProviderIdForAuth,
-} from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { passesManifestOwnerBasePolicy } from "../plugins/manifest-owner-policy.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -31,7 +31,7 @@ import {
 
 export function createCliRuntimeModelAuthEvaluator(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     authStore: AuthProfileStore;
     agentId?: string;
     metadataSnapshot?: PluginMetadataSnapshot;
@@ -54,7 +54,7 @@ export function createCliRuntimeModelAuthEvaluator(
       ? resolveBundledCliBackendAuthPolicy(explicitRuntimeId)
       : undefined;
     if (
-      explicitRuntimeId === "aurotrone" ||
+      explicitRuntimeId === "max" ||
       (!explicitRuntimeAuthPolicy?.strictSelectedProfile &&
         ((explicitRuntimeId && evaluation.availability === true && evaluation.selectedProfileId) ||
           (evaluation.routeResolution !== null &&

@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig, TtsConfig } from "../config/types.js";
+import type { MaxConfig, TtsConfig } from "../config/types.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { resolveStatusTtsSnapshot } from "./status-config.js";
 import {
@@ -21,8 +21,8 @@ describe("shouldAttemptTtsPayload", () => {
   let prefsPath: string;
 
   beforeEach(() => {
-    prefsPath = path.join(tempDirs.make("aurotrone-tts-config-"), "tts.json");
-    vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
+    prefsPath = path.join(tempDirs.make("max-tts-config-"), "tts.json");
+    vi.stubEnv("MAX_TTS_PREFS", prefsPath);
   });
 
   const attempt = (
@@ -65,7 +65,7 @@ describe("shouldAttemptTtsPayload", () => {
   it("does not infer automatic TTS from a dashboard text turn without opt-in state", async () => {
     expect(
       await attempt({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         agentId: "main",
         channelId: "webchat",
         accountId: "dashboard",
@@ -75,14 +75,14 @@ describe("shouldAttemptTtsPayload", () => {
 
   it("honors session auto state before prefs and config", async () => {
     writePrefs({ auto: "off" });
-    const cfg = { tts: { auto: "off" } } as AurotroneConfig;
+    const cfg = { tts: { auto: "off" } } as MaxConfig;
 
     expect(await attempt({ cfg, ttsAuto: "always" })).toBe(true);
     expect(await attempt({ cfg, ttsAuto: "off" })).toBe(false);
   });
 
   it("uses local prefs before config auto mode", async () => {
-    const cfg = { tts: { auto: "off" } } as AurotroneConfig;
+    const cfg = { tts: { auto: "off" } } as MaxConfig;
 
     writePrefs({ enabled: true });
     expect(await attempt({ cfg })).toBe(true);
@@ -95,7 +95,7 @@ describe("shouldAttemptTtsPayload", () => {
     const cfg = {
       tts: { auto: "off", mode: "final" },
       agents: { entries: { voice: { tts: { auto: "always", mode: "all" } } } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(await attempt({ cfg, agentId: "voice" })).toBe(true);
     expect(resolveConfiguredTtsMode(cfg, "voice")).toBe("all");
@@ -125,7 +125,7 @@ describe("shouldAttemptTtsPayload", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const resolved = resolveEffectiveTtsConfig(cfg, {
       agentId: "reader",
@@ -148,7 +148,7 @@ describe("shouldAttemptTtsPayload", () => {
     const cfg = {
       tts: { providers: { custom: { model: "base", nullable: "base", voices: ["base"] } } },
       agents: { entries: { reader: { tts: agentTts } } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(resolveEffectiveTtsConfig(cfg, "reader").providers?.custom).toEqual({
       model: "base",
@@ -163,14 +163,14 @@ describe("resolveStatusTtsSnapshot", () => {
   let home: string;
 
   beforeEach(() => {
-    home = tempDirs.make("aurotrone-tts-status-");
+    home = tempDirs.make("max-tts-status-");
     vi.stubEnv("HOME", home);
     vi.stubEnv("USERPROFILE", home);
-    vi.stubEnv("AUROTRONE_HOME", undefined);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
+    vi.stubEnv("MAX_HOME", undefined);
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
   });
 
-  function writePrefs(tts: Record<string, unknown>, stateDir = path.join(home, ".aurotrone")) {
+  function writePrefs(tts: Record<string, unknown>, stateDir = path.join(home, ".max")) {
     const prefsPath = path.join(stateDir, "settings", "tts.json");
     mkdirSync(path.dirname(prefsPath), { recursive: true });
     writeFileSync(prefsPath, JSON.stringify({ tts }));
@@ -180,7 +180,7 @@ describe("resolveStatusTtsSnapshot", () => {
   function expectStatus(
     tts: TtsConfig,
     details: Partial<NonNullable<ReturnType<typeof resolveStatusTtsSnapshot>>>,
-    agents?: AurotroneConfig["agents"],
+    agents?: MaxConfig["agents"],
   ) {
     expect(
       resolveStatusTtsSnapshot({
@@ -254,7 +254,7 @@ describe("resolveStatusTtsSnapshot", () => {
 
   it("uses provider metadata for local provider prefs overrides", () => {
     const prefsPath = writePrefs({ auto: "always", provider: "edge" });
-    vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
+    vi.stubEnv("MAX_TTS_PREFS", prefsPath);
     expectStatus(
       {
         auto: undefined,
@@ -268,11 +268,11 @@ describe("resolveStatusTtsSnapshot", () => {
     );
   });
 
-  it("derives the default prefs path from AUROTRONE_CONFIG_PATH when set", () => {
-    const stateDir = path.join(home, ".aurotrone-dev");
+  it("derives the default prefs path from MAX_CONFIG_PATH when set", () => {
+    const stateDir = path.join(home, ".max-dev");
     writePrefs({ auto: "always", provider: "openai" }, stateDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", undefined);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
     expectStatus({ auto: undefined }, { provider: "openai" });
   });
 });

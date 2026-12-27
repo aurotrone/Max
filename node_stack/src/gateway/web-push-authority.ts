@@ -2,7 +2,7 @@ import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withCurrentDevicePairingSnapshot } from "../infra/device-pairing-worker.js";
 import { hasEffectivePairedDeviceRole, type PairedDevice } from "../infra/device-pairing.js";
 import {
@@ -18,12 +18,12 @@ import {
   withNotificationSessionFacts,
   type NotificationAuthoritySnapshot,
 } from "./notification-authority.js";
-import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "./max-id/device-token-binding.js";
 import {
-  aurotroneIdSubjectRolePolicy,
-  prepareAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  maxIdSubjectRolePolicy,
+  prepareMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
   isOperatorRoleEnforcedFor,
@@ -39,7 +39,7 @@ export type CurrentWebPushTarget = {
   scopes: string[];
   userProfileId: string | null;
   profile: GatewayClient["preparedSessionProfile"];
-  principal: AurotroneIdTunnelPrincipal | undefined;
+  principal: MaxIdTunnelPrincipal | undefined;
   preferences: ReturnType<typeof resolveEffectiveWebPushPreferences>;
 };
 
@@ -49,7 +49,7 @@ export type WebPushAuthority = NotificationAuthoritySnapshot & {
   profile: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
   preferences: Map<string, unknown>;
   devicePeer: Awaited<ReturnType<typeof prepareDeviceTokenBindingLookup>>;
-  principal: Awaited<ReturnType<typeof prepareAurotroneIdTunnelPrincipalLookup>>;
+  principal: Awaited<ReturnType<typeof prepareMaxIdTunnelPrincipalLookup>>;
 };
 
 export function currentPushDevice(
@@ -95,7 +95,7 @@ export function currentPushDevice(
   ) {
     return undefined;
   }
-  const rolePolicy = aurotroneIdSubjectRolePolicy(principal, () =>
+  const rolePolicy = maxIdSubjectRolePolicy(principal, () =>
     userProfileId && profile ? notificationRecipientRolePolicy(cfg, profile) : undefined,
   );
   if (
@@ -162,7 +162,7 @@ export function listCurrentWebPushTargets(
 export async function withCurrentWebPushAuthority<T>(
   params: {
     stateDir?: string;
-    getRuntimeConfig: () => AurotroneConfig;
+    getRuntimeConfig: () => MaxConfig;
     sessionKeys?: readonly string[];
     agentId?: string;
     preparePublication?: () => Promise<void>;
@@ -175,7 +175,7 @@ export async function withCurrentWebPushAuthority<T>(
 ): Promise<T | undefined> {
   const { eventBindings, limitPreparation = (operation) => operation() } = params;
   const [devicePeer, principal] = await limitPreparation(() =>
-    Promise.all([prepareDeviceTokenBindingLookup(), prepareAurotroneIdTunnelPrincipalLookup()]),
+    Promise.all([prepareDeviceTokenBindingLookup(), prepareMaxIdTunnelPrincipalLookup()]),
   );
   const delivery = await withNotificationSessionFacts(params, async (sessions) => {
     const preparePublication = sessions.publication(params.preparePublication);
@@ -184,7 +184,7 @@ export async function withCurrentWebPushAuthority<T>(
       assertCurrent?: () => void,
     ) => {
       const options = params.stateDir
-        ? { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } }
+        ? { env: { ...process.env, MAX_STATE_DIR: params.stateDir } }
         : {};
       const profile = subscriptions.some((subscription) => subscription.userProfileId)
         ? await prepareUserProfileCatalog(options)
@@ -273,7 +273,7 @@ type NotificationRecipientProfile = NonNullable<GatewayClient["preparedSessionPr
 };
 
 function notificationRecipientRolePolicy(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   profile: NotificationRecipientProfile,
 ) {
   return resolveOperatorRolePolicyForAssignment(
@@ -286,7 +286,7 @@ function notificationRecipientRolePolicy(
 }
 
 export function notificationPersonClient(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   profile: NotificationRecipientProfile;
   requiredScopes: readonly string[];
   visibilityScopes?: readonly string[];
@@ -341,7 +341,7 @@ export function pushDeviceClient(
   const version = `${platform}-push`;
   return {
     preparedSessionProfile: target.profile,
-    ...(target.principal ? { internal: { aurotroneIdPrincipal: target.principal } } : {}),
+    ...(target.principal ? { internal: { maxIdPrincipal: target.principal } } : {}),
     connect: {
       minProtocol: 1,
       maxProtocol: 1,

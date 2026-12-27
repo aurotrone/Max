@@ -1,5 +1,5 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { findCodexAppById } from "./app-identity.js";
 import type {
@@ -193,7 +193,7 @@ export async function readCodexPluginInventory(
         diagnostics.push({
           code: "plugin_search_failed",
           plugin: pluginPolicy,
-          message: `Codex plugin search for ${pluginName} in ${marketplaceName} was ${search.failure}. Aurotrone skipped this plugin.`,
+          message: `Codex plugin search for ${pluginName} in ${marketplaceName} was ${search.failure}. Max skipped this plugin.`,
         });
         continue;
       }

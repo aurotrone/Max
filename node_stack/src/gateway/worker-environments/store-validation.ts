@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeSortedUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeSortedUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   WORKER_PROTOCOL_MAX_FEATURE_LENGTH,
   WORKER_PROTOCOL_MAX_FEATURES,
@@ -59,7 +59,7 @@ function normalizeOpenSshHostKey(value: unknown): string {
 }
 export function normalizeBootstrapReceipt(value: {
   bundleHash: unknown;
-  aurotroneVersion: unknown;
+  maxVersion: unknown;
   protocolFeatures: unknown;
   installKind?: unknown;
 }): WorkerEnvironmentBootstrapReceipt {
@@ -88,9 +88,9 @@ export function normalizeBootstrapReceipt(value: {
   }
   return {
     bundleHash,
-    aurotroneVersion: requireWorkerEnvironmentString(
-      value.aurotroneVersion,
-      "bootstrap Aurotrone version",
+    maxVersion: requireWorkerEnvironmentString(
+      value.maxVersion,
+      "bootstrap Max version",
     ),
     protocolFeatures: normalizeSortedUniqueTrimmedStringList(value.protocolFeatures),
     ...(value.installKind ? { installKind: value.installKind } : {}),

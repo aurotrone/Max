@@ -1,5 +1,5 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -27,7 +27,7 @@ function write<Result>(
   try {
     const database = open();
     opened = true;
-    return runAurotroneStateWriteTransaction(({ db }) => apply(db, options.env), {
+    return runMaxStateWriteTransaction(({ db }) => apply(db, options.env), {
       ...options,
       database,
     });

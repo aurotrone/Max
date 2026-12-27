@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const consent = "--accept-capabilities";
-const npmSpec = "npm:@aurotrone/demo-plugin-npm@0.0.1";
+const npmSpec = "npm:@max/demo-plugin-npm@0.0.1";
 const BASH_BIN = process.platform === "win32" ? "bash" : "/bin/bash";
 
 function writeCandidate(
@@ -32,7 +32,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.ARGV_LOG, JSON.stringify(args) + '\\n');
 const supported = (options.commands ?? ['install', 'enable', 'update']).includes(args[1]);
 if (args.includes('--help')) {
-  console.log('Aurotrone 2026.8.1\\nOptions:');
+  console.log('Max 2026.8.1\\nOptions:');
   console.log(supported ? '  --accept-capabilities  Accept capabilities' : '  --force  Confirm source');
   if (options.hang) setInterval(() => {}, 1000);
   else process.exit(options.helpStatus ?? 0);
@@ -49,7 +49,7 @@ if (args.includes('--help')) {
       if (restores && !options.brokenReinstall) fs.rmSync(marker, { force: true });
     }
     if (args[0] === 'demo-npm' && fs.existsSync(marker)) {
-      console.error('Aurotrone does not know the command "demo-npm".');
+      console.error('Max does not know the command "demo-npm".');
       process.exit(43);
     }
   }
@@ -79,7 +79,7 @@ function runCandidate(
   options: Parameters<typeof writeCandidate>[1] = {},
   replacement = false,
 ) {
-  const root = tempDirs.make("aurotrone-consent-");
+  const root = tempDirs.make("max-consent-");
   const entry = writeCandidate(root, options);
   if (replacement) {
     writeCandidate(root, {}, "replacement.cjs");
@@ -90,15 +90,15 @@ function runCandidate(
     env: {
       ...process.env,
       HOME: root,
-      AUROTRONE_ENTRY: entry,
-      AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: "current",
-      AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE: options.reinstallMode ?? "direct",
-      AUROTRONE_PLUGINS_TMP_DIR: root,
+      MAX_ENTRY: entry,
+      MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: "current",
+      MAX_FROZEN_TARGET_PLUGIN_REINSTALL_MODE: options.reinstallMode ?? "direct",
+      MAX_PLUGINS_TMP_DIR: root,
       KITCHEN_SINK_TMP_DIR: root,
       ARGV_LOG: path.join(root, "argv.jsonl"),
-      AUROTRONE_PLUGINS_E2E_AUROHUB: "0",
-      AUROTRONE_PLUGINS_CLI_TIMEOUT: "5s",
-      AUROTRONE_TEST_STATE_SCRIPT_B64: Buffer.from(":").toString("base64"),
+      MAX_PLUGINS_E2E_AUROHUB: "0",
+      MAX_PLUGINS_CLI_TIMEOUT: "5s",
+      MAX_TEST_STATE_SCRIPT_B64: Buffer.from(":").toString("base64"),
     },
   });
   const log = path.join(root, "argv.jsonl");
@@ -122,11 +122,11 @@ ${extra}    scripts/e2e/lib/${directory}/assertions.mjs) return 0 ;;
 
 function aurohubScenario(live = true, spec?: string, id?: string, serve = false) {
   return `
-export AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY=1
-export AUROTRONE_PLUGINS_E2E_AUROHUB=1
-export AUROTRONE_PLUGINS_E2E_LIVE_AUROHUB=${live ? "1" : "0"}
-${spec ? `export AUROTRONE_PLUGINS_E2E_AUROHUB_SPEC=${spec}` : "unset AUROTRONE_PLUGINS_E2E_AUROHUB_SPEC"}
-${id ? `export AUROTRONE_PLUGINS_E2E_AUROHUB_ID=${id}` : "unset AUROTRONE_PLUGINS_E2E_AUROHUB_ID"}
+export MAX_PLUGINS_SWEEP_SOURCE_ONLY=1
+export MAX_PLUGINS_E2E_AUROHUB=1
+export MAX_PLUGINS_E2E_LIVE_AUROHUB=${live ? "1" : "0"}
+${spec ? `export MAX_PLUGINS_E2E_AUROHUB_SPEC=${spec}` : "unset MAX_PLUGINS_E2E_AUROHUB_SPEC"}
+${id ? `export MAX_PLUGINS_E2E_AUROHUB_ID=${id}` : "unset MAX_PLUGINS_E2E_AUROHUB_ID"}
 source scripts/e2e/lib/plugins/sweep.sh
 ${
   spec || serve
@@ -150,8 +150,8 @@ const installsFor = (calls: string[][]) =>
   calls.filter((args) => args[1] === "install" && !args.includes("--help"));
 
 const fixtureCommand = `
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_fixture_plugin_command aurotrone_e2e_maybe_timeout 5s node "$AUROTRONE_ENTRY" --
+source scripts/lib/max-e2e-instance.sh
+max_e2e_fixture_plugin_command max_e2e_maybe_timeout 5s node "$MAX_ENTRY" --
 `.trim();
 
 const sweepFixtureLoader = `
@@ -160,7 +160,7 @@ source() {
     pack_fixture_archive() { :; }
     pack_fixture_plugin_with_invalid_extension_entry() { :; }
     start_npm_fixture_registry() { :; }
-    aurotrone_plugins_cleanup_fixture_servers() { :; }
+    max_plugins_cleanup_fixture_servers() { :; }
   else
     builtin source "$@"
   fi
@@ -271,7 +271,7 @@ ${fixtureCommand} plugins update fixture`,
   });
 
   it.each([
-    [false, "aurotrone-kitchen-sink-fixture", "aurohub:@aurotrone/plugin-e2e-fixture"],
+    [false, "max-kitchen-sink-fixture", "aurohub:@max/plugin-e2e-fixture"],
     [true, "custom-plugin", "aurohub:@example/custom-plugin"],
   ] as const)("selects the AuroHub identity (live=%s)", (live, expectedId, expectedSpec) => {
     const result = runCandidate(
@@ -303,7 +303,7 @@ ${fixtureCommand} plugins update fixture`,
     ["plugins", "error"],
     ["kitchen-sink", "timeout"],
   ])("%s logger fails before mutation on help %s", (suite, failure) => {
-    const prefix = suite === "plugins" ? "AUROTRONE_PLUGINS" : "KITCHEN_SINK";
+    const prefix = suite === "plugins" ? "MAX_PLUGINS" : "KITCHEN_SINK";
     const directory = suite === "plugins" ? "plugins" : "kitchen-sink-plugin";
     const runner = suite === "plugins" ? "plugins" : "kitchen_sink";
     const result = runCandidate(
@@ -329,7 +329,7 @@ run_${runner}_fixture_logged failure plugins install fixture --force
   it("reprobes a replacement at the same executable path and version", () => {
     const result = runCandidate(
       `${fixtureCommand} plugins install fixture
-cp "$HOME/replacement.cjs" "$AUROTRONE_ENTRY"
+cp "$HOME/replacement.cjs" "$MAX_ENTRY"
 ${fixtureCommand} plugins install fixture`,
       { commands: [] },
       true,

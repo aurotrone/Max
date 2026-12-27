@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { readAgentRosterProperty } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
@@ -24,7 +24,7 @@ import {
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { readDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "../infra/deferred-plugin-session-sources.js";
@@ -202,8 +202,8 @@ function hasPairingPolicy(value: unknown): boolean {
   );
 }
 
-function shouldRequireOAuthDir(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
-  if (env.AUROTRONE_OAUTH_DIR?.trim()) {
+function shouldRequireOAuthDir(cfg: MaxConfig, env: NodeJS.ProcessEnv): boolean {
+  if (env.MAX_OAUTH_DIR?.trim()) {
     return true;
   }
   const channels = asNullableObjectRecord(cfg.channels);
@@ -239,7 +239,7 @@ function shouldRequireOAuthDir(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): bo
 }
 
 export function detectStateIntegrityHealthIssues(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params?: {
     configPath?: string;
     env?: NodeJS.ProcessEnv;
@@ -353,31 +353,31 @@ export function stateIntegrityIssueToHealthFinding(
     case "mac-cloud-state-dir":
       return finding(
         `State directory is under macOS cloud-synced storage (${issue.storage}), which can cause slow I/O and sync races.`,
-        "Move AUROTRONE_STATE_DIR to local non-synced storage such as ~/.aurotrone.",
+        "Move MAX_STATE_DIR to local non-synced storage such as ~/.max.",
       );
     case "windows-cloud-state-dir":
       return finding(
         `State directory is under Windows cloud-synced storage (${issue.storage}), which can cause slow I/O, sync races, and Files On-Demand dehydration.`,
-        "Move AUROTRONE_STATE_DIR to local non-synced storage such as %USERPROFILE%\\.aurotrone.",
+        "Move MAX_STATE_DIR to local non-synced storage such as %USERPROFILE%\\.max.",
       );
     case "linux-sd-state-dir":
       return finding(
         `State directory appears to be on SD/eMMC storage (${issue.source}, ${issue.fsType}), which can hurt startup and durability.`,
-        "Move AUROTRONE_STATE_DIR to SSD/NVMe-backed storage.",
+        "Move MAX_STATE_DIR to SSD/NVMe-backed storage.",
         "warning",
         issue.mountPoint,
       );
     case "linux-volatile-state-dir":
       return finding(
         `State directory is on volatile ${issue.fsType} storage and may disappear on reboot.`,
-        "Move AUROTRONE_STATE_DIR to persistent local storage.",
+        "Move MAX_STATE_DIR to persistent local storage.",
         "warning",
         issue.mountPoint,
       );
     case "missing-state-dir":
       return finding(
         "State directory is missing. Sessions, credentials, logs, and config are stored there.",
-        "Run `aurotrone doctor --fix` to create the state directory.",
+        "Run `max doctor --fix` to create the state directory.",
         "error",
       );
     case "state-dir-not-writable":
@@ -385,30 +385,30 @@ export function stateIntegrityIssueToHealthFinding(
         issue.hint
           ? `State directory is not writable. ${issue.hint}`
           : "State directory is not writable.",
-        "Run `aurotrone doctor --fix` to repair state directory permissions.",
+        "Run `max doctor --fix` to repair state directory permissions.",
         "error",
       );
     case "state-dir-too-open":
       return finding(
         "State directory permissions are too open. Recommend chmod 700.",
-        "Run `aurotrone doctor --fix` to tighten state directory permissions.",
+        "Run `max doctor --fix` to tighten state directory permissions.",
       );
     case "config-file-too-open":
       return finding(
         "Config file is group/world readable. Recommend chmod 600.",
-        "Run `aurotrone doctor --fix` to tighten config file permissions.",
+        "Run `max doctor --fix` to tighten config file permissions.",
       );
     case "missing-runtime-dir":
       return finding(
         `${issue.label} is missing.`,
-        "Run `aurotrone doctor --fix` to create missing runtime state directories.",
+        "Run `max doctor --fix` to create missing runtime state directories.",
       );
     case "runtime-dir-not-writable":
       return finding(
         issue.hint
           ? `${issue.label} is not writable. ${issue.hint}`
           : `${issue.label} is not writable.`,
-        "Run `aurotrone doctor --fix` to repair runtime state directory permissions.",
+        "Run `max doctor --fix` to repair runtime state directory permissions.",
         "error",
       );
   }
@@ -445,7 +445,7 @@ export function stateIntegrityIssueToRepairEffect(
 }
 
 export async function noteStateIntegrity(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prompter: Pick<DoctorPrompter, "confirmRuntimeRepair">,
   configPath?: string,
   options?: { stateDirExistedAtStart?: boolean },
@@ -524,8 +524,8 @@ export async function noteStateIntegrity(
       [
         `- State directory is under macOS cloud-synced storage (${displayStateDir}; ${cloudSyncedStateDir.storage}).`,
         "- This can cause slow I/O and sync/lock races for sessions and credentials.",
-        "- Prefer a local non-synced state dir (for example: ~/.aurotrone).",
-        `  Set locally: AUROTRONE_STATE_DIR=~/.aurotrone ${formatCliCommand("aurotrone doctor")}`,
+        "- Prefer a local non-synced state dir (for example: ~/.max).",
+        `  Set locally: MAX_STATE_DIR=~/.max ${formatCliCommand("max doctor")}`,
       ].join("\n"),
     );
   }
@@ -629,7 +629,7 @@ export async function noteStateIntegrity(
 
   const orphanAgentDirs = listOrphanAgentDirs(cfg, stateDir, (agentsRoot, error) => {
     warnings.push(
-      `- Could not scan ${shortenHomePath(agentsRoot)} for orphan agent directories: ${shortenHomeInString(formatErrorMessage(error))}. Check the directory's permissions and owner, then rerun aurotrone doctor.`,
+      `- Could not scan ${shortenHomePath(agentsRoot)} for orphan agent directories: ${shortenHomeInString(formatErrorMessage(error))}. Check the directory's permissions and owner, then rerun max doctor.`,
     );
   });
   if (orphanAgentDirs.length > 0) {
@@ -646,7 +646,7 @@ export async function noteStateIntegrity(
         `- Found ${countLabel(orphanAgentDirs.length, "agent directory", "agent directories")} on disk without a matching ${authoredAgentRosterPath} entry.`,
         "  These agents can still have sessions/auth state on disk, but config-driven routing, identity, and model selection will ignore them.",
         `  Examples: ${labels.join(", ")}${remaining > 0 ? `, and ${remaining} more` : ""}`,
-        `  Restore the missing ${authoredAgentRosterPath} entries, or retire an agent that is no longer needed with ${formatCliCommand(`aurotrone agents delete ${orphanAgentDirs[0]!.agentId}`, env)}, which also removes its database registration. If that reports the agent not found, it has no registration and its directory can be removed by hand from ${shortenHomePath(path.join(stateDir, "agents"))}.`,
+        `  Restore the missing ${authoredAgentRosterPath} entries, or retire an agent that is no longer needed with ${formatCliCommand(`max agents delete ${orphanAgentDirs[0]!.agentId}`, env)}, which also removes its database registration. If that reports the agent not found, it has no registration and its directory can be removed by hand from ${shortenHomePath(path.join(stateDir, "agents"))}.`,
       ].join("\n"),
     );
   }

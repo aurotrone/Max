@@ -1,9 +1,9 @@
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 
 export function initializeExistingUpdateProfile(env: NodeJS.ProcessEnv = process.env): void {
-  openAurotroneStateDatabase({ env });
-  closeAurotroneStateDatabaseForTest();
+  openMaxStateDatabase({ env });
+  closeMaxStateDatabaseForTest();
 }

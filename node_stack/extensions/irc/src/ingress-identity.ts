@@ -1,8 +1,8 @@
-import { defineStableChannelIngressIdentity } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { defineStableChannelIngressIdentity } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeIrcAllowEntry } from "./normalize.js";
 import type { IrcInboundMessage } from "./types.js";
 

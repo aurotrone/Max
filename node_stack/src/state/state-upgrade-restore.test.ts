@@ -10,8 +10,8 @@ import { openRootFileSync } from "../infra/boundary-file-read.js";
 import { LEGACY_ROLLBACK_SOURCE } from "../update/legacy-rollback-source.js";
 import { createTrialPending, resolvePrefix, writeTrial, type Trial } from "../update/store.js";
 import { resolveRuntimeServiceBuildId, VERSION } from "../version.js";
-import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { ensureMaxAgentSchema } from "./max-agent-db-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "./max-schema-versions.js";
 import type { DatabaseTarget } from "./state-upgrade-databases.js";
 import {
   beginStateUpgradeRestore,
@@ -26,8 +26,8 @@ afterEach(() => {
 
 async function fixture(phase: Trial["phase"] = "trial") {
   const root = dirs.make("state-restore-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  const target = path.join("releases", "candidate-release", "aurotrone");
+  const env = { MAX_STATE_DIR: root };
+  const target = path.join("releases", "candidate-release", "max");
   fs.mkdirSync(path.join(resolvePrefix(env), target), { recursive: true });
   const trial = await createTrialPending(
     {
@@ -61,7 +61,7 @@ async function prepareNextTrial(
   runId: string,
   previous: string,
 ) {
-  const target = path.join("releases", "next-release", "aurotrone");
+  const target = path.join("releases", "next-release", "max");
   fs.mkdirSync(path.join(resolvePrefix(f.env), target), { recursive: true });
   const pending = await createTrialPending(
     { runId, target, previous, version: VERSION },
@@ -112,7 +112,7 @@ it("removes obsolete SQLite images without inspecting bytes and keeps exact pend
 
 it("keeps operator backups that only share the recovery image prefix", async () => {
   const f = await fixture();
-  const config = path.join(f.root, "aurotrone.json");
+  const config = path.join(f.root, "max.json");
   fs.writeFileSync(config, "{}");
   const operator = [
     "manual-wave1",
@@ -339,8 +339,8 @@ it("publishes an empty trial receipt once and preserves complete existing receip
 
 it("narrows unused legacy-import stores before runtime while preserving boot-created families", async () => {
   const f = await fixture();
-  const agentPath = path.join(f.root, "agents", "new", "agent", "aurotrone-agent.sqlite");
-  const laterPath = path.join(f.root, "agents", "later", "agent", "aurotrone-agent.sqlite");
+  const agentPath = path.join(f.root, "agents", "new", "agent", "max-agent.sqlite");
+  const laterPath = path.join(f.root, "agents", "later", "agent", "max-agent.sqlite");
   const target: DatabaseTarget = {
     kind: "agent",
     agentId: "new",
@@ -366,14 +366,14 @@ it("narrows unused legacy-import stores before runtime while preserving boot-cre
   fs.mkdirSync(path.dirname(agentPath), { recursive: true });
   {
     using agent = new DatabaseSync(agentPath);
-    ensureAurotroneAgentSchema(agent, "new", agentPath);
+    ensureMaxAgentSchema(agent, "new", agentPath);
     expect(
       agent
         .prepare(
           "SELECT role, agent_id, schema_version FROM schema_meta WHERE meta_key = 'primary'",
         )
         .get(),
-    ).toEqual({ role: "agent", agent_id: "new", schema_version: AUROTRONE_AGENT_SCHEMA_VERSION });
+    ).toEqual({ role: "agent", agent_id: "new", schema_version: MAX_AGENT_SCHEMA_VERSION });
     using live = new DatabaseSync(f.file);
     live.exec("UPDATE witness SET value = 'candidate'");
   }
@@ -384,7 +384,7 @@ it("narrows unused legacy-import stores before runtime while preserving boot-cre
   fs.mkdirSync(path.dirname(laterPath), { recursive: true });
   {
     using later = new DatabaseSync(laterPath);
-    ensureAurotroneAgentSchema(later, "later", laterPath);
+    ensureMaxAgentSchema(later, "later", laterPath);
     later.exec("CREATE TABLE witness(value TEXT); INSERT INTO witness VALUES ('later-base')");
   }
   const crashed = spawnSync(process.execPath, [

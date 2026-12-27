@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import { getAdmittedRunDelegatedAuthority } from "../../agents/admitted-run-context.js";
@@ -11,14 +11,14 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   bindGatewayContextResolver,
   clearGatewayContextResolver,
   withPluginRuntimeGatewayRequestScope,
 } from "../../plugins/runtime/gateway-request-scope.js";
 import { extractFirstTextBlock } from "../../shared/chat-message-content.js";
-import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
@@ -35,12 +35,12 @@ import {
   revokeMcpLoopbackClientGrant,
 } from "../mcp-grant-store.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "../mcp-http.js";
-import { MEMBER_ROLE_PRESETS } from "../aurotrone-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "../max-id/member-role-presets.test-support.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "../aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "../max-id/tunnel-principal.js";
 import { decideTurnGrant } from "../operator-admission.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { hasGatewayAdminScope } from "../operator-scopes.js";
@@ -70,7 +70,7 @@ vi.mock("../../agents/node-exec-availability.js", () => ({
   loadNodeExecAvailability: async () => ({ cacheKey: "no-nodes", isAvailable: () => false }),
 }));
 
-let config: AurotroneConfig;
+let config: MaxConfig;
 let fixture: ReturnType<typeof heldCron>;
 const timedPayload = { kind: "agentTurn", message: "Check status", timeoutSeconds: 0 };
 
@@ -96,7 +96,7 @@ function boundTo(contextFixture: ReturnType<typeof createCronFixture>, run: Requ
   }) satisfies RequesterRun<void>;
 }
 
-function heldCron(testConfig: AurotroneConfig) {
+function heldCron(testConfig: MaxConfig) {
   const entered = createTestCheckpoint();
   const release = createDeferred();
   let hold = false;
@@ -140,8 +140,8 @@ function heldCron(testConfig: AurotroneConfig) {
 
 installRequesterCronAuthorityTestHooks();
 afterEach(() => {
-  setAurotroneIdTunnelPrincipalLookup(undefined);
-  setAurotroneIdMemberAccountLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
+  setMaxIdMemberAccountLookup(undefined);
 });
 beforeEach(async () => {
   config = {
@@ -664,7 +664,7 @@ it.each([
   async ({ scope, ocid, target }) => {
     const profile = ensureProfileForEmail("scoped-cron@example.test");
     const client = createOperatorClient({ profileId: profile.id, scopes: [scope] });
-    const principal: AurotroneIdTunnelPrincipal = {
+    const principal: MaxIdTunnelPrincipal = {
       kind: "member",
       peerKey: `iroh:${"ec".repeat(32)}`,
       accountId: "script-creator",
@@ -673,14 +673,14 @@ it.each([
     };
     if (ocid) {
       setUserProfileRole(profile.id, "operator");
-      linkAurotroneIdUserProfile(
+      linkMaxIdUserProfile(
         { profileId: profile.id, accountId: principal.accountId, email: null },
         {},
       );
-      setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+      setMaxIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       config.gateway = {
         ...config.gateway,
-        aurotroneId: { enabled: true },
+        maxId: { enabled: true },
         roles: {
           ...config.gateway?.roles,
           definitions: {
@@ -690,11 +690,11 @@ it.each([
         },
       };
       setRuntimeConfigSnapshot(config);
-      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      setMaxIdTunnelPrincipalLookup(() => principal);
     }
     client.internal = {
       authenticatedOperator: true,
-      ...(ocid ? { aurotroneIdPrincipal: principal } : {}),
+      ...(ocid ? { maxIdPrincipal: principal } : {}),
     };
     client.authPolicy = captureGatewayAuthPolicy(config, {
       role: "operator",
@@ -774,7 +774,7 @@ it.each([
                 expect(converted.operatorSource?.source.snapshot.scopes).toEqual([scope]);
               }
               if (ocid) {
-                expect(jobs[0]?.operatorSource?.source.snapshot.aurotroneIdPrincipal).toEqual(
+                expect(jobs[0]?.operatorSource?.source.snapshot.maxIdPrincipal).toEqual(
                   principal,
                 );
               }
@@ -785,7 +785,7 @@ it.each([
     } finally {
       original.release();
       if (ocid) {
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
       }
     }
   },
@@ -1072,7 +1072,7 @@ it.each(["admin", "caller", "non-admin"] as const)(
       scopes: [scenario === "non-admin" ? "operator.write" : "operator.admin"],
     });
     client.connect.client = {
-      id: "aurotrone-macos",
+      id: "max-macos",
       mode: "ui",
       version: "test",
       platform: "macOS",

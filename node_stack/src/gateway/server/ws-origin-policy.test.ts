@@ -1,16 +1,16 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setDisplayName } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   captureGatewayAuthPolicy,
   captureGatewayCredentialAuthPolicy,
   isGatewayAuthGrantCurrent,
 } from "../auth-policy.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import type { OperatorScope } from "../operator-scopes.js";
 import { createRemoteControlUiIngressTestContext } from "../remote-control-ui.test-support.js";
 import { dispatchProfile, gatewayConnect } from "./client-fixtures.test-support.js";
@@ -20,7 +20,7 @@ import { onGatewayPolicyClientInvalidated } from "./ws-policy-close.js";
 import type { GatewayWsClient } from "./ws-types.js";
 
 type Principal = Parameters<typeof captureGatewayAuthPolicy>[1];
-function policyClient(config: AurotroneConfig, principal: Principal) {
+function policyClient(config: MaxConfig, principal: Principal) {
   return {
     authPolicy: captureGatewayAuthPolicy(config, principal),
     invalidated: false,
@@ -34,7 +34,7 @@ function browserClient(origin: string, requestHost = "gateway.example.test") {
     socket: { close: vi.fn() },
   };
 }
-function identityConfig(identityScopes: Record<string, OperatorScope[]>): AurotroneConfig {
+function identityConfig(identityScopes: Record<string, OperatorScope[]>): MaxConfig {
   return { gateway: { auth: { identityScopes } } };
 }
 
@@ -48,7 +48,7 @@ describe("committed browser origin policy", () => {
         }
       },
     });
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     const policy = captureGatewayAuthPolicy(config, {
       role: "operator",
       browserOrigin: { origin: ingress.publicOrigin, remoteControlUiIngress: ingress },
@@ -69,7 +69,7 @@ describe("committed browser origin policy", () => {
         requestHost: "retained.example.test",
         isLocalClient: false,
       };
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         gateway: {
           publicOrigin: policy === "publicOrigin" ? browserOrigin.origin : undefined,
           controlUi: {
@@ -104,7 +104,7 @@ describe("committed browser origin policy", () => {
 
   it("keeps origin grants separate for the same authenticated identity", () => {
     const origins = ["https://retained.example.test", "https://removed.example.test"];
-    const initial: AurotroneConfig = { gateway: { controlUi: { allowedOrigins: origins } } };
+    const initial: MaxConfig = { gateway: { controlUi: { allowedOrigins: origins } } };
     const clients = origins.map((origin) => {
       const client = browserClient(origin);
       return {
@@ -116,7 +116,7 @@ describe("committed browser origin policy", () => {
         }),
       };
     });
-    const next: AurotroneConfig = { gateway: { controlUi: { allowedOrigins: [origins[0]!] } } };
+    const next: MaxConfig = { gateway: { controlUi: { allowedOrigins: [origins[0]!] } } };
     expect(clients.map((client) => isGatewayAuthGrantCurrent(client.authPolicy, next))).toEqual([
       true,
       false,
@@ -182,18 +182,18 @@ describe("committed browser origin policy", () => {
 
 type AuthPolicyTransition = {
   name: string;
-  initial: AurotroneConfig;
-  next: AurotroneConfig;
+  initial: MaxConfig;
+  next: MaxConfig;
   principal: Principal;
   revoked: boolean;
 };
 
 describe("committed authentication policy", () => {
   it("refreshes only a changed person-timeline claim, then still revokes its retained source", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const person = ensureProfileForEmail("timeline@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         gateway: {
           auth: { mode: "none" },
           roles: {
@@ -239,7 +239,7 @@ describe("committed authentication policy", () => {
     });
   });
   it("reconnects a role-capped connection when its role stops capping it", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const person = ensureProfileForEmail("widened@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const viewer: GatewayOperatorRoleDefinition = {
@@ -247,7 +247,7 @@ describe("committed authentication policy", () => {
         agents: "*",
         scopes: ["operator.sessions.read"],
       };
-      const enforced: AurotroneConfig = {
+      const enforced: MaxConfig = {
         gateway: { auth: { mode: "none" }, roles: { default: "viewer", definitions: { viewer } } },
       };
       const client = {
@@ -267,16 +267,16 @@ describe("committed authentication policy", () => {
   });
 
   it("keeps a linked owner device's grants under its person's restricted role (OCF-510)", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const person = ensureProfileForEmail("linked-owner@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const owner = { kind: "owner" as const, peerKey: `iroh:${"3c".repeat(32)}` };
       let ownerCurrent = true;
-      setAurotroneIdTunnelPrincipalLookup((peerKey) =>
+      setMaxIdTunnelPrincipalLookup((peerKey) =>
         ownerCurrent && peerKey === owner.peerKey ? owner : undefined,
       );
-      onTestFinished(() => setAurotroneIdTunnelPrincipalLookup(undefined));
-      const config: AurotroneConfig = {
+      onTestFinished(() => setMaxIdTunnelPrincipalLookup(undefined));
+      const config: MaxConfig = {
         gateway: {
           auth: { mode: "none" },
           roles: {
@@ -291,7 +291,7 @@ describe("committed authentication policy", () => {
         ...policyClient(config, { role: "operator", authMethod: "none" }),
         connect: gatewayConnect(["operator.admin"]),
         authenticatedUserProfile: dispatchProfile(person.id),
-        internal: { aurotroneIdPrincipal: owner },
+        internal: { maxIdPrincipal: owner },
       };
       const revoked = vi.fn();
       onTestFinished(onGatewayPolicyClientInvalidated(client, revoked));
@@ -394,7 +394,7 @@ describe("committed authentication policy", () => {
       "tailscale default removed",
     ].map<AuthPolicyTransition>((change) => {
       const tailscale = change.startsWith("tailscale");
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         gateway: {
           tailscale: { mode: "serve" },
           auth: {
@@ -452,7 +452,7 @@ describe("committed authentication policy", () => {
       authMethod: "trusted-proxy" as const,
       verifiedIdentity: identity,
     };
-    const next: AurotroneConfig = {
+    const next: MaxConfig = {
       gateway: {
         auth: {
           mode: "trusted-proxy",

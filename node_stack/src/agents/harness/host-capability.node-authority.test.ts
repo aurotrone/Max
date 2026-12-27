@@ -23,8 +23,8 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../plugins/runtime/gateway-request-scope.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createAgentHarnessHostCapabilities } from "./host-capability.js";
 import { admissionFixture } from "./host-capability.shard.test-support.js";
 
@@ -44,9 +44,9 @@ it.each(["durable", "incognito"])(
   async (storage) => {
     const previousRegistry = getActivePluginRegistry();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "host-full-node-"));
-    const memoryPath = resolveIncognitoAurotroneAgentSqlitePath({
+    const memoryPath = resolveIncognitoMaxAgentSqlitePath({
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     });
     const sessionTarget = {
       agentId: "main",
@@ -207,7 +207,7 @@ it.each(["durable", "incognito"])(
       } else {
         resetPluginRuntimeStateForTest();
       }
-      await closeAurotroneAgentDatabasesAsync(root);
+      await closeMaxAgentDatabasesAsync(root);
       fs.rmSync(root, { recursive: true, force: true });
     }
   },

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { readRegularFileSync } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readRegularFileSync } from "@max/fs-safe/advanced";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
 import { INCLUDE_KEY } from "../config/includes.js";
 import { parseConfigJson5 } from "../config/io.js";
@@ -44,7 +44,7 @@ import { formatDiagnosticFilenameTimestamp } from "./timestamps.js";
 const DEFAULT_LOG_LIMIT = 5000;
 const DEFAULT_LOG_MAX_BYTES = 1_000_000;
 const SUPPORT_EXPORT_CONFIG_MAX_BYTES = 8 * 1024 * 1024;
-const SUPPORT_EXPORT_PREFIX = "aurotrone-diagnostics-";
+const SUPPORT_EXPORT_PREFIX = "max-diagnostics-";
 const SUPPORT_EXPORT_SUFFIX = ".zip";
 
 type SupportConfigFields = {
@@ -289,7 +289,7 @@ function readConfigExport(configPath: string, options: SupportRedactionContext):
       };
     }
 
-    const raw = env.AUROTRONE_DISABLE_BONJOUR?.trim();
+    const raw = env.MAX_DISABLE_BONJOUR?.trim();
     const disabled = raw ? parseBooleanValue(raw) : undefined;
     const bonjourEnvOverride = !raw
       ? "unset"
@@ -398,7 +398,7 @@ function readStabilityBundle(
   stateDir: string,
 ): ReadDiagnosticStabilityBundleResult {
   if (target === false) {
-    return { status: "missing", dir: "$AUROTRONE_STATE_DIR/logs/stability" };
+    return { status: "missing", dir: "$MAX_STATE_DIR/logs/stability" };
   }
   try {
     if (target !== undefined && target !== "latest") {
@@ -578,7 +578,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     ]);
   const diagnostics = {
     generatedAt,
-    aurotroneVersion: VERSION,
+    maxVersion: VERSION,
     process: {
       platform: process.platform,
       arch: process.arch,
@@ -626,7 +626,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     jsonSupportBundleFile("config/shape.json", config.shape),
     jsonSupportBundleFile("config/sanitized.json", config.sanitized ?? null),
     jsonlSupportBundleFile(
-      "logs/aurotrone-sanitized.jsonl",
+      "logs/max-sanitized.jsonl",
       logTail.lines.map((line) => JSON.stringify(line)),
     ),
   ];
@@ -666,14 +666,14 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     return `${label} snapshot skipped`;
   };
   const summary = [
-    "# Aurotrone Diagnostics Export",
+    "# Max Diagnostics Export",
     "",
     "Attach this zip to the bug report. It is designed for maintainers to inspect without asking for raw logs first.",
     "",
     "## Generated",
     "",
     `Generated: ${generatedAt}`,
-    `Aurotrone: ${VERSION}`,
+    `Max: ${VERSION}`,
     "",
     "## Contents",
     "",
@@ -694,7 +694,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     "- `health/gateway-health.json`: sanitized Gateway health snapshot",
     "- `runtime/capabilities.json`: exporting process capabilities and build identity",
     "- `runtime/gateway-capabilities.json`: serving Gateway capabilities, when reachable",
-    "- `logs/aurotrone-sanitized.jsonl`: sanitized log summaries and metadata",
+    "- `logs/max-sanitized.jsonl`: sanitized log summaries and metadata",
     "- `stability/latest.json`: newest payload-free stability bundle, when available",
     "",
     "## Privacy",
@@ -709,7 +709,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
   const manifest = {
     version: 1 as const,
     generatedAt,
-    aurotroneVersion: VERSION,
+    maxVersion: VERSION,
     platform: process.platform,
     arch: process.arch,
     node: process.versions.node,

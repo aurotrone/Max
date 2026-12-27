@@ -1,9 +1,9 @@
 import {
   getRequiredHookHandler,
   registerHookHandlersForTest,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { registerDiscordSubagentHooks } from "../subagent-hooks-api.js";
 
@@ -19,7 +19,7 @@ vi.mock("./monitor/thread-bindings.js", () => ({
   listThreadBindingsBySessionKeyAsync: storage.list,
   unbindThreadBindingsBySessionKeyAsync: storage.unbind,
 }));
-const handlers = registerHookHandlersForTest<AurotronePluginApi>({
+const handlers = registerHookHandlersForTest<MaxPluginApi>({
   config: {},
   register: registerDiscordSubagentHooks,
 });

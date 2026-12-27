@@ -1,5 +1,5 @@
 import * as crypto from "node:crypto";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import {
   resolveCodexThreadFingerprintConfig,
   type CodexThreadFingerprintInference,

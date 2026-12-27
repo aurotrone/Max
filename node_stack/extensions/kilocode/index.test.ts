@@ -1,8 +1,8 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { stream, streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { stream, streamSimple, type Context, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { asRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { KILOCODE_BASE_URL } from "./provider-models.js";

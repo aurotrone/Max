@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/fs-safe/advanced";
+import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@max/fs-safe/advanced";
 import { isMissingPathError } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import { root as openFsRoot } from "./fs-safe.js";
@@ -49,10 +49,10 @@ type LocalOverrideRuntime = {
 function resolveLocalOverrideRuntime(): LocalOverrideRuntime {
   return {
     entryUrl: resolveRuntimeProcessEntrypointUrl("packageLocalOverrides").href,
-    configUrl: import.meta.resolve("@aurotrone/fs-safe/config"),
-    rootUrl: import.meta.resolve("@aurotrone/fs-safe/root"),
-    durabilityUrl: import.meta.resolve("@aurotrone/fs-safe/durability"),
-    errorsUrl: import.meta.resolve("@aurotrone/fs-safe/errors"),
+    configUrl: import.meta.resolve("@max/fs-safe/config"),
+    rootUrl: import.meta.resolve("@max/fs-safe/root"),
+    durabilityUrl: import.meta.resolve("@max/fs-safe/durability"),
+    errorsUrl: import.meta.resolve("@max/fs-safe/errors"),
   };
 }
 
@@ -102,7 +102,7 @@ function createLocalOverrideMutationPath(relativePath: string, label: string): s
   const normalized = normalizeDistPath(relativePath);
   return path.posix.join(
     path.posix.dirname(normalized),
-    `.aurotrone-override-${label}-${randomUUID()}.tmp`,
+    `.max-override-${label}-${randomUUID()}.tmp`,
   );
 }
 
@@ -361,7 +361,7 @@ function appliedLocalOverridesResult(
     warnings:
       conflicts.length > 0
         ? [
-            "Local Aurotrone changes were preserved but not reapplied because the update changed the same file(s).",
+            "Local Max changes were preserved but not reapplied because the update changed the same file(s).",
           ]
         : [],
   };
@@ -388,7 +388,7 @@ export async function applyLocalPackageOverrides(params: {
       status: "preserved",
       applied: 0,
       warnings: [
-        "Local Aurotrone changes were preserved in the recovery bundle and were not reapplied. Inspect the bundle and copy back trusted files manually, or run the update with --reapply-local-overrides when you want trusted edits replayed during that update.",
+        "Local Max changes were preserved in the recovery bundle and were not reapplied. Inspect the bundle and copy back trusted files manually, or run the update with --reapply-local-overrides when you want trusted edits replayed during that update.",
       ],
     };
   }
@@ -581,7 +581,7 @@ export async function applyLocalPackageOverrides(params: {
         reason,
       })),
       warnings: [
-        "Local Aurotrone changes were preserved but could not be reapplied.",
+        "Local Max changes were preserved but could not be reapplied.",
         ...(rollbackFailures.size > 0
           ? [
               `Rollback could not fully restore ${rollbackFailures.size} installed file(s); the package may be partially modified. Inspect the preserved rollback data before retrying.`,

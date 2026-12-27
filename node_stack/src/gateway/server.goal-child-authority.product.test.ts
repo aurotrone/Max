@@ -3,7 +3,7 @@ import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { randomUUID, X509Certificate } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { UsersSelfResult } from "../../packages/gateway-protocol/src/schema/users.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
@@ -20,13 +20,13 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
@@ -132,7 +132,7 @@ function spawn(scenario: Scenario, response: ServerResponse, agentId: "main" | "
 }
 
 function expectRoleDenial(scenario: Scenario, body: string) {
-  const roleError = 'Aurotrone did not start a session with agent "forbidden"';
+  const roleError = 'Max did not start a session with agent "forbidden"';
   const denied = latestToolOutput(body).find(
     (record) => typeof record.error === "string" && record.error.includes(roleError),
   );
@@ -206,7 +206,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
   const providerErrors: unknown[] = [];
   const forbiddenRequests: string[] = [];
   const cleanups: Array<() => Promise<unknown>> = [];
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>>;
   const receive = (recipient: string) => (event: { event?: string; payload?: unknown }) => {
     const payload = asOptionalRecord(event.payload);
@@ -248,7 +248,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
     for (const scenario of scenarios) {
       void scenario.failed.promise.catch(() => {});
     }
-    state = await createAurotroneTestState(
+    state = await createMaxTestState(
       kernelGatewayTestStateOptions("goal-child-authority-product"),
     );
     cleanups.push(() => state.cleanup());
@@ -301,7 +301,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
     const certPath = await state.writeText("tls/cert.pem", TEST_TLS_CERT_PEM);
     const keyPath = await state.writeText("tls/key.pem", TEST_TLS_KEY_PEM);
     const modelConfig = () => ({
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       params: { transport: "sse", openaiWsWarmup: false },
     });
     const cfg = {
@@ -360,7 +360,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const connection = {
       clientName: GATEWAY_CLIENT_NAMES.CONTROL_UI,
       mode: GATEWAY_CLIENT_MODES.WEBCHAT,

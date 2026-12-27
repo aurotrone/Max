@@ -11,9 +11,9 @@ import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 
 const host = vi.hoisted(() => ({ root: "" }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRootSync: () => host.root,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRootSync: () => host.root,
 }));
 
 const commit = "a".repeat(40);
@@ -23,7 +23,7 @@ afterEach(() => vi.unstubAllEnvs());
 function fixture(stagedCommit?: string) {
   host.root = tempDirs.make("staged-official-plugins-");
   const pluginRoot = path.join(host.root, "dist", "extensions", "codex");
-  const identity = { name: "aurotrone", version: "2026.10.2" };
+  const identity = { name: "max", version: "2026.10.2" };
   writeTree(host.root, {
     "package.json": identity,
     "dist/build-info.json": {
@@ -34,15 +34,15 @@ function fixture(stagedCommit?: string) {
     },
     "dist/extensions/codex/package.json": {
       ...identity,
-      name: "@aurotrone/codex",
-      aurotrone: { extensions: ["./index.js"] },
+      name: "@max/codex",
+      max: { extensions: ["./index.js"] },
     },
-    "dist/extensions/codex/aurotrone.plugin.json": { id: "codex", configSchema: {} },
+    "dist/extensions/codex/max.plugin.json": { id: "codex", configSchema: {} },
     "dist/extensions/codex/index.js": "export default {};\n",
   });
-  vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.dirname(pluginRoot));
+  vi.stubEnv("MAX_DEV_SOURCE_ROOT", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.dirname(pluginRoot));
   return pluginRoot;
 }
 
@@ -65,16 +65,16 @@ it.each([
       expect(request.source).toBe(expected);
       if (request.source === "bundled") {
         expect(request.bundledSource.localPath).toBe(pluginRoot);
-        expect(request.rawSpec).toBe("@aurotrone/codex");
+        expect(request.rawSpec).toBe("@max/codex");
       }
     });
   },
 );
 
 it.each([
-  ["@aurotrone/codex@2026.9.3", "aurohub"],
-  ["@aurotrone/codex", "aurohub"],
-  ["npm:@aurotrone/codex", "npm"],
+  ["@max/codex@2026.9.3", "aurohub"],
+  ["@max/codex", "aurohub"],
+  ["npm:@max/codex", "npm"],
   ["codex", "bundled"],
 ] as const)("selects the source for %s", (raw, expected) => {
   fixture(commit);

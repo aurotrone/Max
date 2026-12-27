@@ -9,9 +9,9 @@ import type {
   WorkboardMetadata,
   WorkboardStaleState,
   WorkboardStatus,
-} from "@aurotrone/workboard-contract";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createWorkboardSqliteStores } from "./sqlite-store.js";
 import {
   buildWorkerContext,

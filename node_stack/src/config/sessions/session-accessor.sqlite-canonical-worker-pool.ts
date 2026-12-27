@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { MessageChannel, type MessagePort } from "node:worker_threads";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { observeWorkerMessage } from "../../infra/worker-message-metrics.js";
@@ -11,9 +11,9 @@ import {
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/max-agent-db-contract.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import type { SqliteSessionReclamationPlan } from "./session-accessor.sqlite-lifecycle-types.js";
 import type {
   SqliteMutationWorkerTransport,
@@ -54,7 +54,7 @@ export async function withSqliteCanonicalValidationWorkerPool<T>(
   env: NodeJS.ProcessEnv,
   run: () => Promise<T>,
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   let closing: Promise<void> | undefined;
   const tasksDrained = createDeferredCore();
   const beforeExit = () => {
@@ -97,7 +97,7 @@ export async function withSqliteCanonicalValidationWorkerPool<T>(
       ));
     },
   };
-  const unregister = registerAurotroneStateDatabaseAsyncResource({
+  const unregister = registerMaxStateDatabaseAsyncResource({
     admission: context.admission,
     close: execution.close,
   });

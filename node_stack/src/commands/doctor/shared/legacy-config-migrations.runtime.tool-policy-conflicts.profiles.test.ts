@@ -6,12 +6,12 @@ import {
   buildDefaultToolPolicyPipelineSteps,
 } from "../../../agents/tool-policy-pipeline.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../../../agents/tool-policy.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { AgentToolsConfig } from "../../../config/types.tools.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { applyLegacyDoctorMigrations } from "./legacy-config-compat.js";
 
-type PolicyCase = [string, AurotroneConfig["tools"], AgentToolsConfig, string?, string?];
+type PolicyCase = [string, MaxConfig["tools"], AgentToolsConfig, string?, string?];
 
 const tools = [
   ...listCoreToolSections({ swarmEnabled: true }).flatMap((section) =>
@@ -25,7 +25,7 @@ function grants(allow: string[], alsoAllow: string[], profile?: AgentToolsConfig
   return { allow, alsoAllow, ...(profile ? { profile } : {}) };
 }
 
-function effective(config: AurotroneConfig, modelProvider?: string, modelId?: string) {
+function effective(config: MaxConfig, modelProvider?: string, modelId?: string) {
   const policy = resolveEffectiveToolPolicy({
     config,
     agentId: "restricted",
@@ -53,12 +53,12 @@ function effective(config: AurotroneConfig, modelProvider?: string, modelId?: st
   };
 }
 
-function repair(config: AurotroneConfig) {
+function repair(config: MaxConfig) {
   const result = applyLegacyDoctorMigrations(config, {
     sourceConfigBeforeMigrations: config,
     pluginContracts: false,
   });
-  return { ...result, config: (result.next ?? config) as AurotroneConfig };
+  return { ...result, config: (result.next ?? config) as MaxConfig };
 }
 
 const restricted = { allow: ["session_status", "exec"], alsoAllow: ["session_status"] };
@@ -104,7 +104,7 @@ const cases: PolicyCase[] = [
 ];
 
 it.each(cases)("preserves profile grants: %s", (name, global, agent, provider, model) => {
-  const raw: AurotroneConfig = {
+  const raw: MaxConfig = {
     tools: global,
     agents: { ownership: "explicit", entries: { restricted: { tools: agent } } },
   };

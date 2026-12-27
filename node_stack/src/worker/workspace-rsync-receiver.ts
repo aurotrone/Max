@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { compileFunction } from "node:vm";
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isStringArray } from "@max/normalization-core/record-coerce";
 import { REMOTE_WORKSPACE_ACCEPTED_RSYNC_RECEIVER_JS } from "../gateway/worker-environments/workspace-accepted-remote-script.js";
 import { REMOTE_WORKSPACE_RSYNC_RECEIVER_JS } from "../gateway/worker-environments/workspace-mutation-remote-script.js";
 
-const FIXED_DESTINATION = "aurotrone-rsync-destination";
+const FIXED_DESTINATION = "max-rsync-destination";
 const [mode, encodedContext, nonce, ...receiverArgs] = process.argv.slice(2);
 if (
   !/^(?:workspace-root|git-pack|accepted-next)$/u.test(mode ?? "") ||
@@ -31,11 +31,11 @@ const receiverNonce = nonce!;
 
 const receiverTarget =
   receiverMode === "git-pack"
-    ? path.posix.join(workspace, ".aurotrone-base.pack")
+    ? path.posix.join(workspace, ".max-base.pack")
     : receiverMode === "accepted-next"
       ? path.posix.join(
           path.posix.dirname(workspace),
-          `.aurotrone-accepted-${createHash("sha256").update(workspace).digest("hex")}-${receiverNonce}`,
+          `.max-accepted-${createHash("sha256").update(workspace).digest("hex")}-${receiverNonce}`,
           "next",
         )
       : workspace;

@@ -1,4 +1,4 @@
-import type { ProjectRecord, ProjectsListResult } from "@aurotrone/gateway-protocol";
+import type { ProjectRecord, ProjectsListResult } from "@max/gateway-protocol";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
@@ -11,7 +11,7 @@ const project: ProjectRecord = {
   displayName: "AuroSweeper",
   repoRoot: "/workspace/project",
   source: "registered",
-  originUrl: "https://github.com/aurotrone/aurosweeper.git",
+  originUrl: "https://github.com/max/aurosweeper.git",
 };
 
 function harness() {

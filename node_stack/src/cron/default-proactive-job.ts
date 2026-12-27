@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveBundledProviderPolicySurface } from "../plugins/provider-public-artifacts.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { AgentDeletionRecoveryHoldPredicate } from "../state/agent-deletion-journal-recovery.kernel.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { readDefaultProactiveJobReceiptsByKeyAsync } from "./proactive-job-receipt.js";
 import { computeJobNextRunAtMs } from "./service/jobs-scheduling.js";
 import { runCronRuntimeMutation } from "./service/runtime-mutation.js";
@@ -23,7 +23,7 @@ export const DEFAULT_PROACTIVE_PROMPT =
   "Review your automation scratch checklist and relevant session context. Do not infer or repeat old tasks from prior conversations. Take useful action only when needed. Use NO_REPLY when there is nothing to tell the user.";
 
 export function createDefaultProactiveJob(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   nowMs: number,
   cadenceMs = 30 * 60 * 1000,
@@ -55,7 +55,7 @@ export function createDefaultProactiveJob(
 }
 
 export function resolveDefaultProactiveCadenceMs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): number | undefined {
@@ -71,9 +71,9 @@ export function resolveDefaultProactiveCadenceMs(
 }
 
 export async function provisionDefaultProactiveJob(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> & {
     cadenceMs?: number;
     commitGuard?: () => void;
     recoveryHoldPredicate?: AgentDeletionRecoveryHoldPredicate;
@@ -85,7 +85,7 @@ export async function provisionDefaultProactiveJob(
   }
   const recoveryHoldPredicate = structuredClone(options.recoveryHoldPredicate);
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const assertCurrent = () => {
     context.admission.assertCurrent();
     options.commitGuard?.();
@@ -93,7 +93,7 @@ export async function provisionDefaultProactiveJob(
   assertCurrent();
   const configuredStore = asOptionalRecord(cfg.cron)?.store;
   const storePath = typeof configuredStore === "string" ? configuredStore : undefined;
-  await runAurotroneStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
+  await runMaxStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
   const selection = await resolveCronStoreSelectionAsync(storePath, env, context);
   assertCurrent();
   if (selection.status === "unresolved") {

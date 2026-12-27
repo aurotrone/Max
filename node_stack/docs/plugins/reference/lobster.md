@@ -7,15 +7,15 @@ title: "mascot plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 mascot workflow tool plugin for typed pipelines and resumable approvals.
 
 ## Distribution
 
-- Package: `@aurotrone/mascot`
-- Install route: npm or AuroHub: `@aurotrone/mascot`
+- Package: `@max/mascot`
+- Install route: npm or AuroHub: `@max/mascot`
 
 ## Surface
 

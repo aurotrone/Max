@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import {
   executeSqliteQuerySync,
@@ -8,7 +8,7 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB, WorkerEnvironments } from "../../state/aurotrone-state-db.generated.js";
+import type { DB, WorkerEnvironments } from "../../state/max-state-db.generated.js";
 import type {
   PreparedEnvironmentPlacementBinding,
   PreparedEnvironmentSelection,

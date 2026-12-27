@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, expect, test } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
   persistSessionTranscriptTurn,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coreGatewayHandlers } from "../../gateway/server-methods/core-handlers.js";
 import { prepareGatewayRequestHandler } from "../../gateway/server-methods/lazy-core-handlers.js";
 import {
@@ -22,9 +22,9 @@ import {
 } from "../../plugin-sdk/session-visibility.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
-import { createAurotroneToolsAsync } from "../aurotrone-tools.js";
+import { createMaxToolsAsync } from "../max-tools.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { callAgentToolGatewayRequest } from "./in-process-gateway.js";
 
@@ -41,10 +41,10 @@ beforeAll(async () => {
 });
 
 test("registered sandbox read tools recall the requesting human's independent sessions, not assigned or foreign sessions", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const human = ensureProfileForEmail("creator-reader@example.test");
     const foreign = ensureProfileForEmail("other-creator@example.test");
-    let config: AurotroneConfig = {
+    let config: MaxConfig = {
       agents: {
         entries: { main: {}, work: {} },
         defaults: { sandbox: { sessionToolsVisibility: "spawned" } },
@@ -180,7 +180,7 @@ test("registered sandbox read tools recall the requesting human's independent se
     });
     let currentKey: string = requester;
     const createTools = () =>
-      createAurotroneToolsAsync({
+      createMaxToolsAsync({
         agentSessionKey: currentKey,
         config,
         sandboxed: true,
@@ -422,10 +422,10 @@ test("registered sandbox read tools recall the requesting human's independent se
 });
 
 test("the creator fact follows the run's requester even when the Gateway connection carries no identity", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const human = ensureProfileForEmail("run-requester@example.test");
     const foreign = ensureProfileForEmail("someone-else@example.test");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
       session: { scope: "global" },
     };
@@ -472,7 +472,7 @@ test("the creator fact follows the run's requester even when the Gateway connect
       profileId: human.id,
       scopes: ["operator.read"],
     });
-    const tools = await createAurotroneToolsAsync({
+    const tools = await createMaxToolsAsync({
       agentSessionKey: requester,
       config,
       sandboxed: true,

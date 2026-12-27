@@ -1,6 +1,6 @@
 # Local CLI Text-to-Speech
 
-Use an installed speech command to generate Aurotrone's spoken replies. The
+Use an installed speech command to generate Max's spoken replies. The
 plugin passes text to your executable and reads its audio output; it does not
 install a speech engine or download voice models.
 
@@ -11,11 +11,11 @@ Install and verify your preferred speech engine on the Gateway host. Set
 `outputFormat` under `tts.providers.tts-local-cli`.
 
 Arguments can use `{{Text}}` and `{{OutputPath}}`. Without a text argument,
-Aurotrone sends the text on standard input. Install FFmpeg when output needs
+Max sends the text on standard input. Install FFmpeg when output needs
 conversion for voice notes or telephony.
 
 Synthesis debug messages record the target and audio format/size, not spoken
 text. Your speech executable still receives the text as described above.
 
-See [local speech configuration](https://docs.aurotrone.ai/tools/tts/configuration)
+See [local speech configuration](https://docs.max.ai/tools/tts/configuration)
 for platform-specific examples and supported engines.

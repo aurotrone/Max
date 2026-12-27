@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import { BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import { isTranscriptArtifactProvider } from "../../../packages/agent-core/src/harness/session/transcript-model.js";
@@ -327,7 +327,7 @@ export function createSessionTranscriptActiveContextReader(
     const promptCheckpoint = /* kysely-allow-raw: stored dependency navigation classifies checkpoints without payload reads. */ sql<
       number | null
     >`CASE WHEN ${isPostgresSqlConnection(projection.database.db) ? jsonNativeFieldsValid(projection.database.db, checkpointNavigation) : sql.lit(1)}
-      THEN CASE WHEN ${checkpointField("$.customType")} = 'aurotrone.system-prompt'
+      THEN CASE WHEN ${checkpointField("$.customType")} = 'max.system-prompt'
         AND ${checkpointField("$.data.restart")}
           <> ${jsonPathValue(projection.database.db, sql.lit('{"value":true}'), sql.lit("$.value"))}
       THEN 1 END END`;
@@ -462,9 +462,9 @@ export function createSessionTranscriptActiveContextReader(
                 ),
                 eb(dependencyField("$.type"), "=", "message"),
                 eb(dependencyField("$.message.role"), "=", "assistant"),
-                eb(dependencyField("$.message.provider"), "=", "aurotrone"),
+                eb(dependencyField("$.message.provider"), "=", "max"),
                 eb(dependencyField("$.message.model"), "=", "automation-result"),
-                eb(dependencyField("$.message.aurotroneModelPlacement"), "=", "pending"),
+                eb(dependencyField("$.message.maxModelPlacement"), "=", "pending"),
               ]),
               eb.and([
                 eb(dependencyField("$.type"), "=", "custom"),

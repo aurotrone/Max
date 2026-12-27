@@ -23,7 +23,7 @@ vi.mock("../../agents/agent-scope.js", () => ({
     const match = sessionKey?.match(/^agent:([^:]+)/i);
     return match?.[1] ?? "main";
   },
-  resolveAgentWorkspaceDir: () => "/tmp/aurotrone-test-workspace",
+  resolveAgentWorkspaceDir: () => "/tmp/max-test-workspace",
 }));
 
 vi.mock("../../config/plugin-auto-enable.js", () => ({
@@ -312,7 +312,7 @@ describe("sendMessage", () => {
 
     expectDeliveryCallFields({ channel: "telegram" });
     expect(expectDeliveryCallFields().payloads[0]?.text).toBe(
-      "> OpenAI reported a billing problem with the account Aurotrone uses.",
+      "> OpenAI reported a billing problem with the account Max uses.",
     );
   });
 

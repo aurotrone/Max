@@ -22,8 +22,8 @@ it.skipIf(process.platform !== "win32").each([
   ["String", "suffix"],
 ] as const)("preserves %s user registry data during %s terminal setup", async (kind, mode) => {
   const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-terminal-registry-"));
-  const key = "Software\\AurotroneTerminalTests\\" + path.basename(root);
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-terminal-registry-"));
+  const key = "Software\\MaxTerminalTests\\" + path.basename(root);
   const powershell = getWindowsPowerShellExePath();
   const run = (script: string, env: NodeJS.ProcessEnv = {}) =>
     actual.execFileSync(
@@ -32,7 +32,7 @@ it.skipIf(process.platform !== "win32").each([
       { encoding: "utf8", env: { ...process.env, ...env }, windowsHide: true },
     );
   try {
-    const launcher = path.join(root, ".aurotrone/bin/aurotrone.cmd");
+    const launcher = path.join(root, ".max/bin/max.cmd");
     const bin = path.dirname(launcher);
     await fs.mkdir(bin, { recursive: true });
     const marker = {
@@ -42,14 +42,14 @@ it.skipIf(process.platform !== "win32").each([
     };
     await fs.writeFile(
       launcher,
-      "@echo off\r\n@rem # Aurotrone-Tauri runtime v1 " +
+      "@echo off\r\n@rem # Max-Tauri runtime v1 " +
         JSON.stringify(marker) +
         "\r\n@echo desktop\r\n",
     );
     const operator = path.join(root, "operator bin");
     await fs.mkdir(operator);
     if (mode === "selected") {
-      await fs.writeFile(path.join(operator, "aurotrone.cmd"), "@echo operator\r\n");
+      await fs.writeFile(path.join(operator, "max.cmd"), "@echo operator\r\n");
     }
     const before =
       "%SystemRoot%\\system32;" +
@@ -65,7 +65,7 @@ it.skipIf(process.platform !== "win32").each([
       if (typeof script !== "string" || !script.includes("CreateSubKey('Environment')")) {
         throw new Error("Unknown registry adapter; refusing non-fixture writes");
       }
-      const notification = script.indexOf("Add-Type -Namespace Aurotrone");
+      const notification = script.indexOf("Add-Type -Namespace Max");
       if (notification < 0) {
         throw new Error("Unknown notification adapter; refusing fixture broadcast");
       }
@@ -90,7 +90,7 @@ it.skipIf(process.platform !== "win32").each([
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: undefined,
+      MAX_HOME: undefined,
     };
     for (const name of Object.keys(env)) {
       if (["PATH", "PATHEXT"].includes(name.toUpperCase())) {
@@ -129,7 +129,7 @@ it.skipIf(process.platform !== "win32").each([
             : before,
       kind,
     });
-    await expect(fs.stat(path.join(root, ".aurotrone/aurotrone.json"))).rejects.toMatchObject({
+    await expect(fs.stat(path.join(root, ".max/Max.json"))).rejects.toMatchObject({
       code: "ENOENT",
     });
     if (mode === "refused" || mode === "concurrent" || mode === "suffix") {
@@ -144,7 +144,7 @@ it.skipIf(process.platform !== "win32").each([
     commandEnv.PATH = snapshot.value;
     const output = actual.execFileSync(
       process.env.ComSpec ?? "cmd.exe",
-      ["/d", "/c", "aurotrone qr"],
+      ["/d", "/c", "max qr"],
       { encoding: "utf8", env: commandEnv },
     );
     expect(output.trim()).toBe(mode === "selected" ? "operator" : "desktop");

@@ -52,7 +52,7 @@ it.skipIf(process.platform === "win32")(
       ...process.env,
       PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
     };
-    delete env.AUROTRONE_SANDBOX_IMAGE;
+    delete env.MAX_SANDBOX_IMAGE;
     const result = spawnSync("bash", [path.join(installed, "scripts/sandbox-image-build.sh")], {
       cwd: root,
       env,
@@ -65,7 +65,7 @@ it.skipIf(process.platform === "win32")(
       "build",
       "--progress=plain",
       "-t",
-      "aurotrone-sandbox:trixie-slim",
+      "max-sandbox:trixie-slim",
       "-f",
       path.join(installed, "scripts/docker/sandbox/Dockerfile"),
       path.join(installed, "scripts/docker/sandbox"),

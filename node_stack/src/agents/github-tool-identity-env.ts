@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef, isValidEnvSecretRefId } from "../config/types.secrets.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { CLEARED_GITHUB_CREDENTIALS } from "./github-host-runtime.js";
@@ -37,8 +37,8 @@ export function managedGitHubIdentityEnvironment(params: {
 
 export function githubCredentialEnvironmentExclusions(
   params: {
-    config: AurotroneConfig;
-    sourceConfig?: AurotroneConfig;
+    config: MaxConfig;
+    sourceConfig?: MaxConfig;
   },
   selected?: GitHubToolIdentityConfig,
 ) {

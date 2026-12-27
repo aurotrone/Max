@@ -102,7 +102,7 @@ export async function admitSessionShellCall(params: {
             {
               message: {
                 role: "custom",
-                customType: "aurotrone:shell-approval-outcome",
+                customType: "max:shell-approval-outcome",
                 display: false,
                 content:
                   outcome.kind === "exited"

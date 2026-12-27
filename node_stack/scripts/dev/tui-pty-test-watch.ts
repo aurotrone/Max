@@ -241,12 +241,12 @@ async function main(): Promise<void> {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        AUROTRONE_TUI_PTY_MIRROR_PATH: options.mirrorPath,
-        AUROTRONE_TUI_PTY_INCLUDE_LOCAL: options.mode === "fake" ? "0" : "1",
-        AUROTRONE_TUI_PTY_COLS: currentTerminalDimension(process.stdout.columns, DEFAULT_PTY_COLS),
-        AUROTRONE_TUI_PTY_ROWS: currentTerminalDimension(process.stdout.rows, DEFAULT_PTY_ROWS),
-        AUROTRONE_TUI_PTY_TYPE_CHUNK_SIZE: process.env.AUROTRONE_TUI_PTY_TYPE_CHUNK_SIZE ?? "4",
-        AUROTRONE_TUI_PTY_TYPE_DELAY_MS: process.env.AUROTRONE_TUI_PTY_TYPE_DELAY_MS ?? "25",
+        MAX_TUI_PTY_MIRROR_PATH: options.mirrorPath,
+        MAX_TUI_PTY_INCLUDE_LOCAL: options.mode === "fake" ? "0" : "1",
+        MAX_TUI_PTY_COLS: currentTerminalDimension(process.stdout.columns, DEFAULT_PTY_COLS),
+        MAX_TUI_PTY_ROWS: currentTerminalDimension(process.stdout.rows, DEFAULT_PTY_ROWS),
+        MAX_TUI_PTY_TYPE_CHUNK_SIZE: process.env.MAX_TUI_PTY_TYPE_CHUNK_SIZE ?? "4",
+        MAX_TUI_PTY_TYPE_DELAY_MS: process.env.MAX_TUI_PTY_TYPE_DELAY_MS ?? "25",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -326,7 +326,7 @@ async function main(): Promise<void> {
     process.stdout.write(
       [
         "\x1b[2J\x1b[H",
-        "aurotrone TUI PTY tests",
+        "max TUI PTY tests",
         "",
         `Mode: ${options.mode}`,
         `Waiting for the first TUI frame... ${elapsedSeconds}s`,

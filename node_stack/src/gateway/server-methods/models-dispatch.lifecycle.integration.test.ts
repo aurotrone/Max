@@ -64,7 +64,7 @@ async function withDispatchLifecycle(
   }) => Promise<void>,
 ) {
   await using state = await createModelsTestState("models-dispatch-lifecycle", {
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_TEST_MINIMAL_GATEWAY: undefined },
   });
   const requests: DispatchRequest[] = [];
   const discoveryAccounts: (string | undefined)[] = [];
@@ -491,7 +491,7 @@ it(
       expect(refreshed.models[0]).toMatchObject({
         id: "account-a-new",
         available: true,
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
       });
       expect((await list(pinned.key)).models).toContainEqual(
         expect.objectContaining({ id: "account-a-only", available: true }),

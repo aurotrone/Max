@@ -2,8 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeTempDir, cleanupTempDirs } from "../../../test/helpers/temp-dir.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import * as stateDb from "../../state/aurotrone-state-db.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import * as stateDb from "../../state/max-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -27,12 +27,12 @@ import type { SessionEntry } from "./types.js";
 
 const tempDirs: string[] = [];
 function fixture(sessionKey = "agent:main:target") {
-  const env = { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "creation-snapshot-") };
+  const env = { MAX_STATE_DIR: makeTempDir(tempDirs, "creation-snapshot-") };
   setRuntimeConfigSnapshot({
     session: { store: resolveSessionStorePathCore(undefined, { agentId: "main", env }) },
   });
   const scope = { agentId: "main", env, sessionKey };
-  const database = () => agentDb.openAurotroneAgentDatabase(scope);
+  const database = () => agentDb.openMaxAgentDatabase(scope);
   return {
     scope,
     database,
@@ -62,10 +62,10 @@ const savedEntry = (prompt: string): SessionEntry => ({
 const inspectOnly = () => ({ ok: false as const, error: "inspection complete" });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  agentDb.closeAurotroneAgentDatabasesForTest();
-  await stateDb.closeAurotroneStateDatabaseAsync();
-  stateDb.closeAurotroneStateDatabaseForTest();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  agentDb.closeMaxAgentDatabasesForTest();
+  await stateDb.closeMaxStateDatabaseAsync();
+  stateDb.closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   cleanupTempDirs(tempDirs);
 });
@@ -160,7 +160,7 @@ it("preserves normalized and opaque target identities after reopening", async ()
   ] as const) {
     put({ sessionId: sessionKey, updatedAt: 1, label, archivedAt }, sessionKey);
   }
-  agentDb.closeAurotroneAgentDatabasesForTest();
+  agentDb.closeMaxAgentDatabasesForTest();
   const result = await createSession(
     { ...scope, sessionKey: "AGENT:MAIN:MATRIX:GROUP:!Room:example.org" },
     (context) => {
@@ -212,10 +212,10 @@ it.each(["mismatched-time", "nul"])(
       markCanonicalSessionValidationPending(database, [scope.sessionKey]),
     );
     const rejectsCorrupt = () =>
-      expect(createSession(scope, inspectOnly)).rejects.toThrow("aurotrone doctor --fix");
+      expect(createSession(scope, inspectOnly)).rejects.toThrow("max doctor --fix");
     await rejectsCorrupt();
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    agentDb.closeAurotroneAgentDatabasesForTest();
+    await agentDb.closeMaxAgentDatabasesAsync();
+    agentDb.closeMaxAgentDatabasesForTest();
     await rejectsCorrupt();
   },
 );

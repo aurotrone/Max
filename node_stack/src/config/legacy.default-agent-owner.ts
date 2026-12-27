@@ -1,10 +1,10 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import { tryResolveLegacyDataOwnerAgentId } from "../agents/agent-scope-config.js";
 import {
   getRetainedLegacyDefaultAgentId,
   setRetainedLegacyDefaultAgentId,
 } from "./legacy.default-agent-owner-state.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function retainLegacyDefaultAgentId<T extends object>(
   config: T,
@@ -25,7 +25,7 @@ export function tryGetLegacyDefaultAgentId(config: unknown): string | undefined 
 }
 export { tryResolveLegacyCompatibilityAgentId } from "../agents/agent-scope-config.js";
 
-export function resolveSessionStoreCompatibilityAgentId(config: AurotroneConfig): string {
+export function resolveSessionStoreCompatibilityAgentId(config: MaxConfig): string {
   const persistedAgentId = config.agents?.defaults?.sessionStore?.agentId?.trim();
   return persistedAgentId
     ? normalizeAgentId(persistedAgentId)

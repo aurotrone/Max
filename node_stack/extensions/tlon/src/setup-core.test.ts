@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createNonExitingRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { tlonSetupAdapter } from "./setup-core.js";
 
@@ -14,7 +14,7 @@ urlWithCredentials.username = "test-user";
 urlWithCredentials.password = "test-password";
 
 function validate(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   input: Parameters<NonNullable<typeof tlonSetupAdapter.validateInput>>[0]["input"];
 }) {
   return tlonSetupAdapter.validateInput?.({
@@ -26,7 +26,7 @@ function validate(params: {
 
 async function prepare(
   input: Parameters<NonNullable<typeof tlonSetupAdapter.prepareAccountConfigInput>>[0]["input"],
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ) {
   return await tlonSetupAdapter.prepareAccountConfigInput!({
     cfg,
@@ -52,7 +52,7 @@ describe("Tlon setup adapter", () => {
       channels: {
         tlon: { ...validInput, url: existingUrl },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const codeOnlyInput = { code: "replacement-code" };
 
     expect(validate({ cfg, input: codeOnlyInput })).toBeNull();
@@ -74,7 +74,7 @@ describe("Tlon setup adapter", () => {
       validate({
         cfg: {
           channels: { tlon: { ...validInput, url: "ftp://urbit.example.com" } },
-        } as AurotroneConfig,
+        } as MaxConfig,
         input: { code: "replacement-code" },
       }),
     ).toBe("Invalid URL: URL must use http:// or https://");

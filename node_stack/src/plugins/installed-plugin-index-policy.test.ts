@@ -15,11 +15,11 @@ describe("resolveInstalledPluginIndexPolicyHash", () => {
 
   const makeStateRoot = async (mode?: "compat" | "allowlist"): Promise<string> => {
     const stateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-index-policy-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-index-policy-")),
     );
     if (mode) {
-      const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+      const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
       try {
         writeConfigMachineState("plugins.bundledDiscovery", mode);
       } finally {
@@ -31,7 +31,7 @@ describe("resolveInstalledPluginIndexPolicyHash", () => {
 
   const envForRoot = (stateDir: string): NodeJS.ProcessEnv => ({
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
   });
 
   it("changes when the machine-state bundled discovery mode changes", async () => {
@@ -57,8 +57,8 @@ describe("resolveInstalledPluginIndexPolicyHash", () => {
   it("hashes the caller-scoped env's mode, not the process root's", async () => {
     const compatRoot = await makeStateRoot("compat");
     const plainRoot = await makeStateRoot();
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", plainRoot);
+    const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    setTestEnvValue("MAX_STATE_DIR", plainRoot);
     try {
       clearBundledDiscoveryModeMemo();
       const config = { plugins: { allow: ["rollover"] } };

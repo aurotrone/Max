@@ -10,7 +10,7 @@ type CommandQueueStateShape = {
 
 export function resetCommandQueueStateForTest(): void {
   resetGatewayWorkAdmission();
-  const key = Symbol.for("aurotrone.commandQueueState");
+  const key = Symbol.for("max.commandQueueState");
   const state = (globalThis as Record<PropertyKey, unknown>)[key] as
     | CommandQueueStateShape
     | undefined;

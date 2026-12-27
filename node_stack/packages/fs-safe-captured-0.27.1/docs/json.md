@@ -1,6 +1,6 @@
 # JSON files
 
-`@aurotrone/fs-safe/json` is the standalone JSON surface: strict and lenient read variants plus atomic JSON writes.
+`@max/fs-safe/json` is the standalone JSON surface: strict and lenient read variants plus atomic JSON writes.
 
 ```ts
 import {
@@ -15,7 +15,7 @@ import {
   writeJson,
   writeJsonSync,
   JsonFileReadError,
-} from "@aurotrone/fs-safe/json";
+} from "@max/fs-safe/json";
 ```
 
 ## Three reads, three failure shapes
@@ -99,7 +99,7 @@ read instead of a full `root()` handle.
 ```ts
 const result = readRootJsonObjectSync({
   rootDir: "/safe/workspace",
-  relativePath: "plugin/aurotrone.plugin.json",
+  relativePath: "plugin/max.plugin.json",
   boundaryLabel: "plugin manifest",
   maxBytes: 256 * 1024,
 });
@@ -167,7 +167,7 @@ so staging does not lengthen a valid destination filename.
 writeJsonSync("./prefs.json", { theme: "dark" });
 ```
 
-For atomic text writes, use [`writeTextAtomic`](atomic.md) from `@aurotrone/fs-safe/atomic`. For in-process serialization, use `createAsyncLock` from the advanced surface, or prefer [`jsonStore`](json-store.md) when you want a JSON-specific read-modify-write helper.
+For atomic text writes, use [`writeTextAtomic`](atomic.md) from `@max/fs-safe/atomic`. For in-process serialization, use `createAsyncLock` from the advanced surface, or prefer [`jsonStore`](json-store.md) when you want a JSON-specific read-modify-write helper.
 
 ## Common patterns
 

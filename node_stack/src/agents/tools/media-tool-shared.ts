@@ -1,16 +1,16 @@
 import path from "node:path";
-import { safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { normalizeInboundPathRoots } from "@aurotrone/media-core/inbound-path-policy";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { safeFileURLToPath } from "@max/fs-safe/advanced";
+import { normalizeInboundPathRoots } from "@max/media-core/inbound-path-policy";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   findCapabilityProviderById,
   resolveCapabilityModelRefForProviders,
 } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { parseGenerationModelRef } from "../../../packages/media-generation-core/src/model-ref.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SsrFPolicy } from "../../infra/net/ssrf.js";
 import { resolveCapabilityModelCandidatesAsync } from "../../media-generation/runtime-shared.js";
 import { resolveChannelInboundAttachmentRootsForChannel } from "../../media/channel-inbound-roots.js";
@@ -102,8 +102,8 @@ type CapabilityProvider = {
   aliases?: string[];
   defaultModel?: string;
   models?: readonly string[];
-  isConfigured?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => Promise<boolean>;
+  isConfigured?: (ctx: { cfg?: MaxConfig; agentDir?: string }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg?: MaxConfig; agentDir?: string }) => Promise<boolean>;
 };
 
 type CapabilityProviderSource =
@@ -115,7 +115,7 @@ function isCapabilityProviderConfigured<T extends CapabilityProvider>(params: {
   providers: readonly T[];
   provider?: T;
   providerId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   agentDir?: string;
   authStore?: AuthProfileStore;
@@ -204,7 +204,7 @@ export function resolveSelectedCapabilityProvider<T extends CapabilityProvider>(
 }
 
 export async function resolveCapabilityModelConfigForTool(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   agentDir?: string;
   authStore?: AuthProfileStore;
@@ -240,7 +240,7 @@ export async function resolveCapabilityModelConfigForTool(params: {
 
 /** @deprecated Only synchronous tool-constructor compatibility uses this path. */
 export function hasGenerationToolAvailability(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
@@ -588,7 +588,7 @@ export async function loadMediaToolReferences<T>(params: {
 
 export function resolveMediaToolInboundRoots(options?: {
   workspaceOnly?: boolean;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   channelId?: string | null;
   accountId?: string | null;
 }): string[] {

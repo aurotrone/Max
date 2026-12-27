@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE,
   isPendingBackgroundResultMessage,
@@ -31,7 +31,7 @@ import {
   captureOwnedTranscriptWriteAssertion,
   withOwnedSessionTranscriptWriterFence,
 } from "../../config/sessions/transcript-write-context.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { recordModelFallbackStop } from "../model-fallback-stop.js";
 import { isIndexedSessionEntry, parseOpaqueLeafEntry } from "./session-manager-codec.js";
 import { prepareSessionManagerSync } from "./session-manager-incognito-scope.js";
@@ -198,7 +198,7 @@ export class SessionManagerSuffixPersistence extends SessionManagerPersistence {
         ? yield* sessionPersistenceStep(
             () =>
               readTranscriptIdentityByEventId(
-                openAurotroneAgentDatabase(
+                openMaxAgentDatabase(
                   toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
                 ),
                 target.sessionId,

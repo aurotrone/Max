@@ -1,4 +1,4 @@
-import type { AssistantMessageEventStreamLike, SimpleStreamOptions } from "@aurotrone/llm-core";
+import type { AssistantMessageEventStreamLike, SimpleStreamOptions } from "@max/llm-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { streamWithIdleTimeout } from "../../../../src/agents/embedded-agent-runner/run/llm-idle-timeout.js";
 import { configureAiTransportHost, getAiTransportHost } from "../host.js";
@@ -100,7 +100,7 @@ beforeEach(() => {
     log.mockClear();
   }
   for (const suffix of ["MODEL_TRANSPORT", "MODEL_PAYLOAD", "SSE", "CODE_MODE"]) {
-    vi.stubEnv(`AUROTRONE_DEBUG_${suffix}`, undefined);
+    vi.stubEnv(`MAX_DEBUG_${suffix}`, undefined);
   }
   configureAiTransportHost({ logWarn, logDebug, logInfo });
 });
@@ -113,7 +113,7 @@ afterEach(() => {
 });
 
 it("logs the actual output budget, served tier, and usage after a long incomplete stream", async () => {
-  vi.stubEnv("AUROTRONE_DEBUG_SSE", "peek");
+  vi.stubEnv("MAX_DEBUG_SSE", "peek");
   let now = 1_000;
   vi.spyOn(Date, "now").mockImplementation(() => now);
   queueStream(async function* () {
@@ -237,7 +237,7 @@ it.each(["filtered", "failed", "eof", "aborted"])(
 );
 
 it("skips payload summaries when explicit transport debugging is promoted to disabled info", async () => {
-  vi.stubEnv("AUROTRONE_DEBUG_MODEL_TRANSPORT", "1");
+  vi.stubEnv("MAX_DEBUG_MODEL_TRANSPORT", "1");
   configureAiTransportHost({ logWarn, logDebug, logInfo, isLogEnabled: () => false });
   sseState.outcomes.push(
     Object.assign(new Error("private response"), { code: "rate_limit_exceeded" }),

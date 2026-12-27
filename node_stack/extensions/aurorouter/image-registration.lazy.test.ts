@@ -1,5 +1,5 @@
-import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { generateImage } from "max/plugin-sdk/image-generation-runtime";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -8,11 +8,11 @@ const imageSdk = vi.hoisted(() => ({
   entered: Promise.withResolvers<void>(),
   hold: undefined as Promise<void> | undefined,
 }));
-vi.mock("aurotrone/plugin-sdk/image-generation", async (importOriginal) => {
+vi.mock("max/plugin-sdk/image-generation", async (importOriginal) => {
   imageSdk.loaded();
   imageSdk.entered.resolve();
   await imageSdk.hold;
-  return importOriginal<typeof import("aurotrone/plugin-sdk/image-generation")>();
+  return importOriginal<typeof import("max/plugin-sdk/image-generation")>();
 });
 
 it("keeps registration synchronous and charges cold image loading to each caller's budget", async () => {

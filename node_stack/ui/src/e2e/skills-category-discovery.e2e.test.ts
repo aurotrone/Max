@@ -75,7 +75,7 @@ async function expectSearch(
 const row = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
 
 async function capture(page: Page, name: string, title: string) {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
     return;
   }
   const surface = page.locator(".skill-discovery");

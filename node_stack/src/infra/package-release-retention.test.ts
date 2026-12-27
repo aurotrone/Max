@@ -15,7 +15,7 @@ import {
 } from "./package-release-retention.js";
 import {
   capturePackageReleaseSlot,
-  isAurotroneOwnedPackagePrefix,
+  isMaxOwnedPackagePrefix,
   readPackageReleaseIdentity,
   resolvePackageReleaseTarget,
   switchPackageReleaseLink,
@@ -25,7 +25,7 @@ import { createUpdateRunRecordFixture } from "./update-run-record.test-support.j
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-retention-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-release-retention-")));
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -33,9 +33,9 @@ afterEach(() => {
 
 const noOpenRuns = async () => [];
 const LEASED_MANIFEST = JSON.stringify({
-  name: "aurotrone",
+  name: "max",
   version: "1.0.0",
-  aurotrone: { releaseLeaseProtocol: 1 },
+  max: { releaseLeaseProtocol: 1 },
 });
 const releasesOf = (prefix: string) =>
   fs
@@ -180,7 +180,7 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
               artifact: {
                 rootIdentity: "fixture",
                 module: path.join(root("repair"), "module.js"),
-                entry: path.join(root("repair"), "aurotrone.mjs"),
+                entry: path.join(root("repair"), "max.mjs"),
                 inventorySha256: manifestSha256,
                 executableIdentity: "node",
                 executableSha256: manifestSha256,
@@ -227,10 +227,10 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
     "unlocks a Git release %s during retirement and retires it once free",
     async (race) => {
       const prefix = path.join(dir, "prefix");
-      const slot = path.join(prefix, "aurotrone");
+      const slot = path.join(prefix, "max");
       const container = path.join(prefix, "releases", "git-unused");
-      const checkout = path.join(container, "aurotrone");
-      const selected = path.join(prefix, "releases", "selected", "aurotrone");
+      const checkout = path.join(container, "max");
+      const selected = path.join(prefix, "releases", "selected", "max");
       fs.mkdirSync(selected, { recursive: true });
       fs.symlinkSync(selected, slot);
       const { git } = createGitRepository();
@@ -286,12 +286,12 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
       const releasePrefix = (id: string) => path.join(prefix, "releases", id);
       const root = (id: string) =>
         id === "raced"
-          ? path.join(releasePrefix(id), "lib", "node_modules", "aurotrone")
-          : path.join(releasePrefix(id), "aurotrone");
+          ? path.join(releasePrefix(id), "lib", "node_modules", "max")
+          : path.join(releasePrefix(id), "max");
       for (const id of ["old", "selected", "young", "locked", ".staging-killed"]) {
         git("worktree", "add", "--quiet", "--detach", root(id), "HEAD");
       }
-      fs.symlinkSync(path.relative(prefix, root("selected")), path.join(prefix, "aurotrone"));
+      fs.symlinkSync(path.relative(prefix, root("selected")), path.join(prefix, "max"));
       fs.mkdirSync(path.join(root("old"), "node_modules"));
       fs.writeFileSync(
         path.join(root("old"), "node_modules", "fixture"),
@@ -301,12 +301,12 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
         path.join(root("old"), "untracked-build-output"),
         "existing release artifact",
       );
-      const legacyAlias = path.join(releasePrefix("old"), "lib", "node_modules", "aurotrone");
+      const legacyAlias = path.join(releasePrefix("old"), "lib", "node_modules", "max");
       fs.mkdirSync(path.dirname(legacyAlias), { recursive: true });
       fs.symlinkSync(root("old"), legacyAlias);
       git("worktree", "lock", root("locked"));
 
-      const outside = path.join(dir, "outside", "aurotrone");
+      const outside = path.join(dir, "outside", "max");
       const missing = path.join(dir, "missing");
       git("worktree", "add", "--quiet", "--detach", outside, "HEAD");
       git("worktree", "add", "--quiet", "--detach", missing, "HEAD");
@@ -375,9 +375,9 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
       git("-C", racedRepo, "commit", "--quiet", "--allow-empty", "-m", "fixture");
       git("-C", racedRepo, "worktree", "add", "--quiet", "--detach", root("raced"), "HEAD");
       const racedAdmin = git("-C", root("raced"), "rev-parse", "--absolute-git-dir").trim();
-      fs.symlinkSync(root("raced"), path.join(releasePrefix("raced"), "aurotrone"));
+      fs.symlinkSync(root("raced"), path.join(releasePrefix("raced"), "max"));
       const stagingRoot = (id: string) =>
-        path.join(prefix, "releases", `.staging-${id}`, "aurotrone");
+        path.join(prefix, "releases", `.staging-${id}`, "max");
       for (const id of ["unrepaired", "pruned"]) {
         git("worktree", "add", "--quiet", "--detach", stagingRoot(id), "HEAD");
         fs.renameSync(path.dirname(stagingRoot(id)), releasePrefix(id));
@@ -453,7 +453,7 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
       const renameSpy = vi.spyOn(fsPromises, "rename").mockImplementation(async (...args) => {
         await rename(...args);
         if (race === "repair" && args[0] === releasePrefix("raced")) {
-          fs.renameSync(path.join(String(args[1]), "lib", "node_modules", "aurotrone"), reassigned);
+          fs.renameSync(path.join(String(args[1]), "lib", "node_modules", "max"), reassigned);
           git("-C", racedRepo, "worktree", "repair", reassigned);
           replaced = true;
         }
@@ -462,7 +462,7 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
         { GIT_DIR: path.join(dir, "absent-git-dir"), GIT_COMMON_DIR: repo, GIT_WORK_TREE: repo },
         () =>
           collectPackageReleases({
-            slot: path.join(prefix, "aurotrone"),
+            slot: path.join(prefix, "max"),
             prefix,
             readOpenRuns: noOpenRuns,
           }),
@@ -505,7 +505,7 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
       expect(registrations).not.toContain(root("retired"));
       expect(fs.existsSync(interrupted)).toBe(false);
       expect(fs.existsSync(retired)).toBe(false);
-      expect(fs.existsSync(path.join(partial, "aurotrone", ".git"))).toBe(true);
+      expect(fs.existsSync(path.join(partial, "max", ".git"))).toBe(true);
       expect(fs.existsSync(path.join(partialAdmin, "gitdir"))).toBe(true);
       expect(fs.existsSync(root("old"))).toBe(false);
       for (const kept of [root("selected"), root("young"), root("locked")]) {
@@ -714,32 +714,32 @@ describe.skipIf(process.platform === "win32")("which installations get release d
     fs.mkdirSync(tools, { recursive: true });
     fs.renameSync(installCli.prefix, path.join(tools, "node-v24.22.1"));
     fs.symlinkSync("node-v24.22.1", path.join(tools, "node"));
-    const cliPackage = path.join(tools, "node-v24.22.1", "lib", "node_modules", "aurotrone");
+    const cliPackage = path.join(tools, "node-v24.22.1", "lib", "node_modules", "max");
     fs.mkdirSync(cliPackage);
-    expect(resolvePackageReleaseTarget(cliPackage, { AUROTRONE_STATE_DIR: state })).toEqual({
+    expect(resolvePackageReleaseTarget(cliPackage, { MAX_STATE_DIR: state })).toEqual({
       slot: cliPackage,
       prefix: path.join(tools, "node-v24.22.1"),
     });
 
-    const durable = path.join(state, "npm", "lib", "node_modules", "aurotrone");
+    const durable = path.join(state, "npm", "lib", "node_modules", "max");
     fs.mkdirSync(durable, { recursive: true });
-    expect(isAurotroneOwnedPackagePrefix(path.join(state, "npm"), state)).toBe(true);
-    expect(resolvePackageReleaseTarget(durable, { AUROTRONE_STATE_DIR: state })?.slot).toBe(durable);
+    expect(isMaxOwnedPackagePrefix(path.join(state, "npm"), state)).toBe(true);
+    expect(resolvePackageReleaseTarget(durable, { MAX_STATE_DIR: state })?.slot).toBe(durable);
 
     for (const prefix of [
       path.join(dir, "usr-local"),
       path.join(dir, ".nvm", "versions", "node", "v24.22.1"),
     ]) {
-      const packageRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
+      const packageRoot = path.join(prefix, "lib", "node_modules", "max");
       fs.mkdirSync(packageRoot, { recursive: true });
-      expect(resolvePackageReleaseTarget(packageRoot, { AUROTRONE_STATE_DIR: state })).toBeNull();
+      expect(resolvePackageReleaseTarget(packageRoot, { MAX_STATE_DIR: state })).toBeNull();
     }
     expect(
-      resolvePackageReleaseTarget(path.join(dir, "missing", "lib", "node_modules", "aurotrone"), {
-        AUROTRONE_STATE_DIR: state,
+      resolvePackageReleaseTarget(path.join(dir, "missing", "lib", "node_modules", "max"), {
+        MAX_STATE_DIR: state,
       }),
     ).toBeNull();
     fs.rmSync(path.join(tools, "node"));
-    expect(resolvePackageReleaseTarget(cliPackage, { AUROTRONE_STATE_DIR: state })).toBeNull();
+    expect(resolvePackageReleaseTarget(cliPackage, { MAX_STATE_DIR: state })).toBeNull();
   });
 });

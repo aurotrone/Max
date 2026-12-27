@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import type {
@@ -55,7 +55,7 @@ export function resolveLogicalModelCatalogEntryState(params: {
 }
 
 type LogicalModelCatalogParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   catalog: ModelCatalogEntry[];
   defaultProvider: string;
   defaultModel?: string | ModelRef;

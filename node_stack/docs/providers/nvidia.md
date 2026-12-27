@@ -1,7 +1,7 @@
 ---
-summary: "Use NVIDIA's OpenAI-compatible API in Aurotrone"
+summary: "Use NVIDIA's OpenAI-compatible API in Max"
 read_when:
-  - You want to use open models in Aurotrone for free
+  - You want to use open models in Max for free
   - You need NVIDIA_API_KEY setup
   - You want to use Nemotron 3 Ultra through NVIDIA
 title: "NVIDIA"
@@ -52,7 +52,7 @@ The bundled rows provide known chat metadata and an offline fallback. Costs are
   model. Selectable when the live inventory lists it, even if it is absent from
   the featured feed.
 - **Nemotron 3.5 Super VL**: vision-language model for text, image, and video
-  input. Pair it with Ultra by setting it as the image model; Aurotrone uses
+  input. Pair it with Ultra by setting it as the image model; Max uses
   `imageModel` when the primary model cannot accept images:
 
 ```json5
@@ -68,7 +68,7 @@ The bundled rows provide known chat metadata and an offline fallback. Costs are
 
 Retired models are not in the bundled rows, and existing configurations are not
 rewritten. If a configured model was retired, select an active one from
-`aurotrone models list --provider nvidia`.
+`max models list --provider nvidia`.
 
 ## Live catalog
 
@@ -83,7 +83,7 @@ available bundled chat models follow. A fresh inventory can restore a model
 that NVIDIA has republished.
 
 - The inventory includes embeddings and other non-chat endpoints without
-  capability metadata, so Aurotrone offers only models with bundled chat
+  capability metadata, so Max offers only models with bundled chat
   metadata or valid featured metadata. It does not guess capabilities from
   names. Unknown ids can still be configured explicitly.
 - Exact bundled metadata keeps reasoning and image capabilities that the

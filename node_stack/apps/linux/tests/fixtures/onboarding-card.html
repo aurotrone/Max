@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aurotrone native setup proof</title>
+    <title>Max native setup proof</title>
   </head>
   <body>
     <div id="app"></div>
     <script>
       document.documentElement.dataset.nativeSetupAtBoot = String(
-        Boolean(window.__AUROTRONE_NATIVE_SETUP__?.openGateways),
+        Boolean(window.__MAX_NATIVE_SETUP__?.openGateways),
       );
     </script>
     <script type="module" src="./onboarding-card.tsx"></script>

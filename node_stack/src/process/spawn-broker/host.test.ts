@@ -58,7 +58,7 @@ async function runBootstrapFixture(mode: (typeof bootstrapModes)[number]) {
     import {syncBuiltinESMExports} from 'node:module';
     import {mock} from 'node:test';
     const mode = ${JSON.stringify(mode)};
-    const keys = ['AUROTRONE_SPAWN_RESOURCE_ENDPOINT', 'AUROTRONE_SPAWN_RESOURCE_SECRET', 'AUROTRONE_SPAWN_RESOURCE_GENERATION'];
+    const keys = ['MAX_SPAWN_RESOURCE_ENDPOINT', 'MAX_SPAWN_RESOURCE_SECRET', 'MAX_SPAWN_RESOURCE_GENERATION'];
     for (const key of keys) delete process.env[key];
     if (mode === 'stale-ambient') {
       process.env[keys[0]] = '/synthetic/stale/resource.sock';
@@ -163,7 +163,7 @@ it.skipIf(process.platform === "win32").each(bootstrapModes)(
 it.skipIf(skipBrokerTests)(
   "starts, spawns, and closes without Gateway runtime recovery or logging",
   async () => {
-    const preload = path.join(tempDirs.make("aurotrone-broker-cold-"), "preload.mjs");
+    const preload = path.join(tempDirs.make("max-broker-cold-"), "preload.mjs");
     writeFileSync(
       preload,
       `import {registerHooks} from 'node:module';
@@ -211,7 +211,7 @@ describe.skipIf(skipBrokerTests)("spawn broker native transport", () => {
     return host.spawn(process.execPath, ["-e", source], options, initiate);
   }
   async function expectParent(pid: number) {
-    const argv0 = "aurotrone-broker-command";
+    const argv0 = "max-broker-command";
     const args = [
       "-e",
       "process.stdout.write(JSON.stringify({parent:process.ppid,argv0:process.argv0}))",
@@ -229,7 +229,7 @@ describe.skipIf(skipBrokerTests)("spawn broker native transport", () => {
   }
 
   it("fences guarded launches and settles custody from native receipts", async () => {
-    const marker = path.join(tempDirs.make("aurotrone-broker-launch-"), "started");
+    const marker = path.join(tempDirs.make("max-broker-launch-"), "started");
     let current = true;
     const denied = host.spawn(
       process.execPath,

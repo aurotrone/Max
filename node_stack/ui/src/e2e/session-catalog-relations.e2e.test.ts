@@ -44,8 +44,8 @@ suite.define(() => {
       ) => ({
         catalogs: [
           {
-            id: "aurotrone",
-            label: "Aurotrone sessions",
+            id: "max",
+            label: "Max sessions",
             capabilities: {
               continueSession: false,
               archive: false,
@@ -130,7 +130,7 @@ suite.define(() => {
       await expectBrowser(
         page.locator(".sidebar").getByText("Unrelated source conversation", { exact: true }),
       ).toBeVisible();
-      const artifacts = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+      const artifacts = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
       const directory = artifacts
         ? createControlUiE2eArtifactDir("catalog-relations", artifacts)
         : undefined;
@@ -142,7 +142,7 @@ suite.define(() => {
       }
       await chooseSidebarOwner(page, "involving-me");
       const sidebar = page.locator(".sidebar");
-      const group = sidebar.locator('[data-session-section="catalog:aurotrone"]');
+      const group = sidebar.locator('[data-session-section="catalog:max"]');
       const toggle = group.locator(".sidebar-session-group-toggle").first();
       if ((await toggle.count()) && (await toggle.getAttribute("aria-expanded")) === "false") {
         await toggle.click();

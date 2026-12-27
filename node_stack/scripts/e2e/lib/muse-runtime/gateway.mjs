@@ -12,13 +12,13 @@ export async function createHarness() {
   const packageDir = process.argv[2];
   const require = createRequire(path.join(packageDir, "package.json"));
   const { GatewayClient } = await import(
-    pathToFileURL(require.resolve("aurotrone/plugin-sdk/gateway-runtime"))
+    pathToFileURL(require.resolve("max/plugin-sdk/gateway-runtime"))
   );
   const root = "/tmp/muse-proof";
   fs.mkdirSync(root, { recursive: true });
   const workspace = path.join(root, "workspace");
   fs.mkdirSync(workspace, { recursive: true });
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   const token = randomUUID();
   Object.assign(config, {
@@ -72,8 +72,8 @@ export async function createHarness() {
   async function start() {
     await stop();
     const output = fs.openSync(path.join(root, "gateway.log"), "a");
-    child = spawn(process.execPath, [path.join(packageDir, "aurotrone.mjs"), "gateway", "run"], {
-      env: { ...process.env, AUROTRONE_DISABLE_BONJOUR: "1", AUROTRONE_NO_AUTO_UPDATE: "1" },
+    child = spawn(process.execPath, [path.join(packageDir, "max.mjs"), "gateway", "run"], {
+      env: { ...process.env, MAX_DISABLE_BONJOUR: "1", MAX_NO_AUTO_UPDATE: "1" },
       detached: true,
       stdio: ["ignore", output, output],
     });

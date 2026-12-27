@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { threadId } from "node:worker_threads";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { saveAuthProfileStore } from "./auth-profiles/store-runtime.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { apiKey, authStore } from "./model-catalog-fixtures.test-support.js";
@@ -42,16 +42,16 @@ function fixtureRowIds(catalog: ModelCatalogSnapshot) {
 async function createAugmentFixture({
   bundled = false,
   configure = (config) => config,
-}: { bundled?: boolean; configure?: (config: AurotroneConfig) => AurotroneConfig } = {}) {
-  const bundledRoot = makeTempDir("aurotrone-augment-bundled-");
+}: { bundled?: boolean; configure?: (config: MaxConfig) => MaxConfig } = {}) {
+  const bundledRoot = makeTempDir("max-augment-bundled-");
   const fixture = await createCatalogFixture(
     makeTempDir,
     0,
     bundled
       ? {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+          MAX_DISABLE_BUNDLED_PLUGINS: "0",
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         }
       : {},
   );
@@ -64,9 +64,9 @@ async function createAugmentFixture({
       name: AUGMENT_ID,
       version: "1.0.0",
       type: "commonjs",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: AUGMENT_ID,
       providers: [AUGMENT_ID],
       ...(bundled ? { modelCatalog: { runtimeAugment: true } } : {}),
@@ -86,7 +86,7 @@ async function createAugmentFixture({
 } };`,
   });
   const agentDirOf = (agentId: string) =>
-    path.join(fixture.env.AUROTRONE_STATE_DIR!, "agents", agentId, "agent");
+    path.join(fixture.env.MAX_STATE_DIR!, "agents", agentId, "agent");
   const config = configure({
     ...fixture.config,
     agents: {
@@ -109,10 +109,10 @@ async function createAugmentFixture({
   });
   stubCatalogEnv(fixture.env);
   if (bundled) {
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   }
-  const publish = (agentId: string, override?: (config: AurotroneConfig) => AurotroneConfig) => {
+  const publish = (agentId: string, override?: (config: MaxConfig) => MaxConfig) => {
     const agentDir = agentDirOf(agentId);
     fs.mkdirSync(agentDir, { recursive: true });
     return {

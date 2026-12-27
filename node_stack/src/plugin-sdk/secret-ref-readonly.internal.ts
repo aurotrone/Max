@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { isBuiltInDefaultSecretProviderRef } from "../secrets/ref-contract.js";
 
 export function canResolveEnvSecretRefInReadOnlyPath(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   id: string;
 }): boolean {

@@ -124,7 +124,7 @@ const currentPayloadSchema = z
     const original = safeParseJsonWithSchema(originalUpdateSchema, value.mutationOriginal.payload);
     return (
       original !== null &&
-      !value.mutationOriginal.key.includes("/.aurotrone-update-child-") &&
+      !value.mutationOriginal.key.includes("/.max-update-child-") &&
       original.action.mutationProtocol === "original-cancellation-v1"
     );
   });

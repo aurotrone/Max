@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
 if (isMainThread) {
-  assert(process.argv[2], "Pass a released Aurotrone installation directory");
+  assert(process.argv[2], "Pass a released Max installation directory");
   const worker = new Worker(new URL(import.meta.url), {
     workerData: path.resolve(process.argv[2]),
   });
@@ -31,7 +31,7 @@ if (isMainThread) {
         ([key, entry]) => key.startsWith("./plugin-sdk/") && typeof entry?.default === "string",
       )
       .map(([key, entry]) => [
-        "aurotrone" + key.slice(1),
+        "max" + key.slice(1),
         pathToFileURL(path.join(workerData, entry.default)).href,
       ]),
   );

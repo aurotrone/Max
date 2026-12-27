@@ -1,8 +1,8 @@
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import { UrbitHttpError } from "./errors.js";
 import { urbitFetch } from "./fetch.js";
 

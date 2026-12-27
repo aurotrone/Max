@@ -15,7 +15,7 @@ describe("doctor finalize config flow", () => {
       const cfg = {};
       const candidate = { channels: { signal: { enabled: false } } };
       const snapshot = { path: "/config.json", hash: "source-hash", raw: null };
-      const hint = 'Run "aurotrone doctor --fix" to apply these changes.';
+      const hint = 'Run "max doctor --fix" to apply these changes.';
       const note = vi.fn();
       const confirm = vi.fn(async () => {
         snapshot.path = "/different.json";

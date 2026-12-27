@@ -1,18 +1,18 @@
 import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-facts.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { readRetainedAgentDeletionsFromDatabase } from "./agent-deletion-journal.read.js";
-import { readAgentDatabasePreflightTargets } from "./aurotrone-agent-db-registry.read.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
-import { inspectAurotroneStateOwnershipFromDatabase } from "./aurotrone-state-ownership.js";
+import { readAgentDatabasePreflightTargets } from "./max-agent-db-registry.read.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
+import { inspectMaxStateOwnershipFromDatabase } from "./max-state-ownership.js";
 import type {
   StateSchemaInspection,
   StateSchemaInspectionInput,
-} from "./aurotrone-state-schema-preflight.js";
+} from "./max-state-schema-preflight.js";
 
 export const stateBootstrapReadOperations = {
   "stateBootstrap.ownership": (input: { pathname: string }, db: EngineConnection) => ({
     type: "stateBootstrap.ownership" as const,
-    ownership: inspectAurotroneStateOwnershipFromDatabase(db, input.pathname),
+    ownership: inspectMaxStateOwnershipFromDatabase(db, input.pathname),
   }),
   "stateBootstrap.inspect": (input: StateSchemaInspectionInput, db: EngineConnection) => {
     const facts = isPostgresSqlConnection(db) ? getPostgresPhysicalFacts(db) : undefined;
@@ -21,7 +21,7 @@ export const stateBootstrapReadOperations = {
     }
     const { version, minReader } = facts;
     const requiredVersion =
-      input.purpose === "runtime" && input.supportedVersion === AUROTRONE_STATE_SCHEMA_VERSION
+      input.purpose === "runtime" && input.supportedVersion === MAX_STATE_SCHEMA_VERSION
         ? minReader
         : version;
     const inspection: StateSchemaInspection = {

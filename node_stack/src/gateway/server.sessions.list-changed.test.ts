@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -213,7 +213,7 @@ test("sessions.list uses persisted usage and selected model fields", async () =>
       }),
     },
     message: reply("anthropic", "claude-sonnet-4-6", [2_000, 500, 1_000], 0.0042),
-    trailingMessages: [reply("aurotrone", "delivery-mirror", [0, 0, 0, 0])],
+    trailingMessages: [reply("max", "delivery-mirror", [0, 0, 0, 0])],
   });
   const { ws } = await openClient();
   const listed = await rpcReq<SessionsListResult>(ws, "sessions.list", {});
@@ -473,7 +473,7 @@ test("sessions.changed includes live usage metadata without inventing an unprice
         modelOverride: "test-unpriced-model",
         modelProvider: "openai",
         model: "test-unpriced-model",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 123_456,
         contextTokensSource: "runtime",
         totalTokens: 0,

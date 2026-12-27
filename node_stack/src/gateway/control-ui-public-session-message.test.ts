@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-aurotrone-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-max-assistant.js";
 import { publicSessionMessageText } from "./control-ui-public-session-message.js";
 
 const abort = { aborted: true, origin: "rpc", runId: "run-1" };
@@ -13,8 +13,8 @@ it.each([
         { type: "text", text: "partial answer" },
         { type: "text", text: STOPPED_PARTIAL_MODEL_TAG },
       ],
-      aurotroneDisplayContent: [{ type: "text", text: "partial answer" }],
-      aurotroneAbort: abort,
+      maxDisplayContent: [{ type: "text", text: "partial answer" }],
+      maxAbort: abort,
     },
     expected: "partial answer",
   },
@@ -22,8 +22,8 @@ it.each([
     name: "a stopped media-only partial shows no text",
     row: {
       content: [{ type: "text", text: STOPPED_PARTIAL_MODEL_TAG }],
-      aurotroneDisplayContent: [image],
-      aurotroneAbort: abort,
+      maxDisplayContent: [image],
+      maxAbort: abort,
     },
     expected: "",
   },

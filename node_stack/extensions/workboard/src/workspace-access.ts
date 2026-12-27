@@ -1,28 +1,28 @@
-import type { WorkboardWorkspace, WorkboardWorkspaceAccess } from "@aurotrone/workboard-contract";
+import type { WorkboardWorkspace, WorkboardWorkspaceAccess } from "@max/workboard-contract";
 import {
   listAgentIds,
   resolveAgentConfig,
   resolveAgentWorkspaceDir,
   resolveDefaultAgentId,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/file-access-runtime";
 import type {
   AnyAgentTool,
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
-export type { WorkboardWorkspaceAccess } from "@aurotrone/workboard-contract";
+export type { WorkboardWorkspaceAccess } from "@max/workboard-contract";
 
-type WorkboardConfig = NonNullable<AurotronePluginToolContext["config"]>;
+type WorkboardConfig = NonNullable<MaxPluginToolContext["config"]>;
 type ResolveSandboxWorkspaceAuthority =
-  AurotronePluginApi["runtime"]["sandbox"]["resolveWorkspaceAuthority"];
+  MaxPluginApi["runtime"]["sandbox"]["resolveWorkspaceAuthority"];
 type PrepareSandboxWorkspaceAuthority =
-  AurotronePluginApi["runtime"]["sandbox"]["prepareWorkspaceAuthority"];
+  MaxPluginApi["runtime"]["sandbox"]["prepareWorkspaceAuthority"];
 
 export const WORKBOARD_SESSIONS_BOARD_TOOL_NAMES = [
   "workboard_sessions_board_read",
@@ -183,7 +183,7 @@ export function resolveCommandWorkboardWorkspaceAccess(params: {
 }
 
 function resolveToolWorkboardWorkspaceAccess(
-  context: AurotronePluginToolContext | undefined,
+  context: MaxPluginToolContext | undefined,
   resolveSandboxWorkspaceAuthority?: ResolveSandboxWorkspaceAuthority,
 ): WorkboardWorkspaceAccess {
   if (!context?.sandboxed && context?.fsPolicy?.workspaceOnly !== true) {
@@ -386,7 +386,7 @@ export async function assertWorkboardWorkspaceSourceAccess(
 
 export function guardWorkboardToolsForWorkspaceAccess(
   tools: AnyAgentTool[],
-  context: AurotronePluginToolContext | undefined,
+  context: MaxPluginToolContext | undefined,
   resolveSandboxWorkspaceAuthority?: ResolveSandboxWorkspaceAuthority,
 ): AnyAgentTool[] {
   const workspaceAccess = resolveToolWorkboardWorkspaceAccess(

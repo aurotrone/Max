@@ -20,8 +20,8 @@ assert(values["state-dir"], "Pass a new isolated --state-dir");
 assert(!(values.allocation && values["worker-mix"]), "--allocation cannot measure worker heaps");
 const root = path.resolve(values["state-dir"]);
 mkdirSync(root, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
 const iterations = parseStrictIntegerOption({
   raw: values.iterations,
   label: "iterations",
@@ -34,7 +34,7 @@ const [
   { captureExecutionIdentityAdmissionEnvelope: capture },
 ] = await Promise.all([
   import("../../src/audit/execution-identity-context.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/audit/execution-identity.test-support.js"),
 ]);
 const sources = Object.fromEntries(
@@ -80,11 +80,11 @@ const inputs = Array.from({ length: iterations }, (_, index) => ({
   envelope: envelope(index),
 }));
 const options = {
-  env: { AUROTRONE_STATE_DIR: root },
-  database: state.openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
+  env: { MAX_STATE_DIR: root },
+  database: state.openMaxStateDatabase({ env: { MAX_STATE_DIR: root } }),
   now,
 };
-state.runAurotroneStateWriteTransaction(({ db }) => {
+state.runMaxStateWriteTransaction(({ db }) => {
   db.prepare(
     "INSERT INTO audit_identity_keys (id, key_id, key, created_at) VALUES (1, ?, ?, ?)",
   ).run("a".repeat(32), Buffer.alloc(32, 7), now);
@@ -99,20 +99,20 @@ try {
   let runWorkerMix: (() => Promise<void>) | undefined;
   if (values["worker-mix"]) {
     const [
-      { executeAurotroneStateWorker: execute },
-      { captureAurotroneStateWorkerContext },
+      { executeMaxStateWorker: execute },
+      { captureMaxStateWorkerContext },
       diagnostics,
       metrics,
       { writeConfigMachineStateAsync },
     ] = await Promise.all([
-      import("../../src/state/aurotrone-state-worker-store.js"),
-      import("../../src/state/aurotrone-state-worker-context.js"),
+      import("../../src/state/max-state-worker-store.js"),
+      import("../../src/state/max-state-worker-context.js"),
       import("../../src/infra/diagnostic-events.js"),
       import("../../src/infra/worker-request-diagnostics.js"),
       import("../../src/state/config-machine-state-async.js"),
     ]);
     diagnostics.setDiagnosticsEnabledForProcess(true);
-    const context = captureAurotroneStateWorkerContext({ env: options.env });
+    const context = captureMaxStateWorkerContext({ env: options.env });
     const audit = (work: typeof inputs) =>
       execute(context, {
         type: "audit.writer.process",
@@ -235,9 +235,9 @@ try {
         }),
       )
     : undefined;
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   const rows = state
-    .openAurotroneStateDatabase({ env: options.env })
+    .openMaxStateDatabase({ env: options.env })
     .db.prepare(
       "SELECT context_json, context_bytes FROM execution_identity_contexts ORDER BY execution_id",
     )
@@ -271,5 +271,5 @@ try {
 } finally {
   stopMetrics?.();
   inspector.disconnect();
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
 }

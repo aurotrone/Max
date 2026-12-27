@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import {
@@ -51,21 +51,21 @@ async function run(runtimeRoot: string, env: NodeJS.ProcessEnv, script: string) 
 }
 
 it("leaves config and state absent on repeated readiness checks", async () => {
-  const root = await fs.promises.realpath(tempDirs.make("aurotrone-configless-checkpoint-"));
+  const root = await fs.promises.realpath(tempDirs.make("max-configless-checkpoint-"));
   const { runtimeRoot, runtimeUrl } = createRuntime(root, doctorConfigRuntimeEntrypoints.startup);
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const env = childEnv(
     {
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_TEST_FAST: "1",
+      MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_TEST_FAST: "1",
     },
-    ["AUROTRONE_HOME"],
+    ["MAX_HOME"],
   );
 
   const script = `
@@ -87,7 +87,7 @@ describe("CLI readiness after early config observation", () => {
   let runtimeTempDir: string;
 
   beforeAll(() => {
-    const root = fs.realpathSync(tempDirs.make("aurotrone-cli-pristine-runtime-"));
+    const root = fs.realpathSync(tempDirs.make("max-cli-pristine-runtime-"));
     runtime = createRuntime(root, doctorConfigRuntimeEntrypoints.preflight);
     runtimeTempDir = path.join(root, "tmp");
     fs.mkdirSync(runtimeTempDir);
@@ -97,24 +97,24 @@ describe("CLI readiness after early config observation", () => {
     "preserves current config and observed health (state already exists: %s)",
     async (existingState) => {
       const { runtimeRoot, sourceUrl, processEntrypointsUrl } = runtime;
-      const root = fs.realpathSync(tempDirs.make("aurotrone-cli-pristine-observation-"));
+      const root = fs.realpathSync(tempDirs.make("max-cli-pristine-observation-"));
       const stateDir = path.join(root, "state");
-      const configPath = path.join(root, "aurotrone.json");
+      const configPath = path.join(root, "max.json");
       const timelinePath = path.join(root, "timeline.jsonl");
       const configRaw = JSON.stringify({
         gateway: { mode: "local", port: 19876, auth: { mode: "token", token: "test-token" } },
         agents: { defaults: { workspace: path.join(root, "workspace") } },
-        logging: { file: path.join(root, "aurotrone.log") },
+        logging: { file: path.join(root, "max.log") },
         plugins: { enabled: false },
-      } satisfies AurotroneConfig);
+      } satisfies MaxConfig);
       fs.writeFileSync(configPath, configRaw);
       const env = childEnv(
         {
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_DIAGNOSTICS: "1",
-          AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
-          AUROTRONE_HIDE_BANNER: "1",
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_DIAGNOSTICS: "1",
+          MAX_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
+          MAX_HIDE_BANNER: "1",
           XDG_CONFIG_HOME: path.join(root, "xdg-config"),
           XDG_DATA_HOME: path.join(root, "xdg-data"),
           XDG_STATE_HOME: path.join(root, "xdg-state"),
@@ -124,18 +124,18 @@ describe("CLI readiness after early config observation", () => {
           TEMP: runtimeTempDir,
         },
         [
-          "AUROTRONE_PROFILE",
-          "AUROTRONE_CONTAINER",
-          "AUROTRONE_GATEWAY_URL",
-          "AUROTRONE_GATEWAY_TOKEN",
-          "AUROTRONE_GATEWAY_PASSWORD",
+          "MAX_PROFILE",
+          "MAX_CONTAINER",
+          "MAX_GATEWAY_URL",
+          "MAX_GATEWAY_TOKEN",
+          "MAX_GATEWAY_PASSWORD",
         ],
       );
       const rpcSource = `
       export * from ${JSON.stringify(sourceUrl("gateway/call.ts"))};
       export async function callGateway(options) {
         if (options.method !== "sessions.resolve") throw new Error("Unexpected RPC: " + options.method);
-        globalThis[Symbol.for("aurotrone.test.pristineStartupRpcCalls")].push({
+        globalThis[Symbol.for("max.test.pristineStartupRpcCalls")].push({
           method: options.method, params: options.params, url: options.url ?? null,
           configMode: options.config?.gateway?.mode, configPort: options.config?.gateway?.port,
         });
@@ -150,7 +150,7 @@ describe("CLI readiness after early config observation", () => {
       import path from "node:path";
       import { DatabaseSync } from "node:sqlite";
       import { registerHooks } from "node:module";
-      const calls = globalThis[Symbol.for("aurotrone.test.pristineStartupRpcCalls")] = [];
+      const calls = globalThis[Symbol.for("max.test.pristineStartupRpcCalls")] = [];
       registerHooks({
         resolve(specifier, context, nextResolve) {
           const parent = context.parentURL ?? "";
@@ -168,29 +168,29 @@ describe("CLI readiness after early config observation", () => {
         },
       });
       if (${existingState}) {
-        const { openAurotroneStateDatabase, closeAurotroneStateDatabase } =
-          await import(${JSON.stringify(sourceUrl("state/aurotrone-state-db.ts"))});
-        openAurotroneStateDatabase({ env: process.env });
-        closeAurotroneStateDatabase();
+        const { openMaxStateDatabase, closeMaxStateDatabase } =
+          await import(${JSON.stringify(sourceUrl("state/max-state-db.ts"))});
+        openMaxStateDatabase({ env: process.env });
+        closeMaxStateDatabase();
       }
-      const databasePath = path.join(process.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+      const databasePath = path.join(process.env.MAX_STATE_DIR, "state", "max.sqlite");
       const databaseExistedBefore = fs.existsSync(databasePath);
       const { runCli } = await import(${JSON.stringify(sourceUrl("cli/run-main.ts"))});
-      process.argv = [process.execPath, "aurotrone", "attach", "movies-a1166b81",
+      process.argv = [process.execPath, "max", "attach", "movies-a1166b81",
         "--url", "ws://127.0.0.1:19877", "--token", "test-token"];
       const message = await runCli(process.argv).catch(error =>
         error instanceof Error ? error.message : String(error));
       const { flushDiagnosticsTimeline } =
         await import(${JSON.stringify(sourceUrl("infra/diagnostics-timeline.ts"))});
       flushDiagnosticsTimeline();
-      const events = fs.readFileSync(process.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH, "utf8")
+      const events = fs.readFileSync(process.env.MAX_DIAGNOSTICS_TIMELINE_PATH, "utf8")
         .trim().split("\\n").map(line => JSON.parse(line));
       const stages = events.filter(event => event.type === "span.end" &&
         event.name === "cli.command-startup").map(event => event.attributes?.stage);
       const database = new DatabaseSync(databasePath, { readOnly: true });
       let health;
       try { health = database.prepare("SELECT last_known_good_json FROM config_health_entries WHERE config_path = ?")
-        .get(process.env.AUROTRONE_CONFIG_PATH); }
+        .get(process.env.MAX_CONFIG_PATH); }
       finally { database.close(); }
       process.stdout.write("__RESULT__" + JSON.stringify({
         message, calls, stages, databaseExistedBefore,

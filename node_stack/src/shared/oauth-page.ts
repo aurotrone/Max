@@ -1,10 +1,10 @@
 import { escapeHtml } from "./html-escape.js";
-import { openAuroMascotStyles, renderAurotroneMascot } from "./aurotrone-mascot.js";
-import { openAuroWordmarkTextSvg } from "./aurotrone-wordmark.js";
+import { openAuroMascotStyles, renderMaxMascot } from "./max-mascot.js";
+import { openAuroWordmarkTextSvg } from "./max-wordmark.js";
 
 const PHONE_MEDIA =
   "@media(max-width:768px),(max-width:932px) and (max-height:500px) and (orientation:landscape)";
-const MASCOT = renderAurotroneMascot("aurotrone-oauth-mascot-shell");
+const MASCOT = renderMaxMascot("max-oauth-mascot-shell");
 
 export const OAUTH_PAGE_STYLES = `
 :root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--detail-bg:#f1f2f5;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}

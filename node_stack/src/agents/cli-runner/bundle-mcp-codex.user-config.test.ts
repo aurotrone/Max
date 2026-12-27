@@ -152,7 +152,7 @@ describe("buildCodexUserMcpServersThreadConfigPatchForRuntime", () => {
     });
   });
 
-  it("rejects wildcard Aurotrone MCP tool filters that Codex cannot project exactly", async () => {
+  it("rejects wildcard Max MCP tool filters that Codex cannot project exactly", async () => {
     await expect(
       project({
         docs: http("https://docs.example.com/mcp", { toolFilter: { include: ["search_*"] } }),
@@ -162,7 +162,7 @@ describe("buildCodexUserMcpServersThreadConfigPatchForRuntime", () => {
     );
   });
 
-  it("filters disabled and Codex-scoped user MCP servers by Aurotrone agent id", async () => {
+  it("filters disabled and Codex-scoped user MCP servers by Max agent id", async () => {
     const servers = {
       atlas: http("https://atlas.example.com/mcp", { codex: { agents: ["atlas"] } }),
       apolo: http("https://apolo.example.com/mcp", { codex: { agents: ["apolo"] } }),
@@ -194,7 +194,7 @@ describe("buildCodexUserMcpServersThreadConfigPatchForRuntime", () => {
     expectProjection(patch, { global: { command: "node", args: ["global-mcp.js"] } });
   });
 
-  it("omits scoped Codex MCP servers when no Aurotrone agent id is available", async () => {
+  it("omits scoped Codex MCP servers when no Max agent id is available", async () => {
     const patch = await project({
       atlas: http("https://atlas.example.com/mcp", { codex: { agents: ["atlas"] } }),
     });

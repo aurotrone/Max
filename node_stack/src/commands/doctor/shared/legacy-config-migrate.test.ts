@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { findLegacyConfigIssues } from "../../../config/legacy.js";
 import { legacyCodexProviderIdentityKey } from "./codex-route-model-ref.js";
@@ -173,7 +173,7 @@ describe("legacy Codex provider config migrate", () => {
         models: [
           { id: "gpt-missing" },
           { id: "gpt-auto", agentRuntime: { id: "auto" } },
-          { id: "gpt-aurotrone", agentRuntime: { id: "aurotrone" } },
+          { id: "gpt-max", agentRuntime: { id: "max" } },
         ],
       },
     });
@@ -181,7 +181,7 @@ describe("legacy Codex provider config migrate", () => {
     expect(res.config?.models?.providers?.openai?.models).toEqual([
       { id: "gpt-missing", agentRuntime: { id: "codex" } },
       { id: "gpt-auto", agentRuntime: { id: "codex" } },
-      { id: "gpt-aurotrone", agentRuntime: { id: "aurotrone" } },
+      { id: "gpt-max", agentRuntime: { id: "max" } },
     ]);
     expect(res.config?.models?.providers).not.toHaveProperty("codex");
   });
@@ -503,7 +503,7 @@ it.each([
   },
   {
     name: "managed Service disables ingress until the operator chooses a device route",
-    tailscale: { mode: "serve", serviceName: "svc:aurotrone" },
+    tailscale: { mode: "serve", serviceName: "svc:max" },
     retiredKey: "serviceName",
     expected: { mode: "off" },
     message: expect.stringMatching(/serviceName.*mode=off.*tailscale serve clear/s),
@@ -594,7 +594,7 @@ describe("legacy migrate audio transcription", () => {
 
 describe("legacy sandbox config migrate", () => {
   it("disables the default sandbox browser network without granting inherited egress", () => {
-    const disabled = { enabled: false, network: "aurotrone-sandbox-browser" };
+    const disabled = { enabled: false, network: "max-sandbox-browser" };
     const raw = configAt({
       "agents.ownership": "explicit",
       "agents.defaults": browserSandbox({ enabled: true, network: " NONE ", autoStart: false }),
@@ -645,7 +645,7 @@ describe("legacy sandbox config migrate", () => {
 
     expect(res.config?.agents?.entries?.legacy?.sandbox?.browser).toEqual({
       enabled: false,
-      network: "aurotrone-sandbox-browser",
+      network: "max-sandbox-browser",
       autoStart: false,
     });
     expect(migrate(res.config)).toEqual({ config: null, changes: [] });
@@ -771,7 +771,7 @@ describe("legacy model compat migrate", () => {
       "agents.defaults.modelPolicy": { allow: ["openai/gpt-5.6", copilot] },
       "agents.defaults.models": {
         "openai/gpt-5.6": { alias: "GPT" },
-        "openai/gpt-5.6-sol": { agentRuntime: { id: "aurotrone" } },
+        "openai/gpt-5.6-sol": { agentRuntime: { id: "max" } },
         [copilot]: { alias: "Copilot GPT" },
       },
       "models.providers.openai": { models: [{ id: "gpt-5.6", name: "GPT alias" }] },
@@ -783,7 +783,7 @@ describe("legacy model compat migrate", () => {
       modelPolicy: { allow: ["openai/gpt-5.6-sol", copilot] },
     });
     expect(defaults?.models).toEqual({
-      "openai/gpt-5.6-sol": { alias: "GPT", agentRuntime: { id: "aurotrone" } },
+      "openai/gpt-5.6-sol": { alias: "GPT", agentRuntime: { id: "max" } },
       [copilot]: { alias: "Copilot GPT" },
     });
     expect(res.config?.models?.providers?.openai?.models?.[0]?.id).toBe("gpt-5.6-sol");

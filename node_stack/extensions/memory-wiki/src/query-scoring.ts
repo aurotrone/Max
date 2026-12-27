@@ -1,9 +1,9 @@
-import type { MemoryReference, MemoryCitation } from "aurotrone/plugin-sdk/memory-host-search";
+import type { MemoryReference, MemoryCitation } from "max/plugin-sdk/memory-host-search";
 import {
   normalizeLowercaseStringOrEmpty,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { assessClaimFreshness, isClaimContestedStatus } from "./claim-health.js";
 import type {
   MemoryWikiCompiledCacheSnapshot,
@@ -30,9 +30,9 @@ export type WikiSearchMode = (typeof WIKI_SEARCH_MODES)[number];
 
 const WIKI_SNIPPET_MAX_CHARS = 700;
 const RELATED_BLOCK_PATTERN =
-  /<!-- aurotrone:wiki:related:start -->[\s\S]*?<!-- aurotrone:wiki:related:end -->/g;
+  /<!-- max:wiki:related:start -->[\s\S]*?<!-- max:wiki:related:end -->/g;
 const MARKDOWN_FRONTMATTER_PATTERN = /^\s*---\r?\n[\s\S]*?\r?\n---\r?\n?/;
-const STRUCTURAL_MARKER_LINE_PATTERN = /^\s*<!--\s*aurotrone:(?:wiki|human):[^>]*-->\s*$/;
+const STRUCTURAL_MARKER_LINE_PATTERN = /^\s*<!--\s*max:(?:wiki|human):[^>]*-->\s*$/;
 const ROUTE_QUESTION_STOP_WORDS = new Set([
   "a",
   "about",

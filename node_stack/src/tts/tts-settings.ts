@@ -5,7 +5,7 @@ import {
 } from "../../packages/normalization-core/src/string-coerce.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ResolvedTtsPersona,
   TtsAutoMode,
   TtsConfig,
@@ -125,7 +125,7 @@ function collectDirectProviderConfigEntries(raw: TtsConfig): Record<string, Spee
 }
 
 export function resolveTtsConfig(
-  cfgInput: AurotroneConfig,
+  cfgInput: MaxConfig,
   contextOrAgentId?: string | TtsConfigResolutionContext,
 ): ResolvedTtsConfig {
   const cfg = selectLiveRuntimeConfig(cfgInput);
@@ -196,7 +196,7 @@ async function prepareTtsPreferencesForConfig(
 ): Promise<PreparedTtsPreferences> {
   return (
     preparedTtsPreferences ??
-    (config.prefsPath?.trim() || process.env.AUROTRONE_TTS_PREFS?.trim()
+    (config.prefsPath?.trim() || process.env.MAX_TTS_PREFS?.trim()
       ? {}
       : await (await import("./tts-preferences.js")).prepareTtsPreferences())
   );
@@ -233,7 +233,7 @@ export function resolveTtsPersonaFromPrefs(
 }
 
 type TtsSettingsSnapshotParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   preparedTtsPreferences?: PreparedTtsPreferences;
   sessionAuto?: string;
   agentId?: string;
@@ -285,18 +285,18 @@ function projectTtsSettingsSnapshot(
 }
 
 export function buildTtsSystemPromptHint(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string | undefined,
   options: { messageToolOnly?: boolean; preparedTtsPreferences: PreparedTtsPreferences },
 ): string | undefined;
 /** @deprecated Await api.runtime.tts.buildSystemPromptHintAsync. Bundled callers can pass awaited prepareTtsPreferences(). Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function buildTtsSystemPromptHint(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
   options?: { messageToolOnly?: boolean; preparedTtsPreferences?: PreparedTtsPreferences },
 ): string | undefined;
 export function buildTtsSystemPromptHint(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
   options?: { messageToolOnly?: boolean; preparedTtsPreferences?: PreparedTtsPreferences },
 ): string | undefined {
@@ -358,7 +358,7 @@ function renderTtsSystemPromptHint(
 }
 
 export async function buildTtsSystemPromptHintAsync(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
   options?: { messageToolOnly?: boolean; preparedTtsPreferences?: PreparedTtsPreferences },
 ): Promise<string | undefined> {
@@ -391,7 +391,7 @@ export function listTtsPersonas(config: ResolvedTtsConfig): ResolvedTtsPersona[]
   return Object.values(config.personas).toSorted((left, right) => left.id.localeCompare(right.id));
 }
 
-export async function resolveTtsPersonaList(cfg: AurotroneConfig) {
+export async function resolveTtsPersonaList(cfg: MaxConfig) {
   const config = resolveTtsConfig(cfg);
   const prefsPath = await resolveTtsPrefsPathAsync(config);
   const active = resolveTtsPersonaFromPrefs(config, await readTtsPrefsAsync(prefsPath));

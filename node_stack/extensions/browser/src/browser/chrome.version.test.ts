@@ -97,7 +97,7 @@ describe("readBrowserVersion", () => {
 
   describe("on Windows", () => {
     function withWindowsChromeDir(versionDirs: string[], run: (appDir: string) => void): void {
-      const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-chrome-win-"));
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-chrome-win-"));
       const appDir = path.join(root, "Application");
       stubPlatform("win32");
       try {
@@ -133,12 +133,12 @@ describe("readBrowserVersion", () => {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:AUROTRONE_BROWSER_EXECUTABLE_PATH).ProductVersion",
+          "[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:MAX_BROWSER_EXECUTABLE_PATH).ProductVersion",
         ],
         expect.objectContaining({
           timeout: 4000,
           stdio: ["ignore", "pipe", "ignore"],
-          env: expect.objectContaining({ AUROTRONE_BROWSER_EXECUTABLE_PATH: exePath }),
+          env: expect.objectContaining({ MAX_BROWSER_EXECUTABLE_PATH: exePath }),
         }),
       );
     });

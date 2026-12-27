@@ -139,7 +139,7 @@ export function SessionStatus(props: {
   createEffect(identity, dismiss);
   onSettled(() => () => dismiss());
   return (
-    <aurotrone-workboard-session-status
+    <max-workboard-session-status
       ref={(element) => {
         host = element;
       }}
@@ -181,6 +181,6 @@ export function SessionStatus(props: {
           </div>
         </>
       ) : null}
-    </aurotrone-workboard-session-status>
+    </max-workboard-session-status>
   );
 }

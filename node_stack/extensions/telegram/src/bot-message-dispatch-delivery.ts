@@ -1,7 +1,7 @@
 import {
   getGroupThreadDeliverySession,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createStructuredOutboundPayloadPlan,
   deliverStructuredInboundReplyWithMessageSendContext,
@@ -10,17 +10,17 @@ import {
   resolveTranscriptBackedChannelFinalText,
   selectLongerFinalText,
   type LivePreviewDeliveryResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-runtime";
 import {
   copyReplyPayloadMetadata,
   hasReplyPayloadFinalDeliveryCapture,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/reply-payload";
+import { isSingleUseReplyToMode } from "max/plugin-sdk/reply-reference";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import {
   resetLaneState,
   rotateAnswerLaneAfterQueuedBlocksSettle,
@@ -91,7 +91,7 @@ function resolvePromptContextSource(
   ...payloads: ReplyPayload[]
 ): TelegramPromptContextSource | undefined {
   const finalPayload = final
-    ? projectPayloadForDelivery(turn, { text: final.text }, final.aurotroneDelivery)
+    ? projectPayloadForDelivery(turn, { text: final.text }, final.maxDelivery)
     : undefined;
   const finalSignature = finalPayload ? promptContextDeliverySignature(finalPayload) : undefined;
   if (!final?.messageId || !finalSignature) {
@@ -411,7 +411,7 @@ function recoverFinalPayload(
   const projected = projectPayloadForDelivery(
     turn,
     applyTextToPayload(payload, text),
-    final?.aurotroneDelivery,
+    final?.maxDelivery,
   );
   return projected
     ? copyTelegramDroppedControlFallback(

@@ -19,7 +19,7 @@ export function pkgOwnerQuery(owned: readonly string[] = []) {
   return async (argv: string[]): Promise<BufferedCommandResult> => {
     const paths = argv.filter((arg) => arg.startsWith("/") && arg !== "/usr/sbin/pkg");
     if (paths.some((file) => owned.includes(file))) {
-      return pkgQueryResult("aurotrone\n");
+      return pkgQueryResult("max\n");
     }
     return argv[0] === "pacman"
       ? pkgQueryResult("", {

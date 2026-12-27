@@ -53,10 +53,10 @@ export async function readColdOpenOutcome(page: Page): Promise<ColdOpenOutcome> 
   const activePanel = page.locator(".side-panel__panel:not([hidden])");
   await activePanel.waitFor();
   await activePanel.locator(":scope > *").first().waitFor();
-  if ((await activePanel.locator("aurotrone-panel-loading-skeleton").count()) > 0) {
+  if ((await activePanel.locator("max-panel-loading-skeleton").count()) > 0) {
     return { outcome: "loading" };
   }
-  const emptyState = activePanel.locator("aurotrone-panel-empty-state").first();
+  const emptyState = activePanel.locator("max-panel-empty-state").first();
   if (!(await emptyState.count())) {
     return { outcome: "content" };
   }

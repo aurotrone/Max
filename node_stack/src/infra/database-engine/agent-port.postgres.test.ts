@@ -28,7 +28,7 @@ import {
   prepareColdTranscriptPayload,
   prepareTranscriptPayload,
 } from "../../config/sessions/transcript-payload.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import * as memoryRuntime from "../../plugins/memory-runtime.js";
 import {
   capturePostgresBackup,
@@ -38,13 +38,13 @@ import {
   readBackupEngine,
 } from "../../snapshot/database-backup.js";
 import { createLocalSnapshotProvider } from "../../snapshot/local-repository.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
-import { persistAgentSchemaMetadata } from "../../state/aurotrone-agent-db-metadata-write.js";
-import { getAurotroneAgentMigrationSchema } from "../../state/aurotrone-agent-db-schema-helpers.js";
-import { readExistingAgentSchemaMeta } from "../../state/aurotrone-agent-db-schema-read.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { openAgentEngineStore } from "../../state/max-agent-db-engine.js";
+import { persistAgentSchemaMetadata } from "../../state/max-agent-db-metadata-write.js";
+import { getMaxAgentMigrationSchema } from "../../state/max-agent-db-schema-helpers.js";
+import { readExistingAgentSchemaMeta } from "../../state/max-agent-db-schema-read.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { publishTrajectoryLog, trajectoryLogPath } from "../../trajectory/runtime-log.js";
 import {
   prepareTrajectoryPayload,
@@ -67,7 +67,7 @@ import { materializeDatabasePort, type PortDescriptor } from "./port.worker.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 import { statePortProvider } from "./state-port.js";
 
-const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -115,8 +115,8 @@ describe.skipIf(!connection)("agent database port", () => {
     const descriptor = await agentPortProvider.loadDescriptor();
     using source = openNodeSqliteDatabase(":memory:");
     source.exec(descriptor.sqlite);
-    source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+    source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
       INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
         VALUES ('key', 'export', '{}', 1);
       INSERT INTO session_windows (session_id, session_key, created_at, updated_at, transcript_updated_at)
@@ -138,7 +138,7 @@ describe.skipIf(!connection)("agent database port", () => {
     await port(sqlite(source), pg(namespace), descriptor, randomUUID());
     expect(
       await rows(
-        `SELECT text = $1 AS complete, aurotrone_search IS NULL AS unindexed, aurotrone_search_folded IS NULL AS folded_unindexed
+        `SELECT text = $1 AS complete, max_search IS NULL AS unindexed, max_search_folded IS NULL AS folded_unindexed
       FROM "${namespace}".session_transcript_fts WHERE message_id = 'note'`,
         [text],
       ),
@@ -170,14 +170,14 @@ describe.skipIf(!connection)("agent database port", () => {
       const descriptor = await agentPortProvider.loadDescriptor();
       using source = openNodeSqliteDatabase(":memory:");
       source.exec(descriptor.sqlite);
-      persistAgentSchemaMetadata(source, "main", AUROTRONE_AGENT_SCHEMA_VERSION, recorded);
+      persistAgentSchemaMetadata(source, "main", MAX_AGENT_SCHEMA_VERSION, recorded);
       const namespace = `agent_floor_${randomUUID().replaceAll("-", "")}`;
       namespaces.add(namespace);
       const storeId = randomUUID();
       await port(sqlite(source), pg(namespace), descriptor, storeId);
       expect(
         await rows(`SELECT to_jsonb(meta) -> 'min_reader' AS floor
-          FROM "${namespace}".aurotrone_schema_meta AS meta WHERE store = 'agent'`),
+          FROM "${namespace}".max_schema_meta AS meta WHERE store = 'agent'`),
       ).toEqual([{ floor: published }]);
       using exported = openNodeSqliteDatabase(":memory:");
       await port(pg(namespace), sqlite(exported), descriptor, storeId);
@@ -186,7 +186,7 @@ describe.skipIf(!connection)("agent database port", () => {
   );
 
   it("ports lazy raw and compressed predicates through the verified command into readable PostgreSQL history", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prefix: "agent-port-lazy-" },
       async (state) => {
         await state.writeConfig({
@@ -224,7 +224,7 @@ describe.skipIf(!connection)("agent database port", () => {
             return { manager, searchRuntimeRegistered: true };
           });
         const descriptor = await agentPortProvider.loadDescriptor();
-        const agentPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+        const agentPath = path.join(state.agentDir("main"), "max-agent.sqlite");
         fs.mkdirSync(path.dirname(agentPath), { recursive: true });
         const notice = { type: "custom_message", customType: "synthetic-note", display: true };
         const events = [
@@ -246,8 +246,8 @@ describe.skipIf(!connection)("agent database port", () => {
         {
           using source = openNodeSqliteDatabase(agentPath);
           source.exec(descriptor.sqlite);
-          source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-            INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+          source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+            INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
             INSERT INTO session_key_contract (id, main_key, updated_at) VALUES (1, 'main', 0);
             INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
               VALUES ('agent:main:main', 'lazy-session', '{"sessionId":"lazy-session"}', 1);
@@ -342,7 +342,7 @@ describe.skipIf(!connection)("agent database port", () => {
               [intended.namespace],
             ),
           ).toEqual([{ reltuples: 1 }]);
-          const config = JSON.parse(fs.readFileSync(state.configPath, "utf8")) as AurotroneConfig;
+          const config = JSON.parse(fs.readFileSync(state.configPath, "utf8")) as MaxConfig;
           expect(
             await rows(`SELECT * FROM "${intended.namespace}".session_transcript_index_state`),
           ).toEqual([]);
@@ -433,7 +433,7 @@ describe.skipIf(!connection)("agent database port", () => {
     async (version) => {
       const descriptor = await agentPortProvider.loadDescriptor(undefined, version);
       using source = openNodeSqliteDatabase(":memory:");
-      source.exec(getAurotroneAgentMigrationSchema(version));
+      source.exec(getMaxAgentMigrationSchema(version));
       source.exec(`
       INSERT INTO schema_meta VALUES ('primary', 'agent', ${version}, 'main', NULL, 1, 1);
       INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
@@ -471,7 +471,7 @@ describe.skipIf(!connection)("agent database port", () => {
         await rows(
           `SELECT p.proisstrict, p.proconfig FROM pg_catalog.pg_proc p
           JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-          WHERE n.nspname = $1 AND p.proname = 'aurotrone_transcript_navigation_check'`,
+          WHERE n.nspname = $1 AND p.proname = 'max_transcript_navigation_check'`,
           [namespace],
         ),
       ).toEqual([
@@ -547,15 +547,15 @@ describe.skipIf(!connection)("agent database port", () => {
   it("round-trips compressed transcripts and trajectories, FIFO work, cold archives and matched backups", async () => {
     const descriptor = await agentPortProvider.loadDescriptor();
     const directory = tempDirs.make("agent-port-");
-    const sourcePath = path.join(directory, "aurotrone-agent.sqlite");
+    const sourcePath = path.join(directory, "max-agent.sqlite");
     const anchorPath = path.join(directory, "anchor.sqlite");
     const namespace = `agent_port_${randomUUID().replaceAll("-", "")}`;
     const storeId = randomUUID();
     namespaces.add(namespace);
     using source = openNodeSqliteDatabase(sourcePath);
     source.exec(descriptor.sqlite);
-    source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+    source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
       INSERT INTO session_key_contract (id, main_key, updated_at) VALUES (1, 'main', 0);
       INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
         VALUES ('agent:main:main', 'session', '{"sessionId":"session"}', 1);
@@ -698,7 +698,7 @@ describe.skipIf(!connection)("agent database port", () => {
     ).toEqual([{ advancement_key: "first" }, { advancement_key: "second" }]);
     expect(
       await rows(`SELECT message_id FROM "${namespace}".session_transcript_fts
-      WHERE aurotrone_search @@ plainto_tsquery('"${namespace}".aurotrone_simple_unaccent', 'cafe sentinel')`),
+      WHERE max_search @@ plainto_tsquery('"${namespace}".max_simple_unaccent', 'cafe sentinel')`),
     ).toEqual([{ message_id: "message" }]);
     expect(
       await rows(
@@ -752,7 +752,7 @@ describe.skipIf(!connection)("agent database port", () => {
             expect(
               db
                 .prepare(`SELECT id FROM memory_index_chunks
-          WHERE aurotrone_search @@ plainto_tsquery('"${namespace}".aurotrone_simple_unaccent', 'sentinel')`)
+          WHERE max_search @@ plainto_tsquery('"${namespace}".max_simple_unaccent', 'sentinel')`)
                 .all(),
             ).toEqual([{ id: "derived-chunk" }]);
             expect(
@@ -854,7 +854,7 @@ describe.skipIf(!connection)("agent database port", () => {
     for (const registryEngine of ["sqlite", "postgres"]) {
       const stateDir = path.join(directory, `update-state-${registryEngine}`);
       fs.mkdirSync(path.join(stateDir, "state"), { recursive: true });
-      const registryPath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const registryPath = path.join(stateDir, "state", "max.sqlite");
       if (registryEngine === "sqlite") {
         using registry = openNodeSqliteDatabase(registryPath);
         registry.exec("PRAGMA user_version=17; CREATE TABLE agent_databases(path TEXT)");
@@ -869,14 +869,14 @@ describe.skipIf(!connection)("agent database port", () => {
         for (const fragment of stateDescriptor.fragments ?? []) {
           registry.exec(fragment.sqlite);
         }
-        registry.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-          INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
-          INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION}', 1);`);
+        registry.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+          INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+          INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${MAX_STATE_SCHEMA_VERSION}', 1);`);
         registry
           .prepare(
             "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES ('main', ?, ?, 1)",
           )
-          .run(anchorPath, AUROTRONE_AGENT_SCHEMA_VERSION);
+          .run(anchorPath, MAX_AGENT_SCHEMA_VERSION);
         await port(sqlite(registry), pg(stateNamespace), stateDescriptor, stateStoreId);
         writePortAnchor(registryPath, stateStoreId, stateNamespace);
       }
@@ -884,7 +884,7 @@ describe.skipIf(!connection)("agent database port", () => {
         backupRoot: path.join(directory, `update-backup-${registryEngine}`),
         stateDir,
         config,
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
         stopped: true,
       };
       if (registryEngine === "sqlite") {
@@ -1009,7 +1009,7 @@ describe.skipIf(!connection)("agent database port", () => {
       );
       expect(
         await rows(`SELECT message_id FROM "${restored.namespace}".session_transcript_fts
-        WHERE aurotrone_search @@ plainto_tsquery('"${restored.namespace}".aurotrone_simple_unaccent', 'sentinel')`),
+        WHERE max_search @@ plainto_tsquery('"${restored.namespace}".max_simple_unaccent', 'sentinel')`),
       ).toEqual([{ message_id: "message" }]);
       expect(
         await rows(`INSERT INTO "${restored.namespace}".context_engine_turn_outbox
@@ -1053,7 +1053,7 @@ describe.skipIf(!connection)("agent database port", () => {
     ).toEqual([{ next: "3" }]);
     const extensionMetadata = (
       await rows<{ search_extensions: string }>(
-        `SELECT search_extensions FROM "${namespace}".aurotrone_schema_meta WHERE store = 'agent'`,
+        `SELECT search_extensions FROM "${namespace}".max_schema_meta WHERE store = 'agent'`,
       )
     )[0]!.search_extensions;
     for (const extensions of [
@@ -1061,7 +1061,7 @@ describe.skipIf(!connection)("agent database port", () => {
       { "memory.text": { ...memoryTextSearchSchema("unicode61"), mode: "keyword-only" } },
     ]) {
       await client.query(
-        `UPDATE "${namespace}".aurotrone_schema_meta SET search_extensions = $1 WHERE store = 'agent'`,
+        `UPDATE "${namespace}".max_schema_meta SET search_extensions = $1 WHERE store = 'agent'`,
         [JSON.stringify(extensions)],
       );
       try {
@@ -1071,7 +1071,7 @@ describe.skipIf(!connection)("agent database port", () => {
         );
       } finally {
         await client.query(
-          `UPDATE "${namespace}".aurotrone_schema_meta SET search_extensions = $1 WHERE store = 'agent'`,
+          `UPDATE "${namespace}".max_schema_meta SET search_extensions = $1 WHERE store = 'agent'`,
           [extensionMetadata],
         );
       }
@@ -1126,8 +1126,8 @@ describe.skipIf(!connection)("agent database port", () => {
       for (const fragment of descriptor.fragments ?? []) {
         source.exec(fragment.sqlite);
       }
-      source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-          INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
+      source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+          INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
       await materializeDatabasePort({
         source: { engine: "sqlite", db: source },
         destination: { engine: "postgres", db: client, namespace },
@@ -1223,8 +1223,8 @@ describe.skipIf(!connection)("agent database port", () => {
       for (const fragment of descriptor.fragments ?? []) {
         source.exec(fragment.sqlite);
       }
-      source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-          INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
+      source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+          INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
       await materializeDatabasePort({
         source: { engine: "sqlite", db: source },
         destination: { engine: "postgres", db: client, namespace },

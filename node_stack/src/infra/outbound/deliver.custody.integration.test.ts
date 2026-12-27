@@ -9,7 +9,7 @@ import type { ChannelMessageSendTextContext } from "../../channels/message/types
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import * as stateDatabase from "../../state/max-state-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -149,7 +149,7 @@ describe("follow-up delivery custody", () => {
     "leaves one sender after an admitted route fails with %s before dispatch",
     async (name) => {
       const tmpDir = fixtures.tmpDir();
-      process.env.AUROTRONE_STATE_DIR = tmpDir;
+      process.env.MAX_STATE_DIR = tmpDir;
       const accepted: string[] = [];
       let startupClosed = true;
       installMatrixSend({
@@ -269,7 +269,7 @@ describe("retired caller delivery settlement", () => {
 
   it("finishes interrupted terminal compaction after reopening without another send (bestEffort: false)", async () => {
     const stateDir = fixtures.tmpDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const adapter = installHeldAdapter();
     const compaction = vi
       .spyOn(queueStorage, "finalizeDeliveryFailureSettlement")
@@ -299,7 +299,7 @@ describe("retired caller delivery settlement", () => {
       expect(adapter.send).not.toHaveBeenCalled();
       expect(terminals).toEqual([]);
       compaction.mockRestore();
-      stateDatabase.closeAurotroneStateDatabaseForTest();
+      stateDatabase.closeMaxStateDatabaseForTest();
       await drainMatrixReconnect({ stateDir, deliver: deliverOutboundPayloads });
       expect(await queueStorage.loadUnfinishedDelivery(queueId, stateDir)).toBeNull();
       expect(adapter.send).not.toHaveBeenCalled();
@@ -312,7 +312,7 @@ describe("retired caller delivery settlement", () => {
   it("does not replay a rejected handoff when its first settlement write fails (bestEffort: true)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const stateDir = fixtures.tmpDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const adapter = installHeldAdapter(true);
     const { terminals, unsubscribe } = watchTerminals();
     const { caller, queueIdReady, outcome } = startRetiringDelivery("retired restart notice", {
@@ -333,8 +333,8 @@ describe("retired caller delivery settlement", () => {
         }),
       ]);
       await Promise.race([adapter.prepared, outcome]);
-      const { db } = stateDatabase.openAurotroneStateDatabase({
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      const { db } = stateDatabase.openMaxStateDatabase({
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       const stage = queueStorage.stageDeliveryFailureSettlement;
       const staging = vi
@@ -369,7 +369,7 @@ describe("retired caller delivery settlement", () => {
       );
       expect(adapter.send).not.toHaveBeenCalled();
       staging.mockRestore();
-      stateDatabase.closeAurotroneStateDatabaseForTest();
+      stateDatabase.closeMaxStateDatabaseForTest();
       vi.setSystemTime(Date.now() + 60_001);
       await drainMatrixReconnect({ stateDir, deliver: deliverOutboundPayloads });
       expect(adapter.send).not.toHaveBeenCalled();
@@ -384,7 +384,7 @@ describe("retired caller delivery settlement", () => {
   it("does not project rejection or alter a replacement producer after caller retirement", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const stateDir = fixtures.tmpDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const completion = await import("./delivery-completion.js");
     vi.spyOn(completion, "markDurableDeliveryQueued").mockResolvedValueOnce({ state: "queued" });
     const settle = vi
@@ -441,7 +441,7 @@ describe("post-delivery pin authority", () => {
     "preserves accepted delivery after $revokeDuring revocation (required pin: $required)",
     async ({ required, revokeDuring }) => {
       const stateDir = fixtures.tmpDir();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const pinPreparing = createDeferred();
       const releasePin = createDeferred();
       const pinRequest = vi.fn();

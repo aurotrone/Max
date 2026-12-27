@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { LEGACY_WORKSPACE_ATTESTATION_HEADER } from "../agents/workspace-legacy-state.js";
 import {
   WORKSPACE_LEGACY_STATE_MIGRATION_KIND,
@@ -8,11 +8,11 @@ import {
   isSafeWorkspaceAttestationFilename,
   registerWorkspaceStateAliasesInTransaction,
 } from "../agents/workspace-state-store.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -34,7 +34,7 @@ import type { LegacyWorkspaceStateSource } from "./state-migrations.workspace-se
 const MIGRATION_KIND = WORKSPACE_LEGACY_STATE_MIGRATION_KIND;
 
 type WorkspaceMigrationDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "workspace_setup_state" | "workspace_generated_bootstrap_hashes" | "migration_sources"
 >;
 
@@ -189,7 +189,7 @@ function receiptPreservesAuthority(
 }
 
 function findMigrationAuthority(params: {
-  db: ReturnType<typeof openAurotroneStateDatabase>["db"];
+  db: ReturnType<typeof openMaxStateDatabase>["db"];
   kysely: ReturnType<typeof getNodeSqliteKysely<WorkspaceMigrationDatabase>>;
   source: LegacyWorkspaceStateSource;
   fingerprint: string;
@@ -232,7 +232,7 @@ export function canonicalCoversParsedSource(params: {
   parsed: ParsedSource;
   env: NodeJS.ProcessEnv;
 }): boolean {
-  const { db } = openAurotroneStateDatabase({ env: params.env });
+  const { db } = openMaxStateDatabase({ env: params.env });
   return runSqliteReadSnapshotSync(
     db,
     () => {
@@ -294,7 +294,7 @@ export function importAndRecordReceipt(params: {
   const key = resolveWorkspaceMigrationSourceKey(params.source);
   const runId = `${key}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       const { db } = database;
       const kysely = getNodeSqliteKysely<WorkspaceMigrationDatabase>(db);

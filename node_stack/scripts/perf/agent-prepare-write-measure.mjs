@@ -10,7 +10,7 @@ import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
   options: {
-    source: { type: "string", default: "src/state/aurotrone-agent-execution.worker.ts" },
+    source: { type: "string", default: "src/state/max-agent-execution.worker.ts" },
     mode: { type: "string", default: "timing" },
     iterations: { type: "string" },
     workload: { type: "string", default: "mix" },
@@ -28,9 +28,9 @@ assert(globalThis.gc, "Use --expose-gc");
 const source = fs.readFileSync(values.source, "utf8");
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/agent-prepare-write-"));
-process.env.AUROTRONE_STATE_DIR = root;
-const env = { AUROTRONE_STATE_DIR: root };
-const ownerUrl = pathToFileURL(path.resolve("src/state/aurotrone-agent-execution.worker.ts")).href;
+process.env.MAX_STATE_DIR = root;
+const env = { MAX_STATE_DIR: root };
+const ownerUrl = pathToFileURL(path.resolve("src/state/max-agent-execution.worker.ts")).href;
 const wrapper = path.join(root, "backend.mjs");
 fs.writeFileSync(
   wrapper,
@@ -77,22 +77,22 @@ const { setDiagnosticsEnabledForProcess } = await import("../../src/infra/diagno
 const { onWorkerRequestMetrics } = await import("../../src/infra/worker-request-diagnostics.ts");
 const { getWorkerMessageMetrics } = await import("../../src/infra/worker-message-metrics.ts");
 const { createAgentDatabaseNativeGeneration } =
-  await import("../../src/state/aurotrone-agent-execution-native.ts");
+  await import("../../src/state/max-agent-execution-native.ts");
 const { AgentDatabaseExecutionLifetime } =
-  await import("../../src/state/aurotrone-agent-execution-authority.ts");
-const { captureAurotroneStateWorkerContext } =
-  await import("../../src/state/aurotrone-state-worker-context.ts");
+  await import("../../src/state/max-agent-execution-authority.ts");
+const { captureMaxStateWorkerContext } =
+  await import("../../src/state/max-state-worker-context.ts");
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.ts");
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.ts");
+  openMaxAgentDatabase,
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.ts");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
-const statePath = path.join(root, "state", "aurotrone.sqlite");
+const statePath = path.join(root, "state", "max.sqlite");
 fs.mkdirSync(path.dirname(statePath), { recursive: true });
 const owner = acquireGatewayStateOwner({
   databasePath: statePath,
@@ -100,7 +100,7 @@ const owner = acquireGatewayStateOwner({
     pid: process.pid,
     role: "gateway",
     createdAt: new Date().toISOString(),
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     processNamespace: readGatewayLockProcessNamespace(),
   },
 });
@@ -143,14 +143,14 @@ const summarize = (samples) => {
   };
 };
 try {
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   const paths = new Map();
   for (const agentId of ["cold", "sibling"]) {
     const options = { agentId, env };
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     paths.set(agentId, database.path);
     if (agentId === "cold") {
-      runAurotroneAgentWriteTransaction((current) => {
+      runMaxAgentWriteTransaction((current) => {
         for (let i = 0; i < sessions; i++) {
           writeSessionEntry(current, `agent:cold:subagent:seed-${i}`, {
             sessionId: `seed-${i}`,
@@ -159,19 +159,19 @@ try {
         }
       }, options);
     }
-    closeAurotroneAgentDatabaseByPath(database.path);
+    closeMaxAgentDatabaseByPath(database.path);
   }
   if (values.workload === "owner") {
-    const { getAurotroneAgentDatabaseValidation } =
-      await import("../../src/state/aurotrone-agent-db-validation-cache.ts");
-    const { refreshAurotroneAgentDatabaseSchema } =
-      await import("../../src/state/aurotrone-agent-db-schema-refresh.ts");
-    const database = openAurotroneAgentDatabase({ agentId: "cold", env });
+    const { getMaxAgentDatabaseValidation } =
+      await import("../../src/state/max-agent-db-validation-cache.ts");
+    const { refreshMaxAgentDatabaseSchema } =
+      await import("../../src/state/max-agent-db-schema-refresh.ts");
+    const database = openMaxAgentDatabase({ agentId: "cold", env });
     const prepare = () => {
-      const validation = getAurotroneAgentDatabaseValidation(database);
+      const validation = getMaxAgentDatabaseValidation(database);
       assert(validation);
       if (values.baseline) {
-        refreshAurotroneAgentDatabaseSchema(database, noop);
+        refreshMaxAgentDatabaseSchema(database, noop);
       }
       return validation;
     };
@@ -219,9 +219,9 @@ try {
         coverage: "owner computation only; excludes saved host admission roundtrip",
       }),
     );
-    closeAurotroneAgentDatabaseByPath(database.path);
+    closeMaxAgentDatabaseByPath(database.path);
   } else {
-    const context = captureAurotroneStateWorkerContext({ env });
+    const context = captureMaxStateWorkerContext({ env });
     const processOwner = await captureGatewayStateOwnerAsync(context.admission);
     const generation = (agentId) => {
       const pathname = paths.get(agentId);
@@ -334,7 +334,7 @@ try {
     sibling = undefined;
     const committed = {};
     for (const agentId of ["cold", "sibling"]) {
-      const database = openAurotroneAgentDatabase({ agentId, env });
+      const database = openMaxAgentDatabase({ agentId, env });
       const rows = database.db
         .prepare("SELECT session_key, current_session_id FROM session_nodes ORDER BY session_key")
         .all();
@@ -344,7 +344,7 @@ try {
         rows: rows.length,
         sha256: createHash("sha256").update(JSON.stringify(rows)).digest("hex"),
       };
-      closeAurotroneAgentDatabaseByPath(database.path);
+      closeMaxAgentDatabaseByPath(database.path);
     }
     console.log(
       JSON.stringify({
@@ -395,8 +395,8 @@ try {
   unsubscribe?.();
   inspector.disconnect();
   await sibling?.close();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   owner.release();
   Object.assign(entry, originalEntry);
   process.removeListener("worker", observeWorker);

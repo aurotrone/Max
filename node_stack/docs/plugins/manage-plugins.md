@@ -1,5 +1,5 @@
 ---
-summary: "Manage Aurotrone plugins from the Control UI or CLI"
+summary: "Manage Max plugins from the Control UI or CLI"
 read_when:
   - You want to browse, configure, enable, disable, or reload plugins in the Control UI
   - You want quick plugin list, install, update, inspect, or uninstall examples
@@ -12,18 +12,18 @@ doc-schema-version: 1
 
 Use the Control UI to find, install, configure, enable, reload, and remove plugins. Use
 the CLI to update them or install from npm, Git, or local sources. For every flag and
-source-selection rule, see [`aurotrone plugins`](/cli/plugins).
+source-selection rule, see [`max plugins`](/cli/plugins).
 
 ## Use the Control UI
 
 Open **Plugins** in the Control UI, or `/plugins` under the configured base path, such as
-`/aurotrone/plugins`.
+`/max/plugins`.
 
 | Path                                                   | Opens                                                                                                                                          |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/plugins?category=memory`                             | A category                                                                                                                                     |
 | `/plugins?intent=featured`, `/plugins?intent=trending` | A shelf                                                                                                                                        |
-| `/plugins/<owner>/<plugin-name>`                       | Catalog details, such as `/plugins/aurotrone/linear`                                                                                            |
+| `/plugins/<owner>/<plugin-name>`                       | Catalog details, such as `/plugins/max/linear`                                                                                            |
 | `/settings/plugins`                                    | The searchable installed inventory. Its **Advanced** tab has the global loading policy, allow and deny lists, load paths, and capability slots |
 | `/settings/plugins/<plugin-id>`                        | One plugin's configuration, effective access, and **Lifecycle** actions (source, version, **Reload**, uninstall)                               |
 
@@ -42,7 +42,7 @@ adds it to a restrictive `plugins.allow` list if you have one. It does not overr
 
 Actions wait for the running Gateway to apply the change, without a restart. If an install
 is saved but its runtime fails to start, fix the reported problem, then choose **Reload** or
-run `aurotrone plugins reload <plugin-id>`. Do not reinstall.
+run `max plugins reload <plugin-id>`. Do not reinstall.
 
 **Reload** refreshes the backend plugin and keeps its enablement. It may ask you to review
 changed capabilities, and does not rebuild compiled bundled code; see
@@ -63,15 +63,15 @@ packages. Use the CLI for those.
 ## List and search plugins
 
 ```bash
-aurotrone plugins list
-aurotrone plugins list --enabled
-aurotrone plugins list --verbose
-aurotrone plugins list --json
-aurotrone plugins search "calendar"
+max plugins list
+max plugins list --enabled
+max plugins list --verbose
+max plugins list --json
+max plugins search "calendar"
 ```
 
 ```bash
-aurotrone plugins list --json \
+max plugins list --json \
   | jq '.plugins[] | {id, enabled, format, source, dependencyStatus}'
 ```
 
@@ -83,8 +83,8 @@ on disk). `plugins search` queries AuroHub and prints an install command for eac
 ## Enable and disable plugins
 
 ```bash
-aurotrone plugins enable <plugin-id>
-aurotrone plugins disable <plugin-id>
+max plugins enable <plugin-id>
+max plugins disable <plugin-id>
 ```
 
 These change the plugin's config entry, not its installed files. Bundled model and speech
@@ -92,11 +92,11 @@ providers and the bundled browser plugin are enabled by default; others need `en
 
 ## Capability consent
 
-Before installing or enabling a third-party plugin, Aurotrone asks you to review its source,
+Before installing or enabling a third-party plugin, Max asks you to review its source,
 version, artifact integrity, trust information, declared capabilities, dangerous
 configuration flags, and the operator grants for hooks, model access, and subagents.
 
-Bundled plugins and verified first-party plugins from Aurotrone's official catalog skip this
+Bundled plugins and verified first-party plugins from Max's official catalog skip this
 review. Local copies, archives, git installs, custom AuroHub registries, and conflicting
 source records still need it, even when the plugin id or package name matches. Skipping the
 review does not grant OAuth access, operating-system permissions, or runtime tool approvals.
@@ -105,9 +105,9 @@ Interactive CLI commands, onboarding, and setup prompt when consent is needed.
 Noninteractive runs cannot approve new capabilities. Review the plugin, then pass the flag:
 
 ```bash
-aurotrone plugins install <package> --accept-capabilities
-aurotrone plugins update <plugin-id> --accept-capabilities
-aurotrone plugins enable <plugin-id> --accept-capabilities
+max plugins install <package> --accept-capabilities
+max plugins update <plugin-id> --accept-capabilities
+max plugins enable <plugin-id> --accept-capabilities
 ```
 
 | Situation                                                                        | Consent                                                                 |
@@ -116,11 +116,11 @@ aurotrone plugins enable <plugin-id> --accept-capabilities
 | Updating an enabled plugin that declares more capabilities                       | Asks again. Declining keeps the previous version enabled                |
 | Updating a disabled plugin                                                       | Stays disabled; asks when you enable it                                 |
 | Reinstalling after uninstall                                                     | Enables the plugin; asks unless an acceptance can be reused             |
-| Installing over a disabled plugin                                                | Stays disabled; run `aurotrone plugins enable <plugin-id>`               |
+| Installing over a disabled plugin                                                | Stays disabled; run `max plugins enable <plugin-id>`               |
 | Source without recorded integrity, such as a local path                          | Asks on every install                                                   |
 | Repairing a missing or damaged artifact                                          | Asks again                                                              |
 | Third-party plugin already enabled before consent existed                        | Keeps working; disabling and re-enabling it asks                        |
-| `aurotrone plugins install --link <path>`                                         | Asks, unlike a bare `plugins.load.paths` entry                          |
+| `max plugins install --link <path>`                                         | Asks, unlike a bare `plugins.load.paths` entry                          |
 | Plugin loaded from a workspace or `plugins.load.paths` without an install record | Cannot store an acceptance; the Control UI still shows its capabilities |
 
 `doctor --fix` and `--yes` do not approve capabilities. For noninteractive repair, install
@@ -130,7 +130,7 @@ Linking does not grant trust for hook agent turns or Gateway scope elevation.
 
 ### Install from chat
 
-You can ask your agent to install a plugin from Telegram or another channel. The `aurotrone`
+You can ask your agent to install a plugin from Telegram or another channel. The `max`
 setup tool keeps source review and capability approval in that chat, and does not need the
 `/plugins` command. Accepting capabilities there does not grant conversation access, which is
 a separate config change.
@@ -148,41 +148,41 @@ the flag:
 
 ```bash
 # Search AuroHub for plugin packages.
-aurotrone plugins search "calendar"
+max plugins search "calendar"
 
 # Install from AuroHub.
-aurotrone plugins install <package>
-aurotrone plugins install <package>@1.2.3
-aurotrone plugins install <package>@beta
+max plugins install <package>
+max plugins install <package>@1.2.3
+max plugins install <package>@beta
 
 # Install from npm.
-aurotrone plugins install npm:<package>
-aurotrone plugins install npm:@scope/aurotrone-plugin@1.2.3
-aurotrone plugins install npm:@aurotrone/codex
+max plugins install npm:<package>
+max plugins install npm:@scope/max-plugin@1.2.3
+max plugins install npm:@max/codex
 
 # Install from a local npm-pack artifact.
-aurotrone plugins install npm-pack:<path.tgz>
+max plugins install npm-pack:<path.tgz>
 
 # Install from git or a local development checkout.
-aurotrone plugins install git:github.com/acme/aurotrone-plugin@v1.0.0
-aurotrone plugins install ./my-plugin
-aurotrone plugins install --link ./my-plugin
+max plugins install git:github.com/acme/max-plugin@v1.0.0
+max plugins install ./my-plugin
+max plugins install --link ./my-plugin
 ```
 
-Package specs, including `@aurotrone/*`, install from AuroHub by default. Only a bare plugin
+Package specs, including `@max/*`, install from AuroHub by default. Only a bare plugin
 id without a version or tag can select a bundled copy or official catalog entry. Use
 `aurohub:`, `npm:`, `git:`, or `npm-pack:` to choose the source.
 
-AuroHub packages and Aurotrone's bundled and official catalog packages are trusted. Other npm,
+AuroHub packages and Max's bundled and official catalog packages are trusted. Other npm,
 git, local, `npm-pack:`, and marketplace sources need `--force` in noninteractive installs,
 after you review and trust the source.
 
 `--force` also overwrites an existing install target. For routine upgrades, use
-`aurotrone plugins update`. With `--link`, `--force` only confirms the source; the linked
+`max plugins update`. With `--link`, `--force` only confirms the source; the linked
 directory is not copied or overwritten.
 
-If a new plugin needs configuration, Aurotrone installs it disabled. Set
-`plugins.entries.<id>.config`, then run `aurotrone plugins enable <id>`. If an existing config
+If a new plugin needs configuration, Max installs it disabled. Set
+`plugins.entries.<id>.config`, then run `max plugins enable <id>`. If an existing config
 entry is invalid, the install fails without rewriting it.
 
 A package can contain several plugins. It is installed once, each ready child is enabled, and
@@ -197,14 +197,14 @@ allow/deny lists, channel config, load paths, and the `memory` and `contextEngin
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Control UI actions and Gateway plugin RPCs                                          | Immediately, without a Gateway restart                                                                                                                       |
 | CLI install, enable, disable, uninstall, update                                     | Immediately if a local Gateway is running, otherwise at its next start                                                                                       |
-| Plugin configuration saved in the Control UI, `aurotrone config`, or `aurotrone.json` | Automatically in the default `hybrid` reload mode. Some plugins declare that they need a restart; see [Config hot reload](/gateway/configuration/hot-reload) |
-| Source or manifest edits                                                            | After `aurotrone plugins reload <plugin-id>`                                                                                                                  |
+| Plugin configuration saved in the Control UI, `max config`, or `max.json` | Automatically in the default `hybrid` reload mode. Some plugins declare that they need a restart; see [Config hot reload](/gateway/configuration/hot-reload) |
+| Source or manifest edits                                                            | After `max plugins reload <plugin-id>`                                                                                                                  |
 
 Explicit actions also work with `gateway.reload.mode: "off"`. To check what a plugin
 registered:
 
 ```bash
-aurotrone plugins inspect <plugin-id> --runtime --json
+max plugins inspect <plugin-id> --runtime --json
 ```
 
 `inspect --runtime` loads the plugin and shows its registered tools, hooks, services, Gateway
@@ -233,10 +233,10 @@ to AuroHub installs. Installing from local, npm, Git, or archive sources needs t
 - After editing an installed local TypeScript plugin, use `reload` with its plugin ID. When the
   current turn uses that plugin, use `reloadAndResume`: it ends the turn, reloads, then resumes the
   same conversation. Do not repeat a change that already completed.
-- The tool does not enable a workspace plugin (`<workspace>/.aurotrone/extensions`) when
+- The tool does not enable a workspace plugin (`<workspace>/.max/extensions`) when
   [delegated changes](/gateway/permission-modes#delegated-setup-and-repair) are refused for a
   `guarded`, `workspace`, or `read-only` mode or a restricted exec policy. `autoApproveChanges` and
-  sandboxed runs are unaffected. Run `aurotrone plugins enable <plugin-id>` yourself.
+  sandboxed runs are unaffected. Run `max plugins enable <plugin-id>` yourself.
 - If activation fails after an install is saved, inspect the result and retry activation instead of
   reinstalling.
 - Results are limited in size. Narrow `list` with `query`, inspect one plugin, or use the Control UI.
@@ -250,53 +250,53 @@ to AuroHub installs. Installing from local, npm, Git, or archive sources needs t
 ## Update plugins
 
 ```bash
-aurotrone plugins update <plugin-id>
-aurotrone plugins update <npm-package-or-spec>
-aurotrone plugins update --all
-aurotrone plugins update <plugin-id> --dry-run
+max plugins update <plugin-id>
+max plugins update <npm-package-or-spec>
+max plugins update --all
+max plugins update <plugin-id> --dry-run
 ```
 
 A plugin id reuses its tracked install spec, including dist-tags (`@beta`) and exact pins. For a
 multi-plugin package, any child id updates the whole package. Settings for removed or renamed
 children are cleaned up.
 
-If Aurotrone cannot identify one package owner, update and uninstall stop without changing anything.
-Run `aurotrone plugins registry --refresh`, check `aurotrone plugins doctor`, and use
-`aurotrone doctor --fix` for repairable index state. If that does not help, reinstall the package.
+If Max cannot identify one package owner, update and uninstall stop without changing anything.
+Run `max plugins registry --refresh`, check `max plugins doctor`, and use
+`max doctor --fix` for repairable index state. If that does not help, reinstall the package.
 
 `--all` keeps exact pins and explicit tags, including for official plugins. When a newer default
-release exists, Aurotrone prints the command that replaces the pin. Official plugins without a pin
+release exists, Max prints the command that replaces the pin. Official plugins without a pin
 follow `update.channel` and the installed core version.
 
 To return an exact-pinned AuroHub plugin to the default release line:
 
 ```bash
-aurotrone plugins install aurohub:<package> --force
+max plugins install aurohub:<package> --force
 ```
 
 For npm installs, pass a package spec to switch the tracked version. Without a tag, it returns to the
 registry's default release line:
 
 ```bash
-aurotrone plugins update @scope/aurotrone-plugin@beta
-aurotrone plugins update @scope/aurotrone-plugin
+max plugins update @scope/max-plugin@beta
+max plugins update @scope/max-plugin
 ```
 
-See [`aurotrone plugins`](/cli/plugins#update) for fallback and pinning rules.
+See [`max plugins`](/cli/plugins#update) for fallback and pinning rules.
 
 ## Uninstall plugins
 
 ```bash
-aurotrone plugins uninstall <plugin-id> --dry-run
-aurotrone plugins uninstall <plugin-id>
-aurotrone plugins uninstall <plugin-id> --keep-files
+max plugins uninstall <plugin-id> --dry-run
+max plugins uninstall <plugin-id>
+max plugins uninstall <plugin-id> --keep-files
 ```
 
 Uninstall removes the install record and the settings of every plugin in the package: config, allow/deny
 lists, memory/context slots, linked `plugins.load.paths`, and channel config. It also removes the managed
 install directory unless you pass `--keep-files`. The preview lists every sibling that will be removed.
 
-Aurotrone keeps an `enabled: false` marker for each removed plugin so startup repair does not reinstall it.
+Max keeps an `enabled: false` marker for each removed plugin so startup repair does not reinstall it.
 Enabling the plugin again replaces the marker.
 
 Before uninstalling:
@@ -307,19 +307,19 @@ Before uninstalling:
   keep the plugin and open **Models**, or **Remove** to uninstall it. Your saved model selection does not
   change, and no replacement is chosen.
 
-In Nix mode (`AUROTRONE_NIX_MODE=1`), plugin install, update, uninstall, enable, and disable are unavailable.
+In Nix mode (`MAX_NIX_MODE=1`), plugin install, update, uninstall, enable, and disable are unavailable.
 Manage plugins in the Nix source.
 
 ## Choose a source
 
 | Source      | Use when                                                                    | Example                                                        |
 | ----------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| AuroHub     | You want Aurotrone-native discovery, scan summaries, versions, and hints     | `aurotrone plugins install <package>`                           |
-| git         | You want a branch, tag, or commit from a repository                         | `aurotrone plugins install git:github.com/<owner>/<repo>@<ref>` |
-| local path  | You are developing or testing a plugin on the same machine                  | `aurotrone plugins install --link ./my-plugin`                  |
-| marketplace | You are installing a Claude-compatible marketplace plugin                   | `aurotrone plugins install <plugin> --marketplace <source>`     |
-| npm pack    | You are proving a local package artifact through npm install semantics      | `aurotrone plugins install npm-pack:<path.tgz>`                 |
-| npmjs.com   | You already ship JavaScript packages or need npm dist-tags/private registry | `aurotrone plugins install npm:@acme/aurotrone-plugin`           |
+| AuroHub     | You want Max-native discovery, scan summaries, versions, and hints     | `max plugins install <package>`                           |
+| git         | You want a branch, tag, or commit from a repository                         | `max plugins install git:github.com/<owner>/<repo>@<ref>` |
+| local path  | You are developing or testing a plugin on the same machine                  | `max plugins install --link ./my-plugin`                  |
+| marketplace | You are installing a Claude-compatible marketplace plugin                   | `max plugins install <plugin> --marketplace <source>`     |
+| npm pack    | You are proving a local package artifact through npm install semantics      | `max plugins install npm-pack:<path.tgz>`                 |
+| npmjs.com   | You already ship JavaScript packages or need npm dist-tags/private registry | `max plugins install npm:@acme/max-plugin`           |
 
 A managed local install must be a plugin directory or archive. Put standalone plugin files in
 `plugins.load.paths`.
@@ -336,14 +336,14 @@ aurohub package publish your-org/your-plugin
 aurohub package publish your-org/your-plugin@v1.0.0
 ```
 
-Native npm plugins must ship `aurotrone.plugin.json` and `package.json` metadata:
+Native npm plugins must ship `max.plugin.json` and `package.json` metadata:
 
 ```json package.json
 {
-  "name": "@acme/aurotrone-plugin",
+  "name": "@acme/max-plugin",
   "version": "1.0.0",
   "type": "module",
-  "aurotrone": {
+  "max": {
     "extensions": ["./dist/index.js"]
   }
 }
@@ -351,9 +351,9 @@ Native npm plugins must ship `aurotrone.plugin.json` and `package.json` metadata
 
 ```bash
 npm publish --access public
-aurotrone plugins install npm:@acme/aurotrone-plugin
-aurotrone plugins install npm:@acme/aurotrone-plugin@beta
-aurotrone plugins install npm:@acme/aurotrone-plugin@1.0.0
+max plugins install npm:@acme/max-plugin
+max plugins install npm:@acme/max-plugin@beta
+max plugins install npm:@acme/max-plugin@1.0.0
 ```
 
 For the full contract, see [AuroHub publishing](/aurohub/publishing),

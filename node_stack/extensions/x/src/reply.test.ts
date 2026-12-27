@@ -1,4 +1,4 @@
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sendXDelivery } from "./send.js";
 import { normalizeXReplyTarget } from "./target.js";
@@ -54,7 +54,7 @@ describe("X public reply delivery", () => {
     await expect(send("a".repeat(300))).rejects.toMatchObject({
       code: "CHANNEL_PARTIAL_DELIVERY",
       message:
-        "X reply chain failed after one or more posts were sent | X API /2/tweets failed (HTTP 403) | AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+        "X reply chain failed after one or more posts were sent | X API /2/tweets failed (HTTP 403) | MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
       deliveryResult: {
         visibleReplySent: true,
         receipt: { platformMessageIds: ["101"] },

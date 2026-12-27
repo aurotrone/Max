@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { logInfo } from "../logger.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
 import {
   normalizeGatewayConfig,
   normalizeNodeHostCommands,
@@ -13,7 +13,7 @@ import {
   type NodeHostGatewayConfig,
 } from "./config-shared.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
-import type { SavedNodeHostAurotroneIdTarget } from "./aurotrone-id-target.js";
+import type { SavedNodeHostMaxIdTarget } from "./max-id-target.js";
 
 export type { NodeHostConfig, NodeHostGatewayConfig } from "./config-shared.js";
 
@@ -42,16 +42,16 @@ function assertNodeHostLegacyStateMigrated(env: NodeJS.ProcessEnv = process.env)
     return;
   }
   throw new Error(
-    `retired node-host state remains at ${sourcePath}; stop the node host and run \`aurotrone doctor --fix\``,
+    `retired node-host state remains at ${sourcePath}; stop the node host and run \`max doctor --fix\``,
   );
 }
 
 export async function loadNodeHostConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<NodeHostConfig | null> {
-  const selectedEnv = { ...env, AUROTRONE_STATE_DIR: resolveStateDir(env) };
+  const selectedEnv = { ...env, MAX_STATE_DIR: resolveStateDir(env) };
   assertNodeHostLegacyStateMigrated(selectedEnv);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env: selectedEnv },
     {
       type: NODE_HOST_CONFIG_KEY,
@@ -118,17 +118,17 @@ export async function configureNodeHost(params: {
   return config;
 }
 
-export async function refreshNodeHostAurotroneIdTarget(params: {
+export async function refreshNodeHostMaxIdTarget(params: {
   nodeId: string;
-  expected: SavedNodeHostAurotroneIdTarget;
-  target: SavedNodeHostAurotroneIdTarget;
+  expected: SavedNodeHostMaxIdTarget;
+  target: SavedNodeHostMaxIdTarget;
   env?: NodeJS.ProcessEnv;
-}): Promise<SavedNodeHostAurotroneIdTarget> {
+}): Promise<SavedNodeHostMaxIdTarget> {
   const env = params.env ?? process.env;
   assertNodeHostLegacyStateMigrated(env);
   const worker = new NodeWorkerJournalWorker({ env });
   const result = await worker.execute({
-    type: "nodeWorker.refreshAurotroneIdTarget",
+    type: "nodeWorker.refreshMaxIdTarget",
     input: [
       {
         nodeId: params.nodeId,
@@ -139,7 +139,7 @@ export async function refreshNodeHostAurotroneIdTarget(params: {
     ],
   });
   if (result.superseded) {
-    throw new Error("Aurotrone ID target advanced during refresh; resolve current authority again");
+    throw new Error("Max ID target advanced during refresh; resolve current authority again");
   }
   return result.target;
 }

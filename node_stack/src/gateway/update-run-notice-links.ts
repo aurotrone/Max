@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { UPDATES_SETTINGS } from "../shared/control-ui-settings/pages/updates.js";
 import { normalizeControlUiBasePath, resolveNotificationLinkUrl } from "./control-ui-shared.js";
 import { isLoopbackHost } from "./net.js";
 
 function resolveUpdateNoticeDetailsUrl(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: "internal" | "channel",
 ): string | undefined {
   if (cfg.gateway?.controlUi?.enabled === false) {
@@ -26,7 +26,7 @@ function resolveUpdateNoticeDetailsUrl(
     : undefined;
 }
 
-export function resolveUpdateNoticeDetails(cfg: AurotroneConfig, target: "internal" | "channel") {
+export function resolveUpdateNoticeDetails(cfg: MaxConfig, target: "internal" | "channel") {
   return {
     detailsUrl: resolveUpdateNoticeDetailsUrl(cfg, target),
     settingsAvailable: cfg.gateway?.controlUi?.enabled !== false,

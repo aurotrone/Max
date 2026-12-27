@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 
-export async function spawnAurotrone(
+export async function spawnMax(
   args: string[],
   options: { cwd: string; env: NodeJS.ProcessEnv },
 ): Promise<{ status: number | null; stdout: string; stderr: string }> {
   return await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ["aurotrone.mjs", ...args], {
+    const child = spawn(process.execPath, ["max.mjs", ...args], {
       cwd: options.cwd,
       env: options.env,
       stdio: ["ignore", "pipe", "pipe"],

@@ -11,7 +11,7 @@ export const DEVICE_SETTINGS = defineSettingsPage({
     "device.app.iconStyle": { label: "Dock icon" },
     "device.app.iconAnimationsEnabled": { label: "Icon animations" },
     "device.app.launchAtLogin": { label: "Launch at login" },
-    "device.app.keepGatewayRunning": { label: "Keep Aurotrone running when the app is closed" },
+    "device.app.keepGatewayRunning": { label: "Keep Max running when the app is closed" },
     "device.app.quickChatEnabled": { label: "Quick chat enabled" },
     "device.app.quickChatShortcut": { label: "Quick chat shortcut" },
     "device.capabilities.canvasEnabled": { label: "Allow Canvas" },

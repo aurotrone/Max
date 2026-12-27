@@ -1,4 +1,4 @@
-import type { BackupStatusResult, StorageLocationsProbeResult } from "@aurotrone/gateway-protocol";
+import type { BackupStatusResult, StorageLocationsProbeResult } from "@max/gateway-protocol";
 import { Errored, For, Loading, Show, createSignal, onSettled } from "solid-js";
 import { hasOperatorReadAccess } from "../../app/operator-access.ts";
 import { RefreshButton } from "../../components/solid/refresh-button.tsx";
@@ -241,7 +241,7 @@ export function BackupsSettings() {
                       message={
                         <>
                           {t("configView.backups.empty")}{" "}
-                          <code>aurotrone backup enable --to &lt;location&gt;</code>
+                          <code>max backup enable --to &lt;location&gt;</code>
                         </>
                       }
                     />

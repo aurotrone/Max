@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { streamSimpleOpenAICompletions } from "@aurotrone/ai/internal/openai";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { streamSimpleOpenAICompletions } from "@max/ai/internal/openai";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resolveSupportedThinkingLevel } from "../../auto-reply/thinking.js";
@@ -41,28 +41,28 @@ import { resolveInitialThinkLevel } from "./run/runtime-resolution.js";
 import { mapThinkingLevel, mapThinkingLevelForProvider } from "./utils.js";
 
 const k3Profiles = [
-  { modelId: "kimi-k3", profileId: "aurotrone/moonshot-kimi-k3" },
-  { modelId: "kimi-k3.1-pro", profileId: "aurotrone/moonshot-kimi-k3-1-pro" },
-  { modelId: "kimi-k3.1-pro-highspeed", profileId: "aurotrone/moonshot-kimi-k3-1-pro" },
+  { modelId: "kimi-k3", profileId: "max/moonshot-kimi-k3" },
+  { modelId: "kimi-k3.1-pro", profileId: "max/moonshot-kimi-k3-1-pro" },
+  { modelId: "kimi-k3.1-pro-highspeed", profileId: "max/moonshot-kimi-k3-1-pro" },
 ];
 
 const requiredProfiles = [
   ...k3Profiles.map(({ modelId, profileId }) => ({ modelId, profileId, level: "max" as const })),
   {
     modelId: "kimi-k2.7-code",
-    profileId: "aurotrone/moonshot-kimi-k2-7-code",
+    profileId: "max/moonshot-kimi-k2-7-code",
     level: "low" as const,
   },
   {
     modelId: "kimi-k2.7-code-highspeed",
-    profileId: "aurotrone/moonshot-kimi-k2-7-code",
+    profileId: "max/moonshot-kimi-k2-7-code",
     level: "low" as const,
   },
 ];
 
 function moonshotRoute(modelId: string) {
   const route = { provider: "moonshot", modelId, wireModelId: modelId };
-  const selection = { provider: route.provider, model: route.modelId, agentRuntime: "aurotrone" };
+  const selection = { provider: route.provider, model: route.modelId, agentRuntime: "max" };
   return { route, selection };
 }
 
@@ -78,24 +78,24 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 beforeEach(() => {
   clearPluginMetadataLifecycleCaches();
-  const root = tempDirs.make("aurotrone-moonshot-profile-");
+  const root = tempDirs.make("max-moonshot-profile-");
   const bundled = path.join(root, "bundled");
   const plugin = path.join(bundled, "moonshot");
   const source = path.resolve(import.meta.dirname, "../../../extensions/moonshot");
   fs.mkdirSync(plugin, { recursive: true });
-  for (const file of ["aurotrone.plugin.json", "package.json"]) {
+  for (const file of ["max.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(source, file), path.join(plugin, file));
   }
   for (const entry of ["index.ts", "provider-discovery.ts"]) {
     fs.writeFileSync(path.join(plugin, entry), 'throw new Error("cold lookup loaded runtime");\n');
   }
   vi.stubEnv("HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundled);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundled);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
   vi.stubEnv("VITEST", "true");
   expect(getGatewayPluginMetadataSnapshot()).toBeUndefined();
 });
@@ -121,7 +121,7 @@ it.each(requiredProfiles)(
     });
     expect(hasProfileDefaultOrigin(projected?.compat)).toBe(true);
     const params = { ...selection, cfg: {} };
-    const preparedModelProfile = prepareCandidateModelProfile({ ...route, runtime: "aurotrone" });
+    const preparedModelProfile = prepareCandidateModelProfile({ ...route, runtime: "max" });
     expect(preparedModelProfile.modelProfile.resolved.profileId).toBe(profileId);
     expect(resolveThinkingSelectionCore({ ...params, preparedModelProfile })).toEqual({
       requestedLevel: level,
@@ -325,7 +325,7 @@ it.each(["moonshotai", "moonshot-ai"])(
     expect(hasProfileDefaultOrigin(row?.compat)).toBe(true);
     const preparedModelProfile = prepareCandidateModelProfile({
       ...canonical,
-      runtime: "aurotrone",
+      runtime: "max",
     });
     expect(resolveThinkingSelectionCore({ ...selection, cfg: {}, preparedModelProfile })).toEqual({
       requestedLevel: "max",
@@ -357,7 +357,7 @@ it.each(k3Profiles)("forces $modelId max on the wire even if excluded", async ({
   expect(resolveThinkingSelectionCore(params)).toStrictEqual(fallback);
   const prepared = {
     ...params,
-    preparedModelProfile: prepareCandidateModelProfile({ ...route, runtime: "aurotrone" }),
+    preparedModelProfile: prepareCandidateModelProfile({ ...route, runtime: "max" }),
   };
   const implicit = resolveThinkingSelectionCore(prepared);
   expect(implicit).toStrictEqual(fallback);
@@ -405,7 +405,7 @@ it.each([undefined, "off", "high", "max"] as const)(
     const params = {
       ...selection,
       cfg,
-      preparedModelProfile: prepareCandidateModelProfile({ ...route, runtime: "aurotrone" }),
+      preparedModelProfile: prepareCandidateModelProfile({ ...route, runtime: "max" }),
     };
     const projected = createBundledStaticCatalogModelResolver({
       cfg,

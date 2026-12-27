@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import {
   loadExactSessionEntry,
@@ -14,9 +14,9 @@ import {
 } from "../infra/deferred-plugin-session-sources.js";
 import { readSessionSqliteMigrationManifest } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import type {
@@ -115,7 +115,7 @@ export async function retireRecovery(
 }
 
 export async function seedRetainedSource(
-  state: AurotroneTestState,
+  state: MaxTestState,
   layout: "default" | "external" = "default",
   pluginId = "fixture-plugin",
 ) {
@@ -146,12 +146,12 @@ export async function seedRetainedSource(
 
 export function withRetainedSource(
   run: (
-    fixture: Awaited<ReturnType<typeof seedRetainedSource>> & { state: AurotroneTestState },
+    fixture: Awaited<ReturnType<typeof seedRetainedSource>> & { state: MaxTestState },
   ) => Promise<void>,
   layout: "default" | "external" = "default",
   pluginId = "fixture-plugin",
 ) {
-  return withAurotroneTestState({ label: "doctor-retained-source" }, async (state) =>
+  return withMaxTestState({ label: "doctor-retained-source" }, async (state) =>
     run({ ...(await seedRetainedSource(state, layout, pluginId)), state }),
   );
 }

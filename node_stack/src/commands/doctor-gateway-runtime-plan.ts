@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { DurableServiceCliError } from "../daemon/durable-service-entrypoint.js";
-import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import { resolveNodeRuntimeInfo } from "../daemon/runtime-paths.js";
 import { resolveServiceEntrypoint } from "../daemon/service-layout.js";
@@ -13,7 +13,7 @@ import { buildGatewayInstallPlan } from "./daemon-install-helpers.js";
 import type { GatewayDaemonRuntime } from "./daemon-runtime.js";
 
 export async function buildExpectedGatewayServicePlan(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   command: GatewayServiceCommandConfig;
   serviceInstallEnv: NodeJS.ProcessEnv;
   port: number;
@@ -28,7 +28,7 @@ export async function buildExpectedGatewayServicePlan(params: {
     runtimePath === undefined &&
     !params.pinnedRuntimePath &&
     params.runtime === "node" &&
-    !params.serviceInstallEnv[AUROTRONE_WRAPPER_ENV_KEY]?.trim() &&
+    !params.serviceInstallEnv[MAX_WRAPPER_ENV_KEY]?.trim() &&
     recordedNode &&
     isNodeRuntime(recordedNode) &&
     (await resolveNodeRuntimeInfo(recordedNode, params.serviceInstallEnv)).status === "supported"

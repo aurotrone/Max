@@ -326,10 +326,10 @@ describe("executeAgentTurn: run lifecycle and ownership", () => {
             defaults: {
               models: {
                 "openai/gpt-5.6-sol": {
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   params: { thinking: "high" },
                 },
-                "demo/fallback": { agentRuntime: { id: "aurotrone" } },
+                "demo/fallback": { agentRuntime: { id: "max" } },
               },
             },
           },

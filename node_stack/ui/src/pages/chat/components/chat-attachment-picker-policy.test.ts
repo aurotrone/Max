@@ -7,7 +7,7 @@ import {
   useNativeAttachmentSourceMenu,
 } from "./chat-attachment-picker-policy.ts";
 
-const hostFlags = ["__AUROTRONE_NATIVE_EMBED__", "__AUROTRONE_NATIVE_WEB_CHROME__"] as const;
+const hostFlags = ["__MAX_NATIVE_EMBED__", "__MAX_NATIVE_WEB_CHROME__"] as const;
 const originalHostFlags = new Map<string, PropertyDescriptor | undefined>();
 
 beforeEach(() => {
@@ -35,11 +35,11 @@ function installIdentity(name: string, touch?: number) {
     platform: fixture.platform,
     maxTouchPoints: touch ?? fixture.touch,
   });
-  Object.defineProperty(window, "__AUROTRONE_NATIVE_EMBED__", {
+  Object.defineProperty(window, "__MAX_NATIVE_EMBED__", {
     configurable: true,
     value: fixture.embed ? { platform: fixture.embed, formFactor: "phone" } : undefined,
   });
-  Object.defineProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__", {
+  Object.defineProperty(window, "__MAX_NATIVE_WEB_CHROME__", {
     configurable: true,
     value: fixture.webChrome ?? false,
   });

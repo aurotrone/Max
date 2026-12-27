@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveAuthStorePathForDisplay } from "aurotrone/plugin-sdk/agent-runtime";
-import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveAuthStorePathForDisplay } from "max/plugin-sdk/agent-runtime";
+import type { MigrationItem, MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HERMES_REASON_AUTH_PROFILE_EXISTS,
@@ -21,8 +21,8 @@ import { makeConfigRuntime, writeFile } from "./test/provider-helpers.js";
 
 const fixture = useHermesFixture(async (root) => {
   vi.unstubAllEnvs();
-  await closeAurotroneAgentDatabasesAsync(root);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(root);
+  await closeMaxStateDatabaseAsync();
 });
 
 const expectMissingPath = (filePath: string) =>
@@ -59,7 +59,7 @@ describe("Hermes migration secret items", () => {
         defaults: { workspace: h.workspaceDir },
         entries: { custom: { agentDir: customAgentDir } },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const skipped = await h.plan({ config, includeSecrets: false });
     expect(migrationItem(skipped, "secret:openai")).toMatchObject({
       sensitive: true,
@@ -212,7 +212,7 @@ describe("Hermes migration secret items", () => {
     ]);
     expect(plannedAuth.every((entry) => entry.sensitive)).toBe(true);
     expect(plan.warnings).toContain(
-      "Hermes and Aurotrone must not keep using the same imported OpenAI OAuth refresh grant after migration; reauthenticate one side before running both.",
+      "Hermes and Max must not keep using the same imported OpenAI OAuth refresh grant after migration; reauthenticate one side before running both.",
     );
     const result = await provider.apply(ctx, plan);
     const authItems = result.items.filter((item) => item.kind === "auth");
@@ -346,7 +346,7 @@ describe("Hermes migration secret items", () => {
     } else {
       await h.write(".env", "OPENAI_API_KEY=sk-hermes\n");
     }
-    const auth: AurotroneConfig["auth"] = {
+    const auth: MaxConfig["auth"] = {
       profiles: { [profileId]: { provider: oauth ? "openai" : "anthropic", mode: "api_key" } },
     };
     if (!late) {
@@ -484,7 +484,7 @@ describe("Hermes migration secret items", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await h.write("config.yaml", "model: openai/gpt-5.5\n");
     await h.openCode(openAiOAuth(accessToken, "refresh-new-token"));
     writeAuthProfileStore(h.agentDir, {

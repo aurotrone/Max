@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { NodeRegistry } from "../../gateway/node-registry.js";
 import { recordRemoteNodeInfo, setSkillsRemoteRegistry } from "./remote.js";
 
@@ -38,10 +38,10 @@ export function setTestSkillsRemoteRegistry(
 }
 
 export function createRemoteSkillWorkspace(bin: string): {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir: string;
 } {
-  const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-remote-skills-"));
+  const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-remote-skills-"));
   const skillDir = path.join(workspaceDir, "skills", "remote-skill");
   fs.mkdirSync(skillDir, { recursive: true });
   fs.writeFileSync(
@@ -50,7 +50,7 @@ export function createRemoteSkillWorkspace(bin: string): {
       "---",
       "name: remote-skill",
       "description: Needs a remote bin",
-      `metadata: { "aurotrone": { "os": ["darwin"], "requires": { "bins": ["${bin}"] } } }`,
+      `metadata: { "max": { "os": ["darwin"], "requires": { "bins": ["${bin}"] } } }`,
       "---",
       "# Remote Skill",
       "",
@@ -64,7 +64,7 @@ export function createRemoteSkillWorkspace(bin: string): {
           workspace: workspaceDir,
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
   };
 }
 

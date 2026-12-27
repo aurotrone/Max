@@ -35,8 +35,8 @@ env:
 
 jobs:
   sandbox-common-smoke:
-    if: (github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.AUROTRONE_CI_ON_PUSH == 'true') && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    runs-on: ${{ (vars.AUROTRONE_CI_RUNNER_BACKEND == 'github' || vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat') && 'ubuntu-24.04' || (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == 'aurotrone/aurotrone') && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    if: (github.event_name != 'schedule' || github.repository == 'max/Max') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.MAX_CI_ON_PUSH == 'true') && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ${{ (vars.MAX_CI_RUNNER_BACKEND == 'github' || vars.MAX_CI_RUNNER_BACKEND == 'boat') && 'ubuntu-24.04' || (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == 'max/Max') && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          timeout --kill-after=30s 5m docker build -t aurotrone-sandbox-smoke-base:trixie-slim - <<'EOF'
+          timeout --kill-after=30s 5m docker build -t max-sandbox-smoke-base:trixie-slim - <<'EOF'
           FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
           RUN useradd --create-home --shell /bin/bash sandbox
           USER sandbox
@@ -64,15 +64,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE_IMAGE="aurotrone-sandbox-smoke-base:trixie-slim" \
-            TARGET_IMAGE="aurotrone-sandbox-common-smoke:trixie-slim" \
+          BASE_IMAGE="max-sandbox-smoke-base:trixie-slim" \
+            TARGET_IMAGE="max-sandbox-common-smoke:trixie-slim" \
             PACKAGES="ca-certificates" \
             INSTALL_BUN=0 \
             INSTALL_BREW=0 \
             FINAL_USER=sandbox \
             scripts/sandbox-common-setup.sh
 
-          timeout --kill-after=30s 2m docker run --rm aurotrone-sandbox-common-smoke:trixie-slim sh -lc \
+          timeout --kill-after=30s 2m docker run --rm max-sandbox-common-smoke:trixie-slim sh -lc \
             'set -e; test "$(id -un)" = sandbox; node --version; pnpm --version'
 
       - name: Launch Chromium with system fonts as sandbox
@@ -83,7 +83,7 @@ jobs:
           playwright_version="$(node -p 'require("./package.json").dependencies["playwright-core"]')"
           timeout --kill-after=30s 5m docker run --rm \
             --env "PLAYWRIGHT_VERSION=$playwright_version" \
-            aurotrone-sandbox-common-smoke:trixie-slim sh -lc '
+            max-sandbox-common-smoke:trixie-slim sh -lc '
               set -eu
               npm exec --yes --package="playwright-core@$PLAYWRIGHT_VERSION" -- playwright-core install --only-shell chromium
               npm exec --yes --package="playwright-core@$PLAYWRIGHT_VERSION" -- playwright-core screenshot --browser chromium "data:text/html,%3Cp%3EBrowser%20font%20smoke%3C%2Fp%3E" /tmp/browser-smoke.png

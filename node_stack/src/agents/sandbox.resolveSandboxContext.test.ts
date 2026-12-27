@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import { registerSandboxBackend, type SandboxBackendHandle } from "./sandbox/backend.js";
 import { createConfig as createCustodyConfig } from "./sandbox/context-custody.test-support.js";
 import { ensureSandboxWorkspaceForSession, resolveSandboxContext } from "./sandbox/context.js";
@@ -77,11 +77,11 @@ function createBackend(
   };
 }
 
-function sandboxConfig(backend: string, overrides: AgentSandboxConfig = {}): AurotroneConfig {
+function sandboxConfig(backend: string, overrides: AgentSandboxConfig = {}): MaxConfig {
   return createCustodyConfig({ backend, scope: "session", ...overrides });
 }
 
-function workspaceConfig(sandbox: AgentSandboxConfig): AurotroneConfig {
+function workspaceConfig(sandbox: AgentSandboxConfig): MaxConfig {
   return { agents: { defaults: { sandbox } } };
 }
 
@@ -110,8 +110,8 @@ function requiredConfig(storePath: string, backend: string, scope: "shared" | "s
 }
 
 function workspaceRequest(
-  config: AurotroneConfig,
-  workspaceDir = "/tmp/aurotrone-test",
+  config: MaxConfig,
+  workspaceDir = "/tmp/max-test",
   sessionKey = "agent:main:main",
 ) {
   return { config, workspaceDir, sessionKey };
@@ -131,14 +131,14 @@ async function createSandboxFixtureDir(prefix: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  // aurotrone-temp-dir: allow canonical suite root is drained before removal
+  // max-temp-dir: allow canonical suite root is drained before removal
   sandboxFixtureRoot = await fs.mkdtemp(
-    path.join(await fs.realpath(os.tmpdir()), "aurotrone-sandbox-context-"),
+    path.join(await fs.realpath(os.tmpdir()), "max-sandbox-context-"),
   );
 });
 
 afterAll(async () => {
-  await closeAurotroneAgentDatabasesAsync(sandboxFixtureRoot);
+  await closeMaxAgentDatabasesAsync(sandboxFixtureRoot);
   await fs.rm(sandboxFixtureRoot, { recursive: true, force: true });
 });
 
@@ -177,7 +177,7 @@ describe("resolveSandboxContext", () => {
   );
 
   it("bypasses the selected main session in global scope", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { scope: "global" },
       agents: {
         ownership: "explicit",
@@ -193,7 +193,7 @@ describe("resolveSandboxContext", () => {
         config: cfg,
         agentId: "main",
         sessionKey: "global",
-        workspaceDir: "/tmp/aurotrone-test",
+        workspaceDir: "/tmp/max-test",
       }),
     ).toBeNull();
   }, 15_000);
@@ -214,7 +214,7 @@ describe("resolveSandboxContext", () => {
       }),
     );
     using _ = backendFixture("required-backend", backendFactory);
-    const warnLogs = createWarnLogCapture("aurotrone-required-sandbox-workspace");
+    const warnLogs = createWarnLogCapture("max-required-sandbox-workspace");
 
     try {
       const sandbox = await resolveSandboxContext({
@@ -238,7 +238,7 @@ describe("resolveSandboxContext", () => {
   }, 15_000);
 
   it("treats main session aliases as main in non-main mode", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { mainKey: "work" },
       agents: {
         defaults: {
@@ -287,7 +287,7 @@ describe("resolveSandboxContext", () => {
         execOverrides: { host: "node", node: "build-node", security: "allowlist" },
         sessionKey: "agent:worker:task",
         skillsSnapshot,
-        workspaceDir: "/tmp/aurotrone-test",
+        workspaceDir: "/tmp/max-test",
       });
 
       expect(result).toMatchObject({
@@ -313,7 +313,7 @@ describe("resolveSandboxContext", () => {
       const workspace = await ensureSandboxWorkspaceForSession({
         config: cfg,
         sessionKey: "agent:worker:task",
-        workspaceDir: "/tmp/aurotrone-test",
+        workspaceDir: "/tmp/max-test",
       });
       expect(workspace?.containerWorkdir).toBe("/runtime/workspace");
     } finally {
@@ -430,11 +430,11 @@ describe("resolveSandboxContext", () => {
     const result = await resolveSandboxContext({
       config: cfg,
       sessionKey: "agent:worker:podman",
-      workspaceDir: "/tmp/aurotrone-test",
+      workspaceDir: "/tmp/max-test",
     });
 
     expect(result?.backendId).toBe("podman");
-    const workspaceStat = await fs.stat("/tmp/aurotrone-test");
+    const workspaceStat = await fs.stat("/tmp/max-test");
     const expectedUser =
       workspaceStat.uid === 0 || workspaceStat.gid === 0
         ? undefined
@@ -504,7 +504,7 @@ describe("resolveSandboxContext", () => {
       backend: "ssh",
       scope: "session",
       workspaceAccess: "rw",
-      ssh: { target: "ssh.example.test", workspaceRoot: "/remote/aurotrone" },
+      ssh: { target: "ssh.example.test", workspaceRoot: "/remote/max" },
     });
 
     const result = await ensureSandboxWorkspaceForSession({
@@ -515,11 +515,11 @@ describe("resolveSandboxContext", () => {
 
     expect(result?.workspaceDir).toBe(workspaceDir);
     expect(result?.containerWorkdir).toMatch(
-      /^\/remote\/aurotrone\/aurotrone-ssh-workspace-[a-f0-9]{32}\/workspace$/,
+      /^\/remote\/max\/max-ssh-workspace-[a-f0-9]{32}\/workspace$/,
     );
     expect(result?.containerWorkdir).not.toBe("/workspace");
     expect(result?.skillsWorkspaceDir).toContain(
-      path.join(".aurotrone", "sandbox", "skills-workspaces"),
+      path.join(".max", "sandbox", "skills-workspaces"),
     );
   }, 15_000);
 
@@ -528,7 +528,7 @@ describe("resolveSandboxContext", () => {
     const workspaceDir = await createSandboxFixtureDir("shared-workspace");
     const userOwnedSandboxSkillsDir = path.join(
       workspaceDir,
-      ".aurotrone",
+      ".max",
       "sandbox-skills",
       "skills",
       "user-owned",
@@ -553,13 +553,13 @@ describe("resolveSandboxContext", () => {
     const [syncOptions] = syncSkillsToWorkspaceMock.mock.calls[0] ?? [];
     expect(syncOptions?.sourceWorkspaceDir).toBe(workspaceDir);
     expect(syncOptions?.targetWorkspaceDir).toContain(
-      path.join(".aurotrone", "sandbox", "skills-workspaces"),
+      path.join(".max", "sandbox", "skills-workspaces"),
     );
     expect(syncOptions?.targetWorkspaceDir).toMatch(
-      /[\\/]shared-[a-f0-9]{8}[\\/]\.aurotrone[\\/]sandbox-skills$/,
+      /[\\/]shared-[a-f0-9]{8}[\\/]\.max[\\/]sandbox-skills$/,
     );
     expect(syncOptions?.targetWorkspaceDir).not.toBe(
-      path.join(workspaceDir, ".aurotrone", "sandbox-skills"),
+      path.join(workspaceDir, ".max", "sandbox-skills"),
     );
     await expect(
       fs.readFile(path.join(userOwnedSandboxSkillsDir, "SKILL.md"), "utf8"),

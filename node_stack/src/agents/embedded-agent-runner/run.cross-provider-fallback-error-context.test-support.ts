@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createApiKeyCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { createModelFallbackConfig } from "../test-helpers/model-fallback-config-fixture.js";
@@ -22,7 +22,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 const DEEPSEEK_ERROR_MESSAGE = "429 insufficient quota";
 const COMPACTION_REMOVED_ERROR_MESSAGE = "current candidate model unavailable";
@@ -57,7 +57,7 @@ function makeFallbackRunParams(
     ...createOverflowRunParams(ownedState),
     runId,
     config: makeCrossProviderFallbackConfig(),
-    agentHarnessRuntimeOverride: "aurotrone",
+    agentHarnessRuntimeOverride: "max",
     provider,
     model,
     authProfileId: `${provider}:test`,
@@ -135,7 +135,7 @@ describe("runEmbeddedAgent cross-provider fallback error handling", () => {
       expect(mockedFormatAssistantErrorText).toHaveBeenLastCalledWith(current, expect.anything());
       await expect(promise).rejects.toThrow(
         completed
-          ? "⚠️ Aurotrone couldn't finish this reply. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal."
+          ? "⚠️ Max couldn't finish this reply. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal."
           : "DeepSeek (deepseek-chat) returned a billing error",
       );
     },

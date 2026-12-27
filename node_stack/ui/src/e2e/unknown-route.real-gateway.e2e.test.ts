@@ -2,9 +2,9 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import { controlUiSessionUrl, waitForControlUiRoute } from "../test-helpers/control-ui-e2e.ts";
@@ -14,7 +14,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const sessionKey = "agent:main:unrelated-route";
 const message = "Unrelated session fixture";
-let owner: AurotroneTestInstance;
+let owner: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const suite = createControlUiE2eSuite({
   name: "Unknown links through a real Gateway",
@@ -30,9 +30,9 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    owner = await createAurotroneTestInstance({
+    owner = await createMaxTestInstance({
       name: "unknown-route",
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
       config: {
         gateway: { controlUi: { enabled: true } },
         plugins: { enabled: false },
@@ -88,11 +88,11 @@ suite.define(() => {
           await page.goto(requested.href);
           await waitForControlUiGatewayReady(page);
           await page.waitForFunction(() => {
-            const state = window.aurotroneControlUi?.snapshot().route;
+            const state = window.maxControlUi?.snapshot().route;
             return state?.status === "notFound" || state?.status === "success";
           });
           const notice = page.getByText("Page not found", { exact: true });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const visible = (await notice.isVisible()) ? notice : transcript;
             const frame = await takeControlUiScreenshotFrame(
               page,

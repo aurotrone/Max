@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { buildUpdateRehearsalPathEnv } from "../../../infra/update-rehearsal-paths.js";
 import {
   collectLegacyWhatsAppCrontabHealthWarning,
@@ -26,7 +26,7 @@ afterEach(() => vi.clearAllMocks());
 async function advisory(
   jobs: Array<Record<string, unknown>>,
   channels: string[] = [],
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ): Promise<string | null> {
   mocks.plugins.mockReturnValue(channels.map((id) => ({ id })));
   await noteCronDeliveryTargetAdvisory({ cfg, jobs });
@@ -55,7 +55,7 @@ it("treats a channel alias as active when its canonical id is available", async 
 });
 
 it("reports configured default destinations on unavailable channels", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     cron: {
       delivery: { channel: "ghost", to: "1" },
       failureAlert: { channel: "telegram", to: "1" },
@@ -101,20 +101,20 @@ it("bounds the best-effort crontab read", async () => {
 });
 
 it.each([
-  ["update Doctor", { AUROTRONE_UPDATE_IN_PROGRESS: "1" }],
+  ["update Doctor", { MAX_UPDATE_IN_PROGRESS: "1" }],
   [
     "update rehearsal",
     {
       ...buildUpdateRehearsalPathEnv("/rehearsal"),
-      AUROTRONE_UPDATE_IN_PROGRESS: "0",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_UPDATE_IN_PROGRESS: "0",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
     },
   ],
 ])("does not spawn setgid crontab from an %s run", async (_label, env) => {
   const readCrontab = vi.fn(async () => ({
-    stdout: "*/5 * * * * ~/.aurotrone/bin/ensure-whatsapp.sh\n",
+    stdout: "*/5 * * * * ~/.max/bin/ensure-whatsapp.sh\n",
   }));
 
   await expect(
@@ -128,7 +128,7 @@ it("warns about legacy ensure-whatsapp crontab entries on Linux", async () => {
     platform: "linux",
     readCrontab: async () => ({
       stdout:
-        "# ensure-whatsapp.sh\n*/5 * * * * ~/.aurotrone/bin/ensure-whatsapp.sh\n0 9 * * * /usr/bin/true\n",
+        "# ensure-whatsapp.sh\n*/5 * * * * ~/.max/bin/ensure-whatsapp.sh\n0 9 * * * /usr/bin/true\n",
     }),
   });
 

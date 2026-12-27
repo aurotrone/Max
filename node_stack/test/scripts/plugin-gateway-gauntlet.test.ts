@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   afterAll,
   afterEach,
@@ -69,7 +69,7 @@ describe("plugin gateway gauntlet helpers", () => {
   }
 
   async function writeManifest(id: string, fields: Record<string, unknown> = {}) {
-    await writeFixture(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id, ...fields }));
+    await writeFixture(`extensions/${id}/max.plugin.json`, JSON.stringify({ id, ...fields }));
   }
 
   async function writeDependentPlugins() {
@@ -164,7 +164,7 @@ describe("plugin gateway gauntlet helpers", () => {
     const result = runQaGauntlet(
       params.scenarioIds ?? ["channel-chat-baseline"],
       params.maxBytes
-        ? { ...process.env, AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES: params.maxBytes }
+        ? { ...process.env, MAX_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES: params.maxBytes }
         : undefined,
     );
 
@@ -382,9 +382,9 @@ describe("plugin gateway gauntlet helpers", () => {
       gauntlet.buildGauntletPrebuildEnv({ EXISTING: "1" }, { includePrivateQa: true }),
     ).toEqual({
       EXISTING: "1",
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
-      AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "qa-channel,qa-lab",
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
+      MAX_BUILD_PRIVATE_QA: "1",
+      MAX_BUNDLED_PLUGIN_BUILD_IDS: "qa-channel,qa-lab",
+      MAX_ENABLE_PRIVATE_QA_CLI: "1",
       PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
     });
     const env = { EXISTING: "1" };
@@ -967,10 +967,10 @@ try {
       expect(summary.isolatedRunRootPreserved).toBe(true);
       await expect(fs.stat(summary.isolatedRunRoot)).resolves.toBeTruthy();
       const config = JSON.parse(
-        await fs.readFile(path.join(summary.isolatedRunRoot, "state", "aurotrone.json"), "utf8"),
+        await fs.readFile(path.join(summary.isolatedRunRoot, "state", "max.json"), "utf8"),
       );
       expect(config).toMatchObject({
-        logging: { file: path.join(summary.isolatedRunRoot, "logs", "aurotrone.log") },
+        logging: { file: path.join(summary.isolatedRunRoot, "logs", "max.log") },
       });
     } finally {
       await fs.rm(summary.isolatedRunRoot, { recursive: true, force: true });
@@ -1033,7 +1033,7 @@ try {
       failOnObservation: true,
     });
 
-    vi.stubEnv("AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION", "1");
+    vi.stubEnv("MAX_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION", "1");
     expect(runner.parseArgs(["--allow-empty"])).toMatchObject({
       allowEmpty: true,
       failOnObservation: true,
@@ -1073,7 +1073,7 @@ try {
     await writeFixture("dist/entry.js", [
       'const fs = require("node:fs");',
       'const path = require("node:path");',
-      "const stateDir = process.env.AUROTRONE_STATE_DIR ?? process.cwd();",
+      "const stateDir = process.env.MAX_STATE_DIR ?? process.cwd();",
       'const marker = path.join(stateDir, "workboard-enabled");',
       "const args = process.argv.slice(2);",
       'if (args[0] === "plugins") {',
@@ -1084,7 +1084,7 @@ try {
       "}",
       'if (args[0] === "workboard" && args[1] === "--help") {',
       "  if (fs.existsSync(marker)) {",
-      '    console.log("Usage: aurotrone workboard");',
+      '    console.log("Usage: max workboard");',
       "    process.exit(0);",
       "  }",
       '  console.error("workboard help was probed after uninstall");',
@@ -1110,7 +1110,7 @@ try {
     const slashHelpLogPath = slashHelpRow?.logPath;
     expect(slashHelpLogPath).toEqual(expect.any(String));
     await expect(fs.readFile(slashHelpLogPath as string, "utf8")).resolves.toContain(
-      "Usage: aurotrone workboard",
+      "Usage: max workboard",
     );
   });
 
@@ -1118,7 +1118,7 @@ try {
     const qaSummaryJson = JSON.stringify(minimalQaSuiteSummary());
     await writeDependentPlugins();
     await writeQaRunner([
-      'fs.writeFileSync(path.join(outputDir, "env.txt"), process.env.AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS ?? "", "utf8");',
+      'fs.writeFileSync(path.join(outputDir, "env.txt"), process.env.MAX_BUNDLED_PLUGIN_BUILD_IDS ?? "", "utf8");',
       'fs.writeFileSync(path.join(outputDir, "args.txt"), process.argv.slice(2).join("\\n"), "utf8");',
       `fs.writeFileSync(path.join(outputDir, "qa-suite-summary.json"), ${JSON.stringify(qaSummaryJson)}, "utf8");`,
     ]);

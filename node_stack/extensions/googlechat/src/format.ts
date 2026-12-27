@@ -1,12 +1,12 @@
-import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
-import { formatTextWithAttachmentLinks } from "aurotrone/plugin-sdk/reply-payload";
+import { sanitizeForPlainText } from "max/plugin-sdk/channel-outbound";
+import { formatTextWithAttachmentLinks } from "max/plugin-sdk/reply-payload";
 import {
   FormatCapabilityProfile,
   markdownToIR,
   renderMarkdownIRChunksWithinLimit,
   renderMarkdownWithMarkers,
   sanitizeAssistantVisibleText,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 
 export const GOOGLE_CHAT_FORMAT_PROFILE = FormatCapabilityProfile.define({
   mechanism: "markdown",

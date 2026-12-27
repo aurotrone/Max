@@ -12,14 +12,14 @@ const participantResolutions = vi.hoisted(
     [] as Array<
       ReturnType<
         NonNullable<
-          import("aurotrone/plugin-sdk/channel-ingress-runtime").ChannelIngressIdentityDescriptor["resolveParticipant"]
+          import("max/plugin-sdk/channel-ingress-runtime").ChannelIngressIdentityDescriptor["resolveParticipant"]
         >
       >
     >,
 );
-vi.mock("aurotrone/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-ingress-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/channel-ingress-runtime")>();
   return {
     ...actual,
     defineStableChannelIngressIdentity: (

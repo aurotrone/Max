@@ -22,21 +22,21 @@ This is the plugin's identity artwork for catalogs, settings, channel setup, and
 installation cards. Tool previews may also use branding for installed third-party
 plugins. The Gateway's optional `hasToolBrandIcon` field in `plugins.list` is true only
 when an icon source is available, the plugin is not bundled, and its recorded
-registry identity resolves to a known AuroHub publisher other than Aurotrone.
+registry identity resolves to a known AuroHub publisher other than Max.
 Package names and npm scopes do not establish the publisher. Missing, pending,
 or unavailable publisher metadata leaves branding ineligible; publisher facts
 are prepared and cached with the managed plugin catalog, not fetched per tool.
 
-Bundled and Aurotrone-published plugins retain separate
+Bundled and Max-published plugins retain separate
 [inline activity icons](#inline-activity-icons), so improving a chat glyph does
 not change the plugin's branding elsewhere. For an MCP tool attributed to an
 installed, non-bundled plugin, chat can use its plugin icon when no activity
 artwork applies, without changing publisher eligibility for other tool previews.
 
-Aurotrone adopts this fixed package path as its icon convention, matching the path proposed in
-Agent Plugins spec proposal [agent-plugins-spec#66](https://github.com/agentplugins/agent-plugins-spec/pull/66). Aurotrone itself implements Agent Plugins 1.0.0. Other Agent Plugins
+Max adopts this fixed package path as its icon convention, matching the path proposed in
+Agent Plugins spec proposal [agent-plugins-spec#66](https://github.com/agentplugins/agent-plugins-spec/pull/66). Max itself implements Agent Plugins 1.0.0. Other Agent Plugins
 consumers may not discover it unless that proposal is adopted. The fixed path keeps packages
-portable and inspectable, avoids manifest path indirection and precedence rules, and lets Aurotrone
+portable and inspectable, avoids manifest path indirection and precedence rules, and lets Max
 render the icon without a runtime network request. Top-level plugin-branding icon URLs are not
 loaded; provider-auth artwork remains server-owned catalog metadata.
 
@@ -44,8 +44,8 @@ Prefer top-level `sessionRouteStateOwners` for static doctor ownership. The
 older `doctorContract.sessionRouteStateOwners: true` declaration plus a
 `sessionRouteStateOwners` export from `doctor-contract-api` remains supported
 for external plugins, but is deprecated. When the manifest field is present,
-Aurotrone uses it without loading the doctor-contract module. Removal plan:
-remove the module fallback in Aurotrone 2027.1 after the external-plugin
+Max uses it without loading the doctor-contract module. Removal plan:
+remove the module fallback in Max 2027.1 after the external-plugin
 migration window.
 
 Set `doctorContract.configRepair: true` when the doctor-contract module exports
@@ -54,7 +54,7 @@ non-empty `legacyConfigRules`, a `normalizeCompatibilityConfig` function, or
 
 `providerRenames` declares provider routing migrations as
 `{ from, to, baseUrl }` entries, using `PluginDoctorProviderRename` from
-`aurotrone/plugin-sdk/runtime-doctor-migrations`. Both provider IDs must belong
+`max/plugin-sdk/runtime-doctor-migrations`. Both provider IDs must belong
 to the plugin. The host matches the source provider's URL origin, moves its
 catalog, and rewrites model references through the shared Doctor owners.
 Doctor repairs cron and session references before publishing the provider
@@ -134,7 +134,7 @@ recovery CLI.
 
 Export one `registerRecoveryCli` function from `doctor-contract-api`, typed as
 `PluginDoctorRecoveryCliRegistrar` from
-`aurotrone/plugin-sdk/runtime-doctor-migrations`. The host calls it once per
+`max/plugin-sdk/runtime-doctor-migrations`. The host calls it once per
 declared subtree with `program` already mounted at that exact path, `parentPath`,
 selected `config`, `env`, `stateDir`, and
 `context.openPluginStateKeyedStore`. The store adapter is bound to this plugin;
@@ -161,7 +161,7 @@ Codex health registration without preventing other checks; a declared but
 missing or broken API remains an error. This does not grant plugin capabilities
 or replace upgrade consent.
 
-Channel plugins maintained in the Aurotrone source tree also expose these config
+Channel plugins maintained in the Max source tree also expose these config
 exports through a pure `config-doctor-api.ts` entrypoint. The core package retains
 that entrypoint alongside its channel schemas when the plugin runtime is
 distributed separately. This lets `doctor --fix` migrate older configuration
@@ -211,20 +211,20 @@ example:
 </svg>
 ```
 
-Aurotrone validates the SVG and rasterizes it before using it as an activity
+Max validates the SVG and rasterizes it before using it as an activity
 mask; it never inserts package SVG markup into the chat DOM. Missing or invalid
 activity artwork falls back to the existing tool glyph when third-party branding
 is ineligible or its image cannot load. The plugin remains usable.
 
 Include both `assets/activity.svg` and `assets/activity/*.svg` in the published
-package's `files` list when used. Aurotrone's bundled metadata copier and plugin
+package's `files` list when used. Max's bundled metadata copier and plugin
 runtime package builder include these paths automatically. Asset discovery
 uses the Gateway's prepared plugin metadata; restart or explicitly reload the
 plugin after changing its artwork.
 
 ## Themes
 
-Declare portable themes in `aurotrone.plugin.json` to make them available in
+Declare portable themes in `max.plugin.json` to make them available in
 Settings → Appearance and the agent's [theme tool](/tools/theme). The same
 catalog serves both surfaces. Theme discovery reads static JSON and does not
 execute plugin code or depend on the advanced native UI opt-out.
@@ -292,7 +292,7 @@ Hats overlay the avatar's full square; place the hat near the top of the SVG
 viewBox and leave the lower area transparent.
 
 `backgrounds` maps `light` and/or `dark` to a relative PNG, JPEG, or WebP path
-with the same containment rules. Each file must be at most 512 KiB; Aurotrone
+with the same containment rules. Each file must be at most 512 KiB; Max
 checks its image signature when it captures the theme. When the theme is
 selected and **Appearance → Background** uses theme artwork, the Control UI
 paints the image for the matching color mode instead of the neutral plugin
@@ -307,7 +307,7 @@ dark palette no longer hides a dark image a viewer has asked to see. The
 built-in images are lossless WebP files of about 20–35 KiB.
 
 Include the definition JSON and every declared SVG and background in the published
-package's `files` list. Aurotrone's bundled metadata copier and runtime package builder
+package's `files` list. Max's bundled metadata copier and runtime package builder
 include these declared paths automatically. An unreadable or invalid artwork file omits
 the whole theme from the catalog with a plugin warning diagnostic; other plugin
 capabilities remain available.
@@ -326,7 +326,7 @@ diagnostic; other plugin capabilities remain available.
 The source JSON also accepts optional presentation fields. They belong in the definition referenced by `themes[].source`, alongside `name`, `description`, and the palettes:
 
 - `mascot`: `"auro"` (the default) or `"none"`; `"none"` defaults to neutral branding and hides the resident mascot and visiting mascot strangers. Ordinary critters can still cross the composer ledge when mascot visits is enabled, and the toggle stays unchanged.
-- `brandName`: a trimmed display name of 1–80 printable characters; defaults to “Aurotrone.”
+- `brandName`: a trimmed display name of 1–80 printable characters; defaults to “Max.”
 - `brandIcon`: `"auro"`, `"mark"`, or an ID from this theme's declared `icons` map. Omission follows `mascot`: auro for `"auro"`, mark for `"none"`. An ID declared only as a hat or critter is not a brand icon.
 - `workingIndicator`: `"auro"`, `"dots"`, `"brand"` (the selected brand icon), or `"none"`. Omission uses auro for the auro mascot and dots otherwise; it does not change long-wait phrases.
 - `mascotdex` and `communityLinks`: booleans controlling their respective navigation entries; each defaults to `true` independently of the mascot. These are presentation choices, not deletion or authorization controls.
@@ -338,10 +338,10 @@ These fields count toward the same 4096-byte normalized definition limit and are
 Definitions carry IDs only, never SVG markup or URLs. Personal themes imported
 through the agent's `theme` tool remain limited to built-in artwork IDs.
 
-Only enabled plugins contribute themes. Aurotrone retains validated definitions
+Only enabled plugins contribute themes. Max retains validated definitions
 and artwork bytes with the current plugin inventory. After editing a source,
 artwork file, or manifest, run
-`aurotrone plugins reload starship` or choose **Reload** in the plugin's Lifecycle
+`max plugins reload starship` or choose **Reload** in the plugin's Lifecycle
 settings. Reload publishes the new palette and refreshes connected clients
 without restarting the Gateway. Artwork URLs include a content hash so changed
 images bypass the page's artwork cache. Serving artwork reads the captured
@@ -386,14 +386,14 @@ source edits preserve configured fields when metadata is unavailable.
 ## backupResources reference
 
 Use `backupResources` to declare plugin-owned durable data that backups must
-include, or generated data that Aurotrone can safely omit and regenerate after
+include, or generated data that Max can safely omit and regenerate after
 restore. The backup planner reads this metadata without loading plugin runtime
 or modifying plugin files. Only effectively activated, loadable plugins
 contribute ordinary resources; disabled or unloadable plugins cannot exclude data.
 Declared database resources remain included for retained accounts even when
 the plugin is disabled.
 
-An `include` declaration also asks Aurotrone to manage SQLite backups for that
+An `include` declaration also asks Max to manage SQLite backups for that
 resource. SQLite files at or below the declared path receive verified online
 snapshots and offline compaction, with their committed write-ahead log (WAL)
 content included and sidecars omitted. Creation refuses a declared database
@@ -401,7 +401,7 @@ when its required SQLite capabilities are unavailable. Declare every hardlink
 alias within these resources so backup can identify its journal owner.
 
 Other plugin SQLite files remain opaque byte copies, including their sidecars,
-unless they alias a primary Aurotrone database. Backup reports each opaque
+unless they alias a primary Max database. Backup reports each opaque
 SQLite file and sidecar in `warnings`; verification and restore preserve its bytes
 without applying SQLite validation or compaction. Merely placing a database
 under the state or agent directory does not opt it into managed snapshots.
@@ -461,11 +461,11 @@ resource declarations, only an explicit nested `include` protects a descendant
 and keeps its excluded ancestors traversable. Explicit config, credentials,
 workspace, and nested agent paths also remain protected. Omit only data the
 plugin can recreate.
-`aurotrone backup create --only-config` does not inspect plugin backup metadata.
+`max backup create --only-config` does not inspect plugin backup metadata.
 
 ## MCP server reference
 
-`mcpServers` lets a native plugin ship an MCP server, including an MCP App, without requiring operators to duplicate its static process definition in `aurotrone.json`:
+`mcpServers` lets a native plugin ship an MCP server, including an MCP App, without requiring operators to duplicate its static process definition in `max.json`:
 
 ```json
 {
@@ -479,12 +479,12 @@ plugin can recreate.
 }
 ```
 
-Aurotrone includes these servers only while the owning plugin is enabled. A declaration can also set `enabled: false` to advertise an optional server without activating it. Disabled defaults do not replace an active declaration from another plugin. For an optional native-plugin capability, `enabledByConfig: ["hub", "enabled"]` activates the server only when that path inside the owning plugin’s config is exactly `true`. Omitted, false, invalid, or missing paths keep the server inactive. This Aurotrone-only field is consumed before transport handoff; it never reads another plugin’s config. Relative `command`, `args`, `cwd`, and `workingDirectory` paths resolve from the plugin root. User configuration remains authoritative: `mcp.servers.<name>` can replace a plugin default or set `enabled: false` to omit it. To opt in to a disabled default, configure the complete server definition under `mcp.servers.<name>` with `enabled: true`. MCP App rendering and server-tool calls still require the normal MCP Apps setting and effective tool policy; declaring a server does not bypass either boundary.
+Max includes these servers only while the owning plugin is enabled. A declaration can also set `enabled: false` to advertise an optional server without activating it. Disabled defaults do not replace an active declaration from another plugin. For an optional native-plugin capability, `enabledByConfig: ["hub", "enabled"]` activates the server only when that path inside the owning plugin’s config is exactly `true`. Omitted, false, invalid, or missing paths keep the server inactive. This Max-only field is consumed before transport handoff; it never reads another plugin’s config. Relative `command`, `args`, `cwd`, and `workingDirectory` paths resolve from the plugin root. User configuration remains authoritative: `mcp.servers.<name>` can replace a plugin default or set `enabled: false` to omit it. To opt in to a disabled default, configure the complete server definition under `mcp.servers.<name>` with `enabled: true`. MCP App rendering and server-tool calls still require the normal MCP Apps setting and effective tool policy; declaring a server does not bypass either boundary.
 
 ## UI capabilities
 
-Declare `uiCapabilities` in `aurotrone.plugin.json` to describe what the plugin adds
-to the Aurotrone interface. The plugin detail page shows these kinds in its
+Declare `uiCapabilities` in `max.plugin.json` to describe what the plugin adds
+to the Max interface. The plugin detail page shows these kinds in its
 **Capabilities** section before installation and while the plugin is disabled or
 enabled. Display reads static manifest or catalog metadata without executing
 plugin code.
@@ -508,9 +508,9 @@ plugin code.
 | `link-reader` | A reader or preview for supported links.                       |
 
 The field is optional. Omission means unspecified; `[]` explicitly declares no
-UI contributions. Aurotrone ignores an invalid declaration (unknown values or a
+UI contributions. Max ignores an invalid declaration (unknown values or a
 non-array value) and reports a plugin warning; the plugin still loads. Older
-Aurotrone versions ignored this field, so malformed display metadata does not
+Max versions ignored this field, so malformed display metadata does not
 break existing installs after an update. Duplicates are removed, and values use
 the order above. Declare kinds only,
 not instance counts or live availability. Conditional registrations may be absent
@@ -525,7 +525,7 @@ explicit declaration; omission skips that comparison. These diagnostics do not
 block activation.
 
 For a catalog listing, publish the same metadata with the selected plugin
-version. If the catalog omits it, Aurotrone leaves the UI contribution kinds
+version. If the catalog omits it, Max leaves the UI contribution kinds
 unspecified rather than loading the plugin to infer them. For native browser
 modules, explicit UI reload reads the updated declaration and creates a new
 revision even when browser code is unchanged.
@@ -594,8 +594,8 @@ host refuses any row ID its view did not declare. IDs continue
 `plugin.<plugin id>.`; a key may end in `.*` for one row per item. See
 [Setting IDs](/plugins/feature-plugins#setting-ids).
 
-Use `package.json.aurotrone.controlUi` for the source entry and let
-`aurotrone plugins build` generate this declaration. Native UI executes with the
+Use `package.json.max.controlUi` for the source entry and let
+`max plugins build` generate this declaration. Native UI executes with the
 browser application's trust; it is distinct from the scoped dashboard widget
 bindings below. See [Feature plugins](/plugins/feature-plugins) for authoring,
 replacements, reload, and activation receipts.
@@ -632,7 +632,7 @@ replacements, reload, and activation receipts.
 }
 ```
 
-The manifest ids are plugin-local. Widget grants use `<plugin-id>.<id>`, such as `example.items.list` and `example.refresh`. To keep the persisted grant namespace unambiguous, Aurotrone escapes `%` and `.` in the plugin-id segment as `%25` and `%2E`; ordinary plugin ids keep the natural form. `paramShape` is an optional JSON Schema applied to the action params object before Aurotrone invokes the plugin RPC.
+The manifest ids are plugin-local. Widget grants use `<plugin-id>.<id>`, such as `example.items.list` and `example.refresh`. To keep the persisted grant namespace unambiguous, Max escapes `%` and `.` in the plugin-id segment as `%25` and `%2E`; ordinary plugin ids keep the natural form. `paramShape` is an optional JSON Schema applied to the action params object before Max invokes the plugin RPC.
 
 ## catalog reference
 
@@ -670,13 +670,13 @@ Declare every plugin-owned root command in `cliCommands` so root help and comman
 }
 ```
 
-The manifest row is the source of help text. Register the same command at runtime with `api.registerCli(..., { descriptors: [...] })`; runtime descriptors may additionally provide `machineOutput`. Nested commands such as `aurotrone nodes <feature>` are not root commands and do not belong in `cliCommands`.
+The manifest row is the source of help text. Register the same command at runtime with `api.registerCli(..., { descriptors: [...] })`; runtime descriptors may additionally provide `machineOutput`. Nested commands such as `max nodes <feature>` are not root commands and do not belong in `cliCommands`.
 
 ## commandAliases reference
 
-Use `commandAliases` when a plugin owns a runtime command name that users may mistakenly put in `plugins.allow` or try to run as a root CLI command. Aurotrone uses this metadata for diagnostics without importing plugin runtime code.
+Use `commandAliases` when a plugin owns a runtime command name that users may mistakenly put in `plugins.allow` or try to run as a root CLI command. Max uses this metadata for diagnostics without importing plugin runtime code.
 
-If a plugin fails to load, invoking its declared `runtime-slash` command in chat returns the plugin name, a short failure reason, and recovery guidance (`aurotrone doctor` and gateway logs). Unknown commands and commands belonging to intentionally disabled plugins keep their normal handling; manifest ownership alone does not make a command executable.
+If a plugin fails to load, invoking its declared `runtime-slash` command in chat returns the plugin name, a short failure reason, and recovery guidance (`max doctor` and gateway logs). Unknown commands and commands belonging to intentionally disabled plugins keep their normal handling; manifest ownership alone does not make a command executable.
 
 ```json
 {
@@ -699,7 +699,7 @@ If a plugin fails to load, invoking its declared `runtime-slash` command in chat
 ## qaRunners reference
 
 Use `qaRunners` when a plugin contributes one or more transport runners beneath
-the shared `aurotrone qa` root. Keep this metadata cheap and static; the plugin
+the shared `max qa` root. Keep this metadata cheap and static; the plugin
 runtime still owns actual CLI registration through a lightweight
 `qa-runner-api.ts` surface that exports matching `qaRunnerCliRegistrations`.
 The pre-July 2026 `runtime-api.ts` fallback is retired; move runner registrations
@@ -724,7 +724,7 @@ from implementations that do not declare support.
 
 | Field         | Required | Type     | What it means                                                      |
 | ------------- | -------- | -------- | ------------------------------------------------------------------ |
-| `commandName` | Yes      | `string` | Subcommand mounted beneath `aurotrone qa`, for example `matrix`.    |
+| `commandName` | Yes      | `string` | Subcommand mounted beneath `max qa`, for example `matrix`.    |
 | `description` | No       | `string` | Fallback help text used when the shared host needs a stub command. |
 
 The `adapterFactory` id must match `commandName`. Do not export registrations
@@ -771,16 +771,16 @@ the bundled channel manifest supplies the unconditional alias policy.
 
 Use `channelConfigs` when a channel plugin needs cheap config metadata before runtime loads. Read-only channel setup/status discovery can use this metadata directly for configured external channels when no setup entry is available, or when `setup.requiresRuntime: false` declares setup runtime unnecessary.
 
-`channelConfigs` is plugin manifest metadata, not a new top-level user config section. Users still configure channel instances under `channels.<channel-id>`. Aurotrone reads manifest metadata to decide which plugin owns that configured channel before plugin runtime code executes.
+`channelConfigs` is plugin manifest metadata, not a new top-level user config section. Users still configure channel instances under `channels.<channel-id>`. Max reads manifest metadata to decide which plugin owns that configured channel before plugin runtime code executes.
 
 For a channel plugin, `configSchema` and `channelConfigs` describe different paths:
 
 - `configSchema` validates `plugins.entries.<plugin-id>.config`
 - `channelConfigs.<channel-id>.schema` validates `channels.<channel-id>`
 
-Non-bundled plugins that declare `channels[]` should also declare matching `channelConfigs` entries. Without them, Aurotrone can still load the plugin, but cold-path config schema, setup, and Control UI surfaces cannot know the channel-owned option shape or display-only UI hints until plugin runtime executes.
+Non-bundled plugins that declare `channels[]` should also declare matching `channelConfigs` entries. Without them, Max can still load the plugin, but cold-path config schema, setup, and Control UI surfaces cannot know the channel-owned option shape or display-only UI hints until plugin runtime executes.
 
-`channelConfigs.<channel-id>.commands.nativeCommandsAutoEnabled` and `nativeSkillsAutoEnabled` can declare static `auto` defaults for command config checks that run before channel runtime loads. Bundled channels can also publish the same defaults through `package.json#aurotrone.channel.commands` alongside their other package-owned channel catalog metadata.
+`channelConfigs.<channel-id>.commands.nativeCommandsAutoEnabled` and `nativeSkillsAutoEnabled` can declare static `auto` defaults for command config checks that run before channel runtime loads. Bundled channels can also publish the same defaults through `package.json#max.channel.commands` alongside their other package-owned channel catalog metadata.
 
 ```json
 {
@@ -845,6 +845,6 @@ Use `preferOver` when your plugin is the preferred owner for a channel id that a
 }
 ```
 
-When `channels.chat` is configured, Aurotrone considers both the channel id and the preferred plugin id. If the lower-priority plugin was only selected because it is bundled or enabled by default, Aurotrone disables it in the effective runtime config so one plugin owns the channel and its tools. Explicit user selection still wins: if the user explicitly enables both plugins (via `plugins.allow` or a material `plugins.entries` config), Aurotrone preserves that choice and reports duplicate channel/tool diagnostics instead of silently changing the requested plugin set.
+When `channels.chat` is configured, Max considers both the channel id and the preferred plugin id. If the lower-priority plugin was only selected because it is bundled or enabled by default, Max disables it in the effective runtime config so one plugin owns the channel and its tools. Explicit user selection still wins: if the user explicitly enables both plugins (via `plugins.allow` or a material `plugins.entries` config), Max preserves that choice and reports duplicate channel/tool diagnostics instead of silently changing the requested plugin set.
 
 Keep `preferOver` scoped to plugin ids that can really provide the same channel. It is not a general priority field and it does not rename user config keys.

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { vi } from "vitest";
 import * as embeddedRuns from "../../../agents/embedded-agent-runner/runs.js";
 import {

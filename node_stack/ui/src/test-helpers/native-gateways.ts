@@ -4,7 +4,7 @@ import type { NativeGateway, NativeGatewaysSnapshot } from "../app/native-gatewa
 
 export function setNativeGatewayTestState(kind: NativeGateway["kind"] | null) {
   if (!kind) {
-    Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
+    Reflect.deleteProperty(window, "__MAX_NATIVE_GATEWAYS__");
     Reflect.deleteProperty(window, "webkit");
     vi.spyOn(nativeGateways, "nativeGatewaysCapability").mockReturnValue(null);
     return undefined;
@@ -32,14 +32,14 @@ export function setNativeGatewayTestState(kind: NativeGateway["kind"] | null) {
   };
   const postMessage = vi.fn();
   Object.assign(window, {
-    __AUROTRONE_NATIVE_GATEWAYS__: snapshot,
-    webkit: { messageHandlers: { aurotroneGateways: { postMessage } } },
+    __MAX_NATIVE_GATEWAYS__: snapshot,
+    webkit: { messageHandlers: { maxGateways: { postMessage } } },
   });
-  window.dispatchEvent(new CustomEvent("aurotrone:native-gateways-changed", { detail: snapshot }));
+  window.dispatchEvent(new CustomEvent("max:native-gateways-changed", { detail: snapshot }));
   return postMessage;
 }
 
 export function clearNativeGatewayTestState(): void {
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_GATEWAYS__");
   Reflect.deleteProperty(window, "webkit");
 }

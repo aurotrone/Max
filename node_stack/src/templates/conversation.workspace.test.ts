@@ -15,9 +15,9 @@ import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { loadWorkspaceBootstrapFiles } from "../agents/workspace.js";
 import { prepareReplyWorkspace } from "../auto-reply/reply/reply-workspace.js";
 import { createThrowingTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   applyTemplateAddPlanStateless,
   type StatelessTemplateAddOptions,
@@ -34,7 +34,7 @@ it.each([
 ] as const)(
   "keeps custom SOUL and deferred package bootstrap through $transport preparation (seed failure=$failSeed)",
   async ({ transport, failSeed }) => {
-    await withAurotroneTestState({ label: "template-conversation-bootstrap" }, async (state) => {
+    await withMaxTestState({ label: "template-conversation-bootstrap" }, async (state) => {
       const root = state.path("template");
       await fs.mkdir(root);
       const soul = "A calm fixture personality.\n";
@@ -56,7 +56,7 @@ it.each([
       if (!source.ok) {
         throw new Error("Invalid fixture Template");
       }
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         agents: {
           entries: { main: { workspace: state.path("main") } },
           defaults: { model: "ollama/test-model" },
@@ -142,12 +142,12 @@ it.each([
           },
           onAgentReady: () => prepare(),
         });
-      const { withExistingAurotroneStateSchema } =
-        await import("../state/aurotrone-state-db-schema-policy.js");
-      const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
-      const { withAurotroneStateLeaseAsync } = await import("../state/aurotrone-state-lease.js");
-      const { captureAurotroneStateWorkerContext } =
-        await import("../state/aurotrone-state-worker-context.js");
+      const { withExistingMaxStateSchema } =
+        await import("../state/max-state-db-schema-policy.js");
+      const { openMaxStateDatabase } = await import("../state/max-state-db.js");
+      const { withMaxStateLeaseAsync } = await import("../state/max-state-lease.js");
+      const { captureMaxStateWorkerContext } =
+        await import("../state/max-state-worker-context.js");
       const leaseOptions = {
         key: "scout",
         leaseMs: 60_000,
@@ -195,15 +195,15 @@ it.each([
       const result =
         transport === "cli"
           ? await exerciseEarlyTurn()
-          : await withExistingAurotroneStateSchema(
-              { path: openAurotroneStateDatabase().path },
+          : await withExistingMaxStateSchema(
+              { path: openMaxStateDatabase().path },
               async () => {
-                const context = captureAurotroneStateWorkerContext();
-                return withAurotroneStateLeaseAsync(
+                const context = captureMaxStateWorkerContext();
+                return withMaxStateLeaseAsync(
                   { ...leaseOptions, scope: "core:template-add-allocation" },
                   context,
                   (allocation) =>
-                    withAurotroneStateLeaseAsync(
+                    withMaxStateLeaseAsync(
                       { ...leaseOptions, scope: "core:agent-deletion" },
                       context,
                       (agent) => exerciseEarlyTurn({ context, leases: [allocation, agent] }),
@@ -253,7 +253,7 @@ it.each([
 );
 
 it("retains package bootstrap custody through a fresh process after setup fails", async () => {
-  await withAurotroneTestState({ label: "template-bootstrap-restart" }, async (state) => {
+  await withMaxTestState({ label: "template-bootstrap-restart" }, async (state) => {
     const root = state.path("template");
     await fs.mkdir(root);
     const soul = "The retained Template personality.\n";
@@ -274,7 +274,7 @@ it("retains package bootstrap custody through a fresh process after setup fails"
     if (!source.ok) {
       throw new Error("Invalid fixture Template");
     }
-    let config: AurotroneConfig = {
+    let config: MaxConfig = {
       agents: { entries: { main: { workspace: state.path("main") } } },
     };
     await state.writeConfig(config);
@@ -306,12 +306,12 @@ it("retains package bootstrap custody through a fresh process after setup fails"
       error: { message: expect.stringContaining("Fixture dependency failure") },
     });
     await seedDeferredWorkspaceDefaults(plan.agent.workspace);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const script = [
       'import { ensureAgentWorkspace } from "./src/agents/workspace.ts";',
-      'import { closeAurotroneStateDatabaseAsync } from "./src/state/aurotrone-state-db.ts";',
+      'import { closeMaxStateDatabaseAsync } from "./src/state/max-state-db.ts";',
       "await ensureAgentWorkspace({ dir: process.argv[1], ensureBootstrapFiles: true });",
-      "await closeAurotroneStateDatabaseAsync();",
+      "await closeMaxStateDatabaseAsync();",
     ].join("\n");
     await promisify(execFile)(
       process.execPath,
@@ -358,7 +358,7 @@ it.each([
   [{ skipOptionalBootstrapFiles: ["USER.md" as const] }, ["AGENTS.md", "IDENTITY.md", "SOUL.md"]],
   [{ skipBootstrap: true }, []],
 ])("held defaults honor configured bootstrap suppression (%j)", async (defaults, files) => {
-  await withAurotroneTestState({ label: "deferred-workspace-defaults" }, async (state) => {
+  await withMaxTestState({ label: "deferred-workspace-defaults" }, async (state) => {
     const workspace = state.path("workspace");
     await fs.mkdir(workspace);
     await holdWorkspaceBootstrap(workspace);

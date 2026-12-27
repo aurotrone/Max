@@ -10,11 +10,11 @@ title: "Slack QA"
 ## Slack QA
 
 ```bash
-pnpm aurotrone qa slack
+pnpm max qa slack
 ```
 
 Targets one real private Slack channel with two distinct bots: a driver bot
-controlled by the harness and a SUT bot started by the child Aurotrone gateway
+controlled by the harness and a SUT bot started by the child Max gateway
 through the bundled Slack plugin.
 
 Once the Slack QA adapter loads, it requires async proxy capture support so write
@@ -31,8 +31,8 @@ native fixtures, Gateway replies, and runtime/config experiments. With an
 existing authenticated Convex CLI that can access the QA broker:
 
 ```bash
-pnpm aurotrone qa slack --doctor
-pnpm aurotrone qa slack \
+pnpm max qa slack --doctor
+pnpm max qa slack \
   --scenario-file qa/scenarios/channels/slack-e2e-lifecycle.yaml
 ```
 
@@ -75,17 +75,17 @@ restarts do not invalidate final cleanup.
 
 Required env when `--credential-source env`:
 
-- `AUROTRONE_QA_SLACK_CHANNEL_ID`
-- `AUROTRONE_QA_SLACK_DRIVER_BOT_TOKEN`
-- `AUROTRONE_QA_SLACK_SUT_BOT_TOKEN`
-- `AUROTRONE_QA_SLACK_SUT_APP_TOKEN`
+- `MAX_QA_SLACK_CHANNEL_ID`
+- `MAX_QA_SLACK_DRIVER_BOT_TOKEN`
+- `MAX_QA_SLACK_SUT_BOT_TOKEN`
+- `MAX_QA_SLACK_SUT_APP_TOKEN`
 
 Optional:
 
-- `AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR` enables visual approval
+- `MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR` enables visual approval
   checkpoints for Mantis. The adapter writes `<scenario>.pending.json` and
   `<scenario>.resolved.json`, then waits for matching `.ack.json` files.
-- `AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS` overrides the checkpoint
+- `MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS` overrides the checkpoint
   acknowledgement timeout. The default is `120000`.
 
 Shared YAML scenarios exposed through the Slack live adapter:
@@ -166,7 +166,7 @@ Output artifacts:
 - `qa-suite-summary.json`
 - `qa-evidence.json` - evidence entries for the live transport checks.
 - `approval-checkpoints/` - only when Mantis sets
-  `AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR`; contains checkpoint JSON,
+  `MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR`; contains checkpoint JSON,
   acknowledgement JSON, and pending/resolved screenshots.
 
 ### Setting up the Slack workspace
@@ -202,12 +202,12 @@ then _Install to Workspace_:
 ```json
 {
   "display_information": {
-    "name": "Aurotrone QA Driver",
-    "description": "Test driver bot for Aurotrone QA Slack live lane"
+    "name": "Max QA Driver",
+    "description": "Test driver bot for Max QA Slack live lane"
   },
   "features": {
     "bot_user": {
-      "display_name": "Aurotrone QA Driver",
+      "display_name": "Max QA Driver",
       "always_online": true
     }
   },
@@ -246,12 +246,12 @@ reaction handling yet.
 ```json
 {
   "display_information": {
-    "name": "Aurotrone QA SUT",
-    "description": "Aurotrone QA SUT app for Aurotrone"
+    "name": "Max QA SUT",
+    "description": "Max QA SUT app for Max"
   },
   "features": {
     "bot_user": {
-      "display_name": "Aurotrone QA SUT",
+      "display_name": "Max QA SUT",
       "always_online": true
     },
     "app_home": {
@@ -322,12 +322,12 @@ for both will fail mention-gating immediately.
 
 **3. Create the channel**
 
-In the QA workspace, create a channel (e.g. `#aurotrone-qa`) and invite both
+In the QA workspace, create a channel (e.g. `#max-qa`) and invite both
 bots from inside the channel:
 
 ```text
-/invite @Aurotrone QA Driver
-/invite @Aurotrone QA SUT
+/invite @Max QA Driver
+/invite @Max QA SUT
 ```
 
 Copy the `Cxxxxxxxxxx` id from _channel info → About → Channel ID_ - that
@@ -338,7 +338,7 @@ still succeed.
 **4. Register the credentials**
 
 Two options. Use env vars for single-machine debugging (set the four
-`AUROTRONE_QA_SLACK_*` variables and pass `--credential-source env`), or seed
+`MAX_QA_SLACK_*` variables and pass `--credential-source env`), or seed
 the shared Convex pool so CI and other maintainers can lease them.
 
 For the Convex pool, write the four fields to a JSON file:
@@ -352,16 +352,16 @@ For the Convex pool, write the four fields to a JSON file:
 }
 ```
 
-With `AUROTRONE_QA_CONVEX_SITE_URL` and `AUROTRONE_QA_CONVEX_SECRET_MAINTAINER`
+With `MAX_QA_CONVEX_SITE_URL` and `MAX_QA_CONVEX_SECRET_MAINTAINER`
 exported in your shell, register and verify:
 
 ```bash
-pnpm aurotrone qa credentials add \
+pnpm max qa credentials add \
   --kind slack \
   --payload-file slack-creds.json \
   --note "QA Slack pool seed"
 
-pnpm aurotrone qa credentials list --kind slack --status all --json
+pnpm max qa credentials list --kind slack --status all --json
 ```
 
 Expect `count: 1`, `status: "active"`, no `lease` field.
@@ -372,7 +372,7 @@ Run the lane locally to confirm both bots can talk to each other through the
 broker:
 
 ```bash
-pnpm aurotrone qa slack \
+pnpm max qa slack \
   --credential-source convex \
   --credential-role maintainer \
   --output-dir .artifacts/qa-e2e/slack-local

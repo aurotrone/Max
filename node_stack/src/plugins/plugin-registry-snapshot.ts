@@ -13,7 +13,7 @@ import {
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import {
   isBundledPluginInsideDevSourceRoot,
-  resolveAurotroneDevSourceRoot,
+  resolveMaxDevSourceRoot,
 } from "./dev-source-root.js";
 import { isConfiguredPluginPathDiagnosticCode } from "./discovery-availability.js";
 import { discoverConfiguredPluginLoadPaths, type PluginDiscoveryResult } from "./discovery.js";
@@ -343,7 +343,7 @@ function requiresDerivedRegistryValidation(
     params.discovery !== undefined ||
     params.diagnostics !== undefined ||
     params.installRecords !== undefined ||
-    resolveAurotroneDevSourceRoot(env) !== null ||
+    resolveMaxDevSourceRoot(env) !== null ||
     (bundledRoot !== undefined &&
       isBundledPluginInsideDevSourceRoot({ rootDir: bundledRoot, env })) ||
     normalizePluginsConfig(params.config?.plugins).loadPaths.length > 0 ||
@@ -482,7 +482,7 @@ function loadPluginRegistrySnapshotWithPreparedValidation(
         level: "warn",
         code: "persisted-registry-stale-policy",
         message:
-          "Persisted plugin registry policy does not match current config; projecting current policy over the persisted inventory. Run `aurotrone plugins registry --refresh` to update the persisted registry.",
+          "Persisted plugin registry policy does not match current config; projecting current policy over the persisted inventory. Run `max plugins registry --refresh` to update the persisted registry.",
       });
     }
     if (
@@ -590,7 +590,7 @@ function loadPluginRegistrySnapshotWithPreparedValidation(
       level: "warn",
       code: "persisted-registry-stale-source",
       message:
-        "Persisted plugin registry no longer matches current plugin discovery or metadata; using derived plugin index. Run `aurotrone plugins registry --refresh` to update the persisted registry.",
+        "Persisted plugin registry no longer matches current plugin discovery or metadata; using derived plugin index. Run `max plugins registry --refresh` to update the persisted registry.",
       ...(differences.length > 0 ? { differences } : {}),
     });
   }

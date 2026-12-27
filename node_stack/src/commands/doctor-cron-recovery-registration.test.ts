@@ -5,9 +5,9 @@ import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { saveCronJobsStore } from "../cron/store.js";
 import { resolveSessionSqliteMigrationRunsDir } from "../infra/session-sqlite-migration-manifest.js";
 import { createUpdateRun, finishUpdateRun } from "../infra/update-run-ledger.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withDoctorConfigMaintenance } from "./doctor-config-flow.test-support.js";
 import { completeDoctorMigrationBackups } from "./doctor-migration-backup-artifacts.js";
 import { collectRecoveryInventory } from "./doctor-session-sqlite-recovery-inventory.js";
@@ -28,12 +28,12 @@ const backupPaths = (databasePath: string) =>
 it.each(["owner", "legacy"] as const)(
   "registers the real %s cron repair original through completion and later-update eligibility",
   async (entry) => {
-    await withAurotroneTestState({ label: "cron-recovery-registration" }, async (state) => {
+    await withMaxTestState({ label: "cron-recovery-registration" }, async (state) => {
       const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };
       const storePath = state.statePath("cron", "jobs.json");
       const job = makeCronJob({ id: "repair-me", enabled: false });
       await saveCronJobsStore(storePath, { version: 1, jobs: [job] });
-      const { db, path: databasePath } = openAurotroneStateDatabase();
+      const { db, path: databasePath } = openMaxStateDatabase();
       if (entry === "legacy") {
         db.prepare(
           "UPDATE cron_jobs SET job_json = json_set(job_json, '$.delivery.mode', ' NoNe ')",
@@ -42,7 +42,7 @@ it.each(["owner", "legacy"] as const)(
       const before = db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?").get(job.id);
       const inventory = () => collectRecoveryInventory({ cfg, env: state.env });
       await withDoctorConfigMaintenance(async () => {
-        const maintenance = getAurotroneDatabaseMaintenanceScope()!;
+        const maintenance = getMaxDatabaseMaintenanceScope()!;
         const assertCurrent = () => maintenance.assertDatabaseAccess(databasePath);
         const repair = async () => {
           if (entry === "owner") {
@@ -108,13 +108,13 @@ it.each(["owner", "legacy"] as const)(
 );
 
 it("reuses an interrupted plan's original but captures a different planned effect", async () => {
-  await withAurotroneTestState({ label: "cron-recovery-retry" }, async (state) => {
+  await withMaxTestState({ label: "cron-recovery-retry" }, async (state) => {
     const storePath = state.statePath("cron", "jobs.json");
     await saveCronJobsStore(storePath, { version: 1, jobs: [makeCronJob({ id: "ownerless" })] });
-    const { path: databasePath } = openAurotroneStateDatabase();
+    const { path: databasePath } = openMaxStateDatabase();
     await withDoctorConfigMaintenance(async () => {
       const assertCurrent = () =>
-        getAurotroneDatabaseMaintenanceScope()!.assertDatabaseAccess(databasePath);
+        getMaxDatabaseMaintenanceScope()!.assertDatabaseAccess(databasePath);
       const interrupted = {
         assertCurrent,
         assertOwnedInTransaction() {
@@ -145,17 +145,17 @@ it("reuses an interrupted plan's original but captures a different planned effec
 });
 
 it("returns registration failures while retaining the verified original and committed repair", async () => {
-  await withAurotroneTestState({ label: "cron-recovery-warning" }, async (state) => {
+  await withMaxTestState({ label: "cron-recovery-warning" }, async (state) => {
     const storePath = state.statePath("cron", "jobs.json");
     await saveCronJobsStore(storePath, { version: 1, jobs: [makeCronJob({ id: "ownerless" })] });
     fs.writeFileSync(
       resolveSessionSqliteMigrationRunsDir(state.env),
       "unavailable manifest directory",
     );
-    const { db, path: databasePath } = openAurotroneStateDatabase();
+    const { db, path: databasePath } = openMaxStateDatabase();
     await withDoctorConfigMaintenance(async () => {
       const assertCurrent = () =>
-        getAurotroneDatabaseMaintenanceScope()!.assertDatabaseAccess(databasePath);
+        getMaxDatabaseMaintenanceScope()!.assertDatabaseAccess(databasePath);
       const result = await repairLegacyCronJobOwnersForDoctor(
         { env: state.env },
         { assertCurrent, assertOwnedInTransaction: assertCurrent },
@@ -175,9 +175,9 @@ it("returns registration failures while retaining the verified original and comm
 });
 
 it("discovers only historical shared cron originals without granting completion or retirement", async () => {
-  await withAurotroneTestState({ label: "cron-recovery-unmanifested" }, async (state) => {
+  await withMaxTestState({ label: "cron-recovery-unmanifested" }, async (state) => {
     const name =
-      "aurotrone.sqlite.doctor-cron-1790000000000-12345678-1234-4123-8123-123456789abc.bak";
+      "max.sqlite.doctor-cron-1790000000000-12345678-1234-4123-8123-123456789abc.bak";
     const original = state.statePath("state", name);
     const unrelated = [
       state.statePath("state", name.replace("1790000000000", "invalid")),

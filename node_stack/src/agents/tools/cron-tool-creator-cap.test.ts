@@ -173,7 +173,7 @@ describe("cron tool creator cap", () => {
   });
 
   const native = { name: "exec", execOrigin: "native" } as const;
-  const direct = { name: "exec", execOrigin: "aurotrone" } as const;
+  const direct = { name: "exec", execOrigin: "max" } as const;
   const aliased = { ...direct, aliasName: "gateway_exec" };
   const pin = { host: "gateway", ask: "always" } as const;
   const makeAlias = (ask?: "always") => gatewayExecAlias(testTool("exec"), ask);
@@ -208,7 +208,7 @@ describe("cron tool creator cap", () => {
     ],
     ["unattested native shell", [testTool("read")], [read, native, processTool], nativeTools],
     [
-      "native attestation cannot pin Aurotrone",
+      "native attestation cannot pin Max",
       [testTool("exec")],
       [direct],
       { canonicalToolNames: ["exec"], nativeExecTarget: { host: "gateway" } },

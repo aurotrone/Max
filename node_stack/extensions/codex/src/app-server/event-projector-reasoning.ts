@@ -1,5 +1,5 @@
-import type { AgentPlanStep, AgentPlanStepStatus } from "aurotrone/plugin-sdk/channel-outbound";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AgentPlanStep, AgentPlanStepStatus } from "max/plugin-sdk/channel-outbound";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { createAssistantReasoningMessage } from "./event-projector-assistant-message.js";
 import { readNullableString } from "./event-projector-values.js";
@@ -23,7 +23,7 @@ type ReasoningItemText = {
 };
 
 type AgentEvent = Parameters<NonNullable<CodexRunAttemptParams["onAgentEvent"]>>[0];
-type PlanUpdateSource = "codex-app-server" | "aurotrone";
+type PlanUpdateSource = "codex-app-server" | "max";
 
 export class CodexReasoningProjection {
   private readonly reasoningTextByItem = new Map<string, ReasoningItemText>();

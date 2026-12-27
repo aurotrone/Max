@@ -1,5 +1,5 @@
 import type { App } from "@slack/bolt";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { createSlackTestChannelRuntime } from "./channel-runtime.test-support.js";
 import { createSlackMonitorContext, type CreateSlackMonitorContextParams } from "./context.js";
 
@@ -37,7 +37,7 @@ export function createMonitorTestContext(overrides: Partial<CreateSlackMonitorCo
     threadInheritParent: false,
     slashCommand: {
       enabled: true,
-      name: "aurotrone",
+      name: "max",
       ephemeral: true,
       sessionPrefix: "slack:slash",
     },

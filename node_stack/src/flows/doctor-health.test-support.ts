@@ -5,18 +5,18 @@ import type * as restart from "../cli/daemon-cli/restart-health.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   UpdateDoctorError,
   type UpdatePostInstallDoctorResult,
 } from "../infra/update-doctor-result.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
-import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { MaxStateLeaseError } from "../state/max-state-lease-error.js";
+import { UpdateSchemaRefusalError } from "../state/max-update-schema-refusal.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createDoctorHealthContribution } from "./doctor-health-contribution.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contributions.js";
 
@@ -30,18 +30,18 @@ export function createDoctorRuntime() {
   return { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 }
 
-export function createDoctorConfig(state: AurotroneTestState) {
+export function createDoctorConfig(state: MaxTestState) {
   return {
     agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
     gateway: { mode: "local" },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 export function withDoctorState<T>(
-  run: (state: AurotroneTestState) => Promise<T>,
+  run: (state: MaxTestState) => Promise<T>,
   env?: Record<string, string | undefined>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal", env }, run);
+  return withMaxTestState({ scenario: "minimal", env }, run);
 }
 
 const postInstallAdvisory: NonNullable<DoctorHealthFlowContext["postInstallDoctorResult"]> = {
@@ -59,7 +59,7 @@ const mocks = vi.hoisted(() => {
     outro: vi.fn(),
     confirm: vi.fn(async () => true),
     lint: vi.fn<(typeof import("../commands/doctor-lint.js"))["runDoctorLintCli"]>(),
-    config: vi.fn<() => AurotroneConfig>(),
+    config: vi.fn<() => MaxConfig>(),
     runContributions: vi.fn<(ctx: DoctorHealthFlowContext) => Promise<void>>(),
     runAfterRestart: vi.fn(async (ctx: DoctorHealthFlowContext) => {
       const deferred = ctx.afterRestartContributions ?? [];
@@ -87,8 +87,8 @@ const mocks = vi.hoisted(() => {
       noteStartupOptimizationHints: () => undefined,
       noteMacGatewayPlatformWarnings: async () => undefined,
     },
-    "../infra/tmp-aurotrone-dir.js": { resolvePreferredAurotroneTmpDir: handles.runtimeTmpDir },
-    "../infra/aurotrone-root.js": { resolveAurotronePackageRoot: async () => handles.packageRoot() },
+    "../infra/tmp-max-dir.js": { resolvePreferredMaxTmpDir: handles.runtimeTmpDir },
+    "../infra/max-root.js": { resolveMaxPackageRoot: async () => handles.packageRoot() },
     "../daemon/service.js": { resolveGatewayService: () => handles.service() },
     "../infra/ports-probe.js": { probePortUsage: handles.probePortUsage },
     "../daemon/schtasks-runtime.js": {
@@ -101,10 +101,10 @@ const mocks = vi.hoisted(() => {
       renderRestartDiagnostics: () => ["synthetic readiness failure"],
     },
     "../commands/doctor-lint.js": { runDoctorLintCli: handles.lint },
-    "../config/config.js": { CONFIG_PATH: "/tmp/aurotrone.json" },
+    "../config/config.js": { CONFIG_PATH: "/tmp/max.json" },
     "../infra/update-doctor-result.js": {
       UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE: 86,
-      UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV: "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH",
+      UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV: "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH",
       writeUpdatePostInstallDoctorResult: handles.writeUpdatePostInstallDoctorResult,
     },
   };
@@ -163,7 +163,7 @@ async function restartSnapshot(
 }
 beforeEach(() => {
   mocks.resident.mockReset();
-  mocks.runtimeTmpDir.mockReturnValue(runtimeDirs.make("aurotrone-doctor-runtime-"));
+  mocks.runtimeTmpDir.mockReturnValue(runtimeDirs.make("max-doctor-runtime-"));
   mocks.inspectGatewayRestart
     .mockReset()
     .mockImplementation((params) => restartSnapshot(params, "synthetic-current-boot"));
@@ -280,7 +280,7 @@ vi.mock("../infra/gateway-supervision.js", async (importOriginal) => {
 
 export { mocks };
 
-export function seedMaintenanceStartupFailure(openDatabase: () => AurotroneStateDatabase) {
+export function seedMaintenanceStartupFailure(openDatabase: () => MaxStateDatabase) {
   openDatabase().db.exec(
     "INSERT INTO gateway_boot_lifecycle (boot_id, pid, started_at_ms, completed_at_ms, outcome, startup_reason) VALUES ('maintenance', 1, 1, 2, 'startup_failed', 'gateway.maintenance_required')",
   );
@@ -293,7 +293,7 @@ export function seedMaintenanceStartupFailure(openDatabase: () => AurotroneState
 export function registerDoctorConfigReceiptTests(
   runDoctorHealthFlow: typeof import("./doctor-health.js").runDoctorHealthFlow,
 ) {
-  const ipcResultPath = "/tmp/aurotrone-update-doctor-result.json";
+  const ipcResultPath = "/tmp/max-update-doctor-result.json";
   it.each([
     "unchanged",
     "ok",
@@ -309,7 +309,7 @@ export function registerDoctorConfigReceiptTests(
   ] as const)("publishes consumed input and final committed hash (%s)", async (outcome) => {
     await withDoctorState(async (state) => {
       const resultPath = state.path("doctor-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
+      vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
       const runtime = createDoctorRuntime();
       let expectedHash = "unchanged";
       const expectedInputHash = hashConfigRaw(
@@ -333,8 +333,8 @@ export function registerDoctorConfigReceiptTests(
       const failures: Partial<Record<typeof outcome, Error>> = {
         error: new Error("health failed after commit"),
         "lease-loss": new Error("maintenance failed", {
-          cause: new AurotroneStateLeaseError("state lease heartbeat is not running", {
-            code: "AUROTRONE_STATE_LEASE_LOST",
+          cause: new MaxStateLeaseError("state lease heartbeat is not running", {
+            code: "MAX_STATE_LEASE_LOST",
             loss: { reason: "admission-failed" },
           }),
         }),
@@ -455,7 +455,7 @@ export function registerDoctorConfigReceiptTests(
       ctx.configWriteRefusal = "cron-owner-safety";
       ctx.postInstallDoctorResult = postInstallAdvisory;
     });
-    vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", ipcResultPath);
+    vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", ipcResultPath);
     const runtime = createDoctorRuntime();
 
     try {

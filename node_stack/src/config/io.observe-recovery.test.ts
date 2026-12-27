@@ -7,9 +7,9 @@ import { prepareLegacyConfigMigrationRuntime } from "../commands/doctor/shared/l
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import * as configAudit from "./io.audit.js";
 import { listConfigAuditRecordsForTests } from "./io.audit.test-support.js";
 import {
@@ -54,7 +54,7 @@ describe("config observe recovery", () => {
   });
 
   beforeAll(async () => {
-    fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "aurotrone-config-observe-recovery-"));
+    fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "max-config-observe-recovery-"));
     await workerFixture.setup(fixtureRoot);
     restoreMigrationRuntime = await prepareLegacyConfigMigrationRuntime();
   });
@@ -62,13 +62,13 @@ describe("config observe recovery", () => {
   afterAll(async () => {
     restoreMigrationRuntime?.();
     await workerFixture.close();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await fsp.rm(fixtureRoot, { recursive: true, force: true });
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
 
   async function seedConfigBackup(configPath: string, config: Record<string, unknown>) {
@@ -87,7 +87,7 @@ describe("config observe recovery", () => {
   async function readObserveEvents(auditPath: string): Promise<Record<string, unknown>[]> {
     const stateDir = path.dirname(path.dirname(auditPath));
     return listConfigAuditRecordsForTests({
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
       homedir: () => stateDir,
     }).filter((event) => event.event === "config.observe");
   }
@@ -129,12 +129,12 @@ describe("config observe recovery", () => {
     warn = vi.fn(),
     options: { env?: NodeJS.ProcessEnv; observe?: boolean } = {},
   ) {
-    const configPath = path.join(fixtureHome, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(fixtureHome, ".max", "max.json");
     const error = vi.fn();
     const env = createRecoveryConfigEnv(
       fixtureHome,
       configPath,
-      path.join(fixtureHome, ".aurotrone"),
+      path.join(fixtureHome, ".max"),
       options.env,
     );
     const ioOptions = {
@@ -261,7 +261,7 @@ ${snapshot.raw}`;
 
   it("rereads a committed backup after its audit closes health admission", async () => {
     const { io, configPath, warn } = createTestConfigIO(home);
-    const auditPath = path.join(home, ".aurotrone", "logs", "config-audit.jsonl");
+    const auditPath = path.join(home, ".max", "logs", "config-audit.jsonl");
     await seedConfigBackup(configPath, largeRecoverableCoreConfig);
     const backupRaw = await fsp.readFile(`${configPath}.bak`, "utf-8");
     await writeConfigRaw(configPath, { meta: { lastTouchedVersion: "2026.5.28" } });
@@ -280,7 +280,7 @@ ${snapshot.raw}`;
           ) {
             await expectRaw(configPath, backupRaw);
             closedAfterRestore = true;
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         };
       });
@@ -298,7 +298,7 @@ ${snapshot.raw}`;
       const events = await readObserveEvents(auditPath);
       expect(events).toHaveLength(1);
       expect(events[0]?.restoredFromBackup).toBe(true);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect((await io.readConfigFileSnapshot({ recoverSuspicious: true })).raw).toBe(backupRaw);
     } finally {
       audit.mockRestore();
@@ -315,14 +315,14 @@ ${snapshot.raw}`;
       await fsp.writeFile(`${configPath}.bak`, backupRaw);
       await writeConfigRaw(configPath, {
         meta: { lastTouchedVersion: "2026.5.28" },
-        env: { vars: { AUROTRONE_CLOBBER_ONLY: "bad" } },
+        env: { vars: { MAX_CLOBBER_ONLY: "bad" } },
       });
       const config =
         method === "load"
           ? io.loadConfig()
           : (await io.readConfigFileSnapshot({ recoverSuspicious: true })).config;
       expect(config.gateway?.mode).toBe("local");
-      expect(env.AUROTRONE_CLOBBER_ONLY).toBeUndefined();
+      expect(env.MAX_CLOBBER_ONLY).toBeUndefined();
       await expectRaw(configPath, backupRaw);
     },
   );
@@ -346,7 +346,7 @@ ${snapshot.raw}`;
 
   it("does not auto-restore include-authored roots from stale full-file backups", async () => {
     const { io, configPath } = createTestConfigIO(home);
-    const auditPath = path.join(home, ".aurotrone", "logs", "config-audit.jsonl");
+    const auditPath = path.join(home, ".max", "logs", "config-audit.jsonl");
     const includedConfig = largeRecoverableCoreConfig;
     await seedConfigBackup(configPath, includedConfig);
     await fsp.writeFile(
@@ -442,7 +442,7 @@ ${snapshot.raw}`;
     const { io, configPath } = createTestConfigIO(home, vi.fn(), { env });
     await seedConfigBackup(configPath, {
       gateway: { mode: "local" },
-      env: { vars: { AUROTRONE_BACKUP_ONLY: "stale" } },
+      env: { vars: { MAX_BACKUP_ONLY: "stale" } },
       agents: { defaults: { model: 123 } },
     });
     const clobbered = await writeConfigRaw(configPath, {
@@ -453,7 +453,7 @@ ${snapshot.raw}`;
     expect(snapshot.config.gateway?.mode).toBeUndefined();
     expect(await fsp.readFile(configPath, "utf-8")).toBe(clobbered.raw);
     expect(await listClobberFiles(configPath)).toHaveLength(0);
-    expect(env.AUROTRONE_BACKUP_ONLY).toBeUndefined();
+    expect(env.MAX_BACKUP_ONLY).toBeUndefined();
   });
 
   it("recovery refuses a backup without gateway mode despite a stale healthy fingerprint", async () => {
@@ -803,8 +803,8 @@ ${snapshot.raw}`;
   });
 
   it.each([
-    { mode: "AUROTRONE_CONFIG_READONLY", operation: "promotion" },
-    { mode: "AUROTRONE_NIX_MODE", operation: "restoration" },
+    { mode: "MAX_CONFIG_READONLY", operation: "promotion" },
+    { mode: "MAX_NIX_MODE", operation: "restoration" },
   ])(
     "$mode skips last-known-good $operation without source writes",
     async ({ mode, operation }) => {
@@ -903,7 +903,7 @@ ${snapshot.raw}`;
   });
   it("preserves another config and a later promotion while an async observation is pending", async () => {
     const first = createTestConfigIO(home);
-    const secondPath = path.join(home, ".aurotrone", "second.json");
+    const secondPath = path.join(home, ".max", "second.json");
     const options = first.ioOptions;
     await fsp.mkdir(path.dirname(first.configPath), { recursive: true });
     const raw = JSON.stringify({
@@ -965,7 +965,7 @@ ${snapshot.raw}`;
       expect(promoted.entries?.[first.configPath]?.lastPromotedGood).not.toEqual(old);
       release.resolve();
       expect((await pending).valid).toBe(true);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const settled = readConfigHealthStateFromStore(options);
       expect(settled.entries?.[first.configPath]?.lastPromotedGood).toEqual(
         promoted.entries?.[first.configPath]?.lastPromotedGood,

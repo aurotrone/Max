@@ -3,9 +3,9 @@ import {
   createRuntimeEnv,
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { buildAbliterationProvider } from "./models.js";

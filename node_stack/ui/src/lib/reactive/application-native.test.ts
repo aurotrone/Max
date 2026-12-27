@@ -13,10 +13,10 @@ describe("native application projections", () => {
     await verifyApplicationProjection({
       create: () => {
         const snapshot = createNativeDeviceSettingsSnapshot();
-        vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+        vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
         vi.stubGlobal("webkit", {
           messageHandlers: {
-            aurotroneDeviceSettings: {
+            maxDeviceSettings: {
               postMessage: async () => ({
                 ...snapshot,
                 app: { ...snapshot.app, showDockIcon: false },

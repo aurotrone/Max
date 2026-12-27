@@ -49,7 +49,7 @@ export function snapshotFixture(
   signal: AbortSignal,
   workerEnv: () => NodeJS.ProcessEnv = () => ({
     ...process.env,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   }),
 ) {
   return prepareUpdateCandidateStateSnapshot({

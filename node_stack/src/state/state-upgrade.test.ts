@@ -16,7 +16,7 @@ import * as legacyConfig from "../commands/doctor/shared/legacy-config-compat.js
 import { createTestModelDefinition } from "../commands/test-runtime-config-helpers.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { createJob } from "../cron/service/jobs.js";
 import { loadCronJobsStore, saveCronJobsStore, saveCronQuarantinedJobs } from "../cron/store.js";
@@ -31,23 +31,23 @@ import { createUnmodifiedPreparedOutboundBatch } from "../infra/outbound/prepare
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
 import * as snapshotStaging from "../infra/sqlite-snapshot-staging.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { LEGACY_ROLLBACK_SOURCE } from "../update/legacy-rollback-source.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
 import { resolveRuntimeServiceBuildId, VERSION } from "../version.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
 import { readConfigMachineState as readMachineState } from "./config-machine-state.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
-import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
+import { getMaxAgentMigrationSchema } from "./max-agent-schema-history.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./aurotrone-schema-versions.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
-import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "./max-schema-versions.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
+import { getMaxStatePredecessorSchema } from "./max-state-schema-runtime.js";
+import { MAX_STATE_SCHEMA_SQL } from "./max-state-schema.js";
 import {
   seedCurrentAgentDatabase,
   snapshotLogical,
@@ -64,8 +64,8 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const lock of locks.splice(0)) {
       await lock?.release();
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -73,7 +73,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 it("preserves explicit native Codex provider routes across gateway startup", async () => {
-  await withAurotroneTestState({ label: "boot-native-codex-provider" }, async (state) => {
+  await withMaxTestState({ label: "boot-native-codex-provider" }, async (state) => {
     const primary = "openai-compatible/vendor/project/primary";
     const child = "openai-compatible/vendor/project/child";
     const provider = {
@@ -114,10 +114,10 @@ it("preserves explicit native Codex provider routes across gateway startup", asy
 });
 
 it("retries config repair after trial rollback and records trial convergence at commit", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "boot-implicit-primary", env: { OPENAI_API_KEY: "synthetic-openai-key" } },
     async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         meta: { lastTouchedVersion: "2026.11.6" },
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -126,8 +126,8 @@ it("retries config repair after trial rollback and records trial convergence at 
         },
       };
       await state.writeConfig({ plugins: cfg.plugins, agents: cfg.agents });
-      openAurotroneStateDatabase({ env: state.env });
-      await closeAurotroneStateDatabaseAsync();
+      openMaxStateDatabase({ env: state.env });
+      await closeMaxStateDatabaseAsync();
       const authored = JSON.stringify(cfg);
       fs.writeFileSync(state.configPath, authored);
       const planning = vi.spyOn(automaticConfigRepair, "planAutomaticConfigRepair");
@@ -139,7 +139,7 @@ it("retries config repair after trial rollback and records trial convergence at 
       }).readConfigFileSnapshot();
       expect(snapshot.valid).toBe(true);
       const prefix = resolvePrefix(state.env);
-      const target = path.join(prefix, "releases", "candidate", "aurotrone");
+      const target = path.join(prefix, "releases", "candidate", "max");
       fs.mkdirSync(target, { recursive: true });
       const pending = await createTrialPending(
         { runId: "config-convergence", target, previous: state.stateDir, version: "synthetic" },
@@ -172,13 +172,13 @@ it("retries config repair after trial rollback and records trial convergence at 
       const manifest = JSON.parse(
         fs.readFileSync(path.join(path.dirname(target), ".restore"), "utf8"),
       ) as { files: Array<{ live: string; preimage: string | null }> };
-      const sharedPath = state.statePath("state", "aurotrone.sqlite");
+      const sharedPath = state.statePath("state", "max.sqlite");
       expect(manifest.files).not.toContainEqual(expect.objectContaining({ live: sharedPath }));
       expect(manifest.files).toContainEqual({
         live: state.configPath,
         preimage: expect.any(String),
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const generation = resolveRuntimeServiceBuildId() ?? VERSION;
       runInNewContext(
         `${LEGACY_ROLLBACK_SOURCE}\nconst files=collectPreserved(stateDir,suffix,0,4,[]); retirePlans(stateDir,generation); restoreState(files,suffix);`,
@@ -186,7 +186,7 @@ it("retries config repair after trial rollback and records trial convergence at 
       );
       expect(fs.readFileSync(state.configPath, "utf8")).toBe(authored);
       await writeTrial({ ...pending, phase: "rolled-back" }, prefix);
-      const retryTarget = path.join(prefix, "releases", "candidate-retry", "aurotrone");
+      const retryTarget = path.join(prefix, "releases", "candidate-retry", "max");
       fs.mkdirSync(retryTarget, { recursive: true });
       const retry = await createTrialPending(
         {
@@ -225,7 +225,7 @@ function saveSweepAndAuthoredJob(store: string) {
         declarationKey: "memory-core:memory-dreaming-promotion",
         payload: {
           kind: "agentTurn",
-          message: "__aurotrone_memory_core_short_term_promotion_dream__",
+          message: "__max_memory_core_short_term_promotion_dream__",
         },
       }),
       makeCronJob({ id: "authored", enabled: false }),
@@ -236,7 +236,7 @@ function saveSweepAndAuthoredJob(store: string) {
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0).each(["locked", "symlinked"])(
   "retires managed sweeps while a valid config is %s and retries the config later",
   async (mode) => {
-    await withAurotroneTestState({ label: "locked-config", layout: "split" }, async (state) => {
+    await withMaxTestState({ label: "locked-config", layout: "split" }, async (state) => {
       await state.writeConfig({
         plugins: { entries: { "memory-core": { config: { dreaming: { enabled: true } } } } },
       });
@@ -269,7 +269,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0).each(["locke
 );
 
 it("keeps cron and legacy migration independent of a failed retirement backup", async () => {
-  await withAurotroneTestState({ label: "legacy-retirement-backup" }, async (state) => {
+  await withMaxTestState({ label: "legacy-retirement-backup" }, async (state) => {
     const cfg = {
       agents: { defaults: { workspace: state.workspaceDir } },
       plugins: { allow: ["memory-core"] },
@@ -318,12 +318,12 @@ it("keeps cron and legacy migration independent of a failed retirement backup", 
 it.each(["valid", "invalid"] as const)(
   "keeps committed config and owner changes after a later owner fails: %s",
   async (mode) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "boot-migration-retry", env: { OPENAI_API_KEY: "synthetic-openai-key" } },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
         fs.writeFileSync(
           state.configPath,
           JSON.stringify({
@@ -391,13 +391,13 @@ it.each(["valid", "invalid"] as const)(
 );
 
 it("reports a config warning once and retries only recovery cleanup on the next boot", async () => {
-  await withAurotroneTestState({ label: "boot-config-warning" }, async (state) => {
+  await withMaxTestState({ label: "boot-config-warning" }, async (state) => {
     await state.writeConfig({
       plugins: { enabled: false },
       agents: { defaults: { model: "openai/gpt-6-astra" } },
     });
-    openAurotroneStateDatabase({ env: state.env });
-    await closeAurotroneStateDatabaseAsync();
+    openMaxStateDatabase({ env: state.env });
+    await closeMaxStateDatabaseAsync();
     const migrate = legacyConfig.applyLegacyDoctorMigrations;
     const planning = vi.spyOn(automaticConfigRepair, "planAutomaticConfigRepair");
     vi.spyOn(legacyConfig, "applyLegacyDoctorMigrations").mockImplementation((...args) => {
@@ -405,7 +405,7 @@ it("reports a config warning once and retries only recovery cleanup on the next 
       return { ...result, warnings: [...(result.warnings ?? []), "Fixture migration advisory."] };
     });
     const warn = vi.fn();
-    const obsolete = state.statePath("state", "aurotrone.sqlite.pre-2026.12.10");
+    const obsolete = state.statePath("state", "max.sqlite.pre-2026.12.10");
     fs.writeFileSync(obsolete, "obsolete recovery image");
     const deferRecoveryCleanup = vi.fn((_cleanup: StateUpgradeRecoveryCleanup) => true);
     for (let boot = 0; boot < 2; boot++) {
@@ -422,7 +422,7 @@ it("reports a config warning once and retries only recovery cleanup on the next 
       if (boot === 0) {
         expect(warn).toHaveBeenCalledWith(expect.stringContaining("Fixture migration advisory."));
         expect(readMachineState("state.upgrade.convergedBuild", { env: state.env })).toBeDefined();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         warn.mockClear();
         deferRecoveryCleanup.mockClear();
       }
@@ -437,12 +437,12 @@ it("reports a config warning once and retries only recovery cleanup on the next 
 it.skipIf(process.platform !== "linux")(
   "skips a valid single-file config mount without refusing startup",
   async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "boot-config-mount", env: { OPENAI_API_KEY: "synthetic-openai-key" } },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
         const authored = JSON.stringify({
           meta: { lastTouchedVersion: "2026.11.6" },
           plugins: { enabled: false },
@@ -466,7 +466,7 @@ it.skipIf(process.platform !== "linux")(
           ).resolves.toEqual({ status: "current" });
         });
         expect(warn).toHaveBeenCalledWith(
-          expect.stringMatching(/single-file mount.*openai\/gpt-6-astra.*aurotrone doctor --fix/),
+          expect.stringMatching(/single-file mount.*openai\/gpt-6-astra.*max doctor --fix/),
         );
         expect(fs.readFileSync(state.configPath, "utf8")).toBe(authored);
       },
@@ -477,18 +477,18 @@ it.skipIf(process.platform !== "linux")(
 it.each(["read-only config", "undecidable migration"] as const)(
   "records no trial convergence when startup deferred work: %s",
   async (deferred) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "boot-deferred-trial",
         env: {
           OPENAI_API_KEY: "synthetic-openai-key",
-          ...(deferred === "read-only config" ? { AUROTRONE_CONFIG_READONLY: "1" } : {}),
+          ...(deferred === "read-only config" ? { MAX_CONFIG_READONLY: "1" } : {}),
         },
       },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
         if (deferred === "read-only config") {
           fs.writeFileSync(
             state.configPath,
@@ -514,7 +514,7 @@ it.each(["read-only config", "undecidable migration"] as const)(
           );
         }
         const prefix = resolvePrefix(state.env);
-        const target = path.join(prefix, "releases", "candidate", "aurotrone");
+        const target = path.join(prefix, "releases", "candidate", "max");
         fs.mkdirSync(target, { recursive: true });
         const pending = await createTrialPending(
           { runId: "deferred-work", target, previous: state.stateDir, version: "synthetic" },
@@ -528,7 +528,7 @@ it.each(["read-only config", "undecidable migration"] as const)(
         expect(warn).toHaveBeenCalledWith(
           expect.stringMatching(
             deferred === "read-only config"
-              ? /read-only.*aurotrone doctor --fix/
+              ? /read-only.*max doctor --fix/
               : /needs your choice/,
           ),
         );
@@ -543,7 +543,7 @@ it.each(["read-only config", "undecidable migration"] as const)(
 );
 
 it("does not schedule credential store recovery for a reminder that follows its session", async () => {
-  await withAurotroneTestState({ label: "boot-session-reminder" }, async (state) => {
+  await withMaxTestState({ label: "boot-session-reminder" }, async (state) => {
     const cfg = { plugins: { enabled: false } };
     await state.writeConfig(cfg);
     const job = createJob(
@@ -567,10 +567,10 @@ it("does not schedule credential store recovery for a reminder that follows its 
 it.each([false, true])(
   "preserves a legacy automation during boot without recording an account (quarantined: %s)",
   async (quarantined) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "boot-cron-preservation", env: { OPENAI_API_KEY: undefined } },
       async (state) => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
             defaults: { model: "openai/gpt-5.5" },
@@ -641,22 +641,22 @@ describe("startup retained deletion", () => {
   ])(
     "preserves deletion ownership ($cleanupCompleted, shared upgrade=$upgradeShared)",
     async ({ cleanupCompleted, upgradeShared }) => {
-      const stateDir = dirs.make("aurotrone-upgrade-retained-", os.tmpdir());
+      const stateDir = dirs.make("max-upgrade-retained-", os.tmpdir());
       const env = upgradeEnvironment(stateDir);
       openClientCredentialCustody(env, { createIfMissing: true })?.close();
-      fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
-      const statePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
+      const statePath = path.join(stateDir, "state", "max.sqlite");
       const retainedDir = path.join(stateDir, "agents", "retired", "agent");
-      const retainedPath = path.join(retainedDir, "aurotrone-agent.sqlite");
-      const activePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+      const retainedPath = path.join(retainedDir, "max-agent.sqlite");
+      const activePath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
       for (const file of [statePath, retainedPath, activePath]) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
       }
       {
         using state = new DatabaseSync(statePath);
-        const version = AUROTRONE_STATE_SCHEMA_VERSION - Number(upgradeShared);
+        const version = MAX_STATE_SCHEMA_VERSION - Number(upgradeShared);
         state.exec(
-          upgradeShared ? getAurotroneStatePredecessorSchema(41) : AUROTRONE_STATE_SCHEMA_SQL,
+          upgradeShared ? getMaxStatePredecessorSchema(41) : MAX_STATE_SCHEMA_SQL,
         );
         state.exec(`PRAGMA user_version = ${version};
           INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
@@ -679,11 +679,11 @@ describe("startup retained deletion", () => {
         );
       }
       {
-        const seedDir = dirs.make("aurotrone-current-agent-", os.tmpdir());
+        const seedDir = dirs.make("max-current-agent-", os.tmpdir());
         await seedCurrentAgentDatabase(seedDir, activePath, (active) => {
-          active.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
+          active.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
             INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
-              VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', 1, 1);`);
+              VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', 1, 1);`);
           active.exec(`INSERT INTO session_nodes
             (session_key, current_session_id, entry_json, updated_at)
             VALUES ('agent:main:main', 'active-session', '{"sessionId":"active-session"}', 1)`);
@@ -693,7 +693,7 @@ describe("startup retained deletion", () => {
         using retained = new DatabaseSync(retainedPath, { allowExtension: true });
         retained.exec(
           fs.readFileSync(
-            new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
+            new URL("../../test/fixtures/sqlite/max-agent-schema-v26.sql", import.meta.url),
             "utf8",
           ),
         );
@@ -732,12 +732,12 @@ describe("startup retained deletion", () => {
       } else {
         await expect(upgrade).resolves.toEqual({
           status: "refused",
-          reason: "Aurotrone agent database is unavailable while agent retired is deleted.",
+          reason: "Max agent database is unavailable while agent retired is deleted.",
         });
       }
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       expect(fs.readFileSync(retainedPath)).toEqual(bytes);
-      expect(fs.readdirSync(retainedDir)).toEqual(["aurotrone-agent.sqlite"]);
+      expect(fs.readdirSync(retainedDir)).toEqual(["max-agent.sqlite"]);
       expect(fs.statSync(activePath)).toMatchObject({
         dev: activeIdentity.dev,
         ino: activeIdentity.ino,
@@ -751,22 +751,22 @@ describe("canonical in-place migration", () => {
   it.each([false, true])(
     "preserves live inodes and images only a rising reader floor (trial: %s)",
     async (trial) => {
-      const stateDir = dirs.make("aurotrone-in-place-", os.tmpdir());
+      const stateDir = dirs.make("max-in-place-", os.tmpdir());
       const env = upgradeEnvironment(stateDir);
       openClientCredentialCustody(env, { createIfMissing: true })?.close();
       for (const [key, value] of Object.entries(env)) {
         vi.stubEnv(key, value);
       }
       const authoredConfig = trial ? '{"agents":{"list":[{"id":"main"}]}}\n' : "{}";
-      fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, authoredConfig);
-      const statePath = path.join(stateDir, "state", "aurotrone.sqlite");
-      const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+      fs.writeFileSync(env.MAX_CONFIG_PATH, authoredConfig);
+      const statePath = path.join(stateDir, "state", "max.sqlite");
+      const agentPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
       for (const file of [statePath, agentPath]) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
       }
       {
         using state = new DatabaseSync(statePath);
-        state.exec(getAurotroneStatePredecessorSchema(41));
+        state.exec(getMaxStatePredecessorSchema(41));
         state.exec(`PRAGMA journal_mode = WAL;
           PRAGMA user_version = 41;
           INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
@@ -799,7 +799,7 @@ describe("canonical in-place migration", () => {
             );
         }
         using agent = new DatabaseSync(agentPath);
-        agent.exec(getAurotroneAgentMigrationSchema(43));
+        agent.exec(getMaxAgentMigrationSchema(43));
         agent.exec(`PRAGMA user_version = 43;
           INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
             VALUES ('primary', 'agent', 43, 'main', 1, 1);`);
@@ -833,7 +833,7 @@ describe("canonical in-place migration", () => {
       const stateIdentity = fs.statSync(statePath);
       const agentIdentity = fs.statSync(agentPath);
       const prefix = resolvePrefix(env);
-      const target = path.join(prefix, "releases", "candidate", "aurotrone");
+      const target = path.join(prefix, "releases", "candidate", "max");
       const manifestPath = path.join(path.dirname(target), ".restore");
       if (trial) {
         fs.mkdirSync(target, { recursive: true });
@@ -850,9 +850,9 @@ describe("canonical in-place migration", () => {
           expect(live.prepare("PRAGMA user_version").get()).toEqual({ user_version: 41 });
           using agent = new DatabaseSync(agentPath, { readOnly: true });
           expect(agent.prepare("PRAGMA user_version").get()).toEqual({ user_version: 43 });
-          expect(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(authoredConfig);
+          expect(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8")).toBe(authoredConfig);
           if (trial) {
-            const configOriginal = `${env.AUROTRONE_CONFIG_PATH}.pre-${resolveRuntimeServiceBuildId() ?? VERSION}`;
+            const configOriginal = `${env.MAX_CONFIG_PATH}.pre-${resolveRuntimeServiceBuildId() ?? VERSION}`;
             expect(fs.existsSync(configOriginal), "config original must precede manifest").toBe(
               true,
             );
@@ -888,7 +888,7 @@ describe("canonical in-place migration", () => {
       stage.mockRestore();
       publication.mockRestore();
       if (trial) {
-        const repairedConfig = JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8"));
+        const repairedConfig = JSON.parse(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8"));
         expect(repairedConfig).toHaveProperty("agents.entries.main", {});
         expect(repairedConfig).not.toHaveProperty("agents.list");
       }
@@ -906,13 +906,13 @@ describe("canonical in-place migration", () => {
         using state = new DatabaseSync(statePath);
         expect(state.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
         expect(state.prepare("PRAGMA user_version").get()).toEqual({
-          user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+          user_version: MAX_STATE_SCHEMA_VERSION,
         });
         const metadata = state
           .prepare("SELECT * FROM schema_meta WHERE meta_key = 'primary'")
           .get();
         expect(metadata?.min_reader ?? metadata?.schema_version).toBe(
-          AUROTRONE_STATE_SCHEMA_VERSION,
+          MAX_STATE_SCHEMA_VERSION,
         );
         state.exec(
           `UPDATE config_machine_state SET value_json = '"allowlist"' WHERE state_key = 'plugins.bundledDiscovery'`,
@@ -943,14 +943,14 @@ describe("canonical in-place migration", () => {
           );
         }
         expect(agent.prepare("PRAGMA user_version").get()).toEqual({
-          user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+          user_version: MAX_AGENT_SCHEMA_VERSION,
         });
         expect(
           agent.prepare("SELECT min_reader FROM schema_meta WHERE meta_key = 'primary'").get(),
         ).toEqual({ min_reader: 43 });
       }
       await expect(
-        executeExistingAurotroneStateRead(
+        executeExistingMaxStateRead(
           { env },
           { type: "plugins.metadata.read", input: { stateKeys: ["plugins.bundledDiscovery"] } },
         ),
@@ -960,7 +960,7 @@ describe("canonical in-place migration", () => {
       });
       const generation = resolveRuntimeServiceBuildId() ?? VERSION;
       const preimage = `${statePath}.pre-${generation}`;
-      const configPreimage = `${env.AUROTRONE_CONFIG_PATH}.pre-${generation}`;
+      const configPreimage = `${env.MAX_CONFIG_PATH}.pre-${generation}`;
       expect(fs.existsSync(manifestPath)).toBe(trial);
       expect(fs.existsSync(preimage)).toBe(trial);
       expect(fs.existsSync(configPreimage)).toBe(trial);
@@ -974,7 +974,7 @@ describe("canonical in-place migration", () => {
         expect(manifest).toMatchObject({ v: 1, runId: "in-place-floor" });
         expect(manifest.files.filter((file) => file.preimage !== null)).toEqual([
           { live: statePath, preimage },
-          { live: env.AUROTRONE_CONFIG_PATH, preimage: configPreimage },
+          { live: env.MAX_CONFIG_PATH, preimage: configPreimage },
         ]);
         expect(fs.readFileSync(configPreimage, "utf8")).toBe(authoredConfig);
         expect(manifest.files.some((file) => file.live.startsWith(agentPath))).toBe(false);
@@ -1023,12 +1023,12 @@ describe("canonical in-place migration", () => {
           ino: configImageIdentity.ino,
         });
         expect(fs.readFileSync(configPreimage, "utf8")).toBe(authoredConfig);
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         runInNewContext(
           `${LEGACY_ROLLBACK_SOURCE}\nconst files=collectPreserved(stateDir,suffix,0,4,[]); retirePlans(stateDir,generation); restoreState(files,suffix);`,
           { fs, path, stateDir, generation, suffix: `.pre-${generation}` },
         );
-        expect(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(authoredConfig);
+        expect(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8")).toBe(authoredConfig);
         using restored = new DatabaseSync(statePath, { readOnly: true });
         expect(restored.prepare("PRAGMA user_version").get()).toEqual({ user_version: 41 });
         expect(
@@ -1044,22 +1044,22 @@ describe("canonical in-place migration", () => {
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "names the agent database and a recovery step when its migration cannot write",
   async () => {
-    const stateDir = dirs.make("aurotrone-agent-readonly-", os.tmpdir());
+    const stateDir = dirs.make("max-agent-readonly-", os.tmpdir());
     const env = upgradeEnvironment(stateDir);
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
-    const statePath = path.join(stateDir, "state", "aurotrone.sqlite");
-    const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
+    const statePath = path.join(stateDir, "state", "max.sqlite");
+    const agentPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     for (const file of [statePath, agentPath]) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
     }
     {
       using state = new DatabaseSync(statePath);
-      state.exec(getAurotroneStatePredecessorSchema(41));
+      state.exec(getMaxStatePredecessorSchema(41));
       state.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);`);
       using agent = new DatabaseSync(agentPath);
-      agent.exec(getAurotroneAgentMigrationSchema(43));
+      agent.exec(getMaxAgentMigrationSchema(43));
       agent.exec(`PRAGMA user_version = 43;
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
           VALUES ('primary', 'agent', 43, 'main', 1, 1);`);
@@ -1074,20 +1074,20 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     expect(result).toMatchObject({ status: "refused" });
     const reason = result.status === "refused" ? result.reason : "";
     expect(reason).toContain(`Database: ${agentPath}`);
-    expect(reason).toContain("aurotrone doctor --fix");
+    expect(reason).toContain("max doctor --fix");
   },
 );
 
 describe("upgradeStateDirectory version zero", () => {
   it("leaves a fresh empty catalog to the normal bootstrap", async () => {
-    const stateDir = dirs.make("aurotrone-upgrade-v0-", os.tmpdir());
+    const stateDir = dirs.make("max-upgrade-v0-", os.tmpdir());
     fs.mkdirSync(path.join(stateDir, "state"));
-    fs.writeFileSync(path.join(stateDir, "state", "aurotrone.sqlite"), "");
+    fs.writeFileSync(path.join(stateDir, "state", "max.sqlite"), "");
     fs.mkdirSync(path.join(stateDir, "agents", "main", "agent"), { recursive: true });
-    fs.writeFileSync(path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"), "");
+    fs.writeFileSync(path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"), "");
     const env = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "x.json"),
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "x.json"),
     };
     const lock = await acquireGatewayLock({ env, role: "sqlite-maintenance", allowInTests: true });
     locks.push(lock);
@@ -1099,14 +1099,14 @@ describe("upgradeStateDirectory version zero", () => {
 });
 
 it("admits the convergence receipt off the host thread without repeating the main-thread check", async () => {
-  await withAurotroneTestState({ label: "startup-receipt" }, async (state) => {
+  await withMaxTestState({ label: "startup-receipt" }, async (state) => {
     await state.writeConfig({
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } },
     });
-    const { path: pathname } = openAurotroneStateDatabase({ env: state.env });
-    await closeAurotroneStateDatabaseAsync();
+    const { path: pathname } = openMaxStateDatabase({ env: state.env });
+    await closeMaxStateDatabaseAsync();
     revokeSqliteDatabaseAdmissionsForPath(pathname);
     const warning = vi.fn();
     const observation = observeSqliteReadSql(StatementSync.prototype);
@@ -1116,12 +1116,12 @@ it("admits the convergence receipt off the host thread without repeating the mai
           upgradeStateDirectory({ env: state.env, log: { info() {}, warn: warning } }),
         );
       });
-      openAurotroneStateDatabase({ env: state.env });
+      openMaxStateDatabase({ env: state.env });
       expect(observation.queries.filter((sql) => /integrity_check/iu.test(sql))).toEqual([]);
       expect(warning).not.toHaveBeenCalled();
     } finally {
       observation.restore();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     using database = new DatabaseSync(pathname, { readOnly: true });
     expect(

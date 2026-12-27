@@ -3,7 +3,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { getAcpSessionManager } from "../../../acp/control-plane/manager.js";
 import { formatAcpRuntimeErrorText, toAcpRuntimeError } from "../../../acp/runtime/errors.js";
 import { getAcpRuntimeBackend, requireAcpRuntimeBackend } from "../../../acp/runtime/registry.js";
@@ -11,7 +11,7 @@ import {
   listAcpSessionEntries,
   readAcpSessionEntryAsync,
 } from "../../../acp/runtime/session-meta.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { listSessionBindingsBySessionsAsync } from "../../../infra/outbound/session-binding-service.js";
 import { canAccess } from "../../../infra/path-existence.js";
 import { resolveBundledPluginInstallCommandHint } from "../../../plugins/bundled-sources.js";
@@ -26,7 +26,7 @@ import {
 } from "./shared.js";
 import { resolveAcpTargetSessionKey } from "./targets.js";
 
-async function resolveAcpInstallCommandHint(cfg: AurotroneConfig): Promise<string> {
+async function resolveAcpInstallCommandHint(cfg: MaxConfig): Promise<string> {
   const configured = normalizeOptionalString(cfg.acp?.runtime?.installCommand);
   if (configured) {
     return configured;
@@ -36,14 +36,14 @@ async function resolveAcpInstallCommandHint(cfg: AurotroneConfig): Promise<strin
   if (backendId === "acpx") {
     const workspaceLocalPath = path.join(workspaceDir, "extensions", "acpx");
     if (await canAccess(workspaceLocalPath)) {
-      return `aurotrone plugins install ${workspaceLocalPath}`;
+      return `max plugins install ${workspaceLocalPath}`;
     }
     const bundledInstallHint = resolveBundledPluginInstallCommandHint({
       pluginId: backendId,
       workspaceDir,
     });
     if (bundledInstallHint) {
-      const localPath = bundledInstallHint.replace(/^aurotrone plugins install /u, "");
+      const localPath = bundledInstallHint.replace(/^max plugins install /u, "");
       const resolvedLocalPath = path.resolve(localPath);
       const relativeToWorkspace = path.relative(workspaceDir, resolvedLocalPath);
       const belongsToWorkspace =
@@ -53,7 +53,7 @@ async function resolveAcpInstallCommandHint(cfg: AurotroneConfig): Promise<strin
         return bundledInstallHint;
       }
     }
-    return "aurotrone plugins install acpx";
+    return "max plugins install acpx";
   }
   return `Install and enable the plugin that provides ACP backend "${backendId}".`;
 }
@@ -147,7 +147,7 @@ export async function handleAcpDoctorAction(
       lines.push(`next: add "${backendId}" to plugins.allow or unset plugins.allow.`);
     }
     lines.push(`next: ${installHint}`);
-    lines.push(`next: aurotrone config set plugins.entries.${backendId}.enabled true`);
+    lines.push(`next: max config set plugins.entries.${backendId}.enabled true`);
     if (normalizedBackendId === "acpx") {
       lines.push("next: verify acpx is installed (`acpx --help`).");
     }
@@ -169,7 +169,7 @@ export async function handleAcpInstallAction(
     "-----",
     `configuredBackend: ${backendId}`,
     `run: ${installHint}`,
-    `then: aurotrone config set plugins.entries.${backendId}.enabled true`,
+    `then: max config set plugins.entries.${backendId}.enabled true`,
     "then: /acp doctor",
   ];
   return commandReply(lines.join("\n"));

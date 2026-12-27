@@ -1,7 +1,7 @@
 import path from "node:path";
-import { disposeRegisteredAgentHarnesses } from "aurotrone/plugin-sdk/agent-harness";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { disposeRegisteredAgentHarnesses } from "max/plugin-sdk/agent-harness";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { QaRunnerTransportArtifacts } from "max/plugin-sdk/qa-runner-runtime";
 import type { QaEvidenceSummaryV3Json } from "./evidence-summary.js";
 import type { QaLabLatestReport } from "./lab-server.types.js";
 import {
@@ -166,7 +166,7 @@ export async function runQaFlowSuiteIsolated(
             channelId: params?.channelId,
             evidenceMode: params?.evidenceMode,
             repoRoot,
-            sutAurotroneCommand: params?.sutAurotroneCommand,
+            sutMaxCommand: params?.sutMaxCommand,
             mutateConfig: params?.mutateConfig,
             outputDir: scenarioOutputDir,
             providerMode,

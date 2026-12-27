@@ -6,15 +6,15 @@ import { GatewayConnectionView, GatewaySidebarSkeleton } from "./gateway-connect
 const reload = async () => true;
 
 const states: Array<[GatewayStatus, string, string | null]> = [
-  ["connecting", "Connecting to Aurotrone", null],
-  ["starting", "Aurotrone is starting", null],
-  ["restarting", "Aurotrone is restarting", null],
+  ["connecting", "Connecting to Max", null],
+  ["starting", "Max is starting", null],
+  ["restarting", "Max is restarting", null],
   ["reconnecting", "Still connecting", null],
-  ["suspending", "Aurotrone is pausing", null],
-  ["suspended", "Aurotrone is paused", null],
+  ["suspending", "Max is pausing", null],
+  ["suspended", "Max is paused", null],
   ["restoring", "Welcome back", null],
   ["offline", "Couldn’t reach the Gateway", "Try again"],
-  ["reload-required", "Aurotrone was updated", "Reload"],
+  ["reload-required", "Max was updated", "Reload"],
 ];
 
 it.each(states)("pairs %s copy with an actionable control", (kind, title, action) => {
@@ -55,7 +55,7 @@ it("does not offer manual retry when an automatic retry is scheduled", () => {
 });
 
 it("describes an active attempt instead of offering an unavailable retry", () => {
-  const text = renderRetry({ kind: "offline", retryPending: true }, "Connecting to Aurotrone");
+  const text = renderRetry({ kind: "offline", retryPending: true }, "Connecting to Max");
   expect(text).not.toContain("try again");
 });
 

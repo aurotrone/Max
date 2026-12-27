@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maintenance-lock.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { prepareLivePluginDoctorStateMigrationInventory } from "../plugins/doctor-contract-preparation.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
@@ -14,11 +14,11 @@ import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surface
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { loadPluginRegistrySnapshotWithMetadata } from "../plugins/plugin-registry-snapshot.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 import { runPostSessionPluginDoctorStateRepairs } from "./state-migrations.plugin-doctor.js";
@@ -41,9 +41,9 @@ function writePlugin(params: {
       name: `@test/${pluginId}`,
       version: "0.0.0",
       type: "commonjs",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: pluginId,
       configSchema: {},
       doctorContract: { stateMigrations: params.declarations ?? [action] },
@@ -73,12 +73,12 @@ function makeEnv(root: string) {
   return {
     ...process.env,
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_HOME: root,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
   };
 }
 
@@ -86,14 +86,14 @@ function repairResult(requiredPluginIds: string[], changes: string[] = []) {
   return { changes, completedPluginIds: undefined, requiredPluginIds, warnings: [] };
 }
 
-async function discoverActions(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+async function discoverActions(config: MaxConfig, env: NodeJS.ProcessEnv) {
   return (await prepareLivePluginDoctorStateMigrationInventory({ config, env })).descriptors.map(
     ({ pluginId, id }) => ({ pluginId, id }),
   );
 }
 
 function repair(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   plannedActions: Array<{ pluginId: string; id: string }>,
 ) {
@@ -108,13 +108,13 @@ function repair(
 afterEach(async () => {
   vi.unstubAllEnvs();
   clearPluginDoctorContractRegistryCache();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
 it("repairs a planned bundled owner omitted by a partial index after acquiring fresh maintenance ownership", async () => {
-  const root = await tempDirs.make("aurotrone-doctor-partial-inventory-");
+  const root = await tempDirs.make("max-doctor-partial-inventory-");
   const bundledRoot = path.join(root, "bundled");
   const pluginIds = ["kept-owner", "omitted-owner"];
   for (const pluginId of pluginIds) {
@@ -124,12 +124,12 @@ it("repairs a planned bundled owner omitted by a partial index after acquiring f
       markerPath: path.join(root, "state", `${pluginId}-migrated`),
     });
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
     plugins: { allow: ["kept-owner"] },
   };
   const env = makeEnv(root);
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(config));
   const fullIndex = withPluginCache(createPluginCache(), () =>
     loadInstalledPluginIndex({ config, env }),
   );
@@ -175,7 +175,7 @@ it("repairs a planned bundled owner omitted by a partial index after acquiring f
 });
 
 it("keeps supported discovery and execution order stable when a configured alias is removed", async () => {
-  const root = await tempDirs.make("aurotrone-doctor-order-discovery-");
+  const root = await tempDirs.make("max-doctor-order-discovery-");
   const bundledRoot = path.join(root, "bundled");
   const markerPath = (pluginId: string) => path.join(root, "state", `${pluginId}-migrated`);
   for (const pluginId of ["acpx", "codex"] as const) {
@@ -187,10 +187,10 @@ it("keeps supported discovery and execution order stable when a configured alias
     });
   }
   fs.mkdirSync(path.join(root, "state"), { recursive: true });
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     plugins: { entries: { acpx: { enabled: true }, codex: { enabled: true } } },
   };
-  const aliasConfig: AurotroneConfig = {
+  const aliasConfig: MaxConfig = {
     plugins: {
       ...baseConfig.plugins,
       load: { paths: [path.join(bundledRoot, "codex")] },
@@ -225,7 +225,7 @@ it.each([
 ] as const)(
   "does not silently drop a live post-session action when inventory is %s",
   async (inventory) => {
-    const root = await tempDirs.make("aurotrone-doctor-live-inventory-");
+    const root = await tempDirs.make("max-doctor-live-inventory-");
     const pluginId = "inventory-owner";
     const pluginRoot = path.join(root, pluginId);
     const mutationPath = path.join(root, "migrated");
@@ -248,18 +248,18 @@ it.each([
       change: "migrated session action",
       declarations: inventory === "undeclared-post-action" ? [] : [declaration],
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       plugins: { load: { paths: [pluginRoot] }, entries: { [pluginId]: { enabled: true } } },
     };
     const env = {
       ...makeEnv(root),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       XDG_CACHE_HOME: cacheRoot,
     };
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
-    openAurotroneStateDatabase({ env });
-    closeAurotroneStateDatabaseForTest();
+    fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(cfg));
+    openMaxStateDatabase({ env });
+    closeMaxStateDatabaseForTest();
     clearPluginDoctorContractRegistryCache();
     if (inventory === "staging-unavailable") {
       expect(

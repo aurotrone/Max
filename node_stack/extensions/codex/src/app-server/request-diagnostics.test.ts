@@ -1,9 +1,9 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
-import * as diagnostics from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { runWithDiagnosticTraceContext } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
+import * as diagnostics from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { runWithDiagnosticTraceContext } from "max/plugin-sdk/plugin-test-runtime";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const shared = vi.hoisted(() => ({
@@ -41,7 +41,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   diagnostics.resetDiagnosticEventsForTest();
   vi.spyOn(diagnostics, "areDiagnosticsEnabledForProcess").mockReturnValue(true);
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
+  vi.stubEnv("MAX_TEST_FILE_LOG", "1");
   setLoggerOverride({ level: "warn", consoleLevel: "silent" });
   records = [];
   unsubscribe = diagnostics.onInternalDiagnosticEvent((event) => {

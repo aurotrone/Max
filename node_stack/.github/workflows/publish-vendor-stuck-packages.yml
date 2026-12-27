@@ -33,7 +33,7 @@ jobs:
               npm publish "vendor/npm/${tarball}" --access public
             fi
           }
-          publish_if_missing aurotrone-proc-safe-win32-x64-msvc-0.7.0.tgz @aurotrone/proc-safe-win32-x64-msvc 0.7.0
-          publish_if_missing aurotrone-proxyline-0.4.3.tgz @aurotrone/proxyline 0.4.3
-          publish_if_missing aurotrone-uirouter-0.1.3.tgz @aurotrone/uirouter 0.1.3
+          publish_if_missing max-proc-safe-win32-x64-msvc-0.7.0.tgz @max/proc-safe-win32-x64-msvc 0.7.0
+          publish_if_missing max-proxyline-0.4.3.tgz @max/proxyline 0.4.3
+          publish_if_missing max-uirouter-0.1.3.tgz @max/uirouter 0.1.3
           echo "done"

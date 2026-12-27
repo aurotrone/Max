@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { vi } from "vitest";
-import * as tmpDir from "../../infra/tmp-aurotrone-dir.js";
+import * as tmpDir from "../../infra/tmp-max-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import * as stateContext from "../../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import * as stateContext from "../../state/max-state-worker-context.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 
-const captureStateContext = stateContext.captureAurotroneStateWorkerContext;
+const captureStateContext = stateContext.captureMaxStateWorkerContext;
 
 export function stateDatabase(databasePath: string) {
-  return openAurotroneStateDatabase({ path: databasePath }).db;
+  return openMaxStateDatabase({ path: databasePath }).db;
 }
 
 export function uploadExists(databasePath: string, uploadId: string): boolean {
@@ -42,18 +42,18 @@ export function sha256(bytes: Buffer): string {
 }
 
 export function useSkillUploadStoreLocation(databasePath: string, tempRootDir: string): void {
-  vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((options) =>
+  vi.spyOn(stateContext, "captureMaxStateWorkerContext").mockImplementation((options) =>
     captureStateContext(options ?? { path: databasePath }),
   );
-  vi.spyOn(tmpDir, "resolvePreferredAurotroneTmpDir").mockReturnValue(tempRootDir);
+  vi.spyOn(tmpDir, "resolvePreferredMaxTmpDir").mockReturnValue(tempRootDir);
 }
 
 function observeSkillUploadOperation(
   type: "skillUploads.expired" | "skillUploads.renew",
 ): Promise<void> {
   const settled = createDeferredCore();
-  const runOperation = stateWorker.runAurotroneStateWorkerOperation;
-  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
+  const runOperation = stateWorker.runMaxStateWorkerOperation;
+  vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementation(
     new Proxy(runOperation, {
       apply(target, receiver, [context, operation, options]: Parameters<typeof runOperation>) {
         return Reflect.apply(target, receiver, [

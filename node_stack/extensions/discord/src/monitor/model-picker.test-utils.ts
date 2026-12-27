@@ -2,14 +2,14 @@ import type {
   buildPreparedModelsProviderData,
   ModelsProviderData,
   ModelsRuntimeChoice,
-} from "aurotrone/plugin-sdk/models-provider-runtime";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/models-provider-runtime";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
 
 function createBuiltinRuntimeChoice(): ModelsRuntimeChoice {
   return {
-    id: "aurotrone",
-    label: "Aurotrone Default",
-    description: "Use the built-in Aurotrone runtime.",
+    id: "max",
+    label: "Max Default",
+    description: "Use the built-in Max runtime.",
   };
 }
 

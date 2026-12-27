@@ -52,7 +52,7 @@ async function portOpen(host: string, port: number): Promise<boolean> {
 
 export async function prepareGatewayPairingFixture(temporaryRoot: string) {
   assert.equal(
-    process.env.AUROTRONE_TESTBOX,
+    process.env.MAX_TESTBOX,
     "1",
     "Real SSH pairing proof requires a disposable Testbox",
   );
@@ -101,7 +101,7 @@ export async function prepareGatewayPairingFixture(temporaryRoot: string) {
 const fs = require("node:fs/promises");
 const delay = require("node:timers/promises").setTimeout;
 (async () => {
-  if (process.env.SSH_ORIGINAL_COMMAND !== "sh -lc 'aurotrone node identity --json'") throw new Error("unexpected fixture SSH command");
+  if (process.env.SSH_ORIGINAL_COMMAND !== "sh -lc 'max node identity --json'") throw new Error("unexpected fixture SSH command");
   const { deviceId, publicKey, started, release } = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
   await fs.writeFile(started, "started");
   const deadline = Date.now() + 30000;
@@ -224,7 +224,7 @@ for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(
   };
   try {
     const fixtureIdentity = loadOrCreateDeviceIdentity({
-      env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+      env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
       identityKey: "hot-reload-fixture",
     });
     await stage(fixtureIdentity, false);
@@ -241,7 +241,7 @@ for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(
       "BatchMode=yes",
       "--",
       `${username}@${address}`,
-      "sh -lc 'aurotrone node identity --json'",
+      "sh -lc 'max node identity --json'",
     ]);
     assert.equal(JSON.parse(fixtureProbe.stdout).deviceId, fixtureIdentity.deviceId);
   } catch (error) {
@@ -250,7 +250,7 @@ for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(
   }
   return {
     runtimeEnvPatch: {
-      AUROTRONE_PATH_BOOTSTRAPPED: "1",
+      MAX_PATH_BOOTSTRAPPED: "1",
       PATH: `${bin}${path.delimiter}${process.env.PATH ?? "/usr/bin:/bin"}`,
     },
     close,
@@ -265,7 +265,7 @@ for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(
       const connections: HotReloadConnection[] = [];
       const identity = () =>
         loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+          env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
           identityKey: `hot-reload-${randomUUID()}`,
         });
       const list = () => params.operator.request<PairingList>("device.pair.list", {});

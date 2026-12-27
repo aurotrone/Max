@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { resolveDefaultAgentId } from "../../agents/agent-scope.js";
 import type { AgentMessage } from "../../agents/runtime/index.js";
 import type { SessionManager } from "../../agents/sessions/session-manager.js";
@@ -18,13 +18,13 @@ import type { ModelFallbackNotice } from "../../shared/model-fallback-notice.js"
 import type { PluginNotice } from "../../shared/plugin-notice.js";
 import {
   CRON_DIRECT_DELIVERY_CONTEXT_KIND,
-  AUROTRONE_DELIVERY_MIRROR_MODEL,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+  MAX_DELIVERY_MIRROR_MODEL,
+  MAX_TRANSCRIPT_ARTIFACT_API,
+  MAX_TRANSCRIPT_ARTIFACT_PROVIDER,
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../../shared/transcript-only-max-assistant.js";
 import { rethrowIncognitoSessionError } from "../../state/incognito-session-error.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { parseSqliteSessionFileMarker } from "./legacy-sqlite-marker.js";
 import { resolveDefaultSessionStorePath, resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -152,7 +152,7 @@ function parseAssistantTranscriptText(line: string): LatestAssistantTranscriptTe
     id?: unknown;
     message?: unknown;
   };
-  if (isTranscriptOnlyAurotroneAssistantMessage(message)) {
+  if (isTranscriptOnlyMaxAssistantMessage(message)) {
     return undefined;
   }
   return projectAssistantTranscriptText(message, id);
@@ -281,7 +281,7 @@ type SessionTranscriptAssistantAppendOptions = {
   runId?: string;
   storePath?: string;
   updateMode?: SessionTranscriptUpdateMode;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   beforeMessageWrite?: AssistantBeforeMessageWrite;
   assertCurrent?: () => void;
   onMessageCommitted?: SessionTranscriptTurnPersistOptions["onMessageCommitted"];
@@ -323,19 +323,19 @@ export async function appendAssistantMessageToSessionTranscript(
     expectedWriterRunId: params.expectedWriterRunId || undefined,
     message: {
       ...recordAssistantManagedMediaUrls(
-        { role: "assistant" as const, aurotroneDelivery: { mediaUrls: [] } },
+        { role: "assistant" as const, maxDelivery: { mediaUrls: [] } },
         params.mediaUrls,
       ),
       content,
       ...(displayContent ? { [ASSISTANT_DISPLAY_CONTENT_FIELD]: displayContent } : {}),
-      api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-      provider: AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
-      model: params.command ? "command" : AUROTRONE_DELIVERY_MIRROR_MODEL,
+      api: MAX_TRANSCRIPT_ARTIFACT_API,
+      provider: MAX_TRANSCRIPT_ARTIFACT_PROVIDER,
+      model: params.command ? "command" : MAX_DELIVERY_MIRROR_MODEL,
       usage: makeZeroUsageSnapshot(),
       stopReason: "stop" as const,
       timestamp: Date.now(),
       ...(!params.command && params.deliveryMirror
-        ? { aurotroneDeliveryMirror: params.deliveryMirror }
+        ? { maxDeliveryMirror: params.deliveryMirror }
         : {}),
     },
   });
@@ -461,9 +461,9 @@ async function appendExactAssistantMessageWithSource(
     ...(params.contextFreeCommand
       ? {
           excludeFromContext: true,
-          __aurotrone: {
+          __max: {
             ...asOptionalRecord(
-              "__aurotrone" in params.message ? params.message["__aurotrone"] : undefined,
+              "__max" in params.message ? params.message["__max"] : undefined,
             ),
             contextFreeCommand: true,
           },
@@ -531,7 +531,7 @@ async function appendExactAssistantMessageWithSource(
                 timestamp: Date.now(),
                 idempotencyKey: params.command.idempotencyKey,
                 ...(params.contextFreeCommand
-                  ? { excludeFromContext: true, __aurotrone: { contextFreeCommand: true } }
+                  ? { excludeFromContext: true, __max: { contextFreeCommand: true } }
                   : {}),
               },
               idempotencyLookup: "scan" as const,
@@ -654,8 +654,8 @@ async function appendExactAssistantMessageWithSource(
 
 function isRedundantDeliveryMirror(message: SessionTranscriptAssistantMessage): boolean {
   return (
-    message.provider === AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER &&
-    message.model === AUROTRONE_DELIVERY_MIRROR_MODEL
+    message.provider === MAX_TRANSCRIPT_ARTIFACT_PROVIDER &&
+    message.model === MAX_DELIVERY_MIRROR_MODEL
   );
 }
 

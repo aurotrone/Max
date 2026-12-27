@@ -31,14 +31,14 @@ const passes = Number(values.passes);
 assert(Number.isSafeInteger(passes) && passes > 0);
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_SKIP_CHANNELS: "1",
 });
 if (values["owner-dir"]) {
-  process.env.AUROTRONE_BENCH_PAGE_CACHE_OWNER_DIR = path.resolve(values["owner-dir"]);
+  process.env.MAX_BENCH_PAGE_CACHE_OWNER_DIR = path.resolve(values["owner-dir"]);
   const preload = new URL("./database-page-cache-preload.mjs", import.meta.url).href;
   process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --import=${preload}`;
   await import("./database-page-cache-preload.mjs");
@@ -55,11 +55,11 @@ const [
 ] = await Promise.all([
   import("../../src/gateway/server-startup-session-migration.js"),
   import("../../src/gateway/server-database-page-cache.js"),
-  import("../../src/state/aurotrone-state-db.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
   import("../../src/infra/diagnostic-events.js"),
 ]);
-const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"));
 const reports: string[] = [];
 const log = {
   info: (message: string) => reports.push(message),
@@ -70,7 +70,7 @@ const log = {
 const databases = await prepareGatewayStartupSessions({ cfg: config, log });
 assert(databases.length > 0);
 const paths = [
-  path.join(root, "state", "aurotrone.sqlite"),
+  path.join(root, "state", "max.sqlite"),
   ...databases.map(({ database }) => database.path),
 ].filter(fs.existsSync);
 const sizes = paths.map((pathname) => ({
@@ -272,6 +272,6 @@ try {
   fs.statSync = originalStat;
   syncBuiltinESMExports();
   await broker.close();
-  await agents.closeAurotroneAgentDatabasesAsync(root);
-  await state.closeAurotroneStateDatabaseAsync();
+  await agents.closeMaxAgentDatabasesAsync(root);
+  await state.closeMaxStateDatabaseAsync();
 }

@@ -93,7 +93,7 @@ it("refuses a retained historical owner even when the runtime projects a new def
   );
   const refusal = prepare(injected, "ops");
   await expect(refusal).rejects.toSatisfy(isCronOwnerWriteRefusalError);
-  await expect(refusal).rejects.toThrow("aurotrone doctor --fix");
+  await expect(refusal).rejects.toThrow("max doctor --fix");
 
   injected.loadLegacyCronRepairState.mockResolvedValue(
     state([{ id: "ownerless", agentId: "ops" }, owned]),

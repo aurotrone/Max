@@ -1,5 +1,5 @@
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 export class SqliteSnapshotCleanupError extends Error {}
@@ -27,36 +27,36 @@ export function classifyRetiredSqliteSnapshotRemovalError(
   return error;
 }
 
-export class AurotroneStateOwnershipError extends Error {}
+export class MaxStateOwnershipError extends Error {}
 
-export class AurotroneStateOwnershipMetadataError extends AurotroneStateOwnershipError {
+export class MaxStateOwnershipMetadataError extends MaxStateOwnershipError {
   constructor(
     readonly databasePath: string,
     message: string,
   ) {
     super(
-      `Aurotrone shared state ownership metadata is invalid at ${databasePath}: ${message}. ` +
-        "Repair it with AUROTRONE_SUPERVISOR_MODE=external aurotrone database ownership claim --manager <manager-id>.",
+      `Max shared state ownership metadata is invalid at ${databasePath}: ${message}. ` +
+        "Repair it with MAX_SUPERVISOR_MODE=external max database ownership claim --manager <manager-id>.",
     );
-    this.name = "AurotroneStateOwnershipMetadataError";
+    this.name = "MaxStateOwnershipMetadataError";
   }
 }
 
-export class AurotroneStateExternalOwnershipError extends AurotroneStateOwnershipError {
+export class MaxStateExternalOwnershipError extends MaxStateOwnershipError {
   constructor(
     readonly databasePath: string,
     readonly managerId: string,
   ) {
     super(
-      `Aurotrone shared state database ${databasePath} is externally supervised by ${managerId}. ` +
-        "Use that external supervisor with AUROTRONE_SUPERVISOR_MODE=external for writable operations.",
+      `Max shared state database ${databasePath} is externally supervised by ${managerId}. ` +
+        "Use that external supervisor with MAX_SUPERVISOR_MODE=external for writable operations.",
     );
-    this.name = "AurotroneStateExternalOwnershipError";
+    this.name = "MaxStateExternalOwnershipError";
   }
 }
 
 export const SqliteCoordinatorError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteCoordinatorError"),
+  Symbol.for("max.sqliteCoordinatorError"),
   () =>
     class CoordinatorError extends Error {
       constructor(

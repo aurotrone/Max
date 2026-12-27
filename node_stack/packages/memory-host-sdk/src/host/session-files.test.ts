@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { markInboundContextLabel } from "../../../../src/auto-reply/reply/inbound-context-marker.js";
 import { encodeSessionArchiveContent } from "../../../../src/config/sessions/archive-compression.js";
@@ -33,8 +33,8 @@ let tmpDir: string;
 
 beforeEach(() => {
   tmpDir = tempDirs.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tmpDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", process.env.AUROTRONE_CONFIG_PATH);
+  vi.stubEnv("MAX_STATE_DIR", tmpDir);
+  vi.stubEnv("MAX_CONFIG_PATH", process.env.MAX_CONFIG_PATH);
   clearRuntimeConfigSnapshot();
 });
 
@@ -213,10 +213,10 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
     const sessionsDir = sessionDirectory("custom-sessions");
     const sessionFile = path.join(sessionsDir, "custom-thread.jsonl");
     const storePath = path.join(sessionsDir, "sessions.json");
-    const configPath = path.join(tmpDir, "aurotrone.json");
+    const configPath = path.join(tmpDir, "max.json");
     fsSync.writeFileSync(sessionFile, "");
     fsSync.writeFileSync(configPath, JSON.stringify({ session: { store: storePath } }));
-    Reflect.set(process.env, "AUROTRONE_CONFIG_PATH", configPath);
+    Reflect.set(process.env, "MAX_CONFIG_PATH", configPath);
     clearRuntimeConfigSnapshot();
     await captureRuntimeConfigAsyncReader()();
     await upsertSessionEntryCore(
@@ -255,7 +255,7 @@ describe("buildSessionEntry", () => {
       message: {
         role: index % 2 ? "assistant" : "user",
         content: `sample-${index} café 🦞 ordinary text. `.repeat(32).slice(0, 1024),
-        __aurotrone: { senderIsOwner: true },
+        __max: { senderIsOwner: true },
       },
     }));
     const filePath = writeRecords("hash-contract.jsonl", records);
@@ -407,16 +407,16 @@ describe("buildSessionEntry", () => {
     {
       kind: "output-file footer",
       notice:
-        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars:\nSYNTHETIC-SECRET\n\nFull output: /tmp/aurotrone/exec-abcd1234.log",
+        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars:\nSYNTHETIC-SECRET\n\nFull output: /tmp/max/exec-abcd1234.log",
       exported:
-        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars: SYNTHETIC-SECRET Full output: /tmp/aurotrone/exec-abcd1234.log",
+        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars: SYNTHETIC-SECRET Full output: /tmp/max/exec-abcd1234.log",
     },
     {
       kind: "lost-process notice",
       notice:
-        "Exec failed (abcd1234, code null, 3ms):\nThis background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again.\n\nFull output: /tmp/aurotrone/exec-abcd1234.log",
+        "Exec failed (abcd1234, code null, 3ms):\nThis background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again.\n\nFull output: /tmp/max/exec-abcd1234.log",
       exported:
-        "Exec failed (abcd1234, code null, 3ms): This background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again. Full output: /tmp/aurotrone/exec-abcd1234.log",
+        "Exec failed (abcd1234, code null, 3ms): This background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again. Full output: /tmp/max/exec-abcd1234.log",
     },
   ])(
     "excludes exec $kind from memory but preserves authored text",

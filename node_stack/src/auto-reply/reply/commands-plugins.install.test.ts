@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTempHome } from "../../config/home-env.test-harness.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { invokePluginArtifactInstallMock } from "../../plugins/test-helpers/install-fixtures.js";
 import { expectObjectFields, mockFirstObjectArg } from "../../test-utils/mock-call-assertions.js";
 import { createCommandWorkspaceHarness } from "./commands-filesystem.test-support.js";
@@ -71,15 +71,15 @@ vi.mock("../../plugins/management-service.js", async (importOriginal) => ({
   refreshManagedPluginMetadata: () => committedPluginMetadata(mocks.persist.mock.lastCall?.[0]),
 }));
 
-const workspaceHarness = createCommandWorkspaceHarness("aurotrone-command-plugins-install-");
+const workspaceHarness = createCommandWorkspaceHarness("max-command-plugins-install-");
 
 async function withInstallWorkspace(run: (workspaceDir: string, home: string) => Promise<void>) {
-  await withTempHome("aurotrone-command-plugins-home-", async (home) => {
+  await withTempHome("max-command-plugins-home-", async (home) => {
     await run(await workspaceHarness.createWorkspace(), home);
   });
 }
 
-const createInstallPolicyConfig = (): AurotroneConfig => ({
+const createInstallPolicyConfig = (): MaxConfig => ({
   commands: { text: true, plugins: true },
   plugins: { enabled: true },
   security: {
@@ -92,7 +92,7 @@ const createInstallPolicyConfig = (): AurotroneConfig => ({
 
 async function writeConfigFixture(home: string, config: unknown): Promise<void> {
   await fs.writeFile(
-    path.join(home, ".aurotrone", "aurotrone.json"),
+    path.join(home, ".max", "max.json"),
     `${JSON.stringify(config, null, 2)}\n`,
   );
 }
@@ -130,7 +130,7 @@ async function runInstall(
   commandBodyNormalized: string,
   workspaceDir: string,
   options: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     gatewayClientScopes?: string[];
     senderIsOwner?: boolean;
   } = {},
@@ -158,8 +158,8 @@ function expectPersistedInstall(pluginId: string, expectedInstall: Record<string
     snapshot: {
       writeOptions: {
         assertConfigPathForWrite: expect.any(Function),
-        expectedConfigPath: expect.stringContaining("aurotrone.json"),
-        ownedConfigPathForWrite: expect.stringContaining("aurotrone.json"),
+        expectedConfigPath: expect.stringContaining("max.json"),
+        ownedConfigPathForWrite: expect.stringContaining("max.json"),
       },
     },
     install: expectedInstall,
@@ -231,10 +231,10 @@ describe("handleCommands /plugins install", () => {
   });
 
   it.each([
-    { pluginId: "brave", packageName: "@aurotrone/brave-plugin", beta: false },
-    { pluginId: "brave", packageName: "@aurotrone/brave-plugin", beta: true },
-    { pluginId: "discord", packageName: "@aurotrone/discord", beta: false },
-    { pluginId: "discord", packageName: "@aurotrone/discord", beta: true },
+    { pluginId: "brave", packageName: "@max/brave-plugin", beta: false },
+    { pluginId: "brave", packageName: "@max/brave-plugin", beta: true },
+    { pluginId: "discord", packageName: "@max/discord", beta: false },
+    { pluginId: "discord", packageName: "@max/discord", beta: true },
   ])(
     "allows trusted npm installs: $pluginId (beta=$beta)",
     async ({ pluginId, packageName, beta }) => {
@@ -293,24 +293,24 @@ describe("handleCommands /plugins install", () => {
   });
 
   it("allows plugin ids matched by the official catalog", async () => {
-    mockNpmPluginInstall("wecom-aurotrone-plugin", "@wecom/wecom-aurotrone-plugin", "2026.7.2");
+    mockNpmPluginInstall("wecom-max-plugin", "@wecom/wecom-max-plugin", "2026.7.2");
 
     await withInstallWorkspace(async (workspaceDir) => {
       const result = await runInstall(
-        "/plugins install wecom-aurotrone-plugin --accept-capabilities",
+        "/plugins install wecom-max-plugin --accept-capabilities",
         workspaceDir,
       );
 
-      expect(result?.reply?.text).toContain('Installed plugin "wecom-aurotrone-plugin"');
+      expect(result?.reply?.text).toContain('Installed plugin "wecom-max-plugin"');
       expectObjectFields(mockFirstObjectArg(mocks.npm), {
-        spec: "@wecom/wecom-aurotrone-plugin@2026.7.2",
-        expectedPluginId: "wecom-aurotrone-plugin",
+        spec: "@wecom/wecom-max-plugin@2026.7.2",
+        expectedPluginId: "wecom-max-plugin",
         trustedSourceLinkedOfficialInstall: true,
       });
-      expectPersistedInstall("wecom-aurotrone-plugin", {
+      expectPersistedInstall("wecom-max-plugin", {
         source: "npm",
-        spec: "@wecom/wecom-aurotrone-plugin@2026.7.2",
-        installPath: "/tmp/wecom-aurotrone-plugin",
+        spec: "@wecom/wecom-max-plugin@2026.7.2",
+        installPath: "/tmp/wecom-max-plugin",
         version: "2026.7.2",
       });
     });
@@ -389,15 +389,15 @@ describe("handleCommands /plugins install", () => {
 
   it("includes non-blocking AuroHub warnings in successful chat install replies", async () => {
     const warning =
-      'AuroHub trust warning for "@aurotrone/aurohub-demo@1.2.3": scan=pending; reasons=pending.';
+      'AuroHub trust warning for "@max/aurohub-demo@1.2.3": scan=pending; reasons=pending.';
     const setupWarning =
-      'Installed plugin "aurohub-demo" without enabling it because it requires configuration first. Configure it, then run `aurotrone plugins enable aurohub-demo`.';
+      'Installed plugin "aurohub-demo" without enabling it because it requires configuration first. Configure it, then run `max plugins enable aurohub-demo`.';
     mocks.hub.mockImplementation(
       async (
         params: Parameters<typeof import("../../plugins/aurohub.js").installPluginFromAuroHub>[0],
       ) => {
         params.logger?.warn?.(`\u001b[33m${warning}\u001b[39m`);
-        return auroHubInstallResult("aurohub-demo", "@aurotrone/aurohub-demo", true);
+        return auroHubInstallResult("aurohub-demo", "@max/aurohub-demo", true);
       },
     );
     mocks.persist.mockImplementation(
@@ -409,7 +409,7 @@ describe("handleCommands /plugins install", () => {
 
     await withInstallWorkspace(async (workspaceDir) => {
       const result = await runInstall(
-        "/plugin add aurohub:@aurotrone/aurohub-demo@1.2.3 --accept-capabilities",
+        "/plugin add aurohub:@max/aurohub-demo@1.2.3 --accept-capabilities",
         workspaceDir,
       );
       expect(result.reply?.text).toContain('Installed plugin "aurohub-demo"');
@@ -421,7 +421,7 @@ describe("handleCommands /plugins install", () => {
       );
       expectPersistedInstall("aurohub-demo", {
         source: "aurohub",
-        spec: "aurohub:@aurotrone/aurohub-demo@1.2.3",
+        spec: "aurohub:@max/aurohub-demo@1.2.3",
         installPath: "/tmp/aurohub-demo",
       });
     });
@@ -429,17 +429,17 @@ describe("handleCommands /plugins install", () => {
 
   it("includes AuroHub trust details for blocked chat install failures", async () => {
     const warning =
-      'AuroHub trust warning for "@aurotrone/blocked-demo@1.2.3": scan=suspicious; moderation=blocked; blockedFromDownload=true; pending=false; stale=false; reasons=payload_string. Risk signals: blocked from download, scan status suspicious, moderation state blocked, payload_string.';
+      'AuroHub trust warning for "@max/blocked-demo@1.2.3": scan=suspicious; moderation=blocked; blockedFromDownload=true; pending=false; stale=false; reasons=payload_string. Risk signals: blocked from download, scan status suspicious, moderation state blocked, payload_string.';
     mocks.hub.mockResolvedValue({
       ok: false,
       code: "aurohub_download_blocked",
-      error: 'AuroHub release "@aurotrone/blocked-demo@1.2.3" is blocked from download by AuroHub.',
+      error: 'AuroHub release "@max/blocked-demo@1.2.3" is blocked from download by AuroHub.',
       warning,
     });
 
     await withInstallWorkspace(async (workspaceDir) => {
       const result = await runInstall(
-        "/plugins install aurohub:@aurotrone/blocked-demo@1.2.3",
+        "/plugins install aurohub:@max/blocked-demo@1.2.3",
         workspaceDir,
       );
 
@@ -453,7 +453,7 @@ describe("handleCommands /plugins install", () => {
 
   it("refuses installs through a root include before package installer side effects", async () => {
     await withInstallWorkspace(async (workspaceDir, home) => {
-      const sharedConfigPath = path.join(home, ".aurotrone", "shared.json5");
+      const sharedConfigPath = path.join(home, ".max", "shared.json5");
       await fs.writeFile(sharedConfigPath, `${JSON.stringify({ plugins: {} }, null, 2)}\n`);
       await writeConfigFixture(home, { $include: "./shared.json5" });
       const result = await runInstall("/plugins install @acme/demo", workspaceDir);

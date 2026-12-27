@@ -58,7 +58,7 @@ How it maps:
   a candidate. Select an authorized candidate explicitly, discover its profiles, then
   verify fresh tabs and a snapshot of the intended account before acting.
 - `browser` accepts:
-  - `profile` to choose a named browser profile (aurotrone, chrome, or remote CDP).
+  - `profile` to choose a named browser profile (max, chrome, or remote CDP).
   - `target` (`sandbox` | `host` | `node`) to select where the browser lives.
   - Omit `target` and `node` to use configured routing. When a sandbox browser bridge is available, managed profiles use it. Without a sandbox bridge, an enabled `gateway.nodes.browser.node` pin selects that node, including in manual routing mode; an unavailable pinned node fails rather than switching to the host.
   - Without a pin, automatic routing prefers an available host browser and can select a single connected browser node when node routing is available. Manual routing without a pin and disabled node routing use the host. Standalone runs use the host unless a Gateway or node route is selected; see [Remote and hosted browsers](/tools/browser/remote#node-browser-proxy-zero-config-default).

@@ -1,4 +1,4 @@
-import { definePage } from "@aurotrone/uirouter";
+import { definePage } from "@max/uirouter";
 import {
   pluginTabRefFromSearch,
   pluginTabKey,

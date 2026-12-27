@@ -14,11 +14,11 @@ import { readTranscriptEventMessage } from "../../config/sessions/session-access
 import { chatRef } from "../../sessions/chat-ref.js";
 import * as confirmedVisibleMessage from "../../sessions/confirmed-visible-message.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { recoverPendingDeliveries } from "./delivery-queue-recovery.js";
 import {
   enqueueDeliveryOnce,
@@ -40,8 +40,8 @@ vi.mock("./channel-resolution.js", () => ({
 }));
 
 async function closeConversationAgentDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 }
 function expectMockMessageContaining(mock: { mock: { calls: unknown[][] } }, expected: string) {
   expect(mock.mock.calls.map((call) => String(call[0])).join("\n")).toContain(expected);
@@ -102,7 +102,7 @@ describe("delivery-queue confirmed transcript recovery", () => {
   ] as const)(
     "recovers %s transcript with original subset identity (previously committed: %s)",
     async (state, previouslyCommitted) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      await withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const id = `transcript-recovery-${state}`;
         const payload = { text: "Accepted normalized result" };
         const scope = await createConversationRecoveryFixture(
@@ -257,7 +257,7 @@ describe("delivery-queue confirmed transcript recovery", () => {
             ? [
                 expect.objectContaining({
                   role: "assistant",
-                  provider: "aurotrone",
+                  provider: "max",
                   model: "automation-result",
                   content: [{ type: "text", text: payload.text }],
                 }),

@@ -1,10 +1,10 @@
 import { probeSqlite, isSqliteWalResetSafeVersion } from "./node-sqlite-capabilities.mjs";
-import { isSupportedAurotroneNodeVersion, SUPPORTED_NODE_VERSION_RANGE } from "./node-version.mjs";
+import { isSupportedMaxNodeVersion, SUPPORTED_NODE_VERSION_RANGE } from "./node-version.mjs";
 
 export { isSqliteWalResetSafeVersion };
 
 // The launcher and bundled runtime chunks share one process-local admission result.
-const capabilityCacheKey = Symbol.for("aurotrone.sqliteCapabilities");
+const capabilityCacheKey = Symbol.for("max.sqliteCapabilities");
 function unavailableSqliteCapabilities(error) {
   return {
     available: false,
@@ -50,8 +50,8 @@ export function nodeRuntimeFailure(version, probe) {
     return `${label}: SQLite ${probe.version ?? "unknown"} is not WAL-reset-safe; use SQLite 3.51.3+, 3.50.7+, or 3.44.6+ on its patched release line.`;
   }
   // Keep incompatible Node release lines excluded even when a vendor binding passes.
-  if (!isSupportedAurotroneNodeVersion(version)) {
-    return `${label}: aurotrone requires Node ${SUPPORTED_NODE_VERSION_RANGE.replace(" || ", ", or ")}.`;
+  if (!isSupportedMaxNodeVersion(version)) {
+    return `${label}: max requires Node ${SUPPORTED_NODE_VERSION_RANGE.replace(" || ", ", or ")}.`;
   }
   return null;
 }

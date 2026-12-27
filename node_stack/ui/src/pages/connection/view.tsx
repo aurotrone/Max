@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import type { JSX } from "@solidjs/web";
 import {
   Errored,
@@ -115,7 +115,7 @@ function PingMetric(props: { name: string; value: number | undefined }) {
 function Ping(props: ConnectionProps) {
   return (
     <div class="connection-metric connection-ping">
-      <aurotrone-sparkline
+      <max-sparkline
         class="gateway-vital connection-ping__trend"
         prop:label={t("connection.ping.latest")}
         prop:samples={props.pingSamples}

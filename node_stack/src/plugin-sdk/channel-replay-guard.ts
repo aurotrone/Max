@@ -1,4 +1,4 @@
-import { normalizeUniqueSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type {
   ClaimableDedupe,
   ClaimableDedupeOptions,

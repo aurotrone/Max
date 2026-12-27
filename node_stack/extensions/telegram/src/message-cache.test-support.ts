@@ -1,11 +1,11 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach } from "vitest";
 import {
   TELEGRAM_MESSAGE_CACHE_PERSISTENT_MAX_MESSAGES as maxEntries,
@@ -23,7 +23,7 @@ export function photo(file_id: string) {
 }
 
 export function useMessageCacheFixture(prefix: string, interruptRetained = false) {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   const fixture = {
     beforeCompare: undefined as ((key: string) => Promise<void>) | undefined,
     beforeMove: undefined as (() => Promise<void>) | undefined,
@@ -37,7 +37,7 @@ export function useMessageCacheFixture(prefix: string, interruptRetained = false
     },
   };
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix, layout: "state-only" });
+    state = await createMaxTestState({ prefix, layout: "state-only" });
     fixture.beforeCompare = fixture.beforeMove = fixture.afterMove = undefined;
     const openKeyedStore: TelegramRuntime["state"]["openKeyedStoreV2"] = <T>(
       options: Parameters<TelegramRuntime["state"]["openKeyedStore"]>[0],

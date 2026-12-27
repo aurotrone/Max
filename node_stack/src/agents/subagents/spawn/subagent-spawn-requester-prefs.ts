@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { CyberAccessProgram } from "../../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { FastMode } from "../../../shared/fast-mode.js";
 import { DEFAULT_PROVIDER } from "../../defaults.js";
 import { resolveFastModeState } from "../../fast-mode.js";
@@ -18,7 +18,7 @@ import {
 import { resolveSessionSpeedModelRef } from "../../session-model-ref.js";
 
 type RequesterPreferencesContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterAgentId?: string;
   requesterEntry: SessionEntry | undefined;
 };

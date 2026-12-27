@@ -1,5 +1,5 @@
-import { supportsOpenAITemperature } from "@aurotrone/ai/internal/openai";
-import { adjustMaxTokensForThinking } from "@aurotrone/ai/internal/shared";
+import { supportsOpenAITemperature } from "@max/ai/internal/openai";
+import { adjustMaxTokensForThinking } from "@max/ai/internal/shared";
 import type { ThinkLevel } from "../auto-reply/thinking.js";
 import type { Model } from "../llm/types.js";
 import { assertProviderAuthAuthority } from "../plugins/provider-auth-authority.js";
@@ -59,7 +59,7 @@ export function resolveIsolatedStreamParams(
 export function prepareIsolatedHostAuthorization<
   T extends Pick<AgentHarnessIsolatedCompletionParams, "model" | "auth">,
 >(harness: Pick<AgentHarness, "id">, authorization: T): T {
-  if (harness.id === "aurotrone") {
+  if (harness.id === "max") {
     return authorization;
   }
   const boundary = "plugin harness isolated completion handoff";

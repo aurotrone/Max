@@ -1,27 +1,27 @@
-import { formatReasoningMessage, resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
+import { formatReasoningMessage, resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
+import { logTypingFailure } from "max/plugin-sdk/channel-feedback";
 import {
   isChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createChannelMessageReplyPipeline,
   formatChannelProgressDraftLineForEntry,
   resolveChannelPreviewStreamMode,
   resolveChannelStreamingBlockEnabled,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { toStringifiedError as toFeishuError } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { toStringifiedError as toFeishuError } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
 import {
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
   resolveTextChunksWithFallback,
-} from "aurotrone/plugin-sdk/reply-payload";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { stripReasoningTagsFromText } from "aurotrone/plugin-sdk/text-chunking";
-import type { AurotroneConfig, OutboundIdentity, ReplyPayload, RuntimeEnv } from "../runtime-api.js";
+} from "max/plugin-sdk/reply-payload";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { stripReasoningTagsFromText } from "max/plugin-sdk/text-chunking";
+import type { MaxConfig, OutboundIdentity, ReplyPayload, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { resolveConfiguredHttpTimeoutMs } from "./client-timeout.js";
 import { createFeishuClient } from "./client.js";
@@ -120,7 +120,7 @@ function normalizeEpochMs(timestamp: number | undefined): number | undefined {
 }
 
 type CreateFeishuReplyDispatcherParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   runtime: RuntimeEnv;
   chatId: string;

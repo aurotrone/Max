@@ -5,8 +5,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveCommandAuthorization } from "../auto-reply/command-auth.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { resolveProactiveDeliveryTargetWithSessionRoute } from "../infra/outbound/targets.js";
 import {
@@ -34,14 +34,14 @@ const registry = createTestRegistry([
 ]);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const heartbeat = (cfg: AurotroneConfig) =>
+const heartbeat = (cfg: MaxConfig) =>
   resolveProactiveDeliveryTargetWithSessionRoute({ cfg, agentId: "main" });
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 const owner = "100000000000000001";
 const typedOwner = `discord:user:${owner}`;
 const bareOwner = `discord:${owner}`;
 const directRoute = { channel: "discord", to: `user:${owner}`, chatType: "direct" };
-function config(ownerEntry = typedOwner, plugins?: AurotroneConfig["plugins"]): AurotroneConfig {
+function config(ownerEntry = typedOwner, plugins?: MaxConfig["plugins"]): MaxConfig {
   return {
     agents: { entries: { main: {} } },
     channels: { discord: { token: "test-token" } },
@@ -49,14 +49,14 @@ function config(ownerEntry = typedOwner, plugins?: AurotroneConfig["plugins"]): 
     ...(plugins ? { plugins } : {}),
   };
 }
-const recover = (cfg: AurotroneConfig, file: string) =>
+const recover = (cfg: MaxConfig, file: string) =>
   recoverCommandOwnerTargetKinds({ config: cfg, snapshot: { path: file, parsed: cfg } });
 
 it.each([false, true])("Doctor reports or repairs a stripped owner (history: %s)", (history) =>
   withDoctorConfigPreflightHome(async (home) => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const cfg = config(bareOwner, { enabled: false });
-    const configPath = await writeAurotroneConfig(home, cfg);
+    const configPath = await writeMaxConfig(home, cfg);
     if (history) {
       await writeJson(`${configPath}.bak`, cfg);
       await writeJson(`${configPath}.bak.1`, config());
@@ -89,13 +89,13 @@ it("recovers an installed channel's owner kind without a runtime registry", asyn
   await writeJson(path.join(pluginDir, "package.json"), {
     name: "@fixture/discord-owner",
     version: "1.0.0",
-    aurotrone: {
+    max: {
       extensions: ["./index.cjs"],
       setupEntry: "./setup-entry.cjs",
       channel: { id: "discord" },
     },
   });
-  await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+  await writeJson(path.join(pluginDir, "max.plugin.json"), {
     id: "discord",
     channels: ["discord"],
     configSchema: { type: "object", properties: {} },
@@ -108,10 +108,10 @@ it("recovers an installed channel's owner kind without a runtime registry", asyn
   }
   vi.stubGlobal("__doctorOwnerSetup", discordSetupPlugin);
   const cfg = config(bareOwner, { allow: ["discord"], load: { paths: [pluginDir] } });
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   await writeJson(`${configPath}.bak`, config());
   setActivePluginRegistry(createTestRegistry());
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   const result = recover(cfg, configPath);
   expect(result.config.commands?.ownerAllowFrom).toEqual([typedOwner]);
   expect(result.warnings).toEqual([]);
@@ -125,7 +125,7 @@ it.each([
 ])("does not search past %s history to guess an owner kind", async (_history, raw) => {
   const home = tempDirs.make("doctor-owner-history-");
   const cfg = config(bareOwner, { enabled: false });
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   await writeJson(`${configPath}.bak.1`, config());
   if (raw === undefined) {
     await fs.symlink(`${configPath}.bak.1`, `${configPath}.bak`);

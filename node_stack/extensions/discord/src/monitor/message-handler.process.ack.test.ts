@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import { DEFAULT_EMOJIS } from "aurotrone/plugin-sdk/channel-feedback";
-import { resolveGroupThreadMentionFacts } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as pt from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as replyTesting from "aurotrone/plugin-sdk/reply-payload-testing";
-import * as replyRuntime from "aurotrone/plugin-sdk/reply-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { DEFAULT_EMOJIS } from "max/plugin-sdk/channel-feedback";
+import { resolveGroupThreadMentionFacts } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as pt from "max/plugin-sdk/plugin-test-runtime";
+import * as replyTesting from "max/plugin-sdk/reply-payload-testing";
+import * as replyRuntime from "max/plugin-sdk/reply-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { trackAddedDiscordReaction } from "../internal/reaction-tracking.js";
 import * as h from "./message-handler.process.test-harness.js";
@@ -28,11 +28,11 @@ const route = h.BASE_CHANNEL_ROUTE;
 const runAutomatic = async (
   overrides: Parameters<typeof h.createAutomaticSourceDeliveryContext>[0] = {},
 ) => h.runProcessDiscordMessage(await h.createAutomaticSourceDeliveryContext(overrides));
-const session = { store: "/tmp/aurotrone-discord-process-test-sessions.json" };
+const session = { store: "/tmp/max-discord-process-test-sessions.json" };
 const messageToolConfig = {
   messages: { groupChat: { visibleReplies: "message_tool" } },
   session,
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 const quotedBotBody = "Earlier bot reply";
 const dispatchCtx = () => requireRecord(h.getLastDispatchCtx(), "dispatch context");
 const expectCtx = (fields: Record<string, unknown>) => expectRecordFields(dispatchCtx(), fields);
@@ -432,7 +432,7 @@ it.each([true, false])("keeps command provenance (audio=%s)", async (audio) => {
   const fetch = vi.fn(async () => {
     throw new Error("prepared media must not be fetched again");
   });
-  const media = { path: "/tmp/aurotrone-discord-test/voice.ogg", contentType: "audio/ogg" };
+  const media = { path: "/tmp/max-discord-test/voice.ogg", contentType: "audio/ogg" };
   const text = audio ? "" : "/status";
   await runBase({
     baseText: text,
@@ -474,7 +474,7 @@ it.each([true, false])("keeps command provenance (audio=%s)", async (audio) => {
 
 it.each([
   ["voice-note", "dm-1", "hello voice", true, undefined],
-  ["thread", "t-1", "hey aurotrone", true, "t-1"],
+  ["thread", "t-1", "hey max", true, "t-1"],
   ["disabled", "c1", "hello dm", false, undefined],
 ] as const)(
   "sends deferred preflight audio echo once before dispatch (%s)",
@@ -503,9 +503,9 @@ it.each([
       events.push("dispatch");
       return h.createNoQueuedDispatchResult();
     });
-    const voice = { path: "/tmp/aurotrone-discord-test/voice.ogg", kind: "audio" as const };
+    const voice = { path: "/tmp/max-discord-test/voice.ogg", kind: "audio" as const };
     const preparedMedia = isVoice
-      ? [{ path: "/tmp/aurotrone-discord-test/pic.png", contentType: "image/png" }, voice]
+      ? [{ path: "/tmp/max-discord-test/pic.png", contentType: "image/png" }, voice]
       : [voice];
     const voiceAtt = { ...attachment("voice.ogg", "application/ogg", "audio"), waveform: "AAAA" };
     await runBase({
@@ -635,7 +635,7 @@ it.each([false, true])("binds group-thread delivery (warning=%s)", async (warnin
   const entries = Object.fromEntries(
     ["main", "alice", "bob"].map((id) => [id, { workspace: workspace(id) }]),
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { ownership: "explicit", entries },
     broadcast: { "discord:c1": agents },
   };
@@ -659,7 +659,7 @@ it.each([false, true])("binds group-thread delivery (warning=%s)", async (warnin
       text: "Review this attachment.",
     }),
   });
-  const actual = await vi.importActual<typeof replyRuntime>("aurotrone/plugin-sdk/reply-runtime");
+  const actual = await vi.importActual<typeof replyRuntime>("max/plugin-sdk/reply-runtime");
   const errors = vi.spyOn(ctx.runtime, "error");
   const participantRuns: string[] = [];
   h.dispatchBufferedReplyForTest.mockImplementationOnce((params) =>

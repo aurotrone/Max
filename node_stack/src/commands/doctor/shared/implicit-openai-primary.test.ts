@@ -3,11 +3,11 @@ import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.
 import { resolveAgentDir } from "../../../agents/agent-scope.js";
 import { upsertAuthProfileAsync } from "../../../agents/auth-profiles/profiles.js";
 import * as authStoreRuntime from "../../../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { SqliteSnapshotCleanupError } from "../../../infra/sqlite-lifecycle-errors.js";
 import { preserveImplicitOpenAIPrimary } from "./implicit-openai-primary.js";
 
-type ProviderRow = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+type ProviderRow = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
 
 function row(...ids: string[]): ProviderRow {
   return {
@@ -30,12 +30,12 @@ const OPENAI_KEY = { OPENAI_API_KEY: "sk-test" };
 describe("preserveImplicitOpenAIPrimary", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-  function run(cfg: AurotroneConfig, credentials: Record<string, string> = {}) {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-implicit-primary-"), ...credentials };
+  function run(cfg: MaxConfig, credentials: Record<string, string> = {}) {
+    const env = { MAX_STATE_DIR: tempDirs.make("max-implicit-primary-"), ...credentials };
     return preserveImplicitOpenAIPrimary(cfg, { env });
   }
 
-  it.each<[string, AurotroneConfig, string]>([
+  it.each<[string, MaxConfig, string]>([
     [
       "the OpenAI default with OpenAI credentials",
       { meta: LEGACY_META, agents: { defaults: { model: { fallbacks: ["other/backup"] } } } },
@@ -65,10 +65,10 @@ describe("preserveImplicitOpenAIPrimary", () => {
   });
 
   it("preserves the default when a later agent has its own OpenAI credentials", async () => {
-    const stateDir = tempDirs.make("aurotrone-implicit-primary-agents-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    const cfg: AurotroneConfig = { meta: LEGACY_META, agents: { entries: { a: {}, b: {} } } };
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = tempDirs.make("max-implicit-primary-agents-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    const cfg: MaxConfig = { meta: LEGACY_META, agents: { entries: { a: {}, b: {} } } };
+    const env = { MAX_STATE_DIR: stateDir };
     await upsertAuthProfileAsync({
       profileId: "openai:b",
       credential: { type: "api_key", provider: "openai", key: "sk-test" },
@@ -88,7 +88,7 @@ describe("preserveImplicitOpenAIPrimary", () => {
     using reads = vi
       .spyOn(authStoreRuntime, "loadAuthProfileStoreForSecretsRuntimeAsync")
       .mockRejectedValue(failure);
-    const cfg: AurotroneConfig = { meta: LEGACY_META };
+    const cfg: MaxConfig = { meta: LEGACY_META };
     const result = run(cfg);
     if (cleanup) {
       await expect(result).rejects.toBe(failure);
@@ -98,7 +98,7 @@ describe("preserveImplicitOpenAIPrimary", () => {
     expect(reads).toHaveBeenCalledOnce();
   });
 
-  it.each<[string, AurotroneConfig, Record<string, string>]>([
+  it.each<[string, MaxConfig, Record<string, string>]>([
     ["no OpenAI credentials", { meta: LEGACY_META }, {}],
     [
       "a config written by a newer release",

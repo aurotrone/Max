@@ -1,4 +1,4 @@
-import type { ProviderCatalogOutcome } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ProviderCatalogOutcome } from "max/plugin-sdk/provider-catalog-shared";
 import { OPENAI_API_BASE_URL, resolveOpenAICodexModelsEndpoint } from "./base-url.js";
 import { readCodexModelRows } from "./codex-model-rows.js";
 import {
@@ -9,9 +9,9 @@ import {
 export async function discoverOpenAIPlatformModelCapabilities(params: {
   apiKey: string;
 }): Promise<Pick<ProviderCatalogOutcome, "modelAccessPrograms" | "modelServiceTiers"> | undefined> {
-  const { getCachedLiveCatalogValue } = await import("aurotrone/plugin-sdk/provider-catalog-shared");
+  const { getCachedLiveCatalogValue } = await import("max/plugin-sdk/provider-catalog-shared");
   const { fetchLiveProviderModelRows } =
-    await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
+    await import("max/plugin-sdk/provider-catalog-live-runtime");
   try {
     const endpoint = await resolveOpenAICodexModelsEndpoint();
     return await getCachedLiveCatalogValue({
@@ -30,11 +30,11 @@ export async function discoverOpenAIPlatformModelCapabilities(params: {
         return {
           modelAccessPrograms: readOpenAIModelAccessPrograms(rows, {
             ...route,
-            runtimeIds: ["aurotrone", "codex"],
+            runtimeIds: ["max", "codex"],
           }),
           modelServiceTiers: readOpenAIModelServiceTiers(rows, {
             ...route,
-            runtimeIds: ["aurotrone"],
+            runtimeIds: ["max"],
           }),
         };
       },

@@ -19,16 +19,16 @@ afterEach(() => {
 
 describe("setup provider workspace trust", () => {
   it.each([false, true])("imports workspace providers only with explicit trust (%s)", (trusted) => {
-    const root = makeTrackedTempDir("aurotrone-provider-setup-trust", tempDirs);
+    const root = makeTrackedTempDir("max-provider-setup-trust", tempDirs);
     const workspaceDir = path.join(root, "workspace");
     const stateDir = path.join(root, "state");
     const markerDir = path.join(root, "markers");
     const pluginId = "setup-provider";
-    const pluginRoot = path.join(workspaceDir, ".aurotrone", "extensions", pluginId);
+    const pluginRoot = path.join(workspaceDir, ".max", "extensions", pluginId);
     for (const dir of [pluginRoot, stateDir, markerDir]) {
       mkdirSafeDir(dir);
     }
-    writeFixtureJson(pluginRoot, "aurotrone.plugin.json", {
+    writeFixtureJson(pluginRoot, "max.plugin.json", {
       id: pluginId,
       name: "Setup Trust Provider",
       description: "Test workspace provider plugin",
@@ -52,9 +52,9 @@ module.exports = {
 };`,
     );
     const env: NodeJS.ProcessEnv = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
     };
     const expected = { id: "setup", label: "Setup Trust Provider", auth: [], pluginId, pluginRoot };
     withEnv(env, () => {

@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { extractErrorCode, formatErrorMessageWithCode, hasErrnoCode } from "../infra/errors.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
 import { resolveCompatibilityHostVersion } from "../version.js";
 import { normalizePluginId } from "./config-state.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
-import type { AurotronePackageManifest } from "./manifest.js";
+import type { MaxPackageManifest } from "./manifest.js";
 import { resolvePackagePluginApiRange, satisfiesPluginApiRange } from "./package-compat.js";
 import {
   pluginCacheExistsSync,
@@ -23,7 +23,7 @@ const CONFIGURED_PLUGIN_PATH_INSPECTION_FAILED = "configured-plugin-path-inspect
 export function shouldSkipIncompatiblePackagePluginApi(params: {
   inspectingPreviousArtifact?: boolean;
   origin: PluginOrigin;
-  packageManifest: AurotronePackageManifest | undefined;
+  packageManifest: MaxPackageManifest | undefined;
   pluginId: string;
   packageDir: string;
   env: NodeJS.ProcessEnv;
@@ -38,7 +38,7 @@ export function shouldSkipIncompatiblePackagePluginApi(params: {
       level: "warn",
       configDisposition: "preserve",
       source: path.join(params.packageDir, "package.json"),
-      message: `invalid package plugin API metadata: ${packagePluginApiRangeCheck.error}; skipping discovery (check package.json aurotrone.compat.pluginApi)`,
+      message: `invalid package plugin API metadata: ${packagePluginApiRangeCheck.error}; skipping discovery (check package.json max.compat.pluginApi)`,
       pluginId: params.pluginId,
     });
     return true;
@@ -55,7 +55,7 @@ export function shouldSkipIncompatiblePackagePluginApi(params: {
     level: "warn",
     configDisposition: "preserve",
     source: path.join(params.packageDir, "package.json"),
-    message: `plugin requires plugin API ${packagePluginApiRange}, but this host is ${compatibilityHostVersion}; skipping discovery (check "aurotrone --version", AUROTRONE_COMPATIBILITY_HOST_VERSION, or run "aurotrone doctor")`,
+    message: `plugin requires plugin API ${packagePluginApiRange}, but this host is ${compatibilityHostVersion}; skipping discovery (check "max --version", MAX_COMPATIBILITY_HOST_VERSION, or run "max doctor")`,
     pluginId: params.pluginId,
   });
   return true;
@@ -154,7 +154,7 @@ export function hasIncompletePluginDiscovery(diagnostics: readonly PluginDiagnos
 
 export function createBlockedPluginDiagnosticLookup(params: {
   diagnostics: readonly PluginDiagnostic[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }) {
   const BLOCKED_PLUGIN_CANDIDATE_PREFIX = "blocked plugin candidate:";

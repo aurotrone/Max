@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import type { ControlUiSessionNamespace } from "@aurotrone/session-url-contract";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
+import type { ControlUiSessionNamespace } from "@max/session-url-contract";
 import type { MarkdownIt, Token } from "markdown-it";
 import { resolveGatewayPublicOrigin } from "../../../src/config/gateway-public-origin.js";
 import { templateCatalogPackageNameFromPath } from "../app-route-paths.ts";
@@ -206,7 +206,7 @@ export function markdownSessionLinkFromEvent(
     return parseSessionLinkKey(sessionKey);
   }
   const context = anchor.closest<HTMLElement & { context?: ApplicationContext | null }>(
-    "aurotrone-session-progress-hovercard-provider",
+    "max-session-progress-hovercard-provider",
   )?.context;
   const path = parseLocalMarkdownSessionUrl(
     anchor.getAttribute("href") ?? anchor.dataset.sessionHref ?? "",

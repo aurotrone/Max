@@ -5,16 +5,16 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   applyExtractedSkillRoot,
   installExtractedSkillRoot,
 } from "../../skills/lifecycle/archive-install.js";
 import { defaultSkillUploadStore } from "../../skills/lifecycle/upload-store.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
@@ -29,8 +29,8 @@ const hooks = vi.hoisted(() => ({
 vi.mock("../../plugins/install-security-scan.js", () => ({
   evaluateSkillInstallPolicy: hooks.scan,
 }));
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>();
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/atomic")>();
   return {
     ...actual,
     movePathWithCopyFallback: async (
@@ -45,8 +45,8 @@ vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
 const client: GatewayClient = {
   connect: gatewayConnect(["operator.admin"], { id: "test", mode: "test", version: "1" }),
 };
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let gatewayWorkspaceDir: string;
 let serial = 0;
 const context = createDirectChatContext({
@@ -96,9 +96,9 @@ async function prepareUpload(slug: string, force = false) {
 }
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-skill-install-upload-policy-",
+    prefix: "max-skill-install-upload-policy-",
   });
   gatewayWorkspaceDir = state.workspaceDir;
   setUploads();
@@ -145,7 +145,7 @@ it.each(["scan", "publish", "replace", "workspace-host"] as const)(
       hooks.scan.mockImplementationOnce(gate.wait);
     } else {
       hooks.beforeMove = async (from, to) => {
-        if (from.includes(".aurotrone-install-stage-") && path.basename(to) === slug) {
+        if (from.includes(".max-install-stage-") && path.basename(to) === slug) {
           await gate.wait();
         }
       };

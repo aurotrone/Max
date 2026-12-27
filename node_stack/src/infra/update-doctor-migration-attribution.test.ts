@@ -20,19 +20,19 @@ import { captureFreshDoctorMigrationTables } from "../commands/doctor-migration-
 import { repairAuthProfileMigration } from "../commands/doctor/auth-profile-repair.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { repairDoctorStateSchemaAsync } from "../state/aurotrone-state-db-doctor-repair.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { repairDoctorStateSchemaAsync } from "../state/max-state-db-doctor-repair.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  openAurotroneStateDatabaseForDoctor,
-  repairAurotroneStateDatabaseIndexesForDoctor,
-  repairAurotroneStateDatabaseReadabilityForDoctor,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  openMaxStateDatabaseForDoctor,
+  repairMaxStateDatabaseIndexesForDoctor,
+  repairMaxStateDatabaseReadabilityForDoctor,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { readExecApprovalsConfigRow } from "./exec-approvals-sqlite.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -79,8 +79,8 @@ afterEach(() => vi.restoreAllMocks());
 function fixture(relative = "source.sqlite", sql?: string) {
   const root = fs.realpathSync(directories.make("captured-migration-"));
   const pathname = path.join(root, relative);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "alias") };
-  fs.symlinkSync(root, env.AUROTRONE_STATE_DIR, "junction");
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "alias") };
+  fs.symlinkSync(root, env.MAX_STATE_DIR, "junction");
   if (sql) {
     using database = new DatabaseSync(pathname);
     database.exec(`PRAGMA journal_mode=WAL; CREATE TABLE retained(value); ${sql}`);
@@ -419,7 +419,7 @@ it.each(["credential write", "WAL index rebuild"])(
       sourceGenerations: captured,
       warnings: [],
     };
-    recordUpdateDatabaseWrites(backup, receipt, { name: "aurotrone doctor" });
+    recordUpdateDatabaseWrites(backup, receipt, { name: "max doctor" });
     expect(backup.restoreRefusal).toBe(
       "databases changed after snapshot capture; the writer is unknown",
     );
@@ -485,10 +485,10 @@ it.each([
   async ({ format, companion }) => {
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: fs.realpathSync(directories.make("legacy-ledger-")),
+      MAX_STATE_DIR: fs.realpathSync(directories.make("legacy-ledger-")),
     };
-    const shared = resolveAurotroneStateSqlitePath(env);
-    const companionPath = path.join(env.AUROTRONE_STATE_DIR, "credentials.sqlite");
+    const shared = resolveMaxStateSqlitePath(env);
+    const companionPath = path.join(env.MAX_STATE_DIR, "credentials.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     using parent = new DatabaseSync(shared);
     parent.exec(
@@ -617,8 +617,8 @@ it.each([
     const { root, env, pathname } = fixture("source.sqlite", "SELECT 1;");
     const parent = readUpdateRunDriver(ownsRun ? process.pid : process.ppid);
     createUpdateRun({ trigger: "cli", before: { version }, origin: { driver: parent } }, { env });
-    await closeAurotroneStateDatabaseAsync();
-    const shared = fs.realpathSync(resolveAurotroneStateSqlitePath(env));
+    await closeMaxStateDatabaseAsync();
+    const shared = fs.realpathSync(resolveMaxStateSqlitePath(env));
     if (profile === "restored") {
       using restoredState = new DatabaseSync(shared);
       restoredState.exec("PRAGMA journal_mode=DELETE");
@@ -646,7 +646,7 @@ it.each([
         : readUpdateDatabaseGenerations(paths);
       const { receipt } = await withCapture(env, capture, async () => {
         if (profile === "restored") {
-          await openAurotroneStateDatabaseForDoctor({ env });
+          await openMaxStateDatabaseForDoctor({ env });
           using leaseWriter = new DatabaseSync(shared, { timeout: 0 });
           leaseWriter.exec("BEGIN IMMEDIATE; ROLLBACK");
         }
@@ -664,7 +664,7 @@ it.each([
           input: {
             mode: "database-generations",
             paths,
-            stateDir: env.AUROTRONE_STATE_DIR,
+            stateDir: env.MAX_STATE_DIR,
             config: {},
           },
           databases: await readUpdateStateDatabaseSizes(paths, worker),
@@ -694,7 +694,7 @@ async function withCapture(
     signal: new AbortController().signal,
     warn: (message) => warnings.push(message),
   })!;
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent,
     assertDatabaseAccess: assertDatabaseAccess ?? (() => {}),
@@ -709,7 +709,7 @@ async function withCapture(
     try {
       await scope.close();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   }
 }
@@ -722,16 +722,16 @@ it.each(
     })),
   ),
 )("captures $scope phases before migrating legacy approvals ($shape)", async ({ scope, shape }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { env, stateDir } = state;
-    const pathname = openAurotroneStateDatabase({ env }).path;
+    const pathname = openMaxStateDatabase({ env }).path;
     const sourcePath = await state.writeJson("exec-approvals.json", {
       version: 1,
       defaults: { security: "deny" },
       agents: {},
       socket: { path: "/tmp/fixture.sock", token: "synthetic-token" },
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const retained = shape === "retained WAL" || shape === "retained journal";
     if (retained) {
       const setup = spawnNodeEvalSync(`
@@ -767,7 +767,7 @@ it.each(
         observations.mock.calls.filter(([paths]) => paths.length === 1 && paths[0] === pathname),
       ).toHaveLength((writing ? 2 : 0) + (retained ? 2 : 0));
       expect(transactions.mock.calls.length > 0).toBe(writing);
-      await openAurotroneStateDatabaseForDoctor({ env });
+      await openMaxStateDatabaseForDoctor({ env });
       resolveDoctorUpdateAdmission(env).assertCurrent();
       const result = await migrateLegacyExecApprovals({
         env,
@@ -780,7 +780,7 @@ it.each(
     expect(warnings).toEqual([]);
     expect(receipt?.unchanged).toBe(true);
     expect(
-      JSON.parse(readExecApprovalsConfigRow(openAurotroneStateDatabase({ env }).db)!.raw_json),
+      JSON.parse(readExecApprovalsConfigRow(openMaxStateDatabase({ env }).db)!.raw_json),
     ).toMatchObject({ defaults: { security: "deny" } });
     expect(runClientCredentialOperation(env, { kind: "socket.read" })).toMatchObject({
       socket: { socket_path: "/tmp/fixture.sock", socket_token: "synthetic-token" },
@@ -791,12 +791,12 @@ it.each(
 it.each(["native", "worker"] as const)(
   "completes retirement after Doctor migrations and %s parent bookkeeping",
   async (parent) =>
-    withAurotroneTestState({}, async (state) => {
+    withMaxTestState({}, async (state) => {
       const { stateDir: root, env, configPath } = state;
       const alias = path.join(root, "alias");
       fs.symlinkSync(root, alias, "junction");
-      process.env.AUROTRONE_STATE_DIR = env.AUROTRONE_STATE_DIR = alias;
-      const pathname = state.statePath("state", "aurotrone.sqlite");
+      process.env.MAX_STATE_DIR = env.MAX_STATE_DIR = alias;
+      const pathname = state.statePath("state", "max.sqlite");
       const credentialsPath = state.statePath("client", "credentials.sqlite");
       await state.writeConfig({
         session: { idleMinutes: 45 },
@@ -810,7 +810,7 @@ it.each(["native", "worker"] as const)(
       writeConfigMachineState("auth.sharedStore", { location: "state-db" }, { env });
       const { runId } = createUpdateRun({ trigger: "cli" }, { env });
       Object.assign(env, { [UPDATE_RUN_ID_ENV]: runId });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const sourcePaths = [pathname, credentialsPath];
       const sourceGenerations = readUpdateDatabaseGenerations(sourcePaths);
       const backup: UpdateDatabaseBackup = {
@@ -823,8 +823,8 @@ it.each(["native", "worker"] as const)(
       };
       const first = await withCapture(env, sourceGenerations, async () => {
         for (const repair of [
-          repairAurotroneStateDatabaseIndexesForDoctor,
-          repairAurotroneStateDatabaseReadabilityForDoctor,
+          repairMaxStateDatabaseIndexesForDoctor,
+          repairMaxStateDatabaseReadabilityForDoctor,
         ]) {
           expect((await repair({ env })).warnings).toEqual([]);
         }
@@ -864,21 +864,21 @@ it.each(["native", "worker"] as const)(
       const child = spawnNodeEvalSync(
         `
             import { createUpdateDoctorDatabaseWriteCapture } from ${moduleUrl(storageProcessTestEntrypoints.updateDoctorResult)};
-            import { createAurotroneDatabaseMaintenanceScope } from ${moduleUrl(stateNativeProcessEntrypoints.maintenanceScope)};
-            import { prepareAurotroneStateDatabaseSchema, closeAurotroneStateDatabaseAsync } from ${moduleUrl(stateNativeProcessEntrypoints.stateDatabase)};
+            import { createMaxDatabaseMaintenanceScope } from ${moduleUrl(stateNativeProcessEntrypoints.maintenanceScope)};
+            import { prepareMaxStateDatabaseSchema, closeMaxStateDatabaseAsync } from ${moduleUrl(stateNativeProcessEntrypoints.stateDatabase)};
             import { recordUpdateModelRetirement } from ${moduleUrl(storageProcessTestEntrypoints.updateModelRetirement)};
             const warnings = [];
             const capture = createUpdateDoctorDatabaseWriteCapture(${JSON.stringify(backup.migration!.to)}, {
               env: process.env, signal: new AbortController().signal,
               warn: message => warnings.push(message),
             });
-            const scope = createAurotroneDatabaseMaintenanceScope({
+            const scope = createMaxDatabaseMaintenanceScope({
               schemaMaintenance: true, assertOwnerCurrent() {}, assertDatabaseAccess() {},
             });
             try {
               await capture.admit();
               await scope.run(() => capture.run(async () => {
-                const result = await prepareAurotroneStateDatabaseSchema({ env: process.env }, "doctor");
+                const result = await prepareMaxStateDatabaseSchema({ env: process.env }, "doctor");
                 warnings.push(...result.warnings);
                 recordUpdateModelRetirement("completed", process.env);
               }));
@@ -887,7 +887,7 @@ it.each(["native", "worker"] as const)(
               process.stdout.write(JSON.stringify({ receipt: capture.receipt, warnings }));
             } finally {
               await scope.close();
-              await closeAurotroneStateDatabaseAsync();
+              await closeMaxStateDatabaseAsync();
             }
         `,
         { env, timeout: 60_000 },
@@ -916,14 +916,14 @@ it.each(["native", "worker"] as const)(
 it.each(["source observation", "returned acquisition", "revoked authority"] as const)(
   "retires a refused cold Doctor writer before admitting its successor (%s)",
   async (boundary) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       writeConfigMachineState(
         "async-open-proof",
         { retained: "synthetic payload" },
         { env: state.env },
       );
-      const pathname = openAurotroneStateDatabase({ env: state.env }).path;
-      await closeAurotroneStateDatabaseAsync();
+      const pathname = openMaxStateDatabase({ env: state.env }).path;
+      await closeMaxStateDatabaseAsync();
       const generations = readUpdateDatabaseGenerations([
         pathname,
         state.statePath("client", "credentials.sqlite"),
@@ -937,7 +937,7 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
         async () => {
           const inspections = await import("./update-candidate-state.inspection.js");
           const read = inspections.readUpdateSqliteDatabaseGenerationPairIsolated;
-          const native = await import("../state/aurotrone-state-db-open.js");
+          const native = await import("../state/max-state-db-open.js");
           const acquire = native.openUnpublishedStateDatabaseAsync;
           let acquired: Awaited<ReturnType<typeof acquire>> | undefined;
           let stopped = false;
@@ -970,7 +970,7 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
           try {
             await expect(
               sqliteReadOnlyWorker.withSqliteReadOnlyWorkerScope(
-                () => openAurotroneStateDatabaseForDoctor({ env: state.env, path: pathname }),
+                () => openMaxStateDatabaseForDoctor({ env: state.env, path: pathname }),
                 { signal: controller.signal, deadlineOwnedByCaller: false },
               ),
             ).rejects.toBe(interrupted);
@@ -980,10 +980,10 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
             }
             current = true;
             expect(
-              openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(pathname),
+              openAuroStateDatabaseCache.getMaxStateDatabaseIfOpenAtPath(pathname),
             ).toBeUndefined();
             const opened = await sqliteReadOnlyWorker.withSqliteReadOnlyWorkerScope(() =>
-              openAurotroneStateDatabaseForDoctor({ env: state.env, path: pathname }),
+              openMaxStateDatabaseForDoctor({ env: state.env, path: pathname }),
             );
             expect(
               opened.db
@@ -993,7 +993,7 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
                 .get(),
             ).toEqual({ value_json: '{"retained":"synthetic payload"}' });
             const acquisitions = observer.mock.calls.length;
-            expect(openAurotroneStateDatabase({ env: state.env, path: pathname })).toBe(opened);
+            expect(openMaxStateDatabase({ env: state.env, path: pathname })).toBe(opened);
             expect(observer).toHaveBeenCalledTimes(acquisitions);
             expect(synchronous).not.toHaveBeenCalled();
           } finally {
@@ -1001,7 +1001,7 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
             observer.mockRestore();
             nativeOpen.mockRestore();
             synchronous.mockRestore();
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         },
         undefined,
@@ -1019,7 +1019,7 @@ it.each(["source observation", "returned acquisition", "revoked authority"] as c
 it.each(["SDK sync", "Doctor async"] as const)(
   "attributes a captured absent shared store and its new credential companion during bootstrap (%s)",
   async (reader) => {
-    const { root, pathname, env } = fixture(path.join("state", "aurotrone.sqlite"));
+    const { root, pathname, env } = fixture(path.join("state", "max.sqlite"));
     const localPath = path.join(root, "client", "credentials.sqlite");
     const generations = readUpdateDatabaseGenerations([pathname, localPath]);
     const { receipt, warnings } = await withCapture(
@@ -1027,14 +1027,14 @@ it.each(["SDK sync", "Doctor async"] as const)(
       generations,
       async () => {
         if (reader === "Doctor async") {
-          await openAurotroneStateDatabaseForDoctor({ env });
+          await openMaxStateDatabaseForDoctor({ env });
         } else {
-          openAurotroneStateDatabase({ env });
+          openMaxStateDatabase({ env });
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       },
       (requested) =>
-        expect(requested).toBe(path.join(env.AUROTRONE_STATE_DIR!, "state/aurotrone.sqlite")),
+        expect(requested).toBe(path.join(env.MAX_STATE_DIR!, "state/max.sqlite")),
     );
     expect(warnings).toEqual([]);
     expect(receipt).toMatchObject({

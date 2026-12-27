@@ -21,7 +21,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveGatewayStartupTiming } from "../commands/gateway-startup-timing.js";
 import * as configModule from "../config/config.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isDisposableEntrypoint } from "../daemon/durable-service-entrypoint.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
@@ -31,7 +31,7 @@ import { applySystemAgentSetup } from "./setup-apply.js";
 
 const mocks = getSetupApplyMocks();
 const testTempDirs = useAutoCleanupTempDirTracker(afterEach);
-const workspace = "/tmp/aurotrone-workspace";
+const workspace = "/tmp/max-workspace";
 const firstTeam = { name: "coordinator", team: true };
 const hashChanged = "config changed while AI access was being tested";
 const workspaceChanged = "Another onboarding run owns a different workspace";
@@ -73,12 +73,12 @@ function startAbsent() {
   start({ agents: { entries: { main: {} } } }, null, {});
   mocks.state.commitPreviousHash = null;
 }
-function agentConfig(agentDir: string): AurotroneConfig {
+function agentConfig(agentDir: string): MaxConfig {
   return { agents: { defaults: { model: "openai/gpt-5.5" }, entries: { main: { agentDir } } } };
 }
 function persistedReads(
   initial: ReturnType<typeof snapshot>,
-  materialize: (config: AurotroneConfig) => AurotroneConfig,
+  materialize: (config: MaxConfig) => MaxConfig,
 ) {
   const persisted = () => {
     const config = mocks.state.persistedConfig ?? initial.sourceConfig;
@@ -91,8 +91,8 @@ function persistedReads(
 describe("applySystemAgentSetup transaction boundaries", () => {
   beforeEach(() => {
     resetSetupApplyMocks();
-    vi.stubEnv("AUROTRONE_PROFILE", "");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+    vi.stubEnv("MAX_PROFILE", "");
+    vi.stubEnv("MAX_CONTAINER_HINT", "");
   });
 
   it("rejects a config created after the initial inference check before writing", async () => {
@@ -135,7 +135,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           researcher: { workspace: path.join(workspace, "researcher") },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     start(config);
     await reject(
       { workspace, teamCoordinatorId: "coordinator", assertCommitPreconditions: () => {} },
@@ -170,10 +170,10 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   });
 
   it("preserves a configured workspace with existing state and no authored roster", async () => {
-    const stateDir = testTempDirs.make("aurotrone-setup-state-");
+    const stateDir = testTempDirs.make("max-setup-state-");
     await fs.mkdir(path.join(stateDir, "agents", "main", "sessions"), { recursive: true });
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
-      const sourceConfig: AurotroneConfig = {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
+      const sourceConfig: MaxConfig = {
         agents: {
           defaults: {
             model: { primary: "openai/gpt-5.5" },
@@ -181,7 +181,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           },
         },
       };
-      const runtimeConfig: AurotroneConfig = {
+      const runtimeConfig: MaxConfig = {
         agents: { ...agentConfig("/agents/main").agents, defaults: sourceConfig.agents?.defaults },
       };
       start(structuredClone(runtimeConfig), "probe", sourceConfig);
@@ -208,12 +208,12 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   });
 
   it("rejects the reserved user agent id case-insensitively", async () => {
-    const config: AurotroneConfig = {
-      agents: { ...mainAgentModelConfig().agents, entries: { Aurotrone: {} } },
+    const config: MaxConfig = {
+      agents: { ...mainAgentModelConfig().agents, entries: { Max: {} } },
     };
     mocks.state.initialSnapshot = snapshot("reserved", config);
 
-    await reject({}, 'Agent id "aurotrone" is reserved', ["commit"]);
+    await reject({}, 'Agent id "max" is reserved', ["commit"]);
   });
 
   it("rechecks the probed revision inside the final transform", async () => {
@@ -298,7 +298,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
         bind: "loopback",
         auth: { mode: "token", token: "initial-token" },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const concurrent = {
       ...initial,
       logging: { level: "debug" },
@@ -308,7 +308,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
         bind: "lan",
         auth: { mode: "token" as const, token: "concurrent-token" },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const initialSnapshot = start(initial, "hash-1");
     const concurrentSnapshot = snapshot("hash-2", concurrent);
     const persisted = () => snapshot("persisted", mocks.state.persistedConfig ?? concurrent);
@@ -375,7 +375,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const initialSnapshot = snapshot(
       "probe",
       sourceConfig,
@@ -431,7 +431,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
     expect(result).toMatchObject({
       lines: expect.arrayContaining([
         "Workspace files: workspace exploded",
-        "Aurotrone exec approval: approval exploded; local model harnesses may ask again.",
+        "Max exec approval: approval exploded; local model harnesses may ask again.",
         "Gateway service: service exploded",
       ]),
       workspaceReady: false,
@@ -478,7 +478,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
     );
     expect(result.gateway).toEqual(gateway);
     expect(result.lines).toContain(
-      "Gateway: service installation skipped. Run `aurotrone gateway run` to start it in the foreground.",
+      "Gateway: service installation skipped. Run `max gateway run` to start it in the foreground.",
     );
     expect(mocks.waitForGatewayReachable).not.toHaveBeenCalled();
   });
@@ -501,15 +501,15 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   );
 
   it("npx skipped service installation prints a runnable foreground command", async () => {
-    const root = testTempDirs.make("aurotrone-setup-entrypoint-");
+    const root = testTempDirs.make("max-setup-entrypoint-");
     const entrypoint = path.join(
       root,
       ".npm",
       "_npx",
       "testhash",
       "node_modules",
-      "aurotrone",
-      "aurotrone.mjs",
+      "max",
+      "max.mjs",
     );
     await fs.mkdir(path.dirname(entrypoint), { recursive: true });
     await fs.writeFile(entrypoint, "");
@@ -525,7 +525,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
     const result = await apply({ surface: "cli", installDaemon: false });
 
     expect(result.lines).toContain(
-      `Gateway: service installation skipped. Run \`npx aurotrone@${VERSION} gateway run\` to start it in the foreground.`,
+      `Gateway: service installation skipped. Run \`npx max@${VERSION} gateway run\` to start it in the foreground.`,
     );
   });
 
@@ -556,7 +556,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
       trustedProxy: { userHeader: "x-forwarded-user" },
       password: { source: "env" as const, provider: "default", id: "SETUP_TEST_PASSWORD" },
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...mainAgentModelConfig(),
       gateway: {
         auth,
@@ -572,8 +572,8 @@ describe("applySystemAgentSetup transaction boundaries", () => {
     await withEnvAsync(
       {
         SETUP_TEST_PASSWORD: "resolved-password",
-        AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: "ambient-password",
+        MAX_GATEWAY_TOKEN: undefined,
       },
       async () => {
         const result = await apply({ surface: "cli", resume: true });

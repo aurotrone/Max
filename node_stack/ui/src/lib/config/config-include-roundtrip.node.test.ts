@@ -7,7 +7,7 @@ import {
 } from "../../../../src/config/redact-snapshot.js";
 import { buildConfigSchemaCore } from "../../../../src/config/schema.js";
 import { projectRuntimeChangesOntoSource } from "../../../../src/config/source-value-projection.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../../src/config/types.max.js";
 import { validateConfigObjectRaw } from "../../../../src/config/validation-core.js";
 import {
   applyConfigSnapshot,
@@ -39,13 +39,13 @@ function snapshot(included: boolean): ConfigFileSnapshot {
         logging: authored.logging,
       }
     : authored;
-  const resolved = resolveConfigIncludes(parsed, "/fixture/aurotrone.json", {
+  const resolved = resolveConfigIncludes(parsed, "/fixture/max.json", {
     readFile: (file) =>
       JSON.stringify(file.endsWith("models.json5") ? authored.models : authored.channels),
     parseJson: JSON.parse,
-  }) as AurotroneConfig;
+  }) as MaxConfig;
   return {
-    path: "/fixture/aurotrone.json",
+    path: "/fixture/max.json",
     exists: true,
     raw: JSON.stringify(parsed),
     parsed,

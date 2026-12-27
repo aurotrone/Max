@@ -1,9 +1,9 @@
 import { aroundEach, describe, expect, it, vi } from "vitest";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import {
   configureMockSubagentRegistryPersistence,
   createSubagentRunRecord,
@@ -84,8 +84,8 @@ function readLatest() {
   );
 }
 aroundEach((runTest) =>
-  withAurotroneTestState(
-    { env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+  withMaxTestState(
+    { env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       subagentRuns.clear();
       clearSubagentRunsReadCacheForTest();
@@ -251,8 +251,8 @@ describe("prepared subagent publication ownership", () => {
     const original = runMap(retained);
     saveSubagentRegistryToSqlite(original);
     await restore();
-    const other = await createAurotroneTestState({
-      prefix: "aurotrone-subagent-other-",
+    const other = await createMaxTestState({
+      prefix: "max-subagent-other-",
       applyEnv: false,
     });
     try {
@@ -260,7 +260,7 @@ describe("prepared subagent publication ownership", () => {
         await expectRefusedMutation(original, { [retained.runId]: null });
         const otherDurable = { ...retained, task: "Other database durable row" };
         const otherIntent = { ...retained, task: "Other database refused owner intent" };
-        await withEnvAsync({ AUROTRONE_STATE_DIR: other.stateDir }, async () => {
+        await withEnvAsync({ MAX_STATE_DIR: other.stateDir }, async () => {
           const otherRows = runMap(otherDurable);
           saveSubagentRegistryToSqlite(otherRows);
           expect(await readLatest()).toMatchObject(otherDurable);
@@ -268,7 +268,7 @@ describe("prepared subagent publication ownership", () => {
           expect(await readLatest()).toMatchObject(otherDurable);
         });
         expect(await readLatest()).toMatchObject(retained);
-        await withEnvAsync({ AUROTRONE_STATE_DIR: other.stateDir }, async () => {
+        await withEnvAsync({ MAX_STATE_DIR: other.stateDir }, async () => {
           expect(await readLatest()).toMatchObject(otherDurable);
         });
       });

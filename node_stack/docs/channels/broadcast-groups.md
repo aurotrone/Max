@@ -100,7 +100,7 @@ Legacy WhatsApp entries use an unqualified peer ID as the key (a group JID such 
 
 Every listed agent processes one turn, with no participant selection or follow-up rounds. A qualified WhatsApp key takes precedence over an unqualified key for the same peer. Unqualified object entries are not supported.
 
-Deleting an agent removes it from broadcast entries. Run `aurotrone doctor --fix` to migrate a legacy `agents.list` roster to `agents.entries`.
+Deleting an agent removes it from broadcast entries. Run `max doctor --fix` to migrate a legacy `agents.list` roster to `agents.entries`.
 
 ### Processing strategy
 
@@ -186,7 +186,7 @@ type BroadcastConfig = {
 
 1. Channel allowlists, group activation rules, and command authorization apply first.
 2. If a configured ACP binding (`bindings[].type="acp"`) matches, only that ACP session runs. ACP bindings are exclusive.
-3. Otherwise Aurotrone checks the qualified channel/peer key, then the legacy WhatsApp key. A match takes priority over ordinary route bindings.
+3. Otherwise Max checks the qualified channel/peer key, then the legacy WhatsApp key. A match takes priority over ordinary route bindings.
 4. If no broadcast entry matches, the ordinary route runs.
 
 WhatsApp audio attachments are transcribed once and shared by all agents. Agents fail independently: one agent's error is logged (`Broadcast agent <id> failed: ...`) and does not block the others.
@@ -206,7 +206,7 @@ On WhatsApp, the recent-message context buffer is shared per peer, so all agents
     Check that the agent IDs exist in `agents.entries`, the key matches the room, and the message passed mention and activation rules.
 
     ```bash
-    aurotrone logs --follow | grep -i broadcast
+    max logs --follow | grep -i broadcast
     ```
 
     A successful fan-out logs `Broadcasting message to <n> agents (<strategy>)`.

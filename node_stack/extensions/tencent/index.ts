@@ -1,10 +1,10 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
-import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { readManifestProviderDefaultModelRef } from "max/plugin-sdk/provider-catalog-shared";
+import { createProviderConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
+import { createPayloadPatchStreamWrapper } from "max/plugin-sdk/provider-stream-shared";
 import {
   buildTokenHubProvider,
   buildTokenPlanProvider,
@@ -16,7 +16,7 @@ import {
   TOKENPLAN_MODEL_CATALOG,
   TOKENPLAN_PROVIDER_ID,
 } from "./models.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const TENCENT_PROVIDER_IDS: ReadonlySet<string> = new Set([
   TOKENHUB_PROVIDER_ID,

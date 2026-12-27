@@ -52,9 +52,9 @@ const starts: string[] = [];
 
 async function proveDefaultTargets(): Promise<void> {
   const state = path.join(directory, "captured-state");
-  process.env.AUROTRONE_STATE_DIR = state;
+  process.env.MAX_STATE_DIR = state;
   const preferred = path.join(state, "logs");
-  process.env.AUROTRONE_PROFILE = "default-proof";
+  process.env.MAX_PROFILE = "default-proof";
   setLoggerOverride(null);
   applyLoggingConfig(undefined);
   const child = getChildLogger({ subsystem: "session-sqlite" });
@@ -63,7 +63,7 @@ async function proveDefaultTargets(): Promise<void> {
     initialFile = (await getResolvedLoggerSettings()).file!;
   });
   assert.equal(path.dirname(initialFile), preferred);
-  const old = path.join(preferred, "aurotrone-2000-01-01.log");
+  const old = path.join(preferred, "max-2000-01-01.log");
   fs.writeFileSync(old, "synthetic old log\n");
   fs.utimesSync(old, 0, 0);
   await getResolvedLoggerSettings();
@@ -86,13 +86,13 @@ async function proveDefaultTargets(): Promise<void> {
   fs.mkdirSync(unsafe, { mode: 0o777 });
   fs.chmodSync(unsafe, 0o777);
   process.env.TMPDIR = unsafe;
-  process.env.AUROTRONE_STATE_DIR = state;
-  process.env.AUROTRONE_PROFILE = "fallback-proof";
+  process.env.MAX_STATE_DIR = state;
+  process.env.MAX_PROFILE = "fallback-proof";
   applyLoggingConfig(undefined);
   let fallbackFile = "";
   await withoutSyncFs(async () => {
     child.warn("captured default fallback");
-    process.env.AUROTRONE_STATE_DIR = path.join(directory, "later-state");
+    process.env.MAX_STATE_DIR = path.join(directory, "later-state");
     fallbackFile = (await getResolvedLoggerSettings()).file!;
     await fileLogTransport.flush();
   });
@@ -119,7 +119,7 @@ async function proveDefaultTargets(): Promise<void> {
   fs.rmdirSync(preferred);
   fs.symlinkSync(directory, preferred);
 
-  process.env.AUROTRONE_STATE_DIR = path.join(unsafe, "rejected-state");
+  process.env.MAX_STATE_DIR = path.join(unsafe, "rejected-state");
   applyLoggingConfig(undefined);
   await withoutSyncFs(async () => {
     assert.equal((await getResolvedLoggerSettings()).file, undefined);
@@ -128,7 +128,7 @@ async function proveDefaultTargets(): Promise<void> {
   });
   assert.doesNotMatch(fs.readFileSync(fallbackFile, "utf8"), /refused default target/);
   const rejectedFilename = path.basename(fallbackFile);
-  const scopedRoot = `aurotrone-${process.getuid?.()}`;
+  const scopedRoot = `max-${process.getuid?.()}`;
   for (const rejectedRoot of [
     path.join(unsafe, scopedRoot),
     path.join(unsafe, "rejected-state", "tmp", scopedRoot),
@@ -137,7 +137,7 @@ async function proveDefaultTargets(): Promise<void> {
   }
   assert.equal(fs.existsSync(path.join(process.cwd(), path.basename(fallbackFile))), false);
 
-  process.env.AUROTRONE_STATE_DIR = state;
+  process.env.MAX_STATE_DIR = state;
   applyLoggingConfig(undefined);
   child.warn("forced default rescue");
   fileLogTransport.drainSync();

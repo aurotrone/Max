@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_IDS } from "../../packages/gateway-protocol/src/client-info.js";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { NODE_MCP_TOOLS_CALL_COMMAND } from "../infra/node-commands.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../infra/node-runner-inventory.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -43,7 +43,7 @@ const nodeTools = [
     command: "screen.snapshot",
   },
 ];
-function policy(nodes: NonNullable<AurotroneConfig["gateway"]>["nodes"]): AurotroneConfig {
+function policy(nodes: NonNullable<MaxConfig["gateway"]>["nodes"]): MaxConfig {
   return { gateway: { nodes } };
 }
 const denyRun = policy({ commands: { deny: ["system.run"] } });
@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 function createFixture(
-  initial: AurotroneConfig = {},
+  initial: MaxConfig = {},
   pairingOptions: Pick<
     NonNullable<ConstructorParameters<typeof NodeRegistry>[0]>,
     "resolveCurrentPairingState"
@@ -111,10 +111,10 @@ function createFixture(
         seq: 0,
         chunk,
       }),
-    publishConfig: (next: AurotroneConfig) => {
+    publishConfig: (next: MaxConfig) => {
       config = next;
     },
-    reload: (next: AurotroneConfig) => {
+    reload: (next: MaxConfig) => {
       config = next;
       registry.refreshRuntimePolicy(next);
     },

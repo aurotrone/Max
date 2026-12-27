@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import type { CliDeps } from "../../cli/deps.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withLocalGatewayRequestScope } from "../local-request-context.js";
 import { dispatchGatewayMethodInProcessRaw } from "../server-plugins.js";
 
 it("rejects an agentId that only selects a configured agent after rewriting", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {}, work: { name: "Worker" } } },
   };
-  await withAurotroneTestState({ scenario: "minimal" }, () =>
+  await withMaxTestState({ scenario: "minimal" }, () =>
     withLocalGatewayRequestScope({ deps: {} as CliDeps, getRuntimeConfig: () => cfg }, async () => {
       const identity = (agentId: string) =>
         dispatchGatewayMethodInProcessRaw("agent.identity.get", { agentId });

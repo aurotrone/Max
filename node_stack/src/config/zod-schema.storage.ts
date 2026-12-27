@@ -38,7 +38,7 @@ const StorageLocationSchema = z
   })
   .register(configUiMetadata, {
     label: "Storage Location",
-    help: "One named storage destination with provider settings and an explicit encryption choice. Initialize a new destination with aurotrone storage init before writing objects.",
+    help: "One named storage destination with provider settings and an explicit encryption choice. Initialize a new destination with max storage init before writing objects.",
   });
 
 export const StorageConfigSchema = z
@@ -54,7 +54,7 @@ export const StorageConfigSchema = z
   .optional()
   .register(configUiMetadata, {
     label: "Storage",
-    help: "Reusable storage locations for Aurotrone artifacts. Core storage owns location identity, encryption, and health; providers transport objects and consumers decide what to retain.",
+    help: "Reusable storage locations for Max artifacts. Core storage owns location identity, encryption, and health; providers transport objects and consumers decide what to retain.",
   });
 
 export const { labels: STORAGE_FIELD_LABELS, help: STORAGE_FIELD_HELP } =

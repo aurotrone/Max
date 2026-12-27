@@ -8,7 +8,7 @@ type ClientVoiceSessionTestApi = {
 
 function getTestApi(): ClientVoiceSessionTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.clientVoiceSessionTestApi")
+    Symbol.for("max.clientVoiceSessionTestApi")
   ] as ClientVoiceSessionTestApi;
 }
 

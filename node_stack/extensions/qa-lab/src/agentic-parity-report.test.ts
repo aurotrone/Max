@@ -142,7 +142,7 @@ function expectRuntimeFailure(
 it.each([false, true])("requires tool-call evidence in both runtimes: %s", (hasTools) => {
   const { scenario, captured } = runtimeScenario();
   if (!hasTools) {
-    captured.cells.aurotrone.toolCalls = [];
+    captured.cells.max.toolCalls = [];
     captured.cells.codex.toolCalls = [];
   }
   expect(computeQaAgenticParityMetrics({ scenarios: [scenario] })).toMatchObject({
@@ -308,7 +308,7 @@ it("renders a readable markdown parity report", () => {
 
   const report = renderQaAgenticParityMarkdownReport(comparison);
 
-  expect(report).toContain("# Aurotrone Agentic Parity Report — candidate vs baseline");
+  expect(report).toContain("# Max Agentic Parity Report — candidate vs baseline");
   expect(report).toContain("| Completion rate | 100.0% | 100.0% |");
   expect(report).toContain("### Approval turn tool followthrough");
   expect(report).toContain("- Verdict: pass");
@@ -320,7 +320,7 @@ it.each([
   [
     "a zero-duration faster runtime",
     false,
-    "aurotrone",
+    "max",
     null,
     { totalWallClockMs: 37, p50WallClockMs: 18, p90WallClockMs: 19 },
   ],
@@ -328,14 +328,14 @@ it.each([
   "reports %s without invalid speedup",
   (_name, zeroCodex, fasterRuntime, speedupPercent, codex) => {
     const summary = makeRuntimeParitySummary((cells) => {
-      cells.aurotrone.wallClockMs = 0;
+      cells.max.wallClockMs = 0;
       if (zeroCodex) {
         cells.codex.wallClockMs = 0;
       }
     });
     const report = buildQaRuntimeParityReport({ summary });
     expect(report.pass).toBe(true);
-    expect(report.timing).toEqual({ aurotrone: zeroTiming, codex, fasterRuntime, speedupPercent });
+    expect(report.timing).toEqual({ max: zeroTiming, codex, fasterRuntime, speedupPercent });
     expect(report.scenarios[0]).toMatchObject({ fasterRuntime, speedupPercent });
   },
 );
@@ -360,14 +360,14 @@ it("reports missing runtime timing as unavailable instead of zero", () => {
   });
 
   expect(report.timing).toEqual({
-    aurotrone: { totalWallClockMs: null, p50WallClockMs: null, p90WallClockMs: null },
+    max: { totalWallClockMs: null, p50WallClockMs: null, p90WallClockMs: null },
     codex: { totalWallClockMs: null, p50WallClockMs: null, p90WallClockMs: null },
     fasterRuntime: null,
     speedupPercent: null,
   });
 
   const markdown = renderQaRuntimeParityMarkdownReport(report);
-  expect(markdown).toContain("| aurotrone | N/A | N/A | N/A |");
+  expect(markdown).toContain("| max | N/A | N/A | N/A |");
   expect(markdown).toContain("| codex | N/A | N/A | N/A |");
   expect(markdown).toContain("- Faster runtime: N/A");
 });
@@ -387,7 +387,7 @@ it("fails runtime parity reports with transport errors", () => {
 it("fails live runtime parity reports when assistant-message usage is missing", () => {
   expectRuntimeFailure(
     liveSummary(),
-    "Approval turn tool followthrough missing live assistant-message usage (aurotrone=0, codex=0).",
+    "Approval turn tool followthrough missing live assistant-message usage (max=0, codex=0).",
     { failedScenarios: 1, scenarios: [{ status: "fail" }, {}] },
   );
 });
@@ -405,7 +405,7 @@ it("fails runtime parity reports with no executed scenarios", () => {
     {
       scenarios: [],
       counts: { total: 0, passed: 0, failed: 0 },
-      run: { providerMode: "live-frontier", runtimePair: ["aurotrone", "codex"] },
+      run: { providerMode: "live-frontier", runtimePair: ["max", "codex"] },
     },
     "Runtime parity report has no executed scenarios.",
   );
@@ -418,7 +418,7 @@ it("renders explicit non-assistant parity usage as N/A without weakening parity"
   const markdown = renderQaRuntimeParityMarkdownReport(report);
 
   expect(report).toMatchObject({ pass: true, failures: [], scenarios: [{ status: "pass" }, {}] });
-  expect(markdown).toContain("- aurotrone: pass (1 tool calls, N/A tokens)");
+  expect(markdown).toContain("- max: pass (1 tool calls, N/A tokens)");
   expect(markdown).toContain(
     "- assistant-message usage: N/A (Local fixture only; no assistant turn runs.)",
   );
@@ -436,7 +436,7 @@ it.each([
       unmeasuredPostWarmTurns: [3],
     },
     markdown:
-      "post-warm cache misses: aurotrone N/A; codex turn 2 (1050 uncached input); unmeasured turns 3",
+      "post-warm cache misses: max N/A; codex turn 2 (1050 uncached input); unmeasured turns 3",
   },
   {
     name: "unknown warm turns without complete cache telemetry",
@@ -445,7 +445,7 @@ it.each([
       { inputTokens: 100, outputTokens: 11, totalTokens: 111 },
     ],
     diagnostics: { cacheTelemetryTurns: 0, unmeasuredPostWarmTurns: [2] },
-    markdown: "post-warm cache misses: aurotrone N/A; codex N/A (unmeasured turns 2)",
+    markdown: "post-warm cache misses: max N/A; codex N/A (unmeasured turns 2)",
   },
 ])("reports $name", ({ turns, diagnostics, markdown }) => {
   const { summary, captured } = runtimeScenario(makeMeasuredRuntimeParitySummary());
@@ -457,7 +457,7 @@ it.each([
 
 it("reports measured zero-input cache hits as unavailable rather than infinity", () => {
   const summary = makeMeasuredRuntimeParitySummary((cells) => {
-    cells.aurotrone.usage = {
+    cells.max.usage = {
       inputTokens: 0,
       outputTokens: 0,
       totalTokens: 0,
@@ -466,13 +466,13 @@ it("reports measured zero-input cache hits as unavailable rather than infinity",
     };
   });
   const report = buildQaRuntimeParityReport({ summary });
-  expect(report.usage.aurotrone).toMatchObject({
+  expect(report.usage.max).toMatchObject({
     grossInputTokens: 0,
     cachedInputTokens: 0,
     cacheHitPercent: null,
   });
   expect(renderQaRuntimeParityMarkdownReport(report)).toContain(
-    "| aurotrone | 0 | 0 | 0 | 0 | 0 | 0 | N/A |",
+    "| max | 0 | 0 | 0 | 0 | 0 | 0 | N/A |",
   );
 });
 it("keeps minimum turn timing without inventing negative bootstrap", () => {
@@ -488,41 +488,41 @@ it("keeps minimum turn timing without inventing negative bootstrap", () => {
 
 it("reports gateway bootstrap separately without changing runtime comparisons", () => {
   const summary = makeRuntimeParitySummary((cells) => {
-    cells.aurotrone.bootstrapWallClockMs = 4_000;
+    cells.max.bootstrapWallClockMs = 4_000;
     cells.codex.bootstrapWallClockMs = 12_000;
   });
 
   const report = buildQaRuntimeParityReport({ summary });
 
   expect(report.pass).toBe(true);
-  expect(report.timing.aurotrone.totalWallClockMs).toBe(40);
+  expect(report.timing.max.totalWallClockMs).toBe(40);
   expect(report.timing.codex.totalWallClockMs).toBe(37);
   expect(report.timing.bootstrap).toEqual({
-    aurotrone: { totalWallClockMs: 8_000, p50WallClockMs: 4_000, p90WallClockMs: 4_000 },
+    max: { totalWallClockMs: 8_000, p50WallClockMs: 4_000, p90WallClockMs: 4_000 },
     codex: { totalWallClockMs: 24_000, p50WallClockMs: 12_000, p90WallClockMs: 12_000 },
   });
   expect(report.scenarios[0]).toMatchObject({
-    aurotroneWallClockMs: 20,
+    maxWallClockMs: 20,
     codexWallClockMs: 18,
-    aurotroneBootstrapWallClockMs: 4_000,
+    maxBootstrapWallClockMs: 4_000,
     codexBootstrapWallClockMs: 12_000,
     fasterRuntime: "codex",
   });
   const markdown = renderQaRuntimeParityMarkdownReport(report);
   expect(markdown).toContain("## Gateway Bootstrap (Excluded From Runtime Timing)");
-  expect(markdown).toContain("| aurotrone | 8000 ms | 4000 ms | 4000 ms |");
+  expect(markdown).toContain("| max | 8000 ms | 4000 ms | 4000 ms |");
   expect(markdown).toContain("| codex | 24000 ms | 12000 ms | 12000 ms |");
-  expect(markdown).toContain("- gateway bootstrap (excluded): aurotrone 4000 ms; codex 12000 ms");
+  expect(markdown).toContain("- gateway bootstrap (excluded): max 4000 ms; codex 12000 ms");
 });
 
 it("compares only paired captures while retaining independently measured totals", () => {
   const timing = summarizeRuntimeParityTiming([
-    { aurotroneWallClockMs: 20, codexWallClockMs: 30 },
-    { aurotroneWallClockMs: 1_000, codexWallClockMs: null },
+    { maxWallClockMs: 20, codexWallClockMs: 30 },
+    { maxWallClockMs: 1_000, codexWallClockMs: null },
   ]);
 
-  expect(timing.aurotrone.totalWallClockMs).toBe(1_020);
+  expect(timing.max.totalWallClockMs).toBe(1_020);
   expect(timing.codex.totalWallClockMs).toBe(30);
-  expect(timing.fasterRuntime).toBe("aurotrone");
+  expect(timing.fasterRuntime).toBe("max");
   expect(timing.speedupPercent).toBeCloseTo(50);
 });

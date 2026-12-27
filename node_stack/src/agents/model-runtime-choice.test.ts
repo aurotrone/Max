@@ -2,7 +2,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { prepareModelSelectionRuntime } from "../auto-reply/reply/model-runtime-normalization.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as providerModelRoutes from "../plugins/provider-model-routes.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -53,11 +53,11 @@ vi.mock("./prepared-model-catalog.js", () => ({
   },
 }));
 
-const cfg: AurotroneConfig = { plugins: { enabled: false } };
+const cfg: MaxConfig = { plugins: { enabled: false } };
 type ChoiceRequest = Parameters<typeof prepareModelChoice>[0];
 const selection = { agentId: "main", raw: "fixture/new-model", source: "override" as const };
 
-function expectChoice(config: AurotroneConfig, request: Partial<ChoiceRequest> = {}) {
+function expectChoice(config: MaxConfig, request: Partial<ChoiceRequest> = {}) {
   return expect(prepareModelChoice({ ...selection, cfg: config, ...request })).resolves;
 }
 
@@ -82,7 +82,7 @@ function runtimeModel(
 const responseModel = (provider: string, id: string, baseUrl: string) =>
   makeProviderModelFixture<"openai-responses">({ provider, id, baseUrl, api: "openai-responses" });
 
-function runtimeConfig(model: string, runtime?: string): AurotroneConfig {
+function runtimeConfig(model: string, runtime?: string): MaxConfig {
   return {
     agents: {
       defaults: { model, models: { [model]: runtime ? { agentRuntime: { id: runtime } } : {} } },
@@ -117,7 +117,7 @@ function publish(
   return owner;
 }
 
-function createSpawnReachingGateway(config: AurotroneConfig) {
+function createSpawnReachingGateway(config: MaxConfig) {
   const callGateway = vi.fn(async () => {
     throw new Error("Reached session creation");
   });
@@ -177,12 +177,12 @@ function renderPublishedAliases(owner: PreparedModelRuntimeSnapshot) {
 }
 
 describe("prepared model support admission", () => {
-  const custom: AurotroneConfig = {
+  const custom: MaxConfig = {
     ...cfg,
     ...configFor("fixture", "https://custom.invalid/v1", { api: "openai-completions" }),
   };
 
-  const manualPolicy: AurotroneConfig = {
+  const manualPolicy: MaxConfig = {
     ...custom,
     agents: { defaults: { modelPolicy: { allow: ["fixture/manual-only"] } } },
   };
@@ -196,8 +196,8 @@ describe("prepared model support admission", () => {
   ])(
     "explains $policyPath before creating a child",
     async ({ visible, agentPolicy, policyPath }) => {
-      await withTestDir({ prefix: "aurotrone-spawn-policy-" }, async (dir) => {
-        const config: AurotroneConfig = {
+      await withTestDir({ prefix: "max-spawn-policy-" }, async (dir) => {
+        const config: MaxConfig = {
           ...manualPolicy,
           session: { store: path.join(dir, "sessions.json") },
           agents: {
@@ -267,7 +267,7 @@ describe("prepared model support admission", () => {
   });
 
   it("rejects an unsupported explicit selection even with a viable fallback", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...cfg,
       models: {
         providers: {
@@ -293,8 +293,8 @@ describe("prepared model support admission", () => {
   ])(
     "checks the native donor before visible alias creation: $model/$ambiguous/$authored",
     async (testCase) => {
-      await withTestDir({ prefix: "aurotrone-native-alias-" }, async (dir) => {
-        const config: AurotroneConfig = {
+      await withTestDir({ prefix: "max-native-alias-" }, async (dir) => {
+        const config: MaxConfig = {
           agents: {
             entries: { main: { workspace: dir } },
             defaults: { modelPolicy: { allow: [] } },
@@ -387,7 +387,7 @@ describe("prepared model support admission", () => {
   );
 
   it("does not lend a native descriptor to another native endpoint", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...cfg,
       ...configFor("fixture", "https://b.native.invalid/v1", { api: "openai-responses" }),
     };
@@ -415,7 +415,7 @@ describe("prepared model support admission", () => {
       api: "azure-openai-responses",
       baseUrl: "https://example.openai.azure.com/openai/v1",
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { entries: { "workspace-override": { enabled: true } } },
       ...configFor(provider, model.baseUrl, { api: "azure-openai-responses", models: [model] }),
       agents: { defaults: { models: { [`${provider}/deployment`]: { alias: "Azure" } } } },
@@ -448,7 +448,7 @@ describe("prepared model support admission", () => {
   });
 
   it("defers unobserved dynamic models but keeps known suppressions final", async () => {
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     const dynamicModel = responseModel("fixture", "new-model", "https://dynamic.invalid/v1");
     const prepareDynamicModel = vi.fn(async () => dynamicModel);
     const registry = providerRegistry("fixture", { prepareDynamicModel });
@@ -480,7 +480,7 @@ describe("prepared model support admission", () => {
       ref: { provider: "fixture", model: "new-model" },
       model: dynamicModel,
     });
-    const incompleteConfig: AurotroneConfig = configFor("fixture", "https://dynamic.invalid/v1", {
+    const incompleteConfig: MaxConfig = configFor("fixture", "https://dynamic.invalid/v1", {
       models: [modelDefinition("retired")],
     });
     publish(() => true, incompleteConfig, {
@@ -498,7 +498,7 @@ describe("prepared model support admission", () => {
     > = {},
   ) {
     const model = responseModel("xai", "auto", modelBaseUrl);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...custom,
       agents: { defaults: { models: { "xai/auto": { alias: "Grok" } } } },
       models: {
@@ -544,7 +544,7 @@ describe("prepared model support admission", () => {
   });
 
   it("admits a visible spawn past a retired runtime-preferred fallback", async () => {
-    await withTestDir({ prefix: "aurotrone-retired-spawn-fallback-" }, async (dir) => {
+    await withTestDir({ prefix: "max-retired-spawn-fallback-" }, async (dir) => {
       const registry = providerRegistry("xai", {
         preferRuntimeResolvedModel: ({ modelId }) => modelId === "auto",
         resolveDynamicModel: ({ modelId }) =>
@@ -585,7 +585,7 @@ describe("prepared model support admission", () => {
 
   it("uses provider transport normalization for explicit, automatic and published aliases without discovery", async () => {
     const model = responseModel("xai", "grok-4.6", "https://api.x.ai/v1");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { models: { "xai/grok-4.6": { alias: "Grok" } } } },
       ...configFor("xai", model.baseUrl, { api: "openai-completions" }),
     };
@@ -611,7 +611,7 @@ describe("prepared model support admission", () => {
   });
 
   it("does not certify a Platform-only model on a pinned subscription route", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...cfg,
       ...configFor("openai", "https://chatgpt.com/backend-api/codex", {
         api: "openai-chatgpt-responses",
@@ -645,7 +645,7 @@ describe("prepared model support admission", () => {
   const nativeResolved = { kind: "resolved", ref: { provider: "fixture", model: "native" } };
   const nativeRenewal = { provider: "fixture", modelId: "native", runtime: "native-test" };
   function publishNativeRenewal(
-    config: AurotroneConfig,
+    config: MaxConfig,
     { isCurrent = () => true, row = nativeRow }: { isCurrent?: () => boolean; row?: object } = {},
   ) {
     const state = {
@@ -692,7 +692,7 @@ describe("prepared model support admission", () => {
           baseUrl: "https://native.invalid/v1",
           authRequirement: "api-key",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "native-test"] },
+          runtimePolicy: { compatibleIds: ["max", "native-test"] },
         },
       ],
     });
@@ -746,7 +746,7 @@ describe("prepared model support admission", () => {
             baseUrl: "https://native.invalid/v1",
             authRequirement: "api-key",
             requestTransportOverrides: "none",
-            runtimePolicy: { compatibleIds: ["aurotrone", "native-test"] },
+            runtimePolicy: { compatibleIds: ["max", "native-test"] },
           },
         ],
       });
@@ -787,12 +787,12 @@ describe("prepared model support admission", () => {
     {
       saved: "incompatible with the target",
       vouched: false,
-      expected: { kind: "set", runtime: "aurotrone", replace: true },
+      expected: { kind: "set", runtime: "max", replace: true },
     },
     {
       saved: "from another provider",
       vouched: true,
-      expected: { kind: "set", runtime: "aurotrone", replace: true },
+      expected: { kind: "set", runtime: "max", replace: true },
     },
   ] as const)(
     "keeps a saved runtime that is $saved on a model-only switch",
@@ -805,7 +805,7 @@ describe("prepared model support admission", () => {
             baseUrl: "https://native.invalid/v1",
             authRequirement: "api-key",
             requestTransportOverrides: "none",
-            runtimePolicy: { compatibleIds: vouched ? ["aurotrone", "native-test"] : ["aurotrone"] },
+            runtimePolicy: { compatibleIds: vouched ? ["max", "native-test"] : ["max"] },
           },
         ],
       });

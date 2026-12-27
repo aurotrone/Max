@@ -1,7 +1,7 @@
 import type {
   SystemAgentChatHistoryResult,
   SystemAgentChatResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { WizardStep } from "../../api/types.ts";
 import type { ApplicationGatewaySnapshot } from "../../app/context.ts";
@@ -139,7 +139,7 @@ async function readCustodianTranscript(
 ): Promise<CustodianTranscriptResult> {
   try {
     const result = await client.request<SystemAgentChatHistoryResult>(
-      "aurotrone.chat.history",
+      "max.chat.history",
       {},
       { timeoutMs: CUSTODIAN_TRANSCRIPT_TIMEOUT_MS },
     );

@@ -215,7 +215,7 @@ describe("generic link hovercards", () => {
     expect(card()?.textContent).toContain("Field guide");
   });
   it("keeps the detail-only plugin claim authoritative without prefetching", async () => {
-    const href = "https://github.com/aurotrone/aurotrone";
+    const href = "https://github.com/max/Max";
     const { anchor, request, provider } = fixture();
     anchor.href = href;
     await prefetchLinkReader(anchor, new AbortController().signal);
@@ -227,7 +227,7 @@ describe("generic link hovercards", () => {
         label: "Commits",
         linkReader: {
           ...provider.readers[0]!.linkReader,
-          pathPattern: "^/aurotrone/aurotrone$",
+          pathPattern: "^/max/Max$",
           previewMethod: undefined,
         },
       },
@@ -242,7 +242,7 @@ describe("generic link hovercards", () => {
     expect(card()).not.toBeNull();
     const pending = createDeferred<unknown>();
     view.request.mockReturnValue(pending.promise);
-    view.anchor.href = "https://github.com/aurotrone/aurotrone/pull/42";
+    view.anchor.href = "https://github.com/max/Max/pull/42";
     await hover(view.anchor);
     expect(card()).toBeNull();
     expect(document.querySelector(".link-reader-hovercard")).toBeNull();
@@ -377,7 +377,7 @@ describe("generic link hovercards", () => {
       await hover(view.anchor);
       expect(view.anchor.getAttribute("aria-label")).toBe("Guide details");
       expect(view.anchor.title).toBe("");
-      expect(document.querySelector("aurotrone-tooltip")?.textContent ?? "").toBe("");
+      expect(document.querySelector("max-tooltip")?.textContent ?? "").toBe("");
     } finally {
       stop();
     }
@@ -405,7 +405,7 @@ describe("generic link hovercards", () => {
     anchor.href = href;
     if (tooltip) {
       expect(linkHovercardUrl(anchor)?.hostname).toBe("example.com");
-      pane.appendChild(document.createElement("aurotrone-tooltip")).append(anchor);
+      pane.appendChild(document.createElement("max-tooltip")).append(anchor);
     }
     expect(linkHovercardUrl(anchor)).toBeNull();
   });

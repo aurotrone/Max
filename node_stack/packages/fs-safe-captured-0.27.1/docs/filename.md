@@ -3,7 +3,7 @@
 `sanitizeUntrustedFileName(name, fallback)` reduces a filename string from an untrusted source to one traversal-free path segment. Use it as a thin first pass before storing user-supplied names; use [`safePathSegmentHashedV2`](install-path.md#safepathsegmenthashedv2) when mapping untrusted install IDs to separate directory names.
 
 ```ts
-import { sanitizeUntrustedFileName } from "@aurotrone/fs-safe/advanced";
+import { sanitizeUntrustedFileName } from "@max/fs-safe/advanced";
 
 const safe = sanitizeUntrustedFileName(req.body.fileName, "upload");
 await fs.write(`uploads/${safe}`, body);
@@ -81,7 +81,7 @@ Windows reserved basenames are handled by the default portability pass; callers 
 ### Make a unique filename
 
 ```ts
-import { sanitizeUntrustedFileName } from "@aurotrone/fs-safe/advanced";
+import { sanitizeUntrustedFileName } from "@max/fs-safe/advanced";
 import { randomUUID } from "node:crypto";
 
 const base = sanitizeUntrustedFileName(req.body.fileName, "upload");

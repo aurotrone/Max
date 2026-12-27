@@ -50,12 +50,12 @@ export function controlUiPluginDistributionsPlugin(repoRoot: string, inputs: Set
       if (
         serving ||
         this.meta.watchMode ||
-        process.env.AUROTRONE_CONTROL_UI_PREPARED_SETTINGS_ROOT !== repoRoot
+        process.env.MAX_CONTROL_UI_PREPARED_SETTINGS_ROOT !== repoRoot
       ) {
         await prepareControlUiSettings(repoRoot);
       }
       const directory = path.join(repoRoot, "dist/extensions");
-      const required = process.env.AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS === "1";
+      const required = process.env.MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS === "1";
       const { sources = [], directories } = controlUiPluginBuildInputs(repoRoot, process.env);
       const promised = required
         ? sources
@@ -68,7 +68,7 @@ export function controlUiPluginDistributionsPlugin(repoRoot: string, inputs: Set
               }
               const manifest = JSON.parse(
                 fs.readFileSync(
-                  path.join(repoRoot, "extensions", entry.id, "aurotrone.plugin.json"),
+                  path.join(repoRoot, "extensions", entry.id, "max.plugin.json"),
                   "utf8",
                 ),
               );
@@ -95,7 +95,7 @@ export function controlUiPluginDistributionsPlugin(repoRoot: string, inputs: Set
       };
       for (const id of directories.toSorted()) {
         const rootDir = path.join(directory, id);
-        const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+        const manifestPath = path.join(rootDir, "max.plugin.json");
         if (!fs.existsSync(manifestPath)) {
           continue;
         }

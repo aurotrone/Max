@@ -1,5 +1,5 @@
 import type { MessagePort } from "node:worker_threads";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { resolveStateDir } from "../config/state-dir.js";
 import {
   getDatabaseEngineSelection,
@@ -110,7 +110,7 @@ export class CatalogWorkerTaskPool extends WorkerTaskPool<CatalogTask, CatalogRe
           this.sourceCapture = await this.captures.createSource(
             0,
             { stateDir: resolveStateDir(this.env), placement: "state" },
-            "aurotrone-model-catalog-",
+            "max-model-catalog-",
           );
         } catch (error) {
           const failure = toErrorObject(error, "Catalog capture preparation failed");

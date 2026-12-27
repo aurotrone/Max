@@ -99,10 +99,10 @@ function hasAuditedLifecycleScripts(manifest, relativePath) {
 
 function normalizeManifest(manifest) {
   const normalized = { ...manifest };
-  // Pnpm ignores Aurotrone's package metadata, and the audited install hooks do
+  // Pnpm ignores Max's package metadata, and the audited install hooks do
   // not read it. Runtime schema/publication metadata must not relink the whole
   // workspace or hold canonical main fanout behind a cold dependency rebuild.
-  delete normalized.aurotrone;
+  delete normalized.max;
   if (
     manifest.scripts &&
     typeof manifest.scripts === "object" &&

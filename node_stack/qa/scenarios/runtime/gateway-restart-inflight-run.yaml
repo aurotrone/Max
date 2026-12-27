@@ -33,7 +33,7 @@ scenario:
     - src/gateway/session-restart-resume.ts
   execution:
     kind: flow
-    runtime: aurotrone
+    runtime: max
     timeoutMs: 420000
     retryCount: 0
     summary: Gracefully restart three times while ordinary Code Mode waits are pending, then verify standard resume inputs and channel delivery.

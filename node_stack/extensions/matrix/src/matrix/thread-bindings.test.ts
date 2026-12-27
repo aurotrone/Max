@@ -2,16 +2,16 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { getSessionBindingService, testing } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { SqliteWorkerError } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { getSessionBindingService, testing } from "max/plugin-sdk/session-binding-runtime";
+import { SqliteWorkerError } from "max/plugin-sdk/sqlite-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../../runtime-api.js";
 import { getMatrixRuntime, setMatrixRuntime } from "../runtime.js";
@@ -30,11 +30,11 @@ import { createMatrixThreadBindingManager } from "./thread-bindings.js";
 
 const classifyBindingTarget = vi.hoisted(() =>
   vi.fn<
-    typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
+    typeof import("max/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
   >(),
 );
-vi.mock("aurotrone/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime")>()),
+vi.mock("max/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/thread-bindings-session-runtime")>()),
   resolveThreadBindingTargetKind: classifyBindingTarget,
 }));
 
@@ -84,7 +84,7 @@ describe("matrix thread bindings", () => {
   async function createBindingManager(
     params: {
       auth?: MatrixAuth;
-      cfg?: AurotroneConfig;
+      cfg?: MaxConfig;
       stateDir?: string;
       idleTimeoutMs?: number;
       maxAgeMs?: number;
@@ -161,7 +161,7 @@ describe("matrix thread bindings", () => {
     }>("matrix", {
       namespace: "thread-bindings",
       maxEntries: 10_000,
-      env: { ...process.env, AUROTRONE_STATE_DIR: path.dirname(bindingsPath) },
+      env: { ...process.env, MAX_STATE_DIR: path.dirname(bindingsPath) },
     });
     return {
       bindings: (await store.entries())
@@ -196,8 +196,8 @@ describe("matrix thread bindings", () => {
 
   beforeEach(async () => {
     const bindings = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime")
-    >("aurotrone/plugin-sdk/thread-bindings-session-runtime");
+      typeof import("max/plugin-sdk/thread-bindings-session-runtime")
+    >("max/plugin-sdk/thread-bindings-session-runtime");
     classifyBindingTarget.mockReset().mockImplementation(bindings.resolveThreadBindingTargetKind);
     stateDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "matrix-thread-bindings-"));
     await resetThreadBindingAdapters();
@@ -229,9 +229,9 @@ describe("matrix thread bindings", () => {
 
   it("keeps approved opaque plugin metadata through refresh and persistent reload", async () => {
     const { createInteractiveConversationBindingHelpers } =
-      await import("aurotrone/plugin-sdk/plugin-runtime");
+      await import("max/plugin-sdk/plugin-runtime");
     const { resolvePluginConversationBindingApproval } =
-      await import("aurotrone/plugin-sdk/conversation-runtime");
+      await import("max/plugin-sdk/conversation-runtime");
     const cfg = { agents: { entries: { alpha: {}, beta: {} } } };
     let manager = await createBindingManager({ cfg });
     const conversation = currentThreadConversation();
@@ -413,7 +413,7 @@ describe("matrix thread bindings", () => {
     const store = createPluginStateKeyedStoreForTests("matrix", {
       namespace: "thread-bindings",
       maxEntries: 10_000,
-      env: { ...process.env, AUROTRONE_STATE_DIR: path.dirname(bindingsPath) },
+      env: { ...process.env, MAX_STATE_DIR: path.dirname(bindingsPath) },
     });
     const key = "ops:df4863925b4d3d0c82df25928e615588bf4a6bd9544af82cf52100573eba9b8b";
     const stored = {

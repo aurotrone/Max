@@ -13,7 +13,7 @@ import {
 import { startLocalOtlpReceiver } from "./otel-test-support.js";
 
 type Receiver = ReturnType<typeof startLocalOtlpReceiver>;
-const HEADER = "x-aurotrone-qa-generation";
+const HEADER = "x-max-qa-generation";
 const FLUSH_MS = 1_000;
 
 export async function proveHotReloadOtel({
@@ -53,7 +53,7 @@ export async function proveHotReloadOtel({
         transportBaseUrl: "http://127.0.0.1:1",
         enabledPluginIds: ["diagnostics-otel", "diagnostics-prometheus"],
         controlUiEnabled: false,
-        runtimeEnvPatch: { AUROTRONE_OTEL_PRELOADED: "0", OTEL_SDK_DISABLED: "false" },
+        runtimeEnvPatch: { MAX_OTEL_PRELOADED: "0", OTEL_SDK_DISABLED: "false" },
         mutateConfig: (config) => ({
           ...config,
           logging: { level: "debug", consoleLevel: "warn" },
@@ -91,7 +91,7 @@ export async function proveHotReloadOtel({
         assert.equal(response.status, 200);
         const text = await response.text();
         return Number(
-          text.match(/^aurotrone_gateway_rpc_requests_total\{method="health"\} (\d+)$/m)?.[1] ?? 0,
+          text.match(/^max_gateway_rpc_requests_total\{method="health"\} (\d+)$/m)?.[1] ?? 0,
         );
       };
       const health = async (times = 1) => {
@@ -114,7 +114,7 @@ export async function proveHotReloadOtel({
         await waitForHotReloadFact(`OTLP ${generation} traces, metrics, and logs`, () =>
           receiver.capturedSpans.some(
             (span) =>
-              span.name === "aurotrone.gateway.rpc.response" && span.serviceName === serviceName,
+              span.name === "max.gateway.rpc.response" && span.serviceName === serviceName,
           ) &&
           receiver.capturedMetrics.some(
             (metric) => metric.name === `${prefix}gateway.rpc.requests`,
@@ -156,7 +156,7 @@ export async function proveHotReloadOtel({
         await quiet([0, 0]);
         assert.equal(await readPrometheus(), 0);
         await patch({ diagnostics: { enabled: true } });
-        await signals(receiverA, "generation-a", "qa-otel-a", "aurotrone.");
+        await signals(receiverA, "generation-a", "qa-otel-a", "max.");
         await health(8);
         const retainedCounter = await readPrometheus();
         assert(retainedCounter >= 9);

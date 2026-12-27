@@ -12,7 +12,7 @@ export async function triageGatewayStartupFailure(
     triage = await import("../../commands/triage-failure.js");
   } catch (importError) {
     runtime.error(
-      `Triage diagnostics could not load: ${formatErrorMessage(importError)}. Run ${formatCliCommand("aurotrone triage")} manually.`,
+      `Triage diagnostics could not load: ${formatErrorMessage(importError)}. Run ${formatCliCommand("max triage")} manually.`,
     );
     return;
   }

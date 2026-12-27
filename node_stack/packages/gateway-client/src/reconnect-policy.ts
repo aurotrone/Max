@@ -3,7 +3,7 @@ import {
   readConnectErrorDetailCode,
   readPairingConnectErrorDetails,
   isGatewayOperatorAccessRetryable,
-} from "@aurotrone/gateway-protocol/connect-error-details";
+} from "@max/gateway-protocol/connect-error-details";
 
 const NON_RECOVERABLE_AUTH_ERRORS = new Set<string>([
   ConnectErrorDetailCodes.AUTH_TOKEN_MISSING,

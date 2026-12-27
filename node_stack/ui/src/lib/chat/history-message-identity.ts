@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 
 export function readChatThreadMessageIdentity(message: unknown) {
   const record = asNullableRecord(message);
@@ -41,7 +41,7 @@ export function findChatSubmissionMessage(
 }
 
 export function nativeHistoryMessageSourceId(message: unknown): string | null {
-  const id = asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.id;
+  const id = asNullableRecord(asNullableRecord(message)?.["__max"])?.id;
   return typeof id === "string" && id ? id : null;
 }
 
@@ -51,7 +51,7 @@ export function oldestNativeHistoryMessage(messages: unknown[]): unknown {
 
 export function nativeHistoryMessageSourceIdentity(message: unknown): string | null {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__aurotrone"]);
+  const metadata = asNullableRecord(record?.["__max"]);
   const seq = metadata?.seq;
   const identity = readSessionMessageIdentity(message);
   if (identity?.isImported && identity.externalSource) {
@@ -71,12 +71,12 @@ export function nativeHistoryMessageIdentity(message: unknown): string | null {
     return null;
   }
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__aurotrone"]);
+  const metadata = asNullableRecord(record?.["__max"]);
   const { recordTimestampMs: _recordTimestampMs, ...projectionMetadata } = metadata ?? {};
   const projection = { ...record };
-  delete projection.aurotroneResponsesInputReplay;
+  delete projection.maxResponsesInputReplay;
   if (metadata) {
-    projection["__aurotrone"] = projectionMetadata;
+    projection["__max"] = projectionMetadata;
   }
   return `${sourceIdentity}:${JSON.stringify(projection)}`;
 }

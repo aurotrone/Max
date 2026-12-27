@@ -1,11 +1,11 @@
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   findConfiguredProviderModel,
   projectModelProviderConfig,
 } from "../config/model-provider-config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   planManifestModelCatalogSuppressions,
   type ManifestModelCatalogSuppressionEntry,
@@ -32,7 +32,7 @@ type PreparedManifestSuppression = {
 };
 
 function listManifestModelCatalogSuppressions(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   snapshot: PluginMetadataSnapshot;
 }) {
   const snapshot = params.snapshot;
@@ -111,7 +111,7 @@ function manifestSuppressionMatchesConditions(params: {
   provider: string;
   baseUrl?: string | null;
   api?: ModelProviderConfig["api"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): boolean {
   const { entry, allowedApis, allowedHosts } = params.suppression;
   const when = entry.when;
@@ -152,7 +152,7 @@ function manifestSuppressionMatchesConditions(params: {
 }
 
 export function buildManifestBuiltInModelSuppressionResolver(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -216,7 +216,7 @@ export function buildManifestBuiltInModelSuppressionResolver(params: {
     provider: string,
     id: string,
     baseUrl: string | null | undefined,
-    config: AurotroneConfig | undefined,
+    config: MaxConfig | undefined,
     api?: ModelProviderConfig["api"],
   ) => {
     if (!baseUrl || declaredProviders.has(provider)) {
@@ -273,7 +273,7 @@ export function buildManifestBuiltInModelSuppressionResolver(params: {
         provider,
         modelId,
         reason: suppression.retirement
-          ? `${suppression.reason ?? "This model has retired."} Run \`aurotrone doctor --fix\` to ${suppression.retirement.replacedBy ? `replace it with ${suppression.retirement.replacedBy}` : "clear the retired override and use the default model"}.`
+          ? `${suppression.reason ?? "This model has retired."} Run \`max doctor --fix\` to ${suppression.retirement.replacedBy ? `replace it with ${suppression.retirement.replacedBy}` : "clear the retired override and use the default model"}.`
           : suppression.reason,
       }),
       ...(suppression.retirement ? { retirement: suppression.retirement } : {}),

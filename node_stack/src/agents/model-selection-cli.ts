@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestActivationPluginIds } from "../plugins/activation-planner.js";
 import { resolveRuntimeCliBackends } from "../plugins/cli-backends.runtime.js";
 import { isInstalledPluginEnabled } from "../plugins/installed-plugin-index.js";
@@ -12,7 +12,7 @@ import { findNormalizedProviderValue } from "./model-selection-normalize.js";
 export type CliProviderClassifier = (provider: string) => boolean;
 
 function resolveSetupCliBackendSnapshot(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   metadataSnapshot?: PluginMetadataSnapshot,
 ) {
   if (metadataSnapshot) {
@@ -27,7 +27,7 @@ function resolveSetupCliBackendSnapshot(
   });
 }
 
-export function prepareCliProviderClassifier(cfg?: AurotroneConfig): CliProviderClassifier {
+export function prepareCliProviderClassifier(cfg?: MaxConfig): CliProviderClassifier {
   const runtimeIds = resolveRuntimeCliBackends("metadata").map((backend) => backend.id);
   const snapshot = resolveSetupCliBackendSnapshot(cfg);
   const providers = new Set(
@@ -47,7 +47,7 @@ export function prepareCliProviderClassifier(cfg?: AurotroneConfig): CliProvider
 
 export function isCliProvider(
   provider: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   metadataSnapshot?: PluginMetadataSnapshot | null,
 ): boolean {
   const normalized = normalizeProviderId(provider);
@@ -74,7 +74,7 @@ export function isCliProvider(
 
 export function isAgentHarnessProvider(
   provider: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   metadataSnapshot?: PluginMetadataSnapshot,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {

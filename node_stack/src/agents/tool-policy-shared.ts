@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { exactToolGrant, isExactToolGrant, type ToolGrant } from "../shared/tool-grant.js";
 import { CORE_TOOL_GROUPS } from "./tool-catalog.js";
 
@@ -13,8 +13,8 @@ const TOOL_NAME_ALIASES = new Map<string, string>([
   ["cron", "automations"],
 ]);
 
-const TOOL_ALLOWLIST_INTERSECTION = Symbol.for("aurotrone.toolAllowlistIntersection");
-const TOOL_EXECUTION_ALLOWLIST = Symbol.for("aurotrone.toolExecutionAllowlist");
+const TOOL_ALLOWLIST_INTERSECTION = Symbol.for("max.toolAllowlistIntersection");
+const TOOL_EXECUTION_ALLOWLIST = Symbol.for("max.toolExecutionAllowlist");
 type ToolAllowlistWithIntersection = readonly string[] & {
   [TOOL_ALLOWLIST_INTERSECTION]?: readonly string[][];
   [TOOL_EXECUTION_ALLOWLIST]?: true;

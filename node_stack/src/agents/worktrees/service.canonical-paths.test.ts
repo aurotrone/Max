@@ -10,10 +10,10 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import * as allocation from "./allocation.js";
 import { read } from "./eviction.test-support.js";
@@ -84,11 +84,11 @@ describe("ManagedWorktreeService canonical paths", () => {
 
   beforeEach(async () => {
     const tempRoot = await fs.realpath(os.tmpdir());
-    root = await fs.mkdtemp(path.join(tempRoot, "aurotrone-worktree-canonical-paths-"));
+    root = await fs.mkdtemp(path.join(tempRoot, "max-worktree-canonical-paths-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     await fs.mkdir(stateDir, { recursive: true });
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
     worktreeRoot = undefined;
     setRuntimeConfigSnapshot({}, {});
     service = new ManagedWorktreeService({ env, getConfig: () => ({ worktreeRoot }) });
@@ -97,8 +97,8 @@ describe("ManagedWorktreeService canonical paths", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     resetConfigRuntimeState();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -154,10 +154,10 @@ describe("ManagedWorktreeService canonical paths", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "normal tracked change\n");
     await fs.writeFile(path.join(created.path, "untracked.txt"), "normal untracked change\n");
     const staleHead = await git(repo, "rev-parse", "HEAD");
-    const snapshotRef = `refs/aurotrone/snapshots/${created.id}`;
+    const snapshotRef = `refs/max/snapshots/${created.id}`;
     await git(repo, "branch", created.branch, staleHead);
     await git(repo, "update-ref", snapshotRef, staleHead);
-    openAurotroneStateDatabase({ env })
+    openMaxStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
 
@@ -224,10 +224,10 @@ describe("ManagedWorktreeService canonical paths", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "do not snapshot or remove\n");
     const liveBranch = await git(liveRepo, "rev-parse", created.branch);
     const staleHead = await git(repo, "rev-parse", "HEAD");
-    const snapshotRef = `refs/aurotrone/snapshots/${created.id}`;
+    const snapshotRef = `refs/max/snapshots/${created.id}`;
     await git(repo, "branch", created.branch, staleHead);
     await git(repo, "update-ref", snapshotRef, staleHead);
-    openAurotroneStateDatabase({ env })
+    openMaxStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
     const registered = getRegistryWorktree(env, created.id);
@@ -262,7 +262,7 @@ describe("ManagedWorktreeService canonical paths", () => {
       ownerId: "card-repository-rebind",
     });
     await service.acquire(created.id);
-    openAurotroneStateDatabase({ env })
+    openMaxStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
 
@@ -284,7 +284,7 @@ describe("ManagedWorktreeService canonical paths", () => {
       const linkedStateDir = path.join(root, "linked-state");
       await fs.symlink(realStateDir, linkedStateDir, "dir");
       const linkedStateService = new ManagedWorktreeService({
-        env: { ...process.env, AUROTRONE_STATE_DIR: linkedStateDir },
+        env: { ...process.env, MAX_STATE_DIR: linkedStateDir },
       });
 
       const created = await linkedStateService.create({
@@ -418,7 +418,7 @@ describe("ManagedWorktreeService canonical paths", () => {
 
     it("keeps generated names clear of unmanaged branches and paths with the same title", async () => {
       const anchor = await create("anchor");
-      await git(repo, "branch", "aurotrone/release-planning");
+      await git(repo, "branch", "max/release-planning");
       await fs.mkdir(path.join(path.dirname(anchor.path), "release-planning"));
 
       const created = await service.create({
@@ -592,7 +592,7 @@ describe("ManagedWorktreeService canonical paths", () => {
       const target = path.join(fingerprint, "a-broken-checkout");
       const debris = path.join(fingerprint, "z-plain-debris");
       await fs.mkdir(path.join(target, "payload"), { recursive: true });
-      await fs.writeFile(path.join(target, ".git"), "gitdir: /missing/aurotrone-worktree-control\n");
+      await fs.writeFile(path.join(target, ".git"), "gitdir: /missing/max-worktree-control\n");
       await fs.writeFile(path.join(target, "payload", "keep.txt"), "uncertain\n");
       await fs.mkdir(debris, { recursive: true });
       await fs.writeFile(path.join(debris, "remove.txt"), "debris\n");
@@ -615,7 +615,7 @@ describe("ManagedWorktreeService canonical paths", () => {
         const linkedStateDir = path.join(root, "linked-state");
         await fs.mkdir(realStateDir);
         await fs.symlink(realStateDir, linkedStateDir, "dir");
-        env = { ...process.env, AUROTRONE_STATE_DIR: linkedStateDir };
+        env = { ...process.env, MAX_STATE_DIR: linkedStateDir };
         service = new ManagedWorktreeService({ env });
         const target = path.join(realStateDir, "worktrees", "fingerprint", "nested-via-symlink");
         await addRegisteredWorktree(target, "committed");

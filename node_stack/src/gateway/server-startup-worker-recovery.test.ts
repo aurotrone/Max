@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { gatewayKernelLogs } from "./server-kernel.js";
 import type { GatewayServer } from "./server-public.js";
@@ -30,7 +30,7 @@ it.for(["release", "exhaust", "fatal"] as const)(
   { timeout: 90_000 },
   async (mode, { signal }) => {
     await using state = await createStartupTestState(`worker-recovery-${mode}`, {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
     });
     await state.writeConfig({
       gateway: { mode: "local", auth: { mode: "token", token: "worker-recovery-test-token" } },
@@ -71,7 +71,7 @@ it.for(["release", "exhaust", "fatal"] as const)(
               throw failure;
             }
             if (recovery.attempts === 1) {
-              recovery.blocker = new DatabaseSync(resolveAurotroneStateSqlitePath(state.env));
+              recovery.blocker = new DatabaseSync(resolveMaxStateSqlitePath(state.env));
               recovery.blocker.exec("BEGIN IMMEDIATE");
             }
             try {
@@ -122,7 +122,7 @@ it.for(["release", "exhaust", "fatal"] as const)(
         await expect(starting).rejects.toBe(failure);
       } else {
         await expect(starting).rejects.toThrow(
-          /database is locked by another process or connection.*aurotrone doctor.*aurotrone gateway status --deep/,
+          /database is locked by another process or connection.*max doctor.*max gateway status --deep/,
         );
       }
       for (const recovery of recoveries) {

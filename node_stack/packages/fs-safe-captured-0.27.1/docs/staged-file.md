@@ -5,7 +5,7 @@ description: "Prepare and publish one file while retaining its original director
 
 # Retained-directory staging
 
-`stageFileInDirectory()` from `@aurotrone/fs-safe/advanced` prepares one file in
+`stageFileInDirectory()` from `@max/fs-safe/advanced` prepares one file in
 an existing directory and keeps that directory open until cleanup or disposal.
 It requires the native binding on Linux or macOS, even in native mode `auto`.
 Native off, an unavailable binding, or a binding without the required mechanism
@@ -14,11 +14,11 @@ Existing root, output, temp, lock, and durability APIs retain their documented
 platform and fallback contracts.
 
 ```ts
-import type { DirectoryReceipt } from "@aurotrone/fs-safe/durability";
+import type { DirectoryReceipt } from "@max/fs-safe/durability";
 import {
   stageFileInDirectory,
   type PublishedFileReceipt,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 // Call while holding the application's cooperative writer lock. The caller
 // supplies its authorization, manager, snapshot, and fingerprint checks.

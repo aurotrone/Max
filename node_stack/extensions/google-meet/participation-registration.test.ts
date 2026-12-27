@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginService } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as gatewayRuntime from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginService } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { GoogleMeetRuntime } from "./src/runtime.js";
@@ -69,7 +69,7 @@ it("retries initial transcript policy on the original runtime after a gateway er
 });
 
 it("keeps gateway status and leave available during a later transcript policy failure", async () => {
-  const services: AurotronePluginService[] = [];
+  const services: MaxPluginService[] = [];
   const methods = new Map<string, unknown>();
   const api = createTestPluginApi({
     id: "google-meet",

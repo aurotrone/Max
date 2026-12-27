@@ -62,7 +62,7 @@ function openCertifiedShelf() {
   const fixture = createPage({ templatesEnabled: false });
   const cards = Array.from({ length: 6 }, (_, index) => ({
     ...workflowOperator,
-    packageName: `@aurotrone/card-${index + 1}`,
+    packageName: `@max/card-${index + 1}`,
     displayName: `Card ${index + 1}`,
     iconUrl: `https://aurohub.ai/api/v1/skill-icons/${String(index + 1).repeat(64)}`,
   }));
@@ -102,7 +102,7 @@ describe("Templates discovery", () => {
     expect(label.tabIndex).toBe(-1);
     label.click();
     flush();
-    expect(detail.querySelector("aurotrone-file-preview-modal")).toBeNull();
+    expect(detail.querySelector("max-file-preview-modal")).toBeNull();
     expect(request.mock.calls.some(([method]) => method === "templates.catalog.preview")).toBe(
       false,
     );
@@ -111,20 +111,20 @@ describe("Templates discovery", () => {
 
   it("releases a closed skill preview before transport settles and isolates its replacement", async () => {
     const { detail, request } = createDetail({ templatesEnabled: true });
-    const skill = await within(detail).findByRole("button", { name: "@aurotrone/research" });
+    const skill = await within(detail).findByRole("button", { name: "@max/research" });
     const retired = createDeferredCore<unknown>();
     request.mockReturnValueOnce(retired.promise);
     skill.click();
     await waitForSolid(() =>
-      expect(detail.querySelector("aurotrone-file-preview-modal")).not.toBeNull(),
+      expect(detail.querySelector("max-file-preview-modal")).not.toBeNull(),
     );
-    const preview = detail.querySelector("aurotrone-file-preview-modal")!;
+    const preview = detail.querySelector("max-file-preview-modal")!;
     const readiness = preview.fileRequest();
     expect(readiness).toBeDefined();
     preview.dispatchEvent(new CustomEvent("file-preview-close", { bubbles: true }));
     await readiness;
     await waitForSolid(() =>
-      expect(detail.querySelector("aurotrone-file-preview-modal")).toBeNull(),
+      expect(detail.querySelector("max-file-preview-modal")).toBeNull(),
     );
 
     const replacement = createDeferredCore<unknown>();
@@ -132,14 +132,14 @@ describe("Templates discovery", () => {
     skill.click();
     await waitForSolid(() =>
       expect(
-        detail.querySelector("aurotrone-file-preview-modal .body")?.getAttribute("aria-busy"),
+        detail.querySelector("max-file-preview-modal .body")?.getAttribute("aria-busy"),
       ).toBe("true"),
     );
-    retired.resolve({ preview: { kind: "skill", name: "@aurotrone/research", content: "Retired" } });
+    retired.resolve({ preview: { kind: "skill", name: "@max/research", content: "Retired" } });
     await nextTurn();
     expect(detail.textContent).not.toContain("Retired");
     replacement.resolve({
-      preview: { kind: "skill", name: "@aurotrone/research", content: "\tCurrent preview" },
+      preview: { kind: "skill", name: "@max/research", content: "\tCurrent preview" },
     });
     await waitForSolid(() =>
       expect(detail.querySelector(".detail-body pre code")?.textContent).toBe("Current preview\n"),
@@ -149,7 +149,7 @@ describe("Templates discovery", () => {
   it.each([
     "/templates",
     "/templates/workflow-operator",
-    "/templates/packages/%40aurotrone%2Fworkflow-operator",
+    "/templates/packages/%40max%2Fworkflow-operator",
   ])("rejects direct visits to %s while Templates is explicitly disabled", async (pathname) => {
     const { context, page, request, ensureConfigLoaded } = createPage({ pathname });
     const location = { pathname, search: "", hash: "" };
@@ -180,7 +180,7 @@ describe("Templates discovery", () => {
     const subtitle = page.querySelector(".hub-page-header .page-subtitle");
     expect(subtitle?.textContent).toBe("Ready-made Auros that get the job done Learn more");
     expect(subtitle?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://docs.aurotrone.ai/concepts/agents-and-templates",
+      "https://docs.max.ai/concepts/agents-and-templates",
     );
     expect(page.querySelector(".settings-page [data-templates-search]")).not.toBeNull();
     expect(page.querySelector(".settings-page .hub-page-header")).toBeNull();
@@ -189,7 +189,7 @@ describe("Templates discovery", () => {
 
     page.querySelector<HTMLButtonElement>(".agents-home__template-card-link")?.click();
     expect(navigate).toHaveBeenCalledWith("templates", {
-      pathname: "/templates/packages/%40aurotrone%2Fworkflow-operator",
+      pathname: "/templates/packages/%40max%2Fworkflow-operator",
       search: "?version=1.2.0",
     });
     expect(request).toHaveBeenCalledWith("templates.catalog.search", {
@@ -444,7 +444,7 @@ describe("Templates discovery", () => {
         packageName: workflowOperator.packageName,
       }),
     );
-    setPackageName("@aurotrone/missing");
+    setPackageName("@max/missing");
     await waitForSolid(() => expect(find("[role=alert]")).not.toBeNull());
     const error = find("[role=alert]")?.textContent;
     retired.resolve(await original("templates.catalog.detail", {}));

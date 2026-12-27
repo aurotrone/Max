@@ -1,9 +1,9 @@
 import { isBundleCapabilitySupported } from "./bundle-capability-support.js";
 import type { PluginBundleFormat } from "./manifest-types.js";
 
-type PluginArtifactFormat = "aurotrone" | PluginBundleFormat;
+type PluginArtifactFormat = "max" | PluginBundleFormat;
 
-export const PLUGIN_ARTIFACT_ADAPTER_IDENTITY = "aurotrone/v1" as const;
+export const PLUGIN_ARTIFACT_ADAPTER_IDENTITY = "max/v1" as const;
 
 export type PluginInstallArtifactInspection = {
   format: PluginArtifactFormat;
@@ -12,7 +12,7 @@ export type PluginInstallArtifactInspection = {
 };
 
 export function inspectNativePluginArtifact(): PluginInstallArtifactInspection {
-  return { format: "aurotrone", mapped: ["plugin"], unavailable: [] };
+  return { format: "max", mapped: ["plugin"], unavailable: [] };
 }
 
 export function inspectBundlePluginArtifact(params: {

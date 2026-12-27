@@ -137,7 +137,7 @@ suite.define(() => {
           await page.clock.setFixedTime(now);
           let current = inventory(member);
           const scenario = {
-            aurotroneIdEnabled: true,
+            maxIdEnabled: true,
             operatorScopes: member
               ? ["operator.read"]
               : ["operator.admin", "operator.read", "operator.write"],
@@ -150,12 +150,12 @@ suite.define(() => {
             ],
             featureMethods: [
               ...defaultControlUiFeatureMethods,
-              "aurotroneId.status",
-              "aurotroneId.membership",
-              "aurotroneId.enrollment.pending",
+              "maxId.status",
+              "maxId.membership",
+              "maxId.enrollment.pending",
             ],
             methodResponses: {
-              "aurotroneId.status": {
+              "maxId.status": {
                 status: { state: "on" },
                 owner: !member,
                 channel: "tunnel",
@@ -174,13 +174,13 @@ suite.define(() => {
                 link: { linked: true, auroId: identity.auroId, hostname: identity.hostname },
                 services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
               },
-              "aurotroneId.membership": current,
-              "aurotroneId.enrollment.pending": { pending: null },
+              "maxId.membership": current,
+              "maxId.enrollment.pending": { pending: null },
             },
           };
           const gateway = await installMockGateway(page, scenario, {
             requestHandlers: {
-              "aurotroneId.membership": (params: unknown) => {
+              "maxId.membership": (params: unknown) => {
                 if (
                   typeof params === "object" &&
                   params !== null &&
@@ -252,12 +252,12 @@ suite.define(() => {
             await expect
               .poll(
                 async () =>
-                  (await gateway.getRequests("aurotroneId.membership", { action: "approve" }))
+                  (await gateway.getRequests("maxId.membership", { action: "approve" }))
                     .length,
               )
               .toBe(1);
             expect(
-              (await gateway.getRequests("aurotroneId.membership", { action: "approve" }))[0]
+              (await gateway.getRequests("maxId.membership", { action: "approve" }))[0]
                 ?.params,
             ).toEqual({
               action: "approve",
@@ -270,8 +270,8 @@ suite.define(() => {
               .poll(() => surface.getByText("ABCD-2345", { exact: true }).count())
               .toBe(0);
           }
-          expect(await gateway.getRequests("aurotroneId.people")).toEqual([]);
-          expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
+          expect(await gateway.getRequests("maxId.people")).toEqual([]);
+          expect(await gateway.getRequests("maxId.authority")).toEqual([]);
         },
       );
     },

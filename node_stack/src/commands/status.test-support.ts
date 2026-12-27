@@ -17,7 +17,7 @@ import type { MemoryStatusSnapshot } from "./status.scan.shared.js";
 type StatusCommandOverviewRowsParams = Parameters<typeof buildStatusCommandOverviewRows>[0];
 type StatusCommandReportDataParams = Parameters<typeof buildStatusCommandReportLines>[0];
 
-const STATUS_TEST_STATE_DIR = path.join(os.tmpdir(), `aurotrone-status-test-${process.pid}-absent`);
+const STATUS_TEST_STATE_DIR = path.join(os.tmpdir(), `max-status-test-${process.pid}-absent`);
 
 const baseStatusCfg = {
   update: { channel: "stable" },
@@ -62,7 +62,7 @@ const installedService = <T extends object>(label: string, extra: T) => ({
 
 export const baseStatusServices = {
   gatewayService: installedService("LaunchAgent", {
-    managedByAurotrone: true,
+    managedByMax: true,
     runtimeShort: "running",
   }),
   nodeService: installedService("node", { runtime: { status: "running", pid: 42 } }),
@@ -99,7 +99,7 @@ export const baseStatusSession = {
   configuredModel: "openai/gpt-5.5",
   selectedModel: "openai/gpt-5.5",
   modelSelectionReason: null,
-  runtime: "Aurotrone Default",
+  runtime: "Max Default",
   totalTokens: 12_000,
   totalTokensFresh: true,
   remainingTokens: 4_000,
@@ -165,7 +165,7 @@ export function createStatusScanResultFixture(
   overrides: Partial<StatusScanResult> = {},
 ): StatusScanResult {
   return {
-    env: { AUROTRONE_STATE_DIR: STATUS_TEST_STATE_DIR },
+    env: { MAX_STATE_DIR: STATUS_TEST_STATE_DIR },
     cfg: baseStatusCfg,
     sourceConfig: baseStatusCfg,
     configDiagnostics: null,
@@ -202,7 +202,7 @@ export function createStatusHealth(overrides: Partial<HealthSummary> = {}): Heal
 
 function createStatusCommandFields() {
   return {
-    env: { AUROTRONE_STATE_DIR: STATUS_TEST_STATE_DIR },
+    env: { MAX_STATE_DIR: STATUS_TEST_STATE_DIR },
     surface: baseStatusOverviewSurface,
     ...baseStatusObservations,
     health: createStatusHealth(),

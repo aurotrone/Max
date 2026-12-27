@@ -3,14 +3,14 @@ import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxPluginNodeHostCommandIo } from "max/plugin-sdk/node-host";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicyContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicyContext,
+} from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setManagedCodexPluginRoot } from "./app-server/managed-binary.js";
 import {
@@ -19,13 +19,13 @@ import {
 } from "./node-exec-server.js";
 
 type JsonRpcRecord = Record<string, unknown>;
-type NodeCommandContext = NonNullable<Parameters<AurotronePluginNodeHostCommand["handle"]>[2]>;
+type NodeCommandContext = NonNullable<Parameters<MaxPluginNodeHostCommand["handle"]>[2]>;
 const CODEX_NODE_EXEC_SERVER_COMMAND = "codex.exec-server.stdio.v1";
 
 function policyContext(
   params: unknown,
-  overrides: Partial<AurotronePluginNodeInvokePolicyContext> = {},
-): AurotronePluginNodeInvokePolicyContext {
+  overrides: Partial<MaxPluginNodeInvokePolicyContext> = {},
+): MaxPluginNodeInvokePolicyContext {
   return {
     nodeId: "paired-node",
     command: CODEX_NODE_EXEC_SERVER_COMMAND,
@@ -96,7 +96,7 @@ function createNodeFrames(testSignal?: AbortSignal) {
   let receive: ((message: Uint8Array) => void | Promise<void>) | undefined;
   const { promise: ready, resolve: signalReady } = Promise.withResolvers<void>();
   const outbound: JsonRpcRecord[] = [];
-  const io: AurotronePluginNodeHostCommandIo = {
+  const io: MaxPluginNodeHostCommandIo = {
     signal,
     emitChunk: async () => undefined,
     onInput: () => undefined,
@@ -164,7 +164,7 @@ async function initializeNode(
   invocation: Promise<string>,
 ) {
   await Promise.race([frames.ready, invocation]);
-  expect(await requestNode(frames, 1, "initialize", { clientName: "aurotrone-node" })).toMatchObject(
+  expect(await requestNode(frames, 1, "initialize", { clientName: "max-node" })).toMatchObject(
     {
       sessionId: expect.any(String),
     },
@@ -507,7 +507,7 @@ describe("Codex node exec-server", () => {
     signal,
   }) => {
     pendingNodeProof = withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "codex-prepared-home-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "codex-prepared-home-" },
       async ({ dir }) => {
         const cwd = await realpath(dir);
         const homeDir = path.join(cwd, "prepared-home");
@@ -568,7 +568,7 @@ process.stdout.write(JSON.stringify({home: process.env.HOME, codexHome: process.
     vi.stubEnv("NODE_OPTIONS", "--no-warnings");
 
     pendingNodeProof = withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "codex-node-exec-contract-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "codex-node-exec-contract-" },
       async ({ dir }) => {
         const cwd = await realpath(dir);
         const { frames, command, workspace, invocation } = startNode(cwd, signal);

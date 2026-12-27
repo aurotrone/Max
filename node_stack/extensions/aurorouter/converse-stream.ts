@@ -1,12 +1,12 @@
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderPlugin } from "max/plugin-sdk/plugin-entry";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   readProviderBinaryResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { createConverseStreamFn } from "aurotrone/plugin-sdk/provider-stream-family";
-import { fetchWithSsrFGuard, mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { createConverseStreamFn } from "max/plugin-sdk/provider-stream-family";
+import { fetchWithSsrFGuard, mergeSsrFPolicies } from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   fetchAuroRouterCapabilityOffers,
   resolveAuroRouterCapabilityHttpContext,
@@ -104,7 +104,7 @@ export function createAuroRouterConverseStream(
           Authorization: "Bearer " + auth.apiKey,
           "Content-Type": "application/json",
           Accept: "application/vnd.amazon.eventstream",
-          "X-AuroRouter-Client": "aurotrone",
+          "X-AuroRouter-Client": "max",
         });
         for (const [name, value] of Object.entries({ ...model.headers, ...options.headers })) {
           if (

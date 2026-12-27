@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { AuditRow, OnePasswordBroker, PendingAuthorization } from "./src/broker.js";
@@ -28,7 +28,7 @@ vi.mock("./src/op-client.js", () => ({
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -36,7 +36,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 const invocation = { agentId: "agent-a", sessionKey: "session-a", sessionId: "conversation-a" };
 
 it("hands approvals to competing tool executions without main-thread SQL", async () => {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("onepassword-pending-worker-") };
+  const env = { MAX_STATE_DIR: dirs.make("onepassword-pending-worker-") };
   const pluginConfig = {
     vault: "Synthetic vault",
     cacheTtlSeconds: 0,
@@ -45,8 +45,8 @@ it("hands approvals to competing tool executions without main-thread SQL", async
       approval: { item: "Approval fixture", field: "credential", policy: "approve" },
     },
   };
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
-  const on = vi.fn<AurotronePluginApi["on"]>();
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
+  const on = vi.fn<MaxPluginApi["on"]>();
   const api = createTestPluginApi({ id: "onepassword", pluginConfig, registerTool, on });
   api.runtime.config = {
     current: () => ({ plugins: { entries: { onepassword: { config: pluginConfig } } } }),
@@ -57,7 +57,7 @@ it("hands approvals to competing tool executions without main-thread SQL", async
     throw new Error("unused store opener");
   };
   api.runtime.state = {
-    resolveStateDir: () => env.AUROTRONE_STATE_DIR,
+    resolveStateDir: () => env.MAX_STATE_DIR,
     openKeyedStoreV2: (options) =>
       createPluginStateKeyedStoreV2ForTests(
         "onepassword",

@@ -12,18 +12,18 @@ import {
 import { getProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import { GatewayRetainedWorkScope, type AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { registerAurotroneStatePathAsyncResource } from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { registerMaxStatePathAsyncResource } from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 
 const current = new AsyncLocalStorage<{
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   scope: AsyncWorkScope;
   active: boolean;
 }>();
 const lifetimes = new Map<string, ReturnType<typeof createLifetime>>();
 
-function createLifetime({ admission }: AurotroneStateWorkerContext) {
+function createLifetime({ admission }: MaxStateWorkerContext) {
   const work = new GatewayRetainedWorkScope(undefined, {
     abortPendingAfterMs: () => {
       const budget = getProcessCleanupBudget();
@@ -35,7 +35,7 @@ function createLifetime({ admission }: AurotroneStateWorkerContext) {
     reason: "[talk] voice session persistence shutdown grace expired; abort requested",
   });
   const owner = {
-    matchesDatabase(context: AurotroneStateWorkerContext) {
+    matchesDatabase(context: MaxStateWorkerContext) {
       const identity = context.admission.identity;
       return (
         admission.identity.key === identity.key &&
@@ -50,7 +50,7 @@ function createLifetime({ admission }: AurotroneStateWorkerContext) {
     },
     scope: () => work.scope,
   };
-  const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
+  const unregister = registerMaxStatePathAsyncResource(admission, async () => {
     await work.beginDrainAll();
     if (work.hasGateways) {
       work.reopen();
@@ -66,7 +66,7 @@ function createLifetime({ admission }: AurotroneStateWorkerContext) {
   return owner;
 }
 
-function lifetime(context: AurotroneStateWorkerContext) {
+function lifetime(context: MaxStateWorkerContext) {
   let owner = lifetimes.get(context.admission.coordinationKey);
   if (!owner) {
     owner = [...lifetimes.values()].find((candidate) => candidate.matchesDatabase(context));
@@ -78,18 +78,18 @@ function lifetime(context: AurotroneStateWorkerContext) {
 
 export function captureClientVoiceSessionSettlementContext(
   env: NodeJS.ProcessEnv,
-): AurotroneStateWorkerContext {
+): MaxStateWorkerContext {
   const inherited = current.getStore()?.context;
   const selected =
-    inherited && inherited.environment.AUROTRONE_STATE_DIR === env.AUROTRONE_STATE_DIR
+    inherited && inherited.environment.MAX_STATE_DIR === env.MAX_STATE_DIR
       ? inherited
-      : captureAurotroneStateWorkerContext({ env });
+      : captureMaxStateWorkerContext({ env });
   return { ...captureSqliteWorkerStateContext(selected), admission: selected.admission };
 }
 
-export function captureClientVoiceSessionSettlement(source?: AurotroneStateWorkerContext) {
+export function captureClientVoiceSessionSettlement(source?: MaxStateWorkerContext) {
   const inherited = current.getStore();
-  const selected = source ?? inherited?.context ?? captureAurotroneStateWorkerContext();
+  const selected = source ?? inherited?.context ?? captureMaxStateWorkerContext();
   const inheritedSource =
     inherited && matchesSettlementContext(inherited.context, selected) ? inherited : undefined;
   if (inheritedSource && !inheritedSource.active) {
@@ -126,7 +126,7 @@ export function captureClientVoiceSessionSettlement(source?: AurotroneStateWorke
 export async function withClientVoiceSessionSettlement<T>(
   run: () => Promise<T>,
   onAdmissionFailure?: (error: unknown) => Promise<T>,
-  source?: AurotroneStateWorkerContext,
+  source?: MaxStateWorkerContext,
 ): Promise<T> {
   let accepted: ReturnType<typeof captureClientVoiceSessionSettlement> | undefined;
   let entered = false;
@@ -147,8 +147,8 @@ export async function withClientVoiceSessionSettlement<T>(
 }
 
 function matchesSettlementContext(
-  left: AurotroneStateWorkerContext,
-  right: AurotroneStateWorkerContext,
+  left: MaxStateWorkerContext,
+  right: MaxStateWorkerContext,
 ) {
   return (
     left.admission.coordinationKey === right.admission.coordinationKey &&
@@ -158,7 +158,7 @@ function matchesSettlementContext(
 }
 
 export function assertClientVoiceSessionSettlementCurrent(
-  source?: AurotroneStateWorkerContext,
+  source?: MaxStateWorkerContext,
 ): void {
   const accepted = current.getStore();
   if (accepted && (!source || matchesSettlementContext(accepted.context, source))) {
@@ -170,7 +170,7 @@ export function assertClientVoiceSessionSettlementCurrent(
 }
 
 export function prepareClientVoiceSessionClose() {
-  return lifetime(captureAurotroneStateWorkerContext()).retainGateway();
+  return lifetime(captureMaxStateWorkerContext()).retainGateway();
 }
 
 export async function withClientVoiceSessionResources<T>(

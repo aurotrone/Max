@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_website:
-        description: Sync aurotrone.ai after verification
+        description: Sync max.ai after verification
         required: false
         default: false
         type: boolean
@@ -182,16 +182,16 @@ jobs:
           timeout --kill-after=30s 20m docker run --rm \
             -v "$PWD/dist/installers/install.sh:/tmp/install.sh:ro" \
             node:24.24.0-${{ matrix.debian }}-slim \
-            bash -lc 'bash /tmp/install.sh --version latest && aurotrone --version'
+            bash -lc 'bash /tmp/install.sh --version latest && max --version'
 
       - name: install-cli.sh in Docker
         run: |
           timeout --kill-after=30s 20m docker run --rm \
-            -e AUROTRONE_NO_ONBOARD=1 \
-            -e AUROTRONE_NO_PROMPT=1 \
+            -e MAX_NO_ONBOARD=1 \
+            -e MAX_NO_PROMPT=1 \
             -v "$PWD/dist/installers/install-cli.sh:/tmp/install-cli.sh:ro" \
             node:24.24.0-${{ matrix.debian }}-slim \
-            bash -lc 'apt-get update -y && apt-get install -y curl && bash /tmp/install-cli.sh --prefix /tmp/aurotrone --no-onboard --version latest && /tmp/aurotrone/bin/aurotrone --version'
+            bash -lc 'apt-get update -y && apt-get install -y curl && bash /tmp/install-cli.sh --prefix /tmp/max --no-onboard --version latest && /tmp/max/bin/max --version'
 
   debian-installer:
     needs: scope
@@ -222,7 +222,7 @@ jobs:
             console.log(`SQLite ${db.prepare("SELECT sqlite_version() AS version").get().version}`);
             db.close();
           '
-          aurotrone --version
+          max --version
           CONTAINER
 
   linux-build-tools-failure:
@@ -330,7 +330,7 @@ jobs:
           fi
           bash /tmp/install.sh --install-method npm --no-onboard --no-prompt --version latest
           test "$(npm config get prefix)" = "$HOME/.npm-global"
-          "$HOME/.npm-global/bin/aurotrone" --version
+          "$HOME/.npm-global/bin/max" --version
           grep -Fxq 'export PATH="$HOME/.npm-global/bin:$PATH"' "$HOME/.bashrc"
           echo "ok: non-root prefix relocation and bash PATH persistence verified"
           USER
@@ -363,7 +363,7 @@ jobs:
               bash -s <<'CONTAINER'
           set -euo pipefail
           bash /tmp/install.sh --install-method npm --no-onboard --no-prompt --version latest
-          aurotrone --version
+          max --version
           CONTAINER
           else
             timeout --kill-after=30s 20m docker run --rm -i \
@@ -383,7 +383,7 @@ jobs:
           sudo -n true
           bash /tmp/install.sh --install-method npm --no-onboard --no-prompt --version latest
           test "$(npm config get prefix)" = "$HOME/.npm-global"
-          "$HOME/.npm-global/bin/aurotrone" --version
+          "$HOME/.npm-global/bin/max" --version
           grep -Fxq 'export PATH="$HOME/.npm-global/bin:$PATH"' "$HOME/.bashrc"
           echo "ok: Fedora non-root install and PATH persistence verified"
           USER
@@ -417,24 +417,24 @@ jobs:
 
       - name: install.sh on macOS
         env:
-          AUROTRONE_NO_ONBOARD: "1"
-          AUROTRONE_NO_PROMPT: "1"
+          MAX_NO_ONBOARD: "1"
+          MAX_NO_PROMPT: "1"
         run: |
           bash dist/installers/install.sh --no-onboard --no-prompt --version latest
-          aurotrone --version
+          max --version
 
-      - name: Repair private Node without reinstalling Aurotrone
+      - name: Repair private Node without reinstalling Max
         run: |
-          prefix="$(mktemp -d "$RUNNER_TEMP/aurotrone-cli.XXXXXX")"
+          prefix="$(mktemp -d "$RUNNER_TEMP/max-cli.XXXXXX")"
           trap 'rm -rf "$prefix"' EXIT
           installer=dist/installers/install-cli.sh
           bash "$installer" --runtime-only --prefix "$prefix" --version 2026.11.12 --node-version 24.22.3
-          before="$("$prefix/bin/aurotrone" --version)"
+          before="$("$prefix/bin/max" --version)"
           rm "$prefix/tools/node/bin/npm"
           bash "$installer" --node-only --prefix "$prefix" --node-version 24.22.3
           "$prefix/tools/node/bin/node" --version
           PATH="$prefix/tools/node/bin:$PATH" "$prefix/tools/node/bin/npm" --version
-          after="$("$prefix/bin/aurotrone" --version)"
+          after="$("$prefix/bin/max" --version)"
           echo "$before -> $after"
           test "$after" = "$before"
 
@@ -454,8 +454,8 @@ jobs:
         shell: pwsh
         run: |
           $scriptPath = (Resolve-Path ".\scripts\install.ps1").Path
-          $env:AUROTRONE_DRY_RUN = "1"
-          $env:AUROTRONE_NO_ONBOARD = "1"
+          $env:MAX_DRY_RUN = "1"
+          $env:MAX_NO_ONBOARD = "1"
 
           function Invoke-InstallerProbe {
             param(
@@ -486,14 +486,14 @@ jobs:
               }
             }
 
-            $env:AUROTRONE_INSTALL_METHOD = "bogus"
+            $env:MAX_INSTALL_METHOD = "bogus"
             try {
               $invalidEnvironment = Invoke-InstallerProbe -HostCommand $hostCommand -InstallerArgs @("-NoOnboard")
               if ($invalidEnvironment.ExitCode -eq 0 -or $invalidEnvironment.Output -match '\[OK\] Windows detected') {
-                throw "$hostCommand accepted invalid AUROTRONE_INSTALL_METHOD.`n$($invalidEnvironment.Output)"
+                throw "$hostCommand accepted invalid MAX_INSTALL_METHOD.`n$($invalidEnvironment.Output)"
               }
             } finally {
-              Remove-Item Env:AUROTRONE_INSTALL_METHOD -ErrorAction SilentlyContinue
+              Remove-Item Env:MAX_INSTALL_METHOD -ErrorAction SilentlyContinue
             }
 
             $help = Invoke-InstallerProbe -HostCommand $hostCommand -InstallerArgs @("-?")
@@ -530,44 +530,44 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.sync_website)
     runs-on: *linux_runner_ubuntu
     env:
-      AUROTRONE_GH_TOKEN: ${{ secrets.AUROTRONE_GH_TOKEN }}
+      MAX_GH_TOKEN: ${{ secrets.MAX_GH_TOKEN }}
     steps:
       - name: Skip website sync without token
-        if: env.AUROTRONE_GH_TOKEN == ''
-        run: echo "AUROTRONE_GH_TOKEN is not configured; installer verification passed, skipping website sync."
+        if: env.MAX_GH_TOKEN == ''
+        run: echo "MAX_GH_TOKEN is not configured; installer verification passed, skipping website sync."
 
-      - name: Checkout Aurotrone
-        if: env.AUROTRONE_GH_TOKEN != ''
+      - name: Checkout Max
+        if: env.MAX_GH_TOKEN != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: aurotrone
+          path: max
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Checkout aurotrone.ai
-        if: env.AUROTRONE_GH_TOKEN != ''
+      - name: Checkout max.ai
+        if: env.MAX_GH_TOKEN != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone.ai
+          repository: max/Max.ai
           ref: main
-          token: ${{ env.AUROTRONE_GH_TOKEN }}
-          path: aurotrone.ai
+          token: ${{ env.MAX_GH_TOKEN }}
+          path: max.ai
           fetch-depth: 0
 
       - name: Sync installer scripts
-        if: env.AUROTRONE_GH_TOKEN != ''
+        if: env.MAX_GH_TOKEN != ''
         run: |
-          node aurotrone/scripts/build-installers.mjs aurotrone/dist/installers aurotrone
-          cp aurotrone/dist/installers/install.sh aurotrone.ai/public/install.sh
-          cp aurotrone/dist/installers/install-cli.sh aurotrone.ai/public/install-cli.sh
-          cp aurotrone/scripts/install.ps1 aurotrone.ai/public/install.ps1
-          rm -f aurotrone.ai/public/install.cmd
-          chmod +x aurotrone.ai/public/install.sh aurotrone.ai/public/install-cli.sh
+          node max/scripts/build-installers.mjs max/dist/installers max
+          cp max/dist/installers/install.sh max.ai/public/install.sh
+          cp max/dist/installers/install-cli.sh max.ai/public/install-cli.sh
+          cp max/scripts/install.ps1 max.ai/public/install.ps1
+          rm -f max.ai/public/install.cmd
+          chmod +x max.ai/public/install.sh max.ai/public/install-cli.sh
 
       - name: Check for changes
-        if: env.AUROTRONE_GH_TOKEN != ''
+        if: env.MAX_GH_TOKEN != ''
         id: changes
-        working-directory: aurotrone.ai
+        working-directory: max.ai
         run: |
           if git diff --quiet -- public/install.sh public/install-cli.sh public/install.ps1 public/install.cmd; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -589,7 +589,7 @@ jobs:
 
       - name: Verify website with synced installers
         if: steps.changes.outputs.changed == 'true'
-        working-directory: aurotrone.ai
+        working-directory: max.ai
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -602,7 +602,7 @@ jobs:
 
       - name: Admit current installer source
         if: steps.changes.outputs.changed == 'true'
-        working-directory: aurotrone
+        working-directory: max
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
@@ -617,7 +617,7 @@ jobs:
       - name: Record validated website tree
         id: validated
         if: steps.changes.outputs.changed == 'true'
-        working-directory: aurotrone.ai
+        working-directory: max.ai
         run: |
           set -euo pipefail
           git add public/install.sh public/install-cli.sh public/install.ps1
@@ -631,18 +631,18 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
-          token: ${{ env.AUROTRONE_GH_TOKEN }}
-          branch-token: ${{ env.AUROTRONE_GH_TOKEN }}
-          path: aurotrone.ai
+          token: ${{ env.MAX_GH_TOKEN }}
+          branch-token: ${{ env.MAX_GH_TOKEN }}
+          path: max.ai
           base: main
           branch: automation/installer-sync
           draft: false
-          author: aurotrone-installer-sync[bot] <aurotrone-installer-sync[bot]@users.noreply.github.com>
-          committer: aurotrone-installer-sync[bot] <aurotrone-installer-sync[bot]@users.noreply.github.com>
-          commit-message: "chore: sync installers from aurotrone ${{ github.sha }}"
-          title: "chore: sync verified Aurotrone installers"
+          author: max-installer-sync[bot] <max-installer-sync[bot]@users.noreply.github.com>
+          committer: max-installer-sync[bot] <max-installer-sync[bot]@users.noreply.github.com>
+          commit-message: "chore: sync installers from max ${{ github.sha }}"
+          title: "chore: sync verified Max installers"
           body: |
-            Sync validated installer artifacts from aurotrone/aurotrone@${{ github.sha }}.
+            Sync validated installer artifacts from max/Max@${{ github.sha }}.
 
             Installer platform checks and the website build passed before publication.
             Source run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -655,15 +655,15 @@ jobs:
       - name: Merge and verify installer sync
         if: steps.changes.outputs.changed == 'true'
         timeout-minutes: 10
-        working-directory: aurotrone.ai
+        working-directory: max.ai
         env:
-          GH_TOKEN: ${{ env.AUROTRONE_GH_TOKEN }}
+          GH_TOKEN: ${{ env.MAX_GH_TOKEN }}
           PR_NUMBER: ${{ steps.sync-pr.outputs.pull-request-number }}
           PR_HEAD: ${{ steps.sync-pr.outputs.pull-request-head-sha }}
           VALIDATED_TREE: ${{ steps.validated.outputs.tree }}
         run: |
           set -euo pipefail
-          repo=aurotrone/aurotrone.ai
+          repo=max/Max.ai
           if [[ -z "$PR_NUMBER" ]]; then
             git fetch --no-tags origin main
             git diff --exit-code "$VALIDATED_TREE" origin/main

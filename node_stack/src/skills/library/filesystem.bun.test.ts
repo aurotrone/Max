@@ -3,7 +3,7 @@ import { runBunNativePolicyFixture } from "../../../test/helpers/bun-native-poli
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
-const bunPosix = process.platform !== "win32" && process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1";
+const bunPosix = process.platform !== "win32" && process.env.MAX_TEST_BUN_LAUNCHER === "1";
 
 it.runIf(bunPosix)(
   "preserves native filesystem policy across library manifest reads in a reused worker",

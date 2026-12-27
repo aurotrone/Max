@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import type { ExecResult } from "./exec-file.js";
@@ -44,29 +44,29 @@ it("keeps strict legacy-user inspection on one admitted unit until its operation
   mockProcessPlatform("linux");
   const uid = process.geteuid?.() || 1000;
   vi.spyOn(process, "geteuid").mockReturnValue(uid);
-  const root = await fs.realpath(dirs.make("aurotrone-user-read-"));
+  const root = await fs.realpath(dirs.make("max-user-read-"));
   const home = path.join(root, "home");
   const control = path.join(root, "control");
-  const unitName = "aurotrone-lisa.service";
+  const unitName = "max-lisa.service";
   const unitPath = path.join(home, ".config/systemd/user", unitName);
-  const canonicalPath = path.join(path.dirname(unitPath), "aurotrone-gateway-lisa.service");
+  const canonicalPath = path.join(path.dirname(unitPath), "max-gateway-lisa.service");
   const env = {
     HOME: home,
-    AUROTRONE_PROFILE: "lisa",
-    AUROTRONE_STATE_DIR: path.join(home, ".aurotrone-lisa"),
+    MAX_PROFILE: "lisa",
+    MAX_STATE_DIR: path.join(home, ".max-lisa"),
     XDG_RUNTIME_DIR: path.join(root, "runtime"),
     DBUS_SESSION_BUS_ADDRESS: `unix:path=${root}/bus`,
   };
   await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o755 });
   await fs.mkdir(control, { mode: 0o700 });
-  await fs.mkdir(env.AUROTRONE_STATE_DIR, { mode: 0o700 });
-  const programArguments = ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"];
-  const unitSource = `[Service]\nExecStart=${programArguments.join(" ")}\nEnvironment=HOME=${home}\nEnvironment=AUROTRONE_PROFILE=lisa\n`;
+  await fs.mkdir(env.MAX_STATE_DIR, { mode: 0o700 });
+  const programArguments = ["/usr/bin/node", "/opt/max/Max.mjs", "gateway"];
+  const unitSource = `[Service]\nExecStart=${programArguments.join(" ")}\nEnvironment=HOME=${home}\nEnvironment=MAX_PROFILE=lisa\n`;
   await fs.writeFile(unitPath, unitSource, { mode: 0o644 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   const access = fs.access.bind(fs);
   vi.spyOn(fs, "access").mockImplementation(async (...args) => {
-    if (args[0] === "/etc/systemd/system/aurotrone-gateway-lisa@gateway.service") {
+    if (args[0] === "/etc/systemd/system/max-gateway-lisa@gateway.service") {
       throw Object.assign(new Error("EACCES"), { code: "EACCES" });
     }
     if (
@@ -99,7 +99,7 @@ it("keeps strict legacy-user inspection on one admitted unit until its operation
     LoadState: "loaded",
     ExecStart: [[programArguments[0], programArguments, false, 0, 0, 0, 0, 0, 0, 0]],
     WorkingDirectory: "",
-    Environment: [`HOME=${home}`, "AUROTRONE_PROFILE=lisa"],
+    Environment: [`HOME=${home}`, "MAX_PROFILE=lisa"],
     EnvironmentFiles: [],
     UnsetEnvironment: [],
     Id: unitName,
@@ -149,7 +149,7 @@ it("keeps strict legacy-user inspection on one admitted unit until its operation
           },
           runtime: { systemd: { unit: unitName, managerUid: uid } },
         });
-        expect(state.env.AUROTRONE_SYSTEMD_UNIT).toBeUndefined();
+        expect(state.env.MAX_SYSTEMD_UNIT).toBeUndefined();
         expect(close).not.toHaveBeenCalled();
       }
       await fs.writeFile(canonicalPath, unitSource, { mode: 0o644 });

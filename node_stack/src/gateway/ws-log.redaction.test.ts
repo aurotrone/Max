@@ -44,7 +44,7 @@ test("compiles the default patterns only once across repeated WS frames", () => 
 });
 
 test("skips the default pattern walk for WS frames without candidate substrings", () => {
-  const source = channel("aurotrone.redaction");
+  const source = channel("max.redaction");
   const measurements: unknown[] = [];
   const listener = (message: unknown) => measurements.push(message);
   source.subscribe(listener);

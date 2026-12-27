@@ -1,4 +1,4 @@
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import type { SlackEventScope } from "./event-scope.js";
 
 export function resolveSlackAgentRoute(

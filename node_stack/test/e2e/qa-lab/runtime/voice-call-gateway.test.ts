@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { testing } from "./voice-call-gateway.js";
 
 describe("Voice Call QA Gateway producer", () => {
   it("grants the voice tool and pins classic responses to the session-aware mock provider", () => {
     const config = testing.withVoiceCallConfig({
-      config: { tools: { profile: "coding", alsoAllow: ["existing"] } } as AurotroneConfig,
+      config: { tools: { profile: "coding", alsoAllow: ["existing"] } } as MaxConfig,
       pluginDir: "/tmp/qa-voice-call-runtime",
       servePort: 12345,
     });

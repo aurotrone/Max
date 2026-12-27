@@ -5,7 +5,7 @@ import {
 } from "../config/resolution-facts.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as bundleMcp from "./bundle-mcp.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
 import {
@@ -228,7 +228,7 @@ describe("managed plugin inspection", () => {
     };
     mocks.metadata.mockReturnValue(snapshot);
     mocks.mcpAuth.mockResolvedValue([{ state: "unauthenticated" }]);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { entries: { workboard: { enabled: true } } },
     };
     setRuntimeConfigSnapshot(config);
@@ -326,7 +326,7 @@ describe("managed plugin inspection", () => {
     };
     bindPluginMetadataSnapshotCache(metadata, createPluginCache());
     mocks.metadata.mockReturnValue(metadata);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { entries: { workboard: { enabled: true }, other: { enabled: false } } },
       mcp: { servers: { docs: server } },
     };
@@ -432,7 +432,7 @@ describe("managed plugin inspection", () => {
           createTool: () => null,
         },
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { entries: { workboard: { enabled: true, config: { apiKey: value } } } },
       };
       if (unresolved) {
@@ -553,7 +553,7 @@ describe("managed plugin inspection", () => {
 
     expect(inspection.source).toEqual({
       kind: "npm",
-      packageName: "@aurotrone/community-plugin",
+      packageName: "@max/community-plugin",
     });
   });
 
@@ -621,8 +621,8 @@ describe("managed plugin inspection", () => {
         },
         source: {
           kind: "official-catalog",
-          packageName: npm ? "@vendor/diffs-npm" : "@aurotrone/diffs",
-          spec: npm ? "@vendor/diffs-npm@1.2.3" : "aurohub:@aurotrone/diffs@2026.6.11",
+          packageName: npm ? "@vendor/diffs-npm" : "@max/diffs",
+          spec: npm ? "@vendor/diffs-npm@1.2.3" : "aurohub:@max/diffs@2026.6.11",
           integrity: npm ? "sha512-bnBtLXBpbg==" : expect.stringMatching(/^sha256-/),
           integrityKind: npm ? "ssri" : "sha256",
         },

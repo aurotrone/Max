@@ -35,7 +35,7 @@ async function startPending(page: Page, options: Parameters<typeof installMockGa
   await page.goto(new URL(startupPath, suite.server.baseUrl).href);
   const startup = page.locator(".agent-startup-state");
   await startup.waitFor();
-  return { gateway, startup, sidebar: page.locator("aurotrone-app-sidebar") };
+  return { gateway, startup, sidebar: page.locator("max-app-sidebar") };
 }
 const catalogMethods = [...defaultControlUiFeatureMethods, "sessions.catalog.list"];
 const sidebarErrors = ".callout.danger, .sidebar-session-catalog-error";
@@ -69,7 +69,7 @@ suite.define(() => {
         try {
           await page.goto(`${suite.server.baseUrl}chat/main`, { waitUntil: "commit" });
           await boot.request;
-          const shell = page.locator("#aurotrone-boot-shell");
+          const shell = page.locator("#max-boot-shell");
           await shell.locator(".loading-skeleton__composer").waitFor();
           await capture(page, `plain-history-${hasMessages}-boot`, shell);
           expect(await shell.locator(".loading-skeleton__message:visible").count()).toBe(0);
@@ -83,7 +83,7 @@ suite.define(() => {
         expect(
           await pane
             .locator(
-              ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread aurotrone-panel-loading-skeleton",
+              ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread max-panel-loading-skeleton",
             )
             .count(),
         ).toBe(hasMessages ? 1 : 0);
@@ -116,7 +116,7 @@ suite.define(() => {
       expect(await startup.getByRole("button").count()).toBe(0);
       expect(await page.getByText("Couldn’t load this panel.", { exact: true }).count()).toBe(0);
       expect(await sidebar.locator(sidebarErrors).count()).toBe(0);
-      expect(await page.locator("body").textContent()).not.toContain("aurotrone doctor --fix");
+      expect(await page.locator("body").textContent()).not.toContain("max doctor --fix");
 
       await page.clock.runFor(60_001);
       expect(await startup.isVisible()).toBe(true);
@@ -137,7 +137,7 @@ suite.define(() => {
 
   it("shows a real inspection failure after pending startup", async () => {
     await suite.withPage({}, async ({ page }) => {
-      const diagnostic = "Agent main database inspection failed. Run aurotrone doctor --fix.";
+      const diagnostic = "Agent main database inspection failed. Run max doctor --fix.";
       const failure = {
         __mockError: {
           code: "UNAVAILABLE",
@@ -194,7 +194,7 @@ suite.define(() => {
       await page.clock.runFor(30_000);
       expect(await gateway.getRequests("sessions.resolve")).toHaveLength(attempts);
       expect(await startup.count()).toBe(0);
-      expect(await page.locator("body").textContent()).not.toContain("aurotrone doctor --fix");
+      expect(await page.locator("body").textContent()).not.toContain("max doctor --fix");
     });
   });
 
@@ -214,7 +214,7 @@ suite.define(() => {
               message: diagnostic,
               details: {
                 agentId: "main",
-                paths: ["/private/state/agents/main/aurotrone-agent.sqlite"],
+                paths: ["/private/state/agents/main/max-agent.sqlite"],
                 code: "agent-database-inspection-pending",
                 reason: "Agent main has not completed startup inspection and preparation.",
                 repairHint: "Run Doctor if inspection cannot complete.",
@@ -250,7 +250,7 @@ suite.define(() => {
           await page.addInitScript(() => {
             const gateway = location.origin.replace(/^http/, "ws");
             localStorage.setItem(
-              `aurotrone.new-session.preferences.v1:${gateway}`,
+              `max.new-session.preferences.v1:${gateway}`,
               JSON.stringify({ agents: { main: { model: "openai/gpt-5.5" } } }),
             );
           });

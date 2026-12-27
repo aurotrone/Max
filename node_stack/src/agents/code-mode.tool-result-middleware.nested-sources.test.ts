@@ -39,8 +39,8 @@ function registerRedaction(matcher?: readonly [string, ...string[]]) {
     source: "test",
     handler,
     rawHandler: handler,
-    runtimes: ["aurotrone"],
-    scopes: [{ runtimes: ["aurotrone"], ...(matcher ? { matcher } : {}) }],
+    runtimes: ["max"],
+    scopes: [{ runtimes: ["max"], ...(matcher ? { matcher } : {}) }],
   });
   setActivePluginRegistry(registry);
   return calls;
@@ -130,8 +130,8 @@ it("transforms the model-facing and script views of an MCP result once each when
     source: "test",
     handler,
     rawHandler: handler,
-    runtimes: ["aurotrone"],
-    scopes: [{ runtimes: ["aurotrone"], matcher: ["ledger__balance"] }],
+    runtimes: ["max"],
+    scopes: [{ runtimes: ["max"], matcher: ["ledger__balance"] }],
   });
   setActivePluginRegistry(registry);
   const harness = createSubscribedCodeModeHarness({

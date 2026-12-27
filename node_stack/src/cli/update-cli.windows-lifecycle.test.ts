@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveGatewayTaskScriptPath } from "../daemon/paths.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
@@ -39,7 +39,7 @@ import {
   updateGitRelease,
 } from "./update-cli-modules.test-support.js";
 import { registerFailureSelectorTests } from "./update-cli/update-cli-failure-recovery.test-support.js";
-import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeMaxPackageFixture } from "./update-cli/update-cli-package.test-support.js";
 import { registerWindowsTaskAdmissionTests } from "./update-cli/update-command-windows-preflight.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
@@ -49,7 +49,7 @@ beforeAll(async () => {
   if (process.platform === "win32") {
     return;
   }
-  const nativeUrl = new URL("native.js", import.meta.resolve("@aurotrone/fs-safe/root")).href;
+  const nativeUrl = new URL("native.js", import.meta.resolve("@max/fs-safe/root")).href;
   const {
     __loadBundledNativeForTest: loadBundledNative,
     __setNativeLoaderForTest: setNativeLoader,
@@ -111,17 +111,17 @@ describe("update-cli", () => {
 
   it("rejects a conflicting Windows task selector before mutation", async () => {
     const platform = "win32";
-    const envKey = "AUROTRONE_WINDOWS_TASK_NAME";
-    const value = "Aurotrone Gateway";
+    const envKey = "MAX_WINDOWS_TASK_NAME";
+    const value = "Max Gateway";
     vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-    const tempDir = fixture.tempDirs.make(`aurotrone-update-${platform}-selector-`);
+    const tempDir = fixture.tempDirs.make(`max-update-${platform}-selector-`);
     const home = path.join(tempDir, "home");
-    const stateDir = path.join(home, ".aurotrone-work");
+    const stateDir = path.join(home, ".max-work");
     const { nodeModules, pkgRoot: root } = await fixture.setupInstalledPackageRoot(tempDir);
     serviceReadCommand.mockResolvedValue({
       programArguments: [nodeExecutable, path.join(root, "dist", "index.js"), "gateway", "run"],
       environment: {
-        AUROTRONE_PROFILE: "work",
+        MAX_PROFILE: "work",
         [envKey]: value,
       },
     });
@@ -134,10 +134,10 @@ describe("update-cli", () => {
       {
         HOME: home,
         USERPROFILE: undefined,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: "work",
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_HOME: undefined,
+        MAX_PROFILE: "work",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
         [envKey]: undefined,
       },
       async () => {
@@ -157,9 +157,9 @@ describe("update-cli", () => {
     expect(defaultRuntime.exit).not.toHaveBeenCalled();
     expect(getLogOutput()).toContain(envKey);
     expect(fetchNpmPackageTargetStatus).not.toHaveBeenCalled();
-    for (const candidateState of [stateDir, path.join(home, ".aurotrone")]) {
+    for (const candidateState of [stateDir, path.join(home, ".max")]) {
       expect(
-        fsSync.existsSync(resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: candidateState })),
+        fsSync.existsSync(resolveMaxStateSqlitePath({ MAX_STATE_DIR: candidateState })),
       ).toBe(false);
     }
   });
@@ -226,7 +226,7 @@ describe("update-cli", () => {
     );
     serviceStop.mockImplementationOnce(async () => {
       fixture.primeServiceCommand(
-        [nodeExecutable, "/another-install/aurotrone.mjs", "gateway", "run"],
+        [nodeExecutable, "/another-install/max.mjs", "gateway", "run"],
         undefined,
         resolveGatewayTaskScriptPath(process.env),
       );
@@ -248,9 +248,9 @@ describe("update-cli", () => {
 
   it("leaves a foreign Windows task untouched when offline inspection fails", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    const updateRoot = fixture.tempDirs.make("aurotrone-update-foreign-task-");
-    const foreignRoot = fixture.tempDirs.make("aurotrone-update-foreign-task-owner-");
-    const foreignEntrypoint = await writeAurotronePackageFixture(foreignRoot, "2026.4.21", {
+    const updateRoot = fixture.tempDirs.make("max-update-foreign-task-");
+    const foreignRoot = fixture.tempDirs.make("max-update-foreign-task-owner-");
+    const foreignEntrypoint = await writeMaxPackageFixture(foreignRoot, "2026.4.21", {
       entrySource: "export {};\n",
     });
     await Promise.all(

@@ -8,12 +8,12 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const budgetPath = "config/env-var-count-budget.txt";
-const gitIdentity = ["-c", "user.name=Aurotrone", "-c", "user.email=test@aurotrone.local"];
+const gitIdentity = ["-c", "user.name=Max", "-c", "user.email=test@max.local"];
 beforeEach(() => vi.stubEnv("GITHUB_ACTIONS", ""));
 afterEach(() => vi.unstubAllEnvs());
 
 function createRepo(files: Record<string, string> = {}, initialCount?: number) {
-  const root = tempDirs.make("aurotrone-env-count-");
+  const root = tempDirs.make("max-env-count-");
   const git = (args: string[]) =>
     execFileSync("git", [...gitIdentity, ...args], { cwd: root }).toString();
   const write = (file: string, source: string) => {
@@ -28,7 +28,7 @@ function createRepo(files: Record<string, string> = {}, initialCount?: number) {
   };
   const setCount = (count: number, budget = count) => {
     write(budgetPath, `${budget}\n`);
-    write("src/runtime.ts", Array.from({ length: count }, (_, i) => `AUROTRONE_N${i}`).join("\n"));
+    write("src/runtime.ts", Array.from({ length: count }, (_, i) => `MAX_N${i}`).join("\n"));
   };
   if (initialCount !== undefined) {
     setCount(initialCount);
@@ -41,7 +41,7 @@ function createRepo(files: Record<string, string> = {}, initialCount?: number) {
 
 it("reports new and inherited names on main while keeping release checks and malformed budgets strict", () => {
   const { root, check, write } = createRepo({}, 0);
-  write("src/runtime.ts", "process.env.AUROTRONE_CANARY;\n");
+  write("src/runtime.ts", "process.env.MAX_CANARY;\n");
   vi.stubEnv("GITHUB_ACTIONS", "true");
   vi.stubEnv("GITHUB_STEP_SUMMARY", path.join(root, "summary.md"));
   vi.stubEnv("GITHUB_EVENT_NAME", "pull_request");
@@ -67,8 +67,8 @@ it("reports new and inherited names on main while keeping release checks and mal
 it("keeps an empty index separate from untracked worktree sources", () => {
   const { collect, write } = createRepo();
   expect(collect(true)).toEqual([]);
-  write("src/runtime.ts", "AUROTRONE_UNTRACKED");
-  expect([collect(true), collect()]).toEqual([[], ["AUROTRONE_UNTRACKED"]]);
+  write("src/runtime.ts", "MAX_UNTRACKED");
+  expect([collect(true), collect()]).toEqual([[], ["MAX_UNTRACKED"]]);
 });
 
 it("collects distinct names from the whole selected snapshot without crossing file boundaries", () => {
@@ -79,31 +79,31 @@ it("collects distinct names from the whole selected snapshot without crossing fi
   ].flatMap((paths) => paths.split(" "));
   const { root, git, write, commit, collect } = createRepo({
     ".gitignore": "src/ignored.ts\n",
-    "src/partial.ts": "AUROTRONE_HEAD",
-    "src/modified.ts": "AUROTRONE_OLD",
-    "src/removed.ts": "AUROTRONE_REMOVED",
-    "src/gone.ts": "AUROTRONE_GONE",
+    "src/partial.ts": "MAX_HEAD",
+    "src/modified.ts": "MAX_OLD",
+    "src/removed.ts": "MAX_REMOVED",
+    "src/gone.ts": "MAX_GONE",
     "src/empty.ts": "",
-    "src/boundary-a.ts": "AUROTRONE_",
+    "src/boundary-a.ts": "MAX_",
     "src/boundary-b.ts": "BOUNDARY_TRAP",
-    "src/unchanged.ts": "é 🦞 東京\nAUROTRONE_SHARED\0AUROTRONE_UNICODE",
-    "packages/api/index.mts": "AUROTRONE_SHARED AUROTRONE_SHARED",
-    "extensions/demo/index.cjs": "AUROTRONE_PLUGIN",
-    ...Object.fromEntries(excludedPaths.map((file) => [file, "AUROTRONE_EXCLUDED"])),
+    "src/unchanged.ts": "é 🦞 東京\nMAX_SHARED\0MAX_UNICODE",
+    "packages/api/index.mts": "MAX_SHARED MAX_SHARED",
+    "extensions/demo/index.cjs": "MAX_PLUGIN",
+    ...Object.fromEntries(excludedPaths.map((file) => [file, "MAX_EXCLUDED"])),
   });
   commit();
-  write("src/partial.ts", "AUROTRONE_INDEX");
-  write("src/modified.ts", "AUROTRONE_MODIFIED");
-  write("src/added.ts", "AUROTRONE_ADDED");
+  write("src/partial.ts", "MAX_INDEX");
+  write("src/modified.ts", "MAX_MODIFIED");
+  write("src/added.ts", "MAX_ADDED");
   git(["add", "."]);
-  write("src/partial.ts", "AUROTRONE_WORKTREE");
-  write("src/added.ts", "AUROTRONE_UNSTAGED_ADDITION");
+  write("src/partial.ts", "MAX_WORKTREE");
+  write("src/added.ts", "MAX_UNSTAGED_ADDITION");
   git(["rm", "--cached", "src/removed.ts"]);
   fs.rmSync(path.join(root, "src/gone.ts"));
-  write("src/untracked.ts", "AUROTRONE_UNTRACKED");
-  write("src/ignored.ts", "AUROTRONE_IGNORED");
+  write("src/untracked.ts", "MAX_UNTRACKED");
+  write("src/ignored.ts", "MAX_IGNORED");
 
-  const names = (...keys: string[]) => keys.map((key) => `AUROTRONE_${key}`).toSorted();
+  const names = (...keys: string[]) => keys.map((key) => `MAX_${key}`).toSorted();
   const shared = ["MODIFIED", "PLUGIN", "SHARED", "UNICODE"];
   expect(collect(true)).toEqual(names(...shared, "ADDED", "GONE", "INDEX"));
   expect(collect()).toEqual(
@@ -113,18 +113,18 @@ it("collects distinct names from the whole selected snapshot without crossing fi
 
 it("counts authored inputs instead of their declared compiled script copies", () => {
   const { collect, git } = createRepo({
-    "src/infra/daemon-runtime-probe.generated.mjs": "AUROTRONE_COPIED_ROOT_HANDOFF",
-    "src/custom.generated.mjs": "AUROTRONE_AUTHORED",
-    "src/runtime.ts": "AUROTRONE_RUNTIME",
+    "src/infra/daemon-runtime-probe.generated.mjs": "MAX_COPIED_ROOT_HANDOFF",
+    "src/custom.generated.mjs": "MAX_AUTHORED",
+    "src/runtime.ts": "MAX_RUNTIME",
   });
   git(["add", "."]);
-  expect(collect()).toEqual(["AUROTRONE_AUTHORED", "AUROTRONE_RUNTIME"]);
-  expect(collect(true)).toEqual(["AUROTRONE_AUTHORED", "AUROTRONE_RUNTIME"]);
+  expect(collect()).toEqual(["MAX_AUTHORED", "MAX_RUNTIME"]);
+  expect(collect(true)).toEqual(["MAX_AUTHORED", "MAX_RUNTIME"]);
 });
 
 it("uses a constant number of Git processes as the staged source set grows", () => {
   const counts = [8, 16].map((fileCount) => {
-    const names = Array.from({ length: fileCount }, (_, index) => `AUROTRONE_N${index}`);
+    const names = Array.from({ length: fileCount }, (_, index) => `MAX_N${index}`);
     const { root, git, collect } = createRepo(
       Object.fromEntries(names.map((name, index) => [`src/file-${index}.ts`, name])),
     );
@@ -141,7 +141,7 @@ it("uses a constant number of Git processes as the staged source set grows", () 
 });
 
 it("allows the initial budget only when its file is absent at a valid base", () => {
-  const { check, commit, write } = createRepo({ "src/runtime.ts": "AUROTRONE_ONE" });
+  const { check, commit, write } = createRepo({ "src/runtime.ts": "MAX_ONE" });
   commit("before budget");
   write(budgetPath, "1\n");
   expect(check("--base", "HEAD")).toBe(1);

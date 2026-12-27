@@ -16,10 +16,10 @@ speaks directly to the Gateway WebSocket on the same port.
 If the Gateway runs on the same computer, open
 [http://127.0.0.1:18789/](http://127.0.0.1:18789/) (or
 [http://localhost:18789/](http://localhost:18789/)). If the page does not load,
-start the Gateway first: `aurotrone gateway`.
+start the Gateway first: `max gateway`.
 
 <Note>
-On native Windows LAN binds, Windows Firewall or organization-managed Group Policy can still block the advertised LAN URL even when `127.0.0.1` works on the Gateway host. Run `aurotrone gateway status --deep` on the Windows host; it reports likely-blocked ports, profile mismatches, and local firewall rules that policy may ignore.
+On native Windows LAN binds, Windows Firewall or organization-managed Group Policy can still block the advertised LAN URL even when `127.0.0.1` works on the Gateway host. Run `max gateway status --deep` on the Windows host; it reports likely-blocked ports, profile mismatches, and local firewall rules that policy may ignore.
 </Note>
 
 The browser authenticates during the WebSocket handshake with one of:
@@ -52,7 +52,7 @@ disk. They appear below 5% free or 1 GiB, whichever is smaller, and clear at
 7.5% free or 1.5 GiB, whichever is smaller. Allow a minute for a disk recovery
 check with the Control UI visible.
 
-Expand an alert to see the next step. When Ask Aurotrone is available,
+Expand an alert to see the next step. When Ask Max is available,
 **Investigate** requests read-only checks and **Guide me through a fix** requests
 a repair plan. Neither action approves a change. Alerts clear independently as
 the Gateway reports recovery.
@@ -62,7 +62,7 @@ the Gateway reports recovery.
 | Key                                        | Type    | Default              | Description                                                                                                                             |
 | ------------------------------------------ | ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `gateway.controlUi.enabled`                | boolean | `true`               | Serve dashboard pages and assets. Hot-applies: disabling stops serving the UI while bots and existing Gateway connections keep running. |
-| `gateway.controlUi.basePath`               | string  | none (served at `/`) | URL prefix such as `/aurotrone`. Changing it requires a Gateway restart.                                                                 |
+| `gateway.controlUi.basePath`               | string  | none (served at `/`) | URL prefix such as `/max`. Changing it requires a Gateway restart.                                                                 |
 | `gateway.controlUi.root`                   | string  | `dist/control-ui`    | Filesystem root for UI assets. Changing it requires a Gateway restart.                                                                  |
 | `gateway.controlUi.experimental.templates` | boolean | `true`               | `false` hides [Templates](/web/control-ui/settings#templates) discovery and direct visits to its pages.                                 |
 
@@ -71,13 +71,13 @@ For other `gateway.controlUi.*` keys, see the
 
 ### Read-only configuration
 
-When the Gateway starts with `AUROTRONE_CONFIG_READONLY=1` or
-`AUROTRONE_NIX_MODE=1`, the Control UI shows **Gateway configuration is
+When the Gateway starts with `MAX_CONFIG_READONLY=1` or
+`MAX_NIX_MODE=1`, the Control UI shows **Gateway configuration is
 read-only.** You can inspect configuration, but the Gateway refuses changes to
-`aurotrone.json`. **Dismiss** hides the banner in this browser for this Gateway
+`max.json`. **Dismiss** hides the banner in this browser for this Gateway
 until the notice changes; it does not enable writes.
 
-To replace the banner's instructions, set `AUROTRONE_CONFIG_READONLY_NOTICE` in
+To replace the banner's instructions, set `MAX_CONFIG_READONLY_NOTICE` in
 the Gateway's startup environment. End the plain-text notice with a space and an
 absolute HTTP or HTTPS URL to add a **Learn more** link, for example
 `Edit the deployment manifest and redeploy. https://example.org/gateway`.
@@ -98,7 +98,7 @@ browser or operating system.
 - <a id="device-pairing-first-connection" /><a id="insecure-http" /><a id="blank-control-ui-page" />[Connect and pair](/web/control-ui/connect-and-pair): sign in, pair a browser or phone, reach the UI over Tailscale or plain HTTP, and fix a blank page.
 - <a id="command-palette-file-attachments" />[Sessions and sidebar](/web/control-ui/sessions-and-sidebar): sidebar, agent selector, session menus, command palette, the New session page, and the Systems workspace.
 - [Chat](/web/control-ui/chat): composer, transcript rendering, run activity, rewind and fork, Talk, and hosted embeds.
-- <a id="download-files" />[Panels and docks](/web/control-ui/panels): Details, Subagents, Processes, Files, Ask Aurotrone, the Home dock, the operator terminal, desktop, and the browser panel.
+- <a id="download-files" />[Panels and docks](/web/control-ui/panels): Details, Subagents, Processes, Files, Ask Max, the Home dock, the operator terminal, desktop, and the browser panel.
 - [Settings](/web/control-ui/settings): identity, appearance, models, plugins, skills, devices, configuration, logs, updates, MCP, and meetings.
 - [Offline and reconnect](/web/control-ui/offline-and-reconnect): what survives a dropped connection or Gateway restart.
 - [Security model](/web/control-ui/security-model): connection permissions, content security policy, media route auth, and approval links.
@@ -114,11 +114,11 @@ and [Usage tracking](/concepts/usage-tracking#control-ui-usage-page).
 
 To suggest a feature, open **Help** in the sidebar account menu and choose
 **Suggest a feature**. The public GitHub form opens with only the title filled
-in; Aurotrone does not submit it.
+in; Max does not submit it.
 
-For setup help, use [official support](https://community.aurotrone.ai/). For
+For setup help, use [official support](https://community.max.ai/). For
 security concerns, use
-[private security reporting](https://github.com/aurotrone/aurotrone/security/policy).
+[private security reporting](https://github.com/max/Max/security/policy).
 
 ## Related
 

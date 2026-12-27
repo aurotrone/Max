@@ -71,7 +71,7 @@ flow:
                     ref: senderId
                   senderName: QA Driver
                   text:
-                    expr: "`@aurotrone Reply exactly: ${config.rootMarker}`"
+                    expr: "`@max Reply exactly: ${config.rootMarker}`"
                 saveAs: rootInbound
               - waitForOutbound:
                   conversation:
@@ -102,7 +102,7 @@ flow:
               ref: senderId
             senderName: QA Driver
             text:
-              expr: "`${transport.id === 'qa-channel' ? '' : '@aurotrone '}Reply exactly: ${config.replyMarker}`"
+              expr: "`${transport.id === 'qa-channel' ? '' : '@max '}Reply exactly: ${config.replyMarker}`"
             threadId:
               ref: threadId
         - waitForOutbound:

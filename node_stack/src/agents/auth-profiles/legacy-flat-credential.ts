@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { coerceSecretRef, hasLegacySecretRefExtraFields } from "../../config/types.secrets.js";
 import { coercePersistedAuthProfileStore, parseAuthProfileCredential } from "./persisted.js";
 import type { AuthProfileCredential, AuthProfileStore } from "./types.js";

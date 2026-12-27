@@ -1,6 +1,6 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { stableStringify } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatCommandErrorForUser } from "../../process/command-error.js";
 import {
   CONTEXT_OVERFLOW_ERROR_MESSAGE,
@@ -52,9 +52,9 @@ export { formatBillingErrorMessage } from "./billing-error-detail.js";
 const RATE_LIMIT_ERROR_USER_MESSAGE =
   "⚠️ The AI service needs a short break. Please try again in a few minutes.";
 export const AUTH_INVALID_TOKEN_USER_TEXT =
-  "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.";
+  "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.";
 export const TLS_CERTIFICATE_ERROR_USER_TEXT =
-  "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.";
+  "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Max app or run `max logs --follow`.";
 export const ACCESS_PROGRAM_UNAVAILABLE_USER_TEXT =
   "This model can't use this chat's Daybreak setting. Turn Daybreak off for this chat, or choose another model.";
 export const renderFailoverCodeUserCopy = (code: unknown, reason?: FailoverReason) =>
@@ -235,7 +235,7 @@ export function formatDiskSpaceErrorCopy(raw: string): string | undefined {
   return /\benospc\b/i.test(raw) ||
     lower.includes("no space left on device") ||
     lower.includes("disk full")
-    ? "Aurotrone could not write local session data because the disk is full. Free some disk space and try again."
+    ? "Max could not write local session data because the disk is full. Free some disk space and try again."
     : undefined;
 }
 
@@ -378,7 +378,7 @@ export function renderSanitizedUserFacingText(
 }
 
 export const GENERIC_EXTERNAL_RUN_FAILURE_TEXT =
-  "⚠️ Aurotrone couldn't finish this request. Check the conversation before trying again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.";
+  "⚠️ Max couldn't finish this request. Check the conversation before trying again. For details, open Settings → Logs in the Max app or run `max logs --follow`.";
 
 export const PROVIDER_CONVERSATION_STATE_ERROR_USER_MESSAGE =
   "⚠️ The model provider rejected the conversation state. Please try again, or use /new to start a fresh session.";
@@ -388,7 +388,7 @@ const PROVIDER_INTERNAL_ERROR_USER_MESSAGE =
   "⚠️ The model provider returned a temporary internal error before replying. Try again in a moment, or switch to another model if it keeps happening.";
 const PROVIDER_AUTHENTICATION_ERROR_USER_MESSAGE = `⚠️ ${AUTH_INVALID_TOKEN_USER_TEXT}`;
 const PROVIDER_MODEL_UNAVAILABLE_USER_MESSAGE =
-  "⚠️ This model was not found. Choose another model in the Aurotrone app or run `aurotrone configure`.";
+  "⚠️ This model was not found. Choose another model in the Max app or run `max configure`.";
 
 const PROVIDER_REQUEST_COPY = {
   provider_authentication_error: PROVIDER_AUTHENTICATION_ERROR_USER_MESSAGE,
@@ -600,11 +600,11 @@ export function renderMissingApiKeyReplyCopy(params?: {
     return null;
   }
   if (provider === "openai" && params?.providerGuidance) {
-    return "⚠️ OpenAI needs a different sign-in for this model. Open Models in the Aurotrone app or run `aurotrone configure` to choose how to connect.";
+    return "⚠️ OpenAI needs a different sign-in for this model. Open Models in the Max app or run `max configure` to choose how to connect.";
   }
   return provider === "openai"
-    ? "⚠️ Couldn't connect to OpenAI. Run `aurotrone doctor --fix`, then try again. If it still fails, open Models in the Aurotrone app or run `aurotrone configure`."
-    : "⚠️ This AI service isn't set up yet. Sign in under Models in the Aurotrone app or run `aurotrone configure`.";
+    ? "⚠️ Couldn't connect to OpenAI. Run `max doctor --fix`, then try again. If it still fails, open Models in the Max app or run `max configure`."
+    : "⚠️ This AI service isn't set up yet. Sign in under Models in the Max app or run `max configure`.";
 }
 
 const CODEX_APP_SERVER_CLIENT_CLOSED_BEFORE_REPLY_RE =
@@ -634,10 +634,10 @@ export function renderCodexAppServerFailureCopy(message: string): string | null 
     return "⚠️ Codex execution node disconnected. Start a fresh attempt.";
   }
   if (CODEX_APP_SERVER_CLIENT_CLOSED_BEFORE_REPLY_RE.test(normalizedMessage)) {
-    return "⚠️ Lost the connection to Codex before it confirmed the task was finished. It may still be running. Check the conversation in the Aurotrone app before trying again.";
+    return "⚠️ Lost the connection to Codex before it confirmed the task was finished. It may still be running. Check the conversation in the Max app before trying again.";
   }
   if (CODEX_APP_SERVER_TURN_COMPLETION_IDLE_TIMEOUT_RE.test(normalizedMessage)) {
-    return "⚠️ Codex hasn't confirmed whether the task finished. It may still be running. Check the conversation in the Aurotrone app before trying again.";
+    return "⚠️ Codex hasn't confirmed whether the task finished. It may still be running. Check the conversation in the Max app before trying again.";
   }
   return renderCodexCredentialPlaceholderCopy(normalizedMessage);
 }
@@ -673,7 +673,7 @@ export function renderCliTimeoutReplyCopy(params: {
   const remedy =
     mode === "no-output"
       ? "Check for a sign-in or confirmation prompt in the terminal."
-      : "Try a smaller task, or increase the task time limit in the Aurotrone app settings.";
+      : "Try a smaller task, or increase the task time limit in the Max app settings.";
   return `⚠️ ${summary}${workStatus} ${remedy}`;
 }
 
@@ -744,5 +744,5 @@ export function renderAuthProfileFailoverCopy(params: AuthProfileFailureCopyPara
 }
 
 export function renderControlUiAgentFailureCopy(): string {
-  return `⚠️ Aurotrone couldn't finish this reply. Check the conversation before trying again. ${ERROR_DETAILS_HINT}`;
+  return `⚠️ Max couldn't finish this reply. Check the conversation before trying again. ${ERROR_DETAILS_HINT}`;
 }

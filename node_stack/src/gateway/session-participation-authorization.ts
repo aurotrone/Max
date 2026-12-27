@@ -14,7 +14,7 @@ import {
 import { intersectSessionPermissionModes } from "../agents/session-permission-mode.js";
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
 import { captureSessionParticipationSource } from "../config/sessions/session-participation-source.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readParticipantPublicationAuthority } from "./github-publication-participation.js";
 import { requiresSessionParticipation } from "./method-scopes.js";
 import { readGatewayRequestAdmission } from "./operator-admission.js";
@@ -140,7 +140,7 @@ export function createSessionParticipationAuthorization(
 export function bindSessionParticipationSource(
   ceiling: ParticipationCeiling | undefined,
   readTarget: () => SessionSharingTarget | null | undefined,
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   assertCurrent: () => void,
 ): BoundParticipationCeiling | undefined {
   if (!ceiling) {

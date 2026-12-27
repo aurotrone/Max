@@ -19,12 +19,12 @@ fixture.describe("Incognito pane shade", () => {
           css,
           `<div class="chat-split-view__cell">
         <div class="chat-pane-cache">
-          <aurotrone-chat-pane id="private" class="chat-pane-cache__pane">
+          <max-chat-pane id="private" class="chat-pane-cache__pane">
             <div class="agent-chat__input" data-incognito="true"></div>
-          </aurotrone-chat-pane>
-          <aurotrone-chat-pane id="regular" class="chat-pane-cache__pane chat-pane-cache__pane--visible">
+          </max-chat-pane>
+          <max-chat-pane id="regular" class="chat-pane-cache__pane chat-pane-cache__pane--visible">
             <div class="chat-main__conversation"></div><div class="agent-chat__input"></div>
-          </aurotrone-chat-pane>
+          </max-chat-pane>
         </div>
       </div>`,
           `data-theme-mode="${theme}"`,

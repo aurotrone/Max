@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
@@ -42,7 +42,7 @@ function fields(container: ParentNode) {
 function hoverDetails(row: Element | null | undefined) {
   return Array.from(
     row
-      ?.closest("aurotrone-tooltip")
+      ?.closest("max-tooltip")
       ?.querySelectorAll('[slot="content"] > div, [slot="content"] > span') ?? [],
     (detail) => detail.textContent?.trim(),
   ).join(" · ");
@@ -50,7 +50,7 @@ function hoverDetails(row: Element | null | undefined) {
 
 function capacityCaption(row: Element | null | undefined) {
   return row
-    ?.closest("aurotrone-tooltip")
+    ?.closest("max-tooltip")
     ?.querySelector(".new-session-page__capacity-caption")
     ?.textContent?.trim();
 }
@@ -302,7 +302,7 @@ describe("Where chip", () => {
     expect(container.querySelector("#new-session-where-trigger")?.getAttribute("aria-label")).toBe(
       "Where: aws, Windows (WSL2) · Tiny Windows",
     );
-    expect(container.querySelector("aurotrone-select-picker")).toBeNull();
+    expect(container.querySelector("max-select-picker")).toBeNull();
   });
 
   it("renders granted cloud profiles for writers while Connect and setup remain admin-only", async () => {
@@ -342,11 +342,11 @@ describe("Where chip", () => {
         {
           code: "update-required",
           action: "update-and-reconnect",
-          updateCommand: "aurotrone update",
-          headlessReconnectCommand: "aurotrone node restart",
+          updateCommand: "max update",
+          headlessReconnectCommand: "max node restart",
         },
       ],
-      /aurotrone update.*aurotrone node restart/i,
+      /max update.*max node restart/i,
     ],
   ])("disables automatic selection with actionable remediation for %j", async (issues, reason) => {
     const container = await renderPicker(false, undefined, {

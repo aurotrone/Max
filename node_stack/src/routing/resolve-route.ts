@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   AgentSelectionRequiredError,
   listAgentEntries,
@@ -10,7 +10,7 @@ import { normalizeChatType } from "../channels/chat-type.js";
 import { listRouteBindings } from "../config/bindings.js";
 import type { AgentRouteBinding } from "../config/types.agents.js";
 import type { DmScope, GroupScope } from "../config/types.base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { shouldLogVerbose } from "../globals.js";
 import { logDebug } from "../logger.js";
 import {
@@ -49,12 +49,12 @@ type EvaluatedBinding = {
 };
 
 type EvaluatedBindingsCache = {
-  bindingsRef: AurotroneConfig["bindings"];
+  bindingsRef: MaxConfig["bindings"];
   byChannel: Map<string, EvaluatedBindingsByChannel>;
   byChannelAccount: Map<string, EvaluatedBindingsEntry>;
 };
 
-const evaluatedBindingsCacheByCfg = new WeakMap<AurotroneConfig, EvaluatedBindingsCache>();
+const evaluatedBindingsCacheByCfg = new WeakMap<MaxConfig, EvaluatedBindingsCache>();
 const MAX_EVALUATED_BINDINGS_CACHE_KEYS = 2000;
 type EvaluatedBindingsEntry = {
   bindings: EvaluatedBinding[];
@@ -67,7 +67,7 @@ type EvaluatedBindingsByChannel = {
 };
 
 function buildEvaluatedBindingsByChannel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Map<string, EvaluatedBindingsByChannel> {
   const byChannel = new Map<string, EvaluatedBindingsByChannel>();
   let order = 0;
@@ -204,7 +204,7 @@ function buildEvaluatedBindingsIndex(bindings: EvaluatedBinding[]) {
 }
 
 function getEvaluatedBindingsForChannelAccount(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: string,
   accountId: string,
 ): EvaluatedBindingsEntry {
@@ -281,7 +281,7 @@ export type RoutePeer = {
 };
 
 export type ResolveAgentRouteInput = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   defaultAgentId?: string;
   accountId?: string | null;
@@ -355,14 +355,14 @@ export function buildAgentSessionKey(params: {
 }
 
 type AgentLookupCache = {
-  agentsRef: AurotroneConfig["agents"] | undefined;
+  agentsRef: MaxConfig["agents"] | undefined;
   agentIds: Set<string>;
   fallbackSoleAgentId?: string;
 };
 
-const agentLookupCacheByCfg = new WeakMap<AurotroneConfig, AgentLookupCache>();
+const agentLookupCacheByCfg = new WeakMap<MaxConfig, AgentLookupCache>();
 
-function resolveAgentLookupCache(cfg: AurotroneConfig): AgentLookupCache {
+function resolveAgentLookupCache(cfg: MaxConfig): AgentLookupCache {
   const agentsRef = cfg.agents;
   const existing = agentLookupCacheByCfg.get(cfg);
   if (existing && existing.agentsRef === agentsRef) {
@@ -386,7 +386,7 @@ function resolveAgentLookupCache(cfg: AurotroneConfig): AgentLookupCache {
   return next;
 }
 
-export function pickFirstExistingAgentId(cfg: AurotroneConfig, agentId: string): string {
+export function pickFirstExistingAgentId(cfg: MaxConfig, agentId: string): string {
   const lookup = resolveAgentLookupCache(cfg);
   const trimmed = (agentId ?? "").trim();
   if (!trimmed) {
@@ -595,7 +595,7 @@ export function resolveAgentRoute(input: ResolveAgentRouteInput): ResolvedAgentR
 }
 
 /** @internal Lists bindings selectable by at least one group/channel route under runtime precedence. */
-export function listEffectiveGroupRouteBindings(cfg: AurotroneConfig) {
+export function listEffectiveGroupRouteBindings(cfg: MaxConfig) {
   const bindings = listRouteBindings(cfg);
   const usedIds = new Set<string>();
   for (const binding of bindings) {
@@ -607,13 +607,13 @@ export function listEffectiveGroupRouteBindings(cfg: AurotroneConfig) {
       }
     }
   }
-  let sentinel = "aurotrone-audit-route";
+  let sentinel = "max-audit-route";
   while (usedIds.has(sentinel)) {
     sentinel += "-next";
   }
 
   const markerForIndex = (index: number) => `audit-binding-${index}`;
-  const probeCfg: AurotroneConfig = {
+  const probeCfg: MaxConfig = {
     ...cfg,
     agents: { entries: {} },
     bindings: bindings.map((binding, index) => ({ ...binding, agentId: markerForIndex(index) })),

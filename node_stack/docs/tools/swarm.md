@@ -27,7 +27,7 @@ Omitting `tools.swarm`, or setting only limits, leaves Swarm enabled. Code Mode 
 separately opt-in, and normal tool policy still applies. Existing Codex sessions can keep
 an older tool catalog; see [other harnesses](/tools/swarm#use-swarm-from-other-harnesses).
 
-To opt out, use **Settings → Agent Defaults → Tools** or `aurotrone.json`:
+To opt out, use **Settings → Agent Defaults → Tools** or `max.json`:
 
 ```json5
 {
@@ -71,7 +71,7 @@ disabled; a limits-only object inherits global enablement.
 
 ## Requirements
 
-To use the `agents.run`, `phase`, and `log` guest globals, enable Aurotrone Code Mode and
+To use the `agents.run`, `phase`, and `log` guest globals, enable Max Code Mode and
 leave Swarm enabled:
 
 ```json5
@@ -83,7 +83,7 @@ leave Swarm enabled:
 ```
 
 The globals and `API.read("agents.d.ts")` appear only when the catalog contains the native
-Aurotrone `sessions_spawn` tool and the run's allowlist permits it. An MCP tool with the same
+Max `sessions_spawn` tool and the run's allowlist permits it. An MCP tool with the same
 name does not qualify. If the Swarm API is absent, check
 [Code Mode activation](/tools/code-mode/configuration#activation) and
 [Sub-agents](/tools/subagents).
@@ -235,13 +235,13 @@ collect with `agents_wait` or an awaited `agents.run()`. Do not use `sessions_yi
 - **Result size:** the result is the child's complete final answer, bounded at 100 KB. A longer answer keeps its first 100 KB and ends with a `[truncated: frozen completion output exceeded 100KB ...]` notice. If the complete answer is no longer available, you get a 4,096-character preview with a `[truncated: the complete child answer is unavailable ...]` notice. Both set `resultTruncated: true`. For larger reports, have the child write a file and return its path.
 - **One-shot:** a `sessions_send` to a collector fails. To continue the work, start a new child with the context it needs, with a larger `runTimeoutSeconds` if the previous one timed out. Omit `collect` if the work needs follow-up turns.
 - **Approvals:** a child never opens an operator approval prompt. An action that needs approval is denied, and the child can report the denial.
-- **Restart:** if Aurotrone cannot recover the requester for a queued collector after a restart, it records a failed launch and asks you to submit the task again.
+- **Restart:** if Max cannot recover the requester for a queued collector after a restart, it records a failed launch and asks you to submit the task again.
 - **Structured output:** the child's payload is validated against your JSON Schema. A string `result` that fails is decoded once as JSON and accepted if the decoded value matches. An invalid payload gets one corrective nudge. If none validates, the completion keeps the raw text, leaves `structured` unset, and includes `schemaError`; later `structured_output` calls return `reason: "retry_budget_exhausted"`.
 
 The target agent is `agentId` on the call, then `tools.swarm.defaultAgentId`, then the requesting agent.
 
 A dedicated worker agent is useful when collectors need a smaller tool surface, cheaper model, or
-tighter sandbox. Aurotrone ships no built-in `worker` agent id, so configure one first. Set
+tighter sandbox. Max ships no built-in `worker` agent id, so configure one first. Set
 `tools.swarm: false` on it so it cannot start swarms from its own top-level sessions:
 
 ```json5
@@ -254,7 +254,7 @@ tighter sandbox. Aurotrone ships no built-in `worker` agent id, so configure one
     },
     entries: {
       main: {
-        workspace: "~/.aurotrone/workspace",
+        workspace: "~/.max/workspace",
         subagents: { allowAgents: ["worker"] },
       },
       worker: { tools: { swarm: false } },
@@ -324,10 +324,10 @@ directly if the parent is no longer active. See [Sub-agent stopping](/tools/suba
 
 ## Use Swarm from other harnesses
 
-Without Aurotrone Code Mode, start collectors with `sessions_spawn({ collect: true })` and drain them with
+Without Max Code Mode, start collectors with `sessions_spawn({ collect: true })` and drain them with
 bounded `agents_wait` calls. The effective tool policy must allow both tools.
 
-Codex Code Mode exposes eligible Aurotrone tools under `tools.*`. It does not need `tools.codeMode`, but
+Codex Code Mode exposes eligible Max tools under `tools.*`. It does not need `tools.codeMode`, but
 `tools.swarm` must be enabled. Codex harness `agents_wait` calls support the full 600-second timeout.
 
 Codex records its tool catalog when a native thread starts, so a thread created without `agents_wait`
@@ -443,7 +443,7 @@ type AgentsWaitResult = {
 - `resultTruncated: true`: do not parse the result as complete structured data.
 - Failed items do not make the call itself a tool error.
 
-Collector mode supports native Aurotrone sub-agents only, not ACP runtime, thread binding, visible sessions,
+Collector mode supports native Max sub-agents only, not ACP runtime, thread binding, visible sessions,
 or persistent session mode.
 
 <a id="limits-and-roadmap" />

@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import * as leaseStore from "../state/aurotrone-state-lease-store.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as leaseStore from "../state/max-state-lease-store.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { commitPluginInstallRecordsWithConfig } from "./install-record-commit.js";
 import { listRecoveredManagedNpmInstallCandidates } from "./installed-plugin-index-record-reader.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
@@ -23,7 +23,7 @@ import {
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
 function managedPlugin(stateDir: string, pluginId: string) {
-  const packageName = `@aurotrone/${pluginId}`;
+  const packageName = `@max/${pluginId}`;
   const installPath = writeManagedNpmPlugin({ stateDir, packageName, pluginId, version: "1.0.0" });
   const record: PluginInstallRecord = { source: "npm", spec: `${packageName}@1.0.0`, installPath };
   return { installPath, records: { [pluginId]: record } };
@@ -40,7 +40,7 @@ const nextConfig = { ...config, gateway: { port: 18792 } };
 
 describe("retained managed npm record commits", () => {
   it("defers native receipts until install rollback has restored its index and markers", async () => {
-    await withAurotroneTestState({ label: "native-receipt-install-rollback" }, async (state) => {
+    await withMaxTestState({ label: "native-receipt-install-rollback" }, async (state) => {
       await state.writeConfig(config);
       const records: Record<string, PluginInstallRecord> = {};
       for (const pluginId of ["unchanged", "removed"]) {
@@ -103,7 +103,7 @@ describe("retained managed npm record commits", () => {
   });
 
   it("does not compensate after a transient lease read failure following marker removal", async () => {
-    await withAurotroneTestState({ label: "retained-marker-read-refusal" }, async (state) => {
+    await withMaxTestState({ label: "retained-marker-read-refusal" }, async (state) => {
       await state.writeConfig(config);
       const { installPath, records } = managedPlugin(state.stateDir, "retained-read-refusal");
       await seedInstalledPluginIndex({}, { config, env: state.env });
@@ -122,12 +122,12 @@ describe("retained managed npm record commits", () => {
         code: "ERR_SQLITE_ERROR",
         errcode: 5,
       });
-      const leaseFailure = { code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED", cause: readFailure };
-      const readExpiry = leaseStore.readAurotroneStateLeaseExpiry;
+      const leaseFailure = { code: "MAX_STATE_LEASE_STORAGE_FAILED", cause: readFailure };
+      const readExpiry = leaseStore.readMaxStateLeaseExpiry;
       let failNextRead = false;
       let failedReads = 0;
       const readSpy = vi
-        .spyOn(leaseStore, "readAurotroneStateLeaseExpiry")
+        .spyOn(leaseStore, "readMaxStateLeaseExpiry")
         .mockImplementation((...args) => {
           if (failNextRead) {
             failNextRead = false;
@@ -184,7 +184,7 @@ describe("retained managed npm record commits", () => {
   it.each([true, false])(
     "retires npm-to-local source changes unless symlinked: %s",
     async (symlink) => {
-      await withAurotroneTestState({ label: "retained-source-change" }, async (state) => {
+      await withMaxTestState({ label: "retained-source-change" }, async (state) => {
         const { installPath, records } = managedPlugin(state.stateDir, "retained-active");
         const activePath = state.statePath(symlink ? "active" : "extensions", "retained-active");
         fs.mkdirSync(path.dirname(activePath), { recursive: true });
@@ -220,7 +220,7 @@ describe("retained managed npm record commits", () => {
   );
 
   it("does not retire a removed npm record outside the managed npm root", async () => {
-    await withAurotroneTestState({ label: "retained-outside-root" }, async (state) => {
+    await withMaxTestState({ label: "retained-outside-root" }, async (state) => {
       const { installPath, records } = managedPlugin(
         state.path("outside-root"),
         "outside-retained",

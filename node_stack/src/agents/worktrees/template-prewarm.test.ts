@@ -9,7 +9,7 @@ import {
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareSessionWorktree } from "../../gateway/session-worktree-preparation.js";
 import { prewarmLocalWorkspaceTemplates } from "../../gateway/worker-environments/local-workspace-prewarm.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
@@ -39,15 +39,15 @@ const initializeRepository = useManagedWorktreeTestRepository();
 const roots = useWorktreeStateRoots();
 
 async function fixture() {
-  const root = roots.make("aurotrone-template-prewarm-");
+  const root = roots.make("max-template-prewarm-");
   const repo = await initializeRepository(root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   await fs.mkdir(path.join(root, "state"), { recursive: true });
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
   await git(repo, "config", "maintenance.auto", "false");
   await git(repo, "config", "gc.auto", "0");
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   setRuntimeConfigSnapshot(config, config);
   const backend = createCopyWorktreeBackend();
   vi.mocked(detectWorktreeFilesystemBackend).mockResolvedValue(backend);
@@ -311,8 +311,8 @@ it("uses a push from another clone before background refresh advances the templa
   // Another clone pushes, so this repository's origin/main still matches the template.
   const other = path.join(f.root, "other");
   await git(f.root, "clone", "--quiet", await git(f.repo, "remote", "get-url", "origin"), other);
-  await git(other, "config", "user.name", "Aurotrone Test");
-  await git(other, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(other, "config", "user.name", "Max Test");
+  await git(other, "config", "user.email", "max-test@example.invalid");
   const tip = await advanceLocal(other, "ahead\n");
   await git(other, "push", "origin", "main");
   f.tick(31_000);
@@ -604,7 +604,7 @@ it("skips idle discovery for a sandbox-writable source until the config makes it
       discovered.push(commit);
     }
   });
-  const writable: AurotroneConfig = {
+  const writable: MaxConfig = {
     ...f.config,
     agents: {
       ...f.config.agents,
@@ -990,12 +990,12 @@ it("bounds discovery to recent successful creates, idle admission and a reposito
   expect(observed).toEqual([]);
   await f.create("first");
   observed.length = 0;
-  const state = process.env.AUROTRONE_STATE_DIR;
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(f.root, "other-state"));
+  const state = process.env.MAX_STATE_DIR;
+  vi.stubEnv("MAX_STATE_DIR", path.join(f.root, "other-state"));
   await fs.mkdir(path.join(f.root, "other-state"), { recursive: true });
   await f.pass();
   expect(observed).toEqual([]);
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
+  vi.stubEnv("MAX_STATE_DIR", state);
   await f.service.create({ repoRoot: f.repo, name: "sandbox", provisionIgnoredFiles: false });
   const b = await f.advance("B\n");
   await f.pass(true);

@@ -1,5 +1,5 @@
 import type * as NodeOs from "node:os";
-import { omitNullRequestHeaders, type ModelRequestHeaders } from "@aurotrone/llm-core";
+import { omitNullRequestHeaders, type ModelRequestHeaders } from "@max/llm-core";
 import { mergeTransportHeaders } from "../transports/transport-stream-shared.js";
 
 function loadNodeOs(): typeof NodeOs | null {
@@ -22,10 +22,10 @@ export function buildBaseCodexHeaders(
   );
   headers.set("Authorization", `Bearer ${token}`);
   headers.set("chatgpt-account-id", accountId);
-  headers.set("originator", "aurotrone");
+  headers.set("originator", "max");
   const userAgent = os
-    ? `aurotrone (${os.platform()} ${os.release()}; ${os.arch()})`
-    : "aurotrone (browser)";
+    ? `max (${os.platform()} ${os.release()}; ${os.arch()})`
+    : "max (browser)";
   headers.set("User-Agent", userAgent);
   return headers;
 }

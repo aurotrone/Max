@@ -15,10 +15,10 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTranscriptCaptureAppends } from "./capture-appends.js";
 import { activeSessions } from "./capture-startup.js";
 import { transcriptLibraryTimezoneEntrypoint } from "./library-timezone-runtime.test-support.js";
@@ -41,8 +41,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
   activeSessions.clear();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 type Target = string | TranscriptSessionDescriptor;
@@ -96,7 +96,7 @@ describe("transcript library SQLite reads", () => {
     const source = await captured("design-review", speech);
     await source.summary(source.target, speech);
     const databasePath = (stateDir: string) =>
-      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+      resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir });
     const snapshots = createLocalSqliteSnapshotProvider({
       repositoryPath: path.join(tempDirs.make("meeting-backup-"), "snapshots"),
     });
@@ -131,7 +131,7 @@ describe("transcript library SQLite reads", () => {
       ["read", "UTC"],
     ] as const) {
       await promisify(execFile)(process.execPath, [...argv, stateDir, phase], {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir, TZ: timezone },
+        env: { ...process.env, MAX_STATE_DIR: stateDir, TZ: timezone },
         signal,
       });
     }
@@ -395,8 +395,8 @@ describe("transcript library SQLite reads", () => {
     ];
     await seed(target, utterances);
     await summary(target, utterances);
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const selector = (await list()).sessions[0]!.selector;
     for (const query of [
       "PLANNING",

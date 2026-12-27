@@ -5,9 +5,9 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import type { ChatPageHost } from "../pages/chat/chat-state-host.ts";
 import { resolveChatSnapshotKey } from "../pages/chat/session-snapshot-key.ts";
 import type { SessionSnapshotStore } from "../pages/chat/session-snapshot-store.ts";
@@ -145,7 +145,7 @@ async function startProvider() {
   };
 }
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const suite = createControlUiE2eSuite({
   name: "Speech supplements through real chat.send and cursor history",
@@ -153,11 +153,11 @@ const suite = createControlUiE2eSuite({
   async startServer() {
     provider = await startProvider();
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "speech-supplement",
         env: {
           HOME: process.env.HOME,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
         },
         config: {
@@ -214,9 +214,9 @@ const suite = createControlUiE2eSuite({
           },
         },
       });
-      expect(instance.env.AUROTRONE_HOME).toBe(instance.homeDir);
-      expect(instance.env.AUROTRONE_STATE_DIR).toBe(instance.stateDir);
-      expect(instance.env.AUROTRONE_CONFIG_PATH).toBe(instance.configPath);
+      expect(instance.env.MAX_HOME).toBe(instance.homeDir);
+      expect(instance.env.MAX_STATE_DIR).toBe(instance.stateDir);
+      expect(instance.env.MAX_CONFIG_PATH).toBe(instance.configPath);
       expect(instance.env.HOME).toBe(process.env.HOME);
       await instance.startGateway();
       return {
@@ -319,7 +319,7 @@ suite.define(() => {
               });
               await page.addInitScript(() => {
                 localStorage.setItem(
-                  "aurotrone:control-ui:community-invite:v3",
+                  "max:control-ui:community-invite:v3",
                   JSON.stringify({ dismissedAtMs: 1770000000000 }),
                 );
               });

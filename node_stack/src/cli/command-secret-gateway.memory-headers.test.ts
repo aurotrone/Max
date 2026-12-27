@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { coerceConfig, resolveConfigForRead } from "../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getPath } from "../secrets/path-utils.js";
 import { resolveCommandSecretRefsViaGateway } from "./command-secret-gateway.js";
 import { getMemoryEmbeddingCommandSecretTargetIds } from "./command-secret-targets.js";
@@ -13,7 +13,7 @@ vi.mock("../gateway/call.js", () => ({ callGateway }));
 
 beforeEach(() => {
   callGateway.mockReset();
-  vi.stubEnv("AUROTRONE_TEST_MEMORY_HEADER", undefined);
+  vi.stubEnv("MAX_TEST_MEMORY_HEADER", undefined);
 });
 
 afterEach(() => {
@@ -31,7 +31,7 @@ describe.each([
     const memory = {
       search: {
         provider: "lmstudio",
-        remote: { headers: { Authorization: "${AUROTRONE_TEST_MEMORY_HEADER}" } },
+        remote: { headers: { Authorization: "${MAX_TEST_MEMORY_HEADER}" } },
       },
     };
     const source = prefix.length === 0 ? { memory } : { agents: { entries: { main: { memory } } } };
@@ -92,7 +92,7 @@ it.each(["llama-cpp", "llmman"])(
     callGateway.mockRejectedValue(new Error("Gateway unavailable"));
     const apiKey = { source: "env", provider: "default", id: "MISSING_LOCAL_MEMORY_KEY" } as const;
     vi.stubEnv(apiKey.id, undefined);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       memory: { search: { provider: "local" } },
       models: {
         providers: {

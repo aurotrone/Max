@@ -1,15 +1,15 @@
-import { resolveOpenAIModelReasoningEfforts } from "@aurotrone/ai/internal/openai";
+import { resolveOpenAIModelReasoningEfforts } from "@max/ai/internal/openai";
 import {
   applyAnthropicEphemeralCacheControlMarkers,
   applyCompletionsAnthropicCacheControl,
   resolveAnthropicEphemeralCacheControl,
-} from "@aurotrone/ai/transports";
-import { normalizeOpenRouterModelFamilyId } from "@aurotrone/model-catalog-core/provider-model-id-normalize";
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+} from "@max/ai/transports";
+import { normalizeOpenRouterModelFamilyId } from "@max/model-catalog-core/provider-model-id-normalize";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveProviderRequestPolicy } from "../../../agents/provider-attribution.js";
 import {
   getModelProviderRequestRouteFacts,
@@ -227,7 +227,7 @@ export function createKilocodeWrapper(
       routeFacts: getModelProviderRequestRouteFacts(model),
       callerHeaders: options?.headers,
       providerHeaders: {
-        "X-KILOCODE-FEATURE": process.env.KILOCODE_FEATURE?.trim() || "aurotrone",
+        "X-KILOCODE-FEATURE": process.env.KILOCODE_FEATURE?.trim() || "max",
       },
       precedence: "defaults-win",
     }).headers;

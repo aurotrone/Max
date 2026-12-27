@@ -8,11 +8,11 @@ import {
   prepareTranscriptPayload,
 } from "../../config/sessions/transcript-payload.js";
 import { scanJsonObjectFields } from "../../state/json-predicate-fields.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { jsonObjectFieldsForScan, jsonScannedValue } from "./json-values.js";
@@ -26,7 +26,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("assigns an owner and preserves it when a stale session identity is refused", () =>
         withEngineStoreAdmission(() => {
-          const database = openAurotroneAgentDatabase({ agentId: "main" });
+          const database = openMaxAgentDatabase({ agentId: "main" });
           const scope = {
             agentId: "main",
             storePath: database.path,
@@ -77,7 +77,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("reads worktree facts without hydrating unrelated fields, preserving SQLite scalar comparisons", () =>
         withEngineStoreAdmission(() => {
-          const database = openAurotroneAgentDatabase({ agentId: "main" });
+          const database = openMaxAgentDatabase({ agentId: "main" });
           const payloadMarker = "unrelated-portable-worktree-payload";
           const worktree = {
             id: "portable-worktree",
@@ -113,7 +113,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             { agentId: "main", storePath: database.path, sessionKey: aliasKey },
             { sessionId: "portable-worktree-alias", updatedAt: 100 },
           );
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             () => {
               database.db
                 .prepare(
@@ -131,7 +131,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             { agentId: "main", storePath: database.path, sessionKey: numericKey },
             { sessionId: "portable-worktree-numeric", updatedAt: 100 },
           );
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             () =>
               database.db
                 .prepare(
@@ -179,7 +179,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("refuses duplicate keys, stale nullable timestamps, explicit null metadata, and malformed JSON", () =>
         withEngineStoreAdmission(() => {
-          const database = openAurotroneAgentDatabase({ agentId: "main" });
+          const database = openMaxAgentDatabase({ agentId: "main" });
           const cases = [
             {
               name: "duplicate",
@@ -210,7 +210,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               { agentId: "main", storePath: database.path, sessionKey },
               { sessionId, updatedAt: 100 },
             );
-            runAurotroneAgentWriteTransaction(
+            runMaxAgentWriteTransaction(
               () => {
                 database.db
                   .prepare(
@@ -231,7 +231,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("extracts compact SQL control facts with typed provenance and first-member selection", () =>
         withEngineStoreAdmission(() => {
-          const database = openAurotroneAgentDatabase({ agentId: "main" });
+          const database = openMaxAgentDatabase({ agentId: "main" });
           const scope = {
             agentId: "main",
             storePath: database.path,
@@ -246,7 +246,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             sourceSessionKey: scope.sessionKey,
             nested: { enabled: true, count: 2, values: [null, "λ🦞"] },
           };
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             () => {
               appendTranscriptEventsInTransaction(
                 database,
@@ -261,7 +261,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                       role: "user",
                       content: "unrelated input body".repeat(2_048) + "\u0001",
                       idempotencyKey: "source:user",
-                      __aurotrone: { runId: "source-run" },
+                      __max: { runId: "source-run" },
                       provenance,
                     },
                   },
@@ -296,7 +296,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                     message: {
                       role: true,
                       idempotencyKey: true,
-                      __aurotrone: { runId: true },
+                      __max: { runId: true },
                       provenance: true,
                     },
                   }).as("controls"),
@@ -355,10 +355,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
               const fields = scanJsonObjectFields(message?.text ?? "{}", [
                 "role",
                 "idempotencyKey",
-                "__aurotrone",
+                "__max",
                 "provenance",
               ]).first;
-              const internal = fields.get("__aurotrone");
+              const internal = fields.get("__max");
               const runId = scanJsonObjectFields(internal?.text ?? "{}", ["runId"]).first.get(
                 "runId",
               );
@@ -374,9 +374,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
             }
           };
           expectControls(rows);
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             () => {
-              const raw = `{"type":"message","id":"source","parentId":null,"message":{"role":"user","idempotencyKey":"source:user","__aurotrone":{"runId":"source-run"},"provenance":${JSON.stringify(provenance)},"provenance":"ignored-later-member"}}`;
+              const raw = `{"type":"message","id":"source","parentId":null,"message":{"role":"user","idempotencyKey":"source:user","__max":{"runId":"source-run"},"provenance":${JSON.stringify(provenance)},"provenance":"ignored-later-member"}}`;
               createTranscriptPayloadUpdater(
                 database.db,
                 scope.sessionId,

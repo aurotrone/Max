@@ -82,7 +82,7 @@ it.each([false, true])(
 
 it("explains an empty exit-2 result", () => {
   native.mockReturnValue(nativeResult(" \r\n", 2));
-  expect(probeState("Aurotrone Gateway")).toEqual({
+  expect(probeState("Max Gateway")).toEqual({
     status: "unknown",
     detail: "Scheduled Task check failed (exit 2): no output from PowerShell.",
     diagnostic: { kind: "native", exitCode: 2 },
@@ -113,7 +113,7 @@ it.each([
       if (scope === "inventory") {
         expect(() => listScheduledTasks(budget)).toThrow(ScheduledTaskInspectionError);
       } else {
-        expect(probeState("Aurotrone Gateway", budget)).toEqual({
+        expect(probeState("Max Gateway", budget)).toEqual({
           status: "unknown",
           timeoutMs: expected,
           detail:
@@ -123,7 +123,7 @@ it.each([
           diagnostic: { kind: "timeout", timeoutMs: expected },
         });
         if (expected === 0) {
-          expect(probeExists("Aurotrone Gateway", budget)).toBeNull();
+          expect(probeExists("Max Gateway", budget)).toBeNull();
         }
       }
     }

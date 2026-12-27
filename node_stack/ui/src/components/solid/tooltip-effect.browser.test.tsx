@@ -2,7 +2,7 @@ import { createRoot, flush, onSettled } from "solid-js";
 import { afterEach, expect, it } from "vitest";
 import "../tooltip.ts";
 
-const tooltips: HTMLElementTagNameMap["aurotrone-tooltip"][] = [];
+const tooltips: HTMLElementTagNameMap["max-tooltip"][] = [];
 let disposeRoot: (() => void) | undefined;
 afterEach(() => {
   disposeRoot?.();
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 async function createTooltip(content: string) {
-  const tooltip = document.createElement("aurotrone-tooltip");
+  const tooltip = document.createElement("max-tooltip");
   tooltip.content = content;
   const button = document.createElement("button");
   button.textContent = "Help";

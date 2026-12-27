@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const PSEUDONYM = /^hmac-sha256:v1:[a-f0-9]{32}:[a-f0-9]{64}$/u;
 
 export function readIdentityRows(stateDir) {
-  const file = path.join(stateDir, "state", "aurotrone.sqlite");
+  const file = path.join(stateDir, "state", "max.sqlite");
   if (!fs.existsSync(file)) {
     return [];
   }
@@ -89,13 +89,13 @@ export function assertIdentityProjection(result, persisted, needles) {
 }
 
 function isolatedStateDir() {
-  const home = process.env.AUROTRONE_TEST_STATE_HOME;
+  const home = process.env.MAX_TEST_STATE_HOME;
   assert.ok(home, "missing isolated test HOME");
   assert.equal(process.env.HOME, home);
-  assert.equal(process.env.AUROTRONE_HOME, home);
-  const stateDir = path.join(home, ".aurotrone");
-  assert.equal(process.env.AUROTRONE_STATE_DIR, stateDir);
-  assert.equal(process.env.AUROTRONE_CONFIG_PATH, path.join(stateDir, "aurotrone.json"));
+  assert.equal(process.env.MAX_HOME, home);
+  const stateDir = path.join(home, ".max");
+  assert.equal(process.env.MAX_STATE_DIR, stateDir);
+  assert.equal(process.env.MAX_CONFIG_PATH, path.join(stateDir, "max.json"));
   return stateDir;
 }
 
@@ -120,14 +120,14 @@ function main() {
   }
   assert.equal(command, "verify");
   assert.equal(rows.length, 1, "expected exactly one admitted execution identity");
-  const cfg = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
-  const channel = cfg.channels?.[process.env.AUROTRONE_NPM_ONBOARD_CHANNEL];
+  const cfg = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
+  const channel = cfg.channels?.[process.env.MAX_NPM_ONBOARD_CHANNEL];
   const needles = [
     process.env.HOME,
     stateDir,
-    process.env.AUROTRONE_TEST_WORKSPACE_DIR,
+    process.env.MAX_TEST_WORKSPACE_DIR,
     process.env.OPENAI_API_KEY,
-    process.env.AUROTRONE_GATEWAY_TOKEN,
+    process.env.MAX_GATEWAY_TOKEN,
     channel?.token,
     channel?.botToken,
     channel?.appToken,

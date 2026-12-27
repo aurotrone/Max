@@ -15,7 +15,7 @@ export function showUnsupportedBrowser(): void {
   panel.className = "unsupported-browser__panel";
   const brand = document.createElement("p");
   brand.className = "unsupported-browser__brand";
-  brand.textContent = "Aurotrone";
+  brand.textContent = "Max";
   const copyElements = {
     title: document.createElement("h1"),
     description: document.createElement("p"),
@@ -61,7 +61,7 @@ export function showUnsupportedBrowser(): void {
   };
   translate();
   i18n.subscribe(translate);
-  if (webKitHostWindow()?.webkit?.messageHandlers?.aurotroneLink) {
+  if (webKitHostWindow()?.webkit?.messageHandlers?.maxLink) {
     nativeAction.hidden = false;
     listen(copyElements.open, "click", () => {
       actionResult = postNativeExternalLink(window.location.href) ? "opened" : "failed";
@@ -69,6 +69,6 @@ export function showUnsupportedBrowser(): void {
     });
   }
   document.body.replaceChildren(surface);
-  window.dispatchEvent(new Event("aurotrone-control-ui-rendered"));
+  window.dispatchEvent(new Event("max-control-ui-rendered"));
   surface.focus();
 }

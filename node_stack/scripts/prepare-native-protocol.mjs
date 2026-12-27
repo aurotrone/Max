@@ -9,14 +9,14 @@ import { writeTextFileIfChanged } from "./runtime-postbuild-shared.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const inputManifest = path.join(root, "scripts/native-protocol-inputs.json");
 export const nativeProtocolOutputDirectories = {
-  swift: "apps/shared/AurotroneKit/.build/protocol",
-  kotlin: "apps/android/app/build/generated/aurotrone-protocol",
+  swift: "apps/shared/MaxKit/.build/protocol",
+  kotlin: "apps/android/app/build/generated/max-protocol",
 };
 const outputFiles = {
   swift: ["GatewayModels.swift"],
   kotlin: [
-    "ai/aurotrone/app/gateway/GatewayProtocol.kt",
-    "ai/aurotrone/app/protocol/AurotroneProtocolConstants.kt",
+    "ai/max/app/gateway/GatewayProtocol.kt",
+    "ai/max/app/protocol/MaxProtocolConstants.kt",
   ],
 };
 

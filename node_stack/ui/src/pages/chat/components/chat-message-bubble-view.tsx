@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   createEffect,
@@ -423,7 +423,7 @@ function MessageReasoning(props: Pick<ContentProps, "state" | "options" | "messa
 function BubbleContents(props: ContentProps) {
   const audioKeyRequired = () => {
     const message = asNullableRecord(props.state().message);
-    const provider = asNullableRecord(message?.["__aurotrone"])?.audioApiKeyRequired;
+    const provider = asNullableRecord(message?.["__max"])?.audioApiKeyRequired;
     return props.state().normalizedRole === "user" && typeof provider === "string"
       ? provider
       : undefined;
@@ -533,7 +533,7 @@ function BubbleContents(props: ContentProps) {
       <Show
         when={
           !props.state().hasToolCards &&
-          asNullableRecord(asNullableRecord(props.state().message)?.["__aurotrone"])
+          asNullableRecord(asNullableRecord(props.state().message)?.["__max"])
             ?.catalogTruncated === true
         }
       >

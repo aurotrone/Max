@@ -16,12 +16,12 @@ it("applies a native plugin notice during an active run without consuming its st
   });
   const message = {
     role: "assistant",
-    api: "aurotrone-transcript",
-    provider: "aurotrone",
+    api: "max-transcript",
+    provider: "max",
     model: "delivery-mirror",
     content: [{ type: "text", text: "Checkpoint saved" }],
-    __aurotrone: { id: "notice-42", seq: 2 },
-    aurotroneDeliveryMirror: {
+    __max: { id: "notice-42", seq: 2 },
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "review",
       type: "checkpoint",
@@ -52,7 +52,7 @@ it.each(["current-run", "other-run"])(
       role: "assistant",
       api: "cli",
       content: [{ type: "text", text: "CLI answer" }],
-      __aurotrone: {
+      __max: {
         id: "saved-cli-reply",
         seq: 2,
         runId: "current-run",
@@ -79,7 +79,7 @@ it("leaves the active run assistant message on the terminal stream path", () => 
   const currentUser = {
     role: "user",
     content: [{ type: "text", text: "Current prompt" }],
-    __aurotrone: { id: "current-user", idempotencyKey: "current-run:user", seq: 1 },
+    __max: { id: "current-user", idempotencyKey: "current-run:user", seq: 1 },
   };
   const { state } = createSessionEventState({
     chatMessages: [currentUser],
@@ -96,7 +96,7 @@ it("leaves the active run assistant message on the terminal stream path", () => 
     message: {
       role: "assistant",
       content: [{ type: "text", text: "Current final reply" }],
-      __aurotrone: { id: "current-final", seq: 2 },
+      __max: { id: "current-final", seq: 2 },
     },
   });
 
@@ -116,7 +116,7 @@ it.each(
   const currentUser = {
     role: "user",
     content: [{ type: "text", text: "Current prompt" }],
-    __aurotrone: { id: "current-user", idempotencyKey: `${runId}:user`, seq: 1 },
+    __max: { id: "current-user", idempotencyKey: `${runId}:user`, seq: 1 },
   };
   const message = {
     ...(kind === "commentary"
@@ -137,7 +137,7 @@ it.each(
               ? [{ type: "image", artifactId: "image-artifact", mimeType: "image/png" }]
               : [{ type: "text", text: "Completed script output" }],
         }),
-    __aurotrone: {
+    __max: {
       id: "current-message",
       seq: 2,
       ...(authority === "client correlation" ? {} : { runId }),
@@ -154,8 +154,8 @@ it.each(
     ...(authority === "conflicting envelope" ? { runId: "other-run" } : {}),
     ...(authority === "client correlation" ? { clientRunId: runId } : {}),
     hasActiveRun: true,
-    messageId: message["__aurotrone"].id,
-    messageSeq: message["__aurotrone"].seq,
+    messageId: message["__max"].id,
+    messageSeq: message["__max"].seq,
     message,
   });
 
@@ -184,14 +184,14 @@ it.each([
     ...(authority === "ordinary assistant"
       ? {}
       : {
-          aurotroneDeliveryMirror: {
+          maxDeliveryMirror: {
             kind: "message-tool-source-reply",
             ...(authority === "missing finality"
               ? {}
               : { final: authority === "final source reply" }),
           },
         }),
-    __aurotrone: {
+    __max: {
       ...(authority === "missing identity" ? {} : { id: "setup-card" }),
       ...(authority === "missing sequence" ? {} : { seq: 2 }),
       ...(["client correlation", "producer envelope"].includes(authority) ? {} : { runId }),
@@ -213,7 +213,7 @@ it.each([
   });
   const accepted = ["producer metadata", "producer envelope"].includes(authority);
   expect(state.chatMessages).toEqual(
-    accepted ? [{ ...message, __aurotrone: { ...message["__aurotrone"], runId } }] : [],
+    accepted ? [{ ...message, __max: { ...message["__max"], runId } }] : [],
   );
   expect(state.chatRunId).toBeNull();
   expect(state.chatStream).toBe("Unowned stream remains untouched.");

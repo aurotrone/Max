@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { hasNodeErrorCode } from "@max/fs-safe/path";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { isProcessAlive as isProcessRunning } from "../../../test-support/process.test-support.js";
 import { removeLegacyMantisWorktrees, removeMantisWorktree } from "./run-cleanup.runtime.js";

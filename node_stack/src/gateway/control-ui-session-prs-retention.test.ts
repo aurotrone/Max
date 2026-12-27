@@ -1,5 +1,5 @@
 import { getEventListeners } from "node:events";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runGitWorkerOperation } from "../infra/git-worker.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -32,7 +32,7 @@ function stubPulls(response: () => Response, includeRepository = false) {
   const fetchImpl = routedFetch([
     { match: "/pulls?head=", response },
     ...(includeRepository
-      ? [{ match: "/repos/aurotrone/aurotrone", response: () => githubJson({ fork: false }) }]
+      ? [{ match: "/repos/max/Max", response: () => githubJson({ fork: false }) }]
       : []),
   ]);
   vi.stubGlobal("fetch", fetchImpl);
@@ -183,7 +183,7 @@ describe("watched session PR retention", () => {
           expect.objectContaining({
             rateLimited,
             pullRequests: [expect.anything()],
-            repository: { owner: "aurotrone", repo: "aurotrone" },
+            repository: { owner: "max", repo: "max" },
           }),
         );
       }
@@ -299,7 +299,7 @@ describe("watched session PR retention", () => {
         } else if (result === 503) {
           await expect(load()).resolves.toEqual({
             pullRequests: [],
-            repository: { owner: "aurotrone", repo: "aurotrone" },
+            repository: { owner: "max", repo: "max" },
             rateLimited: false,
             status: "unavailable",
           });

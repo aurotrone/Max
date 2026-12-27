@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import * as embeddedAgent from "../agents/embedded-agent.js";
 import { runSystemAgentWithInference } from "../commands/system-agent-with-inference.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as loggingConfig from "../logging/config.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -49,7 +49,7 @@ const syntheticStructuredValue = "140392-structured-placeholder";
 const syntheticCustomValue = "PR140392_PRIVATE_SAMPLE";
 
 async function observeScenario(scenario: FailurePhase, json: boolean) {
-  await withTestDir({ prefix: "aurotrone-error-reporting-140392-" }, async (root) => {
+  await withTestDir({ prefix: "max-error-reporting-140392-" }, async (root) => {
     const phases: string[] = [];
     const tempDirs: string[] = [];
     const marker = `dependency-${scenario}-reason-140392`;
@@ -68,15 +68,15 @@ async function observeScenario(scenario: FailurePhase, json: boolean) {
     };
     const policy = { redactSensitive: "off", redactPatterns: ["PR140392_PRIVATE_[A-Z]+"] };
     vi.spyOn(loggingConfig, "readLoggingConfig").mockReturnValue(policy);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "missing-config.json"));
-    const config: AurotroneConfig = {
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "missing-config.json"));
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: { workspace: root, agentDir: path.join(root, "main-agent") } },
         defaults: {
           model: "openai/gpt-5.5@openai:proof",
-          models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
         },
       },
       auth: { profiles: { "openai:proof": { provider: "openai", mode: "api_key" } } },
@@ -95,7 +95,7 @@ async function observeScenario(scenario: FailurePhase, json: boolean) {
         tempDirs.push(params.workspaceDir);
         phases.push("probe");
         expect(params).toMatchObject({
-          agentHarnessRuntimeOverride: "aurotrone",
+          agentHarnessRuntimeOverride: "max",
           authProfileId: "openai:proof",
         });
         params.onSuccessfulAuthBinding?.(fixture.binding.auth);
@@ -157,7 +157,7 @@ async function observeScenario(scenario: FailurePhase, json: boolean) {
     } else {
       message = text;
     }
-    expect(message.startsWith("Aurotrone requires working inference: ")).toBe(true);
+    expect(message.startsWith("Max requires working inference: ")).toBe(true);
     for (const secret of [syntheticToken, syntheticStructuredValue, syntheticCustomValue]) {
       expect(message).not.toContain(secret);
     }

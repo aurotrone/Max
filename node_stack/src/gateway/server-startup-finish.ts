@@ -8,7 +8,7 @@ import {
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { isNixMode } from "../config/paths.js";
 import { copyConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { flushDiagnosticsTimeline } from "../infra/diagnostics-timeline.js";
 import { gatewaySubsystems } from "../infra/gateway-subsystems.js";
 import type { createSubsystemLogger } from "../logging/subsystem.js";
@@ -28,7 +28,7 @@ import {
 } from "./config-reload-plan.js";
 import { isCustomPluginUiEnabled } from "./control-ui-plugin-policy.js";
 import { GATEWAY_EVENTS } from "./events.js";
-import { startAurotroneIdPeopleEvents } from "./aurotrone-id/people-events.js";
+import { startMaxIdPeopleEvents } from "./max-id/people-events.js";
 import {
   indexPluginNodeCapabilitySurfaces,
   reconcileClientPluginNodeCapabilities,
@@ -453,34 +453,34 @@ export async function finishGatewayStartup(params: {
   postAttachRuntimeReturned = true;
   activateScheduledServicesWhenReady();
   registerGatewayLifetimeSidecars(
-    startAurotroneIdPeopleEvents({
+    startMaxIdPeopleEvents({
       clients,
-      service: runtime.aurotroneIdService,
+      service: runtime.maxIdService,
       broadcastToConnIds,
       log,
     }),
   );
-  runtime.aurotroneIdService.bindEffects(async () => {
-    const [{ createAurotroneIdRemovalEffects }, { createAurotroneIdMemberActivity }] =
+  runtime.maxIdService.bindEffects(async () => {
+    const [{ createMaxIdRemovalEffects }, { createMaxIdMemberActivity }] =
       await Promise.all([
-        import("./aurotrone-id/removal-effects.js"),
-        import("./aurotrone-id/member-activity.js"),
+        import("./max-id/removal-effects.js"),
+        import("./max-id/member-activity.js"),
       ]);
     return {
-      ...createAurotroneIdRemovalEffects({
+      ...createMaxIdRemovalEffects({
         clients: () => clients.authorityClients,
         context: () => gatewayRequestContext,
         log,
       }),
-      describeActivity: createAurotroneIdMemberActivity({ clients: () => clients }).describe,
+      describeActivity: createMaxIdMemberActivity({ clients: () => clients }).describe,
     };
   });
-  void runtime.aurotroneIdService
+  void runtime.maxIdService
     .reconcileRuntimePolicy()
-    .catch((error: unknown) => log.warn(`aurotrone-id: start failed: ${String(error)}`));
+    .catch((error: unknown) => log.warn(`max-id: start failed: ${String(error)}`));
 
   const { startManagedGatewayConfigReloader } = await import("./server-reload-managed.js");
-  const assertRuntimeSecurityConfig = (cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) => {
+  const assertRuntimeSecurityConfig = (cfg: MaxConfig, env?: NodeJS.ProcessEnv) => {
     assertGatewayRuntimeSecurityConfig({
       cfg,
       port,
@@ -627,8 +627,8 @@ export async function finishGatewayStartup(params: {
       for (const nodeSession of runtime.nodeRegistry.refreshRuntimePolicy(nextConfig)) {
         refreshConnectedNodeSurfaceCaches({ context: gatewayRequestContext, nodeSession });
       }
-      void runtime.aurotroneIdService.reconcileRuntimePolicy().catch((error: unknown) => {
-        logReload.warn(`Aurotrone ID policy reconciliation failed: ${String(error)}`);
+      void runtime.maxIdService.reconcileRuntimePolicy().catch((error: unknown) => {
+        logReload.warn(`Max ID policy reconciliation failed: ${String(error)}`);
       });
       const reconciled = await Promise.allSettled([
         runtime.hostDesktopService.reconcileRuntimePolicy(),

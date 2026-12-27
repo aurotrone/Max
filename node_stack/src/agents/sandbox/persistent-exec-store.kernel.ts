@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
@@ -9,8 +9,8 @@ import {
   readNamespacedStateLeaseProcessOwnerStatus,
   type NamespacedStateLeaseProcessOwner,
 } from "../../infra/state-lease-process-owner.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import type {
   SandboxPersistentExecMutationResult,
   SandboxPersistentExecPhase,

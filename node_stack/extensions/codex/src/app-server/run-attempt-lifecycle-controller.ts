@@ -1,4 +1,4 @@
-import { createAgentHarnessAttemptLifecycle } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { createAgentHarnessAttemptLifecycle } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   FAST_MODE_AUTO_PROGRESS_KIND,
@@ -6,11 +6,11 @@ import {
   formatFastModeAutoProgressText,
   resolveAgentRunAbortLifecycleFields,
   resolveFastModeForElapsed,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import { readCodexNotificationItem, readRawResponseToolCallId } from "./attempt-notifications.js";
 import { itemName } from "./event-projector-items.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   isJsonObject,
   type CodexServerNotification,
 } from "./protocol.js";
@@ -32,7 +32,7 @@ export function createCodexAttemptLifecycleController(
     fastModeAutoStartedAtMs,
     fastModeAutoProgressState,
   } = connection;
-  const { state, activeTurnItemIds, pendingAurotroneDynamicToolCompletionIds } = turnRuntime;
+  const { state, activeTurnItemIds, pendingMaxDynamicToolCompletionIds } = turnRuntime;
   type TerminalToolRelease = NonNullable<typeof state.pendingTerminalDynamicToolRelease>;
   type ModelResponse = {
     closed: boolean;
@@ -103,14 +103,14 @@ export function createCodexAttemptLifecycleController(
         (deliveredFinal || pendingRelease?.response.success === true) &&
         (deliveredFinal || acceptedYield || !state.currentTurnHadNonTerminalDynamicToolResult) &&
         state.activeAppServerTurnRequests === 0 &&
-        pendingAurotroneDynamicToolCompletionIds.size === 0
+        pendingMaxDynamicToolCompletionIds.size === 0
       ) {
         turnRuntime.steeringQueueRef.current?.sealAdmission();
       }
       if (
         state.activeAppServerTurnRequests > 0 ||
         activeTurnItemIds.size > 0 ||
-        pendingAurotroneDynamicToolCompletionIds.size > 0
+        pendingMaxDynamicToolCompletionIds.size > 0
       ) {
         return;
       }
@@ -268,7 +268,7 @@ export function createCodexAttemptLifecycleController(
     }
     if (callId && !modelResponse.calls.has(callId)) {
       modelResponse.calls.set(callId, {
-        direct: item.namespace === CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+        direct: item.namespace === CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
       });
     }
   };
@@ -329,7 +329,7 @@ export function createCodexAttemptLifecycleController(
     try {
       await params.onToolResult?.({
         text: summary,
-        channelData: { aurotroneProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
+        channelData: { maxProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
       });
     } catch (error) {
       embeddedAgentLog.debug("codex app-server fast mode auto progress delivery failed", { error });

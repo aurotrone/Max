@@ -1,8 +1,8 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord as readRecordField,
-} from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import {
   type AgentCommandOutputEventData,
   projectAgentToolActivity,

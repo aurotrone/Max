@@ -59,7 +59,7 @@ function formatCliSuggestionLines(
   suggestions: readonly string[],
   commandPath: readonly string[],
 ): string {
-  const commandPrefix = ["aurotrone", ...commandPath].join(" ");
+  const commandPrefix = ["max", ...commandPath].join(" ");
   const commandLines = suggestions
     .map((command) => `  ${formatCliCommand(`${commandPrefix} ${command}`)}`)
     .join("\n");
@@ -79,19 +79,19 @@ function lines(...items: Array<string | undefined>): string {
 
 function formatHelpHint(argv: string[] | undefined, options?: { commandPath?: string[] }): string {
   const commandPath = options?.commandPath ?? (argv ? getCommandPathWithRootOptions(argv, 2) : []);
-  const command = formatCliCommand(["aurotrone", ...commandPath, "--help"].join(" "));
+  const command = formatCliCommand(["max", ...commandPath, "--help"].join(" "));
   return `${theme.muted("Try:")} ${theme.command(command)}`;
 }
 
 function formatCliMachineOutput(humanOutput: string): string {
-  const docs = `Docs: ${formatDocsLink("/cli", "docs.aurotrone.ai/cli", { force: false })}`;
+  const docs = `Docs: ${formatDocsLink("/cli", "docs.max.ai/cli", { force: false })}`;
   return stripAnsi(humanOutput).replace(/^Docs:.*$/mu, docs);
 }
 
 function formatUnknownCommandMessage(command: string, commandPath: readonly string[]): string {
   return commandPath.length > 0
-    ? `Aurotrone ${commandPath.join(" ")} has no command "${command}".`
-    : `Aurotrone does not know the command "${command}".`;
+    ? `Max ${commandPath.join(" ")} has no command "${command}".`
+    : `Max does not know the command "${command}".`;
 }
 
 function formatCliUnknownCommandOutput(
@@ -106,8 +106,8 @@ function formatCliUnknownCommandOutput(
     formatHelpHint(options.argv, { commandPath }),
     hasParentCommand
       ? undefined
-      : `${theme.muted("Plugin command?")} ${theme.command(formatCliCommand("aurotrone plugins list"))}`,
-    `${theme.muted("Docs:")} ${formatDocsLink("/cli", "docs.aurotrone.ai/cli")}`,
+      : `${theme.muted("Plugin command?")} ${theme.command(formatCliCommand("max plugins list"))}`,
+    `${theme.muted("Docs:")} ${formatDocsLink("/cli", "docs.max.ai/cli")}`,
   );
 }
 
@@ -148,7 +148,7 @@ export function createCliUnknownCommandError(
 
 function formatOrdinaryCliParseErrorMessage(message: string): string {
   for (const [pattern, prefix] of [
-    [/^unknown option ['"`](.+?)['"`]/i, "Aurotrone does not recognize option"],
+    [/^unknown option ['"`](.+?)['"`]/i, "Max does not recognize option"],
     [/^missing required argument ['"`](.+?)['"`]/i, "Missing required argument"],
     [/^required option ['"`](.+?)['"`] not specified/i, "Missing required option"],
   ] as const) {
@@ -162,7 +162,7 @@ function formatOrdinaryCliParseErrorMessage(message: string): string {
     return "Too many arguments for this command.";
   }
 
-  return `Aurotrone could not parse this command: ${message}`;
+  return `Max could not parse this command: ${message}`;
 }
 
 export function formatCliParseErrorOutput(

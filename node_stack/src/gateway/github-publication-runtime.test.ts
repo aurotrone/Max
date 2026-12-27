@@ -8,10 +8,10 @@ import * as hostMemory from "../infra/host-memory.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import { repositoryRow } from "../state/github-publication.worker.test-support.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import * as publicationStore from "./github-publication-store-async.js";
 import {
   claimGitHubPublicationExecutionFixture,
@@ -31,7 +31,7 @@ import { createWorkerSessionPlacementStore } from "./worker-environments/placeme
 function createRecoveryRuntime(
   warn = vi.fn(),
   placements = withEngineStoreAdmission(() =>
-    createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
+    createWorkerSessionPlacementStore({ database: openMaxStateDatabase() }),
   ),
 ) {
   return createTestGitHubPublicationRuntime({
@@ -61,7 +61,7 @@ function installPublicationRecoveryTests(engine: "sqlite" | "postgres") {
 
   it("reads pending queues serially once during empty startup and still reads unreported results", async () => {
     const placements = withEngineStoreAdmission(() =>
-      createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
+      createWorkerSessionPlacementStore({ database: openMaxStateDatabase() }),
     );
     const pendingResults = vi.spyOn(placements, "listPendingWorkspaceResultsAsync");
     const runtime = createRecoveryRuntime(vi.fn(), placements);
@@ -136,7 +136,7 @@ function installPublicationRecoveryTests(engine: "sqlite" | "postgres") {
         notify(
           {
             kind: "unknown",
-            identity: captureAurotroneStateWorkerContext().admission.identity.key,
+            identity: captureMaxStateWorkerContext().admission.identity.key,
           },
           false,
         );
@@ -300,7 +300,7 @@ function installPublicationRecoveryTests(engine: "sqlite" | "postgres") {
 
   it("loads pending requests from before the runtime subscribed", async () => {
     withEngineStoreAdmission(() =>
-      runAurotroneStateWriteTransaction((database) =>
+      runMaxStateWriteTransaction((database) =>
         seedLocalPublication(database, {
           requestId: "pending-before-runtime",
           status: "requested",

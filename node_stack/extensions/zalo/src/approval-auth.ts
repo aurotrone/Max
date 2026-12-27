@@ -1,4 +1,4 @@
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
 import { resolveZaloAccount } from "./accounts.js";
 
 function normalizeZaloApproverId(value: string | number): string | undefined {

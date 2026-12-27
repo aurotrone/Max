@@ -1,16 +1,16 @@
 import type { SqliteWorkerReply } from "../../infra/sqlite-worker-contract.js";
 import {
-  encodeAurotroneStateWorkerError,
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../../state/max-state-worker-error.js";
 
 type CronLoadError = Extract<SqliteWorkerReply, { ok: false }>["error"];
 
 export function serializeCronLoadError(value: unknown): CronLoadError {
   const error = value instanceof Error ? value : new Error(String(value));
   const code = "code" in error ? error.code : undefined;
-  const sharedState = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
+  const sharedState = encodeMaxStateWorkerError(error, { includeOrdinary: true });
   return {
     name: error.name,
     message: error.message,
@@ -25,7 +25,7 @@ export function restoreCronLoadError(value: CronLoadError): Error {
     ...(value.code === undefined ? {} : { code: value.code }),
   });
   if (value.sharedState) {
-    retainAurotroneStateWorkerErrorPayload(error, value.sharedState);
+    retainMaxStateWorkerErrorPayload(error, value.sharedState);
   }
-  return hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
+  return hydrateMaxStateWorkerError(error, { includeOrdinary: true });
 }

@@ -3,7 +3,7 @@ import {
   emitSessionLifecycleEvent,
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import type {
   ResetSessionEntryLifecycleParams,
   ResetSessionEntryLifecycleResult,
@@ -16,7 +16,7 @@ import { startSessionTranscriptIndexReconcile } from "./session-transcript-recon
 
 export function resetSessionEntryInWorker(
   params: ResetSessionEntryLifecycleParams,
-  database: AurotroneAgentDatabaseOptions & { path: string },
+  database: MaxAgentDatabaseOptions & { path: string },
   agentId: string,
   markCommitted: () => void,
 ): Promise<ResetSessionEntryLifecycleResult> {

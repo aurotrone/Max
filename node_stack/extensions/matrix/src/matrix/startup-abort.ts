@@ -1,5 +1,5 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 
 export function createMatrixStartupAbortError(): Error {
   const error = new Error("Matrix startup aborted");

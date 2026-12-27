@@ -5,7 +5,7 @@ import type {
   SessionCatalogHost,
   SessionsCatalogListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createComposedCatalogFixture } from "./session-catalog.performance.test-support.js";
 
 const workKeys = [
@@ -44,7 +44,7 @@ function measureHostCpuReference(): number {
 }
 
 it("keeps 100 composed catalog lists within CPU and I/O budgets against real stores", () =>
-  withAurotroneTestState({ layout: "state-only", prefix: "composed-catalog-" }, async (state) => {
+  withMaxTestState({ layout: "state-only", prefix: "composed-catalog-" }, async (state) => {
     const counters = createCatalogIoCounters();
     let fixture: Awaited<ReturnType<typeof createComposedCatalogFixture>> | undefined;
     try {

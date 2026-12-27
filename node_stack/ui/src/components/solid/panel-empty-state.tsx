@@ -10,7 +10,7 @@ export function PanelEmptyState(props: {
   presentation?: "desktop" | "mobile";
 }) {
   return (
-    <aurotrone-panel-empty-state>
+    <max-panel-empty-state>
       <style>{panelStyles}</style>
       <div class="empty-state" data-presentation={props.presentation} role="status">
         {(!props.presentation || props.icon) && (
@@ -29,6 +29,6 @@ export function PanelEmptyState(props: {
           </div>
         )}
       </div>
-    </aurotrone-panel-empty-state>
+    </max-panel-empty-state>
   );
 }

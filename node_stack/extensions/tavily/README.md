@@ -1,13 +1,13 @@
-# Tavily Aurotrone plugin
+# Tavily Max plugin
 
-Official Aurotrone plugin for Tavily.
+Official Max plugin for Tavily.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/tavily-plugin
+max plugins install @max/tavily-plugin
 ```
 
 ## Docs
 
-See `docs/tools/tavily.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/tools/tavily`.
+See `docs/tools/tavily.md` in the Max repository, or the published docs at `https://docs.max.ai/tools/tavily`.

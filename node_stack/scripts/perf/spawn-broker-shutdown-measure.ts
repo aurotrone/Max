@@ -33,10 +33,10 @@ const directory = path.resolve(values["state-dir"]);
 await mkdir(directory);
 const home = path.join(directory, "home");
 await mkdir(home);
-process.env.AUROTRONE_HOME = home;
-process.env.AUROTRONE_STATE_DIR = directory;
-process.env.AUROTRONE_CONFIG_PATH = path.join(directory, "aurotrone.json");
-process.env.AUROTRONE_EXEC_SHELL_SNAPSHOT = "0";
+process.env.MAX_HOME = home;
+process.env.MAX_STATE_DIR = directory;
+process.env.MAX_CONFIG_PATH = path.join(directory, "max.json");
+process.env.MAX_EXEC_SHELL_SNAPSHOT = "0";
 const sourceRoot = path.resolve(
   values["source-root"] ?? fileURLToPath(new URL("../../", import.meta.url)),
 );
@@ -218,7 +218,7 @@ let broker: SpawnBrokerHost | undefined;
 let run: ManagedRun | undefined;
 let result: Promise<Observed<RunExit>> | undefined;
 let extinction: Promise<Observed<void>> | undefined;
-const coreKey = "aurotrone.spawn-broker-shutdown-measure";
+const coreKey = "max.spawn-broker-shutdown-measure";
 Object.defineProperty(globalThis, Symbol.for(coreKey), {
   value: {
     async start() {

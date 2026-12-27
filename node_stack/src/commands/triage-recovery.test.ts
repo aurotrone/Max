@@ -8,9 +8,9 @@ import { resolveInstallationTarget } from "../infra/installation-target-context.
 import { readRestartSentinelReadOnly, writeRestartSentinel } from "../infra/restart-sentinel.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import type { TriageUpdateFailure } from "./triage-update.js";
 import { triageCommand } from "./triage.js";
@@ -48,7 +48,7 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 
 const agents = "codex claude pi opencode muse grok cursor kimi qwen agy".split(" ");
 const secret = "sk-test-triage-recovery-secret-1234567890";
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runtime: ReturnType<typeof createTriageRuntime>;
 
 function runTriage(options: Parameters<typeof triageCommand>[1] = {}, terminal = true) {
@@ -66,9 +66,9 @@ function spawnOptions(cwd: string, target: ReturnType<typeof resolveInstallation
     stdio: "inherit",
     cwd,
     env: expect.objectContaining({
-      AUROTRONE_STATE_DIR: target.stateDir,
-      AUROTRONE_CONFIG_PATH: target.configPath,
-      AUROTRONE_WORKSPACE_DIR: target.defaultWorkspaceDir,
+      MAX_STATE_DIR: target.stateDir,
+      MAX_CONFIG_PATH: target.configPath,
+      MAX_WORKSPACE_DIR: target.defaultWorkspaceDir,
     }),
   });
 }
@@ -118,7 +118,7 @@ beforeEach(async () => {
     queueMicrotask(() => child.emit("exit", 0, null));
     return child;
   });
-  state = await createAurotroneTestState({ layout: "split" });
+  state = await createMaxTestState({ layout: "split" });
   runtime = createTriageRuntime();
 });
 
@@ -159,7 +159,7 @@ it.skipIf(process.platform === "win32")(
   "pins state, config and custom workspace in executable, POSIX-quoted manual handoffs",
   async () => {
     const home = path.join(state.stateDir, "operator's $fixture");
-    const originalState = path.join(home, ".aurotrone");
+    const originalState = path.join(home, ".max");
     const configPath = path.join(home, "custom config.json");
     const defaultWorkspaceDir = path.join(home, "custom workspace");
     const bin = path.join(home, "bin");
@@ -167,23 +167,23 @@ it.skipIf(process.platform === "win32")(
     await withEnvAsync(
       {
         HOME: home,
-        AUROTRONE_HOME: home,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_WORKSPACE_DIR: undefined,
+        MAX_HOME: home,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_WORKSPACE_DIR: undefined,
       },
       async () => {
         mocks.collectDoctorFindings.mockImplementation(async () => {
-          process.env.AUROTRONE_CONFIG_PATH = configPath;
-          process.env.AUROTRONE_WORKSPACE_DIR = defaultWorkspaceDir;
+          process.env.MAX_CONFIG_PATH = configPath;
+          process.env.MAX_WORKSPACE_DIR = defaultWorkspaceDir;
           return [];
         });
         for (const command of [
           ...agents.map((agent) => (agent === "cursor" ? "cursor-agent" : agent)),
-          "aurotrone",
+          "max",
         ]) {
           const readPrompt =
-            command === "aurotrone"
+            command === "max"
               ? ""
               : command === "muse"
                 ? 'test "$1" = exec && test "$2" = --prompt-file && cat "$3"\n'
@@ -194,7 +194,7 @@ it.skipIf(process.platform === "win32")(
                     : "cat\n";
           await fs.writeFile(
             path.join(bin, command),
-            `#!/bin/sh\nprintf "%s\\n" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH" "$AUROTRONE_WORKSPACE_DIR"\n${readPrompt}`,
+            `#!/bin/sh\nprintf "%s\\n" "$MAX_STATE_DIR" "$MAX_CONFIG_PATH" "$MAX_WORKSPACE_DIR"\n${readPrompt}`,
             { mode: 0o700 },
           );
         }
@@ -218,7 +218,7 @@ it.skipIf(process.platform === "win32")(
           );
         }
         expect(await fs.readFile(report.promptPath, "utf8")).not.toContain(home);
-        expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
+        expect(process.env.MAX_STATE_DIR).toBeUndefined();
       },
     );
   },
@@ -234,7 +234,7 @@ it.each(["kimi", undefined] as const)(
     const output = runtime.log.mock.calls.flat().join("\n");
     const commands = runtime.log.mock.calls.filter(([line]) => String(line).startsWith("  "));
     expect(commands).toHaveLength(1);
-    expect(commands[0]?.[0]).toContain(agent ? "kimi --prompt" : "aurotrone triage");
+    expect(commands[0]?.[0]).toContain(agent ? "kimi --prompt" : "max triage");
     expect(output).toContain("No repair agent was started.");
     expect(mocks.spawn).not.toHaveBeenCalled();
     if (!agent) {
@@ -366,7 +366,7 @@ it("launches recovery from the captured target without fresh Doctor or export en
           name: "doctor",
           exitCode: 1,
           stderrTail: expect.stringContaining(
-            "Migration failed at $AUROTRONE_STATE_DIR/install/runtime-entry.js",
+            "Migration failed at $MAX_STATE_DIR/install/runtime-entry.js",
           ),
           stdoutTail: "compiler-output-cause",
         },
@@ -436,7 +436,7 @@ it("reads a failed skipped sentinel without consuming it or exposing routing ins
       steps: [
         {
           name: "doctor",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
           log: {
             exitCode: 1,
             stderrTail: " \n",
@@ -450,7 +450,7 @@ it("reads a failed skipped sentinel without consuming it or exposing routing ins
   expectText(prompt, ["dirty", "2026.8.26"]);
   const evidence = JSON.parse(/```json\n([\s\S]+?)\n```/u.exec(prompt)?.[1] ?? "");
   expect(evidence.result.recovery).toBeUndefined();
-  expect(prompt).toContain("EACCES: cannot open $AUROTRONE_STATE_DIR/install/runtime-entry.js");
+  expect(prompt).toContain("EACCES: cannot open $MAX_STATE_DIR/install/runtime-entry.js");
   for (const omitted of [
     secret,
     "private-session-route",

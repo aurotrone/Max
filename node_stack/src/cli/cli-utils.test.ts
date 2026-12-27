@@ -49,9 +49,9 @@ describe("runCommandWithRuntime", () => {
     const cause = Object.assign(new Error("invalid hook"), { code: "UND_ERR_INVALID_ARG" });
     const fetchError = Object.assign(new TypeError("fetch failed"), { cause });
 
-    vi.stubEnv("AUROTRONE_DEBUG", undefined);
+    vi.stubEnv("MAX_DEBUG", undefined);
     await runCommandWithRuntime(runtime, rejectWith(fetchError));
-    vi.stubEnv("AUROTRONE_DEBUG", "1");
+    vi.stubEnv("MAX_DEBUG", "1");
     await runCommandWithRuntime(runtime, rejectWith(fetchError));
 
     expect(runtime.error.mock.calls).toEqual([
@@ -97,7 +97,7 @@ it.each([
   [["gateway", "call", "health"], undefined, false],
   [["--", "gateway", "run", "--force"], undefined, false],
 ] as const)("resolves the startup respawn policy for %j on %s", (args, platform, startup) => {
-  expect(shouldSkipStartupEnvironmentRespawnForArgv(["node", "aurotrone", ...args], platform)).toBe(
+  expect(shouldSkipStartupEnvironmentRespawnForArgv(["node", "max", ...args], platform)).toBe(
     startup,
   );
 });

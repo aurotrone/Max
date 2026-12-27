@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SandboxBackendHandle } from "./backend-handle.types.js";
 
 export type DockerPersistentExecExtinctionProof = Readonly<{ kind: "docker-container-extinction" }>;
@@ -25,7 +25,7 @@ export function dockerPersistentExecContainerName(attemptId: string): string {
   if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u.test(attemptId)) {
     throw new Error("Invalid sandbox stream attempt identity; custody retained.");
   }
-  return `aurotrone-stream-${attemptId}`;
+  return `max-stream-${attemptId}`;
 }
 
 export function parseDockerPersistentExecTarget(value: unknown): DockerPersistentExecTarget {

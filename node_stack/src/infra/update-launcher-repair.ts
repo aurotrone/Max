@@ -36,7 +36,7 @@ type StaleLauncher = {
 async function inspectStagedRuntimeLauncher(
   file: string,
   root: string,
-  entryName = "aurotrone.mjs",
+  entryName = "max.mjs",
 ): Promise<{ outcome: "current" | "not-ours" } | { outcome: "stale"; launcher: StaleLauncher }> {
   const stat = await fs.lstat(file).catch(() => undefined);
   if (!stat?.isFile()) {
@@ -77,7 +77,7 @@ async function inspectStagedRuntimeLauncher(
 async function repairStagedRuntimeLauncher(
   file: string,
   root: string,
-  entryName = "aurotrone.mjs",
+  entryName = "max.mjs",
 ): Promise<StagedLauncherRepair> {
   const inspection = await inspectStagedRuntimeLauncher(file, root, entryName);
   if (inspection.outcome !== "stale") {
@@ -90,7 +90,7 @@ async function repairStagedRuntimeLauncher(
       `The launcher belongs to uid ${stat.uid}, not this account (uid ${uid}); it was left unchanged`,
     );
   }
-  const staging = await fs.mkdtemp(path.join(path.dirname(file), ".aurotrone-launcher-repair-"));
+  const staging = await fs.mkdtemp(path.join(path.dirname(file), ".max-launcher-repair-"));
   const temporary = path.join(staging, path.basename(file));
   try {
     await fs.writeFile(temporary, content, { flag: "wx", mode: 0o600 });
@@ -180,5 +180,5 @@ function listPnpmLauncherCandidates(root: string, env: NodeJS.ProcessEnv): strin
       directories.add(directory);
     }
   }
-  return [...directories].map((directory) => path.join(directory, "aurotrone"));
+  return [...directories].map((directory) => path.join(directory, "max"));
 }

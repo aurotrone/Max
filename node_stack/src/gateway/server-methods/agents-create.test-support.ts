@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { RuntimeConfigWriteApplicationStatus } from "../../config/runtime-write-application.js";
@@ -217,7 +217,7 @@ export function registerAgentCreateTests({
 
     it("reports committed creation when deleted database reader revival fails", async () => {
       mocks.captureDeletedAgentDatabaseFences.mockReturnValue([
-        ["/agents/test-agent/aurotrone-agent.sqlite", "test-agent"],
+        ["/agents/test-agent/max-agent.sqlite", "test-agent"],
       ]);
       mocks.reviveAgentDatabases.mockRejectedValueOnce(new Error("worker acknowledgement failed"));
       const respond = await create({ name: "Test Agent" });

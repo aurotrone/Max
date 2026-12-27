@@ -1,6 +1,6 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { MissingPublicSurfaceError } from "../plugin-sdk/facade-loader.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { resolveManifestOwnerBasePolicyBlock } from "../plugins/manifest-owner-policy.js";
@@ -15,18 +15,18 @@ const CHANNEL_MEDIA_CONTRACT_ARTIFACT = "media-contract-api.js";
 
 type ChannelMediaContractApi = {
   resolveInboundAttachmentRoots?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string;
   }) => readonly string[] | undefined;
   resolveRemoteInboundAttachmentRoots?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string;
   }) => readonly string[] | undefined;
 };
 
 function resolveInstalledChannelMediaContractOwners(params: {
   channelId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): PluginManifestRecord[] {
   try {
     const snapshot = getCurrentPluginMetadataSnapshotRuntime({
@@ -53,7 +53,7 @@ function resolveInstalledChannelMediaContractOwners(params: {
 
 function findChannelMediaContractApi(params: {
   channelId: string | null | undefined;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolver: keyof ChannelMediaContractApi;
 }): ChannelMediaContractApi | undefined {
   const channelId = normalizeOptionalLowercaseString(params.channelId);
@@ -87,7 +87,7 @@ function findChannelMediaContractApi(params: {
 }
 
 export function resolveChannelInboundAttachmentRoots(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
 }): readonly string[] | undefined {
   return resolveChannelInboundAttachmentRootsForChannel({
@@ -98,7 +98,7 @@ export function resolveChannelInboundAttachmentRoots(params: {
 }
 
 export function resolveChannelInboundAttachmentRootsForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId?: string | null;
   accountId?: string | null;
 }): readonly string[] | undefined {
@@ -114,7 +114,7 @@ export function resolveChannelInboundAttachmentRootsForChannel(params: {
 }
 
 export function resolveChannelRemoteInboundAttachmentRoots(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
 }): readonly string[] | undefined {
   const contractApi = findChannelMediaContractApi({

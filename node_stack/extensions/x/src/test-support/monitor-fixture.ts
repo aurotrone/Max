@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveStableChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import type { ChannelGatewayContext } from "max/plugin-sdk/channel-contract";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { resolveStableChannelMessageIngress } from "max/plugin-sdk/channel-ingress-runtime";
+import type { ChannelIngressQueue } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import { vi } from "vitest";
 import { resolveXAccount, type ResolvedXAccount } from "../accounts.js";
 import type { XApiClient, XPage, XPost, XUser } from "../api.js";
@@ -42,7 +42,7 @@ export function page(
 ): XPage {
   return { data, includes: { tweets: [], users }, meta: {} };
 }
-export const config: AurotroneConfig = {
+export const config: MaxConfig = {
   agents: { entries: { maintainer: {} } },
   bindings: [
     {
@@ -69,7 +69,7 @@ export function fixture(options: {
   posts: XPost[];
   queue?: ChannelIngressQueue<Payload>;
   onCursor?: () => void;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   replyText?: string;
   finals?: ReplyPayload[];
   visibleSessionUrl?: string | null;

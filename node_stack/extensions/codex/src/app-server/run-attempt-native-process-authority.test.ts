@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { invokeNativeHookRelay } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { invokeNativeHookRelay } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
+import { patchSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
@@ -209,7 +209,7 @@ async function fixture(options: { failSettlement?: boolean } = {}) {
         await writeNativeCatalogFixture(rolloutPath, threadId, nativeTools);
         expect(input.threadId).toBe(threadId);
         expect(input.environments).toEqual([
-          { environmentId: expect.stringMatching(/^aurotrone-sandbox-/), cwd: "/workspace" },
+          { environmentId: expect.stringMatching(/^max-sandbox-/), cwd: "/workspace" },
         ]);
         const turnId = `qualification-turn-${turns.length + 1}`;
         turns.push(turnId);
@@ -683,7 +683,7 @@ describe("native background process source authority", () => {
         toolCallId: staff.terminal.itemId,
         isError: false,
         content: [{ type: "text", text: expect.stringContaining("still running") }],
-        __aurotrone: expect.objectContaining({
+        __max: expect.objectContaining({
           toolOutput: expect.objectContaining({ outcome: "unknown" }),
         }),
       }),
@@ -912,7 +912,7 @@ describe("managed-only Codex sandbox compatibility", () => {
           runCodexAppServerAttempt(f.params, {
             pluginConfig: { appServer: { experimental: { sandboxExecServer: true } } },
           }),
-        ).rejects.toThrow(/managed-only hooks.*Aurotrone native hook relay/i);
+        ).rejects.toThrow(/managed-only hooks.*Max native hook relay/i);
         expect(acquisitions).toBeGreaterThanOrEqual(2);
         expect(f.preparation.indexOf("allowed")).toBeLessThan(f.preparation.indexOf("tools"));
         expect(f.preparation.indexOf("tools")).toBeLessThan(f.preparation.indexOf("managed"));

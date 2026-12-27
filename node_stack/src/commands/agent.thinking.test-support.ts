@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { loadManifestModelCatalog } from "../agents/model-catalog.js";
@@ -9,7 +9,7 @@ import {
   readPreparedModelCatalog,
 } from "../agents/prepared-model-catalog.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProviderPolicySurface } from "../plugins/provider-public-artifacts.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -25,9 +25,9 @@ export function registerAgentThinkingTests({
   mockConfig: (
     home: string,
     storePath: string,
-    agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
-    agentEntries?: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
-  ) => AurotroneConfig;
+    agentOverrides?: Partial<NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>>,
+    agentEntries?: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>,
+  ) => MaxConfig;
   getLastEmbeddedCall: () => Parameters<typeof runEmbeddedAgent>[0] | undefined;
   runtime: RuntimeEnv;
 }) {

@@ -4,31 +4,31 @@ import {
   type BuildChannelInboundEventContextParams,
   type BuiltChannelInboundEventContext,
   type ChannelInboundSupplementalResolutionOptions,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import {
   isControlCommandMessage,
   shouldComputeCommandAuthorized,
-} from "aurotrone/plugin-sdk/command-detection";
+} from "max/plugin-sdk/command-detection";
 import type {
   ensureConfiguredBindingRouteReady,
   getSessionBindingService,
   resolveConfiguredBindingRoute,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveAgentRoute, type ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveGroupSessionKey } from "aurotrone/plugin-sdk/session-store-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/conversation-binding-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveAgentRoute, type ResolvedAgentRoute } from "max/plugin-sdk/routing";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveGroupSessionKey } from "max/plugin-sdk/session-store-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "./bot.cleanup.test-support.js";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import { resolveFeishuAccount } from "./accounts.js";
 import { handleFeishuMessage } from "./bot.js";
 import {
@@ -76,7 +76,7 @@ type DeepPartial<T> = {
         : T[K];
 };
 
-let currentRuntimeConfig = {} as AurotroneConfig;
+let currentRuntimeConfig = {} as MaxConfig;
 
 function unboundRoute({
   route,
@@ -177,7 +177,7 @@ const {
   resolveBinding: vi.fn((_ref?: unknown) => null as BoundConversation),
   touchBinding: vi.fn(),
   reasoningPreviewEnabled: vi.fn(async () => false),
-  transcribeAudio: vi.fn<typeof import("aurotrone/plugin-sdk/media-runtime").transcribeFirstAudio>(),
+  transcribeAudio: vi.fn<typeof import("max/plugin-sdk/media-runtime").transcribeFirstAudio>(),
   maybeCreateAgent: vi.fn(),
   buildInboundContext: vi.fn<(ctx: BuiltChannelInboundEventContext) => void>(),
   formatEnvelope: vi.fn(({ body }: { body: string }) => body),
@@ -189,7 +189,7 @@ function inboundContext(): BuiltChannelInboundEventContext {
   return buildInboundContext.mock.calls[0]![0];
 }
 
-vi.mock(import("aurotrone/plugin-sdk/channel-inbound"), async (importOriginal) => {
+vi.mock(import("max/plugin-sdk/channel-inbound"), async (importOriginal) => {
   const actual = await importOriginal();
   const capture = (ctx: BuiltChannelInboundEventContext) => {
     buildInboundContext(ctx);
@@ -220,7 +220,7 @@ vi.mock(import("aurotrone/plugin-sdk/channel-inbound"), async (importOriginal) =
   };
 });
 
-vi.mock(import("aurotrone/plugin-sdk/session-store-runtime"), async (importOriginal) => {
+vi.mock(import("max/plugin-sdk/session-store-runtime"), async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, resolveStorePath: storePath };
 });
@@ -247,7 +247,7 @@ vi.mock("./media.js", () => ({
   saveMessageResourceFeishu: saveMessageResource,
 }));
 
-vi.mock(import("aurotrone/plugin-sdk/media-runtime"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/media-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   transcribeFirstAudio: transcribeAudio,
 }));
@@ -267,9 +267,9 @@ vi.mock("./bot-name.js", () => ({
   resolveFeishuBotName: resolveBotName,
 }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/conversation-binding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-binding-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/conversation-binding-runtime")>();
   return {
     ...actual,
     resolveConfiguredBindingRoute: (params: unknown) =>
@@ -307,8 +307,8 @@ vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async (importOrigin
 });
 
 async function dispatchMessage(params: {
-  cfg: AurotroneConfig;
-  currentCfg?: AurotroneConfig;
+  cfg: MaxConfig;
+  currentCfg?: MaxConfig;
   event: FeishuMessageEvent;
   channelRuntime?: PluginRuntime["channel"];
   botOpenId?: string;
@@ -336,7 +336,7 @@ function receive(event: TestEvent, feishu: TestConfig = { dmPolicy: "open" }, ba
 
 function receiveConfigured(
   event: TestEvent,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: Omit<Parameters<typeof dispatchMessage>[0], "cfg" | "event"> = {},
 ) {
   return dispatchMessage({ cfg, event: createFeishuTestEvent(event), ...options });
@@ -567,7 +567,7 @@ describe("handleFeishuMessage command authorization", () => {
     "retains host admission without promoting the sender identity: %j",
     async (senderId, authentication) => {
       const messageId = `msg-dm-admission-${authentication}`;
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         const cfg = createFeishuTestConfig(
           { dmPolicy: "allowlist", allowFrom: ["ou_sender"] },
           {
@@ -695,7 +695,7 @@ describe("handleFeishuMessage command authorization", () => {
   ])(
     "uses loaded $name for inbound and read admission",
     async ({ name, feishu, defaultPolicy, accountId, accountPolicy, allowed }) => {
-      await withAurotroneTestState({ prefix: "feishu-group-policy-" }, async (state) => {
+      await withMaxTestState({ prefix: "feishu-group-policy-" }, async (state) => {
         await state.writeConfig(
           createFeishuTestConfig(
             {
@@ -766,7 +766,7 @@ describe("handleFeishuMessage command authorization", () => {
   );
 
   it("keeps default mention gating for a listed group with loaded omitted policy", async () => {
-    await withAurotroneTestState({ prefix: "feishu-group-mention-" }, async (state) => {
+    await withMaxTestState({ prefix: "feishu-group-mention-" }, async (state) => {
       await state.writeConfig(
         createFeishuTestConfig(
           {
@@ -840,7 +840,7 @@ describe("handleFeishuMessage command authorization", () => {
   ] as const)(
     "keeps group binding and admission for %s/%j (%s, %s, exact: %s)",
     async (groupSessionScope, message, peerId, parentId, exactOverride) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         const cfg = groupConfig(
           {},
           { groupSessionScope },
@@ -964,7 +964,7 @@ describe("handleFeishuMessage command authorization", () => {
     const liveCfg = {
       ...startupCfg,
       bindings: [binding("main", "oc_target"), ...(startupCfg.bindings ?? [])],
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await receiveConfigured(
       {
@@ -1069,7 +1069,7 @@ describe("handleFeishuMessage command authorization", () => {
     const refreshedCfg = {
       ...cfg,
       commands: { useAccessGroups: true },
-    } as AurotroneConfig;
+    } as MaxConfig;
     computeCommandAccess.mockImplementation((_body, candidateCfg) => {
       return candidateCfg === refreshedCfg;
     });
@@ -1260,7 +1260,7 @@ describe("handleFeishuMessage command authorization", () => {
           "oc-bot-group",
         ),
         event,
-        botOpenId: "ou-aurotrone",
+        botOpenId: "ou-max",
       });
     const createEvent = (messageId: string, mentionedOpenId?: string): FeishuMessageEvent =>
       createFeishuTestEvent({
@@ -1269,22 +1269,22 @@ describe("handleFeishuMessage command authorization", () => {
         senderType: "bot",
         chatId: "oc-bot-group",
         chatType: "group",
-        text: mentionedOpenId ? "@_aurotrone /status" : "/status",
+        text: mentionedOpenId ? "@_max /status" : "/status",
         message: {
           mentions: mentionedOpenId
-            ? [{ key: "@_aurotrone", id: { open_id: mentionedOpenId }, name: "Aurotrone" }]
+            ? [{ key: "@_max", id: { open_id: mentionedOpenId }, name: "Max" }]
             : undefined,
         },
       });
 
-    await dispatchBot(createEvent("msg-bot-off", "ou-other-app-aurotrone"), false);
+    await dispatchBot(createEvent("msg-bot-off", "ou-other-app-max"), false);
     expect(dispatchReply).not.toHaveBeenCalled();
 
     const verifiedMention = {
-      key: "@_aurotrone",
-      id: "ou-aurotrone",
+      key: "@_max",
+      id: "ou-max",
       id_type: "open_id",
-      name: "Aurotrone",
+      name: "Max",
     };
     const verifiedMessageLookup = vi.fn(async ({ path }: { path: { message_id: string } }) => ({
       code: 0,
@@ -1306,8 +1306,8 @@ describe("handleFeishuMessage command authorization", () => {
     await dispatchBot(unrelatedMentionEvent);
     expect(dispatchReply).not.toHaveBeenCalled();
 
-    const admittedEvent = createEvent("msg-bot-mentioned", "ou-other-app-aurotrone");
-    admittedEvent.message.content = JSON.stringify({ text: "@_aurotrone @_alice /status" });
+    const admittedEvent = createEvent("msg-bot-mentioned", "ou-other-app-max");
+    admittedEvent.message.content = JSON.stringify({ text: "@_max @_alice /status" });
     admittedEvent.message.mentions?.push({
       key: "@_alice",
       id: { open_id: "ou-alice" },
@@ -1321,7 +1321,7 @@ describe("handleFeishuMessage command authorization", () => {
     });
     const inbound = inboundContext();
     expect(inbound.CommandBody).toBe("/status");
-    expect(inbound.BodyForAgent).not.toContain("ou-other-app-aurotrone");
+    expect(inbound.BodyForAgent).not.toContain("ou-other-app-max");
     expect(inbound.BodyForAgent).not.toContain("ou-alice");
     expect(verifiedMessageLookup).toHaveBeenCalledTimes(3);
     expect(dispatchReply).toHaveBeenCalledTimes(1);
@@ -1335,7 +1335,7 @@ describe("handleFeishuMessage command authorization", () => {
         senderType: "bot",
         chatId: "oc-bot-group",
         chatType: "group",
-        text: "@_aurotrone ping",
+        text: "@_max ping",
       },
       {
         allowBots: true,
@@ -1371,9 +1371,9 @@ describe("handleFeishuMessage command authorization", () => {
         senderType: "bot",
         chatId: "oc-loop-group",
         chatType: "group",
-        text: "@_aurotrone ping",
+        text: "@_max ping",
         message: {
-          mentions: [{ key: "@_aurotrone", id: { open_id: "ou-loop-self" }, name: "Aurotrone" }],
+          mentions: [{ key: "@_max", id: { open_id: "ou-loop-self" }, name: "Max" }],
         },
       });
 

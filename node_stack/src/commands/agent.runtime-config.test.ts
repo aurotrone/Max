@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAgentRuntimeConfig } from "../agents/agent-runtime-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 type ConfigSnapshotForWrite = {
-  snapshot: { valid: boolean; resolved: AurotroneConfig };
+  snapshot: { valid: boolean; resolved: MaxConfig };
   writeOptions: { basePluginMetadataSnapshot?: PluginMetadataSnapshot };
 };
 
@@ -13,7 +13,7 @@ type ResolveCommandConfigParams = Parameters<
   typeof import("../cli/command-config-resolution.runtime.js").resolveCommandConfigWithSecrets
 >[0];
 
-const loadConfigMock = vi.hoisted(() => vi.fn<() => AurotroneConfig>());
+const loadConfigMock = vi.hoisted(() => vi.fn<() => MaxConfig>());
 const readConfigFileSnapshotForWriteMock = vi.hoisted(() =>
   vi.fn<() => Promise<ConfigSnapshotForWrite>>(),
 );
@@ -34,7 +34,7 @@ vi.mock("../cli/command-secret-targets.js", () => ({
   getAgentRuntimeOptionalCommandSecretPaths: () =>
     new Set(["plugins.entries.firecrawl.config.webFetch.apiKey"]),
   getScopedChannelsCommandSecretTargets: (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     channel?: string;
     accountId?: string;
     defaultAccountWhenMissing?: boolean;
@@ -67,7 +67,7 @@ vi.mock("../cli/command-secret-targets.js", () => ({
 
 vi.mock("../secrets/target-registry.js", () => ({
   discoverConfigSecretTargetsByIds: (
-    config: AurotroneConfig,
+    config: MaxConfig,
     targetIds: Iterable<string>,
   ): Array<{ path: string }> => {
     const ids = new Set(targetIds);
@@ -78,7 +78,7 @@ vi.mock("../secrets/target-registry.js", () => ({
 }));
 
 const setRuntimeConfigSnapshotMock = vi.hoisted(() =>
-  vi.fn<(cfg: AurotroneConfig, sourceConfig: AurotroneConfig) => void>(),
+  vi.fn<(cfg: MaxConfig, sourceConfig: MaxConfig) => void>(),
 );
 vi.mock("../config/runtime-snapshot.js", () => ({
   getRuntimeConfigSourceSnapshot: () => null,
@@ -95,8 +95,8 @@ vi.mock("../secrets/runtime-state.js", () => ({
 const prepareSecretsRuntimeSnapshotMock = vi.hoisted(() =>
   vi.fn(
     async (params: {
-      config: AurotroneConfig;
-      assignmentConfig: AurotroneConfig;
+      config: MaxConfig;
+      assignmentConfig: MaxConfig;
       pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "plugins" | "manifestRegistry">;
     }) => ({
       sourceConfig: params.config,
@@ -118,8 +118,8 @@ vi.mock("../secrets/runtime.js", () => ({
 const resolveCommandConfigWithSecretsMock = vi.hoisted(() =>
   vi.fn<
     (params: ResolveCommandConfigParams) => Promise<{
-      resolvedConfig: AurotroneConfig;
-      effectiveConfig: AurotroneConfig;
+      resolvedConfig: MaxConfig;
+      effectiveConfig: MaxConfig;
       diagnostics: never[];
     }>
   >(),
@@ -130,16 +130,16 @@ vi.mock("../cli/command-config-resolution.runtime.js", () => ({
 
 const runtime = createThrowingTestRuntime();
 
-function mockConfig(cfg: AurotroneConfig = {}): AurotroneConfig {
+function mockConfig(cfg: MaxConfig = {}): MaxConfig {
   loadConfigMock.mockReturnValue(cfg);
   return cfg;
 }
 
 const secretRef = (id: string) => ({ source: "env" as const, provider: "default", id });
-function modelConfig(apiKey: string | ReturnType<typeof secretRef>): AurotroneConfig["models"] {
+function modelConfig(apiKey: string | ReturnType<typeof secretRef>): MaxConfig["models"] {
   return { providers: { openai: { baseUrl: "https://api.openai.com/v1", apiKey, models: [] } } };
 }
-function telegramConfig(defaultAccount?: string): AurotroneConfig["channels"] {
+function telegramConfig(defaultAccount?: string): MaxConfig["channels"] {
   return {
     telegram: {
       ...(defaultAccount ? { defaultAccount } : { botToken: secretRef("TELEGRAM_BOT_TOKEN") }),
@@ -150,7 +150,7 @@ function telegramConfig(defaultAccount?: string): AurotroneConfig["channels"] {
     },
   };
 }
-function resolveSecretsWith(config: AurotroneConfig) {
+function resolveSecretsWith(config: MaxConfig) {
   resolveCommandConfigWithSecretsMock.mockResolvedValueOnce({
     resolvedConfig: config,
     effectiveConfig: config,
@@ -166,7 +166,7 @@ beforeEach(() => {
     configRefsPrepared: true,
   }));
   readConfigFileSnapshotForWriteMock.mockResolvedValue({
-    snapshot: { valid: false, resolved: {} as AurotroneConfig },
+    snapshot: { valid: false, resolved: {} as MaxConfig },
     writeOptions: {},
   });
 });
@@ -174,7 +174,7 @@ beforeEach(() => {
 describe("agentCommand runtime config", () => {
   it("materializes auth-profile refs for standalone local runs", async () => {
     const loadedConfig = mockConfig();
-    const sourceConfig = { ...loadedConfig, secrets: { providers: {} } } as AurotroneConfig;
+    const sourceConfig = { ...loadedConfig, secrets: { providers: {} } } as MaxConfig;
     const pluginMetadataSnapshot = {
       plugins: [],
       manifestRegistry: { plugins: [], diagnostics: [] },
@@ -256,7 +256,7 @@ describe("agentCommand runtime config", () => {
       { agents: { entries: { personal: { memory: memoryConfig("AGENT_MEMORY_HEADER") } } } },
     ],
   ] as const)("resolves command secrets for %s memory headers", async (_scope, config) => {
-    const loadedConfig = mockConfig(config as unknown as AurotroneConfig);
+    const loadedConfig = mockConfig(config as unknown as MaxConfig);
     resolveSecretsWith(loadedConfig);
 
     await resolveAgentRuntimeConfig(runtime);

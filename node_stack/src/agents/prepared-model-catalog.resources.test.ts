@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -11,14 +11,14 @@ import {
 import { cleanupNativeFixture } from "../plugins/native-resource.test-support.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { shortenHomePath } from "../utils.js";
 import {
   resolveSharedAuthStoreOwnership,
@@ -67,7 +67,7 @@ function preparedAuth(snapshot: RuntimeLease["snapshot"]) {
 }
 
 function coldInput(
-  state: AurotroneTestState,
+  state: MaxTestState,
   agentId = "main",
   providerId = provider,
 ): PreparedModelRuntimeInput {
@@ -102,7 +102,7 @@ function observeSql(resources: AsyncDisposableStack) {
 }
 
 function persistProfiles(
-  state: AurotroneTestState,
+  state: MaxTestState,
   profiles: AuthProfileStore["profiles"],
   agentDir?: string,
 ) {
@@ -135,7 +135,7 @@ it.each([
 ])(
   "keeps SQLite through catalog projection ($outcome, releaseBeforeCallback=$releaseBeforeCallback)",
   async ({ outcome, releaseBeforeCallback }) => {
-    await withAurotroneTestState({ label: "catalog-projection-resources" }, async (state) => {
+    await withMaxTestState({ label: "catalog-projection-resources" }, async (state) => {
       const pluginId = "catalog-projection-provider";
       const pluginRoot = state.path("plugin");
       const emptyBundled = state.path("empty-bundled");
@@ -175,7 +175,7 @@ module.exports = {
 };
 `,
       );
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { defaults: { workspace: state.workspaceDir } },
         plugins: {
           load: { paths: [pluginRoot] },
@@ -194,7 +194,7 @@ module.exports = {
         runtimePluginSelections: [{ provider: pluginId, modelId: "model", agentId: "main" }],
       };
       await withEnvAsync(
-        { AUROTRONE_BUNDLED_PLUGINS_DIR: emptyBundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        { MAX_BUNDLED_PLUGINS_DIR: emptyBundled, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
         async () => {
           await resetPreparedModelRuntimeSnapshotsForTest();
           clearPluginMetadataLifecycleCaches();
@@ -274,7 +274,7 @@ module.exports = {
 );
 
 it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", async (envOnly) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "scoped-model-catalog-auth", scenario: "minimal" },
     async (state) => {
       const providerId = envOnly ? "env-only-fixture" : provider;
@@ -311,7 +311,7 @@ it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", as
       } else {
         persistProfiles(state, { [profileId]: profile }, agentDir);
         expect(getRuntimeAuthProfileStoreSnapshotCore(agentDir)).toBeUndefined();
-        await closeAurotroneAgentDatabasesAsync(state.stateDir);
+        await closeMaxAgentDatabasesAsync(state.stateDir);
         observation = observeSql(resources);
       }
       resources.defer(async () => {
@@ -368,8 +368,8 @@ it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", as
 it.each(["explicit root", "ambient changes after capture"] as const)(
   "keeps cold model auth on its requested environment: %s",
   async (scenario) => {
-    await withAurotroneTestState({ label: "model-auth-ambient" }, async (ambient) => {
-      await withAurotroneTestState(
+    await withMaxTestState({ label: "model-auth-ambient" }, async (ambient) => {
+      await withMaxTestState(
         { label: "model-auth-selected", applyEnv: false },
         async (selected) => {
           const profileId = `${provider}:shared`;
@@ -381,14 +381,14 @@ it.each(["explicit root", "ambient changes after capture"] as const)(
             expect(resolveSharedAuthStoreOwnership(state.env)).toEqual({ location: "state-db" });
             const sharedPath = resolveSharedAuthStorePath(state.env);
             expect(getRuntimeAuthProfileStoreSnapshotAtDatabasePath(sharedPath)).toBeUndefined();
-            await closeAurotroneStateDatabaseByPathAsync(sharedPath);
+            await closeMaxStateDatabaseByPathAsync(sharedPath);
           }
           const input = coldInput(selected, "reader");
           const { agentDir } = input;
           persistProfiles(selected, {}, agentDir);
           expect(getRuntimeAuthProfileStoreSnapshotCore(agentDir)).toBeUndefined();
-          await closeAurotroneAgentDatabasesAsync(ambient.stateDir);
-          await closeAurotroneAgentDatabasesAsync(selected.stateDir);
+          await closeMaxAgentDatabasesAsync(ambient.stateDir);
+          await closeMaxAgentDatabasesAsync(selected.stateDir);
           const hold = scenario === "ambient changes after capture";
           const enteredGate = createEnteredGate();
           const readShared = authRows.readSharedAuthProfileRows;
@@ -406,8 +406,8 @@ it.each(["explicit root", "ambient changes after capture"] as const)(
             });
           await withEnvAsync(
             {
-              AUROTRONE_STATE_DIR: hold ? selected.stateDir : ambient.stateDir,
-              AUROTRONE_AGENT_DIR: undefined,
+              MAX_STATE_DIR: hold ? selected.stateDir : ambient.stateDir,
+              MAX_AGENT_DIR: undefined,
             },
             async () => {
               await using resources = new AsyncDisposableStack();
@@ -428,7 +428,7 @@ it.each(["explicit root", "ambient changes after capture"] as const)(
                     throw new Error("Cold auth acquisition completed before its source gate");
                   }),
                 ]);
-                process.env.AUROTRONE_STATE_DIR = ambient.stateDir;
+                process.env.MAX_STATE_DIR = ambient.stateDir;
                 enteredGate.release();
               }
               lease = await pending;

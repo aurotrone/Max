@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import "./agent-command.test-mocks.js";
 import { resolveRunnableConfiguredAcpTarget } from "../acp/configured-agent-target.js";
@@ -17,7 +17,7 @@ import { readAgentRunTerminalOutcome } from "../channels/turn/agent-run-terminal
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
 import * as configIoModule from "../config/io.js";
 import { loadTranscriptEvents } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTempHomeCore as withTempHomeBase } from "../plugin-sdk/test-helpers/temp-home.js";
 import {
   onInternalSessionTranscriptUpdate,
@@ -129,9 +129,9 @@ const runtime = createThrowingTestRuntime();
 const runCommand = (opts: Partial<Parameters<typeof agentCommand>[0]> = {}) =>
   agentCommand({ message: "ping", sessionKey: "agent:codex:acp:test", ...opts }, runtime);
 
-type AcpConfig = Partial<NonNullable<AurotroneConfig["acp"]>>;
+type AcpConfig = Partial<NonNullable<MaxConfig["acp"]>>;
 function mockConfig(home: string, storePath: string, acpOverrides: AcpConfig) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     acp: {
       enabled: true,
       backend: "acpx",
@@ -143,7 +143,7 @@ function mockConfig(home: string, storePath: string, acpOverrides: AcpConfig) {
       defaults: {
         model: { primary: "openai/gpt-5.5" },
         models: { "openai/gpt-5.5": {} },
-        workspace: path.join(home, "aurotrone"),
+        workspace: path.join(home, "max"),
       },
     },
     session: { store: storePath, mainKey: "main" },
@@ -201,8 +201,8 @@ async function withAcpSession(
       await fn();
     },
     {
-      prefix: "aurotrone-agent-acp-",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      prefix: "max-agent-acp-",
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     },
   );
 }
@@ -348,7 +348,7 @@ it("streams ACP visible text with the committed assistant occurrence identity", 
       expect(committed.runId).toEqual(expect.any(String));
       expect(committed.message).toMatchObject({
         idempotencyKey: committed.runId,
-        __aurotrone: { runId: committed.runId },
+        __max: { runId: committed.runId },
         content: [{ type: "text", text: "book" }],
       });
       expect(await loadTranscriptEvents(committed.target)).toContainEqual(
@@ -395,7 +395,7 @@ async function setupConfiguredAcpAgent(
 ) {
   const cfg = configIoModule.loadConfig();
   const { workspace, ...defaults } = cfg.agents?.defaults ?? {};
-  const configured: AurotroneConfig = {
+  const configured: MaxConfig = {
     ...cfg,
     agents: {
       defaults: implicitWorkspace ? defaults : { ...defaults, workspace },

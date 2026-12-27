@@ -1,11 +1,11 @@
 import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
-import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { normalizeDiagnosticValue } from "max/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPrivateData,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import { redactOtelAttributes } from "./service-attributes.js";
 import type { DiagnosticHandlers } from "./service-events.js";
 import {
@@ -33,14 +33,14 @@ export function createModelRecorders(runtime: DiagnosticsRecorderRuntime) {
         ? normalizeDiagnosticValue(evt.errorCategory, "other")
         : undefined;
     const metricAttrs = {
-      "aurotrone.provider": evt.provider,
-      "aurotrone.model": evt.model,
-      "aurotrone.api": normalizeDiagnosticValue(evt.api),
-      "aurotrone.transport": normalizeDiagnosticValue(evt.transport),
-      "aurotrone.model_call.observation_unit": evt.observationUnit ?? "request",
-      ...(errorType !== undefined ? { "aurotrone.errorCategory": errorType } : {}),
+      "max.provider": evt.provider,
+      "max.model": evt.model,
+      "max.api": normalizeDiagnosticValue(evt.api),
+      "max.transport": normalizeDiagnosticValue(evt.transport),
+      "max.model_call.observation_unit": evt.observationUnit ?? "request",
+      ...(errorType !== undefined ? { "max.errorCategory": errorType } : {}),
       ...(evt.type === "model.call.error" && evt.failureKind
-        ? { "aurotrone.failureKind": normalizeDiagnosticValue(evt.failureKind, "other") }
+        ? { "max.failureKind": normalizeDiagnosticValue(evt.failureKind, "other") }
         : {}),
     };
     runtime.modelCallDurationHistogram.record(evt.durationMs, metricAttrs);
@@ -64,27 +64,27 @@ export function createModelRecorders(runtime: DiagnosticsRecorderRuntime) {
       return;
     }
     const spanAttrs: Record<string, string | number | boolean> = {
-      "aurotrone.provider": evt.provider,
-      "aurotrone.model": evt.model,
+      "max.provider": evt.provider,
+      "max.model": evt.model,
       ...(errorType !== undefined
-        ? { "aurotrone.errorCategory": errorType, "error.type": errorType }
+        ? { "max.errorCategory": errorType, "error.type": errorType }
         : {}),
     };
     runtime.addRunAttrs(spanAttrs, evt);
     if (evt.type === "model.call.error" && evt.failureKind) {
-      spanAttrs["aurotrone.failureKind"] = normalizeDiagnosticValue(evt.failureKind, "other");
+      spanAttrs["max.failureKind"] = normalizeDiagnosticValue(evt.failureKind, "other");
     }
     assignGenAiModelCallAttrs(spanAttrs, evt);
     if (evt.api) {
-      spanAttrs["aurotrone.api"] = evt.api;
+      spanAttrs["max.api"] = evt.api;
     }
     if (evt.transport) {
-      spanAttrs["aurotrone.transport"] = evt.transport;
+      spanAttrs["max.transport"] = evt.transport;
     }
     for (const [key, value] of [
-      ["aurotrone.model_call.request_bytes", evt.requestPayloadBytes],
-      ["aurotrone.model_call.response_bytes", evt.responseStreamBytes],
-      ["aurotrone.model_call.time_to_first_byte_ms", evt.timeToFirstByteMs],
+      ["max.model_call.request_bytes", evt.requestPayloadBytes],
+      ["max.model_call.response_bytes", evt.responseStreamBytes],
+      ["max.model_call.time_to_first_byte_ms", evt.timeToFirstByteMs],
     ] as const) {
       assignPositiveNumberAttr(spanAttrs, key, value);
     }
@@ -119,13 +119,13 @@ export function createModelRecorders(runtime: DiagnosticsRecorderRuntime) {
         return;
       }
       const attrs: Record<string, string | number | boolean> = {
-        "aurotrone.upstreamRequestIdHash": evt.upstreamRequestIdHash,
-        "aurotrone.model_response.timestamp_source": evt.timestampSource,
-        "aurotrone.model_response.usage_source": evt.usageSource,
-        "aurotrone.model_response.usage_scope": evt.usageScope,
+        "max.upstreamRequestIdHash": evt.upstreamRequestIdHash,
+        "max.model_response.timestamp_source": evt.timestampSource,
+        "max.model_response.usage_source": evt.usageSource,
+        "max.model_response.usage_scope": evt.usageScope,
       };
       assignModelResponseUsageAttrs(attrs, evt);
-      span.addEvent("aurotrone.model.response.observed", redactOtelAttributes(attrs), evt.ts);
+      span.addEvent("max.model.response.observed", redactOtelAttributes(attrs), evt.ts);
     },
     "model.call.started"(evt, metadata) {
       if (!runtime.tracesEnabled || !metadata.trusted) {
@@ -135,16 +135,16 @@ export function createModelRecorders(runtime: DiagnosticsRecorderRuntime) {
         return;
       }
       const spanAttrs: Record<string, string | number | boolean> = {
-        "aurotrone.provider": evt.provider,
-        "aurotrone.model": evt.model,
+        "max.provider": evt.provider,
+        "max.model": evt.model,
       };
       runtime.addRunAttrs(spanAttrs, evt);
       assignGenAiModelCallAttrs(spanAttrs, evt);
       if (evt.api) {
-        spanAttrs["aurotrone.api"] = evt.api;
+        spanAttrs["max.api"] = evt.api;
       }
       if (evt.transport) {
-        spanAttrs["aurotrone.transport"] = evt.transport;
+        spanAttrs["max.transport"] = evt.transport;
       }
       assignModelCallPromptStatsAttrs(spanAttrs, evt);
       runtime.trackInternalOrTrustedSpan(

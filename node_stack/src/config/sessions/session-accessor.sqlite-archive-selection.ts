@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { retainCurrentWorkerNativeSection } from "@aurotrone/worker-runtime/worker";
+import { retainCurrentWorkerNativeSection } from "@max/worker-runtime/worker";
 import {
   enableNodeSqliteKyselyStatementCache,
   executeSqliteQueryTakeFirstSync,
@@ -38,7 +38,7 @@ export async function withTranscriptSelectionScratch<T>(
   using _ = { [Symbol.dispose]: retainCurrentWorkerNativeSection() };
   const directory = createPrivateSqliteTempDirectorySync(
     os.tmpdir(),
-    "aurotrone-archive-selection-",
+    "max-archive-selection-",
   );
   const filename = path.join(directory, "navigation.sqlite");
   let database: DatabaseSync | undefined;

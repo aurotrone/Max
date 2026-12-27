@@ -58,7 +58,7 @@ it.each([1, 40])("retains settings outside the payload window with %s events", (
     parentId: "model",
     thinkingLevel: "high",
   };
-  const artifact = { ...model, id: "artifact", parentId: "thinking", provider: "aurotrone" };
+  const artifact = { ...model, id: "artifact", parentId: "thinking", provider: "max" };
   const oversized = message("oversized", "artifact", "large".repeat(1000));
   const boundary = {
     type: "compaction",
@@ -168,11 +168,11 @@ it.each([false, true])(
       timestamp,
       message: {
         role: "assistant",
-        provider: "aurotrone",
+        provider: "max",
         model: "automation-result",
         content: [{ type: "text", text: "Background accepted" }],
         excludeFromContext: true,
-        aurotroneModelPlacement: "pending",
+        maxModelPlacement: "pending",
       },
     };
     const older = message("older", "pending", "old".repeat(400));
@@ -222,7 +222,7 @@ it.each(["none", "fits", "crowds"] as const)(
       id,
       parentId,
       timestamp,
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data: { prefix: "p".repeat(4096), restart: false },
     });
     const bytes = (event: unknown) => Buffer.byteLength(JSON.stringify(event)) + 1;
@@ -243,11 +243,11 @@ it.each(["none", "fits", "crowds"] as const)(
       timestamp,
       message: {
         role: "assistant",
-        provider: "aurotrone",
+        provider: "max",
         model: "automation-result",
         content: [{ type: "text", text: "" }],
         excludeFromContext: true,
-        aurotroneModelPlacement: "pending",
+        maxModelPlacement: "pending",
       },
     };
     const pendingBytes =

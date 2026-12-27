@@ -8,16 +8,16 @@ import {
   safeParseJson,
   type GatewayRequestHandlers,
   type NodeSession,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { clampTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/gateway-runtime";
+import { clampTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { createBrowserControlContext } from "../browser-control-state.js";
 import {

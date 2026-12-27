@@ -1,5 +1,5 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { Api } from "aurotrone/plugin-sdk/llm";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import type { Api } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import {
   buildOpenAIResponsesParams,
@@ -20,7 +20,7 @@ const cacheOptions = {
   temperature: 0.2,
   topP: 0.85,
 } as const;
-const metadata = { aurotrone_session_id: "session-123", aurotrone_turn_id: "turn-123" };
+const metadata = { max_session_id: "session-123", max_turn_id: "turn-123" };
 const unsupportedCodexParams = {
   metadata,
   max_output_tokens: 1024,
@@ -107,12 +107,12 @@ describe("openai transport stream", () => {
     },
   );
 
-  it("keeps Codex response shaping when simple completions use the Aurotrone transport alias", () => {
+  it("keeps Codex response shaping when simple completions use the Max transport alias", () => {
     const params = buildOpenAIResponsesParams(
       {
         ...makeResponsesModel(),
         id: "gpt-5.5",
-        api: "aurotrone-openai-chatgpt-responses-transport" as Api,
+        api: "max-openai-chatgpt-responses-transport" as Api,
         baseUrl: "https://chatgpt.com/backend-api/codex",
       },
       cacheContext as never,

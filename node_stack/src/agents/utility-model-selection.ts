@@ -1,6 +1,6 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveNativeModelPrimary } from "./agent-scope.js";
@@ -27,7 +27,7 @@ type OfferedModels = {
 } & Pick<ModelCatalogSnapshot, "authoritative" | "providerOutcomes">;
 
 export type AutomaticUtilityModelParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   primaryProvider: string;
   primaryModelRef?: string;
   primaryModelId?: string;
@@ -39,7 +39,7 @@ export type AutomaticUtilityModelParams = {
 };
 
 export type UtilityModelSelectionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   primaryProvider?: string;
   primaryModelRef?: string;
@@ -222,7 +222,7 @@ export function resolveAutomaticUtilityModel(
 }
 
 function resolveUtilityRefs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   raws: readonly string[];
   plugins: Pick<PluginMetadataSnapshot, "plugins">["plugins"] | undefined;
@@ -256,7 +256,7 @@ function resolveUtilityRefs(params: {
 }
 
 export function utilitySelectionInputs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string | undefined,
   setting: ReturnType<typeof readUtilityModelSetting>,
   providerFallback: string,
@@ -285,7 +285,7 @@ export function utilitySelectionInputs(
 }
 
 export function declaredUtilityTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   ids: readonly (string | undefined)[],
   plugins: PluginMetadataSnapshot["plugins"] | undefined,
 ) {

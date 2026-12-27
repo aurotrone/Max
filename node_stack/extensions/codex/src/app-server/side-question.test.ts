@@ -7,25 +7,25 @@ import {
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   type NativeHookRelayRegistrationHandle,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   onInternalDiagnosticEvent,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
 import {
   createAdmittedHostCapabilityTestFixture,
   createMockPluginRegistry,
   loadWebFetchToolFactoryForTest,
   useProviderToolSchemaRuntimeForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as clientCleanup from "./attempt-client-cleanup.js";
 import { codexTestTurnIds, nativeCommandItem } from "./codex-app-server.test-fixtures.js";
@@ -49,7 +49,7 @@ const {
   isCodexAppServerNativeAuthProfileMock: isNativeAuthProfile,
   getSharedCodexAppServerClientMock: acquireClient,
   retireSharedCodexAppServerClientIfCurrentMock: retireClient,
-  createAurotroneCodingToolsMock: createTools,
+  createMaxCodingToolsMock: createTools,
   toolExecuteMock: executeTool,
   handleCodexAppServerApprovalRequestMock: approveRequest,
   resolveCodexProviderWebSearchSupportForClientMock: resolveSearchSupport,
@@ -487,7 +487,7 @@ describe("runCodexAppServerSideQuestion", () => {
         { type: "image", url: `data:image/png;base64,${data}` },
       ],
       additionalContext: {
-        aurotrone_temporal_context: {
+        max_temporal_context: {
           kind: "application",
           value:
             "## Temporal Context\nCurrent date: 2026-09-01\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",
@@ -587,7 +587,7 @@ describe("runCodexAppServerSideQuestion", () => {
     await expect(client.handleRequest(elicitationRequest("side-elicitation"))).resolves.toEqual({
       action: "decline",
       content: null,
-      _meta: { message: "Aurotrone Codex side questions do not support interactive MCP input." },
+      _meta: { message: "Max Codex side questions do not support interactive MCP input." },
     });
 
     const correlate = approvalSpy.mock.calls[0]?.[0].getActiveMcpToolCall;
@@ -631,7 +631,7 @@ describe("runCodexAppServerSideQuestion", () => {
     const environment = environmentAdd?.[1] as
       | { environmentId?: string; execServerUrl?: string }
       | undefined;
-    expect(environment?.environmentId).toMatch(/^aurotrone-sandbox-/u);
+    expect(environment?.environmentId).toMatch(/^max-sandbox-/u);
     expect(environment?.execServerUrl).toMatch(/^ws:\/\/127\.0\.0\.1:/u);
     const forkParams = requestedParams(client, "thread/fork");
     expect(forkParams).toMatchObject({ cwd: "/remote/synced-workspace" });
@@ -955,7 +955,7 @@ describe("runCodexAppServerSideQuestion", () => {
       });
       expect(toolResponse).toEqual({
         success: false,
-        contentItems: [{ type: "inputText", text: "Unknown Aurotrone tool: web_search" }],
+        contentItems: [{ type: "inputText", text: "Unknown Max tool: web_search" }],
       });
       expect(executeTool).not.toHaveBeenCalled();
     },
@@ -987,7 +987,7 @@ describe("runCodexAppServerSideQuestion", () => {
         sandboxSessionKey: "agent:main:whatsapp:personal:direct:15555550123",
       },
       error:
-        "Codex-native /btw side-question mode is unavailable because Aurotrone sandboxing is active for this session.",
+        "Codex-native /btw side-question mode is unavailable because Max sandboxing is active for this session.",
       checkSearch: false,
     },
     {
@@ -1003,7 +1003,7 @@ describe("runCodexAppServerSideQuestion", () => {
         sessionKey: "node-session",
       },
       error:
-        "Codex-native /btw side-question mode is unavailable because Aurotrone exec host=node is active for this session.",
+        "Codex-native /btw side-question mode is unavailable because Max exec host=node is active for this session.",
       checkSearch: false,
     },
   ])("$name", async ({ params, error, checkSearch }) => {
@@ -1035,7 +1035,7 @@ describe("runCodexAppServerSideQuestion", () => {
     createTools.mockImplementation((options) => {
       const toolOptions = options as NonNullable<
         Parameters<
-          (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingTools"]
+          (typeof import("max/plugin-sdk/agent-harness"))["createMaxCodingTools"]
         >[0]
       >;
       const webFetchTool = createWebFetchTool({
@@ -1524,7 +1524,7 @@ describe("runCodexAppServerSideQuestion", () => {
     expect(computerExecute).not.toHaveBeenCalled();
     expect(toolResponse).toEqual({
       success: false,
-      contentItems: [{ type: "inputText", text: "Unknown Aurotrone tool: computer" }],
+      contentItems: [{ type: "inputText", text: "Unknown Max tool: computer" }],
     });
   });
 

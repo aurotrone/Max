@@ -1,5 +1,5 @@
-import type { TypeBoxValidationError } from "@aurotrone/normalization-core/json-schema";
-import { hasNonEmptyString, readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import type { TypeBoxValidationError } from "@max/normalization-core/json-schema";
+import { hasNonEmptyString, readNonBlankString } from "@max/normalization-core/string-coerce";
 
 export type ValidationError = TypeBoxValidationError;
 

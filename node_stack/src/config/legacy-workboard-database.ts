@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { readBackupEngine } from "../infra/database-engine/physical-store.js";
 import { runSqliteReadOnlyWorkerSync } from "../infra/sqlite-readonly-worker.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -8,13 +8,13 @@ import { resolveConfigEnvVars } from "./env-substitution.js";
 import { applyMergePatch } from "./merge-patch.js";
 import { resolveStateDir } from "./state-dir.js";
 import type { ConfigFileSnapshot } from "./types.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const log = createSubsystemLogger("config");
 
 export function projectLegacyWorkboardWrite(
   snapshot: Pick<ConfigFileSnapshot, "authoredConfig" | "sourceConfig" | "parsed">,
-  next: AurotroneConfig,
+  next: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): unknown {
   const authored = snapshot.authoredConfig ?? snapshot.sourceConfig;
@@ -26,9 +26,9 @@ export function projectLegacyWorkboardWrite(
 }
 
 export function normalizeLegacyWorkboardDatabaseConfig(
-  raw: AurotroneConfig,
+  raw: MaxConfig,
   env: NodeJS.ProcessEnv,
-): AurotroneConfig;
+): MaxConfig;
 export function normalizeLegacyWorkboardDatabaseConfig(
   raw: unknown,
   env: NodeJS.ProcessEnv,
@@ -48,7 +48,7 @@ export function normalizeLegacyWorkboardDatabaseConfig(
     return raw;
   }
   const stateDir = resolveStateDir(env);
-  const statePath = path.join(stateDir, "state/aurotrone.sqlite");
+  const statePath = path.join(stateDir, "state/max.sqlite");
   const workboardPath = path.join(stateDir, "plugins/workboard/workboard.sqlite");
   if (!fs.existsSync(statePath) || !fs.existsSync(workboardPath)) {
     return raw;

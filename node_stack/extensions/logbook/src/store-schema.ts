@@ -1,5 +1,5 @@
-import type { Generated, Selectable } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { Generated, Selectable } from "max/plugin-sdk/sqlite-worker-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   LogbookBatch,
   LogbookBatchStatus,

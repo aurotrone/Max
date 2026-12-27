@@ -21,7 +21,7 @@ describe("interrupted assistant replies", () => {
     {
       name: "reloaded aborted",
       metadata: {
-        aurotroneAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
+        maxAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
         stopReason: "stop",
       },
       interrupted: true,

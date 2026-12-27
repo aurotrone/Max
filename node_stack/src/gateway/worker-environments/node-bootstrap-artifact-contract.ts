@@ -11,7 +11,7 @@ export type WorkerBundleArtifact = ExpectedWorkerBuild & {
 export type WorkerBundleBuildOptions = {
   packageRoot: string;
   cacheDir: string;
-  aurotroneVersion: string;
+  maxVersion: string;
   protocolFeatures: string[];
 };
 
@@ -19,7 +19,7 @@ export type NodeBootstrapArtifact = Readonly<{
   tarballPath: string;
   tarballSha256: string;
   tarballBytes: number;
-  aurotroneVersion: string;
+  maxVersion: string;
   buildId: string;
   manifestSha256?: string;
   install?: "bundle" | "npm";

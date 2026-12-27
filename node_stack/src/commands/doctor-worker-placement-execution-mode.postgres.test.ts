@@ -8,8 +8,8 @@ import {
   useMixedAgentPair,
 } from "../infra/database-engine/mixed-agent.conformance.test-support.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   hasWorkerPlacementExecutionModeWork,
   migrateWorkerPlacementExecutionMode,
@@ -18,7 +18,7 @@ import {
 type Tables = Pick<DB, "worker_session_placements" | "worker_environments">;
 
 function kysely() {
-  const { db } = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+  const { db } = withEngineStoreAdmission(() => openMaxStateDatabase());
   return { db, query: getNodeSqliteKysely<Tables>(db) };
 }
 

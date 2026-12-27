@@ -27,8 +27,8 @@ const BADGE = {
   error: { text: "!", color: "#B91C1C" },
 };
 const RELAY_ENSURE_MIN_INTERVAL_MS = 60_000;
-const RELAY_WATCHDOG_ALARM = "aurotrone-relay-watchdog";
-const RELAY_OPENING_DEADLINE_ALARM = "aurotrone-relay-opening-deadline";
+const RELAY_WATCHDOG_ALARM = "max-relay-watchdog";
+const RELAY_OPENING_DEADLINE_ALARM = "max-relay-opening-deadline";
 const RELAY_AUTH_TIMEOUT_MS = 10_000;
 
 /** @type {WebSocket|null} */
@@ -146,7 +146,7 @@ async function focusWindowForTab(tab) {
   }
 }
 
-async function removeTabFromAurotroneGroup(tabId) {
+async function removeTabFromMaxGroup(tabId) {
   try {
     await chrome.tabs.ungroup([tabId]);
   } catch {}
@@ -299,7 +299,7 @@ function failRelayAuthentication(ws, error) {
     return;
   }
   relayStatusHint =
-    "Relay authentication v2 failed. Update Aurotrone, or re-pair after a relay key rotation.";
+    "Relay authentication v2 failed. Update Max, or re-pair after a relay key rotation.";
   try {
     closeRelaySocket(
       4001,
@@ -431,7 +431,7 @@ async function connectRelay(isConnectionAllowed = () => true) {
           relayAuthenticatedSocket = null;
         } else if (!relayStatusHint) {
           relayStatusHint =
-            "Relay authentication v2 failed. Update Aurotrone, or re-pair after a relay key rotation.";
+            "Relay authentication v2 failed. Update Max, or re-pair after a relay key rotation.";
         }
         setBadge("error");
         scheduleReconnect();
@@ -462,7 +462,7 @@ function handleRelayOpeningDeadline() {
     closeRelaySocket(4001, "relay authentication timed out");
   } catch {}
   setBadge("error");
-  relayStatusHint = "Relay authentication v2 timed out. Make sure Aurotrone is up to date.";
+  relayStatusHint = "Relay authentication v2 timed out. Make sure Max is up to date.";
   scheduleReconnect();
 }
 
@@ -548,8 +548,8 @@ const handlePopupMessage = createPopupMessageHandler({
   connectRelay,
   setBadge,
   detachDebugger,
-  removeTabFromAurotroneGroup,
-  addTabToAurotroneGroup: (tabId) => tabAccessPolicy.addTabToGroup(tabId),
+  removeTabFromMaxGroup,
+  addTabToMaxGroup: (tabId) => tabAccessPolicy.addTabToGroup(tabId),
   scheduleTabsSync,
   pauseTab,
 });
@@ -568,7 +568,7 @@ registerTabAccessEvents({
   scheduleTabsSync,
   detachDebugger,
   pauseTab,
-  removeTabFromAurotroneGroup,
+  removeTabFromMaxGroup,
   runAccessMutation,
 });
 

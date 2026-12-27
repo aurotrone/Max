@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfig } from "../config/io.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveHostAccountName } from "../infra/host-account-name.js";
 import { isOperatorAuthorityUnavailable } from "../infra/operator-authority-error.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -18,7 +18,7 @@ import {
   ensureCanonicalGatewayOwnerProfile,
   ensureCanonicalUserProfileForEmail,
   ensureCanonicalDelegatedUserProfile,
-  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  ensureCanonicalUserProfileForMaxIdIdentity,
   ensureCanonicalUserProfileForTailscaleIdentity,
 } from "../state/user-profile-writes.js";
 import type { GatewayAuthResult } from "./auth.js";
@@ -28,13 +28,13 @@ import {
   getRemoteControlUiIngressContext,
   assertRemoteControlUiIngressCurrent,
 } from "./ingress-attribution.js";
-import { resolveAurotroneIdOwnerProfile } from "./aurotrone-id/owner-account.js";
+import { resolveMaxIdOwnerProfile } from "./max-id/owner-account.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  aurotroneIdSubjectRolePolicy,
-  aurotroneIdTunnelRolePolicy,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  maxIdSubjectRolePolicy,
+  maxIdTunnelRolePolicy,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   hasGatewayOperatorAccessPolicies,
@@ -57,7 +57,7 @@ const profileLog = createSubsystemLogger("gateway/user-profiles");
 export type AuthenticatedHttpUserProfile = {
   personProfileId?: string;
   authenticatedUserProfile?: GatewayClient["authenticatedUserProfile"];
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+  maxIdPrincipal?: MaxIdTunnelPrincipal;
   preparedSessionProfile?: GatewayClient["preparedSessionProfile"];
   operatorRolePolicy?: GatewayOperatorRoleDefinition;
   operatorAccessAuthority?: GatewayOperatorAccessAuthority | null;
@@ -84,18 +84,18 @@ function failedHttpProfileAuthentication(error?: unknown): HttpUserProfileAuthRe
   };
 }
 
-function withAurotroneIdPrincipal(
+function withMaxIdPrincipal(
   profile: AuthenticatedHttpUserProfile,
-  principal: AurotroneIdTunnelPrincipal,
+  principal: MaxIdTunnelPrincipal,
 ): AuthenticatedHttpUserProfile {
-  const rolePolicy = aurotroneIdTunnelRolePolicy(principal);
+  const rolePolicy = maxIdTunnelRolePolicy(principal);
   const hasCurrentProfileAuthority = profile.hasCurrentProfileAuthority;
   return {
     ...profile,
-    aurotroneIdPrincipal: principal,
+    maxIdPrincipal: principal,
     ...(rolePolicy ? { operatorRolePolicy: rolePolicy } : {}),
     hasCurrentProfileAuthority: () =>
-      hasCurrentProfileAuthority?.() !== false && isAurotroneIdTunnelPrincipalCurrent(principal),
+      hasCurrentProfileAuthority?.() !== false && isMaxIdTunnelPrincipalCurrent(principal),
   };
 }
 
@@ -105,15 +105,15 @@ export async function checkAuthenticatedHttpUserProfile(
   try {
     const profile = await resolveAuthenticatedHttpUserProfile(params);
     const principal =
-      params.authResult.method === "trusted-proxy" ? params.authResult.aurotroneId : undefined;
-    return { ok: true, profile: principal ? withAurotroneIdPrincipal(profile, principal) : profile };
+      params.authResult.method === "trusted-proxy" ? params.authResult.maxId : undefined;
+    return { ok: true, profile: principal ? withMaxIdPrincipal(profile, principal) : profile };
   } catch (error) {
     return failedHttpProfileAuthentication(error);
   }
 }
 
 export function checkHttpCookieUserProfile(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   profileId: string | undefined,
 ): HttpUserProfileAuthResult {
   if (
@@ -164,8 +164,8 @@ export function usesSharedSecretGatewayMethod(
 
 export async function resolveAuthenticatedHttpUserProfile(params: {
   authResult: GatewayAuthResult;
-  cfg: AurotroneConfig;
-  getRuntimeConfig?: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getRuntimeConfig?: () => MaxConfig;
   req: IncomingMessage;
   res?: ServerResponse;
 }): Promise<AuthenticatedHttpUserProfile> {
@@ -178,14 +178,14 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
         ? { personProfileId: principal.principal.profileId }
         : {}),
       authenticatedUserProfile: principal.authenticatedUserProfile,
-      aurotroneIdPrincipal: principal.aurotroneIdPrincipal,
+      maxIdPrincipal: principal.maxIdPrincipal,
       preparedSessionProfile: principal.preparedSessionProfile,
       operatorRolePolicy: principal.operatorRolePolicy,
       operatorRoleActor: principal.operatorRoleActor,
       operatorAccessAuthority: principal.operatorAccessAuthority,
     };
   }
-  const readAdmissionPolicy = (cfg: AurotroneConfig) => ({
+  const readAdmissionPolicy = (cfg: MaxConfig) => ({
     auth: { ...cfg.gateway?.auth, identityScopes: undefined },
     roles: cfg.gateway?.roles,
     trustedProxies: cfg.gateway?.trustedProxies,
@@ -227,25 +227,25 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
   }
   const authenticatedUserId = normalizeOptionalString(params.authResult.user);
   const rolesConfigured = isNamedOperatorRoleEnforcementEnabled(params.cfg);
-  const aurotroneIdPrincipal =
-    params.authResult.method === "trusted-proxy" ? params.authResult.aurotroneId : undefined;
+  const maxIdPrincipal =
+    params.authResult.method === "trusted-proxy" ? params.authResult.maxId : undefined;
   const accessPoliciesConfigured = hasGatewayOperatorAccessPolicies(params.cfg, {
-    aurotroneIdPrincipal,
+    maxIdPrincipal,
   });
   if (!authenticatedUserId) {
-    const aurotroneIdOwner = aurotroneIdPrincipal?.kind === "owner";
+    const maxIdOwner = maxIdPrincipal?.kind === "owner";
     if (
       shouldUseGatewayOwnerProfile({
         role: "operator",
         authenticatedUserId,
         authMethod: params.authResult.method,
         rolesConfigured,
-        aurotroneIdOwner,
+        maxIdOwner,
       })
     ) {
-      if (aurotroneIdOwner) {
+      if (maxIdOwner) {
         try {
-          const linked = await resolveAurotroneIdOwnerProfile();
+          const linked = await resolveMaxIdOwnerProfile();
           assertCurrent();
           if (linked) {
             return await prepareHttpProfile(linked.profileId, linked.updatedAt, assertCurrent);
@@ -278,8 +278,8 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
     });
     const member =
       params.authResult.method === "trusted-proxy" &&
-      params.authResult.aurotroneId?.kind === "member"
-        ? params.authResult.aurotroneId
+      params.authResult.maxId?.kind === "member"
+        ? params.authResult.maxId
         : undefined;
     const delegation = params.authResult.delegation;
     const profile = delegation
@@ -288,7 +288,7 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
           options,
         )
       : member
-        ? await ensureCanonicalUserProfileForAurotroneIdIdentity(
+        ? await ensureCanonicalUserProfileForMaxIdIdentity(
             { accountId: member.accountId },
             options,
           )
@@ -313,7 +313,7 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
       profile.updatedAt,
       assertCurrent,
       usesSharedSecretGatewayMethod(params.authResult.method) ? undefined : params.cfg,
-      aurotroneIdPrincipal,
+      maxIdPrincipal,
     );
     const prepared: AuthenticatedHttpUserProfile = {
       ...profileResult,
@@ -335,9 +335,9 @@ export async function resolveAuthenticatedHttpUserProfile(params: {
     assertCurrent();
     if (
       params.authResult.delegation ||
-      aurotroneIdPrincipal?.kind === "member" ||
+      maxIdPrincipal?.kind === "member" ||
       rolesConfigured ||
-      Boolean(params.cfg.gateway?.aurotroneId?.enabled) ||
+      Boolean(params.cfg.gateway?.maxId?.enabled) ||
       accessPoliciesConfigured
     ) {
       throw error;
@@ -350,11 +350,11 @@ async function prepareHttpProfile(
   profileId: string,
   updatedAt: number,
   assertCurrent: () => void,
-  cfg?: AurotroneConfig,
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal,
+  cfg?: MaxConfig,
+  maxIdPrincipal?: MaxIdTunnelPrincipal,
 ) {
   assertCurrent();
-  if (cfg && hasGatewayOperatorAccessPolicies(cfg, { aurotroneIdPrincipal })) {
+  if (cfg && hasGatewayOperatorAccessPolicies(cfg, { maxIdPrincipal })) {
     (await prepareUserProfileCatalog()).release();
     assertCurrent();
   }
@@ -364,11 +364,11 @@ async function prepareHttpProfile(
     throw new Error("HTTP profile changed during acquisition. Retry the request.");
   }
   const display = authority.display;
-  const member = operatorRoleSubject(authority).aurotroneIdMember;
+  const member = operatorRoleSubject(authority).maxIdMember;
   const hasCurrentProfileAuthority = () =>
-    authority.isCurrent() && member === operatorRoleSubject(authority).aurotroneIdMember;
+    authority.isCurrent() && member === operatorRoleSubject(authority).maxIdMember;
   const operatorRolePolicy = cfg
-    ? aurotroneIdSubjectRolePolicy(aurotroneIdPrincipal, () =>
+    ? maxIdSubjectRolePolicy(maxIdPrincipal, () =>
         resolveOperatorRolePolicyForAssignment(
           display.id,
           authority.role,
@@ -379,7 +379,7 @@ async function prepareHttpProfile(
       )
     : undefined;
   const operatorAccessAuthority = cfg
-    ? resolveGatewayOperatorAccessAuthority(profileId, cfg, { aurotroneIdPrincipal })
+    ? resolveGatewayOperatorAccessAuthority(profileId, cfg, { maxIdPrincipal })
     : undefined;
   assertCurrent();
   if (!authority.isCurrent()) {
@@ -395,7 +395,7 @@ async function prepareHttpProfile(
             aliases: new Set(authority.aliases),
             role: authority.role,
             githubLogin: authority.githubLogin,
-            aurotroneIdAccountIds: authority.aurotroneIdAccountIds,
+            maxIdAccountIds: authority.maxIdAccountIds,
           },
         }
       : {}),
@@ -404,13 +404,13 @@ async function prepareHttpProfile(
 
 export function resolveHttpProfile(
   profileId: string,
-  cfg?: AurotroneConfig,
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal,
+  cfg?: MaxConfig,
+  maxIdPrincipal?: MaxIdTunnelPrincipal,
 ) {
   const profile = captureResidentUserProfileAccess(profileId).assertCurrent();
   const display = projectUserProfileDisplay(profile);
   const operatorRolePolicy = cfg
-    ? aurotroneIdSubjectRolePolicy(aurotroneIdPrincipal, () =>
+    ? maxIdSubjectRolePolicy(maxIdPrincipal, () =>
         resolveOperatorRolePolicyForAssignment(
           profile.id,
           profile.role ?? null,
@@ -421,8 +421,8 @@ export function resolveHttpProfile(
       )
     : undefined;
   const operatorAccessAuthority =
-    cfg && aurotroneIdPrincipal?.kind !== "owner"
-      ? resolveGatewayOperatorAccessAuthority(profileId, cfg, { aurotroneIdPrincipal })
+    cfg && maxIdPrincipal?.kind !== "owner"
+      ? resolveGatewayOperatorAccessAuthority(profileId, cfg, { maxIdPrincipal })
       : undefined;
   return projectHttpProfile(
     display,

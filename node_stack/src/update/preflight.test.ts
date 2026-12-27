@@ -7,10 +7,10 @@ import * as runtimePaths from "../daemon/runtime-paths.js";
 import * as serviceAccounts from "../daemon/systemd-service-account-command.js";
 import * as processExec from "../process/exec.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/aurotrone-schema-versions.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../state/max-schema-versions.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { preflight } from "./preflight.js";
 
 afterEach(() => {
@@ -19,18 +19,18 @@ afterEach(() => {
 });
 
 it.each([
-  { install: "npm-global/aurotrone", nixMode: undefined, managed: false },
-  { install: "npm-global/aurotrone", nixMode: "1", managed: true },
-  { install: "nix/store/abc-aurotrone", nixMode: undefined, managed: true },
+  { install: "npm-global/max", nixMode: undefined, managed: false },
+  { install: "npm-global/max", nixMode: "1", managed: true },
+  { install: "nix/store/abc-max", nixMode: undefined, managed: true },
 ])("checks Nix ownership in a Nix shell: $install $nixMode", async ({ install, ...nix }) => {
-  await withAurotroneTestState({ label: "update-preflight-nix" }, async ({ root }) => {
+  await withMaxTestState({ label: "update-preflight-nix" }, async ({ root }) => {
     const runningRoot = path.join(root, install);
     await fs.mkdir(runningRoot, { recursive: true });
     const result = await preflight({
       runningRoot,
       prefix: root,
-      target: { kind: "package", spec: "aurotrone@1", version: "1" },
-      env: { ...process.env, IN_NIX_SHELL: "impure", AUROTRONE_NIX_MODE: nix.nixMode },
+      target: { kind: "package", spec: "max@1", version: "1" },
+      env: { ...process.env, IN_NIX_SHELL: "impure", MAX_NIX_MODE: nix.nixMode },
       statfs: async () => ({ bavail: 2_000_000_000, bsize: 1 }),
     });
     expect(result).toMatchObject(nix.managed ? { ok: false, reason: "nix-install" } : { ok: true });
@@ -40,7 +40,7 @@ it.each([
 it.each(["supported", "unsupported"] as const)(
   "checks Bun capabilities (%s), not the target's Node engine",
   async (status) => {
-    await withAurotroneTestState({ label: "update-preflight-bun" }, async (state) => {
+    await withMaxTestState({ label: "update-preflight-bun" }, async (state) => {
       vi.spyOn(runtimePaths, "resolveBunRuntimeInfo").mockResolvedValue({
         status,
         version: "1.4.5",
@@ -52,7 +52,7 @@ it.each(["supported", "unsupported"] as const)(
         runningRoot: state.root,
         target: {
           kind: "package",
-          spec: "aurotrone@2026.11.21",
+          spec: "max@2026.11.21",
           version: "2026.11.21",
           engines: { node: ">=999" },
         },
@@ -71,7 +71,7 @@ it.each(["supported", "unsupported"] as const)(
 );
 
 it("accepts a package without a known Node requirement, with no npm lookup", async () => {
-  await withAurotroneTestState({ label: "update-preflight-engines" }, async (state) => {
+  await withMaxTestState({ label: "update-preflight-engines" }, async (state) => {
     const run = vi.spyOn(processExec, "runCommandWithTimeout").mockResolvedValue({
       code: 0,
       stdout: "v26.1.0",
@@ -82,7 +82,7 @@ it("accepts a package without a known Node requirement, with no npm lookup", asy
     });
     const result = await preflight({
       runningRoot: state.root,
-      target: { kind: "package", spec: "aurotrone@2026.11.21", version: "2026.11.21" },
+      target: { kind: "package", spec: "max@2026.11.21", version: "2026.11.21" },
       prefix: state.root,
       node: path.join(state.root, "node"),
       statfs: async () => ({ bavail: 2_000_000_000, bsize: 1 }),
@@ -93,10 +93,10 @@ it("accepts a package without a known Node requirement, with no npm lookup", asy
 });
 
 it("names the Node check, not the install folder, when the service's Node cannot start", async () => {
-  await withAurotroneTestState({ label: "update-preflight-node" }, async (state) => {
+  await withMaxTestState({ label: "update-preflight-node" }, async (state) => {
     const result = await preflight({
       runningRoot: state.root,
-      target: { kind: "package", spec: "aurotrone@2026.11.21", version: "2026.11.21" },
+      target: { kind: "package", spec: "max@2026.11.21", version: "2026.11.21" },
       prefix: state.root,
       node: path.join(state.root, "removed-node"),
       statfs: async () => ({ bavail: 2_000_000_000, bsize: 1 }),
@@ -119,7 +119,7 @@ it.each<{
   windows?: boolean;
   advice:
     | "chown"
-    | "aurotrone"
+    | "max"
     | "uid 2000"
     | "sudo"
     | "permissions"
@@ -129,8 +129,8 @@ it.each<{
 }>([
   { label: "root-owned home prefix", owner: 0, advice: "chown" },
   { label: "EPERM home prefix", owner: 0, code: "EPERM", advice: "chown" },
-  { label: "service-owned system prefix", owner: 2000, outside: true, advice: "aurotrone" },
-  { label: "service-owned home prefix", owner: 2000, advice: "aurotrone" },
+  { label: "service-owned system prefix", owner: 2000, outside: true, advice: "max" },
+  { label: "service-owned home prefix", owner: 2000, advice: "max" },
   {
     label: "unknown service account",
     owner: 2000,
@@ -151,7 +151,7 @@ it.each<{
   { label: "untraversable prefix", owner: 0, inaccessible: true, advice: "original" },
   { label: "Windows system prefix", owner: 0, outside: true, windows: true, advice: "generic" },
 ])("reports safe ownership guidance: $label", async (test) => {
-  await withAurotroneTestState({ label: "update-preflight-owner" }, async (state) => {
+  await withMaxTestState({ label: "update-preflight-owner" }, async (state) => {
     const home = state.home;
     const directory = path.join(test.outside ? state.root : home, "user's install");
     await fs.mkdir(directory);
@@ -188,7 +188,7 @@ it.each<{
     if (test.unknown) {
       lookup.mockRejectedValue(new Error("no account"));
     } else {
-      lookup.mockResolvedValue("aurotrone");
+      lookup.mockResolvedValue("max");
     }
     const access = fs.access.bind(fs);
     const error = Object.assign(new Error("permission denied"), { code: test.code ?? "EACCES" });
@@ -204,14 +204,14 @@ it.each<{
     vi.stubGlobal("process", { ...process, platform: test.windows ? "win32" : "linux" });
     const result = await preflight({
       runningRoot: state.root,
-      target: { kind: "package", spec: "aurotrone@2026.11.21", version: "2026.11.21" },
+      target: { kind: "package", spec: "max@2026.11.21", version: "2026.11.21" },
       prefix,
     });
     const messages = {
       chown: `Files in '${resolved}' are not writable by domain\\update user. Fix ownership with: sudo chown -R 'domain\\update user' '${resolved.replaceAll("'", `'"'"'`)}'. Then retry the update.`,
-      aurotrone: `'${resolved}' is owned by aurotrone; update as that user, or run sudo aurotrone update.`,
-      "uid 2000": `'${resolved}' is owned by uid 2000; update as that user, or run sudo aurotrone update.`,
-      sudo: `The installation at '${resolved}' is owned by root. Run: sudo aurotrone update`,
+      max: `'${resolved}' is owned by max; update as that user, or run sudo max update.`,
+      "uid 2000": `'${resolved}' is owned by uid 2000; update as that user, or run sudo max update.`,
+      sudo: `The installation at '${resolved}' is owned by root. Run: sudo max update`,
       permissions: `'${resolved}' is owned by you but not writable; check its permissions or read-only filesystem.`,
       readonly: `'${resolved}' is on a read-only filesystem.`,
       generic: `'${resolved}' is not writable; check its permissions or read-only filesystem.`,
@@ -232,13 +232,13 @@ it.each([
   '{"agents":{"defaults":{"heartbeat":{"every":"30m"}}}}',
   '{"tools":{"web":{"x_search":{}}}}',
 ])("admits supported legacy config %s for Doctor to migrate", async (raw) => {
-  await withAurotroneTestState({ label: "legacy-config" }, async ({ root, env, configPath }) => {
+  await withMaxTestState({ label: "legacy-config" }, async ({ root, env, configPath }) => {
     await fs.writeFile(configPath, raw);
     const schemaVersions = {
-      state: AUROTRONE_STATE_SCHEMA_VERSION,
-      agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+      state: MAX_STATE_SCHEMA_VERSION,
+      agent: MAX_AGENT_SCHEMA_VERSION,
     };
-    const target = { kind: "package" as const, spec: "aurotrone@1", version: "1", schemaVersions };
+    const target = { kind: "package" as const, spec: "max@1", version: "1", schemaVersions };
     const statfs = async () => ({ bavail: 2_000_000_000, bsize: 1 });
     const result = await preflight({ runningRoot: root, target, prefix: root, env, statfs });
     expect(result).toEqual({ ok: true });
@@ -254,10 +254,10 @@ it.each([
   ],
   ["config-read-failed", "configuration could not be read", null],
 ])("preserves %s during schema preflight", async (reason, detail, raw) => {
-  await withAurotroneTestState({ label: reason }, async ({ root, env, configPath }) => {
+  await withMaxTestState({ label: reason }, async ({ root, env, configPath }) => {
     await (raw ? fs.writeFile(configPath, raw) : fs.mkdir(configPath));
     const schemaVersions = { state: 1, agent: 1 };
-    const target = { kind: "package" as const, spec: "aurotrone@1", version: "1", schemaVersions };
+    const target = { kind: "package" as const, spec: "max@1", version: "1", schemaVersions };
     const result = await preflight({ runningRoot: root, target, prefix: root, env });
     expect(result).toMatchObject({ ok: false, reason, message: expect.stringContaining(detail) });
   });

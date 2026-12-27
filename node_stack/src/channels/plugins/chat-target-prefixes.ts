@@ -1,9 +1,9 @@
-import { parseStrictInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictInteger } from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveAllowlistMatchByCandidates } from "../allowlist-match.js";
 
 export type ServicePrefix<TService extends string> = { prefix: string; service: TService };

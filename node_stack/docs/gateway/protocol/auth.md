@@ -48,7 +48,7 @@ Owner page: [Gateway authentication](/gateway/authentication) — auth modes, to
   reads, not browser administration or standalone file access. Use the returned
   personal device credential for the browser's approved permissions. Paired native
   apps signed in through a trusted proxy use this credential to load plugin icons.
-  The `x-aurotrone-scopes` header can narrow ambient reads but cannot expand them.
+  The `x-max-scopes` header can narrow ambient reads but cannot expand them.
   Direct trusted-proxy HTTP APIs retain their documented scope-header contract.
 - `hello-ok.auth.scopes` is the current socket's live authority and matches the
   scopes enforced by RPC dispatch.
@@ -165,7 +165,7 @@ Owner page: [Gateway pairing](/gateway/pairing) — the approval flow, device re
   client metadata must authorize that connection; a consumed request alone does
   not grant access.
 - Pairing auto-approval is centered on direct local loopback connects.
-- Aurotrone also has a narrow backend/container-local self-connect path for
+- Max also has a narrow backend/container-local self-connect path for
   trusted shared-secret helper flows.
 - Same-host tailnet or LAN connects are still treated as remote for pairing
   and require approval.
@@ -175,7 +175,7 @@ Owner page: [Gateway pairing](/gateway/pairing) — the approval flow, device re
   - direct-loopback `gateway-client` backend RPCs on the reserved internal
     helper path.
 - Omitting device identity has scope consequences. When a device-less
-  operator connection is allowed through an explicit trust path, Aurotrone
+  operator connection is allowed through an explicit trust path, Max
   still clears self-declared scopes to an empty set unless that path has a
   named scope-preservation exception. Scope-gated methods then fail with
   `missing scope`.

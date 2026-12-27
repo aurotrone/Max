@@ -4,7 +4,7 @@ import {
   fileStoreSync,
   type FileStore,
   type FileStoreSync,
-} from "@aurotrone/fs-safe/store";
+} from "@max/fs-safe/store";
 import { readExistingStateRootMode, tightenPrivateDirRootSync } from "./private-dir-mode.js";
 
 const PRIVATE_STORE_DIR_MODE = 0o700;

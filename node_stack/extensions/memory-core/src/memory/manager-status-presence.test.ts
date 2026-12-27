@@ -1,11 +1,11 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
 import {
   openNodeSqliteDatabase,
   readSqliteDatabaseWriteTokenForPath,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { inspectMemoryIndexPresenceInWorker } from "./manager-status-presence.js";
 

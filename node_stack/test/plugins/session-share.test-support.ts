@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import type {
   SessionCatalogSession,
   SessionCatalogTranscriptItem,
-} from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
 import sessionSharePlugin from "../../extensions/session-share/index.js";
 import { createPluginRecord } from "../../src/plugins/loader-records.js";
 import { createRuntimeTestRegistry } from "../../src/plugins/registry-runtime.test-helpers.js";
@@ -16,8 +16,8 @@ type TranscriptPage = {
   nextCursor?: string;
 };
 
-export function commandFixture(groups: string[] = ["Team"], agents?: AurotroneConfig["agents"]) {
-  const config: AurotroneConfig = {
+export function commandFixture(groups: string[] = ["Team"], agents?: MaxConfig["agents"]) {
+  const config: MaxConfig = {
     agents,
     plugins: { entries: { "session-share": { enabled: true, config: { share: { groups } } } } },
   };
@@ -37,8 +37,8 @@ export function commandFixture(groups: string[] = ["Team"], agents?: AurotroneCo
   );
   sessionSharePlugin.register(api);
   const commands = registry.registry.nodeHostCommands.map((entry) => entry.command);
-  const list = commands.find((command) => command.command === "aurotrone.sessions.list.v1")!;
-  const read = commands.find((command) => command.command === "aurotrone.sessions.read.v1")!;
+  const list = commands.find((command) => command.command === "max.sessions.list.v1")!;
+  const read = commands.find((command) => command.command === "max.sessions.read.v1")!;
   return {
     config,
     runtime,
@@ -50,13 +50,13 @@ export function commandFixture(groups: string[] = ["Team"], agents?: AurotroneCo
     listForProfile: async (params: Record<string, unknown>) =>
       JSON.parse(
         await commands
-          .find((command) => command.command === "aurotrone.sessions.catalog.list.v1")!
+          .find((command) => command.command === "max.sessions.catalog.list.v1")!
           .handle(JSON.stringify(params)),
       ) as SessionPage,
     readForProfile: async (threadId: string, params: Record<string, unknown>) =>
       JSON.parse(
         await commands
-          .find((command) => command.command === "aurotrone.sessions.catalog.read.v1")!
+          .find((command) => command.command === "max.sessions.catalog.read.v1")!
           .handle(JSON.stringify({ threadId, ...params })),
       ) as TranscriptPage,
     list: async (params: Record<string, unknown> = {}) =>

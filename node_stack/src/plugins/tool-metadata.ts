@@ -13,7 +13,7 @@ export type PluginToolMcpMeta = {
   safeServerName: string;
   toolName: string;
   operation: "tool" | "resources_list" | "resources_read" | "prompts_list" | "prompts_get";
-  excludedFromAurotroneCatalog?: true;
+  excludedFromMaxCatalog?: true;
   deniedBySession?: true;
   closedWorld?: true;
   instructions?: string;
@@ -53,7 +53,7 @@ export function getPluginToolMeta(tool: Pick<AnyAgentTool, "name">): PluginToolM
 }
 
 export function classifyAgentToolSource(tool: object): {
-  source: "aurotrone" | "mcp";
+  source: "max" | "mcp";
   sourceName: string;
   mcp?: PluginToolMcpMeta;
 } {
@@ -66,7 +66,7 @@ export function classifyAgentToolSource(tool: object): {
   if (pluginId === "bundle-mcp") {
     return { source: "mcp", sourceName: pluginId };
   }
-  return { source: "aurotrone", sourceName: pluginId || "core" };
+  return { source: "max", sourceName: pluginId || "core" };
 }
 
 export function copyPluginToolMeta(source: AnyAgentTool, target: AnyAgentTool): void {

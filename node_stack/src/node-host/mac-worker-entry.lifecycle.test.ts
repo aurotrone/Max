@@ -4,7 +4,7 @@ import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 const fixture = vi.hoisted(() => ({
   bootstrap: vi.fn<() => Promise<void>>(),
@@ -16,9 +16,9 @@ vi.mock("../cli/command-execution-startup.js", () => ({
 vi.mock("./worker.js", () => ({ runNodeHostWorker: fixture.worker }));
 vi.mock("../cli/dotenv.js", () => ({ loadCliDotEnv: () => {} }));
 vi.mock("../infra/runtime-guard.js", () => ({ assertSupportedRuntime: async () => {} }));
-vi.mock("../infra/aurotrone-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-exec-env.js")>()),
-  ensureAurotroneExecMarkerOnProcess: () => {},
+vi.mock("../infra/max-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-exec-env.js")>()),
+  ensureMaxExecMarkerOnProcess: () => {},
 }));
 vi.mock("../infra/warning-filter.js", () => ({ installProcessWarningFilter: () => {} }));
 vi.mock("../logging.js", () => ({ enableConsoleCapture: () => {} }));
@@ -102,11 +102,11 @@ it.each([
 it.each([true, false])(
   "resolves the PostgreSQL policy store before serving (DSN present: %s)",
   async (available) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "mac-worker-policy-store",
         env: {
-          AUROTRONE_TEST_WORKER_DSN: available ? "postgresql://127.0.0.1:1/policy" : undefined,
+          MAX_TEST_WORKER_DSN: available ? "postgresql://127.0.0.1:1/policy" : undefined,
         },
       },
       async (state) => {
@@ -114,7 +114,7 @@ it.each([true, false])(
           database: {
             engine: "postgres",
             postgres: {
-              connection: { source: "env", provider: "default", id: "AUROTRONE_TEST_WORKER_DSN" },
+              connection: { source: "env", provider: "default", id: "MAX_TEST_WORKER_DSN" },
               schemaPrefix: "worker_policy",
             },
           },

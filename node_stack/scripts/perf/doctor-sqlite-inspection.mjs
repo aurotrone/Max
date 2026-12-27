@@ -21,20 +21,20 @@ if (values.child) {
   if (
     !fixtureRoot ||
     !process.env.HOME?.startsWith(`${fixtureRoot}${path.sep}`) ||
-    !process.env.AUROTRONE_STATE_DIR?.startsWith(`${fixtureRoot}${path.sep}`)
+    !process.env.MAX_STATE_DIR?.startsWith(`${fixtureRoot}${path.sep}`)
   ) {
     throw new Error("Child mode requires controller-owned isolated state");
   }
   await import(source("scripts/tsx.mjs"));
   if (values.child === "seed") {
-    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import(
-      source("src/state/aurotrone-state-db.ts")
+    const { openMaxStateDatabase, closeMaxStateDatabaseAsync } = await import(
+      source("src/state/max-state-db.ts")
     );
-    const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } = await import(
-      source("src/state/aurotrone-agent-db.ts")
+    const { closeMaxAgentDatabasesAsync, openMaxAgentDatabase } = await import(
+      source("src/state/max-agent-db.ts")
     );
-    const shared = openAurotroneStateDatabase();
-    const agent = openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = openMaxStateDatabase();
+    const agent = openMaxAgentDatabase({ agentId: "main" });
     for (const database of [shared, agent]) {
       database.db.exec(
         "CREATE TABLE benchmark_payload (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)",
@@ -48,8 +48,8 @@ if (values.child) {
       }
       database.db.exec("COMMIT");
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   } else {
     const { installDatabaseProcessRole } = await import(
       source("src/infra/database-engine/admission-scope.ts")
@@ -61,7 +61,7 @@ if (values.child) {
     await runCliWithExitFinalization({
       run: () =>
         withCliProcessScope(() =>
-          runCli([process.execPath, path.join(repo, "aurotrone.mjs"), "doctor", "--lint", "--json"]),
+          runCli([process.execPath, path.join(repo, "max.mjs"), "doctor", "--lint", "--json"]),
         ),
       onError(error) {
         console.error(error);
@@ -84,7 +84,7 @@ if (values.child) {
     PATH: process.env.PATH,
     LANG: "en_US.UTF-8",
     HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
+    MAX_STATE_DIR: path.join(root, "state"),
     XDG_CACHE_HOME: path.join(root, "cache"),
     TMPDIR: path.join(root, "tmp"),
     NODE_DISABLE_COMPILE_CACHE: "1",
@@ -95,7 +95,7 @@ if (values.child) {
   }
   fs.mkdirSync(path.join(root, "workspace"));
   fs.writeFileSync(
-    path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json"),
+    path.join(env.MAX_STATE_DIR, "max.json"),
     JSON.stringify({
       agents: {
         defaults: { model: { primary: "openai/gpt-5.6-sol" } },

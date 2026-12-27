@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.js";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
-import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../infra/tmp-max-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import {
   captureManagedUpdateLeaseDatabaseIdentity,
@@ -15,9 +15,9 @@ import type * as DoctorContractRegistry from "../plugins/doctor-contract-registr
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { initializePublishedConfigRuntimeEnv, prepareConfigRuntimeEnv } from "./config-env-vars.js";
@@ -50,7 +50,7 @@ import { createSnapshot } from "./mutate.test-support.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { createProviderConfigFixture } from "./runtime-snapshot.test-fixtures.js";
 import type { AgentModelEntryConfig, AgentModelPolicyConfig } from "./types.agent-defaults.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.max.js";
 import { withConfigWriteLock } from "./write-lock.js";
 
 const CONFIG_CLOBBER_SNAPSHOT_LIMIT = 32;
@@ -75,7 +75,7 @@ vi.mock("../plugins/discovery.js", async (importOriginal) => {
   const discovery = { candidates: [], diagnostics: [] };
   return {
     ...actual,
-    discoverAurotronePlugins: () => discovery,
+    discoverMaxPlugins: () => discovery,
   };
 });
 
@@ -123,7 +123,7 @@ function createConfigIO(options: ConfigIoOptions = {}) {
   });
 }
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-io-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-config-io-" });
 const workers = createConfigIoWorkerFixture();
 const silentLogger = {
   warn: () => {},
@@ -134,7 +134,7 @@ const cleanups: Array<() => void> = [];
 
 beforeAll(async () => {
   await suiteRootTracker.setup();
-  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
     await suiteRootTracker.make("coordinator"),
   );
   await workers.setup(await suiteRootTracker.make("workers"));
@@ -149,7 +149,7 @@ afterEach(async () => {
     cleanup();
   }
   setRefreshHandler(null);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetConfigRuntimeState();
   loadRegistry.mockReturnValue({ diagnostics: [], plugins: [] });
   prepareWrite.mockReset();
@@ -160,9 +160,9 @@ afterEach(async () => {
 
 afterAll(async () => {
   await workers.close();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
-  vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
+  vi.mocked(tmpDirOwner.resolvePreferredMaxTmpDir).mockRestore();
   await suiteRootTracker.cleanup();
 });
 
@@ -179,14 +179,14 @@ const expectConfigWriteRejected = (promise: Promise<unknown>) =>
 const warnMessages = (warn: ReturnType<typeof vi.fn>): string[] =>
   warn.mock.calls.map(([message]) => String(message));
 
-const homePath = (home: string, fileName = "aurotrone.json") =>
-  path.join(home, ".aurotrone", fileName);
+const homePath = (home: string, fileName = "max.json") =>
+  path.join(home, ".max", fileName);
 const readRaw = (file: string) => fs.readFile(file, "utf8");
 const expectRaw = (file: string, raw: string) => expect(readRaw(file)).resolves.toBe(raw);
 
 const formatConfig = (config: unknown) => `${JSON.stringify(config, null, 2)}\n`;
-const gatewayAt = (port: number): AurotroneConfig => ({ gateway: { mode: "local", port } });
-const gatewayToken = (token: string): AurotroneConfig => ({
+const gatewayAt = (port: number): MaxConfig => ({ gateway: { mode: "local", port } });
+const gatewayToken = (token: string): MaxConfig => ({
   gateway: { mode: "local", auth: { mode: "token", token } },
 });
 const pluginEntries = <T>(entries: T) => ({ plugins: { entries } });
@@ -196,7 +196,7 @@ const agentDefaults = <T>(defaults: T) => ({ agents: { defaults } });
 it.each(["changed-input", "revoked-requester"] as const)(
   "refuses Doctor promotion at the native writer (%s)",
   inHome(async (home, failure) => {
-    const original: AurotroneConfig = {
+    const original: MaxConfig = {
       gateway: { mode: "local" },
       tools: { profile: "coding" },
     };
@@ -245,7 +245,7 @@ it.each(["changed-input", "revoked-requester"] as const)(
 itWithHome(
   "captures committed Doctor keys including writer metadata without config values",
   async (home) => {
-    const original: AurotroneConfig = {
+    const original: MaxConfig = {
       meta: { lastTouchedVersion: "2026.9.3", migrations: { modelPolicyAllowlist: true } },
       gateway: { mode: "local" },
       tools: { profile: "coding" },
@@ -302,8 +302,8 @@ itWithHome(
   },
 );
 
-const readConfig = async (configPath: string): Promise<AurotroneConfig> =>
-  JSON.parse(await readRaw(configPath)) as AurotroneConfig;
+const readConfig = async (configPath: string): Promise<MaxConfig> =>
+  JSON.parse(await readRaw(configPath)) as MaxConfig;
 
 const writeConfigJson = async (configPath: string, config: unknown) => {
   await fs.writeFile(configPath, formatConfig(config), "utf-8");
@@ -338,7 +338,7 @@ function itWithHome(name: string, testCase: (home: string) => Promise<void>) {
 
 const fastIO = (home: string, { env, ...options }: ConfigIoOptions = {}) =>
   homeIO(home, {
-    env: { AUROTRONE_TEST_FAST: "1", ...env },
+    env: { MAX_TEST_FAST: "1", ...env },
     ...options,
   });
 
@@ -353,7 +353,7 @@ function inHome<T extends unknown[]>(run: (home: string, ...args: T) => Promise<
 
 const expectWriteError = (
   io: Pick<ReturnType<typeof createConfigIO>, "writeConfigFile">,
-  config: AurotroneConfig,
+  config: MaxConfig,
   message?: string | RegExp | Error,
   options?: ConfigWriteOptions,
 ) => expect(io.writeConfigFile(config, options)).rejects.toThrow(message);
@@ -368,7 +368,7 @@ const withActiveConfig = <T>(
   configPath: string,
   run: () => Promise<T>,
   env: NodeJS.ProcessEnv = {},
-) => withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath, ...env }, run);
+) => withEnvAsync({ MAX_CONFIG_PATH: configPath, ...env }, run);
 
 const auditRecords = (home: string, env: NodeJS.ProcessEnv) =>
   listConfigAuditRecordsForTests({ env, homedir: () => home });
@@ -377,7 +377,7 @@ const listen = (...args: Parameters<typeof registerConfigWriteListener>) => {
   cleanups.push(registerConfigWriteListener(...args));
 };
 
-const sizeDropConfig = (version: string): AurotroneConfig => ({
+const sizeDropConfig = (version: string): MaxConfig => ({
   meta: { lastTouchedVersion: version },
   gateway: { mode: "local" },
   channels: {
@@ -424,7 +424,7 @@ it.each(policyCases)(
     }
     const io = fastIO(home, { configPath });
     const before = await readSnapshot(io, true);
-    const policyFor = (cfg: AurotroneConfig) =>
+    const policyFor = (cfg: MaxConfig) =>
       createModelVisibilityPolicy({
         cfg,
         catalog: [],
@@ -485,10 +485,10 @@ it.each([
 
 for (const [mode, message] of [
   [
-    "AUROTRONE_NIX_MODE",
-    "Agent-first Nix setup: https://github.com/aurotrone/nix-aurotrone#quick-start",
+    "MAX_NIX_MODE",
+    "Agent-first Nix setup: https://github.com/max/nix-max#quick-start",
   ],
-  ["AUROTRONE_CONFIG_READONLY", "Config is externally managed (`AUROTRONE_CONFIG_READONLY=1`)"],
+  ["MAX_CONFIG_READONLY", "Config is externally managed (`MAX_CONFIG_READONLY=1`)"],
 ] as const) {
   itWithHome(`refuses direct config writes in ${mode} without changing the file`, async (home) => {
     const { configPath, raw: initialRaw } = await seed(home, {
@@ -513,14 +513,14 @@ registerConfigWriteWarningTests({
   writeConfigFixture: seed,
 });
 
-itWithHome("isolates writes under AUROTRONE_STATE_DIR", async (home) => {
+itWithHome("isolates writes under MAX_STATE_DIR", async (home) => {
   const { configPath: liveConfigPath } = await seed(home, gatewayAt(18789));
   const overrideDir = path.join(home, "isolated-state");
-  const env = { AUROTRONE_STATE_DIR: overrideDir };
+  const env = { MAX_STATE_DIR: overrideDir };
   const io = homeIO(home, {
     env,
   });
-  expect(io.configPath).toBe(path.join(overrideDir, "aurotrone.json"));
+  expect(io.configPath).toBe(path.join(overrideDir, "max.json"));
   await io.writeConfigFile({
     agents: { entries: { main: {} } },
     gateway: { mode: "local" },
@@ -528,7 +528,7 @@ itWithHome("isolates writes under AUROTRONE_STATE_DIR", async (home) => {
   });
   const livePersisted = await readConfig(liveConfigPath);
   expect(livePersisted.gateway).toEqual({ mode: "local", port: 18789 });
-  const overridePersisted = await readConfig(path.join(overrideDir, "aurotrone.json"));
+  const overridePersisted = await readConfig(path.join(overrideDir, "max.json"));
   expect(overridePersisted.session?.store).toBe(path.join(overrideDir, "sessions.json"));
 });
 
@@ -542,7 +542,7 @@ itWithHome("omits prototype-only config keys", async (home) => {
     Object.create({ commands: { restart: true } }) as Record<string, unknown>,
     gatewayAt(19001),
   );
-  await io.writeConfigFile(nextConfig as AurotroneConfig);
+  await io.writeConfigFile(nextConfig as MaxConfig);
   const persisted = await readConfig(configPath);
   expect(persisted.gateway).toEqual({ mode: "local", port: 19001 });
   expect(Object.hasOwn(persisted, "commands")).toBe(false);
@@ -551,13 +551,13 @@ itWithHome("omits prototype-only config keys", async (home) => {
 const writeAuditCases = [
   {
     name: "logs missing-meta anomalies on request",
-    env: { AUROTRONE_TEST_CONFIG_WRITE_LOG: "1" },
+    env: { MAX_TEST_CONFIG_WRITE_LOG: "1" },
     logPrefix: "Config write anomaly:",
     expectedWarnings: ["Config write anomaly:", "missing-meta-before-write"],
   },
   {
     name: "honors skipOutputLogs for overwrite audits",
-    env: { VITEST: "true", AUROTRONE_TEST_CONFIG_WRITE_LOG: "1" },
+    env: { VITEST: "true", MAX_TEST_CONFIG_WRITE_LOG: "1" },
     logPrefix: "Config overwrite:",
     skipOutputLogs: true,
   },
@@ -588,7 +588,7 @@ for (const auditCase of writeAuditCases) {
   });
 }
 
-for (const mode of ["AUROTRONE_CONFIG_READONLY", "AUROTRONE_NIX_MODE"]) {
+for (const mode of ["MAX_CONFIG_READONLY", "MAX_NIX_MODE"]) {
   itWithHome(mode + " preserves prefixed config without recovery snapshots", async (home) => {
     const originalRaw = "status output\n" + formatConfig({ gateway: { mode: "local" } });
     const { configPath } = await seedRaw(home, originalRaw);
@@ -768,7 +768,7 @@ itWithHome("caps prefix-recovery snapshots in repair loops", async (home) => {
 it.each(["success", "EEXIST"] as const)(
   "reports the rejected payload save outcome accurately: %s",
   inHome(async (home, outcome) => {
-    const original = { gateway: { mode: "local" } } satisfies AurotroneConfig;
+    const original = { gateway: { mode: "local" } } satisfies MaxConfig;
     const { configPath, raw: originalRaw } = await seed(home, original);
     const previousPayload = "previous rejected payload\n";
     const warn = vi.fn();
@@ -918,7 +918,7 @@ itWithHome("retains read-time env after resolution fails", async (home) => {
   await seed(home, {
     gateway: {
       mode: "local",
-      auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" },
+      auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" },
     },
     channels: { "test-plugin-channel": { enabled: true } },
   });
@@ -926,11 +926,11 @@ itWithHome("retains read-time env after resolution fails", async (home) => {
     throw new Error("plugin metadata failed");
   });
   const io = fastIO(home, {
-    env: { AUROTRONE_GATEWAY_TOKEN: "gateway-token-at-read" },
+    env: { MAX_GATEWAY_TOKEN: "gateway-token-at-read" },
   });
   const result = await io.readConfigFileSnapshotForWrite();
   expect(result.snapshot.valid).toBe(false);
-  expect(result.writeOptions.envSnapshotForRestore?.AUROTRONE_GATEWAY_TOKEN).toBe(
+  expect(result.writeOptions.envSnapshotForRestore?.MAX_GATEWAY_TOKEN).toBe(
     "gateway-token-at-read",
   );
 });
@@ -969,13 +969,13 @@ for (const phase of ["read", "write", "retry"] as const) {
     await fs.mkdir(path.dirname(firstConfigPath), { recursive: true });
     await fs.writeFile(firstConfigPath, raw, "utf8");
     await fs.writeFile(secondConfigPath, raw, "utf8");
-    const env = { AUROTRONE_CONFIG_PATH: firstConfigPath, AUROTRONE_TEST_FAST: "1" };
+    const env = { MAX_CONFIG_PATH: firstConfigPath, MAX_TEST_FAST: "1" };
     const io = homeIO(home, { env });
     const priorAudit = auditRecords(home, io.env);
     const callerGuard = vi.fn();
     let pending: Promise<unknown>;
     if (phase === "read") {
-      env.AUROTRONE_CONFIG_PATH = secondConfigPath;
+      env.MAX_CONFIG_PATH = secondConfigPath;
       pending = io.readConfigFileSnapshotForWrite();
     } else if (phase === "write") {
       pending = fastIO(home, { configPath: secondConfigPath }).writeConfigFile(gatewayAt(19002), {
@@ -988,7 +988,7 @@ for (const phase of ["read", "write", "retry"] as const) {
         writeOptions: {
           assertConfigPathForWrite: callerGuard,
           preCommitRuntimePreflight: async () => {
-            env.AUROTRONE_CONFIG_PATH = secondConfigPath;
+            env.MAX_CONFIG_PATH = secondConfigPath;
           },
         },
       });
@@ -1014,7 +1014,7 @@ itWithHome("does not redirect writes to expectedConfigPath", async (home) => {
   await withActiveConfig(
     activeConfigPath,
     () => writeConfigFile({ gateway: { mode: "remote" } }, { expectedConfigPath }),
-    { AUROTRONE_TEST_FAST: "1" },
+    { MAX_TEST_FAST: "1" },
   );
   const expectedConfig = await readConfig(expectedConfigPath);
   const activeConfig = await readConfig(activeConfigPath);
@@ -1026,7 +1026,7 @@ itWithHome("refuses partial writes over a root include", async (home) => {
   const { configPath, raw: originalRaw } = await seedRaw(
     home,
     `{\n  "$include": "./extra.json5",\n  "gateway": { "mode": "local" }\n}\n`,
-    { "extra.json5": formatConfig({ $schema: "https://aurotrone.ai/config-from-include.json" }) },
+    { "extra.json5": formatConfig({ $schema: "https://max.ai/config-from-include.json" }) },
   );
   await expect(fastIO(home).writeConfigFile(gatewayAt(18789))).rejects.toThrow(
     "Config write would flatten $include-owned config at <root>",
@@ -1112,7 +1112,7 @@ for (const explicit of [false, true]) {
     const snapshot = await io.readConfigFileSnapshot();
     expect(snapshot.exists).toBe(false);
     expect(snapshot.config.agents?.entries).toEqual({ main: {} });
-    let preflightConfig: AurotroneConfig | undefined;
+    let preflightConfig: MaxConfig | undefined;
     await io.writeConfigFile(
       explicit
         ? snapshot.config
@@ -1163,7 +1163,7 @@ itWithHome("forwards authorized roster removals", async (home) => {
         },
         { allowedAgentRosterRemovals: ["ops"], skipRuntimeSnapshotRefresh: true },
       ),
-    { AUROTRONE_TEST_FAST: "1" },
+    { MAX_TEST_FAST: "1" },
   );
   const persisted = await readConfig(configPath);
   expect(persisted.agents?.entries).toEqual({
@@ -1178,7 +1178,7 @@ for (const section of ["gateway", "plugins"] as const) {
       section === "gateway"
         ? {
             mode: "local",
-            auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" },
+            auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" },
             invalid: true,
           }
         : { $include: "./missing-entries.json5" };
@@ -1188,7 +1188,7 @@ for (const section of ["gateway", "plugins"] as const) {
       { [name]: included },
     );
     const io = fastIO(home, {
-      env: section === "gateway" ? { AUROTRONE_GATEWAY_TOKEN: "gateway-token-runtime" } : {},
+      env: section === "gateway" ? { MAX_GATEWAY_TOKEN: "gateway-token-runtime" } : {},
     });
     await readSnapshot(io, false);
     await expectWriteError(
@@ -1311,21 +1311,21 @@ const keyedIncludeCases: Array<{
     name: "multiple targets",
     tony: { $include: ["./tony-base.json5", "./tony-extra.json5"] },
     includeFiles: {
-      ".aurotrone/tony-base.json5": `{ workspace: "/w/tony" }\n`,
-      ".aurotrone/tony-extra.json5": `{ name: "Tony" }\n`,
+      ".max/tony-base.json5": `{ workspace: "/w/tony" }\n`,
+      ".max/tony-extra.json5": `{ name: "Tony" }\n`,
     },
   },
   {
     name: "root-authored override",
     tony: { $include: "./tony.json5", workspace: "/w/tony" },
-    includeFiles: { ".aurotrone/tony.json5": `{ name: "Tony" }\n` },
+    includeFiles: { ".max/tony.json5": `{ name: "Tony" }\n` },
   },
   {
     name: "delegation",
     tony: { $include: "./tony-delegate.json5" },
     includeFiles: {
-      ".aurotrone/tony-delegate.json5": `{ $include: "./tony.json5" }\n`,
-      ".aurotrone/tony.json5": `{ workspace: "/w/tony" }\n`,
+      ".max/tony-delegate.json5": `{ $include: "./tony.json5" }\n`,
+      ".max/tony.json5": `{ workspace: "/w/tony" }\n`,
     },
   },
   {
@@ -1346,7 +1346,7 @@ for (const { name, tony, includeFiles, external } of keyedIncludeCases) {
       await fs.writeFile(includePath, raw, "utf-8");
     }
     const io = fastIO(home, {
-      env: external ? { AUROTRONE_INCLUDE_ROOTS: path.join(home, "shared") } : undefined,
+      env: external ? { MAX_INCLUDE_ROOTS: path.join(home, "shared") } : undefined,
     });
     const snapshot = await readSnapshot(io, true);
     await expectWriteError(
@@ -1433,9 +1433,9 @@ itWithHome("repairs config without flattening nested entries", async (home) => {
       },
       channels: { "test-plugin-channel": { enabled: true } },
     },
-    { "main-agent.json5": { workspace: "${AUROTRONE_AGENT_WORKSPACE}" } },
+    { "main-agent.json5": { workspace: "${MAX_AGENT_WORKSPACE}" } },
   );
-  const io = fastIO(home, { env: { AUROTRONE_AGENT_WORKSPACE: "/resolved/agent-workspace" } });
+  const io = fastIO(home, { env: { MAX_AGENT_WORKSPACE: "/resolved/agent-workspace" } });
   await readSnapshot(io, false);
   await io.writeConfigFile(
     agentEntries({
@@ -1449,13 +1449,13 @@ itWithHome("repairs config without flattening nested entries", async (home) => {
     main: { $include: "./main-agent.json5" },
   });
   await expect(readRaw(includePath)).resolves.toContain(
-    '"workspace": "${AUROTRONE_AGENT_WORKSPACE}"',
+    '"workspace": "${MAX_AGENT_WORKSPACE}"',
   );
 });
 
 itWithHome("rereads managed writes after env transactions", async (home) => {
-  const envKey = "AUROTRONE_TEST_INTERLEAVED_WRITE_ENV";
-  const makeConfig = (value: string, token: string): AurotroneConfig => ({
+  const envKey = "MAX_TEST_INTERLEAVED_WRITE_ENV";
+  const makeConfig = (value: string, token: string): MaxConfig => ({
     env: { vars: { [envKey]: value } },
     gateway: { mode: "local", auth: { mode: "token", token } },
   });
@@ -1464,7 +1464,7 @@ itWithHome("rereads managed writes after env transactions", async (home) => {
   const configB = makeConfig("b", "a");
   const configC = makeConfig("c", "c");
   const { configPath } = await seed(home, authoredA);
-  let notifiedSource: AurotroneConfig | undefined;
+  let notifiedSource: MaxConfig | undefined;
   listen(
     (event) => {
       notifiedSource = event.sourceConfig;
@@ -1531,7 +1531,7 @@ it.each([null])(
   "rejects invalid full-replacement $schema %s without writing",
   inHome(async (home, value) => {
     const { configPath, raw } = await seed(home, {
-      $schema: "https://aurotrone.ai/config.json",
+      $schema: "https://max.ai/config.json",
       gateway: { mode: "local" },
       plugins: { enabled: false },
     });
@@ -1569,7 +1569,7 @@ it.each([
     const maximumPath = [...defaultsPath, "maxConcurrent"];
     const modelsPath = [...defaultsPath, "models"];
     const fallbacksPath = [...defaultsPath, "model", "fallbacks"];
-    const authored: AurotroneConfig = {
+    const authored: MaxConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       messages: { responsePrefix: prefix },
@@ -1653,7 +1653,7 @@ it.each([
         } else if (edit === "policy-unset") {
           writeOptions.unsetPaths = [[...defaultsPath, "modelPolicy"]];
         }
-        const edited = (config: AurotroneConfig): AurotroneConfig => {
+        const edited = (config: MaxConfig): MaxConfig => {
           const next = structuredClone(config);
           if (edit === "active-overlay") {
             setAt(next, temperaturePath, 0.7);
@@ -1690,8 +1690,8 @@ it.each([
       },
       {
         HOME: home,
-        AUROTRONE_HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+        MAX_HOME: home,
+        MAX_STATE_DIR: path.join(home, ".max"),
         INCLUDE_PREFIX: "[include]",
         INCLUDE_WORKSPACE: path.join(home, "workspace"),
         INCLUDE_NAME: "Included agent",
@@ -1734,7 +1734,7 @@ it.each([
         canonical,
       ]);
       setSnapshot(snapshot.runtimeConfig, snapshot.sourceConfig);
-      const renameModels = (config: AurotroneConfig): AurotroneConfig => ({
+      const renameModels = (config: MaxConfig): MaxConfig => ({
         ...config,
         agents: { ...config.agents, defaults: { models: { [canonical]: canonicalEntry } } },
       });
@@ -1749,7 +1749,7 @@ it.each([
               baseHash: snapshot.hash,
             });
       const persisted = await readConfig(configPath);
-      const savedAgents: AurotroneConfig["agents"] =
+      const savedAgents: MaxConfig["agents"] =
         layout === "root" ? persisted.agents : JSON.parse(await readRaw(agentsPath));
       for (const models of [
         savedAgents?.defaults?.models,
@@ -1772,7 +1772,7 @@ it.each([
   "preserves $pluginEntry plugin source through two $caller writes and runtime activation",
   inHome(async (home, { caller, pluginEntry }) => {
     loadRegistry.mockReturnValue(defaultedDemoPluginRegistry);
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       ...createProviderConfigFixture(),
       gateway: { mode: "local" },
       agents: { entries: { main: {} } },
@@ -1784,7 +1784,7 @@ it.each([
       },
       tools: { web: {} },
     };
-    const activateRuntime = (config: AurotroneConfig): AurotroneConfig => ({
+    const activateRuntime = (config: MaxConfig): MaxConfig => ({
       ...config,
       ...createProviderConfigFixture("synthetic-runtime-value"),
       plugins: {
@@ -1795,8 +1795,8 @@ it.each([
         },
       },
     });
-    const observedSources: AurotroneConfig[] = [];
-    const expectedSources: AurotroneConfig[] = [];
+    const observedSources: MaxConfig[] = [];
+    const expectedSources: MaxConfig[] = [];
     listen((event) => {
       observedSources.push(structuredClone(event.sourceConfig));
     });
@@ -1804,7 +1804,7 @@ it.each([
     await withActiveConfig(configPath, async () => {
       const io = homeIO(home, {
         configPath,
-        env: { AUROTRONE_CONFIG_PATH: configPath, VITEST: "true" },
+        env: { MAX_CONFIG_PATH: configPath, VITEST: "true" },
       });
       let prepared = await io.readConfigFileSnapshotForWrite();
       expect(prepared.snapshot.valid).toBe(true);
@@ -1817,7 +1817,7 @@ it.each([
       setSnapshot(runtimeConfig, prepared.snapshot.sourceConfig);
       for (const swarm of [{ enabled: false }, {}]) {
         const base = runtimeConfig;
-        const nextConfig: AurotroneConfig = {
+        const nextConfig: MaxConfig = {
           ...base,
           tools: { ...base.tools, swarm },
         };
@@ -1928,17 +1928,17 @@ it.each(["snapshot-runtime"] as const)(
       const prepared = await io.readConfigFileSnapshotForWrite();
       expect(prepared.snapshot.valid).toBe(true);
       expect(prepared.snapshot.sourceConfig.logging?.level).toBe("warn");
-      const activeSource: AurotroneConfig = {
+      const activeSource: MaxConfig = {
         ...prepared.snapshot.sourceConfig,
         logging: { ...prepared.snapshot.sourceConfig.logging, level: "debug" },
       };
-      const activeRuntime: AurotroneConfig = {
+      const activeRuntime: MaxConfig = {
         ...prepared.snapshot.config,
         logging: { ...prepared.snapshot.config.logging, level: "debug" },
       };
       setSnapshot(activeRuntime, activeSource);
       const base = prepared.snapshot.config;
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...base,
         logging: { ...base.logging, level: "debug" },
       };
@@ -1958,8 +1958,8 @@ it.each(["snapshot-runtime"] as const)(
 
 for (const failure of ["warnings", "missing-raw", "concurrent", "env"] as const) {
   itWithHome(`preserves rollback state after refresh failure: ${failure}`, async (home) => {
-    const envKey = "AUROTRONE_TEST_RUNTIME_ROLLBACK_ENV";
-    const initial: AurotroneConfig = {
+    const envKey = "MAX_TEST_RUNTIME_ROLLBACK_ENV";
+    const initial: MaxConfig = {
       ...gatewayAt(18789),
       ...(failure === "warnings"
         ? pluginEntries({ "google-antigravity-auth": { enabled: false } })
@@ -2002,7 +2002,7 @@ for (const failure of ["warnings", "missing-raw", "concurrent", "env"] as const)
                 }
               : fail,
         });
-        const next: AurotroneConfig = {
+        const next: MaxConfig = {
           ...gatewayAt(19001),
           ...(failure === "warnings"
             ? pluginEntries({ "google-gemini-cli-auth": { enabled: false } })
@@ -2097,7 +2097,7 @@ for (const writer of ["direct", "runtime"] as const) {
           }),
         ).rejects.toThrow("approval expired");
       },
-      { AUROTRONE_TEST_FAST: "1" },
+      { MAX_TEST_FAST: "1" },
     );
     expect(events).toEqual(["preflight", "backup", "commit"]);
     expect(await readRaw(configPath)).toBe(raw);
@@ -2237,7 +2237,7 @@ for (const { publication, layout } of [
               await assertWriteOutcome();
             }
           },
-          { AUROTRONE_STATE_DIR: path.dirname(configPath), AUROTRONE_TEST_FAST: "1" },
+          { MAX_STATE_DIR: path.dirname(configPath), MAX_TEST_FAST: "1" },
         );
       } finally {
         rename?.mockRestore();
@@ -2341,8 +2341,8 @@ itWithHome("uses injected fs to roll back ownership loss", async (home) => {
   const initialConfig = gatewayAt(18789);
   const { configPath, raw: initialRaw } = await seed(home, initialConfig);
   const env = {
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_TEST_FAST: "1",
+    MAX_CONFIG_PATH: configPath,
+    MAX_TEST_FAST: "1",
   };
   const readFile = fsNode.promises.readFile.bind(fsNode.promises);
   const rename = fsNode.renameSync;
@@ -2354,7 +2354,7 @@ itWithHome("uses injected fs to roll back ownership loss", async (home) => {
         rename(from, to);
         if (!committed && to === configPath) {
           committed = true;
-          env.AUROTRONE_CONFIG_PATH = otherConfigPath;
+          env.MAX_CONFIG_PATH = otherConfigPath;
         }
       },
     },
@@ -2433,7 +2433,7 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
       additionalProperties: false,
     }),
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     plugins: { entries: { "strict-plugin": { enabled: true } } },
   };
@@ -2444,7 +2444,7 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
       /Config validation failed/,
     );
     await expect(
-      writeConfigFile(agentEntries("not-array") as unknown as AurotroneConfig, {
+      writeConfigFile(agentEntries("not-array") as unknown as MaxConfig, {
         skipPluginValidation: true,
       }),
     ).rejects.toThrow(/Config validation failed/);
@@ -2453,15 +2453,15 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
 
 itWithHome("preserves tilde paths from runtime-shaped writes", async (home) => {
   const { configPath } = await seed(home, {
-    $schema: "https://aurotrone.ai/config.json",
-    logging: { file: "~/aurotrone-upgrade-survivor/gateway.jsonl" },
+    $schema: "https://max.ai/config.json",
+    logging: { file: "~/max-upgrade-survivor/gateway.jsonl" },
   });
   const io = fastIO(home);
   const snapshot = await io.readConfigFileSnapshot();
   await io.writeConfigFile(
     {
       logging: {
-        file: path.join(home, "aurotrone-upgrade-survivor", "gateway.jsonl"),
+        file: path.join(home, "max-upgrade-survivor", "gateway.jsonl"),
         level: "debug",
       },
     },
@@ -2469,8 +2469,8 @@ itWithHome("preserves tilde paths from runtime-shaped writes", async (home) => {
   );
   const persisted = await readConfig(configPath);
   expect(persisted).toMatchObject({
-    $schema: "https://aurotrone.ai/config.json",
-    logging: { file: "~/aurotrone-upgrade-survivor/gateway.jsonl", level: "debug" },
+    $schema: "https://max.ai/config.json",
+    logging: { file: "~/max-upgrade-survivor/gateway.jsonl", level: "debug" },
   });
 });
 
@@ -2531,7 +2531,7 @@ itWithHome("audits Doctor paths and snapshot fingerprints", async (home) => {
         skipOutputLogs: true,
         skipRuntimeSnapshotRefresh: true,
       }),
-    { AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"), AUROTRONE_TEST_FAST: "1" },
+    { MAX_STATE_DIR: path.join(home, ".max"), MAX_TEST_FAST: "1" },
   );
   const record = auditRecords(home, io.env)
     .filter((candidate) => candidate.event === "config.write")
@@ -2553,7 +2553,7 @@ itWithHome("audits Doctor paths and snapshot fingerprints", async (home) => {
   expect(record.changedPaths?.at(-1)).toBe("…+7 more");
   expect(record.changedPaths?.slice(0, 2)).toEqual(["env.vars.SETTING_00", "env.vars.SETTING_01"]);
   const slot = await readLatestConfigSnapshotAuditRecordAsync({
-    env: { AUROTRONE_TEST_FAST: "1" },
+    env: { MAX_TEST_FAST: "1" },
     homedir: () => home,
   });
   expect(slot).toMatchObject({ configPath, rawHash: result.persistedHash });
@@ -2603,6 +2603,6 @@ itWithHome("journals offline edits before replacing the slot", async (home) => {
         }),
       );
     },
-    { AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"), AUROTRONE_TEST_FAST: "1" },
+    { MAX_STATE_DIR: path.join(home, ".max"), MAX_TEST_FAST: "1" },
   );
 });

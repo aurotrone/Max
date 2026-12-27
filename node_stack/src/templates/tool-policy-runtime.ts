@@ -2,8 +2,8 @@ import {
   registerRuntimeConfigSnapshotPreparer,
   type RuntimeConfigSnapshotPreparationContext,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../config/types.max.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import { TEMPLATE_INSTALL_RECORD_ADOPTED_SCHEMA_VERSION } from "./provenance-agent-origin.js";
 import {
   templateSchemaVersionNotifications,
@@ -24,7 +24,7 @@ type PreparedTemplateToolPolicy =
   | { kind: "state-error"; error: unknown };
 const preparedTemplateToolPolicies = new WeakMap<object, PreparedTemplateToolPolicy>();
 let preparedCandidates: TemplateToolPolicyCandidate[] = [];
-let preparedStateOptions: AurotroneStateDatabaseOptions = {};
+let preparedStateOptions: MaxStateDatabaseOptions = {};
 
 export function markFrozenTemplateToolAllowPolicy(policy: object | undefined): void {
   if (policy) {
@@ -38,7 +38,7 @@ export function isFrozenTemplateToolAllowPolicy(policy: object | undefined): boo
 
 function applyPreparedTemplateToolPolicyConsent(
   candidates: readonly TemplateToolPolicyCandidate[] = preparedCandidates,
-  stateOptions: AurotroneStateDatabaseOptions = preparedStateOptions,
+  stateOptions: MaxStateDatabaseOptions = preparedStateOptions,
 ): void {
   const snapshot = readCachedTemplateInstallSchemaVersions(stateOptions);
   for (const candidate of candidates) {
@@ -46,7 +46,7 @@ function applyPreparedTemplateToolPolicyConsent(
       preparedTemplateToolPolicies.set(candidate.tools, {
         kind: "state-error",
         error: new Error(
-          "Aurotrone state database has not initialized Template consent provenance.",
+          "Max state database has not initialized Template consent provenance.",
         ),
       });
       continue;
@@ -108,15 +108,15 @@ export function matchTemplateConsent(
 }
 
 export function prepareCapturedTemplateToolPolicyConsent(
-  config: AurotroneConfig,
-  stateOptions: AurotroneStateDatabaseOptions,
+  config: MaxConfig,
+  stateOptions: MaxStateDatabaseOptions,
 ): void {
   applyPreparedTemplateToolPolicyConsent(collectTemplateToolPolicyCandidates(config), stateOptions);
 }
 
 function replaceTemplateToolPolicyCandidates(
   candidates: TemplateToolPolicyCandidate[],
-  stateOptions: AurotroneStateDatabaseOptions = {},
+  stateOptions: MaxStateDatabaseOptions = {},
 ): void {
   for (const candidate of preparedCandidates) {
     preparedTemplateToolPolicies.delete(candidate.tools);
@@ -125,13 +125,13 @@ function replaceTemplateToolPolicyCandidates(
   preparedStateOptions = stateOptions;
 }
 
-function prepareTemplateToolPolicyConsent(config: AurotroneConfig): void {
+function prepareTemplateToolPolicyConsent(config: MaxConfig): void {
   replaceTemplateToolPolicyCandidates(collectTemplateToolPolicyCandidates(config));
   applyPreparedTemplateToolPolicyConsent();
 }
 
 async function prepareTemplateToolPolicyConsentAsync(
-  config: AurotroneConfig,
+  config: MaxConfig,
   context: RuntimeConfigSnapshotPreparationContext,
 ): Promise<() => void> {
   const preparedSchemaVersions = await prepareTemplateInstallSchemaVersions({
@@ -157,7 +157,7 @@ class TemplateToolProfileConsentError extends Error {
   constructor(agentId: string, reason: "changed" | "unbounded-full-profile" | "dynamic-policy") {
     const subject = `Template-managed agent ${JSON.stringify(agentId)}`;
     const release =
-      `stop the Gateway and run \`aurotrone templates release ${agentId}\` to review its tool ` +
+      `stop the Gateway and run \`max templates release ${agentId}\` to review its tool ` +
       "authority and keep it as an ordinary agent.";
     super(
       reason === "changed"
@@ -178,7 +178,7 @@ class TemplateToolProfileConsentStateError extends Error {
     const reason = cause instanceof Error ? cause.message : String(cause);
     super(
       `Cannot verify the installed tool authority for Template-managed agent ${JSON.stringify(agentId)}: ` +
-        `${reason} Repair the Aurotrone state database before running it.`,
+        `${reason} Repair the Max state database before running it.`,
       { cause },
     );
     this.name = "TemplateToolProfileConsentStateError";

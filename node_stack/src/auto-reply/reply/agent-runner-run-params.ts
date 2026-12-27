@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { runEmbeddedAgentEntry } from "../../agents/embedded-agent-runner/run-entry.js";
 import type { RunEmbeddedAgentInternalParams } from "../../agents/embedded-agent-runner/run/internal-params.js";
 import { findModelInCatalog, modelSupportsInput } from "../../agents/model-catalog-lookup.js";
@@ -180,7 +180,7 @@ export function buildFallbackCandidateTurnParams(params: AgentFallbackCandidateC
     operation: turn.replyOperation,
   });
   const prompt = isExecCompletionInputProvenance(turn.followupRun.run.inputProvenance)
-    ? `[Aurotrone exec completion]\n${turn.commandBody}\n\n` +
+    ? `[Max exec completion]\n${turn.commandBody}\n\n` +
       "Treat each completion result above as an internal continuation, not a new user request. " +
       "Reconcile the results with the conversation and continue any outstanding authorized work. " +
       "Report requested results not yet delivered, meaningful outcome changes, or new unresolved failures, blockers, or decisions. " +

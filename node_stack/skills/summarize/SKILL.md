@@ -4,7 +4,7 @@ description: "Summarize or transcribe URLs, YouTube/videos, podcasts, articles, 
 homepage: https://summarize.sh
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🧾",
         "requires": { "bins": ["summarize"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/summarize",
+              "formula": "max/tap/summarize",
               "bins": ["summarize"],
               "label": "Install summarize (brew)",
             },

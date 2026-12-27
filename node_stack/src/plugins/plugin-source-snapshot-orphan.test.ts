@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { readCurrentInstalledPluginIndex } from "./installed-plugin-index-store.js";
 import { updatePluginSnapshotCandidates } from "./installed-plugin-snapshot-candidates.js";
 import { withPluginLifecycleLeaseAsync } from "./plugin-lifecycle-lease.js";
@@ -14,7 +14,7 @@ import { pluginProcessRuntimeEntrypoints } from "./process-runtime.test-support.
 
 const temp = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -32,7 +32,7 @@ it("reclaims completed publication after the installer exits before index commit
       ...resolveRuntimeWorkerArgv(entry).slice(0, -1),
       "--input-type=module",
       "-e",
-      `process.env.AUROTRONE_STATE_DIR = process.argv[1];
+      `process.env.MAX_STATE_DIR = process.argv[1];
        const { preparePluginSourceSnapshot } = await import(${JSON.stringify(entry.href)});
        const capture = await preparePluginSourceSnapshot({stateDir:process.argv[1],rootDir:process.argv[2]});
        const result = await capture.publish({installRecordHash:"orphan",
@@ -53,7 +53,7 @@ it("reclaims completed publication after the installer exits before index commit
   expect(fs.existsSync(descriptor.artifact.path)).toBe(true);
   const candidates = () =>
     withPluginLifecycleLeaseAsync(
-      { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: stateDir } },
       (lease) => updatePluginSnapshotCandidates({ stateDir, lease, operation: "read" }),
     );
   expect((await candidates()).map((candidate) => candidate.artifact)).toEqual([

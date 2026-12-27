@@ -1,9 +1,9 @@
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { ActiveMediaModel } from "../../packages/media-understanding-common/src/active-model.js";
 import { formatDecisionSummary } from "../../packages/media-understanding-common/src/format.js";
 import {
@@ -33,7 +33,7 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type {
   MediaUnderstandingConfig,
   MediaUnderstandingModelConfig,
@@ -100,7 +100,7 @@ const loadPreparedModelCatalogApi = createLazyRuntimeModule(async () => ({
 }));
 
 function resolveConfiguredKeyProviderOrder(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerRegistry: ProviderRegistry;
   capability: MediaUnderstandingCapability;
   fallbackProviders: readonly string[];
@@ -118,7 +118,7 @@ function resolveConfiguredKeyProviderOrder(params: {
 }
 
 function resolveConfiguredImageModelId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerId: string;
 }): string | undefined {
   const providerCfg = findNormalizedProviderValue(params.cfg.models?.providers, params.providerId);
@@ -220,7 +220,7 @@ async function resolveAutoImageModelId(
 }
 
 function resolveImageModelFromAgentDefaults(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
 }): MediaUnderstandingModelConfig[] {
   const refs = [
@@ -269,7 +269,7 @@ function resolveImageModelFromAgentDefaults(params: {
 }
 
 function hasExplicitImageUnderstandingConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerRegistry: LazyProviderRegistry;
 }): boolean {
   return (params.cfg.tools?.media?.models ?? []).some((entry) => {
@@ -407,7 +407,7 @@ export async function listMediaUnderstandingAttempts(
 }
 
 export async function resolveAutoImageModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;

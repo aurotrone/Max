@@ -134,7 +134,7 @@ function RouteRenderError(props: {
           if (retryDestination) {
             props.reset();
           } else {
-            console.error("[aurotrone] route render failed", props.error);
+            console.error("[max] route render failed", props.error);
           }
         });
         return (
@@ -296,7 +296,7 @@ function RoutePresentation(props: {
   );
   return (
     <Dynamic
-      component={props.presentation ? "aurotrone-route-presentation" : "aurotrone-route-fragment"}
+      component={props.presentation ? "max-route-presentation" : "max-route-fragment"}
       ref={props.ref}
       style={{ display: props.presentation && !props.presented ? "none" : "contents" }}
       hidden={props.presentation ? !props.presented : undefined}
@@ -311,11 +311,11 @@ function RoutePresentation(props: {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-router-outlet": HTMLAttributes<HTMLElement> & {
+      "max-router-outlet": HTMLAttributes<HTMLElement> & {
         "onOpenauro-route-element"?: (event: RouteElementEvent) => void;
       };
-      "aurotrone-route-presentation": HTMLAttributes<HTMLElement>;
-      "aurotrone-route-fragment": HTMLAttributes<HTMLElement>;
+      "max-route-presentation": HTMLAttributes<HTMLElement>;
+      "max-route-fragment": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -575,7 +575,7 @@ export function RouterOutlet(props: RouterOutletProps): SolidJSX.Element {
   });
 
   return (
-    <aurotrone-router-outlet
+    <max-router-outlet
       inert={props.inert}
       aria-disabled={props["aria-disabled"]}
       onOpenauro-route-element={elements.register}
@@ -616,10 +616,10 @@ export function RouterOutlet(props: RouterOutletProps): SolidJSX.Element {
         />
       </Show>
       <Show when={presentation().waiting}>
-        <aurotrone-route-fragment style={{ display: "contents" }}>
+        <max-route-fragment style={{ display: "contents" }}>
           <LoadingState route />
-        </aurotrone-route-fragment>
+        </max-route-fragment>
       </Show>
-    </aurotrone-router-outlet>
+    </max-router-outlet>
   );
 }

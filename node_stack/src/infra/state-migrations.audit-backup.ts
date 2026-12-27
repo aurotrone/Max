@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { CONFIG_AUDIT_SCOPE } from "../config/io.audit.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { SYSTEM_AGENT_AUDIT_SCOPE } from "../system-agent/audit.js";
 import { engineStringPosition } from "./database-engine/scalar.js";
 import { root as createFsSafeRoot } from "./fs-safe.js";
@@ -256,8 +256,8 @@ export async function createLegacyAuditBackupCapture(params: {
     }
   }
   const databaseWitness =
-    withExistingAurotroneStateDatabaseReadOnly(({ db }) => createLegacyAuditDatabaseWitness(db), {
-      env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir },
+    withExistingMaxStateDatabaseReadOnly(({ db }) => createLegacyAuditDatabaseWitness(db), {
+      env: { ...process.env, MAX_STATE_DIR: params.stateDir },
     }) ?? createHash("sha256").digest("hex");
   return { ...capture, databaseWitness };
 }

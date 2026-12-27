@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getInternalToolResultContentSource } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MEMORY_SEARCH_DEADLINE_CONTROL } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { getInternalToolResultContentSource } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MEMORY_SEARCH_DEADLINE_CONTROL } from "max/plugin-sdk/memory-core-host-engine-storage";
 import type {
   MemoryCorpusSearchResult,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+  MaxConfig,
+} from "max/plugin-sdk/memory-core-host-runtime-core";
 import {
   clearMemoryPluginState,
   registerMemoryCorpusSupplement,
-} from "aurotrone/plugin-sdk/memory-host-core";
-import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/memory-host-core";
+import { openMaxAgentDatabase } from "max/plugin-sdk/sqlite-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "./memory-forget.js";
 import { runInMemoryTestBackgroundContext } from "./memory/background-context.test-support.js";
@@ -33,7 +33,7 @@ const { closeAllMemorySearchManagers, getMemorySearchManager } = await import(".
 const { MemoryIndexManager } = await import("./memory/manager.js");
 
 function searchTool(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Parameters<typeof createMemorySearchTool>[0] = {},
 ) {
   const tool = createMemorySearchTool({
@@ -73,7 +73,7 @@ describe("memory_search real manager", () => {
     });
   }
 
-  async function indexedManager(cfg: AurotroneConfig, purpose?: "cli", reason = purpose ?? "test") {
+  async function indexedManager(cfg: MaxConfig, purpose?: "cli", reason = purpose ?? "test") {
     const manager = await fixture.getFreshManager(cfg, purpose);
     await manager.sync({ reason, force: true });
     return manager;
@@ -349,7 +349,7 @@ describe("memory_search real manager", () => {
     });
     const tool = searchTool(createConfig({ model: "new-embed", vectorEnabled: false }));
     const action =
-      "Tell the user to run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.";
+      "Tell the user to run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.";
     const primary = await tool.execute("paused-primary", { query: "alpha" });
     expect(primary.details).toMatchObject({
       disabled: true,
@@ -554,7 +554,7 @@ describe("memory_search real manager", () => {
     await (await indexedManager(cfg)).close();
     await closeAllMemorySearchManagers();
 
-    openAurotroneAgentDatabase({ agentId: "main" })
+    openMaxAgentDatabase({ agentId: "main" })
       .db.prepare(
         "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, ?, ?)",
       )
@@ -564,27 +564,27 @@ describe("memory_search real manager", () => {
         JSON.stringify({ sessionId: "legacy-session", updatedAt: 1 }),
         1,
       );
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
 
     const tool = searchTool(cfg, { agentSessionKey: "agent:main:main" });
 
     const first = await tool.execute("migration-first", { query: "operator recovery" });
-    openAurotroneAgentDatabase({ agentId: "main" })
+    openMaxAgentDatabase({ agentId: "main" })
       .db.prepare("DELETE FROM session_nodes WHERE session_key = ?")
       .run("Agent:Main:Main");
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     const replay = await tool.execute("migration-replay", {
       query: "different anti-cheat query",
     });
     const expected = {
       unavailable: true,
-      error: expect.stringContaining("aurotrone doctor --fix"),
+      error: expect.stringContaining("max doctor --fix"),
       warning:
         "Memory search is unavailable because the session catalog requires session-key migration.",
       action:
-        "Stop the Gateway and run aurotrone doctor --fix, then restart the Gateway and retry memory_search.",
+        "Stop the Gateway and run max doctor --fix, then restart the Gateway and retry memory_search.",
     };
 
     expect(first.details).toMatchObject(expected);

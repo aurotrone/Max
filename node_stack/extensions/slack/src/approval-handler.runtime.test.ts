@@ -2,7 +2,7 @@ import type {
   ApprovalActionView,
   ChannelApprovalKind,
   ApprovalMetadataView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { decodeSlackApprovalAction } from "./approval-actions.js";
 import { slackApprovalNativeRuntime } from "./approval-handler.runtime.js";
@@ -181,7 +181,7 @@ function expectPendingActions(
   decisions: ApprovalDecision[],
 ) {
   expect(payload.text).toContain(`*${kind === "exec" ? "Exec" : "Plugin"} approval required*`);
-  expect(payload.blocks?.[0]).toMatchObject({ block_id: "aurotrone_approval_header" });
+  expect(payload.blocks?.[0]).toMatchObject({ block_id: "max_approval_header" });
   const actions = findSlackActionsBlock(payload.blocks ?? []);
   expect(readSlackActionLabels(actions)).toEqual(labels);
   expect(JSON.stringify(payload.blocks)).not.toContain("/approve");
@@ -246,7 +246,7 @@ function findApprovalMrkdwn(payload: SlackPayload, prefix: string): string {
 
 describe("slackApprovalNativeRuntime", () => {
   it("keeps the command suffix and reports hidden characters without changing fallback text", async () => {
-    const commandText = `git status${" ".repeat(3000)}; touch /tmp/aurotrone-repro-marker`;
+    const commandText = `git status${" ".repeat(3000)}; touch /tmp/max-repro-marker`;
     const payload = await buildPendingPayload({
       approvalKind: "exec",
       approvalId: "req-padded",
@@ -254,7 +254,7 @@ describe("slackApprovalNativeRuntime", () => {
     });
     const commandMrkdwn = findApprovalMrkdwn(payload, "*Command*");
     expect(commandMrkdwn).toContain("git status");
-    expect(commandMrkdwn).toContain("; touch /tmp/aurotrone-repro-marker");
+    expect(commandMrkdwn).toContain("; touch /tmp/max-repro-marker");
     expect(commandMrkdwn).toMatch(/…\[\d+ chars hidden\]…/);
     expect(payload.text).toBe(
       `*Exec approval required*\nA command needs your approval.\n\n*Command*\n\`\`\`\n${commandText}\n\`\`\``,
@@ -382,7 +382,7 @@ describe("slackApprovalNativeRuntime", () => {
     expect(payload.text).toBe(
       "*Exec approval required*\nA command needs your approval.\n\n*Command*\n```\necho hi\n```",
     );
-    expect(JSON.stringify(payload.blocks)).not.toContain("Review in Aurotrone");
+    expect(JSON.stringify(payload.blocks)).not.toContain("Review in Max");
   });
 
   it.each([
@@ -417,7 +417,7 @@ describe("slackApprovalNativeRuntime", () => {
       expect(commandMrkdwn.length).toBeLessThanOrEqual(3000);
       expect(commandMrkdwn).toMatch(/&amp;…\[\d+ chars hidden\]…(&amp;)+tail\n```$/);
       expect(readMrkdwnTexts(payload.blocks)).toContain(
-        "<https://gateway.example/approve/req-escaped-length|Review in Aurotrone>",
+        "<https://gateway.example/approve/req-escaped-length|Review in Max>",
       );
       expect(payload.text.length).toBeLessThanOrEqual(8000);
       expect(payload.text).toMatch(/&amp;tail\n```$/);
@@ -435,7 +435,7 @@ describe("slackApprovalNativeRuntime", () => {
         approvalKind: "system-agent",
         id: "system-agent:change-2",
         request: {
-          title: "Aurotrone change",
+          title: "Max change",
           description: summary,
           command: summary,
           proposalHash: "a".repeat(64),
@@ -448,7 +448,7 @@ describe("slackApprovalNativeRuntime", () => {
         approvalKind: "system-agent",
         approvalId: "system-agent:change-2",
         phase: "pending",
-        title: "Aurotrone change requires approval",
+        title: "Max change requires approval",
         metadata: [],
         commandText: summary,
         operationSummary: summary,
@@ -460,7 +460,7 @@ describe("slackApprovalNativeRuntime", () => {
       /^\*Change\*\n```\nset config .*…\[\d+ chars hidden\]…(&amp;)+TAIL\n```$/s,
     );
     expect(readMrkdwnTexts(payload.blocks)).toContain(
-      "<https://gateway.example/approve/system-agent%3Achange-2|Review in Aurotrone>",
+      "<https://gateway.example/approve/system-agent%3Achange-2|Review in Max>",
     );
   });
 
@@ -500,11 +500,11 @@ describe("slackApprovalNativeRuntime", () => {
         { gateway },
       );
       if (url) {
-        expect(readMrkdwnTexts(payload.blocks)).toContain(`<${url}|Review in Aurotrone>`);
+        expect(readMrkdwnTexts(payload.blocks)).toContain(`<${url}|Review in Max>`);
       } else {
-        expect(JSON.stringify(payload.blocks)).not.toContain("Review in Aurotrone");
+        expect(JSON.stringify(payload.blocks)).not.toContain("Review in Max");
       }
-      expect(payload.text).not.toContain("Review in Aurotrone");
+      expect(payload.text).not.toContain("Review in Max");
     },
   );
 
@@ -518,7 +518,7 @@ describe("slackApprovalNativeRuntime", () => {
 
     expectPendingActions(payload, "exec", ["Allow Once", "Deny"], ["allow-once", "deny"]);
     expect(JSON.stringify(payload.blocks)).not.toContain("Allow Always");
-    expect(JSON.stringify(payload.blocks)).toContain("aurotrone:approval_button");
+    expect(JSON.stringify(payload.blocks)).toContain("max:approval_button");
   });
 
   it("renders plugin pending approvals with plugin approval actions", async () => {
@@ -560,7 +560,7 @@ describe("slackApprovalNativeRuntime", () => {
         approvalKind: "system-agent",
         id: "system-agent:change-1",
         request: {
-          title: "Aurotrone change",
+          title: "Max change",
           description: "restart the Gateway",
           command: "restart the Gateway",
           proposalHash: "a".repeat(64),
@@ -581,7 +581,7 @@ describe("slackApprovalNativeRuntime", () => {
         approvalKind: "system-agent",
         approvalId: "system-agent:change-1",
         phase: "resolved",
-        title: "Aurotrone change",
+        title: "Max change",
         metadata: [],
         commandText: "restart the Gateway",
         operationSummary: "restart the Gateway",
@@ -595,9 +595,9 @@ describe("slackApprovalNativeRuntime", () => {
     expect(result).toMatchObject({
       kind: "update",
       payload: {
-        text: "*Aurotrone change approval: Denied*\nResolved.\n\n*Change*\n```\nrestart the Gateway\n```",
+        text: "*Max change approval: Denied*\nResolved.\n\n*Change*\n```\nrestart the Gateway\n```",
         blocks: [
-          { text: { text: "*Aurotrone change approval: Denied*\nResolved." } },
+          { text: { text: "*Max change approval: Denied*\nResolved." } },
           { text: { text: "*Change*\n```\nrestart the Gateway\n```" } },
         ],
       },

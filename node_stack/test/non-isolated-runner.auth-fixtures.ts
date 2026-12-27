@@ -12,7 +12,7 @@ export function authOwnershipFixtureFiles(
   );
   const context = `
 import { createRequire } from "node:module";
-const env = { ...process.env, AUROTRONE_STATE_DIR: ${JSON.stringify(path.join(fixtureRoot, "auth-ownership-state"))} };
+const env = { ...process.env, MAX_STATE_DIR: ${JSON.stringify(path.join(fixtureRoot, "auth-ownership-state"))} };
 const retainedOwner = createRequire(import.meta.url)("./dependency/node_modules/shared-auth-owner.cjs");
 `;
   return {

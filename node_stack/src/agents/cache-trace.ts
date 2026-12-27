@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { sanitizeSurrogates } from "@aurotrone/ai/internal/shared";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { sanitizeSurrogates } from "@max/ai/internal/shared";
+import { stableStringify } from "@max/normalization-core";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
 import { resolveUserPath } from "../utils.js";
 import { parseBooleanValue } from "../utils/boolean.js";
@@ -48,7 +48,7 @@ type CacheTracePayload = Partial<Omit<CacheTraceEvent, "messages">> & {
 };
 
 type CacheTraceInit = AgentTraceBase & {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 };
 
 const writers = new Map<string, QueuedFileWriter>();
@@ -76,16 +76,16 @@ function summarizeMessages(messages: AgentMessage[]): {
 export function createCacheTrace(params: CacheTraceInit) {
   const env = process.env;
   const enabled =
-    parseBooleanValue(env.AUROTRONE_CACHE_TRACE) ??
+    parseBooleanValue(env.MAX_CACHE_TRACE) ??
     params.cfg?.diagnostics?.cacheTrace?.enabled ??
     false;
-  const fileOverride = env.AUROTRONE_CACHE_TRACE_FILE?.trim();
+  const fileOverride = env.MAX_CACHE_TRACE_FILE?.trim();
   const filePath = fileOverride
     ? resolveUserPath(fileOverride)
     : path.join(resolveStateDir(env), "logs", "cache-trace.jsonl");
-  const includeMessages = parseBooleanValue(env.AUROTRONE_CACHE_TRACE_MESSAGES) ?? true;
-  const includePrompt = parseBooleanValue(env.AUROTRONE_CACHE_TRACE_PROMPT) ?? true;
-  const includeSystem = parseBooleanValue(env.AUROTRONE_CACHE_TRACE_SYSTEM) ?? true;
+  const includeMessages = parseBooleanValue(env.MAX_CACHE_TRACE_MESSAGES) ?? true;
+  const includePrompt = parseBooleanValue(env.MAX_CACHE_TRACE_PROMPT) ?? true;
+  const includeSystem = parseBooleanValue(env.MAX_CACHE_TRACE_SYSTEM) ?? true;
   if (!enabled || isIncognitoSessionKey(params.sessionKey)) {
     return null;
   }

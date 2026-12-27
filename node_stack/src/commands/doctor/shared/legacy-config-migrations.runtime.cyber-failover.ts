@@ -6,7 +6,7 @@ export const LEGACY_CONFIG_MIGRATION_RUNTIME_CYBER_FAILOVER: LegacyConfigMigrati
     {
       path: ["agents", "defaults", "embeddedAgent", "cyberFailover"],
       message:
-        'agents.defaults.embeddedAgent.cyberFailover.model is retired; automatic cyber-policy retries use the active model through approved Daybreak access. Run "aurotrone doctor --fix" to remove it.',
+        'agents.defaults.embeddedAgent.cyberFailover.model is retired; automatic cyber-policy retries use the active model through approved Daybreak access. Run "max doctor --fix" to remove it.',
       match: (value) => Object.hasOwn(getRecord(value) ?? {}, "model"),
     },
   ],

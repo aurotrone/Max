@@ -6,19 +6,19 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.js";
 import type { SqliteWalReclamationResult } from "../../infra/sqlite-wal-reclamation.js";
 import * as databaseIdentity from "../../infra/sqlite-worker-identity.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
-import * as writeAdmission from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../../state/max-agent-session-transcript-archive-schema.js";
+import * as writeAdmission from "../../state/max-agent-write-admission.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveRegisteredSqliteTranscriptArchiveName } from "./session-accessor.sqlite-archive-artifact.js";
 import { prunePublishedSessionArchivesByRetention } from "./session-accessor.sqlite-archive-store.js";
 import {
@@ -32,14 +32,14 @@ import { pruneAllSessionTranscriptArchivesToHighWater } from "./session-history-
 
 afterEach(() => vi.restoreAllMocks());
 
-function withBindingState(run: (state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState(
+function withBindingState(run: (state: MaxTestState) => Promise<void>) {
+  return withMaxTestState(
     { prefix: "page-reclamation-binding-", scenario: "minimal", layout: "state-only" },
     run,
   );
 }
 
-function seedArchive(database: AurotroneAgentDatabase, archiveDirectory: string) {
+function seedArchive(database: MaxAgentDatabase, archiveDirectory: string) {
   const sessionId = "binding-retained-history";
   const generation = "binding-generation";
   const createdAt = 1;
@@ -73,7 +73,7 @@ function seedArchive(database: AurotroneAgentDatabase, archiveDirectory: string)
   };
 }
 
-function readArchives(database: AurotroneAgentDatabase) {
+function readArchives(database: MaxAgentDatabase) {
   return database.db
     .prepare(`SELECT archive_name, archive_sha256, generation, published_at, session_id
     FROM session_transcript_archives`)
@@ -93,7 +93,7 @@ const prune = (
 
 it("qualifies archive pruning on its worker without polling file identity on the host", async () => {
   await withBindingState(async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     const archiveDirectory = state.sessionsDir();
     seedArchive(database, archiveDirectory);
     const assertPhysical = vi.spyOn(databaseIdentity, "assertExistingDatabaseIdentity");
@@ -109,8 +109,8 @@ it.runIf(process.platform !== "win32")(
   async () => {
     await withBindingState(async (state) => {
       const options = { agentId: "main", env: state.env };
-      const original = openAurotroneAgentDatabase(options);
-      const replacement = openAurotroneAgentDatabase({
+      const original = openMaxAgentDatabase(options);
+      const replacement = openMaxAgentDatabase({
         ...options,
         path: path.join(state.root, "replacement.sqlite"),
       });
@@ -143,8 +143,8 @@ it.runIf(process.platform !== "win32").each(["alias", "canonical"])(
   async (kind) => {
     await withBindingState(async (state) => {
       const options = { agentId: "main", env: state.env };
-      const original = openAurotroneAgentDatabase(options);
-      const replacement = openAurotroneAgentDatabase({
+      const original = openMaxAgentDatabase(options);
+      const replacement = openMaxAgentDatabase({
         ...options,
         path: path.join(state.root, "replacement.sqlite"),
       });
@@ -208,20 +208,20 @@ it.each([
   "retires archive pruning owners by the symlinked $retirement its requester used ($operation)",
   async ({ operation, retirement }) => {
     await withBindingState(async (state) => {
-      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
       const archiveDirectory = state.sessionsDir();
       seedArchive(database, archiveDirectory);
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       const link = path.join(state.root, "state-link");
-      assert.ok(state.env.AUROTRONE_STATE_DIR);
+      assert.ok(state.env.MAX_STATE_DIR);
       fs.symlinkSync(
-        state.env.AUROTRONE_STATE_DIR,
+        state.env.MAX_STATE_DIR,
         link,
         process.platform === "win32" ? "junction" : "dir",
       );
       const linkOptions = resolveSessionReclamationDatabaseOptions({
         agentId: "main",
-        env: { ...state.env, AUROTRONE_STATE_DIR: link },
+        env: { ...state.env, MAX_STATE_DIR: link },
       });
       if (operation === "prune") {
         await expect(prune(linkOptions, archiveDirectory)).resolves.toMatchObject({
@@ -230,13 +230,13 @@ it.each([
       } else {
         expect((await readSqliteSessionArchivePruning(linkOptions))?.archives).toHaveLength(1);
       }
-      expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(true);
+      expect(hasMaxAgentDatabaseAsyncResources()).toBe(true);
       if (retirement === "path") {
-        await closeAurotroneAgentDatabaseByPathAsync(linkOptions.path, "main");
+        await closeMaxAgentDatabaseByPathAsync(linkOptions.path, "main");
       } else {
-        await closeAurotroneAgentDatabasesAsync(link);
+        await closeMaxAgentDatabasesAsync(link);
       }
-      expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+      expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
     });
   },
 );
@@ -246,9 +246,9 @@ it.runIf(process.platform !== "win32").each([false, true])(
   async (retarget) => {
     await withBindingState(async (state) => {
       const options = { agentId: "main", env: state.env };
-      const original = openAurotroneAgentDatabase(options);
+      const original = openMaxAgentDatabase(options);
       const replacement = retarget
-        ? openAurotroneAgentDatabase({
+        ? openMaxAgentDatabase({
             ...options,
             path: path.join(state.root, "replacement.sqlite"),
           })
@@ -298,8 +298,8 @@ it.runIf(process.platform !== "win32").each([false, true])(
     await withBindingState(async (state) => {
       fixtureRoot = state.root;
       const options = { agentId: "main", env: state.env };
-      const original = openAurotroneAgentDatabase(options);
-      const replacement = openAurotroneAgentDatabase({
+      const original = openMaxAgentDatabase(options);
+      const replacement = openMaxAgentDatabase({
         ...options,
         path: path.join(state.root, "replacement.sqlite"),
       });
@@ -327,8 +327,8 @@ it.runIf(process.platform !== "win32").each([false, true])(
       const requested = createDeferred();
       let observing = false;
       let preparedPath: string | undefined;
-      const write = writeAdmission.runAurotroneAgentWorkerWrite;
-      vi.spyOn(writeAdmission, "runAurotroneAgentWorkerWrite").mockImplementation(
+      const write = writeAdmission.runMaxAgentWorkerWrite;
+      vi.spyOn(writeAdmission, "runMaxAgentWorkerWrite").mockImplementation(
         <T>(...args: Parameters<typeof write<T>>) => {
           const result = write(...args);
           if (observing && !("target" in args[0]) && args[0].path === preparedPath) {

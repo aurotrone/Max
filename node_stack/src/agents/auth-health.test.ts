@@ -1,4 +1,4 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
@@ -131,7 +131,7 @@ describe("buildAuthHealthSummary", () => {
         access: "",
         refresh: "",
         oauthRef: {
-          source: "aurotrone-credentials",
+          source: "max-credentials",
           provider: "openai-codex",
           id: "0123456789abcdef0123456789abcdef",
         },
@@ -147,7 +147,7 @@ describe("buildAuthHealthSummary", () => {
     ],
     [
       "command-shaped key",
-      createApiKeyCredential("zai", "aurotrone onboard --auth-choice zai-coding-global"),
+      createApiKeyCredential("zai", "max onboard --auth-choice zai-coding-global"),
       "missing",
       "malformed_api_key",
     ],

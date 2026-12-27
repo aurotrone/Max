@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AuthProfileStore } from "./types.js";
 
 const QWEN_PORTAL_OAUTH_MIGRATION_HINT =
-  "Legacy Qwen Portal OAuth profiles are not refreshable. Re-authenticate with a current Qwen API key: aurotrone onboard --auth-choice qwen-api-key.";
+  "Legacy Qwen Portal OAuth profiles are not refreshable. Re-authenticate with a current Qwen API key: max onboard --auth-choice qwen-api-key.";
 
 function hasLegacyQwenPortalOAuthProfile(store: AuthProfileStore, profileId?: string): boolean {
   const profiles = profileId ? [store.profiles[profileId]] : Object.values(store.profiles);
@@ -14,7 +14,7 @@ function hasLegacyQwenPortalOAuthProfile(store: AuthProfileStore, profileId?: st
 }
 
 type FormatAuthDoctorHintParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store: AuthProfileStore;
   provider: string;
   profileId?: string;

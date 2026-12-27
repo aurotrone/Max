@@ -17,9 +17,9 @@ import {
 } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import {
@@ -67,15 +67,15 @@ async function withPreflightHome(
   run: (home: string, stateDir: string, configPath: string) => Promise<void>,
 ) {
   return inPreflightHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     await fs.mkdir(stateDir, { recursive: true });
-    await run(home, stateDir, path.join(stateDir, "aurotrone.json"));
+    await run(home, stateDir, path.join(stateDir, "max.json"));
   });
 }
 
 function initializeDatabase(stateDir: string) {
-  openAurotroneStateDatabase({ path: path.join(stateDir, "state", "aurotrone.sqlite") });
-  closeAurotroneStateDatabaseForTest();
+  openMaxStateDatabase({ path: path.join(stateDir, "state", "max.sqlite") });
+  closeMaxStateDatabaseForTest();
 }
 
 const withRecoveryHome = (
@@ -102,7 +102,7 @@ async function expectLeaseReleased(
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each(["current", "webhook-repair"] as const)(
@@ -143,7 +143,7 @@ it.each(["current", "webhook-repair"] as const)(
         await expect(runStartupConfigPreflight(options)).rejects.toMatchObject({
           code: 78,
           message: expect.stringMatching(
-            /aurotrone doctor --fix[\s\S]*Pinned channels\.nextcloud-talk\.accounts\.default\.legacyWebhook/,
+            /max doctor --fix[\s\S]*Pinned channels\.nextcloud-talk\.accounts\.default\.legacyWebhook/,
           ),
         });
         expect(await fs.readFile(configPath, "utf8")).toBe(original);
@@ -179,7 +179,7 @@ it("records no-pin completion with a read-only included config and skips it on r
     await fs.writeFile(configPath, original);
     await fs.writeFile(includedPath, included);
     const migrations = await observeCompatibilityRepairs();
-    await withEnvAsync({ AUROTRONE_CONFIG_READONLY: "1" }, async () => {
+    await withEnvAsync({ MAX_CONFIG_READONLY: "1" }, async () => {
       expect((await runStartupConfigPreflight({ gateway: true })).snapshot.valid).toBe(true);
       expect(readConfigMachineState(`webhookListeners:${configPath}`)).toBe(true);
       expect(migrations).toHaveBeenCalledTimes(1);
@@ -265,10 +265,10 @@ it("restores the admitted backup after database readiness exceeds the lease TTL"
         return lease;
       },
     );
-    const readiness = await import("../state/aurotrone-database-preflight.js");
-    const assertReady = readiness.assertAurotroneDatabasesReady;
+    const readiness = await import("../state/max-database-preflight.js");
+    const assertReady = readiness.assertMaxDatabasesReady;
     let delayed = false;
-    vi.spyOn(readiness, "assertAurotroneDatabasesReady").mockImplementation(async (params) => {
+    vi.spyOn(readiness, "assertMaxDatabasesReady").mockImplementation(async (params) => {
       await assertReady(params);
       if (acquired && !delayed) {
         delayed = true;
@@ -300,7 +300,7 @@ it.each(["backup", "active config"] as const)(
           ? {
               ...backupConfig,
               meta: { lastTouchedVersion: "9999.1.1" },
-              env: { vars: { AUROTRONE_SERVICE_MARKER: "aurotrone" } },
+              env: { vars: { MAX_SERVICE_MARKER: "max" } },
             }
           : {
               ...backupConfig,
@@ -309,7 +309,7 @@ it.each(["backup", "active config"] as const)(
       );
 
       await withEnvAsync(
-        { AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined },
+        { MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined },
         async () => {
           expect(await prepareGatewayRunBootstrap({ opts: {}, runtime })).toBe(true);
           const acquire = checkpoint.acquireStartupMigrationLeaseWithWait;

@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import { waitForLiveQaChannelAccount } from "../shared/live-channel-status.js";
 import {
@@ -234,6 +234,6 @@ export async function waitForSlackChannelStable(
 }
 
 function resolveSlackQaReadyTimeoutMs(env: NodeJS.ProcessEnv = process.env) {
-  const raw = env.AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS;
+  const raw = env.MAX_QA_TRANSPORT_READY_TIMEOUT_MS;
   return parseStrictPositiveInteger(raw) ?? SLACK_QA_DEFAULT_READY_TIMEOUT_MS;
 }

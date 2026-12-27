@@ -32,11 +32,11 @@ function useTailscaleSudoFixture(
   const fixture = fileURLToPath(
     new URL("../../test/fixtures/tailscale-sudo-fixture.mjs", import.meta.url),
   );
-  const fakeBin = tempDirs.make("aurotrone-tailscale-bin-");
+  const fakeBin = tempDirs.make("max-tailscale-bin-");
   symlinkSync(fixture, path.join(fakeBin, "sudo"));
   process.env.PATH = `${fakeBin}${path.delimiter}${process.env.PATH ?? ""}`;
-  process.env.AUROTRONE_TEST_TAILSCALE_BINARY = fixture;
-  process.env.AUROTRONE_TEST_TAILSCALE_SUDO_FIXTURE_MODE = mode;
+  process.env.MAX_TEST_TAILSCALE_BINARY = fixture;
+  process.env.MAX_TEST_TAILSCALE_SUDO_FIXTURE_MODE = mode;
 }
 
 const jsonReply = (value: unknown) => ({ stdout: JSON.stringify(value) });
@@ -47,15 +47,15 @@ describe("tailscale helpers", () => {
 
   beforeEach(() => {
     envSnapshot = captureEnv([
-      "AUROTRONE_TEST_TAILSCALE_BINARY",
-      "AUROTRONE_TEST_TAILSCALE_SUDO_FIXTURE_MODE",
-      "AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER",
-      "AUROTRONE_TEST_TAILSCALE_FIXTURE_COMMAND_LOG",
+      "MAX_TEST_TAILSCALE_BINARY",
+      "MAX_TEST_TAILSCALE_SUDO_FIXTURE_MODE",
+      "MAX_TEST_TAILSCALE_FIXTURE_MARKER",
+      "MAX_TEST_TAILSCALE_FIXTURE_COMMAND_LOG",
       "NODE_ENV",
       "PATH",
       "VITEST",
     ]);
-    process.env.AUROTRONE_TEST_TAILSCALE_BINARY = "tailscale";
+    process.env.MAX_TEST_TAILSCALE_BINARY = "tailscale";
     process.env.VITEST ??= "true";
   });
 
@@ -420,15 +420,15 @@ describe("tailscale helpers", () => {
     "preserves the sudo status command while parking managed Serve recovery",
     async () => {
       useTailscaleSudoFixture("authentication");
-      const fixture = process.env.AUROTRONE_TEST_TAILSCALE_BINARY;
+      const fixture = process.env.MAX_TEST_TAILSCALE_BINARY;
       if (!fixture) {
         throw new Error("expected synthetic Tailscale binary");
       }
-      const tempDir = tempDirs.make("aurotrone-tailscale-auth-recovery-");
+      const tempDir = tempDirs.make("max-tailscale-auth-recovery-");
       const commandLog = path.join(tempDir, "commands.jsonl");
       const pollMarker = path.join(tempDir, "recovery-poll");
-      process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_COMMAND_LOG = commandLog;
-      process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER = pollMarker;
+      process.env.MAX_TEST_TAILSCALE_FIXTURE_COMMAND_LOG = commandLog;
+      process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER = pollMarker;
 
       const error = await claimTailscaleRoute("serve", 18791, 18791, vi.fn()).catch(
         (value: unknown) => value,
@@ -476,7 +476,7 @@ describe("tailscale helpers", () => {
         18791,
         /sudo: a password is required[\s\S]*sudo tailscale set --operator=\$USER/,
       ],
-      ["conflict", 18789, "ownership Aurotrone cannot prove; it was not modified"],
+      ["conflict", 18789, "ownership Max cannot prove; it was not modified"],
       ["must-be-root", 18791, /sudo: a password is required[\s\S]*path or Unix socket handlers/],
     ] as const)("preserves %s diagnostics", async (mode, port, diagnostic) => {
       useTailscaleSudoFixture(mode);
@@ -490,9 +490,9 @@ describe("tailscale helpers", () => {
       const fixture = fileURLToPath(
         new URL("../../test/fixtures/tailscale-foreground-fixture.mjs", import.meta.url),
       );
-      const marker = path.join(tempDirs.make("aurotrone-tailscale-fixture-"), "ready");
-      process.env.AUROTRONE_TEST_TAILSCALE_BINARY = fixture;
-      process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER = marker;
+      const marker = path.join(tempDirs.make("max-tailscale-fixture-"), "ready");
+      process.env.MAX_TEST_TAILSCALE_BINARY = fixture;
+      process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER = marker;
       const schedule = globalThis.setTimeout;
       let fireDeadline: (() => void) | undefined;
       let fires = 0;

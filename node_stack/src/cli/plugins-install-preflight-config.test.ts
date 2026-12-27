@@ -4,7 +4,7 @@ import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import {
   loadConfigForInstall,
   resolvePluginInstallInvalidConfigPolicy,
@@ -59,9 +59,9 @@ describe("selected bundled install config recovery", () => {
       fs.mkdirSync(localPath, { recursive: true });
       writeFixtureJsonSync(path.join(localPath, "package.json"), {
         name: "@fixture/recovery",
-        aurotrone: { install: { allowInvalidConfigRecovery } },
+        max: { install: { allowInvalidConfigRecovery } },
       });
-      writeFixtureJsonSync(path.join(localPath, "aurotrone.plugin.json"), {
+      writeFixtureJsonSync(path.join(localPath, "max.plugin.json"), {
         id: pluginId,
         configSchema: { type: "object", properties: {} },
       });
@@ -102,7 +102,7 @@ describe("selected bundled install config recovery", () => {
       }
       const argv = [
         "node",
-        "aurotrone",
+        "max",
         "plugins",
         "install",
         ...(bundled ? ["--bundled"] : []),

@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { fetchGoogleMeetArtifacts } from "./meet.js";
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async (params: { url: string; init?: RequestInit }) => ({
     response: await fetch(params.url, params.init),
     release: async () => {},

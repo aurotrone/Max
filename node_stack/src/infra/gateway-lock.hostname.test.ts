@@ -23,8 +23,8 @@ const localMachine = "a".repeat(64),
 const darwin = process.platform === "darwin";
 
 function ownerLocation() {
-  const root = roots.make("aurotrone-hostname-owner-");
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  const root = roots.make("max-hostname-owner-");
+  const databasePath = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(databasePath));
   const ownerPath = resolveGatewayStateOwnerPath(databasePath);
   fs.mkdirSync(path.dirname(ownerPath), { recursive: true });

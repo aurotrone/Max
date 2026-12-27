@@ -40,42 +40,42 @@ type StandaloneNativeRequire = {
 };
 
 declare global {
-  var __aurotroneStandaloneRootUrl: string;
-  var __aurotroneStandaloneUnrenderedModuleUrl: (marker: string) => string;
-  var __aurotroneStandaloneExternalModulePath: (pathname: string) => string | undefined;
-  var __aurotroneStandaloneExternalModuleResolution: (pathname: string) => { path: string; namespace: string };
-  var __aurotroneStandaloneEmbeddedPath: (pathname: string) => string | undefined;
-  var __aurotroneStandaloneOriginalPath: (filename: string) => string;
-  var __aurotroneStandaloneResolve: (parent: string, specifier: string, from?: string) => string;
-  var __aurotroneStandaloneImport: <T>(
+  var __maxStandaloneRootUrl: string;
+  var __maxStandaloneUnrenderedModuleUrl: (marker: string) => string;
+  var __maxStandaloneExternalModulePath: (pathname: string) => string | undefined;
+  var __maxStandaloneExternalModuleResolution: (pathname: string) => { path: string; namespace: string };
+  var __maxStandaloneEmbeddedPath: (pathname: string) => string | undefined;
+  var __maxStandaloneOriginalPath: (filename: string) => string;
+  var __maxStandaloneResolve: (parent: string, specifier: string, from?: string) => string;
+  var __maxStandaloneImport: <T>(
     parent: string,
     specifier: string,
     options: ImportCallOptions | undefined,
     original: () => Promise<T>,
   ) => Promise<T>;
-  var __aurotroneStandaloneCreateRequire: (
+  var __maxStandaloneCreateRequire: (
     create: typeof createRequire,
     ...args: Parameters<typeof createRequire>
   ) => ReturnType<typeof createRequire>;
-  var __aurotroneStandaloneNativePath: (relative: string) => string;
-  var __aurotroneStandaloneNativeResolve: (parent: string, specifier: unknown) => string | undefined;
-  var __aurotroneStandaloneNativeResolvePaths: (parent: string, specifier: unknown) => string[] | undefined;
-  var __aurotroneStandaloneNativeRequire: StandaloneNativeRequire;
+  var __maxStandaloneNativePath: (relative: string) => string;
+  var __maxStandaloneNativeResolve: (parent: string, specifier: unknown) => string | undefined;
+  var __maxStandaloneNativeResolvePaths: (parent: string, specifier: unknown) => string[] | undefined;
+  var __maxStandaloneNativeRequire: StandaloneNativeRequire;
 
-  var __aurotroneStandaloneImageStat: (filename: PathLike, lstat?: boolean) => Stats | undefined;
-  var __aurotroneStandaloneImageLstat: (filename: PathLike) => Stats | undefined;
-  var __aurotroneStandaloneImageExists: (filename: PathLike) => boolean | undefined;
-  var __aurotroneStandaloneImageRealpath: (filename: PathLike) => string | undefined;
-  var __aurotroneStandaloneImageDirectory: (directory: string, read: () => Dirent[]) => Dirent[];
-  var __aurotroneStandaloneImageCheck: <T extends StandaloneImageScope>(params: T) => StandaloneImageEntry | undefined;
-  var __aurotroneStandaloneImageRead: <T extends StandaloneImageScope>(params: T) => StandaloneImageFile | undefined;
-  var __aurotroneStandaloneModuleOpen: <T extends StandaloneFileScope>(params: T) => StandaloneImageEntry | undefined;
-  var __aurotroneStandaloneHookEntry: <T extends { rootPath: string; absolutePath: string; source: string }>(params: T) => { ok: true; path: string } | undefined;
-  var __aurotroneStandaloneSqliteWorkerModule: (sourceUrl: URL) => { modulePath: string; moduleUrl: string } | undefined;
-  var __aurotroneStandaloneDoctorHash: (filename: string) => string | undefined;
+  var __maxStandaloneImageStat: (filename: PathLike, lstat?: boolean) => Stats | undefined;
+  var __maxStandaloneImageLstat: (filename: PathLike) => Stats | undefined;
+  var __maxStandaloneImageExists: (filename: PathLike) => boolean | undefined;
+  var __maxStandaloneImageRealpath: (filename: PathLike) => string | undefined;
+  var __maxStandaloneImageDirectory: (directory: string, read: () => Dirent[]) => Dirent[];
+  var __maxStandaloneImageCheck: <T extends StandaloneImageScope>(params: T) => StandaloneImageEntry | undefined;
+  var __maxStandaloneImageRead: <T extends StandaloneImageScope>(params: T) => StandaloneImageFile | undefined;
+  var __maxStandaloneModuleOpen: <T extends StandaloneFileScope>(params: T) => StandaloneImageEntry | undefined;
+  var __maxStandaloneHookEntry: <T extends { rootPath: string; absolutePath: string; source: string }>(params: T) => { ok: true; path: string } | undefined;
+  var __maxStandaloneSqliteWorkerModule: (sourceUrl: URL) => { modulePath: string; moduleUrl: string } | undefined;
+  var __maxStandaloneDoctorHash: (filename: string) => string | undefined;
 
-  var __aurotroneStandaloneLoadPluginModule: (target: string) => { moduleExport: unknown } | undefined;
-  var __aurotroneStandaloneCaptureOperationArtifact: (
+  var __maxStandaloneLoadPluginModule: (target: string) => { moduleExport: unknown } | undefined;
+  var __maxStandaloneCaptureOperationArtifact: (
     capture: (rootDir: string, selected?: string | readonly string[]) => StandaloneOperationArtifact,
     rootDir: string,
     selected?: string | readonly string[],

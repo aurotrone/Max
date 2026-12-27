@@ -1,12 +1,12 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { activatePluginRegistry } from "../plugins/loader-shared.js";
 import { writePlugin } from "../plugins/loader.test-fixtures.js";
 import { updatePluginManifest } from "../plugins/loader.test-harness.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { clearActivePluginRegistry, resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { sendAuthorizationRequest } from "./server-methods.authorization.test-support.js";
 import { prepareGatewayPluginLoad } from "./server-plugin-bootstrap.js";
@@ -21,8 +21,8 @@ afterEach(async () => {
 });
 
 it("dispatches mixed-case plugin methods after enablement and a cold start", async () => {
-  await withAurotroneTestState({ label: "plugin-identity" }, async (state) => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  await withMaxTestState({ label: "plugin-identity" }, async (state) => {
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const plugin = writePlugin({
       dir: path.join(state.workspaceDir, "fixture"),
       id: "MiXeD-demo",
@@ -41,7 +41,7 @@ it("dispatches mixed-case plugin methods after enablement and a cold start", asy
           clearPluginMetadataLifecycleCaches();
           previous = undefined;
         }
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           plugins: {
             allow: ["mixed-demo"],
             deny: phase === "denied" ? ["MIXED-demo"] : [],

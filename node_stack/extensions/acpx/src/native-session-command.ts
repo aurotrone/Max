@@ -1,15 +1,15 @@
 import type { AcpAgentSessionInfo, AcpAgentSessionPage } from "acpx/runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/account-core";
+import { resolveUserPath } from "max/plugin-sdk/account-core";
 import type {
-  AurotronePluginCommandDefinition,
+  MaxPluginCommandDefinition,
   PluginCommandContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { getSessionEntryAsync } from "max/plugin-sdk/session-store-runtime";
 import {
   escapeChatDisplayText,
   sanitizeChatDisplayText,
-} from "aurotrone/plugin-sdk/string-normalization-runtime";
-import type { AurotronePluginApi } from "../runtime-api.js";
+} from "max/plugin-sdk/string-normalization-runtime";
+import type { MaxPluginApi } from "../runtime-api.js";
 import type { AcpNativeSessionChat, createAcpNativeSessionControls } from "./harness.js";
 
 const COMMAND = "acpx";
@@ -32,9 +32,9 @@ function escapeText(value: string): string {
 }
 
 export function createAcpxNativeSessionCommand(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   agents: ReadonlyMap<string, AcpxSessionAgent>;
-}): AurotronePluginCommandDefinition {
+}): MaxPluginCommandDefinition {
   async function resolveChat(ctx: PluginCommandContext, args: string[]) {
     const flag = args.indexOf("--agent");
     const requested = flag < 0 ? undefined : (args[flag + 1] ?? "");
@@ -43,7 +43,7 @@ export function createAcpxNativeSessionCommand(params: {
     );
     const agentId = ctx.agentId;
     if (!agentId || !ctx.sessionKey || !ctx.sessionId) {
-      return "This command needs an Aurotrone chat session.";
+      return "This command needs an Max chat session.";
     }
     const entry = await getSessionEntryAsync({
       agentId,
@@ -149,7 +149,7 @@ export function createAcpxNativeSessionCommand(params: {
 
   async function resumeSession(ctx: PluginCommandContext, args: string[]): Promise<string> {
     const { resolveActiveEmbeddedRunSessionId } =
-      await import("aurotrone/plugin-sdk/agent-harness-runtime");
+      await import("max/plugin-sdk/agent-harness-runtime");
     const resolved = await resolveChat(ctx, args);
     if (typeof resolved === "string") {
       return resolved;
@@ -179,8 +179,8 @@ export function createAcpxNativeSessionCommand(params: {
       return `Forked into ${escapeText(sessionId)}, but attaching it failed: ${escapeText(error instanceof Error ? error.message : String(error))}. Run /${COMMAND} resume ${sessionId}${agentFlag} to attach the fork.`;
     }
     const attached = fork
-      ? `Forked ${agent.label} session ${escapeText(target)} into ${escapeText(sessionId)} and attached this Aurotrone session to the fork. The original session is unchanged.`
-      : `Attached this Aurotrone session to ${agent.label} session ${escapeText(sessionId)}.`;
+      ? `Forked ${agent.label} session ${escapeText(target)} into ${escapeText(sessionId)} and attached this Max session to the fork. The original session is unchanged.`
+      : `Attached this Max session to ${agent.label} session ${escapeText(sessionId)}.`;
     return `${attached} Messages continue it while this chat uses ${agent.label}.${
       agent.containedTurns ? ` Restricted turns still use a private session store.` : ""
     }`;

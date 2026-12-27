@@ -11,7 +11,7 @@ process.argv.splice(1, 1);
   const path = require("node:path");
   const root = fs.realpathSync(process.argv[1]);
   const workspaceKey = crypto.createHash("sha256").update(root).digest("hex");
-  const leaseDirectory = path.join(os.homedir(), ".aurotrone-worker", "quiescence");
+  const leaseDirectory = path.join(os.homedir(), ".max-worker", "quiescence");
   const windowsLeaseDatabasePath = path.join(leaseDirectory, "windows-shared-host.sqlite");
   const sleeper = new Int32Array(new SharedArrayBuffer(4));
   fs.mkdirSync(leaseDirectory, {

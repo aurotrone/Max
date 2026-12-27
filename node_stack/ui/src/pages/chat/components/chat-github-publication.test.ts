@@ -121,7 +121,7 @@ afterEach(() => {
 });
 
 const unknownAvailability =
-  "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running Aurotrone. Accounts in Settings are optional; My GitHub is separate.";
+  "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running Max. Accounts in Settings are optional; My GitHub is separate.";
 function availability(
   reason: GitHubPublicationOptions["sharedUnavailableReason"],
   message: string | undefined,
@@ -133,7 +133,7 @@ function availability(
 it.each([
   availability(
     "unavailable",
-    "No GitHub account is available on the computer running Aurotrone. Sign in with gh auth login on the computer running Aurotrone, or add an account in Settings → Profile → GitHub accounts. My GitHub is separate and optional.",
+    "No GitHub account is available on the computer running Max. Sign in with gh auth login on the computer running Max, or add an account in Settings → Profile → GitHub accounts. My GitHub is separate and optional.",
   ),
   availability(
     "rate_limited",
@@ -302,23 +302,23 @@ it("warns about the workspace only for a selected or sole personal account", () 
     paint({ options, onSelect, personalReady: false, ...overrides });
   paintPublication({});
   expect(publish()?.disabled).toBe(false);
-  expect(container.textContent).not.toContain("bring it back to the computer running Aurotrone");
+  expect(container.textContent).not.toContain("bring it back to the computer running Max");
   paintPublication({
     selection: { source: "personal", generation: personal.generation, account: personal.account },
   });
   expect(publish()?.disabled).toBe(true);
-  expect(container.textContent).toContain("bring it back to the computer running Aurotrone");
+  expect(container.textContent).toContain("bring it back to the computer running Max");
   expect(query('[role="menu"]')?.textContent).not.toContain(
-    "bring it back to the computer running Aurotrone",
+    "bring it back to the computer running Max",
   );
   expect(query(".chat-pr__publication-outcome")?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-    "Wait for work to finish and bring it back to the computer running Aurotrone to publish with My GitHub.",
+    "Wait for work to finish and bring it back to the computer running Max to publish with My GitHub.",
   );
   paintPublication({ options: { ...options, shared: null }, selection: null });
   expect(publish()?.disabled).toBe(true);
   expect(publish()?.textContent?.trim()).toBe("Publish as @alice-tools");
   expect(query('[aria-label="Publication account"]')).toBeNull();
-  expect(container.textContent).toContain("bring it back to the computer running Aurotrone");
+  expect(container.textContent).toContain("bring it back to the computer running Max");
   expect(onSelect).not.toHaveBeenCalled();
 });
 

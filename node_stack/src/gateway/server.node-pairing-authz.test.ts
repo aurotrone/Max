@@ -44,7 +44,7 @@ const {
   makeStateDir: makeNodePairingStateDir,
   seedNodeDevice,
   setup: setupNodePairingTestState,
-} = createNodePairingTestState("aurotrone-node-pair-authz-");
+} = createNodePairingTestState("max-node-pair-authz-");
 
 const pairingScopes = ["operator.pairing", "operator.write"];
 
@@ -502,8 +502,8 @@ describe("gateway node pairing authorization", () => {
     );
 
     test("withholds plugin surface URLs until the node capability is approved", async () => {
-      const previousSkipCanvasHost = process.env.AUROTRONE_SKIP_CANVAS_HOST;
-      delete process.env.AUROTRONE_SKIP_CANVAS_HOST;
+      const previousSkipCanvasHost = process.env.MAX_SKIP_CANVAS_HOST;
+      delete process.env.MAX_SKIP_CANVAS_HOST;
       try {
         const pairedNode = await pairNode("node-plugin-surface-approval");
         let pendingHello: HelloOk | undefined;
@@ -533,16 +533,16 @@ describe("gateway node pairing authorization", () => {
         });
         try {
           expect(approvedHello?.pluginSurfaceUrls?.canvas).toMatch(
-            /^http:\/\/127\.0\.0\.1:\d+\/__aurotrone__\/cap\/[^/]+$/,
+            /^http:\/\/127\.0\.0\.1:\d+\/__max__\/cap\/[^/]+$/,
           );
         } finally {
           await approvedClient.stopAndWait();
         }
       } finally {
         if (previousSkipCanvasHost === undefined) {
-          delete process.env.AUROTRONE_SKIP_CANVAS_HOST;
+          delete process.env.MAX_SKIP_CANVAS_HOST;
         } else {
-          process.env.AUROTRONE_SKIP_CANVAS_HOST = previousSkipCanvasHost;
+          process.env.MAX_SKIP_CANVAS_HOST = previousSkipCanvasHost;
         }
       }
     });

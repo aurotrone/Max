@@ -77,11 +77,11 @@ function createUpdateLeafAction(
     try {
       if (inheritOptionFromParent<boolean>(command, "reapplyLocalOverrides")) {
         throw new Error(
-          `--reapply-local-overrides is not supported for aurotrone update ${command.name()}. Use it with aurotrone update.`,
+          `--reapply-local-overrides is not supported for max update ${command.name()}. Use it with max update.`,
         );
       }
       if (inheritOptionFromParent<string>(command, "sha") !== undefined) {
-        throw new Error("--sha is supported only for aurotrone update, not update subcommands.");
+        throw new Error("--sha is supported only for max update, not update subcommands.");
       }
       if (
         command.name() !== "recover" &&
@@ -93,7 +93,7 @@ function createUpdateLeafAction(
       }
       if (!options.supportsDryRun && inheritOptionFromParent<boolean>(command, "dryRun")) {
         throw new Error(
-          `--dry-run is not supported for \`aurotrone update ${command.name()}\`. Run \`aurotrone update --dry-run\` instead.`,
+          `--dry-run is not supported for \`max update ${command.name()}\`. Run \`max update --dry-run\` instead.`,
         );
       }
       await action(opts, command);
@@ -106,7 +106,7 @@ function createUpdateLeafAction(
 function registerPluginMaintenanceCommand(update: Command, boot = false) {
   update
     .command(boot ? "plugins-on-boot" : "plugins", { hidden: boot })
-    .description("Update installed plugins for this release (run by aurotrone update)")
+    .description("Update installed plugins for this release (run by max update)")
     .requiredOption("--channel <channel>", "Update channel the plugins follow")
     .requiredOption("--timeout <seconds>", "Budget for plugin maintenance in seconds")
     .option("--accept-capabilities", "Accept widened plugin capabilities", false)
@@ -147,18 +147,18 @@ function registerUpdateFinalizationCommand(update: Command, name: string, hidden
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone update repair", "Reconcile abandoned runs or repair post-update state."],
+          ["max update repair", "Reconcile abandoned runs or repair post-update state."],
           [
-            "aurotrone update repair --accept-capabilities",
+            "max update repair --accept-capabilities",
             "Accept reviewed plugin capability changes during repair.",
           ],
-          ["aurotrone update repair --channel beta", "Repair against the beta update channel."],
-          ["aurotrone update repair --json", "JSON output for automation."],
+          ["max update repair --channel beta", "Repair against the beta update channel."],
+          ["max update repair --json", "JSON output for automation."],
         ])}\n\n${theme.heading("Notes:")}\n${theme.muted(
           "- Reconciles abandoned runs when the Gateway is healthy; otherwise repairs post-update state",
         )}\n${theme.muted("- Runs Doctor repair and plugin convergence; repair restores only a service it stops")}\n\n${theme.muted(
           "Docs:",
-        )} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`,
+        )} ${formatDocsLink("/cli/update", "docs.max.ai/cli/update")}`,
     )
     .action(
       createUpdateLeafAction(async (opts, actionCommand) => {
@@ -191,29 +191,29 @@ export function registerUpdateCli(program: Command) {
   program.enablePositionalOptions();
   const update = program
     .command("update")
-    .description("Update Aurotrone and inspect update channel status");
+    .description("Update Max and inspect update channel status");
   for (const [flags, description, defaultValue] of UPDATE_OPTION_SPECS) {
     update.option(flags, description, defaultValue);
   }
   update
     .addHelpText("after", () => {
       const examples = [
-        ["aurotrone update", "Update Aurotrone on the current channel"],
+        ["max update", "Update Max on the current channel"],
         [
-          "aurotrone update --channel extended-stable",
+          "max update --channel extended-stable",
           "Switch to the monthly supported npm channel",
         ],
-        ["aurotrone update --channel beta", "Switch to beta channel (git + npm)"],
-        ["aurotrone update --channel dev", "Switch to dev channel (git + npm)"],
-        ["aurotrone update --tag beta", "One-off update to a dist-tag or version"],
-        ["aurotrone update --dry-run", "Preview actions without changing anything"],
-        ["aurotrone update --no-restart", "Update without an updater-managed restart"],
-        ["aurotrone update --json", "Output result as JSON"],
-        ["aurotrone update --yes", "Non-interactive (accept downgrade prompts)"],
-        ["aurotrone update --accept-capabilities", "Accept reviewed plugin capability changes"],
-        ["aurotrone update repair", "Repair stranded post-update plugin state"],
-        ["aurotrone update wizard", "Interactive update wizard"],
-        ["aurotrone --update", "Shorthand for aurotrone update"],
+        ["max update --channel beta", "Switch to beta channel (git + npm)"],
+        ["max update --channel dev", "Switch to dev channel (git + npm)"],
+        ["max update --tag beta", "One-off update to a dist-tag or version"],
+        ["max update --dry-run", "Preview actions without changing anything"],
+        ["max update --no-restart", "Update without an updater-managed restart"],
+        ["max update --json", "Output result as JSON"],
+        ["max update --yes", "Non-interactive (accept downgrade prompts)"],
+        ["max update --accept-capabilities", "Accept reviewed plugin capability changes"],
+        ["max update repair", "Repair stranded post-update plugin state"],
+        ["max update wizard", "Interactive update wizard"],
+        ["max --update", "Shorthand for max update"],
       ] as const;
       const fmtExamples = formatHelpExamples(examples, true);
       return `
@@ -225,7 +225,7 @@ ${theme.heading("What this does:")}
 
 ${theme.heading("Switch channels:")}
   - Use --channel stable|extended-stable|beta|dev to persist the update channel in config
-  - Run aurotrone update status to see the active channel and source
+  - Run max update status to see the active channel and source
   - Use --tag <dist-tag|version|spec> for a one-off package update without persisting
   - Use --channel dev for the moving GitHub main checkout; package installs reject --tag main
 
@@ -244,7 +244,7 @@ ${theme.heading("Notes:")}
   - Plugin problems are warnings and never roll back the core update
   - Downgrades require confirmation (can break configuration)
 
-${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`;
+${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.max.ai/cli/update")}`;
     })
     .action(async (opts: CommanderUpdateOptions) => {
       try {
@@ -329,7 +329,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
   update
     .command("publish-app")
     .description(
-      "Publish this app-seeded release for the Gateway's next start (run by Aurotrone.app)",
+      "Publish this app-seeded release for the Gateway's next start (run by Max.app)",
     )
     .option("--service-runtime <path>", "Stable Bun executable the converted service runs")
     .option("--json", "Output result as JSON", false)
@@ -380,7 +380,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
           const source = update.getOptionValueSource(key);
           if (source && source !== "default") {
             throw new Error(
-              `The parent option ${key} is not supported for aurotrone update adopt-immutable.`,
+              `The parent option ${key} is not supported for max update adopt-immutable.`,
             );
           }
         }
@@ -421,7 +421,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
           const source = update.getOptionValueSource(key);
           if (source && source !== "default") {
             throw new Error(
-              `The parent option ${key} is not supported for aurotrone update recover.`,
+              `The parent option ${key} is not supported for max update recover.`,
             );
           }
         }
@@ -501,7 +501,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
               update.getOptionValueSource(key) !== "default"
             ) {
               throw new Error(
-                `--${key === "restart" ? "no-restart" : key === "acceptCapabilities" ? "accept-capabilities" : key} is not supported for aurotrone update cleanup.`,
+                `--${key === "restart" ? "no-restart" : key === "acceptCapabilities" ? "accept-capabilities" : key} is not supported for max update cleanup.`,
               );
             }
           }
@@ -531,8 +531,8 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
       "Diagnostic only: list Doctor-owned state migrations for an isolated snapshot (always refused; never authorizes update repair)",
     )
     .requiredOption("--snapshot-home <path>", "Copied environment home")
-    .requiredOption("--snapshot-config <path>", "Copied Aurotrone config")
-    .requiredOption("--snapshot-state <path>", "Copied Aurotrone state directory")
+    .requiredOption("--snapshot-config <path>", "Copied Max config")
+    .requiredOption("--snapshot-state <path>", "Copied Max state directory")
     .option("--dry-run", "Accepted for parity; migration planning is always read-only", true)
     .option("--json", "Output result as JSON", true)
     .action(
@@ -558,7 +558,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
     .option("--timeout <seconds>", "Set an overall update budget in seconds")
     .addHelpText(
       "after",
-      `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}\n`,
+      `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.max.ai/cli/update")}\n`,
     )
     .action(
       createUpdateLeafAction(async (opts, command) => {
@@ -585,14 +585,14 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/u
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone update status", "Show channel + version status."],
-          ["aurotrone update status --json", "JSON output."],
-          ["aurotrone update status --timeout 10", "Custom timeout."],
+          ["max update status", "Show channel + version status."],
+          ["max update status --json", "JSON output."],
+          ["max update status --timeout 10", "Custom timeout."],
         ])}\n\n${theme.heading("Notes:")}\n${theme.muted(
           "- Shows current update channel (stable/extended-stable/beta/dev) and source",
         )}\n${theme.muted("- Includes git tag/branch/SHA for source checkouts")}\n\n${theme.muted(
           "Docs:",
-        )} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`,
+        )} ${formatDocsLink("/cli/update", "docs.max.ai/cli/update")}`,
     )
     .action(
       createUpdateLeafAction(async (opts, command) => {

@@ -30,8 +30,8 @@ import * as updateRunLedger from "../../infra/update-run-ledger.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import * as shared from "./shared.js";
@@ -65,21 +65,21 @@ afterEach(async () => {
 
 function admissionHome(prefix: string) {
   const home = dirs.make(prefix);
-  const callerState = path.join(home, ".aurotrone-caller");
-  const serviceState = path.join(home, ".aurotrone-service");
+  const callerState = path.join(home, ".max-caller");
+  const serviceState = path.join(home, ".max-service");
   const profileEnv = (profile: string, state: string) => ({
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+    MAX_PROFILE: profile,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
   });
   const callerOverrides = profileEnv("caller", callerState);
   const serviceOverrides = profileEnv("service", serviceState);
   for (const key of [
-    "AUROTRONE_HOME",
-    "AUROTRONE_SYSTEMD_UNIT",
-    "AUROTRONE_LAUNCHD_LABEL",
-    "AUROTRONE_WINDOWS_TASK_NAME",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_HOME",
+    "MAX_SYSTEMD_UNIT",
+    "MAX_LAUNCHD_LABEL",
+    "MAX_WINDOWS_TASK_NAME",
+    "MAX_SUPERVISOR_MODE",
     UPDATE_RUN_ID_ENV,
   ]) {
     vi.stubEnv(key, undefined);
@@ -113,7 +113,7 @@ it.each([
     const foreignRoot = path.join(home, "foreign");
     for (const packageRoot of [root, foreignRoot]) {
       fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
-      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"max"}');
       fs.writeFileSync(path.join(packageRoot, "dist", "entry.js"), "// fixture");
     }
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
@@ -129,7 +129,7 @@ it.each([
       ] as const) {
         fs.mkdirSync(state, { mode: 0o700 });
         fs.writeFileSync(
-          path.join(state, "aurotrone.json"),
+          path.join(state, "max.json"),
           JSON.stringify({ update: { channel }, database: { engine: "sqlite" } }),
         );
       }
@@ -191,7 +191,7 @@ it.each([
         return createCommandResult({ stdout: JSON.stringify({ type: "s", data: ["disabled"] }) });
       }
       if (scenario === "absent" || scenario === "unloaded-local") {
-        const unit = "aurotrone-gateway-caller.service";
+        const unit = "max-gateway-caller.service";
         return createCommandResult({
           code: 1,
           stderr: args.includes("GetUnitFileState")
@@ -238,9 +238,9 @@ it.each([
       ] as const) {
         const prefix = path.join(state, "git-install");
         fs.mkdirSync(prefix);
-        fs.symlinkSync(selectedRoot, path.join(prefix, "aurotrone"), "junction");
+        fs.symlinkSync(selectedRoot, path.join(prefix, "max"), "junction");
       }
-      vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", undefined);
+      vi.stubEnv("MAX_UPDATE_PACKAGE_SPEC", undefined);
       vi.spyOn(scheduledTaskProbe, "probeScheduledTaskUpdateAccess").mockReturnValue({
         status: "missing",
       });
@@ -281,7 +281,7 @@ it.each([
         await closeStateDatabaseForTest();
         expect(snapshotUpdateFixtureTree(callerState)).toEqual(callerBefore);
         expect(
-          JSON.parse(fs.readFileSync(serviceOverrides.AUROTRONE_CONFIG_PATH, "utf8")),
+          JSON.parse(fs.readFileSync(serviceOverrides.MAX_CONFIG_PATH, "utf8")),
         ).toMatchObject({
           update: { channel: scenario === "owned-command-channel" ? "stable" : "beta" },
         });
@@ -290,7 +290,7 @@ it.each([
         process.exitCode = exitCode;
       }
       expect(
-        fs.existsSync(resolveAurotroneStateSqlitePath({ ...process.env, ...callerOverrides })),
+        fs.existsSync(resolveMaxStateSqlitePath({ ...process.env, ...callerOverrides })),
       ).toBe(false);
     } else if (
       scenario === "owned" ||
@@ -343,10 +343,10 @@ it.each([
       ]).toEqual([undefined, false, false, undefined, undefined, undefined]);
       const advisory = inspected.serviceMutationSkipMessage;
       expect(advisory).toContain("automatic service restart was skipped");
-      expect(advisory).toContain("aurotrone --profile caller gateway stop");
-      expect(advisory).toContain("aurotrone --profile caller update repair");
+      expect(advisory).toContain("max --profile caller gateway stop");
+      expect(advisory).toContain("max --profile caller update repair");
       expect(advisory).toContain("recorded service definition was left unchanged");
-      expect(advisory).toContain("aurotrone gateway status --deep");
+      expect(advisory).toContain("max gateway status --deep");
       const facts = collectServiceInspectionFailureFacts(inspected.serviceUpdateVerdict);
       expect(facts).toEqual([
         expect.objectContaining({
@@ -365,23 +365,23 @@ it.each([
       expect(JSON.stringify({ inspected, facts })).not.toContain("inspection-secret-canary");
       expect(
         snapshot().filter(
-          ([name]) => name !== ".aurotrone-caller" && !String(name).startsWith(".aurotrone-caller/"),
+          ([name]) => name !== ".max-caller" && !String(name).startsWith(".max-caller/"),
         ),
       ).toEqual(before);
     }
     if (scenario === "unloaded-local") {
       const unchanged = snapshot();
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-caller.service");
+      vi.stubEnv("MAX_SYSTEMD_UNIT", "max-caller.service");
       vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
       await expect(prepareUpdateCommand({ dryRun: true })).rejects.toThrow(
-        "Unset AUROTRONE_SYSTEMD_UNIT in your shell",
+        "Unset MAX_SYSTEMD_UNIT in your shell",
       );
       await expect(resolveUpdateCommandAdmissionEnv({ opts: {}, root })).rejects.toThrow(
-        "Unset AUROTRONE_SYSTEMD_UNIT in your shell",
+        "Unset MAX_SYSTEMD_UNIT in your shell",
       );
       isLoaded.mockRejectedValue(new Error("user manager unavailable"));
       await expect(prepareUpdateCommand({ dryRun: true })).rejects.toThrow(
-        "Unset AUROTRONE_SYSTEMD_UNIT in your shell",
+        "Unset MAX_SYSTEMD_UNIT in your shell",
       );
       expect(snapshot()).toEqual(unchanged);
     }
@@ -408,9 +408,9 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   await writePackageRoot(root, "1.0.0");
   mockProcessPlatform("linux");
   mockSystemAccountHome();
-  const legacy = "aurotrone-caller.service";
-  const current = "aurotrone-gateway-caller.service";
-  const environment = { ...callerOverrides, AUROTRONE_SYSTEMD_UNIT: legacy };
+  const legacy = "max-caller.service";
+  const current = "max-gateway-caller.service";
+  const environment = { ...callerOverrides, MAX_SYSTEMD_UNIT: legacy };
   const command: gatewayService.GatewayServiceCommandConfig = { programArguments, environment };
   vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(
     createMockGatewayService({
@@ -421,8 +421,8 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   );
   const read = gatewayService.readGatewayServiceState;
   const admit = (unitName: string, callerUnit?: string) => {
-    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", callerUnit);
-    const unitPath = resolveSystemdUnitPath({ ...process.env, AUROTRONE_SYSTEMD_UNIT: unitName });
+    vi.stubEnv("MAX_SYSTEMD_UNIT", callerUnit);
+    const unitPath = resolveSystemdUnitPath({ ...process.env, MAX_SYSTEMD_UNIT: unitName });
     const user = { scope: "user" as const, unitName, unitPath };
     vi.spyOn(systemdScope, "findSystemdGatewayScope").mockResolvedValue(user);
     vi.spyOn(gatewayService, "readGatewayServiceState").mockImplementation((service, args) =>
@@ -445,7 +445,7 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   expect(inspected).toMatchObject({
     inspected: true,
     serviceUpdateVerdict: { kind: "owned" },
-    serviceEnv: { AUROTRONE_SYSTEMD_UNIT: legacy },
+    serviceEnv: { MAX_SYSTEMD_UNIT: legacy },
   });
   const restart = await prepareUpdateRestart(
     {
@@ -460,7 +460,7 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   );
   expect(restart).toMatchObject({
     serviceMutationAllowed: true,
-    gatewayServiceEnv: { AUROTRONE_SYSTEMD_UNIT: legacy },
+    gatewayServiceEnv: { MAX_SYSTEMD_UNIT: legacy },
   });
   const output = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
@@ -470,21 +470,21 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
     "A systemd drop-in replaces this profile’s startup command. The service was left unchanged.\nNext: Check the ExecStart override before updating.",
   );
   delete command.managedOverrides;
-  await expect(admit(current)).rejects.toThrow("AUROTRONE_SYSTEMD_UNIT");
-  await expect(admit(current, current)).rejects.toThrow("AUROTRONE_SYSTEMD_UNIT");
-  environment.AUROTRONE_SYSTEMD_UNIT = current;
-  await expect(admit(legacy, legacy)).rejects.toThrow("AUROTRONE_SYSTEMD_UNIT in the service file");
-  await expect(admit(current, legacy)).rejects.toThrow("Unset AUROTRONE_SYSTEMD_UNIT in your shell");
+  await expect(admit(current)).rejects.toThrow("MAX_SYSTEMD_UNIT");
+  await expect(admit(current, current)).rejects.toThrow("MAX_SYSTEMD_UNIT");
+  environment.MAX_SYSTEMD_UNIT = current;
+  await expect(admit(legacy, legacy)).rejects.toThrow("MAX_SYSTEMD_UNIT in the service file");
+  await expect(admit(current, legacy)).rejects.toThrow("Unset MAX_SYSTEMD_UNIT in your shell");
   output.mockClear();
   await expect(updateCommand({ dryRun: true })).rejects.toMatchObject({ code: 1 });
   expect(output).toHaveBeenCalledExactlyOnceWith(
-    "The service name in your shell doesn't match the installed service.\nNext: Unset AUROTRONE_SYSTEMD_UNIT in your shell and try again.",
+    "The service name in your shell doesn't match the installed service.\nNext: Unset MAX_SYSTEMD_UNIT in your shell and try again.",
   );
-  environment.AUROTRONE_SYSTEMD_UNIT = "aurotrone-other.service";
-  await expect(admit(environment.AUROTRONE_SYSTEMD_UNIT)).rejects.toThrow("AUROTRONE_SYSTEMD_UNIT");
+  environment.MAX_SYSTEMD_UNIT = "max-other.service";
+  await expect(admit(environment.MAX_SYSTEMD_UNIT)).rejects.toThrow("MAX_SYSTEMD_UNIT");
 });
 
-const unmask = "systemctl --user unmask aurotrone-gateway.service";
+const unmask = "systemctl --user unmask max-gateway.service";
 const maskedRefusal = {
   reason: "masked" as const,
   message: `Service masked; run \`${unmask}\`, then retry.`,
@@ -506,10 +506,10 @@ it.each([
     const callerRoot = path.join(home, "caller-package");
     const serviceRoot = path.join(home, "service-package");
     await Promise.all([callerRoot, serviceRoot].map((root) => writePackageRoot(root, "1.0.0")));
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", undefined);
+    vi.stubEnv("MAX_UPDATE_POST_CORE", undefined);
     if (outcome === "redirect") {
-      openAurotroneStateDatabase({
-        env: { ...process.env, AUROTRONE_STATE_DIR: serviceState },
+      openMaxStateDatabase({
+        env: { ...process.env, MAX_STATE_DIR: serviceState },
       });
       await closeStateDatabaseForTest();
     }
@@ -539,8 +539,8 @@ it.each([
           ...serviceOverrides,
           ...(outcome === "conflict"
             ? platform === "linux"
-              ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-other.service" }
-              : { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.other" }
+              ? { MAX_SYSTEMD_UNIT: "max-gateway-other.service" }
+              : { MAX_LAUNCHD_LABEL: "ai.max.other" }
             : {}),
         },
       }),
@@ -581,9 +581,9 @@ it.each([
     );
     const env = await resolveUpdateCommandAdmissionEnv({ root, opts: {} });
     expect(root).toBe(outcome === "unavailable" ? callerRoot : serviceRoot);
-    expect(env.AUROTRONE_STATE_DIR).toBe(outcome === "unavailable" ? callerState : serviceState);
+    expect(env.MAX_STATE_DIR).toBe(outcome === "unavailable" ? callerState : serviceState);
     const run = await admitUpdateCommandRun({ opts: {}, root, env });
-    expect(run.env.AUROTRONE_STATE_DIR).toBe(env.AUROTRONE_STATE_DIR);
+    expect(run.env.MAX_STATE_DIR).toBe(env.MAX_STATE_DIR);
     if (outcome === "unavailable") {
       const inspected = await maybeStopManagedServiceBeforeMutableUpdate({
         root,
@@ -595,7 +595,7 @@ it.each([
       expect(inspected.serviceUpdateVerdict).toMatchObject({
         kind: "unavailable",
         inspectionReason: "service-manager-unavailable",
-        message: expect.stringContaining("aurotrone --profile caller gateway stop"),
+        message: expect.stringContaining("max --profile caller gateway stop"),
       });
       expect(inspected.blockMessage).toBeUndefined();
       expect(inspected.serviceEnv).toBeUndefined();

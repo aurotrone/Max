@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import * as fsSafeAdvanced from "@aurotrone/fs-safe/advanced";
+import * as fsSafeAdvanced from "@max/fs-safe/advanced";
 import { vi, type MockInstance } from "vitest";
 import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
@@ -17,7 +17,7 @@ export const readText = (filename: string) => fs.readFileSync(filename, "utf8");
 
 export function createSdkHost(root: string, identity: string) {
   writeArtifacts(root, {
-    "package.json": { name: "aurotrone", exports: { "./plugin-sdk/identity": "./identity.cjs" } },
+    "package.json": { name: "max", exports: { "./plugin-sdk/identity": "./identity.cjs" } },
     "identity.cjs": `module.exports = ${JSON.stringify(identity)};`,
   });
   return root;

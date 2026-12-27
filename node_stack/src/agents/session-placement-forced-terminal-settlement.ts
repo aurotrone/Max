@@ -4,7 +4,7 @@ import { AsyncContext } from "../shared/async-context.js";
 const forcedTerminalSettlement = new AsyncContext<{
   settle: () => Promise<void>;
   assertCurrent: SessionSourceAssertion;
-}>(Symbol.for("aurotrone.sessionPlacementForcedTerminalSettlement"));
+}>(Symbol.for("max.sessionPlacementForcedTerminalSettlement"));
 
 export function withSessionPlacementForcedTerminalSettlement<T>(
   settle: () => Promise<void>,

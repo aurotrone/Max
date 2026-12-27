@@ -1,4 +1,4 @@
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
@@ -21,7 +21,7 @@ describeLive("openai tts live", () => {
     };
 
     const audioFile = await speechProvider.synthesize({
-      text: "Aurotrone OpenAI text to speech integration test OK.",
+      text: "Max OpenAI text to speech integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig,
       target: "audio-file",
@@ -32,7 +32,7 @@ describeLive("openai tts live", () => {
     expect(audioFile.audioBuffer.byteLength).toBeGreaterThan(512);
 
     const telephony = await speechProvider.synthesizeTelephony?.({
-      text: "Aurotrone OpenAI telephony integration test OK.",
+      text: "Max OpenAI telephony integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig,
       timeoutMs: 45_000,

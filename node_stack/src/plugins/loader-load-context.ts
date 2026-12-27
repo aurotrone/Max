@@ -3,7 +3,7 @@ import { resolveConfigEnvVars } from "../config/env-substitution.js";
 import { createConfigRuntimeEnv } from "../config/env-vars.js";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveUserPath } from "../utils.js";
 import { resolvePluginActivationSourceConfig } from "./activation-source-config.js";
 import {
@@ -152,14 +152,14 @@ export function resolvePluginLoadContext(options: PluginLoadOptions) {
     shouldResolveRawConfigEnvVars
       ? (resolveConfigEnvVars(rawConfig, env, {
           onMissing: () => undefined,
-        }) as AurotroneConfig)
+        }) as MaxConfig)
       : rawConfig,
     env,
   );
   const activationConfig = shouldResolveRawConfigEnvVars
     ? (resolveConfigEnvVars(rawActivationSourceConfig, env, {
         onMissing: () => undefined,
-      }) as AurotroneConfig)
+      }) as MaxConfig)
     : rawActivationSourceConfig;
   const normalized = normalizePluginsConfig(runtimeConfig.plugins);
   const activationSource = createPluginActivationSource({
@@ -346,8 +346,8 @@ export function resolvePluginLoadContext(options: PluginLoadOptions) {
       .digest("hex");
   let captured:
     | {
-        cfg: AurotroneConfig;
-        activationSourceConfig: AurotroneConfig;
+        cfg: MaxConfig;
+        activationSourceConfig: MaxConfig;
         activationSource: PluginActivationConfigSource;
         normalized: NormalizedPluginsConfig;
       }

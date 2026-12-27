@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_MESSAGE_MAX_CHARS } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import type { ChatMessageGetResult } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import {
@@ -18,7 +18,7 @@ import {
 registerSessionOrganizationSharedEnglish();
 
 function isTruncatedHistoryMessage(message: unknown): boolean {
-  return asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.truncated === true;
+  return asNullableRecord(asNullableRecord(message)?.["__max"])?.truncated === true;
 }
 
 function hasMixedAssistantTextPhases(message: Record<string, unknown>): boolean {

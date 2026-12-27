@@ -8,13 +8,13 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { withSqlitePostCommitPublications } from "../infra/sqlite-post-commit.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import * as stateReader from "../state/aurotrone-state-db-readonly.js";
+import * as stateReader from "../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as mentionStore from "./mention-inbox-store.js";
 import type { MentionStoreSource } from "./mention-inbox-store.js";
 import { writeMentionStoreChanges } from "./mention-inbox-store.worker.js";
@@ -75,9 +75,9 @@ describe("Mention Inbox worker snapshots", () => {
   }
 
   it("uses only published heads to skip async snapshot reads without filesystem discovery", async () => {
-    await withAurotroneTestState({ label: "mention-receipt" }, async () => {
-      const context = captureAurotroneStateWorkerContext();
-      const reads = vi.spyOn(stateReader, "executeExistingAurotroneStateRead");
+    await withMaxTestState({ label: "mention-receipt" }, async () => {
+      const context = captureMaxStateWorkerContext();
+      const reads = vi.spyOn(stateReader, "executeExistingMaxStateRead");
       const discoveries: string[] = [];
       const readHead = mentionStore.getMentionStoreHeadAdmission;
       let checkingHead = false;
@@ -111,20 +111,20 @@ describe("Mention Inbox worker snapshots", () => {
       expect(reads).toHaveBeenCalledOnce();
       expect(fs.existsSync(context.admission.databasePath)).toBe(false);
 
-      openAurotroneStateDatabase();
-      runAurotroneStateWriteTransaction(({ db }) =>
+      openMaxStateDatabase();
+      runMaxStateWriteTransaction(({ db }) =>
         writeMentionStoreChanges(
           db,
           { revision: 0, nextSequence: 1 },
           new Map([[first.key, first]]),
         ),
       );
-      const current = captureAurotroneStateWorkerContext();
+      const current = captureMaxStateWorkerContext();
       reads.mockClear();
       expect(await readMentionSnapshot(current, 1)).toBeUndefined();
       expect(reads).not.toHaveBeenCalled();
 
-      runAurotroneStateWriteTransaction(({ db }) =>
+      runMaxStateWriteTransaction(({ db }) =>
         writeMentionStoreChanges(
           db,
           { revision: 1, nextSequence: 2 },

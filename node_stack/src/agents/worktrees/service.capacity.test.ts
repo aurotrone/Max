@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -12,10 +12,10 @@ import {
 import * as backoff from "../../infra/backoff.js";
 import * as commandExec from "../../process/exec.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
-import { withAurotroneStateLease } from "../../state/aurotrone-state-lease.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
+import { withMaxStateLease } from "../../state/max-state-lease.js";
 import * as allocation from "./allocation.js";
 import { captureWorktreeMutationHeartbeat } from "./allocation.test-support.js";
 import * as capacityStore from "./capacity-store.js";
@@ -45,11 +45,11 @@ describe("ManagedWorktreeService capacity", () => {
   beforeEach(async () => {
     useInProcessWorktreeCapacityTransport();
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-worktree-capacity-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-worktree-capacity-")),
     );
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
     service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -63,8 +63,8 @@ describe("ManagedWorktreeService capacity", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -109,7 +109,7 @@ describe("ManagedWorktreeService capacity", () => {
             ),
             signal,
           );
-          expect(await git(repo, "branch", "--list", "aurotrone/parallel")).toBe("");
+          expect(await git(repo, "branch", "--list", "max/parallel")).toBe("");
         } else {
           const created = await withinTest(creation, signal);
           expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("base\n");
@@ -228,7 +228,7 @@ describe("ManagedWorktreeService capacity", () => {
         service.create({ repoRoot: repo, name: "split-volumes", baseRef: "HEAD" }),
       ).rejects.toThrow(/disk space/i);
       expect(await service.listRegistryRecords()).toEqual([]);
-      expect(await git(repo, "branch", "--list", "aurotrone/split-volumes")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/split-volumes")).toBe("");
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("split-volumes");
 
       recovered = true;
@@ -256,7 +256,7 @@ describe("ManagedWorktreeService capacity", () => {
     await git(repo, "update-ref", "refs/remotes/origin/moving", originalCommit);
     availableBytes = 4 * GiB + 8 * 1024 ** 2;
 
-    const branch = "aurotrone/moving-base";
+    const branch = "max/moving-base";
     let destination: string | undefined;
     let materializedBeforeAdmission = false;
     const realRun = commandExec.runCommandWithTimeout;
@@ -302,7 +302,7 @@ describe("ManagedWorktreeService capacity", () => {
       let closed = false;
       let destination: string | undefined;
       const params = { repoRoot: repo, name: "cancelled-registration", baseRef: "HEAD" };
-      const branch = `aurotrone/${params.name}`;
+      const branch = `max/${params.name}`;
       const realRun = commandExec.runCommandWithTimeout;
       const commands = vi
         .spyOn(commandExec, "runCommandWithTimeout")
@@ -329,7 +329,7 @@ describe("ManagedWorktreeService capacity", () => {
       });
       if (ending === "aborted") {
         await expect(creation).rejects.toMatchObject({
-          code: "AUROTRONE_STATE_LEASE_ABORTED",
+          code: "MAX_STATE_LEASE_ABORTED",
           cause: cancelled,
         });
       } else {
@@ -352,7 +352,7 @@ describe("ManagedWorktreeService capacity", () => {
     "preserves materialized files and their branch when %s loses checkout ownership",
     async (operation) => {
       const params = { repoRoot: repo, name: "lost-allocation", baseRef: "HEAD" };
-      const branch = `aurotrone/${params.name}`;
+      const branch = `max/${params.name}`;
       const originalHead = await git(repo, "rev-parse", "HEAD");
       const archived = operation === "restore" ? await service.create(params) : undefined;
       if (archived) {
@@ -379,7 +379,7 @@ describe("ManagedWorktreeService capacity", () => {
 
       await expect(
         archived ? service.restore({ id: archived.id }) : service.create(params),
-      ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+      ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
       expect(destination).toBeDefined();
       expect(await service.listRegistryRecords()).toEqual(before);
       expect(await git(repo, "rev-parse", branch)).toBe(originalHead);
@@ -424,11 +424,11 @@ describe("ManagedWorktreeService capacity", () => {
     expect(failure).toMatchObject({ code: "outcome-unknown" });
     const causes = collectNestedErrorCandidates(failure);
     expect(causes).toContain(nativeOutcomeUnknown);
-    expect(causes).toContainEqual(expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_LOST" }));
+    expect(causes).toContainEqual(expect.objectContaining({ code: "MAX_STATE_LEASE_LOST" }));
     expect(await service.listRegistryRecords()).toEqual([]);
     expect(destination).toBeDefined();
     expect(await fs.stat(destination!)).toBeDefined();
-    expect(await git(repo, "branch", "--list", "aurotrone/retry-hydration")).not.toBe("");
+    expect(await git(repo, "branch", "--list", "max/retry-hydration")).not.toBe("");
   });
 
   it("requires a readable capacity sample before creating a checkout", async () => {
@@ -439,7 +439,7 @@ describe("ManagedWorktreeService capacity", () => {
       service.create({ repoRoot: repo, name: "unknown-space", baseRef: "HEAD" }),
     ).rejects.toThrow(/determine.*disk space|disk space.*unavailable/i);
     expect(await service.listRegistryRecords()).toEqual([]);
-    expect(await git(repo, "branch", "--list", "aurotrone/unknown-space")).toBe("");
+    expect(await git(repo, "branch", "--list", "max/unknown-space")).toBe("");
   });
 
   it("rejects insufficient headroom without waiting for a debt-free repository", async ({
@@ -492,7 +492,7 @@ describe("ManagedWorktreeService capacity", () => {
           signal,
         ),
       ).rejects.toThrow(/Insufficient disk space/);
-      expect(await git(otherRepo, "branch", "--list", "aurotrone/*")).toBe("");
+      expect(await git(otherRepo, "branch", "--list", "max/*")).toBe("");
     } finally {
       controller.abort();
       availableBytes = 100 * GiB;
@@ -559,7 +559,7 @@ describe("ManagedWorktreeService capacity", () => {
     const created = (await service.listRegistryRecords())[0]!;
     expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("base\n");
     const rejectedRepo = created.repoRoot === repo ? otherRepo : repo;
-    expect(await git(rejectedRepo, "branch", "--list", "aurotrone/*")).toBe("");
+    expect(await git(rejectedRepo, "branch", "--list", "max/*")).toBe("");
   });
 
   it.for(["release", "abort"] as const)(
@@ -567,7 +567,7 @@ describe("ManagedWorktreeService capacity", () => {
     async (ending, { signal }) => {
       const held = createDeferred();
       const release = createDeferred();
-      const holder = withAurotroneStateLease(
+      const holder = withMaxStateLease(
         {
           scope: "core:managed-worktrees:create",
           key: "capacity",
@@ -627,10 +627,10 @@ describe("ManagedWorktreeService capacity", () => {
           await withinTest(result, signal);
           expect(settled).toBe(true);
           await expect(result).resolves.toMatchObject({
-            code: "AUROTRONE_STATE_LEASE_ABORTED",
+            code: "MAX_STATE_LEASE_ABORTED",
           });
           expect(await service.listRegistryRecords()).toEqual([]);
-          expect(await git(repo, "branch", "--list", "aurotrone/waiting")).toBe("");
+          expect(await git(repo, "branch", "--list", "max/waiting")).toBe("");
         } else {
           release.resolve();
           await holder;
@@ -679,10 +679,10 @@ describe("ManagedWorktreeService capacity", () => {
   });
 
   it("checks space again before repository setup and rolls back its unbound checkout", async () => {
-    const script = path.join(repo, ".aurotrone", "worktree-setup.sh");
+    const script = path.join(repo, ".max", "worktree-setup.sh");
     const marker = path.join(repo, "setup-ran");
     await fs.mkdir(path.dirname(script));
-    await fs.writeFile(script, '#!/bin/sh\nprintf ran > "$AUROTRONE_SOURCE_TREE_PATH/setup-ran"\n', {
+    await fs.writeFile(script, '#!/bin/sh\nprintf ran > "$MAX_SOURCE_TREE_PATH/setup-ran"\n', {
       mode: 0o755,
     });
     const realRun = commandExec.runCommandWithTimeout;
@@ -701,7 +701,7 @@ describe("ManagedWorktreeService capacity", () => {
     expect(pressureInjected).toBe(true);
     await expect(fs.stat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await service.listRegistryRecords()).toEqual([]);
-    expect(await git(repo, "branch", "--list", "aurotrone/setup-space")).toBe("");
+    expect(await git(repo, "branch", "--list", "max/setup-space")).toBe("");
   });
 
   describe.skipIf(process.platform === "win32")("repository setup allowance", () => {
@@ -713,11 +713,11 @@ describe("ManagedWorktreeService capacity", () => {
         .filter((demand) => demand !== undefined);
 
     beforeEach(async () => {
-      script = path.join(repo, ".aurotrone", "worktree-setup.sh");
+      script = path.join(repo, ".max", "worktree-setup.sh");
       await fs.mkdir(path.dirname(script));
       await fs.writeFile(
         script,
-        '#!/bin/sh\n[ -f "$AUROTRONE_SOURCE_TREE_PATH/fail-setup" ] && exit 3\nprintf ran > setup-ran\n',
+        '#!/bin/sh\n[ -f "$MAX_SOURCE_TREE_PATH/fail-setup" ] && exit 3\nprintf ran > setup-ran\n',
         { mode: 0o755 },
       );
       vi.spyOn(capacityStore, "reserveWorktreeCapacity");
@@ -764,7 +764,7 @@ describe("ManagedWorktreeService capacity", () => {
       expect(setupDemands().at(-1)?.bytes).toBe(5 * GiB);
       expect(await service.listRegistryRecords()).toEqual([]);
       expect(await readPendingWorktrees(env)).toEqual([]);
-      expect(await git(repo, "branch", "--list", "aurotrone/large-setup")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/large-setup")).toBe("");
       pressure.mockRestore();
       availableBytes = 100 * GiB;
       pressureAfterCheckout(setupThreshold + 16 * 1024 ** 2);
@@ -785,7 +785,7 @@ describe("ManagedWorktreeService capacity", () => {
         service.create({ repoRoot: repo, name: "setup-retry", baseRef: "HEAD" }),
       ).rejects.toThrow(/worktree setup/);
       expect(await service.listRegistryRecords()).toEqual([]);
-      expect(await git(repo, "branch", "--list", "aurotrone/setup-retry")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/setup-retry")).toBe("");
 
       await fs.rm(path.join(repo, "fail-setup"));
       availableBytes = 8 * GiB + 64 * 1024 ** 2;

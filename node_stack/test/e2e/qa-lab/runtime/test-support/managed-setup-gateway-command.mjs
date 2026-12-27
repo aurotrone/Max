@@ -5,9 +5,9 @@ import { managedSetupPodmanEnv } from "./managed-setup-podman.mjs";
 const run = promisify(execFile);
 const [configuration, ...gatewayArgs] = process.argv.slice(2);
 const config = JSON.parse(await fs.readFile(configuration, "utf8"));
-if (process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR && process.env.AUROTRONE_CONFIG_PATH) {
-  const observed = JSON.parse(await fs.readFile(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
-  const destination = process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR;
+if (process.env.MAX_SETUP_PROOF_OUTPUT_DIR && process.env.MAX_CONFIG_PATH) {
+  const observed = JSON.parse(await fs.readFile(process.env.MAX_CONFIG_PATH, "utf8"));
+  const destination = process.env.MAX_SETUP_PROOF_OUTPUT_DIR;
   await fs.mkdir(destination, { recursive: true });
   await fs.writeFile(
     destination + "/gateway-plugin-config.json",
@@ -16,7 +16,7 @@ if (process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR && process.env.AUROTRONE_CONFIG
         allow: observed.plugins?.allow,
         load: observed.plugins?.load,
         entry: observed.plugins?.entries?.["setup-proof-repository"],
-        bundled: process.env.AUROTRONE_BUNDLED_PLUGINS_DIR,
+        bundled: process.env.MAX_BUNDLED_PLUGINS_DIR,
       },
       null,
       2,
@@ -29,7 +29,7 @@ const podman = (args) =>
     maxBuffer: 1024 * 1024,
     env: managedSetupPodmanEnv(process.env),
   });
-if (process.env.AUROTRONE_GATEWAY_TOKEN || process.env.AUROTRONE_GATEWAY_PASSWORD) {
+if (process.env.MAX_GATEWAY_TOKEN || process.env.MAX_GATEWAY_PASSWORD) {
   throw new Error("Setup proof must not forward a shared Gateway credential");
 }
 const image = JSON.parse((await podman(["image", "inspect", config.image])).stdout)[0];
@@ -46,7 +46,7 @@ const explicit = new Set([
   "OPENAI_API_KEY",
 ]);
 const keys = Object.keys(process.env).filter(
-  (key) => explicit.has(key) || key.startsWith("AUROTRONE_") || key.startsWith("_AUROTRONE_"),
+  (key) => explicit.has(key) || key.startsWith("MAX_") || key.startsWith("_MAX_"),
 );
 const args = [
   "run",
@@ -56,7 +56,7 @@ const args = [
   "--name",
   config.name,
   "--label",
-  `aurotrone.setup-gateway=${config.owner}`,
+  `max.setup-gateway=${config.owner}`,
   "--network=host",
   "--pid=private",
   "--ipc=private",
@@ -94,7 +94,7 @@ const stop = () => {
         "--filter",
         `name=${config.name}`,
         "--filter",
-        `label=aurotrone.setup-gateway=${config.owner}`,
+        `label=max.setup-gateway=${config.owner}`,
         "--format",
         "{{.Names}}",
       ])

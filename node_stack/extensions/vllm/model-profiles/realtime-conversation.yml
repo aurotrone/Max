@@ -1,17 +1,17 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: vllm-omni-duplex-conversation
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/9864287f76e8404cc67d26b52ebbc12768d8f056/extensions/vllm/realtime-voice-bridge.ts
+    - uri: https://github.com/max/Max/blob/9864287f76e8404cc67d26b52ebbc12768d8f056/extensions/vllm/realtime-voice-bridge.ts
       revision: 9864287f76e8404cc67d26b52ebbc12768d8f056
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [vllm-omni-duplex]
   runtimes: [embedded]
   tasks: [realtime]
-  classes: ["aurotrone:vllm-omni-duplex-conversation"]
+  classes: ["max:vllm-omni-duplex-conversation"]
 spec:
   common:
     behavior:

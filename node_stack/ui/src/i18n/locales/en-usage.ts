@@ -98,9 +98,9 @@ const enUsage = {
     export: {
       label: "Export",
       changed:
-        "Aurotrone couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
+        "Max couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
       incomplete:
-        "Aurotrone didn’t export the report because the usage data is incomplete. Select Refresh, narrow the date range, or select a single session. Then export again.",
+        "Max didn’t export the report because the usage data is incomplete. Select Refresh, narrow the date range, or select a single session. Then export again.",
       sessionsCsv: "Sessions CSV",
       dailyCsv: "Daily CSV",
       json: "JSON",

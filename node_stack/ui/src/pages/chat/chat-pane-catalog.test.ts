@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type {
   SessionCatalogProfileRelation,
@@ -475,7 +475,7 @@ describe("chat pane catalog", () => {
     expect(pane.catalogItemMessage({ type: "reasoning" })).toBeNull();
     expect(pane.catalogItemMessage({ type: "reasoning", truncated: true })).toMatchObject({
       content: [{ type: "thinking", thinking: "…" }],
-      __aurotrone: { catalogTruncated: true },
+      __max: { catalogTruncated: true },
     });
     expect(
       pane.catalogItemMessage({ type: "reasoning", text: "Check the evidence." }),
@@ -498,7 +498,7 @@ describe("chat pane catalog", () => {
           content: [{ type: "text", text: preview }],
         },
       ],
-      __aurotrone: { catalogTruncated: true },
+      __max: { catalogTruncated: true },
     });
     expect(item).toEqual(original);
   });

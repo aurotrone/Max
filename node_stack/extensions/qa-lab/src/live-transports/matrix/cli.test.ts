@@ -19,7 +19,7 @@ function mockProcessWrite(
 function runMatrix(...args: string[]) {
   const qa = new Command();
   matrixQaCliRegistration.register(qa);
-  return qa.parseAsync(["node", "aurotrone", "matrix", ...args]);
+  return qa.parseAsync(["node", "max", "matrix", ...args]);
 }
 
 describe("QA Lab Matrix CLI registration", () => {

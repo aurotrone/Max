@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createTestModelDefinition } from "../../test-runtime-config-helpers.js";
 import { normalizeLegacyMistralModelDefaults } from "./legacy-config-core-normalizers.js";
 
@@ -8,7 +8,7 @@ it.each(["constructor", "__proto__"])("preserves the configured cost of custom m
   const model: ModelDefinitionConfig = createTestModelDefinition(id, {
     cost: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0 },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     models: {
       providers: {
         mistral: {

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveNodeStartupTlsEnvironment } from "../bootstrap/node-startup-env.js";
 import type { GatewayDaemonRuntime } from "../commands/daemon-runtime.js";
 import { omitSecretEgressProxyEnvironment } from "../secrets/egress-proxy/environment.js";
@@ -16,7 +16,7 @@ import { resolveGatewayHeapNodeOptions } from "./gateway-heap.js";
 import { resolveServiceTmpDir } from "./service-tmp-dir.js";
 
 export const SERVICE_PROXY_ENV_KEYS = [
-  "AUROTRONE_PROXY_URL",
+  "MAX_PROXY_URL",
   "HTTP_PROXY",
   "HTTPS_PROXY",
   "NO_PROXY",
@@ -204,11 +204,11 @@ export function getMinimalServicePathPartsFromEnv(
 }
 
 function resolveGatewaySystemdUnitEnv(env: Record<string, string | undefined>): string {
-  const override = normalizeOptionalString(env.AUROTRONE_SYSTEMD_UNIT);
+  const override = normalizeOptionalString(env.MAX_SYSTEMD_UNIT);
   if (override) {
     return override.endsWith(".service") ? override : `${override}.service`;
   }
-  return `${resolveGatewaySystemdServiceName(env.AUROTRONE_PROFILE)}.service`;
+  return `${resolveGatewaySystemdServiceName(env.MAX_PROFILE)}.service`;
 }
 
 type ServiceEnvironmentParams = {
@@ -229,8 +229,8 @@ export function buildServiceEnvironment(
   const { env, port, launchdLabel } = params;
   const platform = params.platform ?? process.platform;
   const commonEnvironment = buildCommonServiceEnvironment(params, platform);
-  const profile = env.AUROTRONE_PROFILE;
-  const wrapperPath = normalizeOptionalString(env.AUROTRONE_WRAPPER);
+  const profile = env.MAX_PROFILE;
+  const wrapperPath = normalizeOptionalString(env.MAX_WRAPPER);
   const resolvedLaunchdLabel =
     launchdLabel || (platform === "darwin" ? resolveGatewayLaunchAgentLabel(profile) : undefined);
   const systemdUnit = resolveGatewaySystemdUnitEnv(env);
@@ -240,21 +240,21 @@ export function buildServiceEnvironment(
       params.existingNodeOptions,
       wrapperPath ? undefined : params.runtime,
     ),
-    AUROTRONE_PROFILE: profile,
-    ...(env.AUROTRONE_CONFIG_READONLY !== undefined
-      ? { AUROTRONE_CONFIG_READONLY: env.AUROTRONE_CONFIG_READONLY }
+    MAX_PROFILE: profile,
+    ...(env.MAX_CONFIG_READONLY !== undefined
+      ? { MAX_CONFIG_READONLY: env.MAX_CONFIG_READONLY }
       : {}),
-    ...(env.AUROTRONE_CONFIG_READONLY_NOTICE !== undefined
-      ? { AUROTRONE_CONFIG_READONLY_NOTICE: env.AUROTRONE_CONFIG_READONLY_NOTICE }
+    ...(env.MAX_CONFIG_READONLY_NOTICE !== undefined
+      ? { MAX_CONFIG_READONLY_NOTICE: env.MAX_CONFIG_READONLY_NOTICE }
       : {}),
-    AUROTRONE_WRAPPER: wrapperPath,
-    AUROTRONE_GATEWAY_PORT: String(port),
-    AUROTRONE_LAUNCHD_LABEL: resolvedLaunchdLabel,
-    AUROTRONE_SYSTEMD_UNIT: systemdUnit,
-    AUROTRONE_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(profile),
-    AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
-    AUROTRONE_SERVICE_MARKER: GATEWAY_SERVICE_MARKER,
-    AUROTRONE_SERVICE_KIND: GATEWAY_SERVICE_KIND,
+    MAX_WRAPPER: wrapperPath,
+    MAX_GATEWAY_PORT: String(port),
+    MAX_LAUNCHD_LABEL: resolvedLaunchdLabel,
+    MAX_SYSTEMD_UNIT: systemdUnit,
+    MAX_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(profile),
+    MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+    MAX_SERVICE_MARKER: GATEWAY_SERVICE_MARKER,
+    MAX_SERVICE_KIND: GATEWAY_SERVICE_KIND,
   };
 }
 
@@ -266,12 +266,12 @@ export function buildNodeServiceEnvironment(
   const commonEnvironment = buildCommonServiceEnvironment(params, platform);
   return {
     ...commonEnvironment,
-    AUROTRONE_GATEWAY_TOKEN: normalizeOptionalString(env.AUROTRONE_GATEWAY_TOKEN),
-    AUROTRONE_GATEWAY_PASSWORD: normalizeOptionalString(env.AUROTRONE_GATEWAY_PASSWORD),
+    MAX_GATEWAY_TOKEN: normalizeOptionalString(env.MAX_GATEWAY_TOKEN),
+    MAX_GATEWAY_PASSWORD: normalizeOptionalString(env.MAX_GATEWAY_PASSWORD),
     CF_ACCESS_CLIENT_ID: normalizeOptionalString(env.CF_ACCESS_CLIENT_ID),
     CF_ACCESS_CLIENT_SECRET: normalizeOptionalString(env.CF_ACCESS_CLIENT_SECRET),
-    AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: normalizeOptionalString(
-      env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS,
+    MAX_ALLOW_INSECURE_PRIVATE_WS: normalizeOptionalString(
+      env.MAX_ALLOW_INSECURE_PRIVATE_WS,
     ),
     NODE_DISABLE_COMPILE_CACHE: platform === "darwin" ? "1" : undefined,
     ...resolveNodeServiceIdentityEnvironment(env),
@@ -295,25 +295,25 @@ function buildCommonServiceEnvironment(
       : getMinimalServicePathPartsFromEnv({ env, platform, extraDirs: extraPathDirs }).join(
           path.posix.delimiter,
         );
-  const proxyUrl = normalizeOptionalString(env.AUROTRONE_PROXY_URL);
+  const proxyUrl = normalizeOptionalString(env.MAX_PROXY_URL);
   const environment: Record<string, string | undefined> = {
     HOME: env.HOME,
     TMPDIR: tmpDir,
     NODE_EXTRA_CA_CERTS: startupTlsEnv.NODE_EXTRA_CA_CERTS,
     NODE_USE_SYSTEM_CA: startupTlsEnv.NODE_USE_SYSTEM_CA,
-    AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
-    AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-    ...(proxyUrl ? { AUROTRONE_PROXY_URL: proxyUrl } : {}),
+    MAX_STATE_DIR: env.MAX_STATE_DIR,
+    MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+    ...(proxyUrl ? { MAX_PROXY_URL: proxyUrl } : {}),
     ...(minimalPath ? { PATH: minimalPath } : {}),
   };
   if (
     platform === "darwin" &&
-    (runtime === "bun" || runtime === "standalone" || normalizeOptionalString(env.AUROTRONE_WRAPPER))
+    (runtime === "bun" || runtime === "standalone" || normalizeOptionalString(env.MAX_WRAPPER))
   ) {
-    const library = normalizeOptionalString(env.AUROTRONE_SQLITE_LIBRARY);
+    const library = normalizeOptionalString(env.MAX_SQLITE_LIBRARY);
     const prefix = normalizeOptionalString(env.HOMEBREW_PREFIX);
     if (library) {
-      environment.AUROTRONE_SQLITE_LIBRARY = library;
+      environment.MAX_SQLITE_LIBRARY = library;
     }
     if (prefix && path.posix.isAbsolute(prefix)) {
       environment.HOMEBREW_PREFIX = prefix;

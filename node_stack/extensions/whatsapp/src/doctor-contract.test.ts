@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listWhatsAppAccountIds, resolveDefaultWhatsAppAccountId } from "./account-ids.js";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 
-function whatsappConfig(entry: Record<string, unknown>): AurotroneConfig {
+function whatsappConfig(entry: Record<string, unknown>): MaxConfig {
   return { channels: { whatsapp: entry } } as never;
 }
 
@@ -127,14 +127,14 @@ describe("WhatsApp Doctor account routing warning", () => {
   let oauthDir: string;
   beforeEach(() => {
     oauthDir = tempDirs.make("whatsapp-doctor-routing-");
-    vi.stubEnv("AUROTRONE_OAUTH_DIR", oauthDir);
+    vi.stubEnv("MAX_OAUTH_DIR", oauthDir);
   });
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  const ambiguousConfig = (): AurotroneConfig =>
+  const ambiguousConfig = (): MaxConfig =>
     whatsappConfig({
       dmPolicy: "pairing",
       accounts: {
@@ -168,10 +168,10 @@ describe("WhatsApp Doctor account routing warning", () => {
         `Unqualified WhatsApp operations currently select "${selected}"`,
       );
       expect(first.warnings?.[0]).toContain(
-        `aurotrone config set channels.whatsapp.defaultAccount '"${suggested}"' --strict-json`,
+        `max config set channels.whatsapp.defaultAccount '"${suggested}"' --strict-json`,
       );
       expect(first.warnings?.[0]).toContain(
-        "aurotrone channels remove --channel whatsapp --account default --delete",
+        "max channels remove --channel whatsapp --account default --delete",
       );
       expect(first.warnings?.[0]).toContain("preserve any shared policy you still need");
       expect(
@@ -196,7 +196,7 @@ describe("WhatsApp Doctor account routing warning", () => {
     const result = normalizeCompatibilityConfig({ cfg });
     expect(result.warnings).toEqual([
       expect.stringContaining(
-        `aurotrone config set channels.whatsapp.defaultAccount '"work"' --strict-json`,
+        `max config set channels.whatsapp.defaultAccount '"work"' --strict-json`,
       ),
     ]);
     expect(result.warnings?.[0]).not.toContain("invalid'account");

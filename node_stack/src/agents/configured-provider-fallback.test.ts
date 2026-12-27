@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveConfiguredProviderFallback } from "./configured-provider-fallback.js";
 
-type ModelProviders = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>;
+type ModelProviders = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>;
 type ConfiguredModel = ModelProviders[string]["models"][number];
 
-function configuredProviders(providers: ModelProviders): Pick<AurotroneConfig, "models"> {
+function configuredProviders(providers: ModelProviders): Pick<MaxConfig, "models"> {
   return { models: { providers } };
 }
 

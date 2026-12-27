@@ -1,4 +1,4 @@
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import type { TelegramRuntime } from "./runtime.types.js";
 
 const {

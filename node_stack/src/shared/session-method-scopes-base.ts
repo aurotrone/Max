@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isIncognitoSessionKey } from "./incognito-session-key.js";
 
 export type SessionMutationOperatorScope = "operator.write" | "operator.admin";
@@ -18,7 +18,7 @@ const SESSION_READ_METHODS: ReadonlySet<string> = new Set([
   "mentions.dismiss",
   "mentions.list",
   "models.list",
-  "aurotroneId.status",
+  "maxId.status",
   "plugins.controlUi.list",
   "plugins.controlUi.report",
   "progressCard.get",

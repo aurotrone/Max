@@ -12,7 +12,7 @@ on:
       - apps/ios/**
       - apps/macos/Sources/**
       - apps/macos/Package.swift
-      - apps/shared/AurotroneKit/Sources/**
+      - apps/shared/MaxKit/Sources/**
       - apps/.i18n/native/**
       - apps/.i18n/native-source.json
       - scripts/control-ui-i18n.ts
@@ -51,7 +51,7 @@ concurrency:
 jobs:
   resolve-base:
     if: >-
-      github.repository == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
       (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     outputs:
@@ -115,7 +115,7 @@ jobs:
             apps/android/app/src/thirdParty/res/values*/accessibility_strings.xml
             apps/android/wear/src/main/res/values*/strings.xml
             apps/ios/Resources/Localizable.xcstrings
-            apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings
+            apps/macos/Sources/Max/Resources/Localizable.xcstrings
             apps/ios/Sources/*.lproj/InfoPlist.strings
             apps/ios/WatchApp/*.lproj/InfoPlist.strings
             apps/ios/ShareExtension/*.lproj/InfoPlist.strings
@@ -129,7 +129,7 @@ jobs:
             apps/ios
             apps/macos/Sources
             apps/macos/Package.swift
-            apps/shared/AurotroneKit/Sources
+            apps/shared/MaxKit/Sources
             scripts/control-ui-i18n.ts
             scripts/lib/control-ui-i18n-catalog-values.ts
             scripts/lib/control-ui-i18n-config.json
@@ -245,17 +245,17 @@ jobs:
 
       - name: Refresh locale translations
         env:
-          OPENAI_API_KEY: ${{ secrets.AUROTRONE_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
-          AUROTRONE_CONTROL_UI_I18N_PROVIDER: openai
-          AUROTRONE_CONTROL_UI_I18N_MODEL: ${{ secrets.AUROTRONE_I18N_MODEL }}
-          AUROTRONE_I18N_FALLBACK_MODEL: ${{ secrets.AUROTRONE_I18N_FALLBACK_MODEL }}
-          AUROTRONE_CONTROL_UI_I18N_THINKING: low
-          AUROTRONE_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
+          OPENAI_API_KEY: ${{ secrets.MAX_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          MAX_CONTROL_UI_I18N_PROVIDER: openai
+          MAX_CONTROL_UI_I18N_MODEL: ${{ secrets.MAX_I18N_MODEL }}
+          MAX_I18N_FALLBACK_MODEL: ${{ secrets.MAX_I18N_FALLBACK_MODEL }}
+          MAX_CONTROL_UI_I18N_THINKING: low
+          MAX_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
           FULL_REFRESH: ${{ inputs.full_refresh || false }}
           LOCALE: ${{ matrix.locale }}
         run: |
           set -euo pipefail
-          if [[ -z "${OPENAI_API_KEY}" || -z "${AUROTRONE_CONTROL_UI_I18N_MODEL}" || -z "${AUROTRONE_I18N_FALLBACK_MODEL}" ]]; then
+          if [[ -z "${OPENAI_API_KEY}" || -z "${MAX_CONTROL_UI_I18N_MODEL}" || -z "${MAX_I18N_FALLBACK_MODEL}" ]]; then
             echo "Translation API key and private primary/fallback model secrets are required." >&2
             exit 1
           fi

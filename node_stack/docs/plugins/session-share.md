@@ -1,20 +1,20 @@
 ---
-summary: "Share selected Aurotrone sessions through paired nodes or outbound Gateway reads"
+summary: "Share selected Max sessions through paired nodes or outbound Gateway reads"
 read_when:
-  - Sharing personal Aurotrone sessions with a team Gateway
+  - Sharing personal Max sessions with a team Gateway
   - Pairing a node that exposes only session listings and transcripts
   - Configuring attribution for sessions from another Gateway
 title: "Session Share plugin"
 ---
 
-The bundled `session-share` plugin lets teammates read selected sessions from another Aurotrone Gateway in the Control UI. The source operator chooses session groups to publish and can narrow them by person. The receiver gets a read-only **Aurotrone sessions** catalog; it cannot run agents on the source machine.
+The bundled `session-share` plugin lets teammates read selected sessions from another Max Gateway in the Control UI. The source operator chooses session groups to publish and can narrow them by person. The receiver gets a read-only **Max sessions** catalog; it cannot run agents on the source machine.
 
 A source connects in one of two ways: a paired node host on the source machine, or an [outbound Gateway pull](#outbound-gateway-pull) from the receiver. For sanitized snapshots of external coding sessions, see [Beam](/plugins/beam).
 
 ## Before you begin
 
-- Both machines need Aurotrone with the Session Share plugin, which is disabled by default.
-- Run the source node host as the same OS user and with the same `AUROTRONE_STATE_DIR`, configuration, and `AUROTRONE_CONFIG_PATH` (if custom) as the source Gateway. The node reads the configured `session.store`.
+- Both machines need Max with the Session Share plugin, which is disabled by default.
+- Run the source node host as the same OS user and with the same `MAX_STATE_DIR`, configuration, and `MAX_CONFIG_PATH` (if custom) as the source Gateway. The node reads the configured `session.store`.
 - The receiver needs a reachable, authenticated Gateway endpoint and permission to approve device pairing.
 
 ## Choose sessions on the source
@@ -55,8 +55,8 @@ The receiver matches you to the source through your verified numeric GitHub acco
 
 Node sources need both optional catalog commands, approved on the receiver. Complete the steps in [Open original on a paired node](#open-original-on-a-paired-node) (only the filters can skip step 2):
 
-- `aurotrone.sessions.catalog.list.v1`
-- `aurotrone.sessions.catalog.read.v1`
+- `max.sessions.catalog.list.v1`
+- `max.sessions.catalog.read.v1`
 
 Outbound Gateway sources must advertise `session-share.catalog.list` and `session-share.catalog.read`.
 
@@ -113,15 +113,15 @@ Turning off `publicationReadEnabled` denies new reads; a read already in progres
 On the receiver Gateway:
 
 ```bash
-aurotrone plugins enable session-share
-aurotrone devices join-code
+max plugins enable session-share
+max devices join-code
 ```
 
 Keep the join URL private. On the source machine, use it with the two read-only commands:
 
 ```bash
-aurotrone connect <join-url> --service \
-  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
+max connect <join-url> --service \
+  --commands max.sessions.list.v1,max.sessions.read.v1
 ```
 
 Always pass `--commands`: without an allowlist, a node host can advertise other capabilities. The saved allowlist stays in effect when the service restarts. Omit `--service` to run in the foreground.
@@ -129,16 +129,16 @@ Always pass `--commands`: without an allowlist, a node host can advertise other 
 Approve the source device on the receiver:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <requestId>
-aurotrone nodes list
+max devices list
+max devices approve <requestId>
+max nodes list
 ```
 
-Check that the pairing request and connected node declare only `aurotrone.sessions.list.v1` and `aurotrone.sessions.read.v1`, with the `aurotrone-sessions` capability. See [Connect](/cli/connect) for join-code expiry and [Nodes](/nodes#restrict-the-node-command-surface) for the command allowlist.
+Check that the pairing request and connected node declare only `max.sessions.list.v1` and `max.sessions.read.v1`, with the `max-sessions` capability. See [Connect](/cli/connect) for join-code expiry and [Nodes](/nodes#restrict-the-node-command-surface) for the command allowlist.
 
 ## Read shared sessions
 
-In the receiver Control UI, shared rows appear under the source node's heading in **Aurotrone sessions**. Selecting a row opens its transcript view-only. Only user and assistant conversation text is shared; thinking, tool calls, and tool results are omitted.
+In the receiver Control UI, shared rows appear under the source node's heading in **Max sessions**. Selecting a row opens its transcript view-only. Only user and assistant conversation text is shared; thinking, tool calls, and tool results are omitted.
 
 Every permitted viewer on the receiver can read published sessions, not just the named owner. Viewers need `operator.read`; on role-restricted Gateways, their role must also permit viewing others' sessions (`sessions.others: "view"`, `"suggest"`, or `"write"`). See [Operator scopes](/gateway/operator-scopes).
 
@@ -155,7 +155,7 @@ To read a session whose transcript is archived, open it on the source Gateway fi
 
 ## Attribute the source node
 
-Receiver-side identity settings are optional and keyed by the node ID from `aurotrone nodes list`:
+Receiver-side identity settings are optional and keyed by the node ID from `max nodes list`:
 
 ```json5
 {
@@ -195,7 +195,7 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
      gateway: {
        nodes: {
          commands: {
-           allow: ["aurotrone.sessions.catalog.list.v1", "aurotrone.sessions.catalog.read.v1"],
+           allow: ["max.sessions.catalog.list.v1", "max.sessions.catalog.read.v1"],
          },
        },
      },
@@ -213,7 +213,7 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
              nodes: {
                "<nodeId>": {
                  controlUiOrigin: "https://team.example.com",
-                 controlUiBasePath: "/aurotrone",
+                 controlUiBasePath: "/max",
                },
              },
            },
@@ -228,18 +228,18 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
 3. On the source, save all four command IDs. `--commands` replaces the saved list:
 
    ```bash
-   aurotrone node install --force \
-     --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1,aurotrone.sessions.catalog.list.v1,aurotrone.sessions.catalog.read.v1
+   max node install --force \
+     --commands max.sessions.list.v1,max.sessions.read.v1,max.sessions.catalog.list.v1,max.sessions.catalog.read.v1
    ```
 
-   For a foreground node, pass the same list to `aurotrone node run`.
+   For a foreground node, pass the same list to `max node run`.
 
 4. On the receiver, approve the widened command surface and confirm that the node has four commands:
 
    ```bash
-   aurotrone nodes pending
-   aurotrone nodes approve <requestId>
-   aurotrone nodes describe --node <nodeId>
+   max nodes pending
+   max nodes approve <requestId>
+   max nodes describe --node <nodeId>
    ```
 
 Links follow the source's current routing; they are not permanent session addresses.
@@ -262,15 +262,15 @@ For integrators, the catalog commands accept these extra inputs:
 
 ## Troubleshooting
 
-To undo the sessions-only setup, run `aurotrone node run --all-commands` in the foreground or `aurotrone node install --force --all-commands` for the service. This restores the full default node surface.
+To undo the sessions-only setup, run `max node run --all-commands` in the foreground or `max node install --force --all-commands` for the service. This restores the full default node surface.
 
 **The source node fails with no allowed commands**
 
 Enable `session-share` on the source, set a non-empty `share.groups`, restart the node host, and check the exact command IDs.
 
-**The node connects but no Aurotrone sessions host appears**
+**The node connects but no Max sessions host appears**
 
-Enable the plugin on the receiver. In `aurotrone nodes list`, the source must declare both session commands and be approved for them.
+Enable the plugin on the receiver. In `max nodes list`, the source must declare both session commands and be approved for them.
 
 **The host appears but a session is missing**
 
@@ -286,7 +286,7 @@ With receiver diagnostics and warning logs enabled, `gateway/session-catalog` lo
 
 **Open original is disabled**
 
-Check each step in [Open original on a paired node](#open-original-on-a-paired-node). `aurotrone nodes describe --node <nodeId>` must list `aurotrone.sessions.catalog.list.v1`, and the node needs a valid `controlUiOrigin`. If you allowed the command after the source connected, run `aurotrone node restart` on the source, then approve the request in `aurotrone nodes pending`.
+Check each step in [Open original on a paired node](#open-original-on-a-paired-node). `max nodes describe --node <nodeId>` must list `max.sessions.catalog.list.v1`, and the node needs a valid `controlUiOrigin`. If you allowed the command after the source connected, run `max node restart` on the source, then approve the request in `max nodes pending`.
 
 **Names do not link to local profiles**
 

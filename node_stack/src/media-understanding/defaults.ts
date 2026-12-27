@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   normalizeMediaExecutionProviderId,
   normalizeMediaProviderId,
 } from "../../packages/media-understanding-common/src/provider-id.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { listImageCapableConfiguredProviders } from "./config-provider-models.js";
@@ -22,7 +22,7 @@ const registriesByManifest = new WeakMap<
 >();
 
 function buildMediaUnderstandingManifestMetadataRegistry(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   workspaceDir?: string,
 ): Map<string, MediaUnderstandingProvider> {
   const snapshot = loadManifestMetadataSnapshot({
@@ -63,7 +63,7 @@ function buildMediaUnderstandingManifestMetadataRegistry(
 }
 
 function resolveConfiguredImageProviderModel(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   providerId: string;
 }): string | undefined {
   const normalizedProviderId = normalizeMediaProviderId(params.providerId);
@@ -79,7 +79,7 @@ function resolveConfiguredImageProviderModel(params: {
   return undefined;
 }
 
-function resolveConfiguredImageProviderIds(cfg?: AurotroneConfig): string[] {
+function resolveConfiguredImageProviderIds(cfg?: MaxConfig): string[] {
   return uniqueStrings(
     listImageCapableConfiguredProviders(cfg).map(normalizeMediaExecutionProviderId),
   );
@@ -92,7 +92,7 @@ function isExecutionAliasProvider(providerId: string): boolean {
 export function resolveDefaultMediaModel(params: {
   providerId: string;
   capability: MediaUnderstandingCapability;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   providerRegistry?: Map<string, MediaUnderstandingProvider>;
   includeConfiguredImageModels?: boolean;
@@ -121,7 +121,7 @@ export function resolveDefaultMediaModel(params: {
 
 export function resolveAutoMediaKeyProviders(params: {
   capability: MediaUnderstandingCapability;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   providerRegistry?: Map<string, MediaUnderstandingProvider>;
 }): string[] {
@@ -152,7 +152,7 @@ export function resolveAutoMediaKeyProviders(params: {
 
 export function providerSupportsNativePdfDocument(params: {
   providerId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
 }): boolean {
   const registry = buildMediaUnderstandingManifestMetadataRegistry(params.cfg, params.workspaceDir);
@@ -163,7 +163,7 @@ export function providerSupportsNativePdfDocument(params: {
 export function resolveDocumentMediaModel(params: {
   providerId: string;
   mode: "textExtraction" | "image";
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
 }): string | false | undefined {
   const registry = buildMediaUnderstandingManifestMetadataRegistry(params.cfg, params.workspaceDir);

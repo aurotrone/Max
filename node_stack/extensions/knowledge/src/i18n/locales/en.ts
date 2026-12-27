@@ -61,7 +61,7 @@ export default {
       offline: "Offline",
       unreachableRetrying: "Disconnected from the Gateway. Last store check: {time}.",
       unknownTime: "an unknown time",
-      unreachable: "Aurotrone isn’t connected to the Gateway.",
+      unreachable: "Max isn’t connected to the Gateway.",
       storeChanged: "{agent}’s knowledge store changed to {store}. Showing it now.",
       storeChangedLink:
         "{agent}’s knowledge store changed to {store}. This link still points to the original store.",
@@ -93,7 +93,7 @@ export default {
       noMatches: "No matches",
       noMatchesBody: "Try another name or phrase, or browse by type.",
       pageLimit:
-        "Aurotrone shows up to 520 results per search. Narrow your search to focus the results.",
+        "Max shows up to 520 results per search. Narrow your search to focus the results.",
     },
     dates: {
       fields: {
@@ -144,7 +144,7 @@ export default {
       send: "Ask",
       notStarted: "Couldn’t start the session. Your request is still here.",
       notConfirmed: "Couldn’t confirm the session started. Your request is still here.",
-      notSent: "The session started, but Aurotrone couldn’t confirm it received your request.",
+      notSent: "The session started, but Max couldn’t confirm it received your request.",
       copyAndOpen: "Copy request and open session",
       copyFailed: "Couldn’t copy your request. It’s still here.",
     },

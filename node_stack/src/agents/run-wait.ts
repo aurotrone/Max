@@ -2,7 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   normalizeAgentRunTimeoutPhase,
   normalizeProviderStarted,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
+} from "@max/normalization-core/agent-run-terminal-outcome";
 import {
   addTimerTimeoutGraceMs,
   asDateTimestampMs,
@@ -10,9 +10,9 @@ import {
   parseFiniteNumber,
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
 import { readMissingScopeErrorDetails } from "../../packages/gateway-protocol/src/gateway-error-details.js";
 import type { callGateway } from "../gateway/call.js";
@@ -25,9 +25,9 @@ import {
 import { normalizeBlockedLivenessWaitStatus } from "../shared/agent-liveness.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
-  isAurotroneMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../shared/transcript-only-aurotrone-assistant.js";
+  isMaxMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../shared/transcript-only-max-assistant.js";
 import { sleep } from "../utils/sleep.js";
 import { buildAgentRunTerminalOutcomeFromWaitResult } from "./agent-run-terminal-outcome.js";
 import { normalizeAgentRunTerminalReceipt } from "./agent-run-terminal-receipt.js";
@@ -99,8 +99,8 @@ function normalizePendingRunIds(runIds: Iterable<string>): Set<string> {
 
 function isAssistantReplyTranscriptArtifact(message: unknown): boolean {
   return (
-    isTranscriptOnlyAurotroneAssistantMessage(message) ||
-    isAurotroneMessageToolMirrorAssistantMessage(message) ||
+    isTranscriptOnlyMaxAssistantMessage(message) ||
+    isMaxMessageToolMirrorAssistantMessage(message) ||
     (isRecord(message) &&
       isRecord(message.provenance) &&
       (message.provenance.kind === "inter_session" ||
@@ -108,8 +108,8 @@ function isAssistantReplyTranscriptArtifact(message: unknown): boolean {
   );
 }
 
-function readAurotroneMessageMeta(message: unknown): Record<string, unknown> | undefined {
-  const meta = isRecord(message) ? message["__aurotrone"] : undefined;
+function readMaxMessageMeta(message: unknown): Record<string, unknown> | undefined {
+  const meta = isRecord(message) ? message["__max"] : undefined;
   return isRecord(meta) ? meta : undefined;
 }
 
@@ -132,7 +132,7 @@ export async function readLatestAssistantReply(params: {
     if (isAssistantReplyTranscriptArtifact(message)) {
       continue;
     }
-    const meta = readAurotroneMessageMeta(message);
+    const meta = readMaxMessageMeta(message);
     if (params.runId !== undefined && meta?.runId !== params.runId) {
       continue;
     }
@@ -150,7 +150,7 @@ export async function readLatestAssistantReply(params: {
       method: "chat.message.get",
       params: { sessionKey: params.sessionKey, ...agentParams, messageId: meta.id },
     }).catch(() => undefined);
-    return full?.ok === true && readAurotroneMessageMeta(full.message)?.truncated !== true
+    return full?.ok === true && readMaxMessageMeta(full.message)?.truncated !== true
       ? extractStoredAssistantText(full.message)
       : undefined;
   }

@@ -7,9 +7,9 @@ import {
 } from "./vitest.pattern-file.ts";
 import { resolveRepoRootPath, sharedVitestConfig } from "./vitest.shared.config.ts";
 
-const include = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE");
+const include = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE");
 if (!include?.length) {
-  throw new Error("Every-file tests require a nonempty AUROTRONE_VITEST_INCLUDE_FILE selection");
+  throw new Error("Every-file tests require a nonempty MAX_VITEST_INCLUDE_FILE selection");
 }
 const exclude = sharedVitestExcludePatterns.filter((pattern) => pattern !== vitestE2eTestGlob);
 for (const file of include) {
@@ -28,7 +28,7 @@ export default defineConfig({
     setupFiles: [
       ...new Set([
         ...(sharedVitestConfig.test.setupFiles ?? []),
-        resolveRepoRootPath("test/setup-aurotrone-runtime.ts"),
+        resolveRepoRootPath("test/setup-max-runtime.ts"),
       ]),
     ],
     isolate: true,

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withServer, withTempDir } from "max/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
@@ -197,7 +197,7 @@ test("preserves selected Telegram forum quote after a queued Claude CLI turn", a
             expect(cliStarts).not.toContain("QUEUED-QUOTE");
             releaseSlow.resolve();
             const queuedSend = await waitEvent(queued.promise, "queued final");
-            if (process.env.AUROTRONE_E2E_VERBOSE === "1") {
+            if (process.env.MAX_E2E_VERBOSE === "1") {
               console.log(
                 "TELEGRAM_CLI_QUOTE_PROOF",
                 JSON.stringify({ idleSend, queueAck, queuedSend, cliStarts, sends: sends() }),

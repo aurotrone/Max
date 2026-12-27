@@ -5,9 +5,9 @@ type InteractiveState = {
   inflightCallbackDedupe: Set<string>;
 };
 
-const PLUGIN_INTERACTIVE_STATE_KEY = Symbol.for("aurotrone.pluginInteractiveState");
+const PLUGIN_INTERACTIVE_STATE_KEY = Symbol.for("max.pluginInteractiveState");
 const PLUGIN_INTERACTIVE_CALLBACK_DEDUPE_KEY = Symbol.for(
-  "aurotrone.pluginInteractiveCallbackDedupe",
+  "max.pluginInteractiveCallbackDedupe",
 );
 
 function getState(): InteractiveState {

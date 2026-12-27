@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 // Synthetic, shared demo records; intentionally reset on plugin reload.
 const incidents = new Map([

@@ -12,7 +12,7 @@ it.each([
   await withEnvAsync(
     {
       AUROHUB_TOKEN: "ambient-test-token",
-      AUROTRONE_AUROHUB_URL: "https://registry.example.invalid",
+      MAX_AUROHUB_URL: "https://registry.example.invalid",
     },
     async () => {
       const authorization: Array<string | null> = [];

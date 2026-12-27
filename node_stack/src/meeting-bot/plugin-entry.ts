@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { TObject } from "typebox";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/schema/error-codes.js";
 import {
@@ -9,9 +9,9 @@ import {
 } from "../agents/tools/common.js";
 import type { GatewayRequestHandlerOptions } from "../gateway/server-methods/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
-import type { AurotronePluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
-import type { AurotronePluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
+import type { MaxPluginApi } from "../plugins/plugin-api.types.js";
+import type { MaxPluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
+import type { MaxPluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
 import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import type { MeetingPluginConfig as SharedMeetingPluginConfig } from "./plugin-config.js";
 import { registerMeetingPluginRuntime } from "./plugin-registration.js";
@@ -48,9 +48,9 @@ export type MeetingPluginEntryOptions<
   Runtime extends MeetingPluginRuntime<Request>,
 > = {
   cap: string;
-  configSchema: AurotronePluginConfigSchema & { parse(value: unknown): Config };
-  createNodePolicy(config: Config): AurotronePluginNodeInvokePolicy;
-  createRuntime(params: { api: AurotronePluginApi; config: Config }): Runtime;
+  configSchema: MaxPluginConfigSchema & { parse(value: unknown): Config };
+  createNodePolicy(config: Config): MaxPluginNodeInvokePolicy;
+  createRuntime(params: { api: MaxPluginApi; config: Config }): Runtime;
   description: string;
   disabledMessage: string;
   gatewayMethodPrefix: string;
@@ -66,13 +66,13 @@ export type MeetingPluginEntryOptions<
   normalizeRequesterSessionKey(value: unknown, trustedOwner: boolean): string | undefined;
   normalizeToolAgentId(agentId: string | undefined): string | undefined;
   normalizeUrl(url: string): string;
-  registerCli(api: AurotronePluginApi, config: Config): void;
+  registerCli(api: MaxPluginApi, config: Config): void;
   registerNodeWhen(config: Config): boolean;
   resolveGatewayTimeoutMs(config: Config): number;
   resolveToolRuntime(
-    api: AurotronePluginApi,
+    api: MaxPluginApi,
     agentId: string | undefined,
-  ): Promise<AurotronePluginApi["runtime"] | undefined>;
+  ): Promise<MaxPluginApi["runtime"] | undefined>;
   toolDescription: string;
   toolLabel: string;
   toolName: string;
@@ -172,7 +172,7 @@ export function createMeetingPluginEntryOptions<
     name: options.name,
     description: options.description,
     configSchema: options.configSchema,
-    register(api: AurotronePluginApi) {
+    register(api: MaxPluginApi) {
       const config = options.configSchema.parse(api.pluginConfig) as Config;
       const ensureRuntime = registerMeetingPluginRuntime(api, config, options);
       const registerGatewayMethod = (

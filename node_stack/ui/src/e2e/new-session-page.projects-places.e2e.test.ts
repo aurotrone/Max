@@ -82,7 +82,7 @@ suite.define(() => {
       await page.locator(".agent-chat__welcome-name button").waitFor();
       await gateway.resolveDeferred("system.info", systemInfo);
       await pollLocatorText(where).toBe("Atlas");
-      await pollLocatorText(folder).toBe("aurotrone");
+      await pollLocatorText(folder).toBe("max");
       await pollLocatorText(checkout.locator(".new-session-page__trigger-label")).toBe(
         "Current checkout",
       );
@@ -124,17 +124,17 @@ suite.define(() => {
     await gateway.resolveDeferred("agents.list");
     await pollLocatorText(
       page.locator("#new-session-project-trigger .new-session-page__trigger-label"),
-    ).toBe("aurotrone");
+    ).toBe("max");
     await skeleton.waitFor({ state: "detached" });
     expect(await checkout.count()).toBe(0);
   });
 
   it("registers a Git checkout from Browse and selects the refreshed project", async () => {
     const page = await openPage();
-    const repoRoot = "/recorded/aurotrone";
+    const repoRoot = "/recorded/max";
     const registeredProject = {
-      id: "recorded-aurotrone",
-      displayName: "aurotrone",
+      id: "recorded-max",
+      displayName: "max",
       repoRoot,
       source: "registered",
     };
@@ -164,7 +164,7 @@ suite.define(() => {
                 path: "/recorded",
                 parent: "/",
                 home: "/home/peter",
-                entries: [{ name: "aurotrone", path: repoRoot }],
+                entries: [{ name: "max", path: repoRoot }],
               },
             },
             {
@@ -185,7 +185,7 @@ suite.define(() => {
     await place.getByRole("button", { name: "Browse folders" }).click();
     const pathInput = page.locator("input.new-session-page__browser-path");
     await pathInput.fill(repoRoot);
-    await place.getByRole("option", { name: "aurotrone", exact: true }).waitFor();
+    await place.getByRole("option", { name: "max", exact: true }).waitFor();
     await pathInput.press("Enter");
     const register = place.getByRole("button", { name: "Register as project" });
     await register.waitFor();
@@ -194,8 +194,8 @@ suite.define(() => {
 
     const request = await gateway.waitForRequest("projects.register");
     expect(request.params).toEqual({ path: repoRoot });
-    await pollLocatorText(trigger.locator(".new-session-page__trigger-label")).toBe("aurotrone");
-    await pollAttribute(trigger, "data-project-id").toBe("recorded-aurotrone");
+    await pollLocatorText(trigger.locator(".new-session-page__trigger-label")).toBe("max");
+    await pollAttribute(trigger, "data-project-id").toBe("recorded-max");
 
     await trigger.click();
     await place.getByRole("button", { name: "Browse folders" }).click();
@@ -334,8 +334,8 @@ suite.define(() => {
           defaults: SESSION_LIST_DEFAULTS,
           path: "",
           sessions: [
-            { key: "agent:main:a", kind: "direct", updatedAt: 2, execCwd: "/a/aurotrone" },
-            { key: "agent:main:b", kind: "direct", updatedAt: 1, execCwd: "/b/aurotrone" },
+            { key: "agent:main:a", kind: "direct", updatedAt: 2, execCwd: "/a/max" },
+            { key: "agent:main:b", kind: "direct", updatedAt: 1, execCwd: "/b/max" },
           ],
           ts: Date.now(),
         },
@@ -347,8 +347,8 @@ suite.define(() => {
     await gateway.waitForRequest("environments.list");
     const trigger = page.locator("#new-session-project-trigger");
     await trigger.click();
-    const first = page.locator('[data-value="recent:/a/aurotrone"]');
-    const second = page.locator('[data-value="recent:/b/aurotrone"]');
+    const first = page.locator('[data-value="recent:/a/max"]');
+    const second = page.locator('[data-value="recent:/b/max"]');
     await first.waitFor();
     await second.waitFor();
     await pollLocatorText(first.locator(".session-menu__sub")).toBe("a");
@@ -356,13 +356,13 @@ suite.define(() => {
     const recentValues = await page
       .locator('[data-value^="recent:"]')
       .evaluateAll((items) => items.map((item) => item.getAttribute("data-value")));
-    expect(recentValues).toEqual(["recent:/a/aurotrone", "recent:/b/aurotrone"]);
+    expect(recentValues).toEqual(["recent:/a/max", "recent:/b/max"]);
     await second.click();
     await page.locator(".new-session-page__message").fill("continue in work checkout");
     await page.getByRole("button", { name: "Start session" }).click();
     const create = await gateway.waitForRequest("sessions.create");
     expect(create.params).toMatchObject({
-      cwd: "/b/aurotrone",
+      cwd: "/b/max",
       message: "continue in work checkout",
     });
   });

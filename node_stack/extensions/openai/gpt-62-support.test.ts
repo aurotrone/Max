@@ -1,8 +1,8 @@
 import {
   createOpenAICompletionsTransportStreamFn,
   createOpenAIResponsesTransportStreamFn,
-} from "@aurotrone/ai/transports";
-import { calculateCost, type Model } from "aurotrone/plugin-sdk/llm";
+} from "@max/ai/transports";
+import { calculateCost, type Model } from "max/plugin-sdk/llm";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 import { resolveModelRoutes } from "./provider-policy-api.js";

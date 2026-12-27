@@ -9,7 +9,7 @@ type EntryReader = (
 ) => { entry: SessionEntry | undefined } | undefined;
 
 export const SessionRowProjectionBinding = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionRowProjectionBinding"),
+  Symbol.for("max.sessionRowProjectionBinding"),
   () =>
     class {
       constructor(

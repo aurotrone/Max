@@ -8,10 +8,10 @@ import {
   tryBeginGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { prepareClientVoiceSessionClose } from "./client-voice-session-lifecycle.js";
@@ -24,7 +24,7 @@ import {
 } from "./client-voice-session.js";
 import { clientVoiceSessionTesting } from "./client-voice-session.test-support.js";
 
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let tempDir: string;
 
@@ -43,8 +43,8 @@ const registerRun = registerClientVoiceConsultRun;
 
 describe("client voice run lifecycle", () => {
   beforeEach(() => {
-    tempDir = tempDirs.make("aurotrone-voice-run-lifecycle-");
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
+    tempDir = tempDirs.make("max-voice-run-lifecycle-");
+    setTestEnvValue("MAX_STATE_DIR", tempDir);
   });
 
   afterEach(async () => {
@@ -75,8 +75,8 @@ describe("client voice run lifecycle", () => {
   );
 
   it("keeps shared-state close pending after a live consult loses read admission", async () => {
-    const database = openAurotroneStateDatabase();
-    const context = captureAurotroneStateWorkerContext();
+    const database = openMaxStateDatabase();
+    const context = captureMaxStateWorkerContext();
     const sessionKey = "agent:main:state-close";
     const runId = "state-close-consult";
     const voiceSessionId = await createVoiceSession({ sessionKey });
@@ -88,7 +88,7 @@ describe("client voice run lifecycle", () => {
     const voiceDrain = voiceClose.drain().then(() => {
       voiceDrained = true;
     });
-    const stateClose = closeAurotroneStateDatabaseAsync().then(() => {
+    const stateClose = closeMaxStateDatabaseAsync().then(() => {
       stateClosed = true;
     });
     try {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeDirectPlugin } from "../test-utils/channel-plugin-test-fixtures.js";
 import { channelsStatusCommand } from "./channels/status.js";
 import { createCapturingTestRuntime } from "./test-runtime-config-helpers.js";
@@ -50,14 +50,14 @@ function registerPlugins(...plugins: ChannelPlugin[]) {
 }
 
 async function formatLocalStatusSummary(
-  cfg: AurotroneConfig & { secretResolved?: boolean },
+  cfg: MaxConfig & { secretResolved?: boolean },
   options?: {
-    sourceConfig?: AurotroneConfig;
+    sourceConfig?: MaxConfig;
     channel?: string;
   },
 ) {
   fallback.config.mockResolvedValue({
-    path: "/fixture/aurotrone.json",
+    path: "/fixture/max.json",
     config: options?.sourceConfig ?? cfg,
   });
   fallback.resolved.mockResolvedValue({

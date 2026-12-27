@@ -96,7 +96,7 @@ function terminal(result = "done", session_id = "session-jsonl") {
   return jsonl({ type: "result", session_id, result });
 }
 function messageUse(id: string, input: Record<string, unknown>) {
-  return toolUse(id, "mcp__aurotrone__message", input);
+  return toolUse(id, "mcp__max__message", input);
 }
 
 function streamDelta(delta: unknown, index?: number) {
@@ -192,7 +192,7 @@ function mockCaptureSpawn(
   exit: Partial<ReturnType<typeof createSuccessfulProcessExit>> = {},
 ) {
   supervisorSpawnMock.mockImplementationOnce(async (input) => {
-    emit(input, input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY ?? "");
+    emit(input, input.env?.MAX_MCP_CLI_CAPTURE_KEY ?? "");
     return createManagedRun({ ...createSuccessfulProcessExit(), ...exit });
   });
 }
@@ -779,7 +779,7 @@ it("surfaces a Claude hook-stopped terminal result from JSON output", async () =
     name: "FailoverError",
     message:
       "Claude CLI ended the turn without a reply (terminal_reason: hook_stopped, stop_reason: tool_use). " +
-      "Aurotrone run: run-hook-stopped. Aurotrone session: session-1. " +
+      "Max run: run-hook-stopped. Max session: session-1. " +
       "Claude session: claude-hook-stopped. Tool actions may already have run; verify their effects before retrying. " +
       "A Claude Code hook stopped this turn; user-scope hooks (including plugin hooks) " +
       "apply to headless runs — move or disable that hook.",
@@ -882,7 +882,7 @@ it.each([
           result: "Done.",
           usage: { total_tokens: 45 },
           ...(child === "child receipt"
-            ? { aurotrone_child_runs: { runs: [["session", "agent"]] } }
+            ? { max_child_runs: { runs: [["session", "agent"]] } }
             : {}),
         }),
       ],
@@ -1022,9 +1022,9 @@ it("references the streamed Claude row in history without consuming an equal lat
     role: "assistant",
     provider: "claude-cli",
     content: [{ type: "text", text }],
-    __aurotrone: { importedFrom: "claude-cli", externalId, cliSessionId },
+    __max: { importedFrom: "claude-cli", externalId, cliSessionId },
   });
-  const steer = { role: "user", __aurotrone: { steerTargetRunId: runId } };
+  const steer = { role: "user", __max: { steerTargetRunId: runId } };
   const event = (data: unknown) => jsonl({ type: "stream_event", event: data });
   mockOutput([
     jsonl({ type: "system", subtype: "init", session_id: "native" }),
@@ -1173,7 +1173,7 @@ it("binds a loopback call admitted before its parsed CLI identity", async () => 
   const result = await executePreparedCliRun(context);
   expect(result.toolSummary).toEqual({
     calls: 1,
-    tools: ["mcp__aurotrone__message"],
+    tools: ["mcp__max__message"],
     failures: 1,
   });
 
@@ -1203,7 +1203,7 @@ it("correlates parallel same-name loopback calls by arguments instead of admissi
   const result = await executePreparedCliRun(context);
   expect(result.toolSummary).toEqual({
     calls: 2,
-    tools: ["mcp__aurotrone__message"],
+    tools: ["mcp__max__message"],
     failures: 1,
   });
 
@@ -1293,7 +1293,7 @@ it("uses a loopback outcome that settles during the post-process drain", async (
 it("cancels an outstanding parsed CLI tool when the enclosing run is aborted", async () => {
   const toolEvents = captureToolEvents();
   const abortController = new AbortController();
-  const toolStart = assistant(toolUse("call-cancelled", "mcp__aurotrone__cron", {}));
+  const toolStart = assistant(toolUse("call-cancelled", "mcp__max__cron", {}));
   mockCaptureSpawn(
     (input, captureKey) => {
       input.onStdout?.(toolStart);
@@ -1329,7 +1329,7 @@ it.each([
     label: "MCP tool",
     type: "mcp_tool_use",
     toolCallId: "call-timeout",
-    name: "mcp__aurotrone__cron",
+    name: "mcp__max__cron",
     expected: { terminalReason: "timed_out" },
   },
   {
@@ -1439,7 +1439,7 @@ it.each([
 it("records sessions_yield through the serialized MCP capture", async () => {
   const context = captureContext("google-gemini-cli", "text");
   supervisorSpawnMock.mockImplementationOnce(async (input) => {
-    const captureHandle = markMcpLoopbackRequestStarted(input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY);
+    const captureHandle = markMcpLoopbackRequestStarted(input.env?.MAX_MCP_CLI_CAPTURE_KEY);
     await resolveMcpLoopbackYieldContext(captureHandle)?.onYield(
       "private continuation",
       "Research started; results will follow.",
@@ -1802,7 +1802,7 @@ it("captures non-Claude JSONL sends and fences every attempt with a unique key",
   });
   const captureKeys: string[] = [];
   supervisorSpawnMock.mockImplementation(async (input) => {
-    const captureKey = input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY ?? "";
+    const captureKey = input.env?.MAX_MCP_CLI_CAPTURE_KEY ?? "";
     expect(activateCapture.mock.calls.at(-1)?.[1]).not.toThrow();
     captureKeys.push(captureKey);
     recordToolOutcome(

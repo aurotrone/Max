@@ -30,7 +30,7 @@ function resolveBudget(
   });
   return resolveFollowupContextTokens(
     { followupRun, defaultModel: model, sessionEntry, cfg },
-    "aurotrone",
+    "max",
   );
 }
 

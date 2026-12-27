@@ -46,8 +46,8 @@ import {
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
   getIndeterminateAgentDatabaseId,
-  getAurotroneDatabaseReadinessFailure,
-} from "../../state/aurotrone-database-preflight.js";
+  getMaxDatabaseReadinessFailure,
+} from "../../state/max-database-preflight.js";
 import { VERSION } from "../../version.js";
 import { measureGatewayBootstrapStep } from "../startup-trace.js";
 import { automaticallyCleanUpdateRecovery } from "./automatic-cleanup.js";
@@ -191,7 +191,7 @@ export async function updateMigrateCommand(backupRoot: string): Promise<void> {
         [
           getIndeterminateAgentDatabaseId(row),
           row.path,
-          getAurotroneDatabaseReadinessFailure(row),
+          getMaxDatabaseReadinessFailure(row),
         ] as const,
     ),
     ...(preflight.agentRefusals ?? []).map(
@@ -301,11 +301,11 @@ export async function updateMigrateCommand(backupRoot: string): Promise<void> {
     await lock.release();
   }
   const doctorEnv = {
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
-    AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-    AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
+    MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+    MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
     [UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV]: "",
   };
   const previous = Object.fromEntries(Object.keys(doctorEnv).map((key) => [key, env[key]]));
@@ -602,7 +602,7 @@ export async function updateFinishCommand(backupRoot: string): Promise<void> {
               durationMs: 0,
               steps: [
                 {
-                  name: "aurotrone doctor",
+                  name: "max doctor",
                   command: "doctor --repair",
                   cwd: root,
                   durationMs: 0,

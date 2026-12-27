@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
@@ -547,7 +547,7 @@ export async function installPluginFromAuroHub(
     if (pkg.family === "skill") {
       const installRef = pkg.ownerHandle ? `@${pkg.ownerHandle}/${pkg.name}` : pkg.name;
       return buildAuroHubInstallFailure(
-        `"${pkg.name}" is a skill. Use "aurotrone skills install ${installRef}" instead.`,
+        `"${pkg.name}" is a skill. Use "max skills install ${installRef}" instead.`,
         AUROHUB_INSTALL_ERROR_CODE.SKILL_PACKAGE,
       );
     }
@@ -569,7 +569,7 @@ export async function installPluginFromAuroHub(
       !satisfiesPluginApiRange(runtimeVersion, compatibility.pluginApiRange)
     ) {
       return buildAuroHubInstallFailure(
-        `Plugin "${pkg.name}" requires plugin API ${compatibility.pluginApiRange}, but this Aurotrone runtime exposes ${runtimeVersion}. Upgrade Aurotrone or choose an explicit compatible plugin version.`,
+        `Plugin "${pkg.name}" requires plugin API ${compatibility.pluginApiRange}, but this Max runtime exposes ${runtimeVersion}. Upgrade Max or choose an explicit compatible plugin version.`,
         AUROHUB_INSTALL_ERROR_CODE.INCOMPATIBLE_PLUGIN_API,
       );
     }
@@ -590,12 +590,12 @@ export async function installPluginFromAuroHub(
         }
         if (minGatewayVersionCheck.kind === "unknown_host_version") {
           return buildAuroHubInstallFailure(
-            `Plugin "${pkg.name}" requires Aurotrone >=${minGatewayVersionCheck.requirement.minimumLabel}, but this host version could not be determined. Re-run from a released build or set AUROTRONE_VERSION and retry.`,
+            `Plugin "${pkg.name}" requires Max >=${minGatewayVersionCheck.requirement.minimumLabel}, but this host version could not be determined. Re-run from a released build or set MAX_VERSION and retry.`,
             AUROHUB_INSTALL_ERROR_CODE.UNKNOWN_GATEWAY_VERSION,
           );
         }
         return buildAuroHubInstallFailure(
-          `Plugin "${pkg.name}" requires Aurotrone >=${minGatewayVersionCheck.requirement.minimumLabel}, but this host is ${minGatewayVersionCheck.currentVersion}. Upgrade Aurotrone or choose an explicit compatible plugin version.`,
+          `Plugin "${pkg.name}" requires Max >=${minGatewayVersionCheck.requirement.minimumLabel}, but this host is ${minGatewayVersionCheck.currentVersion}. Upgrade Max or choose an explicit compatible plugin version.`,
           AUROHUB_INSTALL_ERROR_CODE.INCOMPATIBLE_GATEWAY,
         );
       }
@@ -803,7 +803,7 @@ export async function installPluginFromAuroHub(
     const retention = await prepareAuroHubInstalledRetention({
       install: { ...params, expectedPluginId },
       officialAuroHubPackage,
-      aurohubAuthority: isDefaultAuroHubBaseUrl(params.baseUrl) ? "aurotrone" : "third-party",
+      aurohubAuthority: isDefaultAuroHubBaseUrl(params.baseUrl) ? "max" : "third-party",
       canonicalPackageName,
       version: versionState.version,
       artifactKind: expectedAuroPackSha256 ? "npm-pack" : "legacy-zip",

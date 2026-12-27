@@ -1,5 +1,5 @@
-import { resolveNodeIdFromList } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveNodeIdFromList } from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { BROWSER_PROXY_COMMAND } from "./browser-node-commands.js";
 
 export type BrowserNodeTarget = {
@@ -14,7 +14,7 @@ export type BrowserNodeTarget = {
 
 export async function resolveBrowserNodeTarget<T extends BrowserNodeTarget>(params: {
   nodes: () => T[] | Promise<T[]>;
-  config: AurotroneConfig;
+  config: MaxConfig;
   profile?: string;
   requestedNode?: string;
   explicitTarget?: boolean;

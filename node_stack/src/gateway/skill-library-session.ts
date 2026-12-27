@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   seedSkillLibrarySelection,
   type PreparedSkillLibrarySession,
 } from "../skills/library/selection.js";
-import { currentOwnerDevicePrincipal } from "./aurotrone-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "./max-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/shared-types.js";
 import type { TrustedSessionCreation } from "./session-creation-provenance.js";
 
 export async function prepareSkillLibrarySessionCreation(
   client: GatewayClient | null | undefined,
-  cfg: AurotroneConfig | (() => AurotroneConfig),
+  cfg: MaxConfig | (() => MaxConfig),
   creation: TrustedSessionCreation,
   prepared?: PreparedSkillLibrarySession,
 ): Promise<TrustedSessionCreation> {
@@ -33,7 +33,7 @@ export async function prepareSkillLibrarySessionCreation(
         getConfig: typeof cfg === "function" ? cfg : () => cfg,
         assertCurrent: () => {
           if (ownerDevice && currentOwnerDevicePrincipal(client) === undefined) {
-            throw new Error("Aurotrone ID owner device changed. Reconnect and try again.");
+            throw new Error("Max ID owner device changed. Reconnect and try again.");
           }
         },
       })),

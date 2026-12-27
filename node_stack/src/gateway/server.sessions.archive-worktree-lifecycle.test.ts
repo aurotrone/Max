@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, onTestFinished, test, vi } from "vitest";
 import {
   ErrorCodes,
@@ -37,7 +37,7 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import { applySessionEntryPatch } from "../plugin-sdk/session-store-runtime.js";
 import * as sessionLifecycle from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
+import { withMaxStateLease } from "../state/max-state-lease.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { flushPendingSessionsChangedEvents } from "./server-methods/session-change-event.js";
 import * as archiveTransitions from "./server-methods/sessions-patch-archive.js";
@@ -94,7 +94,7 @@ async function archiveFixture() {
       await expect(fs.access(worktree.path)).rejects.toThrow();
       expect(getRegistryWorktree(process.env, worktree.id)).toMatchObject({
         removedAt: expect.any(Number),
-        snapshotRef: expect.stringMatching(/^refs\/aurotrone\/snapshots\//),
+        snapshotRef: expect.stringMatching(/^refs\/max\/snapshots\//),
       });
     },
     async expectFile(file: string, text: string) {
@@ -143,7 +143,7 @@ test("patchMany releases unrelated writes while restore waits for allocation", a
   const entered = createDeferredCore();
   const release = createDeferredCore();
   const operationEntered = createDeferredCore();
-  const allocation = withAurotroneStateLease(
+  const allocation = withMaxStateLease(
     {
       scope: "core:managed-worktrees:create",
       key: "capacity",
@@ -322,9 +322,9 @@ async function commitWork(fixture: Awaited<ReturnType<typeof archiveFixture>>, t
   await fixture.git("add", "work.txt");
   await fixture.git(
     "-c",
-    "user.name=Aurotrone Test",
+    "user.name=Max Test",
     "-c",
-    "user.email=aurotrone-test@example.invalid",
+    "user.email=max-test@example.invalid",
     "commit",
     "-m",
     "session work",

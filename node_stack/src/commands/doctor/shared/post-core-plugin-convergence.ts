@@ -3,7 +3,7 @@ import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway
 import { readConfigFileSnapshotForWrite } from "../../../config/config.js";
 import { applyPluginAutoEnable } from "../../../config/plugin-auto-enable.js";
 import { ensurePluginAllowlisted } from "../../../config/plugins-allowlist.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { filterRecordsToActive } from "../../../plugins/active-payload-verification.js";
@@ -26,7 +26,7 @@ import {
 } from "../../../plugins/payload-verification.js";
 import { resolvePluginConfigEnablement } from "../../../plugins/plugin-config-enablement.js";
 import { withPluginLifecycleLease } from "../../../plugins/plugin-lifecycle-lease.js";
-import { repairInstalledAurotroneHostLinks } from "../../../plugins/plugin-peer-link.js";
+import { repairInstalledMaxHostLinks } from "../../../plugins/plugin-peer-link.js";
 import { detectPluginVersionDrift } from "../../../plugins/plugin-version-drift.js";
 import type { PluginUpdateOutcome } from "../../../plugins/update.js";
 import { resolveUserPath } from "../../../utils.js";
@@ -49,7 +49,7 @@ type PostCoreConvergenceWarning = {
 };
 
 type PostCoreConvergenceResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configChanges: string[];
   installedPluginIdRecovery: InstalledPluginIdRecovery;
   changes: string[];
@@ -62,9 +62,9 @@ type PostCoreConvergenceResult = {
   installRecords: Record<string, PluginInstallRecord>;
 };
 
-const REPAIR_GUIDANCE = "Run `aurotrone update repair` to retry plugin repair.";
+const REPAIR_GUIDANCE = "Run `max update repair` to retry plugin repair.";
 const inspectGuidance = (pluginId: string) =>
-  `Run \`aurotrone plugins inspect ${pluginId} --runtime --json\` for details.`;
+  `Run \`max plugins inspect ${pluginId} --runtime --json\` for details.`;
 
 function convergenceNotice(message: string, guidance: string[]): PostCoreConvergenceWarning {
   return { reason: message, message, guidance };
@@ -78,18 +78,18 @@ function smokeFailureGuidance(failure: PluginPayloadSmokeFailure): string[] {
     ? path.join(failure.installPath, "package.json")
     : "the plugin package.json";
   return [
-    `Fix file access for ${packageJsonPath} so it is readable by the user running Aurotrone. For EACCES or EPERM, correct its ownership or permissions; otherwise resolve the reported filesystem I/O error, then retry.`,
+    `Fix file access for ${packageJsonPath} so it is readable by the user running Max. For EACCES or EPERM, correct its ownership or permissions; otherwise resolve the reported filesystem I/O error, then retry.`,
     inspectGuidance(failure.pluginId),
   ];
 }
 
 function formatPeerLinkPackageReadWarning(failure: { error: unknown }): PostCoreConvergenceWarning {
-  const message = `Failed to repair installed Aurotrone host peer links: ${failure.error instanceof Error ? failure.error.message : String(failure.error)}`;
+  const message = `Failed to repair installed Max host peer links: ${failure.error instanceof Error ? failure.error.message : String(failure.error)}`;
   return convergenceNotice(message, [REPAIR_GUIDANCE]);
 }
 
 export async function runPostCorePluginConvergence(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   compatibilityHostVersion?: string;
   timeoutMs?: number;
@@ -179,7 +179,7 @@ async function runPostCorePluginConvergenceWithLease(
       installRecords: hostLinkInstallRecords,
       env,
     });
-    const { managedRepaired, registeredRepaired } = await repairInstalledAurotroneHostLinks({
+    const { managedRepaired, registeredRepaired } = await repairInstalledMaxHostLinks({
       managedNpmRoots: npmRoots,
       installRecords: hostLinkInstallRecords,
       extensionsDir: resolveDefaultPluginExtensionsDir(env),
@@ -194,12 +194,12 @@ async function runPostCorePluginConvergenceWithLease(
     peerLinkChanges = [
       ...(managedRepaired > 0
         ? [
-            `Repaired Aurotrone host peer link(s) for ${managedRepaired} managed npm plugin package(s).`,
+            `Repaired Max host peer link(s) for ${managedRepaired} managed npm plugin package(s).`,
           ]
         : []),
       ...(registeredRepaired > 0
         ? [
-            `Repaired Aurotrone host peer link(s) for ${registeredRepaired} registered plugin package(s).`,
+            `Repaired Max host peer link(s) for ${registeredRepaired} registered plugin package(s).`,
           ]
         : []),
     ];
@@ -260,13 +260,13 @@ async function runPostCorePluginConvergenceWithLease(
     } catch (error) {
       beforePersistentEffect?.();
       for (const pluginId of updatedPluginIds) {
-        const message = `Failed to update the settings of plugin "${pluginId}" for its new version: ${formatErrorMessage(error)}. Run \`aurotrone doctor --fix\` to retry. If it fails again, run \`aurotrone config validate\` and correct the settings it lists before the next Gateway restart.`;
+        const message = `Failed to update the settings of plugin "${pluginId}" for its new version: ${formatErrorMessage(error)}. Run \`max doctor --fix\` to retry. If it fails again, run \`max config validate\` and correct the settings it lists before the next Gateway restart.`;
         warnings.push({ ...convergenceNotice(message, []), kind: "load", pluginId });
       }
     }
   }
   // A new install whose required settings are absent stays off, as with
-  // `aurotrone plugins install`; otherwise the next start refuses the saved config.
+  // `max plugins install`; otherwise the next start refuses the saved config.
   const configChanges = [...recovered.changes];
   if (config !== recovered.config) {
     configChanges.push("Updated plugin settings for the new plugin versions.");
@@ -302,7 +302,7 @@ async function runPostCorePluginConvergenceWithLease(
         configChanges.push(`Disabled plugin "${id}" until it is configured.`);
         notices.push(
           convergenceNotice(
-            `Installed plugin "${id}" without enabling it because it requires configuration first. Configure it, then run \`aurotrone plugins enable ${id}\`.`,
+            `Installed plugin "${id}" without enabling it because it requires configuration first. Configure it, then run \`max plugins enable ${id}\`.`,
             [],
           ),
         );

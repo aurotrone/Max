@@ -6,7 +6,7 @@ import { Command } from "commander";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { NormalizedUsage, UsageLike } from "../../agents/usage.js";
 import { attachModelProviderRuntimePluginHandle } from "../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { registerCapabilityCli } from "../capability-cli.js";
 import { ExpectedCliError } from "../expected-cli-error.js";
 import { registerModelCapabilityCommands } from "./model.js";
@@ -83,7 +83,7 @@ async function runModel(...options: string[]) {
 async function runPromptInput(root: string, ...options: string[]) {
   const argv = [root, "model", "run", ...options, "--json"];
   const program = new Command().exitOverride().configureOutput({ writeErr: () => {} });
-  await registerCapabilityCli(program, ["node", "aurotrone", ...argv]);
+  await registerCapabilityCli(program, ["node", "max", ...argv]);
   return await program.parseAsync(argv, { from: "user" });
 }
 
@@ -95,7 +95,7 @@ it.each([
 ])(
   "reads bounded prompts through %s %s from %s without printing the input",
   async (root, transport, source) =>
-    withAurotroneTestState({}, async (state) => {
+    withMaxTestState({}, async (state) => {
       const { runtime } = mocks;
       const prompt = `  private UTF-8: café\n${"x".repeat(1_048_548)}🦞\n`;
       expect(Buffer.byteLength(prompt)).toBe(1_048_576);
@@ -134,7 +134,7 @@ it.each([
 it.each(["missing", "invalid-utf8", "oversized", "traversal", "symlink"])(
   "rejects %s prompt files before inference",
   async (scenario) =>
-    withAurotroneTestState({}, async (state) => {
+    withMaxTestState({}, async (state) => {
       const dir = state.path("allowed");
       await fs.mkdir(dir);
       await fs.writeFile(state.path("private.txt"), "outside private prompt");
@@ -339,11 +339,11 @@ it.each([
 );
 
 it("rejects --file before sending it to a text-only local model", async () =>
-  withAurotroneTestState({}, async (state) => {
+  withMaxTestState({}, async (state) => {
     const file = await state.writeText("pixel.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>');
     await expect(runModel("--local", "--file", file)).rejects.toThrow("exit 1");
     expect(mocks.complete).not.toHaveBeenCalled();
     expect(mocks.runtime.error).toHaveBeenCalledExactlyOnceWith(
-      'Model "openai/gpt-5.4" does not accept image input, so --file cannot be sent to it. Use an image-capable model, run aurotrone infer image describe, or add --gateway to describe images for text-only models.',
+      'Model "openai/gpt-5.4" does not accept image input, so --file cannot be sent to it. Use an image-capable model, run max infer image describe, or add --gateway to describe images for text-only models.',
     );
   }));

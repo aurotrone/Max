@@ -576,7 +576,7 @@ describe("owned plugin inspections", () => {
     try {
       warnings = collectContextEngineHostCompatibilityWarnings({
         cfg: fixture.config,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
       });
       await Promise.race([fixture.state.disposalStarted.promise, warnings]);
       expect(fixture.state.connections).toHaveLength(1);

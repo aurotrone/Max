@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import * as diagnosticRuntime from "aurotrone/plugin-sdk/diagnostic-runtime";
-import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { runWithDiagnosticTraceContext } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import * as diagnosticRuntime from "max/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticEventPayload } from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { runWithDiagnosticTraceContext } from "max/plugin-sdk/plugin-test-runtime";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type {
   CodexControlRequestObservation,
@@ -22,15 +22,15 @@ import {
   fsSync,
   idleThread,
   path,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./session-catalog.test-helpers.js";
 
 const nativeRequest = commandRpcMocks.codexControlRequest;
 
 const sink = vi.hoisted(() => ({ throwing: false, attempts: 0 }));
 
-vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/diagnostic-runtime")>();
+vi.mock("max/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/diagnostic-runtime")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => {
@@ -73,7 +73,7 @@ beforeEach(() => {
   sink.throwing = false;
   sink.attempts = 0;
   records = [];
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
+  vi.stubEnv("MAX_TEST_FILE_LOG", "1");
   setLoggerOverride({ level: "warn", consoleLevel: "silent" });
   unsubscribe = diagnosticRuntime.onInternalDiagnosticEvent((event) => {
     if (event.type === "log.record" && messages.has(event.message)) {
@@ -169,14 +169,14 @@ function waiterSummary(
 }
 
 async function fixture(suffix = "default") {
-  const root = fsSync.realpathSync(process.env.AUROTRONE_STATE_DIR!);
+  const root = fsSync.realpathSync(process.env.MAX_STATE_DIR!);
   const home = path.join(root, `private-catalog-home-${suffix}`);
   const agentDir = path.join(root, "agent");
   await fs.mkdir(path.join(home, "sessions"), { recursive: true });
   await fs.mkdir(agentDir, { recursive: true });
   vi.stubEnv("CODEX_HOME", home);
   vi.stubEnv("PATH", "");
-  const config: AurotroneConfig = { agents: { entries: { main: { agentDir } } } };
+  const config: MaxConfig = { agents: { entries: { main: { agentDir } } } };
   const pluginConfig = {
     supervision: { enabled: true },
     appServer: { command: "catalog-fixture", homeScope: "user" },
@@ -200,7 +200,7 @@ async function fixture(suffix = "default") {
     home,
     list: (search?: string) =>
       provider.list({ hostIds: [CODEX_LOCAL_SESSION_HOST_ID], ...(search ? { search } : {}) }),
-    async thread(originator: "aurotrone" | "codex") {
+    async thread(originator: "max" | "codex") {
       const threadId = `${privateText}-${originator}`;
       const rollout = path.join(home, "sessions", "private-rollout.jsonl");
       await fs.writeFile(
@@ -220,7 +220,7 @@ async function fixture(suffix = "default") {
 
 it("keeps background hydration context separate from list requests", async () => {
   const f = await fixture();
-  const managed = await f.thread("aurotrone");
+  const managed = await f.thread("max");
   const ownerScope = new AsyncLocalStorage<string>();
   const sourceOwners: Array<string | undefined> = [];
   nativeRequest.mockImplementation(async (_config, method, params) => {

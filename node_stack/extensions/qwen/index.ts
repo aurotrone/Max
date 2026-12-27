@@ -1,16 +1,16 @@
-import { describeOpenAiCompatibleVideo } from "aurotrone/plugin-sdk/media-understanding";
+import { describeOpenAiCompatibleVideo } from "max/plugin-sdk/media-understanding";
 import type {
   ProviderCatalogContext,
   ProviderDefaultThinkingPolicyContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   defineSingleProviderPluginEntry,
   type SingleProviderPluginApiKeyAuthOptions,
-} from "aurotrone/plugin-sdk/provider-entry";
-import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-entry";
+import { createProviderConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { classifyQwenFailoverReason } from "./failover.js";
 import {
   isQwen38ModelId,
@@ -229,7 +229,7 @@ function resolveQwenTokenPlanThinkingProfile(ctx: ProviderDefaultThinkingPolicyC
   if (isQwenTokenPlanThinkingOnlyModelId(modelId)) {
     const acceptsProfile =
       ctx.provider === QWEN_TOKEN_PLAN_PROVIDER_ID &&
-      ctx.agentRuntime === "aurotrone" &&
+      ctx.agentRuntime === "max" &&
       api === "openai-completions" &&
       requestedDefaultLevel === "low";
     return {
@@ -244,7 +244,7 @@ function resolveQwenTokenPlanThinkingProfile(ctx: ProviderDefaultThinkingPolicyC
       levels: QWEN_THINKING_LEVEL_IDS.map((id) => ({ id })),
       defaultLevel: "high" as const,
       ...(ctx.provider === QWEN_TOKEN_PLAN_PROVIDER_ID &&
-      ctx.agentRuntime === "aurotrone" &&
+      ctx.agentRuntime === "max" &&
       modelId === "deepseek-v4-pro" &&
       requestedDefaultLevel !== undefined
         ? { requestedDefaultLevel }
@@ -270,7 +270,7 @@ function resolveQwenThinkingProfile(ctx: ProviderDefaultThinkingPolicyContext) {
     return {
       levels: QWEN_THINKING_LEVEL_IDS.map((id) => ({ id })),
       defaultLevel:
-        (ctx.agentRuntime === "aurotrone" && (ctx.api == null || ctx.api === "openai-completions")
+        (ctx.agentRuntime === "max" && (ctx.api == null || ctx.api === "openai-completions")
           ? resolveQwen4MaxDefault(ctx.provider, modelId)
           : undefined) ?? ("high" as const),
     };
@@ -378,12 +378,12 @@ export default defineSingleProviderPluginEntry({
           ctx.provider !== QWEN_TOKEN_PLAN_PROVIDER_ID ||
           ctx.runtime !== "embedded" ||
           ctx.task !== "chat" ||
-          ctx.classes.includes("aurotrone:gpt-5-prompt") ||
+          ctx.classes.includes("max:gpt-5-prompt") ||
           !isQwenTokenPlanThinkingOnlyModelId(ctx.modelId)
         ) {
           return undefined;
         }
-        const classId = "aurotrone:qwen-token-plan-thinking-only";
+        const classId = "max:qwen-token-plan-thinking-only";
         return ctx.classes.includes(classId) ? ctx.classes : [...ctx.classes, classId];
       },
     });

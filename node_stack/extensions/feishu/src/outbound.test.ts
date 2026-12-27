@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   adaptMessagePresentationForChannel,
   type MessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, ReplyPayload } from "../runtime-api.js";
+import type { MaxConfig, ReplyPayload } from "../runtime-api.js";
 import {
   FEISHU_SELECTED_SECRET_ENV,
   FEISHU_SIBLING_SECRET_ENV,
@@ -55,7 +55,7 @@ const resolvePinnedHostnameWithPolicyMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
@@ -100,13 +100,13 @@ vi.mock("./comment-reaction.js", () => ({
   cleanupAmbientCommentTypingReaction: cleanupAmbientCommentTypingReactionMock,
 }));
 
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import type { FeishuOutboundSendMedia } from "./outbound-types.js";
 import { FEISHU_PROPAGATE_MEDIA_UPLOAD_FAILURE_MARKER, feishuOutbound } from "./outbound.js";
 
 type TextContext = Parameters<NonNullable<typeof feishuOutbound.sendText>>[0];
 type PayloadContext = Parameters<NonNullable<typeof feishuOutbound.sendPayload>>[0];
-const cfg: AurotroneConfig = {};
+const cfg: MaxConfig = {};
 const context = { cfg, to: "chat_1", accountId: "main" };
 const commentTarget = "comment:docx:doxcn123:7623358762119646411";
 const imageUrl = "https://example.com/image.png";
@@ -117,7 +117,7 @@ const implicitReply = {
   replyToIdSource: "implicit",
   replyToMode: "first",
 } as const;
-const cardConfig: AurotroneConfig = { channels: { feishu: { renderMode: "card" } } };
+const cardConfig: MaxConfig = { channels: { feishu: { renderMode: "card" } } };
 const card = {
   schema: "2.0",
   header: { title: { tag: "plain_text", content: "Raw card" } },
@@ -223,7 +223,7 @@ function expectResult(result: unknown, messageId: string) {
 }
 
 async function withImage(run: (file: string, dir: string) => Promise<void>) {
-  await withTempDir("aurotrone-feishu-outbound-", async (dir) => {
+  await withTempDir("max-feishu-outbound-", async (dir) => {
     const file = path.join(dir, "sample.heic");
     await fs.writeFile(file, "image-data");
     await run(file, dir);
@@ -250,7 +250,7 @@ afterAll(() => {
   vi.doUnmock("./client.js");
   vi.doUnmock("./drive.js");
   vi.doUnmock("./comment-reaction.js");
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 
@@ -1031,8 +1031,8 @@ describe("Feishu chunked delivery and media receipts", () => {
   });
 
   it.each([
-    ["local path", "/tmp/aurotrone-feishu-local-voice.mp3"],
-    ["file URL", "file:///tmp/aurotrone-feishu-local-voice.mp3"],
+    ["local path", "/tmp/max-feishu-local-voice.mp3"],
+    ["file URL", "file:///tmp/max-feishu-local-voice.mp3"],
     ["loopback URL", "http://127.0.0.1:3000/private.mp3"],
     ["private-DNS URL", "https://files.example.test/voice.mp3"],
     ["credentialed URL", "https://user@example.com/voice.mp3"],

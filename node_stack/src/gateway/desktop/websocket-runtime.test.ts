@@ -26,7 +26,7 @@ console.log(${JSON.stringify(`desktop-runtime-ok:${mode}`)});`,
         ],
         {
           cwd: root,
-          env: { PATH: process.env.PATH, HOME: root, AUROTRONE_STATE_DIR: root },
+          env: { PATH: process.env.PATH, HOME: root, MAX_STATE_DIR: root },
           timeout: 10_000,
         },
       );

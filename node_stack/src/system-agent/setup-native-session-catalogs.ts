@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
 import {
   applyNativeSessionCatalogPreference,
@@ -15,14 +15,14 @@ export type SetupNativeSessionCatalogOption = {
 };
 
 type CatalogOptions = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
 };
 
 export function requiresSetupNativeSessionCatalogConsent(params: {
   configExists: boolean;
-  config: AurotroneConfig;
+  config: MaxConfig;
   catalogs: readonly SetupNativeSessionCatalogOption[];
 }): boolean {
   if (params.catalogs.length === 0) {
@@ -77,7 +77,7 @@ export function applySetupNativeSessionCatalogPreference(
     enabled: boolean;
     onlyUnset?: boolean;
   },
-): AurotroneConfig {
+): MaxConfig {
   return applyNativeSessionCatalogPreference(
     params.config,
     listSetupNativeSessionCatalogs(params).map(({ pluginId }) => pluginId),

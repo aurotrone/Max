@@ -11,8 +11,8 @@ const portFile = process.argv[3];
 const artifactManifestFile = process.argv[4];
 const requireFromApp = createRequire(path.join(process.cwd(), "package.json"));
 const packageName =
-  profile === "plugins" ? "@aurotrone/plugin-e2e-fixture" : "@aurotrone/kitchen-sink";
-const pluginId = "aurotrone-kitchen-sink-fixture";
+  profile === "plugins" ? "@max/plugin-e2e-fixture" : "@max/kitchen-sink";
+const pluginId = "max-kitchen-sink-fixture";
 
 async function readRequests(baseUrl) {
   const response = await fetch(new URL("/__fixture__/requests", baseUrl));
@@ -130,11 +130,11 @@ function readPrepublishArtifacts(manifestFile) {
       ) {
         throw new Error(`prepublish artifact metadata mismatch for ${entry.name}`);
       }
-      if (!Array.isArray(packedPackage.aurotrone?.extensions)) {
+      if (!Array.isArray(packedPackage.max?.extensions)) {
         return [];
       }
       const packedPlugin = JSON.parse(
-        execFileSync("tar", ["-xOf", tarballPath, "package/aurotrone.plugin.json"], {
+        execFileSync("tar", ["-xOf", tarballPath, "package/max.plugin.json"], {
           encoding: "utf8",
         }),
       );
@@ -288,14 +288,14 @@ function fixtureFiles(fixture) {
   return [
     ["package.json", `${JSON.stringify(fixture.packageJson, null, 2)}\n`],
     ["index.js", fixture.indexJs],
-    ["aurotrone.plugin.json", `${JSON.stringify(fixture.manifest, null, 2)}\n`],
+    ["max.plugin.json", `${JSON.stringify(fixture.manifest, null, 2)}\n`],
   ];
 }
 
 async function buildNpmPackArtifact(fixture) {
-  const fixtureRoot = process.env.AUROTRONE_E2E_AUROHUB_FIXTURE_ROOT ?? __dirname;
+  const fixtureRoot = process.env.MAX_E2E_AUROHUB_FIXTURE_ROOT ?? __dirname;
   const tar = createRequire(path.join(fixtureRoot, "package.json"))("tar/raw");
-  const packRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "aurotrone-aurohub-fixture-"));
+  const packRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "max-aurohub-fixture-"));
   try {
     const packageDir = path.join(packRoot, "package");
     await fs.promises.mkdir(packageDir, { recursive: true });
@@ -339,18 +339,18 @@ const profiles = {
         "is-number": "7.0.0",
       },
       peerDependencies: {
-        aurotrone: ">=2026.4.11",
+        max: ">=2026.4.11",
       },
       peerDependenciesMeta: {
-        aurotrone: {
+        max: {
           optional: true,
         },
       },
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     },
     indexJs: `import isNumber from "is-number";
 import { realpathSync } from "node:fs";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 const dependencyUrl = import.meta.resolve("is-number");
 // Captured generations link dependency packages; compare the canonical entry files.
@@ -361,7 +361,7 @@ if (realpathSync(new URL(dependencyUrl)) !== realpathSync(expectedDependencyUrl)
 
 export default definePluginEntry({
   id: "${pluginId}",
-  name: "Aurotrone Kitchen Sink",
+  name: "Max Kitchen Sink",
   register(api) {
     if (!isNumber(42)) {
       throw new Error("kitchen-sink dependency sentinel did not load");
@@ -417,7 +417,7 @@ export default definePluginEntry({
 `,
     manifest: {
       id: pluginId,
-      name: "Aurotrone Kitchen Sink",
+      name: "Max Kitchen Sink",
       kind: "context-engine",
       channels: ["kitchen-sink-channel"],
       channelConfigs: {
@@ -460,13 +460,13 @@ export default definePluginEntry({
       const packageDetail = {
         package: {
           name: packageName,
-          displayName: "Aurotrone Kitchen Sink",
+          displayName: "Max Kitchen Sink",
           family: "code-plugin",
           runtimeId: pluginId,
           channel: "official",
           isOfficial: true,
           summary: "Kitchen sink plugin fixture for prerelease CI.",
-          ownerHandle: "aurotrone",
+          ownerHandle: "max",
           createdAt: 0,
           updatedAt: 0,
           latestVersion: this.version,
@@ -486,7 +486,7 @@ export default definePluginEntry({
           },
           verification: {
             tier: "source-linked",
-            sourceRepo: "https://github.com/aurotrone/kitchen-sink",
+            sourceRepo: "https://github.com/max/kitchen-sink",
             hasProvenance: false,
             scanStatus: "passed",
           },
@@ -499,7 +499,7 @@ export default definePluginEntry({
         versionDetail: {
           package: {
             name: packageName,
-            displayName: "Aurotrone Kitchen Sink",
+            displayName: "Max Kitchen Sink",
             family: "code-plugin",
           },
           version: {
@@ -528,18 +528,18 @@ export default definePluginEntry({
         "is-number": "7.0.0",
       },
       peerDependencies: {
-        aurotrone: ">=2026.4.11",
+        max: ">=2026.4.11",
       },
       peerDependenciesMeta: {
-        aurotrone: {
+        max: {
           optional: true,
         },
       },
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     },
     indexJs: `module.exports = {
   id: "${pluginId}",
-  name: "Aurotrone Kitchen Sink",
+  name: "Max Kitchen Sink",
   description: "Docker E2E kitchen-sink plugin fixture",
   register(api) {
     api.on("before_prompt_build", async (event, context) => ({
@@ -576,7 +576,7 @@ export default definePluginEntry({
         packageDetail: {
           package: {
             name: packageName,
-            displayName: "Aurotrone Kitchen Sink",
+            displayName: "Max Kitchen Sink",
             family: "code-plugin",
             channel: "official",
             isOfficial: true,
@@ -732,7 +732,7 @@ async function main() {
   const artifactResolverDetail = {
     package: versionDetail.package ?? {
       name: packageName,
-      displayName: packageDetail.package?.displayName ?? "Aurotrone Kitchen Sink",
+      displayName: packageDetail.package?.displayName ?? "Max Kitchen Sink",
       family: packageDetail.package?.family ?? "code-plugin",
     },
     version: versionDetail.version,

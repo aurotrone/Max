@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
@@ -17,7 +17,7 @@ function mountMarkdown(name: string, src: string) {
   const container = document.createElement("div");
   container.className = "side-panel__panel";
   container.style.cssText = "display:flex;width:480px;height:600px;";
-  const panel = document.createElement("aurotrone-chat-detail-panel");
+  const panel = document.createElement("max-chat-detail-panel");
   panel.className = "chat-sidebar";
   panel.content = {
     kind: "attachment",
@@ -101,7 +101,7 @@ describe("Markdown attachment controls", () => {
     try {
       await panel.updateComplete;
       const attachment = expectDefined(
-        panel.querySelector("aurotrone-chat-text-attachment"),
+        panel.querySelector("max-chat-text-attachment"),
         "Text attachment",
       );
       await attachment.updateComplete;
@@ -287,7 +287,7 @@ describe("Markdown attachment controls", () => {
           refreshed.resolve(nextResponse);
         }
         await expect.poll(() => nextResponse.bodyUsed && !nextResponse.body?.locked).toBe(true);
-        await panel.querySelector("aurotrone-chat-text-attachment")?.updateComplete;
+        await panel.querySelector("max-chat-text-attachment")?.updateComplete;
         await expect
           .poll(() => panel.querySelector("article code")?.textContent)
           .toContain(change === "contents" ? "updatedLine" : "longLine");

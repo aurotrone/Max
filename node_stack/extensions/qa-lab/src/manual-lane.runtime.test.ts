@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -45,7 +45,7 @@ import { runQaManualLane } from "./manual-lane.runtime.js";
 
 function runLane(overrides: Partial<Parameters<typeof runQaManualLane>[0]> = {}) {
   return runQaManualLane({
-    repoRoot: "/tmp/aurotrone-repo",
+    repoRoot: "/tmp/max-repo",
     providerMode: "mock-openai",
     primaryModel: "mock-openai/gpt-5.6-luna",
     alternateModel: "mock-openai/gpt-5.6-luna-alt",
@@ -132,12 +132,12 @@ describe("runQaManualLane", () => {
       });
       const [gatewayOptions] = startQaGatewayChild.mock.calls[0] ?? [];
       expect(gatewayOptions).toMatchObject({
-        repoRoot: "/tmp/aurotrone-repo",
+        repoRoot: "/tmp/max-repo",
         providerMode,
         providerBaseUrl,
       });
       expect(startQaLabServer).toHaveBeenCalledWith({
-        repoRoot: "/tmp/aurotrone-repo",
+        repoRoot: "/tmp/max-repo",
         embeddedGateway: "disabled",
       });
       expect(result.reply).toBe("Protocol note: mock reply.");

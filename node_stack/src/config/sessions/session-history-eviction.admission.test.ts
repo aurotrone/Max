@@ -5,14 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { isSessionMutationActive } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { loadSessionEntryReadOnly } from "./session-accessor.js";
 import { createAdmissionWork } from "./session-accessor.sqlite-admission.test-support.js";
 import { observeNativeSqliteIntegrityChecks } from "./session-accessor.sqlite-native-integrity.test-support.js";
@@ -54,11 +54,11 @@ vi.mock("./session-accessor.sqlite-archive.js", async (importOriginal) => {
   };
 });
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 const { releases, own, releaseAndSettle } = createAdmissionWork();
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     prefix: "history-cold-parent-repro-",
     layout: "state-only",
   });
@@ -69,7 +69,7 @@ afterEach(async () => {
   hook.beforePlan = undefined;
   hook.afterMaterialize = undefined;
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await testState.cleanup();
 });
 
@@ -104,8 +104,8 @@ it.each(["initial", "replan"] as const)(
           "session.history.eviction-prepare",
         ),
       );
-    await closeAurotroneAgentDatabaseByPathAsync(options.path);
-    const database = openAurotroneAgentDatabase(options);
+    await closeMaxAgentDatabaseByPathAsync(options.path);
+    const database = openMaxAgentDatabase(options);
     database.walMaintenance.checkpoint();
     const peerBytes = 2 * 1024 * 1024;
     fs.writeFileSync(path.join(sessionsDir, "synthetic-pressure.bin"), Buffer.alloc(peerBytes));

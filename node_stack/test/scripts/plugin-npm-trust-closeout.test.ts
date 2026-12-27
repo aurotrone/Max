@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceSha = "a".repeat(40);
 const toolingSha = "b".repeat(40);
 const toolingRef = "release-publish/" + toolingSha.slice(0, 12) + "-123";
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const workflow = (file: string) =>
   parse(readFileSync(".github/workflows/" + file, "utf8")) as Workflow;
 
@@ -53,14 +53,14 @@ function fixture() {
       ...run,
       id: 10,
       run_attempt: 1,
-      path: ".github/workflows/aurotrone-release-publish.yml",
+      path: ".github/workflows/max-release-publish.yml",
     },
     dispatch: {
       schemaVersion: 1,
       repository,
       parentRunId: "10",
       parentRunAttempt: "1",
-      parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
+      parentWorkflow: ".github/workflows/max-release-publish.yml",
       candidateSha: sourceSha,
       toolingSha,
       toolingRef,
@@ -78,9 +78,9 @@ function fixture() {
     jobs: {
       total_count: 3,
       jobs: [
-        job(1, "@aurotrone/new", true),
-        job(2, "@aurotrone/existing", false),
-        job(3, "@aurotrone/new", true),
+        job(1, "@max/new", true),
+        job(2, "@max/existing", false),
+        job(3, "@max/new", true),
       ],
     },
   };
@@ -88,8 +88,8 @@ function fixture() {
 
 it("keeps required beta.1 trust closeout downstream of public activation on both release routes", () => {
   for (const [file, activation] of [
-    ["aurotrone-release-publish.yml", "finalize_github_release"],
-    ["aurotrone-release-promote.yml", "finalize"],
+    ["max-release-publish.yml", "finalize_github_release"],
+    ["max-release-promote.yml", "finalize"],
   ] as const) {
     const jobs = workflow(file).jobs;
     const closeout = jobs.plugin_npm_trust_closeout;
@@ -108,7 +108,7 @@ it("keeps required beta.1 trust closeout downstream of public activation on both
 });
 
 it("retains successful bootstraps across attempts, excluding ordinary OIDC publishes", () => {
-  expect(planPluginNpmTrustCloseout(fixture())).toEqual(["@aurotrone/new"]);
+  expect(planPluginNpmTrustCloseout(fixture())).toEqual(["@max/new"]);
   const input = fixture();
   input.dispatch.npmRunId = null;
   expect(planPluginNpmTrustCloseout(input)).toEqual([]);
@@ -206,7 +206,7 @@ it.each(["success", "failure"])(
     const plan = spawnSync("bash", ["-c", planScript], { env, encoding: "utf8" });
     expect(plan.status, plan.stderr).toBe(0);
     const plugins = readFileSync(env.GITHUB_OUTPUT, "utf8").trim().slice("plugins=".length);
-    expect(plugins).toBe("@aurotrone/new");
+    expect(plugins).toBe("@max/new");
     const verify = spawnSync("bash", ["-c", verifyScript], {
       env: { ...env, PLUGINS: plugins },
       encoding: "utf8",
@@ -222,14 +222,14 @@ it.each(["success", "failure"])(
     const request = writes[0];
     assert(request?.body);
     expect(request.args).toContain(
-      "repos/aurotrone/aurotrone/actions/workflows/plugin-npm-release.yml/dispatches",
+      "repos/max/Max/actions/workflows/plugin-npm-release.yml/dispatches",
     );
     expect(JSON.parse(request.body)).toEqual({
       ref: toolingRef,
       inputs: {
         publish_scope: "selected",
         ref: sourceSha,
-        plugins: "@aurotrone/new",
+        plugins: "@max/new",
         preflight_only: "true",
         trusted_publisher_preflight: "true",
       },

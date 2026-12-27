@@ -1,5 +1,5 @@
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   evaluateContextEngineHostSupport,
   supportsContextEngineDurableTurnAdvancement,
@@ -53,7 +53,7 @@ function getEffectiveEngineRef(resolution: LogicalTurnContextEngineResolution) {
 
 export async function createContextEngineLogicalTurnLease(params: {
   identity: { runId: string; sessionId: string };
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   awaitSessionDiffBaseline?: () => Promise<void>;

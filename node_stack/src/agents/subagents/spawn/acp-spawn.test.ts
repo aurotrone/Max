@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { markAcpTurnActive } from "../../../acp/control-plane/active-turns.js";
@@ -14,7 +14,7 @@ import type { ChannelPlugin } from "../../../channels/plugins/types.public.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { AgentDefaultsConfig } from "../../../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../../../config/types.agents.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readAgentRuntimeExecutionLineage } from "../../../gateway/agent-runtime-execution-lineage.js";
 import type { AgentRuntimeIdentity } from "../../../gateway/agent-runtime-identity-token.js";
 import { readInProcessAgentRuntimeIdentity } from "../../../gateway/in-process-agent-runtime-identity.js";
@@ -54,7 +54,7 @@ import {
 } from "./subagent-spawn.test-helpers.js";
 import { testing as spawnTesting } from "./subagent-spawn.test-support.js";
 
-function createDefaultSpawnConfig(): AurotroneConfig {
+function createDefaultSpawnConfig(): MaxConfig {
   return {
     acp: { enabled: true, backend: "acpx", allowedAgents: ["codex"] },
     agents: { defaults: { subagents: { allowAgents: ["codex"], maxSpawnDepth: 2 } } },
@@ -164,7 +164,7 @@ const { spawnAcpDirect } = await import("./acp-spawn.js");
 type SpawnRequest = Parameters<typeof spawnAcpDirect>[0];
 type SpawnContext = Parameters<typeof spawnAcpDirect>[1];
 
-function replaceSpawnConfig(next: AurotroneConfig): void {
+function replaceSpawnConfig(next: MaxConfig): void {
   const current = hoisted.state.cfg as Record<string, unknown>;
   for (const key of Object.keys(current)) {
     delete current[key];
@@ -173,7 +173,7 @@ function replaceSpawnConfig(next: AurotroneConfig): void {
 }
 
 function configureSubagentDefaults(
-  subagents: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["subagents"],
+  subagents: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["subagents"],
 ): void {
   const agents = (hoisted.state.cfg.agents ??= {});
   const defaults = (agents.defaults ??= {});
@@ -258,7 +258,7 @@ function mockAgentDispatch(dispatch: () => unknown) {
     method === "agent" ? dispatch() : gatewayResponse(method),
   );
 }
-function configureAgents(entries: NonNullable<AurotroneConfig["agents"]>["entries"]) {
+function configureAgents(entries: NonNullable<MaxConfig["agents"]>["entries"]) {
   hoisted.state.cfg.agents = { ...hoisted.state.cfg.agents, entries };
 }
 function channelContext(
@@ -284,7 +284,7 @@ const requesterContext: SpawnContext = {
 };
 
 async function workspaceFixture(agent: string, exists: boolean) {
-  const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-spawn-"));
+  const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-acp-spawn-"));
   const mainWorkspace = path.join(workspaceRoot, "main");
   const targetWorkspace = path.join(workspaceRoot, "claude-code");
   await fs.mkdir(mainWorkspace, { recursive: true });
@@ -652,7 +652,7 @@ describe("spawnAcpDirect", () => {
     expect(hoisted.callGatewayMock).not.toHaveBeenCalled();
   });
 
-  it("strips an inherited Aurotrone auth profile before ACP initialization", async () => {
+  it("strips an inherited Max auth profile before ACP initialization", async () => {
     configureSubagentDefaults({ model: "openai/gpt-5.6-luna@openai:test-profile" });
     expectAcceptedSpawn(await spawn());
     const initInput = expectInitializeSessionFields({ agent: "codex" });
@@ -661,13 +661,13 @@ describe("spawnAcpDirect", () => {
     );
   });
 
-  it("rejects an explicit Aurotrone auth profile for ACP runtimes", async () => {
+  it("rejects an explicit Max auth profile for ACP runtimes", async () => {
     const result = await spawn({ model: "openai/gpt-5.6-luna@openai:test-profile" });
 
     expect(result.status).toBe("error");
     expect(result).toHaveProperty(
       "error",
-      "ACP model overrides cannot select Aurotrone auth profiles; configure credentials in the ACP runtime instead.",
+      "ACP model overrides cannot select Max auth profiles; configure credentials in the ACP runtime instead.",
     );
     expect(hoisted.initializeSessionMock).not.toHaveBeenCalled();
   });
@@ -709,7 +709,7 @@ describe("spawnAcpDirect", () => {
     expect(agentCall?.params?.timeout).toBe(172_800);
   });
 
-  it("rejects Aurotrone config agent ids when runtime=acp targets a native agent", async () => {
+  it("rejects Max config agent ids when runtime=acp targets a native agent", async () => {
     hoisted.state.cfg.agents = {
       entries: { pleres: {} },
       defaults: { subagents: { allowAgents: ["*"], maxSpawnDepth: 2 } },
@@ -720,7 +720,7 @@ describe("spawnAcpDirect", () => {
     expectRecordFields(result, { status: "error", errorCode: "runtime_agent_mismatch" });
     expect(result).toHaveProperty(
       "error",
-      'agentId "pleres" is an Aurotrone config agent, not an ACP harness. Use runtime="subagent" or omit runtime for Aurotrone config agents. Use runtime="acp" only with external ACP harness ids such as codex, claude, droid, gemini, or opencode, or configure agents.entries.*.runtime.type="acp" with runtime.acp.agent.',
+      'agentId "pleres" is an Max config agent, not an ACP harness. Use runtime="subagent" or omit runtime for Max config agents. Use runtime="acp" only with external ACP harness ids such as codex, claude, droid, gemini, or opencode, or configure agents.entries.*.runtime.type="acp" with runtime.acp.agent.',
     );
     expect(hoisted.initializeSessionMock).not.toHaveBeenCalled();
     expectGatewayMethodNotCalled("agent");

@@ -94,7 +94,7 @@ suite.define(() => {
       await page.goto(modelUrl());
       const speed = group(page, true);
       await expectChecked(radio(speed, "Ultrafast"));
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const surface = page.locator("#settings-model-behavior");
         const frame = await takeControlUiScreenshotFrame(page, surface, [speed], {
           animations: "disabled",
@@ -103,7 +103,7 @@ suite.define(() => {
         await writeFile(
           path.join(
             suite.artifactDir,
-            `${process.env.AUROTRONE_UI_PROOF_STAGE ?? "after"}-speed.png`,
+            `${process.env.MAX_UI_PROOF_STAGE ?? "after"}-speed.png`,
           ),
           frame.png,
         );

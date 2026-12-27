@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -102,7 +102,7 @@ export function attachSessionChangeEventLifetime(
 }
 
 function sessionChangeKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   payload: SessionChangedPayload,
   scope: SessionEventAgentScope | null,
 ) {

@@ -1,9 +1,9 @@
 import type {
   AgentHarnessSessionDeletionMutation,
   AgentHarnessSessionDeletionParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingLifecycleV2 } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingLifecycleV2 } from "max/plugin-sdk/agent-harness-session-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   bindingSchema,
   readRecord,
@@ -28,7 +28,7 @@ export function createAgentsApiBindings(
 ) {
   const invalidRow = (key: string) =>
     new Error(
-      `Invalid Agents API binding row: ${key}; original state retained. Back up Aurotrone state and restore this binding from a valid pre-upgrade backup before retrying.`,
+      `Invalid Agents API binding row: ${key}; original state retained. Back up Max state and restore this binding from a valid pre-upgrade backup before retrying.`,
     );
   const stateOptions = {
     namespace: "agentsapi-sessions",

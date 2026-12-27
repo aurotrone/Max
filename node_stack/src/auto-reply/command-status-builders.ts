@@ -2,10 +2,10 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { getChannelPlugin } from "../channels/plugins/index.js";
 import { isCommandFlagEnabled } from "../config/commands.flags.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listPluginCommands } from "../plugins/commands.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
@@ -25,7 +25,7 @@ const COMMAND_CATEGORIES = [
   ["tools", "Tools"],
 ] as const;
 
-export function buildHelpMessage(cfg?: AurotroneConfig): string {
+export function buildHelpMessage(cfg?: MaxConfig): string {
   const optionParts = [
     "/think <level|default>",
     "/model <id>",
@@ -93,7 +93,7 @@ function formatCommandEntry(command: ChatCommandDefinition): string {
 }
 
 export function buildCommandsMessage(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   skillCommands?: SkillCommandSpec[],
   options?: CommandsMessageOptions,
 ): string {
@@ -101,7 +101,7 @@ export function buildCommandsMessage(
 }
 
 export function buildCommandsMessagePaginated(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   skillCommands?: SkillCommandSpec[],
   options?: CommandsMessageOptions,
 ): CommandsMessageResult {

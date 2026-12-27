@@ -1,9 +1,9 @@
-import { normalizeUniqueSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadDeviceAuthTokens } from "../infra/device-auth-store.js";
 import { loadDeviceIdentityIfPresentAsync } from "../infra/device-identity-async.js";
@@ -58,7 +58,7 @@ function normalizeLocalPairedDevice(device: PairedDevice): DoctorPairedDevice {
 }
 
 async function loadDoctorPairingSnapshot(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   healthOk: boolean;
 }): Promise<DoctorPairingSnapshot | null> {
   if (params.healthOk) {
@@ -102,7 +102,7 @@ function formatCliArgs(args: string[]): string {
 }
 
 function formatRotateCommand(deviceId: string, role: string): string {
-  return formatCliArgs(["aurotrone", "devices", "rotate", "--device", deviceId, "--role", role]);
+  return formatCliArgs(["max", "devices", "rotate", "--device", deviceId, "--role", role]);
 }
 
 function describeDevice(params: {
@@ -129,14 +129,14 @@ function collectPendingPairingFindings(snapshot: DoctorPairingSnapshot): HealthF
   return snapshot.pending.map((pending): HealthFinding => {
     const paired = pairedByDeviceId.get(pending.deviceId);
     const deviceLabel = describeDevice(pending);
-    const approveCommand = formatCliArgs(["aurotrone", "devices", "approve", pending.requestId]);
-    const inspectCommand = formatCliArgs(["aurotrone", "devices", "list"]);
+    const approveCommand = formatCliArgs(["max", "devices", "approve", pending.requestId]);
+    const inspectCommand = formatCliArgs(["max", "devices", "list"]);
     const fixHint = `Review with ${inspectCommand}, then approve with ${approveCommand}.`;
     const finding = {
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.aurotrone.ai/cli/devices",
+      docsUrl: "https://docs.max.ai/cli/devices",
       path: "devices.pending",
       target: `${pending.deviceId}:${pending.requestId}`,
       fixHint,
@@ -150,7 +150,7 @@ function collectPendingPairingFindings(snapshot: DoctorPairingSnapshot): HealthF
       };
     }
     if (paired.publicKey !== pending.publicKey) {
-      const removeCommand = formatCliArgs(["aurotrone", "devices", "remove", pending.deviceId]);
+      const removeCommand = formatCliArgs(["max", "devices", "remove", pending.deviceId]);
       const repairHint = `Remove the stale record with ${removeCommand}, then rerun ${inspectCommand} and approve with ${approveCommand}.`;
       return {
         ...finding,
@@ -208,7 +208,7 @@ function collectPairedRecordFindings(snapshot: DoctorPairingSnapshot): HealthFin
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.aurotrone.ai/cli/devices",
+      docsUrl: "https://docs.max.ai/cli/devices",
       path: "devices.paired",
       target: device.deviceId,
     };
@@ -219,7 +219,7 @@ function collectPairedRecordFindings(snapshot: DoctorPairingSnapshot): HealthFin
         ...finding,
         requirement: "missing-operator-scope-baseline",
         message: `Paired device ${deviceLabel} is missing its approved operator scope baseline. Scope upgrades can get stuck in pairing-required until the device repairs or is re-approved.`,
-        fixHint: `Run ${formatCliArgs(["aurotrone", "devices", "list"])} to inspect the device, reconnect it to request the intended scopes, then approve only the scopes you recognize.`,
+        fixHint: `Run ${formatCliArgs(["max", "devices", "list"])} to inspect the device, reconnect it to request the intended scopes, then approve only the scopes you recognize.`,
       });
     }
     for (const role of approvedRoles) {
@@ -258,16 +258,16 @@ function collectPairedRecordFindings(snapshot: DoctorPairingSnapshot): HealthFin
 }
 
 function describeLocalDeviceAuthReadFailure(subject: string, error: unknown): HealthFinding {
-  const inspectCommand = formatCliArgs(["aurotrone", "devices", "list"]);
+  const inspectCommand = formatCliArgs(["max", "devices", "list"]);
   return {
     checkId: DEVICE_PAIRING_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.aurotrone.ai/cli/devices",
+    docsUrl: "https://docs.max.ai/cli/devices",
     path: "identity.device-auth",
     requirement: "local-device-auth-unreadable",
     message: `Could not read ${subject}, so local device token scopes were not checked: ${sanitizeTerminalText(shortenHomeInString(formatErrorMessage(error)))}`,
-    fixHint: `Keep the client credential store and correct the reported access or corruption error, then rerun aurotrone doctor and inspect the device with ${inspectCommand}.`,
+    fixHint: `Keep the client credential store and correct the reported access or corruption error, then rerun max doctor and inspect the device with ${inspectCommand}.`,
   };
 }
 
@@ -308,7 +308,7 @@ async function collectLocalDeviceAuthFindings(
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.aurotrone.ai/cli/devices",
+      docsUrl: "https://docs.max.ai/cli/devices",
       path: "identity.device-auth",
       target: `${paired.deviceId}:${role}`,
     };
@@ -350,7 +350,7 @@ async function collectLocalDeviceAuthFindings(
   return findings;
 }
 
-async function collectLegacyPairingStoreFindings(cfg: AurotroneConfig): Promise<HealthFinding[]> {
+async function collectLegacyPairingStoreFindings(cfg: MaxConfig): Promise<HealthFinding[]> {
   if (cfg.gateway?.mode === "remote") {
     return [];
   }
@@ -359,17 +359,17 @@ async function collectLegacyPairingStoreFindings(cfg: AurotroneConfig): Promise<
     checkId: DEVICE_PAIRING_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.aurotrone.ai/cli/devices",
-    message: `Legacy pairing store ${filePath} has not been imported into SQLite. Stop the Gateway and run aurotrone doctor --fix. Unreadable sources remain in place for repair.`,
+    docsUrl: "https://docs.max.ai/cli/devices",
+    message: `Legacy pairing store ${filePath} has not been imported into SQLite. Stop the Gateway and run max doctor --fix. Unreadable sources remain in place for repair.`,
     path: "devices.legacy-store",
     requirement: "pairing-store-legacy-file",
     fixHint:
-      "Stop the Gateway and run aurotrone doctor --fix to import and archive the legacy pairing stores.",
+      "Stop the Gateway and run max doctor --fix to import and archive the legacy pairing stores.",
   }));
 }
 
 export async function collectDevicePairingHealthFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   healthOk?: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<HealthFinding[]> {
@@ -380,13 +380,13 @@ export async function collectDevicePairingHealthFindings(params: {
     try {
       await loadDeviceIdentityIfPresentAsync({ env: params.env ?? process.env });
     } catch {
-      const fixCommand = formatCliCommand("aurotrone doctor --fix", params.env);
+      const fixCommand = formatCliCommand("max doctor --fix", params.env);
       const fixHint = `Stop the Gateway and run ${fixCommand} to finish local credential migration or repair.`;
       legacyStoreFindings.push({
         checkId: DEVICE_PAIRING_CHECK_ID,
         severity: "warning",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/cli/devices",
+        docsUrl: "https://docs.max.ai/cli/devices",
         message: `Legacy device auth store ${sanitizeTerminalText(deviceAuth.sourcePath)} is still present and local credentials require migration or repair. ${fixHint}`,
         path: "identity.device-auth",
         requirement: "device-auth-store-legacy-file",

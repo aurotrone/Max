@@ -1,5 +1,5 @@
-import type { Result } from "@aurotrone/normalization-core/result";
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { Result } from "@max/normalization-core/result";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
 import { expectTypeOf } from "vitest";
 import type { ErrorShape, MentionsListResult } from "../../packages/gateway-protocol/src/index.js";
 

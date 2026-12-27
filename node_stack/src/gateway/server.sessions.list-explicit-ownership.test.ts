@@ -10,7 +10,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createTestNodeSocket } from "./node-registry.test-helpers.js";
@@ -33,12 +33,12 @@ import {
 setupGatewaySessionsHandlerTestHarness();
 
 async function withSessionState(name: string, run: (stateDir: string) => Promise<void>) {
-  const rootStateDir = process.env.AUROTRONE_STATE_DIR;
+  const rootStateDir = process.env.MAX_STATE_DIR;
   if (!rootStateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for gateway session tests");
+    throw new Error("MAX_STATE_DIR is required for gateway session tests");
   }
   const stateDir = path.join(rootStateDir, name);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () => run(stateDir));
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, () => run(stateDir));
 }
 
 function configureExplicitOwner(
@@ -233,10 +233,10 @@ test.for(["delete", "draft", "join", "leave"] as const)(
     await withSessionState(`physical-sharing-${change}-${alias}`, async (stateDir) => {
       const storePath = path.join(stateDir, "shared.sqlite");
       const physicalPath = alias
-        ? path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite")
+        ? path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite")
         : storePath;
       configureExplicitOwner(storePath, { main: {}, ops: {} });
-      openAurotroneAgentDatabase({ agentId: "main", path: physicalPath });
+      openMaxAgentDatabase({ agentId: "main", path: physicalPath });
       if (alias) {
         await fs.symlink(physicalPath, storePath);
       }

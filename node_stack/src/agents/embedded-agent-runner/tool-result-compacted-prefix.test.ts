@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { ToolResultMessage } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { ToolResultMessage } from "max/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { serializeCacheTtlToolResultProjections } from "./cache-ttl-checkpoint.js";
 import { createToolResultPromptProjectionState } from "./session-prompt-state.js";
@@ -53,7 +53,7 @@ it("does not re-expand a compacted text prefix after relaxation or checkpoint re
   const checkpointJson = JSON.stringify(serializeCacheTtlToolResultProjections(state));
   const data: unknown = JSON.parse(checkpointJson);
   restoreCacheTtlToolResultProjections(restarted, [
-    { type: "custom", customType: "aurotrone.cache-ttl", data },
+    { type: "custom", customType: "max.cache-ttl", data },
   ]);
   expect(project(16_000, restarted)).toEqual(tight);
   expect(source.content).toHaveLength(1_001);

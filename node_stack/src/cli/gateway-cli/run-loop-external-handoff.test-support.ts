@@ -66,8 +66,8 @@ export function registerExternalHandoffShutdownTests(f: UpdateRespawnFixtures): 
   });
 
   it.each([
-    { marker: "AUROTRONE_SUPERVISOR_MODE", value: "external", exitCode: undefined },
-    { marker: "AUROTRONE_WINDOWS_TASK_NAME", value: "Aurotrone Gateway", exitCode: 75 },
+    { marker: "MAX_SUPERVISOR_MODE", value: "external", exitCode: undefined },
+    { marker: "MAX_WINDOWS_TASK_NAME", value: "Max Gateway", exitCode: 75 },
   ])(
     "publishes after close, retains shared state, and releases the lock before supervised exit $exitCode",
     async ({ marker, value, exitCode }) => {

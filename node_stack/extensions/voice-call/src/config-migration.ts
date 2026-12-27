@@ -2,7 +2,7 @@ import {
   asFiniteNumber,
   asOptionalRecord,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export function migrateVoiceCallLegacyConfigInput(params: {
   value: unknown;

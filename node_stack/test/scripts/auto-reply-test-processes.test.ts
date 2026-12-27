@@ -44,7 +44,7 @@ it("batches the reply project in the local full-suite plan", () => {
   const { cwd, targets } = createReplyTests();
   vi.stubEnv("CI", "");
   vi.stubEnv("GITHUB_ACTIONS", "");
-  vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", undefined);
+  vi.stubEnv("MAX_VITEST_INCLUDE_FILE", undefined);
   const plans = buildFullSuiteVitestRunPlans([], cwd).filter(
     ({ config }) => config === replyConfig,
   );
@@ -96,7 +96,7 @@ it("preserves invocations that own CI grouping, sharding, or an include-file ove
   expect(
     resolveBoundedVitestInvocations(args, {
       cwd,
-      env: { AUROTRONE_VITEST_INCLUDE_FILE: path.join(cwd, "include.json") },
+      env: { MAX_VITEST_INCLUDE_FILE: path.join(cwd, "include.json") },
     }),
   ).toEqual([args]);
 });

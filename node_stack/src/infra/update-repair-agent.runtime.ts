@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
 import { extractAgentRunTerminalError, extractAgentRunText } from "../agents/agent-run-result.js";
 import type { AgentRunTerminalOutcome } from "../agents/agent-run-terminal-outcome.types.js";
@@ -12,7 +12,7 @@ import { SessionManager } from "../agents/sessions/session-manager.js";
 import { isToolAllowedByPolicies } from "../agents/tool-policy-match.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../agents/tool-policy.js";
 import { buildExecRunConfig } from "../commands/agent-exec-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createLegacyPluginSdkReplyDispatch } from "../plugins/legacy-sdk-reply-dispatch.js";
 import {
   getBoundLegacyPluginSdkResourceHost,
@@ -20,7 +20,7 @@ import {
 } from "../plugins/legacy-sdk-resource-host.js";
 import { hasRetainedPluginRuntimeCloseError } from "../plugins/runtime-close-error.js";
 import { monotonicDeadlineAfter, remainingMonotonicMs } from "../shared/monotonic-time.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import type { SystemAgentConfiguredRoute } from "../system-agent/inference-route.js";
 import { settleWithCleanup } from "./error-graph-internal.js";
 import { GatewayScheduler } from "./gateway-scheduler.js";
@@ -65,8 +65,8 @@ export async function withUpdateRepairEnvironment<T>(
       "XDG_CACHE_HOME",
       "XDG_DATA_HOME",
       "XDG_STATE_HOME",
-      "AUROTRONE_HOME",
-      "AUROTRONE_AGENT_DIR",
+      "MAX_HOME",
+      "MAX_AGENT_DIR",
       "PI_CODING_AGENT_DIR",
     ]) {
       environment[key] = target.environment[key];
@@ -92,7 +92,7 @@ export async function withUpdateRepairEnvironment<T>(
       serviceRepairPolicy: "external",
       deferConfiguredPluginInstallRepair: Boolean(target.environment),
     }),
-    { AUROTRONE_SUPERVISOR_MODE: "external" },
+    { MAX_SUPERVISOR_MODE: "external" },
   );
   io.clearRuntimeConfigSnapshot();
   paths.pinRuntimePaths();
@@ -121,7 +121,7 @@ async function withRepairResources<T>(run: () => Promise<T>): Promise<T> {
   if (!existingHost) {
     host.bindScheduler(scheduler);
   }
-  const resources = createAurotroneDatabaseMaintenanceScope();
+  const resources = createMaxDatabaseMaintenanceScope();
   return settleWithCleanup(
     Promise.resolve().then(() => {
       host.assertOpen();
@@ -184,7 +184,7 @@ export async function prepareUpdateRepairInference(signal: AbortSignal, timeoutM
 function repairRunConfig(
   route: SystemAgentConfiguredRoute,
   fallbacks: string[],
-): Result<{ runConfig: AurotroneConfig; modelFallbacks: string[] }, string> {
+): Result<{ runConfig: MaxConfig; modelFallbacks: string[] }, string> {
   const base = route.runConfig;
   const exec = resolveExecToolConfig({ cfg: base, agentId: route.agentId });
   if (
@@ -239,7 +239,7 @@ function repairRunConfig(
       {
         ...base.agents?.defaults?.models?.[ref],
         ...base.agents?.entries?.[route.agentId]?.models?.[ref],
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
       },
     ]),
   );
@@ -384,7 +384,7 @@ async function runScopedUpdateRepairTurn(params: UpdateRepairTurnParams) {
                   workspaceDir: target.installRoot,
                   sessionKey,
                   preparation: { kind: "direct" },
-                  resolveRuntimeOverride: () => "aurotrone",
+                  resolveRuntimeOverride: () => "max",
                 },
                 behavior: {
                   kind: "command-rpc",

@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "extensions/*/aurotrone.plugin.json"
+      - "extensions/*/max.plugin.json"
 
 permissions: {}
 
 jobs:
   notify:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
           filter: blob:none
           sparse-checkout: |
-            /extensions/*/aurotrone.plugin.json
+            /extensions/*/max.plugin.json
             /scripts/post-tideauro-discord-message.sh
           sparse-checkout-cone-mode: false
 
@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 --filter=blob:none origin "$BEFORE_SHA"
-          mapfile -t added < <(git diff --name-only --diff-filter=A "$BEFORE_SHA" "$GITHUB_SHA" -- 'extensions/*/aurotrone.plugin.json')
+          mapfile -t added < <(git diff --name-only --diff-filter=A "$BEFORE_SHA" "$GITHUB_SHA" -- 'extensions/*/max.plugin.json')
           if [ "${#added[@]}" -eq 0 ]; then echo "No new plugins."; exit 0; fi
           : "${CHANNEL_ID:?Set the DISCORD_MAINTAINERS_CHANNEL_ID variable}"
           content=$(jq -rs --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '

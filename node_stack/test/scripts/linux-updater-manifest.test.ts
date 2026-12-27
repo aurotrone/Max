@@ -3,21 +3,21 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const repository = "fixture/aurotrone";
+const repository = "fixture/max";
 const toolingSha = "a".repeat(40);
 const sourceSha = "b".repeat(40);
 
 const linuxVersion = "2026.9.4";
 const sourceTag = "v2026.9.4";
-const appImage = "Aurotrone-2026.9.4-amd64.AppImage";
-const deb = "Aurotrone-2026.9.4-amd64.deb";
-const publishWorkflow = ".github/workflows/aurotrone-release-publish.yml";
-const promoteWorkflow = ".github/workflows/aurotrone-release-promote.yml";
+const appImage = "Max-2026.9.4-amd64.AppImage";
+const deb = "Max-2026.9.4-amd64.deb";
+const publishWorkflow = ".github/workflows/max-release-publish.yml";
+const promoteWorkflow = ".github/workflows/max-release-promote.yml";
 const requestWorkflow = ".github/workflows/linux-app-release-request.yml";
 
 type Release = {
@@ -77,7 +77,7 @@ function manifest(version: string, overrides: Record<string, unknown> = {}) {
       platforms: {
         "linux-x86_64": {
           signature: Buffer.from("signed original AppImage").toString("base64"),
-          url: `https://github.com/${repository}/releases/download/v${version}/Aurotrone-${version}-amd64.AppImage`,
+          url: `https://github.com/${repository}/releases/download/v${version}/Max-${version}-amd64.AppImage`,
         },
       },
       ...overrides,
@@ -91,14 +91,14 @@ function release(version: string, overrides: Partial<Release> = {}): Release {
   return {
     isDraft: false,
     isPrerelease: false,
-    assets: [`Aurotrone-${version}-amd64.AppImage`],
+    assets: [`Max-${version}-amd64.AppImage`],
     manifest: manifest(version),
     ...overrides,
   };
 }
 
 function completeRelease(version: string): Release {
-  const names = [`Aurotrone-${version}-amd64.AppImage`, `Aurotrone-${version}-amd64.deb`];
+  const names = [`Max-${version}-amd64.AppImage`, `Max-${version}-amd64.deb`];
   const hashes = ["1".repeat(64), "2".repeat(64)];
   return release(version, {
     assets: names,
@@ -117,7 +117,7 @@ function actionRun(overrides: Partial<ActionRun>): ActionRun {
     status: "in_progress",
     conclusion: null,
     event: "workflow_dispatch",
-    path: ".github/workflows/aurotrone-release-publish.yml@refs/heads/main",
+    path: ".github/workflows/max-release-publish.yml@refs/heads/main",
     ...overrides,
   };
 }
@@ -222,7 +222,7 @@ const result = (value) => { save(); process.stdout.write(typeof value === 'strin
 const fail = (message) => { save(); process.stderr.write(message); process.exit(1); };
 const metadata = (tag, entry) => ({databaseId: 42, tagName: tag, isDraft: entry.isDraft, isPrerelease: entry.isPrerelease,
   assets: [...entry.assets, ...(entry.manifest === undefined ? [] : ['latest.json']),
-    ...(entry.immutable === undefined ? [] : ['Aurotrone-' + tag.slice(1) + '-linux.json']),
+    ...(entry.immutable === undefined ? [] : ['Max-' + tag.slice(1) + '-linux.json']),
     ...(entry.checksums === undefined ? [] : ['SHA256SUMS.linux-app.txt'])]
     .map(name => {
       const bytes = name === 'latest.json' ? entry.manifest : name === 'SHA256SUMS.linux-app.txt' ? entry.checksums :
@@ -249,7 +249,7 @@ if (args[0] === 'api') {
   } else if (endpoint === 'repos/${repository}/actions/runs/123') {
     result({id: 123, run_attempt: state.parentAttempt || 1, event: 'workflow_dispatch',
       head_branch: 'main', head_sha: '${toolingSha}', repository: {full_name: '${repository}'},
-      path: '.github/workflows/aurotrone-release-publish.yml@refs/heads/main',
+      path: '.github/workflows/max-release-publish.yml@refs/heads/main',
       status: 'completed', conclusion: 'success'});
   } else if (endpoint === 'repos/${repository}/actions/runs/200') {
     result(state.currentRun);
@@ -288,7 +288,7 @@ if (args[0] === 'api') {
     result(metadata(tag, entry));
   } else if (args[1] === 'download') {
     const name = args[args.indexOf('--pattern') + 1];
-    if (!['latest.json', 'SHA256SUMS.linux-app.txt', 'Aurotrone-' + tag.slice(1) + '-linux.json'].includes(name) ||
+    if (!['latest.json', 'SHA256SUMS.linux-app.txt', 'Max-' + tag.slice(1) + '-linux.json'].includes(name) ||
         args[args.indexOf('--output') + 1] !== '-') fail('Only manifest downloads are permitted.');
     const bytes = name === 'latest.json' ? entry.manifest : name === 'SHA256SUMS.linux-app.txt' ? entry.checksums : entry.immutable;
     if (bytes === undefined) fail('asset not found (HTTP 404)');
@@ -457,7 +457,7 @@ it.each(["2026.9.3", "2026.9.5"])(
     const remote = fixture({}, (state) => {
       fixtureRelease(state, "v2026.9.5").manifest = manifest(version);
       if (version === "2026.9.5") {
-        fixtureRelease(state, "v2026.9.5").assets = ["Aurotrone-2026.9.5-amd64.AppImage"];
+        fixtureRelease(state, "v2026.9.5").assets = ["Max-2026.9.5-amd64.AppImage"];
       }
     });
     const result = remote.run("carry");
@@ -490,7 +490,7 @@ it.each<{
   {
     kind: "cross-repository",
     platform: {
-      url: `https://github.com/foreign/repository/releases/download/v2026.9.3/Aurotrone-2026.9.3-amd64.AppImage`,
+      url: `https://github.com/foreign/repository/releases/download/v2026.9.3/Max-2026.9.3-amd64.AppImage`,
     },
   },
   { kind: "empty-signature", platform: { signature: "" } },
@@ -681,7 +681,7 @@ it.each(["releases/latest/download/latest.json", `releases/download/${sourceTag}
 it.each(["present", "withdrawn", "replaced", "changed-digest", "missing-appimage", "missing-deb"])(
   "accepts only a withdrawn non-Linux companion in a four-asset Linux publication (%s)",
   (kind) => {
-    const exe = "Aurotrone-2026.9.4-windows-x86_64.exe";
+    const exe = "Max-2026.9.4-windows-x86_64.exe";
     const exeSha256 = "e".repeat(64);
     const remote = fixture({}, (state) => {
       const source = publishedRelease({ name: exe, sha256: exeSha256 });
@@ -713,7 +713,7 @@ it.each(["present", "withdrawn", "replaced", "changed-digest", "missing-appimage
     expect(observed.status, observed.stderr).toBe(0);
     const withdrawn = kind === "withdrawn" ? { withdrawnCompanionAssets: [exe] } : {};
     expect(JSON.parse(observed.stdout).immutableManifest).toEqual({
-      name: "Aurotrone-2026.9.4-linux.json",
+      name: "Max-2026.9.4-linux.json",
       sha256: createHash("sha256")
         .update(expectDefined(remote.read().releases[sourceTag]?.immutable, "immutable"))
         .digest("hex"),

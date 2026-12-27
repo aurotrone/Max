@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
+import { SsrFBlockedError } from "max/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserActRequest } from "./client-actions.types.js";
 import {

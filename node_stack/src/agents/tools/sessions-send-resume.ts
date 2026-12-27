@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { readAcpSessionEntryAsync } from "../../acp/runtime/session-meta.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readAgentSelfHeldRefusal } from "../../gateway/agent-turn/agent-admission-refusal.js";
 import { bindInProcessSubagentResume } from "../../gateway/in-process-subagent-resume.js";
 import type { TrustedAgentToolCaller } from "../../gateway/server-methods/types.js";
@@ -30,7 +30,7 @@ export function captureSessionsSendResumeCaller(
 }
 
 export async function resumeSessionsSendTask(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   caller: TrustedAgentToolCaller;
   assertCurrent?: () => void;
   targetAgentId: string;

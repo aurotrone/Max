@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginToolMcpMeta } from "../../plugins/tool-metadata.js";
 import type { AnyAgentTool } from "../tools/common.js";
 
@@ -168,7 +168,7 @@ const { createOperationalRunInstanceRef, prepareAgentRunAdmission } =
 const { resolveMcpLoopbackClientGrant } = await import("../../gateway/mcp-grant-store.js");
 const { markAgentToolExecutionUnavailable } = await import("../agent-tool-availability.js");
 const { openHarnessToolLoopback } = await import("./host-tool-loopback.js");
-const { resolveAurotronePluginToolInputs } = await import("../aurotrone-tools.plugin-context.js");
+const { resolveMaxPluginToolInputs } = await import("../max-tools.plugin-context.js");
 const { setPluginToolMeta } = await import("../../plugins/tool-metadata.js");
 const { attachInternalToolResultContentSource } =
   await import("../../../packages/agent-core/src/internal-hooks.js");
@@ -183,7 +183,7 @@ const CONTROLS = ["tool_search", "tool_describe", "dispatch_action"];
 type Loopback = { headers: Readonly<Record<string, string>> };
 const grantOf = ({ headers }: Loopback) => ({
   token: headers.Authorization?.replace(/^Bearer /u, "") ?? "",
-  captureKey: headers["x-aurotrone-cli-capture-key"] ?? "",
+  captureKey: headers["x-max-cli-capture-key"] ?? "",
   runtimeOwnerToken: "owner",
 });
 const resolveGrant = (loopback: Loopback) => resolveMcpLoopbackClientGrant(grantOf(loopback));
@@ -193,7 +193,7 @@ async function open(
   attemptOverrides = {},
   signal?: AbortSignal,
   nativeTools?: readonly string[],
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ) {
   const loopback = await openHarnessToolLoopback({
     attempt: {
@@ -254,7 +254,7 @@ describe("openHarnessToolLoopback", () => {
     const bearer = grantOf(first.loopback).token;
     expect(bearer).toMatch(/^[0-9a-f]{64}$/u);
     expect(first.loopback.url).toBe("http://127.0.0.1:4321/mcp");
-    expect(first.loopback.headers["x-aurotrone-cli-capture-key"]).toMatch(/^[0-9a-f]{64}$/u);
+    expect(first.loopback.headers["x-max-cli-capture-key"]).toMatch(/^[0-9a-f]{64}$/u);
     expect(first.loopback.toolNames).toEqual([...CONTROLS, "message"]);
     expect(first.loopback.targetToolNames).toEqual(["message", "web_fetch"]);
     expect(state.grantToolsAllow).toEqual(["message", "web_fetch"]);
@@ -295,7 +295,7 @@ describe("openHarnessToolLoopback", () => {
         parameters: { type: "object", properties: {} },
       },
     ];
-    const openSelection = async (selection: "plugin" | "aurotrone") => {
+    const openSelection = async (selection: "plugin" | "max") => {
       const loopback = await openHarnessToolLoopback({
         attempt: {
           agentId: "main",
@@ -310,7 +310,7 @@ describe("openHarnessToolLoopback", () => {
       return { loopback, excluded: state.grantContext?.excludedToolNames };
     };
 
-    const core = await openSelection("aurotrone");
+    const core = await openSelection("max");
     expect(core.loopback?.targetToolNames).toEqual(["automations"]);
     expect(state.grantToolsAllow).toEqual(["automations"]);
     expect(core.excluded).toEqual(
@@ -326,7 +326,7 @@ describe("openHarnessToolLoopback", () => {
     await plugins.loopback?.close();
 
     state.runPolicyDenied = ["automations"];
-    expect((await openSelection("aurotrone")).loopback).toBeUndefined();
+    expect((await openSelection("max")).loopback).toBeUndefined();
     expect(state.bundleMcpParams).toBeUndefined();
   });
 
@@ -528,7 +528,7 @@ describe("openHarnessToolLoopback", () => {
             status: "settled",
             partialDelivery: false,
             createdThreadIds: [],
-            [Symbol.for("aurotrone.messageDelivery.progressPost")]: {
+            [Symbol.for("max.messageDelivery.progressPost")]: {
               text: "MSG-OK",
               normalized: "msg-ok",
               channel: "telegram",
@@ -757,7 +757,7 @@ describe("openHarnessToolLoopback", () => {
     const grant = resolveGrant(loopback!);
     expect(grant?.getCurrentUserMessages).toBe(getCurrentUserMessages);
 
-    const { context } = resolveAurotronePluginToolInputs({
+    const { context } = resolveMaxPluginToolInputs({
       options: { getCurrentUserMessages: grant?.getCurrentUserMessages },
     });
     expect(typeof context.resolveUserMessageExcerpt).toBe("function");

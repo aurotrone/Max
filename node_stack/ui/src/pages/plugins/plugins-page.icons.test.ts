@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter, definePage, type RouteLocation } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter, definePage, type RouteLocation } from "@max/uirouter";
 import { createComponent, createEffect, createSignal, Show } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
@@ -193,8 +193,8 @@ it("loads artwork when a retained tile changes identity without a page refresh",
     expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:icon-2"),
   );
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-    "/__aurotrone__/plugin-icon/first",
-    "/__aurotrone__/plugin-icon/second",
+    "/__max__/plugin-icon/first",
+    "/__max__/plugin-icon/second",
   ]);
   expect(revoke).not.toHaveBeenCalled();
   expect(() => mounted.unmount()).not.toThrow();
@@ -294,8 +294,8 @@ it("uses late publisher enrichment after package 404 without retrying the packag
   catalog.resolve(detail);
   await waitForSolid(() =>
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "/__aurotrone__/plugin-icon/workboard",
-      `/__aurotrone__/catalog-icon/${encodeURIComponent(authorUrl)}`,
+      "/__max__/plugin-icon/workboard",
+      `/__max__/catalog-icon/${encodeURIComponent(authorUrl)}`,
     ]),
   );
   await waitForSolid(() =>

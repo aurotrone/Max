@@ -4,12 +4,12 @@ import {
   renderMessagePresentationFallbackText,
   resolveMessagePresentationControlValue,
   type MessagePresentationButton,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import {
   resolveAskUserQuestionOptionIndex,
   resolveAskUserQuestionOptionIndices,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/reply-payload";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 const MATTERMOST_QUESTION_CONTEXT_KEY = "oc_question";
 

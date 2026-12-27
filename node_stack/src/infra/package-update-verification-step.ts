@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { isAurotroneStateWriteContentionError } from "../state/aurotrone-state-ownership.js";
+import { isMaxStateWriteContentionError } from "../state/max-state-ownership.js";
 import { formatErrorMessage } from "./errors.js";
 import { trimLogTail } from "./restart-sentinel.js";
 import { isSqliteSchemaVersionError } from "./sqlite-user-version.js";
@@ -65,7 +65,7 @@ export function markPackagePostInstallDoctorAdvisory<
       ? result.failureFacts
       : [
           createUpdateFailureFact({
-            check: "aurotrone doctor",
+            check: "max doctor",
             code: "doctor-failed",
             message: "Post-install Doctor reported an error without diagnostic details.",
           }),
@@ -92,7 +92,7 @@ export function markPackagePostInstallDoctorAdvisory<
   ) {
     return step;
   }
-  const repairGuidance = "Run aurotrone doctor --fix to finish deferred repairs.";
+  const repairGuidance = "Run max doctor --fix to finish deferred repairs.";
   const deferredWarnings =
     result.status === "advisory"
       ? normalizeUpdatePostInstallDoctorWarnings(result.advisory.details).map(
@@ -160,7 +160,7 @@ export async function deferPackageStateVerification(
     isSqliteSchemaVersionError(cause);
   if (
     !candidateOwnsVerification &&
-    (params.restart !== false || !isAurotroneStateWriteContentionError(cause))
+    (params.restart !== false || !isMaxStateWriteContentionError(cause))
   ) {
     throw error;
   }
@@ -173,8 +173,8 @@ export async function deferPackageStateVerification(
     advisory: {
       kind: "recoverable-maintenance",
       message: candidateOwnsVerification
-        ? "Post-install state verification deferred to the candidate after candidate migration; this updater cannot reopen the newer schema. Keep the installed candidate and recovery backups, and run aurotrone update status and aurotrone doctor after startup completes."
-        : "Post-install state verification deferred: another process holds the state database. With --no-restart, the package Gateway may restart itself after replacement. Run aurotrone update status and aurotrone doctor after it is ready. Keep recovery backups until verification completes.",
+        ? "Post-install state verification deferred to the candidate after candidate migration; this updater cannot reopen the newer schema. Keep the installed candidate and recovery backups, and run max update status and max doctor after startup completes."
+        : "Post-install state verification deferred: another process holds the state database. With --no-restart, the package Gateway may restart itself after replacement. Run max update status and max doctor after it is ready. Keep recovery backups until verification completes.",
     },
   };
   params.results?.push(step);

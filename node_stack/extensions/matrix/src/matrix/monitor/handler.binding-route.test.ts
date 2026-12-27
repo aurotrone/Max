@@ -1,9 +1,9 @@
-import { ensureConfiguredAcpBindingReady } from "aurotrone/plugin-sdk/acp-binding-runtime";
-import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { withPluginRuntimeRegistryScope } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { ensureConfiguredAcpBindingReady } from "max/plugin-sdk/acp-binding-runtime";
+import { defineChannelPluginEntry } from "max/plugin-sdk/channel-core";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { withPluginRuntimeRegistryScope } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createPluginRecord,
   createPluginRegistry,
@@ -12,18 +12,18 @@ import {
   initializeGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   createReplyDispatcher,
   dispatchInboundMessage,
   resetInboundDedupe,
-} from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-runtime";
 import {
   registerSessionBindingAdapter,
   testing as bindingTesting,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/session-binding-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/session-binding-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { matrixPlugin } from "../../channel.js";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
@@ -34,7 +34,7 @@ import {
 } from "./handler.test-helpers.js";
 import { createMatrixIngressMonitor } from "./ingress.js";
 
-vi.mock("aurotrone/plugin-sdk/acp-binding-runtime", () => ({
+vi.mock("max/plugin-sdk/acp-binding-runtime", () => ({
   ensureConfiguredAcpBindingReady: vi.fn(async () => ({ ok: true })),
 }));
 
@@ -56,14 +56,14 @@ it.each([
 ] as const)(
   "preserves Matrix's prepared owner through the inbound handler: %s",
   async (scenario) => {
-    const state = await createAurotroneTestState({ label: "matrix-route-carry" });
+    const state = await createMaxTestState({ label: "matrix-route-carry" });
     cleanup = () => state.cleanup();
     const roomId = "!route:example.org";
     const senderId = "@sender:example.org";
     const configured = scenario.startsWith("configured");
     const transition = scenario === "plugin-to-global" || scenario === "configured-to-global";
     vi.mocked(ensureConfiguredAcpBindingReady).mockReset().mockResolvedValue({ ok: true });
-    const bindings: AurotroneConfig["bindings"] = configured
+    const bindings: MaxConfig["bindings"] = configured
       ? [
           {
             type: "acp",
@@ -76,7 +76,7 @@ it.each([
           },
         ]
       : undefined;
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: state.path("sessions.json") },
       agents: {
         ownership: "explicit",

@@ -13,9 +13,9 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const gitFixture = vi.hoisted(() => ({ root: "" }));
 
-vi.mock("../infra/aurotrone-root.js", async (original) => ({
-  ...(await original<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => gitFixture.root,
+vi.mock("../infra/max-root.js", async (original) => ({
+  ...(await original<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => gitFixture.root,
 }));
 vi.mock("../infra/detect-package-manager.js", () => ({ detectPackageManager: async () => "pnpm" }));
 vi.mock("../infra/update-run-ledger.js", () => ({ getLatestUpdateFetchFailure: () => undefined }));
@@ -35,13 +35,13 @@ vi.mock("./status.scan.fast-json.js", () => ({ scanStatusJsonFast: scanWithGitPr
 
 async function scanWithGitProbe(opts: Parameters<typeof createStatusScanCoreBootstrap>[0]["opts"]) {
   const fixture = createStatusScanResultFixture({
-    env: { AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR },
+    env: { MAX_STATE_DIR: process.env.MAX_STATE_DIR },
   });
   const bootstrap = await createStatusScanCoreBootstrap({
     coldStart: false,
     cfg: fixture.cfg,
     gatewaySnapshot: fixture,
-    configPath: path.join(gitFixture.root, "aurotrone.json"),
+    configPath: path.join(gitFixture.root, "max.json"),
     env: fixture.env ?? {},
     hasConfiguredChannels: true,
     opts,
@@ -57,8 +57,8 @@ const successfulGit = createCommandResult({ pid: 1 });
 
 beforeEach(() => {
   vi.useFakeTimers();
-  const stateDir = tempDirs.make("aurotrone-status-git-probe-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = tempDirs.make("max-status-git-probe-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   gitFixture.root = path.join(stateDir, "repo");
   fs.mkdirSync(path.join(gitFixture.root, ".git"), { recursive: true });
 });
@@ -169,7 +169,7 @@ describe("status optional Git probes", () => {
         expect(update.error).toMatchObject({ status: "unknown", timeoutMs: budgetMs });
       } else {
         expect(output).toContain("update status unknown");
-        expect(output.replace(/[│\s]+/gu, " ")).toContain("aurotrone update status");
+        expect(output.replace(/[│\s]+/gu, " ")).toContain("max update status");
         expect(output).not.toContain("up to date");
       }
     },

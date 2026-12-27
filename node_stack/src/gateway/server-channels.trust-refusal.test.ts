@@ -41,7 +41,7 @@ it("records a path plugin's wrapped hook refusal once without restarting its cha
     source,
     trust: {
       reason: "origin-path",
-      registryPath: "/fixture/state/aurotrone.sqlite",
+      registryPath: "/fixture/state/max.sqlite",
       origin: "config",
       installSource: "path",
     },

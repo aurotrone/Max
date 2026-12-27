@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { captureRuntimeConfigAsyncReader, readConfigFileSnapshot } from "../config/config.js";
@@ -31,22 +31,22 @@ export function registerSecurityCli(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone security audit", "Run a local security audit."],
+          ["max security audit", "Run a local security audit."],
           [
-            "aurotrone security audit --deep",
+            "max security audit --deep",
             "Include best-effort live Gateway checks and plugin-owned security audit collectors.",
           ],
-          ["aurotrone security audit --deep --token <token>", "Use explicit token for deep check."],
+          ["max security audit --deep --token <token>", "Use explicit token for deep check."],
           [
-            "aurotrone security audit --deep --password <password>",
+            "max security audit --deep --password <password>",
             "Use explicit password for deep check.",
           ],
           [
-            "aurotrone security audit --auth password --password <password>",
+            "max security audit --auth password --password <password>",
             "Audit a runtime-only password-mode Gateway secret.",
           ],
-          ["aurotrone security audit --fix", "Apply safe remediations and file-permission fixes."],
-          ["aurotrone security audit --json", "Output machine-readable JSON."],
+          ["max security audit --fix", "Apply safe remediations and file-permission fixes."],
+          ["max security audit --json", "Output machine-readable JSON."],
         ])}\n${formatDocsHelp("/cli/security")}`,
     );
 
@@ -132,7 +132,7 @@ export function registerSecurityCli(program: Command) {
       const muted = (text: string) => (rich ? theme.muted(text) : text);
 
       const lines: string[] = [];
-      lines.push(heading("Aurotrone security audit"));
+      lines.push(heading("Max security audit"));
       const summary = [
         colorize(rich, theme.error, `${report.summary.critical} critical`),
         colorize(rich, theme.warn, `${report.summary.warn} warn`),
@@ -142,13 +142,13 @@ export function registerSecurityCli(program: Command) {
       if ((report.suppressedFindings?.length ?? 0) > 0) {
         lines.push(muted(`Suppressed: ${report.suppressedFindings?.length ?? 0} configured`));
       }
-      lines.push(muted(`Run deeper: ${formatCliCommand("aurotrone security audit --deep")}`));
+      lines.push(muted(`Run deeper: ${formatCliCommand("max security audit --deep")}`));
       for (const diagnostic of secretDiagnostics) {
         lines.push(muted(`[secrets] ${diagnostic}`));
       }
 
       if (fixResult) {
-        lines.push(muted(`Fix: ${formatCliCommand("aurotrone security audit --fix")}`));
+        lines.push(muted(`Fix: ${formatCliCommand("max security audit --fix")}`));
         if (
           fixResult.errors.length === 0 &&
           fixResult.changes.length === 0 &&

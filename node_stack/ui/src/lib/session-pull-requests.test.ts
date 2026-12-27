@@ -252,7 +252,7 @@ describe("session pull request snapshot store", () => {
   });
 
   describe("snapshot reconciliation", () => {
-    const repository = { owner: "aurotrone", repo: "aurotrone" };
+    const repository = { owner: "max", repo: "max" };
     const branch = { ...repository, branch: "feature/demo" };
     const open = [{ number: 1, state: "open" }];
     type Snapshot = {
@@ -338,8 +338,8 @@ describe("session pull request snapshot store", () => {
       ),
       ...(
         [
-          { status: "unavailable", repository: { owner: "other", repo: "aurotrone" } },
-          { status: "rate-limited", repository: { owner: "aurotrone", repo: "other" } },
+          { status: "unavailable", repository: { owner: "other", repo: "max" } },
+          { status: "rate-limited", repository: { owner: "max", repo: "other" } },
         ] as const
       ).map(({ status, repository: replacement }) => {
         const next = snapshot({

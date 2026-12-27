@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+import type { BrowserProfileConfig } from "max/plugin-sdk/config-contracts";
+import { mutateConfigFile } from "max/plugin-sdk/config-mutation";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
 import { assertCdpEndpointAllowed } from "./cdp.helpers.js";
 import {
   getOwnBrowserProfile,
@@ -42,7 +42,7 @@ export async function createBrowserProfileConfig(params: {
   resolved: ResolvedBrowserConfig;
   parsedCdpUrl?: string;
   userDataDir?: string;
-  driver?: "aurotrone" | "existing-session";
+  driver?: "max" | "existing-session";
 }): Promise<BrowserProfileConfig | undefined> {
   const mutation = await mutateConfigFile<BrowserProfileConfig>({
     afterWrite: { mode: "auto" },

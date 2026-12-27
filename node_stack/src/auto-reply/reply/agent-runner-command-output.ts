@@ -1,8 +1,8 @@
-import { asFiniteNumber as readFiniteNumberValue } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord as readRecordValue } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber as readFiniteNumberValue } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord as readRecordValue } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import type { EmbeddedAgentEvent } from "../../agents/embedded-agent-subscribe.shared-types.js";
-import { stripAurotroneMcpToolPrefix } from "../../agents/tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../../agents/tool-display-call.js";
 import { inferToolMetaFromArgsCore, isShellToolDisplayName } from "../../agents/tool-display.js";
 import type { GetReplyOptions } from "../types.js";
 
@@ -65,7 +65,7 @@ export function buildCommandOutputFromToolResultEvent(
   const title =
     evt.data.title ??
     (args
-      ? inferToolMetaFromArgsCore(stripAurotroneMcpToolPrefix(name), args, { detailMode: "explain" })
+      ? inferToolMetaFromArgsCore(stripMaxMcpToolPrefix(name), args, { detailMode: "explain" })
       : undefined);
   return {
     itemId: evt.data.itemId,

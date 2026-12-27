@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import {
   resolveExecApprovalRequestAllowedDecisions,
@@ -12,10 +12,10 @@ import {
   type PluginApprovalRequestPayload,
 } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import type { MaxStateDatabaseOptions } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import { getOperatorApprovalDetailed } from "../operator-approval-store.js";
@@ -36,7 +36,7 @@ const managersForCleanup: Array<{
   expire(id: string, resolvedBy?: string | null): Promise<boolean>;
 }> = [];
 
-export function createManagers(databaseOptions: AurotroneStateDatabaseOptions) {
+export function createManagers(databaseOptions: MaxStateDatabaseOptions) {
   const common = {
     scheduler: createTestGatewayScheduler(),
     persistence: { runtimeEpoch: "approval-handler-test", databaseOptions },
@@ -65,7 +65,7 @@ export function createManagers(databaseOptions: AurotroneStateDatabaseOptions) {
 
 export function createHandlers(
   managers: ReturnType<typeof createManagers>,
-  databaseOptions: AurotroneStateDatabaseOptions,
+  databaseOptions: MaxStateDatabaseOptions,
   options: Omit<
     Parameters<typeof createApprovalHandlers>[0],
     "execApprovalManager" | "pluginApprovalManager" | "databaseOptions"
@@ -81,11 +81,11 @@ export function createHandlers(
 
 export function createFixture(includeSystemAgent = false) {
   const stateDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-handler-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "max-approval-handler-")),
   );
   tempDirs.push(stateDir);
-  const databaseOptions: AurotroneStateDatabaseOptions = {
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+  const databaseOptions: MaxStateDatabaseOptions = {
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   };
   const managers = createManagers(databaseOptions);
   const handlers = createHandlers(managers, databaseOptions, {
@@ -154,7 +154,7 @@ export async function registerSystemAgent(
 ) {
   const record = manager.create(
     {
-      title: "Aurotrone change",
+      title: "Max change",
       description: "Set gateway.port to 19001",
       command: "Set gateway.port to 19001",
       proposalHash: "a".repeat(64),
@@ -229,7 +229,7 @@ export async function invoke(params: {
     | "exec.approval.list"
     | "exec.approval.get"
     | "plugin.approval.list"
-    | "aurotrone.approval.list";
+    | "max.approval.list";
   body: Record<string, unknown>;
   client: GatewayRequestHandlerOptions["client"];
   context?: GatewayRequestHandlerOptions["context"];
@@ -260,12 +260,12 @@ export async function cleanupApprovalHandlerFixtures(): Promise<void> {
       await manager.expire(record.id, "test-cleanup");
     }
   }
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   for (const dir of tempDirs.splice(0)) {
-    await closeAurotroneStateDatabaseByPathAsync(
-      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+    await closeMaxStateDatabaseByPathAsync(
+      resolveMaxStateSqlitePath({ MAX_STATE_DIR: dir }),
     );
-    await closeAurotroneStateDatabaseByPathAsync(path.join(dir, "state.sqlite"));
+    await closeMaxStateDatabaseByPathAsync(path.join(dir, "state.sqlite"));
     fs.rmSync(dir, { force: true, recursive: true });
   }
 }

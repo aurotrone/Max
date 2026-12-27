@@ -1,12 +1,12 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { inspect } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AudioTranscriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { AudioTranscriptionRequest } from "max/plugin-sdk/media-understanding";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "aurotrone/plugin-sdk/test-media-understanding";
+} from "max/plugin-sdk/test-media-understanding";
 import { expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -84,7 +84,7 @@ it.each([401, 200])("redacts proxy bearers from HTTP %s errors", async (status) 
   expect(inspect(error)).not.toContain(token);
 });
 
-it.each([[["Aurotrone", "Deepgram"]], [[]]])("encodes keyterms %j", async (keyterm) => {
+it.each([[["Max", "Deepgram"]], [[]]])("encodes keyterms %j", async (keyterm) => {
   const { run, getRequest } = capture();
   await run({ query: { keyterm } });
   const url = new URL(expectDefined(getRequest().url, "Deepgram request URL"));

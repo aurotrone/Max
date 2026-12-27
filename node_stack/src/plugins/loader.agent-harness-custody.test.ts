@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
@@ -11,7 +11,7 @@ import { ModelRegistry } from "../agents/sessions/model-registry.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { disposeLoaderFixtures } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
@@ -103,8 +103,8 @@ it("retains a running harness package through unrelated reload and fenced retire
     thinkLevel: "off",
   };
   const registries: PluginRegistry[] = [];
-  const load = (overrides: Partial<Parameters<typeof loadAurotronePlugins>[0]> = {}) => {
-    const registry = loadAurotronePlugins({ ...options, ...overrides });
+  const load = (overrides: Partial<Parameters<typeof loadMaxPlugins>[0]> = {}) => {
+    const registry = loadMaxPlugins({ ...options, ...overrides });
     registries.push(registry);
     return registry;
   };

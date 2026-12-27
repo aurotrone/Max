@@ -1,11 +1,11 @@
 ---
 title: Advanced
-description: "Lower-level composition helpers under @aurotrone/fs-safe/advanced. Less stable than focused public subpaths."
+description: "Lower-level composition helpers under @max/fs-safe/advanced. Less stable than focused public subpaths."
 ---
 
-# `@aurotrone/fs-safe/advanced`
+# `@max/fs-safe/advanced`
 
-Composition primitives that Aurotrone uses to build higher-level APIs. They are public — semver applies — but treated as a less stable surface than the focused subpaths (`root`, `json`, `store`, `temp`, `archive`, `durability`, `errors`). Reach for them only when you are building a primitive of your own and the focused subpaths do not cover it.
+Composition primitives that Max uses to build higher-level APIs. They are public — semver applies — but treated as a less stable surface than the focused subpaths (`root`, `json`, `store`, `temp`, `archive`, `durability`, `errors`). Reach for them only when you are building a primitive of your own and the focused subpaths do not cover it.
 
 ```ts
 import {
@@ -14,7 +14,7 @@ import {
   pathExists,
   sanitizeUntrustedFileName,
   // …
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 ## What lives here
@@ -148,7 +148,7 @@ possibly stale size check.
 
 ```ts
 import fs from "node:fs";
-import { readFileDescriptorBoundedSync } from "@aurotrone/fs-safe/advanced";
+import { readFileDescriptorBoundedSync } from "@max/fs-safe/advanced";
 
 const fd = fs.openSync(filePath, "r");
 try {
@@ -171,8 +171,8 @@ Use `writeFileWindowFully()` when you already own a writable file handle and
 need to complete a byte-window write, including positive short writes.
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
-import { writeFileWindowFully } from "@aurotrone/fs-safe/advanced";
+import { root } from "@max/fs-safe";
+import { writeFileWindowFully } from "@max/fs-safe/advanced";
 
 const workspace = await root("/srv/workspace");
 await using opened = await workspace.openWritable("record.bin", { writeMode: "update" });
@@ -251,7 +251,7 @@ atomic replacement, use [`Root.write()`](writing.md).
 |---|---|---|
 | `stageFileInDirectory`, `StagedFile`, `StagedFileReceipt`, `PublishedFileReceipt`, `StagedFilePublication`, `StagedFileCleanupReceipt`, `StagedFileFailureDetails` | [staged-file.md](staged-file.md) | Native-required Linux/macOS lifecycle retaining the original directory for abort cleanup. |
 | `retainSymlinkInDirectory`, `StagedSymlink`, `StagedSymlinkExpected`, `StagedSymlinkReceipt`, `PublishedSymlinkReceipt`, `StagedSymlinkPublication`, `StagedSymlinkRemoval`, `StagedSymlinkCleanupReceipt`, `StagedSymlinkFailureDetails` | [staged-symlink.md](staged-symlink.md) | Native-required retained symlink identity, no-replace publication and explicit recovery; never same-target ownership adoption. |
-| `tempFile`, `withTempFile`, `TempFile`, `buildRandomTempFilePath`, `sanitizeTempFileName` | [temp.md](temp.md) | One-file temp primitive; prefer `tempWorkspace` from `@aurotrone/fs-safe/temp` for the stable surface. |
+| `tempFile`, `withTempFile`, `TempFile`, `buildRandomTempFilePath`, `sanitizeTempFileName` | [temp.md](temp.md) | One-file temp primitive; prefer `tempWorkspace` from `@max/fs-safe/temp` for the stable surface. |
 | `writeSiblingTempFile`, `writeViaSiblingTempPath`, `WriteSiblingTempFileOptions`, `WriteSiblingTempFileResult` | – | Callback-produced file staging: verified sibling publication or private-workspace copy through a root. |
 
 ### Permissions
@@ -271,7 +271,7 @@ atomic replacement, use [`Root.write()`](writing.md).
 
 ## Stability
 
-Items in this surface can change shape between minor versions if a higher-level primitive needs them to. Pin to a minor version if you depend on a specific helper, or open an issue at the [GitHub repo](https://github.com/aurotrone/fs-safe) and we will discuss promoting it to a focused subpath.
+Items in this surface can change shape between minor versions if a higher-level primitive needs them to. Pin to a minor version if you depend on a specific helper, or open an issue at the [GitHub repo](https://github.com/max/fs-safe) and we will discuss promoting it to a focused subpath.
 
 ## Related pages
 

@@ -32,4 +32,4 @@ scenario:
       - --artifact-base
       - ${outputDir}
       - --tarball-env
-      - AUROTRONE_QA_RELEASE_CANDIDATE_TARBALL
+      - MAX_QA_RELEASE_CANDIDATE_TARBALL

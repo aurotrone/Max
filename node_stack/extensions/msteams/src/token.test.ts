@@ -2,12 +2,12 @@ import { generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MSTeamsConfig } from "../runtime-api.js";
 import * as delegatedState from "./delegated-state.js";
@@ -29,10 +29,10 @@ vi.mock("./oauth.token.js", () => ({
   refreshMSTeamsDelegatedTokens: oauthTokenMocks.refreshMSTeamsDelegatedTokens,
 }));
 
-vi.mock("aurotrone/plugin-sdk/secret-input", async (importOriginal) => {
-  const { normalizeOptionalString } = await import("aurotrone/plugin-sdk/string-coerce-runtime");
+vi.mock("max/plugin-sdk/secret-input", async (importOriginal) => {
+  const { normalizeOptionalString } = await import("max/plugin-sdk/string-coerce-runtime");
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/secret-input")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/secret-input")>()),
     normalizeSecretInputString: normalizeOptionalString,
     normalizeResolvedSecretInputString: (opts: { value: unknown; path: string }) =>
       typeof opts.value === "string" && opts.value.trim() ? opts.value.trim() : undefined,
@@ -49,7 +49,7 @@ const ENV_KEYS = [
   "MSTEAMS_CERTIFICATE_THUMBPRINT",
   "MSTEAMS_USE_MANAGED_IDENTITY",
   "MSTEAMS_MANAGED_IDENTITY_CLIENT_ID",
-  "AUROTRONE_STATE_DIR",
+  "MAX_STATE_DIR",
 ] as const;
 
 beforeEach(() => {
@@ -221,17 +221,17 @@ describe("resolveDelegatedAccessToken", () => {
   let stateDir: string | undefined;
 
   beforeEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     setMSTeamsRuntime(msteamsRuntimeStub);
-    stateDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-msteams-token-"));
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    stateDir = mkdtempSync(path.join(os.tmpdir(), "max-msteams-token-"));
+    process.env.MAX_STATE_DIR = stateDir;
     oauthTokenMocks.refreshMSTeamsDelegatedTokens.mockReset();
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     if (stateDir) {
       rmSync(stateDir, { recursive: true, force: true });
@@ -283,7 +283,7 @@ describe("resolveDelegatedAccessToken", () => {
     oauthTokenMocks.refreshMSTeamsDelegatedTokens.mockResolvedValueOnce(refreshed);
     const params = { ...tokenParams, clientId: "support-client", accountId: "support" };
     expect(await resolveDelegatedAccessToken(params)).toBe("support-refreshed");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     expect((await delegatedState.loadMSTeamsDelegatedTokens("support"))?.accessToken).toBe(
       "support-refreshed",
@@ -296,7 +296,7 @@ describe("resolveDelegatedAccessToken", () => {
       "default-access",
     );
     expect(await delegatedState.loadMSTeamsDelegatedTokens("finance")).toBeUndefined();
-    expect(existsSync(path.join(stateDir!, "state", "aurotrone.sqlite"))).toBe(true);
+    expect(existsSync(path.join(stateDir!, "state", "max.sqlite"))).toBe(true);
     expect(existsSync(path.join(stateDir!, "msteams-delegated.json"))).toBe(false);
   });
 
@@ -346,7 +346,7 @@ describe("resolveDelegatedAccessToken", () => {
       await result;
     }
     expect(await result).toBe(failWrite ? undefined : refreshed.accessToken);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     expect((await delegatedState.loadMSTeamsDelegatedTokens())?.accessToken).toBe(
       failWrite ? delegatedTokens.accessToken : refreshed.accessToken,

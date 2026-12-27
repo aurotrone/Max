@@ -1,4 +1,4 @@
-import type { SkillsFileGetResult } from "@aurotrone/gateway-protocol";
+import type { SkillsFileGetResult } from "@max/gateway-protocol";
 import { render, spread } from "@solidjs/web";
 import { createEffect, createMemo, Errored, lazy, Loading, onSettled, Show } from "solid-js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";

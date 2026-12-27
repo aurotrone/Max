@@ -9,7 +9,7 @@ import {
 } from "../config/config.js";
 import { containsConfigIncludeDirective } from "../config/io.read-helpers.js";
 import { createMergePatch, applyMergePatch } from "../config/merge-patch.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { readHookInstalls } from "../hooks/installs.js";
 import { updateNpmInstalledHookPacks } from "../hooks/update.js";
@@ -141,7 +141,7 @@ function mayMutatePluginInstallRecord(
 }
 
 function pluginConfigReferencesId(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   record?: PluginInstallRecord,
 ) {
@@ -160,7 +160,7 @@ function pluginConfigReferencesId(
 
 function shouldPreserveEmptyPlugins(params: {
   parsed: unknown;
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
 }): boolean {
   const plugins = params.sourceConfig.plugins;
   const parsedPlugins =
@@ -361,7 +361,7 @@ async function runPluginUpdateCommandUnlocked(
   );
   if (unmatchedId !== undefined) {
     defaultRuntime.error(
-      `No tracked plugin or hook pack found for "${terminalText`${unmatchedId}`}". Run "${formatCliCommand("aurotrone plugins list")}" or "${formatCliCommand("aurotrone hooks list")}" to inspect installed packages.`,
+      `No tracked plugin or hook pack found for "${terminalText`${unmatchedId}`}". Run "${formatCliCommand("max plugins list")}" or "${formatCliCommand("max hooks list")}" to inspect installed packages.`,
     );
     return 1;
   }
@@ -602,7 +602,7 @@ async function runPluginUpdateCommandUnlocked(
       const sourceShapedUpdateConfig = applyMergePatch(
         sourceCfgWithPluginInstallRecords,
         createMergePatch(cfgWithPluginInstallRecords, hookResult.config),
-      ) as AurotroneConfig;
+      ) as MaxConfig;
       let nextConfig = withoutPluginInstallRecords(sourceShapedUpdateConfig, {
         preserveEmptyPlugins: shouldPreserveEmptyPlugins({
           parsed: sourceSnapshot?.snapshot.parsed,
@@ -684,7 +684,7 @@ async function runPluginUpdateCommandUnlocked(
         logger.warn(migration.activationWarning);
       }
       await settlePluginInstallTransactions(deferredInstallTransactions, "commit").catch(() =>
-        logger.warn("Plugin update committed, but cleanup failed. Run aurotrone plugins doctor."),
+        logger.warn("Plugin update committed, but cleanup failed. Run max plugins doctor."),
       );
       if (pluginResult.changed) {
         await refreshPluginRegistryAfterConfigMutation({
@@ -703,7 +703,7 @@ async function runPluginUpdateCommandUnlocked(
     if (getRetainedPluginInstallPublication(error)) {
       packageUpdatePersisted = true;
       await settlePluginInstallTransactions(deferredInstallTransactions, "commit").catch(() =>
-        logger.warn("Plugin update was retained, but cleanup failed. Run aurotrone plugins doctor."),
+        logger.warn("Plugin update was retained, but cleanup failed. Run max plugins doctor."),
       );
     }
     throw error;

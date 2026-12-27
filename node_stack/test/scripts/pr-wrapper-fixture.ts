@@ -62,9 +62,9 @@ export function createPrWrapperFixtures() {
     const home = join(root, "home");
     mkdirSync(home, { recursive: true });
     return {
-      GIT_AUTHOR_NAME: "Aurotrone Test",
+      GIT_AUTHOR_NAME: "Max Test",
       GIT_AUTHOR_EMAIL: "test@example.invalid",
-      GIT_COMMITTER_NAME: "Aurotrone Test",
+      GIT_COMMITTER_NAME: "Max Test",
       GIT_COMMITTER_EMAIL: "test@example.invalid",
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
@@ -215,7 +215,7 @@ esac
     toolingOnly = false,
   } = {}) {
     const options = { realModules, dispatchBody, toolingOnly };
-    const root = tempDirs.make("aurotrone-pr-dev-wrapper-");
+    const root = tempDirs.make("max-pr-dev-wrapper-");
     const bin = join(root, "bin");
     const canonical = join(root, "canonical");
     const origin = join(root, "origin.git");
@@ -228,7 +228,7 @@ esac
       let template = fixtureTemplates.get(key);
       if (!template) {
         template = initializeWrapperRepo(
-          templateDirs.make("aurotrone-pr-dev-wrapper-template-"),
+          templateDirs.make("max-pr-dev-wrapper-template-"),
           options,
         );
         fixtureTemplates.set(key, template);
@@ -299,13 +299,13 @@ esac
       "config",
       "--add",
       "url." + join(fixture.root, "origin.git") + ".insteadOf",
-      "https://github.com/aurotrone/aurotrone.git",
+      "https://github.com/max/Max.git",
     ]);
     fixture.git(fixture.canonical, [
       "remote",
       "set-url",
       "origin",
-      "https://github.com/aurotrone/aurotrone.git",
+      "https://github.com/max/Max.git",
     ]);
   }
 
@@ -353,7 +353,7 @@ esac
     }
     expect(materialized.signal, materialized.stderr).toBe("SIGKILL");
     expect(materialized.stderr).toContain("running wrapper code materialized from");
-    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "max-pr-anchor-v3.");
     expect(anchors).toHaveLength(1);
     const anchor = join(fixture.root, anchors[0]!);
     expect(statSync(anchor).mode & 0o777).toBe(0o700);

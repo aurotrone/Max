@@ -36,7 +36,7 @@ write(3);
 
 const installRoot = path.join(home, "install");
 fs.mkdirSync(installRoot);
-fs.writeFileSync(path.join(installRoot, "package.json"), '{"name":"aurotrone","version":"0.0.0"}');
+fs.writeFileSync(path.join(installRoot, "package.json"), '{"name":"max","version":"0.0.0"}');
 assert.equal(
   await withUpdateCommandExecutor(randomUUID(), async (executor) => {
     await executor.enter(installRoot);

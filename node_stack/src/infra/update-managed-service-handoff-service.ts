@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { formatCliCommand } from "../cli/command-format.js";
 import { formatInstallationTargetCommand } from "../cli/installation-target-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
@@ -26,9 +26,9 @@ import {
 import type { ActiveManagedServiceUpdateHandoff } from "./update-managed-service-handoff-types.js";
 
 const SERVICE_IDENTITY_ENV_VARS = new Set<string>([
-  "AUROTRONE_LAUNCHD_LABEL",
-  "AUROTRONE_SYSTEMD_UNIT",
-  "AUROTRONE_WINDOWS_TASK_NAME",
+  "MAX_LAUNCHD_LABEL",
+  "MAX_SYSTEMD_UNIT",
+  "MAX_WINDOWS_TASK_NAME",
 ] as const);
 
 export function resolveManagedHandoffCommandEnv(
@@ -40,7 +40,7 @@ export function resolveManagedHandoffCommandEnv(
     ...serviceEnv,
     ...installationTargetEnv(resolveInstallationTarget(serviceEnv)),
     [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath,
-    AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+    MAX_UPDATE_RUN_HANDOFF: "1",
     ...(runId ? { [UPDATE_RUN_ID_ENV]: runId } : {}),
   };
   for (const key of SUPERVISOR_HINT_ENV_VARS) {
@@ -62,7 +62,7 @@ export async function admitManagedHandoffSupervisor(
   if (supervisor === "schtasks") {
     throw new UpdatePreMutationError(
       "managed-service-handoff-failed",
-      `This Gateway runs as a Windows Scheduled Task, and updates started from the Gateway (Control UI, chat, or automatic updates) cannot finish there yet: stopping the task also ends the updater, which would leave the task disabled and the Gateway stopped. Nothing was changed. Update from a PowerShell or Command Prompt window that you opened yourself, not one started by the Gateway: ${formatCliCommand("aurotrone update", env)}`,
+      `This Gateway runs as a Windows Scheduled Task, and updates started from the Gateway (Control UI, chat, or automatic updates) cannot finish there yet: stopping the task also ends the updater, which would leave the task disabled and the Gateway stopped. Nothing was changed. Update from a PowerShell or Command Prompt window that you opened yourself, not one started by the Gateway: ${formatCliCommand("max update", env)}`,
     );
   }
   return supervisor === "systemd" ? admitSystemdUpdate(root, env) : undefined;
@@ -85,8 +85,8 @@ export async function admitSystemdUpdate(
     await fs.access(installRoot, fs.constants.W_OK | fs.constants.X_OK);
   } catch (cause) {
     const { uid } = await fs.stat(installRoot);
-    const invocation = resolveAurotroneCliInvocation({
-      entryPath: path.join(installRoot, "aurotrone.mjs"),
+    const invocation = resolveMaxCliInvocation({
+      entryPath: path.join(installRoot, "max.mjs"),
       execArgv: [],
       args: ["update", "--yes", "--no-restart"],
     });
@@ -145,7 +145,7 @@ export function resolveGatewayServiceRecovery(
   }
   if (supervisor === "schtasks") {
     const taskName =
-      env.AUROTRONE_WINDOWS_TASK_NAME?.trim() || resolveGatewayWindowsTaskName(env.AUROTRONE_PROFILE);
+      env.MAX_WINDOWS_TASK_NAME?.trim() || resolveGatewayWindowsTaskName(env.MAX_PROFILE);
     return { kind: "schtasks", taskName };
   }
   return undefined;

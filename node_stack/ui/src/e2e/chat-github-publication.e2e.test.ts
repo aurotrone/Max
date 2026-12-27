@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { SESSION_PULL_REQUESTS_SUBSCRIBE_METHOD } from "../../../src/gateway/control-ui-contract.js";
@@ -124,7 +124,7 @@ suite.define(() => {
           "sessions.github.status": { result, confirmation: null },
         },
       },
-      "aurotrone/publication-progress",
+      "max/publication-progress",
       width,
     );
     const mobile = width === 390;
@@ -291,7 +291,7 @@ suite.define(() => {
     });
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
     await showPublicationBranch(gateway);
-    const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+    const panes = page.locator("max-chat-pane.chat-split-view__pane");
     await expect.poll(() => panes.count()).toBe(2);
     const first = panes.nth(0);
     const second = panes.nth(1);

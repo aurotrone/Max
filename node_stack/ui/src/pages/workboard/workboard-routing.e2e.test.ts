@@ -47,14 +47,14 @@ function installWorkboard(
 }
 
 function boardEntry(page: Page) {
-  return page.locator("aurotrone-app-sidebar .sidebar-pages__entry").filter({
+  return page.locator("max-app-sidebar .sidebar-pages__entry").filter({
     has: page.locator('[data-sidebar-entry="plugin:workboard/board-ops"]'),
   });
 }
 
 function pinnedBoard(page: Page) {
   return page.locator(
-    'aurotrone-app-sidebar .sidebar-rail [data-sidebar-entry="plugin:workboard/board-ops"] a',
+    'max-app-sidebar .sidebar-rail [data-sidebar-entry="plugin:workboard/board-ops"] a',
   );
 }
 
@@ -107,7 +107,7 @@ suite.define(() => {
               reject(request.error ?? new Error("Sidebar snapshot read failed")),
             );
           });
-        const db = await result(indexedDB.open("aurotrone-chat-snapshots"));
+        const db = await result(indexedDB.open("max-chat-snapshots"));
         try {
           const rows: { model: { entries: string[] } }[] = await result(
             db.transaction("sidebarSnapshots").objectStore("sidebarSnapshots").getAll(),
@@ -119,7 +119,7 @@ suite.define(() => {
       };
       await expect.poll(() => page.evaluate(hasSavedOperationsPin)).toBe(true);
       await page.waitForFunction(() =>
-        Object.keys(localStorage).some((key) => key.startsWith("aurotrone.control.bootRecord.v1:")),
+        Object.keys(localStorage).some((key) => key.startsWith("max.control.bootRecord.v1:")),
       );
       const next = await page.context().newPage();
       const gateway = await installWorkboard(next, { ...scenario, heldMethods: ["connect"] });
@@ -131,7 +131,7 @@ suite.define(() => {
         )
         .waitFor();
       expect(await links(next)).toEqual(live);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await next.screenshot({
           path: suite.artifactDir + "/cached-boards.png",
           clip: { x: 0, y: 0, width: 580, height: 500 },
@@ -217,7 +217,7 @@ suite.define(() => {
       await installWorkboard(page);
       await page.goto(suite.server.baseUrl + "workboard/ops?agent=main");
       await page.locator(".workboard-page-title", { hasText: "Operations" }).waitFor();
-      const glyph = page.locator(".workboard-board-glyph--header aurotrone-appearance-glyph");
+      const glyph = page.locator(".workboard-board-glyph--header max-appearance-glyph");
       await expect.poll(() => glyph.textContent()).toContain("⚙");
       await expect
         .poll(() => glyph.evaluate((element) => getComputedStyle(element).color))
@@ -251,7 +251,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}workboard`);
       await gateway.waitForRequest("agents.list");
 
-      const agentScope = page.locator(".workboard-agent-filter aurotrone-agent-select");
+      const agentScope = page.locator(".workboard-agent-filter max-agent-select");
       await agentScope.locator(".agent-select__trigger").click();
       const agentOptions = agentScope.locator(".agent-select__option[data-agent-option]");
       await expectFocus(agentScope.getByRole("listbox"));
@@ -275,7 +275,7 @@ suite.define(() => {
       await page.getByRole("button", { name: /New card/u }).click();
 
       const createForm = page.locator(".workboard-draft");
-      const draftAgent = createForm.locator(".workboard-agent-select aurotrone-agent-select");
+      const draftAgent = createForm.locator(".workboard-agent-select max-agent-select");
       await expect.poll(() => agentValue(draftAgent)).toBe("writer");
       await createForm.getByLabel("Title").fill(createdCard.title);
       await createForm.getByRole("button", { name: /^Create$/u }).click();
@@ -351,7 +351,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       await gateway.waitForRequest("config.get");
       await button(sidebar, "Pages").click();
       const pages = sidebar.locator(".sidebar-pages");

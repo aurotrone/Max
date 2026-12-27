@@ -40,7 +40,7 @@ describe.skipIf(process.platform === "win32")("systemd boot evidence", () => {
     "treats %s as affirmative absence only when known not booted",
     async (scenario) => {
       vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-      const home = dirs.make("aurotrone-systemd-boot-");
+      const home = dirs.make("max-systemd-boot-");
       const file = path.join(home, "marker");
       await fs.writeFile(file, "not a directory");
       const link = path.join(home, "link");
@@ -79,7 +79,7 @@ describe.skipIf(process.platform === "win32")("systemd process availability", ()
   let env: GatewayServiceEnv;
   beforeEach(async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    dir = dirs.make("aurotrone-systemctl-");
+    dir = dirs.make("max-systemctl-");
     const address = `unix:path=${path.join(dir, "bus")}`;
     env = { HOME: dir, PATH: dir, XDG_RUNTIME_DIR: dir, DBUS_SESSION_BUS_ADDRESS: address };
     await commandFixture(
@@ -135,8 +135,8 @@ esac`,
     await commandFixture("systemctl", script);
     const result =
       scope === "user"
-        ? await execSystemctlUser(env, [probe, "aurotrone-gateway.service"], 5000)
-        : await execSystemctl([probe, "aurotrone-gateway.service"], env, 5000);
+        ? await execSystemctlUser(env, [probe, "max-gateway.service"], 5000)
+        : await execSystemctl([probe, "max-gateway.service"], env, 5000);
     const error = systemdInspectionError(result, "inspection failed");
     expect(error.message).toContain(
       `systemctl --${scope} ${probe}: exit 7; Failed to connect to user bus`,
@@ -234,11 +234,11 @@ esac`,
     }
   });
 
-  describe.each(["aurotrone", "aurotrone"])("%s cleanup", (prefix) => {
+  describe.each(["max", "max"])("%s cleanup", (prefix) => {
     const unitName = `${prefix}-gateway.service`;
     it.each(["failure", "success", "missing"])("cleanup %s", async (mode) => {
       const disableFails = mode === "failure";
-      env = { ...env, AUROTRONE_SYSTEMD_UNIT: unitName };
+      env = { ...env, MAX_SYSTEMD_UNIT: unitName };
       const definition = "[Unit]\nDescription=Gateway cleanup fixture\n";
       const unitPath = await writeUnit(unitName, definition);
       const backup = "[Unit]\nDescription=Previous Gateway\n";
@@ -282,23 +282,23 @@ esac`,
   });
 
   it.each([false, true])("requires matching profile discovery: %s", async (matches) => {
-    env = { ...env, AUROTRONE_PROFILE: "lisa" };
-    const unitName = "aurotrone-lisa.service";
+    env = { ...env, MAX_PROFILE: "lisa" };
+    const unitName = "max-lisa.service";
     const definition =
-      "[Unit]\nDescription=Aurotrone Gateway (profile: lisa)\n[Service]\nExecStart=/usr/bin/aurotrone gateway\n";
+      "[Unit]\nDescription=Max Gateway (profile: lisa)\n[Service]\nExecStart=/usr/bin/max gateway\n";
     const unitPath = await writeUnit(unitName, definition);
     await fs.writeFile(`${unitPath}.bak`, "[Unit]\nDescription=Previous gateway\n");
     if (matches) {
       await cleanupCommand("exit 0");
     }
     const { stdout, output } = captureOutput();
-    const name = matches ? unitName : "aurotrone-gateway-lisa.service";
+    const name = matches ? unitName : "max-gateway-lisa.service";
     const unitFile = path.join(path.dirname(unitPath), name);
     const target = { scope: "user" as const, unitName: name, unitPath: unitFile };
     const removal = uninstallUser({ env, stdout, target });
     if (!matches) {
       await expect(removal).rejects.toThrow(
-        /aurotrone-gateway-lisa\.service changed to aurotrone-lisa\.service/,
+        /max-gateway-lisa\.service changed to max-lisa\.service/,
       );
       await fs.access(unitPath);
       return;
@@ -306,7 +306,7 @@ esac`,
     expect(await removal).toMatchObject({ unitName, unitPath, removed: true, disabled: true });
     await absent(unitPath);
     await absent(`${unitPath}.bak`);
-    expect(await calls()).toContain("--user disable --now aurotrone-lisa.service");
+    expect(await calls()).toContain("--user disable --now max-lisa.service");
     expect(output()).toContain("Removed");
   });
 });

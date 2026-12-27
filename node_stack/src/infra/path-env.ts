@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { isGatewayServiceEnv } from "../daemon/constants.js";
 import { macosAppCliDispatch } from "../daemon/macos-app-cli.js";
 import { appCliSearchDirs, pendingCliExclusions } from "../daemon/service-path-policy.js";
@@ -14,7 +14,7 @@ import { resolveBrewPathDirs } from "./brew.js";
 import { isTruthyEnvValue } from "./env.js";
 import { resolveExecutableFromPathEnv } from "./executable-path.js";
 import { readInstallOwnerSync } from "./install-owner.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 import { canAccessSync, realpathExistingAncestorSync } from "./path-existence.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
 import { registerProcessExitCleanup } from "./process-exit-cleanup.js";
@@ -23,8 +23,8 @@ import { tryProcessCwd } from "./safe-cwd.js";
 export function resolveDefaultNpmInstallPrefix(): string {
   const stateDir =
     process.platform !== "win32" && process.getuid?.() === 0
-      ? "/var/lib/aurotrone"
-      : path.join(os.homedir(), ".aurotrone");
+      ? "/var/lib/max"
+      : path.join(os.homedir(), ".max");
   return path.join(stateDir, "tools", "node", "npm");
 }
 
@@ -105,7 +105,7 @@ function isolateGatewayCli(
     const dirs = [...existingPathParts].map(anchor);
     const excluded = pendingCliExclusions(bootstrap);
     const search = appCliSearchDirs(dirs, excluded);
-    const cli = resolveExecutableFromPathEnv("aurotrone", search, process.env, { useCache: false });
+    const cli = resolveExecutableFromPathEnv("max", search, process.env, { useCache: false });
     if (!cli && !excluded.size) {
       return undefined;
     }
@@ -116,8 +116,8 @@ function isolateGatewayCli(
     if (!path.isAbsolute(tmp) || tmp.includes(path.delimiter)) {
       throw new Error("The temporary directory cannot be used on PATH.");
     }
-    const directory = fs.mkdtempSync(path.join(tmp, "aurotrone-cli-"));
-    const shim = path.join(directory, "aurotrone");
+    const directory = fs.mkdtempSync(path.join(tmp, "max-cli-"));
+    const shim = path.join(directory, "max");
     const fallback = path.join(directory, "fallback");
     registerProcessExitCleanup(() => {
       fs.chmodSync(directory, 0o700);
@@ -125,7 +125,7 @@ function isolateGatewayCli(
     });
     if (excluded.size) {
       fs.mkdirSync(fallback, { mode: 0o700 });
-      fs.symlinkSync(shim, path.join(fallback, "aurotrone"));
+      fs.symlinkSync(shim, path.join(fallback, "max"));
     }
     const relative = [...existingPathParts].filter((dir) => !path.isAbsolute(dir));
     const anchorSaved = relative.length
@@ -138,7 +138,7 @@ function isolateGatewayCli(
     const script = `#!/bin/sh
 selected=${shellEscape(cli ?? "")}
 cli=$selected
-if [ "$0" = ${shellEscape(path.join(fallback, "aurotrone"))} ] || [ ! -f "$cli" ] || [ ! -x "$cli" ]; then
+if [ "$0" = ${shellEscape(path.join(fallback, "max"))} ] || [ ! -f "$cli" ] || [ ! -x "$cli" ]; then
   search=$PATH:
   cli=
   while [ -n "$search" ]; do
@@ -146,7 +146,7 @@ if [ "$0" = ${shellEscape(path.join(fallback, "aurotrone"))} ] || [ ! -f "$cli" 
     search=\${search#*:}
     [ -n "$dir" ] || continue
     ${anchorSaved}
-    candidate="$dir/aurotrone"
+    candidate="$dir/max"
     [ -f "$candidate" ] && [ -x "$candidate" ] || continue
     [ "$candidate" -ef "$0" ] && continue
     [ "$candidate" -ef "$selected" ] && continue
@@ -172,7 +172,7 @@ exec "$cli" "$@"
     return directory;
   } catch (error) {
     process.emitWarning(
-      `Could not start the app's CLI launcher. Plugins will look for aurotrone on the normal PATH. If a command fails, reopen Aurotrone.app and retry. ${String(error)}`,
+      `Could not start the app's CLI launcher. Plugins will look for max on the normal PATH. If a command fails, reopen Max.app and retry. ${String(error)}`,
     );
     return undefined;
   }
@@ -195,13 +195,13 @@ function candidateBinDirs(existingPathParts: ReadonlySet<string>): {
     prepend.push(execDir);
   }
 
-  if (canAccessSync(path.join(execDir, "aurotrone"), fs.constants.X_OK)) {
+  if (canAccessSync(path.join(execDir, "max"), fs.constants.X_OK)) {
     prepend.push(execDir);
   }
 
-  if (isTruthyEnvValue(process.env.AUROTRONE_ALLOW_PROJECT_LOCAL_BIN) && cwd) {
+  if (isTruthyEnvValue(process.env.MAX_ALLOW_PROJECT_LOCAL_BIN) && cwd) {
     const localBinDir = path.join(cwd, "node_modules", ".bin");
-    if (canAccessSync(path.join(localBinDir, "aurotrone"), fs.constants.X_OK)) {
+    if (canAccessSync(path.join(localBinDir, "max"), fs.constants.X_OK)) {
       append.push(localBinDir);
     }
   }
@@ -277,16 +277,16 @@ function candidateBinDirs(existingPathParts: ReadonlySet<string>): {
   };
 }
 
-export function ensureAurotroneCliOnPath() {
-  const bootstrap = process.env.AUROTRONE_PATH_BOOTSTRAPPED;
+export function ensureMaxCliOnPath() {
+  const bootstrap = process.env.MAX_PATH_BOOTSTRAPPED;
   if (isTruthyEnvValue(bootstrap)) {
     return;
   }
-  process.env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
+  process.env.MAX_PATH_BOOTSTRAPPED = "1";
 
   const root =
     process.platform === "darwin" && isGatewayServiceEnv(process.env)
-      ? resolveAurotronePackageRootSync({ argv1: process.argv[1] })
+      ? resolveMaxPackageRootSync({ argv1: process.argv[1] })
       : null;
   const appRoot = readInstallOwnerSync(root)?.owner === "macos-app" ? root : null;
   const existing = (process.env.PATH ?? "").split(path.delimiter);

@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { traceDoctorMaintenancePending } from "../commands/doctor-maintenance-pending.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import {
   createDoctorHealthFlowContext,
@@ -117,7 +117,7 @@ describe("health-check contributions derive pending work from their repairs", ()
   });
 
   it("counts a failing detect as undecidable work", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
     const lines: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation((chunk: string | Uint8Array) => {
       lines.push(String(chunk));
@@ -207,7 +207,7 @@ describe("config writer contributions", () => {
     listDirectoryTreeStrictSync(dir).map((entry) => entry.relativePath);
 
   it("decide from the write their runner would make", async () => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       const initial = contribution("doctor:write-config-migrations");
       const final = contribution("doctor:write-config");
       const cfg = { gateway: { mode: "local" as const } };

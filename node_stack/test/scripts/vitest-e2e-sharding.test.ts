@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function testFiles(sizes: number[]): TestSpecification[] {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-sharding-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "max-sharding-")));
   directories.push(directory);
   return sizes.map((bytes, index) => {
     const moduleId = path.join(directory, `${index}.e2e.test.ts`);
@@ -135,9 +135,9 @@ it("moves only selected serial UI fixtures into the existing FRV overflow slot",
     Promise.all(
       [1, 2, 3, 4].map((index) => uiSequencer(undefined, { count: 4, index }).shard(files)),
     );
-  vi.stubEnv("AUROTRONE_FRV_UI_E2E_OVERFLOW", undefined);
+  vi.stubEnv("MAX_FRV_UI_E2E_OVERFLOW", undefined);
   const stock = await fourShards();
-  vi.stubEnv("AUROTRONE_FRV_UI_E2E_OVERFLOW", "1");
+  vi.stubEnv("MAX_FRV_UI_E2E_OVERFLOW", "1");
   const moved = await uiSequencer(undefined, { count: 5, index: 5 }).shard(files);
   expect(moved).toHaveLength(2);
   expect(moved.every((file) => file.project.config.sequence.groupOrder === 1)).toBe(true);
@@ -149,7 +149,7 @@ it("moves only selected serial UI fixtures into the existing FRV overflow slot",
 });
 
 it("keeps the UI worker borrowers together without changing discovered or selected files", async () => {
-  const discovered = discoverUiSpecs({ AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "1" });
+  const discovered = discoverUiSpecs({ MAX_UI_E2E_SKIP_REAL_GATEWAY: "1" });
   const borrowerPaths = new Set(
     [
       "guest-person-identities",

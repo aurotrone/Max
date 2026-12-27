@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   activateSecretsRuntimeSnapshot,
   clearSecretsRuntimeSnapshot,
@@ -38,7 +38,7 @@ function observeSource(state: GenerationState, client: AuthClient) {
 function proxyConfig(
   policy: Partial<GatewayTrustedProxyConfig> = {},
   trustedProxies = ["192.0.2.1"],
-): AurotroneConfig {
+): MaxConfig {
   const trustedProxy = {
     userHeader: "x-forwarded-user",
     allowUsers: ["retained@example.test", "removed@example.test"],
@@ -47,14 +47,14 @@ function proxyConfig(
   return { gateway: { trustedProxies, auth: { mode: "trusted-proxy", trustedProxy } } };
 }
 
-function sharedGeneration(config: AurotroneConfig) {
+function sharedGeneration(config: MaxConfig) {
   return resolveSharedGatewaySessionGeneration(
     resolveGatewayAuthForConfig({ config }),
     config.gateway?.trustedProxies,
   );
 }
 
-function proxyClient(config: AurotroneConfig, identity = "retained@example.test"): AuthClient {
+function proxyClient(config: MaxConfig, identity = "retained@example.test"): AuthClient {
   const authPolicy = captureGatewayAuthPolicy(config, {
     role: "operator",
     authMethod: "trusted-proxy",
@@ -75,9 +75,9 @@ function claimGeneration(state: GenerationState, generation: string | undefined)
 function writeGeneration(
   state: GenerationState,
   generation: string | undefined,
-  nextConfig: AurotroneConfig = { gateway: { reload: { mode: "off" } } },
+  nextConfig: MaxConfig = { gateway: { reload: { mode: "off" } } },
   clients: AuthClient[] = [],
-  previous?: AurotroneConfig,
+  previous?: MaxConfig,
 ) {
   enforceSharedGatewaySessionGenerationForConfigWrite({
     state,

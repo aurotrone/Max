@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildConfigSchemaCore } from "./schema.js";
 import { validateConfigObjectRaw } from "./validation-core.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 
 const familyEngines = (engines: string[]) =>
   Object.fromEntries(
@@ -13,18 +13,18 @@ const familyEngines = (engines: string[]) =>
 
 describe("database config", () => {
   it.each([
-    { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
+    { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
     { source: "file", provider: "database", id: "/dsn" },
     { source: "exec", provider: "database", id: "dsn" },
   ])("accepts a bootstrap connection from $source", (connection) => {
     const database = { engine: "postgres", postgres: { connection } };
-    expect(AurotroneSchema.parse({ database }).database).toEqual(database);
+    expect(MaxSchema.parse({ database }).database).toEqual(database);
   });
 
   it.each(["sqlite", "postgres"])(
     "reports a store-backed DSN for Doctor with %s selected",
     (engine) => {
-      const connection = { source: "store", provider: "default", id: "AUROTRONE_DATABASE_DSN" };
+      const connection = { source: "store", provider: "default", id: "MAX_DATABASE_DSN" };
       const result = validateConfigObjectRaw({ database: { engine, postgres: { connection } } });
       expect(result).toMatchObject({
         ok: false,
@@ -39,7 +39,7 @@ describe("database config", () => {
   );
 
   it("accepts an optional engine and a sensitive SecretRef connection", () => {
-    expect(AurotroneSchema.parse({}).database).toBeUndefined();
+    expect(MaxSchema.parse({}).database).toBeUndefined();
     const database = {
       engine: "postgres",
       postgres: {
@@ -47,18 +47,18 @@ describe("database config", () => {
         schemaPrefix: "test_prefix",
       },
     };
-    expect(AurotroneSchema.parse({ database }).database).toEqual(database);
+    expect(MaxSchema.parse({ database }).database).toEqual(database);
     const hints = buildConfigSchemaCore().uiHints;
     expect(hints["database.postgres.connection"]?.sensitive).toBe(true);
     expect(hints.database?.label).toBe("Database");
-    expect(hints.database?.docsUrl).toBe("https://docs.aurotrone.ai/gateway/postgresql");
+    expect(hints.database?.docsUrl).toBe("https://docs.max.ai/gateway/postgresql");
   });
 
   it.each([
     {},
     { engine: "sqlite" },
     { engine: "postgres" },
-    { engine: "postgres", postgres: { schemaPrefix: "pgaurotrone" } },
+    { engine: "postgres", postgres: { schemaPrefix: "pgmax" } },
     { families: familyEngines(Array.from({ length: 5 }, () => "postgres")) },
     { families: {} },
     {
@@ -79,10 +79,10 @@ describe("database config", () => {
       families: familyEngines(Array.from({ length: 5 }, () => "postgres")),
     },
   ])("preserves optional database config %j for runtime admission", (database) => {
-    expect(AurotroneSchema.parse({ database }).database).toEqual(database);
+    expect(MaxSchema.parse({ database }).database).toEqual(database);
   });
 
-  it.each(["pg", "pg_aurotrone"])("reports reserved PostgreSQL schema prefix %s", (schemaPrefix) => {
+  it.each(["pg", "pg_max"])("reports reserved PostgreSQL schema prefix %s", (schemaPrefix) => {
     const result = validateConfigObjectRaw({
       database: { engine: "postgres", postgres: { schemaPrefix } },
     });
@@ -125,6 +125,6 @@ describe("database config", () => {
       families: familyEngines(["postgres", "sqlite", "postgres", "postgres", "postgres"]),
     },
   ])("rejects invalid database config %j", (database) => {
-    expect(AurotroneSchema.safeParse({ database }).success).toBe(false);
+    expect(MaxSchema.safeParse({ database }).success).toBe(false);
   });
 });

@@ -19,7 +19,7 @@ Gateway's SQLite state database:
   reject pending requests.
 
 The former standalone node pairing store (`nodes/paired.json` with a per-node
-token, retired from the connect path in January 2026) is gone: `aurotrone doctor --fix`
+token, retired from the connect path in January 2026) is gone: `max doctor --fix`
 folds remaining rows into the device records and archives the
 legacy files with a `.migrated` suffix. Legacy TCP bridge support has been
 removed.
@@ -84,7 +84,7 @@ In the Control UI Devices page, open the pairing dialog, choose **Node host**,
 and copy the generated command to the device:
 
 ```bash
-aurotrone node run --pair "oc-pair://<setup-code>"
+max node run --pair "oc-pair://<setup-code>"
 ```
 
 The setup link carries the Gateway endpoint, a short-lived single-use bootstrap
@@ -105,9 +105,9 @@ Gateway command policy and [node-local exec approvals](/tools/exec-approvals)
 remain separate gates. Local exec approvals default to `full` with `ask: "off"`;
 configure them before using a link if that access is too broad.
 
-## Aurotrone ID nodes (Labs)
+## Max ID nodes (Labs)
 
-An owner-approved Aurotrone ID node invitation replaces the initial manual device
+An owner-approved Max ID node invitation replaces the initial manual device
 pairing and command-surface approval. The owner must compare the full code (eight characters for v2, six digits for v1)
 and explicitly approve the signed redemption, which includes the node's
 self-reported name, platform, commands, and capabilities.
@@ -121,29 +121,29 @@ approval. Additional commands, capabilities, or newly granted OS permissions use
 the normal `node.pair` approval flow. Gateway command policy, node-local execution
 approvals, and OS permissions still apply.
 
-The approval records `approvedVia: "aurotrone-id-node"` and its tunnel-key
-provenance. Removing the pairing with `aurotrone nodes remove` keeps subsequent
+The approval records `approvedVia: "max-id-node"` and its tunnel-key
+provenance. Removing the pairing with `max nodes remove` keeps subsequent
 pairing requests for that key manual, including after a Gateway restart. It does
 not silently repeat the invitation's one-time approval. A second device using the
 same key also needs manual approval.
 
-Removing or revoking the node's Aurotrone ID key ends its listing. If the owner
+Removing or revoking the node's Max ID key ends its listing. If the owner
 later approves the same key again with a new invitation, the new listing pairs
 automatically once more. Approving another invitation for a key that is still
 listed keeps the existing listing and does not repeat automatic pairing.
 
-Removing or revoking the node's Aurotrone ID key disconnects it, invalidates its
+Removing or revoking the node's Max ID key disconnects it, invalidates its
 tunnel-bound device tokens, and removes node-role pairings and approved surfaces
 associated with that key. Unrelated device roles remain intact. Synthetic tunnel
 addresses are never evidence for trusted-CIDR or SSH-verified auto-approval.
 
-For connection setup, see [Aurotrone ID nodes](/gateway/remote#aurotrone-id-nodes-labs).
+For connection setup, see [Max ID nodes](/gateway/remote#max-id-nodes-labs).
 
 ### Gateway API for owner clients
 
-- Register the signed cap with `aurotroneId.authority`, action
+- Register the signed cap with `maxId.authority`, action
   `register_node_invite`, using `{cap, proofKey}`; `proofKey` is base64url.
-  Owner tunnel clients can also use `POST /_aurotrone-id/v1/node-invites` with
+  Owner tunnel clients can also use `POST /_max-id/v1/node-invites` with
   `{cap, proof_key}`. The RPC response includes `discoveryUrl` (null when not
   configured) and `version` so the UI can build ready-to-paste commands locally.
   The secret-bearing join link stays in the browser and is never sent to this
@@ -152,12 +152,12 @@ For connection setup, see [Aurotrone ID nodes](/gateway/remote#aurotrone-id-node
 - Approve, remove, or deny through the same authority RPC's `submit` action,
   carrying an owner-signed `MembershipChange` (`add_node`, `remove_node`, or
   `deny_invite`). The Gateway verifies the signer, capability, and sequence.
-- Read `aurotroneId.people` for the owner-only `{link}` projection. `link.nodes`
+- Read `maxId.people` for the owner-only `{link}` projection. `link.nodes`
   lists admitted nodes; `link.nodeInvites` includes each pending description,
   `verificationCode`, `peerKey`, `requestedAt`, and `decideBy`. Proof keys are
   never returned. Tunnel membership uses the field names `nodes` and
   `node_invites`.
-- Refetch this view on the existing keyless `aurotroneId.people.changed` event.
+- Refetch this view on the existing keyless `maxId.people.changed` event.
   Receiving an event or opening the view must not submit an approval.
 
 ## CLI workflow (headless friendly)
@@ -165,8 +165,8 @@ For connection setup, see [Aurotrone ID nodes](/gateway/remote#aurotrone-id-node
 For manual device admission, first run on the Gateway:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <deviceRequestId>
+max devices list
+max devices approve <deviceRequestId>
 ```
 
 Headless node hosts keep reconnecting while device approval is pending, with
@@ -174,23 +174,23 @@ exponential backoff capped at 30 seconds. After approval, the next reconnect
 creates the separate command-surface request:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <nodeRequestId>
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
+max nodes pending
+max nodes approve <nodeRequestId>
+max nodes status
+max nodes describe --node <idOrNameOrIp>
 ```
 
 If an older client already reports that reconnect is paused, restart the
-installed node with `aurotrone node restart`, or stop and rerun its foreground
+installed node with `max node restart`, or stop and rerun its foreground
 command once.
 
 The device and node request IDs are distinct. To reject a surface request or
 manage an existing node instead:
 
 ```bash
-aurotrone nodes reject <nodeRequestId>
-aurotrone nodes remove --node <id|name|ip>
-aurotrone nodes rename --node <id|name|ip> --name "Living Room iPad"
+max nodes reject <nodeRequestId>
+max nodes remove --node <id|name|ip>
+max nodes rename --node <id|name|ip> --name "Living Room iPad"
 ```
 
 `nodes status` shows paired/connected nodes and their capabilities.
@@ -229,7 +229,7 @@ Notes:
   requests refresh the stored node metadata and the latest allowlisted
   declared command snapshot for operator visibility.
 - Requests for additional access use the device's approved name, including changes
-  made with `aurotrone nodes rename`. First-time requests use the reported name.
+  made with `max nodes rename`. First-time requests use the reported name.
 - Operator scope levels and approval-time checks are summarized in
   [Operator scopes](/gateway/operator-scopes).
 - `node.pair.approve` uses the pending request's declared commands to enforce
@@ -348,7 +348,7 @@ do not create approval churn.
 First-time `role: node` device pairing from a private/CGNAT address is
 auto-approved when the gateway can **prove machine ownership over SSH**: it
 connects back to the pairing host (`BatchMode`, `StrictHostKeyChecking=yes`),
-runs `aurotrone node identity --json` there, and approves only when the remote
+runs `max node identity --json` there, and approves only when the remote
 device id and public key match the pending request exactly. The key match is
 what makes this safe: reachability alone never approves, so NAT co-tenants,
 other users on a shared host, and LAN spoofing all fall through to the normal
@@ -359,7 +359,7 @@ Enabled by default. Requirements for it to fire:
 - The gateway process user (or `sshVerify.user`) can SSH to the node host
   non-interactively (keys/agent; Tailscale SSH works too), and the host key is
   already trusted.
-- `aurotrone` resolves on the remote `PATH` for non-interactive `sh -lc`.
+- `max` resolves on the remote `PATH` for non-interactive `sh -lc`.
 - The connecting IP is a direct (non-proxied, non-loopback) private, ULA,
   link-local, or CGNAT address, or matches `sshVerify.cidrs` when set.
 - Same eligibility floor as trusted-CIDR approval: fresh scopeless node
@@ -401,7 +401,7 @@ Harden or disable:
 
 ## Manual approval (macOS app)
 
-The macOS app shows node and device requests in one Aurotrone approval panel.
+The macOS app shows node and device requests in one Max approval panel.
 Each request keeps the name, platform, source address, and all requested access
 visible. System-command execution and device admin access are highlighted.
 Node requests that Gateway classifies as requiring administrator approval also
@@ -458,7 +458,7 @@ Security boundary:
 - Only a fresh `role: node` device pairing request with no requested scopes is
   eligible.
 - This approves the device only. Its first command surface still needs
-  `aurotrone nodes pending` and `aurotrone nodes approve <nodeRequestId>`.
+  `max nodes pending` and `max nodes approve <nodeRequestId>`.
 - Operator, browser, Control UI, and WebChat clients stay manual.
 - Role, scope, metadata, and public-key upgrades stay manual.
 - Same-host loopback trusted-proxy header paths are not eligible, because that
@@ -485,12 +485,12 @@ Boundaries:
 
 - Each browser profile and each macOS or Linux desktop install keeps its own
   pairing, even on a shared computer. If you stop using one, remove its pairing
-  with `aurotrone devices remove <deviceId>`.
+  with `max devices remove <deviceId>`.
 - Only records whose latest approval was same-host local (`silent`) are
   eligible, as trigger and as target. Trusted-CIDR and SSH-verified pairings
   cross hosts where display metadata is not a machine identity, so they are
   never removed automatically — use the Control UI cleanup or
-  `aurotrone nodes remove` for those.
+  `max nodes remove` for those.
 - Owner-approved and QR/setup-code (bootstrap) pairings are never removed
   automatically. Records approved before provenance existed stay protected,
   even after a later silent re-approval of the same device id.
@@ -508,7 +508,7 @@ alongside the native app's versioned macOS label without re-pairing. The pinned
 device family must still match.
 
 When an already-paired device reconnects with only non-sensitive metadata
-changes (for example display name or client platform hints), Aurotrone treats
+changes (for example display name or client platform hints), Max treats
 that as a `metadata-upgrade`. Trusted non-browser local reconnects, including
 same-host native app reconnects after OS version metadata changes, retain their
 existing silent refresh behavior even when
@@ -561,14 +561,14 @@ operator auth.
 ## Storage (local, private)
 
 Pairing state lives on the paired device records in the shared SQLite state
-database under the Gateway state directory (default `~/.aurotrone`):
+database under the Gateway state directory (default `~/.max`):
 
-- `~/.aurotrone/state/aurotrone.sqlite` (paired devices with device auth,
+- `~/.max/state/max.sqlite` (paired devices with device auth,
   approved node surfaces, pending surface requests, pending device pairing
   requests, and bootstrap tokens)
 
-If you override `AUROTRONE_STATE_DIR`, the database moves with it. Stop the Gateway
-and run `aurotrone doctor --fix` to import stores from older releases. Doctor leaves
+If you override `MAX_STATE_DIR`, the database moves with it. Stop the Gateway
+and run `max doctor --fix` to import stores from older releases. Doctor leaves
 `devices/*.json.migrated` and `nodes/*.json.migrated` archives behind. It imports
 device approvals before folding node capabilities; existing SQLite approvals
 take precedence. Normal Gateway startup reports pending legacy stores without
@@ -577,7 +577,7 @@ changing them.
 Security notes:
 
 - Device tokens are secrets; treat the state database as sensitive.
-- Rotating a device token uses `aurotrone devices rotate` /
+- Rotating a device token uses `max devices rotate` /
   `device.token.rotate`.
 
 ## Transport behavior

@@ -6,10 +6,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
 import { useDoctorHealthFixture } from "../flows/doctor-health.fixture.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as configFlow from "./doctor-config-flow.js";
 import { doctorCommand } from "./doctor.js";
 
@@ -49,14 +49,14 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 async function withDoctorStorage(run: (databasePath: string) => Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     mocks.emulateNativeInstall = false;
     vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation(
       actualConfigFlow.loadAndMaybeMigrateDoctorConfig,
     );
-    const database = openAurotroneStateDatabase({ env: state.env });
+    const database = openMaxStateDatabase({ env: state.env });
     await state.writeConfig({ plugins: { enabled: false } });
-    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    await closeMaxStateDatabaseByPathAsync(database.path);
     try {
       await run(database.path);
     } finally {

@@ -1,41 +1,41 @@
 ---
-summary: "Start local model servers on demand before Aurotrone model and embedding requests"
+summary: "Start local model servers on demand before Max model and embedding requests"
 read_when:
-  - You want Aurotrone to start a local model server only when its model or embedding provider is selected
+  - You want Max to start a local model server only when its model or embedding provider is selected
   - You run ds4, llmman, vLLM, llama.cpp, MLX, or another OpenAI-compatible local server
   - You need to control cold start, readiness, and idle shutdown for local providers
 title: "Local model services"
 ---
 
-`models.providers.<id>.localService` starts a provider-owned local model server on demand. When a model or embedding request selects that provider, Aurotrone checks the health endpoint, starts the process if it is down, waits for readiness, then sends the request. Use it to avoid keeping expensive local servers running all day.
+`models.providers.<id>.localService` starts a provider-owned local model server on demand. When a model or embedding request selects that provider, Max checks the health endpoint, starts the process if it is down, waits for readiness, then sends the request. Use it to avoid keeping expensive local servers running all day.
 
 ## How it works
 
 1. A model or embedding request resolves to a configured provider.
-2. If that provider has `localService`, Aurotrone checks `healthUrl`.
-3. On a successful check, Aurotrone uses the already-running server.
-4. On a failed check, Aurotrone reuses its live managed process if another request still holds a lease on that process and no startup or stop is in progress. Otherwise, it restarts an unhealthy managed process or spawns `command` with `args`.
-5. Aurotrone polls the health endpoint until `readyTimeoutMs` expires.
+2. If that provider has `localService`, Max checks `healthUrl`.
+3. On a successful check, Max uses the already-running server.
+4. On a failed check, Max reuses its live managed process if another request still holds a lease on that process and no startup or stop is in progress. Otherwise, it restarts an unhealthy managed process or spawns `command` with `args`.
+5. Max polls the health endpoint until `readyTimeoutMs` expires.
 6. The request goes through the normal model or embedding transport.
-7. If Aurotrone started the process and `idleStopMs` is set, it stops the process after the last in-flight request has been idle that long.
+7. If Max started the process and `idleStopMs` is set, it stops the process after the last in-flight request has been idle that long.
 
-Aurotrone does not install launchd, systemd, Docker, or any daemon for this. The server is a plain child process of whichever Aurotrone process first needed it.
+Max does not install launchd, systemd, Docker, or any daemon for this. The server is a plain child process of whichever Max process first needed it.
 
 Startup is serialized per configured provider and command/argument/env set, so concurrent chat and embedding requests for the same service do not spawn duplicate servers. Each request holds its own lease until response handling completes, so idle shutdown waits for every in-flight model and embedding request. Configured provider aliases remain distinct: two aliases can point at different GPU hosts without collapsing onto the same Ollama, LM Studio, or OpenAI-compatible adapter id.
 
 A failed health check does not interrupt another request that already holds an issued lease on a live managed process. Requests still waiting to acquire a lease do not prevent recovery: concurrent requests to an idle unhealthy server share one restart. If the server is genuinely hung, it stays running while a stuck request holds a lease; that request's own timeout releases the lease. After all leases are released, the next request can restart the unhealthy server. An exited process is still replaced even if older leases have not been released. Those older leases do not prevent recovery of an idle, unhealthy replacement.
 
-Aurotrone waits for any idle shutdown already in progress when it closes local services. A new request for the same service waits for that stop before acquiring a replacement. Shutdown errors remain visible; subsequent requests recheck the owned process before starting a replacement.
+Max waits for any idle shutdown already in progress when it closes local services. A new request for the same service waits for that stop before acquiring a replacement. Shutdown errors remain visible; subsequent requests recheck the owned process before starting a replacement.
 
 Shutdown completion requires the child and its output streams to close and pending tree-termination operations to finish. A missing PID alone does not release the service for replacement.
 
 Final exit observation starts after bounded tree-termination helpers finish. On Windows, this lets `taskkill` complete without reporting an already-closed service as a shutdown failure.
 
-If another Aurotrone process already has a healthy server at the same `healthUrl`, this process reuses it without adopting it (each process only manages the child it personally started). Startup and exit logs include timing and exit details.
+If another Max process already has a healthy server at the same `healthUrl`, this process reuses it without adopting it (each process only manages the child it personally started). Startup and exit logs include timing and exit details.
 
-For a child it started, Aurotrone retains the most recent 8 KiB of raw stderr in memory and exposes up to 64 recent lines with the owning request's failure. Diagnostic output is redacted before it leaves the owner, including configured environment and request credential values. This captures lazy model-load failures that occur after readiness. The output pipes remain unreferenced so they do not keep a one-shot CLI host alive.
+For a child it started, Max retains the most recent 8 KiB of raw stderr in memory and exposes up to 64 recent lines with the owning request's failure. Diagnostic output is redacted before it leaves the owner, including configured environment and request credential values. This captures lazy model-load failures that occur after readiness. The output pipes remain unreferenced so they do not keep a one-shot CLI host alive.
 
-If the server fails to start, does not become ready in time, or stops while streaming a reply, Aurotrone names the server and reports its exit code or signal when known. If the server wrote to stderr, its recent redacted output starts on the next line. Aurotrone does not repeatedly restart that server within the turn. It can still try a configured fallback.
+If the server fails to start, does not become ready in time, or stops while streaming a reply, Max names the server and reports its exit code or signal when known. If the server wrote to stderr, its recent redacted output starts on the next line. Max does not repeatedly restart that server within the turn. It can still try a configured fallback.
 
 Embedding failures also reach the existing Gateway memory diagnostics and `memory status --deep`. A separate process reusing a healthy server cannot read its owner's in-memory tail or exit status. Chat HTTP failures include the tail for bounded OpenAI-compatible JSON errors; existing SDK message limits still apply. Successful responses and service exit logs do not emit the tail.
 
@@ -68,7 +68,7 @@ and `localService` config. Chat and local embeddings lease the same managed
 router through the normal OpenAI-compatible transports.
 
 Do not copy a generated command path between machines. Run llama.cpp setup on
-each Gateway host so Aurotrone selects and verifies the matching platform build.
+each Gateway host so Max selects and verifies the matching platform build.
 See [llama.cpp Provider](/plugins/llama-cpp).
 
 ## Config shape
@@ -119,10 +119,10 @@ During `memory_search`, managed embedding startup uses `readyTimeoutMs` instead 
 | `command`        | yes      | Absolute executable path. No shell PATH lookup.                                                                                      |
 | `args`           | no       | Process arguments. No shell expansion, pipes, globbing, or quoting.                                                                  |
 | `cwd`            | no       | Working directory for the process.                                                                                                   |
-| `env`            | no       | Environment variables merged over the Aurotrone process environment.                                                                  |
+| `env`            | no       | Environment variables merged over the Max process environment.                                                                  |
 | `healthUrl`      | no       | Readiness URL. Defaults to `baseUrl` with `/models` appended (`http://127.0.0.1:8000/v1` becomes `http://127.0.0.1:8000/v1/models`). |
 | `readyTimeoutMs` | no       | Startup readiness deadline. Default: `120000`.                                                                                       |
-| `idleStopMs`     | no       | Idle shutdown delay for an Aurotrone-started process. `0` or omitted keeps it alive until Aurotrone exits.                             |
+| `idleStopMs`     | no       | Idle shutdown delay for an Max-started process. `0` or omitted keeps it alive until Max exits.                             |
 
 ## llmman example
 
@@ -168,7 +168,7 @@ llmman is an OpenAI-compatible `/v1` backend, so the same `localService` API wor
 }
 ```
 
-Replace `command` with the result of `which llmman` on the machine running Aurotrone, and set `LLMMAN_API_KEY=llmman-local` in `~/.aurotrone/.env`. Bare `llmman serve` requires no model argument and loads the model on the first request that names it; an optional model argument preloads it instead. Daemon settings such as `LLMMAN_CONTEXT_LENGTH` go in `env`. Full llmman setup, including hybrid local + hosted routing: [llmman](/providers/llmman).
+Replace `command` with the result of `which llmman` on the machine running Max, and set `LLMMAN_API_KEY=llmman-local` in `~/.max/.env`. Bare `llmman serve` requires no model argument and loads the model on the first request that names it; an optional model argument preloads it instead. Daemon settings such as `LLMMAN_CONTEXT_LENGTH` go in `env`. Full llmman setup, including hybrid local + hosted routing: [llmman](/providers/llmman).
 
 ## ds4 example
 

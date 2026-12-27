@@ -44,7 +44,7 @@ export function readManagedHandoffOriginalAdmission(
     original.mutationOriginal ||
     original.action.kind !== "update" ||
     original.action.mutationProtocol !== "original-cancellation-v1" ||
-    original.key.includes("/.aurotrone-update-child-") ||
+    original.key.includes("/.max-update-child-") ||
     original.helper.pid !== process.pid ||
     !isDeepStrictEqual(original.helper, original.executor) ||
     processState(original.helper) !== "live"
@@ -62,7 +62,7 @@ export function hasOriginalUpdateExecutorCustody(
     lease.version === 2 &&
     lease.action.kind === "update" &&
     lease.action.mutationProtocol === "original-cancellation-v1" &&
-    !lease.key.includes("/.aurotrone-update-child-") &&
+    !lease.key.includes("/.max-update-child-") &&
     (!isDeepStrictEqual(lease.helper, lease.executor) ||
       action.kind !== "update" ||
       action.mutationProtocol !== "original-cancellation-v1")

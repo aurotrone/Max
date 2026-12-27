@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { assert, expect, it } from "vitest";
 import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
@@ -114,7 +114,7 @@ async function openRoles(
 }
 
 async function proof(page: Page, name: string) {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
     writeFileSync(
       path.join(suite.artifactDir, name + ".png"),
       await page.screenshot({ animations: "disabled" }),

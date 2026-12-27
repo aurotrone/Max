@@ -1,10 +1,10 @@
-import type { GatewayRequestHandlerOptions as CoreHandler } from "aurotrone/plugin-sdk/core";
+import type { GatewayRequestHandlerOptions as CoreHandler } from "max/plugin-sdk/core";
 import type {
   GatewayRequestHandlerOptions as RuntimeHandler,
   prepareGitHubPublicationRequesterV2,
   preparePersonalGitHubSessionActionV2,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import type { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/gateway-runtime";
+import type { getPluginRuntimeGatewayRequestScope } from "max/plugin-sdk/plugin-runtime";
 import { expectTypeOf } from "vitest";
 
 type Context = CoreHandler["context"];

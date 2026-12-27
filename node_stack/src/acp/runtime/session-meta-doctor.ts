@@ -15,7 +15,7 @@ import { parseSqliteSessionEntryRecord } from "../../config/sessions/session-ent
 import { isPerAgentSessionStoreConfig } from "../../config/sessions/session-store-config.js";
 import { resolvePersistedSessionStoreOwner } from "../../config/sessions/session-store-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   executeSqliteQuerySync,
@@ -42,17 +42,17 @@ import type {
 } from "../../plugins/doctor-contract-module.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  isSameAurotroneAgentDatabasePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  isSameMaxAgentDatabasePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import {
-  openExistingAurotroneStateDatabaseReadOnly,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { sanitizeAurotroneStateLeaseRows } from "../../state/aurotrone-state-snapshot-sanitizer.js";
+  openExistingMaxStateDatabaseReadOnly,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { sanitizeMaxStateLeaseRows } from "../../state/max-state-snapshot-sanitizer.js";
 import { captureAcpSessionEntryBinding } from "./session-meta-entry.kernel.js";
 import {
   acpSessionRowMatchesEntry,
@@ -84,7 +84,7 @@ function sameEmbeddedAcpSource(current: SessionEntry | undefined, expected: Sess
   );
 }
 
-type DoctorAcpScope = { config: AurotroneConfig; env: NodeJS.ProcessEnv; pluginId: string };
+type DoctorAcpScope = { config: MaxConfig; env: NodeJS.ProcessEnv; pluginId: string };
 
 export type AcpSessionKeyRepairReport = {
   found: number;
@@ -98,7 +98,7 @@ function sameAcpSessionPayload(left: AcpSessionRow, right: AcpSessionRow): boole
 }
 
 export async function repairAcpSessionMetaKeysForDoctor(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   apply: boolean;
   authority?: DoctorSqliteMaintenanceAuthority;
@@ -115,13 +115,13 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
   }
   params.authority?.assertCurrent();
   const targets = params.targets ?? listExistingAgentDatabaseTargets(params.cfg, params.env);
-  const sourcePath = resolveAurotroneStateSqlitePath(params.env);
+  const sourcePath = resolveMaxStateSqlitePath(params.env);
   const sourceIdentity = readDatabasePathIdentitySync(sourcePath);
   const assertSourceCurrent = () => {
     params.authority?.assertCurrent();
     assertExistingDatabaseIdentity(sourcePath, sourceIdentity.key, sourceIdentity.birthtime);
   };
-  const database = await openExistingAurotroneStateDatabaseReadOnly({
+  const database = await openExistingMaxStateDatabaseReadOnly({
     env: params.env,
     integrityCheck: params.integrityCheck,
   });
@@ -266,7 +266,7 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
             sourcePath: database.path,
             targetPath: `${database.path}.pre-acp-key-migration-${randomUUID()}.bak`,
             preserveRowIds: true,
-            transform: sanitizeAurotroneStateLeaseRows,
+            transform: sanitizeMaxStateLeaseRows,
             validate: (snapshot) => {
               if (!isDeepStrictEqual(selectAcpSessionRows(snapshot), rows)) {
                 throw new Error("ACP backup does not match the planned metadata; source retained.");
@@ -277,8 +277,8 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
           result.backups = [backup.path];
           assertSourceCurrent();
         }
-        const repaired = withAurotroneAgentDatabaseReadOnly((agentDatabase) => {
-          runAurotroneStateWriteTransaction(
+        const repaired = withMaxAgentDatabaseReadOnly((agentDatabase) => {
+          runMaxStateWriteTransaction(
             (shared) => {
               assertSourceCurrent();
               const currentOwner = resolveSessionStorePathForAcp({
@@ -367,7 +367,7 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
         sourcePath: target.sqlitePath,
         targetPath: `${target.sqlitePath}.pre-acp-metadata-migration-${randomUUID()}.bak`,
         preserveRowIds: true,
-        transform: sanitizeAurotroneStateLeaseRows,
+        transform: sanitizeMaxStateLeaseRows,
         validate: (snapshot) => {
           for (const [sessionKey, entry] of entries) {
             const row = executeSqliteQueryTakeFirstSync(
@@ -417,8 +417,8 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
           });
           if (
             owner.storeSessionKey !== sessionKey ||
-            !isSameAurotroneAgentDatabasePath(
-              resolveAurotroneAgentSqlitePath(toDatabaseOptions(ownerScope)),
+            !isSameMaxAgentDatabasePath(
+              resolveMaxAgentSqlitePath(toDatabaseOptions(ownerScope)),
               target.sqlitePath,
             )
           ) {
@@ -447,8 +447,8 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
             meta,
             updatedAt: entry.updatedAt,
           });
-          const imported = withAurotroneAgentDatabaseReadOnly((agentDatabase) => {
-            runAurotroneStateWriteTransaction(
+          const imported = withMaxAgentDatabaseReadOnly((agentDatabase) => {
+            runMaxStateWriteTransaction(
               (shared) => {
                 assertEmbeddedSourceCurrent();
                 const current = readExactSessionEntryRowValidated(
@@ -539,7 +539,7 @@ export async function repairAcpSessionMetaKeysForDoctor(params: {
 }
 
 function isRetiredClaimOwner(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: { agentId: string; sessionKey: string },
 ): boolean {
   const storeOwner = resolvePersistedSessionStoreOwner(config);
@@ -580,7 +580,7 @@ export async function inspectAcpSessionClaimsForDoctor(
   const claims: PluginDoctorAcpSessionClaim[] = [];
   const incomplete: string[] = [];
   try {
-    const database = await openExistingAurotroneStateDatabaseReadOnly({ env: scope.env });
+    const database = await openExistingMaxStateDatabaseReadOnly({ env: scope.env });
     if (!database) {
       return { claims, incomplete };
     }
@@ -642,8 +642,8 @@ export function updateAcpSessionIdentityForDoctor(
   const owner = resolveSessionStorePathForAcp({ cfg: scope.config, env: scope.env, ...claim });
   const resolved = resolveSqliteScope({ ...claim, env: scope.env, storePath: owner.storePath });
   const options = toDatabaseOptions(resolved);
-  const updated = withAurotroneAgentDatabaseReadOnly((agentDatabase) => {
-    runAurotroneStateWriteTransaction(
+  const updated = withMaxAgentDatabaseReadOnly((agentDatabase) => {
+    runMaxStateWriteTransaction(
       (database) => {
         authority.assertOwnedInTransaction(database.db);
         const row = selectAcpSessionRow(database.db, key);

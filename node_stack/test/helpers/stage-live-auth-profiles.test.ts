@@ -10,11 +10,11 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../../src/agents/auth-profiles/sqlite.js";
 import { openNodeSqliteDatabase } from "../../src/infra/node-sqlite.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../src/state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../src/state/max-state-db.js";
 import { stageLiveAuthProfiles } from "./stage-live-auth-profiles.js";
 import { createTempDirTracker } from "./temp-dir.js";
 
@@ -22,8 +22,8 @@ const tempDirs = createTempDirTracker();
 const agentDir = (stateDir: string) => path.join(stateDir, "agents", "main", "agent");
 
 function stagingFixture(sql: string) {
-  const stateDir = tempDirs.make("aurotrone-live-auth-source-");
-  const target = tempDirs.make("aurotrone-live-auth-target-");
+  const stateDir = tempDirs.make("max-live-auth-source-");
+  const target = tempDirs.make("max-live-auth-target-");
   const source = agentDir(stateDir);
   runAuthProfileWriteTransaction(
     source,
@@ -35,7 +35,7 @@ function stagingFixture(sql: string) {
             "openai:test": {
               type: "api_key",
               provider: "openai",
-              keyRef: { source: "env", provider: "default", id: "AUROTRONE_LIVE_OPENAI_KEY" },
+              keyRef: { source: "env", provider: "default", id: "MAX_LIVE_OPENAI_KEY" },
             },
           },
         },
@@ -46,8 +46,8 @@ function stagingFixture(sql: string) {
     },
     { stateDir },
   );
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   const database = openNodeSqliteDatabase(resolveAuthProfileDatabasePath(source));
   database.exec(sql);
   database.close();
@@ -55,9 +55,9 @@ function stagingFixture(sql: string) {
 }
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 

@@ -1,12 +1,12 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSandboxBackend } from "aurotrone/plugin-sdk/sandbox";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { registerSandboxBackend } from "max/plugin-sdk/sandbox";
 import { resolveMxcBinaryPath } from "./binary-resolver.js";
 import { resolveConfig } from "./config.js";
 import { createMxcSandboxBackendFactory } from "./mxc-backend-factory.js";
 import { mxcSandboxBackendManager } from "./mxc-backend.js";
 import { prepareMxcHost } from "./readiness.js";
 
-export function registerMxcPlugin(api: AurotronePluginApi): void {
+export function registerMxcPlugin(api: MaxPluginApi): void {
   if (api.registrationMode !== "full") {
     return;
   }

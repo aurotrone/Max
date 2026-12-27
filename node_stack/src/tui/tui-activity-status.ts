@@ -17,7 +17,7 @@ export type TuiProgramState = "idle" | "working" | "done" | "error";
 export type TuiRunOutcome = "completed" | "aborted";
 export type SetTuiActivityStatus = (status: string, runOutcome?: TuiRunOutcome) => void;
 
-const PROGRAM_STATUS_APP = "aurotrone";
+const PROGRAM_STATUS_APP = "max";
 
 export function createTuiProgramStatusReporter(terminal: Pick<Terminal, "setProgramStatus">) {
   let current: TuiProgramState | null = null;

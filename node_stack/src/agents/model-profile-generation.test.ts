@@ -40,7 +40,7 @@ describe("profile generation defaults", () => {
       undefined,
       policy,
     );
-    expect(profile.resolved.profileId).toBe("aurotrone/openai");
+    expect(profile.resolved.profileId).toBe("max/openai");
     expect(profile.resolved.common?.behavior?.chat?.prompt?.instructions).toBeUndefined();
     expect(profile.resolved.common?.behavior?.chat?.defaults).toEqual({
       tools: { parallelCalls: true },
@@ -54,27 +54,27 @@ describe("profile generation defaults", () => {
       undefined,
       policy,
     );
-    expect(profile.resolved.profileId).toBe("aurotrone/openai-gpt-5");
+    expect(profile.resolved.profileId).toBe("max/openai-gpt-5");
     expect(profile.resolved.ancestry.map(({ profileId }) => profileId)).toEqual([
-      "aurotrone/base",
-      "aurotrone/gpt-5",
-      "aurotrone/openai-gpt-5",
+      "max/base",
+      "max/gpt-5",
+      "max/openai-gpt-5",
     ]);
-    const packIdentity = "aurotrone/built-in";
+    const packIdentity = "max/built-in";
     expect(profile.toolSearch.origins.searchDefaultLimit).toMatchObject({
-      profileId: "aurotrone/base",
+      profileId: "max/base",
       kind: "base",
       packIdentity,
       inherited: true,
     });
     expect(profile.resolved.origins).toMatchObject({
-      "/behavior/chat/prompt/instructions": { profileId: "aurotrone/gpt-5", packIdentity },
+      "/behavior/chat/prompt/instructions": { profileId: "max/gpt-5", packIdentity },
       "/behavior/chat/defaults/generation/verbosity": {
-        profileId: "aurotrone/openai-gpt-5",
+        profileId: "max/openai-gpt-5",
         packIdentity,
       },
     });
-    expect(profile.resolved.context.classes).toEqual(["caller-class", "aurotrone:openai-gpt-5"]);
+    expect(profile.resolved.context.classes).toEqual(["caller-class", "max:openai-gpt-5"]);
     expect(profile.resolved.common?.behavior?.chat?.prompt?.instructions).toBeDefined();
     expect(profile.resolved.common?.behavior?.chat?.defaults).toEqual({
       tools: { parallelCalls: true },
@@ -89,7 +89,7 @@ describe("profile generation defaults", () => {
     });
     const selected = {
       provider: "microsoft-foundry",
-      runtime: "aurotrone",
+      runtime: "max",
       modelId: "deployment",
       wireModelId: "deployment",
       policy: foundry,
@@ -111,7 +111,7 @@ describe("profile generation defaults", () => {
     const explicit = prepareCandidateModelProfile({
       ...selected,
       modelParams: { canonicalModelId: "gpt-5.4" },
-      config: { agents: { defaults: { modelProfile: "aurotrone/base" } } },
+      config: { agents: { defaults: { modelProfile: "max/base" } } },
       previous: restored,
     });
     for (const [prepared, gpt] of [
@@ -121,7 +121,7 @@ describe("profile generation defaults", () => {
       [explicit, false],
     ] as const) {
       const { resolved } = prepared.modelProfile;
-      expect(resolved.profileId).toBe(gpt ? "aurotrone/gpt-5" : "aurotrone/base");
+      expect(resolved.profileId).toBe(gpt ? "max/gpt-5" : "max/base");
       expect(resolved.context).toMatchObject({
         canonicalModelId: "deployment",
         wireModelId: "deployment",
@@ -141,21 +141,21 @@ describe("profile generation defaults", () => {
     const { resolved } = resolveBuiltInModelProfile({ ...context, canonicalModelId: "unknown" });
     const ids = resolved.diagnostics.map(({ profileId }) => profileId);
     const sample = [
-      "aurotrone/gpt-5",
-      "aurotrone/openai-gpt-5",
-      "aurotrone/openai",
-      "aurotrone/google-gemini-3-5-flash",
-      "aurotrone/moonshot-kimi-k3",
-      "aurotrone/particle-1",
-      "aurotrone/kimi-k3",
-      "aurotrone/openrouter-deepseek-v4",
-      "aurotrone/deepseek-v4-flash",
+      "max/gpt-5",
+      "max/openai-gpt-5",
+      "max/openai",
+      "max/google-gemini-3-5-flash",
+      "max/moonshot-kimi-k3",
+      "max/particle-1",
+      "max/kimi-k3",
+      "max/openrouter-deepseek-v4",
+      "max/deepseek-v4-flash",
     ];
     expect(ids.filter((id) => sample.includes(id))).toEqual(sample);
-    expect(ids.filter((id) => id === "aurotrone/meta-muse-spark-standard")).toHaveLength(4);
-    const qwen = ids.indexOf("aurotrone/qwen-4-max");
+    expect(ids.filter((id) => id === "max/meta-muse-spark-standard")).toHaveLength(4);
+    const qwen = ids.indexOf("max/qwen-4-max");
     expect(qwen).toBeGreaterThanOrEqual(0);
-    expect(ids.indexOf("aurotrone/meta-muse-spark-1-3")).toBeGreaterThan(qwen);
+    expect(ids.indexOf("max/meta-muse-spark-1-3")).toBeGreaterThan(qwen);
   });
 
   it("finds native reasoning defaults without treating shared prompt profiles as defaults", () => {
@@ -172,8 +172,8 @@ describe("profile generation defaults", () => {
     });
     expect(resolved.selection.source).toBe("model");
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
-      profileId: "aurotrone/meta-muse-spark-1-3",
-      packIdentity: "aurotrone/built-in",
+      profileId: "max/meta-muse-spark-1-3",
+      packIdentity: "max/built-in",
     });
   });
 
@@ -253,7 +253,7 @@ describe("profile generation defaults", () => {
     const before = plan.transport.extraParams;
     const nativeProfile = resolveBuiltInModelProfile(
       {
-        providerId: "aurotrone_token_sharing",
+        providerId: "max_token_sharing",
         canonicalModelId: "gpt-5.4",
         runtime: "codex",
         task: "chat",

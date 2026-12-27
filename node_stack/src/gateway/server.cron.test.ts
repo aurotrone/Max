@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as setImmediatePromise } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type WebSocket from "ws";
 import { createInfoWarnErrorLogger } from "../../test/helpers/mock-logger.js";
@@ -22,7 +22,7 @@ import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -124,9 +124,9 @@ async function startCronClient() {
 }
 
 async function setupCronTestRun() {
-  const prevSkipCron = process.env.AUROTRONE_SKIP_CRON;
+  const prevSkipCron = process.env.MAX_SKIP_CRON;
   activeCronRun = { prevSkipCron };
-  process.env.AUROTRONE_SKIP_CRON = "0";
+  process.env.MAX_SKIP_CRON = "0";
   const dir = path.join(cronSuiteTempRoot, `case-${cronSuiteCaseId++}`);
   const storePath = path.join(dir, "cron", "jobs.json");
   await fs.mkdir(path.dirname(storePath), { recursive: true });
@@ -138,7 +138,7 @@ async function setupCronTestRun() {
 }
 
 type DirectCronState = GatewayCronState & {
-  getRuntimeConfig: () => import("../config/types.aurotrone.js").AurotroneConfig;
+  getRuntimeConfig: () => import("../config/types.max.js").MaxConfig;
   request: (method: string, params: Record<string, unknown>) => Promise<DirectCronResponse>;
   addJob: (name: string, overrides?: Partial<CronJobCreate>) => Promise<DirectCronResponse>;
 };
@@ -284,7 +284,7 @@ function expectWebhook(index: number, url: string, jobId: string, summary: strin
 }
 
 async function writeCronConfig(config: unknown) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   expect(typeof configPath).toBe("string");
   await fs.mkdir(path.dirname(configPath as string), { recursive: true });
   await fs.writeFile(configPath as string, JSON.stringify(config, null, 2), "utf-8");
@@ -321,7 +321,7 @@ function holdIsolatedRun() {
 
 describe("gateway server cron", () => {
   beforeAll(async () => {
-    cronSuiteTempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gw-cron-suite-"));
+    cronSuiteTempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-gw-cron-suite-"));
     await Promise.all([
       import("../config/config.js"),
       import("./server-cron.js"),
@@ -362,7 +362,7 @@ describe("gateway server cron", () => {
     await request("cron.add", makeCronJob("First reminder"));
     const wake = (text: string) => request("wake", { mode: "next-heartbeat", text });
     expect((await wake("x".repeat(2001))).error?.message).toContain("prompt limit");
-    const savedNotice = openAurotroneStateDatabase().db.prepare(
+    const savedNotice = openMaxStateDatabase().db.prepare(
       "SELECT 1 FROM plugin_state_entries WHERE plugin_id = 'core:cron-deferred-notices' AND json_extract(value_json, '$.text') = ?",
     );
     const writer =
@@ -405,7 +405,7 @@ describe("gateway server cron", () => {
     onTestFinished,
   }) => {
     const { ws } = await startCronClient();
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", ws.url);
+    vi.stubEnv("MAX_GATEWAY_URL", ws.url);
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
@@ -696,7 +696,7 @@ describe("gateway server cron", () => {
     expect(statusRes.ok).toBe(true);
     expect(statusRes.payload).toMatchObject({
       enabled: true,
-      storePath: expect.stringContaining("aurotrone.sqlite"),
+      storePath: expect.stringContaining("max.sqlite"),
     });
 
     await cronState.cron.start();

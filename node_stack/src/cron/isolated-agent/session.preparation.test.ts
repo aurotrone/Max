@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
@@ -17,21 +17,21 @@ import { replaceTranscriptEventsSync } from "../../config/sessions/session-acces
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createCronRunContinuationSession } from "./run-session-state.js";
 import { loadCronSessionEntryLatest, prepareCronSession } from "./session.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -121,7 +121,7 @@ it("captures store ownership before dispatch without host SQLite", async () => {
   observed.dispatch = () => {
     observed.dispatch = undefined;
     input.storePath = state.path("replacement.sqlite");
-    input.env.AUROTRONE_STATE_DIR = state.path("replacement-state");
+    input.env.MAX_STATE_DIR = state.path("replacement-state");
     input.sessionKeys[0] = "agent:main:cron:other";
   };
   const result = await withoutHostSql(() => readSessionEntriesFromStoreInWorker(input));
@@ -143,7 +143,7 @@ it.each(["incognito", "internal-effects"] as const)(
         { sessionId: "process-held", updatedAt: 1 },
       );
     } else {
-      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
       writeSessionEntry(database, sessionKey, { sessionId: "hidden-session", updatedAt: 1 });
     }
     const prepared = await prepareCronSession({ cfg: {}, agentId: "main", sessionKey, nowMs: 2 });
@@ -158,7 +158,7 @@ it.each(["incognito", "internal-effects"] as const)(
 );
 
 it.each(["revoked", "redirected"])("rejects a %s read at dispatch", async (interruption) => {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   const sessionKey = `agent:main:cron:${interruption}`;
   writeSessionEntry(database, sessionKey, { sessionId: "original-source", updatedAt: 1 });
   sessionChanges.invalidate({ sessionKey, storePath: database.path, factsInvalidated: true });
@@ -169,20 +169,20 @@ it.each(["revoked", "redirected"])("rejects a %s read at dispatch", async (inter
     observed.dispatch = () => {
       observed.dispatch = undefined;
       closing = runExternalClose(() =>
-        closeAurotroneAgentDatabaseByPathAsync(database.path, "main"),
+        closeMaxAgentDatabaseByPathAsync(database.path, "main"),
       );
     };
   } else {
     const replacementRoot = state.path("replacement-root");
-    const replacement = openAurotroneAgentDatabase({
+    const replacement = openMaxAgentDatabase({
       agentId: "main",
       env: state.env,
-      path: path.join(replacementRoot, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      path: path.join(replacementRoot, "agents", "main", "agent", "max-agent.sqlite"),
     });
     writeSessionEntry(replacement, sessionKey, { sessionId: "replacement-source", updatedAt: 1 });
     const alias = state.path("alias-full");
     fs.symlinkSync(state.stateDir, alias, "junction");
-    storePath = path.join(alias, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    storePath = path.join(alias, "agents", "main", "agent", "max-agent.sqlite");
     observed.dispatch = () => {
       observed.dispatch = undefined;
       fs.unlinkSync(alias);
@@ -209,7 +209,7 @@ it("reclaims eligible ready cron run rows with tightened policy, rejects invalid
     { agentId: "main", env: state.env, sessionKey: baseKey },
     { sessionId: "base-sess", updatedAt: 50, label: "Renamed", permissionMode: "read-only" },
   );
-  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   for (const basePersisted of [false, true] as const) {
     replaceSessionEntrySync(
       { agentId: "main", env: state.env, sessionKey: runKey },
@@ -274,7 +274,7 @@ it("reclaims eligible ready cron run rows with tightened policy, rejects invalid
       resumeSessionId: resumeId,
     }),
   );
-  runAurotroneAgentWriteTransaction((db) => deleteSessionEntryRows(db, runKey), {
+  runMaxAgentWriteTransaction((db) => deleteSessionEntryRows(db, runKey), {
     agentId: "main",
     env: state.env,
   });

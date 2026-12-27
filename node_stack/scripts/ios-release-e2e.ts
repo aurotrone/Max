@@ -5,19 +5,19 @@ import { parseArgs, stripVTControlCharacters } from "node:util";
 import {
   collectNestedErrorCandidates,
   extractErrorCodeOrErrno,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { requireExactTestResults } from "./lib/ios-test-results.mjs";
 import { parseReleaseVersion } from "./lib/release-version.mjs";
 
 export const IOS_RELEASE_TESTS = [
-  "AurotroneUITests/AurotroneSnapshotUITests/testLiveGatewayPairChatAndRelaunch",
-  "AurotroneUITests/AurotroneSnapshotUITests/testKeyboardOpenPreservesTranscriptAndFollowsLiveEdgeAfterSend",
+  "MaxUITests/MaxSnapshotUITests/testLiveGatewayPairChatAndRelaunch",
+  "MaxUITests/MaxSnapshotUITests/testKeyboardOpenPreservesTranscriptAndFollowsLiveEdgeAfterSend",
 ] as const;
 export const MODEL_REF = "openai/ios-e2e";
 const IOS_RELEASE_CHAT_FAILURE =
   /IOS_RELEASE_CHAT_FAILURE (first|second|relaunch) (submission|reply) draft=(true|false) keyboard=(true|false) reply=(true|false) (?:working|writing)=(true|false) jump=(true|false) foreground=(true|false) input=(true|false) transcript=(true|false) send=(true|false)/u;
 export const IOS_RELEASE_TEST_FAILURE_LOCATION =
-  /(?:^|\/)(AurotroneSnapshotUITests(?:\+(?:Chat|Helpers))?\.swift):([1-9][0-9]{0,4})(?::[0-9]+)?: error:/gmu;
+  /(?:^|\/)(MaxSnapshotUITests(?:\+(?:Chat|Helpers))?\.swift):([1-9][0-9]{0,4})(?::[0-9]+)?: error:/gmu;
 const SAMPLE_INTERVAL_MS = 1_000;
 const MAX_SAMPLE_GAP_MS = 3_000;
 const MAX_MEASUREMENT_TIMINGS = 4_096;
@@ -89,11 +89,11 @@ export function summarizeXcodeFailure(output: string): string[] {
     .filter(Boolean);
   const capabilityResults = lines.flatMap((line) => {
     const result = line.match(
-      /\bAUROTRONE_CAPABILITY_RESULT (?:network|notifications) (?:passed|unexpected|failed:(?:loopback-input|network-path|loopback-response|initial-settings|initial-state-unexpected|authorization|authorization-denied|authorization-status|schedule-control|schedule-delivery|schedule-control-timeout|schedule-control-rejected|schedule-delivered-control-timeout|schedule-delivered-control-rejected|schedule-delivery-timeout|schedule-delivery-rejected|delivery|targeted-removal|cleanup|cancelled|probe))(?=\s|$)/u,
+      /\bMAX_CAPABILITY_RESULT (?:network|notifications) (?:passed|unexpected|failed:(?:loopback-input|network-path|loopback-response|initial-settings|initial-state-unexpected|authorization|authorization-denied|authorization-status|schedule-control|schedule-delivery|schedule-control-timeout|schedule-control-rejected|schedule-delivered-control-timeout|schedule-delivered-control-rejected|schedule-delivery-timeout|schedule-delivery-rejected|delivery|targeted-removal|cleanup|cancelled|probe))(?=\s|$)/u,
     );
     return result ? [`xcode-message:${result[0]}`] : [];
   });
-  const general = lines.filter((line) => !line.includes("AUROTRONE_CAPABILITY_RESULT")).join("\n");
+  const general = lines.filter((line) => !line.includes("MAX_CAPABILITY_RESULT")).join("\n");
   const tags = XCODE_FAILURE_MARKERS.filter(([match]) => general.toLowerCase().includes(match)).map(
     ([, tag]) => `xcode-message:${tag}`,
   );
@@ -252,17 +252,17 @@ export function armPlan(mode: Mode): { pair: number; arm: Arm }[] {
 }
 
 export const gatewayEnv = {
-  AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-  AUROTRONE_SKIP_CHANNELS: "0",
-  AUROTRONE_SKIP_PROVIDERS: "0",
+  MAX_TEST_MINIMAL_GATEWAY: "0",
+  MAX_SKIP_CHANNELS: "0",
+  MAX_SKIP_PROVIDERS: "0",
   OPENAI_API_KEY: "ios-e2e-synthetic-key",
-  AUROTRONE_DEBUG_MODEL_TRANSPORT: "1",
+  MAX_DEBUG_MODEL_TRANSPORT: "1",
 };
 
 export function testRunnerEnv(setupCode: string): NodeJS.ProcessEnv {
   return {
-    TEST_RUNNER_AUROTRONE_IOS_LIVE_GATEWAY: "1",
-    TEST_RUNNER_AUROTRONE_IOS_LIVE_SETUP_CODE: setupCode,
+    TEST_RUNNER_MAX_IOS_LIVE_GATEWAY: "1",
+    TEST_RUNNER_MAX_IOS_LIVE_SETUP_CODE: setupCode,
   };
 }
 

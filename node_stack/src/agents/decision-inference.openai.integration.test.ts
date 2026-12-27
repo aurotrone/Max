@@ -14,7 +14,7 @@ import {
 } from "../secrets/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveDefaultAgentId } from "./agent-scope.js";
 import * as authProfiles from "./auth-profiles.js";
 import * as harness from "./decision-inference.test-support.js";
@@ -54,7 +54,7 @@ it.each([
           : configured
             ? "https://decision.fixture.invalid/v1"
             : "https://api.openai.com/v1";
-        const state = await createAurotroneTestState({ applyEnv: false });
+        const state = await createMaxTestState({ applyEnv: false });
         const pluginRoot = fileURLToPath(new URL("../../extensions/openai", import.meta.url));
         const provider: ModelProviderConfig = {
           baseUrl,
@@ -115,7 +115,7 @@ it.each([
           state.root,
           {
             ...state.envVars,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
             OPENAI_API_KEY: undefined,
             OPENAI_BASE_URL: undefined,
             OPENAI_FIXTURE_ABSENT: undefined,

@@ -297,7 +297,7 @@ function defaultManifestPath(rootDir: string, version: string, fingerprint: stri
   const gitPath = git(rootDir, [
     "rev-parse",
     "--git-path",
-    `aurotrone-release-cache/candidates/${version}-${fingerprint.slice(0, 12)}.json`,
+    `max-release-cache/candidates/${version}-${fingerprint.slice(0, 12)}.json`,
   ]);
   return path.resolve(rootDir, gitPath);
 }

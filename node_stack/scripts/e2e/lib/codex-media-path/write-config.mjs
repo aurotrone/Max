@@ -10,11 +10,11 @@ function requireEnv(name) {
   return value;
 }
 
-const configPath = requireEnv("AUROTRONE_CONFIG_PATH");
-const stateDir = requireEnv("AUROTRONE_STATE_DIR");
-const workspaceDir = requireEnv("AUROTRONE_TEST_WORKSPACE_DIR");
-const token = requireEnv("AUROTRONE_GATEWAY_TOKEN");
-const timeoutSeconds = readPositiveIntEnv("AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", 180);
+const configPath = requireEnv("MAX_CONFIG_PATH");
+const stateDir = requireEnv("MAX_STATE_DIR");
+const workspaceDir = requireEnv("MAX_TEST_WORKSPACE_DIR");
+const token = requireEnv("MAX_GATEWAY_TOKEN");
+const timeoutSeconds = readPositiveIntEnv("MAX_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", 180);
 const gatewayPort = readTcpPortEnv("PORT", 18790);
 const agentConfig = {
   model: { primary: "openai/gpt-5.6-luna", fallbacks: [] },

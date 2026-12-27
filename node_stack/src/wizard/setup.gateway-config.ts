@@ -1,5 +1,5 @@
-import { validateDottedDecimalIPv4Input } from "@aurotrone/net-policy/ipv4";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { validateDottedDecimalIPv4Input } from "@max/net-policy/ipv4";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatPortRangeHint } from "../cli/error-format.js";
 import {
   normalizeGatewayTokenInput,
@@ -7,7 +7,7 @@ import {
   validateGatewayPasswordInput,
 } from "../commands/onboard-helpers.js";
 import type { SecretInputMode } from "../commands/onboard-types.js";
-import type { GatewayAuthConfig, AurotroneConfig } from "../config/config.js";
+import type { GatewayAuthConfig, MaxConfig } from "../config/config.js";
 import { ensureControlUiAllowedOriginsForNonLoopbackBind } from "../config/gateway-control-ui-origins.js";
 import {
   normalizeSecretInputString,
@@ -35,8 +35,8 @@ import type {
 
 type ConfigureGatewayOptions = {
   flow: WizardFlow;
-  baseConfig: AurotroneConfig;
-  nextConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
+  nextConfig: MaxConfig;
   quickstartGateway: QuickstartGatewayDefaults;
   secretInputMode?: SecretInputMode;
   prompter: WizardPrompter;
@@ -173,7 +173,7 @@ export async function configureGatewayForSetup(opts: ConfigureGatewayOptions) {
               refHint: t("wizard.gateway.refHint"),
             },
           });
-    const ambientToken = normalizeGatewayTokenInput(process.env.AUROTRONE_GATEWAY_TOKEN);
+    const ambientToken = normalizeGatewayTokenInput(process.env.MAX_GATEWAY_TOKEN);
     if (tokenMode === "ref") {
       if (quickstartTokenRef) {
         gatewayTokenInput = quickstartTokenRef;
@@ -196,10 +196,10 @@ export async function configureGatewayForSetup(opts: ConfigureGatewayOptions) {
           provider: "gateway-auth-token",
           config: nextConfig,
           prompter,
-          preferredEnvVar: "AUROTRONE_GATEWAY_TOKEN",
+          preferredEnvVar: "MAX_GATEWAY_TOKEN",
           copy: {
             sourceMessage: t("wizard.gateway.authTokenStoredMessage"),
-            envVarPlaceholder: "AUROTRONE_GATEWAY_TOKEN",
+            envVarPlaceholder: "MAX_GATEWAY_TOKEN",
           },
         });
         gatewayTokenInput = resolved.ref;
@@ -240,10 +240,10 @@ export async function configureGatewayForSetup(opts: ConfigureGatewayOptions) {
           provider: "gateway-auth-password",
           config: nextConfig,
           prompter,
-          preferredEnvVar: "AUROTRONE_GATEWAY_PASSWORD",
+          preferredEnvVar: "MAX_GATEWAY_PASSWORD",
           copy: {
             sourceMessage: t("wizard.gateway.authPasswordStoredMessage"),
-            envVarPlaceholder: "AUROTRONE_GATEWAY_PASSWORD",
+            envVarPlaceholder: "MAX_GATEWAY_PASSWORD",
           },
         });
         password = resolved.ref;

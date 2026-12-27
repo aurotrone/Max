@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
   openFixtureReceiptChannel,
@@ -9,7 +9,7 @@ import {
 } from "../../test/helpers/fixture-receipts.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { cleanupTempDirs } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
@@ -53,7 +53,7 @@ function hold() {
   return gate;
 }
 
-function mcpConfig(servers: NonNullable<AurotroneConfig["mcp"]>["servers"]): AurotroneConfig {
+function mcpConfig(servers: NonNullable<MaxConfig["mcp"]>["servers"]): MaxConfig {
   return { plugins: { enabled: false }, mcp: { servers } };
 }
 
@@ -144,7 +144,7 @@ async function fixture(
     config,
     manager,
     get: (cfg = config()) => manager.getOrCreate({ ...params, cfg }),
-    publish: (cfg: AurotroneConfig, reloadPlugins = false) =>
+    publish: (cfg: MaxConfig, reloadPlugins = false) =>
       manager.reloadConfig({ cfg, manifestRegistry, reloadPlugins }),
   };
 }
@@ -337,7 +337,7 @@ it.each(["removal", "public origin change", "plugin replacement with explicit sh
   "revokes a retained connect callback on %s",
   async (change) => {
     const { manager, params } = await fixture();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...mcpConfig({ calendar: { ...oauthServer(), cwd: params.workspaceDir } }),
       gateway: { publicOrigin: "https://gateway.example.test" },
     };
@@ -426,7 +426,7 @@ it.each(["shadow at publication", "shadow before transfer"])(
       cwd: params.workspaceDir,
     };
     const manifestRegistry = pluginRegistry(params.workspaceDir, { bundled: bundledServer });
-    const cfg = (label: string): AurotroneConfig => {
+    const cfg = (label: string): MaxConfig => {
       const next = {
         ...config(label),
         plugins: enabledPlugin(),

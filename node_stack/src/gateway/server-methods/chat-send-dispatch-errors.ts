@@ -1,7 +1,7 @@
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { classifyAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
 import type { AgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.types.js";
@@ -181,7 +181,7 @@ function resolveChatSendErrorNotices(error: unknown) {
     desktopNotice: causes.some(
       (cause) => extractErrorCode(cause) === WORKSPACE_RESULT_LIMIT_ERROR_CODE,
     )
-      ? "This workspace exceeds Aurotrone's file or size limits."
+      ? "This workspace exceeds Max's file or size limits."
       : resolveDesktopChatSendErrorNotice(error),
   };
 }
@@ -193,7 +193,7 @@ function resolveDesktopChatSendErrorNotice(error: unknown): string | undefined {
     error instanceof ProjectCloneError
       ? error.message
       : storageFailure === "SQLITE_BUSY" || storageFailure === "SQLITE_LOCKED"
-        ? "The request was interrupted because Aurotrone storage is busy."
+        ? "The request was interrupted because Max storage is busy."
         : (resolveChatSendStorageErrorMessage(error) ??
           renderAgentHarnessPreflightUserMessage(error, { audience: "desktop" }) ??
           renderFailoverCodeUserCopy(failover.code, failover.reason));

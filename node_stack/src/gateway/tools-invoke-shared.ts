@@ -1,8 +1,8 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
 import { runWithSessionMcpToolCallAuthority } from "../agents/agent-bundle-mcp-request-context.js";
@@ -32,7 +32,7 @@ import { getRuntimeConfig } from "../config/io.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { isTestDefaultMemorySlotDisabled } from "../plugins/config-state.js";
@@ -124,7 +124,7 @@ type ToolsInvokeOutcome =
       };
     };
 
-function resolveSessionTarget(params: { cfg: AurotroneConfig; input: ToolsInvokeInput }) {
+function resolveSessionTarget(params: { cfg: MaxConfig; input: ToolsInvokeInput }) {
   const rawSessionKey = normalizeOptionalString(params.input.sessionKey) ?? "main";
   const resolved = resolveRequestedSessionAgentId(
     params.cfg,
@@ -145,7 +145,7 @@ function resolveSessionTarget(params: { cfg: AurotroneConfig; input: ToolsInvoke
   };
 }
 
-function resolveMemoryToolDisableReasons(cfg: AurotroneConfig): string[] {
+function resolveMemoryToolDisableReasons(cfg: MaxConfig): string[] {
   if (!process.env.VITEST) {
     return [];
   }
@@ -207,7 +207,7 @@ function resolveToolSource(tool: AnyAgentTool): "core" | "plugin" | "mcp" | "cha
 }
 
 type InvokeGatewayToolParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   input: ToolsInvokeInput;
   messageChannel?: string;
   accountId?: string;
@@ -215,7 +215,7 @@ type InvokeGatewayToolParams = {
   agentThreadId?: string;
   authenticatedUserProfile?: GatewayClient["authenticatedUserProfile"];
   operatorRoleActor?: NonNullable<GatewayClient["internal"]>["operatorRoleActor"];
-  aurotroneIdPrincipal?: NonNullable<GatewayClient["internal"]>["aurotroneIdPrincipal"];
+  maxIdPrincipal?: NonNullable<GatewayClient["internal"]>["maxIdPrincipal"];
   operatorScopes?: readonly string[];
   approvalReviewerDeviceId?: string;
   senderIsOwner?: boolean;
@@ -320,7 +320,7 @@ async function invokeGatewayToolWithSignal(
   const client = createSyntheticPluginRuntimeClient({
     ...(authenticatedUserProfile ? { authenticatedUserProfile } : {}),
     operatorRoleActor: params.operatorRoleActor,
-    aurotroneIdPrincipal: params.aurotroneIdPrincipal ?? sourceClient?.internal?.aurotroneIdPrincipal,
+    maxIdPrincipal: params.maxIdPrincipal ?? sourceClient?.internal?.maxIdPrincipal,
     scopes: [...(params.operatorScopes ?? [])],
   });
   const sessionEntry = params.preparedSession
@@ -344,7 +344,7 @@ async function invokeGatewayToolWithSignal(
     key: string,
     agentId: string,
     authorizeMissing: (
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       prepared?: Parameters<typeof authorizeSessionAgentRun>[1],
     ) => ReturnType<typeof authorizeGatewaySessionCreation> | null,
   ) => {

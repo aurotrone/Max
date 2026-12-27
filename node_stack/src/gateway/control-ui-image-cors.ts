@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 function resolveControlUiImageCorsOrigin(
   req: IncomingMessage,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): string | undefined {
   const rawOrigin = typeof req.headers.origin === "string" ? req.headers.origin.trim() : "";
   if (!rawOrigin) {
@@ -29,7 +29,7 @@ function resolveControlUiImageCorsOrigin(
 export function setControlUiImageCorsHeaders(
   req: IncomingMessage,
   res: ServerResponse,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): boolean {
   res.setHeader("Vary", "Origin, Authorization, Cookie");
   if (!req.headers.origin) {

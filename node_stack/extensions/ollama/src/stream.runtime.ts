@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { isIP } from "node:net";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
-import { shouldUseEnvHttpProxyForUrl } from "aurotrone/plugin-sdk/fetch-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
+import { shouldUseEnvHttpProxyForUrl } from "max/plugin-sdk/fetch-runtime";
 import type {
   AssistantMessage,
   ModelRequestHeaders,
@@ -11,13 +11,13 @@ import type {
   ToolCall,
   Tool,
   Usage,
-} from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream, transformMessages } from "aurotrone/plugin-sdk/llm";
-import type { ImageDescriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
-import { asNonNegativeFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+} from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream, transformMessages } from "max/plugin-sdk/llm";
+import type { ImageDescriptionRequest } from "max/plugin-sdk/media-understanding";
+import { asNonNegativeFiniteNumber } from "max/plugin-sdk/number-runtime";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { isNonSecretApiKeyMarker } from "max/plugin-sdk/provider-auth-markers";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
 import {
   applyProviderPayloadHook,
   buildAssistantMessage as buildStreamAssistantMessage,
@@ -32,14 +32,14 @@ import {
   parseTerminalToolCallArguments,
   recordSuppressedReasoning,
   sortPromptCacheToolsByName,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { estimateStringChars } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { estimateStringChars } from "max/plugin-sdk/text-utility-runtime";
 import {
   isOllamaCloudOrigin,
   OLLAMA_CLOUD_PROVIDER_ID,
@@ -417,7 +417,7 @@ function refusedConfiguredSocket(error: unknown, url: string): boolean {
   if (!endpoint || !isLoopbackHost(endpoint.hostname)) {
     return false;
   }
-  if (process.env["AUROTRONE_PROXY_ACTIVE"] === "1" && shouldUseEnvHttpProxyForUrl(url)) {
+  if (process.env["MAX_PROXY_ACTIVE"] === "1" && shouldUseEnvHttpProxyForUrl(url)) {
     return false;
   }
   const host = endpoint.hostname.replace(/^\[|\]$/gu, "");

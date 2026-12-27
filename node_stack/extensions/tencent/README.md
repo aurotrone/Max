@@ -1,13 +1,13 @@
-# Tencent Cloud Aurotrone provider
+# Tencent Cloud Max provider
 
-Official Aurotrone provider plugin for Tencent Cloud.
+Official Max provider plugin for Tencent Cloud.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/tencent-provider
+max plugins install @max/tencent-provider
 ```
 
 ## Docs
 
-See `docs/providers/tencent.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/providers/tencent`.
+See `docs/providers/tencent.md` in the Max repository, or the published docs at `https://docs.max.ai/providers/tencent`.

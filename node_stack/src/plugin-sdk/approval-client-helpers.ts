@@ -9,7 +9,7 @@ import type { ExecApprovalRequest } from "../infra/exec-approvals.js";
 import type { PluginApprovalRequest } from "../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequest } from "../infra/system-agent-approvals.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 import type { ReplyPayload } from "./reply-payload.js";
 import { normalizeAccountId } from "./routing.js";
 
@@ -25,11 +25,11 @@ type ChannelApprovalConfig = {
 };
 
 type ApprovalProfileParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 };
 
-function isApprovalTargetsMode(cfg: AurotroneConfig): boolean {
+function isApprovalTargetsMode(cfg: MaxConfig): boolean {
   const execApprovals = cfg.approvals?.exec;
   if (!execApprovals?.enabled) {
     return false;
@@ -50,7 +50,7 @@ export function isChannelExecApprovalClientEnabledFromConfig(params: {
 }
 
 export function isChannelExecApprovalTargetRecipient(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   senderId?: string | null;
   accountId?: string | null;
   channel: string;

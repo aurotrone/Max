@@ -7,16 +7,16 @@ import {
   serializeConfigResolutionFacts,
 } from "./resolution-facts.js";
 import { orderedRuntimeConfig, stableConfigStringify } from "./runtime-config-snapshot-match.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export type RuntimeConfigValueFact = {
-  value: AurotroneConfig | null;
+  value: MaxConfig | null;
   fingerprint: string;
   facts: ReturnType<typeof serializeConfigResolutionFacts>;
 };
-const immutableConfigHashes = new WeakMap<AurotroneConfig, string>();
+const immutableConfigHashes = new WeakMap<MaxConfig, string>();
 
-export function hashRuntimeConfigValue(value: AurotroneConfig): string {
+export function hashRuntimeConfigValue(value: MaxConfig): string {
   const immutable = isDeeplyFrozenPlainData(value);
   const cached = immutable ? immutableConfigHashes.get(value) : undefined;
   if (cached !== undefined) {
@@ -29,12 +29,12 @@ export function hashRuntimeConfigValue(value: AurotroneConfig): string {
   return fingerprint;
 }
 
-function sameRuntimeValues(left: AurotroneConfig, right: AurotroneConfig) {
+function sameRuntimeValues(left: MaxConfig, right: MaxConfig) {
   return isDeepStrictEqual(orderedRuntimeConfig(left), orderedRuntimeConfig(right));
 }
 
 export function prepareRuntimeConfigValueFact(
-  config: AurotroneConfig,
+  config: MaxConfig,
   previous: RuntimeConfigValueFact | null,
 ): RuntimeConfigValueFact {
   const facts = serializeConfigResolutionFacts(config);
@@ -59,7 +59,7 @@ export function prepareRuntimeConfigValueFact(
 }
 
 export function matchesRuntimeConfigValueFact(
-  config: AurotroneConfig,
+  config: MaxConfig,
   fact: RuntimeConfigValueFact,
 ): boolean {
   return fact.value
@@ -68,10 +68,10 @@ export function matchesRuntimeConfigValueFact(
 }
 
 export function matchesRuntimeSourceConfigValueFact(
-  config: AurotroneConfig,
+  config: MaxConfig,
   fact: RuntimeConfigValueFact,
 ): boolean {
-  const project = ({ meta, ...values }: AurotroneConfig) => {
+  const project = ({ meta, ...values }: MaxConfig) => {
     const { lastTouchedVersion: _lastTouchedVersion, ...sourceMeta } = meta ?? {};
     return { ...values, meta: sourceMeta };
   };
@@ -82,8 +82,8 @@ export function matchesRuntimeSourceConfigValueFact(
   );
 }
 
-export function hashModelConfig(config: AurotroneConfig, sourceConfig: AurotroneConfig): string {
-  const project = (value: AurotroneConfig) => ({
+export function hashModelConfig(config: MaxConfig, sourceConfig: MaxConfig): string {
+  const project = (value: MaxConfig) => ({
     config: projectConfigReadDependencies(value, "metadata"),
     providerOrder: Object.keys(value.models?.providers ?? {}),
     facts: serializeConfigResolutionFacts(value, (path) =>

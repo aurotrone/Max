@@ -1,6 +1,6 @@
 import path from "node:path";
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-runtime";
+import { patchSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./app-server/client.js";
 import { threadStartResult } from "./app-server/codex-app-server.test-fixtures.js";
@@ -190,7 +190,7 @@ it("restores the deleted thread inference route after manual resume without dist
     const reply = await command.handler(
       createContext("resume " + main.threadId, undefined, resumedContext),
     );
-    expect(reply.text).toContain("Attached this Aurotrone session");
+    expect(reply.text).toContain("Attached this Max session");
     expect(bindingStore.read({ kind: "session", ...resumedContext.sessionTarget })).toMatchObject({
       threadId: main.threadId,
       pendingResumeConfiguration: true,

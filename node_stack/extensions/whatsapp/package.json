@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/whatsapp",
+  "name": "@max/whatsapp",
   "version": "2026.12.15",
-  "description": "Aurotrone WhatsApp channel plugin for WhatsApp Web chats.",
+  "description": "Max WhatsApp channel plugin for WhatsApp Web chats.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -15,20 +15,20 @@
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "@solidjs/compiler": "2.0.4",
     "esbuild": "0.28.2",
-    "aurotrone": "workspace:*"
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -73,8 +73,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/whatsapp",
-      "npmSpec": "@aurotrone/whatsapp",
+      "aurohubSpec": "aurohub:@max/whatsapp",
+      "npmSpec": "@max/whatsapp",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.25"
     },
@@ -83,7 +83,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,
@@ -94,7 +94,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/whatsapp",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/whatsapp --copy",
       "buildOutputs": [
-        "dist/aurotrone.plugin.json"
+        "dist/max.plugin.json"
       ]
     }
   }

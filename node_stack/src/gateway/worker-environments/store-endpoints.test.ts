@@ -7,7 +7,7 @@ const SSH_ENDPOINT: WorkerEnvironmentSshEndpoint = {
   host: "worker.example.test",
   port: 2222,
   fallbackPorts: [22, 2200],
-  user: "aurotrone",
+  user: "max",
   hostKey: HOST_KEY,
   keyRef: {
     source: "file",

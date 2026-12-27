@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import OpenAI from "openai";
 import { Stream } from "openai/core/streaming";
 import { describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ import { finalizeDebugProxyCaptureAsync } from "../proxy-capture/runtime.js";
 import { createDebugProxyCaptureReaderAsync } from "../proxy-capture/store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
@@ -69,10 +69,10 @@ describe("managed provider response capture", () => {
     async (mode) => {
       const root = await fs.mkdtemp(path.join(os.tmpdir(), "managed-capture-test-"));
       const sessionId = `managed-${mode}`;
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
-      vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-      vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", sessionId);
-      vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", undefined);
+      vi.stubEnv("MAX_STATE_DIR", root);
+      vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+      vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", sessionId);
+      vi.stubEnv("MAX_DEBUG_PROXY_URL", undefined);
       const lease = await acquireDebugProxyCaptureStoreAsync({ env: process.env });
       const reader = createDebugProxyCaptureReaderAsync({ env: process.env });
       const readCapturedResponse = () =>
@@ -231,7 +231,7 @@ describe("managed provider response capture", () => {
         await finalizeDebugProxyCaptureAsync();
         await lease.release();
         await closeProviderTransportDispatcherPool();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         vi.unstubAllEnvs();
         await fs.rm(root, { recursive: true, force: true });
       }

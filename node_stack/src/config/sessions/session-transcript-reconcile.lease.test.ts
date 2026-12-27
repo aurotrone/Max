@@ -1,18 +1,18 @@
 import { MessageChannel, type Worker, type MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -38,8 +38,8 @@ const scope = { ...options, sessionId: "lease-failure", sessionKey: "agent:main:
 it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
   "reports %s failure after joining failed workers and exact lease cleanup",
   async (fault) => {
-    const stateDir = tempDirs.make("aurotrone-reconcile-lease-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-reconcile-lease-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot({});
       const workers: Worker[] = [];
       const ports: MessagePort[] = [];
@@ -59,11 +59,11 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
       try {
         await seedTranscript(scope, "seed", "lease fixture");
         await waitForSessionTranscriptIndexReconcile(options);
-        const seeded = openAurotroneAgentDatabase(options);
-        await closeAurotroneAgentDatabaseByPathAsync(seeded.path);
-        const database = openAurotroneAgentDatabase(options);
+        const seeded = openMaxAgentDatabase(options);
+        await closeMaxAgentDatabaseByPathAsync(seeded.path);
+        const database = openMaxAgentDatabase(options);
         markRebuild(database.db);
-        const state = openAurotroneStateDatabase();
+        const state = openMaxStateDatabase();
         const readLeases = () =>
           rows(state.db, "SELECT lease_id FROM agent_database_leases ORDER BY lease_id");
         const baseline = readLeases();
@@ -166,7 +166,7 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
         }
         expect(String(failure)).not.toContain("cleanup incomplete");
         expect(readLeases()).toEqual(writerLeases);
-        await closeAurotroneAgentDatabaseByPathAsync(database.path);
+        await closeMaxAgentDatabaseByPathAsync(database.path);
       } finally {
         admissionSpy.mockRestore();
         await Promise.all(workers.map((worker) => worker.terminate()));
@@ -175,9 +175,9 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
         }
         observer.beforeCreate = undefined;
         observer.onTask = undefined;
-        await closeAurotroneAgentDatabasesAsync(stateDir);
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxAgentDatabasesAsync(stateDir);
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         clearRuntimeConfigSnapshot();
       }
     });
@@ -186,18 +186,18 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
 );
 
 it("releases the planner lease when the planner itself fails before its read-only open", async () => {
-  const stateDir = tempDirs.make("aurotrone-reconcile-lease-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  const stateDir = tempDirs.make("max-reconcile-lease-");
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     setRuntimeConfigSnapshot({});
     const modes: SessionTranscriptReconcileWorkerInput["mode"][] = [];
     try {
       await seedTranscript(scope, "seed", "lease fixture");
       await waitForSessionTranscriptIndexReconcile(options);
-      const seeded = openAurotroneAgentDatabase(options);
-      await closeAurotroneAgentDatabaseByPathAsync(seeded.path);
-      const database = openAurotroneAgentDatabase(options);
+      const seeded = openMaxAgentDatabase(options);
+      await closeMaxAgentDatabaseByPathAsync(seeded.path);
+      const database = openMaxAgentDatabase(options);
       markRebuild(database.db);
-      const state = openAurotroneStateDatabase();
+      const state = openMaxStateDatabase();
       let plannerLeaseId: string | undefined;
       let creations = 0;
       observer.beforeCreate = (filename, workerOptions) => {
@@ -209,7 +209,7 @@ it("releases the planner lease when the planner itself fails before its read-onl
              const {syncBuiltinESMExports}=require('node:module');
              const Native=sqlite.DatabaseSync;
              sqlite.DatabaseSync=class extends Native{constructor(path,opts){
-               if(opts&&opts.readOnly&&String(path).includes('aurotrone-agent'))throw new Error('planner open fixture');
+               if(opts&&opts.readOnly&&String(path).includes('max-agent'))throw new Error('planner open fixture');
                super(path,opts);
              }};
              syncBuiltinESMExports();
@@ -235,13 +235,13 @@ it("releases the planner lease when the planner itself fails before its read-onl
           String(plannerLeaseId),
         ),
       ).toEqual([]);
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
     } finally {
       observer.beforeCreate = undefined;
       observer.onTask = undefined;
-      await closeAurotroneAgentDatabasesAsync(stateDir);
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxAgentDatabasesAsync(stateDir);
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
     }
   });

@@ -17,7 +17,7 @@ jobs:
   warm-release-npm:
     # New release-ci refs cannot read a sibling ref's cache. Scheduled main runs
     # publish portable npm downloads without executing package lifecycle hooks.
-    if: ${{ github.repository == 'aurotrone/aurotrone' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ github.repository == 'max/Max' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -29,10 +29,10 @@ jobs:
 
       - name: Warm release npm downloads
         env:
-          NPM_CONFIG_CACHE: ${{ github.workspace }}/.cache/aurotrone-cross-os-npm-cache
+          NPM_CONFIG_CACHE: ${{ github.workspace }}/.cache/max-cross-os-npm-cache
         run: |
-          npm install --global --prefix "$RUNNER_TEMP/aurotrone-npm-seed-prefix" \
-            aurotrone@latest --ignore-scripts --omit=dev --no-audit --no-fund
+          npm install --global --prefix "$RUNNER_TEMP/max-npm-seed-prefix" \
+            max@latest --ignore-scripts --omit=dev --no-audit --no-fund
 
       # Start each seed fresh so it contains only the current baseline graph.
       # The relative path and cross-OS archive flag must match every consumer.
@@ -40,6 +40,6 @@ jobs:
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .cache/aurotrone-cross-os-npm-cache/_cacache
-          key: aurotrone-cross-os-npm-v1-seed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/max-cross-os-npm-cache/_cacache
+          key: max-cross-os-npm-v1-seed-${{ github.run_id }}-${{ github.run_attempt }}
           enableCrossOsArchive: true

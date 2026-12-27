@@ -375,10 +375,10 @@ it("previews a drag on reservation readers and writes <html> once on release", a
   document.body.insertAdjacentHTML(
     "beforeend",
     `<div class="shell"><main class="content"></main></div>
-     <aurotrone-browser-panel></aurotrone-browser-panel><section class="assistant-panel"></section>`,
+     <max-browser-panel></max-browser-panel><section class="assistant-panel"></section>`,
   );
   const content = document.querySelector<HTMLElement>(".content")!;
-  const browser = document.querySelector<HTMLElement>("aurotrone-browser-panel")!;
+  const browser = document.querySelector<HTMLElement>("max-browser-panel")!;
   const assistant = document.querySelector<HTMLElement>(".assistant-panel")!;
   await loadDragPreview();
   const host = { notify: vi.fn() };

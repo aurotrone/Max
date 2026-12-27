@@ -1,13 +1,13 @@
 import {
   asOptionalRecord,
   isRecord as hasRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   normalizeArrayBackedTrimmedStringList,
   normalizeTrimmedStringList,
   sortUniqueStrings,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { sanitizeServerName, TOOL_NAME_SEPARATOR } from "../../../agents/agent-bundle-mcp-names.js";
 import { listAgentEntriesWithSource } from "../../../agents/agent-scope-config.js";
 import { compileGlobPatterns, matchesAnyGlobPattern } from "../../../agents/glob-pattern.js";
@@ -18,7 +18,7 @@ import {
   normalizeToolPolicyName,
   resolveToolProfilePolicy,
 } from "../../../agents/tool-policy.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizePluginId } from "../../../plugins/config-state.js";
 import { loadManifestMetadataSnapshot } from "../../../plugins/manifest-contract-eligibility.js";
 import type { PluginManifestRegistry } from "../../../plugins/manifest-registry.js";
@@ -57,7 +57,7 @@ function collectToolPolicySources(policy: unknown, label: string, out: ToolAllow
   }
 }
 
-function collectToolAllowlistSources(cfg: AurotroneConfig): ToolAllowlistSource[] {
+function collectToolAllowlistSources(cfg: MaxConfig): ToolAllowlistSource[] {
   const sources: ToolAllowlistSource[] = [];
   collectToolPolicySources(cfg.tools, "tools", sources);
   for (const { entry: agent, source } of listAgentEntriesWithSource(cfg)) {
@@ -102,7 +102,7 @@ function collectToolOwners(registry: PluginManifestRegistry): Map<string, string
   return owners;
 }
 
-function collectConfiguredMcpServerNames(cfg: AurotroneConfig): string[] {
+function collectConfiguredMcpServerNames(cfg: MaxConfig): string[] {
   return Object.entries(asOptionalRecord(cfg.mcp?.servers) ?? {})
     .filter(([, value]) => hasRecord(value) && value.enabled !== false)
     .map(([name]) => name.trim())
@@ -157,7 +157,7 @@ function buildEffectiveSandboxToolPolicy(params: {
 }
 
 function collectActiveSandboxToolPolicies(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   serverNames: readonly string[],
 ): ActiveSandboxToolPolicy[] {
   const out = new Map<string, ActiveSandboxToolPolicy>();
@@ -281,7 +281,7 @@ function profileToolPolicyBlocksMcp(policy: unknown, serverNames: readonly strin
 }
 
 function nonSandboxToolPoliciesBlockMcp(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   serverNames: readonly string[];
   agent?: Record<string, unknown>;
 }): boolean {
@@ -330,7 +330,7 @@ function formatMcpServerSummary(serverNames: readonly string[]): string {
   return `${serverNames.length} MCP ${noun}${listed ? ` (${listed}${suffix})` : ""}`;
 }
 
-function collectSandboxMcpAllowlistWarnings(cfg: AurotroneConfig): string[] {
+function collectSandboxMcpAllowlistWarnings(cfg: MaxConfig): string[] {
   const serverNames = collectConfiguredMcpServerNames(cfg);
   if (serverNames.length === 0) {
     return [];
@@ -364,7 +364,7 @@ function addIssue(issues: Map<string, Set<string>>, key: string, sourceLabel: st
 }
 
 export function collectPluginToolAllowlistWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   if (params.cfg.plugins?.enabled === false) {

@@ -21,8 +21,8 @@ Date.now = () => now;
 const open = fs.promises.open.bind(fs.promises);
 fs.promises.open = async (...args: Parameters<typeof open>) => {
   const handle = await open(...args);
-  const root = process.env.AUROTRONE_PREPARED_TEST_WORKSPACE;
-  const reads = process.env.AUROTRONE_PREPARED_TEST_READS;
+  const root = process.env.MAX_PREPARED_TEST_WORKSPACE;
+  const reads = process.env.MAX_PREPARED_TEST_READS;
   if (root && reads && String(args[0]).startsWith(root + path.sep)) {
     const createReadStream = handle.createReadStream.bind(handle);
     handle.createReadStream = (...options) => {
@@ -35,10 +35,10 @@ fs.promises.open = async (...args: Parameters<typeof open>) => {
 const lstat = fs.lstatSync;
 fs.lstatSync = new Proxy(lstat, {
   apply(target, receiver, args) {
-    const stats = process.env.AUROTRONE_PREPARED_TEST_STATS;
+    const stats = process.env.MAX_PREPARED_TEST_STATS;
     if (
       stats &&
-      args[0] === path.join(process.env.AUROTRONE_PREPARED_TEST_WORKSPACE!, "source.txt") &&
+      args[0] === path.join(process.env.MAX_PREPARED_TEST_WORKSPACE!, "source.txt") &&
       fs.existsSync(stats)
     ) {
       fs.appendFileSync(stats, "stat\n");

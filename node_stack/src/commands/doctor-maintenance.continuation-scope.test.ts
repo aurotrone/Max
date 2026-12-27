@@ -12,12 +12,12 @@ import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunPhase } from "../infra/update-run-ledger.js";
 import { listUpdateRuns } from "../infra/update-run-reader.js";
 import * as pluginResources from "../plugins/doctor-contract-preparation.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  isAurotroneStateDatabaseOpen,
-} from "../state/aurotrone-state-db-cache.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+  closeMaxStateDatabaseAsync,
+  isMaxStateDatabaseOpen,
+} from "../state/max-state-db-cache.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/max-state-db-doctor-schema.js";
 import { parseUpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 import {
   beginDoctorRepair,
@@ -49,12 +49,12 @@ it.each(["standalone", "admitted", "competing run"] as const)(
   "checks installed-service legacy admission: %s",
   async (scenario) => {
     const { env } = fixture(true);
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, { env });
     recordUpdateRunPhase(run.runId, "activating", {}, { env });
-    const root = path.join(env.AUROTRONE_STATE_DIR, "install");
+    const root = path.join(env.MAX_STATE_DIR, "install");
     fs.mkdirSync(root);
     const phases: unknown[] = [];
     prepareService.mockImplementation(async (params) => {
@@ -126,18 +126,18 @@ it.each([true, false])(
   "keeps Doctor continuation with its repair scope (cached writer: %s)",
   async (keepWriter) => {
     const { env, database, family, assertIsolation } = fixture(true);
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
     const run = createUpdateRun(
       { trigger: "cli", origin: { driver: readUpdateRunDriver() } },
       { env },
     );
     vi.stubEnv(UPDATE_RUN_ID_ENV, run.runId);
-    const install = path.join(env.AUROTRONE_STATE_DIR, "install");
+    const install = path.join(env.MAX_STATE_DIR, "install");
     fs.mkdirSync(install);
     const hashes = vi.spyOn(snapshots, "readSqliteSourceContentVersionSync");
-    const pluginDirectory = path.join(env.AUROTRONE_STATE_DIR, "plugin-data");
+    const pluginDirectory = path.join(env.MAX_STATE_DIR, "plugin-data");
     fs.mkdirSync(pluginDirectory);
     const pluginPath = (index: number) => path.join(pluginDirectory, `${index}.txt`);
     for (let index = 0; index < 32; index++) {
@@ -174,7 +174,7 @@ it.each([true, false])(
       await gateway!.release();
       gateway = undefined;
       if (!keepWriter) {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       const stopped = { ...inspected, stopped: true, running: false, offline: true };
       params.onStopped?.(stopped);
@@ -196,8 +196,8 @@ it.each([true, false])(
             const original = family();
             listUpdateRuns({}, { env }, openDoctorStateSchemaReadAdmission);
             if (!keepWriter) {
-              expect(isAurotroneStateDatabaseOpen(database)).toBe(false);
-              const scope = getAurotroneDatabaseMaintenanceScope()!;
+              expect(isMaxStateDatabaseOpen(database)).toBe(false);
+              const scope = getMaxDatabaseMaintenanceScope()!;
               hashes.mockClear();
               const { ref } = await captureUpdateRecoveryBaseline({
                 runId: "doctor-plugin-capture",

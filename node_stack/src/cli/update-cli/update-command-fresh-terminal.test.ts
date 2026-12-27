@@ -22,7 +22,7 @@ describe("fresh update terminal reporting", () => {
   it("publishes one metadata refusal for a preview without entering a mutation lease", async () => {
     allowPackageRuntime();
     const doctor = vi.spyOn(packageUpdate, "runPackageUpdateDoctor");
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", "  1c5a25f3-f46a-408b-a87f-a0f0d1f80ee7  ");
+    vi.stubEnv("MAX_UPDATE_RUN_ID", "  1c5a25f3-f46a-408b-a87f-a0f0d1f80ee7  ");
     vi.mocked(packageMetadata.fetchNpmPackageTargetStatus).mockResolvedValueOnce(metadataRefusal);
     const observations: string[] = [];
     const enter = vi.fn();

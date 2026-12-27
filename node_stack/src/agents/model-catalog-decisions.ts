@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { normalizePluginsConfig, type NormalizedPluginsConfig } from "../plugins/config-state.js";
 import { isManifestPluginAvailableForControlPlane } from "../plugins/manifest-contract-eligibility.js";
 import { resolveProviderAuthScope } from "../plugins/provider-auth-scope.js";
@@ -10,8 +10,8 @@ import {
   withCurrentReadAuthority,
   type CurrentReadAuthority,
 } from "../shared/current-read-authority.js";
-import { getActiveAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { getActiveMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import type { PersonalCatalogSelection } from "../state/user-model-accounts.js";
 import { captureUserProfileModelAccountLinksAuthority } from "../state/user-profile-events.js";
@@ -72,7 +72,7 @@ export async function prepareModelCatalogDecisions(
   if (!selection || params.preparedPersonalCatalog) {
     return withCurrentReadAuthority(authority, () => createModelCatalogDecisions(params));
   }
-  const context = captureAurotroneStateReadWorkerContext();
+  const context = captureMaxStateReadWorkerContext();
   const linksAreCurrent =
     "requesterProfileId" in selection
       ? captureUserProfileModelAccountLinksAuthority(
@@ -98,7 +98,7 @@ export async function prepareModelCatalogDecisions(
   const { readPersonalCatalogProfiles } = await import("./auth-profiles/sqlite-read.js");
   const profiles = await withCurrentReadAuthority(authority, () => {
     assertPreparedCurrent();
-    if ("requesterProfileId" in selection && getActiveAurotroneStateDatabaseReadSnapshot()) {
+    if ("requesterProfileId" in selection && getActiveMaxStateDatabaseReadSnapshot()) {
       throw new PreparedModelRuntimePublicationSupersededError(
         "Default account selection requires current link authority",
       );
@@ -522,7 +522,7 @@ export function createModelCatalogDecisions(params: ModelCatalogDecisionParams) 
               evaluation,
               pluginRegistry: params.pluginRegistry,
               resolveOpenAIProviderRoutes,
-            })?.id ?? "aurotrone";
+            })?.id ?? "max";
           const selected = selectModelCatalogRuntimeEntry({ entry, routeVariants, runtimeId });
           return view.project(selected.entry, evaluation, selected.variants).runtimeEntry;
         });
@@ -556,8 +556,8 @@ export function createModelCatalogDecisions(params: ModelCatalogDecisionParams) 
         resolveOpenAIProviderRoutes,
       });
       const candidates = new Set([
-        selected?.id ?? "aurotrone",
-        "aurotrone",
+        selected?.id ?? "max",
+        "max",
         ...(params.pluginRegistry?.agentHarnesses.map(({ harness }) => harness.id) ?? []),
         ...variants.flatMap((variant) => (variant.nativeRuntime ? [variant.nativeRuntime] : [])),
         ...(initial.routeResolution?.kind === "routes"
@@ -605,7 +605,7 @@ export function createModelCatalogDecisions(params: ModelCatalogDecisionParams) 
           continue;
         }
         if (
-          runtimeId !== "aurotrone" &&
+          runtimeId !== "max" &&
           !cliRuntimeBindings.some(
             (binding) =>
               binding.runtime === runtimeId &&

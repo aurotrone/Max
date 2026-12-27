@@ -124,7 +124,7 @@ it.each(["tool", "item"] as const)(
     await vi.runOnlyPendingTimersAsync();
     expect(rows()).toEqual(continued);
     const secondSteer = nativeMessage("user", "Also inspect the second file", 300, {
-      ...steer["__aurotrone"],
+      ...steer["__max"],
       id: "steer-2",
       seq: 6,
       idempotencyKey: "steer-run-2:user",

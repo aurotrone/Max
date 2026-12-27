@@ -3,8 +3,8 @@ import {
   prepareAcpSessionEntryRead,
   type AcpSessionEntryPreparer,
   type PreparedAcpSessionEntryRead,
-} from "aurotrone/plugin-sdk/acp-runtime";
-import { isAcpSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/acp-runtime";
+import { isAcpSessionKey } from "max/plugin-sdk/routing";
 import type { TelegramRuntime } from "./runtime.types.js";
 import { persistBindingMutation } from "./thread-bindings-persistence.js";
 import { resolveBindingKey } from "./thread-bindings-session.js";

@@ -1,7 +1,7 @@
 ---
-summary: "Use MiniMax models in Aurotrone"
+summary: "Use MiniMax models in Max"
 read_when:
-  - You want MiniMax models in Aurotrone
+  - You want MiniMax models in Max
   - You need MiniMax setup guidance
 title: "MiniMax"
 ---
@@ -37,20 +37,20 @@ Run onboarding for your auth method and region:
 
 | Auth                | Region        | Command                                               | API host           |
 | ------------------- | ------------- | ----------------------------------------------------- | ------------------ |
-| OAuth (Coding Plan) | International | `aurotrone onboard --auth-choice minimax-global-oauth` | `api.minimax.io`   |
-| OAuth (Coding Plan) | China         | `aurotrone onboard --auth-choice minimax-cn-oauth`     | `api.minimaxi.com` |
-| API key             | International | `aurotrone onboard --auth-choice minimax-global-api`   | `api.minimax.io`   |
-| API key             | China         | `aurotrone onboard --auth-choice minimax-cn-api`       | `api.minimaxi.com` |
+| OAuth (Coding Plan) | International | `max onboard --auth-choice minimax-global-oauth` | `api.minimax.io`   |
+| OAuth (Coding Plan) | China         | `max onboard --auth-choice minimax-cn-oauth`     | `api.minimaxi.com` |
+| API key             | International | `max onboard --auth-choice minimax-global-api`   | `api.minimax.io`   |
+| API key             | China         | `max onboard --auth-choice minimax-cn-api`       | `api.minimaxi.com` |
 
 Then check the models and choose one:
 
 ```bash
-aurotrone models list --provider minimax          # API key
-aurotrone models list --provider minimax-portal   # OAuth
-aurotrone models set minimax/MiniMax-M3
+max models list --provider minimax          # API key
+max models list --provider minimax-portal   # OAuth
+max models set minimax/MiniMax-M3
 ```
 
-If an OAuth refresh is refused, run `aurotrone models auth login --provider minimax-portal` again. This happens for older saved sign-ins, or when `models.providers.minimax-portal.baseUrl` points to the other region.
+If an OAuth refresh is refused, run `max models auth login --provider minimax-portal` again. This happens for older saved sign-ins, or when `models.providers.minimax-portal.baseUrl` points to the other region.
 
 ### Config example
 
@@ -85,9 +85,9 @@ Set `baseUrl` to your region's host:
 }
 ```
 
-<a id="configure-via-aurotrone-configure" />
+<a id="configure-via-max-configure" />
 
-You can also run `aurotrone configure` and choose **Model/auth**.
+You can also run `max configure` and choose **Model/auth**.
 
 ## Capabilities
 
@@ -134,7 +134,7 @@ Image generation ignores `models.providers.minimax.baseUrl`. Set `MINIMAX_API_HO
 
 - Models: `speech-2.8-hd`, `speech-2.8-turbo`, `speech-2.6-hd`, `speech-2.6-turbo`, `speech-02-hd`, `speech-02-turbo`, `speech-01-hd`, `speech-01-turbo`.
 - Auth order: `tts.providers.minimax.apiKey`, `minimax-portal` profiles, `MINIMAX_OAUTH_TOKEN`, `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`, then `MINIMAX_API_KEY`.
-- Without a TTS host, Aurotrone uses the `minimax-portal` OAuth host if configured.
+- Without a TTS host, Max uses the `minimax-portal` OAuth host if configured.
 - Audio is MP3. Voice notes are converted to 48kHz Opus with `ffmpeg`.
 
 ### Music generation
@@ -212,7 +212,7 @@ The region comes from `plugins.entries.minimax.config.webSearch.region`, then `M
   </Accordion>
 
   <Accordion title="Coding Plan usage details">
-    Aurotrone shows remaining Coding Plan quota as `% left`. It needs a coding plan key or stored MiniMax OAuth, and polls `/v1/token_plan/remains` on the host from your provider `baseUrl`. Without a valid base URL, it uses the China host.
+    Max shows remaining Coding Plan quota as `% left`. It needs a coding plan key or stored MiniMax OAuth, and polls `/v1/token_plan/remains` on the host from your provider `baseUrl`. Without a valid base URL, it uses the China host.
   </Accordion>
 </AccordionGroup>
 
@@ -222,9 +222,9 @@ The region comes from `plugins.entries.minimax.config.webSearch.region`, then `M
 
 <AccordionGroup>
   <Accordion title='"Unknown model: minimax/MiniMax-M3"'>
-    The MiniMax provider is usually not configured. Run `aurotrone configure` and select a **MiniMax** auth option, or set `MINIMAX_API_KEY` or `MINIMAX_OAUTH_TOKEN`.
+    The MiniMax provider is usually not configured. Run `max configure` and select a **MiniMax** auth option, or set `MINIMAX_API_KEY` or `MINIMAX_OAUTH_TOKEN`.
 
-    Model IDs are **case-sensitive**. Use `minimax/MiniMax-M3` with an API key and `minimax-portal/MiniMax-M3` with OAuth. Then check with `aurotrone models list`.
+    Model IDs are **case-sensitive**. Use `minimax/MiniMax-M3` with an API key and `minimax-portal/MiniMax-M3` with OAuth. Then check with `max models list`.
 
   </Accordion>
 </AccordionGroup>

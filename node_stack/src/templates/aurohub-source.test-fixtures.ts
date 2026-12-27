@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { TemplateManifest } from "./types.js";
 
-const packageName = "@aurotrone/research-briefing";
+const packageName = "@max/research-briefing";
 export const personalPackageName = "@alice/research-briefing";
 export const version = "1.0.0";
 export const archiveBytes = Buffer.alloc(321);
@@ -37,7 +37,7 @@ export const matchingSecurity = {
   },
   overview: "No concerning capabilities found.",
   verdict: "benign",
-  securityAuditUrl: "https://aurohub.ai/aurotrone/templates/research-briefing/security-audit",
+  securityAuditUrl: "https://aurohub.ai/max/templates/research-briefing/security-audit",
   trust: {
     scanStatus: "clean",
     moderationState: "approved",
@@ -54,7 +54,7 @@ export const officialPackage = (name = packageName) => ({
   family: "template",
   channel: "official",
   isOfficial: true,
-  ownerHandle: "aurotrone",
+  ownerHandle: "max",
   ownerOfficial: true,
   updatedAt: 2,
   latestVersion: version,

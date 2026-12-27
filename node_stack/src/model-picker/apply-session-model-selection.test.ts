@@ -6,7 +6,7 @@ import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import { clearFollowupQueue, getFollowupQueue } from "../auto-reply/reply/queue/state.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import {
@@ -19,7 +19,7 @@ import {
 await vi.hoisted(() => import("./apply-session-model-selection.test-support.js"));
 const { effects, placementMocks } = selectionMocks;
 
-const persistedSession = useSelectionStore("aurotrone-model-picker-profile-");
+const persistedSession = useSelectionStore("max-model-picker-profile-");
 const { lifecycleEvents, expectNoSelectionEffects } = useSelectionEffects();
 
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -241,7 +241,7 @@ it("applies authorized selection effects once to the resolved target session", a
     agents: { ...cfg.agents, entries: { main: { model: "anthropic/claude-sonnet-4-6" } } },
   };
   effects.mutateConfigFileWithRetry.mockImplementationOnce(
-    async ({ mutate }: { mutate: (config: AurotroneConfig) => string }) => ({
+    async ({ mutate }: { mutate: (config: MaxConfig) => string }) => ({
       nextConfig: draft,
       result: mutate(draft),
     }),
@@ -287,7 +287,7 @@ it("applies authorized selection effects once to the resolved target session", a
   );
 });
 
-it.each([undefined, "aurotrone", "claude-cli"])(
+it.each([undefined, "max", "claude-cli"])(
   "persists SDK model-only selection with inherited runtime %s",
   async (agentRuntimeOverride) => {
     const target = await persistedSession(
@@ -301,14 +301,14 @@ it.each([undefined, "aurotrone", "claude-cli"])(
       "agent:main:dm:runtime-compat",
     );
     const cfg = {
-      agents: { defaults: { models: { "openai/gpt-4o": { agentRuntime: { id: "aurotrone" } } } } },
+      agents: { defaults: { models: { "openai/gpt-4o": { agentRuntime: { id: "max" } } } } },
     };
     const result = await select({ ...target, cfg });
     expect(result).toMatchObject({
       status: "applied",
       provider: "openai",
       model: "gpt-4o",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     });
     const stored = loadSessionEntryReadOnly(target);
     expect(stored).toMatchObject({ providerOverride: "openai", modelOverride: "gpt-4o" });
@@ -441,7 +441,7 @@ it.each<[string, SessionEntry]>([
 
 it("keeps idempotent model acknowledgement facts without duplicate effects", async () => {
   const sessionEntry = createSelectedEntry("openai", "gpt-4o", {
-    agentRuntimeOverride: "aurotrone",
+    agentRuntimeOverride: "max",
     thinkingLevel: "adaptive",
   });
   const result = await select({

@@ -1,7 +1,7 @@
 import {
   collectErrorGraphCandidates,
   readErrorCauses,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import {
   MessageInjectionAcceptedUnconfirmedError,
   MessageInjectionWithdrawnError,

@@ -1,4 +1,4 @@
-import { createRouter, definePage, type PageDefinition, type RouteMatch } from "@aurotrone/uirouter";
+import { createRouter, definePage, type PageDefinition, type RouteMatch } from "@max/uirouter";
 import type { JSX } from "@solidjs/web";
 import type { SolidRouteProps } from "../app-route-types.tsx";
 

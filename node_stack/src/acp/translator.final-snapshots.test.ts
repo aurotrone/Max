@@ -89,7 +89,7 @@ describe("acp final chat snapshots", () => {
                 {
                   role: "assistant",
                   content: [{ type: "text", text: "BRAVO" }],
-                  __aurotrone: { runId },
+                  __max: { runId },
                 },
               ],
             }
@@ -112,12 +112,12 @@ describe("acp final chat snapshots", () => {
   const steeredUserRow = (runId: string, steerTargetRunId = "run-a") => ({
     role: "user",
     content: "hello",
-    __aurotrone: { idempotencyKey: `${runId}:user`, steerTargetRunId },
+    __max: { idempotencyKey: `${runId}:user`, steerTargetRunId },
   });
   const consumingAnswer = (text: string, runId = "run-a") => ({
     role: "assistant",
     content: [{ type: "text", text }],
-    __aurotrone: { runId },
+    __max: { runId },
   });
   const textChunks = (sessionUpdate: ReturnType<typeof createPromptScenario>["sessionUpdate"]) =>
     sessionUpdate.mock.calls.flatMap(([{ sessionId, update }]) =>
@@ -245,7 +245,7 @@ describe("acp final chat snapshots", () => {
     await chat(runId);
     await expect(result).resolves.toEqual({ stopReason: "end_turn" });
     expect(textChunks(sessionUpdate)).toEqual([
-      "session-1:[Aurotrone interruption] Full reply recovery unavailable (wait-failed). Check the session history.",
+      "session-1:[Max interruption] Full reply recovery unavailable (wait-failed). Check the session history.",
     ]);
   });
 
@@ -263,7 +263,7 @@ describe("acp final chat snapshots", () => {
       2,
       "max_tokens",
       [
-        "session-1:[Aurotrone interruption] Full reply recovery unavailable (history-request-failed). Check the session history.",
+        "session-1:[Max interruption] Full reply recovery unavailable (history-request-failed). Check the session history.",
       ],
     ],
   ])(
@@ -341,7 +341,7 @@ describe("acp final chat snapshots", () => {
     h.agent.handleGatewayReconnect();
     await expect(result).resolves.toEqual({ stopReason: "end_turn" });
     expect(textChunks(h.sessionUpdate)).toEqual([
-      "session-1:[Aurotrone interruption] Full reply recovery unavailable (wait-failed). Check the session history.",
+      "session-1:[Max interruption] Full reply recovery unavailable (wait-failed). Check the session history.",
     ]);
   });
 
@@ -400,7 +400,7 @@ describe("acp side results", () => {
     {
       text: "The side question could not be answered.",
       isError: true,
-      expected: "[Aurotrone interruption] The side question could not be answered.",
+      expected: "[Max interruption] The side question could not be answered.",
     },
   ])("delivers the side result before end_turn (isError=$isError)", async (answer) => {
     const delivery = createDeferred();

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import { startLazyPluginServiceModule } from "./lazy-service-module.js";
@@ -18,8 +18,8 @@ function startService(params: Partial<Parameters<typeof startLazyPluginServiceMo
 }
 
 afterEach(() => {
-  delete process.env.AUROTRONE_LAZY_SERVICE_SKIP;
-  delete process.env.AUROTRONE_LAZY_SERVICE_OVERRIDE;
+  delete process.env.MAX_LAZY_SERVICE_SKIP;
+  delete process.env.MAX_LAZY_SERVICE_OVERRIDE;
 });
 
 it("starts the default module and returns its stop hook", async () => {
@@ -36,11 +36,11 @@ it("starts the default module and returns its stop hook", async () => {
 });
 
 it("honors skip env before loading the module", async () => {
-  process.env.AUROTRONE_LAZY_SERVICE_SKIP = "1";
+  process.env.MAX_LAZY_SERVICE_SKIP = "1";
   const loadDefaultModule = vi.fn(async () => createLazyModuleLifecycle().module);
 
   const handle = await startService({
-    skipEnvVar: "AUROTRONE_LAZY_SERVICE_SKIP",
+    skipEnvVar: "MAX_LAZY_SERVICE_SKIP",
     loadDefaultModule,
   });
 
@@ -51,7 +51,7 @@ it("honors skip env before loading the module", async () => {
 it.each(["C:\\Users\\alice\\browser-service.mjs", "virtual:service"])(
   "loads caller-owned override %s with optional validation",
   async (specifier) => {
-    process.env.AUROTRONE_LAZY_SERVICE_OVERRIDE = specifier;
+    process.env.MAX_LAZY_SERVICE_OVERRIDE = specifier;
     const start = vi.fn(async () => {});
     const loadOverrideModule = vi.fn(async () => ({ startOverride: start }));
     const validateOverrideSpecifier = specifier.startsWith("virtual:")
@@ -60,7 +60,7 @@ it.each(["C:\\Users\\alice\\browser-service.mjs", "virtual:service"])(
 
     const load = () =>
       startService({
-        overrideEnvVar: "AUROTRONE_LAZY_SERVICE_OVERRIDE",
+        overrideEnvVar: "MAX_LAZY_SERVICE_OVERRIDE",
         loadOverrideModule,
         validateOverrideSpecifier,
         startExportNames: ["startOverride"],

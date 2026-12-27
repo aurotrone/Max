@@ -1,4 +1,4 @@
-import { isWindowsDrivePath } from "@aurotrone/fs-safe/archive";
+import { isWindowsDrivePath } from "@max/fs-safe/archive";
 import { describe, expect, it } from "vitest";
 
 describe("archive path helpers", () => {

@@ -30,7 +30,7 @@ let env: NodeJS.ProcessEnv;
 const entryPath = (directory = root) => path.join(directory, "dist/entry.js");
 const readEntry = () => fs.readFile(entryPath(), "utf8");
 async function writeRuntime(directory: string) {
-  await fs.writeFile(path.join(directory, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(directory, "package.json"), JSON.stringify({ name: "max" }));
   await fs.mkdir(path.join(directory, "dist"));
   await fs.writeFile(entryPath(directory), "original\n");
 }
@@ -70,7 +70,7 @@ const prepareAi = () => prepareTestRuntime(root, env, undefined, { withAiPackage
 
 beforeEach(async () => {
   root = tempDirs.make("test-runtime-preparation-");
-  env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state"), AUROTRONE_RUNNER_LOG: "0" };
+  env = { HOME: root, MAX_STATE_DIR: path.join(root, "state"), MAX_RUNNER_LOG: "0" };
   await writeRuntime(root);
   await fs.writeFile(path.join(root, "pnpm-workspace.yaml"), "packages: []\n");
   vi.spyOn(gatewayBindings, "discoverManagedGatewayBindings").mockImplementation(
@@ -101,7 +101,7 @@ it.each([undefined, "0", "1"])(
   "preserves the caller's declaration scope before admitting E2E readers: skip DTS=%s",
   async (dts) => {
     if (dts !== undefined) {
-      env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD = dts;
+      env.MAX_RUN_NODE_SKIP_DTS_BUILD = dts;
     }
     mockPreparation(true, true);
     const writers: string[] = [];
@@ -109,7 +109,7 @@ it.each([undefined, "0", "1"])(
       steps: undefined,
       runStep: async ({ args, options }) => {
         if (args.includes("scripts/tsdown-build.mts")) {
-          expect(options.env?.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe(dts ?? "1");
+          expect(options.env?.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe(dts ?? "1");
           const runtime = dts === "0" ? "typed runtime" : "runtime";
           writers.push(runtime);
           await fs.writeFile(entryPath(), `${runtime}\n`);
@@ -151,7 +151,7 @@ it.each([undefined, "0", "1"])(
 it.each(["warm", "postbuild", "locked recheck"])(
   "retains the original-environment AI writer after %s preparation",
   async (preparation) => {
-    env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD = "1";
+    env.MAX_RUN_NODE_SKIP_DTS_BUILD = "1";
     const resolvePreparation = mockPreparation(preparation === "postbuild");
     if (preparation === "locked recheck") {
       resolvePreparation.mockReturnValueOnce({ build: true, runtime: true, immutable: false });
@@ -207,7 +207,7 @@ it.each([
   const admitted = "admitted" in scenario && scenario.admitted;
   if (service === "incomplete inventory") {
     vi.mocked(gatewayBindings.discoverManagedGatewayBindings).mockRestore();
-    vi.spyOn(serviceInventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
+    vi.spyOn(serviceInventory, "listManagedMaxGatewayServices").mockResolvedValue({
       services: [],
       errors: [{ source: "fixture", message: "Unreadable service directory" }],
     });
@@ -245,7 +245,7 @@ it.each([
     vi.mocked(gatewayService.readGatewayServiceState).mockResolvedValue(serviceState(true));
   }
   const compiler = vi.fn(async ({ options }: { options: { env?: NodeJS.ProcessEnv } }) => {
-    expect(options.env?.AUROTRONE_BUILD_PRIVATE_QA).toBe("1");
+    expect(options.env?.MAX_BUILD_PRIVATE_QA).toBe("1");
     await fs.writeFile(entryPath(), "rebuilt\n");
     return { status: 0 };
   });

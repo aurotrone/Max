@@ -11,7 +11,7 @@ import { getHeapStatistics } from "node:v8";
 const { values } = parseArgs({
   options: {
     root: { type: "string" },
-    source: { type: "string", default: "src/state/aurotrone-agent-db-validation-cache.ts" },
+    source: { type: "string", default: "src/state/max-agent-db-validation-cache.ts" },
     iterations: { type: "string", default: "1000" },
   },
 });
@@ -24,7 +24,7 @@ const iterations = Number(values.iterations);
 assert(Number.isSafeInteger(iterations) && iterations > 0);
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 const source = fs.readFileSync(values.source, "utf8");
 const sourceSha256 = createHash("sha256").update(source).digest("hex");
 let loaded = false;
@@ -32,7 +32,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/aurotrone-agent-db-validation-cache.ts")
+      new URL(url).pathname.endsWith("/max-agent-db-validation-cache.ts")
     ) {
       loaded = true;
       return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
@@ -47,21 +47,21 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const {
-  captureAurotroneAgentDatabaseReadValidation: capture,
-  releaseAurotroneAgentDatabaseReadValidation: releaseValidation,
-} = await import("../../src/state/aurotrone-agent-db-validation-cache.ts");
+  captureMaxAgentDatabaseReadValidation: capture,
+  releaseMaxAgentDatabaseReadValidation: releaseValidation,
+} = await import("../../src/state/max-agent-db-validation-cache.ts");
 assert(loaded, "Requested validation owner was not loaded");
-const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-const database = openAurotroneAgentDatabase(options);
-runAurotroneAgentWriteTransaction((owner) => {
+const options = { agentId: "synthetic", env: { MAX_STATE_DIR: root } };
+const database = openMaxAgentDatabase(options);
+runMaxAgentWriteTransaction((owner) => {
   for (let i = 0; i < 5000; i++) {
     writeSessionEntry(owner, `agent:synthetic:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -150,8 +150,8 @@ try {
   }
   commands.close();
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

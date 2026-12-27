@@ -17,9 +17,9 @@ async function writePackage(root: string, version: string) {
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version }),
+    JSON.stringify({ name: "max", version }),
   );
-  await fs.writeFile(path.join(root, "aurotrone.mjs"), 'import "./dist/index.js";\n');
+  await fs.writeFile(path.join(root, "max.mjs"), 'import "./dist/index.js";\n');
   await fs.writeFile(path.join(root, "dist", "index.js"), `export default "${version}";\n`);
 }
 
@@ -33,13 +33,13 @@ function gatewayArgs(cliEntrypoint: string, runtimePath = process.execPath) {
 }
 
 async function createPnpmInstall(nestedStore: boolean) {
-  const home = tempDirs.make("aurotrone-pnpm-task-");
+  const home = tempDirs.make("max-pnpm-task-");
   const layout = path.join(home, "pnpm", "global", "5");
   const modules = path.join(layout, "node_modules");
   const store = path.join(nestedStore ? modules : layout, ".pnpm");
-  const stableRoot = path.join(modules, "aurotrone");
+  const stableRoot = path.join(modules, "max");
   const writeGeneration = async (version: string) => {
-    const root = path.join(store, `aurotrone@${version}`, "node_modules", "aurotrone");
+    const root = path.join(store, `max@${version}`, "node_modules", "max");
     await writePackage(root, version);
     return root;
   };
@@ -53,7 +53,7 @@ async function createPnpmInstall(nestedStore: boolean) {
 
 describe("pnpm Scheduled Task entrypoint", () => {
   it.each([
-    { layout: "global/5/.pnpm", nestedStore: false, entry: "aurotrone.mjs" },
+    { layout: "global/5/.pnpm", nestedStore: false, entry: "max.mjs" },
     { layout: "global/5/node_modules/.pnpm", nestedStore: true, entry: "dist/index.js" },
   ])(
     "keeps the saved launcher usable after replacement in $layout",
@@ -71,7 +71,7 @@ describe("pnpm Scheduled Task entrypoint", () => {
       const env = {
         HOME: fixture.home,
         USERPROFILE: fixture.home,
-        AUROTRONE_STATE_DIR: path.join(fixture.home, "state"),
+        MAX_STATE_DIR: path.join(fixture.home, "state"),
       };
       vi.spyOn(windowsEncoding, "resolveWindowsOemCodePage").mockReturnValue(437);
       const stdout = new PassThrough();
@@ -80,14 +80,14 @@ describe("pnpm Scheduled Task entrypoint", () => {
           env,
           stdout,
           programArguments,
-          environment: { AUROTRONE_SERVICE_KIND: "gateway" },
+          environment: { MAX_SERVICE_KIND: "gateway" },
         });
         const script = decodeWindowsLauncherScript({ buffer: await fs.readFile(scriptPath) });
         const saved = await readScheduledTaskCommand(env);
         const savedEntry = saved?.programArguments.at(-4);
         expect(saved?.programArguments[0]).toBe(runtimePath);
         expect(savedEntry).toBe(
-          path.win32.join(windowsHome, "pnpm/global/5/node_modules/aurotrone/dist/index.js"),
+          path.win32.join(windowsHome, "pnpm/global/5/node_modules/max/dist/index.js"),
         );
         expect(script).toContain(`"${runtimePath}" `);
         expect(script).not.toContain(".pnpm");
@@ -130,26 +130,26 @@ describe("pnpm Scheduled Task entrypoint", () => {
 });
 
 it.each([
-  { entry: "aurotrone.mjs", virtualStore: "node_modules/.pnpm" },
+  { entry: "max.mjs", virtualStore: "node_modules/.pnpm" },
   { entry: "dist/index.js", virtualStore: "node_modules/.pnpm" },
-  { entry: "aurotrone.mjs", virtualStore: ".pnpm" },
+  { entry: "max.mjs", virtualStore: ".pnpm" },
   { entry: "dist/index.js", virtualStore: ".pnpm" },
 ])(
   "keeps the persisted pnpm v11 systemd command usable after project replacement ($entry in $virtualStore)",
   async ({ entry, virtualStore }) => {
-    const home = tempDirs.make("aurotrone-pnpm-systemd-");
+    const home = tempDirs.make("max-pnpm-systemd-");
     const globalRoot = path.join(home, "global", "v11");
     const projectLink = path.join(globalRoot, "hash-a1b2");
     const writeProject = async (version: string) => {
       const project = path.join(globalRoot, `${version}-0`);
-      const root = path.join(project, virtualStore, `aurotrone@${version}/node_modules/aurotrone`);
+      const root = path.join(project, virtualStore, `max@${version}/node_modules/max`);
       await writePackage(root, version);
       await fs.mkdir(path.join(project, "node_modules"), { recursive: true });
       await fs.writeFile(
         path.join(project, "package.json"),
-        JSON.stringify({ dependencies: { aurotrone: version } }),
+        JSON.stringify({ dependencies: { max: version } }),
       );
-      await fs.symlink(root, path.join(project, "node_modules", "aurotrone"), "junction");
+      await fs.symlink(root, path.join(project, "node_modules", "max"), "junction");
       return { project, root };
     };
     const original = await writeProject("2026.10.1");
@@ -177,9 +177,9 @@ it.each([
     );
     const savedEntry = saved.at(-4)!;
     await expect(fs.readFile(savedEntry, "utf8")).resolves.toBe('export default "2026.10.2";\n');
-    expect(savedEntry).toBe(path.join(projectLink, "node_modules", "aurotrone", "dist", "index.js"));
+    expect(savedEntry).toBe(path.join(projectLink, "node_modules", "max", "dist", "index.js"));
     const nodeEntry = node.programArguments[1]!;
-    expect(nodeEntry).toBe(path.join(projectLink, "node_modules", "aurotrone", "aurotrone.mjs"));
+    expect(nodeEntry).toBe(path.join(projectLink, "node_modules", "max", "max.mjs"));
     await expect(fs.readFile(nodeEntry, "utf8")).resolves.toBe('import "./dist/index.js";\n');
   },
 );

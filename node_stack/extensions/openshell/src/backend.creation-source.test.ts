@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/sandbox";
+import type { MaxConfig } from "max/plugin-sdk/sandbox";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveOpenShellPluginConfig } from "./config.js";
 import {
@@ -33,7 +33,7 @@ describe("OpenShell creation-source admission", () => {
       await fs.mkdir(workspace);
       await fs.writeFile(path.join(operator, name), "operator policy", { mode: 0o600 });
       await fs.writeFile(path.join(workspace, "policy.yaml"), "agent policy");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(operator, "aurotrone.json"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(operator, "max.json"));
       vi.stubEnv("OPENSHELL_SANDBOX_POLICY", path.join(workspace, "policy.yaml"));
       let recorded: string | undefined;
       let creations = 0;
@@ -105,14 +105,14 @@ describe("OpenShell creation-source admission", () => {
           await fs.link(unsafe, policy);
         }
       }
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(operator, "aurotrone.json"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(operator, "max.json"));
       vi.stubEnv("OPENSHELL_SANDBOX_POLICY", kind === "environment" ? policy : "");
       cliMocks.runOpenShellCli.mockImplementation(async ({ args }) =>
         args.includes("--help")
           ? { code: 0, stdout: "  --detach", stderr: "" }
           : { code: 1, stdout: "", stderr: "sandbox not found" },
       );
-      const config: AurotroneConfig = { agents: { entries: { other: { workspace: other } } } };
+      const config: MaxConfig = { agents: { entries: { other: { workspace: other } } } };
       const factory = createOpenShellSandboxBackendFactory({
         config,
         pluginConfig: resolveOpenShellPluginConfig({

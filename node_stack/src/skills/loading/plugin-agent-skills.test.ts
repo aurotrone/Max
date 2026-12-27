@@ -9,7 +9,7 @@ import { loadWorkspaceSkills } from "./workspace-skill-loader.js";
 
 let workspaceDir: string;
 beforeEach(async () => {
-  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-skills-"));
+  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-skills-"));
 });
 afterEach(async () => {
   await fs.rm(workspaceDir, { recursive: true, force: true });
@@ -31,8 +31,8 @@ it("keeps a shared Workshop root bounded when its aliased co-owner is disabled",
   await withEnvAsync(
     {
       HOME: workspaceDir,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: path.join(workspaceDir, "state"),
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: path.join(workspaceDir, "state"),
     },
     async () => {
       const agentDir = path.join(workspaceDir, "agent");
@@ -40,7 +40,7 @@ it("keeps a shared Workshop root bounded when its aliased co-owner is disabled",
       const pluginDir = path.join(workspaceDir, "plugin");
       await fs.mkdir(pluginDir);
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: "other-author",
           agentSkillsDir: "other-skills",

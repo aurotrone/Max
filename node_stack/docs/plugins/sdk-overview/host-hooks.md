@@ -172,7 +172,7 @@ matching `^[a-z0-9]+(?:-[a-z0-9]+)*$`. Only `surface: "tab"` accepts it, and it
 cannot be combined with `placement: "route:<pluginId>"`. Registration rejects
 duplicate slugs from another active plugin (the first registration wins) and
 Gateway-owned names: `api`, `plugins`, `plugin`, `focus`, `approve`, `ask`, `share`,
-`j`, `v1`, `ui`, `mcp-app-sandbox`, `__aurotrone__`, `__aurotrone`, `sessions`,
+`j`, `v1`, `ui`, `mcp-app-sandbox`, `__max__`, `__max`, `sessions`,
 `agent`, `agents`, and check names `health`, `healthz`, `ready`, `readyz`, `startup`,
 and `startupz`.
 
@@ -200,7 +200,7 @@ browser-trusted loopback origin; plain HTTP on a LAN host shows the
 secure-context error instead of mounting a panel that cannot authenticate.
 Full third-party-cookie blocking also makes gateway-protected tabs unavailable.
 As with all native plugin surfaces, the frame remains inside the installed
-plugin trust boundary; Aurotrone does not treat installed plugins as mutually
+plugin trust boundary; Max does not treat installed plugins as mutually
 isolated browser security principals.
 Cookie grants use the browser's hostname boundary, not its port boundary. Do
 not cohost mutually untrusted services on the Gateway hostname, even on other
@@ -214,7 +214,7 @@ after a user click:
 
 ```typescript
 window.parent.postMessage(
-  { type: "aurotrone-plugin-session-open", sessionKey: "agent:writer:project-review" },
+  { type: "max-plugin-session-open", sessionKey: "agent:writer:project-review" },
   window.location.origin,
 );
 ```
@@ -227,7 +227,7 @@ authenticated descriptor, connection, and frame-grant lifetime before using
 normal session navigation. This message grants no session access, accepts no
 arbitrary URL, and returns no credentials or session content. Standalone pages
 should retain an ordinary Control UI link as their non-embedded path. Use
-`buildControlUiSessionPath` from `aurotrone/plugin-sdk/session-discussion` to build
+`buildControlUiSessionPath` from `max/plugin-sdk/session-discussion` to build
 that path. For stored sessions, await `prepareStoredSessionControlUiPathResolver()`
 once, then use its synchronous resolver with the current config at disclosure. It
 returns a path only when normal read routing preserves the stored agent and key.
@@ -309,7 +309,7 @@ for pending subscription handlers within the host's bounded grace period.
 Cron scheduler. Cron owns timing and run history; the Plugin SDK only constrains
 the target session, plugin-owned naming, and cleanup.
 
-Within session extensions, `aurotrone/plugin-sdk/agent-sessions` provides the host's
+Within session extensions, `max/plugin-sdk/agent-sessions` provides the host's
 model-selection helpers. Exact provider/model IDs take precedence over case-insensitive
 matches; ambiguous references need exact provider and model IDs. Pass the provider
 separately when distinct identities share a combined reference. Human-name
@@ -369,21 +369,21 @@ Examples of non-Plan consumers:
   interface for async output reducers such as tokenjuice.
 
 Plugins must declare `contracts.agentToolResultMiddleware` for each targeted
-runtime. Supported ids are `agentsapi`, `codex`, and `aurotrone`; for example,
-`["agentsapi", "codex", "aurotrone"]`. Omitting registration `runtimes` uses
+runtime. Supported ids are `agentsapi`, `codex`, and `max`; for example,
+`["agentsapi", "codex", "max"]`. Omitting registration `runtimes` uses
 all supported runtimes declared in the manifest. An explicit registration scope
 can select a subset of those declared runtimes.
 
 Installed plugins without that contract, or without explicit enablement, cannot
 register this middleware; keep
-normal Aurotrone plugin hooks for work that does not need pre-model tool-result
+normal Max plugin hooks for work that does not need pre-model tool-result
 timing. The old
 embedded-runner-only extension factory registration path has been removed.
 </Accordion>
 
 ## Sandbox backends
 
-`aurotrone/plugin-sdk/sandbox` owns backend registration, remote filesystem bridges,
+`max/plugin-sdk/sandbox` owns backend registration, remote filesystem bridges,
 and remote-shell execution. Register a backend with
 `registerSandboxBackend(id, { factory, manager, resolveWorkdir })` and dispose the
 registration with the plugin lifecycle.
@@ -474,7 +474,7 @@ loader or a framed external website.
 Register read-scoped Gateway methods and a contribution descriptor:
 
 ```typescript
-import type { ControlUiLinkReaderDocument } from "aurotrone/plugin-sdk/control-ui-link-reader";
+import type { ControlUiLinkReaderDocument } from "max/plugin-sdk/control-ui-link-reader";
 
 api.registerGatewayMethod(
   "notes.read",

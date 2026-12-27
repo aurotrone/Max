@@ -1,7 +1,7 @@
 {
-  "name": "@aurotrone/ai",
+  "name": "@max/ai",
   "version": "2026.12.15",
-  "description": "Reusable model provider adapters and streaming runtime from Aurotrone",
+  "description": "Reusable model provider adapters and streaming runtime from Max",
   "keywords": [
     "ai",
     "anthropic",
@@ -11,15 +11,15 @@
     "openai",
     "streaming"
   ],
-  "homepage": "https://github.com/aurotrone/aurotrone#readme",
+  "homepage": "https://github.com/max/Max#readme",
   "bugs": {
-    "url": "https://github.com/aurotrone/aurotrone/issues"
+    "url": "https://github.com/max/Max/issues"
   },
   "license": "MIT",
-  "author": "Aurotrone Foundation (https://aurotrone.org)",
+  "author": "Max Foundation (https://max.org)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aurotrone/aurotrone.git",
+    "url": "git+https://github.com/max/Max.git",
     "directory": "packages/ai"
   },
   "files": [
@@ -171,8 +171,8 @@
   },
   "devDependencies": {
     "@mistralai/mistralai": "3.5.0",
-    "@aurotrone/model-catalog-core": "workspace:*",
-    "@aurotrone/normalization-core": "workspace:*"
+    "@max/model-catalog-core": "workspace:*",
+    "@max/normalization-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.19.0"
@@ -180,7 +180,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "aurotrone": {
+  "max": {
     "release": {
       "publishToNpm": true
     }

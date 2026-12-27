@@ -1,7 +1,7 @@
 import {
   normalizeNullableString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { MatrixClient } from "./sdk.js";
 
 export function isStrictDirectMembership(params: {

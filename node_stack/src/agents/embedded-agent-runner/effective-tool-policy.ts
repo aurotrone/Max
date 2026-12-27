@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { runWithDelegatedMcpToolCallAuthority } from "../agent-bundle-mcp-request-context.js";
@@ -19,7 +19,7 @@ import type { AnyAgentTool } from "../tools/common.js";
 
 type FinalEffectiveToolPolicyParams = {
   bundledTools: AnyAgentTool[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
   conversationCapabilityProfile: ResolvedConversationCapabilityProfile;

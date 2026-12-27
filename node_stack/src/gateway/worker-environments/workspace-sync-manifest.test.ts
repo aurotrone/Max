@@ -32,7 +32,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 
 async function expectNoTransactions(root: string) {
-  expect((await fs.readdir(root)).filter((name) => name.startsWith(".aurotrone-accepted-"))).toEqual(
+  expect((await fs.readdir(root)).filter((name) => name.startsWith(".max-accepted-"))).toEqual(
     [],
   );
 }
@@ -121,7 +121,7 @@ function spawnTransaction(argv: string[], env: NodeJS.ProcessEnv) {
 
 describe("remote workspace manifest script", () => {
   it("preserves authenticated executable modes when Windows cannot represent them", async () => {
-    const { home, workspace, env } = await fixture("aurotrone-windows-manifest-modes-");
+    const { home, workspace, env } = await fixture("max-windows-manifest-modes-");
     const file = path.join(workspace, "script.sh");
     const original = Buffer.from("#!/bin/sh\necho before\n");
     await fs.writeFile(file, original, { mode: 0o644 });
@@ -147,7 +147,7 @@ describe("remote workspace manifest script", () => {
     expect(changed.code, changed.stderr).toBe(0);
     const changedDigest = changed.stdout.trim().slice("sha256:".length);
     const changedRaw = await fs.readFile(
-      path.join(home, ".aurotrone-worker", "manifests", `${changedDigest}.json`),
+      path.join(home, ".max-worker", "manifests", `${changedDigest}.json`),
       "utf8",
     );
     const manifest = parseWorkerWorkspaceManifest(changedRaw, changed.stdout.trim());
@@ -158,7 +158,7 @@ describe("remote workspace manifest script", () => {
   });
 
   it("atomically applies and rolls back accepted workspace paths", async () => {
-    const { workspace, env } = await fixture("aurotrone-accepted-paths-test-");
+    const { workspace, env } = await fixture("max-accepted-paths-test-");
     await fs.writeFile(path.join(workspace, "node"), "old file\n");
 
     const { runTransaction, begin, stage, ok } = transactionRunner(workspace, env);
@@ -218,7 +218,7 @@ describe("remote workspace manifest script", () => {
       path.dirname(committedTransaction),
       path
         .basename(committedTransaction)
-        .replace(".aurotrone-accepted-", ".aurotrone-accepted-cleanup-"),
+        .replace(".max-accepted-", ".max-accepted-cleanup-"),
     );
     await fs.rename(committedTransaction, interruptedCleanup);
 
@@ -273,7 +273,7 @@ describe("remote workspace manifest script", () => {
     "reports strict settlement for %s transactions",
     async (outcome) => {
       const { root, workspace, runTransaction, begin, stage, ok } = await transactionWorkspace(
-        "aurotrone-accepted-settlement-outcomes-",
+        "max-accepted-settlement-outcomes-",
       );
       const nonce = "a".repeat(32);
       if (outcome === "begun") {
@@ -300,7 +300,7 @@ describe("remote workspace manifest script", () => {
 
   it("serializes a live apply against rollback and recovery", async ({ signal }) => {
     for (const contender of ["rollback", "recover"] as const) {
-      const { root, workspace } = await transactionWorkspace(`aurotrone-accepted-${contender}-`);
+      const { root, workspace } = await transactionWorkspace(`max-accepted-${contender}-`);
       const preload = path.join(root, "gate.cjs");
       await fs.writeFile(
         preload,
@@ -310,7 +310,7 @@ const renameSync = fs.renameSync;
 let applyGated = false;
 fs.renameSync = function(source, destination) {
   const result = renameSync.apply(this, arguments);
-  if (!applyGated && process.argv[1] === "apply" && source === process.env.AUROTRONE_TEST_GATE_SOURCE && destination.includes(path.sep + "backup" + path.sep)) {
+  if (!applyGated && process.argv[1] === "apply" && source === process.env.MAX_TEST_GATE_SOURCE && destination.includes(path.sep + "backup" + path.sep)) {
     applyGated = true;
     fs.writeSync(1, "fixture ready\\n");
     fs.readFileSync(0);
@@ -320,7 +320,7 @@ fs.renameSync = function(source, destination) {
 const kill = process.kill.bind(process);
 let contenderMarked = false;
 process.kill = function(pid, signal) {
-  if (!contenderMarked && signal === 0 && process.argv[1] === process.env.AUROTRONE_TEST_CONTENDER) {
+  if (!contenderMarked && signal === 0 && process.argv[1] === process.env.MAX_TEST_CONTENDER) {
     contenderMarked = true;
     fs.writeSync(1, "fixture ready\\n");
   }
@@ -330,8 +330,8 @@ process.kill = function(pid, signal) {
       );
       const env = {
         ...process.env,
-        AUROTRONE_TEST_GATE_SOURCE: path.join(workspace, "result.txt"),
-        AUROTRONE_TEST_CONTENDER: contender,
+        MAX_TEST_GATE_SOURCE: path.join(workspace, "result.txt"),
+        MAX_TEST_CONTENDER: contender,
       };
       const nonce = contender === "rollback" ? "3".repeat(32) : "4".repeat(32);
       const { begin: beginTransaction } = transactionRunner(workspace, env);
@@ -386,7 +386,7 @@ process.kill = function(pid, signal) {
   });
 
   it("restores a dead reclaimer before settling its dead apply owner", async () => {
-    const { root, workspace } = await transactionWorkspace("aurotrone-accepted-dead-owner-");
+    const { root, workspace } = await transactionWorkspace("max-accepted-dead-owner-");
     const nonce = "8".repeat(32);
     const { runTransaction: run } = transactionRunner(workspace);
     const runTransaction = (action: string, input?: string) => run(action, nonce, input);
@@ -402,7 +402,7 @@ process.kill = function(pid, signal) {
       path.join(transaction, "backup/result.txt"),
     );
     const workspaceKey = createHash("sha256").update(workspace).digest("hex");
-    const lock = path.join(root, `.aurotrone-accepted-lock-${workspaceKey}`);
+    const lock = path.join(root, `.max-accepted-lock-${workspaceKey}`);
     const deadPid = 2_147_483_647;
     const token = "9".repeat(32);
     await fs.mkdir(lock);
@@ -430,7 +430,7 @@ process.kill = function(pid, signal) {
   });
 
   it("rejects a nested Git checkout before publishing a workspace manifest", async () => {
-    const { workspace, runManifest, manifestRoot, capture } = await fixture("aurotrone-nested-git-");
+    const { workspace, runManifest, manifestRoot, capture } = await fixture("max-nested-git-");
     await writeFiles(workspace, { "notes.txt": "base" });
     const baseCommit = await initializeScriptGitWorkspace(workspace, "notes.txt");
     await writeFiles(workspace, { "tools/repo/file.txt": "nested" });
@@ -450,7 +450,7 @@ process.kill = function(pid, signal) {
 
   it("keeps the gateway's canonical manifest available across a second turn", async () => {
     const { manifestRoot, workspace, runManifest, capture } = await fixture(
-      "aurotrone-manifest-lifecycle-test-",
+      "max-manifest-lifecycle-test-",
     );
     await fs.writeFile(path.join(workspace, ".gitignore"), "");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".gitignore");
@@ -513,7 +513,7 @@ process.kill = function(pid, signal) {
   });
 
   it("keeps base tombstones in the final ignored-path verification", async () => {
-    const { workspace, capture } = await fixture("aurotrone-manifest-tombstone-test-");
+    const { workspace, capture } = await fixture("max-manifest-tombstone-test-");
     await fs.writeFile(path.join(workspace, ".gitignore"), "");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".gitignore");
 
@@ -533,7 +533,7 @@ process.kill = function(pid, signal) {
   });
 
   it("drops stale descendants when a tracked directory becomes a file", async () => {
-    const { workspace, capture } = await fixture("aurotrone-manifest-test-");
+    const { workspace, capture } = await fixture("max-manifest-test-");
     await fs.mkdir(path.join(workspace, "src"), { recursive: true });
     await fs.writeFile(path.join(workspace, "src", "old.txt"), "old");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".");

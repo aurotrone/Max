@@ -1,15 +1,15 @@
 import { isIP } from "node:net";
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { normalizeToolPolicyName } from "../agents/tool-policy-shared.js";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
 import { hasUnresolvedConfigPath, resolveConfigSecretRef } from "../config/resolution-facts.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAuthRateLimitPolicy } from "../gateway/auth-rate-limit.js";
 import { resolveGatewayAuthForConfig } from "../gateway/auth-resolve.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
@@ -21,7 +21,7 @@ import type { SecurityAuditFinding } from "./audit.types.js";
 import { collectCoreInsecureOrDangerousFlags } from "./core-dangerous-config-flags.js";
 import { DEFAULT_GATEWAY_HTTP_TOOL_DENY } from "./dangerous-tools.js";
 
-type CollectDangerousConfigFlags = (cfg: AurotroneConfig) => string[];
+type CollectDangerousConfigFlags = (cfg: MaxConfig) => string[];
 
 type CollectGatewayConfigFindingsOptions = {
   collectDangerousConfigFlags?: CollectDangerousConfigFlags;
@@ -29,8 +29,8 @@ type CollectGatewayConfigFindingsOptions = {
 };
 
 export function collectGatewayConfigFindings(
-  cfg: AurotroneConfig,
-  sourceConfig: AurotroneConfig,
+  cfg: MaxConfig,
+  sourceConfig: MaxConfig,
   env: NodeJS.ProcessEnv,
   options: CollectGatewayConfigFindingsOptions = {},
 ): SecurityAuditFinding[] {
@@ -269,7 +269,7 @@ export function collectGatewayConfigFindings(
       detail:
         "mcp.apps.enabled=true allows configured MCP servers to provide interactive HTML. Views are CSP-restricted and origin-isolated, but they can call app-visible tools on their owning MCP server while the session runtime remains active.",
       remediation:
-        "Keep this enabled only for MCP servers you trust. Disable with `aurotrone config set mcp.apps.enabled false --strict-json` when it is not needed.",
+        "Keep this enabled only for MCP servers you trust. Disable with `max config set mcp.apps.enabled false --strict-json` when it is not needed.",
     });
   }
 
@@ -315,8 +315,8 @@ export function collectGatewayConfigFindings(
         detail: `The selected Gateway ${credential} is a known non-secret value. Gateway startup rejects it.`,
         remediation:
           credential === "token"
-            ? "Run `aurotrone doctor --fix --generate-gateway-token` for an inline token; otherwise rotate its external secret source. Restart the Gateway afterward."
-            : "Generate a real secret (for example, `openssl rand -hex 32`) and update AUROTRONE_GATEWAY_PASSWORD or gateway.auth.password (or its external source). Restart the Gateway afterward.",
+            ? "Run `max doctor --fix --generate-gateway-token` for an inline token; otherwise rotate its external secret source. Restart the Gateway afterward."
+            : "Generate a real secret (for example, `openssl rand -hex 32`) and update MAX_GATEWAY_PASSWORD or gateway.auth.password (or its external source). Restart the Gateway afterward.",
       });
     } else if (value && value.length < 24) {
       findings.push({
@@ -422,7 +422,7 @@ export function collectGatewayConfigFindings(
         detail:
           "gateway.auth.trustedProxy.narrowToDeviceGrant=true issues the TUI a device token, as the CLI already receives. Until the device or token is revoked, that token authenticates a direct Gateway connection without the proxy identity.",
         remediation:
-          "Enable this only when the proxy is the exclusive Gateway ingress, and remove a device with `aurotrone devices remove <deviceId>` when its user's access ends.",
+          "Enable this only when the proxy is the exclusive Gateway ingress, and remove a device with `max devices remove <deviceId>` when its user's access ends.",
       });
     }
 

@@ -7,10 +7,10 @@ import { isMainThread, threadId } from "node:worker_threads";
 async function measure() {
   const root = process.cwd();
   const entry =
-    process.env.AUROTRONE_RETENTION_ENTRY ?? root + "/src/auto-reply/reply/reply-dispatcher.ts";
+    process.env.MAX_RETENTION_ENTRY ?? root + "/src/auto-reply/reply/reply-dispatcher.ts";
   const { createReplyDispatcher } = await import(pathToFileURL(entry));
   const getTotalPendingReplies = () => {
-    const registry = globalThis[Symbol.for("aurotrone.activeReplyDispatchers")];
+    const registry = globalThis[Symbol.for("max.activeReplyDispatchers")];
     return [...(registry ?? [])].reduce(
       (sum, item) => sum + (typeof item.pending === "function" ? item.pending() : item.pending),
       0,
@@ -82,7 +82,7 @@ async function measure() {
     isMainThread,
     entry: process.argv[1],
     dispatcherModule: entry,
-    gatewayReadyUrl: process.env.AUROTRONE_RETENTION_READY_URL ?? null,
+    gatewayReadyUrl: process.env.MAX_RETENTION_READY_URL ?? null,
     contexts: 16,
     alive,
     dispatchersAlive,
@@ -96,8 +96,8 @@ async function measure() {
   if (process.env.PROBE_EXPECT) {
     assert.equal(alive, Number(process.env.PROBE_EXPECT));
   }
-  if (process.env.AUROTRONE_RETENTION_OUTPUT) {
-    writeFileSync(process.env.AUROTRONE_RETENTION_OUTPUT, JSON.stringify(result) + "\n");
+  if (process.env.MAX_RETENTION_OUTPUT) {
+    writeFileSync(process.env.MAX_RETENTION_OUTPUT, JSON.stringify(result) + "\n");
   }
 }
 
@@ -106,7 +106,7 @@ async function measureAfterGatewayReady() {
     const deadline = Date.now() + 120000;
     for (;;) {
       try {
-        const response = await fetch(process.env.AUROTRONE_RETENTION_READY_URL, {
+        const response = await fetch(process.env.MAX_RETENTION_READY_URL, {
           signal: AbortSignal.timeout(2000),
         });
         if (response.ok && (await response.json()).ready === true) {
@@ -122,9 +122,9 @@ async function measureAfterGatewayReady() {
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
-    if (process.env.AUROTRONE_RETENTION_OUTPUT) {
+    if (process.env.MAX_RETENTION_OUTPUT) {
       writeFileSync(
-        process.env.AUROTRONE_RETENTION_OUTPUT,
+        process.env.MAX_RETENTION_OUTPUT,
         JSON.stringify({ error: String(error), pid: process.pid }) + "\n",
       );
     }
@@ -132,7 +132,7 @@ async function measureAfterGatewayReady() {
 }
 
 if (isMainThread) {
-  if (process.env.AUROTRONE_RETENTION_READY_URL) {
+  if (process.env.MAX_RETENTION_READY_URL) {
     globalThis.setImmediate(() => {
       void measureAfterGatewayReady();
     });

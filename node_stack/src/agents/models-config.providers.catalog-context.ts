@@ -1,8 +1,8 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -40,15 +40,15 @@ import { resolveProviderIdForAuth } from "./provider-auth-aliases.js";
 const log = createSubsystemLogger("agents/model-providers");
 
 type CatalogContext = {
-  config?: AurotroneConfig;
-  discoveryAuthConfig?: AurotroneConfig;
+  config?: MaxConfig;
+  discoveryAuthConfig?: MaxConfig;
   explicitProviders?: Record<string, ProviderConfig> | null;
 };
 
 export function buildPluginCatalogConfig(
   ctx: CatalogContext,
   provider: ProviderPlugin,
-): AurotroneConfig {
+): MaxConfig {
   const providers = { ...ctx.config?.models?.providers, ...ctx.explicitProviders };
   if (Object.keys(providers).length === 0) {
     return ctx.config ?? {};
@@ -83,7 +83,7 @@ export async function listCatalogOAuthRuntimeOwners(params: {
   providerIds: readonly string[];
   discoveryScope: ProviderDiscoveryScope;
   registered: ReadonlySet<string>;
-  config: AurotroneConfig;
+  config: MaxConfig;
   manifests: PluginMetadataSnapshot["byPluginId"];
   authStore: AuthProfileStore;
   resolveProviderAuth: ProviderAuthResolver;
@@ -245,7 +245,7 @@ export async function loadSelectedProviderAccountCatalog(params: {
   providerId: string;
   profileId: string;
   authStore: AuthProfileStore;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir: string;
   workspaceDir: string;
   refresh?: boolean;

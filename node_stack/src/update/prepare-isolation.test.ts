@@ -84,7 +84,7 @@ const { spawnSync } = require('node:child_process');
   const staging = path.join(root, "staging");
   const prepared = await prepareGit({ ...target, sha, staging, node, timeoutMs: 30_000 });
   expect(prepared, JSON.stringify(prepared)).toMatchObject({ ok: true });
-  const release = path.join(staging, "aurotrone");
+  const release = path.join(staging, "max");
   const candidateFile = path.join(release, "node_modules", "fixture-dependency", "index.js");
   expect(path.relative(await fs.realpath(release), await fs.realpath(candidateFile))).not.toMatch(
     /^\.\./u,
@@ -113,7 +113,7 @@ it("rejects a build that changes the candidate workspace during isolation", asyn
   const staging = path.join(root, "staging");
   const result = await prepareGit({ ...target, sha, staging, node, timeoutMs: 30_000 });
   expect(result).toMatchObject({ ok: false, reason: "workspace-restore-failed" });
-  expect(await fs.readFile(path.join(staging, "aurotrone", workspaceFile), "utf8")).toContain(
+  expect(await fs.readFile(path.join(staging, "max", workspaceFile), "utf8")).toContain(
     buildNote,
   );
   expect(await fs.readFile(path.join(target.checkout, workspaceFile), "utf8")).toBe(workspace);

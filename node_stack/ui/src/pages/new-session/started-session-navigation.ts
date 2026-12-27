@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { selectApplicationSession } from "../../app/agent-selection.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { gatewayPresentationScope } from "../../app/gateway-presentation-scope.ts";
@@ -198,9 +198,9 @@ export class StartedSessionNavigation {
       route.matches[0]?.routeId === "chat"
     ) {
       const outlet = context.routeOutlet;
-      const page = outlet?.renderedElement?.("aurotrone-chat-page");
+      const page = outlet?.renderedElement?.("max-chat-page");
       outlet
-        ?.renderedElements?.("aurotrone-chat-pane")
+        ?.renderedElements?.("max-chat-pane")
         .find(
           (pane) =>
             pane.active &&

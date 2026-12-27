@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const admissionArgs =
   "--import ./scripts/tsx.mjs scripts/qa/repository-checkpoint-admission.ts".split(" ");
 function fixture() {
-  const campaignRoot = realpathSync(tempDirs.make("aurotrone-qa-checkpoint-"));
+  const campaignRoot = realpathSync(tempDirs.make("max-qa-checkpoint-"));
   const checkpointRoot = mkdtempSync(path.join(campaignRoot, "checkpoint.git-"));
   const nodeRoot = mkdtempSync(path.join(campaignRoot, "node-"));
   const env: NodeJS.ProcessEnv = {

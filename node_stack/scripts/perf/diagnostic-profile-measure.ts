@@ -68,7 +68,7 @@ const metadata = {
   rssAfter: 0,
 };
 
-function syntheticProfile(packageRoot = "/synthetic/aurotrone"): SamplingProfile {
+function syntheticProfile(packageRoot = "/synthetic/max"): SamplingProfile {
   const tree: SamplingProfile["head"][] = Array.from({ length: nodes }, (_, index) => ({
     id: index + 1,
     callFrame: {
@@ -197,11 +197,11 @@ if (startAt) {
 if (mode === "heap-export") {
   const profile = syntheticProfile(sourceRoot);
   const post = Object.getOwnPropertyDescriptor(Session.prototype, "post")!;
-  const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+  const previousStateDir = process.env.MAX_STATE_DIR;
   const scratchRoot = path.join(sourceRoot, ".local");
   await mkdir(scratchRoot, { recursive: true });
   const stateDir = await mkdtemp(path.join(scratchRoot, "heap-export-"));
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  process.env.MAX_STATE_DIR = stateDir;
   Object.defineProperty(Session.prototype, "post", {
     ...post,
     value: async (method: string) => {
@@ -264,9 +264,9 @@ if (mode === "heap-export") {
   } finally {
     Object.defineProperty(Session.prototype, "post", post);
     if (previousStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = previousStateDir;
+      process.env.MAX_STATE_DIR = previousStateDir;
     }
     await rm(stateDir, { recursive: true, force: true });
   }
@@ -284,11 +284,11 @@ if (mode === "frames") {
     columnNumber: 0,
     url: path.join(
       "/fixture",
-      index % 3 === 0 ? "aurotrone/src" : index % 3 === 1 ? "aurotrone/dist" : "node_modules/ws/lib",
+      index % 3 === 0 ? "max/src" : index % 3 === 1 ? "max/dist" : "node_modules/ws/lib",
       `module${index % 512}.js`,
     ),
   }));
-  const packageRoot = path.resolve("/fixture/aurotrone");
+  const packageRoot = path.resolve("/fixture/max");
   const batch = () => {
     for (const frame of frames) {
       sanitizeDiagnosticProfileFrame(frame, packageRoot);
@@ -370,7 +370,7 @@ if (mode === "all" || mode === "sanitize") {
   for (let index = 0; index < iterations; index++) {
     const { metrics, result: json } = await measure("heap-sanitize", async () =>
       JSON.stringify(
-        await heap.sanitizeDiagnosticHeapProfile(profile, "/synthetic/aurotrone", metadata),
+        await heap.sanitizeDiagnosticHeapProfile(profile, "/synthetic/max", metadata),
       ),
     );
     reports.push({
@@ -498,11 +498,11 @@ if (mode === "record") {
     const pending = [recorded.head];
     for (const node of pending) {
       node.callFrame.url = node.callFrame.url
-        .replaceAll(sourceRoot, "/fixture/aurotrone")
-        .replaceAll(path.dirname(sourceRoot), "/fixture/aurotrone");
+        .replaceAll(sourceRoot, "/fixture/max")
+        .replaceAll(path.dirname(sourceRoot), "/fixture/max");
       pending.push(...node.children);
     }
-    const packageRoot = "/fixture/aurotrone";
+    const packageRoot = "/fixture/max";
     const sanitized = await heap.sanitizeDiagnosticHeapProfile(recorded, packageRoot, metadata);
     reports.push({
       raw: recorded,

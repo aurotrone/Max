@@ -28,7 +28,7 @@ import {
 import { loadOrCreateDeviceIdentity } from "../../infra/device-identity.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { captureEnv } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withGatewayMaintenanceDrain } from "../update-cli/update-command-service-drain.js";
 import { waitForGatewayHealthyRestart } from "./restart-health.js";
 
@@ -57,12 +57,12 @@ describe("restart verifier local control identity", () => {
       const { mode, channelFailure, host } = scenario;
       const drain = "drain" in scenario && scenario.drain;
       const paired = drain && mode === "trusted-proxy";
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           env: {
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_URL: "wss://remote.example.invalid",
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_URL: "wss://remote.example.invalid",
           },
         },
         async (state) => {
@@ -241,9 +241,9 @@ describe("restart verifier local control identity", () => {
           const before = (await listDirectoryTreeStrict(state.stateDir))
             .map((walkEntry) => walkEntry.relativePath)
             .toSorted();
-          const callerEnv = captureEnv(["AUROTRONE_STATE_DIR"]);
+          const callerEnv = captureEnv(["MAX_STATE_DIR"]);
           if (paired) {
-            process.env.AUROTRONE_STATE_DIR = state.path("unrelated-caller");
+            process.env.MAX_STATE_DIR = state.path("unrelated-caller");
           }
           try {
             if (drain) {

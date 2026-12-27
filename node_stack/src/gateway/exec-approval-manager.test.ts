@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi, type TestContext } from "vitest";
 import type { ExecApprovalDecision, ExecApprovalRequestPayload } from "../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../infra/plugin-approvals.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   ExecApprovalManager,
   type OperatorApprovalLifecycleEvent,
@@ -270,7 +270,7 @@ describe("ExecApprovalManager", () => {
       onLifecycle: (event) => {
         lifecycleEvents.push(event);
         if (event.phase === "pending") {
-          durableAtCallback = openAurotroneStateDatabase(created.databaseOptions)
+          durableAtCallback = openMaxStateDatabase(created.databaseOptions)
             .db.prepare("SELECT approval_id, status FROM operator_approvals WHERE approval_id = ?")
             .get(event.record.id);
           waiterAtCallback = created.manager.awaitDecision(event.record.id);
@@ -403,7 +403,7 @@ describe("ExecApprovalManager", () => {
     expect(JSON.stringify(durable)).not.toMatch(
       /hidden-argv-value|\/hidden\/cwd\/value|hidden-env-hash/,
     );
-    const database = openAurotroneStateDatabase(databaseOptions);
+    const database = openMaxStateDatabase(databaseOptions);
     const row = database.db
       .prepare("SELECT presentation_json FROM operator_approvals WHERE approval_id = ?")
       .get(id) as { presentation_json?: unknown } | undefined;

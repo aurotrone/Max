@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 type TerminalRequester = {
   caseName: string;

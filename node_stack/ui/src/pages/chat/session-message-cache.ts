@@ -2,8 +2,8 @@ import {
   createSessionProjection,
   readSessionMessageSequence,
   reduceSessionProjection,
-} from "@aurotrone/gateway-client/browser";
-import type { MessageReactionSummary, ProgressCard } from "@aurotrone/gateway-protocol";
+} from "@max/gateway-client/browser";
+import type { MessageReactionSummary, ProgressCard } from "@max/gateway-protocol";
 import { createSignal } from "solid-js";
 import { removePrivateCommandDisplay } from "../../../../src/shared/private-command-display.js";
 import type { GatewaySessionRow, ModelCatalogEntry } from "../../api/types.ts";

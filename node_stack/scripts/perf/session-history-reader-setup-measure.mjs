@@ -32,7 +32,7 @@ if (values.capsule) {
     'const unused = () => { throw new Error("Setup capsule invoked an unrelated collaborator"); }; export { unused as err, unused as ok, unused as decodeSessionTranscriptWorkerReadError, unused as captureSessionTranscriptStorageEnvironment };';
   const unusedUrl = `data:text/javascript,${encodeURIComponent(unused)}`;
   const imports = new Set([
-    "@aurotrone/normalization-core/result",
+    "@max/normalization-core/result",
     "./session-history-worker-errors.js",
     "./transcript-target-binding.js",
   ]);

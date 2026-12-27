@@ -4,13 +4,13 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { readSecretStoreValue, writeSecretStoreEntry } from "../secrets/store/secret-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { provisionGatewayTokenStoreRef } from "./auth-token-store-ref.js";
 
-const STORE_NAME = "AUROTRONE_GATEWAY_TOKEN";
+const STORE_NAME = "MAX_GATEWAY_TOKEN";
 const storedEntry = {
   scope: { kind: "team" } as const,
   name: STORE_NAME,
@@ -27,11 +27,11 @@ let stateDir: string;
 
 beforeEach(() => {
   stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gateway-token-store-")));
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   fs.rmSync(stateDir, { recursive: true, force: true });
 });
 
@@ -58,8 +58,8 @@ it.each([
 
 it("rejects a redacted stored token without replacing it", async () => {
   await writeSecretStoreEntry({ ...storedEntry, value: "already-paired-token" });
-  openAurotroneStateDatabase({
-    path: resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+  openMaxStateDatabase({
+    path: resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }),
   })
     .db.prepare("UPDATE secret_store_entries SET value = ? WHERE name = ?")
     .run(REDACTED_SENTINEL, STORE_NAME);

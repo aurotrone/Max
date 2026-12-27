@@ -1,5 +1,5 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import {
   applyPreparedChannelAccountConfiguration,
@@ -117,8 +117,8 @@ export async function channelsAddCommand(
       if (!isTerminalInteractive()) {
         runtime.error(
           channelOmitsEnvBackedSetupOption(opts.channel)
-            ? `Interactive channel setup requires a TTY. Run ${formatCliCommand(`aurotrone channels add --channel ${opts.channel?.trim() || "<id>"} --help`)} to list the setup flags this channel accepts, then pass them for non-interactive setup.`
-            : "Interactive channel setup requires a TTY. Use `aurotrone channels add --channel <id> --use-env` or pass the channel's credential flags for non-interactive setup.",
+            ? `Interactive channel setup requires a TTY. Run ${formatCliCommand(`max channels add --channel ${opts.channel?.trim() || "<id>"} --help`)} to list the setup flags this channel accepts, then pass them for non-interactive setup.`
+            : "Interactive channel setup requires a TTY. Use `max channels add --channel <id> --use-env` or pass the channel's credential flags for non-interactive setup.",
         );
         runtime.exit(1);
         return;
@@ -236,7 +236,7 @@ export async function channelsAddCommand(
 
     if (!channel) {
       const hint = catalogEntry
-        ? `Plugin ${catalogEntry.meta.label} could not be loaded after install. Run aurotrone doctor --fix, then retry aurotrone channels add.`
+        ? `Plugin ${catalogEntry.meta.label} could not be loaded after install. Run max doctor --fix, then retry max channels add.`
         : formatUnknownChannelMessage({ channel: rawChannel });
       runtime.error(hint);
       runtime.exit(1);
@@ -248,7 +248,7 @@ export async function channelsAddCommand(
       `${formatUnsupportedChannelActionMessage({
         channel: selectedChannel,
         action: "non-interactive add",
-      })} Run ${formatCliCommand("aurotrone channels add")} with no flags for guided setup.`;
+      })} Run ${formatCliCommand("max channels add")} with no flags for guided setup.`;
     return await withCommandPluginMetadata(
       { config: nextConfig, workspaceDir: resolveWorkspaceDir() },
       async () => {

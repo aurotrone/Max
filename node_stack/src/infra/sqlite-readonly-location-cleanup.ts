@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { copyRootFileSync } from "@aurotrone/fs-safe/advanced";
-import { coerceErrorMessage, extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { copyRootFileSync } from "@max/fs-safe/advanced";
+import { coerceErrorMessage, extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   createRetainedOperation,
   mapRetainedOperation,
   type RetainedOperation,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { registerSignalExitFinalizer } from "../cli/signal-exit-barrier.js";
 import { getChildLogger } from "../logging/logger.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -102,7 +102,7 @@ type SnapshotCleanupState = {
   signalCleanup: () => Promise<void>;
 };
 const cleanupState = resolveGlobalSingleton<SnapshotCleanupState>(
-  Symbol.for("aurotrone.sqliteSnapshotCleanup"),
+  Symbol.for("max.sqliteSnapshotCleanup"),
   () => ({
     directories: new Map<string, SnapshotDirectory>(),
     activeWork: new Map<Promise<unknown>, () => void>(),

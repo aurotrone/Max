@@ -11,7 +11,7 @@ async function readLiveOrEnvPort(): Promise<number | null> {
     }
   } catch {}
 
-  return parseGatewayPortEnvValue(process.env.AUROTRONE_GATEWAY_PORT);
+  return parseGatewayPortEnvValue(process.env.MAX_GATEWAY_PORT);
 }
 
 async function probeHttp(port: number): Promise<boolean> {

@@ -211,7 +211,7 @@ export function createRetainedWorkerFixture(
   });
   const supervisor = createNodeWorkerSupervisor({
     bundleRoot: "/synthetic/bundles",
-    env: { AUROTRONE_STATE_DIR: "/synthetic/state" },
+    env: { MAX_STATE_DIR: "/synthetic/state" },
     capacity,
     onCapacityChanged: (snapshot) => snapshots.push(snapshot),
     onProcessesChanged: processChanges,

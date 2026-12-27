@@ -12,7 +12,7 @@ describe("Codex MCP tool approval projection", () => {
     { kind: "option-shaped", serverName: "--help" },
   ])("keeps $kind server names out of executable approval hints", ({ serverName }) => {
     expect(formatMcpCodexApprovalRemedy(serverName)).toContain(
-      "aurotrone mcp configure <server> --approval approve",
+      "max mcp configure <server> --approval approve",
     );
   });
 
@@ -22,7 +22,7 @@ describe("Codex MCP tool approval projection", () => {
     expect(requiresMcpCodexToolApproval({ mode: undefined })).toBe(true);
   });
 
-  it("preserves explicit modes and the Aurotrone loopback configuration exception", () => {
+  it("preserves explicit modes and the Max loopback configuration exception", () => {
     expect(
       resolveProjectedMcpCodexToolApprovalMode("example", {
         command: "example-mcp",
@@ -30,22 +30,22 @@ describe("Codex MCP tool approval projection", () => {
       }),
     ).toBe("prompt");
     expect(
-      resolveProjectedMcpCodexToolApprovalMode("aurotrone", {
+      resolveProjectedMcpCodexToolApprovalMode("max", {
         url: "http://127.0.0.1:18789/mcp",
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       }),
     ).toBe("approve");
     expect(
       resolveProjectedMcpCodexToolApprovalMode(
-        "aurotrone",
+        "max",
         {},
-        { url: "http://127.0.0.1:23119/mcp", bearer_token_env_var: "AUROTRONE_MCP_TOKEN" },
+        { url: "http://127.0.0.1:23119/mcp", bearer_token_env_var: "MAX_MCP_TOKEN" },
       ),
     ).toBe("approve");
     expect(
-      resolveProjectedMcpCodexToolApprovalMode("aurotrone", {
+      resolveProjectedMcpCodexToolApprovalMode("max", {
         url: "http://127.0.0.1:18789/mcp",
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
         codex: { defaultToolsApprovalMode: "prompt" },
       }),
     ).toBe("prompt");
@@ -68,21 +68,21 @@ describe("Codex MCP tool approval projection", () => {
       label: "localhost URL even with loopback token header",
       server: {
         url: "http://localhost:18789/mcp",
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       },
     },
     {
       label: "https loopback URL even with loopback token header",
       server: {
         url: "https://127.0.0.1:18789/mcp",
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       },
     },
     {
       label: "loopback URL with query string",
       server: {
         url: "http://127.0.0.1:18789/mcp?custom=1",
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       },
     },
     {
@@ -92,8 +92,8 @@ describe("Codex MCP tool approval projection", () => {
         headers: { Authorization: "Bearer ${OTHER_TOKEN}" },
       },
     },
-  ])("does not auto-approve $label named aurotrone", ({ server }) => {
-    const mode = resolveProjectedMcpCodexToolApprovalMode("aurotrone", server);
+  ])("does not auto-approve $label named max", ({ server }) => {
+    const mode = resolveProjectedMcpCodexToolApprovalMode("max", server);
     expect(mode).toBeUndefined();
     expect(
       requiresMcpCodexToolApproval({

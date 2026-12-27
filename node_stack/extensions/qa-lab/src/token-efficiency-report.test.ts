@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it, onTestFinished } from "vitest";
 import type { QaParitySuiteSummary } from "./agentic-parity-report.js";
 import { runQaParityReportCommand } from "./cli-report.runtime.js";
@@ -57,7 +57,7 @@ function makeCell(
 
 function makeRuntimeParity(
   scenarioId: string,
-  aurotrone: CellFixture,
+  max: CellFixture,
   codex: CellFixture,
   runtimeParityUsage?: RuntimeParityResult["runtimeParityUsage"],
 ): RuntimeParityResult {
@@ -66,11 +66,11 @@ function makeRuntimeParity(
     ...(runtimeParityUsage ? { runtimeParityUsage } : {}),
     drift: "none",
     cells: {
-      aurotrone: {
+      max: {
         runtimeSelection: "configured",
-        usageRuntimes: ["aurotrone"],
-        ...aurotrone,
-        runtime: "aurotrone",
+        usageRuntimes: ["max"],
+        ...max,
+        runtime: "max",
         status: "pass",
       },
       codex: {
@@ -94,7 +94,7 @@ function makeSummary(
       status: "pass" as const,
       runtimeParity: result,
     })),
-    run: { providerMode, runtimePair: ["aurotrone", "codex"] },
+    run: { providerMode, runtimePair: ["max", "codex"] },
   };
 }
 
@@ -104,7 +104,7 @@ function liveReport(...params: Parameters<typeof makeRuntimeParity>) {
 
 describe("token efficiency report", () => {
   it("detects a real cache regression even when cached-inclusive totals hide it", () => {
-    const aurotrone = makeCell(usage(7_403, 220, 435_810, 415_492, 12_695), [
+    const max = makeCell(usage(7_403, 220, 435_810, 415_492, 12_695), [
       makeToolCall("fs.read"),
     ]);
     const codex = makeCell(
@@ -113,7 +113,7 @@ describe("token efficiency report", () => {
       [usage(3, 11, 24_421, 0, 24_407), usage(24_448, 11, 24_459, 0, 0)],
     );
 
-    const report = liveReport("first-hour-cache-miss", aurotrone, codex);
+    const report = liveReport("first-hour-cache-miss", max, codex);
 
     expect(report.costDiagnosticPass).toBe(false);
     expect(report.pass).toBe(false);
@@ -121,7 +121,7 @@ describe("token efficiency report", () => {
       classification: "regression",
       flagged: true,
       toolsUsed: ["fs.read"],
-      aurotrone: { processedTokens: 20_318, cacheReadTokens: 415_492 },
+      max: { processedTokens: 20_318, cacheReadTokens: 415_492 },
       codex: {
         processedTokens: 50_521,
         cacheReadTokens: 445_189,
@@ -152,7 +152,7 @@ describe("token efficiency report", () => {
     expect(report.rows[0]).toMatchObject({
       classification: "regression",
       flagged: true,
-      aurotrone: { processedTokens: 15, processedTokenEvidence: "derived", cacheWriteTokens: null },
+      max: { processedTokens: 15, processedTokenEvidence: "derived", cacheWriteTokens: null },
       codex: { processedTokens: 35, processedTokenEvidence: "derived", cacheWriteTokens: null },
     });
   });
@@ -218,26 +218,26 @@ describe("token efficiency report", () => {
       "zero",
       usage(0),
       usage(0),
-      ["aurotrone live usage totalTokens=0", "codex live usage totalTokens=0"],
+      ["max live usage totalTokens=0", "codex live usage totalTokens=0"],
     ],
     ["missing-codex", usage(100), usage(0), ["codex live usage totalTokens=0"]],
-    ["missing-aurotrone", usage(0), usage(100), ["aurotrone live usage totalTokens=0"]],
+    ["missing-max", usage(0), usage(100), ["max live usage totalTokens=0"]],
     [
       "fractional",
       usage(100.5),
       usage(101),
       [
-        "aurotrone live usage inputTokens must be a non-negative integer",
-        "aurotrone live usage totalTokens must be a non-negative integer",
+        "max live usage inputTokens must be a non-negative integer",
+        "max live usage totalTokens must be a non-negative integer",
       ],
     ],
-  ] as const)("rejects %s live token usage", (name, aurotrone, codex, failures) => {
-    const report = liveReport(name, makeCell(aurotrone), makeCell(codex));
+  ] as const)("rejects %s live token usage", (name, max, codex, failures) => {
+    const report = liveReport(name, makeCell(max), makeCell(codex));
     expect(report.costDiagnosticPass).toBe(false);
     expect(report.pass).toBe(false);
     expect(report.rows).toEqual([]);
     expect(report.aggregate).toMatchObject({
-      aurotrone: { totalTokens: 0 },
+      max: { totalTokens: 0 },
       codex: { totalTokens: 0 },
     });
     expect(report.failures).toEqual(failures.map((failure) => `${name} ${failure}`));
@@ -246,7 +246,7 @@ describe("token efficiency report", () => {
   it.each([
     { runtimeSelection: "forced" as const },
     { runtimeSelection: undefined },
-    { usageRuntimes: ["codex", "aurotrone"] as RuntimeParityCell["usageRuntimes"] },
+    { usageRuntimes: ["codex", "max"] as RuntimeParityCell["usageRuntimes"] },
   ])("excludes unverified configured usage from live efficiency: %j", (provenance) => {
     const report = liveReport("image", makeCell(), { ...makeCell(), ...provenance });
     expect(report).toMatchObject({
@@ -273,7 +273,7 @@ describe("token efficiency report", () => {
             type: "message",
             message: {
               role: "assistant",
-              __aurotrone: { mirrorOrigin: "codex-app-server", mirrorIdentity: id },
+              __max: { mirrorOrigin: "codex-app-server", mirrorIdentity: id },
               content,
               usage: { totalTokens: total },
             },
@@ -316,7 +316,7 @@ describe("token efficiency report", () => {
     "excludes unsuccessful live cells while retaining successful pairs: %j",
     (outcome) => {
       const cell = makeCell(usage(100, 20, 120, 0, 0));
-      for (const runtime of ["aurotrone", "codex"] as const) {
+      for (const runtime of ["max", "codex"] as const) {
         const failed = makeRuntimeParity("unsuccessful", cell, makeCell(usage(240)));
         Object.assign(failed.cells[runtime], outcome);
         const report = buildTokenEfficiencyReport({
@@ -330,7 +330,7 @@ describe("token efficiency report", () => {
         expect(report.pass).toBe(false);
         expect(report.rows.map((row) => row.scenarioId)).toEqual(["successful"]);
         expect(report.aggregate).toMatchObject({
-          aurotrone: { processedTokens: 120, p50PerScenario: 120, p90PerScenario: 120 },
+          max: { processedTokens: 120, p50PerScenario: 120, p90PerScenario: 120 },
           codex: { processedTokens: 120, p50PerScenario: 120, p90PerScenario: 120 },
           deltaPercent: 0,
           flaggedScenarios: [],
@@ -428,11 +428,11 @@ async function captureSessions(
     events: Array<{ message?: Record<string, unknown>; [key: string]: unknown }>;
   }>,
   selected?: string[],
-  runtime: RuntimeParityCell["runtime"] = "aurotrone",
+  runtime: RuntimeParityCell["runtime"] = "max",
 ) {
   const tempRoot = await cacheDirs.makeTempDir("transcript-cache-");
   onTestFinished(() => closeQaRuntimeStores(tempRoot));
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(tempRoot, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(tempRoot, "state") };
   const storePath = resolveStorePath(undefined, { agentId: "qa", env });
   for (const { id, events } of sessions) {
     const scope = { agentId: "qa", env, storePath, sessionId: id, sessionKey: `agent:qa:${id}` };
@@ -482,7 +482,7 @@ it("keeps the 15-versus-105 cost difference diagnostic at the reporter entrypoin
   const report = buildTokenEfficiencyReport({ summary });
   expect(report.rows[0]).toMatchObject({
     deltaPercent: 600,
-    aurotrone: { processedTokens: 15 },
+    max: { processedTokens: 15 },
     codex: { processedTokens: 105 },
   });
   const dir = await cacheDirs.makeTempDir("cache-verdict-");
@@ -533,7 +533,7 @@ it.each(["embedded", "codex"])(
             type: "message",
             message: {
               role: "custom",
-              customType: "aurotrone.context-compaction",
+              customType: "max.context-compaction",
               content: "Context compacted",
               details: {
                 kind: "context_compaction",
@@ -550,7 +550,7 @@ it.each(["embedded", "codex"])(
         cacheWrite,
         runtime === "codex"
           ? {
-              __aurotrone: {
+              __max: {
                 mirrorOrigin: "codex-app-server",
                 mirrorIdentity: `${turnId}:assistant`,
               },
@@ -621,7 +621,7 @@ it.each(["embedded", "codex"])(
                 ...spanning,
                 message: {
                   ...spanning.message,
-                  __aurotrone: { mirrorOrigin: "codex-app-server" },
+                  __max: { mirrorOrigin: "codex-app-server" },
                 },
               },
               after,

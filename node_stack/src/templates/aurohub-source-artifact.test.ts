@@ -14,7 +14,7 @@ const artifactSha256 = "a".repeat(64);
 async function fixture(selectors: Record<string, unknown>) {
   const root = dirs.make("published-template-selector-");
   const metadata = Buffer.from(
-    `${JSON.stringify({ name: packageName, version, aurotrone: selectors })}\n`,
+    `${JSON.stringify({ name: packageName, version, max: selectors })}\n`,
   );
   await writeFile(join(root, "package.json"), metadata);
   await writeFile(
@@ -35,7 +35,7 @@ async function fixture(selectors: Record<string, unknown>) {
   };
 }
 
-it("rejects the obsolete aurotrone.auro selector even for a verified release", async () => {
+it("rejects the obsolete max.auro selector even for a verified release", async () => {
   const f = await fixture({ auro: "AURO.md" });
   await expect(f.read()).rejects.toMatchObject({ code: "aurohub_manifest_invalid" });
   expect(await readFile(join(f.root, "package.json"))).toEqual(f.metadata);

@@ -39,7 +39,7 @@ it("reconstructs append-only output without losing rich content or duplicating s
   const snapshot = {
     role: "assistant",
     content: [{ type: "text", text: "hello " }, canvas],
-    __aurotrone: metadata,
+    __max: metadata,
   };
   for (const event of [
     { message: snapshot, deltaText: "hello ", text: "hello " },
@@ -139,10 +139,10 @@ it.each([
     seq: 1,
     transcriptPosition: { source: "canonical-transcript", rawSeq },
   };
-  const native = { role, content: "Persisted message", __aurotrone: metadata };
+  const native = { role, content: "Persisted message", __max: metadata };
   const enriched = {
     ...native,
-    __aurotrone: {
+    __max: {
       ...metadata,
       importedFrom: "claude-cli",
       cliSessionId: "external-session",

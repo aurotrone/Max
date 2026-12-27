@@ -7,7 +7,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveScheduledRequester } from "../cron/execution-context.js";
 import { cronTestJob } from "../cron/service.fixture-builders.test-support.js";
 import {
@@ -18,7 +18,7 @@ import {
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -37,14 +37,14 @@ it(
   "keeps script and manual follow-ups with their original requesters",
   { timeout: 90_000 },
   async ({ signal }) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "script-followup-authority",
       env: {
         ...KERNEL_TEST_ENV,
         VITEST: process.env.VITEST,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_SKIP_CRON: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_CRON: undefined,
         NO_PROXY: "127.0.0.1,localhost,::1",
         no_proxy: "127.0.0.1,localhost,::1",
       },
@@ -165,9 +165,9 @@ it(
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const connection = {
-      clientName: "aurotrone-control-ui" as const,
+      clientName: "max-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

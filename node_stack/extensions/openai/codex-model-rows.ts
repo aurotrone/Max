@@ -1,8 +1,8 @@
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   OPENAI_DEFAULT_RUNTIME_CONTEXT_TOKENS,
   OPENAI_GPT_56_VARIANT_MODEL_IDS,
@@ -12,7 +12,7 @@ import {
 const OPENAI_CODEX_GPT_56_CONTEXT_WINDOW = 372_000;
 
 export type OpenAILiveModelReaders = Pick<
-  typeof import("aurotrone/plugin-sdk/provider-catalog-live-runtime"),
+  typeof import("max/plugin-sdk/provider-catalog-live-runtime"),
   | "readLiveModelCatalogBooleanField"
   | "readLiveModelCatalogPositiveSafeIntegerField"
   | "readLiveModelCatalogStringField"

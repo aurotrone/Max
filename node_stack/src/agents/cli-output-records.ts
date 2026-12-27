@@ -1,7 +1,7 @@
-import { extractBalancedJsonFragments, safeParseJsonRecord } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { extractBalancedJsonFragments, safeParseJsonRecord } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CliBackendConfig } from "../plugins/cli-backend.types.js";
 import { readTrimmedStringAlias } from "../utils/string-readers.js";
 import type {
@@ -319,8 +319,8 @@ export function createClaudeTaskResultFilter() {
       if (taskId || origin?.kind === "task-notification") {
         const task = taskId ? (pending.get(taskId) ?? started.get(taskId)) : undefined;
         currentQuery =
-          typeof record.aurotrone_current_input_task === "boolean"
-            ? record.aurotrone_current_input_task
+          typeof record.max_current_input_task === "boolean"
+            ? record.max_current_input_task
             : origin?.subkind === undefined && task?.current === true;
         if (taskId && task && currentQuery) {
           pending.set(taskId, task);
@@ -347,8 +347,8 @@ export function createClaudeTaskResultFilter() {
         : undefined;
     const accepted =
       !isClaudeSubagentRecord(record) &&
-      (typeof record.aurotrone_current_input_task === "boolean"
-        ? record.aurotrone_current_input_task
+      (typeof record.max_current_input_task === "boolean"
+        ? record.max_current_input_task
         : taskNotification
           ? match?.[1].current === true
           : currentQuery);
@@ -724,7 +724,7 @@ export function parseClaudeCliJsonlResult(params: {
     text = unwrapNestedCliResultText(params.parsed.result).trimEnd();
   }
   const childReceipt = isClaudeStreamJsonDialect(params)
-    ? params.parsed.aurotrone_child_runs
+    ? params.parsed.max_child_runs
     : undefined;
   return {
     text,

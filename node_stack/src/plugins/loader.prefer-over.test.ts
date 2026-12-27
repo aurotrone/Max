@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { channelFixtureSource } from "./loader-fixture-builders.test-support.js";
-import { clearPluginLoaderCache, loadAurotronePlugins } from "./loader.test-fixtures.js";
+import { clearPluginLoaderCache, loadMaxPlugins } from "./loader.test-fixtures.js";
 import { loadPluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
@@ -12,7 +12,7 @@ import { makeTrackedTempDir, mkdirSafeDir } from "./test-helpers/fs-fixtures.js"
 const tempDirs: string[] = [];
 
 function makePluginLoaderTempDir(): string {
-  return makeTrackedTempDir("aurotrone-plugin-prefer-over", tempDirs);
+  return makeTrackedTempDir("max-plugin-prefer-over", tempDirs);
 }
 
 function writeChannelToolPlugin(params: {
@@ -26,7 +26,7 @@ function writeChannelToolPlugin(params: {
   const pluginDir = path.join(params.rootDir, params.id);
   mkdirSafeDir(pluginDir);
   writeArtifacts(pluginDir, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: params.id,
       channels: [channelId],
       ...(params.canonicalAliasesRequireOwnField
@@ -82,13 +82,13 @@ function fixture(preferred = false, canonicalAliasesRequireOwnField?: string) {
   });
   const externalPluginDir = writeChannelToolPlugin({
     rootDir: makePluginLoaderTempDir(),
-    id: "aurotrone-qqbot",
+    id: "max-qqbot",
     preferOver: preferred ? ["qqbot"] : undefined,
     canonicalAliasesRequireOwnField,
   });
   const env = {
-    AUROTRONE_STATE_DIR: makePluginLoaderTempDir(),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
+    MAX_STATE_DIR: makePluginLoaderTempDir(),
+    MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
   };
   const config = {
     channels: { qqbot: { appId: "app", clientSecret: "secret" } },
@@ -99,7 +99,7 @@ function fixture(preferred = false, canonicalAliasesRequireOwnField?: string) {
 
 describe("plugin loader preferOver activation", () => {
   it.each([undefined, "replacement"])(
-    "loadPluginMetadataSnapshot and loadAurotronePlugins select the preferred channel policy (%s)",
+    "loadPluginMetadataSnapshot and loadMaxPlugins select the preferred channel policy (%s)",
     (canonicalAliasesRequireOwnField) => {
       const { env, config: rawConfig } = fixture(true, canonicalAliasesRequireOwnField);
       const autoEnabled = applyPluginAutoEnable({ config: rawConfig, env });
@@ -108,7 +108,7 @@ describe("plugin loader preferOver activation", () => {
         canonicalAliasesRequireOwnField ? { canonicalAliasesRequireOwnField } : undefined,
       );
 
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         config: autoEnabled.config,
         activationSourceConfig: rawConfig,
@@ -116,13 +116,13 @@ describe("plugin loader preferOver activation", () => {
         env,
       });
 
-      expect(autoEnabled.config.plugins?.entries?.["aurotrone-qqbot"]?.enabled).toBe(true);
+      expect(autoEnabled.config.plugins?.entries?.["max-qqbot"]?.enabled).toBe(true);
       expect(autoEnabled.config.plugins?.entries?.qqbot?.enabled).toBe(false);
-      expect(registry.plugins.find((plugin) => plugin.id === "aurotrone-qqbot")?.status).toBe(
+      expect(registry.plugins.find((plugin) => plugin.id === "max-qqbot")?.status).toBe(
         "loaded",
       );
       expect(registry.plugins.find((plugin) => plugin.id === "qqbot")?.status).toBe("disabled");
-      expect(registry.tools.map((tool) => tool.pluginId)).toEqual(["aurotrone-qqbot"]);
+      expect(registry.tools.map((tool) => tool.pluginId)).toEqual(["max-qqbot"]);
       expect(registry.diagnostics.map((diag) => diag.message).join("\n")).not.toContain(
         "plugin tool name conflict",
       );
@@ -132,7 +132,7 @@ describe("plugin loader preferOver activation", () => {
   it("blocks tools from a plugin that loses a duplicate channel registration", () => {
     const { env, config } = fixture();
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         ...config,
@@ -140,7 +140,7 @@ describe("plugin loader preferOver activation", () => {
           ...config.plugins,
           entries: {
             qqbot: { enabled: true },
-            "aurotrone-qqbot": { enabled: true },
+            "max-qqbot": { enabled: true },
           },
         },
       },

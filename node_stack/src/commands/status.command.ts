@@ -5,7 +5,7 @@ import {
 } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { withProgress } from "../cli/progress.js";
-import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { readRestartSentinelReadOnly } from "../infra/restart-sentinel.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { collectNodeRuntimeFindings } from "./node-runtime-diagnostics.js";
@@ -171,7 +171,7 @@ export async function statusCommand(
       runtime.log(`Retry: ${SECRET_DEGRADATION_RETRY_HINT}`);
     }
     const serviceWrapperPath = daemon.wrapperPath?.trim();
-    const cliWrapperPath = process.env[AUROTRONE_WRAPPER_ENV_KEY]?.trim();
+    const cliWrapperPath = process.env[MAX_WRAPPER_ENV_KEY]?.trim();
     if (
       commandSecretDiagnostics.length > 0 &&
       serviceWrapperPath &&
@@ -179,7 +179,7 @@ export async function statusCommand(
     ) {
       runtime.log(
         theme.warn(
-          `The installed gateway service uses ${AUROTRONE_WRAPPER_ENV_KEY} (${sanitizeTerminalText(serviceWrapperPath)}), but this CLI process is not running with that same wrapper. Missing-secret diagnostics may describe the current CLI process rather than the installed gateway service context.`,
+          `The installed gateway service uses ${MAX_WRAPPER_ENV_KEY} (${sanitizeTerminalText(serviceWrapperPath)}), but this CLI process is not running with that same wrapper. Missing-secret diagnostics may describe the current CLI process rather than the installed gateway service context.`,
         ),
       );
     }

@@ -7,7 +7,7 @@ import {
   emitTrustedDiagnosticEventWithPrivateData,
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { installRealOtelSdkTestHarness } from "./service.real-sdk.test-support.js";
 import {

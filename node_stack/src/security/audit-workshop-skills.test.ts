@@ -2,21 +2,21 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveAgentSkillsRoot } from "../skills/loading/skill-paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { collectInstalledSkillsCodeSafetyFindings } from "./audit.deep.runtime.js";
 
-const resolveWorkshopSkillsDir = (config: AurotroneConfig, agentId: string) =>
+const resolveWorkshopSkillsDir = (config: MaxConfig, agentId: string) =>
   resolveAgentSkillsRoot({ config, agentId, dirName: "workshop-skills" });
 
 function withAuditState(
-  run: (state: AurotroneTestState & { cfg: AurotroneConfig }) => Promise<void>,
+  run: (state: MaxTestState & { cfg: MaxConfig }) => Promise<void>,
 ) {
-  return withAurotroneTestState({ label: "workshop-security-audit" }, (state) => {
+  return withMaxTestState({ label: "workshop-security-audit" }, (state) => {
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     return run({ ...state, cfg });
   });

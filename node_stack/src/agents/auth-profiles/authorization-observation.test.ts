@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { defaultPayload } from "../../infra/gateway-state-owner-record.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { captureMcpAuthProfileAuthorization } from "../mcp-auth-profile-authorization.js";
 import { enrollAuthProfileAuthorizationInDatabase as enroll } from "./authorization-enrollment.js";
@@ -24,8 +24,8 @@ const { seedRoot, apiKey } = createAuthOwnerTestFixtures();
 let root: Awaited<ReturnType<typeof seedRoot>>;
 beforeEach(async () => {
   root = await seedRoot("before");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root.stateDir);
-  vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
+  vi.stubEnv("MAX_STATE_DIR", root.stateDir);
+  vi.stubEnv("MAX_AGENT_DIR", undefined);
 });
 function enrollLocal(agentDir: string, expected?: ReturnType<typeof inspectStore>) {
   return withTransaction(agentDir, (database) =>
@@ -129,7 +129,7 @@ it.each(["commit", "rollback", "unknown", "autocommit"] as const)(
       }
     } finally {
       disposeAuthority?.();
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       ownerLease.release();
     }

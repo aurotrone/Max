@@ -37,21 +37,21 @@ function createPlugin(
   withoutEntry = false,
 ) {
   const pluginDir = path.join(repoRoot, "extensions", id);
-  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "max.plugin.json"), {
     id,
     configSchema: { type: "object" },
     ...manifest,
   });
   writeJsonFile(path.join(pluginDir, "package.json"), {
-    name: `@aurotrone/${id}`,
-    ...(!withoutEntry ? { aurotrone: { extensions: ["./index.ts"] } } : {}),
+    name: `@max/${id}`,
+    ...(!withoutEntry ? { max: { extensions: ["./index.ts"] } } : {}),
   });
   return pluginDir;
 }
 
 function readBundledManifest(repoRoot: string, pluginId: string): Record<string, unknown> {
   return JSON.parse(
-    readText(bundledPluginDir(repoRoot, pluginId), "aurotrone.plugin.json"),
+    readText(bundledPluginDir(repoRoot, pluginId), "max.plugin.json"),
   ) as Record<string, unknown>;
 }
 
@@ -64,7 +64,7 @@ function expectBundledSkills(repoRoot: string, pluginId: string, skills: string[
 }
 
 function fixture(id: string, manifest: Record<string, unknown> = {}) {
-  const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-");
+  const repoRoot = makeRepoRoot("max-bundled-plugin-");
   const pluginDir = createPlugin(repoRoot, id, manifest);
   return { repoRoot, pluginDir, distDir: bundledPluginDir(repoRoot, id) };
 }
@@ -105,10 +105,10 @@ describe("copyBundledPluginMetadata", () => {
       writeFiles(distDir, { [controlUi.entry]: "export default {};" });
       if (generated) {
         writeJsonFile(path.join(pluginDir, "package.json"), {
-          name: "@aurotrone/panel-fixture",
-          aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
+          name: "@max/panel-fixture",
+          max: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
         });
-        writeJsonFile(path.join(pluginDir, "dist/aurotrone.plugin.json"), { controlUi });
+        writeJsonFile(path.join(pluginDir, "dist/max.plugin.json"), { controlUi });
       }
 
       copyBundledPluginMetadata({ repoRoot });
@@ -147,15 +147,15 @@ describe("copyBundledPluginMetadata", () => {
       });
       if (generated) {
         writeJsonFile(path.join(pluginDir, "package.json"), {
-          name: "@aurotrone/profile-fixture",
-          aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
+          name: "@max/profile-fixture",
+          max: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
         });
-        writeJsonFile(path.join(pluginDir, "dist/aurotrone.plugin.json"), { controlUi });
+        writeJsonFile(path.join(pluginDir, "dist/max.plugin.json"), { controlUi });
       }
       const sibling = bundledPluginDir(repoRoot, "sibling");
       const siblingFiles = {
         "index.js": "preserve runtime",
-        "aurotrone.plugin.json": '{"id":"sibling"}',
+        "max.plugin.json": '{"id":"sibling"}',
       };
       writeFiles(sibling, siblingFiles);
       copyBundledPluginMetadata({ repoRoot, pluginIds: new Set(["profile-fixture"]) });
@@ -204,7 +204,7 @@ describe("copyBundledPluginMetadata", () => {
     expectFiles(distDir, { ...copiedFiles, "assets/runtime.js": "keep runtime asset" });
     expect(fs.readdirSync(path.join(distAssetsDir, "activity"))).toEqual(["acp_status.svg"]);
     expect(JSON.parse(readText(distDir, "package.json"))).toMatchObject({
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
   });
 
@@ -337,12 +337,12 @@ describe("copyBundledPluginMetadata", () => {
   });
 
   it.each(["removed", "manifestless", "runtime support"])("reconciles %s dist outputs", (kind) => {
-    const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-output-");
+    const repoRoot = makeRepoRoot("max-bundled-plugin-output-");
     const id = "fixture";
     const pluginDir = path.join(repoRoot, "extensions", id);
     const distDir = bundledPluginDir(repoRoot, id);
     const packageJson = {
-      name: `@aurotrone/${id}`,
+      name: `@max/${id}`,
       version: "0.0.1",
       private: true,
       type: "module",
@@ -358,12 +358,12 @@ describe("copyBundledPluginMetadata", () => {
         "index.js": "export default {}\n",
       });
       fs.mkdirSync(path.join(distDir, "node_modules"), { recursive: true });
-      writeJsonFile(path.join(distDir, "aurotrone.plugin.json"), {
+      writeJsonFile(path.join(distDir, "max.plugin.json"), {
         id,
         configSchema: { type: "object" },
         skills: ["./bundled-skills/@scope/skill"],
       });
-      writeJsonFile(path.join(distDir, "package.json"), { name: `@aurotrone/${id}` });
+      writeJsonFile(path.join(distDir, "package.json"), { name: `@max/${id}` });
       if (kind === "manifestless") {
         fs.mkdirSync(path.join(pluginDir, "node_modules"), { recursive: true });
       }
@@ -372,13 +372,13 @@ describe("copyBundledPluginMetadata", () => {
     expect(fs.existsSync(distDir)).toBe(kind === "runtime support");
     if (kind === "runtime support") {
       expectFiles(distDir, { "runtime-api.js": "export {};\n" });
-      expect(fs.existsSync(path.join(distDir, "aurotrone.plugin.json"))).toBe(false);
+      expect(fs.existsSync(path.join(distDir, "max.plugin.json"))).toBe(false);
       expect(JSON.parse(readText(distDir, "package.json"))).toEqual(packageJson);
     }
   });
 
   it("refuses to remove dist plugin trees through a symlinked dist root", () => {
-    const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-meta-symlink-");
+    const repoRoot = makeRepoRoot("max-bundled-plugin-meta-symlink-");
     const targetDir = path.join(repoRoot, "gateway-dist");
     writeFiles(targetDir, { "extensions/acpx/index.js": "export {};\n" });
     createPlugin(repoRoot, "acpx", {}, true);

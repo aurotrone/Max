@@ -374,7 +374,7 @@ describe("worker placement projection", () => {
         terminalAtMs: 250,
         workspaceResultConflict: {
           paths: ["src/local.ts"],
-          stagedResultRef: "refs/aurotrone/worker-results/claim-1",
+          stagedResultRef: "refs/max/worker-results/claim-1",
         },
       },
       {
@@ -410,7 +410,7 @@ describe("worker placement projection", () => {
         workerBundleHash: BUNDLE_HASH,
         workspaceResultConflict: {
           paths: ["src/local.ts"],
-          stagedResultRef: "refs/aurotrone/worker-results/claim-1",
+          stagedResultRef: "refs/max/worker-results/claim-1",
         },
         terminalAtMs: 250,
       },

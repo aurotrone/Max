@@ -1,16 +1,16 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AutoFallbackPrimaryProbe } from "../agents/agent-scope.js";
 import { areRuntimeModelRefsEquivalent } from "../agents/model-runtime-aliases.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type FallbackNoticeState = Pick<SessionEntry, "fallbackNotice">;
 
 export function resolveActiveFallbackModel(params: {
   selectedProvider: string;
   selectedModel?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   entry?: FallbackNoticeState;
   autoFallbackPrimaryProbe?: AutoFallbackPrimaryProbe;
 }) {
@@ -45,7 +45,7 @@ export function resolveActiveFallbackModel(params: {
 export function resolveActiveFallbackState(params: {
   selectedModelRef: string;
   activeModelRef: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   state?: FallbackNoticeState;
 }): { active: boolean; reason?: string } {
   const selected = normalizeOptionalString(params.state?.fallbackNotice?.selectedModel);

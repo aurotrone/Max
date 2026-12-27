@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi, type TestContext } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createSubagentRunRecord } from "../../agents/subagent-test-fixtures.test-helpers.js";
@@ -21,9 +21,9 @@ import { resolveCommandAnalysisSummaryForDisplay } from "../../infra/command-ana
 import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../approval-session-audience.js";
 import {
@@ -146,10 +146,10 @@ async function pendingRecord(fixture: ApprovalFixture) {
 
 describe("exec approval signed agent runtime", () => {
   it("prepares retained approval lineage without synchronously loading full registry payloads", async (testContext) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         scenario: "minimal",
-        env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+        env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
       },
       async () => {
         setRuntimeConfigSnapshot({});
@@ -175,7 +175,7 @@ describe("exec approval signed agent runtime", () => {
           },
         );
         const hostRegistryReads = trackSqliteStatementExecutions(
-          requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
+          requireNativeSqliteDatabase(openMaxStateDatabase().db),
           ["registryPayload"],
           (sql) =>
             /\bfrom\s+"?subagent_runs\b/iu.test(sql) && /\bpayload_json\b/iu.test(sql)
@@ -521,7 +521,7 @@ describe("exec approval signed agent runtime", () => {
           turnSourceAccountId: "default",
           turnSourceThreadId: "thread-1",
         });
-        const db = openAurotroneStateDatabase(databaseOptions).db;
+        const db = openMaxStateDatabase(databaseOptions).db;
         const table = "operator_approval_execution_identities";
         if (enabled) {
           expect(

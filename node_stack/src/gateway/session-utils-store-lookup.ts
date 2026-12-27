@@ -1,5 +1,5 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { listAgentIds } from "../agents/agent-scope.js";
 import { resolveAgentMainSessionKey, type SessionEntry } from "../config/sessions.js";
 import { collectCanonicalSessionLookupKeys } from "../config/sessions/main-session-key.js";
@@ -11,7 +11,7 @@ import { captureSessionStoreTargetInventory } from "../config/sessions/session-s
 import { prepareSessionStoreTargetInventoryRead } from "../config/sessions/session-store-target-runtime.js";
 import { prepareSessionStoreCandidatesInWorker } from "../config/sessions/session-transcript-worker-resources.js";
 import type { ExistingAgentSessionStoreTargetResolver } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   DEFAULT_AGENT_ID,
   isIncognitoSessionKey,
@@ -58,7 +58,7 @@ export type { GatewaySessionStoreCache } from "./session-utils-store-read.js";
 
 export type GatewaySessionStoreLookupParams = {
   env?: NodeJS.ProcessEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   agentId?: string;
   preserveQualifiedAddress?: boolean;

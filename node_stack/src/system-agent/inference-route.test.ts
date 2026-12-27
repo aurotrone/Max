@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { assert, describe, expect, it } from "vitest";
 import { resolveRunWorkspaceDir } from "../agents/workspace-run.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { SYSTEM_AGENT_ID } from "./agent-id.js";
 import {
@@ -12,12 +12,12 @@ import {
 import { describeSystemAgentConfigConflict } from "./setup-config-snapshot.js";
 
 const model = (id: string) => buildCatalogModel(id, { contextWindow: 8192, maxTokens: 2048 });
-const workspaceAgent = (config: AurotroneConfig, agentId: string, workspaceDir?: string) =>
+const workspaceAgent = (config: MaxConfig, agentId: string, workspaceDir?: string) =>
   resolveRunWorkspaceDir({ config, agentId, workspaceDir }).agentId;
 
 async function expectSameProjection(
-  before: AurotroneConfig,
-  after: AurotroneConfig,
+  before: MaxConfig,
+  after: MaxConfig,
   same: boolean,
   modelTarget?: "utility",
   afterTarget = modelTarget,
@@ -30,7 +30,7 @@ async function expectSameProjection(
   ).toBe(same);
 }
 
-function devConfig(agentRuntime?: string): AurotroneConfig {
+function devConfig(agentRuntime?: string): MaxConfig {
   return {
     agents: {
       defaults: { model: "openai/gpt-5.5" },
@@ -49,7 +49,7 @@ function devConfig(agentRuntime?: string): AurotroneConfig {
   };
 }
 
-function utilityConfig(primary?: string): AurotroneConfig {
+function utilityConfig(primary?: string): MaxConfig {
   const config = devConfig();
   config.meta = { migrations: { utilityModelSeparation: true } };
   config.agents!.defaults = {
@@ -99,7 +99,7 @@ describe("resolveSystemAgentConfiguredRouteFromConfig", () => {
     const legacy = utilityConfig();
     legacy.meta = undefined;
     delete legacy.models?.providers?.openai;
-    const separated: AurotroneConfig = {
+    const separated: MaxConfig = {
       ...legacy,
       meta: { migrations: { utilityModelSeparation: true } },
     };
@@ -175,7 +175,7 @@ describe("resolveSystemAgentConfiguredRouteFromConfig", () => {
     expect(config).toEqual(before);
   });
 
-  it.each([undefined, "aurotrone", "crestodian"])(
+  it.each([undefined, "max", "crestodian"])(
     "diagnoses authored collisions, not managed execution entries (%s)",
     async (reservedId) => {
       const config = devConfig();

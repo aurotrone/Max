@@ -15,7 +15,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI session transcript search",
   trackBrowserContexts: true,
 });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const timestamp = Date.parse("2026-07-12T14:30:00.000Z");
 const searchScope = {
   agentId: "main",
@@ -96,7 +96,7 @@ async function resolveDeferredAndDrain(
 ): Promise<void> {
   await browserPage.evaluate(
     async ({ targetMethod, responsePayload }) => {
-      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+      const gateway = (window as MockGatewayWindow).maxControlUiE2eGateway;
       if (!gateway) {
         throw new Error("Mock Gateway is not installed");
       }

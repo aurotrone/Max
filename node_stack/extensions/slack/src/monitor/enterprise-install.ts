@@ -1,6 +1,6 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-resolution";
+import type { MaxConfig, SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultSlackAccountId } from "../accounts.js";
 import { parseSlackTarget } from "../target-parsing.js";
 
@@ -171,7 +171,7 @@ export function assertEnterpriseSlackPolicyConfig(params: {
 }
 
 export function assertEnterpriseSlackBindingsAreWorkspaceQualified(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
 }) {
   const accountId = normalizeAccountId(params.accountId);

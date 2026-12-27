@@ -7,13 +7,13 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("checks Telegram TS and TSX imports while preserving safe imports and excluded directories", () => {
-  const root = tempDirs.make("aurotrone-telegram-type-imports-");
+  const root = tempDirs.make("max-telegram-type-imports-");
   mkdirSync(path.join(root, "scripts/lib"), { recursive: true });
   mkdirSync(path.join(root, "extensions/telegram/dist"), { recursive: true });
   for (const file of ["check-telegram-grammy-types-imports.mts", "lib/repo-root.mjs"]) {
     copyFileSync(path.resolve("scripts", file), path.join(root, "scripts", file));
   }
-  writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
+  writeFileSync(path.join(root, "package.json"), '{"name":"max","type":"module"}');
   writeFileSync(path.join(root, "pnpm-workspace.yaml"), "packages: []\n");
   const invalidFiles = ["invalid.ts", "invalid.tsx"];
   for (const file of invalidFiles) {

@@ -1,12 +1,12 @@
 ---
 name: create-Avatar
-description: Design, render, preview, and apply a custom Avatar avatar or icon for an Aurotrone agent or Template from chat.
+description: Design, render, preview, and apply a custom Avatar avatar or icon for an Max agent or Template from chat.
 user-invocable: true
 ---
 
 # Create a Avatar
 
-Use this skill when a person asks to design, generate, customize, or update a Avatar mascot avatar or icon for an agent or Template in chat. Locate this `SKILL.md` and invoke `node <absolute-skill-directory>/scripts/cli.mjs` with an absolute path so rendering uses the running Aurotrone installation's single canonical validator and SVG/PNG renderer rather than hand-written `<svg>` files that drift from the fixed lobster silhouette or emit disallowed elements. Designing or previewing a Avatar is not permission to change a saved agent identity or Template manifest; apply identity or manifest updates only when requested.
+Use this skill when a person asks to design, generate, customize, or update a Avatar mascot avatar or icon for an agent or Template in chat. Locate this `SKILL.md` and invoke `node <absolute-skill-directory>/scripts/cli.mjs` with an absolute path so rendering uses the running Max installation's single canonical validator and SVG/PNG renderer rather than hand-written `<svg>` files that drift from the fixed lobster silhouette or emit disallowed elements. Designing or previewing a Avatar is not permission to change a saved agent identity or Template manifest; apply identity or manifest updates only when requested.
 
 1. **Choose a legible character concept.** Identify the agent or Template's role, tone, and one or two bold visual cues—one contrasting outfit shape and at most one held or worn prop—so tiny `24×24` sidebar and chat avatars stay readable instead of collapsing into detail noise. Use existing `IDENTITY.md`, `SOUL.md`, or `AURO.md` context before asking questions; ask one focused question only when the character direction is genuinely ambiguous. Complete when the palette (`shell`, `auro`, `glint`), outfit, and single prop are clear.
 2. **Author the Avatar design JSON.** Follow [the Avatar design guide](references/design-guide.md) as the single specification for lobster coordinates, layer paint order and clipping, and allowed SVG primitives. Write the candidate JSON to a scratch or candidate path first so failed iterations do not overwrite an active avatar. Complete when the JSON conforms to `references/design-guide.md`.

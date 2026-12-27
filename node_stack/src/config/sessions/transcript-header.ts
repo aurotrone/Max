@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sqliteSessionFileMarkerMatchesSession } from "./legacy-sqlite-marker.js";
 import type { InheritedTranscriptMessage } from "./session-transcript-anchor-read.types.js";
 import type { TranscriptEntryAnchor } from "./transcript-entry-anchor.js";

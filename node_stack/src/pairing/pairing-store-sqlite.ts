@@ -1,15 +1,15 @@
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import type { Selectable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import {
   resolveAllowFromAccountId,
@@ -21,7 +21,7 @@ import type { PairingChannel, PairingRequestRecord } from "./pairing-store.types
 type PairingRequest = PairingRequestRecord;
 
 type PairingDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "channel_pairing_allow_entries" | "channel_pairing_requests"
 >;
 type PairingRequestRow = Selectable<PairingDatabase["channel_pairing_requests"]>;
@@ -141,7 +141,7 @@ export function readChannelPairingRequests(
 }
 
 export function readChannelPairingSnapshotFromDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   channel: PairingChannel,
 ) {
   const db = getNodeSqliteKysely<PairingDatabase>(database.db);
@@ -219,7 +219,7 @@ export function readChannelPairingSnapshotFromDatabase(
 }
 
 export function writeChannelPairingStateToDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   channel: PairingChannel,
   state: ChannelPairingState,
 ): void {
@@ -278,7 +278,7 @@ export function updateChannelPairingStateSnapshot<T>(
   env: NodeJS.ProcessEnv,
   update: (state: ChannelPairingState) => T,
 ): T {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       const state = readChannelPairingSnapshotFromDatabase(database, channel).state;
       const result = update(state);

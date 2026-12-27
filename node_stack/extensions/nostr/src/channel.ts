@@ -1,31 +1,31 @@
 import {
   createScopedDmSecurityResolver,
   createTopLevelChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { missingTargetError } from "aurotrone/plugin-sdk/channel-feedback";
-import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelOutboundAdapter } from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "max/plugin-sdk/channel-core";
+import { missingTargetError } from "max/plugin-sdk/channel-feedback";
+import { createChannelMessageAdapterFromOutbound } from "max/plugin-sdk/channel-outbound";
 import {
   DEFAULT_ACCOUNT_ID,
   formatPairingApproveHint,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-plugin-common";
+} from "max/plugin-sdk/channel-plugin-common";
 import {
   buildChannelOutboundSessionRoute,
   stripChannelTargetPrefix,
   type ChannelOutboundSessionRouteParams,
-} from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
 import {
   buildPassiveChannelStatusSummary,
   buildTrafficStatusSummary,
-} from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/extension-shared";
 import {
   collectStatusIssuesFromLastError,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import { nostrSetupPlugin } from "./channel.setup.js";
 import type { NostrProfile } from "./config-schema.js";
 import {

@@ -17,7 +17,7 @@ import {
 import { readGatewayServiceState, type GatewayService } from "../../daemon/service.js";
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { readGatewayOwnerLease } from "../../infra/gateway-owner-lease.js";
-import * as openAuroTmp from "../../infra/tmp-aurotrone-dir.js";
+import * as openAuroTmp from "../../infra/tmp-max-dir.js";
 import { stopSupervisedPredecessorGateway } from "../../infra/update-candidate-predecessor-stop.js";
 import { createDoctorServiceInspectionBudget } from "../../infra/update-doctor-deadline.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
@@ -64,7 +64,7 @@ it("preserves the shared service inspection deadline phase in recovery guidance"
       readCommand: async () => {
         now = 101;
         return {
-          programArguments: [process.execPath, "aurotrone.mjs", "gateway"],
+          programArguments: [process.execPath, "max.mjs", "gateway"],
           environment: { HOME: home },
         };
       },
@@ -88,8 +88,8 @@ it("reports observed service facts without inferring a manual launch when inspec
         installed: true,
         running: false,
         command: {
-          programArguments: [process.execPath, "aurotrone.mjs", "gateway"],
-          sourcePath: path.join(home, ".config/systemd/user/aurotrone-gateway.service"),
+          programArguments: [process.execPath, "max.mjs", "gateway"],
+          sourcePath: path.join(home, ".config/systemd/user/max-gateway.service"),
         },
         loadState: { status: "unknown", detail: "manager timeout" },
         inspectionReason: "systemd-inspection-deadline-exceeded",
@@ -109,8 +109,8 @@ it("reports observed service facts without inferring a manual launch when inspec
     }
     expect(verdict.message).toContain("service definition is present");
     expect(verdict.message).toContain("Stalled check: effective command LoadUnit.");
-    expect(verdict.message).toContain("aurotrone gateway stop");
-    expect(verdict.message).toContain("aurotrone update repair");
+    expect(verdict.message).toContain("max gateway stop");
+    expect(verdict.message).toContain("max update repair");
     expect(verdict.message).not.toContain("manually");
   }));
 
@@ -204,7 +204,7 @@ it.each(["authority-lost", "ordinary"] as const)(
           ),
         ).toBe(true);
       }
-      expect(String(error).includes("Stop the Gateway service and other Aurotrone processes")).toBe(
+      expect(String(error).includes("Stop the Gateway service and other Max processes")).toBe(
         scenario === "ordinary",
       );
       expectNoServiceCalls(service.stop, service.restart);
@@ -227,7 +227,7 @@ it.each(maintenanceOperations)(
       let timeout = 30;
       const command = {
         ...gatewayCommand(home),
-        environment: { HOME: home, AUROTRONE_SERVICE_VERSION: "2026.7.1-2" },
+        environment: { HOME: home, MAX_SERVICE_VERSION: "2026.7.1-2" },
       };
       const service = mockMaintenanceService(home, {
         readCommand: async () => structuredClone(command),
@@ -243,7 +243,7 @@ it.each(maintenanceOperations)(
       mocks.prepareStop.mockImplementation(async () => {
         timeout = 330;
         if (operation === "changed-during-refresh") {
-          command.environment.AUROTRONE_SERVICE_VERSION = "2026.9.6";
+          command.environment.MAX_SERVICE_VERSION = "2026.9.6";
         }
         return { kind: "refreshed" };
       });
@@ -320,7 +320,7 @@ it.each(maintenanceOperations)(
             ]),
           );
         }
-        expect(stopped.serviceDefinitionEnv?.AUROTRONE_SERVICE_VERSION).toBe("2026.7.1-2");
+        expect(stopped.serviceDefinitionEnv?.MAX_SERVICE_VERSION).toBe("2026.7.1-2");
         const restored = await revalidateManagedGatewayServiceAfterUpdate({
           root: params.root,
           state: await readGatewayServiceState(service, { env: stopped.serviceEnv }),
@@ -339,13 +339,13 @@ it.each(maintenanceOperations)(
 it("names a Git release launcher service as unconfirmed, not as another installation", () =>
   withServiceHome(async (home) => {
     mockProcessPlatform("linux");
-    const prefix = path.join(home, ".aurotrone", "git-install");
-    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
-    const release = path.join(prefix, "releases", "r1", "aurotrone");
+    const prefix = path.join(home, ".max", "git-install");
+    const launcher = path.join(prefix, "max-launcher.mjs");
+    const release = path.join(prefix, "releases", "r1", "max");
     await fs.mkdir(path.join(release, "dist"), { recursive: true });
-    await fs.writeFile(path.join(release, "package.json"), '{"name":"aurotrone"}');
+    await fs.writeFile(path.join(release, "package.json"), '{"name":"max"}');
     await fs.writeFile(path.join(release, "dist", "index.js"), "gateway");
-    await fs.symlink(path.join("releases", "r1", "aurotrone"), path.join(prefix, "aurotrone"));
+    await fs.symlink(path.join("releases", "r1", "max"), path.join(prefix, "max"));
     await fs.writeFile(launcher, "launcher");
     const service = mockMaintenanceService(home, {
       readCommand: async () => ({
@@ -359,7 +359,7 @@ it("names a Git release launcher service as unconfirmed, not as another installa
     });
     expect(result.serviceUpdateVerdict?.kind).toBe("foreign");
     expect(result.serviceMutationSkipMessage).toBe(
-      `Gateway service management skipped: the service starts the Git release launcher ${launcher}, and this checkout cannot yet confirm that the release it runs is its own, so the service was left untouched. Run \`aurotrone triage\` for an agent to inspect it.`,
+      `Gateway service management skipped: the service starts the Git release launcher ${launcher}, and this checkout cannot yet confirm that the release it runs is its own, so the service was left untouched. Run \`max triage\` for an agent to inspect it.`,
     );
     expect(service.stop).not.toHaveBeenCalled();
   }));
@@ -439,9 +439,9 @@ it.each(["systemd-user-bus-unavailable", "native-exception", undefined] as const
         `Failing check managed-service-runtime (${reason ?? "service-ownership-unverified"})`,
         `Update install root: ${process.cwd()}`,
         `Gateway install root: ${process.cwd()}`,
-        `Update binary: ${path.join(process.cwd(), "aurotrone.mjs")}`,
+        `Update binary: ${path.join(process.cwd(), "max.mjs")}`,
         "Required: admitted service ownership owned; manager UID 2001; detected: unavailable; runtime unknown; manager UID unavailable",
-        "aurotrone gateway status --deep",
+        "max gateway status --deep",
       ]) {
         expect(failure.message).toContain(message);
       }
@@ -618,7 +618,7 @@ it("preserves a silent Scheduled Task probe failure through update and Doctor wa
     });
     try {
       expect(maintenance?.warnings).toEqual([expect.stringContaining(detail)]);
-      expect(maintenance?.warnings?.[0]).toContain("aurotrone gateway stop");
+      expect(maintenance?.warnings?.[0]).toContain("max gateway stop");
       await maintenance?.finish({});
     } finally {
       await maintenance?.release();
@@ -650,7 +650,7 @@ it.each(["before stop", "after stop"] as const)(
   "refuses a rebound live executor %s without a new native effect",
   (when) =>
     withServiceHome(async (home) => {
-      vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+      vi.spyOn(openAuroTmp, "resolvePreferredMaxTmpDir").mockReturnValue(
         path.join(home, "private-tmp"),
       );
       const root = process.cwd();

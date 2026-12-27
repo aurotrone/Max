@@ -262,7 +262,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
                 <div class="chat-prs"><article class="chat-pr">Pull request</article></div>
                 <div class="session-suggestions">Suggestion</div>
                 <div class="chat-inline-approval">Approval context</div>
-                <aurotrone-plugin-contributions><button data-plugin-action>Plugin action</button></aurotrone-plugin-contributions>
+                <max-plugin-contributions><button data-plugin-action>Plugin action</button></max-plugin-contributions>
               </div>`,
           ),
         )}</section>`);
@@ -404,7 +404,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
           "chat-footer__context",
           `
           ${withPullRequest ? '<div class="chat-prs"><article class="chat-pr" data-state="open"><a class="chat-pr__link" href="https://github.com/example/repo/pull/42">PR #42</a></article></div>' : ""}
-          <aurotrone-plugin-contributions></aurotrone-plugin-contributions>
+          <max-plugin-contributions></max-plugin-contributions>
           <div class="agent-chat__composer-notices"></div>`,
         );
         const chat = nest(
@@ -421,7 +421,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
                 ${nest("sidebar-region__header", '<header class="chat-pane__header">Session</header>')}
                 <div class="sidebar-region__primary" data-region="main"><section class="chat">${chat}</section></div>
               </div></main>
-              <aurotrone-toast-host data-toast-placement="shell">${nest("app-toast-lanes > app-toast-lane app-toast-lane--top-center > app-toast", "Connection notice")}</aurotrone-toast-host>
+              <max-toast-host data-toast-placement="shell">${nest("app-toast-lanes > app-toast-lane app-toast-lane--top-center > app-toast", "Connection notice")}</max-toast-host>
             </div>
           </body></html>`);
         await waitForLayoutSettled(page, ".chat-main__conversation, .agent-chat__composer-shell");
@@ -468,7 +468,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
           node.prepend(content);
           content.insertAdjacentHTML(
             "beforeend",
-            '<aurotrone-chat-outbox-recovery style="display:contents"></aurotrone-chat-outbox-recovery>',
+            '<max-chat-outbox-recovery style="display:contents"></max-chat-outbox-recovery>',
           );
           notices.innerHTML =
             '<span class="chat-composer-lit-content" style="display:contents"></span>';
@@ -583,7 +583,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
         await page.locator(".slash-menu").evaluate((node) => node.remove());
         const noticePoint = center(noticeBounds);
         expect(await hitTest(page, ".chat-error", noticePoint)).toBe(true);
-        const artifactDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+        const artifactDir = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
         if (artifactDir) {
           await mkdir(artifactDir, { recursive: true });
           await page.screenshot({

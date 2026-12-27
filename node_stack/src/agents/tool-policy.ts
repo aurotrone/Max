@@ -1,8 +1,8 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   normalizeTrimmedStringList,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { sanitizeServerName, TOOL_NAME_SEPARATOR } from "./agent-bundle-mcp-names.js";
 import { IMPLICIT_ALLOW_ALL_FROM_ALSO_ALLOW } from "./sandbox-tool-policy.js";
 import { toolPolicyNames } from "./tool-operation-identity.js";
@@ -47,7 +47,7 @@ export type DeclaredToolAllowlistContext = {
   mcpServerNames?: Iterable<string>;
 };
 
-export const DEFAULT_PLUGIN_TOOLS_ALLOWLIST_ENTRY = "__aurotrone_default_plugin_tools__";
+export const DEFAULT_PLUGIN_TOOLS_ALLOWLIST_ENTRY = "__max_default_plugin_tools__";
 
 const SHIPPED_PLUGIN_POLICY_FAMILY_CORE_TOOLS = new Map<string, readonly string[]>([
   ["canvas", ["show_widget"]],

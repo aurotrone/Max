@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
 import { resolveManagedGitHubProfileDir } from "./github-tool-identity.js";
 
@@ -50,12 +50,12 @@ const lineage = process.argv[4] === "service"
 process.stdout.write(JSON.stringify({ account, source, ...lineage }) + "\n");
 `;
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let profileDir: string;
 let fixturePath: string;
 const profileId = "ghp_11111111111111111111111111111111";
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "github-auth-repro-" });
+  state = await createMaxTestState({ prefix: "github-auth-repro-" });
   const home = state.home;
   for (const [key, value] of Object.entries({
     ZDOTDIR: home,
@@ -89,7 +89,7 @@ describe.skipIf(process.platform === "win32")("selected GitHub profile authentic
     { pty: true, service: false },
     { pty: false, service: true },
   ])("deleted profile binds local auth (pty=$pty, service=$service)", async ({ pty, service }) => {
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", service ? "synthetic-github-exec-proof" : undefined);
+    vi.stubEnv("MAX_SERVICE_MARKER", service ? "synthetic-github-exec-proof" : undefined);
     const tool = createExecTool({
       host: "gateway",
       security: "full",

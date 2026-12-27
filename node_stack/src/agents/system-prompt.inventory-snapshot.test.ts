@@ -17,7 +17,7 @@ const visibleTools = [
   "exec",
   "process",
   "message",
-  "aurotrone",
+  "max",
   "sessions_yield",
   "dispatch_action",
   "progress_card",

@@ -226,7 +226,7 @@ function renderSidebarAttentionContent(props: SidebarAttentionProps, host: HTMLE
 }
 
 export const SidebarAttention = defineSolidBridge<SidebarAttentionProps, SidebarAttentionMethods>(
-  "aurotrone-sidebar-attention",
+  "max-sidebar-attention",
   (props, host) =>
     useOptionalApplication() ? renderSidebarAttentionContent(props, host) : props.children,
   {

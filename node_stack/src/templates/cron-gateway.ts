@@ -1,5 +1,5 @@
 import { validateCronAddParams } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   CronJobConfigRevisionConflictError,
   resolveCronJobConfigRevision,
@@ -27,11 +27,11 @@ export function createTemplateCronGateway(
       params: { content: string | null; expectedRevision?: number; commitGuard?: () => void },
     ): Promise<CronJobScratchWriteResult>;
   },
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   assertCurrent: () => void,
   captureCreator?: (
     job: CronJobCreate,
-    config: AurotroneConfig,
+    config: MaxConfig,
   ) => Promise<TemplateCronCreatorCapture>,
 ) {
   return {

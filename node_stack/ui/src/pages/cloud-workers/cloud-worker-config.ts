@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { parseDurationMs } from "../../../../src/cli/parse-duration.js";
 import { collectBaseArrayPaths } from "../../../../src/config/patch-replace-paths.js";
 

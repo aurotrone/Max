@@ -60,17 +60,17 @@ describe("AppSidebar session ownership filtering", () => {
     expect(menu?.textContent).toContain("Channel Keeper");
     expect(
       sidebar.querySelector(
-        '[data-session-key="agent:main:opaque-profile"] aurotrone-session-owner-chip',
+        '[data-session-key="agent:main:opaque-profile"] max-session-owner-chip',
       ),
     ).toBeNull();
     expect(
       sidebar.querySelector(
-        '[data-session-key="agent:main:discord-channel"] aurotrone-session-owner-chip',
+        '[data-session-key="agent:main:discord-channel"] max-session-owner-chip',
       ),
     ).toBeNull();
     expect(
       sidebar.querySelector(
-        '[data-session-key="agent:main:session-principal"] aurotrone-session-owner-chip',
+        '[data-session-key="agent:main:session-principal"] max-session-owner-chip',
       ),
     ).toBeNull();
     expect(menu?.querySelector('[data-value="owner:discord:channel:123"]')).toBeNull();
@@ -120,7 +120,7 @@ describe("AppSidebar session ownership filtering", () => {
     harness.publishList({ result, agentId: "main" });
     await sidebar.updateComplete;
 
-    expect(sidebar.querySelectorAll("aurotrone-session-owner-chip")).toHaveLength(2);
+    expect(sidebar.querySelectorAll("max-session-owner-chip")).toHaveLength(2);
     await selectOwner(sidebar, "profile-ada");
 
     expect(sidebar.querySelector('[data-session-key="agent:main:ada"]')).not.toBeNull();
@@ -386,7 +386,7 @@ describe("AppSidebar session ownership filtering", () => {
     await sidebar.updateComplete;
 
     const row = sidebar.querySelector(`[data-session-key="${key}"]`);
-    expect(row?.querySelector(".session-glyph aurotrone-session-owner-chip")).not.toBeNull();
+    expect(row?.querySelector(".session-glyph max-session-owner-chip")).not.toBeNull();
     const badge = row?.querySelector(".sidebar-session-indicator .session-glyph__badge--unread");
     expect(badge?.getAttribute("role")).toBe("img");
     const link = row!.querySelector("a")!;
@@ -445,10 +445,10 @@ describe("AppSidebar session ownership filtering", () => {
     );
 
     expect(
-      sidebar.querySelector(`[data-session-key="${parentKey}"] aurotrone-session-owner-chip`),
+      sidebar.querySelector(`[data-session-key="${parentKey}"] max-session-owner-chip`),
     ).not.toBeNull();
     expect(
-      sidebar.querySelector(`[data-session-key="${childKey}"] aurotrone-session-owner-chip`),
+      sidebar.querySelector(`[data-session-key="${childKey}"] max-session-owner-chip`),
     ).not.toBeNull();
   });
 

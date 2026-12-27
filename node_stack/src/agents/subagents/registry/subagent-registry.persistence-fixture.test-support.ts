@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { callGateway } from "../../../gateway/call.js";
@@ -10,8 +10,8 @@ import { onAgentEvent } from "../../../infra/agent-events.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
 import { isPathInside } from "../../../infra/path-guards.js";
 import { getActiveGatewayRootWorkCount } from "../../../process/gateway-work-admission.js";
-import { listAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db.test-support.js";
-import { closeAurotroneStateDatabaseForTest } from "../../../state/aurotrone-state-db.js";
+import { listMaxAgentDatabasesForTest } from "../../../state/max-agent-db.test-support.js";
+import { closeMaxStateDatabaseForTest } from "../../../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { observeRootWork } from "./subagent-registry.browser-cleanup.test-support.js";
@@ -67,12 +67,12 @@ export function activateSubagentPersistenceRegistry(
 export async function closeSubagentPersistenceFixtureDatabases(params: {
   stateDir: string;
   cleanupSessionState: typeof cleanupSessionStateForTest;
-  listAgentDatabases: typeof listAurotroneAgentDatabasesForTest;
-  closeStateDatabase: typeof closeAurotroneStateDatabaseForTest;
+  listAgentDatabases: typeof listMaxAgentDatabasesForTest;
+  closeStateDatabase: typeof closeMaxStateDatabaseForTest;
 }) {
   await params.cleanupSessionState({ stateDir: params.stateDir });
   for (const [label, listDatabases] of [
-    ["seed", listAurotroneAgentDatabasesForTest],
+    ["seed", listMaxAgentDatabasesForTest],
     ["post-reset", params.listAgentDatabases],
   ] as const) {
     expect(
@@ -80,12 +80,12 @@ export async function closeSubagentPersistenceFixtureDatabases(params: {
       `${label} agent handles closed before fixture removal`,
     ).toEqual([]);
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   params.closeStateDatabase();
 }
 
 export function useSubagentPersistenceFixture() {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   let tempStateDir: string | null = null;
   let settleRootWork: ReturnType<typeof observeRootWork>;
   const settle = (keepObserving = true) =>
@@ -138,8 +138,8 @@ export function useSubagentPersistenceFixture() {
     settle,
     async allocateStateDir() {
       expect(tempStateDir, "Persistence fixture already owns a state directory").toBeNull();
-      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-subagent-"));
-      setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
+      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-subagent-"));
+      setTestEnvValue("MAX_STATE_DIR", tempStateDir);
     },
     get stateDir(): string {
       return expectDefined(

@@ -79,8 +79,8 @@ export function createWorkerPlacementRedispatch(params: {
         } else {
           throw new Error(
             getRuntimeConfig().cloudWorkers?.requiredProfile === profileId
-              ? `This session was placed with worker-local inference, which Aurotrone sessions no longer support. Ask an operator to switch required profile "${profileId}" to Gateway inference, then retry.`
-              : `This session was placed with worker-local inference, which Aurotrone sessions no longer support. Dispatch it to another cloud device or run it on the Gateway; an operator can switch profile "${profileId}" to Gateway inference.`,
+              ? `This session was placed with worker-local inference, which Max sessions no longer support. Ask an operator to switch required profile "${profileId}" to Gateway inference, then retry.`
+              : `This session was placed with worker-local inference, which Max sessions no longer support. Dispatch it to another cloud device or run it on the Gateway; an operator can switch profile "${profileId}" to Gateway inference.`,
           );
         }
       }

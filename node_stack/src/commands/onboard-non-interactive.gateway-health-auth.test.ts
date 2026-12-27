@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withSetupHealthGateway } from "../../test/helpers/setup-health-gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   gatewayReachableState,
@@ -32,7 +32,7 @@ function expectAuthCall(mock: unknown, expected: OnboardGatewayHealthCall = {}) 
 }
 
 describe("onboard (non-interactive): gateway health auth", () => {
-  const { withStateDir } = useGatewayOnboardTestHarness("aurotrone-gateway-health-auth-");
+  const { withStateDir } = useGatewayOnboardTestHarness("max-gateway-health-auth-");
 
   afterEach(async () => {
     gatewayReachableState.mock = undefined;
@@ -40,8 +40,8 @@ describe("onboard (non-interactive): gateway health auth", () => {
       await import("../logging/secret-redaction-registry.test-support.js");
     resetSecretRedactionRegistryForTest();
     testConfigStore.clear();
-    deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
+    deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+    deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
     vi.clearAllMocks();
     healthCommandMock.mockReset().mockResolvedValue(undefined);
     gatewayServiceMock.readRuntime.mockReset().mockResolvedValue({
@@ -53,7 +53,7 @@ describe("onboard (non-interactive): gateway health auth", () => {
 
   async function runHealthSetup(
     stateDir: string,
-    config: AurotroneConfig,
+    config: MaxConfig,
     reachable: boolean,
     port = SETUP_GATEWAY_PORT,
   ): Promise<unknown> {
@@ -106,7 +106,7 @@ describe("onboard (non-interactive): gateway health auth", () => {
   it.each([
     ["token", "file", "value", "file-secret-token"],
     ["token", "file", "value", undefined],
-    ["password", "env", "AUROTRONE_GATEWAY_PASSWORD", "resolved-password"],
+    ["password", "env", "MAX_GATEWAY_PASSWORD", "resolved-password"],
     ["password", "env", "MISSING_ONBOARD_GATEWAY_PASSWORD", undefined],
     ["password", undefined, undefined, "environment-password"],
   ] as const)(
@@ -119,18 +119,18 @@ describe("onboard (non-interactive): gateway health auth", () => {
         if (source === "file" && value) {
           await fs.writeFile(tokenPath, `${value}\n`, { mode: 0o600 });
         }
-        if (field === "token" || id === "AUROTRONE_GATEWAY_PASSWORD") {
-          setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", "stale-env-token");
+        if (field === "token" || id === "MAX_GATEWAY_PASSWORD") {
+          setTestEnvValue("MAX_GATEWAY_TOKEN", "stale-env-token");
         }
         if (field === "password") {
-          setTestEnvValue("AUROTRONE_GATEWAY_PASSWORD", value ?? "ambient-password");
+          setTestEnvValue("MAX_GATEWAY_PASSWORD", value ?? "ambient-password");
         }
         const result = await runHealthSetup(
           stateDir,
           {
             gateway: {
               auth: { mode: field, [field]: ref },
-              ...(id === "AUROTRONE_GATEWAY_PASSWORD" ? { trustedProxies: ["10.0.0.5"] } : {}),
+              ...(id === "MAX_GATEWAY_PASSWORD" ? { trustedProxies: ["10.0.0.5"] } : {}),
             },
             ...(source === "file"
               ? {
@@ -175,7 +175,7 @@ describe("onboard (non-interactive): gateway health auth", () => {
           mode === "lan" ? 40_000 : mode === "store-ref" ? 41_000 : 42_000,
         );
         if (mode === "env-ref") {
-          setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", "ambient-gateway-token");
+          setTestEnvValue("MAX_GATEWAY_TOKEN", "ambient-gateway-token");
         }
         await runNonInteractiveSetup(
           {
@@ -201,13 +201,13 @@ describe("onboard (non-interactive): gateway health auth", () => {
           {
             source: mode === "store-ref" ? "store" : "env",
             provider: "default",
-            id: "AUROTRONE_GATEWAY_TOKEN",
+            id: "MAX_GATEWAY_TOKEN",
           },
         ]);
         const { readSecretStoreValue } = await import("../secrets/store/secret-store.js");
         const stored = await readSecretStoreValue({
           scope: { kind: "team" },
-          name: "AUROTRONE_GATEWAY_TOKEN",
+          name: "MAX_GATEWAY_TOKEN",
         });
         expect(stored.ok).toBe(mode === "store-ref");
         if (mode === "store-ref") {

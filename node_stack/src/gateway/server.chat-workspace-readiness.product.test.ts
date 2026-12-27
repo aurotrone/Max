@@ -3,8 +3,8 @@ import "./server-start.js";
 import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
@@ -19,7 +19,7 @@ import { readRegistryWorktrees } from "../agents/worktrees/registry-read.js";
 import { updateRegistryWorktree } from "../agents/worktrees/registry.js";
 import { ManagedWorktreeService } from "../agents/worktrees/service.js";
 import type { CreateManagedWorktreeParams } from "../agents/worktrees/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { waitForSessionRunEnd } from "../sessions/session-controller.native-runtime.js";
 import type { Deferred } from "../shared/deferred.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
@@ -109,9 +109,9 @@ async function writeRecordingChannel(root: string, captureUrl: string) {
   await writeJson("package.json", {
     name: id,
     version: "1.0.0",
-    aurotrone: { extensions: ["./index.cjs"] },
+    max: { extensions: ["./index.cjs"] },
   });
-  await writeJson("aurotrone.plugin.json", {
+  await writeJson("max.plugin.json", {
     id,
     channels: [id],
     activation: { onStartup: true },
@@ -255,7 +255,7 @@ it(
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     try {
       await requireGit(repo, ["init", "-b", "main"]);
-      await requireGit(repo, ["config", "user.name", "Aurotrone Test"]);
+      await requireGit(repo, ["config", "user.name", "Max Test"]);
       await requireGit(repo, ["config", "user.email", "test@example.invalid"]);
       await fs.writeFile(path.join(repo, "AGENTS.md"), `${instruction}\n`);
       await fs.mkdir(path.join(repo, "src"));
@@ -288,7 +288,7 @@ it(
         },
         worktreeAcceleration: false,
         gateway: { auth: { mode: "token", token: "worktree-proof" } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,

@@ -1,10 +1,10 @@
 import nodeFs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import type { AurotroneConfig } from "../config.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import type { MaxConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import * as sessionEntryStatus from "./session-accessor.sqlite-status.js";
 import { resolveExistingAgentSessionStoreTargetsSync as resolveTargets } from "./targets-discovery.native.js";
@@ -28,7 +28,7 @@ it("stops validating fixed-store entries after the first matching agent", async 
         { sessionId: `session-${agentId}`, updatedAt: Date.now() },
       );
     }
-    const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+    const database = openMaxAgentDatabase({ agentId: "main", path: storePath });
     database.db.prepare("UPDATE session_nodes SET entry_valid = 0").run();
     const cfg = { ...EXPLICIT_MAIN_CONFIG, session: { store: storePath } };
     const parseEntry = vi.spyOn(sessionEntryStatus, "parseSessionEntryJson");
@@ -42,10 +42,10 @@ it("stops validating fixed-store entries after the first matching agent", async 
 
 it("validates a configured canonical SQLite target once", async () => {
   await withTempHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const storePaths = await createAgentSessionStores(stateDir, ["main"]);
     const agentsRoot = path.join(stateDir, "agents");
-    const sqlitePath = path.join(agentsRoot, "main/agent/aurotrone-agent.sqlite");
+    const sqlitePath = path.join(agentsRoot, "main/agent/max-agent.sqlite");
     const lstat = vi.spyOn(nodeFs, "lstatSync");
     const realpath = vi.spyOn(nodeFs.realpathSync, "native");
     syncBuiltinESMExports();
@@ -63,7 +63,7 @@ it("validates a configured canonical SQLite target once", async () => {
 
 it("does not resolve unrelated registered store identities", async () => {
   await withTempHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const unrelatedAgentIds = Array.from({ length: 12 }, (_, index) => `extra-${index}`);
     const storePaths = await createAgentSessionStores(stateDir, ["retired", ...unrelatedAgentIds]);
     const lstat = vi.spyOn(nodeFs, "lstatSync");
@@ -89,7 +89,7 @@ it("finds a store under another configured agent's template root", async () => {
     const storesRoot = path.join(home, "stores");
     const storePaths = await createAgentSessionStores(path.join(storesRoot, "work"), ["old"]);
     const store = path.join(storesRoot, "{agentId}/agents/{agentId}/sessions/sessions.json");
-    const cfg: AurotroneConfig = { session: { store }, agents: { entries: { ops: {}, work: {} } } };
+    const cfg: MaxConfig = { session: { store }, agents: { entries: { ops: {}, work: {} } } };
 
     expect(resolveTargets(cfg, "old", { env: process.env })).toEqual([
       { agentId: "old", storePath: storePaths.old },

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Context } from "aurotrone/plugin-sdk/llm";
+import type { Context } from "max/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -12,7 +12,7 @@ import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadat
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { extractTextFromChatContent } from "../../shared/chat-content.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../prepared-model-runtime.test-support.js";
 import type { StreamFn } from "../runtime/index.js";
@@ -27,7 +27,7 @@ const siblingPluginId = "registration-rollback";
 const sessionId = "prepared-runtime-workspace";
 
 it("admits real prepared turns after registration rollback", async () => {
-  await withAurotroneTestState({ label: "prepared-workspace-turns" }, async (state) => {
+  await withMaxTestState({ label: "prepared-workspace-turns" }, async (state) => {
     const bundled = state.path("bundled");
     await fs.mkdir(bundled);
     const registrations: string[] = [];
@@ -91,7 +91,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
 `,
         );
       }
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: { workspace: state.workspaceDir, model: "anthropic/claude-opus-5" },
@@ -120,7 +120,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
       };
       await state.writeConfig(config);
       await withEnvAsync(
-        { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+        { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
         async () => {
           await resetPreparedModelRuntimeSnapshotsForTest();
           clearPluginMetadataLifecycleCaches();
@@ -154,7 +154,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
                     agentId: "main",
                     sessionId,
                     sessionKey: `agent:main:${sessionId}`,
-                    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+                    storePath: path.join(state.agentDir(), "max-agent.sqlite"),
                   },
                   provider: "anthropic",
                   model: "claude-opus-5",

@@ -104,7 +104,7 @@ export class GitHubPublicationBranchCheckError extends GitHubPublicationKnownFai
     const cause =
       outcome === "not_included"
         ? "This session doesn’t include the pull request’s current commit."
-        : "Aurotrone couldn’t check whether this session includes the pull request’s current commit.";
+        : "Max couldn’t check whether this session includes the pull request’s current commit.";
     const action =
       outcome === "not_included"
         ? `Review the pull request at ${pullRequestUrl} and bring its changes into this session before publishing.`

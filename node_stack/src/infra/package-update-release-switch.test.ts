@@ -15,7 +15,7 @@ import { swapStagedPackageInstall } from "./package-update-swap.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-switch-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-release-switch-"));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -84,8 +84,8 @@ describe.skipIf(process.platform === "win32")("package release switch", () => {
       },
     ]);
     expect(snapshotTree(previous)).toEqual(before);
-    expect(fs.readlinkSync(fixture.launcher)).toBe("../lib/node_modules/aurotrone/aurotrone.mjs");
-    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["aurotrone"]);
+    expect(fs.readlinkSync(fixture.launcher)).toBe("../lib/node_modules/max/Max.mjs");
+    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["max"]);
   });
 
   it("rolls the link back to the recorded previous release", async () => {
@@ -234,10 +234,10 @@ describe.skipIf(process.platform === "win32")("package release switch", () => {
     const previous = fixture.addRelease("r1", "2026.11.3");
     fixture.linkTo("r1");
     const before = snapshotTree(previous);
-    const newLauncher = "../lib/node_modules/aurotrone/bin/run.js";
+    const newLauncher = "../lib/node_modules/max/bin/run.js";
     const withLauncher = async (version: string) => {
       const params = await stagePackageRelease(fixture, version);
-      const launcher = path.join(params.stage.layout.binDir, "aurotrone");
+      const launcher = path.join(params.stage.layout.binDir, "max");
       fs.rmSync(launcher);
       fs.symlinkSync(newLauncher, launcher);
       return params;
@@ -258,7 +258,7 @@ describe.skipIf(process.platform === "win32")("package release switch", () => {
 
     expect(result.status).toBe("committed");
     expect(result.step.exitCode).toBe(0);
-    expect(result.step.advisory?.message).toMatch(/release layout.*launcher aurotrone/su);
+    expect(result.step.advisory?.message).toMatch(/release layout.*launcher max/su);
     expect(stops).toBe(1);
     expect(recorded).toBe(false);
     expect(fs.lstatSync(fixture.slot).isDirectory()).toBe(true);
@@ -288,8 +288,8 @@ describe.skipIf(process.platform === "win32")("package release switch", () => {
     fixture.linkTo("r1");
     const params = await stagePackageRelease(fixture, "2026.12.1");
     fs.symlinkSync(
-      "../lib/node_modules/aurotrone/aurotrone.mjs",
-      path.join(params.stage.layout.binDir, "aurotrone-extra"),
+      "../lib/node_modules/max/Max.mjs",
+      path.join(params.stage.layout.binDir, "max-extra"),
     );
 
     const result = await swapStagedPackageInstall(params);
@@ -357,7 +357,7 @@ describe.skipIf(process.platform === "win32")("package release switch", () => {
 });
 
 describe.skipIf(process.platform === "win32")("package release stage", () => {
-  const env = () => ({ ...process.env, AUROTRONE_STATE_DIR: path.join(dir, "state") });
+  const env = () => ({ ...process.env, MAX_STATE_DIR: path.join(dir, "state") });
   const release = (fixture: ReturnType<typeof createPackageReleasePrefixFixture>) => ({
     slot: fixture.slot,
     prefix: fixture.prefix,
@@ -368,19 +368,19 @@ describe.skipIf(process.platform === "win32")("package release stage", () => {
     fs.mkdirSync(path.join(stage.packageRoot, "dist"), { recursive: true });
     fs.writeFileSync(
       path.join(stage.packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.12.1" }),
+      JSON.stringify({ name: "max", version: "2026.12.1" }),
     );
-    fs.writeFileSync(path.join(stage.packageRoot, "aurotrone.mjs"), "export {};\n");
+    fs.writeFileSync(path.join(stage.packageRoot, "max.mjs"), "export {};\n");
     fs.mkdirSync(stage.layout.binDir, { recursive: true });
     fs.symlinkSync(
-      "../lib/node_modules/aurotrone/aurotrone.mjs",
-      path.join(stage.layout.binDir, "aurotrone"),
+      "../lib/node_modules/max/Max.mjs",
+      path.join(stage.layout.binDir, "max"),
     );
   }
   const prepare = (fixture: ReturnType<typeof createPackageReleasePrefixFixture>) =>
     prepareStagedPackageInstall(
       createNpmTarget(fixture.globalRoot),
-      "aurotrone",
+      "max",
       undefined,
       env(),
       release(fixture),
@@ -400,7 +400,7 @@ describe.skipIf(process.platform === "win32")("package release stage", () => {
 
     const result = await swapStagedPackageInstall({
       installTarget: createNpmTarget(fixture.globalRoot),
-      packageName: "aurotrone",
+      packageName: "max",
       stage,
     });
     expect(result.status).toBe("committed");
@@ -422,23 +422,23 @@ describe.skipIf(process.platform === "win32")("package release stage", () => {
     expect(
       resolvePackageReleaseStage({
         installTarget: target,
-        packageName: "aurotrone",
-        installSpec: "aurotrone@2026.12.1",
+        packageName: "max",
+        installSpec: "max@2026.12.1",
         env: env(),
       }),
     ).toBeUndefined();
-    const prepared = await prepareStagedPackageInstall(target, "aurotrone", undefined, env());
+    const prepared = await prepareStagedPackageInstall(target, "max", undefined, env());
     const stage = prepared.stagedInstall!;
     installInto(stage);
 
     const result = await swapStagedPackageInstall({
       installTarget: target,
-      packageName: "aurotrone",
+      packageName: "max",
       stage,
     });
 
     expect(result.status).toBe("committed");
-    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/aurotrone");
+    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/max");
     expect(
       JSON.parse(fs.readFileSync(path.join(fixture.slot, "package.json"), "utf8")),
     ).toMatchObject({ version: "2026.12.1" });

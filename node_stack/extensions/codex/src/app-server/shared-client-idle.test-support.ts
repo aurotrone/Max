@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { expectCollected } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { expectCollected } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import {
   claimCodexAppServerLiveThread as claimThread,

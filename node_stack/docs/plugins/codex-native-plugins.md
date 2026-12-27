@@ -1,26 +1,26 @@
 ---
-summary: "Configure native Codex plugins for Codex-mode Aurotrone agents"
+summary: "Configure native Codex plugins for Codex-mode Max agents"
 title: "Native Codex plugins"
 read_when:
-  - You want Codex-mode Aurotrone agents to use native Codex plugins
+  - You want Codex-mode Max agents to use native Codex plugins
   - You are migrating source-installed openai-curated Codex plugins
   - You are discovering or installing a Codex marketplace plugin
   - You are troubleshooting codexPlugins, app inventory, destructive actions, or plugin app diagnostics
-  - You need the precedence of Aurotrone policy, native app defaults, and per-tool overrides
+  - You need the precedence of Max policy, native app defaults, and per-tool overrides
 ---
 
-Native Codex plugin support lets a Codex-mode Aurotrone agent use Codex
-app-server's own apps and plugins in the Codex thread that handles the Aurotrone
+Native Codex plugin support lets a Codex-mode Max agent use Codex
+app-server's own apps and plugins in the Codex thread that handles the Max
 turn. Set up the base [Codex harness](/plugins/codex-harness) first.
 
-Aurotrone turns off Codex's plugin recommendations and installation suggestions
+Max turns off Codex's plugin recommendations and installation suggestions
 in managed threads (`features.tool_suggest` and `features.recommended_plugins`).
 Installed plugins and connected apps stay available under your policy.
 
 ## Requirements
 
 - The agent runtime must be the native Codex harness. `codexPlugins` has no
-  effect on Aurotrone-provider runs, ACP conversation bindings, or other harnesses.
+  effect on Max-provider runs, ACP conversation bindings, or other harnesses.
 - `plugins.entries.codex.enabled` and
   `plugins.entries.codex.config.codexPlugins.enabled` are `true`.
 - Codex app-server reports `0.149.0` or newer. The official plugin ships
@@ -38,10 +38,10 @@ name. The runtime also supports marketplaces Codex already knows, such as
 in the current repository. Their plugins stay unavailable until an owner or
 `operator.admin` installs or enables the marketplace-qualified identity.
 
-Aurotrone excludes the `visualize@openai-bundled` skill from Codex threads. Use
+Max excludes the `visualize@openai-bundled` skill from Codex threads. Use
 the `show_widget` tool for visualizations.
 
-New OpenAI models can require a newer Codex than your Aurotrone release bundles.
+New OpenAI models can require a newer Codex than your Max release bundles.
 GPT-6.3 Astra needs Codex `0.177.0` or newer; see
 [Newer installed Codex](/plugins/codex-harness/app-server-transport#newer-installed-codex).
 With a ChatGPT/Codex login, select the **Codex** runtime for your session.
@@ -54,15 +54,15 @@ restrictions. See
 ## Quickstart
 
 The source Codex home is `~/.codex`, or `CODEX_HOME` when set. Use `--from` with
-[`aurotrone migrate`](/cli/migrate) to select another one.
+[`max migrate`](/cli/migrate) to select another one.
 
 ```bash
 # Preview
-aurotrone migrate codex --dry-run
+max migrate codex --dry-run
 # Preview, and require every owned app to be present, enabled, and accessible
-aurotrone migrate codex --dry-run --verify-plugin-apps
+max migrate codex --dry-run --verify-plugin-apps
 # Apply
-aurotrone migrate apply codex --yes
+max migrate apply codex --yes
 ```
 
 Migration installs the selected plugins and writes explicit `codexPlugins`
@@ -107,17 +107,17 @@ with `marketplaceName: "company-tools"` and `pluginName: "security-review"`.
 
 Codex discovers repository marketplaces from `.agents/plugins/marketplace.json`
 in the conversation workspace. Other marketplaces depend on the signed-in Codex
-account and administrator policy. Aurotrone does not bypass Codex source,
+account and administrator policy. Max does not bypass Codex source,
 workspace, account, or connector-authentication requirements.
 
-Install these plugins in Codex first, then rerun the Aurotrone install command:
+Install these plugins in Codex first, then rerun the Max install command:
 remote plugins that require a Codex installation interstitial, or that do not
 report whether one is required.
 
 ### Connect hosted apps
 
 Installing a plugin does not confirm its hosted app connections. When apps still
-need sign-in, Aurotrone shows up to five **Open &lt;app&gt; in ChatGPT** links.
+need sign-in, Max shows up to five **Open &lt;app&gt; in ChatGPT** links.
 Sign in with the same ChatGPT account and workspace used by the Codex harness. If
 the browser shows a directory instead of the app, or there is no link, run
 `/apps` in Codex CLI and select the app there. Native MCP server setup is separate.
@@ -137,7 +137,7 @@ disable a plugin.
 
 ## Scheduled automations
 
-When an authenticated owner creates an automation from a Codex turn, Aurotrone
+When an authenticated owner creates an automation from a Codex turn, Max
 captures the app IDs and approval limits callable on that thread, bound to the
 creator's Codex profile and account. Scheduled runs use the intersection of that
 capture and current policy and availability. They never gain new app IDs or a
@@ -175,7 +175,7 @@ See [Automations](/automation/cron-jobs#codex-apps-in-scheduled-automations).
 | `/codex plugins available [query] [--page <n>]`     | Search Codex's marketplace catalogs without installing. Ten results per page; search text up to 100 characters. Use `--` before literal text with `--page`. |
 | `/codex plugins install <plugin>@<marketplace>`     | Install the plugin if needed, then authorize it. Also turns on `codexPlugins.enabled`, not `allow_all_plugins`.                                             |
 | `/codex plugins status <name>@<marketplace> [page]` | Inspect one configured plugin, five apps per page. The qualified identity is required.                                                                      |
-| `/codex plugins enable <key>` / `disable <key>`     | Change Aurotrone's policy, for example `/codex plugins disable google-calendar`. Qualified identities work too.                                              |
+| `/codex plugins enable <key>` / `disable <key>`     | Change Max's policy, for example `/codex plugins disable google-calendar`. Qualified identities work too.                                              |
 | `/codex plugins refresh`                            | Refresh hosted app inventory for the current Codex account/runtime.                                                                                         |
 
 Every command except `list` requires the owner or a gateway client with the
@@ -184,9 +184,9 @@ installation approval. The owner-scoped `codex_plugins` model tool is read-only:
 it searches the same catalogs and can suggest an install command.
 
 **Status** shows bundle installation, marketplace restrictions, Codex enablement,
-and Aurotrone app access separately, plus the `enabled` and `callable` flags Codex
+and Max app access separately, plus the `enabled` and `callable` flags Codex
 returns from `app/installed`. It does not infer a connection state or check skills
-and native MCP servers. A ChatGPT app link can appear while Aurotrone app access is
+and native MCP servers. A ChatGPT app link can appear while Max app access is
 disabled; opening it does not enable that access. ChatGPT workspace identity shows
 as unknown when Codex does not report it. **Check status** inspects without
 refreshing.
@@ -197,7 +197,7 @@ reload native MCP servers, or change other conversations. A completed refresh do
 not prove a live tool call will succeed. The **Refresh hosted apps** button runs
 the same command.
 
-Aurotrone app-access changes take effect on the next message. If a plugin reports
+Max app-access changes take effect on the next message. If a plugin reports
 `auth_required`, authorize the app in Codex before starting a new conversation.
 Authorization lasts until you disable the plugin or the upstream account or
 workspace revokes access.
@@ -214,7 +214,7 @@ isolation boundary.
 | State      | Meaning                                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
 | Installed  | Codex has the plugin bundle in the target app-server runtime.                                                    |
-| Enabled    | Codex reports the plugin enabled, and Aurotrone config allows it for Codex harness turns.                         |
+| Enabled    | Codex reports the plugin enabled, and Max config allows it for Codex harness turns.                         |
 | Accessible | Codex confirms the plugin's apps are available for the active account and map to the configured plugin identity. |
 
 Migration checks the source Codex account before it plans app-backed plugins:
@@ -235,21 +235,21 @@ Migration checks the source Codex account before it plans app-backed plugins:
   bundles, hooks, or Codex config files.
 - `codexPlugins.enabled` is the only global switch. There is no `plugins["*"]`
   wildcard.
-- Aurotrone does not add Git or local marketplace sources. Configure them in Codex
+- Max does not add Git or local marketplace sources. Configure them in Codex
   or make them discoverable from the bound repository.
 
 ## App inventory and ownership
 
-Aurotrone caches plugin metadata and app inventory in memory for up to one hour.
+Max caches plugin metadata and app inventory in memory for up to one hour.
 Restarting the gateway drops the cache. Installing a plugin or running
 `/codex plugins refresh` refreshes it immediately. When an app is missing or
-inaccessible, Aurotrone retries at most once per minute.
+inaccessible, Max retries at most once per minute.
 
-A plugin app is exposed only when Aurotrone can map it to the configured plugin by
+A plugin app is exposed only when Max can map it to the configured plugin by
 exact app id, known MCP server name, or unique stable metadata. Apps matched only
 by display name stay hidden.
 
-If an enabled plugin is not installed, Aurotrone searches for it by name and skips
+If an enabled plugin is not installed, Max searches for it by name and skips
 it unless exactly one match exists in the configured marketplace. Plugins from
 `workspace-directory` must already be installed. Missing plugins and marketplaces
 stay in your saved settings, log an error, and are checked again on the next
@@ -299,7 +299,7 @@ for overlapping apps.
 
 ## Thread app config
 
-Aurotrone gives each Codex thread a restrictive `config.apps` patch: `_default` is
+Max gives each Codex thread a restrictive `config.apps` patch: `_default` is
 disabled with `open_world_enabled: false`, and only apps from enabled plugins or
 `allow_all_plugins` are enabled, with `open_world_enabled: true`. There is no
 plugin-level open-world setting and no per-plugin list of denied tool names.
@@ -307,26 +307,26 @@ plugin-level open-world setting and no per-plugin list of denied tool names.
 `destructive_enabled` follows the effective `allow_destructive_actions` value:
 `true`, `"auto"`, and `"ask"` set it to `true`; `false` sets it to `false`.
 
-If an app is missing, disabled, or not callable, Aurotrone logs a warning and
+If an app is missing, disabled, or not callable, Max logs a warning and
 continues with the remaining tools.
 
 ## Approval decision order
 
 For an interactive Codex turn:
 
-1. **Admission:** Aurotrone selects the plugin and app identities allowed on the
+1. **Admission:** Max selects the plugin and app identities allowed on the
    thread.
-2. **Thread configuration:** Aurotrone overlays its app policy on the app-server's
+2. **Thread configuration:** Max overlays its app policy on the app-server's
    native configuration. Codex administrative requirements still apply.
 3. **Tool enablement:** Codex decides whether the tool is callable. Approving a
    prompt cannot enable a disabled tool.
 4. **Approval mode and reviewer:** Codex decides whether the call needs review,
    and whether its automatic reviewer or the user handles it.
-5. **Aurotrone response:** when a plugin approval request reaches Aurotrone, it
+5. **Max response:** when a plugin approval request reaches Max, it
    applies `allow_destructive_actions`.
 
 `enabled: true` does not mean automatic approval, and `approval_mode: "approve"`
-does not enable a disabled tool. Aurotrone dynamic tools, ordinary MCP forms, and
+does not enable a disabled tool. Max dynamic tools, ordinary MCP forms, and
 native shell permissions have their own flows; see
 [Native permissions and MCP elicitations](/plugins/codex-harness/permissions).
 
@@ -334,7 +334,7 @@ native shell permissions have their own flows; see
 
 | Setting                                                                         | Purpose                                                                                                                     |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `plugins.entries.codex.config.codexPlugins`                                     | Aurotrone's admission and plugin elicitation policy.                                                                         |
+| `plugins.entries.codex.config.codexPlugins`                                     | Max's admission and plugin elicitation policy.                                                                         |
 | `codexPlugins.allow_destructive_actions`                                        | Shared default for configured plugins and admitted account apps. Default `true`.                                            |
 | `codexPlugins.plugins.<key>.allow_destructive_actions`                          | Override for that plugin. Omit it to inherit the shared value.                                                              |
 | `codexPlugins.plugins.<key>.read_only`                                          | Limit the plugin's apps to read-only actions. Default `false`.                                                              |
@@ -346,7 +346,7 @@ An explicit per-plugin `"auto"` overrides a shared `false`; `"auto"` does not me
 
 Native Codex settings belong to the app-server that runs the tools. The default
 managed local server uses an agent-scoped Codex home, and a remote server uses its
-own configuration. Aurotrone does not rewrite saved native settings.
+own configuration. Max does not rewrite saved native settings.
 
 ### Native tool enablement
 
@@ -388,11 +388,11 @@ Codex picks the reviewer separately: connected account, then app, then
 `apps._default.approvals_reviewer`, then thread. Administrative requirements can
 restrict the choice or force automatic review.
 
-Unless Aurotrone policy is `"ask"`, admitted apps keep their native approval mode
+Unless Max policy is `"ask"`, admitted apps keep their native approval mode
 and reviewer, including in resumed threads and `/btw` side questions. Native
 `"prompt"` with the `"auto_review"` reviewer stays in Codex's automatic review.
 
-On turns with native plugin apps, plugin approval requests reach Aurotrone even
+On turns with native plugin apps, plugin approval requests reach Max even
 when `appServer.approvalPolicy` is `"never"`. This does not enable shell approvals.
 
 ## Destructive action policy
@@ -400,8 +400,8 @@ when `appServer.approvalPolicy` is `"never"`. This does not enable shell approva
 | `allow_destructive_actions` | Behavior                                                                                                                                                                                                                                                    |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `true` (default)            | Auto-accepts approval requests with a safe schema, such as a boolean approve field.                                                                                                                                                                         |
-| `false`                     | Sets native `destructive_enabled: false`. Explicit native tool exceptions still apply. Approval requests for eligible hosted app tools, including reads, go through Aurotrone consent. Requests from plugin-provided MCP servers are declined automatically. |
-| `"auto"`                    | Destructive actions are eligible. Approval requests become Aurotrone plugin approvals.                                                                                                                                                                       |
+| `false`                     | Sets native `destructive_enabled: false`. Explicit native tool exceptions still apply. Approval requests for eligible hosted app tools, including reads, go through Max consent. Requests from plugin-provided MCP servers are declined automatically. |
+| `"auto"`                    | Destructive actions are eligible. Approval requests become Max plugin approvals.                                                                                                                                                                       |
 | `"ask"`                     | Like `"auto"`, but replaces saved approval settings for non-read-only tools with native `"auto"` and a human reviewer for the thread, and offers only one-shot approval or denial. Saved native settings do not change. Reads do not always prompt.         |
 
 Requests with a missing or ambiguous plugin identity, a missing or mismatched turn
@@ -424,14 +424,14 @@ reviewer. The read tools declare `readOnlyHint: true` and `destructiveHint: fals
 
 | Configuration                                                                                | Result on an ordinary turn                                                                      |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Aurotrone shared `false`, per-plugin `"auto"`                                                 | Destructive tools are eligible; approval requests ask for consent.                              |
-| Aurotrone `"auto"` or `false`, native app default `"prompt"`, read tool                       | The read asks for consent. Allow once permits the call; Deny blocks it.                         |
-| Aurotrone `"auto"`, native read-tool `approval_mode: "prompt"`                                | Same: the read asks for consent.                                                                |
-| Aurotrone `false`, destructive tool explicitly `enabled: true` and `approval_mode: "approve"` | The tool runs without an approval request. `false` is not a hard ceiling for this native setup. |
-| Aurotrone `"ask"`, saved non-read-only tool approval `"approve"`                              | Native `"auto"` replaces the saved approval; calls that need approval use one-shot consent.     |
+| Max shared `false`, per-plugin `"auto"`                                                 | Destructive tools are eligible; approval requests ask for consent.                              |
+| Max `"auto"` or `false`, native app default `"prompt"`, read tool                       | The read asks for consent. Allow once permits the call; Deny blocks it.                         |
+| Max `"auto"`, native read-tool `approval_mode: "prompt"`                                | Same: the read asks for consent.                                                                |
+| Max `false`, destructive tool explicitly `enabled: true` and `approval_mode: "approve"` | The tool runs without an approval request. `false` is not a hard ceiling for this native setup. |
+| Max `"ask"`, saved non-read-only tool approval `"approve"`                              | Native `"auto"` replaces the saved approval; calls that need approval use one-shot consent.     |
 
 With the `"auto_review"` reviewer instead of `"user"`, Codex reviews automatically
-and shows no Aurotrone prompt.
+and shows no Max prompt.
 
 Codex's remembered approval writes `approval_mode: "approve"`, not
 `enabled: true`. Allow once saves neither. Check both when explaining why a tool
@@ -441,14 +441,14 @@ ran or why no prompt appeared.
 
 | Code                                              | Meaning                                                                       | Fix                                                                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `auth_required`                                   | An app still needs authentication. Migration writes the entry disabled.       | Reauthorize the app in Codex, then enable the plugin in Aurotrone.                                                      |
+| `auth_required`                                   | An app still needs authentication. Migration writes the entry disabled.       | Reauthorize the app in Codex, then enable the plugin in Max.                                                      |
 | `app_inaccessible`, `app_disabled`, `app_missing` | `--verify-plugin-apps` found an owned app missing, disabled, or inaccessible. | Reauthorize or enable the app in Codex, then rerun migration with `--verify-plugin-apps`.                              |
 | `app_inventory_unavailable`                       | Strict verification could not refresh the source Codex app inventory.         | Fix source Codex app-server access, or retry without `--verify-plugin-apps`.                                           |
 | `codex_subscription_required`                     | The source uses an API key or other non-ChatGPT account.                      | Log in to the Codex app with subscription auth, then rerun migration.                                                  |
 | `codex_account_unavailable`                       | The source account was missing or `account/read` failed.                      | Restore source account access, or use `--verify-plugin-apps` when authenticated app inventory can prove access.        |
-| `marketplace_missing`, `plugin_missing`           | Aurotrone couldn't find the configured plugin in its marketplace.              | Verify the exact plugin name and marketplace in Codex.                                                                 |
+| `marketplace_missing`, `plugin_missing`           | Max couldn't find the configured plugin in its marketplace.              | Verify the exact plugin name and marketplace in Codex.                                                                 |
 | `plugin_search_failed`                            | Codex couldn't complete the search or returned ambiguous results.             | Check that Codex supports `plugin/search` and that the identity names one plugin.                                      |
-| `plugin_detail_unavailable`                       | Aurotrone could not read the plugin's ownership details. Its apps stay hidden. | Inspect the app-server's `plugin/installed` and `plugin/read` responses for the exact marketplace and plugin identity. |
+| `plugin_detail_unavailable`                       | Max could not read the plugin's ownership details. Its apps stay hidden. | Inspect the app-server's `plugin/installed` and `plugin/read` responses for the exact marketplace and plugin identity. |
 | `plugin_disabled`                                 | The plugin is installed but disabled in Codex.                                | Enable it in Codex, or have the owner install and authorize it again.                                                  |
 | `plugin_activation_failed`                        | Plugin activation did not complete.                                           | Use the attached diagnostic to check marketplace, auth, refresh, or workspace readiness.                               |
 | `app_inventory_missing`, `app_inventory_stale`    | App readiness came from an empty or stale cache.                              | Wait for the automatic refresh. Plugin apps stay excluded until then.                                                  |

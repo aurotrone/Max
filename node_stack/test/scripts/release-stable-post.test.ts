@@ -38,9 +38,9 @@ const fixture = (state = postState("macos")) => {
   release.seed(state);
   return release;
 };
-const macosRepo = "aurotrone/releases";
-const macosWorkflow = "aurotrone-macos-publish.yml";
-const closeoutAsset = `aurotrone-${RELEASE}-stable-main-closeout.json`;
+const macosRepo = "max/releases";
+const macosWorkflow = "max-macos-publish.yml";
+const closeoutAsset = `max-${RELEASE}-stable-main-closeout.json`;
 const closeoutAssets = (names = [closeoutAsset, `${closeoutAsset}.sha256`]) =>
   jsonStep(
     "gh",
@@ -67,7 +67,7 @@ const websiteDispatch = () =>
       "POST",
       "-H",
       "X-GitHub-Api-Version: 2022-11-28",
-      "repos/aurotrone/aurotrone.ai/actions/workflows/companion-downloads-deployed.yml/dispatches",
+      "repos/max/Max.ai/actions/workflows/companion-downloads-deployed.yml/dispatches",
     ],
     "503",
   );
@@ -75,7 +75,7 @@ const closeoutChecks = (conclusion = "success") => [
   ...closeoutMain(),
   closeoutAssets(),
   websiteDispatch(),
-  actionRun("aurotrone/aurotrone.ai", 503, conclusion),
+  actionRun("max/Max.ai", 503, conclusion),
 ];
 
 describe("release:stable post-publication CLI", () => {
@@ -89,13 +89,13 @@ describe("release:stable post-publication CLI", () => {
     const tags = (beta: string) =>
       step(
         "npm",
-        ["view", "aurotrone", "dist-tags", "--json"],
+        ["view", "max", "dist-tags", "--json"],
         JSON.stringify({ latest: RELEASE, beta }),
       );
     const result = release.run([
       tags(mode === "already-synced" ? RELEASE : "2026.9.6-beta.1"),
       ...(mode === "manual"
-        ? workflowDispatch("aurotrone-npm-dist-tags.yml", "aurotrone/releases", 401)
+        ? workflowDispatch("max-npm-dist-tags.yml", "max/releases", 401)
         : []),
       ...(mode !== "already-synced" ? [tags(RELEASE)] : []),
     ]);
@@ -322,7 +322,7 @@ describe("release:stable post-publication CLI", () => {
           ? [
               closeoutAssets([]),
               ...workflowDispatch(
-                "aurotrone-stable-main-closeout.yml",
+                "max-stable-main-closeout.yml",
                 REPOSITORY,
                 502,
                 "Stable main closeout",
@@ -332,7 +332,7 @@ describe("release:stable post-publication CLI", () => {
           : []),
         closeoutAssets(),
         websiteDispatch(),
-        actionRun("aurotrone/aurotrone.ai", 503),
+        actionRun("max/Max.ai", 503),
       ],
       restart ? ["--from", "closeout"] : [],
     );
@@ -357,7 +357,7 @@ describe("release:stable post-publication CLI", () => {
       expect(release.readState().phases.macos).toEqual(state.phases.macos);
       expect(release.readState().macos).toEqual(state.macos);
       expect(result.calls.flatMap(({ args }) => args)).not.toContain(
-        "repos/aurotrone/aurotrone.ai/actions/runs/499",
+        "repos/max/Max.ai/actions/runs/499",
       );
     }
   });
@@ -416,9 +416,9 @@ const validateSetup = (fresh = true): FakeStep[] => [
   ...(fresh
     ? [
         ...[
-          ".github/workflows/aurotrone-release-publish.yml",
+          ".github/workflows/max-release-publish.yml",
           "scripts/lib/release-publish-children.sh",
-          ".github/workflows/aurotrone-npm-release.yml",
+          ".github/workflows/max-npm-release.yml",
         ].map((file) => gitShow(`${TOOLING_SHA}:${file}`)),
         step("git", ["tag", "*", TOOLING_SHA]),
         step("git", ["push", "origin", "*"]),
@@ -534,11 +534,11 @@ it("refuses a retained beta validation before observing or completing it", () =>
 });
 
 it.each([
-  ["aurotrone.full-release-dispatch/v2", "prepared", "intended", true],
-  ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain", true],
-  ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain", false],
-  ["aurotrone.full-release-dispatch/v2", "attempted", "created", false],
-  ["aurotrone.full-release-dispatch/v1", "prepared", "intended", false],
+  ["max.full-release-dispatch/v2", "prepared", "intended", true],
+  ["max.full-release-dispatch/v2", "prepared", "uncertain", true],
+  ["max.full-release-dispatch/v2", "prepared", "uncertain", false],
+  ["max.full-release-dispatch/v2", "attempted", "created", false],
+  ["max.full-release-dispatch/v1", "prepared", "intended", false],
 ] as const)(
   "relays only helper-verified recovery advice (%s/%s/%s)",
   (kind, phase, workflow, resume) => {

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginInstallSourcePlan } from "../plugins/install-source-plan.js";
 import {
   formatConcreteConfigPath,
@@ -19,7 +19,7 @@ export class DelegatedChangeApprovalRequiredError extends Error {
 
 export function describeDelegatedChangePolicyApproval(
   operation: SystemAgentOperation,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   sessionFullAccessConsent = false,
 ): string | undefined {
   if (sessionFullAccessConsent) {
@@ -58,10 +58,10 @@ export function describeDelegatedChangePolicyApproval(
           indexedRoster ? "list" : "entries",
           path[2],
           "tools",
-          "aurotrone",
+          "max",
           "autoApproveChanges",
         ]
-      : ["tools", "aurotrone", "autoApproveChanges"];
+      : ["tools", "max", "autoApproveChanges"];
   const overlaps = path
     .slice(0, Math.min(path.length, grant.length))
     .every((part, index) => part === grant[index]);
@@ -76,8 +76,8 @@ export function describeDelegatedChangePolicyApproval(
     return undefined;
   }
   let detail =
-    "This proposal may change tools.aurotrone.autoApproveChanges or its per-agent overrides and future approval behavior. Review the proposed policy carefully; its resulting authority has not been established here.";
-  let settingPath = "tools.aurotrone.autoApproveChanges or the relevant per-agent override";
+    "This proposal may change tools.max.autoApproveChanges or its per-agent overrides and future approval behavior. Review the proposed policy carefully; its resulting authority has not been established here.";
+  let settingPath = "tools.max.autoApproveChanges or the relevant per-agent override";
   if (path.length === grant.length && !indexedRoster) {
     settingPath = formatConcreteConfigPath(path);
     const current = config ? readObjectPath(config, path) : undefined;
@@ -99,16 +99,16 @@ export function describeDelegatedChangePolicyApproval(
     } else if (operation.kind === "config-unset") {
       detail = `This proposal removes ${settingPath}${previous ? ` (currently ${previous})` : ""}.`;
       if (path[0] === "agents" && config) {
-        const inherited = config.tools?.aurotrone?.autoApproveChanges;
+        const inherited = config.tools?.max?.autoApproveChanges;
         detail +=
           inherited === undefined
             ? " This agent will inherit the global default: permitted changes may be automatic under Full Access."
-            : ` This agent will inherit tools.aurotrone.autoApproveChanges: ${inherited}. ${inherited ? "This supplies standing authorization for future permitted delegated changes, including changes that can enable Gateway-host code execution." : "This requires individual approval, including in Full Access."}`;
+            : ` This agent will inherit tools.max.autoApproveChanges: ${inherited}. ${inherited ? "This supplies standing authorization for future permitted delegated changes, including changes that can enable Gateway-host code execution." : "This requires individual approval, including in Full Access."}`;
       } else {
         detail +=
           " Future automatic changes depend on Full Access and per-agent overrides; removing a setting does not necessarily disable automatic changes.";
       }
     }
   }
-  return `${detail} Exact approval is required for this policy change. Approve this proposal, or edit ${settingPath} directly through operator configuration. To keep the current policy, deny this proposal. Containment, inherited authority, and operation limits still apply. See https://docs.aurotrone.ai/gateway/permission-modes#delegated-setup-and-repair.`;
+  return `${detail} Exact approval is required for this policy change. Approve this proposal, or edit ${settingPath} directly through operator configuration. To keep the current policy, deny this proposal. Containment, inherited authority, and operation limits still apply. See https://docs.max.ai/gateway/permission-modes#delegated-setup-and-repair.`;
 }

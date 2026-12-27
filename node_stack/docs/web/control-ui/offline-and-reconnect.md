@@ -34,7 +34,7 @@ and retries automatically.
 
 Sign-in failures use the sign-in flow, and a required dashboard refresh uses its
 reload flow; **Retry** does not replace either. On first open without usable
-cached state, the UI shows an animated Aurotrone mark while it connects. The
+cached state, the UI shows an animated Max mark while it connects. The
 login gate appears only after the connection fails or the Gateway rejects
 authentication (bad token or password, missing trusted identity, revoked
 pairing).
@@ -125,7 +125,7 @@ credential is saved.
   Gateway and account. Switching accounts cannot send the previous account's
   input.
 - Authentication or pairing rejection, **Forget this browser**, and credential
-  replacement retire cached access. A proxy sign-out outside Aurotrone takes
+  replacement retire cached access. A proxy sign-out outside Max takes
   effect when the Gateway is reachable again.
 - Anyone with access to the browser profile can read its cached data. Clearing
   site data removes it, including drafts and sign-in state.
@@ -294,14 +294,14 @@ in the same `route`, and keep your upstream address, identity headers, and
 ```caddy
 route {
     # Keep your existing authentication directives here.
-    vars aurotrone_gateway_proxy true
+    vars max_gateway_proxy true
     reverse_proxy 127.0.0.1:18789 {
         # Keep your existing proxy options and identity headers here.
     }
 }
 
 handle_errors 502 503 504 {
-    @gatewayProxy vars aurotrone_gateway_proxy true
+    @gatewayProxy vars max_gateway_proxy true
     handle @gatewayProxy {
         header {
             Cache-Control "no-store"
@@ -319,8 +319,8 @@ handle_errors 502 503 504 {
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aurotrone temporarily unavailable</title>
-<h1>Aurotrone is temporarily unavailable</h1>
+<title>Max temporarily unavailable</title>
+<h1>Max is temporarily unavailable</h1>
 <p>The Gateway is not responding. It may be restarting or offline.</p>
 <p><a href="">Try again</a> in a few seconds.</p>
 </html>` 503
@@ -341,17 +341,17 @@ responses pass through unchanged. Other requests get JSON `503` with
 `Retry-After: 5` and `Cache-Control: no-store`.
 
 If you use `gateway.controlUi.basePath`, prefix each UI path with it. For
-`/aurotrone`, include both `/aurotrone` and `/aurotrone/` for the root page. Do not
+`/max`, include both `/max` and `/max/` for the root page. Do not
 match API, health, download, or plugin endpoints.
 
 Validate, then test against a disposable Gateway that is stopped:
 
 ```bash
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-curl -i https://aurotrone.example.com/ \
+curl -i https://max.example.com/ \
   -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document'
-curl -i https://aurotrone.example.com/healthz
-curl -I https://aurotrone.example.com/ \
+curl -i https://max.example.com/healthz
+curl -I https://max.example.com/ \
   -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document'
 ```
 

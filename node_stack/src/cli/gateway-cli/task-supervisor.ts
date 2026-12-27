@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import { quoteCmdScriptArg } from "../../daemon/cmd-argv.js";
 import {
   formatWindowsTaskSupervisorChildArgument,
@@ -78,9 +78,9 @@ async function runWindowsGatewayTaskSupervisor(): Promise<void> {
       }
       const releaseLauncher: unknown = Reflect.get(
         globalThis,
-        Symbol.for("aurotrone.gitReleaseLauncher"),
+        Symbol.for("max.gitReleaseLauncher"),
       );
-      const invocation = resolveAurotroneCliInvocation({
+      const invocation = resolveMaxCliInvocation({
         args: [...childArgs, formatWindowsTaskSupervisorChildArgument(restartExitCode)],
         entryPath: typeof releaseLauncher === "string" ? releaseLauncher : undefined,
       });

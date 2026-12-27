@@ -87,11 +87,11 @@ it.each(["sync", "async"] as const)(
         ),
       },
     };
-    await withTempDir("aurotrone-metadata-fleet-", async (stateDir) =>
+    await withTempDir("max-metadata-fleet-", async (stateDir) =>
       withPluginCache(createPluginCache(), async () => {
         const params = {
           config,
-          env: { AUROTRONE_STATE_DIR: stateDir },
+          env: { MAX_STATE_DIR: stateDir },
           installRecords: {},
           allowCurrent: false,
         };

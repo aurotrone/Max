@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { SESSIONS_HISTORY_MAX_BYTES } from "../agents/tools/sessions-history-limits.js";
 import { logWarn } from "../logger.js";
 import { mergeLiteralSchemas } from "../shared/json-schema-literals.js";

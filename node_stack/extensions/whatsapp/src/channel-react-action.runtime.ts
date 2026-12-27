@@ -1,7 +1,7 @@
-export { readStringParam } from "aurotrone/plugin-sdk/channel-actions";
-export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+export { readStringParam } from "max/plugin-sdk/channel-actions";
+export type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
-export { resolveReactionMessageId } from "aurotrone/plugin-sdk/channel-actions";
+export { resolveReactionMessageId } from "max/plugin-sdk/channel-actions";
 export { handleWhatsAppAction } from "./action-runtime.js";
 export { resolveAuthorizedWhatsAppOutboundTarget } from "./action-runtime-target-auth.js";
 export { resolveWhatsAppAccount, resolveWhatsAppMediaMaxBytes } from "./accounts.js";

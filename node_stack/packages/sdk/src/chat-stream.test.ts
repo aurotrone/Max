@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
   collectUntil,
@@ -8,7 +8,7 @@ import {
   createRunEventFixture,
   observeGatewaySequence,
 } from "./client.test-support.js";
-import type { GatewayEvent, AurotroneEvent } from "./types.js";
+import type { GatewayEvent, MaxEvent } from "./types.js";
 
 function fixture(client = createClientFixture()) {
   const iterators: Array<Pick<AsyncIterator<unknown>, "return">> = [];
@@ -39,13 +39,13 @@ const chat = (seq: number, text: string | undefined, deltaText?: string, replace
   createChatEvent("run", "session", seq, "delta", text, seq, { deltaText, replace });
 const assistant = (seq: number, data: Record<string, unknown>) =>
   createAgentEvent("run", seq, seq, "assistant", data);
-type Expected = { type: AurotroneEvent["type"]; data?: Record<string, unknown>; raw?: number };
+type Expected = { type: MaxEvent["type"]; data?: Record<string, unknown>; raw?: number };
 const projected = (data: Record<string, unknown>): Expected => ({ type: "assistant.delta", data });
 const expectedDelta = (text: string, chunk = text, replace?: true) =>
   projected({ text, delta: chunk, ...(replace ? { replace } : {}) });
 
 async function readEvent(
-  pending: Promise<IteratorResult<AurotroneEvent>>,
+  pending: Promise<IteratorResult<MaxEvent>>,
   expected: Expected,
   raw?: GatewayEvent,
 ) {
@@ -196,9 +196,9 @@ describe("SDK streaming projections", () => {
         );
         expect(seen.at(-1)?.data).toEqual({ text, delta: " 501" });
         await expect(run.events()[Symbol.asyncIterator]().next()).rejects.toThrow(
-          "Aurotrone SDK client is closed",
+          "Max SDK client is closed",
         );
-        await expect(oc.connect()).rejects.toThrow("Aurotrone SDK client is closed");
+        await expect(oc.connect()).rejects.toThrow("Max SDK client is closed");
       }
     },
   );
@@ -302,7 +302,7 @@ describe("SDK terminal carriers", () => {
     };
     const iterator = events(runId);
     const isMarker = (event: { raw?: GatewayEvent }) => event.raw?.event === "custom.debug";
-    const observed: AurotroneEvent[] = [];
+    const observed: MaxEvent[] = [];
     await oc.connect();
     if (mode === "replay") {
       await publish(6, [...frames]);

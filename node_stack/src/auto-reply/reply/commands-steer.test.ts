@@ -4,7 +4,7 @@ import {
   registerTestEmbeddedRun as setActiveEmbeddedRun,
 } from "../../agents/embedded-agent-runner/runs.test-support.js";
 import type { ChatType } from "../../channels/chat-type.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ReplyBackendQueueMessageOptions,
   ReplyOperation,
@@ -21,7 +21,7 @@ const { handleSteerCommand } = await import("./commands-steer.js");
 const baseCfg = {
   commands: { text: true },
   session: { mainKey: "main", scope: "per-sender" },
-} as AurotroneConfig;
+} as MaxConfig;
 const queueMessage = vi.fn(
   async (_text: string, _options?: ReplyBackendQueueMessageOptions) => undefined,
 );

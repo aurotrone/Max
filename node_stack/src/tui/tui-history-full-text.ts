@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 const TUI_FULL_MESSAGE_READ_CONCURRENCY = 4;
 
@@ -11,7 +11,7 @@ export type TuiFullMessageReader = (messageId: string, preview: unknown) => Prom
 
 function displayCappedAssistantId(message: unknown): string | undefined {
   const row = asOptionalRecord(message);
-  const meta = asOptionalRecord(row?.["__aurotrone"]);
+  const meta = asOptionalRecord(row?.["__max"]);
   if (row?.role !== "assistant" || meta?.truncated !== true || meta.reason !== "display-cap") {
     return undefined;
   }

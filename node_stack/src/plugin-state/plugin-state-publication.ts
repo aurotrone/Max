@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { toUSVString } from "node:util";
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { sqlPublicationAnchor } from "../infra/sql-connection.js";
@@ -14,8 +14,8 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   createKeyedStateDomainPublication,
   type StateDomainChange,
@@ -70,7 +70,7 @@ export type PluginStateReadDependency = {
   keys: readonly string[];
 };
 
-type ReadSource = Pick<AurotroneStateWorkerContext["admission"], "isCurrent" | "assertCurrent">;
+type ReadSource = Pick<MaxStateWorkerContext["admission"], "isCurrent" | "assertCurrent">;
 type PluginStateReadCapture = {
   dependencies?: PluginStateReadDependency[];
   sources?: ReadSource[];
@@ -81,11 +81,11 @@ type PluginStateReadCapture = {
 
 const emptyDependencies: readonly PluginStateReadDependency[] = Object.freeze([]);
 const activeReadCaptures = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginStateActiveReadCaptures"),
+  Symbol.for("max.pluginStateActiveReadCaptures"),
   () => new Set<PluginStateReadCapture>(),
 );
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.pluginStatePublication"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.pluginStatePublication"), () => ({
   reads: new AsyncLocalStorage<PluginStateReadCapture>(),
   pending: new Map<string | symbol, Set<PendingPublication>>(),
   unavailable: new Set<string | symbol>(),
@@ -110,7 +110,7 @@ export function pluginStatePublicationKey(row: EntryKey): string {
 }
 
 const reconciliation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginStatePublicationReconciliation"),
+  Symbol.for("max.pluginStatePublicationReconciliation"),
   () => ({
     epochs: new Map<string | symbol, number>(),
     active: new Map<string | symbol, Promise<boolean>>(),
@@ -462,7 +462,7 @@ export function beginPluginStatePublication(
 
 export function withPluginStatePublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   values: ReadonlyMap<string, string> | undefined,
   onCommitted?: (facts: unknown) => void,
   scope?: PluginStatePublicationScope | readonly PluginStatePublicationScope[],

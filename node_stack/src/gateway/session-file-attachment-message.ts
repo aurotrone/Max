@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { findMarkdownImageSpans } from "../../packages/markdown-core/src/image-spans.js";
 import { readPersistedMediaImageLayout } from "../agents/embedded-agent-runner/run/prompt-image-metadata.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
@@ -50,7 +50,7 @@ export function sessionFileAttachmentMessage(
   if (!visible) {
     return undefined;
   }
-  const meta = asOptionalRecord(visible["__aurotrone"]);
+  const meta = asOptionalRecord(visible["__max"]);
   const content: Record<string, unknown>[] = [];
   const blocks =
     typeof visible.content === "string"
@@ -105,7 +105,7 @@ export function sessionFileAttachmentMessage(
         "input_video",
         "audio",
         "input_audio",
-        "aurotrone_pairing_qr",
+        "max_pairing_qr",
       ].includes(String(block.type))
     ) {
       continue;
@@ -118,7 +118,7 @@ export function sessionFileAttachmentMessage(
       reference(source?.url) ??
       reference(block.image_url) ??
       reference(asOptionalRecord(block.image_url)?.url);
-    if (block.type === "aurotrone_pairing_qr") {
+    if (block.type === "max_pairing_qr") {
       continue;
     }
     if (attachment && url) {
@@ -190,7 +190,7 @@ export function sessionFileAttachmentMessage(
     role: visible.role,
     timestamp: visible.timestamp,
     content,
-    __aurotrone: {
+    __max: {
       id: meta?.id,
       seq: meta?.seq,
       media,

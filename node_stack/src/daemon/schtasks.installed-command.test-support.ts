@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { ChildProcess } from "node:child_process";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog, stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import {
   hasUnjoinedWork,
@@ -241,7 +241,7 @@ export async function run(
     code !== expectedExit ||
     result !== expectedExit ||
     !stderrMatches;
-  const redaction = { env, stateDir: env.AUROTRONE_STATE_DIR ?? cwd };
+  const redaction = { env, stateDir: env.MAX_STATE_DIR ?? cwd };
   const diagnostic = (value: string) => {
     if (truncated) {
       return "[output withheld: capture limit exceeded]";

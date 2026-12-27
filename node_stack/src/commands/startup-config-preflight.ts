@@ -18,7 +18,7 @@ import {
 } from "../plugins/plugin-cache.js";
 import { setActiveDegradedPlugins } from "../plugins/runtime-degraded-state.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { restorePrivateStateStoreModes } from "../state/aurotrone-state-db-permissions.js";
+import { restorePrivateStateStoreModes } from "../state/max-state-db-permissions.js";
 import {
   readAdmittedConfigSnapshot,
   createConfigPreflightSnapshotReader,
@@ -83,7 +83,7 @@ function readStartupStateWarnings(env: NodeJS.ProcessEnv): string[] {
     return [
       error instanceof RetiredStateFormatError && error.cause === undefined
         ? `Retired runtime state was left unchanged for Doctor; no import was attempted. ${message}`
-        : `Could not inspect retired runtime state: ${message}; run aurotrone doctor`,
+        : `Could not inspect retired runtime state: ${message}; run max doctor`,
     ];
   }
 }
@@ -165,7 +165,7 @@ async function prepareStartupConfig(
           heartbeatError =
             error instanceof Error
               ? error
-              : new Error("Aurotrone startup lease heartbeat failed.", { cause: error });
+              : new Error("Max startup lease heartbeat failed.", { cause: error });
         }
       }, 60_000);
       heartbeat.unref();
@@ -189,9 +189,9 @@ async function prepareStartupConfig(
         return result(read);
       }
     }
-    const [{ initializeNativeAurotroneStateDatabase }, { isStatePostgres }] = await Promise.all([
-      import("../state/aurotrone-state-db.js"),
-      import("../state/aurotrone-state-db-engine.js"),
+    const [{ initializeNativeMaxStateDatabase }, { isStatePostgres }] = await Promise.all([
+      import("../state/max-state-db.js"),
+      import("../state/max-state-db-engine.js"),
     ]);
     await beforeStatePreparation(read.snapshot);
     assertLeaseCurrent();
@@ -199,21 +199,21 @@ async function prepareStartupConfig(
       const [
         { initializeFreshDaemonRuntimePinMigration },
         { withStateDatabaseColdAdmission },
-        { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS },
-        { resolveAurotroneStateSqlitePath },
+        { MAX_SQLITE_BUSY_TIMEOUT_MS },
+        { resolveMaxStateSqlitePath },
       ] = await Promise.all([
         import("../infra/state-migrations.daemon-runtime-pins.js"),
         import("../infra/gateway-state-owner.js"),
-        import("../state/aurotrone-state-db-contract.js"),
-        import("../state/aurotrone-state-db.paths.js"),
+        import("../state/max-state-db-contract.js"),
+        import("../state/max-state-db.paths.js"),
       ]);
       withStateDatabaseColdAdmission(
         {
-          databasePath: resolveAurotroneStateSqlitePath(env),
-          busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+          databasePath: resolveMaxStateSqlitePath(env),
+          busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
         },
         () => {
-          initializeNativeAurotroneStateDatabase({ env });
+          initializeNativeMaxStateDatabase({ env });
           initializeFreshDaemonRuntimePinMigration(env);
         },
       );
@@ -259,7 +259,7 @@ async function prepareStartupConfig(
           await import("../infra/startup-maintenance-required.js");
         throw new StartupMaintenanceRequiredError(
           "state-migrations",
-          `Webhook listeners require config migration. Run \`aurotrone doctor --fix\`, then restart. Startup left the config unchanged.\n${migration.changes.join("\n")}`,
+          `Webhook listeners require config migration. Run \`max doctor --fix\`, then restart. Startup left the config unchanged.\n${migration.changes.join("\n")}`,
         );
       }
       if (completion) {

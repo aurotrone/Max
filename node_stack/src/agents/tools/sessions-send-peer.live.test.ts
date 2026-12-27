@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { isTruthyEnvValue } from "../../infra/env.js";
@@ -11,7 +11,7 @@ import {
   runWithLiveSubagentGateway,
 } from "../subagents/announce/subagent-challenges.live.test-support.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_STRESS);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_STRESS);
 const describeLive = enabled ? describe : describe.skip;
 
 function isForwardedPeerMessage(message: Record<string, unknown>): boolean {

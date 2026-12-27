@@ -2,7 +2,7 @@ import "../../test-utils/prepare-compiled-subprocesses.js";
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { readRunExecutionGrant } from "../../agents/admitted-run-context.js";
@@ -24,7 +24,7 @@ import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.
 import * as sessionLifecycleProjection from "../../config/sessions/session-lifecycle-projection.js";
 import { SessionEntryLifecycleUpsertConflictError } from "../../config/sessions/session-mutation-conflict-error.js";
 import type { InternalSessionEntry, SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { restartHandlers } from "../../gateway/server-methods/restart.js";
 import type { GatewayRequestHandlerOptions } from "../../gateway/server-methods/types.js";
 import { createGatewayHookDispatcher } from "../../gateway/server/hooks.js";
@@ -40,8 +40,8 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { registerSessionStateWatch } from "../../sessions/session-state-events.js";
 import { readCursor } from "../../sessions/session-state-events.test-support.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as routedReplies from "./route-reply.js";
 import * as handoff from "./session-event-handoff.js";
 import { captureSessionEventTargetForHost } from "./session-event-handoff.js";
@@ -82,7 +82,7 @@ function observeEnqueue(source: string | undefined, onReceipt: (receipt: EventRe
 }
 
 async function enqueueGuardedCliWatchdog(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir: string;
   sessionKey: string;
   entry: SessionEntry;
@@ -190,7 +190,7 @@ it.for([
 ] satisfies Array<{ entry: Partial<InternalSessionEntry>; error: string; retryable: boolean }>)(
   "preserves session event admission policy: $error",
   async ({ entry, error, retryable }, { signal }) => {
-    await withAurotroneTestState({ label: "session-event-refusal" }, async (state) => {
+    await withMaxTestState({ label: "session-event-refusal" }, async (state) => {
       await configureEventState(state, {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
       });
@@ -341,10 +341,10 @@ it.for([
               } else if (change === "retained-overrides-downgrade") {
                 await updateSessionEntry(scope, () => ({ toolOverrides: { webSearch: false } }));
               } else if (change === "retained-database-replacement") {
-                const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
+                const database = openMaxAgentDatabase({ agentId: scope.agentId });
                 const foreignPath = `${database.path}.foreign.sqlite`;
                 const originalPath = `${database.path}.original`;
-                openAurotroneAgentDatabase({
+                openMaxAgentDatabase({
                   agentId: scope.agentId,
                   path: foreignPath,
                 });
@@ -566,8 +566,8 @@ it.for([
   "batches $watchCount watched sessions after FIFO adoption (cancellation: $cancellation)",
   async ({ watchCount, cancellation }, { signal }) => {
     const cancelledBatch = cancellation === "all" || cancellation === "request";
-    await withAurotroneTestState(
-      { label: "session-event-notice-adoption", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "session-event-notice-adoption", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         await configureEventState(state, {
           messages: { queue: { cap: watchCount, drop: "new" } },
@@ -648,7 +648,7 @@ it.for([
           const assertCursor = (notice: (typeof observed)[number], consumed = false) => {
             expect(
               readCursor(
-                { env: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir } },
+                { env: { ...state.env, MAX_STATE_DIR: state.stateDir } },
                 scope.sessionKey,
                 notice.child,
               ),
@@ -899,7 +899,7 @@ it.for(Object.keys(ownerRequesterOutcomes) as Array<keyof typeof ownerRequesterO
       let restart: unknown;
       runEmbeddedAgentMock.mockReset().mockImplementation(async (params) => {
         const { tools, close } = await openEventToolHost(params, "completion admission", {
-          includeAurotroneTools: true,
+          includeMaxTools: true,
         });
         senderIsOwner = params.senderIsOwner;
         if (requester === "revoked-after-admission") {

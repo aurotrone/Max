@@ -1,12 +1,12 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import type { SecretsResolveResult } from "../../packages/gateway-protocol/src/schema/secrets.js";
 import {
   cloneConfigWithResolutionFacts,
   copyConfigResolutionFactsExcept,
   resolveConfigSecretRef,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import { gatewaySecretInputPathCanWin } from "../gateway/credentials-secret-inputs.js";
 import {
@@ -31,7 +31,7 @@ import { discoverConfigSecretTargetsByIds } from "../secrets/target-registry.js"
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
 
 type ResolveCommandSecretsResult = {
-  resolvedConfig: AurotroneConfig;
+  resolvedConfig: MaxConfig;
   diagnostics: string[];
   targetStatesByPath: Record<string, CommandSecretTargetState>;
   hadUnresolvedTargets: boolean;
@@ -60,7 +60,7 @@ type CommandSecretResolutionPolicy = {
 };
 
 type CommandSecretScope = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   commandName: string;
   targetIds: Set<string>;
   agentId?: string;
@@ -74,7 +74,7 @@ type CommandSecretResolution = CommandSecretScope & {
   resolutionPolicy: CommandSecretResolutionPolicy;
 };
 
-function classifyRuntimeWebTarget(params: { config: AurotroneConfig; path: string }): {
+function classifyRuntimeWebTarget(params: { config: MaxConfig; path: string }): {
   state: "active" | "inactive" | "unknown";
   detail?: string;
 } {
@@ -117,7 +117,7 @@ function inactiveSurfaceDiagnosticPath(diagnostic: string): string | undefined {
 }
 
 function collectActiveGatewayExecSecretRefCredentialPaths(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): SupportedGatewaySecretInputPath[] {
   const defaults = config.secrets?.defaults;
   return ALL_GATEWAY_SECRET_INPUT_PATHS.filter((path) => {
@@ -349,7 +349,7 @@ function recordCommandSecretTargetStates(params: {
 
 function handleUnresolvedAssignments(
   params: CommandSecretResolution,
-  config: AurotroneConfig,
+  config: MaxConfig,
   unresolved: UnresolvedCommandSecretAssignment[],
 ): string[] {
   if (unresolved.length > 0 && params.enforceResolved) {
@@ -478,8 +478,8 @@ export async function resolveCommandSecretRefsViaGateway(
   if (
     params.localGatewayAbsent &&
     params.config.gateway?.mode !== "remote" &&
-    !process.env.AUROTRONE_GATEWAY_URL?.trim() &&
-    !process.env.AUROTRONE_GATEWAY_PORT?.trim()
+    !process.env.MAX_GATEWAY_URL?.trim() &&
+    !process.env.MAX_GATEWAY_PORT?.trim()
   ) {
     try {
       return await resolveLocally();

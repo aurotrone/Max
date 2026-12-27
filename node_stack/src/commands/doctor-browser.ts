@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { scrubDoctorErrorMessage } from "../flows/doctor-error-message.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadBundledPluginPublicSurfaceModuleSyncCore } from "../plugin-sdk/facade-loader.js";
@@ -12,11 +12,11 @@ type BrowserNativeHostRepairResult = {
 
 type BrowserDoctorSurface = {
   maybeRepairOwnedChromeExtensionNativeHosts?: () => Promise<BrowserNativeHostRepairResult>;
-  collectBrowserReadinessFindings: (cfg: AurotroneConfig) => Promise<readonly HealthFinding[]>;
+  collectBrowserReadinessFindings: (cfg: MaxConfig) => Promise<readonly HealthFinding[]>;
 };
 
 export async function collectBrowserReadinessFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly HealthFinding[]> {
   try {
     const surface = loadBundledPluginPublicSurfaceModuleSyncCore<BrowserDoctorSurface>({
@@ -32,8 +32,8 @@ export async function collectBrowserReadinessFindings(
         category: "fix-now",
         message: `Doctor could not inspect browser readiness: ${scrubDoctorErrorMessage(error)}`,
         fixHint:
-          "Check that the bundled browser plugin is installed and enabled, then rerun aurotrone doctor. This check has not established browser readiness.",
-        docsUrl: "https://docs.aurotrone.ai/tools/browser/troubleshooting",
+          "Check that the bundled browser plugin is installed and enabled, then rerun max doctor. This check has not established browser readiness.",
+        docsUrl: "https://docs.max.ai/tools/browser/troubleshooting",
       },
     ];
   }

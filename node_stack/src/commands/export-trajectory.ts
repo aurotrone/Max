@@ -1,8 +1,8 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { pathScope } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString, readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { pathScope } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString, readStringValue } from "@max/normalization-core/string-coerce";
 import {
   resolveAgentOperationAgentId,
   resolveConfiguredAgentId,
@@ -82,7 +82,7 @@ export async function exportTrajectoryCommand(
   const sessionKey = resolvedOpts.sessionKey?.trim();
   if (!sessionKey) {
     throwExpectedCliError(
-      `--session-key is required. Run ${formatCliCommand("aurotrone sessions")} to choose a session.`,
+      `--session-key is required. Run ${formatCliCommand("max sessions")} to choose a session.`,
     );
   }
   const requestedAgent = resolvedOpts.agent?.trim();
@@ -127,7 +127,7 @@ export async function exportTrajectoryCommand(
   });
   if (!entry?.sessionId) {
     throwExpectedCliError(
-      `Session not found: ${sessionKey}. Run ${formatCliCommand("aurotrone sessions")} to see available sessions.`,
+      `Session not found: ${sessionKey}. Run ${formatCliCommand("max sessions")} to see available sessions.`,
     );
   }
 
@@ -154,7 +154,7 @@ export async function exportTrajectoryCommand(
     const sessionId = entry.sessionId;
     const workspaceDir = path.resolve(resolvedOpts.workspace ?? process.cwd());
     const realWorkspace = await fsp.realpath(workspaceDir);
-    const relativeBase = path.join(".aurotrone", "trajectory-exports");
+    const relativeBase = path.join(".max", "trajectory-exports");
     const prepared = await pathScope(realWorkspace, { label: "workspace" }).ensureDir(
       relativeBase,
       {

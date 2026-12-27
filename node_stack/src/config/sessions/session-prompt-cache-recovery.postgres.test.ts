@@ -4,7 +4,7 @@ import {
   mixedAgentConnection,
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { readSessionEntryList } from "./session-entry-list.worker.js";
 
@@ -15,7 +15,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL prompt-cache recovery", () =>
     const options = { agentId: "recovery" };
     const key = (n: number) => "agent:recovery:résumé-" + String(n).padStart(3, "0");
     const database = admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         for (let n = 0; n < 130; n++) {
           writeSessionEntry(writer, key(n), {
             sessionId: key(n),

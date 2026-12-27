@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { prepareWorktreeFilesystemMutation } from "../../agents/worktrees/filesystem-native.js";
 import type { WorktreeWorkerAuthority } from "../../agents/worktrees/types.js";
 import {
@@ -220,7 +220,7 @@ async function adoptWorkerWorkspaceHistory(params: {
   });
 }
 
-export const REPOSITORY_HISTORY_MESSAGE = "Aurotrone repository Git delta\n";
+export const REPOSITORY_HISTORY_MESSAGE = "Max repository Git delta\n";
 
 export async function withRepositoryCheckpointHistory<T>(
   params: { root: string; checkpointRef: string; baseCommit: string; requireGitHistory?: boolean },

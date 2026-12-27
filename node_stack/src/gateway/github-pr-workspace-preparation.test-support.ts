@@ -220,7 +220,7 @@ export async function fixture(
   }
   const pr = {
     number: 7,
-    html_url: "https://github.com/aurotrone/aurotrone/pull/7",
+    html_url: "https://github.com/max/Max/pull/7",
     user: { id: 101, login: "contributor" },
     state: "open",
     draft: false,
@@ -250,7 +250,7 @@ export async function fixture(
       if (argv[0] === "gh") {
         const endpoint = argv.find((arg) => /^(repos|user)\//u.test(arg))!;
         const reference =
-          /^repos\/((?:aurotrone|contributor)\/aurotrone)\/git\/ref\/heads\/(.+)$/u.exec(endpoint);
+          /^repos\/((?:max|contributor)\/max)\/git\/ref\/heads\/(.+)$/u.exec(endpoint);
         if (reference) {
           const [, repository, ref] = reference;
           return commandResult(
@@ -264,18 +264,18 @@ export async function fixture(
           );
         }
         const reads: Record<string, unknown> = {
-          "repos/aurotrone/aurotrone": baseRepo,
-          "repos/contributor/aurotrone": headRepo,
+          "repos/max/Max": baseRepo,
+          "repos/contributor/max": headRepo,
           "user/101": { id: 101, login: "contributor" },
-          "repos/aurotrone/aurotrone/collaborators/contributor/permission": {
+          "repos/max/Max/collaborators/contributor/permission": {
             permission: "read",
             user: { id: 101, login: "contributor" },
           },
-          "repos/contributor/aurotrone/collaborators/contributor/permission": {
+          "repos/contributor/max/collaborators/contributor/permission": {
             permission: "read",
             user: { id: 101, login: "contributor" },
           },
-          [`repos/aurotrone/aurotrone/pulls/${pr.number}`]: pr,
+          [`repos/max/Max/pulls/${pr.number}`]: pr,
         };
         const value = endpoint.includes("/branches/") ? branch : reads[endpoint];
         if (!value) {
@@ -286,7 +286,7 @@ export async function fixture(
       if (argv.includes("fetch")) {
         return await runCommandBuffered(
           argv.map((arg) =>
-            /^https:\/\/github\.com\/(aurotrone|contributor)\/aurotrone\.git$/u.test(arg)
+            /^https:\/\/github\.com\/(max|contributor)\/max\.git$/u.test(arg)
               ? pathToFileURL(upstream).href
               : arg,
           ),

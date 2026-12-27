@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { resolveBundledPluginsDir } from "../plugins/bundled-dir.js";
 import type { PluginPackageChannel } from "../plugins/manifest.js";
 import { BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES } from "../plugins/official-external-plugin-bundled-catalogs.js";
@@ -13,7 +13,7 @@ import { getPluginCache } from "../plugins/plugin-cache.js";
 import type { BundledChannelCatalogEntry } from "./bundled-channel-catalog.types.js";
 
 type ChannelCatalogEntryLike = {
-  aurotrone?: {
+  max?: {
     channel?: PluginPackageChannel;
   };
 };
@@ -41,7 +41,7 @@ function readBundledExtensionCatalogEntriesSync(
 
 function readOfficialCatalogFileSync(): ChannelCatalogEntryLike[] {
   const bundledExternalEntries = [...BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES];
-  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (packageRoot) {
     const candidate = path.join(packageRoot, OFFICIAL_CHANNEL_CATALOG_RELATIVE_PATH);
     const payload = readPluginCacheJsonFile(candidate);
@@ -56,7 +56,7 @@ function readOfficialCatalogFileSync(): ChannelCatalogEntryLike[] {
 }
 
 function toBundledChannelEntry(entry: ChannelCatalogEntryLike): BundledChannelCatalogEntry | null {
-  const channel = entry.aurotrone?.channel;
+  const channel = entry.max?.channel;
   const id = normalizeOptionalLowercaseString(channel?.id);
   if (!id || !channel) {
     return null;

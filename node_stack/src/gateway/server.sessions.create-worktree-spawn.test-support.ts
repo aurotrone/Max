@@ -6,10 +6,10 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 async function initializeRepositorySeed(root: string, name: string): Promise<void> {
-  await fs.mkdir(path.join(root, ".aurotrone"), { recursive: true });
+  await fs.mkdir(path.join(root, ".max"), { recursive: true });
   await fs.writeFile(path.join(root, "README.md"), `${name}\n`);
   await fs.writeFile(
-    path.join(root, ".aurotrone", "worktree-setup.sh"),
+    path.join(root, ".max", "worktree-setup.sh"),
     "#!/bin/sh\ntouch setup-marker.txt\n",
     { mode: 0o755 },
   );

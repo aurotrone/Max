@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { toUSVString } from "node:util";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { z } from "zod";
 import { inlineAuthProfileCredentialSchema } from "../agents/auth-profiles/credential-schema.js";
 import { coerceProfileUsageStats } from "../agents/auth-profiles/profile-usage-stats.js";
@@ -12,18 +12,18 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { SECRET_STORE_VALUE_MAX_BYTES } from "../secrets/store/secret-store-validation-error.js";
 import {
-  executeExistingAurotroneStateRead,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "./aurotrone-state-db-readonly.js";
-import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB } from "./aurotrone-state-db.generated.js";
+  executeExistingMaxStateRead,
+  withExistingMaxStateDatabaseReadOnly,
+} from "./max-state-db-readonly.js";
+import { ensureSecretStoreSchema } from "./max-state-db-schema-additive.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB } from "./max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
-import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
+import { captureMaxStateReadWorkerContext } from "./max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "./max-state-worker-context.types.js";
 import { personalCredentialPublication } from "./user-model-account-authority.js";
 import { isUserModelAuthProfileId, parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import {
@@ -248,10 +248,10 @@ function accountSummary(authProfileId: string, value: string, links: UserModelLi
 
 export function listUserModelAccounts(
   params: { profileId: string; cursor?: string },
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): { accounts: UserModelAccount[]; nextCursor?: string } {
   return (
-    withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+    withExistingMaxStateDatabaseReadOnly(({ db }) => {
       const owner = requireOwner(db, params.profileId);
       if (!tableExists(db, "secret_store_entries")) {
         return { accounts: [] };
@@ -289,9 +289,9 @@ export function listUserModelAccounts(
 
 export function readUserModelAccountSummary(
   params: { profileId: string; authProfileId: string },
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserModelAccount | undefined {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) => readUserModelAccountSummaryInDatabase(db, params),
     options,
   );
@@ -342,9 +342,9 @@ export function readUserModelAccountSelectionInDatabase(
 
 export function readUserModelAuthProfile(
   authProfileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserModelAuthProfile | undefined {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) =>
       readPersonalCatalogProfilesInDatabase(db, { profileId: authProfileId }).profiles[
         authProfileId
@@ -376,13 +376,13 @@ export function readPersonalCatalogProfilesInDatabase(
 export function updateUserModelAuthProfile(
   authProfileId: string,
   update: (profile: UserModelAuthProfile) => boolean,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   admit?: (
     operation: { stage: "transaction" } | { stage: "commit"; profile: UserModelAuthProfile },
   ) => void,
 ): boolean {
   admit?.({ stage: "transaction" });
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const owner = credentialOwner(db, authProfileId);
       const record = owner ? readProfile(db, owner, authProfileId) : undefined;
@@ -444,12 +444,12 @@ export function connectUserModelAccount(
     assertCurrent: (stage: "transaction" | "commit") => void;
     replacement?: { id: string; credential: AuthProfileCredential };
   },
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): { authProfileId: string; links: UserProfileAuthLink[] } {
   const credential = credentialSchema.parse(params.credential);
   const replacement = params.replacement;
   params.assertCurrent("transaction");
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.ownerProfileId);
       if (owner !== params.ownerProfileId) {
@@ -476,9 +476,9 @@ export function connectUserModelAccount(
 export function readSelectedUserModelAccount(
   profileId: string,
   provider: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): { id: string; credential: AuthProfileCredential } | undefined {
-  return withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+  return withExistingMaxStateDatabaseReadOnly(({ db }) => {
     const owner = requireOwner(db, profileId);
     const id = readLinks(db, owner).links[provider]?.authProfileId;
     const profile =
@@ -491,10 +491,10 @@ export function readSelectedUserModelAccount(
 
 export function listUserProfileAuthLinks(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   return (
-    withExistingAurotroneStateDatabaseReadOnly(
+    withExistingMaxStateDatabaseReadOnly(
       ({ db }) => listUserProfileAuthLinksInDatabase(db, profileId),
       options,
     ) ?? []
@@ -516,18 +516,18 @@ const userProfileAuthLinks = new Map<
 
 export async function listUserProfileAuthLinksAsync(
   profileId: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
-    context?: AurotroneStateWorkerContext;
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> & {
+    context?: MaxStateWorkerContext;
   } = {},
 ): Promise<UserProfileAuthLink[]> {
-  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
+  const context = options.context ?? captureMaxStateReadWorkerContext(options);
   const key = JSON.stringify([context.admission.databasePath, profileId]);
   const cached = userProfileAuthLinks.get(key);
   if (cached?.isCurrent()) {
     return cached.links.map((link) => Object.assign({}, link));
   }
   const isCurrent = captureUserProfileModelAccountLinksAuthority(context.admission, profileId);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.links", profileId },
     { context, current: true, preferIndependentWarmRead: true },
@@ -541,12 +541,12 @@ export async function listUserProfileAuthLinksAsync(
 
 export function renameUserProfileAuthLinks(
   profileIdMap: ReadonlyMap<string, string>,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): number {
   if (profileIdMap.size === 0) {
     return 0;
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       if (!tableExists(db, "secret_store_entries")) {
         return 0;
@@ -613,10 +613,10 @@ export function setUserProfileAuthLink(
     authProfileId: string;
     assertCurrent?: (stage: "transaction" | "commit") => void;
   },
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   params.assertCurrent?.("transaction");
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.profileId);
       const record = readLinks(db, owner);
@@ -642,10 +642,10 @@ export function setUserProfileAuthLink(
 
 export function clearUserProfileAuthLink(
   params: Omit<Parameters<typeof setUserProfileAuthLink>[0], "authProfileId">,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   params.assertCurrent?.("transaction");
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.profileId);
       const record = readLinks(db, owner);

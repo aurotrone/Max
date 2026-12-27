@@ -1,8 +1,8 @@
 import {
   awaitAgentEndSideEffects,
   runAgentEndSideEffectsAsync,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { raceWithTimeout, withTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { raceWithTimeout, withTimeout } from "max/plugin-sdk/time-runtime";
 import { toCopilotError } from "./attempt-config.js";
 import {
   BACKGROUND_COMPACTION_CANCEL_TIMEOUT_MS,

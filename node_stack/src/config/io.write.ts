@@ -113,7 +113,7 @@ import {
 import { applyMergePatch, createMergePatch } from "./merge-patch.js";
 import { prepareRootPluginCohortIntent } from "./plugin-cohort-publication.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 import { rejectConfigNonFiniteNumbers } from "./value-tree.js";
 import { bindConfigWriteLockGuard, mergeConfigWriteOptions } from "./write-authority.js";
@@ -121,7 +121,7 @@ import { captureConfigWriteLockGuard } from "./write-lock.js";
 
 export async function writeConfigFileFromContext(
   context: ConfigIoContext,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   writeOptions: ConfigWriteOptions,
   readSnapshot: () => Promise<ReadConfigFileSnapshotInternalResult>,
 ): Promise<InternalConfigWriteResult> {
@@ -282,7 +282,7 @@ export async function writeConfigFileFromContext(
   };
   validateCandidate(validationCandidate);
   // SAFETY: the original resolved input was just validated; retain raw values, not parser defaults.
-  const validatedCandidate = validationCandidate as AurotroneConfig;
+  const validatedCandidate = validationCandidate as MaxConfig;
   const previousSource =
     snapshot.authoredConfig ?? snapshot.sourceConfigBeforeMigrations ?? snapshot.sourceConfig;
   const materialized = stampConfigWriteMetadata(
@@ -314,7 +314,7 @@ export async function writeConfigFileFromContext(
     snapshot.parsed,
     undefined,
     deps.homedir(),
-  ) as AurotroneConfig;
+  ) as MaxConfig;
   const stampedOutputConfig = stampConfigWriteMetadata(
     preserveDeferredPluginMigrationConfig({
       sourceConfig: snapshot.parsed,
@@ -365,11 +365,11 @@ export async function writeConfigFileFromContext(
 
   const readTestLogFlag = (name: string) => isVitestRuntimeEnv(deps.env) && deps.env[name] === "1";
   const logConfigOverwrite = () => {
-    const testLog = readTestLogFlag("AUROTRONE_TEST_CONFIG_WRITE_LOG");
+    const testLog = readTestLogFlag("MAX_TEST_CONFIG_WRITE_LOG");
     if (!snapshot.exists || options.skipOutputLogs || (isVitestRuntimeEnv(deps.env) && !testLog)) {
       return;
     }
-    if (!isVerbose() && deps.env.AUROTRONE_CONFIG_OVERWRITE_LOG !== "1" && !testLog) {
+    if (!isVerbose() && deps.env.MAX_CONFIG_OVERWRITE_LOG !== "1" && !testLog) {
       return;
     }
     deps.logger.warn(
@@ -382,7 +382,7 @@ export async function writeConfigFileFromContext(
     );
   };
   const logConfigWriteAnomalies = () => {
-    const testLog = readTestLogFlag("AUROTRONE_TEST_CONFIG_WRITE_LOG");
+    const testLog = readTestLogFlag("MAX_TEST_CONFIG_WRITE_LOG");
     if (
       suspiciousReasons.length === 0 ||
       options.skipOutputLogs ||
@@ -391,7 +391,7 @@ export async function writeConfigFileFromContext(
       return;
     }
     const showMissingMeta =
-      isVerbose() || deps.env.AUROTRONE_CONFIG_WRITE_ANOMALY_LOG === "1" || testLog;
+      isVerbose() || deps.env.MAX_CONFIG_WRITE_ANOMALY_LOG === "1" || testLog;
     const visibleReasons = showMissingMeta
       ? suspiciousReasons
       : suspiciousReasons.filter((reason) => reason !== "missing-meta-before-write");

@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import type {
   ChatInputReceipts,
@@ -74,8 +74,8 @@ function createRequestClients(native = false) {
     ...createOperatorWsClient({
       connId: "prestart-owner",
       clientInfo: native
-        ? { id: "aurotrone-macos", mode: "ui" }
-        : { id: "aurotrone-control-ui", mode: "webchat" },
+        ? { id: "max-macos", mode: "ui" }
+        : { id: "max-control-ui", mode: "webchat" },
       scopes: ["operator.write"],
     }),
     usesSharedGatewayAuth: true,
@@ -132,7 +132,7 @@ test.for(["accepted", "unavailable", "rejected", "withdrawn", "long-tool"] as co
   async (injection, { signal }) => {
     using warning = vi.spyOn(diagnosticLogger, "warn").mockImplementation(() => {});
     const realDispatch = await loadRealChatDispatch();
-    const workspace = await initializeRepository(tempDirs.make("aurotrone-prestart-steer-"), "repo");
+    const workspace = await initializeRepository(tempDirs.make("max-prestart-steer-"), "repo");
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
     const preparing = createDeferred();
@@ -595,7 +595,7 @@ test("queues a fresh follow-up while stopped preparation still owns the reply sl
   signal,
 }) => {
   const realDispatch = await loadRealChatDispatch();
-  testState.agentConfig = { workspace: tempDirs.make("aurotrone-stopped-preparation-") };
+  testState.agentConfig = { workspace: tempDirs.make("max-stopped-preparation-") };
   const { storePath } = await createSessionStoreDir();
   const preparationStarted = createDeferred();
   const initialAborted = createDeferred();

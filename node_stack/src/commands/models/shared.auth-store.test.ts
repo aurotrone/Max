@@ -5,19 +5,19 @@ import {
   resolveAuthProfileDatabasePath,
   writePersistedAuthProfileStateRaw,
 } from "../../agents/auth-profiles/sqlite.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveModelsTargetAgent } from "./shared.js";
 
 describe("model inspection auth store ownership", () => {
   it("retains the configured owner when a read override selects the same custom directory", async () => {
-    await withAurotroneTestState({ label: "models-custom-owner" }, async (state) => {
+    await withMaxTestState({ label: "models-custom-owner" }, async (state) => {
       const agentId = "helper";
       const agentDir = state.statePath("agents", agentId);
       const cfg = {
         agents: { ownership: "explicit" as const, entries: { [agentId]: { agentDir } } },
       };
-      openAurotroneAgentDatabase({ agentId, path: resolveAuthProfileDatabasePath(agentDir) });
+      openMaxAgentDatabase({ agentId, path: resolveAuthProfileDatabasePath(agentDir) });
       try {
         const target = resolveModelsTargetAgent(cfg, undefined, {
           kind: "read",
@@ -36,14 +36,14 @@ describe("model inspection auth store ownership", () => {
   });
 
   it("preserves an unrelated override without assigning it the configured agent's ownership", async () => {
-    await withAurotroneTestState({ label: "models-override-owner" }, async (state) => {
+    await withMaxTestState({ label: "models-override-owner" }, async (state) => {
       const agentId = "helper";
       const agentDir = state.statePath("agents", agentId);
       const overrideDir = state.statePath("separate-auth");
       const cfg = {
         agents: { ownership: "explicit" as const, entries: { [agentId]: { agentDir } } },
       };
-      openAurotroneAgentDatabase({
+      openMaxAgentDatabase({
         agentId: "separate-owner",
         path: resolveAuthProfileDatabasePath(overrideDir),
       });

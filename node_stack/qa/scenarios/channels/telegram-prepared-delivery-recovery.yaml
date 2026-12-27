@@ -8,7 +8,7 @@ scenario:
       - channels.streaming-final-reply
       - telegram.conversation-routing-and-delivery
   regressionRefs:
-    - aurotrone/aurotrone#146361
+    - max/Max#146361
   objective: Preserve code during streaming and recover a shortened final from normal assistant persistence without losing its reply target or duplicating media.
   successCriteria:
     - A hook-free streamed answer edits the same Telegram message and preserves literal directives in native code entities without attaching their example paths.
@@ -159,8 +159,8 @@ flow:
                             const { pathToFileURL } = await qaImport("node:url");
                             const pluginEntryUrl = pathToFileURL(path.join(env.repoRoot, "dist/plugin-sdk/plugin-entry.js")).href;
                             await fs.writeFile(path.join(fixtureDir, "index.js"), config.fixtureSource.replace("__PLUGIN_ENTRY_URL__", pluginEntryUrl), "utf8");
-                            await fs.writeFile(path.join(fixtureDir, "package.json"), JSON.stringify({ name: "@aurotrone/qa-prepared-delivery-fixture", version: "0.0.0", type: "module", aurotrone: { extensions: ["./index.js"] } }), "utf8");
-                            await fs.writeFile(path.join(fixtureDir, "aurotrone.plugin.json"), JSON.stringify({
+                            await fs.writeFile(path.join(fixtureDir, "package.json"), JSON.stringify({ name: "@max/qa-prepared-delivery-fixture", version: "0.0.0", type: "module", max: { extensions: ["./index.js"] } }), "utf8");
+                            await fs.writeFile(path.join(fixtureDir, "max.plugin.json"), JSON.stringify({
                               id: config.pluginId, activation: { onStartup: true },
                               configSchema: {
                                 type: "object", additionalProperties: false,

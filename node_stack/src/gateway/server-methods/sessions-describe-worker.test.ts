@@ -19,14 +19,14 @@ import {
   deleteSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { holdSubagentExecution } from "../session-row-projection.read-fixture.test-support.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -58,7 +58,7 @@ const deleteSession = (key: string) =>
   });
 const readerRoles = (
   others: "view" | "none",
-): NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]> => ({
+): NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]> => ({
   default: "reader",
   definitions: { reader: { agents: "*", scopes: ["operator.read"], sessions: { others } } },
 });
@@ -107,7 +107,7 @@ async function describeSession(
 
 async function withFixture(
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     context: GatewayRequestContext;
     viewer: GatewayClient;
     retainedRunIds: string[];
@@ -115,10 +115,10 @@ async function withFixture(
     afterChange: (update: () => Promise<void> | void, key?: string) => Promise<unknown>;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState(
-    { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+  await withMaxTestState(
+    { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
         gateway: { roles: readerRoles("view") },
       };
@@ -346,7 +346,7 @@ it.each(["role", "creator alias"] as const)(
     withFixture(async ({ cfg, viewer, afterChange }) => {
       const response = await afterChange(async () => {
         if (change === "role") {
-          const next: AurotroneConfig = {
+          const next: MaxConfig = {
             ...cfg,
             gateway: { roles: readerRoles("none") },
           };
@@ -368,7 +368,7 @@ it.each(["agent", "main alias"] as const)(
   "resolves the current %s after committed changes",
   (route) =>
     withFixture(async ({ cfg, context, describe, afterChange }) => {
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         ...cfg,
         agents: {
           ownership: "explicit",
@@ -376,7 +376,7 @@ it.each(["agent", "main alias"] as const)(
           defaults: { model: "openai/gpt-5.6-sol", systemAgent: { agentId: "main" } },
         },
       };
-      const next: AurotroneConfig =
+      const next: MaxConfig =
         route === "agent"
           ? {
               ...initial,
@@ -542,10 +542,10 @@ it.each(["executor", "reservation"] as const)(
 );
 
 it("returns no row for missing or hidden targets without provisioning missing storage", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     const context = requestContext(cfg);
-    const state = captureAurotroneStateWorkerContext();
+    const state = captureMaxStateWorkerContext();
     try {
       expect(
         await describeSession(context, sharingPolicyClient({ user: "viewer@example.com" })),

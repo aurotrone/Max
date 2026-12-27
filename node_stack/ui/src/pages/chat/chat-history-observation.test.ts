@@ -1,8 +1,8 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { createRouter, definePage } from "@max/uirouter";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -215,7 +215,7 @@ describe("history descriptor observation order", () => {
         ...initial,
         modelProvider: "lmstudio",
         model: "my-local-model",
-        agentRuntime: { id: "aurotrone", source: "model" as const },
+        agentRuntime: { id: "max", source: "model" as const },
       };
       const prepared = {
         ...base,
@@ -571,7 +571,7 @@ function observeSnapshotBroadcasts(cache: ChatMessageCache) {
 
   const writes = vi.spyOn(localStorage, "setItem");
   function replayInvalidation() {
-    const storageKey = "aurotrone.control.chatSnapshots.invalidate.v1";
+    const storageKey = "max.control.chatSnapshots.invalidate.v1";
     const newValue = expectDefined(
       writes.mock.calls.findLast(([name]) => name === storageKey)?.[1],
       "Snapshot invalidation broadcast",

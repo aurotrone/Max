@@ -382,8 +382,8 @@ export async function withUpdateCommandExecutor<T>(
                 const retained = admissionStore.read(key);
                 const message =
                   retained.kind === "current" && retained.lease.version === 4
-                    ? `Another update executor owns this installation. It retains cancelled update custody (owner ${retained.lease.owner}, lease version 4, last activity ${new Date(retained.lease.updatedAt).toISOString()}). If that update has exited, run ${formatCliCommand("aurotrone update repair")} to settle it.`
-                    : `Another update executor owns this installation. If no update is running, retry ${formatCliCommand("aurotrone update repair")} in a moment; it settles once the interrupted update's processes are gone.`;
+                    ? `Another update executor owns this installation. It retains cancelled update custody (owner ${retained.lease.owner}, lease version 4, last activity ${new Date(retained.lease.updatedAt).toISOString()}). If that update has exited, run ${formatCliCommand("max update repair")} to settle it.`
+                    : `Another update executor owns this installation. If no update is running, retry ${formatCliCommand("max update repair")} in a moment; it settles once the interrupted update's processes are gone.`;
                 throw Object.assign(new UpdateCommandRecoveryPendingError(message), {
                   code: "update-executor-owned",
                 });
@@ -438,7 +438,7 @@ export async function withUpdateCommandExecutor<T>(
             !borrowed &&
             !legacyParent &&
             lease.version === 2 &&
-            !lease.key.includes("/.aurotrone-update-child-");
+            !lease.key.includes("/.max-update-child-");
           if (originalOwner) {
             originalFence = fence;
             originalCancellations.set(fence, (requestedRunId, cause) => {

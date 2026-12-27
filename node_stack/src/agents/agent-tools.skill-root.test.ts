@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareSkillReadIndex } from "../skills/runtime/skill-read-index.js";
 import { createCanonicalFixtureSkill } from "../skills/test-support/test-helpers.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.async.js";
 import { getTextContent } from "./test-helpers/agent-tools-fs-helpers.js";
 import { createBaseOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 
@@ -54,7 +54,7 @@ it.skipIf(process.platform === "win32")(
       ],
     };
     prepareSkillReadIndex(snapshot);
-    const tools = await createAurotroneCodingToolsInternalAsync({
+    const tools = await createMaxCodingToolsInternalAsync({
       workspaceDir,
       config: { plugins: { enabled: false }, tools: { fs: { workspaceOnly: true } } },
       skillsSnapshot: snapshot,
@@ -96,7 +96,7 @@ it.skipIf(process.platform === "win32")(
     await fs.mkdir(nestedSkill, { recursive: true });
     await fs.writeFile(path.join(nestedSkill, "guide.txt"), "nested original");
     await fs.symlink(workspaceDir, workspaceAlias);
-    const aliasTools = await createAurotroneCodingToolsInternalAsync({
+    const aliasTools = await createMaxCodingToolsInternalAsync({
       workspaceDir: workspaceAlias,
       config: { plugins: { enabled: false }, tools: { fs: { workspaceOnly: true } } },
       skillsSnapshot: {

@@ -1,4 +1,4 @@
-import { expectPairingReplyText } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectPairingReplyText } from "max/plugin-sdk/channel-test-helpers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureEnv } from "../test-utils/env.js";
 import { buildPairingReply } from "./pairing-messages.js";
@@ -7,9 +7,9 @@ describe("buildPairingReply", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["AUROTRONE_CONTAINER_HINT", "AUROTRONE_PROFILE"]);
-    delete process.env.AUROTRONE_CONTAINER_HINT;
-    process.env.AUROTRONE_PROFILE = "isolated";
+    envSnapshot = captureEnv(["MAX_CONTAINER_HINT", "MAX_PROFILE"]);
+    delete process.env.MAX_CONTAINER_HINT;
+    process.env.MAX_PROFILE = "isolated";
   });
 
   afterEach(() => {
@@ -24,7 +24,7 @@ describe("buildPairingReply", () => {
     };
     const text = buildPairingReply(params);
     expectPairingReplyText(text, params);
-    expect(text).toContain("aurotrone --profile isolated pairing approve telegram QRS678");
+    expect(text).toContain("max --profile isolated pairing approve telegram QRS678");
     expect(text.match(/pairing approve telegram QRS678/g)).toHaveLength(1);
   });
 });

@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import type { ResponseCreateParamsStreaming } from "openai/resources/responses/responses.js";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import {
@@ -114,7 +114,7 @@ async function runLane(
   const fixtureToolNames = definitions.map((tool) => tool.name);
   const diagnosticToolNames = [...fixtureToolNames, ...CONTROLS];
   const sessionId = `tool-search-live-${distractorCount}-${lane}`;
-  return await withAurotroneTestState(
+  return await withMaxTestState(
     { label: sessionId, env: { OPENAI_API_KEY: apiKey } },
     async (state) => {
       const pluginDir = state.path("fixture-plugin");
@@ -123,7 +123,7 @@ async function runLane(
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(receiptPath, "");
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: PLUGIN_ID,
           configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -162,7 +162,7 @@ module.exports = {
 };
 `,
       );
-      const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL?.trim() || "gpt-5.4-mini";
+      const modelId = process.env.MAX_LIVE_RESPONSES_MODEL?.trim() || "gpt-5.4-mini";
       const config = {
         ...createLiveResponsesConfig(modelId, state.workspaceDir, 4096),
         tools: {
@@ -179,7 +179,7 @@ module.exports = {
           entries: { [PLUGIN_ID]: { enabled: true } },
           slots: { memory: "none" },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       await state.writeConfig(config);
       using _ = useLiveTestRuntimeConfig(config);
       const cache = createPluginCache();
@@ -276,7 +276,7 @@ module.exports = {
               config,
               provider: "openai",
               model: modelId,
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
               modelSelectionLocked: true,
               codeModeOverride: false,
               thinkLevel: "off",
@@ -436,7 +436,7 @@ describeLive("tool-search real-provider default-readiness probe", { concurrent: 
       const apiKey = liveOpenAiKey;
       if (!apiKey) {
         throw new Error(
-          "Live tool-search requires OpenAI credentials (OPENAI_API_KEY or AUROTRONE_LIVE_OPENAI_KEY); no live coverage ran.",
+          "Live tool-search requires OpenAI credentials (OPENAI_API_KEY or MAX_LIVE_OPENAI_KEY); no live coverage ran.",
         );
       }
       const firstRequest = await runLane(lane, distractorCount, apiKey);

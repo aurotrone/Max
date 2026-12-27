@@ -2,13 +2,13 @@ import {
   buildChannelInboundEventContext,
   type runPreparedInboundReply,
   type PreparedInboundReply,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createPluginRuntimeMock,
   createTestInboundDebounceFlush,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import { vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import type { MSTeamsMessageHandlerDeps } from "./monitor-handler.types.js";
 import { setMSTeamsRuntime } from "./runtime.js";
 import type { MSTeamsApp } from "./sdk.js";
@@ -172,7 +172,7 @@ export function installMSTeamsTestRuntime({
 }
 
 export function createMSTeamsMessageHandlerDeps(params?: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   runtime?: RuntimeEnv;
 }): MSTeamsMessageHandlerDeps {
   return {

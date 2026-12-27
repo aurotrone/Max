@@ -43,7 +43,7 @@ import {
   releaseSessionControllerClaim,
 } from "../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { deleteIncognitoSessionForReset } from "./session-reset-incognito.js";
 import { embeddedRunMock, rpcReq, testState, writeSessionStore } from "./test-helpers.js";
 import {
@@ -120,7 +120,7 @@ async function seedSession(
 ) {
   const store = await createSessionStoreDir();
   const storePath = options.incognito
-    ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
+    ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main" })
     : store.storePath;
   const target = { agentId: "main", storePath, sessionKey: key };
   const entry = sessionStoreEntry(id, options);
@@ -769,7 +769,7 @@ test("sessions.delete returns unavailable when active run does not stop", async 
       signal,
     );
     expect(readSessionControllerAdmissionError({ target })).toMatchObject({
-      code: "AUROTRONE_DIRECT_ABORT",
+      code: "MAX_DIRECT_ABORT",
     });
     await withinTest(deadlineArmed.promise, signal);
     await vi.advanceTimersByTimeAsync(15_000);

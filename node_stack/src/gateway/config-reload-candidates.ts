@@ -1,9 +1,9 @@
-import { formatErrorMessage as formatRawErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage as formatRawErrorMessage } from "@max/normalization-core/error-coercion";
 import type {
   RuntimeConfigWriteApplicationClaim,
   RuntimeConfigWriteApplicationStatus,
 } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorStackWithMessage, readErrorCause } from "../infra/errors.js";
 import { PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
@@ -152,7 +152,7 @@ export function settleCandidateApplications(
 
 export function transferCandidateApplications(
   candidate: GatewayConfigReloadCandidate | null,
-  nextConfig: AurotroneConfig | undefined,
+  nextConfig: MaxConfig | undefined,
 ): RuntimeConfigWriteApplicationClaim[] {
   const carried: RuntimeConfigWriteApplicationClaim[] = [];
   for (const application of candidateApplications(candidate)) {

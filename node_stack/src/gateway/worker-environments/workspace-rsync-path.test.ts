@@ -18,8 +18,8 @@ const readArgv = async (file: string) =>
   (await fs.readFile(file, "utf8")).split("\0").filter(Boolean);
 const receiverScripts = {
   rsync:
-    '#!/bin/sh\nset -eu\nprintf "%s\\0" "$@" > "$AUROTRONE_TEST_RECEIVER_ARGV"\nexec "$AUROTRONE_TEST_REAL_RSYNC" "$@"\n',
-  ssh: '#!/bin/sh\nset -eu\nshift\nprintf "%s\\0" "$@" > "$AUROTRONE_TEST_SSH_ARGV"\ncd "$HOME"\nexec sh -c "$*"\n',
+    '#!/bin/sh\nset -eu\nprintf "%s\\0" "$@" > "$MAX_TEST_RECEIVER_ARGV"\nexec "$MAX_TEST_REAL_RSYNC" "$@"\n',
+  ssh: '#!/bin/sh\nset -eu\nshift\nprintf "%s\\0" "$@" > "$MAX_TEST_SSH_ARGV"\ncd "$HOME"\nexec sh -c "$*"\n',
 };
 
 it
@@ -28,12 +28,12 @@ it
   "crosses the real rsync and OpenSSH argv boundary for %s",
   async (mode) => {
     const directory = mode === "workspace-root";
-    const root = path.join(tempDirs.make("aurotrone-rsync-path-"), "paths with spaces");
+    const root = path.join(tempDirs.make("max-rsync-path-"), "paths with spaces");
     let home = path.join(root, "remote home");
-    let workspace = path.join(home, ".aurotrone-worker/workspaces/env/session/1");
+    let workspace = path.join(home, ".max-worker/workspaces/env/session/1");
     const payload = directory ? "source dir/payload.txt" : "input.bin";
     const source = path.join(root, directory ? path.dirname(payload) : payload);
-    const tools = tempDirs.make("aurotrone-rsync-tools-");
+    const tools = tempDirs.make("max-rsync-tools-");
     await fs.mkdir(workspace, { recursive: true });
     await fs.mkdir(tools, { recursive: true });
     [home, workspace] = await Promise.all([fs.realpath(home), fs.realpath(workspace)]);
@@ -55,11 +55,11 @@ it
     const workspaceKey = createHash("sha256").update(workspace).digest("hex");
     const transaction = path.join(
       path.dirname(workspace),
-      `.aurotrone-accepted-${workspaceKey}-${nonce}`,
+      `.max-accepted-${workspaceKey}-${nonce}`,
     );
     const receiverTarget =
       mode === "git-pack"
-        ? path.join(workspace, ".aurotrone-base.pack")
+        ? path.join(workspace, ".max-base.pack")
         : mode === "accepted-next"
           ? path.join(transaction, "next")
           : workspace;
@@ -85,9 +85,9 @@ it
       ...process.env,
       HOME: home,
       PATH: `${tools}:${process.env.PATH ?? ""}`,
-      AUROTRONE_TEST_REAL_RSYNC: rsync,
-      AUROTRONE_TEST_RECEIVER_ARGV: path.join(root, "receiver-argv"),
-      AUROTRONE_TEST_SSH_ARGV: path.join(root, "ssh-argv"),
+      MAX_TEST_REAL_RSYNC: rsync,
+      MAX_TEST_RECEIVER_ARGV: path.join(root, "receiver-argv"),
+      MAX_TEST_SSH_ARGV: path.join(root, "ssh-argv"),
     };
     const argv = [rsync, "--archive", "--checksum"];
     argv.push(`--rsync-path=${receiverCommand}`, "-e", fakeSsh, "--");
@@ -98,13 +98,13 @@ it
       mode === "git-pack" ? receiverTarget : path.join(receiverTarget, path.basename(payload));
     await expect(fs.readFile(receivedPath, "utf8")).resolves.toBe(contents);
 
-    const sshArgv = await readArgv(baseEnv.AUROTRONE_TEST_SSH_ARGV);
+    const sshArgv = await readArgv(baseEnv.MAX_TEST_SSH_ARGV);
     expect(sshArgv.join(" ")).toMatch(
       /^node [A-Za-z0-9_./-]+ (?:workspace-root|git-pack|accepted-next) [A-Za-z0-9_-]+ [a-f0-9]{32} --server /u,
     );
     expect(sshArgv.at(-1)).toBe(destination);
     expect(sshArgv.join(" ")).not.toContain(workspace);
-    const receiverArgv = await readArgv(baseEnv.AUROTRONE_TEST_RECEIVER_ARGV);
+    const receiverArgv = await readArgv(baseEnv.MAX_TEST_RECEIVER_ARGV);
     expect(receiverArgv.at(-1)).toBe(receiverTarget);
     await expect(fs.access(path.join(home, destination))).rejects.toMatchObject({ code: "ENOENT" });
   },

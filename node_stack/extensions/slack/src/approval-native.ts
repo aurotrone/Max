@@ -1,13 +1,13 @@
-import { createApproverRestrictedNativeApprovalCapabilityAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityAsync } from "max/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
 import {
   createChannelNativeOriginTargetResolverAsync,
   createNativeApprovalForwardingFallbackSuppressorAsync,
-} from "aurotrone/plugin-sdk/approval-native-runtime";
-import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
-import { normalizeMessageChannel } from "aurotrone/plugin-sdk/routing";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/approval-native-runtime";
+import type { ChannelApprovalCapability } from "max/plugin-sdk/channel-contract";
+import { normalizeMessageChannel } from "max/plugin-sdk/routing";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { listSlackAccountIds } from "./accounts.js";
 import {
   getSlackApprovalApproversForTeam,

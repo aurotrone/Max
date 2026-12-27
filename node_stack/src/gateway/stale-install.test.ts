@@ -30,9 +30,9 @@ vi.mock("../update/gateway-trial.js", async (original) => ({
   observeLegacyTrialReadiness: trial.ready,
   schedulePluginMaintenance: trial.plugins,
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRootSync: () => fixture.root,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRootSync: () => fixture.root,
 }));
 vi.mock("../version.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../version.js")>()),
@@ -57,7 +57,7 @@ const settleObservation = () =>
   });
 
 async function writeManifest(): Promise<void> {
-  await fs.writeFile(path.join(fixture.root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(fixture.root, "package.json"), JSON.stringify({ name: "max" }));
 }
 
 async function countSyncFsCalls(run: () => unknown): Promise<Record<string, number>> {
@@ -121,7 +121,7 @@ async function registerRunHandoff(
 
 beforeEach(async () => {
   resetGatewayWorkAdmission();
-  fixture.root = directories.make("aurotrone-replaced-install-");
+  fixture.root = directories.make("max-replaced-install-");
   fixture.buildId = "build-before";
   trial.ready.mockReset().mockResolvedValue(undefined);
   trial.residentReady.mockReset().mockResolvedValue(undefined);
@@ -162,10 +162,10 @@ describe("launcher stop before readiness", () => {
       {
         env: {
           ...Object.fromEntries(
-            Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
+            Object.entries(process.env).filter(([key]) => !key.startsWith("MAX_")),
           ),
           NODE_OPTIONS: "",
-          AUROTRONE_LAUNCHER_IPC: "1",
+          MAX_LAUNCHER_IPC: "1",
         },
         stdio: ["ignore", "ignore", "pipe", "ipc"],
       },
@@ -177,7 +177,7 @@ describe("launcher stop before readiness", () => {
     const exited = once(child, "exit");
     try {
       expect((await once(child, "message"))[0]).toBe("waiting");
-      child.send({ type: "aurotrone.stop" });
+      child.send({ type: "max.stop" });
       expect(await exited, stderr).toEqual([null, "SIGTERM"]);
       expect(stderr).toMatch(
         /\[gateway\] startup phase: sessions\.materialize starting total=[\d.]+ms; stopped before ready; failing: startup-sidecars; open phases: gateway\.request-runtime > sessions\.materialize/,
@@ -330,9 +330,9 @@ describe("running installation replacement", () => {
 
   it("follows a replaced stable pnpm link after the running version directory is removed", async () => {
     const globalRoot = fixture.root;
-    const stableRoot = path.join(globalRoot, "node_modules", "aurotrone");
+    const stableRoot = path.join(globalRoot, "node_modules", "max");
     const packageRoot = (version: string) =>
-      path.join(globalRoot, `node_modules/.pnpm/aurotrone@${version}/node_modules/aurotrone`);
+      path.join(globalRoot, `node_modules/.pnpm/max@${version}/node_modules/max`);
     fixture.root = packageRoot("2026.9.4");
     await fs.mkdir(path.join(fixture.root, "dist"), { recursive: true });
     await fs.symlink(fixture.root, stableRoot, "junction");
@@ -357,7 +357,7 @@ describe("running installation replacement", () => {
   it("keeps the registered Gateway root authoritative across duplicate SDK module copies", async () => {
     const handoff = registerReplacement();
     await writeIdentity();
-    fixture.root = directories.make("aurotrone-copied-sdk-");
+    fixture.root = directories.make("max-copied-sdk-");
     vi.resetModules();
     const copiedModule = await import("./stale-install.js");
     await copiedModule.checkGatewayInstallationReplacement();
@@ -366,7 +366,7 @@ describe("running installation replacement", () => {
   });
 
   it("leaves a replaced installation to the update run that holds it", async () => {
-    vi.stubEnv("TMPDIR", directories.make("aurotrone-update-lease-"));
+    vi.stubEnv("TMPDIR", directories.make("max-update-lease-"));
     const [{ createManagedHandoffLeaseStore }, { resolveUpdateInstallRoot }] = await Promise.all([
       import("../infra/update-managed-service-handoff-lease.js"),
       import("../infra/update-install-root.js"),

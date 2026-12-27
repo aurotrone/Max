@@ -1,7 +1,7 @@
 import * as path from "node:path";
-import { extnameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { extnameFromAnyPath } from "@max/media-core/file-name";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { resolveTempPathParts } from "./nodes-media-utils.js";
 
 export {
@@ -28,7 +28,7 @@ export function parseScreenRecordPayload(value: unknown) {
 
 export function screenRecordTempPath(opts: { ext: string; tmpDir?: string; id?: string }) {
   const { tmpDir, id, ext } = resolveTempPathParts(opts);
-  return path.join(tmpDir, `aurotrone-screen-record-${id}${ext}`);
+  return path.join(tmpDir, `max-screen-record-${id}${ext}`);
 }
 
 export function screenSnapshotFormatForPath(filePath: string): "png" | "jpeg" | undefined {
@@ -41,5 +41,5 @@ export function screenSnapshotFormatForPath(filePath: string): "png" | "jpeg" | 
 
 export function screenSnapshotTempPath(opts: { ext: string; tmpDir?: string; id?: string }) {
   const { tmpDir, id, ext } = resolveTempPathParts(opts);
-  return path.join(tmpDir, `aurotrone-screen-snapshot-${id}${ext}`);
+  return path.join(tmpDir, `max-screen-snapshot-${id}${ext}`);
 }

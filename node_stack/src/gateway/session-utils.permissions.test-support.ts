@@ -18,8 +18,8 @@ const agentPermissionDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 export async function withAgentPermissionState<T>(fn: () => Promise<T>): Promise<T> {
-  agentPermissionStateDir ??= agentPermissionDirs.make("aurotrone-agent-permission-");
-  return withEnvAsync({ AUROTRONE_STATE_DIR: agentPermissionStateDir }, async () => {
+  agentPermissionStateDir ??= agentPermissionDirs.make("max-agent-permission-");
+  return withEnvAsync({ MAX_STATE_DIR: agentPermissionStateDir }, async () => {
     const current = execApprovalsStore.readExecApprovalsSnapshot();
     pristineAgentApprovals ??= current;
     expect(

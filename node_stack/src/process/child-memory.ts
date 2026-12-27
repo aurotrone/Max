@@ -90,7 +90,7 @@ type Watch = {
   limit: (observed: HostExecMemoryUsage, budget: HostExecMemoryBudget) => Promise<void>;
 };
 const owner = resolveGlobalSingleton(
-  Symbol.for("aurotrone.hostExecMemory"),
+  Symbol.for("max.hostExecMemory"),
   (): {
     budget?: HostExecMemoryBudget;
     watches: Set<Watch>;
@@ -593,7 +593,7 @@ export function watchHostExecMemory(
         if (owner.watches.has(watch) && !warned) {
           warned = true;
           params.onDiagnostic(
-            "\nWarning: Aurotrone could not read workload memory usage; shared memory protection is degraded. Check procfs and cgroup permissions.\n",
+            "\nWarning: Max could not read workload memory usage; shared memory protection is degraded. Check procfs and cgroup permissions.\n",
           );
         }
       } finally {

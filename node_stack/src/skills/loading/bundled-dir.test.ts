@@ -11,24 +11,24 @@ describe("resolveBundledSkillsDir", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["AUROTRONE_BUNDLED_SKILLS_DIR"]);
+    envSnapshot = captureEnv(["MAX_BUNDLED_SKILLS_DIR"]);
   });
 
   afterEach(() => {
     envSnapshot.restore();
   });
 
-  it("returns AUROTRONE_BUNDLED_SKILLS_DIR override when set", async () => {
-    const overrideDir = path.join(os.tmpdir(), "aurotrone-bundled-override");
-    process.env.AUROTRONE_BUNDLED_SKILLS_DIR = ` ${overrideDir} `;
+  it("returns MAX_BUNDLED_SKILLS_DIR override when set", async () => {
+    const overrideDir = path.join(os.tmpdir(), "max-bundled-override");
+    process.env.MAX_BUNDLED_SKILLS_DIR = ` ${overrideDir} `;
     expect(resolveBundledSkillsDir()).toBe(overrideDir);
   });
 
   it("resolves bundled skills under a flattened dist layout", async () => {
-    delete process.env.AUROTRONE_BUNDLED_SKILLS_DIR;
+    delete process.env.MAX_BUNDLED_SKILLS_DIR;
 
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bundled-"));
-    await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-bundled-"));
+    await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
 
     await writeSkill({
       dir: path.join(root, "skills", "peekaboo"),

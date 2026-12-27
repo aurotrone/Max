@@ -14,12 +14,12 @@ import { acquireGatewayOwnerLease } from "../../infra/gateway-owner-lease.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { prepareGatewayRestartIntentConsumption } from "../../infra/restart-intent.js";
 import * as processAncestry from "../../infra/restart-stale-pids.js";
-import * as openAuroTmp from "../../infra/tmp-aurotrone-dir.js";
+import * as openAuroTmp from "../../infra/tmp-max-dir.js";
 import { getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import * as processIdentity from "../../shared/pid-alive.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { captureEnv } from "../../test-utils/env.js";
 import { createCommandResult as commandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -71,7 +71,7 @@ function createServingOwnerFixture() {
       mockProcessPlatform(hostPlatform);
       try {
         coordinator = acquireGatewayStateOwner({
-          databasePath: resolveAurotroneStateSqlitePath(env),
+          databasePath: resolveMaxStateSqlitePath(env),
           payload: {
             pid: process.pid,
             processNamespace: gatewayNamespace.readGatewayLockProcessNamespace(),
@@ -86,7 +86,7 @@ function createServingOwnerFixture() {
           mode: "supervised",
           supervisor: {
             kind,
-            name: kind === "systemd" ? "aurotrone-gateway.service" : "ai.aurotrone.gateway",
+            name: kind === "systemd" ? "max-gateway.service" : "ai.max.gateway",
           },
         });
         await lease.ready;
@@ -108,9 +108,9 @@ function createServingOwnerFixture() {
 
 export async function createServiceActivationFixture() {
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-activation-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-update-activation-")),
   );
-  vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
+  vi.spyOn(openAuroTmp, "resolvePreferredMaxTmpDir").mockReturnValue(root);
   const inspectHostAncestry = processAncestry.inspectSelfAndAncestorPidsSync;
   vi.spyOn(processAncestry, "inspectSelfAndAncestorPidsSync").mockImplementation((...args) =>
     withHostPlatform(() => inspectHostAncestry(...args)),
@@ -130,20 +130,20 @@ export async function createServiceActivationFixture() {
     "XDG_RUNTIME_DIR",
     "DBUS_SESSION_BUS_ADDRESS",
     "SUDO_USER",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_GATEWAY_PORT",
-    "AUROTRONE_SERVICE_MARKER",
-    "AUROTRONE_SERVICE_KIND",
-    "AUROTRONE_SUPERVISOR_MODE",
-    "AUROTRONE_SYSTEMD_UNIT",
-    "AUROTRONE_LAUNCHD_LABEL",
-    "AUROTRONE_UPDATE_IN_PROGRESS",
-    "AUROTRONE_UPDATE_RUN_HANDOFF",
-    "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
-    "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_PROFILE",
+    "MAX_GATEWAY_PORT",
+    "MAX_SERVICE_MARKER",
+    "MAX_SERVICE_KIND",
+    "MAX_SUPERVISOR_MODE",
+    "MAX_SYSTEMD_UNIT",
+    "MAX_LAUNCHD_LABEL",
+    "MAX_UPDATE_IN_PROGRESS",
+    "MAX_UPDATE_RUN_HANDOFF",
+    "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
+    "MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
   ];
   const envSnapshot = captureEnv(keys);
   for (const key of keys) {
@@ -152,14 +152,14 @@ export async function createServiceActivationFixture() {
   process.env.HOME = root;
   process.env.XDG_RUNTIME_DIR = path.join(root, ".runtime");
   process.env.DBUS_SESSION_BUS_ADDRESS = `unix:path=${process.env.XDG_RUNTIME_DIR}/bus`;
-  const unitPath = path.join(root, ".config/systemd/user/aurotrone-gateway.service");
+  const unitPath = path.join(root, ".config/systemd/user/max-gateway.service");
   await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o755 });
-  await fs.writeFile(unitPath, "[Service]\nExecStart=/fixture/aurotrone gateway\n", { mode: 0o600 });
-  const configPath = path.join(root, ".aurotrone", "aurotrone.json");
+  await fs.writeFile(unitPath, "[Service]\nExecStart=/fixture/max gateway\n", { mode: 0o600 });
+  const configPath = path.join(root, ".max", "max.json");
   await fs.mkdir(path.dirname(configPath), { mode: 0o700 });
   await fs.mkdir(path.join(root, "dist"));
   await writeFixtureJson(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: VERSION,
     type: "module",
   });
@@ -264,7 +264,7 @@ export function registerRecoveryTests(
         return {
           port,
           status: ready ? "busy" : "free",
-          listeners: ready ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
+          listeners: ready ? [{ pid: 4242, command: "max-gateway" }] : [],
           hints: [],
         };
       });
@@ -394,7 +394,7 @@ export function registerRecoveryTests(
       });
       expect(before.stopped).toBe(true);
       await writeRecoveryConfig(configPath, "9999.1.1");
-      process.env.AUROTRONE_GATEWAY_PORT = "19999";
+      process.env.MAX_GATEWAY_PORT = "19999";
       const command = await mocks.command(process.env);
       if (!command) {
         throw new Error("missing fixture command");
@@ -402,7 +402,7 @@ export function registerRecoveryTests(
       const foreign = path.join(root, "foreign");
       await fs.mkdir(path.join(foreign, "dist"), { recursive: true });
       await writeFixtureJson(path.join(foreign, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: VERSION,
       });
       await fs.writeFile(path.join(foreign, "dist", "index.js"), "export {};\n");
@@ -417,16 +417,16 @@ export function registerRecoveryTests(
         ],
         environment: {
           HOME: root,
-          AUROTRONE_PROFILE: "default",
-          AUROTRONE_STATE_DIR: path.dirname(configPath),
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
+          MAX_PROFILE: "default",
+          MAX_STATE_DIR: path.dirname(configPath),
+          MAX_CONFIG_PATH: configPath,
+          MAX_SYSTEMD_UNIT: "max-gateway.service",
           ...(change === "profile"
             ? {
-                AUROTRONE_PROFILE: "second",
-                AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-second.service",
-                AUROTRONE_STATE_DIR: path.join(root, ".aurotrone-second"),
-                AUROTRONE_CONFIG_PATH: path.join(root, ".aurotrone-second", "aurotrone.json"),
+                MAX_PROFILE: "second",
+                MAX_SYSTEMD_UNIT: "max-gateway-second.service",
+                MAX_STATE_DIR: path.join(root, ".max-second"),
+                MAX_CONFIG_PATH: path.join(root, ".max-second", "max.json"),
               }
             : {}),
         },

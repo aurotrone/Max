@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { bindResponsesInputMessage, responsesRequestLifecycle } from "@aurotrone/ai/internal/openai";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { bindResponsesInputMessage, responsesRequestLifecycle } from "@max/ai/internal/openai";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { hasRuntimeContextMarker } from "../../../llm/types.js";
 import {
   acceptProviderReviewAcknowledgment,
@@ -52,7 +52,7 @@ export function wrapStreamFnWithProviderReviewContinuation(params: {
         runId: params.runId,
         provider: model.provider,
         model: model.id,
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         api: model.api,
         assertCurrent,
       });

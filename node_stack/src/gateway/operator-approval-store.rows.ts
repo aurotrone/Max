@@ -1,10 +1,10 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { validateApprovalPresentation } from "../../packages/gateway-protocol/src/approval-result-validators.js";
 import { isWellFormedApprovalId } from "../../packages/gateway-protocol/src/schema/approval-id.js";
 import type { ApprovalPresentation } from "../../packages/gateway-protocol/src/schema/approvals.js";
 import { buildApprovalResolutionRef } from "../infra/approval-resolution-ref.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 import type {
   NewOperatorApproval,
   OperatorApprovalDecision,
@@ -50,7 +50,7 @@ export function parseOperatorApprovalKind(value: string): OperatorApprovalKind |
   return value === "exec" || value === "plugin" || value === "system-agent" ? value : null;
 }
 
-export const OPERATOR_APPROVAL_EXECUTION_IDENTITY_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(
+export const OPERATOR_APPROVAL_EXECUTION_IDENTITY_SCHEMA_SQL = getMaxStateFeatureSchemaSql(
   "operator_approval_execution_identities",
 );
 

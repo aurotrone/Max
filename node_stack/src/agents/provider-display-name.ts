@@ -1,13 +1,13 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCurrentPluginMetadataSnapshotRuntime } from "../plugins/plugin-metadata-snapshot.runtime.js";
 import type { PluginMetadataSnapshotOwnerMaps } from "../plugins/plugin-metadata-snapshot.types.js";
 import bundledProviderNames from "../shared/provider-names.generated.js";
 
 export type ProviderDisplayNameSources = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   owners?: Pick<PluginMetadataSnapshotOwnerMaps, "providerNames">;
   fallbackName?: string;
 };

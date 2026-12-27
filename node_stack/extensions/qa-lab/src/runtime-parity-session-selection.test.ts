@@ -38,7 +38,7 @@ function captureSessionAfterPendingResults(
   sessionKey: string,
   waitMs: number,
   poll?: () => Promise<void>,
-  runtime: "aurotrone" | "codex" = "codex",
+  runtime: "max" | "codex" = "codex",
 ) {
   return captureRuntimeParityCell({
     runtime,
@@ -117,7 +117,7 @@ describe("runtime parity session selection", () => {
     expect(cell.toolCalls[0]).not.toHaveProperty("errorClass");
   });
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "keeps a permanently missing %s result red after the settle bound",
     async (runtime) => {
       vi.useFakeTimers();

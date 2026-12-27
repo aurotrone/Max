@@ -1,4 +1,4 @@
-import { normalizeProviderIdForAuth } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderIdForAuth } from "@max/model-catalog-core/provider-id";
 
 export function createOAuthRefreshAuthority(
   externalCliProfiles: readonly { profileId: string }[],

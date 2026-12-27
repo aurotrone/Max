@@ -44,7 +44,7 @@ function open(language: string, preference?: string, blockedStorage = false) {
   const { document, localStorage } = dom.window;
   Object.defineProperty(document, "hidden", { value: false });
   if (preference !== undefined) {
-    localStorage.setItem("aurotrone.i18n.locale", preference);
+    localStorage.setItem("max.i18n.locale", preference);
   }
   Object.defineProperty(dom.window.navigator, "language", { value: language });
   if (blockedStorage) {
@@ -75,12 +75,12 @@ describe("public reader language", () => {
       const { document, find, localStorage } = open(language!, preference, blocked!);
       expect(document.documentElement).toMatchObject({ lang: locale, dir: direction });
       expect(find("[data-public-latest]")?.getAttribute("aria-label")).toContain(latest);
-      expect(localStorage.getItem("aurotrone.i18n.locale")).toBe(preference ?? null);
+      expect(localStorage.getItem("max.i18n.locale")).toBe(preference ?? null);
     },
   );
   it("retains localized chrome and copy controls across refresh and revocation", async () => {
     const { document, fetch, find } = open("fr-FR");
-    expect(document.title).toBe("Original title · Aurotrone");
+    expect(document.title).toBe("Original title · Max");
     expect(find(".reader-badge")?.textContent).toBe("Session publique");
     expect(find(".content")?.textContent).toBe("Question\n");
     expect(find(".content")?.getAttribute("dir")).toBe("auto");
@@ -94,7 +94,7 @@ describe("public reader language", () => {
     fetch.mockImplementation(async () => new Response(render(true), { status: 404 }));
     find("[data-public-refresh-now]")!.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(document.title).toBe("Conversation indisponible · Aurotrone");
+    expect(document.title).toBe("Conversation indisponible · Max");
     expect(find(".transcript")).toBeNull();
   });
   it("keeps catalog strings inert inside the CSP-bound inline script and DOM", () => {

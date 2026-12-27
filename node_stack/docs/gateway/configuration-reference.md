@@ -1,5 +1,5 @@
 ---
-summary: "Gateway config reference for core Aurotrone keys, defaults, and links to dedicated subsystem references"
+summary: "Gateway config reference for core Max keys, defaults, and links to dedicated subsystem references"
 title: "Configuration reference"
 read_when:
   - You need exact field-level config semantics or defaults
@@ -7,13 +7,13 @@ read_when:
 doc-schema-version: 1
 ---
 
-Field-level reference for `~/.aurotrone/aurotrone.json`: keys, defaults, and links to deeper subsystem pages. For task-oriented setup guidance, see [Configuration](/gateway/configuration). Channel- and plugin-owned command catalogs and deep memory knobs live on their own pages, not here.
+Field-level reference for `~/.max/Max.json`: keys, defaults, and links to deeper subsystem pages. For task-oriented setup guidance, see [Configuration](/gateway/configuration). Channel- and plugin-owned command catalogs and deep memory knobs live on their own pages, not here.
 
-Config format is **JSON5** (comments + trailing commas allowed). All fields are optional; Aurotrone uses safe defaults when omitted.
+Config format is **JSON5** (comments + trailing commas allowed). All fields are optional; Max uses safe defaults when omitted.
 
 Code truth beats this page:
 
-- `aurotrone config schema` prints the live JSON Schema used for validation and Control UI, with bundled/plugin/channel metadata merged in.
+- `max config schema` prints the live JSON Schema used for validation and Control UI, with bundled/plugin/channel metadata merged in.
 - Agents should call the `gateway` tool action `config.schema.lookup` for one exact path-scoped schema node before editing config.
 - `pnpm config:docs:check` / `pnpm config:docs:gen` validate this doc's baseline hash against the current schema surface.
 
@@ -63,11 +63,11 @@ See [Configuration - agents](/gateway/config-agents) for:
 - `session.*` (session lifecycle, compaction, pruning)
 - `messages.*` (message delivery, TTS, markdown rendering)
 - `talk.*` (Talk mode)
-  - `talk.consultThinkingLevel`: thinking level override for the full Aurotrone agent run behind Control UI Talk realtime consults
+  - `talk.consultThinkingLevel`: thinking level override for the full Max agent run behind Control UI Talk realtime consults
   - `talk.consultFastMode`: one-shot fast-mode override for Control UI Talk realtime consults
   - `talk.speechLocale`: optional BCP 47 locale id for Talk speech recognition on Android, iOS, and macOS, and for iOS system-voice fallback
   - `talk.silenceTimeoutMs`: when unset, Talk keeps the platform default pause window before sending the transcript (`700 ms on macOS and Android, 900 ms on iOS`)
-  - `talk.realtime.consultRouting`: Gateway relay fallback for finalized realtime Talk transcripts that skip `aurotrone_agent_consult`
+  - `talk.realtime.consultRouting`: Gateway relay fallback for finalized realtime Talk transcripts that skip `max_agent_consult`
 
 ## `worktreeRoot`
 
@@ -82,7 +82,7 @@ provider / base-URL setup live in
 `agents.entries.<id>.tools.github.allowInSandbox` is an optional boolean,
 defaulting to `false`. Set it on an agent's managed GitHub identity to expose
 that identity to the agent's own Docker or Podman sandbox, including a
-role-required sandbox. The profile is mounted read-only at `/aurotrone/github`;
+role-required sandbox. The profile is mounted read-only at `/max/github`;
 effective shared scope refuses injection. This setting is not accepted under
 global `tools.github`, and security audit warns for every opted-in agent.
 See [GitHub identity](/gateway/config-tools/github-identity#sandbox-opt-in) for
@@ -122,7 +122,7 @@ Moved to [Configuration — browser, UI, and desktop](/gateway/config-browser-ui
 
 ## Gateway
 
-Moved to [Configuration — gateway](/gateway/config-gateway). Sections: [Aurotrone ID protocol](/gateway/config-gateway#aurotrone-id-protocol), OpenAI-compatible endpoints, Multi-instance isolation, `gateway.tls`, `gateway.reload`, [`gateway.resources.profile`](/gateway/config-gateway#gateway.resources.profile) (`auto` | `standard` | `lean`).
+Moved to [Configuration — gateway](/gateway/config-gateway). Sections: [Max ID protocol](/gateway/config-gateway#max-id-protocol), OpenAI-compatible endpoints, Multi-instance isolation, `gateway.tls`, `gateway.reload`, [`gateway.resources.profile`](/gateway/config-gateway#gateway.resources.profile) (`auto` | `standard` | `lean`).
 
 <a id="gateway-field-details"></a>
 <a id="openai-compatible-endpoints"></a>
@@ -237,7 +237,7 @@ Moved to [Configuration — environment, secrets, and includes](/gateway/config-
 - [Configuration examples](/gateway/configuration-examples)
 - [Doctor](/gateway/doctor)
 - [Cloud Workers](/gateway/cloud-workers) — the feature these worker settings configure
-- [`aurotrone configure`](/cli/configure) — interactive prompts that edit these settings without hand-editing the file
+- [`max configure`](/cli/configure) — interactive prompts that edit these settings without hand-editing the file
 
 ### Publication reader opt-in
 

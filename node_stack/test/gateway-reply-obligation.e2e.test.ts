@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { json } from "node:stream/consumers";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { isInternalRuntimeContextCarrierText } from "../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
@@ -14,15 +14,15 @@ import { connectProofClient, respondJson } from "./helpers/gateway-integration-f
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const REQUIRED_REQUEST = "REQUIRED_EMPTY_CONTROL";
 const REQUIRED_RECOVERED = "REQUIRED_RECOVERED";
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let fixture: Awaited<ReturnType<typeof startFixture>> | undefined;
 
 function createScenario() {
@@ -61,15 +61,15 @@ it(
     const activeFixture = await startFixture(scenario);
     fixture = activeFixture;
     const profile = "reply-obligation-" + randomUUID();
-    const gateway = await createAurotroneTestInstance({
+    const gateway = await createMaxTestInstance({
       name: profile,
       entrypoint: ["scripts/run-node.mjs", "--profile", profile],
       config: createConfig(activeFixture.url),
       env: {
-        AUROTRONE_PROFILE: profile,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_AGENT_RUNTIME: undefined,
+        MAX_PROFILE: profile,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_AGENT_RUNTIME: undefined,
       },
       signal,
     });
@@ -238,7 +238,7 @@ function modelReplyTexts(messages: unknown[]): string[] {
   });
 }
 
-function createConfig(url: string): AurotroneConfig {
+function createConfig(url: string): MaxConfig {
   const config = createOpenAiResponsesModelConfig({
     baseUrl: url,
     providerId: "reply-obligation",

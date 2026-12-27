@@ -1,6 +1,6 @@
 import type { MessagePort } from "node:worker_threads";
-import type { RetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
-import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
+import type { RetainedOperation } from "@max/worker-runtime/lifecycle";
+import type { MaxStateWorkerErrorPayload } from "../state/max-state-worker-error.js";
 import type { DatabaseFileIdentity } from "./sqlite-worker-identity.js";
 
 export type SqliteSnapshotStagingDirectory = {
@@ -38,7 +38,7 @@ export type SqliteSnapshotStagingReply =
   | { type: "prepared"; directory: string; location: string }
   | {
       type: "failed";
-      error: AurotroneStateWorkerErrorPayload;
+      error: MaxStateWorkerErrorPayload;
       cleanupFailure?: true;
       directory?: string;
     };

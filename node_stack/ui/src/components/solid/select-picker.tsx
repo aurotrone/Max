@@ -3,7 +3,7 @@ import "../select-picker.ts";
 
 export function Picker(params: Omit<PickerParams<PickerOption>, "className"> & { class?: string }) {
   return (
-    <aurotrone-select-picker
+    <max-select-picker
       class={[
         "settings-select picker-select",
         params.class,

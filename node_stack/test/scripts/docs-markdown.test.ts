@@ -215,7 +215,7 @@ describe("docs Markdown rendering", () => {
     const literal = '<script>const example = `<Card href="/hidden" />`;</script>';
     const { document, html } = render(`${prefix}${literal}\n\n[Visible](/visible)`);
     expect(html).toContain(literal);
-    expect(html).not.toContain("AUROTRONE_DOCS_MARKER");
+    expect(html).not.toContain("MAX_DOCS_MARKER");
     expect(document.links).toEqual(["/visible"]);
   });
 });

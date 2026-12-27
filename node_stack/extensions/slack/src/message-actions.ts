@@ -1,13 +1,13 @@
-import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
-import type { ChannelMessageActionName } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { extractToolSend, type ChannelToolSend } from "aurotrone/plugin-sdk/tool-send";
+import { createActionGate } from "max/plugin-sdk/channel-actions";
+import type { ChannelMessageActionName } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { extractToolSend, type ChannelToolSend } from "max/plugin-sdk/tool-send";
 import { inspectSlackAccount } from "./account-inspect.js";
 import { listSlackAccountIds } from "./accounts.js";
 import { normalizeSlackThreadTsCandidate, resolveSlackThreadTsValue } from "./thread-ts.js";
 
 export function listSlackMessageActions(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string | null,
 ): ChannelMessageActionName[] {
   const accounts = (

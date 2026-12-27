@@ -6,7 +6,7 @@ import {
   getModelProviderRequestRouteFacts,
 } from "../agents/provider-request-config.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
@@ -27,7 +27,7 @@ it.each([
   { name: "denied", plugins: { deny: ["qwen"] }, expected: undefined },
 ])("cold-resolves custom DashScope hooks with the owner $name", ({ plugins, expected }) => {
   const provider = "custom-dashscope";
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins,
     models: configForProviders({
       [provider]: {
@@ -38,7 +38,7 @@ it.each([
       },
     }).models,
   };
-  const env = { AUROTRONE_STATE_DIR: makePluginLoaderTempDir() };
+  const env = { MAX_STATE_DIR: makePluginLoaderTempDir() };
   const snapshot = loadPluginMetadataSnapshot({ config, env });
   setActivePluginRegistry(createEmptyPluginRegistry());
   const model = attachModelProviderRequestRouteFacts(

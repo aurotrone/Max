@@ -3,11 +3,11 @@ import { json } from "node:stream/consumers";
 import type {
   MemorySearchManager,
   MemorySyncParams,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { withServer } from "max/plugin-sdk/test-env";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
 import { closeCompatibleIndexManagers } from "./manager-compatible-index.test-support.js";
 import { isolateMemoryManagerTestConfig } from "./test-config-helpers.js";
@@ -18,7 +18,7 @@ export async function withEmbeddingHttpFixture(
     workspace: string;
     baseUrl: string;
     requests: string[][];
-    configure: (overrides: AurotroneConfig) => void;
+    configure: (overrides: MaxConfig) => void;
     open: () => Promise<{
       manager: MemorySearchManager;
       sync: (params: MemorySyncParams) => Promise<void>;
@@ -47,9 +47,9 @@ export async function withEmbeddingHttpFixture(
       });
     },
     async (origin) => {
-      await withAurotroneTestState({ prefix, layout: "state-only" }, async (state) => {
-        let cfg: AurotroneConfig;
-        const configure = (overrides: AurotroneConfig) => {
+      await withMaxTestState({ prefix, layout: "state-only" }, async (state) => {
+        let cfg: MaxConfig;
+        const configure = (overrides: MaxConfig) => {
           cfg = isolateMemoryManagerTestConfig({
             ...overrides,
             agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },

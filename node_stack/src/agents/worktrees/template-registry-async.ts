@@ -9,18 +9,18 @@ import { LruCache } from "../../infra/lru-cache.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { AurotroneStateReadCommand } from "../../state/aurotrone-state-read.types.js";
+import type { MaxStateReadCommand } from "../../state/max-state-read.types.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerOperations } from "../../state/aurotrone-state-worker-contract.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerOperations } from "../../state/max-state-worker-contract.js";
 import { readWorktreeRegistryCommand } from "./registry-read.js";
 import type { WorktreeTemplateRecord } from "./template-registry.js";
 import type { WorktreeWorkerAuthority } from "./types.js";
 
 type TemplateOperation = Extract<
-  keyof AurotroneStateWorkerOperations,
+  keyof MaxStateWorkerOperations,
   `worktrees.templates.${string}`
 >;
 
@@ -45,19 +45,19 @@ async function prepareTemplateSource(
 
 async function runTemplateCommand<Key extends TemplateOperation>(
   env: NodeJS.ProcessEnv,
-  command: { type: Key; input: AurotroneStateWorkerOperations[Key]["input"] },
+  command: { type: Key; input: MaxStateWorkerOperations[Key]["input"] },
   commitGuard?: () => void,
   workerAuthority?: WorktreeWorkerAuthority,
-): Promise<AurotroneStateWorkerOperations[Key]["output"]> {
-  const context = captureAurotroneStateWorkerContext({ env });
+): Promise<MaxStateWorkerOperations[Key]["output"]> {
+  const context = captureMaxStateWorkerContext({ env });
   const source = await prepareTemplateSource(commitGuard, workerAuthority);
   await using _ = { [Symbol.asyncDispose]: async () => source.release?.() };
   let settled: Promise<SqliteWorkerOperationSettlement> | undefined;
-  let outcome: { value: AurotroneStateWorkerOperations[Key]["output"] } | { error: unknown };
+  let outcome: { value: MaxStateWorkerOperations[Key]["output"] } | { error: unknown };
   try {
-    const { runAurotroneStateWorkerOperation } =
-      await import("../../state/aurotrone-state-worker-store.js");
-    const result = await runAurotroneStateWorkerOperation(
+    const { runMaxStateWorkerOperation } =
+      await import("../../state/max-state-worker-store.js");
+    const result = await runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -112,7 +112,7 @@ async function runTemplateCommand<Key extends TemplateOperation>(
 }
 
 async function runTemplateReadCommand<
-  Command extends Extract<AurotroneStateReadCommand, { type: `worktrees.templates.${string}` }>,
+  Command extends Extract<MaxStateReadCommand, { type: `worktrees.templates.${string}` }>,
 >(
   env: NodeJS.ProcessEnv,
   command: (
@@ -121,7 +121,7 @@ async function runTemplateReadCommand<
   commitGuard?: () => void,
   workerAuthority?: WorktreeWorkerAuthority,
 ) {
-  const context = captureAurotroneStateReadWorkerContext({ env });
+  const context = captureMaxStateReadWorkerContext({ env });
   const source = await prepareTemplateSource(commitGuard, workerAuthority);
   await using _ = { [Symbol.asyncDispose]: async () => source.release?.() };
   source.assertCurrent();
@@ -282,9 +282,9 @@ export async function markTemplateReadyAsync(
   id: string,
   now: number,
   commitGuard: () => void,
-  publication?: AurotroneStateWorkerOperations["worktrees.templates.ready"]["input"]["publication"],
+  publication?: MaxStateWorkerOperations["worktrees.templates.ready"]["input"]["publication"],
   workerAuthority?: WorktreeWorkerAuthority,
-  advance?: AurotroneStateWorkerOperations["worktrees.templates.ready"]["input"]["advance"],
+  advance?: MaxStateWorkerOperations["worktrees.templates.ready"]["input"]["advance"],
 ): Promise<boolean> {
   const ready = await runTemplateCommand(
     env,
@@ -318,7 +318,7 @@ export async function deleteTemplateAsync(
 
 export async function retainTemplateReaderAsync(
   env: NodeJS.ProcessEnv,
-  input: AurotroneStateWorkerOperations["worktrees.templates.retainReader"]["input"],
+  input: MaxStateWorkerOperations["worktrees.templates.retainReader"]["input"],
   commitGuard: () => void,
   workerAuthority?: WorktreeWorkerAuthority,
 ): Promise<WorktreeTemplateRecord | undefined> {

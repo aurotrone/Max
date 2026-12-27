@@ -435,7 +435,7 @@ describe("tool matcher scoping", () => {
         { toolName: "spawn_agent", params: {} },
         { toolName: "spawn_agent" },
       ),
-    ).rejects.toThrow("tool hook matcher entries must use canonical Aurotrone tool ids");
+    ).rejects.toThrow("tool hook matcher entries must use canonical Max tool ids");
     expect(handler).not.toHaveBeenCalled();
   });
 });

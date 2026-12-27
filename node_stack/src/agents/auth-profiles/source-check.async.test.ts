@@ -5,14 +5,14 @@ import { loadSessionEntryForAdmission } from "../../config/sessions/session-acce
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState as State,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState as State,
+} from "../../test-utils/max-test-state.js";
 import {
   noteCommittedSharedAuthStoreOwnership,
   SHARED_AUTH_STORE_STATE_KEY,
@@ -27,7 +27,7 @@ import * as readers from "./sqlite-read.js";
 import { resolveAuthProfileDatabasePath } from "./sqlite.js";
 
 async function prepareSourceCohort(state: State) {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   const sessionKey = "agent:main:auth-source";
   writeSessionEntry(database, sessionKey, { sessionId: "auth-source", updatedAt: 1 });
   const { databaseClaim } = await loadSessionEntryForAdmission({
@@ -74,7 +74,7 @@ async function expectSource(
 function withState(
   run: (state: State, database: (name: string, sql?: string) => string) => Promise<void>,
 ) {
-  return withAurotroneTestState({ label: "auth-source" }, async (state) => {
+  return withMaxTestState({ label: "auth-source" }, async (state) => {
     try {
       await run(state, (name, sql) => {
         const dir = state.agentDir(name);
@@ -187,7 +187,7 @@ it("rejects cohort path, agent owner, and state root mismatches", () =>
     for (const changed of [
       { path: `${database.path}.other` },
       { agentId: "other" },
-      { env: { ...reader.database.env, AUROTRONE_STATE_DIR: state.path("another-state-root") } },
+      { env: { ...reader.database.env, MAX_STATE_DIR: state.path("another-state-root") } },
     ]) {
       const mismatched = { ...reader, database: { ...reader.database, ...changed } };
       expect(await hasSource(state.agentDir(), { agentId: "main", reader: mismatched })).toBe(true);
@@ -226,7 +226,7 @@ it("keeps the captured shared root after a local read yields", () =>
   withState(async (state) => {
     writeConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, { location: "state-db" });
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, state.env);
-    const shared = openAurotroneStateDatabase();
+    const shared = openMaxStateDatabase();
     writeAuthProfileJsonCell(shared.db, "store", "shared-state", { version: 1, profiles: {} });
     expect(await hasLocalAuthProfileStoreSourceAsync(state.agentDir("absent"))).toBe(false);
     const original = readers.prepareAgentAuthProfileRowsRead;
@@ -236,7 +236,7 @@ it("keeps the captured shared root after a local read yields", () =>
         ...reader,
         read: async () => {
           const rows = await reader.read();
-          vi.stubEnv("AUROTRONE_STATE_DIR", state.path("replacement-root"));
+          vi.stubEnv("MAX_STATE_DIR", state.path("replacement-root"));
           return rows;
         },
       };

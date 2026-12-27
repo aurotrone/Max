@@ -1,10 +1,10 @@
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { WorkspaceMigrationSessionScope } from "../config/sessions/workspace-migration-inspection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { pathMayExistSync } from "../infra/path-existence.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -25,7 +25,7 @@ type InspectWorkspaceSessions = (
 ) => Promise<PersistedSandboxSession[]>;
 
 export async function listWorkspaceStateDirs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   homedir: () => string;
   stateDir: string;
@@ -130,7 +130,7 @@ export async function listWorkspaceStateDirs(params: {
 }
 
 export async function assertConfiguredWorkspaceStateReady(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   operation?: "doctor";
   blockedByStepId?: string;

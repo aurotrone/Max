@@ -19,16 +19,16 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
-import type { LegacyAurotroneIdMemberRoleImport } from "./aurotrone-id/member-source-role-import.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
+import type { LegacyMaxIdMemberRoleImport } from "./max-id/member-source-role-import.js";
 import type {
   CronStandingGrantMintSpec,
   CronStandingGrantLookupInput,
@@ -42,10 +42,10 @@ import { operatorStandingGrantPublication } from "./operator-approval-store.publ
 const STANDING_GRANT_TABLE = "operator_approval_standing_grants";
 const STANDING_GRANT_GENERATION_TABLE = "operator_approval_standing_grant_generations";
 
-const STANDING_GRANT_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(STANDING_GRANT_TABLE);
+const STANDING_GRANT_SCHEMA_SQL = getMaxStateFeatureSchemaSql(STANDING_GRANT_TABLE);
 
 type StandingGrantDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   | "operator_approval_standing_grants"
   | "operator_approval_standing_grant_generations"
   | "operator_approvals"
@@ -94,7 +94,7 @@ export function migrateCronMemberSourceRoleStandingGrantReferences(
   previous: CronStoredJob,
   next: CronStoredJob,
   generation: number,
-  input: LegacyAurotroneIdMemberRoleImport,
+  input: LegacyMaxIdMemberRoleImport,
 ): void {
   if (
     previous === next ||
@@ -147,7 +147,7 @@ function migrateCronStandingGrantReferences(
 }
 
 export function mintCronStandingGrantLocked(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: CronStandingGrantMintSpec & {
     approvalId: string;
     nowMs: number;
@@ -410,10 +410,10 @@ export function lookupCronStandingGrantInDatabase(
 export function consumeCronStandingGrantInDatabase(
   params: CronStandingGrantLookupInput & {
     recordUse: boolean;
-    databaseOptions?: AurotroneStateDatabaseOptions;
+    databaseOptions?: MaxStateDatabaseOptions;
   },
 ): ConsumeCronStandingGrantResult {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => lookupCronStandingGrantInDatabase(db, params, params.recordUse),
     params.databaseOptions,
   );
@@ -452,9 +452,9 @@ export function revokeCronStandingGrantInDatabase(params: {
   grantId: string;
   revokedBy: string;
   nowMs?: number;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): RevokeCronStandingGrantResult {
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     if (!tableExists(database.db, STANDING_GRANT_TABLE)) {
       return { outcome: "not-found" };
     }

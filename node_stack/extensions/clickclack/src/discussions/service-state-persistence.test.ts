@@ -1,24 +1,24 @@
 import "./service-http-mock.test-support.js";
 import "./session-authority.test-support.js";
 import assert from "node:assert/strict";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
   PluginStateCompareIntent,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   importPluginStateEntriesForDoctorForTests,
-  openAurotroneStateDatabase,
+  openMaxStateDatabase,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getClickClackDiscussionBindingStore,
@@ -39,7 +39,7 @@ import { ClickClackDiscussionService } from "./service.js";
 const sessionKey = "agent:main:persistence";
 describe("ClickClack discussion state persistence", () => {
   it("persists legacy title capability through create, sibling backfill and PATCH", async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const f = generationFixture();
     const service = f.service;
@@ -127,7 +127,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     paused.forEach(({ release }) => release());
     await Promise.allSettled(paused.flatMap(({ tasks }) => tasks));
     await Promise.all(services.splice(0).map((service) => service.cleanup()));
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -236,7 +236,7 @@ function generationFixture(
 ) {
   const env = options.env ?? {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("clickclack-generations-"),
+    MAX_STATE_DIR: tempDirs.make("clickclack-generations-"),
   };
   const f = createHarness(
     { label: "Title" },
@@ -382,7 +382,7 @@ it("denies synchronous session targets while a binding write is pending or has u
   expect(target()?.expectedSessionId).toBe(binding.sessionId);
 
   const native = f.runtime.state.openSyncKeyedStore<ClickClackDiscussionBinding>(bindingOptions);
-  const database = openAurotroneStateDatabase({ env: f.env });
+  const database = openMaxStateDatabase({ env: f.env });
   const exec = database.db.exec.bind(database.db);
   let injected = false;
   const failCommitReply = vi.spyOn(database.db, "exec").mockImplementation((sql) => {
@@ -417,7 +417,7 @@ it("rejects stale discussion indexes after native binding replacement and remova
     const previous = { ...initialBinding, channelId: `chn_previous_${mutation}` };
     const successor =
       mutation === "external-ref"
-        ? { ...previous, externalRef: "aurotrone:replacement" }
+        ? { ...previous, externalRef: "max:replacement" }
         : { ...initialBinding, channelId: `chn_successor_${mutation}` };
     await bindings.setIfCurrent(key, undefined, previous);
     const routeInput = { runtime: f.runtime, ...previous };
@@ -579,7 +579,7 @@ describe("ClickClack pending generation persistence", () => {
       pending: { externalRef: originalRef },
     });
     await f.service.cleanup();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const recovered = generationFixture({ env: f.env });
     await expect(

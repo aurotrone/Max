@@ -29,11 +29,11 @@ beforeEach(() => {
 it.each([false, true])(
   "previews unresolved runtime and source findings before consent (approved=%s)",
   async (approved) => {
-    const root = tempDirs.make("aurotrone-doctor-preview-");
+    const root = tempDirs.make("max-doctor-preview-");
     for (const directory of [".git", "src", "extensions", "dist"]) {
       await fs.mkdir(path.join(root, directory));
     }
-    await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
     const entrypoint = path.join(root, "dist", "index.js");
     await fs.writeFile(entrypoint, "export {};\n");
     const node = "/home/test/.nvm/versions/node/v24.16.0/bin/node";
@@ -74,9 +74,9 @@ it.each([false, true])(
       expect(preview).toContain("Shutdown budget (ExitTimeOut): 20 -> 330");
       expect(preview).toContain("No supported system Node is available");
       expect(preview).toContain("retains a source-checkout entrypoint");
-      expect(preview).toContain("`aurotrone --profile preview-proof gateway install --force`");
+      expect(preview).toContain("`max --profile preview-proof gateway install --force`");
       expect(mocks.note).toHaveBeenCalledWith(
-        expect.stringContaining("`aurotrone --profile preview-proof gateway install --force`"),
+        expect.stringContaining("`max --profile preview-proof gateway install --force`"),
         "Gateway service config",
       );
       expect(message).not.toContain("recommended defaults");
@@ -85,9 +85,9 @@ it.each([false, true])(
     const onFinding = vi.fn();
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_PROFILE: "preview-proof",
-        AUROTRONE_CONTAINER_HINT: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_PROFILE: "preview-proof",
+        MAX_CONTAINER_HINT: undefined,
       },
       async () => {
         await maybeRepairGatewayServiceConfig({ gateway: {} }, "local", makeDoctorIo(), prompter, {
@@ -126,7 +126,7 @@ it.each([false, true])(
 
 it("previews a supported system runtime instead of claiming the runtime warning will remain", async () => {
   const command = {
-    programArguments: ["/home/test/.nvm/bin/node", "/synthetic/aurotrone/dist/index.js", "gateway"],
+    programArguments: ["/home/test/.nvm/bin/node", "/synthetic/max/dist/index.js", "gateway"],
     environment: {},
   };
   mocks.readCommand.mockResolvedValue(command);
@@ -149,7 +149,7 @@ it("previews a supported system runtime instead of claiming the runtime warning 
   const prompter = makeDoctorPrompts();
   prompter.confirmRuntimeRepair.mockResolvedValue(false);
   await withEnvAsync(
-    { AUROTRONE_PROFILE: "preview-proof", AUROTRONE_CONTAINER_HINT: undefined },
+    { MAX_PROFILE: "preview-proof", MAX_CONTAINER_HINT: undefined },
     async () => {
       await maybeRepairGatewayServiceConfig({ gateway: {} }, "local", makeDoctorIo(), prompter, {
         writeConfig: mocks.writeConfig,
@@ -157,7 +157,7 @@ it("previews a supported system runtime instead of claiming the runtime warning 
     },
   );
   expect(mocks.note).toHaveBeenCalledWith(
-    expect.stringContaining("`aurotrone --profile preview-proof gateway install --force`"),
+    expect.stringContaining("`max --profile preview-proof gateway install --force`"),
     "Gateway service config",
   );
   const preview = mocks.note.mock.calls.find(

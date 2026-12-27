@@ -23,7 +23,7 @@ import {
 } from "../../../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../../../sessions/session-controller.operation.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   captureAgentHarnessCompletionCustody,
@@ -51,11 +51,11 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory announcement allocated a 
 type MemoryOwner = ReturnType<typeof memorySessionActorOwners.get>;
 let actor: MemoryOwner;
 let childActor: MemoryOwner;
-const actorEnv = { AUROTRONE_STATE_DIR: "/synthetic/announce" };
+const actorEnv = { MAX_STATE_DIR: "/synthetic/announce" };
 const actorPath = (agentId: string, env = actorEnv) =>
-  resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+  resolveIncognitoMaxAgentSqlitePath({ agentId, env });
 function setSessionStore(
-  store = `${actorEnv.AUROTRONE_STATE_DIR}/agents/{agentId}/sessions/sessions.json`,
+  store = `${actorEnv.MAX_STATE_DIR}/agents/{agentId}/sessions/sessions.json`,
 ) {
   setRuntimeConfigSnapshot({ session: { store } });
 }
@@ -104,7 +104,7 @@ async function withMemorySource<T>(
 }
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", actorEnv.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", actorEnv.MAX_STATE_DIR);
   actor = memoryOwner("main");
   childActor = memoryOwner("child");
   for (const owner of [actor, childActor]) {
@@ -149,7 +149,7 @@ describe("selected incognito announcement requester", () => {
           ? target
           : captureSessionTarget({
               storeScope: actorPath("main", {
-                AUROTRONE_STATE_DIR: "/synthetic/foreign-announcement",
+                MAX_STATE_DIR: "/synthetic/foreign-announcement",
               }),
               sessionKey,
               agentId: "main",
@@ -320,7 +320,7 @@ describe("selected incognito announcement requester", () => {
             role: "assistant",
             stopReason: "stop",
             content: [{ type: "text", text: "Complete private result" }],
-            __aurotrone: { runId },
+            __max: { runId },
           },
         },
       ),
@@ -354,10 +354,10 @@ describe("selected incognito announcement requester", () => {
         buildCompactAnnounceStatsLine({ sessionKey, startedAt: 1, endedAt: 1001 }),
       ),
     ).resolves.toBe("Stats: runtime 1s • tokens 30 (in 23 / out 7)");
-    const env = { AUROTRONE_STATE_DIR: "/synthetic/announce-absent" };
+    const env = { MAX_STATE_DIR: "/synthetic/announce-absent" };
     const absentPath = actorPath("main", env);
     setSessionStore(absentPath);
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
     const absent = await loadRequesterSessionEntry("agent:main:dashboard:incognito-absent", "main");
     expect(absent.entry).toBeUndefined();
     const scope = createAgentHarnessCompletionScope({

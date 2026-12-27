@@ -29,7 +29,7 @@ function expectWireResponse(
   details: Record<string, unknown>,
   copies = 1,
 ) {
-  const attribution = { clientKind: "aurotrone-control-ui", source: "wire", ...details };
+  const attribution = { clientKind: "max-control-ui", source: "wire", ...details };
   const expected = { responseBytes: 1234, [field]: attribution };
   expect(events).toMatchObject(Array.from({ length: copies }, () => expected));
   expect(JSON.stringify(events)).not.toContain("private-");
@@ -57,7 +57,7 @@ async function dispatch(
     harness.send.mockReturnValueOnce({ kind: "serialization", error: new Error("synthetic") });
   }
   const client = createOperatorWsClient({
-    clientInfo: { id: "aurotrone-control-ui", mode: "webchat" },
+    clientInfo: { id: "max-control-ui", mode: "webchat" },
   });
   if (delivery === "shared") {
     client.authenticatedUserProfile = dispatchProfile("private-profile", {

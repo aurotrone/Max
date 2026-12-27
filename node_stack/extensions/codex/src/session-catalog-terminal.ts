@@ -1,17 +1,17 @@
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-harness-registration";
+import { resolveAgentDir } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   decodeNodePtyResumeParams,
   decodeNodePtyStartParams,
   resolveNodeHostExecutable,
   runNodePtyCommand,
-} from "aurotrone/plugin-sdk/node-host";
+} from "max/plugin-sdk/node-host";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeHostCommand,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { SessionCatalogTerminalPlan } from "aurotrone/plugin-sdk/session-catalog";
+  MaxPluginApi,
+  MaxPluginNodeHostCommand,
+} from "max/plugin-sdk/plugin-entry";
+import type { SessionCatalogTerminalPlan } from "max/plugin-sdk/session-catalog";
 import { resolveCodexAppServerLocalHomeDir } from "./app-server/auth-start-options.js";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
 import type { resolveCodexSupervisionAppServerRuntimeOptions } from "./app-server/config-runtime.js";
@@ -32,7 +32,7 @@ import type {
 export const CODEX_TERMINAL_RESUME_COMMAND = "codex.terminal.resume.v1";
 export const CODEX_TERMINAL_START_COMMAND = "codex.terminal.start.v1";
 
-export function createCodexTerminalStartNodeHostCommand(): AurotronePluginNodeHostCommand {
+export function createCodexTerminalStartNodeHostCommand(): MaxPluginNodeHostCommand {
   return {
     command: CODEX_TERMINAL_START_COMMAND,
     cap: CODEX_APP_SERVER_THREADS_CAPABILITY,
@@ -69,7 +69,7 @@ export function createCodexTerminalStartNodeHostCommand(): AurotronePluginNodeHo
 
 export type CodexTerminalConfigSources = {
   getPluginConfig: () => unknown;
-  getRuntimeConfig: () => AurotroneConfig | undefined;
+  getRuntimeConfig: () => MaxConfig | undefined;
   resolveRuntimeOptions: typeof resolveCodexSupervisionAppServerRuntimeOptions;
 };
 
@@ -79,7 +79,7 @@ function resolveCodexCatalogTerminalHome(
   sources.source?.assertCurrent();
   const runtimeConfig = sources.getRuntimeConfig();
   if (!runtimeConfig) {
-    throw new Error("Aurotrone runtime config is unavailable");
+    throw new Error("Max runtime config is unavailable");
   }
   const agentDir =
     sources.source?.agentDir ??
@@ -134,7 +134,7 @@ export function createCodexTerminalNodeHostCommand(
     transport: Awaited<ReturnType<CodexSessionCatalogControlFactory["forNode"]>>["transport"];
     paramsJSON: string;
   }>,
-): AurotronePluginNodeHostCommand {
+): MaxPluginNodeHostCommand {
   return {
     command: CODEX_TERMINAL_RESUME_COMMAND,
     cap: CODEX_APP_SERVER_THREADS_CAPABILITY,
@@ -201,7 +201,7 @@ export function createCodexTerminalNodeHostCommand(
 export async function openCodexCatalogTerminal(
   params: {
     agentId: string;
-    api: AurotronePluginApi;
+    api: MaxPluginApi;
     control: CodexSessionCatalogControl;
     hostId: string;
     threadId: string;

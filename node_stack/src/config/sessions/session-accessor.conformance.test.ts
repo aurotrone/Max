@@ -11,11 +11,11 @@ import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infr
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -61,12 +61,12 @@ type TestPaths = {
   tempDir: string;
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-accessor-conf-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-accessor-conf-");
 
 function createTestPaths(): TestPaths {
   const tempDir = sessionDirs.make();
   return {
-    sqlitePath: path.join(tempDir, "aurotrone-agent.sqlite"),
+    sqlitePath: path.join(tempDir, "max-agent.sqlite"),
     stateDir: path.join(tempDir, "state"),
     storePath: path.join(tempDir, "sessions.json"),
     tempDir,
@@ -109,7 +109,7 @@ const modelEntry = (sessionId: string, model: string, updatedAt = 10): SessionEn
 function appendTrajectory(storePath: string, sessionId: string, type: string) {
   appendSqliteTrajectoryRuntimeEvents({ sessionId, storePath }, [
     {
-      traceSchema: "aurotrone-trajectory",
+      traceSchema: "max-trajectory",
       schemaVersion: 1,
       traceId: sessionId,
       source: "runtime",
@@ -131,7 +131,7 @@ function readArchive(file: string) {
 function entryScope(paths: TestPaths): SessionAccessScope {
   return {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
+    env: { ...process.env, MAX_STATE_DIR: paths.stateDir },
     sessionKey: "agent:main:main",
     storePath: paths.sqlitePath,
   };
@@ -157,7 +157,7 @@ describe("session accessor SQLite conformance", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync(paths.tempDir);
+    await closeMaxAgentDatabasesAsync(paths.tempDir);
   });
 
   it("merges metadata patches without refreshing preserved activity", async () => {
@@ -292,12 +292,12 @@ describe("session accessor SQLite conformance", () => {
       sessionId: "referenced",
     });
     expect(fs.existsSync(cleanupStorePath)).toBe(false);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: "main",
-      env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
-      path: path.join(paths.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      env: { ...process.env, MAX_STATE_DIR: paths.stateDir },
+      path: path.join(paths.stateDir, "agents", "main", "agent", "max-agent.sqlite"),
     });
-    const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+    const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
     const readRoute = (sessionKey: string) =>
       executeSqliteQueryTakeFirstSync(
         database.db,
@@ -341,10 +341,10 @@ describe("session accessor SQLite conformance", () => {
         ? path.join(paths.stateDir, "agents", "voice", "sessions", "sessions.json")
         : path.join(paths.tempDir, "custom-sessions.json");
       const sqlitePath = canonical
-        ? path.join(paths.stateDir, "agents", "voice", "agent", "aurotrone-agent.sqlite")
+        ? path.join(paths.stateDir, "agents", "voice", "agent", "max-agent.sqlite")
         : path.join(paths.tempDir, "custom-sessions.voice.sqlite");
       const scope = {
-        env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
+        env: { ...process.env, MAX_STATE_DIR: paths.stateDir },
         sessionKey: canonical ? "agent:voice:voice:123" : "agent:voice:main",
         storePath,
       };
@@ -371,11 +371,11 @@ describe("session accessor SQLite conformance", () => {
     const customStorePath = path.join(paths.tempDir, "custom-store", "sessions.json");
     const customSqlitePath = path.join(
       path.dirname(customStorePath),
-      "aurotrone-agent.support.sqlite",
+      "max-agent.support.sqlite",
     );
     const scope = {
       agentId: "support",
-      env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
+      env: { ...process.env, MAX_STATE_DIR: paths.stateDir },
       sessionKey: "agent:support:main",
       storePath: customStorePath,
     };
@@ -451,7 +451,7 @@ describe("session accessor SQLite conformance", () => {
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:shared-writers",
-      storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+      storePath: path.join(agentDir, "max-agent.sqlite"),
     };
     await replaceSessionEntry(
       { ...scope, storePath: conventionalStorePath },
@@ -646,7 +646,7 @@ describe("session accessor SQLite conformance", () => {
         rawSeq: expect.any(Number),
         sessionId: scope.sessionId,
         sessionKey: scope.sessionKey,
-        storePath: expect.stringContaining("aurotrone-agent.sqlite"),
+        storePath: expect.stringContaining("max-agent.sqlite"),
       },
       appended: true,
       message: expect.objectContaining({ content: "hello" }),
@@ -701,15 +701,15 @@ describe("sqlite session normalization", () => {
     storePath,
   });
   const databaseFor = () =>
-    openAurotroneAgentDatabase({ agentId: "main", env, path: paths.sqlitePath });
+    openMaxAgentDatabase({ agentId: "main", env, path: paths.sqlitePath });
 
   beforeEach(() => {
     paths = createTestPaths();
-    env = { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir };
+    env = { ...process.env, MAX_STATE_DIR: paths.stateDir };
   });
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync(paths.tempDir);
+    await closeMaxAgentDatabasesAsync(paths.tempDir);
   });
 
   it("writes a valid session beside an unrelated malformed legacy row", async () => {
@@ -815,7 +815,7 @@ describe("sqlite session normalization", () => {
     );
 
     const database = databaseFor();
-    const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+    const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
     const route = executeSqliteQueryTakeFirstSync(
       database.db,
       db
@@ -1225,10 +1225,10 @@ describe("sqlite session normalization", () => {
         { ...scopeFor(canonicalKey), sessionId: "canonical-transcript-session" },
         { id: "canonical-event", timestamp: new Date(20).toISOString(), type: "metadata" },
       ),
-    ).rejects.toThrow("aurotrone doctor --fix");
+    ).rejects.toThrow("max doctor --fix");
     expect(() =>
       replaceSessionEntrySync(scopeFor(canonicalKey), { sessionId: "replacement", updatedAt: 20 }),
-    ).toThrow("aurotrone doctor --fix");
+    ).toThrow("max doctor --fix");
     expect(
       database.db
         .prepare("SELECT current_session_id FROM session_nodes WHERE session_key = ?")
@@ -1242,7 +1242,7 @@ describe("sqlite session normalization", () => {
         { ...scopeFor(canonicalKey), sessionId: "canonical-transcript-session-2" },
         { id: "canonical-event-2", timestamp: new Date(21).toISOString(), type: "metadata" },
       ),
-    ).rejects.toThrow("aurotrone doctor --fix");
+    ).rejects.toThrow("max doctor --fix");
   });
 
   it("fails loud for invalid imported rows instead of treating them as retained tombstones", () => {
@@ -1261,7 +1261,7 @@ describe("sqlite session normalization", () => {
       )
       .run(sessionId, sessionKey);
 
-    expect(() => listSessionEntryRows(storeScope())).toThrow("aurotrone doctor --fix");
+    expect(() => listSessionEntryRows(storeScope())).toThrow("max doctor --fix");
   });
 
   it("fails loud when imported lineage disagrees with canonical entry JSON", async () => {
@@ -1281,7 +1281,7 @@ describe("sqlite session normalization", () => {
 
     await expect(
       listSessionChildEntriesReadOnly(scopeFor("agent:main:json-parent")),
-    ).rejects.toThrow("aurotrone doctor --fix");
-    expect(() => listSessionEntryRows(storeScope())).toThrow("aurotrone doctor --fix");
+    ).rejects.toThrow("max doctor --fix");
+    expect(() => listSessionEntryRows(storeScope())).toThrow("max doctor --fix");
   });
 });

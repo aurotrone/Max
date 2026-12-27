@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import {
   assertConfigWriteAllowedInCurrentMode,
   readConfigFileSnapshotWithPluginMetadata,
@@ -16,7 +16,7 @@ import { ManagedPluginLifecycleError } from "./management-lifecycle-error.js";
 function readValidSourceConfig(snapshot: ConfigFileSnapshot) {
   if (!snapshot.valid) {
     throw new ManagedPluginLifecycleError(
-      "Config invalid; run `aurotrone doctor --fix` before managing plugins.",
+      "Config invalid; run `max doctor --fix` before managing plugins.",
     );
   }
   return snapshot.sourceConfig;

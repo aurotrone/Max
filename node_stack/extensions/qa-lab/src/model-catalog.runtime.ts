@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import type { QaRunnerModelOption } from "../runner-contract.js";
 import { QA_CHILD_STDERR_TAIL_BYTES, QA_CHILD_STDOUT_MAX_BYTES } from "./child-output.js";
 import { splitQaModelRef } from "./model-selection.js";
@@ -82,12 +82,12 @@ function parseQaRunnerModelOptionsOutput(stdout: string): QaRunnerModelOption[] 
 
 export async function loadQaRunnerModelOptions(params: { repoRoot: string; signal?: AbortSignal }) {
   const tempRoot = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-qa-model-catalog-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-qa-model-catalog-"),
   );
   const workspaceDir = path.join(tempRoot, "workspace");
   const stateDir = path.join(tempRoot, "state");
   const homeDir = path.join(tempRoot, "home");
-  const configPath = path.join(tempRoot, "aurotrone.json");
+  const configPath = path.join(tempRoot, "max.json");
 
   try {
     await Promise.all([
@@ -120,11 +120,11 @@ export async function loadQaRunnerModelOptions(params: { repoRoot: string; signa
         cwd: params.repoRoot,
         env: {
           HOME: homeDir,
-          AUROTRONE_HOME: homeDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_OAUTH_DIR: path.join(stateDir, "credentials"),
-          AUROTRONE_CODEX_DISCOVERY_LIVE: "0",
+          MAX_HOME: homeDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: stateDir,
+          MAX_OAUTH_DIR: path.join(stateDir, "credentials"),
+          MAX_CODEX_DISCOVERY_LIVE: "0",
         },
         killProcessTree: true,
         maxOutputBytes: {

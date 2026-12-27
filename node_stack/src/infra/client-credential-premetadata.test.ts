@@ -3,12 +3,12 @@ import path from "node:path";
 import type { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { repairAurotroneStateDatabaseSchema } from "../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { repairMaxStateDatabaseSchema } from "../state/max-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   withStateMigrationBackupForTest,
-} from "../state/aurotrone-state-schema.test-support.js";
+} from "../state/max-state-schema.test-support.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import { readClientCredentialReceipt } from "./client-credential-readiness.js";
 import { openClientCredentialCustody } from "./client-credential-store.js";
@@ -20,8 +20,8 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("recovers pre-metadata v1 credentials after shared commit interrupts local completion", async () => {
   const stateDir = dirs.make("client-premetadata-migration-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const sourcePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  const sourcePath = path.join(stateDir, "state", "max.sqlite");
   writeLegacyStateSchemaV1(sourcePath);
   const identity = generateStoredDeviceIdentity(7);
   {
@@ -51,7 +51,7 @@ it("recovers pre-metadata v1 credentials after shared commit interrupts local co
   );
   try {
     const result = await withStateMigrationBackupForTest({ env }, () =>
-      repairAurotroneStateDatabaseSchema({ env }),
+      repairMaxStateDatabaseSchema({ env }),
     );
     expect(result.warnings).toEqual([]);
   } finally {
@@ -63,7 +63,7 @@ it("recovers pre-metadata v1 credentials after shared commit interrupts local co
   {
     using source = openNodeSqliteDatabase(sourcePath, { readOnly: true });
     expect(source.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(
       source.prepare("SELECT name FROM sqlite_schema WHERE name='device_identities'").get(),
@@ -78,7 +78,7 @@ it("recovers pre-metadata v1 credentials after shared commit interrupts local co
     });
   }
   const recovered = await withStateMigrationBackupForTest({ env }, () =>
-    repairAurotroneStateDatabaseSchema({ env }),
+    repairMaxStateDatabaseSchema({ env }),
   );
   expect(recovered.warnings).toEqual([]);
   using local = openClientCredentialCustody(env, { migration: true })!;

@@ -1,5 +1,5 @@
-import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-source-url";
-import { isAudioFileName } from "@aurotrone/media-core/mime";
+import { isPassThroughRemoteMediaSource } from "@max/media-core/media-source-url";
+import { isAudioFileName } from "@max/media-core/mime";
 import { isCloudWorkerPlacementState } from "../../../packages/gateway-protocol/src/schema/session-placement-state.js";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { resolveSessionPermissionCoreToolPolicy } from "../../agents/session-permission-exec-mode.js";
@@ -16,7 +16,7 @@ import type { MsgContext } from "../../auto-reply/templating.js";
 import { retainPreparedSessionEntryPredicate } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { collectReplyMediaEntries } from "../../infra/outbound/reply-media-entries.js";
 import { WEBCHAT_LOCAL_MEDIA_MAX_BYTES } from "../../media/configured-max-bytes.js";
 import {
@@ -64,7 +64,7 @@ export type WebchatReplyMediaRequesterContext = Pick<
 
 type WebchatReplyMediaScope = {
   workerPermissions?: Pick<SessionEntry, "permissionMode">;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionEntry: SessionEntry | undefined;
   readSource?: CapturedSessionEntryReadSource;

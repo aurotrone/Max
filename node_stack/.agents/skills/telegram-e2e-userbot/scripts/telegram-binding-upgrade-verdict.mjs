@@ -397,7 +397,7 @@ export function judgeBindingUpgrade({
         const user = (Array.isArray(body.input) ? body.input : []).findLast(
           (item) =>
             item.role === "user" &&
-            !providerText(item.content).startsWith("<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n"),
+            !providerText(item.content).startsWith("<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n"),
         );
         return (
           user &&

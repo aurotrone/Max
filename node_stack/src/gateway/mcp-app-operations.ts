@@ -7,7 +7,7 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import type { McpCatalogTool, McpToolCatalog } from "../agents/agent-bundle-mcp-catalog.types.js";
 import { peekSessionMcpRuntime } from "../agents/agent-bundle-mcp-manager-api.js";
@@ -31,7 +31,7 @@ import {
   type McpFormResourceUpload,
   type McpAppViewLease,
 } from "../agents/mcp-ui-resource.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
@@ -155,7 +155,7 @@ async function assertMcpAppGatewayToolPolicy(params: {
   serverName: string;
   toolName: string;
   input: unknown;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   appToolPolicyNames?: ReadonlyMap<string, string>;
 }): Promise<void> {
   if (!params.config?.tools?.gatewayPolicy) {
@@ -199,7 +199,7 @@ export async function resolveMcpAppActiveView(params: {
   sessionKey: string;
   agentId?: string;
   viewId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   restore?: boolean;
   requesterId?: string;
 }): Promise<McpAppActiveView> {

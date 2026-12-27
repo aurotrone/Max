@@ -3,8 +3,8 @@ import {
   type SqliteWorkerCommand,
 } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerAdmissionFactory } from "../../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import type {
   CronRuntimeMutationContracts,
   CronJobMutationRefusal,
@@ -13,7 +13,7 @@ import type {
 } from "../store/runtime-worker.types.js";
 
 type CronRuntimeMutationParams<Type extends CronRuntimeMutationType> = {
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   type: Type;
   input: CronRuntimeMutationContracts[Type]["input"];
   snapshot: CronRuntimeMutationContracts[Type]["snapshot"];
@@ -29,7 +29,7 @@ export async function runCronRuntimeMutation<Type extends CronRuntimeMutationTyp
 ): Promise<void> {
   let settled: "committed" | "not-committed" | "unknown" = "not-committed";
   try {
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       params.context,
       async (scope) => {
         const command = {

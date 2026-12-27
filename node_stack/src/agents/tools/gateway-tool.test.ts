@@ -1,4 +1,4 @@
-import { asRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, readStringField } from "@max/normalization-core/record-coerce";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../../cron/scheduled-occurrence.test-support.js";
@@ -296,7 +296,7 @@ describe("gateway update action", () => {
           reason: "managed-service-update-handoff",
           before: { version: "2026.9.1" },
         },
-        handoff: { status: "started", command: "aurotrone update --timeout 1200", pid: 123 },
+        handoff: { status: "started", command: "max update --timeout 1200", pid: 123 },
         restart: { ok: true, delayMs: 2000, pid: 456 },
         sentinel: { payload: "private-runtime-state" },
         ackDelivered: true,

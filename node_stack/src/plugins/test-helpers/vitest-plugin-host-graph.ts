@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const SDK_SPECIFIER = /["']aurotrone\/plugin-sdk\/([a-z0-9-]+)["']/g;
+const SDK_SPECIFIER = /["']max\/plugin-sdk\/([a-z0-9-]+)["']/g;
 const stagedBundledRoots = new Map<string, string>();
 
 function listPluginSourceFiles(dir: string): string[] {
@@ -25,7 +25,7 @@ export function stageBundledPluginSourceRoot(pluginId: string): string {
   if (staged) {
     return staged;
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-bundled-source-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-bundled-source-"));
   process.once("exit", () => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(repoRoot, "extensions", pluginId);
   const target = path.join(root, pluginId);
@@ -44,8 +44,8 @@ export function stageBundledPluginSourceRoot(pluginId: string): string {
 export async function shareVitestModuleGraphWithBundledPlugin(
   pluginId: string,
 ): Promise<() => void> {
-  const previousBundledDir = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = stageBundledPluginSourceRoot(pluginId);
+  const previousBundledDir = process.env.MAX_BUNDLED_PLUGINS_DIR;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = stageBundledPluginSourceRoot(pluginId);
   const subpaths = new Set<string>();
   for (const file of listPluginSourceFiles(path.join(repoRoot, "extensions", pluginId))) {
     for (const match of fs.readFileSync(file, "utf8").matchAll(SDK_SPECIFIER)) {
@@ -67,9 +67,9 @@ export async function shareVitestModuleGraphWithBundledPlugin(
   }
   return () => {
     if (previousBundledDir === undefined) {
-      delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+      delete process.env.MAX_BUNDLED_PLUGINS_DIR;
     } else {
-      process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = previousBundledDir;
+      process.env.MAX_BUNDLED_PLUGINS_DIR = previousBundledDir;
     }
   };
 }

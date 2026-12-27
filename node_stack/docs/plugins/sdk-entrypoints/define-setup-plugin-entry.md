@@ -13,18 +13,18 @@ setup helper families that pair with it. Part of the
 
 ## `defineSetupPluginEntry`
 
-**Import:** `aurotrone/plugin-sdk/channel-core`
+**Import:** `max/plugin-sdk/channel-core`
 
 For the lightweight `setup-entry.ts` file. Returns just `{ plugin }` with no
 runtime or CLI wiring.
 
 ```typescript
-import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+import { defineSetupPluginEntry } from "max/plugin-sdk/channel-core";
 
 export default defineSetupPluginEntry(myChannelPlugin);
 ```
 
-Aurotrone loads this instead of the full entry when a channel is disabled or
+Max loads this instead of the full entry when a channel is disabled or
 unconfigured. See
 [Setup and Config](/plugins/sdk-setup#setup-entry) for when this matters.
 
@@ -39,13 +39,13 @@ Pair `defineSetupPluginEntry(...)` with the narrow setup helper families:
 
 | Import                                  | Use for                                                                                                                                                                            |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone/plugin-sdk/setup-runtime`     | Runtime-safe setup helpers: `createSetupTranslator`, import-safe setup patch adapters, lookup-note output, `promptResolvedAllowFrom`, `splitSetupEntries`, delegated setup proxies |
-| `aurotrone/plugin-sdk/channel-setup`     | Optional-install setup surfaces                                                                                                                                                    |
-| `aurotrone/plugin-sdk/channel-dm-policy` | Account-aware DM policy descriptors for setup flows                                                                                                                                |
-| `aurotrone/plugin-sdk/setup-tools`       | Setup/install CLI, archive, and docs helpers                                                                                                                                       |
-| `aurotrone/plugin-sdk/archive`           | Bounded TAR/gzip member inspection, archive extraction, and single-entry reads                                                                                                     |
-| `aurotrone/plugin-sdk/root-walk`         | Budgeted, root-bounded directory walking                                                                                                                                           |
-| `aurotrone/plugin-sdk/secret-file`       | Pinned secret reads and first-writer-wins creation                                                                                                                                 |
+| `max/plugin-sdk/setup-runtime`     | Runtime-safe setup helpers: `createSetupTranslator`, import-safe setup patch adapters, lookup-note output, `promptResolvedAllowFrom`, `splitSetupEntries`, delegated setup proxies |
+| `max/plugin-sdk/channel-setup`     | Optional-install setup surfaces                                                                                                                                                    |
+| `max/plugin-sdk/channel-dm-policy` | Account-aware DM policy descriptors for setup flows                                                                                                                                |
+| `max/plugin-sdk/setup-tools`       | Setup/install CLI, archive, and docs helpers                                                                                                                                       |
+| `max/plugin-sdk/archive`           | Bounded TAR/gzip member inspection, archive extraction, and single-entry reads                                                                                                     |
+| `max/plugin-sdk/root-walk`         | Budgeted, root-bounded directory walking                                                                                                                                           |
+| `max/plugin-sdk/secret-file`       | Pinned secret reads and first-writer-wins creation                                                                                                                                 |
 
 `inspectTarArchive({ archivePath, timeoutMs, limits, entryFilter, onFiltered })`
 returns a bounded, frozen list of accepted `{ path, kind, size }` TAR/gzip members
@@ -63,12 +63,12 @@ full entry.
 
 Bundled workspace channels that split setup and runtime surfaces can use
 `defineBundledChannelSetupEntry(...)` from
-`aurotrone/plugin-sdk/channel-entry-contract` instead. It lets the setup
+`max/plugin-sdk/channel-entry-contract` instead. It lets the setup
 entry keep setup-safe plugin/secrets exports while still exposing a runtime
 setter:
 
 ```typescript
-import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelSetupEntry } from "max/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelSetupEntry({
   importMetaUrl: import.meta.url,

@@ -44,15 +44,15 @@ type AgentDeleteRecoveryHarness = {
     beginAgentDeletionRetire: Mock<() => void>;
     beginAgentDeletionFinish: unknown;
     beginAgentDeletionRollback: unknown;
-    closeAurotroneAgentDatabaseByPath: unknown;
-    resolveAurotroneAgentSqlitePath: Mock<(params?: { path?: string }) => string>;
+    closeMaxAgentDatabaseByPath: unknown;
+    resolveMaxAgentSqlitePath: Mock<(params?: { path?: string }) => string>;
     resolveRegisteredAgentIdForDir: Mock<(pathname?: string) => string | undefined>;
     isPathOwnedByAnotherRegisteredAgent: Mock<
       (params: { agentId: string; pathname: string }) => boolean
     >;
     unregisterResolvedAgentDir: Mock<(params: { agentId: string; agentDir: string }) => boolean>;
-    listAurotroneRegisteredAgentDatabases: Mock<() => Array<Record<string, unknown>>>;
-    assertNoAurotroneAgentDatabaseLeases: unknown;
+    listMaxRegisteredAgentDatabases: Mock<() => Array<Record<string, unknown>>>;
+    assertNoMaxAgentDatabaseLeases: unknown;
     closeDeletedAgentDatabases: unknown;
     assertAgentDeletionCurrentFinal: unknown;
     assertAgentDeletionCurrentAsync: unknown;
@@ -173,7 +173,7 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
           await settlePreparation();
           expectUncalled(handle.abort, stop);
         } else {
-          expectUncalled(mocks.closeAurotroneAgentDatabaseByPath, mocks.beginAgentDeletionRollback);
+          expectUncalled(mocks.closeMaxAgentDatabaseByPath, mocks.beginAgentDeletionRollback);
         }
         expect(isEmbeddedAgentRunHandleActive(sessionId)).toBe(true);
         expectStorageUntouched();
@@ -219,7 +219,7 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
         expect(abort).toHaveBeenCalledOnce();
         expectUncalled(
           mocks.beginAgentDeletionRetire,
-          mocks.closeAurotroneAgentDatabaseByPath,
+          mocks.closeMaxAgentDatabaseByPath,
           mocks.movePathToTrash,
           deletion.respond,
           foreign.abort,
@@ -265,7 +265,7 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
       await resume();
       expect(mocks.logGatewayWarn).not.toHaveBeenCalled();
       expect(mocks.beginAgentDeletionFinish).toHaveBeenCalledOnce();
-      expectTrashedWithinParent("/journal/agent/aurotrone-agent.sqlite");
+      expectTrashedWithinParent("/journal/agent/max-agent.sqlite");
       if (phase === "draining") {
         expect(mocks.beginAgentDeletionRetire).toHaveBeenCalledOnce();
       } else {
@@ -283,15 +283,15 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
     );
     await resume();
     expect(mocks.logGatewayWarn).toHaveBeenCalledOnce();
-    expectStorageUntouched(mocks.beginAgentDeletionFinish, mocks.closeAurotroneAgentDatabaseByPath);
+    expectStorageUntouched(mocks.beginAgentDeletionFinish, mocks.closeMaxAgentDatabaseByPath);
   });
 
   it.each(["registered directory", "surviving workspace"])(
     "settles recovery without touching a %s claimed by another agent",
     async (claim) => {
       const workspaceClaim = claim === "surviving workspace";
-      mocks.resolveAurotroneAgentSqlitePath.mockImplementation(
-        (params) => params?.path ?? "/journal/agent/aurotrone-agent.sqlite",
+      mocks.resolveMaxAgentSqlitePath.mockImplementation(
+        (params) => params?.path ?? "/journal/agent/max-agent.sqlite",
       );
       const directoryOwners = new Map([["/journal/agent", "other-agent"]]);
       mocks.loadConfigReturn = agentConfig(
@@ -315,9 +315,9 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
           ({ agentId, agentDir }: { agentId: string; agentDir: string }) =>
             directoryOwners.get(agentDir) === agentId && directoryOwners.delete(agentDir),
         );
-        mocks.listAurotroneRegisteredAgentDatabases.mockReturnValue([
-          { agentId: "test-agent", path: "/journal/agent/aurotrone-agent.sqlite" },
-          { agentId: "other-agent", path: "/journal/agent/aurotrone-agent.sqlite" },
+        mocks.listMaxRegisteredAgentDatabases.mockReturnValue([
+          { agentId: "test-agent", path: "/journal/agent/max-agent.sqlite" },
+          { agentId: "other-agent", path: "/journal/agent/max-agent.sqlite" },
         ]);
       }
       const deletion = remove();
@@ -326,8 +326,8 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
         deletion.respond,
         workspaceClaim ? { ok: true, removed: [], failed: [] } : { ok: true },
       );
-      expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledWith(
-        "/journal/agent/aurotrone-agent.sqlite",
+      expect(mocks.closeMaxAgentDatabaseByPath).toHaveBeenCalledWith(
+        "/journal/agent/max-agent.sqlite",
         "test-agent",
       );
       expect(mocks.beginAgentDeletionFinish).toHaveBeenCalledOnce();
@@ -335,8 +335,8 @@ export function registerAgentDeleteDrainRecoveryTests(harness: AgentDeleteRecove
         expectUncalled(mocks.movePathToTrash, mocks.deleteWorkspaceState);
         return;
       }
-      expect(mocks.listAurotroneRegisteredAgentDatabases).toHaveBeenCalled();
-      expect(mocks.assertNoAurotroneAgentDatabaseLeases).toHaveBeenCalledWith("test-agent", {});
+      expect(mocks.listMaxRegisteredAgentDatabases).toHaveBeenCalled();
+      expect(mocks.assertNoMaxAgentDatabaseLeases).toHaveBeenCalledWith("test-agent", {});
       expect(mocks.closeDeletedAgentDatabases).toHaveBeenCalledWith(
         "test-agent",
         [],
@@ -374,7 +374,7 @@ export function registerAgentDeleteRollbackTests(harness: AgentDeleteRecoveryHar
     expect(mocks.beginAgentDeletionRetire).toHaveBeenCalledOnce();
     expect(mocks.beginAgentDeletionRollback).toHaveBeenCalledOnce();
     expectUncalled(
-      mocks.closeAurotroneAgentDatabaseByPath,
+      mocks.closeMaxAgentDatabaseByPath,
       mocks.movePathToTrash,
       mocks.writeConfigFile,
       mocks.beginAgentDeletionFinish,
@@ -406,7 +406,7 @@ export function registerAgentDeleteRollbackTests(harness: AgentDeleteRecoveryHar
     await expect(promise).rejects.toThrow("approvals busy");
     expect(cronJobs).toEqual(originalJobs);
     expect(mocks.beginAgentDeletionRollback).toHaveBeenCalledOnce();
-    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledTimes(1);
+    expect(mocks.closeMaxAgentDatabaseByPath).toHaveBeenCalledTimes(1);
     expectUncalled(mocks.writeConfigFile, mocks.movePathToTrash);
   });
 
@@ -445,7 +445,7 @@ export function registerAgentDeleteRollbackTests(harness: AgentDeleteRecoveryHar
       expect(mocks.beginAgentDeletionFinish).not.toHaveBeenCalled();
     }
     if (label === "post-write refresh") {
-      expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalled();
+      expect(mocks.closeMaxAgentDatabaseByPath).toHaveBeenCalled();
       expect(mocks.movePathToTrash).not.toHaveBeenCalled();
     }
   });

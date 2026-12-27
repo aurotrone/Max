@@ -1,9 +1,9 @@
 # Exclusive leaf creation
 
-The creation-policy work is tracked in [#482](https://github.com/aurotrone/fs-safe/issues/482).
+The creation-policy work is tracked in [#482](https://github.com/max/fs-safe/issues/482).
 
 Use `createDirectory()`, `createDirectorySync()`, and `createFileSync()` from
-`@aurotrone/fs-safe/advanced` when an existing, trusted parent should receive
+`@max/fs-safe/advanced` when an existing, trusted parent should receive
 one new entry. These operations are exclusive and nonrecursive: an existing
 entry throws `FsSafeError("already-exists")`, and missing parents are not
 created. They do not repair or adopt an existing destination. `Root.mkdir()`
@@ -13,7 +13,7 @@ continues to own recursive, idempotent directory creation within a Root.
 import {
   createDirectorySync,
   createFileSync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import fs from "node:fs";
 
 createDirectorySync("/trusted/application/new-state", { private: true });

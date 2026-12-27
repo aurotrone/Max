@@ -1,19 +1,19 @@
 import { PollLayoutType } from "discord-api-types/payloads/v10";
 import type { RESTAPIPoll } from "discord-api-types/rest/v10";
 import type { APIChannel } from "discord-api-types/v10";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   extensionForMime,
   MediaFetchError,
   normalizePollDurationHours,
   normalizePollInput,
   type PollInput,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { resolveTextChunksWithFallback } from "aurotrone/plugin-sdk/reply-payload";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "max/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
+import type { ChunkMode } from "max/plugin-sdk/reply-chunking";
+import { resolveTextChunksWithFallback } from "max/plugin-sdk/reply-payload";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "./channel-type.js";
 import { chunkDiscordTextWithMode } from "./chunk.js";
 import { createDiscordClient, resolveDiscordRest, type DiscordClientOpts } from "./client.js";
@@ -136,7 +136,7 @@ async function buildDiscordSendError(
   err: unknown,
   ctx: {
     channelId: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     rest: RequestClient;
     token: string;
     hasMedia: boolean;
@@ -205,7 +205,7 @@ async function resolveChannelId(
 
 async function resolveDiscordTargetChannelId(
   raw: string,
-  opts: DiscordClientOpts & { cfg: AurotroneConfig },
+  opts: DiscordClientOpts & { cfg: MaxConfig },
 ): Promise<{ channelId: string; dm?: boolean }> {
   const cfg = requireRuntimeConfig(opts.cfg, "Discord target channel resolution");
   const recipient = await parseAndResolveDiscordTarget(

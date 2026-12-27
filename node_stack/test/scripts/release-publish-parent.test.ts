@@ -9,13 +9,13 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const target = "b".repeat(40);
-const repo = "aurotrone/aurotrone";
+const repo = "max/Max";
 const tag = "v2026.9.6";
 const aurohub = "plugin-aurohub-release.yml";
 const bootstrap = "plugin-aurohub-new.yml";
-const coreNpm = "aurotrone-npm-release.yml";
+const coreNpm = "max-npm-release.yml";
 const url = (id: number) => `https://github.com/${repo}/actions/runs/${id}`;
-const workflow = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8")) as {
+const workflow = parse(readFileSync(".github/workflows/max-release-publish.yml", "utf8")) as {
   jobs: { publish: { steps: { name: string; run?: string; env?: Record<string, string> }[] } };
 };
 const step = (name: string) => workflow.jobs.publish.steps.find((entry) => entry.name === name)!;
@@ -55,7 +55,7 @@ const job = (name: string, conclusion: string | null, status = "completed"): Job
 const previewFailed = job("preview_plugin_pack (featherless, ...)", "failure");
 const previewPassed = job("preview_plugin_pack (featherless, ...)", "success");
 const publish = (conclusion: string | null, status = "completed") =>
-  job("Publish plugin npm package (@aurotrone/featherless)", conclusion, status);
+  job("Publish plugin npm package (@max/featherless)", conclusion, status);
 const active = (preview: Job, publisherStatus: string): RunState => ({
   status: "in_progress",
   jobs: [preview, publish(null, publisherStatus)],
@@ -149,8 +149,8 @@ with (root / 'calls').open('a') as calls:
     calls.write(json.dumps(dict(binary=binary, args=args, body=body, ledgerToken=os.environ.get('GH_TOKEN') == 'fixture-ledger')) + '\\n')
 children = config.get('children', [])
 def parent(run_id):
-    return dict(id=int(run_id), repository=dict(full_name='${repo}'), head_repository=dict(full_name='${repo}'), event='workflow_dispatch', path='.github/workflows/aurotrone-release-publish.yml', run_attempt=2 if run_id == '100' else 1, status='in_progress' if run_id == '100' else 'completed', conclusion=None if run_id == '100' else 'failure', run_started_at='2026-09-24T01:00:00Z') | config.get('parent', {})
-if binary == 'curl' and args[-1] == 'https://registry.npmjs.org/aurotrone/-/aurotrone-2026.9.6.tgz':
+    return dict(id=int(run_id), repository=dict(full_name='${repo}'), head_repository=dict(full_name='${repo}'), event='workflow_dispatch', path='.github/workflows/max-release-publish.yml', run_attempt=2 if run_id == '100' else 1, status='in_progress' if run_id == '100' else 'completed', conclusion=None if run_id == '100' else 'failure', run_started_at='2026-09-24T01:00:00Z') | config.get('parent', {})
+if binary == 'curl' and args[-1] == 'https://registry.npmjs.org/max/-/max-2026.9.6.tgz':
     print(advance('tarball', config.get('tarball') or [206]))
 elif binary == 'curl':
     doc = advance('registry', config.get('registry') or [None])
@@ -213,7 +213,7 @@ elif '/commits/' in endpoint: print('${sha}')
 elif '/actions/runs/' in endpoint:
     run_id = endpoint.split('/')[-1]
     if run_id in config.get('runs', {}): emit(config['runs'][run_id][0])
-    elif endpoint.startswith('repos/aurotrone/releases/'):
+    elif endpoint.startswith('repos/max/releases/'):
         response = advance('ledger', config.get('ledger', [dict(status='completed', conclusion='success')]))
         if isinstance(response, int): fail('gh: read failed (HTTP ' + str(response) + ')')
         emit(response)
@@ -300,7 +300,7 @@ function childFixture(runs: Record<string, RunState[]>, readFailure?: Fixture["r
 cleanup_aurohub_children() { echo cleanup >> "$GITHUB_OUTPUT"; }`,
       }).run(command, {
         CHILD_PLUGIN_NPM_RUN_ID: "91",
-        PUBLISH_AUROTRONE_NPM: "false",
+        PUBLISH_MAX_NPM: "false",
       });
       return { ...result, dispatches: result.calls.filter(isDispatch) };
     },
@@ -312,7 +312,7 @@ describe("accepted publish child identity", () => {
     ["plugin-npm-release.yml", "plugin_npm_run_id", "CHILD_PLUGIN_NPM_RUN_ID"],
     [aurohub, "plugin_aurohub_run_id", "RELEASE_AUROHUB_RUN_ID"],
     [bootstrap, "plugin_aurohub_bootstrap_run_id", "RELEASE_AUROHUB_BOOTSTRAP_RUN_ID"],
-    [coreNpm, "aurotrone_npm_run_id", "CHILD_AUROTRONE_NPM_RUN_ID"],
+    [coreNpm, "max_npm_run_id", "CHILD_MAX_NPM_RUN_ID"],
   ];
 
   it.each(roles)(
@@ -357,8 +357,8 @@ describe("accepted publish child identity", () => {
   it("keeps a known child through exhausted SHA propagation reads", () => {
     const result = fixture({ verificationSha: "" }).run(dispatch(coreNpm));
     expect(result.status, result.stderr).toBe(1);
-    expect(result.outputs).toBe("aurotrone_npm_run_id=92\n");
-    expect(result.savedEnv).toBe("CHILD_AUROTRONE_NPM_RUN_ID=92\n");
+    expect(result.outputs).toBe("max_npm_run_id=92\n");
+    expect(result.savedEnv).toBe("CHILD_MAX_NPM_RUN_ID=92\n");
     expect(result.beforeVerification).toHaveLength(12);
     expect(result.beforeVerification.every(({ output }) => output === result.outputs)).toBe(true);
     expect(result.calls.filter(isDispatch)).toHaveLength(1);
@@ -374,7 +374,7 @@ describe("accepted publish child identity", () => {
     for (const text of [
       "acceptance unknown",
       "parent=100/2",
-      "parent_workflow=aurotrone-release-publish.yml",
+      "parent_workflow=max-release-publish.yml",
       "parent_ref=refs/tags/release-publish/aaaaaaaaaaaa-100",
       `workflow=${coreNpm}, ref=main`,
       "Hold publication and manually reconcile",
@@ -395,7 +395,7 @@ describe("accepted publish child identity", () => {
       dispatchFailAt: 2,
       harness: `
 ${noops("verify_release_tag_target", "render_github_release_notes", "guard_existing_public_release")}
-resolve_aurotrone_npm_publish_state() { aurotrone_npm_already_published=false; }
+resolve_max_npm_publish_state() { max_npm_already_published=false; }
 resolve_aurohub_release_plan() {
   aurohub_plan_path="$RUNNER_TEMP/plan.json"
   printf '%s' '{"normal":{"shouldDispatch":true,"ref":"main","workflow":"plugin-aurohub-release.yml"},"bootstrap":{"shouldDispatch":true,"ref":"main","workflow":"plugin-aurohub-new.yml"}}' > "$aurohub_plan_path"
@@ -404,7 +404,7 @@ verify_bootstrap_workflow_sha() { echo "$PARENT_WORKFLOW_SHA"; }
 append_aurohub_dispatch_args() { aurohub_dispatch_args=(); }
 `,
     }).run(step("Dispatch publish workflows").run!, {
-      PUBLISH_AUROTRONE_NPM: "false",
+      PUBLISH_MAX_NPM: "false",
       AUROHUB_ONLY: "true",
     });
     expect(result.status, result.stderr).toBe(1);
@@ -418,29 +418,29 @@ append_aurohub_dispatch_args() { aurohub_dispatch_args=(); }
 
 describe("optional Gateway publication notification", () => {
   const notificationName = "Notify Windows of published Gateway packages";
-  const publisher = job("publish_aurotrone_npm", "success");
+  const publisher = job("publish_max_npm", "success");
 
   it("preserves publisher start and background completion after notification failure", () => {
     const jobs = [publisher, job(notificationName, "failure")];
     const states: RunState[] = [{ status: "in_progress", jobs }, terminal("success", ...jobs)];
     const started = childFixture({ 91: states }).run(
       source +
-        'wait_for_run aurotrone-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" publish_aurotrone_npm false',
+        'wait_for_run max-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" publish_max_npm false',
     );
     expect(started.status, started.stderr).toBe(0);
-    expect(started.stdout).toContain("publish_aurotrone_npm started");
+    expect(started.stdout).toContain("publish_max_npm started");
     const completed = childFixture({ 91: states }).run(
       source +
-        'wait_for_run_background aurotrone-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" "$RUNNER_TEMP/result" false; wait "$wait_run_pid"; cat "$RUNNER_TEMP/result"',
+        'wait_for_run_background max-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" "$RUNNER_TEMP/result" false; wait "$wait_run_pid"; cat "$RUNNER_TEMP/result"',
     );
     expect(completed.status, completed.stderr).toBe(0);
     expect(completed.stdout.trim().endsWith("success")).toBe(true);
-    expect(completed.summary).toContain("aurotrone-npm-release.yml: success");
+    expect(completed.summary).toContain("max-npm-release.yml: success");
     expect(completed.calls.some(isCancel)).toBe(false);
   });
 
   it.each([
-    { workflow: coreNpm, failed: "publish_aurotrone_npm", conclusion: "failure" },
+    { workflow: coreNpm, failed: "publish_max_npm", conclusion: "failure" },
     { workflow: "plugin-npm-release.yml", failed: notificationName, conclusion: "failure" },
     { workflow: coreNpm, failed: notificationName, conclusion: "action_required" },
   ])(
@@ -462,9 +462,9 @@ describe("optional Gateway publication notification", () => {
   it("does not accept a cancelled overall npm run", () => {
     const result = childFixture({
       91: [terminal("cancelled", publisher, job(notificationName, "cancelled"))],
-    }).run(source + 'wait_for_run aurotrone-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" "" false');
+    }).run(source + 'wait_for_run max-npm-release.yml 91 "$PARENT_WORKFLOW_SHA" "" false');
     expect(result.status, result.stderr).toBe(1);
-    expect(result.summary).toContain("aurotrone-npm-release.yml: cancelled");
+    expect(result.summary).toContain("max-npm-release.yml: cancelled");
   });
 });
 
@@ -505,7 +505,7 @@ it.each([coreNpm, bootstrap])("keeps a stale %s child from blocking core dispatc
     cancelStates: ["waiting"],
     harness: `
 ${noops("verify_release_tag_target", "render_github_release_notes", "guard_existing_public_release")}
-resolve_aurotrone_npm_publish_state() { aurotrone_npm_already_published=false; }
+resolve_max_npm_publish_state() { max_npm_already_published=false; }
 resolve_aurohub_release_plan() {
   aurohub_plan_path="$RUNNER_TEMP/plan.json"
   printf '%s' '{"normal":{"shouldDispatch":true,"ref":"main","workflow":"plugin-aurohub-release.yml"},"bootstrap":{"shouldDispatch":true,"ref":"main","workflow":"plugin-aurohub-new.yml"}}' > "$aurohub_plan_path"
@@ -514,7 +514,7 @@ verify_bootstrap_workflow_sha() { echo "$PARENT_WORKFLOW_SHA"; }
 append_aurohub_dispatch_args() { aurohub_dispatch_args=(); }
 `,
   }).run(step("Dispatch publish workflows").run!, {
-    PUBLISH_AUROTRONE_NPM: "true",
+    PUBLISH_MAX_NPM: "true",
     RELEASE_CHILD_SWEEP_TIMEOUT_SECONDS: "0",
   });
   expect(result.status, result.stderr).toBe(0);
@@ -585,7 +585,7 @@ it.each<[string, Record<string, unknown>, Record<string, unknown>?]>([
 
 it.each([
   [aurohub, true, `${aurohub} [${tag}] publish parent=80/1`],
-  [coreNpm, false, "Aurotrone NPM Release"],
+  [coreNpm, false, "Max NPM Release"],
 ] as const)(
   "ignores completed or uncorrelated %s children",
   (name, completedBeforeSweep, title) => {
@@ -614,11 +614,11 @@ it.each(["none", "core", "aurohub", "untrusted-aurohub"])(
     if (otherParent !== "none") {
       children.push(
         child({
-          ...childWorkflow("aurotrone-release-publish.yml"),
+          ...childWorkflow("max-release-publish.yml"),
           id: 80,
           display_title: otherParent.includes("aurohub")
             ? `AuroHub registry update [${tag}]`
-            : "Aurotrone Release Publish",
+            : "Max Release Publish",
           head_branch:
             otherParent === "untrusted-aurohub" ? "main" : "release-publish/aaaaaaaaaaaa-80",
           status: "in_progress",
@@ -713,7 +713,7 @@ it.each(["in_progress", "completed"])(
       children: [child(), child({ id: 93, status, jobs: [{ status }] })],
     }).run(
       `${source}cleanup_aurohub_children() { :; }\n${step("Clean up npm children after failure").run}`,
-      { CHILD_PLUGIN_NPM_RUN_ID: "91", CHILD_AUROTRONE_NPM_RUN_ID: "93" },
+      { CHILD_PLUGIN_NPM_RUN_ID: "91", CHILD_MAX_NPM_RUN_ID: "93" },
     );
     expect(result.status, result.stderr).toBe(0);
     expect(cancellations(result)).toEqual(["91"]);
@@ -722,7 +722,7 @@ it.each(["in_progress", "completed"])(
 );
 
 const visible = { versions: { "2026.9.6": {} }, "dist-tags": { latest: "2026.9.6" } };
-const ledgerRunUrl = "https://github.com/aurotrone/releases/actions/runs/92";
+const ledgerRunUrl = "https://github.com/max/releases/actions/runs/92";
 it.each<[string, Fixture, number]>([
   ["failed dispatch", { dispatchFails: true }, 1],
   ["failed sync", { ledger: ledgerStates("failure") }, 2],
@@ -733,7 +733,7 @@ it.each<[string, Fixture, number]>([
   expect(result.status, result.stderr).toBe(0);
   expect(result.stderr).toContain("::warning::");
   expect(result.summary).toContain(
-    "gh workflow run aurotrone-npm-dist-tags.yml --repo aurotrone/releases --ref main -f mode=sync_beta_to_stable before verification",
+    "gh workflow run max-npm-dist-tags.yml --repo max/releases --ref main -f mode=sync_beta_to_stable before verification",
   );
   expect(result.calls).toHaveLength(calls);
 });
@@ -757,7 +757,7 @@ it.each([
   expect(result.status).toBe(1);
   expect(result.calls.filter(isDispatch)).toHaveLength(1);
   expect(
-    result.calls.filter((call) => call.args.includes("repos/aurotrone/releases/actions/runs/92")),
+    result.calls.filter((call) => call.args.includes("repos/max/releases/actions/runs/92")),
   ).toHaveLength(reads);
   expect(result.summary).toContain(ledgerRunUrl);
 });
@@ -783,10 +783,10 @@ verify_published_release() {
     const result = fixture({
       runs: {
         "93": [
-          { status: "in_progress", jobs: [job("publish_aurotrone_npm", null, "in_progress")] },
+          { status: "in_progress", jobs: [job("publish_max_npm", null, "in_progress")] },
           childFailed
-            ? terminal("failure", job("publish_aurotrone_npm", "failure"))
-            : terminal("success", job("publish_aurotrone_npm", "success")),
+            ? terminal("failure", job("publish_max_npm", "failure"))
+            : terminal("success", job("publish_max_npm", "success")),
         ],
       },
       tarball: tarballMissing ? [404] : transientRegistry ? [404, 206] : [200],
@@ -809,11 +809,11 @@ verify_published_release() {
       CHILD_PLUGIN_AUROHUB_RUN_ID: "",
       CHILD_PLUGIN_AUROHUB_BOOTSTRAP_RUN_ID: "",
       CHILD_BOOTSTRAP_WORKFLOW_SHA: "",
-      CHILD_AUROTRONE_NPM_ALREADY_PUBLISHED: String(resume),
-      CHILD_AUROTRONE_NPM_EXPECTED_WORKFLOW_REF: "main",
-      CHILD_AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA: sha,
-      CHILD_AUROTRONE_NPM_RUN_ATTEMPT: "1",
-      CHILD_AUROTRONE_NPM_RUN_ID: resume ? "" : "93",
+      CHILD_MAX_NPM_ALREADY_PUBLISHED: String(resume),
+      CHILD_MAX_NPM_EXPECTED_WORKFLOW_REF: "main",
+      CHILD_MAX_NPM_EXPECTED_WORKFLOW_SHA: sha,
+      CHILD_MAX_NPM_RUN_ATTEMPT: "1",
+      CHILD_MAX_NPM_RUN_ID: resume ? "" : "93",
       CORE_START_OUTCOME: "success",
       AUROHUB_AUTHORIZATION_OUTCOME: "skipped",
       AUROHUB_RECEIPT_OUTCOME: "skipped",
@@ -837,7 +837,7 @@ verify_published_release() {
     expect(registryReads).toHaveLength(transientRegistry ? 7 : isVisible ? 2 : 1);
     expect(
       registryReads.filter((call) =>
-        call.args.includes("https://registry.npmjs.org/aurotrone/-/aurotrone-2026.9.6.tgz"),
+        call.args.includes("https://registry.npmjs.org/max/-/max-2026.9.6.tgz"),
       ),
     ).toHaveLength(transientRegistry ? 2 : isVisible ? 1 : 0);
     if (tarballMissing) {
@@ -859,7 +859,7 @@ verify_published_release() {
         expect(result.stderr).toContain("status=completed elapsed=1200s");
         expect(result.summary).toContain("npm beta floor: synced");
         const ledgerCalls = result.calls.filter((call) =>
-          call.args.some((arg) => arg.startsWith("repos/aurotrone/releases/")),
+          call.args.some((arg) => arg.startsWith("repos/max/releases/")),
         );
         expect(ledgerCalls.every((call) => call.ledgerToken)).toBe(true);
         expect(ledgerCalls.filter(isDispatch)).toHaveLength(1);

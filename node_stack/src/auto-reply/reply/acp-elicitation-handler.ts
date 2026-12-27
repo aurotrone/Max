@@ -4,7 +4,7 @@ import type {
   AcpElicitationRequest,
   AcpElicitationResponse,
   AcpJsonRpcId,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import { runStructuredInput } from "../../agents/harness/structured-input-execution.js";
 import {
   compileStructuredInputForm,
@@ -28,7 +28,7 @@ type ParsedAcpElicitationRequest = {
 function parseAcpElicitationRequest(request: AcpElicitationRequest): ParsedAcpElicitationRequest {
   const snapshot = snapshotStructuredInput(request);
   if (!isStructuredInputRecord(snapshot)) {
-    return unsupported("Aurotrone declined a malformed or over-limit ACP input request.");
+    return unsupported("Max declined a malformed or over-limit ACP input request.");
   }
   const correlation = readScope(snapshot);
   if (typeof correlation === "string") {
@@ -49,7 +49,7 @@ function parseAcpElicitationRequest(request: AcpElicitationRequest): ParsedAcpEl
   }
   if (mode !== "form") {
     return unsupported(
-      `Aurotrone does not support ACP elicitation mode ${JSON.stringify(mode ?? "unknown")}.`,
+      `Max does not support ACP elicitation mode ${JSON.stringify(mode ?? "unknown")}.`,
     );
   }
   return {
@@ -81,12 +81,12 @@ function readScope(
   const hasSession = sessionId !== undefined;
   const hasRequest = requestId !== undefined;
   if (hasSession === hasRequest) {
-    return "Aurotrone declined an ACP input request with an invalid or ambiguous scope.";
+    return "Max declined an ACP input request with an invalid or ambiguous scope.";
   }
   if (hasSession) {
     const normalizedSessionId = readCorrelationText(sessionId);
     if (!normalizedSessionId) {
-      return "Aurotrone declined an ACP input request with an invalid session id.";
+      return "Max declined an ACP input request with an invalid session id.";
     }
     const toolCallId = readValue(request, "toolCallId");
     const normalizedToolCallId =
@@ -94,7 +94,7 @@ function readScope(
         ? toolCallId
         : readCorrelationText(toolCallId);
     if (toolCallId !== undefined && toolCallId !== null && !normalizedToolCallId) {
-      return "Aurotrone declined an ACP input request with an invalid tool-call id.";
+      return "Max declined an ACP input request with an invalid tool-call id.";
     }
     return {
       sessionId: normalizedSessionId,
@@ -107,7 +107,7 @@ function readScope(
   const normalizedRequestId = readCorrelationText(requestId);
   return normalizedRequestId
     ? { requestId: normalizedRequestId }
-    : "Aurotrone declined an ACP input request with an invalid request scope.";
+    : "Max declined an ACP input request with an invalid request scope.";
 }
 
 function readCorrelationText(value: unknown): string | undefined {

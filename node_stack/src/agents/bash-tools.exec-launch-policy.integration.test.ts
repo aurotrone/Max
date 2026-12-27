@@ -80,8 +80,8 @@ describe.runIf(process.platform !== "win32")("launch policy and construction aut
     boundary.after = () => {};
     boundary.nativeLaunches = 0;
     boundary.retainedLaunchAttempted = false;
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "0");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "0");
     vi.stubEnv("SHELL", "/bin/bash");
   });
   afterEach(async () => {
@@ -100,7 +100,7 @@ describe.runIf(process.platform !== "win32")("launch policy and construction aut
     ),
   )("applies %s policy revocation %s native launch", async (route, timing) => {
     if (route === "Gateway retained child") {
-      vi.stubEnv("AUROTRONE_SERVICE_MARKER", "launch-policy-fixture");
+      vi.stubEnv("MAX_SERVICE_MARKER", "launch-policy-fixture");
     }
     let allowed = true;
     boundary[timing] = () => {

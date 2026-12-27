@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readRegularFileSync } from "@aurotrone/fs-safe/advanced";
+import { readRegularFileSync } from "@max/fs-safe/advanced";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   parseFrontmatterBlock,
   stripFrontmatterBlock,
 } from "../../../packages/markdown-core/src/frontmatter.js";
 import { canonicalizePath } from "../../agents/utils/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDedupeCache } from "../../infra/dedupe.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { walkDirectorySync } from "../../infra/fs-safe.js";
@@ -100,7 +100,7 @@ function resolveUniqueSkillCommandName(base: string, used: Set<string>): string 
 
 type WorkspaceSkillCommandOptions = {
   bundledSkillName?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   managedSkillsDir?: string;
   bundledSkillsDir?: string;
   entries?: SkillEntry[];

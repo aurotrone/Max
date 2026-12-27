@@ -1,14 +1,14 @@
 import { channel } from "node:diagnostics_channel";
 import fs from "node:fs";
 import { threadId } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { createSessionTranscriptFtsInserter } from "../config/sessions/session-transcript-fts.js";
 import { listSessionsNeedingTranscriptIndexReconcile } from "../config/sessions/session-transcript-index.js";
 import { createTranscriptEventInserter } from "../config/sessions/transcript-payload.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { rpcReq, writeSessionStore } from "./test-helpers.js";
 import {
   sessionStoreEntry,
@@ -24,7 +24,7 @@ const UNRELATED_SESSION_KEY = "discord:group:phase3-reclamation-unrelated";
 const { createSessionStoreDir, openClient } = setupGatewaySessionsTestHarness();
 
 function countRows(
-  database: ReturnType<typeof openAurotroneAgentDatabase>,
+  database: ReturnType<typeof openMaxAgentDatabase>,
   table: string,
   sessionId: string,
   column = "session_id",
@@ -40,7 +40,7 @@ function openDatabase(storePath: string) {
   if (!target.path) {
     throw new Error("expected SQLite database path");
   }
-  return openAurotroneAgentDatabase({ agentId: "main", path: target.path });
+  return openMaxAgentDatabase({ agentId: "main", path: target.path });
 }
 
 function seedTranscriptState(storePath: string): void {
@@ -110,7 +110,7 @@ test("sessions.delete reclaims a large session off the Gateway thread", async ()
   seedTranscriptState(storePath);
 
   const { ws } = await openClient();
-  const diagnostics = channel("aurotrone.session.write");
+  const diagnostics = channel("max.session.write");
   const reclamations: Record<string, unknown>[] = [];
   const recordReclamation = (message: unknown) => {
     if (

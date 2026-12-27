@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools,
@@ -31,7 +31,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { markAgentToolExecutionUnavailable } from "../agent-tool-availability.js";
 import {
@@ -73,7 +73,7 @@ describe("CLI preparation for a turn handed off by a scheduled run", () => {
       revokeMintedMcpLoopbackClientGrant: () => true,
       resolveMcpLoopbackPolicyTools,
       resolveMcpLoopbackScopedTools,
-      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       getCliLiveSessionGeneration: () => undefined,
       loadManifestModelCatalog: () => [],
@@ -89,7 +89,7 @@ describe("CLI preparation for a turn handed off by a scheduled run", () => {
   it.each(["none", "sender device removed", "sender role denied", "explicit stop"] as const)(
     "prepares the queued CLI turn after the occurrence ended (%s)",
     (revocation) =>
-      withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const profile = ensureProfileForEmail("scheduled-sender@example.test");
         const occurrence = await recoveryFixture(stateDir, profile.id, {
           device: pairedOperator(),
@@ -232,7 +232,7 @@ describe("CLI preparation for a scheduled account", () => {
       messageChannel = "telegram",
       sessionKey = "agent:main:cron:scheduled-account",
     }) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         session: { dmScope: "main" },
         channels: {
           discord: { accounts: { scheduled: {} } },

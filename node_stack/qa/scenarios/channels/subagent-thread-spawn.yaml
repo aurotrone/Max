@@ -63,7 +63,7 @@ flow:
             senderId: "@driver:matrix.test"
             senderName: QA Driver
             text:
-              expr: "`@aurotrone ${config.prompt}`"
+              expr: "`@max ${config.prompt}`"
         - waitForOutbound:
             conversation:
               id:
@@ -111,7 +111,7 @@ flow:
             senderId: "@driver:matrix.test"
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Reply exactly: ${config.boundMarker}`"
+              expr: "`@max Reply exactly: ${config.boundMarker}`"
             threadId:
               ref: intro.id
         - waitForOutbound:
@@ -168,7 +168,7 @@ flow:
             senderId: "@driver:matrix.test"
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Reply exactly: ${config.unboundMarker}`"
+              expr: "`@max Reply exactly: ${config.unboundMarker}`"
             threadId:
               ref: intro.id
         - waitForOutbound:

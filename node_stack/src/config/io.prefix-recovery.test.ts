@@ -12,11 +12,11 @@ describe("config prefix recovery publication", () => {
   it.each(["source", "owner"] as const)(
     "refuses prefix recovery when %s changes while preserving the original",
     async (changed) => {
-      const root = tempDirs.make("aurotrone-prefix-publication-");
-      const configPath = path.join(root, "aurotrone.json");
+      const root = tempDirs.make("max-prefix-publication-");
+      const configPath = path.join(root, "max.json");
       const original = 'synthetic warning\n{"gateway":{"mode":"local"}}\n';
       const replacement = '{"gateway":{"mode":"local","port":19876}}\n';
-      const env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+      const env = { HOME: root, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
       let ownerCurrent = true;
       const io = createConfigIO({
         configPath,
@@ -61,7 +61,7 @@ describe("config prefix recovery publication", () => {
         changed === "source" ? replacement : original,
       );
       const clobbered = (await fsp.readdir(root)).filter((name) =>
-        name.startsWith("aurotrone.json.clobbered."),
+        name.startsWith("max.json.clobbered."),
       );
       expect(clobbered).toHaveLength(1);
       expect(await fsp.readFile(path.join(root, clobbered[0]!), "utf8")).toBe(original);

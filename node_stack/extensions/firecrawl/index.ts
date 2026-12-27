@@ -2,15 +2,15 @@ import {
   optionalNonNegativeIntegerSchema,
   optionalPositiveIntegerSchema,
   optionalStringEnum,
-} from "aurotrone/plugin-sdk/channel-actions";
-import { definePluginEntry, type AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/channel-actions";
+import { definePluginEntry, type AnyAgentTool } from "max/plugin-sdk/plugin-entry";
 import {
   jsonResult,
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "aurotrone/plugin-sdk/provider-web-search";
+} from "max/plugin-sdk/provider-web-search";
 import { Type } from "typebox";
 import { runFirecrawlScrape, runFirecrawlSearch } from "./src/firecrawl-client.js";
 import { createFirecrawlWebFetchProvider } from "./src/firecrawl-fetch-provider.js";

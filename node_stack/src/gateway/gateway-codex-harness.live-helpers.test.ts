@@ -14,7 +14,7 @@ import {
   shouldUseCodexHarnessSubagentOnlyFastPath,
 } from "./gateway-codex-harness.live-helpers.js";
 
-const commandMarker = "AUROTRONE-COMMAND";
+const commandMarker = "MAX-COMMAND";
 const expectedCommand = `node -e 'console.log("${commandMarker}")'`;
 const commandParams = { commandMarker, expectedCommand, minimumOutputChars: 1_000 };
 const shellSingleQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
@@ -227,9 +227,9 @@ describe("gateway codex harness live helpers", () => {
     }
   });
 
-  it("requires the harness session for Aurotrone status prose", () => {
+  it("requires the harness session for Max status prose", () => {
     const text =
-      "Aurotrone is running on `openai/gpt-5.5`. Context is at `22k/272k`, no compactions, and the current session is `agent:dev:live-codex-harness`.";
+      "Max is running on `openai/gpt-5.5`. Context is at `22k/272k`, no compactions, and the current session is `agent:dev:live-codex-harness`.";
     expect(isExpectedCodexStatusCommandText(text)).toBe(true);
     expect(isExpectedCodexStatusCommandText(text.replace("live-codex-harness", "other"))).toBe(
       false,
@@ -240,10 +240,10 @@ describe("gateway codex harness live helpers", () => {
     "Session status: running on `openai/gpt-5.5`, context at 24k/272k (9%), no compactions.",
     "Session is running on `codex/gpt-5.5`. Context is about 9% used. Cache hit is `99%`; no compactions so far.",
     "Current session status:\n- Model: `openai/gpt-5.5`\n- Runtime: `OpenAI Codex`",
-    "Working normally. Current workspace: `/tmp/aurotrone-live-codex-harness/workspace/dev`.",
+    "Working normally. Current workspace: `/tmp/max-live-codex-harness/workspace/dev`.",
     "Idle and ready.",
     "Ready.",
-    "I'm online in `/tmp/aurotrone-live-codex-harness/workspace/dev`. No active task is running right now.",
+    "I'm online in `/tmp/max-live-codex-harness/workspace/dev`. No active task is running right now.",
   ])("accepts status shape: %s", (text) => {
     expect(isExpectedCodexStatusCommandText(text)).toBe(true);
   });

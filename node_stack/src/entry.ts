@@ -2,7 +2,7 @@
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { format } from "node:util";
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
 import { watchCliRespawnParent } from "../node-runtime-recovery.mjs";
 import { forwardToReleaseLauncher } from "../release-launcher-forward.mjs";
 import { resolveCliArgvInvocation } from "./cli/argv-invocation.js";
@@ -25,9 +25,9 @@ import {
 } from "./cli/startup-trace.js";
 import { normalizeWindowsArgv } from "./cli/windows-argv.js";
 import {
-  enableAurotroneCompileCache,
+  enableMaxCompileCache,
   resolveEntryInstallRoot,
-  respawnWithoutAurotroneCompileCacheIfNeeded,
+  respawnWithoutMaxCompileCacheIfNeeded,
 } from "./entry.compile-cache.js";
 import { buildCliRespawnPlan, runCliRespawnPlan } from "./entry.respawn.js";
 import { tryHandleRootVersionFastPath } from "./entry.version-fast-path.js";
@@ -35,7 +35,7 @@ import { installDatabaseProcessRole } from "./infra/database-engine/admission-sc
 import { normalizeEnv } from "./infra/env.js";
 import { fsSafeEnvInput } from "./infra/fs-safe-env.js";
 import { isMainModule } from "./infra/is-main.js";
-import { ensureAurotroneExecMarkerOnProcess } from "./infra/aurotrone-exec-env.js";
+import { ensureMaxExecMarkerOnProcess } from "./infra/max-exec-env.js";
 import "./shared/detached-async-context.js";
 import { installProcessWarningFilter } from "./infra/warning-filter.js";
 import {
@@ -48,9 +48,9 @@ import { defaultRuntime, ExitError } from "./runtime.js";
 const inheritedRuntimeEnv = { ...process.env };
 
 const ENTRY_WRAPPER_PAIRS = [
-  { wrapperBasename: "aurotrone.mjs", entryBasename: "entry.js" },
-  { wrapperBasename: "aurotrone.mjs", entryBasename: "entry.mjs" },
-  { wrapperBasename: "aurotrone.js", entryBasename: "entry.js" },
+  { wrapperBasename: "max.mjs", entryBasename: "entry.js" },
+  { wrapperBasename: "max.mjs", entryBasename: "entry.mjs" },
+  { wrapperBasename: "max.js", entryBasename: "entry.js" },
 ] as const;
 
 async function writeCapturedCliArgumentError(message: string): Promise<void> {
@@ -67,7 +67,7 @@ async function writeCapturedCliArgumentError(message: string): Promise<void> {
   if (isJsonOutputModeActive(process.argv)) {
     defaultRuntime.writeJson(formatCliJsonFailure(message));
   }
-  withoutFileLogging(() => console.error(`[aurotrone] ${message}`));
+  withoutFileLogging(() => console.error(`[max] ${message}`));
 }
 
 async function prepareCliDiagnosticBlockWriter(): Promise<
@@ -137,7 +137,7 @@ async function runEntryMain(): Promise<void> {
   }
   const entryFile = fileURLToPath(import.meta.url);
   const installRoot = resolveEntryInstallRoot(entryFile);
-  ensureAurotroneExecMarkerOnProcess();
+  ensureMaxExecMarkerOnProcess();
   installProcessWarningFilter();
   normalizeEnv();
   process.argv = normalizeWindowsArgv(process.argv);
@@ -165,7 +165,7 @@ async function runEntryMain(): Promise<void> {
 
   const waitingForCompileCacheRespawn =
     !isNodeHostLauncherChild() &&
-    (await respawnWithoutAurotroneCompileCacheIfNeeded({
+    (await respawnWithoutMaxCompileCacheIfNeeded({
       currentFile: entryFile,
       env: startupEnv,
       prepareWriteError: async () => {
@@ -174,13 +174,13 @@ async function runEntryMain(): Promise<void> {
       },
     }));
   if (!waitingForCompileCacheRespawn) {
-    enableAurotroneCompileCache({
+    enableMaxCompileCache({
       currentFile: entryFile,
       installRoot,
     });
 
     if (shouldForceReadOnlyAuthStore(process.argv)) {
-      process.env.AUROTRONE_AUTH_STORE_READONLY = "1";
+      process.env.MAX_AUTH_STORE_READONLY = "1";
     }
 
     if (process.argv.includes("--no-color")) {
@@ -210,7 +210,7 @@ async function runEntryMain(): Promise<void> {
     if (!(await ensureCliRespawnReady())) {
       await assertSupportedRuntime(undefined, undefined, process.argv, true, inheritedRuntimeEnv);
       if (!shouldPreserveGatewayProcessArgv(process.argv)) {
-        process.title = "aurotrone";
+        process.title = "max";
       }
       const parsedContainer = parseCliContainerArgs(process.argv);
       if (!parsedContainer.ok) {
@@ -245,14 +245,14 @@ async function runEntryMain(): Promise<void> {
         };
         const managedNodeStatePath = getManagedNodeHostStatePath();
         if (managedNodeStatePath) {
-          const { withExistingAurotroneStateSchema } =
-            await import("./state/aurotrone-state-db-schema-policy.js");
-          await withExistingAurotroneStateSchema({ path: managedNodeStatePath }, async () => {
-            const { openAurotroneStateDatabase, closeAurotroneStateDatabaseByPathAsync } =
-              await import("./state/aurotrone-state-db.js");
-            openAurotroneStateDatabase({ path: managedNodeStatePath });
+          const { withExistingMaxStateSchema } =
+            await import("./state/max-state-db-schema-policy.js");
+          await withExistingMaxStateSchema({ path: managedNodeStatePath }, async () => {
+            const { openMaxStateDatabase, closeMaxStateDatabaseByPathAsync } =
+              await import("./state/max-state-db.js");
+            openMaxStateDatabase({ path: managedNodeStatePath });
             await run(async () => {
-              await closeAurotroneStateDatabaseByPathAsync(managedNodeStatePath);
+              await closeMaxStateDatabaseByPathAsync(managedNodeStatePath);
             });
           });
         } else {
@@ -266,7 +266,7 @@ async function runEntryMain(): Promise<void> {
 export async function tryHandleRootHelpFastPath(argv: string[]): Promise<boolean> {
   const env = process.env;
   if (
-    env.AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1" ||
+    env.MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH === "1" ||
     resolveCliContainerTarget(argv, env)
   ) {
     return false;
@@ -290,7 +290,7 @@ export async function tryHandleRootHelpFastPath(argv: string[]): Promise<boolean
   } catch (error) {
     const detail = error instanceof Error ? formatErrorStackWithMessage(error) : String(error);
     const writeError = await prepareCliDiagnosticBlockWriter();
-    await writeError(`[aurotrone] Failed to display help: ${detail}\n`);
+    await writeError(`[max] Failed to display help: ${detail}\n`);
     process.exitCode = 1;
     return true;
   }

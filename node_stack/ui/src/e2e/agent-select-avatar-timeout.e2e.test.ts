@@ -44,7 +44,7 @@ suite.define(() => {
               { agentId: "writer", avatar: "", avatarStatus: "none", name: "Writer" },
             ].map((response) => ({ match: { agentId: response.agentId }, response })),
           },
-          "agents.list": agentRoster({ main: "Aurotrone", writer: "Writer" }, "main", "agent"),
+          "agents.list": agentRoster({ main: "Max", writer: "Writer" }, "main", "agent"),
         },
       });
 
@@ -52,7 +52,7 @@ suite.define(() => {
       expect(response?.status()).toBe(200);
       await gateway.waitForRequest("agent.identity.get");
       await expect.poll(() => avatarRequestCount).toBe(1);
-      const picker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
+      const picker = page.locator(".settings-sidebar__agent max-agent-select");
       const avatar = picker.locator(".agent-select__trigger .agent-select__avatar");
       const fallback = avatar.locator(".identity-avatar__fallback");
       const face = avatar.locator(".identity-avatar__agent-face");

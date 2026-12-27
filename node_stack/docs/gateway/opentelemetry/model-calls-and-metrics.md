@@ -10,8 +10,8 @@ read_when:
 
 ## Model-call observation units
 
-Every `aurotrone.model.call` span identifies what its lifecycle measures through
-`aurotrone.model_call.observation_unit`:
+Every `max.model.call` span identifies what its lifecycle measures through
+`max.model_call.observation_unit`:
 
 - `request` - one observable model/provider request. Native embedded model
   calls use this unit, and exporters treat a missing value as `request` for
@@ -25,8 +25,8 @@ output, usage, and hierarchy. Request spans use the API-derived GenAI operation
 (`chat`, `generate_content`, or `text_completion`), while turn spans use
 `gen_ai.operation.name = invoke_agent`. Both contribute to
 `gen_ai.client.operation.duration`, where the operation name keeps direct
-request latency separate from full-turn latency. Aurotrone's OTEL model-call
-metrics also include `aurotrone.model_call.observation_unit`; the Prometheus
+request latency separate from full-turn latency. Max's OTEL model-call
+metrics also include `max.model_call.observation_unit`; the Prometheus
 model-call metrics expose the equivalent `observation_unit` label.
 
 Request-level telemetry also covers native background completions, including
@@ -36,10 +36,10 @@ token and cost accounting remains separate in `model.usage`.
 
 Codex app-server turns also emit one `model.response.observed` diagnostic for
 each distinct provider response received during the turn. OpenTelemetry records
-it as an `aurotrone.model.response.observed` event on the turn's model-call span,
+it as an `max.model.response.observed` event on the turn's model-call span,
 with a hashed response identifier and token fields reported by the native
 runtime (`usage_source = native-normalized`, `usage_scope = response`).
-Its timestamp records receipt by Aurotrone, not provider completion. Missing
+Its timestamp records receipt by Max, not provider completion. Missing
 usage stays absent, including cache-write counts or totals omitted by the native
 runtime. Uncached input is derived only when every cache component was reported;
 prompt tokens use the native input count. No request duration or tool-to-response relationship is
@@ -49,12 +49,12 @@ usage can leave the response observations incomplete.
 
 ## Claude Code CLI model-call fidelity
 
-Claude Code CLI turns emit one synthetic, turn-level `aurotrone.model.call`
-span. These are not Anthropic HTTP request spans. They use `aurotrone.api =
-claude-code`, `aurotrone.model_call.observation_unit = turn`, and identify
+Claude Code CLI turns emit one synthetic, turn-level `max.model.call`
+span. These are not Anthropic HTTP request spans. They use `max.api =
+claude-code`, `max.model_call.observation_unit = turn`, and identify
 the operation as `gen_ai.operation.name = invoke_agent`. They identify
-Aurotrone's CLI boundary through
-`aurotrone.transport`:
+Max's CLI boundary through
+`max.transport`:
 
 - `stdio` - one-shot local Claude Code process.
 - `stdio-live` - one turn on a managed persistent Claude stdio session.
@@ -70,42 +70,42 @@ are capped at 128 KiB each; assistant output is capped at 128 KiB across at
 most 200 envelopes, with 16 KiB and one item reserved for a final visible
 fallback response. A marker records truncation when the limit is reached.
 
-Aurotrone gives Claude CLI turns the same ownership hierarchy used by other
-agent runtimes: `aurotrone.harness.run` (`aurotrone.harness.id = claude-cli`)
-contains `aurotrone.run`, which contains the Claude `aurotrone.model.call`
-span. The harness and run spans are synthetic Aurotrone turn boundaries, not
+Max gives Claude CLI turns the same ownership hierarchy used by other
+agent runtimes: `max.harness.run` (`max.harness.id = claude-cli`)
+contains `max.run`, which contains the Claude `max.model.call`
+span. The harness and run spans are synthetic Max turn boundaries, not
 Claude Code internal phases. One-shot and managed stdio turns use the same
 hierarchy; a real fresh-session retry creates another model-call child inside
-the same Aurotrone run.
+the same Max run.
 
-The span starts when Aurotrone admits the prepared CLI turn and ends only after
+The span starts when Max admits the prepared CLI turn and ends only after
 that turn succeeds or fails. For managed sessions, an interim success result
 does not end the span while Claude reports result-holding background agents or
 workflows; the final post-drain result does. Abort, timeout, process failure,
 output/parse failure, and other turn failures end the same span with an error.
 
 Claude Code reports per-assistant-message usage and may also report cumulative
-usage on its terminal result. Aurotrone reply accounting continues to use the
+usage on its terminal result. Max reply accounting continues to use the
 last assistant message so existing cost semantics do not change; the
 turn-level model-call span uses terminal cumulative usage when available,
 including cache-read and cache-creation tokens.
 
-For these CLI spans, byte and timing fields describe the observable Aurotrone
+For these CLI spans, byte and timing fields describe the observable Max
 CLI boundary:
 
-- `aurotrone.model_call.request_bytes` is the UTF-8 size of the prompt value
+- `max.model_call.request_bytes` is the UTF-8 size of the prompt value
   sent over one-shot stdin/argv, or the managed stdio JSONL user envelope. It
   is not the size of Claude Code's hidden model request.
-- `aurotrone.model_call.response_bytes` is the UTF-8 size of Claude CLI stdout
+- `max.model_call.response_bytes` is the UTF-8 size of Claude CLI stdout
   observed during the turn. It is not Anthropic HTTP response size.
-- `aurotrone.model_call.time_to_first_byte_ms` is time to the first observable
+- `max.model_call.time_to_first_byte_ms` is time to the first observable
   Claude CLI stdout or stderr output. It is not network TTFB.
 
-With `captureContent` enabled, the span exports the effective prompt Aurotrone
+With `captureContent` enabled, the span exports the effective prompt Max
 sends to Claude Code and visible assistant text/tool-call identity
 through `gen_ai.input.messages` and `gen_ai.output.messages`. Tool arguments,
 internal thinking, opaque thinking signatures, tool results, and system prompts
-are omitted from the Claude assistant envelope. Aurotrone does not
+are omitted from the Claude assistant envelope. Max does not
 claim access to Claude Code's private system prompt, hidden resumed or
 compacted request payload, native internal tool schemas, raw Anthropic HTTP
 request, internal retries, upstream request id, or true network TTFB. Because
@@ -127,17 +127,17 @@ malformed request frames, and HTTP routes.
 
 | Metric                                   | Type      | Measurement                                                       |
 | ---------------------------------------- | --------- | ----------------------------------------------------------------- |
-| `aurotrone.gateway.rpc.requests`          | counter   | Valid requests received, including requests subsequently rejected |
-| `aurotrone.gateway.rpc.first_response_ms` | histogram | Receipt through the first successfully sent response              |
-| `aurotrone.gateway.rpc.handler_ms`        | histogram | Actual handler invocation through return or throw                 |
-| `aurotrone.gateway.rpc.admission_ms`      | histogram | Receipt through actual handler invocation                         |
-| `aurotrone.gateway.rpc.queue_wait_ms`     | histogram | Operator start-queue or worker frame-queue wait, when applicable  |
-| `aurotrone.gateway.rpc.outcomes`          | counter   | Observations by phase and outcome                                 |
+| `max.gateway.rpc.requests`          | counter   | Valid requests received, including requests subsequently rejected |
+| `max.gateway.rpc.first_response_ms` | histogram | Receipt through the first successfully sent response              |
+| `max.gateway.rpc.handler_ms`        | histogram | Actual handler invocation through return or throw                 |
+| `max.gateway.rpc.admission_ms`      | histogram | Receipt through actual handler invocation                         |
+| `max.gateway.rpc.queue_wait_ms`     | histogram | Operator start-queue or worker frame-queue wait, when applicable  |
+| `max.gateway.rpc.outcomes`          | counter   | Observations by phase and outcome                                 |
 
-Request and timing metrics have only `aurotrone.gateway.rpc.method`: an exact
+Request and timing metrics have only `max.gateway.rpc.method`: an exact
 core, worker, or registered plugin method name, `other` for unregistered generic
 requests, or `unknown` for unrecognized dedicated worker RPCs. Outcome metrics have
-only `aurotrone.gateway.rpc.phase` and `aurotrone.gateway.rpc.outcome`, so errors do
+only `max.gateway.rpc.phase` and `max.gateway.rpc.outcome`, so errors do
 not multiply every method's series. No request, connection, session, or trace IDs
 appear in metric attributes.
 
@@ -146,7 +146,7 @@ start-queue wait. Worker admission includes the socket FIFO wait and outer frame
 validation. Worker handler duration includes method validation and service invocation.
 Worker timing starts at the JavaScript socket callback, excluding network delay
 and event-loop delay before that callback. Queue wait is a subset of admission
-for handlers that start, separate from command/session lane `aurotrone.queue.wait_ms`.
+for handlers that start, separate from command/session lane `max.queue.wait_ms`.
 Handler and admission samples exist only for invoked handlers. Queue wait is
 recorded when dispatch settles.
 
@@ -165,14 +165,14 @@ These durations measure elapsed time, including asynchronous waits, rather than
 CPU time or event-loop blocking time.
 
 Observations use the bounded diagnostic queue. Check
-`aurotrone.diagnostic.async_queue.dropped` before treating counts or latency
+`max.diagnostic.async_queue.dropped` before treating counts or latency
 distributions as complete during saturation.
 
 ### Session-list retention
 
 Session-list retention also exports three gauges with no attributes:
-`aurotrone.sessions.list.retained_views`, `aurotrone.sessions.list.retained_refs`,
-and `aurotrone.sessions.list.retained_bytes`. They report process-wide totals
+`max.sessions.list.retained_views`, `max.sessions.list.retained_refs`,
+and `max.sessions.list.retained_bytes`. They report process-wide totals
 across live projections. Counters update when views are inserted, changed, evicted,
 or retired; gauge reports coalesce to the final values once per event-loop turn.
 References include row/history references and cached selection/partition
@@ -187,13 +187,13 @@ with underscores in place of dots.
 
 | Metric                                     | Type    | Measurement                                                    |
 | ------------------------------------------ | ------- | -------------------------------------------------------------- |
-| `aurotrone.gateway.ws.events`               | counter | Outbound event frames accepted by the sender, once per socket  |
-| `aurotrone.gateway.ws.event_bytes`          | counter | Encoded UTF-8 bytes of those full JSON frames, once per socket |
-| `aurotrone.gateway.ws.event_wire_bytes`     | counter | Post-codec payload bytes handed to each socket                 |
-| `aurotrone.gateway.ws.event_frame_bytes`    | counter | Cumulative accepted raw frame counts by byte-size upper bound  |
-| `aurotrone.gateway.ws.operator_connections` | gauge   | Connected authenticated operator sockets                       |
+| `max.gateway.ws.events`               | counter | Outbound event frames accepted by the sender, once per socket  |
+| `max.gateway.ws.event_bytes`          | counter | Encoded UTF-8 bytes of those full JSON frames, once per socket |
+| `max.gateway.ws.event_wire_bytes`     | counter | Post-codec payload bytes handed to each socket                 |
+| `max.gateway.ws.event_frame_bytes`    | counter | Cumulative accepted raw frame counts by byte-size upper bound  |
+| `max.gateway.ws.operator_connections` | gauge   | Connected authenticated operator sockets                       |
 
-The traffic counters have `aurotrone.gateway.ws.event`: a known protocol event name,
+The traffic counters have `max.gateway.ws.event`: a known protocol event name,
 or `other` for an unrecognized name. The connection gauge has no attributes; it
 updates on connect/disconnect and refreshes every 30 seconds to recover dropped
 snapshots or initialize late-starting exporters.
@@ -206,24 +206,24 @@ its raw payload size. Observations without a wire size do not fabricate a
 wire-byte measurement. Send acceptance does not prove client receipt. No event payload,
 session, user, or connection identifiers are exported. These metrics use the
 same bounded diagnostic queue as Gateway RPC observations; check
-`aurotrone.diagnostic.async_queue.dropped` when interpreting traffic totals.
+`max.diagnostic.async_queue.dropped` when interpreting traffic totals.
 
-`aurotrone.gateway.ws.event_frame_bytes` has unit `1` and also carries `le`, with
+`max.gateway.ws.event_frame_bytes` has unit `1` and also carries `le`, with
 byte-size upper bounds `256`, `512`, `1024`, `2048`, `4096`, `8192`, `16384`,
 `65536`, and `+Inf`. Counts are cumulative across upper bounds, with each accepted
 raw frame counted in every matching bucket. These bounded counters support
 p50/p90 frame-size estimates; they are not individual byte observations.
 
-`aurotrone.gateway.ws.presence_frames` (counter, unit `1`) and
-`aurotrone.gateway.ws.presence_bytes` (counter, unit `By`) split presence traffic
-by `aurotrone.gateway.ws.mode`: `delta`, `reset` (full snapshots for capable
+`max.gateway.ws.presence_frames` (counter, unit `1`) and
+`max.gateway.ws.presence_bytes` (counter, unit `By`) split presence traffic
+by `max.gateway.ws.mode`: `delta`, `reset` (full snapshots for capable
 clients), or `legacy` (full frames without delta negotiation). They count the
 same accepted per-socket frames and encoded bytes as the aggregate counters.
 
-`aurotrone.gateway.ws.session_event_frames` (counter, unit `1`) and
-`aurotrone.gateway.ws.session_event_bytes` (counter, unit `By`) attribute the same
-session event traffic. Their attributes are `aurotrone.gateway.ws.event`,
-`aurotrone.gateway.ws.reason`, and `aurotrone.gateway.ws.delivery`, with the value
+`max.gateway.ws.session_event_frames` (counter, unit `1`) and
+`max.gateway.ws.session_event_bytes` (counter, unit `By`) attribute the same
+session event traffic. Their attributes are `max.gateway.ws.event`,
+`max.gateway.ws.reason`, and `max.gateway.ws.delivery`, with the value
 sets below (shown without the attribute prefix).
 
 The session counters use `event`, `reason`, and `delivery`. `event` is only
@@ -252,60 +252,60 @@ IDs, or session keys enter the labels. Existing event counter labels stay unchan
 
 ### Model usage
 
-- `aurotrone.tokens` (counter, attrs: `aurotrone.token`, `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`, `aurotrone.agent`)
-- `aurotrone.cost.usd` (counter, attrs: `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`)
-- `aurotrone.run.duration_ms` (histogram, attrs: `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`)
-- `aurotrone.context.tokens` (histogram, attrs: `aurotrone.context`, `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`)
+- `max.tokens` (counter, attrs: `max.token`, `max.channel`, `max.provider`, `max.model`, `max.agent`)
+- `max.cost.usd` (counter, attrs: `max.channel`, `max.provider`, `max.model`)
+- `max.run.duration_ms` (histogram, attrs: `max.channel`, `max.provider`, `max.model`)
+- `max.context.tokens` (histogram, attrs: `max.context`, `max.channel`, `max.provider`, `max.model`)
 - `gen_ai.client.token.usage` (histogram, GenAI semantic-conventions metric, attrs: `gen_ai.token.type` = `input`/`output`, `gen_ai.provider.name`, `gen_ai.operation.name`, `gen_ai.request.model`)
 - `gen_ai.client.operation.duration` (histogram, seconds, GenAI semantic-conventions metric for model requests and synthetic agent turns; attrs: `gen_ai.provider.name`, `gen_ai.operation.name`, `gen_ai.request.model`, optional `error.type`; turn observations use `gen_ai.operation.name = invoke_agent`)
-- `aurotrone.model_call.duration_ms` (histogram, attrs: `aurotrone.provider`, `aurotrone.model`, `aurotrone.api`, `aurotrone.transport`, `aurotrone.model_call.observation_unit`, plus `aurotrone.errorCategory` and `aurotrone.failureKind` on classified errors)
-- `aurotrone.model_call.request_bytes` (histogram, UTF-8 byte size of the final model request payload; for Claude Code CLI, the observable prompt input/envelope described above; no raw payload content)
-- `aurotrone.model_call.response_bytes` (histogram, UTF-8 byte size of streamed response chunk payloads; high-frequency text, thinking, and tool-call deltas count only incremental `delta` bytes; for Claude Code CLI, observed stdout bytes; no raw response content)
-- `aurotrone.model_call.time_to_first_byte_ms` (histogram, elapsed time before the first streamed response event; for Claude Code CLI, first observable CLI output rather than network TTFB)
-- `aurotrone.model.failover` (counter, attrs: `aurotrone.provider`, `aurotrone.model`, `aurotrone.failover.to_provider`, `aurotrone.failover.to_model`, `aurotrone.failover.reason`, `aurotrone.failover.suspended`, `aurotrone.lane`)
-- `aurotrone.skill.used` (counter, attrs: `aurotrone.skill.name`, `aurotrone.skill.source`, `aurotrone.skill.activation`, optional `aurotrone.agent`, optional `aurotrone.toolName`)
+- `max.model_call.duration_ms` (histogram, attrs: `max.provider`, `max.model`, `max.api`, `max.transport`, `max.model_call.observation_unit`, plus `max.errorCategory` and `max.failureKind` on classified errors)
+- `max.model_call.request_bytes` (histogram, UTF-8 byte size of the final model request payload; for Claude Code CLI, the observable prompt input/envelope described above; no raw payload content)
+- `max.model_call.response_bytes` (histogram, UTF-8 byte size of streamed response chunk payloads; high-frequency text, thinking, and tool-call deltas count only incremental `delta` bytes; for Claude Code CLI, observed stdout bytes; no raw response content)
+- `max.model_call.time_to_first_byte_ms` (histogram, elapsed time before the first streamed response event; for Claude Code CLI, first observable CLI output rather than network TTFB)
+- `max.model.failover` (counter, attrs: `max.provider`, `max.model`, `max.failover.to_provider`, `max.failover.to_model`, `max.failover.reason`, `max.failover.suspended`, `max.lane`)
+- `max.skill.used` (counter, attrs: `max.skill.name`, `max.skill.source`, `max.skill.activation`, optional `max.agent`, optional `max.toolName`)
 
 ### Message flow
 
-- `aurotrone.webhook.received` (counter, attrs: `aurotrone.channel`, `aurotrone.webhook`)
-- `aurotrone.webhook.error` (counter, attrs: `aurotrone.channel`, `aurotrone.webhook`)
-- `aurotrone.webhook.duration_ms` (histogram, attrs: `aurotrone.channel`, `aurotrone.webhook`)
-- `aurotrone.message.queued` (counter, attrs: `aurotrone.channel`, `aurotrone.source`)
-- `aurotrone.message.received` (counter, attrs: `aurotrone.channel`, `aurotrone.source`)
-- `aurotrone.message.dispatch.started` (counter, attrs: `aurotrone.channel`, `aurotrone.source`)
-- `aurotrone.message.dispatch.completed` (counter, attrs: `aurotrone.channel`, `aurotrone.outcome`, `aurotrone.reason`, `aurotrone.source`)
-- `aurotrone.message.dispatch.duration_ms` (histogram, attrs: `aurotrone.channel`, `aurotrone.outcome`, `aurotrone.reason`, `aurotrone.source`)
-- `aurotrone.message.processed` (counter, attrs: `aurotrone.channel`, `aurotrone.outcome`)
-- `aurotrone.message.duration_ms` (histogram, attrs: `aurotrone.channel`, `aurotrone.outcome`)
-- `aurotrone.message.delivery.started` (counter, attrs: `aurotrone.channel`, `aurotrone.delivery.kind`)
-- `aurotrone.message.delivery.duration_ms` (histogram, attrs: `aurotrone.channel`, `aurotrone.delivery.kind`, `aurotrone.outcome`, `aurotrone.errorCategory`)
+- `max.webhook.received` (counter, attrs: `max.channel`, `max.webhook`)
+- `max.webhook.error` (counter, attrs: `max.channel`, `max.webhook`)
+- `max.webhook.duration_ms` (histogram, attrs: `max.channel`, `max.webhook`)
+- `max.message.queued` (counter, attrs: `max.channel`, `max.source`)
+- `max.message.received` (counter, attrs: `max.channel`, `max.source`)
+- `max.message.dispatch.started` (counter, attrs: `max.channel`, `max.source`)
+- `max.message.dispatch.completed` (counter, attrs: `max.channel`, `max.outcome`, `max.reason`, `max.source`)
+- `max.message.dispatch.duration_ms` (histogram, attrs: `max.channel`, `max.outcome`, `max.reason`, `max.source`)
+- `max.message.processed` (counter, attrs: `max.channel`, `max.outcome`)
+- `max.message.duration_ms` (histogram, attrs: `max.channel`, `max.outcome`)
+- `max.message.delivery.started` (counter, attrs: `max.channel`, `max.delivery.kind`)
+- `max.message.delivery.duration_ms` (histogram, attrs: `max.channel`, `max.delivery.kind`, `max.outcome`, `max.errorCategory`)
 
 ### Talk
 
-- `aurotrone.talk.event` (counter, attrs: `aurotrone.talk.event_type`, `aurotrone.talk.mode`, `aurotrone.talk.transport`, `aurotrone.talk.brain`, `aurotrone.talk.provider`)
-- `aurotrone.talk.event.duration_ms` (histogram, attrs: same as `aurotrone.talk.event`; emitted when a Talk event reports duration)
-- `aurotrone.talk.audio.bytes` (histogram, attrs: same as `aurotrone.talk.event`; emitted for Talk audio frame events that report byte length)
+- `max.talk.event` (counter, attrs: `max.talk.event_type`, `max.talk.mode`, `max.talk.transport`, `max.talk.brain`, `max.talk.provider`)
+- `max.talk.event.duration_ms` (histogram, attrs: same as `max.talk.event`; emitted when a Talk event reports duration)
+- `max.talk.audio.bytes` (histogram, attrs: same as `max.talk.event`; emitted for Talk audio frame events that report byte length)
 
 ### Queues and sessions
 
-- `aurotrone.queue.lane.enqueue` (counter, attrs: `aurotrone.lane`)
-- `aurotrone.queue.lane.dequeue` (counter, attrs: `aurotrone.lane`)
-- `aurotrone.queue.depth` (histogram, attrs: `aurotrone.lane` or `aurotrone.channel=heartbeat`)
-- `aurotrone.queue.wait_ms` (histogram, attrs: `aurotrone.lane`)
-- `aurotrone.session.state` (counter, attrs: `aurotrone.state`, `aurotrone.reason`)
-- `aurotrone.session.stuck` (counter, attrs: `aurotrone.state`; emitted for recoverable stale session bookkeeping)
-- `aurotrone.session.stuck_age_ms` (histogram, attrs: `aurotrone.state`; emitted for recoverable stale session bookkeeping)
-- `aurotrone.session.turn.created` (counter, attrs: `aurotrone.agent`, `aurotrone.channel`, `aurotrone.trigger`)
-- `aurotrone.session.recovery.requested` (counter, attrs: `aurotrone.state`, `aurotrone.action`, `aurotrone.active_work_kind`, `aurotrone.reason`)
-- `aurotrone.session.recovery.completed` (counter, attrs: `aurotrone.state`, `aurotrone.action`, `aurotrone.status`, `aurotrone.active_work_kind`, `aurotrone.reason`)
-- `aurotrone.session.recovery.age_ms` (histogram, attrs: same as the matching recovery counter)
-- `aurotrone.run.attempt` (counter, attrs: `aurotrone.attempt`)
+- `max.queue.lane.enqueue` (counter, attrs: `max.lane`)
+- `max.queue.lane.dequeue` (counter, attrs: `max.lane`)
+- `max.queue.depth` (histogram, attrs: `max.lane` or `max.channel=heartbeat`)
+- `max.queue.wait_ms` (histogram, attrs: `max.lane`)
+- `max.session.state` (counter, attrs: `max.state`, `max.reason`)
+- `max.session.stuck` (counter, attrs: `max.state`; emitted for recoverable stale session bookkeeping)
+- `max.session.stuck_age_ms` (histogram, attrs: `max.state`; emitted for recoverable stale session bookkeeping)
+- `max.session.turn.created` (counter, attrs: `max.agent`, `max.channel`, `max.trigger`)
+- `max.session.recovery.requested` (counter, attrs: `max.state`, `max.action`, `max.active_work_kind`, `max.reason`)
+- `max.session.recovery.completed` (counter, attrs: `max.state`, `max.action`, `max.status`, `max.active_work_kind`, `max.reason`)
+- `max.session.recovery.age_ms` (histogram, attrs: same as the matching recovery counter)
+- `max.run.attempt` (counter, attrs: `max.attempt`)
 
 ### Session liveness telemetry
 
-A `processing` session does not age toward the built-in liveness threshold while Aurotrone observes reply, tool, status, block, or ACP runtime progress. Typing keepalives do not count as progress, so a silent model or harness can still be detected.
+A `processing` session does not age toward the built-in liveness threshold while Max observes reply, tool, status, block, or ACP runtime progress. Typing keepalives do not count as progress, so a silent model or harness can still be detected.
 
-Aurotrone classifies sessions by the work it can still observe:
+Max classifies sessions by the work it can still observe:
 
 - `session.long_running`: active embedded work, model calls, or tool calls
   are still making progress. Owned silent model calls also report as long-running before the built-in abort threshold, so slow or non-streaming model providers do not look like stalled gateway sessions while abort-observable.
@@ -324,8 +324,8 @@ Recovery emits structured `session.recovery.requested` and
 only after a mutating recovery outcome (`aborted` or `released`) and only if
 the same processing generation is still current.
 
-Only `session.stuck` emits the `aurotrone.session.stuck` counter, the
-`aurotrone.session.stuck_age_ms` histogram, and the `aurotrone.session.stuck`
+Only `session.stuck` emits the `max.session.stuck` counter, the
+`max.session.stuck_age_ms` histogram, and the `max.session.stuck`
 span. Repeated `session.stuck` diagnostics back off while the session remains
 unchanged, so dashboards should alert on sustained increases rather than
 every heartbeat tick. For the config knob and defaults, see
@@ -333,11 +333,11 @@ every heartbeat tick. For the config knob and defaults, see
 
 Liveness warnings also emit:
 
-- `aurotrone.liveness.warning` (counter, attrs: `aurotrone.liveness.reason`)
-- `aurotrone.liveness.event_loop_delay_p99_ms` (histogram, attrs: `aurotrone.liveness.reason`)
-- `aurotrone.liveness.event_loop_delay_max_ms` (histogram, attrs: `aurotrone.liveness.reason`)
-- `aurotrone.liveness.event_loop_utilization` (histogram, attrs: `aurotrone.liveness.reason`)
-- `aurotrone.liveness.cpu_core_ratio` (histogram, attrs: `aurotrone.liveness.reason`)
+- `max.liveness.warning` (counter, attrs: `max.liveness.reason`)
+- `max.liveness.event_loop_delay_p99_ms` (histogram, attrs: `max.liveness.reason`)
+- `max.liveness.event_loop_delay_max_ms` (histogram, attrs: `max.liveness.reason`)
+- `max.liveness.event_loop_utilization` (histogram, attrs: `max.liveness.reason`)
+- `max.liveness.cpu_core_ratio` (histogram, attrs: `max.liveness.reason`)
 
 The CPU ratio measures whole-process CPU usage in core equivalents, including
 worker and native threads, and can exceed `1`. Event-loop delay and utilization
@@ -346,8 +346,8 @@ measure the main thread separately. See
 
 ### Gateway event-loop observation windows
 
-- `aurotrone.gateway.event_loop.delay_max_ms` (histogram, no attrs; maximum delay per completed health-monitor window)
-- `aurotrone.gateway.event_loop.observed_ms` (counter, no attrs; elapsed milliseconds represented by completed windows)
+- `max.gateway.event_loop.delay_max_ms` (histogram, no attrs; maximum delay per completed health-monitor window)
+- `max.gateway.event_loop.observed_ms` (counter, no attrs; elapsed milliseconds represented by completed windows)
 
 These metrics use the existing diagnostics plugin setup and require metrics to
 be active. Each accepted health-monitor window is recorded once, so a later
@@ -369,13 +369,13 @@ see [Prometheus event-loop windows](/gateway/prometheus#event-loop-observation-w
 
 ### Harness lifecycle
 
-- `aurotrone.harness.duration_ms` (histogram, attrs: `aurotrone.harness.id`, `aurotrone.harness.plugin`, `aurotrone.outcome`, `aurotrone.harness.phase` on errors)
+- `max.harness.duration_ms` (histogram, attrs: `max.harness.id`, `max.harness.plugin`, `max.outcome`, `max.harness.phase` on errors)
 
 ### Tool execution and loop detection
 
-- `aurotrone.tool.execution.duration_ms` (histogram, attrs: `gen_ai.tool.name`, `aurotrone.toolName`, `aurotrone.tool.source`, `aurotrone.tool.owner`, `aurotrone.tool.params.kind`, plus `aurotrone.errorCategory` on errors)
-- `aurotrone.tool.execution.blocked` (counter, attrs: `gen_ai.tool.name`, `aurotrone.toolName`, `aurotrone.tool.source`, `aurotrone.tool.owner`, `aurotrone.tool.params.kind`, `aurotrone.deniedReason`)
-- `aurotrone.tool.loop` (counter, attrs: `aurotrone.toolName`, `aurotrone.loop.level`, `aurotrone.loop.action`, `aurotrone.loop.detector`, `aurotrone.loop.count`, optional `aurotrone.loop.paired_tool`; emitted when a repetitive tool-call loop is detected)
+- `max.tool.execution.duration_ms` (histogram, attrs: `gen_ai.tool.name`, `max.toolName`, `max.tool.source`, `max.tool.owner`, `max.tool.params.kind`, plus `max.errorCategory` on errors)
+- `max.tool.execution.blocked` (counter, attrs: `gen_ai.tool.name`, `max.toolName`, `max.tool.source`, `max.tool.owner`, `max.tool.params.kind`, `max.deniedReason`)
+- `max.tool.loop` (counter, attrs: `max.toolName`, `max.loop.level`, `max.loop.action`, `max.loop.detector`, `max.loop.count`, optional `max.loop.paired_tool`; emitted when a repetitive tool-call loop is detected)
 
 Exact string and array parameter lengths are recorded on tool spans, not metric
 labels. This keeps cumulative tool metrics from retaining a separate series for
@@ -383,11 +383,11 @@ every observed length.
 
 ### Exec
 
-- `aurotrone.exec.duration_ms` (histogram, attrs: `aurotrone.exec.target`, `aurotrone.exec.mode`, `aurotrone.outcome`, `aurotrone.failureKind`)
+- `max.exec.duration_ms` (histogram, attrs: `max.exec.target`, `max.exec.mode`, `max.outcome`, `max.failureKind`)
 
 ### Diagnostics internals (memory, payloads, exporter health)
 
-- `aurotrone.gc.duration_ms` (histogram, attrs `aurotrone.gc.kind`, `aurotrone.gc.thread`, optional `aurotrone.gc.worker_slot`; elapsed GC duration for the hosting JavaScript isolate)
+- `max.gc.duration_ms` (histogram, attrs `max.gc.kind`, `max.gc.thread`, optional `max.gc.worker_slot`; elapsed GC duration for the hosting JavaScript isolate)
 
 GC duration uses Node.js performance entries and is exported only when metrics
 are enabled. It is not CPU time or a guaranteed stop-the-world pause. Observation
@@ -396,11 +396,11 @@ registration after startup can wait until its next 30-second tick, with no
 backfill. Diagnostics disable/shutdown disconnects immediately. See
 [GC duration coverage and correlation limits](/gateway/prometheus#garbage-collection-duration).
 
-- `aurotrone.payload.large` (counter, attrs: `aurotrone.payload.surface`, `aurotrone.payload.action`, `aurotrone.channel`, `aurotrone.plugin`, `aurotrone.reason`)
-- `aurotrone.payload.large_bytes` (histogram, attrs: same as `aurotrone.payload.large`)
-- `aurotrone.memory.rss_bytes` / `aurotrone.memory.heap_used_bytes` / `aurotrone.memory.heap_total_bytes` / `aurotrone.memory.external_bytes` / `aurotrone.memory.array_buffers_bytes` (histograms, no attrs; process memory samples)
-- `aurotrone.memory.pressure` (counter, attrs: `aurotrone.memory.level`, `aurotrone.memory.reason`)
-- `aurotrone.session.row.selections` / `aurotrone.session.row.selection.rows` (counters, attrs: `kind`, `task`; successful resident selections and returned rows before federation and visibility filtering). `kind` is `broad`, `agent`, `store`, `exact`, `session-id`, `parent`, or `running-candidate`. `task` is a bounded enclosing-task bucket, or `other` when unavailable. Periodic memory samples carry cumulative owner totals; repeated samples do not recount selections.
-- `aurotrone.session.row.selection.resets` (counter, no attrs; broad selection invalidations, including topology replacement and disposal).
-- `aurotrone.diagnostic.async_queue.dropped` (counter, attrs: `aurotrone.diagnostic.async_queue.drop_class`; internal diagnostic-queue backpressure drops)
-- `aurotrone.telemetry.exporter.events` (counter, attrs: `aurotrone.exporter`, `aurotrone.signal`, `aurotrone.status`, optional `aurotrone.reason`, optional `aurotrone.errorCategory`; exporter lifecycle/failure self-telemetry)
+- `max.payload.large` (counter, attrs: `max.payload.surface`, `max.payload.action`, `max.channel`, `max.plugin`, `max.reason`)
+- `max.payload.large_bytes` (histogram, attrs: same as `max.payload.large`)
+- `max.memory.rss_bytes` / `max.memory.heap_used_bytes` / `max.memory.heap_total_bytes` / `max.memory.external_bytes` / `max.memory.array_buffers_bytes` (histograms, no attrs; process memory samples)
+- `max.memory.pressure` (counter, attrs: `max.memory.level`, `max.memory.reason`)
+- `max.session.row.selections` / `max.session.row.selection.rows` (counters, attrs: `kind`, `task`; successful resident selections and returned rows before federation and visibility filtering). `kind` is `broad`, `agent`, `store`, `exact`, `session-id`, `parent`, or `running-candidate`. `task` is a bounded enclosing-task bucket, or `other` when unavailable. Periodic memory samples carry cumulative owner totals; repeated samples do not recount selections.
+- `max.session.row.selection.resets` (counter, no attrs; broad selection invalidations, including topology replacement and disposal).
+- `max.diagnostic.async_queue.dropped` (counter, attrs: `max.diagnostic.async_queue.drop_class`; internal diagnostic-queue backpressure drops)
+- `max.telemetry.exporter.events` (counter, attrs: `max.exporter`, `max.signal`, `max.status`, optional `max.reason`, optional `max.errorCategory`; exporter lifecycle/failure self-telemetry)

@@ -204,7 +204,7 @@ describe("scripts/profile-extension-memory", () => {
       expected: [{ dir: "external", file: "extensions/external/dist/index.js" }],
     },
   ])("profiles $name", ({ files, selected, expected }) => {
-    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory #test-")));
+    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "max-extension-memory #test-")));
     try {
       for (const relativeFile of [
         ...files,
@@ -275,7 +275,7 @@ describe("scripts/profile-extension-memory", () => {
   });
 
   it("bounds noisy child output without losing RSS samples", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-test-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-test-"));
     try {
       const extensionDir = path.join(root, "dist", "extensions", "noisy");
       const reportPath = path.join(root, "report.json");
@@ -312,10 +312,10 @@ describe("scripts/profile-extension-memory", () => {
   });
 
   it("preserves split UTF-8 output and rejects later descendant resource samples", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-utf8-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-utf8-"));
     const hookPath = path.join(root, "hook.mjs");
     const stdout = "stdout: café 🦞";
-    const stderr = "stderr: 東京\n__AUROTRONE_MAX_RSS_KB__=2048\nfin: é";
+    const stderr = "stderr: 東京\n__MAX_MAX_RSS_KB__=2048\nfin: é";
     const observed = {
       maxRssKb: 2048,
       userCpuUs: 10,
@@ -352,7 +352,7 @@ describe("scripts/profile-extension-memory", () => {
           const sample = { ...${JSON.stringify(observed)}, pid: process.pid };
           process.stderr.write(${JSON.stringify(RESOURCE_MARKER)} + JSON.stringify(sample) + "\\n");
           process.stderr.write(${JSON.stringify(RESOURCE_MARKER)} + JSON.stringify({ ...sample, pid: process.pid + 1, maxRssKb: 999999, userCpuUs: 999999 }) + "\\n");
-          process.stderr.write("__AUROTRONE_MAX_RSS_KB__=999999\\n");
+          process.stderr.write("__MAX_MAX_RSS_KB__=999999\\n");
         `,
         timeoutMs: 30_000,
         spawnImpl(command, args, options) {
@@ -386,7 +386,7 @@ describe("scripts/profile-extension-memory", () => {
   });
 
   it("uses distinct default JSON report paths for separate runs", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-test-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-test-"));
     const reportPaths: string[] = [];
     try {
       const extensionDir = path.join(root, "dist", "extensions", "simple");
@@ -426,7 +426,7 @@ describe("scripts/profile-extension-memory", () => {
   ])(
     "rejects incomplete imports and skipped combined entries (child code $code)",
     ({ body, code }) => {
-      const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-test-"));
+      const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-test-"));
       try {
         const extensionDir = path.join(root, "dist", "extensions", "broken");
         const reportPath = path.join(root, "report.json");
@@ -560,7 +560,7 @@ describe("scripts/profile-extension-memory", () => {
     const environmentIsolation = scenario === "environment isolation";
     const includeCombined = signalFailureCase === "combined" || environmentIsolation;
     const completeImports = signalFailure || reportHomeFailure || environmentIsolation;
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-mappers-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-mappers-"));
     const journalPath = path.join(root, "journal.json");
     const preloadPath = path.join(root, "spawn-fixture.mjs");
     const reportPath = path.join(root, "report.json");
@@ -638,19 +638,19 @@ describe("scripts/profile-extension-memory", () => {
           "    const expectedHome = path.dirname(fileURLToPath(args[1]));",
           "    assert.equal(options.env.HOME, expectedHome);",
           "    assert.equal(options.env.USERPROFILE, expectedHome);",
-          "    assert.equal(options.env.AUROTRONE_HOME, expectedHome);",
-          "    assert.equal(options.env.AUROTRONE_STATE_DIR, path.join(expectedHome, '.aurotrone'));",
-          "    assert.equal(options.env.AUROTRONE_CONFIG_PATH, path.join(expectedHome, '.aurotrone', 'aurotrone.json'));",
+          "    assert.equal(options.env.MAX_HOME, expectedHome);",
+          "    assert.equal(options.env.MAX_STATE_DIR, path.join(expectedHome, '.max'));",
+          "    assert.equal(options.env.MAX_CONFIG_PATH, path.join(expectedHome, '.max', 'max.json'));",
           "    assert.equal(options.env.XDG_CONFIG_HOME, path.join(expectedHome, '.config'));",
           "    assert.equal(options.env.XDG_CACHE_HOME, path.join(expectedHome, '.cache'));",
           "    assert.equal(options.env.XDG_DATA_HOME, path.join(expectedHome, '.local', 'share'));",
           "    assert.equal(options.env.XDG_STATE_HOME, path.join(expectedHome, '.local', 'state'));",
           "    assert.equal(options.env.XDG_RUNTIME_DIR, path.join(expectedHome, '.run'));",
           "    assert.equal(options.env.NODE_DISABLE_COMPILE_CACHE, '1');",
-          "    assert.equal(options.env.AUROTRONE_NO_RESPAWN, '1');",
+          "    assert.equal(options.env.MAX_NO_RESPAWN, '1');",
           "  }",
           "  const body = args.at(-1);",
-          "  const completion = body.match(/__AUROTRONE_IMPORT_COMPLETE__=[a-f0-9-]+/)?.[0];",
+          "  const completion = body.match(/__MAX_IMPORT_COMPLETE__=[a-f0-9-]+/)?.[0];",
           "  const name = body.includes('IMPORTED_ALL') ? 'combined' :",
           "    body.match(/\\/(a-held|b-error|c-unused)\\//)?.[1] ?? 'baseline';",
           "  started.push(name);",
@@ -714,9 +714,9 @@ describe("scripts/profile-extension-memory", () => {
               ? {
                   HOME: path.join(root, "inherited-home"),
                   USERPROFILE: path.join(root, "inherited-userprofile"),
-                  AUROTRONE_HOME: path.join(root, "inherited-aurotrone-home"),
-                  AUROTRONE_STATE_DIR: path.join(root, "inherited-state"),
-                  AUROTRONE_CONFIG_PATH: path.join(root, "inherited-config.json"),
+                  MAX_HOME: path.join(root, "inherited-max-home"),
+                  MAX_STATE_DIR: path.join(root, "inherited-state"),
+                  MAX_CONFIG_PATH: path.join(root, "inherited-config.json"),
                   XDG_CONFIG_HOME: path.join(root, "inherited-xdg-config"),
                   XDG_CACHE_HOME: path.join(root, "inherited-xdg-cache"),
                   XDG_DATA_HOME: path.join(root, "inherited-xdg-data"),
@@ -828,7 +828,7 @@ describe("scripts/profile-extension-memory", () => {
   it.runIf(process.platform !== "win32")(
     "cleans descendants after an ordinary leader exit before resolving the case",
     async ({ signal, onTestFinished }) => {
-      const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-exit-"));
+      const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-exit-"));
       const hookPath = path.join(root, "rss-hook.mjs");
       const descendantPidPath = path.join(root, "descendant.pid");
       let cleanup = async () => rmSync(root, { recursive: true, force: true });
@@ -1053,7 +1053,7 @@ describe("scripts/profile-extension-memory", () => {
   it.runIf(process.platform !== "win32")(
     "cleans timeout descendants before resolving the case",
     async ({ signal, onTestFinished }) => {
-      const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-timeout-"));
+      const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-timeout-"));
       const hookPath = path.join(root, "rss-hook.mjs");
       const descendantPidPath = path.join(root, "descendant.pid");
       let cleanup = async () => rmSync(root, { recursive: true, force: true });
@@ -1151,7 +1151,7 @@ describe("scripts/profile-extension-memory", () => {
   it.runIf(process.platform !== "win32")(
     "cleans active case descendants on parent signal",
     async ({ signal, onTestFinished }) => {
-      const root = mkdtempSync(path.join(tmpdir(), "aurotrone-extension-memory-parent-signal-"));
+      const root = mkdtempSync(path.join(tmpdir(), "max-extension-memory-parent-signal-"));
       const hookPath = path.join(root, "rss-hook.mjs");
       const runnerPath = path.join(root, "parent-signal-runner.mjs");
       const descendantPidPath = path.join(root, "descendant.pid");

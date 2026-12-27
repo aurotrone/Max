@@ -1,9 +1,9 @@
-import { resolveImageSourceUrl } from "aurotrone/plugin-sdk/image-generation";
+import { resolveImageSourceUrl } from "max/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -12,13 +12,13 @@ import {
   resolveProviderOperationTimeoutMs,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   asSafeIntegerInRange,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { VideoGenerationProvider } from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/string-coerce-runtime";
+import type { VideoGenerationProvider } from "max/plugin-sdk/video-generation";
 import { BYTEPLUS_BASE_URL } from "./models.js";
 
 const DEFAULT_BYTEPLUS_VIDEO_MODEL = "seedance-1-0-pro-250528";

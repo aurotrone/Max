@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { normalizeHomeDirValue } from "@aurotrone/normalization-core/home-dir";
+import { normalizeHomeDirValue } from "@max/normalization-core/home-dir";
 import { isStandaloneRuntimeExecutable } from "../../cli-invocation.mjs";
 import { isForegroundGatewayRunArgv } from "../../gateway-run-argv.mjs";
 import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
@@ -12,7 +12,7 @@ import { resolveConfigDir } from "../infra/config-dir.js";
 import { loadParsedDotEnvFiles, readDotEnvFileAsyncCore } from "../infra/dotenv-global-core.js";
 import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { ignoreMissingPath } from "../infra/errno.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { GIT_RELEASE_LAUNCHER } from "../infra/git-release-paths.js";
 import {
   resolveFilesystemPath,
@@ -103,7 +103,7 @@ export async function readLaunchAgentGatewayForRemoval(
       executable ?? command.programArguments[0] ?? "",
       ...command.programArguments.slice(1),
     ];
-    const savedWrapper = command.environment?.AUROTRONE_WRAPPER?.trim();
+    const savedWrapper = command.environment?.MAX_WRAPPER?.trim();
     const configuredWrapper = Boolean(
       savedWrapper &&
       path.isAbsolute(savedWrapper) &&
@@ -144,15 +144,15 @@ export async function readLaunchAgentGatewayForRemoval(
       args.slice(0, entry).some((arg) => /^--env-file(?:-if-exists)?(?:=|$)/u.test(arg)) ||
       (!standalone &&
         !configuredWrapper &&
-        classifyAurotroneArgv(resolveServiceRuntimeArguments(args), {
+        classifyMaxArgv(resolveServiceRuntimeArguments(args), {
           command: "gateway",
           cwd: workingDirectory,
           requirePackageIdentity: true,
-        }).kind !== "aurotrone")
+        }).kind !== "max")
     ) {
       throw new Error(failure);
     }
-    const kind = selected.AUROTRONE_SERVICE_KIND?.trim();
+    const kind = selected.MAX_SERVICE_KIND?.trim();
     if (kind && kind !== GATEWAY_SERVICE_KIND) {
       throw new Error(failure);
     }
@@ -161,7 +161,7 @@ export async function readLaunchAgentGatewayForRemoval(
         throw new Error(failure);
       }
       if (!runtimeDotEnvDisabled) {
-        const identityKeys = new Set([...stateDirectoryEnvironmentKeys, "AUROTRONE_CONFIG_PATH"]);
+        const identityKeys = new Set([...stateDirectoryEnvironmentKeys, "MAX_CONFIG_PATH"]);
         if (normalizeHomeDirValue(selected.HOME) || normalizeHomeDirValue(selected.USERPROFILE)) {
           identityKeys.delete("PREFIX");
           identityKeys.delete("ANDROID_DATA");
@@ -186,9 +186,9 @@ export async function readLaunchAgentGatewayForRemoval(
       for (const key of [
         "HOME",
         "USERPROFILE",
-        "AUROTRONE_HOME",
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_CONFIG_PATH",
+        "MAX_HOME",
+        "MAX_STATE_DIR",
+        "MAX_CONFIG_PATH",
       ]) {
         const value = selected[key]?.trim();
         if (value && !path.isAbsolute(value) && !/^~(?:$|\/)/u.test(value)) {
@@ -215,7 +215,7 @@ export async function readLaunchAgentGatewayForRemoval(
       if (
         !(await isManagedReleaseLauncher(args[entry]!, {
           ...selected,
-          AUROTRONE_STATE_DIR: path.dirname(path.dirname(args[entry]!)),
+          MAX_STATE_DIR: path.dirname(path.dirname(args[entry]!)),
         }))
       ) {
         throw new Error(failure);

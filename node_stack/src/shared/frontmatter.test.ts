@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, test } from "vitest";
 import {
-  applyAurotroneManifestInstallCommonFields,
+  applyMaxManifestInstallCommonFields,
   parseFrontmatterBool,
-  parseAurotroneManifestInstallBase,
-  resolveAurotroneManifestBlock,
-  resolveAurotroneManifestInstall,
-  resolveAurotroneManifestOs,
-  resolveAurotroneManifestRequires,
+  parseMaxManifestInstallBase,
+  resolveMaxManifestBlock,
+  resolveMaxManifestInstall,
+  resolveMaxManifestOs,
+  resolveMaxManifestRequires,
 } from "./frontmatter.js";
 
 describe("shared/frontmatter", () => {
@@ -18,36 +18,36 @@ describe("shared/frontmatter", () => {
     expect(parseFrontmatterBool("maybe", false)).toBe(false);
   });
 
-  test("resolveAurotroneManifestBlock returns undefined for invalid input", () => {
-    expect(resolveAurotroneManifestBlock({ frontmatter: {} })).toBeUndefined();
+  test("resolveMaxManifestBlock returns undefined for invalid input", () => {
+    expect(resolveMaxManifestBlock({ frontmatter: {} })).toBeUndefined();
     expect(
-      resolveAurotroneManifestBlock({ frontmatter: { metadata: "not-json5" } }),
+      resolveMaxManifestBlock({ frontmatter: { metadata: "not-json5" } }),
     ).toBeUndefined();
-    expect(resolveAurotroneManifestBlock({ frontmatter: { metadata: "123" } })).toBeUndefined();
-    expect(resolveAurotroneManifestBlock({ frontmatter: { metadata: "[]" } })).toBeUndefined();
+    expect(resolveMaxManifestBlock({ frontmatter: { metadata: "123" } })).toBeUndefined();
+    expect(resolveMaxManifestBlock({ frontmatter: { metadata: "[]" } })).toBeUndefined();
     expect(
-      resolveAurotroneManifestBlock({ frontmatter: { metadata: "{ nope: { a: 1 } }" } }),
+      resolveMaxManifestBlock({ frontmatter: { metadata: "{ nope: { a: 1 } }" } }),
     ).toBeUndefined();
   });
 
   it("normalizes manifest requirement and os lists", () => {
     expect(
-      resolveAurotroneManifestRequires({
+      resolveMaxManifestRequires({
         requires: {
           bins: "bun, node",
           anyBins: [" ffmpeg ", ""],
-          env: ["AUROTRONE_TOKEN", " AUROTRONE_URL "],
+          env: ["MAX_TOKEN", " MAX_URL "],
           config: null,
         },
       }),
     ).toEqual({
       bins: ["bun", "node"],
       anyBins: ["ffmpeg"],
-      env: ["AUROTRONE_TOKEN", "AUROTRONE_URL"],
+      env: ["MAX_TOKEN", "MAX_URL"],
       config: [],
     });
-    expect(resolveAurotroneManifestRequires({})).toBeUndefined();
-    expect(resolveAurotroneManifestOs({ os: [" darwin ", "linux", ""] })).toEqual([
+    expect(resolveMaxManifestRequires({})).toBeUndefined();
+    expect(resolveMaxManifestOs({ os: [" darwin ", "linux", ""] })).toEqual([
       "darwin",
       "linux",
     ]);
@@ -56,12 +56,12 @@ describe("shared/frontmatter", () => {
   it("parses and applies install common fields", () => {
     const raw = { type: " Brew ", id: "brew.git", label: "Git", bins: [" git ", "git"] };
     const expectedRaw = structuredClone(raw);
-    const parsed = parseAurotroneManifestInstallBase(raw, ["brew", "npm"]);
+    const parsed = parseMaxManifestInstallBase(raw, ["brew", "npm"]);
     const common = { id: "brew.git", label: "Git", bins: ["git", "git"] };
     expect(parsed).toEqual({ raw: expectedRaw, kind: "brew", ...common });
-    expect(parseAurotroneManifestInstallBase({ kind: "bad" }, ["brew"])).toBeUndefined();
+    expect(parseMaxManifestInstallBase({ kind: "bad" }, ["brew"])).toBeUndefined();
     expect(
-      applyAurotroneManifestInstallCommonFields<{
+      applyMaxManifestInstallCommonFields<{
         extra: boolean;
         id?: string;
         label?: string;
@@ -73,10 +73,10 @@ describe("shared/frontmatter", () => {
   it("prefers explicit kind, ignores invalid common fields, and leaves missing ones untouched", () => {
     const raw = { kind: " npm ", type: "brew", id: 42, label: null, bins: [" ", ""] };
     const expectedRaw = structuredClone(raw);
-    const parsed = parseAurotroneManifestInstallBase(raw, ["brew", "npm"]);
+    const parsed = parseMaxManifestInstallBase(raw, ["brew", "npm"]);
     expect(parsed).toEqual({ raw: expectedRaw, kind: "npm" });
     expect(
-      applyAurotroneManifestInstallCommonFields(
+      applyMaxManifestInstallCommonFields(
         { id: "keep", label: "Keep", bins: ["bun"] },
         parsed!,
       ),
@@ -86,7 +86,7 @@ describe("shared/frontmatter", () => {
   it("maps install entries through the parser and filters rejected specs", () => {
     const keep = { id: "keep" };
     expect(
-      resolveAurotroneManifestInstall({ install: [keep, { id: "drop" }, "bad"] }, (entry) =>
+      resolveMaxManifestInstall({ install: [keep, { id: "drop" }, "bad"] }, (entry) =>
         entry === keep ? { id: "keep" } : undefined,
       ),
     ).toEqual([{ id: "keep" }]);

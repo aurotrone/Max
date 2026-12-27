@@ -14,15 +14,15 @@ import { readBoardHtml } from "../../boards/board-store.test-support.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../../infra/system-events.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { verifyBoardViewTicket } from "../board-view-ticket.js";
-import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
+import { setMaxIdAuroOriginResolver } from "../max-id/auro-origin.js";
 import { createRemoteControlUiIngressTestContext } from "../remote-control-ui.test-support.js";
 import { makeClient } from "../server-broadcast.test-helpers.js";
 import * as sessionObserverModel from "../session-observer-model.js";
@@ -217,7 +217,7 @@ describe("board gateway methods", () => {
       const widget = findWidget(first, name);
       expect(widget).toMatchObject({
         frameUrl: expect.stringMatching(
-          new RegExp(`^/__aurotrone__/board/agent%3Amain%3Amain/${name}/index\\.html\\?bt=v1\\.`),
+          new RegExp(`^/__max__/board/agent%3Amain%3Amain/${name}/index\\.html\\?bt=v1\\.`),
         ),
         viewTicket: expect.stringMatching(/^v1\./u),
         viewTicketTtlMs: 1_200_000,
@@ -229,15 +229,15 @@ describe("board gateway methods", () => {
     for (const name of ["app", "rejected"]) {
       expect(findWidget(first, name)).not.toHaveProperty("frameUrl");
     }
-    client.browserOrigin = { aurotroneIdTunnel: true };
+    client.browserOrigin = { maxIdTunnel: true };
     const unlinked = await get();
     for (const name of ["plain", "status"]) {
       const widget = findWidget(unlinked, name);
       expect(widget.sandboxUrl).toBe(findWidget(first, name).sandboxUrl);
       expect(widget).not.toHaveProperty("sandboxShellHtml");
     }
-    setAurotroneIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
-    onTestFinished(() => setAurotroneIdAuroOriginResolver(undefined));
+    setMaxIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
+    onTestFinished(() => setMaxIdAuroOriginResolver(undefined));
     const linked = await get();
     for (const name of ["plain", "status"]) {
       const widget = findWidget(linked, name);
@@ -251,7 +251,7 @@ describe("board gateway methods", () => {
       );
       expect(widget.sandboxShellHtml).toBe(buildSandboxHostDocument(csp).html);
     }
-    client.browserOrigin = { aurotroneIdTunnel: false };
+    client.browserOrigin = { maxIdTunnel: false };
     const directLinked = await get();
     for (const name of ["plain", "status"]) {
       expect(findWidget(directLinked, name).sandboxUrl).toBe(findWidget(first, name).sandboxUrl);
@@ -264,7 +264,7 @@ describe("board gateway methods", () => {
       expect(widget.frameUrl).not.toBe(findWidget(first, name).frameUrl);
       expect(new URL(widget.frameUrl!)).toMatchObject({
         origin: "https://ui.example.test",
-        pathname: `/__aurotrone__/board/agent%3Amain%3Amain/${name}/index.html`,
+        pathname: `/__max__/board/agent%3Amain%3Amain/${name}/index.html`,
       });
       expect(widget).toMatchObject({ sandboxOrigin: "https://sandbox.example.test" });
       expect(new URL(widget.sandboxUrl!)).toMatchObject({
@@ -422,7 +422,7 @@ describe("board gateway methods", () => {
 
   it("installs the trusted bridge before arbitrary complete HTML", async () => {
     const { invoke, store } = createHarness();
-    const untrusted = '<!doctype html><script>void window.aurotrone?.prompt.send("forged")</script>';
+    const untrusted = '<!doctype html><script>void window.max?.prompt.send("forged")</script>';
 
     const response = await invoke("board.widget.put", {
       sessionKey: "session",
@@ -441,8 +441,8 @@ describe("board gateway methods", () => {
       "complete-document",
     );
     const document = stored && "html" in stored ? stored.html : "";
-    expect(document).toContain("aurotrone:widget-host-init-ack");
-    expect(document.indexOf("aurotrone:widget-bridge-port-offer")).toBeLessThan(
+    expect(document).toContain("max:widget-host-init-ack");
+    expect(document.indexOf("max:widget-bridge-port-offer")).toBeLessThan(
       document.indexOf(untrusted),
     );
     expect(document).toContain("connect-src https://api.open-meteo.com");
@@ -529,10 +529,10 @@ describe("website dashboard authoring", () => {
   };
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
 
   function createWebsiteHarness() {
@@ -566,8 +566,8 @@ describe("website dashboard authoring", () => {
       widgets: [{ ...website, contentOwner: "plugin", sizeW: 12, grantState: "none" }],
     });
 
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     const reloaded = await invoke("board.get", { sessionKey });
     const board = reloaded.mock.calls[0]?.[1];
     expect(board).toMatchObject({ revision: 1, widgets: [{ props: create.props }] });

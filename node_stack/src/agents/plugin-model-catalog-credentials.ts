@@ -2,9 +2,9 @@ import { stat } from "node:fs/promises";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { resolveIdentityPathViaExistingAncestor } from "../infra/path-existence.js";
-import { runAurotroneAgentWriteAdmissions } from "../state/aurotrone-agent-write-admission.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { runMaxAgentWriteAdmissions } from "../state/max-agent-write-admission.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { withPluginModelCatalogWorker } from "./plugin-model-catalog-execution.js";
 import type { PluginModelCatalogCredentialCandidate } from "./plugin-model-catalog-read.worker.js";
 
@@ -33,11 +33,11 @@ export async function removePersistedPluginModelCatalogCredentials(params: {
   if (candidates.length === 0) {
     return;
   }
-  const context = captureAurotroneStateReadWorkerContext({ env });
-  const requiringCleanup = await runAurotroneAgentWriteAdmissions(
+  const context = captureMaxStateReadWorkerContext({ env });
+  const requiringCleanup = await runMaxAgentWriteAdmissions(
     candidates.map(({ agentId, databasePath }) => ({ agentId, path: databasePath, env })),
     async () => {
-      const result = await runAurotroneStateWorkerOperation(
+      const result = await runMaxStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({

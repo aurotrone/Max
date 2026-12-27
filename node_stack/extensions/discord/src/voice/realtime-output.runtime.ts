@@ -1,7 +1,7 @@
 import { PassThrough, pipeline } from "node:stream";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createRealtimeVoiceOutputActivityTracker } from "aurotrone/plugin-sdk/realtime-voice-playback";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createRealtimeVoiceOutputActivityTracker } from "max/plugin-sdk/realtime-voice-playback";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import {
   DISCORD_AUDIO_PLAYED_BYTES,
   DISCORD_AUDIO_STARTED,

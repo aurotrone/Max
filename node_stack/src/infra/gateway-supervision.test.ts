@@ -10,12 +10,12 @@ import {
 
 const profileEnv = () => {
   const HOME = os.userInfo().homedir;
-  const AUROTRONE_STATE_DIR = path.join(HOME, ".aurotrone-work");
+  const MAX_STATE_DIR = path.join(HOME, ".max-work");
   return {
     HOME,
-    AUROTRONE_PROFILE: "work",
-    AUROTRONE_STATE_DIR,
-    AUROTRONE_CONFIG_PATH: path.join(AUROTRONE_STATE_DIR, "aurotrone.json"),
+    MAX_PROFILE: "work",
+    MAX_STATE_DIR,
+    MAX_CONFIG_PATH: path.join(MAX_STATE_DIR, "max.json"),
   };
 };
 const mutate = (env: NodeJS.ProcessEnv) => () =>
@@ -28,17 +28,17 @@ describe("gateway supervision", () => {
   });
 
   it("blocks native service mutation with actionable guidance", () => {
-    expect(mutate({ AUROTRONE_SUPERVISOR_MODE: "external" })).toThrow(
-      "Aurotrone gateway lifecycle is managed by an external supervisor " +
-        "(AUROTRONE_SUPERVISOR_MODE=external). Use that supervisor to restart the gateway.",
+    expect(mutate({ MAX_SUPERVISOR_MODE: "external" })).toThrow(
+      "Max gateway lifecycle is managed by an external supervisor " +
+        "(MAX_SUPERVISOR_MODE=external). Use that supervisor to restart the gateway.",
     );
   });
 
   it("blocks native service mutation for non-default install identity", () => {
     expect(
-      mutate({ HOME: "/home/operator", AUROTRONE_CONFIG_PATH: "/tmp/copied-aurotrone.json" }),
+      mutate({ HOME: "/home/operator", MAX_CONFIG_PATH: "/tmp/copied-max.json" }),
     ).toThrow(
-      `${NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON}. Rerun with HOME set to the OS account home, AUROTRONE_HOME either unset or pointing at that same home, and AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH either unset or pointing at the canonical paths for that account home and profile to restart the gateway.`,
+      `${NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON}. Rerun with HOME set to the OS account home, MAX_HOME either unset or pointing at that same home, and MAX_STATE_DIR and MAX_CONFIG_PATH either unset or pointing at the canonical paths for that account home and profile to restart the gateway.`,
     );
   });
 
@@ -47,9 +47,9 @@ describe("gateway supervision", () => {
   });
 
   it.each([
-    ["darwin", "macOS", "AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.gateway"],
-    ["linux", "Linux", "AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service"],
-    ["win32", "Windows", "AUROTRONE_WINDOWS_TASK_NAME", "Aurotrone Gateway"],
+    ["darwin", "macOS", "MAX_LAUNCHD_LABEL", "ai.max.gateway"],
+    ["linux", "Linux", "MAX_SYSTEMD_UNIT", "max-gateway.service"],
+    ["win32", "Windows", "MAX_WINDOWS_TASK_NAME", "Max Gateway"],
   ] as const)(
     "rejects named-profile service overrides on %s",
     (platform, platformName, envKey, value) => {
@@ -62,7 +62,7 @@ describe("gateway supervision", () => {
 
   it("rejects macOS profile names that collide with reserved LaunchAgent identities", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-    expect(mutate({ AUROTRONE_PROFILE: "gateway" })).toThrow(
+    expect(mutate({ MAX_PROFILE: "gateway" })).toThrow(
       'macOS profile "gateway" conflicts with a reserved LaunchAgent identity',
     );
   });
@@ -74,7 +74,7 @@ describe("gateway supervision", () => {
     "rejects case-distinct native service identities on $platformName",
     ({ platform, platformName }) => {
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-      expect(mutate({ AUROTRONE_PROFILE: "Main" })).toThrow(
+      expect(mutate({ MAX_PROFILE: "Main" })).toThrow(
         `${platformName} profile "Main" is not lowercase-safe for case-insensitive state and native-service paths`,
       );
     },

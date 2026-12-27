@@ -14,7 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_CREDS="$HOME/.claude/.credentials.json"
-STATE_FILE="$HOME/.aurotrone/auth-monitor-state"
+STATE_FILE="$HOME/.max/auth-monitor-state"
 
 WARN_HOURS="${WARN_HOURS:-2}"
 NOTIFY_PHONE="${NOTIFY_PHONE:-}"
@@ -45,9 +45,9 @@ send_notification() {
         auth_status="$("$SCRIPT_DIR/claude-auth-status.sh" simple 2>/dev/null)" || auth_exit=$?
 
         if [[ "$auth_exit" -eq 0 && "$auth_status" == "OK" ]] ||
-           [[ "$auth_exit" -eq 2 && ( "$auth_status" == "CLAUDE_EXPIRING" || "$auth_status" == "AUROTRONE_EXPIRING" ) ]]; then
-            echo "Sending via Aurotrone to $NOTIFY_PHONE..."
-            if aurotrone message send --target "$NOTIFY_PHONE" --message "$message" 2>/dev/null; then
+           [[ "$auth_exit" -eq 2 && ( "$auth_status" == "CLAUDE_EXPIRING" || "$auth_status" == "MAX_EXPIRING" ) ]]; then
+            echo "Sending via Max to $NOTIFY_PHONE..."
+            if max message send --target "$NOTIFY_PHONE" --message "$message" 2>/dev/null; then
                 notification_sent=1
             fi
         fi
@@ -56,7 +56,7 @@ send_notification() {
     if [ -n "$NOTIFY_NTFY" ]; then
         echo "Sending via ntfy.sh to $NOTIFY_NTFY..."
         if curl -fsS --connect-timeout 5 --max-time 15 -o /dev/null \
-            -H "Title: Aurotrone Auth Alert" \
+            -H "Title: Max Auth Alert" \
             -H "Priority: $priority" \
             -H "Tags: warning,key" \
             -d "$message" \
@@ -84,7 +84,7 @@ HOURS_LEFT=$((DIFF_MS / 3600000))
 MINS_LEFT=$(((DIFF_MS % 3600000) / 60000))
 
 if [ "$DIFF_MS" -lt 0 ]; then
-    send_notification "Claude Code auth EXPIRED! Aurotrone is down. Run on the Aurotrone host: ${SCRIPT_DIR}/mobile-reauth.sh" "urgent"
+    send_notification "Claude Code auth EXPIRED! Max is down. Run on the Max host: ${SCRIPT_DIR}/mobile-reauth.sh" "urgent"
     exit 1
 elif [ "$HOURS_LEFT" -lt "$WARN_HOURS" ]; then
     send_notification "Claude Code auth expires in ${HOURS_LEFT}h ${MINS_LEFT}m. Consider re-auth soon." "high"

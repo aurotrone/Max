@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { hasErrnoCode } from "../../src/infra/errno.js";
 import { runUtf8CommandWithTimeout } from "../../src/process/exec.js";
-import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./max-test-instance.js";
 
 const CLAUDE_CLI_FIXTURE_VERSION = "2.1.299";
 
@@ -139,10 +139,10 @@ const PROCESS_ENV: Record<string, true> = {
   USERPROFILE: true,
   HOMEDRIVE: true,
   HOMEPATH: true,
-  AUROTRONE_HOME: true,
-  AUROTRONE_STATE_DIR: true,
-  AUROTRONE_CONFIG_PATH: true,
-  AUROTRONE_AGENT_DIR: true,
+  MAX_HOME: true,
+  MAX_STATE_DIR: true,
+  MAX_CONFIG_PATH: true,
+  MAX_AGENT_DIR: true,
   PI_CODING_AGENT_DIR: true,
 };
 
@@ -182,19 +182,19 @@ export async function runClaudeCliNativeSpawnProof(
       .filter((key) => !Object.hasOwn(PROCESS_ENV, key.toUpperCase()))
       .map((key) => [key, undefined]),
   );
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: `claude-cli-spawn-${kind}`,
     env: {
       ...env,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     },
   });
   try {
     if (
       instance.env.HOME !== instance.homeDir ||
-      instance.env.AUROTRONE_STATE_DIR !== instance.stateDir ||
-      instance.env.AUROTRONE_CONFIG_PATH !== instance.configPath
+      instance.env.MAX_STATE_DIR !== instance.stateDir ||
+      instance.env.MAX_CONFIG_PATH !== instance.configPath
     ) {
       throw new Error("CLI proof environment lost its isolated state owner");
     }

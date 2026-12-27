@@ -1,6 +1,6 @@
 import { get, type IncomingMessage } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   closeHttpServer,
@@ -12,44 +12,44 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  linkCanonicalAurotroneIdUserProfile,
+  linkCanonicalMaxIdUserProfile,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
-import { startAurotroneIdIngressListener } from "./aurotrone-id/ingress-listener.js";
+import { startMaxIdIngressListener } from "./max-id/ingress-listener.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdTunnelPrincipalResolver,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdTunnelPrincipalResolver,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewayHttpServer } from "./server-http.js";
 
-const member: AurotroneIdTunnelPrincipal = {
+const member: MaxIdTunnelPrincipal = {
   kind: "member",
   peerKey: `iroh:${"ab".repeat(32)}`,
   accountId: "history-member",
   role: "staff",
 };
-const owner: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"cd".repeat(32)}` };
+const owner: MaxIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"cd".repeat(32)}` };
 const principals = new Map([member, owner].map((principal) => [principal.peerKey, principal]));
 const text = "Shared conversation history";
 const email = "history-member@example.test";
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let server: ReturnType<typeof createGatewayHttpServer>;
-let ingress: Awaited<ReturnType<typeof startAurotroneIdIngressListener>>;
-let cfg: AurotroneConfig;
+let ingress: Awaited<ReturnType<typeof startMaxIdIngressListener>>;
+let cfg: MaxConfig;
 let url: string;
 let memberId: string;
 let foreignId: string;
 let sequence = 0;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     scenario: "minimal",
     label: "http-history-membership",
     prefix: "hist-",
@@ -79,15 +79,15 @@ beforeAll(async () => {
   const admin = await ensureCanonicalUserProfileForEmail("history-admin@example.test");
   await setCanonicalUserProfileRole(admin.id, "staff");
   expect(
-    await linkCanonicalAurotroneIdUserProfile({
+    await linkCanonicalMaxIdUserProfile({
       profileId: memberId,
       accountId: member.accountId,
       email,
     }),
   ).toEqual({ ok: true });
   foreignId = (await ensureCanonicalUserProfileForEmail("history-author@example.test")).id;
-  setAurotroneIdTunnelPrincipalResolver(async (key) => principals.get(key));
-  setAurotroneIdTunnelPrincipalLookup((key) => principals.get(key));
+  setMaxIdTunnelPrincipalResolver(async (key) => principals.get(key));
+  setMaxIdTunnelPrincipalLookup((key) => principals.get(key));
   const context = createDirectChatContext({ getRuntimeConfig: () => cfg });
   server = createGatewayHttpServer({
     clients: new Set(),
@@ -100,7 +100,7 @@ beforeAll(async () => {
     httpRequestLifetime: context,
   });
   url = await listenLoopback(server);
-  ingress = await startAurotroneIdIngressListener({
+  ingress = await startMaxIdIngressListener({
     socketPath: path.join(state.stateDir, "history-id", "ingress.sock"),
     gatewayServer: () => server,
     log: { warn() {} },
@@ -108,8 +108,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  setAurotroneIdTunnelPrincipalResolver(undefined);
-  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setMaxIdTunnelPrincipalResolver(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
   try {
     await ingress?.close();
     if (server) {
@@ -127,8 +127,8 @@ async function tunnelHistory(peerKey: string, sessionKey: string, sse: boolean) 
         socketPath: ingress.socketPath,
         path: `/sessions/${encodeURIComponent(sessionKey)}/history`,
         headers: {
-          "x-aurotrone-id-proxy-token": ingress.proxyToken,
-          "x-aurotrone-id-peer-key": peerKey,
+          "x-max-id-proxy-token": ingress.proxyToken,
+          "x-max-id-peer-key": peerKey,
           ...(sse ? { accept: "text/event-stream" } : {}),
         },
       },

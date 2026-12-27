@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
@@ -18,7 +18,7 @@ it.each(
 )(
   "reports invalid $command channel in $format output ($#)",
   async ({ command, format, channel }) => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       await state.writeConfig({ update: { channel: "stable" } });
       const before = await fs.readFile(state.configPath, "utf8");
       const result = await runCliProcessChild({
@@ -31,7 +31,7 @@ it.each(
           channel,
           ...(format === "leaf" ? ["--json"] : []),
         ],
-        env: { ...process.env, ...state.env, AUROTRONE_TEST_RUNTIME_LOG: "1" },
+        env: { ...process.env, ...state.env, MAX_TEST_RUNTIME_LOG: "1" },
       });
       const message = `--channel must be "stable", "extended-stable", "beta", or "dev" (got ${JSON.stringify(channel)})`;
       expect(result, result.stderr).toMatchObject({ code: 1, signal: null });

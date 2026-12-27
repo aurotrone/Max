@@ -17,7 +17,7 @@ Use [`defineToolPlugin`](/plugins/tool-plugins) for simple tool-only plugins
 with fixed tool names. Use `api.registerTool(...)` directly for mixed plugins
 or fully dynamic tool registration.
 
-When Aurotrone invokes a plugin tool with an `AbortSignal` inside a managed
+When Max invokes a plugin tool with an `AbortSignal` inside a managed
 operation, cancellation callbacks retain the executing plugin's runtime context
 and the original cancellation reason. The tool can return a result before
 already-started SDK work finishes; that work remains owned until its cleanup
@@ -30,7 +30,7 @@ operation continue to own their signal and work lifetime.
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `api.registerTool(tool, opts?)`          | Agent tool (required or `{ optional: true }`)                                                                                            |
 | `api.registerCommand(def)`               | Custom command (bypasses the LLM)                                                                                                        |
-| `api.registerNodeHostCommand(command)`   | Command handled by `aurotrone node run`; optional `agentTool` metadata can expose it as an agent-visible tool while the node is connected |
+| `api.registerNodeHostCommand(command)`   | Command handled by `max node run`; optional `agentTool` metadata can expose it as an agent-visible tool while the node is connected |
 | `api.registerWidgetPresenter(presenter)` | Explicit or current-channel destination behind the core `show_widget` tool                                                               |
 
 Explicit widget presenters declare a unique model-visible target such as `node_panel`. Current-channel presenters use `target: "current_channel"`, provide a synchronous `match(context)` predicate over trusted delivery facts, and declare supported source kinds and delivery limits. Multiple transport presenters may coexist, but core selects an implicit route only when exactly one matches.
@@ -38,7 +38,7 @@ Explicit widget presenters declare a unique model-visible target such as `node_p
 Core validates the shared `show_widget` schema, composes the bounded HTML document, and passes immutable HTML plus an optional hosted URL to `present(...)`. Presenters return either a generic message receipt or a node receipt. Expected availability and presentation failures use the closed error result instead of throwing; core falls back inline only for an actual `inline-widgets` client and otherwise surfaces the failure.
 
 Computer Use providers use `registerComputerUseProvider(api, provider)` from
-`aurotrone/plugin-sdk/computer-use`. It registers the shared
+`max/plugin-sdk/computer-use`. It registers the shared
 `screen.snapshot`/`computer.act` node-host envelope once while the provider
 keeps its driver, frame, availability, and execution lifecycle local.
 Its optional `prepare(context)` hook settles native startup before the node's
@@ -49,7 +49,7 @@ command-owned routing hint. Keep that text about the command itself; do not add
 provider- or plugin-specific policy to core prompt builders.
 
 A command handler that sends its own response can return `{ suppressReply: true }`:
-Aurotrone then sends no reply of its own for that command, neither the result text
+Max then sends no reply of its own for that command, neither the result text
 nor a missing-reply notice.
 
 A command can hand the turn to the agent instead of replying. `{ continueAgent: true }`
@@ -86,7 +86,7 @@ and stores `prompt` as its model projection; replay sends the model the projecti
 Otherwise the user record is `prompt` itself.
 
 Channels that run native commands themselves call `dispatch.execute(...)`. When
-`pluginCommandResultContinuesAgent(result)` (from `aurotrone/plugin-sdk/plugin-command-runtime`)
+`pluginCommandResultContinuesAgent(result)` (from `max/plugin-sdk/plugin-command-runtime`)
 is true, they skip their own reply and pass the same dispatch to the reply pipeline as the
 planned plugin command decision. The pipeline then applies the result once, without running
 the command again. Before it does, the pipeline checks the command's authorization
@@ -104,7 +104,7 @@ after the handler returns. Already accepted operations still finish their
 settlement and cleanup. Ordinary authorized read commands and explicit Gateway
 scope checks retain their existing behavior.
 
-For native Discord commands, Aurotrone lowercases the selected command name and
+For native Discord commands, Max lowercases the selected command name and
 skips names longer than 32 characters with a diagnostic. Use
 `nativeNames: { discord: "short-name" }` when the primary name is longer. Slack
 retains its selected alias spelling.
@@ -139,15 +139,15 @@ api.registerCommand({
   description: "Demo command",
   agentPromptGuidance: [
     "Global command hint.",
-    { text: "Only show this in the main Aurotrone prompt.", surfaces: ["aurotrone_main"] },
+    { text: "Only show this in the main Max prompt.", surfaces: ["max_main"] },
   ],
   handler: async () => ({ text: "ok" }),
 });
 ```
 
-Structured `surfaces` may include `aurotrone_main`, `codex_app_server`,
+Structured `surfaces` may include `max_main`, `codex_app_server`,
 `cli_backend`, `acp_backend`, or `subagent`. `pi_main` remains a deprecated alias
-for `aurotrone_main`; the compatibility registry deprecated it on 2026-07-25 with
+for `max_main`; the compatibility registry deprecated it on 2026-07-25 with
 a `removeAfter` date of 2026-10-01 (see the
 [removal timeline](/plugins/sdk-migration/removal-timeline)). Omit `surfaces` for
 intentional all-surface guidance. Do
@@ -186,10 +186,10 @@ also runs for unavailable commands because availability can change while work is
 still retained. Keep teardown in the command's existing lifecycle, such as
 `onDisconnect`, and report idle only after that work settles. `onDisconnect` alone
 does not establish idleness. Update older plugins to add the hook or use
-`aurotrone update` and an operator-controlled node restart.
+`max update` and an operator-controlled node restart.
 
 ACP-backed catalogs can use `createAcpSessionCatalogAdoption` from
-the private-local `aurotrone/plugin-sdk/session-catalog-runtime` to share
+the private-local `max/plugin-sdk/session-catalog-runtime` to share
 adopted-session lookup and creation. Supply the catalog ID, local host ID,
 session-key prefix, plugin marker keys, and transcript reader. The helper preserves
 the marker shape, creates the ACP binding, and imports history before the session

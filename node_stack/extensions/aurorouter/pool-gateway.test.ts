@@ -1,20 +1,20 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), fetch: vi.fn(), release: vi.fn() }));
 // mock-isolation: Never access credentials or provider runtime state in this RPC fixture.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: mocks.auth,
 }));
 // mock-isolation: Exercise RPC state mapping without network, DNS or proxy effects.
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetch,
   ssrfPolicyFromHttpBaseUrlAllowedHostname: () => ({}),
 }));
 import plugin from "./index.js";
 
-type Handler = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
+type Handler = Parameters<MaxPluginApi["registerGatewayMethod"]>[1];
 let handler: Handler;
 const aurorouter = { baseUrl: "https://router.example/v1", apiKey: "fixture" };
 const config = { models: { providers: { aurorouter } } };
@@ -65,7 +65,7 @@ it("resolves configured runtime auth and returns the bounded pool snapshot", asy
 
 const unsupported = "This AuroRouter deployment doesn’t provide pool status.";
 const unauthorized =
-  "AuroRouter rejected the API key. Ask an admin to replace the key Aurotrone uses.";
+  "AuroRouter rejected the API key. Ask an admin to replace the key Max uses.";
 const unavailable = "Couldn’t load AuroRouter pool status. Select Refresh to try again.";
 const hidden = "Ask your AuroRouter admin to enable pool status for this policy.";
 

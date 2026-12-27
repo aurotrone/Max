@@ -10,7 +10,7 @@ import { withConsoleLogsRoutedToStderrForJson } from "./json-output-mode.js";
 import { runCliWithExitFinalization } from "./one-shot-exit.js";
 import { installCliSignalExitHandlers } from "./signal-exit-barrier.js";
 
-const control = path.join(process.env.AUROTRONE_HOME!, "control");
+const control = path.join(process.env.MAX_HOME!, "control");
 fs.mkdirSync(control, { recursive: true });
 registerSealedRuntime({ json5, resolveSecureTempRoot: () => control });
 installCliSignalExitHandlers();
@@ -20,7 +20,7 @@ const run = () =>
       withConsoleLogsRoutedToStderrForJson(
         process.argv,
         async () => {
-          const program = new Command().name("aurotrone").exitOverride();
+          const program = new Command().name("max").exitOverride();
           if (process.argv[2] === "pairing") {
             const { registerPairingCli } = await import("./pairing-cli.js");
             registerPairingCli(program);
@@ -47,7 +47,7 @@ const run = () =>
     },
   });
 try {
-  const preload = process.env.AUROTRONE_TEST_SQLITE_WORKER_PRELOAD;
+  const preload = process.env.MAX_TEST_SQLITE_WORKER_PRELOAD;
   if (preload) {
     await withRuntimeWorkerGeneration(
       async (bind) => {

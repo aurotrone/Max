@@ -1,7 +1,7 @@
 import {
   normalizeSortedUniqueTrimmedStringList,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { ConnectPairingRequiredReason } from "../../../../packages/gateway-protocol/src/connect-error-details.js";
 import { getBoundDeviceBootstrapProfile } from "../../../infra/device-bootstrap.js";
 import {
@@ -17,9 +17,9 @@ import {
 import { intersectOperatorScopes, roleScopesAllow } from "../../../shared/operator-scope-compat.js";
 import { shouldAutoApproveNodePairingFromTrustedCidrs } from "../../node-pairing-auto-approve.js";
 import {
-  aurotroneIdTunnelRolePolicy,
-  type AurotroneIdTunnelPrincipal,
-} from "../../aurotrone-id/tunnel-principal.js";
+  maxIdTunnelRolePolicy,
+  type MaxIdTunnelPrincipal,
+} from "../../max-id/tunnel-principal.js";
 import { isPublicationTransportScope } from "../../publication-reader.js";
 import {
   resolvePairedAccessScopes,
@@ -64,11 +64,11 @@ function resolveTrustedProxyDeviceAutoApproveScopes(params: {
   ]).filter((scope) => configuredScopes.includes(scope));
 }
 
-function resolveAurotroneIdPairingScopes(
+function resolveMaxIdPairingScopes(
   requestedScopes: string[],
-  principal: AurotroneIdTunnelPrincipal | undefined,
+  principal: MaxIdTunnelPrincipal | undefined,
 ): string[] {
-  const policy = aurotroneIdTunnelRolePolicy(principal);
+  const policy = maxIdTunnelRolePolicy(principal);
   return policy ? intersectOperatorScopes(requestedScopes, policy.scopes) : requestedScopes;
 }
 
@@ -144,7 +144,7 @@ export function resolveLocalPairingApproval(
 ): PairingApprovalPlan["localApproval"] {
   const { reason, existingPairedDevice, state, configSnapshot, scopes } = params;
   const { role, isControlUi, isWebchat, isNativeAppUi, authMethod, pairingLocality } = state;
-  if (state.authResult.aurotroneId) {
+  if (state.authResult.maxId) {
     return null;
   }
   const addingLocalNodeRole =
@@ -207,13 +207,13 @@ export async function resolvePairingApprovalPlan(
   const trustedProxyUser = authResult.user?.trim();
   const isSameKeyScopeUpgrade =
     reason === "scope-upgrade" && existingPairedDevice?.publicKey === params.devicePublicKey;
-  const aurotroneIdPrincipal = authMethod === "trusted-proxy" ? authResult.aurotroneId : undefined;
-  const aurotroneIdPairing =
-    aurotroneIdPrincipal !== undefined && (isBrowserOperatorUi || isWebchat || isNativeAppUi);
+  const maxIdPrincipal = authMethod === "trusted-proxy" ? authResult.maxId : undefined;
+  const maxIdPairing =
+    maxIdPrincipal !== undefined && (isBrowserOperatorUi || isWebchat || isNativeAppUi);
   const operatorApprovalKind =
     authMethod === "remote-ingress" && state.remoteIngressPrincipal
       ? "remote-ingress"
-      : aurotroneIdPairing
+      : maxIdPairing
         ? "trusted-proxy"
         : authMethod === "trusted-proxy" &&
             (isBrowserOperatorUi || isWebchat || isNativeAppUi) &&
@@ -222,7 +222,7 @@ export async function resolvePairingApprovalPlan(
           ? "trusted-proxy"
           : null;
   const isSameKeyApprovedRoleReissue =
-    aurotroneIdPairing &&
+    maxIdPairing &&
     reason === "role-upgrade" &&
     existingPairedDevice?.publicKey === params.devicePublicKey &&
     listApprovedPairedDeviceRoles(existingPairedDevice).includes(role);
@@ -235,8 +235,8 @@ export async function resolvePairingApprovalPlan(
       ? params.connectionScopeCap(
           operatorApprovalKind === "remote-ingress"
             ? scopes
-            : aurotroneIdPairing
-              ? resolveAurotroneIdPairingScopes(scopes, aurotroneIdPrincipal)
+            : maxIdPairing
+              ? resolveMaxIdPairingScopes(scopes, maxIdPrincipal)
               : resolveTrustedProxyDeviceAutoApproveScopes({
                   requestedScopes: scopes,
                   hasRequestedScopes: params.hasRequestedScopes,
@@ -247,7 +247,7 @@ export async function resolvePairingApprovalPlan(
   const restoresApprovedAccess =
     isSameKeyApprovedRoleReissue &&
     laneOperatorScopes !== null &&
-    (aurotroneIdPrincipal?.kind === "member" ||
+    (maxIdPrincipal?.kind === "member" ||
       roleScopesAllow({
         role,
         requestedScopes: laneOperatorScopes,

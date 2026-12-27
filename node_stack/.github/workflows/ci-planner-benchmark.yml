@@ -49,7 +49,7 @@ env:
 jobs:
   validate:
     if: >-
-      github.event_name == 'pull_request' && github.repository == 'aurotrone/aurotrone' &&
+      github.event_name == 'pull_request' && github.repository == 'max/Max' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -133,7 +133,7 @@ jobs:
         if: steps.scope.outcome != 'success' || steps.scope.outputs.skip != 'true'
         timeout-minutes: 20
         env:
-          AUROTRONE_VITEST_RUNTIME: node
+          MAX_VITEST_RUNTIME: node
         run: |
           set -euo pipefail
           pnpm test test/scripts/ci-planner-benchmark.test.ts --maxWorkers=1 --reporter=verbose
@@ -144,7 +144,7 @@ jobs:
           pnpm deadcode:unused-files
 
   measure:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'aurotrone/aurotrone'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -194,7 +194,7 @@ jobs:
         if: ${{ steps.selection.outputs.workload == 'historical' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone
+          repository: max/Max
           ref: 79f5aeb133830a1db60b55cff3cf7a617086aa07
           path: workload
           fetch-depth: 1
@@ -205,7 +205,7 @@ jobs:
         if: ${{ steps.selection.outputs.workload == 'reviewed' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone
+          repository: max/Max
           ref: ba284782cf1705d7e5f1f085b9cdefbb55932af6
           path: workload
           fetch-depth: 1
@@ -262,7 +262,7 @@ jobs:
       - name: Validate the measurement tool
         timeout-minutes: 20
         env:
-          AUROTRONE_VITEST_RUNTIME: node
+          MAX_VITEST_RUNTIME: node
         run: |
           set -euo pipefail
           pnpm test test/scripts/ci-planner-benchmark.test.ts --maxWorkers=1 --reporter=verbose
@@ -295,7 +295,7 @@ jobs:
           const file = process.env.REPORT;
           if (statSync(file).size > 16 * 1024 * 1024) throw new Error('Planner report exceeds 16 MiB');
           const report = JSON.parse(readFileSync(file, 'utf8'));
-          if (report.schema !== 'aurotrone-ci-planner-benchmark.v1') throw new Error('Unexpected planner report');
+          if (report.schema !== 'max-ci-planner-benchmark.v1') throw new Error('Unexpected planner report');
           NODE
 
       - name: Upload bounded report, including failed flows

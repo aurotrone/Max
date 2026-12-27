@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 const callGatewayMock = vi.fn();
 vi.mock("../../gateway/call.js", async (importOriginal) => {
@@ -82,7 +82,7 @@ describe("resolveMainSessionAlias", () => {
   it.each([
     [{ session: { mainKey: " Primary ", scope: "global" } }, "primary", "global", "global"],
     [{}, "main", "main", "per-sender"],
-  ] satisfies Array<[AurotroneConfig, string, string, string]>)(
+  ] satisfies Array<[MaxConfig, string, string, string]>)(
     "normalizes %j",
     (cfg, mainKey, alias, scope) => {
       expect(resolution.resolveMainSessionAlias(cfg)).toEqual({ mainKey, alias, scope });
@@ -100,11 +100,11 @@ describe("session key display/internal mapping", () => {
   it("maps interactive client ids to the requester session", () => {
     expect(
       resolution.resolveCurrentSessionClientAlias({
-        key: "aurotrone-tui",
+        key: "max-tui",
         requesterInternalKey: "agent:main:main",
       }),
     ).toBe("agent:main:main");
-    expect(resolution.resolveCurrentSessionClientAlias({ key: "aurotrone-tui" })).toBeUndefined();
+    expect(resolution.resolveCurrentSessionClientAlias({ key: "max-tui" })).toBeUndefined();
     expect(
       resolution.resolveCurrentSessionClientAlias({
         key: "node-host",
@@ -194,13 +194,13 @@ describe("resolveSessionReference", () => {
       ok: false,
       status: "forbidden",
       error:
-        "Session send denied because spawned-session ownership lookup failed (transient); retry once, then ask the operator to inspect Aurotrone logs.",
+        "Session send denied because spawned-session ownership lookup failed (transient); retry once, then ask the operator to inspect Max logs.",
     });
     expect(callGatewayMock).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    ["aurotrone-tui", "agent:main:main", "agent:main:main"],
+    ["max-tui", "agent:main:main", "agent:main:main"],
     ["main", "agent:main:dashboard:requester", "main"],
   ])("resolves %s without a Gateway probe", async (sessionKey, requesterInternalKey, expected) => {
     expectResolvedSessionReference(

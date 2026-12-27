@@ -1,5 +1,5 @@
-import { parseLocalSchemaRefPointer } from "@aurotrone/normalization-core/json-schema";
-import { isRecord as isSchemaRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseLocalSchemaRefPointer } from "@max/normalization-core/json-schema";
+import { isRecord as isSchemaRecord } from "@max/normalization-core/record-coerce";
 import { SCHEMA_ARRAY_KEYS, SCHEMA_MAP_KEYS, SCHEMA_OBJECT_KEYS } from "./schema-walk.js";
 import {
   MAX_TOOL_SCHEMA_DEPTH,

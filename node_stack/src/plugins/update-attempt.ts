@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AuroHubTrustErrorCode } from "../infra/aurohub-install-trust.js";
 import { isPackageVersionDowngrade } from "../infra/package-update-utils.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
@@ -33,7 +33,7 @@ export function formatNewerExactPinnedNpmDefaultLineMessage(params: {
   return (
     `${params.pluginId} is pinned to ${params.recordedSpec} (installed ${params.currentVersion}); ` +
     `registry ${params.newer.registryLine} resolves to ${params.newer.version}. ` +
-    `Pass \`aurotrone plugins update ${params.newer.packageName}@${params.newer.registryLine}\` to replace this version pin.`
+    `Pass \`max plugins update ${params.newer.packageName}@${params.newer.registryLine}\` to replace this version pin.`
   );
 }
 
@@ -47,7 +47,7 @@ function formatNewerExactPinnedAuroHubDefaultLineMessage(params: {
   return (
     `${params.pluginId} is pinned to ${params.recordedSpec} (installed ${params.currentVersion}); ` +
     `AuroHub ${params.newer.registryLine} resolves to ${params.newer.version}. ` +
-    `Pass \`aurotrone plugins install aurohub:${params.newer.packageName}${selector} --force\` to replace this version pin.`
+    `Pass \`max plugins install aurohub:${params.newer.packageName}${selector} --force\` to replace this version pin.`
   );
 }
 
@@ -258,7 +258,7 @@ export async function buildPluginUpdateVersionOutcome(
 export async function runPluginUpdateAttempt(params: {
   pluginId: string;
   record: UpdatablePluginInstallRecord;
-  config: AurotroneConfig;
+  config: MaxConfig;
   dryRun: boolean;
   effectiveSpec?: string;
   npmMetadata?: Parameters<typeof installPluginFromNpmSpec>[0]["npmMetadata"];

@@ -5,7 +5,7 @@ import type { Context, Model } from "../types.js";
 import { streamOpenAICompletions, streamSimpleOpenAICompletions } from "./openai-completions.js";
 import { makeProviderModel } from "./provider-model.test-support.js";
 
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE = process.env.MAX_LIVE_TEST === "1";
 const LIVE_TIMEOUT_MS = 120_000;
 
 function liveModel(overrides: Partial<Model<"openai-completions">>) {
@@ -105,7 +105,7 @@ const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY ?? "";
     async () => {
       await expectLiveReply(
         liveModel({
-          id: process.env.AUROTRONE_LIVE_OPENROUTER_MODEL || "moonshotai/kimi-k2",
+          id: process.env.MAX_LIVE_OPENROUTER_MODEL || "moonshotai/kimi-k2",
           provider: "openrouter",
           baseUrl: "https://openrouter.ai/api/v1",
         }),

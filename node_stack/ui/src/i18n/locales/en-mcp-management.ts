@@ -50,7 +50,7 @@ const enMcp = {
     tools: "Tools",
     fieldCommand: "Command",
     commandRequired:
-      "Aurotrone kept the previous command because this MCP server needs one to start. Enter a replacement command.",
+      "Max kept the previous command because this MCP server needs one to start. Enter a replacement command.",
     fieldArgs: "Arguments",
     fieldArgsHint: "One per line.",
     fieldCwd: "Working directory",

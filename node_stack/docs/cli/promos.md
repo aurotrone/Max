@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone promos` (list and claim promotional model offers)"
+summary: "CLI reference for `max promos` (list and claim promotional model offers)"
 read_when:
   - You want to try a free promotional model offer from AuroHub
   - You are configuring a provider through a promotion instead of onboarding
 title: "Promos"
 ---
 
-# `aurotrone promos`
+# `max promos`
 
 Discover and claim promotional model offers published on AuroHub. Claiming a
 promotion configures the provider (auth and plugin, when needed) and registers
@@ -21,30 +21,30 @@ Related:
 ## Commands
 
 ```bash
-aurotrone promos list
-aurotrone promos claim <slug>
-aurotrone promos claim <slug> --api-key <key> --set-default
+max promos list
+max promos claim <slug>
+max promos claim <slug> --api-key <key> --set-default
 ```
 
-## `aurotrone promos list`
+## `max promos list`
 
 Lists promotions that are currently live, with their models, the suggested
 default, time remaining, and the exact claim command. `--json` prints the raw
 payload.
 
-## `aurotrone promos claim <slug>`
+## `max promos claim <slug>`
 
 Claims a live promotion:
 
 1. Fetches the promotion from AuroHub and verifies it is inside its window.
 2. Validates the promotion's provider, auth choice, and declared plugin packages
-   against your installed Aurotrone version. Unknown ids or package mismatches are
+   against your installed Max version. Unknown ids or package mismatches are
    refused — a promotion can never make the CLI run anything it does not already
    know how to do.
 3. Reuses your existing provider credentials when you have them. Otherwise it
    walks the provider's normal auth flow (printing the promotion's signup URL
    for a free key first). `--api-key <key>` completes API-key auth without
-   prompts, matching the `aurotrone onboard` non-interactive flags; to keep the
+   prompts, matching the `max onboard` non-interactive flags; to keep the
    key off the command line, export the provider's environment variable
    instead (for example `OPENROUTER_API_KEY`) — existing env credentials are
    detected automatically and no flag is needed.
@@ -56,14 +56,14 @@ Claims a live promotion:
 
 When the promotion's window ends, the provider stops serving the free models;
 your configuration and credentials are untouched. Switch back anytime with
-`aurotrone models set <model>`.
+`max models set <model>`.
 
 <a id="passive-discovery-in-models-list" />
 
 ## Model inventory and offers
 
-Run `aurotrone promos list` to discover current offers and their claim commands.
-Ordinary `aurotrone models list` reads the model catalog without refreshing the
+Run `max promos list` to discover current offers and their claim commands.
+Ordinary `max models list` reads the model catalog without refreshing the
 promotions feed, adding promotion notices, or changing notification state.
 Existing claimed-model configuration and credentials remain available.
 
@@ -73,4 +73,4 @@ is refused even when an older cached copy still shows it.
 ## Related
 
 - [CLI reference](/cli)
-- [`aurotrone models`](/cli/models) — the models these promotions apply to
+- [`max models`](/cli/models) — the models these promotions apply to

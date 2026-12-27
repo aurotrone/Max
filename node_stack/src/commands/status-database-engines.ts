@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
 
@@ -9,7 +9,7 @@ export type StatusDatabaseEngines = {
 };
 
 export async function resolveStatusDatabaseEngines(
-  config: AurotroneConfig,
+  config: MaxConfig,
   stores?: DatabaseStoreDiagnostic[],
 ): Promise<StatusDatabaseEngines> {
   if (stores) {
@@ -22,7 +22,7 @@ export async function resolveStatusDatabaseEngines(
         source: "unavailable",
         stores: [],
         reason:
-          "Physical stores unknown: the selected Gateway has not supplied admitted database facts. Run aurotrone doctor on the Gateway host.",
+          "Physical stores unknown: the selected Gateway has not supplied admitted database facts. Run max doctor on the Gateway host.",
       };
     }
     const { describeAdmittedDatabaseStores } =
@@ -36,7 +36,7 @@ export async function resolveStatusDatabaseEngines(
       source: "unavailable",
       stores: [],
       reason:
-        "Physical stores unknown: admitted facts unavailable. Run aurotrone doctor for recovery steps.",
+        "Physical stores unknown: admitted facts unavailable. Run max doctor for recovery steps.",
     };
   }
 }

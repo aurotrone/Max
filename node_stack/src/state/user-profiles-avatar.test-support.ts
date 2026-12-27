@@ -1,14 +1,14 @@
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import {
   inspectProfileAvatarInDatabase,
   readUserProfileAvatarCommand,
 } from "./user-profiles-internal.js";
 
-export function getProfileAvatar(profileId: string, options: AurotroneStateDatabaseOptions = {}) {
-  const { db } = openAurotroneStateDatabase(options);
+export function getProfileAvatar(profileId: string, options: MaxStateDatabaseOptions = {}) {
+  const { db } = openMaxStateDatabase(options);
   const { profile, avatar } = inspectProfileAvatarInDatabase(db, profileId);
   return profile && avatar
     ? readUserProfileAvatarCommand(db, {

@@ -12,7 +12,7 @@ import { getOfficialExternalPluginCatalogEntryForPackage } from "../plugins/offi
 import { truncateUtf8Prefix } from "../utils/utf8-truncate.js";
 import { npmFailurePackageSpec, parseNpmErrorCode } from "./npm-error.js";
 import { parseRegistryNpmSpec } from "./npm-registry-spec.js";
-import { parseAurotroneReleaseVersion } from "./semver.js";
+import { parseMaxReleaseVersion } from "./semver.js";
 import { DEV_BRANCH, normalizeUpdateChannel } from "./update-channels.js";
 import type { UpdateFailureFact } from "./update-failure-facts.js";
 import { updatePreflightDetailMessage } from "./update-preflight-details.js";
@@ -64,7 +64,7 @@ export function isPublicReleaseVersion(value: string): boolean {
   const version = value.replace(/^v(?=\d)/u, "");
   return (
     redactPublicSupportVersion(version) === version ||
-    (version.trim() === version && parseAurotroneReleaseVersion(version) !== null)
+    (version.trim() === version && parseMaxReleaseVersion(version) !== null)
   );
 }
 
@@ -81,7 +81,7 @@ export function publicNpmPackageSpec(spec: string | undefined): string | undefin
   const parsed = spec ? parseRegistryNpmSpec(spec) : null;
   if (
     !parsed ||
-    (parsed.name !== "aurotrone" && !getOfficialExternalPluginCatalogEntryForPackage(parsed.name))
+    (parsed.name !== "max" && !getOfficialExternalPluginCatalogEntryForPackage(parsed.name))
   ) {
     return undefined;
   }

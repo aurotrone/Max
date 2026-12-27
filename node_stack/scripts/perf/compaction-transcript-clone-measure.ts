@@ -29,9 +29,9 @@ assert(
 const operations = Number(values.operations);
 assert(Number.isSafeInteger(operations) && operations > 0);
 const directory = mkdtempSync(path.join(values.scratch, "compaction-clones-"));
-process.env.AUROTRONE_STATE_DIR = directory;
-process.env.AUROTRONE_CONFIG_PATH = path.join(directory, "aurotrone.json");
-process.env.AUROTRONE_AGENT_DIR = path.join(directory, "agents/main/agent");
+process.env.MAX_STATE_DIR = directory;
+process.env.MAX_CONFIG_PATH = path.join(directory, "max.json");
+process.env.MAX_AGENT_DIR = path.join(directory, "agents/main/agent");
 const ownerUrl = new URL(
   values["initial-context"]
     ? "../../src/shared/immutable-data.ts"

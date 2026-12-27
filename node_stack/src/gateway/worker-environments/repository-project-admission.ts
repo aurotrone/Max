@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import {
   captureAgentLifecycleBinding,
   matchesAgentLifecycleBinding,
@@ -12,7 +12,7 @@ import {
   GitHubIdentityError,
   prepareGitHubReadIdentity,
 } from "../../agents/github-tool-identity.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sleepWithAbort } from "../../infra/backoff.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { retryAsync } from "../../infra/retry.js";
@@ -57,7 +57,7 @@ export type RepositorySourceFacts = {
 };
 type AdmissionRequest = {
   namespace: string;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   assertCurrent: () => void;
   signal?: AbortSignal;
   readNativeCredential?: GitHubCredentialReader;

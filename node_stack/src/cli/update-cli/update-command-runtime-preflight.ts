@@ -1,7 +1,7 @@
 import path from "node:path";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { err as resultError, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { err as resultError, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { validRange, valid } from "semver";
 import { nodeRuntimePathEntries } from "../../../node-runtime-env.mjs";
 import { detectCurrentSqliteCapabilities, nodeRuntimeFailure } from "../../../node-sqlite.mjs";
@@ -93,7 +93,7 @@ export async function resolvePackageRuntimePreflight(params: {
       target = await readInstalledPackageTarget(params.installedRoot, { maxBytes: 1024 * 1024 });
       if (!target) {
         return resultError(
-          "Cannot inspect the installed Aurotrone runtime requirement; repair its package.json before retrying aurotrone update.",
+          "Cannot inspect the installed Max runtime requirement; repair its package.json before retrying max update.",
         );
       }
     }
@@ -288,17 +288,17 @@ export async function resolvePackageRuntimePreflight(params: {
       params.requestedChannel ??
       (params.channel === "extended-stable" ? params.channel : undefined);
     const recoveryTarget = [
-      "aurotrone update",
+      "max update",
       recoveryChannel ? `--channel ${recoveryChannel}` : "",
       params.sourceRoot || params.channel === "extended-stable" ? "" : `--tag ${recoveryVersion}`,
     ]
       .filter(Boolean)
       .join(" ");
     const retainedRoot = params.sourceRoot ?? params.root ?? params.installedRoot;
-    const retainedEntry = retainedRoot ? path.resolve(retainedRoot, "aurotrone.mjs") : undefined;
+    const retainedEntry = retainedRoot ? path.resolve(retainedRoot, "max.mjs") : undefined;
     const continuation = retainedEntry
       ? formatCliCommand(recoveryTarget, env).replace(
-          /^aurotrone\b/,
+          /^max\b/,
           () =>
             `node ${process.platform === "win32" ? quotePowerShellArg(retainedEntry) : quoteCliArg(retainedEntry)}`,
         )
@@ -334,8 +334,8 @@ export async function resolvePackageRuntimePreflight(params: {
     const upgrade = recoverySteps
       ? `Recovery:\n${formatUpdateRecoverySteps(recoverySteps)}`
       : recommendation
-        ? "Select a published Aurotrone version before installing it under a supported Node runtime."
-        : `No Node version satisfies both this range and this updater's supported range (${SUPPORTED_NODE_VERSION_RANGE}). This candidate version cannot be run by this updater with a supported Node release; install a supported Node and select a compatible Aurotrone target.`;
+        ? "Select a published Max version before installing it under a supported Node runtime."
+        : `No Node version satisfies both this range and this updater's supported range (${SUPPORTED_NODE_VERSION_RANGE}). This candidate version cannot be run by this updater with a supported Node release; install a supported Node and select a compatible Max target.`;
     const serviceHint =
       params.engineOnly && nodeRunner
         ? `Gateway service Node ${runtime.version ?? "unknown"} at ${runtimePath} requires ${target.nodeEngine}. Install ${recommendation ? `Node ${recommendation}` : "a compatible Node runtime"} and update that service definition, then retry; changing the shell's Node alone does not update the service.`
@@ -363,7 +363,7 @@ export async function resolvePackageRuntimePreflight(params: {
       check: "node-runtime",
       code: "node-runtime-preflight",
       affectedKey: "engines.node",
-      required: `aurotrone@${targetVersion} ${requirement}`,
+      required: `max@${targetVersion} ${requirement}`,
       detected: runtimeLabel,
       installRoot: retainedRoot ? await tryRealpathOrResolve(retainedRoot) : undefined,
       binaryPath: retainedEntry,
@@ -377,11 +377,11 @@ export async function resolvePackageRuntimePreflight(params: {
       nodeRunner && nodeRunner === params.service?.serviceNodeRunner
         ? "the Gateway service runs"
         : "this updater runs";
-    const problem = `Update refused: aurotrone@${targetVersion} needs ${requirement}, but ${owner} ${runtimeLabel}. No changes were made.`;
+    const problem = `Update refused: max@${targetVersion} needs ${requirement}, but ${owner} ${runtimeLabel}. No changes were made.`;
     const refusal = recommendation
       ? [problem, ...(recoverySteps ? [formatUpdateRecoverySteps(recoverySteps)] : [upgrade])]
       : [
-          `Update refused: no supported Node release satisfies aurotrone@${targetVersion}'s ${requirement}. Select a compatible Aurotrone version. No changes were made.`,
+          `Update refused: no supported Node release satisfies max@${targetVersion}'s ${requirement}. Select a compatible Max version. No changes were made.`,
         ];
     const summary = refusal.join("\n");
     return {

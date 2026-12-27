@@ -2,7 +2,7 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import type { ReplicaCell, ReplicaPool } from "./session-actor-replica.types.js";
 
 export const sessionActorReplicaPool = resolveGlobalSingleton<ReplicaPool>(
-  Symbol.for("aurotrone.sessionActorReplicas"),
+  Symbol.for("max.sessionActorReplicas"),
   () => ({
     cells: new Map(),
     cellsBySessionKey: new Map(),

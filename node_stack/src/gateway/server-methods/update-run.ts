@@ -82,8 +82,8 @@ export const updateRunHandler: GatewayRequestHandler = async (request) => {
     if (reason) {
       const message =
         reason === "owner_required"
-          ? `Only the Aurotrone owner can start an update from chat. ${formatCommandOwnerHint({ cfg: config, channel: requester.channel, accountId: requester.accountId, id: requester.senderId })}`
-          : "Updates from chat are disabled (commands.restart=false). Use the Aurotrone app or ask the Gateway operator to update Aurotrone.";
+          ? `Only the Max owner can start an update from chat. ${formatCommandOwnerHint({ cfg: config, channel: requester.channel, accountId: requester.accountId, id: requester.senderId })}`
+          : "Updates from chat are disabled (commands.restart=false). Use the Max app or ask the Gateway operator to update Max.";
       respond(true, {
         runId: null,
         ok: false,
@@ -169,7 +169,7 @@ export const updateRunHandler: GatewayRequestHandler = async (request) => {
       : ack.skipped
         ? {
             acknowledgement:
-              "⬆️ Updating Aurotrone… Automatic completion notices aren’t available for this conversation. Open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.",
+              "⬆️ Updating Max… Automatic completion notices aren’t available for this conversation. Open Settings → Updates in the Max app or run `max update status` in your terminal.",
             message:
               "Reply with the update acknowledgement. Do not wait for a completion notice, run shell commands, or restart anything.",
           }

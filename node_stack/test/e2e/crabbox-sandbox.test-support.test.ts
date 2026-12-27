@@ -17,9 +17,9 @@ describe("Crabbox sandbox live sizing", () => {
   it("preserves explicit test selections without selecting a provider or architecture", () => {
     expect(
       resolveLiveCrabboxSandboxConfig({
-        AUROTRONE_E2E_CRABBOX_PROVIDER: "aws",
-        AUROTRONE_E2E_CRABBOX_CLASS: "standard",
-        AUROTRONE_E2E_CRABBOX_BINARY: "/opt/tools/crabbox",
+        MAX_E2E_CRABBOX_PROVIDER: "aws",
+        MAX_E2E_CRABBOX_CLASS: "standard",
+        MAX_E2E_CRABBOX_BINARY: "/opt/tools/crabbox",
         CRABBOX_ARCH: "arm64",
         CRABBOX_DEFAULT_CLASS: "beast",
       }),

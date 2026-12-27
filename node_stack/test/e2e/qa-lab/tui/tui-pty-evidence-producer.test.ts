@@ -75,7 +75,7 @@ let repoRoot: string;
 const artifactPath = (name: string) => path.join(repoRoot, ".artifacts", name);
 const readArtifact = (name: string) => fs.readFile(artifactPath(name), "utf8");
 beforeEach(async () => {
-  repoRoot = tempDirs.make("aurotrone-tui-pty-producer-");
+  repoRoot = tempDirs.make("max-tui-pty-producer-");
   await writeFiles(repoRoot, [HARNESS_FILE, LOCAL_FILE, RESET_FILE]);
 });
 function run(built: boolean, dependencies: Parameters<typeof runTuiPtyEvidenceProducer>[1]) {
@@ -151,8 +151,8 @@ it.each([
   expectFailure(evidence, reason);
 });
 
-it.each(["aurotrone.mjs", "dist"])("rejects missing built artifact %s", async (missing) => {
-  await writeFiles(repoRoot, ["aurotrone.mjs", "dist/entry.js"]);
+it.each(["max.mjs", "dist"])("rejects missing built artifact %s", async (missing) => {
+  await writeFiles(repoRoot, ["max.mjs", "dist/entry.js"]);
   await fs.rm(path.join(repoRoot, missing), { recursive: true });
   const runCommand = vi.fn(async () => ({ exitCode: 0, signal: null }));
   const evidence = await run(true, { runCommand });
@@ -166,25 +166,25 @@ it.each(["aurotrone.mjs", "dist"])("rejects missing built artifact %s", async (m
 });
 
 it.each([null, "entry.js", "entry.mjs"] as const)("sanitizes evidence (%s)", async (entry) => {
-  vi.stubEnv("AUROTRONE_TUI_PTY_INCLUDE_LOCAL", "inherited");
-  vi.stubEnv("AUROTRONE_TUI_PTY_USE_BUILT_CLI", "inherited");
-  vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_PATH", "/shared/vitest-cache");
+  vi.stubEnv("MAX_TUI_PTY_INCLUDE_LOCAL", "inherited");
+  vi.stubEnv("MAX_TUI_PTY_USE_BUILT_CLI", "inherited");
+  vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_PATH", "/shared/vitest-cache");
   const built = entry !== null;
   const testFile = built ? LOCAL_FILE : HARNESS_FILE;
   if (entry) {
-    await writeFiles(repoRoot, ["aurotrone.mjs", `dist/${entry}`]);
+    await writeFiles(repoRoot, ["max.mjs", `dist/${entry}`]);
   }
   const evidence = await run(built, {
     runCommand: async (command) => {
       expect(command.args).toContain(testFile);
-      expect(command.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(artifactPath("vitest-include.json"));
+      expect(command.env.MAX_VITEST_INCLUDE_FILE).toBe(artifactPath("vitest-include.json"));
       expect(JSON.parse(await readArtifact("vitest-include.json"))).toEqual([testFile]);
       expect(command.args).toContain(`--outputFile.json=${artifactPath("vitest-report.json")}`);
       const expectedEnv = {
-        AUROTRONE_BEHAVIOR_EVIDENCE: "1",
-        AUROTRONE_TUI_PTY_INCLUDE_LOCAL: built ? "1" : undefined,
-        AUROTRONE_TUI_PTY_USE_BUILT_CLI: built ? "1" : undefined,
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: artifactPath("vitest-fs-module-cache"),
+        MAX_BEHAVIOR_EVIDENCE: "1",
+        MAX_TUI_PTY_INCLUDE_LOCAL: built ? "1" : undefined,
+        MAX_TUI_PTY_USE_BUILT_CLI: built ? "1" : undefined,
+        MAX_VITEST_FS_MODULE_CACHE_PATH: artifactPath("vitest-fs-module-cache"),
       };
       const actualEnv = Object.keys(expectedEnv).map((key) => command.env[key]);
       expect(actualEnv).toEqual(Object.values(expectedEnv));

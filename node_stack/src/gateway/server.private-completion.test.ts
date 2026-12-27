@@ -1,6 +1,6 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
@@ -46,13 +46,13 @@ import { markReplyOperationExecutionStarted } from "../sessions/session-controll
 import { classifySessionStateActor } from "../sessions/session-state-events.js";
 import { subagentCompletionForOutcome } from "../shared/subagent-completion.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
-} from "../state/aurotrone-agent-pending-inputs-schema.js";
+} from "../state/max-agent-pending-inputs-schema.js";
 import { setAbortedAgentDedupeEntries } from "./agent-turn/agent-dedupe.js";
 import { waitForChatAbortControllerRemoval } from "./chat-abort-lifecycle-internal.js";
 import * as chatAbort from "./chat-abort.js";
@@ -114,7 +114,7 @@ describe("private subagent completion processing receipts", () => {
     sessionId = `private-parent-${sequence}`;
     runId = `announce:private-child-${sequence}`;
     storePath = path.join(
-      process.env.AUROTRONE_STATE_DIR!,
+      process.env.MAX_STATE_DIR!,
       "agents",
       "main",
       "sessions",
@@ -137,7 +137,7 @@ describe("private subagent completion processing receipts", () => {
     )?.[1];
   };
   const scope = () => ({ agentId: "main", sessionKey, sessionId, storePath });
-  const database = () => openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
+  const database = () => openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
   const rows = (table: "session_input_completions" | "session_pending_inputs") =>
     database().db.prepare(`SELECT * FROM ${table} WHERE session_id = ?`).all(sessionId);
   const completions = () => rows("session_input_completions");
@@ -199,7 +199,7 @@ describe("private subagent completion processing receipts", () => {
   async function restart() {
     const previousDedupe = kernel.gatewayRequestContext.dedupe;
     await harness.close();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await start();
     await prepareGatewayReplyRuntimeForTest({ force: true });
     expect(kernel.gatewayRequestContext.dedupe).not.toBe(previousDedupe);
@@ -243,7 +243,7 @@ describe("private subagent completion processing receipts", () => {
       const { ws } = await harness.openClient({
         browserOrigin: "http://private-completion.test",
         client: {
-          id: "aurotrone-control-ui",
+          id: "max-control-ui",
           version: "test",
           platform: "test",
           mode: "webchat",

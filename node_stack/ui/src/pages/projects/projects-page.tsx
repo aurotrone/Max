@@ -65,7 +65,7 @@ export function ProjectsPage() {
     (notify) => new ProjectsModel(() => context, notify),
     (model) => model,
   );
-  return <aurotrone-projects-page>{renderProjectsView(owner, view.read)}</aurotrone-projects-page>;
+  return <max-projects-page>{renderProjectsView(owner, view.read)}</max-projects-page>;
 }
 
 function projectType(project: ProjectRecord) {
@@ -433,9 +433,9 @@ export function renderProjectsView(model: ProjectsModel, view: () => ProjectsMod
         )}
       </Show>
       <Show when={view().browserOpen}>
-        <aurotrone-modal-dialog
+        <max-modal-dialog
           label={t("projectsPage.browseTitle")}
-          style={{ "--aurotrone-modal-width": "560px" }}
+          style={{ "--max-modal-width": "560px" }}
           onModal-cancel={(event: Event) => {
             event.preventDefault();
             model.closeBrowser();
@@ -460,7 +460,7 @@ export function renderProjectsView(model: ProjectsModel, view: () => ProjectsMod
               />
             </div>
           </div>
-        </aurotrone-modal-dialog>
+        </max-modal-dialog>
       </Show>
     </>
   );
@@ -486,9 +486,9 @@ function ProjectDetails(props: {
     ].filter((fact): fact is [string, string] => Boolean(fact[1])),
   );
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       label={props.project.displayName}
-      style={{ "--aurotrone-modal-width": "620px" }}
+      style={{ "--max-modal-width": "620px" }}
       onModal-cancel={(event: Event) => {
         event.preventDefault();
         props.model.select(null);
@@ -570,7 +570,7 @@ function ProjectDetails(props: {
           <span class="muted">{t("projectsPage.accessWorktreeNote")}</span>
         </div>
         <Show when={canAdmin() && !workspace()}>
-          <aurotrone-modal-actions class="oc-dialog__footer">
+          <max-modal-actions class="oc-dialog__footer">
             <button
               type="button"
               class="btn danger"
@@ -593,9 +593,9 @@ function ProjectDetails(props: {
                 ? t("common.saving")
                 : t("projectsPage.rename")}
             </button>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </Show>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

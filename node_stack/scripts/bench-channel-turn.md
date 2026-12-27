@@ -5,7 +5,7 @@ Measure an inbound text message through a bundled channel plugin, a real Gateway
 From an installed checkout, build the private QA runtime, then run the benchmark:
 
 ```sh
-AUROTRONE_BUILD_PRIVATE_QA=1 OUTPUT_SOURCE_MAPS=1 \
+MAX_BUILD_PRIVATE_QA=1 OUTPUT_SOURCE_MAPS=1 \
   node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime
 node --import ./scripts/tsx.mjs scripts/bench-channel-turn.mts
 ```
@@ -24,6 +24,6 @@ The workload contains one cold and ten warmed turns in one direct conversation. 
 
 `--tool-args-chars N` measures streamed tool-call arguments instead. The mock provider moves to the Chat Completions API (`mock-completions/gpt-4.1`), and each turn first streams a `write` call whose JSON arguments carry N characters of this script's source in 4-character chunks; the reply text follows the tool result. Each turn uses its own direct conversation and session (`session.dmScope: "per-peer"`), so large arguments do not accumulate toward compaction. The written files stay in the fixture workspace.
 
-For SQL measurement, set `AUROTRONE_CHANNEL_BENCH_NODE_OPTIONS` to the native SQL and causal tracing preloads. The Gateway receives `SQLMEASURE_OUT` pointing to the artifact directory; `phase`, `trace-map.json` and `channel-turns.json` are published atomically for observers. Preserve source maps and count all worker threads as well as Gateway MAIN. Report causal counts separately from wall-window/background counts and report latency as instrumented when preloads are active. The benchmark does not enable diagnostics or alter product sources.
+For SQL measurement, set `MAX_CHANNEL_BENCH_NODE_OPTIONS` to the native SQL and causal tracing preloads. The Gateway receives `SQLMEASURE_OUT` pointing to the artifact directory; `phase`, `trace-map.json` and `channel-turns.json` are published atomically for observers. Preserve source maps and count all worker threads as well as Gateway MAIN. Report causal counts separately from wall-window/background counts and report latency as instrumented when preloads are active. The benchmark does not enable diagnostics or alter product sources.
 
 This fixture covers the common channel boundary, not every transport. Its open direct-message policy and asserted sender do not exercise pairing, verified user-profile identity lookup, explicit conversation bindings, attachments, group policy, or external APIs. Attribute those paths with separate fixtures before claiming channel-wide savings. Inbound session recording and pending-final custody use the shared session owner; an apparent channel cost is not necessarily channel-owned SQL.

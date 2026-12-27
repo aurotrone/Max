@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { appendSessionManagerActor } from "../../agents/sessions/session-manager-actor-append.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { observeSessionEntryMaintenanceAgeChanges } from "./session-accessor.sqlite-maintenance-age.js";
 import { createSessionActorFactory } from "./session-actor-durable.js";
 
@@ -25,12 +25,12 @@ it.each([
 ])(
   "publishes $agentId actor initialization for $sessionKey in a shared store",
   async ({ agentId, sessionKey, databaseAgentId }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ env, statePath }) => {
-      const database = openAurotroneAgentDatabase({
+    await withMaxTestState({ scenario: "minimal" }, async ({ env, statePath }) => {
+      const database = openMaxAgentDatabase({
         agentId: databaseAgentId,
         path: statePath("shared.sqlite"),
       });
-      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const identity = readMaxAgentDatabaseIdentity(database);
       if (typeof identity.identity !== "string") {
         throw new Error("Fixture requires durable storage");
       }

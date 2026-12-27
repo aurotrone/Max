@@ -218,20 +218,20 @@ type BridgeAttributes<Props> = SolidJSX.HTMLAttributes<SolidBridgeElement<Props>
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-sidebar-session-filter-popover": HTMLAttributes<HTMLElement>;
-      "aurotrone-sidebar-collapse-toggle": HTMLAttributes<HTMLElement>;
-      "aurotrone-agent-avatar": BridgeAttributes<AgentAvatarProps>;
-      "aurotrone-catalog-session-menu": HTMLAttributes<
-        HTMLElementTagNameMap["aurotrone-catalog-session-menu"]
+      "max-sidebar-session-filter-popover": HTMLAttributes<HTMLElement>;
+      "max-sidebar-collapse-toggle": HTMLAttributes<HTMLElement>;
+      "max-agent-avatar": BridgeAttributes<AgentAvatarProps>;
+      "max-catalog-session-menu": HTMLAttributes<
+        HTMLElementTagNameMap["max-catalog-session-menu"]
       > &
-        Properties<HTMLElementTagNameMap["aurotrone-catalog-session-menu"]> & {
-          "prop:onAction"?: HTMLElementTagNameMap["aurotrone-catalog-session-menu"]["onAction"];
-          "prop:onClose"?: HTMLElementTagNameMap["aurotrone-catalog-session-menu"]["onClose"];
+        Properties<HTMLElementTagNameMap["max-catalog-session-menu"]> & {
+          "prop:onAction"?: HTMLElementTagNameMap["max-catalog-session-menu"]["onAction"];
+          "prop:onClose"?: HTMLElementTagNameMap["max-catalog-session-menu"]["onClose"];
         };
-      "aurotrone-channel-avatar": BridgeAttributes<ChannelAvatarProps>;
-      "aurotrone-menu-surface": HTMLAttributes<HTMLElementTagNameMap["aurotrone-menu-surface"]> &
-        Properties<HTMLElementTagNameMap["aurotrone-menu-surface"]>;
-      "aurotrone-plugin-contributions": HTMLAttributes<ContributionsElement> &
+      "max-channel-avatar": BridgeAttributes<ChannelAvatarProps>;
+      "max-menu-surface": HTMLAttributes<HTMLElementTagNameMap["max-menu-surface"]> &
+        Properties<HTMLElementTagNameMap["max-menu-surface"]>;
+      "max-plugin-contributions": HTMLAttributes<ContributionsElement> &
         Properties<ContributionsElement> & {
           "prop:agentId"?: ContributionsElement["agentId"];
           "prop:navigationMenus"?: ContributionsElement["navigationMenus"];

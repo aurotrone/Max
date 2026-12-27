@@ -4,7 +4,7 @@ import {
   iterateSqliteQuerySync,
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope-helpers.js";
 import {
   parseSessionEntryJson,
@@ -14,10 +14,10 @@ import { assertCanonicalSqliteSessionKeysCurrent } from "./session-canonical-key
 import { sessionEntrySnapshotColumns } from "./session-entry-snapshots.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
-type AurotroneAgentDatabaseReader = Pick<AurotroneAgentDatabase, "agentId" | "db">;
+type MaxAgentDatabaseReader = Pick<MaxAgentDatabase, "agentId" | "db">;
 
 export function readSessionEntryStore(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db" | "path">,
   options: {
     allowCanonicalRepair?: boolean;
     includeArchived?: boolean;
@@ -52,12 +52,12 @@ export function readSessionEntryStore(
 type SessionEntryCountRow = { count: number; entry_json: string | null };
 
 const countQueriesByDatabase = new WeakMap<
-  AurotroneAgentDatabase["db"],
+  MaxAgentDatabase["db"],
   Map<boolean, CompiledQuery<SessionEntryCountRow>>
 >();
 
 export function readSessionEntryCount(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   options: { includeArchived?: boolean } = {},
 ): number {
   const includeArchived = options.includeArchived !== false;
@@ -106,7 +106,7 @@ export function readSessionEntryCount(
 }
 
 export function* iterateSessionEntryKeys(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
 ): IterableIterator<string> {
   const db = getSessionKysely(database.db);
   const query = db

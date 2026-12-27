@@ -4,15 +4,15 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import { getPreparedModelRuntimeStartupStatus } from "../../agents/prepared-model-runtime.startup-status.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { startGatewayServerCore } from "../../gateway/server-start.js";
 import { publishConfiguredModelRuntimeSnapshots } from "../../gateway/server-startup-model-runtime.js";
-import { ensureAurotroneCliOnPath } from "../../infra/path-env.js";
+import { ensureMaxCliOnPath } from "../../infra/path-env.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runGatewayLoop } from "./run-loop.js";
 
 const root = process.argv[2]!;
-ensureAurotroneCliOnPath();
+ensureMaxCliOnPath();
 process.env.PATH = `${path.join(root, "bin")}${path.delimiter}${process.env.PATH ?? ""}`;
 const ignoresCancellation = process.argv[3] === "pending";
 const trace = (message: string) => process.stdout.write(`process proof: ${message}\n`);
@@ -41,8 +41,8 @@ Object.defineProperty(globalThis, "__shutdownAcquisition", {
   },
 });
 const files = {
-  "package.json": { name: provider, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } },
-  "aurotrone.plugin.json": {
+  "package.json": { name: provider, version: "1.0.0", max: { extensions: ["./index.cjs"] } },
+  "max.plugin.json": {
     id: provider,
     providers: [provider],
     providerCatalogEntry: "./catalog.cjs",
@@ -63,7 +63,7 @@ for (const [name, content] of Object.entries(files)) {
     typeof content === "string" ? content : JSON.stringify(content),
   );
 }
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     ownership: "explicit",
     defaults: {
@@ -90,7 +90,7 @@ const config: AurotroneConfig = {
     reload: { mode: "off" },
   },
 };
-await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+await fs.writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
 const code = await runGatewayLoop({
   ownsProcessLifecycle: true,
   start: async (startup) => {
@@ -103,7 +103,7 @@ const code = await runGatewayLoop({
     await server.startupSettled;
     await import("../../agents/prepared-model-runtime.js");
     const api = (globalThis as Record<PropertyKey, unknown>)[
-      Symbol.for("aurotrone.preparedModelRuntimeTestApi")
+      Symbol.for("max.preparedModelRuntimeTestApi")
     ] as { setModelRuntimeBuildTimeoutMsForTest(ms: number): void };
     api.setModelRuntimeBuildTimeoutMsForTest(100);
     await publishConfiguredModelRuntimeSnapshots({ cfg: config });

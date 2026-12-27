@@ -1,4 +1,4 @@
-import { resolveAllowlistMatchSimple } from "aurotrone/plugin-sdk/allow-from";
+import { resolveAllowlistMatchSimple } from "max/plugin-sdk/allow-from";
 import {
   joinChannelCommandSources,
   projectChannelCommandText,
@@ -7,14 +7,14 @@ import {
   resolveInboundMentionDecision,
   resolveInboundSupplementalSenderAllowed,
   toInboundMediaFactsWithMetadata,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
-import { bindIngressLifecycleToReplyOptions } from "aurotrone/plugin-sdk/channel-outbound";
-import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
-import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/channel-inbound";
+import { fanInChannelIngressLifecycles } from "max/plugin-sdk/channel-ingress-runtime";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
+import { bindIngressLifecycleToReplyOptions } from "max/plugin-sdk/channel-outbound";
+import { normalizeCommandBody } from "max/plugin-sdk/command-surface";
+import { resolveChannelContextVisibilityMode } from "max/plugin-sdk/context-visibility-runtime";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
 import { resolveMSTeamsAccountConfig } from "../accounts.js";
 import { formatUnknownError } from "../errors.js";
 import {

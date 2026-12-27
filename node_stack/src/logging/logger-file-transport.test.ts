@@ -10,7 +10,7 @@ import { getLogger, resetLogger, setLoggerOverride } from "./logger.js";
 import { registerSecretValueForRedaction } from "./secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "./secret-redaction-registry.test-support.js";
 
-const logPathTracker = createSuiteLogPathTracker("aurotrone-file-transport-");
+const logPathTracker = createSuiteLogPathTracker("max-file-transport-");
 const failedLogPaths = new Set<string>();
 let logPath: string;
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -117,7 +117,7 @@ it("drops the oldest records on overflow and writes one count marker", async () 
   const written = records(logPath);
   expect(written[0]).toMatchObject({ dropped: 2 });
   expect(written.map((record) => record.message)).toEqual([
-    "[aurotrone] file log queue overflow; dropped 2 oldest records",
+    "[max] file log queue overflow; dropped 2 oldest records",
     ...Array.from({ length: 4_096 }, (_, index) => `queued-record-${index + 3}`),
   ]);
 });
@@ -272,12 +272,12 @@ it.skipIf(process.platform !== "linux").each(["explicit", "default"])(
     const fd = fs.openSync(deletedDir, "r");
     try {
       fs.rmdirSync(deletedDir);
-      logPath = `/proc/self/fd/${fd}/aurotrone/aurotrone.log`;
+      logPath = `/proc/self/fd/${fd}/max/Max.log`;
       const stderrSpy = captureStderr();
       if (target === "explicit") {
         logTo(logPath, "only-record-after-deletion");
       } else {
-        logPath = "aurotrone-deleted-state.log";
+        logPath = "max-deleted-state.log";
         fileLogTransport.enqueue({
           ...entry(logPath, "only-record-after-deletion\n"),
           targetPreparation: fileLogTransport.prepareTarget(logPath, true, {

@@ -16,17 +16,17 @@ import {
 import { createDeferredCore } from "../shared/deferred.js";
 import { readPluginNoticeData, type PluginNotice } from "../shared/plugin-notice.js";
 import { isActiveStoreWriter } from "../shared/store-writer-queue.js";
-import { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/max-agent-write-admission-state.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   appendAssistantMirrorMessageByIdentity as appendMirror,
   appendSessionTranscriptMessageByIdentity,
@@ -37,13 +37,13 @@ import {
 } from "./session-transcript-runtime.js";
 
 describe("channel-final transcript mirrors", () => {
-  const sourceId = "aurotroneDeliveryMirror.sourceAssistantMessageId";
+  const sourceId = "maxDeliveryMirror.sourceAssistantMessageId";
   const chartContent = [{ type: "text", text: "Chart\nchart.png" }];
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let scope: { agentId: string; sessionId: string; sessionKey: string; storePath: string };
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-channel-mirror-", applyEnv: false });
+    state = await createMaxTestState({ prefix: "max-channel-mirror-", applyEnv: false });
     scope = {
       agentId: "main",
       sessionId: "channel-mirror-session",
@@ -54,7 +54,7 @@ describe("channel-final transcript mirrors", () => {
   });
 
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await state.cleanup();
   });
 
@@ -75,7 +75,7 @@ describe("channel-final transcript mirrors", () => {
     }) satisfies SessionTranscriptAssistantMirrorAppendParams;
   const rows = () =>
     readTranscriptEventRows(
-      openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))),
+      openMaxAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))),
       scope.sessionId,
     );
   const entries = () => readVisibleSessionTranscriptMessageEntries(scope);
@@ -86,7 +86,7 @@ describe("channel-final transcript mirrors", () => {
     fields: Record<string, unknown> = {},
   ) =>
     append(
-      { role: "assistant", content, ...(runId ? { __aurotrone: { runId } } : {}), ...fields },
+      { role: "assistant", content, ...(runId ? { __max: { runId } } : {}), ...fields },
       eventId,
     );
   const mirrorEntries = async () => (await entries()).filter((entry) => entry.idempotencyKey);
@@ -104,7 +104,7 @@ describe("channel-final transcript mirrors", () => {
   const expectSources = (mirrors: Awaited<ReturnType<typeof entries>>, sourceIds: string[]) =>
     expect(mirrors).toMatchObject(
       sourceIds.map((sourceAssistantMessageId) => ({
-        message: { aurotroneDeliveryMirror: { sourceAssistantMessageId } },
+        message: { maxDeliveryMirror: { sourceAssistantMessageId } },
       })),
     );
 
@@ -113,13 +113,13 @@ describe("channel-final transcript mirrors", () => {
     const zeroTokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
     const original = await answer("shipped-sdk-message", chartContent, undefined, {
       api: "openai-responses",
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
       usage: { ...zeroTokens, totalTokens: 0, cost: { ...zeroTokens, total: 0 } },
       stopReason: "stop",
       timestamp: 1_700_000_000_000,
       idempotencyKey: request.idempotencyKey,
-      aurotroneDeliveryMirror: request.deliveryMirror,
+      maxDeliveryMirror: request.deliveryMirror,
     });
     const before = rows();
     expect(await appendMirror(request)).toEqual({ ok: true, messageId: original.messageId });
@@ -145,10 +145,10 @@ describe("channel-final transcript mirrors", () => {
     ).toMatchObject({ ok: true });
 
     const message = (await mirrorEntries()).at(-1)?.message;
-    expect(message).toHaveProperty("aurotroneDeliveryMirror", notice);
+    expect(message).toHaveProperty("maxDeliveryMirror", notice);
     expect(readPluginNoticeData(message, "demo", "changed")).toEqual(data);
     expect(readPluginNoticeData(message, "other", "changed")).toBeUndefined();
-    expect(isTranscriptOnlyAurotroneAssistantMessage({ ...message, provider: "", model: "" })).toBe(
+    expect(isTranscriptOnlyMaxAssistantMessage({ ...message, provider: "", model: "" })).toBe(
       true,
     );
   });
@@ -185,17 +185,17 @@ describe("channel-final transcript mirrors", () => {
       role: "assistant",
       content: [{ type: "text", text: "💾 Learned: updated `deploy`." }],
       api: "openai-responses",
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
       idempotencyKey: "skill-workshop-notice:skill-workshop-review:r1",
-      aurotroneDeliveryMirror: {
+      maxDeliveryMirror: {
         kind: "skill-workshop-change",
         agentId: "main",
         runId: "skill-workshop-review:r1",
         skills: [{ name: "deploy", action: "updated" }],
       },
     };
-    expect(isTranscriptOnlyAurotroneAssistantMessage(betaRow)).toBe(true);
+    expect(isTranscriptOnlyMaxAssistantMessage(betaRow)).toBe(true);
   });
 
   it("retains distinct unkeyed media identities and suppresses an exact repeat", async () => {
@@ -214,7 +214,7 @@ describe("channel-final transcript mirrors", () => {
         type: "message",
         message: expect.objectContaining({
           content: chartContent,
-          aurotroneDelivery: { mediaUrls: [mediaUrl] },
+          maxDelivery: { mediaUrls: [mediaUrl] },
         }),
       })),
     ]);
@@ -238,7 +238,7 @@ describe("channel-final transcript mirrors", () => {
   it("correlates authored media captions through source run lookup", async () => {
     const request = { ...mediaDelivery("media-source-delivery"), sourceRunId: "media-source-run" };
     const { mediaUrls, sourceRunId } = request;
-    await answer("media-source-answer", "Chart", sourceRunId, { aurotroneDelivery: { mediaUrls } });
+    await answer("media-source-answer", "Chart", sourceRunId, { maxDelivery: { mediaUrls } });
     await answer("plain-source-answer", "Chart", sourceRunId);
     await appendMirror(request);
     const plainRequest = { ...delivery("plain-source-delivery", "Chart"), sourceRunId };
@@ -272,7 +272,7 @@ describe("channel-final transcript mirrors", () => {
     await answer("older-answer", "The train leaves at noon.", "other-run");
     if (source === "preceding mirror") {
       await answer("preceding-mirror", undefined, undefined, {
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
       });
     }
@@ -332,13 +332,13 @@ describe("channel-final transcript mirrors", () => {
     expect(message).toMatchObject({ model: "delivery-mirror", idempotencyKey: "forged-delivery" });
     if (suppressed) {
       expect(message).toMatchObject({
-        aurotroneDeliveryMirror: { kind: "channel-final-suppressed", reason: "stale-foreground" },
+        maxDeliveryMirror: { kind: "channel-final-suppressed", reason: "stale-foreground" },
       });
       expect(message).not.toHaveProperty(sourceId);
     } else {
       expect(message).toMatchObject({
         content: [{ type: "text", text: "The train leaves at noon." }],
-        aurotroneDeliveryMirror: { sourceAssistantMessageId: "real-answer" },
+        maxDeliveryMirror: { sourceAssistantMessageId: "real-answer" },
       });
     }
     expect(await entries()).toHaveLength(2);
@@ -356,14 +356,14 @@ describe("channel-final transcript mirrors", () => {
         targetId: "active-answer",
       });
 
-      const database = openAurotroneAgentDatabase(
+      const database = openMaxAgentDatabase(
         toDatabaseOptions(resolveSqliteTranscriptReadScope(scope)),
       );
       const retirementEntered = createDeferredCore();
       const releaseRetirement = createDeferredCore();
       let following: Promise<void> | undefined;
       const waitForWriter = () => {
-        following ??= runAurotroneAgentWriteAdmission(database, () => {});
+        following ??= runMaxAgentWriteAdmission(database, () => {});
         retirementEntered.resolve();
         return Promise.race([following, releaseRetirement.promise]);
       };
@@ -374,7 +374,7 @@ describe("channel-final transcript mirrors", () => {
         phase === "entry cleanup"
           ? vi.spyOn(sessionStoreLane.pool, "closeResources").mockImplementation((key) => {
               if (holdsWriter()) {
-                following ??= runAurotroneAgentWriteAdmission(database, () => {});
+                following ??= runMaxAgentWriteAdmission(database, () => {});
               }
               return close(key);
             })

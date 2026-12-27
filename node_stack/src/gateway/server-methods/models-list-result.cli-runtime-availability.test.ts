@@ -4,16 +4,16 @@ import {
   createModelCatalogDecisions,
   prepareModelCatalogDecisions,
 } from "../../agents/model-catalog-decisions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   clearUserProfileAuthLink,
   connectUserModelAccount,
 } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { loadDeferredCatalog } from "../server-model-catalog-auth.js";
 import { buildModelsListResult } from "./models-list-result.js";
 import {
@@ -28,7 +28,7 @@ const config = {
     defaults: { model: { primary: opus } },
     entries: { main: { models: { [opus]: { agentRuntime: { id: "claude-cli" } } } } },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 const token = (provider: string, expired = false, value = "synthetic-shared") => ({
   type: "token" as const,
@@ -45,8 +45,8 @@ const oauthCredential = (provider: string, expired = false, unrefreshable = fals
 });
 
 async function listPrepared(
-  cfg: AurotroneConfig,
-  state: AurotroneTestState,
+  cfg: MaxConfig,
+  state: MaxTestState,
   provider: string,
   modelId: string,
   expired: boolean,
@@ -167,7 +167,7 @@ it("lists the router's Claude model with router credentials despite a direct CLI
     result.models.find((row) => row.provider === "aurorouter" && row.id === opus),
   ).toMatchObject({
     available: true,
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
   });
 });
 
@@ -247,7 +247,7 @@ it.each([
 ])(
   "uses personal $selection auth instead of native login (expired=$expired, sharedOrder=$sharedOrder, oauth=$oauth)",
   async ({ selection, expired, sharedOrder, oauth }) => {
-    return withAurotroneTestState(
+    return withMaxTestState(
       { layout: "state-only", prefix: "personal-cli-model-catalog-" },
       async (state) => {
         const owner = ensureProfileForEmail("alice@example.test");
@@ -261,7 +261,7 @@ it.each([
         if (selection === "draft") {
           clearUserProfileAuthLink({ profileId: owner.id, provider: "anthropic" });
         }
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           ...config,
           agents: { ...config.agents, defaults: { model: `${opus}@anthropic:missing` } },
           ...(sharedOrder ? { auth: { order: { anthropic: ["anthropic:shared"] } } } : {}),
@@ -304,9 +304,9 @@ it.each([
 ] as const)(
   "uses the selected execution owner for %s",
   async (_name, provider, pinProvider, sharedProvider, expired, noRefresh, available, reason) =>
-    withAurotroneTestState({ layout: "state-only", prefix: "cli-pin-identity-" }, async (state) => {
+    withMaxTestState({ layout: "state-only", prefix: "cli-pin-identity-" }, async (state) => {
       const modelId = "claude-haiku-4-5";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: { model: { primary: `${provider}/${modelId}` } },
           entries: { main: {} },
@@ -352,12 +352,12 @@ it.each([
   { name: "unrelated sibling", sibling: true, available: true },
   { name: "overridden default", unpinned: true, available: true },
 ])("evaluates the effective configured primary account: $name", async (testCase) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "state-only", prefix: "configured-cli-pin-" },
     async (state) => {
       const profileId = "anthropic:configured";
       const raw = `${testCase.alias ? "primary-alias" : opus}@${profileId}`;
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         auth: { order: testCase.sibling || testCase.unpinned ? undefined : { anthropic: [] } },
         agents: {
           defaults: { model: { primary: raw } },

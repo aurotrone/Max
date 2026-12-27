@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { GatewayProtocolRequestTimeoutError } from "../../../packages/gateway-client/src/protocol-request.js";
 import { parseGatewayPortEnvValue } from "../../config/paths.js";
 import type { CallGatewayOptions } from "../../gateway/call.js";
@@ -70,7 +70,7 @@ export async function hasExplicitMessageGateway(
   if (
     gateway?.request ||
     gateway?.localPortOverride !== undefined ||
-    parseGatewayPortEnvValue(process.env.AUROTRONE_GATEWAY_PORT) !== null
+    parseGatewayPortEnvValue(process.env.MAX_GATEWAY_PORT) !== null
   ) {
     return true;
   }

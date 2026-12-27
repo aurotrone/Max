@@ -1,4 +1,4 @@
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
 import { isRootVersionInvocation } from "./cli/argv.js";
 import { resolveCliContainerTarget } from "./cli/container-target.js";
 
@@ -11,7 +11,7 @@ export function tryHandleRootVersionFastPath(argv: string[]): boolean {
   }
   const onError = async (error: unknown) => {
     const detail = error instanceof Error ? formatErrorStackWithMessage(error) : String(error);
-    const message = `[aurotrone] Failed to resolve version: ${detail}\n`;
+    const message = `[max] Failed to resolve version: ${detail}\n`;
     try {
       const [{ loadCliDotEnv }, { formatConsoleDiagnosticBlock }] = await Promise.all([
         import("./cli/dotenv.js"),
@@ -29,7 +29,7 @@ export function tryHandleRootVersionFastPath(argv: string[]): boolean {
   Promise.all([import("./version.js"), import("./infra/git-commit.js")])
     .then(([{ VERSION }, { resolveCommitHash }]) => {
       const commit = resolveCommitHash({ moduleUrl: import.meta.url });
-      console.log(commit ? `Aurotrone ${VERSION} (${commit})` : `Aurotrone ${VERSION}`);
+      console.log(commit ? `Max ${VERSION} (${commit})` : `Max ${VERSION}`);
       process.exitCode = 0;
     })
     .catch(onError);

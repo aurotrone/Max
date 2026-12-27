@@ -78,7 +78,7 @@ describe("handleMessageEnd", () => {
 
   it("does not count transcript-only mirrored assistant messages", async () => {
     const ctx = createMessageEndContext();
-    await endText(ctx, "Done.", { provider: "aurotrone", model: "delivery-mirror" });
+    await endText(ctx, "Done.", { provider: "max", model: "delivery-mirror" });
     expect(ctx.state.assistantTurnCount).toBe(0);
   });
 
@@ -199,7 +199,7 @@ describe("handleMessageEnd", () => {
             stopReason: "stop",
           }
         : createOpenAiResponsesPartial({ text, id: "pending" })),
-      ...(hint === "present" ? { aurotroneDelivery: { textPhaseRequiresTerminal: true } } : {}),
+      ...(hint === "present" ? { maxDelivery: { textPhaseRequiresTerminal: true } } : {}),
     };
     await updateMessage(ctx, {
       message,
@@ -736,8 +736,8 @@ const hiddenTool = [
   "\nDone.",
 ];
 const runtimeContext = [
-  "Aurotrone runtime cont",
-  "ext:\nprivate\nEnd Aurotrone runtime context.\nVisible",
+  "Max runtime cont",
+  "ext:\nprivate\nEnd Max runtime context.\nVisible",
 ];
 const visibleUpdates = [
   ["Visible", "Visible"],

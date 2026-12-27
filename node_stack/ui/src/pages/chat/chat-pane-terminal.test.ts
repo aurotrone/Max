@@ -87,10 +87,10 @@ it.each(["session", "owner", "target", "client", "reconnect"] as const)(
       const text =
         container.querySelector(".continue-in-terminal-dialog .login-gate__command code")
           ?.textContent ?? "";
-      expect(text).toMatch(/^aurotrone resume --handoff [A-Za-z0-9_-]+$/u);
+      expect(text).toMatch(/^max resume --handoff [A-Za-z0-9_-]+$/u);
       return text;
     });
-    expect(decodeResumeHandoff(command.slice("aurotrone resume --handoff ".length))).toEqual({
+    expect(decodeResumeHandoff(command.slice("max resume --handoff ".length))).toEqual({
       version: 1,
       sessionKey: "agent:row-agent:bare-session",
       gatewayUrl: "wss://gateway.example/control",
@@ -116,9 +116,9 @@ it.each(["session", "owner", "target", "client", "reconnect"] as const)(
       paint({ ...row, key: "other-session" });
     }
 
-    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(container.querySelector("max-modal-dialog")).toBeNull();
     paint(row);
-    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(container.querySelector("max-modal-dialog")).toBeNull();
   },
 );
 
@@ -130,7 +130,7 @@ it("disables terminal continuation with query-specific guidance", async () => {
   const row = directSession("main", "alpha");
   paint(row);
 
-  const menu = container.querySelector<HTMLElement>("aurotrone-chat-header-session-menu")!;
+  const menu = container.querySelector<HTMLElement>("max-chat-header-session-menu")!;
   await selectNativeMenu(menu, "submenu:open-in");
   const continuation = await waitForSolid(() => {
     const item = menu.querySelector<HTMLButtonElement>('[data-value="continue-in-terminal"]');
@@ -139,7 +139,7 @@ it("disables terminal continuation with query-specific guidance", async () => {
   });
   expect(continuation.disabled).toBe(true);
   expect(continuation.title).toBe(
-    "Aurotrone can’t create a terminal command for a Gateway address with a query string. Use the CLI or a Gateway address without one.",
+    "Max can’t create a terminal command for a Gateway address with a query string. Use the CLI or a Gateway address without one.",
   );
 });
 

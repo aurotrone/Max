@@ -1,19 +1,19 @@
 import path from "node:path";
 import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.js";
 import type { SqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/max-agent-db.paths.js";
 import { pickConfigEnvValues } from "../config-env-values.js";
 import { resolveStateDir, stateDirectoryEnvironmentKeys } from "../state-dir.js";
 import type { SessionTranscriptRuntimeTarget } from "./session-accessor.types.js";
 import { sameSessionTranscriptStorePath } from "./transcript-store-identity.js";
 
 export const sessionModelContextMemoryOwner = Symbol.for(
-  "aurotrone.session-model-context.memory-owner",
+  "max.session-model-context.memory-owner",
 );
 
 type StorageEnvironment = Readonly<SqliteWorkerStateContext["environment"]>;
 
-const storageEnvironmentKeys = [...stateDirectoryEnvironmentKeys, "AUROTRONE_SUPERVISOR_MODE"];
+const storageEnvironmentKeys = [...stateDirectoryEnvironmentKeys, "MAX_SUPERVISOR_MODE"];
 
 export type SessionTranscriptTargetBinding = SessionTranscriptRuntimeTarget & {
   [sessionModelContextMemoryOwner]?: string;
@@ -29,8 +29,8 @@ export function captureSessionTranscriptStorageEnvironment(
 ): StorageEnvironment {
   const env = pickConfigEnvValues(source, storageEnvironmentKeys);
   return {
-    AUROTRONE_STATE_DIR: resolveStateDir(env),
-    ...(isGatewayExternallySupervised(env) ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
+    MAX_STATE_DIR: resolveStateDir(env),
+    ...(isGatewayExternallySupervised(env) ? { MAX_SUPERVISOR_MODE: "external" } : {}),
   };
 }
 
@@ -50,8 +50,8 @@ export function sameSessionTranscriptStorageEnvironment(
   right: Readonly<NodeJS.ProcessEnv> | undefined,
 ): boolean {
   return (
-    left?.AUROTRONE_STATE_DIR === right?.AUROTRONE_STATE_DIR &&
-    left?.AUROTRONE_SUPERVISOR_MODE === right?.AUROTRONE_SUPERVISOR_MODE
+    left?.MAX_STATE_DIR === right?.MAX_STATE_DIR &&
+    left?.MAX_SUPERVISOR_MODE === right?.MAX_SUPERVISOR_MODE
   );
 }
 

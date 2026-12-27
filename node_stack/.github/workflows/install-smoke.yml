@@ -11,7 +11,7 @@ on:
         default: false
         type: boolean
       update_baseline_version:
-        description: Baseline aurotrone version or dist-tag for installer update smoke
+        description: Baseline max version or dist-tag for installer update smoke
         required: false
         default: latest
         type: string
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   install_smoke:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     permissions:
       actions: read
       contents: read

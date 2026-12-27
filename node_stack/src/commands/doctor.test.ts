@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   sqliteMaintenanceAuthority: { assertCurrent: vi.fn() },
   submitGithubIssue: vi.fn(),
   withDoctorSqliteMaintenanceLock: vi.fn(),
-  resolveInstalledPluginIndexStorePath: vi.fn(() => "/tmp/aurotrone-installed-plugins.json"),
+  resolveInstalledPluginIndexStorePath: vi.fn(() => "/tmp/max-installed-plugins.json"),
 }));
 
 vi.mock("../config/io.runtime.js", () => ({
@@ -48,9 +48,9 @@ vi.mock("../infra/github-issue.js", () => ({
     ...input,
     browserFallback: {
       status: "available",
-      url: "https://github.com/aurotrone/aurotrone/issues/new?title=run-1",
+      url: "https://github.com/max/Max/issues/new?title=run-1",
     },
-    marker: `aurotrone-report:${"a".repeat(64)}`,
+    marker: `max-report:${"a".repeat(64)}`,
   }),
   reconcileGithubIssue: mocks.reconcileGithubIssue,
   submitGithubIssue: mocks.submitGithubIssue,
@@ -146,12 +146,12 @@ function recovery(body = "sanitized body") {
 }
 
 const fallbackUrl =
-  "https://github.com/aurotrone/aurotrone/issues/new?title=run-1&body=private-report-text";
+  "https://github.com/max/Max/issues/new?title=run-1&body=private-report-text";
 
 function expectClaimReleased() {
   expect(mocks.clearSessionSqliteMigrationGithubIssueClaim).toHaveBeenCalledWith(
     "/tmp/run-1.json",
-    `aurotrone-report:${"a".repeat(64)}`,
+    `max-report:${"a".repeat(64)}`,
     expect.objectContaining({ assertCurrent: expect.any(Function) }),
   );
 }
@@ -164,7 +164,7 @@ function expectUnused(...spies: ReturnType<typeof vi.fn>[]) {
 
 function repeatReceipt(title: string) {
   const issue = {
-    marker: `aurotrone-report:${"a".repeat(64)}`,
+    marker: `max-report:${"a".repeat(64)}`,
     status: "attempted",
     title,
   } as const;
@@ -283,9 +283,9 @@ describe("doctorCommand", () => {
     const report = createSessionReport("compact");
     mocks.runDoctorSessionSqlite.mockResolvedValueOnce(report);
     const runtime = createDoctorRuntime();
-    const stateDir = path.resolve(process.env.AUROTRONE_STATE_DIR ?? ".aurotrone");
+    const stateDir = path.resolve(process.env.MAX_STATE_DIR ?? ".max");
     const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
-    const sqlitePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const sqlitePath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
 
     await runDoctor(runtime, { sessionSqlite: "compact", sessionSqliteStore: storePath });
 
@@ -316,7 +316,7 @@ describe("doctorCommand", () => {
   });
 
   it("rejects an explicitly empty or unrepresentable session sqlite agent before taking maintenance ownership", async () => {
-    const stateDir = path.resolve(process.env.AUROTRONE_STATE_DIR ?? ".aurotrone");
+    const stateDir = path.resolve(process.env.MAX_STATE_DIR ?? ".max");
     const mainStorePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
 
     for (const emptyAgent of ["", "   "] as const) {
@@ -362,7 +362,7 @@ describe("doctorCommand", () => {
   it("writes shared-state sqlite compaction JSON through the runtime", async () => {
     const report = {
       mode: "compact",
-      path: "/tmp/aurotrone/state/aurotrone.sqlite",
+      path: "/tmp/max/state/max.sqlite",
       skipped: false,
     };
     mocks.runDoctorStateSqliteCompact.mockResolvedValueOnce(report);
@@ -386,7 +386,7 @@ describe("doctorCommand", () => {
     mocks.runDoctorSessionSqlite.mockResolvedValueOnce(report);
     mocks.submitGithubIssue.mockResolvedValueOnce({
       status: "created",
-      url: "https://github.com/aurotrone/aurotrone/issues/123",
+      url: "https://github.com/max/Max/issues/123",
     });
     const runtime = createDoctorRuntime();
 
@@ -397,13 +397,13 @@ describe("doctorCommand", () => {
       body: supportIssue.body,
       browserFallback: {
         status: "available",
-        url: "https://github.com/aurotrone/aurotrone/issues/new?title=run-1",
+        url: "https://github.com/max/Max/issues/new?title=run-1",
       },
-      marker: `aurotrone-report:${"a".repeat(64)}`,
+      marker: `max-report:${"a".repeat(64)}`,
       title: supportIssue.title,
     });
     expect(runtime.log).toHaveBeenCalledWith(
-      "session-sqlite recover: created GitHub issue https://github.com/aurotrone/aurotrone/issues/123",
+      "session-sqlite recover: created GitHub issue https://github.com/max/Max/issues/123",
     );
     expect(mocks.clearSessionSqliteMigrationGithubIssueClaim).not.toHaveBeenCalled();
   });
@@ -436,7 +436,7 @@ describe("doctorCommand", () => {
     {
       claim: {
         issue: {
-          marker: `aurotrone-report:${"b".repeat(64)}`,
+          marker: `max-report:${"b".repeat(64)}`,
           status: "attempted" as const,
           title: "Session SQLite migration recovery report (run-1)",
         },
@@ -559,7 +559,7 @@ describe("doctorCommand", () => {
     const output = runtime.log.mock.calls.flat().join("\n");
     expect(output).toContain("too large for a safe browser fallback");
     expect(output).not.toContain("private-report-text");
-    expect(output).not.toContain("aurotrone ");
+    expect(output).not.toContain("max ");
     expect((supportIssue as { github?: unknown }).github).toEqual({
       message:
         "GitHub issue creation is unavailable, and this report is too large for a safe browser fallback.",
@@ -605,7 +605,7 @@ describe("doctorCommand", () => {
     await runDoctor(runtime, { sessionSqlite: "recover", sessionSqliteGithubIssue: true });
 
     expect(mocks.promptYesNo).toHaveBeenCalledWith(
-      "Create a GitHub issue in aurotrone/aurotrone with the sanitized recovery report?",
+      "Create a GitHub issue in max/Max with the sanitized recovery report?",
       false,
     );
     expectUnused(mocks.submitGithubIssue, mocks.openUrl);

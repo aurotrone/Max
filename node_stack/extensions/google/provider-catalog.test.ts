@@ -1,8 +1,8 @@
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadGoogleLiveCatalog } from "./provider-catalog-runtime.js";
 import {

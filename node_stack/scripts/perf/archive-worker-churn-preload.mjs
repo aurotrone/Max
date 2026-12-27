@@ -3,7 +3,7 @@ import path from "node:path";
 import { GCProfiler, getHeapStatistics } from "node:v8";
 import { isMainThread, parentPort, threadId, workerData } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_ARCHIVE_CHURN_PROFILE_DIR;
+const output = process.env.MAX_ARCHIVE_CHURN_PROFILE_DIR;
 if (!isMainThread && output && workerData?.type === "sqlite-transcript-archive-v2") {
   const profiler = new GCProfiler();
   const started = performance.now();

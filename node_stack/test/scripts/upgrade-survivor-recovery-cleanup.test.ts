@@ -48,9 +48,9 @@ function runRecovery(root: string, args: string[], env: NodeJS.ProcessEnv = {}) 
     {
       HOME: root,
       TMPDIR: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: path.join(root, "artifacts"),
-      AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: path.join(root, "artifacts"),
+      MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
       ...env,
     },
     10_000,
@@ -65,7 +65,7 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
     | "missing-metadata-integrity";
 
   async function packageEvidence({
-    requested = "aurotrone@2026.7.1-2",
+    requested = "max@2026.7.1-2",
     installedVersion = "2026.7.1-2",
     packShape = "array",
     viewShape = "object",
@@ -89,12 +89,12 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
     const metadata = {
       version: fault === "metadata-version" ? "2026.1.1" : installedVersion,
       dist: {
-        tarball: `https://registry.npmjs.org/aurotrone/-/aurotrone-${installedVersion}.tgz`,
+        tarball: `https://registry.npmjs.org/max/-/max-${installedVersion}.tgz`,
         ...(fault === "missing-metadata-integrity" ? {} : { integrity }),
       },
     };
     const packed = {
-      name: "aurotrone",
+      name: "max",
       version: fault === "pack-version" ? "2026.1.1" : installedVersion,
       integrity:
         fault === "integrity-mismatch"
@@ -108,12 +108,12 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n");
-if (args[1] !== ${JSON.stringify(`aurotrone@${installedVersion}`)}) {
+if (args[1] !== ${JSON.stringify(`max@${installedVersion}`)}) {
   throw new Error("package evidence must use the installed exact baseline");
 }
 const responses = {
   view: ${JSON.stringify(viewShape === "array" ? [metadata] : metadata)},
-  pack: ${JSON.stringify(packShape === "array" ? [packed] : { aurotrone: packed })},
+  pack: ${JSON.stringify(packShape === "array" ? [packed] : { max: packed })},
 };
 if (!Object.hasOwn(responses, args[0])) throw new Error("unexpected npm command");
 console.log(JSON.stringify(responses[args[0]]));
@@ -126,8 +126,8 @@ console.log(JSON.stringify(responses[args[0]]));
     const result = await runRecovery(root, ["packages", requested, candidate], {
       PATH: [bin, path.dirname(process.execPath), "/usr/bin", "/bin"].join(path.delimiter),
       TMPDIR: runtime,
-      AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: runtime,
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION: installedVersion,
+      MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: runtime,
+      MAX_UPGRADE_SURVIVOR_BASELINE_VERSION: installedVersion,
     });
     return {
       result,
@@ -140,19 +140,19 @@ console.log(JSON.stringify(responses[args[0]]));
 
   it.each([
     {
-      requested: "aurotrone@2026.8.2",
+      requested: "max@2026.8.2",
       installedVersion: "2026.8.2",
       packShape: "name-keyed",
       viewShape: "array",
     },
-    { requested: "aurotrone@latest", installedVersion: "2026.8.2", packShape: "array" },
+    { requested: "max@latest", installedVersion: "2026.8.2", packShape: "array" },
   ] as const)(
     "verifies $requested against installed $installedVersion ($packShape)",
     async (entry) => {
       const fixture = await packageEvidence(entry);
       expect(fixture.result.error).toBeUndefined();
       expectStatus(fixture.result);
-      const exactSpec = `aurotrone@${entry.installedVersion}`;
+      const exactSpec = `max@${entry.installedVersion}`;
       expect(fixture.calls).toEqual([
         ["view", exactSpec, "version", "dist", "--json"],
         ["pack", exactSpec, "--ignore-scripts", "--dry-run", "--json"],
@@ -201,8 +201,8 @@ describe("recovery survivor evidence", () => {
       const moves = archived.map(({ move }, index) =>
         Object.assign(move, { kind: index === 0 ? "transcript" : "legacy-store" }),
       );
-      const database = path.join(state, "agents/main/agent/aurotrone-agent.sqlite");
-      const unusedDatabase = path.join(state, "agents/ops/agent/aurotrone-agent.sqlite");
+      const database = path.join(state, "agents/main/agent/max-agent.sqlite");
+      const unusedDatabase = path.join(state, "agents/ops/agent/max-agent.sqlite");
       const databaseBytes = "synthetic database bytes for the size observation";
       if (!missingDatabase) {
         fs.mkdirSync(path.dirname(database), { recursive: true });
@@ -251,8 +251,8 @@ describe("recovery survivor evidence", () => {
     expect(recoveryVolumeSpec({})).toEqual({ sessions: 2, eventsPerSession: 8 });
     expect(
       recoveryVolumeSpec({
-        AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "1",
-        AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "150000",
+        MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "1",
+        MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "150000",
       }),
     ).toEqual({ sessions: 1, eventsPerSession: 150000 });
   });
@@ -292,7 +292,7 @@ describe("recovery survivor evidence", () => {
     const wal = `${database}-wal`;
     const shm = `${database}-shm`;
     const unrelatedShm = path.join(root, "unrelated.sqlite-shm");
-    const sharedShm = path.join(root, "state", "aurotrone.sqlite-shm");
+    const sharedShm = path.join(root, "state", "max.sqlite-shm");
     fs.mkdirSync(path.dirname(sharedShm));
     for (const file of [database, wal, shm, unrelatedShm, sharedShm]) {
       fs.writeFileSync(file, "original bytes");
@@ -394,7 +394,7 @@ describe("recovery survivor evidence", () => {
       role: "assistant",
       content: [{ type: "text", text: id }],
     }));
-    const messages = expected.map(({ id, ...message }) => ({ ...message, __aurotrone: { id } }));
+    const messages = expected.map(({ id, ...message }) => ({ ...message, __max: { id } }));
     const history = (entries: unknown[] = messages, sessionId = "session") =>
       assertRecoveryHistory({ sessionId, messages: entries }, "session", expected);
     expect(() => history()).not.toThrow();

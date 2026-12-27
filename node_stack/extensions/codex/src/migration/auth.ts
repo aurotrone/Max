@@ -1,4 +1,4 @@
-import { loadAuthProfileStoreWithoutExternalProfiles } from "aurotrone/plugin-sdk/agent-runtime";
+import { loadAuthProfileStoreWithoutExternalProfiles } from "max/plugin-sdk/agent-runtime";
 import {
   createMigrationItem,
   markMigrationItemConflict,
@@ -6,10 +6,10 @@ import {
   markMigrationItemSkipped,
   mergeMigrationConfigValue,
   resolveMigrationConfigRuntime,
-} from "aurotrone/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import type { MigrationItem, MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
@@ -19,12 +19,12 @@ import {
   resolveOpenAICodexAuthIdentity,
   resolveOpenAICodexImportProfileName,
   updateAuthProfileStoreWithLock,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-auth";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-auth";
 import {
   isRecord,
   normalizeOptionalString as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   findMatchingAuthProfile,
   itemProfileTarget,
@@ -177,15 +177,15 @@ async function readCodexAuthCredentials(
   return [oauth, apiKey].filter((entry): entry is CodexAuthCredential => entry !== null);
 }
 
-function replaceConfigDraft(draft: AurotroneConfig, next: AurotroneConfig): void {
-  for (const key of Object.keys(draft) as Array<keyof AurotroneConfig>) {
+function replaceConfigDraft(draft: MaxConfig, next: MaxConfig): void {
+  for (const key of Object.keys(draft) as Array<keyof MaxConfig>) {
     delete draft[key];
   }
   Object.assign(draft, next);
 }
 
 function hasAuthProfileConfigConflict(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profile: CodexAuthProfileConfig,
   overwrite: boolean,
 ): boolean {
@@ -208,12 +208,12 @@ function hasCurrentAuthProfileConfigConflict(
   let config = ctx.config;
   try {
     config =
-      (resolveMigrationConfigRuntime(ctx)?.current?.() as AurotroneConfig | undefined) ?? config;
+      (resolveMigrationConfigRuntime(ctx)?.current?.() as MaxConfig | undefined) ?? config;
   } catch {}
   return hasAuthProfileConfigConflict(config, profile, Boolean(ctx.overwrite));
 }
 
-function applyDefaultModelIfMissing(cfg: AurotroneConfig): AurotroneConfig {
+function applyDefaultModelIfMissing(cfg: MaxConfig): MaxConfig {
   const currentModel = cfg.agents?.defaults?.model;
   const primary =
     typeof currentModel === "string"
@@ -276,7 +276,7 @@ function authProfileConfigForCredential(
 async function applyCodexAuthProfileConfig(
   ctx: MigrationProviderContext,
   profile: CodexAuthProfileConfig,
-  applyConfig: (config: AurotroneConfig) => AurotroneConfig,
+  applyConfig: (config: MaxConfig) => MaxConfig,
 ): Promise<CodexAuthConfigApplyResult> {
   const configApi = resolveMigrationConfigRuntime(ctx);
   if (!configApi?.current || !configApi.mutateConfigFile) {
@@ -300,13 +300,13 @@ async function applyCodexAuthProfileConfig(
 }
 
 function applyCredentialConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   credential: CodexAuthCredential,
   profileId: string,
-): AurotroneConfig {
+): MaxConfig {
   const next = applyAuthProfileConfig(
     credential.kind === "oauth"
-      ? (mergeMigrationConfigValue(config, credential.configPatch) as AurotroneConfig)
+      ? (mergeMigrationConfigValue(config, credential.configPatch) as MaxConfig)
       : config,
     authProfileConfigForCredential(credential, profileId),
   );
@@ -342,7 +342,7 @@ export async function buildCodexAuthItems(params: {
         sensitive: true,
         reason: allowKeychainPrompt ? CODEX_REASON_AUTH_STORAGE_NOT_IMPORTABLE : undefined,
         message: allowKeychainPrompt
-          ? "No supported Codex credential could be imported. Continue with sign-in to connect Aurotrone."
+          ? "No supported Codex credential could be imported. Continue with sign-in to connect Max."
           : "Codex credentials have not been inspected. Confirm credential import to check the current Codex sign-in.",
         details: {
           provider: OPENAI_PROVIDER_ID,
@@ -381,7 +381,7 @@ export async function buildCodexAuthItems(params: {
       kind: "auth",
       action: skipped || unavailable ? "skip" : "create",
       source: params.source.codexHome,
-      target: `${params.targets.agentDir}/aurotrone-agent.sqlite#auth_profile_store:${profileId}`,
+      target: `${params.targets.agentDir}/max-agent.sqlite#auth_profile_store:${profileId}`,
       status: skipped || unavailable ? "skipped" : conflict ? "conflict" : "planned",
       sensitive: true,
       reason: skipped

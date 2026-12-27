@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_IDS,
@@ -19,7 +19,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createGatewayUpdateLifecycle,
   type UpdateCheckLifecycle,
@@ -41,7 +41,7 @@ vi.mock("../../version.js", async (importOriginal) => ({
 
 const prepareUpdate = vi.hoisted(() => vi.fn(async () => ({ status: "failed" })));
 const install = vi.hoisted((): { root: string; kind: "git" | "package" | "unknown" } => ({
-  root: "/tmp/aurotrone-checkout",
+  root: "/tmp/max-checkout",
   kind: "git",
 }));
 vi.mock("../../update/run.js", async (importOriginal) => ({
@@ -65,7 +65,7 @@ vi.mock("../../infra/update-install-status.js", async (importOriginal) => ({
 vi.mock("../../infra/ocm-update-client.js", () => ({ resolveOcmUpdateManager: async () => null }));
 
 type PolicyContext = {
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   broadcast: ReturnType<typeof vi.fn>;
 };
 const policyHost = vi.hoisted(() => ({
@@ -83,13 +83,13 @@ vi.mock("../server-plugin-in-process-dispatch.js", () => ({
   },
 }));
 
-let policyConfig: AurotroneConfig;
+let policyConfig: MaxConfig;
 let lifecycle: UpdateCheckLifecycle;
 let home: TempHomeEnv;
 beforeEach(async () => {
-  home = await createTempHomeEnv("aurotrone-update-run-git-");
+  home = await createTempHomeEnv("max-update-run-git-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
-  install.root = "/tmp/aurotrone-checkout";
+  install.root = "/tmp/max-checkout";
   install.kind = "git";
   scheduleGatewayRestart.mockClear();
   policyHost.context = undefined;
@@ -135,8 +135,8 @@ async function invoke(
 async function invokeInstalledUpdate(prepare: (root: string) => Promise<void>) {
   install.root = await fs.mkdtemp(path.join(home.home, "host-owned-"));
   vi.spyOn(
-    await import("../../infra/aurotrone-root.js"),
-    "resolveAurotronePackageRoot",
+    await import("../../infra/max-root.js"),
+    "resolveMaxPackageRoot",
   ).mockResolvedValue(install.root);
   const resolveManager = vi.spyOn(
     await import("../../infra/ocm-update-client.js"),
@@ -234,13 +234,13 @@ it("refuses an app-owned Gateway update before delegation, history, or restart e
   const installOwner = createMacosAppInstallOwner();
   const respond = await invokeInstalledUpdate(async (root) => {
     await fs.writeFile(
-      path.join(root, "aurotrone-install-owner.json"),
+      path.join(root, "max-install-owner.json"),
       JSON.stringify(installOwner),
     );
   });
   expect(respond).toHaveBeenCalledExactlyOnceWith(false, undefined, {
     code: "UNAVAILABLE",
-    message: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
+    message: "Managed by Max.app. Update Max.app to update this Gateway.",
     details: { reason: "host-owned-install", installOwner },
     retryable: false,
   });
@@ -271,7 +271,7 @@ it("refuses immutable activation before manager delegation, history, or preparat
 });
 
 it("refuses before preparing a release when the Gateway may not replace its process", async () => {
-  vi.stubEnv("AUROTRONE_NO_RESPAWN", "1");
+  vi.stubEnv("MAX_NO_RESPAWN", "1");
   const { payload } = await invoke({});
   expect(payload).toMatchObject({ runId: null, ok: false, code: "restart-unavailable" });
   expect(prepareUpdate).not.toHaveBeenCalled();
@@ -421,7 +421,7 @@ it.each(["git", "package"] as const)(
     expect(payload).toMatchObject({ runId: null, ok: false, code: "installation-mismatch" });
     expect(payload.message).toContain(install.root);
     expect(payload.message).toContain("Nothing changed.");
-    expect(payload.message).toContain(`${install.root}/aurotrone.mjs update`);
+    expect(payload.message).toContain(`${install.root}/max.mjs update`);
     expect(await listUpdateRunsAsync()).toEqual([]);
     expect(prepareUpdate).not.toHaveBeenCalled();
   },
@@ -467,10 +467,10 @@ it("accepts the same Git common directory and passes capability consent to prepa
 
 it("retains package identity across release roots and forwards consent", async () => {
   install.kind = "package";
-  install.root = path.join(resolvePrefix(), "releases", "installed", "aurotrone");
+  install.root = path.join(resolvePrefix(), "releases", "installed", "max");
   await fs.mkdir(install.root, { recursive: true });
   const { payload } = await invoke({
-    checkout: { packageRoot: path.join(await fs.realpath(resolvePrefix()), "aurotrone") },
+    checkout: { packageRoot: path.join(await fs.realpath(resolvePrefix()), "max") },
     acceptCapabilities: true,
   });
   expect(payload).toMatchObject({ ok: true });
@@ -485,18 +485,18 @@ it("matches a forwarding installation whose launcher marker names a symlinked st
   const prefix = await fs.realpath(
     await fs.mkdir(resolvePrefix(), { recursive: true }).then(() => resolvePrefix()),
   );
-  await fs.writeFile(path.join(prefix, "aurotrone-launcher.mjs"), "");
+  await fs.writeFile(path.join(prefix, "max-launcher.mjs"), "");
   const alias = path.join(home.home, "state-alias");
   await fs.symlink(path.dirname(prefix), alias);
   install.kind = "package";
-  install.root = path.join(home.home, "global", "aurotrone");
+  install.root = path.join(home.home, "global", "max");
   await fs.mkdir(install.root, { recursive: true });
   await fs.writeFile(
-    path.join(install.root, ".aurotrone-launcher"),
-    path.join(alias, path.basename(prefix), "aurotrone-launcher.mjs"),
+    path.join(install.root, ".max-launcher"),
+    path.join(alias, path.basename(prefix), "max-launcher.mjs"),
   );
   const { payload } = await invoke({
-    checkout: { packageRoot: path.join(prefix, "aurotrone") },
+    checkout: { packageRoot: path.join(prefix, "max") },
     acceptCapabilities: true,
   });
   expect(payload).toMatchObject({ ok: true });
@@ -508,7 +508,7 @@ it("prepares package installs through the release path on the stable channel", a
   await vi.waitFor(() =>
     expect(prepareUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        runningRoot: "/tmp/aurotrone-checkout",
+        runningRoot: "/tmp/max-checkout",
         channel: "stable",
       }),
     ),
@@ -541,14 +541,14 @@ it("refuses an unrecognized installation before recording or preparing an update
   expect(prepareUpdate).not.toHaveBeenCalled();
 });
 
-async function preparePolicyCase(config: AurotroneConfig) {
+async function preparePolicyCase(config: MaxConfig) {
   policyConfig = config;
   setRuntimeConfigSnapshot(config);
   install.root = path.join(home.home, "policy-install");
   await fs.mkdir(install.root);
   vi.spyOn(
-    await import("../../infra/aurotrone-root.js"),
-    "resolveAurotronePackageRoot",
+    await import("../../infra/max-root.js"),
+    "resolveMaxPackageRoot",
   ).mockResolvedValue(install.root);
   policyHost.context = { getRuntimeConfig: () => policyConfig, broadcast: vi.fn() };
   return vi
@@ -606,7 +606,7 @@ it("reports skipped completion notices when an owner updates from a Discord guil
     {
       agentId: "main",
       sessionKey,
-      storePath: path.join(home.home, ".aurotrone", "agents", "main", "sessions", "sessions.json"),
+      storePath: path.join(home.home, ".max", "agents", "main", "sessions", "sessions.json"),
     },
     entry,
   );
@@ -644,7 +644,7 @@ it("reports skipped completion notices when an owner updates from a Discord guil
     ackDelivered: false,
     ackQueued: false,
     acknowledgement: expect.stringMatching(
-      /Automatic completion notices.+Settings → Updates.+aurotrone update status/u,
+      /Automatic completion notices.+Settings → Updates.+max update status/u,
     ),
   });
   expect.soft(result.details).toMatchObject({
@@ -708,7 +708,7 @@ it.each(["revoked", "reassigned", "unchanged", "webchat", "channel-less"])(
 it.each(["slack", "discord"] as const)(
   "executes the prompt-advertised update with the trusted %s requester",
   async (channel) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       tools: { profile: "coding" },
       commands: { ownerAllowFrom: [channel + ":owner"] },

@@ -1,5 +1,5 @@
-import type { AgentEvent } from "aurotrone/plugin-sdk/agent-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import type { AgentEvent } from "max/plugin-sdk/agent-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
@@ -601,23 +601,23 @@ describe("handleToolExecutionEnd cron mutation tracking", () => {
   it.each([
     ...(
       [
-        ["exec", "npx -y aurotrone cron add --at +1h --message 'follow up'"],
-        ["exec", "pnpm dlx aurotrone@latest cron add --at +1h --message 'follow up'"],
-        ["exec", "npx aurotrone@latest cron add --at +1h --message 'follow up'"],
-        ["exec", "env AUROTRONE_PROFILE=test aurotrone cron add --at +1h --message 'follow up'"],
-        ["exec", "aurotrone --profile work cron create --at +1h --message 'follow up'"],
-        ["exec", "aurotrone cron add --at +1h --message 'follow up' 2>&1"],
+        ["exec", "npx -y max cron add --at +1h --message 'follow up'"],
+        ["exec", "pnpm dlx max@latest cron add --at +1h --message 'follow up'"],
+        ["exec", "npx max@latest cron add --at +1h --message 'follow up'"],
+        ["exec", "env MAX_PROFILE=test max cron add --at +1h --message 'follow up'"],
+        ["exec", "max --profile work cron create --at +1h --message 'follow up'"],
+        ["exec", "max cron add --at +1h --message 'follow up' 2>&1"],
       ] as const
     ).map(([toolName, command]) => ({ toolName, command, expected: 1 })),
     ...(
       [
-        ["aurotrone cron add --at '+1h", "an unterminated shell argument"],
-        ["cd /tmp && aurotrone cron add --at +1h", "a compound command"],
-        ["aurotrone cron add --at +1h; true", "a semicolon suffix"],
-        ["aurotrone cron add --at +1h | cat", "a pipeline suffix"],
-        ["aurotrone cron add --bad # ignored\ntrue", "a comment-masked cron failure"],
-        ["corepack pnpm aurotrone cron add --at +1h", "a corepack pnpm package script"],
-        ["aurotrone cron add --bad &>>/tmp/cron.log", "a bash-only append redirection"],
+        ["max cron add --at '+1h", "an unterminated shell argument"],
+        ["cd /tmp && max cron add --at +1h", "a compound command"],
+        ["max cron add --at +1h; true", "a semicolon suffix"],
+        ["max cron add --at +1h | cat", "a pipeline suffix"],
+        ["max cron add --bad # ignored\ntrue", "a comment-masked cron failure"],
+        ["corepack pnpm max cron add --at +1h", "a corepack pnpm package script"],
+        ["max cron add --bad &>>/tmp/cron.log", "a bash-only append redirection"],
       ] as const
     ).map(([command, label]) => ({ toolName: "exec", command, label, expected: 0 })),
   ])(
@@ -1420,10 +1420,10 @@ describe("handleToolExecutionEnd exec approval prompts", () => {
     );
     expect(text).toContain("no interactive approval client is currently available");
     expect(text).toContain(
-      "Print the web app URL with `aurotrone dashboard --no-open`, open it in a browser, then use the approval inbox.",
+      "Print the web app URL with `max dashboard --no-open`, open it in a browser, then use the approval inbox.",
     );
     expect(text).toContain(
-      "Inspect the node's effective exec policy with `aurotrone approvals get --node node-mac-1`.",
+      "Inspect the node's effective exec policy with `max approvals get --node node-mac-1`.",
     );
     expect(text).not.toContain("/approve");
     expect(text).not.toContain("Pending command:");
@@ -1614,7 +1614,7 @@ describe("handleToolExecutionEnd derived tool events", () => {
         await startTool(ctx, {
           toolName: "exec",
           toolCallId,
-          args: { command: "cat ~/.aurotrone/aurotrone.json" },
+          args: { command: "cat ~/.max/Max.json" },
         });
         const update: ToolExecutionUpdateEvent = {
           toolName: "exec",
@@ -2007,7 +2007,7 @@ describe("messaging tool media URL tracking", () => {
     {
       kind: "canvas",
       presentation: { target: "assistant_message", title: "Status", sandbox: "scripts" },
-      view: { id: "cv_1", url: "/__aurotrone__/canvas/documents/cv_1/index.html" },
+      view: { id: "cv_1", url: "/__max__/canvas/documents/cv_1/index.html" },
       delivered: false,
     },
   ])(

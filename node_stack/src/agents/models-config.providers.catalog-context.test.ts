@@ -190,7 +190,7 @@ it("bypasses a selected account's HTTP cache on explicit refresh", async () => {
           modelAccessPrograms: [
             {
               modelId: "same-model",
-              runtimeId: "aurotrone",
+              runtimeId: "max",
               cyber: await getCachedLiveCatalogValue({
                 keyParts: ["selected-account-refresh", agentDir],
                 load,

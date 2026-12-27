@@ -7,7 +7,7 @@ import {
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { emitSessionLifecycleEvent } from "../../../sessions/session-lifecycle-events.js";
 import { assertionSucceeds } from "../../../shared/assertion.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { listAgentIds } from "../../agent-roster.js";
 import {
   resolveSubagentChildAgentId,
@@ -57,10 +57,10 @@ export function createSubagentSweepContext(
   drainSignal: AbortSignal,
 ) {
   let source:
-    | { context: ReturnType<typeof captureAurotroneStateWorkerContext> }
+    | { context: ReturnType<typeof captureMaxStateWorkerContext> }
     | { error: unknown };
   try {
-    source = { context: captureAurotroneStateWorkerContext() };
+    source = { context: captureMaxStateWorkerContext() };
   } catch (error) {
     source = { error };
   }

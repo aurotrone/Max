@@ -6,13 +6,13 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-agents-delete-shared-workspace-e2e:local" AUROTRONE_AGENTS_DELETE_SHARED_WORKSPACE_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_AGENTS_DELETE_SHARED_WORKSPACE_E2E_SKIP_BUILD:-0}"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_AGENTS_DELETE_SHARED_WORKSPACE_DOCKER_COMMAND_TIMEOUT:-300s}"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 agents-delete-shared-workspace empty)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-agents-delete-shared-workspace-e2e:local" MAX_AGENTS_DELETE_SHARED_WORKSPACE_E2E_IMAGE)"
+SKIP_BUILD="${MAX_AGENTS_DELETE_SHARED_WORKSPACE_E2E_SKIP_BUILD:-0}"
+DOCKER_COMMAND_TIMEOUT="${MAX_AGENTS_DELETE_SHARED_WORKSPACE_DOCKER_COMMAND_TIMEOUT:-300s}"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 agents-delete-shared-workspace empty)"
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" agents-delete-shared-workspace "$SOURCE_ROOT/Dockerfile" "$SOURCE_ROOT" "" "$SKIP_BUILD"
 docker_e2e_harness_mount_args
@@ -20,22 +20,22 @@ docker_e2e_harness_mount_args
 run_logged agents-delete-shared-workspace docker_e2e_docker_cmd run --rm \
   "${DOCKER_E2E_HARNESS_ARGS[@]}" \
   --entrypoint bash \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e AUROTRONE_SKIP_GMAIL_WATCHER=1 \
-  -e AUROTRONE_SKIP_CRON=1 \
-  -e AUROTRONE_SKIP_CANVAS_HOST=1 \
-  -e AUROTRONE_SKIP_BROWSER_CONTROL_SERVER=1 \
-  -e AUROTRONE_SKIP_ACPX_RUNTIME=1 \
-  -e AUROTRONE_SKIP_ACPX_RUNTIME_PROBE=1 \
-  -e AUROTRONE_GATEWAY_TOKEN=agents-delete-shared-workspace-token \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e MAX_SKIP_GMAIL_WATCHER=1 \
+  -e MAX_SKIP_CRON=1 \
+  -e MAX_SKIP_CANVAS_HOST=1 \
+  -e MAX_SKIP_BROWSER_CONTROL_SERVER=1 \
+  -e MAX_SKIP_ACPX_RUNTIME=1 \
+  -e MAX_SKIP_ACPX_RUNTIME_PROBE=1 \
+  -e MAX_GATEWAY_TOKEN=agents-delete-shared-workspace-token \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "$IMAGE_NAME" \
   -lc '
 set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
 export SHARED_WORKSPACE="$HOME/workspace-shared"
 output_file="$HOME/delete.json"
 agents_file="$HOME/agents.json"
@@ -43,23 +43,23 @@ gateway_log="$HOME/gateway.log"
 gateway_pid=""
 
 cleanup() {
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
   rm -rf "$HOME"
 }
 dump_logs_on_error() {
   local status=$?
-  aurotrone_e2e_print_log "$gateway_log" >&2
+  max_e2e_print_log "$gateway_log" >&2
   exit "$status"
 }
 trap cleanup EXIT
 trap dump_logs_on_error ERR
 
-mkdir -p "$AUROTRONE_STATE_DIR" "$SHARED_WORKSPACE"
-entry="$(aurotrone_e2e_resolve_entrypoint)"
+mkdir -p "$MAX_STATE_DIR" "$SHARED_WORKSPACE"
+entry="$(max_e2e_resolve_entrypoint)"
 node "$entry" agents add alpha --workspace "$SHARED_WORKSPACE" --non-interactive
 node "$entry" agents add ops --workspace "$SHARED_WORKSPACE" --non-interactive
-gateway_pid="$(aurotrone_e2e_start_gateway "$entry" 18789 "$gateway_log")"
-aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 18789
+gateway_pid="$(max_e2e_start_gateway "$entry" 18789 "$gateway_log")"
+max_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 18789
 
 node "$entry" agents delete ops --force --json > "$output_file"
 node "$entry" agents list --json > "$agents_file"

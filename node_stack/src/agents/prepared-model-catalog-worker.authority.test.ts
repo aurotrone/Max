@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerThreadExecArgv } from "../infra/runtime-worker-url.js";
@@ -13,11 +13,11 @@ import {
 } from "../plugins/provider-manifest-defaults.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -121,7 +121,7 @@ const paths: string[] = [];
 afterEach(async () => {
   await closePreparedModelRuntimeSnapshots();
   for (const pathname of paths.splice(0)) {
-    await closeAurotroneStateDatabaseByPathAsync(pathname);
+    await closeMaxStateDatabaseByPathAsync(pathname);
   }
   transport.run.mockReset();
   transport.close.mockReset();
@@ -142,13 +142,13 @@ function fixture(
   } = {},
 ) {
   const stateDir = dirs.make("catalog-credential-publication-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const database = openAurotroneStateDatabase({ env });
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  const database = openMaxStateDatabase({ env });
   paths.push(database.path);
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const profileId = "fixture:credential";
   const credential = { type: "api_key", provider: "fixture", key: "synthetic-key" } as const;
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     () =>
       writeAuthProfileJsonCell(database.db, "store", "shared-state", {
         version: 1,

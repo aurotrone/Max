@@ -1,47 +1,47 @@
 {
   "teamId": "FWJYW4S8P8",
-  "signingRepo": "git@github.com:aurotrone/apps-signing.git",
+  "signingRepo": "git@github.com:max/apps-signing.git",
   "signingBranch": "main",
   "profileType": "appstore",
-  "appGroupId": "group.ai.aurotronefoundation.app.shared",
+  "appGroupId": "group.ai.maxfoundation.app.shared",
   "targets": [
     {
-      "target": "Aurotrone",
-      "displayName": "Aurotrone",
-      "bundleId": "ai.aurotronefoundation.app",
+      "target": "Max",
+      "displayName": "Max",
+      "bundleId": "ai.maxfoundation.app",
       "platform": "IOS",
-      "profileKey": "AUROTRONE_APP_PROFILE",
-      "profileName": "Aurotrone App Store ai.aurotronefoundation.app",
+      "profileKey": "MAX_APP_PROFILE",
+      "profileName": "Max App Store ai.maxfoundation.app",
       "capabilities": ["PUSH_NOTIFICATIONS", "APP_GROUPS", "APP_ATTEST", "HEALTH_KIT"],
-      "appGroups": ["group.ai.aurotronefoundation.app.shared"]
+      "appGroups": ["group.ai.maxfoundation.app.shared"]
     },
     {
-      "target": "AurotroneShareExtension",
-      "displayName": "Aurotrone Share",
-      "bundleId": "ai.aurotronefoundation.app.share",
+      "target": "MaxShareExtension",
+      "displayName": "Max Share",
+      "bundleId": "ai.maxfoundation.app.share",
       "platform": "IOS",
-      "profileKey": "AUROTRONE_SHARE_PROFILE",
-      "profileName": "Aurotrone App Store ai.aurotronefoundation.app.share",
+      "profileKey": "MAX_SHARE_PROFILE",
+      "profileName": "Max App Store ai.maxfoundation.app.share",
       "capabilities": ["APP_GROUPS"],
-      "appGroups": ["group.ai.aurotronefoundation.app.shared"]
+      "appGroups": ["group.ai.maxfoundation.app.shared"]
     },
     {
-      "target": "AurotroneActivityWidget",
-      "displayName": "Aurotrone Activity Widget",
-      "bundleId": "ai.aurotronefoundation.app.activitywidget",
+      "target": "MaxActivityWidget",
+      "displayName": "Max Activity Widget",
+      "bundleId": "ai.maxfoundation.app.activitywidget",
       "platform": "IOS",
-      "profileKey": "AUROTRONE_ACTIVITY_WIDGET_PROFILE",
-      "profileName": "Aurotrone App Store ai.aurotronefoundation.app.activitywidget",
+      "profileKey": "MAX_ACTIVITY_WIDGET_PROFILE",
+      "profileName": "Max App Store ai.maxfoundation.app.activitywidget",
       "capabilities": ["APP_GROUPS"],
-      "appGroups": ["group.ai.aurotronefoundation.app.shared"]
+      "appGroups": ["group.ai.maxfoundation.app.shared"]
     },
     {
-      "target": "AurotroneWatchApp",
-      "displayName": "Aurotrone Watch App",
-      "bundleId": "ai.aurotronefoundation.app.watchkitapp",
+      "target": "MaxWatchApp",
+      "displayName": "Max Watch App",
+      "bundleId": "ai.maxfoundation.app.watchkitapp",
       "platform": "IOS",
-      "profileKey": "AUROTRONE_WATCH_APP_PROFILE",
-      "profileName": "Aurotrone App Store ai.aurotronefoundation.app.watchkitapp",
+      "profileKey": "MAX_WATCH_APP_PROFILE",
+      "profileName": "Max App Store ai.maxfoundation.app.watchkitapp",
       "capabilities": []
     }
   ]

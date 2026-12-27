@@ -1,18 +1,18 @@
 import { isDeepStrictEqual } from "node:util";
-import { findNormalizedProviderKey } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { findNormalizedProviderKey } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getRecord, type LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
 import { normalizeTalkRealtimeConfig, normalizeTalkSection } from "../../../config/talk.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 
-export function normalizeLegacyTalkConfig(cfg: AurotroneConfig, changes: string[]): AurotroneConfig {
+export function normalizeLegacyTalkConfig(cfg: MaxConfig, changes: string[]): MaxConfig {
   const rawTalk: unknown = cfg.talk;
   if (!isRecord(rawTalk)) {
     return cfg;
   }
 
-  const normalizedTalk: Record<string, unknown> & NonNullable<AurotroneConfig["talk"]> =
-    normalizeTalkSection(rawTalk as AurotroneConfig["talk"]) ?? {};
+  const normalizedTalk: Record<string, unknown> & NonNullable<MaxConfig["talk"]> =
+    normalizeTalkSection(rawTalk as MaxConfig["talk"]) ?? {};
   for (const key of ["voiceId", "voiceAliases", "modelId", "outputFormat", "apiKey"] as const) {
     if (rawTalk[key] !== undefined) {
       normalizedTalk[key] = rawTalk[key];

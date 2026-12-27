@@ -42,8 +42,8 @@ function mockClock(advance = (delayMs: number) => delayMs) {
 }
 
 it("prints a ready lease without exposing remote credentials in the resume hint", async () => {
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "demo");
+  vi.stubEnv("MAX_PROFILE", "work");
+  vi.stubEnv("MAX_CONTAINER_HINT", "demo");
   const rpcOpts = { url: "wss://u:p@r.test?t=s", token: "secret", localPortOverride: 18999 };
 
   await suspend({ rpcOpts, waitSeconds: 0 });
@@ -51,7 +51,7 @@ it("prints a ready lease without exposing remote credentials in the resume hint"
   const requestId = expect.stringMatching(/^cli-[0-9a-f]{8}$/u);
   expect(callGateway.mock.calls[0]?.[2]).toEqual({ requestId });
   expect(runtime.log).toHaveBeenCalledWith(
-    "To resume this remote Gateway, run aurotrone --container demo gateway resume suspension-1 with the same --url and authentication options used for suspend.",
+    "To resume this remote Gateway, run max --container demo gateway resume suspension-1 with the same --url and authentication options used for suspend.",
   );
 });
 

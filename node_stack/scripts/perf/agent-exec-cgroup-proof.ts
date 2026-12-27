@@ -115,7 +115,7 @@ try {
     runId: "cgroup-no-broker",
     mode: "child",
     argv: [process.execPath, "-e", code],
-    cwd: process.env.AUROTRONE_STATE_DIR,
+    cwd: process.env.MAX_STATE_DIR,
     timeoutMs: 30_000,
   });
   const outcome = await run.wait();
@@ -127,7 +127,7 @@ try {
     runId: "cgroup-secret-fd",
     mode: "child",
     argv: [process.execPath, "-e", `require('node:fs').readFileSync(3); ${code}`],
-    cwd: process.env.AUROTRONE_STATE_DIR,
+    cwd: process.env.MAX_STATE_DIR,
     timeoutMs: 30_000,
     secretInput: { fd: 3, createData: () => Buffer.from("synthetic-input") },
   });
@@ -142,7 +142,7 @@ try {
     executionIntent: "agent-tool",
     file: process.execPath,
     args: ["-e", code],
-    cwd: process.env.AUROTRONE_STATE_DIR,
+    cwd: process.env.MAX_STATE_DIR,
     cols: 120,
     rows: 24,
   });
@@ -158,7 +158,7 @@ try {
   await runWithSpawnBroker(broker, async () => {
     const exec = await runExecProcess({
       command: `${quote(process.execPath)} -e ${quote(code)}`,
-      workdir: process.env.AUROTRONE_STATE_DIR!,
+      workdir: process.env.MAX_STATE_DIR!,
       env: Object.fromEntries(
         Object.entries(process.env).filter(
           (entry): entry is [string, string] => entry[1] !== undefined,
@@ -176,8 +176,8 @@ try {
     record("agent-exec-runtime", execOutcome.aggregated);
   });
   if (values.repo) {
-    const state = process.env.AUROTRONE_STATE_DIR;
-    assert(state, "--repo requires isolated AUROTRONE_STATE_DIR");
+    const state = process.env.MAX_STATE_DIR;
+    assert(state, "--repo requires isolated MAX_STATE_DIR");
     const samples = Number(values.samples);
     assert(Number.isSafeInteger(samples) && samples > 0);
     const bin = path.join(state, "cgroup-git-bin");

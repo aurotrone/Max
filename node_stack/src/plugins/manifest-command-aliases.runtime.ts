@@ -1,5 +1,5 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestActivationPluginIds } from "./activation-planner.js";
 import {
   resolveManifestCommandAliasOwnerInRegistry,
@@ -16,7 +16,7 @@ import { hasManifestToolAvailability } from "./manifest-tool-availability.js";
 
 export function resolveManifestCommandAliasOwner(params: {
   command: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   registry?: PluginManifestCommandAliasRegistry;
@@ -30,7 +30,7 @@ export function resolveManifestCommandAliasOwner(params: {
 
 export function resolveManifestCliCommandSurfaceOwner(params: {
   command: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): string | undefined {
   const normalizedCommand = normalizeOptionalLowercaseString(params.command);
   if (!normalizedCommand) {
@@ -44,7 +44,7 @@ export function resolveManifestCliCommandSurfaceOwner(params: {
 
 export function resolveManifestToolOwner(params: {
   toolName: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   registry?: PluginManifestCommandAliasRegistry;

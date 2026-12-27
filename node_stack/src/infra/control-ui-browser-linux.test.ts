@@ -11,7 +11,7 @@ import { discoverLinuxControlUiBrowsers } from "./control-ui-browser-linux.js";
 const dirs = createTempDirTracker();
 let root: string;
 beforeEach(async () => {
-  root = dirs.make("aurotrone-linux-browser-");
+  root = dirs.make("max-linux-browser-");
   await fs.mkdir(path.join(root, "applications"));
   vi.stubEnv("PATH", root);
   vi.stubEnv("BROWSER", "");

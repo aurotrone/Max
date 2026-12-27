@@ -2,28 +2,28 @@ import type { Server } from "node:http";
 import { expect } from "vitest";
 import { createAuthProfileStoreFixture } from "../../agents/auth-profiles/credential-fixtures.test-support.js";
 import { apiKey } from "../../agents/model-catalog-fixtures.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import type { GatewayClient } from "../client.js";
 import { startGatewayWithClient } from "../test-helpers.e2e.js";
 import { createModelsTestState, listenModelsEndpoint } from "./models-integration.test-support.js";
 
 export function createCatalogState(label: string, env: Record<string, string | undefined> = {}) {
   return createModelsTestState(label, {
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, ...env },
+    env: { MAX_TEST_MINIMAL_GATEWAY: undefined, ...env },
   });
 }
 
 export const listenCatalogServer = listenModelsEndpoint;
 
 export async function writeCatalogPlugin(
-  state: AurotroneTestState,
+  state: MaxTestState,
   provider: string | string[],
   source: string,
   manifest: Record<string, unknown> = {},
 ) {
   const providers = typeof provider === "string" ? [provider] : provider;
-  await state.writeJson("catalog-plugin/aurotrone.plugin.json", {
+  await state.writeJson("catalog-plugin/max.plugin.json", {
     id: providers[0],
     providers,
     configSchema: { type: "object", additionalProperties: false },
@@ -33,7 +33,7 @@ export async function writeCatalogPlugin(
 }
 
 export function startCatalogGateway(
-  state: AurotroneTestState,
+  state: MaxTestState,
   cfg: unknown,
   token: string,
   options: Pick<Parameters<typeof startGatewayWithClient>[0], "hotReloadRecovery"> = {},
@@ -114,8 +114,8 @@ export function catalogReply(id: string, model: string, text: string) {
 }
 
 export function catalogAgents(
-  state: AurotroneTestState,
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
+  state: MaxTestState,
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"],
 ) {
   return { defaults, entries: { main: { workspace: state.workspaceDir } } };
 }
@@ -162,7 +162,7 @@ export function catalogModelIds(
 export function catalogTransportModels(
   provider: string,
   requestHeader: string,
-): NonNullable<AurotroneConfig["models"]> {
+): NonNullable<MaxConfig["models"]> {
   return {
     providers: {
       [provider]: {

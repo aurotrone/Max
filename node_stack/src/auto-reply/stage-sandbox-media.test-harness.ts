@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { join } from "node:path";
 import type { SandboxWorkspaceInfo } from "../agents/sandbox/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTempHome as withTempHomeBase } from "../plugin-sdk/test-env.js";
 import type { RuntimeMsgContext as MsgContext, TemplateContext } from "./templating.js";
 
@@ -27,12 +27,12 @@ export function createSandboxMediaContexts(mediaPath: string): {
   return { ctx, sessionCtx: { ...ctx } };
 }
 
-export function createSandboxMediaStageConfig(home: string): AurotroneConfig {
+export function createSandboxMediaStageConfig(home: string): MaxConfig {
   return {
     agents: {
       defaults: {
         model: "anthropic/claude-opus-4-6",
-        workspace: join(home, "aurotrone"),
+        workspace: join(home, "max"),
         sandbox: {
           mode: "non-main",
           workspaceRoot: join(home, "sandboxes"),
@@ -41,7 +41,7 @@ export function createSandboxMediaStageConfig(home: string): AurotroneConfig {
     },
     channels: { whatsapp: { allowFrom: ["*"] } },
     session: { store: join(home, "sessions.json") },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 export async function createSandboxWorkspacePreparation(workspace?: SandboxWorkspaceInfo | null) {

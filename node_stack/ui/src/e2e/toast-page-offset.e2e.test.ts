@@ -73,7 +73,7 @@ suite.define(() => {
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, "agent:main:main"));
         const toast = page.locator(".app-toast-lane--top-right > .app-toast");
-        await expectBrowser(toast).toContainText("Updating Aurotrone…");
+        await expectBrowser(toast).toContainText("Updating Max…");
         const bounds = await toast.boundingBox();
         expect(bounds?.x).toBeCloseTo(12, 0);
         expect(bounds?.width).toBeCloseTo(366, 0);
@@ -116,7 +116,7 @@ suite.define(() => {
             },
             { session, width },
           );
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const directory = suite.artifactDir;
             console.log("Toast proof: " + directory);
             await writeFile(

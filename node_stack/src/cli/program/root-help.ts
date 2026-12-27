@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getPluginCliCommandDescriptors } from "../../plugins/cli-root-descriptors.js";
 import { VERSION } from "../../version.js";
 import {
@@ -12,7 +12,7 @@ import { configureProgramHelp, formatProgramHelpOutput } from "./help.js";
 import { getSubCliCommandMetadata } from "./subcli-command-metadata.js";
 
 export type RootHelpRenderOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 };
 

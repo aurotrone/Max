@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { extractErrorCodeOrErrno } from "../infra/error-graph-internal.js";
 import { projectGatewayUrlForDiagnostics } from "./connection-details.js";
 import type { GatewayConnectionDetails } from "./connection-details.js";
@@ -89,7 +89,7 @@ export function createGatewayCloseTransportError(params: {
     message +=
       `\n\nPossible causes:\n${connectionHints}` +
       "\n- Gateway process stopped or became unreachable (confirm it is still running)" +
-      "\nRun `aurotrone doctor` for diagnostics.";
+      "\nRun `max doctor` for diagnostics.";
   }
   return new GatewayTransportError({
     kind: "closed",
@@ -166,7 +166,7 @@ export function createGatewayUnreachableTransportError(params: {
     connectionDetails: params.connectionDetails,
     message: [
       `Gateway not reachable at ${projectGatewayUrlForDiagnostics(params.connectionDetails.url)}${code ? ` (${code})` : ""}.`,
-      "Start it with `aurotrone gateway run` or check `aurotrone gateway status`.",
+      "Start it with `max gateway run` or check `max gateway status`.",
       params.connectionDetails.message,
     ].join("\n"),
   });

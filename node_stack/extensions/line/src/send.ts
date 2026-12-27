@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { HTTPFetchError, messagingApi } from "@line/bot-sdk";
 import lineBotSdkPackage from "@line/bot-sdk/package.json" with { type: "json" };
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import { createStaleWhileRevalidateCache } from "max/plugin-sdk/collection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import type { OutboundMediaLoadOptions } from "max/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithRuntimeDispatcherOrMockedGlobal } from "aurotrone/plugin-sdk/runtime-fetch";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-http";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { fetchWithRuntimeDispatcherOrMockedGlobal } from "max/plugin-sdk/runtime-fetch";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { normalizeLineMessage } from "./actions.js";
 import { resolveLineChannelAccessToken } from "./channel-access-token.js";
@@ -51,7 +51,7 @@ const groupNameCache = createStaleWhileRevalidateCache<string | undefined>({
 const LINE_PROVIDER_RESPONSE_MAX_BYTES = 16 * 1024;
 
 interface LineSendOpts {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mediaAccess?: OutboundMediaLoadOptions["mediaAccess"];
   channelAccessToken?: string;
   accountId?: string;

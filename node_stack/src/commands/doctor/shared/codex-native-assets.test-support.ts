@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import "./codex-native-assets.js";
 
 type CodexNativeAssetHit = {
@@ -8,14 +8,14 @@ type CodexNativeAssetHit = {
 
 type TestApi = {
   scanCodexNativeAssets(params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env?: NodeJS.ProcessEnv;
   }): Promise<CodexNativeAssetHit[]>;
 };
 
 function getTestApi(): TestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.codexNativeAssetsTestApi")
+    Symbol.for("max.codexNativeAssetsTestApi")
   ] as TestApi;
 }
 

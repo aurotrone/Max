@@ -10,7 +10,7 @@ import {
   completionConfig,
   completionModelDefinition,
 } from "../agents/simple-completion.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const session = {
   agentId: "main",
@@ -18,7 +18,7 @@ const session = {
   model: "gpt-5.6-luna",
   sessionKey: "agent:main:main",
 };
-const configuredModels: AurotroneConfig = {
+const configuredModels: MaxConfig = {
   agents: { defaults: { models: { "openai/gpt-5.6-luna": {} } } },
 };
 type Params = Parameters<typeof resolveCurrentSessionAgentRuntimeMetadata>[0];
@@ -32,7 +32,7 @@ afterAll(() => restoreRegisteredAgentHarnesses(registeredHarnesses));
 it("projects a declared fallback for the next turn while retaining session-key attribution", () => {
   const supports = vi.fn((_context: unknown) => ({
     supported: false as const,
-    fallbackRuntime: "aurotrone" as const,
+    fallbackRuntime: "max" as const,
   }));
   registerAgentHarness({
     id: "codex",
@@ -59,7 +59,7 @@ it("projects a declared fallback for the next turn while retaining session-key a
       agentRuntimeOverride: "codex",
     },
   };
-  expect(resolve(params)).toEqual({ id: "aurotrone", source: "session-key" });
+  expect(resolve(params)).toEqual({ id: "max", source: "session-key" });
   expect(
     resolve({
       ...params,
@@ -79,11 +79,11 @@ it("projects a declared fallback for the next turn while retaining session-key a
 });
 
 it.each([
-  ["implicit", configuredModels, { agentHarnessId: "aurotrone" }],
+  ["implicit", configuredModels, { agentHarnessId: "max" }],
   [
     "session-key",
     { agents: { entries: { copilot: {}, main: {} }, defaults: {} } },
-    { agentHarnessId: "aurotrone", agentRuntimeOverride: "codex" },
+    { agentHarnessId: "max", agentRuntimeOverride: "codex" },
   ],
 ] as const)(
   "reports %s policy instead of an unlocked historical producer",

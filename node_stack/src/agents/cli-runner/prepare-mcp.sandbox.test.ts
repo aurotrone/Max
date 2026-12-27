@@ -2,9 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { intersectSessionEventToolsAllow } from "../../auto-reply/reply/session-event-target.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { exactToolGrant } from "../../shared/tool-grant.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import * as workspaceSandbox from "../workspace-sandbox.js";
 import { prepareCliMcpToolProjection } from "./prepare-mcp.js";
@@ -25,10 +25,10 @@ const cases = [
 ];
 
 it.each(cases)("uses the CLI sandbox policy for $name", async (scenario) => {
-  await withAurotroneTestState({ label: "mcp-policy-sandbox" }, async (state) => {
+  await withMaxTestState({ label: "mcp-policy-sandbox" }, async (state) => {
     const sessionKey = "agent:main:direct:execution";
     const policySessionKey = "agent:main:direct:requester";
-    const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
+    const cfg: MaxConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const sessionEntry = { sessionId: "execution", updatedAt: 1 };

@@ -19,9 +19,9 @@ const preparedCliEntry = resolveRuntimeWorkerUrl(cliRecoveryEntrypoints.cli);
 const SLOW_DOTENV_CHILD_PROCESS_TIMEOUT_MS = 240_000;
 const SLOW_DOTENV_TEST_TIMEOUT_MS = SLOW_DOTENV_CHILD_PROCESS_TIMEOUT_MS + 10_000;
 const dotenvLoggingConfig = {
-  logging: { consoleStyle: "${AUROTRONE_TEST_CONSOLE_STYLE}", level: "silent" },
+  logging: { consoleStyle: "${MAX_TEST_CONSOLE_STYLE}", level: "silent" },
 };
-const dotenvStateEnv = () => ({ AUROTRONE_TEST_CONSOLE_STYLE: "json" });
+const dotenvStateEnv = () => ({ MAX_TEST_CONSOLE_STYLE: "json" });
 const LAZY_GROUP_HELP_CASES = [
   { group: "backup", usageCommand: "backup", registry: "core" },
   { group: "capability", usageCommand: "infer|capability", registry: "subcli" },
@@ -61,9 +61,9 @@ registerHooks({
 };
 
 async function createHelpProcessFixture(config?: Record<string, unknown>) {
-  const root = tempDirs.make("aurotrone-help-exit-");
+  const root = tempDirs.make("max-help-exit-");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await fs.mkdir(stateDir, { recursive: true });
   await writeFixtureJson(
     configPath,
@@ -125,9 +125,9 @@ async function runCliProcess(params: {
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
       NODE_USE_SYSTEM_CA: "1",
-      AUROTRONE_CONFIG_PATH: params.pristineHome ? undefined : fixture.configPath,
-      AUROTRONE_NO_RESPAWN: params.allowRespawn ? undefined : "1",
-      AUROTRONE_STATE_DIR: params.pristineHome ? undefined : fixture.stateDir,
+      MAX_CONFIG_PATH: params.pristineHome ? undefined : fixture.configPath,
+      MAX_NO_RESPAWN: params.allowRespawn ? undefined : "1",
+      MAX_STATE_DIR: params.pristineHome ? undefined : fixture.stateDir,
       VITEST: undefined,
       ...params.env,
     },
@@ -156,7 +156,7 @@ function parseJsonLines(stdout: string): Array<Record<string, unknown>> {
 function captureHelp() {
   const output = { stdout: "", stderr: "" };
   const program = new Command()
-    .name("aurotrone")
+    .name("max")
     .exitOverride()
     .configureOutput({
       writeOut: (value) => {
@@ -188,7 +188,7 @@ describe("CLI help process exit", () => {
         forbidTlsImport: true,
         env: { NODE_USE_SYSTEM_CA: "0" },
       },
-      usage: "Usage: aurotrone [options] [command]",
+      usage: "Usage: max [options] [command]",
       plainText: true,
     },
     {
@@ -198,13 +198,13 @@ describe("CLI help process exit", () => {
         config: { plugins: { enabled: false } },
         env: { NODE_USE_SYSTEM_CA: "0" },
       },
-      usage: "Usage: aurotrone [options] [command]",
+      usage: "Usage: max [options] [command]",
       plainText: false,
     },
     {
       name: "lazy group",
       params: { args: ["backup", "--help"], entry: preparedCliEntry },
-      usage: "Usage: aurotrone backup [options] [command]",
+      usage: "Usage: max backup [options] [command]",
       plainText: false,
     },
   ])("exits naturally after $name help", async ({ params, usage, plainText }) => {
@@ -220,7 +220,7 @@ describe("CLI help process exit", () => {
       args: ["gateway", "--help"],
       entry: preparedCliEntry,
       config: { logging: { consoleStyle: "json", level: "silent" } },
-      env: { AUROTRONE_GATEWAY_STARTUP_TRACE: "1", NODE_USE_SYSTEM_CA: "0" },
+      env: { MAX_GATEWAY_STARTUP_TRACE: "1", NODE_USE_SYSTEM_CA: "0" },
       forbidForcedExit: true,
     });
 
@@ -235,27 +235,27 @@ describe("CLI help process exit", () => {
     "renders in-process help for $group",
     async ({ group, usageCommand, registry }) => {
       const { program, output } = captureHelp();
-      const argv = ["node", "aurotrone", group, "--help"];
+      const argv = ["node", "max", group, "--help"];
       const registered =
         registry === "core"
           ? await registerCoreCliByName(program, createProgramContext(), group)
           : await registerSubCliByName(program, group, argv);
       expect(registered).toBe(true);
       await expectInProcessHelp(program, argv.slice(2), output);
-      expect(output.stdout).toContain(`Usage: aurotrone ${usageCommand} [options] [command]`);
+      expect(output.stdout).toContain(`Usage: max ${usageCommand} [options] [command]`);
     },
   );
 
   it.concurrent.each([
-    { args: ["acp", "--help"], usage: "Usage: aurotrone acp [options] [command]" },
-    { args: ["acp", "client", "--help"], usage: "Usage: aurotrone acp client [options]" },
+    { args: ["acp", "--help"], usage: "Usage: max acp [options] [command]" },
+    { args: ["acp", "client", "--help"], usage: "Usage: max acp client [options]" },
   ])("renders in-process ACP help for $args", async ({ args, usage }) => {
     const { program, output } = captureHelp();
     let actionStarted = false;
     program.hook("preAction", () => {
       actionStarted = true;
     });
-    const argv = ["node", "aurotrone", ...args];
+    const argv = ["node", "max", ...args];
 
     const registered = await registerSubCliByName(program, "acp", argv);
     expect(registered).toBe(true);
@@ -282,15 +282,15 @@ it("does not scaffold profile state before option validation", async () => {
     expectedExitCode: 1,
     pristineHome: true,
     fixture,
-    env: { AUROTRONE_HOME: fixture.root },
+    env: { MAX_HOME: fixture.root },
   });
 
   expect(result.stderr).toContain("--gateway-port must be an integer between 1 and 65535.");
-  const profileDir = path.join(result.root, `.aurotrone-${profile}`);
+  const profileDir = path.join(result.root, `.max-${profile}`);
   const entries = await fs.readdir(profileDir, { withFileTypes: true });
   expect(entries.map((entry) => [entry.name, entry.isDirectory()])).toEqual([["logs", true]]);
   const logs = await fs.readdir(path.join(profileDir, "logs"), { withFileTypes: true });
-  const logName = /^aurotrone-rejected--profile-\d{4}-\d{2}-\d{2}\.log$/u;
+  const logName = /^max-rejected--profile-\d{4}-\d{2}-\d{2}\.log$/u;
   expect(
     logs.filter((entry) => !entry.isFile() || !logName.test(entry.name)).map((entry) => entry.name),
   ).toEqual([]);
@@ -306,14 +306,14 @@ it.each(
     {
       provider: "autoqa-no-such-provider",
       message:
-        'Unknown model catalog provider "autoqa-no-such-provider". Run aurotrone models list --all to list models and their provider IDs.',
+        'Unknown model catalog provider "autoqa-no-such-provider". Run max models list --all to list models and their provider IDs.',
     },
   ].flatMap(({ provider, message }) =>
     ["routed", "Commander"].map((route) => ({
       name: `${route} ${provider}`,
       provider,
       message,
-      env: { AUROTRONE_DISABLE_ROUTE_FIRST: route === "routed" ? undefined : "1" },
+      env: { MAX_DISABLE_ROUTE_FIRST: route === "routed" ? undefined : "1" },
     })),
   ),
 )("renders $name as one clean canonical JSON document", async ({ provider, message, env }) => {
@@ -323,8 +323,8 @@ it.each(
     config: {},
     env: {
       ...env,
-      AUROTRONE_DEBUG: undefined,
-      AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+      MAX_DEBUG: undefined,
+      MAX_UPDATE_IN_PROGRESS: undefined,
     },
     expectedExitCode: 1,
   });
@@ -336,7 +336,7 @@ it.each(
     error: { type: "cli_error", message },
   });
   expect(result.stderr).toContain(message);
-  expect(result.stderr).not.toContain("[aurotrone] The CLI command failed.");
+  expect(result.stderr).not.toContain("[max] The CLI command failed.");
 });
 
 it.runIf(process.platform !== "win32")(
@@ -372,9 +372,9 @@ it.runIf(process.platform !== "win32")(
       env: {
         USERPROFILE: root,
         NODE_USE_SYSTEM_CA: process.env.NODE_USE_SYSTEM_CA,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_HOME: root,
-        AUROTRONE_SKIP_CHANNELS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_HOME: root,
+        MAX_SKIP_CHANNELS: "1",
       },
     });
 
@@ -409,7 +409,7 @@ describe("JSON console style process output", () => {
       const result = await runCliProcess({
         args: ["--container"],
         config: dotenvLoggingConfig,
-        env: { AUROTRONE_TEST_CONSOLE_STYLE: undefined },
+        env: { MAX_TEST_CONSOLE_STYLE: undefined },
         stateEnv: dotenvStateEnv,
         timeoutMs: SLOW_DOTENV_CHILD_PROCESS_TIMEOUT_MS,
         expectedExitCode: 2,
@@ -429,10 +429,10 @@ describe("JSON console style process output", () => {
         args: ["gateway", "status"],
         config: dotenvLoggingConfig,
         env: {
-          AUROTRONE_DEBUG: undefined,
-          AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-          AUROTRONE_TEST_CONSOLE_STYLE: undefined,
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+          MAX_DEBUG: undefined,
+          MAX_GATEWAY_STARTUP_TRACE: "1",
+          MAX_TEST_CONSOLE_STYLE: undefined,
+          MAX_UPDATE_IN_PROGRESS: undefined,
         },
         failRunMainImport: true,
         stateEnv: dotenvStateEnv,
@@ -443,8 +443,8 @@ describe("JSON console style process output", () => {
       expect(parseJsonLines(result.stderr)).toEqual(
         expect.arrayContaining([
           logRecord("info", expect.stringContaining("startup trace: entry.bootstrap")),
-          logRecord("error", "[aurotrone] Could not start the CLI."),
-          logRecord("error", "[aurotrone] For help, run `aurotrone doctor`."),
+          logRecord("error", "[max] Could not start the CLI."),
+          logRecord("error", "[max] For help, run `max doctor`."),
         ]),
       );
       expect(result.stderr).not.toContain("forced run-main import failure");
@@ -458,7 +458,7 @@ describe("JSON console style process output", () => {
       expectedExitCode: 1,
       allowRespawn: true,
       config: loggingConfig,
-      env: { AUROTRONE_GATEWAY_STARTUP_TRACE: "1" },
+      env: { MAX_GATEWAY_STARTUP_TRACE: "1" },
     });
 
     const bootstrapRecords = parseJsonLines(result.stderr).filter(

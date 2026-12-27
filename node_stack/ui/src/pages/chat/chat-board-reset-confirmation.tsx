@@ -11,7 +11,7 @@ export type ChatBoardResetConfirmationProps = {
 export function ChatBoardResetConfirmation(props: ChatBoardResetConfirmationProps) {
   let cancelButton!: HTMLButtonElement;
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       prop:initialFocus={() => cancelButton}
       label={t("chat.board.resetTitle")}
       description={t("chat.board.resetDescription")}
@@ -24,7 +24,7 @@ export function ChatBoardResetConfirmation(props: ChatBoardResetConfirmationProp
             <div class="exec-approval-sub">{t("chat.board.resetDescription")}</div>
           </div>
         </div>
-        <aurotrone-modal-actions class="exec-approval-actions">
+        <max-modal-actions class="exec-approval-actions">
           <button
             ref={(element) => {
               cancelButton = element;
@@ -39,8 +39,8 @@ export function ChatBoardResetConfirmation(props: ChatBoardResetConfirmationProp
           <button class="btn primary" type="button" onClick={() => props.onResolve(true)}>
             {t("common.reset")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

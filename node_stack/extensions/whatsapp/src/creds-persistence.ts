@@ -1,7 +1,7 @@
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { assertWebCredsPathRegularFileOrMissing, resolveWebCredsPath } from "./creds-files.js";
 
 const CREDS_FILE_MODE = 0o600;

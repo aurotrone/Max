@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { readFileWindowFully } from "aurotrone/plugin-sdk/file-access-runtime";
+import { readFileWindowFully } from "max/plugin-sdk/file-access-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { FsSafeError, root as fsRoot } from "max/plugin-sdk/security-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createWikiPageFilename, decodeWikiPageUtf8, extractHumanNotesBlock } from "./markdown.js";
 
 export type MemoryWikiImportedSourceGroup = "bridge" | "unsafe-local";
@@ -253,7 +253,7 @@ async function readImportedSourcePageForNotes(
     }
     const fence = contentFence[1];
     const notesBoundary = new RegExp(
-      `\\r?\\n${fence}\\r?\\n(?:[\\t ]*\\r?\\n)*## Notes\\r?\\n<!-- aurotrone:human:start -->(?=\\r?\\n|$)`,
+      `\\r?\\n${fence}\\r?\\n(?:[\\t ]*\\r?\\n)*## Notes\\r?\\n<!-- max:human:start -->(?=\\r?\\n|$)`,
       "u",
     );
     let pending = "";

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type fs from "node:fs";
 import path from "node:path";
-import { tempFile } from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomicSync, type ReplaceFileAtomicSyncOptions } from "@aurotrone/fs-safe/atomic";
+import { tempFile } from "@max/fs-safe/advanced";
+import { replaceFileAtomicSync, type ReplaceFileAtomicSyncOptions } from "@max/fs-safe/atomic";
 import { isRootFileMissingFailure, openRootFileSync } from "../infra/boundary-file-read.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { createConfigWriteAuthorityGuard } from "./write-authority.js";
@@ -34,7 +34,7 @@ export async function prepareConfigFileWrite(
     backupRotationWarningIssued = true;
     try {
       params.warn?.(
-        "Config backup rotation failed; the config write is continuing without a guaranteed current backup. Before making further config changes, create and verify a backup with `aurotrone backup create --verify`.",
+        "Config backup rotation failed; the config write is continuing without a guaranteed current backup. Before making further config changes, create and verify a backup with `max backup create --verify`.",
       );
     } catch {}
   };
@@ -45,7 +45,7 @@ export async function prepareConfigFileWrite(
     if (params.previousRaw !== null) {
       backup = await tempFile({
         rootDir: path.dirname(configPath),
-        prefix: "aurotrone-config-backup",
+        prefix: "max-config-backup",
         fileName: "original",
       });
       assertCurrent?.();

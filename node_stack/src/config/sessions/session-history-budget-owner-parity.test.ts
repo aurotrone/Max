@@ -15,19 +15,19 @@ import {
 } from "../../sessions/session-lifecycle-events.js";
 import type { RepositoryGitHubPublicationRow } from "../../state/github-publication-read.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  listAurotroneRegisteredAgentDatabases,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  listMaxRegisteredAgentDatabases,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { appendTranscriptMessage } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
@@ -42,14 +42,14 @@ import { enforceSqliteSessionHistoryDiskBudget } from "./session-history-evictio
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let stopObserving: (() => void) | undefined;
 afterEach(async () => {
   stopObserving?.();
   stopObserving = undefined;
   try {
-    await closeAurotroneAgentDatabasesAsync(state.root);
-    closeAurotroneAgentDatabasesForTest(state.root);
+    await closeMaxAgentDatabasesAsync(state.root);
+    closeMaxAgentDatabasesForTest(state.root);
   } finally {
     await closeStateDatabaseForTest();
     await state.cleanup();
@@ -73,14 +73,14 @@ const transcriptCount = (databasePath: string, id: string) =>
       ?.count,
   );
 const registry = () =>
-  listAurotroneRegisteredAgentDatabases({ env: state.env })
+  listMaxRegisteredAgentDatabases({ env: state.env })
     .map(({ agentId, path: registeredPath }) => ({ agentId, path: registeredPath }))
     .toSorted((a, b) => a.path.localeCompare(b.path));
 
-async function closeAndCheckLeases(testState: AurotroneTestState) {
-  await closeAurotroneAgentDatabasesAsync(testState.root);
-  closeAurotroneAgentDatabasesForTest(testState.root);
-  const statePath = resolveAurotroneStateSqlitePath(testState.env);
+async function closeAndCheckLeases(testState: MaxTestState) {
+  await closeMaxAgentDatabasesAsync(testState.root);
+  closeMaxAgentDatabasesForTest(testState.root);
+  const statePath = resolveMaxStateSqlitePath(testState.env);
   expect(row(statePath, "SELECT count(*) AS count FROM agent_database_leases")).toEqual({
     count: 0,
   });
@@ -144,7 +144,7 @@ function seedReceipt(agentId: string, sessionKey: string, sessionId: string): st
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 async function fixture(kind: "shared" | "canonical-nonshared" | "custom-nonshared", bare = false) {
-  state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
+  state = await createMaxTestState({ layout: "state-only", scenario: "minimal" });
   const storePath =
     kind === "canonical-nonshared"
       ? path.join(state.sessionsDir("main"), "sessions.json")
@@ -157,7 +157,7 @@ async function fixture(kind: "shared" | "canonical-nonshared" | "custom-nonshare
           .path;
   const options = { agentId: "main", env: state.env, path: databasePath };
   const scope = { agentId: "main", env: state.env, storePath };
-  openAurotroneAgentDatabase(options);
+  openMaxAgentDatabase(options);
   const victimKey = bare ? "unknown" : "agent:secondary:explicit:owner-parity";
   const victimAgent = bare ? "main" : "secondary";
   const victimId = "owner-parity-victim";
@@ -176,7 +176,7 @@ async function fixture(kind: "shared" | "canonical-nonshared" | "custom-nonshare
     await appendTranscriptMessage({ ...victimScope, sessionId: victimId }, { message });
     replaceSessionEntrySync(victimScope, archived);
   } else {
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       writeSessionEntry(database, victimKey, archived);
       const transcript = { ...options, sessionKey: victimKey, sessionId: victimId };
       ensureTranscriptHeader(database, transcript, state.root);
@@ -207,7 +207,7 @@ async function fixture(kind: "shared" | "canonical-nonshared" | "custom-nonshare
   });
   const victimReceipt = seedReceipt(victimAgent, victimKey, victimId);
   const survivorReceipt = seedReceipt("main", survivorKey, survivorId);
-  const secondaryCanonicalPath = resolveAurotroneAgentSqlitePath({
+  const secondaryCanonicalPath = resolveMaxAgentSqlitePath({
     agentId: "secondary",
     env: state.env,
   });
@@ -260,7 +260,7 @@ function enforce(f: Fixture, agentId?: string) {
 }
 
 async function assertCustody(f: Fixture) {
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+  expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
   expect(row(f.databasePath, "SELECT agent_id FROM schema_meta")).toEqual({ agent_id: "main" });
   expect(sessionNode(f.databasePath, f.survivorKey)).toEqual({ current_session_id: f.survivorId });
   expect(readRepositoryGitHubPublication(f.survivorReceipt)).toMatchObject({

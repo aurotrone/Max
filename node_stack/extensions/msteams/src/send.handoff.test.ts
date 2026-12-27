@@ -5,12 +5,12 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { buffer as consumeBuffer } from "node:stream/consumers";
 import { Client as TeamsApiClient } from "@microsoft/teams.api";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTempDir } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { msteamsPlugin } from "./channel.js";
 import { sendMSTeamsMessages } from "./messenger.js";
 import { msteamsOutbound } from "./outbound.js";
@@ -28,11 +28,11 @@ const { resolveMSTeamsSendContext } = vi.hoisted(() => ({
   resolveMSTeamsSendContext: vi.fn(),
 }));
 type EffectAuthority = ReturnType<
-  typeof import("aurotrone/plugin-sdk/fetch-runtime").captureEffectAuthority
+  typeof import("max/plugin-sdk/fetch-runtime").captureEffectAuthority
 >;
 const effectInput = vi.hoisted(() => ({ current: undefined as EffectAuthority | undefined }));
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
+vi.mock("max/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureEffectAuthority: () => effectInput.current ?? actual.captureEffectAuthority(),
@@ -44,7 +44,7 @@ vi.mock("./send-context.js", () => ({ resolveMSTeamsSendContext }));
 const conversationId = "19:handoff@thread.v2";
 const serviceUrl = "https://smba.trafficmanager.net/amer";
 const fixtureToken = "fixture-token";
-const cfg = { channels: { msteams: { enabled: true } } } as AurotroneConfig;
+const cfg = { channels: { msteams: { enabled: true } } } as MaxConfig;
 const destination = { cfg, to: `conversation:${conversationId}` };
 
 const textSender = msteamsPlugin.message!.send!.text!;
@@ -188,7 +188,7 @@ async function createConnectorFixture() {
 }
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("msteams-handoff-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("msteams-handoff-"));
   setMSTeamsRuntime(msteamsRuntimeStub);
   fixture = await createConnectorFixture();
 });
@@ -329,7 +329,7 @@ describe("registered Teams delivery handoff", () => {
     const [attachment] = fixture.requests[0]!.activity.attachments as Array<{
       content: {
         body: Array<{ type: string; id: string; choices: Array<{ value: string }> }>;
-        actions: Array<{ type: string; verb: string; data: { aurotronePollId: string } }>;
+        actions: Array<{ type: string; verb: string; data: { maxPollId: string } }>;
       };
     }>;
     const { actions, body } = expectDefined(attachment, "posted poll attachment").content;
@@ -338,13 +338,13 @@ describe("registered Teams delivery handoff", () => {
       body.find((item) => item.type === "Input.ChoiceSet"),
       "posted poll choice set",
     );
-    expect(action).toMatchObject({ type: "Action.Execute", verb: "aurotrone.poll.vote" });
+    expect(action).toMatchObject({ type: "Action.Execute", verb: "max.poll.vote" });
     const selection = expectDefined(input.choices[0], "first poll choice").value;
     expect(selection).toBe("0");
     const vote = polls.extractMSTeamsPollVote({
       value: { action: { ...action, data: { ...action.data, [input.id]: selection } } },
     });
-    expect(vote).toEqual({ pollId: action.data.aurotronePollId, selections: ["0"] });
+    expect(vote).toEqual({ pollId: action.data.maxPollId, selections: ["0"] });
     return vote!;
   }
 

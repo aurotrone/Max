@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
@@ -30,7 +30,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareCronRunAdmission } from "../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../cron/scheduled-occurrence.test-support.js";
 import {
@@ -41,9 +41,9 @@ import { createReplyTurnParticipants } from "../sessions/session-controller.tool
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   createCoreGatewayMethodDescriptors,
   createGatewayMethodRegistry,
@@ -101,7 +101,7 @@ type ChannelCase =
   | "bot";
 
 async function createHostedCreation(
-  state: AurotroneTestState,
+  state: MaxTestState,
   source: HostedSource,
   channelCase: ChannelCase = "unlinked",
 ) {
@@ -110,7 +110,7 @@ async function createHostedCreation(
   });
   kickoff.external.mockClear();
   const storePath = state.path("sessions.json");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     session: { store: storePath },
     agents: {
       defaults: {
@@ -423,7 +423,7 @@ async function withHostedCreation(
   source: HostedSource = "operator",
   channelCase: ChannelCase = "unlinked",
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createHostedCreation(state, source, channelCase);
     try {
       await run(fixture);

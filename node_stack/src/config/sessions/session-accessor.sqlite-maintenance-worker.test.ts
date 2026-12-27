@@ -3,7 +3,7 @@ import { statSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readSessionArchiveText } from "../../../test/helpers/session-archive.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
@@ -22,20 +22,20 @@ import {
 } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import * as databaseExecution from "../../state/aurotrone-agent-execution.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import * as databaseExecution from "../../state/max-agent-execution.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "./session-accessor.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
@@ -70,14 +70,14 @@ function cleanup(...callbacks: Array<() => void>) {
 function withMaintenanceFixture(
   run: (fixture: ReturnType<typeof maintenanceFixture>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, (state) => run(maintenanceFixture(state)));
+  return withMaxTestState({ scenario: "minimal" }, (state) => run(maintenanceFixture(state)));
 }
 
 function observeMaintenance(
   accept: (result: SessionEntryMaintenancePlan | SessionEntryMaintenanceResult) => boolean = () =>
     true,
 ) {
-  return observeSessionMaintenanceCompletion(resolveAurotroneAgentSqlitePath({ agentId: "main" }), {
+  return observeSessionMaintenanceCompletion(resolveMaxAgentSqlitePath({ agentId: "main" }), {
     accept,
   });
 }
@@ -105,12 +105,12 @@ it("reclaims expired sessions when writes reach the same database through two di
       { length: 70 },
       (_, i) => `agent:main:expired-${String(i).padStart(2, "0")}`,
     );
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       for (const sessionKey of keys) {
         writeSessionEntry(database, sessionKey, { sessionId: sessionKey.slice(11), updatedAt: 1 });
       }
     }, databaseOptions);
-    first.storePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+    first.storePath = resolveMaxAgentSqlitePath(databaseOptions);
     const alias = path.join(state.root, "alias");
     symlinkSync(path.dirname(first.storePath), alias, "junction");
     second.storePath = path.join(alias, path.basename(first.storePath));
@@ -125,7 +125,7 @@ it("reclaims expired sessions when writes reach the same database through two di
     vi.spyOn(logging, "getChildLogger").mockReturnValue(logger);
     const warn = vi.spyOn(logger, "warn");
     const releases = vi.spyOn(maintenance, "releaseSessionEntryMaintenanceExecution");
-    const captures = vi.spyOn(databaseExecution, "captureAurotroneAgentDatabaseExecutionAsync");
+    const captures = vi.spyOn(databaseExecution, "captureMaxAgentDatabaseExecutionAsync");
     const settled = createDeferredCore();
     const options = { workerGuard: {}, maintenanceConfig: maintenancePolicy("7d") };
     let aliasWritten = false;
@@ -190,7 +190,7 @@ it.for(["cold", "warm-cap", "removal"] as const)(
     const remove = scenario === "removal" || scenario === "warm-cap";
     await withMaintenanceFixture(async ({ state, scope, seed }) => {
       const active = seed("agent:main:maintenance-worker-active", "active");
-      let databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+      let databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
       const stale = scope("agent:main:subagent:maintenance-worker-stale");
       const locked = scope("agent:main:maintenance-worker-locked");
       const protectedEntry = scope("agent:main:maintenance-worker-protected");
@@ -306,8 +306,8 @@ it.for(["cold", "warm-cap", "removal"] as const)(
         });
         expect(archiveStarts).toHaveLength(0);
       }
-      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       expect(loadSessionEntry(active)?.label).toBe(expectedLabel);
       if (remove) {
         expect(loadSessionEntry(stale)).toBeUndefined();
@@ -333,10 +333,10 @@ it.for(["cold", "warm-cap", "removal"] as const)(
 );
 
 describe("automatic worker planning protections", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
   });
 
   afterEach(async () => {
@@ -554,7 +554,7 @@ it("retains a managed backdate during synchronous maintenance publication reentr
     const victim = seed("agent:main:age-publication-victim", "victim");
     const stale = seed("agent:main:age-publication-stale", "stale", 1);
     const policy = maintenancePolicy("1d");
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
     let reentered = false;
     const observed: Array<{ before: number | undefined; after: number | undefined }> = [];
     const unsubscribe = sessionChanges.subscribe((change) => {
@@ -589,7 +589,7 @@ it("publishes exact archived keys without worktrees after Worker planning", asyn
   await withMaintenanceFixture(async ({ seed, databaseOptions, plan }) => {
     const active = seed("agent:main:keyed-active", "active");
     const stale = seed("agent:main:keyed-stale", "stale", 1);
-    const database = openAurotroneAgentDatabase(databaseOptions);
+    const database = openMaxAgentDatabase(databaseOptions);
     const published: SessionRowChange[] = [];
     const unsubscribe = sessionChanges.subscribe((change) => published.push(change));
     const diagnostics = {};
@@ -628,7 +628,7 @@ it("publishes only committed removal keys after Worker finalization", async () =
   await withMaintenanceFixture(async ({ seed, databaseOptions }) => {
     const removed = seed("agent:main:keyed-removed", "removed", 1);
     const changed = seed("agent:main:keyed-changed", "changed", 1);
-    const database = openAurotroneAgentDatabase(databaseOptions);
+    const database = openMaxAgentDatabase(databaseOptions);
     const entries = [
       { sessionKey: removed.sessionKey, expectedEntry: loadSessionEntry(removed) },
       { sessionKey: changed.sessionKey, expectedEntry: loadSessionEntry(changed) },
@@ -707,8 +707,8 @@ it("publishes only committed removal keys after Worker finalization", async () =
 it("retires the committed MCP generation after a deletion companion rejects", async () => {
   await withMaintenanceFixture(async ({ seed, databaseOptions }) => {
     const removed = seed("agent:main:postcommit-mcp", "postcommit-mcp", 1);
-    const database = openAurotroneAgentDatabase(databaseOptions);
-    const source = readAurotroneAgentDatabaseIdentity(database);
+    const database = openMaxAgentDatabase(databaseOptions);
+    const source = readMaxAgentDatabaseIdentity(database);
     let companionReleased = false;
     let drainedAfterCompanion = false;
     const retire = vi.fn(async () => {
@@ -757,7 +757,7 @@ it("retires the committed MCP generation after a deletion companion rejects", as
 it("preserves committed statistics and Worker reuse after a retired predicate", async () => {
   await withMaintenanceFixture(async ({ seed, databaseOptions }) => {
     seed("agent:main:statistics-first", "first");
-    const database = openAurotroneAgentDatabase(databaseOptions);
+    const database = openMaxAgentDatabase(databaseOptions);
     database.db.exec("ANALYZE; PRAGMA analysis_limit = 37;");
     const readStatistics = () =>
       database.db

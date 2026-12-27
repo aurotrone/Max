@@ -3,7 +3,7 @@ import type * as SessionEventHandoff from "../auto-reply/reply/session-event-han
 import type { appendAssistantMessageToSessionTranscript } from "../config/sessions/transcript.js";
 import type { RestartSentinelPayload } from "../infra/restart-sentinel.js";
 import type { QueuedSessionDelivery } from "../infra/session-delivery-queue.records.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { GatewayBroadcastToConnIdsFn } from "./server-broadcast-types.js";
 import type { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
 import type { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
@@ -40,7 +40,7 @@ export async function appendRestartSentinelTranscriptReceipt(
         message: {
           role: "assistant",
           content: params.content ?? [],
-          aurotroneDisplayContent: params.displayContent,
+          maxDisplayContent: params.displayContent,
         },
       },
     ],
@@ -80,11 +80,11 @@ export const createGeneratedMediaDeliveryEntry = (
 
 export function expectCapturedQueueContext(stateDir: string) {
   return expect.objectContaining({
-    environment: expect.objectContaining({ AUROTRONE_STATE_DIR: stateDir }),
+    environment: expect.objectContaining({ MAX_STATE_DIR: stateDir }),
     admission: expect.objectContaining({
-      databasePath: resolveAurotroneStateSqlitePath({
+      databasePath: resolveMaxStateSqlitePath({
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
       }),
     }),
   });

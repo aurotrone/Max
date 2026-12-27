@@ -1,4 +1,4 @@
-import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGatewayPublicOrigin } from "max/plugin-sdk/config-contracts";
 import type { VisitorTarget } from "./cloudflare.js";
 import type { ActiveVisitorInvitation } from "./grant-record.js";
 import type { VisitorAccountSeats, VisitorInviteDetails } from "./tool-results.js";
@@ -73,10 +73,10 @@ export function visitorInviteResult({
         : `the GitHub account with ID ${target}`;
   const message = grant.note?.trim();
   const invitationText = [
-    inviter ? `${inviter} invited you to Aurotrone.` : "You're invited to Aurotrone.",
+    inviter ? `${inviter} invited you to Max.` : "You're invited to Max.",
     signInUrl
       ? `Sign in at ${signInUrl} with ${invitationIdentity}.`
-      : `Ask ${inviter ?? "the person who invited you"} for the Aurotrone sign-in address, then sign in with ${invitationIdentity}.`,
+      : `Ask ${inviter ?? "the person who invited you"} for the Max sign-in address, then sign in with ${invitationIdentity}.`,
     expiresAt === null
       ? "Your access does not expire."
       : `Your access expires on ${utcMinute(expiresAt)}.`,

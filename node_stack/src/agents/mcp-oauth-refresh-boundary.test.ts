@@ -3,10 +3,10 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/pr
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRequestUrl } from "../plugin-sdk/request-url.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { readMcpOAuthStore } from "./mcp-oauth-store.js";
 import * as oauthStore from "./mcp-oauth-store.js";
@@ -57,8 +57,8 @@ const refresh = (
   options: { signal?: AbortSignal; rejectedAccessToken?: string } = {},
 ) => resolveMcpOAuthAccessToken({ identity, fetchFn, ...options });
 async function reopen() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 async function expectFenced(fetchFn: typeof fetch) {
   await expect(refresh(fetchFn)).rejects.toThrow(/uncertain/);
@@ -102,7 +102,7 @@ function heldRefresh(
 }
 beforeEach(async () => {
   await reopen();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("mcp-real-refresh-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("mcp-real-refresh-"));
 });
 afterEach(async () => {
   await reopen();
@@ -296,9 +296,9 @@ describe("real MCP SDK token HTTP and durable owner", () => {
     const { fetchFn, first: holder, entered, release } = held;
     await entered();
     const waiting = createDeferred();
-    const acquire = leaseAcquisition.acquireAurotroneStateLease;
+    const acquire = leaseAcquisition.acquireMaxStateLease;
     using acquisition = vi
-      .spyOn(leaseAcquisition, "acquireAurotroneStateLease")
+      .spyOn(leaseAcquisition, "acquireMaxStateLease")
       .mockImplementation((params) => {
         waiting.resolve();
         return acquire(params);
@@ -308,7 +308,7 @@ describe("real MCP SDK token HTTP and durable owner", () => {
     await waiting.promise;
     acquisition.mockRestore();
     controller.abort();
-    await expect(waiter).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+    await expect(waiter).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
     release();
     await expect(holder).resolves.toBe("synthetic-new-access");
     expect(fetchFn).toHaveBeenCalledTimes(1);

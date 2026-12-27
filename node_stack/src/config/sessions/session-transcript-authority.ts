@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isSessionRowAssistantMessage } from "../../gateway/session-row-transcript-preview.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import {
@@ -20,8 +20,8 @@ import {
 import { advanceSessionTranscriptUpdateVersion } from "../../sessions/transcript-events.js";
 import { isSessionTranscriptTerminalModel } from "../../sessions/transcript-terminal-model.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   readPreparedSessionEntryPublicationSource,
   preparedSharingChanges,
@@ -37,11 +37,11 @@ import type {
 import type { TranscriptEntryAnchor } from "./transcript-entry-anchor.js";
 
 const staged = resolveGlobalSingleton(
-  Symbol.for("aurotrone.transcriptAuthorityStaged"),
+  Symbol.for("max.transcriptAuthorityStaged"),
   () => new WeakMap<EngineConnection, Map<string, SessionTranscriptAuthorityReceipt>>(),
 );
 const prepared = resolveGlobalSingleton(
-  Symbol.for("aurotrone.transcriptAuthorityChanges"),
+  Symbol.for("max.transcriptAuthorityChanges"),
   () =>
     new WeakMap<
       object,
@@ -154,14 +154,14 @@ function receiptChanges(
 }
 
 function publishTranscriptFact(
-  database: Pick<AurotroneAgentDatabase, "db" | "path"> & { agentId?: string },
+  database: Pick<MaxAgentDatabase, "db" | "path"> & { agentId?: string },
   sessionKey: string,
   fact: SqliteCommittedFact<SessionTranscriptAuthority>,
 ): void {
   if (database.db.isTransaction && !hasSqlitePostCommitScope(database.db)) {
     return;
   }
-  const source = findAurotroneAgentDatabaseIdentity(database);
+  const source = findMaxAgentDatabaseIdentity(database);
   if (!source) {
     return;
   }
@@ -210,7 +210,7 @@ function publishTranscriptFact(
 }
 
 export function publishSessionTranscriptAuthority(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   context: SessionTranscriptAuthority,
 ): void {
   const previous = staged.get(database.db)?.get(context.sessionKey)?.facts.get(context.sessionKey);
@@ -244,14 +244,14 @@ export function publishSessionTranscriptAuthority(
 }
 
 export function publishIndeterminateTranscriptAppend(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
 ): void {
   publishTranscriptFact(database, sessionKey, { kind: "unknown" });
 }
 
 export function publishForwardTranscriptAppendFromActor(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   actor: NonNullable<ReturnType<typeof readSessionActorTransactionState>>,
   sessionId: string,
   sessionKey: string,
@@ -279,7 +279,7 @@ export function publishForwardTranscriptAppendFromActor(
 }
 
 export function publishUnchangedSessionTranscriptAuthority(
-  database: Pick<AurotroneAgentDatabase, "db" | "path"> & { agentId?: string },
+  database: Pick<MaxAgentDatabase, "db" | "path"> & { agentId?: string },
   sessionKey: string,
 ): void {
   publishTranscriptFact(database, sessionKey, { kind: "unchanged" });

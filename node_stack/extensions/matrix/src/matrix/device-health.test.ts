@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { listStaleAurotroneMatrixDevices } from "./device-health.js";
+import { listStaleMaxMatrixDevices } from "./device-health.js";
 
 describe("matrix device health", () => {
-  it("summarizes stale Aurotrone-managed devices separately from the current device", () => {
+  it("summarizes stale Max-managed devices separately from the current device", () => {
     const devices = [
       {
         deviceId: "du314Zpw3A",
-        displayName: "Aurotrone Gateway",
+        displayName: "Max Gateway",
         current: true,
       },
       {
         deviceId: "BritdXC6iL",
-        displayName: "Aurotrone Gateway",
+        displayName: "Max Gateway",
         current: false,
       },
       {
         deviceId: "G6NJU9cTgs",
-        displayName: "Aurotrone Debug",
+        displayName: "Max Debug",
         current: false,
       },
       {
@@ -27,6 +27,6 @@ describe("matrix device health", () => {
       { deviceId: "unnamed", displayName: null, current: false },
     ];
 
-    expect(listStaleAurotroneMatrixDevices(devices)).toEqual([devices[1], devices[2]]);
+    expect(listStaleMaxMatrixDevices(devices)).toEqual([devices[1], devices[2]]);
   });
 });

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { transcriptSidecarMocks as mocks } from "./server-startup-transcripts.test-support.js";
@@ -11,7 +11,7 @@ const stateDir = path.resolve("synthetic-transcript-sidecar");
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   resetGatewayWorkAdmission();
 });
 
@@ -33,7 +33,7 @@ it.each([false, true])(
       mocks.transcriptsAutoStartService.stop.mockRejectedValueOnce(configuredFailure);
     }
     mocks.transcriptCapturePolicy.drain.mockImplementationOnce(() => manualStopped.promise);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       transcripts: {
         autoStart: configured
           ? [{ providerId: "discord-voice", guildId: "g", channelId: "c" }]

@@ -304,7 +304,7 @@ it("preserves exact frame-budget batch boundaries for UTF-8, escapes and images"
           ? userMessage(text)
           : {
               role: "custom",
-              customType: "aurotrone.system-update",
+              customType: "max.system-update",
               content: text,
               display: false,
               timestamp: index,

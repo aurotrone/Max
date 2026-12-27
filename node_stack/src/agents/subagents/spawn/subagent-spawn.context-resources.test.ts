@@ -157,7 +157,7 @@ describe("spawn context-engine resource custody", () => {
     completeLaunchCleanup.mockReset();
     settleLaunchFailure.mockReset();
     registerRun.mockReset();
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
   });
 
   afterEach(async () => {

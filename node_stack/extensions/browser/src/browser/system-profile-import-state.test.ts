@@ -44,13 +44,13 @@ describe("system profile import state", () => {
   });
 
   it("reuses only the recorded target and otherwise avoids collisions", () => {
-    expect(resolveSuggestedImportTarget({ profileNames: ["aurotrone"] })).toBe("imported");
-    expect(resolveSuggestedImportTarget({ profileNames: ["aurotrone", "imported"] })).toBe(
+    expect(resolveSuggestedImportTarget({ profileNames: ["max"] })).toBe("imported");
+    expect(resolveSuggestedImportTarget({ profileNames: ["max", "imported"] })).toBe(
       "imported-2",
     );
     expect(
       resolveSuggestedImportTarget({
-        profileNames: ["aurotrone", "imported", "imported-2"],
+        profileNames: ["max", "imported", "imported-2"],
         state: {
           version: 1,
           status: "imported",

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   countSessionLogMentions,
   countToolIdentifierMentions,

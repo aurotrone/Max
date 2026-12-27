@@ -6,19 +6,19 @@ import type { SessionHistoryWorkerRequest } from "../config/sessions/session-his
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { readChatHistoryMessageId } from "./session-history-tail.js";
 
-export function withHistoryState(run: (state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+export function withHistoryState(run: (state: MaxTestState) => Promise<void>) {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(state);
   });
 }
 
-export function historyTarget(state: AurotroneTestState, sessionId: string) {
+export function historyTarget(state: MaxTestState, sessionId: string) {
   return {
     agentId: "main",
     sessionId,

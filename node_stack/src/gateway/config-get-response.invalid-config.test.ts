@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as runtimeSnapshot from "../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import { invalidateConfigGetResponseCache, readConfigGetResponse } from "./config-get-response.js";
 
 type DiagnosticSnapshot = Omit<ConfigFileSnapshot, "sourceConfig">;
@@ -28,7 +28,7 @@ describe("config.get diagnostic revisions", () => {
   it.each([true, false])("does not hash invalid config (exists: %s)", async (exists) => {
     const issues = [{ path: "<root>", message: "JSON parse failed" }];
     readSnapshot.mockResolvedValue({
-      path: "/synthetic/aurotrone.json",
+      path: "/synthetic/max.json",
       exists,
       valid: false,
       raw: exists ? "{ invalid config" : null,

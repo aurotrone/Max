@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import * as acpSessionMeta from "../../acp/runtime/session-meta.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 
 type Create = Parameters<ReturnType<typeof createRuntimeAgent>["session"]["createSessionEntry"]>[0];
@@ -44,7 +44,7 @@ function acpFixture() {
   };
 }
 function withAcpFixture(run: (fixture: ReturnType<typeof acpFixture>) => Promise<void>) {
-  return withAurotroneTestState({ label: "plugin-runtime-acp" }, () => run(acpFixture()));
+  return withMaxTestState({ label: "plugin-runtime-acp" }, () => run(acpFixture()));
 }
 const readMeta = (sessionKey: string) =>
   acpSessionMeta.readAcpSessionEntry({ cfg: {}, sessionKey })?.acp;

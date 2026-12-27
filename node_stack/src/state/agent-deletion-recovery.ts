@@ -1,17 +1,17 @@
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { releaseAgentDatabaseHeldAdmission } from "./agent-database-admission.js";
 import type { AgentDeletionRecoveryHoldPredicate } from "./agent-deletion-journal-recovery.kernel.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 
 export async function resolveAgentDeletionRecoveryHoldsInWorker(
   predicate: AgentDeletionRecoveryHoldPredicate,
   paths: string[],
   assertCurrent: () => void,
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const input = { predicate, paths };
-  await runAurotroneStateWorkerOperation(
+  await runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "agentRecovery.resolveHolds", input }),
     {

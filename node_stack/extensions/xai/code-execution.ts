@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   jsonResult,
   readStringParam,
   requireResponsesSearchTextAndCitations,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/provider-web-search";
+import { getRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   buildMissingCodeExecutionApiKeyPayload,
   createCodeExecutionToolDefinition,
@@ -26,8 +26,8 @@ import {
 } from "./src/tool-config-shared.js";
 
 export function createCodeExecutionTool(options?: {
-  config?: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig | null;
+  config?: MaxConfig;
+  runtimeConfig?: MaxConfig | null;
   auth?: XaiToolAuthContext;
 }) {
   const runtimeConfig = options?.runtimeConfig ?? getRuntimeConfigSnapshot();

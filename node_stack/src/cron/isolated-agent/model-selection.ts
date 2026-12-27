@@ -1,4 +1,4 @@
-import { raceWithTimeout } from "@aurotrone/retry";
+import { raceWithTimeout } from "@max/retry";
 import { findModelInCatalog } from "../../agents/model-catalog-lookup.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
@@ -11,7 +11,7 @@ import { normalizeThinkingCatalogProviders } from "../../agents/thinking-runtime
 import { normalizeThinkLevel } from "../../auto-reply/thinking.js";
 import { resolveAgentModelPrimaryValue } from "../../config/model-input.js";
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCronAgentConfig } from "./run-config.js";
 import {
   DEFAULT_PROVIDER,
@@ -44,7 +44,7 @@ type CronModelSelectionOwner = Pick<
 
 type ResolveCronModelSelectionParams = {
   payloadKind?: "agentTurn" | "systemEvent";
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   owner?: CronModelSelectionOwner;
   agentConfigOverride?: Pick<AgentConfig, "model" | "subagents" | "runtime">;
   sessionEntry: CronSessionModelOverrides;
@@ -64,7 +64,7 @@ type ResolveCronModelSelectionResult =
       useSubagentFallbacks: boolean;
       inheritDefaultFallbacksForAgentStringModel: boolean;
       configuredProfileId?: string;
-      cfgWithAgentDefaults: AurotroneConfig;
+      cfgWithAgentDefaults: MaxConfig;
       owner: CronModelSelectionOwner;
     }
   | {
@@ -73,7 +73,7 @@ type ResolveCronModelSelectionResult =
     };
 
 function formatCronPayloadModelRejection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   modelOverride: string;
   error: string;
@@ -92,7 +92,7 @@ function formatCronPayloadModelRejection(params: {
 }
 
 export async function resolveCronModelSelectionOwner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   requiredAgentId?: string;
   agentDir?: string;
@@ -134,9 +134,9 @@ async function resolveCronThinkingCatalog(params: {
   const catalog = normalizeThinkingCatalogProviders(params.owner.modelCatalog.entries);
   const selected = findModelInCatalog(catalog, params.provider, params.model);
   if (
-    params.agentRuntime === "aurotrone" &&
+    params.agentRuntime === "max" &&
     selected &&
-    (selected.nativeRuntime === undefined || selected.nativeRuntime === "aurotrone")
+    (selected.nativeRuntime === undefined || selected.nativeRuntime === "max")
   ) {
     return catalog;
   }
@@ -161,7 +161,7 @@ async function resolveCronThinkingCatalog(params: {
 }
 
 export async function resolveCronThinkingSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   owner: CronModelSelectionOwner;
   provider: string;
   model: string;
@@ -183,7 +183,7 @@ export async function resolveCronThinkingSelection(params: {
       model: params.model,
     });
   const catalog =
-    requestedThinkLevel === "off" && params.agentRuntime === "aurotrone"
+    requestedThinkLevel === "off" && params.agentRuntime === "max"
       ? params.owner.modelCatalog.entries
       : await resolveCronThinkingCatalog(params);
   return {

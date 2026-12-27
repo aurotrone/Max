@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { shellEscape as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { hasExactKeys } from "../../chrome-extension/modules/strict-json.js";
 import {
   assertCurrentNativeHostLaunchContext,
@@ -35,7 +35,7 @@ import {
 } from "./extension-native-host.constants.js";
 import { isValidProfileName } from "./profiles.js";
 
-const OWNED_LAUNCHER_MARKER = "# Aurotrone native messaging bootstrap v1";
+const OWNED_LAUNCHER_MARKER = "# Max native messaging bootstrap v1";
 
 function nativeMessagingRoot(): string {
   return path.join(resolveInstallStateDir(), "browser", "native-messaging");
@@ -120,7 +120,7 @@ function parseOwnedLauncher(params: {
   ].join(" ");
   const profileArgument = `(?: ${escapeRegExp(shellQuote("--browser-profile"))} (${quotedValue}))?`;
   const pattern = new RegExp(
-    `^#!/bin/sh\\n${escapeRegExp(OWNED_LAUNCHER_MARKER)}\\nexport AUROTRONE_STATE_DIR=(${quotedValue})\\n(?:export AUROTRONE_CONFIG_PATH=(${quotedValue})\\n)?exec ${command}${profileArgument} "\\$@"\\n$`,
+    `^#!/bin/sh\\n${escapeRegExp(OWNED_LAUNCHER_MARKER)}\\nexport MAX_STATE_DIR=(${quotedValue})\\n(?:export MAX_CONFIG_PATH=(${quotedValue})\\n)?exec ${command}${profileArgument} "\\$@"\\n$`,
     "u",
   );
   const [stateDir, configPath, nodePath, nativeHostPath, savedProfile] =
@@ -185,9 +185,9 @@ async function resolveLauncherInstall(params: {
   const content = [
     "#!/bin/sh",
     OWNED_LAUNCHER_MARKER,
-    `export AUROTRONE_STATE_DIR=${shellQuote(context.stateDir)}`,
+    `export MAX_STATE_DIR=${shellQuote(context.stateDir)}`,
     ...(context.configPath !== undefined
-      ? [`export AUROTRONE_CONFIG_PATH=${shellQuote(context.configPath)}`]
+      ? [`export MAX_CONFIG_PATH=${shellQuote(context.configPath)}`]
       : []),
     `exec ${command.map(shellQuote).join(" ")} "$@"`,
     "",
@@ -292,7 +292,7 @@ export async function inspectRegistration(
         throw new Error("native host manifest does not contain exact allowed origins");
       }
       issue =
-        "registered native host origins require a supported path migration; run aurotrone browser extension install";
+        "registered native host origins require a supported path migration; run max browser extension install";
     }
     try {
       for (const [index, target] of parsedLauncher.targets.entries()) {
@@ -300,7 +300,7 @@ export async function inspectRegistration(
       }
     } catch {
       issue ??=
-        "registered native host runtime or entry is unavailable or unsafe; run aurotrone browser extension install";
+        "registered native host runtime or entry is unavailable or unsafe; run max browser extension install";
     }
     return {
       ...registration,
@@ -424,7 +424,7 @@ export async function installRegistration(params: {
                 current.state === "missing" ? undefined : await fs.readFile(manifestPath, "utf8");
               if (current.state !== existing.state || currentManifest !== previousManifest) {
                 throw new NativeHostSetupContextError(
-                  "Chrome's native host selection changed during setup. Inspect the registered AUROTRONE_CONFIG_PATH before trying again.",
+                  "Chrome's native host selection changed during setup. Inspect the registered MAX_CONFIG_PATH before trying again.",
                 );
               }
               params.signal?.throwIfAborted();
@@ -495,7 +495,7 @@ export async function repairChromeExtensionNativeHosts(params: {
         const installed = stableChromeExtensionDir();
         if (!(await inspectInstalledCopy(installed)).owned) {
           throw new Error(
-            "stable extension copy is not Aurotrone-owned; run browser extension install explicitly",
+            "stable extension copy is not Max-owned; run browser extension install explicitly",
           );
         }
         const extensionIds = (await approvedInstallRealpaths(installed, params.bundledDir)).map(
@@ -519,7 +519,7 @@ export async function repairChromeExtensionNativeHosts(params: {
             pluginRoot: params.pluginRoot,
             expectedNativeHostPath: fromNativeHostPath,
           });
-          changes.push(`Repaired ${root.label} Aurotrone native messaging registration.`);
+          changes.push(`Repaired ${root.label} Max native messaging registration.`);
         }
       } catch (error) {
         warnings.push(`${root.label} native host repair failed: ${String(error)}`);

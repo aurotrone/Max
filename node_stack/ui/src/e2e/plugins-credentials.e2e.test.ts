@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { REDACTED_SENTINEL } from "../lib/config-form-utils.ts";
 import { installMockGateway, type ControlUiMockGateway } from "../test-helpers/control-ui-e2e.ts";
@@ -135,12 +135,12 @@ suite.define(() => {
             await page
               .getByText("These settings require Gateway admin access. Ask an admin for help.")
               .waitFor();
-            expect(await page.locator("aurotrone-plugin-settings-editor").count()).toBe(0);
+            expect(await page.locator("max-plugin-settings-editor").count()).toBe(0);
             expect(await gateway.getRequests("plugins.credentials.inspect")).toHaveLength(0);
             expect(await gateway.getRequests("config.set")).toHaveLength(0);
             return;
           }
-          await page.locator("aurotrone-plugin-settings-editor").waitFor();
+          await page.locator("max-plugin-settings-editor").waitFor();
           if (missing) {
             const input = page.getByLabel("Search API key", { exact: true });
             await input.waitFor();
@@ -148,7 +148,7 @@ suite.define(() => {
             expect(await input.getAttribute("type")).toBe("password");
             await input.focus();
             await page
-              .locator("aurotrone-plugin-settings-editor")
+              .locator("max-plugin-settings-editor")
               .getByLabel("Search settings", { exact: true })
               .click();
             expect(await gateway.getRequests("config.set")).toHaveLength(0);
@@ -201,7 +201,7 @@ suite.define(() => {
           await page
             .getByRole("dialog", { name: "Secret reference: Search API key", exact: true })
             .waitFor();
-          const dialog = page.locator("aurotrone-modal-dialog");
+          const dialog = page.locator("max-modal-dialog");
           const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
           const save = dialog.getByRole("button", { name: "Save", exact: true });
           const alert = dialog.locator('.callout[role="alert"]');
@@ -222,7 +222,7 @@ suite.define(() => {
             expect(await identifier.inputValue()).toBe("/search/corrected");
             await expect
               .poll(() => toast.allTextContents())
-              .toEqual([expect.stringContaining("Aurotrone couldn’t confirm the save")]);
+              .toEqual([expect.stringContaining("Max couldn’t confirm the save")]);
             expect(await gateway.getRequests("config.set")).toHaveLength(writesBeforeRetry + 1);
           };
           if (scenario === "rejected-then-timeout") {
@@ -323,7 +323,7 @@ suite.define(() => {
           const notRestored = scenario === "save-recovery-not-restored";
           const recoveryReason = notRestored
             ? "Settings weren’t restored"
-            : "Aurotrone can’t confirm whether settings were restored";
+            : "Max can’t confirm whether settings were restored";
           const awaitRecovery = async () => {
             const recovery = page.locator(".settings-save-indicator__reason");
             await expect.poll(() => recovery.textContent()).toContain(recoveryReason);
@@ -335,9 +335,9 @@ suite.define(() => {
             await expect
               .poll(() => alert.evaluateAll((nodes) => nodes[0]?.textContent ?? ""))
               .toContain("Settings recovery is required");
-            expect(await alert.textContent()).not.toContain("/synthetic/aurotrone.json");
+            expect(await alert.textContent()).not.toContain("/synthetic/max.json");
             expect(await save.isEnabled()).toBe(false);
-            const close = dialog.locator("aurotrone-modal-actions").getByRole("button", {
+            const close = dialog.locator("max-modal-actions").getByRole("button", {
               name: "Close",
               exact: true,
             });
@@ -364,7 +364,7 @@ suite.define(() => {
             details: {
               publication: "partial",
               rollbackStatus: notRestored ? "not-restored" : "unknown",
-              configPath: "/synthetic/aurotrone.json",
+              configPath: "/synthetic/max.json",
             },
           };
           if (scenario.startsWith("save-recovery-")) {
@@ -420,7 +420,7 @@ suite.define(() => {
             expect(await toast.count()).toBe(0);
           } else {
             await expect.poll(() => toast.count()).toBe(1);
-            expect(await toast.textContent()).toContain("Aurotrone couldn’t confirm the save");
+            expect(await toast.textContent()).toContain("Max couldn’t confirm the save");
             expect(await toast.getByRole("button", { name: "Show details" }).count()).toBe(0);
             expect(await alert.count()).toBe(0);
             await toast.getByRole("button", { name: "Dismiss", exact: true }).click();
@@ -450,8 +450,8 @@ suite.define(() => {
             const deferCancelRead = async () => {
               const reads = await cancel.evaluate((button: HTMLButtonElement) => {
                 const mock = (
-                  window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
-                ).aurotroneControlUiE2eGateway;
+                  window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway }
+                ).maxControlUiE2eGateway;
                 if (!mock) {
                   throw new Error("Mock Gateway is not installed");
                 }
@@ -468,7 +468,7 @@ suite.define(() => {
             });
             await expect
               .poll(() => alert.textContent())
-              .toContain("Aurotrone couldn’t reload the configuration");
+              .toContain("Max couldn’t reload the configuration");
             expect(await toast.count()).toBe(0);
             expect(await dialog.isVisible()).toBe(true);
             expect(await identifier.inputValue()).toBe("/search/failed");

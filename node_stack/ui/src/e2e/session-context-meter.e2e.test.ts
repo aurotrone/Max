@@ -7,7 +7,7 @@ import { controlUiSessionUrl, installMockGateway } from "../test-helpers/control
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Composer context ring session updates" });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const viewports = captureProof
   ? [
       { width: 1440, height: 900 },

@@ -1,5 +1,5 @@
 import { REDACTED_SENTINEL } from "../config/redact-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentToolsConfig, ToolsConfig } from "../config/types.tools.js";
 import { isTemplatesEnabled } from "../templates/availability.js";
 
@@ -36,7 +36,7 @@ function publicToolPolicy(tools: AgentToolsConfig | ToolsConfig | undefined) {
     : undefined;
 }
 
-export function projectPublicConfig(config: AurotroneConfig): Record<string, unknown> {
+export function projectPublicConfig(config: MaxConfig): Record<string, unknown> {
   const defaults = config.agents?.defaults;
   return {
     ui: { seamColor: config.ui?.seamColor, prefs: config.ui?.prefs },
@@ -55,7 +55,7 @@ export function projectPublicConfig(config: AurotroneConfig): Record<string, unk
           },
         },
       },
-      aurotroneId: { enabled: config.gateway?.aurotroneId?.enabled },
+      maxId: { enabled: config.gateway?.maxId?.enabled },
       roles: {
         definitions: Object.fromEntries(
           Object.entries(config.gateway?.roles?.definitions ?? {}).map(([name, role]) => [

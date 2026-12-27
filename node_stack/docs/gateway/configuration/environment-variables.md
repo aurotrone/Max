@@ -10,10 +10,10 @@ read_when:
 
 ## Environment variables
 
-Aurotrone reads env vars from the parent process plus:
+Max reads env vars from the parent process plus:
 
 - `.env` from the current working directory (if present)
-- `~/.aurotrone/.env` (global fallback)
+- `~/.max/.env` (global fallback)
 
 Neither file overrides existing env vars. You can also set inline env vars in config:
 
@@ -29,7 +29,7 @@ Neither file overrides existing env vars. You can also set inline env vars in co
 ```
 
 <Accordion title="Shell env import (optional)">
-  If enabled and expected keys aren't set, Aurotrone runs your login shell and imports only the missing keys:
+  If enabled and expected keys aren't set, Max runs your login shell and imports only the missing keys:
 
 ```json5
 {
@@ -39,7 +39,7 @@ Neither file overrides existing env vars. You can also set inline env vars in co
 }
 ```
 
-Env var equivalent: `AUROTRONE_LOAD_SHELL_ENV=1`. Default `timeoutMs`: `15000`.
+Env var equivalent: `MAX_LOAD_SHELL_ENV=1`. Default `timeoutMs`: `15000`.
 </Accordion>
 
 <Accordion title="Env var substitution in config values">
@@ -47,7 +47,7 @@ Env var equivalent: `AUROTRONE_LOAD_SHELL_ENV=1`. Default `timeoutMs`: `15000`.
 
 ```json5
 {
-  gateway: { auth: { token: "${AUROTRONE_GATEWAY_TOKEN}" } },
+  gateway: { auth: { token: "${MAX_GATEWAY_TOKEN}" } },
   models: { providers: { openai: { apiKey: "${OPENAI_API_KEY}" } } },
 }
 ```

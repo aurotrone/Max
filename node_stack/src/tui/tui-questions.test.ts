@@ -5,7 +5,7 @@ import type {
   QuestionRecord,
   QuestionResolveParams,
   QuestionResolveResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
@@ -476,7 +476,7 @@ describe("TUI questions", () => {
       await settle();
       expect(harness.addSystem.mock.calls.map(([line]) => line)).toEqual([
         "Question: answered.",
-        "Secret stored, but runtime refresh failed. Run aurotrone secrets reload; do not resubmit this answer.",
+        "Secret stored, but runtime refresh failed. Run max secrets reload; do not resubmit this answer.",
       ]);
       expectNoLeak(harness, secret);
       expect(harness.getQuestion).not.toHaveBeenCalled();

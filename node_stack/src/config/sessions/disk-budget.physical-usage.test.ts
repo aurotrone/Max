@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
-import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { deleteSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
   withSessionHistoryBudgetSweepsForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import { withRuntimeWorkerGeneration } from "../../infra/runtime-worker-generation.js";
@@ -18,7 +18,7 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import * as storeWriterQueue from "../../shared/store-writer-queue.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { drainSessionDiskBudgetWorkers } from "./disk-budget-runtime.js";
 import {
   hasRetainedSessionTranscriptArchives,
@@ -50,8 +50,8 @@ describe("physical session disk usage", () => {
   it.each([false, true])(
     "joins a forced followup after maintenance failure (mutation fails: %s)",
     async (mutationFails) => {
-      await withTestDir({ prefix: "aurotrone-maintenance-failure-drain-" }, async (directory) => {
-        const storePath = path.join(directory, "aurotrone-agent.sqlite");
+      await withTestDir({ prefix: "max-maintenance-failure-drain-" }, async (directory) => {
+        const storePath = path.join(directory, "max-agent.sqlite");
         await fs.writeFile(storePath, Buffer.alloc(321));
         const failure = new Error("synthetic first scan preparation failure");
         const mutationFailure = new Error("synthetic mutation failure");
@@ -139,7 +139,7 @@ describe("physical session disk usage", () => {
   );
 
   it("joins real SDK mutation maintenance before native fixture drainage", async () => {
-    const state = await createAurotroneTestState({ layout: "state-only" });
+    const state = await createMaxTestState({ layout: "state-only" });
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const scope = { agentId: "main", env: state.env, storePath, sessionKey: "agent:main:fixture" };
     const releasePreparation = createDeferredCore();
@@ -240,8 +240,8 @@ describe("physical session disk usage", () => {
         await Promise.all([nativeRetired.promise, secondScanAdmitted.promise]);
         releaseRetirement.resolve();
         await drainage;
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         expect(scans).toBe(2);
       } finally {
         releasePreparation.resolve();
@@ -250,8 +250,8 @@ describe("physical session disk usage", () => {
         retirement?.mockRestore();
         workerCreation.mockRestore();
         scanSpy.mockRestore();
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         await drainSessionDiskBudgetWorkers();
       }
     }, state.cleanup);
@@ -260,9 +260,9 @@ describe("physical session disk usage", () => {
   });
 
   it("joins case-owned disk discovery before agent database cleanup completes", async () => {
-    await withTestDir({ prefix: "aurotrone-disk-usage-agent-close-" }, async (directory) => {
+    await withTestDir({ prefix: "max-disk-usage-agent-close-" }, async (directory) => {
       const storePath = path.join(directory, "sessions.json");
-      const databasePath = path.join(directory, "aurotrone-agent.sqlite");
+      const databasePath = path.join(directory, "max-agent.sqlite");
       await fs.writeFile(databasePath, Buffer.alloc(321));
       const entered = createDeferredCore();
       const release = createDeferredCore();
@@ -281,7 +281,7 @@ describe("physical session disk usage", () => {
       const measurement = measureSessionPhysicalDiskUsage(storePath);
       await entered.promise;
       let closed = false;
-      const closing = closeAurotroneAgentDatabasesAsync(directory).then(() => {
+      const closing = closeMaxAgentDatabasesAsync(directory).then(() => {
         closed = true;
       });
       try {
@@ -305,8 +305,8 @@ describe("physical session disk usage", () => {
 
   it("retains disk discovery cleanup custody when native retirement fails", async () => {
     await drainSessionDiskBudgetWorkers();
-    await withTestDir({ prefix: "aurotrone-disk-usage-failed-close-" }, async (directory) => {
-      const storePath = path.join(directory, "aurotrone-agent.sqlite");
+    await withTestDir({ prefix: "max-disk-usage-failed-close-" }, async (directory) => {
+      const storePath = path.join(directory, "max-agent.sqlite");
       await fs.writeFile(storePath, Buffer.alloc(321));
       await measureSessionPhysicalDiskUsage(storePath);
       const worker = workers.at(-1)!;
@@ -333,26 +333,26 @@ describe("physical session disk usage", () => {
         await entered.promise;
         worker.emit("error", new Error("synthetic native worker failure"));
         expect(await outcome).toBeInstanceOf(Error);
-        await expect(closeAurotroneAgentDatabasesAsync(directory)).rejects.toThrow();
+        await expect(closeMaxAgentDatabasesAsync(directory)).rejects.toThrow();
         expect(worker.threadId).not.toBe(-1);
         retirement.mockRestore();
         release.resolve();
-        await closeAurotroneAgentDatabasesAsync(directory);
+        await closeMaxAgentDatabasesAsync(directory);
         expect(worker.threadId).toBe(-1);
       } finally {
         retirement.mockRestore();
         spy.mockRestore();
         release.resolve();
         await outcome;
-        await closeAurotroneAgentDatabasesAsync(directory);
+        await closeMaxAgentDatabasesAsync(directory);
         await drainSessionDiskBudgetWorkers();
       }
     });
   });
 
   it("joins a measurement admitted after drainage starts before retiring its worker", async () => {
-    await withTestDir({ prefix: "aurotrone-disk-usage-drain-admission-" }, async (directory) => {
-      const storePath = path.join(directory, "aurotrone-agent.sqlite");
+    await withTestDir({ prefix: "max-disk-usage-drain-admission-" }, async (directory) => {
+      const storePath = path.join(directory, "max-agent.sqlite");
       await fs.writeFile(storePath, Buffer.alloc(321));
       const release = createDeferredCore();
       const spy = vi.spyOn(WorkerTaskPool.prototype, "run").mockImplementationOnce(function (
@@ -391,8 +391,8 @@ describe("physical session disk usage", () => {
   ])(
     "coalesces $owner with another teardown while a runtime scan awaits retirement",
     async ({ drain }) => {
-      await withTestDir({ prefix: "aurotrone-disk-usage-concurrent-drain-" }, async (directory) => {
-        const storePath = path.join(directory, "aurotrone-agent.sqlite");
+      await withTestDir({ prefix: "max-disk-usage-concurrent-drain-" }, async (directory) => {
+        const storePath = path.join(directory, "max-agent.sqlite");
         await fs.writeFile(storePath, Buffer.alloc(321));
         await measureSessionPhysicalDiskUsage(storePath);
         const retiringWorker = workers[0]!;
@@ -440,8 +440,8 @@ describe("physical session disk usage", () => {
   );
 
   it("reports scan overload and retires queued scans before reusing workers", async () => {
-    await withTestDir({ prefix: "aurotrone-disk-usage-pressure-" }, async (directory) => {
-      const storePath = path.join(directory, "aurotrone-agent.sqlite");
+    await withTestDir({ prefix: "max-disk-usage-pressure-" }, async (directory) => {
+      const storePath = path.join(directory, "max-agent.sqlite");
       const archivePath = path.join(directory, "old.jsonl.deleted.2026-01-01T00-00-00.000Z.zst");
       await fs.writeFile(storePath, Buffer.alloc(321));
       await fs.writeFile(archivePath, Buffer.alloc(100));
@@ -516,10 +516,10 @@ describe("physical session disk usage", () => {
   });
 
   it("measures and prunes the canonical session artifacts through the SQLite selector", async () => {
-    await withTestDir({ prefix: "aurotrone-disk-selector-" }, async (directory) => {
+    await withTestDir({ prefix: "max-disk-selector-" }, async (directory) => {
       const agentDir = path.join(directory, "agents", "main");
       const sessionsDir = path.join(agentDir, "sessions");
-      const databasePath = path.join(agentDir, "agent", "aurotrone-agent.sqlite");
+      const databasePath = path.join(agentDir, "agent", "max-agent.sqlite");
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       await fs.writeFile(databasePath, Buffer.alloc(321));
       await fs.writeFile(`${databasePath}-wal`, Buffer.alloc(654));

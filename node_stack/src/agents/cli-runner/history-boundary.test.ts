@@ -10,7 +10,7 @@ import { CURRENT_SESSION_VERSION, SessionManager } from "../sessions/session-man
 import { admitCliHistoryAccount } from "./history-boundary.js";
 import { loadCliSessionPromptContext } from "./session-history.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-history-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-history-");
 
 async function createSession(sessionId = "history") {
   setRuntimeConfigSnapshot({});
@@ -19,7 +19,7 @@ async function createSession(sessionId = "history") {
     agentId: "main",
     sessionId,
     sessionKey: "agent:main:history",
-    storePath: path.join(dir, "aurotrone-agent.sqlite"),
+    storePath: path.join(dir, "max-agent.sqlite"),
   };
   await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
   appendTranscriptEventSync(target, {

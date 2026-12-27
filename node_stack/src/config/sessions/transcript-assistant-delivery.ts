@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { stripMixedSilentReplyTokens } from "../../auto-reply/reply/mixed-silent-reply-tokens.js";
 import type { AssistantDeliveryTtsFacts, AssistantHistoryMessage } from "../../llm/types.js";
 import { readAssistantTextBlocksForPhase } from "../../shared/chat-message-content.js";
@@ -15,11 +15,11 @@ export { projectAssistantTranscriptText } from "./transcript-assistant-delivery-
 type AssistantDirectiveMessage = {
   content?: unknown;
   display?: boolean;
-  aurotroneDelivery?: unknown;
+  maxDelivery?: unknown;
   role?: unknown;
 };
 
-type AssistantDeliveryFacts = NonNullable<AssistantHistoryMessage["aurotroneDelivery"]>;
+type AssistantDeliveryFacts = NonNullable<AssistantHistoryMessage["maxDelivery"]>;
 
 export type PrepareAssistantTranscriptMessage = <T extends AssistantHistoryMessage>(
   message: T,
@@ -33,8 +33,8 @@ export function recordAssistantManagedMediaUrls<T extends AssistantDirectiveMess
   const mediaUrls = Array.from(new Set(urls?.map((url) => url.trim()).filter(Boolean) ?? []));
   if (message.role === "assistant" && mediaUrls.length > 0) {
     Object.assign(message, {
-      aurotroneDelivery: {
-        ...(isRecord(message.aurotroneDelivery) ? message.aurotroneDelivery : {}),
+      maxDelivery: {
+        ...(isRecord(message.maxDelivery) ? message.maxDelivery : {}),
         mediaUrls,
       },
     });
@@ -104,14 +104,14 @@ export function applyAssistantDeliveryDirectives<T extends AssistantDirectiveMes
     Object.assign(message, { display: true });
   }
   if (facts) {
-    const currentFacts = isRecord(message.aurotroneDelivery) ? message.aurotroneDelivery : undefined;
+    const currentFacts = isRecord(message.maxDelivery) ? message.maxDelivery : undefined;
     const mergedFacts = { ...currentFacts, ...facts };
     if (facts.replyToId) {
       delete mergedFacts.replyToCurrent;
     } else if (facts.replyToCurrent) {
       delete mergedFacts.replyToId;
     }
-    Object.assign(message, { aurotroneDelivery: mergedFacts });
+    Object.assign(message, { maxDelivery: mergedFacts });
   }
   return recordAssistantManagedMediaUrls(message, options?.managedMediaUrls);
 }

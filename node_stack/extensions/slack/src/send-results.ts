@@ -2,8 +2,8 @@ import type { Block, KnownBlock } from "@slack/web-api";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/channel-outbound";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import {
   resolveSlackQuestionActionIds,
   SLACK_QUESTION_FINALIZATION_BLOCKS,
@@ -21,7 +21,7 @@ export type SlackSendResult = {
   };
 };
 
-const teamKey = Symbol.for("aurotrone.messageAction.teamId");
+const teamKey = Symbol.for("max.messageAction.teamId");
 const acceptedTextKey = Symbol("slack.acceptedPostText");
 type SlackPostPart = SlackSendResult["receipt"]["parts"][number] & {
   [teamKey]?: string;
@@ -72,7 +72,7 @@ export function slackActionSendResult(results: readonly SlackSendResult[]) {
         part[acceptedTextKey] !== undefined,
     );
   return Object.assign(jsonResult({ ok: true, result }), {
-    [Symbol.for("aurotrone.messageAction.sentPost")]: {
+    [Symbol.for("max.messageAction.sentPost")]: {
       channelId: sameRoute ? channelId : "",
       ...(sameRoute && teamId ? { teamId } : {}),
       messageIds: sameRoute ? result.receipt.platformMessageIds : [],
@@ -88,7 +88,7 @@ export function slackPostMutationResult(
   text?: string,
 ) {
   return Object.assign(jsonResult({ ok: true }), {
-    [Symbol.for("aurotrone.messageAction.appliedMutation")]: {
+    [Symbol.for("max.messageAction.appliedMutation")]: {
       channelId: target.channelId,
       teamId: target.teamId?.toUpperCase(),
       accountId,

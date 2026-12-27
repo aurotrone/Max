@@ -9,10 +9,10 @@ import { registerSecretValueForRedaction } from "../logging/secret-redaction-reg
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseByPath,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../state/aurotrone-state-db-cache.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+  closeMaxStateDatabaseByPath,
+  closeMaxStateDatabaseByPathAsync,
+} from "../state/max-state-db-cache.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
 import { resolveDebugProxySettings, type DebugProxySettings } from "./env.js";
 import { proxyCaptureNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import {
@@ -62,7 +62,7 @@ function secretPrefix() {
 }
 
 function readCapture(root: string, settings: DebugProxySettings, payloadFlowId?: string) {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) => {
       const rows = readDebugProxyCaptureSessionEvents(db, settings.sessionId);
       const blobId = (
@@ -76,7 +76,7 @@ function readCapture(root: string, settings: DebugProxySettings, payloadFlowId?:
         payload: typeof blobId === "string" ? readDebugProxyCaptureBlob(db, blobId) : undefined,
       };
     },
-    { env: { AUROTRONE_STATE_DIR: root } },
+    { env: { MAX_STATE_DIR: root } },
   );
 }
 
@@ -96,7 +96,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const stateRoot = () => tempDirs.make("capture-lifecycle-");
 
 function captureSettings(root: string, sessionId = "lifecycle"): DebugProxySettings {
-  return { ...resolveDebugProxySettings({ AUROTRONE_STATE_DIR: root }), enabled: true, sessionId };
+  return { ...resolveDebugProxySettings({ MAX_STATE_DIR: root }), enabled: true, sessionId };
 }
 
 function fixture(sessionId = "lifecycle") {
@@ -122,7 +122,7 @@ function runRuntimeScript(
     ],
     {
       cwd: process.cwd(),
-      env: { ...process.env, AUROTRONE_STATE_DIR: root, ...env },
+      env: { ...process.env, MAX_STATE_DIR: root, ...env },
       encoding: "utf8",
       timeout: 20_000,
     },
@@ -165,7 +165,7 @@ it.each(["close", "error", "finalize", "event", "retired"] as const)(
   "settles pending reads once through %s",
   async (mode) => {
     const { root, settings } = fixture();
-    const store = new DebugProxyCaptureStore({ env: { AUROTRONE_STATE_DIR: root } });
+    const store = new DebugProxyCaptureStore({ env: { MAX_STATE_DIR: root } });
     const deps = { getStore: () => store, fetchTarget: { ...globalThis } };
     const { bytes, stream } = secretPrefix();
     const streams =
@@ -206,7 +206,7 @@ it.each(["close", "error", "finalize", "event", "retired"] as const)(
         store.close();
       } else if (mode === "event" || mode === "retired") {
         if (mode === "retired") {
-          closeAurotroneStateDatabaseByPath(store.dbPath);
+          closeMaxStateDatabaseByPath(store.dbPath);
         }
         assert.throws(
           finish,
@@ -262,7 +262,7 @@ it.each(["close", "error", "finalize", "event", "retired"] as const)(
       }
     } finally {
       store.close();
-      closeAurotroneStateDatabaseByPath(store.dbPath);
+      closeMaxStateDatabaseByPath(store.dbPath);
       for (const value of streams) {
         await value.response.body?.cancel().catch(() => undefined);
         await value.settled;
@@ -315,8 +315,8 @@ it("ends the session and reports a blob failure before CLI exit finalization", (
 });
 it("isolates same-session databases through independent finalization", async () => {
   const envs = [stateRoot(), stateRoot()].map((root) => ({
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_DEBUG_PROXY_ENABLED: "1",
+    MAX_STATE_DIR: root,
+    MAX_DEBUG_PROXY_ENABLED: "1",
   }));
   const settings = envs.map((env) => resolveDebugProxySettings(env));
   expect(settings[0]!.sessionId).toBe(settings[1]!.sessionId);
@@ -325,7 +325,7 @@ it("isolates same-session databases through independent finalization", async () 
   const deps = { getStore: () => selected };
   const streams = stores.map((_, index) => pendingResponse([Buffer.from(`database-${index}`)]));
   const rows = (index: number) =>
-    readCapture(envs[index]!.AUROTRONE_STATE_DIR, settings[index]!)?.rows;
+    readCapture(envs[index]!.MAX_STATE_DIR, settings[index]!)?.rows;
   try {
     for (const [index, value] of settings.entries()) {
       selected = stores[index]!;
@@ -362,16 +362,16 @@ it("isolates same-session databases through independent finalization", async () 
       await stream.response.body?.cancel();
       await stream.settled;
       stores[index]!.close();
-      closeAurotroneStateDatabaseByPath(stores[index]!.dbPath);
+      closeMaxStateDatabaseByPath(stores[index]!.dbPath);
     }
   }
 });
 
 it("preserves fresh ambient lazy sessions without reopening retired admission", () => {
   const { root, settings } = fixture("first");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", settings.sessionId);
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", settings.sessionId);
   const record = vi.fn();
   const deps = {
     getStore: () => ({ upsertSession() {}, endSession() {}, recordEvent: record, close() {} }),
@@ -383,7 +383,7 @@ it("preserves fresh ambient lazy sessions without reopening retired admission", 
   captureWsEvent(frame("frame"), undefined, deps);
   expect(record).toHaveBeenCalledTimes(1);
 
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", "second");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", "second");
   captureWsEvent(frame("frame"), undefined, deps);
   expect(record).toHaveBeenCalledTimes(2);
   finalizeDebugProxyCapture(undefined, deps);
@@ -468,7 +468,7 @@ it.each(["host-only", "legacy-first", "async-first"])(
   "drains immutable host capture with %s ownership",
   async (order) => {
     const { root, settings } = fixture("async-lifecycle");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     const fetchTarget: typeof globalThis = {
       ...globalThis,
       fetch: async () => new Response("host"),
@@ -590,7 +590,7 @@ it.each(["host-only", "legacy-first", "async-first"])(
       } else {
         await stream.response.body?.cancel();
       }
-      await closeAurotroneStateDatabaseByPathAsync(path.join(root, "state", "aurotrone.sqlite"));
+      await closeMaxStateDatabaseByPathAsync(path.join(root, "state", "max.sqlite"));
     }
   },
 );

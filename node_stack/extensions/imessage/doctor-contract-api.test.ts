@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
 function normalize(entry: Record<string, unknown>) {
   return normalizeCompatibilityConfig({
-    cfg: { channels: { imessage: entry } } as AurotroneConfig,
+    cfg: { channels: { imessage: entry } } as MaxConfig,
   });
 }
 

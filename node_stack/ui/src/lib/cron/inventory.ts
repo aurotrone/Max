@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CronListParams } from "../../../../packages/gateway-protocol/src/schema/cron.types.ts";
 import { sortCronJobs } from "../../../../src/cron/service/list-page-sort.ts";
 import {

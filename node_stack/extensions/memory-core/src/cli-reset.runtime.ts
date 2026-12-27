@@ -1,18 +1,18 @@
 import fs from "node:fs";
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
 import {
   resolveAgentWorkspaceDir,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { getDatabaseEngineSelection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createClackPrompter } from "aurotrone/plugin-sdk/setup-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { getDatabaseEngineSelection } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { defaultRuntime } from "max/plugin-sdk/memory-core-host-runtime-cli";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { createClackPrompter } from "max/plugin-sdk/setup-runtime";
 import {
-  assertAurotroneAgentDatabaseForMaintenance,
-  resolveAurotroneAgentSqlitePath,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
-import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+  assertMaxAgentDatabaseForMaintenance,
+  resolveMaxAgentSqlitePath,
+} from "max/plugin-sdk/sqlite-runtime";
+import { terminalText } from "max/plugin-sdk/terminal-safe-text";
 import { resolveForeignMemorySlotOwner } from "./cli-memory-slot.js";
 import { emitMemoryCoreSidecarNotice, resolveMemoryAgentIds } from "./cli-runtime-common.js";
 import type { MemoryResetCommandOptions } from "./cli.types.js";
@@ -46,7 +46,7 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
     }
   }
   for (const agentId of agentIds) {
-    const dbPath = resolveAurotroneAgentSqlitePath({ agentId });
+    const dbPath = resolveMaxAgentSqlitePath({ agentId });
     if (getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres") {
       const changed = await resetPostgresMemoryDatabase({
         agentId,
@@ -55,7 +55,7 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
       });
       defaultRuntime.log(
         changed
-          ? terminalText`Memory index reset (${agentId}). Sessions preserved. Rebuild with: aurotrone memory index --agent ${agentId}`
+          ? terminalText`Memory index reset (${agentId}). Sessions preserved. Rebuild with: max memory index --agent ${agentId}`
           : terminalText`No memory index to reset (${agentId}).`,
       );
       continue;
@@ -70,7 +70,7 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
       cfg.memory?.search?.store?.vector?.extensionPath;
     const db = openMemoryDatabaseAtPath(dbPath, true);
     try {
-      assertAurotroneAgentDatabaseForMaintenance(db, { agentId, pathname: dbPath });
+      assertMaxAgentDatabaseForMaintenance(db, { agentId, pathname: dbPath });
       const changed = await resetMemoryDatabase({
         targetDb: db,
         dbPath,
@@ -79,11 +79,11 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
       });
       defaultRuntime.log(
         changed
-          ? terminalText`Memory index reset (${agentId}). Sessions preserved. Rebuild with: aurotrone memory index --agent ${agentId}`
+          ? terminalText`Memory index reset (${agentId}). Sessions preserved. Rebuild with: max memory index --agent ${agentId}`
           : terminalText`No memory index to reset (${agentId}).`,
       );
       defaultRuntime.log(
-        terminalText`Reset does not shrink the database file. To reclaim space, back up data and stop the Gateway and other writers, then run: aurotrone doctor --session-sqlite compact --session-sqlite-agent ${agentId}`,
+        terminalText`Reset does not shrink the database file. To reclaim space, back up data and stop the Gateway and other writers, then run: max doctor --session-sqlite compact --session-sqlite-agent ${agentId}`,
       );
     } finally {
       closeMemoryDatabase(db);

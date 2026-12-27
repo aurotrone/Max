@@ -19,7 +19,7 @@ import {
   type RuntimeConfigWritePreparedCandidate,
 } from "./runtime-snapshot.js";
 import { withTempHomeConfig } from "./test-helpers.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 function resetRuntimeConfigState(): void {
   setRuntimeConfigSnapshotRefreshHandler(null);
@@ -30,7 +30,7 @@ afterEach(resetRuntimeConfigState);
 
 it.each(["root", "include"])("publishes managed %s writes with auth-store scope", async (mode) => {
   const include = mode === "include";
-  const initial: AurotroneConfig = include
+  const initial: MaxConfig = include
     ? { plugins: { entries: {} } }
     : {
         env: { vars: { CONFIG_PUBLICATION_BIN: "jq" } },
@@ -61,14 +61,14 @@ it.each(["root", "include"])("publishes managed %s writes with auth-store scope"
       sourceConfig: initial,
       raw,
     });
-    const next: AurotroneConfig = include
+    const next: MaxConfig = include
       ? { plugins: { entries: { demo: { enabled: true } } } }
       : { ...initial, logging: { level: "debug" } };
-    const runtime: AurotroneConfig = include ? { ...next, logging: { level: "debug" } } : next;
+    const runtime: MaxConfig = include ? { ...next, logging: { level: "debug" } } : next;
     const metadata = Symbol("prepared metadata");
     let prepared: (RuntimeConfigWritePreparedCandidate & { [metadata]: string }) | undefined;
     const preflight = async (
-      source: AurotroneConfig,
+      source: MaxConfig,
       options?: { includeAuthStoreRefs?: boolean },
     ) => {
       if (options?.includeAuthStoreRefs !== false) {

@@ -4,28 +4,28 @@ import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { getSqliteDatabaseAdmissionIdentityForPath } from "../infra/sqlite-database-admission.js";
 import { recordAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.js";
 import * as deletionFacts from "../state/agent-deletion-journal-status.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { listGatewayAgentsBasic } from "./agent-list.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const list = (agents: AurotroneConfig["agents"]) => listGatewayAgentsBasic({ agents });
+const list = (agents: MaxConfig["agents"]) => listGatewayAgentsBasic({ agents });
 
 let stateDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-agent-list-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-agent-list-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 });
 afterEach(() => vi.unstubAllEnvs());
 it("projects sole, Doctor-migrated, and ownerless fleet ownership honestly", async () => {
@@ -48,7 +48,7 @@ it("projects sole, Doctor-migrated, and ownerless fleet ownership honestly", asy
 });
 
 it("retains disk system agents without treating regular disk dirs as roster members", async () => {
-  for (const id of ["aurotrone", "crestodian", "research"]) {
+  for (const id of ["max", "crestodian", "research"]) {
     await fs.mkdir(path.join(stateDir, "agents", id), { recursive: true });
   }
   using syncRead = vi.spyOn(fsSync, "readdirSync").mockImplementation(() => {
@@ -60,29 +60,29 @@ it("retains disk system agents without treating regular disk dirs as roster memb
   expect(result.agents).toEqual([
     { id: "main", kind: "agent", name: undefined },
     { id: "crestodian", kind: "system", name: undefined },
-    { id: "aurotrone", kind: "system", name: undefined },
+    { id: "max", kind: "system", name: undefined },
   ]);
   await fs.rmdir(path.join(stateDir, "agents", "crestodian"));
   const remaining = await listGatewayAgentsBasic(cfg);
-  expect(remaining.agents.map(({ id }) => id)).toEqual(["main", "aurotrone"]);
+  expect(remaining.agents.map(({ id }) => id)).toEqual(["main", "max"]);
   expect(syncRead).not.toHaveBeenCalled();
 });
 
 it.each([
-  { name: "Aurotrone", identity: "Fallback", expected: "Aurotrone" },
+  { name: "Max", identity: "Fallback", expected: "Max" },
   { name: undefined, identity: "小金", expected: "小金" },
 ])(
   "projects configured disk agents with display name $expected",
   async ({ name, identity, expected }) => {
-    await fs.mkdir(path.join(stateDir, "agents", "aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(stateDir, "agents", "max"), { recursive: true });
     const result = await list({
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "main" } },
-      entries: { main: {}, aurotrone: { name, identity: { name: identity } } },
+      entries: { main: {}, max: { name, identity: { name: identity } } },
     });
     expect(result.agents).toEqual([
       { id: "main", kind: "agent", name: undefined },
-      { id: "aurotrone", kind: "agent", name: expected },
+      { id: "max", kind: "agent", name: expected },
     ]);
   },
 );
@@ -90,8 +90,8 @@ it.each([
 it("lists cold deletion state without filesystem work in optional receipt lookup", async () => {
   expect(isMainThread).toBe(true);
   const cfg = { agents: { entries: { main: {}, retired: {} } } };
-  const original = resolveAurotroneStateSqlitePath();
-  using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const original = resolveMaxStateSqlitePath();
+  using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   const readCount = () =>
     reads.mock.calls.filter(([, command]) => command.type === "agentDatabaseDeletion.snapshot")
       .length;
@@ -132,25 +132,25 @@ it("lists cold deletion state without filesystem work in optional receipt lookup
     });
     expect((await listWithReceipt(0)).agents.map(({ id }) => id)).toEqual(["main"]);
 
-    await closeAurotroneStateDatabaseAsync();
-    const copiedState = tempDirs.make("aurotrone-agent-list-cold-copy-");
-    const copied = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: copiedState });
+    await closeMaxStateDatabaseAsync();
+    const copiedState = tempDirs.make("max-agent-list-cold-copy-");
+    const copied = resolveMaxStateSqlitePath({ MAX_STATE_DIR: copiedState });
     await fs.mkdir(path.dirname(copied), { recursive: true });
     await fs.copyFile(original, copied);
-    vi.stubEnv("AUROTRONE_STATE_DIR", copiedState);
+    vi.stubEnv("MAX_STATE_DIR", copiedState);
     expect(getSqliteDatabaseAdmissionIdentityForPath(copied)).toBeUndefined();
     expect((await listWithReceipt(1)).agents.map(({ id }) => id)).toEqual(["main"]);
     expect((await listWithReceipt(0)).agents.map(({ id }) => id)).toEqual(["main"]);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 });
 
 it("keeps main visible through cold and prepared auxiliary recovery discovery", async () => {
   const cfg = { agents: { entries: { main: {}, held: {} } } };
   const agentPath = (id: string) =>
-    path.join(stateDir, "agents", id, "agent", "aurotrone-agent.sqlite");
-  runAurotroneStateWriteTransaction((database) =>
+    path.join(stateDir, "agents", id, "agent", "max-agent.sqlite");
+  runMaxStateWriteTransaction((database) =>
     recordAgentDeletionRecoveryHolds(database, [
       ...["generation-lock", "generation-writer", "reindex-lock"].map((kind) => ({
         agentId: "main",
@@ -160,11 +160,11 @@ it("keeps main visible through cold and prepared auxiliary recovery discovery", 
     ]),
   );
   try {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     for (let read = 0; read < 2; read++) {
       expect((await listGatewayAgentsBasic(cfg)).agents.map(({ id }) => id)).toEqual(["main"]);
     }
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 });

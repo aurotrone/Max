@@ -1,6 +1,6 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   createActionCard,
   createImageCard,

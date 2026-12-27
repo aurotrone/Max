@@ -5,7 +5,7 @@ doc-schema-version: 1
 read_when: "A cloud dispatch, move, stop, or publication failed and you need the matching fix."
 ---
 
-Find the symptom or error text below, then apply the matching fix. Most failures start with two read-only checks: `aurotrone gateway call environments.list --params '{}'` for environment errors, and `sessions.describe` for a failed placement's `recoveryError` and `terminalReason`.
+Find the symptom or error text below, then apply the matching fix. Most failures start with two read-only checks: `max gateway call environments.list --params '{}'` for environment errors, and `sessions.describe` for a failed placement's `recoveryError` and `terminalReason`.
 
 Do not edit the state database to bypass a recovery block, and do not bypass certificate or checksum verification.
 
@@ -13,7 +13,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 
 ### Profiles and permissions
 
-- **No cloud profile is advertised** — if `environments.list` returns no `profiles`, ask an administrator to validate `cloudWorkers.profiles` and inspect the provider plugin. Configuration changes reload without a restart. With `gateway.reload.mode: "off"`, Gateway config writes such as Control UI saves restart the Gateway, and direct file edits wait for `aurotrone gateway restart`.
+- **No cloud profile is advertised** — if `environments.list` returns no `profiles`, ask an administrator to validate `cloudWorkers.profiles` and inspect the provider plugin. Configuration changes reload without a restart. With `gateway.reload.mode: "off"`, Gateway config writes such as Control UI saves restart the Gateway, and direct file edits wait for `max gateway restart`.
 - **Cloud destinations are hidden or an RPC is denied** — check the required authority:
 
   | Action                                                                                                                                                                                                                        | Authority                                                                                                           |
@@ -23,7 +23,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
   | Dispatch to a named cloud profile                                                                                                                                                                                             | `operator.write` plus administrator authority or a role's `workerProfiles` grant for the session's verified creator |
   | Setup, moves to a profile, target-less project-profile lookup, profile configuration, infrastructure pairing, Connect machine, raw environment lifecycle, direct `execNode`, incognito sessions, arbitrary host or node paths | `operator.admin`                                                                                                    |
 
-- **The selected runtime lacks cloud placement support** — choose a model whose runtime supports it. The bundled Aurotrone and Codex runtimes do; undeclared runtimes remain local-only.
+- **The selected runtime lacks cloud placement support** — choose a model whose runtime supports it. The bundled Max and Codex runtimes do; undeclared runtimes remain local-only.
 - **Codex cannot use a cloud profile** — verify that the profile advertises `remote-exec`, the Gateway enables a trusted Codex plugin installation, and `gateway.nodes.commands.allow` includes `codex.exec-server.stdio.v1` without a matching deny rule. Approve the exact node invocation when prompted.
 - **The portal tool is unavailable on a worker** — the placement sandbox doesn't offer `portal`. Move the session back to the Gateway with `sessions.move`.
 
@@ -33,24 +33,24 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 - **Coordinator login error** — run `crabbox login --url <broker-url>` on the Gateway host.
 - **Proxy unavailable** — check the Gateway's secret proxy prerequisites, then restart the Gateway. These errors never fall back to plaintext or direct secret egress.
 - **Unmapped repository secret** — add its name to the profile's `settings.setupSecrets`.
-- **Missing or unbound store entry** — save it as a protected secret and bind its exact HTTPS destination with `aurotrone secrets store set <NAME> --allow-host <host>`.
-- **Profile still uses `setupEnv`** — run `aurotrone doctor --fix` and resolve the reported bindings or conflicting values. Reserved names such as `AUROTRONE_*` need a manual rename of the environment key and setup command. See [setup secret migration](/gateway/doctor/config-migrations#cloud-setup-secret-migration).
+- **Missing or unbound store entry** — save it as a protected secret and bind its exact HTTPS destination with `max secrets store set <NAME> --allow-host <host>`.
+- **Profile still uses `setupEnv`** — run `max doctor --fix` and resolve the reported bindings or conflicting values. Reserved names such as `MAX_*` need a manual rename of the environment key and setup command. See [setup secret migration](/gateway/doctor/config-migrations#cloud-setup-secret-migration).
 
 ### Dispatch, setup, and enrollment
 
 - **`session changed before sessions.dispatch; retry dispatch`** — retry dispatch. The Gateway log line `Session authorization facts changed` names the changed fields without their values.
 - **Dispatch fails after worker setup** — provider cleanup continues in the background. `Worker environment cleanup will retry` in the Gateway log means cleanup failed; reconcile that lease first.
-- **Client timeout while dispatching** — `aurotrone gateway call` defaults to 10 seconds; pass a longer `--timeout`. Dispatch continues on the server, and an identical retry joins it instead of provisioning another worker. A retry with a different profile or session identity is rejected.
+- **Client timeout while dispatching** — `max gateway call` defaults to 10 seconds; pass a longer `--timeout`. Dispatch continues on the server, and an identical retry joins it instead of provisioning another worker. A retry with a different profile or session identity is rejected.
 - **A worker environment can't be read** — its saved row is malformed. Allocation and cleanup that depend on ownership are blocked until it is repaired. Stop the Gateway, reconcile provider resources and session ownership against known-good records, repair the row, and restart. Do not delete the row while its resources or ownership are unresolved.
-- **`coordinator read retry N/M reason=timeout` with `context deadline exceeded`** — appears with `Crabbox profile setup failed`, `Crabbox node runtime preparation failed`, or `Crabbox node enrollment setup failed`. Aurotrone already retried up to three times. Check coordinator availability before dispatching again.
+- **`coordinator read retry N/M reason=timeout` with `context deadline exceeded`** — appears with `Crabbox profile setup failed`, `Crabbox node runtime preparation failed`, or `Crabbox node enrollment setup failed`. Max already retried up to three times. Check coordinator availability before dispatching again.
 - **`Crabbox profile setup failed with exit code 4: lease_id_conflict:`** — setup without protected secrets is retried up to three times. If the conflict persists, the incomplete lease is stopped and the final error is reported. Other exit-4 failures are not retried.
 - **`provider=<backend> does not support fixed idempotent lease IDs`** — select a Crabbox backend with fixed lease ID support. Do not remove `--lease-id`.
-- **`lease <id> claim changed; retry`** — upgrade to Crabbox 0.85.0 or later. Run `aurotrone doctor --fix` for the managed CLI, or upgrade the executable in `settings.binary`.
+- **`lease <id> claim changed; retry`** — upgrade to Crabbox 0.85.0 or later. Run `max doctor --fix` for the managed CLI, or upgrade the executable in `settings.binary`.
 - **`Crabbox ... failed with exit code 7` and `pending signed finish`** — the command finished but its signed finish is unconfirmed. If automatic recovery fails, run the exact `crabbox receipt ... --recover ... --expected-signer ... --expected-finish-sha256 ...` command from the error on the Gateway host, with the original Crabbox account and coordinator. Keep the pending file and pins.
 - **Crabbox setup cannot reach the lease** — check the backend's networking and setup-transport requirements in the [Crabbox provider reference](https://crabbox.sh/providers/index.html), then run `crabbox doctor --provider <backend> --json`.
 - **Provider authorization fails after `doctor` passes** — read-only readiness does not prove permission to allocate or tear down. Inspect the denied action and the provider's requirements.
 - **Direct allocation is denied** — Crabbox's `directLeases: deny` blocks providers outside `directLeaseAllow`. Use the configured coordinator path or correct the Crabbox configuration.
-- **AWS instance-role attestation fails** — clear `aws.instanceProfile` and `CRABBOX_AWS_INSTANCE_PROFILE`. Use `aurotrone doctor --fix` to diagnose a failed managed Crabbox installation.
+- **AWS instance-role attestation fails** — clear `aws.instanceProfile` and `CRABBOX_AWS_INSTANCE_PROFILE`. Use `max doctor --fix` to diagnose a failed managed Crabbox installation.
 - **A Linux profile allocates another operating system** — update the Gateway.
 - **Crabbox inspection reports coordinator read retries** — if inspection still fails after its two-minute limit (five minutes for Machine0), check the coordinator and run `crabbox inspect --provider <backend> --id <lease> --json`.
 - **Crabbox command execution fails** — use the exit code, signal, and stderr tail in the error to find a missing dependency or terminated process.
@@ -73,7 +73,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 - **Node enrollment times out** — inspect the download or install error, process state, and node-log tail in the enrollment error. Verify that:
   - The box has supported Node.js and tar. Explicit npm profiles also need npm and registry access; repository seed and setup preparation needs npm, npx, and Corepack.
   - The box can reach the Gateway's advertised TLS URL.
-  - Your proxy forwards `/__aurotrone__/worker-bootstrap/artifacts/<sha256>` and the public worker/node WebSocket routes.
+  - Your proxy forwards `/__max__/worker-bootstrap/artifacts/<sha256>` and the public worker/node WebSocket routes.
   - For `proxy_attribution_required`, the reverse proxy's source address is in `gateway.trustedProxies`.
 
   Enrollment gets 45–95 minutes depending on artifact size, and pairing lasts for that window.
@@ -88,8 +88,8 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 ### Warm images
 
 - **A warm image is unavailable** — an admitted allocation keeps its original cold or checkpoint choice through retries. If its checkpoint cannot be forked, resolve the provider error or stop that allocation before starting a replacement.
-- **Warm-image migration or capacity blocks dispatch** — run `aurotrone doctor --fix` for legacy state. For capacity, stop outstanding workers or resolve pending image cleanup with `aurotrone crabbox warm-images`.
-- **`checkpoint mode must be auto, native, or archive` and a paused capture** — use Crabbox 0.85.1 or newer at the profile's executable path, or run `aurotrone doctor --fix` for the managed CLI. Capture is retried after `warmImages.refreshAfter`. An already-uncertain capture still needs [paused-capture recovery](/gateway/cloud-workers/warm-images#recover-a-paused-capture), found in the repository sheet or **Advanced → Machine images**. Set `settings.warmImage: false` to stop capture attempts.
+- **Warm-image migration or capacity blocks dispatch** — run `max doctor --fix` for legacy state. For capacity, stop outstanding workers or resolve pending image cleanup with `max crabbox warm-images`.
+- **`checkpoint mode must be auto, native, or archive` and a paused capture** — use Crabbox 0.85.1 or newer at the profile's executable path, or run `max doctor --fix` for the managed CLI. Capture is retried after `warmImages.refreshAfter`. An already-uncertain capture still needs [paused-capture recovery](/gateway/cloud-workers/warm-images#recover-a-paused-capture), found in the repository sheet or **Advanced → Machine images**. Set `settings.warmImage: false` to stop capture attempts.
 - **Project image capture fails** — resolve the provider diagnostic in the session, such as a checkpoint quota rejection. Enrollment stays blocked until the capture is reconciled.
 
 ### Running turns and workspace results
@@ -99,7 +99,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 - **Node worker launch is rejected** — the error includes the node's diagnostic. `INVALID_REQUEST` usually means the Gateway and node run different releases; update the older one. If cancellation could not be confirmed, inspect the worker's state before retrying.
 - **Worker runtime updating after a Gateway update** — messages wait for the install, which keeps the machine and workspace. Stuck-session diagnostics show `worker:runtime_refresh` for a waiting turn and `worker:runtime_install` for a first dispatch. If it fails, inspect the worker-environment logs. See [Update the Gateway and worker runtime](/gateway/cloud-workers/session-lifecycle#update-the-gateway-and-worker-runtime).
 - **`Cloud worker finished, but its workspace result could not be reconciled`** — read the detail after `node workspace command failed (<code>)` and the node-host log. For `workspace quiescence refuses root-owned worker sessions`, update the node host as well as the Gateway.
-- **`Cloud worker workspace recovery could not complete`** — the turn did not start, and the previous result stays pending. For `Workspace Git inspection is unavailable; update and reconnect the node host`, update Aurotrone on that device, reconnect it (`aurotrone node restart` for a headless node), and send the turn again.
+- **`Cloud worker workspace recovery could not complete`** — the turn did not start, and the previous result stays pending. For `Workspace Git inspection is unavailable; update and reconnect the node host`, update Max on that device, reconnect it (`max node restart` for a headless node), and send the turn again.
 - **"The previous cloud turn's workspace result is still reconciling"** — wait, then retry the turn. Restarting the Gateway is safe.
 - **Repeated local workspace reconciliation** — compare `plan`, `target`, and `outcome` on the `Local workspace reconcile finish` log lines. `aborted` means the attempt failed, not that the caller cancelled; `abortReason` gives the cause (`operation-failed` when unclassified) and `phase` the last phase entered.
 - **Cloud workspace conflict notice** — the turn completed and kept your local version of each listed path. No retry is required. On iOS, tap the conflict count to see paths and copy the result reference. See [Resolve conflicts](/gateway/cloud-workers/session-lifecycle#resolve-conflicts-and-queued-follow-ups).
@@ -149,7 +149,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 
 ### Linux resume errors
 
-If Linux resume reports `kill EPERM` or a missing `/proc` file, update the Gateway and retry. If Aurotrone cannot verify process ownership, release and reprovision the worker.
+If Linux resume reports `kill EPERM` or a missing `/proc` file, update the Gateway and retry. If Max cannot verify process ownership, release and reprovision the worker.
 
 ## Slow first reply
 

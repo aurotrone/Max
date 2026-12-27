@@ -9,8 +9,8 @@ import {
   methods,
   ndJsonStream,
 } from "@agentclientprotocol/sdk";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished } from "vitest";
 import WebSocket, { WebSocketServer } from "ws";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
@@ -25,7 +25,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -106,7 +106,7 @@ async function relayBridgeFrames(gatewayUrl: string) {
         "x-forwarded-for": "203.0.113.10",
         "x-forwarded-proto": "https",
         "x-forwarded-user": editorIdentity,
-        "x-aurotrone-scopes": "operator.sessions.read,operator.sessions.write,operator.approvals",
+        "x-max-scopes": "operator.sessions.read,operator.sessions.write,operator.approvals",
       },
     });
     bridge = { client, upstream };
@@ -248,10 +248,10 @@ it(
         },
       },
     };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "acp-event-fanout",
       config,
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_TEST_MINIMAL_GATEWAY: "0", MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       signal,
     });
     onTestFinished(() => instance.cleanup());
@@ -305,7 +305,7 @@ it(
       cwd: process.cwd(),
       env: {
         ...instance.env,
-        AUROTRONE_GATEWAY_URL: relay.url,
+        MAX_GATEWAY_URL: relay.url,
       },
       stdio: ["pipe", "pipe", "pipe"],
     });

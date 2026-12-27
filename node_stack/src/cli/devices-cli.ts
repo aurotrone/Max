@@ -13,7 +13,7 @@ export function registerDevicesCli(program: Command) {
   const devices = program
     .command("devices")
     .description(
-      "Device pairing and auth tokens (for mobile app setup codes, use `aurotrone qr` instead)",
+      "Device pairing and auth tokens (for mobile app setup codes, use `max qr` instead)",
     );
 
   devices
@@ -24,7 +24,7 @@ export function registerDevicesCli(program: Command) {
   devices
     .command("join-code")
     .description(
-      "Mint a single-use node onboarding URL (not a mobile app setup code; use `aurotrone qr` for that)",
+      "Mint a single-use node onboarding URL (not a mobile app setup code; use `max qr` for that)",
     )
     .action(joinAction((runtime) => runtime.runDevicesJoinCodeCommand));
 

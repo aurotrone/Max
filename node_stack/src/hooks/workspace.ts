@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { expandHomePrefix } from "../infra/home-dir.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -21,13 +21,13 @@ const log = createSubsystemLogger("hooks/workspace");
 export type HookSourceFact = HookPolicyEntry & { rootId: string; filePath: string };
 type HookCandidate = HookSourceFact & { entry?: DiscoveredHookEntry };
 type HookDiscoveryOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   managedHooksDir?: string;
   bundledHooksDir?: string;
 };
 
 function resolveBundledHooksDir(): string | undefined {
-  const override = process.env.AUROTRONE_BUNDLED_HOOKS_DIR?.trim();
+  const override = process.env.MAX_BUNDLED_HOOKS_DIR?.trim();
   if (override) {
     return override;
   }
@@ -49,7 +49,7 @@ function resolveBundledHooksDir(): string | undefined {
 
 function resolvePluginHookDirs(params: {
   workspaceDir: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): HookDiscoveryRoot[] {
   const workspaceDir = (params.workspaceDir ?? "").trim();
   if (!workspaceDir) {
@@ -78,7 +78,7 @@ function resolvePluginHookDirs(params: {
         dir: candidate,
         pluginId: record.id,
         rootDir: record.rootDir,
-        source: "aurotrone-plugin",
+        source: "max-plugin",
       });
     }
   }
@@ -102,14 +102,14 @@ function resolveHookDiscoveryRoots(
           dir: path.isAbsolute(expanded)
             ? path.resolve(expanded)
             : path.resolve(resolveUserPath("."), expanded),
-          source: "aurotrone-managed" as const,
+          source: "max-managed" as const,
           includeRoot: true,
         };
       }),
-    ...(bundledHooksDir ? [{ dir: bundledHooksDir, source: "aurotrone-bundled" as const }] : []),
+    ...(bundledHooksDir ? [{ dir: bundledHooksDir, source: "max-bundled" as const }] : []),
     ...resolvePluginHookDirs({ workspaceDir, config: opts?.config }),
-    { dir: opts?.managedHooksDir ?? path.join(CONFIG_DIR, "hooks"), source: "aurotrone-managed" },
-    { dir: path.join(workspaceDir, "hooks"), source: "aurotrone-workspace" },
+    { dir: opts?.managedHooksDir ?? path.join(CONFIG_DIR, "hooks"), source: "max-managed" },
+    { dir: path.join(workspaceDir, "hooks"), source: "max-workspace" },
   ];
 }
 

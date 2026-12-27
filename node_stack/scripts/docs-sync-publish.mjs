@@ -15,9 +15,9 @@ const SOURCE_CONFIG_PATH = path.join(SOURCE_DOCS_DIR, "docs.json");
 const SLUGIFY_PACKAGE = "@sindresorhus/slugify";
 const INTERNAL_DOCS_DIRS = ["internal"];
 const AUTHORING_INSTRUCTION_FILES = ["AGENTS.md", "CLAUDE.md"];
-const DEFAULT_AUROHUB_SOURCE_REPO = "aurotrone/aurohub";
+const DEFAULT_AUROHUB_SOURCE_REPO = "max/aurohub";
 const AUROHUB_DOCS_TARGET_DIR = "aurohub";
-export const AUROHUB_REPO_ENV = "AUROTRONE_DOCS_SYNC_AUROHUB_REPO";
+export const AUROHUB_REPO_ENV = "MAX_DOCS_SYNC_AUROHUB_REPO";
 const DEFAULT_AUROHUB_REPO_CANDIDATES = [
   path.resolve(ROOT, "..", "aurohub-docs-aurohub"),
   path.resolve(ROOT, "..", "aurohub"),
@@ -36,11 +36,11 @@ const SYNC_SUPPORT_FILES = [
     "tsx.mjs",
   ].map((file) => ({
     source: new URL(`./${file}`, import.meta.url),
-    target: path.join(".aurotrone-sync", file),
+    target: path.join(".max-sync", file),
   })),
   {
     source: path.join(ROOT, ".github", "codex", "prompts", "docs-mdx-repair.md"),
-    target: path.join(".aurotrone-sync", "docs-mdx-repair.md"),
+    target: path.join(".max-sync", "docs-mdx-repair.md"),
   },
 ];
 const GENERATED_LOCALES = [
@@ -79,8 +79,8 @@ export function parseArgs(argv) {
     sourceSha: "",
     aurohubRepo: process.env[AUROHUB_REPO_ENV] || "",
     aurohubSourceRepo:
-      process.env.AUROTRONE_DOCS_SYNC_AUROHUB_SOURCE_REPO || DEFAULT_AUROHUB_SOURCE_REPO,
-    aurohubSourceSha: process.env.AUROTRONE_DOCS_SYNC_AUROHUB_SOURCE_SHA || "",
+      process.env.MAX_DOCS_SYNC_AUROHUB_SOURCE_REPO || DEFAULT_AUROHUB_SOURCE_REPO,
+    aurohubSourceSha: process.env.MAX_DOCS_SYNC_AUROHUB_SOURCE_SHA || "",
   };
 
   const flags = [
@@ -677,7 +677,7 @@ function writeSyncMetadata(targetRoot, args, sources) {
     repository: args.sourceRepo || "",
     sha: args.sourceSha || "",
     sources: {
-      aurotrone: {
+      max: {
         repository: args.sourceRepo || "",
         sha: args.sourceSha || "",
       },
@@ -689,7 +689,7 @@ function writeSyncMetadata(targetRoot, args, sources) {
     },
     syncedAt: new Date().toISOString(),
   };
-  writeJson(path.join(targetRoot, ".aurotrone-sync", "source.json"), metadata);
+  writeJson(path.join(targetRoot, ".max-sync", "source.json"), metadata);
 }
 
 function sourceSlugifyVersion() {

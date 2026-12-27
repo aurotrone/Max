@@ -57,10 +57,10 @@ const tmpdir = path.join(path.dirname(output), "tmp");
 await mkdir(tmpdir, { recursive: true });
 process.env.TMPDIR = tmpdir;
 await activateBenchmarkBaseline(values["owner-dir"]);
-const [{ withAurotroneTestState }, agent, entries, reads, owner, worker, diagnostics] =
+const [{ withMaxTestState }, agent, entries, reads, owner, worker, diagnostics] =
   await Promise.all([
-    import("../../src/test-utils/aurotrone-test-state.ts"),
-    import("../../src/state/aurotrone-agent-db.ts"),
+    import("../../src/test-utils/max-test-state.ts"),
+    import("../../src/state/max-agent-db.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-replacement-read.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-replacement-state.ts"),
@@ -70,8 +70,8 @@ const [{ withAurotroneTestState }, agent, entries, reads, owner, worker, diagnos
 const inspector = new Session();
 inspector.connect();
 try {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = agent.openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = agent.openMaxAgentDatabase({ agentId: "main", env });
     const options = { agentId: "main", path: database.path, env };
     const key = (index: number) => `agent:main:synthetic-write-${index}`;
     const initial = (index: number): InternalSessionEntry => ({
@@ -108,7 +108,7 @@ try {
             )
           : { synthetic: { payload: "Synthetic plugin state. ".repeat(32) } },
     });
-    agent.runAurotroneAgentWriteTransaction((current) => {
+    agent.runMaxAgentWriteTransaction((current) => {
       for (let index = 0; index < sessions; index++) {
         entries.writeSessionEntry(current, key(index), initial(index));
       }
@@ -181,7 +181,7 @@ try {
         );
         return;
       }
-      const result = agent.runAurotroneAgentWriteTransaction(
+      const result = agent.runMaxAgentWriteTransaction(
         (current) => owner.commitSessionEntryReplacementsInDatabase(current, input, () => {}),
         options,
       );
@@ -239,8 +239,8 @@ try {
       const { profile } = await inspector.post("Profiler.stop");
       await writeFile(`${output}.cpuprofile`, JSON.stringify(profile));
     }
-    await agent.closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
-    const reopened = agent.openAurotroneAgentDatabase(options);
+    await agent.closeMaxAgentDatabaseByPathAsync(database.path, "main");
+    const reopened = agent.openMaxAgentDatabase(options);
     const digest = createHash("sha256");
     for (let index = 0; index < sessions; index++) {
       const entry = entries.readExactSessionEntryRow(reopened, key(index))?.entry;
@@ -281,7 +281,7 @@ try {
 }
 
 async function measureMetadata(
-  database: ReturnType<typeof agent.openAurotroneAgentDatabase>,
+  database: ReturnType<typeof agent.openMaxAgentDatabase>,
   options: { agentId: string; path: string; env: NodeJS.ProcessEnv },
   key: (index: number) => string,
   initial: (index: number) => InternalSessionEntry,
@@ -290,7 +290,7 @@ async function measureMetadata(
     await Promise.all([
       import("../../src/config/sessions/session-accessor.sqlite-replacement-projection.ts"),
       import("../../src/gateway/sessions-patch.ts"),
-      import("../../src/state/aurotrone-agent-write-admission.ts"),
+      import("../../src/state/max-agent-write-admission.ts"),
     ]);
   const holdMs = Number(values["hold-ms"]);
   assert(Number.isFinite(holdMs) && holdMs >= 0);
@@ -389,14 +389,14 @@ async function measureMetadata(
       const held = new Promise<void>((resolve) => {
         entered = resolve;
       });
-      const writer = admission.runAurotroneAgentWriteAdmission(options, async () => {
+      const writer = admission.runMaxAgentWriteAdmission(options, async () => {
         entered();
         if (holdMs) {
           await new Promise<void>((resolve) => {
             setTimeout(resolve, holdMs);
           });
         }
-        agent.runAurotroneAgentWriteTransaction((current) => {
+        agent.runMaxAgentWriteTransaction((current) => {
           const sessionKey = key(sessions - 1);
           const row = entries.readExactSessionEntryRow(current, sessionKey);
           assert(row);

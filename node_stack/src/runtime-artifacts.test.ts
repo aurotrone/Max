@@ -30,9 +30,9 @@ describe("offline installed runtime artifacts", () => {
       name: "@example/fixture",
       version: "1.2.3",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     });
-    await write(root, "extensions/fixture/aurotrone.plugin.json", {
+    await write(root, "extensions/fixture/max.plugin.json", {
       id: "fixture",
       configSchema: { type: "object", properties: {} },
     });
@@ -67,7 +67,7 @@ describe("offline installed runtime artifacts", () => {
     await write(foreign, "package.json", {
       name: "@example/foreign",
       version: "1.2.3",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
     await write(foreign, "index.js", 'throw new Error("External runtime must not be loaded");');
     const selection = await qualifyWorkerRuntimePlugins({
@@ -106,7 +106,7 @@ describe("offline installed runtime artifacts", () => {
       ...installed.options,
       outputDirectory: installed.outputDirectory,
     });
-    expect(artifacts.schema).toBe("aurotrone.worker-runtime-artifacts.v1");
+    expect(artifacts.schema).toBe("max.worker-runtime-artifacts.v1");
     expect(artifacts.platform).toBe(process.platform);
     expect(artifacts.arch).toBe(process.arch);
     expect(artifacts.nodeBootstrap.buildId).toBe(buildId);
@@ -117,7 +117,7 @@ describe("offline installed runtime artifacts", () => {
       createHash("sha256").update(inventory).digest("hex"),
     );
     const executed = await promisify(execFile)(process.execPath, [
-      path.join(unpacked, "aurotrone.mjs"),
+      path.join(unpacked, "max.mjs"),
     ]);
     expect(executed.stdout.trim()).toBe("local-ai:cloud-ready");
     expect(artifacts.nodeBootstrap.enabledPluginIds).toEqual(["remote-runtime"]);
@@ -125,7 +125,7 @@ describe("offline installed runtime artifacts", () => {
       const bytes = await fs.readFile(archive.tarballPath);
       expect(archive.tarballBytes).toBe(bytes.length);
       expect(archive.tarballSha256).toBe(createHash("sha256").update(bytes).digest("hex"));
-      expect(archive.aurotroneVersion).toBe(VERSION);
+      expect(archive.maxVersion).toBe(VERSION);
       expect(path.relative(installed.outputDirectory, archive.tarballPath)).not.toMatch(/^\.\./u);
     }
     expect(workerBundleArchiveRelativePath(artifacts.workerBundle.tarballSha256)).toBe(
@@ -175,7 +175,7 @@ describe("offline installed runtime artifacts", () => {
     await expect(fs.stat(installed.outputDirectory)).rejects.toMatchObject({ code: "ENOENT" });
     expect(
       JSON.parse(await fs.readFile(path.join(installed.packageRoot, "package.json"), "utf8")).name,
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("refuses output inside the immutable package or over an existing directory", async () => {

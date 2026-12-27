@@ -1,15 +1,15 @@
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   oversizedJsonResponse,
   requireFirstPostJsonRecordRequest as requireFirstPostJsonRequest,
   streamedJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import type { VideoGenerationRequest } from "max/plugin-sdk/video-generation";
 import { afterEach, expect, it, vi } from "vitest";
 import { testVideoGenerationDeadlines } from "../test-support/video-generation-deadline.test-support.js";
 import plugin from "./index.js";

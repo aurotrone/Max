@@ -1,7 +1,7 @@
 name: Docs Mirror Freshness
 
 # Freshness alarm for the docs publish pipeline: docs-sync-publish.yml mirrors
-# docs into aurotrone/docs, but a broken sync leaves the mirror silently stale.
+# docs into max/docs, but a broken sync leaves the mirror silently stale.
 # This check fails (notifying the workflow actor) when the mirror trails a
 # docs-touching main commit by more than the grace window, after dispatching
 # one recovery sync.
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   check-mirror-freshness:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source repo

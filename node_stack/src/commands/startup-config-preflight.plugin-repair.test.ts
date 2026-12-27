@@ -9,9 +9,9 @@ import {
 import { createConfigIO } from "../config/io.factory.js";
 import { ExitError } from "../runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   trackDoctorPreflightCache,
@@ -23,22 +23,22 @@ const inPreflightHome = useDoctorConfigPreflightHome();
 
 it("admits a plugin config repair after core-valid selection and still refuses authored drift", async () => {
   await inPreflightHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const stateDir = path.join(home, ".max");
+    const configPath = path.join(stateDir, "max.json");
     const bundledRoot = path.join(home, "bundled");
     const pluginRoot = path.join(bundledRoot, "memory-wiki");
     await fs.mkdir(pluginRoot, { recursive: true });
     await fs.mkdir(stateDir, { recursive: true });
     const manifest = JSON.parse(
-      await fs.readFile("extensions/memory-wiki/aurotrone.plugin.json", "utf8"),
+      await fs.readFile("extensions/memory-wiki/max.plugin.json", "utf8"),
     );
     await fs.writeFile(
       path.join(pluginRoot, "package.json"),
-      JSON.stringify({ type: "module", aurotrone: { extensions: ["./index.js"] } }),
+      JSON.stringify({ type: "module", max: { extensions: ["./index.js"] } }),
     );
     await fs.writeFile(path.join(pluginRoot, "index.js"), "export default {};\n");
     await fs.writeFile(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify({
         id: manifest.id,
         configSchema: manifest.configSchema,
@@ -49,12 +49,12 @@ it("admits a plugin config repair after core-valid selection and still refuses a
     await fs.writeFile(path.join(pluginRoot, "doctor-contract-api.js"), contract);
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_PLUGIN_CATALOG_PATHS: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_HOME: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_PLUGIN_CATALOG_PATHS: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
       async () => {
         const config = {
@@ -69,8 +69,8 @@ it("admits a plugin config repair after core-valid selection and still refuses a
           },
         };
         await fs.writeFile(configPath, JSON.stringify(config));
-        openAurotroneStateDatabase();
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase();
+        await closeMaxStateDatabaseAsync();
         const selected = await createConfigIO({
           observe: false,
           pluginValidation: "core-only",

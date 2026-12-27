@@ -1,19 +1,19 @@
-# Aurotrone BytePlus Provider
+# Max BytePlus Provider
 
-Official Aurotrone provider plugin for BytePlus model inference and Seedance
+Official Max provider plugin for BytePlus model inference and Seedance
 video generation.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/byteplus-provider
-aurotrone gateway restart
+max plugins install @max/byteplus-provider
+max gateway restart
 ```
 
 Set `BYTEPLUS_API_KEY`, then select a `byteplus/*` or `byteplus-plan/*` model.
 
-See <https://docs.aurotrone.ai/concepts/model-providers#byteplus-international>
-for model setup and <https://docs.aurotrone.ai/tools/video-generation> for
+See <https://docs.max.ai/concepts/model-providers#byteplus-international>
+for model setup and <https://docs.max.ai/tools/video-generation> for
 Seedance video generation.
 
 Video task submission and polling use headers and proxy settings from

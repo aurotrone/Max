@@ -3,8 +3,8 @@ import { chmod, mkdir } from "node:fs/promises";
 import path from "node:path";
 import {
   assertMatrixQaPrivatePathMode,
-  createMatrixQaAurotroneCliRuntime,
-  runMatrixQaAurotroneCli,
+  createMatrixQaMaxCliRuntime,
+  runMatrixQaMaxCli,
 } from "./scenario-runtime-cli.js";
 import { buildMatrixQaCliE2eeAccountConfig } from "./scenario-runtime-e2ee-cli-config.js";
 import { buildMatrixQaEmptyMatrixCliConfig } from "./scenario-runtime-e2ee-cli-shared.js";
@@ -39,7 +39,7 @@ export async function createMatrixQaCliE2eeSetupRuntime(params: {
   context: MatrixQaScenarioContext;
   initialConfig?: Record<string, unknown>;
 }) {
-  const runtime = await createMatrixQaAurotroneCliRuntime({
+  const runtime = await createMatrixQaMaxCliRuntime({
     artifactLabel: params.artifactLabel,
     initialConfig: params.initialConfig ?? buildMatrixQaEmptyMatrixCliConfig(),
     kind: "e2ee-setup",
@@ -74,10 +74,10 @@ export async function createMatrixQaCliGatewayRuntime(context: MatrixQaScenarioC
     ...requireMatrixQaCliRuntimeEnv(context),
     FORCE_COLOR: "0",
     NO_COLOR: "1",
-    AUROTRONE_NO_AUTO_UPDATE: "1",
+    MAX_NO_AUTO_UPDATE: "1",
   };
   const run = async (args: string[], timeoutMs = context.timeoutMs) =>
-    await runMatrixQaAurotroneCli({
+    await runMatrixQaMaxCli({
       args,
       env,
       timeoutMs,

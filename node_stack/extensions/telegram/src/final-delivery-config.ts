@@ -1,13 +1,13 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import { resolveTelegramAccount, resolveTelegramAccountConfig } from "./accounts.js";
 
 export function prepareTelegramFinalDeliveryConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   admittedToken: string,
-): AurotroneConfig {
+): MaxConfig {
   const token = admittedToken.trim();
   const account = resolveTelegramAccount({ cfg, accountId });
   if (

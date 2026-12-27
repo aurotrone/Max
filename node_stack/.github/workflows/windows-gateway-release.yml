@@ -23,7 +23,7 @@ concurrency:
 jobs:
   request:
     name: Request signed Gateway release and Store handoff
-    if: github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main'
+    if: github.repository == 'max/Max' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -46,10 +46,10 @@ jobs:
         with:
           app-id: "2729701"
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
-          owner: aurotrone
+          owner: max
           repositories: |
-            aurotrone
-            aurotrone-windows-packaging
+            max
+            max-windows-packaging
           permission-actions: write
           permission-contents: read
       - name: Request publication of the exact published Gateway source

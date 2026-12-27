@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as logger from "../../logger.js";
 import { buildPluginToolMetadataKey, setPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
@@ -19,7 +19,7 @@ import { runWithAgentRingZeroTools } from "../agent-tools.ring-zero-context.js";
 import { markCodeModeControlTool } from "../code-mode-control-tools.js";
 import { runUntilCompleted } from "../code-mode.test-support.js";
 import { applyEmbeddedAttemptToolsAllow } from "../embedded-agent-runner/run/attempt-tool-construction-plan.js";
-import { prepareAurotroneModelProfiles } from "../model-profile.js";
+import { prepareMaxModelProfiles } from "../model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "../model-profiles/base.generated.js";
 import * as builtInModelProfiles from "../model-profiles/built-in.js";
 import { createParticipationTestAuthority } from "../participation-ceiling.test-support.js";
@@ -56,7 +56,7 @@ function configuredRuntime(params: Omit<RuntimeOptions, "modelToolsEnabled">) {
 const tools = (names: string[]) => names.map(createStubTool);
 
 function createRuntime(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Omit<RuntimeOptions, "config" | "modelToolsEnabled"> = {},
 ) {
   return configuredRuntime({
@@ -114,9 +114,9 @@ it("certifies plugin reads only from the concrete direct or dispatchable binding
   const dispatcher = createStubTool("dispatch_action");
   const catalog = [
     {
-      id: "aurotrone:fixture:read_claim",
+      id: "max:fixture:read_claim",
       name: tool.name,
-      source: "aurotrone" as const,
+      source: "max" as const,
       sourceName: "fixture",
       description: tool.description,
       tool,
@@ -242,7 +242,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
     (mode) => {
       const codeMode = mode === "code-mode";
       const warn = vi.spyOn(logger, "logWarn").mockImplementation(() => {});
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: {
           codeMode,
           toolSearch: mode === "tool-search" ? { enabled: true, mode: "tools" } : false,
@@ -286,7 +286,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   it.each(["tools", "directory"] as const)(
     "preserves selectors across shared harness and worker %s projections",
     (mode) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: {
           codeMode: false,
           toolSearch: {
@@ -332,7 +332,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   );
 
   function directoryProfileFixture() {
-    return prepareAurotroneModelProfiles(
+    return prepareMaxModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -340,10 +340,10 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
           {
             apiVersion: "agentprofiles.io/v2",
             kind: "AgentProfile",
-            metadata: { namespace: "aurotrone", name: "fixture" },
-            extends: "aurotrone/base",
+            metadata: { namespace: "max", name: "fixture" },
+            extends: "max/base",
             spec: {
-              "aurotrone.ai": {
+              "max.ai": {
                 schemaVersion: 1,
                 embedded: {
                   chat: {
@@ -358,9 +358,9 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
             },
           },
         ],
-        bindings: [{ profileId: "aurotrone/fixture", selector: { canonicalModelId: "fixture" } }],
+        bindings: [{ profileId: "max/fixture", selector: { canonicalModelId: "fixture" } }],
       },
-      { fallbackProfileId: "aurotrone/base", baseProfileIds: ["aurotrone/base"] },
+      { fallbackProfileId: "max/base", baseProfileIds: ["max/base"] },
     );
   }
 
@@ -592,10 +592,10 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   ] as const)(
     "preserves the local %s projection after transporting prepared facts",
     async (_mode, codeMode, preferred, search, expected) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: { codeMode, toolSearch: search },
         agents:
-          codeMode === undefined ? { defaults: { modelProfile: "aurotrone/base" } } : undefined,
+          codeMode === undefined ? { defaults: { modelProfile: "max/base" } } : undefined,
       };
       const model = { compat: { codeMode: preferred ? "preferred" : "capable" } };
       const params = { config, model, modelProvider: "test", modelId: "model" };
@@ -641,7 +641,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
       expect(presentation.toolSearch.enabled).toBe(search && !presentation.codeMode.enabled);
       if (presentation.codeMode.enabled || search) {
         expect(worker.toolSearchCatalogRef?.current?.entries.map((entry) => entry.id)).toEqual([
-          "aurotrone:fixture:fixture_read",
+          "max:fixture:fixture_read",
         ]);
         expect(workerSurface.promptToolPolicy.apply().callableToolNames).toContain("fixture_read");
       }
@@ -727,7 +727,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
         return { content: [{ type: "text" as const, text: "BROWSER_RESULT" }], details: {} };
       },
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { experimental: { localModelLean: false } } },
     };
     const runtime = configuredRuntime({
@@ -799,26 +799,26 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   });
 
   it("suppresses catalog controls for a host-scoped ring-zero run", () => {
-    const aurotrone = { ...createStubTool("aurotrone"), catalogMode: "direct-only" as const };
+    const max = { ...createStubTool("max"), catalogMode: "direct-only" as const };
 
-    runWithAgentRingZeroTools([aurotrone], () => {
+    runWithAgentRingZeroTools([max], () => {
       const runtime = configuredRuntime({
         config: { tools: { toolSearch: true } },
         executeTool: async () => ({ content: [], details: {} }),
-        runtimeToolAllowlist: ["aurotrone"],
-        toolsAllow: ["aurotrone"],
+        runtimeToolAllowlist: ["max"],
+        toolsAllow: ["max"],
       });
 
       expect(runtime.codeModeControlsEnabled).toBe(false);
       expect(runtime.toolSearchControlsEnabled).toBe(false);
       expect(runtime.includeToolSearchControls).toBe(false);
-      expect(runtime.runtimeToolAllowlist).toEqual(["aurotrone"]);
-      expect(runtime.compactTools([aurotrone]).tools).toEqual([aurotrone]);
+      expect(runtime.runtimeToolAllowlist).toEqual(["max"]);
+      expect(runtime.compactTools([max]).tools).toEqual([max]);
     });
   });
 
   it("filters raw SDK tools but does not refilter prepared constructor output", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { experimental: { localModelLean: true } } },
       tools: { alsoAllow: ["image_generate"], toolSearch: { enabled: false } },
     };
@@ -839,7 +839,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   )(
     "preserves lean=$lean filtering and names-only worker directories via $scope",
     ({ lean, scope }) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: { experimental: { localModelLean: !lean } },
           entries: { main: {}, scoped: { experimental: { localModelLean: lean } } },

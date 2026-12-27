@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page, Locator } from "playwright";
 import { assert, expect, it } from "vitest";
 import { renderFormatErrorCopy } from "../../../src/agents/failover/assistant-request-failure-copy.js";
@@ -82,8 +82,8 @@ suite.define(() => {
               customType: "run-failed-before-reply",
               content: summary,
               timestamp: 1,
-              __aurotrone: { id: "key-rejection", seq: 1, runId },
-              aurotroneRunError: { runId, summary, cause: { provider, code: "api_key_rejected" } },
+              __max: { id: "key-rejection", seq: 1, runId },
+              maxRunError: { runId, summary, cause: { provider, code: "api_key_rejected" } },
             },
           ],
         });
@@ -111,7 +111,7 @@ suite.define(() => {
         if (canRead) {
           await openModels.waitFor({ timeout: 3_000 });
         }
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.screenshot({
             path: path.join(
               suite.artifactDir,
@@ -127,8 +127,8 @@ suite.define(() => {
           const rows = page.locator(".provider-row[data-provider-id]");
           await rows.locator("#provider-detail-openai").waitFor({ state: "attached" });
           await expect.poll(() => rows.count()).toBe(1);
-          expect(await page.locator("aurotrone-modal-dialog[open]").count()).toBe(0);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          expect(await page.locator("max-modal-dialog[open]").count()).toBe(0);
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: path.join(suite.artifactDir, "models-read-destination.png"),
               animations: "disabled",
@@ -162,7 +162,7 @@ suite.define(() => {
       content,
       display: true,
       details: { runId },
-      __aurotrone: { id: "failure", seq: 2, runId },
+      __max: { id: "failure", seq: 2, runId },
       timestamp: 2,
     });
     assert(receipt);
@@ -174,7 +174,7 @@ suite.define(() => {
             role: "user",
             content: "Check the model configuration.",
             timestamp: 1,
-            __aurotrone: { id: "input", seq: 1, runId },
+            __max: { id: "input", seq: 1, runId },
           },
           receipt,
         ],
@@ -318,7 +318,7 @@ suite.define(() => {
   it("keeps startup failure guidance visible without inventing recovery activity", async () => {
     await suite.withPage(diagnosticContext, async ({ page }) => {
       const runId = "workspace-startup-failure";
-      const summary = "The request was interrupted because Aurotrone storage is busy.";
+      const summary = "The request was interrupted because Max storage is busy.";
       await installMockGateway(page, {
         sessionKey,
         historyMessages: [
@@ -326,7 +326,7 @@ suite.define(() => {
             role: "user",
             content: "Help me plan today's work.",
             timestamp: 1,
-            __aurotrone: { id: "startup-user", seq: 1, runId },
+            __max: { id: "startup-user", seq: 1, runId },
           },
           {
             role: "custom",
@@ -334,12 +334,12 @@ suite.define(() => {
             content: "Your request couldn't be completed.",
             display: true,
             timestamp: 2,
-            aurotroneRunError: {
+            maxRunError: {
               runId,
               summary: "Your request couldn't be completed.",
               desktopSummary: summary,
             },
-            __aurotrone: { id: "startup-failure", seq: 2, runId },
+            __max: { id: "startup-failure", seq: 2, runId },
           },
         ],
       });
@@ -384,14 +384,14 @@ suite.define(() => {
               arguments: { path: "example.txt" },
             },
           ],
-          __aurotrone: { id: `call-${index}`, seq: 2 + index * 2 },
+          __max: { id: `call-${index}`, seq: 2 + index * 2 },
         },
         {
           role: "toolResult",
           toolName: "read",
           toolCallId: `read-${index}`,
           content: "Synthetic file contents",
-          __aurotrone: { id: `result-${index}`, seq: 3 + index * 2 },
+          __max: { id: `result-${index}`, seq: 3 + index * 2 },
         },
       ]).flat();
       const gateway = await installMockGateway(page, {
@@ -414,7 +414,7 @@ suite.define(() => {
               {
                 role: "user",
                 content: "Please prototype grouped commands.",
-                __aurotrone: { id: "first", seq: 1 },
+                __max: { id: "first", seq: 1 },
               },
             ],
           },
@@ -432,7 +432,7 @@ suite.define(() => {
       await archived.waitFor();
       const activityRow = page.locator(".chat-tool-row, .chat-activity-group__summary").first();
       await activityRow.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const directory = createControlUiE2eArtifactDir("archived-child");
         const frame = await takeControlUiScreenshotFrame(
           page,
@@ -455,7 +455,7 @@ suite.define(() => {
   it("keeps a rejected session-change message and full redacted recovery text without disclosure", async () => {
     await suite.withPage(diagnosticContext, async ({ page }) => {
       const prompt = "Continue reviewing the example project";
-      const skillPath = "/home/operator/.aurotrone/projects/example/.agents/skills/review";
+      const skillPath = "/home/operator/.max/projects/example/.agents/skills/review";
       const diagnostic = `DispatchSessionRefreshRequiredError: Session "${sessionKey}" changed while starting work. Retry.\nroot="${skillPath}" | INVALID_BUNDLE.\npassword=synthetic-password`;
       const recovery =
         "Your message didn't run because the conversation changed. Refresh the conversation, then send it again.";
@@ -468,7 +468,7 @@ suite.define(() => {
         {
           role: "user",
           content: prompt,
-          __aurotrone: {
+          __max: {
             id: "rejected-input",
             seq: 1,
             idempotencyKey: `${runId}:user`,

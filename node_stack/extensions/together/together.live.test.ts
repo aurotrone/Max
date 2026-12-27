@@ -1,12 +1,12 @@
-import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
-import { extractNonEmptyAssistantText as extractAssistantText } from "aurotrone/plugin-sdk/test-live";
+import { completeSimple, type Model } from "max/plugin-sdk/llm";
+import { isTruthyEnvValue } from "max/plugin-sdk/runtime-env";
+import { extractNonEmptyAssistantText as extractAssistantText } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { makeUserMessage } from "../test-support/message-fixtures.test-support.js";
 import { TOGETHER_BASE_URL, TOGETHER_MODEL_CATALOG } from "./models.js";
 
 const TOGETHER_KEY = process.env.TOGETHER_API_KEY ?? "";
-const LIVE = ["LIVE", "AUROTRONE_LIVE_TEST", "TOGETHER_LIVE_TEST"].some((name) =>
+const LIVE = ["LIVE", "MAX_LIVE_TEST", "TOGETHER_LIVE_TEST"].some((name) =>
   isTruthyEnvValue(process.env[name]),
 );
 const TOGETHER_LIVE_TIMEOUT_MS = 45_000;

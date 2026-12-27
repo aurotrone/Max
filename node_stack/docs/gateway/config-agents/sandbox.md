@@ -25,10 +25,10 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         dangerous_network_mode: false,
         scope: "agent", // session | agent (default) | shared
         workspaceAccess: "none", // none (default) | ro | rw
-        workspaceRoot: "~/.aurotrone/sandboxes",
+        workspaceRoot: "~/.max/sandboxes",
         docker: {
-          image: "aurotrone-sandbox:trixie-slim",
-          containerPrefix: "aurotrone-sbx-",
+          image: "max-sandbox:trixie-slim",
+          containerPrefix: "max-sbx-",
           workdir: "/workspace",
           readOnlyRoot: true,
           tmpfs: ["/tmp", "/var/tmp", "/run"],
@@ -47,7 +47,7 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
             nproc: 256,
           },
           seccompProfile: "/path/to/seccomp.json",
-          apparmorProfile: "aurotrone-sandbox",
+          apparmorProfile: "max-sandbox",
           dns: ["1.1.1.1", "8.8.8.8"],
           extraHosts: ["internal.service:10.0.0.5"],
           binds: ["/home/user/source:/source:rw"],
@@ -55,7 +55,7 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         ssh: {
           target: "user@gateway-host:22",
           command: "ssh",
-          workspaceRoot: "/tmp/aurotrone-sandboxes",
+          workspaceRoot: "/tmp/max-sandboxes",
           strictHostKeyChecking: true,
           updateHostKeys: true,
           identityFile: "~/.ssh/id_ed25519",
@@ -68,8 +68,8 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         },
         browser: {
           enabled: false,
-          image: "aurotrone-sandbox-browser:trixie-slim",
-          network: "aurotrone-sandbox-browser",
+          image: "max-sandbox-browser:trixie-slim",
+          network: "max-sandbox-browser",
           cdpPort: 9222,
           cdpSourceRange: "172.21.0.1/32",
           vncPort: 5900,
@@ -110,7 +110,7 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
 }
 ```
 
-Defaults shown above (`off`/`docker`/`agent`/`none`/`trixie-slim` image/`none` network/etc.) are the actual Aurotrone defaults, not just illustrative values.
+Defaults shown above (`off`/`docker`/`agent`/`none`/`trixie-slim` image/`none` network/etc.) are the actual Max defaults, not just illustrative values.
 
 Sandbox pruning runs as background housekeeping after runtime preparation, at most once every five minutes. The housekeeping loop continues between turns, so idle and age limits still take effect after a turn releases its runtime. Runtimes and browser containers held by an active turn or managed workspace preparation are retained even when their idle or age limit has expired. A new start waits for cleanup only when that cleanup already owns the same runtime scope or workspace.
 
@@ -133,9 +133,9 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
 
 - `target`: SSH target in `user@host[:port]` form
 - `command`: SSH client command (default: `ssh`)
-- `workspaceRoot`: absolute remote root used for per-scope workspaces (default: `/tmp/aurotrone-sandboxes`)
+- `workspaceRoot`: absolute remote root used for per-scope workspaces (default: `/tmp/max-sandboxes`)
 - `identityFile` / `certificateFile` / `knownHostsFile`: existing local files passed to OpenSSH
-- `identityData` / `certificateData` / `knownHostsData`: inline contents or SecretRefs that Aurotrone materializes into temp files at runtime
+- `identityData` / `certificateData` / `knownHostsData`: inline contents or SecretRefs that Max materializes into temp files at runtime
 - `strictHostKeyChecking` / `updateHostKeys`: OpenSSH host-key policy knobs (both default `true`)
 
 **SSH auth precedence:**
@@ -155,7 +155,7 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
 
 **Workspace access:**
 
-- `none`: per-scope sandbox workspace under `~/.aurotrone/sandboxes` (default)
+- `none`: per-scope sandbox workspace under `~/.max/sandboxes` (default)
 - `ro`: sandbox workspace at `/workspace`, agent workspace mounted read-only at `/agent`
 - `rw`: agent workspace mounted read/write at `/workspace`
 
@@ -176,13 +176,13 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
         config: {
           mode: "mirror", // mirror (default) | remote
           command: "openshell",
-          from: "aurotrone",
+          from: "max",
           remoteWorkspaceDir: "/sandbox",
           remoteAgentWorkspaceDir: "/agent",
           gateway: "lab", // optional
           gatewayEndpoint: "https://lab.example", // optional
           workspace: "research", // optional existing OpenShell workspace
-          policy: "/etc/aurotrone/openshell-policy.yaml", // optional host-side YAML file
+          policy: "/etc/max/openshell-policy.yaml", // optional host-side YAML file
           providers: ["openai"], // optional
           gpu: false,
           autoProviders: true,
@@ -199,16 +199,16 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
 - `mirror`: seed remote from local before exec, sync back after exec; local workspace stays the source of truth
 - `remote`: seed remote once when the sandbox is created, then use the remote workspace as the source of truth
 
-In `remote` mode, host-local edits made outside Aurotrone are not synced into the sandbox automatically after the seed step.
+In `remote` mode, host-local edits made outside Max are not synced into the sandbox automatically after the seed step.
 Transport is SSH into the OpenShell sandbox, but the plugin owns sandbox lifecycle and optional mirror sync.
-`workspace` selects an existing OpenShell control-plane workspace for the whole plugin; it is separate from the agent's filesystem workspace. `policy` must point to a YAML file readable by the Aurotrone Gateway, not a named policy ID. See [OpenShell](/gateway/openshell) for setup, prerequisites, and troubleshooting.
+`workspace` selects an existing OpenShell control-plane workspace for the whole plugin; it is separate from the agent's filesystem workspace. `policy` must point to a YAML file readable by the Max Gateway, not a named policy ID. See [OpenShell](/gateway/openshell) for setup, prerequisites, and troubleshooting.
 
 **`setupCommand`** runs once after container creation (via `sh -lc`). Needs network egress, writable root, root user.
 
 **Containers default to `network: "none"`** — set to `"bridge"` (or a custom bridge network) if the agent needs outbound access.
 `"host"` is blocked. `"container:<id>"` is blocked by default unless you explicitly set
 `sandbox.docker.dangerouslyAllowContainerNamespaceJoin: true` (break-glass).
-Codex app-server turns in an active Aurotrone sandbox use this same egress setting for their native code-mode network access.
+Codex app-server turns in an active Max sandbox use this same egress setting for their native code-mode network access.
 
 **Inbound attachments** are staged into `media/inbound/*` in the active workspace.
 The per-file staging limit is at least 50 MiB. Explicitly raising
@@ -218,17 +218,17 @@ copies stream from disk. SSH and remote workspace transfers still buffer each fi
 
 **`docker.binds`** mounts additional host directories; global and per-agent binds are merged.
 
-**Sandboxed browser** (`sandbox.browser.enabled`, default `false`): Chromium + CDP in a container. Does not require `browser.enabled` in `aurotrone.json`.
+**Sandboxed browser** (`sandbox.browser.enabled`, default `false`): Chromium + CDP in a container. Does not require `browser.enabled` in `max.json`.
 noVNC observer access is password-protected and brokered through a one-time, authenticated bootstrap URL. The observer URL is deliberately omitted from model-visible system prompt context.
 
 - `allowHostControl: false` (default) blocks sandboxed sessions from targeting the host browser.
-- `network` defaults to `aurotrone-sandbox-browser` (dedicated bridge network). Set to `bridge` only when you explicitly want global bridge connectivity. `"none"` is unsupported because CDP ports must be published to the host; `"host"` is blocked too. On upgrade, `aurotrone doctor --fix` disables sidecars affected by a persisted `"none"` value and restores the dedicated network without silently enabling egress.
+- `network` defaults to `max-sandbox-browser` (dedicated bridge network). Set to `bridge` only when you explicitly want global bridge connectivity. `"none"` is unsupported because CDP ports must be published to the host; `"host"` is blocked too. On upgrade, `max doctor --fix` disables sidecars affected by a persisted `"none"` value and restores the dedicated network without silently enabling egress.
 - `cdpSourceRange` optionally restricts CDP ingress at the container edge to a CIDR range (for example `172.21.0.1/32`).
 - `sandbox.browser.binds` mounts additional host directories into the sandbox browser container only. When set (including `[]`), it replaces `docker.binds` for the browser container.
 - The sandbox browser container's Chromium always launches with `--no-sandbox --disable-setuid-sandbox` (containers do not have the kernel primitives Chrome's own sandbox needs); there is no config toggle for this.
 - Launch defaults are defined in `scripts/sandbox-browser-entrypoint.sh` and tuned for container hosts:
   - `--remote-debugging-address=127.0.0.1`
-  - `--remote-debugging-port=<derived from AUROTRONE_BROWSER_CDP_PORT>`
+  - `--remote-debugging-port=<derived from MAX_BROWSER_CDP_PORT>`
   - `--user-data-dir=${HOME}/.chrome`
   - `--no-first-run`
   - `--no-default-browser-check`
@@ -242,11 +242,11 @@ noVNC observer access is password-protected and brokered through a one-time, aut
   - `--use-mock-keychain`
   - `--disable-3d-apis`, `--disable-gpu`, and `--disable-software-rasterizer` are
     enabled by default and can be disabled with
-    `AUROTRONE_BROWSER_DISABLE_GRAPHICS_FLAGS=0` if WebGL/3D usage requires it.
-  - `--disable-extensions` (default enabled); `AUROTRONE_BROWSER_DISABLE_EXTENSIONS=0`
+    `MAX_BROWSER_DISABLE_GRAPHICS_FLAGS=0` if WebGL/3D usage requires it.
+  - `--disable-extensions` (default enabled); `MAX_BROWSER_DISABLE_EXTENSIONS=0`
     re-enables extensions if your workflow depends on them.
   - `--renderer-process-limit=2` by default; change with
-    `AUROTRONE_BROWSER_RENDERER_PROCESS_LIMIT=<N>`, set `0` to use Chromium's
+    `MAX_BROWSER_RENDERER_PROCESS_LIMIT=<N>`, set `0` to use Chromium's
     default process limit.
   - `--headless=new` only when `headless` is enabled.
   - Defaults are the container image baseline; use a custom browser image with a custom

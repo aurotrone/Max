@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   authorizeConfigWriteShared,
   canBypassConfigWritePolicyShared,
@@ -14,7 +14,7 @@ import {
 export type ConfigWriteTarget = ConfigWriteTargetLike;
 
 export const authorizeConfigWrite: (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   origin?: ConfigWriteScopeLike;
   target?: ConfigWriteTarget;
   allowBypass?: boolean;

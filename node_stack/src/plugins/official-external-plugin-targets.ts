@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeLowercaseStringSet } from "../shared/normalized-string-set.js";
 import { BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES } from "./official-external-plugin-bundled-catalogs.js";
 import type { OfficialExternalPluginCatalogManifest } from "./official-external-plugin-catalog.types.js";
@@ -15,7 +15,7 @@ export function hasOfficialExternalProviderTarget(params: {
 }): boolean {
   const providerIds = normalizeLowercaseStringSet(params.providerIds);
   return BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES.some((entry) =>
-    entry.aurotrone?.providers?.some(
+    entry.max?.providers?.some(
       (provider) =>
         envHasAny(params.env, provider.envVars) ||
         [provider.id, ...(provider.aliases ?? [])].some((providerId) => {
@@ -35,7 +35,7 @@ export function hasOfficialExternalContractTarget(params: {
     return false;
   }
   return BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES.some((entry) =>
-    entry.aurotrone?.contracts?.[params.contract]?.some((providerId) => {
+    entry.max?.contracts?.[params.contract]?.some((providerId) => {
       const normalized = normalizeOptionalLowercaseString(providerId);
       return normalized ? providerIds.has(normalized) : false;
     }),
@@ -46,7 +46,7 @@ export function hasOfficialExternalWebContractEnvTarget(params: {
   env: NodeJS.ProcessEnv;
 }): boolean {
   return BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES.some((entry) => {
-    const manifest = entry.aurotrone;
+    const manifest = entry.max;
     const contractIds = normalizeLowercaseStringSet(manifest?.contracts?.webFetchProviders ?? []);
     return manifest?.webSearchProviders?.some((provider) => {
       const providerId = normalizeOptionalLowercaseString(provider.id);
@@ -58,12 +58,12 @@ export function hasOfficialExternalWebContractEnvTarget(params: {
 }
 
 export function hasOfficialExternalChannelTarget(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   const channels = isRecord(params.config.channels) ? params.config.channels : undefined;
   return BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES.some((entry) => {
-    const channel = entry.aurotrone?.channel;
+    const channel = entry.max?.channel;
     const channelId = normalizeOptionalLowercaseString(channel?.id);
     if (!channelId) {
       return false;
@@ -86,7 +86,7 @@ export function hasOfficialExternalWebSearchTarget(params: {
 }): boolean {
   const configuredId = normalizeOptionalLowercaseString(params.providerId);
   return BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES.some((entry) =>
-    entry.aurotrone?.webSearchProviders?.some((provider) => {
+    entry.max?.webSearchProviders?.some((provider) => {
       const providerId = normalizeOptionalLowercaseString(provider.id);
       return (
         (configuredId !== undefined && providerId === configuredId) ||

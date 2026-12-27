@@ -1,4 +1,4 @@
-import { ACCESS_MODE_SELECTED, AUROTRONE_TAB_GROUP_TITLE } from "./relay-core.js";
+import { ACCESS_MODE_SELECTED, MAX_TAB_GROUP_TITLE } from "./relay-core.js";
 
 export function createTabGroupRevocations({
   createdTabs,
@@ -30,7 +30,7 @@ export function createTabGroupRevocations({
       return;
     }
     reviseDiscovery();
-    if (!removed && group.title === AUROTRONE_TAB_GROUP_TITLE) {
+    if (!removed && group.title === MAX_TAB_GROUP_TITLE) {
       for (const created of createdTabs.values()) {
         if (
           !created.handedOff &&

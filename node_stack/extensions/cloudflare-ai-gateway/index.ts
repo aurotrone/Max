@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
@@ -6,14 +6,14 @@ import {
   listProfilesForProvider,
   normalizeOptionalSecretInput,
   type ProviderAuthContext,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   captureProviderApiKey,
   persistProviderApiKey,
-} from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { createAnthropicThinkingPrefillPayloadWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-auth-api-key";
+import { createAnthropicThinkingPrefillPayloadWrapper } from "max/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { buildCloudflareAiGatewayCatalogProvider } from "./catalog-provider.js";
 import { CLOUDFLARE_AI_GATEWAY_DEFAULT_MODEL_REF } from "./models.js";
 import {

@@ -1,18 +1,18 @@
 import { expect, it, vi } from "vitest";
 import * as configRuntime from "../../../config/config.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   captureRequesterSessionEntryCurrent,
   loadRequesterSessionEntry,
 } from "./subagent-announce-delivery.runtime.js";
 
 it("keeps requester identity through metadata updates but retires it on lifecycle replacement", async () => {
-  await withAurotroneTestState({ label: "requester-current" }, async () => {
+  await withMaxTestState({ label: "requester-current" }, async () => {
     const agentId = "main";
     const sessionKey = "agent:main:main";
-    const storePath = resolveAurotroneAgentSqlitePath({ agentId });
+    const storePath = resolveMaxAgentSqlitePath({ agentId });
     const scope = { agentId, sessionKey, storePath };
     const entry = (lifecycleRevision: string, updatedAt = 2) => ({
       sessionId: "requester",

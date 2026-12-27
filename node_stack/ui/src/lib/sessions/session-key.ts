@@ -1,10 +1,10 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { normalizeSessionKeyForComparison } from "@aurotrone/normalization-core/session-key-comparison";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { normalizeSessionKeyForComparison } from "@max/normalization-core/session-key-comparison";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   buildAgentMainSessionKey,
   DEFAULT_MAIN_KEY,
@@ -12,7 +12,7 @@ import {
   normalizeMainKey,
   parseAgentSessionKeyParts,
   type ParsedAgentSessionKey,
-} from "@aurotrone/session-url-contract";
+} from "@max/session-url-contract";
 import type { GatewayHelloOk } from "../../api/gateway.ts";
 
 export { buildAgentMainSessionKey, DEFAULT_MAIN_KEY };

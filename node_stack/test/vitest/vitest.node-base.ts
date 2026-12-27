@@ -32,7 +32,7 @@ const isWindows = process.platform === "win32";
 const localScheduling = resolveLocalVitestScheduling();
 
 function hasWorkerOverride(env: Record<string, string | undefined>): boolean {
-  return Boolean((env.AUROTRONE_VITEST_MAX_WORKERS ?? env.AUROTRONE_TEST_WORKERS)?.trim());
+  return Boolean((env.MAX_VITEST_MAX_WORKERS ?? env.MAX_TEST_WORKERS)?.trim());
 }
 
 export function resolveSharedVitestWorkerConfig(params: {
@@ -74,9 +74,9 @@ const workerConfig = resolveSharedVitestWorkerConfig({
   isWindows,
   localScheduling,
 });
-const dependencyModuleDirectories = ["/node_modules/", "/aurotrone-pnpm-node-modules/"];
+const dependencyModuleDirectories = ["/node_modules/", "/max-pnpm-node-modules/"];
 const dependencyExternalPatterns = [
-  /\/aurotrone-pnpm-node-modules\/(?!.*\/?vite\w*\/dist\/client\/env\.mjs$).*\.(?:cjs\.js|mjs)$/u,
+  /\/max-pnpm-node-modules\/(?!.*\/?vite\w*\/dist\/client\/env\.mjs$).*\.(?:cjs\.js|mjs)$/u,
 ];
 if (!isCI && localScheduling.throttledBySystem && shouldPrintVitestThrottle(process.env)) {
   console.error(
@@ -91,7 +91,7 @@ export const nodeVitestConfig = {
   envDir: false as const,
   plugins: [
     {
-      name: "aurotrone:node-worker-policy",
+      name: "max:node-worker-policy",
       config: {
         order: "pre" as const,
         handler: (config: ViteUserConfig) => ({

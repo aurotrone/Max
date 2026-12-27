@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ModelDecisionCapabilities } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelDecisionCapabilities } from "@max/model-catalog-core/model-catalog-types";
 import { Value } from "typebox/value";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -23,7 +23,7 @@ import { DecisionEvaluateInput, DecisionEvaluateOutput } from "./decision-tool-s
 import { createDecisionTool } from "./decision-tool.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
-const traceKey = Symbol.for("aurotrone.test.decision-tool-native");
+const traceKey = Symbol.for("max.test.decision-tool-native");
 type Trace = {
   calls: number;
   authenticated: boolean;
@@ -208,7 +208,7 @@ it("returns rich native outcomes through the core tool, registered host and real
   fs.writeFileSync(
     fixture.runtimeSource,
     [
-      'const trace=globalThis[Symbol.for("aurotrone.test.decision-tool-native")];',
+      'const trace=globalThis[Symbol.for("max.test.decision-tool-native")];',
       `module.exports={id:${JSON.stringify(id)},register(api){`,
       `api.registerDecisionProvider({id:${JSON.stringify(id)},contractVersion:2,`,
       'provider:{label:"Synthetic",auth:[],authScope:"plugin",resolveSyntheticAuth(){return {apiKey:"synthetic-private-auth",mode:"api-key",source:"fixture"};}},',

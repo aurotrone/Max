@@ -1,7 +1,7 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { safeParseJsonRecord } from "@max/normalization-core";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { hasNonEmptyString } from "@max/normalization-core/string-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import {
   listMessageReceiptSourceTargets,
   resolveMessageReceiptPrimaryId,
@@ -42,7 +42,7 @@ export function readDeliveredMessageText(result: unknown): string | undefined {
     : undefined;
 }
 
-const sentPostKey = Symbol.for("aurotrone.messageAction.sentPost");
+const sentPostKey = Symbol.for("max.messageAction.sentPost");
 
 function confirmedMessagePost(
   result: Extract<MessageActionResult, { kind: "send" | "action" }>,

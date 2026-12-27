@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { GatewayChatStreamProjection } from "../../packages/gateway-client/src/chat-stream-projection.js";
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import {
@@ -35,7 +35,7 @@ import {
 import { GATEWAY_SERVER_CAPS } from "../../packages/gateway-protocol/src/server-capabilities.js";
 import { isRetryableGatewayStartupUnavailableError } from "../../packages/gateway-protocol/src/startup-unavailable.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { assertExplicitGatewayAuthModeWhenBothConfigured } from "../gateway/auth-mode-policy.js";
 import { buildGatewayConnectionDetails } from "../gateway/call.js";
 import {
@@ -105,7 +105,7 @@ function throwGatewayAuthResolutionError(reason: string): never {
   throw new Error(
     [
       reason,
-      "Fix: set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD, pass --token/--password,",
+      "Fix: set MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD, pass --token/--password,",
       "or resolve the configured secret provider for this credential.",
     ].join("\n"),
   );
@@ -168,7 +168,7 @@ export class GatewayChatClient implements TuiBackend {
       tlsFingerprint: connection.tlsFingerprint,
       preauthHandshakeTimeoutMs: connection.preauthHandshakeTimeoutMs,
       clientName: GATEWAY_CLIENT_NAMES.TUI,
-      clientDisplayName: "aurotrone-tui",
+      clientDisplayName: "max-tui",
       clientVersion: VERSION,
       mode: GATEWAY_CLIENT_MODES.UI,
       scopes: connection.scopes ?? resolveTuiOperatorScopes(),
@@ -227,7 +227,7 @@ export class GatewayChatClient implements TuiBackend {
   }
 
   static async connectBound(
-    opts: TuiBoundGateway & { config: AurotroneConfig },
+    opts: TuiBoundGateway & { config: MaxConfig },
   ): Promise<GatewayChatClient> {
     return new GatewayChatClient(await resolveBoundGatewayConnection(opts));
   }
@@ -325,7 +325,7 @@ export class GatewayChatClient implements TuiBackend {
 
   async startFirstRunWelcome(sessionKey: string) {
     return this.requests.write({ sessionKey }, (request) =>
-      request<{ started: boolean }>("aurotrone.setup.welcome.start", { sessionKey }),
+      request<{ started: boolean }>("max.setup.welcome.start", { sessionKey }),
     );
   }
 
@@ -629,7 +629,7 @@ export class GatewayChatClient implements TuiBackend {
 }
 
 function resolveTuiEdgeAuthHeaders(
-  config: AurotroneConfig,
+  config: MaxConfig,
   targetUrl: string,
   env: NodeJS.ProcessEnv,
 ) {
@@ -642,7 +642,7 @@ function resolveTuiEdgeAuthHeaders(
 }
 
 async function resolveBoundGatewayConnection(
-  opts: TuiBoundGateway & { config: AurotroneConfig },
+  opts: TuiBoundGateway & { config: MaxConfig },
 ): Promise<ResolvedGatewayConnection> {
   const url = buildGatewayConnectionDetails({
     config: opts.config,
@@ -680,13 +680,13 @@ async function resolveGatewayConnection(
   const urlOverride = resolveGatewayUrlOverride({ gatewayUrl: opts.url, env });
   const explicitAuth = resolveExplicitGatewayAuth({ token: opts.token, password: opts.password });
   const hasExplicitGatewayTarget = Boolean(
-    urlOverride.url || env.AUROTRONE_GATEWAY_PORT?.trim() || isRemoteMode,
+    urlOverride.url || env.MAX_GATEWAY_PORT?.trim() || isRemoteMode,
   );
   const resumeMayMatchLocalTarget =
     opts.allowConfiguredAuthForExactTarget === true &&
     urlOverride.source === "cli" &&
     !isRemoteMode &&
-    !env.AUROTRONE_GATEWAY_PORT?.trim();
+    !env.MAX_GATEWAY_PORT?.trim();
   const activeLocalGatewayPort =
     !hasExplicitGatewayTarget || resumeMayMatchLocalTarget
       ? await readActiveGatewayLockPort()
@@ -716,7 +716,7 @@ async function resolveGatewayConnection(
     allowStoredOriginAuth: async (scope) =>
       Boolean((await loadStoredOriginDeviceAuth(scope))?.token),
     overrideAuthErrorHint:
-      "Fix: pass --token or --password once to request pairing, approve it in that gateway's Control UI (Settings -> Devices), then retry with the same credential so Aurotrone can store the device token.",
+      "Fix: pass --token or --password once to request pairing, approve it in that gateway's Control UI (Settings -> Devices), then retry with the same credential so Max can store the device token.",
     buildConnectionDetails: buildGatewayConnectionDetails,
   });
   const edgeAuthHeaders = await resolveTuiEdgeAuthHeaders(config, bootstrap.url, env);
@@ -733,8 +733,8 @@ async function resolveGatewayConnection(
       throw new Error(
         [
           "No Gateway is running on this machine.",
-          "Fix: run `aurotrone chat` to chat here without a Gateway, or start one with `aurotrone gateway`.",
-          "To use a Gateway on another machine, run `aurotrone tui <Gateway URL>` once with that Gateway's token or password, then approve the pairing request in its Control UI.",
+          "Fix: run `max chat` to chat here without a Gateway, or start one with `max gateway`.",
+          "To use a Gateway on another machine, run `max tui <Gateway URL>` once with that Gateway's token or password, then approve the pairing request in its Control UI.",
         ].join("\n"),
       );
     }

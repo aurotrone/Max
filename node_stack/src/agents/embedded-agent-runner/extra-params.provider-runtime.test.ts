@@ -109,6 +109,6 @@ describe("extra-params: Kilocode wrapper", () => {
       { headers: { "X-KILOCODE-FEATURE": "should-be-overwritten" } },
     );
 
-    expect(headers?.["X-KILOCODE-FEATURE"]).toBe("aurotrone");
+    expect(headers?.["X-KILOCODE-FEATURE"]).toBe("max");
   });
 });

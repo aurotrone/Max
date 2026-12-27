@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   isAgentHarnessSessionKey,
   MODEL_SELECTION_LOCK_REMOVAL_MESSAGE,
 } from "../../sessions/agent-harness-session-key.js";
 import {
-  readAurotroneAgentDatabaseIdentity,
-  type AurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+  readMaxAgentDatabaseIdentity,
+  type MaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { DeleteSessionEntryLifecycleParams } from "./session-accessor.sqlite-contract.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
 import { sqliteLifecycleTargetSnapshotsEqual } from "./session-accessor.sqlite-entry-equality.js";
@@ -43,9 +43,9 @@ import { collectSessionAdmissionReferences } from "./session-history-eviction-ca
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function prepareSessionDeletionInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   planning: SessionDeletionPlanningOperation,
-  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: MaxAgentDatabaseIdentity,
 ): SessionDeletionPlanningResult {
   switch (planning.operation) {
     case "entry":
@@ -80,9 +80,9 @@ export function prepareSessionDeletionInDatabase(
 }
 
 function prepareSessionEntryDeletionInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: SessionEntryDeletionPlanInput,
-  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: MaxAgentDatabaseIdentity,
 ): SessionEntryDeletionPlanResult {
   const params = { ...input.deleteParams, expectedDatabaseIdentity };
   const { archiveDirectory, allowLockedEntryRemoval, expectedPluginOwnerId } = input;
@@ -197,9 +197,9 @@ function prepareSessionEntryDeletionInDatabase(
 }
 
 function prepareSessionHistoricalDeletionInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: SessionHistoricalDeletionPlanInput,
-  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: MaxAgentDatabaseIdentity,
 ): SessionHistoricalDeletionPlanResult {
   const validation = {
     ...input.validation,
@@ -239,9 +239,9 @@ function prepareSessionHistoricalDeletionInDatabase(
 }
 
 function prepareSessionHistoricalReclamationInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: SessionHistoricalDeletionCheckInput,
-  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: MaxAgentDatabaseIdentity,
 ): SessionHistoricalDeletionCheckResult {
   const validation = {
     ...input.validation,
@@ -263,14 +263,14 @@ function prepareSessionHistoricalReclamationInDatabase(
 }
 
 function shouldDeleteSqliteSessionEntryLifecycle(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   entry: SessionEntry | undefined,
   params: DeleteSessionEntryLifecycleParams,
   scope: SqliteSessionDeletionScope = { kind: "entry", phase: "plan" },
 ): entry is SessionEntry {
   if (
     params.expectedDatabaseIdentity !== undefined &&
-    params.expectedDatabaseIdentity !== readAurotroneAgentDatabaseIdentity(database).identity
+    params.expectedDatabaseIdentity !== readMaxAgentDatabaseIdentity(database).identity
   ) {
     return false;
   }
@@ -320,7 +320,7 @@ function shouldDeleteSqliteSessionEntryLifecycle(
 }
 
 export function readValidatedSessionDeletionTarget(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   validation: SessionDeletionValidation,
 ) {
   const snapshot = readLifecycleTargetSnapshot(database, validation.deleteParams.target);

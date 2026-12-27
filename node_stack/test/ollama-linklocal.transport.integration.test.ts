@@ -102,8 +102,8 @@ afterAll(async () => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "");
+  vi.stubEnv("MAX_PROXY_ACTIVE", "");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "");
   fixture.lookup = async () => [{ address: "169.254.1.2", family: 4 }];
   fixture.attempts = [];
   fixture.requests = [];

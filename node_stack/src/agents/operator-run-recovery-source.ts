@@ -30,7 +30,7 @@ export function captureScheduledOperatorSource(
     return undefined;
   }
   assertAdmittedRunOperatorAuthority(authority);
-  const independent = Boolean(authority.aurotroneIdPrincipal || params.independent);
+  const independent = Boolean(authority.maxIdPrincipal || params.independent);
   const unavailable = () => {
     if (independent || authority.participationCeiling) {
       throw new Error(

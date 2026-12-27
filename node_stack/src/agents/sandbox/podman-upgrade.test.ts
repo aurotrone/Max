@@ -2,15 +2,15 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
 import { readRegistryEntry, updateRegistry } from "./registry.js";
 import { buildSandboxContainerName, slugifySessionKey } from "./shared.js";
@@ -30,8 +30,8 @@ const commandResult = (stdout = "", stderr = "") => ({
   stderr: Buffer.from(stderr),
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -42,8 +42,8 @@ it.each([false, true])(
   async (machine) => {
     vi.resetModules();
     const { ensureSandboxContainer, PODMAN_SANDBOX_ENGINE } = await import("./docker.js");
-    const root = dirs.make("aurotrone-podman-upgrade-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    const root = dirs.make("max-podman-upgrade-");
+    vi.stubEnv("MAX_STATE_DIR", root);
     vi.spyOn(os, "homedir").mockReturnValue(root);
     const workspaceDir = path.join(root, "workspace");
     await fs.mkdir(workspaceDir);
@@ -59,9 +59,9 @@ it.each([false, true])(
       backend: "podman",
       scope: "session",
       workspaceAccess: "rw",
-      docker: { image: "aurotrone-sandbox:test", containerPrefix: "upgrade-" },
+      docker: { image: "max-sandbox:test", containerPrefix: "upgrade-" },
     } as const;
-    const config: AurotroneConfig = { agents: { defaults: { sandbox } } };
+    const config: MaxConfig = { agents: { defaults: { sandbox } } };
     setRuntimeConfigSnapshot(config);
     const cfg = resolveSandboxConfigForAgent(config);
     const scopeKey = "agent:main:upgrade";

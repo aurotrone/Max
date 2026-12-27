@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir, resolveUserPath } from "../infra/home-dir.js";
 import { hasSymbolicLinkInDirectoryPath } from "../infra/session-sqlite-migration-manifest.js";
@@ -15,7 +15,7 @@ import type { RecoveryCleanupArtifact } from "./update-cleanup-types.js";
 
 function isSnapshotName(name: string): boolean {
   return (
-    /^\.aurotrone\.package-backup-\d+-\d+\.databases$/u.test(name) ||
+    /^\.max\.package-backup-\d+-\d+\.databases$/u.test(name) ||
     (name.endsWith(".databases") && isGitRuntimeStagingName(name.slice(0, -".databases".length)))
   );
 }
@@ -128,7 +128,7 @@ export function collectUpdateDatabaseSnapshots(params: {
 
 export async function discardDatabaseSnapshotServerCaptures(
   directory: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<void> {
   const exports: string[] = [];
   const visit = (current: string) => {

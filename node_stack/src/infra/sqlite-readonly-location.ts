@@ -5,8 +5,8 @@ import {
   copyRootFileSync,
   sameFileContentsSync,
   sameFileIdentity,
-} from "@aurotrone/fs-safe/advanced";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+} from "@max/fs-safe/advanced";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { backupNodeSqliteDatabase } from "./sqlite-backup.js";
 import { withSqliteInspectionOperation } from "./sqlite-error-diagnostics.js";

@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
-import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
+import { readRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
+import { preflightMaxDatabaseSchemas } from "../state/max-database-preflight.js";
 import type {
-  IncompatibleAurotroneDatabase,
-  AurotroneDatabaseSchemaPreflight,
-} from "../state/aurotrone-database-preflight.types.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  IncompatibleMaxDatabase,
+  MaxDatabaseSchemaPreflight,
+} from "../state/max-database-preflight.types.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { hasErrnoCode } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
@@ -19,7 +19,7 @@ import {
 import { UpdateRecoveryRequiredError } from "./update-run-recovery-schema.js";
 
 const UPDATE_INTERRUPTED_RESTORE_DOCS_URL =
-  "https://docs.aurotrone.ai/cli/update/repair-and-recovery#interrupted-state-restore";
+  "https://docs.max.ai/cli/update/repair-and-recovery#interrupted-state-restore";
 
 export type UpdateStateVerification =
   | { status: "consistent"; detail: string }
@@ -33,7 +33,7 @@ export type UpdateStateVerification =
     };
 
 function retryRepair(formatCommand: (command: string) => string): string {
-  return `retry \`${formatCommand("aurotrone update repair")}\` once that reason is cleared.`;
+  return `retry \`${formatCommand("max update repair")}\` once that reason is cleared.`;
 }
 
 function listFindings(findings: readonly string[]): string {
@@ -90,19 +90,19 @@ function describeBehind(database: {
   foundVersion: number;
   supportedVersion: number;
 }): string {
-  return `the ${database.kind} database${database.agentId ? ` for agent ${database.agentId}` : ""} ${database.path} is at schema ${database.foundVersion}; installed Aurotrone ${VERSION} needs ${database.supportedVersion}, so its migration did not finish`;
+  return `the ${database.kind} database${database.agentId ? ` for agent ${database.agentId}` : ""} ${database.path} is at schema ${database.foundVersion}; installed Max ${VERSION} needs ${database.supportedVersion}, so its migration did not finish`;
 }
 
-function describeAhead(database: IncompatibleAurotroneDatabase): string {
+function describeAhead(database: IncompatibleMaxDatabase): string {
   const agent = database.agentId ? ` for agent ${database.agentId}` : "";
   const writer = database.writerAppVersion
-    ? ` (written by Aurotrone ${database.writerAppVersion})`
+    ? ` (written by Max ${database.writerAppVersion})`
     : "";
-  return `the ${database.kind} database${agent} ${database.path} is at schema ${database.foundVersion}${writer}, newer than ${database.supportedVersion} supported by installed Aurotrone ${VERSION}`;
+  return `the ${database.kind} database${agent} ${database.path} is at schema ${database.foundVersion}${writer}, newer than ${database.supportedVersion} supported by installed Max ${VERSION}`;
 }
 
 function classify(
-  schemas: AurotroneDatabaseSchemaPreflight,
+  schemas: MaxDatabaseSchemaPreflight,
   formatCommand: (command: string) => string,
 ): UpdateStateVerification {
   const pending = schemas.pendingMigrations ?? [];
@@ -132,7 +132,7 @@ function classify(
       status: "inconsistent",
       newerState: true,
       detail: listFindings(schemas.incompatible.map(describeAhead)),
-      nextAction: `run \`${formatCommand("aurotrone update")}\` to a version that supports it, or restore the pre-update backup.`,
+      nextAction: `run \`${formatCommand("max update")}\` to a version that supports it, or restore the pre-update backup.`,
     };
   }
   if (pending.length > 0) {
@@ -140,7 +140,7 @@ function classify(
       status: "inconsistent",
       finishable: true,
       detail: listFindings(pending.map(describeBehind)),
-      nextAction: `run \`${formatCommand("aurotrone doctor --fix")}\` to finish the migration.`,
+      nextAction: `run \`${formatCommand("max doctor --fix")}\` to finish the migration.`,
     };
   }
   if (unreadable.length > 0) {
@@ -152,7 +152,7 @@ function classify(
   }
   return {
     status: "consistent",
-    detail: `state schemas match installed Aurotrone ${VERSION} and no migration or restore is unfinished`,
+    detail: `state schemas match installed Max ${VERSION} and no migration or restore is unfinished`,
   };
 }
 
@@ -163,7 +163,7 @@ export async function verifyUpdateStateConsistency(params: {
   writersExcluded?: true;
   signal?: AbortSignal;
 }): Promise<UpdateStateVerification> {
-  const databasePath = path.resolve(resolveAurotroneStateSqlitePath(params.env));
+  const databasePath = path.resolve(resolveMaxStateSqlitePath(params.env));
   const rollbackRuns = (params.marks ?? []).filter(({ databaseRestored }) => !databaseRestored);
   const probes = (paths: readonly string[]) =>
     rollbackRuns.flatMap(({ runId }) => {
@@ -215,9 +215,9 @@ async function checkStateEvidence(
       nextAction: `keep that directory and follow ${UPDATE_INTERRUPTED_RESTORE_DOCS_URL}; no command finishes it safely.`,
     };
   }
-  let schemas: AurotroneDatabaseSchemaPreflight;
+  let schemas: MaxDatabaseSchemaPreflight;
   try {
-    schemas = await preflightAurotroneDatabaseSchemas(
+    schemas = await preflightMaxDatabaseSchemas(
       {
         env: params.env,
         verifyCurrentSchemaShape: true,
@@ -245,7 +245,7 @@ async function checkStateEvidence(
       return {
         status: "inconsistent",
         detail: `update ${error.record.runId} has unfinished state recovery`,
-        nextAction: `run \`${params.formatCommand("aurotrone update status")}\` for that recovery's next step.`,
+        nextAction: `run \`${params.formatCommand("max update status")}\` for that recovery's next step.`,
       };
     }
     params.signal?.throwIfAborted();
@@ -260,7 +260,7 @@ async function checkStateEvidence(
       status: "unverifiable",
       detail:
         "the mark records Doctor processes that may still be writing, which a state check cannot rule out",
-      nextAction: `run \`${params.formatCommand("aurotrone update repair")}\`: its Doctor waits for those writers to release the state, then this check runs again.`,
+      nextAction: `run \`${params.formatCommand("max update repair")}\`: its Doctor waits for those writers to release the state, then this check runs again.`,
       finishable: true,
     };
   }

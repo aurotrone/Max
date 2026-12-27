@@ -1,11 +1,11 @@
-import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
+import { firstDefined } from "max/plugin-sdk/allow-from";
 import {
   applyChannelMatchMeta,
   buildChannelKeyCandidates,
   type ChannelMatchSource,
-} from "aurotrone/plugin-sdk/channel-targets";
-import type { SlackChannelConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
+} from "max/plugin-sdk/channel-targets";
+import type { SlackChannelConfig } from "max/plugin-sdk/config-contracts";
+import { mergePairLoopGuardConfig } from "max/plugin-sdk/pair-loop-guard-runtime";
 import { buildSlackChannelIdCandidates, buildSlackChannelPolicyScope } from "../group-policy.js";
 import { normalizeSlackSlug, resolveSlackUserAllowListForTeam } from "./allow-list.js";
 

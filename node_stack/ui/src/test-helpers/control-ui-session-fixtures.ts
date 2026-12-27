@@ -179,7 +179,7 @@ export function createControlUiSessionFixtures(
       set(
         "agentRuntime",
         runtime === null
-          ? (model?.agentRuntime ?? { id: "aurotrone", source: "implicit" })
+          ? (model?.agentRuntime ?? { id: "max", source: "implicit" })
           : { ...selected?.agentRuntime, id: runtime, source: "session" },
       );
     }

@@ -1,11 +1,11 @@
-import { asOptionalObjectRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord as readRecord } from "@max/normalization-core/record-coerce";
 import { collectConfiguredAgentHarnessRuntimes } from "../agents/harness-runtimes.js";
 import type {
   ExplainToolAvailabilityParams,
   ToolAvailabilityReport,
 } from "../agents/tool-availability-explanation.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateEntry,
@@ -34,7 +34,7 @@ type EmbeddingProviderSetupInspectionResult =
   | undefined;
 
 type CodexSandboxProbe = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   localAgentIds?: readonly string[];
   sessionAgentIds?: readonly string[];
@@ -104,7 +104,7 @@ type BundledHealthCheckSelection = {
 type BundledHealthCheckPluginStateMode = "direct" | "deferred" | "isolated";
 
 type BundledHealthCheckParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
   runWithPluginStateSnapshot?: <T>(
@@ -242,12 +242,12 @@ export function resolveCodexHealthApi(
       return { status: "not-configured" };
     }
     return unavailable(
-      "The configured Codex plugin was not found. Install it with aurotrone plugins install @aurotrone/codex.",
+      "The configured Codex plugin was not found. Install it with max plugins install @max/codex.",
     );
   }
   if (owner.origin !== "bundled" && owner.trustedOfficialInstall !== true) {
     return unavailable(
-      "The selected Codex plugin is not a bundled or verified official installation. Run aurotrone plugins inspect codex --runtime --json to inspect its source; install the official plugin with aurotrone plugins install @aurotrone/codex.",
+      "The selected Codex plugin is not a bundled or verified official installation. Run max plugins inspect codex --runtime --json to inspect its source; install the official plugin with max plugins install @max/codex.",
     );
   }
   if (owner.doctorHealthChecks !== true) {
@@ -264,7 +264,7 @@ export function resolveCodexHealthApi(
     };
   } catch {
     return unavailable(
-      "The selected Codex plugin declares Doctor health checks but its health API could not be loaded. Run aurotrone plugins inspect codex --runtime --json for details, or aurotrone triage for repair help.",
+      "The selected Codex plugin declares Doctor health checks but its health API could not be loaded. Run max plugins inspect codex --runtime --json for details, or max triage for repair help.",
     );
   }
 }
@@ -288,7 +288,7 @@ function registerCodexHealthChecks(
   }
   if (typeof selected.api.registerCodexManagedAppServerDoctorChecks !== "function") {
     return unavailable(
-      "The selected Codex plugin's Doctor health checks are incomplete. Run aurotrone plugins inspect codex --runtime --json for details, or aurotrone triage for repair help.",
+      "The selected Codex plugin's Doctor health checks are incomplete. Run max plugins inspect codex --runtime --json for details, or max triage for repair help.",
     );
   }
   selected.api.registerCodexManagedAppServerDoctorChecks({
@@ -384,7 +384,7 @@ function registerBundledWorkerProviderHealthChecks(
   }
 }
 
-function shouldRegisterCodexManagedHealth(cfg: AurotroneConfig): boolean {
+function shouldRegisterCodexManagedHealth(cfg: MaxConfig): boolean {
   if (
     cfg.plugins?.entries?.codex?.enabled !== true &&
     !collectConfiguredAgentHarnessRuntimes(cfg).includes("codex")
@@ -397,7 +397,7 @@ function shouldRegisterCodexManagedHealth(cfg: AurotroneConfig): boolean {
   });
 }
 
-function isMemoryCoreActive(cfg: AurotroneConfig): boolean {
+function isMemoryCoreActive(cfg: MaxConfig): boolean {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const selectedMemoryPluginId =
     typeof plugins.slots.memory === "string"
@@ -417,7 +417,7 @@ function isMemoryCoreActive(cfg: AurotroneConfig): boolean {
   );
 }
 
-function shouldRegisterPluginHealth(cfg: AurotroneConfig, pluginId: string): boolean {
+function shouldRegisterPluginHealth(cfg: MaxConfig, pluginId: string): boolean {
   const entry = cfg.plugins?.entries?.[pluginId];
   if (entry?.enabled !== true) {
     return false;
@@ -428,7 +428,7 @@ function shouldRegisterPluginHealth(cfg: AurotroneConfig, pluginId: string): boo
   });
 }
 
-function shouldRegisterPolicyHealth(cfg: AurotroneConfig): boolean {
+function shouldRegisterPolicyHealth(cfg: MaxConfig): boolean {
   const entry = cfg.plugins?.entries?.policy;
   const config = readRecord(entry?.config) ?? {};
   if (entry === undefined || entry.enabled === false || config.enabled === false) {

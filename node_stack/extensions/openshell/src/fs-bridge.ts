@@ -4,19 +4,19 @@ import {
   assertNoSymlinkParents,
   isPathInside,
   root as fsRoot,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+} from "max/plugin-sdk/file-access-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
 import type {
   DirectoryEntry,
   SandboxFsBridge,
   SandboxFsStat,
   SandboxResolvedPath,
-} from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/sandbox";
 import {
   createWritableRenameTargetResolver,
   resolveReadOnlyWorkspaceSkillMounts,
-} from "aurotrone/plugin-sdk/sandbox";
-import { extractErrorCode, FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/sandbox";
+import { extractErrorCode, FsSafeError } from "max/plugin-sdk/security-runtime";
 import type { OpenShellFsBridgeContext, OpenShellMirrorBackend } from "./backend.types.js";
 import {
   isOpenShellRemotePathInside,

@@ -23,9 +23,9 @@ attachments, filenames, URLs, command output, or raw error text.
 
 | Question                                               | View                                                                                                                                                                                                                       |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Run, tool, or message activity                         | [`aurotrone audit`](/cli/audit). `--run <id>` filters activity by run correlation, not by exact execution.                                                                                                                  |
-| Identity and decisions for one execution               | `aurotrone audit --run <id> --explain` to find executions, then `aurotrone audit --execution <id> --explain`. Or use the Control UI's [Run inspector](/web/control-ui/settings#activity-tab). Identity collection is opt-in. |
-| Administrative changes                                 | **Recent changes** on Ask Aurotrone ([Change history](/cli/aurotrone#change-history)), or the `aurotrone.changes.list` RPC (`operator.admin`).                                                                                |
+| Run, tool, or message activity                         | [`max audit`](/cli/audit). `--run <id>` filters activity by run correlation, not by exact execution.                                                                                                                  |
+| Identity and decisions for one execution               | `max audit --run <id> --explain` to find executions, then `max audit --execution <id> --explain`. Or use the Control UI's [Run inspector](/web/control-ui/settings#activity-tab). Identity collection is opt-in. |
+| Administrative changes                                 | **Recent changes** on Ask Max ([Change history](/cli/max#change-history)), or the `max.changes.list` RPC (`operator.admin`).                                                                                |
 | A terminal operator approval without an execution link | [Approval history](/gateway/protocol/rpc-devices-nodes-and-approvals#approval-families)                                                                                                                                    |
 
 An empty result means only that no matching evidence was retained. Check that you are
@@ -79,7 +79,7 @@ Run identity records who or what started a run. It is off by default. Enable it 
 runs:
 
 ```bash
-aurotrone config set logging.audit.executionIdentity true
+max config set logging.audit.executionIdentity true
 ```
 
 Setting it to `false` stops new contexts at once. Retained contexts stay inspectable until
@@ -96,7 +96,7 @@ evidence. The result states the evidence for:
 - parent or child lineage when available.
 
 Query with `audit.run.inspect` or
-[`aurotrone audit --execution <id> --explain`](/cli/audit). Diagnostic states:
+[`max audit --execution <id> --explain`](/cli/audit). Diagnostic states:
 
 | State              | Meaning                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -109,7 +109,7 @@ Query with `audit.run.inspect` or
 What each source can prove:
 
 - **Control UI and Gateway clients:** a durable profile supplies a pseudonymized person invoker. A paired device never becomes a person. The [shared owner profile](/concepts/user-model) gives attribution, not a verified personal login.
-- **Channels:** a participant is recorded only when the channel plugin proves it. Aurotrone never guesses one from `SenderId`, `From`, or session keys. `boundary-verified` means verified inside Aurotrone, not checked with the remote service.
+- **Channels:** a participant is recorded only when the channel plugin proves it. Max never guesses one from `SenderId`, `From`, or session keys. `boundary-verified` means verified inside Max, not checked with the remote service.
 - **Webhooks:** `/hooks/agent` and mapped requests stay unattributed. A mapping id names only the ingress source.
 - **`sessions_spawn`, `sessions_create`, and agent-initiated `sessions_send`:** the calling agent is the invoker, and a verified human requester is recorded as `representedSubject`. This does not mean that person approved the call.
 - **Session sharing:** in member listings, `addedBy` contains only a real principal id. `addedByState: "unknown"` means the actor could not be identified.
@@ -194,7 +194,7 @@ This is not a lossless compliance archive. If you need one, use an external syst
 
 ## Storage, retention, and migration
 
-By default, audit data lives in SQLite at `state/aurotrone.sqlite` under the state
+By default, audit data lives in SQLite at `state/max.sqlite` under the state
 directory. With a PostgreSQL `state` engine (`database.families.state.engine`, or
 `database.engine` if unset), PostgreSQL stores it and that path is only a
 [local anchor](/gateway/postgresql#what-stays-local).
@@ -214,7 +214,7 @@ when collection is disabled. Just after expiry, a run can show as `unsupported`,
 
 Upgrade and downgrade:
 
-- Upgrading from the earlier run/tool-only ledger migrates the schema at startup (or with `aurotrone doctor --fix`) and keeps existing rows.
+- Upgrading from the earlier run/tool-only ledger migrates the schema at startup (or with `max doctor --fix`) and keeps existing rows.
 - The identity, progress, and decision tables are created on first use without a schema version bump. Older builds ignore them.
 - Older readers show decision receipts that contain a recorded authority subject as corrupt or unknown. Upgrading again restores access.
 - An older build can still refuse to open a database with a newer schema version.
@@ -228,7 +228,7 @@ All methods require `operator.read`:
 
 | Method                         | Use                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| [`aurotrone audit`](/cli/audit) | Filters for agent, session, run, kind, status, direction, channel, time bounds, and cursor paging. |
+| [`max audit`](/cli/audit) | Filters for agent, session, run, kind, status, direction, channel, time bounds, and cursor paging. |
 | `audit.activity.list`          | The versioned V1 activity event union.                                                             |
 | `audit.list`                   | Run and tool events for older clients.                                                             |
 | `audit.run.inspect`            | Exactly one `executionId` or `runId`.                                                              |

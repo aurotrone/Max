@@ -1,4 +1,4 @@
-import type { ThinkingLevelMap } from "@aurotrone/llm-core";
+import type { ThinkingLevelMap } from "@max/llm-core";
 import { isGoogleGemini3ProModel, isGoogleGemini4Model } from "../internal/google-model-family.js";
 
 export function googleSupportsXHighThinking(model: {

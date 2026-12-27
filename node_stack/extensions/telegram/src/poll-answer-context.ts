@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import {
   findTelegramPollRegistryEntry,
   telegramPollRegistryKey,

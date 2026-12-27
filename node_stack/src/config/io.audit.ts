@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 import {
   asOptionalObjectRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { createSqliteAuditRecordWriter } from "../infra/sqlite-audit-record-store.async.js";
 import { createSqliteAuditRecordStore } from "../infra/sqlite-audit-record-store.js";
 import { redactSecrets } from "../logging/redact.js";
@@ -305,9 +305,9 @@ export function createConfigWriteAuditRecordBase(params: {
     cwd: processSnapshot.cwd,
     argv: processSnapshot.argv,
     execArgv: processSnapshot.execArgv,
-    watchMode: params.env.AUROTRONE_WATCH_MODE === "1",
-    watchSession: normalizeNullableString(params.env.AUROTRONE_WATCH_SESSION),
-    watchCommand: normalizeNullableString(params.env.AUROTRONE_WATCH_COMMAND),
+    watchMode: params.env.MAX_WATCH_MODE === "1",
+    watchSession: normalizeNullableString(params.env.MAX_WATCH_SESSION),
+    watchCommand: normalizeNullableString(params.env.MAX_WATCH_COMMAND),
     existsBefore: params.existsBefore,
     previousHash: params.previousHash,
     nextHash: params.nextHash,

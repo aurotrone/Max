@@ -39,13 +39,13 @@ const seed: {
   historyPayloadBytes?: number;
 } = JSON.parse(readFileSync(path.join(root, "reopen-history.json"), "utf8"));
 const env = {
-  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_BENCH_WORKER_MEMORY_DIR: output,
-  ...(values["baseline-owners"] ? { AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" } : {}),
+  MAX_BENCH_WORKER_MEMORY_DIR: output,
+  ...(values["baseline-owners"] ? { MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" } : {}),
 };
 process.env = { ...env };
 await import("./transcript-worker-memory-preload.ts");
@@ -59,22 +59,22 @@ const replaced = values["hydration-owners-dir"]
   : [];
 const [
   { prepareSessionTranscriptHydration },
-  { resolveAurotroneAgentSqlitePath },
+  { resolveMaxAgentSqlitePath },
   agentDb,
   stateDb,
   lifecycle,
 ] = await Promise.all([
   import("../../src/config/sessions/session-transcript-hydration.js"),
-  import("../../src/state/aurotrone-agent-db.paths.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.paths.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/shared/global-singleton.js"),
 ]);
 assert(
   replaced.every((loaded) => loaded()),
   "Baseline hydration owners were not loaded",
 );
-const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
 const limits = values.compaction
   ? { compaction: true as const }
   : { maxBytes: integer(values["max-mib"], "--max-mib") * 1024 ** 2, maxEvents: 10_000 };
@@ -164,7 +164,7 @@ try {
   );
 } finally {
   Object.freeze = freeze;
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

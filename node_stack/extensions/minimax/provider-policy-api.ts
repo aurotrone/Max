@@ -1,10 +1,10 @@
-import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/core";
+import type { ProviderDefaultThinkingPolicyContext } from "max/plugin-sdk/core";
 import { MINIMAX_M3_DEFAULT_THINKING_LEVELS } from "./model-profiles/m3.generated.js";
 import { MINIMAX_M31_MODEL_ID, resolveMinimaxThinkingProfile } from "./thinking.js";
 
 export function resolveThinkingProfile(context: ProviderDefaultThinkingPolicyContext) {
   const m3Default =
-    context.provider === "minimax" && context.agentRuntime === "aurotrone"
+    context.provider === "minimax" && context.agentRuntime === "max"
       ? MINIMAX_M3_DEFAULT_THINKING_LEVELS.get(context.modelId)
       : undefined;
   const profile = resolveMinimaxThinkingProfile(context.modelId, m3Default);
@@ -12,7 +12,7 @@ export function resolveThinkingProfile(context: ProviderDefaultThinkingPolicyCon
   if (
     !profile ||
     context.provider !== "minimax" ||
-    context.agentRuntime !== "aurotrone" ||
+    context.agentRuntime !== "max" ||
     requestedDefaultLevel === undefined
   ) {
     return profile;

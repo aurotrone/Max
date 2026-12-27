@@ -1,8 +1,8 @@
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
-import { addTimerTimeoutGraceMs } from "aurotrone/plugin-sdk/number-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "aurotrone/plugin-sdk/realtime-voice";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
+import { addTimerTimeoutGraceMs } from "max/plugin-sdk/number-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "max/plugin-sdk/realtime-voice";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { TEAMS_MEETINGS_CLI_METADATA } from "./cli-metadata.js";
 import { TEAMS_MEETINGS_PLATFORM_ADAPTER } from "./src/transports/teams-meetings-platform-adapter.js";
 import type {
@@ -24,7 +24,7 @@ export const teamsMeetingsPlugin = MeetingPlatformAdapter.defineBrowserMeetingPl
     tab: "Teams meeting",
   },
   config: {
-    defaultRealtimeInstructions: `You are joining a private Microsoft Teams meeting as an Aurotrone voice transport. Keep spoken replies brief and natural. In agent mode, wait for Aurotrone consult results and speak them exactly. In bidi mode, answer directly and call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} for deeper reasoning, current information, or tools.`,
+    defaultRealtimeInstructions: `You are joining a private Microsoft Teams meeting as an Max voice transport. Keep spoken replies brief and natural. In agent mode, wait for Max consult results and speak them exactly. In bidi mode, answer directly and call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} for deeper reasoning, current information, or tools.`,
     resolveGatewayOperationTimeoutMs: (config) =>
       Math.max(60_000, addTimerTimeoutGraceMs(config.chrome.joinTimeoutMs, 30_000) ?? 1),
   },

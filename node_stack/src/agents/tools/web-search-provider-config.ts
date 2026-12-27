@@ -1,5 +1,5 @@
-import { asOptionalRecord, ensureRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { asOptionalRecord, ensureRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isLegacyWebSearchProviderConfigKey } from "../../config/web-search-legacy-provider-keys.js";
 
 export { resolvePluginWebSearchConfig as resolveProviderWebSearchPluginConfig } from "../../config/plugin-web-search-config.js";
@@ -60,7 +60,7 @@ export function mergeScopedSearchConfig(
 }
 
 export function setProviderWebSearchPluginConfigValue(
-  configTarget: AurotroneConfig,
+  configTarget: MaxConfig,
   pluginId: string,
   key: string,
   value: unknown,

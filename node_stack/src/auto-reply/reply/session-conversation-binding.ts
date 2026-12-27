@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   matchesConversationBindingRouteFacts,
   readConversationBindingRouteFacts,
@@ -9,7 +9,7 @@ import {
   resolveConversationBindingSelection,
 } from "../../channels/conversation-binding-route-facts.js";
 import { SessionWorkStartChangedError } from "../../config/sessions/lifecycle.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   getSessionBindingService,
   isSessionBindingError,
@@ -21,7 +21,7 @@ import type { MsgContext } from "../templating.js";
 import { resolveEffectiveResetTargetSessionKey } from "./acp-reset-target.js";
 import { resolveConversationBindingContextFromMessage } from "./conversation-binding-input.js";
 export function resolveSessionDefaultAccountId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelRaw?: string;
   accountIdRaw?: string;
   persistedLastAccountId?: string;
@@ -39,7 +39,7 @@ export function resolveSessionDefaultAccountId(params: {
 }
 
 export function resolveSessionConversationBindingContext(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   ctx: MsgContext,
 ): {
   channel: string;
@@ -58,7 +58,7 @@ export function resolveSessionConversationBindingContext(
   return conversation;
 }
 
-export async function resolveDispatchConversationBinding(cfg: AurotroneConfig, ctx: MsgContext) {
+export async function resolveDispatchConversationBinding(cfg: MaxConfig, ctx: MsgContext) {
   if (resolveCommandTurnTargetSessionKey(ctx)) {
     return null;
   }
@@ -72,7 +72,7 @@ export async function resolveDispatchConversationBinding(cfg: AurotroneConfig, c
 }
 
 export async function resolveBoundAcpSessionForCommandReset(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
   bindingContext?: ReturnType<typeof resolveSessionConversationBindingContext>;
 }): Promise<string | undefined> {
@@ -142,7 +142,7 @@ export async function assertPreparedConversationBindingRouteCurrent(
 }
 
 export async function resolveSessionConversationBinding(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
   mode: "preprocessing" | "initialization";
 }) {

@@ -48,12 +48,12 @@ read_when:
     config and preserves unrelated settings, including configured fallbacks:
 
     ```bash
-    aurotrone config set agents.defaults.model.primary "anthropic/claude-sonnet-4-6"
+    max config set agents.defaults.model.primary "anthropic/claude-sonnet-4-6"
     ```
 
     **Configuration example — do not run in a terminal.** To also configure
-    fallbacks and aliases, merge this fragment into `~/.aurotrone/aurotrone.json`
-    (or the path printed by `aurotrone config file`). Keep other `agents.defaults`
+    fallbacks and aliases, merge this fragment into `~/.max/Max.json`
+    (or the path printed by `max config file`). Keep other `agents.defaults`
     settings and existing model entries. Choose the fallback list deliberately;
     the example array replaces the existing fallback list, not appends to it:
 
@@ -113,7 +113,7 @@ read_when:
         entries: {
           main: {
             groupChat: {
-              mentionPatterns: ["@aurotrone", "aurotrone"],
+              mentionPatterns: ["@max", "max"],
             },
           },
         },
@@ -147,7 +147,7 @@ read_when:
           authInheritance: { agentId: "writer" },
         },
         entries: {
-          writer: { workspace: "~/.aurotrone/workspace" }, // inherits github, weather
+          writer: { workspace: "~/.max/workspace" }, // inherits github, weather
           docs: { skills: ["docs-search"] }, // replaces defaults
           "locked-down": { skills: [] }, // no skills
         },
@@ -238,7 +238,7 @@ read_when:
   </Accordion>
 
   <Accordion title="Enable relay-backed push for official iOS builds">
-    Relay-backed push for public App Store builds uses the hosted Aurotrone relay: `https://ios-push-relay.aurotrone.ai`.
+    Relay-backed push for public App Store builds uses the hosted Max relay: `https://ios-push-relay.max.ai`.
 
     Custom relay deployments require a deliberately separate iOS build/deployment path whose relay URL matches the gateway relay URL. If you are using a custom relay build, set this in gateway config:
 
@@ -261,7 +261,7 @@ read_when:
     CLI equivalent:
 
     ```bash
-    aurotrone config set gateway.push.apns.relay.baseUrl https://relay.example.com
+    max config set gateway.push.apns.relay.baseUrl https://relay.example.com
     ```
 
     What this does:
@@ -287,9 +287,9 @@ read_when:
 
     Compatibility note:
 
-    - `AUROTRONE_APNS_RELAY_BASE_URL` and `AUROTRONE_APNS_RELAY_TIMEOUT_MS` still work as temporary env overrides.
+    - `MAX_APNS_RELAY_BASE_URL` and `MAX_APNS_RELAY_TIMEOUT_MS` still work as temporary env overrides.
     - Custom gateway relay URLs must match the relay base URL baked into the iOS build; the public App Store release lane rejects custom iOS relay URL overrides.
-    - `AUROTRONE_APNS_RELAY_ALLOW_HTTP=true` remains a loopback-only development escape hatch; do not persist HTTP relay URLs in config.
+    - `MAX_APNS_RELAY_ALLOW_HTTP=true` remains a loopback-only development escape hatch; do not persist HTTP relay URLs in config.
 
     See [iOS App](/platforms/ios#relay-backed-push-for-official-builds) for the end-to-end flow and [Authentication and trust flow](/platforms/ios#authentication-and-trust-flow) for the relay security model.
 
@@ -302,13 +302,13 @@ read_when:
     You can also adjust an existing job from the CLI:
 
     ```bash
-    aurotrone cron list --all
-    aurotrone cron edit <job-id> --every 30m
-    aurotrone cron disable <job-id>
+    max cron list --all
+    max cron edit <job-id> --every 30m
+    max cron disable <job-id>
     ```
 
     For an existing July 2026 or newer heartbeat config, run
-    `aurotrone doctor --fix` first. Doctor transfers the settings into ordinary
+    `max doctor --fix` first. Doctor transfers the settings into ordinary
     jobs and removes the retired heartbeat blocks. Edit the jobs after that;
     deleting a job does not cause it to reappear on restart or config reload.
     Disabling a periodic job leaves event-driven follow-ups available.
@@ -362,8 +362,8 @@ read_when:
 
     Security note:
     - Treat all hook/webhook payload content as untrusted input.
-    - Use a dedicated `hooks.token`; do not reuse active Gateway auth secrets (`gateway.auth.token` / `AUROTRONE_GATEWAY_TOKEN` or `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD`).
-    - Hook auth is header-only (`Authorization: Bearer ...` or `x-aurotrone-token`); query-string tokens are rejected.
+    - Use a dedicated `hooks.token`; do not reuse active Gateway auth secrets (`gateway.auth.token` / `MAX_GATEWAY_TOKEN` or `gateway.auth.password` / `MAX_GATEWAY_PASSWORD`).
+    - Hook auth is header-only (`Authorization: Bearer ...` or `x-max-token`); query-string tokens are rejected.
     - `hooks.path` cannot be `/`; keep webhook ingress on a dedicated subpath such as `/hooks`.
     - Keep unsafe-content bypass flags disabled (`hooks.gmail.allowUnsafeExternalContent`, `hooks.mappings[].allowUnsafeExternalContent`) unless doing tightly scoped debugging.
     - If you enable `hooks.allowRequestSessionKey`, also set `hooks.allowedSessionKeyPrefixes` to bound caller-selected session keys.
@@ -386,8 +386,8 @@ read_when:
           authInheritance: { agentId: "home" },
         },
         entries: {
-          home: { workspace: "~/.aurotrone/workspace-home" },
-          work: { workspace: "~/.aurotrone/workspace-work" },
+          home: { workspace: "~/.max/workspace-home" },
+          work: { workspace: "~/.max/workspace-work" },
         },
       },
       bindings: [
@@ -407,7 +407,7 @@ read_when:
     Use `$include` to organize large configs:
 
     ```json5
-    // ~/.aurotrone/aurotrone.json
+    // ~/.max/Max.json
     {
       gateway: { port: 18789 },
       agents: { $include: "./agents.json5" },
@@ -422,13 +422,13 @@ read_when:
     - **Sibling keys**: merged after includes (override included values)
     - **Relative paths**: resolved relative to the including file
     - **Path format**: include paths must not contain null bytes and must be strictly shorter than 4096 characters before and after resolution
-    - **Aurotrone-owned writes**: when every changed key is owned by one
-      single-file include at an object-key path, Aurotrone updates the deepest
-      owning include and leaves `aurotrone.json` intact. This works for both
+    - **Max-owned writes**: when every changed key is owned by one
+      single-file include at an object-key path, Max updates the deepest
+      owning include and leaves `max.json` intact. This works for both
       top-level sections such as `plugins: { $include: "./plugins.json5" }` and
       nested object-map entries. Write-through only targets include files inside
       the top-level config directory; includes admitted through
-      `AUROTRONE_INCLUDE_ROOTS` stay read-only for Aurotrone-owned writes.
+      `MAX_INCLUDE_ROOTS` stay read-only for Max-owned writes.
     - **Control UI form saves**: the form edits the include-resolved authored
       config. Unchanged redacted credentials, including SecretRef ids, channel
       tokens, and provider headers, survive a save even when they are authored
@@ -443,7 +443,7 @@ read_when:
       array positions.
       Include targets and contents are rechecked around persistence; a concurrent
       edit to an intermediate include refuses the write or rolls back its unchanged leaf.
-    - **Doctor repairs**: `aurotrone doctor --fix` writes through the same
+    - **Doctor repairs**: `max doctor --fix` writes through the same
       boundary. A run whose candidate mixes a root-owned repair with an
       include-owned repair is refused as a whole. That refused write leaves every
       file unchanged (earlier writes in the same run stay saved), and Doctor names
@@ -451,8 +451,8 @@ read_when:
       files when the root file authors that boundary's `$include` (an agent-roster
       boundary is named without its file).
     - **Confinement**: `$include` paths must resolve under the directory holding
-      `aurotrone.json`. To share a tree across machines or users, set
-      `AUROTRONE_INCLUDE_ROOTS` to a path-list (`:` on POSIX, `;` on Windows) of
+      `max.json`. To share a tree across machines or users, set
+      `MAX_INCLUDE_ROOTS` to a path-list (`:` on POSIX, `;` on Windows) of
       additional directories that includes may reference. Symlinks are resolved
       and re-checked, so a path that lexically lives in a config dir but whose
       real target escapes every allowed root is still rejected.

@@ -30,9 +30,9 @@ import * as commandResolution from "../infra/exec-command-resolution.js";
 import { requestExecHostViaSocket, type ExecHostResponse } from "../infra/exec-host.js";
 import { formatExecCommand } from "../infra/system-run-command.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import { buildSystemRunApprovalPlan } from "./invoke-system-run-plan.js";
@@ -63,21 +63,21 @@ vi.mock("../logger.js", async (importOriginal) => ({
 
 describe("handleSystemRunInvoke mac app exec host routing", () => {
   let sharedFixtureRoot = "";
-  let sharedAurotroneHome = "";
+  let sharedMaxHome = "";
   let sharedFixtureId = 0;
-  let previousAurotroneHome: string | undefined;
+  let previousMaxHome: string | undefined;
 
   beforeAll(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     sharedFixtureRoot = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-node-host-fixtures-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "max-node-host-fixtures-")),
     );
-    sharedAurotroneHome = path.join(sharedFixtureRoot, "aurotrone-home");
-    fs.mkdirSync(sharedAurotroneHome, { recursive: true });
+    sharedMaxHome = path.join(sharedFixtureRoot, "max-home");
+    fs.mkdirSync(sharedMaxHome, { recursive: true });
   });
 
   afterAll(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     if (sharedFixtureRoot) {
       fs.rmSync(sharedFixtureRoot, { recursive: true, force: true });
     }
@@ -92,20 +92,20 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   beforeEach(() => {
     vi.stubEnv("BASH_ENV", undefined);
     vi.stubEnv("ENV", undefined);
-    previousAurotroneHome = process.env.AUROTRONE_HOME;
-    process.env.AUROTRONE_HOME = sharedAurotroneHome;
+    previousMaxHome = process.env.MAX_HOME;
+    process.env.MAX_HOME = sharedMaxHome;
     approvalsStore.testing.reset();
-    deleteExecApprovalsConfigRow(openAurotroneStateDatabase().db);
+    deleteExecApprovalsConfigRow(openMaxStateDatabase().db);
     clearRuntimeConfigSnapshot();
   });
 
   afterEach(() => {
     approvalsStore.testing.reset();
     clearRuntimeConfigSnapshot();
-    if (previousAurotroneHome === undefined) {
-      delete process.env.AUROTRONE_HOME;
+    if (previousMaxHome === undefined) {
+      delete process.env.MAX_HOME;
     } else {
-      process.env.AUROTRONE_HOME = previousAurotroneHome;
+      process.env.MAX_HOME = previousMaxHome;
     }
   });
 
@@ -260,7 +260,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   }
 
   async function durableFixture(options: { payload?: string; fallback?: boolean } = {}) {
-    const tempDir = fixtureDir("aurotrone-durable-");
+    const tempDir = fixtureDir("max-durable-");
     const prepared = await prepareCwdSession(
       ["/bin/sh", "-c", options.payload ?? "/bin/ls"],
       tempDir,
@@ -539,7 +539,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
       ok: false,
       error: {
         code: "UNAVAILABLE",
-        message: expect.stringContaining("aurotrone-mac --profile <name> status --json"),
+        message: expect.stringContaining("max-mac --profile <name> status --json"),
       },
     });
   });
@@ -552,14 +552,14 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
         error: {
           code: "PERMISSION_MISSING",
           reason: "permission:screenRecording",
-          message: "Relaunch Aurotrone",
+          message: "Relaunch Max",
           details,
         },
       },
     });
     expect(invokeResult(result.sendInvokeResult)).toEqual({
       ok: false,
-      error: { code: "PERMISSION_MISSING", message: "Relaunch Aurotrone", details },
+      error: { code: "PERMISSION_MISSING", message: "Relaunch Max", details },
     });
     expect(result.runCommand).not.toHaveBeenCalled();
   });
@@ -629,7 +629,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.each(["medium"] as const)(
     "uses auto reviewer for system.run approval misses with %s risk when exec mode is auto",
     async (risk) => {
-      const tmp = fixtureDir("aurotrone-system-run-auto-review-");
+      const tmp = fixtureDir("max-system-run-auto-review-");
       const executablePath = executable(tmp, "read-info");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -697,7 +697,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("does not auto-review direct system.run approval misses without an approval plan", async () => {
-    const tmp = fixtureDir("aurotrone-system-run-auto-review-no-plan-");
+    const tmp = fixtureDir("max-system-run-auto-review-no-plan-");
     const executablePath = executable(tmp, "read-info");
     setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
     const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -723,7 +723,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.runIf(process.platform !== "win32").each(["/bin/sh"])(
     "does not auto-review direct %s login-shell startup",
     async (shell) => {
-      const tmp = fixtureDir("aurotrone-system-run-auto-review-login-");
+      const tmp = fixtureDir("max-system-run-auto-review-login-");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
         decision: "allow-once",
@@ -759,7 +759,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.each(["ask", "deny"] as const)(
     "does not execute when system.run auto reviewer returns %s",
     async (decision) => {
-      const tmp = fixtureDir("aurotrone-system-run-auto-review-ask-");
+      const tmp = fixtureDir("max-system-run-auto-review-ask-");
       const executablePath = executable(tmp, "read-info");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -807,7 +807,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     "preserves wrapper argv for approved env shell commands",
     async () => {
       for (const preferMacAppExecHost of [false, true]) {
-        const tmp = fixtureDir("aurotrone-approved-wrapper-");
+        const tmp = fixtureDir("max-approved-wrapper-");
         const invoke = await runInvoke({
           preferMacAppExecHost,
           command: ["env", "sh", "-c", "echo SAFE"],
@@ -917,7 +917,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
       }));
       const sendInvokeResult = vi.fn(async () => {});
       await withPathTokenCommand(
-        "aurotrone-allowlist-path-pin-",
+        "max-allowlist-path-pin-",
         async ({ link: _link, expected }) => {
           approvalsStore.saveExecApprovals(
             policy("allowlist", "off", "deny", {
@@ -952,7 +952,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     "finishes an admitted launch when node policy changes at $boundary (revoke=$revoke)",
     async ({ boundary, revoke }) => {
       const { runCommand } = await import("./invoke-run-command.js");
-      const cwd = fixtureDir("aurotrone-node-policy-before-spawn-");
+      const cwd = fixtureDir("max-node-policy-before-spawn-");
       fs.writeFileSync(path.join(cwd, "approved.txt"), "");
       const revokePolicy = () => {
         if (!revoke) {
@@ -1006,7 +1006,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   ] as const)(
     "checks executable identity for $approval approval when resolution is $driftAt",
     async ({ approval, driftAt }) => {
-      const tmp = fixtureDir("aurotrone-approval-executable-identity-");
+      const tmp = fixtureDir("max-approval-executable-identity-");
       const prepared = await prepareCwd(["/bin/sh", "-c", "ls *.ts"], tmp);
       requireApprovalPlan(prepared, "expected a bound shell command plan");
       const resolveCommand = commandResolution.resolveCommandResolutionFromArgv;
@@ -1072,7 +1072,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("revalidates approved script operands after authorization commit", async () => {
-    const tmp = fixtureDir("aurotrone-approval-script-post-commit-drift-");
+    const tmp = fixtureDir("max-approval-script-post-commit-drift-");
     const fixture = createMutableScriptOperandFixture(tmp);
     fs.writeFileSync(fixture.scriptPath, fixture.initialBody);
     if (process.platform !== "win32") {
@@ -1104,7 +1104,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
 
   it("validates approved runtime script operand bindings at dispatch", async () => {
     await withFakeTsxOnPath(async () => {
-      const tmp = fixtureDir("aurotrone-approval-tsx-script-drift-");
+      const tmp = fixtureDir("max-approval-tsx-script-drift-");
       const fixture = createTsxScriptOperandFixture(tmp);
       fs.writeFileSync(fixture.scriptPath, fixture.initialBody);
       const prepared = await prepareCwd(fixture.command, tmp);
@@ -1124,7 +1124,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
         "SYSTEM_RUN_DENIED: approval script operand changed before execution",
         true,
       );
-      const missingBindingTmp = fixtureDir("aurotrone-approval-tsx-missing-binding-");
+      const missingBindingTmp = fixtureDir("max-approval-tsx-missing-binding-");
       const missingBindingFixture = createTsxScriptOperandFixture(missingBindingTmp);
       fs.writeFileSync(missingBindingFixture.scriptPath, missingBindingFixture.initialBody);
       const missingBindingPrepared = await prepareCwd(
@@ -1155,7 +1155,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     const { runCommand, sendInvokeResult, sendNodeEvent } = createInvokeSpies();
 
     approvalsStore.saveExecApprovals(allowlistPolicy({ autoAllowSkills: true }));
-    const tempHome = sharedAurotroneHome;
+    const tempHome = sharedMaxHome;
     const skillBinPath = path.join(tempHome, "skill-bin");
     fs.writeFileSync(skillBinPath, "#!/bin/sh\necho should-not-run\n", { mode: 0o755 });
     fs.chmodSync(skillBinPath, 0o755);
@@ -1251,15 +1251,15 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     const { runCommand, sendInvokeResult } = await runLocal({
       command,
       executionContext: { senderId: "sender-1", chatId: "chat-1", subagent: true },
-      env: { AUROTRONE_TEST: "untrusted", AUROTRONE_SUBAGENT_EXEC: "0" },
+      env: { MAX_TEST: "untrusted", MAX_SUBAGENT_EXEC: "0" },
     });
     expectOk(sendInvokeResult);
     expect(runArgv(runCommand)).toEqual(command);
     expect(firstMockCall(runCommand)[2]).toMatchObject({
-      AUROTRONE_CHANNEL_CONTEXT: '{"sender":{"id":"sender-1"},"chat":{"id":"chat-1"}}',
-      AUROTRONE_SUBAGENT_EXEC: "1",
+      MAX_CHANNEL_CONTEXT: '{"sender":{"id":"sender-1"},"chat":{"id":"chat-1"}}',
+      MAX_SUBAGENT_EXEC: "1",
     });
-    expect(firstMockCall(runCommand)[2]).not.toHaveProperty("AUROTRONE_TEST");
+    expect(firstMockCall(runCommand)[2]).not.toHaveProperty("MAX_TEST");
   });
 
   it.each<[InvokeOptions["params"]["executionContext"], string | undefined, string | undefined]>([
@@ -1272,15 +1272,15 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     async (executionContext, channel, subagent) => {
       await withEnvAsync(
         {
-          AUROTRONE_CHANNEL_CONTEXT: '{"chat":{"id":"old"}}',
-          AUROTRONE_SUBAGENT_EXEC: "1",
-          Aurotrone_Channel_Context: '{"chat":{"id":"old"}}',
-          Aurotrone_Subagent_Exec: "1",
+          MAX_CHANNEL_CONTEXT: '{"chat":{"id":"old"}}',
+          MAX_SUBAGENT_EXEC: "1",
+          Max_Channel_Context: '{"chat":{"id":"old"}}',
+          Max_Subagent_Exec: "1",
         },
         async () => {
           const inheritedMarkers = Object.fromEntries(
             Object.keys(process.env)
-              .filter((key) => /^AUROTRONE_(CHANNEL_CONTEXT|SUBAGENT_EXEC)$/i.test(key))
+              .filter((key) => /^MAX_(CHANNEL_CONTEXT|SUBAGENT_EXEC)$/i.test(key))
               .map((key) => [key, process.env[key]]),
           );
           const { runCommand, sendInvokeResult } = await runLocal({ executionContext });
@@ -1289,10 +1289,10 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
           if (executionContext === undefined) {
             expect(env).toMatchObject(inheritedMarkers);
           } else {
-            expect(env?.AUROTRONE_CHANNEL_CONTEXT).toBe(channel);
-            expect(env?.AUROTRONE_SUBAGENT_EXEC).toBe(subagent);
-            expect(env).not.toHaveProperty("Aurotrone_Channel_Context");
-            expect(env).not.toHaveProperty("Aurotrone_Subagent_Exec");
+            expect(env?.MAX_CHANNEL_CONTEXT).toBe(channel);
+            expect(env?.MAX_SUBAGENT_EXEC).toBe(subagent);
+            expect(env).not.toHaveProperty("Max_Channel_Context");
+            expect(env).not.toHaveProperty("Max_Subagent_Exec");
           }
         },
       );
@@ -1303,7 +1303,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     const { runCommand, sendInvokeResult } = await runLocal({
       command: ["/bin/sh", "./script.sh"],
       env: {
-        AUROTRONE_TEST: "1",
+        MAX_TEST: "1",
         LANG: "C",
         LC_TIME: "C",
       },
@@ -1312,12 +1312,12 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     expect(runCommand).toHaveBeenCalledTimes(1);
     const passedEnv = firstMockCall(runCommand)[2];
     expect(passedEnv).toMatchObject({ LANG: "C", LC_TIME: "C" });
-    expect(passedEnv).not.toHaveProperty("AUROTRONE_TEST");
+    expect(passedEnv).not.toHaveProperty("MAX_TEST");
     expectOk(sendInvokeResult);
   });
 
   it("does not restore a revoked allowlist rule during explicit allow-always persistence", async () => {
-    const tempDir = fixtureDir("aurotrone-allow-always-revoked-rule-");
+    const tempDir = fixtureDir("max-allow-always-revoked-rule-");
     const executablePath = executable(tempDir, "approved-tool");
     const matchedEntry = { pattern: fs.realpathSync(executablePath) };
     const expectedPolicySnapshot = {
@@ -1406,7 +1406,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("preserves exact-plan forwarded auto-review for strict inline eval", async () => {
-    const plan = await strictInlinePlan("aurotrone-forwarded-inline-");
+    const plan = await strictInlinePlan("max-forwarded-inline-");
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(policy("full", "on-miss", "deny"));
     const commitAuthorization = vi.fn(commitExecAuthorizationLocked);
@@ -1635,7 +1635,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   });
 
   it("does not let timeout fallback satisfy strict inline review", async () => {
-    const plan = await strictInlinePlan("aurotrone-fallback-inline-");
+    const plan = await strictInlinePlan("max-fallback-inline-");
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(policy("full", "always", "full", {}));
     const invoke = await runLocal({
@@ -1650,7 +1650,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("persists benign awk allow-always approvals in strict inline-eval mode without reopening inline carriers", async () => {
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(allowlistPolicy());
-    const tempDir = fixtureDir("aurotrone-inline-eval-awk-");
+    const tempDir = fixtureDir("max-inline-eval-awk-");
     const executablePath = executable(tempDir, "gawk");
     fs.writeFileSync(path.join(tempDir, "script.awk"), "{ print }\n");
     const benign = await runLocal({
@@ -1702,7 +1702,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("does not persist allow-always approvals for strict inline-eval make carriers", async () => {
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(allowlistPolicy());
-    const tempDir = fixtureDir("aurotrone-inline-eval-make-");
+    const tempDir = fixtureDir("max-inline-eval-make-");
     const executablePath = executable(tempDir, "make");
     const makefilePath = path.join(tempDir, "Makefile");
     fs.writeFileSync(makefilePath, "all:\n\t@echo inline-eval-ok\n");
@@ -1734,7 +1734,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
           commandPrefix: ["env", "FOO=bar", "cmd.exe", "/d", "/s", "/c"],
         },
       ]) {
-        const tempDir = fixtureDir("aurotrone-cmd-wrapper-allow-");
+        const tempDir = fixtureDir("max-cmd-wrapper-allow-");
         const scriptPath = path.join(tempDir, "check_mail.cmd");
         fs.writeFileSync(scriptPath, "@echo off\r\necho ok\r\n");
         const command = [...testCase.commandPrefix, `${scriptPath} --limit 5`];
@@ -1766,7 +1766,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("fails closed when cmd.exe wrapper trust is downgraded before execution", async () => {
     const platformSpy = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     try {
-      const tempDir = fixtureDir("aurotrone-cmd-wrapper-downgraded-");
+      const tempDir = fixtureDir("max-cmd-wrapper-downgraded-");
       const commandName = "check_mail.cmd";
       const command = ["env", "FOO=bar", "cmd.exe", "/d", "/s", "/c", `${commandName} --limit 5`];
       const ordinaryPattern = "*";

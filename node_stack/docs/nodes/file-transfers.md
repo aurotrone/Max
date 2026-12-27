@@ -80,7 +80,7 @@ remain Gateway-owned; there is no separate remote Memory switch.
 
 | Host        | Responsibility                                      | Example workspace path         |
 | ----------- | --------------------------------------------------- | ------------------------------ |
-| Gateway     | Maps the agent workspace and authorizes node access | `/srv/aurotrone/workspace-main` |
+| Gateway     | Maps the agent workspace and authorizes node access | `/srv/max/workspace-main` |
 | Paired node | Stores files and runs the workspace file services   | `/workspace`                   |
 
 These paths can differ. The Gateway path identifies the workspace binding;
@@ -89,7 +89,7 @@ existing Gateway workspace.
 
 #### Prepare and pair the node
 
-Install matching Aurotrone builds on both hosts. The bundled File Transfer plugin
+Install matching Max builds on both hosts. The bundled File Transfer plugin
 is enabled by default; the examples enable it explicitly. If either host uses
 `plugins.allow`, add `file-transfer` to that host's existing list. Keep other
 required plugins in the list.
@@ -108,7 +108,7 @@ Confirm that `/workspace/AGENTS.md` exists and is readable and writable by the
 node service account. The Gateway does not create bootstrap documents after a
 remote workspace mapping is registered.
 
-Merge this into the **node's** `aurotrone.json`:
+Merge this into the **node's** `max.json`:
 
 ```json5
 {
@@ -132,7 +132,7 @@ From the Gateway Control UI **Devices** page, create a node setup link. Run it
 on the node, under the account that owns `/workspace`:
 
 ```bash
-aurotrone node run --pair "oc-pair://<setup-code>"
+max node run --pair "oc-pair://<setup-code>"
 ```
 
 Keep the node running. On the **Gateway**, inspect pairing status. An
@@ -141,15 +141,15 @@ surface automatically. If requests remain pending, inspect and approve them;
 device pairing and command-surface approval have distinct request IDs:
 
 ```bash
-aurotrone devices list
+max devices list
 # Only if a device request is pending:
-aurotrone devices approve <deviceRequestId>
+max devices approve <deviceRequestId>
 # After device approval, wait for the node to reconnect.
-aurotrone nodes pending
+max nodes pending
 # Only if a command-surface request is pending:
-aurotrone nodes approve <nodeRequestId>
-aurotrone nodes status
-aurotrone nodes describe --node <paired-node-id>
+max nodes approve <nodeRequestId>
+max nodes status
+max nodes describe --node <paired-node-id>
 ```
 
 Use the signed node ID from this output in both places in the next example.
@@ -161,14 +161,14 @@ required command.
 
 #### Configure the Gateway
 
-Merge this into the **Gateway's** `aurotrone.json`. Preserve existing model,
+Merge this into the **Gateway's** `max.json`. Preserve existing model,
 channel, authentication, and plugin settings. Replace both node ID placeholders
 with the same approved node ID:
 
 ```json5
 {
   agents: {
-    entries: { main: { workspace: "/srv/aurotrone/workspace-main" } },
+    entries: { main: { workspace: "/srv/max/workspace-main" } },
   },
   gateway: {
     nodes: {
@@ -219,14 +219,14 @@ The grants cover these operations:
 | Workspace documents                | `file.fetch`, `file.write`, `dir.list`, `file.stat` | Owner documents and workspace files                                       |
 | Memory file access and maintenance | `workspace.memory`                                  | Workspace root, Memory source files, and maintenance output               |
 | Workspace Skills                   | `workspace.skills`, `file.create`                   | `skills`, `.agents/skills`, installation records, and source staging      |
-| Input attachment staging           | `file.create`, `file.stat`, `file.fetch`            | `media/inbound/aurotrone-staged-*` directories and their ownership markers |
+| Input attachment staging           | `file.create`, `file.stat`, `file.fetch`            | `media/inbound/max-staged-*` directories and their ownership markers |
 
 To narrow the policy, retain the paths needed by each enabled operation. See
 [Workspace Skill installation](#workspace-skill-installation) for installation
 paths. Gateway-installed bundled, managed, and plugin Skills remain on the
 Gateway; this mapping does not copy them to the node. Explicit additional remote
-roots need their own grants. Do not pre-create the `aurotrone-staged-*` directories;
-Aurotrone creates and checks their ownership markers.
+roots need their own grants. Do not pre-create the `max-staged-*` directories;
+Max creates and checks their ownership markers.
 
 `policyVersion: 2` is required for these positive path rules. Without a matching
 node policy, access is denied. `ask` defaults to `off`, and `followSymlinks`
@@ -255,25 +255,25 @@ harness setup separately:
 Review each tool's execution host. The mapping does not redirect arbitrary
 Gateway-local filesystem or shell tools. In Codex, use
 [`codexDynamicToolsExclude`](/plugins/codex-harness/config-fields#config-fields)
-to omit Aurotrone tools that should not be exposed. For example, exclude
+to omit Max tools that should not be exposed. For example, exclude
 `gateway_exec` and `gateway_process` when the model must not use Gateway shell
 tools. Native Codex tools and other plugins retain their own permissions.
 
 #### Verify the setup
 
-Validate both configuration files with `aurotrone config validate`, then apply
+Validate both configuration files with `max config validate`, then apply
 the Gateway configuration. After the command allowlist is active, reconnect the
-node: restart its installed service with `aurotrone node restart`, or stop and
-run `aurotrone node run` without `--pair` under the same account and state
+node: restart its installed service with `max node restart`, or stop and
+run `max node run` without `--pair` under the same account and state
 directory to reuse its saved connection. On the Gateway, inspect
-`aurotrone nodes pending` and approve the updated command surface with
-`aurotrone nodes approve <nodeRequestId>` if requested. A Gateway configuration
+`max nodes pending` and approve the updated command surface with
+`max nodes approve <nodeRequestId>` if requested. A Gateway configuration
 reload alone cannot approve commands withheld during the earlier pairing.
 
 Start a fresh session for the mapped agent. Check each boundary before using the
 setup for normal work:
 
-1. On the Gateway, run `aurotrone nodes describe --node <paired-node-id>`.
+1. On the Gateway, run `max nodes describe --node <paired-node-id>`.
    Confirm that the node is connected and exposes all seven commands above.
    Check pending approvals if a command is missing or unavailable.
 2. In the Control UI agent file editor, read and update `AGENTS.md` for `main`.
@@ -300,7 +300,7 @@ the mapping to hide an outage, because that changes which files are authoritativ
 If a paired Linux node connects through a route that limits WebSocket replies to
 4 MiB, add `boundedReplies: true` (default `false`) to its entry under
 `plugins.entries.file-transfer.config.nodes` on the Gateway. Install matching
-Aurotrone builds on both hosts first. Use the exact paired node ID as the key; an
+Max builds on both hosts first. Use the exact paired node ID as the key; an
 exact-ID entry takes precedence over display-name and wildcard policies, so copy
 the applicable path grants and denials into it.
 
@@ -324,7 +324,7 @@ write access to these paths (replace `/workspace` with the configured root):
 
 - `/workspace/skills` and `/workspace/skills/**`, including native replacement staging.
 - `/workspace/.aurohub/lock.json` and `/workspace/.aurodhub/lock.json` for installation tracking and its compatibility checks.
-- `/workspace/.aurotrone/skill-installs/**` for temporary source uploads.
+- `/workspace/.max/skill-installs/**` for temporary source uploads.
 
 Source archives keep the file plugin's archive and extraction limits; links and
 special files are rejected. A disconnected node fails explicitly. Installed

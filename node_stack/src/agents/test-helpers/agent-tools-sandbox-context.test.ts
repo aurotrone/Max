@@ -12,10 +12,10 @@ describe("createAgentToolsSandboxContext", () => {
     expect(sandbox.workspaceDir).toBe("/tmp/sandbox");
     expect(sandbox.agentWorkspaceDir).toBe("/tmp/sandbox");
     expect(sandbox.workspaceAccess).toBe("rw");
-    expect(sandbox.containerName).toBe("aurotrone-sbx-test");
+    expect(sandbox.containerName).toBe("max-sbx-test");
     expect(sandbox.containerWorkdir).toBe("/workspace");
-    expect(sandbox.docker.image).toBe("aurotrone-sandbox:trixie-slim");
-    expect(sandbox.docker.containerPrefix).toBe("aurotrone-sbx-");
+    expect(sandbox.docker.image).toBe("max-sandbox:trixie-slim");
+    expect(sandbox.docker.containerPrefix).toBe("max-sbx-");
     expect(sandbox.tools).toEqual({ allow: [], deny: [] });
     expect(sandbox.browserAllowHostControl).toBe(false);
   });

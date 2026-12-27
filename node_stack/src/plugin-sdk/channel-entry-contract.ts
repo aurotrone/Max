@@ -26,9 +26,9 @@ import type {
 import { createCachedLazyValueGetter } from "./lazy-value.js";
 
 export type AnyAgentTool = import("../plugins/types.js").AnyAgentTool;
-export type AurotronePluginApi = import("../plugins/types.js").AurotronePluginApi;
-export type AurotronePluginCommandDefinition =
-  import("../plugins/types.js").AurotronePluginCommandDefinition;
+export type MaxPluginApi = import("../plugins/types.js").MaxPluginApi;
+export type MaxPluginCommandDefinition =
+  import("../plugins/types.js").MaxPluginCommandDefinition;
 export type PluginCommandContext = import("../plugins/types.js").PluginCommandContext;
 
 export type {
@@ -61,9 +61,9 @@ type DefineBundledChannelEntryOptions<TPlugin = ChannelPlugin> = {
   runtime?: BundledEntryModuleRef;
   accountInspect?: BundledEntryModuleRef;
   features?: BundledChannelEntryFeatures;
-  registerCliMetadata?: (api: AurotronePluginApi) => void;
-  registerFull?: (api: AurotronePluginApi) => void;
-  registerCapabilities?: (api: AurotronePluginApi) => void;
+  registerCliMetadata?: (api: MaxPluginApi) => void;
+  registerFull?: (api: MaxPluginApi) => void;
+  registerCapabilities?: (api: MaxPluginApi) => void;
 };
 
 type DefineBundledChannelSetupEntryOptions = {
@@ -77,13 +77,13 @@ type DefineBundledChannelSetupEntryOptions = {
    */
   legacyStateMigrations?: BundledEntryModuleRef;
   legacySessionSurface?: BundledEntryModuleRef;
-  registerSetupRuntime?: (api: AurotronePluginApi) => void;
+  registerSetupRuntime?: (api: MaxPluginApi) => void;
   features?: BundledChannelSetupEntryFeatures;
 };
 
 export type BundledChannelSetupEntryFeatures = {
   /**
-   * @deprecated Declare doctorContract.stateMigrations in aurotrone.plugin.json instead.
+   * @deprecated Declare doctorContract.stateMigrations in max.plugin.json instead.
    * Removal plan: remove the setup-entry adapter after the 2027.1 external-plugin migration window.
    */
   legacyStateMigrations?: boolean;
@@ -101,7 +101,7 @@ export type BundledChannelEntryContract<TPlugin = ChannelPlugin> = {
   description: string;
   configSchema: ChannelConfigSchema;
   features?: BundledChannelEntryFeatures;
-  register: (api: AurotronePluginApi) => void;
+  register: (api: MaxPluginApi) => void;
   loadChannelPlugin: (options?: BundledEntryModuleLoadOptions) => TPlugin;
   loadChannelOutbound?: (
     options?: BundledEntryModuleLoadOptions,
@@ -128,11 +128,11 @@ export type BundledChannelSetupEntryContract<TPlugin = ChannelPlugin> = {
     options?: BundledEntryModuleLoadOptions,
   ) => BundledChannelLegacySessionSurface;
   setChannelRuntime?: (runtime: BundledChannelRuntime) => void;
-  registerSetupRuntime?: (api: AurotronePluginApi) => void;
+  registerSetupRuntime?: (api: MaxPluginApi) => void;
   features?: BundledChannelSetupEntryFeatures;
 };
 
-const disableBundledEntrySourceFallbackEnv = "AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK";
+const disableBundledEntrySourceFallbackEnv = "MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK";
 
 function isBundledEntrySourceFallbackDisabled(value: string | undefined): boolean {
   return value !== undefined && !/^(?:0|false)$/iu.test(value.trim());
@@ -527,7 +527,7 @@ export function defineBundledChannelEntry<TPlugin = ChannelPlugin>({
     ...(features || accountInspect
       ? { features: { ...features, ...(accountInspect ? { accountInspect: true } : {}) } }
       : {}),
-    register(api: AurotronePluginApi) {
+    register(api: MaxPluginApi) {
       if (api.registrationMode === "cli-metadata") {
         registerCliMetadata?.(api);
         return;

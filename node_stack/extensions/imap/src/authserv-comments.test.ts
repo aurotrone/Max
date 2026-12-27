@@ -1,14 +1,14 @@
 import { authenticate } from "mailauth";
 import { simpleParser } from "mailparser";
 import type {
-  AurotronePluginApi,
-  AurotronePluginServiceContextV2,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginServiceContextV2,
+} from "max/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/plugin-test-api";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { expect, it, vi } from "vitest";
 import imapPlugin from "../index.js";
 import { createImapTestRuntime } from "./imap-test-support.js";
@@ -29,7 +29,7 @@ it("admits commented trusted assertions through the registered IMAP service", as
   server.messages.push(...existingMail([1]));
   const port = await server.listen();
   const { runtime, dispatchHookAgentTurn, waitForCursor } = createImapTestRuntime();
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
   imapPlugin.register?.(
     createTestPluginApi({
       registrationMode: "full",
@@ -60,7 +60,7 @@ it("admits commented trusted assertions through the registered IMAP service", as
     await server.close();
     throw new Error("IMAP did not register its V2 watcher service");
   }
-  const context: AurotronePluginServiceContextV2 = {
+  const context: MaxPluginServiceContextV2 = {
     config: {},
     stateDir: "/unused-imap-fixture-state",
     scheduler: createTestPluginServiceScheduler(),

@@ -12,7 +12,7 @@ import {
   createCodexHarnessWorkspace,
 } from "../../test/helpers/gateway-codex-harness.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import {
   connectTestGatewayClient,
@@ -21,11 +21,11 @@ import {
 import { liveOpenAiApiKeyModels } from "./live-openai-models.test-support.js";
 
 const LIVE =
-  isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_CODEX_SUBAGENT_SHELL);
-const MODEL_KEY = process.env.AUROTRONE_LIVE_CODEX_HARNESS_MODEL ?? "openai/gpt-5.6-luna";
-const THINKING = process.env.AUROTRONE_LIVE_CODEX_HARNESS_THINKING ?? "low";
+  isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_CODEX_SUBAGENT_SHELL);
+const MODEL_KEY = process.env.MAX_LIVE_CODEX_HARNESS_MODEL ?? "openai/gpt-5.6-luna";
+const THINKING = process.env.MAX_LIVE_CODEX_HARNESS_THINKING ?? "low";
 const AUTH_MODE =
-  process.env.AUROTRONE_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
+  process.env.MAX_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
 const REQUEST_TIMEOUT_MS = 300_000;
 const AGENT_TIMEOUT_SECONDS = 290;
 const describeLive = LIVE ? describe : describe.skip;
@@ -43,7 +43,7 @@ describeLive("gateway live (Codex hidden subagent native shell)", () => {
       instance.state.applyEnv();
       const workspace = instance.state.workspaceDir;
       await createCodexHarnessWorkspace(workspace);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           mode: "local",
           port: instance.port,
@@ -88,7 +88,7 @@ describeLive("gateway live (Codex hidden subagent native shell)", () => {
               models: liveOpenAiApiKeyModels(),
             }
           : {}),
-      } as AurotroneConfig;
+      } as MaxConfig;
       await fs.writeFile(instance.configPath, `${JSON.stringify(cfg, null, 2)}\n`);
       const deviceIdentity = await ensurePairedTestGatewayClientIdentity({
         displayName: "vitest-codex-subagent-shell-live",

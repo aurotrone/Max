@@ -6,7 +6,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { text as readText } from "node:stream/consumers";
 import type { MessageCreateParamsStreaming } from "@anthropic-ai/sdk/resources/messages";
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
 import { expect, it } from "vitest";
 import {
   LEGACY_MISSING_TOOL_RESULT_TEXT,
@@ -18,10 +18,10 @@ import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "../../agents/test-helpers/assistant-message-fixtures.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AssistantMessage } from "../../llm/types.js";
 import { upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers.e2e.js";
 import { createPluginEnabledGatewayTestEnv } from "../test-helpers.env.js";
 
@@ -39,7 +39,7 @@ function readStoredRows(storePath: string, sessionId: string) {
 }
 
 it("chat.send replays synthetic repairs through session history and the registered messages transport", async () => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "chat-send-synthetic-repair",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -83,7 +83,7 @@ it("chat.send replays synthetic repairs through session history and the register
           workspace: state.workspaceDir,
           skipBootstrap: true,
           model: { primary: modelRef, fallbacks: [] },
-          models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+          models: { [modelRef]: { agentRuntime: { id: "max" } } },
         },
       },
       models: {
@@ -108,7 +108,7 @@ it("chat.send replays synthetic repairs through session history and the register
       plugins: { allow: ["anthropic"], slots: { memory: "none" } },
       skills: { allowBundled: [] },
       tools: { allow: ["read"] },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await state.writeConfig(cfg);
     const { client, server } = await startGatewayWithClient({
       cfg,
@@ -127,7 +127,7 @@ it("chat.send replays synthetic repairs through session history and the register
             agentId: "main",
             sessionId,
             sessionKey,
-            storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+            storePath: path.join(state.agentDir(), "max-agent.sqlite"),
           };
           await upsertSessionEntry({
             ...target,
@@ -150,7 +150,7 @@ it("chat.send replays synthetic repairs through session history and the register
             });
           manager.appendMessage(makeUserMessage("Check service health.", timestamp));
           manager.appendMessage(assistant([{ type: "text", text: "Checking." }]));
-          manager.appendMessage(makeUserMessage("[Aurotrone heartbeat poll]", timestamp));
+          manager.appendMessage(makeUserMessage("[Max heartbeat poll]", timestamp));
           manager.appendMessage(
             assistant(
               ["missing", "real", "error", "quoted"].map((id) => ({
@@ -191,7 +191,7 @@ it("chat.send replays synthetic repairs through session history and the register
             });
           }
           manager.appendMessage(assistant([{ type: "text", text: "USEFUL_ALERT" }]));
-          manager.appendMessage(makeUserMessage("[Aurotrone heartbeat poll]", timestamp));
+          manager.appendMessage(makeUserMessage("[Max heartbeat poll]", timestamp));
           manager.appendMessage(assistant([{ type: "text", text: "HEARTBEAT_OK" }]));
           manager.flushPendingPersistence();
           const original = readStoredRows(target.storePath, sessionId);

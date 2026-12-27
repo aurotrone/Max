@@ -7,9 +7,9 @@ import {
   type HealthCheckContext,
   type HealthFinding,
   type HealthRepairContext,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/health";
-import { clearHealthChecksForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/health";
+import { clearHealthChecksForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { expect } from "vitest";
 import {
   collectPolicyEvidence,
@@ -20,11 +20,11 @@ import { registerPolicyDoctorChecks } from "./register.js";
 
 export let workspaceDir: string;
 
-let originalAurotroneHome: string | undefined;
+let originalMaxHome: string | undefined;
 
-let originalAurotroneStateDir: string | undefined;
+let originalMaxStateDir: string | undefined;
 
-export function cfgWithPolicy(settings: Record<string, unknown> = {}): AurotroneConfig {
+export function cfgWithPolicy(settings: Record<string, unknown> = {}): MaxConfig {
   return {
     plugins: {
       entries: {
@@ -37,10 +37,10 @@ export function cfgWithPolicy(settings: Record<string, unknown> = {}): Aurotrone
   };
 }
 
-type AuthoredAgents = NonNullable<AurotroneConfig["agents"]>;
+type AuthoredAgents = NonNullable<MaxConfig["agents"]>;
 type AuthoredEntry = NonNullable<AuthoredAgents["entries"]>[string];
 
-export type RawLegacyDoctorConfig = Omit<AurotroneConfig, "agents"> & {
+export type RawLegacyDoctorConfig = Omit<MaxConfig, "agents"> & {
   agents?: Omit<AuthoredAgents, "entries"> & {
     entries?: Record<string, AuthoredEntry & { default?: boolean }>;
     list?: unknown[];
@@ -60,7 +60,7 @@ export function cfgWithWorkspaceRepairs(overrides: Partial<RawLegacyDoctorConfig
 }
 
 export function cfgWithPolicySandbox(
-  sandbox: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"],
+  sandbox: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["sandbox"],
 ) {
   return cfgWithPolicyOverrides({ agents: { defaults: { sandbox } } });
 }
@@ -309,7 +309,7 @@ export async function writePolicyFixture(
   ...json: Parameters<typeof JSON.stringify>
 ): Promise<string> {
   const [policy] = json;
-  const configPath = join(workspaceDir, "aurotrone.jsonc");
+  const configPath = join(workspaceDir, "max.jsonc");
   await fs.writeFile(configPath, "{}", "utf-8");
   await fs.writeFile(
     join(workspaceDir, "policy.jsonc"),
@@ -319,7 +319,7 @@ export async function writePolicyFixture(
   return configPath;
 }
 
-export function ctx(configPath: string, cfg: AurotroneConfig = {}): HealthCheckContext {
+export function ctx(configPath: string, cfg: MaxConfig = {}): HealthCheckContext {
   return {
     mode: "lint",
     runtime: {
@@ -333,7 +333,7 @@ export function ctx(configPath: string, cfg: AurotroneConfig = {}): HealthCheckC
   };
 }
 
-export function repairCtx(configPath: string, cfg: AurotroneConfig = {}): HealthRepairContext {
+export function repairCtx(configPath: string, cfg: MaxConfig = {}): HealthRepairContext {
   return {
     ...ctx(configPath, cfg),
     mode: "fix",
@@ -363,7 +363,7 @@ export async function runPolicyChecks(checkCtx: HealthCheckContext): Promise<{
 
 export async function runPolicyChecksFixture(
   policy: unknown,
-  cfg: AurotroneConfig = cfgWithPolicy(),
+  cfg: MaxConfig = cfgWithPolicy(),
 ) {
   return runPolicyChecks(ctx(await writePolicyFixture(policy), cfg));
 }
@@ -374,7 +374,7 @@ export async function runPolicyDoctorLint(
   return runDoctorLintChecks(checkCtx, { checks: registerChecks() });
 }
 
-export async function runGlobalPolicyDoctorFixture(cfg: AurotroneConfig, policy: unknown) {
+export async function runGlobalPolicyDoctorFixture(cfg: MaxConfig, policy: unknown) {
   const checkContext = ctx(await writePolicyFixture(policy), cfg);
   registerPolicyDoctorChecks();
   return runDoctorLintChecks(checkContext);
@@ -395,36 +395,36 @@ export async function runPolicyRepairCheck(checkId: string, repairCheckCtx: Heal
 
 export const setupPolicyDoctorTest = async () => {
   clearHealthChecksForTest();
-  originalAurotroneHome = process.env.AUROTRONE_HOME;
-  originalAurotroneStateDir = process.env.AUROTRONE_STATE_DIR;
+  originalMaxHome = process.env.MAX_HOME;
+  originalMaxStateDir = process.env.MAX_STATE_DIR;
   workspaceDir = await fs.mkdtemp(join(tmpdir(), "policy-doctor-"));
-  process.env.AUROTRONE_HOME = workspaceDir;
-  delete process.env.AUROTRONE_STATE_DIR;
-  await fs.mkdir(join(workspaceDir, ".aurotrone"), { recursive: true });
+  process.env.MAX_HOME = workspaceDir;
+  delete process.env.MAX_STATE_DIR;
+  await fs.mkdir(join(workspaceDir, ".max"), { recursive: true });
   try {
     await fs.symlink(
       "../exec-approvals.json",
-      join(workspaceDir, ".aurotrone", "exec-approvals.json"),
+      join(workspaceDir, ".max", "exec-approvals.json"),
     );
   } catch (err) {
     if (typeof err !== "object" || err === null || !("code" in err) || err.code !== "EPERM") {
       throw err;
     }
-    await fs.rm(join(workspaceDir, ".aurotrone"), { recursive: true, force: true });
-    await fs.symlink(workspaceDir, join(workspaceDir, ".aurotrone"), "junction");
+    await fs.rm(join(workspaceDir, ".max"), { recursive: true, force: true });
+    await fs.symlink(workspaceDir, join(workspaceDir, ".max"), "junction");
   }
 };
 
 export const teardownPolicyDoctorTest = async () => {
-  if (originalAurotroneHome === undefined) {
-    delete process.env.AUROTRONE_HOME;
+  if (originalMaxHome === undefined) {
+    delete process.env.MAX_HOME;
   } else {
-    process.env.AUROTRONE_HOME = originalAurotroneHome;
+    process.env.MAX_HOME = originalMaxHome;
   }
-  if (originalAurotroneStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+  if (originalMaxStateDir === undefined) {
+    delete process.env.MAX_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = originalAurotroneStateDir;
+    process.env.MAX_STATE_DIR = originalMaxStateDir;
   }
   await fs.rm(workspaceDir, { recursive: true, force: true });
   clearHealthChecksForTest();

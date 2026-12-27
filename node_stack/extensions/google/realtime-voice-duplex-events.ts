@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 
 // GenAI 3.9's WebSocket forwards all events. Its public TypeScript union predates

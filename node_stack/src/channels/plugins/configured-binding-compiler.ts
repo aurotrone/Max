@@ -1,21 +1,21 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveConfiguredAcpAgentTarget } from "../../acp/configured-agent-target.js";
 import {
   normalizeBindingConfig,
   toConfiguredAcpBindingRecord,
 } from "../../acp/persistent-bindings.types.js";
 import { listConfiguredBindings } from "../../config/bindings.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
 import { pickFirstExistingAgentId } from "../../routing/resolve-route.js";
 import type { CompiledConfiguredBinding } from "./binding-types.js";
 import { getLoadedChannelPluginEntryById } from "./registry-loaded.js";
 import type { ChannelId } from "./types.public.js";
 
-export function resolveCompiledBindingRegistry(cfg: AurotroneConfig) {
+export function resolveCompiledBindingRegistry(cfg: MaxConfig) {
   const rulesByChannel = new Map<ChannelId, CompiledConfiguredBinding[]>();
 
   for (const binding of listConfiguredBindings(cfg)) {

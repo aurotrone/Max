@@ -1,4 +1,4 @@
-import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { SlackAccountConfig } from "max/plugin-sdk/config-contracts";
 
 export function resolveSlackStreamingConfig(params: Pick<SlackAccountConfig, "streaming">) {
   return {

@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readBackupEngineImage } from "../infra/database-engine/physical-store-inspection.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { parseAurotroneReleaseVersion } from "../infra/semver.js";
+import { parseMaxReleaseVersion } from "../infra/semver.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
 import { copySqliteFile } from "../infra/sqlite-file-copy.js";
 import { truncateSqliteWal } from "../infra/sqlite-wal-checkpoint.js";
@@ -34,13 +34,13 @@ const RECOVERY_IMAGE =
   /^(.+)\.pre-((\d{4}\.\d+\.\d+(?:-(?:alpha|beta)\.\d+|-\d+)?)(?:-release)?(?:-[0-9a-f]{12})?(?:-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d(?:\.\d{3})?Z)?(?:\.convergence)?(?:\.tmp-\d+)?)(-wal|-shm|-journal|\.seal)?$/u;
 function parseRecoveryImage(name: string) {
   const match = RECOVERY_IMAGE.exec(name);
-  return match && parseAurotroneReleaseVersion(match[3]!) ? match : undefined;
+  return match && parseMaxReleaseVersion(match[3]!) ? match : undefined;
 }
 const log = createSubsystemLogger("state/upgrade");
 
 function invalid(file: string, cause?: unknown): Error {
   return new Error(
-    `Invalid update restore manifest ${file}. Preserve it and run aurotrone triage before retrying the update.`,
+    `Invalid update restore manifest ${file}. Preserve it and run max triage before retrying the update.`,
     { cause },
   );
 }
@@ -132,7 +132,7 @@ function checkpointOriginal(file: string): void {
     )
   ) {
     throw new Error(
-      `Cannot checkpoint ${file} for update recovery. Stop its other readers and retry aurotrone update.`,
+      `Cannot checkpoint ${file} for update recovery. Stop its other readers and retry max update.`,
     );
   }
 }
@@ -196,7 +196,7 @@ export async function publishStateUpgradeRestore(
   restore: StateUpgradeRestore | undefined,
   plan: {
     targets: readonly { path: string; engine: DatabaseTarget["engine"] | "file" }[];
-    config: AurotroneConfig;
+    config: MaxConfig;
   },
 ): Promise<(() => void) | undefined> {
   if (!restore) {
@@ -221,7 +221,7 @@ export async function publishStateUpgradeRestore(
         preimage === null ? undefined : fs.lstatSync(preimage, { throwIfNoEntry: false });
       if (preimage !== null && !image?.isFile()) {
         throw new Error(
-          `Update recovery image for ${live} is missing or invalid. Preserve the restore manifest and run aurotrone triage.`,
+          `Update recovery image for ${live} is missing or invalid. Preserve the restore manifest and run max triage.`,
         );
       }
     }
@@ -238,7 +238,7 @@ export async function publishStateUpgradeRestore(
           COMPANIONS.some((suffix) => files.get(`${target.path}${suffix}`)?.preimage !== null))
       ) {
         throw new Error(
-          "The update's immutable restore manifest does not cover this migration plan. Run aurotrone triage before retrying.",
+          "The update's immutable restore manifest does not cover this migration plan. Run max triage before retrying.",
         );
       }
     }
@@ -329,7 +329,7 @@ export async function pruneGenerations(
   pinnedVersions: () => readonly string[],
   ownedFiles: ReadonlySet<string>,
   options: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     activeAnchors: string[];
     warn: (message: string) => void;
     defer?: (cleanup: StateUpgradeRecoveryCleanup) => boolean;
@@ -400,7 +400,7 @@ export async function pruneGenerations(
           await retirePostgresUpgrade(absolute, options.config, retainedAnchors);
         } catch (error) {
           options.warn(
-            `Previous PostgreSQL recovery data was kept because cleanup could not finish: ${formatErrorMessage(error)}. Run aurotrone doctor to inspect retained recovery data.`,
+            `Previous PostgreSQL recovery data was kept because cleanup could not finish: ${formatErrorMessage(error)}. Run max doctor to inspect retained recovery data.`,
           );
           continue;
         }

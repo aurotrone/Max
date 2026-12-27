@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -62,7 +62,7 @@ import { prepareCoreToolPolicy } from "../agents/prepared-tool-surface.js";
 import { AgentSession } from "../agents/sessions/agent-session.js";
 import { createUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
 import { createToolSurfacePresentationForTest } from "../agents/tool-surface-plan.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { runExec } from "../process/exec.js";
@@ -135,7 +135,7 @@ const CREDENTIAL = ["worker", "fixture", "admission"].join("-");
 const WORKER_INFERENCE_START_TIMEOUT_MS = 90_000;
 const BROWSER = {
   cdpUrl: "http://127.0.0.1:9222",
-  launcherPath: "/usr/local/bin/aurotrone-worker-browser",
+  launcherPath: "/usr/local/bin/max-worker-browser",
 };
 function computerDescriptor(): NonNullable<WorkerLaunchDescriptor["assignment"]["computer"]> {
   return {
@@ -242,7 +242,7 @@ function assistantMessage(
 }
 
 class FakeWorkerGateway extends WorkerExecApprovalFixture {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   toolSurface!: () => WorkerToolSurface;
   private readonly httpServer: Server;
   private readonly webSocketServer: WebSocketServer;
@@ -802,7 +802,7 @@ function descriptor(socketPath: string, workspaceDir: string): WorkerLaunchDescr
       ownerEpoch: OWNER_EPOCH,
       handshake: {
         bundleHash: BUNDLE_HASH,
-        aurotroneVersion: "worker-test",
+        maxVersion: "worker-test",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
     },
@@ -845,7 +845,7 @@ async function setup(options?: FakeGatewayOptions): Promise<{
   const gateway = new FakeWorkerGateway(options);
   gateways.push(gateway);
   await gateway.start();
-  const workspaceDir = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-workspace-"));
+  const workspaceDir = await mkdtemp(path.join(tmpdir(), "max-worker-workspace-"));
   tempDirs.push(workspaceDir);
   const launch = descriptor(gateway.socketPath, workspaceDir);
   gateway.toolSurface = () =>
@@ -1386,7 +1386,7 @@ it("fails closed when worker admission is rejected", async () => {
 it.each(["initial admission", "running turn"] as const)(
   "marks only an initial admission deadline as safe to re-arm: %s",
   async (phase) => {
-    const workspaceDir = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-admission-"));
+    const workspaceDir = await mkdtemp(path.join(tmpdir(), "max-worker-admission-"));
     tempDirs.push(workspaceDir);
     const launch = descriptor(path.join(workspaceDir, "gateway.sock"), workspaceDir);
     const connection = createWorkerConnectionForTest(launch);
@@ -1589,7 +1589,7 @@ it("executes coding tools locally without reading the preexisting auth profile",
   await writeFile(path.join(authDir, "auth-profiles.json"), "not valid json", "utf8");
   await mkdir(configTrap);
   await withEnvAsync(
-    { AUROTRONE_STATE_DIR: trapStateDir, AUROTRONE_CONFIG_PATH: configTrap },
+    { MAX_STATE_DIR: trapStateDir, MAX_CONFIG_PATH: configTrap },
     async () => {
       await expect(runWorkerDescriptor(launch)).resolves.toMatchObject({ status: "completed" });
     },
@@ -1627,8 +1627,8 @@ it.skipIf(process.platform === "win32")(
     const binding = {
       token: "worker-turn-fixture-token",
       login: "worker-fixture",
-      branch: "aurotrone/session-fixture",
-      remoteUrl: "https://github.com/aurotrone/worker-fixture.git",
+      branch: "max/session-fixture",
+      remoteUrl: "https://github.com/max/worker-fixture.git",
     };
     launch.assignment.github = binding;
     const environment = await createWorkerRuntimeEnvironment(SESSION_ID);
@@ -1639,12 +1639,12 @@ it.skipIf(process.platform === "win32")(
           maxBuffer: 4_096,
           logOutput: false,
         });
-      await git(["init", "--quiet", "--initial-branch=aurotrone-worker"]);
+      await git(["init", "--quiet", "--initial-branch=max-worker"]);
       await git([
         "-c",
         "user.name=Worker Fixture",
         "-c",
-        "user.email=worker@aurotrone.invalid",
+        "user.email=worker@max.invalid",
         "commit",
         "--quiet",
         "--allow-empty",
@@ -1726,7 +1726,7 @@ it.skipIf(process.platform === "win32")(
     launch.assignment.github = {
       login: "worker-a",
       token: "worker-turn-a-token",
-      branch: "aurotrone/session-fixture",
+      branch: "max/session-fixture",
     };
     const { send, waitResults, results, idleReady, command, settled, scopeKey, close } =
       managedCommand();
@@ -1744,12 +1744,12 @@ it.skipIf(process.platform === "win32")(
       );
       const previousProfileDir = await readFile(profilePath, "utf8");
       expect(previousProfileDir).not.toBe("");
-      const stateDir = process.env.AUROTRONE_STATE_DIR!;
+      const stateDir = process.env.MAX_STATE_DIR!;
       const next = nextTurn(launch, gateway, 2);
       next.assignment.github = {
         login: "worker-b",
         token: "worker-turn-b-token",
-        branch: "aurotrone/session-fixture",
+        branch: "max/session-fixture",
       };
       send(next, true);
       await waitResults(2);
@@ -1801,7 +1801,7 @@ registerWorkerPermissionTests({ setup });
 
 it("rejects a dot-dot workspace escape before worker connection", async () => {
   const { workspaceDir, launch } = await setup();
-  const outside = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-outside-"));
+  const outside = await mkdtemp(path.join(tmpdir(), "max-worker-outside-"));
   tempDirs.push(outside);
   launch.assignment.workspaceDir = path.join(workspaceDir, "..", path.basename(outside));
   launch.assignment.permissionMode = "workspace";

@@ -1,5 +1,5 @@
-import * as engineSessions from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import * as engineSessions from "max/plugin-sdk/memory-core-host-engine-sessions";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-runtime-files";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import {
@@ -7,16 +7,16 @@ import {
   sessionEntry,
   type TestSessionEntry,
 } from "./session-search-visibility.test-support.js";
-import { asAurotroneConfig } from "./tools.test-helpers.js";
+import { asMaxConfig } from "./tools.test-helpers.js";
 
 const crossAgentStore: Record<string, TestSessionEntry> = {
   "agent:peer:only": sessionEntry("w1", 1, "/tmp/sessions/w1.jsonl"),
 };
 let combinedSessionStore: Record<string, TestSessionEntry> = crossAgentStore;
 
-vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("max/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("max/plugin-sdk/memory-core-host-engine-sessions")>();
   return {
     ...actual,
     loadMemorySearchSessionStore: vi.fn(async () => ({
@@ -37,7 +37,7 @@ describe("filterMemorySearchHitsBySessionVisibility across agents", () => {
       global: sessionEntry("w1", 1, "/tmp/sessions/w1.jsonl"),
     };
     const hit: MemorySearchResult = searchHit("sessions/w1.jsonl", "sessions", "x");
-    const cfg = asAurotroneConfig({
+    const cfg = asMaxConfig({
       session: { scope: "global" },
       tools: {
         sessions: { visibility: "all" },
@@ -57,7 +57,7 @@ describe("filterMemorySearchHitsBySessionVisibility across agents", () => {
   it("does not keep cross-agent session hits when a shared store returns out-of-scope keys", async () => {
     combinedSessionStore = crossAgentStore;
     const hit: MemorySearchResult = searchHit("sessions/w1.jsonl", "sessions", "x");
-    const cfg = asAurotroneConfig({
+    const cfg = asMaxConfig({
       tools: {
         sessions: { visibility: "all" },
         agentToAgent: { enabled: true, allow: ["*"] },
@@ -77,7 +77,7 @@ describe("filterMemorySearchHitsBySessionVisibility across agents", () => {
       "agent:main:main": sessionEntry("main", 1, "/tmp/sessions/main.jsonl"),
     };
     const hit: MemorySearchResult = searchHit("sessions/peer/main.jsonl", "sessions", "x");
-    const cfg = asAurotroneConfig({
+    const cfg = asMaxConfig({
       tools: {
         sessions: { visibility: "all" },
         agentToAgent: { enabled: true, allow: ["*"] },

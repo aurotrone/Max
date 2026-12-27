@@ -9,7 +9,7 @@
     "suspicious": "error"
   },
   "rules": {
-    "aurotrone-boundaries/no-recursive-readdir": "error",
+    "max-boundaries/no-recursive-readdir": "error",
     "curly": "error",
     "eslint/array-callback-return": "error",
     "eslint/no-underscore-dangle": ["error", { "allow": ["__typename", "_meta"] }],
@@ -230,8 +230,8 @@
     "dist/",
     "dist-runtime/",
     // napi-rs generates the iroh binding loader and its type declarations.
-    "crates/aurotrone-iroh-node/index.js",
-    "crates/aurotrone-iroh-node/index.d.ts",
+    "crates/max-iroh-node/index.js",
+    "crates/max-iroh-node/index.d.ts",
     // Preserve the official Beam client bytes and recorded upstream hash.
     "test/fixtures/beam-live-handoff-client/beam.mjs",
     // Intentional negative-test corpora contain parser and lint violations by contract.
@@ -245,7 +245,7 @@
     "src/auto-reply/reply/export-html/template.js",
     "vendor/",
     "**/.cache/**",
-    "**/.aurotrone-runtime-deps-copy-*/**",
+    "**/.max-runtime-deps-copy-*/**",
     "**/build/**",
     "**/coverage/**",
     "**/dist/**",
@@ -318,7 +318,7 @@
           {
             "patterns": [
               {
-                "regex": "^(?:aurotrone(?:/|$)|(?:\\.\\./){3,}src/)",
+                "regex": "^(?:max(?:/|$)|(?:\\.\\./){3,}src/)",
                 "message": "worker-runtime must remain independent of application src; supply host behavior through its runtime contracts."
               }
             ]
@@ -334,12 +334,12 @@
           {
             "paths": [
               {
-                "name": "@aurotrone/ai/internal/runtime",
+                "name": "@max/ai/internal/runtime",
                 "importNames": ["claimConversationProviderState"],
                 "message": "Only the conversation writer claim (session-bootstrap.ts) may own provider state; other runs share affinity through sessionId and keep no state."
               },
               {
-                "name": "@aurotrone/ai/internal/session-resources",
+                "name": "@max/ai/internal/session-resources",
                 "importNames": ["claimConversationProviderState"],
                 "message": "Only the conversation writer claim (session-bootstrap.ts) may own provider state; other runs share affinity through sessionId and keep no state."
               }

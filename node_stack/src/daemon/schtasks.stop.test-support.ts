@@ -33,12 +33,12 @@ const readWindowsProcessStartTimeSync = vi.hoisted(() =>
 );
 
 const readNativeProcessIdentity = vi.hoisted(() =>
-  vi.fn<typeof import("@aurotrone/proc-safe/identity").readProcessIdentity>(),
+  vi.fn<typeof import("@max/proc-safe/identity").readProcessIdentity>(),
 );
 export { readNativeProcessIdentity };
 
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
   readProcessIdentity: readNativeProcessIdentity,
 }));
 
@@ -103,7 +103,7 @@ export const { formatWindowsTaskSupervisorChildArgument } =
 export const GATEWAY_PORT = 18789;
 export const SUCCESS_RESPONSE = { code: 0, stdout: "", stderr: "" } as const;
 export const INSTALLED_GATEWAY_COMMAND_LINE =
-  '"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aurotrone\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port 18789';
+  '"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\max\\AppData\\Roaming\\npm\\node_modules\\max\\dist\\index.js" gateway --port 18789';
 export const GATEWAY_OWNER: GatewayOwnerLeaseIdentity = {
   owner: "gateway-owner-1",
   pid: 4242,
@@ -111,7 +111,7 @@ export const GATEWAY_OWNER: GatewayOwnerLeaseIdentity = {
   startedAt: 100,
   port: GATEWAY_PORT,
   mode: "supervised",
-  supervisor: { kind: "schtasks", name: "Aurotrone Gateway" },
+  supervisor: { kind: "schtasks", name: "Max Gateway" },
   state: "live",
   expired: false,
 };
@@ -230,7 +230,7 @@ export async function withPreparedGatewayTask(
   run: (context: { env: Record<string, string>; stdout: PassThrough }) => Promise<void>,
   launcherSuffix = "",
 ) {
-  await withWindowsEnv("aurotrone-win-stop-", async ({ env }) => {
+  await withWindowsEnv("max-win-stop-", async ({ env }) => {
     await writeGatewayScript(env, GATEWAY_PORT);
     if (launcherSuffix) {
       const scriptPath = resolveTaskScriptPath(env);

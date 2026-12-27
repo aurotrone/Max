@@ -40,14 +40,14 @@ export function registerAuthModesSuite(): void {
 
     function configureAuth() {
       if (mode === "token") {
-        process.env.AUROTRONE_GATEWAY_TOKEN = "secret";
+        process.env.MAX_GATEWAY_TOKEN = "secret";
       }
       testState.gatewayAuth =
         mode === "token" ? { mode, token: "secret" } : { mode, password: "secret" }; // pragma: allowlist secret
     }
 
     beforeAll(async () => {
-      prevToken = process.env.AUROTRONE_GATEWAY_TOKEN;
+      prevToken = process.env.MAX_GATEWAY_TOKEN;
       configureAuth();
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       port = portClaim.port;
@@ -118,7 +118,7 @@ export function registerAuthModesSuite(): void {
         });
         expect(res.ok).toBe(false);
         expect(res.error?.message ?? "").toContain(
-          "run aurotrone dashboard on the Gateway host for a one-time sign-in link",
+          "run max dashboard on the Gateway host for a one-time sign-in link",
         );
         ws.close();
       });
@@ -148,8 +148,8 @@ export function registerAuthModesSuite(): void {
     let prevToken: string | undefined;
 
     beforeAll(async () => {
-      prevToken = process.env.AUROTRONE_GATEWAY_TOKEN;
-      delete process.env.AUROTRONE_GATEWAY_TOKEN;
+      prevToken = process.env.MAX_GATEWAY_TOKEN;
+      delete process.env.MAX_GATEWAY_TOKEN;
       testState.gatewayAuth = { mode: "none" };
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       port = portClaim.port;
@@ -157,7 +157,7 @@ export function registerAuthModesSuite(): void {
     });
 
     beforeEach(() => {
-      delete process.env.AUROTRONE_GATEWAY_TOKEN;
+      delete process.env.MAX_GATEWAY_TOKEN;
       testState.gatewayAuth = { mode: "none" };
     });
 
@@ -178,12 +178,12 @@ export function registerAuthModesSuite(): void {
     test.each([
       {
         mode: "token" as const,
-        envKey: "AUROTRONE_GATEWAY_TOKEN" as const,
+        envKey: "MAX_GATEWAY_TOKEN" as const,
         expected: "gateway auth token is blank",
       },
       {
         mode: "password" as const,
-        envKey: "AUROTRONE_GATEWAY_PASSWORD" as const,
+        envKey: "MAX_GATEWAY_PASSWORD" as const,
         expected: "gateway auth password is blank",
       },
     ])("rejects $mode mode before startup when its credential is empty", async (testCase) => {
@@ -221,7 +221,7 @@ export function registerAuthModesSuite(): void {
           controlUiEnabled: false,
         }),
       ).rejects.toThrow(
-        "without auth (set gateway.auth.token/password, or set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD",
+        "without auth (set gateway.auth.token/password, or set MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD",
       );
     });
   });
@@ -336,7 +336,7 @@ export function registerAuthModesSuite(): void {
       testTailscaleWhois.calls.length = 0;
 
       const mediaUrl = new URL(
-        "/__aurotrone__/assistant-media",
+        "/__max__/assistant-media",
         `http://${tailscaleEndpoint.host}:${tailscaleEndpoint.port}`,
       );
       mediaUrl.searchParams.set("meta", "1");

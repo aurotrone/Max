@@ -70,7 +70,7 @@ Each inbound event logs `Slack inbound admitted: …` or `Slack inbound dropped:
 Every top-level message in the app's **Messages** tab lands on one session instead of its own `:thread:<rootTs>` session. Check, in order:
 
 - The manifest uses `features.agent_view` with `assistant:write` and subscribes to `app_context_changed`. Apps on `features.assistant_view` get Assistant View threads, and Slack cannot move an app back after it switches to Agent View.
-- Aurotrone has seen an Agent View signal since install: open the app's **Messages** tab once, or send a DM from the Agent View composer. `slack suggested prompts update failed for channel D...: internal_error` in verbose logs is expected and counts as a signal.
+- Max has seen an Agent View signal since install: open the app's **Messages** tab once, or send a DM from the Agent View composer. `slack suggested prompts update failed for channel D...: internal_error` in verbose logs is expected and counts as a signal.
 - In HTTP mode, the Gateway has received at least one signed event since it started (`slack app id <id> learned from signed event`). Socket Mode reads the app ID from the app token.
 - `Slack Agent View state failed to open`, `persist`, or `load` warnings mean the stored marker could not be written or read; after a restart Agent View resumes when a marker loads or a new signal arrives.
 
@@ -83,7 +83,7 @@ Slack accepted `processing` but rejected the final `active` update. Enable [verb
 ### Socket mode not connecting
 
 - Validate the bot and app tokens and Socket Mode in Slack app settings. The App-Level Token needs `connections:write`, and both tokens must belong to the same Slack app and workspace.
-- `botTokenStatus` or `appTokenStatus: "configured_unavailable"` in `aurotrone channels status --probe --json`: the runtime could not resolve the SecretRef-backed value.
+- `botTokenStatus` or `appTokenStatus: "configured_unavailable"` in `max channels status --probe --json`: the runtime could not resolve the SecretRef-backed value.
 - `slack socket mode failed to start; retry ...` is recoverable. Missing scopes, revoked tokens, and invalid auth fail immediately.
 - `slack token mismatch ...`: the bot and app tokens belong to different Slack apps.
 
@@ -108,19 +108,19 @@ Slack accepted `processing` but rejected the final `active` update. Enable [verb
 ### Bot does not respond to non mention group messages
 
 - With `requireMention=false`, disable privacy mode: BotFather `/setprivacy` → Disable, then remove and re-add the bot to the group.
-- `aurotrone channels status` warns when config expects unmentioned group messages.
-- `aurotrone channels status --probe` checks explicit numeric group IDs; it cannot check membership for the wildcard `"*"`.
+- `max channels status` warns when config expects unmentioned group messages.
+- `max channels status --probe` checks explicit numeric group IDs; it cannot check membership for the wildcard `"*"`.
 - Quick session test: `/activation always`.
 
 ### Bot not seeing group messages at all
 
 - When `channels.telegram.groups` exists, the group must be listed (or include `"*"`).
 - Verify bot membership in the group.
-- Check `aurotrone logs --follow` for skip reasons.
+- Check `max logs --follow` for skip reasons.
 
 ### Allowlist blocks you
 
-Run `aurotrone security audit` and check the config allowlists. Run `aurotrone doctor --fix`, or replace `@username` entries with numeric sender IDs.
+Run `max security audit` and check the config allowlists. Run `max doctor --fix`, or replace `@username` entries with numeric sender IDs.
 
 ### Commands work partially or not at all
 
@@ -135,15 +135,15 @@ Run `aurotrone security audit` and check the config allowlists. Run `aurotrone d
 
 ### Messages fail with runtime owner was not published
 
-The agent's model runtime failed to start. Aurotrone retries it when the next message arrives; after two failed recoveries the message stays in the failed ingress queue with reason `runtime-recovery-failed`. Check `aurotrone logs --follow` for the publication error, fix the model or plugin problem, and resend.
+The agent's model runtime failed to start. Max retries it when the next message arrives; after two failed recoveries the message stays in the failed ingress queue with reason `runtime-recovery-failed`. Check `max logs --follow` for the publication error, fix the model or plugin problem, and resend.
 
 ### A final reply fails during a network interruption or restart
 
-Aurotrone resends an ordinary text final reply once after an ambiguous network failure or a Gateway stop mid-send. Telegram has no idempotency key, so if the original arrived, you can see a duplicate. Media, interactive payloads, and tool-initiated message actions are not resent. A generic `Network request ... failed` log alone does not show whether Telegram received the request.
+Max resends an ordinary text final reply once after an ambiguous network failure or a Gateway stop mid-send. Telegram has no idempotency key, so if the original arrived, you can see a duplicate. Media, interactive payloads, and tool-initiated message actions are not resent. A generic `Network request ... failed` log alone does not show whether Telegram received the request.
 
 ### Group replies arrive slowly or logs show flood control
 
-Telegram allows about 20 sends or edits per minute in each group, shared by all forum topics. Aurotrone paces each group to that limit, and stream previews in groups update at most every 4 seconds. Direct-chat previews update every second.
+Telegram allows about 20 sends or edits per minute in each group, shared by all forum topics. Max paces each group to that limit, and stream previews in groups update at most every 4 seconds. Direct-chat previews update every second.
 
 - `Telegram flood control on <method>: all calls for this bot wait Ns`: Telegram returned 429. All calls for that bot wait, then final replies retry.
 - With `/verbose on`, each tool summary is a separate message and can use the whole group limit. Use `/verbose off`.
@@ -155,10 +155,10 @@ Telegram allows about 20 sends or edits per minute in each group, shared by all 
 - Node 22+ with a custom fetch or proxy can abort immediately if `AbortSignal` types mismatch.
 - Some hosts resolve `api.telegram.org` to IPv6 first; broken IPv6 egress causes intermittent failures.
 - `TypeError: fetch failed` or `Network request for 'getUpdates' failed!` are retried as recoverable network errors.
-- `Polling stall detected`: Aurotrone restarts polling after 120 seconds without long-poll liveness.
-- Bun logs `failed to persist update offset ... Telegram runtime not initialized`: update Aurotrone. Clearing the checkpoint can replay received updates.
-- `aurotrone channels status --probe` and `aurotrone doctor` warn when a polling account has not completed `getUpdates`, a webhook account has not completed `setWebhook`, or polling activity is stale.
-- Bot API calls honor `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and lowercase variants. `NO_PROXY` / `no_proxy` can bypass `api.telegram.org`. Without those, `AUROTRONE_PROXY_URL` is used.
+- `Polling stall detected`: Max restarts polling after 120 seconds without long-poll liveness.
+- Bun logs `failed to persist update offset ... Telegram runtime not initialized`: update Max. Clearing the checkpoint can replay received updates.
+- `max channels status --probe` and `max doctor` warn when a polling account has not completed `getUpdates`, a webhook account has not completed `setWebhook`, or polling activity is stale.
+- Bot API calls honor `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and lowercase variants. `NO_PROXY` / `no_proxy` can bypass `api.telegram.org`. Without those, `MAX_PROXY_URL` is used.
 - Text works but attachments fail with `getaddrinfo EAI_AGAIN` or `ENOTFOUND`: set `channels.telegram.proxy` to a trusted HTTP(S) or SOCKS5 proxy so it resolves media hostnames, or configure a [managed network proxy](/security/network-proxy). The proxy endpoint must resolve locally. `dangerouslyAllowPrivateNetwork` does not fix missing DNS.
 - On VPS hosts with unstable direct egress or TLS, route Telegram through a proxy:
 
@@ -168,7 +168,7 @@ channels:
     proxy: socks5://<user>:<password>@proxy-host:1080
 ```
 
-- DNS result order: `AUROTRONE_TELEGRAM_DNS_RESULT_ORDER`, then `channels.telegram.network.dnsResultOrder`, then the process default, falling back to `ipv4first`. With `ipv4first`, address-family racing is off. `verbatim` keeps it on with a 300 ms attempt timeout, except on WSL2. Explicit `network.autoSelectFamily` or its environment overrides take precedence.
+- DNS result order: `MAX_TELEGRAM_DNS_RESULT_ORDER`, then `channels.telegram.network.dnsResultOrder`, then the process default, falling back to `ipv4first`. With `ipv4first`, address-family racing is off. `verbatim` keeps it on with a 300 ms attempt timeout, except on WSL2. Explicit `network.autoSelectFamily` or its environment overrides take precedence.
 - On dual-stack hosts with broken IPv6, set `channels.telegram.network.dnsResultOrder: "ipv4first"`.
 - On WSL2, or when IPv4-only works better:
 
@@ -192,7 +192,7 @@ channels:
   `channels.telegram.network.dangerouslyAllowPrivateNetwork` weakens Telegram media SSRF protections. Use it only for trusted operator-controlled proxies (Clash, Mihomo, Surge fake-IP routing) that answer outside the RFC 2544 range.
 </Warning>
 
-- Temporary environment overrides: `AUROTRONE_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY=1`, `AUROTRONE_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY=1`, `AUROTRONE_TELEGRAM_DNS_RESULT_ORDER=ipv4first`.
+- Temporary environment overrides: `MAX_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY=1`, `MAX_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY=1`, `MAX_TELEGRAM_DNS_RESULT_ORDER=ipv4first`.
 - Validate DNS answers:
 
 ```bash

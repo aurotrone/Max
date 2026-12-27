@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/rerank-provider",
+  "name": "@max/rerank-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone rerank Decision provider plugin",
+  "description": "Max rerank Decision provider plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

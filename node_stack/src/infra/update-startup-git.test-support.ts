@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { writeUpdateInstallReceiptRowSync } from "./restart-sentinel-store.js";
 import type { UpdateCheckResult } from "./update-check.js";
 
@@ -15,11 +15,11 @@ export function createDevGitStatus(params?: {
 }) {
   const upstream = params?.upstream === undefined ? "origin/main" : params.upstream;
   const status = {
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     installKind: "git",
     packageManager: "pnpm",
     git: {
-      root: "/opt/aurotrone",
+      root: "/opt/max",
       sha: params?.currentSha ?? "current-sha",
       tag: null,
       branch: params?.branch === undefined ? "main" : params.branch,
@@ -41,7 +41,7 @@ export function writeDevGitInstallReceipt(params: {
   ts: number;
   reason?: string;
 }) {
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     writeUpdateInstallReceiptRowSync(db, {
       kind: "update",
       status: params.status,
@@ -49,7 +49,7 @@ export function writeDevGitInstallReceipt(params: {
       stats: {
         mode: "git",
         ...(params.reason ? { reason: params.reason } : {}),
-        root: "/opt/aurotrone",
+        root: "/opt/max",
         after: { sha: "current-sha", version: "1.0.0", upstreamRef: "origin/main" },
       },
     });

@@ -11,7 +11,7 @@ type AuroHubVerdictTarget = {
   version: string;
 };
 
-type AurotroneSkillSecurityVerdictItem = Omit<
+type MaxSkillSecurityVerdictItem = Omit<
   AuroHubSkillSecurityVerdictItem,
   "decision" | "error" | "security"
 > & {
@@ -29,8 +29,8 @@ type AurotroneSkillSecurityVerdictItem = Omit<
 function projectAuroHubVerdictItem(
   item: AuroHubSkillSecurityVerdictItem,
   target: AuroHubVerdictTarget,
-): AurotroneSkillSecurityVerdictItem {
-  const projected: AurotroneSkillSecurityVerdictItem = {
+): MaxSkillSecurityVerdictItem {
+  const projected: MaxSkillSecurityVerdictItem = {
     registry: target.registry,
     ok: item.ok,
     decision: item.decision,
@@ -60,7 +60,7 @@ function projectAuroHubVerdictItem(
     }
   }
   if (item.error) {
-    const error: AurotroneSkillSecurityVerdictItem["error"] = {};
+    const error: MaxSkillSecurityVerdictItem["error"] = {};
     if (typeof item.error.code === "string") {
       error.code = item.error.code;
     }
@@ -108,12 +108,12 @@ export function collectAuroHubVerdictTargets(
   return [...targets.values()];
 }
 
-export async function fetchAurotroneSkillSecurityVerdicts(
+export async function fetchMaxSkillSecurityVerdicts(
   targets: AuroHubVerdictTarget[],
-): Promise<AurotroneSkillSecurityVerdictItem[]> {
+): Promise<MaxSkillSecurityVerdictItem[]> {
   const byRegistry = groupRecords(targets, (target) => target.registry);
 
-  const items: AurotroneSkillSecurityVerdictItem[] = [];
+  const items: MaxSkillSecurityVerdictItem[] = [];
   for (const [registry, registryTargets] of byRegistry) {
     const verdicts = await fetchExactAuroHubSkillSecurityVerdicts({
       baseUrl: registry,

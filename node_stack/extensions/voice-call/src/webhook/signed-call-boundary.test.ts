@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceProviderPlugin,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/realtime-voice";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { normalizeVoiceCallConfig } from "../config.js";
 import { CallManager } from "../manager.js";
@@ -201,7 +201,7 @@ async function connectSignedStream(streamUrl: string): Promise<WebSocket> {
 
 async function createSignedBoundaryHarness() {
   installProductionStateStore();
-  const storePath = tempDirs.make("aurotrone-signed-call-boundary-");
+  const storePath = tempDirs.make("max-signed-call-boundary-");
   const authToken = "signed-realtime-boundary-token";
   const twilioProvider = new TwilioProvider({ accountSid: ACCOUNT_SID, authToken });
   const config = normalizeVoiceCallConfig({
@@ -287,7 +287,7 @@ async function createSignedBoundaryHarness() {
         });
       }
       await manager.stop();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     },
   };
 }

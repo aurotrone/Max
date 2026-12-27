@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -8,7 +8,7 @@ import {
 import { enqueueFollowupRun } from "../../auto-reply/reply/queue/enqueue.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import {
   getActiveGatewayRootWorkCount,
@@ -28,7 +28,7 @@ import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseInspectionRefusal,
 } from "../../state/agent-database-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   captureGatewayDeviceRevocation,
   retainGatewayDeviceRevocation,
@@ -188,8 +188,8 @@ describe("retained chat work admission", () => {
 it.each(["active", "queued"] as const)(
   "refuses provider-review admission without a terminal for %s work",
   (kind) =>
-    withAurotroneTestState({ label: "exclusive-store-scope" }, async () => {
-      const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+    withMaxTestState({ label: "exclusive-store-scope" }, async () => {
+      const cfg: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg, cfg);
       const sessionKey = "agent:main:exclusive-store-scope";
       const sessionId = "same-incarnation";
@@ -218,7 +218,7 @@ it.each(["active", "queued"] as const)(
           runId: "failed-run",
           provider: "openai",
           model: "gpt-5.6-sol",
-          runtimeId: "aurotrone",
+          runtimeId: "max",
           api: "openai-chatgpt-responses",
           review: {
             explanation: "Review the operation.",

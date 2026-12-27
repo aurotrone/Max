@@ -9,6 +9,6 @@ function resolveRuntimeExecutionProfile(build) {
 export function getRuntimeExecutionProfile() {
   return (runtimeExecutionProfile ??= resolveRuntimeExecutionProfile(
     // eslint-disable-next-line no-underscore-dangle -- Compiler-owned bootstrap contract.
-    globalThis.__aurotroneStandaloneBuildInfo,
+    globalThis.__maxStandaloneBuildInfo,
   ));
 }

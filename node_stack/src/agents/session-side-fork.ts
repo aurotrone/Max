@@ -132,7 +132,7 @@ function buildSideQuestionForkPrompt(question: string, inProgressPrompt?: string
  * Answers a question about a session as a fork of that session: the session's own model, history,
  * system prompt and tool definitions, with the question appended. The fork never writes to the
  * parent transcript. Harnesses that declare a native side-question hook run their own fork; every other
- * session runs the Aurotrone session fork.
+ * session runs the Max session fork.
  */
 export async function runSessionSideFork(
   paramsInput: SessionSideForkParams,

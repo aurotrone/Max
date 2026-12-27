@@ -77,7 +77,7 @@ export function writePackageTarball(
   root: string,
   name: string,
   version: string,
-  fileName = "aurotrone.tgz",
+  fileName = "max.tgz",
 ) {
   const manifest = { name, version };
   const key = JSON.stringify(manifest);

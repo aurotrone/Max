@@ -21,7 +21,7 @@ import { sha256Hex } from "../../infra/crypto-digest.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { acquireFileLock } from "../../infra/file-lock.js";
 import { removeTemporaryArtifacts } from "../../infra/temp-artifact-cleanup.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { areBundledPluginsDisabled, resolveBundledPluginsDir } from "../../plugins/bundled-dir.js";
 import { shouldRejectHardlinkedPluginFiles } from "../../plugins/hardlink-policy.js";
@@ -90,7 +90,7 @@ export async function resolveExplicitSkillResource(
       fileName: AUROHUB_SKILL_ARCHIVE_ROOT_MARKERS.find(
         (name) => name === path.basename(selection.path),
       ),
-      source: "aurotrone-resources",
+      source: "max-resources",
       maxBytes: SKILL_LIBRARY_MAX_FILE_BYTES,
     })?.skill ?? null
   );
@@ -457,10 +457,10 @@ export async function materializeSkillResources(
   assertCurrent();
   const directory = scope
     ? path.join(
-        resolvePreferredAurotroneTmpDir(),
+        resolvePreferredMaxTmpDir(),
         `skill-resources-${sha256Hex(JSON.stringify([scope.sessionId, scope.workspaceDir])).slice(0, 16)}`,
       )
-    : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-skill-resources-"));
+    : await fs.mkdtemp(path.join(os.tmpdir(), "max-skill-resources-"));
   scope?.onPhase?.("lock-start");
   const lock = scope
     ? await acquireFileLock(directory, {
@@ -523,8 +523,8 @@ export async function materializeSkillResources(
         contentHash: bundle.revision,
         filePath,
         baseDir,
-        source: "aurotrone-resources",
-        sourceInfo: createSyntheticSourceInfo(filePath, { source: "aurotrone-resources", baseDir }),
+        source: "max-resources",
+        sourceInfo: createSyntheticSourceInfo(filePath, { source: "max-resources", baseDir }),
         disableModelInvocation: skill.modelVisible === false,
       });
     }

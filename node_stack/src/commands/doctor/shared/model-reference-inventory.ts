@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import {
   collectConfiguredModelRefs,
   visitModelSelectorRefs,
-} from "@aurotrone/model-catalog-core/configured-model-refs";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/configured-model-refs";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds } from "../../../agents/agent-scope.js";
 import { scanDoctorSessionEntriesTolerant } from "../../../config/sessions/session-accessor.js";
 import { prepareSqliteTargetFromSessionStorePath } from "../../../config/sessions/session-sqlite-target.js";
@@ -11,11 +11,11 @@ import {
   resolveAllAgentSessionStoreTargetsSync,
   resolveConfiguredAgentDatabaseTargets,
 } from "../../../config/sessions/targets.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { prepareArtifactPreservingSqliteRead } from "../../../infra/sqlite-snapshot-source.js";
 import { createRetainedAgentDatabaseMatcher } from "../../../state/agent-deletion-discovery.js";
 import { isArtifactPreservingStateRead } from "../../../state/artifact-preserving-state-reads.js";
-import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../../../state/aurotrone-state-db-readonly.js";
+import { getActiveMaxStateDatabaseReadSnapshotAsync } from "../../../state/max-state-db-readonly.js";
 import { readCronStoreSelectionForDoctor } from "../cron/default-store-selection.js";
 import { loadLegacyCronRepairState } from "../cron/legacy-repair.js";
 import { createDoctorModelRefResolver } from "./model-reference-resolver.js";
@@ -31,12 +31,12 @@ export type DoctorModelReferenceInventory = {
 };
 
 export async function inspectDoctorModelReferences(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   matches: (modelRef: string) => boolean;
 }): Promise<DoctorModelReferenceInventory> {
   const env = params.env ?? process.env;
-  await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
+  await getActiveMaxStateDatabaseReadSnapshotAsync({ env });
   const resolve = createDoctorModelRefResolver(params.cfg);
   const refs = new Map<string, DoctorModelReference>();
   const warnings: string[] = [];
@@ -111,7 +111,7 @@ export async function inspectDoctorModelReferences(params: {
     const selection = await readCronStoreSelectionForDoctor(params.cfg, env);
     if (selection.status !== "ready") {
       warnings.push(
-        "Cron model reference scan was incomplete: select a cron partition with aurotrone doctor --fix, then rerun Doctor.",
+        "Cron model reference scan was incomplete: select a cron partition with max doctor --fix, then rerun Doctor.",
       );
     } else {
       const state = await loadLegacyCronRepairState({

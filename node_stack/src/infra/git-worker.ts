@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import type { Transferable } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   GitWorktreeEffect,
   GitWorktreeEffectResult,
@@ -43,7 +43,7 @@ import {
 import { resolveEnvironmentValue } from "./process-env.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import { createWorkerMutationAuthority } from "./worker-mutation-authority.js";
 import {
   WorkerTaskError,
@@ -73,7 +73,7 @@ const MAX_PENDING_OPERATIONS = 128;
 const WORKER_PHASE_TIMEOUT_MS = 30 * 60_000;
 let reportedMissingWorkspaceGitBroker = false;
 const log = createSubsystemLogger("git/worker");
-const operationDiagnostics = channel("aurotrone.git.operation");
+const operationDiagnostics = channel("max.git.operation");
 const SPAWN_OPERATIONS = {
   "github.profile-token": "github.identity",
   "github.profile-stage": "github.identity",
@@ -133,7 +133,7 @@ const SPAWN_OPERATIONS = {
 
 function runtime(): GitWorkerRuntime {
   return resolveGlobalSingleton<GitWorkerRuntime>(
-    Symbol.for("aurotrone.gitOperations"),
+    Symbol.for("max.gitOperations"),
     () => ({ pending: new Set() }),
     (state) => {
       state.closing ??= (async () => {
@@ -314,7 +314,7 @@ async function executeOperation(
 ): Promise<GitWorkerResult> {
   const brokerEligible =
     process.platform === "linux" &&
-    baseEnv.AUROTRONE_GATEWAY_HOST_LIFELINE?.trim() !== "stdin" &&
+    baseEnv.MAX_GATEWAY_HOST_LIFELINE?.trim() !== "stdin" &&
     (command.type === "workspace.reconcile.patch" ||
       command.type === "workspace.reconcile.apply" ||
       command.type === "workspace.reconcile.recover");
@@ -561,10 +561,10 @@ async function executeOperation(
         const directory = await fs.mkdtemp(
           workspace
             ? path.join(
-                resolvePreferredAurotroneTmpDir(),
-                workspace === "apply" ? "aurotrone-no-git-" : `aurotrone-workspace-${workspace}-`,
+                resolvePreferredMaxTmpDir(),
+                workspace === "apply" ? "max-no-git-" : `max-workspace-${workspace}-`,
               )
-            : path.join(os.tmpdir(), "aurotrone-git-operation-"),
+            : path.join(os.tmpdir(), "max-git-operation-"),
         );
         temporaryDirectories.add(directory);
         result = directory;

@@ -6,7 +6,7 @@ import {
   makeTempDir,
   resetPluginAutoEnableTestState,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProviderUsageSnapshotWithPlugin } from "./provider-runtime.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
@@ -21,8 +21,8 @@ function makeCodexManifestEnv(): NodeJS.ProcessEnv {
   const bundledPluginsDir = path.join(makeTempDir(), "extensions");
   const pluginDir = path.join(bundledPluginsDir, "codex");
   writeArtifacts(pluginDir, {
-    "package.json": { name: "@aurotrone/codex-test", aurotrone: { extensions: ["./index.cjs"] } },
-    "aurotrone.plugin.json": {
+    "package.json": { name: "@max/codex-test", max: { extensions: ["./index.cjs"] } },
+    "max.plugin.json": {
       id: "codex",
       activation: { onAgentHarnesses: ["codex"] },
       configSchema: { type: "object" },
@@ -40,7 +40,7 @@ function makeCodexManifestEnv(): NodeJS.ProcessEnv {
       },
     };\n`,
   });
-  return makeIsolatedEnv({ AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir });
+  return makeIsolatedEnv({ MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir });
 }
 
 const usageSnapshot = {
@@ -51,7 +51,7 @@ const usageSnapshot = {
 
 function usageParams(
   provider: string,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   env: NodeJS.ProcessEnv = {},
   workspaceDir = process.cwd(),
 ) {
@@ -90,20 +90,20 @@ it("does not reuse an unrelated Gateway registry for cold harness usage", async 
 
 it.each([
   {
-    config: { plugins: { enabled: false } } satisfies AurotroneConfig,
+    config: { plugins: { enabled: false } } satisfies MaxConfig,
     expectedReason: "plugins disabled",
   },
   {
-    config: { plugins: { allow: ["openai", "memory-core"] } } satisfies AurotroneConfig,
+    config: { plugins: { allow: ["openai", "memory-core"] } } satisfies MaxConfig,
     expectedReason: "not in allowlist",
   },
 ])("reports $expectedReason in cold usage diagnostics", async ({ config, expectedReason }) => {
   const workspaceDir = makeTempDir();
   const env = makeCodexManifestEnv();
   for (const key of [
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+    "MAX_STATE_DIR",
+    "MAX_BUNDLED_PLUGINS_DIR",
+    "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
   ]) {
     vi.stubEnv(key, env[key] ?? "");
   }

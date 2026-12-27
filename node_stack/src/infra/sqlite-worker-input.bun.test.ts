@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1")(
   "transfers Bun maintenance, prepared input, commands and frames through the SQLite owner",
   () => {
     const home = temp.make("sqlite-worker-input-bun-");
@@ -13,7 +13,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       process.env.BUN_BIN ?? "bun",
       [
         "--no-install",
-        "--conditions=aurotrone-custom",
+        "--conditions=max-custom",
         fileURLToPath(new URL("./sqlite-worker-input.bun.test-support.ts", import.meta.url)),
         home,
       ],

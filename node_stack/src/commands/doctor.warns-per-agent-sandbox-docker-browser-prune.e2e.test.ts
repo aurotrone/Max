@@ -51,9 +51,9 @@ describe("doctor command", () => {
   }, 30_000);
 
   it("does not warn when only the active workspace is present", async () => {
-    const workspace = "/Users/aurotrone/aurotrone";
+    const workspace = "/Users/max/Max";
     mockDoctorConfigSnapshot({ config: { agents: { defaults: { workspace } } } });
-    const homedirSpy = vi.spyOn(os, "homedir").mockReturnValue("/Users/aurotrone");
+    const homedirSpy = vi.spyOn(os, "homedir").mockReturnValue("/Users/max");
     const realExists = fs.existsSync;
     const existsSpy = vi
       .spyOn(fs, "existsSync")

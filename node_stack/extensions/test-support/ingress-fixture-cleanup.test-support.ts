@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeAll, beforeEach, expect, vi } from "vitest";
 
 type CleanupObservation = {
@@ -16,7 +16,7 @@ type CleanupObservation = {
 
 export function useIngressFixtureCleanup(removal: "async" | "sync" = "async") {
   const observations: CleanupObservation[] = [];
-  const closeDatabase = sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync;
+  const closeDatabase = sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync;
   const remove = fs.rm;
   const removeSync = fsSync.rmSync;
 
@@ -27,7 +27,7 @@ export function useIngressFixtureCleanup(removal: "async" | "sync" = "async") {
   }
 
   function install() {
-    vi.spyOn(sqliteRuntimeTesting, "closeAurotroneStateDatabaseByPathAsync").mockImplementation(
+    vi.spyOn(sqliteRuntimeTesting, "closeMaxStateDatabaseByPathAsync").mockImplementation(
       async (...args) => {
         const result = await closeDatabase(...args);
         observations
@@ -105,7 +105,7 @@ export function useIngressFixtureCleanup(removal: "async" | "sync" = "async") {
   return (root: string) => {
     const entry: CleanupObservation = {
       root,
-      databasePath: path.join(root, "state", "aurotrone.sqlite"),
+      databasePath: path.join(root, "state", "max.sqlite"),
       closedDatabasePaths: [],
       removalsAfterClose: [],
       stopped: false,

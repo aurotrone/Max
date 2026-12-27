@@ -126,7 +126,7 @@ describe("manifest auth choice dispatch", () => {
   });
 });
 
-const env = { AUROTRONE_HOME: "/tmp/aurotrone-home" };
+const env = { MAX_HOME: "/tmp/max-home" };
 
 describe("provider wizard boundaries", () => {
   beforeEach(() => {

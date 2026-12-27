@@ -1,10 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { resolveBundledPluginsDir } from "../../plugins/bundled-dir.js";
 
-const AUROTRONE_PACKAGE_ROOT =
-  resolveAurotronePackageRootSync({
+const MAX_PACKAGE_ROOT =
+  resolveMaxPackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url.startsWith("file:") ? import.meta.url : undefined,
@@ -33,7 +33,7 @@ export function resolveBundledChannelRootScope(
   const bundledPluginsDir = resolveBundledPluginsDir(env);
   if (!bundledPluginsDir) {
     return {
-      packageRoot: AUROTRONE_PACKAGE_ROOT,
+      packageRoot: MAX_PACKAGE_ROOT,
     };
   }
   const resolvedPluginsDir = path.resolve(bundledPluginsDir);

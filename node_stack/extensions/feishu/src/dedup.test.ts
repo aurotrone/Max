@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { feishuDedupeState } from "./dedup-state.js";
 import {
@@ -17,14 +17,14 @@ let tempDir: string | undefined;
 const message = (messageId: string) => ({ messageId, namespace: "account-a" });
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-feishu-dedup-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-feishu-dedup-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   feishuDedupeState.reset();
 });
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   if (tempDir) {
@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 async function restartFeishuDedup(): Promise<void> {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   feishuDedupeState.reset();
 }
 
@@ -80,7 +80,7 @@ describe("Feishu claimable dedupe", () => {
   it("keeps deduping in memory and logs when plugin-state persistence fails", async () => {
     const blockedPath = path.join(tempDir as string, "not-a-dir");
     fs.writeFileSync(blockedPath, "x", "utf8");
-    process.env.AUROTRONE_STATE_DIR = path.join(blockedPath, "nested");
+    process.env.MAX_STATE_DIR = path.join(blockedPath, "nested");
     const log = vi.fn();
     const params = { ...message("msg-9"), log };
 

@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { buildGatewayBenchChildArgs } from "../lib/gateway-bench-runtime.ts";
@@ -69,12 +69,12 @@ async function durablePayloads(env: NodeJS.ProcessEnv) {
     process.env = { ...env };
     const [reader, context, state] = await Promise.all([
       import("../../src/agents/subagents/registry/subagent-registry.store.read.ts"),
-      import("../../src/state/aurotrone-state-worker-context.ts"),
-      import("../../src/state/aurotrone-state-db.ts"),
+      import("../../src/state/max-state-worker-context.ts"),
+      import("../../src/state/max-state-db.ts"),
     ]);
     try {
       const rows = await reader.readAllSubagentRunsInWorker(
-        context.captureAurotroneStateWorkerContext(),
+        context.captureMaxStateWorkerContext(),
       );
       const digest = createHash("sha256");
       let undelivered = 0;
@@ -95,7 +95,7 @@ async function durablePayloads(env: NodeJS.ProcessEnv) {
       }
       return { runs: rows.size, undelivered, sha256: digest.digest("hex") };
     } finally {
-      await state.closeAurotroneStateDatabaseAsync();
+      await state.closeMaxStateDatabaseAsync();
     }
   } finally {
     process.env = previous;
@@ -146,19 +146,19 @@ for (const runs of [count, count * 2]) {
   try {
     process.env = { ...env };
     const [state, sql, codec, kernel, reply] = await Promise.all([
-      import("../../src/state/aurotrone-state-db.ts"),
+      import("../../src/state/max-state-db.ts"),
       import("../../src/infra/kysely-sync.ts"),
       import("../../src/agents/subagents/registry/subagent-registry.store.codec.ts"),
       import("../../src/agents/subagents/registry/subagent-registry.store.kernel.ts"),
       import("../../src/agents/agent-run-terminal-reply.ts"),
     ]);
     try {
-      state.runAurotroneStateWriteTransaction((database) => {
+      state.runMaxStateWriteTransaction((database) => {
         const rows = sql.executeSqliteQuerySync(
           database.db,
           sql
             .getNodeSqliteKysely<
-              Pick<import("../../src/state/aurotrone-state-db.generated.ts").DB, "subagent_runs">
+              Pick<import("../../src/state/max-state-db.generated.ts").DB, "subagent_runs">
             >(database.db)
             .selectFrom("subagent_runs")
             .selectAll(),
@@ -195,7 +195,7 @@ for (const runs of [count, count * 2]) {
         );
       });
     } finally {
-      await state.closeAurotroneStateDatabaseAsync();
+      await state.closeMaxStateDatabaseAsync();
     }
   } finally {
     process.env = priorEnv;

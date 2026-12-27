@@ -1,6 +1,6 @@
-import { isOpenAIResponsesApi } from "@aurotrone/ai/transports";
+import { isOpenAIResponsesApi } from "@max/ai/transports";
 import { getOwnedSessionTranscriptReader } from "../../../config/sessions/transcript-write-context.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
 import type { ContextEngine } from "../../../context-engine/types.js";
 import { registerTurnObject } from "../../../infra/turn-object-census.js";
 import { toolRepeatDiagnostics } from "../../../logging/diagnostic-tool-loop.js";
@@ -648,7 +648,7 @@ export async function prepareEmbeddedAttemptSessionManager(
         activeAgentId: input.sessionAgentId,
         contextEnginePluginId: input.resolveActiveContextEnginePluginId(),
       }),
-      contextEngineHostSupport: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+      contextEngineHostSupport: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
       providerId: attempt.provider,
       requestedModelId: attempt.requestedModelId,
       modelId: attempt.modelId,

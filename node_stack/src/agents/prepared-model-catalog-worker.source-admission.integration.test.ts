@@ -45,9 +45,9 @@ it.each([false, true])(
         name: PROVIDER_ID,
         version: "1.0.0",
         dependencies: { "eager-native": "1.0.0" },
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       },
-      "aurotrone.plugin.json": {
+      "max.plugin.json": {
         id: PROVIDER_ID,
         providers: [PROVIDER_ID],
         modelCatalog: { discovery: { [PROVIDER_ID]: "runtime" } },

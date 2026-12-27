@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { runCiManifestFixture } from "./ci-workflow-manifest.test-support.ts";
 import { evaluateWorkflowExpression, readCiWorkflow } from "./ci-workflow.test-support.ts";
@@ -26,7 +26,7 @@ describe("Control UI WebKit selection", () => {
       eventName: "pull_request",
       runNode: false,
       changedPaths: [file],
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "true" },
     });
     expect(result.status, result.output).toBe(0);
     expect(result.outputs.run_ui_webkit).toBe(String(selected));
@@ -43,13 +43,13 @@ describe("Control UI WebKit selection", () => {
     {
       eventName: "pull_request" as const,
       changedPaths: ["ui/vitest.config.ts"],
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "false" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "false" },
     },
   ])("omits WebKit when its current UI row is unavailable: %j", (options) => {
     const result = runCiManifestFixture({
       bundledPlanner: true,
       runNode: false,
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "true" },
       ...options,
     });
     expect(result.status, result.output).toBe(0);
@@ -71,7 +71,7 @@ describe("Control UI WebKit selection", () => {
         expect(
           evaluateWorkflowExpression(step.if, {
             eventName: "pull_request",
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runAttempt: 1,
             matrix: { shard },
             failed: true,

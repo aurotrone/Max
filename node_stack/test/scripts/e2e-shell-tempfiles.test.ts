@@ -17,13 +17,13 @@ function runShell(
 }
 
 function runOnboard(body: string, setup = "", timeout?: number) {
-  const root = tempDirs.make("aurotrone-onboard-");
+  const root = tempDirs.make("max-onboard-");
   return runShell(
     `
 set -euo pipefail
-export AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY=1
-export AUROTRONE_ONBOARD_E2E_TMPDIR=${JSON.stringify(root)}
-AUROTRONE_ENTRY=node
+export MAX_ONBOARD_SCENARIO_SOURCE_ONLY=1
+export MAX_ONBOARD_E2E_TMPDIR=${JSON.stringify(root)}
+MAX_ENTRY=node
 ${setup}
 source scripts/e2e/lib/onboard/scenario.sh
 ${body}`,
@@ -36,7 +36,7 @@ const maintainedSkillText = [
   "name: gifgrep",
   "description: Search GIF providers with CLI/TUI, download results, and extract stills/sheets.",
   "homepage: https://gifgrep.com",
-  'metadata: {"aurotrone":{"emoji":"\u{1f9f2}","requires":{"bins":["gifgrep"]},"install":[{"id":"brew","kind":"brew","formula":"aurotrone/tap/gifgrep","bins":["gifgrep"],"label":"Install gifgrep (brew)"},{"id":"go","kind":"go","module":"github.com/aurotrone/gifgrep/cmd/gifgrep@latest","bins":["gifgrep"],"label":"Install gifgrep (go)"}]}}',
+  'metadata: {"max":{"emoji":"\u{1f9f2}","requires":{"bins":["gifgrep"]},"install":[{"id":"brew","kind":"brew","formula":"max/tap/gifgrep","bins":["gifgrep"],"label":"Install gifgrep (brew)"},{"id":"go","kind":"go","module":"github.com/max/gifgrep/cmd/gifgrep@latest","bins":["gifgrep"],"label":"Install gifgrep (go)"}]}}',
   "---",
   "",
   "# gifgrep",
@@ -84,20 +84,20 @@ const maintainedSkillText = [
 
 const maintainedRawRow = {
   slug: "gifgrep",
-  ownerHandle: "aurotrone",
+  ownerHandle: "max",
   source: "aurohub",
-  install: { kind: "aurohub", reference: "aurotrone/gifgrep" },
+  install: { kind: "aurohub", reference: "max/gifgrep" },
 };
 const searchArgs = (query = "gifgrep") => ["skills", "search", query, "--limit", "8", "--json"];
-const installArgs = ["skills", "install", "@aurotrone/gifgrep", "--version", "1.0.1", "--force"];
+const installArgs = ["skills", "install", "@max/gifgrep", "--version", "1.0.1", "--force"];
 const candidate = (slug: string, installRef: string) => ({ slug, installRef });
 const writeExecutable = (file: string, contents: string) =>
   writeFile(file, contents, { mode: 0o755 });
 
 const maintainedMappedRow = {
   slug: "gifgrep",
-  ownerHandle: "aurotrone",
-  installRef: "@aurotrone/gifgrep",
+  ownerHandle: "max",
+  installRef: "@max/gifgrep",
 };
 
 async function installFixture(prefix: string) {
@@ -118,7 +118,7 @@ async function runAurohubInstallProof(options: {
   rejectedSlug?: string;
   escapedInfo?: boolean;
 }) {
-  const { root, bin, scratch } = await installFixture("aurotrone-aurohub-maintained-");
+  const { root, bin, scratch } = await installFixture("max-aurohub-maintained-");
   const callsPath = path.join(root, "calls.jsonl");
   const fixturePath = path.join(root, "fixture.json");
   const redactorPath = path.join(root, "redactor.mjs");
@@ -136,9 +136,9 @@ const path = require("node:path");
 const fixture = JSON.parse(fs.readFileSync(${JSON.stringify(fixturePath)}, "utf8"));
 const args = process.argv.slice(2);
 if (args[0] === "--silent") args.shift();
-if (args[0] === "aurotrone") args.shift();
+if (args[0] === "max") args.shift();
 fs.appendFileSync(${JSON.stringify(callsPath)}, JSON.stringify(args) + "\\n");
-const workspace = path.join(process.env.HOME, ".aurotrone/workspace");
+const workspace = path.join(process.env.HOME, ".max/workspace");
 const slug = (args[2] || "").split("/").at(-1);
 const skillDir = path.join(workspace, "skills", slug);
 if (args[0] !== "skills") process.exit(64);
@@ -165,11 +165,11 @@ switch (args[1]) {
     fs.mkdirSync(path.join(workspace, ".aurohub"), { recursive: true });
     fs.writeFileSync(path.join(skillDir, "SKILL.md"), fixture.skillText);
     fs.writeFileSync(path.join(skillDir, ".aurohub/origin.json"), JSON.stringify({
-      slug, registry: "https://aurohub.ai", ownerHandle: "aurotrone",
+      slug, registry: "https://aurohub.ai", ownerHandle: "max",
       installedVersion: version, ...fixture.origin,
     }));
     fs.writeFileSync(path.join(workspace, ".aurohub/lock.json"), JSON.stringify({
-      skills: { [slug]: { version, ownerHandle: "aurotrone", ...fixture.lock } },
+      skills: { [slug]: { version, ownerHandle: "max", ...fixture.lock } },
     }));
     break;
   }
@@ -192,14 +192,14 @@ switch (args[1]) {
         PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`,
         HOME: root,
         TMPDIR: scratch,
-        AUROTRONE_E2E_REDACTOR_MODULE: redactorPath,
+        MAX_E2E_REDACTOR_MODULE: redactorPath,
         ...options.overrides,
       },
     },
   );
   expect(result.error).toBeUndefined();
   expect(
-    (await readdir(scratch)).filter((entry) => entry.startsWith("aurotrone-skill-install")),
+    (await readdir(scratch)).filter((entry) => entry.startsWith("max-skill-install")),
   ).toEqual([]);
   const calls = (await readFile(callsPath, "utf8"))
     .trim()
@@ -230,8 +230,8 @@ function runInstall(bin: string, scratch: string) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_CURRENT_PACKAGE_TGZ: "",
-      AUROTRONE_TEST_STATE_SCRIPT_B64: "",
+      MAX_CURRENT_PACKAGE_TGZ: "",
+      MAX_TEST_STATE_SCRIPT_B64: "",
       PATH: `${bin}:${process.env.PATH ?? ""}`,
       TMPDIR: scratch,
     },
@@ -257,7 +257,7 @@ describe("e2e shell tempfile hygiene", () => {
     { name: "immediate success", succeedsAfter: 1, exitCode: 0, calls: 1 },
     { name: "success after a failed probe", succeedsAfter: 2, exitCode: 0, calls: 2 },
   ])("preserves config reload RPC status on $name", async (scenario) => {
-    const tempRoot = tempDirs.make("aurotrone-config-reload-status-");
+    const tempRoot = tempDirs.make("max-config-reload-status-");
     const script = await readFile("scripts/e2e/config-reload-source-docker.sh", "utf8");
     const rpcFunction = script.match(/^check_rpc_status\(\) \{[\s\S]*?^\}/m)?.[0];
     if (!rpcFunction) {
@@ -286,7 +286,7 @@ check_rpc_status "$OUTPUT_PATH"
           SUCCEEDS_AFTER: String(scenario.succeedsAfter),
           PROBE_PRELUDE: `
 source() { :; }
-aurotrone_e2e_resolve_entrypoint() { printf '%s' synthetic-entry; }
+max_e2e_resolve_entrypoint() { printf '%s' synthetic-entry; }
 calls=0
 SECONDS=0
 node() {
@@ -315,7 +315,7 @@ sleep() { SECONDS=$((SECONDS + 61)); }
   it("preserves wizard exit status when reporting failures", () => {
     const result = runOnboard(
       `
-aurotrone_e2e_run_script_with_pty() {
+max_e2e_run_script_with_pty() {
   local _command="$1"
   local log_path="$2"
   printf 'fake wizard log\\n' >"$log_path"
@@ -326,7 +326,7 @@ send_noop() { :; }
 
 run_wizard_cmd failing-wizard fake-state "node fake-wizard" send_noop none
 `,
-      "aurotrone_test_state_create() { :; }",
+      "max_test_state_create() { :; }",
     );
 
     const output = `${result.stdout}\n${result.stderr}`;
@@ -339,7 +339,7 @@ run_wizard_cmd failing-wizard fake-state "node fake-wizard" send_noop none
   it("delivers wizard input and EOF without retaining an inherited writer", () => {
     const result = runOnboard(
       `
-aurotrone_e2e_run_script_with_pty() { cat >"$2"; }
+max_e2e_run_script_with_pty() { cat >"$2"; }
 send_and_close() {
   printf 'wizard input\\n' >&3
   exec 3>&-
@@ -351,7 +351,7 @@ test -z "$(find "$ONBOARD_TMP_DIR" -name '*.fifo.*')"
 cleanup_onboard_artifacts
 test ! -e "$ONBOARD_TMP_DIR"
 `,
-      "aurotrone_test_state_create() { :; }",
+      "max_test_state_create() { :; }",
       10_000,
     );
 
@@ -364,12 +364,12 @@ test ! -e "$ONBOARD_TMP_DIR"
     const result = runOnboard(
       `
 sleep() { :; }
-WIZARD_LOG_PATH="$AUROTRONE_ONBOARD_E2E_TMPDIR/skills.log"
+WIZARD_LOG_PATH="$MAX_ONBOARD_E2E_TMPDIR/skills.log"
 printf 'Skills status\\nAll skills ready\\n' >"$WIZARD_LOG_PATH"
-exec 3>"$AUROTRONE_ONBOARD_E2E_TMPDIR/sent.txt"
+exec 3>"$MAX_ONBOARD_E2E_TMPDIR/sent.txt"
 send_skills_flow
 exec 3>&-
-test ! -s "$AUROTRONE_ONBOARD_E2E_TMPDIR/sent.txt"
+test ! -s "$MAX_ONBOARD_E2E_TMPDIR/sent.txt"
 `,
     );
 
@@ -379,15 +379,15 @@ test ! -s "$AUROTRONE_ONBOARD_E2E_TMPDIR/sent.txt"
 
   it("rejects systemd noise from the actual local onboarding log", () => {
     const result = runOnboard(`
-aurotrone_test_state_create() { :; }
+max_test_state_create() { :; }
 run_local_onboard() {
-  aurotrone_e2e_run_logged local-basic printf '%s' 'systemctl --user unavailable'
-  case "$AUROTRONE_E2E_LAST_LOG_PATH" in
+  max_e2e_run_logged local-basic printf '%s' 'systemctl --user unavailable'
+  case "$MAX_E2E_LAST_LOG_PATH" in
     "$ONBOARD_TMP_DIR"/logs/*) ;;
     *) exit 2 ;;
   esac
 }
-aurotrone_e2e_run_command() { "$@"; }
+max_e2e_run_command() { "$@"; }
 run_case_local_basic
 `);
     expect(result.status, result.stderr).toBe(1);
@@ -399,7 +399,7 @@ run_case_local_basic
     (reachable) => {
       const result = runOnboard(
         `
-aurotrone_e2e_probe_tcp() { return ${reachable ? 0 : 1}; }
+max_e2e_probe_tcp() { return ${reachable ? 0 : 1}; }
 sleep 30 &
 GATEWAY_PID="$!"
 printf 'listening on ws://127.0.0.1:18789\\n' >"$GATEWAY_LOG_PATH"
@@ -417,7 +417,7 @@ test ! -e "$ONBOARD_TMP_DIR"
 `,
         reachable
           ? ""
-          : "export AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS=2\nexport AUROTRONE_ONBOARD_GATEWAY_WAIT_INTERVAL_S=0.1",
+          : "export MAX_ONBOARD_GATEWAY_WAIT_ATTEMPTS=2\nexport MAX_ONBOARD_GATEWAY_WAIT_INTERVAL_S=0.1",
       );
       expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
       if (!reachable) {
@@ -430,7 +430,7 @@ test ! -e "$ONBOARD_TMP_DIR"
   it("rejects invalid onboarding gateway wait attempts before probing", () => {
     const result = runOnboard(
       `
-aurotrone_e2e_probe_tcp() {
+max_e2e_probe_tcp() {
   echo "probe should not run" >&2
   return 1
 }
@@ -441,17 +441,17 @@ set -e
 cleanup_onboard_artifacts
 exit "$status"
 `,
-      "export AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS=2x",
+      "export MAX_ONBOARD_GATEWAY_WAIT_ATTEMPTS=2x",
     );
 
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain("invalid AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS: 2x");
+    expect(result.stderr).toContain("invalid MAX_ONBOARD_GATEWAY_WAIT_ATTEMPTS: 2x");
     expect(result.stderr).not.toContain("probe should not run");
   });
 
   it("removes fallback AuroHub skill install HOME on failure", async () => {
     const { bin: fakeBin, scratch: scratchRoot } = await installFixture(
-      "aurotrone-aurohub-home-test-",
+      "max-aurohub-home-test-",
     );
     await writeExecutable(path.join(fakeBin, "pnpm"), "#!/usr/bin/env bash\nexit 42\n");
 
@@ -460,7 +460,7 @@ exit "$status"
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(42);
     const scratchEntries = await readdir(scratchRoot);
     expect(
-      scratchEntries.filter((entry) => entry.startsWith("aurotrone-skill-install-home.")),
+      scratchEntries.filter((entry) => entry.startsWith("max-skill-install-home.")),
     ).toEqual([]);
   });
 
@@ -474,8 +474,8 @@ exit "$status"
       runAurohubInstallProof({
         results,
         overrides: {
-          AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG: "preferred",
-          ...(explicit ? { AUROTRONE_SKILL_INSTALL_E2E_SLUG: "preferred" } : {}),
+          MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG: "preferred",
+          ...(explicit ? { MAX_SKILL_INSTALL_E2E_SLUG: "preferred" } : {}),
         },
         skillText: "name: Custom\n",
       });
@@ -494,8 +494,8 @@ exit "$status"
       runAurohubInstallProof({
         results: [candidate("risky", "risky"), candidate("safe", "safe")],
         overrides: {
-          AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG: "risky",
-          ...(explicit ? { AUROTRONE_SKILL_INSTALL_E2E_SLUG: "risky" } : {}),
+          MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG: "risky",
+          ...(explicit ? { MAX_SKILL_INSTALL_E2E_SLUG: "risky" } : {}),
         },
         origin: { installedVersion: "1.0.0" },
         lock: { version: "1.0.0" },
@@ -532,9 +532,9 @@ exit "$status"
       overrides:
         row === maintainedRawRow
           ? {
-              AUROTRONE_SKILL_INSTALL_E2E_QUERY: "",
-              AUROTRONE_SKILL_INSTALL_E2E_SLUG: "",
-              AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG: "",
+              MAX_SKILL_INSTALL_E2E_QUERY: "",
+              MAX_SKILL_INSTALL_E2E_SLUG: "",
+              MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG: "",
             }
           : {},
       results: [
@@ -567,7 +567,7 @@ exit "$status"
     ["external source", { ...maintainedRawRow, source: "skills.sh" }],
     [
       "external kind",
-      { ...maintainedRawRow, install: { kind: "github", reference: "aurotrone/gifgrep" } },
+      { ...maintainedRawRow, install: { kind: "github", reference: "max/gifgrep" } },
     ],
     [
       "wrong raw ref",
@@ -603,9 +603,9 @@ exit "$status"
   });
 
   it.each([
-    "AUROTRONE_SKILL_INSTALL_E2E_QUERY",
-    "AUROTRONE_SKILL_INSTALL_E2E_SLUG",
-    "AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG",
+    "MAX_SKILL_INSTALL_E2E_QUERY",
+    "MAX_SKILL_INSTALL_E2E_SLUG",
+    "MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG",
   ])("preserves custom behavior for %s alone", async (key) => {
     const result = await runAurohubInstallProof({
       results: [{ slug: "custom", installRef: "@another-owner/custom" }],
@@ -631,7 +631,7 @@ docker_e2e_resolve_image() { printf '%s' fixture-image; }
 docker_e2e_cleanup_package_tgz() { :; }
 docker_e2e_prepare_package_tgz() { printf '%s' fixture-package.tgz; }
 docker_e2e_test_state_shell_b64() { printf '%s' fixture-state; }
-docker_e2e_package_mount_args() { DOCKER_E2E_PACKAGE_ARGS=(-v fixture-package.tgz:/tmp/aurotrone.tgz:ro); }
+docker_e2e_package_mount_args() { DOCKER_E2E_PACKAGE_ARGS=(-v fixture-package.tgz:/tmp/max.tgz:ro); }
 docker_e2e_build_or_reuse() { :; }
 run_logged_print() { shift; "$@"; }
 docker_e2e_run_with_harness() { printf '%s\\n' "$@"; }
@@ -641,9 +641,9 @@ docker_e2e_run_with_harness() { printf '%s\\n' "$@"; }
         timeout: 5_000,
         env: {
           PATH: "/usr/bin:/bin",
-          AUROTRONE_SKILL_INSTALL_E2E_QUERY: value,
-          AUROTRONE_SKILL_INSTALL_E2E_SLUG: value,
-          AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG: value,
+          MAX_SKILL_INSTALL_E2E_QUERY: value,
+          MAX_SKILL_INSTALL_E2E_SLUG: value,
+          MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG: value,
         },
       },
     );
@@ -651,7 +651,7 @@ docker_e2e_run_with_harness() { printf '%s\\n' "$@"; }
     expect(result.status, result.stderr).toBe(0);
     const args = result.stdout.trim().split("\n");
     for (const key of ["QUERY", "SLUG", "PREFERRED_SLUG"]) {
-      expect(args).toContain(`AUROTRONE_SKILL_INSTALL_E2E_${key}=${value}`);
+      expect(args).toContain(`MAX_SKILL_INSTALL_E2E_${key}=${value}`);
     }
     expect(args.slice(-3)).toEqual([
       "fixture-image",
@@ -663,7 +663,7 @@ docker_e2e_run_with_harness() { printf '%s\\n' "$@"; }
   it("rejects AuroHub skill info paths that only share a resolved prefix", async () => {
     const result = await runAurohubInstallProof({
       results: [candidate("demo", "demo")],
-      overrides: { AUROTRONE_SKILL_INSTALL_E2E_SLUG: "demo" },
+      overrides: { MAX_SKILL_INSTALL_E2E_SLUG: "demo" },
       skillText: "name: Demo\n",
       escapedInfo: true,
     });

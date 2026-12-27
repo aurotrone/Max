@@ -1,7 +1,7 @@
-import { resolveAgentConfig, resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
+import { resolveAgentConfig, resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { logTypingFailure } from "max/plugin-sdk/channel-feedback";
 import {
   createChannelInboundDebouncer,
   resolveInboundDebounceMs,
@@ -11,56 +11,56 @@ import {
   shouldDebounceTextInbound,
   type ChannelInboundTurnPlan,
   type ChannelInboundMediaInput,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { fanInChannelIngressLifecycles } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   createChannelMessageReplyPipeline,
   resolveChannelStreamingBlockEnabled,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-outbound";
+import { createChannelPairingChallengeIssuer } from "max/plugin-sdk/channel-pairing";
 import {
   resolveChannelGroups,
   resolveChannelGroupsConfigPath,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+} from "max/plugin-sdk/channel-policy";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
 import {
   ensureConfiguredBindingRouteReady,
   readChannelAllowFromStore,
   upsertChannelPairingRequest,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { redactIdentifier } from "aurotrone/plugin-sdk/logging-core";
-import { isInboundPathAllowed, kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveTextChunkLimit, type GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/conversation-runtime";
+import { createDedupeCache } from "max/plugin-sdk/dedupe-runtime";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
+import { redactIdentifier } from "max/plugin-sdk/logging-core";
+import { isInboundPathAllowed, kindFromMime } from "max/plugin-sdk/media-runtime";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { resolveTextChunkLimit, type GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
 import {
   createRuntimeConfigReader,
   captureRuntimeConfigAsyncReader,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   createNonExitingRuntime,
   danger,
   logVerbose,
   sleepWithAbort,
   warn,
-} from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-env";
 import {
   resolveOpenProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/runtime-group-policy";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
 import {
   getSessionEntryAsync,
   readSessionUpdatedAtAsync,
   resolveSendPolicy,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
+import { waitForTransportReady } from "max/plugin-sdk/transport-ready-runtime";
 import { resolveIMessageAccount } from "../accounts.js";
 import type { IMessageApprovalGatewayRuntime } from "../approval-gateway-types.js";
 import { maybeResolveIMessageApprovalPollVote } from "../approval-polls.js";

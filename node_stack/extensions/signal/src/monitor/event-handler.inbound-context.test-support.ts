@@ -1,7 +1,7 @@
-import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { GetReplyOptions, MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import type { ChannelInboundTurnPlan } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { GetReplyOptions, MsgContext } from "max/plugin-sdk/reply-runtime";
 import { vi, type Mock } from "vitest";
 import type {
   createSignalPreparedDispatchRunner,
@@ -9,7 +9,7 @@ import type {
 } from "./event-handler.test-harness.js";
 
 export async function signalInboundTestModule(
-  actual: typeof import("aurotrone/plugin-sdk/channel-inbound"),
+  actual: typeof import("max/plugin-sdk/channel-inbound"),
   record: Parameters<typeof createSignalPreparedDispatchRunner>[1],
   dispatch: (plan: ChannelInboundTurnPlan) => Promise<unknown>,
   stubEnvelope = true,
@@ -22,7 +22,7 @@ export async function signalInboundTestModule(
           resolveInboundSessionEnvelopeContextAsync: vi
             .fn<typeof actual.resolveInboundSessionEnvelopeContextAsync>()
             .mockImplementation(async ({ cfg }) => ({
-              storePath: "/tmp/aurotrone/signal-sessions.json",
+              storePath: "/tmp/max/signal-sessions.json",
               envelopeOptions: actual.resolveEnvelopeFormatOptions(cfg),
               previousTimestamp: undefined,
             })),
@@ -37,7 +37,7 @@ export async function signalInboundTestModule(
 }
 
 export function signalConversationTestModule(
-  actual: typeof import("aurotrone/plugin-sdk/conversation-runtime"),
+  actual: typeof import("max/plugin-sdk/conversation-runtime"),
   record: typeof actual.recordInboundSession,
 ) {
   return {
@@ -50,7 +50,7 @@ export function signalConversationTestModule(
 
 export type DispatchInboundMessageMockParams = {
   ctx: MsgContext;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   dispatcher?: {
     sendFinalReply: (payload: { text: string; isError?: boolean }) => void;
     markComplete: () => void;

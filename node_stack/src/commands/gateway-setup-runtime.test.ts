@@ -90,18 +90,18 @@ it.each([undefined, "", "/caller/wrapper"])(
   "preserves wrapper precedence (%s)",
   async (wrapper) => {
     const result = await resolveGatewaySetupRuntime({
-      env: { AUROTRONE_WRAPPER: wrapper },
+      env: { MAX_WRAPPER: wrapper },
       existingCommand: {
         programArguments: ["/effective-wrapper"],
-        environment: { AUROTRONE_WRAPPER: "/ignored/override" },
+        environment: { MAX_WRAPPER: "/ignored/override" },
         managedDefinition: {
           programArguments: ["node"],
-          environment: { AUROTRONE_WRAPPER: "/stored/wrapper" },
+          environment: { MAX_WRAPPER: "/stored/wrapper" },
         },
       },
     });
     expect(result).toMatchObject({
-      env: { AUROTRONE_WRAPPER: wrapper ?? "/stored/wrapper" },
+      env: { MAX_WRAPPER: wrapper ?? "/stored/wrapper" },
       runtime: "node",
       runtimePinUpdate: { pin: undefined },
     });

@@ -45,37 +45,37 @@ npx convex deploy
 
 4. In Convex deployment environment variables, set:
 
-- `AUROTRONE_QA_CONVEX_SECRET_MAINTAINER`
-- `AUROTRONE_QA_CONVEX_SECRET_CI`
+- `MAX_QA_CONVEX_SECRET_MAINTAINER`
+- `MAX_QA_CONVEX_SECRET_CI`
 
 Client URL policy:
 
-- `AUROTRONE_QA_CONVEX_SITE_URL` must use `https://` in normal use.
-- Local development may use loopback `http://` only when `AUROTRONE_QA_ALLOW_INSECURE_HTTP=1`.
+- `MAX_QA_CONVEX_SITE_URL` must use `https://` in normal use.
+- Local development may use loopback `http://` only when `MAX_QA_ALLOW_INSECURE_HTTP=1`.
 
 ## Manage credentials from qa-lab CLI
 
 Maintainers can manage rows without using the Convex dashboard:
 
 ```bash
-pnpm aurotrone qa credentials add \
+pnpm max qa credentials add \
   --kind buzz \
   --payload-file qa/buzz-credential.json
 
-pnpm aurotrone qa credentials add \
+pnpm max qa credentials add \
   --kind discord \
   --payload-file qa/discord-credential.json
 
-pnpm aurotrone qa credentials add \
+pnpm max qa credentials add \
   --kind telegram \
   --payload-file qa/telegram-credential.json
 
-pnpm aurotrone qa credentials list --kind telegram
+pnpm max qa credentials list --kind telegram
 
-pnpm aurotrone qa credentials remove --credential-id <credential-id>
+pnpm max qa credentials remove --credential-id <credential-id>
 ```
 
-Admin endpoints require `AUROTRONE_QA_CONVEX_SECRET_MAINTAINER`.
+Admin endpoints require `MAX_QA_CONVEX_SECRET_MAINTAINER`.
 
 ## Local request examples
 

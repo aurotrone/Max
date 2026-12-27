@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import path from "node:path";
-import { streamOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import { streamOpenAICompletions } from "@max/ai/internal/openai";
 import { beforeAll, expect, it } from "vitest";
 import {
   createApiKeyCredential,
@@ -18,7 +18,7 @@ import { withPluginMetadataSnapshotScope } from "../../src/plugins/current-plugi
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../../src/plugins/plugin-metadata.test-support.js";
 import type { ProviderPlugin } from "../../src/plugins/types.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
@@ -108,7 +108,7 @@ async function runThroughFailureRecovery(
       if (fixture.metadata) {
         expect(assistant.errorMessage).toContain(fixture.metadata.raw);
       }
-      return await withAurotroneTestState(
+      return await withMaxTestState(
         { label: `qwen-dashscope-${provider.replaceAll(/[^a-z0-9]+/gi, "-")}` },
         async (state) => {
           const profileId = `${provider}:fixture`;

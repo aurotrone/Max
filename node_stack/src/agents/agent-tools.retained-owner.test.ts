@@ -5,12 +5,12 @@ import { createContext } from "../gateway/server-plugin-in-process-dispatch.test
 import { bindSessionRowProjection } from "../gateway/session-row-projection-access.js";
 import { createSessionRowProjectionFixture } from "../gateway/session-row-projection.test-support.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createOperationalRunInstanceRef } from "./admitted-run-context.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.js";
 import { createAgentTurnTaintState } from "./embedded-agent-runner/run/turn-taint-state.js";
-import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import {
   withGatewayToolCallerIdentity,
   getGatewayToolCallerIdentity,
@@ -32,17 +32,17 @@ it.each([
   "tainted",
   "tainted-later",
   "mobile_ui",
-  "aurotrone",
+  "max",
   "portal",
   "owner-admin",
   "owner-admin-already-tainted",
   "owner-policy-denied",
   "owner-narrow",
 ] as const)("owner-only tool preserves sender attribution and admitted authority for %s", (state) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
-    const unsupported = state === "mobile_ui" || state === "aurotrone" || state === "portal";
+  withMaxTestState({ scenario: "minimal" }, async (fixture) => {
+    const unsupported = state === "mobile_ui" || state === "max" || state === "portal";
     const senderIsOwner = state.startsWith("owner-");
-    const toolName = senderIsOwner ? "aurotrone" : unsupported ? state : "gateway";
+    const toolName = senderIsOwner ? "max" : unsupported ? state : "gateway";
     const policyDenied = state === "policy-denied" || state === "owner-policy-denied";
     const config = {
       tools: {
@@ -86,7 +86,7 @@ it.each([
             gatewayContextResolver: () => context,
           },
           async () => {
-            const tools = await createAurotroneCodingToolsInternalAsync({
+            const tools = await createMaxCodingToolsInternalAsync({
               config,
               agentId: "main",
               sessionKey,
@@ -101,7 +101,7 @@ it.each([
                   }),
               pluginExecutionAuthority: authority,
               isTurnTainted: taint.isTainted,
-              toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+              toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
             });
             const gateway = tools.find((tool) => tool.name === toolName);
             if (policyDenied) {
@@ -118,7 +118,7 @@ it.each([
                 const args =
                   state === "mobile_ui"
                     ? { action: "observe" }
-                    : state === "aurotrone"
+                    : state === "max"
                       ? { message: "A retained operator is not a new owner sender." }
                       : { action: "list" };
                 const result = await gateway.execute("unsupported-owner-call", args);
@@ -181,7 +181,7 @@ it.each([
 it.each(["sessions", "portal"] as const)(
   "retained non-admin keeps independently authorized %s execution through the real outer wrapper",
   (toolName) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+    withMaxTestState({ scenario: "minimal" }, async (fixture) => {
       const config = { tools: { profile: "full" as const, allow: [toolName] } };
       setRuntimeConfigSnapshot(config);
       const identity = {
@@ -240,7 +240,7 @@ it.each(["sessions", "portal"] as const)(
                 if (toolName === "portal") {
                   expect(prepareSessionPortalToolTarget(identity)).toBeDefined();
                 }
-                const tools = await createAurotroneCodingToolsInternalAsync({
+                const tools = await createMaxCodingToolsInternalAsync({
                   ...identity,
                   config,
                   workspaceDir: fixture.workspaceDir,
@@ -248,7 +248,7 @@ it.each(["sessions", "portal"] as const)(
                   trigger: "event",
                   inputProvenance: { kind: "internal_system" },
                   pluginExecutionAuthority: authority,
-                  toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+                  toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
                 });
                 const tool = tools.find((value) => value.name === toolName);
                 assert(tool);

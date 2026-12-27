@@ -143,7 +143,7 @@ describe("persisted pairing storage", () => {
     expect(set).toHaveBeenCalledWith({ pairingStatus: "proxy-prefix-unsupported" });
 
     const afterWorkerRestart = await createPairingConfigStore().read();
-    expect(afterWorkerRestart.pairingStatusHint).toContain("aurotrone browser extension pair");
+    expect(afterWorkerRestart.pairingStatusHint).toContain("max browser extension pair");
   });
 
   it.each([

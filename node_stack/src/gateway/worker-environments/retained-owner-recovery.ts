@@ -6,8 +6,8 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { sameWorkerResourceReceipt } from "../../plugins/worker-resource-receipt.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { restoreSessionRepositoryWorkspaceDiskInDatabase } from "../../state/session-repository-workspaces.kernel.js";
 import type { SessionRepositoryWorkspaceRecord } from "../../state/session-repository-workspaces.types.js";
@@ -97,7 +97,7 @@ function assertNoUnsettledWork(
 }
 
 export function restoreRetainedWorkerOwnerInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: RetainedWorkerOwnerRecoveryInput,
   nowMs: number,
 ): {
@@ -234,7 +234,7 @@ export function restoreRetainedWorkerOwnerInDatabase(
     ssh_key_ref_json: null,
     desktop_json: null,
     bootstrap_bundle_hash: source.bootstrapReceipt.bundleHash,
-    bootstrap_aurotrone_version: source.bootstrapReceipt.aurotroneVersion,
+    bootstrap_max_version: source.bootstrapReceipt.maxVersion,
     bootstrap_protocol_features_json: json(source.bootstrapReceipt.protocolFeatures),
     bootstrap_install_kind: source.bootstrapReceipt.installKind ?? null,
     attached_session_ids_json: json([placement.sessionId]),

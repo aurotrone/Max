@@ -1,19 +1,19 @@
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import type { QaProviderMode } from "./index.js";
 import { getQaProvider } from "./index.js";
 
 const QA_LIVE_ENV_ALIASES = {
-  AUROTRONE_LIVE_OPENAI_KEY: "OPENAI_API_KEY",
-  AUROTRONE_LIVE_ANTHROPIC_KEY: "ANTHROPIC_API_KEY",
-  AUROTRONE_LIVE_GEMINI_KEY: "GEMINI_API_KEY",
+  MAX_LIVE_OPENAI_KEY: "OPENAI_API_KEY",
+  MAX_LIVE_ANTHROPIC_KEY: "ANTHROPIC_API_KEY",
+  MAX_LIVE_GEMINI_KEY: "GEMINI_API_KEY",
 } as const;
 
-export const QA_LIVE_PROVIDER_CONFIG_PATH_ENV = "AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH";
-const QA_LIVE_CLI_BACKEND_PRESERVE_ENV = "AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV";
-const QA_LIVE_CLI_BACKEND_AUTH_MODE_ENV = "AUROTRONE_LIVE_CLI_BACKEND_AUTH_MODE";
+export const QA_LIVE_PROVIDER_CONFIG_PATH_ENV = "MAX_QA_LIVE_PROVIDER_CONFIG_PATH";
+const QA_LIVE_CLI_BACKEND_PRESERVE_ENV = "MAX_LIVE_CLI_BACKEND_PRESERVE_ENV";
+const QA_LIVE_CLI_BACKEND_AUTH_MODE_ENV = "MAX_LIVE_CLI_BACKEND_AUTH_MODE";
 export type QaCliBackendAuthMode = "auto" | "api-key" | "subscription";
 
 export const QA_PROVIDER_SECRET_ENV_VARS = Object.freeze([
@@ -31,21 +31,21 @@ export const QA_PROVIDER_SECRET_ENV_VARS = Object.freeze([
   "MISTRAL_API_KEY",
   "OPENAI_API_KEY",
   "OPENAI_API_KEYS",
-  "AUROTRONE_LIVE_ANTHROPIC_KEY",
-  "AUROTRONE_LIVE_ANTHROPIC_KEYS",
-  "AUROTRONE_LIVE_GEMINI_KEY",
-  "AUROTRONE_LIVE_OPENAI_KEY",
-  "AUROTRONE_LIVE_SETUP_TOKEN_VALUE",
-  "AUROTRONE_QA_CONVEX_SECRET_CI",
-  "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER",
-  "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN",
+  "MAX_LIVE_ANTHROPIC_KEY",
+  "MAX_LIVE_ANTHROPIC_KEYS",
+  "MAX_LIVE_GEMINI_KEY",
+  "MAX_LIVE_OPENAI_KEY",
+  "MAX_LIVE_SETUP_TOKEN_VALUE",
+  "MAX_QA_CONVEX_SECRET_CI",
+  "MAX_QA_CONVEX_SECRET_MAINTAINER",
+  "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN",
   "VOYAGE_API_KEY",
 ]);
 export const QA_PROVIDER_SECRET_ENV_KEY_PATTERNS = Object.freeze([
   /^[A-Z0-9_]+_API_KEY$/u,
   /^[A-Z0-9_]+_API_KEYS$/u,
   /^[A-Z0-9_]+_API_KEY_[0-9]+$/u,
-  /^AUROTRONE_LIVE_[A-Z0-9_]+_KEYS?$/u,
+  /^MAX_LIVE_[A-Z0-9_]+_KEYS?$/u,
 ]);
 
 const QA_MOCK_BLOCKED_ENV_VARS: readonly string[] = [
@@ -75,8 +75,8 @@ const QA_LIVE_ALLOWED_ENV_VARS: ReadonlySet<string> = new Set([
   "AWS_REGION",
   "OPENAI_BASE_URL",
   QA_LIVE_PROVIDER_CONFIG_PATH_ENV,
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE",
+  "MAX_CONFIG_PATH",
+  "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE",
 ]);
 
 function resolveUserPath(value: string, env: NodeJS.ProcessEnv = process.env) {
@@ -144,11 +144,11 @@ export function resolveQaLiveCliAuthEnv(
 ) {
   const authMode = opts?.claudeCliAuthMode ?? "auto";
   const hasAnthropicKey = Boolean(
-    baseEnv.ANTHROPIC_API_KEY?.trim() || baseEnv.AUROTRONE_LIVE_ANTHROPIC_KEY?.trim(),
+    baseEnv.ANTHROPIC_API_KEY?.trim() || baseEnv.MAX_LIVE_ANTHROPIC_KEY?.trim(),
   );
   if (opts?.forwardHostHomeForClaudeCli && authMode === "api-key" && !hasAnthropicKey) {
     throw new Error(
-      "Claude CLI API-key QA mode requires ANTHROPIC_API_KEY or AUROTRONE_LIVE_ANTHROPIC_KEY",
+      "Claude CLI API-key QA mode requires ANTHROPIC_API_KEY or MAX_LIVE_ANTHROPIC_KEY",
     );
   }
   const claudeCliEnv: Record<string, string> = {};
@@ -178,10 +178,10 @@ export function resolveQaLiveCliAuthEnv(
 
 export function resolveQaLiveProviderConfigPath(env: NodeJS.ProcessEnv = process.env) {
   const explicit =
-    env[QA_LIVE_PROVIDER_CONFIG_PATH_ENV]?.trim() || env.AUROTRONE_CONFIG_PATH?.trim();
+    env[QA_LIVE_PROVIDER_CONFIG_PATH_ENV]?.trim() || env.MAX_CONFIG_PATH?.trim();
   return explicit
     ? { path: resolveUserPath(explicit, env), explicit: true }
-    : { path: path.join(os.homedir(), ".aurotrone", "aurotrone.json"), explicit: false };
+    : { path: path.join(os.homedir(), ".max", "max.json"), explicit: false };
 }
 
 export function resolveQaForwardedLiveEnv(baseEnv: NodeJS.ProcessEnv = process.env) {

@@ -1,8 +1,8 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { MsgContext } from "../../auto-reply/templating.js";
 import type { ChatType } from "../../channels/chat-type.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
@@ -33,11 +33,11 @@ import { resolveSessionStorePathForScope } from "../../config/sessions/session-s
 import { withSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { mergeSessionEntry, type SessionEntry } from "../../config/sessions/types.js";
 import { resolveStateDir } from "../../config/state-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveAgentRoute, type RoutePeer } from "../../routing/resolve-route.js";
 import { normalizeAgentId, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { isGatewayExternallySupervised } from "../gateway-supervision.js";
 import { buildOutboundBaseSessionKey } from "./base-session-key.js";
 import {
@@ -59,7 +59,7 @@ export type OutboundSessionRoute = {
 };
 
 export type ResolveOutboundSessionRouteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   plugin?: ChannelPlugin;
   agentId: string;
@@ -222,7 +222,7 @@ export async function resolveOutboundSessionRoute(
 }
 
 type OutboundSessionEntryParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId?: string | null;
   route: OutboundSessionRoute;
@@ -242,7 +242,7 @@ type PreparedOutboundSessionBinding = Omit<CapturedOutboundSessionBinding, "sour
 };
 
 export function captureOutboundSessionBinding(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   scope: CapturedOutboundSessionBinding["destination"];
   sourceSessionKey?: string;
 }): CapturedOutboundSessionBinding {
@@ -251,9 +251,9 @@ export function captureOutboundSessionBinding(params: {
     databaseAgentId: params.scope.databaseAgentId,
     storePath: params.scope.storePath,
     env: {
-      AUROTRONE_STATE_DIR: resolveStateDir(params.scope.env),
+      MAX_STATE_DIR: resolveStateDir(params.scope.env),
       ...(isGatewayExternallySupervised(params.scope.env)
-        ? { AUROTRONE_SUPERVISOR_MODE: "external" }
+        ? { MAX_SUPERVISOR_MODE: "external" }
         : {}),
     },
   };
@@ -287,7 +287,7 @@ export function prepareOutboundSessionBinding(
     source: {
       ...source,
       databaseAgentId: target.agentId,
-      storePath: resolveAurotroneAgentSqlitePath(target),
+      storePath: resolveMaxAgentSqlitePath(target),
     },
   };
 }

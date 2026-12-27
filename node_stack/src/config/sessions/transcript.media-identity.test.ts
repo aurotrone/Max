@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import {
   appendTranscriptMessage,
@@ -24,8 +24,8 @@ function legacyMirrorMessage(text = "Chart") {
   return {
     role: "assistant" as const,
     content: [{ type: "text" as const, text }],
-    api: "aurotrone-transcript",
-    provider: "aurotrone",
+    api: "max-transcript",
+    provider: "max",
     model: "delivery-mirror",
     usage: {
       input: 0,
@@ -58,7 +58,7 @@ describe("assistant mirror media identity", () => {
 
   function database() {
     const target = resolveSqliteTargetFromSessionStorePath(fixture.storePath());
-    return openAurotroneAgentDatabase({ agentId: "main", path: target.path });
+    return openMaxAgentDatabase({ agentId: "main", path: target.path });
   }
 
   function readRawEvents(sessionId: string) {
@@ -149,7 +149,7 @@ describe("assistant mirror media identity", () => {
       expect(readRawEvents(scope.sessionId)).toEqual(before);
 
       const owner = database();
-      expect(await closeAurotroneAgentDatabaseByPathAsync(owner.path, scope.agentId)).toBe(true);
+      expect(await closeMaxAgentDatabaseByPathAsync(owner.path, scope.agentId)).toBe(true);
       expect(owner.db.isOpen).toBe(false);
       expect(await appendAssistantMessageToSessionTranscript(replay)).toEqual(first);
       expect(database()).not.toBe(owner);
@@ -203,8 +203,8 @@ describe("assistant mirror media identity", () => {
         expect.objectContaining({
           message: expect.objectContaining({
             role: "assistant",
-            aurotroneDelivery: { mediaUrls: fresh.mediaUrls },
-            aurotroneDisplayContent: displayContent,
+            maxDelivery: { mediaUrls: fresh.mediaUrls },
+            maxDisplayContent: displayContent,
             content: [{ type: "text", text: explicitContent ? "Chart" : "Chart\nchart.png" }],
           }),
         }),
@@ -226,7 +226,7 @@ describe("assistant mirror media identity", () => {
     const before = readRawEvents(scope.sessionId);
     expect(
       (await loadTranscriptEvents(scope)).map(readTranscriptEventMessage).filter(Boolean),
-    ).toEqual([expect.objectContaining({ aurotroneDelivery: { mediaUrls: [] } })]);
+    ).toEqual([expect.objectContaining({ maxDelivery: { mediaUrls: [] } })]);
     await expect(
       appendAssistantMessageToSessionTranscript({
         ...params,
@@ -241,9 +241,9 @@ describe("assistant mirror media identity", () => {
     const original = {
       ...legacyMirrorMessage(),
       idempotencyKey: "legacy-facts",
-      aurotroneDisplayContent: [{ type: "text", text: "Visible chart" }],
-      aurotroneDelivery: { audioAsVoice: true as const, replyToId: "source-message" },
-      aurotroneDeliveryMirror: { kind: "channel-final", sourceMessageId: "source-message" },
+      maxDisplayContent: [{ type: "text", text: "Visible chart" }],
+      maxDelivery: { audioAsVoice: true as const, replyToId: "source-message" },
+      maxDeliveryMirror: { kind: "channel-final", sourceMessageId: "source-message" },
     };
     const first = await appendExactAssistantMessageToSessionTranscript({
       ...scope,
@@ -253,8 +253,8 @@ describe("assistant mirror media identity", () => {
     const before = readRawEvents(scope.sessionId);
     const candidate = {
       ...original,
-      aurotroneDelivery: {
-        ...original.aurotroneDelivery,
+      maxDelivery: {
+        ...original.maxDelivery,
         mediaUrls: ["https://example.com/chart.png"],
       },
     };
@@ -262,16 +262,16 @@ describe("assistant mirror media identity", () => {
       await appendExactAssistantMessageToSessionTranscript({ ...scope, message: candidate }),
     ).toEqual(first);
     for (const message of [
-      { ...candidate, aurotroneDisplayContent: [{ type: "text", text: "Different" }] },
-      { ...candidate, aurotroneDelivery: { ...candidate.aurotroneDelivery, replyToId: "other" } },
+      { ...candidate, maxDisplayContent: [{ type: "text", text: "Different" }] },
+      { ...candidate, maxDelivery: { ...candidate.maxDelivery, replyToId: "other" } },
       {
         ...candidate,
-        aurotroneDelivery: {
+        maxDelivery: {
           replyToId: "source-message",
-          mediaUrls: candidate.aurotroneDelivery.mediaUrls,
+          mediaUrls: candidate.maxDelivery.mediaUrls,
         },
       },
-      { ...candidate, aurotroneDeliveryMirror: { kind: "channel-final", sourceMessageId: "other" } },
+      { ...candidate, maxDeliveryMirror: { kind: "channel-final", sourceMessageId: "other" } },
       { ...candidate, usage: { ...candidate.usage, output: 1 } },
       { ...candidate, model: "gateway-injected" },
     ]) {
@@ -289,11 +289,11 @@ describe("assistant mirror media identity", () => {
       const original = {
         ...legacyMirrorMessage(),
         idempotencyKey: "present-media-identity",
-        aurotroneDelivery: { mediaUrls },
+        maxDelivery: { mediaUrls },
       };
       const first = await appendTranscriptMessage(scope, { message: original });
       expect(first.appended).toBe(true);
-      expect(first.message.aurotroneDelivery).toEqual({ mediaUrls });
+      expect(first.message.maxDelivery).toEqual({ mediaUrls });
       expect((await appendTranscriptMessage(scope, { message: original })).appended).toBe(false);
       const before = readRawEvents(scope.sessionId);
       await expect(
@@ -316,15 +316,15 @@ describe("assistant mirror media identity", () => {
   );
 
   it.each([
-    { role: "user", api: "aurotrone-transcript", provider: "aurotrone", model: "delivery-mirror" },
+    { role: "user", api: "max-transcript", provider: "max", model: "delivery-mirror" },
     {
       role: "assistant",
-      api: "aurotrone-transcript",
-      provider: "aurotrone",
+      api: "max-transcript",
+      provider: "max",
       model: "gateway-injected",
     },
-    { role: "assistant", api: "provider-api", provider: "aurotrone", model: "delivery-mirror" },
-    { role: "assistant", api: "aurotrone-transcript", provider: "other", model: "delivery-mirror" },
+    { role: "assistant", api: "provider-api", provider: "max", model: "delivery-mirror" },
+    { role: "assistant", api: "max-transcript", provider: "other", model: "delivery-mirror" },
   ])("does not relax media identity for $role/$api/$provider/$model", async (identity) => {
     const scope = await createScope();
     const original = { ...legacyMirrorMessage(), ...identity, idempotencyKey: "non-mirror" };
@@ -336,7 +336,7 @@ describe("assistant mirror media identity", () => {
       appendTranscriptMessage(scope, {
         message: {
           ...original,
-          aurotroneDelivery: { mediaUrls: ["https://example.com/chart.png"] },
+          maxDelivery: { mediaUrls: ["https://example.com/chart.png"] },
         },
       }),
     ).rejects.toThrow("conflicts with the admitted message");

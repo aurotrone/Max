@@ -9,7 +9,7 @@ import { loggingState } from "../logging/state.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "./agent-run-registry.js";
@@ -339,7 +339,7 @@ async function withRefreshFixture(
   run: (fixture: ReturnType<typeof makeRefreshFixture>) => Promise<void>,
   { fileCount = 2, fakeTimers = true, firstRecord = userLine } = {},
 ): Promise<void> {
-  const root = tempDirs.make("aurotrone-session-cost-lifetime-");
+  const root = tempDirs.make("max-session-cost-lifetime-");
   const agentId = "refresh-test";
   const sessionsDir = path.join(root, "agents", agentId, "sessions");
   const sessionFiles: [string, string] = [
@@ -352,10 +352,10 @@ async function withRefreshFixture(
       .slice(0, fileCount)
       .map((file, index) => fs.writeFile(file, index === 0 ? firstRecord : userLine)),
   );
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     const fixture = makeRefreshFixture(agentId, sessionFiles);
     try {
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
       await readAgentDeletionJournalStatusInWorker(agentId);
       if (fakeTimers) {
         vi.useFakeTimers();
@@ -728,7 +728,7 @@ test("keeps an exact logical-selector read pending across a deferred rebuild", a
   usage: { agentId, storePath, refresh, hold, read, request },
 }) => {
   const logical = `sqlite:${agentId}:selected:${path.join(storePath, "sessions.json")}`;
-  const canonical = `sqlite:${agentId}:selected:${path.join(storePath, "aurotrone-agent.sqlite")}`;
+  const canonical = `sqlite:${agentId}:selected:${path.join(storePath, "max-agent.sqlite")}`;
   const row = { key: canonical, valueJson: "{}", updatedAt: 1 };
   const releaseFirst = hold("refreshed");
   const releaseSecond = hold("refreshed");

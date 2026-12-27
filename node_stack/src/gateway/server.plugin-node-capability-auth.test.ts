@@ -34,8 +34,8 @@ const WS_REJECT_TIMEOUT_MS = 2_000;
 const WS_CONNECT_TIMEOUT_MS = 5_000;
 const HTTP_REQUEST_TIMEOUT_MS = 15_000;
 const SERVER_CLOSE_TIMEOUT_MS = 5_000;
-const CANVAS_HOST_PATH = "/__aurotrone__/canvas";
-const CANVAS_WS_PATH = "/__aurotrone__/test/ws";
+const CANVAS_HOST_PATH = "/__max__/canvas";
+const CANVAS_WS_PATH = "/__max__/test/ws";
 
 afterEach(() => clearRuntimeConfigSnapshot());
 
@@ -320,7 +320,7 @@ async function withCanvasGatewayHarness(
     },
     ...shared,
     preauthConnectionBudget: withEnv(
-      { AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP: "8" },
+      { MAX_MAX_PREAUTH_CONNECTIONS_PER_IP: "8" },
       createPreauthConnectionBudget,
     ),
     desktopSessionRegistry: params.desktopSessionRegistry,

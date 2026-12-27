@@ -10,7 +10,7 @@ import {
 } from "../../agents/embedded-agent-runner/run/images.js";
 import { createHostSandboxFsBridge } from "../../agents/test-helpers/host-sandbox-fs-bridge.js";
 import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import * as globals from "../../globals.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import * as mediaRoots from "../../media/channel-inbound-roots.js";
@@ -28,9 +28,9 @@ import { withEnvAsync } from "../../test-utils/env.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { killPidIfAlive, readPidFile } from "../../test-utils/process-tree.js";
 import { pinConfigDir } from "../../utils.js";
 import type { RuntimeMsgContext, TemplateContext } from "../templating.js";
@@ -40,7 +40,7 @@ const SCP_STDERR_TAIL_CHARS = 16_384;
 const REMOTE_PATH = "/synthetic/attachments/report with spaces.txt";
 const SUCCESS = createCommandResult();
 
-function sandboxConfig(state: AurotroneTestState): AurotroneConfig {
+function sandboxConfig(state: MaxTestState): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -77,7 +77,7 @@ function mockSuccessfulScp(body: string) {
 const hasUnpairedUtf16Surrogate = (text: string): boolean =>
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(text);
 
-function remoteStageParams(state: AurotroneTestState, abortSignal?: AbortSignal) {
+function remoteStageParams(state: MaxTestState, abortSignal?: AbortSignal) {
   vi.spyOn(mediaRoots, "resolveChannelRemoteInboundAttachmentRoots").mockReturnValue([
     "/synthetic/attachments",
   ]);
@@ -102,8 +102,8 @@ const INSTALLED_REMOTE_PATH = "/installed/attachments/report.txt";
 const INSTALLED_OWNER_PLUGIN_ID = "imessage";
 
 async function installedOwnerStageParams(params: {
-  state: AurotroneTestState;
-  plugins?: AurotroneConfig["plugins"];
+  state: MaxTestState;
+  plugins?: MaxConfig["plugins"];
   artifactBody?: string;
 }) {
   const pluginDir = params.state.path("installed-plugins", INSTALLED_OWNER_PLUGIN_ID);
@@ -114,7 +114,7 @@ async function installedOwnerStageParams(params: {
     params.artifactBody ??
       'module.exports.resolveRemoteInboundAttachmentRoots = () => ["/installed/attachments"];\n',
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...sandboxConfig(params.state),
     channels: { imessage: { enabled: true } },
     ...(params.plugins ? { plugins: params.plugins } : {}),
@@ -143,22 +143,22 @@ async function installedOwnerStageParams(params: {
 }
 
 async function withEmptyBundledPlugins(
-  state: AurotroneTestState,
+  state: MaxTestState,
   run: () => Promise<void>,
 ): Promise<void> {
   const bundledPluginsDir = state.path("bundled-plugins");
   await fs.mkdir(bundledPluginsDir, { recursive: true });
   await withEnvAsync(
     {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     },
     run,
   );
 }
 
-function publishInstalledOwnerSnapshot(cfg: AurotroneConfig, pluginDir: string): void {
+function publishInstalledOwnerSnapshot(cfg: MaxConfig, pluginDir: string): void {
   const snapshot = createPluginMetadataSnapshotFixture({
     plugins: [
       {
@@ -188,7 +188,7 @@ describe("stageSandboxMedia SCP", () => {
       const canTransfer = mode === "transfer";
       const previousEnv = { ...process.env };
       try {
-        await withAurotroneTestState({ label: "scp-remote-workspace" }, async (state) => {
+        await withMaxTestState({ label: "scp-remote-workspace" }, async (state) => {
           pinConfigDir();
           const params = remoteStageParams(state);
           const image = createSolidPngBuffer(1, 1, { r: 255, g: 255, b: 255 });
@@ -300,7 +300,7 @@ describe("stageSandboxMedia SCP", () => {
   it.each([false, true])(
     "blocks an installed owner before loading its artifact (warm: %s)",
     async (warm) => {
-      await withAurotroneTestState({ label: "scp-installed-owner-policy" }, async (state) => {
+      await withMaxTestState({ label: "scp-installed-owner-policy" }, async (state) => {
         await withEmptyBundledPlugins(state, async () => {
           const runScp = warm
             ? mockSuccessfulScp("first transfer")
@@ -355,7 +355,7 @@ describe("stageSandboxMedia SCP", () => {
   );
 
   it("logs a bounded UTF-16-safe diagnostic without publishing failed media", async () => {
-    await withAurotroneTestState({ label: "scp-stderr" }, async (state) => {
+    await withMaxTestState({ label: "scp-stderr" }, async (state) => {
       const params = remoteStageParams(state);
       const before = structuredClone([params.ctx, params.sessionCtx]);
       const stderr = "n".repeat(99) + "🤖" + "n".repeat(SCP_STDERR_TAIL_CHARS - 5) + "fail";
@@ -385,7 +385,7 @@ describe("stageSandboxMedia SCP", () => {
   ])(
     "retains an ordinary $failure error when cancellation coincides: $cancel",
     async ({ failure, cancel }) => {
-      await withAurotroneTestState({ label: "scp-error" }, async (state) => {
+      await withMaxTestState({ label: "scp-error" }, async (state) => {
         const controller = new AbortController();
         const params = remoteStageParams(state, controller.signal);
         const before = structuredClone([params.ctx, params.sessionCtx]);
@@ -433,14 +433,14 @@ describe("stageSandboxMedia SCP", () => {
   it.each([".gitignore", "input-note.txt"])(
     "cleans up only unfinished host staging when stopped after writing %s",
     async (stopAfter) => {
-      await withAurotroneTestState({ label: "host-copy-cancel" }, async (state) => {
+      await withMaxTestState({ label: "host-copy-cancel" }, async (state) => {
         const source = await state.writeText("media/inbound/note.txt", "keep this");
         const ctx: RuntimeMsgContext = { media: [{ path: source }] };
         const controller = new AbortController();
         const reason = new Error("stop during first upload");
         const cwd = getMediaDir();
         const before = await fs.readdir(cwd);
-        const pattern = "turn-input-*/media/inbound/aurotrone-staged-*/";
+        const pattern = "turn-input-*/media/inbound/max-staged-*/";
         let checkingFixture = false;
         using observer = observeMainThreadFs(() => !checkingFixture);
         await expect(
@@ -475,7 +475,7 @@ describe("stageSandboxMedia SCP", () => {
   );
 
   it("retains cancellation when the final source is skipped by path policy", async () => {
-    await withAurotroneTestState({ label: "stage-skipped-source-cancel" }, async (state) => {
+    await withMaxTestState({ label: "stage-skipped-source-cancel" }, async (state) => {
       const sourcePath = await state.writeText("outside/blocked.txt", "must not be staged");
       const ctx: RuntimeMsgContext = { media: [{ path: sourcePath }] };
       const sessionCtx: TemplateContext = structuredClone(ctx);
@@ -523,7 +523,7 @@ describe("stageSandboxMedia SCP", () => {
   });
 
   it("rejects a pre-aborted request without starting SCP or publishing media", async () => {
-    await withAurotroneTestState({ label: "scp-pre-aborted" }, async (state) => {
+    await withMaxTestState({ label: "scp-pre-aborted" }, async (state) => {
       const controller = new AbortController();
       const params = remoteStageParams(state, controller.signal);
       const before = structuredClone([params.ctx, params.sessionCtx]);
@@ -539,7 +539,7 @@ describe("stageSandboxMedia SCP", () => {
   });
 
   it("preserves cancellation after the runner has settled without retrying", async () => {
-    await withAurotroneTestState({ label: "scp-cancelled-result" }, async (state) => {
+    await withMaxTestState({ label: "scp-cancelled-result" }, async (state) => {
       const controller = new AbortController();
       const params = remoteStageParams(state, controller.signal);
       const before = structuredClone([params.ctx, params.sessionCtx]);
@@ -566,7 +566,7 @@ describe("stageSandboxMedia SCP", () => {
       followingFile: true,
     },
   ])("$name", async ({ followingFile }) => {
-    await withAurotroneTestState({ label: "stage-alias-cancel" }, async (state) => {
+    await withMaxTestState({ label: "stage-alias-cancel" }, async (state) => {
       const fileName = "alias-source.txt";
       const sourcePath = await state.writeText(`media/inbound/${fileName}`, "local attachment");
       const alias = `media://inbound/${fileName}`;
@@ -624,7 +624,7 @@ describe("stageSandboxMedia SCP", () => {
   it.runIf(process.platform !== "win32")(
     "owns the real SCP tree through cancellation and cleanup",
     async ({ signal }) => {
-      await withAurotroneTestState({ label: "scp-process-tree" }, async (state) => {
+      await withMaxTestState({ label: "scp-process-tree" }, async (state) => {
         const params = remoteStageParams(state);
         const before = structuredClone([params.ctx, params.sessionCtx]);
         const binDir = state.path("bin");

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig as Config } from "../config/types.js";
+import type { MaxConfig as Config } from "../config/types.js";
 import type { PluginInstallRecord as Install } from "../config/types.plugins.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { attachPluginInstallTransaction } from "../plugins/install-transaction.js";
@@ -12,13 +12,13 @@ import * as UpdateConsent from "../plugins/update-capability-consent.js";
 import { updateNpmInstalledPlugins } from "../plugins/update.js";
 import { defaultRuntime } from "../runtime.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState as State,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState as State,
+} from "../test-utils/max-test-state.js";
 import { VERSION } from "../version.js";
 import { runPluginUpdateCommand } from "./plugins-update-command.js";
 
-const packageName = "@aurotrone/codex";
+const packageName = "@max/codex";
 type PluginFixture = { state: State; config: Config; previous: Install; root: string };
 
 vi.mock("../plugins/update.js", async (importOriginal) => ({
@@ -51,7 +51,7 @@ function writePackage(root: string, version: string, doctor = false) {
     name: packageName,
     version,
     type: "module",
-    aurotrone: { extensions: ["./index.mjs"] },
+    max: { extensions: ["./index.mjs"] },
   });
   fs.writeFileSync(path.join(root, "index.mjs"), "export default {};\n");
   const actions = [
@@ -63,7 +63,7 @@ function writePackage(root: string, version: string, doctor = false) {
       phase: "after-session-repair",
     },
   ];
-  write("aurotrone.plugin.json", {
+  write("max.plugin.json", {
     id: "codex",
     configSchema: { type: "object" },
     ...(doctor ? { doctorContract: { configRepair: true, stateMigrations: actions } } : {}),
@@ -90,8 +90,8 @@ function withInstalledPlugin(
   source: "aurohub" | "npm",
   run: (fixture: PluginFixture) => Promise<void>,
 ) {
-  return withAurotroneTestState(
-    { label: "plugin-update", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  return withMaxTestState(
+    { label: "plugin-update", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const root = state.statePath("extensions", "codex");
       const doctor = source === "aurohub";
@@ -111,7 +111,7 @@ function withInstalledPlugin(
           : {
               spec: packageName,
               resolvedName: packageName,
-              resolvedSpec: "@aurotrone/codex@2026.9.5",
+              resolvedSpec: "@max/codex@2026.9.5",
               resolvedVersion: version,
             }),
       };
@@ -158,9 +158,9 @@ it("publishes the replacement Doctor config when a AuroHub update reuses the ins
 });
 
 it.each([
-  { ids: ["codex"], all: false, expected: `@aurotrone/codex@${VERSION}` },
-  { ids: [], all: true, expected: `@aurotrone/codex@${VERSION}` },
-  { ids: ["@aurotrone/codex@2026.9.5"], all: false, expected: "@aurotrone/codex@2026.9.5" },
+  { ids: ["codex"], all: false, expected: `@max/codex@${VERSION}` },
+  { ids: [], all: true, expected: `@max/codex@${VERSION}` },
+  { ids: ["@max/codex@2026.9.5"], all: false, expected: "@max/codex@2026.9.5" },
 ])("resolves standalone plugin updates against the host cohort ($ids, all=$all)", async (test) => {
   await withInstalledPlugin("npm", async ({ root }) => {
     vi.mocked(installPluginFromNpmSpec).mockResolvedValue({

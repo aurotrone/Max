@@ -72,7 +72,7 @@ export function ConnectMachineDialogContent(
           )}
         </Show>
       </div>
-      <aurotrone-modal-actions class="oc-dialog__footer connect-machine-dialog__actions">
+      <max-modal-actions class="oc-dialog__footer connect-machine-dialog__actions">
         {props.gatewayConnected && (props.setup?.command || props.error) ? (
           <button class="btn" type="button" disabled={busy()} onClick={() => props.onRefresh()}>
             <Icon name="refresh" />
@@ -84,7 +84,7 @@ export function ConnectMachineDialogContent(
         <button class="btn btn--ghost" type="button" onClick={() => props.onManageDevices()}>
           {t("newSession.connectMachineManageDevices")}
         </button>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </>
   );
 }

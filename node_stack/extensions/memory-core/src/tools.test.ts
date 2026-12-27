@@ -1,6 +1,6 @@
 import "./tools.session-catalog.test-mocks.js";
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
-import { clearMemoryPluginState } from "aurotrone/plugin-sdk/memory-host-core";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-runtime-files";
+import { clearMemoryPluginState } from "max/plugin-sdk/memory-host-core";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemoryToolOptions } from "./memory-tool-contract.js";
@@ -138,9 +138,9 @@ describe("memory_search unavailable payloads", () => {
       error:
         "SQLite support is unavailable in this Node runtime (missing node:sqlite). No such built-in module: node:sqlite",
       warning:
-        "Memory search is unavailable because this Aurotrone Node runtime does not provide SQLite support.",
+        "Memory search is unavailable because this Max Node runtime does not provide SQLite support.",
       action:
-        "Run Aurotrone with a Node runtime that includes node:sqlite, then retry memory_search.",
+        "Run Max with a Node runtime that includes node:sqlite, then retry memory_search.",
     },
   ])("reports actionable unavailability for $error", async (expected) => {
     setMemorySearchManagerImpl(async () => ({ error: expected.error }));
@@ -266,7 +266,7 @@ describe("memory_search unavailable payloads", () => {
         error,
         warning: "Memory search is unavailable because its storage scope closed.",
         action:
-          "Run aurotrone plugins reload memory-core, or restart the Gateway, then retry memory_search.",
+          "Run max plugins reload memory-core, or restart the Gateway, then retry memory_search.",
       });
     },
   );
@@ -297,7 +297,7 @@ describe("memory_search unavailable payloads", () => {
       timeoutMs: 30_000,
       warning: "Memory search did not finish within its time limit.",
       action:
-        "Retry memory_search. If memory-corpus timeouts persist, run: aurotrone memory status --deep --agent main, and rebuild with aurotrone memory index --force --agent main only if it reports the index dirty or incomplete",
+        "Retry memory_search. If memory-corpus timeouts persist, run: max memory status --deep --agent main, and rebuild with max memory index --force --agent main only if it reports the index dirty or incomplete",
     });
     expect(searchSignal?.aborted).toBe(true);
     searchImpl.mockResolvedValue([hit("MEMORY.md", "memory", "retry succeeded")]);
@@ -376,7 +376,7 @@ describe("memory_search unavailable payloads", () => {
       warning:
         "Memory index is stale: embedding request timed out. Search results may be incomplete.",
       action:
-        "Run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
+        "Run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
     });
   });
 });

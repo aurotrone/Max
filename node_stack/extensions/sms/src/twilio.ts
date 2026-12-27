@@ -4,17 +4,17 @@ import * as querystring from "node:querystring";
 import {
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+} from "max/plugin-sdk/error-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
 import {
   readResponseTextPrefix,
   readResponseWithLimit,
-} from "aurotrone/plugin-sdk/response-limit-runtime";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asNullableObjectRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { readRequestBodyWithLimit } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/response-limit-runtime";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { asNullableObjectRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
+import { readRequestBodyWithLimit } from "max/plugin-sdk/webhook-ingress";
 import { assertSmsCredentialOwnerAvailable } from "./credential-availability.js";
 import { looksLikeSmsPhoneNumber, normalizeSmsPhoneNumber } from "./phone.js";
 import { resolveTwilioStatusCallbackUrl } from "./public-webhook-url.js";

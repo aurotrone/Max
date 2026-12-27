@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { promisify } from "node:util";
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ProxyConfig } from "../../../config/zod-schema.proxy.js";
 import { probeApnsHttp2ReachabilityViaProxy } from "../../push-apns-http2.js";
 import { fetchWithRuntimeDispatcher } from "../runtime-fetch.js";
@@ -19,7 +19,7 @@ const DEFAULT_PROXY_VALIDATION_ALLOWED_URLS = ["https://example.com/"] as const;
 const DEFAULT_PROXY_VALIDATION_APNS_AUTHORITY = "https://api.sandbox.push.apple.com";
 
 const DEFAULT_PROXY_VALIDATION_TIMEOUT_MS = 5000;
-const DENIED_CANARY_HEADER = "x-aurotrone-proxy-validation-canary";
+const DENIED_CANARY_HEADER = "x-max-proxy-validation-canary";
 const APNS_REACHABILITY_REASON = "InvalidProviderToken";
 
 type ProxyValidationConfigSource = "override" | "config" | "env" | "missing" | "disabled";
@@ -53,7 +53,7 @@ type ProxyValidationFetchCheckParams = {
 
 type ResolveProxyValidationConfigOptions = {
   config?: ProxyConfig;
-  env?: NodeJS.ProcessEnv | Partial<Record<"AUROTRONE_PROXY_URL", string | undefined>>;
+  env?: NodeJS.ProcessEnv | Partial<Record<"MAX_PROXY_URL", string | undefined>>;
   proxyUrlOverride?: string;
   proxyCaFileOverride?: string;
 };
@@ -68,7 +68,7 @@ type RunProxyValidationOptions = ResolveProxyValidationConfigOptions & {
 
 function validateProxyUrl(value: string | undefined): string[] {
   if (!value) {
-    return ["proxy validation requires proxy.proxyUrl, --proxy-url, or AUROTRONE_PROXY_URL"];
+    return ["proxy validation requires proxy.proxyUrl, --proxy-url, or MAX_PROXY_URL"];
   }
   if (!isHttpUrl(value)) {
     return ["proxyUrl must use http:// or https://"];
@@ -82,7 +82,7 @@ function resolveProxyValidationConfig(
   const overrideUrl = normalizeOptionalString(options.proxyUrlOverride);
   const configUrl = normalizeOptionalString(options.config?.proxyUrl);
   const proxyUrl =
-    overrideUrl ?? configUrl ?? normalizeOptionalString(options.env?.AUROTRONE_PROXY_URL);
+    overrideUrl ?? configUrl ?? normalizeOptionalString(options.env?.MAX_PROXY_URL);
   if (proxyUrl) {
     const enabled = Boolean(overrideUrl) || options.config?.enabled !== false;
     const proxyCaFile = resolveManagedProxyCaFileForUrl({
@@ -112,7 +112,7 @@ function resolveProxyValidationConfig(
   return {
     enabled: false,
     source: "disabled",
-    errors: ["proxy validation requires proxy.proxyUrl, AUROTRONE_PROXY_URL, or --proxy-url"],
+    errors: ["proxy validation requires proxy.proxyUrl, MAX_PROXY_URL, or --proxy-url"],
   };
 }
 

@@ -14,9 +14,9 @@ import {
 } from "../../process/command-queue.js";
 import { CommandLane } from "../../process/lanes.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -94,7 +94,7 @@ function history(storePath: string, jobId: string, runId?: string) {
 }
 
 function receipts(storePath: string, jobId: string) {
-  return openAurotroneStateDatabase()
+  return openMaxStateDatabase()
     .db.prepare("SELECT receipt_id FROM cron_run_receipts WHERE store_key = ? AND job_id = ?")
     .all(cronStoreKey(storePath), jobId);
 }
@@ -284,7 +284,7 @@ describe("ownerless skip transaction guards", () => {
       () => currentDefault,
     );
     state.deps.defaultAgentId = testCase.configuredDefault;
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     let switched = false;
     const stopObserving = observeCronStoreCommits(storePath, () => {
       const row = database
@@ -380,7 +380,7 @@ describe("ownerless skip transaction guards", () => {
       agentId: "ops",
       startedAtMs: NOW,
     });
-    const receipt = runAurotroneStateWriteTransaction(({ db }) =>
+    const receipt = runMaxStateWriteTransaction(({ db }) =>
       claimCronRunReceiptInDatabaseForTest({
         database: db,
         prepared,
@@ -393,7 +393,7 @@ describe("ownerless skip transaction guards", () => {
       expect(await loadCronStore(storePath)).toEqual(before);
       expect(
         findActiveCronRunReceiptInDatabase({
-          database: openAurotroneStateDatabase().db,
+          database: openMaxStateDatabase().db,
           storePath,
           jobId: job.id,
         })?.receiptId,

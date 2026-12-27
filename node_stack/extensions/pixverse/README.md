@@ -1,27 +1,27 @@
-# @aurotrone/pixverse-provider
+# @max/pixverse-provider
 
-Official PixVerse video generation provider plugin for Aurotrone.
+Official PixVerse video generation provider plugin for Max.
 
 This plugin registers PixVerse as a `video_generate` provider for text-to-video and image-to-video workflows.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/pixverse-provider
+max plugins install @max/pixverse-provider
 ```
 
 Restart the Gateway after installing or updating the plugin.
 
 ## Configure
 
-Store your PixVerse API key in Aurotrone config or expose the supported environment variable to the Gateway. Then select PixVerse as a video generation provider.
+Store your PixVerse API key in Max config or expose the supported environment variable to the Gateway. Then select PixVerse as a video generation provider.
 
 Full setup and model/provider examples:
 
-- https://docs.aurotrone.ai/providers/pixverse
+- https://docs.max.ai/providers/pixverse
 
 ## Package
 
 - Plugin id: `pixverse`
-- Package: `@aurotrone/pixverse-provider`
-- Minimum Aurotrone host: `2026.5.26`
+- Package: `@max/pixverse-provider`
+- Minimum Max host: `2026.5.26`

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Page } from "playwright-core";
 import { afterEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test-support.js";
@@ -33,7 +33,7 @@ export async function withChromiumPage(
   launchOptions?: Parameters<typeof launchChromium>[1],
 ) {
   const { context, cdpUrl } = await launchChromium(
-    chromiumTempDirs.make("aurotrone-browser-routes-"),
+    chromiumTempDirs.make("max-browser-routes-"),
     launchOptions,
   );
   try {

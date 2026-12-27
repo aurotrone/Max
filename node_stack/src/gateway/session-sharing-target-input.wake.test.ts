@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { resolveSessionMutationTargets } from "./session-sharing-target-input.js";
 
@@ -9,7 +9,7 @@ const cfg = {
     defaults: { systemAgent: { agentId: "ops" } },
     entries: { main: {}, ops: {} },
   },
-} as AurotroneConfig;
+} as MaxConfig;
 
 it.each([
   [{ mode: "now", text: "x" }, [{ agentId: "ops", sessionKey: "agent:ops:main" }]],

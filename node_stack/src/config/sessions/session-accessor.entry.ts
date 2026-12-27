@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { expectDefined } from "@max/normalization-core/expect";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveSessionStoreIdentity } from "../../gateway/session-store-key.js";
 import {
   isIncognitoSessionKey,
@@ -8,7 +8,7 @@ import {
   resolveAgentIdFromSessionKey,
   toAgentStoreSessionKey,
 } from "../../routing/session-key.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { collectCanonicalSessionLookupKeys } from "./main-session-key.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -94,7 +94,7 @@ export { resolveSessionEntryCandidateTargetForRuntime } from "./session-entry-ca
 
 function resolveLogicalSessionStoreCandidates(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): SessionStoreTarget[] {
   const storeConfig = params.cfg.session?.store;

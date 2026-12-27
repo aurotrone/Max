@@ -22,15 +22,15 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import * as machineState from "../state/config-machine-state.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../state/max-state-db-async-lifecycle.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as bundledDiscovery from "./bundled-discovery-state.js";
@@ -63,20 +63,20 @@ import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js"
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     bundledDiscovery.clearBundledDiscoveryModeMemo();
     cleanup();
   }),
 );
 
 function environment() {
-  const root = dirs.make("aurotrone-plugin-metadata-worker-");
+  const root = dirs.make("max-plugin-metadata-worker-");
   const bundled = path.join(root, "bundled");
   fs.mkdirSync(bundled);
   return {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_STATE_DIR: root,
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
   };
 }
@@ -96,13 +96,13 @@ function index(message = "synthetic index"): InstalledPluginIndex {
 }
 
 async function seed(env: NodeJS.ProcessEnv, value: InstalledPluginIndex) {
-  const database = openAurotroneStateDatabase({ env });
+  const database = openMaxStateDatabase({ env });
   database.db
     .prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
     )
     .run("plugins.installedIndex", JSON.stringify({ revision: 1, index: value }), 123);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return database.path;
 }
 
@@ -126,7 +126,7 @@ it("transfers startup metadata out of its private snapshot and observes same-pro
   try {
     await withPluginCache(cache, () =>
       withArtifactPreservingStateReads(() =>
-        withAurotroneStateDatabaseReadSnapshot(
+        withMaxStateDatabaseReadSnapshot(
           () => preparePluginMetadataMachineStateAsync({ env }),
           { env },
         ),
@@ -223,7 +223,7 @@ it("merges source admissions into the current install without main-thread SQL or
     pluginId: "native-demo",
     rootDir: "/plugins/native-demo",
     installRecordHash: "current-install",
-    manifestPath: "/plugins/native-demo/aurotrone.plugin.json",
+    manifestPath: "/plugins/native-demo/max.plugin.json",
     manifestHash: "manifest",
     origin: "global",
     enabled: true,
@@ -315,7 +315,7 @@ it("preserves database-family bytes during ambient artifact-preserving async ins
       ).toEqual([{ level: "warn", message: "synthetic index" }]);
     });
   await withoutMainThreadSql(() => withArtifactPreservingStateReads(inspect));
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(familyHashes(databasePath)).toEqual(before);
 });
 
@@ -370,7 +370,7 @@ it("reads committed live startup metadata without space for a database snapshot"
         });
         const database = new DatabaseSync(pathname);
         database.exec("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE unrelated_payload(data BLOB)");
-        database.prepare("INSERT INTO config_health_entries(config_path, last_observed_suspicious_signature, updated_at_ms) VALUES (?, ?, ?)").run("/synthetic/aurotrone.json", "preserved-health", 123);
+        database.prepare("INSERT INTO config_health_entries(config_path, last_observed_suspicious_signature, updated_at_ms) VALUES (?, ?, ?)").run("/synthetic/max.json", "preserved-health", 123);
         process.on("message", value => {
           if (value === "close") {
             process.disconnect();
@@ -406,14 +406,14 @@ it("reads committed live startup metadata without space for a database snapshot"
     ]);
   try {
     expect((await nextMessage())[0]).toBe("ready");
-    const preload = path.join(env.AUROTRONE_STATE_DIR, "no-snapshot-space.cjs");
+    const preload = path.join(env.MAX_STATE_DIR, "no-snapshot-space.cjs");
     fs.writeFileSync(
       preload,
       `
         const fs = require("node:fs");
         const original = fs.mkdtempSync;
         fs.mkdtempSync = function (prefix, ...args) {
-          if (String(prefix).includes("aurotrone-sqlite-readonly")) {
+          if (String(prefix).includes("max-sqlite-readonly")) {
             throw Object.assign(new Error("synthetic snapshot disk full"), { code: "ENOSPC" });
           }
           return original.call(this, prefix, ...args);
@@ -425,14 +425,14 @@ it("reads committed live startup metadata without space for a database snapshot"
       await withoutMainThreadSql(async () => {
         const health = await withArtifactPreservingStateReads(() =>
           captureConfigHealthStateStore(
-            { env, homedir: () => env.AUROTRONE_STATE_DIR, logger: console },
-            "/synthetic/aurotrone.json",
+            { env, homedir: () => env.MAX_STATE_DIR, logger: console },
+            "/synthetic/max.json",
           ).read(),
         );
-        expect(health.state.entries?.["/synthetic/aurotrone.json"]).toMatchObject({
+        expect(health.state.entries?.["/synthetic/max.json"]).toMatchObject({
           lastObservedSuspiciousSignature: "preserved-health",
         });
-        expect(health.basis?.["/synthetic/aurotrone.json"]?.updatedAtMs).toBe(123);
+        expect(health.basis?.["/synthetic/max.json"]?.updatedAtMs).toBe(123);
       });
       for (const message of ["first committed inventory", "inventory after unrelated growth"]) {
         const committed = nextMessage();
@@ -472,15 +472,15 @@ it("prepares cold metadata once and preserves the merged workspace inventory wit
   const otherEnv = environment();
   await seed(otherEnv, index());
   const workspaces = ["primary", "secondary"].map((id) => {
-    const workspace = path.join(env.AUROTRONE_STATE_DIR, id);
-    const root = path.join(workspace, ".aurotrone", "extensions", id);
+    const workspace = path.join(env.MAX_STATE_DIR, id);
+    const root = path.join(workspace, ".max", "extensions", id);
     fs.mkdirSync(root, { recursive: true });
     fs.writeFileSync(
       path.join(root, "index.ts"),
       "throw new Error('metadata must not load runtime');\n",
     );
     fs.writeFileSync(
-      path.join(root, "aurotrone.plugin.json"),
+      path.join(root, "max.plugin.json"),
       JSON.stringify({
         id,
         configSchema: { type: "object", additionalProperties: false },
@@ -545,7 +545,7 @@ it("keeps captured async policy and inventory in pinned roots after a concurrent
   const env = environment();
   await seed(env, index("captured ledger"));
   writeConfigMachineState("plugins.bundledDiscovery", "compat", { env });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const policyReads = vi.spyOn(machineState, "readConfigMachineState");
   const readEnv = environment();
   const captured = createDeferredCore();
@@ -557,7 +557,7 @@ it("keeps captured async policy and inventory in pinned roots after a concurrent
   const inspect = () =>
     withArtifactPreservingStateReads(() =>
       withPluginCache(createPluginCache(), () =>
-        withAurotroneStateDatabaseReadSnapshot(
+        withMaxStateDatabaseReadSnapshot(
           async () => {
             captured.resolve();
             await resume.promise;

@@ -1,4 +1,4 @@
-aurotrone-assistant-panel-content {
+max-assistant-panel-content {
   flex-direction: column;
   min-width: 0;
 
@@ -12,14 +12,14 @@ aurotrone-assistant-panel-content {
     display: none;
   }
 
-  > aurotrone-custodian-surface,
-  > aurotrone-home-session {
+  > max-custodian-surface,
+  > max-home-session {
     display: flex;
     min-height: 0;
     flex: 1 1 0;
   }
 
-  > aurotrone-home-session {
+  > max-home-session {
     flex-direction: column;
     min-width: 0;
   }
@@ -61,7 +61,7 @@ aurotrone-assistant-panel-content {
   }
 }
 
-aurotrone-home-session > aurotrone-chat-pane {
+max-home-session > max-chat-pane {
   display: flex;
   min-width: 0;
   min-height: 0;

@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { transformSync } from "esbuild";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
@@ -104,7 +104,7 @@ function fixture({
   secretEntrypointOnDisk = false,
   typedMetadata = false,
 } = {}) {
-  const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-image-metadata-"));
+  const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "max-image-metadata-"));
   temporaryRoots.push(runtime);
   const plugin = path.join(runtime, "dist/extensions/example");
   const sdk = path.join(runtime, "dist/plugin-sdk");
@@ -113,7 +113,7 @@ function fixture({
   const entry = path.join(plugin, "index.js");
   const doctor = path.join(plugin, "doctor-contract-api.js");
   const sdkEntry = path.join(sdk, "example.js");
-  const launcher = path.join(runtime, "aurotrone.mjs");
+  const launcher = path.join(runtime, "max.mjs");
   const bridge = path.join(runtime, "dist/mcp/plugin-tools-serve.js");
   const hookDir = path.join(runtime, "dist/bundled/image-hook");
   const hookHandler = path.join(hookDir, "handler.js");
@@ -123,7 +123,7 @@ function fixture({
   const mxcLauncher = path.join(mxc, "mxc-spawn-launcher.mjs");
   const vault = path.join(runtime, "dist/extensions/vault");
   const vaultResolver = path.join(vault, "vault-secret-ref-resolver.js");
-  const sqliteWorker = path.join(runtime, "dist/state/aurotrone-state.worker.js");
+  const sqliteWorker = path.join(runtime, "dist/state/max-state.worker.js");
   const mainEntry = path.join(runtime, "dist/entry.js");
   const providerPolicy = path.join(plugin, "provider-policy-api.js");
   const doctorBytes = Buffer.from("export const contract = { version: 1 };\n");
@@ -132,7 +132,7 @@ function fixture({
   fs.writeFileSync(sdkEntry, "export {};\n");
   fs.writeFileSync(path.join(plugin, "package.json"), "{}");
   fs.writeFileSync(
-    path.join(plugin, "aurotrone.plugin.json"),
+    path.join(plugin, "max.plugin.json"),
     JSON.stringify({
       secretProviderIntegrations: {
         example: { command: "${node}", args: ["./handlers/resolver.js"] },
@@ -142,14 +142,14 @@ function fixture({
   fs.mkdirSync(hookDir, { recursive: true });
   fs.writeFileSync(
     path.join(hookDir, "HOOK.md"),
-    '---\nname: image-hook\ndescription: Embedded handler\nmetadata: {"aurotrone":{"events":["command:new"]}}\n---\n',
+    '---\nname: image-hook\ndescription: Embedded handler\nmetadata: {"max":{"events":["command:new"]}}\n---\n',
   );
   fs.mkdirSync(path.dirname(secretEntrypoint));
   fs.mkdirSync(mxc, { recursive: true });
   fs.mkdirSync(vault, { recursive: true });
   for (const dir of [mxc, vault]) {
     fs.writeFileSync(path.join(dir, "package.json"), "{}");
-    fs.writeFileSync(path.join(dir, "aurotrone.plugin.json"), "{}");
+    fs.writeFileSync(path.join(dir, "max.plugin.json"), "{}");
   }
   const imageEntries = [
     entry,
@@ -172,7 +172,7 @@ function fixture({
   if (withPublicSurfaces) {
     const sourcePlugin = path.join(runtime, "extensions/example");
     fs.mkdirSync(sourcePlugin, { recursive: true });
-    fs.writeFileSync(path.join(sourcePlugin, "package.json"), '{"name":"@aurotrone/example"}');
+    fs.writeFileSync(path.join(sourcePlugin, "package.json"), '{"name":"@max/example"}');
     for (const filename of [
       "api.ts",
       "runtime-api.ts",
@@ -259,7 +259,7 @@ function fixture({
     crypto,
     fs: observedFs,
     root: runtime,
-    __aurotroneStandaloneRootUrl: pathToFileURL(`${runtime}${path.sep}`).href,
+    __maxStandaloneRootUrl: pathToFileURL(`${runtime}${path.sep}`).href,
     process,
     DEFAULT_PLUGIN_METADATA_MAX_BYTES: 16 * 1024 * 1024,
     require: createRequire(import.meta.url),
@@ -300,8 +300,8 @@ function fixture({
     ["src/infra/runtime-process-dependency-url.ts", "resolvePluginRuntimeProcessAssetUrl"],
     ["src/plugins/plugin-cache-files.ts", undefined],
     ["src/plugins/plugin-registry-snapshot.ts", "fileContentMatches"],
-    ["src/infra/aurotrone-root.ts", "candidateDirsFromArgv1"],
-    ["src/infra/aurotrone-root.ts", "dedupeCandidates"],
+    ["src/infra/max-root.ts", "candidateDirsFromArgv1"],
+    ["src/infra/max-root.ts", "dedupeCandidates"],
     ["extensions/acpx/src/config.ts", undefined],
     ["src/hooks/discovery.ts", "loadHookFromDir"],
     ["src/hooks/discovery.ts", "readRootFileUtf8"],
@@ -359,9 +359,9 @@ describe("standalone image metadata", () => {
   it("distinguishes embedded modules from directories and later disk additions", () => {
     const { runtime, entry, context } = fixture();
     vi.stubGlobal(
-      "__aurotroneStandaloneIsEmbeddedModule",
+      "__maxStandaloneIsEmbeddedModule",
       // eslint-disable-next-line no-underscore-dangle -- Compiler bootstrap contract.
-      context.__aurotroneStandaloneIsEmbeddedModule,
+      context.__maxStandaloneIsEmbeddedModule,
     );
     expect(isEmbeddedStandaloneModule(pathToFileURL(entry).href)).toBe(true);
     expect(isEmbeddedStandaloneModule(path.dirname(entry))).toBe(false);
@@ -399,26 +399,26 @@ describe("standalone image metadata", () => {
     });
     vm.runInContext(adapter.bootstrap.replace("import.meta.require(", "require("), context);
     expect(
-      context["__aurotroneStandaloneImageRead"]({
+      context["__maxStandaloneImageRead"]({
         rootDir: plugin,
         relativePath: "doctor-contract-api.js",
       }).contents,
     ).toEqual(doctorBytes);
-    expect(context["__aurotroneStandaloneDoctorHash"](doctor)).toBe(
+    expect(context["__maxStandaloneDoctorHash"](doctor)).toBe(
       crypto.createHash("sha256").update(doctorBytes).digest("hex"),
     );
     for (const entry of [source, alias]) {
-      expect(context["__aurotroneStandaloneImageStat"](path.join(runtime, entry)).size).toBe(
+      expect(context["__maxStandaloneImageStat"](path.join(runtime, entry)).size).toBe(
         Buffer.byteLength(typedBytes),
       );
     }
-    expect(context["__aurotroneStandaloneImageStat"](path.join(runtime, legacyEntry)).size).toBe(
+    expect(context["__maxStandaloneImageStat"](path.join(runtime, legacyEntry)).size).toBe(
       legacySize,
     );
     for (const entry of [legacy, dependency]) {
-      expect(context["__aurotroneStandaloneImageStat"](path.join(runtime, entry))).toBeUndefined();
+      expect(context["__maxStandaloneImageStat"](path.join(runtime, entry))).toBeUndefined();
       expect(
-        context["__aurotroneStandaloneModuleOpen"]({
+        context["__maxStandaloneModuleOpen"]({
           rootPath: runtime,
           absolutePath: path.join(runtime, entry),
         }),
@@ -449,7 +449,7 @@ describe("standalone image metadata", () => {
           context,
         );
       }
-      const manifestPath = path.join(plugin, "aurotrone.plugin.json");
+      const manifestPath = path.join(plugin, "max.plugin.json");
       const record = {
         rootDir: plugin,
         enabled: true,
@@ -483,7 +483,7 @@ describe("standalone image metadata", () => {
         const externalRoot = path.join(runtime, "external-plugin");
         fs.mkdirSync(externalRoot);
         const externalSource = path.join(externalRoot, "index.js");
-        const externalManifest = path.join(externalRoot, "aurotrone.plugin.json");
+        const externalManifest = path.join(externalRoot, "max.plugin.json");
         fs.writeFileSync(externalSource, "export {};\n");
         fs.writeFileSync(externalManifest, "{}");
         const externalRecord = {
@@ -531,7 +531,7 @@ describe("standalone image metadata", () => {
       }
       const unknown = path.join(runtime, "unknown-file");
       const asset = path.join(plugin, "assets/browser.js");
-      const externalRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-external-source-"));
+      const externalRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-external-source-"));
       temporaryRoots.push(externalRoot);
       const external = path.join(externalRoot, "packages/ai/src/index.ts");
       for (const filename of [unknown, asset, external]) {
@@ -555,7 +555,7 @@ describe("standalone image metadata", () => {
         }
         Object.assign(context, {
           INTERNAL_CORE_PACKAGE_ALIASES: [
-            { packageName: "@aurotrone/ai", packageDir: "ai", subpaths: [["", "index.ts"]] },
+            { packageName: "@max/ai", packageDir: "ai", subpaths: [["", "index.ts"]] },
           ],
           INTERNAL_CORE_EXPORTED_PACKAGE_DIRS: [],
           normalizePathForBoundary: (filename: string) =>
@@ -570,7 +570,7 @@ describe("standalone image metadata", () => {
         );
         expect(context.listInternalCorePackageNativeAliases(runtime)).toEqual([]);
         expect(context.listInternalCorePackageNativeAliases(externalRoot)).toMatchObject([
-          { request: "@aurotrone/ai", target: external },
+          { request: "@max/ai", target: external },
         ]);
         for (const filename of omitted) {
           expect(
@@ -606,7 +606,7 @@ describe("standalone image metadata", () => {
       const dependencies = [dependency("1.0.0"), dependency("2.0.0")] as const;
       const sibling = path.join(runtime, "dist/extensions/sibling");
       for (const [directory, name, dependencyDirectory] of [
-        [runtime, "aurotrone", dependencies[0]],
+        [runtime, "max", dependencies[0]],
         [plugin, "example", dependencies[1]],
         [sibling, "sibling", dependencies[0]],
       ] as const) {
@@ -705,7 +705,7 @@ describe("standalone image metadata", () => {
       fs.mkdirSync(manifest);
       expect(status(plugin).requiredInstalled).toBe(false);
       fs.rmdirSync(manifest);
-      const outside = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-external-dependency-"));
+      const outside = fs.mkdtempSync(path.join(os.tmpdir(), "max-external-dependency-"));
       temporaryRoots.push(outside);
       writeManifest(outside, { name: dependencyName, version: "external" });
       fs.symlinkSync(path.join(outside, "package.json"), manifest);
@@ -882,11 +882,11 @@ describe("standalone image metadata", () => {
     });
     const source =
       owner === "cli"
-        ? ownerSource("src/infra/aurotrone-cli-invocation.ts", "resolveAurotroneCliEntryPath", typed)
+        ? ownerSource("src/infra/max-cli-invocation.ts", "resolveMaxCliEntryPath", typed)
         : ownerSource("src/plugins/plugin-registry-comparison.ts", "isContainedPluginPath", typed);
     const invoke = (target: string) =>
       owner === "cli"
-        ? context.resolveAurotroneCliEntryPath(target)
+        ? context.resolveMaxCliEntryPath(target)
         : context.isContainedPluginPath(plugin, target, new Map());
     vm.runInContext(typed ? stripTypeScriptTypes(source) : source, context);
     expect(invoke(entry)).toBe(owner === "cli" ? entry : true);
@@ -934,7 +934,7 @@ describe("standalone image metadata", () => {
         currentFile: mainEntry,
         argv: [process.execPath, launcher],
         env: {},
-        wrapperEntryPairs: [{ wrapperBasename: "aurotrone.mjs", entryBasename: "entry.js" }],
+        wrapperEntryPairs: [{ wrapperBasename: "max.mjs", entryBasename: "entry.js" }],
       };
       expect(context.isMainModule(launch)).toBe(true);
       expect(native.mock.calls).toEqual([[mainEntry], [launcher]]);
@@ -1348,8 +1348,8 @@ describe("standalone image metadata", () => {
           rejectHardlinks: true,
         }),
       ).toEqual({ ok: true, exists: true, path: entry, rootRealPath: plugin });
-      const imageRead = vi.fn(context["__aurotroneStandaloneImageRead"]);
-      context["__aurotroneStandaloneImageRead"] = imageRead;
+      const imageRead = vi.fn(context["__maxStandaloneImageRead"]);
+      context["__maxStandaloneImageRead"] = imageRead;
       const file = context.readPluginCacheFile({
         rootDir: plugin,
         relativePath: "doctor-contract-api.js",
@@ -1419,7 +1419,7 @@ describe("standalone image metadata", () => {
       "doctor-contract-api.js",
       "handlers",
       "index.js",
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       "package.json",
     ]);
   });
@@ -1460,22 +1460,22 @@ describe("standalone image metadata", () => {
       );
       expect(fs.existsSync(path.join(plugin, "api.js"))).toBe(false);
       expect(aliases(runtime)).toEqual({
-        "@aurotrone/example/api.js": path.join(plugin, "api.js"),
-        "@aurotrone/example/diagnostics-api.js": path.join(plugin, "diagnostics-api.js"),
-        "@aurotrone/example/runtime-api.js": path.join(plugin, "runtime-api.js"),
+        "@max/example/api.js": path.join(plugin, "api.js"),
+        "@max/example/diagnostics-api.js": path.join(plugin, "diagnostics-api.js"),
+        "@max/example/runtime-api.js": path.join(plugin, "runtime-api.js"),
       });
       expect(aliases(runtime, true)).toEqual({
         ...aliases(runtime),
-        "@aurotrone/example/test-api.js": path.join(plugin, "test-api.js"),
+        "@max/example/test-api.js": path.join(plugin, "test-api.js"),
       });
 
       const externalRoot = path.join(runtime, "external-host");
       const externalPlugin = path.join(externalRoot, "extensions/external");
       fs.mkdirSync(externalPlugin, { recursive: true });
-      fs.writeFileSync(path.join(externalPlugin, "package.json"), '{"name":"@aurotrone/external"}');
+      fs.writeFileSync(path.join(externalPlugin, "package.json"), '{"name":"@max/external"}');
       fs.writeFileSync(path.join(externalPlugin, "api.ts"), "export {};\n");
       expect(aliases(externalRoot)).toEqual({
-        "@aurotrone/external/api.js": path.join(externalPlugin, "api.ts"),
+        "@max/external/api.js": path.join(externalPlugin, "api.ts"),
       });
     },
   );
@@ -1490,7 +1490,7 @@ describe("standalone image metadata", () => {
       throw failure;
     });
     try {
-      expect(() => context["__aurotroneStandaloneImageStat"](sdk)).toThrow(failure);
+      expect(() => context["__maxStandaloneImageStat"](sdk)).toThrow(failure);
     } finally {
       stat.mockRestore();
     }
@@ -1541,7 +1541,7 @@ describe("standalone image metadata", () => {
       "doctor-contract-api.js",
       "handlers",
       "index.js",
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       "package.json",
     ]);
   });
@@ -1603,7 +1603,7 @@ function loadLegacySessionSurface(rootPath: string) {
 
   it("discovers and prepares a bundled hook with its handler only in the executable", async () => {
     const { runtime, hookDir, hookHandler, context, adapter, rootOpen } = fixture();
-    const entry = context.loadHookFromDir({ hookDir, source: "aurotrone-bundled" });
+    const entry = context.loadHookFromDir({ hookDir, source: "max-bundled" });
     expect(entry.hook.handlerPath).toBe(hookHandler);
     expect(entry.metadata.events).toEqual(["command:new"]);
     expect(rootOpen.mock.calls.some(([params]) => params.absolutePath === hookHandler)).toBe(false);
@@ -1622,7 +1622,7 @@ function loadLegacySessionSurface(rootPath: string) {
       resolveFunctionModuleExport: ({ mod }: { mod: { default: unknown } }) => mod.default,
       safeLogValue: (value: string) => value,
       buildImportUrl: (name: string) => pathToFileURL(name).href,
-      __aurotroneStandaloneImport: importHandler,
+      __maxStandaloneImport: importHandler,
     });
     const filename = path.join(runtime, "dist/hooks-loader.js");
     const transformed = adapter.transform({
@@ -1652,20 +1652,20 @@ function loadLegacySessionSurface(rootPath: string) {
     );
 
     expect(
-      context.loadHookFromDir({ hookDir, source: "aurotrone-managed" }).hook.handlerPath,
+      context.loadHookFromDir({ hookDir, source: "max-managed" }).hook.handlerPath,
     ).toBeUndefined();
     const alias = path.join(runtime, "hook-alias");
     fs.symlinkSync(hookDir, alias);
     expect(
-      context["__aurotroneStandaloneHookEntry"]({
-        source: "aurotrone-bundled",
+      context["__maxStandaloneHookEntry"]({
+        source: "max-bundled",
         rootPath: alias,
         absolutePath: path.join(alias, "handler.js"),
       }),
     ).toBeUndefined();
     expect(
-      context["__aurotroneStandaloneHookEntry"]({
-        source: "aurotrone-bundled",
+      context["__maxStandaloneHookEntry"]({
+        source: "max-bundled",
         rootPath: path.join(runtime, "external"),
         absolutePath: hookHandler,
       }),
@@ -1795,7 +1795,7 @@ function loadLegacySessionSurface(rootPath: string) {
     const acpx = path.join(runtime, "dist/extensions/acpx");
     fs.mkdirSync(acpx, { recursive: true });
     fs.writeFileSync(path.join(acpx, "package.json"), "{}");
-    fs.writeFileSync(path.join(acpx, "aurotrone.plugin.json"), "{}");
+    fs.writeFileSync(path.join(acpx, "max.plugin.json"), "{}");
     expect(context.candidateDirsFromArgv1(launcher)).toEqual([runtime]);
     expect(
       context.resolveManagedToolsMcpServerConfig(
@@ -1811,7 +1811,7 @@ function loadLegacySessionSurface(rootPath: string) {
     const externalPlugin = path.join(external, "extensions/acpx");
     fs.mkdirSync(externalPlugin, { recursive: true });
     fs.writeFileSync(path.join(externalPlugin, "package.json"), "{}");
-    fs.writeFileSync(path.join(externalPlugin, "aurotrone.plugin.json"), "{}");
+    fs.writeFileSync(path.join(externalPlugin, "max.plugin.json"), "{}");
     const externalBridge = path.join(external, "src/mcp/plugin-tools-serve.ts");
     fs.mkdirSync(path.dirname(externalBridge), { recursive: true });
     fs.writeFileSync(externalBridge, "export {};\n");
@@ -1830,7 +1830,7 @@ function loadLegacySessionSurface(rootPath: string) {
             externalBridge,
           ],
     });
-    const externalLauncher = path.join(external, "aurotrone.mjs");
+    const externalLauncher = path.join(external, "max.mjs");
     fs.writeFileSync(externalLauncher, "external");
     const link = path.join(runtime, "external-launcher");
     fs.symlinkSync(externalLauncher, link);

@@ -5,18 +5,18 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolvePublicSessionShareToken } from "../gateway/control-ui-public-session-token.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
   executeCanonicalStateSchema,
   writeCurrentStateSchemaMetadata,
-} from "../state/aurotrone-state-db-maintenance.js";
+} from "../state/max-state-db-maintenance.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  repairAurotroneStateDatabaseSchema,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  repairMaxStateDatabaseSchema,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { importClientCredentialLegacy } from "./client-credential-legacy.js";
@@ -65,8 +65,8 @@ function fixture(customKeys = false, credentialRowCount = 1) {
 
 function nativeFixture(unrecognized = false) {
   const root = dirs.make("native-client-bootstrap-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const sourcePath = path.join(root, "state", "aurotrone.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const sourcePath = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   const source = openNodeSqliteDatabase(sourcePath);
   source.exec(
@@ -204,7 +204,7 @@ describe("local client credential extraction", () => {
         using source = openNodeSqliteDatabase(f.sourcePath);
         source.exec("DROP TABLE device_auth_tokens");
       }
-      const root = f.env.AUROTRONE_STATE_DIR;
+      const root = f.env.MAX_STATE_DIR;
       const legacyPath = path.join(root, "identity", "device-auth.json");
       const raw = JSON.stringify({
         version: 1,
@@ -239,7 +239,7 @@ describe("local client credential extraction", () => {
         });
         expect(fs.readFileSync(legacyPath, "utf8")).toBe(raw);
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
         await maintenance.close();
       }
     },
@@ -248,11 +248,11 @@ describe("local client credential extraction", () => {
   it("refuses unrecognized native-v0 objects without retiring credentials", () => {
     const f = nativeFixture(true);
     try {
-      expect(() => openAurotroneStateDatabase({ env: f.env })).toThrow(
+      expect(() => openMaxStateDatabase({ env: f.env })).toThrow(
         /Unrecognized native bootstrap/,
       );
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
     using source = openNodeSqliteDatabase(f.sourcePath, { readOnly: true });
     expect(source.prepare("SELECT device_id FROM device_identities").get()).toEqual({
@@ -263,7 +263,7 @@ describe("local client credential extraction", () => {
   });
 
   it("preserves an existing local identity when canonical shared state first opens", () => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("client-fresh-bootstrap-") };
+    const env = { ...process.env, MAX_STATE_DIR: dirs.make("client-fresh-bootstrap-") };
     const identity = storedDeviceIdentityToRow("primary", generateStoredDeviceIdentity(17), 19);
     runClientCredentialOperation(env, { kind: "identity.create", identity });
     {
@@ -274,7 +274,7 @@ describe("local client credential extraction", () => {
       });
     }
     try {
-      const shared = openAurotroneStateDatabase({ env });
+      const shared = openMaxStateDatabase({ env });
       expect(
         shared.db.prepare("SELECT name FROM sqlite_schema WHERE name='device_identities'").get(),
       ).toBeUndefined();
@@ -282,13 +282,13 @@ describe("local client credential extraction", () => {
         runClientCredentialOperation(env, { kind: "identity.read", identity_key: "primary" }),
       ).toEqual({ kind: "identity", identity });
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 
   it("preserves local identity when the first PostgreSQL connection fails", async () => {
     const root = dirs.make("client-postgres-unavailable-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+    const env = { ...process.env, MAX_STATE_DIR: root };
     const identity = storedDeviceIdentityToRow("primary", generateStoredDeviceIdentity(17), 19);
     runClientCredentialOperation(env, { kind: "identity.create", identity });
     const reservation = await reserveTestPortListener({
@@ -309,7 +309,7 @@ describe("local client credential extraction", () => {
           },
           () =>
             withEngineStoreAdmission(() =>
-              runAurotroneStateWriteTransaction(
+              runMaxStateWriteTransaction(
                 () => {
                   entered = true;
                 },
@@ -319,7 +319,7 @@ describe("local client credential extraction", () => {
         ),
       ).toThrow(/ECONNREFUSED/);
       expect(entered).toBe(false);
-      expect(fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(true);
+      expect(fs.existsSync(path.join(root, "state", "max.sqlite"))).toBe(true);
       expect(
         runClientCredentialOperation(
           env,
@@ -330,7 +330,7 @@ describe("local client credential extraction", () => {
         ),
       ).toEqual({ kind: "identity", identity });
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await reservation.claim.release();
     }
   });
@@ -339,21 +339,21 @@ describe("local client credential extraction", () => {
     "enriches a legacy %s bootstrap receipt only on its recorded file",
     async (phase) => {
       const root = dirs.make("client-fresh-recovery-");
-      const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-      const otherEnv = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("client-unrelated-state-") };
-      const sharedPath = path.join(root, "state", "aurotrone.sqlite");
+      const env = { ...process.env, MAX_STATE_DIR: root };
+      const otherEnv = { ...process.env, MAX_STATE_DIR: dirs.make("client-unrelated-state-") };
+      const sharedPath = path.join(root, "state", "max.sqlite");
       const identity = storedDeviceIdentityToRow("primary", generateStoredDeviceIdentity(17), 19);
       runClientCredentialOperation(env, { kind: "identity.create", identity });
       try {
-        openAurotroneStateDatabase({ env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env });
+        await closeMaxStateDatabaseAsync();
         {
           using local = openMigrationCredentials(env);
           const stored = readClientCredentialReceipt(local.database)!;
           stored.receipt.source = null;
           writeClientCredentialReceipt(local.database, stored.receipt, phase);
         }
-        repairAurotroneStateDatabaseSchema({ env, versionMigrationOnly: true });
+        repairMaxStateDatabaseSchema({ env, versionMigrationOnly: true });
         expect(
           runClientCredentialOperation(env, { kind: "identity.read", identity_key: "primary" }),
         ).toEqual({ kind: "identity", identity });
@@ -368,11 +368,11 @@ describe("local client credential extraction", () => {
           writeClientCredentialReceipt(local.database, stored.receipt, phase);
         }
 
-        openAurotroneStateDatabase({ env: otherEnv });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: otherEnv });
+        await closeMaxStateDatabaseAsync();
         fs.renameSync(sharedPath, `${sharedPath}.original`);
         fs.copyFileSync(
-          path.join(otherEnv.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
+          path.join(otherEnv.MAX_STATE_DIR, "state", "max.sqlite"),
           sharedPath,
         );
         const localPath = resolveClientCredentialStorePath(env);
@@ -380,7 +380,7 @@ describe("local client credential extraction", () => {
         expect(() =>
           runClientCredentialOperation(env, { kind: "identity.read", identity_key: "primary" }),
         ).toThrow("migration is incomplete or stale");
-        const repair = repairAurotroneStateDatabaseSchema({ env, versionMigrationOnly: true });
+        const repair = repairMaxStateDatabaseSchema({ env, versionMigrationOnly: true });
         expect(repair.changes).toEqual([]);
         expect(repair.warnings).toEqual([
           expect.stringContaining("Local credentials do not match the shared database"),
@@ -390,7 +390,7 @@ describe("local client credential extraction", () => {
           runClientCredentialOperation(env, { kind: "identity.read", identity_key: "primary" }),
         ).toThrow("migration is incomplete or stale");
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     },
   );
@@ -439,7 +439,7 @@ describe("local client credential extraction", () => {
 
   it("leaves copied on source rollback and rebuilds an orphan without merging newer cached tokens", async () => {
     await using f = await fixture();
-    const legacyPath = path.join(f.env.AUROTRONE_STATE_DIR, "identity", "node-device-auth.json");
+    const legacyPath = path.join(f.env.MAX_STATE_DIR, "identity", "node-device-auth.json");
     const {
       token: legacyToken,
       raw: legacyJson,
@@ -577,11 +577,11 @@ it("checks the Swift receipt fixture against actual canonical migration output",
   expect(actual.receipt.source!.generation).toBe(f.maintenance.capture.generation);
   expect(actual.receipt.source!.generation).toMatch(/^[a-f0-9]{64}$/u);
   actual.receipt.source!.generation = "0".repeat(64);
-  actual.receipt.sharedFile = { path: "/fixture/state/aurotrone.sqlite", dev: "1", ino: "2" };
-  actual.receipt.source!.identity = "/fixture/state/aurotrone.sqlite:123";
+  actual.receipt.sharedFile = { path: "/fixture/state/max.sqlite", dev: "1", ino: "2" };
+  actual.receipt.source!.identity = "/fixture/state/max.sqlite:123";
   const freshRoot = dirs.make("client-fresh-receipt-");
-  const freshEnv = { ...process.env, AUROTRONE_STATE_DIR: freshRoot };
-  const freshPath = path.join(freshRoot, "state", "aurotrone.sqlite");
+  const freshEnv = { ...process.env, MAX_STATE_DIR: freshRoot };
+  const freshPath = path.join(freshRoot, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(freshPath), { recursive: true });
   using fresh = openNodeSqliteDatabase(freshPath);
   runSqliteImmediateTransactionSync(fresh, () => {
@@ -592,8 +592,8 @@ it("checks the Swift receipt fixture against actual canonical migration output",
   using freshOwner = openMigrationCredentials(freshEnv);
   const freshStored = readClientCredentialReceipt(freshOwner.database)!;
   expect(freshStored.receipt.source?.identity).toBe(`${freshPath}:123`);
-  freshStored.receipt.sharedFile = { path: "/fixture/state/aurotrone.sqlite", dev: "1", ino: "2" };
-  freshStored.receipt.source!.identity = "/fixture/state/aurotrone.sqlite:123";
+  freshStored.receipt.sharedFile = { path: "/fixture/state/max.sqlite", dev: "1", ino: "2" };
+  freshStored.receipt.source!.identity = "/fixture/state/max.sqlite:123";
   const fixtureReceipt = (name: string, stored: typeof actual, rootPath?: string) => ({
     name,
     phase: stored.phase,
@@ -608,7 +608,7 @@ it("checks the Swift receipt fixture against actual canonical migration output",
     ],
   };
   const fixturePath = path.resolve(
-    "apps/shared/AurotroneKit/Tests/AurotroneNativeStateTests/Fixtures/ClientCredentials/receipts.json",
+    "apps/shared/MaxKit/Tests/MaxNativeStateTests/Fixtures/ClientCredentials/receipts.json",
   );
   await expect(`${JSON.stringify(envelope, null, 2)}\n`).toMatchFileSnapshot(fixturePath);
 });
@@ -656,7 +656,7 @@ it("rebuilds large changed native sources without reimporting revoked JSON crede
     source.exec("DROP TABLE device_auth_tokens");
   }
   const snapshot = readIndependentClientCredentialSource(f.sourcePath);
-  const root = f.env.AUROTRONE_STATE_DIR;
+  const root = f.env.MAX_STATE_DIR;
   const legacyPath = path.join(root, "identity", "device-auth.json");
   const raw = JSON.stringify({
     version: 1,
@@ -745,7 +745,7 @@ it("rebuilds large changed native sources without reimporting revoked JSON crede
     });
     expect(fs.readFileSync(legacyPath, "utf8")).toBe(raw);
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await maintenance.close();
   }
 });
@@ -755,7 +755,7 @@ it("decrypts a pre-cutover public-session token with the exactly migrated identi
   const token =
     "v1.BwcHBwcHBwcHBwcHwqVwqlDFAwNPJ4TDoOKwRBzmmVH2zD4hlWSM9INXdYUuW35wvupzTDJq6OCFmLkD2varXqKRCJOHZq6zmCs_5a138mgvyTNU00swEQPLnTdZ5VEr2n-115k4EmS30yAm0EtylQ6rpbzjqNtSCCySwtnlYtDQrzcc-uV3cucEmEgsYpLSIf4qFVHiP0Ohc6JxVSv1xofWUQBR29jEQWdv9PyiJix1YE7n4vNCcEZA";
   f.migrate();
-  await withEnvAsync({ AUROTRONE_STATE_DIR: f.env.AUROTRONE_STATE_DIR }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: f.env.MAX_STATE_DIR }, async () => {
     await expect(resolvePublicSessionShareToken(token)).resolves.toEqual({
       agentId: "synthetic",
       sessionKey: "agent:synthetic:public",

@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import { isToolResultError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { sanitizeInlineImageDataUrl } from "aurotrone/plugin-sdk/inline-image-data-url-runtime";
-import type { ImageContent, TextContent } from "aurotrone/plugin-sdk/llm";
-import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import { isToolResultError } from "max/plugin-sdk/agent-harness-runtime";
+import { sanitizeInlineImageDataUrl } from "max/plugin-sdk/inline-image-data-url-runtime";
+import type { ImageContent, TextContent } from "max/plugin-sdk/llm";
+import { asOptionalRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS,
   resolveToolResultBudget,
   toolResultFitsBudget,
   type ToolResultBudget,
-} from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/text-utility-runtime";
 import { failedToolResult } from "./dynamic-tool-response-state.js";
 import { invalidInlineImageText } from "./image-payload-sanitizer.js";
 import type { CodexDynamicToolCallOutputContentItem } from "./protocol.js";
@@ -23,7 +23,7 @@ export function resolveGatewayOnlySkillDirs(
   const remote = skills.filter(
     (skill) =>
       remoteWorkspaceRoot &&
-      skill.source === "aurotrone-library" &&
+      skill.source === "max-library" &&
       !skill.filePath.startsWith(root),
   );
   return new Map(remote.map((skill) => [skill.name, path.dirname(skill.filePath)]));

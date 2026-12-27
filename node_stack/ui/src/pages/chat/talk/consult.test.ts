@@ -17,7 +17,7 @@ function createChatEvents() {
       };
     }),
     reply(text: string) {
-      this.final({ role: "assistant", provider: "aurotrone", model: "delivery-mirror", text });
+      this.final({ role: "assistant", provider: "max", model: "delivery-mirror", text });
     },
     final(message?: unknown) {
       listener?.({ event: "chat", payload: { runId: "run-1", state: "final", message } });
@@ -119,7 +119,7 @@ describe("RealtimeTalkSession consult handoff", () => {
     expect(request).toHaveBeenCalledWith("talk.client.toolCall", {
       sessionKey: "agent:main:main",
       voiceSessionId: "voice-1",
-      name: "aurotrone_agent_consult",
+      name: "max_agent_consult",
       callId: "call-1",
       args: { question: "Are the basement lights off?" },
     });
@@ -350,7 +350,7 @@ describe("RealtimeTalkSession consult handoff", () => {
       timeoutMs: 120_000,
     });
     expect(submit).toHaveBeenCalledWith("call-1", {
-      result: "Aurotrone finished with no text.",
+      result: "Max finished with no text.",
     });
   });
 
@@ -404,7 +404,7 @@ describe("RealtimeTalkSession consult handoff", () => {
       sessionKey: "agent:main:main",
       active: true,
       aborted: true,
-      message: "Cancelled the active Aurotrone run.",
+      message: "Cancelled the active Max run.",
       speak: true,
       show: true,
       suppress: false,

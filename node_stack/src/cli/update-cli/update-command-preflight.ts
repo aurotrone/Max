@@ -1,9 +1,9 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../../config/env-vars.js";
 import { createConfigIO } from "../../config/io.js";
 import { resolveStateDir } from "../../config/paths.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { isUpdateAdmissionAuthorityEnvKey } from "../../infra/update-admission-contract.js";
 import { checkUpdateCandidate } from "../../infra/update-candidate-check.js";
@@ -34,7 +34,7 @@ export async function updatePreflightCommand(
     if (Object.keys(process.env).some(isUpdateAdmissionAuthorityEnvKey)) {
       throw new Error("Candidate preflight requires an authority-free supervisor invocation.");
     }
-    const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+    const root = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
     if (!root) {
       throw new Error("Candidate package root is unavailable.");
     }
@@ -47,10 +47,10 @@ export async function updatePreflightCommand(
       throw new Error("Candidate preflight requires an absolute source package root.");
     }
     const env = cloneEnvWithPlatformSemantics(process.env);
-    env.AUROTRONE_VERSION = candidateVersion;
-    env.AUROTRONE_DEV_SOURCE_ROOT = root;
+    env.MAX_VERSION = candidateVersion;
+    env.MAX_DEV_SOURCE_ROOT = root;
     env.NODE_DISABLE_COMPILE_CACHE = "1";
-    delete env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    delete env.MAX_BUNDLED_PLUGINS_DIR;
     const verdict = await withOwnedManagedUpdateEnv(env, () =>
       withCommandProcessScope(
         () =>

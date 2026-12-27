@@ -7,11 +7,11 @@ import {
   disconnectGatewayClient,
 } from "../../../../src/gateway/test-helpers.e2e.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 afterEach(async () => {
   await instance?.cleanup();
@@ -22,10 +22,10 @@ it(
   "refuses credential relinking for non-owners and preserves the owner wait flow",
   { timeout: 120_000 },
   async () => {
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "qa-whatsapp-login-authority",
       env: {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist", "extensions"),
+        MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist", "extensions"),
       },
       config: {
         plugins: {
@@ -71,7 +71,7 @@ it(
         error: {
           code: "internal_error",
           message:
-            "Aurotrone didn’t run WhatsApp login. This turn doesn’t have Gateway owner authority. Ask the Gateway owner to run it. Do not retry whatsapp_login.",
+            "Max didn’t run WhatsApp login. This turn doesn’t have Gateway owner authority. Ask the Gateway owner to run it. Do not retry whatsapp_login.",
         },
       });
       await expect(fs.readFile(credsPath, "utf8")).resolves.toBe(sentinel);

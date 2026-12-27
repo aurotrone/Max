@@ -1,10 +1,10 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
 import type { Page } from "playwright";
 import qrcode from "qrcode";
 import { beforeEach, expect, it } from "vitest";
-import type { AurotroneModalDialog } from "../components/modal-dialog.tsx";
+import type { MaxModalDialog } from "../components/modal-dialog.tsx";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -19,10 +19,10 @@ const suite = createControlUiE2eSuite({
   name: "Control UI mobile pairing mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
-const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let uiProofArtifactDir: string;
 beforeEach(() => {
   if (captureUiProofEnabled) {
@@ -293,14 +293,14 @@ suite.define(() => {
         await pairFromSettings.click();
 
         const dialog = page.getByRole("dialog", { name: "Connect a device" });
-        const qr = page.getByAltText("Aurotrone mobile pairing QR code");
+        const qr = page.getByAltText("Max mobile pairing QR code");
         await dialog.waitFor();
         await page.getByRole("button", { name: "Create setup code" }).waitFor();
         const dialogBox = await page.locator(".device-pair-setup").boundingBox();
         expect(dialogBox?.width).toBeLessThanOrEqual(390);
         await captureUiProof(page, "01-mobile-access-selection.png");
 
-        const helpDocumentUrl = "https://docs.aurotrone.ai/channels/pairing";
+        const helpDocumentUrl = "https://docs.max.ai/channels/pairing";
         const helpUrl = `${helpDocumentUrl}#pair-from-the-control-ui-recommended`;
         await page.context().route(helpDocumentUrl, (route) =>
           route.fulfill({
@@ -508,7 +508,7 @@ suite.define(() => {
         await qr.waitFor();
         await page.locator(".device-pair-setup__close").click();
         await dialog.waitFor({ state: "hidden" });
-        const nodeCommand = `aurotrone node run --pair "oc-pair://${setupCode}"`;
+        const nodeCommand = `max node run --pair "oc-pair://${setupCode}"`;
         const setup = page.locator(".device-pair-setup");
         for (const viewport of [
           { height: 900, width: 1280 },
@@ -534,7 +534,7 @@ suite.define(() => {
                   pairingPhase: overlay.devicePairSetupLifecycle.phase,
                   modalLayers: document.openAuroModalLayers?.size ?? 0,
                   hosts: Array.from(
-                    document.querySelectorAll<AurotroneModalDialog>("aurotrone-modal-dialog"),
+                    document.querySelectorAll<MaxModalDialog>("max-modal-dialog"),
                     (host) => ({
                       open: host.open,
                       connected: host.isConnected,

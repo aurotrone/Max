@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayStartupPluginActivationConfig,
   resolveGatewayReloadPluginActivationCandidate,
@@ -10,13 +10,13 @@ import {
 vi.mock("../config/plugin-auto-enable.js", () => ({ applyPluginAutoEnable: vi.fn() }));
 
 const applyPluginAutoEnableMock = vi.mocked(applyPluginAutoEnable);
-const autoEnable = (config: AurotroneConfig) =>
+const autoEnable = (config: MaxConfig) =>
   applyPluginAutoEnableMock.mockReturnValue({ config, changes: [], autoEnabledReasons: {} });
 
 it.each([true, false])(
   "merges source enablement (%s) without replacing runtime config",
   (enabled) => {
-    const runtimeConfig: AurotroneConfig = {
+    const runtimeConfig: MaxConfig = {
       channels: { telegram: { enabled: !enabled, botToken: "runtime-token" } },
       plugins: {
         allow: ["keep", "memory-core"],
@@ -26,7 +26,7 @@ it.each([true, false])(
         },
       },
     };
-    const sourceConfig: AurotroneConfig = {
+    const sourceConfig: MaxConfig = {
       plugins: { allow: ["keep"], entries: { keep: { enabled: true } } },
     };
     const activation = {
@@ -64,8 +64,8 @@ it.each([true, false])(
 );
 
 it("retains implicit provider and channel activation on a logging-only reload", () => {
-  const sourceConfig: AurotroneConfig = { logging: { level: "debug" } };
-  const autoEnabledConfig: AurotroneConfig = {
+  const sourceConfig: MaxConfig = { logging: { level: "debug" } };
+  const autoEnabledConfig: MaxConfig = {
     ...sourceConfig,
     channels: { telegram: { enabled: true } },
     plugins: {

@@ -10,19 +10,19 @@ import { setTimeout as delay } from "node:timers/promises";
 import { getHeapStatistics } from "node:v8";
 import { isMainThread } from "node:worker_threads";
 
-if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
-  const port = Number(process.env.AUROTRONE_SYNC_FS_PROBE_PORT);
-  delete process.env.AUROTRONE_SYNC_FS_PROBE_PORT;
-  assert(process.env.AUROTRONE_STATE_DIR, "Use an isolated synthetic state directory");
+if (isMainThread && process.env.MAX_SYNC_FS_PROBE_PORT) {
+  const port = Number(process.env.MAX_SYNC_FS_PROBE_PORT);
+  delete process.env.MAX_SYNC_FS_PROBE_PORT;
+  assert(process.env.MAX_STATE_DIR, "Use an isolated synthetic state directory");
   Error.stackTraceLimit = 30;
   let active;
   let nested = 0;
   const sleeper = new Int32Array(new SharedArrayBuffer(4));
   const loop = monitorEventLoopDelay({ resolution: 1 });
   const records = new Map();
-  const timingOnly = process.env.AUROTRONE_SYNC_FS_PROBE_MODE === "timing";
-  const directoryCensus = process.env.AUROTRONE_SYNC_FS_DIRECTORY_CENSUS === "1";
-  const taskKey = Symbol.for("aurotrone.mainThreadTask");
+  const timingOnly = process.env.MAX_SYNC_FS_PROBE_MODE === "timing";
+  const directoryCensus = process.env.MAX_SYNC_FS_DIRECTORY_CENSUS === "1";
+  const taskKey = Symbol.for("max.mainThreadTask");
   const metadataPaths = new Map();
   let censusObserver;
   let inspector;
@@ -33,10 +33,10 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
     if (typeof file !== "string") {
       return "other";
     }
-    if (file === process.env.AUROTRONE_STATE_DIR) {
+    if (file === process.env.MAX_STATE_DIR) {
       return "state-root";
     }
-    if (file.endsWith("/aurotrone-agent.sqlite")) {
+    if (file.endsWith("/max-agent.sqlite")) {
       return "agent-db";
     }
     if (file.endsWith("/gateway.state.lock")) {
@@ -45,7 +45,7 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
     if (/[/\\]state\.[^/\\]+\.lock$/u.test(file)) {
       return "state-lock";
     }
-    if (file.includes("/.aurotrone/sandbox-skills/skills/")) {
+    if (file.includes("/.max/sandbox-skills/skills/")) {
       return "skills-tree";
     }
     if (file.includes("/credentials/")) {
@@ -162,7 +162,7 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
   Module._load = function (specifier, ...args) {
     const exports = Reflect.apply(load, this, [specifier, ...args]);
     if (
-      /^@aurotrone\/fs-safe-(?:darwin|linux|win32|freebsd)/u.test(specifier) &&
+      /^@max\/fs-safe-(?:darwin|linux|win32|freebsd)/u.test(specifier) &&
       exports &&
       typeof exports === "object" &&
       !instrumented.has(exports)

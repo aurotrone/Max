@@ -10,12 +10,12 @@ import type { SkillEntry } from "../types.js";
 import { buildWorkspaceSkillStatus } from "./status.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
-const createTempWorkspaceDir = () => tempDirs.make("aurotrone-skill-status-");
+const createTempWorkspaceDir = () => tempDirs.make("max-skill-status-");
 
 function makeEntry(
   name: string,
   metadata?: SkillEntry["metadata"],
-  source = "aurotrone-workspace",
+  source = "max-workspace",
 ): SkillEntry {
   return { ...createFixtureSkillEntry(name, { source }), metadata };
 }
@@ -133,14 +133,14 @@ describe("buildWorkspaceSkillStatus", () => {
   });
 
   it("does not mark an unknown-source skill as bundled by bundled name alone", async () => {
-    const bundledDir = tempDirs.make("aurotrone-bundled-");
+    const bundledDir = tempDirs.make("max-bundled-");
     await writeSkill({
       dir: path.join(bundledDir, "peekaboo"),
       name: "peekaboo",
       description: "Bundled peekaboo",
     });
 
-    await withEnvAsync({ AUROTRONE_BUNDLED_SKILLS_DIR: bundledDir }, async () => {
+    await withEnvAsync({ MAX_BUNDLED_SKILLS_DIR: bundledDir }, async () => {
       const report = buildWorkspaceSkillStatus("/tmp/ws", {
         entries: [makeEntry("peekaboo", undefined, "unknown")],
         config: { skills: { allowBundled: ["other-skill"] } },

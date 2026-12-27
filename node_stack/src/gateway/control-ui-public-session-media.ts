@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { detectMime } from "@aurotrone/media-core/mime";
-import { parseControlUiPublicSessionShareUrl } from "@aurotrone/session-url-contract/public-share";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { detectMime } from "@max/media-core/mime";
+import { parseControlUiPublicSessionShareUrl } from "@max/session-url-contract/public-share";
 import { isCoreCanvasHostEnabled } from "../canvas/config.js";
 import { readCanvasDocumentHtmlSource } from "../canvas/documents.js";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildBoardWidgetContentSecurityPolicy } from "./board-sandbox.js";
 import type { ControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import {
@@ -35,7 +35,7 @@ export async function serveControlUiPublicSessionMedia(params: {
   req: IncomingMessage;
   res: ServerResponse;
   basePath: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   ingress: GatewayAttributedIngress;
   projection?: SessionRowProjection;
   gate: ControlUiPublicSessionRequestGate;

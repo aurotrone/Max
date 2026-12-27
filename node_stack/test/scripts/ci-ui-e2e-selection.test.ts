@@ -29,13 +29,13 @@ function runManifest(options: Omit<Parameters<typeof runCiManifestFixture>[0], "
     changedPlannerSource:
       "export const hasUiE2eAffectingChange = (_paths, {family}) => family === 'control-ui'; export const createChangedNodeTestShards = () => [];",
     ...options,
-    scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true", ...options.scopeEnv },
+    scopeEnv: { MAX_CI_RUN_UI_TESTS: "true", ...options.scopeEnv },
   });
 }
 function selectedFiles(result: ReturnType<typeof runCiManifestFixture>) {
   expect(result.status, result.output).toBe(0);
   return resolveShardPlans({
-    AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: result.outputs.ui_e2e_test_groups_gzip_base64!,
+    MAX_NODE_TEST_GROUPS_GZIP_BASE64: result.outputs.ui_e2e_test_groups_gzip_base64!,
   }).flatMap((entry) => (entry.kind === "group" ? (entry.plan.includePatterns ?? []) : []));
 }
 
@@ -93,8 +93,8 @@ it.each([
           reasons: {${JSON.stringify(staleBuild)}: ['fixture stale-build owner'], ${JSON.stringify(cron)}: ['fixture source owner']},
         });`,
     scopeEnv: {
-      AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
-      ...(event === "schedule" ? { AUROTRONE_CI_VALIDATION_TIER: "main" } : {}),
+      MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
+      ...(event === "schedule" ? { MAX_CI_VALIDATION_TIER: "main" } : {}),
     },
   });
   const files = selectedFiles(result);
@@ -127,7 +127,7 @@ it.each([
         const files = forceFull ? ${JSON.stringify(mocked)} : ${JSON.stringify(selection)};
         return {mode: forceFull ? 'full' : 'owners', files, reasons: Object.fromEntries(files.map(file => [file, ['fixture owner']]))};
       };`,
-    scopeEnv: { AUROTRONE_CI_UI_E2E_FULL: kill },
+    scopeEnv: { MAX_CI_UI_E2E_FULL: kill },
   });
   const files = selectedFiles(result).filter((file) => !real.includes(file));
   expect(files).toEqual(expected);

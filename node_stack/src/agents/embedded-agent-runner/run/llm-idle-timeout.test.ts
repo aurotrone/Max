@@ -1,14 +1,14 @@
 import {
   notifyLlmRequestActivity,
   type FirstStreamEventInternalOptions,
-} from "@aurotrone/ai/internal/runtime";
-import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
+} from "@max/ai/internal/runtime";
+import { toErrorObject as toLintErrorObject } from "@max/normalization-core/error-coercion";
 import {
   createAssistantMessageEventStream,
   type AssistantMessage,
   type AssistantMessageEvent,
   type AssistantMessageEventStream,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { notifyProviderStreamOpened } from "../../../../packages/ai/src/transports/transport-stream-shared.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";

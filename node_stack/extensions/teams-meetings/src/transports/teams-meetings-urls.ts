@@ -1,4 +1,4 @@
-import type { MeetingBrowserCandidateTab } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { MeetingBrowserCandidateTab } from "max/plugin-sdk/meeting-runtime";
 
 export function normalizeTeamsMeetingUrlForReuse(url: string | undefined): string | undefined {
   if (!url) {

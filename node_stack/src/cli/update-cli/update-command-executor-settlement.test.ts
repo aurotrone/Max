@@ -220,7 +220,7 @@ it.each(["parent", "childKey"])(
       root,
       databasePath: boundaries.databasePath,
       parent: lease(root, "parent", process.ppid),
-      childKey: `${root}/.aurotrone-update-child-00000000-0000-0000-0000-000000000000`,
+      childKey: `${root}/.max-update-child-00000000-0000-0000-0000-000000000000`,
       [field]: null,
     };
 
@@ -243,7 +243,7 @@ function runWithExecutorFence<T>(
     );
   }
   const parent = lease(root, "parent", process.ppid);
-  const childKey = `${root}/.aurotrone-update-child-00000000-0000-0000-0000-000000000000`;
+  const childKey = `${root}/.max-update-child-00000000-0000-0000-0000-000000000000`;
   rows.set(root, parent);
   rows.set(childKey, { ...lease(childKey, "run"), helper: parent.executor });
   return withDelegatedExecutor(

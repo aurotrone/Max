@@ -6,7 +6,7 @@ const watcher = workflow.readWorkflow(".github/workflows/full-release-state-watc
 const { provision, watch, startup, cleanup } = watcher.jobs;
 const context = {
   eventName: "workflow_dispatch" as const,
-  workflowRef: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main",
+  workflowRef: "max/Max/.github/workflows/full-release-validation.yml@refs/heads/main",
   inputs: { mode: "decision", source_admitted: true },
   boatReleaseRunnerGroup: "boat-watchers",
   additionalNeeds: {
@@ -46,9 +46,9 @@ it.each(["decision", "drain"])("preserves %s admission and cleanup after failure
   expect(admits(cleanup, { ...failedProvision, cancelled: true })).toBe(true);
   expect(admits(provision, { cancelled: true })).toBe(false);
   for (const overrides of [
-    { repository: "fork/aurotrone" },
+    { repository: "fork/max" },
     { eventName: "pull_request" },
-    { workflowRef: "aurotrone/aurotrone/.github/workflows/other.yml@refs/heads/main" },
+    { workflowRef: "max/Max/.github/workflows/other.yml@refs/heads/main" },
     { inputs: { mode: "unknown", source_admitted: true } },
   ]) {
     expect(admits(provision, overrides)).toBe(false);
@@ -110,7 +110,7 @@ it("passes matching role and same-run receipts to the existing lifecycle owner",
     expect(environment.with["install-deps"]).toBe("false");
     const install = workflow.requiredWorkflowStep(job.steps, "Install runner tooling");
     expect(install.run).toContain(
-      "--filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts",
+      "--filter max... --frozen-lockfile --prefer-offline --ignore-scripts",
     );
   }
   const recovery = workflow.requiredWorkflowStep(
@@ -187,7 +187,7 @@ it.each([
   const step = workflow.requiredWorkflowStep(startup.steps, "Bound the Boat watcher queue");
   const listJobs = Symbol("listJobsForWorkflowRun");
   await runInNewContext(`(async () => { ${step.with.script} })()`, {
-    context: { repo: { owner: "aurotrone", repo: "aurotrone" }, runId: 123, sha: "source" },
+    context: { repo: { owner: "max", repo: "max" }, runId: 123, sha: "source" },
     process: {
       env: { GITHUB_RUN_ATTEMPT: "2", WATCHER_LABEL: "owned-label" },
     },

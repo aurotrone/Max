@@ -25,17 +25,17 @@ const fixture: unknown = JSON.parse(
 );
 assert(
   isRecord(fixture) &&
-    fixture.format === "aurotrone-team-shape-v1" &&
+    fixture.format === "max-team-shape-v1" &&
     typeof fixture.sessionCount === "number" &&
     fixture.sessionCount > 50 &&
     typeof fixture.now === "number" &&
     Number.isFinite(fixture.now),
 );
 const { sessionCount, now } = fixture;
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
 const source = new URL("../../src/infra/session-cost-usage-cache-runtime.ts", import.meta.url);
@@ -44,8 +44,8 @@ const [owner, { AsyncWorkScope }, agentDb, stateDb, { captureRuntimeConfigAsyncR
   await Promise.all([
     import("../../src/infra/session-cost-usage-cache-runtime.js"),
     import("../../src/shared/async-work-scope.js"),
-    import("../../src/state/aurotrone-agent-db.js"),
-    import("../../src/state/aurotrone-state-db.js"),
+    import("../../src/state/max-agent-db.js"),
+    import("../../src/state/max-state-db.js"),
     import("../../src/config/config.js"),
   ]);
 const config = await captureRuntimeConfigAsyncReader()();
@@ -80,7 +80,7 @@ try {
     owner.requestCostUsageCacheRefresh({
       config,
       agentId: "main",
-      storePath: agentDb.resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+      storePath: agentDb.resolveMaxAgentSqlitePath({ agentId: "main" }),
     }),
   );
   await scope.runWhenIdle(() => undefined);
@@ -129,9 +129,9 @@ try {
   try {
     await scope.drain();
     try {
-      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
     } finally {
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
     }
   } finally {
     clearTimeout(deadline);

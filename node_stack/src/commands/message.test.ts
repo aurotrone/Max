@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import {
@@ -301,8 +301,8 @@ describe("messageCommand", () => {
 
   it.each([
     [
-      "No active WhatsApp Web listener (account: default). Start the gateway, then link WhatsApp with: aurotrone channels login --channel whatsapp --account default.",
-      "Delivery is pending: No active WhatsApp Web listener (account: default). Start the gateway, then link WhatsApp with: aurotrone channels login --channel whatsapp --account default. Do not resend it.",
+      "No active WhatsApp Web listener (account: default). Start the gateway, then link WhatsApp with: max channels login --channel whatsapp --account default.",
+      "Delivery is pending: No active WhatsApp Web listener (account: default). Start the gateway, then link WhatsApp with: max channels login --channel whatsapp --account default. Do not resend it.",
     ],
     [
       "Delivery queue publication could not be confirmed",

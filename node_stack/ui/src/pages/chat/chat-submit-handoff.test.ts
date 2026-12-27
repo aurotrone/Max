@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { createRequireRecord } from "../../../../test/helpers/record.js";
@@ -126,7 +126,7 @@ describe("chat submission handoff", () => {
         {
           message: {
             ...input.message,
-            __aurotrone: {
+            __max: {
               id: input.id,
               seq: index + 1,
               idempotencyKey: input.runId + ":user",

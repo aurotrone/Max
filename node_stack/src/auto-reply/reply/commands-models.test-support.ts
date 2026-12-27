@@ -3,7 +3,7 @@ import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { bindPreparedModelRuntimeAuth } from "../../agents/prepared-model-runtime-auth.js";
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginSetupRegistry } from "../../plugins/setup-registry.test-support.js";
 import {
@@ -65,7 +65,7 @@ export function setFastModelsCliBackendDeps(): void {
 }
 
 export function createModelsTestOwner(
-  config: AurotroneConfig,
+  config: MaxConfig,
   entries: ModelCatalogEntry[],
   params: { agentId?: string; agentDir?: string; workspaceDir?: string },
 ): PreparedModelRuntimeSnapshot {

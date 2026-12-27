@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type {
   ModelChoice,
   ModelRuntimeChoice,
@@ -18,12 +18,12 @@ import { resolveLogicalModelCatalogEntryState } from "../../agents/model-catalog
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import type { AgentRuntimePolicyScope } from "../../agents/model-runtime-policy.js";
 import { resolveCompatibleAgentRuntimeForProvider } from "../../agents/session-runtime-compat.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type CatalogDecisions = ReturnType<typeof createModelCatalogDecisions>;
 
 type PickerRuntimeProjectionInput = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: ModelCatalogEntry;
   variants: readonly ModelCatalogEntry[];
   decisions: Pick<
@@ -64,7 +64,7 @@ function prepareModelPickerRuntimeChoices(
     resolveOpenAIProviderRoutes: decisions.resolveOpenAIProviderRoutes,
   });
   const alternatives = requestedRuntimes
-    .filter((runtimeId) => runtimeId !== (selected?.id ?? "aurotrone"))
+    .filter((runtimeId) => runtimeId !== (selected?.id ?? "max"))
     .map((runtimeId) => {
       const selectable =
         resolveCompatibleAgentRuntimeForProvider({
@@ -84,7 +84,7 @@ function prepareModelPickerRuntimeChoices(
       });
       const runtimeHost = decisions.evaluateEntry(runtimeEntry, variants, runtimeId);
       const runtimeRegistered =
-        runtimeId === "aurotrone" ||
+        runtimeId === "max" ||
         decisions.pluginRegistry?.agentHarnesses.some(({ harness }) => harness.id === runtimeId) ||
         listCliRuntimeModelBackendBindings().some(
           (binding) =>
@@ -175,7 +175,7 @@ function prepareDefaultModelPickerRuntimes(
     evaluation: baseEvaluation,
     pluginRegistry: decisions.pluginRegistry,
     resolveOpenAIProviderRoutes: decisions.resolveOpenAIProviderRoutes,
-  }) ?? { id: "aurotrone", source: "implicit" as const };
+  }) ?? { id: "max", source: "implicit" as const };
   const baseHost = base.id === runtime ? host : decisions.evaluateEntry(entry, variants, base.id);
   const alternatives = params.requestedRuntimes.length
     ? prepareModelPickerRuntimeChoices({ ...params, agentScope, baseEvaluation })
@@ -184,7 +184,7 @@ function prepareDefaultModelPickerRuntimes(
     const available = evaluateNative(entry, baseHost, base.id).availability === true;
     if (
       !alternatives &&
-      base.id === (row.agentRuntime?.id ?? "aurotrone") &&
+      base.id === (row.agentRuntime?.id ?? "max") &&
       available === row.available
     ) {
       return undefined;

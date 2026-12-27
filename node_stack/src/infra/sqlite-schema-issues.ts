@@ -107,6 +107,6 @@ export function throwSqliteSchemaMismatches(
     shown.push(`${mismatches.length - shown.length} additional mismatch(es)`);
   }
   throw new SqliteSchemaMismatchError(
-    `SQLite schema is incomplete or noncanonical for ${databaseLabel}: ${shown.join("; ")}; run aurotrone doctor --fix to repair it.`,
+    `SQLite schema is incomplete or noncanonical for ${databaseLabel}: ${shown.join("; ")}; run max doctor --fix to repair it.`,
   );
 }

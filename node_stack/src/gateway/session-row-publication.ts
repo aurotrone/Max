@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitTrustedDiagnosticEvent } from "../infra/diagnostic-events.js";
 import { MAX_SESSION_ROW_AUDIENCES } from "../shared/session-list-limits.js";
 import { SessionListViewCache, sessionRowFactEncodingBytes } from "./session-list-view-cache.js";
@@ -57,7 +57,7 @@ type PublicationProjection = Pick<
 > &
   Pick<ReturnType<typeof createSessionMembershipProjection>, "onMembershipChange"> & {
     state: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       revision: object | undefined;
       rowContext: Pick<SessionListRowContext, "identityProjection">;
     };
@@ -66,7 +66,7 @@ const publications = new WeakMap<
   PublicationProjection,
   {
     revision: object | undefined;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     identityRevision: object | undefined;
   } & Publication
 >();

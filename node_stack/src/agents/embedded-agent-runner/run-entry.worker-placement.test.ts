@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import {
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
 } from "../agent-runtime-id.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { installSessionPlacementAdmissionProvider } from "../session-placement-admission.js";
@@ -17,8 +17,8 @@ import { createDirectHarness, makeResult } from "./run-entry.test-support.js";
 const state = setupRunEntryTestState();
 const sessionIdentity = { agentId: "main", sessionId: "session-1", sessionKey: "agent:main:chat" };
 
-function assertAurotronePlacementRuntime(params: {
-  cfg: AurotroneConfig;
+function assertMaxPlacementRuntime(params: {
+  cfg: MaxConfig;
   provider: string;
   model: string;
   agentHarnessRuntimeOverride?: string;
@@ -34,8 +34,8 @@ function assertAurotronePlacementRuntime(params: {
           agentId: sessionIdentity.agentId,
           sessionKey: sessionIdentity.sessionKey,
         });
-  if (runtime !== AUROTRONE_AGENT_RUNTIME_ID) {
-    throw new Error(`Worker placement requires the Aurotrone runtime, not ${runtime}`);
+  if (runtime !== MAX_AGENT_RUNTIME_ID) {
+    throw new Error(`Worker placement requires the Max runtime, not ${runtime}`);
   }
 }
 
@@ -84,7 +84,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
         } else {
           rotateAgentEventLifecycleGeneration();
         }
-        runtime.resolve("aurotrone");
+        runtime.resolve("max");
         await expect(entry).rejects.toThrow();
         expect(runCandidate).not.toHaveBeenCalled();
         expect(state.ensureSelectedAgentHarnessPlugin).not.toHaveBeenCalled();
@@ -100,10 +100,10 @@ describe("runEmbeddedAgentEntry worker placement", () => {
     async (selection) => {
       const requestedRuntime = selection === "session" ? "codex" : undefined;
       const models = { "primary-provider/primary-model": { agentRuntime: { id: "codex" } } };
-      const cfg: AurotroneConfig =
+      const cfg: MaxConfig =
         selection === "configured" ? { agents: { defaults: { models } } } : {};
       setRuntimeConfigSnapshot(cfg);
-      const placement = installPlacement(vi.fn(async () => "aurotrone"));
+      const placement = installPlacement(vi.fn(async () => "max"));
       const entry = runEmbeddedAgentEntry({
         selection: { cfg, provider: "primary-provider", model: "primary-model" },
         identity: { ...sessionIdentity, runId: "run-worker-fallback" },
@@ -111,7 +111,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
         behavior: { kind: "command-rpc", hasCommittedSideEffect: () => false },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model, options) => {
-          assertAurotronePlacementRuntime({
+          assertMaxPlacementRuntime({
             provider,
             model,
             agentHarnessRuntimeOverride:
@@ -119,7 +119,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
               (selection === "implicit"
                 ? options.isFallbackRetry
                   ? "codex"
-                  : "aurotrone"
+                  : "max"
                 : undefined),
             cfg,
           });
@@ -132,7 +132,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
       });
       if (selection !== "implicit") {
         await expect(entry).rejects.toThrow(
-          "Worker placement requires the Aurotrone runtime, not codex",
+          "Worker placement requires the Max runtime, not codex",
         );
       } else {
         await expect(entry).resolves.toMatchObject({
@@ -144,7 +144,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
       for (const [prepared] of state.ensureSelectedAgentHarnessPlugin.mock.calls) {
         if (selection !== "configured") {
           expect(prepared).toMatchObject({
-            agentHarnessRuntimeOverride: requestedRuntime ?? "aurotrone",
+            agentHarnessRuntimeOverride: requestedRuntime ?? "max",
           });
         }
       }

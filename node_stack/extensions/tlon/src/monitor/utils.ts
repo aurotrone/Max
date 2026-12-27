@@ -1,16 +1,16 @@
-import { resolveAllowlistMatchByCandidates } from "aurotrone/plugin-sdk/allow-from";
+import { resolveAllowlistMatchByCandidates } from "max/plugin-sdk/allow-from";
 import {
   formatAgentEnvelope,
   resolveEnvelopeFormatOptions,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   StableChannelIngressIdentityParams,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { asNullableRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { asNullableRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { getTlonRuntime } from "../runtime.js";
 import { normalizeShip } from "../targets.js";
 
@@ -378,7 +378,7 @@ export function isSummarizationRequest(messageText: string): boolean {
 
 export function formatSummarizationHistoryText(
   history: ReadonlyArray<{ author: string; content: string; timestamp: number }>,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): string {
   const envelopeOptions = resolveEnvelopeFormatOptions(cfg);
   return history

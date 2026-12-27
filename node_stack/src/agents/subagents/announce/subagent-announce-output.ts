@@ -1,10 +1,10 @@
-import { formatCompactTokenCount, safeParseJsonRecord } from "@aurotrone/normalization-core";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { formatCompactTokenCount, safeParseJsonRecord } from "@max/normalization-core";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
   isRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   findTranscriptEvent,
   type SessionTranscriptRuntimeTarget,
@@ -113,7 +113,7 @@ function applySubagentOutputPage(
       continue;
     }
     if (completedCollectorTurn) {
-      const metadata = asOptionalObjectRecord(record["__aurotrone"]);
+      const metadata = asOptionalObjectRecord(record["__max"]);
       const timestamp =
         asFiniteNumber(metadata?.recordTimestampMs) ?? asFiniteNumber(record.timestamp);
       if (

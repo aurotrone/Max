@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import { captureProviderApiKey } from "./provider-api-key-auth.js";
 import {
@@ -64,8 +64,8 @@ afterEach(() => {
 
 it("retains the storage reference while resolving through the staged workspace and explicit env", async () => {
   vi.stubEnv("MINIMAX_API_KEY", "host-key");
-  const workspaceDir = "/tmp/aurotrone-provider-workspace";
-  const config: AurotroneConfig = {
+  const workspaceDir = "/tmp/max-provider-workspace";
+  const config: MaxConfig = {
     agents: { entries: { main: {}, work: { workspace: workspaceDir } } },
     plugins: { entries: { minimax: { enabled: true } } },
   };
@@ -105,9 +105,9 @@ it.each([
   expect(normalizeApiKeyInput(input)).toBe(expected);
 });
 
-it("rejects a pasted Aurotrone onboarding command", () => {
-  expect(validateApiKeyInput("aurotrone onboard --auth-choice=zai-coding-global")).toBe(
-    "Paste the API key value, not an Aurotrone onboarding command.",
+it("rejects a pasted Max onboarding command", () => {
+  expect(validateApiKeyInput("max onboard --auth-choice=zai-coding-global")).toBe(
+    "Paste the API key value, not an Max onboarding command.",
   );
 });
 

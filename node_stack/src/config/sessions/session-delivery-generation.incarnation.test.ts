@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
   isSessionDeliveryGenerationRevokedError,
@@ -16,9 +16,9 @@ it.each([
 ] as const)(
   "a $row conversation is current=$current for $exact",
   async ({ row, exact, current }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
-      openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
+      openMaxAgentDatabase({ agentId: "main", path: storePath, env: state.env });
       const target = { agentId: "main", sessionKey: "agent:main:dashboard:edited", storePath };
       replaceSessionEntrySync(target, {
         sessionId: row === "edited" ? "edited-session" : "original-session",

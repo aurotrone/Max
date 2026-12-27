@@ -2,7 +2,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { Value } from "typebox/value";
 import { WebSocketServer } from "ws";
 import type {
@@ -14,7 +14,7 @@ import { SessionsCatalogHostEventSchema } from "../../../packages/gateway-protoc
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { observeSessionMaintenanceCompletion } from "../../config/sessions/session-accessor.sqlite-maintenance-completion.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { gatewayOwnerPayload } from "../../infra/gateway-owner-payload.test-support.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
@@ -29,17 +29,17 @@ import {
 } from "../../plugins/runtime.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { createPluginServiceScheduler } from "../../plugins/service-scheduler.js";
-import type { AurotronePluginDefinition } from "../../plugins/types.js";
+import type { MaxPluginDefinition } from "../../plugins/types.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
 } from "../../test-utils/bundled-plugin-public-surface.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -54,7 +54,7 @@ const logger = { info() {}, warn() {}, error() {}, debug() {} };
 const SETUP_LIST_MAX_ATTEMPTS = 3;
 
 export async function createComposedCatalogFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   counters: ReturnType<typeof createCatalogIoCounters>,
 ) {
   const agentDir = state.agentDir("main");
@@ -195,7 +195,7 @@ export async function createComposedCatalogFixture(
       computerUse: { enabled: false },
       supervision: { enabled: true },
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { main: { agentDir, workspace: state.workspaceDir } } },
       plugins: {
         slots: { memory: "none" },
@@ -205,12 +205,12 @@ export async function createComposedCatalogFixture(
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config);
     stateOwner = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(),
+      databasePath: resolveMaxStateSqlitePath(),
       payload: gatewayOwnerPayload(state, readGatewayLockProcessNamespace),
     });
     counters.observeOwnershipFile(stateOwner.path);
     const localUpdatedAt = Date.now();
-    const databasePath = runAurotroneAgentWriteTransaction(
+    const databasePath = runMaxAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < 3_000; index++) {
           writeSessionEntry(database, `agent:main:local-${index}`, {
@@ -236,7 +236,7 @@ export async function createComposedCatalogFixture(
     });
     const api = builder.createApi(record, { config, pluginConfig });
     const { default: codexPlugin } = await loadBundledPluginFacade<{
-      default: AurotronePluginDefinition;
+      default: MaxPluginDefinition;
     }>({ pluginId: "codex", artifactBasename: "index.js" });
     if (!codexPlugin.register) {
       throw new Error("Codex public entry has no registration function");

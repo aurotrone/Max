@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CodeModeExecutorContinuation } from "./code-mode-executor-types.js";
 import { resolveCodeModeConfig } from "./code-mode-runtime.js";
 import { createCodeModeRunOwner } from "./code-mode-state.js";
@@ -9,7 +9,7 @@ import {
 } from "./tool-search-catalog.js";
 
 export function createRunFixture(
-  rawConfig: AurotroneConfig = { tools: { codeMode: true } },
+  rawConfig: MaxConfig = { tools: { codeMode: true } },
   dispose: CodeModeExecutorContinuation["dispose"] = async () => {},
   abortSignal?: AbortSignal,
 ) {

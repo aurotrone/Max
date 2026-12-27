@@ -1,10 +1,10 @@
 import type { App } from "@slack/bolt";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { slackPlugin } from "../../../channel-plugin-api.js";
 import { slackInboundLog } from "../inbound-log.js";
@@ -17,12 +17,12 @@ import {
 
 const ensureReady = vi.hoisted(() =>
   vi.fn<
-    typeof import("aurotrone/plugin-sdk/conversation-runtime").ensureConfiguredBindingRouteReady
+    typeof import("max/plugin-sdk/conversation-runtime").ensureConfiguredBindingRouteReady
   >(),
 );
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>()),
   ensureConfiguredBindingRouteReady: ensureReady,
 }));
 
@@ -45,7 +45,7 @@ async function prepareBoundRoomMessage(
   message: { user: string; text: string; bot_id?: string },
   users: readonly string[] = ["U1"],
 ) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { ownership: "explicit", entries: { main: {}, work: {} } },
     plugins: { enabled: false },
     session: { store: store.makeTmpStorePath().storePath },

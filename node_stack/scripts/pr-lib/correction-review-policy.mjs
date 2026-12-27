@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { validateReviewArtifacts } from "./review-artifacts.mjs";
-const executable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const executable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const git = (...args) => execFileSync(executable, args, { encoding: "utf8" }).trim();
 
 function proofPublication(review, findings, head, source, binding, reviewOid) {

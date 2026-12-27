@@ -27,8 +27,8 @@ import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-wor
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import * as processIdentity from "../../shared/pid-alive.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { createCommandResult as commandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -154,7 +154,7 @@ vi.mock("../../daemon/systemd.js", async (importOriginal) => ({
   findInstalledSystemdGatewayScope: async () => fixtureSystemdTarget(),
   isSystemdUserServiceAvailable: async () => true,
   stopSystemdService: async () => {
-    mocks.stopAllowances.push(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS);
+    mocks.stopAllowances.push(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS);
     mocks.events.push("native stop");
     mocks.running = false;
   },
@@ -274,7 +274,7 @@ let configPath: string;
 let run: NonNullable<UpdateCommandOptions["run"]>;
 let envSnapshot: Awaited<ReturnType<typeof createServiceActivationFixture>>["envSnapshot"];
 let servingOwner: Awaited<ReturnType<typeof createServiceActivationFixture>>["servingOwner"];
-function fixtureSystemdTarget(unitName = "aurotrone-gateway.service") {
+function fixtureSystemdTarget(unitName = "max-gateway.service") {
   return {
     scope: mocks.systemScope ? ("system" as const) : ("user" as const),
     unitName,
@@ -292,7 +292,7 @@ const gatewayArgs = (port = "19305") => [
 const portUsage = (port: number, busy: boolean) => ({
   port,
   status: busy ? ("busy" as const) : ("free" as const),
-  listeners: busy ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
+  listeners: busy ? [{ pid: 4242, command: "max-gateway" }] : [],
   hints: [],
 });
 const stopForUpdate = (updateInstallKind: "package" | "git" = "package") =>
@@ -366,7 +366,7 @@ beforeEach(async () => {
   mocks.command.mockResolvedValue({
     programArguments: gatewayArgs(),
     environment: { HOME: root },
-    sourcePath: "/etc/systemd/system/aurotrone-gateway.service",
+    sourcePath: "/etc/systemd/system/max-gateway.service",
   });
   mocks.child.mockReset().mockImplementation(async (args) => {
     expect(args).toContain("restart");
@@ -383,7 +383,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await servingOwner.release();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   envSnapshot.restore();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
@@ -398,13 +398,13 @@ describe("preserved update activation with real version guards", () => {
     let exited: Promise<unknown> | undefined;
     let released = false;
     let startupReads = 0;
-    const serviceEnv = { ...run.env, AUROTRONE_SYSTEMD_UNIT: "aurotrone-selected.service" };
+    const serviceEnv = { ...run.env, MAX_SYSTEMD_UNIT: "max-selected.service" };
     const service = resolveGatewayService();
     vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue({
       ...service,
       readRuntime: async (...args) => {
         if (holder && !released) {
-          if (args[0].AUROTRONE_SYSTEMD_UNIT !== serviceEnv.AUROTRONE_SYSTEMD_UNIT) {
+          if (args[0].MAX_SYSTEMD_UNIT !== serviceEnv.MAX_SYSTEMD_UNIT) {
             return { status: "running", pid: 4242 };
           }
           startupReads++;
@@ -418,7 +418,7 @@ describe("preserved update activation with real version guards", () => {
       },
     });
     mocks.child.mockImplementation(async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       holder = spawn(
         executable,
         [
@@ -427,7 +427,7 @@ describe("preserved update activation with real version guards", () => {
           "-e",
           `import { acquireGatewayStateOwner } from ${JSON.stringify(ownerUrl.href)};
            const owner = acquireGatewayStateOwner({
-             databasePath: ${JSON.stringify(resolveAurotroneStateSqlitePath(run.env))},
+             databasePath: ${JSON.stringify(resolveMaxStateSqlitePath(run.env))},
              payload: { pid: process.pid, role: "sqlite-maintenance", createdAt: new Date().toISOString() }
            });
            process.on("message", () => { owner.release(); process.send("released"); });
@@ -602,7 +602,7 @@ describe("preserved update activation with real version guards", () => {
             const command = await mocks.command(process.env);
             mocks.command.mockResolvedValue({
               ...command,
-              programArguments: ["/foreign/aurotrone", "gateway"],
+              programArguments: ["/foreign/max", "gateway"],
             });
           }
           return commandResult({
@@ -767,24 +767,24 @@ describe("preserved update activation with real version guards", () => {
       mocks.capability.mockResolvedValue({ kind: "writable" });
       const before = await stopForUpdate();
       const profile = change === "profile" ? "second" : "default";
-      const stateDir = path.join(root, profile === "second" ? ".aurotrone-second" : ".aurotrone");
+      const stateDir = path.join(root, profile === "second" ? ".max-second" : ".max");
       const unit =
         change === "unit"
-          ? "aurotrone-gateway-custom.service"
+          ? "max-gateway-custom.service"
           : profile === "second"
-            ? "aurotrone-gateway-second.service"
-            : "aurotrone-gateway.service";
+            ? "max-gateway-second.service"
+            : "max-gateway.service";
       mocks.command.mockResolvedValue({
         ...(await mocks.command(process.env)),
         programArguments: gatewayArgs("19002"),
         environment: {
           HOME: root,
-          AUROTRONE_GATEWAY_PORT: "19002",
-          AUROTRONE_PROFILE: profile,
-          AUROTRONE_SYSTEMD_UNIT: unit,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH:
-            profile === "second" ? path.join(stateDir, "aurotrone.json") : configPath,
+          MAX_GATEWAY_PORT: "19002",
+          MAX_PROFILE: profile,
+          MAX_SYSTEMD_UNIT: unit,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH:
+            profile === "second" ? path.join(stateDir, "max.json") : configPath,
         },
       });
       const state = await readGatewayServiceState(resolveGatewayService(), {
@@ -846,7 +846,7 @@ describe("preserved update activation with real version guards", () => {
     "preserves LaunchAgent artifacts during parent %s activation",
     async (scenario) => {
       mockProcessPlatform("darwin");
-      const label = "ai.aurotrone.gateway";
+      const label = "ai.max.gateway";
       const plistPath = resolveLaunchAgentPlistPath(process.env);
       const envPath = resolveLaunchAgentEnvironmentReadOptions(
         process.env,
@@ -860,8 +860,8 @@ describe("preserved update activation with real version guards", () => {
         stderrPath: path.join(root, "gateway.err"),
         environment: {
           HOME: root,
-          AUROTRONE_GATEWAY_TOKEN: "fixture-inline-token",
-          AUROTRONE_SERVICE_VERSION: "legacy",
+          MAX_GATEWAY_TOKEN: "fixture-inline-token",
+          MAX_SERVICE_VERSION: "legacy",
         },
       });
       for (const [file, content, mode] of [

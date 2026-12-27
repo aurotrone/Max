@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { feishuPlugin } from "../extensions/feishu/api.js";
 import { createMessageTool } from "../src/agents/tools/message-tool-execution.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -13,7 +13,7 @@ import { PlatformMessageNotDispatchedError } from "../src/infra/outbound/deliver
 import { withServer } from "../src/plugin-sdk/test-helpers/http-test-server.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 import { readRequestText, respondJson } from "./helpers/gateway-integration-fixtures.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
 
@@ -109,7 +109,7 @@ const mutationScopes = routes.filter(({ name }) =>
 
 async function withFeishuMutation(
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     requests: WireRequest[];
     paths: (method?: string) => string[];
     execute: (params?: Record<string, unknown>) => Promise<unknown>;
@@ -118,7 +118,7 @@ async function withFeishuMutation(
     respond: (handler: ResponseHandler) => void;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "feishu-mutation" }, async (state) => {
+  await withMaxTestState({ label: "feishu-mutation" }, async (state) => {
     const requests: WireRequest[] = [];
     const pending: Promise<unknown>[] = [];
     const releases: Array<() => void> = [];
@@ -143,7 +143,7 @@ async function withFeishuMutation(
         })().catch((error: unknown) => response.writeHead(500).end(String(error)));
       },
       async (origin) => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           channels: {
             feishu: {
               enabled: true,

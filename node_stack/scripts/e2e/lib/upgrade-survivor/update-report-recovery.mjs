@@ -13,11 +13,11 @@ import {
 } from "./worker-cell-package.mjs";
 
 const filename = fileURLToPath(import.meta.url);
-const helper = path.resolve(path.dirname(filename), "../../../lib/aurotrone-e2e-instance.sh");
-const syntheticUrl = "https://github.com/aurotrone/aurotrone/issues/999999999";
+const helper = path.resolve(path.dirname(filename), "../../../lib/max-e2e-instance.sh");
+const syntheticUrl = "https://github.com/max/Max/issues/999999999";
 const menu = "Choose the next action for this failed update";
-const submit = "Submit this sanitized report to aurotrone/aurotrone now?";
-const status = "Check whether this report was submitted to aurotrone/aurotrone?";
+const submit = "Submit this sanitized report to max/Max now?";
+const status = "Check whether this report was submitted to max/Max?";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const quote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
@@ -29,13 +29,13 @@ function context(packageRoot) {
     assert(path.isAbsolute(process.env[key] ?? ""), `Missing isolated ${key}`);
     return fs.realpathSync(process.env[key]);
   };
-  const runtime = required("AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT");
-  const artifacts = required("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
-  const state = required("AUROTRONE_STATE_DIR");
-  const config = process.env.AUROTRONE_CONFIG_PATH;
+  const runtime = required("MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT");
+  const artifacts = required("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
+  const state = required("MAX_STATE_DIR");
+  const config = process.env.MAX_CONFIG_PATH;
   assert(childOf(runtime, state) && config && childOf(state, config));
   assert(
-    process.env.AUROTRONE_E2E_COMMAND_TIMEOUT,
+    process.env.MAX_E2E_COMMAND_TIMEOUT,
     "Pass the survivor COMMAND_TIMEOUT to the PTY helper",
   );
   assert(packageRoot && path.isAbsolute(packageRoot), "Missing installed package root");
@@ -54,8 +54,8 @@ function cliEnv() {
   const env = { ...process.env };
   for (const key of [
     "CI",
-    "AUROTRONE_NO_PROMPT",
-    "AUROTRONE_NO_ONBOARD",
+    "MAX_NO_PROMPT",
+    "MAX_NO_ONBOARD",
     "VITEST",
     "NODE_ENV",
     "GH_TOKEN",
@@ -72,11 +72,11 @@ function runCli(ctx, label, args) {
     "/bin/bash",
     [
       "-c",
-      'source "$1"; shift; aurotrone_e2e_maybe_timeout "$AUROTRONE_E2E_COMMAND_TIMEOUT" "$@"',
+      'source "$1"; shift; max_e2e_maybe_timeout "$MAX_E2E_COMMAND_TIMEOUT" "$@"',
       "update-report-cli",
       helper,
       process.execPath,
-      path.join(ctx.packageRoot, "aurotrone.mjs"),
+      path.join(ctx.packageRoot, "max.mjs"),
       ...args,
     ],
     { env: cliEnv(), encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
@@ -131,7 +131,7 @@ async function fakeGh(cell, callsFile, args) {
     "--include",
     "--method",
     "POST",
-    "repos/aurotrone/aurotrone/issues",
+    "repos/max/Max/issues",
     "--input",
     "-",
     "--jq",
@@ -145,7 +145,7 @@ async function fakeGh(cell, callsFile, args) {
     const body = JSON.parse(input);
     assert.equal(typeof body.title, "string");
     assert.equal(typeof body.body, "string");
-    const marker = body.body.match(/<!-- (aurotrone-report:[a-f0-9]{64}) -->/u)?.[1];
+    const marker = body.body.match(/<!-- (max-report:[a-f0-9]{64}) -->/u)?.[1];
     assert(marker, "POST lacks the product's report marker");
     call = { kind: "create", args, ...body, marker };
   } else {
@@ -153,14 +153,14 @@ async function fakeGh(cell, callsFile, args) {
       "issue",
       "list",
       "--repo",
-      "github.com/aurotrone/aurotrone",
+      "github.com/max/Max",
       "--state",
       "all",
       "--search",
     ]);
     assert.deepEqual(args.slice(8), ["--limit", "100", "--json", "url,title,body"]);
     assert.equal(input, "");
-    const marker = args[7].match(/^"(aurotrone-report:[a-f0-9]{64})" in:body$/u)?.[1];
+    const marker = args[7].match(/^"(max-report:[a-f0-9]{64})" in:body$/u)?.[1];
     assert(marker);
     call = { kind: "lookup", args, marker };
   }
@@ -204,22 +204,22 @@ function dialogue(cell) {
 }
 
 async function drivePty(ctx, cell, bin, missing) {
-  const outputMaxBytes = readPositiveIntEnv("AUROTRONE_E2E_PTY_OUTPUT_MAX_BYTES", 16 * 1024 * 1024);
+  const outputMaxBytes = readPositiveIntEnv("MAX_E2E_PTY_OUTPUT_MAX_BYTES", 16 * 1024 * 1024);
   const transcript = path.join(ctx.artifacts, `update-report-${cell}.pty.log`);
-  const footer = `AUROTRONE_REPORT_CLI_EXIT_${cell}=`;
-  const geometry = `AUROTRONE_REPORT_PTY_SIZE_${cell}=`;
+  const footer = `MAX_REPORT_CLI_EXIT_${cell}=`;
+  const geometry = `MAX_REPORT_PTY_SIZE_${cell}=`;
   const prelude = [
     "stty cols 160 rows 50 || exit $?",
     "report_size=$(stty size) || exit $?",
     `printf '\\n${geometry}%s\\n' "$report_size"`,
     '[ "$report_size" = "50 160" ] || exit 1',
   ].join("; ");
-  const command = `${[process.execPath, path.join(ctx.packageRoot, "aurotrone.mjs"), "update", "--tag", `file:${missing}`, "--no-restart"].map(quote).join(" ")}; report_exit=$?; printf '\n${footer}%s\n' "$report_exit"; exit "$report_exit"`;
+  const command = `${[process.execPath, path.join(ctx.packageRoot, "max.mjs"), "update", "--tag", `file:${missing}`, "--no-restart"].map(quote).join(" ")}; report_exit=$?; printf '\n${footer}%s\n' "$report_exit"; exit "$report_exit"`;
   const child = spawn(
     "/bin/bash",
     [
       "-c",
-      'source "$1"; aurotrone_e2e_run_script_with_pty "$2" "$3"',
+      'source "$1"; max_e2e_run_script_with_pty "$2" "$3"',
       "update-report-pty",
       helper,
       `${prelude}; ${command}`,
@@ -270,7 +270,7 @@ async function drivePty(ctx, cell, bin, missing) {
       raw = Buffer.concat(output, outputBytes).toString("utf8");
     }
     if (chunk.length > remaining) {
-      stop(new Error(`PTY output exceeded AUROTRONE_E2E_PTY_OUTPUT_MAX_BYTES (${outputMaxBytes})`));
+      stop(new Error(`PTY output exceeded MAX_E2E_PTY_OUTPUT_MAX_BYTES (${outputMaxBytes})`));
       return;
     }
     if (failure || completed === steps.length) {
@@ -378,7 +378,7 @@ async function run(ctx) {
   assert.equal(baseline.workspace, ctx.workspace);
   assert.equal(hash(fs.readFileSync(baseline.sentinel)), baseline.sentinelSha256);
   assert(
-    fs.existsSync(path.join(ctx.state, "state/aurotrone.sqlite")),
+    fs.existsSync(path.join(ctx.state, "state/max.sqlite")),
     "Candidate must have established state before report proof",
   );
   const expected = readJson(path.join(ctx.artifacts, "candidate-package-identity.json"));

@@ -4,8 +4,8 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.entr
 import { persistSessionTranscriptTurn } from "../config/sessions/session-accessor.transcript-turn.js";
 import { prewarmSessionHistoryWorker } from "../config/sessions/session-transcript-worker-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionActivitySummaryHandlers } from "./server-methods/session-activity-summary.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
@@ -103,8 +103,8 @@ export const activityRecapResult = (text: string) => ({
   owner: { kind: "harness" as const, id: "test" },
 });
 
-export async function createActivityRecapSessionFixture(cfg: AurotroneConfig = {}) {
-  const state = await createAurotroneTestState({ scenario: "minimal" });
+export async function createActivityRecapSessionFixture(cfg: MaxConfig = {}) {
+  const state = await createMaxTestState({ scenario: "minimal" });
   try {
     setRuntimeConfigSnapshot(cfg);
     await upsertSessionEntryCore(scope, {

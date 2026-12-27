@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveSkillWorkshopConfig } from "./config.js";
 
-const workshopPluginConfig = (settings: Record<string, unknown>): AurotroneConfig => ({
+const workshopPluginConfig = (settings: Record<string, unknown>): MaxConfig => ({
   plugins: { entries: { "skill-workshop": { config: settings } } },
 });
 

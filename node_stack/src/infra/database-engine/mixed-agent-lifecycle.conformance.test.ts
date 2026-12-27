@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withAgentDeletion } from "../../agents/agent-lifecycle-registry.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
@@ -12,16 +12,16 @@ import { purgeDeletedAgentSessionEntries } from "../../config/sessions/session-a
 import { createNativeBindingFixture } from "../../config/sessions/session-native-binding.test-support.js";
 import { assertPluginStatePublicationSettled } from "../../plugin-state/plugin-state-publication.js";
 import { markPluginRegistryRetired } from "../../plugins/registry-lifecycle.js";
-import { readAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease-rows.js";
-import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
-import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { drainAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
+import { readAgentDatabaseLeases } from "../../state/max-agent-db-lease-rows.js";
+import { assertNoMaxAgentDatabaseLeases } from "../../state/max-agent-db-lease.js";
+import { closeMaxAgentDatabases } from "../../state/max-agent-db-lifecycle.js";
+import { drainAgentDatabaseResources } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
@@ -60,7 +60,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
   ({ stateEngine, agentEngine }) => {
     const pair = useMixedAgentPair(stateEngine, agentEngine);
     let sequence = 0;
-    const env = () => ({ ...process.env, AUROTRONE_STATE_DIR: pair.root });
+    const env = () => ({ ...process.env, MAX_STATE_DIR: pair.root });
     const inAdmission = withEngineStoreAdmission;
     const withBinding = async (
       run: (fixture: Awaited<ReturnType<typeof createNativeBindingFixture>>) => Promise<void>,
@@ -69,7 +69,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
       const fixture = await createNativeBindingFixture(
         "agentsapi",
         "worker",
-        { ...env(), AUROTRONE_STATE_DIR: stateDir },
+        { ...env(), MAX_STATE_DIR: stateDir },
         `mixed-binding-${++sequence}`,
       );
       try {
@@ -83,8 +83,8 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
     it("records agent leases in the selected shared owner and releases them on close", () => {
       inAdmission(() => {
         const options = { agentId: "leased", env: env() };
-        const database = openAurotroneAgentDatabase(options);
-        const shared = openAurotroneStateDatabase(options);
+        const database = openMaxAgentDatabase(options);
+        const shared = openMaxStateDatabase(options);
         expect(isPostgresSqlConnection(database.db)).toBe(agentEngine === "postgres");
         expect(isPostgresSqlConnection(shared.db)).toBe(stateEngine === "postgres");
         const expectLease = (pathname: string) =>
@@ -94,12 +94,12 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
             ]),
           );
         expectLease(database.path);
-        expect(() => assertNoAurotroneAgentDatabaseLeases("leased", options)).toThrow(/still open/);
-        expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
-        expect(() => assertNoAurotroneAgentDatabaseLeases("leased", options)).not.toThrow();
-        const reopened = openAurotroneAgentDatabase(options);
+        expect(() => assertNoMaxAgentDatabaseLeases("leased", options)).toThrow(/still open/);
+        expect(closeMaxAgentDatabaseByPath(database.path)).toBe(true);
+        expect(() => assertNoMaxAgentDatabaseLeases("leased", options)).not.toThrow();
+        const reopened = openMaxAgentDatabase(options);
         expectLease(reopened.path);
-        closeAurotroneAgentDatabaseByPath(reopened.path);
+        closeMaxAgentDatabaseByPath(reopened.path);
       });
     });
 
@@ -162,10 +162,10 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
       const options = { agentId: "retiring", env: env() };
       const scope = { ...options, sessionKey: "agent:retiring:main" };
       await upsertSessionEntryCore(scope, { sessionId: "retirement-before", updatedAt: 1 });
-      const database = inAdmission(() => openAurotroneAgentDatabase(options));
-      const shared = inAdmission(() => openAurotroneStateDatabase(options));
+      const database = inAdmission(() => openMaxAgentDatabase(options));
+      const shared = inAdmission(() => openMaxStateDatabase(options));
       await drainAgentDatabaseResources({ path: database.path }, async () =>
-        inAdmission(() => closeAurotroneAgentDatabaseByPath(database.path)),
+        inAdmission(() => closeMaxAgentDatabaseByPath(database.path)),
       );
       const target = { agentId: options.agentId, path: database.path };
       const cfg = {
@@ -249,11 +249,11 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
       "keeps separate outcomes and refuses replay after worker loss at %s commit",
       async (checkpoint) => {
         const uncertainRoot = path.join(pair.root, `uncertain-${checkpoint}`);
-        vi.stubEnv("AUROTRONE_STATE_DIR", uncertainRoot);
+        vi.stubEnv("MAX_STATE_DIR", uncertainRoot);
         try {
           await withBinding(async (fixture) => {
             const entry = fixture.readEntry();
-            const identity = captureAurotroneStateWorkerContext({ env: fixture.scope.env }).admission
+            const identity = captureMaxStateWorkerContext({ env: fixture.scope.env }).admission
               .identity.key;
             let stopWorker: (() => Promise<number>) | undefined;
             let stopped: Promise<number> | undefined;
@@ -314,7 +314,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
             }
           }, uncertainRoot);
         } finally {
-          inAdmission(() => closeAurotroneAgentDatabases(uncertainRoot));
+          inAdmission(() => closeMaxAgentDatabases(uncertainRoot));
           await cleanupSessionStateForTest({ stateDir: uncertainRoot });
         }
       },

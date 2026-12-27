@@ -1,20 +1,20 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginToolAllowlist } from "../plugins/tool-grant-allowlist.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import "./test-helpers/fast-max-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { prepareConversationCapabilityProfile } from "./conversation-capability-profile.js";
-import { createAurotroneTools } from "./aurotrone-tools.js";
+import { createMaxTools } from "./max-tools.js";
 
 it("materializes additive runtime tools while preserving normal deny policy", async () => {
-  const createAurotroneToolsMock = vi.mocked(createAurotroneTools);
-  createAurotroneToolsMock.mockClear();
-  const config: AurotroneConfig = { tools: { profile: "coding", deny: ["workboard_block"] } };
+  const createMaxToolsMock = vi.mocked(createMaxTools);
+  createMaxToolsMock.mockClear();
+  const config: MaxConfig = { tools: { profile: "coding", deny: ["workboard_block"] } };
 
-  createAurotroneCodingTools({
+  createMaxCodingTools({
     config,
     conversationCapabilityProfile: await prepareConversationCapabilityProfile({
       config,
@@ -25,8 +25,8 @@ it("materializes additive runtime tools while preserving normal deny policy", as
     }),
   });
 
-  expect(createAurotroneToolsMock).toHaveBeenCalledTimes(1);
-  const options = expectDefined(createAurotroneToolsMock.mock.lastCall?.[0], "tool options");
+  expect(createMaxToolsMock).toHaveBeenCalledTimes(1);
+  const options = expectDefined(createMaxToolsMock.mock.lastCall?.[0], "tool options");
   expect(options.pluginToolAllowlist).not.toContain("workboard_heartbeat");
   expect(
     createPluginToolAllowlist(options.pluginToolAllowlist).allowsTool(

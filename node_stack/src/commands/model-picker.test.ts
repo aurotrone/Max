@@ -1,11 +1,11 @@
 import path from "node:path";
-import type { NormalizedModelCatalogRow } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { NormalizedModelCatalogRow } from "@max/model-catalog-core/model-catalog-types";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
 import type { ModelCatalogEntry, ModelCatalogSnapshot } from "../agents/model-catalog.types.js";
 import type { LoadPreparedModelCatalogParams } from "../agents/prepared-model-catalog.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { applyModelAllowlist } from "../flows/model-picker-allowlist.js";
 import {
   applyModelFallbacksFromSelection,
@@ -49,7 +49,7 @@ vi.mock("../agents/auth-profiles.js", () => ({
   upsertAuthProfile: vi.fn(),
 }));
 
-type AuthParams = { cfg?: AurotroneConfig; workspaceDir?: string; env?: NodeJS.ProcessEnv };
+type AuthParams = { cfg?: MaxConfig; workspaceDir?: string; env?: NodeJS.ProcessEnv };
 type ModelRef = { api?: string | null; baseUrl?: unknown };
 type AuthRoute = {
   api: "openai-responses" | "openai-chatgpt-responses";
@@ -162,12 +162,12 @@ function setScopedCatalog(entries: ModelCatalogEntry[]) {
 }
 
 function agentConfig(
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
-): AurotroneConfig {
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]> = {},
+): MaxConfig {
   return { agents: { defaults } };
 }
 
-function nvidiaConfig(ids: string[]): AurotroneConfig {
+function nvidiaConfig(ids: string[]): MaxConfig {
   const nvidia = {
     api: "openai-completions" as const,
     baseUrl: "https://integrate.api.nvidia.com/v1",
@@ -217,8 +217,8 @@ function requireOption(options: PickerOption[], value: string) {
 }
 
 beforeEach(() => {
-  delete process.env.AUROTRONE_LOCALE;
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+  delete process.env.MAX_LOCALE;
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
   vi.clearAllMocks();
   modelCatalogRouteVariants.value = undefined;
   providerAuthRoute.value = undefined;
@@ -404,7 +404,7 @@ it("keeps empty-default provider browsing off unrelated provider setup surfaces"
     includeProviderPluginSetups: true,
     preferredProvider: "ollama",
     browseCatalogOnDemand: true,
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     runtime: {} as never,
   });
   expect(pickerRuntime.resolvePluginProviders).toHaveBeenCalledWith(
@@ -420,7 +420,7 @@ it("seeds scoped choices with a fallback-only agent's inherited primary", async 
       defaults: { model: "openai/global-model", models: { "anthropic/outside-scope": {} } },
       entries: { ops: { model: { fallbacks: ["openai/backup-model"] } } },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const before = structuredClone(config);
   const allowedKeys = ["openai/global-model", "openai/backup-model"];
   const { result, multiselect } = await pickAllowlist({
@@ -555,7 +555,7 @@ it.each([
 ])("writes the configure selection into an existing allowlist: $name", (testCase) => {
   const { saved, picks, allow } = testCase;
   const models = { "a/x": { alias: "X" } };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     meta: { migrations: { modelPolicyAllowlist: true } },
     agents: { defaults: { models, modelPolicy: { allow: saved } } },
   };
@@ -565,7 +565,7 @@ it.each([
 });
 
 it("does not create an allowlist when none exists", () => {
-  const config: AurotroneConfig = { meta: { migrations: { modelPolicyAllowlist: true } } };
+  const config: MaxConfig = { meta: { migrations: { modelPolicyAllowlist: true } } };
   expect(applyModelAllowlist(config, ["p/one"], { scopeKeys: ["p/one", "p/two"] })).toBe(config);
 });
 
@@ -620,7 +620,7 @@ it.each([
 ])("keeps saved entries in the no-catalog text prompt: $restrictsPicker", async (testCase) => {
   loadModelCatalog.mockResolvedValue([]);
   const text = vi.fn(async ({ initialValue }: { initialValue?: string }) => initialValue ?? "");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     meta: { migrations: { modelPolicyAllowlist: true } },
     agents: {
       defaults: {

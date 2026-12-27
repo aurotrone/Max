@@ -1,8 +1,8 @@
 import {
   readSessionMessageIdentity,
   type SessionProjectionState,
-} from "@aurotrone/gateway-client/browser";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/gateway-client/browser";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { extractThinkingCached } from "../../lib/chat/message-extract.ts";
 import type { AgentEventPayload, ChatReasoning } from "./tool-stream-contract.ts";
 

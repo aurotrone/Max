@@ -10,8 +10,8 @@ import { isSessionControllerWorkActive } from "../sessions/session-controller.li
 import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
 import {
   AUTOMATION_RESULT_MODEL,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-} from "../shared/transcript-only-aurotrone-assistant.js";
+  MAX_TRANSCRIPT_ARTIFACT_API,
+} from "../shared/transcript-only-max-assistant.js";
 import type {
   GitHubPublicationCoordinator,
   GitHubPublicationTranscriptReport,
@@ -101,10 +101,10 @@ export async function reportGitHubPublicationTranscript(
     target.agentId,
   )
     ? {
-        api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
+        api: MAX_TRANSCRIPT_ARTIFACT_API,
         model: AUTOMATION_RESULT_MODEL,
         excludeFromContext: true,
-        aurotroneModelPlacement: "pending" as const,
+        maxModelPlacement: "pending" as const,
       }
     : {};
   const appended = await appendSessionTranscriptReport(
@@ -122,10 +122,10 @@ export async function reportGitHubPublicationTranscript(
           role: "assistant",
           content: [{ type: "text", text: formatGitHubPublicationResult(params.result) }],
           api: "openai-responses",
-          provider: "aurotrone",
+          provider: "max",
           model: "gateway-publication",
           responseId: `${GITHUB_PUBLICATION_RESPONSE_PREFIX}${params.result.requestId}`,
-          aurotroneGitHubPublicationStatus: params.result.status,
+          maxGitHubPublicationStatus: params.result.status,
           usage: makeZeroUsageSnapshot(),
           stopReason: "stop",
           timestamp: Date.now(),

@@ -2,7 +2,7 @@ import path from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as pidAlive from "../../shared/pid-alive.js";
-import * as state from "../../state/aurotrone-state-db.js";
+import * as state from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { readWorktreeCleanupState } from "./registry-read.js";
 import {
@@ -17,8 +17,8 @@ import { useWorktreeStateRoots } from "./state-fixture.test-support.js";
 const tempDirs = useWorktreeStateRoots();
 
 it("reads live, dead, reused, and unverifiable owners without reaping or writer admission", async () => {
-  const root = tempDirs.make("aurotrone-lease-read-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-lease-read-");
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const cases = [
     { id: "live", pid: process.pid, startTime: null, live: true },
     { id: "dead", pid: 2147483647, startTime: null, live: false },
@@ -29,9 +29,9 @@ it("reads live, dead, reused, and unverifiable owners without reaping or writer 
     const record = makeWorktreeRecord(root, entry.id, { path: path.join(root, entry.id) });
     await seedWorktreeRunLease(env, record, entry);
   }
-  const db = requireNativeSqliteDatabase(state.openAurotroneStateDatabase({ env }).db);
+  const db = requireNativeSqliteDatabase(state.openMaxStateDatabase({ env }).db);
   const query = (sql: string) => db.prepare(sql);
-  const writes = vi.spyOn(state, "runAurotroneStateWriteTransaction");
+  const writes = vi.spyOn(state, "runMaxStateWriteTransaction");
   vi.spyOn(pidAlive, "isPidDefinitelyDead").mockImplementation((pid) => pid === 2147483647);
   vi.spyOn(pidAlive, "getFileLockProcessStartTime").mockImplementation((pid) =>
     pid === process.pid ? 2 : null,

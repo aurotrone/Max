@@ -1,10 +1,10 @@
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import {
   projectLegacyRuntimeContextMessage,
   sanitizeSurrogates,
-} from "@aurotrone/ai/internal/shared";
-import { getRuntimeContextDataRanges, getRuntimeContextDataText } from "@aurotrone/llm-core/types";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+} from "@max/ai/internal/shared";
+import { getRuntimeContextDataRanges, getRuntimeContextDataText } from "@max/llm-core/types";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import type { PluginHookModelRequestKind } from "../../plugins/hook-model.types.js";
 import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import type { PluginHookAgentContext } from "../../plugins/hook-types.js";

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hermeticEnv } from "../commands/doctor-plugin-registry.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import type { PluginCandidate } from "./discovery.js";
 import { resolveInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
@@ -20,11 +20,11 @@ import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.
 
 vi.unmock("../version.js");
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-installed-plugin-index");
+const makeTempDir = usePluginTempDir(afterEach, "max-installed-plugin-index");
 
 function writePluginManifest(rootDir: string, manifest: Record<string, unknown>) {
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({ configSchema: { type: "object" }, ...manifest }),
     "utf-8",
   );
@@ -59,7 +59,7 @@ function freshIndex(params: Parameters<typeof loadIndex>[0]) {
   return withPluginCache(createPluginCache(), () => loadInstalledPluginIndex(params));
 }
 
-function entryConfig(id: string, enabled: boolean): AurotroneConfig {
+function entryConfig(id: string, enabled: boolean): MaxConfig {
   return { plugins: { entries: { [id]: { enabled } } } };
 }
 
@@ -222,7 +222,7 @@ describe("installed plugin index", () => {
   ] as const)("handles %s", (_name, id, idHint, installOwner) => {
     const rootDir = makeTempDir();
     writeRuntimeEntry(rootDir);
-    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(rootDir, "max.plugin.json");
 
     const records = buildInstalledPluginIndexRecords({
       candidates: [createPluginCandidate({ rootDir, idHint, installOwner })],
@@ -299,7 +299,7 @@ describe("installed plugin index", () => {
       candidates: [disabledFixture.candidate],
       config,
     });
-    const enabled = (liveConfig?: AurotroneConfig) =>
+    const enabled = (liveConfig?: MaxConfig) =>
       isInstalledPluginEnabled(index, "disabled-demo", liveConfig);
 
     const disabled = index.plugins.find((plugin) => plugin.pluginId === "disabled-demo");
@@ -332,7 +332,7 @@ describe("installed plugin index", () => {
         isInstalledPluginEnabled(index, "demo", {
           channels: { "demo-chat": { enabled: channelEnabled } },
           plugins: { entries: { demo: { enabled: true } } },
-        } as AurotroneConfig),
+        } as MaxConfig),
       ).toBe(expected);
     },
   );
@@ -381,8 +381,8 @@ describe("installed plugin index", () => {
 
     const index = loadInstalledPluginIndex({
       env: hermeticEnv({
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_STATE_DIR: stateDir,
       }),
     });
 
@@ -433,7 +433,7 @@ describe("installed plugin index", () => {
       ...freshIndex({
         candidates: [{ ...fixture.candidate, packageVersion: "1.2.4" }],
         installRecords: npmRecords("1.2.4"),
-        env: hermeticEnv({ AUROTRONE_VERSION: "2026.4.26" }),
+        env: hermeticEnv({ MAX_VERSION: "2026.4.26" }),
       }),
       compatRegistryVersion: "different-compat-registry",
     };

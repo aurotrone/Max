@@ -1,8 +1,8 @@
 import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { sha256File } from "../infra/directory-durability.js";
 import { copyFileHandle, sameFileMutationFingerprint } from "../infra/file-descriptor.js";
 import { root } from "../infra/fs-safe.js";

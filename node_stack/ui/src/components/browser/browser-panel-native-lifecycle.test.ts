@@ -16,7 +16,7 @@ import {
 const { controllerFixture, flushFrames, setHit } = setupNativeBrowserPanelTests();
 const urlOf = (panel: Element) => panel.querySelector<HTMLInputElement>(".bp-url")?.value;
 const createPanel = () =>
-  Object.assign(document.createElement("aurotrone-browser-panel"), {
+  Object.assign(document.createElement("max-browser-panel"), {
     available: true,
     remoteAvailable: false,
     embedded: true,
@@ -55,7 +55,7 @@ it("retains a pre-mount native open and retires its subscription and replies on 
   const native = fakeNativeBrowser();
   const panel = createPanel();
   panel.handleToggleRequest(
-    new CustomEvent("aurotrone:browser-panel-toggle", {
+    new CustomEvent("max:browser-panel-toggle", {
       detail: { open: true, url: "https://example.test/before-mount", native: true },
     }),
   );
@@ -163,7 +163,7 @@ it("shares geometry observers and global listeners across native stages", () => 
   expect(intersection).toHaveBeenCalledTimes(1);
   expect(addWindow.mock.calls.filter(([type]) => type === "resize")).toHaveLength(1);
   expect(
-    addWindow.mock.calls.filter(([type]) => type === "aurotrone:native-browser-state"),
+    addWindow.mock.calls.filter(([type]) => type === "max:native-browser-state"),
   ).toHaveLength(1);
   expect(
     addDocument.mock.calls.filter(([type, , capture]) => type === "scroll" && capture === true),

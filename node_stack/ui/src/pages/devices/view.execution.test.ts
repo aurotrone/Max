@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExecApprovalsFile, ExecApprovalsSnapshot } from "../../lib/nodes/page-operations.ts";
 import {
@@ -208,7 +208,7 @@ describe("devices execution settings", () => {
     const container = renderDevicesContainer(props);
     const select = container.querySelector<HTMLSelectElement>('select[aria-label="Device"]')!;
     expect(select.querySelector('option[value="__gateway__"]')?.textContent).toBe(
-      "Computer running Aurotrone",
+      "Computer running Max",
     );
     selectValue(select, "second", true);
 

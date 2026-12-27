@@ -1,8 +1,8 @@
-import type { EmbeddingProviderCreateOptions } from "aurotrone/plugin-sdk/embedding-providers";
+import type { EmbeddingProviderCreateOptions } from "max/plugin-sdk/embedding-providers";
 import {
   createCapturedPluginRegistration,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import deepinfraPlugin from "./index.js";
 const fetchMock = vi.fn<typeof fetch>();
@@ -41,7 +41,7 @@ describe("DeepInfra generic embedding adapter", () => {
   beforeEach(() => {
     fetchMock.mockReset().mockResolvedValue(embeddingResponse([firstVector]));
     vi.stubGlobal("fetch", fetchMock);
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "0");
     for (const name of "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy".split(
       " ",
     )) {

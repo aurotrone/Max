@@ -28,11 +28,11 @@ function createAliasedPlugin() {
   const alias = path.join(parent, "alias");
   fs.mkdirSync(root, { recursive: true });
   fs.symlinkSync(projects, alias, process.platform === "win32" ? "junction" : "dir");
-  const manifestPath = path.join(root, "aurotrone.plugin.json");
+  const manifestPath = path.join(root, "max.plugin.json");
   const contents = JSON.stringify({ id: "demo", configSchema: { type: "object" } });
   writeArtifacts(root, {
-    "aurotrone.plugin.json": contents,
-    "package.json": { name: "@fixture/demo", aurotrone: { extensions: ["./index.js"] } },
+    "max.plugin.json": contents,
+    "package.json": { name: "@fixture/demo", max: { extensions: ["./index.js"] } },
     "index.js": 'throw new Error("metadata executed runtime");',
   });
   return {
@@ -44,9 +44,9 @@ function createAliasedPlugin() {
       manifestFile: { size: fs.statSync(manifestPath).size },
     },
     env: {
-      AUROTRONE_HOME: path.join(parent, "home"),
-      AUROTRONE_STATE_DIR: path.join(parent, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: path.join(parent, "home"),
+      MAX_STATE_DIR: path.join(parent, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   };
 }
@@ -90,11 +90,11 @@ it("repairs persisted empty hashes through the supported registry refresh", asyn
   const params = {
     config: { plugins: { load: { paths: [fixture.roots.alias] } } },
     env: fixture.env,
-    stateDir: fixture.env.AUROTRONE_STATE_DIR,
+    stateDir: fixture.env.MAX_STATE_DIR,
   };
   const broken = freshCache(() => loadInstalledPluginIndex({ ...params, installRecords: {} }));
   for (const plugin of broken.plugins) {
-    plugin.manifestPath = path.join(fixture.roots.alias, "aurotrone.plugin.json");
+    plugin.manifestPath = path.join(fixture.roots.alias, "max.plugin.json");
     plugin.manifestHash = "";
     delete plugin.manifestFile;
   }

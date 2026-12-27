@@ -1,8 +1,8 @@
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotronePluginApi, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxPluginApi, WorkerProvider } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../../infra/node-runner-inventory.js";
@@ -45,7 +45,7 @@ const PROFILE = { ...CLASSLESS_PROFILE, class: "standard" };
 describe("Crabbox runtime preflight cleanup", () => {
   support.setupWorkerEnvironmentServiceSuite();
   const pluginLifecycles: Parameters<
-    AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]
+    MaxPluginApi["lifecycle"]["registerRuntimeLifecycle"]
   >[0][] = [];
   async function registerProvider(warn = (_message: string) => {}): Promise<WorkerProvider> {
     let registered: WorkerProvider | undefined;
@@ -105,7 +105,7 @@ describe("Crabbox runtime preflight cleanup", () => {
               enabledPluginIds: [],
               workerBundleHash: support.BUNDLE_HASH,
               workerArchiveSha256: "e".repeat(64),
-              aurotroneVersion: "2026.7.2",
+              maxVersion: "2026.7.2",
               protocolFeatures: [],
             },
           },
@@ -490,7 +490,7 @@ describe("Crabbox runtime preflight cleanup", () => {
         code: refused ? "invalid_profile" : "provider_failure",
         message: expect.stringContaining(
           refused
-            ? "Aurotrone cloud workers need a Crabbox backend with fixed lease ID support"
+            ? "Max cloud workers need a Crabbox backend with fixed lease ID support"
             : diagnostic.replaceAll("\n", " "),
         ),
       });
@@ -916,7 +916,7 @@ describe("Crabbox runtime preflight cleanup", () => {
     {
       name: "unrepaired plaintext setup environment",
       settings: { ...PROFILE, setupEnv: ["LEGACY_SETUP_TOKEN"] },
-      message: "aurotrone doctor --fix",
+      message: "max doctor --fix",
       commands: [],
       intentRecorded: false,
     },

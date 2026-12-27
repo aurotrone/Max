@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { probeMattermost } from "./probe.js";
 
@@ -6,8 +6,8 @@ const { lookupMock, fetchSpy } = vi.hoisted(() => ({
   lookupMock: vi.fn(),
   fetchSpy: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) =>
@@ -25,7 +25,7 @@ describe("probeMattermost preflight timeout", () => {
 
   it("times out when preflight lookup stalls before HTTP dispatch", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "0");
     const lookupStarted = createDeferred<void>();
     lookupMock.mockImplementation(() => {
       lookupStarted.resolve();

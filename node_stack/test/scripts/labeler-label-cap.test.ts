@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { compileFunction, constants } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { withEnvAsync } from "../../src/test-utils/env.js";
@@ -66,7 +66,7 @@ function labelFixture(labelNames: string[], addError?: Error, execute = executeS
     ),
   };
   const context = {
-    repo: { owner: "aurotrone", repo: "aurotrone" },
+    repo: { owner: "max", repo: "max" },
     payload: {
       pull_request: pullRequest,
       issue: pullRequest,

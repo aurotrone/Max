@@ -1,5 +1,5 @@
-import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import type { CliBackendPlugin } from "max/plugin-sdk/cli-backend";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { parseClaudeCodeVersion } from "./cli-shared.js";
 
 export const assertClaudeManagedRuntimeSupported: NonNullable<
@@ -35,6 +35,6 @@ export const assertClaudeManagedRuntimeSupported: NonNullable<
     return;
   }
   throw new Error(
-    `Aurotrone requires Claude Code 2.1.299 or newer for managed input${version ? `; found ${version}` : "; the installed version could not be verified"}. Run claude update on the execution host.`,
+    `Max requires Claude Code 2.1.299 or newer for managed input${version ? `; found ${version}` : "; the installed version could not be verified"}. Run claude update on the execution host.`,
   );
 };

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isErrno } from "../../infra/errno.js";
 import {
   assertDatabasePathIdentity,
@@ -11,8 +11,8 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
-import { listAurotroneRegisteredAgentDatabasesAsync } from "../../state/aurotrone-agent-db-registry-listing.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { listMaxRegisteredAgentDatabasesAsync } from "../../state/max-agent-db-registry-listing.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { resolveEffectiveAgentDir } from "../agent-scope-config.js";
 import { listAgentEntries } from "../agent-scope.js";
@@ -84,7 +84,7 @@ async function collectStateRootCandidates(env: NodeJS.ProcessEnv): Promise<Candi
 }
 
 export async function listCandidateAuthProfileStores(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<CandidateAuthProfileStore[]> {
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
@@ -104,7 +104,7 @@ export async function listCandidateAuthProfileStores(params: {
     });
   }
   sources.push(...(await collectStateRootCandidates(env)));
-  for (const registered of await listAurotroneRegisteredAgentDatabasesAsync({ env })) {
+  for (const registered of await listMaxRegisteredAgentDatabasesAsync({ env })) {
     const agentId = normalizeAgentId(registered.agentId);
     sources.push({
       agentId,
@@ -168,7 +168,7 @@ export async function prepareCandidateAuthProfileCredentialRead(
 > {
   await adoptCandidateDatabaseIdentity(candidate);
   const authority = captureAuthProfileCredentialAuthority(
-    captureAurotroneStateWorkerContext({ env: candidate.env }),
+    captureMaxStateWorkerContext({ env: candidate.env }),
     {
       identity: `${candidate.databaseIdentity.key}:${candidate.databaseIdentity.birthtime ?? ""}`,
       databasePath: candidate.databasePath,

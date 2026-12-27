@@ -2,7 +2,7 @@ import {
   GatewayControlUiIngressError,
   type GatewayControlUiIngressFactoryV2,
   type GatewayIngressPrincipalBindingV1,
-} from "aurotrone/plugin-sdk/gateway-ingress";
+} from "max/plugin-sdk/gateway-ingress";
 import { RelayError } from "./protocol.js";
 import type { RelayState } from "./state.js";
 

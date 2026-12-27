@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import { GATEWAY_CLIENT_IDS } from "../../packages/gateway-protocol/src/client-info.js";
@@ -23,7 +23,7 @@ import {
   NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE,
   type NodeWorkerHostDeclaration,
 } from "../infra/node-runner-inventory.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
 import { NODE_WORKSPACE_GIT_INSPECTION_COMMAND } from "../worker/workspace-git-policy.js";
@@ -347,7 +347,7 @@ function nodeSkill(name: string, body = "# Instructions") {
 }
 
 function registerLinuxNode(registry: NodeRegistry) {
-  return registerNode(registry, { clientId: "aurotrone-node-host", platform: "linux" });
+  return registerNode(registry, { clientId: "max-node-host", platform: "linux" });
 }
 
 function invokeSystemRun(
@@ -1740,7 +1740,7 @@ describe("gateway/node-registry", () => {
     setLoggerOverride({
       level: "warn",
       consoleLevel: "silent",
-      file: path.join(resolvePreferredAurotroneTmpDir(), `node-event-send-${process.pid}.log`),
+      file: path.join(resolvePreferredMaxTmpDir(), `node-event-send-${process.pid}.log`),
     });
     const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
     const registry = createTestNodeRegistry();
@@ -1801,7 +1801,7 @@ describe("gateway/node-registry", () => {
               "node-1",
               "generation-a",
               "voicewake.changed",
-              serializeEventPayload({ triggers: ["aurotrone"] }),
+              serializeEventPayload({ triggers: ["max"] }),
             )
           : registry.sendEventForPairingIdentity({
               nodeId: "node-1",
@@ -1810,7 +1810,7 @@ describe("gateway/node-registry", () => {
               event: change === "identity" ? "voicewake.changed" : "node.pair.resolved",
               payload:
                 change === "identity"
-                  ? { triggers: ["aurotrone"] }
+                  ? { triggers: ["max"] }
                   : { nodeId: "node-1", decision: "approved", requestId: "approval-1", ts: 1 },
             });
       if (change === "generation") {

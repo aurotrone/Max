@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { gatewayOperatorAccessError } from "../../../../packages/gateway-protocol/src/connect-error-details.js";
 import { ErrorCodes } from "../../../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../../packages/gateway-protocol/src/schema/users.js";
@@ -7,7 +7,7 @@ import { resolveAuthenticatedDeviceTokenIdentity } from "../../../infra/device-p
 import { loadPairedDevicePairingStoreRecordReadOnly } from "../../../infra/device-pairing-store-readonly.js";
 import { isOperatorAuthorityUnavailable } from "../../../infra/operator-authority-error.js";
 import { errorShapeFromError } from "../../error-shape.js";
-import { currentOwnerDevicePrincipal } from "../../aurotrone-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../../max-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   hasGatewayOperatorAccessPolicies,
@@ -38,7 +38,7 @@ export function prepareGatewayConnectOperatorAccess(client: GatewayWsClient): vo
   ) {
     throw new GatewayOperatorAccessDeniedError("access-record-inactive");
   }
-  const source = { aurotroneIdPrincipal: client.internal?.aurotroneIdPrincipal };
+  const source = { maxIdPrincipal: client.internal?.maxIdPrincipal };
   if (hasGatewayOperatorAccessPolicies(config, source) && !profile) {
     throw new GatewayOperatorAccessDeniedError("profile-invalidated");
   }

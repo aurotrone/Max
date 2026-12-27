@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it.for(["bounded-drain", "store-drain", "command-drain", "terminal"])(
   "releases completed caller context while the real %s owner remains reusable",
   async (resource, { signal }) => {
-    const root = fixture.createTempDir("aurotrone-queue-timer-retention-");
+    const root = fixture.createTempDir("max-queue-timer-retention-");
     const result = await fixture.track(
       runNodeScript(
         (workerArgv) => [
@@ -19,7 +19,7 @@ it.for(["bounded-drain", "store-drain", "command-drain", "terminal"])(
           resource,
           root,
         ],
-        { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+        { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
         undefined,
         { signal, requireProcessTreeExit: process.platform !== "win32", maxBuffer: 64 * 1024 },
       ),

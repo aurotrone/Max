@@ -44,9 +44,9 @@ it.each`
   ${"system cgroup v2"}         | ${"system"} | ${`0::/system.slice/${customUnit}`}                       | ${loaded("1min 30s")}       | ${own}                                         | ${90_000}   | ${customUnit}                      | ${true}
   ${"user cgroup v2"}           | ${"user"}   | ${`0::${userParent}/app.slice/${customUnit}`}             | ${loaded("5min 30s")}       | ${own}                                         | ${330_000}  | ${customUnit}                      | ${true}
   ${"user legacy hierarchy"}    | ${"user"}   | ${`1:name=systemd:${userParent}/app.slice/${customUnit}`} | ${loaded("5min 30s")}       | ${own}                                         | ${330_000}  | ${customUnit}                      | ${true}
-  ${"wrong-manager invocation"} | ${"system"} | ${""}                                                     | ${loaded("10min", "other")} | ${{ ...own, AUROTRONE_SYSTEMD_UNIT: "custom" }} | ${90_000}   | ${"custom.service"}                | ${false}
-  ${"disabled infinity"}        | ${"user"}   | ${""}                                                     | ${loaded("infinity")}       | ${{ ...own, AUROTRONE_PROFILE: "work" }}        | ${Infinity} | ${"aurotrone-gateway-work.service"} | ${false}
-  ${"disabled zero"}            | ${"user"}   | ${""}                                                     | ${loaded("0")}              | ${{ ...own, AUROTRONE_PROFILE: "work" }}        | ${Infinity} | ${"aurotrone-gateway-work.service"} | ${false}
+  ${"wrong-manager invocation"} | ${"system"} | ${""}                                                     | ${loaded("10min", "other")} | ${{ ...own, MAX_SYSTEMD_UNIT: "custom" }} | ${90_000}   | ${"custom.service"}                | ${false}
+  ${"disabled infinity"}        | ${"user"}   | ${""}                                                     | ${loaded("infinity")}       | ${{ ...own, MAX_PROFILE: "work" }}        | ${Infinity} | ${"max-gateway-work.service"} | ${false}
+  ${"disabled zero"}            | ${"user"}   | ${""}                                                     | ${loaded("0")}              | ${{ ...own, MAX_PROFILE: "work" }}        | ${Infinity} | ${"max-gateway-work.service"} | ${false}
 `(
   "reads the running unit timeout: $name",
   async ({ scope, membership, user, env, timeoutMs, unit, exclusive }: UnitCase) => {
@@ -78,8 +78,8 @@ it.each([
   } else {
     execSystem.mockResolvedValue(result);
   }
-  const env = threw ? own : { AUROTRONE_SYSTEMD_UNIT: "custom" };
-  const unit = threw ? "aurotrone-gateway.service" : "custom.service";
+  const env = threw ? own : { MAX_SYSTEMD_UNIT: "custom" };
+  const unit = threw ? "max-gateway.service" : "custom.service";
   expect(await readSystemdStopTimeout(env)).toEqual({
     timeoutMs: 90_000,
     source: `systemd ${unit} timeout unavailable; default TimeoutStopUSec`,

@@ -2,25 +2,25 @@ import fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import * as configWriteMetadata from "../config/io.meta.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import * as restartSentinel from "../infra/restart-sentinel.js";
 import { resetLogger } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GatewayClient } from "./client.js";
 import { invalidateConfigGetResponseCache } from "./config-get-response.js";
 import { startGatewayServerCore } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 
-type ConfigSnapshot = { hash: string; config: AurotroneConfig };
+type ConfigSnapshot = { hash: string; config: MaxConfig };
 type ConfigAck = { hash: string; sentinel: { payload: { stats: { requiresRestart: boolean } } } };
 
 describe("config writer policy-close ordering", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   const clients: GatewayClient[] = [];
   const scopes = ["operator.admin", "operator.read", "operator.write"];
@@ -62,19 +62,19 @@ describe("config writer policy-close ordering", () => {
     return { client, closed: closed.promise, didClose: () => didClose };
   }
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "config-policy-response",
       env: {
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         CONFIG_PROVENANCE_API_KEY: "synthetic-included-env-key",
       },
     });
@@ -129,7 +129,7 @@ describe("config writer policy-close ordering", () => {
       const connect = (credential: string, browser = false, browserOrigin = origin) =>
         connectClient(port, {
           token: credential,
-          clientName: browser ? "aurotrone-control-ui" : "gateway-client",
+          clientName: browser ? "max-control-ui" : "gateway-client",
           mode: browser ? "webchat" : "backend",
           ...(browser ? { origin: browserOrigin } : {}),
           deviceIdentity: browser
@@ -230,15 +230,15 @@ describe("config writer policy-close ordering", () => {
   );
   describe("config security policy before persistence", () => {
     const token = "config-security-policy-test-token";
-    const makeConfig = (gateway: NonNullable<AurotroneConfig["gateway"]>) =>
+    const makeConfig = (gateway: NonNullable<MaxConfig["gateway"]>) =>
       ({
         agents: { defaults: { workspace: state.workspaceDir } },
         logging: { level: "silent", consoleLevel: "silent" },
         gateway: { mode: "local", auth: { mode: "token", token }, ...gateway },
-      }) satisfies AurotroneConfig;
+      }) satisfies MaxConfig;
 
     async function start(
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       options: Pick<Parameters<typeof connectGatewayClient>[0], "scopes" | "onHelloOk">,
       recover = false,
     ) {
@@ -259,7 +259,7 @@ describe("config writer policy-close ordering", () => {
 
     it("reports the external read-only policy to an admin who tries to write config", async () => {
       const config = makeConfig({ controlUi: { enabled: false }, reload: { mode: "off" } });
-      await withEnvAsync({ AUROTRONE_CONFIG_READONLY: "1" }, async () => {
+      await withEnvAsync({ MAX_CONFIG_READONLY: "1" }, async () => {
         const writer = await start(config, { scopes: ["operator.admin"] });
         const before = await writer.request<ConfigSnapshot>("config.get", {});
         const beforeBytes = await fs.readFile(state.configPath, "utf8");
@@ -273,7 +273,7 @@ describe("config writer policy-close ordering", () => {
             method,
           ).rejects.toMatchObject({
             code: "UNAVAILABLE",
-            details: { code: "AUROTRONE_CONFIG_READONLY" },
+            details: { code: "MAX_CONFIG_READONLY" },
           });
         }
         expect(await fs.readFile(state.configPath, "utf8")).toBe(beforeBytes);

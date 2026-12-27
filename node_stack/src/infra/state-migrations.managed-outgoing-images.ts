@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as optionalNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as optionalNonEmptyString } from "@max/normalization-core/string-coerce";
 import {
   managedImageRecordFromRow,
   managedImageRecordsEqual,
@@ -12,7 +12,7 @@ import {
   type ManagedImageRecordDatabase,
 } from "../gateway/managed-image-record-store.js";
 import { getMediaDir } from "../media/store.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { hasErrnoCode } from "./errno.js";
 import {
   executeSqliteQuerySync,
@@ -276,7 +276,7 @@ export function migrateLegacyManagedOutgoingImages(params: {
   const nowMs = Date.now();
   const discardedIds = new Set<string>();
   try {
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const stateDb = getNodeSqliteKysely<ManagedImageRecordDatabase>(db);
         for (const parsed of parsedRecords) {
@@ -301,7 +301,7 @@ export function migrateLegacyManagedOutgoingImages(params: {
           );
         }
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: params.stateDir } },
     );
   } catch (error) {
     warnings.push(`Failed migrating legacy managed outgoing image state: ${String(error)}`);

@@ -17,9 +17,9 @@ The lane invokes:
 
 ```sh
 node .agents/skills/telegram-e2e-userbot/scripts/run-published-upgrade-user-e2e.mjs \
-  --baseline /npm-global/bin/aurotrone \
-  --baseline-spec aurotrone@2026.9.6 \
-  --candidate /package-under-test/aurotrone-2026.9.6.tgz \
+  --baseline /npm-global/bin/max \
+  --baseline-spec max@2026.9.6 \
+  --candidate /package-under-test/max-2026.9.6.tgz \
   --output /out/telegram-upgrade
 ```
 
@@ -205,11 +205,11 @@ not claim that live transport or audit inspection has run.
 
 | Backend      | Use                                                                     |
 | ------------ | ----------------------------------------------------------------------- |
-| `mock`       | Default deterministic Aurotrone `mock-openai` turn.                      |
+| `mock`       | Default deterministic Max `mock-openai` turn.                      |
 | `qa-mock`    | QA fixtures for tools, delays, and scenario actions.                    |
 | `claude-cli` | Real Claude CLI path for progress behavior the mock lane cannot render. |
 
-Prepare `qa-mock` with `AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build` before leasing.
+Prepare `qa-mock` with `MAX_BUILD_PRIVATE_QA=1 pnpm build` before leasing.
 The built lane starts both the provider and Gateway from that checkout's
 `dist/entry.js`; `--source-gateway` selects the development launcher for both.
 A leased run must not rebuild a dirty source checkout while waiting for provider
@@ -364,7 +364,7 @@ existing `convex`, `bunx --no-install convex`, and
 approval, and lifecycle scripts; `--offline` alone would still allow installation
 from npm's package cache. Bun's `--no-install` requires an already available CLI.
 
-Each attempt reads `AUROTRONE_QA_CONVEX_SECRET_CI` with
+Each attempt reads `MAX_QA_CONVEX_SECRET_CI` with
 `env --deployment <broker> get` against the repository's existing published
 broker deployment. Its matching site is the default; an explicit broker pair
 still overrides it. No local `CONVEX_DEPLOYMENT` or project-selection file is
@@ -410,9 +410,9 @@ not the model.
 - TDLib replays cached updates after connect; judge only events after the run's sent action.
 - The driver pins `@prebuilt-tdlib` `0.1008071.0`, which reports TDLib `1.8.71` (rich-message quotes need its `inputTextQuote.rich_texts`). A credential records the TDLib that created its session; readiness accepts that version or newer, since TDLib migrates a session database forward and each run uses a scratch copy.
 - TDLib 1.8.6 and later take the existing base64 database key in `setTdlibParameters`; re-encoding changes the key.
-- Credential readiness calls `https://api.telegram.org/bot<TOKEN>/test/<method>` directly; the standalone doctor never starts a local adapter. The full SUT still uses the loopback adapter because Aurotrone does not expose grammY's Test Server option. That adapter also owns scenario hold/reject controls; Gateway health checks and the mock provider still need local HTTP access. Do not bypass host egress policy to run them.
+- Credential readiness calls `https://api.telegram.org/bot<TOKEN>/test/<method>` directly; the standalone doctor never starts a local adapter. The full SUT still uses the loopback adapter because Max does not expose grammY's Test Server option. That adapter also owns scenario hold/reject controls; Gateway health checks and the mock provider still need local HTTP access. Do not bypass host egress policy to run them.
 - Broker calls time out after 15 seconds. A failed heartbeat fences the runner before later actions and stops an active probe.
 - Chunked broker payloads are authenticated per chunk and bounded to 64 MiB and 4096 chunks before JSON parsing.
-- Scope gateway logs with `logging.file`; the default `/tmp/aurotrone/<date>.log` mixes concurrent runs.
+- Scope gateway logs with `logging.file`; the default `/tmp/max/<date>.log` mixes concurrent runs.
 - Gateway logs do not prove edit versus send; TDLib events do.
 - Progress drafts are provider-shaped; a single final-answer fixture correctly records no progress revisions.

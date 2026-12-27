@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { applyChannelAccountRemoval } from "../../channels/plugins/account-config-mutation.js";
 import { getChannelPlugin, normalizeChannelId } from "../../channels/plugins/index.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../../channels/plugins/read-only.js";
@@ -8,7 +8,7 @@ import {
   formatUnsupportedChannelActionMessage,
 } from "../../cli/error-format.js";
 import { throwExpectedCliError } from "../../cli/expected-cli-error.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { callGateway } from "../../gateway/call.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { DEFAULT_ACCOUNT_ID, normalizeOptionalAccountId } from "../../routing/session-key.js";
@@ -29,7 +29,7 @@ function resolveRemovalAccountId(account: string | undefined): string {
   const accountId = normalizeOptionalAccountId(parseAccountSelector(account));
   if (!accountId) {
     throwExpectedCliError(
-      `Invalid --account. Use an account ID from ${formatCliCommand("aurotrone channels list --json")}.`,
+      `Invalid --account. Use an account ID from ${formatCliCommand("max channels list --json")}.`,
     );
   }
   return accountId;
@@ -58,7 +58,7 @@ export async function channelsRemoveCommand(
       snapshot: writeSnapshot.writeOptions.basePluginMetadataSnapshot,
     },
     async () => {
-      const cfg: AurotroneConfig = writeSnapshot.snapshot.sourceConfig;
+      const cfg: MaxConfig = writeSnapshot.snapshot.sourceConfig;
 
       const useWizard = params?.hasFlags === false;
       const prompter = useWizard ? createClackPrompter() : null;
@@ -99,7 +99,7 @@ export async function channelsRemoveCommand(
         );
       } else if (!rawChannel) {
         runtime.error(
-          `Missing channel. Use ${formatCliCommand("aurotrone channels remove --channel <name>")} or run ${formatCliCommand("aurotrone channels status")} to inspect configured channels.`,
+          `Missing channel. Use ${formatCliCommand("max channels remove --channel <name>")} or run ${formatCliCommand("max channels status")} to inspect configured channels.`,
         );
         runtime.exit(1);
         return;
@@ -129,7 +129,7 @@ export async function channelsRemoveCommand(
       if (!plugin) {
         runtime.error(
           resolvedPluginState?.catalogEntry
-            ? `Channel plugin "${resolvedPluginState.catalogEntry.id}" is not installed. Run ${formatCliCommand(`aurotrone channels add --channel ${resolvedPluginState.catalogEntry.id}`)} first.`
+            ? `Channel plugin "${resolvedPluginState.catalogEntry.id}" is not installed. Run ${formatCliCommand(`max channels add --channel ${resolvedPluginState.catalogEntry.id}`)} first.`
             : formatUnknownChannelMessage({ channel: resolvedChannel }),
         );
         runtime.exit(1);
@@ -191,7 +191,7 @@ export async function channelsRemoveCommand(
                   : normalizeOptionalString(opts.account);
                 const accountIds = removal.error.accountIds;
                 const label = channelLabel(resolvedChannel);
-                const inspect = `Run ${formatCliCommand(`aurotrone channels status --channel ${resolvedChannel}`)} to inspect configured accounts.`;
+                const inspect = `Run ${formatCliCommand(`max channels status --channel ${resolvedChannel}`)} to inspect configured accounts.`;
                 const known = accountIds.length ? ` Known accounts: ${accountIds.join(", ")}.` : "";
                 if (kind === "nothing-to-remove") {
                   return `${label} account "${accountId}" has no configuration to delete.${known} ${inspect}`;
@@ -202,8 +202,8 @@ export async function channelsRemoveCommand(
                 return `${label} has no account "${requestedAccount}" to remove.${known} ${inspect}`;
               })()
             : removal.error.action === "delete"
-              ? `${formatUnsupportedChannelActionMessage({ channel: resolvedChannel, action: "delete" })} Use ${formatCliCommand("aurotrone channels remove --channel " + resolvedChannel)} to disable it without deleting config.`
-              : `${formatUnsupportedChannelActionMessage({ channel: resolvedChannel, action: "disable" })} Use ${formatCliCommand("aurotrone channels remove --channel " + resolvedChannel + " --delete")} only if you want to remove config.`,
+              ? `${formatUnsupportedChannelActionMessage({ channel: resolvedChannel, action: "delete" })} Use ${formatCliCommand("max channels remove --channel " + resolvedChannel)} to disable it without deleting config.`
+              : `${formatUnsupportedChannelActionMessage({ channel: resolvedChannel, action: "disable" })} Use ${formatCliCommand("max channels remove --channel " + resolvedChannel + " --delete")} only if you want to remove config.`,
         );
         runtime.exit(1);
         return;

@@ -8,20 +8,20 @@ import {
   mergeMigrationConfigValue,
   MIGRATION_REASON_TARGET_EXISTS,
   summarizeMigrationItems,
-} from "aurotrone/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+} from "max/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   filterStringRecord,
   isRecord,
   normalizeOptionalString,
   normalizeSingleOrTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { parse as parseYaml } from "yaml";
 import { buildAuthItems } from "./auth.js";
 import { planHermesMcpServer } from "./config-mcp.js";
@@ -127,7 +127,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       target: "plugins.slots",
       path: ["plugins", "slots"],
       value: { memory: "memory-core" },
-      message: "Select the default Aurotrone memory plugin for imported file memory.",
+      message: "Select the default Max memory plugin for imported file memory.",
     });
   }
 
@@ -150,7 +150,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
         id: "manual:memory-provider:honcho",
         source: "config.yaml:memory.provider",
         message:
-          "Hermes used Honcho memory. Aurotrone keeps built-in memory selected until the matching plugin is installed and reviewed.",
+          "Hermes used Honcho memory. Max keeps built-in memory selected until the matching plugin is installed and reviewed.",
         recommendation:
           "Install or review the Honcho memory plugin before selecting it for plugins.slots.memory.",
       }),
@@ -160,8 +160,8 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       createMigrationManualItem({
         id: `manual:memory-provider:${memoryProvider}`,
         source: "config.yaml:memory.provider",
-        message: `Hermes memory provider "${memoryProvider}" does not have a known Aurotrone mapping.`,
-        recommendation: "Install or configure an equivalent Aurotrone memory plugin manually.",
+        message: `Hermes memory provider "${memoryProvider}" does not have a known Max mapping.`,
+        recommendation: "Install or configure an equivalent Max memory plugin manually.",
       }),
     );
   }
@@ -292,9 +292,9 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       createMigrationManualItem({
         id: "manual:auth-reauthenticate:qwen",
         source: source.configPath ?? source.root,
-        message: "Hermes Qwen Portal OAuth and Qwen CLI credentials cannot be reused by Aurotrone.",
+        message: "Hermes Qwen Portal OAuth and Qwen CLI credentials cannot be reused by Max.",
         recommendation:
-          "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key.",
+          "Authenticate qwen with an API key after migration: max onboard --auth-choice qwen-api-key.",
       }),
     );
   }
@@ -324,7 +324,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       (item) => item.kind === "auth" && item.details?.sourceKind === "hermes-auth-json",
     )
       ? [
-          "Hermes and Aurotrone must not keep using the same imported OpenAI OAuth refresh grant after migration; reauthenticate one side before running both.",
+          "Hermes and Max must not keep using the same imported OpenAI OAuth refresh grant after migration; reauthenticate one side before running both.",
         ]
       : []),
     ...(items.some((item) => item.status === "conflict")
@@ -334,7 +334,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       : []),
     ...(source.archivePaths.length > 0
       ? [
-          "Some Hermes files are archive-only. They will be copied into the migration report for manual review, not loaded into Aurotrone.",
+          "Some Hermes files are archive-only. They will be copied into the migration report for manual review, not loaded into Max.",
         ]
       : []),
     ...(items.some((item) => item.kind === "manual")
@@ -348,7 +348,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
     summary: summarizeMigrationItems(items),
     items,
     warnings,
-    nextSteps: ["Run aurotrone doctor after applying the migration."],
+    nextSteps: ["Run max doctor after applying the migration."],
     metadata: { agentDir: targets.agentDir },
   };
 }

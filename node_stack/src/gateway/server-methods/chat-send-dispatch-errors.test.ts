@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createSelectedAuthProfileUnavailableError } from "../../agents/auth-profiles/selection-error.js";
@@ -36,7 +36,7 @@ import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseInspectionRefusal,
 } from "../../state/agent-database-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { markChatAbortTerminalOutcome } from "../chat-abort-lifecycle-internal.js";
 import { abortChatRunById } from "../chat-abort.js";
 import { projectChatDisplayMessages } from "../chat-display-projection.js";
@@ -210,7 +210,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
       providerTimeout,
       flattenedStartup,
     }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         setRuntimeConfigSnapshot({});
         const target = {
           agentId: "main",
@@ -354,7 +354,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
                 details: {
                   runId,
                   error: diagnostic,
-                  desktopNotice: "The request was interrupted because Aurotrone storage is busy.",
+                  desktopNotice: "The request was interrupted because Max storage is busy.",
                 },
               }),
             ]);
@@ -436,7 +436,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
           const [restored] = projectChatDisplayMessages([{ role: "custom", ...notice }]);
           expect(restored).toMatchObject({
             content: resetSummary,
-            aurotroneRunError: { summary: resetSummary, presentation: { title: resetSummary } },
+            maxRunError: { summary: resetSummary, presentation: { title: resetSummary } },
           });
         }
         if (providerTimeout) {
@@ -460,7 +460,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
           const restored = projectChatDisplayMessages([{ role: "custom", ...notice }]);
           expect(restored[0]).toMatchObject({
             content: summary,
-            aurotroneRunError: {
+            maxRunError: {
               summary,
               presentation: {
                 title: "Your request was interrupted while the server was busy.",
@@ -481,7 +481,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
           const recovery = renderFailoverCodeUserCopy("selected_auth_profile_unavailable")!;
           const storedError = loadSessionEntry(target)?.lastRunError;
           expect(storedError).toMatch(/^This saved login isn't available\./u);
-          expect(storedError).toContain("run `aurotrone configure`.");
+          expect(storedError).toContain("run `max configure`.");
           expect(storedError?.length).toBeLessThanOrEqual(160);
           expect(JSON.stringify(messages)).toContain(recovery);
           expect(JSON.stringify(messages)).not.toContain("openai:removed");

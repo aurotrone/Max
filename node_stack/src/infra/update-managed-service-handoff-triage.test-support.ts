@@ -97,18 +97,18 @@ export function registerManagedUpdateHandoffTriageTests(
       }
       expect(sensitiveFilesRemoved).toBe(true);
       expect(savedFailure).toMatchObject({
-        path: expect.stringContaining("/logs/support/aurotrone-update-failure-"),
+        path: expect.stringContaining("/logs/support/max-update-failure-"),
         mode: 0o600,
         contents: { result: recordedFailure.result },
       });
       expect(JSON.stringify(savedFailure)).not.toContain(secret);
       expect(helperLog).toContain(`Saved update failure: ${savedFailure?.path}`);
       expect(helperLog).toContain(`--update-result ${savedFailure?.path}`);
-      expect(helperLog).toContain("AUROTRONE_STATE_DIR=");
+      expect(helperLog).toContain("MAX_STATE_DIR=");
       expect(sentinel).toMatchObject({
         payload: {
           status: "error",
-          doctorHint: expect.stringContaining("aurotrone triage"),
+          doctorHint: expect.stringContaining("max triage"),
           stats: {
             reason: "global-install-failed",
             steps: [expect.objectContaining({ name: "service-restore", log: { exitCode: 0 } })],
@@ -118,7 +118,7 @@ export function registerManagedUpdateHandoffTriageTests(
       expect(sentinel).toHaveProperty(
         "payload.doctorHint",
         expect.not.stringMatching(
-          /handoff\.log|AUROTRONE_(?:STATE_DIR|CONFIG_PATH|WORKSPACE_DIR)=/u,
+          /handoff\.log|MAX_(?:STATE_DIR|CONFIG_PATH|WORKSPACE_DIR)=/u,
         ),
       );
       expect(helperLog).toContain("update triage could not complete");

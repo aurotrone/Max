@@ -1,9 +1,9 @@
 import type { SessionActorStorageBinding } from "../../config/sessions/session-actor-storage-binding.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateReadContext } from "../../state/max-state-worker-context.js";
 import {
   matchesAcpSessionRuntimeLocator,
   resolveAcpSessionControlOwner,
@@ -50,8 +50,8 @@ async function prepareBoundMemoryAcpSessionControlRead(
 ) {
   const captured = await captureAcpSessionReadContext(params);
   const target = resolveSessionStorePathForAcp({ ...params, ...captured });
-  const shared = captureAurotroneStateReadContext(
-    captured.databasePath ?? resolveAurotroneStateSqlitePath(captured.env),
+  const shared = captureMaxStateReadContext(
+    captured.databasePath ?? resolveMaxStateSqlitePath(captured.env),
   );
   let active = true;
   let initialEntry: ReturnType<typeof captureAcpSessionEntryBinding> | null | undefined;
@@ -97,7 +97,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
       install(fact, selectedEntry);
     }
   });
-  const assertCurrent = (_cfg: AurotroneConfig) => {
+  const assertCurrent = (_cfg: MaxConfig) => {
     if (!active) {
       throw new Error("ACP control read was released");
     }
@@ -114,7 +114,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
     return entry;
   };
   const readCurrent = async (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ): Promise<{
     session: AcpSessionStoreEntry;
     entry: SessionEntry | undefined;
@@ -166,7 +166,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
       initialRead,
       readCurrent,
       assertCurrent,
-      assertAcpCurrent(cfg: AurotroneConfig, runtimeLocator?: AcpSessionRuntimeLocator) {
+      assertAcpCurrent(cfg: MaxConfig, runtimeLocator?: AcpSessionRuntimeLocator) {
         assertCurrent(cfg);
         if (
           !metadata?.acp ||

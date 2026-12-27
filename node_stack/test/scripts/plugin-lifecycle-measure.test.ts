@@ -14,7 +14,7 @@ afterEach(() => fixtureLifetime.cleanup());
 const scriptPath = "scripts/e2e/lib/plugin-lifecycle-matrix/measure.mjs";
 
 function measureFixture() {
-  const dir = fixtureLifetime.createTempDir("aurotrone-plugin-lifecycle-measure-");
+  const dir = fixtureLifetime.createTempDir("max-plugin-lifecycle-measure-");
   return { dir, summary: path.join(dir, "summary.tsv") };
 }
 
@@ -56,8 +56,8 @@ function checkTermination(
         cwd: process.cwd(),
         env: {
           ...process.env,
-          AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "5000",
-          AUROTRONE_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: graceMs,
+          MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "5000",
+          MAX_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: graceMs,
           [stubborn ? "PID_FILE" : "READY_FILE"]: pidFile,
         },
         stdio: ["ignore", "pipe", "pipe"],
@@ -159,8 +159,8 @@ it.runIf(process.platform === "linux")(
       GETCONF_LOG: logPath,
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
     };
-    delete env.AUROTRONE_PROC_PAGE_SIZE;
-    delete env.AUROTRONE_PROC_CLK_TCK;
+    delete env.MAX_PROC_PAGE_SIZE;
+    delete env.MAX_PROC_CLK_TCK;
 
     const result = spawnSync(
       process.execPath,
@@ -169,7 +169,7 @@ it.runIf(process.platform === "linux")(
     );
 
     expect(readFileSync(logPath, "utf8")).toBe("PAGESIZE\nCLK_TCK\n");
-    expect(result.stderr).not.toContain("failed to derive AUROTRONE_PROC");
+    expect(result.stderr).not.toContain("failed to derive MAX_PROC");
   },
 );
 
@@ -178,7 +178,7 @@ it.each([
   ["PHASE_TIMEOUT_MS", "0", "integer"],
   ["MAX_CPU_CORE_RATIO", "1x", "number"],
 ])("rejects invalid %s=%s", (setting, value, kind) => {
-  const name = `AUROTRONE_PLUGIN_LIFECYCLE_${setting}`;
+  const name = `MAX_PLUGIN_LIFECYCLE_${setting}`;
   const result = runMeasure(measureFixture().summary, "invalid-env", { [name]: value });
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(`${name} must be a positive ${kind}; got: ${value}`);
@@ -191,8 +191,8 @@ it.runIf(process.platform === "linux")("fails successful phases that exceed wall
     "slow-success",
     {
       GITHUB_ACTIONS: "",
-      AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "5000",
-      AUROTRONE_PLUGIN_LIFECYCLE_MAX_WALL_MS: "1",
+      MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "5000",
+      MAX_PLUGIN_LIFECYCLE_MAX_WALL_MS: "1",
     },
     ["node", "-e", "process.exit(0)"],
   );
@@ -210,9 +210,9 @@ it.runIf(process.platform === "linux")("clamps oversized timer env values", () =
     summary,
     "oversized-timers",
     {
-      AUROTRONE_PLUGIN_LIFECYCLE_METRIC_POLL_MS: oversizedTimerMs,
-      AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: oversizedTimerMs,
-      AUROTRONE_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: oversizedTimerMs,
+      MAX_PLUGIN_LIFECYCLE_METRIC_POLL_MS: oversizedTimerMs,
+      MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: oversizedTimerMs,
+      MAX_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: oversizedTimerMs,
     },
     ["node", "-e", "setTimeout(() => process.exit(0), 25)"],
   );
@@ -256,8 +256,8 @@ fs.readdirSync = (target, options) => {
           summary,
           "stubborn-descendant",
           {
-            AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "3000",
-            AUROTRONE_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: "200",
+            MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "3000",
+            MAX_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS: "200",
             PID_FILE: pidFile,
             PROC_RACE_MARKER: procRaceMarker,
           },

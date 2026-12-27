@@ -1,18 +1,18 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "aurotrone/plugin-sdk/llm";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "max/plugin-sdk/llm";
 import type {
   ProviderAuthContext,
   ProviderCatalogContext,
   ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   createQueuedWizardPrompter,
   createRuntimeEnv,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import { buildOpenAICompatibleLiveModels } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import {
@@ -26,7 +26,7 @@ import {
 import qwenPlugin from "./index.js";
 import { QWEN_4_MAX_DEFAULT_THINKING_LEVELS } from "./model-profiles/qwen-4-max.generated.js";
 import { QWEN_TOKEN_PLAN_QWEN_4_MAX_DEFAULT_THINKING_LEVELS } from "./model-profiles/token-plan-qwen-4-max.generated.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { wrapQwenProviderStream } from "./stream.js";
 
 const legacyConfig = {
@@ -61,7 +61,7 @@ describe("qwen provider plugin", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  function authenticate(config: AurotroneConfig, providerId: string, methodId: string) {
+  function authenticate(config: MaxConfig, providerId: string, methodId: string) {
     const method = getProvider(providerId).auth.find((entry) => entry.id === methodId);
     assert(method, `missing Qwen auth method ${methodId}`);
     const { prompter } = createQueuedWizardPrompter({ textValues: ["qwen-fixture-key"] });
@@ -80,7 +80,7 @@ describe("qwen provider plugin", () => {
     });
   }
 
-  async function applySetup(config: AurotroneConfig, providerId: string, methodId: string) {
+  async function applySetup(config: MaxConfig, providerId: string, methodId: string) {
     const { configPatch } = await authenticate(config, providerId, methodId);
     assert(configPatch, "Qwen auth config patch missing");
     return applyProviderAuthConfigPatch(config, configPatch);
@@ -275,7 +275,7 @@ describe("qwen provider plugin", () => {
       const ctx = {
         provider,
         modelId: "qwen4-max",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         api: "openai-completions",
       };
       const resolve = getProvider(provider).resolveThinkingProfile;
@@ -447,7 +447,7 @@ describe("qwen provider plugin", () => {
       provider: TOKEN_PLAN,
       modelId: "deepseek-v4-pro",
       api: "openai-completions",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     };
 
     it.each([GLOBAL_URL, CN_URL, "https://proxy.example/v1", undefined])(
@@ -500,7 +500,7 @@ describe("qwen provider plugin", () => {
   });
 
   describe("Token Plan thinking-only profile admission", () => {
-    const classId = "aurotrone:qwen-token-plan-thinking-only";
+    const classId = "max:qwen-token-plan-thinking-only";
     const nativeProfile = {
       levels: [{ id: "low", label: "on" }],
       defaultLevel: "low",
@@ -531,7 +531,7 @@ describe("qwen provider plugin", () => {
       { provider: LEGACY },
       { runtime: "claude-cli" },
       { task: "decision" },
-      { classes: Object.freeze(["aurotrone:gpt-5-prompt"]) },
+      { classes: Object.freeze(["max:gpt-5-prompt"]) },
       { modelId: "MiniMax-M2.5-preview" },
       { modelId: "MiniMax-M2.6" },
       { modelId: "kimi-k2.5" },
@@ -562,7 +562,7 @@ describe("qwen provider plugin", () => {
         modelId,
         baseUrl,
         api: "openai-completions",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         reasoning: false,
         modelProfileDefaultThinkingLevel: "low" as const,
       });
@@ -599,7 +599,7 @@ describe("qwen provider plugin", () => {
             provider: TOKEN_PLAN,
             modelId,
             api: "openai-completions",
-            agentRuntime: "aurotrone",
+            agentRuntime: "max",
             modelProfileDefaultThinkingLevel: "low",
             ...override,
           }),
@@ -648,7 +648,7 @@ describe("qwen provider plugin", () => {
     "%s %s preserves credentials, endpoint, runtime-owned rows and aliases",
     async (provider, method, mode, endpoint) => {
       const authored = { alias: "Authored", params: { temperature: 0.2 } };
-      const input: AurotroneConfig = {
+      const input: MaxConfig = {
         models: { mode },
         agents: { defaults: { models: { "qwen/qwen3.5-plus": authored } } },
       };

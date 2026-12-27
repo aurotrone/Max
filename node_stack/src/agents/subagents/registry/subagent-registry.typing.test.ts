@@ -3,7 +3,7 @@ import { getLoadedChannelPluginById } from "../../../channels/plugins/registry-l
 import type { ChannelHeartbeatAdapter } from "../../../channels/plugins/types.adapters.js";
 import { setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { callGateway } from "../../../gateway/call.js";
 import { createLifecycleTypingManager } from "../../../gateway/lifecycle-typing.js";
 import { bindGatewayLifecycleRequest } from "../../../gateway/server-lifecycle-runtime-context.js";
@@ -20,9 +20,9 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../../utils/delivery-context.shared.js";
-import { createRequesterYieldCallback } from "../../aurotrone-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../max-tools.requester-yield.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
 import { startRequesterWaitTypingSafely } from "./subagent-registry-typing.js";
@@ -52,7 +52,7 @@ it.each([
   "other channel",
   "no typing",
 ] as const)("scopes detached typing through %s", async (scenario) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {
       session: { store: state.path("sessions.json") },
       agents: {
@@ -61,7 +61,7 @@ it.each([
           typingMode: scenario === "policy" ? "never" : "instant",
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     setRuntimeConfigSnapshot(cfg);
     vi.mocked(callGateway).mockResolvedValue({ status: "pending" });
     vi.mocked(bindGatewayLifecycleRequest).mockReturnValue(callGateway);
@@ -264,13 +264,13 @@ it.each([
 it.each(["adopted", "yielded", "spawned after rebind"] as const)(
   "starts requester wait typing when a %s worker owes the requester",
   async (trigger) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.path("sessions.json") },
         agents: {
           defaults: { typingIntervalSeconds: 1, typingMode: "instant" as "instant" | "never" },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       setRuntimeConfigSnapshot(cfg);
       vi.mocked(callGateway).mockResolvedValue({ status: "pending" });
       vi.mocked(bindGatewayLifecycleRequest).mockReturnValue(callGateway);

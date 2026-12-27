@@ -37,8 +37,8 @@ it.each(["drained", "retained", "failed"])(
   "closes the accounting lifetime only after late cleanup (%s)",
   async (outcome) => {
     const file = path.join(tempDirs.make("gateway-timeline-"), "timeline.jsonl");
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", file);
+    vi.stubEnv("MAX_DIAGNOSTICS", "timeline");
+    vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", file);
     const events = () => {
       flushDiagnosticsTimeline();
       return readFileSync(file, "utf8")

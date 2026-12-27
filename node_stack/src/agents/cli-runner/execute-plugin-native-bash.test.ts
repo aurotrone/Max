@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe("native Bash execution policy", () => {
-  it("rejects native Bash when Aurotrone owns shell execution", async () => {
+  it("rejects native Bash when Max owns shell execution", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const { context } = await createExecution({ nativeTools: ["Bash"] });
     context.hostOwnedTools = ["exec", "process"];
@@ -33,7 +33,7 @@ describe("native Bash execution policy", () => {
     });
     expect(decision).toEqual({
       behavior: "deny",
-      message: "Use Aurotrone exec; its native equivalent is unavailable.",
+      message: "Use Max exec; its native equivalent is unavailable.",
     });
     expect(runExit).toMatchObject({ reason: "exit", exitCode: 0 });
     expect(mockCallGatewayTool).not.toHaveBeenCalled();

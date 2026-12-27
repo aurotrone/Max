@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTestGatewayHttpServer } from "./http-server.test-support.js";
 import { createGatewayRequestContext } from "./server-request-context.js";
 import { makeContextParams } from "./server-request-context.test-support.js";
@@ -26,13 +26,13 @@ vi.mock("../agents/agent-tools.before-tool-call.js", () => ({
 }));
 
 // mock-isolation: Exercise the HTTP denylist with inert automation and Gateway tools.
-vi.mock("../agents/aurotrone-tools.js", () => {
+vi.mock("../agents/max-tools.js", () => {
   const tools = ["automations", "gateway"].map((name) => ({
     name,
     parameters: { type: "object", properties: { action: { type: "string" } } },
     execute: async () => ({ ok: true, via: name }),
   }));
-  return { createAurotroneToolsAsync: async () => tools };
+  return { createMaxToolsAsync: async () => tools };
 });
 
 const { handleToolsInvokeHttpRequest } = await import("./tools-invoke-http.js");
@@ -56,7 +56,7 @@ async function invoke(tool: string, scopes = "operator.write") {
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${TEST_GATEWAY_TOKEN}`,
-      "x-aurotrone-scopes": scopes,
+      "x-max-scopes": scopes,
     },
     body: JSON.stringify({ tool, action: "status", args: {}, sessionKey: "main" }),
   });
@@ -86,7 +86,7 @@ it.each([
   },
 ] as const)("HTTP tool denylist: $name", async ({ config, checks }) => {
   cfg = config;
-  await withAurotroneTestState({ label: "tools-invoke-cron-denylist" }, async () => {
+  await withMaxTestState({ label: "tools-invoke-cron-denylist" }, async () => {
     for (const [tool, status] of checks) {
       const scopes = tool === "cron" ? "operator.admin" : "operator.write";
       expect((await invoke(tool, scopes)).status).toBe(status);

@@ -1,7 +1,7 @@
 import type { AuthenticateResult, DMARCResult } from "mailauth";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { createImapState, type ImapCursor } from "./state.js";
 
@@ -9,7 +9,7 @@ export function createImapTestRuntime() {
   const namespaces = new Map<string, Map<string, unknown>>();
   let cursorChanged = createDeferred<void>();
   const dispatchHookAgentTurn = vi.fn<
-    AurotronePluginApi["runtime"]["hooks"]["dispatchHookAgentTurn"]
+    MaxPluginApi["runtime"]["hooks"]["dispatchHookAgentTurn"]
   >(async () => ({ ok: true, runId: "mail-run" }));
   const runtime = createPluginRuntimeMock({
     hooks: { dispatchHookAgentTurn },

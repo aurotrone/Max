@@ -11,7 +11,7 @@ import {
 
 describe("package content inventory contract", () => {
   it("advertises hashes, tolerates npm umask normalization, and detects changed bytes", async () => {
-    await withTestDir({ prefix: "aurotrone-content-inventory-" }, async (root) => {
+    await withTestDir({ prefix: "max-content-inventory-" }, async (root) => {
       await fs.mkdir(path.join(root, "dist"));
       const entry = path.join(root, "dist/index.js");
       await fs.writeFile(entry, "export {};\n", { mode: 0o755 });
@@ -34,11 +34,11 @@ describe("package content inventory contract", () => {
   });
 
   it("accepts filename-only artifacts without version exceptions but refuses a missing advertised hash file", async () => {
-    await withTestDir({ prefix: "aurotrone-content-capability-" }, async (root) => {
+    await withTestDir({ prefix: "max-content-capability-" }, async (root) => {
       await fs.mkdir(path.join(root, "dist"));
       await fs.writeFile(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.9.4" }),
+        JSON.stringify({ name: "max", version: "2026.9.4" }),
       );
       await fs.writeFile(path.join(root, "dist/index.js"), "export {};\n");
       const inventoryPath = path.join(root, "dist/postinstall-inventory.json");
@@ -56,7 +56,7 @@ describe("package content inventory contract", () => {
   it.each([{}, [{ path: "dist/../outside", sha256: "0".repeat(64), size: 0, mode: 0o600 }]])(
     "rejects malformed or unsafe metadata %j",
     async (contents) => {
-      await withTestDir({ prefix: "aurotrone-content-malformed-" }, async (root) => {
+      await withTestDir({ prefix: "max-content-malformed-" }, async (root) => {
         await fs.mkdir(path.join(root, "dist"));
         await fs.writeFile(path.join(root, "dist/postinstall-inventory.json"), "[]");
         await fs.writeFile(
@@ -71,7 +71,7 @@ describe("package content inventory contract", () => {
   );
 
   it("rejects redirected metadata without reading the outside payload", async () => {
-    await withTestDir({ prefix: "aurotrone-content-symlink-" }, async (root) => {
+    await withTestDir({ prefix: "max-content-symlink-" }, async (root) => {
       await fs.mkdir(path.join(root, "dist"));
       const outside = path.join(root, "outside.json");
       await fs.writeFile(outside, "[]");

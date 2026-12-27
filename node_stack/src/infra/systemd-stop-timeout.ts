@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { parseKeyValueOutput } from "../daemon/runtime-parse.js";
 import { execSystemctl, execSystemctlUser } from "../daemon/systemd-exec.js";
 import {
@@ -27,12 +27,12 @@ export async function readSystemdStopTimeout(
   const cgroupUnit = leafUnit?.endsWith(".service") ? leafUnit : undefined;
   if (
     !cgroupUnit &&
-    detectRespawnSupervisor(env, "linux", { includeLinuxAurotroneGatewayServiceMarker: true }) !==
+    detectRespawnSupervisor(env, "linux", { includeLinuxMaxGatewayServiceMarker: true }) !==
       "systemd"
   ) {
     return null;
   }
-  const unit = normalizeSystemdUnit(cgroupUnit ?? env.AUROTRONE_SYSTEMD_UNIT, env.AUROTRONE_PROFILE);
+  const unit = normalizeSystemdUnit(cgroupUnit ?? env.MAX_SYSTEMD_UNIT, env.MAX_PROFILE);
   const scope =
     cgroupUnit && servicePath
       ? /\/user@\d+\.service\//u.test(servicePath)

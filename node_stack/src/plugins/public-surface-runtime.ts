@@ -241,7 +241,7 @@ export function resolveRetainedDoctorPath(params: {
 }
 
 function resolveExplicitEnvBundledPluginsDir(env: NodeJS.ProcessEnv): string | undefined {
-  const envOverride = env.AUROTRONE_BUNDLED_PLUGINS_DIR?.trim();
+  const envOverride = env.MAX_BUNDLED_PLUGINS_DIR?.trim();
   if (!envOverride) {
     return undefined;
   }

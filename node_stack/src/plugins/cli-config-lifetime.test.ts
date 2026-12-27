@@ -6,7 +6,7 @@ import { readBestEffortConfigSnapshot } from "../config/config.js";
 import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createCliFixture,
@@ -44,7 +44,7 @@ describe("CLI config producer lifetime", () => {
   it.each(["empty", "missing", "missing-provider", "missing-direct-provider"] as const)(
     "owns discovery from the first %s config read through validated registration",
     async (kind) => {
-      const { root, configPath, env } = createCliFixture("AUROTRONE_HOME");
+      const { root, configPath, env } = createCliFixture("MAX_HOME");
       const bundledDir = path.join(root, "bundled");
       const actionPath = path.join(root, "action.txt");
       const descriptor =
@@ -78,7 +78,7 @@ describe("CLI config producer lifetime", () => {
           body: 'throw new Error("provider runtime must not load for config defaults");',
         });
         writeJson(path.join(owner.dir, "package.json"), { type: "module" });
-        writeJson(path.join(owner.dir, "aurotrone.plugin.json"), {
+        writeJson(path.join(owner.dir, "max.plugin.json"), {
           id: owner.id,
           providers: ["anthropic"],
           configSchema: { type: "object", properties: {} },
@@ -94,13 +94,13 @@ describe("CLI config producer lifetime", () => {
       await withEnvAsync(
         {
           ...env,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           ANTHROPIC_API_KEY: kind.includes("provider") ? "synthetic-token" : undefined,
           ANTHROPIC_OAUTH_TOKEN: undefined,
         },
         async () => {
-          const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
+          const discover = vi.spyOn(discovery, "discoverMaxPlugins");
           const session = createPluginCliLoadSession();
           const read = await session.readConfig(() =>
             readBestEffortConfigSnapshot({ observe: false, skipPluginValidation: true }),
@@ -147,7 +147,7 @@ describe("CLI config producer lifetime", () => {
     },
   );
   it("keeps skipped validation lazy but rejects an invalid plugin at the fresh registration read", async () => {
-    const { root, configPath, env } = createCliFixture("AUROTRONE_HOME");
+    const { root, configPath, env } = createCliFixture("MAX_HOME");
     const plugin = writePlugin({
       id: "invalid-cli",
       dir: path.join(root, "plugin"),
@@ -168,7 +168,7 @@ describe("CLI config producer lifetime", () => {
       meta: { migrations: { skillWorkshopPlugin: true } },
     });
     await withEnvAsync(env, async () => {
-      const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
+      const discover = vi.spyOn(discovery, "discoverMaxPlugins");
       const session = createPluginCliLoadSession();
       const read = await session.readConfig(() =>
         readBestEffortConfigSnapshot({ observe: false, skipPluginValidation: true }),
@@ -191,7 +191,7 @@ describe("CLI config producer lifetime", () => {
     });
   });
   it("publishes validated config before plugin CLI registration reads it", async () => {
-    const { root, configPath, env } = createCliFixture("AUROTRONE_HOME");
+    const { root, configPath, env } = createCliFixture("MAX_HOME");
     const id = "runtime-config-cli";
     const plugin = writePlugin({
       id,
@@ -223,8 +223,8 @@ function makeEnvironment() {
   const root = fs.realpathSync(makePluginLoaderTempDir());
   return {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
 }
 
@@ -235,12 +235,12 @@ it.each(["system-agent", "install-roots", "install-state"] as const)(
     const at = (...parts: string[]) => path.join(env.HOME, ...parts);
     const ids = ["alpha", "beta"];
     const entries = Object.fromEntries(ids.map((id) => [id, { workspace: at(id) }]));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries },
       plugins: { allow: ids },
     };
     for (const id of ids) {
-      const installPath = at(id, ".aurotrone", "extensions", id);
+      const installPath = at(id, ".max", "extensions", id);
       writePlugin({
         id,
         dir: installPath,
@@ -250,7 +250,7 @@ it.each(["system-agent", "install-roots", "install-state"] as const)(
     }
     if (kind === "install-state") {
       for (const id of ids) {
-        const installPath = at(id, ".aurotrone", "extensions", id);
+        const installPath = at(id, ".max", "extensions", id);
         await refreshPersistedInstalledPluginIndex({
           config: cfg,
           env,
@@ -279,7 +279,7 @@ it.each(["system-agent", "install-roots", "install-state"] as const)(
       } else {
         await withPluginInstallRoots(
           {
-            extensionsDir: at(kind === "install-state" ? "shared" : id, ".aurotrone", "extensions"),
+            extensionsDir: at(kind === "install-state" ? "shared" : id, ".max", "extensions"),
             gitDir: at("shared", "git"),
             npmDir: at("shared", "npm"),
             stateDir: at(id, "state"),

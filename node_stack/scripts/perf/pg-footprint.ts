@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { TranscriptEvent } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort, requestProbeStatus } from "../lib/gateway-bench-probes.ts";
 import {
@@ -64,17 +64,17 @@ function internalPath(raw: string | undefined, existing: boolean): string {
   return actual;
 }
 const root = internalPath(values.root, values.mode === "run");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const marker = path.join(root, "pg-footprint-fixture.json");
-const format = "aurotrone-pg-footprint-v1";
+const format = "max-pg-footprint-v1";
 const agents = Array.from({ length: 20 }, (_, i) => (i === 0 ? "main" : `synthetic-${i}`));
 const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   caseEnv: {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_PROFILE: "synthetic-pg-footprint",
-    AUROTRONE_LAUNCHD_LABEL: "dev.aurotrone.synthetic-pg-footprint",
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone-synthetic-pg-footprint",
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_PROFILE: "synthetic-pg-footprint",
+    MAX_LAUNCHD_LABEL: "dev.max.synthetic-pg-footprint",
+    MAX_SYSTEMD_UNIT: "max-synthetic-pg-footprint",
+    MAX_SKIP_CHANNELS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     LC_ALL: "en_US.UTF-8",
     TMPDIR: path.join(root, "tmp"),
@@ -87,7 +87,7 @@ if (values.mode === "seed") {
   for (const dir of ["home", "state", "tmp"]) {
     mkdirSync(path.join(root, dir));
   }
-  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
+  const entries: NonNullable<MaxConfig["agents"]>["entries"] = {};
   for (const agent of agents) {
     const workspace = path.join(root, `workspace-${agent}`);
     mkdirSync(workspace);
@@ -132,7 +132,7 @@ if (values.mode === "seed") {
       },
     },
     logging: { file: path.join(root, "gateway-file.log") },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   writeFileSync(configPath, JSON.stringify(config));
   process.env = env;
   const [
@@ -149,8 +149,8 @@ if (values.mode === "seed") {
     import("../../src/infra/database-engine/config.ts"),
     import("../../src/infra/database-engine/context.ts"),
     import("../../src/infra/database-engine/admission-scope.ts"),
-    import("../../src/state/aurotrone-agent-db.ts"),
-    import("../../src/state/aurotrone-state-db.ts"),
+    import("../../src/state/max-agent-db.ts"),
+    import("../../src/state/max-state-db.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-transcript-store.ts"),
   ]);
@@ -163,7 +163,7 @@ if (values.mode === "seed") {
   try {
     for (const agentId of agents) {
       admission.withEngineStoreAdmission(() =>
-        agentDb.runAurotroneAgentWriteTransaction(
+        agentDb.runMaxAgentWriteTransaction(
           (db) => {
             for (let i = 0; i < 40; i++) {
               const sessionId = `synthetic-${i}`;
@@ -206,8 +206,8 @@ if (values.mode === "seed") {
       );
     }
   } finally {
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
   }
   writeFileSync(
     marker,
@@ -316,7 +316,7 @@ if (values.mode === "seed") {
       const kind =
         event.pid === child.pid
           ? "gateway"
-          : /\/state\/aurotrone-agent-schema-inspection\.worker\.[cm]?[jt]s$/.test(script)
+          : /\/state\/max-agent-schema-inspection\.worker\.[cm]?[jt]s$/.test(script)
             ? "schema-inspection"
             : /\/process\/spawn-broker\/worker\.[cm]?[jt]s$/.test(script)
               ? "native-resource-broker"
@@ -522,7 +522,7 @@ if (values.mode === "seed") {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
       client: {
-        id: "aurotrone-control-ui",
+        id: "max-control-ui",
         version: "1.0.0",
         platform: process.platform,
         mode: "ui",

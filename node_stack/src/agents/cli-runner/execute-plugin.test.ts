@@ -1,4 +1,4 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { resolveReplyFailureSummary } from "../../auto-reply/reply/agent-runner-failure-reply.js";
@@ -58,7 +58,7 @@ function registerOwnerSession(context: PreparedCliRunContext, generation: string
   const capability = createCliLiveSessionCapability({
     context,
     argv: ["/bin/sh", "-p", "--permission-mode", "bypassPermissions"],
-    env: { PATH: "/bin:/usr/bin", AUROTRONE_TEST_MARKER: "host-owned" },
+    env: { PATH: "/bin:/usr/bin", MAX_TEST_MARKER: "host-owned" },
     beginCapture: () => {},
     abortSignal: new AbortController().signal,
   });
@@ -531,7 +531,7 @@ describe("plugin-owned CLI execution host boundary", () => {
     expect(cleanup).toHaveBeenCalledOnce();
   });
 
-  it("allows an available native tool without an Aurotrone exec approval", async () => {
+  it("allows an available native tool without an Max exec approval", async () => {
     const { context } = await createExecution({
       config: { tools: { exec: { security: "allowlist", ask: "off" } } },
       nativeTools: ["Read"],
@@ -613,7 +613,7 @@ describe("plugin-owned CLI execution host boundary", () => {
 
     await expect(
       runPlugin(context, async function* () {
-        yield { ...SUCCESS_RESULT, aurotrone_interim_result: true };
+        yield { ...SUCCESS_RESULT, max_interim_result: true };
       }),
     ).rejects.toThrow("without a terminal result");
   });

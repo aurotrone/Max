@@ -5,7 +5,7 @@
 - Core owns [claim, completion, retry and supersede](../../src/channels/AGENTS.md#durable-ingress). Keep transport and channel policy here.
 - Hold albums and forwards while matching members remain in the lane backlog. Size quiet windows for Telegram delivery.
 - Both transports wake `telegram-ingress-drain-factory.ts` after enqueue. No private claim loops. Advance polling offsets only after parent commit (`writeTelegramSpooledUpdate`). Webhooks return 200 only after spool success, otherwise non-200 for redelivery.
-- `telegram-ingress-spool.ts` and sequential-key own `update_id` mapping and chat/topic lanes. `resolveTelegramAdoptionStallTimeoutMs` maps `AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS` to `adoptionStallTimeoutMs` (default 5 min).
+- `telegram-ingress-spool.ts` and sequential-key own `update_id` mapping and chat/topic lanes. `resolveTelegramAdoptionStallTimeoutMs` maps `MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS` to `adoptionStallTimeoutMs` (default 5 min).
 - `telegram-ingress-non-retryable.ts` classifies missing harness and dispatch-dedupe rollback. `telegram-ingress-supersede.ts` permits authorized abort text, `/new` or `/reset` to supersede pending input before adoption only. Queue other commands. Entities alone never cancel. Keep `room_event` in-lane so later user turns can supersede it before adoption.
 - Write SQLite per entry. Rewriting the entire sent-message cache on send or read stalls the event loop and can look like a polling failure.
 - getUpdates retries 5xx and 429 locally honoring `parameters.retry_after`. Treat 401/404 as fatal. Pass 409 to parent webhook recovery. Read `error_code`, tolerating non-JSON failures.

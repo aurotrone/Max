@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { ignoreMissingPath as ignoreMissingUpdateCandidateFile } from "./errno.js";
 import { root as openRoot } from "./fs-safe.js";
@@ -143,7 +143,7 @@ async function prepareUpdateCandidatePluginTreesWithHashing(
     ? { root: retainedHostRoot, moduleOnlyRoots: new Set<string>() }
     : undefined;
   const isOwnedHostEdge = (file: string) =>
-    path.basename(file) === "aurotrone" && moduleOwners.has(path.dirname(file));
+    path.basename(file) === "max" && moduleOwners.has(path.dirname(file));
   const lookupRoots = (values: Iterable<string>) =>
     createRuntimePathLookup(Array.from(values, (root) => [root, root] as const));
   let rootLookup: ReturnType<typeof lookupRoots> | undefined;
@@ -389,7 +389,7 @@ async function prepareUpdateCandidatePluginTreesWithHashing(
   async function refreshHostEdges(): Promise<void> {
     const discovered: Array<{ source: string; real?: string }> = [];
     for (const owner of moduleOwners) {
-      const source = path.join(owner, "aurotrone");
+      const source = path.join(owner, "max");
       const exists = await fs.lstat(source).catch((error: unknown) => {
         if (hasNodeErrorCode(error, "ENOTDIR")) {
           return undefined;
@@ -494,7 +494,7 @@ async function prepareUpdateCandidatePluginTreesWithHashing(
       if (excludesInferredRoot(owner)) {
         throw Object.assign(
           new Error(
-            `Cannot privately copy host-owned plugin link ${file} -> ${real}; this dependency reaches Aurotrone-owned files. Repair the link before retrying the update.`,
+            `Cannot privately copy host-owned plugin link ${file} -> ${real}; this dependency reaches Max-owned files. Repair the link before retrying the update.`,
           ),
           { code: "host-owned-plugin-link" },
         );

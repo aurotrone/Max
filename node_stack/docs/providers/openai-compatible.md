@@ -18,7 +18,7 @@ model) and its quirks. To add an endpoint that has no plugin, see
 Official external providers ship as npm packages:
 
 ```bash
-aurotrone plugins install @aurotrone/<provider>-provider
+max plugins install @max/<provider>-provider
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes
@@ -31,13 +31,13 @@ Bundled providers skip this step.
 Use the onboarding auth choice from the provider page:
 
 ```bash
-aurotrone onboard --auth-choice <provider>-api-key
+max onboard --auth-choice <provider>-api-key
 ```
 
 For scripted or CI installs, pass the key directly:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice <provider>-api-key \
   --<provider>-api-key "$PROVIDER_API_KEY"
@@ -56,7 +56,7 @@ export PROVIDER_API_KEY="<your-api-key>" # pragma: allowlist secret
 <Warning>
 If the Gateway runs as a managed service (launchd, systemd, Docker), the key
 must be visible to that process. A key exported only in an interactive shell
-does not reach the service. Put it in `~/.aurotrone/.env` or load it through
+does not reach the service. Put it in `~/.max/.env` or load it through
 `env.shellEnv`, then restart the Gateway. See
 [Environment variables](/help/environment).
 </Warning>
@@ -85,11 +85,11 @@ you add an explicit model entry (see below).
 Check what your installed version knows and whether auth resolves:
 
 ```bash
-aurotrone models list --provider <provider>
-aurotrone models status --json
+max models list --provider <provider>
+max models status --json
 ```
 
-When the key is unresolved, `aurotrone models status --json` reports the
+When the key is unresolved, `max models status --json` reports the
 credential under `auth.unusableProfiles`.
 
 ## Override the base URL or model metadata
@@ -138,7 +138,7 @@ For every provider field and the merge rules, see
 - `401` or `403`: confirm the provider env var is visible to the Gateway
   process, or run onboarding again to store the key in the auth profile.
 - Unknown model: use the exact case-sensitive id after the `<provider>/`
-  prefix, as shown by `aurotrone models list --provider <provider>`.
+  prefix, as shown by `max models list --provider <provider>`.
 - Tool calls returned as text: choose a model that the provider documents for
   native function calling.
 - Intermittent provider errors: try a different model route, or configure the

@@ -1,5 +1,5 @@
 ---
-summary: "Provider, storage, worker, and embedding registration on AurotronePluginApi"
+summary: "Provider, storage, worker, and embedding registration on MaxPluginApi"
 title: "Plugin SDK capability registration"
 sidebarTitle: "Capability registration"
 read_when:
@@ -9,7 +9,7 @@ read_when:
   - You are implementing a storage location transport
 ---
 
-The capability registrars on `AurotronePluginApi`, and the runtime contracts a
+The capability registrars on `MaxPluginApi`, and the runtime contracts a
 worker, storage, or embedding provider must satisfy. Part of the
 [Plugin SDK overview](/plugins/sdk-overview).
 
@@ -37,7 +37,7 @@ worker, storage, or embedding provider must satisfy. Part of the
 | `api.registerWebFetchProvider(...)`              | Web fetch / scrape provider                                                       |
 | `api.registerWebSearchProvider(...)`             | Web search                                                                        |
 
-`aurotrone/plugin-sdk/speech-provider` exports `buildGradiumSpeechRequestBody`,
+`max/plugin-sdk/speech-provider` exports `buildGradiumSpeechRequestBody`,
 `DEFAULT_GRADIUM_VOICE_ID`, and `resolveGradiumSpeechPlaybackFormat` for native
 unary Gradium speech. The payload keeps `only_audio: true`, the native voice and
 output format, and padding settings. Voice notes use Opus.
@@ -47,12 +47,12 @@ Model-specific generation limits:
 | Field or helper                                                               | Effect                                                                                                                                                         |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Music `durationConstraintsByModel`                                            | `false` rejects an explicit duration. `{ minSeconds, maxSeconds, integer? }` requires a value within inclusive bounds. Models without an entry are normalized. |
-| `validateMusicGenerationDuration` from `aurotrone/plugin-sdk/music-generation` | Enforces the same constraint for direct calls before network I/O. Returns whether the model has an exact constraint.                                           |
+| `validateMusicGenerationDuration` from `max/plugin-sdk/music-generation` | Enforces the same constraint for direct calls before network I/O. Returns whether the model has an exact constraint.                                           |
 | Image `supportsGeometryByModel[model]: false`                                 | Rejects explicit size, aspect-ratio, and resolution overrides, and omits inferred resolution.                                                                  |
 
 Transcript source providers that share an account namespace with an inbound
 channel declare an `accountOwnership` descriptor with that channel id and a
-shared account resolver. Aurotrone then uses the trusted inbound account for
+shared account resolver. Max then uses the trusted inbound account for
 same-channel capture instead of a model-selected account id. The resolver picks
 an omitted account, validates an already-bound one without redirecting it, and
 returns a typed error when no unique capable account exists. Configured
@@ -62,7 +62,7 @@ use provider aliases in the descriptor.
 ### Storage providers
 
 Import `StorageProvider`, `StorageProviderOpenParams`, `StorageBackend`, and
-`StorageObjectInfo` from `aurotrone/plugin-sdk/plugin-entry`. Register with
+`StorageObjectInfo` from `max/plugin-sdk/plugin-entry`. Register with
 `api.registerStorageProvider(provider)` and declare its `id` in
 `contracts.storageProviders`. Undeclared IDs, duplicate IDs, and the core-owned
 `filesystem` ID are rejected. A configured `storage.locations.<name>.provider`
@@ -105,7 +105,7 @@ location markers, or expose credentials in `displayTarget` or errors. See
 A deployment can select a repository policy with `gateway.repositoryIntegration`.
 The plugin declares `contracts.repositoryIntegrations: ["repository"]` and calls
 `api.registerRepositoryIntegration(...)` with the version 1
-`RepositoryIntegration` contract from `aurotrone/plugin-sdk/plugin-entry`.
+`RepositoryIntegration` contract from `max/plugin-sdk/plugin-entry`.
 Registration alone does not select it. If the selected owner is missing,
 disabled, unloaded, or disposed, admission is blocked with no fallback.
 
@@ -140,7 +140,7 @@ and immediately before effects, and settle owned commands before rejecting.
 | `inspect({ leaseId, profile, signal })`                                                                             | Return `active`, `dormant`, `destroyed`, or `unknown`. Throw on transient or indeterminate failures; return `unknown` only for authoritative absence.                                                                                                                                                                             |
 | `renew(leaseId)`                                                                                                    | Optional, for renewable leases.                                                                                                                                                                                                                                                                                                   |
 | `maintain({ profiles, signal, assertCurrent })`                                                                     | Optional bounded cleanup that runs periodically even with no active leases. Must not allocate running capacity or count as user demand. The plugin's service must also cancel and drain it on replacement.                                                                                                                        |
-| `resumeNode({ leaseId, profile, deviceId, nodeBootstrapSha256, aurotroneVersion, platform, signal, assertCurrent })` | Optional same-machine process recovery for a dedicated lease. `platform` is the saved target. Verify the retained runtime and device, and restart only when the matching process is absent. Never allocate, reinstall, pair, run setup, change workspace files, or replay input. Failure keeps the lease and workspace for retry. |
+| `resumeNode({ leaseId, profile, deviceId, nodeBootstrapSha256, maxVersion, platform, signal, assertCurrent })` | Optional same-machine process recovery for a dedicated lease. `platform` is the saved target. Verify the retained runtime and device, and restart only when the matching process is absent. Never allocate, reinstall, pair, run setup, change workspace files, or replay input. Failure keeps the lease and workspace for retry. |
 | `resolveProvisionTimeoutMs(profile, options?)`                                                                      | Optional budget when provisioning can exceed the five-minute default. Include acquisition, setup, and cleanup.                                                                                                                                                                                                                    |
 | `resolveDestroyTimeoutMs(profile)`                                                                                  | Optional teardown budget, including snapshot capture. An explicit service timeout override wins.                                                                                                                                                                                                                                  |
 | `resolveDisplayId(profile)`                                                                                         | Optional, synchronous. Nonsecret backend display ID such as `aws`: 1–64 lowercase ASCII letters, digits, or hyphens, starting with a letter. No commands, credentials, or network calls. Shown as `providerDisplayId` in `environments.list`.                                                                                     |
@@ -201,10 +201,10 @@ still waits for confirmation.
 3. Finish any snapshot capture. Beginning enrollment, cancellation, or closure
    revokes both preparation grants.
 4. Call `options.beginNodeEnrollment()`. The `WorkerNodeEnrollment` has
-   `displayName`, `aurotroneVersion`, optional `signal`, `waitForDeviceId()`, and
+   `displayName`, `maxVersion`, optional `signal`, `waitForDeviceId()`, and
    either `mode: "connect"` with `setupCode` and `setupId`, or `mode: "resume"`
    with `deviceId`. Its `nodeBootstrap` has `url`, secret bearer `token`,
-   `sha256`, `bytes`, `aurotroneVersion`, `enabledPluginIds`, and optional
+   `sha256`, `bytes`, `maxVersion`, `enabledPluginIds`, and optional
    `tlsFingerprint`.
 5. Install that exact archive with target-platform dependencies and enable the
    listed plugins in the node's isolated state. Do not substitute a registry
@@ -279,7 +279,7 @@ to a live lease:
 
 The optional retained lifecycle uses the `WorkerRetentionPolicy`,
 `WorkerRetentionOperation`, and `WorkerRetentionObservation` types from
-`aurotrone/plugin-sdk/plugin-entry`. Provision, inspect, and destroy inputs carry
+`max/plugin-sdk/plugin-entry`. Provision, inspect, and destroy inputs carry
 `retention?: WorkerRetentionPolicy`: version `1`, an immutable `ownerBinding`, and
 finite positive `computeWindowSeconds`. Keep the policy unchanged on every replay.
 Retention requires the original `WorkerResourceReceipt` and cannot adopt a
@@ -315,7 +315,7 @@ observe readiness through `onReadinessWait`, and release the lease when the
 request settles.
 
 Type `batchEmbed(...)` with `EmbeddingProviderBatchRuntime` from
-`aurotrone/plugin-sdk/embedding-provider-runtime-contract`. Batches are per file
+`max/plugin-sdk/embedding-provider-runtime-contract`. Batches are per file
 unless the runtime sets `sourceWideBatchEmbed: true`, which lets the host combine
 chunks from several files and sources. Return one embedding per input chunk in
 `batch.chunks` order, or omit the flag if you cannot preserve order. Adapters that
@@ -323,7 +323,7 @@ upload JSONL must split jobs before both their upload-size and request-count cap
 
 ## Versioned decision data
 
-`aurotrone/plugin-sdk/decisions` provides V2 data types plus pure validation and
+`max/plugin-sdk/decisions` provides V2 data types plus pure validation and
 conversion helpers for adapters and saved fixtures. They run no provider, HTTP,
 auth, or accounting, and a validated result is never permission to act. The V1
 `api.runtime.decisions.evaluate` contract remains available.
@@ -390,7 +390,7 @@ credentials, capacity, deadlines, circuit state, and usage recording. Keep codec
 free of credentials, routing, I/O, and accounting.
 
 For HTTP adapters, use `createProviderCredentialMatcher` from
-`aurotrone/plugin-sdk/provider-http` with the complete request metadata to detect
+`max/plugin-sdk/provider-http` with the complete request metadata to detect
 reflected credentials; result validation cannot. Await response and transport
 release before settling.
 
@@ -403,7 +403,7 @@ configuration, and rubric examples. This section defines the SDK contract.
 registers an optional decision provider. Declare the ID in
 `contracts.decisionProviders`; duplicates are rejected. Registration and optional
 `isReady()` must be local, synchronous, and network-free. Import types from
-`aurotrone/plugin-sdk/decisions`.
+`max/plugin-sdk/decisions`.
 
 Consumers call `api.runtime.decisions.evaluate(batch, { agentId?, purpose, priority?, rubricVersion, timeoutMs, signal, assertCurrent? })`.
 Pass `assertCurrent` when the batch carries data under a revocable grant: the host
@@ -503,7 +503,7 @@ future automatic evaluations, not work already dispatched.
 
 Declare credentials with `configContracts.secretInputs` and SecretRefs.
 `getPreparedPluginSecretInput(pluginId, path)` from
-`aurotrone/plugin-sdk/secret-input-runtime` reads only a prepared snapshot; it never
+`max/plugin-sdk/secret-input-runtime` reads only a prepared snapshot; it never
 resolves a cold reference or reads ambient environment credentials. Call it only
 from an active invocation, treat a missing value as unavailable, and never keep a
 value across reload. Refresh with `secrets.reload`.

@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginManifestRecord } from "../../plugins/manifest-registry.js";
 import type { resolvePluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
-import { readTableColumns } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { readTableColumns } from "../../state/max-state-db-schema-helpers.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../kysely-sync.js";
 import { assertSqliteIntegrity } from "../sqlite-integrity.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../sqlite-schema-facts.js";
@@ -25,7 +25,7 @@ export type DatabasePortProvider = {
   minimumPostgresVersion: number;
   requiresPluginOwner?: true;
   resolveRoots(context: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     stateDir: string;
     env: NodeJS.ProcessEnv;
     plugins: Pick<ReturnType<typeof resolvePluginMetadataSnapshot>, "plugins">;

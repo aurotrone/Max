@@ -1,6 +1,6 @@
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { createRequireRecord, createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/core";
+import type { Model } from "max/plugin-sdk/llm";
+import { createRequireRecord, createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
@@ -329,8 +329,8 @@ it("buildProviderStreamFamilyHooks: covers the stream family matrix", async () =
   expect(openai.reasoning).toEqual({ effort: "max", summary: "auto" });
   expect(openai.service_tier).toBe("flex");
   expect(capturedHeaders).toEqual({
-    "User-Agent": "aurotrone/" + VERSION,
-    originator: "aurotrone",
+    "User-Agent": "max/" + VERSION,
+    originator: "max",
     version: VERSION.split(/[-+]/u, 1)[0],
   });
 

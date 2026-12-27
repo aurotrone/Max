@@ -2,16 +2,16 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { z } from "zod";
 import { loseFirstCronMutationReply } from "../../../test/helpers/cron/runtime-mutation.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { executeMaxStateWorker } from "../../state/max-state-worker-store.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { CRON_QUEUED_JOB_RESCHEDULED } from "../execution-error-constants.js";
 import {
@@ -38,13 +38,13 @@ import type { CronQueuedRun } from "./run-queue.types.js";
 import type { CronRunReceiptHandle } from "./run-receipt.types.js";
 
 const now = 1_800_000_000_000;
-let fixture: AurotroneTestState;
-let context: AurotroneStateWorkerContext;
+let fixture: MaxTestState;
+let context: MaxStateWorkerContext;
 
 beforeAll(async () => {
-  fixture = await createAurotroneTestState({ label: "plugin-command-budgets" });
-  context = captureAurotroneStateWorkerContext();
-  await executeAurotroneStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
+  fixture = await createMaxTestState({ label: "plugin-command-budgets" });
+  context = captureMaxStateWorkerContext();
+  await executeMaxStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
 });
 afterAll(async () => {
   await fixture?.cleanup();
@@ -65,7 +65,7 @@ const commandJob = (id: string, overrides: Partial<CronStoredJob> = {}): CronSto
 const store = (label: string, jobs: CronStoredJob[]) =>
   queueStore(fixture.statePath("cron", label + ".json"), jobs, now, () => context);
 const mutate = (storeKey: string, jobMutation: CronJobMutation, nowMs = now + 1) =>
-  executeAurotroneStateWorker(context, {
+  executeMaxStateWorker(context, {
     type: "cron.mutateJobs",
     input: { storeKey, jobMutation, snapshot: { nowMs } },
   });
@@ -119,14 +119,14 @@ function restartable(id: string, runs = 0) {
   });
 }
 async function withStateDatabase<T>(
-  read: (db: ReturnType<typeof openAurotroneStateDatabase>["db"]) => T,
+  read: (db: ReturnType<typeof openMaxStateDatabase>["db"]) => T,
 ) {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   try {
-    return read(openAurotroneStateDatabase().db);
+    return read(openMaxStateDatabase().db);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
-    context = captureAurotroneStateWorkerContext();
+    await closeMaxStateDatabaseAsync();
+    context = captureMaxStateWorkerContext();
   }
 }
 
@@ -142,7 +142,7 @@ it("charges only an activated launch, retires on the final charge, and never ref
   expect((await queue.drain()).launches.map(({ job }) => job.id)).toEqual([blocker.id]);
   expect((await queue.read()).jobs[1]?.state.pluginCommandRuns).toBe(0);
   await queue.cancel([requests[0]!.receiptId], "superseded");
-  const preparing = await executeAurotroneStateWorker(context, {
+  const preparing = await executeMaxStateWorker(context, {
     type: "cron.drainQueue",
     input: {
       storeKey: queue.storeKey,
@@ -312,7 +312,7 @@ it.each([
   const first = await queue.drain([], 1, false, [host]);
   expect(first.launches).toHaveLength(1);
   if (started) {
-    await executeAurotroneStateWorker(context, {
+    await executeMaxStateWorker(context, {
       type: "cron.markDeliveryStarted",
       input: { storeKey: queue.storeKey, handle: first.launches[0]!.runReceipt, snapshot: {} },
     });
@@ -684,7 +684,7 @@ it("keeps the first execution link across binding retries without changing the r
   expect(activated.launches).toHaveLength(1);
   const receipt = activated.launches[0]!.runReceipt;
   const bind = (contextId: string, executionId: string) =>
-    executeAurotroneStateWorker(context, {
+    executeMaxStateWorker(context, {
       type: "cron.bindReceiptExecution",
       input: { receiptId: receipt.receiptId, binding: { contextId, executionId } },
     });
@@ -859,7 +859,7 @@ it.each(["request", "cancellation"] as const)(
     } finally {
       await reply.close();
     }
-    context = captureAurotroneStateWorkerContext();
+    context = captureMaxStateWorkerContext();
     if (phase === "request") {
       expect((await queue.read()).jobs[0]?.state.queuedAtMs).toBe(now);
       const resumed = await queue.drain();

@@ -1,4 +1,4 @@
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
 import { listen } from "../../lib/reactive/listener.ts";
 
 export type SessionSnapshotInvalidationReason = "cache-eviction";
@@ -40,7 +40,7 @@ export function sidebarSnapshotDeletedSessionKey(
     : undefined;
 }
 
-const SNAPSHOT_INVALIDATION_STORAGE_KEY = "aurotrone.control.chatSnapshots.invalidate.v1";
+const SNAPSHOT_INVALIDATION_STORAGE_KEY = "max.control.chatSnapshots.invalidate.v1";
 const invalidationListeners = new Set<SnapshotInvalidationListener>();
 export let snapshotStoreGeneration = 0;
 

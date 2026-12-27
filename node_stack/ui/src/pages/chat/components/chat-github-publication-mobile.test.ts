@@ -104,7 +104,7 @@ describe("mobile publication review", () => {
       });
       locked();
       text([
-        "Aurotrone can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
+        "Max can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
       ]);
       expect(query('[aria-haspopup="menu"]')).toBeNull();
       expect(onPublish).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "./session-accessor.js";
@@ -20,10 +20,10 @@ type SuggestionOverrides = Omit<SuggestionInput, "authorId" | "text"> &
   Partial<Pick<SuggestionInput, "authorId" | "text">>;
 
 afterAll(clearRuntimeConfigSnapshot);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-suggestions-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-suggestions-");
 
 async function createSession() {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: sessionDirs.make() };
+  const env = { ...process.env, MAX_STATE_DIR: sessionDirs.make() };
   const scope = { agentId: "main", env, sessionKey: "agent:main:main" };
   await upsertSessionEntryCore(scope, { sessionId: "session-a", updatedAt: 1 });
   const identity = (id: string) => ({ id, expectedSessionId: "session-a" });
@@ -79,7 +79,7 @@ describe("session suggestion store", () => {
       (
         await listSessionSuggestions({
           sessionKey: "main",
-          storePath: openAurotroneAgentDatabase(scope).path,
+          storePath: openMaxAgentDatabase(scope).path,
           env: scope.env,
         })
       ).map((item) => item.id),
@@ -95,7 +95,7 @@ describe("session suggestion store", () => {
   it("does not recreate a missing canonical suggestions table", async () => {
     setRuntimeConfigSnapshot({ session: { maintenance: { mode: "warn" } } });
     const { scope, list } = await createSession();
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     database.db.exec("DROP TABLE session_suggestions;");
 
     await expect(list()).rejects.toThrow(
@@ -141,7 +141,7 @@ describe("session suggestion store", () => {
 
   it("skips suggestion identity checks only when the expected instance is omitted", async () => {
     const { scope } = await createSession();
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     database.db
       .prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
       .run("{", scope.sessionKey);

@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import type { GatewayService } from "../daemon/service.js";
 import { createMockGatewayService, mockSystemAccountHome } from "../daemon/service.test-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { useDoctorMaintenanceRuntimeDirectory } from "./doctor-maintenance.test-support.js";
 import { repairAuthProfileMigration } from "./doctor/auth-profile-repair.js";
@@ -40,18 +40,18 @@ it.each([
     if (platform) {
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
     }
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         env: {
-          AUROTRONE_PROFILE: undefined,
-          AUROTRONE_SUPERVISOR_MODE: undefined,
-          AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-          AUROTRONE_UPDATE_RUN_ID: undefined,
+          MAX_PROFILE: undefined,
+          MAX_SUPERVISOR_MODE: undefined,
+          MAX_SERVICE_REPAIR_POLICY: undefined,
+          MAX_UPDATE_IN_PROGRESS: undefined,
+          MAX_UPDATE_RUN_ID: undefined,
         },
       },
       async (state) => {
-        state.envVars.AUROTRONE_HOME = undefined;
+        state.envVars.MAX_HOME = undefined;
         state.applyEnv();
         const { home } = state;
         const agentDir = state.agentDir();
@@ -62,12 +62,12 @@ it.each([
         let serviceRoot = process.cwd();
         if (appOwned) {
           serviceRoot = tempDirs.make("doctor-app-owned-runtime-");
-          fs.writeFileSync(path.join(serviceRoot, "package.json"), '{"name":"aurotrone"}');
+          fs.writeFileSync(path.join(serviceRoot, "package.json"), '{"name":"max"}');
           fs.writeFileSync(
-            path.join(serviceRoot, "aurotrone-install-owner.json"),
-            '{"schemaVersion":1,"owner":"macos-app","displayName":"Aurotrone.app","updateHint":"Update Aurotrone.app to update this Gateway."}',
+            path.join(serviceRoot, "max-install-owner.json"),
+            '{"schemaVersion":1,"owner":"macos-app","displayName":"Max.app","updateHint":"Update Max.app to update this Gateway."}',
           );
-          fs.writeFileSync(path.join(serviceRoot, "aurotrone.mjs"), "");
+          fs.writeFileSync(path.join(serviceRoot, "max.mjs"), "");
         }
         mocks.service = createMockGatewayService({
           isLoaded: vi.fn(async () => !appOwned || running),
@@ -76,8 +76,8 @@ it.each([
             ...(appOwned ? { systemd: { managerUid: process.getuid?.() ?? 501 } } : {}),
           })),
           readCommand: vi.fn(async () => ({
-            programArguments: [process.execPath, path.join(serviceRoot, "aurotrone.mjs"), "gateway"],
-            environment: { HOME: home, AUROTRONE_HOME: home },
+            programArguments: [process.execPath, path.join(serviceRoot, "max.mjs"), "gateway"],
+            environment: { HOME: home, MAX_HOME: home },
           })),
         });
         const pending = beginDoctorMaintenance({
@@ -86,7 +86,7 @@ it.each([
           runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
         });
         if (running) {
-          await expect(pending).rejects.toThrow("Managed by Aurotrone.app");
+          await expect(pending).rejects.toThrow("Managed by Max.app");
           expect(fs.readFileSync(sourcePath, "utf8")).toBe(source);
           assertServiceUnchanged();
           return;

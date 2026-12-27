@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 import { buildQaDockerHarnessImage, writeQaDockerHarnessFiles } from "./docker-harness.js";
@@ -57,18 +57,18 @@ describe("qa docker harness", () => {
     });
 
     expect(services["qa-mock-openai"]?.environment).toMatchObject({
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-      AUROTRONE_PROFILE: "",
+      MAX_ENABLE_PRIVATE_QA_CLI: "1",
+      MAX_PROFILE: "",
     });
-    expect(services["qa-mock-openai"]?.environment).not.toHaveProperty("AUROTRONE_CONFIG_PATH");
+    expect(services["qa-mock-openai"]?.environment).not.toHaveProperty("MAX_CONFIG_PATH");
     expect(services["qa-mock-openai"]?.volumes).toBeUndefined();
     expect(services["qa-lab"]?.environment).toMatchObject({
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-      AUROTRONE_CONFIG_PATH: "/opt/aurotrone-scaffold/aurotrone.json",
-      AUROTRONE_STATE_DIR: "/tmp/aurotrone/state",
+      MAX_ENABLE_PRIVATE_QA_CLI: "1",
+      MAX_CONFIG_PATH: "/opt/max-scaffold/max.json",
+      MAX_STATE_DIR: "/tmp/max/state",
     });
-    expect(services["qa-lab"]?.volumes).toContain("./state:/opt/aurotrone-scaffold:ro");
-    const healthcheck = services["aurotrone-qa-gateway"]?.healthcheck?.test;
+    expect(services["qa-lab"]?.volumes).toContain("./state:/opt/max-scaffold:ro");
+    const healthcheck = services["max-qa-gateway"]?.healthcheck?.test;
     expect(healthcheck?.slice(0, 3)).toEqual(["CMD", "node", "-e"]);
     const healthcheckScript = healthcheck?.[3];
     if (!healthcheckScript) {
@@ -105,11 +105,11 @@ describe("qa docker harness", () => {
           : ["body-cancelled", outcome === "ok" ? "status:0" : "status:1"],
       );
     }
-    expect(compose).toContain("--control-ui-proxy-target http://aurotrone-qa-gateway:18789/");
+    expect(compose).toContain("--control-ui-proxy-target http://max-qa-gateway:18789/");
     expect(compose).not.toContain("--control-ui-token");
     expect(compose).not.toContain("qa-token");
     contains(compose, [
-      "image: aurotrone:qa-local-prebaked",
+      "image: max:qa-local-prebaked",
 
       '      - "127.0.0.1:18889:18789"',
       '      - "127.0.0.1:43124:43123"',
@@ -117,22 +117,22 @@ describe("qa docker harness", () => {
       "      - -lc",
 
       "--send-kickoff-on-start",
-      "--ui-dist-dir /opt/aurotrone-qa-lab-ui",
-      "cp -R /opt/aurotrone-scaffold/seed-workspace/. /tmp/aurotrone/workspace/ && rm -rf /tmp/aurotrone/workspace/repo && ln -s /opt/aurotrone-repo /tmp/aurotrone/workspace/repo",
-      "AUROTRONE_CONFIG_PATH: /tmp/aurotrone/aurotrone.json",
-      "AUROTRONE_STATE_DIR: /tmp/aurotrone/state",
-      'AUROTRONE_NO_RESPAWN: "1"',
+      "--ui-dist-dir /opt/max-qa-lab-ui",
+      "cp -R /opt/max-scaffold/seed-workspace/. /tmp/max/workspace/ && rm -rf /tmp/max/workspace/repo && ln -s /opt/max-repo /tmp/max/workspace/repo",
+      "MAX_CONFIG_PATH: /tmp/max/Max.json",
+      "MAX_STATE_DIR: /tmp/max/state",
+      'MAX_NO_RESPAWN: "1"',
     ]);
 
     const envExample = await read(".env.example");
     contains(envExample, [
-      "AUROTRONE_GATEWAY_TOKEN=qa-token",
+      "MAX_GATEWAY_TOKEN=qa-token",
       "QA_BUS_BASE_URL=http://qa-lab:43123",
       "QA_PROVIDER_BASE_URL=http://host.docker.internal:45123/v1",
       "QA_LAB_URL=http://127.0.0.1:43124",
     ]);
 
-    const configText = await read("state/aurotrone.json");
+    const configText = await read("state/max.json");
     const config = JSON.parse(configText) as {
       plugins?: {
         allow?: string[];
@@ -145,7 +145,7 @@ describe("qa docker harness", () => {
       '"openAuroToolsMcpBridge": true',
       "/app/dist/control-ui",
       "C-3PO QA",
-      '"/tmp/aurotrone/workspace"',
+      '"/tmp/max/workspace"',
     ]);
     expect(config.plugins?.allow).toContain("qa-lab");
     expect(config.plugins?.entries?.["qa-lab"]?.enabled).toBe(true);
@@ -168,28 +168,28 @@ describe("qa docker harness", () => {
       return { stdout: "", stderr: "" };
     });
     const result = await buildQaDockerHarnessImage({
-      repoRoot: "/repo/aurotrone",
-      imageName: "aurotrone:qa-local-prebaked",
+      repoRoot: "/repo/max",
+      imageName: "max:qa-local-prebaked",
     });
 
-    expect(result.imageName).toBe("aurotrone:qa-local-prebaked");
+    expect(result.imageName).toBe("max:qa-local-prebaked");
     expect(calls).toEqual([
-      "docker build -t aurotrone:qa-local-prebaked --build-arg AUROTRONE_EXTENSIONS=acpx qa-channel qa-lab -f Dockerfile . @/repo/aurotrone",
+      "docker build -t max:qa-local-prebaked --build-arg MAX_EXTENSIONS=acpx qa-channel qa-lab -f Dockerfile . @/repo/max",
     ]);
   });
 
   it("quotes generated compose paths so shell-sensitive repo paths survive YAML parsing", async () => {
     const { compose, services } = await scaffold({ usePrebuiltImage: false });
-    expect(compose).toContain('AUROTRONE_EXTENSIONS: "acpx qa-channel qa-lab"');
+    expect(compose).toContain('MAX_EXTENSIONS: "acpx qa-channel qa-lab"');
     expect(services["qa-mock-openai"]?.build?.context).toBe("../repo #hash");
     expect(services["qa-lab"]?.volumes).toContain(
-      "../repo #hash/extensions/qa-lab/web/dist:/opt/aurotrone-qa-lab-ui:ro",
+      "../repo #hash/extensions/qa-lab/web/dist:/opt/max-qa-lab-ui:ro",
     );
     expect(services["qa-lab"]?.volumes).toContain(
       "../repo #hash/taxonomy.yaml:/app/taxonomy.yaml:ro",
     );
-    expect(services["aurotrone-qa-gateway"]?.volumes).toContain(
-      "../repo #hash:/opt/aurotrone-repo:ro",
+    expect(services["max-qa-gateway"]?.volumes).toContain(
+      "../repo #hash:/opt/max-repo:ro",
     );
   });
 });

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { WebSocket, type RawData } from "ws";
 import {
   QA_EVIDENCE_FILENAME,
@@ -19,7 +19,7 @@ import {
   MIN_CLIENT_PROTOCOL_VERSION,
   PROTOCOL_VERSION,
 } from "../../../../packages/gateway-protocol/src/version.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -343,10 +343,10 @@ function inspectGeneration(receiver: LocalReceiver, target: GenerationTarget): G
     ...new Set(
       receiver.capturedMetrics
         .map((metric) => metric.name)
-        .filter((name) => name.startsWith("aurotrone.")),
+        .filter((name) => name.startsWith("max.")),
     ),
   ].toSorted();
-  const requiredSpanNames = ["aurotrone.model.call", "aurotrone.run"].filter((name) =>
+  const requiredSpanNames = ["max.model.call", "max.run"].filter((name) =>
     spanNames.includes(name),
   );
   const logCorrelationValid = logs.some(
@@ -399,7 +399,7 @@ async function waitForGeneration(
   });
 }
 
-function withOtelEndpoint(config: AurotroneConfig, endpoint: string): AurotroneConfig {
+function withOtelEndpoint(config: MaxConfig, endpoint: string): MaxConfig {
   return {
     ...config,
     gateway: {
@@ -435,7 +435,7 @@ function withOtelEndpoint(config: AurotroneConfig, endpoint: string): AurotroneC
 }
 
 async function updateWatchedEndpoint(configPath: string, endpoint: string): Promise<void> {
-  const parsed = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+  const parsed = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
   const next = withOtelEndpoint(parsed, endpoint);
   next.gateway = {
     ...next.gateway,
@@ -487,16 +487,16 @@ async function probeOtelGenerationConfigWatcher(
       enabledPluginIds: ["diagnostics-otel"],
       controlUiEnabled: false,
       runtimeEnvPatch: {
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_OTEL_PRELOADED: "0",
+        MAX_NO_RESPAWN: "1",
+        MAX_OTEL_PRELOADED: "0",
         OTEL_SDK_DISABLED: "false",
       },
       mutateConfig: (config) => withOtelEndpoint(config, receiverA!.baseUrl),
     });
 
-    const noRespawn = gateway.runtimeEnv.AUROTRONE_NO_RESPAWN === "1";
+    const noRespawn = gateway.runtimeEnv.MAX_NO_RESPAWN === "1";
     const pidBefore = gateway.pid;
-    assertContract(noRespawn, "QA Gateway did not set AUROTRONE_NO_RESPAWN=1");
+    assertContract(noRespawn, "QA Gateway did not set MAX_NO_RESPAWN=1");
     assertContract(typeof pidBefore === "number", "QA Gateway did not expose its PID");
 
     await runTracedTurn(gateway, GENERATION_A);
@@ -511,7 +511,7 @@ async function probeOtelGenerationConfigWatcher(
         gateway!
           .logs()
           .slice(restartLogOffset)
-          .includes("restart mode: in-process restart (AUROTRONE_NO_RESPAWN)")
+          .includes("restart mode: in-process restart (MAX_NO_RESPAWN)")
           ? true
           : undefined,
     });

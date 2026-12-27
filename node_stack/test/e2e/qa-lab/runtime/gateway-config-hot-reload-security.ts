@@ -3,12 +3,12 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import WebSocket from "ws";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { buildDeviceAuthPayloadV3 } from "../../../../packages/gateway-client/src/device-auth.js";
 import { PROTOCOL_VERSION, type HelloOk } from "../../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { GatewayClient, type GatewayClientOptions } from "../../../../src/gateway/client.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -23,7 +23,7 @@ const RETAINED_ORIGIN = "https://retained.example.test";
 const SCOPES = ["operator.admin", "operator.read", "operator.write", "operator.pairing"];
 type Connection = { client: GatewayClient; hello: HelloOk; closes: number };
 type ConfigAck = { sentinel: { payload: { stats: { requiresRestart: boolean } } } };
-type ConfigSnapshot = { hash: string; config: AurotroneConfig };
+type ConfigSnapshot = { hash: string; config: MaxConfig };
 type Evidence = { prefix: string; observation: string; bootId: string; pid: number };
 
 export async function proveHotReloadSecurity({
@@ -62,8 +62,8 @@ export async function proveHotReloadSecurity({
         transportBaseUrl: "http://127.0.0.1:1",
         controlUiEnabled: true,
         runtimeEnvPatch: {
-          AUROTRONE_GATEWAY_TOKEN: undefined,
-          AUROTRONE_GATEWAY_PASSWORD: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
+          MAX_GATEWAY_PASSWORD: undefined,
         },
         mutateConfig: (cfg) => ({
           ...cfg,
@@ -163,7 +163,7 @@ export async function proveHotReloadSecurity({
       const enrolled = await connect({
         token: active.token,
         deviceIdentity: controllerIdentity,
-        clientName: "aurotrone-tui",
+        clientName: "max-tui",
         mode: "ui",
       });
       const controllerToken = enrolled.hello.auth?.deviceToken;
@@ -173,7 +173,7 @@ export async function proveHotReloadSecurity({
         connect({
           deviceToken: controllerToken,
           deviceIdentity: controllerIdentity,
-          clientName: "aurotrone-tui",
+          clientName: "max-tui",
           mode: "ui",
         });
       let controller = await connectController();
@@ -232,7 +232,7 @@ export async function proveHotReloadSecurity({
           ...credential,
           origin,
           deviceIdentity: identity(name),
-          clientName: "aurotrone-control-ui",
+          clientName: "max-control-ui",
           mode: "webchat",
         });
       await group("gateway.controlUi.allowedOrigins", async () => {
@@ -316,7 +316,7 @@ export async function proveHotReloadSecurity({
                   assert(nonce);
                   const payload = buildDeviceAuthPayloadV3({
                     deviceId: fallbackIdentity.deviceId,
-                    clientId: "aurotrone-control-ui",
+                    clientId: "max-control-ui",
                     clientMode: "webchat",
                     role: "operator",
                     scopes: SCOPES,
@@ -334,7 +334,7 @@ export async function proveHotReloadSecurity({
                         minProtocol: PROTOCOL_VERSION,
                         maxProtocol: PROTOCOL_VERSION,
                         client: {
-                          id: "aurotrone-control-ui",
+                          id: "max-control-ui",
                           mode: "webchat",
                           version: "1.0.0",
                           platform: process.platform,
@@ -450,7 +450,7 @@ export async function proveHotReloadSecurity({
         await browserShared.client.stopAndWait();
         const cached = await browser(ORIGIN, browserName, { deviceToken: cachedToken });
         const nextCredential = randomUUID();
-        const authored = JSON.parse(await fs.readFile(active.configPath, "utf8")) as AurotroneConfig;
+        const authored = JSON.parse(await fs.readFile(active.configPath, "utf8")) as MaxConfig;
         assert(authored.gateway?.auth);
         authored.gateway.auth[mode] = nextCredential;
         const change =

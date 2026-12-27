@@ -7,18 +7,18 @@ import {
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -26,11 +26,11 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 it.each([false, true])("publishes identity only on outer commit (rollback: %s)", (rollback) => {
   const directory = tempDirs.make("session-identity-publication-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", directory);
+  vi.stubEnv("MAX_STATE_DIR", directory);
   const sessionKey = "agent:main:main";
   const scope = { agentId: "main", sessionKey, storePath: path.join(directory, "agent.sqlite") };
   replaceSessionEntrySync(scope, { sessionId: "original", updatedAt: 1 });
-  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+  const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
   const file = statSync(scope.storePath, { bigint: true });
   const observed: Array<{
     mutation: SessionIdentityMutation;
@@ -46,7 +46,7 @@ it.each([false, true])("publishes identity only on outer commit (rollback: %s)",
   });
   try {
     const replace = () =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         () => {
           replaceSessionEntrySync(scope, { sessionId: "replacement", updatedAt: 2 });
           expect(observed).toEqual([]);

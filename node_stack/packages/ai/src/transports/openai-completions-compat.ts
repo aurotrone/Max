@@ -1,6 +1,6 @@
-import type { Model, OpenAICompletionsCompat } from "@aurotrone/llm-core";
-import { resolveOpenAIThinkingApi } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeOpenRouterModelFamilyId } from "@aurotrone/model-catalog-core/provider-model-id-normalize";
+import type { Model, OpenAICompletionsCompat } from "@max/llm-core";
+import { resolveOpenAIThinkingApi } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeOpenRouterModelFamilyId } from "@max/model-catalog-core/provider-model-id-normalize";
 import type { AiProviderRequestCapabilities, AiProviderRequestPolicyInput } from "../host.js";
 import {
   resolveOpenAIModelReasoningEfforts,
@@ -119,7 +119,7 @@ export function isOpenAICodexResponsesModel(model: {
   return (
     model.provider === "openai" &&
     (model.api === "openai-chatgpt-responses" ||
-      model.api === "aurotrone-openai-chatgpt-responses-transport")
+      model.api === "max-openai-chatgpt-responses-transport")
   );
 }
 

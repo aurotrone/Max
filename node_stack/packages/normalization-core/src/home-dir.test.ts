@@ -4,13 +4,13 @@ import { resolveEffectiveHomeDir } from "./home-dir.js";
 
 describe("resolveEffectiveHomeDir", () => {
   it("preserves raw fallback separators until after tilde substitution", () => {
-    const env = { HOME: "/home/alice/", AUROTRONE_HOME: "~\\svc" };
+    const env = { HOME: "/home/alice/", MAX_HOME: "~\\svc" };
 
     expect(resolveEffectiveHomeDir(env, () => "/fallback")).toBe(path.resolve("/home/alice/\\svc"));
   });
 
   it("preserves terminal display fallback for unresolved tilde homes", () => {
-    const env = { AUROTRONE_HOME: "~" };
+    const env = { MAX_HOME: "~" };
     const unavailableHome = () => {
       throw new Error("missing home");
     };

@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, describe, expect, it } from "vitest";
 import { GatewayClient } from "../src/gateway/client.js";
 import { requireGatewayRecord } from "../src/gateway/test-helpers.assertions.js";
@@ -24,7 +24,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -107,7 +107,7 @@ describe("gateway multi-instance e2e", () => {
       });
       modelCleanups.push(model.close);
       const spawnOwnedGateway = async (name: string) => {
-        const inst = await createAurotroneTestInstance({
+        const inst = await createMaxTestInstance({
           name,
           config: createOpenAiResponsesModelConfig({
             baseUrl: model.baseUrl,
@@ -116,7 +116,7 @@ describe("gateway multi-instance e2e", () => {
             reasoning: false,
             toolProfile: "minimal",
           }),
-          env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+          env: { MAX_SKIP_PROVIDERS: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
         });
         instances.push(inst);
         await inst.startGateway();
@@ -130,7 +130,7 @@ describe("gateway multi-instance e2e", () => {
           postJson(
             `http://127.0.0.1:${gateway.port}/hooks/wake`,
             { text: `wake ${index === 0 ? "a" : "b"}`, mode: "now" },
-            { "x-aurotrone-token": gateway.hookToken },
+            { "x-max-token": gateway.hookToken },
           ),
         ),
       );
@@ -161,7 +161,7 @@ describe("gateway multi-instance e2e", () => {
     async () => {
       const model = buildMockOpenAiResponsesProvider("http://127.0.0.1:9/v1", "scheduler-canary");
       const profileId = `${model.providerId}:cron-passive-manager`;
-      const manager = await createAurotroneTestInstance({
+      const manager = await createMaxTestInstance({
         name: "cron-passive-manager",
         config: {
           cron: { enabled: false },
@@ -169,7 +169,7 @@ describe("gateway multi-instance e2e", () => {
           agents: {
             defaults: {
               model: { primary: model.modelRef },
-              models: { [model.modelRef]: { agentRuntime: { id: "aurotrone" } } },
+              models: { [model.modelRef]: { agentRuntime: { id: "max" } } },
             },
           },
           models: {
@@ -179,7 +179,7 @@ describe("gateway multi-instance e2e", () => {
             },
           },
         },
-        env: { AUROTRONE_SKIP_CRON: "0" },
+        env: { MAX_SKIP_CRON: "0" },
       });
       let managerClient: GatewayClient | undefined;
       await runQaGatewayFixture(
@@ -288,7 +288,7 @@ try {
     "keeps a real node.invoke timeout stable across a gateway wall-clock change",
     { timeout: E2E_TIMEOUT_MS },
     async () => {
-      const proofRoot = await mkdtemp(path.join(os.tmpdir(), "aurotrone-node-invoke-proof-"));
+      const proofRoot = await mkdtemp(path.join(os.tmpdir(), "max-node-invoke-proof-"));
       const shiftPath = path.join(proofRoot, "shift");
       const shiftReadyPath = path.join(proofRoot, "shift-ready");
       const preloadPath = path.join(proofRoot, "clock-shift.mjs");
@@ -299,7 +299,7 @@ try {
       await runQaGatewayFixture(
         async () => {
           await writeFile(preloadPath, CLOCK_SHIFT_PRELOAD, "utf8");
-          instance = await createAurotroneTestInstance({
+          instance = await createMaxTestInstance({
             name: "node-invoke-clock",
             gatewayCommandPrefix: [process.execPath, "--import", pathToFileURL(preloadPath).href],
             env: {

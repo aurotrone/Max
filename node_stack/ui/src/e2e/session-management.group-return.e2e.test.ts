@@ -28,7 +28,7 @@ suite.define(() => {
           sessionRow("agent:main:ready", "Documentation review", 1, { category: "Ready" }),
         ];
         await page.addInitScript(() =>
-          localStorage.setItem("aurotrone:sidebar:sessions:grouping", "person"),
+          localStorage.setItem("max:sidebar:sessions:grouping", "person"),
         );
         const gateway = await support.installMockGateway(page, {
           sessionKey: key,
@@ -71,7 +71,7 @@ suite.define(() => {
         await chooseSidebarMenuOption(page, "Group by", "Person");
         await closeSidebarMenu(page);
         expect(
-          await page.evaluate(() => localStorage.getItem("aurotrone:sidebar:sessions:grouping")),
+          await page.evaluate(() => localStorage.getItem("max:sidebar:sessions:grouping")),
         ).toBe("person");
         const reads = (await gateway.getRequests("sessions.list")).length;
         await gateway.closeLatest();

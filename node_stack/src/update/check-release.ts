@@ -13,10 +13,10 @@ import {
 } from "../config/io.read-helpers.js";
 import { configRepairMountRefusal, resolveConfigIncludeWriteBoundary } from "../config/mutate.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { prepareBundledDiscoveryMode } from "../plugins/bundled-discovery-state.js";
 import { isConfiguredPluginPathDiagnosticCode } from "../plugins/discovery-availability.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
@@ -45,7 +45,7 @@ export async function checkRelease(): Promise<CheckReleaseResult> {
     surfaces,
     warnings,
   });
-  const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+  const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
   if (root) {
     try {
       await restoreBundledFiles(root);
@@ -65,7 +65,7 @@ export async function checkRelease(): Promise<CheckReleaseResult> {
     const included = resolveConfigIncludesForRead(parsed.parsed, configPath, deps);
     const { resolvedConfigRaw } = resolveConfigForRead(included, env);
     const validated = validateConfigObjectRaw(resolvedConfigRaw, { env });
-    let config: AurotroneConfig;
+    let config: MaxConfig;
     if (validated.ok) {
       config = validated.config;
     } else {
@@ -102,7 +102,7 @@ export async function checkRelease(): Promise<CheckReleaseResult> {
           !isUpgradeRestorePath(path.resolve(resolveStateDir(env)), includeTarget)
         ) {
           throw new Error(
-            `The release trial cannot restore changed included config ${includeTarget}. Run aurotrone doctor --fix before retrying the update. Nothing live was changed.`,
+            `The release trial cannot restore changed included config ${includeTarget}. Run max doctor --fix before retrying the update. Nothing live was changed.`,
           );
         }
         return plan.config;

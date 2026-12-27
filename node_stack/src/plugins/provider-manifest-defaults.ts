@@ -1,9 +1,9 @@
 import type {
   ModelCatalog,
   ModelCatalogCompatConfig,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
-import { ownsThinkingProfile } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-types";
+import { ownsThinkingProfile } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { projectModelProfileDefaultValue } from "./provider-manifest-defaults-values.js";
 import { PROVIDER_MANIFEST_MODEL_DEFAULTS } from "./provider-manifest-defaults.generated.js";
 import type {

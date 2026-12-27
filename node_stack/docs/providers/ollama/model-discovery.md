@@ -1,7 +1,7 @@
 ---
-summary: "How Aurotrone discovers Ollama models implicitly, plus narrow smoke tests"
+summary: "How Max discovers Ollama models implicitly, plus narrow smoke tests"
 read_when:
-  - You want to know which models Aurotrone discovers and how
+  - You want to know which models Max discovers and how
   - You need capability, reasoning, or cost detection rules
   - You want a narrow text or vision check that skips the agent tool surface
 title: "Ollama model discovery"
@@ -9,7 +9,7 @@ sidebarTitle: "Model discovery"
 ---
 
 A successful `/api/tags` listing also checks configured model names. If
-`qwen3:8bb` is configured but absent from the server, `aurotrone models list` warns
+`qwen3:8bb` is configured but absent from the server, `max models list` warns
 to pull it or fix the name. Doctor and `models status` show the prepared Gateway
 warning too. Omitted `:latest` tags remain accepted; an offline server produces no
 missing-model warning. These warnings never reject a model declaration.
@@ -18,7 +18,7 @@ missing-model warning. These warnings never reject a model declaration.
 
 When `OLLAMA_API_KEY` (or an auth profile) is set and neither
 `models.providers.ollama` nor another custom provider with `api: "ollama"` is
-defined, Aurotrone discovers models from `http://127.0.0.1:11434`:
+defined, Max discovers models from `http://127.0.0.1:11434`:
 
 | Behavior             | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +31,7 @@ defined, Aurotrone discovers models from `http://127.0.0.1:11434`:
 
 ```bash
 ollama list
-aurotrone models list
+max models list
 ```
 
 When Ollama is in the agent's model scope, an explicit self-hosted endpoint is
@@ -61,7 +61,7 @@ discovery; list that custom provider's models manually (see
 `http://127.0.0.2:11434` keep ambient local discovery eligible.
 
 You can use a full ref such as `ollama/<pulled-model>:latest` without a
-hand-written `models.json` entry; Aurotrone resolves it live. For signed-in
+hand-written `models.json` entry; Max resolves it live. For signed-in
 hosts, selecting an unlisted `ollama/<model>:cloud` ref validates that exact
 model with `/api/show` and adds it to the runtime catalog only if Ollama
 confirms metadata — typos still fail as unknown models.
@@ -72,7 +72,7 @@ For a narrow text check that skips the full agent tool surface:
 
 ```bash
 OLLAMA_API_KEY=ollama-local \
-  aurotrone infer model run \
+  max infer model run \
     --local \
     --model ollama/llama3.2:latest \
     --prompt "Reply with exactly: pong" \
@@ -81,11 +81,11 @@ OLLAMA_API_KEY=ollama-local \
 
 Add `--file` with an image for a lean vision-model check (accepts PNG/JPEG/WebP;
 non-image files are rejected before Ollama is called — use
-`aurotrone infer audio transcribe` for audio):
+`max infer audio transcribe` for audio):
 
 ```bash
 OLLAMA_API_KEY=ollama-local \
-  aurotrone infer model run \
+  max infer model run \
     --local \
     --model ollama/qwen2.5vl:7b \
     --prompt "Describe this image in one sentence." \
@@ -103,30 +103,30 @@ error instead of silently falling back to another configured model.
 
 Isolated cron jobs add one local safety check before starting the agent turn:
 if the selected model resolves to a local/private-network/`.local` Ollama
-provider and `/api/tags` is unreachable, Aurotrone records that run as
+provider and `/api/tags` is unreachable, Max records that run as
 `skipped` with the model in the error text. This endpoint check is cached for
 5 minutes per host, so repeated cron jobs against a stopped daemon do not all
 launch failing requests.
 
 Live verification. These are contributor commands: run them from a checkout of
-the `aurotrone/aurotrone` repository with `pnpm install` already done, not from a
+the `max/Max` repository with `pnpm install` already done, not from a
 packaged CLI install.
 
 ```bash
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_OLLAMA=1 AUROTRONE_LIVE_OLLAMA_WEB_SEARCH=0 \
+MAX_LIVE_TEST=1 MAX_LIVE_OLLAMA=1 MAX_LIVE_OLLAMA_WEB_SEARCH=0 \
   pnpm test:live -- extensions/ollama/ollama.live.test.ts
 ```
 
 For Ollama Cloud, point the same live test at the hosted endpoint (skips
-embeddings by default; force with `AUROTRONE_LIVE_OLLAMA_EMBEDDINGS=1` since a
+embeddings by default; force with `MAX_LIVE_OLLAMA_EMBEDDINGS=1` since a
 cloud key may not authorize `/api/embed`):
 
 ```bash
 export OLLAMA_API_KEY='<your-ollama-cloud-api-key>'
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_OLLAMA=1 \
-AUROTRONE_LIVE_OLLAMA_BASE_URL=https://ollama.com \
-AUROTRONE_LIVE_OLLAMA_MODEL=glm-5.2:cloud \
-AUROTRONE_LIVE_OLLAMA_WEB_SEARCH=1 \
+MAX_LIVE_TEST=1 MAX_LIVE_OLLAMA=1 \
+MAX_LIVE_OLLAMA_BASE_URL=https://ollama.com \
+MAX_LIVE_OLLAMA_MODEL=glm-5.2:cloud \
+MAX_LIVE_OLLAMA_WEB_SEARCH=1 \
 pnpm test:live -- extensions/ollama/ollama.live.test.ts
 ```
 

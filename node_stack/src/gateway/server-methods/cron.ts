@@ -218,7 +218,7 @@ export const cronHandlers: GatewayRequestHandlers = {
       respondInvalidCronParams(
         respond,
         "cron.update",
-        "Reauthorize the suspended automation from the Aurotrone ID reset review.",
+        "Reauthorize the suspended automation from the Max ID reset review.",
       );
       return;
     }
@@ -553,7 +553,7 @@ export const cronHandlers: GatewayRequestHandlers = {
         const canReviewHere =
           isDirectGatewayUserClient(client) &&
           client?.internal?.authenticatedControlUi === true &&
-          client.internal.aurotroneIdPrincipal?.authority &&
+          client.internal.maxIdPrincipal?.authority &&
           currentJob.ownerProfileId === client.authenticatedUserProfile?.profileId;
         const reviewed =
           !nextJob.enabled &&
@@ -581,9 +581,9 @@ export const cronHandlers: GatewayRequestHandlers = {
         }
       }
       const sourceBound = Boolean(
-        client?.internal?.aurotroneIdPrincipal ||
+        client?.internal?.maxIdPrincipal ||
         sealed?.source.kind === "gateway" ||
-        sealed?.source.snapshot.aurotroneIdPrincipal ||
+        sealed?.source.snapshot.maxIdPrincipal ||
         sealed?.source.snapshot.participationCeiling ||
         currentJob.streamOperatorSource,
       );
@@ -654,7 +654,7 @@ export const cronHandlers: GatewayRequestHandlers = {
             operatorCapture.operatorSource?.kind !== "gateway" ||
             operatorCapture.operatorSource.snapshot.profileId !== transferTo ||
             (assigningSharedOwner &&
-              operatorCapture.operatorSource.snapshot.aurotroneIdPrincipal?.kind !== "owner")
+              operatorCapture.operatorSource.snapshot.maxIdPrincipal?.kind !== "owner")
           ) {
             throw new TypeError("Accept the transfer from the new owner’s signed-in account.");
           }

@@ -1,8 +1,8 @@
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
-import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
-import type { AurotroneConfig } from "../config.js";
+import { unregisterMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
+import type { MaxConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { listKnownSessionStoreAgentIds } from "./targets-discovery.native.js";
@@ -12,10 +12,10 @@ async function seedRetiredOwner(
   { sessionKey, ...owner }: { sessionKey: string; defaultAgentId?: string },
   sessionId: string,
 ) {
-  const stateDir = path.join(home, ".aurotrone");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = path.join(home, ".max");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const storePath = path.join(stateDir, "shared", "sessions.json");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     session: { store: storePath },
     agents: { entries: { ops: {} } },
   };
@@ -51,7 +51,7 @@ describe("known session store owners", () => {
         defaultAgentId: "retired",
         env,
       }).path;
-      unregisterAurotroneAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
+      unregisterMaxAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
 
       expect(listKnownSessionStoreAgentIds(cfg, { env }).toSorted()).toEqual(["ops", "retired"]);
     });
@@ -69,8 +69,8 @@ describe("known session store owners", () => {
         defaultAgentId: "ops",
         env,
       }).path;
-      expect(path.basename(retiredDatabasePath)).toBe("aurotrone-agent.retired.sqlite");
-      unregisterAurotroneAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
+      expect(path.basename(retiredDatabasePath)).toBe("max-agent.retired.sqlite");
+      unregisterMaxAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
 
       expect(listKnownSessionStoreAgentIds(cfg, { env }).toSorted()).toEqual(["ops", "retired"]);
     });

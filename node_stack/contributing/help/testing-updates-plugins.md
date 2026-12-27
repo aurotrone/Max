@@ -1,7 +1,7 @@
 ---
-summary: "How Aurotrone validates update paths, package migrations, and plugin install/update behavior"
+summary: "How Max validates update paths, package migrations, and plugin install/update behavior"
 read_when:
-  - Changing Aurotrone update, doctor, package acceptance, or plugin install behavior
+  - Changing Max update, doctor, package acceptance, or plugin install behavior
   - Preparing or approving a release candidate
   - Debugging package update, plugin dependency cleanup, or plugin install regressions
 title: "Testing: updates and plugins"
@@ -34,7 +34,7 @@ keys and network-touching suites, see [Testing live](testing-live.md).
 - A user can move from an older published package to the candidate package
   without losing config, agents, sessions, workspaces, plugin allowlists, or
   channel config.
-- `aurotrone doctor --fix --non-interactive` owns legacy migrations and repairs,
+- `max doctor --fix --non-interactive` owns legacy migrations and repairs,
   including genuinely dangling plugin-runtime aliases. Package postinstall owns
   package-local dependency debris; both preserve valid shared runtime roots that
   another installation or profile may use. Startup should not grow hidden
@@ -90,7 +90,7 @@ release changes the Plugin SDK API.
 
 ## Headless node auto-update proof
 
-`pnpm test:e2e:node-auto-update <built-aurotrone.tgz> [new-artifact-directory]`
+`pnpm test:e2e:node-auto-update <built-max.tgz> [new-artifact-directory]`
 runs a real installed-package scenario on Linux. Run it in a task-owned Testbox
 or Crabbox with Node, npm, and registry access. It needs no provider credentials
 and is opt-in; the default `pnpm test:e2e` aggregate does not run it.
@@ -99,12 +99,12 @@ Build and pack the candidate on the test host, then pass that exact tarball:
 
 ```bash
 pnpm build
-node scripts/package-aurotrone-for-docker.mjs --skip-build \
-  --output-dir /tmp/aurotrone-node-update-package \
-  --output-name aurotrone-node-update.tgz
+node scripts/package-max-for-docker.mjs --skip-build \
+  --output-dir /tmp/max-node-update-package \
+  --output-name max-node-update.tgz
 pnpm test:e2e:node-auto-update \
-  /tmp/aurotrone-node-update-package/aurotrone-node-update.tgz \
-  /tmp/aurotrone-node-update-proof
+  /tmp/max-node-update-package/max-node-update.tgz \
+  /tmp/max-node-update-proof
 ```
 
 The proof starts isolated Gateway, paired-node, supervisor, and fixture-registry
@@ -114,8 +114,8 @@ and launch options, activation cooldown, all three public opt-outs, and retentio
 of the working node when a candidate is malformed. A same-state Gateway/node
 case confirms that the Gateway process, configuration, and global installation
 stay unchanged while the node activates its private runtime. A separate cell
-runs the published `aurotrone@2026.9.4` updater against the candidate; set
-`AUROTRONE_NODE_UPDATE_PUBLISHED_DRIVER` to use another published version.
+runs the published `max@2026.9.4` updater against the candidate; set
+`MAX_NODE_UPDATE_PUBLISHED_DRIVER` to use another published version.
 
 A legacy-plugin case returns from its command while a child keeps running,
 then proves that a missing idle-work callback blocks activation both during
@@ -128,7 +128,7 @@ it to create a fresh temporary directory. The scenario retains `observations.jso
 and per-process logs there and stops its child processes on completion or failure.
 Collect the proof before stopping the remote lease. This scenario proves Linux
 behavior; it does not establish Windows or macOS activation coverage. See
-[Node auto-updates](https://docs.aurotrone.ai/cli/node#automatic-updates) for the operator contract.
+[Node auto-updates](https://docs.max.ai/cli/node#automatic-updates) for the operator contract.
 
 ## Saved system-event account upgrade proof
 
@@ -139,7 +139,7 @@ tarball built from this checkout and reserve loopback ports 19780, 19880, and 19
 ```bash
 work=$(mktemp -d)
 version=2026.10.34
-npm install --global --prefix "$work/prefix" "aurotrone@$version"
+npm install --global --prefix "$work/prefix" "max@$version"
 pnpm test:e2e:system-event-account "$work/prefix" "$work/proof" \
   "$candidate" "$(git rev-parse HEAD)" "$version" literal 19780
 ```
@@ -176,26 +176,26 @@ Important lanes:
   moving-ref updates, npm registry installs with hoisted transitive
   dependencies, npm update no-ops, malformed npm package metadata rejection,
   local AuroHub fixture installs and update no-ops, marketplace update behavior,
-  and Claude-bundle enable/inspect. Set `AUROTRONE_PLUGINS_E2E_AUROHUB=0` to
+  and Claude-bundle enable/inspect. Set `MAX_PLUGINS_E2E_AUROHUB=0` to
   keep the AuroHub block hermetic/offline.
 - `test:docker:plugin-lifecycle-matrix` installs the candidate package in a bare
   container, runs an npm plugin through install, inspect, disable, enable,
   explicit upgrade, explicit downgrade, and uninstall after deleting the plugin
   code. It logs RSS and CPU metrics per phase.
 - `test:docker:plugin-update` validates that an unchanged installed plugin does
-  not reinstall or lose install metadata during `aurotrone plugins update`.
+  not reinstall or lose install metadata during `max plugins update`.
 - `test:docker:upgrade-survivor` installs the candidate tarball over a dirty
   old-user fixture, runs package update plus non-interactive doctor, then starts
   a loopback Gateway and checks state preservation.
 - `test:docker:published-upgrade-survivor` first installs the latest stable release,
-  configures it through a baked `aurotrone config set` recipe, updates it to the
+  configures it through a baked `max config set` recipe, updates it to the
   candidate tarball, runs doctor, checks legacy cleanup, starts the Gateway, and
   checks `/healthz`, `/readyz`, and RPC status. The baseline recipe configures
   Anthropic, Google Gemini, and OpenAI through env-referenced API keys, keeping
   OpenAI as the agents' primary model.
 - `test:docker:update-restart-auth` installs the candidate package, starts a
   managed token-auth Gateway, unsets caller gateway auth env for
-  `aurotrone update --yes --json`, and requires the candidate update command to
+  `max update --yes --json`, and requires the candidate update command to
   restart the Gateway before the normal checks.
 - `test:docker:update-migration` is the cleanup-heavy published-update lane. It
   installs the latest stable release by default, starts from a configured
@@ -218,7 +218,7 @@ node scripts/e2e/lib/upgrade-survivor/native-systemd.mjs --plan 2026.10.9 2026.9
 
 For development, use a Linux Crabbox lease with a running systemd user manager,
 Node, npm, and passwordless sudo. Build once with the canonical
-`node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog`
+`node scripts/package-max-for-docker.mjs --allow-unreleased-changelog`
 packager on that guest, then run the synced harness there as root:
 
 ```bash
@@ -243,8 +243,8 @@ summary. The harness stops each owned service on success or failure. Collect
 artifacts and release the lease after the matrix; never run this root fixture on
 an operator host or against an existing account.
 
-Set `AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS` to a whitespace-separated list of
-model refs to run one `aurotrone agent --local` marker turn per model after the
+Set `MAX_UPGRADE_SURVIVOR_LIVE_MODELS` to a whitespace-separated list of
+model refs to run one `max agent --local` marker turn per model after the
 update. Anthropic uses `ANTHROPIC_API_KEY`, Google uses `GEMINI_API_KEY`, and
 OpenAI uses `OPENAI_API_KEY`; missing selected keys fail the lane. Docker forwards
 only selected provider keys. Each turn has its own session and
@@ -252,11 +252,11 @@ only selected provider keys. Each turn has its own session and
 use `-2`, `-3`, etc.). `summary.json` records `liveModels.models` entries with
 `model`, `ok`, and `latencyMs`.
 
-The legacy `AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI=1` form still selects
-`openai/gpt-5.5`, or `AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL` when supplied.
+The legacy `MAX_UPGRADE_SURVIVOR_LIVE_OPENAI=1` form still selects
+`openai/gpt-5.5`, or `MAX_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL` when supplied.
 An explicit model list takes precedence over that flag; the summary records
 `liveModels.source` and `overridesLiveOpenai`. The existing
-`AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI_TIMEOUT_SECONDS` budget (default 180 seconds)
+`MAX_UPGRADE_SURVIVOR_LIVE_OPENAI_TIMEOUT_SECONDS` budget (default 180 seconds)
 applies separately to each turn. Live turns use the recipe's configured thinking
 default so each model can apply its supported reasoning levels. Scenarios that
 prohibit live providers retain that restriction.
@@ -266,8 +266,8 @@ both live-selection variables before Docker starts, with exit code 2.
 
 ```bash
 # Export the three provider keys before invoking the lane.
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@2026.9.5 \
-AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS="openai/gpt-5.5 anthropic/claude-opus-5 google/gemini-3.1-pro-preview" \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@2026.9.5 \
+MAX_UPGRADE_SURVIVOR_LIVE_MODELS="openai/gpt-5.5 anthropic/claude-opus-5 google/gemini-3.1-pro-preview" \
 pnpm test:docker:published-upgrade-survivor
 ```
 
@@ -287,37 +287,37 @@ checks run.
 Useful published-upgrade survivor variants:
 
 ```bash
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@2026.6.1 \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=versioned-runtime-deps \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@2026.6.1 \
+MAX_UPGRADE_SURVIVOR_SCENARIO=versioned-runtime-deps \
 pnpm test:docker:published-upgrade-survivor
 
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@latest \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=bootstrap-persona \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@latest \
+MAX_UPGRADE_SURVIVOR_SCENARIO=bootstrap-persona \
 pnpm test:docker:published-upgrade-survivor
 
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@2026.7.1-2 \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=sqlite-volume \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@2026.7.1-2 \
+MAX_UPGRADE_SURVIVOR_SCENARIO=sqlite-volume \
 pnpm test:docker:published-upgrade-survivor
 
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@2026.8.33 \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=legacy-operator-state \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@2026.8.33 \
+MAX_UPGRADE_SURVIVOR_SCENARIO=legacy-operator-state \
 pnpm test:docker:published-upgrade-survivor
 
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS=aurotrone@2026.9.4 \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=custom-plugin-siblings \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPECS=max@2026.9.4 \
+MAX_UPGRADE_SURVIVOR_SCENARIOS=custom-plugin-siblings \
 pnpm test:docker:published-upgrade-survivor
 ```
 
-Available scenarios: `base`, `acpx-aurotrone-tools-bridge`, `feishu-channel`,
+Available scenarios: `base`, `acpx-max-tools-bridge`, `feishu-channel`,
 `bootstrap-persona`, `channel-post-core-restore`, `plugin-deps-cleanup`,
 `configured-plugin-installs`, `custom-plugin-siblings`, `stale-source-plugin-shadow`, `tilde-log-path`,
 `meeting-transcripts-sqlite`, `versioned-runtime-deps`, `cron-scheduled-authority`,
 `legacy-operator-state`, and `sqlite-volume`. In aggregate runs,
-`AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=reported-issues` expands the release-soak
+`MAX_UPGRADE_SURVIVOR_SCENARIOS=reported-issues` expands the release-soak
 fixtures but excludes the expensive `sqlite-volume` scenario. Use
-`AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=far-reaching` to include it.
+`MAX_UPGRADE_SURVIVOR_SCENARIOS=far-reaching` to include it.
 
-The opt-in `backup-schedule` scenario uses the published `aurotrone@2026.9.7`
+The opt-in `backup-schedule` scenario uses the published `max@2026.9.7`
 CLI to initialize a Git backup repository, enable its Gateway-owned 24-hour
 schedule, and record one Git backup and one archive backup. The published updater
 installs the source-pinned candidate tarball. After non-interactive Doctor and
@@ -328,8 +328,8 @@ absent and the Cloudflare plugin stays inactive. This manual/release scenario
 is excluded from aggregate aliases and per-PR CI.
 
 ```bash
-AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS=aurotrone@2026.9.7 \
-AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=backup-schedule \
+MAX_UPGRADE_SURVIVOR_BASELINE_SPECS=max@2026.9.7 \
+MAX_UPGRADE_SURVIVOR_SCENARIOS=backup-schedule \
 pnpm test:docker:published-upgrade-survivor
 ```
 
@@ -347,12 +347,12 @@ including when the source candidate still reports version 2026.9.4; other
 scenarios retain their existing baseline selection.
 
 The opt-in `projects-doctor` and `projects-startup-migration` scenarios require the exact
-published `aurotrone@2026.9.4` baseline and a frozen candidate tarball. They use
+published `max@2026.9.4` baseline and a frozen candidate tarball. They use
 isolated state, manual restart, and no live providers or registry companion fixtures;
 none runs through `reported-issues` or `far-reaching`. They verify the original
 published driver and installed candidate payload bytes, including when their version
-strings are equal. Select one with `AUROTRONE_UPGRADE_SURVIVOR_SCENARIO` and set
-`AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=aurotrone@2026.9.4`.
+strings are equal. Select one with `MAX_UPGRADE_SURVIVOR_SCENARIO` and set
+`MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=max@2026.9.4`.
 
 `projects-doctor` preserves one registered project and one configured workspace,
 then runs the real `doctor --lint --only core/doctor/project-clone-shape --json`
@@ -370,12 +370,12 @@ workspace; a second startup must leave the repaired state unchanged. These are
 supported legacy-format imports, not historical runtime-generated sessions.
 Both Gateway runs must become ready and report clean shutdown before persisted
 readback. Set
-`AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS` to a reviewed JSON file containing the
+`MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS` to a reviewed JSON file containing the
 candidate `commit`, `agentSchema`, and `operations.prepare`/`operations.open`
 triples of compiled basename, exact export symbol, and SHA-256. The snapshot
 preparer and SQLite opener must match the installed candidate payload; the file
 is mounted read-only. This scenario uses no remote repository or model turn.
-The opt-in `channel-owner-policy` scenario uses the same pinned `aurotrone@2026.9.4`
+The opt-in `channel-owner-policy` scenario uses the same pinned `max@2026.9.4`
 published-driver and candidate-package checks. It seeds an existing
 `operator.channelPolicy` JSON specimen in the published database's machine-state
 table, then runs the installed updater. It requires state schema 19 content,
@@ -423,7 +423,7 @@ the baseline CLI before comparison: JSON-era reads can assign IDs without
 persisting them. The final seeded state still has both agents, both jobs, and no
 explicit `systemAgent`.
 
-The PR/main gate uses `AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth`.
+The PR/main gate uses `MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth`.
 For this scenario, the baseline updater must replace its running managed Gateway;
 the harness checks process replacement and configured authentication. Cron owners
 are queried immediately after that first update, before any consent repair can
@@ -438,7 +438,7 @@ can lag completed migrations by the legacy updater's five-minute
 terminal grace period; requiring the published number immediately would reject a
 healthy upgrade. Agent schemas still use their published version. The observer
 opens databases read-only and never triggers migrations or publication. See
-[Schema bumps and older updaters](https://docs.aurotrone.ai/reference/database-schemas#schema-bumps-and-older-updaters).
+[Schema bumps and older updaters](https://docs.max.ai/reference/database-schemas#schema-bumps-and-older-updaters).
 
 The before snapshot also records the baseline's configured agent roster and
 agent-scoped legacy specimens, including session rows, transcript and trajectory
@@ -449,7 +449,7 @@ a store at the candidate agent schema. The observer verifies imported session
 identities and transcript events, completed archive receipts and retained source
 bytes, and unchanged prompt blobs. An unused agent with no legacy history may
 still create its store lazily. These checks follow the [Doctor session SQLite
-migration contract](https://docs.aurotrone.ai/cli/doctor#session-sqlite-migration); the observer never
+migration contract](https://docs.max.ai/cli/doctor#session-sqlite-migration); the observer never
 imports files or opens a writable database.
 
 Every supported baseline, including `2026.9.2`, must complete the update and
@@ -484,7 +484,7 @@ sampled conversations through Gateway RPC, reruns Doctor to check that it makes 
 repeats the history and preservation checks after a Gateway restart.
 
 This is a package-update test inside Docker. It does not prove container image
-replacement or background update campaigns; see [Updating](https://docs.aurotrone.ai/install/updating)
+replacement or background update campaigns; see [Updating](https://docs.max.ai/install/updating)
 for those separate entry points. A required plugin capability consent remains
 an explicit recovery step and is recorded in the survivor summary.
 
@@ -492,7 +492,7 @@ The `2026.9.2` to `2026.9.3` survivor transition exercises the installed updater
 Shared-state migration content can be current while the published schema version
 remains at 15 until the old updater clears its publication grace period. Schema
 proof records both values and requires current content; it does not wait for or
-force publication. See [older updater schema handling](https://docs.aurotrone.ai/reference/database-schemas#schema-bumps-and-older-updaters).
+force publication. See [older updater schema handling](https://docs.max.ai/reference/database-schemas#schema-bumps-and-older-updaters).
 
 `test:docker:release-upgrade-user-journey` separately covers the explicit external
 package-manager and fresh Doctor procedure, with an owner-stopped Gateway,
@@ -502,9 +502,9 @@ status; external installation is not evidence of an internal updater outcome.
 Agent-schema and unsupported shared-state migration refusals remain covered by
 the Doctor owner tests.
 
-Scale the fixture with `AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS`,
-`AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION`, and
-`AUROTRONE_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS`. Before the repeat Doctor pass,
+Scale the fixture with `MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS`,
+`MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION`, and
+`MAX_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS`. Before the repeat Doctor pass,
 the harness counts persisted sessions, transcript events, cron jobs, and distinct
 enabled plugin roots. Its budget is 60 seconds of fixed overhead plus 80 ms per
 session, 2 ms per event, 20 ms per cron job, and 20 seconds per plugin root,
@@ -514,9 +514,9 @@ AWS run while still rejecting a twofold slowdown on that fixture. The timed
 Doctor run never determines its own budget. Counts and computed/effective limits
 appear in the scenario output and `volume-doctor-budget.json`; the summary also
 records `timings.idempotenceBudgetSeconds`. The existing
-`AUROTRONE_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS` override remains
+`MAX_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS` override remains
 available for explicit host calibration. The independent
-`AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT` watchdog still defaults to 900 seconds;
+`MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT` watchdog still defaults to 900 seconds;
 increase it explicitly when scaling a fixture beyond that duration.
 
 The `Update Migration` workflow runs weekly and supports manual dispatch. Its
@@ -548,8 +548,8 @@ older trusted releases.
 
 Candidate sources:
 
-- `source=npm`: validate `aurotrone@extended-stable`, `aurotrone@beta`,
-  `aurotrone@latest`, or an exact published version.
+- `source=npm`: validate `max@extended-stable`, `max@beta`,
+  `max@latest`, or an exact published version.
 - `source=ref`: pack a trusted branch, tag, or commit with the selected current
   harness.
 - `source=url`: validate a public HTTPS tarball with required `package_sha256`.
@@ -560,12 +560,12 @@ Candidate sources:
   in `.github/package-trusted-sources.json`. Use this for enterprise/private
   mirrors instead of weakening `source=url` with an input-level allow-private
   switch. Bearer auth, when configured by policy, uses the fixed
-  `AUROTRONE_TRUSTED_PACKAGE_TOKEN` secret.
+  `MAX_TRUSTED_PACKAGE_TOKEN` secret.
 - `source=artifact`: reuse a tarball uploaded by another Actions run.
 
 Full Release Validation uses `source=artifact` by default, built from the
 resolved release SHA. For post-publish proof, pass
-`package_acceptance_package_spec=aurotrone@YYYY.M.PATCH` so the same upgrade matrix
+`package_acceptance_package_spec=max@YYYY.M.PATCH` so the same upgrade matrix
 targets the shipped npm package instead.
 
 Release checks call Package Acceptance with the package/update/restart/plugin set:
@@ -618,7 +618,7 @@ npm-published releases. Exact versions, `all-since-2026.6.1`, and
 Current tooling executes baselines from `2026.6.1` onward. `release-history`
 selects the six most recent supported stable releases without adding older
 March or April anchors. To replay pre-June upgrades, select matching historical
-tooling; for an old installation, [upgrade through `2026.9.5`](https://docs.aurotrone.ai/install/updating#upgrading-very-old-versions)
+tooling; for an old installation, [upgrade through `2026.9.5`](https://docs.max.ai/install/updating#upgrading-very-old-versions)
 before installing the latest release.
 Use those overrides when replaying migrations outside the bounded supported
 baseline set.
@@ -636,14 +636,14 @@ gh workflow run package-acceptance.yml \
   --ref main \
   -f workflow_ref=main \
   -f source=npm \
-  -f package_spec=aurotrone@beta \
+  -f package_spec=max@beta \
   -f suite_profile=package \
   -f published_upgrade_survivor_scenarios=reported-issues \
   -f telegram_mode=mock-openai
 ```
 
 For a published extended-stable canary, set
-`package_spec=aurotrone@extended-stable`. Package Acceptance resolves that
+`package_spec=max@extended-stable`. Package Acceptance resolves that
 selector into an exact tarball before the Docker lanes run.
 
 Use `suite_profile=product` when the release question includes MCP channels,
@@ -675,7 +675,7 @@ historical candidates requires their historical `workflow_ref` tooling.
 For retained upgrade contracts, keep migrations in Doctor and prove changes with
 `upgrade-survivor`, `published-upgrade-survivor`, or `update-restart-auth` when the
 update command owns the restart. Pre-June task and flow sidecar imports are
-retired; use the [intermediate upgrade procedure](https://docs.aurotrone.ai/install/updating) to preserve
+retired; use the [intermediate upgrade procedure](https://docs.max.ai/install/updating) to preserve
 those records.
 
 ## Adding coverage

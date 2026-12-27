@@ -11,7 +11,7 @@ import { partitionMcpServersByConnectionScope } from "../agents/mcp-connection-r
 import { collectExplicitAllowlist, normalizeToolPolicyName } from "../agents/tool-policy.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { isUpdateDoctorLintPass } from "../commands/doctor/shared/update-phase.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -94,7 +94,7 @@ function synthesizeBundleMcpAllowlistSentinelName(params: {
 }
 
 function collectBundleMcpDiagnosticSentinels(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   modelRef: { provider: string; model: string };
   diagnostic: McpToolCatalogDiagnostic;
@@ -133,7 +133,7 @@ function collectBundleMcpDiagnosticSentinels(params: {
 }
 
 function shouldReportBundleMcpRuntimeDiagnostic(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   modelRef: { provider: string; model: string };
   diagnostic: McpToolCatalogDiagnostic;
@@ -154,7 +154,7 @@ function shouldReportBundleMcpRuntimeDiagnostic(params: {
 }
 
 export async function collectRuntimeToolSchemaFindings(
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   options: DoctorToolSchemaOptions = {},
 ): Promise<readonly HealthFinding[]> {
   const [
@@ -278,7 +278,7 @@ export async function collectRuntimeToolSchemaFindings(
             findings.push({
               checkId: "core/doctor/runtime-tool-schemas",
               severity: "warning",
-              message: `MCP server "${sanitizeTerminalText(serverName)}" was not started for update validation. Run \`aurotrone doctor --lint --only core/doctor/runtime-tool-schemas\` after the update to inspect its tools.`,
+              message: `MCP server "${sanitizeTerminalText(serverName)}" was not started for update validation. Run \`max doctor --lint --only core/doctor/runtime-tool-schemas\` after the update to inspect its tools.`,
               path: `mcp.servers.${serverName}`,
             });
           }
@@ -327,7 +327,7 @@ export async function collectRuntimeToolSchemaFindings(
               message: `Configured MCP server "${serverName}" was not checked during read-only inspection because OAuth may rotate external credentials.`,
               path: `mcp.servers.${serverName}`,
               fixHint:
-                "For configured servers, run `aurotrone mcp probe <name>` against the serving configuration. Validate plugin-provided or agent-local MCP servers from an authenticated serving-agent turn so refreshed credentials persist with their owner.",
+                "For configured servers, run `max mcp probe <name>` against the serving configuration. Validate plugin-provided or agent-local MCP servers from an authenticated serving-agent turn so refreshed credentials persist with their owner.",
             });
             reportedBundleRuntimeDiagnostics.add(serverName);
           }

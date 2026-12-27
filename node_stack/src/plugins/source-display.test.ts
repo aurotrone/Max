@@ -8,20 +8,20 @@ import type { PluginSourceRoots } from "./roots.js";
 import { formatPluginSourceForTable, resolvePluginSourceRoots } from "./source-display.js";
 
 const roots = {
-  stock: path.resolve(path.sep, "opt", "homebrew", "lib", "node_modules", "aurotrone", "extensions"),
-  global: path.resolve(path.sep, "Users", "x", ".aurotrone", "extensions"),
-  workspace: path.resolve(path.sep, "Users", "x", "ws", ".aurotrone", "extensions"),
+  stock: path.resolve(path.sep, "opt", "homebrew", "lib", "node_modules", "max", "extensions"),
+  global: path.resolve(path.sep, "Users", "x", ".max", "extensions"),
+  workspace: path.resolve(path.sep, "Users", "x", "ws", ".max", "extensions"),
 };
 const format = (origin: PluginOrigin, source: string, sourceRoots: PluginSourceRoots = roots) =>
   formatPluginSourceForTable({ origin, source }, sourceRoots);
 
 it.each([
-  { directory: "p-home", expectedRoot: "$AUROTRONE_HOME" },
+  { directory: "p-home", expectedRoot: "$MAX_HOME" },
   { directory: "p-home-other", expectedRoot: path.resolve(path.sep, "tmp", "p-home-other") },
 ])("preserves source identity for $directory", ({ directory, expectedRoot }) => {
   const homeDir = path.resolve(path.sep, "tmp", "p-home");
   const source = path.resolve(path.sep, "tmp", directory, "p", "index.js");
-  const out = withPathResolutionEnv(homeDir, { AUROTRONE_HOME: homeDir }, () =>
+  const out = withPathResolutionEnv(homeDir, { MAX_HOME: homeDir }, () =>
     format("config", source),
   );
 
@@ -63,10 +63,10 @@ it("middle-truncates long out-of-root source paths for table rows", () => {
 });
 
 it("ignores untrusted explicit env override for the stock source root", () => {
-  const homeDir = path.resolve(path.sep, "tmp", "aurotrone-home");
+  const homeDir = path.resolve(path.sep, "tmp", "max-home");
   const rawEnv = {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: "~/bundled",
-    AUROTRONE_STATE_DIR: "~/state",
+    MAX_BUNDLED_PLUGINS_DIR: "~/bundled",
+    MAX_STATE_DIR: "~/state",
   };
   const stock = withPathResolutionEnv(homeDir, rawEnv, resolveBundledPluginsDir);
   assert(stock, "expected bundled plugin source root");
@@ -77,6 +77,6 @@ it("ignores untrusted explicit env override for the stock source root", () => {
   ).toEqual({
     stock,
     global: path.join(homeDir, "state", "extensions"),
-    workspace: path.join(homeDir, "ws", ".aurotrone", "extensions"),
+    workspace: path.join(homeDir, "ws", ".max", "extensions"),
   });
 });

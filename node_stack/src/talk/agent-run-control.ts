@@ -230,7 +230,7 @@ export async function controlTalkAgentRun(
     active: false,
     ...(mode === "cancel" ? { aborted: false } : { queued: false }),
     reason: "no_active_run",
-    message: `There is no active Aurotrone run to ${mode === "cancel" ? "cancel" : "steer"}.`,
+    message: `There is no active Max run to ${mode === "cancel" ? "cancel" : "steer"}.`,
     ...controlResultPresentation,
   });
   if (!current.sessionId || (target === undefined && !isLegacyCurrent())) {
@@ -275,8 +275,8 @@ export async function controlTalkAgentRun(
             ? await params.cancelRun(target.runId)
             : preparedOwner.exactOwner?.abort() === true);
     const message = aborted
-      ? "Cancelled the active Aurotrone run."
-      : "Aurotrone could not cancel the active run.";
+      ? "Cancelled the active Max run."
+      : "Max could not cancel the active run.";
     return {
       ok: aborted,
       ...controlResultContext,
@@ -432,7 +432,7 @@ export async function controlTalkAgentRun(
   const message = unconfirmed
     ? AGENT_INPUT_UNCONFIRMED_MESSAGE
     : mode === "followup"
-      ? "Queued that follow-up for the active Aurotrone run."
+      ? "Queued that follow-up for the active Max run."
       : "Got it. I steered the active run.";
   return {
     ok: !unconfirmed,

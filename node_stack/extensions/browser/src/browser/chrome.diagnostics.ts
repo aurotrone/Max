@@ -1,8 +1,8 @@
-import { collectErrorGraphCandidates, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { collectErrorGraphCandidates, extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { CHROME_REACHABILITY_TIMEOUT_MS, CHROME_WS_READY_TIMEOUT_MS } from "./cdp-timeouts.js";
 import { CdpSocketError } from "./cdp-websocket.js";
 import {

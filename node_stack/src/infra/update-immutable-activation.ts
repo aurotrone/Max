@@ -488,7 +488,7 @@ export async function activateImmutableUpdate(
     let record = await requireRecord(installation.root);
     assertCurrent();
     if (record.activation?.operation) {
-      throw new Error("Immutable activation recovery is pending; run aurotrone update recover.");
+      throw new Error("Immutable activation recovery is pending; run max update recover.");
     }
     assertImmutableDescriptorCurrent(record.descriptor);
     const expected = options.expectedPrepared;
@@ -637,7 +637,7 @@ export async function recoverImmutableUpdate(options: Options): Promise<Immutabl
       });
       assertCurrent();
       return withGatewayServiceOperationLock(
-        { AUROTRONE_SYSTEMD_UNIT: current.descriptor.service.unit },
+        { MAX_SYSTEMD_UNIT: current.descriptor.service.unit },
         async (assertNative) => {
           const assertRecovery = () => {
             assertCurrent();

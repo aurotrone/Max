@@ -1,7 +1,7 @@
 import { syncBuiltinESMExports } from "node:module";
 import v8 from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
@@ -12,7 +12,7 @@ import {
   withSessionPendingInputPersistence,
 } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { readTranscriptStorageRows } from "../../config/sessions/session-accessor.sqlite-read.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { appendSessionManagerActor } from "./session-manager-actor-append.js";
 import { assistantText, withSessionState } from "./session-manager-fixtures.test-support.js";
 import { withSelectedTranscriptReader } from "./session-manager-reader.test-support.js";
@@ -45,7 +45,7 @@ it("keeps one admitted copy of a shared frozen tool payload", () =>
         expect(message.details.shared).toBe(message.content[0]);
         expect(message.details.unchanged).toBe(unchanged);
         expect(JSON.stringify(manager.buildSessionContext().messages)).toBe(`[${bytes}]`);
-        const database = openAurotroneAgentDatabase({
+        const database = openMaxAgentDatabase({
           agentId: scope.agentId,
           path: scope.storePath,
         });

@@ -16,7 +16,7 @@ import {
   tryBeginGatewayRootWorkAdmission,
   tryBeginGatewaySuspendAdmission,
 } from "../process/gateway-work-admission.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTestAdmittedRunContext } from "./admitted-run-context.test-support.js";
 import {
   captureAgentHarnessCompletionCustody,
@@ -45,7 +45,7 @@ function withRetainedSource(
   }) => void | Promise<void>,
   options?: { duringCapture?: () => void; owner?: "embedded" | "no root" | "offline" },
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async () => {
+  return withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const context = createContext();
     if (options?.owner === "embedded" || options?.owner === "no root") {
@@ -67,8 +67,8 @@ function withRetainedSource(
     const offline =
       options?.owner === "offline"
         ? (
-            await import("../state/aurotrone-state-db-async-lifecycle.js")
-          ).createAurotroneDatabaseMaintenanceScope()
+            await import("../state/max-state-db-async-lifecycle.js")
+          ).createMaxDatabaseMaintenanceScope()
         : undefined;
     let callerCurrent = true;
     let sourceCurrent = true;

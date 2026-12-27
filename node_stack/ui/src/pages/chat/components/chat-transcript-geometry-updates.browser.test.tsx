@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { action } from "solid-js";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type { ApplicationContext } from "../../../app/context.ts";
@@ -33,7 +33,7 @@ function geometryMessages(count: number) {
     role: index % 2 === 0 ? "user" : "assistant",
     content: `Row ${index}`,
     timestamp: index + 1,
-    __aurotrone: { id: `geometry-row-${index}` },
+    __max: { id: `geometry-row-${index}` },
   }));
 }
 

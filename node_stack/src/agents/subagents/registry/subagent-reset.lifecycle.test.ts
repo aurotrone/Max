@@ -26,7 +26,7 @@ import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-ow
 import { beginSessionEffect } from "../../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { isPidAlive } from "../../../shared/pid-alive.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { getSession, listRunningSessions } from "../../bash-process-registry.js";
 import { createExecTool } from "../../bash-tools.exec-run.js";
@@ -505,8 +505,8 @@ it.each(["chat", "rpc"] as const)(
     try {
       await withEnvAsync(
         {
-          AUROTRONE_SERVICE_MARKER: "reset-exec-test",
-          AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+          MAX_SERVICE_MARKER: "reset-exec-test",
+          MAX_EXEC_SHELL_SNAPSHOT: "0",
           SHELL: "/bin/sh",
         },
         async () => {

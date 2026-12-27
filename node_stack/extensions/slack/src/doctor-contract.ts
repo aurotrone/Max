@@ -1,8 +1,8 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   defineChannelAliasMigration,
@@ -10,7 +10,7 @@ import {
   hasLegacyAccountStreamingAliases,
   normalizeChannelConfigEntries,
   stripRetiredChannelKeys,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { resolveSlackNativeStreaming, resolveSlackStreamingMode } from "./streaming-compat.js";
 
 const streamingAliasMigration = defineChannelAliasMigration({
@@ -61,48 +61,48 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "slack", "enterpriseOrgInstall"],
     message:
-      'channels.slack.enterpriseOrgInstall is retired; Slack now detects org-wide installations automatically. Run "aurotrone doctor --fix".',
+      'channels.slack.enterpriseOrgInstall is retired; Slack now detects org-wide installations automatically. Run "max doctor --fix".',
   },
   {
     path: ["channels", "slack", "accounts"],
     message:
-      'channels.slack.accounts.<id>.enterpriseOrgInstall is retired; Slack now detects org-wide installations automatically. Run "aurotrone doctor --fix".',
+      'channels.slack.accounts.<id>.enterpriseOrgInstall is retired; Slack now detects org-wide installations automatically. Run "max doctor --fix".',
     match: (value) => hasLegacyAccountStreamingAliases(value, hasEnterpriseOrgInstall),
   },
   {
     path: ["channels", "slack"],
     message:
-      'channels.slack.capabilities.interactiveReplies is retired; use typed presentation actions instead. Run "aurotrone doctor --fix".',
+      'channels.slack.capabilities.interactiveReplies is retired; use typed presentation actions instead. Run "max doctor --fix".',
     match: hasInteractiveRepliesCapability,
   },
   {
     path: ["channels", "slack", "accounts"],
     message:
-      'channels.slack.accounts.<id>.capabilities.interactiveReplies is retired; use typed presentation actions instead. Run "aurotrone doctor --fix".',
+      'channels.slack.accounts.<id>.capabilities.interactiveReplies is retired; use typed presentation actions instead. Run "max doctor --fix".',
     match: (value) => hasLegacyAccountStreamingAliases(value, hasInteractiveRepliesCapability),
   },
   {
     path: ["channels", "slack"],
     message:
-      'channels.slack.dm.replyToMode moved to replyToModeByChatType.direct. Run "aurotrone doctor --fix".',
+      'channels.slack.dm.replyToMode moved to replyToModeByChatType.direct. Run "max doctor --fix".',
     match: dmReplyModeMigration.hasLegacy,
   },
   {
     path: ["channels", "slack", "accounts"],
     message:
-      'channels.slack.accounts.<id>.dm.replyToMode moved to replyToModeByChatType.direct. Run "aurotrone doctor --fix".',
+      'channels.slack.accounts.<id>.dm.replyToMode moved to replyToModeByChatType.direct. Run "max doctor --fix".',
     match: (value) => hasLegacyAccountStreamingAliases(value, dmReplyModeMigration.hasLegacy),
   },
   {
     path: ["channels", "slack"],
     message:
-      'channels.slack.thread.requireExplicitMention is legacy; use channels.slack.implicitMentions.threadParticipation instead. Run "aurotrone doctor --fix".',
+      'channels.slack.thread.requireExplicitMention is legacy; use channels.slack.implicitMentions.threadParticipation instead. Run "max doctor --fix".',
     match: threadMentionPolicyMigration.hasLegacy,
   },
   {
     path: ["channels", "slack", "accounts"],
     message:
-      'channels.slack.accounts.<id>.thread.requireExplicitMention is legacy; use channels.slack.accounts.<id>.implicitMentions.threadParticipation instead. Run "aurotrone doctor --fix".',
+      'channels.slack.accounts.<id>.thread.requireExplicitMention is legacy; use channels.slack.accounts.<id>.implicitMentions.threadParticipation instead. Run "max doctor --fix".',
     match: (value) =>
       hasLegacyAccountStreamingAliases(value, threadMentionPolicyMigration.hasLegacy),
   },
@@ -111,7 +111,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const retired = stripRetiredChannelKeys({

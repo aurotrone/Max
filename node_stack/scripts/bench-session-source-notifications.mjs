@@ -107,13 +107,13 @@ async function run(kind, index) {
     plugins: { enabled: false },
     session: { store: path.join(aliases, "{agentId}", "history.json") },
   };
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   fs.writeFileSync(configPath, JSON.stringify(config));
   const log = fs.openSync(path.join(fixture, "gateway.log"), "w");
   const args = [
     "--import",
     new URL("./lib/session-source-observer-preload.mjs", import.meta.url).href,
-    path.join(installed, "aurotrone.mjs"),
+    path.join(installed, "max.mjs"),
     "gateway",
     "run",
     "--port",
@@ -124,15 +124,15 @@ async function run(kind, index) {
   ];
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: configPath,
     HOME: fixture,
     USERPROFILE: fixture,
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_NO_AUTO_UPDATE: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_DISABLE_BONJOUR: "1",
+    MAX_NO_RESPAWN: "1",
+    MAX_NO_AUTO_UPDATE: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_DISABLE_BONJOUR: "1",
     SOURCE_PROOF_ROOT: fixture,
     SOURCE_PROOF_DIAGNOSTIC: values.diagnostic ? "1" : "0",
   };

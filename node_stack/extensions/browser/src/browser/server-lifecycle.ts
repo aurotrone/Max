@@ -1,5 +1,5 @@
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
-import { stopAurotroneChrome } from "./chrome.js";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
+import { stopMaxChrome } from "./chrome.js";
 import type { BrowserServerState } from "./server-context.js";
 import { beginProfileTransition } from "./server-context.lifecycle.js";
 
@@ -21,7 +21,7 @@ export async function stopKnownBrowserProfiles(params: {
       return;
     }
     if (runtime.running) {
-      await stopAurotroneChrome(runtime.running);
+      await stopMaxChrome(runtime.running);
       if (await raceWithTimeout(drain, PROFILE_SHUTDOWN_GRACE_MS, () => null, { ref: false })) {
         return;
       }
@@ -31,7 +31,7 @@ export async function stopKnownBrowserProfiles(params: {
   const settled = await Promise.allSettled(drains);
   const failed = settled.find((result) => result.status === "rejected");
   if (failed?.status === "rejected") {
-    params.onWarn(`aurotrone browser stop failed: ${String(failed.reason)}`);
+    params.onWarn(`max browser stop failed: ${String(failed.reason)}`);
     throw failed.reason;
   }
 }

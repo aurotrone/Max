@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { PluginToolMatcher } from "./hook-types.js";
 
 export type PluginToolMatcherScope = {
@@ -45,7 +45,7 @@ export function normalizePluginToolMatcher(matcher: unknown): PluginToolMatcher 
       NON_CANONICAL_TOOL_MATCHER_NAMES.has(canonicalToolName) ||
       NON_CANONICAL_TOOL_MATCHER_NAMES.has(toolName.trim())
     ) {
-      throw new TypeError("tool hook matcher entries must use canonical Aurotrone tool ids");
+      throw new TypeError("tool hook matcher entries must use canonical Max tool ids");
     }
     normalized.add(canonicalToolName === "tool_call" ? "dispatch_action" : canonicalToolName);
   }

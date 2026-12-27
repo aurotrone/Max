@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { zaloPlugin } from "./channel.js";
 
 describe("zaloPlugin.actions.describeMessageTool", () => {
   it("honors the selected Zalo account during discovery", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         zalo: {
           enabled: true,
@@ -41,14 +41,14 @@ describe("zaloPlugin.actions.describeMessageTool", () => {
               botToken: {
                 source: "env",
                 provider: "default",
-                id: "AUROTRONE_TEST_MISSING_ZALO_TOKEN",
+                id: "MAX_TEST_MISSING_ZALO_TOKEN",
               },
             },
             healthy: { botToken: "healthy-token" },
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     expect(zaloPlugin.actions?.describeMessageTool?.({ cfg })).toEqual({
       actions: ["send"],
       capabilities: [],

@@ -1,6 +1,6 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { coerceErrorMessage } from "@max/normalization-core";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import type { TemplateSetupFailure, TemplateSetupReport } from "./conversation.js";
 import type { ChatTemplateAddInput } from "./gateway-add-input.js";
 import { buildGatewayTemplateAddPlan } from "./gateway-add-plan.js";
@@ -11,7 +11,7 @@ import type { TemplateAddPlan, TemplateAddPlanAction, TemplateReadResult } from 
 
 type VerifiedTemplateSource = Extract<TemplateReadResult, { ok: true }>;
 function withoutAgent(
-  config: import("../config/types.aurotrone.js").AurotroneConfig,
+  config: import("../config/types.max.js").MaxConfig,
   agentId: string,
 ) {
   const entries = { ...config.agents?.entries };
@@ -52,8 +52,8 @@ export async function finishTemplateDependencies(
   input: ChatTemplateAddInput,
   agentId: string,
   workspace: string,
-  stateContext: AurotroneStateWorkerContext,
-  lease: AurotroneStateAsyncLeaseContext,
+  stateContext: MaxStateWorkerContext,
+  lease: MaxStateAsyncLeaseContext,
 ): Promise<TemplateSetupReport> {
   const report: TemplateSetupReport = { failures: [], mcpServers: [] };
   const options = {

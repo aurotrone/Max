@@ -1,5 +1,5 @@
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import type { ModelDecisionCapabilities } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import type { ModelDecisionCapabilities } from "@max/model-catalog-core/model-catalog-types";
 
 export function normalizeCapabilities(decision: ModelDecisionCapabilities, id = "native") {
   const model = { id, name: "Fixture", inference: { chat: false, decision } };

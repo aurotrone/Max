@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import type {
-  AurotronePluginToolContext,
+  MaxPluginToolContext,
   PluginServiceSchedulerV1,
   PluginServiceSessionWorkV1,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import { actions, consoleTools, describeAction, docsFor, fieldsFor } from "./catalog.js";
 import { createConsoleRunner, previewCoordinator, type PinnedTransport } from "./coordinator.js";
 import { leaseView, record } from "./lease.js";
@@ -33,7 +33,7 @@ type Caller = {
   signal?: AbortSignal;
 };
 export type Execution = Caller & {
-  sessionExec?: AurotronePluginToolContext<2>["sessionExec"];
+  sessionExec?: MaxPluginToolContext<2>["sessionExec"];
   workspaceDir?: string;
   agentId: string;
   assertCurrent: () => void;

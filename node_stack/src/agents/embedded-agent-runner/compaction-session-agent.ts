@@ -1,6 +1,6 @@
-import type { LlmRuntime } from "@aurotrone/ai";
+import type { LlmRuntime } from "@max/ai";
 import type { ThinkLevel } from "../../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveDiagnosticModelContentCapturePolicy } from "../../infra/diagnostic-llm-content.js";
 import {
   createDiagnosticEmbeddedRunOwner,
@@ -40,7 +40,7 @@ async function prepareCompactionSessionAgent(params: {
   effectiveModel: ProviderRuntimeModel;
   resolvedApiKey?: string;
   authStorage: Parameters<typeof resolveEmbeddedAgentStream>[0]["authStorage"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   modelId: string;
   thinkLevel: ThinkLevel;

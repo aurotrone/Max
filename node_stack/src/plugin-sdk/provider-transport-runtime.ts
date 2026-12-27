@@ -2,15 +2,15 @@ export { buildGuardedModelFetch } from "../agents/provider-transport-fetch.js";
 export { buildOpenAICompletionsParams } from "../agents/openai-transport-stream.js";
 export { buildAssistantMessage } from "../agents/stream-message-shared.js";
 /** @deprecated Bundled provider option composition; not a third-party SDK contract. */
-export { applyAnthropicThinkingOptions } from "@aurotrone/ai/internal/anthropic";
+export { applyAnthropicThinkingOptions } from "@max/ai/internal/anthropic";
 /** @deprecated Bundled provider transport primitives; not a third-party SDK contract. */
-export { clampMaxTokensToModel, iterateSseFrames } from "@aurotrone/ai/internal/shared";
+export { clampMaxTokensToModel, iterateSseFrames } from "@max/ai/internal/shared";
 export {
   prepareSystemPrompt,
   sortPromptCacheToolsByName,
   splitSystemPromptCacheBoundary,
   stripSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 export { transformTransportMessages } from "../agents/transport-message-transform.js";
 export {
   describeToolResultMediaPlaceholder,
@@ -18,13 +18,13 @@ export {
   extractToolResultText,
   formatToolResultText,
   isImageWithMediaPayload,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 export {
   buildGoogleGenerationConfig,
   buildGooglePerUserQuotaRequest,
   buildGoogleSimpleThinking,
   readGooglePlanErrorCode,
-} from "@aurotrone/ai/internal/google";
+} from "@max/ai/internal/google";
 export {
   applyProviderPayloadHook,
   coerceTransportToolCallArguments,
@@ -54,4 +54,4 @@ export {
   sanitizeTransportPayloadText,
   withProviderAcceptanceObserver,
   type WritableTransportStream,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";

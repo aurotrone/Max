@@ -83,7 +83,7 @@ describe("channel hub refresh actions", () => {
     expect(
       refreshButtons.map(
         (button) =>
-          (button.closest("aurotrone-tooltip") as (HTMLElement & { content?: string }) | null)
+          (button.closest("max-tooltip") as (HTMLElement & { content?: string }) | null)
             ?.content,
       ),
     ).toEqual(["Updated just now", "Updated just now"]);
@@ -108,7 +108,7 @@ describe("channel hub refresh actions", () => {
 const channelPlugin: PluginCatalogItem = {
   id: "slack",
   name: "Slack",
-  description: "Aurotrone Slack channel plugin for channels, DMs, commands, and app events.",
+  description: "Max Slack channel plugin for channels, DMs, commands, and app events.",
   origin: "bundled",
   installed: true,
   enabled: false,
@@ -135,7 +135,7 @@ describe("channels plugin presentation metadata", () => {
     const row = container.querySelector(".channels-item");
     expect(row?.querySelector(".settings-row__title")?.textContent).toBe("Slack");
     expect(row?.querySelector(".settings-row__desc")?.textContent).toBe(
-      "Aurotrone Slack channel plugin for channels, DMs, commands, and app events.",
+      "Max Slack channel plugin for channels, DMs, commands, and app events.",
     );
     expect(row?.querySelector("img")?.getAttribute("src")).toBe("blob:slack-plugin-icon");
     const detailIcon = container.querySelector(".channels-detail .oc-dialog__title img");

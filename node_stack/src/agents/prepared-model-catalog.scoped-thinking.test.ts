@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 import { createEmptyPreparedModelRuntimeFixture } from "./embedded-agent-runner/model.fixture.test-support.js";
 import { resolveLegacyInheritedAuthDir } from "./legacy-inherited-auth-dir.js";
@@ -63,7 +63,7 @@ function catalog(entries: ModelCatalogEntry[]): ModelCatalogSnapshot {
   return { entries, routeVariants: entries };
 }
 
-function owner(config: AurotroneConfig, entries: ModelCatalogEntry[]): PreparedModelRuntimeSnapshot {
+function owner(config: MaxConfig, entries: ModelCatalogEntry[]): PreparedModelRuntimeSnapshot {
   return {
     inheritedAuthDir: resolveLegacyInheritedAuthDir(config),
     ...createEmptyPreparedModelRuntimeFixture({
@@ -104,7 +104,7 @@ const entry = {
 const inputRoute = { api: entry.api, baseUrl: entry.baseUrl };
 
 async function readThinking(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Omit<
     Parameters<typeof import("./prepared-model-catalog.js").loadProviderScopedThinkingCatalog>[0],
     "config" | "provider" | "model"
@@ -143,7 +143,7 @@ function nativeEntry(overrides: Partial<ModelCatalogEntry> = {}): ModelCatalogEn
   };
 }
 
-function accountConfig(apiKey: string): AurotroneConfig {
+function accountConfig(apiKey: string): MaxConfig {
   return { models: { providers: { acme: { baseUrl: entry.baseUrl, apiKey, models: [] } } } };
 }
 
@@ -193,7 +193,7 @@ it.each([
   { name: "route-free native observation", replacementKey: "fixture-account-b", native: true },
 ])("retains admitted capabilities across $name", async ({ replacementKey, native }) => {
   const config = accountConfig("fixture-account-a");
-  const replaced: AurotroneConfig = {
+  const replaced: MaxConfig = {
     ...accountConfig(replacementKey),
     skills: { entries: { marker: { enabled: false } } },
   };
@@ -218,9 +218,9 @@ it.each([
 });
 
 it.each([
-  ["same-id physical route", entry.id, "aurotrone", false],
+  ["same-id physical route", entry.id, "max", false],
   ["native route", entry.id, "native-one", false],
-  ["published physical facts", "native-only", "aurotrone", true],
+  ["published physical facts", "native-only", "max", true],
 ] as const)(
   "retains native and physical capture facts: %s",
   async (_label, nativeId, runtime, publishedSelected) => {
@@ -248,10 +248,10 @@ it.each([
     current = false;
     const result = await readAdmitted(admitted, {
       agentRuntime: runtime,
-      ...(runtime === "aurotrone" ? { requiredInputRoute: inputRoute } : {}),
+      ...(runtime === "max" ? { requiredInputRoute: inputRoute } : {}),
     });
     const physical = publishedSelected ? discovered : configured;
-    expect(result).toContainEqual(runtime === "aurotrone" ? physical : native);
+    expect(result).toContainEqual(runtime === "max" ? physical : native);
     expect(result).toContainEqual(discovered);
     expect(readFullModelCatalog).toHaveBeenCalledOnce();
     expect(loadNativeModelCatalog).not.toHaveBeenCalled();
@@ -355,11 +355,11 @@ it("rejects published capabilities from a different route", async () => {
 
 it.each([
   { runtime: "native-one", acquired: true },
-  { runtime: "aurotrone", acquired: false },
+  { runtime: "max", acquired: false },
 ])(
   "prewarms the default native catalog with the first turn's selection (runtime=$runtime)",
   async ({ runtime, acquired }) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: `${entry.provider}/${entry.id}`,
@@ -379,7 +379,7 @@ it.each([
 
 it.each<{
   name: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   authModes: PreparedModelRuntimeSnapshot["authModes"];
   acquired: boolean;
 }>([

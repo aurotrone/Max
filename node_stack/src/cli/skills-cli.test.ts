@@ -19,8 +19,8 @@ describe("skills formatting", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("preserves the named profile on every human AuroHub hint", () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+    vi.stubEnv("MAX_PROFILE", "work");
+    vi.stubEnv("MAX_CONTAINER_HINT", "");
     const empty = report([]);
     for (const output of [
       formatSkillsList(empty, {}),
@@ -28,7 +28,7 @@ describe("skills formatting", () => {
       formatSkillsCheck(empty, {}),
     ]) {
       for (const action of ["search", "install", "update"]) {
-        expect(output).toContain(`aurotrone --profile work skills ${action}`);
+        expect(output).toContain(`max --profile work skills ${action}`);
       }
     }
   });

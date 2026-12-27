@@ -7,21 +7,21 @@ title: "Advisor plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Reviews ongoing agent work on the session's own model and offers one short correction.
 
 ## Distribution
 
-- Package: `@aurotrone/advisor`
-- Install route: included in Aurotrone
+- Package: `@max/advisor`
+- Install route: included in Max
 
 ## Surface
 
 This plugin declares no channels, providers, commands, or contracts.
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## How Advisor works
 
@@ -102,7 +102,7 @@ Behavior and limits:
   `plugins.entries.advisor.hooks`, which trusted plugins have by default.
 - When Codex refuses the tool-free fork, Gateway warning logs record
   `advisor: review skipped` with `tool_policy` (native tools restricted),
-  `sandbox` (Aurotrone sandboxing active), or `exec_host_node` (execution assigned
+  `sandbox` (Max sandboxing active), or `exec_host_node` (execution assigned
   to a paired node). No review ran. Inspect the session's effective policy;
   Advisor does not change it or switch runtimes or credentials. These skips are
   distinct from `fork_failed`, which means an unexpected fork failure.
@@ -133,4 +133,4 @@ by one short correction. There is no second verification pass: a well-formed
 `CORRECTION` steers the active run directly, and any other reply delivers
 nothing. If the run already ended, the correction is dropped.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

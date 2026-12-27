@@ -19,27 +19,27 @@ export {
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
 export {
-  openAurotroneAgentSqliteWorkerStore,
-  openAurotroneAgentSqliteWorkerStoreV2,
-  type AurotroneAgentSqliteWorkerStore,
-  type AurotroneAgentSqliteWorkerAuthorityV2,
-  type AurotroneAgentSqliteWorkerStoreV2,
-} from "../state/aurotrone-agent-worker-store.js";
+  openMaxAgentSqliteWorkerStore,
+  openMaxAgentSqliteWorkerStoreV2,
+  type MaxAgentSqliteWorkerStore,
+  type MaxAgentSqliteWorkerAuthorityV2,
+  type MaxAgentSqliteWorkerStoreV2,
+} from "../state/max-agent-worker-store.js";
 
 export {
-  ensureAurotroneAgentDatabaseSchema,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-export { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-export { withFreshAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
-export { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+  ensureMaxAgentDatabaseSchema,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+export { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+export { withFreshMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly-open.js";
+export { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
 export {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../state/aurotrone-agent-execution.js";
-export type { AurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution-contract.js";
-export { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
-export { ensureAurotroneAgentStandingIntentsSchema } from "../state/aurotrone-agent-standing-intents-schema.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../state/max-agent-execution.js";
+export type { MaxAgentDatabaseExecution } from "../state/max-agent-execution-contract.js";
+export { assertMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
+export { ensureMaxAgentStandingIntentsSchema } from "../state/max-agent-standing-intents-schema.js";
 export {
   compileSqliteQueryBindings,
   enableNodeSqliteKyselyStatementCache,
@@ -54,18 +54,18 @@ export {
 } from "../infra/sqlite-snapshot-source.js";
 export { assertTransactionUsable } from "../infra/sqlite-transaction.js";
 export {
-  borrowAurotroneAgentDatabase,
+  borrowMaxAgentDatabase,
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   openNodeSqliteDatabase,
-  openAurotroneAgentDatabase,
+  openMaxAgentDatabase,
   prepareSqliteQuerySync,
-  runAurotroneAgentWriteAdmission,
+  runMaxAgentWriteAdmission,
   runSqliteImmediateTransaction,
   runSqliteImmediateTransactionSync,
-  withAurotroneAgentDatabaseAsync,
-  withAurotroneAgentDatabaseWrite,
+  withMaxAgentDatabaseAsync,
+  withMaxAgentDatabaseWrite,
 } from "./sqlite-runtime-legacy.js";
-export { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+export { tableExists } from "../state/max-state-db-schema-helpers.js";

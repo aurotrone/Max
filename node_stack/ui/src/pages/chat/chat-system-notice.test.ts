@@ -27,7 +27,7 @@ function pending(
       runId: "run",
       acceptedAt: 1000,
       state,
-      message: { ...message, __aurotrone: { id: "pending:input-1", transport: { clients } } },
+      message: { ...message, __max: { id: "pending:input-1", transport: { clients } } },
     },
   ];
 }
@@ -188,7 +188,7 @@ describe("system notices through pending-to-history promotion", () => {
       content,
       timestamp: 1000,
       provenance: { kind: "internal_system", sourceTool: "cli_harness_context" },
-      __aurotrone: {
+      __max: {
         id: "context-1",
         importedFrom: "claude-cli",
         cliSessionId: "cli-1",
@@ -208,7 +208,7 @@ describe("system notices through pending-to-history promotion", () => {
       role: "assistant",
       content: [{ type: "toolCall", id, name: "read", arguments: { path: "README.md" } }],
       timestamp,
-      __aurotrone: { runId: "same-run" },
+      __max: { runId: "same-run" },
     });
     expect(render([tool("before", 999), context, tool("after", 1001)], [])).toMatchObject([
       { kind: "group", role: "tool" },
@@ -247,11 +247,11 @@ it("keeps repair instructions out of pending and saved chat while preserving quo
 it("keeps ordinary automation output and presents marked alerts without a chat retry", () => {
   const message = {
     role: "assistant",
-    provider: "aurotrone",
+    provider: "max",
     model: "automation-result",
-    aurotroneAutomation: { kind: "cron", jobId: "inventory", runId: "run" },
+    maxAutomation: { kind: "cron", jobId: "inventory", runId: "run" },
     content:
-      'Automation "Inventory check" failed 2 times in a row\nCause: automation script failed internally\nAurotrone couldn\'t confirm whether a message was delivered.',
+      'Automation "Inventory check" failed 2 times in a row\nCause: automation script failed internally\nMax couldn\'t confirm whether a message was delivered.',
     timestamp: 1000,
   };
   const completion = { ...message, idempotencyKey: "cron-current-completion:inventory:1" };
@@ -300,14 +300,14 @@ it("keeps ordinary automation output and presents marked alerts without a chat r
 it("recognizes saved restart and automation notices in delivery mirrors", () => {
   const mirror = {
     role: "assistant",
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
     timestamp: 1000,
   };
   const automation = (content: string) => ({
     ...mirror,
     content,
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "cron",
       type: "system-notice",
@@ -319,13 +319,13 @@ it("recognizes saved restart and automation notices in delivery mirrors", () => 
       ...mirror,
       idempotencyKey: "restart-sentinel-notice:main:1",
       content:
-        "Gateway restart config-patch ok (config.patch)\nRecommended follow-up: run aurotrone doctor",
+        "Gateway restart config-patch ok (config.patch)\nRecommended follow-up: run max doctor",
     },
     automation(
-      '⚠️ Automation "Health check" was auto-disabled after 3 consecutive schedule errors.\nRun `aurotrone automations enable private-id`.',
+      '⚠️ Automation "Health check" was auto-disabled after 3 consecutive schedule errors.\nRun `max automations enable private-id`.',
     ),
     automation(
-      'Automation "Health check" failed\nAurotrone couldn’t sign in to the model provider.\nThis one-time run has ended.',
+      'Automation "Health check" failed\nMax couldn’t sign in to the model provider.\nThis one-time run has ended.',
     ),
   ];
   const rows = render(messages, []);
@@ -415,14 +415,14 @@ describe("server notices without a dedicated renderer", () => {
       custom("cloud-workspace-conflict", {
         details: {
           paths: ["notes.txt"],
-          stagedResultRef: "refs/aurotrone/worker-results/synthetic-1",
+          stagedResultRef: "refs/max/worker-results/synthetic-1",
           totalCount: 1,
         },
       }),
     ],
     [
       "nested tool activity",
-      custom("aurotrone.nested-tool.v1", {
+      custom("max.nested-tool.v1", {
         content: [{ type: "toolCall", id: "call-1", name: "exec", arguments: {} }],
       }),
     ],
@@ -454,7 +454,7 @@ describe("plugin steering notices", () => {
           kind: "internal_system",
           sourceTool: `plugin:${pluginSteering?.pluginId ?? "review-helper"}`,
         },
-        __aurotrone: { ...baseMessage["__aurotrone"], pluginSteering },
+        __max: { ...baseMessage["__max"], pluginSteering },
       };
       const after = nativeMessage("assistant", "The rollback path is safe.", 1001, {
         runId: "run",
@@ -506,7 +506,7 @@ describe("plugin steering notices", () => {
       message: {
         ...baseMessage,
         ...fields,
-        __aurotrone: { pluginSteering: { pluginId: "review-helper", pluginName: "Review Helper" } },
+        __max: { pluginSteering: { pluginId: "review-helper", pluginName: "Review Helper" } },
       },
     };
     expect(projectChatSystemNotice(item)).toEqual([item]);
@@ -517,10 +517,10 @@ describe("skill review notices", () => {
   const notice = (skills: unknown) => ({
     role: "assistant",
     content: [{ type: "text", text: "💾 Learned: updated `deploy-staging`." }],
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
     timestamp: 2000,
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "skill-workshop",
       type: "skills-changed",
@@ -530,14 +530,14 @@ describe("skill review notices", () => {
         skills,
       },
     },
-    __aurotrone: { id: "notice-1", seq: 3 },
+    __max: { id: "notice-1", seq: 3 },
   });
   const question = { role: "user", content: "deploy it", timestamp: 1000 };
   const answer = nativeMessage("assistant", "Deployed.", 1500, { runId: "run" });
 
   it.each([
     [{ idempotencyKey: "skill-workshop-notice:review" }, true],
-    [{ __aurotrone: { idempotencyKey: "skill-workshop-notice:review" } }, true],
+    [{ __max: { idempotencyKey: "skill-workshop-notice:review" } }, true],
     [{ idempotencyKey: "ordinary-delivery" }, false],
     [{ idempotencyKey: "skill-workshop-notice:" }, false],
     [{ idempotencyKey: "skill-workshop-notice:review", provider: "model-provider" }, false],
@@ -546,7 +546,7 @@ describe("skill review notices", () => {
     [
       {
         idempotencyKey: "skill-workshop-notice:review",
-        aurotroneDeliveryMirror: {
+        maxDeliveryMirror: {
           kind: "skill-workshop-change",
           agentId: "main",
           runId: "review",
@@ -561,7 +561,7 @@ describe("skill review notices", () => {
       key: "legacy-notice",
       message: {
         role: "assistant",
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
         content: "💾 Learned: updated deploy-staging.",
         timestamp: 2000,
@@ -632,7 +632,7 @@ it("records only submitted model transitions and coalesces repeated queued selec
   const history = [
     before,
     first,
-    { ...lateMedia, __aurotrone: { ...lateMedia["__aurotrone"], lateMedia: true } },
+    { ...lateMedia, __max: { ...lateMedia["__max"], lateMedia: true } },
     submitted("5", "c"),
     submitted("6", "b"),
   ];

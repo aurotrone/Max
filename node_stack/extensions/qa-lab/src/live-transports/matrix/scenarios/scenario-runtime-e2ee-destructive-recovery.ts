@@ -1,5 +1,5 @@
 import {
-  createMatrixQaAurotroneCliRuntime,
+  createMatrixQaMaxCliRuntime,
   type MatrixQaCliRunResult,
 } from "./scenario-runtime-cli.js";
 import { buildMatrixQaCliE2eeAccountConfig } from "./scenario-runtime-e2ee-cli-config.js";
@@ -12,7 +12,7 @@ import {
 } from "./scenario-runtime-e2ee-cli-shared.js";
 import type { MatrixQaScenarioContext } from "./scenario-runtime-shared.js";
 
-export type MatrixQaCliRuntime = Awaited<ReturnType<typeof createMatrixQaAurotroneCliRuntime>>;
+export type MatrixQaCliRuntime = Awaited<ReturnType<typeof createMatrixQaMaxCliRuntime>>;
 
 function requireMatrixQaCliRuntimeEnv(context: MatrixQaScenarioContext) {
   if (!context.gatewayRuntimeEnv) {
@@ -24,7 +24,7 @@ function requireMatrixQaCliRuntimeEnv(context: MatrixQaScenarioContext) {
 }
 
 export function requireMatrixQaGatewayConfigPath(context: MatrixQaScenarioContext) {
-  const configPath = requireMatrixQaCliRuntimeEnv(context).AUROTRONE_CONFIG_PATH?.trim();
+  const configPath = requireMatrixQaCliRuntimeEnv(context).MAX_CONFIG_PATH?.trim();
   if (!configPath) {
     throw new Error("Matrix E2EE destructive QA scenarios require the gateway config path");
   }
@@ -39,7 +39,7 @@ export async function createMatrixQaRecoveryCliRuntime(params: {
   label: string;
   userId: string;
 }) {
-  return await createMatrixQaAurotroneCliRuntime({
+  return await createMatrixQaMaxCliRuntime({
     artifactLabel: params.label,
     initialConfig: buildMatrixQaCliE2eeAccountConfig({
       accountId: params.accountId,
@@ -122,7 +122,7 @@ export function assertMatrixQaCliCorruptSnapshotRefused(
   if (
     restore.result.exitCode === 0 ||
     restore.payload.success !== false ||
-    !restore.payload.error?.includes("aurotrone matrix doctor inspect")
+    !restore.payload.error?.includes("max matrix doctor inspect")
   ) {
     throw new Error(
       `Matrix corrupt crypto snapshot was not refused with Doctor guidance: ${restore.payload.error ?? "no error"}`,

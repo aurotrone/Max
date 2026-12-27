@@ -1,8 +1,8 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import fs, { type FileHandle } from "node:fs/promises";
-import type { Root } from "@aurotrone/fs-safe";
-import type { TempWorkspace, TempWorkspaceOptions } from "@aurotrone/fs-safe/temp";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import type { Root } from "@max/fs-safe";
+import type { TempWorkspace, TempWorkspaceOptions } from "@max/fs-safe/temp";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   observePlaybackSourceOpen,
@@ -23,8 +23,8 @@ vi.mock("../infra/fs-safe.js", async (importOriginal) => {
   };
 });
 
-vi.mock("@aurotrone/fs-safe/temp", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/temp")>();
+vi.mock("@max/fs-safe/temp", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/temp")>();
   return {
     ...actual,
     withTempWorkspace: <T>(
@@ -52,10 +52,10 @@ vi.mock("./media-probe.js", async (importOriginal) => ({
   })),
 }));
 
-const fixture = usePlaybackFixture("aurotrone-playback-staging-", [
+const fixture = usePlaybackFixture("max-playback-staging-", [
   "./ffmpeg-exec.js",
   "./media-probe.js",
-  "@aurotrone/fs-safe/temp",
+  "@max/fs-safe/temp",
   "../infra/fs-safe.js",
 ]);
 const { resolveTranscode, resolveMetadata } = fixture;

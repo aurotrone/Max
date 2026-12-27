@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { IDBFactory, indexedDB as fakeIndexedDB } from "fake-indexeddb";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   readMatrixIdbSnapshotJson,
@@ -241,7 +241,7 @@ async function restoreIndexedDatabases(
 
 export function resolveDefaultIdbSnapshotPath(): string {
   const stateDir =
-    process.env.AUROTRONE_STATE_DIR || path.join(process.env.HOME || "/tmp", ".aurotrone");
+    process.env.MAX_STATE_DIR || path.join(process.env.HOME || "/tmp", ".max");
   return path.join(stateDir, "matrix", "crypto-idb-snapshot.json");
 }
 

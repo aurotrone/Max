@@ -1,4 +1,4 @@
-import { truncateCodePoints } from "@aurotrone/normalization-core/code-points";
+import { truncateCodePoints } from "@max/normalization-core/code-points";
 import type { PresenceEntry } from "../../../packages/gateway-protocol/src/schema/snapshot.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { presenceUserKey } from "../../shared/presence-user.js";
@@ -42,7 +42,7 @@ function clearSessionTypingStateValue(state: SessionTypingState): void {
 }
 
 const sessionTypingState = resolveGlobalSingleton<SessionTypingState>(
-  Symbol.for("aurotrone.sessionTypingState"),
+  Symbol.for("max.sessionTypingState"),
   () => ({ broadcasts: new Map(), connections: new Map() }),
   clearSessionTypingStateValue,
 );

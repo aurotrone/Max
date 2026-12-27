@@ -25,9 +25,9 @@ export function createRecoveryConfigEnv(
 ) {
   env.HOME ??= home;
   env.USERPROFILE ??= home;
-  env.AUROTRONE_CONFIG_PATH ??= configPath;
-  env.AUROTRONE_STATE_DIR ??= stateDir;
-  env.AUROTRONE_DISABLE_BUNDLED_PLUGINS ??= "1";
+  env.MAX_CONFIG_PATH ??= configPath;
+  env.MAX_STATE_DIR ??= stateDir;
+  env.MAX_DISABLE_BUNDLED_PLUGINS ??= "1";
   env.VITEST ??= "true";
   return env;
 }
@@ -53,7 +53,7 @@ export async function makeSnapshot(configPath: string, config: Record<string, un
 }
 
 export function makeDeps(home: string, warn = vi.fn()) {
-  const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(home, ".max", "max.json");
   const deps: ObserveRecoveryDeps & { logger: Pick<typeof console, "warn" | "error"> } = {
     fs,
     env: {},
@@ -63,7 +63,7 @@ export function makeDeps(home: string, warn = vi.fn()) {
   return {
     deps,
     configPath,
-    auditPath: path.join(home, ".aurotrone", "logs", "config-audit.jsonl"),
+    auditPath: path.join(home, ".max", "logs", "config-audit.jsonl"),
     warn,
   };
 }

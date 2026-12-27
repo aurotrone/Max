@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { GhosttyTerminalController } from "@aurotrone/libterminal/browser";
+import type { GhosttyTerminalController } from "@max/libterminal/browser";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApplicationConfigCapability } from "../../app/config.ts";
 import { i18n } from "../../i18n/index.ts";
@@ -11,7 +11,7 @@ import { createTerminalPanelUpload, type TerminalPanelUpload } from "./terminal-
 
 const MAX_TERMINAL_UPLOAD_BYTES = 16 * 1024 * 1024;
 const invalidNativePath =
-  "Aurotrone can’t use the path returned for this file. Select Cancel to clear the batch.";
+  "Max can’t use the path returned for this file. Select Cancel to clear the batch.";
 
 function dropUpload(path: string, shell: string, uploadPathStyle?: "native", oversized = false) {
   const base = createApplicationConfigCapability({ resourceBasePath: "" });

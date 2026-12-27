@@ -1,4 +1,4 @@
-import type { GatewayClientRequestOptions } from "@aurotrone/gateway-client";
+import type { GatewayClientRequestOptions } from "@max/gateway-client";
 import type {
   ArtifactSummary as GatewayArtifactSummaryType,
   ArtifactsDownloadResult as GatewayArtifactsDownloadResultType,
@@ -12,7 +12,7 @@ import type {
   SessionsSendParams as GatewaySessionsSendParamsType,
   ToolsInvokeParams as GatewayToolsInvokeParamsType,
   ToolsInvokeResult as GatewayToolsInvokeResultType,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 
 export type {
   AgentsCreateParams,
@@ -28,7 +28,7 @@ export type {
   WorkerEnvironmentMetadata,
   WorkerEnvironmentState,
   WorkerTunnelStatus,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 
 export type JsonObject = Record<string, unknown>;
 
@@ -41,7 +41,7 @@ export type GatewayEvent = {
   stateVersion?: unknown;
 };
 
-export type AurotroneTransport = {
+export type MaxTransport = {
   request<T = unknown>(
     method: string,
     params?: unknown,
@@ -51,13 +51,13 @@ export type AurotroneTransport = {
   close?(): Promise<void> | void;
 };
 
-export type ConnectableAurotroneTransport = AurotroneTransport & {
+export type ConnectableMaxTransport = MaxTransport & {
   connect(): Promise<void>;
 };
 
 export type RuntimeSelection =
   | "auto"
-  | { type: "embedded"; id: "aurotrone" | "codex" | (string & {}) }
+  | { type: "embedded"; id: "max" | "codex" | (string & {}) }
   | { type: "cli"; id: "claude-cli" | (string & {}) }
   | { type: "acp"; harness: "claude" | "cursor" | "gemini" | "opencode" | (string & {}) }
   | { type: "managed"; provider: "local" | "node" | "testbox" | "cloud" | (string & {}) };
@@ -220,7 +220,7 @@ export type RunResult = {
   raw?: unknown;
 };
 
-export type AurotroneEventType =
+export type MaxEventType =
   | "run.created"
   | "run.queued"
   | "run.started"
@@ -249,11 +249,11 @@ export type AurotroneEventType =
   | "git.pr"
   | "raw";
 
-export type AurotroneEvent<TData = unknown> = {
+export type MaxEvent<TData = unknown> = {
   version: 1;
   id: string;
   ts: number;
-  type: AurotroneEventType;
+  type: MaxEventType;
   runId?: string;
   sessionId?: string;
   sessionKey?: string;

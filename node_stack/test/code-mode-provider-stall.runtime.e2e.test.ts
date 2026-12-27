@@ -10,9 +10,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -91,7 +91,7 @@ it(
       },
       { signal },
     );
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const events: Array<{ event?: string; payload?: unknown }> = [];
     onTestFailed(() => {
@@ -114,7 +114,7 @@ it(
         const baseUrl = await provider.listen();
         const providerModel = buildMockOpenAiResponsesProvider(baseUrl);
         const mock = { ...providerModel, config: { ...providerModel.config, timeoutSeconds: 2 } };
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: "code-mode-stall",
           gatewayToken: TOKEN,
           signal,
@@ -135,9 +135,9 @@ it(
             tools: { profile: "full", codeMode: { enabled: true, timeoutMs: 10_000 } },
           },
           env: {
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_AGENT_RUNTIME: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_AGENT_RUNTIME: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
             NO_PROXY: [process.env.NO_PROXY, new URL(baseUrl).host].filter(Boolean).join(","),
             no_proxy: [process.env.no_proxy, new URL(baseUrl).host].filter(Boolean).join(","),
           },
@@ -187,7 +187,7 @@ it(
         assert.ok(invalidOutput);
         expect(invalidOutput).toBe(
           [
-            "exec failed (invalid_input, input phase, no tools ran): SyntaxError at aurotrone-code-mode:user.js:1:28: the program ends unexpectedly after line 1, mid-statement:",
+            "exec failed (invalid_input, input phase, no tools ran): SyntaxError at max-code-mode:user.js:1:28: the program ends unexpectedly after line 1, mid-statement:",
             "return await exec({command:",
             `${" ".repeat(27)}^`,
             "An unescaped quote may have ended the code string early. No tools were dispatched; resend the complete program.",

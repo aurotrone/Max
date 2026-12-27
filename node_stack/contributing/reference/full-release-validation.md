@@ -34,7 +34,7 @@ to the immutable coverage identity.
 | [Continue a failed validation](full-release-validation/continuation.md)                     | Rerunning one job or failed children on an existing parent, and the post-merge continuation proof. |
 | [Extended-stable and changelog-only validation](full-release-validation/extended-stable.md) | Extended-stable dispatch, changelog-only reuse, and coverage policies.                             |
 | [Top-level stages](full-release-validation/stages.md)                                       | The umbrella stage matrix, evidence reuse, artifact producers, and decision states.                |
-| [Release checks stages](full-release-validation/release-checks.md)                          | The `Aurotrone Release Checks` stage matrix and the Docker release-path chunks.                     |
+| [Release checks stages](full-release-validation/release-checks.md)                          | The `Max Release Checks` stage matrix and the Docker release-path chunks.                     |
 | [Release profiles and focused reruns](full-release-validation/profiles.md)                  | Comparing profile coverage and picking a focused `rerun_group` or suite filter.                    |
 | [Evidence to keep](full-release-validation/evidence.md)                                     | Recording evidence, checked-in release-tooling waivers, and the backing workflow files.            |
 

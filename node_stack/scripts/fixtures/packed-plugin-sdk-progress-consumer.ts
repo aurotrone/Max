@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   buildChannelProgressDraftLine,
   createChannelProgressDraftCompositor,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 
 const published: string[] = [];
 const entry = {

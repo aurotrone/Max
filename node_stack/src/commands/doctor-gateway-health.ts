@@ -1,5 +1,5 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { GatewayProtocolRequestTimeoutError } from "../../packages/gateway-client/src/protocol-request.js";
 import { readMissingScopeError } from "../../packages/gateway-protocol/src/gateway-error-details.js";
 import { note } from "../../packages/terminal-core/src/note.js";
@@ -14,7 +14,7 @@ import {
   type GatewayHello,
 } from "../cli/state-dir-gateway-check.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { scrubDoctorErrorMessage } from "../flows/doctor-error-message.js";
 import { hasActiveGatewayExecCredential } from "../flows/doctor-gateway-exec-credential.js";
 import type { HealthCheckContext, HealthFinding } from "../flows/health-checks.js";
@@ -132,14 +132,14 @@ function gatewayCrashFinding(crashes: readonly GatewayCrashRecord[]): HealthFind
           message: `Gateway ended unexpectedly ${relevant.length} time(s):\n${relevant.map((crash) => `${new Date(crash.detectedAtMs).toISOString()}: ${formatGatewayHealthDiagnostic(formatGatewayCrash(crash))}`).join("\n")}`,
           path: "gateway",
           fixHint:
-            "Inspect `aurotrone gateway status` and Gateway or supervisor logs for the recorded exits. A healthy successor does not erase a previous crash.",
-          docsUrl: "https://docs.aurotrone.ai/gateway/restart-recovery#unexpected-exits",
+            "Inspect `max gateway status` and Gateway or supervisor logs for the recorded exits. A healthy successor does not erase a previous crash.",
+          docsUrl: "https://docs.max.ai/gateway/restart-recovery#unexpected-exits",
         },
       ]
     : [];
 }
 
-async function readLocalGatewayCrashFindings(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
+async function readLocalGatewayCrashFindings(cfg: MaxConfig, env?: NodeJS.ProcessEnv) {
   if (cfg.gateway?.mode === "remote") {
     return [];
   }
@@ -151,14 +151,14 @@ async function readLocalGatewayCrashFindings(cfg: AurotroneConfig, env?: NodeJS.
         checkId: "core/doctor/gateway-health",
         severity: "warning" as const,
         message: `Gateway crash history unavailable: ${formatGatewayHealthDiagnostic(error)}`,
-        fixHint: "Inspect `aurotrone gateway status --deep` using the same profile and account.",
+        fixHint: "Inspect `max gateway status --deep` using the same profile and account.",
       },
     ];
   }
 }
 
 async function readLocalInstallationReplacement(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): Promise<Pick<HealthFinding, "severity" | "message"> | undefined> {
   if (cfg.gateway?.mode === "remote") {
@@ -194,7 +194,7 @@ export async function collectGatewayHealthFindings(
           category: "historical",
           fixHint:
             "No action needed if the current Gateway is healthy. This records the previous installation replacement.",
-          docsUrl: "https://docs.aurotrone.ai/cli/doctor/recovery",
+          docsUrl: "https://docs.max.ai/cli/doctor/recovery",
           path: "gateway.mode",
         },
       ]
@@ -226,7 +226,7 @@ export async function collectGatewayHealthFindings(
         ...historyFindings,
         warning(
           "Authenticated Gateway health inspection was intentionally skipped because an active credential uses an exec SecretRef.",
-          "Rerun `aurotrone doctor --lint --only core/doctor/gateway-health --allow-exec` to permit configured secret execution.",
+          "Rerun `max doctor --lint --only core/doctor/gateway-health --allow-exec` to permit configured secret execution.",
         ),
       ];
     }
@@ -274,14 +274,14 @@ export async function collectGatewayHealthFindings(
     }
     if (sqliteWalWarning) {
       findings.push(
-        warning(`SQLite WAL: ${sqliteWalWarning}`, "Inspect aurotrone status --deep output."),
+        warning(`SQLite WAL: ${sqliteWalWarning}`, "Inspect max status --deep output."),
       );
     }
     if (status.installationReplacementWarning) {
       findings.push(
         warning(
           formatGatewayHealthDiagnostic(status.installationReplacementWarning),
-          "Wait for the service manager to restart the Gateway; for a foreground Gateway, run `aurotrone gateway run` again after it exits.",
+          "Wait for the service manager to restart the Gateway; for a foreground Gateway, run `max gateway run` again after it exits.",
         ),
       );
     }
@@ -292,7 +292,7 @@ export async function collectGatewayHealthFindings(
         ...historyFindings,
         warning(
           `Gateway health inspection could not be prepared: ${formatGatewayHealthDiagnostic(error)}`,
-          "Fix Gateway connection configuration, then rerun `aurotrone doctor --lint --only core/doctor/gateway-health`.",
+          "Fix Gateway connection configuration, then rerun `max doctor --lint --only core/doctor/gateway-health`.",
         ),
       ];
     }
@@ -313,7 +313,7 @@ export async function collectGatewayHealthFindings(
             fixHint:
               mode === "remote"
                 ? "Verify the remote Gateway URL, network path, TLS settings, and credentials."
-                : "Inspect the service with `aurotrone gateway status --deep`, or run `aurotrone doctor` for guided checks.",
+                : "Inspect the service with `max gateway status --deep`, or run `max doctor` for guided checks.",
           };
     return [...historyFindings, warning(diagnostic.message, diagnostic.fixHint)];
   }
@@ -348,13 +348,13 @@ function noteGatewayStateDirectory(
   });
   if (comparison.kind === "warn") {
     note(
-      `${comparison.message}\nAfter moving or renaming the state directory, the running Gateway still uses the paths it started with. A full restart is required: \`aurotrone gateway restart\` (not a reload). Then rerun \`aurotrone doctor\`.\nRun plugin inspection and doctor --fix with the Gateway's AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH. To change the managed service, run \`aurotrone gateway install --force\` from the intended profile and review operator-owned service overrides.`,
+      `${comparison.message}\nAfter moving or renaming the state directory, the running Gateway still uses the paths it started with. A full restart is required: \`max gateway restart\` (not a reload). Then rerun \`max doctor\`.\nRun plugin inspection and doctor --fix with the Gateway's MAX_STATE_DIR and MAX_CONFIG_PATH. To change the managed service, run \`max gateway install --force\` from the intended profile and review operator-owned service overrides.`,
       "Gateway state directory mismatch",
     );
   }
 }
 
-async function noteInstalledGatewayStateDirectory(cfg: AurotroneConfig, timeoutMs: number) {
+async function noteInstalledGatewayStateDirectory(cfg: MaxConfig, timeoutMs: number) {
   if (cfg.gateway?.mode === "remote" || isServiceRepairExternallyManaged()) {
     return;
   }
@@ -375,14 +375,14 @@ async function noteInstalledGatewayStateDirectory(cfg: AurotroneConfig, timeoutM
 
 export async function checkGatewayHealth(params: {
   runtime: RuntimeEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   onFinding?: (finding: HealthFinding) => void;
 }): Promise<{ healthOk: boolean; authenticated: boolean; status?: StatusSummary }> {
   const report = (
     message: string,
     title: string,
     category: HealthFinding["category"] = "fix-now",
-    fixHint = "Run aurotrone gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
+    fixHint = "Run max gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
   ) => {
     if (params.onFinding) {
       params.onFinding({
@@ -391,7 +391,7 @@ export async function checkGatewayHealth(params: {
         category,
         message: `${title}: ${message}`,
         fixHint,
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+        docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
       });
     } else {
       note(message, title);
@@ -458,11 +458,11 @@ export async function checkGatewayHealth(params: {
     if (gatewayVersion && gatewayVersion !== VERSION) {
       note(
         [
-          `This command is Aurotrone ${VERSION}; the running Gateway is Aurotrone ${gatewayVersion}.`,
-          "Check `aurotrone --version`, `which aurotrone`, and `aurotrone gateway status --deep`.",
-          "If this mismatch is unexpected, update PATH so `aurotrone` points to the version you want, or reinstall the Gateway service from that same Aurotrone install.",
+          `This command is Max ${VERSION}; the running Gateway is Max ${gatewayVersion}.`,
+          "Check `max --version`, `which max`, and `max gateway status --deep`.",
+          "If this mismatch is unexpected, update PATH so `max` points to the version you want, or reinstall the Gateway service from that same Max install.",
         ].join("\n"),
-        "Aurotrone version mismatch",
+        "Max version mismatch",
       );
     }
     const noteWarning = (warning: string | undefined, title: string) => {
@@ -542,11 +542,11 @@ export async function checkGatewayHealth(params: {
           isGatewayCallTimeout(formatErrorMessage(channelsResult.reason))
             ? slowDiagnosticNote("channel")
             : `Channel status check failed: ${sanitizeTerminalText(formatErrorMessage(channelsResult.reason))}`,
-          `Retry: ${formatCliCommand("aurotrone channels status --probe")}`,
+          `Retry: ${formatCliCommand("max channels status --probe")}`,
         ].join("\n"),
         "Channel warnings",
         "recommended",
-        "Rerun aurotrone channels status --probe to inspect channel readiness; the Gateway answered status successfully.",
+        "Rerun max channels status --probe to inspect channel readiness; the Gateway answered status successfully.",
       );
     }
     if (exporterResult.status === "fulfilled") {
@@ -559,7 +559,7 @@ export async function checkGatewayHealth(params: {
             exporterSummary.lines.join("\n"),
             exporterSummary.title,
             "recommended",
-            "Inspect aurotrone gateway stability --type telemetry.exporter if you use telemetry export; this does not establish a Gateway failure.",
+            "Inspect max gateway stability --type telemetry.exporter if you use telemetry export; this does not establish a Gateway failure.",
           );
         }
       }
@@ -570,11 +570,11 @@ export async function checkGatewayHealth(params: {
           isGatewayCallTimeout(formatErrorMessage(exporterResult.reason))
             ? slowDiagnosticNote("exporter")
             : `Exporter diagnostics failed: ${sanitizeTerminalText(formatErrorMessage(exporterResult.reason))}`,
-          `Retry: ${formatCliCommand("aurotrone gateway stability --type telemetry.exporter")}`,
+          `Retry: ${formatCliCommand("max gateway stability --type telemetry.exporter")}`,
         ].join("\n"),
         "Telemetry exporters",
         "recommended",
-        "Rerun aurotrone gateway stability --type telemetry.exporter if you use telemetry export; the Gateway answered status successfully.",
+        "Rerun max gateway stability --type telemetry.exporter if you use telemetry export; the Gateway answered status successfully.",
       );
     }
     return { healthOk, authenticated: true, status };
@@ -645,7 +645,7 @@ type GatewayMemoryProbe = {
 };
 
 export async function probeGatewayMemoryStatus(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<GatewayMemoryProbe> {
   const { bindAgentToolGatewayRequest } = await import("../agents/tools/in-process-gateway.js");
   const requestGateway = bindAgentToolGatewayRequest({ hostedOnly: true });

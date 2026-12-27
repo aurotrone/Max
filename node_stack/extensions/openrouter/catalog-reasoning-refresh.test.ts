@@ -1,8 +1,8 @@
-import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type * as ProviderStreamFamily from "aurotrone/plugin-sdk/provider-stream-family";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { ProviderDefaultThinkingPolicyContext } from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import type * as ProviderStreamFamily from "max/plugin-sdk/provider-stream-family";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
 import { buildOpenrouterLiveProvider } from "./provider-catalog.js";
@@ -19,7 +19,7 @@ const loadedCapabilities = vi.hoisted(
     >(),
 );
 
-vi.mock("aurotrone/plugin-sdk/provider-stream-family", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-stream-family", async (importOriginal) => ({
   ...(await importOriginal<typeof ProviderStreamFamily>()),
   getLoadedOpenRouterModelCapabilities: (modelId: string) => loadedCapabilities.get(modelId),
 }));

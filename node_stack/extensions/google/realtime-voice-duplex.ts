@@ -1,18 +1,18 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { InteractionWebSocketConnection } from "@google/genai";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceBrowserSession,
   RealtimeVoiceRole,
   RealtimeVoiceToolResultOptions,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   createRealtimeVoiceAudioQueue,
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { asRecord, asSafeIntegerInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/realtime-voice-provider";
+import { asRecord, asSafeIntegerInRange } from "max/plugin-sdk/string-coerce-runtime";
 import { canonicalizeGoogleProviderBase64 } from "./base64.js";
 import { createGoogleGenAI, type GoogleGenAIClient } from "./google-genai-runtime.js";
 import {

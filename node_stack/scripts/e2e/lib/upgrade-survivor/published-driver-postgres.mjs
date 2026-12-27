@@ -13,7 +13,7 @@ import { runManagedCommand } from "../../../lib/managed-child-process.mts";
 
 const baseline = "2026.11.5";
 const [candidateArg, artifactsArg] = process.argv.slice(2);
-const dsn = process.env.AUROTRONE_UPGRADE_TEST_POSTGRES_DSN;
+const dsn = process.env.MAX_UPGRADE_TEST_POSTGRES_DSN;
 assert(
   candidateArg && artifactsArg && dsn,
   "Supply candidate.tgz, artifacts, and a disposable PostgreSQL DSN",
@@ -24,24 +24,24 @@ fs.mkdirSync(artifacts, { recursive: true });
 process.umask(0o077);
 
 process.exitCode = await runCancelableCommand(async (signal) => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-postgres-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-published-postgres-"));
   const state = path.join(home, "state");
   const prefix = path.join(home, "npm");
   const bin = path.join(prefix, "bin");
-  const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
-  const cli = path.join(bin, "aurotrone");
-  const configFile = path.join(state, "aurotrone.json");
+  const packageRoot = path.join(prefix, "lib/node_modules/max");
+  const cli = path.join(bin, "max");
+  const configFile = path.join(state, "max.json");
   const env = {
     PATH: `${bin}:${process.env.PATH}`,
     HOME: home,
     XDG_RUNTIME_DIR: path.join(home, "run"),
     DBUS_SESSION_BUS_ADDRESS: `unix:path=${path.join(home, "run", "bus")}`,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: configFile,
-    AUROTRONE_DATABASE_DSN: dsn,
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: configFile,
+    MAX_DATABASE_DSN: dsn,
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
     npm_config_prefix: prefix,
     npm_config_cache: path.join(home, "npm-cache"),
     CI: "true",
@@ -76,7 +76,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     await run("install-driver", "npm", [
       "install",
       "--global",
-      `aurotrone@${baseline}`,
+      `max@${baseline}`,
       "--no-audit",
       "--no-fund",
     ]);
@@ -114,7 +114,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         database: {
           engine: "postgres",
           postgres: {
-            connection: { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
+            connection: { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
             schemaPrefix: "upgrade_" + randomUUID().replaceAll("-", "").slice(0, 8),
           },
         },
@@ -240,14 +240,14 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       try {
         const stores = {};
         for (const [role, file] of [
-          ["state", "state/aurotrone.sqlite"],
-          ["agent", "agents/main/agent/aurotrone-agent.sqlite"],
+          ["state", "state/max.sqlite"],
+          ["agent", "agents/main/agent/max-agent.sqlite"],
         ]) {
           const local = new DatabaseSync(path.join(state, file), { readOnly: true });
           let anchor;
           try {
             anchor = local
-              .prepare("SELECT engine, schema, store_id FROM aurotrone_engine_anchor")
+              .prepare("SELECT engine, schema, store_id FROM max_engine_anchor")
               .get();
           } finally {
             local.close();
@@ -286,7 +286,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     const after = await inspectStores("after");
     for (const role of ["state", "agent"]) {
       assert.equal(after[role].storeId, before[role].storeId);
-      assert.equal(after[role].version, targetManifest.aurotrone.schemaVersions[role]);
+      assert.equal(after[role].version, targetManifest.max.schemaVersions[role]);
     }
     await withGateway("after", targetBuild, assertPublishedData);
     console.log(

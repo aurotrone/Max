@@ -1,5 +1,5 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import {
   normalizeToolParameterSchema,
   prepareToolParameterSchemaNormalizer,

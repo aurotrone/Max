@@ -16,21 +16,21 @@ What the wire looks like before any method call: the published packages, the fra
 Follow [Install the packages](/gateway/clients#install-the-packages) for the
 verified stable release, exact-version commands, and compatibility guidance.
 Package release versions are separate from the wire protocol version and the
-root `aurotrone` CLI release.
+root `max` CLI release.
 
-- [`@aurotrone/gateway-protocol`](https://www.npmjs.com/package/@aurotrone/gateway-protocol)
+- [`@max/gateway-protocol`](https://www.npmjs.com/package/@max/gateway-protocol)
   publishes the schemas, validators, TypeScript types, lightweight frame and error
   helpers, and version constants. Its tarball includes the generated
-  [`protocol.schema.json`](https://unpkg.com/@aurotrone/gateway-protocol@2026.8.1/protocol.schema.json)
+  [`protocol.schema.json`](https://unpkg.com/@max/gateway-protocol@2026.8.1/protocol.schema.json)
   machine-readable contract as a downloadable file, not an exported import subpath.
-- [`@aurotrone/gateway-client`](https://www.npmjs.com/package/@aurotrone/gateway-client)
+- [`@max/gateway-client`](https://www.npmjs.com/package/@max/gateway-client)
   publishes the reference Node client and a browser-safe entry at
-  `@aurotrone/gateway-client/browser`.
+  `@max/gateway-client/browser`.
 
 For application lifecycle guidance, see
 [Building a Gateway client](/gateway/clients). For apps
 that supervise the Gateway as a child process, see
-[Embedding Aurotrone](/gateway/embedding).
+[Embedding Max](/gateway/embedding).
 
 ## Transport and framing
 
@@ -131,7 +131,7 @@ When durable history or a keyed
 commentary item takes ownership of live text, the Gateway sends an existing
 `replace: true` frame before subsequent append deltas. Terminal result snapshots
 retain their complete result in `message.content`. A buffer-backed terminal can
-also supply the existing `message.aurotroneDisplayContent` projection: the same
+also supply the existing `message.maxDisplayContent` projection: the same
 unpersisted tail finalized for display, including an explicitly empty tail and
 any Canvas blocks. The Control UI applies that projection before storing its
 live view; delivery consumers retain the complete content. An outer event
@@ -238,11 +238,11 @@ missing-scope details:
 
 Clients should read `details` first and use the legacy message only as a compatibility
 fallback. `readMissingScopeError` and `readMissingScopeErrorDetails` are exported from
-`@aurotrone/gateway-protocol/gateway-error-details`; the browser-safe gateway client
-re-exports them from `@aurotrone/gateway-client/browser`.
+`@max/gateway-protocol/gateway-error-details`; the browser-safe gateway client
+re-exports them from `@max/gateway-client/browser`.
 
 The schemas are exported as `GatewayErrorDetailsSchema`,
-`MissingScopeErrorDetailsSchema` from `@aurotrone/gateway-protocol/schema`.
+`MissingScopeErrorDetailsSchema` from `@max/gateway-protocol/schema`.
 HTTP scope failures mirror the `MISSING_SCOPE` object under `error.details` and
 use HTTP status `403`.
 
@@ -260,11 +260,11 @@ Without opt-in, these operations return only their final response:
 
 - `agents.avatar.generate`, `ollama.pull.start`, `worktrees.restore`, `projects.add`
   with `gitUrl`, `/download` or `POST /dashboard` on `browser.request` or `browser.dashboard.request`.
-- `aurotrone.chat`, `sessions.companion.ask`, `sessions.dispatch`, `sessions.move`,
+- `max.chat`, `sessions.companion.ask`, `sessions.dispatch`, `sessions.move`,
   `sessions.reclaim`, `sessions.compact` without `maxLines`.
 - `plugins.install`, `skills.install`, `talk.session.close` without discard or disposition.
-- `wizard.next`, `web.login.wait`, `aurotrone.setup.activate`, `aurotrone.setup.auto`,
-  `aurotrone.setup.verify`, `aurotrone.setup.welcome.start`, `update.report` with
+- `wizard.next`, `web.login.wait`, `max.setup.activate`, `max.setup.auto`,
+  `max.setup.verify`, `max.setup.welcome.start`, `update.report` with
   `action: "submit"`.
 - `terminal.upload`, `device.scopes.waitUpgrade`, `exec.approval.waitDecision`,
   `plugin.approval.waitDecision`, `agent.wait` and `question.waitAnswer` for

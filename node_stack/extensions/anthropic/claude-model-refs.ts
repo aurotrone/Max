@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_MODEL_ID_ALIASES } from "./cli-constants.js";
 
 type AgentModelEntryConfig = NonNullable<
-  NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"]
+  NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["models"]
 >[string];
 
 type ClaudeCliAnthropicModelRefs = {

@@ -256,7 +256,7 @@ export async function waitForImmutableGateway(params: {
       assertCurrent();
       observed = current;
       for (const { id } of getGatewayChannelWarnings(after, http)) {
-        params.onReceipt?.(`Channel health warning (${id}); run aurotrone channels status --probe.`);
+        params.onReceipt?.(`Channel health warning (${id}); run max channels status --probe.`);
       }
       return {
         ...result("verified"),

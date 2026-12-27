@@ -1,11 +1,11 @@
 import { expect, it, vi, type Mock } from "vitest";
 import { setActiveNodeContexts } from "../../infra/active-node-context.js";
-import { createAurotroneCodingToolsAsync } from "../../plugin-sdk/agent-harness.js";
+import { createMaxCodingToolsAsync } from "../../plugin-sdk/agent-harness.js";
 import { isHostScopedAgentToolActive } from "../agent-tools.ring-zero-context.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
 import { AGENT_INTERNAL_EVENT_TYPE_TASK_COMPLETION } from "../internal-event-contract.js";
 import { RUNTIME_EVENT_USER_PROMPT } from "../internal-runtime-context.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import { runAgentHarnessAttempt } from "./selection.js";
 import { createAttemptResult } from "./selection.test-support.js";
 import type { AgentHarness } from "./types.js";
@@ -21,7 +21,7 @@ export function registerSelectionContextCases({
   agentRunAttempt: Mock<AgentHarness["runAttempt"]>;
   createBuiltInAttemptParams: () => EmbeddedRunAttemptParams;
 }): void {
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "prepares active computer context only at the %s harness's consuming boundary",
     async (runtime) => {
       let prepared = false;
@@ -46,7 +46,7 @@ export function registerSelectionContextCases({
           agentHarnessRuntimeOverride: runtime,
         });
         expect(result.sessionIdUsed).toBe(runtime);
-        expect(prepare).toHaveBeenCalledTimes(runtime === "aurotrone" ? 0 : 1);
+        expect(prepare).toHaveBeenCalledTimes(runtime === "max" ? 0 : 1);
       } finally {
         setActiveNodeContexts([]);
       }
@@ -93,18 +93,18 @@ export function registerSelectionContextCases({
       text: expect.stringContaining("CHILD_RESULT_A_DONE"),
     });
   });
-  it("binds the same host Aurotrone scope to the built-in Aurotrone harness", async () => {
+  it("binds the same host Max scope to the built-in Max harness", async () => {
     let toolNames: string[] = [];
     agentRunAttempt.mockImplementationOnce(async () => {
       await Promise.resolve();
       toolNames = (
-        await createAurotroneCodingToolsAsync({
-          config: { tools: { allow: ["read"], deny: ["aurotrone"], toolSearch: true } },
-          runtimeToolAllowlist: ["aurotrone"],
-          toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+        await createMaxCodingToolsAsync({
+          config: { tools: { allow: ["read"], deny: ["max"], toolSearch: true } },
+          runtimeToolAllowlist: ["max"],
+          toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
         })
       ).map((tool) => tool.name);
-      return createAttemptResult("aurotrone");
+      return createAttemptResult("max");
     });
     const onContextAccountingEvent = vi.fn();
     const onCompactionRequestBudget = vi.fn();
@@ -115,7 +115,7 @@ export function registerSelectionContextCases({
         promptReads++;
         return "synthetic handoff prompt";
       },
-      toolsAllow: ["aurotrone"],
+      toolsAllow: ["max"],
       systemAgentTool: { surface: "gateway" as const, proposalRef: {}, directiveRef: {} },
       compactionCountOwner: "caller" as const,
       onContextAccountingEvent,
@@ -124,7 +124,7 @@ export function registerSelectionContextCases({
 
     const result = await runAgentHarnessAttempt(params);
 
-    expect(result.sessionIdUsed).toBe("aurotrone");
+    expect(result.sessionIdUsed).toBe("max");
     const attempt = agentRunAttempt.mock.calls[0]?.[0];
     expect(attempt).toMatchObject({
       compactionCountOwner: "caller",
@@ -135,7 +135,7 @@ export function registerSelectionContextCases({
     expect(params).not.toHaveProperty("operationalRunInstance");
     expect(promptReads).toBe(1);
     expect(attempt).not.toHaveProperty("systemAgentTool");
-    expect(toolNames).toEqual(["aurotrone"]);
-    expect(isHostScopedAgentToolActive("aurotrone")).toBe(false);
+    expect(toolNames).toEqual(["max"]);
+    expect(isHostScopedAgentToolActive("max")).toBe(false);
   });
 }

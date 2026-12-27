@@ -1,7 +1,7 @@
-export function agentHarnessBuildsAurotroneTools(harnessId: string): boolean {
+export function agentHarnessBuildsMaxTools(harnessId: string): boolean {
   return harnessId === "codex" || harnessId === "copilot";
 }
 
-export function agentHarnessExposesAurotroneTools(harnessId: string): boolean {
-  return harnessId === "aurotrone" || agentHarnessBuildsAurotroneTools(harnessId);
+export function agentHarnessExposesMaxTools(harnessId: string): boolean {
+  return harnessId === "max" || agentHarnessBuildsMaxTools(harnessId);
 }

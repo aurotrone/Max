@@ -1,4 +1,4 @@
-import { createChannelPreflightAudio } from "aurotrone/plugin-sdk/media-understanding-runtime";
+import { createChannelPreflightAudio } from "max/plugin-sdk/media-understanding-runtime";
 
 export function isMatrixAudioContent(params: { msgtype?: string; mimetype?: string }): boolean {
   if (params.msgtype === "m.audio") {

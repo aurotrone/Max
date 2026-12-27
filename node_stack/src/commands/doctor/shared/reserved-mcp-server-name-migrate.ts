@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 const RESERVED_MCP_SERVER_NAME = "__proto__";
 
@@ -10,10 +10,10 @@ function resolveMcpServers(raw: unknown, nodeHost: boolean): Record<string, unkn
 }
 
 export function migrateReservedMcpServerNames(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sourceRaw: unknown = cfg,
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
 } {
   const locations = [

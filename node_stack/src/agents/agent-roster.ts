@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { LegacyAgentListEntry } from "../config/legacy.roster.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   LEGACY_IMPLICIT_AGENT_ID,
   normalizeAgentId,
@@ -170,7 +170,7 @@ export function listAgentIds(cfg: AgentRosterConfig): string[] {
   return ids;
 }
 
-export function resolveConfiguredAcpHarnessIds(cfg: AurotroneConfig): Set<string> {
+export function resolveConfiguredAcpHarnessIds(cfg: MaxConfig): Set<string> {
   const ids = new Set<string>();
   for (const agent of listAgentEntries(cfg)) {
     if (agent.runtime?.type !== "acp") {
@@ -195,7 +195,7 @@ export function resolveConfiguredAcpHarnessIds(cfg: AurotroneConfig): Set<string
   return ids;
 }
 
-export function resolveConfiguredAcpSubagentTargetIds(cfg: AurotroneConfig): Set<string> {
+export function resolveConfiguredAcpSubagentTargetIds(cfg: MaxConfig): Set<string> {
   return new Set([...listAgentIds(cfg), ...resolveConfiguredAcpHarnessIds(cfg)]);
 }
 

@@ -1,6 +1,6 @@
 import type fs from "node:fs";
 import path from "node:path";
-import { replaceFileAtomic, replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic, replaceFileAtomicSync } from "@max/fs-safe/atomic";
 import JSON5 from "json5";
 import { stateRootDirectoryMode } from "../infra/private-dir-mode.js";
 import { resolveFutureConfigActionBlock } from "./future-version-guard.js";
@@ -55,7 +55,7 @@ import {
   isPluginLocalInvalidConfigSnapshot,
   shouldAttemptLastKnownGoodRecovery,
 } from "./recovery-policy.js";
-import type { ConfigFileSnapshot } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot } from "./types.max.js";
 
 export type ObserveRecoveryDeps = Pick<NormalizedConfigIoDeps, "fs" | "env" | "homedir"> & {
   logger: Pick<typeof console, "warn">;

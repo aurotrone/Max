@@ -9,7 +9,7 @@ read_when:
 
 # Storage locations
 
-A storage location names a destination for Aurotrone artifacts. Core storage owns
+A storage location names a destination for Max artifacts. Core storage owns
 location identity, encryption, and health checks. Providers transfer objects, and
 each consumer decides what to store and retain. Configuring a location does not
 schedule a backup or move existing data.
@@ -26,10 +26,10 @@ SecretRefs, and initialize an `r2` location.
 ## Configure and initialize a directory
 
 Mount the intended disk and create the destination directory on it before
-initializing storage. Aurotrone never creates the configured root directory. Use
+initializing storage. Max never creates the configured root directory. Use
 an absolute path as seen by the process running the CLI or Gateway.
 
-Set `AUROTRONE_STORAGE_PASSPHRASE` in that process's environment and keep a recoverable
+Set `MAX_STORAGE_PASSPHRASE` in that process's environment and keep a recoverable
 copy of its value in your secret manager. Add a location to your config:
 
 ```json5
@@ -38,12 +38,12 @@ copy of its value in your secret manager. Add a location to your config:
     locations: {
       archive: {
         provider: "filesystem",
-        settings: { path: "/mnt/archive/aurotrone" },
+        settings: { path: "/mnt/archive/max" },
         encryption: {
           passphrase: {
             source: "env",
             provider: "default",
-            id: "AUROTRONE_STORAGE_PASSPHRASE",
+            id: "MAX_STORAGE_PASSPHRASE",
           },
         },
       },
@@ -55,12 +55,12 @@ copy of its value in your secret manager. Add a location to your config:
 Initialize the destination explicitly, then verify a write/read/delete cycle:
 
 ```bash
-aurotrone storage init archive
-aurotrone storage test archive
-aurotrone storage list --json
+max storage init archive
+max storage test archive
+max storage list --json
 ```
 
-Initialization writes `aurotrone-storage.json` at the location root. Running `init`
+Initialization writes `max-storage.json` at the location root. Running `init`
 again with the same encryption settings and passphrase is safe. Runtime operations
 never create this marker: an empty mountpoint must not silently become storage on
 the system disk.
@@ -140,8 +140,8 @@ job cannot hide an infrequent destination's last result. See
 
 ## Diagnose a location
 
-`aurotrone storage list` checks configured locations. `aurotrone storage test <name>`
-also writes a temporary `.aurotrone-probe-<uuid>` object at the location root, reads and verifies it, then
+`max storage list` checks configured locations. `max storage test <name>`
+also writes a temporary `.max-probe-<uuid>` object at the location root, reads and verifies it, then
 deletes it. Every storage command supports `--json`; see the
 [CLI reference](/cli/storage).
 
@@ -149,7 +149,7 @@ deletes it. Every storage command supports `--json`; see the
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `ok`            | The marker and encryption identity are valid, and the backend check succeeded.                                                          |
 | `unavailable`   | Reconnect the disk or restore access to the configured destination. Check that the CLI and Gateway see the same path and credentials.   |
-| `uninitialized` | Confirm this is the intended new destination, then run `aurotrone storage init <name>`. Never initialize an unexpected empty mountpoint. |
+| `uninitialized` | Confirm this is the intended new destination, then run `max storage init <name>`. Never initialize an unexpected empty mountpoint. |
 | `wrong-key`     | Restore the original passphrase or correct the SecretRef. Do not replace the marker to hide the mismatch.                               |
 | `error`         | Read the returned message and correct provider settings, permissions, or the reported backend failure.                                  |
 

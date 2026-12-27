@@ -1,11 +1,11 @@
 import { afterEach, expect, it } from "vitest";
 import { makeTempDir } from "../../test/helpers/temp-dir.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../state/max-agent-db.js";
 import { prepareTrajectoryPayload, readTrajectoryPayload } from "../trajectory/runtime-payload.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -22,13 +22,13 @@ afterEach(() => {
 });
 
 it("repairs mixed trajectory storage and preserves the exact representation of unchanged rows", async () => {
-  const env = { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "media-trajectory-compression-") };
+  const env = { MAX_STATE_DIR: makeTempDir(tempDirs, "media-trajectory-compression-") };
   const pathname = createLegacyDatabaseFixture({
     env,
-    schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+    schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     eventsBySession: { session: [] },
   });
-  const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  const database = openMaxAgentDatabase({ agentId: "main", env });
   const query = getNodeSqliteKysely<Pick<DB, "trajectory_runtime_events">>(database.db)
     .selectFrom("trajectory_runtime_events")
     .selectAll()
@@ -67,13 +67,13 @@ it("repairs mixed trajectory storage and preserves the exact representation of u
     );
   }
   const before = executeSqliteQuerySync(database.db, query).rows;
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 
   const result = await migrateLegacyMediaPersistence({ env });
 
   expect(result.warnings).toEqual([]);
   expect(result.changes).toContain(
-    `Migrated media persistence in ${pathname}: 0 transcript session(s), 2 trajectory row(s), schema v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
+    `Migrated media persistence in ${pathname}: 0 transcript session(s), 2 trajectory row(s), schema v${MAX_AGENT_SCHEMA_VERSION}.`,
   );
   using repaired = openNodeSqliteDatabase(pathname, { readOnly: true });
   const after = executeSqliteQuerySync(repaired, query).rows;
@@ -84,7 +84,7 @@ it("repairs mixed trajectory storage and preserves the exact representation of u
         {
           role: legacyMessage.role,
           content: legacyMessage.content,
-          __aurotrone: {
+          __max: {
             media: [{ path: legacyMessage.MediaPath, contentType: legacyMessage.MediaType }],
           },
         },

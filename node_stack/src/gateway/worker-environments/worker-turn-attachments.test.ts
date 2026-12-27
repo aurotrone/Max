@@ -17,7 +17,7 @@ describe("cloud attachment transfer confinement", () => {
   beforeEach(async () => {
     bytes = Buffer.from("%PDF-1.7\nreal original bytes");
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "cloud-attachments-")));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     remote = path.join(await fs.realpath(root), "remote");
     await fs.mkdir(remote);
     originalPath = (

@@ -1,6 +1,6 @@
 import { nextTick } from "node:process";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { asRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   X_ACTIVITY_POST_EVENT_TYPES,
   XApiError,

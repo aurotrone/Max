@@ -5,7 +5,7 @@ import {
   ingressInput,
   ingressMessage,
 } from "../../channels/message-access/host-ingress.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { bindCommandOwnerAuthority, getCommandOwnerAuthority } from "../command-owner-authority.js";
 import {
   bindQueuedPersonalCronEditor,
@@ -42,7 +42,7 @@ it.each(
 )(
   "captures a configured $channel owner through the real host ingress ($accountId)",
   ({ channel, accountId }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const host = createHostIngressFixture(channel, {
         commands: { ownerAllowFrom: [`${channel}:123`] },
       });

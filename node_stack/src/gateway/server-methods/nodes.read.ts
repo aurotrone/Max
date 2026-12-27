@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   validateNodeDescribeParams,
@@ -321,7 +321,7 @@ export const nodeReadHandlers: GatewayRequestHandlers = {
       respondRunnerInventoryRetry(
         respond,
         pendingSurface
-          ? `node capability surface is awaiting operator approval; run \`aurotrone nodes approve ${pendingSurface.requestId}\` (see \`aurotrone nodes pending\`), then this node retries automatically`
+          ? `node capability surface is awaiting operator approval; run \`max nodes approve ${pendingSurface.requestId}\` (see \`max nodes pending\`), then this node retries automatically`
           : "node runner inventory publication is not current; retry after pairing completes",
       );
       return;

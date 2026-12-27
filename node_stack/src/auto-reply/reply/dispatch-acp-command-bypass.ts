@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasControlCommand } from "../command-detection.js";
 import { isCommandEnabled } from "../commands-registry-list.js";
 import { shouldHandleTextCommands } from "../commands-text-routing.js";
@@ -7,7 +7,7 @@ import { resolveCommandContextText } from "./context-text.js";
 
 export function shouldBypassAcpDispatchForCommand(
   ctx: FinalizedRuntimeMsgContext,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): boolean {
   const candidate = resolveCommandContextText(ctx);
   if (!candidate) {

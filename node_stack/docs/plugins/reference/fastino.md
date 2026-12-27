@@ -7,15 +7,15 @@ title: "Fastino plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Native GLiDE Boolean, Choice and Score decisions.
 
 ## Distribution
 
-- Package: `@aurotrone/fastino-provider`
-- Install route: npm or AuroHub: `@aurotrone/fastino-provider`
+- Package: `@max/fastino-provider`
+- Install route: npm or AuroHub: `@max/fastino-provider`
 
 ## Surface
 

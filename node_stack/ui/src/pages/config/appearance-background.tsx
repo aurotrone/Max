@@ -64,7 +64,7 @@ export function AppearanceBackground() {
     }
   }
   return (
-    <aurotrone-appearance-background ref={(element) => (host = element)}>
+    <max-appearance-background ref={(element) => (host = element)}>
       <SessionBackground
         class="settings-background-preview"
         data-background-preview-canvas
@@ -125,6 +125,6 @@ export function AppearanceBackground() {
           fileInput = element;
         }}
       />
-    </aurotrone-appearance-background>
+    </max-appearance-background>
   );
 }

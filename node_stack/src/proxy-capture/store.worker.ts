@@ -1,20 +1,20 @@
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { DebugProxyCaptureKernel, persistEventPayload } from "./store.kernel.js";
 import type { CaptureWorkerOperations } from "./store.worker-contract.js";
 
 export function executeCaptureCommand(
   command: SqliteWorkerCommand<CaptureWorkerOperations>,
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): CaptureWorkerOperations[keyof CaptureWorkerOperations]["output"] {
   const kernel = new DebugProxyCaptureKernel({
     db: database.db,
     dbPath: database.path,
     blobDir: database.path,
     runWrite: (operation) =>
-      runAurotroneStateWriteTransaction(operation, {
+      runMaxStateWriteTransaction(operation, {
         database,
         env: getSqliteWorkerStateContext().environment,
       }),

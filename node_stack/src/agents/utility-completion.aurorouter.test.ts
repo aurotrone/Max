@@ -3,7 +3,7 @@ import path from "node:path";
 import { text as readText } from "node:stream/consumers";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import {
@@ -11,7 +11,7 @@ import {
   resolveRuntimePluginDiscoveryProviders,
   runProviderCatalog,
 } from "../plugins/provider-discovery.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { buildPreparedModelCatalogSnapshot } from "./model-catalog.js";
 import { stripPluginModelCatalogCredentials } from "./plugin-model-catalog-repair.js";
 import { prepareCapturedRuntimeFacts } from "./prepared-model-runtime.configured-catalog.js";
@@ -31,7 +31,7 @@ import { prepareUtilityCompletionForAgent } from "./utility-completion.js";
 const modelId = "openai/gpt-6-luna";
 const chatModelId = "openai/gpt-6.1-sol";
 const chatRow = { id: chatModelId, upstream: "gpt-6.1-sol", capabilities: ["llm.chat"] };
-const baseUrl = "https://aurorouter.aurotrone.ai/v1";
+const baseUrl = "https://aurorouter.max.ai/v1";
 const unsupported = {
   name: "FailoverError",
   message: "This model doesn't support chat; pick another model.",
@@ -49,12 +49,12 @@ afterEach(async () => {
 });
 
 it("prepares granted Luna chat and Decisions without leaking grants across credentials or routes", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "aurorouter-utility",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
         AUROROUTER_API_KEY: undefined,
       },
     },
@@ -113,7 +113,7 @@ it("prepares granted Luna chat and Decisions without leaking grants across crede
           ],
         });
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,
@@ -178,7 +178,7 @@ it("prepares granted Luna chat and Decisions without leaking grants across crede
           {
             pluginId: "aurorouter",
             contents: JSON.stringify({
-              generatedBy: "aurotrone-plugin-model-catalog-v1",
+              generatedBy: "max-plugin-model-catalog-v1",
               providers: {
                 aurorouter: {
                   baseUrl,
@@ -230,9 +230,9 @@ it("prepares granted Luna chat and Decisions without leaking grants across crede
         { key: "synthetic-incompatible" },
         { key: "synthetic-granted", route: { baseUrl: "https://other.fixture.invalid/v1" } },
         { key: "synthetic-granted", route: { api: "openai-completions" as const } },
-        { key: "synthetic-granted", route: { baseUrl: "https://aurorouter.aurotrone.ai" } },
+        { key: "synthetic-granted", route: { baseUrl: "https://aurorouter.max.ai" } },
       ]) {
-        const config: AurotroneConfig = route
+        const config: MaxConfig = route
           ? {
               ...cfg,
               models: {
@@ -268,7 +268,7 @@ it("prepares granted Luna chat and Decisions without leaking grants across crede
         expect(discovered.aurorouter?.models).toHaveLength(key === "synthetic-granted" ? 2 : 0);
         const contents = stripPluginModelCatalogCredentials(
           JSON.stringify({
-            generatedBy: "aurotrone-plugin-model-catalog-v1",
+            generatedBy: "max-plugin-model-catalog-v1",
             providers: discovered,
           }),
         );

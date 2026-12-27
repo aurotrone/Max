@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import { GatewayRestartPreparationError } from "../../infra/restart-intent-error.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
@@ -16,11 +16,11 @@ import {
   stubEmptyGatewayEnv,
 } from "./test-helpers/lifecycle-core-harness.js";
 
-const loadConfig = vi.fn<() => AurotroneConfig>(makeTokenConfig);
+const loadConfig = vi.fn<() => MaxConfig>(makeTokenConfig);
 const writeGatewayRestartIntentSync = vi.fn();
 const clearGatewayRestartIntentSync = vi.fn();
 const appendGatewayLifecycleAudit = vi.fn();
-const MISSING_SERVICE_PROGRAM = "/aurotrone-test-missing-runtime/node";
+const MISSING_SERVICE_PROGRAM = "/max-test-missing-runtime/node";
 const scheduledMessage = "restart scheduled, gateway will restart momentarily";
 const interruptReason = new DOMException("Command interrupted by SIGINT.", "AbortError");
 function makeTokenConfig() {
@@ -230,7 +230,7 @@ beforeEach(() => {
   resetLifecycleServiceMocks();
   writeGatewayRestartIntentSync.mockClear();
   clearGatewayRestartIntentSync.mockClear();
-  command([], { AUROTRONE_GATEWAY_TOKEN: "service-token" });
+  command([], { MAX_GATEWAY_TOKEN: "service-token" });
   stubEmptyGatewayEnv();
 });
 
@@ -247,7 +247,7 @@ it("rejects unsupported-platform start before not-loaded recovery", async () => 
     start({
       serviceNoun: "Gateway",
       service: resolveGatewayService(),
-      renderStartHints: () => ["aurotrone gateway install"],
+      renderStartHints: () => ["max gateway install"],
       onNotLoaded,
     }),
   ).rejects.toThrow("__exit__:1");
@@ -264,14 +264,14 @@ it("rejects unsupported-platform start before not-loaded recovery", async () => 
 it("fails restart with the container hint when no service is installed", async () => {
   missingService();
   const hasInstalledDefinition = vi.fn(async () => false);
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "aurotrone-demo-container");
+  vi.stubEnv("MAX_CONTAINER_HINT", "max-demo-container");
 
   await expect(
     restart({
       service: { ...service, hasInstalledDefinition },
       renderStartHints: () => [
-        "Restart the container or the service that manages it for aurotrone-demo-container.",
-        "aurotrone gateway install",
+        "Restart the container or the service that manages it for max-demo-container.",
+        "max gateway install",
       ],
     }),
   ).rejects.toThrow("__exit__:1");
@@ -282,7 +282,7 @@ it("fails restart with the container hint when no service is installed", async (
     ok: false,
     error: "Gateway service not loaded.",
     hints: expect.arrayContaining([
-      "Restart the container or the service that manages it for aurotrone-demo-container.",
+      "Restart the container or the service that manages it for max-demo-container.",
     ]),
     hintItems: expect.arrayContaining([expect.objectContaining({ kind: "container-restart" })]),
   });
@@ -346,7 +346,7 @@ it.each([false, true])(
 
 it("repairs managed port drift before restarting", async () => {
   service.readRuntime.mockResolvedValue({ status: "running", pid: 1234 });
-  command(["aurotrone", "gateway", "--port", "18789"], { AUROTRONE_GATEWAY_PORT: "18789" });
+  command(["max", "gateway", "--port", "18789"], { MAX_GATEWAY_PORT: "18789" });
   const repairLoadedService = vi.fn<NonNullable<RestartArgs["repairLoadedService"]>>(async () => ({
     result: "restarted" as const,
     message: "Gateway service definition repaired and restarted.",
@@ -379,11 +379,11 @@ it("repairs managed port drift before restarting", async () => {
 });
 
 it.each(["Nix", "caller token"])("keeps drift warnings scoped to %s", async (mode) => {
-  vi.stubEnv("AUROTRONE_NIX_MODE", mode === "Nix" ? "1" : "");
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "env-token");
+  vi.stubEnv("MAX_NIX_MODE", mode === "Nix" ? "1" : "");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "env-token");
   const preparedCommand = {
     programArguments: [],
-    environment: { AUROTRONE_GATEWAY_TOKEN: mode === "Nix" ? "service-token" : "env-token" },
+    environment: { MAX_GATEWAY_TOKEN: mode === "Nix" ? "service-token" : "env-token" },
   };
   await runServiceRestart({
     ...createServiceRunArgs(() => ({ command: preparedCommand, config: loadConfig() })),
@@ -475,14 +475,14 @@ it("reports startup recovery instead of install hints when restart cannot verify
   writeGatewayRestartIntentSync.mockImplementationOnce(() => {
     throw new GatewayRestartPreparationError("serving-owner");
   });
-  await expect(restart({ renderStartHints: () => ["aurotrone gateway install"] })).rejects.toThrow(
+  await expect(restart({ renderStartHints: () => ["max gateway install"] })).rejects.toThrow(
     "__exit__:1",
   );
   const payload = readJsonLog();
   expect(payload.hints).toEqual([
-    "aurotrone gateway status --deep",
-    "If the Gateway is reachable, run `aurotrone gateway restart --safe` to have it restart itself after active work drains.",
-    "Otherwise, fix the reported startup failure, then run `aurotrone gateway start` to wait for readiness without restarting the process.",
+    "max gateway status --deep",
+    "If the Gateway is reachable, run `max gateway restart --safe` to have it restart itself after active work drains.",
+    "Otherwise, fix the reported startup failure, then run `max gateway start` to wait for readiness without restarting the process.",
   ]);
   expect(service.restart).not.toHaveBeenCalled();
 });
@@ -536,17 +536,17 @@ it.each(["ready", "still-starting", "failed"] as const)(
 );
 
 it("warns in JSON with the Gateway restart repair command", async () => {
-  vi.stubEnv("AUROTRONE_PROFILE", "");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+  vi.stubEnv("MAX_PROFILE", "");
+  vi.stubEnv("MAX_CONTAINER_HINT", "");
   service.readRuntime.mockResolvedValue({ status: "running", pid: 4242 });
-  command([MISSING_SERVICE_PROGRAM, "aurotrone", "gateway"]);
+  command([MISSING_SERVICE_PROGRAM, "max", "gateway"]);
 
   await start({ repairLoadedService: vi.fn(async () => null) });
 
   expect(readJsonLog()).toMatchObject({
     result: "already-running",
     warnings: [
-      `Gateway service already running, but its installed service definition needs repair: service command points at a missing path: ${MISSING_SERVICE_PROGRAM}; run \`aurotrone gateway restart\` to apply.`,
+      `Gateway service already running, but its installed service definition needs repair: service command points at a missing path: ${MISSING_SERVICE_PROGRAM}; run \`max gateway restart\` to apply.`,
     ],
   });
   expect(service.start).not.toHaveBeenCalled();
@@ -554,7 +554,7 @@ it("warns in JSON with the Gateway restart repair command", async () => {
 
 it("prints one warning line when an already-running Node service needs repair", async () => {
   service.readRuntime.mockResolvedValue({ status: "running", pid: 4242 });
-  command([MISSING_SERVICE_PROGRAM, "aurotrone", "node"]);
+  command([MISSING_SERVICE_PROGRAM, "max", "node"]);
 
   await start({ serviceNoun: "Node", opts: undefined });
 
@@ -564,7 +564,7 @@ it("prints one warning line when an already-running Node service needs repair", 
     ),
   );
   expect(repairWarnings).toHaveLength(1);
-  expect(repairWarnings[0]).toContain("run `aurotrone node install --force` to apply.");
+  expect(repairWarnings[0]).toContain("run `max node install --force` to apply.");
   expect(service.start).not.toHaveBeenCalled();
 });
 
@@ -572,8 +572,8 @@ it.each([false, true])(
   "starts after the stale Gateway exits, preserving a live successor: %s",
   async (successor) => {
     mockProcessPlatform("darwin");
-    vi.stubEnv("AUROTRONE_PROFILE", "retired-start-test");
-    command([process.execPath, "/removed/aurotrone/dist/index.js", "gateway"]);
+    vi.stubEnv("MAX_PROFILE", "retired-start-test");
+    command([process.execPath, "/removed/max/dist/index.js", "gateway"]);
     service.readRuntime
       .mockResolvedValueOnce({ status: "running", pid: 4242 })
       .mockResolvedValue(
@@ -597,7 +597,7 @@ it.each([false, true])(
 );
 
 it("repairs loaded services with port drift during start before reporting success", async () => {
-  command(["aurotrone", "gateway", "--port", "18789"]);
+  command(["max", "gateway", "--port", "18789"]);
   const repairLoadedService = vi.fn<NonNullable<StartArgs["repairLoadedService"]>>(async (ctx) => {
     ctx.warn?.(
       "Existing generated LaunchAgent env wrapper contains custom behavior and will be overwritten.",
@@ -626,10 +626,10 @@ it("repairs loaded services with port drift during start before reporting succes
 });
 
 it("fails Node service start with its container-scoped install hint when repair is required", async () => {
-  const nodeCommand = "aurotrone --container demo node";
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "demo");
-  command([MISSING_SERVICE_PROGRAM, "aurotrone", "node"]);
+  const nodeCommand = "max --container demo node";
+  vi.stubEnv("MAX_PROFILE", "work");
+  vi.stubEnv("MAX_CONTAINER_HINT", "demo");
+  command([MISSING_SERVICE_PROGRAM, "max", "node"]);
 
   await expect(start({ serviceNoun: "Node" })).rejects.toThrow("__exit__:1");
 
@@ -650,16 +650,16 @@ it("fails Node service start with its container-scoped install hint when repair 
 it("fails start with install hints when no service is installed", async () => {
   missingService();
 
-  await expect(start({ renderStartHints: () => ["aurotrone gateway install"] })).rejects.toThrow(
+  await expect(start({ renderStartHints: () => ["max gateway install"] })).rejects.toThrow(
     "__exit__:1",
   );
 
   expect(readJsonLog()).toMatchObject({
     ok: false,
     error: "Gateway service not loaded.",
-    hints: expect.arrayContaining(["aurotrone gateway install"]),
+    hints: expect.arrayContaining(["max gateway install"]),
     hintItems: expect.arrayContaining([
-      expect.objectContaining({ kind: "install", text: "aurotrone gateway install" }),
+      expect.objectContaining({ kind: "install", text: "max gateway install" }),
     ]),
   });
   expect(service.start).not.toHaveBeenCalled();
@@ -783,7 +783,7 @@ it("includes retained service warnings in JSON uninstall output", async () => {
   expect(readJsonLog()).toMatchObject({ result: "uninstalled", warnings: [message] });
 });
 
-const failureHint = "Run aurotrone gateway status --deep to inspect the service, then retry.";
+const failureHint = "Run max gateway status --deep to inspect the service, then retry.";
 function failureRunArgs(json: boolean) {
   return {
     ...createServiceRunArgs(),

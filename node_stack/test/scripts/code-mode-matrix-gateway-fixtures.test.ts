@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { TSchema } from "typebox";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -43,14 +43,14 @@ type Invocation<T> = {
 
 function prepare(task: GatewayMatrixTask) {
   const fixture = createGatewayMatrixFixture(task, 2);
-  const root = tempDirs.make("aurotrone-code-mode-matrix-");
+  const root = tempDirs.make("max-code-mode-matrix-");
   const pluginDir = path.join(root, "plugin");
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(path.join(root, "receipts.jsonl"), "");
   const entry = path.join(pluginDir, "index.mjs");
   fs.writeFileSync(entry, fixture.pluginSource);
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify(createGatewayMatrixPluginManifest(fixture.requiredTools)),
   );
   return { fixture, root, entry };
@@ -72,7 +72,7 @@ function invoke<T>(entry: string, actions: Action[]): Invocation<T> {
   expect(run.status, run.stderr).toBe(0);
   const invocation = JSON.parse(run.stdout) as Invocation<T>;
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(path.dirname(entry), "aurotrone.plugin.json"), "utf8"),
+    fs.readFileSync(path.join(path.dirname(entry), "max.plugin.json"), "utf8"),
   );
   expect(manifest.contracts.tools.toSorted()).toEqual(
     invocation.tools.map((tool) => tool.name).toSorted(),
@@ -288,7 +288,7 @@ import http from "node:http";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 const fixtureData = JSON.parse(fs.readFileSync(new URL("./case.json", import.meta.url), "utf8"));
-const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
 fs.writeFileSync(new URL("./observed-config.json", import.meta.url), JSON.stringify({
   codeMode: config.tools?.codeMode,
   plugins: { allow: config.plugins.allow, quickjs: config.plugins.entries["code-mode-quickjs"] }
@@ -303,9 +303,9 @@ if (process.argv.includes("call")) {
     id, source: "plugin", pluginId: "code-mode-matrix-fixture"
   })) }] }));
 } else {
-  const agentDir = path.join(process.env.AUROTRONE_STATE_DIR, "agents", "qa", "agent");
+  const agentDir = path.join(process.env.MAX_STATE_DIR, "agents", "qa", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  const db = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
+  const db = new DatabaseSync(path.join(agentDir, "max-agent.sqlite"));
   db.exec("CREATE TABLE transcript_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, event_json TEXT NOT NULL, event_zstd BLOB, event_utf8_bytes INTEGER)");
   db.exec("CREATE TABLE session_windows (session_id TEXT PRIMARY KEY, session_key TEXT NOT NULL, reason TEXT NOT NULL)");
   db.exec("CREATE TABLE session_nodes (session_key TEXT PRIMARY KEY, entry_json TEXT NOT NULL)");
@@ -326,7 +326,7 @@ if (process.argv.includes("call")) {
     emit({ role: "assistant", provider: "openai", model: "gpt-5.6-sol", content: [{
       type: "toolCall", id, name: "exec", arguments: { code: "return await " + name + "(" + JSON.stringify(input) + ");" }
     }] });
-    emit({ role: "custom", customType: "aurotrone.nested-tool.v1", display: true,
+    emit({ role: "custom", customType: "max.nested-tool.v1", display: true,
       excludeFromContext: true, content: "", timestamp: 100,
       details: { runId: id, scopeId: id, afterEntryId: null, startOrder: 0,
         parentToolCallId: id, toolCallId: id + "-nested", toolName: name, input,
@@ -344,12 +344,12 @@ if (process.argv.includes("call")) {
     const requestAt = Date.now();
     const interview = Boolean(body.previous_response_id);
     const responseId = interview ? "interview-response" : "task-response";
-    const sessionKey = request.headers["x-aurotrone-session-key"];
+    const sessionKey = request.headers["x-max-session-key"];
     if (typeof sessionKey !== "string") throw new Error("missing canonical session header");
     db.prepare("INSERT OR IGNORE INTO session_windows VALUES (?, ?, ?)").run("synthetic-session", sessionKey, "new");
     db.prepare("INSERT OR REPLACE INTO session_nodes VALUES (?, ?)").run(sessionKey, JSON.stringify({ lastRunId: responseId }));
     assistantCount = 0;
-    if (process.env.AUROTRONE_DEBUG_CODE_MODE !== "1") throw new Error("missing source diagnostic switch");
+    if (process.env.MAX_DEBUG_CODE_MODE !== "1") throw new Error("missing source diagnostic switch");
     console.log("code-mode diagnostic " + JSON.stringify({ boundary: "activation", runId: responseId,
       active: fixtureData.autoTier ? fixtureData.autoTier === "preferred" : fixtureData.wrongActivation ? false : config.tools.codeMode.enabled,
       ...(fixtureData.autoTier ? { modelProvider: "openai", modelId: "gpt-5.6-sol",
@@ -409,7 +409,7 @@ it.each([
     const builtOwner = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.serviceChildGroupAnchor);
     expect(builtOwner.pathname).toMatch(/\.js$/u);
     const runtimeRoot = path.resolve(path.dirname(fileURLToPath(builtOwner)), "../../..");
-    const root = tempDirs.make("aurotrone-matrix-producer-");
+    const root = tempDirs.make("max-matrix-producer-");
     const runtime = path.join(root, "fake-gateway.mjs");
     const fixture = createGatewayMatrixFixture("partial-failure", 1);
     fs.writeFileSync(runtime, FAKE_GATEWAY);

@@ -1,25 +1,25 @@
 ---
-summary: "Synology Chat webhook setup and Aurotrone config"
+summary: "Synology Chat webhook setup and Max config"
 read_when:
-  - Setting up Synology Chat with Aurotrone
+  - Setting up Synology Chat with Max
   - Debugging Synology Chat webhook routing
 title: "Synology Chat"
 ---
 
-Synology Chat connects to Aurotrone through a webhook pair: a Synology Chat outgoing webhook posts inbound direct messages to the Gateway, and replies go back through a Synology Chat incoming webhook.
+Synology Chat connects to Max through a webhook pair: a Synology Chat outgoing webhook posts inbound direct messages to the Gateway, and replies go back through a Synology Chat incoming webhook.
 
 Status: official plugin, installed separately. Direct messages only; text and hosted file sends are supported.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/synology-chat
+max plugins install @max/synology-chat
 ```
 
 Local checkout (when running from a git repo):
 
 ```bash
-aurotrone plugins install ./path/to/local/synology-chat-plugin
+max plugins install ./path/to/local/synology-chat-plugin
 ```
 
 Details: [Plugins](/tools/plugin)
@@ -30,30 +30,30 @@ Details: [Plugins](/tools/plugin)
 2. In Synology Chat integrations:
    - Create an incoming webhook and copy its URL.
    - Create an outgoing webhook with your secret token.
-3. Point the outgoing webhook URL to your Aurotrone Gateway:
+3. Point the outgoing webhook URL to your Max Gateway:
    - `https://gateway-host/webhook/synology` by default.
    - Or your custom `channels.synology-chat.webhookPath`.
    - Record that exact externally reachable HTTPS URL as `channels.synology-chat.webhookUrl` so the NAS can retrieve hosted attachments.
-4. Finish setup in Aurotrone. Synology Chat appears in the same channel setup list in both flows:
-   - Guided: `aurotrone onboard` or `aurotrone channels add`
-   - Direct: `aurotrone channels add --channel synology-chat --token <token> --url <incoming-webhook-url> --webhook-url <public-outgoing-webhook-url>`
-5. Check `aurotrone channels status --probe`, then send a DM to the Synology Chat bot. Start the Gateway if it is offline; config changes follow [hot reload](/gateway/configuration/hot-reload).
+4. Finish setup in Max. Synology Chat appears in the same channel setup list in both flows:
+   - Guided: `max onboard` or `max channels add`
+   - Direct: `max channels add --channel synology-chat --token <token> --url <incoming-webhook-url> --webhook-url <public-outgoing-webhook-url>`
+5. Check `max channels status --probe`, then send a DM to the Synology Chat bot. Start the Gateway if it is offline; config changes follow [hot reload](/gateway/configuration/hot-reload).
 
 Webhook auth details:
 
-- Aurotrone accepts the outgoing webhook token from `body.token`, then
+- Max accepts the outgoing webhook token from `body.token`, then
   `?token=...`, then headers.
 - Accepted header forms:
   - `x-synology-token`
   - `x-webhook-token`
-  - `x-aurotrone-token`
+  - `x-max-token`
   - `Authorization: Bearer <token>`
 - Empty or missing tokens are rejected.
 - Payloads may be `application/x-www-form-urlencoded` or `application/json`; `token`, `user_id`, and `text` are required.
 
 ## Inbound durability
 
-After token, sender-policy, and rate-limit checks pass, Aurotrone removes the webhook token from the stored envelope and durably queues the event before acknowledging it. The route returns `204` only after that append succeeds; a persistence failure returns `503` so Synology Chat can retry instead of silently losing the message. The durable `204` carries `x-aurotrone-delivery-accepted: durable`; authentication, validation, and storage-error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic response.
+After token, sender-policy, and rate-limit checks pass, Max removes the webhook token from the stored envelope and durably queues the event before acknowledging it. The route returns `204` only after that append succeeds; a persistence failure returns `503` so Synology Chat can retry instead of silently losing the message. The durable `204` carries `x-max-delivery-accepted: durable`; authentication, validation, and storage-error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic response.
 
 Pending or retryable events survive a Gateway restart. Synology's stable `post_id` suppresses duplicate queue entries while the corresponding active or retained completion record exists. Delivery remains at least once across the queue-to-agent handoff, so a crash at that boundary can still replay a turn.
 
@@ -86,7 +86,7 @@ For the default account, you can use env vars:
 - `SYNOLOGY_NAS_HOST`
 - `SYNOLOGY_ALLOWED_USER_IDS` (comma-separated)
 - `SYNOLOGY_RATE_LIMIT`
-- `AUROTRONE_BOT_NAME`
+- `MAX_BOT_NAME`
 
 Config values override env vars.
 
@@ -96,7 +96,7 @@ Config values override env vars.
 
 - Supported `dmPolicy` values: `allowlist` (default), `open`, and `disabled`. Synology Chat has no pairing flow; approve senders by adding their numeric Synology user IDs to `allowedUserIds`.
 - `allowedUserIds` accepts a list (or comma-separated string) of Synology user IDs.
-- If an older config uses `dmPolicy: "pairing"`, run `aurotrone doctor --fix` to switch it to `allowlist` without changing `allowedUserIds`.
+- If an older config uses `dmPolicy: "pairing"`, run `max doctor --fix` to switch it to `allowlist` without changing `allowedUserIds`.
 - In `allowlist` mode, an empty `allowedUserIds` list is treated as misconfiguration and the webhook route will not start.
 - `dmPolicy: "open"` allows public DMs only when `allowedUserIds` includes `"*"`; with restrictive entries, only matching users can chat. `open` with an empty `allowedUserIds` list also refuses to start the route.
 - `dmPolicy: "disabled"` blocks DMs.
@@ -109,26 +109,26 @@ Use numeric Synology Chat user IDs as targets. The `synology-chat:`, `synology_c
 Examples:
 
 ```bash
-aurotrone message send --channel synology-chat --target 123456 --message "Hello from Aurotrone"
-aurotrone message send --channel synology-chat --target synology-chat:123456 --message "Hello again"
-aurotrone message send --channel synology-chat --target synology:123456 --message "Short prefix"
+max message send --channel synology-chat --target 123456 --message "Hello from Max"
+max message send --channel synology-chat --target synology-chat:123456 --message "Hello again"
+max message send --channel synology-chat --target synology:123456 --message "Short prefix"
 ```
 
 Outbound text is chunked at 2000 characters, and ordinary links remain intact. Attachment captions share the same limit; longer captions continue as text messages after the attachment. Keep **Hide URL previews in conversations and channels** enabled in Synology Chat Admin Console on a supported Chat Server release.
 
 Synology Chat bots deliver direct messages. The numeric user ID identifies the recipient. It never creates a thread.
 
-When Synology returns the recipient's post ID in `data.succ.user_id_post_map`, Aurotrone uses it to confirm text and attachment delivery. Split text is confirmed only when every chunk has an ID. Acknowledgments without usable recipient-matched IDs remain unconfirmed even if the message appears in Chat.
+When Synology returns the recipient's post ID in `data.succ.user_id_post_map`, Max uses it to confirm text and attachment delivery. Split text is confirmed only when every chunk has an ID. Acknowledgments without usable recipient-matched IDs remain unconfirmed even if the message appears in Chat.
 
-For attachments, Aurotrone loads the source under its guarded outbound-media policy, freezes the resulting bytes in bounded plugin-scoped SQLite state, and gives Synology a short-lived opaque HTTPS capability on the configured webhook route. The NAS receives only this Aurotrone-hosted URL, never the original remote or local media reference. Capabilities are account- and route-scoped, reusable for delayed `GET` or `HEAD` requests during their ten-minute lifetime, and expire automatically. Files are limited to 32 MB. Each account can serve at most four attachment responses concurrently and 128 MB per minute; stalled responses are closed after two minutes. Byte-range responses are not advertised.
+For attachments, Max loads the source under its guarded outbound-media policy, freezes the resulting bytes in bounded plugin-scoped SQLite state, and gives Synology a short-lived opaque HTTPS capability on the configured webhook route. The NAS receives only this Max-hosted URL, never the original remote or local media reference. Capabilities are account- and route-scoped, reusable for delayed `GET` or `HEAD` requests during their ten-minute lifetime, and expire automatically. Files are limited to 32 MB. Each account can serve at most four attachment responses concurrently and 128 MB per minute; stalled responses are closed after two minutes. Byte-range responses are not advertised.
 
 `webhookUrl` and `webhookPath` have different roles:
 
-- `webhookUrl` is the exact externally reachable HTTPS callback configured in Synology Chat. Aurotrone uses its public origin, path, and existing query string when creating attachment capabilities.
+- `webhookUrl` is the exact externally reachable HTTPS callback configured in Synology Chat. Max uses its public origin, path, and existing query string when creating attachment capabilities.
 - `webhookPath` is the internal Gateway route. A reverse proxy may map the public URL to this route, but should expose only this plugin path, not the general Gateway HTTP surface.
-- `incomingUrl` points in the opposite direction: Aurotrone uses it to post replies to the NAS.
+- `incomingUrl` points in the opposite direction: Max uses it to post replies to the NAS.
 
-Aurotrone never derives the public URL from `Host` or `X-Forwarded-*` headers and never falls back to forwarding the original source URL. If `webhookUrl` is missing or invalid, inbound messages and outbound text continue to work, while attachment sends fail with an actionable setup error.
+Max never derives the public URL from `Host` or `X-Forwarded-*` headers and never falls back to forwarding the original source URL. If `webhookUrl` is missing or invalid, inbound messages and outbound text continue to work, while attachment sends fail with an actionable setup error.
 
 ## Multi-account
 
@@ -139,7 +139,7 @@ on two different Synology accounts does not share transcript state.
 Outbound sends are paced independently for each incoming webhook URL, including its token.
 Text and attachments sent to the same webhook share the 500 ms minimum interval;
 a burst on one webhook does not delay another.
-Give each enabled account a distinct `webhookPath`. Aurotrone rejects duplicate exact paths
+Give each enabled account a distinct `webhookPath`. Max rejects duplicate exact paths
 and refuses to start named accounts that only inherit a shared webhook path in multi-account setups.
 If you intentionally need legacy inheritance for a named account, set
 `dangerouslyAllowInheritedWebhookPath: true` on that account or at `channels.synology-chat`,
@@ -180,7 +180,7 @@ but duplicate exact paths are still rejected. Prefer explicit per-account paths.
 - Prefer `dmPolicy: "allowlist"` for production.
 - Keep `dangerouslyAllowNameMatching` off unless you explicitly need legacy username-based reply delivery.
 - Keep `dangerouslyAllowInheritedWebhookPath` off unless you explicitly accept shared-path routing risk in a multi-account setup.
-- Reverse-proxy access logs can capture attachment capability tokens. Disable query-string logging or redact `__aurotrone_synology_media_token_*` parameters, and keep application logs free of full capability URLs.
+- Reverse-proxy access logs can capture attachment capability tokens. Disable query-string logging or redact `__max_synology_media_token_*` parameters, and keep application logs free of full capability URLs.
 - Hosted attachments use `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`. Files declared or named as HTML, SVG, or XML are rejected. Frozen bytes that begin as a UTF-8, UTF-16, or UTF-32 markup document after an optional encoding marker, whitespace, and comments are also rejected; literal tags later in passive text or source files do not make those files active documents.
 
 ## Troubleshooting
@@ -191,7 +191,7 @@ but duplicate exact paths are still rejected. Prefer explicit per-account paths.
 - `Invalid token`:
   - the outgoing webhook secret does not match `channels.synology-chat.token`
   - the request is hitting the wrong account/webhook path
-  - a reverse proxy stripped the token header before the request reached Aurotrone
+  - a reverse proxy stripped the token header before the request reached Max
 - `Rate limit exceeded`:
   - too many invalid token attempts from the same source can temporarily lock that source out
   - authenticated senders also have a separate per-user message rate limit

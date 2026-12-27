@@ -37,21 +37,21 @@ export const reloadPlugin = (
 
 export function configurePluginGateway(bundledRoot: string, channels = false) {
   Object.assign(process.env, {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_SKIP_CRON: "1",
+    MAX_TEST_MINIMAL_GATEWAY: "0",
+    MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_SKIP_CRON: "1",
   });
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   if (channels) {
-    delete process.env.AUROTRONE_SKIP_CHANNELS;
-    delete process.env.AUROTRONE_SKIP_PROVIDERS;
+    delete process.env.MAX_SKIP_CHANNELS;
+    delete process.env.MAX_SKIP_PROVIDERS;
   } else {
-    process.env.AUROTRONE_SKIP_CHANNELS = "1";
+    process.env.MAX_SKIP_CHANNELS = "1";
   }
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (!configPath) {
-    throw new Error("gateway test hooks did not install AUROTRONE_CONFIG_PATH");
+    throw new Error("gateway test hooks did not install MAX_CONFIG_PATH");
   }
   return configPath;
 }
@@ -107,7 +107,7 @@ export async function closePluginGateway(server: PluginServer | undefined, socke
     }
   } finally {
     clearInstanceBindingProbeCoordinators();
-    delete process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+    delete process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
   }
 }
 

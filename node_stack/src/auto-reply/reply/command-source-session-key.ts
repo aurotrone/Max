@@ -1,14 +1,14 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   resolveInternalSessionKey,
   resolveMainSessionAlias,
 } from "../../agents/tools/sessions-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isNativeCommandTurn, resolveCommandTurnContext } from "../command-turn-context.js";
 import type { MsgContext } from "../templating.js";
 
 export function resolveCommandSourceSessionKey(
-  params: { cfg: AurotroneConfig; ctx: MsgContext; sessionKey?: string },
+  params: { cfg: MaxConfig; ctx: MsgContext; sessionKey?: string },
   opts?: { preferCommandTarget?: boolean },
 ): string | undefined {
   const commandTarget = normalizeOptionalString(params.ctx.CommandTargetSessionKey);

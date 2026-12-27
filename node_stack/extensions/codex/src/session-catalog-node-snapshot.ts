@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type { AdoptedSessionEntry, nodeAdoptedSourceKey } from "./session-catalog-node-adoption.js";
 import type { CatalogNode } from "./session-catalog-node-continue.js";
 import type { CodexSessionCatalogHost } from "./session-catalog-types.js";
@@ -11,10 +11,10 @@ type NodePublication = {
 };
 
 export class CodexCatalogNodeSnapshots {
-  private config: AurotroneConfig | undefined;
+  private config: MaxConfig | undefined;
   private readonly nodes = new Map<string, NodePublication>();
 
-  start(config: AurotroneConfig | undefined): void {
+  start(config: MaxConfig | undefined): void {
     if (this.config !== config) {
       this.nodes.clear();
       this.config = config;

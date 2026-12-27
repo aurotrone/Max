@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "How Aurotrone records schema versions, when a bump is required, and how updaters cross one"
+summary: "How Max records schema versions, when a bump is required, and how updaters cross one"
 read_when:
   - "Deciding whether a storage change needs a schema-version bump"
   - "Diagnosing a refused update or a newer schema version error"
@@ -17,20 +17,20 @@ Migrations run forward only. Gateway startup checks registered stores before ser
 | ------------------- | -------------------------------------------------------------------------- |
 | Shared-state SQLite | `config_machine_state.min_reader` on the `state.schema.contentVersion` row |
 | Per-agent SQLite    | `schema_meta.min_reader` on the primary row                                |
-| PostgreSQL          | `aurotrone_schema_meta.min_reader`, beside `version`                        |
+| PostgreSQL          | `max_schema_meta.min_reader`, beside `version`                        |
 
 A missing or null floor means the writer version. Agent schema 43 introduced floor-aware readers. Never lower a floor or a version marker by hand.
 
 ### When a build refuses a store
 
 - The Gateway exits with status 78. Direct-Gateway systemd units use `RestartPreventExitStatus=78` to stop restarting. Launcher-managed installs outside a trial retry after 1, 2, 5, 10, then every 30 seconds. On macOS, direct-Gateway startup parks its LaunchAgent to stop `KeepAlive` retries.
-- Start a build that supports the floor. The older install cannot repair the store with `aurotrone doctor --fix`. If a migration is required, run Doctor from the compatible install, then restart through the service or deployment owner.
+- Start a build that supports the floor. The older install cannot repair the store with `max doctor --fix`. If a migration is required, run Doctor from the compatible install, then restart through the service or deployment owner.
 - Doctor refuses a newer schema before it stops the Gateway service. If this build can read the store's floor, as after a launcher rollback, Doctor says so and does not advise restoring a backup.
-- [`aurotrone update`](/cli/update) target checks compare writer versions and report all incompatible stores without changing them. A launcher rollback uses the reader floor instead.
+- [`max update`](/cli/update) target checks compare writer versions and report all incompatible stores without changing them. A launcher rollback uses the reader floor instead.
 - An unsealed newer PostgreSQL store is refused.
-- Installing Aurotrone manually through npm bypasses the updater guard, but the database open checks still refuse an incompatible build.
+- Installing Max manually through npm bypasses the updater guard, but the database open checks still refuse an incompatible build.
 
-Two databases at the same version can have different shapes, because a release can add a first-use or startup-repaired table, column, index, or trigger without a bump. Aurotrone validates the definitions that the running release owns.
+Two databases at the same version can have different shapes, because a release can add a first-use or startup-repaired table, column, index, or trigger without a bump. Max validates the definitions that the running release owns.
 
 For the upgrade and rollback effect of each version, see [agent schema history](/reference/database-schemas/agent-schema-history) and [state schema history](/reference/database-schemas/state-schema-history).
 
@@ -49,11 +49,11 @@ The `schema-reader-floor` CI check (`scripts/check-schema-reader-floor.mts`) use
 - A raised stored or declared PostgreSQL floor, an agent PostgreSQL step whose explicit `minReader` differs from `AGENT_STRICT_READER_FLOOR`, or a fresh PostgreSQL agent floor (`agentEngineSchema.minReader`) other than the policy's.
 - A change to either agent floor constant, or a new compatibility allowance for an existing table, column, or index.
 - An edit to a guarded classifier, publisher, or check file.
-- Agent PostgreSQL step SQL that writes `aurotrone_schema_meta`, or a released step whose SQL changes.
-- A `getAurotroneAgentMigrationSchema` result that changes for a released version, or a current version that differs from `aurotrone-agent-schema.sql`.
+- Agent PostgreSQL step SQL that writes `max_schema_meta`, or a released step whose SQL changes.
+- A `getMaxAgentMigrationSchema` result that changes for a released version, or a current version that differs from `max-agent-schema.sql`.
 - An agent port descriptor that does not publish floors through `readAgentPortMinReader` and `writeAgentSqliteMinReader`.
 
-An additive agent bump edits the SQL, the version constant, a step in `src/state/aurotrone-agent-postgres-migrations.ts` and in `src/state/aurotrone-agent-db-session-migrations.ts`, a branch in `src/state/aurotrone-agent-schema-history.ts`, and the port descriptor's version pin. The check has no in-repo bypass; maintainers land an intended floor raise by hand.
+An additive agent bump edits the SQL, the version constant, a step in `src/state/max-agent-postgres-migrations.ts` and in `src/state/max-agent-db-session-migrations.ts`, a branch in `src/state/max-agent-schema-history.ts`, and the port descriptor's version pin. The check has no in-repo bypass; maintainers land an intended floor raise by hand.
 
 ### Same-version additions
 
@@ -112,7 +112,7 @@ An unverified older build requires its matching pre-upgrade backup in a separate
 
 `<resolved-client-root>/client/credentials.sqlite` (schema version 1) holds client identities, device and Gateway-scoped token caches, local native socket credentials, and a migration receipt. It is local on every Gateway engine. Shared state schema 29 removes `device_identities`, `device_auth_tokens`, and `gateway_origin_device_tokens`, and removes socket material from `exec_approvals_config`. Approval policy stays shared and unchanged.
 
-**Upgrade.** Update the app, run `aurotrone doctor --fix` from the matching new installation, then restart the app. Migration copies and verifies the exact key and token bytes, records `copied`, removes the shared records, then records `complete`. An interrupted migration resumes; clients refuse a pending or stale receipt. Do not lower schema markers or recreate the removed tables.
+**Upgrade.** Update the app, run `max doctor --fix` from the matching new installation, then restart the app. Migration copies and verifies the exact key and token bytes, records `copied`, removes the shared records, then records `complete`. An interrupted migration resumes; clients refuse a pending or stale receipt. Do not lower schema markers or recreate the removed tables.
 
 **Rollback.** Restoring the pre-upgrade shared database restores its credential tables, and the old version ignores the local store. Credentials issued since the upgrade are lost, and affected clients must pair again. The next upgrade rebuilds the local store from the shared records and needs Doctor before reuse.
 
@@ -120,11 +120,11 @@ An unverified older build requires its matching pre-upgrade backup in a separate
 
 | Symptom                                                                   | Action                                                                                                                                                                                    |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `too many SQL variables` during migration                                 | Install a build with the fix and rerun `aurotrone doctor --fix`. The shared credentials are still valid: do not delete them or pair clients again.                                         |
+| `too many SQL variables` during migration                                 | Install a build with the fix and rerun `max doctor --fix`. The shared credentials are still valid: do not delete them or pair clients again.                                         |
 | Invalid socket values in the approval JSON                                | Repair them before migration.                                                                                                                                                             |
 | macOS app blocked by state maintenance                                    | It retries every half second, up to 120 times, then offers **Retry** or **Quit**. Background, elevation host, and `--no-activate` launches print a notice and exit; reopen the app later. |
-| Directory with custom macOS deny or mixed ACLs                            | Repair the permissions yourself. Aurotrone refuses the directory instead of removing ACLs.                                                                                                 |
-| An older native app's version-zero file cannot become a PostgreSQL anchor | Start the Gateway once with SQLite, run `aurotrone doctor --fix`, then run `aurotrone database port` before selecting PostgreSQL. The source is unchanged.                                  |
+| Directory with custom macOS deny or mixed ACLs                            | Repair the permissions yourself. Max refuses the directory instead of removing ACLs.                                                                                                 |
+| An older native app's version-zero file cannot become a PostgreSQL anchor | Start the Gateway once with SQLite, run `max doctor --fix`, then run `max database port` before selecting PostgreSQL. The source is unchanged.                                  |
 | A client-only native database in WAL mode is refused                      | Use the previous release's export or restore workflow.                                                                                                                                    |
 
 Client-only native databases and legacy JSON identity files are read-only import sources; their bytes are never changed. A JSON import runs once, so rewriting or restoring the file cannot bring back a revoked token. Full or unknown native databases need Doctor.
@@ -133,7 +133,7 @@ Releases that predate this store do not support PostgreSQL shared state. Postgre
 
 ### Schema bumps and older updaters
 
-Aurotrone 2026.9.2 reads the update ledger with old code after the new Doctor has run. To let it finish, shared-state migration content is applied first and the new version number is published later.
+Max 2026.9.2 reads the update ledger with old code after the new Doctor has run. To let it finish, shared-state migration content is applied first and the new version number is published later.
 
 - Until publication, the applied version is stored in the `config_machine_state` key `state.schema.contentVersion`. `PRAGMA user_version` and `schema_meta.schema_version` keep the previous version.
 - The Gateway and read-only commands work normally during this window. Migrations are not repeated, and another update can run.
@@ -162,19 +162,19 @@ Older builds on the same version ignore these tables but cannot select or edit l
 
 ## Declared migration backup scopes
 
-**Back up before you start a newer Gateway.** Startup migrations usually save no copy. Exceptions: shared-state SQLite older than schema 29 gets a full backup, and the startup trial inside `aurotrone update` copies stores whose reader floor rises.
+**Back up before you start a newer Gateway.** Startup migrations usually save no copy. Exceptions: shared-state SQLite older than schema 29 gets a full backup, and the startup trial inside `max update` copies stores whose reader floor rises.
 
-`aurotrone doctor --fix` takes a verified full-file backup by default. When every pending version declares the tables it changes, Doctor can write a smaller `<database>.pre-startup-migration-<id>.scoped.bak` with only those tables and version metadata. General Doctor backups and updater rollback always use full files.
+`max doctor --fix` takes a verified full-file backup by default. When every pending version declares the tables it changes, Doctor can write a smaller `<database>.pre-startup-migration-<id>.scoped.bak` with only those tables and version metadata. General Doctor backups and updater rollback always use full files.
 
 **A scoped archive is not a complete database. Never replace a source file with one.** Stop the Gateway and other writers, keep the matching backup group, and use the new CLI to restore each scoped member before activating the older build:
 
 ```bash
-aurotrone database restore-migration-backup <backup.scoped.bak> <original.sqlite>
+max database restore-migration-backup <backup.scoped.bak> <original.sqlite>
 ```
 
 The command requires offline ownership of the active state directory and the original database path. It restores the declared tables and version metadata in one transaction; an error rolls back the whole restore. Other tables stay as they are. It does not undo external effects or writes made after the migration, so keep a full backup for disaster recovery.
 
-Before a migration, an explicit `aurotrone doctor` run does a whole-database quick check plus full checks of affected tables. Update-time runs do targeted checks only. Pass `--full-integrity-check` for a full check of the whole database.
+Before a migration, an explicit `max doctor` run does a whole-database quick check plus full checks of affected tables. Update-time runs do targeted checks only. Pass `--full-integrity-check` for a full check of the whole database.
 
 Doctor falls back to a full backup for AUTOINCREMENT or virtual tables, unsupported SQLite runtimes, databases outside the active state directory, and credential captures it cannot recreate.
 

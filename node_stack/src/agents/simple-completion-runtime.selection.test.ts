@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import * as manifestNormalization from "../plugins/manifest-model-id-normalization.js";
 import * as metadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -14,7 +14,7 @@ import {
 import type { SimpleCompletionModelResolver } from "./simple-completion-scope.js";
 import { completionConfig, completionModelDefinition } from "./simple-completion.test-support.js";
 
-type AgentConfig = NonNullable<AurotroneConfig["agents"]>;
+type AgentConfig = NonNullable<MaxConfig["agents"]>;
 function withAgents(defaults: AgentConfig["defaults"], entries?: AgentConfig["entries"]) {
   return { agents: { defaults, entries } };
 }
@@ -23,7 +23,7 @@ const utilityDefaults = {
   utilityModel: "openai/gpt-5.4-mini",
 };
 function expectRoute(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
   modelId: string,
   params: Partial<Omit<Parameters<typeof resolveSelection>[0], "cfg">> & {

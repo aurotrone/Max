@@ -17,12 +17,12 @@ import {
   type SqliteWalMaintenance,
 } from "../infra/sqlite-wal.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import { retainAurotroneStateDatabaseForIdle } from "../state/aurotrone-state-db-cache.js";
+import { retainMaxStateDatabaseForIdle } from "../state/max-state-db-cache.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { finalizeCaptureStore } from "./store-lifecycle.js";
 import {
   DEBUG_PROXY_CAPTURE_DIR_MODE,
@@ -44,7 +44,7 @@ type PathBasedDebugProxyCaptureStore = {
 
 const DEBUG_PROXY_CAPTURE_LEGACY_SCHEMA_VERSION = 1;
 const legacySchemaAdmission: SqliteDatabaseAdmissionKey<true> = {
-  name: "aurotrone.proxyCapture.legacySchema",
+  name: "max.proxyCapture.legacySchema",
   schemaDependent: true,
   read: (value) => (value === true ? true : undefined),
 };
@@ -214,17 +214,17 @@ class DebugProxyCaptureStoreImpl extends DebugProxyCaptureKernel {
       return;
     }
     const env = optionsOrDbPath.env;
-    const database = openAurotroneStateDatabase({ env });
+    const database = openMaxStateDatabase({ env });
     super({
       db: database.db,
       dbPath: database.path,
       blobDir: database.path,
       runWrite: (operation) =>
-        runAurotroneStateWriteTransaction(operation, { database, env: env ?? process.env }),
+        runMaxStateWriteTransaction(operation, { database, env: env ?? process.env }),
     });
     this.closed = false;
     this.closing = false;
-    this.releaseIdleReference = retainAurotroneStateDatabaseForIdle(database);
+    this.releaseIdleReference = retainMaxStateDatabaseForIdle(database);
   }
 
   close(): void {
@@ -293,7 +293,7 @@ function resolveDebugProxyCaptureStoreKey(
 ): string {
   return typeof optionsOrDbPath === "string"
     ? `legacy:${optionsOrDbPath}:${legacyBlobDir ?? ""}`
-    : `shared:${resolveAurotroneStateSqlitePath(optionsOrDbPath.env ?? process.env)}`;
+    : `shared:${resolveMaxStateSqlitePath(optionsOrDbPath.env ?? process.env)}`;
 }
 
 function getDebugProxyCaptureStoreImpl(

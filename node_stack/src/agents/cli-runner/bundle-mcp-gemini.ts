@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { applyMergePatch } from "../../config/merge-patch.js";
 import { readJson, tryReadJson, writeJson } from "../../infra/json-files.js";
 import { compareValidSemver } from "../../infra/semver.js";
@@ -12,7 +12,7 @@ import {
   normalizeBundleMcpServerConfig,
   normalizeMcpStringRecord,
 } from "../bundle-mcp-adapter.js";
-import { withAurotroneMcpCaptureHeader, writeTemporaryBundleMcpJson } from "./bundle-mcp-runtime.js";
+import { withMaxMcpCaptureHeader, writeTemporaryBundleMcpJson } from "./bundle-mcp-runtime.js";
 
 const GEMINI_MCP_SERVER_FIELDS = { strings: ["type"], booleans: ["trust"] } as const;
 
@@ -35,7 +35,7 @@ function mergeGeminiWebSearchDisabled(base: Record<string, unknown>): Record<str
 async function writeGeminiSettings(
   settings: Record<string, unknown>,
   inheritedEnv: Record<string, string> | undefined,
-  prefix = "aurotrone-gemini-mcp-",
+  prefix = "max-gemini-mcp-",
 ) {
   const temporary = await writeTemporaryBundleMcpJson(prefix, settings);
   return {
@@ -165,9 +165,9 @@ async function prepareGeminiUserSettingsAttempt(
       params.captureKey &&
       isRecord(selected) &&
       isRecord(selected.mcpServers) &&
-      isRecord(selected.mcpServers.aurotrone)
+      isRecord(selected.mcpServers.max)
     ) {
-      await writeJson(settingsPath, withAurotroneMcpCaptureHeader(selected, params.captureKey), {
+      await writeJson(settingsPath, withMaxMcpCaptureHeader(selected, params.captureKey), {
         mode: 0o600,
         trailingNewline: true,
       });
@@ -185,8 +185,8 @@ async function prepareGeminiUserSettingsAttempt(
     return undefined;
   }
   const settings =
-    params.captureKey && isRecord(owned.mcpServers) && isRecord(owned.mcpServers.aurotrone)
-      ? withAurotroneMcpCaptureHeader(owned, params.captureKey)
+    params.captureKey && isRecord(owned.mcpServers) && isRecord(owned.mcpServers.max)
+      ? withMaxMcpCaptureHeader(owned, params.captureKey)
       : owned;
   const attemptHome = await stageGeminiAttemptHome(stagedHome, settings);
   return { env: { GEMINI_CLI_HOME: attemptHome.home }, cleanup: attemptHome.cleanup };
@@ -261,11 +261,11 @@ export async function writeGeminiSystemSettings(
         env?.GEMINI_CLI_SYSTEM_SETTINGS_PATH ?? "",
       );
       return await writeGeminiSettings(
-        isRecord(selected.mcpServers) && isRecord(selected.mcpServers.aurotrone)
-          ? withAurotroneMcpCaptureHeader(selected, captureKey)
+        isRecord(selected.mcpServers) && isRecord(selected.mcpServers.max)
+          ? withMaxMcpCaptureHeader(selected, captureKey)
           : selected,
         env,
-        "aurotrone-gemini-mcp-attempt-",
+        "max-gemini-mcp-attempt-",
       );
     },
     prepareUserSettingsAttempt: (params: GeminiUserSettingsAttemptParams) =>

@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { For, Show, createMemo } from "solid-js";
 import type { WebSearchStatusResult } from "../../../../packages/gateway-protocol/src/index.js";
 import { pathForRoute } from "../../app-route-paths.ts";

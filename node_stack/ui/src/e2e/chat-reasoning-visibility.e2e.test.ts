@@ -36,7 +36,7 @@ suite.define(() => {
             provider: openAiAuthor.provider,
             model: openAiAuthor.model,
             content: [{ type: "thinking", thinking }],
-            __aurotrone: { id },
+            __max: { id },
           })),
           ...(withTools
             ? [
@@ -48,7 +48,7 @@ suite.define(() => {
         ],
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       const answer = pane.getByText(finalText, { exact: true });
       const reasoningItems = pane.locator(".chat-thinking", { hasText: reasoningText });
       const reasoning = reasoningItems.first();
@@ -96,7 +96,7 @@ suite.define(() => {
       }
 
       const menuTrigger = pane.locator(".chat-header-session-menu__trigger");
-      const menu = pane.locator("aurotrone-chat-header-session-menu > .chat-header-session-menu");
+      const menu = pane.locator("max-chat-header-session-menu > .chat-header-session-menu");
       const toggle = menu.getByRole("menuitemcheckbox", { name: "Reasoning" });
       for (const showReasoning of [false, true]) {
         await menuTrigger.click();

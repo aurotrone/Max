@@ -1,4 +1,4 @@
-import type { StreamFn } from "@aurotrone/ai";
+import type { StreamFn } from "@max/ai";
 import { describe, expect, it, vi } from "vitest";
 import {
   type AnthropicStreamFn,
@@ -20,7 +20,7 @@ describe("loadAnthropicTransportStream", () => {
 
   it("returns undefined only for the frozen candidate's missing package export", async () => {
     const error = Object.assign(
-      new Error("Package subpath './transports' is not defined by exports in @aurotrone/ai"),
+      new Error("Package subpath './transports' is not defined by exports in @max/ai"),
       { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" },
     );
 

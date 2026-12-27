@@ -33,7 +33,7 @@ type SkillsCheckOptions = {
 };
 
 function appendAuroHubHint(output: string): string {
-  const command = formatCliCommand("aurotrone skills");
+  const command = formatCliCommand("max skills");
   return `${output}\n\nTip: use \`${command} search\`, \`${command} install\`, and \`${command} update\` for AuroHub-backed skills.`;
 }
 
@@ -240,10 +240,10 @@ export function formatSkillInfo(
       `  Save via UI: ${theme.muted("Control UI → Skills → ")}${safeName}${theme.muted(" → Save key")}`,
     );
     lines.push(
-      `  Save via CLI: ${formatCliCommand(terminalText`aurotrone config set ${apiKeyPath} YOUR_KEY`)}`,
+      `  Save via CLI: ${formatCliCommand(terminalText`max config set ${apiKeyPath} YOUR_KEY`)}`,
     );
     lines.push(
-      `  Stored in: ${theme.muted("$AUROTRONE_CONFIG_PATH")} ${theme.muted("(default: ~/.aurotrone/aurotrone.json)")}`,
+      `  Stored in: ${theme.muted("$MAX_CONFIG_PATH")} ${theme.muted("(default: ~/.max/Max.json)")}`,
     );
   }
 

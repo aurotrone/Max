@@ -32,7 +32,7 @@ async function store(engine: "sqlite" | "postgres", enabled = true) {
     file,
     context: {
       config: { plugins: { entries: { workboard: { enabled } } } },
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
     },
   };
 }
@@ -41,8 +41,8 @@ async function createStore(file: string, engine: "sqlite" | "postgres", schema: 
   await fs.mkdir(path.dirname(file), { recursive: true });
   using db = openNodeSqliteDatabase(file);
   if (engine === "postgres") {
-    db.exec(`CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
-      INSERT INTO aurotrone_engine_anchor VALUES ('e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f','postgres','${schema}')`);
+    db.exec(`CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
+      INSERT INTO max_engine_anchor VALUES ('e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f','postgres','${schema}')`);
   } else {
     db.exec("CREATE TABLE evidence (value TEXT); INSERT INTO evidence VALUES ('retained')");
   }
@@ -52,10 +52,10 @@ it("admits a live SQLite store through explicit-family engine inspection without
   const { file, context } = await store("sqlite");
   using writer = openNodeSqliteDatabase(file);
   writer.exec("PRAGMA journal_mode=WAL; INSERT INTO evidence VALUES ('committed in WAL')");
-  const unavailableCache = path.join(context.env.AUROTRONE_STATE_DIR, "cache-is-a-file");
+  const unavailableCache = path.join(context.env.MAX_STATE_DIR, "cache-is-a-file");
   await fs.writeFile(unavailableCache, "occupied");
   vi.stubEnv("XDG_CACHE_HOME", unavailableCache);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "0");
   await expect(
     admitEngines(
       [
@@ -118,7 +118,7 @@ it.each(["sqlite", "postgres"] as const)(
   "reads a legacy registry before deciding whether its retained %s agent prevents downgrade",
   async (engine) => {
     const { context } = await store("sqlite");
-    const registry = path.join(context.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+    const registry = path.join(context.env.MAX_STATE_DIR, "state", "max.sqlite");
     const retained = path.join(directories.make("retained-agent-engine-"), "agent.sqlite");
     await fs.mkdir(path.dirname(registry), { recursive: true });
     await createStore(retained, engine, "retained_agent");
@@ -142,10 +142,10 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "admits known stores without traversing another user's private historical backup",
   async () => {
     const { file, context } = await store("postgres", false);
-    const historical = path.join(context.env.AUROTRONE_STATE_DIR, "backups", "old-repair");
-    const marker = path.join(historical, ".aurotrone-private-update-capture");
+    const historical = path.join(context.env.MAX_STATE_DIR, "backups", "old-repair");
+    const marker = path.join(historical, ".max-private-update-capture");
     await fs.mkdir(historical, { recursive: true });
-    await fs.writeFile(marker, "aurotrone-private-update-capture-v1\n");
+    await fs.writeFile(marker, "max-private-update-capture-v1\n");
     await fs.chmod(historical, 0o000);
     try {
       await expect(fs.lstat(marker)).rejects.toMatchObject({ code: "EACCES" });

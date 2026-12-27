@@ -1,17 +1,17 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CommandContext } from "../auto-reply/reply/commands-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runSystemAgentRescueMessage } from "./rescue-message.js";
 
-describe("Aurotrone rescue eligibility", () => {
+describe("Max rescue eligibility", () => {
   it.each<{
     name: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     senderIsOwner: boolean;
     isGroup: boolean;
     reply: string;
@@ -22,46 +22,46 @@ describe("Aurotrone rescue eligibility", () => {
       senderIsOwner: true,
       isGroup: false,
       reply:
-        "Aurotrone rescue is blocked because Aurotrone sandboxing is active. Fix the install locally or disable sandboxing before using remote rescue.",
+        "Max rescue is blocked because Max sandboxing is active. Fix the install locally or disable sandboxing before using remote rescue.",
     },
     {
       name: "restricted host posture",
       cfg: { tools: { exec: { security: "allowlist", ask: "always" } } },
       senderIsOwner: true,
       isGroup: false,
-      reply: "Aurotrone rescue requires YOLO host posture with sandboxing off.",
+      reply: "Max rescue requires YOLO host posture with sandboxing off.",
     },
     {
       name: "non-owner sender",
       cfg: {},
       senderIsOwner: false,
       isGroup: false,
-      reply: "Aurotrone rescue only accepts commands from an Aurotrone owner.",
+      reply: "Max rescue only accepts commands from an Max owner.",
     },
     {
       name: "group conversation",
       cfg: {},
       senderIsOwner: true,
       isGroup: true,
-      reply: "Aurotrone rescue is restricted to owner DMs by default.",
+      reply: "Max rescue is restricted to owner DMs by default.",
     },
   ])(
     "denies $name through the rescue entry point",
     async ({ cfg, senderIsOwner, isGroup, reply }) => {
-      await withTestDir({ prefix: "aurotrone-rescue-policy-" }, async (root) => {
+      await withTestDir({ prefix: "max-rescue-policy-" }, async (root) => {
         await withEnvAsync(
           {
             HOME: root,
-            AUROTRONE_HOME: path.join(root, ".aurotrone"),
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+            MAX_HOME: path.join(root, ".max"),
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_CONFIG_PATH: path.join(root, "max.json"),
             XDG_CONFIG_HOME: path.join(root, "config"),
             XDG_CACHE_HOME: path.join(root, "cache"),
             XDG_DATA_HOME: path.join(root, "data"),
             XDG_STATE_HOME: path.join(root, "xdg-state"),
           },
           async () => {
-            const commandBody = "/aurotrone restart gateway";
+            const commandBody = "/max restart gateway";
             const command: CommandContext = {
               surface: "whatsapp",
               channel: "whatsapp",
@@ -83,7 +83,7 @@ describe("Aurotrone rescue eligibility", () => {
               ).resolves.toBe(reply);
             } finally {
               try {
-                await closeAurotroneStateDatabaseAsync();
+                await closeMaxStateDatabaseAsync();
               } finally {
                 resetPluginStateStoreForTests();
               }

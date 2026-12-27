@@ -5,7 +5,7 @@ import { createDeferred, withinTest, withTestTimeout } from "../../test/helpers/
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
 import { writeProviderAuthConfig } from "../plugins/provider-auth-config.js";
 import {
@@ -20,7 +20,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { ChannelKind } from "./config-reload-plan.js";
 import { startGatewayConfigReloader } from "./config-reload.js";
 import { createChannelManager, type ChannelManager } from "./server-channels.js";
@@ -62,7 +62,7 @@ async function reloadChannels(
 
 function channelManager(
   getPluginRegistry = requireActivePluginChannelRegistry,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ) {
   return createChannelManager({
     scheduler: createTestGatewayScheduler(),
@@ -77,7 +77,7 @@ function installChannel(
   gateway: ChannelPlugin["gateway"],
   config: Partial<ChannelPlugin["config"]> = {},
   id = "discord",
-  runtimeConfig: AurotroneConfig = {},
+  runtimeConfig: MaxConfig = {},
 ) {
   const plugin = { ...createChannelTestPluginBase({ id, config }), gateway };
   setActivePluginRegistry(createTestRegistry([{ pluginId: id, plugin, source: "test" }]));
@@ -101,7 +101,7 @@ afterEach(async () => {
 it("the config watcher restarts a channel that can save provider settings after reload closes", ({
   signal,
 }) =>
-  withAurotroneTestState({ label: "channel-reload-login" }, async (state) => {
+  withMaxTestState({ label: "channel-reload-login" }, async (state) => {
     const initialConfig = {
       gateway: { reload: { mode: "hybrid" as const } },
       commands: { ownerAllowFrom: ["telegram:1"] },
@@ -216,7 +216,7 @@ it("the config watcher restarts a channel that can save provider settings after 
       expect(reloader.isReloading()).toBe(false);
       assert(assertReloadOwned);
       await expect(assertReloadOwned()).rejects.toMatchObject({
-        code: "AUROTRONE_STATE_LEASE_LOST",
+        code: "MAX_STATE_LEASE_LOST",
       });
       login.resolve();
       await expect(

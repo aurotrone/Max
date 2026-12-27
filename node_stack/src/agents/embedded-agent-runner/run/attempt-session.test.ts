@@ -633,7 +633,7 @@ describe("prepareEmbeddedAttemptAgentSession", () => {
     expect(steer).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         role: "custom",
-        customType: "aurotrone.system-update",
+        customType: "max.system-update",
         content: expect.stringContaining("## Tools\nread"),
         details: { kind: "prompt-update", turnScoped: false },
       }),

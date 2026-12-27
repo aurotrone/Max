@@ -1,6 +1,6 @@
-import { truncateCodePoints } from "@aurotrone/normalization-core/code-points";
-import { flattenMarkdownToPlainText } from "@aurotrone/normalization-core/markdown-plain-text";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { truncateCodePoints } from "@max/normalization-core/code-points";
+import { flattenMarkdownToPlainText } from "@max/normalization-core/markdown-plain-text";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { projectTranscriptNavigationFields } from "./transcript-navigation-fields.js";

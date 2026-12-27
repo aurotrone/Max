@@ -4,12 +4,12 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import * as worker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import * as worker from "../state/max-state-worker-store.js";
 import { createConfigIO } from "./io.factory.js";
 import { readConfigHealthStateFromStore } from "./io.health-state.js";
 import * as healthOwner from "./io.health-state.js";
@@ -34,14 +34,14 @@ import {
 import { normalizeConfigIoDeps } from "./io.read-helpers.js";
 import { createSnapshot } from "./mutate.test-support.js";
 import { withTempHomeConfig } from "./test-helpers.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     clearPluginMetadataLifecycleCaches();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -58,7 +58,7 @@ async function promoteCurrent(io: ReturnType<typeof createConfigIO>) {
   await expectPromotion(io, snapshot);
   return snapshot;
 }
-const grownConfig = (config: AurotroneConfig, count = 400): AurotroneConfig => ({
+const grownConfig = (config: MaxConfig, count = 400): MaxConfig => ({
   ...config,
   gateway: {
     mode: "local",
@@ -78,11 +78,11 @@ const verboseConfig = () => ({
 
 describe("config observe recovery promotion", () => {
   it("keeps a newer last-known-good observation when a rolled-back write restores its baseline", async () => {
-    const home = tempDirs.make("aurotrone-config-lgg-rollback-newer-");
+    const home = tempDirs.make("max-config-lgg-rollback-newer-");
     const warn = vi.fn();
     const error = vi.fn();
     const deps = normalizeConfigIoDeps({ env: {}, homedir: () => home, logger: { warn, error } });
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(home, ".max", "max.json");
     const healthyConfig = createRecoveryBaselineConfig();
     const healthy = await makeSnapshot(configPath, healthyConfig);
     await expectPromotion(createConfigIO(deps), healthy);
@@ -131,8 +131,8 @@ describe("last-known-good promotion after accepted writes", () => {
   }
 
   function acceptedWriteFixture() {
-    const root = tempDirs.make("aurotrone-config-lgg-accepted-write-");
-    const configPath = path.join(root, ".aurotrone", "aurotrone.json");
+    const root = tempDirs.make("max-config-lgg-accepted-write-");
+    const configPath = path.join(root, ".max", "max.json");
     fs.mkdirSync(path.dirname(configPath), { recursive: true });
     const env = createRecoveryConfigEnv(root, configPath, root);
     const io = createConfigIO({
@@ -259,7 +259,7 @@ describe("last-known-good promotion after accepted writes", () => {
             const failure =
               fault === "read failure" && fs.readFileSync(configPath, "utf8") !== before.raw
                 ? vi
-                    .spyOn(stateReads, "getActiveAurotroneStateDatabaseReadSnapshotAsync")
+                    .spyOn(stateReads, "getActiveMaxStateDatabaseReadSnapshotAsync")
                     .mockRejectedValueOnce(new Error("synthetic health read failure"))
                 : undefined;
             try {
@@ -269,8 +269,8 @@ describe("last-known-good promotion after accepted writes", () => {
             }
           },
           async updateAfterFileCommit(...updateArgs) {
-            const execute = worker.runAurotroneStateWorkerOperation;
-            const failure = vi.spyOn(worker, "runAurotroneStateWorkerOperation").mockImplementation(
+            const execute = worker.runMaxStateWorkerOperation;
+            const failure = vi.spyOn(worker, "runMaxStateWorkerOperation").mockImplementation(
               new Proxy(execute, {
                 async apply(target, receiver, operationArgs) {
                   if (fault === "lost reply") {

@@ -195,13 +195,13 @@ it("refuses a bundled operation whose actual dependency is missing", () => {
 it("retains shared host chunks imported by compiled bundled operations", () => {
   const { root, source } = fixture(
     {
-      "package.json": '{"name":"aurotrone","type":"module"}',
+      "package.json": '{"name":"max","type":"module"}',
       "dist/extensions/operation-fixture/package.json":
         '{"name":"operation-fixture","dependencies":{"bundled-away":"1.0.0"}}',
       "dist/extensions/operation-fixture/state-operation-api.js":
         "export { version } from '../../shared-operation.js';",
       "dist/shared-operation.js":
-        "import { isRecord } from 'aurotrone/plugin-sdk/string-coerce-runtime'; export const version = isRecord({}) ? 'captured host chunk' : 'invalid';",
+        "import { isRecord } from 'max/plugin-sdk/string-coerce-runtime'; export const version = isRecord({}) ? 'captured host chunk' : 'invalid';",
       "dist/unrelated.js": "import 'missing-unrelated-dependency';",
     },
     "index.js",

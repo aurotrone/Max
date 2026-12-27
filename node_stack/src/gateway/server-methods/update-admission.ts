@@ -4,10 +4,10 @@ import {
   validateUpdateRunParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../../infra/install-owner.js";
 import { resolveOcmUpdateManager } from "../../infra/ocm-update-client.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import { tryProcessCwd } from "../../infra/safe-cwd.js";
 import { normalizeUpdateChannel } from "../../infra/update-channels.js";
 import { inspectImmutableInstall } from "../../infra/update-immutable-install.js";
@@ -39,7 +39,7 @@ export async function admitGatewayUpdateRequest(
     }
   }
   const authority = readGatewayRequestMutationAuthority(request);
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: tryProcessCwd(),
@@ -117,12 +117,12 @@ export async function admitGatewayUpdateRequest(
   return null;
 }
 
-// `aurotrone update --channel` saves the channel just before update.run, often before the
+// `max update --channel` saves the channel just before update.run, often before the
 // config watcher reloads the runtime snapshot, so read the saved file.
-export async function readSavedUpdateChannel(runtimeConfig: AurotroneConfig) {
+export async function readSavedUpdateChannel(runtimeConfig: MaxConfig) {
   const snapshot = await readConfigFileSnapshot();
   return normalizeUpdateChannel((snapshot.valid ? snapshot.config : runtimeConfig).update?.channel);
 }
 
 const IMMUTABLE_UPDATE_GUIDANCE =
-  "Run aurotrone update as the root installation owner outside the Gateway service cgroup. Native immutable activation requires an explicitly enabled adoption record; use aurotrone update recover --root <installation-root> for retained recovery. Gateway update.run cannot acquire that external updater authority.";
+  "Run max update as the root installation owner outside the Gateway service cgroup. Native immutable activation requires an explicitly enabled adoption record; use max update recover --root <installation-root> for retained recovery. Gateway update.run cannot acquire that external updater authority.";

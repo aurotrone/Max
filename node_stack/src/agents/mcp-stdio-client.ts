@@ -17,7 +17,7 @@ import {
 import type { ProcessCleanupResult } from "../process/supervisor/types.js";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { McpStdioFrameDecoder, McpStdioFrameError } from "./mcp-stdio-frame-decoder.js";
-import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
+import { MaxStdioClientTransport } from "./mcp-stdio-transport.js";
 
 const MAX_STDERR_BYTES = 32 * 1024;
 
@@ -95,14 +95,14 @@ export function createMcpStdioClient(params: McpStdioClientParams): McpStdioClie
     }
   }
 
-  class StdioTransport extends AurotroneStdioClientTransport {
-    override onerror: AurotroneStdioClientTransport["onerror"] = (error) =>
+  class StdioTransport extends MaxStdioClientTransport {
+    override onerror: MaxStdioClientTransport["onerror"] = (error) =>
       fail(
         error instanceof McpStdioFrameError
           ? errors.protocol(error.message, error.cause)
           : errors.unavailable("proxy failed to start", error),
       );
-    override onexit: AurotroneStdioClientTransport["onexit"] = ({ code, signal }) => {
+    override onexit: MaxStdioClientTransport["onexit"] = ({ code, signal }) => {
       if (!stopped && !failure) {
         const tail = finalizeCapturedOutput(stderr, "tail", true).toString("utf8").trim();
         fail(

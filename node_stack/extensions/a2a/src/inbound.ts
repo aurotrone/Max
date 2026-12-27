@@ -1,10 +1,10 @@
-import { createChannelInboundEnvelopeBuilderAsync } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { createChannelInboundEnvelopeBuilderAsync } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { logError } from "max/plugin-sdk/logging-core";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import { filterA2aReplyPayload } from "./reply-payload.js";
 import type { A2aTaskStore } from "./task-store.js";
 import type { ResolvedA2aChannelAccount } from "./types.js";
@@ -20,7 +20,7 @@ const activeRuns = new Map<string, ActiveA2aRun>();
 
 export async function dispatchA2aInbound(params: {
   account: ResolvedA2aChannelAccount;
-  config: AurotroneConfig;
+  config: MaxConfig;
   channelRuntime: PluginRuntime["channel"];
   store: A2aTaskStore;
   taskId: string;

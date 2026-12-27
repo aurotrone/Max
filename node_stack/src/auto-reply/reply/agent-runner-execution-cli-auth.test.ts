@@ -7,7 +7,7 @@ import { resolveModelCandidateChain } from "../../agents/model-fallback-candidat
 import * as modelSelectionConfig from "../../agents/model-selection-config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { applyModelOverrideToSessionEntry } from "../../sessions/model-overrides.js";
-import { closeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPath } from "../../state/max-agent-db.js";
 import {
   createFollowupRun,
   createMinimalRunAgentTurnParams,
@@ -115,8 +115,8 @@ describe("executeAgentTurn: CLI credential selection", () => {
   ] as const)("$name", async (testCase) => {
     const followupRun = createFollowupRun();
     onTestFinished(() => {
-      closeAurotroneAgentDatabaseByPath(
-        path.join(followupRun.run.agentDir, "aurotrone-agent.sqlite"),
+      closeMaxAgentDatabaseByPath(
+        path.join(followupRun.run.agentDir, "max-agent.sqlite"),
       );
     });
     const model = "test-model";
@@ -230,8 +230,8 @@ describe("executeAgentTurn: CLI credential selection", () => {
       });
       const followupRun = createFollowupRun();
       onTestFinished(() => {
-        closeAurotroneAgentDatabaseByPath(
-          path.join(followupRun.run.agentDir, "aurotrone-agent.sqlite"),
+        closeMaxAgentDatabaseByPath(
+          path.join(followupRun.run.agentDir, "max-agent.sqlite"),
         );
       });
       const model = "native-test-model";

@@ -4,7 +4,7 @@ import { once } from "node:events";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -110,7 +110,7 @@ function fixture() {
     });
   const leasePath = path.join(
     home,
-    ".aurotrone-worker",
+    ".max-worker",
     "quiescence",
     hash(workspaceDir, 64) + "." + nonce + ".json",
   );

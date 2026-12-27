@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Message } from "grammy/types";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { createStatusReactionController } from "aurotrone/plugin-sdk/channel-feedback";
-import { resolveGroupThreadMentionFacts } from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
-import { finalizeInboundContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { createStatusReactionController } from "max/plugin-sdk/channel-feedback";
+import { resolveGroupThreadMentionFacts } from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { setReplyPayloadMetadata } from "max/plugin-sdk/reply-payload-testing";
+import { finalizeInboundContext } from "max/plugin-sdk/reply-runtime";
 import {
   getSessionEntry,
   patchSessionEntry,
   sessionDeliveryOrigin,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "max/plugin-sdk/session-transcript-runtime";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createTelegramDispatchHttpFixture,
@@ -484,7 +484,7 @@ describe("Telegram quote selection and accepted reply targets through HTTP", () 
     expect([...visibleMessages.keys()]).toEqual([3]);
   });
   it("retains provider time and General-topic provenance in accepted transcript projections", async () => {
-    await withAurotroneTestState({ prefix: "telegram-general-projection-" }, async (state) => {
+    await withMaxTestState({ prefix: "telegram-general-projection-" }, async (state) => {
       const context = createContext();
       const sessionKey = "agent:default:telegram:group:-1001:topic:1";
       const storePath = path.join(state.stateDir, "sessions.json");
@@ -577,7 +577,7 @@ describe("Telegram quote selection and accepted reply targets through HTTP", () 
   });
 
   it("keeps accepted quoted delivery visible when history finalization fails", async () => {
-    await withAurotroneTestState({ prefix: "telegram-history-failure-" }, async (state) => {
+    await withMaxTestState({ prefix: "telegram-history-failure-" }, async (state) => {
       const context = createContext();
       const scope = {
         agentId: "default",

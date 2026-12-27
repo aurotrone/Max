@@ -228,7 +228,7 @@ export async function resolveUtilityCompletionRuntimeForAgent(
         prepared.agentHarnessRuntimeOverride &&
         prepared.agentHarnessRuntimeOverride !== "claude-cli"
       ) {
-        const direct = decisions.evaluateEntry(entry, variants, "aurotrone");
+        const direct = decisions.evaluateEntry(entry, variants, "max");
         if (direct.availability === true) {
           delete prepared.agentHarnessRuntimeOverride;
         }

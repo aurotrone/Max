@@ -1,4 +1,4 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   CONTROL_UI_OWNER_BOOTSTRAP_PROFILE,
   deviceBootstrapProfilesEqual,
@@ -9,7 +9,7 @@ import {
   type DeviceBootstrapProfileInput,
 } from "../shared/device-bootstrap-profile.js";
 import { roleScopesAllow } from "../shared/operator-scope-compat.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -233,7 +233,7 @@ function clearDeviceBootstrapTokens(params: { nowMs: number }): { removed: numbe
 
 function revokeDeviceBootstrapToken(
   params: { token: string; nowMs: number },
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): { removed: boolean; record?: DeviceBootstrapTokenRecord } {
   const providedToken = params.token.trim();
   if (!providedToken) {
@@ -263,7 +263,7 @@ function revokeDeviceBootstrapToken(
 }
 
 export function revokeDeviceBootstrapTokensForDeviceInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: { deviceId: string; publicKey: string; nowMs: number },
 ): void {
   withDevicePairingStoreDatabase(database, () => {
@@ -296,7 +296,7 @@ function restoreGenericDeviceBootstrapToken(
     record: DeviceBootstrapTokenRecord;
     nowMs: number;
   },
-  { database }: { database: AurotroneStateDatabase },
+  { database }: { database: MaxStateDatabase },
 ): boolean {
   const { record, recoveryGeneration: expected } = params;
   if (

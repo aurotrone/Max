@@ -1,17 +1,17 @@
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
 import {
   createProviderOperationDeadline,
   readProviderJsonResponse,
   readResponseTextLimited,
   resolveProviderOperationTimeoutMs,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   fetchWithSsrFGuard,
   resolvePinnedHostnameWithPolicy,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
   type LookupFn,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import {
   buildClickClackSetupClaimUrl,
   CLICKCLACK_SETUP_CODE_CLAIM_PATH,

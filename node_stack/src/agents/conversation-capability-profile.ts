@@ -1,6 +1,6 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { getChannelPlugin } from "../channels/plugins/registry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GroupToolPolicyConfig } from "../config/types.tools.js";
 import { manifestToolPolicyNames } from "../plugins/manifest-tool-operations.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -68,7 +68,7 @@ export type ConversationCapabilityProfileParams = {
   chatType?: string;
   messageThreadId?: string | number | null;
   memberRoleIds?: readonly string[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   runSessionKey?: string;
   sandboxSessionKey?: string;

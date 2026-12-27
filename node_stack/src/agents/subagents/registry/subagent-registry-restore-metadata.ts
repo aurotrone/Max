@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../../../config/config.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { resolveSubagentRequesterAgentId } from "../../subagent-requester-owner.js";
 import { updateSwarmCollectorCompletion } from "../swarm/swarm-collector.js";
 import { resolveSubagentChildAuthority } from "./subagent-child-owner-match.js";
@@ -14,7 +14,7 @@ import { copySubagentRunRuntimeOwner } from "./subagent-run-generation.js";
 
 export async function restoreSubagentRunMetadata(
   runs: Map<string, SubagentRunRecord>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   assertCurrent: () => void,
 ) {
   const cfg = getRuntimeConfig();

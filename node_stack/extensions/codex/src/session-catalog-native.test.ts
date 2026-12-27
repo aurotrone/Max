@@ -11,7 +11,7 @@ import { catalogFactory } from "./session-catalog-resident.test-support.js";
 import { commandRpcMocks } from "./session-catalog.test-helpers.js";
 
 it("keeps exact-millisecond ties resident and applies real native title notifications", async () => {
-  const root = await fs.realpath(process.env.AUROTRONE_STATE_DIR!);
+  const root = await fs.realpath(process.env.MAX_STATE_DIR!);
   const state = await createNativeCatalogPerformanceFixture(root, { count: 81, previewBytes: 64 });
   const directory = path.join(state.codexHome, "sessions", "2025", "01", "01");
   const ids = Array.from(

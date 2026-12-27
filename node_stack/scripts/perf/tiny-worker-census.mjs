@@ -28,7 +28,7 @@ fs.writeFileSync(
   ),
 );
 fs.writeFileSync(path.join(workspace, "IDENTITY.md"), "# Identity\n- Name: Synthetic census\n");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 fs.writeFileSync(
   configPath,
   JSON.stringify({
@@ -70,8 +70,8 @@ const child = spawn(
       startupTrace: false,
       caseEnv: {
         TMPDIR: path.join(root, "tmp"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_BENCH_RETAINED_WORKER_DIR: workerSamples,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_BENCH_RETAINED_WORKER_DIR: workerSamples,
       },
     }),
     stdio: ["ignore", log, log, "ipc"],

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { note } from "../../../packages/terminal-core/src/note.js";
 import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
 import { noteStaleUpdateRuns } from "../../commands/doctor-update-run.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { readUpdateRunDriver } from "../../infra/update-run-driver.js";
 import {
   createUpdateRun,
@@ -21,8 +21,8 @@ import { readPluginCohortRecoveryPairRows } from "../../infra/update-run-recover
 import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { beginUpdatePluginCohort } from "../../plugins/update-cohort-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import { updateRepairCommand } from "./update-repair-command.js";
 
@@ -34,14 +34,14 @@ vi.mock("../daemon-cli/restart-health-probe.js", () => ({
   confirmGatewayReachable: async () => ({ reachable: false }),
   waitForGatewayHttpReadiness: async () => ({ healthz: 503, readyz: 503 }),
 }));
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
   state = await createRepairState("repair-history");
   writeJsonFile(state.path("package.json"), { version: "1.0.0" });
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -167,7 +167,7 @@ it.each(["doctor", "convergence", "error", "retained recovery"] as const)(
     const foreign = await seedForeignCohort();
     if (phase === "retained recovery") {
       await fs.mkdir(
-        path.join(path.dirname(resolveAurotroneStateSqlitePath()), ".aurotrone-restore-retained"),
+        path.join(path.dirname(resolveMaxStateSqlitePath()), ".max-restore-retained"),
       );
     } else if (phase === "error") {
       mocks.plugins.mockResolvedValueOnce({ ...pluginResult, status: "error" });
@@ -195,7 +195,7 @@ it("acknowledges historical rows while continuing its live owning update", async
   const driver = readUpdateRunDriver();
   expect(driver).toBeDefined();
   const owner = createUpdateRun({ trigger: "cli", origin: { driver } });
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", owner.runId);
+  vi.stubEnv("MAX_UPDATE_RUN_ID", owner.runId);
 
   await repair();
 

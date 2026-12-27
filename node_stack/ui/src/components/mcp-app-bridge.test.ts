@@ -7,7 +7,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { gatewayHelloForMethods } from "../test-helpers/gateway-methods.ts";
 import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { waitForSolid } from "../test-helpers/solid-settle.ts";
-import { bindMcpAppResourceHandlers, AurotroneAppBridge } from "./mcp-app-bridge.ts";
+import { bindMcpAppResourceHandlers, MaxAppBridge } from "./mcp-app-bridge.ts";
 import { McpAppConfirmation } from "./mcp-app-confirm-solid.tsx";
 import { createMcpAppConfirm } from "./mcp-app-confirm.ts";
 import {
@@ -21,7 +21,7 @@ import { mockMcpSandboxProxyReady, mountView } from "./mcp-app-view.test-support
 
 const transportMocks = vi.hoisted(() => ({ next: undefined as (() => unknown) | undefined }));
 const recordSchema = z.record(z.string(), z.unknown());
-const hostInfo = { name: "Aurotrone", version: "test" };
+const hostInfo = { name: "Max", version: "test" };
 const requestRecord = (app: App, method: string, params: Record<string, unknown>) =>
   app.request({ method, params }, recordSchema);
 type ResourceOwner = Parameters<typeof bindMcpAppResourceHandlers>[0];
@@ -46,11 +46,11 @@ function bindResources(
 
 function createBridgePair(
   capabilities: ReturnType<typeof buildMcpAppHostCapabilities>,
-  options?: ConstructorParameters<typeof AurotroneAppBridge>[3],
+  options?: ConstructorParameters<typeof MaxAppBridge>[3],
   appCapabilities: ConstructorParameters<typeof App>[1] = {},
 ) {
   const [hostTransport, appTransport] = InMemoryTransport.createLinkedPair();
-  const bridge = new AurotroneAppBridge(null, hostInfo, capabilities, options);
+  const bridge = new MaxAppBridge(null, hostInfo, capabilities, options);
   const app = new App({ name: "proof", version: "1" }, appCapabilities, { autoResize: false });
   return {
     bridge,
@@ -260,7 +260,7 @@ it("negotiates extension capabilities and preserves rich request metadata over t
       ).toEqual({ isError: true });
     }
     expect(received).toHaveBeenCalledTimes(1);
-    const write = { uri: "aurotrone-file://one", blob: "AA==", ifMatch: "v1" };
+    const write = { uri: "max-file://one", blob: "AA==", ifMatch: "v1" };
     const saved = await requestRecord(app, "openai/resources/write", write);
     expect(saved).toEqual({ outcome: "saved", etag: "saved-1" });
     expect(writes.mock.calls[0]?.[0]).toEqual(write);
@@ -290,7 +290,7 @@ it("routes vendor links through the mounted view and AppBridge only for its focu
   const navigate = vi.fn();
   const gateway = {
     snapshot: { client, phase: "connected", hello },
-    connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
+    connection: { gatewayUrl: "ws://gateway.example:8443/max" },
     connectionRevision: 1,
     subscribe: () => () => {},
     subscribeEvents: () => () => {},
@@ -379,7 +379,7 @@ it("forwards resource metadata and keeps subscriptions with the extracted bridge
       if (method === "mcp.app.readResource") {
         return { contents: [{ uri: params.uri, text: "representation" }] };
       }
-      if (method === "mcp.app.subscribeResource" && params.uri === "aurotrone-file://late") {
+      if (method === "mcp.app.subscribeResource" && params.uri === "max-file://late") {
         subscriptionEntered.resolve();
         return subscriptionResult.promise;
       }
@@ -417,9 +417,9 @@ it("forwards resource metadata and keeps subscriptions with the extracted bridge
     }
   };
   const rpc = (method: string, uri: string) => requestRecord(app, method, { uri });
-  const one = "aurotrone-file://one";
-  const two = "aurotrone-file://two";
-  const lateUri = "aurotrone-file://late";
+  const one = "max-file://one";
+  const two = "max-file://two";
+  const lateUri = "max-file://late";
   try {
     const read = await requestRecord(app, "resources/read", {
       uri: one,
@@ -433,12 +433,12 @@ it("forwards resource metadata and keeps subscriptions with the extracted bridge
     request.mockResolvedValueOnce({ contents: [{ uri: one, text: 42 }] });
     await expect(rpc("resources/read", one)).rejects.toThrow("Invalid Gateway MCP result");
     request.mockResolvedValueOnce(42);
-    await expect(rpc("resources/subscribe", "aurotrone-file://malformed")).rejects.toThrow();
-    emit("app", "aurotrone-file://malformed");
+    await expect(rpc("resources/subscribe", "max-file://malformed")).rejects.toThrow();
+    emit("app", "max-file://malformed");
     expect(notification).not.toHaveBeenCalled();
     await rpc("resources/subscribe", one);
     emit("other", one);
-    emit("app", "aurotrone-file://unknown");
+    emit("app", "max-file://unknown");
     expect(notification).not.toHaveBeenCalled();
     emit("app", one);
     expect(notification).toHaveBeenCalledExactlyOnceWith({

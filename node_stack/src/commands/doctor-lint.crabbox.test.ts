@@ -4,11 +4,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { registerBundledHealthChecks } from "../flows/bundled-health-checks.js";
 import { clearHealthChecksForTest, getHealthCheck } from "../flows/health-check-registry.js";
 import { createPluginStateSyncKeyedStore } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withoutMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -17,11 +17,11 @@ const CHECK_ID = "crabbox/warm-images";
 afterEach(async () => {
   vi.restoreAllMocks();
   clearHealthChecksForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.each([false, true])("awaits read-only worker findings (existing=%s)", (existing) =>
-  withAurotroneTestState({ label: "crabbox-doctor" }, async (state) => {
+  withMaxTestState({ label: "crabbox-doctor" }, async (state) => {
     const cfg = { cloudWorkers: { profiles: { worker: { provider: "crabbox" } } } };
     await state.writeConfig(cfg);
     const pending = {
@@ -35,7 +35,7 @@ it.each([false, true])("awaits read-only worker findings (existing=%s)", (existi
       },
     };
     const rows = () =>
-      openAurotroneStateDatabase({ env: state.env })
+      openMaxStateDatabase({ env: state.env })
         .db.prepare(
           "SELECT * FROM plugin_state_entries WHERE namespace = ? ORDER BY plugin_id, entry_key",
         )
@@ -62,7 +62,7 @@ it.each([false, true])("awaits read-only worker findings (existing=%s)", (existi
     const detection = vi
       .spyOn(check, "detect")
       .mockImplementation((...args) => withoutMainThreadSql(() => detect(...args)));
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const exitCode = await runDoctorLintCli(createTestRuntime(), {
       json: true,
@@ -79,11 +79,11 @@ it.each([false, true])("awaits read-only worker findings (existing=%s)", (existi
     expect(output).toMatchObject({ checksRun: 1, findings: existing ? [warning] : [] });
     expect(detection).toHaveBeenCalledOnce();
     stdout.mockRestore();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     if (existing) {
       expect(rows()).toEqual(before);
     } else {
-      expect(existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
+      expect(existsSync(resolveMaxStateSqlitePath(state.env))).toBe(false);
     }
   }),
 );

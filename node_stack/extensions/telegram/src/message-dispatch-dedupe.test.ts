@@ -2,12 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Message } from "grammy/types";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createChannelReplayGuard,
   type ChannelReplayClaimHandle,
-} from "aurotrone/plugin-sdk/persistent-dedupe";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/persistent-dedupe";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   claimTelegramMessageDispatchReplay,
@@ -30,7 +30,7 @@ const TELEGRAM_MESSAGE_DISPATCH_DEDUPE_STATE_MAX_ENTRIES = 50_000;
 let previousStateDir: string | undefined;
 
 function createStateDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-telegram-dispatch-dedupe-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "max-telegram-dispatch-dedupe-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -104,17 +104,17 @@ function createTestClaim(params: {
 }
 
 beforeEach(() => {
-  previousStateDir = process.env.AUROTRONE_STATE_DIR;
-  process.env.AUROTRONE_STATE_DIR = createStateDir();
+  previousStateDir = process.env.MAX_STATE_DIR;
+  process.env.MAX_STATE_DIR = createStateDir();
   resetPluginStateStoreForTests({ closeDatabase: false });
 });
 
 afterEach(() => {
   resetPluginStateStoreForTests();
   if (previousStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = previousStateDir;
+    process.env.MAX_STATE_DIR = previousStateDir;
   }
   for (const dir of tempDirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });

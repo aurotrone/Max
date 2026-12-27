@@ -1,7 +1,7 @@
 import {
   normalizeUniqueStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import {
   getRecord,
   type LegacyConfigMigrationSpec,
@@ -14,7 +14,7 @@ import {
   shouldCreateEnvironmentOnlyQQBotConfig,
 } from "./legacy-config-migrations.qqbot-account.js";
 
-const APPROVALS_DISABLED_SENTINEL = "aurotrone:approval-disabled";
+const APPROVALS_DISABLED_SENTINEL = "max:approval-disabled";
 
 type QQBotConfigMigrationParams = ReturnType<typeof listQQBotConfigEntries>[number] & {
   changes: string[];
@@ -357,13 +357,13 @@ export const LEGACY_CONFIG_MIGRATIONS_QQBOT: LegacyConfigMigrationSpec[] = [
       {
         path: [],
         message:
-          'Environment-only QQBot credentials need a safe Tencent QQBot 2.0 config shell. Run "aurotrone doctor --fix".',
+          'Environment-only QQBot credentials need a safe Tencent QQBot 2.0 config shell. Run "max doctor --fix".',
         match: (_value, root) => shouldCreateEnvironmentOnlyQQBotConfig(root),
       },
       {
         path: ["channels", "qqbot"],
         message:
-          'QQBot defaultAccount/accounts.default must migrate to Tencent QQBot 2.0 account selection. Run "aurotrone doctor --fix".',
+          'QQBot defaultAccount/accounts.default must migrate to Tencent QQBot 2.0 account selection. Run "max doctor --fix".',
         match: (value) => {
           const qqbot = getRecord(value);
           return Boolean(
@@ -374,11 +374,11 @@ export const LEGACY_CONFIG_MIGRATIONS_QQBOT: LegacyConfigMigrationSpec[] = [
         },
       },
       qqbotEntryRule(
-        'QQBot clientSecretFile must migrate to a file-backed SecretRef for Tencent QQBot 2.0. Run "aurotrone doctor --fix".',
+        'QQBot clientSecretFile must migrate to a file-backed SecretRef for Tencent QQBot 2.0. Run "max doctor --fix".',
         (entry) => Object.hasOwn(entry, "clientSecretFile"),
       ),
       qqbotEntryRule(
-        'QQBot wildcard/empty allowFrom must be separated from Tencent QQBot 2.0 native approval access. Run "aurotrone doctor --fix".',
+        'QQBot wildcard/empty allowFrom must be separated from Tencent QQBot 2.0 native approval access. Run "max doctor --fix".',
         (entry, inheritedEntry) => {
           if (Object.hasOwn(entry, "execApprovals")) {
             return false;
@@ -392,7 +392,7 @@ export const LEGACY_CONFIG_MIGRATIONS_QQBOT: LegacyConfigMigrationSpec[] = [
       {
         path: ["channels", "qqbot"],
         message:
-          'QQBot chat allowFrom must be reconciled with the previous commands.allowFrom approval operators for Tencent QQBot 2.0. Run "aurotrone doctor --fix".',
+          'QQBot chat allowFrom must be reconciled with the previous commands.allowFrom approval operators for Tencent QQBot 2.0. Run "max doctor --fix".',
         match: (value, root) => {
           const commandsAllowFrom = resolveLegacyQQBotCommandsAllowFrom(root);
           if (commandsAllowFrom === undefined) {
@@ -414,15 +414,15 @@ export const LEGACY_CONFIG_MIGRATIONS_QQBOT: LegacyConfigMigrationSpec[] = [
         },
       },
       qqbotEntryRule(
-        'QQBot groups.*.commandLevel must migrate before Tencent QQBot 2.0 can safely handle group commands. Run "aurotrone doctor --fix".',
+        'QQBot groups.*.commandLevel must migrate before Tencent QQBot 2.0 can safely handle group commands. Run "max doctor --fix".',
         (entry) => someQQBotGroup(entry, (group) => Object.hasOwn(group, "commandLevel")),
       ),
       qqbotEntryRule(
-        'QQBot streaming.nativeTransport/c2cStreamApi must migrate to Tencent QQBot 2.0 streaming.mode. Run "aurotrone doctor --fix".',
+        'QQBot streaming.nativeTransport/c2cStreamApi must migrate to Tencent QQBot 2.0 streaming.mode. Run "max doctor --fix".',
         hasLegacyStreamingTransport,
       ),
       qqbotEntryRule(
-        'QQBot allowFrom IDs must migrate to Tencent QQBot 2.0 uppercase OpenIDs. Run "aurotrone doctor --fix".',
+        'QQBot allowFrom IDs must migrate to Tencent QQBot 2.0 uppercase OpenIDs. Run "max doctor --fix".',
         (entry) => {
           const current = normalizeIds(entry.allowFrom);
           const normalized = normalizeLegacyAllowFrom(entry.allowFrom);
@@ -433,11 +433,11 @@ export const LEGACY_CONFIG_MIGRATIONS_QQBOT: LegacyConfigMigrationSpec[] = [
         },
       ),
       qqbotEntryRule(
-        'QQBot execApprovals must migrate to Tencent QQBot 2.0 allowFrom semantics. Run "aurotrone doctor --fix".',
+        'QQBot execApprovals must migrate to Tencent QQBot 2.0 allowFrom semantics. Run "max doctor --fix".',
         (entry) => Object.hasOwn(entry, "execApprovals"),
       ),
       qqbotEntryRule(
-        'QQBot group tools policies must migrate to Tencent QQBot 2.0 toolPolicy. Run "aurotrone doctor --fix".',
+        'QQBot group tools policies must migrate to Tencent QQBot 2.0 toolPolicy. Run "max doctor --fix".',
         (entry) =>
           someQQBotGroup(
             entry,

@@ -1,5 +1,5 @@
-import { saveMediaStream, type SavedMedia } from "aurotrone/plugin-sdk/media-store";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { saveMediaStream, type SavedMedia } from "max/plugin-sdk/media-store";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 export async function saveMediaStreamWithIdleTimeout(
   stream: AsyncIterable<unknown>,

@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeSortedUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { getBundledChannelSetupPlugin } from "../channels/plugins/bundled.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
@@ -12,7 +12,7 @@ import { normalizeChatChannelId as normalizeBundledChannelId } from "../channels
 import { formatUnknownChannelMessage } from "../cli/error-format.js";
 import { isRouteBinding, listRouteBindings } from "../config/bindings.js";
 import type { AgentRouteBinding } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listPluginContributionIds } from "../plugins/plugin-registry.js";
 import {
   normalizeAccountId,
@@ -39,7 +39,7 @@ function bindingMatchIdentityKey(match: AgentRouteBinding["match"]) {
   ]);
 }
 
-export function applyAgentBindings(cfg: AurotroneConfig, bindings: AgentRouteBinding[]) {
+export function applyAgentBindings(cfg: MaxConfig, bindings: AgentRouteBinding[]) {
   const existingRoutes = [...listRouteBindings(cfg)];
   const nonRouteBindings = (cfg.bindings ?? []).filter((binding) => !isRouteBinding(binding));
   const existingMatchMap = new Map<string, string>();
@@ -117,7 +117,7 @@ export function applyAgentBindings(cfg: AurotroneConfig, bindings: AgentRouteBin
   };
 }
 
-export function removeAgentBindings(cfg: AurotroneConfig, bindings: AgentRouteBinding[]) {
+export function removeAgentBindings(cfg: MaxConfig, bindings: AgentRouteBinding[]) {
   const existingRoutes = listRouteBindings(cfg);
   const nonRouteBindings = (cfg.bindings ?? []).filter((binding) => !isRouteBinding(binding));
   const removeIndexes = new Set<number>();
@@ -178,7 +178,7 @@ export function removeAgentBindings(cfg: AurotroneConfig, bindings: AgentRouteBi
 
 function buildChannelBinding(params: {
   channel: ChannelId;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   explicitAccountId?: string;
 }): AgentRouteBinding {
@@ -210,7 +210,7 @@ function buildChannelBinding(params: {
 export function buildChannelBindings(params: {
   agentId: string;
   selection: ChannelChoice[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   accountIds?: Partial<Record<ChannelChoice, string>>;
 }): AgentRouteBinding[] {
   const agentId = normalizeAgentId(params.agentId);
@@ -227,7 +227,7 @@ export function buildChannelBindings(params: {
 export function parseBindingSpecs(params: {
   agentId: string;
   specs?: string[];
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): { bindings: AgentRouteBinding[]; errors: string[] } {
   const bindings: AgentRouteBinding[] = [];
   const errors: string[] = [];

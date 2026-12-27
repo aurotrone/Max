@@ -63,7 +63,7 @@ export async function withUpdatePreviewSignals<T>(
     if (
       !admission ||
       !interrupted ||
-      process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" ||
+      process.env.MAX_UPDATE_RUN_HANDOFF === "1" ||
       process.env[POST_CORE_UPDATE_ENV] === "1"
     ) {
       return;

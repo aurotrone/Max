@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-sqlite.js";
 import { loadDeliveryQueueEntry } from "../infra/delivery-queue-sqlite.test-support.js";
 import { computeBackoffMs } from "../infra/delivery-recovery.shared.js";
@@ -52,7 +52,7 @@ let services: ReturnType<typeof activateGatewayScheduledServices> | undefined;
 let watcher: ReturnType<typeof startUpdateRunWatcher> | undefined;
 let scheduler: ReturnType<typeof createTestGatewayScheduler> | undefined;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle> | undefined;
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-runtime-recovery-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-runtime-recovery-");
 afterEach(async () => {
   await watcher?.stop();
   await lifecycle?.stop();
@@ -85,11 +85,11 @@ it("recovers a watcher-owned update notice on its runtime state after ambient ro
   resetGatewayWorkAdmission();
   const rootA = tempDirs.make();
   const rootB = tempDirs.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", rootA);
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
+  vi.stubEnv("MAX_STATE_DIR", rootA);
+  vi.stubEnv("MAX_SUPERVISOR_MODE", "");
   const sessionKey = "agent:main:matrix:direct:owner";
   const recipient = "@owner:example.org";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     commands: { ownerAllowFrom: [`matrix:${recipient}`] },
     agents: { defaults: { heartbeat: { every: "0m" } } },
     ...workshopPluginConfig({ autonomous: { mode: "off" } }),
@@ -102,9 +102,9 @@ it("recovers a watcher-owned update notice on its runtime state after ambient ro
     outbound: {
       deliveryMode: "direct",
       sendText: async (ctx) => {
-        attempts.push({ text: ctx.text, stateDir: process.env.AUROTRONE_STATE_DIR });
+        attempts.push({ text: ctx.text, stateDir: process.env.MAX_STATE_DIR });
         if (attempts.length === 1) {
-          vi.stubEnv("AUROTRONE_STATE_DIR", rootB);
+          vi.stubEnv("MAX_STATE_DIR", rootB);
           throw new PlatformMessageNotDispatchedError("Synthetic transport did not dispatch", {
             retryable: true,
             cause: new Error("Controlled transport failure before dispatch"),
@@ -179,7 +179,7 @@ it("recovers a watcher-owned update notice on its runtime state after ambient ro
     lastError: expect.stringContaining("Synthetic transport did not dispatch"),
   });
   expect(attempts).toEqual([
-    { text: expect.stringContaining("Aurotrone updated"), stateDir: rootA },
+    { text: expect.stringContaining("Max updated"), stateDir: rootA },
   ]);
   const firstAttempt = expectDefined(attempts[0], "Expected failed transport attempt");
   expect(receipts).toEqual([]);

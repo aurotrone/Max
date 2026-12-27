@@ -158,7 +158,7 @@ describe("Codex /codex plugins subcommand", () => {
       },
     });
     const result = await command(["install", localPluginId], io, runtime, ctx);
-    expect(result.text).toContain("was installed in Codex but could not be authorized in Aurotrone");
+    expect(result.text).toContain("was installed in Codex but could not be authorized in Max");
     expect(result.text).toContain("Command owner was revoked");
     expect(io.current()).toEqual({});
   });
@@ -294,7 +294,7 @@ describe("Codex /codex plugins subcommand", () => {
     const installed = await command(["install", localPluginId], io, runtime);
     const enabled = await command(["enable", localPluginId], io);
     expect(installed.text).toContain("points to a different plugin identity");
-    expect(enabled.text).toContain("enabled in aurotrone.json");
+    expect(enabled.text).toContain("enabled in max.json");
     expect(enabled.text).toContain("Takes effect on your next message.");
     expect(runtime.install).not.toHaveBeenCalled();
     expect(io.current()[localPluginId]).toEqual(
@@ -437,7 +437,7 @@ describe("Codex /codex plugins subcommand", () => {
 
     const result = await command(["list"], io);
     expect(result.text).toContain("ON   google-calendar");
-    expect(result.text).toContain("aurotrone.json");
+    expect(result.text).toContain("max.json");
     expect(result.text).toContain("/codex plugins status <name>@<marketplace>");
     expect(result.text).toContain("google-calendar＿＠team＿∗name∗");
     expect(result.text).not.toContain("@team");

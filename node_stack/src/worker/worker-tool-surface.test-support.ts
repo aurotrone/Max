@@ -1,7 +1,7 @@
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { expect, it, vi } from "vitest";
@@ -38,7 +38,7 @@ import {
   PLACED_SESSIONS_SEND_DESCRIPTION,
   PLACED_SESSIONS_SPAWN_DESCRIPTION,
 } from "../agents/tools/sessions-placement-tool-contract.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createWorkerComputerTool } from "./computer-runtime.js";
 import { buildWorkerConnectParams, type WorkerLaunchDescriptor } from "./launch-descriptor.js";
 import { runWorkerCommand } from "./worker-command.runtime.js";
@@ -156,7 +156,7 @@ function createEmptyWorkerToolSurfaceForTest(): WorkerToolSurface {
 
 type WorkerToolFixture = {
   assignment: WorkerLaunchDescriptor["assignment"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionId: string;
   runId?: string;
 };
@@ -532,8 +532,8 @@ export function registerWorkerGatewayToolRpcTests({ setup }: WorkerGatewayToolFi
           retention: "idle",
         });
         expect(settled).not.toHaveBeenCalled();
-        retainedStateDir ??= process.env.AUROTRONE_STATE_DIR;
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(retainedStateDir);
+        retainedStateDir ??= process.env.MAX_STATE_DIR;
+        expect(process.env.MAX_STATE_DIR).toBe(retainedStateDir);
         expect(
           gateway.inferenceRequests
             .filter((request) => request.runId === next.assignment.runId)

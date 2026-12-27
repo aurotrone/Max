@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { expect, it } from "vitest";
 import {
@@ -12,7 +12,7 @@ import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-th
 import { resolveThinkingSelectionForModel } from "../../src/auto-reply/thinking.js";
 import { registerSingleProviderPlugin } from "../../src/plugin-sdk/plugin-test-runtime.js";
 import { buildOpenAICompatibleLiveModels } from "../../src/plugin-sdk/provider-catalog-live-runtime.js";
-import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
+import { discoverMaxPlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
@@ -30,10 +30,10 @@ const pluginRoot = path.join(repoRoot, "extensions/deepseek");
 const flashId = "deepseek-v4-flash";
 const ids = [flashId, "deepseek-v4-pro", "deepseek-v4-flash-vision-exp", "deepseek-flash"];
 const expectedProfiles = new Map([
-  [flashId, "aurotrone/deepseek-v4-flash"],
-  ["deepseek-v4-pro", "aurotrone/deepseek-v4-pro"],
-  ["deepseek-v4-flash-vision-exp", "aurotrone/deepseek-v4-flash-vision-exp"],
-  ["deepseek-flash", "aurotrone/deepseek-flash"],
+  [flashId, "max/deepseek-v4-flash"],
+  ["deepseek-v4-pro", "max/deepseek-v4-pro"],
+  ["deepseek-v4-flash-vision-exp", "max/deepseek-v4-flash-vision-exp"],
+  ["deepseek-flash", "max/deepseek-flash"],
 ]);
 
 it("publishes the actual YAML default as unmarked catalog values", async () => {
@@ -53,7 +53,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
     );
     expect(yaml.spec.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("high");
     expect(PROVIDER_MANIFEST_MODEL_DEFAULTS).toContainEqual({
-      profileId: "aurotrone/deepseek-v4-flash",
+      profileId: "max/deepseek-v4-flash",
       pluginId: "deepseek",
       providerCatalogEntry: "./provider-discovery.ts",
       packagedProviderCatalogEntry: "./dist/provider-discovery.js",
@@ -78,7 +78,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
         },
         {
           pluginId: "seeds",
-          manifestPath: "seeds/aurotrone.plugin.json",
+          manifestPath: "seeds/max.plugin.json",
           manifest: {
             modelCatalog: {
               providers: { anthropic: { models: seeds }, openai: { models: seeds } },
@@ -129,7 +129,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
 it("carries the admitted source through the registered catalog to generic thinking", async () => {
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       rootScope: "bundled",
       bundledRoot: path.join(repoRoot, "extensions"),
       installRecords: {},
@@ -189,7 +189,7 @@ it("carries the admitted source through the registered catalog to generic thinki
           provider: "deepseek",
           model: id,
           catalog: [{ ...preview, provider: "deepseek" }],
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           preparedModelProfile: prepareThinkingProfileFixture({
             provider: "deepseek",
             modelId: id,
@@ -243,12 +243,12 @@ it("carries the admitted source through the registered catalog to generic thinki
         provider: "deepseek",
         model: modelId,
         catalog: [{ ...row, provider: "deepseek" }],
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         preparedModelProfile: prepareCandidateModelProfile({
           provider: "deepseek",
           modelId,
           wireModelId: row.id,
-          runtime: "aurotrone",
+          runtime: "max",
         }),
       });
       expect(selection).toMatchObject({
@@ -270,7 +270,7 @@ it("carries the admitted source through the registered catalog to generic thinki
           provider: "deepseek",
           model: modelId,
           catalog: [{ ...row, provider: "deepseek" }],
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           preparedModelProfile: alternate,
         }),
       ).toMatchObject({ requestedLevel: "low", level: "low", requestedProfileDefault: true });

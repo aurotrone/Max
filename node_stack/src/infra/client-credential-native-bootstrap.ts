@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { readGeneratedSqliteCatalog } from "../state/postgres-schema.generated/sqlite-catalogs.js";
 import {
   sourceRows,
@@ -40,7 +40,7 @@ export function isNativeClientCredentialBootstrap(database: DatabaseSync): boole
     facts.tables.has("macos_port_guardian_records") ||
     facts.indexes.has("idx_macos_port_guardian_records_port")
   ) {
-    const portGuardianTables = readGeneratedSqliteCatalog(AUROTRONE_STATE_SCHEMA_SQL)?.tables.filter(
+    const portGuardianTables = readGeneratedSqliteCatalog(MAX_STATE_SCHEMA_SQL)?.tables.filter(
       ({ name }) => name === "macos_port_guardian_records",
     );
     if (!portGuardianTables?.length) {

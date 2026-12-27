@@ -260,7 +260,7 @@ async function regionBoxes(page: Page) {
 async function inspectWarmCache(page: Page, sessionKey: string, removeTarget = false) {
   return await page.evaluate(
     async ({ key, removeTarget: shouldRemoveTarget }) => {
-      const name = "aurotrone-chat-snapshots";
+      const name = "max-chat-snapshots";
       if (!(await indexedDB.databases()).some((database) => database.name === name)) {
         return { targetSnapshots: 0, snapshots: 0, sidebarSnapshots: 0 };
       }
@@ -371,7 +371,7 @@ async function inspectWarmCache(page: Page, sessionKey: string, removeTarget = f
             state: document.querySelector("aside.sidebar")?.getAttribute("data-snapshot-state"),
             saved: document.querySelector("aside.sidebar")?.getAttribute("data-snapshot-saved"),
             rows: new Set(
-              [...document.querySelectorAll("aurotrone-app-sidebar [data-session-key]")].map((row) =>
+              [...document.querySelectorAll("max-app-sidebar [data-session-key]")].map((row) =>
                 row.getAttribute("data-session-key"),
               ),
             ).size,
@@ -1168,7 +1168,7 @@ async function main(signal: AbortSignal) {
             const coldReset = await page.evaluate(
               ({ devicePrefix, tokenPrefix }) => {
                 const localKeys = Object.keys(localStorage).filter(
-                  (key) => key !== "aurotrone-device-identity-v1" && !key.startsWith(devicePrefix),
+                  (key) => key !== "max-device-identity-v1" && !key.startsWith(devicePrefix),
                 );
                 const sessionKeys = Object.keys(sessionStorage).filter(
                   (key) => !key.startsWith(tokenPrefix),
@@ -1197,12 +1197,12 @@ async function main(signal: AbortSignal) {
                 const gatewayUrl = `ws://${location.host}`;
                 if (anchorFixture) {
                   localStorage.setItem(
-                    `aurotrone.control.settings.v1:${gatewayUrl}`,
+                    `max.control.settings.v1:${gatewayUrl}`,
                     JSON.stringify({ fontChat: "lora" }),
                   );
                 }
                 if (endAnchor) {
-                  const key = `aurotrone.control.settings.v1:${gatewayUrl}`;
+                  const key = `max.control.settings.v1:${gatewayUrl}`;
                   const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
                   settings.sidebarSessionLayouts = {
                     [targetKey]: {
@@ -1227,19 +1227,19 @@ async function main(signal: AbortSignal) {
                   };
                   localStorage.setItem(key, JSON.stringify(settings));
                 }
-                localStorage.setItem("aurotrone:sidebar:sessions:grouping", "category");
-                localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", "created");
-                localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "false");
+                localStorage.setItem("max:sidebar:sessions:grouping", "category");
+                localStorage.setItem("max:sidebar:sessions:sort-mode", "created");
+                localStorage.setItem("max:sidebar:sessions:show-preview", "false");
                 localStorage.setItem(
-                  "aurotrone:sidebar:sessions:collapsed-sections",
+                  "max:sidebar:sessions:collapsed-sections",
                   JSON.stringify(groups.slice(0, 5).map((group) => `category:${group}`)),
                 );
                 localStorage.setItem(
-                  `aurotrone.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${encodeURIComponent(viewerId)}`,
+                  `max.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${encodeURIComponent(viewerId)}`,
                   "involving-me",
                 );
                 localStorage.setItem(
-                  `aurotrone.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${encodeURIComponent(viewerId)}`,
+                  `max.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${encodeURIComponent(viewerId)}`,
                   "always",
                 );
               },

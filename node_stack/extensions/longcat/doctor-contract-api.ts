@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
 
 const MODELS_PATH = ["models", "providers", "longcat", "models"];
 const LEGACY_CACHE_WRITE_PRICE = 0.75;
@@ -49,13 +49,13 @@ export const legacyConfigRules = [
   {
     path: MODELS_PATH,
     message:
-      'models.providers.longcat.models contains the historical stock LongCat-2.0 cache-write price; run "aurotrone doctor --fix" to update it without changing customized rows.',
+      'models.providers.longcat.models contains the historical stock LongCat-2.0 cache-write price; run "max doctor --fix" to update it without changing customized rows.',
     match: hasLegacyStockLongCatModel,
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const models = cfg.models;

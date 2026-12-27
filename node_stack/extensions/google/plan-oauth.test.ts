@@ -1,9 +1,9 @@
 import { createHash, createPublicKey, generateKeyPairSync, verify } from "node:crypto";
 import { createServer } from "node:net";
-import type { AurotronePluginApi, ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { ProviderAuthFailure, type OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
-import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+import type { MaxPluginApi, ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import { ProviderAuthFailure, type OAuthCredential } from "max/plugin-sdk/provider-auth";
+import * as providerAuthRuntime from "max/plugin-sdk/provider-auth-runtime";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerGooglePlanChatPaste } from "./plan-chat-paste.js";
 import { googlePlanAuthMethod, refreshGooglePlanCredential } from "./plan-oauth.js";
@@ -146,7 +146,7 @@ describe("Sign in with Google (AI Ultra)", () => {
           authorizeUrl = new URL(url);
           const state = authorizeUrl.searchParams.get("state");
           const on = vi.fn();
-          const api = { on } as unknown as AurotronePluginApi;
+          const api = { on } as unknown as MaxPluginApi;
           registerGooglePlanChatPaste(api);
           const dispatch = on.mock.calls.find(
             ([name]) => name === "before_dispatch",

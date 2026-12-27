@@ -22,7 +22,7 @@ import {
 import * as messageActionRunner from "../infra/outbound/message-action-runner.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
@@ -111,7 +111,7 @@ describe("conversation send through an accepted channel response", () => {
       },
     );
     const stateDir = fixtures.tmpDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const config = createClickClackConversationConfig();
     const address = {
       channel: "clickclack",
@@ -122,7 +122,7 @@ describe("conversation send through an accepted channel response", () => {
     const conversationRef = buildConversationRef(address);
     const scope = await prepareConversationRegistryScope({ agentId: "main", config });
     onTestFinished(async () => {
-      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+      await closeMaxAgentDatabaseByPathAsync(scope.storePath);
     });
     await registerConversationAddresses(scope, [
       { ...address, conversationRef, deliveryTarget: "channel:chn_synthetic" },

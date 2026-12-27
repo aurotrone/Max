@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderCatalogOutcome } from "../../plugins/provider-catalog-outcome.js";
 import { copyProviderCatalogOutcomes } from "../../plugins/provider-catalog-result.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -63,7 +63,7 @@ function replaceRuntimeScope<T>(
 }
 
 export async function augmentModelCatalogWithAgentHarness(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -75,7 +75,7 @@ export async function augmentModelCatalogWithAgentHarness(params: {
   preparedSnapshot?: ModelCatalogSnapshot;
   includePickerRuntimes?: boolean;
   pluginRegistry?: PluginRegistry | null;
-  observationConfig?: AurotroneConfig;
+  observationConfig?: MaxConfig;
   providerIds?: readonly string[];
   requireProviderOwnership?: boolean;
   includesProvider?: (provider: string) => boolean;
@@ -89,7 +89,7 @@ export async function augmentModelCatalogWithAgentHarness(params: {
   const runtimeProviders = new Map<string, Set<string>>();
   const addRuntime = (value: string, provider: string) => {
     const runtime = normalizeOptionalAgentRuntimeId(value);
-    if (!runtime || isDefaultAgentRuntimeId(runtime) || runtime === "aurotrone") {
+    if (!runtime || isDefaultAgentRuntimeId(runtime) || runtime === "max") {
       return;
     }
     const providers = runtimeProviders.get(runtime) ?? new Set<string>();

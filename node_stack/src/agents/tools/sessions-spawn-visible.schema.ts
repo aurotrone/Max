@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import {
   SessionMoveDeviceTargetSchema,
@@ -54,7 +54,7 @@ export const SESSIONS_SPAWN_SESSION_SCHEMA = {
     Type.String({
       pattern: WORKTREE_NAME_PATTERN.source,
       description:
-        "Managed worktree lowercase slug, 1–64 letters/digits/hyphens, starting with a letter or digit. Do not include a branch prefix such as codex/; Aurotrone supplies aurotrone/. Requires worktree=true.",
+        "Managed worktree lowercase slug, 1–64 letters/digits/hyphens, starting with a letter or digit. Do not include a branch prefix such as codex/; Max supplies max/. Requires worktree=true.",
     }),
   ),
   worktreeBaseRef: Type.Optional(

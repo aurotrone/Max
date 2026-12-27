@@ -1,7 +1,7 @@
 import process from "node:process";
 import { getHeapStatistics } from "node:v8";
 import { isForegroundGatewayRunArgv } from "../../gateway-run-argv.mjs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import {
   isUpdateCanaryStartupMilestone,
@@ -79,7 +79,7 @@ export function recordGatewayBootstrapStep(
   completedAt: number,
   metrics: Readonly<Record<string, number | string>> = {},
 ): void {
-  if (!bootstrapSteps || !isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE)) {
+  if (!bootstrapSteps || !isTruthyEnvValue(process.env.MAX_GATEWAY_STARTUP_TRACE)) {
     return;
   }
   const stepName =
@@ -107,7 +107,7 @@ export function consumeGatewayBootstrapSteps(): GatewayBootstrapStep[] {
 }
 
 export function isGatewayStartupTraceEnabled(): boolean {
-  return isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE);
+  return isTruthyEnvValue(process.env.MAX_GATEWAY_STARTUP_TRACE);
 }
 
 export async function measureGatewayBootstrapStep<T>(
@@ -117,7 +117,7 @@ export async function measureGatewayBootstrapStep<T>(
 ): Promise<T> {
   const traceEnabled =
     isGatewayStartupTraceEnabled() ||
-    (process.env.AUROTRONE_GATEWAY_STARTUP_TRACE === "doctor-sections" &&
+    (process.env.MAX_GATEWAY_STARTUP_TRACE === "doctor-sections" &&
       name.startsWith("doctor."));
   const progressEnabled =
     BOOTSTRAP_PROGRESS_PHASES.has(name) ||
@@ -162,7 +162,7 @@ export function createGatewayDispatchStartupTrace(
   source: GatewayStartupTraceSource,
 ) {
   const gatewayInvocation = argv.slice(2).includes("gateway");
-  const enabled = isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE) && gatewayInvocation;
+  const enabled = isTruthyEnvValue(process.env.MAX_GATEWAY_STARTUP_TRACE) && gatewayInvocation;
   const progressEnabled = isForegroundGatewayRunArgv(argv);
   const updateCanary = gatewayInvocation && supportsUpdateCanaryProgress(argv);
   const started = performance.now();
@@ -173,13 +173,13 @@ export function createGatewayDispatchStartupTrace(
   let last = started;
   let lineFormatter: GatewayStartupTraceLineFormatter | null = null;
   const pendingMessages: string[] = [];
-  const timelineModule = process.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH?.trim()
+  const timelineModule = process.env.MAX_DIAGNOSTICS_TIMELINE_PATH?.trim()
     ? import("../infra/diagnostics-timeline.js").catch(() => null)
     : null;
   let timelineActivation: "unknown" | "enabled" | "disabled" = timelineModule
     ? "unknown"
     : "disabled";
-  let timelineConfig: AurotroneConfig | undefined;
+  let timelineConfig: MaxConfig | undefined;
   const pendingTimelineEvents: PendingTimelineEvent[] = [];
   let pendingTimelineWrites = Promise.resolve();
   const timelineName = (name: string) => `${source}.${name}`;
@@ -308,7 +308,7 @@ export function createGatewayDispatchStartupTrace(
       await flushPendingTimelineEvents();
       return timelineActivation === "unknown";
     },
-    async configureDiagnosticsTimeline(config: AurotroneConfig) {
+    async configureDiagnosticsTimeline(config: MaxConfig) {
       timelineConfig = config;
       await flushPendingTimelineEvents();
       await pendingTimelineWrites;
@@ -395,7 +395,7 @@ export function createGatewayDispatchStartupTrace(
 
 export async function configureCliStartupDiagnostics(
   traces: Array<ReturnType<typeof createGatewayDispatchStartupTrace> | undefined>,
-  readConfig?: () => Promise<AurotroneConfig>,
+  readConfig?: () => Promise<MaxConfig>,
 ): Promise<void> {
   const activeTraces = traces.filter(
     (trace): trace is ReturnType<typeof createGatewayDispatchStartupTrace> => Boolean(trace),

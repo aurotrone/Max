@@ -8,7 +8,7 @@ const cohort = ["gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.5"];
 type Target = { models?: string[]; harness?: boolean; suite?: string; allow?: boolean };
 
 async function runResolver(command: CommandFixture, target: Target) {
-  const root = command.createTempDir("aurotrone-frozen-codex-");
+  const root = command.createTempDir("max-frozen-codex-");
   const write = (file: string, source: string) => {
     const destination = join(root, file);
     mkdirSync(dirname(destination), { recursive: true });
@@ -17,7 +17,7 @@ async function runResolver(command: CommandFixture, target: Target) {
   if (target.harness) {
     write(
       "scripts/test-live-codex-harness-docker.sh",
-      'model="${AUROTRONE_LIVE_CODEX_HARNESS_MODEL:-openai/gpt-5.6-luna}"\n',
+      'model="${MAX_LIVE_CODEX_HARNESS_MODEL:-openai/gpt-5.6-luna}"\n',
     );
   } else {
     const models = (target.models ?? ["gpt-5.5"]).map((id) => `{ id: "${id}" }`).join(", ");
@@ -42,11 +42,11 @@ async function runResolver(command: CommandFixture, target: Target) {
         GITHUB_ENV: envFile,
         GITHUB_OUTPUT: output,
         GITHUB_STEP_SUMMARY: summary,
-        AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: target.allow === false ? "0" : "1",
-        AUROTRONE_FROZEN_CODEX_SUITE_ID: `live-codex-harness${target.suite ? `-gpt56-${target.suite}` : ""}-docker`,
-        AUROTRONE_FROZEN_TARGET_ROOT: root,
-        AUROTRONE_SELECTED_SHA: "a".repeat(40),
-        AUROTRONE_WORKFLOW_SHA: "b".repeat(40),
+        MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: target.allow === false ? "0" : "1",
+        MAX_FROZEN_CODEX_SUITE_ID: `live-codex-harness${target.suite ? `-gpt56-${target.suite}` : ""}-docker`,
+        MAX_FROZEN_TARGET_ROOT: root,
+        MAX_SELECTED_SHA: "a".repeat(40),
+        MAX_WORKFLOW_SHA: "b".repeat(40),
       },
     },
   );
@@ -72,7 +72,7 @@ it.for<Lane>([
   expect(result).toMatchObject({
     status: 0,
     output: `run_lane=${run}\n`,
-    envFile: model ? `AUROTRONE_LIVE_CODEX_HARNESS_MODEL=openai/${model}\n` : "",
+    envFile: model ? `MAX_LIVE_CODEX_HARNESS_MODEL=openai/${model}\n` : "",
   });
   if (target.allow === false) {
     expect(result.summary).toBe("");

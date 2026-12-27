@@ -1,47 +1,47 @@
 import { randomInt } from "node:crypto";
 import fs from "node:fs/promises";
-import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { bufferToBlobPart } from "max/plugin-sdk/blob-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   resolveGeneratedImageDownloadMaxBytes,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/media-generation-runtime";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   isProviderApiKeyConfigured,
   isProviderApiKeyConfiguredAsync,
   type AuthProfileStore,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowHttpError,
   readProviderBinaryResponse,
   redactProviderResponseErrorText,
   resolveProviderHttpRequestConfig,
-} from "aurotrone/plugin-sdk/provider-http";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/provider-http";
+import { sleepWithAbort } from "max/plugin-sdk/retry-runtime";
 import {
   normalizeSecretInputString,
   resolveConfiguredSecretInputString,
   resolveSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input-runtime";
-import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
+} from "max/plugin-sdk/secret-input-runtime";
+import { canResolveEnvSecretRefInReadOnlyPath } from "max/plugin-sdk/secret-ref-readonly";
 import {
   fetchWithSsrFGuard,
   isPrivateOrLoopbackHost,
   mergeSsrFPolicies,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
   type SsrFPolicy,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import {
   asBoolean,
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import {
   createComfyTimeoutError,
   readJsonResponse,
@@ -113,7 +113,7 @@ function readConfigInteger(config: ComfyProviderConfig, key: string): number | u
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
-function getComfyConfig(cfg?: AurotroneConfig): { config: ComfyProviderConfig; path: string } {
+function getComfyConfig(cfg?: MaxConfig): { config: ComfyProviderConfig; path: string } {
   const pluginConfig = cfg?.plugins?.entries?.comfy?.config;
   if (isRecord(pluginConfig)) {
     return { config: pluginConfig, path: "plugins.entries.comfy.config" };
@@ -138,7 +138,7 @@ function resolveComfyMode(config: ComfyProviderConfig): ComfyMode {
   return normalizeOptionalString(config.mode) === "cloud" ? "cloud" : "local";
 }
 
-function resolveComfyApiKey(config: ComfyProviderConfig, cfg?: AurotroneConfig) {
+function resolveComfyApiKey(config: ComfyProviderConfig, cfg?: MaxConfig) {
   const resolved = resolveSecretInputString({
     value: config.apiKey,
     path: "plugins.entries.comfy.config.apiKey",
@@ -219,7 +219,7 @@ function setWorkflowInput(
 
 async function resolveComfyHeadersConfig(
   value: unknown,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   configPath: string,
 ): Promise<Headers> {
   const headers = new Headers();
@@ -306,7 +306,7 @@ function extractHistoryEntry(history: unknown, promptId: string): ComfyHistoryEn
   return null;
 }
 
-function hasUnavailableComfyHeaderSecret(value: unknown, cfg?: AurotroneConfig): boolean {
+function hasUnavailableComfyHeaderSecret(value: unknown, cfg?: MaxConfig): boolean {
   if (!isRecord(value)) {
     return false;
   }
@@ -332,7 +332,7 @@ function hasUnavailableComfyHeaderSecret(value: unknown, cfg?: AurotroneConfig):
 }
 
 type ComfyCapabilityConfiguredParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   capability: ComfyCapability;
 };
@@ -390,7 +390,7 @@ export async function isComfyCapabilityConfiguredAsync(
 }
 
 export async function runComfyWorkflow(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   prompt: string;

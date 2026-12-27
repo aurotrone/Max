@@ -173,7 +173,7 @@ function SparklineContent(props: SparklineProps) {
   );
 }
 
-defineSolidBridge<SparklineProps>("aurotrone-sparkline", SparklineContent, {
+defineSolidBridge<SparklineProps>("max-sparkline", SparklineContent, {
   properties: {
     label: { default: "" },
     sub: { default: "" },

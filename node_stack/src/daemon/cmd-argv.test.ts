@@ -5,7 +5,7 @@ import { parseCmdScriptCommandLine, quoteCmdScriptArg } from "./cmd-argv.js";
 describe("cmd argv helpers", () => {
   it.each([
     ["C:\\path\\", "C:\\path\\"],
-    ["C:\\Program Files\\Aurotrone\\", '"C:\\Program Files\\Aurotrone\\\\"'],
+    ["C:\\Program Files\\Max\\", '"C:\\Program Files\\Max\\\\"'],
     ["a b\\\\", '"a b\\\\\\\\"'],
     ["a\\\\b c", '"a\\\\b c"'],
     ['a\\"b', '"a\\\\\\"b"'],

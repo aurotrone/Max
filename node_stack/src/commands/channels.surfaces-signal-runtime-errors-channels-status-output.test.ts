@@ -117,9 +117,9 @@ const cases: {
   {
     name: "Telegram bot username from probe data",
     payload: accountPayload("telegram", "Telegram", {
-      probe: { ok: true, bot: { username: "aurotrone_bot" } },
+      probe: { ok: true, bot: { username: "max_bot" } },
     }),
-    contains: [/bot:@aurotrone_bot/],
+    contains: [/bot:@max_bot/],
   },
   {
     name: "unlinked WhatsApp",

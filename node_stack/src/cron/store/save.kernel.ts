@@ -1,12 +1,12 @@
 import { isDeepStrictEqual, toUSVString } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../../infra/sqlite-schema-ensure.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { ensureStatePostgresFragment } from "../../state/max-state-db-engine.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { normalizeCronRuntimeAuthority } from "../runtime-authority.js";
 import type { CronJobState, CronStoredJob, CronStoreFile } from "../types.js";
@@ -44,7 +44,7 @@ import type {
 import type { CronAdmittedStoreTransactionHooks } from "./transaction-hooks.types.js";
 
 const ensureCronRuntimeAuthorityTable = createSqliteSchemaEnsurer(
-  () => getAurotroneStateFeatureSchemaSql(CRON_RUNTIME_AUTHORITY_TABLE),
+  () => getMaxStateFeatureSchemaSql(CRON_RUNTIME_AUTHORITY_TABLE),
   { tables: [CRON_RUNTIME_AUTHORITY_TABLE] },
 );
 
@@ -236,7 +236,7 @@ export function isCronRuntimeOnlySave(opts?: CronStoreSaveOptions): boolean {
 }
 
 export function saveCronStoreInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   storeKey: string,
   store: CronStoreFile,
   opts?: CronStoreSaveOptions,

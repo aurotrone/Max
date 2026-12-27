@@ -58,16 +58,16 @@ function normalizeFullGitCommit(raw: string): string {
 function normalizeIsoUtcTimestamp(raw: string): string {
   const timestamp = raw.trim();
   if (!isoUtcTimestampPattern.test(timestamp)) {
-    throw new Error("AUROTRONE_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp");
+    throw new Error("MAX_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp");
   }
 
   const parsed = new Date(timestamp);
   if (Number.isNaN(parsed.getTime())) {
-    throw new Error("AUROTRONE_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp");
+    throw new Error("MAX_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp");
   }
   const normalized = parsed.toISOString();
   if (normalized.slice(0, 19) !== timestamp.slice(0, 19)) {
-    throw new Error("AUROTRONE_BUILD_TIMESTAMP must be a valid ISO-8601 UTC timestamp");
+    throw new Error("MAX_BUILD_TIMESTAMP must be a valid ISO-8601 UTC timestamp");
   }
   return normalized;
 }
@@ -101,7 +101,7 @@ function resolveAndroidBuildMetadata(): AndroidBuildMetadata {
   }
   const commit = normalizeFullGitCommit(commitSource);
 
-  const configuredTimestamp = env.AUROTRONE_BUILD_TIMESTAMP?.trim();
+  const configuredTimestamp = env.MAX_BUILD_TIMESTAMP?.trim();
   const timestamp = configuredTimestamp
     ? normalizeIsoUtcTimestamp(configuredTimestamp)
     : new Date().toISOString();
@@ -111,8 +111,8 @@ function resolveAndroidBuildMetadata(): AndroidBuildMetadata {
 
 function androidBuildMetadataGradleArgs(metadata: AndroidBuildMetadata): string[] {
   return [
-    `-PaurotroneBuildCommit=${metadata.commit}`,
-    `-PaurotroneBuildTimestamp=${metadata.timestamp}`,
+    `-PmaxBuildCommit=${metadata.commit}`,
+    `-PmaxBuildTimestamp=${metadata.timestamp}`,
   ];
 }
 
@@ -255,7 +255,7 @@ function releaseArtifacts(versionName: string): ReleaseArtifact[] {
         "apk",
         "thirdParty",
         "release",
-        `aurotrone-${versionName}-thirdParty-release${abi ? `-${abi}` : ""}.apk`,
+        `max-${versionName}-thirdParty-release${abi ? `-${abi}` : ""}.apk`,
       ),
     })),
   ];
@@ -265,7 +265,7 @@ function releaseArtifactOutputPath(versionName: string, artifact: ReleaseArtifac
   const abiSuffix = artifact.abi ? `-${artifact.abi}` : "";
   return join(
     releaseOutputDir,
-    `aurotrone-${versionName}-${artifact.flavorName}-release${abiSuffix}.${artifact.kind}`,
+    `max-${versionName}-${artifact.flavorName}-release${abiSuffix}.${artifact.kind}`,
   );
 }
 
@@ -413,9 +413,9 @@ function main() {
     "./gradlew",
     [
       ...androidBuildMetadataGradleArgs(buildMetadata),
-      `-PAUROTRONE_ANDROID_VERSION_NAME=${version.canonicalVersion}`,
-      `-PAUROTRONE_ANDROID_VERSION_CODE=${version.versionCode}`,
-      `-PAUROTRONE_ANDROID_WEAR_VERSION_CODE=${version.wearVersionCode}`,
+      `-PMAX_ANDROID_VERSION_NAME=${version.canonicalVersion}`,
+      `-PMAX_ANDROID_VERSION_CODE=${version.versionCode}`,
+      `-PMAX_ANDROID_WEAR_VERSION_CODE=${version.wearVersionCode}`,
       ...new Set(artifacts.map((artifact) => artifact.gradleTask)),
     ],
     {

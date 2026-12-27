@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "./host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "./host-compat.js";
 import { buildContextEngineRuntimeSettings } from "./runtime-settings.js";
 
 describe("context engine runtime settings", () => {
   it("marks fallback mode when resolved model differs from the requested model", () => {
     const settings = buildContextEngineRuntimeSettings({
-      contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+      contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
       requestedModel: "openai/gpt-5.5",
       resolvedModel: "anthropic/claude-sonnet-4-6",
     });
@@ -16,7 +16,7 @@ describe("context engine runtime settings", () => {
 
   it("marks degraded mode when a degraded reason is present", () => {
     const settings = buildContextEngineRuntimeSettings({
-      contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+      contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
       resolvedModel: "gpt-5-mini",
       degradedReason: "context_pressure_high",
     });
@@ -28,7 +28,7 @@ describe("context engine runtime settings", () => {
   it("keeps host and selection ids nullable when unknown", () => {
     const settings = buildContextEngineRuntimeSettings({
       contextEngineHost: {
-        ...AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+        ...MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
         id: "",
       },
     });

@@ -1,8 +1,8 @@
-import { streamOpenAICompletions, streamOpenAIResponses } from "@aurotrone/ai/internal/openai";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { streamOpenAICompletions, streamOpenAIResponses } from "@max/ai/internal/openai";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import type { Context, Model } from "../../../llm/types.js";
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../internal-runtime-context.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../internal-runtime-context.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { convertToLlm } from "../../sessions/messages.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";
@@ -19,10 +19,10 @@ const user = (text: string, minute: number): AgentMessage => ({
 });
 const carrier = (text: string, minute: number): AgentMessage => ({
   role: "custom",
-  customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
   content: text,
   display: false,
-  details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+  details: { source: "max-runtime-context", runtimeContextCarrier: true },
   timestamp: TS + minute * 60000,
 });
 const update = (section: string, minute: number): AgentMessage => ({
@@ -48,7 +48,7 @@ const silentTurns = {
     update("## /workspace/AGENTS.md\n# Rules\n- Rule added before the silent turn.", 1),
   ],
   "a silent exec wake that carries a tooling update": [
-    user("[Aurotrone exec completion] Exec completed (code 0)", 1),
+    user("[Max exec completion] Exec completed (code 0)", 1),
     carrier("wake context", 1),
     update("## Tooling\n- exec: Run shell commands", 1),
   ],

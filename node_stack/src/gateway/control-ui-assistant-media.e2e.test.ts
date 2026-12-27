@@ -11,9 +11,9 @@ const mediaBody = "ticketed control ui media\n";
 const authorized = { headers: { Authorization: `Bearer ${auth.token}` } };
 
 test("serves local assistant media through scoped tickets over the gateway HTTP route", async () => {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for gateway e2e media fixtures");
+    throw new Error("MAX_STATE_DIR is required for gateway e2e media fixtures");
   }
   testState.gatewayAuth = { ...auth, rateLimit: { maxAttempts: 1 } };
   const mediaDir = path.join(stateDir, "media", "control-ui-assistant-media-e2e");
@@ -26,7 +26,7 @@ test("serves local assistant media through scoped tickets over the gateway HTTP 
   const filePath = await write("测试 ticketed (final).txt", mediaBody);
   await withGatewayServer(
     async ({ port }) => {
-      const route = `http://127.0.0.1:${port}/__aurotrone__/assistant-media`;
+      const route = `http://127.0.0.1:${port}/__max__/assistant-media`;
       const url = (params: Record<string, string>) => `${route}?${new URLSearchParams(params)}`;
       const queryTokenUrl = url({ source: filePath, token: auth.token });
       expect((await readHttp(queryTokenUrl)).status).toBe(401);

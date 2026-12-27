@@ -77,7 +77,7 @@ beforeEach(() => {
   darwinCommand.mockReset();
   nativeDarwinCensus.mockReset().mockReturnValue([]);
   rows = new Map([[owner, stat(owner, owner)]]);
-  commands = new Map([[owner, "aurotrone-doctor\0"]]);
+  commands = new Map([[owner, "max-doctor\0"]]);
   identities = new Map();
   readlink.mockReset().mockImplementation(() => String(owner));
   directory.mockReset().mockImplementation(() => ["self", ...Array.from(rows.keys(), String)]);
@@ -349,7 +349,7 @@ it("keeps unavailable Darwin descendants distinct from an empty owned group", ()
 });
 
 it("preserves Linux command argument boundaries and process ancestry in command mode", () => {
-  const argv = ["node", "/app with spaces/aurotrone.mjs", "doctor", "--profile", "two words"];
+  const argv = ["node", "/app with spaces/max.mjs", "doctor", "--profile", "two words"];
   rows.set(owner, stat(owner, owner + 1, "S", unusualName, owner + 2));
   commands.set(owner, `${argv.join("\0")}\0`);
   expect(inspect()).toEqual([
@@ -358,7 +358,7 @@ it("preserves Linux command argument boundaries and process ancestry in command 
 });
 
 it("joins Darwin ancestry and relative ownership to exact native command facts", () => {
-  const argv = ["node", "/app with spaces/aurotrone.mjs", "doctor"];
+  const argv = ["node", "/app with spaces/max.mjs", "doctor"];
   const foreign = { argvUnavailable: true, executable: "/sbin/launchd", owner: "different" };
   darwinCensus([
     { pid: owner, pgid: owner, state: "S", ppid: 1, owner: "same" },
@@ -399,7 +399,7 @@ it.each([
   identities.set(owner, status);
   const [observation] = readProcessGroupMembers(1_000, { readDarwinCommand: darwinCommand });
   expect(observation?.command?.uid).toBe(uid);
-  expect(observation?.command).toMatchObject({ argv: ["aurotrone-doctor"] });
+  expect(observation?.command).toMatchObject({ argv: ["max-doctor"] });
 });
 
 it.each([1000, 2000, undefined])(
@@ -433,13 +433,13 @@ it("uses the native census in Darwin Bun when sandboxed ps cannot execute", () =
     { pid: owner + 1, ppid: owner, pgid: owner, state: "Z", owner: "same" },
   ]);
   expect(hasLiveOwnedProcessGroupMembers()).toBe(false);
-  darwinCommand.mockReturnValue({ argv: ["aurotrone", "doctor"] });
+  darwinCommand.mockReturnValue({ argv: ["max", "doctor"] });
   expect(inspect()).toEqual([
     {
       pid: owner,
       pgid: owner,
       state: "R",
-      command: { ppid: 1, argv: ["aurotrone", "doctor"], owner: "same" },
+      command: { ppid: 1, argv: ["max", "doctor"], owner: "same" },
     },
     {
       pid: owner + 1,

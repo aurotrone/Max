@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { relative, resolve as resolvePath, sep } from "node:path";
-import { isPathRelativeEscape } from "@aurotrone/fs-safe/path";
+import { isPathRelativeEscape } from "@max/fs-safe/path";
 
 export function canonicalizePath(path: string): string {
   try {

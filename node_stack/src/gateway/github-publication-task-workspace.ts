@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import {
   captureWorkspaceFilesystemEvidence,
@@ -146,7 +146,7 @@ export async function prepareGitHubPublicationTaskWorkspace(params: {
         getConfig(),
         requester.snapshot.scopes,
         actor.kind === "operator" ? actor.profileId : undefined,
-        requester.snapshot.aurotroneIdPrincipal,
+        requester.snapshot.maxIdPrincipal,
       ),
       { fresh: true },
     );

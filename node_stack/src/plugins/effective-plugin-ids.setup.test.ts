@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { expect, it } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveEffectivePluginIdsAsync } from "./effective-plugin-ids.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { withPluginGenerationSourceCustody } from "./plugin-generation-source-lookup.js";
@@ -13,8 +13,8 @@ it.each([false, true])(
   "prepares cold setup before resolving effective plugin ids (metadata snapshot: %s)",
   async (prepared) => {
     expect(isMainThread, "setup preparation requires the plugins fork lane").toBe(true);
-    await withAurotroneTestState(
-      { label: "effective-plugin-setup", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "effective-plugin-setup", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const id = "setup-owner";
         const rootDir = state.path("plugin");
@@ -24,9 +24,9 @@ it.each([false, true])(
             name: "@example/setup-owner",
             version: "1.0.0",
             type: "commonjs",
-            aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
+            max: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
           },
-          "aurotrone.plugin.json": {
+          "max.plugin.json": {
             id,
             channels: [id],
             setup: { requiresRuntime: true },

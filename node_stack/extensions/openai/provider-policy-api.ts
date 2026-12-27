@@ -1,8 +1,8 @@
-import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/core";
+import type { ProviderDefaultThinkingPolicyContext } from "max/plugin-sdk/core";
 import {
   normalizeModelCatalog,
   supportsOpenAIResponsesFastMode,
-} from "aurotrone/plugin-sdk/provider-model-metadata";
+} from "max/plugin-sdk/provider-model-metadata";
 import type {
   ModelApi,
   ModelProviderConfig,
@@ -13,8 +13,8 @@ import type {
   ProviderNormalizeModelCatalogIdContext,
   ProviderResponseModelEquivalenceContext,
   ProviderResolveModelRoutesContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-types";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { OPENAI_PRE_GPT5_MODEL_ID_PATTERN } from "./account-models.js";
 import {
   classifyOpenAIBaseUrl,
@@ -29,7 +29,7 @@ import {
   OPENAI_GPT_56_MODEL_ID,
   OPENAI_GPT_56_SOL_MODEL_ID,
 } from "./model-route-contract.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { isOpenAIGptLiveModel, isSupportedOpenAIGptLiveModel } from "./realtime-quicksilver.js";
 import { resolveOpenAIServiceTierPolicy } from "./service-tier-policy.js";
 import { resolveUnifiedOpenAIThinkingProfile } from "./thinking-policy.js";
@@ -39,11 +39,11 @@ export { resolveModelAuthPolicy } from "./model-auth-policy.js";
 export function resolveServiceTiers(
   ctx: ProviderFastModePolicyContext,
 ): readonly string[] | undefined {
-  return ctx.runtimeId === "aurotrone" ? resolveOpenAIServiceTierPolicy(ctx)?.tiers : undefined;
+  return ctx.runtimeId === "max" ? resolveOpenAIServiceTierPolicy(ctx)?.tiers : undefined;
 }
 
 export function resolveFastModeSupport(ctx: ProviderFastModePolicyContext): boolean | undefined {
-  if (!ctx.api || !ctx.baseUrl || ctx.runtimeId !== "aurotrone") {
+  if (!ctx.api || !ctx.baseUrl || ctx.runtimeId !== "max") {
     return undefined;
   }
   return (
@@ -59,9 +59,9 @@ const OPENAI_PROVIDER_ID = "openai";
 const OPENAI_MODEL_CATALOG = normalizeModelCatalog(manifest.modelCatalog, {
   ownedProviders: new Set([OPENAI_PROVIDER_ID]),
 });
-const OPENAI_AGENT_RUNTIME_ID = "aurotrone";
+const OPENAI_AGENT_RUNTIME_ID = "max";
 const CODEX_AGENT_RUNTIME_ID = "codex";
-const AUROTRONE_RUNTIME_COMPATIBLE_IDS = [OPENAI_AGENT_RUNTIME_ID] as const;
+const MAX_RUNTIME_COMPATIBLE_IDS = [OPENAI_AGENT_RUNTIME_ID] as const;
 const CODEX_RUNTIME_COMPATIBLE_IDS = [OPENAI_AGENT_RUNTIME_ID, CODEX_AGENT_RUNTIME_ID] as const;
 
 function normalizeOptionalRouteApi(value: ModelApi | null | undefined): ModelApi | undefined {
@@ -190,7 +190,7 @@ function withRuntimePolicy(
     ? candidate.authRequirement === "api-key"
       ? [...CODEX_RUNTIME_COMPATIBLE_IDS, "agentsapi"]
       : CODEX_RUNTIME_COMPATIBLE_IDS
-    : AUROTRONE_RUNTIME_COMPATIBLE_IDS;
+    : MAX_RUNTIME_COMPATIBLE_IDS;
   const requiresFunctionTools = OPENAI_PRE_GPT5_MODEL_ID_PATTERN.test(
     (modelId ?? "").toLowerCase().replace(/^openai\//, ""),
   );
@@ -555,7 +555,7 @@ function resolveModelRouteCandidates(
     kind: "routes",
     routes: routes as [ProviderModelRouteCandidate, ...ProviderModelRouteCandidate[]],
     defaultRuntimeId: resolutions.some(
-      (resolution) => resolution.kind === "routes" && resolution.defaultRuntimeId === "aurotrone",
+      (resolution) => resolution.kind === "routes" && resolution.defaultRuntimeId === "max",
     )
       ? OPENAI_AGENT_RUNTIME_ID
       : defaultRuntimeIdForRoute(firstRoute),

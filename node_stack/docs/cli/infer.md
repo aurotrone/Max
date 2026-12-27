@@ -1,16 +1,16 @@
 ---
 summary: "Infer-first CLI for provider-backed model, image, audio, TTS, video, web, and embedding workflows"
 read_when:
-  - Adding or modifying `aurotrone infer` commands
+  - Adding or modifying `max infer` commands
   - Designing stable headless capability automation
 title: "Inference CLI"
 ---
 
-`aurotrone infer` is the main headless command for provider-backed inference. It exposes capability families (`model`, `image`, `audio`, `tts`, `video`, `web`, `embedding`), not raw gateway RPC names or agent tool ids. `aurotrone capability ...` is an alias for the same command tree.
+`max infer` is the main headless command for provider-backed inference. It exposes capability families (`model`, `image`, `audio`, `tts`, `video`, `web`, `embedding`), not raw gateway RPC names or agent tool ids. `max capability ...` is an alias for the same command tree.
 
 Reasons to prefer it over a one-off provider wrapper:
 
-- Reuses providers and models already configured in Aurotrone.
+- Reuses providers and models already configured in Max.
 - Stable `--json` envelope for scripts and agent-driven automation (see [JSON output](#json-output)).
 - Runs the normal local path without the gateway for most subcommands.
 - For end-to-end provider checks, it exercises the shipped CLI, config loading, default-agent resolution, bundled plugin activation, and the shared capability runtime before the provider request goes out.
@@ -18,7 +18,7 @@ Reasons to prefer it over a one-off provider wrapper:
 ## Command tree
 
 ```text
- aurotrone infer
+ max infer
   list
   inspect
 
@@ -81,17 +81,17 @@ shell-completion metadata.
 
 | Task                          | Command                                                                                       | Notes                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Run a text/model prompt       | `aurotrone infer model run --prompt "..." --json`                                              | Local unless a Gateway is running                     |
-| Run a model prompt on images  | `aurotrone infer model run --prompt "Describe this" --file ./image.png --model provider/model` | Repeat `--file` for multiple images                   |
-| Generate an image             | `aurotrone infer image generate --prompt "..." --json`                                         | Use `image edit` when starting from an existing file  |
-| Describe an image file or URL | `aurotrone infer image describe --file ./image.png --prompt "..." --json`                      | `--model` must be an image-capable `<provider/model>` |
-| Transcribe audio              | `aurotrone infer audio transcribe --file ./memo.m4a --json`                                    | `--model` must be `<provider/model>`                  |
-| Synthesize speech             | `aurotrone infer tts convert --text "..." --output ./speech.mp3 --json`                        | `tts status` only runs through the gateway            |
-| Generate a video              | `aurotrone infer video generate --prompt "..." --json`                                         | Supports provider hints such as `--resolution`        |
-| Describe a video file         | `aurotrone infer video describe --file ./clip.mp4 --json`                                      | `--model` must be `<provider/model>`                  |
-| Search the web                | `aurotrone infer web search --query "..." --json`                                              |                                                       |
-| Fetch a web page              | `aurotrone infer web fetch --url https://example.com --json`                                   |                                                       |
-| Create embeddings             | `aurotrone infer embedding create --text "..." --json`                                         |                                                       |
+| Run a text/model prompt       | `max infer model run --prompt "..." --json`                                              | Local unless a Gateway is running                     |
+| Run a model prompt on images  | `max infer model run --prompt "Describe this" --file ./image.png --model provider/model` | Repeat `--file` for multiple images                   |
+| Generate an image             | `max infer image generate --prompt "..." --json`                                         | Use `image edit` when starting from an existing file  |
+| Describe an image file or URL | `max infer image describe --file ./image.png --prompt "..." --json`                      | `--model` must be an image-capable `<provider/model>` |
+| Transcribe audio              | `max infer audio transcribe --file ./memo.m4a --json`                                    | `--model` must be `<provider/model>`                  |
+| Synthesize speech             | `max infer tts convert --text "..." --output ./speech.mp3 --json`                        | `tts status` only runs through the gateway            |
+| Generate a video              | `max infer video generate --prompt "..." --json`                                         | Supports provider hints such as `--resolution`        |
+| Describe a video file         | `max infer video describe --file ./clip.mp4 --json`                                      | `--model` must be `<provider/model>`                  |
+| Search the web                | `max infer web search --query "..." --json`                                              |                                                       |
+| Fetch a web page              | `max infer web fetch --url https://example.com --json`                                   |                                                       |
+| Create embeddings             | `max infer embedding create --text "..." --json`                                         |                                                       |
 
 ## Behavior
 
@@ -109,7 +109,7 @@ shell-completion metadata.
 - `model run` without `--local` or `--gateway` runs locally only when no Gateway owns the state directory. When a local Gateway is running, the CLI runs it through that Gateway instead (`transport: "gateway"` in the JSON envelope), because the Gateway owns the shared credentials and their OAuth refresh. A local run beside it could refresh a token the Gateway would then keep reading in its stale form.
 - `model run --local` refuses while a Gateway owns the state directory, and makes no provider call. Omit `--local` to run it through the Gateway, or stop the Gateway first.
 - While a Gateway owns the state directory, a local command never refreshes or stores a shared sign-in. This covers `image *`, `audio *`, `video *`, `web *`, `embedding *`, and local `tts convert`. A sign-in that is still valid is used as is, and the Gateway refreshes it on its next turn. An expired sign-in is refused before any change: the error names the Gateway and says to run the work through the Gateway, retry after the Gateway's next turn refreshes the sign-in, or stop the Gateway. With no Gateway running, these commands refresh and run locally as before.
-- `model auth login` follows `aurotrone models auth login`: with a Gateway running, the sign-in runs through that Gateway. `model auth logout` follows `aurotrone models auth logout`: it refuses while a Gateway owns the state directory; stop the Gateway first.
+- `model auth login` follows `max models auth login`: with a Gateway running, the sign-in runs through that Gateway. `model auth logout` follows `max models auth logout`: it refuses while a Gateway owns the state directory; stop the Gateway first.
 - A local `model run` holds the state directory for its duration, so concurrent local runs on one state directory fail instead of running side by side. Run them one at a time, or start the Gateway and let the runs go through it.
 - Provider inventory commands whose `configured` state can come from saved agent auth accept
   `--agent <id>`. Without it, they use `agents.defaults.systemAgent.agentId` or the sole configured
@@ -136,45 +136,45 @@ Text inference and model/provider inspection.
 `model list`, `model inspect`, and `model providers` read the selected agent's model catalog. They preserve configured model details and exclude models outside that catalog. Use `infer model --agent <id> list --json` or `infer model --agent <id> inspect --model <provider/model> --json` to select an agent. Provider counts use the same inventory.
 
 ```bash
-aurotrone infer model run --prompt "Reply with exactly: smoke-ok" --json
-aurotrone infer model run --prompt-file ./prompts/judge.txt --json
-aurotrone infer model run --prompt-stdin --json < ./prompts/judge.txt
-aurotrone infer model run --prompt "Summarize this changelog entry" --model openai/gpt-5.4 --json
-aurotrone infer model run --prompt "Describe this image in one sentence" --file ./photo.jpg --model google/gemini-3.5-flash-lite --json
-aurotrone infer model run --prompt "Use more reasoning here" --thinking high --json
-aurotrone infer model providers --agent <id> --json
-aurotrone infer model inspect --model gpt-6-astra --json
+max infer model run --prompt "Reply with exactly: smoke-ok" --json
+max infer model run --prompt-file ./prompts/judge.txt --json
+max infer model run --prompt-stdin --json < ./prompts/judge.txt
+max infer model run --prompt "Summarize this changelog entry" --model openai/gpt-5.4 --json
+max infer model run --prompt "Describe this image in one sentence" --file ./photo.jpg --model google/gemini-3.5-flash-lite --json
+max infer model run --prompt "Use more reasoning here" --thinking high --json
+max infer model providers --agent <id> --json
+max infer model inspect --model gpt-6-astra --json
 ```
 
 Use full `<provider/model>` refs with `--local` to smoke-test one provider without starting the Gateway or loading the agent tool surface (stop a running Gateway first):
 
 ```bash
-aurotrone infer model run --local --model anthropic/claude-sonnet-4-6 --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model cerebras/gpt-oss-120b --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model google/gemini-3.5-flash-lite --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model groq/openai/gpt-oss-120b --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model llmman/qwen3.8 --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model llmman/gemma4:e4b --prompt "Describe this image." --file ./photo.jpg --json
-aurotrone infer model run --local --model mistral/mistral-medium-3-5 --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model mistral/mistral-small-latest --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model openai/gpt-5.6-luna --prompt "Reply with exactly: pong" --json
-aurotrone infer model run --local --model ollama/qwen2.5vl:7b --prompt "Describe this image." --file ./photo.jpg --json
+max infer model run --local --model anthropic/claude-sonnet-4-6 --prompt "Reply with exactly: pong" --json
+max infer model run --local --model cerebras/gpt-oss-120b --prompt "Reply with exactly: pong" --json
+max infer model run --local --model google/gemini-3.5-flash-lite --prompt "Reply with exactly: pong" --json
+max infer model run --local --model groq/openai/gpt-oss-120b --prompt "Reply with exactly: pong" --json
+max infer model run --local --model llmman/qwen3.8 --prompt "Reply with exactly: pong" --json
+max infer model run --local --model llmman/gemma4:e4b --prompt "Describe this image." --file ./photo.jpg --json
+max infer model run --local --model mistral/mistral-medium-3-5 --prompt "Reply with exactly: pong" --json
+max infer model run --local --model mistral/mistral-small-latest --prompt "Reply with exactly: pong" --json
+max infer model run --local --model openai/gpt-5.6-luna --prompt "Reply with exactly: pong" --json
+max infer model run --local --model ollama/qwen2.5vl:7b --prompt "Describe this image." --file ./photo.jpg --json
 ```
 
 Notes:
 
 - Local `model run` is the narrowest CLI smoke for provider/model/auth health: for non-ChatGPT-Codex providers it sends only the supplied prompt.
-- Local `model run --model <provider/model>` can resolve exact bundled static-catalog rows (the same rows [`aurotrone models list --all`](/cli/models) shows) before that provider is written to config. Provider auth is still required; missing credentials fail as auth errors, not `Unknown model`.
+- Local `model run --model <provider/model>` can resolve exact bundled static-catalog rows (the same rows [`max models list --all`](/cli/models) shows) before that provider is written to config. Provider auth is still required; missing credentials fail as auth errors, not `Unknown model`.
 - For Mistral Medium 3.5 reasoning checks, leave temperature unset/default. Mistral rejects `reasoning_effort="high"` with `temperature: 0`; use default temperature or a non-zero value such as `0.7`.
 - OpenAI ChatGPT/Codex OAuth (`openai-chatgpt-responses` API) local checks add a minimal system instruction so the transport can populate its required `instructions` field — no full agent context, tools, memory, or session transcript.
-- `model run --file` attaches image content directly to the single user message. Common formats (PNG, JPEG, WebP) work when MIME type is detected as `image/*`; unsupported or unrecognized files fail before the provider is called. Use `infer image describe` instead when you want Aurotrone's image-model routing and fallbacks rather than a direct multimodal-model check.
+- `model run --file` attaches image content directly to the single user message. Common formats (PNG, JPEG, WebP) work when MIME type is detected as `image/*`; unsupported or unrecognized files fail before the provider is called. Use `infer image describe` instead when you want Max's image-model routing and fallbacks rather than a direct multimodal-model check.
 - The selected model must support image input; text-only models may reject the request at the provider layer.
 - Use exactly one of `model run --prompt <text>`, `--prompt-file <path>`, or `--prompt-stdin`. The file path must be relative to the current directory and remain inside it; symlinks and hardlinks are rejected. File and stdin input are read at invocation time as UTF-8 with a 1 MiB limit. Malformed UTF-8 files are rejected rather than silently replacing invalid bytes. Stdin is read only with `--prompt-stdin`; invalid UTF-8, read errors, and overflow fail before inference. Empty or whitespace-only prompts are rejected before any provider or Gateway call. File and stdin input keep prompt text out of process arguments and do not add it to command output or a chat transcript; the selected provider still receives the prompt.
 - Local `model run` exits non-zero for empty output or a failed/aborted response, even when partial text was received. These runs do not emit a successful JSON envelope.
 - When the Gateway runs `model run`, whether selected automatically or with `--gateway`, the CLI allows two minutes for startup. When the Gateway advertises model output progress and accepts the run, the CLI waits up to two minutes for the first output and another two minutes after each subsequent output. Only reported text or thinking output extends the wait, not heartbeats or tool activity. A model that does not stream output must finish within the idle window. Older Gateways keep the original two-minute limit. A CLI timeout does not cancel generation on the Gateway. A failed, timed-out, or cancelled run exits non-zero with the Gateway’s error detail.
 - When a completed response contains only reasoning and no final text, local `model run` reports that it returned reasoning but no text output, and notes when it stopped at the output token limit. Failed or aborted responses keep the generic no-text error with any provider error detail. Reasoning content is not printed as the answer.
-- On local `model run` failures, a temporary rate limit suggests retrying after the provider limit resets; exhausted billing or quota suggests checking the provider account before retrying. Aurotrone preserves the provider detail and does not retry automatically.
-- Use `model run --gateway` to test Gateway routing or agent-runtime setup while keeping the model input raw. Use [`aurotrone agent`](/cli/agent) or a chat surface for full agent context, tools, memory, and session transcript.
+- On local `model run` failures, a temporary rate limit suggests retrying after the provider limit resets; exhausted billing or quota suggests checking the provider account before retrying. Max preserves the provider detail and does not retry automatically.
+- Use `model run --gateway` to test Gateway routing or agent-runtime setup while keeping the model input raw. Use [`max agent`](/cli/agent) or a chat surface for full agent context, tools, memory, and session transcript.
 - With `model run --gateway --model provider/model@profile`, the profile is a preference: another eligible account can answer if the preferred one fails. For an account health check, compare `requestedAuthProfileIdHash` with `authProfileIdHash` in the JSON receipt. A match confirms the requested account answered. A different hash identifies the backup; an absent answering hash means the account was not confirmed (for example, on an older Gateway). Failed account attempts on the answering model record their profile hash and reason in `attempts`. These hashes match the identifiers in the Gateway failover logs.
 - `--thinking adaptive` maps to the completion-runtime level `medium`; `--thinking max` maps to `max` for OpenAI models that support the native max effort, otherwise `xhigh`.
 - `model auth login`, `model auth logout`, and `model auth status` manage saved provider auth state.
@@ -186,19 +186,19 @@ Notes:
 Generation, edit, and description.
 
 ```bash
-aurotrone infer image generate --prompt "friendly mascot illustration" --json
-aurotrone infer image generate --prompt "cinematic product photo of headphones" --json
-aurotrone infer image generate --model openai/gpt-image-1.5 --output-format png --background transparent --prompt "simple red circle sticker on a transparent background" --json
-aurotrone infer image generate --model openai/gpt-image-2 --quality low --openai-moderation low --prompt "low-cost draft poster" --json
-aurotrone infer image generate --prompt "slow image backend" --timeout-ms 180000 --json
-aurotrone infer image edit --file ./logo.png --model openai/gpt-image-1.5 --output-format png --background transparent --prompt "keep the logo, remove the background" --json
-aurotrone infer image edit --file ./poster.png --prompt "make this a vertical story ad" --size 2160x3840 --aspect-ratio 9:16 --resolution 4K --json
-aurotrone infer image describe --file ./photo.jpg --json
-aurotrone infer image describe --file https://example.com/photo.png --json
-aurotrone infer image describe --file ./receipt.jpg --prompt "Extract the merchant, date, and total" --json
-aurotrone infer image describe-many --file ./before.png --file ./after.png --prompt "Compare the screenshots and list visible UI changes" --json
-aurotrone infer image describe --file ./ui-screenshot.png --model openai/gpt-5.4-mini --json
-aurotrone infer image describe --file ./photo.jpg --model ollama/qwen2.5vl:7b --prompt "Describe the image in one sentence" --timeout-ms 300000 --json
+max infer image generate --prompt "friendly mascot illustration" --json
+max infer image generate --prompt "cinematic product photo of headphones" --json
+max infer image generate --model openai/gpt-image-1.5 --output-format png --background transparent --prompt "simple red circle sticker on a transparent background" --json
+max infer image generate --model openai/gpt-image-2 --quality low --openai-moderation low --prompt "low-cost draft poster" --json
+max infer image generate --prompt "slow image backend" --timeout-ms 180000 --json
+max infer image edit --file ./logo.png --model openai/gpt-image-1.5 --output-format png --background transparent --prompt "keep the logo, remove the background" --json
+max infer image edit --file ./poster.png --prompt "make this a vertical story ad" --size 2160x3840 --aspect-ratio 9:16 --resolution 4K --json
+max infer image describe --file ./photo.jpg --json
+max infer image describe --file https://example.com/photo.png --json
+max infer image describe --file ./receipt.jpg --prompt "Extract the merchant, date, and total" --json
+max infer image describe-many --file ./before.png --file ./after.png --prompt "Compare the screenshots and list visible UI changes" --json
+max infer image describe --file ./ui-screenshot.png --model openai/gpt-5.4-mini --json
+max infer image describe --file ./photo.jpg --model ollama/qwen2.5vl:7b --prompt "Describe the image in one sentence" --timeout-ms 300000 --json
 ```
 
 Notes:
@@ -212,11 +212,11 @@ Notes:
 - `image generate --model <provider/model> --json` is the narrowest live smoke for image-generation changes:
 
   ```bash
-  aurotrone infer image providers --json
-  aurotrone infer image generate \
+  max infer image providers --json
+  max infer image generate \
     --model google/gemini-nano-banana-2.1 \
     --prompt "Minimal flat test image: one blue square on a white background, no text." \
-    --output ./aurotrone-infer-image-smoke.png \
+    --output ./max-infer-image-smoke.png \
     --json
   ```
 
@@ -227,7 +227,7 @@ Notes:
 - For `image describe`, an explicit `--model` (must be an image-capable `<provider/model>`) runs first, then tries configured `agents.defaults.imageModel.fallbacks` if that call fails. Input-preparation errors (missing file, unsupported URL) fail before any fallback attempt, and the model must be image-capable in the model catalog or provider config.
 - For local Ollama vision models, pull the model first and set `OLLAMA_API_KEY` to any placeholder value, for example `ollama-local`. See [Ollama](/providers/ollama#vision-and-image-description).
 - Both `image describe --model` and a text-only agent’s `view_image` use the auth profiles from the entry matching the selected provider and model (`profile` and `preferredProfile`).
-- If you run Ollama vision on a separate server, `image describe` uses the selected media model entry’s `baseUrl` (with or without `--model`) or, if unset, `tools.media.image.baseUrl`. On the model entry, set `request.auth.mode` to `authorization-bearer` and `request.auth.token` to the vision token, or set `request.headers.Authorization` to the full header. You can also set the header under `tools.media.image`. Both the token and the header accept a [SecretRef](/gateway/secrets). If the model uses a different URL, you can leave the default server’s header secret unset. The legacy `headers` field still works. Aurotrone does not forward the chat server’s key or another vision server’s headers.
+- If you run Ollama vision on a separate server, `image describe` uses the selected media model entry’s `baseUrl` (with or without `--model`) or, if unset, `tools.media.image.baseUrl`. On the model entry, set `request.auth.mode` to `authorization-bearer` and `request.auth.token` to the vision token, or set `request.headers.Authorization` to the full header. You can also set the header under `tools.media.image`. Both the token and the header accept a [SecretRef](/gateway/secrets). If the model uses a different URL, you can leave the default server’s header secret unset. The legacy `headers` field still works. Max does not forward the chat server’s key or another vision server’s headers.
 - If chat and vision share an Ollama proxy URL but require different bearers, set the vision model entry’s `baseUrl` to that URL and its `request.headers.Authorization` to the vision bearer. Chat keeps using the provider API key.
 - For llmman vision models such as `llmman/gemma4:e4b`, configure the `llmman` provider with `input: ["text", "image"]` on the model entry and set `LLMMAN_API_KEY` to a placeholder such as `llmman-local`. See [llmman](/providers/llmman#vision-and-image-description).
 
@@ -236,10 +236,10 @@ Notes:
 File transcription (not realtime session management).
 
 ```bash
-aurotrone infer audio transcribe --file ./memo.m4a --json
-aurotrone infer audio transcribe --agent <id> --file ./memo.m4a --json
-aurotrone infer audio transcribe --file ./team-sync.m4a --language en --prompt "Focus on names and action items" --json
-aurotrone infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --json
+max infer audio transcribe --file ./memo.m4a --json
+max infer audio transcribe --agent <id> --file ./memo.m4a --json
+max infer audio transcribe --file ./team-sync.m4a --language en --prompt "Focus on names and action items" --json
+max infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --json
 ```
 
 `--model` must be `<provider/model>`. If the matching `tools.media.models` entry names an auth `profile`, transcription uses that profile rather than a provider-wide API key.
@@ -270,13 +270,13 @@ field does not identify the speech model loaded internally by the tool.
 Speech synthesis and TTS provider/persona state.
 
 ```bash
-aurotrone infer tts convert --text "hello from aurotrone" --output ./hello.mp3 --json
-aurotrone infer tts convert --text "Your build is complete" --output ./build-complete.mp3 --json
-aurotrone infer tts convert --provider xiaomi --text "Provider-only selection" --output ./xiaomi.mp3 --json
-aurotrone infer tts convert --channel telegram --text "Voice-note format" --output ./voice.ogg --json
-aurotrone infer tts providers --json
-aurotrone infer tts personas --json
-aurotrone infer tts status --json
+max infer tts convert --text "hello from max" --output ./hello.mp3 --json
+max infer tts convert --text "Your build is complete" --output ./build-complete.mp3 --json
+max infer tts convert --provider xiaomi --text "Provider-only selection" --output ./xiaomi.mp3 --json
+max infer tts convert --channel telegram --text "Voice-note format" --output ./voice.ogg --json
+max infer tts providers --json
+max infer tts personas --json
+max infer tts status --json
 ```
 
 Notes:
@@ -298,11 +298,11 @@ Notes:
 Generation and description.
 
 ```bash
-aurotrone infer video generate --prompt "cinematic sunset over the ocean" --json
-aurotrone infer video generate --prompt "slow drone shot over a forest lake" --resolution 768P --duration 6 --json
-aurotrone infer video describe --file ./clip.mp4 --json
-aurotrone infer video describe --agent <id> --file ./clip.mp4 --json
-aurotrone infer video describe --file ./clip.mp4 --model openai/gpt-5.4-mini --json
+max infer video generate --prompt "cinematic sunset over the ocean" --json
+max infer video generate --prompt "slow drone shot over a forest lake" --resolution 768P --duration 6 --json
+max infer video describe --file ./clip.mp4 --json
+max infer video describe --agent <id> --file ./clip.mp4 --json
+max infer video describe --file ./clip.mp4 --model openai/gpt-5.4-mini --json
 ```
 
 Notes:
@@ -319,10 +319,10 @@ Notes:
 Search and fetch.
 
 ```bash
-aurotrone infer web search --query "Aurotrone docs" --json
-aurotrone infer web search --query "Aurotrone infer web providers" --json
-aurotrone infer web fetch --url https://docs.aurotrone.ai/cli/infer --json
-aurotrone infer web providers --agent <id> --json
+max infer web search --query "Max docs" --json
+max infer web search --query "Max infer web providers" --json
+max infer web fetch --url https://docs.max.ai/cli/infer --json
+max infer web providers --agent <id> --json
 ```
 
 `web providers` lists available, configured, and selected providers for search and fetch.
@@ -335,9 +335,9 @@ late provider results and failures.
 Vector creation and embedding-provider inspection.
 
 ```bash
-aurotrone infer embedding create --text "friendly mascot" --json
-aurotrone infer embedding create --text "customer support ticket: delayed shipment" --model openai/text-embedding-3-large --json
-aurotrone infer embedding providers --agent <id> --json
+max infer embedding create --text "friendly mascot" --json
+max infer embedding create --text "customer support ticket: delayed shipment" --model openai/text-embedding-3-large --json
+max infer embedding providers --agent <id> --json
 ```
 
 `--model` takes `<provider/model>`. When you also pass `--provider`, it must match
@@ -390,24 +390,24 @@ For `model.run`, both transports expose normalized token counts such as `input`,
 
 With `--local`, a run is one completion, so `usage` and `lastCallUsage` contain the same snapshot. With `--gateway`, `usage` keeps the runtime's aggregate billing usage (which can span multiple calls or candidates), while `lastCallUsage` describes only the last physical API call. Cost values and their provenance come from the existing runtime accounting; the CLI does not estimate them.
 
-For generated media commands, `outputs` contains files written by Aurotrone. Use the `path`, `mimeType`, `size`, and any media-specific dimensions in that array for automation instead of parsing human-readable stdout.
+For generated media commands, `outputs` contains files written by Max. Use the `path`, `mimeType`, `size`, and any media-specific dimensions in that array for automation instead of parsing human-readable stdout.
 
 ## Common pitfalls
 
 ```bash
 # Bad
-aurotrone infer media image generate --prompt "friendly mascot"
+max infer media image generate --prompt "friendly mascot"
 
 # Good
-aurotrone infer image generate --prompt "friendly mascot"
+max infer image generate --prompt "friendly mascot"
 ```
 
 ```bash
 # Bad
-aurotrone infer audio transcribe --file ./memo.m4a --model whisper-1 --json
+max infer audio transcribe --file ./memo.m4a --model whisper-1 --json
 
 # Good
-aurotrone infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --json
+max infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --json
 ```
 
 ## Turn infer into a skill
@@ -415,11 +415,11 @@ aurotrone infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --js
 Copy and paste this to an agent:
 
 ```text
-Read https://docs.aurotrone.ai/cli/infer, then create a skill that routes my common workflows to `aurotrone infer`.
+Read https://docs.max.ai/cli/infer, then create a skill that routes my common workflows to `max infer`.
 Focus on model runs, image generation, video generation, audio transcription, TTS, web search, and embeddings.
 ```
 
-A good infer-based skill maps common user intents to the right subcommand, includes a few standard examples per workflow, prefers `aurotrone infer ...` over lower-level alternatives, and does not re-document the entire infer surface in the skill body.
+A good infer-based skill maps common user intents to the right subcommand, includes a few standard examples per workflow, prefers `max infer ...` over lower-level alternatives, and does not re-document the entire infer surface in the skill body.
 
 ## Related
 

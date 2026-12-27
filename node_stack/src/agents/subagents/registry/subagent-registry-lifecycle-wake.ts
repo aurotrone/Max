@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { dropParkedGoal } from "../../../auto-reply/reply/goal-continuation.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../../config/sessions/transcript-write-context-store.js";
 import { isOperatorAuthorityUnavailable } from "../../../infra/operator-authority-error.js";
@@ -13,8 +13,8 @@ import {
 import { getReplyOperationSessionReader } from "../../../sessions/session-controller.session-reader.js";
 import { AgentDatabaseAdmissionError } from "../../../state/agent-database-admission.js";
 import { waitForAgentDatabasePreparation } from "../../../state/agent-database-preparation-context.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { resolveSubagentRequesterAgentId } from "../../subagent-requester-owner.js";
 import type { SubagentAnnounceDeliveryResult } from "../announce/subagent-announce-dispatch.js";
 import { SubagentAnnouncePreparationConflictError } from "../announce/subagent-announce-result.js";
@@ -117,7 +117,7 @@ export async function retireSubagentObligationsInContext(
   }
   const requesterNotified =
     detach || options.requesterNotified === true || isRetiredByLiveRequesterTurn(entry);
-  const workerContext = captureAurotroneStateWorkerContext();
+  const workerContext = captureMaxStateWorkerContext();
   const retirement = await mutateSubagentRuns(
     [entry.runId],
     (rows) => {
@@ -265,7 +265,7 @@ export function scheduleRequesterSettleWake(
   context: SubagentLifecycleWakeContext,
   runId: string,
   observedEntry: SubagentRunRecord,
-  originalContext?: AurotroneStateWorkerContext,
+  originalContext?: MaxStateWorkerContext,
   resume = false,
 ): void {
   const params = context.options;
@@ -326,7 +326,7 @@ export function scheduleRequesterSettleWake(
   const evaluation: RequesterSettleWakeEvaluation = { entry };
   let descendantWait: RequesterSettleWakeWait | undefined;
   context.activeRequesterSettleWakes.set(scope, evaluation);
-  const stateContext = originalContext ?? captureAurotroneStateWorkerContext();
+  const stateContext = originalContext ?? captureMaxStateWorkerContext();
   const admittedIdentity = captureRequesterSettleRunIdentity(entry);
   const isSourceCurrent = () => {
     try {

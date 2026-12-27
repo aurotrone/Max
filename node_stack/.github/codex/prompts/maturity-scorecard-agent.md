@@ -1,6 +1,6 @@
-# Aurotrone Maturity Scorecard Agent
+# Max Maturity Scorecard Agent
 
-You are refreshing the Aurotrone maturity score source for a release scorecard.
+You are refreshing the Max maturity score source for a release scorecard.
 
 Goal: use the `$auro-score` skill to refresh `qa/maturity-scores.yaml` for every active surface in `taxonomy.yaml`, using the current repository and the release evidence artifacts in `.artifacts/maturity-evidence`.
 

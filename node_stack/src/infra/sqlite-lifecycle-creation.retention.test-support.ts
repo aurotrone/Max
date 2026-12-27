@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync } from "node:fs";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import type { AurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import type { MaxAgentDatabaseExecution } from "../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecution } from "../state/max-agent-execution.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { getAurotroneStateWorkerOwner } from "../state/aurotrone-state-worker-owner.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { getMaxStateWorkerOwner } from "../state/max-state-worker-owner.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
 import { removeTempDirectoryAsync } from "./sqlite-readonly-location-cleanup.js";
 import { allocateWorkerOwnedSqliteSnapshotDirectory } from "./sqlite-snapshot-staging-allocation.js";
@@ -67,10 +67,10 @@ const readCommand = {
 async function completeStateOpening() {
   const caller = new RetainedCaller();
   const authority = new RetainedCaller();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const references = referencesTo(caller, caller.prompt, authority, authority.prompt);
   await callerContext.run(caller, async () => {
-    const result = await runAurotroneStateWorkerOperation(
+    const result = await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute(readCommand),
       {
@@ -88,7 +88,7 @@ async function completeStateOpening() {
 async function checkStateOpening() {
   try {
     const { references, context } = await completeStateOpening();
-    const owner = getAurotroneStateWorkerOwner();
+    const owner = getMaxStateWorkerOwner();
     const store = await owner.open(context);
     assert.ok(store);
     const actor = getSqliteWorkerActorIdentity(store);
@@ -97,21 +97,21 @@ async function checkStateOpening() {
     assert.equal(await owner.open(context), store);
     assert.equal(getSqliteWorkerActorIdentity(store), actor);
     assert.deepEqual(
-      await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(readCommand)),
+      await runMaxStateWorkerOperation(context, (scope) => scope.execute(readCommand)),
       [],
     );
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }
 
 async function completeAgentCaller(
-  execution: AurotroneAgentDatabaseExecution,
-  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
+  execution: MaxAgentDatabaseExecution,
+  context: ReturnType<typeof captureMaxStateWorkerContext>,
   prepare = false,
 ) {
   const caller = new RetainedCaller();
-  const source: Parameters<AurotroneAgentDatabaseExecution["prepare"]>[0] = {
+  const source: Parameters<MaxAgentDatabaseExecution["prepare"]>[0] = {
     assertCurrent() {
       context.admission.assertCurrent();
       assert.equal(caller.prompt.byteLength, 1024 * 1024);
@@ -142,11 +142,11 @@ async function completeAgentCaller(
 }
 
 async function checkAgentOpening() {
-  let execution: AurotroneAgentDatabaseExecution | undefined;
+  let execution: MaxAgentDatabaseExecution | undefined;
   try {
-    openAurotroneStateDatabase();
-    const context = captureAurotroneStateWorkerContext();
-    execution = captureAurotroneAgentDatabaseExecution({ agentId: "main" });
+    openMaxStateDatabase();
+    const context = captureMaxStateWorkerContext();
+    execution = captureMaxAgentDatabaseExecution({ agentId: "main" });
     const references = await completeAgentCaller(execution, context, true);
     const generation = execution.capturePreparedGenerationClaim();
     assert.ok(generation);
@@ -164,9 +164,9 @@ async function checkAgentOpening() {
       await execution?.release();
     } finally {
       try {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     }
   }
@@ -175,18 +175,18 @@ async function checkAgentOpening() {
 async function checkHistoryClose() {
   const sessions = await import("../config/sessions/session-accessor.js");
   const history = await import("../config/sessions/session-accessor.sqlite-history-events.js");
-  const { openAurotroneAgentDatabase } = await import("../state/aurotrone-agent-db.js");
-  const { AurotroneAgentDatabaseReadOnlyScope } =
-    await import("../state/aurotrone-agent-db-readonly-scope.js");
-  const { withAurotroneAgentDatabaseReadOnly } =
-    await import("../state/aurotrone-agent-db-readonly.js");
+  const { openMaxAgentDatabase } = await import("../state/max-agent-db.js");
+  const { MaxAgentDatabaseReadOnlyScope } =
+    await import("../state/max-agent-db-readonly-scope.js");
+  const { withMaxAgentDatabaseReadOnly } =
+    await import("../state/max-agent-db-readonly.js");
   const scope = {
     agentId: "main",
     sessionId: "history-retention",
     sessionKey: "agent:main:history-retention",
     env: process.env,
   };
-  const reader = new AurotroneAgentDatabaseReadOnlyScope();
+  const reader = new MaxAgentDatabaseReadOnlyScope();
   try {
     sessions.replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await sessions.persistSessionTranscriptTurn(scope, {
@@ -195,10 +195,10 @@ async function checkHistoryClose() {
       ],
       touchSessionEntry: false,
     });
-    const target = { agentId: scope.agentId, path: openAurotroneAgentDatabase(scope).path };
-    await closeAurotroneAgentDatabasesAsync(root);
+    const target = { agentId: scope.agentId, path: openMaxAgentDatabase(scope).path };
+    await closeMaxAgentDatabasesAsync(root);
     const reference = reader.run(target, () => {
-      const result = withAurotroneAgentDatabaseReadOnly(({ db }) => {
+      const result = withMaxAgentDatabaseReadOnly(({ db }) => {
         const page = history.readSessionTranscriptHistoryEventPage(scope, {
           offset: 0,
           maxMessages: 1,
@@ -217,8 +217,8 @@ async function checkHistoryClose() {
     assert.equal(reader.hasRetainedConnection, false);
   } finally {
     reader.close();
-    await closeAurotroneAgentDatabasesAsync(root);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(root);
+    await closeMaxStateDatabaseAsync();
   }
 }
 

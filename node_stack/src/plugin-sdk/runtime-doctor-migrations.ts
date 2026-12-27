@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { asObjectRecord } from "../config/channel-compat-normalization.js";
 import type { CompatMutationResult } from "../config/channel-compat-normalization.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { decodeUtf8Input, Utf8InputError } from "../infra/utf8-input.js";
 import type { OpenKeyedStoreOptions } from "../plugin-state/plugin-state-store.js";
@@ -83,7 +83,7 @@ type KeyMoveChangeContext = {
 };
 
 export function collectChannelAccountScopes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
 }): Array<{
   prefix: string;
@@ -308,14 +308,14 @@ export function defineStrayPluginEntryConfigMigration(params: {
     message: string;
     match: (value: unknown) => boolean;
   };
-  normalizeConfig: (params: { cfg: AurotroneConfig }) => {
-    config: AurotroneConfig;
+  normalizeConfig: (params: { cfg: MaxConfig }) => {
+    config: MaxConfig;
     changes: string[];
   };
 } {
   const { pluginId, channelId } = params;
   const entryConfigPath = `plugins.entries.${pluginId}.config`;
-  const readStrayEntryConfig = (cfg: AurotroneConfig): Record<string, unknown> | null => {
+  const readStrayEntryConfig = (cfg: MaxConfig): Record<string, unknown> | null => {
     const entries = asObjectRecord(asObjectRecord(cfg.plugins)?.entries);
     const config = asObjectRecord(asObjectRecord(entries?.[pluginId])?.config);
     return config && Object.keys(config).length > 0 ? config : null;
@@ -323,7 +323,7 @@ export function defineStrayPluginEntryConfigMigration(params: {
   return {
     legacyConfigRule: {
       path: ["plugins", "entries", pluginId, "config"],
-      message: `${entryConfigPath} is not read by the ${channelId} channel; run "aurotrone doctor --fix" to move its keys to channels.${channelId}.`,
+      message: `${entryConfigPath} is not read by the ${channelId} channel; run "max doctor --fix" to move its keys to channels.${channelId}.`,
       match: (value) => {
         const record = asObjectRecord(value);
         return Boolean(record && Object.keys(record).length > 0);

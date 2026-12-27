@@ -77,7 +77,7 @@ export function YouTubeVideoCard(props: YouTubeVideoProps) {
     </>
   );
   return (
-    <aurotrone-youtube-video ref={(element) => (host = element)}>
+    <max-youtube-video ref={(element) => (host = element)}>
       <Show when={props.video}>
         <section class="card" aria-label={title()}>
           <div class="stage">
@@ -152,6 +152,6 @@ export function YouTubeVideoCard(props: YouTubeVideoProps) {
           </Show>
         </section>
       </Show>
-    </aurotrone-youtube-video>
+    </max-youtube-video>
   );
 }

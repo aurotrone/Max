@@ -68,13 +68,13 @@ it.each(["", " The tool returned amber."])(
   (suffix) => {
     const runId = "run";
     const text = "Amber marks the first swatch.";
-    const user = { role: "user", __aurotrone: { idempotencyKey: runId + ":user" } };
+    const user = { role: "user", __max: { idempotencyKey: runId + ":user" } };
     const nativeMeta = { importedFrom: "claude-cli" };
     const preambleMeta = { ...nativeMeta, id: "native-preamble" };
-    const native = { role: "assistant", provider: "claude-cli", __aurotrone: nativeMeta };
+    const native = { role: "assistant", provider: "claude-cli", __max: nativeMeta };
     const preamble = {
       ...native,
-      __aurotrone: preambleMeta,
+      __max: preambleMeta,
       content: [{ type: "text", text }],
     };
     const call = { ...native, content: [{ type: "toolcall", id: "read-1", name: "read" }] };
@@ -144,7 +144,7 @@ it.each(["", " The tool returned amber."])(
       textFromMessage: 0,
       text: suffix,
     });
-    expect(retry([{ ...preamble, __aurotrone: { ...preambleMeta, id: "other" } }, call])).toBe(
+    expect(retry([{ ...preamble, __max: { ...preambleMeta, id: "other" } }, call])).toBe(
       snapshot,
     );
     for (const rows of [
@@ -153,7 +153,7 @@ it.each(["", " The tool returned amber."])(
       [user, preamble],
       [user, preamble, { ...call, content: [{ type: "toolcall", id: "read-2", name: "read" }] }],
       [user, preamble, { ...call, provider: "other" }],
-      [user, { ...preamble, __aurotrone: { ...nativeMeta, runId: "another-run" } }, call],
+      [user, { ...preamble, __max: { ...nativeMeta, runId: "another-run" } }, call],
       [user, { ...preamble, content: [{ type: "text", text: "Different preamble." }] }, call],
     ]) {
       expect(budget(rows)).toEqual(explicit);

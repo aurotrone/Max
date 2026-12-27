@@ -34,14 +34,14 @@ suite.define(() => {
   it.each([1, 2])("keeps phone pickers aligned with %s agents", async (agentCount) => {
     const page = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await installMockGateway(page, {
-      workspace: "/workspace/aurotrone",
+      workspace: "/workspace/max",
       workspaceGit: true,
       featureMethods: ["projects.list", "sessions.create", "worktrees.branches"],
       methodResponses: {
         "agents.list": {
           agents: (
             [
-              ["main", "Roboauro", "/workspace/aurotrone"],
+              ["main", "Roboauro", "/workspace/max"],
               ["research", "Research", "/workspace/research"],
             ] as const
           )
@@ -244,7 +244,7 @@ suite.define(() => {
     await pollCount(suggestions).toBe(4);
     expect(await suggestions.allTextContents()).toEqual([
       "What can you do?",
-      "Tour Aurotrone’s code and docs",
+      "Tour Max’s code and docs",
       "Investigate an issue in a sandbox",
       "Fix a bug and open a draft PR",
     ]);
@@ -254,7 +254,7 @@ suite.define(() => {
     const page = await openPage({ viewport: { width: 1280, height: 900 } });
     const now = Date.now();
     const checkout = (branch?: string) => ({
-      worktree: { repoRoot: "/workspace/workspace-aurotrone", ...(branch ? { branch } : {}) },
+      worktree: { repoRoot: "/workspace/workspace-max", ...(branch ? { branch } : {}) },
     });
     await installMockGateway(page, {
       methodResponses: {

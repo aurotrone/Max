@@ -8,7 +8,7 @@ import { probeScheduledTaskState } from "./schtasks-state-probe.js";
 it.skipIf(process.platform !== "win32")(
   "reads real Windows PowerShell task presence without an unknown result",
   () => {
-    const taskName = `Aurotrone probe test ${randomUUID()}`;
+    const taskName = `Max probe test ${randomUUID()}`;
     const missing = probeScheduledTaskState(taskName);
     console.log("Unregistered task probe:", missing);
     expect(missing).toEqual({ status: "missing" });

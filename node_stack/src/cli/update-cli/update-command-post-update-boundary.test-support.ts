@@ -80,7 +80,7 @@ export function registerBoundaryFinalizationControls({
         outcome === "unknown"
           ? new CommandProcessCleanupError({ cause: new Error("receipt reply lost") })
           : new Error("progress receipt refused");
-      const env = { AUROTRONE_STATE_DIR: makeTempDir("finalizer-progress-") };
+      const env = { MAX_STATE_DIR: makeTempDir("finalizer-progress-") };
       const record = createUpdateRun({ trigger: "cli" }, { env });
       let current = true;
       const run = {
@@ -96,7 +96,7 @@ export function registerBoundaryFinalizationControls({
       const exercise = async () => {
         const finishing = finishSuccessfulPackageSwitch(
           outcome === "unknown" || outcome === "refused"
-            ? { run, packageRoot: env.AUROTRONE_STATE_DIR }
+            ? { run, packageRoot: env.MAX_STATE_DIR }
             : outcome === "revoked"
               ? { run }
               : {},
@@ -157,7 +157,7 @@ export function registerBoundaryFinalizationControls({
         return;
       }
       const ownerFailure = await runFinalizationFailureWithNativeExecutor(
-        env.AUROTRONE_STATE_DIR,
+        env.MAX_STATE_DIR,
         run,
         exercise,
       );
@@ -185,7 +185,7 @@ export function registerBoundaryFinalizationControls({
       "run-finished",
     ] as const)("settles the POSIX predecessor stop before Doctor: %s", async (scenario) => {
     const home = makeTempDir("predecessor-stop-receipt-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
     const env = { ...process.env };
     const run = createUpdateRun({ trigger: "cli" }, { env });
     const stopped: PreManagedServiceStop = {
@@ -345,7 +345,7 @@ export function registerBoundaryFinalizationControls({
     async ({ route, scenario }) => {
       const home = makeTempDir("finalizer-doctor-stop-");
       const identity = createManagedServiceIdentityFixture(home);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
       const env = { ...process.env };
       const record = createUpdateRun({ trigger: "cli" }, { env });
       let currentExecutor = true;
@@ -364,7 +364,7 @@ export function registerBoundaryFinalizationControls({
           ? new GatewayServiceAuthorityError(new Error("native authority revoked"))
           : new Error("native verification failed after stop");
       const originalService = {
-        ...serviceFixture("/tmp/aurotrone-update"),
+        ...serviceFixture("/tmp/max-update"),
         serviceEnv: env,
       };
       const legacy =
@@ -387,7 +387,7 @@ export function registerBoundaryFinalizationControls({
         .mockImplementation(async (params) => {
           params.assertCurrent?.();
           if (scenario === "owned-selectors") {
-            expect(process.env.AUROTRONE_STATE_DIR).toBe(env.AUROTRONE_STATE_DIR);
+            expect(process.env.MAX_STATE_DIR).toBe(env.MAX_STATE_DIR);
           }
           if (params.phase === "prepare") {
             running = scenario === "legacy-no-stop";
@@ -457,8 +457,8 @@ export function registerBoundaryFinalizationControls({
           running = true;
         }
         if (scenario === "owned-selectors") {
-          vi.stubEnv("AUROTRONE_PROFILE", "other");
-          vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone-other"));
+          vi.stubEnv("MAX_PROFILE", "other");
+          vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max-other"));
         }
         inspect.mockClear();
         const finishing = finishSuccessfulPackageSwitch(
@@ -561,8 +561,8 @@ export function registerBoundaryFinalizationControls({
               legacy,
           ]);
           if (scenario === "owned-selectors") {
-            expect(process.env.AUROTRONE_PROFILE).toBe("other");
-            expect(process.env.AUROTRONE_STATE_DIR).toBe(path.join(home, ".aurotrone-other"));
+            expect(process.env.MAX_PROFILE).toBe("other");
+            expect(process.env.MAX_STATE_DIR).toBe(path.join(home, ".max-other"));
           }
         }
         expect(inspect.mock.calls.map(([params]) => params.phase)).toEqual(
@@ -585,7 +585,7 @@ export function registerBoundaryFinalizationControls({
         await fs.mkdir(path.join(home, "dist"));
         await fs.writeFile(
           path.join(home, "package.json"),
-          JSON.stringify({ name: "aurotrone", type: "module" }),
+          JSON.stringify({ name: "max", type: "module" }),
         );
         const launcherFingerprint: PackageLauncherFingerprint = {
           type: "file",

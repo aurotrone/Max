@@ -1,11 +1,11 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeNullableString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { ExecApprovalManager, ExecApprovalRecord } from "../exec-approval-manager.js";
 import {
@@ -53,7 +53,7 @@ export type ApprovalRecordLookupResult<TPayload> =
   | { ok: false; response: PendingApprovalLookupError };
 
 type ApprovalSessionAccessParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   sessionKey?: string | null;
   agentId?: string | null;
@@ -67,8 +67,8 @@ type ApprovalSessionAccessParams = {
 
 export function approvalReaderSessionPolicy(
   client: GatewayClient | null,
-  getCfg: () => AurotroneConfig,
-): { getCfg?: () => AurotroneConfig } {
+  getCfg: () => MaxConfig,
+): { getCfg?: () => MaxConfig } {
   return client?.authenticatedUserProfile || operatorSessionCap(client, getCfg()) === "invited"
     ? { getCfg }
     : {};
@@ -152,7 +152,7 @@ export function canAccessInvitedApprovalSession(params: ApprovalSessionAccessPar
 }
 
 export function prepareProjectedApprovalSessionAccess(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   projection?: SessionRowProjection;
 }): Parameters<typeof canAccessApprovalSession>[0]["prepared"] {
@@ -182,8 +182,8 @@ type ApprovalSessionSource = {
 
 export async function prepareApprovalSessionAccess(params: {
   client: GatewayClient | null;
-  cfg?: AurotroneConfig;
-  getCfg?: () => AurotroneConfig;
+  cfg?: MaxConfig;
+  getCfg?: () => MaxConfig;
   sources: readonly ApprovalSessionSource[];
 }) {
   const reads = new Map<string, SessionFactsRead<PreparedSessionMutationFacts>>();
@@ -274,7 +274,7 @@ export function bindApprovalReviewerDeviceIds<TPayload>(params: {
 export function isApprovalRecordVisibleToClient<TPayload>(params: {
   record: ExecApprovalRecord<TPayload>;
   client: GatewayClient | null;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   prepared?: Parameters<typeof canAccessApprovalSession>[0]["prepared"];
   sessionAccess?: Awaited<ReturnType<typeof prepareApprovalSessionAccess>>;
   resolving?: boolean;
@@ -339,9 +339,9 @@ export async function listVisiblePendingApprovalRequests<TPayload>(params: {
   manager: ExecApprovalManager<TPayload>;
   authority?: ApprovalRequestAuthority;
   client?: GatewayClient | null;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   approvalKind?: ChannelApprovalKind;
-  getCfg?: () => AurotroneConfig;
+  getCfg?: () => MaxConfig;
 }): Promise<
   Array<{
     approvalKind?: ChannelApprovalKind;
@@ -399,8 +399,8 @@ async function resolveApprovalRecordForState<TPayload>(
     authority?: ApprovalRequestAuthority;
     inputId: string;
     client?: GatewayClient | null;
-    cfg?: AurotroneConfig;
-    getCfg?: () => AurotroneConfig;
+    cfg?: MaxConfig;
+    getCfg?: () => MaxConfig;
     exposeAmbiguousPrefixError?: boolean;
     recordFilter?: (record: ExecApprovalRecord<TPayload>) => boolean | Promise<boolean>;
     resolving?: boolean;

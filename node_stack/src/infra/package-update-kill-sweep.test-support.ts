@@ -36,7 +36,7 @@ export async function runSwitch(
   layout: "linked" | "plain" | "swap" | "journal",
   options: { tools?: KillSweepTools; verification?: "fails"; env?: KillSweepChildEnv } = {},
 ) {
-  const packagePath = path.join(root, "prefix", "lib", "node_modules", "aurotrone");
+  const packagePath = path.join(root, "prefix", "lib", "node_modules", "max");
   let authority = "";
   if (layout === "journal") {
     fs.mkdirSync(packagePath, { recursive: true });
@@ -83,12 +83,12 @@ export async function runSwitch(
     events,
     root,
     prefix,
-    slot: path.join(globalRoot, "aurotrone"),
+    slot: path.join(globalRoot, "max"),
     globalRoot,
-    previous: path.join(prefix, "releases", "r1", "lib", "node_modules", "aurotrone"),
+    previous: path.join(prefix, "releases", "r1", "lib", "node_modules", "max"),
     candidate: fs.readFileSync(path.join(root, "candidate"), "utf8"),
     temporaryLinks: () =>
-      fs.readdirSync(globalRoot).filter((name) => name.startsWith(".aurotrone.release-link-")),
+      fs.readdirSync(globalRoot).filter((name) => name.startsWith(".max.release-link-")),
   };
 }
 

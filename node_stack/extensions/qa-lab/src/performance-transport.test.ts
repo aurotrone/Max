@@ -33,7 +33,7 @@ it(
     const tempRoot = path.join(root, "runtime");
     const candidateHome = path.join(root, "candidate");
     await Promise.all([outputDir, tempRoot, candidateHome].map((dir) => fs.mkdir(dir)));
-    const configPath = path.join(tempRoot, "aurotrone.json");
+    const configPath = path.join(tempRoot, "max.json");
     const stateDir = path.join(tempRoot, "state");
     await fs.mkdir(stateDir);
     await fs.mkdir(path.join(tempRoot, "workspace"));
@@ -58,7 +58,7 @@ it(
     expect(transport).toBeDefined();
     let stopped = false;
     cleanups.push(() => (stopped ? Promise.resolve() : transport!.stop()));
-    const cli = path.join(root, "aurotrone.mjs");
+    const cli = path.join(root, "max.mjs");
     await fs.writeFile(
       cli,
       `
@@ -66,18 +66,18 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 assert.equal(process.env.GH_TOKEN,undefined);
 assert.equal(process.env.AWS_SECRET_ACCESS_KEY,undefined);
-assert.equal(process.env.AUROTRONE_QA_SOURCE_DRIVER_TOKEN,undefined);
+assert.equal(process.env.MAX_QA_SOURCE_DRIVER_TOKEN,undefined);
 assert.equal(process.env.NODE_OPTIONS,undefined);
-assert.notEqual(process.env.AUROTRONE_CONFIG_PATH,${JSON.stringify(configPath)});
-const config=JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH,"utf8"));
-assert.equal(config.workspace,process.env.AUROTRONE_QA_TEMP_ROOT);
-assert.equal(fs.existsSync(process.env.AUROTRONE_QA_TEMP_ROOT+'/workspace/repo'),false);
+assert.notEqual(process.env.MAX_CONFIG_PATH,${JSON.stringify(configPath)});
+const config=JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH,"utf8"));
+assert.equal(config.workspace,process.env.MAX_QA_TEMP_ROOT);
+assert.equal(fs.existsSync(process.env.MAX_QA_TEMP_ROOT+'/workspace/repo'),false);
 let input=""; for await(const chunk of process.stdin) input+=chunk;
 config.fixture={input,pid:process.pid};
-fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH,JSON.stringify(config));
-fs.writeFileSync(process.env.AUROTRONE_STATE_DIR+"/auth-profiles.json",JSON.stringify({mock:input}));
+fs.writeFileSync(process.env.MAX_CONFIG_PATH,JSON.stringify(config));
+fs.writeFileSync(process.env.MAX_STATE_DIR+"/auth-profiles.json",JSON.stringify({mock:input}));
 await new Promise(resolve=>setTimeout(resolve,100));
-process.stdout.write(JSON.stringify({pid:process.pid,config:process.env.AUROTRONE_CONFIG_PATH,args:process.argv.slice(2)}));
+process.stdout.write(JSON.stringify({pid:process.pid,config:process.env.MAX_CONFIG_PATH,args:process.argv.slice(2)}));
 `,
     );
     const lifetime = new QaGatewayChildLifecycle();
@@ -98,12 +98,12 @@ process.stdout.write(JSON.stringify({pid:process.pid,config:process.env.AUROTRON
         ...process.env,
         GH_TOKEN: "do-not-forward",
         AWS_SECRET_ACCESS_KEY: "do-not-forward",
-        AUROTRONE_QA_SOURCE_DRIVER_TOKEN: "do-not-forward",
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_QA_TEMP_ROOT: tempRoot,
-        AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES: path.join(outputDir, "observations.jsonl"),
-        AUROTRONE_QA_PERFORMANCE_PROFILE_DIR: path.join(outputDir, "profiling"),
+        MAX_QA_SOURCE_DRIVER_TOKEN: "do-not-forward",
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_QA_TEMP_ROOT: tempRoot,
+        MAX_QA_PERFORMANCE_RUNTIME_SAMPLES: path.join(outputDir, "observations.jsonl"),
+        MAX_QA_PERFORMANCE_PROFILE_DIR: path.join(outputDir, "profiling"),
       },
     });
     const target = JSON.parse(result);
@@ -176,9 +176,9 @@ it(
       nodeExecPath,
       [
         "-e",
-        `require("node:fs").symlinkSync(${JSON.stringify(protectedFile)},process.env.AUROTRONE_QA_TEMP_ROOT+"/escape")`,
+        `require("node:fs").symlinkSync(${JSON.stringify(protectedFile)},process.env.MAX_QA_TEMP_ROOT+"/escape")`,
       ],
-      { AUROTRONE_QA_TEMP_ROOT: tempRoot },
+      { MAX_QA_TEMP_ROOT: tempRoot },
       root,
     );
     await expect(fs.lstat(path.join(tempRoot, "escape"))).rejects.toMatchObject({ code: "ENOENT" });
@@ -230,7 +230,7 @@ it(
       ],
       {
         cwd: root,
-        env: { AUROTRONE_QA_TEMP_ROOT: tempRoot },
+        env: { MAX_QA_TEMP_ROOT: tempRoot },
         detached: true,
         stdio: ["pipe", "pipe", "pipe"],
       },
@@ -293,7 +293,7 @@ it("keeps the compile cache candidate-local and exports final artifacts without 
   await transport!.run(
     nodeExecPath,
     ["-e", "require('node:fs').writeFileSync(process.argv[1],'final evidence')", artifact],
-    { AUROTRONE_QA_TEMP_ROOT: tempRoot },
+    { MAX_QA_TEMP_ROOT: tempRoot },
     root,
   );
   await expect(fs.stat(cache)).rejects.toMatchObject({ code: "ENOENT" });
@@ -354,7 +354,7 @@ if (${JSON.stringify(malformed)} && request.op === "snapshot" && !request.profil
         "const fs=require('node:fs'); const bytes=Buffer.alloc(32*1024); for(let i=0;i<bytes.length;i++) bytes[i]=i%256; fs.writeFileSync(process.argv[1],bytes); fs.writeFileSync(process.argv[1]+'.second','end')",
         artifact,
       ],
-      { AUROTRONE_QA_TEMP_ROOT: tempRoot },
+      { MAX_QA_TEMP_ROOT: tempRoot },
       root,
     );
     if (malformed) {

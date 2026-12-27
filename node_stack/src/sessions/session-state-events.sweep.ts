@@ -3,9 +3,9 @@ import { preparePhysicalSessionStorePath } from "../config/sessions/session-stor
 import { prepareSystemEventStorePath } from "../infra/system-event-ownership.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { runSessionWatchOperation } from "./session-state-events.operation.js";
 import { pruneSessionStateEvents } from "./session-state-events.prune.js";
 import type { SessionStateSweepAddress } from "./session-state-events.types.js";
@@ -14,12 +14,12 @@ import { enqueueSessionStateNotice } from "./session-state-notices.js";
 const log = createSubsystemLogger("sessions/state-events");
 
 export async function sweepSessionStateWatchNotices(
-  options: AurotroneStateDatabaseOptions & { now?: number } = {},
+  options: MaxStateDatabaseOptions & { now?: number } = {},
 ): Promise<void> {
   try {
-    const context = captureAurotroneStateWorkerContext(options);
+    const context = captureMaxStateWorkerContext(options);
     const now = options.now ?? Date.now();
-    const result = await executeExistingAurotroneStateRead(
+    const result = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env: context.initializationEnvironment },
       { type: "sessionState.pendingNotices", input: undefined },
       { context },

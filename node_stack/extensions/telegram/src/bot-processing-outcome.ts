@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type TelegramMessageProcessingResult =
   | { kind: "completed" }

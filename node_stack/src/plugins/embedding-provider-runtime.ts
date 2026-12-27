@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolvePluginCapabilityProvider,
   resolvePluginCapabilityProviders,
@@ -10,7 +10,7 @@ import {
   type EmbeddingProviderAdapter,
 } from "./embedding-providers.js";
 
-export function listEmbeddingProviders(cfg?: AurotroneConfig): EmbeddingProviderAdapter[] {
+export function listEmbeddingProviders(cfg?: MaxConfig): EmbeddingProviderAdapter[] {
   const merged = new Map(
     listRegisteredEmbeddingProviders().map(({ adapter }) => [adapter.id, adapter]),
   );
@@ -28,7 +28,7 @@ export function listEmbeddingProviders(cfg?: AurotroneConfig): EmbeddingProvider
 
 export function getEmbeddingProvider(
   id: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): EmbeddingProviderAdapter | undefined {
   const lookupIds = [id];
   const configuredProviderId = resolveConfiguredGenericEmbeddingProviderId(id, cfg);

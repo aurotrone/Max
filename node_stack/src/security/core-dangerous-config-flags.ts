@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-export function collectCoreInsecureOrDangerousFlags(cfg: AurotroneConfig): string[] {
+export function collectCoreInsecureOrDangerousFlags(cfg: MaxConfig): string[] {
   const enabledFlags: string[] = [];
   if (cfg.gateway?.controlUi?.dangerouslyAllowHostHeaderOriginFallback === true) {
     enabledFlags.push("gateway.controlUi.dangerouslyAllowHostHeaderOriginFallback=true");

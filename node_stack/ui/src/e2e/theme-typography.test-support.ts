@@ -6,7 +6,7 @@ import {
 import { configResponse } from "./appearance-prefs.test-support.ts";
 import type { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-export const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+export const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 export function themeConfigResponse(theme: string, mode: "dark" | "light") {
   const hash = `theme-typography-${theme}-${mode}`;
@@ -35,7 +35,7 @@ export function createThemedChatOpener(suite: ReturnType<typeof createControlUiE
         }
         sessionStorage.setItem("typography-seeded", "1");
         localStorage.setItem(
-          `aurotrone.control.settings.v1:${gatewayUrl}`,
+          `max.control.settings.v1:${gatewayUrl}`,
           JSON.stringify({ gatewayUrl, theme: initialTheme, themeMode: initialMode }),
         );
       },

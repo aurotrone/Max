@@ -18,7 +18,7 @@ Dispatch a session to a worker, synchronize its workspace, and move, stop, or re
 
 Budget several minutes for the first cloud dispatch. Later dispatches can reuse the image, project seed, and runtime installs. Gateway workspace preflight has a ten-minute budget, and Stop can cancel it before a worker is allocated.
 
-After dispatch, talk to the session as usual. Aurotrone turns route to the worker process; Codex native operations run on the authorized cloud node, paired device, or supported SSH-backed provider.
+After dispatch, talk to the session as usual. Max turns route to the worker process; Codex native operations run on the authorized cloud node, paired device, or supported SSH-backed provider.
 
 In the Control UI, your prompt appears immediately and is durably queued until the placement is active. Provisioning progress appears beneath it. You can keep typing, or use **Stop** to cancel the queued turn. If setup fails, the turn reports the setup error and **Retry** starts a fresh attempt.
 
@@ -46,7 +46,7 @@ On startup, local workspace recovery settles before the Gateway reports ready. P
 
 ## Synchronize workspace files
 
-For a Gateway-source worktree, Aurotrone sends a fresh eligible inventory at dispatch. Files created on the Gateway afterward stay local until you stage them with `git add`; the next worker turn then includes them, preserves independent worker edits, and retains conflicting worker bytes for inspection. Unstaged new inputs require a fresh dispatch. Completed turns also reconcile workspace changes.
+For a Gateway-source worktree, Max sends a fresh eligible inventory at dispatch. Files created on the Gateway afterward stay local until you stage them with `git add`; the next worker turn then includes them, preserves independent worker edits, and retains conflicting worker bytes for inspection. Unstaged new inputs require a fresh dispatch. Completed turns also reconcile workspace changes.
 
 Each dispatch selects ignored files from the session worktree's current `.gitignore` and `.worktreeinclude`, including changes a worker made and synced back.
 
@@ -57,8 +57,8 @@ Keep secrets such as `.env` outside the session worktree. Ignore rules alone do 
 Captures from a Git-backed worker follow Git's standard ignore rules (`.gitignore`, `.git/info/exclude`, and global excludes):
 
 - **Captured:** tracked files, staged inputs, `.worktreeinclude` inputs, previously captured paths, and ordinary `.artifacts/` reports and screenshots referenced by saved messages.
-- **Left on the worker:** other ignored files, including new `dist/` and `.cache/aurotrone-bun/` outputs.
-- **Always excluded at the checkout root:** `.cache/vitest/`, `.cache/aurotrone/bun/`, `.cache/ms-playwright/`, `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`, `.artifacts/vitest-workers/`, and `.artifacts/dist-artifacts.lock/`.
+- **Left on the worker:** other ignored files, including new `dist/` and `.cache/max-bun/` outputs.
+- **Always excluded at the checkout root:** `.cache/vitest/`, `.cache/max/bun/`, `.cache/ms-playwright/`, `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`, `.artifacts/vitest-workers/`, and `.artifacts/dist-artifacts.lock/`.
 
 Plain workspaces use filesystem capture. Local managed sandboxes keep more authored files; see [workspace access](/gateway/sandboxing/workspace-access). Workspace manifests, compressed or decoded, are limited to 64 MiB.
 
@@ -76,7 +76,7 @@ Each turn receives private, read-only copies of its selected skills. They are ex
 
 Chat final events and `agent.wait` completion mean the reply is done. Workspace reconciliation continues in the background, and the next turn waits for it. Follow the session placement state to see when the workspace settles.
 
-Before applying a result, the Gateway stages it as a Git ref under `refs/aurotrone/worker-results/`, so the changes are recoverable if the Gateway stops during the apply. Results retain regular files, executable bits, symlinks, additions, changes, and deletions. Empty directories and other directory modes are not retained.
+Before applying a result, the Gateway stages it as a Git ref under `refs/max/worker-results/`, so the changes are recoverable if the Gateway stops during the apply. Results retain regular files, executable bits, symlinks, additions, changes, and deletions. Empty directories and other directory modes are not retained.
 
 - **Gateway-source sessions** apply changes to their managed worktree for normal review and commit.
 - **Repository-only sessions** keep changes on the node and in an accepted checkpoint on the Gateway.
@@ -85,7 +85,7 @@ If the final check fails after files were applied, retry can finish acceptance w
 
 ### Quiescence and platform compatibility
 
-Aurotrone pauses workspace activity while it verifies files. Process checks retry within a 30-second budget, and recovery within 127 seconds. If recovery runs out of time, check host load and `ps` availability, then retry workspace recovery.
+Max pauses workspace activity while it verifies files. Process checks retry within a 30-second budget, and recovery within 127 seconds. If recovery runs out of time, check host load and `ps` availability, then retry workspace recovery.
 
 Update the node host as well as the Gateway: refreshing only the portable worker bundle does not update the native helper. Capability selection is automatic, and older peers keep the script route during staggered updates.
 
@@ -137,7 +137,7 @@ Profiles may also offer operating systems and machine classes. Choosing a differ
 A move interrupts any active turn, reconciles the source workspace, destroys the old environment, and then activates the destination. An interrupted turn is never replayed: partial output may disappear, and you send the turn again after the move. The Control UI shows **Moving to…** or the recovery error, including after a reconnect.
 
 - **Gateway restarts before the destination is active:** recovery cleans up the source, marks the placement failed, and does not provision the destination. Choose **Move session…** again.
-- **Source device disconnects during a move:** reconnect the original device, update Aurotrone on it if needed, then choose **Retry move**. The placement stays `draining` until the workspace is saved. A failed move does not confirm that the cloud machine was released.
+- **Source device disconnects during a move:** reconnect the original device, update Max on it if needed, then choose **Retry move**. The placement stays `draining` until the workspace is saved. A failed move does not confirm that the cloud machine was released.
 
 ### Continue without an offline device
 
@@ -161,7 +161,7 @@ Stop a running turn first with **Stop** on **Chat** or `/stop`. Then choose **St
 
 Stop and idle suspension keep the final-save obligation across Gateway restarts and updates. Failed capture or installation retains the machine for another attempt, and an offline worker waits for reconnection. If the machine is gone, only the last accepted workspace survives and the session records the failure.
 
-If a disposable cloud worker disconnects during Stop, Aurotrone waits up to 45 seconds for its node to reconnect, or less if the provider reports the lease gone. It then retires the lease. The conversation, saved workspace, and staged results remain; send another message to continue from the last saved workspace. Paired devices and retained disks keep their own recovery requirements.
+If a disposable cloud worker disconnects during Stop, Max waits up to 45 seconds for its node to reconnect, or less if the provider reports the lease gone. It then retires the lease. The conversation, saved workspace, and staged results remain; send another message to continue from the last saved workspace. Paired devices and retained disks keep their own recovery requirements.
 
 Chat **Stop** also cancels a replacement worker that is still being prepared.
 
@@ -186,7 +186,7 @@ If unsynced work on an offline device blocks a single-session Delete or Archive,
 The write-scoped session RPC is:
 
 ```bash
-aurotrone gateway call sessions.reclaim \
+max gateway call sessions.reclaim \
   --timeout 600000 \
   --params '{"key":"agent:main:big-refactor"}'
 ```
@@ -207,18 +207,18 @@ Forced teardown marks the placement failed and abandons any unreconciled remote 
 
 If provider teardown fails or times out, the request reports the bounded, redacted provider cause, even if recovery later finishes cleanup. The placement keeps the original failure and the latest cleanup cause. Check the current placement before retrying Stop.
 
-An ended or unusable lease, a missing local claim, or a "not found" warning is not proof that the machine was deleted. Aurotrone stops renewing the lease and requests explicit teardown, which stays retryable until the provider confirms it.
+An ended or unusable lease, a missing local claim, or a "not found" warning is not proof that the machine was deleted. Max stops renewing the lease and requests explicit teardown, which stays retryable until the provider confirms it.
 
 On a dedicated cloud machine, each desktop cleanup phase gets up to one minute, then logs a warning and continues teardown. If the machine remains running, check the provider's lease status and retry Stop. Shared or unknown hosts require confirmation that their specific worker stopped.
 
-Before each fresh worker or remote-exec turn, Aurotrone checks the attached provider lease. If the provider is unavailable, the turn is rejected and the worker is kept; retry after connectivity returns.
+Before each fresh worker or remote-exec turn, Max checks the attached provider lease. If the provider is unavailable, the turn is rejected and the worker is kept; retry after connectivity returns.
 
 ## Move through the API
 
 Read the active placement's `generation`, `environmentId`, and `activeOwnerEpoch` from `sessions.describe`, then pass those exact values to `sessions.move`:
 
 ```bash
-aurotrone gateway call sessions.move \
+max gateway call sessions.move \
   --timeout 1500000 \
   --params '{"key":"agent:main:big-refactor","expected":{"generation":5,"environmentId":"worker:source","ownerEpoch":2},"target":{"kind":"gateway"}}'
 ```
@@ -260,7 +260,7 @@ Workspace results have these limits:
 
 These are separate from the 4 GiB dispatch inventory and the attachment limits. Results are compared with the last synchronized workspace, not the worker's current Git `HEAD`, so a rebase can return many changes even when `git status` is clean. For a result over the changed-path limit, exclude generated output or split the work. Add unwanted output to `.gitignore`, and remove files already tracked by Git from the index. Oversized saved results are recorded as rejected instead of being retried, and their files remain available for inspection.
 
-For a rejected local sandbox checkpoint, move disposable output to checkout-root `.aurotrone/tmp/` or remove it, then checkpoint again. If rejection happened while importing canonical changes into the sandbox, correct the canonical workspace and retry workspace preparation.
+For a rejected local sandbox checkpoint, move disposable output to checkout-root `.max/tmp/` or remove it, then checkpoint again. If rejection happened while importing canonical changes into the sandbox, correct the canonical workspace and retry workspace preparation.
 
 ## What survives a dead machine
 
@@ -275,7 +275,7 @@ A moved or deleted remote branch does not change the pinned commit, but losing a
 
 If the node disconnects while a tool is running, that call fails and the turn continues on the Gateway. The command is not run again, and later tool calls on the device fail until it reconnects. If the node is offline when a turn starts, the turn stops with "The device runner is offline"; send another message once it reconnects.
 
-Deletion proceeds only after safe reclaim succeeds; a failed reclaim retains the session and reports an error. For a Gateway-source session, deletion snapshots the managed worktree under `refs/aurotrone/snapshots/` first. For a repository-only session, it deletes the retained checkpoints.
+Deletion proceeds only after safe reclaim succeeds; a failed reclaim retains the session and reports an error. For a Gateway-source session, deletion snapshots the managed worktree under `refs/max/snapshots/` first. For a repository-only session, it deletes the retained checkpoints.
 
 Repository checkpoint history stays until session deletion; the managed-worktree seven-day idle cleanup and thirty-day snapshot expiry do not apply. Back up the [state database and repository artifacts](/reference/database-schemas#cloud-repository-workspaces) together.
 

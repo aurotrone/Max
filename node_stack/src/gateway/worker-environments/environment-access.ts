@@ -1,7 +1,7 @@
 import type { WorkerEnvironmentStartStatus } from "../../../packages/gateway-protocol/src/schema/environments.js";
 import type { GitHubCredentialReader } from "../../agents/github-credential-reader.js";
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { withTimeout } from "../../infra/fs-safe.js";
@@ -118,7 +118,7 @@ export function createWorkerEnvironmentTransportLifecycle(options: {
 type WorkerEnvironmentAccessOptions = {
   readStartStatus: (record: WorkerEnvironmentRecord) => WorkerEnvironmentStartStatus | undefined;
   store: WorkerEnvironmentStore;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   projectNamespace?: string;
   prepareCurrentBundle: () => Promise<ExpectedWorkerBuild>;
   bindPreparedWorkspace?: WorkerProviderLifecycleInputOptions["bindPreparedWorkspace"];
@@ -153,7 +153,7 @@ export function createWorkerEnvironmentAccess(options: WorkerEnvironmentAccessOp
     if (options.getConfig().cloudWorkers?.desktop !== true) {
       throw serviceError(
         "invalid_state",
-        `worker desktop ${operation} is disabled; enable the Desktop lab under Settings -> Labs in the Aurotrone app (config: cloudWorkers.desktop)`,
+        `worker desktop ${operation} is disabled; enable the Desktop lab under Settings -> Labs in the Max app (config: cloudWorkers.desktop)`,
       );
     }
     if (policy.signal.aborted) {
@@ -444,7 +444,7 @@ export function createWorkerEnvironmentAccess(options: WorkerEnvironmentAccessOp
             sessionId,
             expectedBuild: {
               bundleHash: currentBundle.bundleHash,
-              aurotroneVersion: currentBundle.aurotroneVersion,
+              maxVersion: currentBundle.maxVersion,
               protocolFeatures: [...currentBundle.protocolFeatures],
             },
             authorize: request.authorize,

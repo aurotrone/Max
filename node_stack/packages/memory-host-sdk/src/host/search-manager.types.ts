@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "./aurotrone-runtime-config.js";
+import type { MaxConfig } from "./max-runtime-config.js";
 import type { MemorySearchDeadlineControlOptions } from "./search-deadline-control.js";
 import type {
   MemoryEmbeddingProbeResult,
@@ -12,7 +12,7 @@ import type {
 
 export type MemoryCliSearchParams = {
   manager: MemorySearchManager;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   query: string;
   maxResults?: number;

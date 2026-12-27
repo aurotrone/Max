@@ -28,7 +28,7 @@ function buildCreationPatch(opts: PatchInput) {
     cfg: {},
     sessionAgentId: "main",
     canonicalSessionKey: "agent:main:incident-42",
-    storePath: "/tmp/aurotrone-explicit-session-name-test.json",
+    storePath: "/tmp/max-explicit-session-name-test.json",
     normalizedSpawned: {},
     requestDeliveryHint: undefined,
     expectedExistingSessionId: opts.freshEntry?.sessionId,

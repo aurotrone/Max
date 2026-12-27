@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import * as candidateState from "../../infra/update-candidate-state.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../../state/aurotrone-database-preflight.js";
+import type { MaxDatabaseSchemaPreflight } from "../../state/max-database-preflight.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -40,7 +40,7 @@ async function execute(params = executionParams("package")) {
   return executeMutableUpdate(await bindExecutionGuards(params));
 }
 
-function schemaRefusal(supportedVersion: number): AurotroneDatabaseSchemaPreflight {
+function schemaRefusal(supportedVersion: number): MaxDatabaseSchemaPreflight {
   return {
     incompatible: [
       {
@@ -74,8 +74,8 @@ function serviceState(
 async function runParams(root: string, kind: "package" | "git", state = root) {
   const control = path.join(root, "leases");
   await fs.mkdir(control);
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
-  const env = { AUROTRONE_STATE_DIR: state };
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
+  const env = { MAX_STATE_DIR: state };
   const params = { ...executionParams(kind), root };
   const run: NonNullable<UpdateCommandOptions["run"]> = {
     runId: createUpdateRun({ trigger: "cli" }, { env }).runId,
@@ -176,11 +176,11 @@ describe("mutable update execution", () => {
   it("admits FreeBSD packages with a service advisory and no restart", async () =>
     withEnvAsync(
       {
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
       },
       async () => {
         mockProcessPlatform("freebsd");
@@ -205,7 +205,7 @@ describe("mutable update execution", () => {
           serviceMutationSkipMessage: expect.stringContaining("rc.d or foreground process owner"),
         });
         expect(execution?.preManagedServiceStop?.serviceMutationSkipMessage).toContain(
-          "aurotrone gateway stop",
+          "max gateway stop",
         );
         expect(mocks.serviceStopped).toBe(false);
         expect(mocks.runPackageUpdate).toHaveBeenCalled();
@@ -213,9 +213,9 @@ describe("mutable update execution", () => {
     ));
 
   it("retains registry schema admission when staged metadata is missing", async () => {
-    await withTestDir({ prefix: "aurotrone-staged-schema-retention-" }, async (stage) => {
+    await withTestDir({ prefix: "max-staged-schema-retention-" }, async (stage) => {
       await writeFixtureJson(path.join(stage, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.2",
       });
       mocks.checkTargetSchemas.mockImplementation(async (versions) =>
@@ -226,7 +226,7 @@ describe("mutable update execution", () => {
       const execution = await execute({
         ...executionParams("package"),
         tag: "2026.9.2",
-        packageInstallSpec: "aurotrone@2026.9.2",
+        packageInstallSpec: "max@2026.9.2",
         packageTargetVersion: "2026.9.2",
       });
 
@@ -250,8 +250,8 @@ describe("mutable update execution", () => {
     "admits activation only when Doctor can migrate (migrating=$migrating, live owner=$owner, retained=$retained, owned service=$owned)",
     async ({ migrating, owner, retained, owned }) => {
       await withTestDir({ prefix: "migration-owner-" }, async (state) => {
-        vi.stubEnv("AUROTRONE_STATE_DIR", state);
-        const external = path.join(state, "..", "archive-data", "aurotrone-agent.sqlite");
+        vi.stubEnv("MAX_STATE_DIR", state);
+        const external = path.join(state, "..", "archive-data", "max-agent.sqlite");
         const read = vi
           .spyOn(candidateState, "readUpdateStateSchemaVersions")
           .mockImplementation(async ({ onInventory }) => {
@@ -260,7 +260,7 @@ describe("mutable update execution", () => {
             );
             return [
               {
-                path: path.join(state, "state", "aurotrone.sqlite"),
+                path: path.join(state, "state", "max.sqlite"),
                 userVersion: 15,
                 ...(retained ? { retainedAgentPaths: [external] } : {}),
               },
@@ -318,15 +318,15 @@ describe("mutable update execution", () => {
     "refuses before the Gateway stops while a node service keeps the state open (node=$node, node state=$nodeState)",
     async ({ node, nodeState }) => {
       await withTestDir({ prefix: "update-node-" }, async (state) => {
-        vi.stubEnv("AUROTRONE_STATE_DIR", state);
+        vi.stubEnv("MAX_STATE_DIR", state);
         const alias = path.join(path.dirname(state), `${path.basename(state)}-alias`);
         await fs.symlink(state, alias);
         const nodeStateDir = { same: state, alias, other: path.join(state, "other") };
         mocks.nodeServiceCommand.mockResolvedValue({
-          programArguments: ["node", "aurotrone.mjs", "node", "run"],
+          programArguments: ["node", "max.mjs", "node", "run"],
           environment: {
-            AUROTRONE_SERVICE_KIND: "node",
-            ...(nodeState === "default" ? {} : { AUROTRONE_STATE_DIR: nodeStateDir[nodeState] }),
+            MAX_SERVICE_KIND: "node",
+            ...(nodeState === "default" ? {} : { MAX_STATE_DIR: nodeStateDir[nodeState] }),
           },
         });
         mocks.nodeServiceRuntime.mockResolvedValue({ status: node, pid: 5151 });
@@ -360,7 +360,7 @@ describe("mutable update execution", () => {
         await writeFixtureJson(path.join(installPath, "package.json"), {
           name: "@example/demo",
           version: "1.0.0",
-          aurotrone: incompatible
+          max: incompatible
             ? { install: { minHostVersion: ">=1.0.2" } }
             : { compat: { pluginApi: ">=1.0.0" } },
         });
@@ -506,7 +506,7 @@ describe("mutable update execution", () => {
         const refused = scenario === "postgres-held";
         const params = await runParams(root, kind);
         const { env } = params.opts.run;
-        await writeFixtureJson(path.join(root, "aurotrone.json"), {
+        await writeFixtureJson(path.join(root, "max.json"), {
           database: {
             engine: scenario === "sqlite-held" ? "sqlite" : "postgres",
             postgres: { connection: "postgresql://synthetic.invalid/update-capture" },
@@ -573,7 +573,7 @@ describe("mutable update execution", () => {
       withTestDir({ prefix: "postgres-capture-early-" }, async (root) => {
         const params = { ...(await runParams(root, kind)), shouldRestart: verdict === "absent" };
         const { env } = params.opts.run;
-        await writeFixtureJson(path.join(root, "aurotrone.json"), {
+        await writeFixtureJson(path.join(root, "max.json"), {
           database: {
             engine: "postgres",
             postgres: { connection: "postgresql://synthetic.invalid/update-capture" },
@@ -639,7 +639,7 @@ describe("mutable update execution", () => {
         const params = await runParams(root, "package");
         mocks.nativeSupport.mockResolvedValue(true);
         const { env } = params.opts.run;
-        await writeFixtureJson(path.join(root, "aurotrone.json"), {
+        await writeFixtureJson(path.join(root, "max.json"), {
           database: {
             engine: "postgres",
             postgres: { connection: "postgresql://synthetic.invalid/update-capture" },

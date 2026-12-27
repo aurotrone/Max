@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readSessionKeyBySessionIdInDatabase } from "./session-accessor.sqlite-entry-read.js";
 import {
   readExactSessionEntryRow,
@@ -13,7 +13,7 @@ import {
 } from "./session-prior-workspace-boundary.js";
 
 export function preparePriorWorkspaceRewriteInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: { sessionId: string; sessionKey?: string },
 ) {
   const actor = readSessionActorTransactionState(database, scope);

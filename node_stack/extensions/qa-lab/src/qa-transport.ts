@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { formatErrorMessage, toStringifiedError } from "max/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import type {
   QaBusEditMessageInput,
   QaBusEvent,
@@ -11,8 +11,8 @@ import type {
   QaBusSearchMessagesInput,
   QaBusStateSnapshot,
   QaBusWaitForInput,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+} from "max/plugin-sdk/qa-channel-protocol";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import { QaSuiteInfraError } from "./errors.js";
 import { extractQaFailureReplyText } from "./reply-failure.js";
 

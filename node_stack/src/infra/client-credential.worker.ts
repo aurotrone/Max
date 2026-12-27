@@ -1,8 +1,8 @@
 import type { MessagePort } from "node:worker_threads";
 import {
-  encodeAurotroneStateWorkerError,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import { ClientCredentialMigrationRequiredError } from "./client-credential-readiness.js";
 import {
   isClientCredentialBusyError,
@@ -32,7 +32,7 @@ export type ClientCredentialWorkerInput = {
 };
 export type ClientCredentialWorkerResult =
   | { kind: "result"; result: ClientCredentialResult | ClientCredentialPreparation }
-  | { kind: "error"; error: AurotroneStateWorkerErrorPayload }
+  | { kind: "error"; error: MaxStateWorkerErrorPayload }
   | { kind: "busy" };
 
 serveWorkerTasks<ClientCredentialWorkerResult, ClientCredentialWorkerInput>(
@@ -42,7 +42,7 @@ serveWorkerTasks<ClientCredentialWorkerResult, ClientCredentialWorkerInput>(
         return withSqliteWorkerOperationAdmission({ port: input.admission }, () => {
           control.throwIfCancelled();
           requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-          const env = { AUROTRONE_STATE_DIR: input.root };
+          const env = { MAX_STATE_DIR: input.root };
           const beforeCommit = () => {
             control.throwIfCancelled();
             requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });
@@ -73,7 +73,7 @@ serveWorkerTasks<ClientCredentialWorkerResult, ClientCredentialWorkerInput>(
         if (isClientCredentialBusyError(error)) {
           return { kind: "busy" };
         }
-        const encoded = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
+        const encoded = encodeMaxStateWorkerError(error, { includeOrdinary: true });
         if (encoded) {
           return { kind: "error", error: encoded };
         }

@@ -20,7 +20,7 @@ import type { PluginCohortRecoveryPair } from "../../infra/update-plugin-cohort-
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import * as processRunner from "../../process/exec.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import type { UpdateConfigSnapshot } from "./update-command-config-snapshot.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
 import { inspectManagedGatewayServiceBeforeUpdate } from "./update-command-service-plan.js";
@@ -75,7 +75,7 @@ let candidateRoot: string;
 let previousRoot: string;
 let serviceStateDir: string;
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   dirs.cleanup();
@@ -112,7 +112,7 @@ function stoppedService(
     inspected: true,
     runtimeInspected: true,
     running: true,
-    serviceEnv: { AUROTRONE_STATE_DIR: serviceStateDir },
+    serviceEnv: { MAX_STATE_DIR: serviceStateDir },
     ...overrides,
   };
 }
@@ -141,14 +141,14 @@ function runRollback(input: Pick<RollbackInput, "configSnapshot"> & Partial<Roll
 beforeEach(async () => {
   vi.resetAllMocks();
   const serviceHome = fs.realpathSync(dirs.make("rollback-service-home-"));
-  serviceStateDir = path.join(serviceHome, ".aurotrone");
+  serviceStateDir = path.join(serviceHome, ".max");
   fs.mkdirSync(serviceStateDir);
   vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: serviceHome });
   vi.stubEnv("HOME", serviceHome);
   vi.stubEnv("USERPROFILE", serviceHome);
-  vi.stubEnv("AUROTRONE_HOME", undefined);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-  vi.stubEnv("AUROTRONE_PROFILE", undefined);
+  vi.stubEnv("MAX_HOME", undefined);
+  vi.stubEnv("MAX_CONFIG_PATH", undefined);
+  vi.stubEnv("MAX_PROFILE", undefined);
   previousRoot = fs.realpathSync(dirs.make("rollback-previous-runtime-"));
   candidateRoot = fs.realpathSync(dirs.make("rollback-candidate-runtime-"));
   for (const [root, version] of [
@@ -157,7 +157,7 @@ beforeEach(async () => {
   ] as const) {
     fs.writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", type: "module", version }),
+      JSON.stringify({ name: "max", type: "module", version }),
     );
     fs.mkdirSync(path.join(root, "dist"));
     fs.writeFileSync(path.join(root, "dist", "index.js"), "export {};\n");
@@ -196,7 +196,7 @@ registerRollbackReportTests(() => ({ candidateRoot, previousRoot, stateDir: serv
 it.each([false, true])(
   "records refused project rollback without an additional stop (during stop=%s)",
   async (duringStop) => {
-    const env = { AUROTRONE_STATE_DIR: serviceStateDir };
+    const env = { MAX_STATE_DIR: serviceStateDir };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
     const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, env);
     const rollback = vi.fn(async () => ({
@@ -251,7 +251,7 @@ it.each([false, true])(
 );
 it("retains Windows suspension through unhealthy rollback after activation", async () => {
   const stateDir = serviceStateDir;
-  const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_WINDOWS_TASK_NAME: "rollback-fixture" };
+  const env = { MAX_STATE_DIR: stateDir, MAX_WINDOWS_TASK_NAME: "rollback-fixture" };
   const { configSnapshot, schemaVersions } = await readRollbackFixtureState(stateDir, env);
   let enabled = true;
   const actions: string[] = [];
@@ -372,18 +372,18 @@ it.for([
       context.skip();
     }
     const stateDir = serviceStateDir;
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const configDir = change === "readonly-config" ? dirs.make("rollback-config-") : stateDir;
     const { configPath, includePath, includeTarget, authored, originalRaw } =
       writeDoctorRollbackConfig(configDir, change);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const configSnapshot = await createConfigIO({
       env: process.env,
       pluginValidation: "skip",
     }).readConfigFileSnapshot();
     let activationConfig: UpdateConfigSnapshot | undefined;
-    const shared = path.join(stateDir, "state/aurotrone.sqlite");
-    const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+    const shared = path.join(stateDir, "state/max.sqlite");
+    const agent = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
     if (change !== "new-shared-deferred") {
       setVersion(shared, 7);
     }
@@ -438,7 +438,7 @@ it.for([
         vi.spyOn(processRunner, "runCommandWithTimeout").mockImplementationOnce(
           async (_argv, options) => {
             assert(typeof options === "object");
-            const resultPath = options.env?.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
+            const resultPath = options.env?.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
             assert(resultPath);
             await writeDoctorReceipt(resultPath);
             throw settledFailure;
@@ -446,11 +446,11 @@ it.for([
         );
       } else {
         vi.spyOn(updateShared, "runUpdateStep").mockImplementationOnce(async (step) => {
-          const resultPath = step.env?.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
+          const resultPath = step.env?.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
           assert(resultPath);
           const doctorError = await writeDoctorReceipt(resultPath);
           return {
-            name: "aurotrone doctor",
+            name: "max doctor",
             command: "doctor",
             cwd: candidateRoot,
             durationMs: 1,
@@ -704,8 +704,8 @@ it.for([
 
 it("excludes a competing config writer across package rollback and config restoration", async () => {
   const stateDir = serviceStateDir;
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const env = { MAX_STATE_DIR: stateDir };
+  const configPath = path.join(stateDir, "max.json");
   const original = '{"gateway":{"mode":"local","port":19101}}\n';
   const candidate = '{"gateway":{"mode":"local","port":19102}}\n';
   fs.writeFileSync(configPath, original);
@@ -807,9 +807,9 @@ it.for([
   ...(process.platform === "win32" || process.getuid?.() === 0 ? [] : ["schema-read-denied"]),
   "no-baseline",
 ] as const)("refuses rollback after %s without marking data at risk", async (failure) => {
-  const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-  const agent = path.join(serviceStateDir, "agents/main/agent/aurotrone-agent.sqlite");
-  setVersion(path.join(serviceStateDir, "state/aurotrone.sqlite"), 7);
+  const env = { MAX_STATE_DIR: serviceStateDir };
+  const agent = path.join(serviceStateDir, "agents/main/agent/max-agent.sqlite");
+  setVersion(path.join(serviceStateDir, "state/max.sqlite"), 7);
   setVersion(agent, 3);
   const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, env);
   if (failure === "schema-read-denied") {
@@ -847,17 +847,17 @@ it.for([
 });
 
 it("keeps the risk when configuration cannot be restored after the package was", async () => {
-  const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-  setVersion(path.join(serviceStateDir, "state/aurotrone.sqlite"), 7);
+  const env = { MAX_STATE_DIR: serviceStateDir };
+  setVersion(path.join(serviceStateDir, "state/max.sqlite"), 7);
   const configDir = dirs.make("rollback-config-restore-");
-  const configPath = path.join(configDir, "aurotrone.json");
+  const configPath = path.join(configDir, "max.json");
   const original = '{"gateway":{"mode":"local","port":19101}}\n';
   const candidate = '{"gateway":{"mode":"local","port":19102}}\n';
   fs.writeFileSync(configPath, original);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, {
     ...env,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_CONFIG_PATH: configPath,
   });
   fs.writeFileSync(configPath, candidate);
   const rollback = vi.fn(async () => {
@@ -897,8 +897,8 @@ it
   .each(["databases", "plugin cohort"] as const)(
   "keeps the risk when the recheck after a %s restore cannot be read",
   async (restored) => {
-    const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-    const agent = path.join(serviceStateDir, "agents/main/agent/aurotrone-agent.sqlite");
+    const env = { MAX_STATE_DIR: serviceStateDir };
+    const agent = path.join(serviceStateDir, "agents/main/agent/max-agent.sqlite");
     const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
     setVersion(agent, 3);
     const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, env);

@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { resolveNonNegativeIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveNonNegativeIntegerOption } from "max/plugin-sdk/number-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   asNullableRecord,
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 type ChatGptImportRunEntry = {
   path: string;
@@ -68,7 +68,7 @@ export const MEMORY_WIKI_IMPORT_RUN_STATE_MAX_ENTRIES = 20_000;
 let configuredImportRunStore: MemoryWikiImportRunStateStore | undefined;
 
 export function resolveMemoryWikiImportRunsDir(vaultRoot: string): string {
-  return path.join(vaultRoot, ".aurotrone-wiki", "import-runs");
+  return path.join(vaultRoot, ".max-wiki", "import-runs");
 }
 
 function resolveVaultRootKey(vaultRoot: string): string {

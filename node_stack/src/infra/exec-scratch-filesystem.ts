@@ -1,8 +1,8 @@
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { root as openRoot } from "@aurotrone/fs-safe/root";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { root as openRoot } from "@max/fs-safe/root";
 import { hasErrnoCode } from "./errno.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 
 export async function prepareExecScratchDirectory(
   workspaceDir: string,
@@ -10,7 +10,7 @@ export async function prepareExecScratchDirectory(
 ): Promise<string> {
   const root = await openRoot(workspaceDir, { symlinks: "reject" });
   try {
-    await root.mkdir(".aurotrone/tmp");
+    await root.mkdir(".max/tmp");
   } catch (error) {
     if (error instanceof FsSafeError && error.code !== "path-alias") {
       throw error;
@@ -19,7 +19,7 @@ export async function prepareExecScratchDirectory(
     if (!hasErrnoCode(cause, "EACCES") && !hasErrnoCode(cause, "EROFS")) {
       throw error;
     }
-    return resolvePreferredAurotroneTmpDir(fallback);
+    return resolvePreferredMaxTmpDir(fallback);
   }
-  return path.join(root.rootReal, ".aurotrone", "tmp");
+  return path.join(root.rootReal, ".max", "tmp");
 }

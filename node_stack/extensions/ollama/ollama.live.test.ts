@@ -5,25 +5,25 @@ import * as fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { isLocalOllamaBaseUrl } from "./src/discovery-shared.js";
 import { createOllamaEmbeddingProvider } from "./src/embedding-provider.js";
 import { createOllamaStreamFn } from "./src/stream.runtime.js";
 import { createOllamaWebSearchProvider } from "./web-search-provider.js";
 
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_OLLAMA === "1";
+const LIVE = process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_OLLAMA === "1";
 const OLLAMA_BASE_URL =
-  process.env.AUROTRONE_LIVE_OLLAMA_BASE_URL?.trim() || "http://127.0.0.1:11434";
-const EXPECTED_OLLAMA_VERSION = process.env.AUROTRONE_LIVE_OLLAMA_VERSION?.trim();
-const CHAT_MODEL = process.env.AUROTRONE_LIVE_OLLAMA_MODEL?.trim() || "llama3.2:latest";
+  process.env.MAX_LIVE_OLLAMA_BASE_URL?.trim() || "http://127.0.0.1:11434";
+const EXPECTED_OLLAMA_VERSION = process.env.MAX_LIVE_OLLAMA_VERSION?.trim();
+const CHAT_MODEL = process.env.MAX_LIVE_OLLAMA_MODEL?.trim() || "llama3.2:latest";
 const EMBEDDING_MODEL =
-  process.env.AUROTRONE_LIVE_OLLAMA_EMBED_MODEL?.trim() || "embeddinggemma:latest";
-const PROVIDER_ID = process.env.AUROTRONE_LIVE_OLLAMA_PROVIDER_ID?.trim() || "ollama-live-custom";
-const RUN_WEB_SEARCH = process.env.AUROTRONE_LIVE_OLLAMA_WEB_SEARCH !== "0";
+  process.env.MAX_LIVE_OLLAMA_EMBED_MODEL?.trim() || "embeddinggemma:latest";
+const PROVIDER_ID = process.env.MAX_LIVE_OLLAMA_PROVIDER_ID?.trim() || "ollama-live-custom";
+const RUN_WEB_SEARCH = process.env.MAX_LIVE_OLLAMA_WEB_SEARCH !== "0";
 const RUN_EMBEDDINGS =
-  process.env.AUROTRONE_LIVE_OLLAMA_EMBEDDINGS === "1" ||
-  (process.env.AUROTRONE_LIVE_OLLAMA_EMBEDDINGS !== "0" && !isOllamaCloudBaseUrl(OLLAMA_BASE_URL));
+  process.env.MAX_LIVE_OLLAMA_EMBEDDINGS === "1" ||
+  (process.env.MAX_LIVE_OLLAMA_EMBEDDINGS !== "0" && !isOllamaCloudBaseUrl(OLLAMA_BASE_URL));
 const OLLAMA_CONFIG_API_KEY = isLocalOllamaBaseUrl(OLLAMA_BASE_URL)
   ? "ollama-local"
   : "OLLAMA_API_KEY";
@@ -44,7 +44,7 @@ function requireOllamaRuntimeApiKey(): string | undefined {
   const apiKey = process.env.OLLAMA_API_KEY?.trim();
   if (!apiKey) {
     throw new Error(
-      "AUROTRONE_LIVE_OLLAMA_BASE_URL points at a remote Ollama host; set OLLAMA_API_KEY.",
+      "MAX_LIVE_OLLAMA_BASE_URL points at a remote Ollama host; set OLLAMA_API_KEY.",
     );
   }
   return apiKey;
@@ -86,11 +86,11 @@ function ollamaModelNameMatches(candidate: unknown, expected: string): boolean {
   return normalize(candidate) === normalize(expected);
 }
 
-async function withTempAurotroneState<T>(run: (paths: { root: string }) => Promise<T>): Promise<T> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ollama-cli-live-"));
+async function withTempMaxState<T>(run: (paths: { root: string }) => Promise<T>): Promise<T> {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-ollama-cli-live-"));
   try {
     await fs.writeFile(
-      path.join(root, "aurotrone.json"),
+      path.join(root, "max.json"),
       JSON.stringify(
         {
           models: {
@@ -114,15 +114,15 @@ async function withTempAurotroneState<T>(run: (paths: { root: string }) => Promi
   }
 }
 
-async function runAurotroneCli(args: string[], env: NodeJS.ProcessEnv) {
+async function runMaxCli(args: string[], env: NodeJS.ProcessEnv) {
   const hasBuiltEntry = ["entry.js", "entry.mjs"].some((entry) =>
     fsSync.existsSync(path.join(process.cwd(), "dist", entry)),
   );
   const sourceRunnerAvailable = !hasBuiltEntry;
   const commandArgs = sourceRunnerAvailable
     ? ["scripts/run-node.mjs", ...args]
-    : ["aurotrone.mjs", ...args];
-  const outputRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), "aurotrone-ollama-cli-output-"));
+    : ["max.mjs", ...args];
+  const outputRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), "max-ollama-cli-output-"));
   const stdoutPath = path.join(outputRoot, "stdout.txt");
   const stderrPath = path.join(outputRoot, "stderr.txt");
   const stdoutFd = fsSync.openSync(stdoutPath, "w");
@@ -172,13 +172,13 @@ function buildCliEnv(root: string): NodeJS.ProcessEnv {
     TMPDIR: process.env.TMPDIR,
     NODE_PATH: process.env.NODE_PATH,
     NODE_OPTIONS: process.env.NODE_OPTIONS,
-    AUROTRONE_LIVE_TEST: "1",
-    AUROTRONE_LIVE_OLLAMA: "1",
-    AUROTRONE_LIVE_OLLAMA_WEB_SEARCH: "0",
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_TEST_FAST: "1",
+    MAX_LIVE_TEST: "1",
+    MAX_LIVE_OLLAMA: "1",
+    MAX_LIVE_OLLAMA_WEB_SEARCH: "0",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_NO_RESPAWN: "1",
+    MAX_TEST_FAST: "1",
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
     pnpm_config_verify_deps_before_run: "false",
     OLLAMA_API_KEY: apiKey ?? "ollama-local",
@@ -235,8 +235,8 @@ describe.skipIf(!LIVE)("ollama live", () => {
   );
 
   it("runs infer model run through the local CLI path without static model discovery", async () => {
-    await withTempAurotroneState(async ({ root }) => {
-      const result = await runAurotroneCli(
+    await withTempMaxState(async ({ root }) => {
+      const result = await runMaxCli(
         [
           "infer",
           "model",
@@ -449,7 +449,7 @@ describe.skipIf(!LIVE)("ollama live", () => {
       }
 
       const result = (await tool.execute({
-        query: "Aurotrone documentation",
+        query: "Max documentation",
         count: 1,
       })) as {
         provider?: string;

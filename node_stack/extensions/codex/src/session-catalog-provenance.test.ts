@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { constants, zstdCompressSync } from "node:zlib";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  isAurotroneManagedCodexThread,
+  isMaxManagedCodexThread,
   readCodexSessionMeta,
 } from "./session-catalog-provenance.js";
 import {
@@ -150,17 +150,17 @@ describe("Codex catalog provenance", () => {
       id: "uncached-originator",
       originator: "codex_cli_rs",
     });
-    const thread = idleThread({ id: "uncached-originator", path: file, originator: "aurotrone" });
-    await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
+    const thread = idleThread({ id: "uncached-originator", path: file, originator: "max" });
+    await expect(isMaxManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
     await expect(
-      isAurotroneManagedCodexThread({ ...thread, originator: null }, path.dirname(file)),
+      isMaxManagedCodexThread({ ...thread, originator: null }, path.dirname(file)),
     ).resolves.toBe(false);
   });
 
   it("requires a selected local sessions root even for API provenance", async () => {
     await expect(
-      isAurotroneManagedCodexThread(
-        idleThread({ path: "/outside/rollout.jsonl", originator: "aurotrone" }),
+      isMaxManagedCodexThread(
+        idleThread({ path: "/outside/rollout.jsonl", originator: "max" }),
         undefined,
       ),
     ).resolves.toBe(false);
@@ -169,7 +169,7 @@ describe("Codex catalog provenance", () => {
   it("settles compressed read failures and preserves recovery without a plain fallback", async () => {
     const threadId = "compressed-read-failure-false";
     const { rollout: file, selectedPath: compressed } = await rolloutFixture(
-      { id: threadId, originator: "aurotrone", source: "vscode" },
+      { id: threadId, originator: "max", source: "vscode" },
       true,
     );
     const compressedPaths = new Set([compressed, await fs.realpath(compressed)]);
@@ -190,12 +190,12 @@ describe("Codex catalog provenance", () => {
     });
     const thread = idleThread({ id: threadId, path: compressed });
     try {
-      await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(false);
+      await expect(isMaxManagedCodexThread(thread, path.dirname(file))).resolves.toBe(false);
     } finally {
       openSpy.mockRestore();
     }
     expect(failedHandle?.fd).toBe(-1);
-    await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
+    await expect(isMaxManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
   });
 });
 
@@ -274,7 +274,7 @@ describe("Codex exact local eligibility", () => {
     } else if (kind === "managed") {
       f.managedThreads.has.mockResolvedValue(true);
     } else {
-      await f.writeMetadata({ ...f.metadata, originator: "aurotrone" });
+      await f.writeMetadata({ ...f.metadata, originator: "max" });
     }
     pinnedConnectionMocks.request.mockImplementation(async (request) => f.reply(request));
     await f.reject();

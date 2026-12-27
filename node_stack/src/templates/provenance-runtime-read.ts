@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { isArtifactPreservingStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { isArtifactPreservingStateRead } from "../state/max-state-db-readonly.js";
 import {
-  registerAurotroneStateDatabaseLifecycleListener,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  registerMaxStateDatabaseLifecycleListener,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { resolveDatabasePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { TemplateInstallSchemaVersionRow } from "./provenance-runtime-read.kernel.js";
 import { parseTemplateInstallRecordSchemaVersion } from "./provenance-schema-version.js";
 
@@ -30,14 +30,14 @@ type TemplateInstallSchemaVersionSnapshot =
     }
   | { kind: "uninitialized" };
 
-type TemplateInstallSchemaVersionReadOptions = AurotroneStateDatabaseOptions & {
+type TemplateInstallSchemaVersionReadOptions = MaxStateDatabaseOptions & {
   artifactPreservingReadOnly?: boolean;
 };
 
 const snapshotsByPath = new Map<string, TemplateInstallSchemaVersionSnapshot>();
 export const templateSchemaVersionNotifications = { onChanged: () => {} };
 const handedOffFacts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.templateInstallSchemaVersionFacts"),
+  Symbol.for("max.templateInstallSchemaVersionFacts"),
   () =>
     new AsyncLocalStorage<{
       path: string;
@@ -94,7 +94,7 @@ function failedSchemaVersionSnapshot(
   };
 }
 
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind === "failure-cleared" || event.kind === "opened") {
     return;
   }
@@ -102,7 +102,7 @@ registerAurotroneStateDatabaseLifecycleListener((event) => {
   const error =
     event.kind === "open-error" || event.kind === "terminal-failure"
       ? event.error
-      : new Error("Aurotrone state database closed before consent provenance verification.");
+      : new Error("Max state database closed before consent provenance verification.");
   snapshotsByPath.set(
     event.path,
     failedSchemaVersionSnapshot(error, previous, isOwnershipUnknown(previous)),
@@ -110,12 +110,12 @@ registerAurotroneStateDatabaseLifecycleListener((event) => {
   templateSchemaVersionNotifications.onChanged();
 });
 
-function resolveSnapshotPath(options: AurotroneStateDatabaseOptions): string {
+function resolveSnapshotPath(options: MaxStateDatabaseOptions): string {
   return options.database?.path ?? resolveDatabasePath(options);
 }
 
 export function captureTemplateInstallSchemaVersionFacts(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const path = resolveSnapshotPath(options);
   const snapshot = readCachedTemplateInstallSchemaVersions(options);
@@ -167,7 +167,7 @@ export function withTemplateInstallSchemaVersionFacts<T>(
   });
 }
 
-function readHandedOffFacts(options: AurotroneStateDatabaseOptions) {
+function readHandedOffFacts(options: MaxStateDatabaseOptions) {
   const scope = handedOffFacts.getStore();
   if (!scope) {
     return undefined;
@@ -179,7 +179,7 @@ function readHandedOffFacts(options: AurotroneStateDatabaseOptions) {
 }
 
 export function readCachedTemplateInstallSchemaVersions(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): TemplateInstallSchemaVersionSnapshot {
   return (
     readHandedOffFacts(options) ??
@@ -199,7 +199,7 @@ function resolveSchemaVersionSnapshot(
     ? {
         kind: "state-error",
         error: new Error(
-          "Aurotrone state database disappeared after Template ownership was observed.",
+          "Max state database disappeared after Template ownership was observed.",
         ),
         knownAgentIds: previousAgentIds,
         ownershipUnknown: true,
@@ -215,12 +215,12 @@ export async function prepareTemplateInstallSchemaVersions(
   let snapshot: TemplateInstallSchemaVersionSnapshot;
   let assertCurrent: (() => void) | undefined;
   try {
-    const context = captureAurotroneStateWorkerContext({ path, env: options.env });
+    const context = captureMaxStateWorkerContext({ path, env: options.env });
     assertCurrent = context.admission.assertCurrent;
     if (previous?.kind === "ready") {
       snapshot = previous;
     } else {
-      const rows = await runAurotroneStateWorkerOperation(
+      const rows = await runMaxStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({
@@ -249,7 +249,7 @@ export async function prepareTemplateInstallSchemaVersions(
       }
       try {
         if (resolveSnapshotPath(options) !== path) {
-          throw new Error("Aurotrone state location changed before consent provenance publication.");
+          throw new Error("Max state location changed before consent provenance publication.");
         }
         assertCurrent?.();
       } catch (error) {

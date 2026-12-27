@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
 import {
   isRootFileMissingFailure,
@@ -72,7 +72,7 @@ function resolvePackageRuntimeExtensionEntries(params: {
     if (!normalized) {
       return {
         ok: false,
-        error: `package.json aurotrone.runtimeExtensions[${index}] must be a non-empty string`,
+        error: `package.json max.runtimeExtensions[${index}] must be a non-empty string`,
       };
     }
     runtimeExtensions.push(normalized);
@@ -81,8 +81,8 @@ function resolvePackageRuntimeExtensionEntries(params: {
     return {
       ok: false,
       error:
-        `package.json aurotrone.runtimeExtensions length (${runtimeExtensions.length}) ` +
-        `must match aurotrone.extensions length (${params.extensions.length})`,
+        `package.json max.runtimeExtensions length (${runtimeExtensions.length}) ` +
+        `must match max.extensions length (${params.extensions.length})`,
     };
   }
   return { ok: true, runtimeExtensions };
@@ -237,7 +237,7 @@ export async function validatePackageExtensionEntriesForInstall(params: {
   if (runtimeSetupEntry && !setupEntry) {
     return {
       ok: false,
-      error: "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
+      error: "package.json max.runtimeSetupEntry requires max.setupEntry",
     };
   }
   if (setupEntry) {

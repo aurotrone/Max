@@ -64,8 +64,8 @@ async function control(action = "snapshot"): Promise<ProxySnapshot> {
 }
 
 beforeAll(async () => {
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
   const root = dirs.make("qa-rpc-replay-");
   const backendPortClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
   const backendPort = backendPortClaim.port;
@@ -90,7 +90,7 @@ beforeAll(async () => {
       onListening: async (context) => {
         token = context.token;
         testState.gatewayAuth = { mode: "token", token };
-        vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", token);
+        vi.stubEnv("MAX_GATEWAY_TOKEN", token);
         claimHandedOff = true;
         backend = await startTestGatewayServer(backendPortClaim, {
           auth: { mode: "token", token },
@@ -139,7 +139,7 @@ afterAll(async () => {
 
 it("does not replay a committed create after losing its response", async () => {
   testState.gatewayAuth = { mode: "token", token };
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", token);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", token);
   await control("reset");
   await control("drop-response");
   const request = child.call(

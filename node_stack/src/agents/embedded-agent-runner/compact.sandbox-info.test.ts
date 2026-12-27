@@ -25,7 +25,7 @@ beforeAll(async () => {
   const { useSessionStoreTempDirs } = await import("../../test-utils/session-state-cleanup.js");
   tempDirs = useSessionStoreTempDirs((close) => {
     cleanup = close;
-  }, "aurotrone-compact-elevation-");
+  }, "max-compact-elevation-");
 });
 afterAll(() => {
   reporting.policyRead.mockReset();

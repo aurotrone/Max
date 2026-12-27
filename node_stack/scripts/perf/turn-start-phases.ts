@@ -205,7 +205,7 @@ if (values["sandbox-image"]) {
       "Synthetic reference.\n".repeat(64),
     );
   }
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const config = JSON.parse(readFileSync(configPath, "utf8"));
   config.skills = { load: { watch: false, extraDirs: [skillsDir] } };
   writeFileSync(configPath, JSON.stringify(config));
@@ -236,7 +236,7 @@ function removeFixtureSandboxes() {
     .filter(
       (container) =>
         container.Name.startsWith(`/${prefix}`) &&
-        container.Config.Labels?.["aurotrone.sandbox"] === "1" &&
+        container.Config.Labels?.["max.sandbox"] === "1" &&
         container.Mounts.some(
           (mount) =>
             mount.Type === "bind" &&

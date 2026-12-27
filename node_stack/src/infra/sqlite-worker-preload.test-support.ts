@@ -19,7 +19,7 @@ export function sqliteWorkerPreloadEnv(preloadPath: string): Record<string, stri
     "NODE_OPTIONS",
     "BUN_OPTIONS",
     "BUN_RUNTIME_TRANSPILER_CACHE_PATH",
-    "AUROTRONE_TEST_SQLITE_WORKER_PRELOAD",
+    "MAX_TEST_SQLITE_WORKER_PRELOAD",
   ]);
   if (!process.versions.bun) {
     return {
@@ -40,13 +40,13 @@ export function sqliteWorkerPreloadEnv(preloadPath: string): Record<string, stri
     .spyOn(runtimeWorkerUrl, "resolveRuntimeWorkerThreadExecArgv")
     .mockImplementation((...args) => {
       const execArgv = resolveWorkerExecArgv(...args);
-      const workerPreload = process.env.AUROTRONE_TEST_SQLITE_WORKER_PRELOAD;
+      const workerPreload = process.env.MAX_TEST_SQLITE_WORKER_PRELOAD;
       return workerPreload ? [...execArgv, "--preload", workerPreload] : execArgv;
     });
   restoreWorkerExecArgv = () => workerExecArgv.mockRestore();
   return {
     BUN_OPTIONS: [process.env.BUN_OPTIONS, `--preload=${preload}`].filter(Boolean).join(" "),
     BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
-    AUROTRONE_TEST_SQLITE_WORKER_PRELOAD: preload,
+    MAX_TEST_SQLITE_WORKER_PRELOAD: preload,
   };
 }

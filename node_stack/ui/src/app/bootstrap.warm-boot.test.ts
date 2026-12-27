@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { GatewayBrowserClient } from "../api/gateway.ts";
@@ -44,7 +44,7 @@ function captureGatewayConnection(fields: () => object, revision?: () => number)
   };
 }
 
-const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "max.control.bootRecord.v1:";
 
 function seedBootRecord(overrides: Partial<BootRecord> = {}): BootRecord {
   const record = makeBootRecord(gatewayCredentialScope(loadSettings().gatewayUrl), overrides);

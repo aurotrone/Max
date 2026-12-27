@@ -25,9 +25,9 @@ const allowedTags = [
   "input",
   "li",
   "ol",
-  "aurotrone-person-reference",
-  "aurotrone-markdown-math",
-  "aurotrone-template-artwork",
+  "max-person-reference",
+  "max-markdown-math",
+  "max-template-artwork",
   "p",
   "pre",
   "s",
@@ -84,7 +84,7 @@ const sanitizeOptions = {
   ALLOWED_ATTR: allowedAttrs,
   ADD_DATA_URI_TAGS: ["img"],
   CUSTOM_ELEMENT_HANDLING: {
-    tagNameCheck: /^aurotrone-markdown-math$/u,
+    tagNameCheck: /^max-markdown-math$/u,
     attributeNameCheck: /^(?:class|data-display)$/u,
   },
 };
@@ -98,7 +98,7 @@ const progressFragmentSanitizeOptions = { ...progressSanitizeOptions, RETURN_DOM
 
 const sanitizers = new Map<typeof sanitizeOptions, ReturnType<typeof DOMPurify>>();
 
-const DOCS_ORIGIN = "https://docs.aurotrone.ai";
+const DOCS_ORIGIN = "https://docs.max.ai";
 const DOCS_PLUGIN_SECTIONS = new Set([
   "architecture-internals",
   "codex-harness",
@@ -140,7 +140,7 @@ const DOCS_ROOT_SEGMENTS = new Set([
   "maturity-scorecard",
   "network",
   "nodes",
-  "aurotrone-agent-runtime",
+  "max-agent-runtime",
   "perplexity",
   "plan",
   "platforms",
@@ -370,7 +370,7 @@ function stripCurrentControlUiBasePath(segments: string[]): string[] {
 }
 
 function isControlUiResourcePath(segments: string[]): boolean {
-  if (segments.includes("__aurotrone__") || segments.includes("__aurotrone")) {
+  if (segments.includes("__max__") || segments.includes("__max")) {
     return true;
   }
   const [root, subpath] = segments;

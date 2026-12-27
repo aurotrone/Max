@@ -1,8 +1,8 @@
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import type { readBackgroundProcessActivity } from "../agents/bash-process-observation.js";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry-read.js";
 import { RECENT_ENDED_SUBAGENT_CHILD_SESSION_MS } from "../agents/subagents/registry/subagent-run-liveness.js";
 import { isTerminalSessionStatus, type SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import { estimateAggregateUsageCost } from "../utils/usage-format.js";
 import { deriveGoalSessionTitle } from "./derive-goal-session-title.js";
@@ -53,7 +53,7 @@ export function applySessionYieldWait(
 }
 
 export function prepareGatewaySessionBackgroundProcessScope(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   agentId: string;
   entry?: Pick<SessionEntry, "sessionId">;

@@ -126,7 +126,7 @@ describe("candidate-owned publish consumer chain", () => {
     const selected = f.plan.children.find((child) => child.key === "normalCi");
     assert(selected);
     const originalJobs = await f.client.getRunAttemptJobs(selected.runId);
-    const gate = originalJobs.find((job) => job.name === "aurotrone/ci-gate");
+    const gate = originalJobs.find((job) => job.name === "max/ci-gate");
     assert(gate);
     const jobs = [
       ...originalJobs,
@@ -167,7 +167,7 @@ describe("candidate-owned publish consumer chain", () => {
         if (path === "scripts/lib/release-validation-waivers.json") {
           expect(sha).toBe(f.q);
           return JSON.stringify({
-            schema: "aurotrone.release-validation-waivers/v1",
+            schema: "max.release-validation-waivers/v1",
             waivers: grants,
           });
         }
@@ -222,7 +222,7 @@ describe("candidate-owned publish consumer chain", () => {
       ...f.client,
       getWorkflowSource: (sha: string, path?: string) =>
         path === "scripts/lib/release-validation-waivers.json"
-          ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers })
+          ? JSON.stringify({ schema: "max.release-validation-waivers/v1", waivers })
           : f.client.getWorkflowSource(sha, path),
     };
     const result = await validateReleaseRunEvidence(verifier(f), client);
@@ -283,7 +283,7 @@ describe("candidate-owned publish consumer chain", () => {
       const child = root.plan.children.find((entry) => entry.key === "normalCi");
       assert(child);
       const originalJobs = await root.client.getRunAttemptJobs(child.runId);
-      const gate = originalJobs.find((job) => job.name === "aurotrone/ci-gate");
+      const gate = originalJobs.find((job) => job.name === "max/ci-gate");
       assert(gate);
       const jobs = [
         ...originalJobs,
@@ -328,7 +328,7 @@ describe("candidate-owned publish consumer chain", () => {
         }),
         getWorkflowSource: (sha: string, path?: string) =>
           path === "scripts/lib/release-validation-waivers.json"
-            ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: grants })
+            ? JSON.stringify({ schema: "max.release-validation-waivers/v1", waivers: grants })
             : original.getWorkflowSource(sha, path),
       };
     }
@@ -379,7 +379,7 @@ describe("candidate-owned publish consumer chain", () => {
     const client = {
       ...evidenceClient,
       getSourceFile: (sha: string) =>
-        JSON.stringify({ name: "aurotrone", version: sha === root.c ? version : "2099.1.1" }),
+        JSON.stringify({ name: "max", version: sha === root.c ? version : "2099.1.1" }),
       compareCommits: descendant
         ? () => ({
             status: "ahead",
@@ -770,10 +770,10 @@ describe("candidate-owned publish consumer chain", () => {
           return JSON.stringify({
             entries: [
               {
-                name: "@aurotrone/discord",
+                name: "@max/discord",
                 source: "official",
                 version,
-                aurotrone: {
+                max: {
                   install: {
                     minHostVersion: ">=2026.8.28-beta.1",
                     npmSpec: "external@2026.8.28-beta.1",
@@ -786,13 +786,13 @@ describe("candidate-owned publish consumer chain", () => {
         return path.endsWith(".md")
           ? `Plugin inventory: ${version}`
           : JSON.stringify({
-              name: path === "package.json" ? "aurotrone" : "@aurotrone/discord",
+              name: path === "package.json" ? "max" : "@max/discord",
               version,
               ...(path.startsWith("extensions/")
                 ? {
-                    peerDependencies: { aurotrone: ">=" + version },
-                    aurotrone: {
-                      build: { aurotroneVersion: version },
+                    peerDependencies: { max: ">=" + version },
+                    max: {
+                      build: { maxVersion: version },
                       compat: { pluginApi: ">=" + version },
                     },
                   }
@@ -889,7 +889,7 @@ describe("candidate-owned publish consumer chain", () => {
     expect(readFileSync(join(outputDir, "preflight-manifest.json"), "utf8")).toBe(
       f.npmManifestBytes,
     );
-    expect(readFileSync(join(outputDir, "aurotrone.tgz"), "utf8")).toBe(f.npmBytes);
+    expect(readFileSync(join(outputDir, "max.tgz"), "utf8")).toBe(f.npmBytes);
     validateDockerReleaseManifest(f.docker, {
       repository: f.repository,
       sourceSha: f.q,

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   collectDiscordMissingEnvTokenWarnings,
@@ -7,8 +7,8 @@ import {
   maybeRepairDiscordNumericIds,
 } from "./doctor.js";
 
-function discordConfig(discord: Record<string, unknown>): AurotroneConfig {
-  return { channels: { discord } } as AurotroneConfig;
+function discordConfig(discord: Record<string, unknown>): MaxConfig {
+  return { channels: { discord } } as MaxConfig;
 }
 
 function normalize(discord: Record<string, unknown>) {
@@ -75,7 +75,7 @@ describe("discord doctor", () => {
   });
 
   it("preserves supported provider maps and channel bindings", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         discord: {
           voice: { tts: { providers: { openai: { voice: "alloy" } } } },
@@ -123,7 +123,7 @@ describe("discord doctor", () => {
     const rename = vi.fn().mockResolvedValueOnce("567").mockResolvedValueOnce("789");
     const result = await discordDoctor.repairConfig?.({
       cfg,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       requestText: rename,
     });
     expect(rename).toHaveBeenCalledTimes(2);
@@ -156,14 +156,14 @@ describe("discord doctor", () => {
       ]);
       const unattended = await discordDoctor.repairConfig?.({
         cfg,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
       });
       expect(unattended?.changes).toEqual([]);
       expect(unattended?.config).toEqual(original);
       expect(cfg).toEqual(original);
       const migrated = await discordDoctor.repairConfig?.({
         cfg,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
         requestText: async () => "123",
       });
       const repaired = migrated?.config.channels?.discord?.accounts?.Work?.guilds;
@@ -180,7 +180,7 @@ describe("discord doctor", () => {
       const cfg = discordConfig({ guilds: { ops: { roles: ["11"] } } });
       const result = await discordDoctor.repairConfig?.({
         cfg,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
         requestText: async () => answer,
       });
       expect(result?.changes).toEqual([]);
@@ -198,7 +198,7 @@ describe("discord doctor", () => {
       },
     });
 
-    const result = maybeRepairDiscordNumericIds(cfg, "aurotrone doctor --fix");
+    const result = maybeRepairDiscordNumericIds(cfg, "max doctor --fix");
     expect(result.config.channels?.discord).toMatchObject({
       allowFrom: ["123"],
       dm: { allowFrom: ["ok", "99"], groupChannels: ["456"] },
@@ -218,11 +218,11 @@ describe("discord doctor", () => {
   it("formats repair guidance for unsafe numeric ids", () => {
     const warnings = collectDiscordNumericIdWarnings({
       hits: [{ path: "channels.discord.allowFrom[0]", entry: 106232522769186816, safe: false }],
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(warnings[0]).toContain("cannot be auto-repaired");
-    expect(warnings[1]).toContain("aurotrone doctor --fix");
+    expect(warnings[1]).toContain("max doctor --fix");
   });
 
   it("recommends the supported name-matching config key", async () => {
@@ -246,7 +246,7 @@ describe("discord doctor", () => {
     expect(
       await discordDoctor.collectPreviewWarnings?.({
         cfg,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
         env: {},
       }),
     ).toStrictEqual([missingTokenWarning]);
@@ -274,12 +274,12 @@ describe("discord doctor", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
 
     const warnings =
       (await discordDoctor.collectPreviewWarnings?.({
         cfg,
-        doctorFixCommand: "aurotrone doctor --fix",
+        doctorFixCommand: "max doctor --fix",
         env: {},
       })) ?? [];
 

@@ -1,5 +1,5 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { resolveRuntimePolicySessionKey } from "../auto-reply/reply/runtime-policy-session-key.js";
 import { buildSessionEventContext } from "../auto-reply/reply/session-event-context.js";
@@ -9,10 +9,10 @@ import {
 } from "../auto-reply/reply/session-event-target.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { prepareExecExitNotification } from "./bash-tools.exec-notify.js";
 import { resolvePreparedSandboxRuntimeStatus } from "./sandbox/runtime-status.js";
@@ -24,15 +24,15 @@ it.each([
 ] as const)(
   "retains requester %s's owner authority for its completion: %s",
   async (senderId, owner) => {
-    await withAurotroneTestState({ label: "exec-live-owner" }, async (state) => {
+    await withMaxTestState({ label: "exec-live-owner" }, async (state) => {
       const sessionKey = "agent:main:exec-owner";
       setRuntimeConfigSnapshot({
         agents: { entries: { main: {} } },
         channels: { telegram: {} },
         commands: { ownerAllowFrom: ["456"] },
       });
-      openAurotroneStateDatabase({ env: state.env });
-      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      openMaxStateDatabase({ env: state.env });
+      const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
       writeSessionEntry(database, sessionKey, {
         sessionId: "exec-owner",
         updatedAt: Date.now(),
@@ -61,18 +61,18 @@ it.each([
 );
 
 it("retains the producing DM policy key for threaded exec continuations", async () => {
-  await withAurotroneTestState({ label: "exec-policy-key" }, async (state) => {
+  await withMaxTestState({ label: "exec-policy-key" }, async (state) => {
     const sessionKey = "agent:main:main";
     const policyKey = "agent:main:slack:default:direct:u123";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: { main: {} },
         defaults: { sandbox: { mode: "non-main", scope: "agent" } },
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    openAurotroneStateDatabase({ env: state.env });
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    openMaxStateDatabase({ env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     writeSessionEntry(database, sessionKey, {
       sessionId: "exec-policy-key",
       updatedAt: Date.now(),

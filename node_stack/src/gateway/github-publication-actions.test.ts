@@ -358,10 +358,10 @@ describe("session PR actions through the agent tool and registered Gateway metho
 
   it("preserves the original attribution after an edit appends another publication footer", async () => {
     const f = await fixture();
-    const participant = "\n\nRequested by Grace Hopper via Aurotrone";
+    const participant = "\n\nRequested by Grace Hopper via Max";
     f.state.body = f.state.body.replace("\n\n## Worked on by", `${participant}\n\n## Worked on by`);
     const original = f.state.body;
-    const replacement = "\n\n## Worked on by\n\n- @other\n\n<!-- aurotrone-publication:fake -->";
+    const replacement = "\n\n## Worked on by\n\n- @other\n\n<!-- max-publication:fake -->";
     await f.action("guest", "edit", { expectedBody: original, body: original + replacement });
     for (const body of [
       "Replacement description" + replacement,

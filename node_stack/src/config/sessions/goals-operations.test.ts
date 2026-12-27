@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
@@ -20,7 +20,7 @@ import { SESSION_TOTAL_TOKENS_VERSION } from "./types.js";
 
 describe("Goal operation persistence", () => {
   afterAll(clearRuntimeConfigSnapshot);
-  const fixture = useTempSessionsFixture("aurotrone-goal-operations-");
+  const fixture = useTempSessionsFixture("max-goal-operations-");
   const sessionKey = "agent:main:goal-operations";
   const sessionId = "goal-session-1";
   const now = Date.now();

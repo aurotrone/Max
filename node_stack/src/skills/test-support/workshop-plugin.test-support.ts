@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { shareVitestModuleGraphWithBundledPlugin } from "../../plugins/test-helpers/vitest-plugin-host-graph.js";
 
-function withWorkshopPlugin(config: AurotroneConfig = {}): AurotroneConfig {
+function withWorkshopPlugin(config: MaxConfig = {}): MaxConfig {
   const allow = config.plugins?.allow;
   return {
     ...config,
@@ -21,14 +21,14 @@ export async function shareCoreWithWorkshopPluginForTest(): Promise<() => void> 
 }
 
 export async function activateWorkshopPluginForTest(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   workspaceDir?: string,
 ): Promise<{
   registry: PluginRegistry;
   reset: () => void;
 }> {
   const restoreBundledDir = await shareCoreWithWorkshopPluginForTest();
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     config: withWorkshopPlugin(config),
     workspaceDir,
     onlyPluginIds: ["skill-workshop"],

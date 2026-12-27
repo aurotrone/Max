@@ -31,8 +31,8 @@ Write a scenario in the durable proof directory:
   "actions": [
     {
       "type": "send",
-      "text": "Please answer with AUROTRONE_E2E_OK only.",
-      "awaitReply": { "text": "AUROTRONE_E2E_OK" }
+      "text": "Please answer with MAX_E2E_OK only.",
+      "awaitReply": { "text": "MAX_E2E_OK" }
     }
   ]
 }

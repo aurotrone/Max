@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { normalizeSupportDiagnosticErrorCode } from "../logging/diagnostic-support-redaction.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runCommandBuffered } from "../process/exec.js";
@@ -56,7 +56,7 @@ export class SystemPackageOwnershipError extends UpdatePreMutationError {
     super(
       `${owner.manager}-${kind}`,
       kind === "owned-install"
-        ? `This installation contains files installed by ${owner.label}. ${owner.guidance}; aurotrone update will not replace package-owned files.`
+        ? `This installation contains files installed by ${owner.label}. ${owner.guidance}; max update will not replace package-owned files.`
         : diagnostic && "budgetMs" in diagnostic
           ? `The ${owner.label} owner query did not finish within ${diagnostic.budgetMs} ms.`
           : `The ${owner.label} owner query failed${code ? ` (${code})` : ""}.`,

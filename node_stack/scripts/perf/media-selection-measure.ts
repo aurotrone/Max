@@ -3,7 +3,7 @@ import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import { PerformanceObserver, type PerformanceNodeEntry } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { AurotroneConfig } from "../../src/config/types.js";
+import type { MaxConfig } from "../../src/config/types.js";
 import { selectAttachments } from "../../src/media-understanding/attachments.select.js";
 import { resolveAutoMediaKeyProviders } from "../../src/media-understanding/defaults.js";
 import type { MediaUnderstandingProvider } from "../../src/media-understanding/provider-types.js";
@@ -20,7 +20,7 @@ const iterations = Number(rawIterations);
 assert(mode === "timing" || mode === "allocation");
 assert(Number.isSafeInteger(iterations) && iterations > 0);
 assert(global.gc, "Run with --expose-gc");
-assert(process.env.AUROTRONE_STATE_DIR, "Set an isolated AUROTRONE_STATE_DIR");
+assert(process.env.MAX_STATE_DIR, "Set an isolated MAX_STATE_DIR");
 const providers: MediaUnderstandingProvider[] = Array.from({ length: 40 }, (_, index) => ({
   id: index === 0 ? "minimax" : `synthetic-${String(index).padStart(2, "0")}`,
   capabilities: ["image"],
@@ -32,7 +32,7 @@ const plugins = providers.map(({ id, capabilities, autoPriority }) => ({
   contracts: { mediaUnderstandingProviders: [id] },
   mediaUnderstandingProviderMetadata: { [id]: { capabilities, autoPriority } },
 }));
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   plugins: { allow: providers.map(({ id }) => id) },
   models: {
     providers: {

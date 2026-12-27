@@ -11,7 +11,7 @@ export const LEGACY_CONFIG_MIGRATIONS_WEB_SEARCH: LegacyConfigMigrationSpec[] = 
       {
         path: ["tools", "web", "search"],
         message:
-          'tools.web.search provider-owned config moved to plugins.entries.<plugin>.config.webSearch. Run "aurotrone doctor --fix".',
+          'tools.web.search provider-owned config moved to plugins.entries.<plugin>.config.webSearch. Run "max doctor --fix".',
         match: (_value, root) => listLegacyWebSearchConfigPaths(root).length > 0,
         requireSourceLiteral: true,
       },

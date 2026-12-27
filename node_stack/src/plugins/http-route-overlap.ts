@@ -1,9 +1,9 @@
 import { getPluginHttpRouteCanonicalPath, prefixMatchPath } from "./http-path.js";
-import type { AurotronePluginHttpRouteMatch } from "./types.js";
+import type { MaxPluginHttpRouteMatch } from "./types.js";
 
 type PluginHttpRouteRegistrationLike = {
   path: string;
-  match: AurotronePluginHttpRouteMatch;
+  match: MaxPluginHttpRouteMatch;
   auth: string;
 };
 

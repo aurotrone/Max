@@ -103,12 +103,12 @@ describe("aurohub skills", () => {
     const results = await searchRows("email", [
       searchRow("email", "alice", { score: 2 }),
       searchRow("email", "bob"),
-      searchRow("weather", "aurotrone", {
+      searchRow("weather", "max", {
         source: "skills-sh",
-        install: { kind: "skills-sh", reference: "skills-sh:aurotrone/skills/weather" },
+        install: { kind: "skills-sh", reference: "skills-sh:max/skills/weather" },
       }),
-      searchRow("github-backed", "aurotrone", {
-        install: { kind: "github", reference: "aurotrone/github-backed" },
+      searchRow("github-backed", "max", {
+        install: { kind: "github", reference: "max/github-backed" },
       }),
     ]);
     expect(
@@ -120,8 +120,8 @@ describe("aurohub skills", () => {
     ).toEqual([
       ["@alice/email", undefined, undefined],
       ["@bob/email", undefined, undefined],
-      ["skills-sh:aurotrone/skills/weather", true, "not-scanned-by-aurohub"],
-      ["@aurotrone/github-backed", undefined, undefined],
+      ["skills-sh:max/skills/weather", true, "not-scanned-by-aurohub"],
+      ["@max/github-backed", undefined, undefined],
     ]);
   });
 
@@ -273,7 +273,7 @@ describe("aurohub skills", () => {
   it("sends canonical plugin install telemetry", async () => {
     const request = telemetryRequest();
 
-    const plugin = { packageName: "@aurotrone/voice-call", version: "2026.7.23" };
+    const plugin = { packageName: "@max/voice-call", version: "2026.7.23" };
     await reportAuroHubPluginInstallTelemetry({ token: "test-token", ...plugin });
     expect(request.body()).toEqual({ event: "plugin_install", ...plugin });
   });
@@ -300,7 +300,7 @@ describe("aurohub skills", () => {
       version: "a".repeat(40),
       trustState: "not-scanned-by-aurohub" as const,
     };
-    const reference = "skills-sh:aurotrone/skills/weather";
+    const reference = "skills-sh:max/skills/weather";
     await reportAuroHubSkillInstallTelemetry({
       token: "test-token",
       ...skill,
@@ -326,7 +326,7 @@ describe("aurohub skills", () => {
   });
 
   it("sends skills-sh references to the AuroHub install resolver", async () => {
-    const reference = "skills-sh:aurotrone/skills/weather";
+    const reference = "skills-sh:max/skills/weather";
     const request = jsonRequest({ ok: true });
 
     await fetchAuroHubSkillInstallResolution({ slug: "weather", requestedReference: reference });
@@ -355,7 +355,7 @@ describe("aurohub skills", () => {
   });
 
   it("posts bulk skill security verdict requests", async () => {
-    const items = [{ slug: "agentreceipt", ownerHandle: "aurotrone", version: "1.2.3" }];
+    const items = [{ slug: "agentreceipt", ownerHandle: "max", version: "1.2.3" }];
     const envelope = { schema: "aurohub.skill.security-verdicts.v1", items: [] };
     const request = jsonRequest(envelope);
 
@@ -396,8 +396,8 @@ describe("aurohub skills", () => {
 });
 
 describe("aurohub packages", () => {
-  const packageSelector = { name: "@aurotrone/diagnostics-otel", version: "2026.3.22" };
-  const versionPath = "/api/v1/packages/%40aurotrone%2Fdiagnostics-otel/versions/2026.3.22";
+  const packageSelector = { name: "@max/diagnostics-otel", version: "2026.3.22" };
+  const versionPath = "/api/v1/packages/%40max%2Fdiagnostics-otel/versions/2026.3.22";
   const securityReport = {
     package: { name: packageSelector.name, displayName: "Diagnostics", family: "code-plugin" },
     release: {

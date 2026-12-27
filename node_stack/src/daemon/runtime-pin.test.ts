@@ -120,12 +120,12 @@ it.each([
   ["win32", "C:\\Runtime Tools\\node.exe"],
 ] as const)("omits runtime pin env for %s", (platform, pin) => {
   const stateDir = "/fixture/state";
-  const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DAEMON_RUNTIME_PATH: pin };
+  const env = { MAX_STATE_DIR: stateDir, MAX_DAEMON_RUNTIME_PATH: pin };
   for (const result of [
     buildServiceEnvironment({ env, port: 18789, platform }),
     buildNodeServiceEnvironment({ env, platform }),
   ]) {
-    expect(result).not.toHaveProperty("AUROTRONE_DAEMON_RUNTIME_PATH");
-    expect(result.AUROTRONE_STATE_DIR).toBe(stateDir);
+    expect(result).not.toHaveProperty("MAX_DAEMON_RUNTIME_PATH");
+    expect(result.MAX_STATE_DIR).toBe(stateDir);
   }
 });

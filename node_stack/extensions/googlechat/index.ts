@@ -1,9 +1,9 @@
-import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "max/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelEntry({
   id: "googlechat",
   name: "Google Chat",
-  description: "Aurotrone Google Chat channel plugin",
+  description: "Max Google Chat channel plugin",
   importMetaUrl: import.meta.url,
   plugin: {
     specifier: "./channel-plugin-api.js",

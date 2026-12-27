@@ -1,7 +1,7 @@
-import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
-import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { reportChannelRoomJoin } from "max/plugin-sdk/channel-join-intro-runtime";
+import type { PluginRuntime, RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { normalizeOptionalString, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig, MatrixRoomConfig } from "../../types.js";
 import { readMatrixMessages } from "../actions/messages.js";
 import { getMatrixRoomInfo } from "../actions/room.js";
@@ -35,7 +35,7 @@ function formatMatrixPostHealthySyncDecryptionHint(accountId: string): string {
   return (
     "matrix: repeated fresh encrypted messages are still failing to decrypt after Matrix resumed healthy sync. " +
     "This device may still be missing new room keys. " +
-    `Check 'aurotrone matrix verify status --verbose --account ${accountId}' and 'aurotrone matrix devices list --account ${accountId}'.`
+    `Check 'max matrix verify status --verbose --account ${accountId}' and 'max matrix devices list --account ${accountId}'.`
   );
 }
 
@@ -131,8 +131,8 @@ function createMatrixPostHealthySyncDecryptFailureTracker(params: {
 function formatMatrixSelfDecryptionHint(accountId: string): string {
   return (
     "matrix: failed to decrypt a message from this same Matrix user. " +
-    "This usually means another Matrix device did not share the room key, or another Aurotrone runtime is using the same account. " +
-    `Check 'aurotrone matrix verify status --verbose --account ${accountId}' and 'aurotrone matrix devices list --account ${accountId}'.`
+    "This usually means another Matrix device did not share the room key, or another Max runtime is using the same account. " +
+    `Check 'max matrix verify status --verbose --account ${accountId}' and 'max matrix devices list --account ${accountId}'.`
   );
 }
 

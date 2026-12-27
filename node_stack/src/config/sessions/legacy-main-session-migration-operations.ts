@@ -1,20 +1,20 @@
 import { readSqliteDatabaseWriteRevision } from "../../infra/sqlite-database-admission.js";
 import {
-  isAurotroneAgentDatabasePathCurrent,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
+  isMaxAgentDatabasePathCurrent,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
 import {
-  hasAurotroneAgentReadOnlySchema,
-  openAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabaseHandle,
-} from "../../state/aurotrone-agent-db-readonly-open.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+  hasMaxAgentReadOnlySchema,
+  openMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabaseHandle,
+} from "../../state/max-agent-db-readonly-open.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  borrowAurotroneAgentDatabase,
-  getAurotroneAgentDatabaseIfOpen,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
+  borrowMaxAgentDatabase,
+  getMaxAgentDatabaseIfOpen,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { isSameMaxAgentDatabasePath } from "../../state/max-agent-db.paths.js";
 import {
   claimFullyCopied,
   claimUnchanged,
@@ -44,7 +44,7 @@ import {
 } from "./session-claim-repair-copy.js";
 
 export function samePhysicalStore(left: PhysicalStore, right: PhysicalStore): boolean {
-  return isSameAurotroneAgentDatabasePath(left.path, right.path);
+  return isSameMaxAgentDatabasePath(left.path, right.path);
 }
 
 function freshestClaim(claims: readonly SessionClaim[]): SessionClaim {
@@ -64,7 +64,7 @@ export function warningForDivergence(
   claims: readonly SessionComparisonClaim[],
 ): string {
   const claimsText = claims.map((claim) => `${claim.store.path}#${claim.key}`).join(", ");
-  return `session: ${kind} for ${canonicalKey}; preserved claims ${claimsText}. Run aurotrone doctor --fix to quarantine the losing claims.`;
+  return `session: ${kind} for ${canonicalKey}; preserved claims ${claimsText}. Run max doctor --fix to quarantine the losing claims.`;
 }
 
 function mutateLegacySessionClaims<T>(
@@ -77,7 +77,7 @@ function mutateLegacySessionClaims<T>(
       | "session-migration.legacy-main-quarantine";
     beforePersistentApply?: () => void;
   },
-  commit: (database: AurotroneAgentDatabase) => T,
+  commit: (database: MaxAgentDatabase) => T,
 ): Promise<T> {
   const scope = {
     agentId: params.store.databaseAgentId,
@@ -196,15 +196,15 @@ async function deleteCopiedClaims(params: {
   };
   const changed = () =>
     new Error(`Canonical session changed before legacy cleanup: ${params.canonicalKey}`);
-  const writer = getAurotroneAgentDatabaseIfOpen(options);
+  const writer = getMaxAgentDatabaseIfOpen(options);
   if (!writer) {
     throw changed();
   }
-  const destinationIdentity = readAurotroneAgentDatabaseIdentity(writer).identity;
-  const retained = borrowAurotroneAgentDatabase(options);
-  let reader: AurotroneAgentReadOnlyDatabaseHandle | undefined;
+  const destinationIdentity = readMaxAgentDatabaseIdentity(writer).identity;
+  const retained = borrowMaxAgentDatabase(options);
+  let reader: MaxAgentReadOnlyDatabaseHandle | undefined;
   try {
-    const opened = openAurotroneAgentDatabaseReadOnly(options);
+    const opened = openMaxAgentDatabaseReadOnly(options);
     if (!opened.found) {
       throw changed();
     }
@@ -214,11 +214,11 @@ async function deleteCopiedClaims(params: {
       if (
         retained.db !== writer.db ||
         sources.some((claim) => claim.databaseIdentity === destinationIdentity) ||
-        getAurotroneAgentDatabaseIfOpen(options) !== writer ||
-        !isAurotroneAgentDatabasePathCurrent(writer) ||
+        getMaxAgentDatabaseIfOpen(options) !== writer ||
+        !isMaxAgentDatabasePathCurrent(writer) ||
         writer.db.isTransaction ||
-        !isAurotroneAgentDatabasePathCurrent(destinationReader) ||
-        readAurotroneAgentDatabaseIdentity(destinationReader).identity !== destinationIdentity
+        !isMaxAgentDatabasePathCurrent(destinationReader) ||
+        readMaxAgentDatabaseIdentity(destinationReader).identity !== destinationIdentity
       ) {
         throw changed();
       }
@@ -231,7 +231,7 @@ async function deleteCopiedClaims(params: {
       if (version !== undefined && version === verifiedVersion) {
         return;
       }
-      if (!hasAurotroneAgentReadOnlySchema(destinationReader)) {
+      if (!hasMaxAgentReadOnlySchema(destinationReader)) {
         throw changed();
       }
       const destination = readClaim(
@@ -357,7 +357,7 @@ export async function processIdenticalClaims(params: {
       env: params.env,
       source: sourceBefore,
     });
-    const sourceAfter = withAurotroneAgentDatabaseReadOnly(
+    const sourceAfter = withMaxAgentDatabaseReadOnly(
       (database) => readClaim(database, sourceBefore.store, sourceBefore.key, params.canonicalKey),
       {
         agentId: sourceBefore.store.databaseAgentId,
@@ -440,7 +440,7 @@ export async function repairDivergentClaims(params: {
       return { quarantinedKeys: [], resolved: false };
     }
   }
-  const canonicalResult = withAurotroneAgentDatabaseReadOnly(
+  const canonicalResult = withMaxAgentDatabaseReadOnly(
     (database) => readClaim(database, params.destination, params.canonicalKey, params.canonicalKey),
     {
       agentId: params.destination.databaseAgentId,

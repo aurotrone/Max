@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SessionsCreateResult } from "../../packages/gateway-protocol/src/index.js";
 import { captureAgentHarnessCompletionCustody } from "../agents/agent-harness-completion-custody.js";
@@ -33,7 +33,7 @@ import {
   listSessionEntriesCore,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { drainSystemEvents } from "../infra/system-events.js";
 import {
   getPluginRuntimeGatewayRequestScope,
@@ -86,7 +86,7 @@ vi.mock("../browser-lifecycle-cleanup.js", () => ({
 const draftMessages = {
   messages: [expect.objectContaining({ content: "Alice's distinctive draft marker" })],
 };
-const toolOptions = (config: AurotroneConfig) => ({ config, agentSessionKey: REQUESTER });
+const toolOptions = (config: MaxConfig) => ({ config, agentSessionKey: REQUESTER });
 const sessionKeys = () =>
   listSessionEntriesCore({ agentId: "main" }).map((entry) => entry.sessionKey);
 function toolCall(id: string, name: string, args: Record<string, unknown> = {}) {
@@ -466,7 +466,7 @@ describe("built-in session tool role authority", () => {
           {
             role: "user",
             content: "Reproduce the attached fixture",
-            __aurotrone: { media: [{ url: "media://inbound/repro.txt", fileName: "repro.txt" }] },
+            __max: { media: [{ url: "media://inbound/repro.txt", fileName: "repro.txt" }] },
           },
           toolCall("read-fixture", "read"),
           {

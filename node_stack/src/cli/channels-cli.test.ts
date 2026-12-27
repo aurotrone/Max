@@ -127,9 +127,9 @@ function getChannelAddOptionFlags(program: Command): string[] {
 
 async function runChannelsCli(
   args: string[],
-  program = new Command().name("aurotrone").enablePositionalOptions().exitOverride(),
+  program = new Command().name("max").enablePositionalOptions().exitOverride(),
 ) {
-  await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+  await registerChannelsCli(program, ["node", "max", ...args]);
   await program.parseAsync(args, { from: "user" });
   return program;
 }
@@ -144,14 +144,14 @@ describe("registerChannelsCli", () => {
   });
 
   it("loads channel-specific add options only for channels add invocations", async () => {
-    process.argv = ["node", "aurotrone", "channels"];
-    await registerChannelsCli(new Command().name("aurotrone"));
+    process.argv = ["node", "max", "channels"];
+    await registerChannelsCli(new Command().name("max"));
 
     expect(listBundledPackageChannelMetadataMock).not.toHaveBeenCalled();
     expect(listRawChannelPluginCatalogEntriesMock).not.toHaveBeenCalled();
 
-    process.argv = ["node", "aurotrone", "channels", "add", "clickclack", "--help"];
-    await registerChannelsCli(new Command().name("aurotrone"));
+    process.argv = ["node", "max", "channels", "add", "clickclack", "--help"];
+    await registerChannelsCli(new Command().name("max"));
 
     expect(listBundledPackageChannelMetadataMock).toHaveBeenCalledTimes(1);
     expect(listRawChannelPluginCatalogEntriesMock).toHaveBeenCalledTimes(1);
@@ -228,10 +228,10 @@ describe("registerChannelsCli", () => {
       { id: "irc", cliAddOptions: [{ flags: "--token <token>", description: "IRC token" }] },
     ]);
     const registeredFlags = async (channelId: string) => {
-      const program = new Command().name("aurotrone");
+      const program = new Command().name("max");
       await registerChannelsCli(program, [
         "node",
-        "aurotrone",
+        "max",
         "channels",
         "add",
         "--channel",
@@ -254,9 +254,9 @@ describe("registerChannelsCli", () => {
   });
 
   it("keeps generic add help limited to the shared control envelope", async () => {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
 
-    await registerChannelsCli(program, ["node", "aurotrone", "channels", "add", "-h"]);
+    await registerChannelsCli(program, ["node", "max", "channels", "add", "-h"]);
 
     expect(getChannelAddOptionFlags(program)).toEqual([
       "--channel <name>",
@@ -313,13 +313,13 @@ describe("registerChannelsCli", () => {
     async (mode) => {
       listBundledPackageChannelMetadataMock.mockReturnValueOnce([matrixChannel]);
       if (mode === "completion") {
-        process.argv = ["node", "aurotrone", "completion", "--write-state"];
+        process.argv = ["node", "max", "completion", "--write-state"];
       } else {
         mockProcessPlatform("win32");
         process.argv = [
           "C:\\Program Files\\nodejs\\node.exe",
           "C:\\Program Files\\nodejs\\node.exe",
-          "C:\\repo\\aurotrone.js",
+          "C:\\repo\\max.js",
           "channels",
           "add",
           "--channel",
@@ -328,7 +328,7 @@ describe("registerChannelsCli", () => {
           "https://matrix.example.org",
         ];
       }
-      const program = new Command().name("aurotrone");
+      const program = new Command().name("max");
       if (mode === "completion") {
         await registerChannelsCli(program, process.argv, { includeSetupOptions: true });
       } else {
@@ -357,9 +357,9 @@ describe("registerChannelsCli", () => {
     ]);
 
     const args = ["channels", "add", "--mode", "telegram"];
-    const program = new Command().name("aurotrone").exitOverride();
+    const program = new Command().name("max").exitOverride();
     program.configureOutput({ writeErr: () => {} });
-    await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+    await registerChannelsCli(program, ["node", "max", ...args]);
 
     await expect(program.parseAsync(args, { from: "user" })).rejects.toMatchObject({
       code: "commander.unknownOption",

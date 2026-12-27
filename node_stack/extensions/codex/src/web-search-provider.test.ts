@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCodexWebSearchProvider as createContractCodexWebSearchProvider } from "../web-search-contract-api.js";
 import { codexModel as baseModel } from "./app-server/bounded-turn.test-harness.js";
@@ -18,7 +18,7 @@ import "./web-search-provider.runtime.js";
 afterEach(() => vi.restoreAllMocks());
 
 function threadStartResult(model: string) {
-  const result = baseThreadStartResult("thread-1", "/tmp/aurotrone-agent");
+  const result = baseThreadStartResult("thread-1", "/tmp/max-agent");
   return {
     ...result,
     thread: {
@@ -90,7 +90,7 @@ function createFakeClient(options?: {
 }
 
 const query = "plumbers in Edmonton Alberta";
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   tools: {
     web: {
       search: {
@@ -117,7 +117,7 @@ function createSearchTool(provider: ReturnType<typeof createCodexWebSearchProvid
   return provider.createTool({
     config,
     searchConfig: config.tools?.web?.search,
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
   });
 }
 
@@ -256,7 +256,7 @@ describe("codex web search provider", () => {
     });
     const threadStartCwd = (requests[1]?.params as { cwd?: string } | undefined)?.cwd;
     const isolatedCodexHome = isolatedStartOptions?.env?.CODEX_HOME;
-    expect(threadStartCwd).not.toBe("/tmp/aurotrone-agent");
+    expect(threadStartCwd).not.toBe("/tmp/max-agent");
     expect(isolatedStartOptions?.args).toEqual([
       "app-server",
       "-c",
@@ -270,7 +270,7 @@ describe("codex web search provider", () => {
     ]);
     expect(isolatedStartOptions?.clearEnv).toEqual([
       "KEEP_CLEARED",
-      "AUROTRONE_CODEX_APP_SERVER_ARGS",
+      "MAX_CODEX_APP_SERVER_ARGS",
     ]);
     expect(isolatedCodexHome).toEqual(expect.any(String));
     if (!threadStartCwd || !isolatedCodexHome) {

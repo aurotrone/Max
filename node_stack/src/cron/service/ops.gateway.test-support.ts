@@ -2,7 +2,7 @@ import { expect, vi } from "vitest";
 import { createDueIsolatedJob } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../../config/cron-limits.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createCoreGatewayMethodDescriptors,
   createGatewayMethodRegistry,
@@ -14,7 +14,7 @@ import { resetCommandQueueStateForTest } from "../../process/command-queue.test-
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { CronEvent, CronService } from "../service.js";
 import { createCronServiceWithStateForTest, createNoopLogger } from "../service.test-harness.js";
 import { loadCronStore, saveCronStore } from "../store.js";
@@ -25,7 +25,7 @@ export type CronGatewayFixture = Parameters<Parameters<typeof withCronGatewaySta
 
 export async function withCronGatewayState(
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     context: GatewayRequestContext;
     storePath: string;
     cron: CronService;
@@ -38,9 +38,9 @@ export async function withCronGatewayState(
   listConfiguredChannels?: CronServiceDeps["listConfiguredChannels"],
   authenticate = false,
 ) {
-  await withAurotroneTestState({ prefix: "cron-gateway-" }, async (state) => {
+  await withMaxTestState({ prefix: "cron-gateway-" }, async (state) => {
     resetCommandQueueStateForTest();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: { main: {} },
         defaults: {

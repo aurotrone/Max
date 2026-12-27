@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isStandaloneRuntimeExecutable } from "../../cli-invocation.mjs";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { consumeRootCommandOptionToken, FLAG_TERMINATOR } from "../infra/cli-root-options.js";
@@ -63,7 +63,7 @@ export async function resolveGatewayServiceInstallationRefreshRoot(params: {
     (state.definitionMutationCapability?.kind ?? "writable") !== "writable" ||
     hasGatewayServiceLauncherOverride(command) ||
     resolveManagedGatewayServiceProcessEnv(command, state.env) === null ||
-    (await readPackageName(root)) !== "aurotrone" ||
+    (await readPackageName(root)) !== "max" ||
     (await isGatewayServiceSourceCheckoutRoot(root))
   ) {
     return undefined;
@@ -231,7 +231,7 @@ export async function findPinnedGatewayReleaseEntry(
     return undefined;
   }
   const [id, name, ...parts] = path.relative(releases, program).split(path.sep);
-  if (!id || id === ".." || name !== "aurotrone") {
+  if (!id || id === ".." || name !== "max") {
     return undefined;
   }
   const file = parts.join("/");
@@ -262,12 +262,12 @@ async function isGatewayServiceSourceCheckoutRoot(candidate: string): Promise<bo
   );
 }
 
-async function resolveAurotronePackageRoot(entrypoint: string, checkDeadline?: () => void) {
+async function resolveMaxPackageRoot(entrypoint: string, checkDeadline?: () => void) {
   let current = path.dirname(path.resolve(entrypoint));
   for (let depth = 0; depth < 8; depth += 1) {
     const name = await readPackageName(current);
     checkDeadline?.();
-    if (name === "aurotrone") {
+    if (name === "max") {
       return current;
     }
     const next = path.dirname(current);
@@ -288,7 +288,7 @@ export async function resolveGatewayServicePackage(
   const entrypointReal = await tryRealpath(entrypoint);
   checkDeadline?.();
   const packageRoot = entrypointReal
-    ? await resolveAurotronePackageRoot(entrypointReal, checkDeadline)
+    ? await resolveMaxPackageRoot(entrypointReal, checkDeadline)
     : undefined;
   checkDeadline?.();
   const packageRootReal = await tryRealpath(packageRoot);

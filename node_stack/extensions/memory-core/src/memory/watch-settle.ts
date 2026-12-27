@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   readObservationSnapshot,
   type ObservationRoot,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/file-access-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 
 export type MemoryWatchFile = { root: ObservationRoot; relative: string; sample: boolean };
 type MemoryWatchEventStats = { size: number; mtimeMs: number };

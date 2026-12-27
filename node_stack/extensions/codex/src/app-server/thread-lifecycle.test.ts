@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ModelCompatConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ModelCompatConfig } from "max/plugin-sdk/provider-model-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { codexCatalogHomeId } from "../session-catalog-home-id.js";
 import { CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS } from "./attempt-client-cleanup.js";
@@ -22,7 +22,7 @@ import { prepareTestNativeExecutionPolicy } from "./native-execution-policy.test
 import { buildCodexAppServerConnectionFingerprint } from "./plugin-app-cache-key.js";
 import type { CodexPluginThreadConfig } from "./plugin-thread-config.js";
 import { buildCodexProjectDocThreadConfig } from "./project-doc-thread-config.js";
-import { CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
+import { CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
 import { resolveCodexAppServerReasoningEffort } from "./reasoning-effort.js";
 import {
   createCodexAppServerBindingStore,
@@ -64,7 +64,7 @@ import {
 } from "./thread-requests.js";
 import { buildTurnStartParams } from "./turn-params.js";
 
-it("uses direct Aurotrone functions and hosted web search for subscription sharing", async () => {
+it("uses direct Max functions and hosted web search for subscription sharing", async () => {
   const params = createAttemptParams({ provider: "openai", authProfileId: "openai:sharing" });
   const profile = params.authProfileStore!.profiles["openai:sharing"]!;
   params.authProfileStore!.profiles["openai:sharing"] = {
@@ -94,7 +94,7 @@ it("uses direct Aurotrone functions and hosted web search for subscription shari
     webSearchAllowed: true,
   });
   expect(start.environments).toEqual([]);
-  expect(start.modelProvider).toBe("aurotrone_token_sharing");
+  expect(start.modelProvider).toBe("max_token_sharing");
   expect(
     (
       await buildThreadResumeParams(params, {
@@ -102,7 +102,7 @@ it("uses direct Aurotrone functions and hosted web search for subscription shari
         threadId: "thread-1",
       })
     ).modelProvider,
-  ).toBe("aurotrone_token_sharing");
+  ).toBe("max_token_sharing");
   expect(start.config).toMatchObject({
     "features.code_mode": false,
     "features.apps": false,
@@ -285,7 +285,7 @@ const finalThreadId = "thread-final";
 
 function installLifecycleHooks() {
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-lifecycle-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-lifecycle-"));
     workspaceDir = path.join(tempDir, "workspace");
     resetCodexTestBindingStore();
   });
@@ -598,7 +598,7 @@ describe("Codex app-server native code mode config", () => {
       const dynamicTools = [
         {
           type: "namespace" as const,
-          name: CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+          name: CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
           description: "",
           tools: [],
         },
@@ -645,7 +645,7 @@ describe("Codex app-server native code mode config", () => {
             : {}),
           direct_only_tool_namespaces: [
             ...(configured ? ["vendor_direct"] : []),
-            CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+            CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
           ],
         });
         expect(request.config?.["code_mode.direct_only_tool_namespaces"]).toBeUndefined();
@@ -1609,7 +1609,7 @@ describe("Codex app-server supervised branch lifecycle", () => {
       environments: [{ environmentId: "local", cwd: workspaceDir }],
     });
     expect(startParams.baseInstructions).toEqual(expect.stringContaining("## Codex Runtime"));
-    expect(materialized.preparedAurotroneBaseInstructions).toBe(startParams.baseInstructions);
+    expect(materialized.preparedMaxBaseInstructions).toBe(startParams.baseInstructions);
     for (const config of [forkParams.config, startParams.config] as Array<
       Record<string, unknown>
     >) {
@@ -1727,7 +1727,7 @@ describe("Codex app-server supervised branch lifecycle", () => {
       `rollout-${finalThreadId}.jsonl`,
     );
     attempt.pluginHarnessToolPolicyRestricted = true;
-    attempt.toolsAllow = ["aurotrone"];
+    attempt.toolsAllow = ["max"];
     const identity = await seedPendingSupervisionBinding(attempt);
     const request = vi.fn(async (method: string, requestParams?: unknown) => {
       if (method === "config/read") {

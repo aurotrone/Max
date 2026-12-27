@@ -25,8 +25,8 @@ type CheckResources = Parameters<typeof applyLocalTsgoPolicy>[2];
 function makeEnv(overrides: NodeJS.ProcessEnv = {}) {
   return {
     ...process.env,
-    AUROTRONE_LOCAL_CHECK: "1",
-    AUROTRONE_LOCAL_CHECK_MODE: undefined,
+    MAX_LOCAL_CHECK: "1",
+    MAX_LOCAL_CHECK_MODE: undefined,
     GITHUB_ACTIONS: undefined,
     ...overrides,
   };
@@ -37,13 +37,13 @@ it("keeps tsgo type checking on hosts without a tsrs binary", () => {
   expect(resolveTypeCheckTool("win32", "x64", {})).toBe("tsgo");
 });
 
-it("lets AUROTRONE_TYPECHECKER force the tsgo fallback", () => {
-  expect(resolveTypeCheckTool("linux", "x64", { AUROTRONE_TYPECHECKER: "tsgo" })).toBe("tsgo");
-  expect(resolveTypeCheckTool("linux", "x64", { AUROTRONE_TYPECHECKER: " tsrs " })).toBe("tsrs");
-  expect(() => resolveTypeCheckTool("win32", "x64", { AUROTRONE_TYPECHECKER: "tsrs" })).toThrow(
+it("lets MAX_TYPECHECKER force the tsgo fallback", () => {
+  expect(resolveTypeCheckTool("linux", "x64", { MAX_TYPECHECKER: "tsgo" })).toBe("tsgo");
+  expect(resolveTypeCheckTool("linux", "x64", { MAX_TYPECHECKER: " tsrs " })).toBe("tsrs");
+  expect(() => resolveTypeCheckTool("win32", "x64", { MAX_TYPECHECKER: "tsrs" })).toThrow(
     /no binary for win32-x64/,
   );
-  expect(() => resolveTypeCheckTool("linux", "x64", { AUROTRONE_TYPECHECKER: "tsc" })).toThrow(
+  expect(() => resolveTypeCheckTool("linux", "x64", { MAX_TYPECHECKER: "tsc" })).toThrow(
     /must be tsrs or tsgo/,
   );
 });
@@ -51,13 +51,13 @@ it("lets AUROTRONE_TYPECHECKER force the tsgo fallback", () => {
 it("uses Go profiling without silently ignoring an explicit tsrs request", () => {
   expect(resolveTypeCheckTool("linux", "x64", {}, ["--pprofDir=profiles"])).toBe("tsgo");
   expect(() =>
-    resolveTypeCheckTool("linux", "x64", { AUROTRONE_TYPECHECKER: "tsrs" }, ["--pprofDir=profiles"]),
+    resolveTypeCheckTool("linux", "x64", { MAX_TYPECHECKER: "tsrs" }, ["--pprofDir=profiles"]),
   ).toThrow(/tsrs does not support --pprofDir/);
 });
 
 it("resolves repo tools from the primary checkout for dependency-less worktrees", () => {
-  const primaryRoot = createTempDir("aurotrone-primary-checkout-");
-  const cwd = path.join(primaryRoot, ".codex", "worktrees", "task", "aurotrone");
+  const primaryRoot = createTempDir("max-primary-checkout-");
+  const cwd = path.join(primaryRoot, ".codex", "worktrees", "task", "max");
   const localPath = path.resolve(cwd, "node_modules", ".bin", "oxlint");
   const primaryPath = path.join(primaryRoot, "node_modules", ".bin", "oxlint");
 
@@ -72,7 +72,7 @@ it("resolves repo tools from the primary checkout for dependency-less worktrees"
 });
 
 it("creates a Windows junction once for declaration dependencies", () => {
-  const cwd = createTempDir("aurotrone-primary-toolchain-");
+  const cwd = createTempDir("max-primary-toolchain-");
   const primaryNodeModules = path.join(cwd, "installed");
   const localNodeModules = path.join(cwd, "node_modules");
   fs.mkdirSync(primaryNodeModules);
@@ -95,9 +95,9 @@ it.each([
   { env: { CI: "true", PATH: "/usr/bin" }, disabled: ["0"], enabled: "0" },
 ])("resolves wrapper policy for $env", ({ env, disabled, enabled }) => {
   for (const value of disabled) {
-    expect(resolveLocalCheckEnv({ ...env, AUROTRONE_LOCAL_CHECK: value })).toEqual({
+    expect(resolveLocalCheckEnv({ ...env, MAX_LOCAL_CHECK: value })).toEqual({
       ...env,
-      AUROTRONE_LOCAL_CHECK: enabled,
+      MAX_LOCAL_CHECK: enabled,
     });
   }
 });
@@ -105,15 +105,15 @@ it.each([
 it("applies tsgo profiling without a throttled mode", () => {
   const args: readonly string[] = ["-p", "tsconfig.ui.json"];
   const profiles = ".artifacts/profiles";
-  const result = applyLocalTsgoPolicy([...args], { AUROTRONE_TSGO_PPROF_DIR: profiles }, ROOMY_HOST);
+  const result = applyLocalTsgoPolicy([...args], { MAX_TSGO_PPROF_DIR: profiles }, ROOMY_HOST);
   expect(result.args).toEqual([...args, "--declaration", "false", "--pprofDir", profiles]);
-  for (const key of ["AUROTRONE_LOCAL_CHECK_MODE", "GOMAXPROCS", "GOMEMLIMIT"]) {
+  for (const key of ["MAX_LOCAL_CHECK_MODE", "GOMAXPROCS", "GOMEMLIMIT"]) {
     expect(result.env[key], key).toBeUndefined();
   }
 });
 
 it("applies tsgo policy for a single CPU", () => {
-  const env = makeEnv({ AUROTRONE_LOCAL_CHECK_MODE: "throttled" });
+  const env = makeEnv({ MAX_LOCAL_CHECK_MODE: "throttled" });
   const result = applyLocalTsgoPolicy([], env, { logicalCpuCount: 1, totalMemoryBytes: 16 * GIB });
   expect(result.env.GOMAXPROCS).toBe("1");
 });
@@ -143,9 +143,9 @@ it.runIf(resolveTypeCheckTool(process.platform, process.arch, {}) === "tsrs")(
       policy({}, { ...host, logicalCpuCount: 11 }),
       policy({}, { ...host, memoryCapacityBytes: 24 * GIB - 1 }),
       policy({}, { ...host, memoryCapacityBytes: null }),
-      policy({ AUROTRONE_LOCAL_CHECK_MODE: "throttled" }),
-      policy({ AUROTRONE_TYPECHECKER: "tsgo" }),
-      policy({ AUROTRONE_TSGO_PPROF_DIR: ".artifacts/profiles" }),
+      policy({ MAX_LOCAL_CHECK_MODE: "throttled" }),
+      policy({ MAX_TYPECHECKER: "tsgo" }),
+      policy({ MAX_TSGO_PPROF_DIR: ".artifacts/profiles" }),
       policy({}, host, "tsconfig.ui.json"),
       applyLocalTsgoPolicy([], {}, host),
     ]) {
@@ -154,7 +154,7 @@ it.runIf(resolveTypeCheckTool(process.platform, process.arch, {}) === "tsrs")(
   },
 );
 
-it.each([{ AUROTRONE_TYPECHECKER: "tsgo" }, { AUROTRONE_TSGO_PPROF_DIR: ".artifacts/profiles" }])(
+it.each([{ MAX_TYPECHECKER: "tsgo" }, { MAX_TSGO_PPROF_DIR: ".artifacts/profiles" }])(
   "preserves extension Go sizing for %j",
   (env) => {
     const resources = {
@@ -183,7 +183,7 @@ it("sizes compiler workers from unresolved capacity instead of remaining memory"
   for (const ci of [undefined, "true"]) {
     const inputEnv = makeEnv({
       CI: ci,
-      AUROTRONE_LOCAL_CHECK: ci ? "0" : "1",
+      MAX_LOCAL_CHECK: ci ? "0" : "1",
       ...noGoEnv,
     });
     for (const [result, flag] of [
@@ -204,9 +204,9 @@ function bounded(
 ) {
   const inputEnv: NodeJS.ProcessEnv = makeEnv({
     CI: "true",
-    AUROTRONE_LOCAL_CHECK: "0",
-    AUROTRONE_OXLINT_BATCH_CONCURRENCY: "1",
-    AUROTRONE_OXLINT_BOUNDED_SHARD_ARGS: JSON.stringify(args),
+    MAX_LOCAL_CHECK: "0",
+    MAX_OXLINT_BATCH_CONCURRENCY: "1",
+    MAX_OXLINT_BOUNDED_SHARD_ARGS: JSON.stringify(args),
     ...noGoEnv,
     ...env,
   });
@@ -254,7 +254,7 @@ it("throttles bounded CI admission with unknown available memory", () => {
 
 it("defaults only serialized npm preflight core lint on roomy CI hosts", () => {
   const core = ["--tsconfig", "config/tsconfig/oxlint.core.json"];
-  const preflight = { AUROTRONE_OXLINT_NPM_PREFLIGHT_CORE: "1" };
+  const preflight = { MAX_OXLINT_NPM_PREFLIGHT_CORE: "1" };
   const roomy = {
     logicalCpuCount: 8,
     totalMemoryBytes: 31 * GIB,
@@ -280,7 +280,7 @@ it("defaults only serialized npm preflight core lint on roomy CI hosts", () => {
 });
 
 it("keeps prep and oxlint resource policies separate", () => {
-  const cwd = createTempDir("aurotrone-oxlint-go-limit-");
+  const cwd = createTempDir("max-oxlint-go-limit-");
   fs.mkdirSync(path.join(cwd, ".git"));
   const capturePath = path.join(cwd, "children.jsonl");
   const oxlintPath = path.join(cwd, "node_modules", ".bin", "oxlint");
@@ -295,8 +295,8 @@ fs.appendFileSync(process.env.CAPTURE_PATH, JSON.stringify([step, ...Object.valu
   fs.chmodSync(oxlintPath, 0o755);
   const env = makeEnv({
     CAPTURE_PATH: capturePath,
-    AUROTRONE_LINT_TOOL: "oxlint",
-    AUROTRONE_OXLINT_SKIP_PREPARE: undefined,
+    MAX_LINT_TOOL: "oxlint",
+    MAX_OXLINT_SKIP_PREPARE: undefined,
     ...noGoEnv,
   });
 
@@ -335,7 +335,7 @@ it.each([undefined, "-fjson"])(
   (formatArg) => {
     const { args } = applyLocalOxlintPolicy(
       formatArg ? [formatArg] : ["--", "src/example.ts"],
-      makeEnv({ GITHUB_ACTIONS: "true", AUROTRONE_LOCAL_CHECK_MODE: "full" }),
+      makeEnv({ GITHUB_ACTIONS: "true", MAX_LOCAL_CHECK_MODE: "full" }),
       ROOMY_HOST,
     );
     if (formatArg) {
@@ -355,7 +355,7 @@ function fixture(native = false) {
   ]) {
     vi.stubEnv(key, undefined);
   }
-  const root = fs.realpathSync(createTempDir("aurotrone-toolchain-ownership-"));
+  const root = fs.realpathSync(createTempDir("max-toolchain-ownership-"));
   const checkout = path.join(root, "checkout");
   const configured = " modules";
   const modules = path.join(root, native ? "checkout/ modules" : "primary/node_modules");
@@ -499,7 +499,7 @@ it.runIf(resolveTypeCheckTool(process.platform, process.arch, {}) === "tsrs")(
       );
     }
     expect(
-      applyLocalTsgoPolicy(config, { AUROTRONE_TYPECHECKER: "tsgo" }, host, "test").args,
+      applyLocalTsgoPolicy(config, { MAX_TYPECHECKER: "tsgo" }, host, "test").args,
     ).toContain("--singleThreaded");
     expect(
       applyLocalTsgoPolicy(config, {}, { ...host, memoryCapacityBytes: null }, "test").args,

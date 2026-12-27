@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { SILENT_REPLY_TOKEN } from "../../../auto-reply/tokens.js";
 import { isInternalSessionEffectsKey } from "../../../config/sessions/internal-session-key.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isAgentEventLifecycleGenerationCurrent } from "../../../infra/agent-events.js";
 import { isCronRunSessionKey } from "../../../sessions/session-key-utils.js";
 import { mergeAgentRunTerminalReplySnapshot } from "../../agent-run-terminal-reply.js";
@@ -483,7 +483,7 @@ function planTerminalTermination(
   params: {
     now: number;
     reason: string;
-    getRuntimeConfig(): AurotroneConfig;
+    getRuntimeConfig(): MaxConfig;
     suppressSessionEffects?: boolean;
     suppressTaskDelivery?: boolean;
     killClaim?: NonNullable<SubagentRunRecord["killIntent"]>;

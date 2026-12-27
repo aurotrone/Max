@@ -2,10 +2,10 @@ import {
   WORKBOARD_STATUSES,
   WORKBOARD_VERIFICATION_OUTCOMES,
   type WorkboardCard,
-} from "@aurotrone/workboard-contract";
-import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/core";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "@max/workboard-contract";
+import { jsonResult, readStringParam } from "max/plugin-sdk/core";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import type { AnyAgentTool, MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 import { redactClaimToken } from "./card-redaction.js";
 import { normalizeCappedStringList } from "./store-string-lists.js";
@@ -19,7 +19,7 @@ import {
 } from "./tools-card-mutations.js";
 import { createWorkboardOrchestrationTools } from "./tools-orchestration.js";
 
-function contextOwner(ctx: AurotronePluginToolContext | undefined): string {
+function contextOwner(ctx: MaxPluginToolContext | undefined): string {
   return ctx?.agentId || ctx?.sessionKey || ctx?.sessionId || "agent";
 }
 
@@ -223,7 +223,7 @@ const toolSchemas = {
 };
 
 export function createWorkboardTools(params: {
-  context?: AurotronePluginToolContext;
+  context?: MaxPluginToolContext;
   store: WorkboardStore;
   gateway?: Parameters<typeof createWorkboardOrchestrationTools>[0]["gateway"];
 }): AnyAgentTool[] {

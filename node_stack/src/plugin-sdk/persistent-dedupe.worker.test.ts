@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as workerClient from "../plugin-state/plugin-state-worker-client.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createChannelReplayGuard,
   createClaimableDedupe,
@@ -68,7 +68,7 @@ describe("persistent dedupe worker", () => {
   ] as const)(
     "preserves replacement ownership after $phase / $operation",
     async ({ phase, operation, readFails }) => {
-      await withAurotroneTestState({ label: "dedupe-claim-replacement" }, async () => {
+      await withMaxTestState({ label: "dedupe-claim-replacement" }, async () => {
         const { ready, gate, wait } = pauseWorkerResult();
         if (phase === "lookup") {
           const lookup = workerClient.lookupPluginStateInWorker;
@@ -136,7 +136,7 @@ describe("persistent dedupe worker", () => {
   );
 
   it("retains current memory duplicates when an unrelated forget invalidates pending publication", async () => {
-    await withAurotroneTestState({ label: "dedupe-current-memory" }, async () => {
+    await withMaxTestState({ label: "dedupe-current-memory" }, async () => {
       const dedupe = createPersistentDedupe({
         ...options,
         pluginId: "dedupe-memory-budget",
@@ -154,7 +154,7 @@ describe("persistent dedupe worker", () => {
   it.each(["commit", "forget"] as const)(
     "joins all multi-key %s writes before returning failure",
     async (operation) => {
-      await withAurotroneTestState({ label: "dedupe-write-settlement" }, async () => {
+      await withMaxTestState({ label: "dedupe-write-settlement" }, async () => {
         const guard = createChannelReplayGuard<{ keys: string[] }>({
           dedupe: strictOptions,
           buildReplayKey: (event) => event.keys,
@@ -221,7 +221,7 @@ describe("persistent dedupe worker", () => {
   );
 
   it("keeps replay, bounded storage and legacy namespaces off the caller", async () => {
-    await withAurotroneTestState({ label: "persistent-dedupe-worker" }, async (state) => {
+    await withMaxTestState({ label: "persistent-dedupe-worker" }, async (state) => {
       const native = requireNodeSqlite();
       const sql = [
         vi.spyOn(native.DatabaseSync.prototype, "prepare"),
@@ -261,7 +261,7 @@ describe("persistent dedupe worker", () => {
   });
 
   it("rechecks concurrent observations so exactly one instance records a new key", async () => {
-    await withAurotroneTestState({ label: "dedupe-competing-writers" }, async () => {
+    await withMaxTestState({ label: "dedupe-competing-writers" }, async () => {
       const observe = workerClient.observePluginStateInWorker;
       const ready = createDeferredCore();
       const gate = createDeferredCore();
@@ -290,7 +290,7 @@ describe("persistent dedupe worker", () => {
   });
 
   it("orders forget after an unfinished recording through a legacy namespace alias", async () => {
-    await withAurotroneTestState({ label: "dedupe-forget-order" }, async (state) => {
+    await withMaxTestState({ label: "dedupe-forget-order" }, async (state) => {
       const { ready, gate } = pauseObservation();
       const createDedupe = () =>
         createPersistentDedupe({
@@ -316,7 +316,7 @@ describe("persistent dedupe worker", () => {
   });
 
   it("records again after an intervening forget and retains the replacement operation", async () => {
-    await withAurotroneTestState({ label: "dedupe-record-forget-record" }, async () => {
+    await withMaxTestState({ label: "dedupe-record-forget-record" }, async () => {
       const observe = workerClient.observePluginStateInWorker;
       const entered = [createDeferredCore(), createDeferredCore()];
       const gates = [createDeferredCore(), createDeferredCore()];
@@ -360,8 +360,8 @@ describe("persistent dedupe worker", () => {
   });
 
   it("captures database selection before queueing while later calls follow the new environment", async () => {
-    await withAurotroneTestState({ label: "dedupe-queued-source" }, async (state) => {
-      await withAurotroneTestState(
+    await withMaxTestState({ label: "dedupe-queued-source" }, async (state) => {
+      await withMaxTestState(
         { label: "dedupe-next-source", applyEnv: false },
         async (other) => {
           const { ready, gate } = pauseObservation();
@@ -369,7 +369,7 @@ describe("persistent dedupe worker", () => {
           const first = dedupe.checkAndRecord("first");
           await ready.promise;
           const queued = dedupe.checkAndRecord("queued");
-          vi.stubEnv("AUROTRONE_STATE_DIR", other.stateDir);
+          vi.stubEnv("MAX_STATE_DIR", other.stateDir);
           try {
             gate.resolve();
             expect(await first).toBe(true);
@@ -391,7 +391,7 @@ describe("persistent dedupe worker", () => {
   });
 
   it("refuses queued writes from a closed admission after the same database is reopened", async () => {
-    await withAurotroneTestState({ label: "dedupe-queued-close" }, async () => {
+    await withMaxTestState({ label: "dedupe-queued-close" }, async () => {
       const { ready, gate } = pauseObservation();
       const dedupe = createPersistentDedupe(strictOptions);
       const first = dedupe.checkAndRecord("first");
@@ -399,7 +399,7 @@ describe("persistent dedupe worker", () => {
       const queued = dedupe.checkAndRecord("queued");
       const outcomes = Promise.allSettled([first, queued]);
       try {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         const reopened = createPersistentDedupe(options);
         expect(await reopened.checkAndRecord("replacement")).toBe(true);
         gate.resolve();

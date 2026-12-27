@@ -11,9 +11,9 @@ import {
 import { installDatabaseEngineSelection } from "../../infra/database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "../../infra/database-engine/registry.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createRetryController } from "../embedded-agent-runner/run/failover-retry-controller.test-support.js";
 import { loadPersistedAuthProfileStore } from "./persisted.js";
@@ -21,8 +21,8 @@ import { saveAuthProfileStore } from "./store-runtime.js";
 import type { AuthProfileStore } from "./types.js";
 
 assert.equal(threadId, 0);
-const connection = process.env.AUROTRONE_TEST_AUTH_INLINE_PG_CONNECTION;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const connection = process.env.MAX_TEST_AUTH_INLINE_PG_CONNECTION;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(connection);
 assert(stateDir);
 const engine = process.argv[2] ?? "postgres";
@@ -51,10 +51,10 @@ const config = {
 };
 setRuntimeConfigSnapshot(config);
 const agentDir = path.join(stateDir, "agents", "voice", "agent");
-const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "voice" });
+const agentPath = resolveMaxAgentSqlitePath({ agentId: "voice" });
 try {
   admit(() => {
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
     saveAuthProfileStore({ version: 1, profiles: {} }, undefined, {
       filterExternalAuthProfiles: false,
       syncExternalCli: false,
@@ -64,7 +64,7 @@ try {
       syncExternalCli: false,
     });
   });
-  const database = admit(() => openAurotroneAgentDatabase({ agentId: "voice" }));
+  const database = admit(() => openMaxAgentDatabase({ agentId: "voice" }));
   const assertGuard = () => {
     if (engine === "postgres") {
       assert.throws(
@@ -104,7 +104,7 @@ try {
   await cleanupSessionStateForTest({ stateDir });
   if (engine === "postgres" && existsSync(agentPath)) {
     using anchor = openNodeSqliteDatabase(agentPath, { readOnly: true });
-    const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+    const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
     const client = new pg.Client({ connectionString: connection });
     await client.connect();
     try {

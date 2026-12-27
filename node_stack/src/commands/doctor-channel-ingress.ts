@@ -15,7 +15,7 @@ export async function noteChannelIngressDeadLetters(): Promise<void> {
   );
   lines.push(
     `- Inspect with ${formatCliCommand(
-      `aurotrone channels dead-letters list --channel ${quoteCliArg(first.channelId)} --account ${quoteCliArg(first.accountId)}`,
+      `max channels dead-letters list --channel ${quoteCliArg(first.channelId)} --account ${quoteCliArg(first.accountId)}`,
     )}.`,
   );
   note(lines.join("\n"), "Channel ingress");

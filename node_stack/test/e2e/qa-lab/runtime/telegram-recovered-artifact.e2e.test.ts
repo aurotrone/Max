@@ -4,9 +4,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { Socket } from "node:net";
 import path from "node:path";
 import { buffer as readRequest } from "node:stream/consumers";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { createFixtureLifetime } from "max/plugin-sdk/test-env";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import {
   createQaGatewayChild,
@@ -239,11 +239,11 @@ beforeAll(async () => {
       });
       const apiRoot = await listenLoopback(server);
       setupAbort.signal.throwIfAborted();
-      workspace = fixture.createTempDir("aurotrone-recovered-artifact-");
-      await mkdir(path.join(workspace, ".aurotrone"), { recursive: true });
+      workspace = fixture.createTempDir("max-recovered-artifact-");
+      await mkdir(path.join(workspace, ".max"), { recursive: true });
       setupAbort.signal.throwIfAborted();
       await writeFile(
-        path.join(workspace, ".aurotrone", "settings.json"),
+        path.join(workspace, ".max", "settings.json"),
         JSON.stringify({ retry: { provider: { maxRetries: 0 } } }),
       );
       setupAbort.signal.throwIfAborted();
@@ -267,8 +267,8 @@ beforeAll(async () => {
             commands: { native: false },
           }),
           runtimeEnvPatch: {
-            AUROTRONE_SKIP_CHANNELS: undefined,
-            AUROTRONE_SKIP_PROVIDERS: undefined,
+            MAX_SKIP_CHANNELS: undefined,
+            MAX_SKIP_PROVIDERS: undefined,
           },
           mutateConfig: (cfg) => {
             bindTelegramProof(cfg);

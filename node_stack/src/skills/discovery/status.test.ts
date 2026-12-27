@@ -30,7 +30,7 @@ const toolInstallers: NonNullable<SkillEntry["metadata"]>["install"] = [
 ];
 let workspaceDir: string;
 beforeEach(() => {
-  workspaceDir = tempDirs.make("aurotrone-skill-status-");
+  workspaceDir = tempDirs.make("max-skill-status-");
 });
 
 function reportFor(entries: SkillEntry[]) {
@@ -63,7 +63,7 @@ describe("buildWorkspaceSkillStatus", () => {
         name,
         description: "Requires local tools",
         metadata: JSON.stringify({
-          aurotrone: {
+          max: {
             requires: { bins: ["fixture-tool"], anyBins: ["fixture-alt", "fixture-other"] },
             install: toolInstallers,
           },
@@ -74,10 +74,10 @@ describe("buildWorkspaceSkillStatus", () => {
       {
         HOME: workspaceDir,
         USERPROFILE: workspaceDir,
-        AUROTRONE_HOME: workspaceDir,
-        AUROTRONE_STATE_DIR: path.join(workspaceDir, "state"),
-        AUROTRONE_BUNDLED_SKILLS_DIR: path.join(workspaceDir, "bundled-skills"),
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(workspaceDir, "bundled-plugins"),
+        MAX_HOME: workspaceDir,
+        MAX_STATE_DIR: path.join(workspaceDir, "state"),
+        MAX_BUNDLED_SKILLS_DIR: path.join(workspaceDir, "bundled-skills"),
+        MAX_BUNDLED_PLUGINS_DIR: path.join(workspaceDir, "bundled-plugins"),
         PATH: binDir,
         PATHEXT: ".CMD",
       },
@@ -127,7 +127,7 @@ describe("buildWorkspaceSkillStatus", () => {
   it("preserves file facts and requested Skill Card content for caller-supplied entries", async () => {
     const content = "# Selected Skill Card\n";
     const { skillDir, cardPath } = await cardFixture(content);
-    const entry = createEntry("selected", { baseDir: skillDir, source: "aurotrone-workspace" });
+    const entry = createEntry("selected", { baseDir: skillDir, source: "max-workspace" });
     const result = await prepareWorkspaceSkillStatus(workspaceDir, {
       entries: [entry],
       skillCardKey: "selected",
@@ -257,10 +257,10 @@ describe("buildWorkspaceSkillStatus", () => {
   it.each(process.platform === "win32" ? [false] : [false, true])(
     "requires a managed lockfile and follows a linked install directory: %s",
     async (linked) => {
-      const managedParentDir = tempDirs.make("aurotrone-managed-");
+      const managedParentDir = tempDirs.make("max-managed-");
       const managedSkillsDir = path.join(managedParentDir, "skills");
       const installDir = path.join(managedSkillsDir, "global-skill");
-      const skillDir = linked ? tempDirs.make("aurotrone-skill-target-") : installDir;
+      const skillDir = linked ? tempDirs.make("max-skill-target-") : installDir;
       await fs.mkdir(managedSkillsDir, { recursive: true });
       await writeSkill({ dir: skillDir, name: "global-skill", description: "Global skill" });
       if (linked) {
@@ -277,7 +277,7 @@ describe("buildWorkspaceSkillStatus", () => {
       const skill = report.skills.find((entry) => entry.skillKey === "global-skill");
       if (linked) {
         expect(skill).toMatchObject({
-          source: "aurotrone-managed",
+          source: "max-managed",
           baseDir: await fs.realpath(skillDir),
           aurohub: {
             status: "linked",
@@ -312,9 +312,9 @@ describe("buildWorkspaceSkillStatus", () => {
     const report = buildWorkspaceSkillStatus(workspaceDir, {
       config: { skills: { allowBundled: [] } },
       entries: [
-        createEntry("bundled", { source: "aurotrone-bundled" }),
-        createEntry("custodian", { source: "aurotrone-custodian" }),
-        createEntry("workspace", { source: "aurotrone-workspace" }),
+        createEntry("bundled", { source: "max-bundled" }),
+        createEntry("custodian", { source: "max-custodian" }),
+        createEntry("workspace", { source: "max-workspace" }),
       ],
     });
 
@@ -332,22 +332,22 @@ describe("buildWorkspaceSkillStatus", () => {
   });
 
   it("preserves source, keys, order and distinct visibility reasons in a mixed skill pack", () => {
-    const missingBin = "aurotrone-test-definitely-missing-skill-bin";
-    const env = "AUROTRONE_TEST_MISSING_SKILL_KEY";
-    const pkg = "@aurotrone/missing-skill-bin";
+    const missingBin = "max-test-definitely-missing-skill-bin";
+    const env = "MAX_TEST_MISSING_SKILL_KEY";
+    const pkg = "@max/missing-skill-bin";
     const visible = { eligible: true, modelVisible: true, commandVisible: true };
     const hidden = { eligible: false, modelVisible: false, commandVisible: false };
     const cases: Array<[string, Parameters<typeof createEntry>[1], Partial<SkillStatus>]> = [
       [
         "ready",
         {
-          source: "aurotrone-workspace",
+          source: "max-workspace",
           metadata: { skillKey: "workspace-key" },
           exposure: { includeInRuntimeRegistry: true } as SkillEntry["exposure"],
         },
         {
           ...visible,
-          source: "aurotrone-workspace",
+          source: "max-workspace",
           skillKey: "workspace-key",
           bundled: false,
           blockedByAgentFilter: false,
@@ -388,10 +388,10 @@ describe("buildWorkspaceSkillStatus", () => {
       ["disabled", {}, { ...hidden, disabled: true }],
       [
         "bundled-blocked",
-        { source: "aurotrone-bundled" },
+        { source: "max-bundled" },
         {
           ...hidden,
-          source: "aurotrone-bundled",
+          source: "max-bundled",
           skillKey: "bundled-blocked",
           bundled: true,
           blockedByAllowlist: true,
@@ -399,12 +399,12 @@ describe("buildWorkspaceSkillStatus", () => {
       ],
       [
         "custodian",
-        { source: "aurotrone-custodian" },
+        { source: "max-custodian" },
         {
           ...visible,
           modelVisible: false,
           commandVisible: false,
-          source: "aurotrone-custodian",
+          source: "max-custodian",
           skillKey: "custodian",
           bundled: true,
           blockedByAgentFilter: true,

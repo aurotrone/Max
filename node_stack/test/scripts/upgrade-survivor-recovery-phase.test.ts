@@ -34,7 +34,7 @@ it.skipIf(process.platform === "win32").each([
       "-c",
       `set -euo pipefail
 exec 3>&1
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 ARTIFACT_ROOT="$1"
 RUNTIME_ROOT="$1"
 FAULT="$2"
@@ -43,7 +43,7 @@ SCENARIO=base
 COMMAND_TIMEOUT=1500s
 candidate_tarball=candidate.tgz
 candidate_version=2026.10.2
-AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR=registry
+MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR=registry
 NPM_CONFIG_REGISTRY=registry
 CURRENT_PHASE=""
 FAILURE_PHASE=""
@@ -56,7 +56,7 @@ json_event() { :; }
 cleanup() { :; }
 write_summary() { :; }
 prepare_candidate_tarball() { :; }
-aurotrone_prepublish_plugin_registry_start() { :; }
+max_prepublish_plugin_registry_start() { :; }
 timeout() {
   [ "$1" != --kill-after=1s ] || return 0
   shift
@@ -70,7 +70,7 @@ node() {
     scripts/e2e/lib/update-first-hop-package-fixtures.mjs)
       printf '{"targetVersion":"2026.10.3"}\\n' ;;
     -p) printf '2026.10.3' ;;
-    --input-type=module) cat >/dev/null; printf '@aurotrone/codex\t%s\n' runtime.tgz ;;
+    --input-type=module) cat >/dev/null; printf '@max/codex\t%s\n' runtime.tgz ;;
     scripts/e2e/lib/upgrade-survivor/diagnostics.mjs)
       printf 'capture\\t%s\\t%s\\n' "$4" "$5" >&3 ;;
     *) return 91 ;;
@@ -124,11 +124,11 @@ it.skipIf(process.platform === "win32").each([
 exec 3>&1
 source scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh
 ARTIFACT_ROOT="$1"
-AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$1/gateway.log"
+MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$1/gateway.log"
 FAULT="$2"
 SCENARIO=base
 UPDATE_RESTART_MODE=auto-auth
-AUROTRONE_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE=absent
+MAX_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE=absent
 COMMAND_TIMEOUT=30
 restart_fixture_package=synthetic.tgz
 restart_fixture_version=2026.9.7
@@ -145,9 +145,9 @@ systemctl() {
     *) return 99 ;;
   esac
 }
-aurotrone_e2e_maybe_timeout() { shift; "$@"; }
-aurotrone_e2e_probe_tcp() { [ "$FAULT" = listener ]; }
-aurotrone_e2e_print_log() { cat "$1"; }
+max_e2e_maybe_timeout() { shift; "$@"; }
+max_e2e_probe_tcp() { [ "$FAULT" = listener ]; }
+max_e2e_print_log() { cat "$1"; }
 prepare_restart_inference() { printf 'inference\n'; }
 prepare_restart_plugin_release_selectors() { printf 'selectors\n'; }
 prepare_restart_fixture() { printf 'fixture\n'; }
@@ -206,7 +206,7 @@ baseline_plugin_version=""
 published_plugin_registry_args=()
 SCENARIO=base
 UPDATE_RESTART_MODE="$1"
-AUROTRONE_AUROHUB_URL=fixture
+MAX_AUROHUB_URL=fixture
 restart_fixture_version=2026.10.11-first-hop.0
 restart_plugin_fixture_dir="$2/restart-plugins"
 prepublish_capability_consent_supported=1
@@ -221,7 +221,7 @@ node() {
   [ "$1" = scripts/e2e/lib/upgrade-survivor/assertions.mjs ] || return 90
   [ "$2" = assert-npm-plugin-install ] || return 91
   [ "$3" = whatsapp ] || return 92
-  [ "$4" = @aurotrone/whatsapp ] || return 93
+  [ "$4" = @max/whatsapp ] || return 93
   [ "\${11}" = "$candidate_version" ] || return 98
   if [ "$UPDATE_RESTART_MODE" = auto-auth ]; then
     [ "$5" = "$restart_fixture_version" ] || return 94
@@ -286,8 +286,8 @@ RECOVERY_PLUGIN_MAINTENANCE_TIMEOUT_SECONDS=0
 STATUS="$2"
 last_update_restart_route="$3"
 UPDATE_RESTART_MODE="$4"
-aurotrone_e2e_print_log() { cat "$1"; }
-aurotrone_e2e_maybe_timeout() {
+max_e2e_print_log() { cat "$1"; }
+max_e2e_maybe_timeout() {
   if [ "$STATUS" = wrong-run ]; then
     printf '{"lastRun":{"runId":"other","steps":[{"step":"plugins","status":"completed"}]}}'
   else
@@ -360,7 +360,7 @@ it.skipIf(process.platform === "win32").each([
         "-c",
         `set -euo pipefail
 exec 3>&1
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 GATEWAY_AUTH_TOKEN_REF=fixture-token
 ARTIFACT_ROOT="$1"
 SUMMARY_JSON="$1/summary.json"
@@ -371,7 +371,7 @@ ROOT_MANAGED_VPS=0
 COMMAND_TIMEOUT=unchanged
 candidate_version=2026.9.7
 baseline_version=2026.9.6
-baseline_spec=aurotrone@2026.9.6
+baseline_spec=max@2026.9.6
 CANDIDATE_KIND=tarball
 UPDATE_JSON="$1/update.json"
 UPDATE_ERR="$1/update.err"
@@ -392,13 +392,13 @@ update_repair_required=0
 json_event() { printf 'event\t%s\t%s\n' "$1" "$2" >&3; }
 cleanup() { printf 'cleanup\n' >&3; }
 write_summary() { printf 'summary\t%s\t%s\t%s\n' "$1" "$FAILURE_PHASE" "$FAILURE_SIGNAL" >&3; }
-aurotrone_e2e_print_log() { :; }
+max_e2e_print_log() { :; }
 read_installed_version() {
   if [ "$FAULT" = version ]; then printf 'wrong'; else printf '2026.9.7'; fi
 }
-aurotrone_e2e_maybe_timeout() {
-  if [ "$2" = aurotrone ] && [ "$3" = gateway ]; then cat "$ARTIFACT_ROOT/serving.json"; return; fi
-  if [ "$2" = aurotrone ]; then printf 'validate\n' >&3; return 0; fi
+max_e2e_maybe_timeout() {
+  if [ "$2" = max ] && [ "$3" = gateway ]; then cat "$ARTIFACT_ROOT/serving.json"; return; fi
+  if [ "$2" = max ]; then printf 'validate\n' >&3; return 0; fi
   printf 'command\n' >&3
   case "$FAULT" in
     command|initial-command) return 17 ;;

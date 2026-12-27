@@ -131,7 +131,7 @@ export type UpdateCheckResult = {
 };
 
 const PUBLIC_NPM_REGISTRY_URL = "https://registry.npmjs.org/";
-const PUBLIC_NPM_PACKAGE_NAME = "aurotrone";
+const PUBLIC_NPM_PACKAGE_NAME = "max";
 
 function isLoopbackNpmRegistry(raw: string): boolean {
   try {
@@ -153,7 +153,7 @@ export function resolveUpdateRegistryTarget(
 ): { registryUrl: string; packageName: string } {
   const env = params.env ?? process.env;
   const packageName = params.packageName?.trim() || PUBLIC_NPM_PACKAGE_NAME;
-  const packageSpecOverride = env.AUROTRONE_UPDATE_PACKAGE_SPEC?.trim();
+  const packageSpecOverride = env.MAX_UPDATE_PACKAGE_SPEC?.trim();
   const registryOverride = env.NPM_CONFIG_REGISTRY?.trim() || env.npm_config_registry?.trim() || "";
 
   if (packageSpecOverride === packageName && isLoopbackNpmRegistry(registryOverride)) {
@@ -662,7 +662,7 @@ export async function checkUpdateStatus(params: {
   if (installKind === "unknown") {
     const failure = createUpdatePreflightFailure(
       "installation-unclassified",
-      `${await describeUpdateInstallRoot(root)} Service unit target: not inspected by update status installation checks; run aurotrone gateway status --deep.`,
+      `${await describeUpdateInstallRoot(root)} Service unit target: not inspected by update status installation checks; run max gateway status --deep.`,
     );
     params.signal?.throwIfAborted();
     return {

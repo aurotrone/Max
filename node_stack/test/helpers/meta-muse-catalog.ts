@@ -1,7 +1,7 @@
 import { createModelCatalogDecisions } from "../../src/agents/model-catalog-decisions.js";
 import { enrichHarnessRows } from "../../src/agents/model-catalog-entry.js";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { prepareModelsListResult } from "../../src/gateway/server-methods/models-list-result.js";
 import { withRemoteModelCatalogSnapshot } from "../../src/model-catalog/remote-overlay.js";
 import { createPluginMetadataSnapshotFixture } from "../../src/plugins/plugin-metadata.test-support.js";
@@ -34,7 +34,7 @@ export async function projectMetaMuseFixture(workspace: string) {
     ...router,
   ];
   const snapshot = { entries, routeVariants: [...api, ...native, ...router] };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         workspace,
@@ -80,7 +80,7 @@ export async function projectMetaMuseFixture(workspace: string) {
   });
   return withRemoteModelCatalogSnapshot(
     {
-      sourceUrl: "https://catalog.aurotrone.ai/models/v2/catalog.json",
+      sourceUrl: "https://catalog.max.ai/models/v2/catalog.json",
       generatedAt: hosted.generatedAt,
       revision: "source-fixture",
       providers: {},

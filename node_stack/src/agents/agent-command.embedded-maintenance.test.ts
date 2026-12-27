@@ -52,7 +52,7 @@ describe("agentCommand embedded maintenance", () => {
             sessionId,
             text: "answer",
             runner: "embedded",
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
           });
         });
       using schedule = vi
@@ -198,7 +198,7 @@ describe("agentCommand embedded maintenance", () => {
     const abortController = new AbortController();
     let pendingFinalDelivery: SessionEntry["pendingFinalDelivery"];
     state.runAgentAttemptMock.mockImplementationOnce(async () => {
-      return makeResult({ sessionId, text, runner, agentHarnessId: "aurotrone" });
+      return makeResult({ sessionId, text, runner, agentHarnessId: "max" });
     });
     const compact = async (params: { sessionEntry?: SessionEntry }) => {
       pendingFinalDelivery = params.sessionEntry?.pendingFinalDelivery;

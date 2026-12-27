@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { runActiveReplySteer } from "../../auto-reply/reply/agent-runner-steer-adoption.js";
@@ -25,7 +25,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import {
@@ -41,9 +41,9 @@ import {
   createTestUserTurnTranscriptTarget,
   readTranscriptMessages,
 } from "../../sessions/user-turn-transcript.test-support.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   readRunOperatorAuthority,
@@ -74,11 +74,11 @@ afterEach(() => {
 });
 
 it("steers configured, session and explicit inputs through current authority into Claude stdin", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const root = state.workspaceDir;
     const sessionKey = "agent:main:main";
     const policyKey = "agent:main:claude-steering-policy";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       commands: { text: true },
       agents: { defaults: { sandbox: { mode: "all" } }, entries: { main: {} } },
       tools: { sandbox: { tools: { deny: ["exec"] } }, exec: { security: "full", ask: "off" } },
@@ -392,7 +392,7 @@ it("steers configured, session and explicit inputs through current authority int
         expectedInputs.map((input) => (input === "explicit steer" ? "field note" : input)),
       );
       expect(messages.find((message) => message.content === "field note")).toMatchObject({
-        __aurotrone: {
+        __max: {
           media: [expect.objectContaining({ fileName: "field.md" })],
           importedFrom: "claude-cli",
           cliSessionId: "native-child-session",
@@ -411,12 +411,12 @@ it("steers configured, session and explicit inputs through current authority int
 });
 
 it("steers a spawned Claude child for its requester and refuses other sources", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const root = state.workspaceDir;
     const requesterKey = "agent:main:dashboard:coordinator";
     const childKey = "agent:main:subagent:claude-child";
-    openAurotroneAgentDatabase({ agentId: "main" });
-    const config: AurotroneConfig = { tools: { exec: { security: "full", ask: "off" } } };
+    openMaxAgentDatabase({ agentId: "main" });
+    const config: MaxConfig = { tools: { exec: { security: "full", ask: "off" } } };
     const { context } = await createExecution({ config, timeoutMs: 30_000 });
     const { params } = context;
     const { sessionId } = params;

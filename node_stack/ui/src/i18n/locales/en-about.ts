@@ -15,7 +15,7 @@ const enAbout = {
     linkDiscord: "Discord",
     linkX: "X (Twitter)",
     linkChangelog: "Changelog",
-    license: "© 2026 Aurotrone Foundation — MIT License.",
+    license: "© 2026 Max Foundation — MIT License.",
     artifactTitle: "Web app",
     artifactDetails: shared.artifactDetails,
     version: "Version",

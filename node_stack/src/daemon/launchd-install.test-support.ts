@@ -10,12 +10,12 @@ export const defaultProgramArguments = ["node", "-e", "process.exit(0)"];
 export function createDefaultLaunchdEnv(): Record<string, string | undefined> {
   return {
     HOME: "/Users/test",
-    AUROTRONE_PROFILE: "default",
+    MAX_PROFILE: "default",
   };
 }
 
 export function createLaunchdEnvWithGatewayPort(port: string): Record<string, string | undefined> {
-  return { ...createDefaultLaunchdEnv(), AUROTRONE_GATEWAY_PORT: port };
+  return { ...createDefaultLaunchdEnv(), MAX_GATEWAY_PORT: port };
 }
 
 export function createTestLaunchAgentPlist(params: {

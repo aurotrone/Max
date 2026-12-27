@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as state from "../state/aurotrone-state-db.js";
+import * as state from "../state/max-state-db.js";
 import * as ledger from "./update-run-ledger.js";
 import { updateOwedStepRow } from "./update-run-owed-step.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
@@ -8,12 +8,12 @@ import { updateRunLedgerSchema } from "./update-run-write.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await state.closeAurotroneStateDatabaseAsync();
-  state.closeAurotroneStateDatabaseForTest();
+  await state.closeMaxStateDatabaseAsync();
+  state.closeMaxStateDatabaseForTest();
 });
 
 function isolatedOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-compaction-") } };
+  return { env: { MAX_STATE_DIR: tempDirs.make("max-update-compaction-") } };
 }
 function timedStep(step: string, status: "completed" | "failed" = "completed") {
   return { step, status, startedAtMs: 1_000, endedAtMs: 2_000 };
@@ -32,7 +32,7 @@ describe("update run ledger compaction", () => {
       name: "database migration writes",
       exitCode: 0,
       warnings: [
-        `Automatic database restoration unavailable: databases changed after snapshot capture; the writer is unknown. Snapshots retained at ${options.env.AUROTRONE_STATE_DIR}/backup.`,
+        `Automatic database restoration unavailable: databases changed after snapshot capture; the writer is unknown. Snapshots retained at ${options.env.MAX_STATE_DIR}/backup.`,
       ],
     })) {
       write(entry);
@@ -46,7 +46,7 @@ describe("update run ledger compaction", () => {
       "warning:update-admission-fallback",
       "global update",
       "candidate-gateway-startup",
-      "aurotrone doctor",
+      "max doctor",
       "managed-service-restart",
       "managed-service update handoff",
       "warning:managed-service-reconciliation",
@@ -70,7 +70,7 @@ describe("update run ledger compaction", () => {
       write({
         ...step,
         detail: step.detail ?? detail,
-        ...(step.step === "aurotrone doctor" ? { configWriteRefusal: refusal } : {}),
+        ...(step.step === "max doctor" ? { configWriteRefusal: refusal } : {}),
       });
     }
     const notices = [
@@ -89,21 +89,21 @@ describe("update run ledger compaction", () => {
       write({ step: `warning:diagnostic-${index}`, status: "completed", detail });
     }
     ledger.finishUpdateRun(run.runId, { status: "succeeded" }, options);
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
     const persisted = ledger.getUpdateRun(run.runId, options)!;
     expect(persisted.steps).toContainEqual(
       expect.objectContaining({
         step: "warning:database migration writes",
         detail:
-          "Automatic database restoration unavailable: databases changed after snapshot capture; the writer is unknown. Snapshots retained at $AUROTRONE_STATE_DIR/backup.",
+          "Automatic database restoration unavailable: databases changed after snapshot capture; the writer is unknown. Snapshots retained at $MAX_STATE_DIR/backup.",
       }),
     );
-    expect(JSON.stringify(persisted.steps)).not.toContain(options.env.AUROTRONE_STATE_DIR);
+    expect(JSON.stringify(persisted.steps)).not.toContain(options.env.MAX_STATE_DIR);
     for (const expected of evidence) {
       expect(persisted.steps.find(({ step }) => step === expected.step)).toMatchObject(expected);
     }
     const retainedRefusal = persisted.steps.find(
-      (step) => step.step === "aurotrone doctor",
+      (step) => step.step === "max doctor",
     )?.configWriteRefusal;
     expect(retainedRefusal).toMatchObject({ reason: "refused", message: "Repair is pending." });
     expect(retainedRefusal?.keys).toHaveLength(32);
@@ -176,7 +176,7 @@ describe("update run ledger compaction", () => {
     cleanup("recovery-artifact-cleanup");
     cleanup("diagnostic:recovery-artifact-cleanup");
     cleanup("warning:recovery-artifact-cleanup");
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
 
     const persisted = ledger.getUpdateRun(run.runId, options)!;
     expect(persisted.steps).toEqual(
@@ -198,7 +198,7 @@ describe("update run ledger compaction", () => {
     expect(persisted.steps.some((step) => step.step === "diagnostic:disposable")).toBe(false);
 
     cleanup("warning:recovery-artifact-cleanup:extra");
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
     const overflow = ledger.getUpdateRun(run.runId, options)!;
     expect(Buffer.byteLength(JSON.stringify(overflow.steps))).toBeLessThanOrEqual(16 * 1024);
     expect(overflow.steps).toEqual(
@@ -246,7 +246,7 @@ describe("update run ledger compaction", () => {
       finishedAtMs: 3_000,
       downtimeMs: 500,
     };
-    const database = state.openAurotroneStateDatabase(options);
+    const database = state.openMaxStateDatabase(options);
     database.db.exec(updateRunLedgerSchema);
     database.db
       .prepare(
@@ -261,7 +261,7 @@ describe("update run ledger compaction", () => {
           value !== null && typeof value === "object" ? JSON.stringify(value) : value,
         ),
       );
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
     expect(ledger.getUpdateRun(runId, options)).toEqual(oldRecord);
     expect(ledger.listUpdateRuns({}, options)).toEqual([oldRecord]);
     expect(Buffer.byteLength(JSON.stringify(steps))).toBeLessThanOrEqual(16 * 1024);
@@ -269,7 +269,7 @@ describe("update run ledger compaction", () => {
     for (const step of ["finalize:exit", "finalize:cleanup", "finalize:complete"]) {
       ledger.recordUpdateRunDiagnostic(runId, "d".repeat(1024), options, step);
     }
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
 
     const persisted = ledger.getUpdateRun(runId, options)!;
     const { steps: oldSteps, updatedAtMs, ...coreFacts } = oldRecord;

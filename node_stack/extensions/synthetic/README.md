@@ -1,16 +1,16 @@
-# Aurotrone Synthetic Provider
+# Max Synthetic Provider
 
-Official Aurotrone provider plugin for Synthetic's hosted Anthropic-compatible
+Official Max provider plugin for Synthetic's hosted Anthropic-compatible
 API.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/synthetic-provider
-aurotrone gateway restart
+max plugins install @max/synthetic-provider
+max gateway restart
 ```
 
 Configure `SYNTHETIC_API_KEY`, then select a `synthetic/<model-id>` model.
 
-See https://docs.aurotrone.ai/providers/synthetic for model and configuration
+See https://docs.max.ai/providers/synthetic for model and configuration
 details.

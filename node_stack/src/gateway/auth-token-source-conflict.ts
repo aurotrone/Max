@@ -1,12 +1,12 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeSecretInputString, resolveSecretInputRef } from "../config/types.secrets.js";
 
-const GATEWAY_ENV_TOKEN = "AUROTRONE_GATEWAY_TOKEN";
+const GATEWAY_ENV_TOKEN = "MAX_GATEWAY_TOKEN";
 const GATEWAY_SERVICE_KIND = "gateway";
 
 export function resolveGatewayAuthTokenSourceConflict(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): {
   checkId: "gateway.env_token_overrides_config";
@@ -16,12 +16,12 @@ export function resolveGatewayAuthTokenSourceConflict(params: {
   remediation: string;
   diagnostic: string;
 } | null {
-  const envToken = normalizeOptionalString(params.env.AUROTRONE_GATEWAY_TOKEN);
+  const envToken = normalizeOptionalString(params.env.MAX_GATEWAY_TOKEN);
   if (!envToken) {
     return null;
   }
 
-  if (params.env.AUROTRONE_SERVICE_KIND?.trim() === GATEWAY_SERVICE_KIND) {
+  if (params.env.MAX_SERVICE_KIND?.trim() === GATEWAY_SERVICE_KIND) {
     return null;
   }
 
@@ -58,7 +58,7 @@ export function resolveGatewayAuthTokenSourceConflict(params: {
     "Environment credentials remain active for explicit environment URL and node-host targets, " +
     "so a stale value can still authenticate against the wrong target.";
   const remediation =
-    `Remove ${GATEWAY_ENV_TOKEN} from the shell, ~/.aurotrone/.env, or launchctl env if gateway.auth.token is intended, ` +
+    `Remove ${GATEWAY_ENV_TOKEN} from the shell, ~/.max/.env, or launchctl env if gateway.auth.token is intended, ` +
     `or point gateway.auth.token at \${${GATEWAY_ENV_TOKEN}} if the environment variable should supply the token.`;
 
   return {

@@ -8,7 +8,7 @@ import {
 } from "../../plugins/hook-runner-global.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { FailoverError } from "../failover-error.js";
 import { resetFallbackSkipCacheForTest } from "../fallback-skip-cache.test-support.js";
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 it("stops a late routing result when the logical run closes before admission", async () => {
-  await withAurotroneTestState({ label: "hook-closed-preparation" }, async (state) => {
+  await withMaxTestState({ label: "hook-closed-preparation" }, async (state) => {
     const cfg = createModelFallbackConfig("fixture/primary", ["fixture/backup"]);
     setRuntimeConfigSnapshot(cfg);
     const runId = "hook-closed-preparation";
@@ -61,7 +61,7 @@ it("stops a late routing result when the logical run closes before admission", a
       selection: { cfg, provider: "fixture", model: "primary", agentDir: state.agentDir() },
       modelResolve: { prompt: "Synthetic canceled request" },
       identity: { runId, agentId: "main", sessionId: runId },
-      harness: createDirectHarness(state.workspaceDir, "aurotrone"),
+      harness: createDirectHarness(state.workspaceDir, "max"),
       behavior: { kind: "maintenance" },
       sessionOverride: { kind: "preserve" },
       runCandidate: attempt,
@@ -90,7 +90,7 @@ it.each<[string, string[] | undefined, string[], boolean, boolean]>([
 ])(
   "uses the %s hook fallback chain at the logical run boundary",
   async (name, fallbacksOverride, expected, succeeds, locked) => {
-    await withAurotroneTestState({ label: "hook-fallback-chain" }, async (state) => {
+    await withMaxTestState({ label: "hook-fallback-chain" }, async (state) => {
       const cfg = createModelFallbackConfig("fixture/primary", ["fixture/configured-backup"]);
       setRuntimeConfigSnapshot(cfg);
       const dispatchOrder: string[] = [];
@@ -135,7 +135,7 @@ it.each<[string, string[] | undefined, string[], boolean, boolean]>([
           },
         },
         identity: { runId: `hook-${name}`, agentId: "main", sessionId: name },
-        harness: createDirectHarness(state.workspaceDir, "aurotrone"),
+        harness: createDirectHarness(state.workspaceDir, "max"),
         behavior: { kind: "maintenance" },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model, options) => {
@@ -178,7 +178,7 @@ it.each<[string, string[] | undefined, string[], boolean, boolean]>([
 it.each([undefined, [] as string[]])(
   "retries the hook-resolved model with Blue Access without changing models (%j)",
   async (fallbacksOverride) => {
-    await withAurotroneTestState({ label: "hook-cyber-access" }, async (state) => {
+    await withMaxTestState({ label: "hook-cyber-access" }, async (state) => {
       const cfg = createModelFallbackConfig("openai/primary", []);
       setRuntimeConfigSnapshot(cfg);
       const hook = vi.fn(() => ({
@@ -200,7 +200,7 @@ it.each([undefined, [] as string[]])(
         selection: { cfg, provider: "openai", model: "primary", agentDir: state.agentDir() },
         modelResolve: { prompt: "Synthetic cyber request" },
         identity: { runId: "hook-cyber-access", agentId: "main", sessionId: "hook-cyber" },
-        harness: createDirectHarness(state.workspaceDir, "aurotrone"),
+        harness: createDirectHarness(state.workspaceDir, "max"),
         behavior: { kind: "command-rpc", hasCommittedSideEffect: () => false },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model, options) => {
@@ -214,7 +214,7 @@ it.each([undefined, [] as string[]])(
           if (!options.cyberAccessProgram) {
             attemptResult.payloads = [{ text: "policy refusal", isError: true }];
             Object.assign(attemptResult.meta.agentMeta!, {
-              agentHarnessId: "aurotrone",
+              agentHarnessId: "max",
               providerRefusal: { provider: "openai", category: "cyber" },
             });
           }
@@ -234,14 +234,14 @@ it.each([undefined, [] as string[]])(
 it.each([false, true])(
   "validates the profile after a route hook (override=%s)",
   async (override) => {
-    await withAurotroneTestState({ label: "hook-profile-selection" }, async (state) => {
+    await withMaxTestState({ label: "hook-profile-selection" }, async (state) => {
       const cfg = createModelFallbackConfig("anthropic/claude-opus-4-1", []);
       cfg.agents = {
         ...cfg.agents,
-        defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/openai-gpt-5" },
+        defaults: { ...cfg.agents?.defaults, modelProfile: "max/openai-gpt-5" },
       };
       setRuntimeConfigSnapshot(cfg);
-      const selection = { provider: "anthropic", modelId: "claude-opus-4-1", runtime: "aurotrone" };
+      const selection = { provider: "anthropic", modelId: "claude-opus-4-1", runtime: "max" };
       expect(prepareProvisionalModelProfile({ ...selection, config: cfg })).toBeUndefined();
       const registry = createEmptyPluginRegistry();
       const hook = vi.fn(() =>
@@ -268,7 +268,7 @@ it.each([false, true])(
           agentId: "main",
           sessionId: "hook-profile-selection",
         },
-        harness: createDirectHarness(state.workspaceDir, "aurotrone"),
+        harness: createDirectHarness(state.workspaceDir, "max"),
         behavior: { kind: "maintenance" },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model, options) => {
@@ -277,9 +277,9 @@ it.each([false, true])(
             config: cfg,
             provider: resolved.provider,
             modelId: resolved.modelId,
-            runtime: "aurotrone",
+            runtime: "max",
           });
-          expect(profile.modelProfile.resolved.profileId).toBe("aurotrone/openai-gpt-5");
+          expect(profile.modelProfile.resolved.profileId).toBe("max/openai-gpt-5");
           return makeResult({ provider: resolved.provider, model: resolved.modelId });
         },
       });
@@ -296,7 +296,7 @@ it.each([false, true])(
 );
 
 it("keeps the session's refusal fallback when a hook-rerouted turn fails", async () => {
-  await withAurotroneTestState({ label: "hook-sticky-refusal" }, async (state) => {
+  await withMaxTestState({ label: "hook-sticky-refusal" }, async (state) => {
     const cfg = createModelFallbackConfig("fixture/primary", ["fixture/backup"]);
     setRuntimeConfigSnapshot(cfg);
     let reroute = false;
@@ -320,7 +320,7 @@ it("keeps the session's refusal fallback when a hook-rerouted turn fails", async
         selection: { cfg, provider: "fixture", model: "primary", agentDir: state.agentDir() },
         modelResolve: { prompt: "Synthetic request" },
         identity: { runId, agentId: "main", sessionId: "hook-sticky-session" },
-        harness: createDirectHarness(state.workspaceDir, "aurotrone"),
+        harness: createDirectHarness(state.workspaceDir, "max"),
         behavior: { kind: "command-rpc", hasCommittedSideEffect: () => false },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model) => {
@@ -337,7 +337,7 @@ it("keeps the session's refusal fallback when a hook-rerouted turn fails", async
               sessionId: "hook-sticky-session",
               provider,
               model,
-              agentHarnessId: "aurotrone",
+              agentHarnessId: "max",
               providerRefusal: { provider, category: "bio" },
             };
           }

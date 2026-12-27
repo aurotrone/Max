@@ -16,11 +16,11 @@ afterEach(() => {
 
 describe("measureAgentStartup", () => {
   it("records the startup stage without changing the result", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "aurotrone-agent-startup-"));
+    const dir = await mkdtemp(join(tmpdir(), "max-agent-startup-"));
     tempDirs.push(dir);
     const path = join(dir, "timeline.jsonl");
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", path);
+    vi.stubEnv("MAX_DIAGNOSTICS", "timeline");
+    vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", path);
 
     await expect(measureAgentStartup("command-import", async () => "ready")).resolves.toBe("ready");
 

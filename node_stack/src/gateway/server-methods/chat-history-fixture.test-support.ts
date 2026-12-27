@@ -1,17 +1,17 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { chatHistoryHandlers } from "./chat-history-handler.js";
 import type { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { chatMessageGetHandlers } from "./chat-message-get-handler.js";
 import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
-export const withHistoryState = (use: Parameters<typeof withAurotroneTestState>[1]) =>
-  withAurotroneTestState({ scenario: "minimal" }, use);
+export const withHistoryState = (use: Parameters<typeof withMaxTestState>[1]) =>
+  withMaxTestState({ scenario: "minimal" }, use);
 
 export function seedHistoryTranscript(
   scope: Parameters<typeof replaceTranscriptEvents>[0],

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuroHubRequestError } from "../../infra/aurohub-client.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -47,7 +47,7 @@ function expectError(replies: Parameters<RespondFn>[], code: string, message?: s
 }
 
 describe("AuroHub Template catalog Gateway methods", () => {
-  const entry = { packageName: "@aurotrone/workflow-operator" };
+  const entry = { packageName: "@max/workflow-operator" };
   const release = { packageName: entry.packageName, version: "1.0.0" };
   const previewParams = { ...release, kind: "instruction", name: "AGENTS.md" };
   const preview = { kind: "instruction", name: "AGENTS.md", content: "# Instructions" };

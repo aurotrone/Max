@@ -8,7 +8,7 @@ import * as sessionEntries from "../../config/sessions/session-accessor.js";
 import type { WorkerRetentionObservation } from "../../plugins/worker-retention.types.js";
 import * as cloneRuntime from "../../projects/project-clone-runtime.js";
 import { registerClonedProjectRegistry } from "../../projects/project-registry.test-support.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { sendAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { createGatewayWorkerPlacementMoveBarrier } from "../server-worker-placement-move-barrier.js";
@@ -91,7 +91,7 @@ it.each([
   ]);
   const head = await requireWorkspaceResultGit(f.remote, ["rev-parse", "HEAD"]);
   await f.write("only-on-disk.txt", "fresh disk result\n");
-  const records = await createWorkerEnvironmentStore({ database: openAurotroneStateDatabase() });
+  const records = await createWorkerEnvironmentStore({ database: openMaxStateDatabase() });
   const original = records.get(repository.diskAuthority.environmentId)!;
   let observation: WorkerRetentionObservation = {
     claimRevision: "paused-move",
@@ -104,7 +104,7 @@ it.each([
     ...(scenario === "paused-refresh" ? { bundleHash: "c".repeat(64) } : {}),
   };
   writePlacementEnvironmentFixture(
-    openAurotroneStateDatabase(),
+    openMaxStateDatabase(),
     {
       ...original,
       ...(paused
@@ -295,7 +295,7 @@ it.each([
     };
   };
   const options = makeOptions(f.placements);
-  const h = await createHarness(openAurotroneStateDatabase(), f.placements, options);
+  const h = await createHarness(openMaxStateDatabase(), f.placements, options);
   const active = f.placements.get(SESSION_ID)!;
   try {
     const respond = await sendAuthorizationRequest(
@@ -357,18 +357,18 @@ it.each([
         observation = { ...observation, state: "suspended", computeExpiresAtMs: Date.now() - 1 };
         const retained = records.get(original.environmentId)!;
         assert(retained.retention);
-        writePlacementEnvironmentFixture(openAurotroneStateDatabase(), {
+        writePlacementEnvironmentFixture(openMaxStateDatabase(), {
           ...retained,
           retention: { ...retained.retention, observation, runtimeReady: false },
         });
       }
       const previousCaptures = quiesce.mock.calls.length;
       const restartedStore = createWorkerSessionPlacementStore({
-        database: openAurotroneStateDatabase(),
+        database: openMaxStateDatabase(),
       });
       await restartedStore.clearLocalTurnClaimsAfterRestartAsync();
       const restarted = await createHarness(
-        openAurotroneStateDatabase(),
+        openMaxStateDatabase(),
         restartedStore,
         makeOptions(restartedStore),
       );

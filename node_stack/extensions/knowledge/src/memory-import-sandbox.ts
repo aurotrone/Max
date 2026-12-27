@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { listMemoryFiles } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { listMemoryFiles } from "max/plugin-sdk/memory-core-host-engine-fs";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type MemoryFileDiscovery = NonNullable<Parameters<typeof listMemoryFiles>[5]>;
-type Sandbox = NonNullable<AurotronePluginToolContext["sandbox"]>;
+type Sandbox = NonNullable<MaxPluginToolContext["sandbox"]>;
 type Entry = { name: string; kind: string };
 
 function nulFields(output: string): string[] {
@@ -76,7 +76,7 @@ function metadata(entry: Entry) {
 }
 
 export function createSandboxMemoryDiscovery(
-  tool: AurotronePluginToolContext,
+  tool: MaxPluginToolContext,
   sandbox: Sandbox,
   signal?: AbortSignal,
   workspaceHint = tool.fsPolicy?.root ?? tool.workspaceDir,

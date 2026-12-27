@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
+import { STREAM_ERROR_FALLBACK_TEXT } from "@max/ai/internal/shared";
 import { expect, it } from "vitest";
 import type { ChatHistoryParams } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { buildCliSessionDriftNote } from "../../agents/cli-session-drift.js";
@@ -22,9 +22,9 @@ import { resetSecretRedactionRegistryForTest } from "../../logging/secret-redact
 import { latestRunCacheHitRate } from "../../shared/prompt-cache-hit-rate.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { chatHistoryActivityBytes } from "../chat-history-budget.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
@@ -50,7 +50,7 @@ function appendLocal(
 }
 
 async function seedCliHistory(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionKey: string,
   incognito = false,
   entry: Parameters<typeof upsertSessionEntryCore>[1] = {},
@@ -108,7 +108,7 @@ function writeCliRows(sourcePath: string, rows: unknown[]) {
 function withCliHistory(
   run: (fixture: Awaited<ReturnType<typeof seedCliHistory>>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     await run(await seedCliHistory(state, "agent:main:cli-history"));
   });
 }
@@ -119,7 +119,7 @@ it("keeps delivered replies and only omits the acknowledgement after a final sou
     const blocks = (value: string) => [{ type: "text", text: value }];
     const sourceSend = (id: string, time: number, final?: boolean) => {
       const input = { action: "send", message: "Delivered answer", final };
-      const call = { type: "tool_use", id, name: "mcp__aurotrone__message", input };
+      const call = { type: "tool_use", id, name: "mcp__max__message", input };
       const content = blocks(
         "Sent visible reply to the current source conversation via internal-ui.",
       );
@@ -159,9 +159,9 @@ it("keeps an imported command visible when its delivery is on an earlier page", 
     const runId = "status-check";
     await append("user", "Check status", timestamp, { idempotencyKey: runId + ":user" });
     await append("assistant", "Delivered answer", timestamp + 1, {
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
-      __aurotrone: { runId },
+      __max: { runId },
     });
     const tool = {
       type: "tool_use",
@@ -186,7 +186,7 @@ it("keeps an imported command visible when its delivery is on an earlier page", 
           { type: "text", text: "Sending an update." },
           {
             type: "tool_use",
-            name: "mcp__aurotrone__message",
+            name: "mcp__max__message",
             id: "first",
             input: { action: "send", final: false, message: "Delivered answer" },
           },
@@ -218,8 +218,8 @@ it("keeps an imported command visible when its delivery is on an earlier page", 
     const read = await historyReader(scope.sessionKey);
     for (const params of [{}, { messageId: "command", limit: 1 }, { offset: 1, limit: 1 }]) {
       const row = messageWithId(await read(params), "command");
-      expect(row).toMatchObject({ __aurotrone: { runId } });
-      expect(row).not.toHaveProperty("__aurotrone.silentTurnActivity");
+      expect(row).toMatchObject({ __max: { runId } });
+      expect(row).not.toHaveProperty("__max.silentTurnActivity");
     }
   }));
 
@@ -237,7 +237,7 @@ it.each(["silent", "visible", "error"] as const)(
             {
               type: "tool_use",
               id,
-              name: sourceSend ? "mcp__aurotrone__message" : "mcp__aurotrone__exec",
+              name: sourceSend ? "mcp__max__message" : "mcp__max__exec",
               input: sourceSend ? { action: "send", message: "Delivered answer" } : { command: id },
             },
           ],
@@ -282,7 +282,7 @@ it.each(["silent", "visible", "error"] as const)(
         "assistant",
         "Delivered answer",
         time - 1,
-        { provider: "aurotrone", model: "delivery-mirror" },
+        { provider: "max", model: "delivery-mirror" },
         "delivered",
       );
       const rows = [...sent, ...turn("silent-check", "NO_REPLY")];
@@ -312,12 +312,12 @@ it.each(["silent", "visible", "error"] as const)(
       }
       for (const snapshot of [page, await read({ messageId: "silent-check-call" })]) {
         expect(messageWithId(snapshot, "silent-check-call")).toMatchObject({
-          __aurotrone: { silentTurnActivity: true },
+          __max: { silentTurnActivity: true },
         });
-        expect(messageWithId(snapshot, "silent-check-call")).not.toHaveProperty("__aurotrone.runId");
+        expect(messageWithId(snapshot, "silent-check-call")).not.toHaveProperty("__max.runId");
       }
       expect(messageWithId(page, "delivered-send-call")).not.toHaveProperty(
-        "__aurotrone.silentTurnActivity",
+        "__max.silentTurnActivity",
       );
     }),
 );
@@ -421,7 +421,7 @@ async function withImportedHistory(
   incognito = false,
   method: "chat.history" | "chat.startup" = "chat.history",
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await seedCliHistory(
       state,
       incognito ? "agent:main:dashboard:incognito-cli-history" : "agent:main:cli-history-anchor",
@@ -586,7 +586,7 @@ it("reports Claude CLI tool results with the same outcomes as the live stream", 
 });
 
 it("imports Claude history from CLAUDE_CONFIG_DIR", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const configDir = path.join(state.home, "claude-config");
     await withEnvAsync({ CLAUDE_CONFIG_DIR: configDir }, async () => {
       const key = "agent:main:cli-history-config-dir";
@@ -617,7 +617,7 @@ it.each([false, true])("reads imported full messages (incognito=%s)", async (inc
         message: {
           role: "user",
           content: `Imported 0: ${text}`,
-          __aurotrone: { id: messageId, importedFrom: "claude-cli" },
+          __max: { id: messageId, importedFrom: "claude-cli" },
         },
       });
     },
@@ -639,7 +639,7 @@ it.each([false, true])(
         const partial = await append("assistant", "Partial answer", timestamp + 3, {
           stopReason: "error",
           errorMessage: "Request interrupted",
-          __aurotrone: { runId: "interrupted-run" },
+          __max: { runId: "interrupted-run" },
         });
         const forwarded = await append("user", "Report ready", timestamp + 4, {
           provenance: {
@@ -649,7 +649,7 @@ it.each([false, true])(
           },
         });
         const quote = await append("user", "Continue this answer", timestamp + 5, {
-          __aurotrone: { replyToId: partial.messageId },
+          __max: { replyToId: partial.messageId },
         });
         const page = await read({ limit: 10 });
         expect(messageWithId(page, forwarded.messageId)).toMatchObject({
@@ -658,7 +658,7 @@ it.each([false, true])(
           senderSession: { label: "Daily report" },
         });
         expect(messageWithId(page, quote.messageId)).toHaveProperty(
-          "__aurotrone.replyToMessage",
+          "__max.replyToMessage",
           foundMessage("Partial answer"),
         );
         const getMessage = await messageReader(scope.sessionKey);
@@ -695,7 +695,7 @@ it("shares archive visibility across CLI previews and full messages", async () =
           "user",
           5000 + index,
           `Quote ${replyToId}`,
-          { __aurotrone: { replyToId } },
+          { __max: { replyToId } },
         ),
       ),
     ]);
@@ -731,11 +731,11 @@ it("shares archive visibility across CLI previews and full messages", async () =
     const page = await read({ limit: 10 });
     expect(ids(page)).not.toContain("native-pair");
     expect(messageWithId(page, "quote-archived-original")).toHaveProperty(
-      "__aurotrone.replyToMessage",
+      "__max.replyToMessage",
       foundMessage("Retained archive original"),
     );
     expect(messageWithId(page, "quote-reused-hidden")).toHaveProperty(
-      "__aurotrone.replyToMessage",
+      "__max.replyToMessage",
       notFound,
     );
     const getMessage = await messageReader(scope.sessionKey);
@@ -761,7 +761,7 @@ it("retains metadata-only imports on anchored history reads", async () => {
     const read = await historyReader(scope.sessionKey);
     const result = await read({ messageId: local.messageId, limit: 2 });
     expect(messageWithId(result, local.messageId)).toMatchObject({
-      __aurotrone: { importedFrom: "claude-cli", externalId: importedId, cliSessionId },
+      __max: { importedFrom: "claude-cli", externalId: importedId, cliSessionId },
     });
   });
 });
@@ -796,18 +796,18 @@ it("filters recovered failures on metadata-only pages", async () => {
     await append("assistant", [], timestamp + 1, {
       stopReason: "error",
       errorMessage: "The selected model is unavailable.",
-      __aurotrone: { runId: "recovered-run" },
+      __max: { runId: "recovered-run" },
     });
     await append("assistant", [{ type: "text", text: "Recovered answer" }], timestamp + 2, {
       stopReason: "stop",
-      __aurotrone: { runId: "recovered-run" },
+      __max: { runId: "recovered-run" },
     });
     await write([native(importedId, "user", "Question", timestamp)]);
     const read = await historyReader(scope.sessionKey);
     const { messages } = await read({ limit: 1, offset: 1 });
     expect(messages.map(readChatHistoryMessageId)).toEqual([localUser.messageId]);
     expect(messages[0]).toMatchObject({
-      __aurotrone: { importedFrom: "claude-cli", externalId: importedId, cliSessionId },
+      __max: { importedFrom: "claude-cli", externalId: importedId, cliSessionId },
     });
   });
 });
@@ -963,7 +963,7 @@ it("deduplicates native history independently of log redaction", async () => {
       expect(initial.totalMessages).toBe(4);
       expect(messageWithId(initial, local.messageId)).toMatchObject({
         content: `Imported 0: ${text}`,
-        __aurotrone: { id: local.messageId, externalId: importedIds[0] },
+        __max: { id: local.messageId, externalId: importedIds[0] },
       });
       registerSecretValueForRedaction("laterRegV7");
       applyLoggingConfig({ redactPatterns: ["customMask7", "laterCfgV8"] });
@@ -971,7 +971,7 @@ it("deduplicates native history independently of log redaction", async () => {
       expect(refreshed.messages).toMatchObject([
         {
           content: `Imported 1: ${text}`,
-          __aurotrone: { id: importedIds[1] },
+          __max: { id: importedIds[1] },
         },
       ]);
     } finally {
@@ -1033,7 +1033,7 @@ async function withPreResetCliHistory(
   bindCli: boolean,
   run: (read: (params: HistoryRequest) => Promise<HistoryPage>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const timestamp = Date.parse("2026-09-06T22:00:00Z");
     const resetAt = Date.parse("2026-10-06T20:29:44Z");
     const { scope, append, native, write } = await seedCliHistory(
@@ -1122,7 +1122,7 @@ it("hides current failures recovered by imported answers", async () => {
 });
 
 it("does not substitute SQLite neighbors for filtered anchors", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     await captureRuntimeConfigAsyncReader()();
     const scope = {
       agentId: "main",

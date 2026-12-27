@@ -4,10 +4,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderTable } from "./table.js";
 
-function stubHome(home: string, aurotroneHome = ""): void {
+function stubHome(home: string, maxHome = ""): void {
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", "");
-  vi.stubEnv("AUROTRONE_HOME", aurotroneHome);
+  vi.stubEnv("MAX_HOME", maxHome);
 }
 
 function displayString(input: string): string | undefined {
@@ -46,29 +46,29 @@ describe("renderTable home display", () => {
     expect(displayString(`/tmp${home}/project`)).toBe(`/tmp${home}/project`);
   });
 
-  it("uses AUROTRONE_HOME as the display prefix", () => {
+  it("uses MAX_HOME as the display prefix", () => {
     const home = path.resolve("test-home", "alice");
-    const aurotroneHome = path.resolve("test-aurotrone-home");
-    stubHome(home, aurotroneHome);
+    const maxHome = path.resolve("test-max-home");
+    stubHome(home, maxHome);
 
-    expect(displayString(aurotroneHome)).toBe("$AUROTRONE_HOME");
-    expect(displayString(`${aurotroneHome}/state`)).toBe("$AUROTRONE_HOME/state");
-    expect(displayString(`${aurotroneHome}2/state`)).toBe(`${aurotroneHome}2/state`);
+    expect(displayString(maxHome)).toBe("$MAX_HOME");
+    expect(displayString(`${maxHome}/state`)).toBe("$MAX_HOME/state");
+    expect(displayString(`${maxHome}2/state`)).toBe(`${maxHome}2/state`);
   });
 
-  it("keeps replacement syntax literal when expanding AUROTRONE_HOME", () => {
+  it("keeps replacement syntax literal when expanding MAX_HOME", () => {
     const home = path.resolve("test-home", "$&user");
     stubHome(home, "~/state");
 
     expect(displayString(path.join(home, "state", "project"))).toBe(
-      `$AUROTRONE_HOME${path.sep}project`,
+      `$MAX_HOME${path.sep}project`,
     );
   });
 
   it.skipIf(process.platform !== "win32")(
     "shortens real Windows home casing aliases inside table display text",
     () => {
-      const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-home-display-"));
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-home-display-"));
       try {
         const homeAlias = home.toUpperCase();
         expect(fs.statSync(homeAlias).isDirectory()).toBe(true);

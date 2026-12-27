@@ -1,8 +1,8 @@
 import type { Command } from "commander";
-import type { MeetingSetupCheck } from "aurotrone/plugin-sdk/meeting-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { generateHexPkceVerifierChallenge } from "aurotrone/plugin-sdk/provider-auth";
-import { generateOAuthState } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import type { MeetingSetupCheck } from "max/plugin-sdk/meeting-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { generateHexPkceVerifierChallenge } from "max/plugin-sdk/provider-auth";
+import { generateOAuthState } from "max/plugin-sdk/provider-oauth-runtime";
 import {
   addGoogleMeetArtifactOptions,
   addGoogleMeetOAuthOptions,
@@ -242,7 +242,7 @@ export function registerGoogleMeetCli(params: {
   const root = params.program
     .command("googlemeet")
     .description("Google Meet participant utilities")
-    .addHelpText("after", () => `\nDocs: https://docs.aurotrone.ai/plugins/google-meet\n`);
+    .addHelpText("after", () => `\nDocs: https://docs.max.ai/plugins/google-meet\n`);
 
   const auth = root.command("auth").description("Google Meet OAuth helpers");
 

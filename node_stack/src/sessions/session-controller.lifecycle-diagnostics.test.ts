@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { expectDefined, isRecord } from "@aurotrone/normalization-core";
+import { expectDefined, isRecord } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   areDiagnosticsEnabledForProcess as diagnosticsEnabled,
@@ -139,7 +139,7 @@ function hold(
 }
 
 beforeEach(() => {
-  directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-lifecycle-diagnostics-"));
+  directory = fs.mkdtempSync(path.join(os.tmpdir(), "max-lifecycle-diagnostics-"));
   logFile = path.join(directory, "runtime.log");
   fs.writeFileSync(logFile, "");
   diagnosticsWereEnabled = diagnosticsEnabled();

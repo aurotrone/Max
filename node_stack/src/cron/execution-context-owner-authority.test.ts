@@ -4,7 +4,7 @@ import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js"
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { useWidgetHarness } from "../canvas/widget-tool.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GATEWAY_OWNER_ONLY_CORE_TOOLS } from "../security/dangerous-tools.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
@@ -23,10 +23,10 @@ const intentTools = vi.hoisted(() => () => [
     execute: async () => ({ content: [{ type: "text", text: "intent ok" }], details: {} }),
   },
 ]);
-vi.mock("../agents/aurotrone-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../agents/aurotrone-plugin-tools.js")>()),
-  resolveAurotronePluginToolsForOptions: () => intentTools(),
-  resolveAurotronePluginToolsForOptionsAsync: async () => intentTools(),
+vi.mock("../agents/max-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../agents/max-plugin-tools.js")>()),
+  resolveMaxPluginToolsForOptions: () => intentTools(),
+  resolveMaxPluginToolsForOptionsAsync: async () => intentTools(),
 }));
 
 vi.mock("../agents/tools/in-process-gateway.js", async (importOriginal) => ({
@@ -36,7 +36,7 @@ vi.mock("../agents/tools/in-process-gateway.js", async (importOriginal) => ({
   },
 }));
 
-const { createAurotroneCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
+const { createMaxCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
 const { resolveGatewayScopedTools } = await import("../gateway/tool-resolution.js");
 const { createAgentHarnessHostCapabilities } = await import("../agents/harness/host-capability.js");
 const { PARENT_KEY, RUN_KEY, scheduledTestJob, seedScheduledSessions, prepareScheduledTestRun } =
@@ -46,7 +46,7 @@ const { resolveScheduledSenderBit } = await import("./execution-context-registry
 const PROFILE = { type: "human", source: "profile", id: GATEWAY_OWNER_PROFILE_ID } as const;
 const OWNER_ONLY: ReadonlySet<string> = new Set(GATEWAY_OWNER_ONLY_CORE_TOOLS);
 const TOOLS_ALLOW = ["*"];
-const CFG: AurotroneConfig = {
+const CFG: MaxConfig = {
   gateway: {
     roles: {
       default: "member",
@@ -154,7 +154,7 @@ type Run = Omit<Awaited<ReturnType<typeof admitRun>>, "senderIsOwner"> & {
 };
 
 async function embeddedTools(run: Run) {
-  return await createAurotroneCodingToolsInternalAsync({
+  return await createMaxCodingToolsInternalAsync({
     config: CFG,
     agentId: "main",
     sessionKey: RUN_KEY,
@@ -168,7 +168,7 @@ async function embeddedTools(run: Run) {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeAurotroneTools: true,
+      includeMaxTools: true,
       includePluginTools: true,
     },
   });
@@ -196,7 +196,7 @@ async function codexOwnerOnly(run: Run) {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: false,
-          includeAurotroneTools: true,
+          includeMaxTools: true,
           includePluginTools: true,
         },
       })) ?? [];

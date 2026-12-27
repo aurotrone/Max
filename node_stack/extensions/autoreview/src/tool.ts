@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { AnyAgentTool, MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
 
@@ -110,7 +110,7 @@ finally:
 function helperArgs(params: ReviewParams, directory: string): string[] {
   const args = [
     "--engine",
-    "aurotrone",
+    "max",
     "--native-handoff",
     `${directory}/handoff`,
     "--json-output",
@@ -218,7 +218,7 @@ function clearToolAllowances(byProvider: Record<string, unknown> | undefined) {
   };
 }
 
-export function createAutoReviewTool(context: AurotronePluginToolContext<2>): AnyAgentTool | null {
+export function createAutoReviewTool(context: MaxPluginToolContext<2>): AnyAgentTool | null {
   const sandbox = context.sandbox;
   const modelExecution = context.modelExecution;
   const skillRoot = sandbox?.installedSkillRoots.autoreview;
@@ -273,9 +273,9 @@ export function createAutoReviewTool(context: AurotronePluginToolContext<2>): An
               budgetTimer.unref?.();
             });
       const work = async () => {
-        const directory = `/tmp/aurotrone-autoreview-${randomUUID()}`;
+        const directory = `/tmp/max-autoreview-${randomUUID()}`;
         const hostDirectory = await fs.mkdtemp(
-          path.join(resolvePreferredAurotroneTmpDir(), "autoreview-"),
+          path.join(resolvePreferredMaxTmpDir(), "autoreview-"),
         );
         let helperRun: ReturnType<typeof python> | undefined;
         const helperSettled = new AbortController();
@@ -369,7 +369,7 @@ export function createAutoReviewTool(context: AurotronePluginToolContext<2>): An
                 const cwd = path.join(hostDirectory, "workspace");
                 await fs.mkdir(cwd, { mode: 0o700 });
                 const { resolveAgentConfig } =
-                  await import("aurotrone/plugin-sdk/agent-scope-runtime");
+                  await import("max/plugin-sdk/agent-scope-runtime");
                 scope.assertCurrent();
                 const config =
                   context.getRuntimeConfig?.() ?? context.runtimeConfig ?? context.config ?? {};
@@ -443,7 +443,7 @@ export function createAutoReviewTool(context: AurotronePluginToolContext<2>): An
                     input: request.prompt,
                     signal: AbortSignal.any([scope.signal, helperSettled.signal]),
                     timeoutMs: timeoutSeconds === null ? undefined : timeoutSeconds * 1000,
-                    env: { AUROTRONE_NO_RESPAWN: "1" },
+                    env: { MAX_NO_RESPAWN: "1" },
                     outputCapture: "head",
                     maxOutputBytes: { stdout: MAX_RESULT_BYTES, stderr: 64_000 },
                     terminateOnOutputLimit: true,
@@ -471,7 +471,7 @@ export function createAutoReviewTool(context: AurotronePluginToolContext<2>): An
                     result.cleanup !== "uncertain";
                   if (!succeeded) {
                     const { redactSensitiveText } =
-                      await import("aurotrone/plugin-sdk/logging-core");
+                      await import("max/plugin-sdk/logging-core");
                     scope.assertCurrent();
                     const detail = redactSensitiveText(result.stderr, { mode: "tools" }).slice(
                       -4096,

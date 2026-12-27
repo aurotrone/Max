@@ -6,7 +6,7 @@ import { sha256Hex } from "./crypto-digest.js";
 import { formatErrorMessage } from "./errors.js";
 import type { UpdateDatabaseGenerations } from "./update-database-generations.js";
 
-export const UPDATE_DOCTOR_HISTORICAL_SCANS_ENV = "AUROTRONE_UPDATE_DOCTOR_HISTORICAL_SCANS";
+export const UPDATE_DOCTOR_HISTORICAL_SCANS_ENV = "MAX_UPDATE_DOCTOR_HISTORICAL_SCANS";
 export const UpdateDoctorHistoricalScansSchema = z
   .array(
     z.object({

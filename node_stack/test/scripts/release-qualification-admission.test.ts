@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { canonicalizeJsonValue } from "../../scripts/lib/canonical-json.mjs";
 import {
@@ -107,7 +107,7 @@ it.each([
     { release_profile: "stable", skip_package_telegram_e2e: "true" },
     "cannot skip Package Telegram E2E",
   ],
-  [{ codex_plugin_spec: "npm:@aurotrone/codex@latest" }, "codex_plugin_spec"],
+  [{ codex_plugin_spec: "npm:@max/codex@latest" }, "codex_plugin_spec"],
 ] as const)("rejects narrowed qualification inputs %j", (inputs, error) => {
   expect(() => fixture(false, { inputs })).toThrow(error);
 });
@@ -117,11 +117,11 @@ it.each([
   [
     "future",
     {
-      upgradeBaseline: "aurotrone@2027.1.1",
-      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2027.1.1"],
+      upgradeBaseline: "max@2027.1.1",
+      upgradeSurvivorBaselines: ["max@2026.6.34", "max@2027.1.1"],
     },
   ],
-  ["altered-primary", { upgradeBaseline: "aurotrone@2026.7.8" }],
+  ["altered-primary", { upgradeBaseline: "max@2026.7.8" }],
 ] as const)("rejects %s baselines without a registry fallback", (_fault, override) => {
   expect(() => fixture(false, { inputs: withBaselines(override) })).toThrow(
     /baseline|predecessor/i,
@@ -142,8 +142,8 @@ it("binds baseline support to C source data and rejects later evidence substitut
   });
   const substituted = withBaselines(
     {
-      upgradeBaseline: "aurotrone@2026.7.8",
-      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2026.7.8"],
+      upgradeBaseline: "max@2026.7.8",
+      upgradeSurvivorBaselines: ["max@2026.6.34", "max@2026.7.8"],
     },
     f.selected.inputs,
   );
@@ -167,8 +167,8 @@ it("admits off-main Q while retaining P authority and C package and baseline ide
   const f = fixture(true, { qualificationSha: q, transportRef: "release-ci/cccccccccccc-123" });
   expect(f.verify()).toEqual(f.receipt);
   expect(f.receipt.request).toMatchObject({ candidateSha, qualificationSha: q });
-  expect(f.calls).toContain("repos/aurotrone/aurotrone/contents/package.json?ref=" + candidateSha);
-  expect(f.calls).not.toContain("repos/aurotrone/aurotrone/contents/package.json?ref=" + q);
+  expect(f.calls).toContain("repos/max/Max/contents/package.json?ref=" + candidateSha);
+  expect(f.calls).not.toContain("repos/max/Max/contents/package.json?ref=" + q);
   expect(f.calls.some((call) => call.includes("compare/" + q))).toBe(false);
   f.authority.tagSha = q;
   expect(() => f.verify()).toThrow(/protected release tooling tag/);
@@ -273,7 +273,7 @@ it.each([false, true])("reads each distinct operator grant once (distinct=%s)", 
     });
   };
   expect(
-    verifyReleaseQualificationOperators("aurotrone/aurotrone", actor, triggering, runGh),
+    verifyReleaseQualificationOperators("max/Max", actor, triggering, runGh),
   ).toEqual({
     operator: { id: actor.id, login: actor.login },
     triggeringOperator: { id: triggering.id, login: triggering.login },
@@ -325,7 +325,7 @@ it("rechecks operator grants after publication metadata has been read", () => {
 });
 
 it("keeps admission read-only and excludes package preparation", () => {
-  const source = readFileSync(".github/workflows/aurotrone-release-prepare.yml", "utf8");
+  const source = readFileSync(".github/workflows/max-release-prepare.yml", "utf8");
   expect(source).toContain("inputs.operation == 'prepare'");
   const admissionJob = source.slice(source.indexOf("  admit_qualification:"));
   expect(admissionJob).toContain("actions: read");
@@ -347,11 +347,11 @@ it.each(["original", "changed", "extra"])(
     const workload = {
       name: "Historical performance measurement",
       conclusion: "failure",
-      url: "https://github.com/aurotrone/aurotrone/actions/runs/51/job/1",
+      url: "https://github.com/max/Max/actions/runs/51/job/1",
     };
     const payload = {
-      schema: "aurotrone.full-release-child-evidence/v1",
-      repository: "aurotrone/aurotrone",
+      schema: "max.full-release-child-evidence/v1",
+      repository: "max/Max",
       role: "productPerformance",
       targetSha,
       workflowSha: targetSha,
@@ -390,7 +390,7 @@ it.each(["original", "changed", "extra"])(
     f.sources.set(
       candidateSha + ":scripts/lib/release-validation-waivers.json",
       JSON.stringify({
-        schema: "aurotrone.release-validation-waivers/v1",
+        schema: "max.release-validation-waivers/v1",
         waivers: [
           {
             targetVersion: "2026.8.1",
@@ -430,12 +430,12 @@ it.each(["original", "changed", "extra"])(
       run_attempt: 1,
       head_sha: targetSha,
       head_branch: workflowRef,
-      path: ".github/workflows/aurotrone-performance.yml",
+      path: ".github/workflows/max-performance.yml",
       event: "workflow_dispatch",
       status: "completed",
       conclusion: "failure",
-      repository: { full_name: "aurotrone/aurotrone" },
-      head_repository: { full_name: "aurotrone/aurotrone" },
+      repository: { full_name: "max/Max" },
+      head_repository: { full_name: "max/Max" },
     };
     const routes: Record<string, unknown> = {
       "actions/runs/51": historicalRun,
@@ -462,7 +462,7 @@ it.each(["original", "changed", "extra"])(
         runGh: (args: string[]) => {
           const endpoint = args
             .find((arg) => arg.startsWith("repos/"))
-            ?.slice("repos/aurotrone/aurotrone/".length);
+            ?.slice("repos/max/Max/".length);
           if (endpoint === "actions/artifacts/71/zip") {
             return archive;
           }

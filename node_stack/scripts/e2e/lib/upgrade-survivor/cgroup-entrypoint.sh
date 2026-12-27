@@ -4,12 +4,12 @@ set -euo pipefail
 
 [ "$(cat /proc/self/cgroup)" = "0::/" ]
 mount -o remount,rw /sys/fs/cgroup
-mkdir /sys/fs/cgroup/aurotrone-gateway.service
+mkdir /sys/fs/cgroup/max-gateway.service
 service_user=appuser
-if [ "${AUROTRONE_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS:-0}" = 1 ]; then
+if [ "${MAX_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS:-0}" = 1 ]; then
   service_user=root
 fi
-chown "$service_user" /sys/fs/cgroup/cgroup.procs /sys/fs/cgroup/aurotrone-gateway.service/cgroup.procs
+chown "$service_user" /sys/fs/cgroup/cgroup.procs /sys/fs/cgroup/max-gateway.service/cgroup.procs
 if [ -r /sys/module/apparmor/parameters/enabled ] && [ "$(cat /sys/module/apparmor/parameters/enabled)" = Y ]; then
 
 

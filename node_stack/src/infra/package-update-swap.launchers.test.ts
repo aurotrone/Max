@@ -12,21 +12,21 @@ describe("native launcher publication", () => {
       await withTestDir({ prefix: "native-launcher-publication-" }, async (base) => {
         const { params, native, packageRoot, candidate, binDir } =
           await createNativePackageSwapFixture(base);
-        const entry = path.join(candidate, "aurotrone.mjs");
+        const entry = path.join(candidate, "max.mjs");
         await fs.writeFile(entry, 'console.log("candidate");\n');
         const target = path.relative(
           native.binDir,
           scenario === "missing target"
-            ? path.join(base, ".aurotrone-update-native-removed", "aurotrone.mjs")
+            ? path.join(base, ".max-update-native-removed", "max.mjs")
             : entry,
         );
         const formats =
           scenario === "unknown format"
-            ? [["aurotrone", `exec node "${entry}" "$@"`]]
+            ? [["max", `exec node "${entry}" "$@"`]]
             : [
-                ["aurotrone", `exec node "$basedir_abs/${target}" "$@"`],
-                ["aurotrone.cmd", `"node" "%~dp0\\${target.replaceAll("/", "\\")}" %*`],
-                ["aurotrone.ps1", `& "node" "$basedir/${target}" $args`],
+                ["max", `exec node "$basedir_abs/${target}" "$@"`],
+                ["max.cmd", `"node" "%~dp0\\${target.replaceAll("/", "\\")}" %*`],
+                ["max.ps1", `& "node" "$basedir/${target}" $args`],
               ];
         for (const [name, content] of formats) {
           await fs.writeFile(
@@ -38,7 +38,7 @@ describe("native launcher publication", () => {
         if (scenario === "missing target") {
           expect(result).toMatchObject({ status: "failed", step: { exitCode: 1 } });
           expect(result.step.stderrTail).toContain(
-            `Published launcher ${path.join(binDir, "aurotrone")} cannot start aurotrone`,
+            `Published launcher ${path.join(binDir, "max")} cannot start max`,
           );
           expect(await fs.readFile(path.join(packageRoot, "package.json"), "utf8")).toContain(
             "1.0.0",
@@ -50,12 +50,12 @@ describe("native launcher publication", () => {
         if (scenario === "unknown format") {
           expect(result.step.advisory).toMatchObject({
             kind: "recoverable-maintenance",
-            message: expect.stringContaining("Reinstall the current aurotrone version with pnpm"),
+            message: expect.stringContaining("Reinstall the current max version with pnpm"),
           });
         } else {
           expect(result.step.warnings).toBeUndefined();
         }
-        expect(await fs.readFile(path.join(packageRoot, "aurotrone.mjs"), "utf8")).toContain(
+        expect(await fs.readFile(path.join(packageRoot, "max.mjs"), "utf8")).toContain(
           "candidate",
         );
       });

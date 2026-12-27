@@ -128,7 +128,7 @@ it.each([
   {
     kind: "unknown key",
     config: { unknownSetting: true },
-    note: /configuration is invalid[\s\S]*aurotrone doctor --fix/,
+    note: /configuration is invalid[\s\S]*max doctor --fix/,
   },
   {
     kind: "malformed source",
@@ -138,7 +138,7 @@ it.each([
 ])("identifies $kind during a preview", async ({ config, note }) => {
   const migrations = vi.spyOn(deferredMigrations, "readDeferredPluginMigrationsAsync");
   const history = vi.spyOn(updateRuns, "getUpdateRun");
-  const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+  const configPath = process.env.MAX_CONFIG_PATH!;
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   const original = typeof config === "string" ? config : JSON.stringify(config);
   fs.writeFileSync(configPath, original);
@@ -165,7 +165,7 @@ it.each([
 });
 
 it("classifies an unreadable config preview without changing its source", async () => {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+  const configPath = process.env.MAX_CONFIG_PATH!;
   fs.mkdirSync(configPath, { recursive: true });
 
   await expect(

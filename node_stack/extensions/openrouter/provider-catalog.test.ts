@@ -1,9 +1,9 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
@@ -38,7 +38,7 @@ function requestModel(catalog: Catalog, id: string, standalone = false) {
     ...row,
     input: row.input.filter((kind) => kind === "text" || kind === "image"),
     provider: "openrouter",
-    api: standalone ? "aurotrone-provider-simple:fixture" : "openai-completions",
+    api: standalone ? "max-provider-simple:fixture" : "openai-completions",
     baseUrl: catalog.baseUrl,
   };
 }

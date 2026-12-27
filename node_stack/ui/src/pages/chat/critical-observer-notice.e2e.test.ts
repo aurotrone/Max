@@ -17,7 +17,7 @@ suite.define(() => {
     await ui.withSessionPage(
       suite,
       async (page) => {
-        await seedStorage(page, { "aurotrone:sidebar:sessions:show-preview": "true" });
+        await seedStorage(page, { "max:sidebar:sessions:show-preview": "true" });
         const background = sessionRow(backgroundSessionKey, "Verification", baseTime - 1, {
           hasActiveRun: true,
           activeRunIds: [runId],
@@ -40,7 +40,7 @@ suite.define(() => {
           match: { key: backgroundSessionKey },
         });
 
-        const observerNotices = await page.locator("aurotrone-toast-host").evaluateHandle((host) => {
+        const observerNotices = await page.locator("max-toast-host").evaluateHandle((host) => {
           const notices = { count: 0 };
           new MutationObserver(() => {
             notices.count += host.querySelectorAll(".app-toast__message").length;

@@ -14,7 +14,7 @@ import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 
 const testGlobal = globalThis as Record<string, unknown>;
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 const { lookupMock, oauthResolveMock } = vi.hoisted(() => ({
   lookupMock: vi.fn(),
   oauthResolveMock: vi.fn(),

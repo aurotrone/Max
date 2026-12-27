@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { checkTouchedTextModelRefs as checkTouchedTextModelRefsRaw } from "./config-model-validation.js";
 
@@ -22,7 +22,7 @@ const checkTouchedTextModelRefs = ({
   });
 
 type ResolverInput = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   ref: {
     path: string;
     value: string;
@@ -85,7 +85,7 @@ describe("config model validation", () => {
   });
 
   it("revalidates default and per-agent fallbacks when the default provider changes", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: {
@@ -133,7 +133,7 @@ describe("config model validation", () => {
   });
 
   it("validates touched fallback and per-agent model refs", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: {
@@ -205,7 +205,7 @@ describe("config model validation", () => {
       resolveModelRef: async () => "Unknown model: ollama/qwen3:14b",
     });
     expect(result.errors).toEqual([
-      'Cannot set model reference "ollama/qwen3:14b" at agents.list.0.model: Unknown model: ollama/qwen3:14b. Run aurotrone models list to list available models.',
+      'Cannot set model reference "ollama/qwen3:14b" at agents.list.0.model: Unknown model: ollama/qwen3:14b. Run max models list to list available models.',
     ]);
   });
 
@@ -228,7 +228,7 @@ describe("config model validation", () => {
   });
 
   it("does not revalidate unchanged refs under an ancestor merge", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5.4-mini" },
@@ -265,7 +265,7 @@ describe("config model validation", () => {
     });
 
     expect(result.errors).toEqual([
-      'Cannot set model reference "<configured model reference>" at agents.entries.ops.model: Unable to resolve authored model reference. Run aurotrone models list to list available models.',
+      'Cannot set model reference "<configured model reference>" at agents.entries.ops.model: Unable to resolve authored model reference. Run max models list to list available models.',
     ]);
   });
 
@@ -340,7 +340,7 @@ describe("config model validation", () => {
   });
 });
 
-function modelConfig(model: { primary?: string; fallbacks?: string[] }): AurotroneConfig {
+function modelConfig(model: { primary?: string; fallbacks?: string[] }): MaxConfig {
   return { agents: { defaults: { model } } };
 }
 

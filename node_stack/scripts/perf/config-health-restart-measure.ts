@@ -40,7 +40,7 @@ const entry = path.resolve(values.entry);
 const mode = values.mode;
 assert(mode === "overlap" || mode === "clean" || mode === "crash", "Invalid --mode");
 const root = path.resolve(values["fixture-root"]);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const runs = parseStrictIntegerOption({ raw: values.runs, fallback: 5, min: 1, label: "runs" });
 assert(statSync(entry).isFile(), "Built entry is not a file");
 assert(
@@ -54,7 +54,7 @@ assert(gateway && typeof gateway === "object" && "auth" in gateway);
 const auth = gateway.auth;
 assert(auth && typeof auth === "object" && "token" in auth && typeof auth.token === "string");
 const authToken = auth.token;
-const env = createGatewayBenchEnv(root, configPath, { caseEnv: { AUROTRONE_SKIP_CHANNELS: "1" } });
+const env = createGatewayBenchEnv(root, configPath, { caseEnv: { MAX_SKIP_CHANNELS: "1" } });
 const hash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const configBefore = hash(configPath);
 const backupBefore = hash(`${configPath}.bak`);
@@ -97,8 +97,8 @@ async function stateFingerprint() {
   const { createPluginCache, withPluginCache } = await import("../../src/plugins/plugin-cache.js");
   const { withArtifactPreservingStateReads } =
     await import("../../src/state/artifact-preserving-state-reads.js");
-  const { closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db-cache.js");
+  const { closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db-cache.js");
   try {
     const health = withArtifactPreservingStateReads(() =>
       readConfigHealthStateFromStore({ env, homedir: () => root, logger: console }),
@@ -120,7 +120,7 @@ async function stateFingerprint() {
       plugins: createHash("sha256").update(JSON.stringify(pluginMetadata)).digest("hex"),
     };
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }
 

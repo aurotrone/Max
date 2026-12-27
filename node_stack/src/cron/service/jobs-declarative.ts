@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { CronStoredJob } from "../types.js";
 
 const CRON_DECLARATIVE_LABEL_MAX_LENGTH = 200;

@@ -1,8 +1,8 @@
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export type GeolocationSettings = ReturnType<typeof resolveGeolocationSettings>;
 

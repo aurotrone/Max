@@ -85,10 +85,10 @@ describe("Doctor contribution migration outcomes", () => {
 
       env: {
         ...buildUpdateRehearsalPathEnv("/synthetic/rehearsal"),
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
       },
       updateBudget: {
         agentCount: 1,

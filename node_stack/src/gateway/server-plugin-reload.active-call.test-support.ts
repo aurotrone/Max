@@ -178,7 +178,7 @@ export async function verifyActiveCallDrainLease(
   const channelStarted = createDeferredCore();
   const effectsPath = path.join(stateDir, "completed-call.txt");
   await fs.writeFile(effectsPath, "");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   let reloadLease: PluginLifecycleLeaseContext | undefined;
   let registrations = 0;
   const disposed: number[] = [];
@@ -360,7 +360,7 @@ export async function verifyActiveCallDrainLease(
     const completedLease = reloadLease;
     assert(completedLease);
     expect(() => completedLease.assertOwned()).toThrowError(
-      expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_LOST" }),
+      expect.objectContaining({ code: "MAX_STATE_LEASE_LOST" }),
     );
     await expect(
       withPluginLifecycleLease({ env, waitMs: 0 }, async (lease) => {

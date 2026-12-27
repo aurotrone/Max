@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const spawnSyncMock = vi.hoisted(() => vi.fn());
 const testState = vi.hoisted(() => ({ zonePath: "" }));
-const domain = "aurotrone.internal";
+const domain = "max.internal";
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(spawnSyncMock, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
@@ -19,7 +19,7 @@ vi.mock("../infra/widearea-dns.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/widearea-dns.js")>()),
   getWideAreaZonePath: () => testState.zonePath,
   replaceWideAreaZoneFile: vi.fn(),
-  resolveWideAreaDiscoveryDomain: () => "aurotrone.internal.",
+  resolveWideAreaDiscoveryDomain: () => "max.internal.",
 }));
 
 // mock-isolation: Fixed Tailnet addresses keep setup independent of host network state.
@@ -54,7 +54,7 @@ describe("dns-cli probe bounds", () => {
   let brewPrefix: string;
 
   beforeEach(() => {
-    brewPrefix = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-dns-cli-test-"));
+    brewPrefix = fs.mkdtempSync(path.join(os.tmpdir(), "max-dns-cli-test-"));
     testState.zonePath = path.join(brewPrefix, "test.zone");
     spawnSyncMock.mockReset();
     spawnSyncMock.mockImplementation((cmd: string, args: string[]) =>
@@ -71,7 +71,7 @@ describe("dns-cli probe bounds", () => {
     const program = new Command().exitOverride();
     registerDnsCli(program);
     return withMockedPlatform("darwin", () =>
-      program.parseAsync(["node", "aurotrone", "dns", "setup", ...args]),
+      program.parseAsync(["node", "max", "dns", "setup", ...args]),
     );
   }
 
@@ -84,11 +84,11 @@ describe("dns-cli probe bounds", () => {
     const report = String(log.mock.calls[1]?.[0]);
     expect(log).toHaveBeenCalledWith(expect.stringContaining("DNS setup"));
     expect(report).toContain("café\\nforged\\tzone\\rend.db");
-    expect(report).toContain("aurotrone.internal.");
+    expect(report).toContain("max.internal.");
     expect(report.replaceAll("\n", "")).not.toMatch(/\p{Cc}/u);
     expect(json).toHaveBeenCalledWith({
       gateway: { bind: "auto" },
-      discovery: { wideArea: { domain: "aurotrone.internal." } },
+      discovery: { wideArea: { domain: "max.internal." } },
     });
     expect(fs.readdirSync(brewPrefix)).toEqual([]);
     expect(spawnSyncMock).not.toHaveBeenCalled();
@@ -122,9 +122,9 @@ describe("dns-cli probe bounds", () => {
       expect(fs.readFileSync(corefilePath, "utf-8")).toBe(
         hasImport ? original : `.:53 {\n  errors\n}\n\nimport ${importGlob}\n`,
       );
-      const serverPath = path.join(etcDir, "conf.d", "aurotrone.internal.server");
+      const serverPath = path.join(etcDir, "conf.d", "max.internal.server");
       const server = fs.readFileSync(serverPath, "utf-8");
-      expect(server).toContain("aurotrone.internal:53 {");
+      expect(server).toContain("max.internal:53 {");
       expect(server).toContain("  bind 100.64.0.1");
       expect(server).toContain(`  file ${testState.zonePath} {`);
       expect(spawnSyncMock).toHaveBeenCalledWith(

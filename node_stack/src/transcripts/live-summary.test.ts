@@ -117,7 +117,7 @@ async function capture(initialText?: string) {
     advance: () => advanceSummaryInterval(updates),
     settle: () => settleSummaryUpdates(updates),
     execute(id: string, action: "stop" | "summarize") {
-      vi.stubEnv("AUROTRONE_STATE_DIR", ctx.stateDir);
+      vi.stubEnv("MAX_STATE_DIR", ctx.stateDir);
       return tool.execute(id, { action, sessionId: "meeting" });
     },
   };
@@ -446,7 +446,7 @@ describe("live meeting summaries", () => {
     });
     const bridge = createMeetingDurableTranscriptBridge({
       logger: { warn: vi.fn() },
-      options: { providerId: "meeting", providerName: "Meeting", stateDir, aurotroneConfig: cfg },
+      options: { providerId: "meeting", providerName: "Meeting", stateDir, maxConfig: cfg },
     });
     await bridge.start(session, async () => {});
     try {

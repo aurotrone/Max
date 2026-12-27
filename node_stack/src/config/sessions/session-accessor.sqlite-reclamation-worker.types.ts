@@ -1,11 +1,11 @@
 import type { SqliteWalCheckpointSnapshot } from "../../infra/sqlite-wal-checkpoint.js";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import type {
-  AurotroneAgentDatabaseClaim,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "../../state/aurotrone-agent-db-lease.js";
-import type { AurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+  MaxAgentDatabaseClaim,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabaseWorkerLeaseReceipt } from "../../state/max-agent-db-lease.js";
+import type { MaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import type {
   SqliteArchiveReclamationPlan,
   SqliteSessionReclamationPlan,
@@ -15,7 +15,7 @@ import type { SqliteMutationWorkerCoordination } from "./session-accessor.sqlite
 import type { SqliteMutationWorkerMessage } from "./session-accessor.sqlite-worker-request.js";
 import type { WorkerCleanup } from "./session-accessor.sqlite-worker-transport.js";
 
-export type SqliteReclamationClaim = Pick<AurotroneAgentDatabaseClaim, "identity" | "assertCurrent">;
+export type SqliteReclamationClaim = Pick<MaxAgentDatabaseClaim, "identity" | "assertCurrent">;
 
 export type SqliteReclamationExistingSource = Pick<
   DatabasePathIdentity,
@@ -24,12 +24,12 @@ export type SqliteReclamationExistingSource = Pick<
   birthtime?: string;
 };
 type SqliteReclamationPreparedSource = Omit<
-  ReturnType<typeof readAurotroneAgentDatabaseIdentity>,
+  ReturnType<typeof readMaxAgentDatabaseIdentity>,
   "identity"
 > & { identity: string };
 export type SqliteReclamationPreparation = {
   source: SqliteReclamationPreparedSource;
-  validation: AurotroneAgentDatabaseValidation | undefined;
+  validation: MaxAgentDatabaseValidation | undefined;
 };
 export type SqliteReclamationPrepareRequest = {
   type: "prepare";
@@ -61,6 +61,6 @@ export type SqliteCanonicalValidationWorkerRequest = {
 };
 export type SqliteReclamationWorkerMessage =
   | SqliteMutationWorkerMessage<SqliteSessionReclamationResult | SqliteReclamationPreparation>
-  | { type: "lease"; receipt: AurotroneAgentDatabaseWorkerLeaseReceipt }
+  | { type: "lease"; receipt: MaxAgentDatabaseWorkerLeaseReceipt }
   | { type: "checkpoint"; operationId: number; snapshot: SqliteWalCheckpointSnapshot }
   | ({ type: "closed" } & WorkerCleanup);

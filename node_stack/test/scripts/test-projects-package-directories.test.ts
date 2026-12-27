@@ -19,7 +19,7 @@ const protocol = "packages/gateway-protocol/src/frame-guards.test.ts";
 const boundary = "src/infra/fs-safe-import-boundary.test.ts";
 
 function fixture(files: string[]) {
-  const cwd = tempDirs.make("aurotrone-package-directories-");
+  const cwd = tempDirs.make("max-package-directories-");
   for (const file of files) {
     const absolute = path.join(cwd, file);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
@@ -137,7 +137,7 @@ it.each([{ included: [protocol] }, { included: [] }])(
     fs.writeFileSync(includeFile, JSON.stringify(included));
     const specs = createVitestRunSpecs(["packages", boundary], {
       cwd,
-      baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+      baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
     });
     expect(specs.flatMap((spec) => spec.includePatterns ?? []).toSorted()).toEqual(
       [...included, boundary].toSorted(),

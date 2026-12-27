@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type {
   ControlUiSurface,
@@ -62,7 +62,7 @@ it("passes the pane's raw global owner to transcript and tool replacements", asy
     sessionKey: "global",
     currentAgentId: "writer",
     showToolCalls: false,
-    assistantName: "Aurotrone",
+    assistantName: "Max",
   });
   const container = document.body.appendChild(createApplicationContextProvider(context));
   const view = mountSolid(

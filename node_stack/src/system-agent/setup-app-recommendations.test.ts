@@ -43,7 +43,7 @@ async function matched(options: Parameters<typeof scan>[0]) {
 function officialEntry(id: string, channel = false): OfficialExternalPluginCatalogEntry {
   return {
     id,
-    aurotrone: {
+    max: {
       plugin: { id, label: id },
       ...(channel ? { channel: { id, label: id } } : {}),
     },

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/core";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setReefRuntime } from "./runtime.js";
 import { reefSetupWizard } from "./setup.js";
@@ -34,22 +34,22 @@ function createPrompter(handle = "auro", complete: boolean | "oauth" = false, ac
   };
 }
 
-function configure(cfg: AurotroneConfig = {}, prompter = createPrompter()) {
+function configure(cfg: MaxConfig = {}, prompter = createPrompter()) {
   return reefSetupWizard.configureInteractive({ cfg, prompter: prompter as never });
 }
 
-type RuntimeId = "codex" | "aurotrone";
+type RuntimeId = "codex" | "max";
 function modelRuntime(id: RuntimeId) {
   return { "openai/gpt-5.6-terra": { agentRuntime: { id } } };
 }
 
-function explicitRuntime(main: RuntimeId, owner: RuntimeId, shared = false): AurotroneConfig {
+function explicitRuntime(main: RuntimeId, owner: RuntimeId, shared = false): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
       defaults: {
         systemAgent: { agentId: "guard-owner" },
-        ...(shared ? { models: modelRuntime("aurotrone") } : {}),
+        ...(shared ? { models: modelRuntime("max") } : {}),
       },
       entries: {
         main: { models: modelRuntime(main) },
@@ -63,7 +63,7 @@ let stateDir = "";
 
 beforeEach(() => {
   resetPluginStateStoreForTests();
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-setup-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-reef-setup-"));
 });
 
 afterEach(() => {
@@ -105,19 +105,19 @@ it("rejects a different handle before reusing the stored identity keys", async (
 
 const runtimeCases: Array<{
   name: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   outcome: "default" | "preserve" | "reject" | "confirm";
   rejection?: string;
 }> = [
   { name: "unconfigured runtime", cfg: {}, outcome: "default" },
   {
     name: "system agent Codex ahead of shared policy",
-    cfg: explicitRuntime("aurotrone", "codex", true),
+    cfg: explicitRuntime("max", "codex", true),
     outcome: "preserve",
   },
   {
     name: "system agent exact model",
-    cfg: explicitRuntime("codex", "aurotrone"),
+    cfg: explicitRuntime("codex", "max"),
     outcome: "reject",
     rejection: "agent-specific runtime policy",
   },
@@ -131,7 +131,7 @@ const runtimeCases: Array<{
     name: "wildcard default ahead of provider policy",
     outcome: "confirm",
     cfg: {
-      agents: { defaults: { models: { "openai/*": { agentRuntime: { id: "aurotrone" } } } } },
+      agents: { defaults: { models: { "openai/*": { agentRuntime: { id: "max" } } } } },
       models: {
         providers: {
           openai: {
@@ -162,7 +162,7 @@ it.each(
     const configuring = configure(cfg, prompter);
     if (outcome === "reject" || (outcome === "confirm" && !accepted)) {
       await expect(configuring).rejects.toThrow(
-        rejection ?? "left openai/gpt-5.6-terra on the aurotrone agent runtime",
+        rejection ?? "left openai/gpt-5.6-terra on the max agent runtime",
       );
     } else {
       const { cfg: result } = await configuring;
@@ -212,7 +212,7 @@ it.each(
     if (outcome === "confirm") {
       expect(prompter.confirm).toHaveBeenCalledExactlyOnceWith({
         message:
-          "openai/gpt-5.6-terra currently uses the aurotrone agent runtime. Reef OAuth requires codex; change this shared model runtime?",
+          "openai/gpt-5.6-terra currently uses the max agent runtime. Reef OAuth requires codex; change this shared model runtime?",
         initialValue: false,
       });
     } else {

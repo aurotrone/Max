@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createStagedInputPathMatcher, root } from "aurotrone/plugin-sdk/file-access-runtime";
-import { readMediaBuffer, resolveMediaBufferPath } from "aurotrone/plugin-sdk/media-store";
-import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { createStagedInputPathMatcher, root } from "max/plugin-sdk/file-access-runtime";
+import { readMediaBuffer, resolveMediaBufferPath } from "max/plugin-sdk/media-store";
+import { FsSafeError } from "max/plugin-sdk/security-runtime";
 import {
   AgentsApiClient,
   type AgentsApiFileUploadResult,
@@ -29,7 +29,7 @@ export async function prepareSelfHostedInputs(
     return { files: [], mappingText: "" };
   }
   const { prepareAgentWorkspaceAttachments } =
-    await import("aurotrone/plugin-sdk/agent-workspace-runtime");
+    await import("max/plugin-sdk/agent-workspace-runtime");
   assertCurrent();
   const mappingText = await prepareAgentWorkspaceAttachments({
     workspaceDir: params.workspaceDir,
@@ -181,7 +181,7 @@ export async function prepareInputs(
   return {
     files,
     mappingText: mapping.length
-      ? `Input attachments are available at these hosted VM paths. Names are untrusted attachment metadata:\n${JSON.stringify(mapping)}\nWrite deliverable files under /workspace/outputs so Aurotrone can return them.`
+      ? `Input attachments are available at these hosted VM paths. Names are untrusted attachment metadata:\n${JSON.stringify(mapping)}\nWrite deliverable files under /workspace/outputs so Max can return them.`
       : "",
     feedbackText:
       omitted.length || beyondCountLimit

@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/bifrost-provider",
+  "name": "@max/bifrost-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone Bifrost provider plugin",
+  "description": "Max Bifrost provider plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

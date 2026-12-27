@@ -65,15 +65,15 @@ function childClosed(child) {
 }
 
 function assertPrivateGatewayConfig(env) {
-  const config = JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8"));
-  const root = path.dirname(env.AUROTRONE_CONFIG_PATH);
+  const config = JSON.parse(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8"));
+  const root = path.dirname(env.MAX_CONFIG_PATH);
   const tokenFile = config.channels.telegram.tokenFile;
   assert.equal(path.dirname(tokenFile), root);
   assert.equal(fs.readFileSync(tokenFile, "utf8"), "synthetic-token");
-  for (const directory of [root, env.AUROTRONE_STATE_DIR, config.agents.entries.main.workspace]) {
+  for (const directory of [root, env.MAX_STATE_DIR, config.agents.entries.main.workspace]) {
     assert.equal(fs.statSync(directory).mode & 0o777, 0o700);
   }
-  for (const file of [tokenFile, env.AUROTRONE_CONFIG_PATH]) {
+  for (const file of [tokenFile, env.MAX_CONFIG_PATH]) {
     assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   }
 }

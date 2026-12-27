@@ -110,6 +110,6 @@ it("prefixes PATH with the active node dir when falling back to bare npm", () =>
 
 it("fails closed on Windows when no toolchain-local npm CLI exists", () => {
   expect(() => runner("", { env: { Path: "C:\\Windows\\System32" } })).toThrow(
-    "Aurotrone refuses to shell out to bare npm on Windows",
+    "Max refuses to shell out to bare npm on Windows",
   );
 });

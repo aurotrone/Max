@@ -2,20 +2,20 @@ import { SdkError, SdkErrorCode, type Transport } from "@modelcontextprotocol/cl
 import {
   collectErrorGraphCandidates,
   readErrorCauses,
-} from "@aurotrone/normalization-core/error-coercion";
-import { AurotroneStreamableHTTPClientTransport } from "./mcp-http-transport.js";
-import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
+} from "@max/normalization-core/error-coercion";
+import { MaxStreamableHTTPClientTransport } from "./mcp-http-transport.js";
+import { MaxStdioClientTransport } from "./mcp-stdio-transport.js";
 
 type NativeMcpProbe = {
   canRestartLegacy(error: unknown): boolean;
   detach(): void;
 };
 
-function observeHttpProbe(transport: AurotroneStreamableHTTPClientTransport): NativeMcpProbe {
+function observeHttpProbe(transport: MaxStreamableHTTPClientTransport): NativeMcpProbe {
   let probing = false;
   const methods: {
     send: (
-      this: AurotroneStreamableHTTPClientTransport,
+      this: MaxStreamableHTTPClientTransport,
       ...args: Parameters<Transport["send"]>
     ) => ReturnType<Transport["send"]>;
   } = transport;
@@ -46,13 +46,13 @@ function observeHttpProbe(transport: AurotroneStreamableHTTPClientTransport): Na
   };
 }
 
-export function observeNativeMcpProbe(transport: AurotroneStdioClientTransport): NativeMcpProbe;
+export function observeNativeMcpProbe(transport: MaxStdioClientTransport): NativeMcpProbe;
 export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | undefined;
 export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | undefined {
-  if (transport instanceof AurotroneStreamableHTTPClientTransport) {
+  if (transport instanceof MaxStreamableHTTPClientTransport) {
     return observeHttpProbe(transport);
   }
-  if (!(transport instanceof AurotroneStdioClientTransport)) {
+  if (!(transport instanceof MaxStdioClientTransport)) {
     return undefined;
   }
   let closeRequested = false;
@@ -60,9 +60,9 @@ export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | un
   let failedIo = false;
   let observing = true;
   const methods: {
-    close: (this: AurotroneStdioClientTransport) => ReturnType<Transport["close"]>;
+    close: (this: MaxStdioClientTransport) => ReturnType<Transport["close"]>;
     send: (
-      this: AurotroneStdioClientTransport,
+      this: MaxStdioClientTransport,
       ...args: Parameters<Transport["send"]>
     ) => ReturnType<Transport["send"]>;
   } = transport;

@@ -1,11 +1,11 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
 import {
   isFutureDateTimestampMs,
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { codexAppIdentityKey } from "./app-identity.js";
 import type {
   CodexAppServerRequestParams,

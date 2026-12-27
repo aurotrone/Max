@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { readExistingAgentSchemaMeta } from "../../state/aurotrone-agent-db-schema-helpers.js";
-import { agentReaderFloor } from "../../state/aurotrone-schema-versions.js";
-import { ensureColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { readExistingAgentSchemaMeta } from "../../state/max-agent-db-schema-helpers.js";
+import { agentReaderFloor } from "../../state/max-schema-versions.js";
+import { ensureColumn } from "../../state/max-state-db-schema-helpers.js";
 import type { PortEndpoint } from "./port-types.js";
 import { pgSearchName } from "./postgres-search-schema.js";
 
@@ -13,12 +13,12 @@ export async function readAgentPortMinReader(source: PortEndpoint): Promise<numb
       : (
           await source.db.query<{ metadata: { min_reader?: number | null } }>(
             `SELECT to_jsonb(meta) AS metadata
-             FROM ${pgSearchName(source.namespace)}.aurotrone_schema_meta AS meta WHERE store = 'agent'`,
+             FROM ${pgSearchName(source.namespace)}.max_schema_meta AS meta WHERE store = 'agent'`,
           )
         ).rows[0]?.metadata.min_reader;
   return agentReaderFloor(
-    { version: AUROTRONE_AGENT_SCHEMA_VERSION, minReader: recorded ?? undefined },
-    AUROTRONE_AGENT_SCHEMA_VERSION,
+    { version: MAX_AGENT_SCHEMA_VERSION, minReader: recorded ?? undefined },
+    MAX_AGENT_SCHEMA_VERSION,
   );
 }
 

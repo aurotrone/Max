@@ -15,11 +15,11 @@ import {
 import { defaultRuntime } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import { selectInstallMutationWriteOptions } from "./install-config-mutation.js";
@@ -49,13 +49,13 @@ import { withPluginRuntimeRegistryScope } from "./runtime/gateway-request-scope.
 import * as statusSnapshot from "./status-snapshot.js";
 import { withPluginDiagnosticsReportForInspection, withPluginDiagnosticsReport } from "./status.js";
 import { createDiagnosticsFixture } from "./status.runtime-inspection.test-helpers.js";
-import type { AurotronePluginApi } from "./types.js";
+import type { MaxPluginApi } from "./types.js";
 
 function stateEnv(stateDir: string) {
   return {
-    AUROTRONE_HOME: stateDir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_HOME: stateDir,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
 }
 
@@ -69,11 +69,11 @@ function writePackage(
   writeJson(dir, "package.json", {
     name: id,
     version: manifest.version ?? "1.0.0",
-    aurotrone: {
+    max: {
       extensions: Object.keys(entries).map((entry) => `./${entry}`),
     },
   });
-  writeJson(dir, "aurotrone.plugin.json", { id, configSchema: { type: "object" }, ...manifest });
+  writeJson(dir, "max.plugin.json", { id, configSchema: { type: "object" }, ...manifest });
   for (const [file, body] of Object.entries(entries)) {
     fs.writeFileSync(path.join(dir, file), body);
   }
@@ -94,7 +94,7 @@ async function withInstallState(run: (stateDir: string, configPath: string) => P
   return withEnvAsync(stateEnv(stateDir), async () => {
     useNoBundledPlugins();
     await writeConfigFile({});
-    await run(stateDir, path.join(stateDir, "aurotrone.json"));
+    await run(stateDir, path.join(stateDir, "max.json"));
   });
 }
 
@@ -112,14 +112,14 @@ async function withInstallLease(
 
 describe("plugin runtime inspection", () => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     clearPluginMetadataLifecycleCaches();
     resetPluginLoaderTestStateForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanupPluginLoaderFixturesForTest();
   });
 
@@ -146,7 +146,7 @@ describe("plugin runtime inspection", () => {
             },
             plugins: fixture.config.plugins,
           };
-          fs.writeFileSync(path.join(stateDir, "aurotrone.json"), "{}");
+          fs.writeFileSync(path.join(stateDir, "max.json"), "{}");
           await writeConfigFile(config);
           const active = await loadAndActivateRootPluginRegistry({
             config,
@@ -375,10 +375,10 @@ describe("plugin runtime inspection", () => {
       });
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: source === "bundled" ? undefined : "1",
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+          MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+          MAX_DISABLE_BUNDLED_PLUGINS: source === "bundled" ? undefined : "1",
         },
         async () => {
           await writeConfigFile({
@@ -582,7 +582,7 @@ if (api.registrationMode === "tool-discovery") {
     const stateDir = makePluginLoaderTempDir();
     const config = { plugins: { load: { paths: [plugin.file] }, allow: [plugin.id] } };
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       useNoBundledPlugins();
       const params = { config, workspaceDir: plugin.dir, env: process.env };
 
@@ -598,7 +598,7 @@ if (api.registrationMode === "tool-discovery") {
 });
 
 it("retires runtime diagnostics after each actual chat inspect reply", async () => {
-  await withAurotroneTestState({ label: "diagnostics-chat" }, async (state) => {
+  await withMaxTestState({ label: "diagnostics-chat" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state);
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config, config);
@@ -622,7 +622,7 @@ it("retires runtime diagnostics after each actual chat inspect reply", async () 
 });
 
 it("keeps metadata getters live through awaited projection without retiring an independent handle", async () => {
-  await withAurotroneTestState({ label: "diagnostics-projection" }, async (state) => {
+  await withMaxTestState({ label: "diagnostics-projection" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state);
     const params = {
       config,
@@ -634,7 +634,7 @@ it("keeps metadata getters live through awaited projection without retiring an i
     const independent = loadPluginRegistryHandle({ ...params, cache: false });
     const entered = createDeferredCore();
     const release = createDeferredCore();
-    let retained: Parameters<AurotronePluginApi["registerService"]>[0] | undefined;
+    let retained: Parameters<MaxPluginApi["registerService"]>[0] | undefined;
     const projection = withPluginDiagnosticsReport(params, async (report) => {
       retained = report.services[0]?.service;
       entered.resolve();
@@ -662,7 +662,7 @@ it("keeps metadata getters live through awaited projection without retiring an i
 });
 
 it("preserves the diagnostics projection failure after best-effort instance cleanup", async () => {
-  await withAurotroneTestState({ label: "diagnostics-failure" }, async (state) => {
+  await withMaxTestState({ label: "diagnostics-failure" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state, true);
     const before = process.listenerCount(event);
     const projectionError = new Error("fixture projection rejected");

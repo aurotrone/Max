@@ -1,7 +1,7 @@
 import path from "node:path";
 import { z } from "zod";
 import { buildGatewayInstallEntrypointCandidates } from "../../daemon/gateway-entrypoint.js";
-import { AUROTRONE_WRAPPER_ENV_KEY } from "../../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY } from "../../daemon/program-args.js";
 import { resolvePinnedDaemonRuntimePath } from "../../daemon/runtime-paths.js";
 import type { DaemonRuntimePinSnapshot } from "../../daemon/runtime-pin-types.js";
 import { isUpdateOwnedGatewayServiceCommand } from "../../daemon/service-update-authority.js";
@@ -43,7 +43,7 @@ const restoreServiceCliSchema = z.strictObject({
   entrypoint: serviceFile
     .refine(
       (entry) =>
-        path.basename(entry) === "aurotrone.mjs" ||
+        path.basename(entry) === "max.mjs" ||
         buildGatewayInstallEntrypointCandidates(path.dirname(path.dirname(entry))).includes(
           path.normalize(entry),
         ),
@@ -75,7 +75,7 @@ export async function resolveRestoreServiceCli(
         "standalone recovery requires a null entrypoint; Node and Bun require an entry script.",
       );
     }
-    if (wrapper !== undefined || installEnv[AUROTRONE_WRAPPER_ENV_KEY]?.trim()) {
+    if (wrapper !== undefined || installEnv[MAX_WRAPPER_ENV_KEY]?.trim()) {
       throw new Error("cannot be combined with a wrapper.");
     }
     if (pin !== undefined && path.normalize(pin) !== path.normalize(executable)) {
@@ -83,14 +83,14 @@ export async function resolveRestoreServiceCli(
     }
     if (
       isUpdateOwnedGatewayServiceCommand() ||
-      isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)
+      isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)
     ) {
       throw new Error("cannot be combined with update-owned reconciliation.");
     }
     if (sqliteLibrary === null) {
-      delete installEnv.AUROTRONE_SQLITE_LIBRARY;
+      delete installEnv.MAX_SQLITE_LIBRARY;
     } else {
-      installEnv.AUROTRONE_SQLITE_LIBRARY = sqliteLibrary;
+      installEnv.MAX_SQLITE_LIBRARY = sqliteLibrary;
     }
     let runtimePath = await resolvePinnedDaemonRuntimePath(executable, runtime, installEnv);
     if (runtime === "node" && pin === undefined && runtimePath) {

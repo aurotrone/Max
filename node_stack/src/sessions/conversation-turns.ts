@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ConversationTurnReply } from "../../packages/gateway-protocol/src/schema/agent.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -20,7 +20,7 @@ type PendingConversationTurn = {
 };
 
 const pendingTurns = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pendingConversationTurns"),
+  Symbol.for("max.pendingConversationTurns"),
   () => new Map<string, PendingConversationTurn>(),
   (turns) => {
     for (const pending of turns.values()) {
@@ -29,7 +29,7 @@ const pendingTurns = resolveGlobalSingleton(
   },
 );
 const pendingTurnsByOutboundId = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pendingConversationTurnsByOutboundId"),
+  Symbol.for("max.pendingConversationTurnsByOutboundId"),
   () => new Map<string, Set<PendingConversationTurn>>(),
   (turns) => turns.clear(),
 );

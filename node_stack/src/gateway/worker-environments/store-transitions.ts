@@ -142,7 +142,7 @@ export function createWorkerEnvironmentTransitionOps(db: EngineConnection, now: 
       }
       updateRow(db, environmentId, current.state, {
         bootstrap_bundle_hash: receipt.bundleHash,
-        bootstrap_aurotrone_version: receipt.aurotroneVersion,
+        bootstrap_max_version: receipt.maxVersion,
         bootstrap_protocol_features_json: json(receipt.protocolFeatures),
         bootstrap_install_kind: receipt.installKind ?? null,
         updated_at_ms: updatedAtMs,
@@ -321,7 +321,7 @@ export function createWorkerEnvironmentTransitionOps(db: EngineConnection, now: 
         ssh_key_ref_json: sshEndpoint ? json(sshEndpoint.keyRef) : null,
         desktop_json: desktop ? json(desktop) : null,
         bootstrap_bundle_hash: bootstrapReceipt?.bundleHash ?? null,
-        bootstrap_aurotrone_version: bootstrapReceipt?.aurotroneVersion ?? null,
+        bootstrap_max_version: bootstrapReceipt?.maxVersion ?? null,
         bootstrap_protocol_features_json: bootstrapReceipt
           ? json(bootstrapReceipt.protocolFeatures)
           : null,

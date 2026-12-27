@@ -18,7 +18,7 @@ export function normalizeTelegramApiRoot(apiRoot?: string): string {
 
   if (hasTelegramBotEndpointApiRoot(trimmed)) {
     throw new Error(
-      "Telegram apiRoot must be the Bot API root without /bot<TOKEN>. Run aurotrone doctor --fix to repair stored config.",
+      "Telegram apiRoot must be the Bot API root without /bot<TOKEN>. Run max doctor --fix to repair stored config.",
     );
   }
   return trimmed.replace(/\/+$/u, "");

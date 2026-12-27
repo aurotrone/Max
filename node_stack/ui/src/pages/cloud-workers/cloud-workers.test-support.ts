@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core/expect";
+import { createRouter } from "@max/uirouter";
 import { createComponent, flush } from "solid-js";
 import { afterEach, beforeEach, expect, onTestFinished, vi } from "vitest";
 import type { EnvironmentSummary } from "../../../../packages/gateway-protocol/src/index.js";
@@ -86,7 +86,7 @@ function mountPage(
   );
   onTestFinished(() => runtimeConfig.dispose());
   const page = expectDefined(
-    mounted.container.querySelector("aurotrone-cloud-workers-page"),
+    mounted.container.querySelector("max-cloud-workers-page"),
     "Cloud workers page",
   );
   return { page, request, harness, client, runtimeConfig };

@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { isBunRuntime, isNodeRuntime } from "../daemon/runtime-binary.js";
 import {
   consumeRootOptionToken,
@@ -272,9 +272,9 @@ export function getPrimaryCommand(argv: string[]): string | null {
 
 export { getCommandPositionalsWithRootOptions } from "../infra/cli-root-options.js";
 
-export function buildParseArgv(rawArgs: string[], programName = "aurotrone"): string[] {
+export function buildParseArgv(rawArgs: string[], programName = "max"): string[] {
   const normalizedArgv =
-    rawArgs[0] === programName || rawArgs[0]?.endsWith("aurotrone") ? rawArgs.slice(1) : rawArgs;
+    rawArgs[0] === programName || rawArgs[0]?.endsWith("max") ? rawArgs.slice(1) : rawArgs;
   const looksLikeNode =
     normalizedArgv.length >= 2 &&
     (isNodeRuntime(normalizedArgv[0] ?? "") || isBunRuntime(normalizedArgv[0] ?? ""));

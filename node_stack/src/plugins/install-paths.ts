@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
@@ -113,7 +113,7 @@ export function resolvePluginNpmProjectDir(params: {
   );
 }
 
-const PLUGIN_NPM_GENERATION_PROJECT_SEPARATOR = "__aurotrone-generation__";
+const PLUGIN_NPM_GENERATION_PROJECT_SEPARATOR = "__max-generation__";
 const PLUGIN_NPM_GENERATION_KEY_HASH_CHARS = 16;
 const PLUGIN_NPM_GENERATION_KEY_DIR_NAME_PATTERN = new RegExp(
   `^g-[a-f0-9]{${PLUGIN_NPM_GENERATION_KEY_HASH_CHARS}}$`,

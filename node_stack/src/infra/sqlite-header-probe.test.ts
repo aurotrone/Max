@@ -37,7 +37,7 @@ it.each([
   ["EBUSY", "linux", 1],
 ] as const)("names the path and %s on %s after bounded reads", async (code, platform, reads) => {
   const directory = tempDirs.make("sqlite-header-probe-");
-  vi.stubEnv("AUROTRONE_HOME", directory);
+  vi.stubEnv("MAX_HOME", directory);
   const candidate = path.join(directory, "unreadable.db");
   await fs.writeFile(candidate, "SQLite format 3\0");
   const trace = await injectHeaderReadFailure(directory, candidate, code, 100, platform);
@@ -99,7 +99,7 @@ const unreadable = {
   stdout: "",
   status: 3,
   signal: null,
-  stderr: JSON.stringify({ code: "EACCES", path: "/Users/jdoe/acme/state/aurotrone.sqlite" }),
+  stderr: JSON.stringify({ code: "EACCES", path: "/Users/jdoe/acme/state/max.sqlite" }),
 };
 
 it.each([
@@ -111,7 +111,7 @@ it.each([
     vi.spyOn(childProcess, "spawnSync").mockReturnValue(result);
     let failure: unknown;
     try {
-      probeSqliteDatabaseHeaders(["/Users/jdoe/acme/state/aurotrone.sqlite"]);
+      probeSqliteDatabaseHeaders(["/Users/jdoe/acme/state/max.sqlite"]);
     } catch (error) {
       failure = error;
     }

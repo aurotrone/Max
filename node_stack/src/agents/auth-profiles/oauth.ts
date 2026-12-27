@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfig, getRuntimeConfigSourceSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { parseSecretRef } from "../../config/types.secrets.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
@@ -51,7 +51,7 @@ import { getScopedAuthProfileEnv, resolveRuntimeAuthProfileAgentDir } from "./st
 import type { AuthProfileCredential, AuthProfileStore, OAuthCredential } from "./types.js";
 
 function isProfileConfigCompatible(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   profileId: string;
   provider: string;
   mode: "api_key" | "token" | "oauth";
@@ -104,7 +104,7 @@ function isRefreshTokenReusedError(error: unknown): boolean {
 }
 
 type ResolveApiKeyForProfileParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store: AuthProfileStore;
   profileId: string;
   agentDir?: string;
@@ -115,7 +115,7 @@ type ResolveApiKeyForProfileParams = {
   assertRefreshAdmission?: () => void;
 };
 
-type SecretDefaults = NonNullable<AurotroneConfig["secrets"]>["defaults"];
+type SecretDefaults = NonNullable<MaxConfig["secrets"]>["defaults"];
 
 const offlineEmbeddingAgent = new AsyncLocalStorage<{ agentDir?: string }>();
 
@@ -150,7 +150,7 @@ export async function withEmbeddingAccountLookup<T>(
 
 export async function refreshOAuthCredentialForRuntime(params: {
   credential: OAuthCredential;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 }): Promise<OAuthCredential | null> {
   const refreshed = await refreshOAuthCredential(params.credential, { cfg: params.cfg });
   return refreshed

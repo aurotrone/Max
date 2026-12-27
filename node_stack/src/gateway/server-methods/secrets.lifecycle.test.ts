@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -17,7 +17,7 @@ import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import * as secretRuntime from "../../secrets/runtime.js";
 import * as secretStore from "../../secrets/store/secret-store.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import * as testState from "../../test-utils/aurotrone-test-state.js";
+import * as testState from "../../test-utils/max-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import { QuestionManager } from "../question-manager.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -68,8 +68,8 @@ const readSecret = (name: string) => secretStore.readSecretStoreValue({ scope, n
 const seedSecret = (name: string, value: string) =>
   secretStore.writeSecretStoreEntry({ scope, name, value, kind: "secret", updatedBy: "test" });
 
-function withState(run: (state: testState.AurotroneTestState) => Promise<void>) {
-  return testState.withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+function withState(run: (state: testState.MaxTestState) => Promise<void>) {
+  return testState.withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     reloadSecrets = vi.fn(async () => ({ warningCount: 0 }));
     log = {};
@@ -112,7 +112,7 @@ describe("secret store mutation lifecycle", () => {
   it("binds host edits to the listed owner and row without replacing the protected value", async () => {
     await withState(async (state) => {
       const lock = await acquireGatewayLock({ allowInTests: true, timeoutMs: 0 });
-      const owner = captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"));
+      const owner = captureGatewayStateOwner(state.statePath("state", "max.sqlite"));
       expect(owner?.role).toBe("gateway");
       const ownerId = owner?.ownerId;
       if (!ownerId || !lock) {
@@ -227,14 +227,14 @@ describe("secret store mutation lifecycle", () => {
 
   it("rejects sentinel writes without replacing credentials", async () => {
     await withState(async () => {
-      const name = "AUROTRONE_GATEWAY_TOKEN";
+      const name = "MAX_GATEWAY_TOKEN";
       const value = "synthetic-gateway-token";
       await seedSecret(name, value);
 
       expect(
         await invoke("secrets.store.set", {
           name,
-          value: "__AUROTRONE_REDACTED__",
+          value: "__MAX_REDACTED__",
           kind: "secret",
         }),
       ).toMatchObject([
@@ -329,7 +329,7 @@ describe("secret store mutation lifecycle", () => {
         };
         const runtimeOptions = {
           config: {},
-          env: { AUROTRONE_STATE_DIR: state.stateDir },
+          env: { MAX_STATE_DIR: state.stateDir },
           agentDirs: [state.agentDir()],
           includeConfigRefs: false,
           loadAuthStore: () => store,

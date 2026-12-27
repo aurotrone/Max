@@ -1,9 +1,9 @@
 import {
   iterateSseFrames,
   type GoogleStreamChunk as GoogleSseChunk,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 
 export function hasGoogleFirstResponseActivity(chunk: GoogleSseChunk): boolean {
   return Boolean(

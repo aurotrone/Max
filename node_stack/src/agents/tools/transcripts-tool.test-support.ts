@@ -4,9 +4,9 @@ import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { clearTranscriptCapturesForTest } from "../../transcripts/capture.test-support.js";
 import type { TranscriptSourceProvider } from "../../transcripts/provider-types.js";
 import { TranscriptsStore } from "../../transcripts/store.js";
@@ -18,18 +18,18 @@ export function useTranscriptTestState() {
     setActivePluginRegistry(createEmptyPluginRegistry());
     vi.restoreAllMocks();
     vi.useRealTimers();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     dirs.cleanup();
   });
   return () => {
-    const stateDir = dirs.make("aurotrone-transcripts-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = dirs.make("max-transcripts-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     return {
       stateDir,
       store: new TranscriptsStore(path.join(stateDir, "transcripts"), {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       }),
     };
   };

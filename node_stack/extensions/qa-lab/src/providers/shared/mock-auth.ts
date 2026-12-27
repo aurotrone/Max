@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { applyAuthProfileConfig } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { applyAuthProfileConfig } from "max/plugin-sdk/provider-auth-api-key";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { writeQaAuthProfiles } from "./auth-store.js";
 
 const QA_MOCK_AUTH_PROVIDERS = ["openai", "anthropic"] as const;
@@ -12,9 +12,9 @@ export function buildQaMockProfileId(provider: string): string {
 }
 
 export function applyQaMockAuthProfileConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providers?: readonly string[];
-}): AurotroneConfig {
+}): MaxConfig {
   let next = params.cfg;
   for (const provider of uniqueStrings(params.providers ?? QA_MOCK_AUTH_PROVIDERS)) {
     next = applyAuthProfileConfig(next, {
@@ -28,11 +28,11 @@ export function applyQaMockAuthProfileConfig(params: {
 }
 
 export async function stageQaMockAuthProfiles(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   agentIds?: readonly string[];
   providers?: readonly string[];
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const agentIds = uniqueStrings(params.agentIds ?? QA_MOCK_AUTH_AGENT_IDS);
   const providers = uniqueStrings(params.providers ?? QA_MOCK_AUTH_PROVIDERS);
   for (const agentId of agentIds) {

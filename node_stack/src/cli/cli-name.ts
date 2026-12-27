@@ -1,1 +1,1 @@
-export const CLI_NAME = "aurotrone";
+export const CLI_NAME = "max";

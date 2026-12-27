@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, it, onTestFinished } from "vitest";
 import type { PluginDiscoveryDetailResult } from "../../lib/plugins/index.ts";
@@ -61,7 +61,7 @@ describeControlUiE2e("Plugin overview", () => {
       id: "huggingface",
       name: "Hugging Face",
       description: "Run models through Hugging Face Inference Providers.",
-      packageName: "@aurotrone/huggingface-provider",
+      packageName: "@max/huggingface-provider",
       version: "2026.11.3",
       catalogId: "local_aHVnZ2luZ2ZhY2U",
       origin: "bundled" as const,
@@ -82,7 +82,7 @@ describeControlUiE2e("Plugin overview", () => {
       },
       detail: {
         origin: "local",
-        author: { handle: "aurotrone", displayName: "Aurotrone", official: true },
+        author: { handle: "max", displayName: "Max", official: true },
         topics: [],
         configuration: [],
         mcpServers: [],
@@ -130,7 +130,7 @@ describeControlUiE2e("Plugin overview", () => {
     await gateway.waitForRequest("plugins.catalog.get");
     await page.locator(".plugin-metadata__loading").waitFor({ state: "hidden" });
     await captureScreenshot(page, "bundled-publisher.png", "viewport");
-    expect(await role(page, "link", "@aurotrone").count()).toBe(1);
+    expect(await role(page, "link", "@max").count()).toBe(1);
     expect(
       await page.locator(".plugin-catalog-detail__publisher .plugin-official-badge").count(),
     ).toBe(1);
@@ -158,7 +158,7 @@ describeControlUiE2e("Plugin overview", () => {
       .poll(() => page.getByRole("switch", { name: "Calendar Plus", exact: true }).isChecked())
       .toBe(false);
     const artifactDir =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("plugin-action-alert")
         : undefined;
     for (const width of [1440, 393]) {
@@ -255,7 +255,7 @@ describeControlUiE2e("Plugin overview", () => {
       const permission = role(page, "checkbox", "Modify prompts");
       expect(await permission.isEnabled()).toBe(true);
       expect(await gateway.getRequests("config.set")).toEqual([]);
-      if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1" && entry === "fresh") {
+      if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1" && entry === "fresh") {
         const dir = createControlUiE2eArtifactDir("prompt-permission-settings");
         for (const width of [1440, 393]) {
           const frame = await takeControlUiScreenshotFrame(
@@ -319,13 +319,13 @@ describeControlUiE2e("Plugin overview", () => {
 
   it("shows a single app with its original ID, connection details and setup", async () => {
     const summary = "Find, create, and update Linear issues, projects, and comments.";
-    const setupText = "Enable this plugin and connect your account in Aurotrone.";
+    const setupText = "Enable this plugin and connect your account in Max.";
     const linear = {
       ...calendarPlugin,
       id: "linear",
       catalogId: "ch_bGluZWFy",
       name: "Linear",
-      packageName: "@aurotrone/linear",
+      packageName: "@max/linear",
       description: summary,
     };
     const catalog: PluginDiscoveryDetailResult = {
@@ -349,8 +349,8 @@ describeControlUiE2e("Plugin overview", () => {
       },
       detail: {
         origin: "aurohub",
-        packageName: "@aurotrone/linear",
-        author: { handle: "aurotrone", displayName: "Aurotrone", official: true },
+        packageName: "@max/linear",
+        author: { handle: "max", displayName: "Max", official: true },
         topics: [],
         configuration: [],
         skills: [],
@@ -396,7 +396,7 @@ describeControlUiE2e("Plugin overview", () => {
     await page.keyboard.press("Enter");
     const details = role(page, "dialog", "Linear");
     await details.getByText("OAuth", { exact: true }).waitFor();
-    if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1") {
+    if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1") {
       const artifactDir = createControlUiE2eArtifactDir("linear-mcp");
       const frame = await takeControlUiScreenshotFrame(page, details, [details], {
         animations: "disabled",

@@ -12,7 +12,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { createSessionDiffBaselineCaptureClaim } from "../config/sessions/session-diff-baseline-capture.js";
 import type { InternalSessionEntry, SessionDiffBaseline } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 
@@ -45,7 +45,7 @@ vi.mock("./session-diff.js", async (importOriginal) => ({
 import { ensureSessionDiffBaseline } from "./session-diff-baseline.js";
 import * as gitWorkspace from "./session-git-workspace.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-diff-owner-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-diff-owner-");
 
 const sessionId = "diff-session";
 const baseline = (): SessionDiffBaseline => ({
@@ -68,7 +68,7 @@ async function fixture(claim = true, agentId = "main", sessionKey = "agent:main:
     entry,
     target,
     read: () => loadSessionEntry(target) as InternalSessionEntry | undefined,
-    run: (isNewSession = false, current = entry, cfg: AurotroneConfig = {}) =>
+    run: (isNewSession = false, current = entry, cfg: MaxConfig = {}) =>
       ensureSessionDiffBaseline({
         ...target,
         cfg,

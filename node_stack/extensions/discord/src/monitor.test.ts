@@ -1,13 +1,13 @@
 import { GatewayDispatchEvents } from "discord-api-types/v10";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
-import * as fixtures from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { danger } from "max/plugin-sdk/runtime-env";
+import * as fixtures from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelType } from "./internal/discord.js";
 import { mapGatewayDispatchData } from "./internal/gateway-dispatch.js";
@@ -28,9 +28,9 @@ type DiscordReactionClient = Parameters<
 
 const readAllowFromStoreMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/conversation-runtime")>(
-    "aurotrone/plugin-sdk/conversation-runtime",
+vi.mock("max/plugin-sdk/conversation-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/conversation-runtime")>(
+    "max/plugin-sdk/conversation-runtime",
   );
   return {
     ...actual,
@@ -90,7 +90,7 @@ describe("DiscordMessageListener", () => {
 
   it("logs handler failures", async () => {
     const logger = { warn: vi.fn(), error: vi.fn() } as unknown as ReturnType<
-      typeof import("aurotrone/plugin-sdk/logging-core").createSubsystemLogger
+      typeof import("max/plugin-sdk/logging-core").createSubsystemLogger
     >;
     const handler = vi.fn(async () => {
       throw new Error("boom");
@@ -171,13 +171,13 @@ const { enqueueSystemEventSpy, resolveAgentRouteMock } = vi.hoisted(() => ({
   })),
 }));
 
-const channelRuntimeModule = await import("aurotrone/plugin-sdk/system-event-runtime");
+const channelRuntimeModule = await import("max/plugin-sdk/system-event-runtime");
 vi.spyOn(channelRuntimeModule, "enqueueRoutedSystemEvent").mockImplementation(
   (text, route, options) =>
     enqueueSystemEventSpy(text, { ...options, sessionKey: route.sessionKey }) as boolean,
 );
 
-const routingModule = await import("aurotrone/plugin-sdk/routing");
+const routingModule = await import("max/plugin-sdk/routing");
 vi.spyOn(routingModule, "resolveAgentRoute").mockImplementation(resolveAgentRouteMock);
 
 const {
@@ -233,9 +233,9 @@ function makeReactionListenerParams(
   overrides: Partial<ConstructorParameters<typeof DiscordReactionListener>[0]> = {},
 ) {
   return {
-    cfg: {} as AurotroneConfig,
+    cfg: {} as MaxConfig,
     accountId: "acc-1",
-    runtime: {} as import("aurotrone/plugin-sdk/runtime-env").RuntimeEnv,
+    runtime: {} as import("max/plugin-sdk/runtime-env").RuntimeEnv,
     botUserId: "bot-1",
     dmEnabled: true,
     groupDmEnabled: true,
@@ -250,7 +250,7 @@ function makeReactionListenerParams(
       error: vi.fn(),
       debug: vi.fn(),
     } as unknown as ReturnType<
-      typeof import("aurotrone/plugin-sdk/logging-core").createSubsystemLogger
+      typeof import("max/plugin-sdk/logging-core").createSubsystemLogger
     >,
     ...overrides,
   };
@@ -373,7 +373,7 @@ describe("discord DM reaction handling", () => {
 
   it("applies DM allowlist edits and revokes reactions awaiting channel metadata", async () => {
     const params = makeReactionListenerParams({ dmPolicy: "allowlist", allowFrom: [] });
-    let cfg: AurotroneConfig = {
+    let cfg: MaxConfig = {
       channels: { discord: { dmPolicy: "allowlist", allowFrom: [] } },
     };
     const listener = new DiscordReactionListener({

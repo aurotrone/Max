@@ -27,7 +27,7 @@ it.each(["plan", "inventory"] as const)(
         pluginRoots: [],
       });
       const policy = kind === "plan" ? resources : sealBackupResourceInventory(resources, []);
-      const marker = path.join(parent, ".aurotrone-private-update-capture");
+      const marker = path.join(parent, ".max-private-update-capture");
       let markerProbes = 0;
       const originalLstatSync = fsSync.lstatSync.bind(fsSync);
       using _ = vi.spyOn(fsSync, "lstatSync").mockImplementation((target, options) => {
@@ -42,7 +42,7 @@ it.each(["plan", "inventory"] as const)(
       expect(policy.isIncluded(parent)).toBe(false);
       expect(policy.isIncluded(protectedPath)).toBe(true);
 
-      await fs.writeFile(marker, "aurotrone-private-update-capture-v1\n");
+      await fs.writeFile(marker, "max-private-update-capture-v1\n");
       expect(policy.isTraversable(parent)).toBe(false);
       expect(policy.isIncluded(protectedPath)).toBe(false);
       await fs.writeFile(marker, "incomplete");

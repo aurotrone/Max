@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-export function resolveCodexNativeWebSearchConfig(config: AurotroneConfig | undefined) {
+export function resolveCodexNativeWebSearchConfig(config: MaxConfig | undefined) {
   const nativeConfig = config?.tools?.web?.search?.openaiCodex;
   return {
     enabled: nativeConfig?.enabled === true,
@@ -12,7 +12,7 @@ export function resolveCodexNativeWebSearchConfig(config: AurotroneConfig | unde
 }
 
 export function describeCodexNativeWebSearch(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ): string | undefined {
   if (config?.tools?.web?.search?.enabled === false) {
     return undefined;

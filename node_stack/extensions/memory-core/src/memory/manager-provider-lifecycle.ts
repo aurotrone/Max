@@ -1,28 +1,28 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
 import {
   formatErrorMessage,
   readErrorName,
   toErrorObject,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { listRegisteredMemoryEmbeddingProviderAdapters } from "aurotrone/plugin-sdk/memory-core-host-embedding-registry";
+} from "max/plugin-sdk/error-runtime";
+import { listRegisteredMemoryEmbeddingProviderAdapters } from "max/plugin-sdk/memory-core-host-embedding-registry";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderAdapter,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createSubsystemLogger,
   resolveUserPath,
-  type AurotroneConfig,
+  type MaxConfig,
   type ResolvedMemorySearchConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import type {
   MemoryEmbeddingProbeResult,
   MemorySearchRuntimeDebug,
   MemorySyncParams,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import { resolveEmbeddingProviderAdapterTransport } from "./embeddings.js";
 import { MemoryManagerReloadError } from "./lifecycle.js";
 import { runMemoryIndexState } from "./manager-cpu-worker-runtime.js";
@@ -68,7 +68,7 @@ export function resolveEffectiveMemorySearchSettings(
 }
 
 export function resolveMemoryEmbeddingProviderRequirement(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   settings: ResolvedMemorySearchConfig;
 }): MemoryEmbeddingProviderRequirement {

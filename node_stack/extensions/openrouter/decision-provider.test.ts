@@ -1,4 +1,4 @@
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
 import { beforeEach, expect, it, vi } from "vitest";
 import { buildOpenRouterDecisionProvider } from "./decision-provider.js";
 
@@ -8,8 +8,8 @@ const guardedFetch = vi.hoisted(() =>
     (request: GuardedRequest) => Promise<{ response: Response; release: () => Promise<void> }>
   >(),
 );
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: guardedFetch,
 }));
 

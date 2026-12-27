@@ -7,7 +7,7 @@ import {
 
 const receipt = () => ({
   ...emptyClientCredentialReceipt({
-    path: "/fixture/state/aurotrone.sqlite",
+    path: "/fixture/state/max.sqlite",
     dev: "102",
     ino: "42",
   }),

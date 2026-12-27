@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -89,7 +89,7 @@ type OutboundDeliveryMutation = {
 );
 
 function claimPreparation(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
 ): { status: "claimed"; entry: StableDeliveryPreparation } | { status: "existing" } {
   const now = Date.now();
@@ -140,7 +140,7 @@ function claimPreparation(
     : { status: "existing" };
 }
 
-function mutateOutbound(database: AurotroneStateDatabase, input: OutboundDeliveryMutation): void {
+function mutateOutbound(database: MaxStateDatabase, input: OutboundDeliveryMutation): void {
   const queueName = resolveOutboundDeliveryQueueNameInDatabase(database, input.id);
   const claimId = input.expectedPlatformSendAttemptId;
   if ((input.kind === "start" || input.kind === "dispatch") && typeof claimId === "string") {
@@ -242,7 +242,7 @@ function mutateOutbound(database: AurotroneStateDatabase, input: OutboundDeliver
 }
 
 function stageFailure(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: {
     entry: QueuedDelivery;
     settlement: DeliveryFailureSettlement;
@@ -290,10 +290,10 @@ function stageFailure(
 
 function writeOperation<Input, Output>(
   operationLabel: string,
-  operation: (database: AurotroneStateDatabase, input: Input) => Output,
+  operation: (database: MaxStateDatabase, input: Input) => Output,
 ) {
   return (input: Input, { open, stateOptions }: WorkerOperationContext): Output =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => operation(database, input),
       { database: open(), ...stateOptions() },
       { operationLabel },
@@ -301,7 +301,7 @@ function writeOperation<Input, Output>(
 }
 
 function readOperation<Input, Output>(
-  operation: (database: AurotroneStateDatabase, input: Input) => Output,
+  operation: (database: MaxStateDatabase, input: Input) => Output,
 ) {
   return (input: Input, { open }: WorkerOperationContext): Output => operation(open(), input);
 }

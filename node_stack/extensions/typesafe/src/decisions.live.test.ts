@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { validateDecisionResultV2, type DecisionBatchV2 } from "aurotrone/plugin-sdk/decisions";
-import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
+import { validateDecisionResultV2, type DecisionBatchV2 } from "max/plugin-sdk/decisions";
+import { createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import { registeredPreparedDecisionProvider } from "./transport.test-support.js";
 
 it
-  .runIf(process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env.TYPESAFE_API_KEY))
+  .runIf(process.env.MAX_LIVE_TEST === "1" && Boolean(process.env.TYPESAFE_API_KEY))
   .each(["text", "image"])(
   "evaluates a synthetic %s batch through the registered TypeSafe endpoint",
   async (kind) => {

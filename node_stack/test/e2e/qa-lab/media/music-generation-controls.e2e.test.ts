@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { createAurotroneTools } from "../../../../src/agents/aurotrone-tools.js";
+import { createMaxTools } from "../../../../src/agents/max-tools.js";
 import type { PreparedModelRuntimeSnapshot } from "../../../../src/agents/prepared-model-runtime.js";
 import { createPluginMetadataSnapshot } from "../../../../src/config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import type {
   MusicGenerationProvider,
   MusicGenerationRequest,
@@ -41,7 +41,7 @@ function createMusicFixture() {
       };
     },
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: [PLUGIN_ID],
       entries: { [PLUGIN_ID]: { enabled: true } },
@@ -74,7 +74,7 @@ function createMusicFixture() {
     metadataSnapshot: pluginMetadataSnapshot,
     mediaCapabilityProviders,
   } as unknown as PreparedModelRuntimeSnapshot;
-  const musicTools = createAurotroneTools({
+  const musicTools = createMaxTools({
     config,
     preparedModelRuntime,
     disableMessageTool: true,
@@ -95,8 +95,8 @@ describe("music generation controls QA product proof", () => {
 
   it("invokes the prepared provider and persists audio", async () => {
     const fixture = createMusicFixture();
-    const stateDir = tempDirs.make("aurotrone-qa-music-controls-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-qa-music-controls-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const result = await fixture.execute({ prompt: "bright QA chorus" });
       expect(fixture.calls).toMatchObject([{ model: "song-v1", prompt: "bright QA chorus" }]);
       const details = detailsOf(result);

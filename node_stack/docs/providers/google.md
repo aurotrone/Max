@@ -2,7 +2,7 @@
 summary: "Google Gemini setup (Gemini API key, Vertex AI, optional CLI runtime, and multimodal tools)"
 title: "Google (Gemini)"
 read_when:
-  - You want to use Google Gemini models with Aurotrone
+  - You want to use Google Gemini models with Max
   - You need Google AI Studio, Vertex AI, or Gemini CLI runtime guidance
 ---
 
@@ -30,13 +30,13 @@ and web search via Gemini Grounding.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice gemini-api-key
+        max onboard --auth-choice gemini-api-key
         ```
 
         Or non-interactively:
 
         ```bash
-        aurotrone onboard --non-interactive --accept-risk --skip-health \
+        max onboard --non-interactive --accept-risk --skip-health \
           --mode local \
           --auth-choice gemini-api-key \
           --gemini-api-key "$GEMINI_API_KEY"
@@ -55,14 +55,14 @@ and web search via Gemini Grounding.
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider google
+        max models list --provider google
         ```
       </Step>
     </Steps>
 
-    `GEMINI_API_KEY` and `GOOGLE_API_KEY` are both accepted. If the Gateway runs as a daemon, make the key available to that process (for example in `~/.aurotrone/.env` or via `env.shellEnv`).
+    `GEMINI_API_KEY` and `GOOGLE_API_KEY` are both accepted. If the Gateway runs as a daemon, make the key available to that process (for example in `~/.max/.env` or via `env.shellEnv`).
 
-    With an API key, Aurotrone refreshes the text-model catalog from Gemini's `models.list` API, so new Gemini models appear without an Aurotrone release. A failed refresh keeps the last successful list.
+    With an API key, Max refreshes the text-model catalog from Gemini's `models.list` API, so new Gemini models appear without an Max release. A failed refresh keeps the last successful list.
 
   </Tab>
 
@@ -73,7 +73,7 @@ and web search via Gemini Grounding.
   <Tab title="Gemini CLI runtime">
     **Advanced:** run a `google/*` model through an installed Gemini CLI using your Gemini API key profile.
 
-    Aurotrone does not offer Gemini CLI OAuth or Antigravity OAuth setup: [Google ended consumer Gemini CLI Login with Google access](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals), and the [Antigravity terms](https://antigravity.google/terms) prohibit third-party access.
+    Max does not offer Gemini CLI OAuth or Antigravity OAuth setup: [Google ended consumer Gemini CLI Login with Google access](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals), and the [Antigravity terms](https://antigravity.google/terms) prohibit third-party access.
 
     <Steps>
       <Step title="Configure a Gemini API key">
@@ -112,8 +112,8 @@ and web search via Gemini Grounding.
 </Tabs>
 
 `google/gemini-3-pro-preview` is retired; use `google/gemini-4-carbon`. Re-running
-API key setup (`aurotrone onboard --auth-choice gemini-api-key` or
-`aurotrone models auth login --provider google --method api-key`) sets the
+API key setup (`max onboard --auth-choice gemini-api-key` or
+`max models auth login --provider google --method api-key`) sets the
 primary model to `google/gemini-4-carbon`.
 
 ## Google AI Ultra plan
@@ -121,9 +121,9 @@ primary model to `google/gemini-4-carbon`.
 You can sign in with your Google Account to use Gemini through your Google AI
 Ultra plan, within one monthly token allowance shared by all plan models. The
 plan and a Gemini API key use the same `google/<model>` refs. Run
-`aurotrone models auth login --provider google` to sign in.
+`max models auth login --provider google` to sign in.
 
-Aurotrone prefers the plan when both methods are configured and never moves a
+Max prefers the plan when both methods are configured and never moves a
 plan request to API-key billing unless your auth order lists both. Image, video,
 and music generation, memory embeddings, audio transcription, video
 understanding, and text-to-speech need a Gemini API key.
@@ -192,7 +192,7 @@ content and report a length-limited result; incomplete function calls are not ru
 
 <a id="mid-conversation-instructions" />
 
-Aurotrone sends runtime context as user-side content and keeps it in the same
+Max sends runtime context as user-side content and keeps it in the same
 position on later requests.
 
 ## Thinking
@@ -214,9 +214,9 @@ position on later requests.
 - Gemma 4 models (for example `gemma-4-26b-a4b-it`) map budgets to a supported
   `thinkingLevel`; `off` keeps thinking disabled.
 - Gemini 2.5 Pro rejects `thinkingBudget: 0`. With an explicit `maxTokens` and
-  thinking off, Aurotrone sends the minimum budget of 128.
+  thinking off, Max sends the minimum budget of 128.
 - On GenerateContent and Vertex requests with a fixed numeric thinking budget,
-  Aurotrone adds the budget to `maxTokens`, capped at the model's output limit,
+  Max adds the budget to `maxTokens`, capped at the model's output limit,
   because Google counts thinking as output. Thinking levels, adaptive thinking,
   and Interactions requests keep your `maxTokens` unchanged.
 
@@ -317,11 +317,11 @@ Select `google/gemini-omni-1.2-flash` for a single request or configure it as a 
 | Image role | `first_frame` (default) asks Omni to start with the image, without guaranteeing a match. `reference_image` guides style and subject. `last_frame` is unsupported. |
 | Options    | `aspectRatio` (`16:9`, `9:16`), `resolution` (`360P`, `720P`, `1080P`, `4K`)                                                                                      |
 | Duration   | 3 to 15 seconds, rounded to the nearest supported value. Omni defaults to 10 seconds.                                                                             |
-| Audio      | Always generated. Aurotrone reports the `audio` option as ignored.                                                                                                 |
+| Audio      | Always generated. Max reports the `audio` option as ignored.                                                                                                 |
 
 Google stores the prompt and any reference image because URI delivery requires a stored interaction. Review [Google's retention policy](https://aistudio.google.com/docs/interactions-overview#data-storage-retention) before sending private material.
 
-Replace retired `google/veo-*` selections with Omni. Aurotrone rejects them before sending a request. If you set `models.providers.google.baseUrl`, the endpoint must support both Interactions and Files for creation, status checks, and download. Veo-only proxies cannot serve Omni.
+Replace retired `google/veo-*` selections with Omni. Max rejects them before sending a request. If you set `models.providers.google.baseUrl`, the endpoint must support both Interactions and Files for creation, status checks, and download. Veo-only proxies cannot serve Omni.
 
 To make Omni the primary video model, use this configuration.
 
@@ -566,7 +566,7 @@ consent before streaming their speech or replicating their voice.
   <Accordion title="Gemini text interactions (stateless)">
     Gemini text models use the Interactions API by default when the `google` provider points at the official AI Studio endpoint. Gemma models and custom proxy URLs use `google-generative-ai` (GenerateContent). Vertex AI, Gemini CLI, media, speech, Live, embeddings, and web search keep their own routes. GenerateContent, music, and video clients use `v1beta` unless the base URL includes a version; Vertex uses `v1`.
 
-    Aurotrone sends text interactions with `store: false` and relies on implicit caching, so it ignores `cachedContent` handles. To use explicit cache handles, force GenerateContent with `api`:
+    Max sends text interactions with `store: false` and relies on implicit caching, so it ignores `cachedContent` handles. To use explicit cache handles, force GenerateContent with `api`:
 
     ```json5
     {
@@ -601,7 +601,7 @@ consent before streaming their speech or replicating their voice.
   </Accordion>
 
   <Accordion title="Direct Gemini cache reuse">
-    With `api: "google-generative-ai"`, Aurotrone passes a configured `cachedContent` handle (or legacy `cached_content`) to supported models. Model-level params win over global; within one scope, `cached_content` wins, so set only one. Cache hits are reported as `cacheRead`. Gemini 4 Argon supports implicit caching only.
+    With `api: "google-generative-ai"`, Max passes a configured `cachedContent` handle (or legacy `cached_content`) to supported models. Model-level params win over global; within one scope, `cached_content` wins, so set only one. Cache hits are reported as `cacheRead`. Gemini 4 Argon supports implicit caching only.
 
     ```json5
     {

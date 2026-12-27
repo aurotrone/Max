@@ -244,14 +244,14 @@ describe("sessions lifecycle commands", () => {
         expectedSessionId: `${agentId}-session`,
         deleteTranscript: true,
       });
-      expectMessage(`aurotrone memory forget --agent ${agentId} --session global`);
+      expectMessage(`max memory forget --agent ${agentId} --session global`);
     }
   });
 
   it("keeps client target hints out of Gateway-host cleanup", async () => {
     const url = "ws://gateway.test";
-    vi.stubEnv("AUROTRONE_PROFILE", "client-profile");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "client-container");
+    vi.stubEnv("MAX_PROFILE", "client-profile");
+    vi.stubEnv("MAX_CONTAINER_HINT", "client-container");
     const key = "agent:work:notes;echo unsafe";
     mocks.getRuntimeConfig.mockReturnValue({
       agents: { entries: { main: {}, work: {} } },
@@ -262,7 +262,7 @@ describe("sessions lifecycle commands", () => {
     await run("delete", { keys: [key], yes: true, url });
 
     expectMessage(
-      "aurotrone memory forget --agent work --session 'agent:work:notes;echo unsafe' on the Gateway host or container using its state and configuration",
+      "max memory forget --agent work --session 'agent:work:notes;echo unsafe' on the Gateway host or container using its state and configuration",
     );
     expectNoMessage("--profile client-profile");
     expectNoMessage("--container client-container");
@@ -312,7 +312,7 @@ describe("sessions lifecycle commands", () => {
       archived: [],
       worktreePreserved: {
         id: "wt-1",
-        branch: "aurotrone/active",
+        branch: "max/active",
         path: "/worktree",
         reason: "cleanup-failed",
       },
@@ -386,7 +386,7 @@ describe("sessions lifecycle commands", () => {
         failure("agent:", 'malformed session key "agent:"'),
         failure(
           "agent:main:missing",
-          expect.stringContaining("aurotrone sessions list --json"),
+          expect.stringContaining("max sessions list --json"),
           "not_found",
         ),
         failure("agent:main:last", "session is still active"),

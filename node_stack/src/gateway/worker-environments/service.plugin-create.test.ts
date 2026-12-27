@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { requireGit } from "../../agents/worktrees/git.js";
 import type { GatewayRequestHandlerOptions as CoreHandler } from "../../plugin-sdk/core.js";
@@ -104,9 +104,9 @@ describe("worker creation through the shipped plugin Gateway context", () => {
     await requireGit(projectPath, ["config", "user.name", "Plugin Test"]);
     await requireGit(projectPath, ["config", "user.email", "plugin@example.invalid"]);
     await fs.writeFile(path.join(projectPath, "input.txt"), "plugin project\n");
-    await fs.mkdir(path.join(projectPath, ".aurotrone"));
+    await fs.mkdir(path.join(projectPath, ".max"));
     await fs.writeFile(
-      path.join(projectPath, ".aurotrone", "worktree-setup.sh"),
+      path.join(projectPath, ".max", "worktree-setup.sh"),
       "#!/bin/sh\nexit 77\n",
       { mode: 0o755 },
     );
@@ -125,7 +125,7 @@ describe("worker creation through the shipped plugin Gateway context", () => {
       mode: "resume",
       deviceId: "plugin-node",
       displayName: "Plugin worker",
-      aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
+      maxVersion: support.NODE_BOOTSTRAP.maxVersion,
       nodeBootstrap: support.NODE_BOOTSTRAP,
       waitForDeviceId: async () => "plugin-node",
     }));
@@ -151,7 +151,7 @@ describe("worker creation through the shipped plugin Gateway context", () => {
             enabledPluginIds: [...support.NODE_BOOTSTRAP.enabledPluginIds],
             workerBundleHash: support.BUNDLE_HASH,
             workerArchiveSha256: support.BUNDLE_ARTIFACT.tarballSha256,
-            aurotroneVersion: support.BUNDLE_ARTIFACT.aurotroneVersion,
+            maxVersion: support.BUNDLE_ARTIFACT.maxVersion,
             protocolFeatures: [...support.BUNDLE_ARTIFACT.protocolFeatures],
           },
           assertCurrent: () => {},

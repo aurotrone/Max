@@ -36,7 +36,7 @@ pnpm frv prioritize --restore <record> [--dry-run]
 | `rerun --job`          | Exact executed terminal name under a `status --json` child key (e.g. `normalCi`, `pluginPrerelease`, `releaseChecksIndependent`). Waits only for that child's termination, then reruns the job's accepted attempt through GitHub, including dependents. Other failures still need retries.                                                                                                                                                                  |
 | `rerun --child`        | Waits for one failed child, sends one retry, confirms unambiguous executed jobs, records audit line, returns after start. `--max-attempts` defaults to 2 (one rerun). Final reseal belongs to `continue --failed`.                                                                                                                                                                                                                                          |
 | `continue --failed`    | Retries each child once as it becomes terminal, while siblings/parent may run; adopts active attempts and leaves green children untouched. A repeated failure exits immediately with attempt/budget. Resolved runnerless copies do not require an all-group rerun. After green child evidence and original parent completion, reruns parent once to restore the same plan and reseal; early Decision/Drain disagreement does not waive plan/attempt checks. |
-| `prioritize --restore` | Recovers former priority-gate deferrals; see [Release priority](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#deferred-ci-recovery). Active validation no longer pauses CI/supporting workflows.                                                                                                                                                                                                               |
+| `prioritize --restore` | Recovers former priority-gate deferrals; see [Release priority](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#deferred-ci-recovery). Active validation no longer pauses CI/supporting workflows.                                                                                                                                                                                                               |
 
 Successful `verify` output ends with a verdict, the qualification tooling SHA (Q)
 as informational identity, and reusable candidate inputs (target SHA, validation
@@ -86,7 +86,7 @@ which has its own evidence requirements.
 pnpm frv rerun --run <original-parent> --job "<child-key>:<job-name>" --no-follow
 # Once the selected child attempt is terminal, freeze all original selections.
 node scripts/release-ci-summary.mjs --prepare-recovery <original-parent> --output recovery-request.json
-gh workflow run aurotrone-release-prepare.yml --ref <protected-P-tag> \
+gh workflow run max-release-prepare.yml --ref <protected-P-tag> \
   -f operation=recover-qualification -f recovery_request="$(cat recovery-request.json)"
 ```
 
@@ -133,7 +133,7 @@ requested reruns' source/observed attempts and targeted job names/Actions IDs.
   poll without repeated warnings; throttles honor `Retry-After`/primary reset,
   or at least one minute without headers, with exponential repeat backoff.
   Prints next check and resumes; permission-denied 403 is terminal.
-- `$TMPDIR/aurotrone-frv/` state preserves retry boundaries/events across restarts.
+- `$TMPDIR/max-frv/` state preserves retry boundaries/events across restarts.
   Resume the same `watch --run` command/state path: reread run/tip, no dispatch;
   suppress repeated attempt, candidate, terminal, and blocker notifications, but
   report new attempts/tips. Lost state can repeat notifications, never authorize effects.
@@ -269,7 +269,7 @@ writer/verification selection, conclusions, readback, binding, and assets separa
 | Linux                              | `awaiting-admission` until exact builder admission. Bind request attempt, builder identity, selected tag, source SHA; advancing main can explicitly reject, not silently pend. Admission/completion is not qualification. `Linux App Release` accepts completed requests only via `workflow_run`; detached `Linux App Mirror` (`linux-app-mirror.yml`) never selects/builds release-tag code. |
 | Failed Linux packaging after build | `linux-app-release-unqualified-<run-id>-<attempt>` lasts 14 days. Check `identity.json` source/tooling/failures and `SHA256SUMS` bytes before rerunning checker on downloads. Diagnostics cannot enter signing/publication or become qualified by shortcut.                                                                                                                                   |
 | AuroHub                            | Normal dispatch record is not complete child inventory.                                                                                                                                                                                                                                                                                                                                       |
-| Mac / website                      | Not collected; use owning publication/deployment readbacks. [Website download checks](https://github.com/aurotrone/aurotrone.ai#companion-downloads) inspect production without deploying. Stable `pnpm release:stable <version> --status` reports retained Mac run/appcast facts from original orchestration state, not live verification.                                                     |
+| Mac / website                      | Not collected; use owning publication/deployment readbacks. [Website download checks](https://github.com/max/Max.ai#companion-downloads) inspect production without deploying. Stable `pnpm release:stable <version> --status` reports retained Mac run/appcast facts from original orchestration state, not live verification.                                                     |
 | Prepared activation                | Unknown without authenticated external-owner link; successful inner publisher/skipped finalize does not prove activation.                                                                                                                                                                                                                                                                     |
 | Historical evidence                | Missing recorded child attempts remain unknown. Legacy receipts without exact publisher attempt, unsupported schemas, or absent diagnostics cannot imply success. Protected ref need not survive for observation; live writers still check final authority.                                                                                                                                   |
 

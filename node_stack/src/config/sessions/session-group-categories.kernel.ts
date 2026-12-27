@@ -1,6 +1,6 @@
 import { readSessionGroupCatalogEntry } from "../../gateway/session-group-catalog.kernel.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
 import {
   prepareExactSessionEntryRowReads,
   readExactSessionEntryRow,
@@ -11,7 +11,7 @@ import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 const MIN_BATCHED_CATEGORY_KEYS = 10;
 
 export function applySessionGroupCategoryMutation(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   keys: readonly string[],
   from: string,
   to: string | undefined,
@@ -53,7 +53,7 @@ function assertSessionGroupCategoryDestination(
 ): void {
   if (
     to !== undefined &&
-    !withExistingAurotroneStateDatabaseReadOnly(({ db }) => readSessionGroupCatalogEntry(db, to), {
+    !withExistingMaxStateDatabaseReadOnly(({ db }) => readSessionGroupCatalogEntry(db, to), {
       env,
     })
   ) {

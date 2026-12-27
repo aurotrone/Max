@@ -7,7 +7,7 @@ let nextThreadId = 1;
 let nextTurnId = 1;
 const pending = new Map();
 const activeTurns = new Map();
-const tracePath = process.env.AUROTRONE_ACPX_PROCESS_FIXTURE_TRACE;
+const tracePath = process.env.MAX_ACPX_PROCESS_FIXTURE_TRACE;
 const afterResponseCallback = Symbol("afterResponseCallback");
 
 function trace(method, params = {}) {
@@ -72,7 +72,7 @@ async function handle(method, params) {
     trace(method, params);
   }
   if (method === "initialize") {
-    return { userAgent: "aurotrone-acpx-process-fixture", codexHome: process.cwd() };
+    return { userAgent: "max-acpx-process-fixture", codexHome: process.cwd() };
   }
   if (method === "account/read") {
     return { requiresOpenaiAuth: false, account: null };

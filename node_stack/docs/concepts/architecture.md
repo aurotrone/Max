@@ -16,7 +16,7 @@ title: "Gateway architecture"
   declare `role: node` with explicit caps/commands.
 - One Gateway per host. It is the only place that opens a WhatsApp session.
 - The **hosted widget surface** is served by the Gateway HTTP server under:
-  - `/__aurotrone__/canvas/` (hosted widget documents)
+  - `/__max__/canvas/` (hosted widget documents)
 
   It uses the same port as the Gateway (default `18789`).
 
@@ -102,7 +102,7 @@ sequenceDiagram
   for subsequent connects.
 - Direct local loopback connects can be auto-approved to keep same-host UX
   smooth.
-- Aurotrone also has a narrow backend/container-local self-connect path for
+- Max also has a narrow backend/container-local self-connect path for
   trusted shared-secret helper flows.
 - Tailnet and LAN connects, including same-host tailnet binds, still require
   explicit pairing approval.
@@ -136,7 +136,7 @@ Details: [Gateway protocol](/gateway/protocol), [Pairing](/channels/pairing),
 
 ## Operations snapshot
 
-- Start: `aurotrone gateway` (foreground, logs to stdout).
+- Start: `max gateway` (foreground, logs to stdout).
 - Health: `health` over WS (also included in `hello-ok`).
 - Supervision: launchd/systemd for auto-restart.
 
@@ -179,4 +179,4 @@ closure and durable flushes. See [Service scheduling](/plugins/sdk-runtime/gatew
 - [Gateway Protocol](/gateway/protocol) — WebSocket protocol contract
 - [Queue](/concepts/queue) — command queue and concurrency
 - [Security](/gateway/security) — trust model and hardening
-- [Network](/network) — the hub for how Aurotrone connects, pairs, and secures devices across localhost, LAN, and tailnet
+- [Network](/network) — the hub for how Max connects, pairs, and secures devices across localhost, LAN, and tailnet

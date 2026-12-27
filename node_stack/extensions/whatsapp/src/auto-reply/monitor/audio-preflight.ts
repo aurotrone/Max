@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { AdmittedWebInboundMessage } from "../../inbound/types.js";
 
 export function hasWhatsAppAudioBody(msg: AdmittedWebInboundMessage): boolean {
@@ -10,7 +10,7 @@ export function hasWhatsAppAudioBody(msg: AdmittedWebInboundMessage): boolean {
 }
 
 export async function transcribeWhatsAppAudioMessage(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   msg: AdmittedWebInboundMessage,
   route: { accountId?: string; sessionKey: string },
 ): Promise<string | undefined> {

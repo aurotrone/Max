@@ -1,4 +1,4 @@
-import { isValidWorkboardBoardId } from "@aurotrone/workboard-contract";
+import { isValidWorkboardBoardId } from "@max/workboard-contract";
 import {
   DEFAULT_RAIL_SHORTCUTS,
   parseSidebarSessionReference,

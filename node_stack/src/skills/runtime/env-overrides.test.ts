@@ -4,8 +4,8 @@ import { resolveCliChildEnv } from "../../agents/cli-runner/execution-env.js";
 import { withEnv } from "../../test-utils/env.js";
 import { applySkillEnvOverridesFromSnapshot, getActiveSkillEnvOverlay } from "./env-overrides.js";
 
-const TOKEN_KEY = "AUROTRONE_OVERLAY_FIXTURE_TOKEN";
-const URL_KEY = "AUROTRONE_OVERLAY_FIXTURE_URL";
+const TOKEN_KEY = "MAX_OVERLAY_FIXTURE_TOKEN";
+const URL_KEY = "MAX_OVERLAY_FIXTURE_URL";
 
 function childEnvs() {
   return [
@@ -123,8 +123,8 @@ it("rejects malformed skill env names before publishing the overlay", () => {
 });
 
 it("preserves the first acquired skill value and host precedence for Windows case aliases", () => {
-  const lowerKey = "aurotrone_win_alias_fixture";
-  const upperKey = "AUROTRONE_WIN_ALIAS_FIXTURE";
+  const lowerKey = "max_win_alias_fixture";
+  const upperKey = "MAX_WIN_ALIAS_FIXTURE";
   const originalDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
   Object.defineProperty(process, "platform", { value: "win32", configurable: true });
   try {
@@ -179,8 +179,8 @@ it("preserves the first acquired skill value and host precedence for Windows cas
 });
 
 it("uses Windows case equivalence when admitting declared skill secrets", () => {
-  const upperSecretKey = "AUROTRONE_WIN_SERVICE_API_KEY";
-  const lowerSecretKey = "aurotrone_win_service_api_key";
+  const upperSecretKey = "MAX_WIN_SERVICE_API_KEY";
+  const lowerSecretKey = "max_win_service_api_key";
   const originalDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
   Object.defineProperty(process, "platform", { value: "win32", configurable: true });
   try {
@@ -226,7 +226,7 @@ it("uses Windows case equivalence when admitting declared skill secrets", () => 
 it("clears Windows skill-secret aliases in resolveCliChildEnv while preserving preserve/selected-auth rules", () => {
   const upperKey = "ANTHROPIC_API_KEY";
   const lowerKey = "anthropic_api_key";
-  const preserveVar = "AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV";
+  const preserveVar = "MAX_LIVE_CLI_BACKEND_PRESERVE_ENV";
   const originalDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
   Object.defineProperty(process, "platform", { value: "win32", configurable: true });
   try {

@@ -1,5 +1,5 @@
-import type { ChannelsStatusResult } from "@aurotrone/gateway-client/browser";
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { ChannelsStatusResult } from "@max/gateway-client/browser";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type {
   ArtifactSummary as ProtocolArtifactSummary,
   CronJob as ProtocolCronJob,
@@ -76,7 +76,7 @@ export type {
 } from "../../../packages/gateway-protocol/src/index.js";
 export type { ConfigUiHint, ConfigUiHints } from "../../../src/shared/config-ui-hints-types.js";
 export type { SessionGoal } from "../../../src/config/sessions/types.js";
-export type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+export type { FastMode } from "@max/normalization-core/string-coerce";
 export type {
   AgentsCreateResult,
   AgentsListResult,

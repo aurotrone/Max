@@ -1,4 +1,4 @@
-import { isProviderRefusalAssistantError } from "@aurotrone/llm-core/diagnostics";
+import { isProviderRefusalAssistantError } from "@max/llm-core/diagnostics";
 import { applyAssistantDeliveryDirectives } from "../config/sessions/transcript-assistant-delivery.js";
 import {
   bindAgentAssistantSource,
@@ -19,7 +19,7 @@ import {
   type AssistantSnapshotReasoning,
 } from "./embedded-agent-subscribe.assistant-snapshot.js";
 import { runBestEffortCallback } from "./embedded-agent-subscribe.callback.js";
-import { isSubscribeTranscriptOnlyAurotroneAssistantMessage } from "./embedded-agent-subscribe.handlers.messages.stream.js";
+import { isSubscribeTranscriptOnlyMaxAssistantMessage } from "./embedded-agent-subscribe.handlers.messages.stream.js";
 import type { SubscribeEmbeddedAgentSessionParams } from "./embedded-agent-subscribe.types.js";
 import type { AgentSessionEvent } from "./sessions/index.js";
 import {
@@ -186,7 +186,7 @@ export function createEmbeddedModelState(
       const message = evt.message;
       if (
         message.role !== "assistant" ||
-        isSubscribeTranscriptOnlyAurotroneAssistantMessage(message)
+        isSubscribeTranscriptOnlyMaxAssistantMessage(message)
       ) {
         return undefined;
       }

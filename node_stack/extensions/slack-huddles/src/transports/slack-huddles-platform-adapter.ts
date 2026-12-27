@@ -1,7 +1,7 @@
 import {
   MeetingPlatformAdapter,
   type MeetingBrowserJoinSession,
-} from "aurotrone/plugin-sdk/meeting-runtime";
+} from "max/plugin-sdk/meeting-runtime";
 import { slackHuddlePageScripts } from "./slack-huddles-page-scripts.js";
 import {
   isRecoverableSlackHuddleTab,
@@ -44,7 +44,7 @@ export const SLACK_HUDDLES_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     participantIdentity: (transport) =>
       transport === "chrome-node"
         ? "Slack user in Chrome on a paired node"
-        : "Slack user in the Aurotrone Chrome profile",
+        : "Slack user in the Max Chrome profile",
   },
   nodeCommandName: "slackhuddles.chrome",
   nodeConfigPath: "plugins.entries.slack-huddles.config.chromeNode.node",
@@ -63,7 +63,7 @@ export const SLACK_HUDDLES_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     manualActionReasonPrefix: "slack",
     retryCaptions: false,
     unavailableMessage:
-      "Open the Aurotrone browser profile, finish Slack sign-in, admission, or permission prompt, then retry.",
+      "Open the Max browser profile, finish Slack sign-in, admission, or permission prompt, then retry.",
     origin: (meetingUrl) =>
       normalizeSlackHuddleUrlForReuse(meetingUrl) ? "https://app.slack.com" : undefined,
     scripts: slackHuddlePageScripts,

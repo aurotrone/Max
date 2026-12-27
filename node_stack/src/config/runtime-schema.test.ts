@@ -10,10 +10,10 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 import type { PluginEntryConfig } from "./types.plugins.js";
 
-const mockLoadConfig = vi.hoisted(() => vi.fn<() => AurotroneConfig>());
+const mockLoadConfig = vi.hoisted(() => vi.fn<() => MaxConfig>());
 const mockReadConfigFileSnapshot = vi.hoisted(() =>
   vi.fn<(options?: { observe?: boolean }) => Promise<ConfigFileSnapshot>>(),
 );
@@ -25,7 +25,7 @@ let loadGatewayConfigRedactionHints: typeof import("./runtime-schema.js").loadGa
 let loadGatewayRuntimeConfigSchema: typeof import("./runtime-schema.js").loadGatewayRuntimeConfigSchema;
 let invalidateGatewayRuntimeConfigSchema: typeof import("./runtime-schema.js").invalidateGatewayRuntimeConfigSchema;
 
-function explicitMainRoster(): AurotroneConfig {
+function explicitMainRoster(): MaxConfig {
   return { agents: { entries: { main: {} } } };
 }
 
@@ -65,9 +65,9 @@ vi.mock("../plugins/current-plugin-metadata-snapshot.js", async (importOriginal)
     mockGetCurrentPluginMetadataSnapshot(...args),
 }));
 
-function makeSnapshot(params: { valid: boolean; config?: AurotroneConfig }): ConfigFileSnapshot {
+function makeSnapshot(params: { valid: boolean; config?: MaxConfig }): ConfigFileSnapshot {
   return {
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     exists: true,
     raw: "{}",
     parsed: params.config ?? {},
@@ -222,7 +222,7 @@ describe("readBestEffortRuntimeConfigSchema", () => {
         config: { ...explicitMainRoster(), gateway: { mode: "local" } },
       }),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...explicitMainRoster(),
       plugins: { entries: { "prepared-only": { enabled: true } } },
     };

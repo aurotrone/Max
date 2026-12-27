@@ -1,7 +1,7 @@
 import {
   MeetingPlatformAdapter,
   type MeetingBrowserJoinSession,
-} from "aurotrone/plugin-sdk/meeting-runtime";
+} from "max/plugin-sdk/meeting-runtime";
 import type {
   ZoomMeetingsChromeHealth,
   ZoomMeetingsMode,
@@ -44,7 +44,7 @@ export const ZOOM_MEETINGS_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     participantIdentity: (transport) =>
       transport === "chrome-node"
         ? "Zoom guest in Chrome on a paired node"
-        : "Zoom guest in the Aurotrone Chrome profile",
+        : "Zoom guest in the Max Chrome profile",
   },
   nodeCommandName: "zoommeetings.chrome",
   nodeConfigPath: "plugins.entries.zoom-meetings.config.chromeNode.node",
@@ -68,7 +68,7 @@ export const ZOOM_MEETINGS_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     admissionReasons: ["zoom-passcode-required", "zoom-captcha-required"],
     retryCaptions: true,
     unavailableMessage:
-      "Open the Aurotrone browser profile, finish the Zoom sign-in, admission, or permission prompt, then retry.",
+      "Open the Max browser profile, finish the Zoom sign-in, admission, or permission prompt, then retry.",
     origin: (meetingUrl) =>
       normalizeZoomMeetingUrlForReuse(meetingUrl) ? "https://app.zoom.us" : undefined,
     scripts: zoomMeetingPageScripts,

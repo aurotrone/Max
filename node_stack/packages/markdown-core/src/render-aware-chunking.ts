@@ -1,8 +1,8 @@
 import {
   createGraphemeChunkEndFinder,
   findGraphemeChunkEnd,
-} from "@aurotrone/normalization-core/grapheme";
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/grapheme";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
 import { annotateAssistantTranscriptRoleMessageBoundary } from "./ir-annotations.js";
 import { sliceMarkdownIRRanges } from "./ir-slice.js";
 import { mergeAnnotationSpans, mergeStyleSpans } from "./ir-spans.js";

@@ -25,7 +25,7 @@ suite.define(() => {
         async ({ page }) => {
           if (nativeMobile) {
             await page.addInitScript(() => {
-              window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+              window["__MAX_NATIVE_CONTROL_AUTH__"] = {
                 gatewayUrl: "ws://127.0.0.1:18789",
                 token: "synthetic-proof",
               };

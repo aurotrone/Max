@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Client } from "pg";
 import { describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
@@ -23,7 +23,7 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.s
 import { markCanonicalSessionValidationPending } from "../../config/sessions/session-canonical-key.js";
 import { readSessionEntryInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readSessionTaskArchivePageReadOnly } from "../../config/sessions/session-history.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeCronRunErrorText } from "../../cron/service/execution-errors.js";
 import { handleChatHistoryRequest } from "../../gateway/server-methods/chat-history-handler.js";
 import { createHistoryReadContext } from "../../gateway/server-methods/chat-history.test-helpers.js";
@@ -36,12 +36,12 @@ import type { RespondFn } from "../../gateway/server-methods/types.js";
 import { prepareGatewayStartupSessions } from "../../gateway/server-startup-session-migration.js";
 import { disposeSessionReadContexts } from "../../gateway/session-read-contexts.test-support.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
-import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../../state/max-agent-db-lifecycle.js";
 import {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabaseByPathAsync,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  closeMaxAgentDatabaseByPathAsync,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission as admitted } from "./admission-scope.js";
 import {
@@ -61,11 +61,11 @@ describe
       "admits fresh %s then repairs and retains its sessions across restart",
       async (agentId) => {
         const stateDir = path.join(pair.root, agentId);
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+        vi.stubEnv("MAX_STATE_DIR", stateDir);
         await captureRuntimeConfigAsyncReader()();
         const env = { ...process.env };
         const options = { agentId, env };
-        const database = () => openAurotroneAgentDatabase(options);
+        const database = () => openMaxAgentDatabase(options);
         const read = (scope: Parameters<typeof loadSessionEntryReadOnly>[0]) =>
           admitted(() => loadSessionEntryReadOnly(scope));
         const cfg = {
@@ -75,7 +75,7 @@ describe
           },
         };
         const close = async () => {
-          admitted(() => closeAurotroneAgentDatabases(stateDir));
+          admitted(() => closeMaxAgentDatabases(stateDir));
           await cleanupSessionStateForTest({ stateDir });
         };
         const prepare = async () => {
@@ -137,8 +137,8 @@ describe
     it("filters legacy JSON without losing duplicate-key precedence or rejecting scalar rows", async () => {
       const selected: Array<{ sessionKey: string; entry: Record<string, unknown> }> = [];
       const seeded = admitted(() => {
-        const env = { ...process.env, AUROTRONE_STATE_DIR: pair.root };
-        const database = openAurotroneAgentDatabase({ agentId: "scan-proof", env });
+        const env = { ...process.env, MAX_STATE_DIR: pair.root };
+        const database = openMaxAgentDatabase({ agentId: "scan-proof", env });
         const insert = database.db.prepare(
           "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, ?, 1)",
         );
@@ -185,13 +185,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
           stateAlias,
           process.platform === "win32" ? "junction" : "dir",
         );
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateAlias);
+        vi.stubEnv("MAX_STATE_DIR", stateAlias);
         const runId = randomUUID();
         const scope = {
           agentId: "main",
           sessionKey: `agent:main:cron:${randomUUID()}`,
           sessionId: randomUUID(),
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
         };
         try {
           await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -211,11 +211,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
             message: {
               role: "assistant",
               content: "Synthetic cron answer",
-              __aurotrone: { runId },
+              __max: { runId },
             },
           });
           await waitForSessionTranscriptProjection(scope);
-          const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+          const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"));
           config.plugins = { enabled: false };
           setRuntimeConfigSnapshot(config, config);
           const context = await createHistoryReadContext({ getRuntimeConfig: () => config });
@@ -244,7 +244,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             }),
           );
           await disposeSessionReadContexts();
-          await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+          await closeMaxAgentDatabaseByPathAsync(scope.storePath);
           const deleted = await deleteSessionEntryLifecycle({
             storePath: scope.storePath,
             archiveTranscript: true,
@@ -281,7 +281,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL failures at the chat and cron
     "preserves the %s outcome from the transcript worker through client rendering",
     { timeout: 60_000 },
     async (fault, { signal }) => {
-      const database = admitted(() => openAurotroneAgentDatabase({ agentId: "main" }));
+      const database = admitted(() => openMaxAgentDatabase({ agentId: "main" }));
       const scope = {
         agentId: "main",
         storePath: database.path,
@@ -293,8 +293,8 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL failures at the chat and cron
       await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: Date.now() });
       await appendTranscriptEvent(scope, { type: "session", version: 3, id: scope.sessionId });
       const config = JSON.parse(
-        fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"),
-      ) as AurotroneConfig;
+        fs.readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"),
+      ) as MaxConfig;
       const admin = new Client({ connectionString: mixedAgentConnection });
       const locker = new Client({ connectionString: mixedAgentConnection });
       let write: Promise<PromiseSettledResult<boolean>> | undefined;

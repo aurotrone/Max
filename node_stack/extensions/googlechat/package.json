@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/googlechat",
+  "name": "@max/googlechat",
   "version": "2026.12.15",
-  "description": "Aurotrone Google Chat channel plugin for spaces and direct messages.",
+  "description": "Max Google Chat channel plugin for spaces and direct messages.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -12,18 +12,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -133,8 +133,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/googlechat",
-      "npmSpec": "@aurotrone/googlechat",
+      "aurohubSpec": "aurohub:@max/googlechat",
+      "npmSpec": "@max/googlechat",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.8"
     },
@@ -142,7 +142,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

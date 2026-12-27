@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { movePathWithCopyFallback } from "@aurotrone/fs-safe/atomic";
+import { movePathWithCopyFallback } from "@max/fs-safe/atomic";
 import { describe, expect, it } from "vitest";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
@@ -8,7 +8,7 @@ describe("movePathWithCopyFallback", () => {
   it.runIf(process.platform !== "win32")(
     "rejects hardlinked source files when requested",
     async () => {
-      await withTestDir({ prefix: "aurotrone-replace-file-" }, async (root) => {
+      await withTestDir({ prefix: "max-replace-file-" }, async (root) => {
         const sourceDir = path.join(root, "source");
         const targetDir = path.join(root, "target");
         const sourceFile = path.join(sourceDir, "file.txt");

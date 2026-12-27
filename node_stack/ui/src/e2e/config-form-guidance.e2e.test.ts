@@ -36,7 +36,7 @@ suite.define(() => {
                 approvals: {
                   label: "Approvals",
                   help: "Choose where approval requests are delivered.",
-                  docsUrl: "https://docs.aurotrone.ai/tools/exec-approvals",
+                  docsUrl: "https://docs.max.ai/tools/exec-approvals",
                 },
               },
             ),

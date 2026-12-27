@@ -1,5 +1,5 @@
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "max/plugin-sdk/ssrf-runtime";
 import { vi } from "vitest";
 import { FeishuStreamingSession } from "./streaming-card.js";
 

@@ -1,4 +1,4 @@
-import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
+import type { CliBackendExecuteContextV2 } from "max/plugin-sdk/cli-backend";
 
 const HOOK_CONTEXT_MAX_CHARS = 10_000;
 export const PROMPT_CONTEXT_HOOK_IDS = Array.from({ length: 128 }, (_, slot) =>
@@ -24,7 +24,7 @@ export function promptContextHookValue(
     if (start === encoded.length) {
       return "";
     }
-    const prefix = `Aurotrone private context segment ${index + 1} (JSON string; concatenate decoded segments in order without separators, preserving original instruction/data labels):\n`;
+    const prefix = `Max private context segment ${index + 1} (JSON string; concatenate decoded segments in order without separators, preserving original instruction/data labels):\n`;
     const last = index === PROMPT_CONTEXT_HOOK_IDS.length - 1;
     let end = last
       ? encoded.length

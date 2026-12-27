@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 
@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Core owns inherited resource roots; exercise their SDK contract at this boundary.
-vi.mock("aurotrone/plugin-sdk/state-paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/state-paths")>()),
+vi.mock("max/plugin-sdk/state-paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/state-paths")>()),
   resolveManagedResourceStateDir: mocks.resourceStateDir,
 }));
 
@@ -28,11 +28,11 @@ vi.mock("./llama-server-install.js", async (importOriginal) => ({
   ensureLlamaServerInstalled: mocks.install,
 }));
 // mock-isolation: Exercise preparation without initializing the shared provider registry.
-vi.mock("aurotrone/plugin-sdk/embedding-providers", () => ({
+vi.mock("max/plugin-sdk/embedding-providers", () => ({
   getEmbeddingProvider: () => ({ create: mocks.genericCreate }),
 }));
 // mock-isolation: Plugin preparation selects recovery policy; native process custody has owner tests.
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
+vi.mock("max/plugin-sdk/process-runtime", () => ({
   reapOrphanedProcesses: mocks.reap,
 }));
 
@@ -241,7 +241,7 @@ it("reports the missing OpenSSL runtime through embedding errors and status fact
     await expect(result.provider?.embed("test")).rejects.toThrow("Install the OpenSSL 3");
     const facts = Reflect.get(
       result.provider!,
-      Symbol.for("aurotrone.localEmbeddingRuntimeFacts"),
+      Symbol.for("max.localEmbeddingRuntimeFacts"),
     )();
     expect(facts).toMatchObject({
       state: "failed",
@@ -295,7 +295,7 @@ it.each(["embedding", "chat"])(
   async (kind) => {
     const operator = tempDirs.make("llama-operator-");
     const temporary = tempDirs.make("llama-temporary-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", operator);
+    vi.stubEnv("MAX_STATE_DIR", operator);
     mocks.resourceStateDir.mockReturnValue(operator);
     const defaults = await vi.importActual<typeof import("./defaults.js")>("./defaults.js");
     mocks.dataDir.mockImplementation(defaults.resolveLlamaCppDataDir);
@@ -316,7 +316,7 @@ it.each(["embedding", "chat"])(
       models: [],
     };
     mocks.genericCreate.mockResolvedValue({ provider: null });
-    vi.stubEnv("AUROTRONE_STATE_DIR", temporary);
+    vi.stubEnv("MAX_STATE_DIR", temporary);
     if (kind === "chat") {
       await ensureManagedLlamaServerForChat({
         provider,
@@ -331,7 +331,7 @@ it.each(["embedding", "chat"])(
       });
     }
     await fs.rm(temporary, { recursive: true, force: true });
-    vi.stubEnv("AUROTRONE_STATE_DIR", operator);
+    vi.stubEnv("MAX_STATE_DIR", operator);
     const preset = await fs.readFile(presetPath, "utf8");
     expect(preset).not.toContain(temporary);
     expect(preset).toContain(path.join(cache, kind === "chat" ? "chat.gguf" : "embedding.gguf"));

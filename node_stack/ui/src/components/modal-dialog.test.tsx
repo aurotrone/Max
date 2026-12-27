@@ -15,7 +15,7 @@ import "./modal-dialog.tsx";
 
 let container: HTMLDivElement;
 let restoreDialogPolyfill: () => void;
-type Modal = HTMLElementTagNameMap["aurotrone-modal-dialog"];
+type Modal = HTMLElementTagNameMap["max-modal-dialog"];
 const commit = (element: { updateComplete: Promise<unknown> }) => element.updateComplete;
 const dialogFor = (modal: Modal) => modal.querySelector<HTMLDialogElement>("dialog")!;
 function expectClosed(modal: Modal) {
@@ -24,7 +24,7 @@ function expectClosed(modal: Modal) {
 }
 beforeEach(() => {
   restoreDialogPolyfill = installDialogPolyfill();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage: vi.fn() } } });
   container = document.createElement("div");
   document.body.append(container);
 });
@@ -36,7 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 function mountModal(content: string, focus?: string) {
-  const modal = document.createElement("aurotrone-modal-dialog");
+  const modal = document.createElement("max-modal-dialog");
   modal.label = "Fixture";
   modal.innerHTML = content;
   if (focus) {
@@ -57,7 +57,7 @@ function mountFocusModal(media = false) {
 }
 
 it.each(["initial", "reopened"])("rejects disconnected %s layers", async (state) => {
-  const modal = document.createElement("aurotrone-modal-dialog");
+  const modal = document.createElement("max-modal-dialog");
   if (state === "reopened") {
     modal.open = false;
   }
@@ -96,10 +96,10 @@ it("occludes native tabs through nesting, closing animations, and removal", asyn
       expect(changes).toHaveBeenLastCalledWith(published.at(-1));
     }
   };
-  window.addEventListener("aurotrone:native-modal-state", onModalState);
+  window.addEventListener("max:native-modal-state", onModalState);
   try {
     const { modal } = await renderModal();
-    const nested = document.createElement("aurotrone-modal-dialog");
+    const nested = document.createElement("max-modal-dialog");
     modal.getOverlayContainer()!.append(nested);
     await getRenderedModalDialog(modal);
     check([true], [false, true]);
@@ -123,13 +123,13 @@ it("occludes native tabs through nesting, closing animations, and removal", asyn
     modal.remove();
     check([true, false, true, false, true, false]);
   } finally {
-    window.removeEventListener("aurotrone:native-modal-state", onModalState);
+    window.removeEventListener("max:native-modal-state", onModalState);
     unsubscribe();
   }
 });
 
 it.each([false, true])("publishes one reentrant close with veto correction (%s)", async (veto) => {
-  const modal = document.createElement("aurotrone-modal-dialog");
+  const modal = document.createElement("max-modal-dialog");
   modal.open = false;
   const changes: boolean[] = [];
   let closeOnOpen = true;
@@ -216,7 +216,7 @@ it.each(["hide", "remove"] as const)(
   async (action) => {
     const shell = document.createElement("div");
     shell.className = "shell";
-    const appHost = document.createElement("aurotrone-toast-host");
+    const appHost = document.createElement("max-toast-host");
     shell.append(appHost);
     document.body.append(shell);
     try {

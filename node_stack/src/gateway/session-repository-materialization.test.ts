@@ -20,15 +20,15 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessionEntries from "../config/sessions/session-accessor.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as cloneRuntime from "../projects/project-clone-runtime.js";
 import { ProjectCloneError } from "../projects/project-clone-runtime.js";
 import * as projectCloning from "../projects/project-clone.js";
 import { registerClonedProjectRegistry } from "../projects/project-registry.test-support.js";
 import * as secretsRuntime from "../secrets/runtime-state.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { NODE_WORKSPACE_GIT_HISTORY_SCRIPT } from "../worker/node-workspace-transfer-protocol.js";
 import * as githubOAuthLifecycle from "./github-oauth-lifecycle.js";
 import { captureGitHubPublicationWorkspaceSnapshot } from "./github-publication-git-transport.js";
@@ -51,7 +51,7 @@ const enterpriseGitHub = {
   apiBaseUrl: "https://ghe.example.test/api/v3",
 };
 const readFile = (root: string, name: string) => fsp.readFile(path.join(root, name), "utf8");
-const prepareGatewayMove = (cfg: AurotroneConfig) =>
+const prepareGatewayMove = (cfg: MaxConfig) =>
   createRepositoryGatewayMovePreparation({
     placements: createWorkerSessionPlacementStore(),
     getConfig: () => cfg,
@@ -109,7 +109,7 @@ it.each([
 ] as const)(
   "keeps the current shared GitHub identity and move authority at clone admission: %s",
   async (scenario) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "repository-materialize-identity",
         env: {
@@ -123,7 +123,7 @@ it.each([
       async (state) => {
         const systemProfileId = "ghp_11111111111111111111111111111111";
         const agentProfileId = "ghp_22222222222222222222222222222222";
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { entries: { main: { workspace: state.workspaceDir } } },
           gateway: {
             controlUi: { github: { token: "synthetic-preview-token" } },
@@ -132,7 +132,7 @@ it.each([
               : {}),
           },
         };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...cfg,
           ...(scenario === "enterprise"
             ? {}
@@ -175,7 +175,7 @@ it.each([
         const sessionId = "private-materialization-session";
         const repository = await createRepository(
           scope,
-          `https://${scenario === "enterprise" ? "ghe.example.test" : "github.com"}/aurotrone/private-materialization-fixture.git`,
+          `https://${scenario === "enterprise" ? "ghe.example.test" : "github.com"}/max/private-materialization-fixture.git`,
           "a".repeat(40),
           `sha256:${"b".repeat(64)}`,
         );
@@ -305,7 +305,7 @@ it.each([
         readToken: async () => undefined,
       }),
   );
-  await withAurotroneTestState({ label: "repository-materialize" }, async (state) => {
+  await withMaxTestState({ label: "repository-materialize" }, async (state) => {
     const cfg = {
       ...(outcome === "enterprise" ? { gateway: { github: enterpriseGitHub } } : {}),
       agents: { entries: { main: { workspace: state.workspaceDir } } },
@@ -316,7 +316,7 @@ it.each([
     const source = state.path("source");
     await fsp.mkdir(source);
     await git(source, ["init", "-b", "main"]);
-    await git(source, ["config", "user.name", "Aurotrone Test"]);
+    await git(source, ["config", "user.name", "Max Test"]);
     await git(source, ["config", "user.email", "test@example.invalid"]);
     await fsp.writeFile(path.join(source, ".gitignore"), "*.ignored\n");
     await fsp.writeFile(path.join(source, ".worktreeinclude"), "retained.ignored\n");
@@ -325,7 +325,7 @@ it.each([
     await git(source, ["add", "."]);
     await git(source, ["commit", "-m", "base"]);
     const baseCommit = await git(source, ["rev-parse", "HEAD"]);
-    const url = `https://${outcome === "enterprise" ? "ghe.example.test" : "github.com"}/aurotrone/materialization-fixture.git`;
+    const url = `https://${outcome === "enterprise" ? "ghe.example.test" : "github.com"}/max/materialization-fixture.git`;
     await registerClonedProjectRegistry({ path: source, name: "Fixture", originUrl: url });
     const base = await captureWorkspaceManifest({ root: source, baseCommit });
     const remote = state.path("remote");
@@ -436,7 +436,7 @@ it.each([
       outcome === "unbound incognito"
         ? memorySessionActorOwners.get({
             agentId: "main",
-            path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+            path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env }),
           })
         : undefined;
     const actor = await owner?.acquire(

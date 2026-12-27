@@ -1,6 +1,6 @@
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeOptionalString as trimToValue } from "max/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import { toQaError } from "../errors.js";
 import { resolveLiveTransportQaScenarioIds } from "../live-transports/shared/scenario-selection.js";
@@ -102,10 +102,10 @@ const CODEX_APPROVAL_POST_PENDING_BUDGET_MS =
 const CODEX_APPROVAL_SCENARIO_BUDGET_MS =
   CODEX_APPROVAL_PENDING_TIMEOUT_MS + CODEX_APPROVAL_POST_PENDING_BUDGET_MS;
 const DEFAULT_REMOTE_COMMAND_TIMEOUT_SECONDS = 600;
-const CRABBOX_MARKET_ENV = "AUROTRONE_MANTIS_CRABBOX_MARKET";
-const HYDRATE_MODE_ENV = "AUROTRONE_MANTIS_HYDRATE_MODE";
-const SLACK_URL_ENV = "AUROTRONE_MANTIS_SLACK_URL";
-const SLACK_CHANNEL_ID_ENV = "AUROTRONE_MANTIS_SLACK_CHANNEL_ID";
+const CRABBOX_MARKET_ENV = "MAX_MANTIS_CRABBOX_MARKET";
+const HYDRATE_MODE_ENV = "MAX_MANTIS_HYDRATE_MODE";
+const SLACK_URL_ENV = "MAX_MANTIS_SLACK_URL";
+const SLACK_CHANNEL_ID_ENV = "MAX_MANTIS_SLACK_CHANNEL_ID";
 
 function normalizeHydrateMode(
   value: string | undefined,
@@ -222,7 +222,7 @@ export async function runMantisSlackDesktopSmoke(
   const slackChannelId =
     trimToValue(opts.slackChannelId) ??
     trimToValue(env[SLACK_CHANNEL_ID_ENV]) ??
-    trimToValue(env.AUROTRONE_QA_SLACK_CHANNEL_ID) ??
+    trimToValue(env.MAX_QA_SLACK_CHANNEL_ID) ??
     DEFAULT_SLACK_CHANNEL_ID;
   const slackUrl = trimToValue(opts.slackUrl) ?? trimToValue(env[SLACK_URL_ENV]);
   const artifacts = await createSlackDesktopArtifactOwner({
@@ -230,7 +230,7 @@ export async function runMantisSlackDesktopSmoke(
     approvalCheckpoints,
     scenarioIds,
   });
-  const remoteOutputDir = `/tmp/aurotrone-mantis-slack-desktop-${startedAt
+  const remoteOutputDir = `/tmp/max-mantis-slack-desktop-${startedAt
     .toISOString()
     .replace(/[^0-9A-Za-z]/gu, "-")}-${artifacts.runId}`;
   let credentialLease: SlackGatewayCredentialLease | undefined;
@@ -300,25 +300,25 @@ setup_gateway=${gatewaySetup ? "1" : "0"}
 approval_checkpoints=${approvalCheckpoints ? "1" : "0"}
 slack_channel_id=${shellQuote(slackChannelId)}
 approval_checkpoint_scenarios_json=${shellQuote(JSON.stringify(scenarioIds))}
-remote_command_timeout_seconds="\${AUROTRONE_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS:-${remoteCommandTimeoutSeconds}}"
-if [ -z "\${AUROTRONE_QA_SLACK_CHANNEL_ID:-}" ] && [ -n "$slack_channel_id" ]; then
-  export AUROTRONE_QA_SLACK_CHANNEL_ID="$slack_channel_id"
+remote_command_timeout_seconds="\${MAX_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS:-${remoteCommandTimeoutSeconds}}"
+if [ -z "\${MAX_QA_SLACK_CHANNEL_ID:-}" ] && [ -n "$slack_channel_id" ]; then
+  export MAX_QA_SLACK_CHANNEL_ID="$slack_channel_id"
 fi
 case "$remote_command_timeout_seconds" in
   ''|*[!0-9]*)
-    echo "AUROTRONE_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS must be an integer number of seconds." >&2
+    echo "MAX_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS must be an integer number of seconds." >&2
     exit 2
     ;;
 esac
 if [ "$remote_command_timeout_seconds" -le 0 ]; then
-  echo "AUROTRONE_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS must be greater than zero." >&2
+  echo "MAX_MANTIS_REMOTE_COMMAND_TIMEOUT_SECONDS must be greater than zero." >&2
   exit 2
 fi
 rm -rf "$out"
 mkdir -p "$out"
 export DISPLAY="\${DISPLAY:-:99}"
-if [ -n "\${AUROTRONE_LIVE_OPENAI_KEY:-}" ] && [ -z "\${OPENAI_API_KEY:-}" ]; then
-  export OPENAI_API_KEY="$AUROTRONE_LIVE_OPENAI_KEY"
+if [ -n "\${MAX_LIVE_OPENAI_KEY:-}" ] && [ -z "\${OPENAI_API_KEY:-}" ]; then
+  export OPENAI_API_KEY="$MAX_LIVE_OPENAI_KEY"
 fi
 if ! command -v node >/dev/null 2>&1; then
   sudo apt-get update -y >"$out/node-apt.log" 2>&1
@@ -330,11 +330,11 @@ if ! command -v scrot >/dev/null 2>&1; then
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y scrot >>"$out/apt.log" 2>&1
 fi
 ${renderMantisBrowserDiscoveryScript()}
-team_id="\${AUROTRONE_QA_SLACK_TEAM_ID:-}"
-auth_test_token="\${AUROTRONE_QA_SLACK_SUT_BOT_TOKEN:-\${AUROTRONE_MANTIS_SLACK_BOT_TOKEN:-}}"
+team_id="\${MAX_QA_SLACK_TEAM_ID:-}"
+auth_test_token="\${MAX_QA_SLACK_SUT_BOT_TOKEN:-\${MAX_MANTIS_SLACK_BOT_TOKEN:-}}"
 if [ -z "$slack_url_override" ] && [ -z "$team_id" ] && [ -n "$auth_test_token" ]; then
   node --input-type=module >"$out/slack-auth-test.json" 2>"$out/slack-auth-test.err" <<'MANTIS_SLACK_AUTH'
-const token = process.env.AUROTRONE_QA_SLACK_SUT_BOT_TOKEN || process.env.AUROTRONE_MANTIS_SLACK_BOT_TOKEN;
+const token = process.env.MAX_QA_SLACK_SUT_BOT_TOKEN || process.env.MAX_MANTIS_SLACK_BOT_TOKEN;
 const response = await fetch("https://slack.com/api/auth.test", {
   method: "POST",
   headers: { authorization: \`Bearer \${token}\` },
@@ -347,16 +347,16 @@ MANTIS_SLACK_AUTH
   team_id="$(node --input-type=module -e 'import fs from "node:fs"; const value = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); process.stdout.write(value.team_id || "");' "$out/slack-auth-test.json" || true)"
 fi
 slack_url="$slack_url_override"
-if [ -z "$slack_url" ] && [ -n "$team_id" ] && [ -n "\${AUROTRONE_QA_SLACK_CHANNEL_ID:-}" ]; then
-  slack_url="https://app.slack.com/client/$team_id/$AUROTRONE_QA_SLACK_CHANNEL_ID"
+if [ -z "$slack_url" ] && [ -n "$team_id" ] && [ -n "\${MAX_QA_SLACK_CHANNEL_ID:-}" ]; then
+  slack_url="https://app.slack.com/client/$team_id/$MAX_QA_SLACK_CHANNEL_ID"
 fi
-profile="\${AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR:-$HOME/.config/aurotrone-mantis/slack-chrome-profile}"
+profile="\${MAX_MANTIS_SLACK_BROWSER_PROFILE_DIR:-$HOME/.config/max-mantis/slack-chrome-profile}"
 mkdir -p "$profile"
 if [ "$setup_gateway" = "1" ]; then
-  export SLACK_BOT_TOKEN="\${AUROTRONE_MANTIS_SLACK_BOT_TOKEN:-\${SLACK_BOT_TOKEN:-}}"
-  export SLACK_APP_TOKEN="\${AUROTRONE_MANTIS_SLACK_APP_TOKEN:-\${SLACK_APP_TOKEN:-}}"
+  export SLACK_BOT_TOKEN="\${MAX_MANTIS_SLACK_BOT_TOKEN:-\${SLACK_BOT_TOKEN:-}}"
+  export SLACK_APP_TOKEN="\${MAX_MANTIS_SLACK_APP_TOKEN:-\${SLACK_APP_TOKEN:-}}"
   if [ -z "$SLACK_BOT_TOKEN" ] || [ -z "$SLACK_APP_TOKEN" ]; then
-    echo "Gateway setup requires AUROTRONE_MANTIS_SLACK_BOT_TOKEN and AUROTRONE_MANTIS_SLACK_APP_TOKEN." >&2
+    echo "Gateway setup requires MAX_MANTIS_SLACK_BOT_TOKEN and MAX_MANTIS_SLACK_APP_TOKEN." >&2
     exit 2
   fi
   if [ -z "$slack_url" ] && [ -n "$team_id" ]; then
@@ -414,7 +414,7 @@ run_mantis_remote_body() {
         exit 3
         ;;
     esac
-    node_root="$HOME/.cache/aurotrone-mantis/node-v$node_version-linux-$node_arch"
+    node_root="$HOME/.cache/max-mantis/node-v$node_version-linux-$node_arch"
     if [ ! -x "$node_root/bin/node" ]; then
       node_tmp="$(mktemp -d)"
       node_archive="node-v$node_version-linux-$node_arch.tar.xz"
@@ -503,8 +503,8 @@ if (!match) {
     }
   fi
   if [ "$setup_gateway" = "1" ]; then
-    export AUROTRONE_HOME="$HOME/.aurotrone-mantis/slack-aurotrone"
-    mkdir -p "$AUROTRONE_HOME"
+    export MAX_HOME="$HOME/.max-mantis/slack-max"
+    mkdir -p "$MAX_HOME"
     cat >"$out/slack.socket.patch.json5" <<MANTIS_SLACK_PATCH
 {
   gateway: {
@@ -532,14 +532,14 @@ if (!match) {
   },
 }
 MANTIS_SLACK_PATCH
-    pnpm aurotrone config patch --file "$out/slack.socket.patch.json5" --dry-run
-    pnpm aurotrone config patch --file "$out/slack.socket.patch.json5"
-    nohup pnpm aurotrone gateway run --dev --allow-unconfigured --port 38973 --cli-backend-logs </dev/null >"$out/aurotrone-gateway.log" 2>&1 &
+    pnpm max config patch --file "$out/slack.socket.patch.json5" --dry-run
+    pnpm max config patch --file "$out/slack.socket.patch.json5"
+    nohup pnpm max gateway run --dev --allow-unconfigured --port 38973 --cli-backend-logs </dev/null >"$out/max-gateway.log" 2>&1 &
     gateway_pid="$!"
-    echo "$gateway_pid" >"$out/aurotrone-gateway.pid"
+    echo "$gateway_pid" >"$out/max-gateway.pid"
     sleep 12
     if ! kill -0 "$gateway_pid" >/dev/null 2>&1; then
-      echo "Aurotrone gateway exited during startup." >&2
+      echo "Max gateway exited during startup." >&2
       wait "$gateway_pid" || true
       exit 1
     fi
@@ -555,34 +555,34 @@ MANTIS_SLACK_PATCH
         cp -a "$slack_qa_output_dir"/. "$out/slack-qa"/
       fi
     }
-    qa_args=(aurotrone qa slack --repo-root . --output-dir "$slack_qa_output_dir" --provider-mode "$provider_mode" --model "$primary_model" --alt-model "$alternate_model" --credential-source "$credential_source" --credential-role "$credential_role")
+    qa_args=(max qa slack --repo-root . --output-dir "$slack_qa_output_dir" --provider-mode "$provider_mode" --model "$primary_model" --alt-model "$alternate_model" --credential-source "$credential_source" --credential-role "$credential_role")
     if [ "$fast_mode" = "1" ]; then
       qa_args+=(--fast)
     fi
     if [ "$approval_checkpoints" = "1" ]; then
       checkpoint_dir="$out/approval-checkpoints"
       mkdir -p "$checkpoint_dir"
-      export AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR="$checkpoint_dir"
-      export AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS="\${AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS:-${approvalCheckpointTimeoutMs}}"
-      export AUROTRONE_MANTIS_APPROVAL_CHECKPOINT_SCENARIOS_JSON="$approval_checkpoint_scenarios_json"
-      export AUROTRONE_MANTIS_APPROVAL_BROWSER_BIN="$browser_bin"
+      export MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR="$checkpoint_dir"
+      export MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS="\${MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS:-${approvalCheckpointTimeoutMs}}"
+      export MAX_MANTIS_APPROVAL_CHECKPOINT_SCENARIOS_JSON="$approval_checkpoint_scenarios_json"
+      export MAX_MANTIS_APPROVAL_BROWSER_BIN="$browser_bin"
       cat >"$out/approval-checkpoint-watcher.mjs" <<'MANTIS_APPROVAL_WATCHER'
 	import { spawn } from "node:child_process";
 	import fs from "node:fs/promises";
 	import path from "node:path";
 
-const checkpointDir = process.env.AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR;
+const checkpointDir = process.env.MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR;
 const timeoutMs = Number.parseInt(
-  process.env.AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS || "${approvalCheckpointTimeoutMs}",
+  process.env.MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS || "${approvalCheckpointTimeoutMs}",
   10,
 );
 	const scenarioIds = JSON.parse(
-	  process.env.AUROTRONE_MANTIS_APPROVAL_CHECKPOINT_SCENARIOS_JSON || "[]",
+	  process.env.MAX_MANTIS_APPROVAL_CHECKPOINT_SCENARIOS_JSON || "[]",
 	);
-	const browserBin = process.env.AUROTRONE_MANTIS_APPROVAL_BROWSER_BIN;
+	const browserBin = process.env.MAX_MANTIS_APPROVAL_BROWSER_BIN;
 
 if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-  throw new Error("AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS must be a positive integer.");
+  throw new Error("MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS must be a positive integer.");
 }
 
 	const states = ["pending", "resolved"];
@@ -668,7 +668,7 @@ async function waitForCheckpoint(filePath) {
 	    "</style></head><body><main class='wrap'>" +
 	    '<div class="channel"># Slack native approval checkpoint</div>' +
 	    '<section class="message"><div class="avatar">OC</div><div class="content">' +
-	    '<div class="meta"><span class="name">aurotrone</span><span class="app">APP</span><span class="state">' +
+	    '<div class="meta"><span class="name">max</span><span class="app">APP</span><span class="state">' +
 	    htmlEscape(stateLabel) +
 	    "</span></div>" +
 	    '<h1 class="title">' + htmlEscape(title) + "</h1>" +
@@ -816,8 +816,8 @@ cat >"$out/remote-metadata.json" <<MANTIS_REMOTE_METADATA
   "openedUrl": "$slack_url",
   "gatewaySetup": $setup_gateway,
   "approvalCheckpoints": $approval_checkpoints,
-  "gatewayAlive": $(if [ "$setup_gateway" = "1" ] && [ -f "$out/aurotrone-gateway.pid" ] && kill -0 "$(cat "$out/aurotrone-gateway.pid")" >/dev/null 2>&1; then echo true; else echo false; fi),
-  "gatewayPid": "$(if [ -f "$out/aurotrone-gateway.pid" ]; then cat "$out/aurotrone-gateway.pid"; fi)",
+  "gatewayAlive": $(if [ "$setup_gateway" = "1" ] && [ -f "$out/max-gateway.pid" ] && kill -0 "$(cat "$out/max-gateway.pid")" >/dev/null 2>&1; then echo true; else echo false; fi),
+  "gatewayPid": "$(if [ -f "$out/max-gateway.pid" ]; then cat "$out/max-gateway.pid"; fi)",
   "gatewayPort": 38973,
   "qaExitCode": $qa_status,
   "credentialSource": "$credential_source",
@@ -857,18 +857,18 @@ exit 0
         "--no-hydrate",
         ...freshPrArgs,
         ...[
-          ...QA_PROVIDER_SECRET_ENV_VARS.filter((key) => key.startsWith("AUROTRONE_LIVE_")),
-          "AUROTRONE_LIVE_SETUP_TOKEN",
-          "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN",
+          ...QA_PROVIDER_SECRET_ENV_VARS.filter((key) => key.startsWith("MAX_LIVE_")),
+          "MAX_LIVE_SETUP_TOKEN",
+          "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN",
           credentialRole === "ci"
-            ? "AUROTRONE_QA_CONVEX_SECRET_CI"
-            : "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER",
-          "AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR",
-          "AUROTRONE_MANTIS_SLACK_BOT_TOKEN",
-          "AUROTRONE_MANTIS_SLACK_APP_TOKEN",
-          "AUROTRONE_QA_SLACK_DRIVER_BOT_TOKEN",
-          "AUROTRONE_QA_SLACK_SUT_BOT_TOKEN",
-          "AUROTRONE_QA_SLACK_SUT_APP_TOKEN",
+            ? "MAX_QA_CONVEX_SECRET_CI"
+            : "MAX_QA_CONVEX_SECRET_MAINTAINER",
+          "MAX_MANTIS_SLACK_BROWSER_PROFILE_DIR",
+          "MAX_MANTIS_SLACK_BOT_TOKEN",
+          "MAX_MANTIS_SLACK_APP_TOKEN",
+          "MAX_QA_SLACK_DRIVER_BOT_TOKEN",
+          "MAX_QA_SLACK_SUT_BOT_TOKEN",
+          "MAX_QA_SLACK_SUT_APP_TOKEN",
         ].flatMap((key) => (trimToValue(env[key]) ? ["--allow-env", key] : [])),
       ]);
       timer.recordPhase("crabbox.remote_run", remoteRunStartedAt, "pass");
@@ -905,7 +905,7 @@ exit 0
       throw toQaError(remoteRunError);
     }
     if (gatewaySetup && !gatewaySetupCompleted) {
-      throw new Error("Slack desktop gateway setup did not report a live Aurotrone gateway.");
+      throw new Error("Slack desktop gateway setup did not report a live Max gateway.");
     }
     if (!gatewaySetup && !slackQaCompleted) {
       const detail =

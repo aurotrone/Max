@@ -7,15 +7,15 @@ import {
   readStoredDeviceIdentity,
 } from "../infra/device-identity-store.js";
 import * as migrations from "../infra/state-migrations.doctor.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
 import { withUpgradeLock } from "./state-upgrade-lock.test-support.js";
 import { upgradeStateDirectory } from "./state-upgrade.js";
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
 });
 
@@ -27,12 +27,12 @@ it.each([
 ] as const)(
   "imports pending %s once and skips repeated migration (active legacy directory: %s)",
   async (kind, standalone) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "boot-legacy-credentials",
         layout: standalone ? "home" : "state-only",
         prepareProfileCatalog: false,
-        env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       },
       async (state) => {
         await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
@@ -82,7 +82,7 @@ it.each([
             ).toBe("fixture-token");
           }
           if (kind === "identity") {
-            const orphan = await state.writeText("agent/aurotrone-agent.sqlite-wal", "retained WAL");
+            const orphan = await state.writeText("agent/max-agent.sqlite-wal", "retained WAL");
             expect(await start()).toMatchObject({ status: standalone ? "refused" : "current" });
             expect(apply).toHaveBeenCalledTimes(1);
             expect(warn).toHaveBeenCalledWith(expect.stringContaining("main database is missing"));
@@ -95,11 +95,11 @@ it.each([
 );
 
 it("does not enter legacy apply for unrelated plugin discovery warnings", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "boot-unrelated-warning",
       prepareProfileCatalog: false,
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     },
     async (state) => {
       await state.writeConfig({ plugins: { enabled: false }, session: { idleMinutes: 45 } });

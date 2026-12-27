@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { workerData, type MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 export type HostedWorkerEndpoint = {
@@ -16,7 +16,7 @@ export type HostedWorkerEndpoint = {
 export type HostedWorkerStart = (endpoint: HostedWorkerEndpoint) => void;
 
 const endpointScope = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sharedWorkerHostEndpoint"),
+  Symbol.for("max.sharedWorkerHostEndpoint"),
   () => new AsyncLocalStorage<HostedWorkerEndpoint>(),
 );
 

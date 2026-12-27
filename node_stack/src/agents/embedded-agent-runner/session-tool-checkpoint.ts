@@ -1,7 +1,7 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AnyAgentTool } from "../agent-tools.types.js";
 import type { CodeModeExecBudget } from "../code-mode-config.types.js";
 import { readGitHubPublicationToolSelection } from "../github-tool-identity-config.js";
@@ -37,7 +37,7 @@ export function readToolCheckpointSource(entries: SessionEntry[]) {
     if (entry.type === "model_change") {
       modelChanged = true;
     }
-    if (entry.type === "custom" && entry.customType === "aurotrone.system-prompt") {
+    if (entry.type === "custom" && entry.customType === "max.system-prompt") {
       return { pin: parseToolSurfaceCheckpoint(entry.data), modelChanged };
     }
   }
@@ -75,7 +75,7 @@ export function parseToolSurfaceCheckpoint(data: unknown) {
 }
 
 export function resolveSessionToolPolicyDigest(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   agentId: string,
   toolBindings?: Readonly<Record<string, unknown>>,
   participantSeries?: ParticipationCeiling,

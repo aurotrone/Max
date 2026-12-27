@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkerProvider } from "../../plugins/types.js";
 import * as profileReader from "../../state/user-profile-list.js";

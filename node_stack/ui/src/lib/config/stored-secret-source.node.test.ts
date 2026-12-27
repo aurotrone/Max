@@ -5,7 +5,7 @@ import { resolveConfigEnvVars } from "../../../../src/config/env-substitution.js
 import { resolveConfigIncludes } from "../../../../src/config/includes.js";
 import { redactConfigSnapshot } from "../../../../src/config/redact-snapshot.js";
 import { buildConfigSchemaCore } from "../../../../src/config/schema.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../../src/config/types.max.js";
 import { appendConfigPathSegment } from "../../../../src/shared/dot-path.js";
 import type { ConfigSnapshot } from "../../api/types.ts";
 import {
@@ -22,7 +22,7 @@ function gatewaySnapshot(
   authored: Record<string, unknown>,
   files: Record<string, unknown> = {},
 ): ConfigSnapshot {
-  const included = resolveConfigIncludes(authored, "/fixture/aurotrone.json", {
+  const included = resolveConfigIncludes(authored, "/fixture/max.json", {
     readFile: (file) => JSON.stringify(files[nodePath.basename(file)]),
     parseJson: JSON.parse,
   });
@@ -33,9 +33,9 @@ function gatewaySnapshot(
         path: configPath,
         message: `Missing env var "${varName}" - feature using this value will be unavailable`,
       }),
-  }) as AurotroneConfig;
+  }) as MaxConfig;
   const snapshot: ConfigFileSnapshot = {
-    path: "/fixture/aurotrone.json",
+    path: "/fixture/max.json",
     ...(Object.keys(files).length > 0
       ? { includedPaths: Object.keys(files).map((file) => `/fixture/${file}`) }
       : {}),
@@ -97,7 +97,7 @@ describe("storedSecretSource, against the Gateway's own redaction", () => {
       channels: { discord: { token: "Bearer ${UNSET_TOKEN}" } },
     });
     expect(snapshot.raw).toEqual(expect.any(String));
-    expect(snapshot.config?.channels).toEqual({ discord: { token: "__AUROTRONE_REDACTED__" } });
+    expect(snapshot.config?.channels).toEqual({ discord: { token: "__MAX_REDACTED__" } });
     expect(storedSecretSource(snapshot, discord)).toEqual(reference);
     expect(storedSecretSource(snapshot, token)).toEqual(literal);
   });
@@ -144,7 +144,7 @@ describe("storedSecretSource, against the Gateway's own redaction", () => {
       },
       { "channels.json5": { discord: { token: "included-token-not-real" } } },
     );
-    expect(snapshot.config?.channels).toEqual({ discord: { token: "__AUROTRONE_REDACTED__" } });
+    expect(snapshot.config?.channels).toEqual({ discord: { token: "__MAX_REDACTED__" } });
     expect(storedSecretSource(snapshot, discord)).toEqual(reference);
     expect(storedSecretSource(snapshot, token)).toEqual(reference);
   });

@@ -9,11 +9,11 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
   case "${BASH_SOURCE[0]:-}" in
     ""|bash|-bash|/dev/stdin)
 
-      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer.XXXXXX")" || exit 1
-      export AUROTRONE_INSTALLER_REEXEC_FILE
-      trap 'rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"' EXIT
-      { printf '#!/bin/bash\n'; cat; } > "$AUROTRONE_INSTALLER_REEXEC_FILE" || exit 1
-      exec /bin/bash "$AUROTRONE_INSTALLER_REEXEC_FILE" "$@"
+      MAX_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/max-installer.XXXXXX")" || exit 1
+      export MAX_INSTALLER_REEXEC_FILE
+      trap 'rm -f -- "$MAX_INSTALLER_REEXEC_FILE"' EXIT
+      { printf '#!/bin/bash\n'; cat; } > "$MAX_INSTALLER_REEXEC_FILE" || exit 1
+      exec /bin/bash "$MAX_INSTALLER_REEXEC_FILE" "$@"
       ;;
     *) exec /bin/bash "$0" "$@" ;;
   esac
@@ -34,10 +34,10 @@ UPDATE_NETWORK_TIMEOUT_SECONDS=300
 
 
 
-if [[ -n "${AUROTRONE_INSTALLER_REEXEC_FILE:-}" && "${BASH_SOURCE[0]:-}" == "$AUROTRONE_INSTALLER_REEXEC_FILE" ]]; then
-  rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"
+if [[ -n "${MAX_INSTALLER_REEXEC_FILE:-}" && "${BASH_SOURCE[0]:-}" == "$MAX_INSTALLER_REEXEC_FILE" ]]; then
+  rm -f -- "$MAX_INSTALLER_REEXEC_FILE"
 fi
-unset AUROTRONE_INSTALLER_REEXEC_FILE
+unset MAX_INSTALLER_REEXEC_FILE
 
 
 # shellcheck source=scripts/install-policy.sh
@@ -49,7 +49,7 @@ installer_step() { run_quiet_step "$@"; }
 installer_error() { ui_error "$@"; }
 installer_npm_version_error() {
     echo "Unable to determine npm version from ${1}; no package changes were made." >&2
-    echo "Support: https://community.aurotrone.ai/" >&2
+    echo "Support: https://community.max.ai/" >&2
 }
 installer_clone_error() {
     ui_error "Could not publish the cloned checkout: ${1}"
@@ -71,7 +71,7 @@ ERROR='\033[38;2;230;57;70m'
 MUTED='\033[38;2;90;100;128m'
 NC='\033[0m'
 
-DEFAULT_TAGLINE="All your chats, one Aurotrone."
+DEFAULT_TAGLINE="All your chats, one Max."
 NODE_DEFAULT_MAJOR=26
 
 
@@ -89,14 +89,14 @@ NODE_SUPPORTED_VERSION_LABEL="24.16.0+ on 24.x or 26.1.0+"
 ORIGINAL_PATH="${PATH:-}"
 
 TMPFILES=()
-AUROTRONE_BIN_BACKUP_TARGET=""
-AUROTRONE_BIN_BACKUP_PATH=""
-AUROTRONE_BIN_BACKUP_CANDIDATE=""
-AUROTRONE_BIN_BACKUP_DISCARD=0
+MAX_BIN_BACKUP_TARGET=""
+MAX_BIN_BACKUP_PATH=""
+MAX_BIN_BACKUP_CANDIDATE=""
+MAX_BIN_BACKUP_DISCARD=0
 NPM_GATEWAY_RELEASE=""
 cleanup_tmpfiles() {
-    if [[ "$(type -t restore_aurotrone_bin_backup 2>/dev/null || true)" == "function" ]]; then
-        restore_aurotrone_bin_backup || true
+    if [[ "$(type -t restore_max_bin_backup 2>/dev/null || true)" == "function" ]]; then
+        restore_max_bin_backup || true
     fi
     local f
     for f in "${TMPFILES[@]:-}"; do
@@ -130,27 +130,27 @@ mktempfile() {
     printf -v "$output_var" '%s' "$f"
 }
 
-resolve_aurotrone_effective_home() {
-    local aurotrone_home="${AUROTRONE_HOME:-}"
-    if [[ -z "$aurotrone_home" ]]; then
+resolve_max_effective_home() {
+    local max_home="${MAX_HOME:-}"
+    if [[ -z "$max_home" ]]; then
         echo "$HOME"
         return
     fi
-    if [[ "$aurotrone_home" == "~" ]]; then
+    if [[ "$max_home" == "~" ]]; then
         echo "$HOME"
         return
     fi
-    if [[ "$aurotrone_home" == \~/* ]]; then
-        echo "${HOME}${aurotrone_home:1}"
+    if [[ "$max_home" == \~/* ]]; then
+        echo "${HOME}${max_home:1}"
         return
     fi
-    echo "$aurotrone_home"
+    echo "$max_home"
 }
 
-resolve_aurotrone_user_path() {
+resolve_max_user_path() {
     local input="$1"
     local effective_home
-    effective_home="$(resolve_aurotrone_effective_home)"
+    effective_home="$(resolve_max_effective_home)"
     if [[ "$input" == "~" ]]; then
         echo "$effective_home"
     elif [[ "$input" == \~/* ]]; then
@@ -198,7 +198,7 @@ run_remote_bash() {
     /bin/bash "$tmp"
 }
 
-GUM_VERSION="${AUROTRONE_GUM_VERSION:-2.0.2}"
+GUM_VERSION="${MAX_GUM_VERSION:-2.0.2}"
 GUM=""
 GUM_STATUS="skipped"
 GUM_REASON=""
@@ -426,7 +426,7 @@ print_gum_status() {
 print_installer_banner() {
     if [[ -n "$GUM" ]]; then
         local title tagline hint card
-        title="$("$GUM" style --foreground "#ff4d4d" --bold "🦞 Aurotrone Installer")"
+        title="$("$GUM" style --foreground "#ff4d4d" --bold "🦞 Max Installer")"
         tagline="$("$GUM" style --foreground "#8892b0" "$TAGLINE")"
         hint="$("$GUM" style --foreground "#5a6480" "modern installer mode")"
         card="$(printf '%s\n%s\n%s' "$title" "$tagline" "$hint")"
@@ -436,7 +436,7 @@ print_installer_banner() {
     fi
 
     echo -e "${ACCENT}${BOLD}"
-    echo "  🦞 Aurotrone Installer"
+    echo "  🦞 Max Installer"
     echo -e "${NC}${INFO}  ${TAGLINE}${NC}"
     echo ""
 }
@@ -452,7 +452,7 @@ detect_os_or_die() {
     if [[ "$OS" == "unknown" ]]; then
         ui_error "Unsupported operating system"
         echo "This installer supports macOS and Linux (including WSL)."
-        echo "For Windows, use: iwr -useb https://aurotrone.ai/install.ps1 | iex"
+        echo "For Windows, use: iwr -useb https://max.ai/install.ps1 | iex"
         exit 1
     fi
 
@@ -489,7 +489,7 @@ ui_success() {
 }
 
 ui_error() {
-    local msg="$*"$'\nSupport: https://community.aurotrone.ai/'
+    local msg="$*"$'\nSupport: https://community.max.ai/'
     if [[ -n "$GUM" ]]; then
         "$GUM" log --level error "$msg"
     else
@@ -551,13 +551,13 @@ show_install_plan() {
     ui_section "Install plan"
     ui_kv "OS" "$OS"
     ui_kv "Install method" "$INSTALL_METHOD"
-    ui_kv "Requested version" "$AUROTRONE_VERSION"
+    ui_kv "Requested version" "$MAX_VERSION"
     if [[ "$USE_BETA" == "1" ]]; then
         ui_kv "Beta channel" "enabled"
     fi
     if [[ "$INSTALL_METHOD" == "git" ]]; then
         ui_kv "Git directory" "$GIT_DIR"
-        ui_info "Git installs compile Aurotrone locally. For a prebuilt installation on a small host, use --install-method npm."
+        ui_info "Git installs compile Max locally. For a prebuilt installation on a small host, use --install-method npm."
         ui_kv "Git update" "$GIT_UPDATE"
     fi
     if [[ -n "$detected_checkout" ]]; then
@@ -572,15 +572,15 @@ show_install_plan() {
 }
 
 show_footer_links() {
-    local faq_url="https://docs.aurotrone.ai/help/faq"
+    local faq_url="https://docs.max.ai/help/faq"
     if [[ -n "$GUM" ]]; then
         local content
-        content="$(printf '%s\n%s\n%s' "Need help?" "FAQ: ${faq_url}" "Support: https://community.aurotrone.ai/")"
+        content="$(printf '%s\n%s\n%s' "Need help?" "FAQ: ${faq_url}" "Support: https://community.max.ai/")"
         ui_panel "$content"
     else
         echo ""
         echo -e "FAQ: ${INFO}${faq_url}${NC}"
-        echo "Support: https://community.aurotrone.ai/"
+        echo "Support: https://community.max.ai/"
     fi
 }
 
@@ -698,73 +698,73 @@ run_required_step() {
     exit 1
 }
 
-begin_aurotrone_bin_backup() {
+begin_max_bin_backup() {
     local target="$1" candidate="$2" discard="${3:-0}" backup=""
-    [[ -z "$AUROTRONE_BIN_BACKUP_PATH" ]] || return 0
+    [[ -z "$MAX_BIN_BACKUP_PATH" ]] || return 0
     [[ -e "$target" || -L "$target" ]] || return 0
-    backup="$(mktemp "${target}.aurotrone-backup.XXXXXX")" || return 1
+    backup="$(mktemp "${target}.max-backup.XXXXXX")" || return 1
     rm -f "$backup" || return 1
-    AUROTRONE_BIN_BACKUP_TARGET="$target"
-    AUROTRONE_BIN_BACKUP_PATH="$backup"
-    AUROTRONE_BIN_BACKUP_CANDIDATE="$candidate"
-    AUROTRONE_BIN_BACKUP_DISCARD="$discard"
+    MAX_BIN_BACKUP_TARGET="$target"
+    MAX_BIN_BACKUP_PATH="$backup"
+    MAX_BIN_BACKUP_CANDIDATE="$candidate"
+    MAX_BIN_BACKUP_DISCARD="$discard"
     if ! mv "$target" "$backup"; then
-        AUROTRONE_BIN_BACKUP_TARGET=""
-        AUROTRONE_BIN_BACKUP_PATH=""
-        AUROTRONE_BIN_BACKUP_CANDIDATE=""
-        AUROTRONE_BIN_BACKUP_DISCARD=0
+        MAX_BIN_BACKUP_TARGET=""
+        MAX_BIN_BACKUP_PATH=""
+        MAX_BIN_BACKUP_CANDIDATE=""
+        MAX_BIN_BACKUP_DISCARD=0
         return 1
     fi
 }
 
-is_npm_aurotrone_shim() {
+is_npm_max_shim() {
     local target="$1" launcher="$2" staged_launcher="${3:-}"
     if [[ -L "$target" ]]; then
         local link_target=""
         link_target="$(readlink "$target" 2>/dev/null || true)"
         [[ "$link_target" == "$launcher" ]] && return 0
         if [[ -z "$staged_launcher" ]]; then
-            [[ "$link_target" == *"/node_modules/aurotrone/aurotrone.mjs" ]]
+            [[ "$link_target" == *"/node_modules/max/Max.mjs" ]]
             return
         fi
         [[ "$link_target" == /* ]] || link_target="${target%/*}/$link_target"
-        [[ "$link_target" == */aurotrone/aurotrone.mjs &&
-            "${link_target%/aurotrone/aurotrone.mjs}" -ef "${launcher%/aurotrone/aurotrone.mjs}" ]]
+        [[ "$link_target" == */max/Max.mjs &&
+            "${link_target%/max/Max.mjs}" -ef "${launcher%/max/Max.mjs}" ]]
         return
     fi
 
-    [[ -z "$staged_launcher" && -f "$target" ]] && grep -Fq "/node_modules/aurotrone/aurotrone.mjs" "$target"
+    [[ -z "$staged_launcher" && -f "$target" ]] && grep -Fq "/node_modules/max/Max.mjs" "$target"
 }
 
-restore_aurotrone_bin_backup() {
-    local target="$AUROTRONE_BIN_BACKUP_TARGET" backup="$AUROTRONE_BIN_BACKUP_PATH"
+restore_max_bin_backup() {
+    local target="$MAX_BIN_BACKUP_TARGET" backup="$MAX_BIN_BACKUP_PATH"
     [[ -n "$backup" && ( -e "$backup" || -L "$backup" ) ]] || return 0
     if [[ -e "$target" || -L "$target" ]]; then
-        is_npm_aurotrone_shim "$target" "$AUROTRONE_BIN_BACKUP_CANDIDATE" || return 1
+        is_npm_max_shim "$target" "$MAX_BIN_BACKUP_CANDIDATE" || return 1
         rm -f "$target" || return 1
     fi
     mv "$backup" "$target" || return 1
-    AUROTRONE_BIN_BACKUP_TARGET=""
-    AUROTRONE_BIN_BACKUP_PATH=""
-    AUROTRONE_BIN_BACKUP_CANDIDATE=""
-    AUROTRONE_BIN_BACKUP_DISCARD=0
+    MAX_BIN_BACKUP_TARGET=""
+    MAX_BIN_BACKUP_PATH=""
+    MAX_BIN_BACKUP_CANDIDATE=""
+    MAX_BIN_BACKUP_DISCARD=0
 }
 
-commit_aurotrone_bin_backup() {
-    local backup="$AUROTRONE_BIN_BACKUP_PATH"
+commit_max_bin_backup() {
+    local backup="$MAX_BIN_BACKUP_PATH"
     [[ -n "$backup" ]] || return 0
-    if [[ "$AUROTRONE_BIN_BACKUP_DISCARD" == "1" ]]; then
+    if [[ "$MAX_BIN_BACKUP_DISCARD" == "1" ]]; then
         rm -f "$backup" || return 1
     else
-        ui_info "Preserved previous aurotrone command at ${backup}"
+        ui_info "Preserved previous max command at ${backup}"
     fi
-    AUROTRONE_BIN_BACKUP_TARGET=""
-    AUROTRONE_BIN_BACKUP_PATH=""
-    AUROTRONE_BIN_BACKUP_CANDIDATE=""
-    AUROTRONE_BIN_BACKUP_DISCARD=0
+    MAX_BIN_BACKUP_TARGET=""
+    MAX_BIN_BACKUP_PATH=""
+    MAX_BIN_BACKUP_CANDIDATE=""
+    MAX_BIN_BACKUP_DISCARD=0
 }
 
-extract_aurotrone_conflict_path() {
+extract_max_conflict_path() {
     local log="$1"
     local path=""
     path="$(sed -n 's/.*File exists: //p' "$log" | head -n1)"
@@ -778,16 +778,16 @@ extract_aurotrone_conflict_path() {
     return 1
 }
 
-cleanup_aurotrone_bin_conflict() {
+cleanup_max_bin_conflict() {
     local bin_path="$1"
     if [[ -z "$bin_path" || ( ! -e "$bin_path" && ! -L "$bin_path" ) ]]; then
         return 1
     fi
     local npm_bin=""
     npm_bin="$(npm_global_bin_dir 2>/dev/null || true)"
-    if [[ -n "$npm_bin" && "$bin_path" != "$npm_bin/aurotrone" ]]; then
+    if [[ -n "$npm_bin" && "$bin_path" != "$npm_bin/max" ]]; then
         case "$bin_path" in
-            "/opt/homebrew/bin/aurotrone"|"/usr/local/bin/aurotrone")
+            "/opt/homebrew/bin/max"|"/usr/local/bin/max")
                 ;;
             *)
                 return 1
@@ -797,15 +797,15 @@ cleanup_aurotrone_bin_conflict() {
     local npm_root=""
     npm_root="$(npm root -g 2>/dev/null || true)"
     [[ -n "$npm_root" ]] || return 1
-    begin_aurotrone_bin_backup "$bin_path" "${npm_root%/}/aurotrone/aurotrone.mjs" 0 || return 1
-    ui_info "Moved existing aurotrone command aside for npm retry"
+    begin_max_bin_backup "$bin_path" "${npm_root%/}/max/Max.mjs" 0 || return 1
+    ui_info "Moved existing max command aside for npm retry"
 }
 
 cleanup_npm_stale_rename_dirs() {
     local npm_root="" stale="" found=0
     npm_root="$(npm root -g 2>/dev/null || true)"
     [[ -n "$npm_root" && "$npm_root" == *node_modules* ]] || return 1
-    for stale in "$npm_root"/.aurotrone-*; do
+    for stale in "$npm_root"/.max-*; do
         [[ -d "$stale" && ! -L "$stale" ]] || continue
         found=1
         rm -rf "$stale" || return 1
@@ -965,8 +965,8 @@ verify_npm_lifecycle_completed() {
     shift
     npm_root="$("$npm_cmd" root -g "$@" 2>/dev/null | awk 'NF { value = $0 } END { print value }')" || true
     [[ -n "$npm_root" ]] || { echo "Unable to resolve npm global root after install." >&2; return 1; }
-    [[ ! -e "${npm_root%/}/aurotrone/.aurotrone-lifecycle-pending" && ! -e "${npm_root%/}/aurotrone/dist/aurotrone-install-guard" ]] || {
-      echo "Aurotrone lifecycle scripts did not complete; refusing installer success." >&2
+    [[ ! -e "${npm_root%/}/max/.max-lifecycle-pending" && ! -e "${npm_root%/}/max/dist/max-install-guard" ]] || {
+      echo "Max lifecycle scripts did not complete; refusing installer success." >&2
       return 1
     }
 }
@@ -1000,9 +1000,9 @@ run_npm_global_install() {
         local log_quoted=""
         printf -v cmd_quoted '%q ' "${cmd[@]}"
         printf -v log_quoted '%q' "$log"
-        run_with_spinner "Installing Aurotrone package" bash -c "${cmd_quoted}</dev/null >${log_quoted} 2>&1" || install_status=$?
+        run_with_spinner "Installing Max package" bash -c "${cmd_quoted}</dev/null >${log_quoted} 2>&1" || install_status=$?
     else
-        ui_info "Installing Aurotrone package"
+        ui_info "Installing Max package"
         "${cmd[@]}" < /dev/null >"$log" 2>&1 || install_status=$?
     fi
     (( install_status == 0 )) || return "$install_status"
@@ -1022,7 +1022,7 @@ function run(paths) {
 
 
 
-    previous="$(mktemp -d "${live%/*}/.aurotrone.previous.XXXXXXXX")" || return 1
+    previous="$(mktemp -d "${live%/*}/.max.previous.XXXXXXXX")" || return 1
     if ! /usr/bin/osascript -l JavaScript -e '
 function run(paths) {
     const [candidate, live, previous, parent] = paths;
@@ -1039,9 +1039,9 @@ function run(paths) {
         moveIfAbsent(previous, live);
         throw Error("Could not publish the staged package");
     }
-}' "$candidate" "$live" "$previous/aurotrone" "${live%/*}"; then
-        if [[ -e "$previous/aurotrone" || -L "$previous/aurotrone" ]]; then
-            ui_error "Could not restore the previous Aurotrone package. It is at $previous/aurotrone"
+}' "$candidate" "$live" "$previous/max" "${live%/*}"; then
+        if [[ -e "$previous/max" || -L "$previous/max" ]]; then
+            ui_error "Could not restore the previous Max package. It is at $previous/max"
             exit 1
         fi
         rmdir "$previous"
@@ -1056,7 +1056,7 @@ run_verified_npm_global_install() {
     if [[ "${OS:-}" == macos ]]; then
         npm_root="$("$npm_cmd" root -g)" || return 1
         [[ "$npm_root" == /* ]] || return 1
-        live="${npm_root%/}/aurotrone"
+        live="${npm_root%/}/max"
     fi
     if [[ -z "$live" || ! -d "$live" ]]; then
         run_npm_global_install "$1" "$2" && verify_npm_lifecycle_completed "$npm_cmd"
@@ -1064,16 +1064,16 @@ run_verified_npm_global_install() {
     fi
 
     if [[ -z "${gateway_status_before:-}" ]]; then
-        capture_gateway_status_before_install "$live" "$live/aurotrone.mjs"
+        capture_gateway_status_before_install "$live" "$live/max.mjs"
     fi
 
 
 
-    stage="$(mktemp -d "${npm_root%/}/.aurotrone.install.XXXXXXXX")" || return 1
+    stage="$(mktemp -d "${npm_root%/}/.max.install.XXXXXXXX")" || return 1
     TMPFILES+=("$stage")
 
 
-    local probe_prefix=/aurotrone-npm-config-probe other_config owner_prefix
+    local probe_prefix=/max-npm-config-probe other_config owner_prefix
     globalconfig="$("$npm_cmd" config get globalconfig --global --prefix "$probe_prefix")" || return 1
     if [[ "$globalconfig" == "$probe_prefix/etc/npmrc" ]]; then
         other_config="$("$npm_cmd" config get globalconfig --global --prefix "$probe_prefix/other")" || return 1
@@ -1086,7 +1086,7 @@ run_verified_npm_global_install() {
     local -a destination=(--prefix "$stage" --globalconfig "$globalconfig")
     run_npm_global_install "$1" "$2" "${destination[@]}" || return 1
     verify_npm_lifecycle_completed "$npm_cmd" "${destination[@]}" || return 1
-    candidate="$stage/lib/node_modules/aurotrone"
+    candidate="$stage/lib/node_modules/max"
     if [[ -L "$candidate" ]]; then
 
         node -e 'const fs=require("node:fs"), path=require("node:path"), link=process.argv[1];
@@ -1099,7 +1099,7 @@ fs.unlinkSync(link); fs.symlinkSync(target, link);' "$candidate" || return 1
 
     node -e 'require("node:fs").symlinkSync(process.execPath, process.argv[1])' "$stage/node" || return 1
     env -i HOME="$stage/cli-home" TMPDIR="$stage/cli-home" PATH="$stage:$PATH" \
-        AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH=1 "$candidate/aurotrone.mjs" --help >/dev/null || return 1
+        MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH=1 "$candidate/max.mjs" --help >/dev/null || return 1
     local release=""
     if [[ -s "$gateway_status_before" ]]; then
         release="$(node -e '
@@ -1125,7 +1125,7 @@ if (service?.loaded && service.targetRole !== "diagnostic-only" && service.runti
   }
 }' "$gateway_status_before" "$live" "$candidate")" || return 1
     fi
-    ensure_aurotrone_bin_link "$candidate/aurotrone.mjs" || return 1
+    ensure_max_bin_link "$candidate/max.mjs" || return 1
     publish_macos_npm_package "$candidate" "$live" || return 1
     if [[ -n "$release" ]]; then
         NPM_GATEWAY_RELEASE="$release"
@@ -1212,7 +1212,7 @@ print_npm_failure_diagnostics() {
     fi
 }
 
-install_aurotrone_npm() {
+install_max_npm() {
     local spec="$1"
     local log
     mktempfile log
@@ -1222,7 +1222,7 @@ install_aurotrone_npm() {
             attempted_build_tool_fix=true
             ui_info "Retrying npm install after build tools setup"
             if run_verified_npm_global_install "$spec" "$log"; then
-                ui_success "Aurotrone npm package installed"
+                ui_success "Max npm package installed"
                 return 0
             fi
         fi
@@ -1238,26 +1238,26 @@ install_aurotrone_npm() {
             tail -n 80 "$log" >&2 || true
         fi
 
-        if grep -q "ENOTEMPTY: directory not empty, rename .*aurotrone" "$log"; then
+        if grep -q "ENOTEMPTY: directory not empty, rename .*max" "$log"; then
             ui_warn "npm left stale directory; cleaning and retrying"
             cleanup_npm_stale_rename_dirs || return 1
             if run_verified_npm_global_install "$spec" "$log"; then
-                ui_success "Aurotrone npm package installed"
+                ui_success "Max npm package installed"
                 return 0
             fi
             return 1
         fi
         if grep -q "EEXIST" "$log"; then
             local conflict=""
-            conflict="$(extract_aurotrone_conflict_path "$log" || true)"
-            if [[ -n "$conflict" ]] && cleanup_aurotrone_bin_conflict "$conflict"; then
+            conflict="$(extract_max_conflict_path "$log" || true)"
+            if [[ -n "$conflict" ]] && cleanup_max_bin_conflict "$conflict"; then
                 if run_verified_npm_global_install "$spec" "$log"; then
-                    ui_success "Aurotrone npm package installed"
+                    ui_success "Max npm package installed"
                     return 0
                 fi
                 return 1
             fi
-            ui_error "npm failed because an aurotrone binary already exists"
+            ui_error "npm failed because an max binary already exists"
             if [[ -n "$conflict" ]]; then
                 ui_info "Remove or move ${conflict}, then retry"
             fi
@@ -1265,7 +1265,7 @@ install_aurotrone_npm() {
         fi
         return 1
     fi
-    ui_success "Aurotrone npm package installed"
+    ui_success "Max npm package installed"
     return 0
 }
 
@@ -1368,9 +1368,9 @@ pick_tagline() {
         echo "$DEFAULT_TAGLINE"
         return
     fi
-    if [[ -n "${AUROTRONE_TAGLINE_INDEX:-}" ]]; then
-        if [[ "${AUROTRONE_TAGLINE_INDEX}" =~ ^[0-9]+$ ]]; then
-            local idx=$((AUROTRONE_TAGLINE_INDEX % count))
+    if [[ -n "${MAX_TAGLINE_INDEX:-}" ]]; then
+        if [[ "${MAX_TAGLINE_INDEX}" =~ ^[0-9]+$ ]]; then
+            local idx=$((MAX_TAGLINE_INDEX % count))
             echo "${TAGLINES[$idx]}"
             return
         fi
@@ -1381,44 +1381,44 @@ pick_tagline() {
 
 TAGLINE=$(pick_tagline)
 
-NO_ONBOARD=${AUROTRONE_NO_ONBOARD:-0}
-NO_PROMPT=${AUROTRONE_NO_PROMPT:-0}
-DRY_RUN=${AUROTRONE_DRY_RUN:-0}
-INSTALL_METHOD=${AUROTRONE_INSTALL_METHOD:-}
-INSTALL_RUNTIME=${AUROTRONE_RUNTIME:-node}
-BUN_PATH=${AUROTRONE_BUN_PATH:-}
-AUROTRONE_VERSION=${AUROTRONE_VERSION:-latest}
-USE_BETA=${AUROTRONE_BETA:-0}
-GIT_DIR=${AUROTRONE_GIT_DIR:-"$(resolve_aurotrone_effective_home)/aurotrone"}
-GIT_DIR_EXPLICIT=${AUROTRONE_GIT_DIR:+1}
-GIT_UPDATE=${AUROTRONE_GIT_UPDATE:-1}
-NPM_LOGLEVEL="${AUROTRONE_NPM_LOGLEVEL:-error}"
-VERBOSE="${AUROTRONE_VERBOSE:-0}"
-VERIFY_INSTALL="${AUROTRONE_VERIFY_INSTALL:-0}"
-AUROTRONE_BIN=""
+NO_ONBOARD=${MAX_NO_ONBOARD:-0}
+NO_PROMPT=${MAX_NO_PROMPT:-0}
+DRY_RUN=${MAX_DRY_RUN:-0}
+INSTALL_METHOD=${MAX_INSTALL_METHOD:-}
+INSTALL_RUNTIME=${MAX_RUNTIME:-node}
+BUN_PATH=${MAX_BUN_PATH:-}
+MAX_VERSION=${MAX_VERSION:-latest}
+USE_BETA=${MAX_BETA:-0}
+GIT_DIR=${MAX_GIT_DIR:-"$(resolve_max_effective_home)/max"}
+GIT_DIR_EXPLICIT=${MAX_GIT_DIR:+1}
+GIT_UPDATE=${MAX_GIT_UPDATE:-1}
+NPM_LOGLEVEL="${MAX_NPM_LOGLEVEL:-error}"
+VERBOSE="${MAX_VERBOSE:-0}"
+VERIFY_INSTALL="${MAX_VERIFY_INSTALL:-0}"
+MAX_BIN=""
 PNPM_CMD=()
 GIT_REF_KIND=""
 HELP=0
 
 print_usage() {
     cat <<EOF
-Aurotrone installer (macOS + Linux)
+Max installer (macOS + Linux)
 
-Support: https://community.aurotrone.ai/
-FAQ: https://docs.aurotrone.ai/help/faq
+Support: https://community.max.ai/
+FAQ: https://docs.max.ai/help/faq
 
 Usage:
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- [options]
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- [options]
 
 Options:
   --install-method, --method npm|git   Install via npm (default) or from a git checkout
   --npm                               Shortcut for --install-method npm
   --git, --github                     Shortcut for --install-method git
   --version <version|dist-tag|spec>    npm install target (default: latest)
-  --runtime node|bun                  Runtime (default: node); Bun uses the Aurotrone fork
-  --bun-path <absolute path>          Use an existing Aurotrone Bun fork executable
+  --runtime node|bun                  Runtime (default: node); Bun uses the Max fork
+  --bun-path <absolute path>          Use an existing Max Bun fork executable
   --beta                               Use beta if available, else latest
-  --git-dir, --dir <path>             Checkout directory (default: ~/aurotrone)
+  --git-dir, --dir <path>             Checkout directory (default: ~/max)
   --no-git-update                     Skip rebasing local main (Git fetches can still occur)
   --no-onboard                          Skip onboarding (non-interactive)
   --no-prompt                           Disable prompts (required in CI/automation)
@@ -1428,25 +1428,25 @@ Options:
   --help, -h                            Show this help
 
 Environment variables:
-  AUROTRONE_INSTALL_METHOD=git|npm
-  AUROTRONE_RUNTIME=node|bun
-  AUROTRONE_BUN_PATH=/absolute/path/to/bun
-  AUROTRONE_VERSION=latest|next|<semver>|<spec>
-  AUROTRONE_BETA=0|1
-  AUROTRONE_GIT_DIR=...
-  AUROTRONE_GIT_UPDATE=0|1
-  AUROTRONE_NO_PROMPT=1
-  AUROTRONE_VERIFY_INSTALL=1
-  AUROTRONE_DRY_RUN=1
-  AUROTRONE_NO_ONBOARD=1
-  AUROTRONE_VERBOSE=1
-  AUROTRONE_NPM_LOGLEVEL=error|warn|notice  Default: error (hide npm deprecation noise)
+  MAX_INSTALL_METHOD=git|npm
+  MAX_RUNTIME=node|bun
+  MAX_BUN_PATH=/absolute/path/to/bun
+  MAX_VERSION=latest|next|<semver>|<spec>
+  MAX_BETA=0|1
+  MAX_GIT_DIR=...
+  MAX_GIT_UPDATE=0|1
+  MAX_NO_PROMPT=1
+  MAX_VERIFY_INSTALL=1
+  MAX_DRY_RUN=1
+  MAX_NO_ONBOARD=1
+  MAX_VERBOSE=1
+  MAX_NPM_LOGLEVEL=error|warn|notice  Default: error (hide npm deprecation noise)
 Examples:
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard --verify
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
-  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --no-onboard
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --no-onboard
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --no-onboard --verify
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git --version main
+  curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git --no-onboard
 EOF
 }
 
@@ -1488,7 +1488,7 @@ parse_args() {
                 fi
                 case "$1" in
                     --install-method|--method) INSTALL_METHOD="$2" ;;
-                    --version) AUROTRONE_VERSION="$2" ;;
+                    --version) MAX_VERSION="$2" ;;
                     --runtime) INSTALL_RUNTIME="$2" ;;
                     --bun-path) BUN_PATH="$2" ;;
                     --git-dir|--dir)
@@ -1562,7 +1562,7 @@ choose_install_method_interactive() {
 
     if [[ -n "$GUM" ]] && gum_is_tty; then
         local header selection
-        header="Detected Aurotrone checkout in: ${detected_checkout}
+        header="Detected Max checkout in: ${detected_checkout}
 Choose install method"
         selection="$("$GUM" choose \
             --header "$header" \
@@ -1585,7 +1585,7 @@ Choose install method"
 
     local choice=""
     choice="$(prompt_choice "$(cat <<EOF
-${WARN}→${NC} Detected a Aurotrone source checkout in: ${INFO}${detected_checkout}${NC}
+${WARN}→${NC} Detected a Max source checkout in: ${INFO}${detected_checkout}${NC}
 Choose install method:
   1) Update this checkout (git) and use it
   2) Install global via npm (migrate away from git)
@@ -1607,7 +1607,7 @@ EOF
     return 1
 }
 
-detect_aurotrone_checkout() {
+detect_max_checkout() {
     local dir="$1"
     if [[ ! -f "$dir/package.json" ]]; then
         return 1
@@ -1615,7 +1615,7 @@ detect_aurotrone_checkout() {
     if [[ ! -f "$dir/pnpm-workspace.yaml" ]]; then
         return 1
     fi
-    if ! grep -q '"name"[[:space:]]*:[[:space:]]*"aurotrone"' "$dir/package.json" 2>/dev/null; then
+    if ! grep -q '"name"[[:space:]]*:[[:space:]]*"max"' "$dir/package.json" 2>/dev/null; then
         return 1
     fi
     echo "$dir"
@@ -1643,7 +1643,7 @@ print_homebrew_admin_fix() {
     echo "  2) Ask an Administrator to grant admin rights, then sign out/in:"
     echo "     sudo dseditgroup -o edit -a ${current_user} -t user admin"
     echo "Then retry:"
-    echo "  curl -fsSL https://aurotrone.ai/install.sh | bash"
+    echo "  curl -fsSL https://max.ai/install.sh | bash"
 }
 
 install_homebrew() {
@@ -1784,17 +1784,17 @@ resolve_node_package_engine() {
         fi
 
         if [[ "$USE_BETA" == 1 ]]; then
-            AUROTRONE_VERSION="$(bounded_probe_output 'beta tag' resolve_beta_version || true)"
-            if [[ -n "$AUROTRONE_VERSION" ]]; then
-                ui_info "Beta tag detected (${AUROTRONE_VERSION})"
+            MAX_VERSION="$(bounded_probe_output 'beta tag' resolve_beta_version || true)"
+            if [[ -n "$MAX_VERSION" ]]; then
+                ui_info "Beta tag detected (${MAX_VERSION})"
             else
-                AUROTRONE_VERSION=latest
+                MAX_VERSION=latest
                 ui_warn "Could not resolve beta tag; using latest"
             fi
             USE_BETA=0
         fi
-        if can_resolve_registry_package_version "$AUROTRONE_VERSION"; then
-            if ! engine="$(bounded_probe_output 'package Node requirement' installer_npm_view "aurotrone@${AUROTRONE_VERSION}" engines.node --fetch-timeout=5000 --fetch-retries=0)"; then
+        if can_resolve_registry_package_version "$MAX_VERSION"; then
+            if ! engine="$(bounded_probe_output 'package Node requirement' installer_npm_view "max@${MAX_VERSION}" engines.node --fetch-timeout=5000 --fetch-retries=0)"; then
                 engine=""
             fi
         fi
@@ -1882,7 +1882,7 @@ persist_shell_path_prepend() {
 
     local zsh_rc_dir="${ZDOTDIR:-$HOME}"
     local targets=()
-    local fish_rc="$HOME/.config/fish/conf.d/aurotrone.fish"
+    local fish_rc="$HOME/.config/fish/conf.d/max.fish"
     case "$shell_name" in
         bash)
             targets+=("bash:$HOME/.bashrc" "bash:$bash_login_rc")
@@ -2031,7 +2031,7 @@ persist_path_line_to_profile() {
     if [[ "$current_line" == "$path_line" ]]; then
         return 0
     fi
-    tmp_rc="$(mktemp "${rc}.aurotrone-tmp.XXXXXX")"
+    tmp_rc="$(mktemp "${rc}.max-tmp.XXXXXX")"
     TMPFILES+=("$tmp_rc")
     if [[ -f "$rc" ]]; then
         if ! cp -p "$rc" "$tmp_rc"; then
@@ -2145,7 +2145,7 @@ ensure_macos_default_node_active() {
     fi
 
 
-    ui_error "Homebrew ${NODE_BREW_FORMULA} $(node -v 2>/dev/null || echo "missing") does not meet Aurotrone's Node.js requirement (${NODE_PACKAGE_ENGINE})"
+    ui_error "Homebrew ${NODE_BREW_FORMULA} $(node -v 2>/dev/null || echo "missing") does not meet Max's Node.js requirement (${NODE_PACKAGE_ENGINE})"
     echo "Run 'brew update && brew upgrade ${NODE_BREW_FORMULA}', then rerun the installer."
     return 1
 }
@@ -2349,25 +2349,25 @@ install_node_with_apk() {
 
 install_node_with_user_prefix() {
     local cli_installer prefix node_bin_dir
-    prefix="${HOME}/.aurotrone"
+    prefix="${HOME}/.max"
     node_bin_dir="${prefix}/tools/node/bin"
     mktempfile cli_installer
 
     ui_info "Using a user-space Node.js runtime because the system Node.js links unsafe SQLite"
     run_required_step "Downloading user-space Node.js installer" \
-        download_validated_script "https://aurotrone.ai/install-cli.sh" "$cli_installer"
+        download_validated_script "https://max.ai/install-cli.sh" "$cli_installer"
 
     # shellcheck disable=SC2016
     run_required_step "Installing user-space Node.js" \
-        env AUROTRONE_INSTALL_CLI_SH_NO_RUN=1 AUROTRONE_PREFIX="$prefix" \
+        env MAX_INSTALL_CLI_SH_NO_RUN=1 MAX_PREFIX="$prefix" \
         bash -c '
             set -euo pipefail
             source "$1"
             install_node "$(os_detect)" "$(arch_detect)"
-        ' aurotrone-install-node "$cli_installer"
+        ' max-install-node "$cli_installer"
 
     prepend_path_dir "$node_bin_dir"
-    persist_shell_path_prepend "$node_bin_dir" "\$HOME/.aurotrone/tools/node/bin" || true
+    persist_shell_path_prepend "$node_bin_dir" "\$HOME/.max/tools/node/bin" || true
     finish_linux_node_install
 }
 
@@ -2559,7 +2559,7 @@ fix_npm_permissions() {
     ui_info "Configuring npm for user-local installs"
     mkdir -p "$HOME/.npm-global" || return 1
     npm config set prefix "$HOME/.npm-global" --location=user --no-update-notifier < /dev/null || return 1
-    ui_warn "Avoid sudo npm i -g for future Aurotrone updates; use npm i -g aurotrone@latest so npm keeps using this user prefix instead of a different global prefix."
+    ui_warn "Avoid sudo npm i -g for future Max updates; use npm i -g max@latest so npm keeps using this user prefix instead of a different global prefix."
 
     persist_shell_path_prepend "$HOME/.npm-global/bin" "\$HOME/.npm-global/bin" || true
 
@@ -2567,10 +2567,10 @@ fix_npm_permissions() {
     ui_success "npm configured for user installs"
 }
 
-ensure_aurotrone_bin_link() {
+ensure_max_bin_link() {
     local npm_root="" staged_launcher="${1:-}"
     npm_root="$(npm root -g 2>/dev/null || true)"
-    local launcher="${npm_root}/aurotrone/aurotrone.mjs"
+    local launcher="${npm_root}/max/Max.mjs"
     local check_launcher="${staged_launcher:-$launcher}"
     if [[ -z "$npm_root" || ! -x "$check_launcher" ]] || ! "$check_launcher" --version >/dev/null 2>&1; then
         return 1
@@ -2581,27 +2581,27 @@ ensure_aurotrone_bin_link() {
         return 1
     fi
     mkdir -p "$npm_bin" || return 1
-    local target="${npm_bin}/aurotrone" temp=""
+    local target="${npm_bin}/max" temp=""
     if [[ ! -L "$target" || "$(readlink "$target")" != "$launcher" ]]; then
-        if [[ -e "$target" || -L "$target" ]] && ! is_npm_aurotrone_shim "$target" "$launcher" "$staged_launcher"; then
-            [[ -n "$staged_launcher" ]] && cleanup_aurotrone_bin_conflict "$target" || return 1
+        if [[ -e "$target" || -L "$target" ]] && ! is_npm_max_shim "$target" "$launcher" "$staged_launcher"; then
+            [[ -n "$staged_launcher" ]] && cleanup_max_bin_conflict "$target" || return 1
             [[ ! -e "$target" && ! -L "$target" ]] || return 1
         fi
-        temp="$(mktemp "${npm_bin}/.aurotrone-link.XXXXXX")" || return 1
+        temp="$(mktemp "${npm_bin}/.max-link.XXXXXX")" || return 1
         TMPFILES+=("$temp")
         rm -f "$temp" || return 1
         ln -s "$launcher" "$temp" || return 1
         mv -f "$temp" "$target" || return 1
-        ui_info "Published aurotrone bin link at ${target}"
+        ui_info "Published max bin link at ${target}"
     fi
 
     [[ -n "$staged_launcher" ]] || "$target" --version >/dev/null 2>&1
 }
 
 
-check_existing_aurotrone() {
-    if [[ -n "$(type -P aurotrone 2>/dev/null || true)" ]]; then
-        ui_info "Existing Aurotrone installation detected, upgrading"
+check_existing_max() {
+    if [[ -n "$(type -P max 2>/dev/null || true)" ]]; then
+        ui_info "Existing Max installation detected, upgrading"
         return 0
     fi
     return 1
@@ -2623,7 +2623,7 @@ ensure_pnpm() {
     [[ "$spec" == pnpm@* ]] || spec="pnpm@12.15.0"
     version="${spec#pnpm@}"
     version="${version%%+*}"
-    pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")" || return 1
+    pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/max-pnpm.XXXXXX")" || return 1
     TMPFILES+=("$pnpm_dir")
     corepack_cmd="$(command -v corepack || true)"
     if [[ -n "$corepack_cmd" ]]; then
@@ -2689,7 +2689,7 @@ canonicalize_dir() {
     (cd "$dir" 2>/dev/null && pwd -P) || return 1
 }
 
-aurotrone_package_version() {
+max_package_version() {
     local package_json="$1"
     if [[ ! -f "$package_json" ]]; then
         echo "unknown"
@@ -2713,7 +2713,7 @@ emit_npm_root_candidate() {
     fi
 }
 
-collect_aurotrone_npm_root_candidates() {
+collect_max_npm_root_candidates() {
     local root=""
     root="$(npm root -g 2>/dev/null || true)"
     emit_npm_root_candidate "$root"
@@ -2728,7 +2728,7 @@ collect_aurotrone_npm_root_candidates() {
     local extra_root=""
     local old_ifs="$IFS"
     IFS=":"
-    for extra_root in ${AUROTRONE_INSTALL_EXTRA_NPM_ROOTS:-}; do
+    for extra_root in ${MAX_INSTALL_EXTRA_NPM_ROOTS:-}; do
         emit_npm_root_candidate "$extra_root"
     done
     IFS="$old_ifs"
@@ -2761,12 +2761,12 @@ collect_aurotrone_npm_root_candidates() {
     done
 }
 
-find_aurotrone_global_installs() {
+find_max_global_installs() {
     local seen="|"
     local npm_root=""
     while IFS= read -r npm_root; do
         [[ -n "$npm_root" ]] || continue
-        local package_dir="${npm_root%/}/aurotrone"
+        local package_dir="${npm_root%/}/max"
         local package_json="${package_dir}/package.json"
         [[ -f "$package_json" ]] || continue
 
@@ -2779,35 +2779,35 @@ find_aurotrone_global_installs() {
         seen="${seen}${real_package_dir}|"
 
         local version=""
-        version="$(aurotrone_package_version "$package_json")"
+        version="$(max_package_version "$package_json")"
         printf '%s\t%s\t%s\n' "$version" "$real_package_dir" "$npm_root"
-    done < <(collect_aurotrone_npm_root_candidates)
+    done < <(collect_max_npm_root_candidates)
 }
 
-warn_duplicate_aurotrone_global_installs() {
+warn_duplicate_max_global_installs() {
     local installs=()
     local line=""
     while IFS= read -r line; do
         [[ -n "$line" ]] && installs+=("$line")
-    done < <(find_aurotrone_global_installs)
+    done < <(find_max_global_installs)
 
     if [[ "${#installs[@]}" -le 1 ]]; then
         return 0
     fi
 
-    ui_warn "Multiple Aurotrone global installs detected"
-    echo "  Different Node/npm environments can run different Aurotrone versions."
+    ui_warn "Multiple Max global installs detected"
+    echo "  Different Node/npm environments can run different Max versions."
 
-    local active_node active_npm active_aurotrone
+    local active_node active_npm active_max
     active_node="$(command -v node 2>/dev/null || true)"
     active_npm="$(command -v npm 2>/dev/null || true)"
-    active_aurotrone="${AUROTRONE_BIN:-}"
-    if [[ -z "$active_aurotrone" ]]; then
-        active_aurotrone="$(type -P aurotrone 2>/dev/null || true)"
+    active_max="${MAX_BIN:-}"
+    if [[ -z "$active_max" ]]; then
+        active_max="$(type -P max 2>/dev/null || true)"
     fi
     echo -e "  Active node: ${INFO}${active_node:-none}${NC}"
     echo -e "  Active npm: ${INFO}${active_npm:-none}${NC}"
-    echo -e "  Active aurotrone: ${INFO}${active_aurotrone:-none}${NC}"
+    echo -e "  Active max: ${INFO}${active_max:-none}${NC}"
     echo ""
     echo "  Found installs:"
 
@@ -2820,7 +2820,7 @@ warn_duplicate_aurotrone_global_installs() {
 
     echo ""
     echo "  Keep one install source, then remove stale installs with that environment's npm:"
-    echo "    npm uninstall -g aurotrone"
+    echo "    npm uninstall -g max"
 }
 
 refresh_shell_command_cache() {
@@ -2852,7 +2852,7 @@ warn_shell_path_missing_dir() {
     if [[ -n "${NVM_DIR:-}" && "$dir" == "$NVM_DIR"/versions/node/*/bin ]]; then
         local version="${dir%/bin}"
         version="${version##*/}"
-        ui_info "Aurotrone was installed under nvm Node.js ${version}"
+        ui_info "Max was installed under nvm Node.js ${version}"
         echo "  For this shell and future shells, run: nvm use ${version}"
         echo "  Shell profiles were not changed."
         return 0
@@ -2861,8 +2861,8 @@ warn_shell_path_missing_dir() {
 
 
     local dir_home_form="\$HOME${dir#"$HOME"}"
-    local managed_node_bin="$HOME/.aurotrone/tools/node/bin"
-    local managed_node_home_form="\$HOME/.aurotrone/tools/node/bin"
+    local managed_node_bin="$HOME/.max/tools/node/bin"
+    local managed_node_home_form="\$HOME/.max/tools/node/bin"
     if [[ ! -d "$managed_node_bin" || ! -d "$dir" ||
         "$(canonicalize_dir "$managed_node_bin" || true)" != "$(canonicalize_dir "$dir" || true)" ]]; then
         managed_node_bin=""
@@ -2901,7 +2901,7 @@ warn_shell_path_missing_dir() {
 
     local zsh_rc_dir="${ZDOTDIR:-$HOME}"
     local rc
-    for rc in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$zsh_rc_dir/.zshrc" "$zsh_rc_dir/.zprofile" "$HOME/.config/fish/conf.d/aurotrone.fish"; do
+    for rc in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$zsh_rc_dir/.zshrc" "$zsh_rc_dir/.zprofile" "$HOME/.config/fish/conf.d/max.fish"; do
         if [[ -f "$rc" ]] && {
             grep -Fq "$dir" "$rc" || grep -Fq "$dir_home_form" "$rc" ||
                 { [[ -n "$managed_node_bin" ]] && { grep -Fq "$managed_node_bin" "$rc" || grep -Fq "$managed_node_home_form" "$rc"; }; }
@@ -2912,17 +2912,17 @@ warn_shell_path_missing_dir() {
     done
 }
 
-aurotrone_command_for_user() {
+max_command_for_user() {
     local auro="${1:-}"
     if [[ -z "$auro" ]]; then
-        echo "aurotrone"
+        echo "max"
         return 0
     fi
 
     local original_auro=""
-    original_auro="$(PATH="$ORIGINAL_PATH" type -P aurotrone 2>/dev/null || true)"
+    original_auro="$(PATH="$ORIGINAL_PATH" type -P max 2>/dev/null || true)"
     if [[ "$original_auro" == "$auro" ]]; then
-        echo "aurotrone"
+        echo "max"
         return 0
     fi
 
@@ -2948,7 +2948,7 @@ maybe_nodenv_rehash() {
 bounded_probe_output() {
     local label="$1"
     shift
-    local timeout_seconds="${AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS:-5}"
+    local timeout_seconds="${MAX_INSTALL_PROBE_TIMEOUT_SECONDS:-5}"
     local output_file timeout_file pid watchdog status=0
     output_file="$(mktemp)"
     timeout_file="$(mktemp)"
@@ -2992,13 +2992,13 @@ bounded_probe_output() {
     return "$status"
 }
 
-warn_aurotrone_not_found() {
-    ui_warn "Installed, but aurotrone is not discoverable on PATH in this shell"
+warn_max_not_found() {
+    ui_warn "Installed, but max is not discoverable on PATH in this shell"
     echo "  Try: hash -r (bash) or rehash (zsh), then retry."
     local t=""
-    t="$(type -t aurotrone 2>/dev/null || true)"
+    t="$(type -t max 2>/dev/null || true)"
     if [[ "$t" == "alias" || "$t" == "function" ]]; then
-        ui_warn "Found a shell ${t} named aurotrone; it may shadow the real binary"
+        ui_warn "Found a shell ${t} named max; it may shadow the real binary"
     fi
     if command -v nodenv &> /dev/null; then
         echo -e "Using nodenv? Run: ${INFO}nodenv rehash${NC}"
@@ -3017,10 +3017,10 @@ warn_aurotrone_not_found() {
     fi
 }
 
-resolve_aurotrone_bin() {
+resolve_max_bin() {
     refresh_shell_command_cache
     local resolved=""
-    resolved="$(type -P aurotrone 2>/dev/null || true)"
+    resolved="$(type -P max 2>/dev/null || true)"
     if [[ -n "$resolved" && -x "$resolved" ]]; then
         echo "$resolved"
         return 0
@@ -3028,7 +3028,7 @@ resolve_aurotrone_bin() {
 
     ensure_npm_global_bin_on_path
     refresh_shell_command_cache
-    resolved="$(type -P aurotrone 2>/dev/null || true)"
+    resolved="$(type -P max 2>/dev/null || true)"
     if [[ -n "$resolved" && -x "$resolved" ]]; then
         echo "$resolved"
         return 0
@@ -3036,21 +3036,21 @@ resolve_aurotrone_bin() {
 
     local npm_bin=""
     npm_bin="$(npm_global_bin_dir || true)"
-    if [[ -n "$npm_bin" && -x "${npm_bin}/aurotrone" ]]; then
-        echo "${npm_bin}/aurotrone"
+    if [[ -n "$npm_bin" && -x "${npm_bin}/max" ]]; then
+        echo "${npm_bin}/max"
         return 0
     fi
 
     maybe_nodenv_rehash
     refresh_shell_command_cache
-    resolved="$(type -P aurotrone 2>/dev/null || true)"
+    resolved="$(type -P max 2>/dev/null || true)"
     if [[ -n "$resolved" && -x "$resolved" ]]; then
         echo "$resolved"
         return 0
     fi
 
-    if [[ -n "$npm_bin" && -x "${npm_bin}/aurotrone" ]]; then
-        echo "${npm_bin}/aurotrone"
+    if [[ -n "$npm_bin" && -x "${npm_bin}/max" ]]; then
+        echo "${npm_bin}/max"
         return 0
     fi
 
@@ -3058,15 +3058,15 @@ resolve_aurotrone_bin() {
     return 1
 }
 
-resolve_installed_aurotrone_bin() {
+resolve_installed_max_bin() {
     local installed_bin=""
     if [[ "$INSTALL_METHOD" == "git" ]]; then
-        installed_bin="$HOME/.local/bin/aurotrone"
+        installed_bin="$HOME/.local/bin/max"
     elif [[ "$INSTALL_METHOD" == "npm" ]]; then
         local npm_bin=""
         npm_bin="$(npm_global_bin_dir || true)"
         if [[ -n "$npm_bin" ]]; then
-            installed_bin="${npm_bin}/aurotrone"
+            installed_bin="${npm_bin}/max"
         fi
     fi
 
@@ -3074,14 +3074,14 @@ resolve_installed_aurotrone_bin() {
         echo "$installed_bin"
         return 0
     fi
-    resolve_aurotrone_bin
+    resolve_max_bin
 }
 
 publish_executable_wrapper() {
     local target="$1" target_dir="" temp=""
     target_dir="${target%/*}"
     mkdir -p "$target_dir" || return 1
-    temp="$(mktemp "${target_dir}/.aurotrone-wrapper.XXXXXX")" || return 1
+    temp="$(mktemp "${target_dir}/.max-wrapper.XXXXXX")" || return 1
     TMPFILES+=("$temp")
     printf '#!/usr/bin/env bash\nset -euo pipefail\nexec %q %q "$@"\n' "$2" "$3" > "$temp" || return 1
     chmod +x "$temp" || return 1
@@ -3092,12 +3092,12 @@ protect_git_gateway_rollback() {
     local checkout="$1" entry prefix slot fallback phase trial marker launcher previous_prefix=""
     while IFS= read -r -d '' entry; do
         case "$entry" in
-            /*/git-install/aurotrone-launcher.mjs) prefix="${entry%/*}" ;;
+            /*/git-install/max-launcher.mjs) prefix="${entry%/*}" ;;
             list-failed) ui_error "Could not check Git worktrees for a Gateway rollback copy."; return 1 ;;
-            "worktree "*/git-install/releases/*/aurotrone)
+            "worktree "*/git-install/releases/*/max)
                 local release="${entry#worktree }"
                 prefix="${release%/releases/*}"
-                if [[ ! -s "${gateway_status_before:-}" && ( "$prefix/aurotrone" -ef "$release" || "$prefix/lib/node_modules/aurotrone" -ef "$release" ) ]]; then
+                if [[ ! -s "${gateway_status_before:-}" && ( "$prefix/max" -ef "$release" || "$prefix/lib/node_modules/max" -ef "$release" ) ]]; then
                     if [[ -z "${git_gateway_status_entry:-}" ]]; then git_gateway_status_entry="$release/dist/entry.js"; else git_gateway_status_entry=ambiguous; fi
                 fi
                 ;;
@@ -3115,7 +3115,7 @@ protect_git_gateway_rollback() {
                 pending|trial|restoring|"") fallback="$(/usr/bin/plutil -extract previous raw -o - "$trial" 2>/dev/null || true)" ;;
             esac
         fi
-        for slot in "$prefix/aurotrone" "$prefix/lib/node_modules/aurotrone"; do
+        for slot in "$prefix/max" "$prefix/lib/node_modules/max"; do
             local previous="$fallback"
             if [[ -n "$previous" && "$previous" != /* ]]; then
                 if [[ -n "$phase" ]]; then previous="$prefix/$previous"; else previous="${slot%/*}/$previous"; fi
@@ -3128,11 +3128,11 @@ protect_git_gateway_rollback() {
     done < <(
         if [[ -s "${gateway_status_before:-}" ]]; then
             launcher="$(/usr/bin/plutil -extract service.layout.entrypoint raw -o - "$gateway_status_before" 2>/dev/null || true)"
-            if [[ "$launcher" == */git-install/aurotrone-launcher.mjs || "$launcher" == */git-install/aurotrone/dist/* || "$launcher" == */git-install/lib/node_modules/aurotrone/dist/* ]]; then
-                printf '%s\0' "${launcher%/git-install/*}/git-install/aurotrone-launcher.mjs"
+            if [[ "$launcher" == */git-install/max-launcher.mjs || "$launcher" == */git-install/max/dist/* || "$launcher" == */git-install/lib/node_modules/max/dist/* ]]; then
+                printf '%s\0' "${launcher%/git-install/*}/git-install/max-launcher.mjs"
             fi
         fi
-        for marker in "$checkout/.git/aurotrone-launcher" "$checkout/.aurotrone-launcher"; do
+        for marker in "$checkout/.git/max-launcher" "$checkout/.max-launcher"; do
             if [[ -f "$marker" ]]; then
                 launcher=""; IFS= read -r launcher < "$marker" || true
                 printf '%s\0' "$launcher"
@@ -3143,9 +3143,9 @@ protect_git_gateway_rollback() {
     return 0
 }
 
-install_aurotrone_from_git() {
+install_max_from_git() {
     local repo_dir="$1" wrapper_node="" wrapper_entry="" ref_bin="" service_node="" launcher="" binding="" git_gateway_release_seen=false git_gateway_status_entry=""
-    local repo_url="https://github.com/aurotrone/aurotrone.git"
+    local repo_url="https://github.com/max/Max.git"
 
     mkdir -p "$(dirname "$repo_dir")"
     if [[ -d "$repo_dir" ]]; then
@@ -3155,9 +3155,9 @@ install_aurotrone_from_git() {
     fi
 
     if [[ -e "$repo_dir/.git" ]]; then
-        ui_info "Installing Aurotrone from git checkout: ${repo_dir}"
+        ui_info "Installing Max from git checkout: ${repo_dir}"
     else
-        ui_info "Installing Aurotrone from GitHub (${repo_url})"
+        ui_info "Installing Max from GitHub (${repo_url})"
     fi
 
     if ! check_git; then
@@ -3172,21 +3172,21 @@ install_aurotrone_from_git() {
 
         clone_git_checkout_transactionally "$repo_url" "$repo_dir" --filter=blob:none
     elif [[ "${OS:-}" == macos ]] && {
-        is_installer_git_wrapper "$HOME/.local/bin/aurotrone" wrapper_node wrapper_entry || [[ -f "$repo_dir/aurotrone.mjs" ]]
+        is_installer_git_wrapper "$HOME/.local/bin/max" wrapper_node wrapper_entry || [[ -f "$repo_dir/max.mjs" ]]
     }; then
         if [[ ! -x "$wrapper_node" ]]; then
             ensure_node "$repo_dir" || return 1
             wrapper_node="$(type -P node)" || return 1
         fi
         if [[ ! -f "$wrapper_entry" ]]; then
-            wrapper_entry="$repo_dir/aurotrone.mjs"
+            wrapper_entry="$repo_dir/max.mjs"
         fi
         capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$wrapper_entry"
-        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */dist/entry.js && -f "$repo_dir/aurotrone.mjs" ]]; then
-            capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/aurotrone.mjs"
+        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */dist/entry.js && -f "$repo_dir/max.mjs" ]]; then
+            capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/max.mjs"
         fi
-        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */git-install/aurotrone-launcher.mjs && -f "$repo_dir/dist/entry.js" ]]; then
-            AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/dist/entry.js"
+        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */git-install/max-launcher.mjs && -f "$repo_dir/dist/entry.js" ]]; then
+            MAX_RELEASE_LAUNCHER_FORWARDED=1 capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/dist/entry.js"
         fi
     fi
     if [[ "${OS:-}" == macos ]]; then
@@ -3194,22 +3194,22 @@ install_aurotrone_from_git() {
     fi
     if [[ -n "$wrapper_node" ]]; then
         if [[ ! -s "$gateway_status_before" && "$git_gateway_status_entry" == /* && -f "$git_gateway_status_entry" ]]; then
-            AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$git_gateway_status_entry"
+            MAX_RELEASE_LAUNCHER_FORWARDED=1 capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$git_gateway_status_entry"
         fi
         if ! gateway_before_install="$(macos_gateway_runtime_from_status "$wrapper_node" "$repo_dir" git < "$gateway_status_before")"; then
             ui_error "Could not check the Gateway. Check the saved service and try again."
             return 1
         fi
         if [[ "${gateway_before_install:-}" == blocked-release ]]; then
-            ui_error "This installer cannot safely switch the running Gateway. Run aurotrone update from the active installation."
+            ui_error "This installer cannot safely switch the running Gateway. Run max update from the active installation."
             return 1
         elif [[ "$gateway_before_install" == "running-release "* || "$gateway_before_install" == "verify-release "* ]]; then
-            if [[ -L "$HOME/.local/bin/aurotrone" ]] || ! {
+            if [[ -L "$HOME/.local/bin/max" ]] || ! {
                 IFS= read -r -d '' service_node && IFS= read -r -d '' launcher && IFS= read -r -d '' binding
             } < <(
                 resolve_running_git_launcher "$wrapper_node" "${gateway_before_install#* }" "$repo_dir" < "$gateway_status_before"
             ); then
-                ui_error "Could not verify the running Gateway for this checkout. Run aurotrone update from the active installation."
+                ui_error "Could not verify the running Gateway for this checkout. Run max update from the active installation."
                 return 1
             fi
             gateway_before_install="${gateway_before_install%% *}"
@@ -3218,11 +3218,11 @@ install_aurotrone_from_git() {
     fi
 
     local git_ref
-    git_ref="$(PATH="$ref_bin$PATH" resolve_git_aurotrone_ref "$launcher")" || return 1
+    git_ref="$(PATH="$ref_bin$PATH" resolve_git_max_ref "$launcher")" || return 1
     classify_git_install_checkout "$repo_dir" "$git_ref" || return 1
     if [[ -z "$GIT_REF_KIND" ]]; then
         ui_info "Using git ref: ${git_ref}"
-        checkout_git_aurotrone_ref "$repo_dir" "$git_ref" "$service_node" "$launcher"
+        checkout_git_max_ref "$repo_dir" "$git_ref" "$service_node" "$launcher"
     elif [[ -n "$launcher" ]]; then
         ui_error "The checkout has local changes. Save them before reinstalling the running Gateway."
         return 1
@@ -3249,7 +3249,7 @@ install_aurotrone_from_git() {
     if ! run_quiet_step "Building UI" run_pnpm -C "$repo_dir" ui:build; then
         ui_warn "UI build failed; continuing (CLI may still work)"
     fi
-    run_quiet_step "Building Aurotrone" run_pnpm -C "$repo_dir" build
+    run_quiet_step "Building Max" run_pnpm -C "$repo_dir" build
 
     ensure_user_local_bin_on_path
 
@@ -3266,9 +3266,9 @@ install_aurotrone_from_git() {
         ui_error "Node.js runtime not found after build"
         return 1
     fi
-    activate_git_checkout_cli "$node_bin" "$repo_dir" prepare_stopped_git_gateway "$HOME/.local/bin/aurotrone" "$binding" || return $?
-    ui_success "Aurotrone wrapper installed to \$HOME/.local/bin/aurotrone"
-    ui_info "Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.aurotrone.ai/install/installer#source-build-toolchain"
+    activate_git_checkout_cli "$node_bin" "$repo_dir" prepare_stopped_git_gateway "$HOME/.local/bin/max" "$binding" || return $?
+    ui_success "Max wrapper installed to \$HOME/.local/bin/max"
+    ui_info "Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.max.ai/install/installer#source-build-toolchain"
 }
 
 git_gateway_service_js='
@@ -3311,13 +3311,13 @@ async function ownsCheckout(owner, checkout, env, prefix, entry) {
             if (!line.startsWith("worktree ")) continue;
             const tree = line.slice(9);
             const linked = fs.statSync(path.join(tree, ".git"), {throwIfNoEntry:false})?.isFile();
-            const marker = path.join(tree, linked ? ".aurotrone-launcher" : ".git/aurotrone-launcher");
+            const marker = path.join(tree, linked ? ".max-launcher" : ".git/max-launcher");
             if (!fs.lstatSync(marker, {throwIfNoEntry:false})?.isFile()) continue;
             const target = fs.readFileSync(marker, "utf8").trim();
             if (!path.isAbsolute(target) || !fs.existsSync(target) || fs.realpathSync(target) !== fs.realpathSync(entry)) continue;
             if (found) throw new Error("More than one checkout points to this Gateway. The installer left both links in place.");
             if (tree === checkout && linked) {
-                const tracked = git("ls-files", "--", ".aurotrone-launcher");
+                const tracked = git("ls-files", "--", ".max-launcher");
                 if (tracked.status !== 0 || tracked.stdout) throw new Error("Could not verify the checkout link to this Gateway.");
             }
             found = tree;
@@ -3325,18 +3325,18 @@ async function ownsCheckout(owner, checkout, env, prefix, entry) {
         if (found !== checkout) return false;
     }
     const { importConfigMachineState } = await state("config-machine-state-write");
-    const { closeAurotroneStateDatabase } = await state("aurotrone-state-db");
+    const { closeMaxStateDatabase } = await state("max-state-db");
     try {
         return importConfigMachineState([[key, identity]], {env}).imported.includes(key);
     } finally {
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
     }
 }
 '
 
 resolve_running_git_launcher() {
-    if [[ -n "${AUROTRONE_STATE_DIR:-}" ]]; then
-        AUROTRONE_STATE_DIR="$(resolve_aurotrone_user_path "$AUROTRONE_STATE_DIR")" || return 1
+    if [[ -n "${MAX_STATE_DIR:-}" ]]; then
+        MAX_STATE_DIR="$(resolve_max_user_path "$MAX_STATE_DIR")" || return 1
     fi
     cd "$2" || return 1
     "$1" --import tsx --input-type=module -e '
@@ -3352,15 +3352,15 @@ const { service } = JSON.parse(fs.readFileSync(0, "utf8"));
 const command = await savedGatewayCommand(service.command);
 const runtime = resolveManagedServiceNodeRunner(command);
 const resolved = resolveServiceEntrypoint(command);
-const entry = path.resolve(resolvePrefix(), "aurotrone-launcher.mjs");
+const entry = path.resolve(resolvePrefix(), "max-launcher.mjs");
 if (!runtime || !path.isAbsolute(runtime) || !resolved ||
     resolveGitReleaseLauncherForEntrypoint(resolved) !== fs.realpathSync(entry)) process.exit(1);
 if (launcher.isManagedReleaseLauncher) {
   if (!(await launcher.isManagedReleaseLauncher(entry, process.env))) process.exit(1);
 } else {
   if (!(await hasReleaseUpdateOwner())) process.exit(1);
-  const { readRegularFile } = await import("@aurotrone/fs-safe/advanced");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-launcher-"));
+  const { readRegularFile } = await import("@max/fs-safe/advanced");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-launcher-"));
   try {
     const expected = fs.readFileSync(await launcher.writeLauncher(dir));
     const actual = await readRegularFile({filePath:entry, maxBytes:expected.length});
@@ -3389,7 +3389,7 @@ update_running_git_gateway() {
 
 resolve_beta_version() {
     local beta=""
-    beta="$(installer_npm_view aurotrone dist-tags.beta 2>/dev/null || true)"
+    beta="$(installer_npm_view max dist-tags.beta 2>/dev/null || true)"
     if ! is_published_npm_version "$beta"; then
         return 1
     fi
@@ -3423,7 +3423,7 @@ resolve_package_install_spec() {
     local normalized_value=""
     normalized_value="$(to_lowercase_ascii "$value")"
     if [[ "$normalized_value" == "main" ]]; then
-        echo "github:aurotrone/aurotrone#main"
+        echo "github:max/Max#main"
         return 0
     fi
     if is_explicit_package_install_spec "$value"; then
@@ -3433,35 +3433,35 @@ resolve_package_install_spec() {
     echo "${package_name}@${value}"
 }
 
-install_aurotrone() {
-    local package_name="aurotrone"
-    if [[ -z "${AUROTRONE_VERSION}" ]]; then
-        AUROTRONE_VERSION="latest"
+install_max() {
+    local package_name="max"
+    if [[ -z "${MAX_VERSION}" ]]; then
+        MAX_VERSION="latest"
     fi
 
-    if is_aurotrone_source_package_install_spec "${AUROTRONE_VERSION}"; then
-        ui_error "npm installs do not support Aurotrone GitHub source targets like '${AUROTRONE_VERSION}'."
+    if is_max_source_package_install_spec "${MAX_VERSION}"; then
+        ui_error "npm installs do not support Max GitHub source targets like '${MAX_VERSION}'."
         ui_info "Use --install-method git --version main for the moving main checkout, or use latest, beta, an exact version, or a built .tgz package."
         return 1
     fi
 
     local resolved_version=""
-    if can_resolve_registry_package_version "${AUROTRONE_VERSION}"; then
-        resolved_version="$(installer_npm_view "${package_name}@${AUROTRONE_VERSION}" version 2>/dev/null || true)"
+    if can_resolve_registry_package_version "${MAX_VERSION}"; then
+        resolved_version="$(installer_npm_view "${package_name}@${MAX_VERSION}" version 2>/dev/null || true)"
     fi
     if [[ -n "$resolved_version" ]]; then
-        ui_info "Installing Aurotrone v${resolved_version}"
+        ui_info "Installing Max v${resolved_version}"
     else
-        ui_info "Installing Aurotrone (${AUROTRONE_VERSION})"
+        ui_info "Installing Max (${MAX_VERSION})"
     fi
     local install_spec=""
-    install_spec="$(resolve_package_install_spec "${package_name}" "${AUROTRONE_VERSION}")"
+    install_spec="$(resolve_package_install_spec "${package_name}" "${MAX_VERSION}")"
 
-    if ! install_aurotrone_npm "${install_spec}" || ! ensure_aurotrone_bin_link; then
-        ui_warn "npm install did not produce a usable Aurotrone package; retrying"
-        if ! install_aurotrone_npm "${install_spec}" || ! ensure_aurotrone_bin_link; then
-            ui_error "npm install did not produce a usable Aurotrone package"
-            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
+    if ! install_max_npm "${install_spec}" || ! ensure_max_bin_link; then
+        ui_warn "npm install did not produce a usable Max package; retrying"
+        if ! install_max_npm "${install_spec}" || ! ensure_max_bin_link; then
+            ui_error "npm install did not produce a usable Max package"
+            restore_max_bin_backup || ui_error "Could not restore the previous max command"
             return 1
         fi
     fi
@@ -3471,13 +3471,13 @@ install_aurotrone() {
 
 run_doctor() {
     ui_info "Running doctor to migrate settings"
-    local auro="${AUROTRONE_BIN:-}"
+    local auro="${MAX_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_aurotrone_bin || true)"
+        auro="$(resolve_max_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
-        ui_info "Skipping doctor (aurotrone not on PATH yet)"
-        warn_aurotrone_not_found
+        ui_info "Skipping doctor (max not on PATH yet)"
+        warn_max_not_found
         return 0
     fi
     local doctor_exit=0
@@ -3492,9 +3492,9 @@ run_doctor() {
 }
 
 maybe_open_dashboard() {
-    local auro="${AUROTRONE_BIN:-}"
+    local auro="${MAX_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_aurotrone_bin || true)"
+        auro="$(resolve_max_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         return 0
@@ -3505,20 +3505,20 @@ maybe_open_dashboard() {
     run_with_safe_stdin "$auro" dashboard || true
 }
 
-has_aurotrone_config() {
+has_max_config() {
     local config_path state_dir
-    config_path="$("$AUROTRONE_BIN" config file)" || return 1
-    if [[ -n "${AUROTRONE_CONFIG_PATH:-}" ]]; then
+    config_path="$("$MAX_BIN" config file)" || return 1
+    if [[ -n "${MAX_CONFIG_PATH:-}" ]]; then
         [[ -f "$config_path" ]]
         return
     fi
 
     state_dir="${config_path%/*}"
-    if [[ -f "$config_path" || -f "$state_dir/aurotrone.json" ]]; then
+    if [[ -f "$config_path" || -f "$state_dir/max.json" ]]; then
         return 0
     fi
-    [[ -z "${AUROTRONE_STATE_DIR:-}" && "${state_dir##*/}" == .aurotrone &&
-        ( -f "${state_dir%/*}/.aurotrone/aurotrone.json" || -f "${state_dir%/*}/.aurotrone/aurotrone.json" ) ]]
+    [[ -z "${MAX_STATE_DIR:-}" && "${state_dir##*/}" == .max &&
+        ( -f "${state_dir%/*}/.max/Max.json" || -f "${state_dir%/*}/.max/Max.json" ) ]]
 }
 
 load_install_version_helpers() {
@@ -3543,9 +3543,9 @@ load_install_version_helpers() {
 
 load_install_version_helpers
 
-if ! declare -F extract_aurotrone_semver >/dev/null 2>&1; then
+if ! declare -F extract_max_semver >/dev/null 2>&1; then
 
-extract_aurotrone_semver() {
+extract_max_semver() {
     local raw="${1:-}"
     raw="${raw//$'\r'/}"
     if [[ "$raw" =~ v?([0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?(\+[0-9A-Za-z.-]+)?) ]]; then
@@ -3554,18 +3554,18 @@ extract_aurotrone_semver() {
 }
 fi
 
-resolve_aurotrone_version() {
+resolve_max_version() {
     local version=""
     local raw_version_output=""
-    local auro="${AUROTRONE_BIN:-}"
-    if [[ -z "$auro" ]] && command -v aurotrone &> /dev/null; then
-        auro="$(command -v aurotrone)"
+    local auro="${MAX_BIN:-}"
+    if [[ -z "$auro" ]] && command -v max &> /dev/null; then
+        auro="$(command -v max)"
     fi
     if [[ -n "$auro" ]]; then
         raw_version_output=$("$auro" --version 2>/dev/null || true)
         raw_version_output="${raw_version_output%%$'\n'*}"
         raw_version_output="${raw_version_output//$'\r'/}"
-        version="$(extract_aurotrone_semver "$raw_version_output")"
+        version="$(extract_max_semver "$raw_version_output")"
         if [[ -z "$version" ]]; then
             version="$raw_version_output"
         fi
@@ -3573,8 +3573,8 @@ resolve_aurotrone_version() {
     if [[ -z "$version" ]]; then
         local npm_root=""
         npm_root=$(npm root -g 2>/dev/null || true)
-        if [[ -n "$npm_root" && -f "$npm_root/aurotrone/package.json" ]]; then
-            version=$(node -e "console.log(require('${npm_root}/aurotrone/package.json').version)" 2>/dev/null || true)
+        if [[ -n "$npm_root" && -f "$npm_root/max/package.json" ]]; then
+            version=$(node -e "console.log(require('${npm_root}/max/package.json').version)" 2>/dev/null || true)
         fi
     fi
     echo "$version"
@@ -3638,7 +3638,7 @@ try {
 } catch {
   console.log("unknown");
 }
-' "${gateway_before_install:-}" "${gateway_install_root:-}" "${AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS:-5}" "${OS:-}/$INSTALL_RUNTIME"
+' "${gateway_before_install:-}" "${gateway_install_root:-}" "${MAX_INSTALL_PROBE_TIMEOUT_SECONDS:-5}" "${OS:-}/$INSTALL_RUNTIME"
 }
 
 resume_macos_gateway() {
@@ -3654,7 +3654,7 @@ report_unmanaged_gateway_service() {
 }
 
 report_unknown_gateway_startup_setting() {
-    ui_error "Aurotrone is installed. The Gateway was left stopped because its startup setting could not be checked."
+    ui_error "Max is installed. The Gateway was left stopped because its startup setting could not be checked."
     ui_info "To check the startup setting, run launchctl print-disabled \"gui/\$(id -u)\""
 }
 
@@ -3675,7 +3675,7 @@ if (trial && !["committed", "rolled-back"].includes(trial.phase)) {
 
 refresh_npm_gateway_release() {
     local auro="$1" mode="$2" port="$3" package_root expected preparation
-    package_root="$(npm root -g)/aurotrone"
+    package_root="$(npm root -g)/max"
     expected="$(node -e '
 const build = require(process.argv[1] + "/dist/build-info.json").buildId;
 const version = require(process.argv[1] + "/package.json").version;
@@ -3685,7 +3685,7 @@ process.stdout.write(JSON.stringify({buildId: build.trim(), version: version.tri
 ' "$package_root")" || return 1
     if ! preparation="$(npm_gateway_release_state "$auro" "$expected")"; then
         ui_error "Could not verify the installed release for the next Gateway start. The Gateway was left unchanged."
-        ui_info "Run: $(aurotrone_command_for_user "$auro") update status"
+        ui_info "Run: $(max_command_for_user "$auro") update status"
         return 1
     fi
     if [[ "$preparation" == current ]]; then
@@ -3696,8 +3696,8 @@ process.stdout.write(JSON.stringify({buildId: build.trim(), version: version.tri
 try { process.exit(JSON.parse(require("node:fs").readFileSync(0, "utf8")).residentPackageStaging === true ? 0 : 1); }
 catch { process.exit(1); }
 '; then
-        ui_error "This Aurotrone version cannot prepare the installed package without starting the Gateway."
-        ui_info "The service was left unchanged. Run: $(aurotrone_command_for_user "$auro") update"
+        ui_error "This Max version cannot prepare the installed package without starting the Gateway."
+        ui_info "The service was left unchanged. Run: $(max_command_for_user "$auro") update"
         return 1
     fi
     local -a args=(gateway install --force --stage-only)
@@ -3705,7 +3705,7 @@ catch { process.exit(1); }
     run_quiet_step "Preparing the next Gateway release" "$auro" "${args[@]}" || return 1
     if ! preparation="$(npm_gateway_release_state "$auro" "$expected")" || [[ "$preparation" == unprepared ]]; then
         ui_error "Could not verify the installed release for the next Gateway start."
-        ui_info "Run: $(aurotrone_command_for_user "$auro") update status"
+        ui_info "Run: $(max_command_for_user "$auro") update status"
         return 1
     fi
     NPM_GATEWAY_RELEASE="$expected"
@@ -3720,9 +3720,9 @@ catch { process.exit(1); }
 }
 
 refresh_gateway_service_if_loaded() {
-    local auro="${AUROTRONE_BIN:-}" refresh_output status
+    local auro="${MAX_BIN:-}" refresh_output status
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_aurotrone_bin || true)"
+        auro="$(resolve_max_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         return 0
@@ -3737,7 +3737,7 @@ refresh_gateway_service_if_loaded() {
         printf '%s\n' "$status" | node -e '
 const service = JSON.parse(require("node:fs").readFileSync(0, "utf8")).service;
 process.exit(service?.targetRole !== "diagnostic-only" &&
-  service?.command?.programArguments?.some(arg => arg.endsWith("/git-install/aurotrone-launcher.mjs")) ? 0 : 1);
+  service?.command?.programArguments?.some(arg => arg.endsWith("/git-install/max-launcher.mjs")) ? 0 : 1);
 '; then
         refresh_npm_gateway_release "$auro" "$mode" "$port" || return $?
         [[ "$verify_mode" == current ]] || return 0
@@ -3762,9 +3762,9 @@ process.exit(service?.targetRole !== "diagnostic-only" &&
             report_unmanaged_gateway_service
         elif [[ -n "$refresh_output" ]]; then
             ui_warn "Code installed; gateway service definition left unchanged; ${refresh_output}"
-            ui_info "Run aurotrone gateway status --deep, verify the installation owner, and restart it manually if needed."
+            ui_info "Run max gateway status --deep, verify the installation owner, and restart it manually if needed."
         elif [[ "$mode" == stage ]]; then
-            ui_warn "Could not refresh the stopped Gateway's service files. Check them with: $(aurotrone_command_for_user "$auro") gateway status --deep"
+            ui_warn "Could not refresh the stopped Gateway's service files. Check them with: $(max_command_for_user "$auro") gateway status --deep"
         else
             ui_warn "Gateway service refresh failed; continuing"
         fi
@@ -3784,7 +3784,7 @@ process.exit(service?.targetRole !== "diagnostic-only" &&
 }
 
 gateway_verification_profile_arg() {
-    if [[ ${AUROTRONE_PROFILE:-} =~ ^[[:space:]]*([A-Za-z0-9][A-Za-z0-9_-]{0,63})[[:space:]]*$ ]]; then
+    if [[ ${MAX_PROFILE:-} =~ ^[[:space:]]*([A-Za-z0-9][A-Za-z0-9_-]{0,63})[[:space:]]*$ ]]; then
         printf ' --profile %s' "${BASH_REMATCH[1]}"
     fi
 }
@@ -3847,7 +3847,7 @@ try {
     const serving = rpc?.ok && service.targetRole !== "diagnostic-only" && service.runtime?.status === "running" &&
       build.buildId && rpc.server?.buildId === build.buildId;
     if (serving && build.commit && build.commit !== expected.commit) {
-      console.error("The Gateway is running a different revision. Run aurotrone update from the active installation.");
+      console.error("The Gateway is running a different revision. Run max update from the active installation.");
       process.exit(1);
     }
     matches = serving && build.commit === expected.commit;
@@ -3856,7 +3856,7 @@ try {
   }
 } catch {}
 if (!matches) {
-  console.error("Could not verify that the Gateway is running the installed Aurotrone release.");
+  console.error("Could not verify that the Gateway is running the installed Max release.");
   if (rpc?.ok && expected.buildId && rpc.server?.buildId !== expected.buildId) {
     const serving = rpc.server?.buildId;
     console.error("Installed build: %s\nServing build: %s", expected.buildId, serving || "unknown");
@@ -3868,7 +3868,7 @@ if (!matches) {
     const quote = arg => "\"" + arg.replace(/["\\$\x60]/g, "\\$&") + "\"";
     const hasResidentLauncher = target && serving && service?.loaded && service.targetRole !== "diagnostic-only" &&
       typeof runtime === "string" && path.isAbsolute(runtime) && ["node", "bun"].includes(path.basename(runtime)) &&
-      typeof launcher === "string" && path.isAbsolute(launcher) && path.basename(launcher) === "aurotrone-launcher.mjs";
+      typeof launcher === "string" && path.isAbsolute(launcher) && path.basename(launcher) === "max-launcher.mjs";
     const cli = hasResidentLauncher ? quote(runtime) + " " + quote(launcher) : process.argv[2];
     const update = "Run " + cli + process.argv[4] + " update";
     const next = hasResidentLauncher
@@ -3897,17 +3897,17 @@ verify_installation() {
     local expected_release="$NPM_GATEWAY_RELEASE"
 
     ui_stage "Verifying installation"
-    local auro="${AUROTRONE_BIN:-}"
+    local auro="${MAX_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_aurotrone_bin || true)"
+        auro="$(resolve_max_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
-        ui_error "Install verify failed: aurotrone not on PATH yet"
-        warn_aurotrone_not_found
+        ui_error "Install verify failed: max not on PATH yet"
+        warn_max_not_found
         return 1
     fi
 
-    run_quiet_step "Checking Aurotrone version" "$auro" --version || return 1
+    run_quiet_step "Checking Max version" "$auro" --version || return 1
 
     if [[ "$verify_gateway" != "true" ]]; then
         ui_info "Setup not complete; skipping gateway service check"
@@ -3937,7 +3937,7 @@ verify_installation() {
         fi
         run_quiet_step "Checking gateway service" "${probe[@]}" || {
             local user_auro
-            user_auro="$(aurotrone_command_for_user "$auro")"
+            user_auro="$(max_command_for_user "$auro")"
             ui_error "Could not verify the running Gateway"
             ui_info "Run: ${user_auro}$(gateway_verification_profile_arg) gateway status --deep --require-rpc"
             return 1
@@ -3950,28 +3950,28 @@ verify_installation() {
 }
 
 retire_npm_owner_after_git_install() {
-    local wrapper="$HOME/.local/bin/aurotrone" npm_cmd="" npm_root="" npm_bin="" package_root="" package_name=""
+    local wrapper="$HOME/.local/bin/max" npm_cmd="" npm_root="" npm_bin="" package_root="" package_name=""
     if ! npm_cmd="$(npm_command_path npm)"; then
         ui_error "Could not retire the previous npm install: npm not found on PATH"
         return 1
     fi
     npm_root="$("$npm_cmd" root -g 2>/dev/null | awk 'NF { value = $0 } END { print value }')" || true
-    package_root="${npm_root%/}/aurotrone"
+    package_root="${npm_root%/}/max"
     [[ -n "$npm_root" && -f "$package_root/package.json" ]] || return 0
     package_name="$(node -e 'const p=require(process.argv[1]); process.stdout.write(String(p.name || ""))' "$package_root/package.json" 2>/dev/null || true)"
-    if [[ "$package_name" != "aurotrone" ]]; then
-        ui_error "Could not retire the previous npm install: ${package_root} contains package '${package_name:-unknown}', not aurotrone"
+    if [[ "$package_name" != "max" ]]; then
+        ui_error "Could not retire the previous npm install: ${package_root} contains package '${package_name:-unknown}', not max"
         return 1
     fi
     npm_bin="$(npm_global_bin_dir "$npm_cmd" || true)"
-    if [[ "${npm_bin%/}/aurotrone" == "$wrapper" ]]; then
+    if [[ "${npm_bin%/}/max" == "$wrapper" ]]; then
         if ! rm -rf "$package_root"; then
             ui_error "Could not retire the previous npm install: failed to remove ${package_root}"
             return 1
         fi
     else
-        if ! "$npm_cmd" uninstall -g aurotrone >/dev/null 2>&1; then
-            ui_error "Could not retire the previous npm install: npm uninstall -g aurotrone failed"
+        if ! "$npm_cmd" uninstall -g max >/dev/null 2>&1; then
+            ui_error "Could not retire the previous npm install: npm uninstall -g max failed"
             return 1
         fi
     fi
@@ -3979,14 +3979,14 @@ retire_npm_owner_after_git_install() {
 }
 
 is_installer_git_wrapper() {
-    local wrapper="${1:-$HOME/.local/bin/aurotrone}" first="" second="" third="" fourth=""
+    local wrapper="${1:-$HOME/.local/bin/max}" first="" second="" third="" fourth=""
     [[ -f "$wrapper" && ! -L "$wrapper" ]] || return 1
     IFS= read -r first < "$wrapper" || return 1
     second="$(sed -n '2p' "$wrapper")"; third="$(sed -n '3p' "$wrapper")"; fourth="$(sed -n '4p' "$wrapper")"
     [[ "$first" == "#!/usr/bin/env bash" && "$second" == "set -euo pipefail" && -z "$fourth" ]] || return 1
 
     case "$third" in
-        "exec "*"/dist/entry.js \"\$@\"" | "exec "*"/git-install/aurotrone-launcher.mjs \"\$@\"") ;;
+        "exec "*"/dist/entry.js \"\$@\"" | "exec "*"/git-install/max-launcher.mjs \"\$@\"") ;;
         *) return 1 ;;
     esac
     if [[ -n "${2:-}" ]]; then
@@ -4004,14 +4004,14 @@ prepare_git_wrapper_backup_for_npm() {
     npm_root="$("$npm_cmd" root -g 2>/dev/null || true)"
     npm_bin="$(npm_global_bin_dir "$npm_cmd" || true)"
     [[ -n "$npm_root" && -n "$npm_bin" ]] || return 0
-    target="${npm_bin%/}/aurotrone"
+    target="${npm_bin%/}/max"
     is_installer_git_wrapper "$target" || return 0
-    launcher="${npm_root%/}/aurotrone/aurotrone.mjs"
-    begin_aurotrone_bin_backup "$target" "$launcher" 1
+    launcher="${npm_root%/}/max/Max.mjs"
+    begin_max_bin_backup "$target" "$launcher" 1
 }
 
 retire_git_wrapper_after_npm_install() {
-    local wrapper="$HOME/.local/bin/aurotrone"
+    local wrapper="$HOME/.local/bin/max"
     is_installer_git_wrapper "$wrapper" || return 0
     if ! rm -f "$wrapper"; then
         ui_error "Could not retire the previous git wrapper: failed to remove ${wrapper}"
@@ -4079,25 +4079,25 @@ read_bun_pin() {
         BUN_ARCHIVE_SHA="$(bun_metadata_string "$pin" "/artifacts/$BUN_PLATFORM/sha256")" &&
         BUN_EXECUTABLE="$(bun_metadata_string "$pin" "/artifacts/$BUN_PLATFORM/executable")" &&
         BUN_EXECUTABLE_SHA="$(bun_metadata_string "$pin" "/artifacts/$BUN_PLATFORM/executableSha256")"; }; then
-        ui_error "Missing or invalid Bun pin for ${BUN_PLATFORM}. Choose a published Aurotrone version with a Bun artifact, or use --runtime node."
+        ui_error "Missing or invalid Bun pin for ${BUN_PLATFORM}. Choose a published Max version with a Bun artifact, or use --runtime node."
         return 1
     fi
     if [[ ! "$BUN_TAG" =~ ^[a-zA-Z0-9._+-]+$ || ! "$BUN_ASSET" =~ ^[a-zA-Z0-9._+-]+\.zip$ ||
           ! "$BUN_EXECUTABLE" =~ ^[a-zA-Z0-9._+-]+/bun$ ||
           ! "$BUN_ARCHIVE_SHA" =~ ^[a-f0-9]{64}$ || ! "$BUN_EXECUTABLE_SHA" =~ ^[a-f0-9]{64}$ ||
           ! "$BUN_REVISION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-canary\.[0-9]+\+[a-f0-9]+$ ]]; then
-        ui_error "Invalid Aurotrone Bun pin. Choose another published version or use --runtime node."
+        ui_error "Invalid Max Bun pin. Choose another published version or use --runtime node."
         return 1
     fi
 }
 
 validate_bun_path() {
     if [[ "$BUN_PATH" != /* || ! -f "$BUN_PATH" || ! -x "$BUN_PATH" || "$BUN_PATH" == *$'\n'* || "$BUN_PATH" == *$'\r'* ]]; then
-        ui_error "--bun-path must be an absolute, executable, single-line path to the Aurotrone Bun fork."
+        ui_error "--bun-path must be an absolute, executable, single-line path to the Max Bun fork."
         return 1
     fi
     if [[ -n "${BUN_EXECUTABLE_SHA:-}" && "$(bun_sha256 "$BUN_PATH")" != "$BUN_EXECUTABLE_SHA" ]]; then
-        ui_error "Bun executable does not match the Aurotrone fork checksum; stock Bun is unsupported here. Omit --bun-path to download the pinned fork."
+        ui_error "Bun executable does not match the Max fork checksum; stock Bun is unsupported here. Omit --bun-path to download the pinned fork."
         return 1
     fi
 
@@ -4109,7 +4109,7 @@ validate_bun_path() {
     revision="$("$BUN_PATH" --revision)" || return 1
     if [[ ! "$revision" =~ ^[0-9]+\.[0-9]+\.[0-9]+-canary\.[0-9]+\+[a-f0-9]+$ ||
           ( -n "${BUN_REVISION:-}" && "$revision" != "$BUN_REVISION" ) ]]; then
-        ui_error "Bun does not match the Aurotrone fork pin (${BUN_REVISION:-custom package}); stock Bun is unsupported here. Omit --bun-path to download the pinned fork, or supply its verified executable."
+        ui_error "Bun does not match the Max fork pin (${BUN_REVISION:-custom package}); stock Bun is unsupported here. Omit --bun-path to download the pinned fork, or supply its verified executable."
         return 1
     fi
 }
@@ -4151,8 +4151,8 @@ stage_bun() {
     work="$(mktemp -d "${target%/*}/.stage.XXXXXX")"
     TMPFILES+=("$work")
     archive="$work/bun.zip"
-    run_quiet_step "Downloading Aurotrone Bun" download_file \
-        "${AUROTRONE_INSTALL_BUN_RELEASE_BASE_URL:-https://github.com/aurotrone/bun/releases/download}/$BUN_TAG/$BUN_ASSET" "$archive"
+    run_quiet_step "Downloading Max Bun" download_file \
+        "${MAX_INSTALL_BUN_RELEASE_BASE_URL:-https://github.com/max/bun/releases/download}/$BUN_TAG/$BUN_ASSET" "$archive"
     if [[ "$(bun_sha256 "$archive")" != "$BUN_ARCHIVE_SHA" ]]; then
         ui_error "Bun archive checksum mismatch; no binary was executed. Retry or choose another published version."
         return 1
@@ -4168,12 +4168,12 @@ stage_bun() {
     validate_bun_path
     mv -f "$work/bun" "$target"
     BUN_PATH="$target"
-    ui_success "Verified Aurotrone Bun ${BUN_REVISION}"
+    ui_success "Verified Max Bun ${BUN_REVISION}"
 }
 
 ensure_bun_sqlite() {
     [[ "$OS" == "macos" ]] || return 0
-    if [[ -z "${AUROTRONE_SQLITE_LIBRARY:-}" ]]; then
+    if [[ -z "${MAX_SQLITE_LIBRARY:-}" ]]; then
 
         if ! command -v brew >/dev/null 2>&1; then
             if [[ -x /opt/homebrew/bin/brew ]]; then prepend_path_dir /opt/homebrew/bin
@@ -4186,11 +4186,11 @@ ensure_bun_sqlite() {
         if [[ ! -f "$HOMEBREW_PREFIX/opt/sqlite/lib/libsqlite3.dylib" ]]; then
             run_quiet_step "Installing SQLite for Bun" brew install sqlite
         fi
-        export AUROTRONE_SQLITE_LIBRARY="$HOMEBREW_PREFIX/opt/sqlite/lib/libsqlite3.dylib"
+        export MAX_SQLITE_LIBRARY="$HOMEBREW_PREFIX/opt/sqlite/lib/libsqlite3.dylib"
     fi
-    if [[ ! -f "$AUROTRONE_SQLITE_LIBRARY" ]] || ! "$BUN_PATH" -e '
+    if [[ ! -f "$MAX_SQLITE_LIBRARY" ]] || ! "$BUN_PATH" -e '
         const { Database } = require("bun:sqlite");
-        Database.setCustomSQLite(process.env.AUROTRONE_SQLITE_LIBRARY);
+        Database.setCustomSQLite(process.env.MAX_SQLITE_LIBRARY);
         const db = new Database(":memory:");
         const [a,b,c] = db.query("select sqlite_version() as v").get().v.split(".").map(Number);
         if (!(a>3 || (a===3 && (b>51 || (b===51 && c>=3) || (b===50 && c>=7) || (b===44 && c>=6))))) process.exit(1);
@@ -4198,7 +4198,7 @@ ensure_bun_sqlite() {
         const native = new (require("node:sqlite").DatabaseSync)(":memory:", {allowExtension:true});
         native.enableLoadExtension(true); native.close();
     '; then
-        ui_error "Bun needs a WAL-safe, extension-capable SQLite library. Run brew install sqlite, or set AUROTRONE_SQLITE_LIBRARY to a supported libsqlite3.dylib for this architecture."
+        ui_error "Bun needs a WAL-safe, extension-capable SQLite library. Run brew install sqlite, or set MAX_SQLITE_LIBRARY to a supported libsqlite3.dylib for this architecture."
         return 1
     fi
 }
@@ -4230,7 +4230,7 @@ bun_package_path() {
 }
 
 gateway_service_status_json() {
-    bounded_probe_output "aurotrone daemon status --no-probe --json" "$1" daemon status --no-probe --json || true
+    bounded_probe_output "max daemon status --no-probe --json" "$1" daemon status --no-probe --json || true
 }
 
 capture_gateway_status_before_install() {
@@ -4238,15 +4238,15 @@ capture_gateway_status_before_install() {
     shift
     mktempfile gateway_status_before
     if [[ -x "$1" ]]; then
-        bounded_probe_output "aurotrone daemon status" "$@" daemon status --no-probe --json >"$gateway_status_before" || : >"$gateway_status_before"
+        bounded_probe_output "max daemon status" "$@" daemon status --no-probe --json >"$gateway_status_before" || : >"$gateway_status_before"
     fi
 }
 
 macos_gateway_runtime_before_install() {
     [[ "${OS:-}" == macos ]] || return 0
     local auro="$1"
-    if [[ -z "$auro" && -n "${2:-}" ]]; then auro="$("$2" pm bin -g)/aurotrone"; fi
-    [[ -x "$auro" ]] || auro="$(resolve_aurotrone_bin || true)"
+    if [[ -z "$auro" && -n "${2:-}" ]]; then auro="$("$2" pm bin -g)/max"; fi
+    [[ -x "$auro" ]] || auro="$(resolve_max_bin || true)"
     if [[ ! -x "$auro" ]]; then echo unknown; return 0; fi
     gateway_service_status_json "$auro" | macos_gateway_runtime_from_status "${2:-node}"
 }
@@ -4261,9 +4261,9 @@ async function runtime() {
   const status = fs.readFileSync(0, "utf8");
   if (method === "git" && !before && !status) {
     const { spawnSync } = require("node:child_process");
-    const profile = process.env.AUROTRONE_PROFILE?.trim();
-    const label = process.env.AUROTRONE_LAUNCHD_LABEL?.trim() ||
-      "ai.aurotrone." + (profile && profile.toLowerCase() !== "default" ? profile : "gateway");
+    const profile = process.env.MAX_PROFILE?.trim();
+    const label = process.env.MAX_LAUNCHD_LABEL?.trim() ||
+      "ai.max." + (profile && profile.toLowerCase() !== "default" ? profile : "gateway");
     if (!/^[a-z0-9._-]+$/i.test(label) ||
         fs.existsSync(process.env.HOME + "/Library/LaunchAgents/" + label + ".plist")) process.exit(1);
     const options = {encoding:"utf8", timeout:Number(seconds) * 1000};
@@ -4272,8 +4272,8 @@ async function runtime() {
     const { systemLaunchDaemonShellProbe: systemProbe } = await import(
       require("node:url").pathToFileURL(require("node:path").resolve(process.argv[4], "../../src/daemon/launchd-system-probe.mjs"))
     );
-    const system = spawnSync("/bin/bash", ["-uc", systemProbe + "\ntest -z \"$aurotrone_system_launchd_conflict\""], {
-      ...options, env: {...process.env, aurotrone_system_launchd_label: label},
+    const system = spawnSync("/bin/bash", ["-uc", systemProbe + "\ntest -z \"$max_system_launchd_conflict\""], {
+      ...options, env: {...process.env, max_system_launchd_label: label},
     });
     if (system.error || system.status !== 0) process.exit(1);
     return "absent";
@@ -4291,7 +4291,7 @@ async function runtime() {
   }
   let root = layout?.packageRootReal;
   const entry = layout?.entrypoint;
-  if (before && !root && method === "git" && state !== "running" && entry?.endsWith("/git-install/aurotrone-launcher.mjs")) {
+  if (before && !root && method === "git" && state !== "running" && entry?.endsWith("/git-install/max-launcher.mjs")) {
     const prefix = require("node:path").dirname(entry);
     process.chdir(installRoot);
     const fromCheckout = require("node:module").createRequire(installRoot + "/package.json");
@@ -4304,17 +4304,17 @@ async function runtime() {
   const commonDir = dir => fs.realpathSync(require("node:child_process").execFileSync("git",
     ["--git-dir", dir + "/.git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
     {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trimEnd());
-  const release = /\/git-install\/releases\/[^/]+\/(?:lib\/node_modules\/)?aurotrone$/;
+  const release = /\/git-install\/releases\/[^/]+\/(?:lib\/node_modules\/)?max$/;
   if (method === "git" && state === "running" &&
-      (release.test(root) || service.command?.programArguments?.some(arg => arg.endsWith("/aurotrone-launcher.mjs")))) {
+      (release.test(root) || service.command?.programArguments?.some(arg => arg.endsWith("/max-launcher.mjs")))) {
     const path = require("node:path");
     try {
-      if (!release.test(root) || root.endsWith("/lib/node_modules/aurotrone") ||
+      if (!release.test(root) || root.endsWith("/lib/node_modules/max") ||
           release.test(installRoot) || config?.mismatch) return "blocked-release";
       const prefix = path.resolve(root, "../../..");
       const trial = JSON.parse(fs.readFileSync(path.join(prefix, "releases", ".trial"), "utf8"));
       if (trial.phase !== "committed" || fs.realpathSync(path.resolve(prefix, trial.target)) !== root ||
-          fs.realpathSync(path.join(prefix, "aurotrone")) !== root || commonDir(root) !== commonDir(installRoot)) return "blocked-release";
+          fs.realpathSync(path.join(prefix, "max")) !== root || commonDir(root) !== commonDir(installRoot)) return "blocked-release";
       const previous = fs.realpathSync(path.resolve(prefix, trial.previous));
       if (previous === installRoot) return "running-release " + root;
       if (release.test(previous)) return "verify-release " + root;
@@ -4330,13 +4330,13 @@ runtime().then(console.log, () => {
   if (method === "git" && !before) process.exit(1);
   console.log(method === "git" ? "unverified" : "unknown");
 });
-' "${2:-}" "${3:-}" "${AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS:-5}" "${BASH_SOURCE[0]:-}" "${4:-}"
+' "${2:-}" "${3:-}" "${MAX_INSTALL_PROBE_TIMEOUT_SECONDS:-5}" "${BASH_SOURCE[0]:-}" "${4:-}"
 }
 
 git_gateway_status_error() {
     ui_error "$1"
     local command
-    printf -v command 'AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 %q %q %s' "$2" "$3/dist/entry.js" "$4"
+    printf -v command 'MAX_RELEASE_LAUNCHER_FORWARDED=1 %q %q %s' "$2" "$3/dist/entry.js" "$4"
     if [[ -n "${5:-}" ]]; then command="($5; $command)"; fi
     printf 'Run: %s\n' "$command" >&2
 }
@@ -4344,14 +4344,14 @@ git_gateway_status_error() {
 prepare_stopped_git_gateway() {
     local node="$1" checkout="$2" current changes revision selection invocation_dir="$PWD"
     [[ -n "${gateway_status_before:-}" || "${git_gateway_release_seen:-false}" == true ]] || return 0
-    if [[ "${git_gateway_release_seen:-false}" != true && ! -f "$checkout/.git/aurotrone-launcher" && ! -f "$checkout/.aurotrone-launcher" ]] &&
-        ! grep -Fq '/git-install/aurotrone-launcher.mjs "$@"' "$HOME/.local/bin/aurotrone"; then return 0; fi
+    if [[ "${git_gateway_release_seen:-false}" != true && ! -f "$checkout/.git/max-launcher" && ! -f "$checkout/.max-launcher" ]] &&
+        ! grep -Fq '/git-install/max-launcher.mjs "$@"' "$HOME/.local/bin/max"; then return 0; fi
 
     if [[ -s "${gateway_status_before:-}" ]] && [[ "$(macos_gateway_runtime_from_status "$node" < "$gateway_status_before")" == running ]]; then
         return 0
     fi
     mktempfile current
-    if ! AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 bounded_probe_output "rebuilt aurotrone daemon status" "$node" "$checkout/dist/entry.js" daemon status --no-probe --json > "$current"; then
+    if ! MAX_RELEASE_LAUNCHER_FORWARDED=1 bounded_probe_output "rebuilt max daemon status" "$node" "$checkout/dist/entry.js" daemon status --no-probe --json > "$current"; then
         git_gateway_status_error "Could not check which release the saved Gateway will start." "$node" "$checkout" "gateway status --deep"
         return 1
     fi
@@ -4385,14 +4385,14 @@ prepare_stopped_git_gateway() {
             if (previous?.targetRole === "diagnostic-only") process.exit(0);
             const root = previous?.layout?.packageRootReal;
             if (root && root !== owner) throw new Error("The saved Gateway release changed. Check the service and retry.");
-            const script = command.programArguments?.find(arg => path.basename(arg) === "aurotrone-launcher.mjs");
+            const script = command.programArguments?.find(arg => path.basename(arg) === "max-launcher.mjs");
             const entry = script && path.resolve("/", command.workingDirectory || ".", script);
-            if (!entry || fs.realpathSync(entry) !== fs.realpathSync(path.join(prefix, "aurotrone-launcher.mjs"))) {
+            if (!entry || fs.realpathSync(entry) !== fs.realpathSync(path.join(prefix, "max-launcher.mjs"))) {
                 console.log("pinned");
                 process.exit(0);
             }
             const build = root => read(path.join(root, "dist/build-info.json"));
-            const slot = path.join(prefix, "aurotrone");
+            const slot = path.join(prefix, "max");
             const servingSlot = () => (paths.servingGitReleaseSlot ?? paths.gitReleaseSlot)(prefix);
             const selected = () => build(servingSlot())?.commit;
             function checkSelection() {
@@ -4411,7 +4411,7 @@ prepare_stopped_git_gateway() {
                         continue;
                     }
                     if (!module[writer]) continue;
-                    const dir = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-launcher-"));
+                    const dir = fs.mkdtempSync(path.join(tmpdir(), "max-launcher-"));
                     try {
                         if (saved.equals(fs.readFileSync(await module[writer](dir)))) return root;
                     } finally {
@@ -4451,7 +4451,7 @@ prepare_stopped_git_gateway() {
                 if (trial.buildId) return next.buildId === trial.buildId;
                 const { readPackageReleaseSlotSync } = await import("./src/infra/package-release-slot-path.ts");
                 const { readGitReleasePlacement } = await import("./src/infra/git-release.ts");
-                const current = readPackageReleaseSlotSync(path.join(base, "aurotrone"));
+                const current = readPackageReleaseSlotSync(path.join(base, "max"));
                 const placement = current && await readGitReleasePlacement(current);
                 return placement?.unserved?.selected === false && placement.unserved.root === fs.realpathSync(target);
             }
@@ -4480,9 +4480,9 @@ prepare_stopped_git_gateway() {
             if (fs.realpathSync(resolveStateDir(env)) !== path.dirname(prefix)) {
                 throw new Error("Could not match the saved Gateway release to its state directory.");
             }
-            env.AUROTRONE_STATE_DIR = path.dirname(prefix);
+            env.MAX_STATE_DIR = path.dirname(prefix);
             recovery = () => resolveServiceRecoveryContext({processEnv: env, serviceEnv: env, invocationCwd: cwd}).command;
-            env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED = "1";
+            env.MAX_RELEASE_LAUNCHER_FORWARDED = "1";
             checkSelection();
             const owned = await ownsCheckout(owner, checkout, env, prefix, entry);
             if (!owned || changes === "dirty") {
@@ -4578,13 +4578,13 @@ install_with_bun() {
     BUN_PLATFORM="${OS/macos/darwin}-$arch"
     local registry pin version target installed_pin package_root old_auro
     local custom_spec=false
-    registry="${AUROTRONE_INSTALL_NPM_REGISTRY:-https://registry.npmjs.org}"
+    registry="${MAX_INSTALL_NPM_REGISTRY:-https://registry.npmjs.org}"
     mktempfile pin
     mktempfile version
-    if is_explicit_package_install_spec "$AUROTRONE_VERSION" ||
-        [[ ! "$AUROTRONE_VERSION" =~ ^[a-zA-Z0-9][a-zA-Z0-9._+-]*$ || "$(to_lowercase_ascii "$AUROTRONE_VERSION")" == main ]]; then
+    if is_explicit_package_install_spec "$MAX_VERSION" ||
+        [[ ! "$MAX_VERSION" =~ ^[a-zA-Z0-9][a-zA-Z0-9._+-]*$ || "$(to_lowercase_ascii "$MAX_VERSION")" == main ]]; then
         if [[ -z "$BUN_PATH" ]]; then
-            ui_error "Bun needs a published npm version or dist-tag. For local tarballs, paths, or git specs, supply --bun-path with the matching Aurotrone fork."
+            ui_error "Bun needs a published npm version or dist-tag. For local tarballs, paths, or git specs, supply --bun-path with the matching Max fork."
             return 2
         fi
         custom_spec=true
@@ -4594,20 +4594,20 @@ install_with_bun() {
     local resolved=""
     BUN_TAG="" BUN_REVISION="" BUN_EXECUTABLE_SHA=""
     if [[ "$custom_spec" != true ]]; then
-        local requested="$AUROTRONE_VERSION"
+        local requested="$MAX_VERSION"
         if [[ "$USE_BETA" == 1 ]]; then requested=beta; fi
         if [[ "$requested" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?)$ ]]; then
             resolved="${requested#v}"
         else
-            download_file "$registry/-/package/aurotrone/dist-tags" "$version" || {
-                ui_error "Cannot resolve Aurotrone dist-tags. Check your registry connection."
+            download_file "$registry/-/package/max/dist-tags" "$version" || {
+                ui_error "Cannot resolve Max dist-tags. Check your registry connection."
                 return 1
             }
             resolved="$(bun_metadata_string "$version" "/$requested")" || {
                 if [[ "$USE_BETA" == 1 ]]; then
                     resolved="$(bun_metadata_string "$version" /latest)" || return 1
                 else
-                    ui_error "Missing or invalid Aurotrone dist-tag: ${requested}. Choose a published version or tag."
+                    ui_error "Missing or invalid Max dist-tag: ${requested}. Choose a published version or tag."
                     return 1
                 fi
             }
@@ -4616,22 +4616,22 @@ install_with_bun() {
             ui_error "Registry did not return an exact published npm version."
             return 1
         fi
-        AUROTRONE_VERSION="$resolved"
-        local pin_url="${AUROTRONE_INSTALL_BUN_PIN_URL:-https://raw.githubusercontent.com/aurotrone/aurotrone/v$resolved/scripts/lib/aurotrone-bun.json}"
+        MAX_VERSION="$resolved"
+        local pin_url="${MAX_INSTALL_BUN_PIN_URL:-https://raw.githubusercontent.com/max/Max/v$resolved/scripts/lib/max-bun.json}"
         pin_url="${pin_url//\{version\}/$resolved}"
         download_file "$pin_url" "$pin" || {
-            ui_error "No Bun pin for Aurotrone ${resolved}. Choose a version with a published pin or use --runtime node."
+            ui_error "No Bun pin for Max ${resolved}. Choose a version with a published pin or use --runtime node."
             return 1
         }
         read_bun_pin "$pin"
     fi
-    target="$(resolve_aurotrone_user_path "$(resolve_aurotrone_effective_home)/.aurotrone/tools/bun-$BUN_TAG/bun")"
+    target="$(resolve_max_user_path "$(resolve_max_effective_home)/.max/tools/bun-$BUN_TAG/bun")"
     if [[ -n "$BUN_PATH" ]]; then
         validate_bun_path || return 1
         target="$BUN_PATH"
     fi
     ui_kv "Runtime" "bun (Node remains the default)"
-    ui_kv "Aurotrone version" "$AUROTRONE_VERSION"
+    ui_kv "Max version" "$MAX_VERSION"
     ui_kv "Bun pin" "${BUN_TAG:-from custom package (checked after install)}"
     ui_kv "Bun asset" "${BUN_ASSET:-provided executable}"
     ui_kv "Bun target" "$target"
@@ -4650,7 +4650,7 @@ install_with_bun() {
     export TMPDIR
     [[ -n "$BUN_PATH" ]] || stage_bun "$target"
     ensure_bun_sqlite
-    old_auro="$(type -P aurotrone || true)"
+    old_auro="$(type -P max || true)"
     local gateway_before_install
     gateway_before_install="$(macos_gateway_runtime_before_install "$old_auro" "$BUN_PATH")"
     bun_package_path
@@ -4660,33 +4660,33 @@ install_with_bun() {
         ui_error "Bun returned an invalid global bin directory. Check your Bun global install configuration."
         return 1
     fi
-    AUROTRONE_BIN="$bin_dir/aurotrone"
-    if [[ -f "$AUROTRONE_BIN" && ! -L "$AUROTRONE_BIN" ]] && previous_entry="$("$BUN_PATH" -e '
+    MAX_BIN="$bin_dir/max"
+    if [[ -f "$MAX_BIN" && ! -L "$MAX_BIN" ]] && previous_entry="$("$BUN_PATH" -e '
         const fs = require("node:fs");
         const path = require("node:path");
         const content = fs.readFileSync(process.argv[1], "utf8");
-        const entry = /^#aurotrone-entry=(\/[^\r\n]+\/aurotrone\.mjs)$/m.exec(content)?.[1];
+        const entry = /^#max-entry=(\/[^\r\n]+\/max\.mjs)$/m.exec(content)?.[1];
         if (!entry) process.exit(1);
         const root = path.dirname(entry);
-        if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).name !== "aurotrone") process.exit(1);
+        if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).name !== "max") process.exit(1);
         const { parseBunCliLauncher } = require(path.join(root, "scripts/lib/bun-cli-launcher.mjs"));
         const owned = parseBunCliLauncher(content);
         if (!owned) process.exit(1);
         process.stdout.write(owned.entryPath);
-    ' "$AUROTRONE_BIN" 2>/dev/null)"; then
-        begin_aurotrone_bin_backup "$AUROTRONE_BIN" "$previous_entry" 1 || return 1
+    ' "$MAX_BIN" 2>/dev/null)"; then
+        begin_max_bin_backup "$MAX_BIN" "$previous_entry" 1 || return 1
     fi
-    run_quiet_step "Installing Aurotrone with Bun" env PATH="$BUN_PACKAGE_PATH" \
-        AUROTRONE_PACKAGE_BUN_LAUNCHER="$BUN_PATH" "$BUN_PATH" add -g --trust \
-        "$(resolve_package_install_spec aurotrone "$AUROTRONE_VERSION")"
+    run_quiet_step "Installing Max with Bun" env PATH="$BUN_PACKAGE_PATH" \
+        MAX_PACKAGE_BUN_LAUNCHER="$BUN_PATH" "$BUN_PATH" add -g --trust \
+        "$(resolve_package_install_spec max "$MAX_VERSION")"
 
 
-    if [[ -L "$AUROTRONE_BIN" ]] || ! grep -Fxq "#aurotrone-bun=$BUN_PATH" "$AUROTRONE_BIN"; then
+    if [[ -L "$MAX_BIN" ]] || ! grep -Fxq "#max-bun=$BUN_PATH" "$MAX_BIN"; then
         ui_error "Bun did not generate the expected launcher. Rerun with the matching fork and trusted package lifecycle scripts."
         return 1
     fi
-    package_root="$(sed -n 's/^#aurotrone-entry=\(.*\)\/aurotrone.mjs$/\1/p' "$AUROTRONE_BIN")"
-    installed_pin="$package_root/scripts/lib/aurotrone-bun.json"
+    package_root="$(sed -n 's/^#max-entry=\(.*\)\/max.mjs$/\1/p' "$MAX_BIN")"
+    installed_pin="$package_root/scripts/lib/max-bun.json"
     if [[ -f "$installed_pin" ]]; then
         if [[ "$custom_spec" == true ]]; then
             read_bun_pin "$installed_pin"
@@ -4702,18 +4702,18 @@ install_with_bun() {
             return 1
         fi
     elif [[ "$custom_spec" == true ]]; then
-        ui_error "Custom package lacks scripts/lib/aurotrone-bun.json. Include its matching Bun pin before installing."
+        ui_error "Custom package lacks scripts/lib/max-bun.json. Include its matching Bun pin before installing."
         return 1
     else
         ui_info "Package predates its bundled Bun pin; verified against the v${resolved} tag pin."
     fi
     local output
-    output="$("$AUROTRONE_BIN" --version)"
-    if [[ "$custom_spec" != true && "$(extract_aurotrone_semver "$output")" != "$resolved" ]]; then
+    output="$("$MAX_BIN" --version)"
+    if [[ "$custom_spec" != true && "$(extract_max_semver "$output")" != "$resolved" ]]; then
         ui_error "Installed launcher returned an unexpected version: ${output}. Rerun the installer."
         return 1
     fi
-    commit_aurotrone_bin_backup || return 1
+    commit_max_bin_backup || return 1
     prepend_path_dir "$bin_dir"
     local escaped_bin="$bin_dir"
     escaped_bin="${escaped_bin//\\/\\\\}"
@@ -4725,11 +4725,11 @@ install_with_bun() {
         echo "  Bash/zsh: export PATH=\"${escaped_bin}:\$PATH\""
         echo "  Fish: fish_add_path --move --prepend -- \"${escaped_bin}\""
     fi
-    if [[ -n "$old_auro" && "$old_auro" != "$AUROTRONE_BIN" ]]; then
+    if [[ -n "$old_auro" && "$old_auro" != "$MAX_BIN" ]]; then
         ui_info "Bun bin directory now takes precedence over ${old_auro} in this session."
     fi
     local mode detail
-    read -r mode detail < <(gateway_service_refresh_plan "$AUROTRONE_BIN") || mode=unknown
+    read -r mode detail < <(gateway_service_refresh_plan "$MAX_BIN") || mode=unknown
 
     if [[ -n "$caller_tmpdir_set" ]]; then
         TMPDIR="$caller_tmpdir"
@@ -4743,9 +4743,9 @@ install_with_bun() {
         refresh_gateway_service_if_loaded --runtime bun --runtime-path "$BUN_PATH"
     elif [[ "$mode" == stage || "$mode" == resume || "$mode" == policy-unknown ]]; then
         local result=""
-        if supports_macos_bun_gateway_refresh "$AUROTRONE_BIN"; then
+        if supports_macos_bun_gateway_refresh "$MAX_BIN"; then
             ui_info "Pinning saved Gateway to Bun"
-            if ! result="$("$AUROTRONE_BIN" "${pin_args[@]}" --stage-only --json 2>/dev/null | "$BUN_PATH" -e '
+            if ! result="$("$MAX_BIN" "${pin_args[@]}" --stage-only --json 2>/dev/null | "$BUN_PATH" -e '
                 let reply;
                 try { reply = JSON.parse(require("fs").readFileSync(0, "utf8")); } catch { process.exit(1); }
                 if (reply?.ok) {
@@ -4760,17 +4760,17 @@ install_with_bun() {
                     report_unmanaged_gateway_service
                     mode=skipped
                 else
-                    ui_warn "Could not refresh the saved Gateway. Check it with: $(aurotrone_command_for_user "$AUROTRONE_BIN") gateway status --deep"
+                    ui_warn "Could not refresh the saved Gateway. Check it with: $(max_command_for_user "$MAX_BIN") gateway status --deep"
                     [[ "$mode" != resume ]] || return 1
                 fi
             fi
         else
-            printf "Leaving the saved Gateway service files unchanged. Check them with: %q gateway status --deep\n" "$AUROTRONE_BIN" >&2
+            printf "Leaving the saved Gateway service files unchanged. Check them with: %q gateway status --deep\n" "$MAX_BIN" >&2
         fi
         if [[ "$mode" == resume ]]; then
             if [[ "$result" == already-installed ]]; then verify_package_root=""; fi
             if [[ "$result" == installed || "$detail" != running ]]; then
-                resume_macos_gateway "$AUROTRONE_BIN" "$detail" || return 1
+                resume_macos_gateway "$MAX_BIN" "$detail" || return 1
             fi
             VERIFY_INSTALL=1
         elif [[ "$mode" == policy-unknown ]]; then
@@ -4778,35 +4778,35 @@ install_with_bun() {
             return 1
         fi
     elif [[ "$mode" == restart ]]; then
-        if "$AUROTRONE_BIN" gateway install --stage-only --update-executor check </dev/null >/dev/null 2>&1; then
-            run_quiet_step "Preparing installed Aurotrone" "$AUROTRONE_BIN" gateway start || return 1
-            run_quiet_step "Pinning existing Gateway to Bun" "$AUROTRONE_BIN" "${pin_args[@]}" --stage-only || return 1
-            run_quiet_step "Resuming gateway service" "$AUROTRONE_BIN" gateway restart --preserve-definition || return 1
+        if "$MAX_BIN" gateway install --stage-only --update-executor check </dev/null >/dev/null 2>&1; then
+            run_quiet_step "Preparing installed Max" "$MAX_BIN" gateway start || return 1
+            run_quiet_step "Pinning existing Gateway to Bun" "$MAX_BIN" "${pin_args[@]}" --stage-only || return 1
+            run_quiet_step "Resuming gateway service" "$MAX_BIN" gateway restart --preserve-definition || return 1
         else
-            printf "Leaving the saved Gateway service files unchanged. Check them with: %q gateway status --deep\n" "$AUROTRONE_BIN" >&2
+            printf "Leaving the saved Gateway service files unchanged. Check them with: %q gateway status --deep\n" "$MAX_BIN" >&2
         fi
         mode=verify
         VERIFY_INSTALL=1
     elif [[ "$mode" == unknown ]]; then
         ui_warn "Could not check whether the Gateway was running; leaving it unchanged"
         [[ "$gateway_before_install" != running ]] || return 1
-    elif [[ "$NO_ONBOARD" != 1 ]] && ! has_aurotrone_config; then
+    elif [[ "$NO_ONBOARD" != 1 ]] && ! has_max_config; then
         if [[ "$mode" != unloaded ]]; then
-            ui_info "Run: $(aurotrone_command_for_user "$AUROTRONE_BIN") onboard --skip-daemon"
+            ui_info "Run: $(max_command_for_user "$MAX_BIN") onboard --skip-daemon"
         elif is_promptable; then
-            "$AUROTRONE_BIN" onboard --install-daemon --daemon-runtime bun <"$(controlling_tty_path)"
+            "$MAX_BIN" onboard --install-daemon --daemon-runtime bun <"$(controlling_tty_path)"
 
-            "$AUROTRONE_BIN" gateway install --runtime bun --runtime-path "$BUN_PATH" --force
+            "$MAX_BIN" gateway install --runtime bun --runtime-path "$BUN_PATH" --force
             mode=verify
         else
-            ui_info "Run: $AUROTRONE_BIN onboard --install-daemon --daemon-runtime bun"
-            ui_info "Then: $AUROTRONE_BIN gateway install --runtime bun --runtime-path $BUN_PATH --force"
+            ui_info "Run: $MAX_BIN onboard --install-daemon --daemon-runtime bun"
+            ui_info "Then: $MAX_BIN gateway install --runtime bun --runtime-path $BUN_PATH --force"
         fi
     elif [[ "$mode" == diagnostic-only ]]; then
         report_unmanaged_gateway_service
     fi
-    ui_success "Aurotrone installed with Bun: ${output}"
-    [[ "$VERIFY_INSTALL" != 1 ]] || verify_installation "$([[ "$mode" == resume ]] || has_aurotrone_config && echo true || echo false)" "$mode" "$verify_package_root"
+    ui_success "Max installed with Bun: ${output}"
+    [[ "$VERIFY_INSTALL" != 1 ]] || verify_installation "$([[ "$mode" == resume ]] || has_max_config && echo true || echo false)" "$mode" "$verify_package_root"
 }
 
 
@@ -4839,11 +4839,11 @@ main() {
     fi
 
     local detected_checkout=""
-    detected_checkout="$(detect_aurotrone_checkout "$PWD" || true)"
+    detected_checkout="$(detect_max_checkout "$PWD" || true)"
 
     if [[ -z "$INSTALL_METHOD" && -n "$detected_checkout" ]]; then
         if ! is_promptable; then
-            ui_info "Found Aurotrone checkout but no TTY; defaulting to npm install"
+            ui_info "Found Max checkout but no TTY; defaulting to npm install"
             INSTALL_METHOD="npm"
         else
             local selected_method=""
@@ -4854,7 +4854,7 @@ main() {
                     ;;
                 *)
                     ui_error "no install method selected"
-                    echo "Re-run with: --install-method git|npm (or set AUROTRONE_INSTALL_METHOD)."
+                    echo "Re-run with: --install-method git|npm (or set MAX_INSTALL_METHOD)."
                     exit 2
                     ;;
             esac
@@ -4880,7 +4880,7 @@ main() {
 
 
     local is_upgrade=false gateway_status_before="" gateway_install_root="" gateway_before_install="" verify_mode=""
-    if check_existing_aurotrone; then
+    if check_existing_max; then
         is_upgrade=true
         VERIFY_INSTALL=1
     fi
@@ -4894,7 +4894,7 @@ main() {
         ensure_node || return $?
     fi
 
-    ui_stage "Installing Aurotrone"
+    ui_stage "Installing Max"
 
     local final_git_dir=""
     if [[ "$INSTALL_METHOD" == "git" ]]; then
@@ -4902,8 +4902,8 @@ main() {
         if [[ -z "$GIT_DIR_EXPLICIT" && -n "$detected_checkout" ]]; then
             final_git_dir="$detected_checkout"
         fi
-        install_aurotrone_from_git "$final_git_dir"
-        if npm list -g aurotrone &>/dev/null; then
+        install_max_from_git "$final_git_dir"
+        if npm list -g max &>/dev/null; then
             retire_npm_owner_after_git_install || return $?
         fi
     else
@@ -4917,19 +4917,19 @@ main() {
 
 
         prepare_git_wrapper_backup_for_npm || return $?
-        install_aurotrone
+        install_max
         local npm_candidate=""
-        npm_candidate="$(resolve_installed_aurotrone_bin || true)"
+        npm_candidate="$(resolve_installed_max_bin || true)"
         if [[ -z "$npm_candidate" ]] || ! "$npm_candidate" --version >/dev/null 2>&1; then
             ui_error "npm replacement failed verification"
-            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
+            restore_max_bin_backup || ui_error "Could not restore the previous max command"
             return 1
         fi
-        if ! commit_aurotrone_bin_backup; then
-            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
+        if ! commit_max_bin_backup; then
+            restore_max_bin_backup || ui_error "Could not restore the previous max command"
             return 1
         fi
-        ui_success "Aurotrone installed"
+        ui_success "Max installed"
         retire_git_wrapper_after_npm_install || return $?
     fi
 
@@ -4942,8 +4942,8 @@ main() {
     configure_install_stage_total
     ui_stage "Finalizing setup"
 
-    AUROTRONE_BIN="$(resolve_installed_aurotrone_bin || true)"
-    warn_duplicate_aurotrone_global_installs || true
+    MAX_BIN="$(resolve_installed_max_bin || true)"
+    warn_duplicate_max_global_installs || true
 
     if [[ "$gateway_before_install" == running-release || "$gateway_before_install" == verify-release ]]; then
         ui_success "The Gateway is running the requested Git revision"
@@ -4954,7 +4954,7 @@ main() {
     local config_present=false defer_success=false
     if [[ "$verify_mode" == stopped ]]; then
         config_present=true
-    elif has_aurotrone_config; then
+    elif has_max_config; then
         config_present=true
         refresh_gateway_service_if_loaded || return $?
     fi
@@ -4967,25 +4967,25 @@ main() {
         should_open_dashboard=true
     elif [[ "$verify_mode" != stopped && "$config_present" == "true" && "$is_upgrade" == "true" ]]; then
         if has_controlling_tty || [[ "$NO_ONBOARD" == "1" || "$NO_PROMPT" == "1" ]]; then
-            local auro="${AUROTRONE_BIN:-}"
+            local auro="${MAX_BIN:-}"
             if [[ -z "$auro" ]]; then
-                auro="$(resolve_installed_aurotrone_bin || true)"
+                auro="$(resolve_installed_max_bin || true)"
             fi
             if [[ -z "$auro" ]]; then
-                ui_info "Skipping doctor (aurotrone not on PATH yet)"
-                warn_aurotrone_not_found
+                ui_info "Skipping doctor (max not on PATH yet)"
+                warn_max_not_found
                 return 0
             fi
             local -a doctor_args=("--fix")
             if [[ "$NO_ONBOARD" == "1" || "$NO_PROMPT" == "1" ]]; then
                 doctor_args+=("--non-interactive")
             fi
-            ui_info "Running aurotrone doctor"
+            ui_info "Running max doctor"
             local doctor_exit=0
             if [[ "$NO_ONBOARD" == "1" || "$NO_PROMPT" == "1" ]]; then
-                AUROTRONE_UPDATE_IN_PROGRESS=1 AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 "$auro" doctor "${doctor_args[@]}" </dev/null || doctor_exit=$?
+                MAX_UPDATE_IN_PROGRESS=1 MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 "$auro" doctor "${doctor_args[@]}" </dev/null || doctor_exit=$?
             else
-                AUROTRONE_UPDATE_IN_PROGRESS=1 AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 "$auro" doctor "${doctor_args[@]}" <"$(controlling_tty_path)" || doctor_exit=$?
+                MAX_UPDATE_IN_PROGRESS=1 MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 "$auro" doctor "${doctor_args[@]}" <"$(controlling_tty_path)" || doctor_exit=$?
             fi
             if (( doctor_exit == 130 )); then
                 abort_install_int
@@ -4996,12 +4996,12 @@ main() {
             fi
             should_open_dashboard=true
             ui_info "Updating plugins"
-            AUROTRONE_UPDATE_IN_PROGRESS=1 run_with_safe_stdin "$auro" plugins update --all || true
+            MAX_UPDATE_IN_PROGRESS=1 run_with_safe_stdin "$auro" plugins update --all || true
         else
-            AUROTRONE_UPDATE_IN_PROGRESS=1 AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 run_doctor || return $?
+            MAX_UPDATE_IN_PROGRESS=1 MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 run_doctor || return $?
             should_open_dashboard=true
             local user_auro
-            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(max_command_for_user "${MAX_BIN:-}")"
             ui_info "No TTY; run ${user_auro} plugins update --all manually"
         fi
     elif [[ "$verify_mode" != stopped && "$config_present" == "true" ]]; then
@@ -5012,9 +5012,9 @@ main() {
     fi
 
     if [[ "$config_present" == "true" && "$verify_mode" != stopped && "$verify_mode" != verify ]]; then
-        local auro="${AUROTRONE_BIN:-}"
+        local auro="${MAX_BIN:-}"
         if [[ -z "$auro" ]]; then
-            auro="$(resolve_installed_aurotrone_bin || true)"
+            auro="$(resolve_installed_max_bin || true)"
         fi
         local mode=unknown
         if [[ -n "$auro" ]]; then
@@ -5034,9 +5034,9 @@ main() {
             resume_macos_gateway "$auro" loaded || return 1
         elif [[ "$mode" == restart ]]; then
             local user_auro
-            user_auro="$(aurotrone_command_for_user "$auro")"
+            user_auro="$(max_command_for_user "$auro")"
             ui_info "Gateway daemon detected; restarting"
-            if AUROTRONE_UPDATE_IN_PROGRESS=1 "$auro" daemon restart < /dev/null >/dev/null 2>&1; then
+            if MAX_UPDATE_IN_PROGRESS=1 "$auro" daemon restart < /dev/null >/dev/null 2>&1; then
                 ui_success "Gateway restarted"
             else
                 ui_warn "Gateway restart failed; try: ${user_auro} daemon restart"
@@ -5047,7 +5047,7 @@ main() {
     if [[ "$defer_success" == "true" ]] && ! verify_installation "$config_present" "$verify_mode"; then
         if [[ "$config_present" != "true" && "$NO_ONBOARD" != "1" ]] && ! is_promptable; then
             local user_auro
-            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(max_command_for_user "${MAX_BIN:-}")"
             ui_info "No TTY; run ${user_auro} onboard to finish setup"
         fi
         return 1
@@ -5063,7 +5063,7 @@ finish_install() {
     if [[ "$INSTALL_METHOD" == "npm" ]]; then
         shell_bin="$(npm_global_bin_dir || true)"
         shell_bin_label="npm global bin dir"
-    elif [[ -x "$HOME/.local/bin/aurotrone" ]]; then
+    elif [[ -x "$HOME/.local/bin/max" ]]; then
         shell_bin="$HOME/.local/bin"
         shell_bin_label="user-local bin dir (~/.local/bin)"
     fi
@@ -5073,7 +5073,7 @@ finish_install() {
     fi
 
     local installed_version="" staged_version=""
-    installed_version="$(resolve_aurotrone_version)"
+    installed_version="$(resolve_max_version)"
     if [[ "${verify_mode:-}" == stopped && -n "$NPM_GATEWAY_RELEASE" ]]; then
         staged_version="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).version)' "$NPM_GATEWAY_RELEASE")"
         installed_version="$staged_version"
@@ -5082,11 +5082,11 @@ finish_install() {
     if [[ "$shell_setup_needed" == "true" ]]; then
         ui_warn "Installed; one shell setup step remains${installed_version:+ (${installed_version})}"
     elif [[ -n "$staged_version" ]]; then
-        ui_success "Aurotrone ${staged_version} is prepared for the next Gateway start."
+        ui_success "Max ${staged_version} is prepared for the next Gateway start."
     elif [[ -n "$installed_version" ]]; then
-        ui_celebrate "🦞 Aurotrone installed successfully (${installed_version})!"
+        ui_celebrate "🦞 Max installed successfully (${installed_version})!"
     else
-        ui_celebrate "🦞 Aurotrone installed successfully!"
+        ui_celebrate "🦞 Max installed successfully!"
     fi
     if [[ "$shell_setup_needed" == "true" ]]; then
         echo "  A piped installer cannot change its parent shell environment."
@@ -5116,37 +5116,37 @@ finish_install() {
 
     if [[ "$INSTALL_METHOD" == "git" && -n "$final_git_dir" ]]; then
         local user_auro
-        user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
+        user_auro="$(max_command_for_user "${MAX_BIN:-}")"
         ui_section "Source install details"
         ui_kv "Checkout" "$final_git_dir"
-        ui_kv "Wrapper" "$HOME/.local/bin/aurotrone"
+        ui_kv "Wrapper" "$HOME/.local/bin/max"
         ui_kv "Update command" "${user_auro} update"
-        ui_kv "Switch to npm" "curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method npm"
+        ui_kv "Switch to npm" "curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method npm"
     fi
 
     if [[ "$config_present" != "true" ]]; then
         if [[ "$NO_ONBOARD" == "1" ]]; then
             local user_auro
-            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(max_command_for_user "${MAX_BIN:-}")"
             ui_info "Skipping onboard (requested); run ${user_auro} onboard later"
         else
             ui_info "Starting setup"
             echo ""
             if is_promptable; then
-                local auro="${AUROTRONE_BIN:-}"
+                local auro="${MAX_BIN:-}"
                 if [[ -z "$auro" ]]; then
-                    auro="$(resolve_installed_aurotrone_bin || true)"
+                    auro="$(resolve_installed_max_bin || true)"
                 fi
                 if [[ -z "$auro" ]]; then
-                    ui_info "Skipping onboarding (aurotrone not on PATH yet)"
-                    warn_aurotrone_not_found
+                    ui_info "Skipping onboarding (max not on PATH yet)"
+                    warn_max_not_found
                     return 0
                 fi
                 exec <"$(controlling_tty_path)"
                 exec "$auro" onboard
             fi
             local user_auro
-            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(max_command_for_user "${MAX_BIN:-}")"
             ui_info "No TTY; run ${user_auro} onboard to finish setup"
         fi
     fi
@@ -5158,7 +5158,7 @@ finish_install() {
     show_footer_links
 }
 
-if [[ "${AUROTRONE_INSTALL_SH_NO_RUN:-0}" != "1" ]]; then
+if [[ "${MAX_INSTALL_SH_NO_RUN:-0}" != "1" ]]; then
     parse_args "$@"
     configure_verbose
     main

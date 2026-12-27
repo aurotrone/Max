@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Anthropic Vertex provider plugin for Claude models on Google Vertex AI."
+summary: "Max Anthropic Vertex provider plugin for Claude models on Google Vertex AI."
 read_when:
   - You are installing, configuring, or auditing the anthropic-vertex plugin
 title: "Anthropic Vertex plugin reference"
@@ -7,33 +7,33 @@ title: "Anthropic Vertex plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone Anthropic Vertex provider plugin for Claude models on Google Vertex AI.
+Max Anthropic Vertex provider plugin for Claude models on Google Vertex AI.
 
 ## Distribution
 
-- Package: `@aurotrone/anthropic-vertex-provider`
-- Install route: npm or AuroHub: `@aurotrone/anthropic-vertex-provider`
+- Package: `@max/anthropic-vertex-provider`
+- Install route: npm or AuroHub: `@max/anthropic-vertex-provider`
 
 ## Surface
 
 - Providers: `anthropic-vertex`
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## Claude Fable 5
 
 Use `anthropic-vertex/claude-fable-5` where the model is available in your Google Cloud region.
-Fable 5 always uses adaptive thinking; Aurotrone defaults to `medium` effort. Stored `off`
+Fable 5 always uses adaptive thinking; Max defaults to `medium` effort. Stored `off`
 and `minimal` settings map to `low` because the model does not support disabling thinking.
 
 ## Claude Sonnet 5
 
 Use `anthropic-vertex/claude-sonnet-5` with Vertex's `global`, `us`, or `eu`
 endpoint. Sonnet 5 defaults to adaptive thinking at `high` effort and supports
-`/think off` or the native `/think xhigh|max` levels. Aurotrone publishes its
+`/think off` or the native `/think xhigh|max` levels. Max publishes its
 1,000,000-token context window and 128,000-token output limit automatically.
 
 Catalog pricing follows [Google's current Vertex pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#anthropics-claude-models):
@@ -43,4 +43,4 @@ cost `$0.20/$2.50` globally or `$0.22/$2.75` in either multi-region endpoint,
 per million tokens. These USD rates apply at both 200K input tokens or less
 and above 200K input tokens.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

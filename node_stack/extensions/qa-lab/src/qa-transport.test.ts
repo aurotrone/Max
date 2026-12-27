@@ -161,7 +161,7 @@ describe("waitForQaTransportOutboundSequence", () => {
   it("returns preview and final edit events for one threaded message", async () => {
     state.createThread({ conversationId: "qa-room", createdBy: "alice", title: "QA thread" });
     const preview = outbound(state, "preview", {
-      senderId: "aurotrone",
+      senderId: "max",
       threadId: "42",
       to: "thread:qa-room/42",
     });
@@ -216,7 +216,7 @@ describe("waitForQaTransportOutboundSequence", () => {
   });
 
   it("does not accept a matching preview that is deleted during final settling", async () => {
-    const preview = outbound(state, "preview", { senderId: "aurotrone" });
+    const preview = outbound(state, "preview", { senderId: "max" });
     edit(state, preview.id, "final marker");
     setTimeout(() => {
       state.deleteMessage({ accountId: "default", messageId: preview.id });
@@ -228,9 +228,9 @@ describe("waitForQaTransportOutboundSequence", () => {
   });
 
   it("does not count an already-final send as a preview", async () => {
-    outbound(state, "stale preview", { senderId: "aurotrone" });
+    outbound(state, "stale preview", { senderId: "max" });
     const sinceCursor = state.getSnapshot().cursor;
-    const final = outbound(state, "final marker", { senderId: "aurotrone" });
+    const final = outbound(state, "final marker", { senderId: "max" });
     edit(state, final.id, "final marker");
 
     await expect(waitForSequence(state, { sinceCursor, timeoutMs: 20 })).rejects.toThrow(

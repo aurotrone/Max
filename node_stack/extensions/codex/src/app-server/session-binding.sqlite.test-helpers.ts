@@ -1,19 +1,19 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   preparePluginStateRead,
   preparePluginStateGuard,
   type OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type { CodexBindingStateStore, StoredCodexAppServerBinding } from "./session-binding.js";
 
 export function createCodexSqliteTestBindingStateStore(
   options: OpenKeyedStoreOptions & { env: NodeJS.ProcessEnv },
 ) {
-  if (!options.env.AUROTRONE_STATE_DIR) {
+  if (!options.env.MAX_STATE_DIR) {
     throw new Error("Codex SQLite binding fixtures require a private state directory");
   }
   const state = createPluginStateSyncKeyedStoreForTests<StoredCodexAppServerBinding>(

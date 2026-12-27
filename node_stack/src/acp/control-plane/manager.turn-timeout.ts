@@ -1,7 +1,7 @@
-import type { AcpRuntimeSessionMode } from "@aurotrone/acp-core/runtime/types";
-import { clampTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import type { AcpRuntimeSessionMode } from "@max/acp-core/runtime/types";
+import { clampTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { resolveAgentTimeoutMs } from "../../agents/timeout.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { settlesWithin } from "../../shared/settle-within.js";
 import { AcpRuntimeError } from "../runtime/errors.js";
@@ -13,7 +13,7 @@ const ACP_TURN_TIMEOUT_REASON = "turn-timeout";
 export const ACP_TURN_TIMEOUT_DETAIL_CODE = "TURN_TIMEOUT";
 
 export function resolveTurnTimeoutMs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   meta: SessionAcpMeta;
 }): number {
   const runtimeTimeoutSeconds = resolveRuntimeOptionsFromMeta(params.meta).timeoutSeconds;

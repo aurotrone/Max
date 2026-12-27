@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveCopilotAuth, tokenFingerprint } from "./auth-bridge.js";
 
 const FAKE_HOME = "/fake-home";
-const tokenEnvs = ["AUROTRONE_GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"];
+const tokenEnvs = ["MAX_GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"];
 type Input = Parameters<typeof resolveCopilotAuth>[0];
 function resolveAuth(input: Input = {}) {
   return resolveCopilotAuth({ agentId: "agent-1", ...input });
@@ -28,7 +28,7 @@ vi.mock("node:os", async (importOriginal) => ({
   homedir: vi.fn(),
 }));
 beforeEach(() => {
-  for (const name of [...tokenEnvs, "AUROTRONE_HOME"]) {
+  for (const name of [...tokenEnvs, "MAX_HOME"]) {
     vi.stubEnv(name, undefined);
   }
   vi.mocked(osHomedir).mockReset().mockReturnValue(FAKE_HOME);
@@ -60,16 +60,16 @@ describe("resolveCopilotAuth", () => {
   it.each([
     [{ copilotHome: "/explicit/home" }, "/explicit/home"],
     [{ agentDir: "/agent/dir" }, "/agent/dir/copilot"],
-    [{}, join(FAKE_HOME, ".aurotrone", "agents", "agent-1", "copilot")],
-    [{ agentId: undefined }, join(FAKE_HOME, ".aurotrone", "agents", "copilot", "copilot")],
+    [{}, join(FAKE_HOME, ".max", "agents", "agent-1", "copilot")],
+    [{ agentId: undefined }, join(FAKE_HOME, ".max", "agents", "copilot", "copilot")],
   ])("resolves copilotHome from %j", (input, expected) => {
     expect(resolveAuth(input).copilotHome).toBe(resolve(expected));
   });
 
-  it("respects AUROTRONE_HOME env var as the home root", () => {
-    vi.stubEnv("AUROTRONE_HOME", "/custom/aurotrone");
+  it("respects MAX_HOME env var as the home root", () => {
+    vi.stubEnv("MAX_HOME", "/custom/max");
     expect(resolveAuth().copilotHome).toBe(
-      resolve("/custom/aurotrone/.aurotrone/agents/agent-1/copilot"),
+      resolve("/custom/max/.max/agents/agent-1/copilot"),
     );
   });
 
@@ -78,7 +78,7 @@ describe("resolveCopilotAuth", () => {
     expect(homes[0]).not.toBe(homes[1]);
     expect(homes).toEqual(
       ["agent-a", "agent-b"].map((id) =>
-        resolve(join(FAKE_HOME, ".aurotrone", "agents", id, "copilot")),
+        resolve(join(FAKE_HOME, ".max", "agents", id, "copilot")),
       ),
     );
   });

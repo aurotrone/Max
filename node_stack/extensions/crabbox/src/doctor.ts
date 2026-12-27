@@ -1,12 +1,12 @@
-import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
+import type { HealthCheck, HealthFinding } from "max/plugin-sdk/health";
 import type {
   OpenKeyedStoreOptions,
   PluginStateEntry,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString as nonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { findCrabboxBinary } from "./crabbox-binary.js";
 import * as managedBinary from "./crabbox-managed-binary.js";
 import {
@@ -31,7 +31,7 @@ const CRABBOX_SETUP_SECRETS_CHECK_ID = "crabbox/setup-secrets";
 const CRABBOX_WARM_IMAGES_CHECK_ID = "crabbox/warm-images";
 
 export type CrabboxDoctorRegistrationHost = {
-  readonly aurotroneRoot: string;
+  readonly maxRoot: string;
   readonly inspectSetupSecrets: (
     names: readonly string[],
     env?: NodeJS.ProcessEnv,
@@ -48,7 +48,7 @@ export type CrabboxDoctorRegistrationHost = {
   ) => Promise<PluginStateEntry<T>[]>;
 };
 
-function createCrabboxCloudWorkerProfileCheck(aurotroneRoot: string): HealthCheck {
+function createCrabboxCloudWorkerProfileCheck(maxRoot: string): HealthCheck {
   return {
     id: CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID,
     kind: "plugin",
@@ -92,7 +92,7 @@ function createCrabboxCloudWorkerProfileCheck(aurotroneRoot: string): HealthChec
         const explicitBinary = nonEmptyString(target.settings?.binary);
         const binary = findCrabboxBinary({
           ...(explicitBinary ? { explicit: explicitBinary } : {}),
-          aurotroneRoot,
+          maxRoot,
           pathEnv: ctx.env?.PATH ?? process.env.PATH,
         });
         const result = binary ? await probe(binary) : undefined;
@@ -123,12 +123,12 @@ function createCrabboxCloudWorkerProfileCheck(aurotroneRoot: string): HealthChec
           checkId: CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID,
           severity: "warning",
           source: "crabbox",
-          message: `${target.label} ${reason}. Aurotrone will install its managed Crabbox before use.`,
+          message: `${target.label} ${reason}. Max will install its managed Crabbox before use.`,
           ...((binary ?? explicitBinary) ? { path: binary ?? explicitBinary } : {}),
           ocPath: target.ocPath,
           target: target.id,
           requirement: `Crabbox ${managedBinary.CRABBOX_MIN_VERSION} or newer`,
-          fixHint: `Run \`aurotrone doctor --fix\` to install the managed Crabbox now, or provision Crabbox ${managedBinary.CRABBOX_MIN_VERSION} or newer using \`${target.ocPath}\`. The existing executable and configuration are preserved.`,
+          fixHint: `Run \`max doctor --fix\` to install the managed Crabbox now, or provision Crabbox ${managedBinary.CRABBOX_MIN_VERSION} or newer using \`${target.ocPath}\`. The existing executable and configuration are preserved.`,
         });
       }
       return findings;
@@ -162,7 +162,7 @@ function createCrabboxCloudWorkerProfileCheck(aurotroneRoot: string): HealthChec
 
 function createCrabboxSetupSecretsCheck(host: CrabboxDoctorRegistrationHost): HealthCheck {
   const repairHint =
-    "Create or repair protected entries with explicit allowed hosts using aurotrone secrets, then run aurotrone doctor --fix. Store values and destination bindings are never inferred or overwritten.";
+    "Create or repair protected entries with explicit allowed hosts using max secrets, then run max doctor --fix. Store values and destination bindings are never inferred or overwritten.";
   const inspect = async (ctx: Parameters<HealthCheck["detect"]>[0]) => {
     const changes: string[] = [];
     const findings: HealthFinding[] = [];
@@ -263,7 +263,7 @@ function createCrabboxSetupSecretsCheck(host: CrabboxDoctorRegistrationHost): He
         return {
           status: "skipped",
           changes: [],
-          reason: "Run aurotrone doctor --fix to persist setup secret migration.",
+          reason: "Run max doctor --fix to persist setup secret migration.",
         };
       }
       return {
@@ -290,7 +290,7 @@ export function registerCrabboxWorkerProviderDoctorChecks(
     host.registerHealthCheck(createCrabboxSetupSecretsCheck(host));
   }
   if (!host.getHealthCheck(CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID)) {
-    host.registerHealthCheck(createCrabboxCloudWorkerProfileCheck(host.aurotroneRoot));
+    host.registerHealthCheck(createCrabboxCloudWorkerProfileCheck(host.maxRoot));
   }
   if (!host.getHealthCheck(CRABBOX_WARM_IMAGES_CHECK_ID)) {
     host.registerHealthCheck({
@@ -356,7 +356,7 @@ export function registerCrabboxWorkerProviderDoctorChecks(
               ...details,
               message: `Warm-image checkpoint ${image.retirement.checkpointId}${display} is still awaiting deletion.${held}`,
               fixHint:
-                "Cleanup retries during periodic maintenance or the next warm-image capture or worker teardown. Confirmed-gone allocation leases are released automatically; live or unconfirmed leases keep their holds. Inspect `aurotrone crabbox warm-images --json` and the Gateway log for holding leases or provider deletion errors if it remains pending.",
+                "Cleanup retries during periodic maintenance or the next warm-image capture or worker teardown. Confirmed-gone allocation leases are released automatically; live or unconfirmed leases keep their holds. Inspect `max crabbox warm-images --json` and the Gateway log for holding leases or provider deletion errors if it remains pending.",
             });
           }
         }

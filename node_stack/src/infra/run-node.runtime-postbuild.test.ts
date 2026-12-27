@@ -5,7 +5,7 @@ import {
   bundledDistPluginFile,
   bundledPluginFile,
   bundledPluginRoot,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, onTestFinished, vi } from "vitest";
 import * as liveGatewayDistFence from "../../scripts/lib/live-gateway-dist-fence.mts";
 import {
@@ -50,9 +50,9 @@ import {
   DIST_RUNTIME_EXTENSION_MANIFEST,
   DIST_RUNTIME_EXTENSION_PACKAGE,
   DIST_RUNTIME_EXTENSION_SKILL,
-  DIST_AUROTRONE_ALIAS_PACKAGE,
-  DIST_AUROTRONE_ALIAS_PLUGIN_SDK_CORE,
-  DIST_AUROTRONE_ALIAS_PLUGIN_SDK_STRING_COERCE,
+  DIST_MAX_ALIAS_PACKAGE,
+  DIST_MAX_ALIAS_PLUGIN_SDK_CORE,
+  DIST_MAX_ALIAS_PLUGIN_SDK_STRING_COERCE,
   BUNDLED_HOOK_METADATA,
   DIST_BUNDLED_HOOK_METADATA,
   DIST_EXTENSION_MANIFEST,
@@ -125,7 +125,7 @@ describe("run-node script", () => {
         files: {
           ...(stamped ? { [RUNTIME_POSTBUILD_STAMP]: currentStamp } : {}),
           ...(dirty === EXTENSION_PACKAGE
-            ? { [EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./index.ts"]}}\n' }
+            ? { [EXTENSION_PACKAGE]: '{"max":{"extensions":["./index.ts"]}}\n' }
             : {}),
           ...(dirty === EXTENSION_MANIFEST
             ? {
@@ -138,7 +138,7 @@ describe("run-node script", () => {
         ...(dirty ? { trackConfig: true } : { oldPaths: [ROOT_SRC, ROOT_TSCONFIG, ROOT_PACKAGE] }),
       });
       if (missing) {
-        await fs.rm(resolvePath(tmp, DIST_AUROTRONE_ALIAS_PACKAGE));
+        await fs.rm(resolvePath(tmp, DIST_MAX_ALIAS_PACKAGE));
       }
       if (immutable) {
         await writeImmutableDeploymentManifest(tmp);
@@ -156,7 +156,7 @@ describe("run-node script", () => {
         spawn,
         spawnSync,
         runRuntimePostBuild,
-        ...(watch ? { env: { AUROTRONE_WATCH_MODE: "1" } } : {}),
+        ...(watch ? { env: { MAX_WATCH_MODE: "1" } } : {}),
         ...(immutable ? { args: ["gateway", "status", "--deep", "--require-rpc", "--json"] } : {}),
       });
       expect(exitCode).toBe(0);
@@ -173,7 +173,7 @@ describe("run-node script", () => {
     },
     {
       label: "runtime postbuild output",
-      missingPath: DIST_AUROTRONE_ALIAS_PACKAGE,
+      missingPath: DIST_MAX_ALIAS_PACKAGE,
       expectedReason: "required runtime postbuild output missing",
     },
   ]) {
@@ -207,7 +207,7 @@ describe("run-node script", () => {
       expect(spawnCalls).toEqual([]);
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
       expect(stderrChunks.join("")).toContain(expectedReason);
-      expect(stderrChunks.join("")).toContain("node aurotrone.mjs");
+      expect(stderrChunks.join("")).toContain("node max.mjs");
     });
   }
 
@@ -243,8 +243,8 @@ describe("run-node script", () => {
         spawn,
         spawnSync,
         env: {
-          AUROTRONE_RUNNER_LOG: "1",
-          AUROTRONE_RUN_NODE_BUILD_LOCK_POLL_MS: "1",
+          MAX_RUNNER_LOG: "1",
+          MAX_RUN_NODE_BUILD_LOCK_POLL_MS: "1",
         },
         stderr: {
           write: (chunk: string | Uint8Array) => {
@@ -281,41 +281,41 @@ describe("run-node script", () => {
       files: {
         [EXTENSION_SRC]: emptyModule,
         [EXTENSION_MANIFEST]: demoManifest,
-        [EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./src/index.ts"]}}\n',
+        [EXTENSION_PACKAGE]: '{"max":{"extensions":["./src/index.ts"]}}\n',
         [DIST_EXTENSION_SRC]: emptyModule,
         [DIST_EXTENSION_MANIFEST]: demoManifest,
-        [DIST_EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./src/index.js"]}}\n',
+        [DIST_EXTENSION_PACKAGE]: '{"max":{"extensions":["./src/index.js"]}}\n',
         [DIST_EXTENSION_RUNTIME_SRC]: emptyModule,
         [DIST_RUNTIME_EXTENSION_MANIFEST]: demoManifest,
-        [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./src/index.js"]}}\n',
+        [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"max":{"extensions":["./src/index.js"]}}\n',
         [RUNTIME_POSTBUILD_STAMP]: currentStamp,
       },
       tracked: false,
       missing: [DIST_EXTENSION_PACKAGE],
     },
     {
-      label: "Aurotrone SDK alias outputs",
+      label: "Max SDK alias outputs",
       files: {
         [ROOT_SRC]: "export const value = 1;\n",
         [ROOT_PACKAGE]:
-          '{"name":"aurotrone-test","exports":{"./plugin-sdk/core":"./dist/plugin-sdk/core.js"}}\n',
+          '{"name":"max-test","exports":{"./plugin-sdk/core":"./dist/plugin-sdk/core.js"}}\n',
         [DIST_PLUGIN_SDK_CORE]: "export const core = true;\n",
-        [DIST_AUROTRONE_ALIAS_PACKAGE]:
-          '{"name":"aurotrone","type":"module","exports":{"./plugin-sdk/core":"./plugin-sdk/core.js"}}\n',
-        [DIST_AUROTRONE_ALIAS_PLUGIN_SDK_CORE]: "export * from '../../../../plugin-sdk/core.js';\n",
+        [DIST_MAX_ALIAS_PACKAGE]:
+          '{"name":"max","type":"module","exports":{"./plugin-sdk/core":"./plugin-sdk/core.js"}}\n',
+        [DIST_MAX_ALIAS_PLUGIN_SDK_CORE]: "export * from '../../../../plugin-sdk/core.js';\n",
         [RUNTIME_POSTBUILD_STAMP]: currentStamp,
       },
       buildPaths: [
         ROOT_SRC,
         DIST_ENTRY,
         DIST_PLUGIN_SDK_CORE,
-        DIST_AUROTRONE_ALIAS_PACKAGE,
-        DIST_AUROTRONE_ALIAS_PLUGIN_SDK_CORE,
+        DIST_MAX_ALIAS_PACKAGE,
+        DIST_MAX_ALIAS_PLUGIN_SDK_CORE,
         BUILD_STAMP,
         RUNTIME_POSTBUILD_STAMP,
       ],
       tracked: true,
-      missing: [DIST_AUROTRONE_ALIAS_PLUGIN_SDK_CORE],
+      missing: [DIST_MAX_ALIAS_PLUGIN_SDK_CORE],
     },
     {
       label: "core runtime postbuild outputs",
@@ -394,10 +394,10 @@ describe("run-node script", () => {
       files: {
         [DIST_EXTENSION_INDEX]: emptyModule,
         [DIST_EXTENSION_MANIFEST]: demoManifest,
-        [DIST_EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./index.js"]}}\n',
+        [DIST_EXTENSION_PACKAGE]: '{"max":{"extensions":["./index.js"]}}\n',
         [DIST_RUNTIME_EXTENSION_INDEX]: emptyModule,
         [DIST_RUNTIME_EXTENSION_MANIFEST]: demoManifest,
-        [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./index.js"]}}\n',
+        [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"max":{"extensions":["./index.js"]}}\n',
         [RUNTIME_POSTBUILD_STAMP]: currentStamp,
       },
     });
@@ -449,7 +449,7 @@ describe("run-node script", () => {
     removeExtensions: boolean;
   }>([
     {
-      label: "Aurotrone SDK alias outputs when dist extensions are absent",
+      label: "Max SDK alias outputs when dist extensions are absent",
       setup: {
         files: {
           [DIST_PLUGIN_SDK_CORE]: "export const core = true;\n",
@@ -460,12 +460,12 @@ describe("run-node script", () => {
       removeExtensions: true,
     },
     {
-      label: "private Aurotrone SDK dist files that package exports omit",
+      label: "private Max SDK dist files that package exports omit",
       setup: {
         files: {
           [ROOT_PACKAGE]: JSON.stringify(
             {
-              name: "aurotrone-test",
+              name: "max-test",
               exports: {
                 "./plugin-sdk/string-coerce-runtime": "./dist/plugin-sdk/string-coerce-runtime.js",
               },
@@ -475,9 +475,9 @@ describe("run-node script", () => {
           ),
           "dist/plugin-sdk/string-coerce-runtime.js": "export const publicRuntime = true;\n",
           "dist/plugin-sdk/ssrf-runtime-internal.js": "export const internal = true;\n",
-          [DIST_AUROTRONE_ALIAS_PACKAGE]:
-            '{"name":"aurotrone","type":"module","exports":{"./plugin-sdk/string-coerce-runtime":"./plugin-sdk/string-coerce-runtime.js"}}\n',
-          [DIST_AUROTRONE_ALIAS_PLUGIN_SDK_STRING_COERCE]:
+          [DIST_MAX_ALIAS_PACKAGE]:
+            '{"name":"max","type":"module","exports":{"./plugin-sdk/string-coerce-runtime":"./plugin-sdk/string-coerce-runtime.js"}}\n',
+          [DIST_MAX_ALIAS_PLUGIN_SDK_STRING_COERCE]:
             "export * from '../../../../plugin-sdk/string-coerce-runtime.js';\n",
           [RUNTIME_POSTBUILD_STAMP]: currentStamp,
         },
@@ -640,7 +640,7 @@ describe("run-node script", () => {
         [EXTENSION_MANIFEST]: demoManifest,
         [DIST_EXTENSION_INDEX]: emptyModule,
         [bundledPluginFile("qa-lab", "index.ts")]: emptyModule,
-        [bundledPluginFile("qa-lab", "aurotrone.plugin.json")]:
+        [bundledPluginFile("qa-lab", "max.plugin.json")]:
           '{"id":"qa-lab","configSchema":{"type":"object"}}\n',
         [distQaLabIndex]: emptyModule,
         [QA_LAB_PLUGIN_SDK_ENTRY]: "export {};\n",
@@ -655,13 +655,13 @@ describe("run-node script", () => {
         tmp,
         spawn: bootstrap.spawn,
         spawnSync: bootstrap.spawnSync,
-        env: { AUROTRONE_BUILD_PRIVATE_QA: "0" },
+        env: { MAX_BUILD_PRIVATE_QA: "0" },
         runRuntimePostBuild: syncBundledPluginMetadata,
       }),
     ).toBe(0);
     expect(bootstrap.spawnCalls).toEqual([statusCommandSpawn()]);
     await expect(fs.readFile(resolvePath(tmp, distQaLabIndex), "utf8")).resolves.toBe(emptyModule);
-    await expectManifestId(tmp, bundledDistPluginFile("qa-lab", "aurotrone.plugin.json"), "qa-lab");
+    await expectManifestId(tmp, bundledDistPluginFile("qa-lab", "max.plugin.json"), "qa-lab");
 
     const gateway = createCurrentGitSpawnRecorder({ gitStatus });
     expect(

@@ -72,7 +72,7 @@ export async function runSystemAgent(
   const boundOpts: RunSystemAgentOptions = { ...opts, verifiedInference: binding };
   const run = () => runBoundSystemAgent(boundOpts, runtime);
   const route = binding.execution;
-  if (route.runner !== "embedded" || route.agentHarnessRuntimeOverride === "aurotrone") {
+  if (route.runner !== "embedded" || route.agentHarnessRuntimeOverride === "max") {
     return await run();
   }
   const { resolveAgentWorkspaceDir } = await import("../agents/agent-scope.js");
@@ -130,7 +130,7 @@ async function runBoundSystemAgent(
     }
     const overview = await withProgress(
       {
-        label: "Loading Aurotrone overview…",
+        label: "Loading Max overview…",
         indeterminate: true,
         delayMs: 0,
         fallback: "none",
@@ -158,7 +158,7 @@ async function runBoundSystemAgent(
   const inputIsTty = (input as { isTTY?: boolean }).isTTY === true;
   const outputIsTty = (output as { isTTY?: boolean }).isTTY === true;
   if (!inputIsTty || !outputIsTty) {
-    runtime.error("Aurotrone needs an interactive TTY. Use --message for one command.");
+    runtime.error("Max needs an interactive TTY. Use --message for one command.");
     runtime.exit(1);
     return;
   }

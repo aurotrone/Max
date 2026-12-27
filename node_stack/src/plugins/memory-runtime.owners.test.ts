@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createAurotroneTestState as createState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState as createState } from "../test-utils/max-test-state.js";
 import type { EmbeddingProviderAdapter } from "./embedding-provider-types.js";
 import { createPluginRecord } from "./loader-records.js";
 import { activatePluginRegistry } from "./loader-shared.js";
@@ -61,8 +61,8 @@ const { createMemoryRuntime } = await vi.importActual<{
 
 function memoryConfig(
   workspace: string,
-  search: NonNullable<AurotroneConfig["memory"]>["search"],
-): AurotroneConfig {
+  search: NonNullable<MaxConfig["memory"]>["search"],
+): MaxConfig {
   return {
     plugins: { enabled: false },
     agents: { defaults: { workspace } },
@@ -76,7 +76,7 @@ function embeddingProvider(id: string, close: () => Promise<void>, embed = async
 
 async function getManager(
   owner: ReturnType<typeof registerMemoryOwner>,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   overrides: Partial<Parameters<MemoryPluginRuntime["getMemorySearchManager"]>[0]> = {},
 ) {
   const result = await owner.runtime.getMemorySearchManager({ cfg, agentId: "main", ...overrides });
@@ -88,7 +88,7 @@ async function expectAvailable(manager: Awaited<ReturnType<typeof getManager>>, 
   await expect(manager.probeEmbeddingAvailability()).resolves.toMatchObject({ ok });
 }
 
-function registerMemoryOwner(config: AurotroneConfig, options: { legacy?: boolean } = {}) {
+function registerMemoryOwner(config: MaxConfig, options: { legacy?: boolean } = {}) {
   const owner = createTestPluginRegistry();
   const record = createPluginRecord({ ...fixture, id: "memory-fixture" });
   record.kind = "memory";
@@ -110,7 +110,7 @@ function registerMemoryOwner(config: AurotroneConfig, options: { legacy?: boolea
 
 function registerAdapter(
   owner: ReturnType<typeof registerMemoryOwner>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   adapter: EmbeddingProviderAdapter,
 ) {
   const { id } = adapter;
@@ -428,7 +428,7 @@ it("unwinds prepared memory admission when another runtime rejects preparation",
 });
 
 it("restarts a carried-over memory service only when an embedding adapter retires", async () => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   const owner = createTestPluginRegistry();
   const record = createPluginRecord({ ...fixture, id: "memory-fixture" });
   record.kind = "memory";

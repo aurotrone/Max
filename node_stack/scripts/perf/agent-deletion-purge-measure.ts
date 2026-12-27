@@ -25,12 +25,12 @@ assert(Number.isFinite(databaseGiB) && databaseGiB >= 0 && databaseGiB <= 40);
 assert(values.prepare || databaseGiB === 0, "--database-gib requires --prepare");
 const root = path.resolve(values["state-dir"]);
 const marker = path.join(root, ".agent-deletion-purge-measure.json");
-const ownerPath = path.resolve(values.owner ?? "src/state/aurotrone-agent-execution-owner.ts");
+const ownerPath = path.resolve(values.owner ?? "src/state/max-agent-execution-owner.ts");
 const ownerSha256 = createHash("sha256").update(fs.readFileSync(ownerPath)).digest("hex");
 if (values.owner) {
   registerHooks({
     resolve(specifier, context, nextResolve) {
-      if (/\/aurotrone-agent-execution-owner\.(?:js|ts)$/.test(specifier)) {
+      if (/\/max-agent-execution-owner\.(?:js|ts)$/.test(specifier)) {
         return nextResolve(pathToFileURL(ownerPath).href, context);
       }
       return nextResolve(specifier, context);
@@ -43,32 +43,32 @@ if (values.prepare) {
 } else {
   assert.equal(JSON.parse(fs.readFileSync(marker, "utf8")).marker, "deletion-purge-v1");
 }
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 const {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { withAgentDeletion } = await import("../../src/agents/agent-lifecycle-registry.js");
 const { captureAgentDeletionDatabaseExecution } =
-  await import("../../src/state/aurotrone-agent-execution.js");
+  await import("../../src/state/max-agent-execution.js");
 const { createAgentDatabaseDeletionRefusal, recordAgentDatabaseAdmissions } =
   await import("../../src/state/agent-database-admission.js");
 const agentId = "doomed";
 const workspaceDir = path.join(root, "workspace");
 const agentDir = path.join(root, "agents", agentId, "agent");
-const target = { agentId, path: path.join(agentDir, "aurotrone-agent.sqlite") };
+const target = { agentId, path: path.join(agentDir, "max-agent.sqlite") };
 const cfg = { agents: { entries: { doomed: { workspace: workspaceDir }, keeper: {} } } };
 setRuntimeConfigSnapshot(cfg);
 try {
   if (values.prepare) {
-    fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
-    runAurotroneAgentWriteTransaction((database) => {
+    fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(cfg));
+    runMaxAgentWriteTransaction((database) => {
       for (let index = 0; index < 3_000; index++) {
         writeSessionEntry(database, `agent:${agentId}:session-${index}`, {
           sessionId: `synthetic-${index}`,
@@ -78,7 +78,7 @@ try {
       }
     }, target);
     if (databaseGiB > 0) {
-      const { db } = openAurotroneAgentDatabase(target);
+      const { db } = openMaxAgentDatabase(target);
       const pageSize = Number(db.prepare("PRAGMA page_size").get()!.page_size);
       const size = () => Number(db.prepare("PRAGMA page_count").get()!.page_count) * pageSize;
       const payload = JSON.stringify({
@@ -94,7 +94,7 @@ try {
       let rows = 0;
       db.exec("PRAGMA wal_autocheckpoint=0");
       while (size() < databaseGiB * 1024 ** 3) {
-        runAurotroneAgentWriteTransaction(() => {
+        runMaxAgentWriteTransaction(() => {
           for (let index = 0; index < 128; index++, rows++) {
             insert.run(`synthetic-${rows % 3_000}`, Math.floor(rows / 3_000) + 1, payload);
           }
@@ -195,6 +195,6 @@ try {
     });
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

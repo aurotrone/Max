@@ -7,8 +7,8 @@ import {
   type Transferable,
   type Worker,
 } from "node:worker_threads";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import {
   BrokerNativeResourceCloseError,
   type BrokerResourceResponse,

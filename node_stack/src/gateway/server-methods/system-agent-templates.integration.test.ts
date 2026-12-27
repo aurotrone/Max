@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -23,7 +23,7 @@ import {
   validateAgentRunDelegatedAuthority,
 } from "../../infra/agent-run-registry.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { listSystemAgentAuditEntriesForTests } from "../../system-agent/audit.test-support.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import { loadSystemAgentOverview } from "../../system-agent/overview.js";
@@ -33,7 +33,7 @@ import {
 } from "../../system-agent/system-agent.test-helpers.js";
 import type { withResolvedAuroHubSource } from "../../templates/aurohub-source.js";
 import { readTemplateManifestFile } from "../../templates/reader.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import { cancelAgentRuntimeBoundApprovals } from "./approval-run-cancellation.js";
 import { prepareDelegatedSystemAgentApproval } from "./system-agent-approval.js";
@@ -58,7 +58,7 @@ vi.mock("./agents-onboarding.js", async (original) => ({
 vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   resetAgentRunRegistryForTest();
   vi.restoreAllMocks();
@@ -94,13 +94,13 @@ it.for([
       "trust-approved",
       "trust-explicit-full",
     ].includes(scenario);
-    await withAurotroneTestState({ label: "setup-template" }, async (state) => {
-      let config: AurotroneConfig = {
+    await withMaxTestState({ label: "setup-template" }, async (state) => {
+      let config: MaxConfig = {
         gateway: { controlUi: { experimental: { templates: scenario !== "labs" } } },
         agents: {
           defaults: {
             model: "openai/gpt-5.5",
-            models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+            models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
           },
           entries: { main: { workspace: state.path("main-workspace") } },
         },
@@ -111,7 +111,7 @@ it.for([
       await state.writeJson("published-release/package.json", {
         name: source.packageName,
         version: source.version,
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       });
       await state.writeText(
         "published-release/AURO.md",
@@ -226,7 +226,7 @@ it.for([
           };
           const sessions = new Map([["template-helper", session]]);
           const options = {
-            req: { type: "req", id: "helper-install", method: "aurotrone.chat" },
+            req: { type: "req", id: "helper-install", method: "max.chat" },
             params: {},
             respond: vi.fn(),
             isWebchatConnect: () => false,

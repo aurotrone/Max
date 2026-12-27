@@ -1,31 +1,31 @@
 import type {
   ChannelOutboundAdapter,
   ChannelOutboundContext,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import {
   createMessageReceiptFromOutboundResults,
   createReplyToFanout,
   resolveOutboundSendDep,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
+} from "max/plugin-sdk/channel-outbound";
+import { attachChannelToResult } from "max/plugin-sdk/channel-send-result";
 import {
   renderPresentationForDelivery,
   renderMessagePresentationFallbackText,
   type MessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
+} from "max/plugin-sdk/interactive-runtime";
+import { chunkMarkdownTextWithMode } from "max/plugin-sdk/reply-chunking";
 import {
   resolveSendableOutboundReplyParts,
   sendPayloadMediaSequence,
-} from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { sendMessageMatrix, sendPollMatrix } from "./matrix/send.js";
 import type { MatrixExtraContentFields } from "./matrix/send/types.js";
 import { matrixPresentationCapabilities } from "./presentation-capabilities.js";
 
-const MATRIX_AUROTRONE_PRESENTATION_KEY = "com.aurotrone.presentation" as const;
-const MATRIX_AUROTRONE_PRESENTATION_TYPE = "message.presentation" as const;
+const MATRIX_MAX_PRESENTATION_KEY = "com.max.presentation" as const;
+const MATRIX_MAX_PRESENTATION_TYPE = "message.presentation" as const;
 const MATRIX_EMPTY_PRESENTATION_FALLBACK_TEXT = "---";
 
 type MatrixChannelData = {
@@ -46,11 +46,11 @@ function resolveMatrixPresentationContent(
   payload: ReplyPayload,
 ): Record<string, unknown> | undefined {
   const extraContent = asOptionalRecord(resolveMatrixChannelData(payload).extraContent);
-  const presentation = asOptionalRecord(extraContent?.[MATRIX_AUROTRONE_PRESENTATION_KEY]);
+  const presentation = asOptionalRecord(extraContent?.[MATRIX_MAX_PRESENTATION_KEY]);
   if (
     !presentation ||
     presentation.version !== 1 ||
-    presentation.type !== MATRIX_AUROTRONE_PRESENTATION_TYPE
+    presentation.type !== MATRIX_MAX_PRESENTATION_TYPE
   ) {
     return undefined;
   }
@@ -75,10 +75,10 @@ function renderMatrixPresentationPayload(params: {
       matrix: {
         ...matrixData,
         extraContent: {
-          [MATRIX_AUROTRONE_PRESENTATION_KEY]: {
+          [MATRIX_MAX_PRESENTATION_KEY]: {
             ...params.presentation,
             version: 1,
-            type: MATRIX_AUROTRONE_PRESENTATION_TYPE,
+            type: MATRIX_MAX_PRESENTATION_TYPE,
           },
         },
       },
@@ -109,7 +109,7 @@ export function resolveMatrixExtraContent(
   payload: ReplyPayload,
 ): MatrixExtraContentFields | undefined {
   const presentation = resolveMatrixPresentationContent(payload);
-  return presentation ? { [MATRIX_AUROTRONE_PRESENTATION_KEY]: presentation } : undefined;
+  return presentation ? { [MATRIX_MAX_PRESENTATION_KEY]: presentation } : undefined;
 }
 
 function resolveMatrixDeliveryProgress(

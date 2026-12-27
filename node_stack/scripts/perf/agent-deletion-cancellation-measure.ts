@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
@@ -25,24 +25,24 @@ assert(values["state-dir"] && globalThis.gc, "Supply --state-dir and --expose-gc
 assert(!values["baseline-owner"] || (!values.owner && !values["cpu-profile"]));
 const root = path.resolve(values["state-dir"]);
 const seed = JSON.parse(readFileSync(path.join(root, ".agent-startup-inspection.json"), "utf8"));
-assert.equal(seed.marker, "aurotrone-agent-startup-inspection-v1");
+assert.equal(seed.marker, "max-agent-startup-inspection-v1");
 assert.equal(seed.seedIncomplete, false, "Complete the existing seed first");
-const databasePath = path.join(root, "agents/main/agent/aurotrone-agent.sqlite");
+const databasePath = path.join(root, "agents/main/agent/max-agent.sqlite");
 assert(statSync(databasePath).size >= 35 * 1024 ** 3, "Requires the 35-GiB fixture");
 const markerPath = path.join(root, ".agent-deletion-cancellation.json");
 process.env = {
-  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
   XDG_CACHE_HOME: path.join(root, "cache"),
 };
-const cfg: AurotroneConfig = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+const cfg: MaxConfig = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { closeAurotroneAgentDatabasesAsync, runAurotroneAgentWriteTransaction } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync, runMaxAgentWriteTransaction } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 setRuntimeConfigSnapshot(cfg);
 try {
   if (values.prepare) {
@@ -66,7 +66,7 @@ try {
     }
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < 349; index++) {
           writeSessionEntry(database, `agent:main:subagent:deletion-${index}`, {
@@ -231,6 +231,6 @@ try {
     }
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

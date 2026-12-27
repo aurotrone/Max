@@ -8,7 +8,7 @@ import {
   type FixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadGatewayModelCatalogSnapshot } from "../gateway/server-model-catalog.js";
 import { getPluginMetadataSnapshotCache, retirePluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -89,7 +89,7 @@ function currentRuntime(fixture: Fleet, index = 0) {
 function refreshFleet(
   fixture: Fleet,
   agentIds?: Set<string>,
-  config: AurotroneConfig = fixture.config,
+  config: MaxConfig = fixture.config,
 ) {
   return refreshPreparedModelRuntimeSnapshots(config, {
     catalogMode: "static",
@@ -164,7 +164,7 @@ afterAll(async () => {
 });
 
 function installCatalogWorkerProbe(source: string) {
-  const probe = path.join(makeTempDir("aurotrone-catalog-routes-"), "probe.cjs");
+  const probe = path.join(makeTempDir("max-catalog-routes-"), "probe.cjs");
   fs.writeFileSync(probe, source);
   vi.stubEnv(
     "NODE_OPTIONS",
@@ -182,7 +182,7 @@ const workerFailureWarnings = () =>
 
 describe("Gateway catalog worker pool", () => {
   beforeEach(() => {
-    vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
+    vi.stubEnv("CODEX_HOME", makeTempDir("max-worker-empty-codex-"));
   });
   it.skipIf(Boolean(process.versions.bun))(
     "removes live nested worker routes on catalog retirement",
@@ -262,7 +262,7 @@ describe("Gateway catalog worker pool", () => {
     const agentId = fixture.agentIds[0]!;
     const sibling = fixture.snapshots[1]!;
     const skillKey = "catalog-env-fixture";
-    const envKey = "AUROTRONE_CATALOG_SKILL_FIXTURE";
+    const envKey = "MAX_CATALOG_SKILL_FIXTURE";
     vi.stubEnv(envKey, undefined);
     const refresh = async () => {
       await refreshFleet(fixture, new Set([agentId]));
@@ -511,7 +511,7 @@ describe("Gateway catalog worker pool", () => {
         for (const next of ["B", "A"]) {
           const previous = current();
           if (identity === "source") {
-            const config: AurotroneConfig =
+            const config: MaxConfig =
               next === "A"
                 ? fixture.config
                 : {
@@ -787,7 +787,7 @@ describe("Gateway catalog worker pool", () => {
       await loadFleetAuth(fixture);
       expect(observed.spawned).toHaveLength(1);
       const nextMarker = path.join(fixture.root, "next-environment-marker.txt");
-      vi.stubEnv("AUROTRONE_WORKER_CATALOG_MARKER", nextMarker);
+      vi.stubEnv("MAX_WORKER_CATALOG_MARKER", nextMarker);
       const publish = () => refreshFleet(fixture);
       const replacement = () => currentRuntime(fixture);
       if (shutdown) {

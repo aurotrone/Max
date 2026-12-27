@@ -6,9 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const KEYCHAIN_ROOT_PREFIX = "aurotrone-ios-signing-keychain-";
+const KEYCHAIN_ROOT_PREFIX = "max-ios-signing-keychain-";
 const KEYCHAIN_NAME = "signing.keychain";
-const PROBE_ROOT_PREFIX = "aurotrone-ios-codesign-probe-";
+const PROBE_ROOT_PREFIX = "max-ios-codesign-probe-";
 const KEYCHAIN_LIFETIME_SECONDS = 10_800;
 const FASTLANE_TIMEOUT_MS = 60_000;
 const IDENTITY_TIMEOUT_MS = 15_000;

@@ -1,6 +1,6 @@
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import { describe, expect, it, vi } from "vitest";
 import type { installPluginFromAuroHub } from "../plugins/aurohub.js";
 import {
@@ -11,8 +11,8 @@ import {
 import { preflightTemplatePackage } from "./packages.js";
 import { emptyPluginCapabilityEvidence } from "./packages.test-support.js";
 
-vi.mock("@aurotrone/fs-safe/temp", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/temp")>();
+vi.mock("@max/fs-safe/temp", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/temp")>();
   return { ...actual, tempWorkspace: vi.fn(actual.tempWorkspace) };
 });
 
@@ -21,7 +21,7 @@ type Probe = typeof installPluginFromAuroHub;
 type PluginProbe = Extract<Awaited<ReturnType<Probe>>, { ok: true }>;
 const pluginProbe = (overrides: Partial<PluginProbe> = {}) =>
   testPluginProbe({
-    artifactInspection: { format: "aurotrone", mapped: ["plugin"], unavailable: [] },
+    artifactInspection: { format: "max", mapped: ["plugin"], unavailable: [] },
     ...overrides,
   });
 const inspectPluginCapabilities = vi.fn((_rootDir: string, pluginId: string) => ({
@@ -98,7 +98,7 @@ describe("preflightTemplatePackage isolated plugin inspection", () => {
       detectedFormat: "claude",
       mapped: ["commands", "skills"],
       unavailable: ["agents"],
-      adapterIdentity: expect.stringMatching(/^aurotrone\//),
+      adapterIdentity: expect.stringMatching(/^max\//),
     });
   });
 
@@ -133,7 +133,7 @@ describe("preflightTemplatePackage isolated plugin inspection", () => {
     let cleanupFailureInjected = false;
     vi.mocked(tempWorkspace).mockImplementationOnce(async (options) => {
       const actual =
-        await vi.importActual<typeof import("@aurotrone/fs-safe/temp")>("@aurotrone/fs-safe/temp");
+        await vi.importActual<typeof import("@max/fs-safe/temp")>("@max/fs-safe/temp");
       const workspace = await actual.tempWorkspace(options);
       const cleanup = workspace.cleanup.bind(workspace);
       workspace.cleanup = async () => {
@@ -167,7 +167,7 @@ describe("preflightTemplatePackage isolated plugin inspection", () => {
       installId: "audit",
       installedIntegrity: integrity,
       installedAt: "2026-08-06T00:00:00.000Z",
-      detectedFormat: "aurotrone",
+      detectedFormat: "max",
       mapped: ["plugin"],
       unavailable: [],
     });

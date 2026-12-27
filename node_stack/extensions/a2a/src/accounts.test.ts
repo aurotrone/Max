@@ -1,26 +1,26 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withEnv, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+import { getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { withEnv, withStateDirEnv } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { resolveA2aChannelAccount } from "./accounts.js";
 import { a2aChannelPlugin } from "./channel.js";
 
-const PLACEHOLDER = "${AUROTRONE_A2A_TEST_UNSET_INBOUND}";
+const PLACEHOLDER = "${MAX_A2A_TEST_UNSET_INBOUND}";
 
 function withPeers(
   peers: Record<string, unknown>,
   run: (cfg: ReturnType<typeof getRuntimeConfig>) => void | Promise<void>,
 ) {
   return withStateDirEnv("a2a-accounts-", async ({ stateDir }) => {
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     fs.writeFileSync(configPath, JSON.stringify({ channels: { a2a: { peers } } }));
     const cfg = withEnv(
       {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_A2A_TEST_LITERAL: undefined,
-        AUROTRONE_A2A_TEST_UNSET_INBOUND: undefined,
-        AUROTRONE_A2A_TEST_UNSET_OUTBOUND: undefined,
+        MAX_CONFIG_PATH: configPath,
+        MAX_A2A_TEST_LITERAL: undefined,
+        MAX_A2A_TEST_UNSET_INBOUND: undefined,
+        MAX_A2A_TEST_UNSET_OUTBOUND: undefined,
       },
       () => getRuntimeConfig({ pin: false }),
     );
@@ -29,9 +29,9 @@ function withPeers(
 }
 
 it("keeps an escaped literal token that merely looks like a reference", async () => {
-  await withPeers({ literal: { token: "$${AUROTRONE_A2A_TEST_LITERAL}" } }, (cfg) => {
+  await withPeers({ literal: { token: "$${MAX_A2A_TEST_LITERAL}" } }, (cfg) => {
     const account = resolveA2aChannelAccount({ cfg });
-    expect(account.config.peers?.literal?.token).toBe("${AUROTRONE_A2A_TEST_LITERAL}");
+    expect(account.config.peers?.literal?.token).toBe("${MAX_A2A_TEST_LITERAL}");
     expect(account.configured).toBe(true);
   });
 });
@@ -60,7 +60,7 @@ it("keeps unresolved peers in the saved config when setup adds a peer", async ()
   const lost = {
     token: PLACEHOLDER,
     url: "https://peer.example.test",
-    outboundToken: "${AUROTRONE_A2A_TEST_UNSET_OUTBOUND}",
+    outboundToken: "${MAX_A2A_TEST_UNSET_OUTBOUND}",
   };
   await withPeers({ lost }, (cfg) => {
     const next = a2aChannelPlugin.setupContract?.applyAccountConfig({

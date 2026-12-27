@@ -27,7 +27,7 @@ const samples = integer(values.samples, "samples");
 const artifactRoot = resolve(".local/lane2106-r261/session-bench");
 await mkdir(artifactRoot, { recursive: true });
 const root = await mkdtemp(artifactRoot + "/state-");
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 
 const { configureAiTransportHost, createAiTransportHost, runWithAiTransportHost } =
   await import("../../packages/ai/src/host.js");
@@ -235,7 +235,7 @@ async function prepare(side: string) {
     provider: model.provider,
     modelId: model.id,
     model,
-    harnessRuntime: "aurotrone",
+    harnessRuntime: "max",
     workspaceDir: root,
     agentDir: root + "/agent",
     preparedAuthPlan: buildAgentRuntimeAuthPlan({
@@ -287,7 +287,7 @@ function fingerprint(session: SessionFixture) {
   return {
     wireHash: hash("sha256", wire),
     inputHash: hash("sha256", JSON.stringify(request.input)),
-    replay: Reflect.get(result, "aurotroneResponsesInputReplay"),
+    replay: Reflect.get(result, "maxResponsesInputReplay"),
     inputItems: request.input.length,
     wireBytes: Buffer.byteLength(wire),
   };

@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { getAdmittedRunDelegatedAuthority } from "../../agents/admitted-run-context.js";
@@ -15,7 +15,7 @@ import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.
 import { withoutGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   registerAgentRunDelegatedAuthorityClosedHandler,
   releaseAgentRunDelegatedAuthority,
@@ -67,7 +67,7 @@ type StreamApprovalFixture = {
   deliveries: ExecApprovalRequest[];
   changeSandboxImage: () => void;
   runSandboxShell: Mock<SandboxBackendHandle["runShellCommand"]>;
-  setConfig: (update: (current: AurotroneConfig) => AurotroneConfig) => void;
+  setConfig: (update: (current: MaxConfig) => MaxConfig) => void;
 };
 
 export function approvedStreamJob() {
@@ -114,7 +114,7 @@ export async function withStreamApprovalFixture(
       },
     ],
   });
-  let config: AurotroneConfig = {
+  let config: MaxConfig = {
     ...cfg,
     agents: {
       ...cfg.agents,
@@ -191,7 +191,7 @@ export async function withStreamApprovalFixture(
   operator.connId = operatorConnId;
   operator.connect.client = {
     ...operator.connect.client,
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     mode: "webchat",
   };
   fixture.context.getClientConnIds = (predicate) =>

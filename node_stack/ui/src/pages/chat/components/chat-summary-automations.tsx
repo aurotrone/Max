@@ -342,7 +342,7 @@ export function ChatSummaryAutomations(props: ChatSummaryAutomationsProps) {
     </div>
   );
   return (
-    <aurotrone-chat-summary-automations ref={(element) => (host = element)}>
+    <max-chat-summary-automations ref={(element) => (host = element)}>
       {localInventory?.lifecycle}
       <ChatLazyBoundary errorContent={<ReportDesktopDetailsContent />}>
         <Show when={receipt()} keyed>
@@ -392,6 +392,6 @@ export function ChatSummaryAutomations(props: ChatSummaryAutomationsProps) {
           />
         </Show>
       </ChatLazyBoundary>
-    </aurotrone-chat-summary-automations>
+    </max-chat-summary-automations>
   );
 }

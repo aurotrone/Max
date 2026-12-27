@@ -10,7 +10,7 @@ import {
   normalizeAgentModelRefForConfig,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   materializeUtilityModelSeparation,
@@ -40,7 +40,7 @@ import type { ProviderAuthMethod, ProviderAuthResult, ProviderPlugin } from "./t
 
 type ApplyProviderAuthChoiceParams = {
   authChoice: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
@@ -58,7 +58,7 @@ type ApplyProviderAuthChoiceParams = {
 };
 
 type ApplyProviderAuthChoiceResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentModelOverride?: string;
   utilityModelOverride?: string;
   modelTarget?: "utility";
@@ -84,9 +84,9 @@ function preparedWithoutAuthProfiles(
 }
 
 function restoreConfiguredPrimaryModel(
-  nextConfig: AurotroneConfig,
-  originalConfig: AurotroneConfig,
-): AurotroneConfig {
+  nextConfig: MaxConfig,
+  originalConfig: MaxConfig,
+): MaxConfig {
   return nextConfig.agents?.defaults
     ? restoreAgentsDefaultsModel(nextConfig, originalConfig.agents?.defaults?.model)
     : nextConfig;
@@ -97,7 +97,7 @@ function withProviderPluginId(provider: ProviderPlugin, pluginId: string): Provi
 }
 
 function assertUtilityModelSeparation(
-  config: AurotroneConfig,
+  config: MaxConfig,
   modelTarget: "utility" | undefined,
 ): void {
   if (modelTarget === "utility") {
@@ -108,9 +108,9 @@ function assertUtilityModelSeparation(
   }
 }
 export function applyProviderPluginAuthMethodResultConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   result: ProviderAuthResult;
-}): AurotroneConfig {
+}): MaxConfig {
   const { result } = params;
   let nextConfig = params.config;
 
@@ -137,7 +137,7 @@ export function applyProviderPluginAuthMethodResultConfig(params: {
 }
 
 export async function runProviderPluginAuthMethod(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   providerId: string;
   env?: NodeJS.ProcessEnv;
   runtime: RuntimeEnv;
@@ -154,7 +154,7 @@ export async function runProviderPluginAuthMethod(params: {
   secretInputMode?: ProviderAuthOptionBag["secretInputMode"];
   allowSecretRefPrompt?: boolean;
   opts?: Partial<ProviderAuthOptionBag>;
-}): Promise<{ config: AurotroneConfig; defaultModel?: string }> {
+}): Promise<{ config: MaxConfig; defaultModel?: string }> {
   const prepared = await prepareProviderPluginAuthMethod(params);
   await prepared.persistAuthProfiles();
 
@@ -167,7 +167,7 @@ export async function runProviderPluginAuthMethod(params: {
 async function prepareProviderPluginAuthMethod(
   params: Parameters<typeof runProviderPluginAuthMethod>[0],
 ): Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   defaultModel?: string;
   authProfiles: ProviderAuthResult["profiles"];
   persistAuthProfiles: (profiles?: ProviderAuthResult["profiles"]) => Promise<void>;
@@ -220,7 +220,7 @@ async function prepareProviderPluginAuthMethod(
       config: nextConfig,
       agentDir,
       ...(params.env ? { env: params.env } : {}),
-      ...(params.env?.AUROTRONE_STATE_DIR ? { stateDir: params.env.AUROTRONE_STATE_DIR } : {}),
+      ...(params.env?.MAX_STATE_DIR ? { stateDir: params.env.MAX_STATE_DIR } : {}),
     });
     profilesPersisted = true;
   };
@@ -278,7 +278,7 @@ export async function prepareAuthChoiceLoadedPluginProvider<T>(
         params.config,
         (manifestAuthChoice ?? installCatalogEntry)?.modelTarget,
       );
-      const resolveChoice = (providers: ProviderPlugin[], config: AurotroneConfig) =>
+      const resolveChoice = (providers: ProviderPlugin[], config: MaxConfig) =>
         resolveProviderPluginChoice({
           providers,
           choice: params.authChoice,
@@ -328,7 +328,7 @@ export async function prepareAuthChoiceLoadedPluginProvider<T>(
       }
 
       const resolveScopedRuntimeProviders = (
-        config: AurotroneConfig,
+        config: MaxConfig,
         preparedInstallRecords?: Record<string, PluginInstallRecord>,
       ): ProviderPlugin[] => {
         const request = {

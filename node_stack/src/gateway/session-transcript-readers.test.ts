@@ -70,7 +70,7 @@ describe("session transcript reader facade", () => {
         role: "assistant",
         content: "answer",
         usage: { input: 200, output: 7 },
-        __aurotrone: { turnTainted: true },
+        __max: { turnTainted: true },
       }),
     ];
     const scope = await writeTranscript("accounting", events);
@@ -124,14 +124,14 @@ describe("session transcript reader facade", () => {
     ]);
     const older = await readPage(scope, { offset: 2, maxMessages: 1 });
     expect(older.messages).toMatchObject([
-      { __aurotrone: { id: "copy-0", transcriptPosition: { inherited: true } } },
+      { __max: { id: "copy-0", transcriptPosition: { inherited: true } } },
     ]);
     const page = await readPage(scope, { offset: 0, maxMessages: 2 });
     expect(page.messages[0]).toMatchObject({
-      __aurotrone: { id: "copy-1", transcriptPosition: { inherited: true } },
+      __max: { id: "copy-1", transcriptPosition: { inherited: true } },
     });
-    expect(page.messages[1]).toMatchObject({ __aurotrone: { id: "copy-2" } });
-    expect(page.messages[1]).not.toHaveProperty("__aurotrone.transcriptPosition.inherited");
+    expect(page.messages[1]).toMatchObject({ __max: { id: "copy-2" } });
+    expect(page.messages[1]).not.toHaveProperty("__max.transcriptPosition.inherited");
   });
 
   test("reads active-branch messages and message ids through a scope", async () => {
@@ -152,12 +152,12 @@ describe("session transcript reader facade", () => {
     ).resolves.toMatchObject([
       {
         content: "root prompt",
-        __aurotrone: { id: "root", seq: 1, recordTimestampMs: Date.parse("0") },
+        __max: { id: "root", seq: 1, recordTimestampMs: Date.parse("0") },
       },
       {
         content: "active answer",
         idempotencyKey: "active:assistant",
-        __aurotrone: {
+        __max: {
           id: "active",
           seq: 2,
           recordTimestampMs: Date.parse("2026"),
@@ -222,7 +222,7 @@ describe("session transcript reader facade", () => {
       messages.push(...page.messages);
     }
     expect(
-      messages.map((message) => (message as { __aurotrone: { id: string } })["__aurotrone"].id),
+      messages.map((message) => (message as { __max: { id: string } })["__max"].id),
     ).toEqual(Array.from({ length: 260 }, (_, index) => `message-${index}`));
 
     await replaceTranscriptEvents(scope, [
@@ -417,12 +417,12 @@ describe("session transcript reader facade", () => {
       direction: "older",
     });
     expect(older.messages).toMatchObject([
-      { __aurotrone: { id: "large-1" } },
-      { __aurotrone: { id: "large-2" } },
+      { __max: { id: "large-1" } },
+      { __max: { id: "large-2" } },
     ]);
     expect(
       (await readAround(scope, { messageId: "large-1", maxMessages: 3 })).messages,
-    ).toMatchObject([{ __aurotrone: { id: "large-0" } }, { __aurotrone: { id: "large-1" } }]);
+    ).toMatchObject([{ __max: { id: "large-0" } }, { __max: { id: "large-1" } }]);
     const db = database();
     // Preserve the neighbor's byte size when poisoning its payload.
     db.db
@@ -438,7 +438,7 @@ describe("session transcript reader facade", () => {
       maxMessages: 3,
       maxBytes: 4 * 1024 * 1024,
     });
-    expect(page.messages).toMatchObject([{ __aurotrone: { id: "large-1" } }]);
+    expect(page.messages).toMatchObject([{ __max: { id: "large-1" } }]);
     expect(page.hasOverreadContext).toBe(false);
   });
 

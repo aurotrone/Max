@@ -1,15 +1,15 @@
 import os from "node:os";
 import path from "node:path";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   readPluginBindingApprovalsInDatabase,
   upsertPluginBindingApprovalInDatabase,
 } from "../plugins/conversation-binding-state.kernel.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { resolveRequiredHomeDir } from "./home-dir.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { updateCurrentConversationBindingRecordInDatabase } from "./outbound/current-conversation-bindings.kernel.js";
@@ -76,7 +76,7 @@ function normalizeLegacyBinding(input: unknown): SessionBindingRecord {
 export async function migrateRetiredRuntimeState(
   params: RetiredRuntimeMigrationParams,
 ): Promise<MigrationMessages> {
-  const env = { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir };
   const result: MigrationMessages = { changes: [], warnings: [] };
   async function migrate<T>(
     relative: string,
@@ -143,14 +143,14 @@ export async function migrateRetiredRuntimeState(
       return file.bindings.map(normalizeLegacyBinding);
     },
     (records) => {
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           params.assertCurrent();
           for (const record of records) {
             const existing = executeSqliteQueryTakeFirstSync(
               db,
               getNodeSqliteKysely<
-                Pick<AurotroneStateKyselyDatabase, "current_conversation_bindings">
+                Pick<MaxStateKyselyDatabase, "current_conversation_bindings">
               >(db)
                 .selectFrom("current_conversation_bindings")
                 .select("binding_key")
@@ -170,7 +170,7 @@ export async function migrateRetiredRuntimeState(
     },
     "Use /focus in each archived conversation to reconnect its target session.",
   );
-  const defaultStateDir = path.join(resolveRequiredHomeDir(env, os.homedir), ".aurotrone");
+  const defaultStateDir = path.join(resolveRequiredHomeDir(env, os.homedir), ".max");
   if (path.resolve(params.stateDir) === path.resolve(defaultStateDir)) {
     await migrate(
       "plugin-binding-approvals.json",
@@ -201,7 +201,7 @@ export async function migrateRetiredRuntimeState(
         });
       },
       (approvals) => {
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             params.assertCurrent();
             const existing = readPluginBindingApprovalsInDatabase(db);

@@ -7,9 +7,9 @@ scenario:
   coverage:
     primary:
       - cli.channel-picker
-  objective: Drive the real interactive channel picker in an isolated Aurotrone home and verify its persisted configuration.
+  objective: Drive the real interactive channel picker in an isolated Max home and verify its persisted configuration.
   successCriteria:
-    - The producer launches the compiled Aurotrone CLI through a real PTY with an isolated AUROTRONE_HOME.
+    - The producer launches the compiled Max CLI through a real PTY with an isolated MAX_HOME.
     - The interaction selects Telegram, enters a test token, finishes the picker, and exits successfully.
     - The written config enables the Telegram plugin and channel, preserves the default group mention gate, and records configure wizard metadata.
     - Missing final output, a stalled picker, non-zero exit, or mismatched configuration produces failed evidence.

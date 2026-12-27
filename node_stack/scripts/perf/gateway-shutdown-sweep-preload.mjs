@@ -5,7 +5,7 @@ import { monitorEventLoopDelay, PerformanceObserver } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  const output = `${process.env.AUROTRONE_SHUTDOWN_MEASURE_OUTPUT}/resources.jsonl`;
+  const output = `${process.env.MAX_SHUTDOWN_MEASURE_OUTPUT}/resources.jsonl`;
   let start;
   let cpu;
   let inspector;
@@ -27,7 +27,7 @@ if (isMainThread) {
   const observer = new PerformanceObserver((list) => collectGc(list.getEntries()));
   observer.observe({ entryTypes: ["gc"] });
   function sample(phase) {
-    const owner = globalThis[Symbol.for("aurotrone.gatewayWorkAdmissionState")];
+    const owner = globalThis[Symbol.for("max.gatewayWorkAdmissionState")];
     appendFileSync(
       output,
       JSON.stringify({
@@ -39,7 +39,7 @@ if (isMainThread) {
           references,
         })),
         mutations: [
-          ...(globalThis[Symbol.for("aurotrone.sessionControllers")]?.controllers?.values() ?? []),
+          ...(globalThis[Symbol.for("max.sessionControllers")]?.controllers?.values() ?? []),
         ].flatMap((entry) =>
           [...(entry.lifecycle?.mutations ?? [])].map((mutation) => ({
             key: entry.key,
@@ -62,7 +62,7 @@ if (isMainThread) {
     start = performance.now();
     cpu = process.threadCpuUsage();
     loop.enable();
-    if (process.env.AUROTRONE_SHUTDOWN_MEASURE_ALLOCATIONS === "1") {
+    if (process.env.MAX_SHUTDOWN_MEASURE_ALLOCATIONS === "1") {
       inspector = new Session();
       inspector.connect();
       inspector.post("HeapProfiler.startSampling", {

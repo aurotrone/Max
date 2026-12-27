@@ -1,10 +1,10 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding.types.js";
 
 export type ChannelConversationBindingSupport = {
   prepareFork?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     source: { conversationId: string; parentConversationId?: string; threadId?: string };
     sourceMessageId?: string;
@@ -94,7 +94,7 @@ export type ChannelConversationBindingSupport = {
   setMaxAgeBySessionKeyAsync?: (
     params: Parameters<NonNullable<ChannelConversationBindingSupport["setMaxAgeBySessionKey"]>>[0],
   ) => Promise<ReturnType<NonNullable<ChannelConversationBindingSupport["setMaxAgeBySessionKey"]>>>;
-  createManager?: (params: { cfg: AurotroneConfig; accountId?: string | null }) =>
+  createManager?: (params: { cfg: MaxConfig; accountId?: string | null }) =>
     | {
         stop: () => void | Promise<void>;
       }

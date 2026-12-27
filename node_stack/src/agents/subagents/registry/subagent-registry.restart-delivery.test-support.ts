@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import * as sessionEvents from "../../../auto-reply/reply/session-event-handoff.js";
-import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../../config/io.js";
 import {
   appendSessionTranscriptReport,
@@ -293,7 +293,7 @@ export function registerRequesterRestartDeliveryTests<Response>({
       const child = visibleChild(`drain-${shape.replaceAll(" ", "-")}`);
       const yielded = !shape.startsWith("aborted");
       const previousConfig = getRuntimeConfig();
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...previousConfig,
         commands: { ...previousConfig.commands, ownerAllowFrom: ["discord:111"] },
       };

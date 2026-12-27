@@ -284,7 +284,7 @@ function createAgentHarnessLifecycleDiagnostics(
   const startedAt = Date.now();
   const trace = getActiveDiagnosticTraceContext();
   const createRunTrace = () =>
-    harness.id !== "aurotrone" && trace
+    harness.id !== "max" && trace
       ? freezeDiagnosticTraceContext(createChildDiagnosticTraceContext(trace))
       : undefined;
   let agentRunTrace = finalizing ? createRunTrace() : undefined;

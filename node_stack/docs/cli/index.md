@@ -1,22 +1,22 @@
 ---
-summary: "Aurotrone CLI index: command list, global flags, and links to per-command pages"
+summary: "Max CLI index: command list, global flags, and links to per-command pages"
 read_when:
-  - Finding the right `aurotrone` subcommand
+  - Finding the right `max` subcommand
   - Looking up global flags or output styling rules
   - Preparing an exact PostgreSQL shared-state target while offline
 title: "CLI reference"
 ---
 
-`aurotrone` is the main CLI entry point. Each core command has a dedicated
+`max` is the main CLI entry point. Each core command has a dedicated
 reference page or is documented with the command it aliases. This index lists
 the commands, global flags, and output styling rules that apply across the CLI.
 
 Setup commands by intent:
 
-- `aurotrone setup` and `aurotrone onboard` verify inference first, then start Aurotrone for Gateway, workspace, channels, skills, and health setup.
-- `aurotrone setup --baseline` creates the baseline config and workspace without walking the guided onboarding flow.
-- `aurotrone configure` changes targeted parts of an existing setup: model auth, gateway, channels, plugins, or skills.
-- `aurotrone channels add` configures channel accounts after the baseline exists. A channel selection alone uses guided setup. Account, credential, or channel-config flags use the direct path for scripts.
+- `max setup` and `max onboard` verify inference first, then start Max for Gateway, workspace, channels, skills, and health setup.
+- `max setup --baseline` creates the baseline config and workspace without walking the guided onboarding flow.
+- `max configure` changes targeted parts of an existing setup: model auth, gateway, channels, plugins, or skills.
+- `max channels add` configures channel accounts after the baseline exists. A channel selection alone uses guided setup. Account, credential, or channel-config flags use the direct path for scripts.
 
 <a id="status" />
 
@@ -24,7 +24,7 @@ Setup commands by intent:
 
 | Area                         | Commands                                                                                                                                                                                                                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setup and onboarding         | [`aurotrone`](/cli/aurotrone) · [`setup`](/cli/setup) · [`onboard`](/cli/onboard) · [`configure`](/cli/configure) · [`config`](/cli/config) · [`completion`](/cli/completion) · [`doctor`](/cli/doctor) · [`dashboard`](/cli/dashboard) |
+| Setup and onboarding         | [`max`](/cli/max) · [`setup`](/cli/setup) · [`onboard`](/cli/onboard) · [`configure`](/cli/configure) · [`config`](/cli/config) · [`completion`](/cli/completion) · [`doctor`](/cli/doctor) · [`dashboard`](/cli/dashboard) |
 | Reset, backup, and migration | [`backup`](/cli/backup) · [`database`](/cli#database) · [`migrate`](/cli/migrate) · [`storage`](/cli/storage) · [`reset`](/cli/reset) · [`uninstall`](/cli/uninstall) · [`update`](/cli/update)                                       |
 | Messaging and agents         | [`message`](/cli/message) · [`agent`](/cli/agent) · [`agents`](/cli/agents) · [`templates`](/cli/templates) · [`attach`](/cli/attach) · [`acp`](/cli/acp) · [`mcp`](/cli/mcp)                                                         |
 | Health and sessions          | [`status`](/cli/status) · [`health`](/cli/health) · [`triage`](/cli/triage) · [`sessions`](/cli/sessions) · [`resume`](/cli/resume) · [`audit`](/cli/audit)                                                                           |
@@ -44,15 +44,15 @@ Setup commands by intent:
 
 | Flag                    | Purpose                                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| `--dev`                 | Isolate state under `~/.aurotrone-dev`, default gateway port 19001, and shift derived ports              |
-| `--profile <name>`      | Isolate state under `~/.aurotrone-<name>` (`AUROTRONE_STATE_DIR`/`AUROTRONE_CONFIG_PATH`)                  |
-| `--container <name>`    | Run the CLI inside a running Podman/Docker container named `<name>` (default: env `AUROTRONE_CONTAINER`) |
+| `--dev`                 | Isolate state under `~/.max-dev`, default gateway port 19001, and shift derived ports              |
+| `--profile <name>`      | Isolate state under `~/.max-<name>` (`MAX_STATE_DIR`/`MAX_CONFIG_PATH`)                  |
+| `--container <name>`    | Run the CLI inside a running Podman/Docker container named `<name>` (default: env `MAX_CONTAINER`) |
 | `--log-level <level>`   | Override the global log level for file + console output                                                 |
 | `--no-color`            | Disable ANSI colors (`NO_COLOR=1` is also respected)                                                    |
-| `--update`              | Shorthand for [`aurotrone update`](/cli/update); works for both source checkouts and package installs    |
+| `--update`              | Shorthand for [`max update`](/cli/update); works for both source checkouts and package installs    |
 | `-V`, `--version`, `-v` | Print version and exit                                                                                  |
 
-Place command-specific options after their command name, for example `aurotrone status --json`. Global options such as `--profile` can precede the command.
+Place command-specific options after their command name, for example `max status --json`. Global options such as `--profile` can precede the command.
 
 Unknown root options fail with an option error and a help hint instead of starting onboarding or the TUI.
 
@@ -61,7 +61,7 @@ another profile, including a running Gateway service. Explicitly customized
 state directories and config paths remain unchanged.
 
 Use `--` to stop option parsing. Command words still dispatch after it: for example,
-`aurotrone -- config get gateway.port` reads the configured port. A token such as
+`max -- config get gateway.port` reads the configured port. A token such as
 `--help` after `--` is a positional argument.
 
 ## Output modes
@@ -82,9 +82,9 @@ Use `--` to stop option parsing. Command words still dispatch after it: for exam
   and pure side-effect commands may omit `--json` when they have no meaningful
   report to return.
 - Long-running commands show a progress indicator (`OSC 9;4` when supported).
-- Connection failures give a short explanation and a status-check command. If a request may have completed, check its result before retrying. Unexpected failures point to a recovery command; use `AUROTRONE_DEBUG=1` when rerunning to include diagnostics. JSON failures keep their diagnostic fields.
+- Connection failures give a short explanation and a status-check command. If a request may have completed, check its result before retrying. Unexpected failures point to a recovery command; use `MAX_DEBUG=1` when rerunning to include diagnostics. JSON failures keep their diagnostic fields.
 - Update failures keep their reason on stderr, including in JSON mode.
-- When the config file cannot be read (for example, a missing `$include` file), commands print the read error instead of pointing to `aurotrone doctor`.
+- When the config file cannot be read (for example, a missing `$include` file), commands print the read error instead of pointing to `max doctor`.
 - Resource cleanup failures are reported on stderr without replacing the command's result. Cleanup that exceeds its reporting deadline remains tracked and reports any later failure.
 
 ### JSON failures
@@ -116,7 +116,7 @@ for onboarding-specific recovery.
 
 ## Color palette
 
-Aurotrone uses a mascot palette for CLI output:
+Max uses a mascot palette for CLI output:
 
 | Token          | Hex       | Used for                             |
 | -------------- | --------- | ------------------------------------ |
@@ -140,8 +140,8 @@ subcommands (for example under `skills`, `plugins`, and `wiki`) evolve
 independently. Run `<command> --help` for the authoritative, current list.
 
 ```
-aurotrone [--dev] [--profile <name>] <command>
-  aurotrone
+max [--dev] [--profile <name>] <command>
+  max
   setup
   onboard
   configure
@@ -548,21 +548,21 @@ aurotrone [--dev] [--profile <name>] <command>
 ```
 
 Plugins can add additional top-level commands, such as
-[`aurotrone workboard`](/cli/workboard) or `aurotrone voicecall`.
+[`max workboard`](/cli/workboard) or `max voicecall`.
 
 </Accordion>
 
 ## Database
 
-`aurotrone database` provides shared-state preparation, schema preflight,
+`max database` provides shared-state preparation, schema preflight,
 preservation verification, shared-state ownership, and offline database-family engine porting. See
 [database schemas](/reference/database-schemas) for compatibility contracts.
 
 ```bash
-aurotrone database port --to <postgres|sqlite> [--dry-run] [--json]
-aurotrone database port --family <state|agent|workboard|logbook|team-reports> --to <postgres|sqlite> [--dry-run] [--json]
-aurotrone database port --resume <manifest> [--json]
-aurotrone database port --rollback <manifest> [--json]
+max database port --to <postgres|sqlite> [--dry-run] [--json]
+max database port --family <state|agent|workboard|logbook|team-reports> --to <postgres|sqlite> [--dry-run] [--json]
+max database port --resume <manifest> [--json]
+max database port --rollback <manifest> [--json]
 ```
 
 Stop the Gateway and embedded agents first. `--family` selects all existing
@@ -585,7 +585,7 @@ backup contents, interruption recovery, and restart guidance.
 ### Prepare exact PostgreSQL shared state
 
 Use `prepare-state` to initialize an absent PostgreSQL shared-state namespace or
-validate an existing one for the installed Aurotrone version. It requires valid
+validate an existing one for the installed Max version. It requires valid
 PostgreSQL configuration for the `state` family and an **existing matching local
 anchor** in the selected profile/state directory; it does not create or replace
 an anchor, port SQLite data, or select a new store identity.
@@ -596,7 +596,7 @@ native resources before releasing custody. It does not stop a running owner or
 bypass an unfinished database port.
 
 ```bash
-aurotrone database prepare-state --expected-store-id <uuid> --expected-namespace <namespace> --json
+max database prepare-state --expected-store-id <uuid> --expected-namespace <namespace> --json
 ```
 
 Both identity options are required:
@@ -623,7 +623,7 @@ With `--json`, the result includes `ok`, `status`, `path` (the local anchor),
 
 If identity validation fails, check the selected profile, configuration, and
 matched anchor before retrying. For incompatible or incomplete existing storage,
-use a compatible Aurotrone version or restore a matched backup; do not delete the
+use a compatible Max version or restore a matched backup; do not delete the
 namespace or edit its metadata to force preparation.
 
 ### Exact SQLite migration capture
@@ -634,8 +634,8 @@ Use the controller's existing request and suspension IDs; this command neither
 creates the initial suspension nor resumes or stops the Gateway.
 
 ```bash
-aurotrone database migration-capture create --externally-quiesced --request-id <request> --suspension-id <suspension> --output <private-directory> --json
-aurotrone database migration-capture restore <capture> --target <empty-staging-directory> --manifest-sha256 <producer-digest> --json
+max database migration-capture create --externally-quiesced --request-id <request> --suspension-id <suspension> --output <private-directory> --json
+max database migration-capture restore <capture> --target <empty-staging-directory> --manifest-sha256 <producer-digest> --json
 ```
 
 Quiesced capture authenticates to the selected local backend with its shared token
@@ -671,7 +671,7 @@ Highlights:
 
 ## Usage tracking
 
-`aurotrone status --usage` and the Control UI surface provider usage/quota when
+`max status --usage` and the Control UI surface provider usage/quota when
 OAuth/API credentials are available. Data comes directly from provider usage
 endpoints and is normalized to `X% left`. Providers with current usage
 windows: Anthropic, Gemini CLI, GitHub Copilot, MiniMax, OpenAI Codex,

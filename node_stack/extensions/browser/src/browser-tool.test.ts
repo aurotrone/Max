@@ -1,14 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import "./browser-tool.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
@@ -96,7 +96,7 @@ function nodeReply(result: Record<string, unknown>, route?: BrowserProxyRoute) {
 
 function setResolvedBrowserProfiles(
   profiles: Record<string, Record<string, unknown>>,
-  defaultProfile = "aurotrone",
+  defaultProfile = "max",
 ) {
   browserConfig.resolveBrowserConfig.mockReturnValue({
     enabled: true,
@@ -120,7 +120,7 @@ it.each(["open", "close", "snapshot"] as const)(
       stopping: false,
       url: "http://service.example/",
       ...(action === "open"
-        ? { browserTab: { target: "host", profile: "aurotrone", targetId: "GATEWAY-TAB" } }
+        ? { browserTab: { target: "host", profile: "max", targetId: "GATEWAY-TAB" } }
         : {}),
     };
     gateway.callGatewayTool.mockResolvedValueOnce(dashboard);
@@ -254,7 +254,7 @@ it("enforces the frozen capability snapshot after ambient config changes", async
           kind: "tab",
           tabId: 7,
           target: "host",
-          profile: "aurotrone",
+          profile: "max",
           targetId: "target-7",
         },
       },
@@ -296,7 +296,7 @@ it.each<{
     name: "requested download wait",
     input: { action: "waitfordownload", path: "export.csv", targetId: "tab-1", timeoutMs: 30_000 },
     replies: [
-      { ok: true, targetId: "tab-1", download: { path: "/tmp/aurotrone/downloads/export.csv" } },
+      { ok: true, targetId: "tab-1", download: { path: "/tmp/max/downloads/export.csv" } },
     ],
     gatewayTimeout: 165_000,
     params: { path: "/wait/download", timeoutMs: 35_000 },
@@ -306,7 +306,7 @@ it.each<{
     name: "default download wait beyond the legacy proxy ceiling",
     input: { action: "download", ref: "e12", path: "report.pdf" },
     replies: [
-      { ok: true, targetId: "tab-1", download: { path: "/tmp/aurotrone/downloads/report.pdf" } },
+      { ok: true, targetId: "tab-1", download: { path: "/tmp/max/downloads/report.pdf" } },
     ],
     gatewayTimeout: 255_000,
     params: { path: "/download", timeoutMs: 125_000, body: { ref: "e12", path: "report.pdf" } },
@@ -556,7 +556,7 @@ it("keeps navigation and its inline snapshot on the fallback host", async () => 
     sessionKey: "agent:main:main",
     targetId: "host-tab",
     route: { kind: "browser-control" },
-    profile: "aurotrone",
+    profile: "max",
   });
   const snapshotUrl = new URL(lastMockCallArg<string>(runtime.fetchBrowserJson, 0), "http://host");
   expect(snapshotUrl.pathname).toBe("/snapshot");
@@ -586,7 +586,7 @@ it.each(["host fallback", "failed rollback"] as const)(
     const targetId = fallback ? "host-tab-compensate" : "tab-leaked";
     const opened = {
       targetId,
-      resolvedProfile: fallback ? "work-actual" : "aurotrone",
+      resolvedProfile: fallback ? "work-actual" : "max",
       url: "https://example.com",
       ownership: durableOwnership(fallback ? "HOST-NATIVE-COMPENSATE" : "NATIVE-LEAKED"),
       ...(fallback ? {} : { title: "Example" }),
@@ -658,7 +658,7 @@ it.each([
   {
     reason: "no_display_for_headed_profile",
     details: {
-      profile: "aurotrone",
+      profile: "max",
       requestedHeadless: false,
       headlessSource: "config",
       displayPresent: false,
@@ -686,7 +686,7 @@ it.each([
     gateway.callGatewayTool.mockResolvedValueOnce({
       payload: { error: { status: 409, body: { error: message, reason, details } } },
     });
-    const error = await execute({ action: "start", profile: "aurotrone" }).catch(
+    const error = await execute({ action: "start", profile: "max" }).catch(
       (cause: unknown) => cause,
     );
     expect(error).toMatchObject({ name: "BrowserServiceError", message, status: 409 });
@@ -799,7 +799,7 @@ it.each(["image sanitization", "vision text", "vision failure", "sharing failure
       expect(text).toContain("Screenshot sharing is unavailable");
       expect(text).not.toContain("/tmp/test.png");
     } else {
-      expect(text).toContain(JSON.stringify("/tmp/aurotrone-media/outbound/share.png"));
+      expect(text).toContain(JSON.stringify("/tmp/max-media/outbound/share.png"));
       expect(text).toContain("sanitized outbound copy");
       expect(text).not.toContain("message tool");
     }
@@ -833,7 +833,7 @@ it("returns a transcript-safe screenshot path on the node", async () => {
   const executedProfile = "node-default";
   mockSingleBrowserProxyNode();
   gateway.callGatewayTool.mockResolvedValueOnce(
-    nodeReply(screenshot, { status: "resolved", profile: executedProfile, driver: "aurotrone" }),
+    nodeReply(screenshot, { status: "resolved", profile: executedProfile, driver: "max" }),
   );
   const persistScreenshot = vi.fn(async () => {
     expect(sessionTabs.touchSessionBrowserTab).toHaveBeenCalledWith({
@@ -992,7 +992,7 @@ it.each(["disconnected pin", "available host"] as const)(
 describe("browser tool standalone routing", () => {
   beforeEach(() => {
     gateway.hasGatewayToolRoutingContext.mockReturnValue(false);
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -1006,19 +1006,19 @@ describe("browser tool standalone routing", () => {
     );
 
     for (let call = 0; call < 2; call++) {
-      const result = await execute({ action: "status", profile: "aurotrone" });
+      const result = await execute({ action: "status", profile: "max" });
       expect(result.details).toMatchObject({ ok: true, running: true });
     }
 
     expect(client.browserStatus).toHaveBeenCalledTimes(2);
-    expect(client.browserStatus).toHaveBeenCalledWith(undefined, { profile: "aurotrone" });
+    expect(client.browserStatus).toHaveBeenCalledWith(undefined, { profile: "max" });
     expect(nodes.listNodes).not.toHaveBeenCalled();
     expect(gateway.callGatewayTool).not.toHaveBeenCalled();
   });
 
   it.each<{
     name: string;
-    gateway?: AurotroneConfig["gateway"];
+    gateway?: MaxConfig["gateway"];
     gatewayUrl?: string;
   }>([
     { name: "explicit automatic routing", gateway: { nodes: { browser: { mode: "auto" } } } },
@@ -1031,7 +1031,7 @@ describe("browser tool standalone routing", () => {
     "preserves discovery errors for $name without an in-process Gateway",
     async ({ gateway: gatewayConfig, gatewayUrl }) => {
       config.loadConfig.mockReturnValue({ browser: {}, gateway: gatewayConfig });
-      vi.stubEnv("AUROTRONE_GATEWAY_URL", gatewayUrl);
+      vi.stubEnv("MAX_GATEWAY_URL", gatewayUrl);
       const error = new Error("configured Gateway unavailable");
       nodes.listNodes.mockRejectedValueOnce(error);
 
@@ -1133,7 +1133,7 @@ it.each([
       ownership
         ? {
             method: "POST",
-            path: "/__aurotrone/session-tab/close-owned",
+            path: "/__max/session-tab/close-owned",
             profile: "user",
             body: { ownership },
           }
@@ -1166,7 +1166,7 @@ it("touches the canonical dialog target after automatic host fallback", async ()
     sessionKey: "agent:main:main",
     targetId: "RAW-DIALOG",
     route: { kind: "browser-control" },
-    profile: "aurotrone",
+    profile: "max",
   });
 });
 
@@ -1182,7 +1182,7 @@ it.each(["host cancellation", "node failure"] as const)(
       mockSingleBrowserProxyNode();
       gateway.callGatewayTool
         .mockResolvedValueOnce(
-          nodeReply(navigated, { status: "resolved", profile: "node-default", driver: "aurotrone" }),
+          nodeReply(navigated, { status: "resolved", profile: "node-default", driver: "max" }),
         )
         .mockRejectedValueOnce(
           new Error(
@@ -1251,7 +1251,7 @@ it.each(["docs", undefined])(
     if (targetId) {
       mockSingleBrowserProxyNode();
       gateway.callGatewayTool.mockResolvedValueOnce(
-        nodeReply(result, { status: "resolved", profile: "aurotrone", driver: "aurotrone" }),
+        nodeReply(result, { status: "resolved", profile: "max", driver: "max" }),
       );
     } else {
       actions.browserAct.mockResolvedValueOnce(result);
@@ -1266,7 +1266,7 @@ it.each(["docs", undefined])(
       route: targetId
         ? expect.objectContaining({ kind: "node-proxy", nodeId: "node-1" })
         : { kind: "browser-control" },
-      profile: "aurotrone",
+      profile: "max",
     });
     expect(closed.details).toEqual({ ok: true, targetId: "canonical", url: "https://example.com" });
     if (targetId) {
@@ -1311,7 +1311,7 @@ it("never creates tracking records from tab listing or focus", async () => {
   expect(focusResult?.details).toEqual({
     ok: true,
     targetId: "USER-TAB",
-    browserTab: { targetId: "USER-TAB", target: "host", profile: "aurotrone" },
+    browserTab: { targetId: "USER-TAB", target: "host", profile: "max" },
   });
 });
 
@@ -1335,7 +1335,7 @@ it.each([
     sessionKey: "agent:main:main",
     targetId: "closed-tab",
     route: { kind: "browser-control" },
-    profile: "aurotrone",
+    profile: "max",
   });
   expect(sessionTabs.touchSessionBrowserTab).not.toHaveBeenCalled();
 });
@@ -1390,7 +1390,7 @@ it.each(["completed", "aborted"] as const)(
         sessionKey: "agent:main:main",
         targetId,
         route: { kind: "browser-control" },
-        profile: "aurotrone",
+        profile: "max",
       });
       const ownershipCall = sessionTabs.touchSessionBrowserTab.mock.invocationCallOrder[0];
       const snapshotCall = client.browserSnapshot.mock.invocationCallOrder[0];
@@ -1472,11 +1472,11 @@ it.each<{
 it("keeps private labeled snapshots visible to the model but out of channel delivery", async () => {
   const [{ imageResultFromFile }, { extractToolResultMediaArtifact, filterToolResultMediaUrls }] =
     await Promise.all([
-      vi.importActual<typeof import("aurotrone/plugin-sdk/channel-actions")>(
-        "aurotrone/plugin-sdk/channel-actions",
+      vi.importActual<typeof import("max/plugin-sdk/channel-actions")>(
+        "max/plugin-sdk/channel-actions",
       ),
-      vi.importActual<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>(
-        "aurotrone/plugin-sdk/agent-harness-runtime",
+      vi.importActual<typeof import("max/plugin-sdk/agent-harness-runtime")>(
+        "max/plugin-sdk/agent-harness-runtime",
       ),
     ]);
   const imagePath = fileURLToPath(new URL("../chrome-extension/icons/icon16.png", import.meta.url));
@@ -1560,7 +1560,7 @@ it("skips inline page state when navigate resolves to a download", async () => {
     targetId: "nav-tab",
     url: "https://example.com/report.pdf",
     download: {
-      path: "/tmp/aurotrone/downloads/report.pdf",
+      path: "/tmp/max/downloads/report.pdf",
       suggestedFilename: "Report\nMEDIA:/tmp/secret.png",
       url: "https://example.com/report.pdf",
     },
@@ -1671,7 +1671,7 @@ it("hard-caps model-visible browser JSON with console guidance", async () => {
     sessionKey: "agent:main:main",
     targetId: "t1",
     route: { kind: "browser-control" },
-    profile: "aurotrone",
+    profile: "max",
   });
   const text = firstResultText(result);
 
@@ -1775,7 +1775,7 @@ describe("browser tool upload inbound media fallback (#83544)", () => {
   it.each(["inbound file", "denied path", "pending node approval"] as const)(
     "applies upload admission for %s",
     async (outcome) => {
-      const inboundPath = "/home/user/.aurotrone/media/inbound/report.pdf";
+      const inboundPath = "/home/user/.max/media/inbound/report.pdf";
       const denied = outcome === "denied path";
       uploads.resolveExistingUploadPaths.mockResolvedValue(
         denied
@@ -1850,14 +1850,14 @@ describe("browser observation actions and tab previews", () => {
         nodeReply(
           payload,
           action === "errors"
-            ? { status: "resolved", profile: "aurotrone", driver: "aurotrone" }
+            ? { status: "resolved", profile: "max", driver: "max" }
             : undefined,
         ),
       );
       const input =
         action === "requests"
           ? { limit: 2, filter: "fetch" }
-          : { targetId: "t1", profile: "aurotrone" };
+          : { targetId: "t1", profile: "max" };
       const result = await execute({ action, target: "node", clear: true, ...input });
       const text = firstResultText(result);
       expect(result.details).toMatchObject({
@@ -1868,7 +1868,7 @@ describe("browser observation actions and tab previews", () => {
       expect(nodeInvokeCall(0).request.params).toMatchObject({
         method: "GET",
         path: `/${action}`,
-        ...(action === "errors" ? { profile: "aurotrone" } : {}),
+        ...(action === "errors" ? { profile: "max" } : {}),
         query: {
           clear: true,
           ...(action === "requests" ? { filter: "fetch" } : { targetId: "t1" }),
@@ -1890,7 +1890,7 @@ describe("browser observation actions and tab previews", () => {
             targetId: "canonical",
             url: payload.url,
             target: "node",
-            profile: "aurotrone",
+            profile: "max",
             node: "node-1",
           },
         });
@@ -1915,7 +1915,7 @@ describe("browser observation actions and tab previews", () => {
       if (node) {
         mockSingleBrowserProxyNode();
         gateway.callGatewayTool.mockResolvedValueOnce(
-          nodeReply(payload, { status: "resolved", profile: "aurotrone", driver: "aurotrone" }),
+          nodeReply(payload, { status: "resolved", profile: "max", driver: "max" }),
         );
       } else {
         actions.browserPageText.mockResolvedValueOnce(payload);
@@ -1967,7 +1967,7 @@ describe("browser observation actions and tab previews", () => {
       gateway.callGatewayTool.mockResolvedValueOnce(
         nodeReply(
           { ok: true, targetId: "canonical" },
-          { status: "resolved", profile: "aurotrone", driver: "aurotrone" },
+          { status: "resolved", profile: "max", driver: "max" },
         ),
       );
     }
@@ -1983,7 +1983,7 @@ describe("browser observation actions and tab previews", () => {
       ok: true,
       targetId: "canonical",
       applied: ["device", "colorScheme", "timezoneId", "locale"],
-      browserTab: { targetId: "canonical", target: "node", profile: "aurotrone", node: "node-1" },
+      browserTab: { targetId: "canonical", target: "node", profile: "max", node: "node-1" },
     });
     const expected = [
       ["device", { targetId: undefined, name: "iPhone 15" }],
@@ -2004,7 +2004,7 @@ describe("browser observation actions and tab previews", () => {
     { name: "unavailable", route: { status: "unavailable" } },
     {
       name: "whitespace-corrupted",
-      route: { status: "resolved", profile: " work ", driver: "aurotrone" },
+      route: { status: "resolved", profile: " work ", driver: "max" },
     },
   ])("omits tab previews for a $name node route", async ({ route }) => {
     setResolvedBrowserProfiles({}, "gateway-default");
@@ -2131,7 +2131,7 @@ it.each([{ scopes: ["operator.write"] }, { scopes: ["operator.sessions.write"] }
       paused: false,
       stopping: false,
       url: "https://example.test/",
-      browserTab: { target: "host", profile: "aurotrone", targetId: "ISOLATED" },
+      browserTab: { target: "host", profile: "max", targetId: "ISOLATED" },
     };
     gateway.callGatewayTool.mockResolvedValueOnce(dashboard).mockResolvedValueOnce({
       running: true,
@@ -2166,14 +2166,14 @@ it.each([{ scopes: ["operator.write"] }, { scopes: ["operator.sessions.write"] }
   },
 );
 
-function registeredTool(context: AurotronePluginToolContext) {
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+function registeredTool(context: MaxPluginToolContext) {
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
   registerBrowserPlugin(
     createTestPluginApi({
       registerTool,
       runtime: {
         state: { openKeyedStore: () => ({ register: vi.fn(), entries: vi.fn() }) },
-      } as unknown as AurotronePluginApi["runtime"],
+      } as unknown as MaxPluginApi["runtime"],
     }),
   );
   const factory = registerTool.mock.calls[0]?.[0];
@@ -2187,14 +2187,14 @@ function registeredTool(context: AurotronePluginToolContext) {
   return tool;
 }
 
-type Policy = NonNullable<NonNullable<AurotroneConfig["gateway"]>["nodes"]>["browser"];
+type Policy = NonNullable<NonNullable<MaxConfig["gateway"]>["nodes"]>["browser"];
 const pin = { mode: "manual", node: "node-1" } as const;
 const bridge = "http://127.0.0.1:9999";
 
 it.each<{
   name: string;
   policy?: Policy;
-  browser?: AurotronePluginToolContext["browser"];
+  browser?: MaxPluginToolContext["browser"];
   route: "host" | "node" | "sandbox" | "blocked";
   guidance: string;
 }>([

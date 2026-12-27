@@ -45,7 +45,7 @@ it("shows config opening until the owner completes", async () => {
 
 it("retires config opening on agent changes and shows a current failure before retry", async () => {
   const page = await createPage();
-  const host = document.createElement("aurotrone-toast-host");
+  const host = document.createElement("max-toast-host");
   document.body.append(host);
   await host.updateComplete;
   const pending = deferred();

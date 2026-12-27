@@ -1,4 +1,4 @@
-import { racePromiseWithAbortSignal } from "@aurotrone/retry";
+import { racePromiseWithAbortSignal } from "@max/retry";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { readHostFreeMemoryBytes } from "../../infra/host-memory.js";
 import type {
@@ -233,7 +233,7 @@ export function createCliLiveSessionCapability(params: {
   let startedHandle: CliBackendLiveSessionHandle | undefined;
   const context = params.context;
   const managedGrant = context.preparedBackend.mcpClientGrantCapture;
-  const normalizeGrantToken = params.env.AUROTRONE_MCP_TOKEN === managedGrant?.transportToken;
+  const normalizeGrantToken = params.env.MAX_MCP_TOKEN === managedGrant?.transportToken;
   const normalizeMcpConfigPath = Boolean(context.preparedBackend.mcpConfigHash);
   const skillSnapshot = context.params.skillsSnapshot;
   const skillsFingerprint = skillSnapshot
@@ -320,10 +320,10 @@ export function createCliLiveSessionCapability(params: {
       skillsFingerprint,
       env: Object.keys(params.env)
         .toSorted()
-        .filter((key) => key !== "AUROTRONE_MCP_CLI_CAPTURE_KEY")
+        .filter((key) => key !== "MAX_MCP_CLI_CAPTURE_KEY")
         .map((key) => [
           key,
-          key === "AUROTRONE_MCP_TOKEN" && normalizeGrantToken
+          key === "MAX_MCP_TOKEN" && normalizeGrantToken
             ? "<managed-mcp-grant>"
             : params.env[key]
               ? sha256Hex(params.env[key])

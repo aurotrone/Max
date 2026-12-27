@@ -27,7 +27,7 @@ type DeletionProbe = Record<"sent" | "received" | "wipes" | "writes", number> & 
 };
 declare global {
   interface Window {
-    aurotroneDeletionSnapshotProbe: DeletionProbe;
+    maxDeletionSnapshotProbe: DeletionProbe;
   }
 }
 
@@ -90,9 +90,9 @@ suite.define(() => {
               }),
               settled: Promise.resolve(),
             };
-            window.aurotroneDeletionSnapshotProbe = probe;
+            window.maxDeletionSnapshotProbe = probe;
             const matches = (name: string, value: string | null) =>
-              name === "aurotrone.control.chatSnapshots.invalidate.v1" &&
+              name === "max.control.chatSnapshots.invalidate.v1" &&
               value !== null &&
               (JSON.parse(value) as { sessionKey?: string }).sessionKey?.endsWith(
                 `\u0000${input.key}`,
@@ -275,18 +275,18 @@ suite.define(() => {
             .locator(`[data-pull-request-state="open"][aria-label*="#${captureNumber}"]`)
             .first()
             .waitFor();
-          await target.evaluate(() => window.aurotroneDeletionSnapshotProbe.captured);
+          await target.evaluate(() => window.maxDeletionSnapshotProbe.captured);
         }
         await pauseVirtualClock(page);
         for (const target of pages) {
           await target.evaluate(async () => {
-            const probe = window.aurotroneDeletionSnapshotProbe;
+            const probe = window.maxDeletionSnapshotProbe;
             let accepted: Promise<void>;
             do {
               accepted = probe.settled;
               await accepted;
             } while (accepted !== probe.settled);
-            Object.assign(window.aurotroneDeletionSnapshotProbe, {
+            Object.assign(window.maxDeletionSnapshotProbe, {
               wipes: 0,
               writes: 0,
               measuring: true,
@@ -322,8 +322,8 @@ suite.define(() => {
         }
         await page.clock.resume();
         for (const target of pages) {
-          await target.evaluate(() => window.aurotroneDeletionSnapshotProbe.exchanged);
-          expect(await target.evaluate(() => window.aurotroneDeletionSnapshotProbe)).toMatchObject({
+          await target.evaluate(() => window.maxDeletionSnapshotProbe.exchanged);
+          expect(await target.evaluate(() => window.maxDeletionSnapshotProbe)).toMatchObject({
             sent: 1,
             received: 1,
             wipes: 0,
@@ -333,7 +333,7 @@ suite.define(() => {
         const snapshots = await Promise.all(
           pages.map((target) =>
             target.evaluate(() => {
-              const { writes, operations } = window.aurotroneDeletionSnapshotProbe;
+              const { writes, operations } = window.maxDeletionSnapshotProbe;
               return { writes, operations };
             }),
           ),

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { vi } from "vitest";
 
 const runtimeModule = await import("./runtime.js");
@@ -7,8 +7,8 @@ export const handleDiscordActionMock = vi
   .mockResolvedValue({ content: [], details: { ok: true } });
 export const { handleDiscordMessageAction } = await import("./handle-action.js");
 
-export function discordConfig(actions?: Record<string, boolean>): AurotroneConfig {
+export function discordConfig(actions?: Record<string, boolean>): MaxConfig {
   return {
     channels: { discord: { token: "tok", ...(actions ? { actions } : {}) } },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }

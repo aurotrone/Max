@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { createMatrixQaClient, type MatrixQaRoomObserver } from "../substrate/client.js";
 import type { MatrixQaObservedEvent } from "../substrate/events.js";
 import type {
@@ -81,7 +81,7 @@ export type MatrixQaScenarioContext = {
 };
 
 const NO_REPLY_WINDOW_MS = 8_000;
-const NO_REPLY_WINDOW_ENV = "AUROTRONE_QA_MATRIX_NO_REPLY_WINDOW_MS";
+const NO_REPLY_WINDOW_ENV = "MAX_QA_MATRIX_NO_REPLY_WINDOW_MS";
 const MATRIX_QA_PREVIEW_LIMIT = 200;
 
 export function truncateMatrixQaPreview(value: string | null | undefined) {

@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWebSearchTool } from "../agents/tools/web-search.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { listWebSearchProviders, runWebSearch } from "../web-search/runtime.js";
 import { pluginFixtureConfig } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { drainTimeout } from "./plugin-instance.test-support.js";
@@ -29,13 +29,13 @@ it.each(["ordinary", "timed-out"] as const)(
   async (kind) => {
     const root = temp.make("web-provider-custody-");
     const pluginRoot = path.join(root, "search-fixture");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const event = `web-provider-custody:${root}`;
     const readEvent = `${event}:read`;
     writeTree(pluginRoot, {
-      "package.json": { name: "search-fixture", aurotrone: { extensions: ["./index.cjs"] } },
-      "aurotrone.plugin.json": {
+      "package.json": { name: "search-fixture", max: { extensions: ["./index.cjs"] } },
+      "max.plugin.json": {
         id: "search-fixture",
         contracts: { webSearchProviders: ["fixture-search"] },
         configSchema: { type: "object", properties: {} },
@@ -60,7 +60,7 @@ module.exports = { id: "search-fixture", register(api) {
       tools: { web: { search: { provider: "fixture-search" } } },
     };
     const cache = createPluginCache();
-    const registry = withPluginCache(cache, () => loadAurotronePlugins({ config }));
+    const registry = withPluginCache(cache, () => loadMaxPlugins({ config }));
     const { plugins } = registry;
     const record = expectDefined(
       plugins.find((entry) => entry.id === "search-fixture"),
@@ -96,7 +96,7 @@ module.exports = { id: "search-fixture", register(api) {
       expect(readers).toHaveLength(50);
       expect(new Set(readers.map((reader) => reader.filename)).size).toBe(1);
       const filename = expectDefined(readers[0], "captured reader").filename;
-      expect(filename).toContain("aurotrone-plugin-build-");
+      expect(filename).toContain("max-plugin-build-");
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       retirement = instance.dispose();
       await nextTurn();
@@ -168,8 +168,8 @@ function writeSearchPlugin(
       ? `process.emit(${JSON.stringify(opts.importEvent)}, "register");\n`
       : "";
   writeTree(path.join(dir, id), {
-    "package.json": { name: id, aurotrone: { extensions: ["./index.cjs"] } },
-    "aurotrone.plugin.json": {
+    "package.json": { name: id, max: { extensions: ["./index.cjs"] } },
+    "max.plugin.json": {
       id,
       activation: { onStartup: false },
       contracts: { webSearchProviders: [id] },
@@ -188,8 +188,8 @@ function writeSearchPlugin(
 
 it("registers unrecorded web-search providers once per generation and only for the requested scope", async () => {
   const root = temp.make("web-provider-supplement-scope-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   const registrations: string[] = [];
   const listeners = ["search-a", "search-b"].map((id) => {
     const event = `web-provider-supplement-register:${root}:${id}`;
@@ -230,7 +230,7 @@ it("registers unrecorded web-search providers once per generation and only for t
   ) =>
     withPluginCache(cache, () =>
       withPluginRuntimeGenerationRegistryScope(
-        loadAurotronePlugins({
+        loadMaxPlugins({
           config,
           onlyPluginIds: ["pinned-broker"],
           cache: true,
@@ -324,8 +324,8 @@ it("loads bundled and external delegates on demand for direct sandboxed web_sear
   const root = temp.make("web-provider-sandbox-supplement-");
   const bundledDir = path.join(root, "bundled");
   const externalDir = path.join(root, "external");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
   const bundledEvent = `web-provider-sandbox-bundled:${root}`;
   const thirdPartyEvent = `web-provider-sandbox-third-party:${root}`;
   const bundledRegistrations: string[] = [];
@@ -357,7 +357,7 @@ it("loads bundled and external delegates on demand for direct sandboxed web_sear
   const cache = createPluginCache();
   try {
     await withPluginCache(cache, async () => {
-      const generation = loadAurotronePlugins({
+      const generation = loadMaxPlugins({
         config,
         onlyPluginIds: ["bundled-broker"],
         cache: true,
@@ -401,8 +401,8 @@ it("keeps caller-wide plugin disablement when bundled compat applies to lazy web
   const root = temp.make("web-provider-caller-disabled-");
   const bundledDir = path.join(root, "bundled");
   const externalDir = path.join(root, "external");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
   const event = `web-provider-caller-disabled:${root}`;
   const registrations: string[] = [];
   const onRegister = (cb: (token: string) => void) => {
@@ -436,7 +436,7 @@ it("keeps caller-wide plugin disablement when bundled compat applies to lazy web
   const cache = createPluginCache();
   try {
     await withPluginCache(cache, async () => {
-      const generation = loadAurotronePlugins({
+      const generation = loadMaxPlugins({
         config,
         onlyPluginIds: ["bundled-broker"],
         cache: true,

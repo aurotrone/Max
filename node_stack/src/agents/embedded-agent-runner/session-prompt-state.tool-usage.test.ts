@@ -12,11 +12,11 @@ import {
   retainEmbeddedSessionPromptState,
 } from "./session-prompt-state.js";
 
-const ids = ["aurotrone:example:alpha", "aurotrone:example:beta"];
+const ids = ["max:example:alpha", "max:example:beta"];
 const route = buildSystemPromptRouteKey({
   provider: "example",
   model: "one",
-  harness: "aurotrone",
+  harness: "max",
   surface: "tools",
 });
 const sessions: string[] = [];
@@ -78,7 +78,7 @@ it("freezes usage selection through turns and restart, and refreshes only at rou
   const changedRoute = buildSystemPromptRouteKey({
     provider: "example",
     model: "two",
-    harness: "aurotrone",
+    harness: "max",
     surface: "tools",
   });
   expect(
@@ -113,7 +113,7 @@ it("does not rewrite restored ranking checkpoints", async () => {
   const entries: SessionEntry[] = [];
   const readUsage = vi.fn(async () => ({ rankedIds: ids, firstSeen: {} }));
   const checkpointCounts: number[] = [];
-  for (const catalogIds of [ids, ids, [...ids, "aurotrone:new:tool"]]) {
+  for (const catalogIds of [ids, ids, [...ids, "max:new:tool"]]) {
     const current = lease("usage-restored");
     try {
       const input = {
@@ -154,7 +154,7 @@ it("inherits a durable parent snapshot without reading the child's scores, but n
   parent[Symbol.dispose]();
   const child = lease("usage-child");
   const readUsage = vi.fn(async () => ({
-    rankedIds: ["aurotrone:other:private"],
+    rankedIds: ["max:other:private"],
     firstSeen: {},
   }));
   const entries: SessionEntry[] = [];
@@ -202,19 +202,19 @@ it("keeps disabled sessions read-free and admits catalog newcomers without refre
     enabled: true,
     routeKey: buildSystemPromptRouteKey({
       model: "one",
-      harness: "aurotrone",
+      harness: "max",
       surface: "code-mode",
     }),
   };
   const first = await prepareSessionToolUsageRanking(switched);
   const next = await prepareSessionToolUsageRanking({
     ...switched,
-    catalogIds: [...ids, "aurotrone:new:tool"],
+    catalogIds: [...ids, "max:new:tool"],
     now: 150,
   });
   expect(next?.orderedToolIds).toEqual(first?.orderedToolIds);
   expect(next?.at).toBe(first?.at);
-  expect(next?.newcomers?.["aurotrone:new:tool"]).toBe(150);
+  expect(next?.newcomers?.["max:new:tool"]).toBe(150);
   expect(readUsage).toHaveBeenCalledTimes(1);
   current[Symbol.dispose]();
 });

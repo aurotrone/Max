@@ -29,7 +29,7 @@ const event = {
   result: { content: [{ type: "text" as const, text: "raw output" }], details: {} },
 };
 const run = () =>
-  createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }).applyToolResultMiddleware(event);
+  createAgentToolResultMiddlewareRunner({ runtime: "max" }).applyToolResultMiddleware(event);
 
 beforeEach(resetPluginLoaderTestStateForTest);
 afterEach(() => {
@@ -42,7 +42,7 @@ async function fixture(runFixture: (root: string) => Promise<void>) {
   const root = makePluginLoaderTempDir();
   await using cache = createPluginCache();
   await withEnvAsync(
-    { AUROTRONE_STATE_DIR: path.join(root, "state"), AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    { MAX_STATE_DIR: path.join(root, "state"), MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     () => withPluginCache(cache, () => runFixture(root)),
   );
 }
@@ -55,15 +55,15 @@ function middlewarePlugin(root: string, label: string) {
       const registration = ++registrations;
       api.registerAgentToolResultMiddleware(() => ({
         result: { content: [{ type: "text", text: ${JSON.stringify(label)} + ":" + registration }], details: {} },
-      }), { runtimes: ["aurotrone"], matcher: ["exec"] });
+      }), { runtimes: ["max"], matcher: ["exec"] });
     } };`,
   });
-  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
+  const manifestPath = path.join(plugin.dir, "max.plugin.json");
   fs.writeFileSync(
     manifestPath,
     JSON.stringify({
       ...JSON.parse(fs.readFileSync(manifestPath, "utf8")),
-      contracts: { agentToolResultMiddleware: ["aurotrone"] },
+      contracts: { agentToolResultMiddleware: ["max"] },
     }),
   );
   return plugin;
@@ -86,9 +86,9 @@ it.each([false, true])(
       }
       await withPluginRuntimeRegistryScope(registry, async () => {
         expect((await run()).content).toEqual([{ type: "text", text: "scoped:1" }]);
-        expect(listAgentToolResultMiddlewareRegistrations("aurotrone")).toHaveLength(1);
-        expect(listAgentToolResultMiddlewareRegistrations("aurotrone", "exec")).toHaveLength(1);
-        expect(listAgentToolResultMiddlewareRegistrations("aurotrone", "read")).toEqual([]);
+        expect(listAgentToolResultMiddlewareRegistrations("max")).toHaveLength(1);
+        expect(listAgentToolResultMiddlewareRegistrations("max", "exec")).toHaveLength(1);
+        expect(listAgentToolResultMiddlewareRegistrations("max", "read")).toEqual([]);
         expect(listAgentToolResultMiddlewareRegistrations("codex")).toEqual([]);
         expect(getActivePluginRegistry()).toBe(processRoot);
       });

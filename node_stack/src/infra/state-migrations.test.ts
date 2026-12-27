@@ -13,13 +13,13 @@ import {
   pluginDoctorStateMigrationEntries,
 } from "./state-migrations.plugin-fixture.test-support.js";
 let native = await importStateMigrationFixtureGraph();
-import type { AurotroneConfig } from "../config/config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfig } from "../config/config.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
 } from "../plugins/doctor-contract-module.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import type { EngineConnection } from "./sql-connection.js";
 
@@ -74,8 +74,8 @@ function runDoctorMigrations(
 }
 
 const migrationDatabaseClosers = new Set<() => void | Promise<void>>([
-  native.closeAurotroneAgentDatabasesAsync,
-  native.closeAurotroneAgentDatabasesForTest,
+  native.closeMaxAgentDatabasesAsync,
+  native.closeMaxAgentDatabasesForTest,
   native.closeStateDatabaseForTest,
 ]);
 
@@ -83,8 +83,8 @@ async function reloadStateDirFixtureGraph() {
   await native.closeDatabaseTestCohorts(migrationDatabaseClosers);
   vi.resetModules();
   native = await importStateMigrationFixtureGraph();
-  migrationDatabaseClosers.add(native.closeAurotroneAgentDatabasesAsync);
-  migrationDatabaseClosers.add(native.closeAurotroneAgentDatabasesForTest);
+  migrationDatabaseClosers.add(native.closeMaxAgentDatabasesAsync);
+  migrationDatabaseClosers.add(native.closeMaxAgentDatabasesForTest);
   migrationDatabaseClosers.add(native.closeStateDatabaseForTest);
 }
 
@@ -107,7 +107,7 @@ async function expectUnchangedStoreAfterRestart(
 const tempDirs = createTrackedTempDirs();
 const APNS_DEVICE_FIELD = "token";
 
-type ConfigHealthDatabase = Pick<AurotroneStateKyselyDatabase, "config_health_entries">;
+type ConfigHealthDatabase = Pick<MaxStateKyselyDatabase, "config_health_entries">;
 
 legacyChannelStateMigrationEntries.entries = [
   {
@@ -144,7 +144,7 @@ legacyChannelStateMigrationEntries.entries = [
   },
 ];
 
-const createTempDir = () => tempDirs.make("aurotrone-state-migrations-test-");
+const createTempDir = () => tempDirs.make("max-state-migrations-test-");
 
 async function createDefaultMigrationFixture() {
   return {
@@ -176,7 +176,7 @@ async function createVoiceStoreFixture(scope?: "global") {
         "voice-call": { config: { agentId: "voice" } },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
   return { root, env, storePath, cfg };
 }
 
@@ -273,7 +273,7 @@ function readConfigHealthRows(env: NodeJS.ProcessEnv): Array<{
   last_promoted_good_json: string | null;
   last_observed_suspicious_signature: string | null;
 }> {
-  const { db } = native.openAurotroneStateDatabase({ env });
+  const { db } = native.openMaxStateDatabase({ env });
   const stateDb = native.getNodeSqliteKysely<ConfigHealthDatabase>(db);
   return native.executeSqliteQuerySync(
     db,
@@ -298,7 +298,7 @@ function insertConfigHealthRow(
     last_observed_suspicious_signature: string | null;
   },
 ): void {
-  const { db } = native.openAurotroneStateDatabase({ env });
+  const { db } = native.openMaxStateDatabase({ env });
   const stateDb = native.getNodeSqliteKysely<ConfigHealthDatabase>(db);
   native.executeSqliteQuerySync(
     db,
@@ -313,12 +313,12 @@ function seedSchemaOnlyLegacyAgentDatabase(
   stateDir: string,
   options: { agentId?: string | null } = {},
 ): string {
-  const databasePath = path.join(stateDir, "agent", "aurotrone-agent.sqlite");
+  const databasePath = path.join(stateDir, "agent", "max-agent.sqlite");
   fsSync.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
-    native.ensureAurotroneAgentDatabaseSchema(database, {
-      agentId: "aurotrone",
+    native.ensureMaxAgentDatabaseSchema(database, {
+      agentId: "max",
       env: native.createEnv(stateDir),
       path: databasePath,
       register: false,
@@ -397,7 +397,7 @@ function createWorktreeInserter(db: EngineConnection, root: string, stateDir: st
       `${id}-fingerprint`,
       path.join(root, `repo-${id}`),
       path.join(stateDir, "worktrees", id),
-      `aurotrone/${id}`,
+      `max/${id}`,
       "HEAD",
       "session",
       timestamp,
@@ -422,10 +422,10 @@ describe("state migrations", () => {
   it("migrates workspace setup during Doctor preflight before runtime consumers", async () => {
     const { root, env } = native.createMigrationContext(await createTempDir());
     const workspaceDir = path.join(root, "workspace");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: { workspace: workspaceDir } } },
     };
-    const sourcePath = path.join(workspaceDir, "aurotrone-workspace-state.json");
+    const sourcePath = path.join(workspaceDir, "max-workspace-state.json");
     const completedAt = "2026-07-15T10:01:00.000Z";
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
     await writeJsonFixture(sourcePath, { version: 1, setupCompletedAt: completedAt });
@@ -494,7 +494,7 @@ describe("state migrations", () => {
           entries: { main: { name: "Main" }, ops: { name: "Ops" } },
         },
         channels: { chatapp: {} },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       "main",
     );
     await seedChatappAllowFrom(stateDir);
@@ -579,7 +579,7 @@ describe("state migrations", () => {
 
   it("preserves ambiguous pairing ownership when only the session fallback exists", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, ops: {} } },
       channels: { chatapp: {} },
     };
@@ -602,7 +602,7 @@ describe("state migrations", () => {
     async (proposals) => {
       const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
       cfg.agents = { entries: { main: {} } };
-      const databasePath = native.openAurotroneStateDatabase({ env }).path;
+      const databasePath = native.openMaxStateDatabase({ env }).path;
       await native.closeStateDatabaseForTest();
       expect(await native.migrateDaemonRuntimePins(env)).toEqual({
         changes: [],
@@ -650,9 +650,9 @@ describe("state migrations", () => {
     "records Workshop work after mutation and respects the prior refusal in %s mode",
     async (mode) => {
       const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
-      const databasePath = native.openAurotroneStateDatabase({ env }).path;
-      native.closeAurotroneStateDatabaseForTest();
+      const cfg: MaxConfig = { agents: { entries: { main: {} } } };
+      const databasePath = native.openMaxStateDatabase({ env }).path;
+      native.closeMaxStateDatabaseForTest();
       const workshopRoot = path.join(stateDir, "skill-workshop");
       const proposalsDir = path.join(workshopRoot, "proposals");
       const recordPath = path.join(proposalsDir, "rejected-procedure-1234", "proposal.json");
@@ -725,10 +725,10 @@ describe("state migrations", () => {
     "preserves the retired physical owner of a shared store $location state (Doctor: $doctorOnlyStateMigrations)",
     async ({ location, doctorOnlyStateMigrations }) => {
       const root = fsSync.realpathSync.native(await createTempDir());
-      const stateDir = path.join(root, ".aurotrone");
+      const stateDir = path.join(root, ".max");
       const env = native.createEnv(stateDir);
       const storePath = path.join(location === "inside" ? stateDir : root, "shared.sqlite");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { ownership: "explicit", entries: { qa: {} } },
         session: { store: storePath },
       };
@@ -764,7 +764,7 @@ describe("state migrations", () => {
         readFile.mockRestore();
       }
       await native.drainSessionMigrationFixture(root);
-      expect(native.listAurotroneRegisteredAgentDatabases({ env })).toEqual([
+      expect(native.listMaxRegisteredAgentDatabases({ env })).toEqual([
         expect.objectContaining({ agentId: "main", path: storePath }),
       ]);
       expect(native.loadSessionEntryReadOnly(scope)).toStrictEqual(originalEntry);
@@ -790,10 +790,10 @@ describe("state migrations", () => {
 
   it("reports unresolved legacy-main ownership as a nonblocking automatic notice", async () => {
     const { root, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
     };
-    native.runAurotroneAgentWriteTransaction(
+    native.runMaxAgentWriteTransaction(
       (database) =>
         native.writeSessionEntry(
           database,
@@ -814,12 +814,12 @@ describe("state migrations", () => {
 
   it("preserves retired config locators before an advisory transcript migration return", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    native.openAurotroneStateDatabase({ env });
-    const databasePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    native.openMaxStateDatabase({ env });
+    const databasePath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     fsSync.mkdirSync(path.dirname(databasePath), { recursive: true });
     {
       using database = new DatabaseSync(databasePath);
-      native.ensureAurotroneAgentDatabaseSchema(database, {
+      native.ensureMaxAgentDatabaseSchema(database, {
         agentId: "main",
         env,
         path: databasePath,
@@ -832,7 +832,7 @@ describe("state migrations", () => {
         .run("historical-transcript-directives-v1", "agent", 1, "main", "invalid-json", 1, 1);
     }
     const store = path.join(root, "legacy-jobs.json");
-    const cfg: AurotroneConfig & { cron: { store: string } } = {
+    const cfg: MaxConfig & { cron: { store: string } } = {
       agents: { ownership: "explicit", entries: { main: {} } },
       cron: { store },
     };
@@ -846,7 +846,7 @@ describe("state migrations", () => {
 
   it("ignores a schema-only legacy agent database without selecting an owner", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, blocker: {}, digest: {} } },
     };
     const databasePath = seedSchemaOnlyLegacyAgentDatabase(stateDir);
@@ -862,7 +862,7 @@ describe("state migrations", () => {
     const database = new DatabaseSync(databasePath, { readOnly: true });
     try {
       expect(database.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: native.AUROTRONE_AGENT_SCHEMA_VERSION,
+        user_version: native.MAX_AGENT_SCHEMA_VERSION,
       });
       expect(database.prepare("SELECT COUNT(*) AS count FROM session_nodes").get()).toEqual({
         count: 0,
@@ -877,7 +877,7 @@ describe("state migrations", () => {
 
   it("preserves a schema-only legacy agent database with a blank owner as advisory", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, blocker: {}, digest: {} } },
     };
     const databasePath = seedSchemaOnlyLegacyAgentDatabase(stateDir, { agentId: "   " });
@@ -901,7 +901,7 @@ describe("state migrations", () => {
 
   it("keeps legacy files with a missing system agent advisory at startup and actionable in Doctor", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "missing" } },
@@ -940,7 +940,7 @@ describe("state migrations", () => {
         defaults: { systemAgent: { agentId: targetAgentId } },
         entries: { main: {}, blocker: {}, digest: {} },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
     const legacySessionsDir = path.join(stateDir, "sessions");
     const legacyAgentDir = path.join(stateDir, "agent");
@@ -985,10 +985,10 @@ describe("state migrations", () => {
 
   it("keeps unreadable legacy agent databases blocking", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, blocker: {}, digest: {} } },
     };
-    const databasePath = path.join(stateDir, "agent", "aurotrone-agent.sqlite");
+    const databasePath = path.join(stateDir, "agent", "max-agent.sqlite");
     fsSync.mkdirSync(path.dirname(databasePath), { recursive: true });
     fsSync.writeFileSync(databasePath, "not a SQLite database");
     const settingsPath = path.join(stateDir, "agent", "settings.json");
@@ -1034,14 +1034,14 @@ describe("state migrations", () => {
       timeoutMs: 0,
     });
     try {
-      const databasePath = native.resolveAurotroneStateSqlitePath(env);
+      const databasePath = native.resolveMaxStateSqlitePath(env);
       const database = new DatabaseSync(databasePath, { readOnly: true });
       expect(database.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: native.AUROTRONE_STATE_SCHEMA_VERSION,
+        user_version: native.MAX_STATE_SCHEMA_VERSION,
       });
       expect(
         database.prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'").get(),
-      ).toEqual({ schema_version: native.AUROTRONE_STATE_SCHEMA_VERSION });
+      ).toEqual({ schema_version: native.MAX_STATE_SCHEMA_VERSION });
       database.close();
 
       const detected = await detectLegacyStateMigrations({
@@ -1181,7 +1181,7 @@ describe("state migrations", () => {
     expect(mutableLanePresentDuringMigration).toBe(true);
     expect(result.changes).toContain("ingress revocation test migrated");
 
-    const sqlitePath = native.resolveAurotroneStateSqlitePath(env);
+    const sqlitePath = native.resolveMaxStateSqlitePath(env);
     const digest = () => {
       const hash = createHash("sha256");
       for (const suffix of ["", "-wal"]) {
@@ -1267,7 +1267,7 @@ describe("state migrations", () => {
 
   it("excludes post-session plugin repair from legacy migration detection and execution", async () => {
     const { root, stateDir, env } = native.createMigrationContext(await createTempDir());
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -1330,13 +1330,13 @@ describe("state migrations", () => {
 
   it("restores retained Memory Core host events only for explicit plugin-only Doctor repair", async () => {
     const root = await fs.realpath(await createTempDir());
-    const stateDir = path.join(root, ".aurotrone");
+    const stateDir = path.join(root, ".max");
     const workspaceDir = path.join(root, "workspace");
     const eventPath = path.join(workspaceDir, "memory", ".dreams", "events.jsonl");
     const env = native.createEnv(stateDir);
     const cfg = {
       agents: { entries: { main: { workspace: workspaceDir } } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const event = {
       type: "memory.recall.recorded",
       timestamp: "2026-07-01T00:00:00.000Z",
@@ -1580,7 +1580,7 @@ describe("state migrations", () => {
     const cfg = {
       session: { store: configuredStorePath },
       agents: { entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const realStatSync = fsSync.statSync.bind(fsSync);
     const statSpy = vi.spyOn(fsSync, "statSync").mockImplementation((candidate) => {
       if (path.resolve(candidate.toString()) === configuredStorePath) {
@@ -1617,7 +1617,7 @@ describe("state migrations", () => {
     });
     const cfg = {
       agents: { entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const detected = await detectLegacyStateMigrations({ cfg, env, homedir: () => root });
     const realSaveSessionStore = native.sessionStore.saveLegacySessionStore;
     const saveSpy = vi
@@ -1661,7 +1661,7 @@ describe("state migrations", () => {
           "voice-call": { config: { agentId: "worker-1" } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await runDoctorMigrations(cfg, env, root);
     const targetStore = await readSessionStoreFixture(targetStorePath);
@@ -1711,7 +1711,7 @@ describe("state migrations", () => {
     const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
     await fs.mkdir(path.dirname(storePath), { recursive: true });
     await fs.symlink(outsideStorePath, storePath);
-    const cfg = { agents: { entries: { main: {} } } } as AurotroneConfig;
+    const cfg = { agents: { entries: { main: {} } } } as MaxConfig;
 
     const result = await runDoctorMigrations(cfg, env, root);
 
@@ -1734,7 +1734,7 @@ describe("state migrations", () => {
       });
     }
     expect(result.warnings).toEqual([
-      `Deferred session key migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred session key migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun max doctor --fix`,
     ]);
   });
 
@@ -1750,7 +1750,7 @@ describe("state migrations", () => {
     const cfg = {
       session: { store: configuredStorePath },
       agents: { entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await runDoctorMigrations(cfg, env, root);
 
@@ -1760,7 +1760,7 @@ describe("state migrations", () => {
     expect(outsideStore[pendingKey]?.acp).toBeDefined();
     expect(readAcpMeta(env, "main", pendingKey, pendingKey)).toBeUndefined();
     expect(result.warnings).toContain(
-      `Deferred ACP metadata migration in final-component symlink store ${configuredStorePath}; configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred ACP metadata migration in final-component symlink store ${configuredStorePath}; configure one canonical session.store path, then rerun max doctor --fix`,
     );
     expect(result.changes).not.toContain(
       "Migrated 1 ACP session metadata row → shared SQLite state",
@@ -1779,7 +1779,7 @@ describe("state migrations", () => {
     const cfg = {
       session: { store: configuredStorePath },
       agents: { entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await runDoctorMigrations(cfg, env, root);
 
@@ -1860,7 +1860,7 @@ describe("state migrations", () => {
     expect(receipt?.target).toEqual(
       expect.arrayContaining([
         { kind: "path", path: storePath },
-        { kind: "sqlite", path: native.resolveAurotroneStateSqlitePath(env) },
+        { kind: "sqlite", path: native.resolveMaxStateSqlitePath(env) },
       ]),
     );
     expect(receipt?.source).not.toContainEqual(expect.objectContaining({ kind: "sqlite" }));
@@ -1886,7 +1886,7 @@ describe("state migrations", () => {
       session: { store: storeTemplate },
       agents: { entries: { main: {} } },
       acp: { allowedAgents: ["voice"] },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await runDoctorMigrations(cfg, env, root);
 
@@ -1932,7 +1932,7 @@ describe("state migrations", () => {
       },
     });
 
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     const originalBytes = await fs.readFile(storePath);
     const readFile = vi.spyOn(fsSync, "readFileSync");
     try {
@@ -1972,7 +1972,7 @@ describe("state migrations", () => {
       "agent:voice:main": acpEntry("voice-main", 10, "voice", "voice-runtime"),
       "agent:main:existing": acpEntry("existing-main", 20, "main", "existing-runtime"),
     });
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       session: { mainKey: "desk", store: storeTemplate },
       agents: { list: [{ id: "main", default: true }, { id: "voice" }] },
     };
@@ -2027,7 +2027,7 @@ describe("state migrations", () => {
       ]),
     });
 
-    native.closeAurotroneStateDatabaseForTest();
+    native.closeMaxStateDatabaseForTest();
     const db = new DatabaseSync(databasePath);
     try {
       expect(
@@ -2043,7 +2043,7 @@ describe("state migrations", () => {
         schema_version: 1,
       });
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: native.AUROTRONE_STATE_SCHEMA_VERSION,
+        user_version: native.MAX_STATE_SCHEMA_VERSION,
       });
       expect(
         db
@@ -2053,7 +2053,7 @@ describe("state migrations", () => {
           .get(),
       ).toEqual({
         role: "global",
-        schema_version: native.AUROTRONE_STATE_SCHEMA_VERSION,
+        schema_version: native.MAX_STATE_SCHEMA_VERSION,
       });
     } finally {
       db.close();
@@ -2096,7 +2096,7 @@ describe("state migrations", () => {
     await native.expectMissingPath(sourcePath);
     expect(
       native
-        .openAurotroneStateDatabase({ env })
+        .openMaxStateDatabase({ env })
         .db.prepare(
           "SELECT removed_source FROM migration_sources WHERE migration_kind = 'legacy-commitments-json'",
         )
@@ -2106,7 +2106,7 @@ describe("state migrations", () => {
 
   it("doctor receipts each worktree row discarded before the provisioned-file ledger", async () => {
     const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
-    const db = native.openAurotroneStateDatabase({ env }).db;
+    const db = native.openMaxStateDatabase({ env }).db;
     const insertWorktree = createWorktreeInserter(db, root, stateDir);
     insertWorktree("legacy-z", 1);
     insertWorktree("legacy-a", 2);
@@ -2128,7 +2128,7 @@ describe("state migrations", () => {
     );
     const databaseEndpoint = {
       kind: "sqlite",
-      path: native.resolveAurotroneStateSqlitePath(env),
+      path: native.resolveMaxStateSqlitePath(env),
     };
     expect(result.stepReceipts.find((receipt) => receipt.id === "managed-worktrees")).toMatchObject(
       {
@@ -2143,7 +2143,7 @@ describe("state migrations", () => {
     );
     expect(
       native
-        .openAurotroneStateDatabase({ env })
+        .openMaxStateDatabase({ env })
         .db.prepare("SELECT id FROM worktrees ORDER BY id")
         .all(),
     ).toEqual([{ id: "current" }, { id: "unplanned" }]);
@@ -2151,7 +2151,7 @@ describe("state migrations", () => {
 
   it("refuses managed-worktree deletion atomically with every planned owner receipted", async () => {
     const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
-    const db = native.openAurotroneStateDatabase({ env }).db;
+    const db = native.openMaxStateDatabase({ env }).db;
     const insertWorktree = createWorktreeInserter(db, root, stateDir);
     for (const id of ["legacy-b", "legacy-a"]) {
       insertWorktree(id, 1);
@@ -2163,7 +2163,7 @@ describe("state migrations", () => {
       env,
       onStepReceipt: (receipt) => {
         if (receipt.id === "retired-core-state") {
-          native.openAurotroneStateDatabase({ env }).db.exec("PRAGMA query_only = ON;");
+          native.openMaxStateDatabase({ env }).db.exec("PRAGMA query_only = ON;");
         }
       },
     });
@@ -2172,7 +2172,7 @@ describe("state migrations", () => {
       {
         outcome: "refused",
         source: [
-          { kind: "sqlite", path: native.resolveAurotroneStateSqlitePath(env) },
+          { kind: "sqlite", path: native.resolveMaxStateSqlitePath(env) },
           { kind: "owner", id: "core:managed-worktree:legacy-a" },
           { kind: "owner", id: "core:managed-worktree:legacy-b" },
         ],
@@ -2187,7 +2187,7 @@ describe("state migrations", () => {
     );
     expect(
       native
-        .openAurotroneStateDatabase({ env })
+        .openMaxStateDatabase({ env })
         .db.prepare("SELECT id FROM worktrees ORDER BY id")
         .all(),
     ).toEqual([{ id: "legacy-a" }, { id: "legacy-b" }]);
@@ -2197,9 +2197,9 @@ describe("state migrations", () => {
     "blocks %s migrations after shared schema repair fails",
     async (scope) => {
       const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
-      const stateDbPath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const stateDbPath = path.join(stateDir, "state", "max.sqlite");
       const configHealthPath = path.join(stateDir, "logs", "config-health.json");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const sourceBytes = `${JSON.stringify({
         entries: { [configPath]: { lastObservedSuspiciousSignature: "leave-me" } },
       })}\n`;
@@ -2208,7 +2208,7 @@ describe("state migrations", () => {
       await fs.writeFile(configHealthPath, sourceBytes, "utf8");
       const db = new DatabaseSync(stateDbPath);
       try {
-        db.exec(`PRAGMA user_version = ${native.AUROTRONE_STATE_SCHEMA_VERSION + 1};`);
+        db.exec(`PRAGMA user_version = ${native.MAX_STATE_SCHEMA_VERSION + 1};`);
       } finally {
         db.close();
       }
@@ -2291,8 +2291,8 @@ describe("state migrations", () => {
 
   it("requires exclusive state ownership before plugin doctor migrations", async () => {
     const { root, env, cfg } = await createDefaultMigrationFixture();
-    native.openAurotroneStateDatabase({ env });
-    native.closeAurotroneStateDatabaseForTest();
+    native.openMaxStateDatabase({ env });
+    native.closeMaxStateDatabaseForTest();
     const migrateLegacyState = vi.fn(() => ({
       changes: ["plugin state migrated"],
       warnings: [],
@@ -2363,12 +2363,12 @@ describe("state migrations", () => {
   it("runs plugin doctor migrations against the canonical state dir after state-dir repair", async () => {
     await reloadStateDirFixtureGraph();
     const root = await createTempDir();
-    const legacyStateDir = path.join(root, ".aurotrone");
-    const canonicalStateDir = path.join(root, ".aurotrone");
+    const legacyStateDir = path.join(root, ".max");
+    const canonicalStateDir = path.join(root, ".max");
     await fs.mkdir(legacyStateDir, { recursive: true });
     await fs.writeFile(path.join(legacyStateDir, "legacy.txt"), "legacy", "utf8");
     const env: NodeJS.ProcessEnv = { ...process.env, HOME: root };
-    delete env.AUROTRONE_STATE_DIR;
+    delete env.MAX_STATE_DIR;
     const cfg = native.createConfig();
     const detectedStateDirs: string[] = [];
     const migratedStateDirs: string[] = [];
@@ -2413,7 +2413,7 @@ describe("state migrations", () => {
         "doctor-ios-node": {
           nodeId: "doctor-ios-node",
           [APNS_DEVICE_FIELD]: "abcd1234abcd1234abcd1234abcd1234",
-          topic: "ai.aurotrone.ios",
+          topic: "ai.max.ios",
           environment: "sandbox",
           updatedAtMs: 1,
         },
@@ -2481,7 +2481,7 @@ describe("state migrations", () => {
 
   it("reconciles missing promoted config health state without replacing current SQLite fields", async () => {
     const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const importedConfigPath = path.join(stateDir, "imported.json");
     const sourcePath = path.join(stateDir, "logs", "config-health.json");
     const legacyFingerprint = { hash: "legacy", bytes: 10 };
@@ -2533,7 +2533,7 @@ describe("state migrations", () => {
 
   it("removes a regenerated config health source when its archive already exists", async () => {
     const { root, stateDir, env, cfg } = await createDefaultMigrationFixture();
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const sourcePath = path.join(stateDir, "logs", "config-health.json");
     const archivedPath = `${sourcePath}.migrated`;
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
@@ -2567,7 +2567,7 @@ describe("state migrations", () => {
 
   it("leaves malformed legacy config health state in place", async () => {
     const root = await createTempDir();
-    const stateDir = path.join(root, ".aurotrone");
+    const stateDir = path.join(root, ".max");
     const cfg = native.createConfig();
     const sourcePath = path.join(stateDir, "logs", "config-health.json");
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });

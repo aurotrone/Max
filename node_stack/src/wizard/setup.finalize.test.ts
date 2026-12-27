@@ -5,7 +5,7 @@ import { createWizardPrompter as buildWizardPrompter } from "../../test/helpers/
 import { PreparedModelCatalogConfigReplacedError } from "../agents/prepared-model-catalog.errors.js";
 import type * as AuthChoiceModelCheck from "../commands/auth-choice.model-check.js";
 import { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import * as programArgs from "../daemon/program-args.js";
 import * as runtimePaths from "../daemon/runtime-paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -116,7 +116,7 @@ vi.mock("../infra/windows-gateway-firewall-diagnostics.js", () => ({
   formatWindowsGatewayFirewallGuidance: (params: { bind?: string }) =>
     params.bind === "lan"
       ? [
-          "Windows firewall: if another device cannot connect to the LAN URL, run `aurotrone gateway status --deep` from this Windows host.",
+          "Windows firewall: if another device cannot connect to the LAN URL, run `max gateway status --deep` from this Windows host.",
         ]
       : [],
 }));
@@ -235,7 +235,7 @@ function createServiceSetupArgs(
   };
 }
 
-function createSearchConfig(provider = "firecrawl"): AurotroneConfig {
+function createSearchConfig(provider = "firecrawl"): MaxConfig {
   return { tools: { web: { search: { provider, enabled: true } } } };
 }
 
@@ -270,7 +270,7 @@ describe("finalizeSetupWizard", () => {
     const prompter = createLaterPrompter();
     const runtime = createRuntime();
 
-    await withEnvAsync({ AUROTRONE_GATEWAY_PASSWORD: "resolved-gateway-password" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_PASSWORD: "resolved-gateway-password" }, async () => {
       await finalizeSetupWizard(
         createFinalizeArgs("quickstart", {
           settings: { authMode: "password" },
@@ -310,7 +310,7 @@ describe("finalizeSetupWizard", () => {
 
     expect(rpc).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        method: "aurotrone.setup.welcome",
+        method: "max.setup.welcome",
         scopes: ["operator.admin"],
         localPortOverride: 18789,
       }),
@@ -350,7 +350,7 @@ describe("finalizeSetupWizard", () => {
     expect(stop).toHaveBeenCalledOnce();
     expectNoteContains(prompter, "Web UI: http://127.0.0.1:18789", "Control UI");
     expect(prompter.outro).toHaveBeenCalledWith(
-      "Onboarding complete. Use the dashboard link above to control Aurotrone.",
+      "Onboarding complete. Use the dashboard link above to control Max.",
     );
     expect(runTui).toHaveBeenCalledOnce();
     expect(vi.mocked(prompter.outro).mock.invocationCallOrder[0]).toBeLessThan(
@@ -378,7 +378,7 @@ describe("finalizeSetupWizard", () => {
     expectNoteNotContains(prompter, "Web UI:");
     expectNoteNotContains(prompter, gatewayToken);
     expect(prompter.outro).toHaveBeenCalledWith(
-      "Aurotrone is ready. When you're ready: aurotrone dashboard",
+      "Max is ready. When you're ready: max dashboard",
     );
     expect(runTui).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -409,7 +409,7 @@ describe("finalizeSetupWizard", () => {
     expect(resolveControlUiHandoffTarget).not.toHaveBeenCalled();
     expect(waitForControlUiDocument).not.toHaveBeenCalled();
     expectNoteNotContains(prompter, "Web UI:");
-    expect(prompter.outro).toHaveBeenCalledWith("Aurotrone is ready.");
+    expect(prompter.outro).toHaveBeenCalledWith("Max is ready.");
   });
 
   it("probes the canonical loopback dashboard for custom TLS Gateway paths", async () => {
@@ -419,7 +419,7 @@ describe("finalizeSetupWizard", () => {
       documentUrl: "https://127.0.0.1:19876/dashboard/",
       tlsConfig,
     });
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       gateway: {
         port: 18789,
         bind: "loopback",
@@ -447,7 +447,7 @@ describe("finalizeSetupWizard", () => {
             tls: tlsConfig,
           }),
         }),
-        env: expect.objectContaining({ AUROTRONE_GATEWAY_PORT: "19876" }),
+        env: expect.objectContaining({ MAX_GATEWAY_PORT: "19876" }),
       }),
     );
     expect(waitForControlUiDocument).toHaveBeenCalledWith(
@@ -545,7 +545,7 @@ describe("finalizeSetupWizard", () => {
         defaults: { model: "openai/gpt-5.4-nano" },
         entries: { main: { agentDir: "/tmp/custom-agent" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     await finalizeSetupWizard(createFinalizeArgs("quickstart", { prompter, nextConfig }));
 
@@ -614,7 +614,7 @@ describe("finalizeSetupWizard", () => {
     expect(runTui).toHaveBeenCalledWith(expect.objectContaining({ message: undefined }));
     expectNoteTitleNotCalled(prompter, "Model auth missing");
     expectNoteNotContains(prompter, "No credentials are configured");
-    expectNoteNotContains(prompter, "aurotrone configure --section model");
+    expectNoteNotContains(prompter, "max configure --section model");
   });
 
   it("does not resend the bootstrap hatch message on setup reruns", async () => {
@@ -680,7 +680,7 @@ describe("finalizeSetupWizard", () => {
             token: {
               source: "env",
               provider: "default",
-              id: "AUROTRONE_GATEWAY_TOKEN",
+              id: "MAX_GATEWAY_TOKEN",
             },
           },
         },
@@ -719,7 +719,7 @@ describe("finalizeSetupWizard", () => {
     });
     const resolveArguments = vi
       .spyOn(programArgs, "resolveGatewayProgramArguments")
-      .mockResolvedValue({ programArguments: [process.execPath, "/app/aurotrone.mjs", "gateway"] });
+      .mockResolvedValue({ programArguments: [process.execPath, "/app/max.mjs", "gateway"] });
     buildGatewayInstallPlan.mockImplementationOnce(realPlan);
     const prompter = buildWizardPrompter();
     try {
@@ -860,10 +860,10 @@ describe("finalizeSetupWizard", () => {
       expect(prompter.outro).toHaveBeenCalledWith(
         expect.stringContaining("managed Mock Platform Service setup failed"),
       );
-      expectNoteContains(prompter, "aurotrone gateway status --deep", "Gateway");
-      expectNoteContains(prompter, "aurotrone gateway install --force", "Gateway");
-      expectNoteNotContains(prompter, "aurotrone gateway run");
-      expectNoteNotContains(prompter, "aurotrone gateway restart");
+      expectNoteContains(prompter, "max gateway status --deep", "Gateway");
+      expectNoteContains(prompter, "max gateway install --force", "Gateway");
+      expectNoteNotContains(prompter, "max gateway run");
+      expectNoteNotContains(prompter, "max gateway restart");
     },
   );
 
@@ -878,16 +878,16 @@ describe("finalizeSetupWizard", () => {
     });
 
     expectNoteContains(prompter, "managed Mock Platform Service", "Gateway");
-    expectNoteContains(prompter, "aurotrone gateway status --deep", "Gateway");
-    expectNoteContains(prompter, "aurotrone gateway restart", "Gateway");
-    expectNoteNotContains(prompter, "aurotrone gateway run");
-    expectNoteNotContains(prompter, "aurotrone onboard --install-daemon");
-    expectNoteNotContains(prompter, "aurotrone gateway install --force");
+    expectNoteContains(prompter, "max gateway status --deep", "Gateway");
+    expectNoteContains(prompter, "max gateway restart", "Gateway");
+    expectNoteNotContains(prompter, "max gateway run");
+    expectNoteNotContains(prompter, "max onboard --install-daemon");
+    expectNoteNotContains(prompter, "max gateway install --force");
   });
 
   it("preserves external supervision through unreachable container recovery", async () => {
     await withMockedPlatform("linux", async () => {
-      await withEnvAsync({ AUROTRONE_SUPERVISOR_MODE: "external" }, async () => {
+      await withEnvAsync({ MAX_SUPERVISOR_MODE: "external" }, async () => {
         isSystemdUserServiceAvailable.mockResolvedValue(false);
         isContainerEnvironment.mockReturnValue(true);
         waitForGatewayReachable.mockResolvedValue({
@@ -910,11 +910,11 @@ describe("finalizeSetupWizard", () => {
         expect(isContainerEnvironment).not.toHaveBeenCalled();
         expect(startOnboardingGatewayProcess).not.toHaveBeenCalled();
         expectNoteContains(prompter, "Use that supervisor to start the gateway.", "Gateway");
-        expectNoteNotContains(prompter, "aurotrone gateway run");
-        expectNoteNotContains(prompter, "aurotrone onboard --install-daemon");
+        expectNoteNotContains(prompter, "max gateway run");
+        expectNoteNotContains(prompter, "max onboard --install-daemon");
         expect(prompter.outro).toHaveBeenCalledWith(
-          "Gateway not detected yet. Aurotrone gateway lifecycle is managed by an external " +
-            "supervisor (AUROTRONE_SUPERVISOR_MODE=external). Use that supervisor to start the " +
+          "Gateway not detected yet. Max gateway lifecycle is managed by an external " +
+            "supervisor (MAX_SUPERVISOR_MODE=external). Use that supervisor to start the " +
             "gateway.",
         );
       });
@@ -952,7 +952,7 @@ describe("finalizeSetupWizard", () => {
         loaded: true,
         running: true,
         env: process.env,
-        command: { programArguments: ["aurotrone", "gateway"] },
+        command: { programArguments: ["max", "gateway"] },
       },
       issues: [],
     });
@@ -973,7 +973,7 @@ describe("finalizeSetupWizard", () => {
       loaded: true,
       running: false,
       env: process.env,
-      command: { programArguments: ["aurotrone", "gateway"] },
+      command: { programArguments: ["max", "gateway"] },
     };
     startGatewayService.mockResolvedValueOnce({
       outcome: "started",
@@ -1038,7 +1038,7 @@ describe("finalizeSetupWizard", () => {
       .flatMap((writer) => writer.mock.calls.flat())
       .join("\n");
     expect(terminalOutput).toContain("http://127.0.0.1:18789");
-    expect(terminalOutput).toContain("aurotrone dashboard --no-open");
+    expect(terminalOutput).toContain("max dashboard --no-open");
     for (const output of [terminalOutput, runtimeOutput]) {
       expect(output).not.toContain("session-token");
       expect(output).not.toContain("#token=");
@@ -1110,7 +1110,7 @@ describe("finalizeSetupWizard", () => {
           "/usr/bin/node",
           "--max-old-space-size=24576",
           "--require=/tmp/service-preload.js",
-          "/usr/local/bin/aurotrone",
+          "/usr/local/bin/max",
           "gateway",
         ],
         environment: { NODE_OPTIONS: "--max-heap-size=32768", UNRELATED: "not-persisted" },
@@ -1164,7 +1164,7 @@ describe("finalizeSetupWizard", () => {
       runExec.mockResolvedValue(createRuntimeProbeResult("1.4.4"));
       gatewayServiceIsLoaded.mockResolvedValue(true);
       gatewayServiceReadCommand.mockResolvedValue({
-        programArguments: [recordedPath, "/app/aurotrone.mjs", "gateway"],
+        programArguments: [recordedPath, "/app/max.mjs", "gateway"],
       });
       const prompter = buildWizardPrompter();
       const selectRuntime = vi
@@ -1232,7 +1232,7 @@ describe("finalizeSetupWizard", () => {
 
   it("uses the setup token for health checks to avoid local env token drift", async () => {
     probeGatewayReachable.mockResolvedValue({ ok: true });
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "env-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "env-token");
 
     await finalize("quickstart", {
       opts: { skipHealth: false, skipUi: true },
@@ -1399,7 +1399,7 @@ describe("finalizeSetupWizard", () => {
 
   it("uses the resolved setup password for health checks", async () => {
     probeGatewayReachable.mockResolvedValue({ ok: true });
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "env-password");
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", "env-password");
     resolveSetupSecretInputString.mockResolvedValueOnce("session-password");
     const prompter = createLaterPrompter();
 
@@ -1451,7 +1451,7 @@ describe("finalizeSetupWizard", () => {
       expectNoteContains(prompter, "Setup was run without Gateway service install", "Gateway");
       expectNoteTitleNotCalled(prompter, "Dashboard ready");
       expect(prompter.outro).toHaveBeenCalledWith(
-        "Gateway not detected yet. Start now: aurotrone gateway run",
+        "Gateway not detected yet. Start now: max gateway run",
       );
       expect(readSystemdUserLingerStatus).not.toHaveBeenCalled();
       expect(gatewayServiceIsLoaded).not.toHaveBeenCalled();

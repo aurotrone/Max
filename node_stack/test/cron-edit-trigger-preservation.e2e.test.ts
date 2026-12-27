@@ -2,16 +2,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import type { CronJob } from "../src/cron/types.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 it(
   "cron edit validates locally and preserves trigger.once across Gateway restart",
   { timeout: 180_000 },
   async ({ onTestFinished }) => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "cron-edit-trigger-preservation",
       config: { cron: { enabled: true, triggers: { enabled: true } } },
-      env: { AUROTRONE_SKIP_CRON: "0" },
+      env: { MAX_SKIP_CRON: "0" },
     });
     onTestFinished(() => instance.cleanup());
     const cron = (...args: string[]) => instance.cli(["cron", ...args]);
@@ -38,7 +38,7 @@ it(
     expect(await cronJson("status", "--json")).toMatchObject({
       enabled: true,
       storage: "sqlite",
-      sqlitePath: path.join(instance.stateDir, "state", "aurotrone.sqlite"),
+      sqlitePath: path.join(instance.stateDir, "state", "max.sqlite"),
     });
 
     const addedJob: CronJob = await cronJson(

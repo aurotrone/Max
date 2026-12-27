@@ -1,14 +1,14 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   executeSqliteQueryTakeFirstSync,
   iterateSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import type { LegacyAcpMigrationSource } from "../../infra/legacy-acp-migration-source.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  runMaxAgentWriteTransaction,
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { recordLegacyAcpMigrationSources } from "./session-accessor.sqlite-acp-provenance.js";
 import { readExactSessionEntryRowForCanonicalRepair } from "./session-accessor.sqlite-canonical-read.js";
 import type { SessionAccessScope, TranscriptEvent } from "./session-accessor.sqlite-contract.js";
@@ -67,7 +67,7 @@ function resolveSqliteSessionImport(params: SqliteSessionImportRowsParams) {
 }
 
 function importSqliteSessionRowsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   prepared: ReturnType<typeof resolveSqliteSessionImport>,
   stage: SqliteSessionImportStage,
   source: number,
@@ -225,10 +225,10 @@ export async function importSqliteSessionRowsBatch(
   }
   const prepared = params.map(resolveSqliteSessionImport);
   const resolved = prepared[0]!.resolved;
-  const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved));
+  const databasePath = resolveMaxAgentSqlitePath(toDatabaseOptions(resolved));
   if (
     prepared.some(
-      (row) => resolveAurotroneAgentSqlitePath(toDatabaseOptions(row.resolved)) !== databasePath,
+      (row) => resolveMaxAgentSqlitePath(toDatabaseOptions(row.resolved)) !== databasePath,
     )
   ) {
     throw new Error("SQLite session import batch spans multiple stores");
@@ -260,7 +260,7 @@ export async function importSqliteSessionRowsBatch(
         for (const { params: importParams } of prepared) {
           importParams.beforePersistentApply?.();
         }
-        return runAurotroneAgentWriteTransaction(
+        return runMaxAgentWriteTransaction(
           (database) =>
             prepared.map((row, source) =>
               importSqliteSessionRowsInTransaction(

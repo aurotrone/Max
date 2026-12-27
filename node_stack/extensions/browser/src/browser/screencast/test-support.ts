@@ -9,7 +9,7 @@ export function screencastParams(
 ): BrowserScreencastTokenParams {
   return {
     cdpPolicy: {},
-    profileName: "aurotrone",
+    profileName: "max",
     targetId: "target-1",
     cdpUrl: "http://127.0.0.1:9222",
     maxWidth: 1280,

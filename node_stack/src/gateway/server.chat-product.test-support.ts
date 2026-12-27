@@ -1,18 +1,18 @@
 import { createServer, type ServerResponse } from "node:http";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
 
 export const createProductState = (label: string) =>
-  createAurotroneTestState({
+  createMaxTestState({
     label,
     env: {
       ...KERNEL_TEST_ENV,
       VITEST: process.env.VITEST,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
 
@@ -27,7 +27,7 @@ export function productModelConfig(
       model: { primary: provider.modelRef },
       models: {
         [provider.modelRef]: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { transport: "sse", openaiWsWarmup: false },
         },
       },
@@ -39,8 +39,8 @@ export function productModelConfig(
       },
     },
   } satisfies {
-    defaults: NonNullable<AurotroneConfig["agents"]>["defaults"];
-    models: AurotroneConfig["models"];
+    defaults: NonNullable<MaxConfig["agents"]>["defaults"];
+    models: MaxConfig["models"];
   };
 }
 

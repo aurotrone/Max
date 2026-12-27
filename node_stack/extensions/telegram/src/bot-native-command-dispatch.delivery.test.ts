@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { join } from "node:path";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type * as NativeCommandRegistry from "aurotrone/plugin-sdk/native-command-registry";
-import { PLUGIN_COMMAND_DISPATCH } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import type * as NativeCommandRegistry from "max/plugin-sdk/native-command-registry";
+import { PLUGIN_COMMAND_DISPATCH } from "max/plugin-sdk/plugin-command-runtime";
 import type {
-  AurotronePluginCommandDefinition,
+  MaxPluginCommandDefinition,
   PluginCommandResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { matchPluginCommand, registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { matchPluginCommand, registerPluginCommand } from "max/plugin-sdk/plugin-runtime";
 import {
   addTestHook,
   createEmptyPluginRegistry,
@@ -18,18 +18,18 @@ import {
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   parseSqliteSessionFileMarker,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readLatestAssistantTextByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   apiCalls,
@@ -52,15 +52,15 @@ const { loadCommandArgMenuModelCatalog } = vi.hoisted(() => ({
   loadCommandArgMenuModelCatalog:
     vi.fn<typeof NativeCommandRegistry.loadCommandArgMenuModelCatalog>(),
 }));
-vi.mock("aurotrone/plugin-sdk/native-command-registry", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/native-command-registry", async (importOriginal) => ({
   ...(await importOriginal<typeof NativeCommandRegistry>()),
   loadCommandArgMenuModelCatalog,
 }));
 
-function commandConfig(overrides: Partial<AurotroneConfig> = {}): AurotroneConfig {
+function commandConfig(overrides: Partial<MaxConfig> = {}): MaxConfig {
   return {
     commands: { native: true },
-    session: { store: join(process.env.AUROTRONE_STATE_DIR!, `${randomUUID()}.json`) },
+    session: { store: join(process.env.MAX_STATE_DIR!, `${randomUUID()}.json`) },
     channels: {
       telegram: {
         botToken: "123:test-token",
@@ -103,7 +103,7 @@ function quotedReply(text: string, media = false) {
 }
 
 async function dispatchCommand(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   text: string,
   updateId: number,
   message: Partial<ReturnType<typeof groupCommand>> = {},
@@ -416,7 +416,7 @@ describe("Telegram registered plugin delivery", () => {
     }
   });
 
-  function pluginConfig(telegram: TelegramAccountConfig = {}): AurotroneConfig {
+  function pluginConfig(telegram: TelegramAccountConfig = {}): MaxConfig {
     const cfg = commandConfig();
     Object.assign(
       cfg.channels!.telegram!,
@@ -427,7 +427,7 @@ describe("Telegram registered plugin delivery", () => {
   }
 
   function registerCommand(
-    handler: AurotronePluginCommandDefinition["handler"],
+    handler: MaxPluginCommandDefinition["handler"],
     options: { progress?: boolean; acceptsArgs?: boolean } = {},
   ) {
     const result = registerPluginCommand("delivery-test", {

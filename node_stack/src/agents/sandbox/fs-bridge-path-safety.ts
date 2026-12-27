@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { PathAliasPolicy } from "@aurotrone/fs-safe/advanced";
+import type { PathAliasPolicy } from "@max/fs-safe/advanced";
 import { openRootFile, type RootFileOpenResult } from "../../infra/boundary-file-read.js";
 import { FsSafeError } from "../../infra/fs-safe.js";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { isPathInside } from "../../infra/path-guards.js";
-import { assertNotAurotroneIdKey } from "../aurotrone-id-key-path.js";
+import { assertNotMaxIdKey } from "../max-id-key-path.js";
 import type { SandboxFsMount } from "./fs-bridge.types.js";
 import { resolveSandboxFsMount, type SandboxResolvedFsPath } from "./fs-paths.js";
 import {
@@ -234,7 +234,7 @@ export class SandboxFsPathGuard {
         `Sandbox path escapes allowed mounts; cannot ${action}: ${resolved.containerPath}`,
       );
     }
-    assertNotAurotroneIdKey(resolved.canonicalHostPath);
+    assertNotMaxIdKey(resolved.canonicalHostPath);
     return {
       target: {
         ...target,
@@ -279,7 +279,7 @@ export class SandboxFsPathGuard {
       signal: options.signal,
     });
     const canonicalMount = this.resolveRequiredMount(canonicalContainerPath, options.action);
-    assertNotAurotroneIdKey(
+    assertNotMaxIdKey(
       path.resolve(
         canonicalMount.canonicalHostRoot,
         path.posix.relative(canonicalMount.containerRoot, canonicalContainerPath),

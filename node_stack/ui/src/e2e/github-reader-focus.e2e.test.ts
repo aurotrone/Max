@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import {
@@ -41,7 +41,7 @@ async function setup(page: Page) {
     ],
   });
   await page.goto(suite.server.baseUrl + "chat");
-  const panel = page.locator("aurotrone-chat-pane .link-reader-panel:visible");
+  const panel = page.locator("max-chat-pane .link-reader-panel:visible");
   const read = panel.locator(".lr-content:not([hidden])");
   const opener = (url: string) =>
     page.locator("a.markdown-github-link[href=" + JSON.stringify(url) + "]");

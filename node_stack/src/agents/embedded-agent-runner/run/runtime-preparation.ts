@@ -167,7 +167,7 @@ export async function prepareEmbeddedRunTransport(input: {
   input.notifyExecutionPhase("model_resolution", { provider, model: modelId });
 
   agentHarness = nativeModelOwned ? agentHarness : selectHarness(models.effective);
-  let pluginHarnessOwnsTransport = agentHarness.id !== "aurotrone";
+  let pluginHarnessOwnsTransport = agentHarness.id !== "max";
   const preparedAuthPlan = await prepareEmbeddedRunAuthPlan({
     assertCurrent: input.assertCurrent,
     runParams: params,
@@ -187,7 +187,7 @@ export async function prepareEmbeddedRunTransport(input: {
     getAgentHarness: () => agentHarness,
     setAgentHarness: (nextHarness) => {
       agentHarness = nextHarness;
-      pluginHarnessOwnsTransport = agentHarness.id !== "aurotrone";
+      pluginHarnessOwnsTransport = agentHarness.id !== "max";
     },
     getRuntimeModel: () => models.runtime,
     getEffectiveModel: () => models.effective,
@@ -297,7 +297,7 @@ export async function prepareEmbeddedRunTransport(input: {
       preparedModelProfile,
     });
     initialThinkLevel =
-      modelSelectionChangedByHook || agentHarness.id === "aurotrone"
+      modelSelectionChangedByHook || agentHarness.id === "max"
         ? resolveSupportedThinkingLevel({
             provider,
             model: modelId,
@@ -324,7 +324,7 @@ export async function prepareEmbeddedRunTransport(input: {
   const pluginHarnessHasPreparedApiKeyAttempt = preparedAuthAttempts.some(
     (attempt) => attempt.plan.modelRoute?.authRequirement === "api-key",
   );
-  const pluginHarnessNeedsAurotroneAuthBootstrap =
+  const pluginHarnessNeedsMaxAuthBootstrap =
     pluginHarnessOwnsTransport &&
     (preparedApiKeyRoute ||
       (!pluginHarnessOwnsAuthBootstrap &&
@@ -488,7 +488,7 @@ export async function prepareEmbeddedRunTransport(input: {
       ? advancePluginHarnessAuthAttempt
       : authController.advanceAuthProfile;
 
-    if (!pluginHarnessOwnsTransport || pluginHarnessNeedsAurotroneAuthBootstrap) {
+    if (!pluginHarnessOwnsTransport || pluginHarnessNeedsMaxAuthBootstrap) {
       await authController.initializeAuthProfile();
     } else if (forwardedPluginHarnessProfileId) {
       const initialAttempt = preparedAuthAttempts[authState.profileIndex];

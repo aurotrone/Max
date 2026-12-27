@@ -9,7 +9,7 @@ import {
 } from "../../auto-reply/reply/session-event-handoff.js";
 import { getRuntimeConfig } from "../../config/io.js";
 import { canonicalizeMainSessionAlias, resolveAgentMainSessionKey } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DeferredHookWake } from "../../cron/wake-contract.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { withSystemEventOwner } from "../../infra/system-event-ownership.js";
@@ -32,7 +32,7 @@ export type HookEventTarget = {
 };
 
 export function resolveHookEventTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolvedAgentId: string;
   sessionKey?: string;
 }): HookEventTarget {

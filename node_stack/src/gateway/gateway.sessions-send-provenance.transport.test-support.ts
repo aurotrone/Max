@@ -39,10 +39,10 @@ export function releaseProofSends() {
 }
 
 export async function writeSinkPlugin(workspace: string, sinkUrl: string) {
-  const directory = path.join(workspace, ".aurotrone", "extensions", "provenance-sink");
+  const directory = path.join(workspace, ".max", "extensions", "provenance-sink");
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id: "provenance-sink",
       channels: ["telegram"],

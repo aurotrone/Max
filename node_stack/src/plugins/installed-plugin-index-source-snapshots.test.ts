@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import { indexStoreFixture } from "./installed-plugin-index-family.test-support.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
@@ -18,7 +18,7 @@ import { createInstalledPluginIndexCandidate } from "./test-helpers/installed-pl
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -27,8 +27,8 @@ function fixture() {
   const stateDir = tempDirs.make("plugin-snapshot-index");
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   const rootDir = path.join(stateDir, "demo");
   fs.mkdirSync(rootDir);

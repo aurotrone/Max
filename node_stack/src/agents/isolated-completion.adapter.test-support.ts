@@ -1,5 +1,5 @@
 import { onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -14,7 +14,7 @@ import { createModelRuntimeChoiceOwnerFixture } from "./model-runtime-choice.tes
 import * as preparedRuntime from "./prepared-model-runtime.js";
 
 export type IsolatedCompletionBoundaryFixtureParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   root: string;
   catalog: ModelCatalogSnapshot;
   authStore: AuthProfileStore;

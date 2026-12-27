@@ -3,10 +3,10 @@
 if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 3))); then
   exec /bin/bash "$0" "$@"
 fi
-# Updates a self-hosted Aurotrone gateway that runs from this source checkout.
+# Updates a self-hosted Max gateway that runs from this source checkout.
 #
 # Reference workflow for team-operated servers (see docs/install/updating.md).
-# Simple installs should prefer `aurotrone update` / `aurotrone update --channel
+# Simple installs should prefer `max update` / `max update --channel
 # dev`; this script exists for checkouts that additionally need to:
 #   - preserve a local branch by rebasing it onto origin/main,
 #   - refuse all tracked local changes, including build outputs,
@@ -14,11 +14,11 @@ fi
 #   - restart a custom service unit.
 #
 # Environment:
-#   AUROTRONE_UPDATE_RESTART_CMD  restart command (default: aurotrone gateway restart)
+#   MAX_UPDATE_RESTART_CMD  restart command (default: max gateway restart)
 #                                set to "" for operator-owned manual lifecycle
-#   AUROTRONE_UPDATE_STOP_CMD     stop command (default: aurotrone gateway stop --force)
+#   MAX_UPDATE_STOP_CMD     stop command (default: max gateway stop --force)
 #                                custom automatic stop/restart must be set together
-#   AUROTRONE_UPDATE_REMOTE       git remote to update from (default: origin)
+#   MAX_UPDATE_REMOTE       git remote to update from (default: origin)
 set -euo pipefail
 
 trim_command() {
@@ -30,18 +30,18 @@ trim_command() {
 
 # Preserve the documented exact-empty restart override as manual lifecycle.
 # Validate automatic commands before even Corepack/Git can have side effects.
-restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-aurotrone gateway restart}"
-stop_cmd="${AUROTRONE_UPDATE_STOP_CMD-aurotrone gateway stop --force}"
+restart_cmd="${MAX_UPDATE_RESTART_CMD-max gateway restart}"
+stop_cmd="${MAX_UPDATE_STOP_CMD-max gateway stop --force}"
 manual_lifecycle=0
-if [ "${AUROTRONE_UPDATE_RESTART_CMD+x}" = x ] && [ -z "$restart_cmd" ]; then
-  if [ "${AUROTRONE_UPDATE_STOP_CMD+x}" = x ]; then
-    echo "[update-gateway] manual lifecycle must not set AUROTRONE_UPDATE_STOP_CMD" >&2
+if [ "${MAX_UPDATE_RESTART_CMD+x}" = x ] && [ -z "$restart_cmd" ]; then
+  if [ "${MAX_UPDATE_STOP_CMD+x}" = x ]; then
+    echo "[update-gateway] manual lifecycle must not set MAX_UPDATE_STOP_CMD" >&2
     exit 1
   fi
   manual_lifecycle=1
 else
-  if [ "${AUROTRONE_UPDATE_RESTART_CMD+x}" != "${AUROTRONE_UPDATE_STOP_CMD+x}" ]; then
-    echo "[update-gateway] automatic AUROTRONE_UPDATE_STOP_CMD and AUROTRONE_UPDATE_RESTART_CMD must be set together" >&2
+  if [ "${MAX_UPDATE_RESTART_CMD+x}" != "${MAX_UPDATE_STOP_CMD+x}" ]; then
+    echo "[update-gateway] automatic MAX_UPDATE_STOP_CMD and MAX_UPDATE_RESTART_CMD must be set together" >&2
     exit 1
   fi
   restart_cmd="$(trim_command "$restart_cmd")"
@@ -49,7 +49,7 @@ else
   for command_name in RESTART STOP; do
     if { [ "$command_name" = RESTART ] && [ -z "$restart_cmd" ]; } ||
       { [ "$command_name" = STOP ] && [ -z "$stop_cmd" ]; }; then
-      echo "[update-gateway] AUROTRONE_UPDATE_${command_name}_CMD is blank" >&2
+      echo "[update-gateway] MAX_UPDATE_${command_name}_CMD is blank" >&2
       exit 1
     fi
   done
@@ -75,7 +75,7 @@ if ! command -v corepack >/dev/null 2>&1; then
   log "Corepack is required. Install a Corepack version compatible with the target pnpm pin, then retry."
   exit 1
 fi
-pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")"
+pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/max-pnpm.XXXXXX")"
 if ! corepack enable --install-directory "$pnpm_dir" pnpm || [ ! -x "$pnpm_dir/pnpm" ]; then
   log "Corepack could not create scoped pnpm shims. Repair Corepack before retrying; no Git update was attempted."
   exit 1
@@ -89,7 +89,7 @@ run_pnpm() (
   "$pnpm_dir/pnpm" "$@"
 )
 
-remote="${AUROTRONE_UPDATE_REMOTE:-origin}"
+remote="${MAX_UPDATE_REMOTE:-origin}"
 
 # Never update over an in-progress git operation: aborting or rebasing on top
 # of an operator's paused rebase/merge would discard their progress.
@@ -180,8 +180,8 @@ done
 # Manual lifecycle remains operator-owned: stop this checkout's Gateway before
 # invoking the update and restart it yourself once the update has finished.
 if [ "$manual_lifecycle" -eq 1 ]; then
-  log "manual lifecycle: automatic stop/restart skipped (AUROTRONE_UPDATE_RESTART_CMD is empty)"
-  AUROTRONE_UPDATE_IN_PROGRESS=1 run_pnpm build
+  log "manual lifecycle: automatic stop/restart skipped (MAX_UPDATE_RESTART_CMD is empty)"
+  MAX_UPDATE_IN_PROGRESS=1 run_pnpm build
 else
   node --import ./scripts/tsx.mjs \
     scripts/update-gateway-build.mts "$stop_cmd" "$restart_cmd" "$pnpm_dir"

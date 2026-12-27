@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import type { ConnectionOptions } from "node:tls";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { readFileHandleBounded } from "aurotrone/plugin-sdk/file-access-runtime";
-import { parseMediaContentLength } from "aurotrone/plugin-sdk/media-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { readFileHandleBounded } from "max/plugin-sdk/file-access-runtime";
+import { parseMediaContentLength } from "max/plugin-sdk/media-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
 import {
   buildHostnameAllowlistPolicyFromSuffixAllowlist,
   fetchWithSsrFGuard,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asNullableObjectRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { asNullableObjectRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { MAX_GOOGLE_CHAT_SERVICE_ACCOUNT_FILE_BYTES } from "./google-auth-limits.js";
 

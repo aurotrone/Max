@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
-import { createAssistantMessageEventStream } from "@aurotrone/ai/event-stream";
-import { providerToolResultObserver } from "@aurotrone/ai/internal/shared";
+import { createAssistantMessageEventStream } from "@max/ai/event-stream";
+import { providerToolResultObserver } from "@max/ai/internal/shared";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -86,7 +86,7 @@ describe("Agent lifecycle and continuation", () => {
     await started.promise;
     agent.abort();
     await interrupted;
-    const guidance = { role: "custom", customType: "aurotrone:turn-aborted" };
+    const guidance = { role: "custom", customType: "max:turn-aborted" };
     expect(agent.state.messages.at(-1)).toMatchObject(guidance);
     let transformed: AgentMessage[] = [];
     const requests: Message[][] = [];
@@ -304,7 +304,7 @@ describe("agentLoop tool termination", () => {
     expect(observe).toHaveBeenCalledExactlyOnceWith(search);
     expect(agent.state.messages.at(-1)).toMatchObject({
       role: "assistant",
-      __aurotrone: { turnTainted: true },
+      __max: { turnTainted: true },
     });
   });
 
@@ -328,7 +328,7 @@ describe("agentLoop tool termination", () => {
         (message): message is AssistantMessage => message.role === "assistant",
       );
       const metadata = (message: AgentMessage | undefined) =>
-        message ? (message as unknown as Record<string, unknown>)["__aurotrone"] : undefined;
+        message ? (message as unknown as Record<string, unknown>)["__max"] : undefined;
 
       expect(metadata(toolResult)).toEqual(
         tainted ? { resultContentSource: "network" } : undefined,
@@ -505,8 +505,8 @@ describe("agentLoop tool termination", () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: "tool_execution_end", executionStarted: false }),
     );
-    expect((toolResult as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toBeUndefined();
-    expect((assistant as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toBeUndefined();
+    expect((toolResult as unknown as { __max?: unknown })?.["__max"]).toBeUndefined();
+    expect((assistant as unknown as { __max?: unknown })?.["__max"]).toBeUndefined();
   });
 
   it.each([
@@ -544,7 +544,7 @@ describe("agentLoop tool termination", () => {
       expect(events).toContainEqual(
         expect.objectContaining({ type: "tool_execution_end", executionStarted: true }),
       );
-      expect((toolResult as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toEqual(
+      expect((toolResult as unknown as { __max?: unknown })?.["__max"]).toEqual(
         tainted ? { resultContentSource: "network" } : undefined,
       );
     },
@@ -796,7 +796,7 @@ describe("agentLoop tool termination", () => {
       expect(messages.at(-2)).toMatchObject({ role: "assistant", stopReason: "aborted" });
       expect(messages.at(-1)).toMatchObject({
         role: "custom",
-        customType: "aurotrone:turn-aborted",
+        customType: "max:turn-aborted",
         display: false,
         content: expect.stringContaining("may have partially executed"),
       });
@@ -890,7 +890,7 @@ describe("agentLoop tool termination", () => {
     expect(
       abortedMessages
         .filter((message) => message.role === "toolResult")
-        .every((message) => !(message as unknown as { __aurotrone?: unknown })["__aurotrone"]),
+        .every((message) => !(message as unknown as { __max?: unknown })["__max"]),
     ).toBe(true);
     expect(endEvents).toHaveLength(2);
     expect(endEvents).toEqual(
@@ -963,7 +963,7 @@ describe("agentLoop tool termination", () => {
     expect(messages.at(-2)).toMatchObject({ role: "assistant", stopReason: "aborted" });
     expect(messages.at(-1)).toMatchObject({
       role: "custom",
-      customType: "aurotrone:turn-aborted",
+      customType: "max:turn-aborted",
     });
     expect(events.map((event) => event.type)).toEqual([
       "agent_start",
@@ -994,7 +994,7 @@ describe("steering waiting before a parallel batch", () => {
   const steer = { role: "user" as const, content: "wait", timestamp: 2 };
   const systemUpdate = {
     role: "custom" as const,
-    customType: "aurotrone.system-update",
+    customType: "max.system-update",
     content: "runtime fact",
     display: false,
     timestamp: 2,

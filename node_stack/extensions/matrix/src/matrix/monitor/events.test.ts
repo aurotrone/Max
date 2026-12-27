@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSentNoticeBodies, installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import type { CoreConfig } from "../../types.js";
@@ -18,7 +18,7 @@ const DM = "!dm:example.org";
 const ALICE = "@alice:example.org";
 const BOT = "@bot:example.org";
 const AGGREGATE_WARNING =
-  "matrix: repeated fresh encrypted messages are still failing to decrypt after Matrix resumed healthy sync. This device may still be missing new room keys. Check 'aurotrone matrix verify status --verbose --account ops' and 'aurotrone matrix devices list --account ops'.";
+  "matrix: repeated fresh encrypted messages are still failing to decrypt after Matrix resumed healthy sync. This device may still be missing new room keys. Check 'max matrix verify status --verbose --account ops' and 'max matrix devices list --account ops'.";
 
 const giftSas: NonNullable<MatrixVerificationSummary["sas"]> = {
   decimal: [6158, 1986, 3513],
@@ -589,7 +589,7 @@ describe("registerMatrixMonitorEvents verification routing", () => {
       if (found) {
         expect(f.logger.warn).toHaveBeenNthCalledWith(
           2,
-          "matrix: failed to decrypt a message from this same Matrix user. This usually means another Matrix device did not share the room key, or another Aurotrone runtime is using the same account. Check 'aurotrone matrix verify status --verbose --account ops' and 'aurotrone matrix devices list --account ops'.",
+          "matrix: failed to decrypt a message from this same Matrix user. This usually means another Matrix device did not share the room key, or another Max runtime is using the same account. Check 'max matrix verify status --verbose --account ops' and 'max matrix devices list --account ops'.",
           { roomId: ROOM, eventId: "$self", sender },
         );
       } else {

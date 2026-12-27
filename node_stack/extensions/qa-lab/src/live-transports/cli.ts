@@ -1,4 +1,4 @@
-import { listQaRunnerCliContributions } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { listQaRunnerCliContributions } from "max/plugin-sdk/qa-runner-runtime";
 import { qaCliAction } from "../cli-options.js";
 import { discordQaCliRegistration } from "./discord/cli.js";
 import { matrixQaCliRegistration } from "./matrix/cli.js";
@@ -21,7 +21,7 @@ function createQaRunnerCliRegistration(
         .action(
           qaCliAction(() => {
             throw new Error(
-              `QA runner "${runner.commandName}" is installed but not active. Enable or allow plugin "${runner.pluginId}" in your Aurotrone config, then try again.`,
+              `QA runner "${runner.commandName}" is installed but not active. Enable or allow plugin "${runner.pluginId}" in your Max config, then try again.`,
             );
           }),
         );

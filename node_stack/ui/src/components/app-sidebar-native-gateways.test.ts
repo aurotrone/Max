@@ -20,15 +20,15 @@ import "./app-sidebar.tsx";
 setupSidebarTest();
 afterEach(() => {
   clearNativeGatewayTestState();
-  document.documentElement.classList.remove("aurotrone-native-macos");
+  document.documentElement.classList.remove("max-native-macos");
 });
 
 const query = (root: ParentNode, selector: string) => root.querySelector<HTMLElement>(selector);
 const item = (root: ParentNode, value: string) => query(root, `[data-value="${value}"]`);
 
 function publishSnapshot(snapshot: NativeGatewaysSnapshot | null) {
-  Object.assign(window, { __AUROTRONE_NATIVE_GATEWAYS__: snapshot });
-  window.dispatchEvent(new CustomEvent("aurotrone:native-gateways-changed", { detail: snapshot }));
+  Object.assign(window, { __MAX_NATIVE_GATEWAYS__: snapshot });
+  window.dispatchEvent(new CustomEvent("max:native-gateways-changed", { detail: snapshot }));
 }
 
 async function mountNative(key = "agent:main:main") {
@@ -68,14 +68,14 @@ it("closes the session menu on Gateway changes after moves and context replaceme
     trigger.click();
     await sidebar.updateComplete;
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    window.dispatchEvent(new CustomEvent("aurotrone:native-gateways-changed"));
+    window.dispatchEvent(new CustomEvent("max:native-gateways-changed"));
     await sidebar.updateComplete;
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   }
 });
 
 it("lists native gateways and dispatches switching, window, primary, and settings actions", async () => {
-  document.documentElement.classList.add("aurotrone-native-macos");
+  document.documentElement.classList.add("max-native-macos");
   const postMessage = setNativeGatewayTestState("remote")!;
   const [local, remote] = nativeGatewaysCapability()!.snapshot!.gateways;
   const snapshot = {
@@ -130,7 +130,7 @@ it("lists native gateways and dispatches switching, window, primary, and setting
 });
 
 it("keeps an open gateway submenu in place while the identity menu rebuilds", async () => {
-  document.documentElement.classList.add("aurotrone-native-macos");
+  document.documentElement.classList.add("max-native-macos");
   setNativeGatewayTestState("remote");
   const { sidebar, open } = await mountNative();
   const menu = await open(true);

@@ -254,7 +254,7 @@ describe("config raw editing and redaction", () => {
     },
   );
 
-  it.each(["supersecret", "__AUROTRONE_REDACTED__"])("reveals raw %s accurately", (secret) => {
+  it.each(["supersecret", "__MAX_REDACTED__"])("reveals raw %s accurately", (secret) => {
     const raw = JSON.stringify({ openai: { apiKey: secret } }, null, 2);
     const { container, props } = setup({
       raw,
@@ -266,7 +266,7 @@ describe("config raw editing and redaction", () => {
     expect(revealButton.getAttribute("aria-pressed")).toBe("false");
     revealButton.click();
     expect(text(container, ".config-raw-field .settings-count")).toBe(
-      secret === "__AUROTRONE_REDACTED__" ? "1 secret redacted" : "1 secret visible",
+      secret === "__MAX_REDACTED__" ? "1 secret redacted" : "1 secret visible",
     );
     const textarea = element(container, "textarea", HTMLTextAreaElement);
     expect(textarea.value).toBe(raw);
@@ -341,7 +341,7 @@ describe("config raw editing and redaction", () => {
 
   it("resets raw reveal state when the config context changes", () => {
     const { container, props, rerender } = setup({
-      configPath: "/tmp/aurotrone-a.json5",
+      configPath: "/tmp/max-a.json5",
       raw: '{\n  token: "TOKEN_A_AFTER"\n}\n',
       originalRaw: '{\n  token: "TOKEN_A_BEFORE"\n}\n',
       uiHints: { token: { sensitive: true } },
@@ -352,7 +352,7 @@ describe("config raw editing and redaction", () => {
     revealButton.click();
     expectDiff(container, "token", '"TOKEN_A_BEFORE"', '"TOKEN_A_AFTER"');
 
-    props.configPath = "/tmp/aurotrone-b.json5";
+    props.configPath = "/tmp/max-b.json5";
     props.raw = '{\n  token: "TOKEN_B_AFTER"\n}\n';
     props.originalRaw = '{\n  token: "TOKEN_B_BEFORE"\n}\n';
     props.formValue = { token: "TOKEN_B_AFTER" };
@@ -368,7 +368,7 @@ describe("config raw editing and redaction", () => {
   });
 
   it("renders structured SecretRef values without stringifying", () => {
-    const token = { source: "env", provider: "default", id: "__AUROTRONE_REDACTED__" };
+    const token = { source: "env", provider: "default", id: "__MAX_REDACTED__" };
     const { container, props, rerender } = setup({
       schema: object({ channels: object({ discord: object({ token: { type: "string" } }) }) }),
       uiHints: { "channels.discord.token": { sensitive: true, advanced: false } },

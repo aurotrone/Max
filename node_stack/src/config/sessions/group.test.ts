@@ -57,7 +57,7 @@ describe("buildGroupDisplayTitle", () => {
   });
 
   it("falls back to the chat subject, then the space, then undefined", () => {
-    expect(buildGroupDisplayTitle({ subject: "Aurotrone Devs" })).toBe("Aurotrone Devs");
+    expect(buildGroupDisplayTitle({ subject: "Max Devs" })).toBe("Max Devs");
     expect(buildGroupDisplayTitle({ space: "Acme" })).toBe("Acme");
     expect(buildGroupDisplayTitle({})).toBeUndefined();
     expect(buildGroupDisplayTitle({ subject: "  " })).toBeUndefined();

@@ -1,21 +1,21 @@
-import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
+import { logTypingFailure } from "max/plugin-sdk/channel-feedback";
 import {
   createChannelMessageReplyPipeline,
   createTypingCallbacks,
   resolveChannelStreamingBlockEnabled,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { resolveChunkMode } from "max/plugin-sdk/reply-chunking";
+import { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import {
   isReplyPayloadStatusNotice,
   stripImplicitReplyToId,
-} from "aurotrone/plugin-sdk/reply-reference";
-import type { ReplyDispatchKind, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readLatestAssistantTextByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/reply-reference";
+import type { ReplyDispatchKind, ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { readLatestAssistantTextByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import { resolveDiscordMaxLinesPerMessage } from "../accounts.js";
 import { discordInboundEventDelivery } from "../inbound-event-delivery.js";
 import type { RequestClient } from "../internal/discord.js";

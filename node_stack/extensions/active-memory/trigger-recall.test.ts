@@ -1,4 +1,4 @@
-import type { MemoryCallerContext, MemorySearchHit } from "aurotrone/plugin-sdk/memory-host-search";
+import type { MemoryCallerContext, MemorySearchHit } from "max/plugin-sdk/memory-host-search";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildTriggerRecallContext,
@@ -17,7 +17,7 @@ const hoisted = vi.hoisted(() => ({
   managerSearch: vi.fn(),
   listTriggerCandidates: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
+vi.mock("max/plugin-sdk/memory-host-search", () => ({
   getActiveMemoryProvider: (...args: unknown[]) => hoisted.open(...args),
   getActiveMemorySearchManager: (...args: unknown[]) => hoisted.getManager(...args),
 }));

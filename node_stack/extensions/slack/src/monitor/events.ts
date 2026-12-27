@@ -1,10 +1,10 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
 import type { HomeView } from "@slack/types";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { danger } from "max/plugin-sdk/runtime-env";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { normalizeStringEntriesLower } from "max/plugin-sdk/string-normalization-runtime";
+import { enqueueRoutedSystemEvent } from "max/plugin-sdk/system-event-runtime";
 import { resolveSlackAccount } from "../accounts.js";
 import { DEFAULT_SLACK_SUGGESTED_PROMPTS } from "../channel-meta.js";
 import { getSlackRuntime } from "../runtime.js";
@@ -32,17 +32,17 @@ import type { SlackPinEvent, SlackReactionEvent } from "./types.js";
 
 function buildSlackHomeView(slashCommandName?: string): HomeView {
   const startSessionText = slashCommandName
-    ? `Send a DM, mention Aurotrone in a channel, or use \`/${slashCommandName}\` to start a session.`
-    : "Send a DM or mention Aurotrone in a channel to start a session.";
+    ? `Send a DM, mention Max in a channel, or use \`/${slashCommandName}\` to start a session.`
+    : "Send a DM or mention Max in a channel to start a session.";
   return {
     type: "home",
-    callback_id: "aurotrone:home",
+    callback_id: "max:home",
     blocks: [
       {
         type: "header",
         text: {
           type: "plain_text",
-          text: "Aurotrone",
+          text: "Max",
         },
       },
       {

@@ -8,7 +8,7 @@ import {
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createAdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
@@ -123,7 +123,7 @@ async function participantFixture(
     if (
       argv[0] !== "gh" ||
       !endpoint ||
-      !/^repos\/(?:aurotrone\/aurotrone|owner\/repository)(?:\/pulls\/\d+)?$/.test(endpoint)
+      !/^repos\/(?:max\/max|owner\/repository)(?:\/pulls\/\d+)?$/.test(endpoint)
     ) {
       return transport(argv, options);
     }
@@ -470,7 +470,7 @@ it.each(["immediate", "delayed", "other request", "other publisher"])(
       const result = await transport(argv, options);
       if (runtime.pr && argv.includes("repos/owner/repository/pulls") && argv.includes("POST")) {
         if (scenario === "other request") {
-          runtime.pr.body = `<!-- aurotrone-publication:${randomUUID()} -->`;
+          runtime.pr.body = `<!-- max-publication:${randomUUID()} -->`;
         } else if (scenario === "other publisher") {
           runtime.pr.userId = 123;
         }
@@ -564,7 +564,7 @@ it.each([
     );
     await expect(
       inspectOwnGitHubPullRequest({
-        pullRequestUrl: `https://github.com/${backend === "local" ? "aurotrone/aurotrone/pull/125200" : "owner/repository/pull/1"}`,
+        pullRequestUrl: `https://github.com/${backend === "local" ? "max/Max/pull/125200" : "owner/repository/pull/1"}`,
         session: f.session,
         requester: second.requester,
         assertCurrent: second.requester.assertCurrent,

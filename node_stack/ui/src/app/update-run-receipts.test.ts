@@ -4,7 +4,7 @@ import { restoreMocksAndGlobals } from "../test-helpers/mock-cleanup.ts";
 import { createStorageMock } from "../test-helpers/storage.ts";
 import { createUpdateRunReceipts } from "./update-run-receipts.ts";
 
-const ACKNOWLEDGED_KEY = "aurotrone:control-ui:update-acknowledged:v1";
+const ACKNOWLEDGED_KEY = "max:control-ui:update-acknowledged:v1";
 beforeEach(() => {
   vi.stubGlobal("localStorage", createStorageMock());
 });

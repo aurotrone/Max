@@ -25,10 +25,10 @@ const timelineEvent = (type: string, name: string, fields = {}) =>
 const stderrWrite = vi.fn<typeof process.stderr.write>(() => true);
 const messages = () => stderrWrite.mock.calls.map(([line]) => String(line));
 const makeTrace = (args: string[], source: "entry" | "cli.main" = "entry") =>
-  createGatewayDispatchStartupTrace(["node", "aurotrone", ...args], source);
+  createGatewayDispatchStartupTrace(["node", "max", ...args], source);
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "0");
+  vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "0");
   stderrWrite.mockClear();
   vi.spyOn(process.stderr, "write").mockImplementation(stderrWrite);
 });
@@ -61,7 +61,7 @@ it.each(["resolve", "reject"] as const)(
   "reports slow state upgrade until it settles: %s",
   async (outcome) => {
     vi.useFakeTimers();
-    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone", "gateway", "run"]);
+    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "max", "gateway", "run"]);
     const entered = createDeferredCore();
     const done = createDeferredCore<string>();
     const result = measureGatewayBootstrapStep("cli.bootstrap.state-upgrade", () => {
@@ -91,8 +91,8 @@ it.each(["resolve", "reject"] as const)(
 it.each(["0", "1"])(
   "reports pending parallel bootstrap steps only when traced (trace=%s)",
   async (enabled) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", enabled);
-    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone", "gateway", "run"]);
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", enabled);
+    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "max", "gateway", "run"]);
     const start = (name: string) => {
       const entered = createDeferredCore<boolean>();
       const done = createDeferredCore<string>();
@@ -127,7 +127,7 @@ it.each(["0", "1"])(
 it.each(["0", "1"])(
   "captures phase memory before buffered logs flush (trace=%s)",
   async (enabled) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", enabled);
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", enabled);
     const rss = vi.spyOn(process.memoryUsage, "rss").mockReturnValue(128 * 1024 * 1024);
     const trace = makeTrace(["gateway"], "cli.main");
     await trace.measure("gateway-run-select-environment", () => {});
@@ -156,7 +156,7 @@ it("reports environment selection sub-phases without full tracing only for gatew
     "cli.environment.pin-runtime-paths",
   ];
   for (const command of ["gateway", "status"]) {
-    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone", command]);
+    vi.spyOn(process, "argv", "get").mockReturnValue(["node", "max", command]);
     stderrWrite.mockClear();
     const trace = makeTrace([command], "cli.main");
     trace.setLineFormatter((message) => message);
@@ -181,11 +181,11 @@ it("reports environment selection sub-phases without full tracing only for gatew
 });
 
 it.each(["0", "1"])("leaves a refused start's remedy last (trace=%s)", async (enabled) => {
-  vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", enabled);
-  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone", "gateway", "run"]);
+  vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", enabled);
+  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "max", "gateway", "run"]);
   const trace = makeTrace(["gateway", "run"], "cli.main");
   trace.setLineFormatter((message) => message);
-  const reason = "Free space on the PostgreSQL server, then run aurotrone update.";
+  const reason = "Free space on the PostgreSQL server, then run max update.";
   const refusal = new ExitError(78, reason);
   await expect(
     trace.measure("gateway-run-pre-bootstrap", () =>
@@ -252,8 +252,8 @@ it.each([
     expect(messages()).toEqual(
       gateway && markers >= 2
         ? [
-            "aurotrone-update-canary-progress: cli.main.argv\n",
-            "aurotrone-update-canary-progress: cli.main.gateway-run-imports\n",
+            "max-update-canary-progress: cli.main.argv\n",
+            "max-update-canary-progress: cli.main.gateway-run-imports\n",
           ]
         : [],
     );
@@ -263,9 +263,9 @@ it.each([
 it.each(["timeline", ""])(
   "retains observed startup times through delayed activation and flush with diagnostics=%j",
   async (diagnostics) => {
-    const timelinePath = path.join(directories.make("aurotrone-startup-trace-"), "timeline.jsonl");
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS", diagnostics);
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", timelinePath);
+    const timelinePath = path.join(directories.make("max-startup-trace-"), "timeline.jsonl");
+    vi.stubEnv("MAX_DIAGNOSTICS", diagnostics);
+    vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", timelinePath);
     const origin = performance.timeOrigin;
     let now = 100;
     vi.spyOn(performance, "now").mockImplementation(() => now);

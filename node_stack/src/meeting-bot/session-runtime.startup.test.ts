@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { makeBridge, makeVoiceProvider } from "../talk/session-runtime.test-support.js";
 import {
   TEST_CAPTION_SOURCE,
@@ -42,8 +42,8 @@ describe("MeetingSessionRuntime startup custody", () => {
     for (const cleanup of cleanups.splice(0).toReversed()) {
       await cleanup();
     }
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
   async function createStartupFixture(options: { failConnect?: boolean } = {}) {
     const connectStarted = createDeferredCore();

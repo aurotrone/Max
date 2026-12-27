@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { templateAddCapabilityChange } from "./application-plan.js";
 import type { TemplateDirectorySnapshot } from "./dependency-directory.js";
 import { preflightTemplatePackage } from "./package-preflight.js";
@@ -18,7 +18,7 @@ export async function planBundledTemplateDependency(params: {
   packageRoot: string;
   workspace: string;
   snapshot?: TemplateDirectorySnapshot;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   packagePreflight?: TemplatePackagePreflight;
   skillNames: Set<string>;
   skillTargets: Set<string>;

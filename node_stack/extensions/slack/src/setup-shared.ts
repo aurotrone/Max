@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createSetupTranslator,
   parseMentionOrPrefixedId,
   patchChannelConfigForAccount,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
 import { isSlackSetupAccountConfigured } from "./account-configured.js";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { DEFAULT_SLACK_SUGGESTED_PROMPTS } from "./channel-meta.js";
@@ -41,12 +41,12 @@ export function buildSlackAllowFromPrompt() {
 export function buildSlackManifest() {
   const manifest = {
     display_information: {
-      name: "Aurotrone",
-      description: "Aurotrone app for Aurotrone",
+      name: "Max",
+      description: "Max app for Max",
     },
     features: {
       bot_user: {
-        display_name: "Aurotrone",
+        display_name: "Max",
         always_online: true,
       },
       app_home: {
@@ -55,13 +55,13 @@ export function buildSlackManifest() {
         messages_tab_read_only_enabled: false,
       },
       agent_view: {
-        agent_description: "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+        agent_description: "Max connects Slack Agent View conversations to Max agents.",
         suggested_prompts: DEFAULT_SLACK_SUGGESTED_PROMPTS,
       },
       slash_commands: [
         {
-          command: "/aurotrone",
-          description: "Send a message to Aurotrone",
+          command: "/max",
+          description: "Send a message to Max",
           should_escape: false,
         },
       ],
@@ -138,10 +138,10 @@ export function buildSlackSetupLines(): string[] {
 }
 
 export function setSlackChannelAllowlist(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   channelKeys: string[],
-): AurotroneConfig {
+): MaxConfig {
   const channels = Object.fromEntries(channelKeys.map((key) => [key, { enabled: true }]));
   return patchChannelConfigForAccount({
     cfg,

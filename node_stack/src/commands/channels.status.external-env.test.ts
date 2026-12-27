@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -45,9 +45,9 @@ it("reports env-only external manifest channels in JSON fallback without full ru
     id: "external-env-channel-plugin",
     channels: ["external-env-channel"],
     packageJson: {
-      name: "@example/aurotrone-external-env-channel",
+      name: "@example/max-external-env-channel",
       version: "1.0.0",
-      aurotrone: {
+      max: {
         extensions: ["./index.cjs"],
         channel: {
           id: "external-env-channel",
@@ -61,10 +61,10 @@ it("reports env-only external manifest channels in JSON fallback without full ru
     `require("node:fs").writeFileSync(${JSON.stringify(fullMarker)}, "loaded", "utf-8");`,
     "utf-8",
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { load: { paths: [pluginDir] }, allow: ["external-env-channel-plugin"] },
   };
-  mocks.requireValidConfigFileSnapshot.mockResolvedValue({ path: "/tmp/aurotrone.json", config });
+  mocks.requireValidConfigFileSnapshot.mockResolvedValue({ path: "/tmp/max.json", config });
   mocks.resolveCommandConfigWithSecrets.mockResolvedValue({
     resolvedConfig: config,
     effectiveConfig: config,

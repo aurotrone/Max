@@ -4,12 +4,12 @@ import {
   createDeferred,
   withinTest,
 } from "../../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { countActiveRunsForSession } from "../registry/subagent-registry.js";
 import type { spawnSubagentDirect } from "./subagent-spawn.js";
 
 export async function expectSharedPendingSpawnCapacity(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   spawn: typeof spawnSubagentDirect;
   callGatewayMock: Pick<Mock, "mockImplementation">;
   countActiveRuns: typeof countActiveRunsForSession;

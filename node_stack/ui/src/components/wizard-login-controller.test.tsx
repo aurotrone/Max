@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -67,14 +67,14 @@ it.each(["mcp.authLogin", "models.authLogin"] as const)(
       await start;
       flush();
       expect(view.container.querySelector('[role="alert"]')?.textContent).toContain(
-        "Aurotrone couldn’t confirm within 30 seconds whether setup started. Close this dialog and check the connection’s status before starting over.",
+        "Max couldn’t confirm within 30 seconds whether setup started. Close this dialog and check the connection’s status before starting over.",
       );
       expectDefined(
         view.container.querySelector<HTMLButtonElement>('button[aria-label="Close"]'),
         "Close control",
       ).click();
       flush();
-      expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
+      expect(view.container.querySelector("max-modal-dialog")).toBeNull();
     } finally {
       view.unmount();
       vi.useRealTimers();
@@ -144,7 +144,7 @@ it("retains the draft and controls through a failed cancellation and a held retr
     clickButton("Cancel");
     await waitForFast(() => {
       expect(controller.runner.state.phase).toBe("idle");
-      expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
+      expect(container.querySelector("max-modal-dialog")).toBeNull();
     });
   } finally {
     firstCancellation.resolve({ status: "running" });

@@ -79,7 +79,7 @@ export function createManagedHandoffCancellation(deps: CancellationDependencies)
     if (
       retained &&
       (retained.key === lease.key ||
-        retained.key.includes("/.aurotrone-update-child-") ||
+        retained.key.includes("/.max-update-child-") ||
         retained.version !== 2 ||
         retained.mutationOriginal ||
         retained.action.kind !== "update" ||
@@ -106,7 +106,7 @@ export function createManagedHandoffCancellation(deps: CancellationDependencies)
     const nativeCommand = (child: ManagedHandoffLease, db: HandoffDatabase) => {
       if (
         managedCommandCustody(child) !== "bound" ||
-        !/\/\.aurotrone-update-child-[a-f0-9-]{36}-command$/.test(child.key)
+        !/\/\.max-update-child-[a-f0-9-]{36}-command$/.test(child.key)
       ) {
         return false;
       }

@@ -4,21 +4,21 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  listAurotroneRegisteredAgentDatabases,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+  closeMaxAgentDatabasesForTest,
+  listMaxRegisteredAgentDatabases,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
@@ -32,11 +32,11 @@ let stateDir: string;
 let env: NodeJS.ProcessEnv;
 const tempDir = () => fs.realpathSync.native(makeTempDir(tempDirs, "media-targets-"));
 const registrations = (includeIncompatibleSchemaVersions = false) =>
-  listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions });
+  listMaxRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions });
 const ready = (configuredAgentDatabaseTargets: { agentId: string; path: string }[] = []) =>
-  assertAurotroneDatabasesReady({ env, operation: "doctor", configuredAgentDatabaseTargets });
+  assertMaxDatabasesReady({ env, operation: "doctor", configuredAgentDatabaseTargets });
 const register = (agentId: string, pathname: string, schemaVersion = PREVIOUS_VERSION) =>
-  registerAurotroneAgentDatabase({ agentId, path: pathname, env, schemaVersion });
+  registerMaxAgentDatabase({ agentId, path: pathname, env, schemaVersion });
 
 function createLegacyAgentDatabase(params: { agentId?: string; path?: string } = {}): string {
   return createLegacyDatabaseFixture({
@@ -58,23 +58,23 @@ function readUserVersion(databasePath: string): number {
 }
 
 function expectMigrated(databasePath: string, agentId: string) {
-  expect(readUserVersion(databasePath)).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+  expect(readUserVersion(databasePath)).toBe(MAX_AGENT_SCHEMA_VERSION);
   expect(registrations(true)).toEqual([
     expect.objectContaining({
       agentId,
       path: databasePath,
-      schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     }),
   ]);
 }
 
 beforeEach(() => {
   stateDir = tempDir();
-  env = { AUROTRONE_STATE_DIR: stateDir };
+  env = { MAX_STATE_DIR: stateDir };
 });
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   cleanupTempDirs(tempDirs);
 });
 
@@ -95,7 +95,7 @@ it("migrates surviving owners beside retained hardlinks", async () => {
     },
     { env },
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => {
       completeAgentDeletionJournalInDatabase(database, deletedId, "delete-shared-owner");
     },
@@ -105,16 +105,16 @@ it("migrates surviving owners beside retained hardlinks", async () => {
   const result = await migrateLegacyMediaPersistence({ env });
   expect(result.warnings).toEqual([]);
   expect(result.notices ?? []).toEqual([]);
-  expect(readUserVersion(databasePath)).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+  expect(readUserVersion(databasePath)).toBe(MAX_AGENT_SCHEMA_VERSION);
   await expect(ready()).resolves.toBeUndefined();
 });
 
 it("refreshes registrations after committed schema upgrades", async () => {
   const agentId = "retired";
-  const databasePath = path.join(stateDir, "retained", "aurotrone-agent.sqlite");
-  openAurotroneAgentDatabase({ agentId, env, path: databasePath });
-  closeAurotroneAgentDatabasesForTest();
-  register(agentId, databasePath, AUROTRONE_AGENT_SCHEMA_VERSION - 1);
+  const databasePath = path.join(stateDir, "retained", "max-agent.sqlite");
+  openMaxAgentDatabase({ agentId, env, path: databasePath });
+  closeMaxAgentDatabasesForTest();
+  register(agentId, databasePath, MAX_AGENT_SCHEMA_VERSION - 1);
   expect(registrations()).toEqual([]);
   expect(await migrateLegacyMediaPersistence({ env })).toEqual({ changes: [], warnings: [] });
   expectMigrated(databasePath, agentId);
@@ -124,19 +124,19 @@ it("resolves registered dot-dot paths through filesystem traversal", async () =>
   const symlinkTarget = path.join(stateDir, "external", "subdir");
   fs.mkdirSync(symlinkTarget, { recursive: true });
   fs.symlinkSync(symlinkTarget, path.join(stateDir, "link"), "dir");
-  const filesystemPath = path.join(stateDir, "external", "x", "aurotrone-agent.sqlite");
-  const lexicalPath = path.join(stateDir, "x", "aurotrone-agent.sqlite");
+  const filesystemPath = path.join(stateDir, "external", "x", "max-agent.sqlite");
+  const lexicalPath = path.join(stateDir, "x", "max-agent.sqlite");
   for (const databasePath of [filesystemPath, lexicalPath]) {
     createLegacyAgentDatabase({ path: databasePath });
-    unregisterAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
+    unregisterMaxAgentDatabase({ agentId: "main", env, path: databasePath });
   }
-  const registeredPath = `${path.join(stateDir, "link")}${path.sep}..${path.sep}x${path.sep}aurotrone-agent.sqlite`;
+  const registeredPath = `${path.join(stateDir, "link")}${path.sep}..${path.sep}x${path.sep}max-agent.sqlite`;
   expect(fs.realpathSync.native(registeredPath)).toBe(filesystemPath);
   expect(path.resolve(registeredPath)).toBe(lexicalPath);
   register("main", registeredPath);
   await expect(ready()).rejects.toThrow(/uses schema version 16/);
   expect((await migrateLegacyMediaPersistence({ env })).warnings).toEqual([]);
-  expect(readUserVersion(filesystemPath)).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+  expect(readUserVersion(filesystemPath)).toBe(MAX_AGENT_SCHEMA_VERSION);
   expect(readUserVersion(lexicalPath)).toBe(PREVIOUS_VERSION);
   await expect(ready()).resolves.toBeUndefined();
 });
@@ -152,7 +152,7 @@ it.each([
       : migrateHistoricalTranscriptDirectives;
   const foreignStateDir = tempDir();
   const foreignPath = (directory: string) =>
-    path.join(foreignStateDir, directory, "main", "agent", "aurotrone-agent.sqlite");
+    path.join(foreignStateDir, directory, "main", "agent", "max-agent.sqlite");
   const databasePath = foreignPath(`agents\n${String.fromCharCode(0x1b)}[31mforged`);
   const sanitizedDatabasePath = foreignPath("agentsforged");
   createLegacyAgentDatabase({ path: databasePath });
@@ -199,9 +199,9 @@ it.each([
 });
 
 it("prefers configured owners over stale registrations", async () => {
-  const databasePath = path.join(tempDir(), "aurotrone-agent.sqlite");
+  const databasePath = path.join(tempDir(), "max-agent.sqlite");
   createLegacyAgentDatabase({ agentId: "new", path: databasePath });
-  unregisterAurotroneAgentDatabase({ agentId: "new", env, path: databasePath });
+  unregisterMaxAgentDatabase({ agentId: "new", env, path: databasePath });
   register("old", databasePath);
   const configuredAgentDatabaseTargets = [{ agentId: "new", path: databasePath }];
   await expect(ready(configuredAgentDatabaseTargets)).rejects.toThrow(/uses schema version 16/);
@@ -216,15 +216,15 @@ it("prefers configured owners over stale registrations", async () => {
 });
 
 it("preserves missing registrations while pruning archived registrations", async () => {
-  const missingPath = path.join(stateDir, "agents", "missing", "agent", "aurotrone-agent.sqlite");
-  const archivedPath = path.join(stateDir, "imports", "archived", "aurotrone-agent.sqlite");
+  const missingPath = path.join(stateDir, "agents", "missing", "agent", "max-agent.sqlite");
+  const archivedPath = path.join(stateDir, "imports", "archived", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(archivedPath), { recursive: true });
   fs.writeFileSync(archivedPath, "archived fixture");
-  const state = openAurotroneStateDatabase({ env });
+  const state = openMaxStateDatabase({ env });
   const insert = state.db.prepare(
     "INSERT INTO agent_databases(agent_id,path,schema_version,last_seen_at,size_bytes) VALUES(?,?,?,?,?)",
   );
-  insert.run("missing", missingPath, AUROTRONE_AGENT_SCHEMA_VERSION, 1, null);
+  insert.run("missing", missingPath, MAX_AGENT_SCHEMA_VERSION, 1, null);
   insert.run("archived", archivedPath, 8, 1, null);
   await expect(ready()).resolves.toBeUndefined();
   expect(state.db.prepare("SELECT agent_id FROM agent_databases ORDER BY agent_id").all()).toEqual([
@@ -236,7 +236,7 @@ it("preserves missing registrations while pruning archived registrations", async
     `Removed archived or transient agent database registry entry ${archivedPath}.`,
   ]);
   expect(result.warnings).toContain(
-    `Skipped missing registered agent database ${missingPath}. If agent "missing" is retired, run aurotrone agents delete missing to remove its registration.`,
+    `Skipped missing registered agent database ${missingPath}. If agent "missing" is retired, run max agents delete missing to remove its registration.`,
   );
   expect(registrations(true)).toEqual([
     expect.objectContaining({ agentId: "missing", path: missingPath }),

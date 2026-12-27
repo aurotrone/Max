@@ -1,4 +1,4 @@
-import { lowercasePreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
+import { lowercasePreservingWhitespace } from "@max/normalization-core/string-coerce";
 
 function toSnakeCaseKey(key: string): string {
   const snakeKey = key

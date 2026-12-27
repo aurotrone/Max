@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { getSessionBindingService } from "max/plugin-sdk/session-binding-runtime";
 import { resolveSlackAccount, resolveSlackOperationToken } from "./accounts.js";
 import { createSlackReadClient, createSlackWriteClient } from "./client.js";
 import { captureSlackWorkspaceInstallation } from "./installation-identity-state.js";
@@ -36,7 +36,7 @@ export const prepareSlackFork: PrepareFork = async (params) => {
     return {
       ok: false,
       reason:
-        "Use @Aurotrone /fork [title] as a message inside an existing public or private channel thread. Top-level messages, native slash commands, DMs, and Enterprise Grid installs are not supported.",
+        "Use @Max /fork [title] as a message inside an existing public or private channel thread. Top-level messages, native slash commands, DMs, and Enterprise Grid installs are not supported.",
     };
   }
   const title = params.title ?? "Forked conversation";
@@ -111,7 +111,7 @@ export const prepareSlackFork: PrepareFork = async (params) => {
       return {
         ok: false,
         reason:
-          "Slack did not confirm this command message in the source thread. Send @Aurotrone /fork [title] inside that thread; no new root was created.",
+          "Slack did not confirm this command message in the source thread. Send @Max /fork [title] inside that thread; no new root was created.",
       };
     }
   } catch (error) {

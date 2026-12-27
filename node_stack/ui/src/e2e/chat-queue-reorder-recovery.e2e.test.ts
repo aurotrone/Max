@@ -11,7 +11,7 @@ const suite = createControlUiE2eSuite({
   name: "Queued reorder conflict recovery",
   trackBrowserContexts: true,
 });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it("retires a peer-edit conflict after the same reorder succeeds", async () => {

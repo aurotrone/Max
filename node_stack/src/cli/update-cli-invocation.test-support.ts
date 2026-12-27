@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { expect, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../packages/gateway-protocol/src/capability-consent-error-details.js";
@@ -11,7 +11,7 @@ import { updateGitRelease } from "../infra/update-runner-git-release.js";
 import type { UpdateRunResult } from "../infra/update-runner-types.js";
 import { ExitError } from "../runtime.js";
 import type { UpdateCommandOptions } from "./update-cli/shared.js";
-import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeMaxPackageFixture } from "./update-cli/update-cli-package.test-support.js";
 
 const including = (object: Record<string, unknown>) =>
   expect.arrayContaining([expect.objectContaining(object)]);
@@ -21,11 +21,11 @@ export function expectGitMetadataPreview(result: unknown): void {
     dryRun: true,
     mode: "git",
     notes: expect.arrayContaining([
-      expect.stringMatching(/Git target manifest or revision[\s\S]*retry aurotrone update/),
+      expect.stringMatching(/Git target manifest or revision[\s\S]*retry max update/),
     ]),
     failures: including({
       reason: "target-metadata-preflight",
-      message: expect.stringMatching(/Git[\s\S]*aurotrone update/),
+      message: expect.stringMatching(/Git[\s\S]*max update/),
       failureFacts: [
         expect.objectContaining({
           code: "target-git-metadata",
@@ -59,7 +59,7 @@ export function expectPluginCapabilityRetryNotice(
         status: "warning",
         warnings: including({
           pluginId,
-          message: expect.stringContaining(`aurotrone plugins update ${pluginId}`),
+          message: expect.stringContaining(`max plugins update ${pluginId}`),
         }),
         npm: {
           outcomes: [
@@ -75,7 +75,7 @@ export function expectPluginCapabilityRetryNotice(
   });
   if (source === "bridge") {
     expect(result.postUpdate?.plugins?.sync?.errors).toEqual([
-      'Failed to update consent-fixture: Operator review token changed.\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "aurotrone update repair".',
+      'Failed to update consent-fixture: Operator review token changed.\nBundled relocation did not install the replacement plugin payload; resolve the error above, then run "max update repair".',
     ]);
   }
 }
@@ -141,8 +141,8 @@ export function createGitUpdateAfterMutationFixture(
     const releases = path.join(prefix, "releases");
     await fs.mkdir(releases, { recursive: true });
     const releasePrefix = await fs.mkdtemp(path.join(releases, "fixture-"));
-    const releaseRoot = path.join(releasePrefix, "aurotrone");
-    await writeAurotronePackageFixture(releaseRoot, result.after?.version ?? "1.0.0", {
+    const releaseRoot = path.join(releasePrefix, "max");
+    await writeMaxPackageFixture(releaseRoot, result.after?.version ?? "1.0.0", {
       builtSha: result.after?.sha ?? "a".repeat(40),
       entrySource: "export {};\n",
       ...targetDeclaration,

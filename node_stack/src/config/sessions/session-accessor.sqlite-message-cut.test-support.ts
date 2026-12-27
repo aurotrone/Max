@@ -1,13 +1,13 @@
 import { afterEach, beforeEach } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -37,10 +37,10 @@ export function useSessionMessageCutFixtures() {
   const tempDirs = createTempDirTracker();
   beforeEach(() => setRuntimeConfigSnapshot({}));
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     tempDirs.cleanup();
   });
@@ -63,8 +63,8 @@ export function useSessionMessageCutFixtures() {
   }
 
   async function createSession(options: { activeLeafTarget?: string; incognito?: boolean } = {}) {
-    const stateDir = tempDirs.make("aurotrone-message-cut-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = tempDirs.make("max-message-cut-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const sessionId = "message-cut-source";
     const scope = {
       agentId,
@@ -115,7 +115,7 @@ export function useSessionMessageCutFixtures() {
           { type: "text", text: "second prompt" },
           { type: "image", data: "aW1hZ2U=", mimeType: "image/png" },
         ],
-        __aurotrone: {
+        __max: {
           media: [
             { path: "/state/media/inbound/stored-image.png", contentType: "image/png" },
             { path: "/state/media/inbound/notes.txt", contentType: "text/plain" },

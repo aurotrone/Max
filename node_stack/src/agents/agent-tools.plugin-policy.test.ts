@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayMethodOwner } from "../gateway/methods/descriptor.js";
 import { createGatewayMethodRegistry } from "../gateway/methods/registry.js";
 import { authorizeGatewayRequestPreDispatch } from "../gateway/server-methods/request-authorization.js";
@@ -26,7 +26,7 @@ import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
-import type { AurotronePluginDefinition } from "../plugins/types.js";
+import type { MaxPluginDefinition } from "../plugins/types.js";
 import * as profileAuthority from "../state/user-channel-identity-operations.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
@@ -34,7 +34,7 @@ import {
   createOperationalRunInstanceRef,
   prepareAgentRunAdmission,
 } from "./admitted-run-context.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { resolveConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { createPluginOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import { createToolSearchCatalogRef, registerHeadlessToolSearchCatalog } from "./tool-search.js";
@@ -48,7 +48,7 @@ import {
 const browserRuntime = { execute: vi.fn<AnyAgentTool["execute"]>() };
 const readPublicItem = vi.fn<AnyAgentTool["execute"]>();
 
-let registerBrowserPlugin: NonNullable<AurotronePluginDefinition["register"]>;
+let registerBrowserPlugin: NonNullable<MaxPluginDefinition["register"]>;
 const sessionKey = "agent:main:policy-regression";
 const registries: PluginRegistry[] = [];
 const releases: Array<() => void> = [];
@@ -72,7 +72,7 @@ function assertCapturedPolicy(name: string) {
 }
 
 function assemble(allow: string[], deny: string[] = []) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { allow: ["browser", "fixture-reader"], slots: { memory: "none" } },
     tools: { allow, deny, toolSearch: true },
   };
@@ -87,7 +87,7 @@ function assemble(allow: string[], deny: string[] = []) {
     enabledByDefault: true,
     rootDir: `/plugins/${id}`,
     source: `/plugins/${id}/index.js`,
-    manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
+    manifestPath: `/plugins/${id}/max.plugin.json`,
     channels: [],
     providers: [],
     cliBackends: [],
@@ -188,7 +188,7 @@ function assemble(allow: string[], deny: string[] = []) {
   });
   const catalogRef = createToolSearchCatalogRef();
   const tools = withPluginRuntimeRegistryScope(registry.registry, () =>
-    createAurotroneCodingTools({
+    createMaxCodingTools({
       config,
       agentId: "main",
       sessionKey,
@@ -339,7 +339,7 @@ async function prepareResourceFixture(
 
 describe("captured registered plugin tool policy", () => {
   beforeAll(async () => {
-    const surface = await loadBundledPluginFacade<{ default: AurotronePluginDefinition }>({
+    const surface = await loadBundledPluginFacade<{ default: MaxPluginDefinition }>({
       pluginId: "browser",
       artifactBasename: "index.js",
     });
@@ -380,7 +380,7 @@ describe("captured registered plugin tool policy", () => {
         profileId,
         role: null,
         display: { id: profileId, displayName: "Alice", hasAvatar: false, avatarRevision: "test" },
-        readSource: () => ({ path: "/test/profiles.sqlite", env: { AUROTRONE_STATE_DIR: "/test" } }),
+        readSource: () => ({ path: "/test/profiles.sqlite", env: { MAX_STATE_DIR: "/test" } }),
         aliases: [profileId],
         isCurrent: () => true,
       }),

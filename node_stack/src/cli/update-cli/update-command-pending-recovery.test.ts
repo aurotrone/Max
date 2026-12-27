@@ -13,7 +13,7 @@ import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import * as databaseEngine from "../../infra/database-engine/config.js";
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { resolvePackageActivationAnchor } from "../../infra/package-update-activation-journal.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import * as updateCheck from "../../infra/update-check.js";
 import { CONTROL_PLANE_UPDATE_SENTINEL_META_ENV } from "../../infra/update-control-plane-sentinel.js";
 import {
@@ -27,8 +27,8 @@ import * as triage from "../../infra/update-triage.js";
 import * as installedPlugins from "../../plugins/installed-plugin-index-records.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import * as stateOwnership from "../../state/aurotrone-state-ownership-preflight.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import * as stateOwnership from "../../state/max-state-ownership-preflight.js";
 import { expectNoCalls } from "../../test-utils/mock-call-assertions.js";
 import { resolveProfileStateDir } from "../profile-utils.js";
 import { registerSignalExitGate, waitForCliSignalExit } from "../signal-exit-barrier.js";
@@ -60,7 +60,7 @@ function quietRuntime() {
 }
 afterEach(() => cleanupTempDirs(dirs));
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -107,17 +107,17 @@ function pendingPackageInvocation(
   const home = fs.realpathSync(makeTempDir(dirs, "pending-package-admission-"));
   const identity = createManagedServiceIdentityFixture(home);
   const state = resolveProfileStateDir(params.profile ?? "default", process.env, () => home);
-  const source = path.join(home, "prefix", "lib", "node_modules", "aurotrone");
-  const serviceRoot = path.join(home, "service-prefix", "lib", "node_modules", "aurotrone");
+  const source = path.join(home, "prefix", "lib", "node_modules", "max");
+  const serviceRoot = path.join(home, "service-prefix", "lib", "node_modules", "max");
   const control = path.join(home, "control");
   for (const root of [source, serviceRoot]) {
     fs.mkdirSync(path.join(root, "dist"), { recursive: true });
-    fs.writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone","version":"1.0.0"}\n');
+    fs.writeFileSync(path.join(root, "package.json"), '{"name":"max","version":"1.0.0"}\n');
     fs.writeFileSync(path.join(root, "dist", "entry.js"), "// installed entrypoint\n");
   }
   fs.mkdirSync(state);
   fs.mkdirSync(control);
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   const contextPath = path.join(home, "triage.json");
   const metaPath = path.join(home, "sentinel.json");
   for (const [file, content] of Object.entries({
@@ -128,22 +128,22 @@ function pendingPackageInvocation(
     fs.writeFileSync(file, content);
   }
   for (const [key, value] of Object.entries({
-    AUROTRONE_UPDATE_RUN_ID: undefined,
+    MAX_UPDATE_RUN_ID: undefined,
     [POST_CORE_UPDATE_ENV]: undefined,
     [POST_CORE_UPDATE_CHANNEL_ENV]: undefined,
-    AUROTRONE_NIX_MODE: undefined,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_PROFILE: params.profile,
-    AUROTRONE_CONFIG_READONLY: undefined,
-    AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+    MAX_NIX_MODE: undefined,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: configPath,
+    MAX_PROFILE: params.profile,
+    MAX_CONFIG_READONLY: undefined,
+    MAX_UPDATE_RUN_HANDOFF: "1",
     [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath,
   })) {
     vi.stubEnv(key, value);
   }
   if (params.existingRun) {
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", createUpdateRun({ trigger: "cli" }).runId);
-    closeAurotroneStateDatabaseForTest();
+    vi.stubEnv("MAX_UPDATE_RUN_ID", createUpdateRun({ trigger: "cli" }).runId);
+    closeMaxStateDatabaseForTest();
   }
   let invocationRoot = source;
   if (params.alias) {
@@ -168,7 +168,7 @@ function pendingPackageInvocation(
         : null,
   });
   vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(service);
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   quietRuntime();
   const runTriage = vi.fn(async () => ({ status: "cancelled" as const }));
   const addPending = (root = params.serviceDrift ? serviceRoot : source) => {
@@ -190,13 +190,13 @@ function pendingPackageInvocation(
     },
     addPending,
     writers: {
-      stateWrite: vi.spyOn(stateOwnership, "assertAurotroneStateWriteAllowedAtPath"),
+      stateWrite: vi.spyOn(stateOwnership, "assertMaxStateWriteAllowedAtPath"),
       configWrite: vi.spyOn(config, "assertConfigWriteAllowedInCurrentMode"),
       createRun: vi.spyOn(ledger, "createUpdateRun"),
       adoptRun: vi.spyOn(ledger, "adoptUpdateRun"),
       finishRun: vi.spyOn(ledger, "finishUpdateRun"),
       disableAutoStart: vi
-        .spyOn(launchd, "disableCurrentAurotroneUpdateLaunchdJob")
+        .spyOn(launchd, "disableCurrentMaxUpdateLaunchdJob")
         .mockResolvedValue(false),
       prepareTriage: vi.spyOn(triage, "prepareUpdateFailureTriage").mockResolvedValue(runTriage),
       writeTriage: vi.spyOn(triageUpdate, "writeTriageUpdateFailure"),
@@ -253,7 +253,7 @@ describe.skipIf(process.platform === "win32")("pending package activation admiss
       if (params.malformedPreview) {
         fs.mkdirSync(path.join(f.home, "tmp"));
         vi.stubEnv("TMPDIR", path.join(f.home, "tmp"));
-        fs.writeFileSync(path.join(f.state, "aurotrone.json"), "{");
+        fs.writeFileSync(path.join(f.state, "max.json"), "{");
       }
       if (dryRun && !params.pendingBeforeDiscovery) {
         const prepare = commandRun.prepareUpdateCommand;
@@ -353,7 +353,7 @@ describe("pending recovery finalizer", () => {
     { command: "repair", invoke: updateRepairCommand },
   ])("refuses $command before recreating a displaced canonical database", async ({ invoke }) => {
     const f = await fixture();
-    const configPath = path.join(f.root, "aurotrone.json");
+    const configPath = path.join(f.root, "max.json");
     const originalConfig = fs.readFileSync(configPath);
     const resolveRoot = vi
       .spyOn(updateShared, "resolveUpdateRoot")
@@ -361,7 +361,7 @@ describe("pending recovery finalizer", () => {
     quietRuntime();
     await expect(
       withOwnedManagedUpdateEnv(
-        { ...process.env, ...f.env, AUROTRONE_CONFIG_PATH: configPath },
+        { ...process.env, ...f.env, MAX_CONFIG_PATH: configPath },
         () => invoke({ json: true, yes: true, deferCompletionCache: true }),
       ),
     ).rejects.toThrow("Interrupted shared-database publication left");
@@ -405,7 +405,7 @@ describe("pending recovery finalizer", () => {
         root: f.root,
         env: {
           ...f.env,
-          AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+          MAX_UPDATE_RUN_HANDOFF: "1",
           [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: meta,
         },
         failureResult: primary,
@@ -521,10 +521,10 @@ it.each([
   "preserves migrated state on unwind (confirmed=$confirmed, failed=$failed)",
   async ({ confirmed, failed }) => {
     const root = fs.realpathSync(makeTempDir(dirs, "migrated-unwind-"));
-    const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+    const env = { HOME: root, MAX_STATE_DIR: root };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
-    closeAurotroneStateDatabaseForTest();
-    const file = path.join(root, "state", "aurotrone.sqlite");
+    closeMaxStateDatabaseForTest();
+    const file = path.join(root, "state", "max.sqlite");
     if (confirmed) {
       const db = new DatabaseSync(file);
       try {

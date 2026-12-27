@@ -1,8 +1,8 @@
 import { prepareExecApprovalsCurrentRead } from "../infra/exec-approvals-store.js";
 import {
-  captureAurotroneStateWorkerContext,
-  prepareAurotroneStateReadSource,
-} from "../state/aurotrone-state-worker-context.js";
+  captureMaxStateWorkerContext,
+  prepareMaxStateReadSource,
+} from "../state/max-state-worker-context.js";
 import {
   prepareExecDefaults,
   resolveExecConfigState,
@@ -29,11 +29,11 @@ export async function withPreparedExecDefaults<T>(
     shared.assertCurrent();
     const context =
       preparation.kind === "needs-approvals"
-        ? captureAurotroneStateWorkerContext({ env: shared.env })
+        ? captureMaxStateWorkerContext({ env: shared.env })
         : undefined;
     const source =
       context &&
-      prepareAurotroneStateReadSource({
+      prepareMaxStateReadSource({
         path: context.admission.databasePath,
         env: context.environment,
       });

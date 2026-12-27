@@ -7,7 +7,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { compileFunction } from "node:vm";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
 const { values } = parseArgs({
@@ -236,9 +236,9 @@ const sources = Object.fromEntries(
   ),
 );
 const [
-  { withAurotroneTestState },
+  { withMaxTestState },
   { writeSessionEntry },
-  { runAurotroneAgentWriteTransaction },
+  { runMaxAgentWriteTransaction },
   { createSessionRowProjection },
   { retainSessionListForegroundWork },
   { createPreparedGatewayModelCatalog },
@@ -254,11 +254,11 @@ const [
   { replaceSessionEntrySync },
   { persistSessionTranscriptTurn },
   { readSessionActorRowFacts },
-  { openAurotroneAgentDatabase },
+  { openMaxAgentDatabase },
 ] = await Promise.all([
-  import("../../src/test-utils/aurotrone-test-state.js"),
+  import("../../src/test-utils/max-test-state.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/max-agent-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-projection-work.js"),
   import("../../src/gateway/server-model-catalog-view.js"),
@@ -274,7 +274,7 @@ const [
   import("../../src/config/sessions/session-accessor.sqlite-entry-replace.js"),
   import("../../src/config/sessions/session-accessor.transcript-turn.js"),
   import("../../src/config/sessions/session-actor-replica.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/max-agent-db.js"),
 ]);
 const anchor = Date.UTC(2026, 9, 25);
 const realNow = Date.now;
@@ -300,8 +300,8 @@ function acceptBytes(node: HeapProfiler.SamplingHeapProfileNode): number {
     : node.children.reduce((total, child) => total + acceptBytes(child), 0);
 }
 try {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: MaxConfig = {
       agents: {
         entries: Object.fromEntries(
           agentIds.map((id, index) => [
@@ -352,7 +352,7 @@ try {
     );
     const key = (index: number) => `agent:${agentFor(index)}:row-refresh-${index}`;
     for (const agentId of agentIds) {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
           for (let index = 0; index < sessions; index++) {
             if (agentFor(index) !== agentId) {
@@ -403,7 +403,7 @@ try {
           Partial<typeof work>
       > = {};
       const databasePaths = new Map(
-        agentIds.map((agentId) => [agentId, openAurotroneAgentDatabase({ agentId }).path]),
+        agentIds.map((agentId) => [agentId, openMaxAgentDatabase({ agentId }).path]),
       );
       async function run(count: number) {
         for (let index = 0; index < count; index++) {

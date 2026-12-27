@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
   collectHeartbeatScratchMigrationFindings,
   maybeMigrateHeartbeatFilesToScratch,
@@ -17,20 +17,20 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 
 async function fixture() {
-  const root = tempDirs.make("aurotrone-heartbeat-archive-");
+  const root = tempDirs.make("max-heartbeat-archive-");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace);
   const sourcePath = path.join(workspace, "HEARTBEAT.md");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const cfg: AurotroneConfig = {
+  vi.stubEnv("MAX_STATE_DIR", root);
+  const cfg: MaxConfig = {
     agents: {
       defaults: { workspace, heartbeat: { every: "30m" } },
       entries: { main: { workspace } },

@@ -1,4 +1,4 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { DEFAULT_SUBAGENT_ARCHIVE_AFTER_MINUTES } from "../../../config/agent-limits.js";
 import { getRuntimeConfig } from "../../../config/config.js";
 import { sqliteSessionEntriesEqual } from "../../../config/sessions/session-accessor.sqlite-entry-equality.js";
@@ -13,7 +13,7 @@ import {
   type InternalSessionEntry,
   type SessionEntry,
 } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { computeBackoff } from "../../../infra/backoff.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { defaultRuntime } from "../../../runtime.js";
@@ -320,7 +320,7 @@ export async function safeRemoveAttachmentsDir(
   }
 }
 
-function resolveArchiveAfterMs(cfg?: AurotroneConfig) {
+function resolveArchiveAfterMs(cfg?: MaxConfig) {
   const config = cfg ?? getRuntimeConfig();
   const minutes =
     config.agents?.defaults?.subagents?.archiveAfterMinutes ??
@@ -328,7 +328,7 @@ function resolveArchiveAfterMs(cfg?: AurotroneConfig) {
   return minutes === 0 ? undefined : minutes * 60_000;
 }
 
-export function updateSubagentArchiveAtMs(entry: SubagentRunRecord, cfg?: AurotroneConfig): boolean {
+export function updateSubagentArchiveAtMs(entry: SubagentRunRecord, cfg?: MaxConfig): boolean {
   const endedAt = asFiniteNumber(entry.execution.endedAt);
   const completedAt = entry.collect
     ? endedAt === undefined && !entry.collectorCompletion

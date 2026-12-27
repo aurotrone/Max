@@ -1,7 +1,7 @@
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { Option, type Command } from "commander";
 import { formatDocsLink } from "../../../packages/terminal-core/src/links.js";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
@@ -156,7 +156,7 @@ export function registerMessageCommands(program: Command, ctx: ProgramContext) {
     .description("Send, read, and manage messages and channel actions")
     .addHelpText(
       "afterAll",
-      "Supported actions vary by channel. To list actions for configured channels, run `aurotrone channels capabilities`.",
+      "Supported actions vary by channel. To list actions for configured channels, run `max channels capabilities`.",
     )
     .addHelpText(
       "after",
@@ -164,22 +164,22 @@ export function registerMessageCommands(program: Command, ctx: ProgramContext) {
         `
 ${theme.heading("Examples:")}
 ${formatHelpExamples([
-  ['aurotrone message send --target +15555550123 --message "Hi"', "Send a text message."],
+  ['max message send --target +15555550123 --message "Hi"', "Send a text message."],
   [
-    'aurotrone message send --target +15555550123 --message "Hi" --media photo.jpg',
+    'max message send --target +15555550123 --message "Hi" --media photo.jpg',
     "Send a message with media.",
   ],
   [
-    'aurotrone message poll --channel discord --target channel:123 --poll-question "Snack?" --poll-option Pizza --poll-option Sushi',
+    'max message poll --channel discord --target channel:123 --poll-question "Snack?" --poll-option Pizza --poll-option Sushi',
     "Create a Discord poll.",
   ],
   [
-    'aurotrone message react --channel discord --target 123 --message-id 456 --emoji "✅"',
+    'max message react --channel discord --target 123 --message-id 456 --emoji "✅"',
     "React to a message.",
   ],
 ])}
 
-${theme.muted("Docs:")} ${formatDocsLink("/cli/message", "docs.aurotrone.ai/cli/message")}`,
+${theme.muted("Docs:")} ${formatDocsLink("/cli/message", "docs.max.ai/cli/message")}`,
     );
 
   const helpers = {
@@ -213,8 +213,8 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/message", "docs.aurotrone.ai/cli/
           const sending = action === "send" && opts.dryRun !== true;
           const explicitGateway =
             sending &&
-            (Boolean(process.env.AUROTRONE_GATEWAY_URL?.trim()) ||
-              Boolean(process.env.AUROTRONE_GATEWAY_PORT?.trim()) ||
+            (Boolean(process.env.MAX_GATEWAY_URL?.trim()) ||
+              Boolean(process.env.MAX_GATEWAY_PORT?.trim()) ||
               (await import("../../config/gateway-dispatch-config.js")).readGatewayDispatchConfig()
                 .gateway?.mode === "remote");
           const { account, ...rest } = opts;

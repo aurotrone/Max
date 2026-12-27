@@ -1,7 +1,7 @@
 import {
   createWorkerNativeSectionState,
   createWorkerTaskControl,
-} from "@aurotrone/worker-runtime/worker";
+} from "@max/worker-runtime/worker";
 import { expect } from "vitest";
 import { deliverSessionMemoryEntries } from "./session-memory-entry.worker.js";
 import type {

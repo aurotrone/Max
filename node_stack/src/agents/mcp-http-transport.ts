@@ -14,8 +14,8 @@ import {
   type JSONRPCMessage,
   isInitializeRequest,
 } from "@modelcontextprotocol/client";
-import { isSensitiveUrlQueryParamName } from "@aurotrone/net-policy/redact-sensitive-url";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { isSensitiveUrlQueryParamName } from "@max/net-policy/redact-sensitive-url";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { sleepWithAbort } from "../infra/backoff.js";
 import { materializeErrorStack } from "../infra/error-graph-internal.js";
 import { runInDetachedGuardedFetchContext } from "../infra/net/fetch-request-authority.js";
@@ -351,7 +351,7 @@ export function createMcpHttpErrorRedactor(url: URL, headers?: HeadersInit) {
   };
 }
 
-abstract class AurotroneMcpHttpTransport implements Transport {
+abstract class MaxMcpHttpTransport implements Transport {
   constructor(private readonly redactErrorMessage: (message: string) => string) {}
 
   onclose?: () => void;
@@ -411,7 +411,7 @@ abstract class AurotroneMcpHttpTransport implements Transport {
   abstract send(message: JSONRPCMessage): Promise<void>;
 }
 
-export class AurotroneSSEClientTransport extends AurotroneMcpHttpTransport {
+export class MaxSSEClientTransport extends MaxMcpHttpTransport {
   protected readonly transport: SSEClientTransport;
   private announcedEndpoint?: string;
   private sessionReplacedError?: McpSseSessionExpiredError;
@@ -503,7 +503,7 @@ export class AurotroneSSEClientTransport extends AurotroneMcpHttpTransport {
   }
 }
 
-export class AurotroneStreamableHTTPClientTransport extends AurotroneMcpHttpTransport {
+export class MaxStreamableHTTPClientTransport extends MaxMcpHttpTransport {
   protected readonly transport: StreamableHTTPClientTransport;
   readonly hasPerRequestStream = true;
   postRefused?: boolean;

@@ -1,14 +1,14 @@
 import { isMainThread } from "node:worker_threads";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { supportsMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import { invalidateSessionBranchCache } from "./session-accessor.sqlite-branches.js";
 import {
   runSqliteSessionDeletionTransaction,
@@ -278,8 +278,8 @@ export async function mutateSqliteSessionAtMessage(
     ...(params.storePath ? { storePath: params.storePath } : {}),
   });
   const options = toDatabaseOptions(resolved);
-  if (isMainThread && supportsAurotroneAgentDatabaseExecution(options)) {
-    const pathname = resolveAurotroneAgentSqlitePath(options);
+  if (isMainThread && supportsMaxAgentDatabaseExecution(options)) {
+    const pathname = resolveMaxAgentSqlitePath(options);
     const source = readDatabasePathIdentitySync(pathname);
     const env = captureSessionTranscriptStorageEnvironment(resolved.env ?? process.env);
     const selection =
@@ -312,7 +312,7 @@ export async function mutateSqliteSessionAtMessage(
       selection?.release();
     }
   }
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   const preparedEntry = readSessionEntryRow(database, sourceKey)?.entry;
   const preparedExpectedState =
     expectedState ??
@@ -444,7 +444,7 @@ function mutatePreparedSqliteSessionAtMessage(
 }
 
 export function mutateSqliteSessionAtMessageInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: SessionMessageCutIntent,
   projection?: {

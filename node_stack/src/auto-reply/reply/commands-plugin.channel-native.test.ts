@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as EmbeddedAgent from "../../agents/embedded-agent.js";
 import { runEmbeddedAgent } from "../../agents/embedded-agent.js";
@@ -19,7 +19,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../gateway/agent-runtime-approval-authority.js";
 import { invalidateOperatorRolePolicy } from "../../gateway/operator-role-policy.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
@@ -32,7 +32,7 @@ import {
   bindLegacyPluginSdkResourceHost,
   LegacyPluginSdkResourceHost,
 } from "../../plugins/legacy-sdk-resource-host.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
@@ -109,7 +109,7 @@ async function withChannelCommandPlugin(
   const channelId = options.channelId ?? "discord";
   await withAdminIngress(
     async ({ cfg, state, admins, context, gateway, resolveGatewayContext }) => {
-      const bridge = Symbol.for(`aurotrone.channel-command-native-test.${randomUUID()}`);
+      const bridge = Symbol.for(`max.channel-command-native-test.${randomUUID()}`);
       gateway.resolveGatewayContext = resolveGatewayContext;
       const storePath = path.join(state.sessionsDir("main"), "sessions.json");
       const sessionKey = `agent:main:${channelId}:channel:maintainers`;
@@ -153,7 +153,7 @@ async function withChannelCommandPlugin(
           sessionScheduledTurns: ["requester-command"],
         },
       });
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...cfg,
         agents: {
           defaults: createReplyAgentDefaults(state.workspaceDir),
@@ -208,7 +208,7 @@ async function withChannelCommandPlugin(
       let registry: PluginRegistry | undefined;
       const blockers: string[] = [];
       try {
-        registry = loadAurotronePlugins({
+        registry = loadMaxPlugins({
           config: cfg,
           workspaceDir: state.workspaceDir,
           cache: false,

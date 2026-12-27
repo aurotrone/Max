@@ -227,12 +227,12 @@ export class ManagedHandoffCustodyRetainedError extends Error {
 
 function liveOwnersError(owners: ManagedHandoffLease["helper"][]) {
   return new Error(
-    `Handoff owners are live or unverified: PID ${[...new Set(owners.map((owner) => owner.pid))].join(", ")}. Wait for their updater or stop it through its owning terminal; verify process-inspection permissions using the original OS account, then run aurotrone update repair.`,
+    `Handoff owners are live or unverified: PID ${[...new Set(owners.map((owner) => owner.pid))].join(", ")}. Wait for their updater or stop it through its owning terminal; verify process-inspection permissions using the original OS account, then run max update repair.`,
   );
 }
 
 const unsettledDescendantsMessage =
-  "Handoff descendants remain live or unverified. Wait for their updater and verify process-inspection permissions, then run aurotrone update repair.";
+  "Handoff descendants remain live or unverified. Wait for their updater and verify process-inspection permissions, then run max update repair.";
 
 function cancelledCustodySettlement(origin: ManagedHandoffLease, keys: readonly string[]) {
   return `cancelled update custody settled: updater PID ${origin.helper.pid} and its descendants proven exited, custody last recorded at ${new Date(origin.updatedAt).toISOString()}, no referencing processes. Settled keys: ${keys.join(", ")}. Current-installation repair completed.`;
@@ -249,7 +249,7 @@ export async function prepareManagedHandoffRepair(
   const found = store.read(root);
   if (found.kind === "unreadable") {
     throw new Error(
-      "Handoff state is unreadable; retain managed-update-handoffs.sqlite and run aurotrone doctor --fix.",
+      "Handoff state is unreadable; retain managed-update-handoffs.sqlite and run max doctor --fix.",
     );
   }
   const readChildren = (db: DatabaseSync) =>
@@ -267,7 +267,7 @@ export async function prepareManagedHandoffRepair(
     }
   }
   const legacyUpdateChild = (lease: ManagedHandoffLease) =>
-    lease.key.startsWith(`${root}/.aurotrone-update-child-`) &&
+    lease.key.startsWith(`${root}/.max-update-child-`) &&
     lease.version === 2 &&
     !lease.mutationOriginal &&
     lease.action.kind === "update" &&
@@ -327,7 +327,7 @@ export async function prepareManagedHandoffRepair(
         !reclaimable(previous, db)
       ) {
         throw new Error(
-          `Native triage scope ${previous.action.lifetime.scope} remains live or unverified. Verify it through the owning service manager, then run aurotrone update repair.`,
+          `Native triage scope ${previous.action.lifetime.scope} remains live or unverified. Verify it through the owning service manager, then run max update repair.`,
         );
       }
       if (
@@ -383,7 +383,7 @@ export async function prepareManagedHandoffRepair(
       settled: (db, retained) => {
         assertChildrenSettled(db);
         if (!isDeepStrictEqual(readChildren(db), retained)) {
-          throw new Error("Handoff children changed; retry aurotrone update repair.");
+          throw new Error("Handoff children changed; retry max update repair.");
         }
       },
       ...(sourceLease.version === 4
@@ -429,7 +429,7 @@ async function prepareCancelledCustodyRepair(
     });
   const family = withDatabase(false, readFamily);
   if (!family.some((lease) => isDeepStrictEqual(lease, origin))) {
-    throw new Error("Handoff ownership changed; retry aurotrone update repair.");
+    throw new Error("Handoff ownership changed; retry max update repair.");
   }
   const assertDead = () => {
     const owners = family
@@ -549,14 +549,14 @@ async function claimManagedHandoffRepair(
         }) ||
         (claim.retire && !claim.retire(db))
       ) {
-        throw new Error("Handoff ownership changed; retry aurotrone update repair.");
+        throw new Error("Handoff ownership changed; retry max update repair.");
       }
     }),
   );
   let retained = claim.retained;
   const assertCurrent = (db?: DatabaseSync) => {
     if (!store.owns(next)) {
-      throw new Error("Handoff repair lost ownership; retry aurotrone update repair.");
+      throw new Error("Handoff repair lost ownership; retry max update repair.");
     }
     if (db) {
       claim.settled(db, retained);
@@ -585,7 +585,7 @@ async function claimManagedHandoffRepair(
             recovery_json: recovery(changed),
           })
         ) {
-          throw new Error("Handoff repair lost ownership; retry aurotrone update repair.");
+          throw new Error("Handoff repair lost ownership; retry max update repair.");
         }
       }),
     );
@@ -615,7 +615,7 @@ async function claimManagedHandoffRepair(
       );
       const receipt = result?.steps.find((step) => step.step === "finalize:handoff-settlement");
       if (receipt?.status !== "completed") {
-        throw new Error("Handoff settlement was not recorded; retry aurotrone update repair.");
+        throw new Error("Handoff settlement was not recorded; retry max update repair.");
       }
       if (retained.length) {
         withDatabase(true, (db) =>
@@ -623,7 +623,7 @@ async function claimManagedHandoffRepair(
             assertCurrent(db);
             for (const child of retained) {
               if (!rows.deleteRow(db, child.key, managedHandoffLeaseRow(child))) {
-                throw new Error("Handoff children changed; retry aurotrone update repair.");
+                throw new Error("Handoff children changed; retry max update repair.");
               }
             }
           }),
@@ -633,7 +633,7 @@ async function claimManagedHandoffRepair(
       const closed = store.settle(next, "closed");
       if (!closed || !store.release(closed)) {
         throw new Error(
-          "Handoff repair completed but its lease remains; retry aurotrone update repair.",
+          "Handoff repair completed but its lease remains; retry max update repair.",
         );
       }
     },

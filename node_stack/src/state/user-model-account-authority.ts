@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { AuthProfileAuthorizationError } from "../agents/auth-profiles/authorization-contract.js";
 import { inlineAuthProfileCredentialSchema } from "../agents/auth-profiles/credential-schema.js";
 import { withAuthProfileCredentialWriteCustody } from "../agents/auth-profiles/credential-write-custody.js";
@@ -15,14 +15,14 @@ import {
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalMap, resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { findAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "./aurotrone-agent-db-resources.js";
+import { findMaxAgentDatabaseIdentity } from "./max-agent-db-identity.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "./max-agent-db-resources.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "./aurotrone-state-db-cache.js";
-import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
-import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "./max-state-db-cache.js";
+import { readTrackedStateDatabaseIdentity } from "./max-state-db-handle.js";
+import type { MaxStateWorkerContext } from "./max-state-worker-context.types.js";
 import { createStateDomainPublication } from "./state-domain-publication.js";
 import { parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import { readProfileAuthority, type ProfileAuthorityStatus } from "./user-profile-authority.js";
@@ -68,7 +68,7 @@ function wakeCredentialWaiters(owner: CredentialOwner | undefined) {
   owner?.waiters?.forEach((wake) => wake());
 }
 const owners = resolveGlobalMap<string, CredentialOwner>(
-  Symbol.for("aurotrone.personalCredentialAuthority"),
+  Symbol.for("max.personalCredentialAuthority"),
   (value) => {
     const retired = [...value.values()];
     value.clear();
@@ -112,7 +112,7 @@ personalCredentialPublication.subscribeFacts((change) => {
     }
   }
 });
-registerAurotroneStateDatabaseLifecycleListener((event) => {
+registerMaxStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     if (event.identity) {
       const rootKey = `${event.identity.key}:${event.identity.birthtime ?? ""}`;
@@ -138,7 +138,7 @@ registerAurotroneStateDatabaseLifecycleListener((event) => {
 });
 
 export async function capturePersonalCredentialAuthority(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   profileId: string,
 ) {
   const locator = parseUserModelAuthProfileId(profileId);
@@ -221,7 +221,7 @@ export async function capturePersonalCredentialAuthority(
 
 export function withPersonalCredentialPublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const retained = createAdmission(operation);
@@ -254,7 +254,7 @@ const nativeAuthProfileCredentialPublication = createStateDomainPublication<unkn
     if (shared) {
       return `${shared.key}:${shared.birthtime ?? ""}`;
     }
-    const agent = findAurotroneAgentDatabaseIdentity({ db: sqlPublicationAnchor(db) });
+    const agent = findMaxAgentDatabaseIdentity({ db: sqlPublicationAnchor(db) });
     if (!agent || typeof agent.identity !== "string") {
       return Symbol("auth-profile-credentials");
     }
@@ -287,7 +287,7 @@ export type AuthProfileCredentialReceipts = Array<
   ReturnType<typeof authProfileCredentialPublication.bound>
 >;
 const authCapture = resolveGlobalSingleton(
-  Symbol.for("aurotrone.authProfileCredentialCapture"),
+  Symbol.for("max.authProfileCredentialCapture"),
   () => new AsyncLocalStorage<AuthProfileCredentialReceipts>(),
 );
 
@@ -405,7 +405,7 @@ export function withAuthProfileCredentialWrite<T>(
 }
 
 export function createAuthProfileCredentialWriteAdmission(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const publication = authProfileCredentialPublication.begin({
@@ -439,7 +439,7 @@ export class AuthProfileCredentialPublicationPendingError extends Error {
 }
 
 export function captureAuthProfileCredentialAuthority(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   source: { identity: string; databasePath: string },
   profileId: string | undefined,
 ) {
@@ -448,7 +448,7 @@ export function captureAuthProfileCredentialAuthority(
   (root.sources ??= new Set()).add(source.identity);
   const owner = ownerFor(source.identity);
   if (source.identity !== rootIdentity && !owner.dispose) {
-    owner.dispose = registerAurotroneAgentDatabaseReadCandidateResource({
+    owner.dispose = registerMaxAgentDatabaseReadCandidateResource({
       path: source.databasePath,
       revoke: () => {
         owner.uncertain = true;
@@ -486,7 +486,7 @@ export function captureAuthProfileCredentialAuthority(
       const changed = createDeferredCore();
       (root.waiters ??= new Set()).add(changed.resolve);
       (owner.waiters ??= new Set()).add(changed.resolve);
-      const unregister = registerAurotroneStateDatabaseAsyncResource({
+      const unregister = registerMaxStateDatabaseAsyncResource({
         async close(identity) {
           if (!identity || identity.key === context.admission.identity.key) {
             changed.resolve();
@@ -525,7 +525,7 @@ export function captureAuthProfileCredentialAuthority(
   };
 }
 
-export function beginAuthProfileCredentialBatch(context: AurotroneStateWorkerContext) {
+export function beginAuthProfileCredentialBatch(context: MaxStateWorkerContext) {
   const identity = `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
   const root = ownerFor(identity);
   const publications = new Map(

@@ -11,7 +11,7 @@ export function createUiIsolatedVitestConfig(
     env,
     intersectIncludeFile: true,
     excludeUnitFastTests: false,
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     isolate: true,
     name: "ui-isolated",
     setupFiles: ["ui/src/test-helpers/dom.setup.ts"],

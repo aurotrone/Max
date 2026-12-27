@@ -36,7 +36,7 @@ export function createProjectSeedScript(input: ProjectSeedScriptInput): string {
     PreparedSetupEnvironment.parse(input.preparation.setupEnv);
   }
   return `set -eu
-if [ -n "\${HOME:-}" ] && { [ -L "$HOME/.aurotrone-worker" ] || [ -L "$HOME/.aurotrone-worker/git-seeds" ]; }; then
+if [ -n "\${HOME:-}" ] && { [ -L "$HOME/.max-worker" ] || [ -L "$HOME/.max-worker/git-seeds" ]; }; then
   echo 'Project seed directory escaped its owner' >&2
   exit 1
 fi
@@ -70,7 +70,7 @@ const ownedDirectory = (parent, target) => {
 };
 (async () => {
   const home = fs.realpathSync(os.homedir());
-  const workerRoot = path.join(home, ".aurotrone-worker");
+  const workerRoot = path.join(home, ".max-worker");
   fs.mkdirSync(workerRoot, { recursive: true, mode: 0o700 });
   ownedDirectory(home, workerRoot);
   const root = path.join(workerRoot, "git-seeds");

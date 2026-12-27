@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadSettings } from "../../app/settings.ts";
@@ -58,18 +58,18 @@ describe("chat pane warm reload", () => {
       const remembered = nativeHistoryMessage(1, "The browser remembers this conversation.");
       const reply = {
         ...remembered,
-        __aurotrone: { ...remembered["__aurotrone"], id: "reply", replyToId: "older-original" },
+        __max: { ...remembered["__max"], id: "reply", replyToId: "older-original" },
       };
       const currentReply = {
         ...reply,
-        __aurotrone: {
-          ...reply["__aurotrone"],
+        __max: {
+          ...reply["__max"],
           replyToMessage: {
             ok: true,
             message: {
               role: "assistant",
               content: "Original reply preview",
-              __aurotrone: { id: "older-original" },
+              __max: { id: "older-original" },
             },
           },
         },
@@ -118,7 +118,7 @@ describe("chat pane warm reload", () => {
       const read = vi.spyOn(store, "read");
       // SAFETY: The fixture uses the real pane runtime and its forwarded test surface.
       const pane = createPaneTestHost(
-        "aurotrone-chat-runtime-test",
+        "max-chat-runtime-test",
         ChatPaneRuntime,
       ) as unknown as TestChatPane;
       const context = createInitializationContext(

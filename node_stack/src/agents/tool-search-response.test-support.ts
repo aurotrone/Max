@@ -1,5 +1,5 @@
-import { iterateSseFrames } from "@aurotrone/ai/internal/shared";
-import { asOptionalObjectRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { iterateSseFrames } from "@max/ai/internal/shared";
+import { asOptionalObjectRecord as record } from "@max/normalization-core/record-coerce";
 import type { ResponseError } from "openai/resources/responses/responses.js";
 import { readResponseTextPrefix } from "../infra/http-response-body.js";
 

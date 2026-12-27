@@ -10,7 +10,7 @@ import { monitorEventLoopDelay, PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as immediate } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 
 const { values } = parseArgs({
   options: {
@@ -40,10 +40,10 @@ await fs.mkdir(path.dirname(root), { recursive: true });
 await fs.mkdir(root);
 process.env.TMPDIR = root;
 process.env.HOME = path.join(root, "home");
-process.env.AUROTRONE_HOME = process.env.HOME;
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "state", "aurotrone.json");
-delete process.env.AUROTRONE_AGENT_DIR;
+process.env.MAX_HOME = process.env.HOME;
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_CONFIG_PATH = path.join(root, "state", "max.json");
+delete process.env.MAX_AGENT_DIR;
 delete process.env.PI_CODING_AGENT_DIR;
 await fs.mkdir(process.env.HOME, { recursive: true });
 
@@ -89,7 +89,7 @@ if (values["owner-dir"]) {
   });
 }
 
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { loadOrCreateProcessDeviceIdentityAsync } =
   await import("../../src/infra/device-identity-async.js");
 const { normalizeChatSendRequest } =
@@ -186,8 +186,8 @@ const summarize = (samples: number[]) => {
   };
 };
 
-await withAurotroneTestState({ label: "attachment-measure" }, async (state) => {
-  const cfg: AurotroneConfig = {
+await withMaxTestState({ label: "attachment-measure" }, async (state) => {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { workspace: state.workspaceDir } },
@@ -312,7 +312,7 @@ await withAurotroneTestState({ label: "attachment-measure" }, async (state) => {
       const resolved = fact.workspaceDir ? path.resolve(fact.workspaceDir, fact.path) : fact.path;
       assert.equal(digest(await fs.readFile(resolved)), expected.get(fact.fileName!));
       if (fact.workspaceDir) {
-        assert(path.basename(path.dirname(resolved)).startsWith("aurotrone-staged-"));
+        assert(path.basename(path.dirname(resolved)).startsWith("max-staged-"));
         stagedDirectories.add(path.dirname(resolved));
       } else {
         assert(

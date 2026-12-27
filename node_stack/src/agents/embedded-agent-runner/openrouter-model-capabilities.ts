@@ -1,6 +1,6 @@
-import { normalizeOpenRouterModelReasoning } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { normalizeOpenRouterModelPricing } from "@aurotrone/model-catalog-core/model-catalog-pricing";
-import type { ModelCatalogModel } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { normalizeOpenRouterModelReasoning } from "@max/model-catalog-core/model-catalog-normalize";
+import { normalizeOpenRouterModelPricing } from "@max/model-catalog-core/model-catalog-pricing";
+import type { ModelCatalogModel } from "@max/model-catalog-core/model-catalog-types";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { cancelUnreadResponseBody } from "../../infra/http-body.js";
 import { resolveProxyFetchFromEnv } from "../../infra/net/proxy-fetch.js";

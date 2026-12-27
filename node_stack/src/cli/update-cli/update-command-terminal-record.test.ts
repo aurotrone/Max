@@ -14,8 +14,8 @@ import {
 } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import {
@@ -33,8 +33,8 @@ const after = { version: "2026.9.5", buildId: "synthetic-verified-candidate" };
 let root: string;
 beforeEach(() => {
   root = dirs.make("update-terminal-record-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
 });
 afterEach(cleanupUpdateCommandTest);
 
@@ -49,7 +49,7 @@ function fixture(
   if (terminal !== "running") {
     finishUpdateRun(runId, { status: terminal, after: committedAfter }, { env });
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   let current = true;
   const assertCurrent = () => {
     if (!current) {
@@ -70,9 +70,9 @@ function fixture(
     release: () => {
       current = false;
     },
-    databasePath: resolveAurotroneStateSqlitePath(env),
+    databasePath: resolveMaxStateSqlitePath(env),
     write(sql: string, ...values: (string | number)[]) {
-      using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
+      using db = new DatabaseSync(resolveMaxStateSqlitePath(env));
       db.prepare(sql).run(...values);
     },
     capture: (candidate = result) =>
@@ -149,7 +149,7 @@ describe("owned completed update publication", () => {
       ...f.result,
       steps: [
         stepFixture("gateway verification", {
-          command: "aurotrone gateway status",
+          command: "max gateway status",
           cwd: root,
           durationMs: 1,
           exitCode: 0,
@@ -216,7 +216,7 @@ describe("owned completed update publication", () => {
     if (kind === "failed cleanup") {
       cleanupError = new Error("release failed");
     } else if (kind === "retarget") {
-      f.run.env.AUROTRONE_STATE_DIR = dirs.make("update-terminal-other-");
+      f.run.env.MAX_STATE_DIR = dirs.make("update-terminal-other-");
     } else if (kind === "replace") {
       fs.renameSync(f.databasePath, `${f.databasePath}.retained`);
       fs.copyFileSync(`${f.databasePath}.retained`, f.databasePath);
@@ -252,7 +252,7 @@ describe("owned completed update publication", () => {
         await expect(f.capture()).resolves.toBeUndefined();
         await expect(f.settle()).rejects.toBeInstanceOf(UpdateCommandPendingRecoveryFailure);
       } else if (condition === "interrupted publication") {
-        fs.mkdirSync(path.join(path.dirname(f.databasePath), ".aurotrone-restore-synthetic"));
+        fs.mkdirSync(path.join(path.dirname(f.databasePath), ".max-restore-synthetic"));
         await expect(f.capture()).rejects.toThrow("Interrupted shared-database publication");
       } else {
         f.release();

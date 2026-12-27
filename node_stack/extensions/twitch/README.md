@@ -1,17 +1,17 @@
-# @aurotrone/twitch
+# @max/twitch
 
-Twitch channel plugin for Aurotrone.
+Twitch channel plugin for Max.
 
 ## Install (local checkout)
 
 ```bash
-aurotrone plugins install ./path/to/local/twitch-plugin
+max plugins install ./path/to/local/twitch-plugin
 ```
 
 ## Install (npm)
 
 ```bash
-aurotrone plugins install @aurotrone/twitch
+max plugins install @max/twitch
 ```
 
 Onboarding: select Twitch and confirm the install prompt to fetch the plugin automatically.
@@ -27,7 +27,7 @@ Minimal config (simplified single-account):
   channels: {
     twitch: {
       enabled: true,
-      username: "aurotrone",
+      username: "max",
       accessToken: "oauth:abc123...", // OAuth Access Token (add oauth: prefix)
       clientId: "xyz789...", // Client ID from Token Generator
       channel: "vevisk", // Channel to join (required)
@@ -52,13 +52,13 @@ Multi-account config (advanced):
       enabled: true,
       accounts: {
         default: {
-          username: "aurotrone",
+          username: "max",
           accessToken: "oauth:abc123...",
           clientId: "xyz789...",
           channel: "vevisk",
         },
         channel2: {
-          username: "aurotrone",
+          username: "max",
           accessToken: "oauth:def456...",
           clientId: "uvw012...",
           channel: "secondchannel",
@@ -80,7 +80,7 @@ Multi-account config (advanced):
 
 ## Full documentation
 
-See https://docs.aurotrone.ai/channels/twitch for:
+See https://docs.max.ai/channels/twitch for:
 
 - Token refresh setup
 - Access control patterns

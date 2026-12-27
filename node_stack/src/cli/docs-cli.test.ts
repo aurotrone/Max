@@ -39,11 +39,11 @@ vi.mock("../../packages/terminal-core/src/links.js", async (importOriginal) => (
 }));
 
 async function search(query: string[], options: { json?: boolean; limit?: number } = {}) {
-  const program = new Command().name("aurotrone").exitOverride();
+  const program = new Command().name("max").exitOverride();
   registerDocsCli(program);
   const argv = [
     "node",
-    "aurotrone",
+    "max",
     "docs",
     ...query,
     ...(options.json ? ["--json"] : []),
@@ -78,7 +78,7 @@ it("calls the Cloudflare docs search API", async () => {
 
   expect(fetchMock.mock.calls[0]?.[0]).toBeInstanceOf(URL);
   expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ href: "https://docs.aurotrone.ai/api/search?q=plugin+allowlist" }),
+    expect.objectContaining({ href: "https://docs.max.ai/api/search?q=plugin+allowlist" }),
     expect.objectContaining({ headers: { Accept: "application/json" } }),
   );
   expect(runtime.log.mock.calls).toEqual([["# Docs search: plugin allowlist\n\n_No results._"]]);
@@ -87,13 +87,13 @@ it("calls the Cloudflare docs search API", async () => {
 it("limits normalized search results before rendering", async () => {
   respond([
     { title: "Invalid result without a link" },
-    { title: "CLI reference", link: "https://docs.aurotrone.ai/cli" },
-    { title: "Plugin guide", link: "https://docs.aurotrone.ai/plugins" },
+    { title: "CLI reference", link: "https://docs.max.ai/cli" },
+    { title: "Plugin guide", link: "https://docs.max.ai/plugins" },
   ]);
-  await search(["aurotrone"], { json: true, limit: 1 });
+  await search(["max"], { json: true, limit: 1 });
   expect(loggedJson()).toEqual({
-    query: "aurotrone",
-    results: [{ title: "CLI reference", link: "https://docs.aurotrone.ai/cli" }],
+    query: "max",
+    results: [{ title: "CLI reference", link: "https://docs.max.ai/cli" }],
   });
 });
 
@@ -103,7 +103,7 @@ it("emits one JSON object for the docs homepage", async () => {
   expect(fetchMock).not.toHaveBeenCalled();
   expect(loggedJson()).toEqual({
     query: null,
-    url: "https://docs.aurotrone.ai/",
+    url: "https://docs.max.ai/",
     results: [],
   });
 });
@@ -134,14 +134,14 @@ it.each([
 it.each([false, true])("renders literal search text with rich=%s", async (rich) => {
   const literal = "Use <options> &copy; **bold** `PATH` [a]";
   vi.mocked(isRich).mockReturnValue(rich);
-  respond([{ title: literal, link: "https://docs.aurotrone.ai/cli/docs", snippet: literal }]);
+  respond([{ title: literal, link: "https://docs.max.ai/cli/docs", snippet: literal }]);
   await search([literal]);
   expect(runtime.error).not.toHaveBeenCalled();
   expect(runtime.exit).not.toHaveBeenCalled();
   if (rich) {
     expect(runtime.log.mock.calls).toEqual([
       [`Docs search: ${literal}`],
-      [`- ${literal} (docs.aurotrone.ai/cli/docshttps://docs.aurotrone.ai/cli/docs)`],
+      [`- ${literal} (docs.max.ai/cli/docshttps://docs.max.ai/cli/docs)`],
       [`  ${literal}`],
     ]);
     return;
@@ -153,7 +153,7 @@ it.each([false, true])("renders literal search text with rich=%s", async (rich) 
     document.querySelector("a")?.textContent,
     document.querySelector("li")?.textContent,
   ]).toEqual([`Docs search: ${literal}`, literal, `${literal} - ${literal}`]);
-  expect(document.querySelector("a")?.href).toBe("https://docs.aurotrone.ai/cli/docs");
+  expect(document.querySelector("a")?.href).toBe("https://docs.max.ai/cli/docs");
 });
 
 it("rejects oversized docs search responses", async () => {

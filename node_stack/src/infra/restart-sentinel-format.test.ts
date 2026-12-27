@@ -48,7 +48,7 @@ describe("restart sentinel formatting", () => {
       status: "ok" as const,
       ts: Date.now(),
       message: "Run restart-gateway.ps1 to apply config changes.",
-      doctorHint: "Run aurotrone doctor --non-interactive",
+      doctorHint: "Run max doctor --non-interactive",
       stats: { mode: "config.patch", requiresRestart: true },
     };
 
@@ -56,7 +56,7 @@ describe("restart sentinel formatting", () => {
       [
         "Gateway restart required (config.patch)",
         "Run restart-gateway.ps1 to apply config changes.",
-        "Run aurotrone doctor --non-interactive",
+        "Run max doctor --non-interactive",
       ].join("\n"),
     );
     expect(summarizeRestartSentinel(payload)).toBe("Gateway restart required (config.patch)");
@@ -90,7 +90,7 @@ describe("restart sentinel formatting", () => {
       status: "error" as const,
       ts: Date.now(),
       message: "Patch failed",
-      doctorHint: "Run aurotrone doctor",
+      doctorHint: "Run max doctor",
       stats: { mode: "patch", reason: "validation failed" },
     };
 
@@ -99,7 +99,7 @@ describe("restart sentinel formatting", () => {
         "Gateway restart config-patch error (patch)",
         "Patch failed",
         "Reason: validation failed",
-        "Run aurotrone doctor",
+        "Run max doctor",
       ].join("\n"),
     );
   });
@@ -156,11 +156,11 @@ describe("restart sentinel message dedup", () => {
   it("keeps profile-aware doctor guidance actionable outside constrained delivery surfaces", () => {
     expect(
       formatDoctorNonInteractiveHint({
-        AUROTRONE_PROFILE: "isolated",
+        MAX_PROFILE: "isolated",
         PATH: "/usr/bin:/bin",
       }),
     ).toBe(
-      "Recommended follow-up: run aurotrone --profile isolated doctor --non-interactive in a terminal or approvals-capable Aurotrone surface.",
+      "Recommended follow-up: run max --profile isolated doctor --non-interactive in a terminal or approvals-capable Max surface.",
     );
   });
 });

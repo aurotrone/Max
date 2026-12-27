@@ -1,4 +1,4 @@
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { ErrorCodes } from "./gateway-error-codes.js";
 import { asProtocolRecord, isProtocolRecord } from "./protocol-value-normalization.js";
 

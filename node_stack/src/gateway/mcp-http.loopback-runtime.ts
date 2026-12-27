@@ -60,7 +60,7 @@ type McpLoopbackToolCallCaptureHandle = {
 let activeRuntime: McpLoopbackRuntime | undefined;
 let nextToolCallCaptureGeneration = 0;
 const toolCallCaptures = resolveGlobalMap<string, McpLoopbackToolCallCapture>(
-  Symbol.for("aurotrone.mcpLoopbackToolCallCaptures"),
+  Symbol.for("max.mcpLoopbackToolCallCaptures"),
   (captures) => {
     for (const key of captures.keys()) {
       deleteMcpLoopbackToolCallCapture(key);
@@ -312,13 +312,13 @@ const MCP_AUTH_HEADERS = {
 } as const;
 
 const MCP_CAPTURE_HEADERS = {
-  "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+  "x-max-cli-capture-key": "${MAX_MCP_CLI_CAPTURE_KEY}",
 } as const;
 
 function createMcpServerConfig(port: number, headers: Record<string, string>, alwaysLoad = true) {
   return {
     mcpServers: {
-      aurotrone: {
+      max: {
         type: "http",
         url: `http://127.0.0.1:${port}/mcp`,
         alwaysLoad,

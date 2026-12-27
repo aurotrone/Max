@@ -65,7 +65,7 @@ it.each([false, true])(
       authBootstrap: "harness",
       runIsolatedCompletionV2: dispatch,
       resolveIsolatedCompletionRuntime: ({ authorizationOwner }) =>
-        authorizationOwner === "harness" ? "self" : "aurotrone",
+        authorizationOwner === "harness" ? "self" : "max",
     });
     expect(
       await resolveIsolatedCompletionRuntime({
@@ -125,7 +125,7 @@ it("retains OAuth ownership on an API destination without converting the grant t
   ).toBe("host");
 });
 
-it("serves an implicit Codex completion on Aurotrone only when Codex does not list the model", async () => {
+it("serves an implicit Codex completion on Max only when Codex does not list the model", async () => {
   nativeCatalog.load.mockResolvedValue({
     entries: [{ provider: "openai", id: "gpt-5.5", name: "GPT-5.5", nativeRuntime: "codex" }],
     routeVariants: [],
@@ -140,11 +140,11 @@ it("serves an implicit Codex completion on Aurotrone only when Codex does not li
   };
   mocks.resolveAgentHarnessSelectionDecision.mockImplementation(
     ({ agentHarnessRuntimeOverride }) =>
-      agentHarnessRuntimeOverride === "aurotrone"
+      agentHarnessRuntimeOverride === "max"
         ? {
-            policy: { runtime: "aurotrone", runtimeSource: "model" },
-            selectedHarnessId: "aurotrone",
-            selectedReason: "forced_aurotrone",
+            policy: { runtime: "max", runtimeSource: "model" },
+            selectedHarnessId: "max",
+            selectedReason: "forced_max",
             candidates: [],
             builtIn: true,
           }
@@ -169,7 +169,7 @@ it("serves an implicit Codex completion on Aurotrone only when Codex does not li
       ...(agentHarnessRuntimeOverride ? { agentHarnessRuntimeOverride } : {}),
     });
 
-  await expect(route("gpt-5.4-mini")).resolves.toEqual({ id: "aurotrone", kind: "api" });
+  await expect(route("gpt-5.4-mini")).resolves.toEqual({ id: "max", kind: "api" });
   await expect(route("gpt-5.5")).resolves.toMatchObject({ id: "codex", kind: "harness" });
   await expect(route("gpt-5.4-mini", "codex")).resolves.toMatchObject({
     id: "codex",

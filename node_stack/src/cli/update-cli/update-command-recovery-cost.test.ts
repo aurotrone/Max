@@ -8,9 +8,9 @@ import { waitForUpdateCandidateReadiness } from "../../infra/update-candidate-ca
 import { createRetainedUpdateRecovery } from "../../infra/update-retained-recovery.test-support.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { UpdateRecoveryRequiredError } from "../../infra/update-run-recovery.js";
-import { withArtifactPreservingStateReads } from "../../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createUpdateCommandExecutionGuards } from "./update-command-execution-guards.js";
 
 vi.mock("node:timers/promises", async (importOriginal) => ({
@@ -19,7 +19,7 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
 
 const temporary = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -28,10 +28,10 @@ const temporary = useAutoCleanupTempDirTracker((cleanup) => {
 
 async function fixture() {
   const root = temporary.make("updater-recovery-cost-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const run = createUpdateRun({ trigger: "cli" }, { env });
-  await closeAurotroneStateDatabaseAsync();
-  const database = resolveAurotroneStateSqlitePath(env);
+  await closeMaxStateDatabaseAsync();
+  const database = resolveMaxStateSqlitePath(env);
   const guard = createUpdateCommandExecutionGuards({ run: { runId: run.runId, env } }, root);
   const readiness = () =>
     waitForUpdateCandidateReadiness({
@@ -86,7 +86,7 @@ it("refuses recovery committed while the readiness probe is awaiting its reply",
       { runId: f.run.runId, from: runtime, to: runtime },
       { env: f.env },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     return Response.json({ status: "started", ready: true });
   });
   vi.stubGlobal("fetch", fetch);

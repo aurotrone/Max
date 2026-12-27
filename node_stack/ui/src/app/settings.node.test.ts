@@ -32,11 +32,11 @@ import {
 import { resolveApplicationStartupSettings } from "./startup-settings.ts";
 
 function readStored(gatewayUrl = expectedGatewayUrl("")): Record<string, unknown> {
-  return JSON.parse(localStorage.getItem(`aurotrone.control.settings.v1:${gatewayUrl}`) ?? "{}");
+  return JSON.parse(localStorage.getItem(`max.control.settings.v1:${gatewayUrl}`) ?? "{}");
 }
 
 function writeStored(value: Record<string, unknown>, gatewayUrl = expectedGatewayUrl("")) {
-  localStorage.setItem(`aurotrone.control.settings.v1:${gatewayUrl}`, JSON.stringify(value));
+  localStorage.setItem(`max.control.settings.v1:${gatewayUrl}`, JSON.stringify(value));
 }
 
 describe("resolveApplicationStartupSettings", () => {
@@ -55,7 +55,7 @@ describe("resolveApplicationStartupSettings", () => {
       vi.stubGlobal("navigator", { userAgent: "Android", platform: "Linux armv8l" });
       const gatewayUrl = "wss://gateway.example";
       if (transport === "injected") {
-        window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token: "synthetic-token" };
+        window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token: "synthetic-token" };
       }
       resolveApplicationStartupSettings(makeUiSettings(gatewayUrl), {
         pathname: "/chat",
@@ -65,14 +65,14 @@ describe("resolveApplicationStartupSettings", () => {
             ? `#nativeControlAuth=${encodeURIComponent(gatewayUrl)}`
             : "",
       });
-      expect(window["__AUROTRONE_NATIVE_CONTROL_AUTH__"]).toBeUndefined();
+      expect(window["__MAX_NATIVE_CONTROL_AUTH__"]).toBeUndefined();
       expect(isNativeMobileHost()).toBe(true);
     },
   );
 
   it("clears a cached shared token when the native dashboard selects browser identity", () => {
     const gatewayUrl = "wss://gateway.example";
-    window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token: null };
+    window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token: null };
     const startup = resolveApplicationStartupSettings(
       makeUiSettings(gatewayUrl, { token: "shared-owner-token" }),
       { pathname: "/chat", search: "", hash: "" },
@@ -108,7 +108,7 @@ describe("resolveApplicationStartupSettings", () => {
   });
 
   it("re-scopes the selected token when native auth changes only the Gateway and password", () => {
-    window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+    window["__MAX_NATIVE_CONTROL_AUTH__"] = {
       gatewayUrl: "wss://gateway-b.example",
       password: "next-password",
     };
@@ -124,10 +124,10 @@ describe("resolveApplicationStartupSettings", () => {
 
   it("carries a bounded native client identity into gateway startup", () => {
     Object.assign(window, {
-      __AUROTRONE_NATIVE_CONTROL_AUTH__: {
+      __MAX_NATIVE_CONTROL_AUTH__: {
         gatewayUrl: "wss://gateway.example",
         client: {
-          id: "aurotrone-ios",
+          id: "max-ios",
           mode: "ui",
           platform: "iOS 27.0.0",
           deviceFamily: "iPhone",
@@ -142,7 +142,7 @@ describe("resolveApplicationStartupSettings", () => {
       hash: "",
     });
     expect(startup.nativeClient).toEqual({
-      clientName: "aurotrone-ios",
+      clientName: "max-ios",
       mode: "ui",
       platform: "iOS 27.0.0",
       deviceFamily: "iPhone",
@@ -164,12 +164,12 @@ describe("gateway settings and layout persistence", () => {
 
   it("keeps development credentials scoped to the upstream when the Vite target changes", () => {
     setTestLocation({ protocol: "http:", host: "localhost:5173", pathname: "/" });
-    vi.stubGlobal("AUROTRONE_UI_DEV_SERVER", true);
+    vi.stubGlobal("MAX_UI_DEV_SERVER", true);
     const first = "ws://localhost:18789";
     const second = "ws://localhost:18790";
     saveSettings(makeUiSettings(first));
     persistSessionToken(first, "first-credential");
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl: second, proxyPath: "/dev-second" });
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", { gatewayUrl: second, proxyPath: "/dev-second" });
     expect(loadSettings()).toMatchObject({ gatewayUrl: second, token: "" });
     persistSessionToken(second, "second-credential");
     expect(loadSettings()).toMatchObject({ gatewayUrl: second, token: "second-credential" });
@@ -177,13 +177,13 @@ describe("gateway settings and layout persistence", () => {
       gatewayUrl: second,
       token: "second-credential",
     });
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl: first, proxyPath: "/dev-first" });
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", { gatewayUrl: first, proxyPath: "/dev-first" });
     expect(loadSettings()).toMatchObject({ gatewayUrl: first, token: "first-credential" });
   });
 
   it("keeps IPv6 dev-page default gateway hosts dialable", () => {
     setTestLocation({ protocol: "http:", host: "[::1]:5173", pathname: "/" });
-    vi.stubGlobal("AUROTRONE_UI_DEV_SERVER", true);
+    vi.stubGlobal("MAX_UI_DEV_SERVER", true);
 
     try {
       expect(loadSettings().gatewayUrl).toBe("ws://[::1]:18789");
@@ -193,14 +193,14 @@ describe("gateway settings and layout persistence", () => {
   });
 
   it("keeps remote-ingress pages on their serving Gateway during development", () => {
-    vi.stubGlobal("AUROTRONE_UI_DEV_SERVER", true);
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
+    vi.stubGlobal("MAX_UI_DEV_SERVER", true);
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", {
       gatewayUrl: "wss://other.example",
       proxyPath: "/dev-other",
     });
     vi.stubGlobal("document", {
       documentElement: {
-        getAttribute: (name: string) => (name === "data-aurotrone-remote-ingress" ? "true" : null),
+        getAttribute: (name: string) => (name === "data-max-remote-ingress" ? "true" : null),
       },
     });
 
@@ -215,18 +215,18 @@ describe("gateway settings and layout persistence", () => {
     setTestLocation({
       protocol: "https:",
       host: "gateway.example:8443",
-      pathname: "/aurotrone/approve/exec%3A1",
+      pathname: "/max/approve/exec%3A1",
     });
-    setControlUiBasePath("/aurotrone");
+    setControlUiBasePath("/max");
     const remote = makeUiSettings("wss://remote.example:8443", {
       sessionKey: "agent:remote:main",
       lastActiveSessionKey: "agent:remote:main",
     });
     const sessionCredential = ["page", "session", "credential"].join("-");
-    persistSessionToken(expectedGatewayUrl("/aurotrone"), sessionCredential);
+    persistSessionToken(expectedGatewayUrl("/max"), sessionCredential);
     const before = [...Array(localStorage.length)].map((_, index) => localStorage.key(index));
     expect(resolvePageGatewaySettings(remote)).toMatchObject({
-      gatewayUrl: expectedGatewayUrl("/aurotrone"),
+      gatewayUrl: expectedGatewayUrl("/max"),
       token: sessionCredential,
       sessionKey: "main",
       lastActiveSessionKey: "main",
@@ -472,7 +472,7 @@ describe("gateway settings and layout persistence", () => {
     const theme = createApplicationTheme(first, gateway);
     try {
       resetServerUiPrefsSync();
-      const key = `aurotrone.control.settings.v1:${first.gatewayUrl}`;
+      const key = `max.control.settings.v1:${first.gatewayUrl}`;
       const next = {
         ...JSON.parse(localStorage.getItem(key) ?? "{}"),
         realtimeTalkInputDeviceId: "cross-tab-mic",
@@ -501,7 +501,7 @@ describe("gateway settings and layout persistence", () => {
       expect(theme.settings.background).toEqual(background);
       expect(credentialReads).not.toHaveBeenCalled();
 
-      const selectionKey = `aurotrone.control.currentGateway.v1:${first.gatewayUrl}`;
+      const selectionKey = `max.control.currentGateway.v1:${first.gatewayUrl}`;
       localStorage.setItem(selectionKey, second.gatewayUrl);
       events.dispatchEvent(Object.assign(new Event("storage"), { key: selectionKey }));
       expect.soft(loadSettings().gatewayUrl).toBe(first.gatewayUrl);
@@ -546,7 +546,7 @@ describe("gateway settings and layout persistence", () => {
       credentialReads.mockClear();
       patchSettings({ chatSendShortcut: "enter" });
       expect(credentialReads.mock.calls.map(([readKey]) => readKey)).toEqual([
-        `aurotrone.control.token.v1:${first.gatewayUrl}`,
+        `max.control.token.v1:${first.gatewayUrl}`,
       ]);
       expect(JSON.parse(localStorage.getItem(key) ?? "{}")).not.toHaveProperty(
         "composerHoldToRecord",
@@ -586,7 +586,7 @@ describe("gateway settings and layout persistence", () => {
 
   it("rejects non-object settings instead of caching them as a gateway record", () => {
     const gatewayUrl = expectedGatewayUrl("");
-    localStorage.setItem(`aurotrone.control.settings.v1:${gatewayUrl}`, "[]");
+    localStorage.setItem(`max.control.settings.v1:${gatewayUrl}`, "[]");
     expect(readSettingsForGateway(localStorage, gatewayUrl)).toBeNull();
   });
 

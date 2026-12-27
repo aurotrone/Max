@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
@@ -32,38 +32,38 @@ import { clearSecretsRuntimeSnapshotState } from "../../secrets/runtime-state.js
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../../secrets/sentinel.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as cliUtils from "../cli-utils.js";
 import * as commandConfig from "../command-config-resolution.js";
 import { registerModelCapabilityCommands } from "./model.js";
 import * as shared from "./shared.js";
 
-const CONFIG_ENV = "AUROTRONE_TEST_PROVENANCE_CONFIG_KEY";
-const ACCOUNT_ENV = "AUROTRONE_TEST_PROVENANCE_ACCOUNT_KEY";
-const MISSING_ENV = "AUROTRONE_TEST_PROVENANCE_MISSING_KEY";
+const CONFIG_ENV = "MAX_TEST_PROVENANCE_CONFIG_KEY";
+const ACCOUNT_ENV = "MAX_TEST_PROVENANCE_ACCOUNT_KEY";
+const MISSING_ENV = "MAX_TEST_PROVENANCE_MISSING_KEY";
 const configRef = { source: "env" as const, provider: "default", id: CONFIG_ENV };
 const CONFIG_KEY = "customcfg:decoy"; // pragma: allowlist secret
 const ACCOUNT_KEY = "synthetic-account-key"; // pragma: allowlist secret
 const output = vi.fn();
 const errors = vi.fn();
-let state: AurotroneTestState;
+let state: MaxTestState;
 let parent: AsyncWorkScope;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     env: {
       [CONFIG_ENV]: CONFIG_KEY,
       [ACCOUNT_ENV]: ACCOUNT_KEY,
       [MISSING_ENV]: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_PORT: undefined,
-      AUROTRONE_VERSION: "2026.4.25",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_PORT: undefined,
+      MAX_VERSION: "2026.4.25",
     },
   });
-  state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = state.path("bundled");
+  state.envVars.MAX_BUNDLED_PLUGINS_DIR = state.path("bundled");
   state.applyEnv();
   parent = new AsyncWorkScope();
   output.mockClear();
@@ -139,9 +139,9 @@ it.each([
   if (scenario === "remote Gateway") {
     cfg.gateway = { mode: "remote", remote: { url: "wss://gateway.example.test" } };
   } else if (scenario === "Gateway URL override") {
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://gateway.example.test");
+    vi.stubEnv("MAX_GATEWAY_URL", "wss://gateway.example.test");
   } else if (scenario === "Gateway port override") {
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", "18790");
+    vi.stubEnv("MAX_GATEWAY_PORT", "18790");
   }
   const gatewayResolve = vi
     .spyOn(gateway, "callGateway")

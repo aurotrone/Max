@@ -7,11 +7,11 @@ import * as tar from "tar/raw";
 import { describe, expect, it, vi } from "vitest";
 import { withUserPathBaseDirectory } from "../infra/home-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { verifyBackupArchive } from "./backup-verify.js";
 import { createDatabaseMigrationCapture } from "./database-migration-capture.js";
 
@@ -78,7 +78,7 @@ describe("externally quiesced exact capture", () => {
   it.each(["WAL", "DELETE"] as const)(
     "keeps the active %s source family unchanged",
     async (mode) => {
-      await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
         const workspace = state.path("relative-workspace");
         await fs.mkdir(workspace);
         await fs.writeFile(path.join(workspace, "witness.txt"), "caller workspace contents");
@@ -86,12 +86,12 @@ describe("externally quiesced exact capture", () => {
           plugins: { enabled: false },
           agents: { entries: { main: { workspace: "./relative-workspace" } } },
         });
-        const source = openAurotroneStateDatabase({ env: state.env });
+        const source = openMaxStateDatabase({ env: state.env });
         source.db.exec(
           "CREATE TABLE migration_quiesced_witness(value TEXT); INSERT INTO migration_quiesced_witness VALUES ('committed before suspension');",
         );
-        await closeAurotroneStateDatabaseAsync();
-        const sourcePath = state.statePath("state/aurotrone.sqlite");
+        await closeMaxStateDatabaseAsync();
+        const sourcePath = state.statePath("state/max.sqlite");
         const script = `const {DatabaseSync}=require('node:sqlite');
         const db=new DatabaseSync(process.argv[1]);
         db.exec('PRAGMA journal_mode=${mode}; PRAGMA wal_autocheckpoint=0;');

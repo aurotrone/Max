@@ -3,15 +3,15 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import * as codexRuntimePlugin from "../commands/runtime-plugin-install.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as records from "../plugins/installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import * as update from "../plugins/update.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import * as worker from "../state/aurotrone-state-lease-worker-operation.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as worker from "../state/max-state-lease-worker-operation.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareAutomaticSetupCodex, stageCodexCandidate } from "./setup-inference-codex.js";
 import {
   SetupInferenceCancelledError,
@@ -23,13 +23,13 @@ import { pluginRecord } from "./verified-inference.test-support.js";
 afterEach(() => vi.restoreAllMocks());
 
 const isolatedPlugins = {
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
 };
 
 function stageContext(
   state: { workspaceDir: string; agentDir: () => string },
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: StageContext["snapshot"],
   isCancelled?: () => boolean,
 ): StageContext {
@@ -52,11 +52,11 @@ function stageContext(
 }
 
 it("binds automatic Codex path trust to the selected bundle", () =>
-  withAurotroneTestState(
+  withMaxTestState(
     { label: "codex-bundled-path-trust", env: isolatedPlugins },
     async (state) => {
       const rootDir = state.statePath("bundled", "codex");
-      const cfg: AurotroneConfig = {};
+      const cfg: MaxConfig = {};
       await state.writeConfig(cfg);
       const snapshot = await readConfigFileSnapshot();
       const metadata = createEmptyPluginMetadataSnapshot(state.workspaceDir);
@@ -110,37 +110,37 @@ it.each([
 ])(
   "fences Codex repair publication (candidate=$candidate, revoked=$revoke)",
   ({ candidate, revoke }) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         label: "codex-repair-authority",
         env: {
           ...isolatedPlugins,
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.10.2",
+          MAX_COMPATIBILITY_HOST_VERSION: "2026.10.2",
         },
       },
       async (state) => {
-        const packageDir = "npm/node_modules/@aurotrone/codex";
+        const packageDir = "npm/node_modules/@max/codex";
         const installPath = state.statePath(packageDir);
         await state.writeJson(`${packageDir}/package.json`, {
-          name: "@aurotrone/codex",
+          name: "@max/codex",
           version: "2026.10.2",
           dependencies: { "@fixture/missing-dependency": "1.0.0" },
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         });
         await state.writeText(`${packageDir}/index.js`, "export {};");
-        await state.writeJson(`${packageDir}/aurotrone.plugin.json`, {
+        await state.writeJson(`${packageDir}/max.plugin.json`, {
           id: "codex",
           configSchema: { type: "object" },
         });
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { models: { "openai/fixture": { agentRuntime: { id: "codex" } } } } },
           plugins: { entries: { codex: { enabled: true } } },
         };
         await state.writeConfig(cfg);
         const installedRecord = {
           source: "npm" as const,
-          spec: "@aurotrone/codex@2026.10.2",
-          resolvedName: "@aurotrone/codex",
+          spec: "@max/codex@2026.10.2",
+          resolvedName: "@max/codex",
           resolvedVersion: "2026.10.2",
           integrity: "sha512-before-repair",
           installPath,
@@ -169,8 +169,8 @@ it.each([
         });
         const entered = createTestCheckpoint();
         const release = createDeferred();
-        const runWorker = worker.runWithAurotroneStateLeaseWorker;
-        vi.spyOn(worker, "runWithAurotroneStateLeaseWorker").mockImplementation(async (...args) => {
+        const runWorker = worker.runWithMaxStateLeaseWorker;
+        vi.spyOn(worker, "runWithMaxStateLeaseWorker").mockImplementation(async (...args) => {
           if (repaired) {
             repaired = false;
             entered.resolve();

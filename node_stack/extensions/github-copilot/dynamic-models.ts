@@ -1,16 +1,16 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   ProviderCatalogContext,
   ProviderCatalogResult,
   ProviderPrepareDynamicModelContext,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   LiveModelCatalogHttpError,
   runLiveProviderCatalog,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { getCachedLiveCatalogValue } from "aurotrone/plugin-sdk/provider-catalog-shared";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { getCachedLiveCatalogValue } from "max/plugin-sdk/provider-catalog-shared";
 import { resolveFirstGithubToken } from "./auth.js";
 import { resolveGithubCopilotDomain } from "./domain.js";
 import {
@@ -24,7 +24,7 @@ import { buildCopilotRuntimeHeaders } from "./runtime-identity.js";
 
 type GithubCopilotCatalogContext = {
   agentDir?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   profileId?: string;
   authProfileMode?: ProviderPrepareDynamicModelContext["authProfileMode"];

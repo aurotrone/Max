@@ -1,9 +1,9 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
 import type {
   ControlUiLinkReaderDocument,
   ControlUiLinkReaderDetailParams,
-} from "aurotrone/plugin-sdk/control-ui-link-reader";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/control-ui-link-reader";
+import { truncateUtf16Safe } from "max/plugin-sdk/string-coerce-runtime";
 import { fetchPullChecks } from "./detail-checks.js";
 import {
   ControlUiGitHubError,

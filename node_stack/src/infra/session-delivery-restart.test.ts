@@ -1,18 +1,18 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { makeConfiguredModel } from "../agents/test-helpers/provider-model-fixture.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { deliverQueuedSessionDelivery } from "../gateway/server-restart-sentinel.js";
 import { loadPendingSessionDelivery } from "../infra/session-delivery-queue-storage.js";
 import { enqueueUnclaimedSessionDeliveryFixture as enqueueSessionDelivery } from "../infra/session-delivery-queue.test-helpers.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 // mock-isolation: Only inference is synthetic; recovery, admission, and the model budget stay real.
 vi.mock("../agents/embedded-agent-runner/run.js", () => ({ runEmbeddedAgent: vi.fn() }));
@@ -30,17 +30,17 @@ afterEach(() => {
 });
 
 it("keeps legacy queued inference inert without changing its persisted payload", async () => {
-  await withAurotroneTestState(
-    { label: "restart-continuation-budget", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "restart-continuation-budget", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
             workspace: state.workspaceDir,
             skipBootstrap: true,
             model: { primary: "openai/gpt-5.4" },
-            models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } },
+            models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } },
           },
         },
         models: {
@@ -64,7 +64,7 @@ it("keeps legacy queued inference inert without changing its persisted payload",
       };
       setRuntimeConfigSnapshot(cfg);
       await state.writeConfig(cfg);
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
       const sessionKey = "agent:main:main";
       await replaceSessionEntry(
         { agentId: "main", sessionKey },
@@ -86,7 +86,7 @@ it("keeps legacy queued inference inert without changing its persisted payload",
           meta: { durationMs: 1 },
         };
       });
-      const queueContext = captureAurotroneStateWorkerContext();
+      const queueContext = captureMaxStateWorkerContext();
       for (const kind of ["systemEvent", "agentTurn"] as const) {
         model.mockClear();
         const message = `Continue interrupted ${kind} work.`;

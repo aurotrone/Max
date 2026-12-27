@@ -2,7 +2,7 @@ import type { SessionProviderReview } from "../config/sessions/provider-review.t
 import { getAgentRunContext, getAgentRunLifecycleGeneration } from "../infra/agent-run-registry.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { snapshotSessionProviderReview, type ProviderReviewTarget } from "./provider-review.js";
 
 export type ProviderReviewTerminalFact = Readonly<{
@@ -16,7 +16,7 @@ export type ProviderReviewTerminalFact = Readonly<{
 }>;
 
 const issuedFacts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.providerReviewTerminalFacts"),
+  Symbol.for("max.providerReviewTerminalFacts"),
   () => new WeakSet<ProviderReviewTerminalFact>(),
 );
 
@@ -43,7 +43,7 @@ export function captureAgentRunProviderReview(params: {
   }
   const target = Object.freeze({
     ...params.target,
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: params.target.agentId }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: params.target.agentId }),
   });
   const review = snapshotSessionProviderReview(params.review);
   const assertSourceCurrent = context.assertSourceCurrent;
@@ -60,7 +60,7 @@ export function captureAgentRunProviderReview(params: {
         getAgentRunLifecycleGeneration() !== lifecycleGeneration ||
         getAgentRunContext(params.runId) !== context ||
         context.providerReviewTerminal !== fact ||
-        resolveIncognitoAurotroneAgentSqlitePath({ agentId: target.agentId }) !== target.storePath ||
+        resolveIncognitoMaxAgentSqlitePath({ agentId: target.agentId }) !== target.storePath ||
         context.sessionKey !== target.sessionKey ||
         context.sessionId !== target.sessionId
       ) {

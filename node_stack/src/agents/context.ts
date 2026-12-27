@@ -1,8 +1,8 @@
 import { setImmediate as yieldToGateway } from "node:timers/promises";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   type ContextWindowCacheState,
   providerContextTokenCacheKey,
@@ -153,7 +153,7 @@ async function projectModels(
 
 const loadPreparedModelCatalogRuntime = () => import("./prepared-model-catalog.js");
 
-function primeConfiguredContextWindowsFromConfig(cfg: AurotroneConfig): AurotroneConfig {
+function primeConfiguredContextWindowsFromConfig(cfg: MaxConfig): MaxConfig {
   const caches = getContextWindowCaches();
   for (const model of configuredModels(cfg.models)) {
     applyConfiguredContextWindow({
@@ -166,7 +166,7 @@ function primeConfiguredContextWindowsFromConfig(cfg: AurotroneConfig): Aurotron
   return cfg;
 }
 
-function primeConfiguredContextWindows(): AurotroneConfig | undefined {
+function primeConfiguredContextWindows(): MaxConfig | undefined {
   if (CONTEXT_WINDOW_RUNTIME_STATE.configuredConfig) {
     return CONTEXT_WINDOW_RUNTIME_STATE.configuredConfig;
   }
@@ -206,7 +206,7 @@ export function ensureContextWindowCacheLoaded(): Promise<void> {
 }
 
 export async function prewarmContextWindowCacheAfterReady(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   isCancelled?: () => boolean;
 }): Promise<void> {
   beginContextWindowCacheRefresh();
@@ -260,7 +260,7 @@ export async function prewarmContextWindowCacheAfterReady(params: {
   await loadPromise;
 }
 
-export function resetContextWindowCache(cfg: AurotroneConfig): void {
+export function resetContextWindowCache(cfg: MaxConfig): void {
   beginContextWindowCacheRefresh();
   const caches = getContextWindowCaches();
   caches.configuredTokenCache.clear();
@@ -268,7 +268,7 @@ export function resetContextWindowCache(cfg: AurotroneConfig): void {
   primeConfiguredContextWindowsFromConfig(cfg);
 }
 
-export async function refreshContextWindowCache(cfg: AurotroneConfig): Promise<void> {
+export async function refreshContextWindowCache(cfg: MaxConfig): Promise<void> {
   resetContextWindowCache(cfg);
   await ensureContextWindowCacheLoaded();
 }

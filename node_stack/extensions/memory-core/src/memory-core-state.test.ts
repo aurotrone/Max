@@ -1,13 +1,13 @@
 import path from "node:path";
 import { setImmediate } from "node:timers";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
-  openAurotroneStateDatabase,
+  openMaxStateDatabase,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, test } from "vitest";
 import {
   configureMemoryCoreState,
@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     configureMemoryCoreState(() => {
       throw new Error("memory workspace test store is closed");
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -30,7 +30,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 function createFixture(onMutation?: (operation: "register" | "delete") => void, rangeReads = true) {
   const root = tempDirs.make("memory-workspace-state-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   configureMemoryCoreState(<T>(options: OpenKeyedStoreOptions) => {
     const store = createPluginStateKeyedStoreForTests<T>("memory-core", { ...options, env });
     return {
@@ -55,7 +55,7 @@ function createFixture(onMutation?: (operation: "register" | "delete") => void, 
     scope,
     foreignWorkspace: { ...scope, workspaceDir: path.join(root, "foreign-workspace") },
     foreignNamespace: { ...scope, namespace: "workspace-other" },
-    database: openAurotroneStateDatabase({ env }),
+    database: openMaxStateDatabase({ env }),
   };
 }
 
@@ -79,8 +79,8 @@ test("workspace enumeration isolates corrupt neighbors while preserving order an
   await writeValues(scope, { a: "a", b: "b", c: "c", expired: "expired" });
   await writeValue(foreignWorkspace, "foreign", "foreign");
   await writeValue(foreignNamespace, "other", "other");
-  await closeAurotroneStateDatabaseAsync();
-  let database = openAurotroneStateDatabase({ env });
+  await closeMaxStateDatabaseAsync();
+  let database = openMaxStateDatabase({ env });
   const prefix = `${memoryCoreWorkspaceStateKey(scope.workspaceDir)}:`;
   const foreignPrefix = `${memoryCoreWorkspaceStateKey(foreignWorkspace.workspaceDir)}:`;
   database.db
@@ -120,8 +120,8 @@ test("workspace enumeration isolates corrupt neighbors while preserving order an
   ).toEqual({ value_json: "{" });
 
   await writeValue(scope, "corrupt", "selected");
-  await closeAurotroneStateDatabaseAsync();
-  database = openAurotroneStateDatabase({ env });
+  await closeMaxStateDatabaseAsync();
+  database = openMaxStateDatabase({ env });
   corrupt(prefix);
   for (const operation of [
     () => readMemoryCoreWorkspaceEntries(scope),

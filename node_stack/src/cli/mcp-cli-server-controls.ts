@@ -1,11 +1,11 @@
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringifiedOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeCsvOrLooseStringList } from "@max/normalization-core/string-normalization";
 
 export type McpServerControlOptions = {
   auth?: string;

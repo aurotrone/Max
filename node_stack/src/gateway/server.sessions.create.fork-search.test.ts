@@ -303,7 +303,7 @@ test.each([false, true])("does not revive reset context in forks (active=%s)", a
   expect(history.payload?.messages).toEqual([
     expect.objectContaining({
       role: "system",
-      __aurotrone: expect.objectContaining({ kind: "reset" }),
+      __max: expect.objectContaining({ kind: "reset" }),
     }),
   ]);
 

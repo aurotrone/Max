@@ -20,10 +20,10 @@ import {
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionLifecycleArtifactsCore } from "./session-accessor.sqlite-artifact-cleanup.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
@@ -67,7 +67,7 @@ export async function withNativeBindingFixture<T>(
   run: (fixture: Awaited<ReturnType<typeof createNativeBindingFixture>>) => Promise<T>,
   mode: "worker" | "legacy" = "worker",
 ): Promise<T> {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { scenario: "minimal", label: "native-binding-settlement" },
     async (state) => {
       const fixture = await createNativeBindingFixture(kind, mode, state.env);
@@ -87,8 +87,8 @@ export async function createNativeBindingFixture(
   env: NodeJS.ProcessEnv,
   sessionId = "native-binding-session",
 ) {
-  const database = admitted(() => openAurotroneAgentDatabase({ agentId: "main", env }));
-  const shared = admitted(() => openAurotroneStateDatabase({ env }));
+  const database = admitted(() => openMaxAgentDatabase({ agentId: "main", env }));
+  const shared = admitted(() => openMaxStateDatabase({ env }));
   const scope = {
     agentId: "main",
     sessionId,

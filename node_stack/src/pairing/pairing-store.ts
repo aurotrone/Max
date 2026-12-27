@@ -1,11 +1,11 @@
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeNullableString,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { getPairingAdapter } from "../channels/plugins/pairing.js";
 import type { ChannelPairingAdapter } from "../channels/plugins/pairing.types.js";
 import { resolveChannelPluginRegistration } from "../channels/plugins/registry.js";
@@ -15,9 +15,9 @@ import { isPluginReloadingError } from "../plugins/plugin-replacement-retry.js";
 import { runOutsidePluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { resolveAllowFromAccountId, safeChannelKey } from "./pairing-store-keys.js";
 import { readChannelAllowEntries } from "./pairing-store-sqlite.js";
 import type {
@@ -65,7 +65,7 @@ async function mutatePairing(params: PairingOptions, mutation: PairingMutation) 
   const pairingAdapter = params.pairingAdapter;
   const channel = safeChannelKey(channelId);
   const assertCurrent = params.assertCurrent;
-  const context = captureAurotroneStateWorkerContext({ env: params.env ?? process.env });
+  const context = captureMaxStateWorkerContext({ env: params.env ?? process.env });
   for (let attempt = 0; ; attempt++) {
     let preparationFailure: unknown;
     try {
@@ -101,7 +101,7 @@ async function mutatePairing(params: PairingOptions, mutation: PairingMutation) 
           throw error;
         }
       }
-      return await runAurotroneStateWorkerOperation(
+      return await runMaxStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({
@@ -200,7 +200,7 @@ export function readChannelAllowFromStoreSync(
   });
   const resolvedAccountId = resolveAllowFromAccountId(accountId);
   return (
-    readChannelAllowEntries(openAurotroneStateDatabase({ env }).db, channel)[resolvedAccountId] ?? []
+    readChannelAllowEntries(openMaxStateDatabase({ env }).db, channel)[resolvedAccountId] ?? []
   ).slice();
 }
 

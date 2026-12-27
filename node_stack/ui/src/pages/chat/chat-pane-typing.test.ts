@@ -201,14 +201,14 @@ describe("chat pane typing presence", () => {
       pane.clearTypingActorForSessionMessage({ sessionKey, agentId: "work", message });
     const sender = { senderId: aliceId };
     clear({ role: "user", senderLabel: `Alice (${aliceId})` });
-    clear({ role: "assistant", __aurotrone: sender });
-    clear({ role: "user", __aurotrone: sender }, "agent:work:other");
+    clear({ role: "assistant", __max: sender });
+    clear({ role: "user", __max: sender }, "agent:work:other");
     expect([...pane.typingActors.keys()]).toEqual([aliceId, "bob"]);
 
-    clear({ role: "user", __aurotrone: sender });
+    clear({ role: "user", __max: sender });
     clear({
       role: "user",
-      __aurotrone: {
+      __max: {
         ...sender,
         senderIdentity: {
           type: "observation",
@@ -222,7 +222,7 @@ describe("chat pane typing presence", () => {
     expect([...pane.typingActors.keys()]).toEqual([aliceId, "bob"]);
     clear({
       role: "user",
-      __aurotrone: { ...sender, senderIdentity: { type: "profile", id: aliceId } },
+      __max: { ...sender, senderIdentity: { type: "profile", id: aliceId } },
     });
     expect([...pane.typingActors.keys()]).toEqual(["bob"]);
 
@@ -310,7 +310,7 @@ describe("chat pane typing presence", () => {
     pane.clearTypingActorForSessionMessage({
       sessionKey: state.sessionKey,
       agentId: "work",
-      message: { role: "user", __aurotrone: { senderIdentity: { type: "profile", id: "bob" } } },
+      message: { role: "user", __max: { senderIdentity: { type: "profile", id: "bob" } } },
     });
     expect(pane.typingActors.size).toBe(0);
     expect(vi.getTimerCount()).toBe(0);

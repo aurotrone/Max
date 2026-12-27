@@ -9,7 +9,7 @@ import {
 } from "../agents/workspace-access.js";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { createReplyMediaPathNormalizer } from "../auto-reply/reply/reply-media-paths.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { GroupToolPolicyBySenderConfig } from "../config/types.tools.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { buildOutboundMediaLoadOptions } from "./load-options.js";
@@ -37,7 +37,7 @@ async function workspaceFixture() {
   const file = path.join(output, "report.txt");
   await fs.mkdir(output, { recursive: true });
   await fs.writeFile(file, "stale Gateway copy");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "gateway-state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "gateway-state"));
   const cfg = { agents: { entries: { writer: { workspace } } } };
   const reader = vi.fn<NonNullable<AgentWorkspaceAccess["outboundMedia"]>["readFile"]>(
     async (_file, maxBytes) => {
@@ -119,7 +119,7 @@ describe("registered workspace outbound media", () => {
       allowed: true,
     },
   ])("applies $name before staging reply workspace bytes", async ({ global, policy, allowed }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: global ? policy : undefined,
       agents: {
         entries: { writer: { workspace: f.workspace, tools: global ? undefined : policy } },

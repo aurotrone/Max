@@ -97,7 +97,7 @@ export function registerEmbeddedBackendShutdownTests({
 
   it.each([false, true])("joins maintenance during stop (grace expired: %s)", async (expired) => {
     await withEnvAsync(
-      expired ? { AUROTRONE_TUI_LOCAL_RUN_SHUTDOWN_GRACE_MS: "5" } : {},
+      expired ? { MAX_TUI_LOCAL_RUN_SHUTDOWN_GRACE_MS: "5" } : {},
       async () => {
         const { pending, abortListener, backend } = await startMaintenance(!expired);
         const stopped = vi.fn();

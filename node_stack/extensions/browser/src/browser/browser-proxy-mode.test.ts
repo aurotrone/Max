@@ -29,7 +29,7 @@ describe("browser proxy mode", () => {
     expect(
       resolveBrowserNavigationProxyMode({
         resolved,
-        profile: { driver: "aurotrone", cdpIsLoopback: true, attachOnly: false },
+        profile: { driver: "max", cdpIsLoopback: true, attachOnly: false },
       }),
     ).toBe("explicit-browser-proxy");
     expect(
@@ -41,13 +41,13 @@ describe("browser proxy mode", () => {
     expect(
       resolveBrowserNavigationProxyMode({
         resolved,
-        profile: { driver: "aurotrone", cdpIsLoopback: false, attachOnly: true },
+        profile: { driver: "max", cdpIsLoopback: false, attachOnly: true },
       }),
     ).toBe("direct");
     expect(
       resolveBrowserNavigationProxyMode({
         resolved,
-        profile: { driver: "aurotrone", cdpIsLoopback: true, attachOnly: true },
+        profile: { driver: "max", cdpIsLoopback: true, attachOnly: true },
       }),
     ).toBe("direct");
   });

@@ -1,24 +1,24 @@
 import type { APIEmbed, APIMessageTopLevelComponent } from "discord-api-types/v10";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { renderPresentationForDelivery } from "aurotrone/plugin-sdk/interactive-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { renderPresentationForDelivery } from "max/plugin-sdk/interactive-runtime";
 import {
   buildOutboundMediaLoadOptions,
   type OutboundMediaAccess,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
-import { resolveChunkMode, resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
+import { resolveChunkMode, resolveTextChunkLimit } from "max/plugin-sdk/reply-chunking";
+import type { ReplyPayload } from "max/plugin-sdk/reply-dispatch-runtime";
 import {
   appendReplyMediaFailures,
   hasOutboundReplyContent,
   type ReplyMediaFailure,
   resolveSendableOutboundReplyParts,
   resolveTextChunksWithFallback,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { chunkItems } from "aurotrone/plugin-sdk/text-chunking";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/reply-payload";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { chunkItems } from "max/plugin-sdk/text-chunking";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { resolveDiscordMaxLinesPerMessage } from "../accounts.js";
 import { chunkDiscordTextWithMode } from "../chunk.js";
 import { registerDiscordComponentEntries } from "../components-registry.js";

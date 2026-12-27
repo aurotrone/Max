@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
 import {
@@ -13,16 +13,16 @@ import {
 } from "../infra/state-migrations.workspace-setup.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import {
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../state/aurotrone-agent-db-lease.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION as SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION as SCHEMA_VERSION,
+} from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 import * as support from "./doctor-health.test-support.js";
@@ -30,7 +30,7 @@ import * as support from "./doctor-health.test-support.js";
 const { mocks, registerDoctorConfigReceiptTests } = support;
 const repairOptions = { repair: true, nonInteractive: true };
 const leaseRefusal =
-  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Aurotrone processes or reboot, then rerun aurotrone doctor --fix.";
+  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Max processes or reboot, then rerun max doctor --fix.";
 
 function expectNotCalled(...spies: { mock: { calls: unknown[][] } }[]) {
   spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
@@ -51,28 +51,28 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
     support.stubDoctorEnv(
       split
         ? {
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
           }
         : buildUpdateDoctorEnv({ allowGatewayServiceRepair: true, allowGatewayActivation: false }),
     );
     mocks.servicePlatform = windows ? "win32" : undefined;
     await support.withDoctorState(async (state) => {
       const resultPath = state.path("doctor-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", split ? undefined : resultPath);
-      const cfg: AurotroneConfig = split
+      vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", split ? undefined : resultPath);
+      const cfg: MaxConfig = split
         ? {}
         : {
             agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
           };
       await state.writeConfig(cfg);
       fs.mkdirSync(state.workspaceDir, { recursive: true });
-      const sourcePath = path.join(state.workspaceDir, "aurotrone-workspace-state.json");
+      const sourcePath = path.join(state.workspaceDir, "max-workspace-state.json");
       const completedAt = "2026-07-15T00:00:00.000Z";
       fs.writeFileSync(sourcePath, JSON.stringify({ version: 1, setupCompletedAt: completedAt }));
       const persistedPaths = [sourcePath, state.configPath];
       const before = persistedPaths.map((file) => fs.readFileSync(file));
-      const databasePath = resolveAurotroneStateSqlitePath(state.env);
+      const databasePath = resolveMaxStateSqlitePath(state.env);
       const ownerPath = resolveGatewayStateOwnerPath(databasePath);
       const serviceRoot = state.path("service-install");
       const activeRoot = split ? state.path("cli-install") : process.cwd();
@@ -80,7 +80,7 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
         fs.mkdirSync(root);
         fs.writeFileSync(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", ...(split ? { version: "2026.9.6" } : {}) }),
+          JSON.stringify({ name: "max", ...(split ? { version: "2026.9.6" } : {}) }),
         );
       }
       let running = split;
@@ -90,12 +90,12 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
           ...(windows ? { sourcePath: state.path("foreign-state", "gateway.cmd") } : {}),
           programArguments: [
             split ? state.path("runtime", "bun") : process.execPath,
-            windows || split ? path.join(serviceRoot, "aurotrone.mjs") : "operator-wrapper",
+            windows || split ? path.join(serviceRoot, "max.mjs") : "operator-wrapper",
             "gateway",
           ],
           environment: {
-            AUROTRONE_STATE_DIR: windows ? state.path("foreign-state") : state.stateDir,
-            AUROTRONE_CONFIG_PATH: windows ? state.path("foreign.json") : state.configPath,
+            MAX_STATE_DIR: windows ? state.path("foreign-state") : state.stateDir,
+            MAX_CONFIG_PATH: windows ? state.path("foreign.json") : state.configPath,
           },
         }),
         readRuntime: async () => ({
@@ -137,7 +137,7 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
       const run = runDoctorHealthFlow(runtime, repairOptions);
       if (windows || split) {
         await expect(run).rejects.toThrow(
-          split ? "different Aurotrone installation" : "Doctor could not enter maintenance",
+          split ? "different Max installation" : "Doctor could not enter maintenance",
         );
         expect(persistedPaths.map((file) => fs.readFileSync(file))).toEqual(before);
         expect([databasePath, ownerPath].some((file) => fs.existsSync(file))).toBe(false);
@@ -181,11 +181,11 @@ it("refuses blocked required migration, then completes after the writer releases
     const { env } = state;
     const initial = openHistoricalAgentDatabase({ agentId: "main", env });
     initial.db.close();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     const before = fs.readFileSync(initial.path);
-    const leaseId = claimAurotroneAgentDatabaseLease({ agentId: "main", path: initial.path, env });
+    const leaseId = claimMaxAgentDatabaseLease({ agentId: "main", path: initial.path, env });
     const maintenanceOutcome = support.seedMaintenanceStartupFailure(() =>
-      openAurotroneStateDatabase({ env }),
+      openMaxStateDatabase({ env }),
     );
     const runtime = support.createDoctorRuntime();
     mocks.runContributions.mockImplementation(async () => {
@@ -195,7 +195,7 @@ it("refuses blocked required migration, then completes after the writer releases
       await runDoctorHealthFlow(runtime, { nonInteractive: true });
       expect(mocks.outro).toHaveBeenCalledWith("Doctor complete.");
       mocks.outro.mockClear();
-      vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", state.path("advisory.json"));
+      vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", state.path("advisory.json"));
       await runCommandWithRuntime(runtime, () => runDoctorHealthFlow(runtime, options));
       expect(runtime.exit).toHaveBeenCalledExactlyOnceWith(1);
       expect(runtime.error).toHaveBeenCalledWith(
@@ -207,18 +207,18 @@ it("refuses blocked required migration, then completes after the writer releases
       ).toEqual([{ check: "doctor", code: "agent-database-lease-active", message: leaseRefusal }]);
       expect(mocks.outro).not.toHaveBeenCalledWith("Doctor complete.");
       expect(fs.readFileSync(initial.path)).toEqual(before);
-      const { db } = openAurotroneStateDatabase({ env });
+      const { db } = openMaxStateDatabase({ env });
       expect(
         db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?").get(leaseId),
       ).toEqual({ lease_id: leaseId });
     } finally {
       vi.unstubAllEnvs();
-      releaseAurotroneAgentDatabaseLease(leaseId, { env });
+      releaseMaxAgentDatabaseLease(leaseId, { env });
     }
     runtime.exit.mockClear();
     await runDoctorHealthFlow(runtime, options);
     expect(mocks.outro).toHaveBeenCalledWith("Doctor complete.");
-    const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
+    const { db } = openMaxAgentDatabase({ agentId: "main", env });
     expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(SCHEMA_VERSION);
     const metadata = db.prepare("SELECT schema_version FROM schema_meta").get();
     expect(metadata?.schema_version).toBe(SCHEMA_VERSION);

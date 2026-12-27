@@ -2,13 +2,13 @@ import {
   normalizeAgentModelMapForConfig,
   normalizeAgentModelRefForConfig,
 } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function applyPrimaryModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   model: string,
   opts?: { preserveExistingPrimary?: boolean },
-): AurotroneConfig {
+): MaxConfig {
   const normalizedModel = normalizeAgentModelRefForConfig(model);
   const models = {
     ...normalizeAgentModelMapForConfig(cfg.agents?.defaults?.models ?? {}),

@@ -18,7 +18,7 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.RECORD, JSON.stringify({args})+'\n');
 `;
-  fs.writeFileSync(path.join(root, "aurotrone.mjs"), cli, { mode: 0o755 });
+  fs.writeFileSync(path.join(root, "max.mjs"), cli, { mode: 0o755 });
   fs.writeFileSync(path.join(root, "dist/index.js"), cli);
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   const record = path.join(root, "calls.jsonl");
@@ -50,13 +50,13 @@ fs.appendFileSync(process.env.RECORD, JSON.stringify({args})+'\n');
 
 describe.skipIf(process.platform === "win32")("Docker image activation", () => {
   it.for([
-    { args: ["aurotrone.mjs", "gateway"] },
-    { args: ["aurotrone", "gateway"], installed: true },
+    { args: ["max.mjs", "gateway"] },
+    { args: ["max", "gateway"], installed: true },
     { args: ["dist/index.js", "gateway", "--bind", "lan", "--port", "18789"] },
   ])("execs the command directly: $args", async ({ args, installed }, { command }) => {
     const f = fixture(command);
     if (installed) {
-      fs.symlinkSync("aurotrone.mjs", path.join(f.root, "aurotrone"));
+      fs.symlinkSync("max.mjs", path.join(f.root, "max"));
     }
     const result = installed
       ? await f.runCommand(args, { PATH: `${f.root}:${nodePath}` })

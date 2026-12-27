@@ -28,11 +28,11 @@ import { BoardWidgetTicketRefresh, type FrameRefresh } from "./board-widget-tick
 
 registerEnglishCatalog(registerBoardEnglish);
 
-const WIDGET_SIZE_MESSAGE_TYPE = "aurotrone:widget-size";
-const WIDGET_BOARD_HOST_MESSAGE_TYPE = "aurotrone:widget-board-host";
-const WIDGET_SCROLL_MESSAGE_TYPE = "aurotrone:widget-scroll";
-const WIDGET_COMMAND_PALETTE_MESSAGE_TYPE = "aurotrone:widget-command-palette";
-const WIDGET_SHORTCUT_HOST_MESSAGE_TYPE = "aurotrone:widget-shortcut-host";
+const WIDGET_SIZE_MESSAGE_TYPE = "max:widget-size";
+const WIDGET_BOARD_HOST_MESSAGE_TYPE = "max:widget-board-host";
+const WIDGET_SCROLL_MESSAGE_TYPE = "max:widget-scroll";
+const WIDGET_COMMAND_PALETTE_MESSAGE_TYPE = "max:widget-command-palette";
+const WIDGET_SHORTCUT_HOST_MESSAGE_TYPE = "max:widget-shortcut-host";
 const MAX_FRAME_REFRESH_ATTEMPTS = 3;
 
 function documentHidden(): boolean {
@@ -515,7 +515,7 @@ export function createBoardWidgetFrame(host: {
     verifyAuthorization(event: Event, widget: BoardWidget): void {
       const frame = event.currentTarget;
       const src = frame instanceof HTMLIFrameElement ? (frame.getAttribute("src") ?? "") : "";
-      if (!src.startsWith("/__aurotrone__/board/")) {
+      if (!src.startsWith("/__max__/board/")) {
         return;
       }
       const probeGeneration = frameProbeGeneration + 1;
@@ -609,7 +609,7 @@ export function createBoardWidgetFrame(host: {
         keyboardHostNonce
       ) {
         frame.contentWindow?.postMessage(
-          { type: "aurotrone:widget-shortcut-focus", nonce: keyboardHostNonce },
+          { type: "max:widget-shortcut-focus", nonce: keyboardHostNonce },
           sandboxOrigin,
         );
       }

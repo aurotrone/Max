@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: meta-embedded-spark-standard
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/089f6d87ec763f6b450a23f743a031d20169165f/extensions/meta/index.ts#L17-L27
+    - uri: https://github.com/max/Max/blob/089f6d87ec763f6b450a23f743a031d20169165f/extensions/meta/index.ts#L17-L27
       revision: 089f6d87ec763f6b450a23f743a031d20169165f
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [meta]
   runtimes: [embedded]

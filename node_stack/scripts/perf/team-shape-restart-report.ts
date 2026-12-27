@@ -92,12 +92,12 @@ export function summarizeRestartStress(params: {
       histories[input.sessionKey],
       input.id,
     ).entries()) {
-      const id = record(message["__aurotrone"]).id;
+      const id = record(message["__max"]).id;
       finalMessages.set(typeof id === "string" ? id : index, message);
     }
     const finals = Array.from(finalMessages, ([messageId, message]) => ({
       messageId,
-      at: record(message["__aurotrone"]).recordTimestampMs,
+      at: record(message["__max"]).recordTimestampMs,
     }));
     const terminal = matching.find(
       (event) =>
@@ -229,9 +229,9 @@ export function summarizeRestartStress(params: {
       const idleMessages = active
         ? []
         : messages(sessionKey).flatMap((message) => {
-            const at = record(message["__aurotrone"]).recordTimestampMs;
+            const at = record(message["__max"]).recordTimestampMs;
             return typeof at === "number" && exitedAt !== undefined && at > exitedAt && at < end
-              ? [{ at, role: message.role, id: record(message["__aurotrone"]).id }]
+              ? [{ at, role: message.role, id: record(message["__max"]).id }]
               : [];
           });
       const expected = rows.filter(
@@ -288,7 +288,7 @@ export function summarizeRestartStress(params: {
   const noise: unknown[] = [];
   for (const sessionKey of recoveredKeys) {
     for (const message of messages(sessionKey)) {
-      const kind = record(message["__aurotrone"]).kind;
+      const kind = record(message["__max"]).kind;
       if (
         (message.role === "system" && !["compaction", "reset"].includes(String(kind))) ||
         message.stopReason === "error" ||

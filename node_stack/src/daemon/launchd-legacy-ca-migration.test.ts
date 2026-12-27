@@ -34,7 +34,7 @@ const privatePem = `${PROXY_FIXTURE_CERTIFICATE}\n`;
 const stock = gunzipSync(
   await fs.readFile(new URL("./fixtures/legacy-ca/openbsd-1.22.2.1.pem.gz", import.meta.url)),
 );
-const programArguments = ["/usr/local/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"];
+const programArguments = ["/usr/local/bin/node", "/opt/max/Max.mjs", "gateway"];
 let legacy = Buffer.alloc(0);
 let legacyFailure: Error | undefined;
 beforeEach(() => {
@@ -90,11 +90,11 @@ afterEach(() => vi.restoreAllMocks());
 
 async function installedFixture(installedCa = legacyPath) {
   const home = dirs.make("launchd-ca-migration-");
-  const label = "ai.aurotrone.ca-migration-test";
+  const label = "ai.max.ca-migration-test";
   const env = {
     HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, "state"),
-    AUROTRONE_LAUNCHD_LABEL: label,
+    MAX_STATE_DIR: path.join(home, "state"),
+    MAX_LAUNCHD_LABEL: label,
   };
   const plistPath = resolveLaunchAgentPlistPath(env);
   await fs.mkdir(path.dirname(plistPath), { recursive: true });
@@ -138,7 +138,7 @@ it("migrates a service-owned proven addition before publishing its replacement e
   await stageLaunchAgent(fixture.args);
   const command = await fixture.read();
   const maintainedPath = path.join(
-    fixture.env.AUROTRONE_STATE_DIR,
+    fixture.env.MAX_STATE_DIR,
     "service-ca",
     `${fixture.label}-operator-ca.pem`,
   );
@@ -206,7 +206,7 @@ it.each([
   async (failure) => {
     const fixture = await installedFixture();
     const maintainedPath = path.join(
-      fixture.env.AUROTRONE_STATE_DIR,
+      fixture.env.MAX_STATE_DIR,
       "service-ca",
       `${fixture.label}-operator-ca.pem`,
     );
@@ -347,7 +347,7 @@ it("reuses a complete unreferenced bundle after interrupted service publication"
 it("requires durable publication again before referencing a complete orphan on retry", async () => {
   const fixture = await installedFixture();
   const maintainedPath = path.join(
-    fixture.env.AUROTRONE_STATE_DIR,
+    fixture.env.MAX_STATE_DIR,
     "service-ca",
     `${fixture.label}-operator-ca.pem`,
   );

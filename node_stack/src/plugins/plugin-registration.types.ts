@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type { Command } from "commander";
 import type { MessageReceipt } from "../channels/message/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ApprovalScope } from "../infra/approval-scope.js";
 import type { InternalDiagnosticEventInterest } from "../infra/diagnostic-event-listener-presence.js";
 import type {
@@ -18,7 +18,7 @@ import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type { PluginLogger } from "./logger-types.js";
 import type { PluginManifestCliCommand } from "./manifest-types.js";
 import type { PluginServiceSchedulerV1 } from "./service-scheduler.types.js";
-import type { AurotronePluginNodeWorkspace } from "./types.node-host.js";
+import type { MaxPluginNodeWorkspace } from "./types.node-host.js";
 
 export type { PluginServiceSchedulerV1 } from "./service-scheduler.types.js";
 
@@ -36,28 +36,28 @@ export type PluginInteractiveRegistration<
 
 export type PluginInteractiveHandlerRegistration = PluginInteractiveRegistration;
 
-export type AurotronePluginHttpRouteAuth = "gateway" | "plugin";
-export type AurotronePluginHttpRouteMatch = "exact" | "prefix";
-export type AurotronePluginGatewayRuntimeScopeSurface = "write-default" | "trusted-operator";
+export type MaxPluginHttpRouteAuth = "gateway" | "plugin";
+export type MaxPluginHttpRouteMatch = "exact" | "prefix";
+export type MaxPluginGatewayRuntimeScopeSurface = "write-default" | "trusted-operator";
 
-export type AurotronePluginHttpRouteHandler = (
+export type MaxPluginHttpRouteHandler = (
   req: IncomingMessage,
   res: ServerResponse,
 ) => Promise<boolean | void> | boolean | void;
 
-export type AurotronePluginHttpRouteUpgradeHandler = (
+export type MaxPluginHttpRouteUpgradeHandler = (
   req: IncomingMessage,
   socket: Duplex,
   head: Buffer,
 ) => Promise<boolean | void> | boolean | void;
 
-export type AurotronePluginHttpRouteParams = {
+export type MaxPluginHttpRouteParams = {
   path: string;
-  handler: AurotronePluginHttpRouteHandler;
-  handleUpgrade?: AurotronePluginHttpRouteUpgradeHandler;
-  auth: AurotronePluginHttpRouteAuth;
-  match?: AurotronePluginHttpRouteMatch;
-  gatewayRuntimeScopeSurface?: AurotronePluginGatewayRuntimeScopeSurface;
+  handler: MaxPluginHttpRouteHandler;
+  handleUpgrade?: MaxPluginHttpRouteUpgradeHandler;
+  auth: MaxPluginHttpRouteAuth;
+  match?: MaxPluginHttpRouteMatch;
+  gatewayRuntimeScopeSurface?: MaxPluginGatewayRuntimeScopeSurface;
   nodeCapability?: {
     surface: string;
     ttlMs?: number;
@@ -128,52 +128,52 @@ export type WidgetPresenter = {
     }
 );
 
-export type AurotronePluginCliContext = {
+export type MaxPluginCliContext = {
   program: Command;
   parentPath: readonly string[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   logger: PluginLogger;
 };
 
-export type AurotronePluginCliRegistrar = (ctx: AurotronePluginCliContext) => void | Promise<void>;
+export type MaxPluginCliRegistrar = (ctx: MaxPluginCliContext) => void | Promise<void>;
 
-type AurotronePluginCliCommandDescriptor = PluginManifestCliCommand;
+type MaxPluginCliCommandDescriptor = PluginManifestCliCommand;
 
-export type AurotronePluginCliRootCommandDescriptor = AurotronePluginCliCommandDescriptor & {
+export type MaxPluginCliRootCommandDescriptor = MaxPluginCliCommandDescriptor & {
   machineOutput?: (params: { argv: readonly string[]; stdoutIsTTY: boolean }) => boolean;
 };
 
-export type AurotronePluginCliRegistrationOptions =
+export type MaxPluginCliRegistrationOptions =
   | {
       parentPath?: readonly [];
       commands?: readonly string[];
-      descriptors?: readonly AurotronePluginCliRootCommandDescriptor[];
+      descriptors?: readonly MaxPluginCliRootCommandDescriptor[];
     }
   | {
       parentPath?: readonly string[];
       commands?: readonly string[];
-      descriptors?: readonly AurotronePluginCliCommandDescriptor[];
+      descriptors?: readonly MaxPluginCliCommandDescriptor[];
     };
 
-export type AurotronePluginNodeCliFeatureOptions = {
+export type MaxPluginNodeCliFeatureOptions = {
   commands?: string[];
-  descriptors?: AurotronePluginCliCommandDescriptor[];
+  descriptors?: MaxPluginCliCommandDescriptor[];
 };
 
-export type AurotronePluginReloadRegistration = {
+export type MaxPluginReloadRegistration = {
   restartPrefixes?: string[];
   hotPrefixes?: string[];
   noopPrefixes?: string[];
 };
 
 export type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeHostCommandIo,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeHostCommandIo,
 } from "./types.node-host.js";
 
-export type AurotronePluginNodeInvokeTransportResult =
+export type MaxPluginNodeInvokeTransportResult =
   | {
       ok: true;
       payload?: unknown;
@@ -186,9 +186,9 @@ export type AurotronePluginNodeInvokeTransportResult =
       details?: Record<string, unknown>;
     };
 
-type AurotronePluginNodeInvokeApprovalDecision = "allow-once" | "allow-always" | "deny";
+type MaxPluginNodeInvokeApprovalDecision = "allow-once" | "allow-always" | "deny";
 
-export type AurotronePluginNodeInvokePolicyContext = {
+export type MaxPluginNodeInvokePolicyContext = {
   runId?: string;
   toolCallId?: string;
   nodeId: string;
@@ -196,7 +196,7 @@ export type AurotronePluginNodeInvokePolicyContext = {
   params: unknown;
   timeoutMs?: number;
   idempotencyKey?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginConfig?: Record<string, unknown>;
   node?: {
     nodeId: string;
@@ -224,33 +224,33 @@ export type AurotronePluginNodeInvokePolicyContext = {
       toolCallId?: string;
       agentId?: string;
       sessionKey?: string;
-      allowedDecisions?: readonly AurotronePluginNodeInvokeApprovalDecision[];
+      allowedDecisions?: readonly MaxPluginNodeInvokeApprovalDecision[];
       timeoutMs?: number;
     }) => Promise<{
       id?: string;
-      decision?: AurotronePluginNodeInvokeApprovalDecision | null;
+      decision?: MaxPluginNodeInvokeApprovalDecision | null;
       reviewerId?: string;
     }>;
   };
   invokeNodeWithSessionFull?: (input: {
-    workspace: AurotronePluginNodeWorkspace;
+    workspace: MaxPluginNodeWorkspace;
     createParams: () => unknown;
-  }) => Promise<AurotronePluginNodeInvokeTransportResult | undefined>;
+  }) => Promise<MaxPluginNodeInvokeTransportResult | undefined>;
   invokeNode: (input?: {
     params?: unknown;
-    workspace?: AurotronePluginNodeWorkspace;
+    workspace?: MaxPluginNodeWorkspace;
     timeoutMs?: number;
     idempotencyKey?: string;
-  }) => Promise<AurotronePluginNodeInvokeTransportResult>;
+  }) => Promise<MaxPluginNodeInvokeTransportResult>;
 };
 
-export type AurotronePluginNodeInvokePolicyResult =
-  | Extract<AurotronePluginNodeInvokeTransportResult, { ok: true }>
-  | (Extract<AurotronePluginNodeInvokeTransportResult, { ok: false }> & {
+export type MaxPluginNodeInvokePolicyResult =
+  | Extract<MaxPluginNodeInvokeTransportResult, { ok: true }>
+  | (Extract<MaxPluginNodeInvokeTransportResult, { ok: false }> & {
       unavailable?: boolean;
     });
 
-export type AurotronePluginNodeInvokePolicy = {
+export type MaxPluginNodeInvokePolicy = {
   commands: string[];
   allowLocalMcpTool?: (ctx: {
     nodeId: string;
@@ -266,26 +266,26 @@ export type AurotronePluginNodeInvokePolicy = {
   };
   foregroundRestrictedOnIos?: boolean;
   classifyRisk?: (
-    ctx: Pick<AurotronePluginNodeInvokePolicyContext, "command" | "params">,
-  ) => NonNullable<AurotronePluginNodeInvokePolicyContext["risk"]>;
+    ctx: Pick<MaxPluginNodeInvokePolicyContext, "command" | "params">,
+  ) => NonNullable<MaxPluginNodeInvokePolicyContext["risk"]>;
   handle: (
-    ctx: AurotronePluginNodeInvokePolicyContext,
-  ) => Promise<AurotronePluginNodeInvokePolicyResult> | AurotronePluginNodeInvokePolicyResult;
+    ctx: MaxPluginNodeInvokePolicyContext,
+  ) => Promise<MaxPluginNodeInvokePolicyResult> | MaxPluginNodeInvokePolicyResult;
 };
 
-export type AurotronePluginSecurityAuditContext = {
-  config: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+export type MaxPluginSecurityAuditContext = {
+  config: MaxConfig;
+  sourceConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
 };
 
-export type AurotronePluginSecurityAuditCollector = (
-  ctx: AurotronePluginSecurityAuditContext,
+export type MaxPluginSecurityAuditCollector = (
+  ctx: MaxPluginSecurityAuditContext,
 ) => SecurityAuditFinding[] | Promise<SecurityAuditFinding[]>;
 
-export type AurotroneGatewayDiscoveryAdvertiseContext = {
+export type MaxGatewayDiscoveryAdvertiseContext = {
   machineDisplayName: string;
   gatewayPort: number;
   gatewayTlsEnabled: boolean;
@@ -297,24 +297,24 @@ export type AurotroneGatewayDiscoveryAdvertiseContext = {
   minimal: boolean;
 };
 
-export type AurotroneGatewayDiscoveryService = {
+export type MaxGatewayDiscoveryService = {
   id: string;
   advertise: (
-    ctx: AurotroneGatewayDiscoveryAdvertiseContext,
+    ctx: MaxGatewayDiscoveryAdvertiseContext,
   ) => void | Promise<void | { stop?: () => void | Promise<void> }>;
 };
 
-export type AurotronePluginServiceHealth = {
+export type MaxPluginServiceHealth = {
   reportFailure: (error: unknown) => void;
   clearFailure: () => void;
 };
 
-export type AurotronePluginServiceContext = {
-  config: AurotroneConfig;
+export type MaxPluginServiceContext = {
+  config: MaxConfig;
   workspaceDir?: string;
   stateDir: string;
   logger: PluginLogger;
-  serviceHealth?: AurotronePluginServiceHealth;
+  serviceHealth?: MaxPluginServiceHealth;
   catalogExports?: import("./service-catalog-exports.js").PluginServiceCatalogExports;
   scheduler?: PluginServiceSchedulerV1;
   controlUiIngress?: import("./gateway-ingress.types.js").GatewayControlUiIngressFactoryV2;
@@ -366,7 +366,7 @@ export type AurotronePluginServiceContext = {
       "scopes"
     > & { assertCurrent?: () => void },
   ) => ReturnType<import("./runtime/types.js").PluginRuntime["nodes"]["openDuplex"]>;
-  gatewayEvents?: import("./gateway-events.js").AurotronePluginGatewayEvents;
+  gatewayEvents?: import("./gateway-events.js").MaxPluginGatewayEvents;
   startupTrace?: {
     detail?: (name: string, metrics: ReadonlyArray<readonly [string, number | string]>) => void;
     measure: <T>(name: string, run: () => T | Promise<T>) => Promise<T>;
@@ -411,30 +411,30 @@ export type AurotronePluginServiceContext = {
   };
 };
 
-export type AurotronePluginService = {
+export type MaxPluginService = {
   apiVersion?: 1;
   id: string;
   validateCronEventOptions?: (options: Readonly<Record<string, unknown>>) => undefined;
   catalogExports?: { allowlistPath: readonly string[] };
   reload?: { configPrefixes: readonly string[] };
-  start: (ctx: AurotronePluginServiceContext) => void | Promise<void>;
-  stop?: (ctx: AurotronePluginServiceContext) => void | Promise<void>;
+  start: (ctx: MaxPluginServiceContext) => void | Promise<void>;
+  stop?: (ctx: MaxPluginServiceContext) => void | Promise<void>;
 };
 
-export type AurotronePluginServiceContextV2 = AurotronePluginServiceContext & {
+export type MaxPluginServiceContextV2 = MaxPluginServiceContext & {
   scheduler: PluginServiceSchedulerV1;
 };
 
-export type AurotronePluginServiceV2 = Omit<
-  AurotronePluginService,
+export type MaxPluginServiceV2 = Omit<
+  MaxPluginService,
   "apiVersion" | "start" | "stop"
 > & {
   apiVersion: 2;
-  start: (ctx: AurotronePluginServiceContextV2) => void | Promise<void>;
-  stop?: (ctx: AurotronePluginServiceContextV2) => void | Promise<void>;
+  start: (ctx: MaxPluginServiceContextV2) => void | Promise<void>;
+  stop?: (ctx: MaxPluginServiceContextV2) => void | Promise<void>;
 };
 
-export type AurotronePluginChannelRegistration<
+export type MaxPluginChannelRegistration<
   Plugin extends import("../channels/plugins/types.plugin.js").AnyChannelPlugin =
     import("../channels/plugins/types.plugin.js").ChannelPlugin,
 > = {
@@ -455,15 +455,15 @@ export type {
   PluginServiceSessionWorkContextV1,
 } from "./service-session-work.types.js";
 
-export type AurotronePluginServiceContextV3 = AurotronePluginServiceContextV2 & {
+export type MaxPluginServiceContextV3 = MaxPluginServiceContextV2 & {
   sessionWork: import("./service-session-work.types.js").PluginServiceSessionWorkV1;
 };
 
-export type AurotronePluginServiceV3 = Omit<
-  AurotronePluginService,
+export type MaxPluginServiceV3 = Omit<
+  MaxPluginService,
   "apiVersion" | "start" | "stop"
 > & {
   apiVersion: 3;
-  start: (ctx: AurotronePluginServiceContextV3) => void | Promise<void>;
-  stop?: (ctx: AurotronePluginServiceContextV3) => void | Promise<void>;
+  start: (ctx: MaxPluginServiceContextV3) => void | Promise<void>;
+  stop?: (ctx: MaxPluginServiceContextV3) => void | Promise<void>;
 };

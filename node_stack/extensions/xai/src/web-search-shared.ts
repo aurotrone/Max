@@ -1,4 +1,4 @@
-import { requireResponsesSearchTextCitationsAndInline } from "aurotrone/plugin-sdk/provider-web-search";
+import { requireResponsesSearchTextCitationsAndInline } from "max/plugin-sdk/provider-web-search";
 import {
   requestXaiResponsesTool,
   resolveXaiToolDefaultReasoningEffort,

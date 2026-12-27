@@ -1,19 +1,19 @@
 ---
-summary: "Model providers (LLMs) supported by Aurotrone"
+summary: "Model providers (LLMs) supported by Max"
 read_when:
   - You want to choose a model provider
   - You need a quick overview of supported LLM backends
 title: "Provider directory"
 ---
 
-Aurotrone can use many LLM providers. Pick a provider, authenticate, then set the
+Max can use many LLM providers. Pick a provider, authenticate, then set the
 default model as `provider/model`.
 
 Looking for chat channel docs (WhatsApp/Telegram/Discord/Slack/Mattermost (plugin)/etc.)? See [Channels](/channels).
 
 ## Quick start
 
-1. Authenticate with the provider (usually via `aurotrone onboard`).
+1. Authenticate with the provider (usually via `max onboard`).
 2. Set the default model:
 
 ```json5

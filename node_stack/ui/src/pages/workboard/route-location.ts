@@ -1,5 +1,5 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
-import { isValidWorkboardBoardId } from "@aurotrone/workboard-contract";
+import type { RouteLocation } from "@max/uirouter";
+import { isValidWorkboardBoardId } from "@max/workboard-contract";
 import {
   INTERNAL_WORKBOARD_PATH_PARAM,
   pathForRoute,

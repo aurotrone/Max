@@ -1,4 +1,4 @@
-import { onAgentEvent as subscribeAgentEvents } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { onAgentEvent as subscribeAgentEvents } from "max/plugin-sdk/agent-harness-runtime";
 import { finalMessage as finalItem } from "./event-projector.compact.test-support.js";
 import * as fixture from "./event-projector.compact.test-support.js";
 import {
@@ -189,12 +189,12 @@ describe("CodexAppServerEventProjector text and guardian projection", () => {
       expect(commentary).toMatchObject({
         role: "assistant",
         content: fixture.text(commentaryText),
-        aurotroneStreamFallback: {
+        maxStreamFallback: {
           replacementText: commentaryText,
           source: "segment",
           itemId: "msg-commentary",
         },
-        __aurotrone: { mirrorIdentity: `${TURN_ID}:commentary:msg-commentary` },
+        __max: { mirrorIdentity: `${TURN_ID}:commentary:msg-commentary` },
       });
       expect(requireRecord(commentary, "commentary message").phase).toBeUndefined();
     },
@@ -215,7 +215,7 @@ describe("CodexAppServerEventProjector text and guardian projection", () => {
     expect(
       result.messagesSnapshot.some(
         (message) =>
-          (message as { aurotroneStreamFallback?: { itemId?: unknown } }).aurotroneStreamFallback
+          (message as { maxStreamFallback?: { itemId?: unknown } }).maxStreamFallback
             ?.itemId === "msg-commentary",
       ),
     ).toBe(false);
@@ -904,11 +904,11 @@ describe("CodexAppServerEventProjector text and guardian projection", () => {
         content: [
           { type: "thinking", thinking: "First summary\n\nSecond summary\n\nCompleted reasoning" },
         ],
-        __aurotrone: { mirrorIdentity: "turn-1:reasoning:reason-1" },
+        __max: { mirrorIdentity: "turn-1:reasoning:reason-1" },
       },
       {
         content: [{ type: "thinking", thinking: "Next item" }],
-        __aurotrone: { mirrorIdentity: "turn-1:reasoning:reason-2" },
+        __max: { mirrorIdentity: "turn-1:reasoning:reason-2" },
       },
     ]);
   });

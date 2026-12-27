@@ -1,4 +1,4 @@
-import { markdownToIRWithMeta } from "aurotrone/plugin-sdk/text-chunking";
+import { markdownToIRWithMeta } from "max/plugin-sdk/text-chunking";
 import { describe, expect, it } from "vitest";
 import { markdownToTelegramHtml } from "./format.js";
 import {
@@ -197,7 +197,7 @@ describe("markdownToTelegramRichBlocks", () => {
 
   it("keeps unsupported local links as visible text and wraps file refs as code", () => {
     const { blocks } = markdownToTelegramRichBlocks(
-      "[scripts/yougile.py](/home/user/scripts/yougile.py#L41) and [config](./aurotrone.json)",
+      "[scripts/yougile.py](/home/user/scripts/yougile.py#L41) and [config](./max.json)",
     );
     const plain = inputRichBlocksToPlainText(blocks);
     expect(plain).toContain("scripts/yougile.py");

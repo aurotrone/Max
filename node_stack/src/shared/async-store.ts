@@ -17,7 +17,7 @@ export function runWithAsyncStore<T, R>(
   if (storage.getStore() === value) {
     return run();
   }
-  return new AsyncResource("AurotroneAsyncStore").runInAsyncScope(
+  return new AsyncResource("MaxAsyncStore").runInAsyncScope(
     enterAsyncStore<T, R>,
     storage,
     value,

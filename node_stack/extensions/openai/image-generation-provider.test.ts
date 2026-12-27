@@ -1,9 +1,9 @@
-import "aurotrone/plugin-sdk/image-generation";
-import "aurotrone/plugin-sdk/media-generation-runtime";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import "max/plugin-sdk/image-generation";
+import "max/plugin-sdk/media-generation-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { generateImage } from "max/plugin-sdk/image-generation-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import {
@@ -52,24 +52,24 @@ const {
   postMultipartRequestMock: vi.fn(),
   assertOkOrThrowHttpErrorMock: vi.fn(async () => {}),
   resolveProviderHttpRequestConfigMock:
-    vi.fn<typeof import("aurotrone/plugin-sdk/provider-http").resolveProviderHttpRequestConfig>(),
+    vi.fn<typeof import("max/plugin-sdk/provider-http").resolveProviderHttpRequestConfig>(),
   sanitizeConfiguredModelProviderRequestMock: vi.fn((request) => request),
   logInfoMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: ensureAuthProfileStoreAsyncMock,
   isProviderApiKeyConfiguredAsync: isProviderApiKeyConfiguredAsyncMock,
   listProfilesForProvider: listProfilesForProviderMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveApiKeyForProviderMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>();
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/provider-http")>();
   resolveProviderHttpRequestConfigMock.mockImplementation(actual.resolveProviderHttpRequestConfig);
   return {
     ...actual,
@@ -82,7 +82,7 @@ vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/logging-core", () => ({
+vi.mock("max/plugin-sdk/logging-core", () => ({
   createSubsystemLogger: vi.fn(() => ({
     info: logInfoMock,
     warn: vi.fn(),
@@ -142,10 +142,10 @@ function mockCodexAuthOnly() {
   );
 }
 
-type ProviderHttp = typeof import("aurotrone/plugin-sdk/provider-http");
+type ProviderHttp = typeof import("max/plugin-sdk/provider-http");
 type RequestCall = Parameters<ProviderHttp["postJsonRequest"]>[0];
 type AuthResolutionCall = Parameters<
-  typeof import("aurotrone/plugin-sdk/provider-auth-runtime").resolveApiKeyForProvider
+  typeof import("max/plugin-sdk/provider-auth-runtime").resolveApiKeyForProvider
 >[0];
 
 function jsonRequestCall(callIndex = 0): RequestCall {
@@ -175,7 +175,7 @@ describe("openai image generation provider", () => {
     listProfilesForProvider: listProfilesForProviderMock,
     isProviderApiKeyConfiguredAsync: isProviderApiKeyConfiguredAsyncMock,
   });
-  const emptyConfig: AurotroneConfig = {};
+  const emptyConfig: MaxConfig = {};
   type OpenAIImageRequest = Parameters<typeof provider.generateImage>[0];
   const generateOpenAIImage = (
     prompt: string,
@@ -231,8 +231,8 @@ describe("openai image generation provider", () => {
         },
       };
       const realAuth = await vi.importActual<
-        typeof import("aurotrone/plugin-sdk/provider-auth-runtime")
-      >("aurotrone/plugin-sdk/provider-auth-runtime");
+        typeof import("max/plugin-sdk/provider-auth-runtime")
+      >("max/plugin-sdk/provider-auth-runtime");
       resolveApiKeyForProviderMock.mockImplementation((params) =>
         realAuth.resolveApiKeyForProvider({ ...params, provider: "openai", store }),
       );
@@ -299,7 +299,7 @@ describe("openai image generation provider", () => {
   });
 
   it.each([false, true])("uses model image routing and headers for edit=%s", async (edit) => {
-    vi.stubEnv("AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER", "1");
+    vi.stubEnv("MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER", "1");
 
     const result = await generateOpenAIImage("Draw a QA lighthouse", {
       model: "gpt-image-1",
@@ -384,7 +384,7 @@ describe("openai image generation provider", () => {
 
     async function rejectCodexHost(detail: string, header?: string) {
       const { assertOkOrThrowHttpError } = await vi.importActual<ProviderHttp>(
-        "aurotrone/plugin-sdk/provider-http",
+        "max/plugin-sdk/provider-http",
       );
       assertOkOrThrowHttpErrorMock.mockImplementationOnce(() =>
         assertOkOrThrowHttpError(
@@ -624,7 +624,7 @@ describe("openai image generation provider", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     const result = await generateOpenAIImage("Create an image through a provider overlay", {
       cfg,
     });
@@ -758,8 +758,8 @@ describe("openai image generation provider", () => {
       vi.stubEnv("OPENAI_API_KEY", "environment-key");
       const store = createCodexApiKeyAuthStore();
       const realAuth = await vi.importActual<
-        typeof import("aurotrone/plugin-sdk/provider-auth-runtime")
-      >("aurotrone/plugin-sdk/provider-auth-runtime");
+        typeof import("max/plugin-sdk/provider-auth-runtime")
+      >("max/plugin-sdk/provider-auth-runtime");
       resolveApiKeyForProviderMock.mockImplementation((params) =>
         realAuth.resolveApiKeyForProvider({ ...params, provider: "openai", store }),
       );

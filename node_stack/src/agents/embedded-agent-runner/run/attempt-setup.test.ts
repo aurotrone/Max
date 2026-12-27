@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { providerToolResultObserver } from "@aurotrone/ai/internal/shared";
+import { providerToolResultObserver } from "@max/ai/internal/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { startChatSendDiagnostics } from "../../../gateway/server-methods/chat-send-diagnostics.js";
@@ -10,7 +10,7 @@ import { withDiagnosticsTimelineObserver } from "../../../infra/diagnostics-time
 import * as mediaLocalRoots from "../../../media/local-roots.js";
 import { attachRuntimePromptMediaFacts } from "../../../media/media-facts.js";
 import type { ProviderRuntimePluginHandle } from "../../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createSandboxTestContext } from "../../sandbox/test-fixtures.js";
 import { castAgentMessage } from "../../test-helpers/agent-message-fixtures.js";
 import { makeProviderModelFixture } from "../../test-helpers/provider-model-fixture.js";
@@ -91,7 +91,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
           sessionId: "session-attribution",
           sessionKey: "agent:main:attribution",
           timeoutMs: 120_000,
-          workspaceDir: tempDirs.make("aurotrone-setup-attribution-"),
+          workspaceDir: tempDirs.make("max-setup-attribution-"),
           awaitSessionDiffBaseline: async () => {
             now += 50_000;
             if (failBaseline) {
@@ -123,7 +123,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
   it.each([undefined, "agent:main:policy"])(
     "prepares a detached global workspace with policy %s",
     async (sandboxSessionKey) => {
-      const workspaceDir = tempDirs.make("aurotrone-global-attempt-");
+      const workspaceDir = tempDirs.make("max-global-attempt-");
       const foreground = {
         agentId: "marketing",
         sessionId: "global-attempt",
@@ -151,7 +151,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
   );
 
   it("does not apply an execution owner to an independent unscoped sandbox policy", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-policy-attempt-");
+    const workspaceDir = tempDirs.make("max-policy-attempt-");
     await expect(
       resolveAttemptWorkspaceSandbox({
         agentId: "marketing",
@@ -207,7 +207,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
 
   it("retains the next local tool summary after two hosted results", () => {
     const summaries = createTerminalToolPresentationTracker();
-    const { agent, guards } = installSessionGuards(tempDirs.make("aurotrone-hosted-summary-"), {
+    const { agent, guards } = installSessionGuards(tempDirs.make("max-hosted-summary-"), {
       allocateToolOutcomeOrdinal: summaries.allocateOrdinal,
       onToolOutcome: summaries.observe,
     });
@@ -231,7 +231,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
   });
 
   it("hydrates recent history media from the prepared session agent workspace", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-attempt-history-");
+    const workspaceDir = tempDirs.make("max-attempt-history-");
     const imagePath = path.join(workspaceDir, "photo.png");
     await fs.writeFile(imagePath, Buffer.from(TINY_PNG_BASE64, "base64"));
     const { agent, guards } = installSessionGuards(workspaceDir);
@@ -269,7 +269,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
       castAgentMessage({
         role: "user",
         content: [{ type: "text", text: "describe" }],
-        __aurotrone: { media: [media] },
+        __max: { media: [media] },
       });
 
     async function replayStagedImage(params: {
@@ -344,7 +344,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
         stage: (dir: string, name: string) => Promise<string>;
       }) => Promise<void>,
     ) {
-      await withAurotroneTestState({ label: "worktree-replay" }, async (state) => {
+      await withMaxTestState({ label: "worktree-replay" }, async (state) => {
         const worktreesParent = path.join(state.stateDir, "worktrees", "repo-fingerprint");
         const stage = async (dir: string, name: string) => {
           const file = path.join(dir, "media", "inbound", name);
@@ -427,7 +427,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
   });
 
   it("prepares one closed session permission policy", async () => {
-    const root = path.join(os.tmpdir(), "aurotrone-attempt-permission-root");
+    const root = path.join(os.tmpdir(), "max-attempt-permission-root");
     const setup = await prepareEmbeddedAttemptSetup({
       ...attemptDefaults,
       config: {},
@@ -442,12 +442,12 @@ describe("prepareEmbeddedAttemptSetup", () => {
   });
 
   it("keeps collection review in the Workshop workspace with read-write sandbox access", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-attempt-setup-collection-review-rw-");
+    const workspaceDir = tempDirs.make("max-attempt-setup-collection-review-rw-");
     resolveSandboxContext.mockResolvedValueOnce(
       createSandboxTestContext({
         overrides: {
-          workspaceDir: path.join(os.tmpdir(), "aurotrone-sandbox-workspace"),
-          agentWorkspaceDir: path.join(os.tmpdir(), "aurotrone-agent-workspace"),
+          workspaceDir: path.join(os.tmpdir(), "max-sandbox-workspace"),
+          agentWorkspaceDir: path.join(os.tmpdir(), "max-agent-workspace"),
           tools: {},
         },
       }),
@@ -473,7 +473,7 @@ describe("prepareEmbeddedAttemptSetup", () => {
       config: {},
       runId: "run-partial",
       sessionId: "session-partial",
-      workspaceDir: path.join(os.tmpdir(), "aurotrone-attempt-setup-partial"),
+      workspaceDir: path.join(os.tmpdir(), "max-attempt-setup-partial"),
       preparedModelRuntime: {
         metadataSnapshot,
       } as never,
@@ -494,8 +494,8 @@ describe("prepareEmbeddedSkills", () => {
     { label: "unrestricted", toolExecutionAllow: undefined, readable: true },
     { label: "read denied", toolExecutionAllow: ["skill_workshop"], readable: false },
   ])("prepares readable skills with $label execution", async ({ toolExecutionAllow, readable }) => {
-    const agentWorkspace = await fs.realpath(tempDirs.make("aurotrone-agent-skills-"));
-    const executionWorkspace = await fs.realpath(tempDirs.make("aurotrone-execution-skills-"));
+    const agentWorkspace = await fs.realpath(tempDirs.make("max-agent-skills-"));
+    const executionWorkspace = await fs.realpath(tempDirs.make("max-execution-skills-"));
     const writeSkill = async (workspaceDir: string, name: string) => {
       const skillDir = path.join(workspaceDir, "skills", name);
       await fs.mkdir(skillDir, { recursive: true });

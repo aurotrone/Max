@@ -68,9 +68,9 @@ export async function startRegistryTlsRelay(
 ) {
   const publicIp = fs.readFileSync(path.join(root, "public-ip"), "utf8").trim();
   const localPaths = new Set([
-    "/aurotrone/latest",
+    "/max/latest",
     ...[manifest.t, manifest.next, ...Object.values(manifest.faults ?? {})].map(
-      (fixture) => `/aurotrone/${fixture.version}`,
+      (fixture) => `/max/${fixture.version}`,
     ),
   ]);
   const server = https.createServer(

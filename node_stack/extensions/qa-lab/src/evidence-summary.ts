@@ -1,4 +1,4 @@
-import { normalizeSortedUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeSortedUniqueTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveQaEvidenceEnvironment } from "./evidence-environment.js";
 import {
   QA_EVIDENCE_SUMMARY_KIND,
@@ -174,14 +174,14 @@ export function resolveQaEvidenceProfile(params: {
   }
 
   return (
-    params.env?.AUROTRONE_E2E_PROFILE?.trim() || params.env?.AUROTRONE_QA_PROFILE?.trim() || undefined
+    params.env?.MAX_E2E_PROFILE?.trim() || params.env?.MAX_QA_PROFILE?.trim() || undefined
   );
 }
 
 function resolveQaEvidencePackageSource(env: NodeJS.ProcessEnv | undefined) {
-  const spec = env?.AUROTRONE_QA_PACKAGE_SOURCE?.trim() || undefined;
-  const sha = env?.AUROTRONE_QA_PACKAGE_SOURCE_SHA?.trim() || undefined;
-  const explicitKind = env?.AUROTRONE_QA_PACKAGE_SOURCE_KIND?.trim();
+  const spec = env?.MAX_QA_PACKAGE_SOURCE?.trim() || undefined;
+  const sha = env?.MAX_QA_PACKAGE_SOURCE_SHA?.trim() || undefined;
+  const explicitKind = env?.MAX_QA_PACKAGE_SOURCE_KIND?.trim();
   const kind =
     explicitKind ||
     (spec && spec.endsWith(".tgz") ? "packed-tarball" : spec ? "npm-package" : "source-checkout");
@@ -229,7 +229,7 @@ function resolveQaEvidenceBuildContext(params: QaEvidenceBuildBase, defaultRunne
   return {
     profile: resolveQaEvidenceProfile({ env: params.env, explicit: params.profile }),
     executionBase: {
-      runner: params.env?.AUROTRONE_QA_RUNNER?.trim() || (params.runner ?? defaultRunner) || "host",
+      runner: params.env?.MAX_QA_RUNNER?.trim() || (params.runner ?? defaultRunner) || "host",
       environment: resolveQaEvidenceEnvironment({ env: params.env, repoRoot: params.repoRoot }),
       provider: buildQaEvidenceProvider(params),
     },

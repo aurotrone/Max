@@ -8,9 +8,9 @@ import { transcriptEventJsonSql } from "../config/sessions/transcript-payload.js
 import { getNodeSqliteKysely, prepareSqliteQueryIterator } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import type { DB } from "../state/max-agent-db.generated.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
 
@@ -19,8 +19,8 @@ export const sqliteImportMemorySupportUrl = import.meta.url;
 async function main() {
   const [stateDir, scenario] = process.argv.slice(2);
   assert(stateDir && scenario);
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
   const sessionCount = scenario === "batch" ? 256 : 1;
   const eventCount = scenario === "public" ? 25_000 : scenario === "batch" ? 64 : 8;
   const payloadBytes = scenario === "public" ? 16_384 : scenario === "batch" ? 32768 : 256;
@@ -118,8 +118,8 @@ async function main() {
   }
   const rerun = await importSessions();
   assert.equal(rerun.totals.importedEntries, 0);
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   process.stdout.write(JSON.stringify({ scenario }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {

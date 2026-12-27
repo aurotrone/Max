@@ -1,17 +1,17 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import {
   projectAgentHarnessTranscriptMessageForDisplay,
   restorePreparedUserTurnOperationalMetaForRuntime,
   runAgentHarnessBeforeMessageWriteHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   copyInternalToolResultState,
   isActiveTurnTainted,
   messageTaintsTurn,
   withAssistantTurnTaint,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   appendSessionTranscriptMessageByIdentityStrict,
   appendSessionTranscriptMessagesByIdentity,
@@ -19,8 +19,8 @@ import {
   withSessionTranscriptWrite,
   type SessionTranscriptTargetParams,
   type TranscriptEntryAnchor,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { appendInMemoryMessage, findInMemoryMessage } from "./attempt-transcript-memory.js";
 import {
   isCompatibleSingletonRewrite,
@@ -58,7 +58,7 @@ type PersistenceReceipt = ReturnType<typeof createDeferred<void>>;
 type TurnTaintMetadata = { resultContentSource?: "network"; turnTainted?: true };
 
 function readTurnTaintMetadata(message: AgentMessage): TurnTaintMetadata | undefined {
-  const metadata = (message as unknown as Record<string, unknown>)["__aurotrone"];
+  const metadata = (message as unknown as Record<string, unknown>)["__max"];
   return metadata && typeof metadata === "object" && !Array.isArray(metadata)
     ? (metadata as TurnTaintMetadata)
     : undefined;
@@ -212,7 +212,7 @@ export function createAttemptTranscriptJournal(params: {
       ...hooked,
       ...toolIdentity,
       ...(taintMetadata
-        ? { __aurotrone: { ...readTurnTaintMetadata(hooked), ...taintMetadata } }
+        ? { __max: { ...readTurnTaintMetadata(hooked), ...taintMetadata } }
         : {}),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       ...(message.role === "user" && message.provenance ? { provenance: message.provenance } : {}),

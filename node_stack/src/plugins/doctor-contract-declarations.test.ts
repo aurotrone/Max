@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { resolvePluginDoctorContractArtifact } from "./doctor-contract-artifact.js";
 import { coercePluginDoctorContractModule } from "./doctor-contract-module.js";
@@ -16,8 +16,8 @@ const DOCTOR_CONTRACT_SURFACES = [
 
 const sourceManifestEnv: NodeJS.ProcessEnv = {
   ...process.env,
-  AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-  AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+  MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+  MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
 };
 const records = () => loadBundledPluginManifestRegistry({ env: sourceManifestEnv }).plugins;
 const artifact = (record: ReturnType<typeof records>[number]) =>

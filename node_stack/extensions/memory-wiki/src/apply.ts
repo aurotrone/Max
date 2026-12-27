@@ -2,15 +2,15 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { readFiniteNumberParam } from "aurotrone/plugin-sdk/param-readers";
-import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { readFiniteNumberParam } from "max/plugin-sdk/param-readers";
+import { root as fsRoot } from "max/plugin-sdk/security-runtime";
 import {
   asNonArrayRecord,
   normalizeSingleOrTrimmedStringList,
   normalizeStringEntries,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { compileMemoryWikiVault, type CompileMemoryWikiResult } from "./compile.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import {
@@ -29,8 +29,8 @@ import { readMemoryWikiPageByLookup } from "./query.js";
 import { isMissingWikiPageError, readExistingWikiPage } from "./vault-page-write.js";
 import { initializeMemoryWikiVault } from "./vault.js";
 
-const GENERATED_START = "<!-- aurotrone:wiki:generated:start -->";
-const GENERATED_END = "<!-- aurotrone:wiki:generated:end -->";
+const GENERATED_START = "<!-- max:wiki:generated:start -->";
+const GENERATED_END = "<!-- max:wiki:generated:end -->";
 
 type MemoryWikiMutationMetadata = {
   sourceIds?: string[];

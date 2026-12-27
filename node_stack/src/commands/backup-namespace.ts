@@ -55,7 +55,7 @@ function assertOwner(
     throw namespaceRefusal`Backup namespace "${namespace}" in ${name} lost its ownership claim. Retry the backup.`;
   }
   if (owner.deviceId !== deviceId) {
-    throw namespaceRefusal`Backup namespace "${namespace}" in ${name} belongs to another Aurotrone installation (${owner.hostname}, device ${owner.deviceId.slice(0, 12)}). Pass --namespace <name> to use a separate namespace, or --claim-namespace to take it over deliberately (for example after moving to new hardware).`;
+    throw namespaceRefusal`Backup namespace "${namespace}" in ${name} belongs to another Max installation (${owner.hostname}, device ${owner.deviceId.slice(0, 12)}). Pass --namespace <name> to use a separate namespace, or --claim-namespace to take it over deliberately (for example after moving to new hardware).`;
   }
 }
 

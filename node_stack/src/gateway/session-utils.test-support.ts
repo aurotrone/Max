@@ -4,15 +4,15 @@ import { afterEach, beforeEach } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { withStateDirEnv as withRawStateDirEnv } from "../test-helpers/state-dir-env.js";
 
 export function makeSession(sessionId: string, fields: Partial<InternalSessionEntry> = {}) {
@@ -21,8 +21,8 @@ export function makeSession(sessionId: string, fields: Partial<InternalSessionEn
 
 export function storeConfig(
   store: string,
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
-): AurotroneConfig {
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = { main: {} },
+): MaxConfig {
   return { session: { mainKey: "main", store }, agents: { entries } };
 }
 
@@ -45,10 +45,10 @@ export function seedDeletedMainStores(stateDir: string, mainKey = "main") {
 }
 
 export async function closeSessionSqliteDatabasesForTest(): Promise<void> {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 export async function withStateDirEnv<T>(
@@ -83,7 +83,7 @@ export function seedSessionEntries(storePath: string, entries: Record<string, Se
   }
 }
 
-export function createSingleAgentAvatarConfig(workspace: string): AurotroneConfig {
+export function createSingleAgentAvatarConfig(workspace: string): MaxConfig {
   const main = { workspace, identity: { avatar: "avatar-link.png" } };
   return { session: { mainKey: "main" }, agents: { entries: { main } } };
 }
@@ -92,7 +92,7 @@ export function createModelDefaultsConfig(params: {
   primary: string;
   models?: Record<string, { agentRuntime?: { id: string } }>;
   agentRuntime?: { id: string };
-}): AurotroneConfig {
+}): MaxConfig {
   const { primary, models, agentRuntime } = params;
   const overrides = agentRuntime ? { [primary]: { agentRuntime } } : {};
   return { agents: { defaults: { model: { primary }, models: { ...models, ...overrides } } } };

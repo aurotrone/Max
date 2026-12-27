@@ -1,10 +1,10 @@
-import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-helpers";
+import { hasConfiguredAccountValue } from "max/plugin-sdk/account-helpers";
 import {
   collectNestedChannelFieldAssignments,
   collectSimpleChannelFieldAssignments,
   createChannelSecretContract,
   isRecord,
-} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+} from "max/plugin-sdk/channel-secret-basic-runtime";
 
 const fields = ["clientSecret", "refreshToken", "bearerToken"] as const;
 export const channelSecrets = createChannelSecretContract({

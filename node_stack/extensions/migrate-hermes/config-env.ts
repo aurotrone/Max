@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 const MCP_ENV_REFERENCE_RE = /\$\{([^}]+)\}/gu;
 

@@ -5,7 +5,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { preparePriorWorkspaceRewriteInTransaction } from "./session-accessor.sqlite-prior-workspace.js";
 import { readTranscriptEventId } from "./session-accessor.sqlite-read.js";
@@ -42,7 +42,7 @@ import {
 } from "./transcript-payload.js";
 
 export function rewriteSqliteTranscriptEventRowsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   rows: readonly {
     event: TranscriptEvent;
@@ -231,7 +231,7 @@ export function rewriteSqliteTranscriptEventRowsInTransaction(
 }
 
 export function updateSqliteTranscriptEventJsonInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   updates: ReadonlyArray<{ seq: number; eventJson: string }>,
   options: { indexUnchanged?: boolean } = {},

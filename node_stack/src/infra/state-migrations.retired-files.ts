@@ -38,6 +38,6 @@ export function assertNoRetiredStateFiles(label: string, paths: readonly string[
   }
   throw new RetiredStateFormatError(
     `${label}: retired files whose last writer predates July 1, 2026: ${existing.join(", ")}. ` +
-      `The files were left unchanged. Run "${formatCliCommand("aurotrone doctor --fix")}" to migrate or archive them, then retry.`,
+      `The files were left unchanged. Run "${formatCliCommand("max doctor --fix")}" to migrate or archive them, then retry.`,
   );
 }

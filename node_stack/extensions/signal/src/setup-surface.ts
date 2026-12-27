@@ -3,8 +3,8 @@ import {
   createDetectedBinaryStatus,
   setSetupChannelEnabled,
   type ChannelSetupWizard,
-} from "aurotrone/plugin-sdk/setup";
-import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/setup";
+import { detectBinary } from "max/plugin-sdk/setup-tools";
 import { listSignalAccountIds, resolveSignalAccount } from "./accounts.js";
 import { installSignalCli } from "./install-signal-cli.js";
 import {

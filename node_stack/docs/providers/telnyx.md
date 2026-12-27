@@ -2,22 +2,22 @@
 summary: "Telnyx setup for OpenAI-compatible AI inference"
 title: "Telnyx"
 read_when:
-  - You want to run Telnyx-hosted models in Aurotrone
+  - You want to run Telnyx-hosted models in Max
   - You want one OpenAI-compatible API for Telnyx AI inference
 ---
 
 [Telnyx AI inference](https://developers.telnyx.com/docs/inference/getting-started)
 provides hosted, OpenAI-compatible access to open-weight models plus proxied
 frontier routes. The vendor-maintained external
-[`@telnyx/aurotrone-provider`](https://github.com/team-telnyx/aurotrone-telnyx-provider)
-plugin supplies the runtime; Aurotrone carries its catalog and onboarding
+[`@telnyx/max-provider`](https://github.com/team-telnyx/max-telnyx-provider)
+plugin supplies the runtime; Max carries its catalog and onboarding
 metadata. Follow [OpenAI-compatible providers](/providers/openai-compatible)
 for auth and config; Telnyx-specific values are below.
 
 | Property        | Value                                                            |
 | --------------- | ---------------------------------------------------------------- |
 | Provider id     | `telnyx`                                                         |
-| Plugin          | vendor-maintained external package (`@telnyx/aurotrone-provider`) |
+| Plugin          | vendor-maintained external package (`@telnyx/max-provider`) |
 | Auth env var    | `TELNYX_API_KEY`                                                 |
 | Onboarding flag | `--auth-choice telnyx-api-key`                                   |
 | Direct CLI flag | `--telnyx-api-key <key>`                                         |
@@ -27,12 +27,12 @@ for auth and config; Telnyx-specific values are below.
 
 ## Install
 
-`@telnyx/aurotrone-provider@0.2.0` requires Aurotrone `2026.8.1` or newer. Run
-`aurotrone update` first if needed, then:
+`@telnyx/max-provider@0.2.0` requires Max `2026.8.1` or newer. Run
+`max update` first if needed, then:
 
 ```bash
-aurotrone plugins install telnyx
-aurotrone gateway restart
+max plugins install telnyx
+max gateway restart
 ```
 
 Create a key in the
@@ -53,7 +53,7 @@ frontier routes such as `telnyx/openai/gpt-5.x`,
 `telnyx/anthropic/claude-haiku-4-5`, and `telnyx/google/gemini-2.5-flash`.
 Without auth, it stays offline and uses the bundled fallback below, which
 holds the models available when that plugin release was built. Refresh
-with `aurotrone models list --refresh --provider telnyx`.
+with `max models list --refresh --provider telnyx`.
 
 | Model ref                           | Input       | Context | Max output |
 | ----------------------------------- | ----------- | ------: | ---------: |

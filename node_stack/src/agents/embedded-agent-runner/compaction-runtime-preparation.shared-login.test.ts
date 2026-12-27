@@ -7,19 +7,19 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshot } from "../auth-profiles.js";
 import { registerAgentHarness } from "../harness/registry.js";
 import * as prepareAuth from "../runtime-plan/prepare-auth.js";
 import { prepareCompactionHarnessAuth } from "./compaction-runtime-preparation.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let snapshot: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "aurotrone-compaction-shared-login-" });
+  state = await createMaxTestState({ prefix: "max-compaction-shared-login-" });
   snapshot = captureActivePluginRegistrySnapshot();
   setActivePluginRegistry(createEmptyPluginRegistry());
   vi.spyOn(providerRoutes, "resolveProviderModelRoutes").mockReturnValue({
@@ -30,7 +30,7 @@ beforeEach(async () => {
         baseUrl: "https://shared.example.test/v1",
         authRequirement: "api-key",
         requestTransportOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone", "native-test"] },
+        runtimePolicy: { compatibleIds: ["max", "native-test"] },
       },
     ],
   });

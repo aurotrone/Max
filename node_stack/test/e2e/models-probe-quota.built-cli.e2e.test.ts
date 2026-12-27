@@ -5,7 +5,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "../helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it(
   "distinguishes an exhausted balance from throttling in the model probe",
@@ -33,9 +33,9 @@ it(
       },
     });
     onTestFinished(model.close);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "models-probe-quota",
-      entrypoint: ["aurotrone.mjs"],
+      entrypoint: ["max.mjs"],
       config: createOpenAiResponsesModelConfig({
         baseUrl: model.baseUrl,
         providerId: "fixture",

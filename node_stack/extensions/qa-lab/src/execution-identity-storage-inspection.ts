@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { openSqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/process-runtime";
+import { openSqliteWorkerStore } from "max/plugin-sdk/sqlite-runtime";
 import type { QaSuiteRuntimeEnv } from "./suite-runtime-types.js";
 
 export type QaExecutionIdentityStorageOperations = {
@@ -52,7 +52,7 @@ export async function readNativeQaSubagentRuns(
 }
 
 async function openQaInspectionStore(env: Pick<QaSuiteRuntimeEnv, "gateway">) {
-  const stateDir = env.gateway.runtimeEnv.AUROTRONE_STATE_DIR?.trim();
+  const stateDir = env.gateway.runtimeEnv.MAX_STATE_DIR?.trim();
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
@@ -60,7 +60,7 @@ async function openQaInspectionStore(env: Pick<QaSuiteRuntimeEnv, "gateway">) {
     moduleUrl: resolveRuntimeWorkerUrl(
       createPluginRuntimeProcessEntrypoint("qaExecutionIdentityInspection", import.meta.url),
     ),
-    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state", "max.sqlite"),
     input: undefined,
   });
 }

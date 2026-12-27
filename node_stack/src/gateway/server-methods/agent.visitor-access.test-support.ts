@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { expectDefined, isRecord } from "@aurotrone/normalization-core";
+import { expectDefined, isRecord } from "@max/normalization-core";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginStateKeyedStore } from "../../plugin-state/plugin-state-store.js";
 import { activatePluginRegistry } from "../../plugins/loader-shared.js";
 import { clearActivePluginRegistry } from "../../plugins/runtime.js";
@@ -11,7 +11,7 @@ import {
   type PluginServicesHandle,
 } from "../../plugins/services.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createVisitorAccessPluginConfig } from "../../test-utils/visitor-access-config.test-support.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -29,13 +29,13 @@ export type Grant = { grantId?: string; createdAt: number; expiresAt: number };
 export const visitorTestStateOptions = {
   label: "visitor-admitted-caller",
   env: {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions/", import.meta.url)),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions/", import.meta.url)),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
   },
 };
 
-export function createVisitorGatewayConfig(workspaceDir: string): AurotroneConfig {
+export function createVisitorGatewayConfig(workspaceDir: string): MaxConfig {
   return {
     agents: {
       defaults: { workspace: workspaceDir, model: "openai/gpt-6-astra" },
@@ -80,7 +80,7 @@ export function createAccessPolicyTransport(initialEmails: readonly string[] = [
   const response = (result: unknown) => Response.json({ success: true, result });
   const policy = () => ({
     id: "visitors",
-    name: "Visitors (aurotrone-managed)",
+    name: "Visitors (max-managed)",
     decision: "allow",
     include: targets.map((target) =>
       typeof target === "string"
@@ -148,8 +148,8 @@ export async function startVisitorGateway({
   context,
   resolveGatewayContext,
 }: {
-  config: AurotroneConfig;
-  state: AurotroneTestState;
+  config: MaxConfig;
+  state: MaxTestState;
   context: GatewayRequestContext;
   resolveGatewayContext: GatewayContextResolver;
 }) {

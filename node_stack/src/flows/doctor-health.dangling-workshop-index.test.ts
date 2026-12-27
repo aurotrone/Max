@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { doctorCommand } from "../commands/doctor.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { agentV19Schema } from "../state/aurotrone-historical-imports.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { createDanglingSkillWorkshopReviewIndex } from "../state/aurotrone-state-db-corruption.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { agentV19Schema } from "../state/max-historical-imports.test-support.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { createDanglingSkillWorkshopReviewIndex } from "../state/max-state-db-corruption.test-support.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createDoctorConfig, createDoctorRuntime, mocks } from "./doctor-health.test-support.js";
 
 vi.doUnmock("../commands/doctor-config-flow.js");
@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function writeConfig(state: AurotroneTestState, session?: { store: string }) {
+function writeConfig(state: MaxTestState, session?: { store: string }) {
   return state.writeConfig({
     ...createDoctorConfig(state),
     plugins: { enabled: false },
@@ -50,15 +50,15 @@ function expectDatabase(file: string, queries: Record<string, unknown>) {
 
 const repairOptions = { repair: true, nonInteractive: true };
 const orphan = { task_id: "orphan-preserved", requester_origin_json: "preserve orphan payload" };
-async function seedState(state: AurotroneTestState) {
+async function seedState(state: MaxTestState) {
   await writeConfig(state);
-  return openAurotroneStateDatabase({ env: state.env });
+  return openMaxStateDatabase({ env: state.env });
 }
 
 it("preserves known damaged state before backing up and migrating an older agent", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const database = await seedState(state);
-    const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+    const agentPath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     executeSql(
       agentPath,
@@ -69,7 +69,7 @@ it("preserves known damaged state before backing up and migrating an older agent
         VALUES ('primary', 'agent', 19, 'main', '2026.9.4', 1, 1);
     `,
     );
-    registerAurotroneAgentDatabase({
+    registerMaxAgentDatabase({
       agentId: "main",
       path: agentPath,
       env: state.env,
@@ -82,7 +82,7 @@ it("preserves known damaged state before backing up and migrating an older agent
         VALUES ('orphan-preserved', 'preserve orphan payload');
       PRAGMA foreign_keys = ON;
     `);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     createDanglingSkillWorkshopReviewIndex(database.path);
     const runtime = createDoctorRuntime();
     await doctorCommand(runtime, repairOptions);
@@ -91,14 +91,14 @@ it("preserves known damaged state before backing up and migrating an older agent
     expectDatabase(database.path, {
       "SELECT name FROM sqlite_schema WHERE name IN ('skill_workshop_collection_reviews', 'idx_skill_workshop_collection_reviews_workspace_time')":
         [],
-      "PRAGMA user_version": [{ user_version: AUROTRONE_STATE_SCHEMA_VERSION }],
+      "PRAGMA user_version": [{ user_version: MAX_STATE_SCHEMA_VERSION }],
       "PRAGMA integrity_check": [{ integrity_check: "ok" }],
       "PRAGMA foreign_key_check": [],
     });
     const directory = path.dirname(database.path);
     const dirs = fs
       .readdirSync(directory)
-      .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
+      .filter((name) => name.startsWith("max-task-delivery-recovery-"));
     expect(dirs).toHaveLength(1);
     const recoveryPath = path.join(directory, dirs[0]!);
     const recovered = fs.readFileSync(path.join(recoveryPath, "orphan-rows.jsonl"), "utf8");
@@ -118,31 +118,31 @@ it("preserves known damaged state before backing up and migrating an older agent
       expectDatabase(path.join(path.dirname(sourcePath), backups[0]!), {
         "PRAGMA foreign_key_check": [],
         "PRAGMA user_version": [
-          { user_version: sourcePath === agentPath ? 19 : AUROTRONE_STATE_SCHEMA_VERSION },
+          { user_version: sourcePath === agentPath ? 19 : MAX_STATE_SCHEMA_VERSION },
         ],
       });
     }
     expectDatabase(agentPath, {
-      "PRAGMA user_version": [{ user_version: AUROTRONE_AGENT_SCHEMA_VERSION }],
+      "PRAGMA user_version": [{ user_version: MAX_AGENT_SCHEMA_VERSION }],
     });
   });
 });
 
 it("refuses a newer custom agent schema before changing the malformed source", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const database = await seedState(state);
     const customPath = state.path("custom", "sessions.sqlite");
     fs.mkdirSync(path.dirname(customPath));
     executeSql(
       customPath,
       `
-          PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION + 1};
+          PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION + 1};
           CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, agent_id TEXT, role TEXT, schema_version INTEGER);
-          INSERT INTO schema_meta VALUES ('primary', 'main', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION + 1});
+          INSERT INTO schema_meta VALUES ('primary', 'main', 'agent', ${MAX_AGENT_SCHEMA_VERSION + 1});
         `,
     );
     await writeConfig(state, { store: customPath });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     createDanglingSkillWorkshopReviewIndex(database.path);
     const before = fs.readFileSync(database.path);
     const configBefore = fs.readFileSync(state.configPath);

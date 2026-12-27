@@ -14,7 +14,7 @@ import { renderOAuthPage } from "../shared/oauth-page.js";
 import { isGatewayAuthPolicyCurrent } from "./auth-policy.js";
 import type { GatewayAuthPolicy } from "./auth-policy.types.js";
 import { isLoopbackHost } from "./net.js";
-import { isAurotroneIdAuroOrigin } from "./aurotrone-id/auro-origin.js";
+import { isMaxIdAuroOrigin } from "./max-id/auro-origin.js";
 import { isGatewayHostBrowserOrigin } from "./origin-check.js";
 import type { GatewayWsBrowserOrigin } from "./server/ws-types.js";
 import { getTailscalePublishedOrigin } from "./tailscale-published-origin.js";
@@ -33,7 +33,7 @@ type PendingAuthorization = {
 };
 
 const pendingAuthorizations = resolveGlobalMap<string, PendingAuthorization>(
-  Symbol.for("aurotrone.providerBrowserAuthorizations"),
+  Symbol.for("max.providerBrowserAuthorizations"),
   (pending) => {
     for (const authorization of pending.values()) {
       authorization.reject(new ProviderAuthFailure("timed_out"));
@@ -59,10 +59,10 @@ function resolveBrowserAuthOrigin(
     return published;
   }
   if (
-    browser.aurotroneIdTunnel &&
+    browser.maxIdTunnel &&
     !cookieBound &&
     browser.origin &&
-    isAurotroneIdAuroOrigin(browser.origin)
+    isMaxIdAuroOrigin(browser.origin)
   ) {
     return { origin: new URL(browser.origin).origin, signal };
   }
@@ -245,8 +245,8 @@ function respond(res: ServerResponse, status: number, message: string): void {
       heading: status >= 400 ? "Sign-in didn’t complete" : "Sign-in response received",
       message:
         status >= 400
-          ? `${message} Return to Aurotrone to try again.`
-          : "You can close this tab and return to Aurotrone for the sign-in result.",
+          ? `${message} Return to Max to try again.`
+          : "You can close this tab and return to Max for the sign-in result.",
       state: status >= 400 ? "error" : undefined,
     }),
   );

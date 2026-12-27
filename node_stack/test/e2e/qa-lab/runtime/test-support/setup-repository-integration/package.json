@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/setup-proof-repository",
+  "name": "@max/setup-proof-repository",
   "version": "0.0.0",
   "type": "module",
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

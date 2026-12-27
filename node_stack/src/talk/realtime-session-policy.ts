@@ -1,6 +1,6 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { asBoolean } from "../utils/boolean.js";
 import {
   normalizeSupportedRealtimeVoiceActivationName,
@@ -34,7 +34,7 @@ export function resolveRealtimeVoiceSessionPolicy(params: {
   configuredConsultPolicy: "auto" | "always" | undefined;
   requireWakeName: boolean | undefined;
   configuredWakeNames: string[] | undefined;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
 }): RealtimeVoiceSessionPolicy {
   const handlesAgentConsult = params.capabilities?.handlesAgentConsult === true;
@@ -79,8 +79,8 @@ export function resolveRealtimeVoiceSessionPolicy(params: {
         .filter((name): name is string => Boolean(name));
       const defaults =
         configuredAgentNames.length > 0
-          ? [...configuredAgentNames, "aurotrone"]
-          : [normalizeSupportedRealtimeVoiceActivationName(params.agentId), "aurotrone"].filter(
+          ? [...configuredAgentNames, "max"]
+          : [normalizeSupportedRealtimeVoiceActivationName(params.agentId), "max"].filter(
               (name): name is string => Boolean(name),
             );
       wakeNames = sortRealtimeVoiceActivationNames(uniqueStrings(defaults));

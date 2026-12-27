@@ -1,7 +1,7 @@
-import type { ProviderModelRef as ModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef as ModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type { NativeSubagentsSnapshot } from "../../../packages/gateway-protocol/src/schema/native-subagents.js";
 import type { SessionToolOverrides } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ProviderModelRouteAuthRequirement,
   ProviderModelRouteRuntimePolicy,
@@ -55,7 +55,7 @@ export type AgentHarnessSupport =
   | {
       supported: false;
       reason?: string;
-      fallbackRuntime?: "aurotrone";
+      fallbackRuntime?: "max";
     };
 
 export type AgentHarnessRouteSupport = {
@@ -182,7 +182,7 @@ type AgentHarnessIsolatedCompletionParams = {
   model: import("../../llm/types.js").Model;
   auth: import("../model-auth-runtime-shared.js").ResolvedProviderAuth;
   sourceAuthFingerprint?: string;
-  config: import("../../config/types.aurotrone.js").AurotroneConfig;
+  config: import("../../config/types.max.js").MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -230,7 +230,7 @@ export type AgentHarnessAuthBindingFingerprintParams = {
   authProfileId: string;
   authProfileStore: import("../auth-profiles/types.js").AuthProfileStore;
   agentDir: string;
-  config?: import("../../config/types.aurotrone.js").AurotroneConfig;
+  config?: import("../../config/types.max.js").MaxConfig;
 };
 /**
  * @deprecated Use {@link AgentHarnessSideQuestionParamsV2}. This compatibility
@@ -240,11 +240,11 @@ export type AgentHarnessSideQuestionParams = {
   hostCapabilities?: AgentHarnessHostCapabilities;
   sandbox?: import("../sandbox/types.js").SandboxContext | null;
   preparedModelRuntime?: import("../prepared-model-runtime.types.js").PreparedModelRuntimeSnapshot;
-  cfg: import("../../config/types.aurotrone.js").AurotroneConfig;
+  cfg: import("../../config/types.max.js").MaxConfig;
   agentDir: string;
   provider: string;
   model: string;
-  runtimeModel?: import("aurotrone/plugin-sdk/llm").Model<import("aurotrone/plugin-sdk/llm").Api>;
+  runtimeModel?: import("max/plugin-sdk/llm").Model<import("max/plugin-sdk/llm").Api>;
   preparedRuntimeAuth: {
     plan: import("../runtime-plan/types.js").AgentRuntimeAuthPlan;
     authProfileStore: import("../auth-profiles/types.js").AuthProfileStore;
@@ -444,7 +444,7 @@ type AgentHarnessSessionContextResetParams = Omit<
 };
 
 type AgentHarnessMcpCatalogParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionId: string;
   sessionKey: string;
@@ -454,7 +454,7 @@ type AgentHarnessMcpCatalogParams = {
 };
 
 export type AgentHarnessModelCatalogParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -482,7 +482,7 @@ export type AgentHarnessDescendantCancellationResult = {
 };
 
 type AgentHarnessSetupVerificationContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   modelId: string;
   workspaceDir: string;
@@ -525,7 +525,7 @@ type AgentHarnessContract<
    * @deprecated Implement resolveSessionRuntimeOwnershipAsync. Supported through 2026-12-31. Removal in the first January 2027 stable release.
    */
   resolveSessionRuntimeOwnership?(params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     sessionId: string;
     sessionKey?: string;
@@ -535,7 +535,7 @@ type AgentHarnessContract<
   }): AgentHarnessSessionRuntimeOwnership | undefined;
   resolveSessionRuntimeOwnershipAsync?(params: {
     version: 2;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     sessionId: string;
     sessionKey?: string;
@@ -566,7 +566,7 @@ type AgentHarnessContract<
   ): Promise<AgentHarnessIsolatedCompletionResult>;
   resolveIsolatedCompletionRuntime?(params: {
     authorizationOwner: AgentHarnessIsolatedCompletionAuthorization["owner"];
-  }): "aurotrone" | "self";
+  }): "max" | "self";
 
   runSideQuestion?(params: TSideQuestionParams): Promise<AgentHarnessSideQuestionResult>;
 
@@ -647,7 +647,7 @@ type AgentHarnessContract<
     params: AgentHarnessModelCatalogParams,
   ): Promise<AgentHarnessModelCatalogResult>;
   filterModelServiceTiers?(params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     agentId?: string;
     provider: string;
     modelId: string;

@@ -67,8 +67,8 @@ describe("exact system-agent plugin artifacts", () => {
     fs.writeFile(path.join(dir, name), JSON.stringify(value));
 
   beforeEach(async () => {
-    fixture = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-artifact-test-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixture, "state"));
+    fixture = await fs.mkdtemp(path.join(os.tmpdir(), "max-artifact-test-"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(fixture, "state"));
     mocks.install.mockReset();
     mocks.audit.mockReset();
     mocks.parsed = {};
@@ -87,10 +87,10 @@ describe("exact system-agent plugin artifacts", () => {
       name: pluginId,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./dist/index.js"] },
+      max: { extensions: ["./dist/index.js"] },
       ...packageFields,
     });
-    await writeJson(pkgDir, "aurotrone.plugin.json", {
+    await writeJson(pkgDir, "max.plugin.json", {
       id: pluginId,
       configSchema: { type: "object", properties: {} },
       controlUi: { entry: "dist/control-ui/index.js" },
@@ -205,7 +205,7 @@ describe("exact system-agent plugin artifacts", () => {
 
   it.each([
     ["changed retained archive", "SHA256 does not match"],
-    ["include-owned config", "Install the reviewed archive with aurotrone plugins install"],
+    ["include-owned config", "Install the reviewed archive with max plugins install"],
   ])("rejects %s before entering the installer", async (failure, message) => {
     const { operation, review } = await prepare();
     if (failure === "changed retained archive") {

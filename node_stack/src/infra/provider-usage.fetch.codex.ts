@@ -1,4 +1,4 @@
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
 import { omitNullRequestHeaders } from "../../packages/llm-core/src/utils/request-headers.js";
 import { resolveProviderRequestHeaders } from "../agents/provider-request-config.js";
 import { fetchUsageJson } from "./provider-usage.fetch.shared.js";
@@ -13,13 +13,13 @@ export async function fetchCodexUsage(
   timeoutMs: number,
   fetchFn: typeof fetch,
 ): Promise<ProviderUsageSnapshot> {
-  const version = process.env.AUROTRONE_VERSION?.trim();
+  const version = process.env.MAX_VERSION?.trim();
   const defaultHeaders: Record<string, string> = {
     Authorization: `Bearer ${token}`,
     Accept: "application/json",
-    originator: "aurotrone",
+    originator: "max",
     ...(version ? { version } : {}),
-    "User-Agent": `aurotrone/${version || "dev"}`,
+    "User-Agent": `max/${version || "dev"}`,
   };
   if (accountId) {
     defaultHeaders["ChatGPT-Account-Id"] = accountId;

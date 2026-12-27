@@ -62,7 +62,7 @@ async function invokePathCli(args: string[], runtime: TestRuntime): Promise<void
       writeErr: (value) => runtime.stderr.push(value),
     });
     registerPathCli(program);
-    await program.parseAsync(["node", "aurotrone", "path", ...args]);
+    await program.parseAsync(["node", "max", "path", ...args]);
     runtime.exitCode = process.exitCode ?? 0;
   } catch (error) {
     if (!(error instanceof CommanderError)) {

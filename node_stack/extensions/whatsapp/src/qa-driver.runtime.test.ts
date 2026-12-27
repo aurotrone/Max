@@ -1,11 +1,11 @@
 import { EventEmitter } from "node:events";
 import type { proto, WAMessage } from "baileys";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startWhatsAppQaDriverSession, type WhatsAppQaDriverSession } from "./qa-driver.runtime.js";
 import { DEFAULT_WHATSAPP_SOCKET_TIMING } from "./socket-timing.js";
 
-const AUTH_DIR = "/tmp/aurotrone-whatsapp-auth";
+const AUTH_DIR = "/tmp/max-whatsapp-auth";
 const mocks = vi.hoisted(() => ({
   createWebSendApi: vi.fn(),
   createWaSocket: vi.fn(),
@@ -197,21 +197,21 @@ describe("startWhatsAppQaDriverSession", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-06-04T23:42:32.036Z"));
     const session = await startSession();
-    emitMessages(incoming({ conversation: "Aurotrone status stale" }, { id: "stale-message" }));
+    emitMessages(incoming({ conversation: "Max status stale" }, { id: "stale-message" }));
 
     const observedAfter = new Date("2026-06-04T23:46:59.166Z");
     vi.setSystemTime(observedAfter);
     const waited = session.waitForMessage({
       observedAfter,
       timeoutMs: 1_000,
-      match: (message) => message.text.includes("Aurotrone status"),
+      match: (message) => message.text.includes("Max status"),
     });
     vi.setSystemTime(new Date("2026-06-04T23:47:00.000Z"));
-    emitMessages(incoming({ conversation: "Aurotrone status fresh" }, { id: "fresh-message" }));
+    emitMessages(incoming({ conversation: "Max status fresh" }, { id: "fresh-message" }));
 
     await expect(waited).resolves.toMatchObject({
       messageId: "fresh-message",
-      text: "Aurotrone status fresh",
+      text: "Max status fresh",
     });
   });
 

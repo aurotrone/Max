@@ -27,7 +27,7 @@ function cliSample(overrides: Partial<CliSample> = {}): CliSample {
   return { maxRssMb: 50, exitCode: 0, signal: null, ...overrides };
 }
 
-const failures = (overrides: Partial<CaseResult> = {}, entry = "aurotrone.mjs") =>
+const failures = (overrides: Partial<CaseResult> = {}, entry = "max.mjs") =>
   testing.collectFailedSamples({
     entry,
     cases: [
@@ -66,7 +66,7 @@ function expectCliRejection(args: string[], error: string) {
 function transportEnv(root: string, prefix: string, env = {}) {
   return {
     ...process.env,
-    AUROTRONE_BENCH_TRANSPORT_JSON: JSON.stringify({
+    MAX_BENCH_TRANSPORT_JSON: JSON.stringify({
       prefix: [testNodeExecPath, prefix],
       binary: testNodeExecPath,
       env: { HOME: root, PATH: process.env.PATH, ...env },
@@ -80,7 +80,7 @@ const configFixture = (id: string) =>
 const memoryTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("routes synthetic samples and their state through the explicit transport without runner environment", () => {
-  const root = memoryTempDirs.make("aurotrone-cli-transport-");
+  const root = memoryTempDirs.make("max-cli-transport-");
   const prefix = join(root, "transport.mjs");
   const entry = join(root, "entry.mjs");
   const calls = join(root, "calls.jsonl");
@@ -116,9 +116,9 @@ import fs from "node:fs";
 assert.equal(process.env.SUT_FIXTURE,"yes");
 assert.equal(process.env.pnpm_config_pm_on_fail,"ignore");
 assert.equal(process.env.RUNNER_PRIVATE_CANARY,undefined);
-assert.equal(process.env.AUROTRONE_BENCH_TRANSPORT_JSON,undefined);
+assert.equal(process.env.MAX_BENCH_TRANSPORT_JSON,undefined);
 assert.equal(process.cwd(),${JSON.stringify(root)});
-fs.writeFileSync(process.env.AUROTRONE_STATE_DIR+"/witness","sample");
+fs.writeFileSync(process.env.MAX_STATE_DIR+"/witness","sample");
 console.log("fixture version");
 `,
   );
@@ -144,7 +144,7 @@ console.log("fixture version");
 });
 
 it("rejects transported runtime RSS before launching the SUT filesystem helper", () => {
-  const root = memoryTempDirs.make("aurotrone-cli-rss-transport-");
+  const root = memoryTempDirs.make("max-cli-rss-transport-");
   const prefix = join(root, "transport.mjs");
   const witness = join(root, "prefix-launched");
   writeFileSync(
@@ -163,7 +163,7 @@ throw new Error("SUT prefix must not launch");`,
 });
 
 it("selects the same runtime when its launcher exits first", () => {
-  const tmpDir = memoryTempDirs.make("aurotrone-cli-rss-parent-first-");
+  const tmpDir = memoryTempDirs.make("max-cli-rss-parent-first-");
   const entryPath = join(tmpDir, "entry.mjs");
   writeFileSync(
     entryPath,
@@ -201,7 +201,7 @@ it.each([
 it.runIf(process.platform !== "win32")(
   "cleans timed-out benchmark process groups when the leader exits first",
   async ({ signal }) => {
-    const tmpDir = memoryTempDirs.make("aurotrone-cli-startup-timeout-group-");
+    const tmpDir = memoryTempDirs.make("max-cli-startup-timeout-group-");
     const entryPath = join(tmpDir, "entry.mjs");
     const leaderPidPath = join(tmpDir, "leader.pid");
     const childPidPath = join(tmpDir, "child.pid");
@@ -266,8 +266,8 @@ try {
         {
           ...process.env,
           HOME: tmpDir,
-          AUROTRONE_STATE_DIR: join(tmpDir, ".aurotrone"),
-          AUROTRONE_TEST_CLI_STARTUP_TIMEOUT_KILL_GRACE_MS: "50",
+          MAX_STATE_DIR: join(tmpDir, ".max"),
+          MAX_TEST_CLI_STARTUP_TIMEOUT_KILL_GRACE_MS: "50",
           VITEST: "1",
         },
         8_000,
@@ -325,7 +325,7 @@ it.each<[Partial<CaseResult>, string[], string?]>([
       " sample 1: exited with expected code 1 but output did not match expected clean-state markers (Gateway target:)",
     ],
   ],
-])("reports failures for %j", (overrides, expected, entry = "aurotrone.mjs") => {
+])("reports failures for %j", (overrides, expected, entry = "max.mjs") => {
   const label = `${entry} ${overrides.id ?? "version"}`;
   expect(failures(overrides, entry)).toEqual(expected.map((suffix) => label + suffix));
 });
@@ -350,7 +350,7 @@ it.each([
   ["token", ["gatewayHealthJsonWarmState", "gatewayHealthJsonFreshState"]],
 ] as const)("writes %s-auth config fixtures", (mode, ids) => {
   for (const id of ids) {
-    expect(withEnv({ AUROTRONE_GATEWAY_PORT: undefined }, () => configFixture(id))).toEqual({
+    expect(withEnv({ MAX_GATEWAY_PORT: undefined }, () => configFixture(id))).toEqual({
       gateway: { auth: { mode }, bind: "loopback", mode: "local", port: 32123 },
     });
   }
@@ -368,14 +368,14 @@ it("parses config fixture gateway ports strictly from env", () => {
     "gatewayHealthJsonWarmState",
     "gatewayHealthJsonFreshState",
   ]) {
-    expect(withEnv({ AUROTRONE_GATEWAY_PORT: "45678" }, () => configFixture(id))).toMatchObject({
+    expect(withEnv({ MAX_GATEWAY_PORT: "45678" }, () => configFixture(id))).toMatchObject({
       gateway: { port: 45678 },
     });
   }
 
   for (const invalid of ["45678abc", "127.0.0.1:45678abc"]) {
     expect(() =>
-      withEnv({ AUROTRONE_GATEWAY_PORT: invalid }, () => configFixture("gatewayHealthJson")),
-    ).toThrow("AUROTRONE_GATEWAY_PORT must be an integer >= 1");
+      withEnv({ MAX_GATEWAY_PORT: invalid }, () => configFixture("gatewayHealthJson")),
+    ).toThrow("MAX_GATEWAY_PORT must be an integer >= 1");
   }
 });

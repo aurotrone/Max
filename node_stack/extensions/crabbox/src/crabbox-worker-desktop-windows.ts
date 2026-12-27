@@ -1,7 +1,7 @@
-import type { WorkerDesktopEndpoint } from "aurotrone/plugin-sdk/plugin-entry";
+import type { WorkerDesktopEndpoint } from "max/plugin-sdk/plugin-entry";
 
 const WINDOWS_POWERSHELL = String.raw`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`;
-const WINDOWS_DESKTOP_ROOT = String.raw`C:\ProgramData\Aurotrone\cloud-workers`;
+const WINDOWS_DESKTOP_ROOT = String.raw`C:\ProgramData\Max\cloud-workers`;
 const WINDOWS_CDP_PORT = 9222;
 
 function quote(value: string): string {
@@ -13,12 +13,12 @@ function desktopDirectory(leaseId: string): string {
 }
 
 const sessionIdentity = String.raw`
-if (-not ('AurotroneActiveSession' -as [type])) {
+if (-not ('MaxActiveSession' -as [type])) {
   Add-Type @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class AurotroneActiveSession {
+public static class MaxActiveSession {
   [StructLayout(LayoutKind.Sequential)] struct Session { public int id; public IntPtr name; public int state; }
   [DllImport("wtsapi32.dll", SetLastError=true)] static extern bool WTSEnumerateSessions(IntPtr server, int reserved, int version, out IntPtr sessions, out int count);
   [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr memory);
@@ -48,10 +48,10 @@ public static class AurotroneActiveSession {
 }
 '@
 }
-$consoleSession = [AurotroneActiveSession]::Get()
+$consoleSession = [MaxActiveSession]::Get()
 if ($consoleSession -le 0) { throw 'Cloud worker requires an active interactive Windows session; reprovision the desktop worker' }
 $userSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-if ($userSid -ne [AurotroneActiveSession]::UserSid($consoleSession)) { throw 'Cloud worker active Windows account changed; reprovision the desktop worker' }
+if ($userSid -ne [MaxActiveSession]::UserSid($consoleSession)) { throw 'Cloud worker active Windows account changed; reprovision the desktop worker' }
 `;
 
 function interactiveScript(script: string, preparation = ""): string {
@@ -160,19 +160,19 @@ $vncService = Get-Service -Name tvnserver
 $serviceCommand = (Get-ItemProperty -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\tvnserver').ImagePath
 if ($serviceCommand -notmatch ('^"?' + [regex]::Escape($vncExecutable) + '"?\\s+-service$')) { throw 'Crabbox VNC service executable changed; reprovision the worker' }
 if ($vncService.Status -eq 'Running') {
-  if (-not ('AurotroneVncService' -as [type])) {
+  if (-not ('MaxVncService' -as [type])) {
     Add-Type @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class AurotroneVncService {
+public static class MaxVncService {
   [StructLayout(LayoutKind.Sequential)] struct Status { public uint type, state, accepted, error, specificError, checkpoint, waitHint, pid, flags; }
   [DllImport("advapi32.dll", SetLastError=true)] static extern bool QueryServiceStatusEx(IntPtr service, int level, out Status status, int size, out int needed);
   public static uint ProcessId(IntPtr service) { Status status; int needed; if (!QueryServiceStatusEx(service, 0, out status, Marshal.SizeOf(typeof(Status)), out needed)) throw new Win32Exception(Marshal.GetLastWin32Error()); return status.pid; }
 }
 '@
   }
-  $servicePid = [AurotroneVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle())
+  $servicePid = [MaxVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle())
   $serviceProcess = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $servicePid) -OperationTimeoutSec 5
   Assert-VncProcess $serviceProcess '-service' 0 'S-1-5-18'
   $serviceBirth = $serviceProcess.CreationDate
@@ -180,12 +180,12 @@ public static class AurotroneVncService {
   if (@($listeners | Where-Object { $_.OwningProcess -ne $servicePid }).Count) { throw 'Cloud desktop VNC port belongs to another process' }
   $serviceProcess = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $servicePid) -OperationTimeoutSec 5
   Assert-VncProcess $serviceProcess '-service' 0 'S-1-5-18'
-  if ($serviceProcess.CreationDate -ne $serviceBirth -or [AurotroneVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle()) -ne $servicePid -or [AurotroneActiveSession]::Get() -ne $consoleSession -or [AurotroneActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC service handover' }
+  if ($serviceProcess.CreationDate -ne $serviceBirth -or [MaxVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle()) -ne $servicePid -or [MaxActiveSession]::Get() -ne $consoleSession -or [MaxActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC service handover' }
   $vncService.Stop()
   $vncService.WaitForStatus([ServiceProcess.ServiceControllerStatus]::Stopped, [TimeSpan]::FromSeconds(15))
 } elseif ($vncService.Status -ne 'Stopped') { throw 'Crabbox VNC service is transitioning; reprovision the worker' }
 $existingVnc = Get-WorkerVnc $userSid $consoleSession
-if ([AurotroneActiveSession]::Get() -ne $consoleSession -or [AurotroneActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC configuration' }
+if ([MaxActiveSession]::Get() -ne $consoleSession -or [MaxActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC configuration' }
 Set-Service -Name tvnserver -StartupType Disabled
 $userKeyPath = 'Registry::HKEY_USERS\\' + $userSid + '\\Software\\TightVNC\\Server'
 if (-not $existingVnc) {
@@ -208,7 +208,7 @@ $source = $source.Replace('__CRABBOX_VNC_IDENTITY__', (ConvertTo-Json -InputObje
 
 function browserLauncher(leaseId: string): string {
   return `$ErrorActionPreference = 'Stop'
-if ($args.Count) { throw 'Aurotrone worker browser does not accept arguments' }
+if ($args.Count) { throw 'Max worker browser does not accept arguments' }
 $profile = ${quote(`${desktopDirectory(leaseId)}\\browser-profile`)}
 $browser = '__CRABBOX_BROWSER_EXECUTABLE__'
 New-Item -ItemType Directory -Force -Path $profile | Out-Null
@@ -256,7 +256,7 @@ export function createCrabboxWindowsDesktopSetup(leaseId: string, wallpaperBase6
   const directory = desktopDirectory(leaseId);
   const browser = browserLauncher(leaseId);
   const terminal = `$ErrorActionPreference = 'Stop'
-if ($args.Count) { throw 'Aurotrone worker terminal does not accept arguments' }
+if ($args.Count) { throw 'Max worker terminal does not accept arguments' }
 $child = Start-Process -FilePath ${quote(WINDOWS_POWERSHELL)} -ArgumentList '-NoLogo -NoProfile -NoExit' -WindowStyle Normal -PassThru
 Start-Sleep -Milliseconds 200
 if ($child.HasExited) { throw 'Cloud worker terminal exited before becoming ready' }`;
@@ -280,9 +280,9 @@ if ($child.HasExited) { throw 'Cloud worker terminal exited before becoming read
   [IO.File]::WriteAllText((Join-Path $directory 'terminal.ps1'), ${quote(terminal)}, [Text.UTF8Encoding]::new($false))
   $wallpaper = Join-Path $directory 'wallpaper.png'
   [IO.File]::WriteAllBytes($wallpaper, [Convert]::FromBase64String(${quote(wallpaperBase64)}))
-  if (-not ('AurotroneWallpaper' -as [type])) { Add-Type 'using System; using System.Runtime.InteropServices; public static class AurotroneWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint action, uint parameter, string value, uint flags); }' }
+  if (-not ('MaxWallpaper' -as [type])) { Add-Type 'using System; using System.Runtime.InteropServices; public static class MaxWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint action, uint parameter, string value, uint flags); }' }
   Assert-LaunchCurrent
-  if (-not [AurotroneWallpaper]::SystemParametersInfo(20, 0, $wallpaper, 3)) { throw 'Cloud worker wallpaper could not be applied' }
+  if (-not [MaxWallpaper]::SystemParametersInfo(20, 0, $wallpaper, 3)) { throw 'Cloud worker wallpaper could not be applied' }
   ${vncIdentity}
   $startedVnc = $null
   try {
@@ -358,7 +358,7 @@ export function createCrabboxWindowsDesktopNodeLauncher(): string {
   $nodeScript = $PSCommandPath + '.cjs'
   try {
     [IO.File]::WriteAllText($nodeScript, [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CRABBOX_NODE_SOURCE__')), [Text.UTF8Encoding]::new($false))
-    $env:AUROTRONE_STATE_DIR = $options.stateDir
+    $env:MAX_STATE_DIR = $options.stateDir
     Assert-LaunchCurrent
     $nodeResult = & $options.nodePath $nodeScript $cancelPath $expectedSession $expectedSid
     if ($LASTEXITCODE -ne 0) { throw 'Cloud worker interactive node launcher failed' }
@@ -370,7 +370,7 @@ const options = __CRABBOX_OPTIONS__;
 const [, , cancelPath, expectedSession, expectedSid] = process.argv;
 if (fs.existsSync(cancelPath)) throw new Error("Cloud desktop launch was cancelled");
 const log = fs.openSync(options.logPath, "a");
-const child = spawn(options.nodePath, options.nodeArgs, { cwd: options.cwd, env: { ...process.env, AUROTRONE_STATE_DIR: options.stateDir }, detached: true, windowsHide: true, stdio: ["ignore", log, log] });
+const child = spawn(options.nodePath, options.nodeArgs, { cwd: options.cwd, env: { ...process.env, MAX_STATE_DIR: options.stateDir }, detached: true, windowsHide: true, stdio: ["ignore", log, log] });
 child.once("error", error => { fs.closeSync(log); console.error(error.message); process.exitCode = 1; });
 child.once("spawn", () => {
   fs.closeSync(log);
@@ -389,7 +389,7 @@ child.once("spawn", () => {
   return `function runWindowsDesktopPowerShell(script) {
   const fs = require("node:fs");
   const path = require("node:path");
-  const directory = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aurotrone-desktop-"));
+  const directory = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "max-desktop-"));
   try {
     const scriptPath = path.join(directory, "launch.ps1");
     fs.writeFileSync(scriptPath, script, "utf8");

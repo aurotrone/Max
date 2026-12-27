@@ -60,7 +60,7 @@ function syntheticRuntimeCell(
 
 function syntheticToolCall(overrides: Partial<RuntimeParityToolCall> = {}): RuntimeParityToolCall {
   return {
-    tool: "aurotrone.synthetic",
+    tool: "max.synthetic",
     argsHash: "args-a",
     resultHash: "result-a",
     ...overrides,
@@ -69,7 +69,7 @@ function syntheticToolCall(overrides: Partial<RuntimeParityToolCall> = {}): Runt
 
 async function detectRuntimeDrift(params: {
   scenarioId: string;
-  aurotrone?: Partial<HarnessRuntimeParityCell>;
+  max?: Partial<HarnessRuntimeParityCell>;
   codex: Partial<HarnessRuntimeParityCell>;
   expectedDrift: RuntimeParityDrift;
 }): Promise<boolean> {
@@ -104,7 +104,7 @@ function syntheticPromptReport({
       schemaChars: 40,
       entries: [
         {
-          name: "aurotrone.synthetic",
+          name: "max.synthetic",
           summaryChars: 12,
           summaryHash: toolDescriptionHash,
           schemaChars: 18,
@@ -122,16 +122,16 @@ function detectHarnessDrift(
 ): boolean {
   return (
     classifyHarnessParityDrift({
-      left: syntheticRuntimeCell("aurotrone", { systemPromptReport: syntheticPromptReport() }),
+      left: syntheticRuntimeCell("max", { systemPromptReport: syntheticPromptReport() }),
       right: syntheticRuntimeCell("codex", { systemPromptReport: syntheticPromptReport(changes) }),
     }) === expectedDrift
   );
 }
 
 function detectTokenEfficiencyRegression(): boolean {
-  const aurotrone = syntheticRuntimeCell("aurotrone", {
+  const max = syntheticRuntimeCell("max", {
     runtimeSelection: "configured",
-    usageRuntimes: ["aurotrone"],
+    usageRuntimes: ["max"],
     usage: { inputTokens: 100, outputTokens: 20, totalTokens: 120 },
   });
   const codex = syntheticRuntimeCell("codex", {
@@ -142,7 +142,7 @@ function detectTokenEfficiencyRegression(): boolean {
   const runtimeParity: RuntimeParityResult = {
     scenarioId: "token-efficiency-regression",
     cells: {
-      aurotrone: { ...aurotrone, status: "pass" },
+      max: { ...max, status: "pass" },
       codex: { ...codex, status: "pass" },
     },
     drift: "none",
@@ -151,7 +151,7 @@ function detectTokenEfficiencyRegression(): boolean {
     summary: {
       run: {
         providerMode: "live-frontier",
-        runtimePair: ["aurotrone", "codex"],
+        runtimePair: ["max", "codex"],
       },
       scenarios: [
         {
@@ -176,7 +176,7 @@ function detectJsonlReplayDrift(): boolean {
       {
         transcriptPath: "synthetic.jsonl",
         userTurnCount: 2,
-        cells: { aurotrone: [{}, {}], codex: [{}, {}] },
+        cells: { max: [{}, {}], codex: [{}, {}] },
         drift: ["none", "tool-result-shape"],
         firstDriftAtTurn: 2,
       },
@@ -213,7 +213,7 @@ export async function writeQaConfidenceSelfTestArtifacts(params: {
       category: "tool-call",
       detected: await detectRuntimeDrift({
         scenarioId: "runtime-tool-call-drop",
-        aurotrone: { toolCalls: [syntheticToolCall()] },
+        max: { toolCalls: [syntheticToolCall()] },
         codex: { toolCalls: [] },
         expectedDrift: "tool-call-shape",
       }),
@@ -225,7 +225,7 @@ export async function writeQaConfidenceSelfTestArtifacts(params: {
       category: "tool-result",
       detected: await detectRuntimeDrift({
         scenarioId: "tool-result-mismatch",
-        aurotrone: { toolCalls: [syntheticToolCall()] },
+        max: { toolCalls: [syntheticToolCall()] },
         codex: { toolCalls: [syntheticToolCall({ resultHash: "result-b" })] },
         expectedDrift: "tool-result-shape",
       }),
@@ -264,7 +264,7 @@ export async function writeQaConfidenceSelfTestArtifacts(params: {
     canaries,
   };
   const lines = [
-    "# Aurotrone QA Confidence Self-Test",
+    "# Max QA Confidence Self-Test",
     "",
     `- Generated at: ${summary.generatedAt}`,
     `- Verdict: ${summary.pass ? "pass" : "fail"}`,

@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { ChannelMessagingAdapter } from "./plugins/types.core.js";
 
 export function resolveNativeCommandSessionTargets(params: {

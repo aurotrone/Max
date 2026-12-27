@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -24,7 +24,7 @@ import {
 import { retainSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { sessionWorktreeSetupConsent } from "../../config/sessions/session-worktree-intent.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
 import { emitAgentRunStatusEvent } from "../../infra/agent-run-status-events.js";
 import { toErrorObject } from "../../infra/errors.js";
@@ -82,7 +82,7 @@ const workspacePreparations = new KeyedAsyncQueue();
 type RepositorySource = NonNullable<SessionsCreateParams["repository"]>;
 
 export async function resolveRequestedSessionProject(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: Pick<SessionsCreateParams, "projectId" | "worktree">,
   client: GatewayClient | null,
   {
@@ -433,7 +433,7 @@ function retainSetupIntent(
 
 export async function prepareSessionWorkspaceForRun(params: {
   entry: InternalSessionEntry;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   runId: string;
   sessionKey: string;

@@ -1,10 +1,10 @@
-.sidebar-content:has(> aurotrone-session-diff .session-diff--mobile) {
+.sidebar-content:has(> max-session-diff .session-diff--mobile) {
   display: flex;
   overflow: hidden;
   padding: 0;
 }
 
-aurotrone-session-diff:has(> .session-diff--mobile) {
+max-session-diff:has(> .session-diff--mobile) {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -313,6 +313,6 @@ aurotrone-session-diff:has(> .session-diff--mobile) {
   height: 16px;
 }
 
-.session-diff-mobile__summary:has(+ .session-diff__files > aurotrone-panel-empty-state) {
+.session-diff-mobile__summary:has(+ .session-diff__files > max-panel-empty-state) {
   margin-bottom: 0;
 }

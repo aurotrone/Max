@@ -25,14 +25,14 @@ describe("Skill page addresses", () => {
     expect(pathForInstalledSkill("repo.skill", "settings", "/ui")).toBe(
       "/ui/settings/skills/repo%2Eskill",
     );
-    expect(pathForAuroHubSkill("@aurotrone/gog")).toBe("/skills/aurohub/@aurotrone/gog");
+    expect(pathForAuroHubSkill("@max/gog")).toBe("/skills/aurohub/@max/gog");
     expect(skillPageFromPath("/ui/settings/skills/repo%2Eskill", "/ui")).toEqual({
       kind: "installed",
       skillKey: "repo.skill",
     });
-    expect(skillPageFromPath("/skills/aurohub/@aurotrone/gog")).toEqual({
+    expect(skillPageFromPath("/skills/aurohub/@max/gog")).toEqual({
       kind: "aurohub",
-      ref: "@aurotrone/gog",
+      ref: "@max/gog",
     });
     expect(skillPageFromPath("/skills/workshop")).toBeNull();
     expect(skillPageFromPath("/skills/installed/..")).toBeNull();
@@ -42,10 +42,10 @@ describe("Skill page addresses", () => {
     expect(
       canonicalSkillsRouteLocation({
         pathname: "/skills",
-        search: "?aurohub=%40aurotrone%2Fgog&agent=main",
+        search: "?aurohub=%40max%2Fgog&agent=main",
         hash: "",
       }),
-    ).toEqual({ pathname: "/skills/aurohub/@aurotrone/gog", search: "?agent=main", hash: "" });
+    ).toEqual({ pathname: "/skills/aurohub/@max/gog", search: "?agent=main", hash: "" });
     expect(
       canonicalSkillsRouteLocation({ pathname: "/skills", search: "?agent=main", hash: "" }),
     ).toBeNull();
@@ -101,11 +101,11 @@ describe("Installed skill page route", () => {
   function inventory() {
     const report = createReport([
       createSkill({ skillKey: "other", source: "unknown" }),
-      createSkill({ skillKey: "extra", source: "aurotrone-extra" }),
-      createSkill({ skillKey: "installed", source: "aurotrone-managed" }),
-      createSkill({ skillKey: "bundled", source: "aurotrone-custodian", bundled: true }),
-      createSkill({ skillKey: "learned", source: "aurotrone-workshop" }),
-      createSkill({ source: "aurotrone-workspace" }),
+      createSkill({ skillKey: "extra", source: "max-extra" }),
+      createSkill({ skillKey: "installed", source: "max-managed" }),
+      createSkill({ skillKey: "bundled", source: "max-custodian", bundled: true }),
+      createSkill({ skillKey: "learned", source: "max-workshop" }),
+      createSkill({ source: "max-workspace" }),
     ]);
     const request = vi.fn(async (method: string) => {
       if (method === "skills.status") {

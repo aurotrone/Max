@@ -1,4 +1,4 @@
-import type { NodeListNode } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { NodeListNode } from "max/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvasTool } from "./tool.js";
 
@@ -7,8 +7,8 @@ const mocks = vi.hoisted(() => ({
   listNodes: vi.fn<() => Promise<NodeListNode[]>>(async () => []),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>()),
   callGatewayTool: mocks.callGatewayTool,
   listNodes: mocks.listNodes,
 }));
@@ -20,7 +20,7 @@ const eligibleMac = {
   connected: true,
   commands: ["canvas.present", "canvas.hide", "canvas.navigate"],
 };
-const localUrl = "aurotrone://widget/local";
+const localUrl = "max://widget/local";
 
 function execute(args: Record<string, unknown>, agentSessionKey?: string) {
   return createCanvasTool({ agentSessionKey }).execute("tool-call", args);
@@ -63,7 +63,7 @@ describe("Canvas presenter tool", () => {
   });
 
   it("preserves present placement and hosted target parameters", async () => {
-    const url = "/__aurotrone__/canvas/documents/cv_1/index.html";
+    const url = "/__max__/canvas/documents/cv_1/index.html";
     const placement = { x: "10.5", y: "-2", width: "640", height: "480" };
     const result = await execute(
       { action: "present", target: url, ...placement, timeoutMs: "1500" },

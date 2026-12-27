@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { boardStore } from "./board-store.js";
 import { progressCardStore } from "./progress-card-store.js";
 
@@ -15,7 +15,7 @@ const memoryIO = await vi.hoisted(
 vi.mock("node:sqlite", memoryIO.sqlite("Gateway private card opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Gateway private card allocated a worker"));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/gateway-private-cards" };
+const env = { MAX_STATE_DIR: "/synthetic/gateway-private-cards" };
 const sessionKey = "agent:main:dashboard:incognito-cards";
 const authority = { assertCurrent() {}, authorize() {} };
 afterEach(() => {
@@ -24,10 +24,10 @@ afterEach(() => {
 });
 
 it("routes unbound Board and progress-card writes to one memory owner and never recreates deleted sessions", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   const owner = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   });
   const actor = await owner.acquire(
     { database: owner.identity, sessionKey },

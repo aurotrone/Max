@@ -21,7 +21,7 @@ import { createMainThreadStallMonitor } from "../infra/main-thread-stall.js";
 import { emitSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { emitSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { readGlobalSingleton } from "../shared/global-singleton.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { broadcastFor, createBroadcastPeer } from "./server-broadcast.test-support.js";
 import { GatewayConnectionWork } from "./server-connection-work.js";
 import { startGatewayEventSubscriptions } from "./server-runtime-subscriptions.js";
@@ -89,7 +89,7 @@ it("attributes detached lifecycle and transcript fan-out to session-event public
 });
 
 it("coalesces background process changes without invalidating session rows and stops on disposal", async () => {
-  const listeners = readGlobalSingleton(Symbol.for("aurotrone.internalSessionTranscriptListeners"));
+  const listeners = readGlobalSingleton(Symbol.for("max.internalSessionTranscriptListeners"));
   if (!(listeners instanceof Set)) {
     throw new Error("Transcript listener registry is unavailable");
   }
@@ -143,7 +143,7 @@ it.for(["before startup", "before inherited connection drain"])(
   "cancels auxiliary model work %s",
   async (phase, { signal }) => {
     let unsubs: ReturnType<typeof startGatewayEventSubscriptions> | undefined;
-    const testState = await createAurotroneTestState({ scenario: "minimal" });
+    const testState = await createMaxTestState({ scenario: "minimal" });
     const connectionWork = new GatewayConnectionWork();
     const started = createDeferred();
     const finish = createDeferred();

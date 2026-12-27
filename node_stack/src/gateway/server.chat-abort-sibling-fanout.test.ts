@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
@@ -77,7 +77,7 @@ for (const [suffix, name] of [
     const selected = [...running, ...queued];
     const failedRunId = fault ? running[3] : undefined;
     const sessionKey = (runId: string) => `agent:main:subagent:${runId}`;
-    const stateDir = process.env.AUROTRONE_STATE_DIR!;
+    const stateDir = process.env.MAX_STATE_DIR!;
     const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
     const parentSessionId = `parent-session-${suffix}`;
     const replacementScope = {

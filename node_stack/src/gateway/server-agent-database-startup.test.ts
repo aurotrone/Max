@@ -31,7 +31,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { sessionTranscriptIndexNeedsReconcile } from "../config/sessions/session-transcript-index.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   retireSqliteDatabaseAdmissionForPath,
   revokeSqliteDatabaseAdmissionsForPath,
@@ -53,15 +53,15 @@ import {
   readAgentDatabaseAdmissionRefusal,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { captureMaxAgentDatabaseExecution } from "../state/max-agent-execution.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import "./server-methods/chat-send-external-entry.js";
@@ -92,8 +92,8 @@ function probeGateway(port: number, pathname: "/healthz" | "/readyz") {
 }
 
 async function closeDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 }
 
@@ -174,7 +174,7 @@ it.for([
   "applies startup admission while $agentId follows its $outcome lifecycle",
   async ({ outcome, agentId }, { signal }) => {
     const checkHostJournalReads = outcome === "recover";
-    let recoverySource: AurotroneConfig | undefined;
+    let recoverySource: MaxConfig | undefined;
     const nativeBroker = process.platform === "linux" && !process.versions.bun;
     const brokerExpected =
       nativeBroker ||
@@ -188,7 +188,7 @@ it.for([
     };
     const recoverySecret = "synthetic-startup-recovery-secret";
     if (outcome === "recover") {
-      vi.stubEnv("AUROTRONE_TEST_RECOVERY_SECRET", recoverySecret);
+      vi.stubEnv("MAX_TEST_RECOVERY_SECRET", recoverySecret);
     }
     const env = { ...process.env };
     const cfg = loadGatewayTestConfig();
@@ -201,7 +201,7 @@ it.for([
       sessionKey: `agent:${agentId}:retained`,
     };
     const healthyAgentId = agentId === "main" ? "worker" : "main";
-    const healthyPath = openAurotroneAgentDatabase({ agentId: healthyAgentId, env }).path;
+    const healthyPath = openMaxAgentDatabase({ agentId: healthyAgentId, env }).path;
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await persistSessionTranscriptTurn(scope, {
       messages: [
@@ -210,7 +210,7 @@ it.for([
       touchSessionEntry: false,
     });
     await waitForSessionTranscriptIndexReconcile(scope);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     if (outcome === "recover") {
       saveAuthProfileStore(
         {
@@ -219,7 +219,7 @@ it.for([
             "anthropic:startup-recovery": {
               type: "api_key",
               provider: "anthropic",
-              keyRef: { source: "env", provider: "default", id: "AUROTRONE_TEST_RECOVERY_SECRET" },
+              keyRef: { source: "env", provider: "default", id: "MAX_TEST_RECOVERY_SECRET" },
             },
           },
         },
@@ -381,7 +381,7 @@ it.for([
         const startupFailure = new Error("startup stopped before Gateway adoption");
         await expect(
           withAgentDatabaseStartupAdmission(async () => {
-            await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
+            await assertMaxDatabasesReady({ env, operation: "gateway-startup", config: cfg });
             await vi.waitFor(() => expect(fs.existsSync(enteredPath)).toBe(true));
             throw startupFailure;
           }),
@@ -395,7 +395,7 @@ it.for([
       unadoptedPortClaim = portClaim;
       const port = portClaim.port;
       const startup = withAgentDatabaseStartupAdmission(async (admission) => {
-        await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
+        await assertMaxDatabasesReady({ env, operation: "gateway-startup", config: cfg });
         waitForHealthyAgent = () =>
           admission.waitForAgentPreparation(healthyAgentId, { env, signal });
         if (brokerExpected && !nativeBroker) {
@@ -455,7 +455,7 @@ it.for([
         expect(refusal()).toMatchObject({
           code: "agent-database-inspection-pending",
         });
-        expect(() => openAurotroneAgentDatabase(scope)).toThrow(AgentDatabaseAdmissionError);
+        expect(() => openMaxAgentDatabase(scope)).toThrow(AgentDatabaseAdmissionError);
         await vi.waitFor(() => expect(fs.existsSync(enteredPath)).toBe(true));
       }
       if (outcome === "recover") {
@@ -510,7 +510,7 @@ it.for([
                   modelDefinition("gpt-5.6-sol", {
                     name: "GPT-5.6",
                     api: "openai-responses",
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     contextWindow: 128000,
                     maxTokens: 4096,
                   }),
@@ -563,7 +563,7 @@ it.for([
         await waitForRecovery();
         await withinTest(maintenanceCompleted.promise, signal);
         expect(
-          withAurotroneAgentDatabaseReadOnly(
+          withMaxAgentDatabaseReadOnly(
             ({ db }) => sessionTranscriptIndexNeedsReconcile(db, scope.sessionId),
             scope,
           ),
@@ -634,17 +634,17 @@ it("admits an unsealed fleet including reserved system agents while skipping an 
   testState.agentConfig = { systemAgent: { agentId: "main" } };
   const env = { ...process.env };
   const cfg = loadGatewayTestConfig();
-  const agentIds = ["worker-a", "worker-b", "main", "aurotrone", "crestodian"];
-  const paths = agentIds.map((agentId) => openAurotroneAgentDatabase({ agentId, env }).path);
+  const agentIds = ["worker-a", "worker-b", "main", "max", "crestodian"];
+  const paths = agentIds.map((agentId) => openMaxAgentDatabase({ agentId, env }).path);
   const stalePaths = agentIds.map(
     (agentId) =>
-      openAurotroneAgentDatabase({
+      openMaxAgentDatabase({
         agentId,
         path: path.join(resolveStateDir(env), `(multiple).${agentId}.sqlite`),
         env,
       }).path,
   );
-  const leftover = openAurotroneAgentDatabase({ agentId: "unowned", env }).path;
+  const leftover = openMaxAgentDatabase({ agentId: "unowned", env }).path;
   await closeDatabases();
   for (const pathname of [...paths, leftover]) {
     revokeSqliteDatabaseAdmissionsForPath(pathname);
@@ -675,7 +675,7 @@ it("admits an unsealed fleet including reserved system agents while skipping an 
   const publishedGenerations = new Map<string, string | undefined>();
   const allOpened = createDeferredCore();
   const readGeneration = async (agentId: string, pathname: string) => {
-    const execution = captureAurotroneAgentDatabaseExecution({ agentId, path: pathname, env });
+    const execution = captureMaxAgentDatabaseExecution({ agentId, path: pathname, env });
     try {
       return execution.capturePreparedGenerationClaim()?.incarnation;
     } finally {
@@ -736,7 +736,7 @@ it("admits an unsealed fleet including reserved system agents while skipping an 
           },
         }),
       );
-      await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
+      await assertMaxDatabasesReady({ env, operation: "gateway-startup", config: cfg });
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       return {
         port: portClaim.port,
@@ -758,8 +758,8 @@ it("admits an unsealed fleet including reserved system agents while skipping an 
     }
     expect(readAgentDatabaseAdmissionRefusal("absent", { env })).toBeUndefined();
     const absentOptions = { agentId: "absent", env };
-    expect(fs.existsSync(resolveAurotroneAgentSqlitePath(absentOptions))).toBe(false);
-    expect(openAurotroneAgentDatabase(absentOptions).agentId).toBe("absent");
+    expect(fs.existsSync(resolveMaxAgentSqlitePath(absentOptions))).toBe(false);
+    expect(openMaxAgentDatabase(absentOptions).agentId).toBe("absent");
     expect(readAgentDatabaseAdmissionRefusal("unowned", { env })).toBeUndefined();
     expect(fs.readFileSync(leftover)).toEqual(leftoverBytes);
     await withinTest(openingEntered[1]!.promise, signal);
@@ -779,12 +779,12 @@ it("admits an unsealed fleet including reserved system agents while skipping an 
     );
     expect(publishedGenerations).toEqual(openedGenerations);
     expect(warnings).toHaveBeenCalledWith(
-      `Skipped ${leftover} (agent unowned): database is not a configured target; run aurotrone doctor to inspect retained data.`,
+      `Skipped ${leftover} (agent unowned): database is not a configured target; run max doctor to inspect retained data.`,
     );
     for (const [index, pathname] of stalePaths.entries()) {
       expect(fs.readFileSync(pathname).equals(staleBytes[index]!), pathname).toBe(true);
       expect(warnings).toHaveBeenCalledWith(
-        `Skipped ${pathname} (agent ${agentIds[index]}): database is not a configured target; run aurotrone doctor to inspect retained data.`,
+        `Skipped ${pathname} (agent ${agentIds[index]}): database is not a configured target; run max doctor to inspect retained data.`,
       );
     }
     for (const agentId of agentIds) {
@@ -815,7 +815,7 @@ it("reports history in a skipped unconfigured agent store as not found", async (
   testState.agentConfig = { systemAgent: { agentId: "main" } };
   const env = { ...process.env };
   const started = await withAgentDatabaseStartupAdmission(async () => {
-    await assertAurotroneDatabasesReady({
+    await assertMaxDatabasesReady({
       env,
       operation: "gateway-startup",
       config: loadGatewayTestConfig(),

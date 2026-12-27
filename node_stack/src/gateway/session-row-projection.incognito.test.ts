@@ -8,8 +8,8 @@ import { runWithSessionActorStorage } from "../config/sessions/session-actor-sto
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { identifiedClient } from "./server-methods/sessions-read-cache.test-support.js";
 import { prepareProjectedSessionPresentation } from "./session-row-presentation.js";
 import type { Lookup } from "./session-row-projection-record.js";
@@ -47,11 +47,11 @@ function presentExact(rows: SessionRowProjection, query: Lookup) {
 }
 
 it("finds retained incognito sessions from an explicit root distinct from the ambient root", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot(cfg);
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath({
+    const storePath = resolveIncognitoMaxAgentSqlitePath({
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: state.path("previous-root") },
+      env: { MAX_STATE_DIR: state.path("previous-root") },
     });
     const target = { ...sessionScope, storePath },
       key = target.sessionKey;
@@ -73,7 +73,7 @@ it("finds retained incognito sessions from an explicit root distinct from the am
 });
 
 it("reads a private parent once despite multiple durable store candidates", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sharedConfig = {
       agents: { entries: { main: {}, work: {} }, defaults: { sessionStore: { agentId: "main" } } },
     };
@@ -122,9 +122,9 @@ it("reads a private parent once despite multiple durable store candidates", asyn
 });
 
 it("keeps archived incognito rows private and retires captures when their session or owner closes", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
     const entry = {
       ...baseEntry,
       sessionId: "ephemeral-id",

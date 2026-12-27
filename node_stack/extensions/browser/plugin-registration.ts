@@ -1,21 +1,21 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeSurface } from "max/plugin-sdk/lazy-runtime";
 import type {
   AnyAgentTool,
-  AurotronePluginApi,
-  AurotronePluginGatewayEvents,
-  AurotronePluginNodeHostCommand,
-  AurotronePluginSecurityAuditCollector,
-  AurotronePluginService,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginGatewayEvents,
+  MaxPluginNodeHostCommand,
+  MaxPluginSecurityAuditCollector,
+  MaxPluginService,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
 import {
   getPluginRuntimeGatewayRequestScope,
   startLazyPluginServiceModule,
   type LazyPluginServiceHandle,
-} from "aurotrone/plugin-sdk/plugin-runtime";
-import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { createSubsystemLogger, isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/plugin-runtime";
+import { normalizeAgentId, parseAgentSessionKey } from "max/plugin-sdk/routing";
+import { createSubsystemLogger, isTruthyEnvValue } from "max/plugin-sdk/runtime-env";
 import { registerBrowserCliMetadata } from "./cli-metadata.js";
 import {
   BROWSER_REQUEST_GATEWAY_METHOD,
@@ -43,7 +43,7 @@ import {
   type SystemProfileImportState,
 } from "./src/browser/system-profile-import-state.js";
 
-const EAGER_BROWSER_CONTROL_SERVICE_ENV = "AUROTRONE_EAGER_BROWSER_CONTROL_SERVER";
+const EAGER_BROWSER_CONTROL_SERVICE_ENV = "MAX_EAGER_BROWSER_CONTROL_SERVER";
 const UNSAFE_BROWSER_CONTROL_OVERRIDE_SPECIFIER = /^(?:data|http|https|node):/i;
 const logger = createSubsystemLogger("browser");
 let hasBrowserNodeHostWork: (() => boolean) | undefined;
@@ -78,7 +78,7 @@ type BrowserToolOptions = NonNullable<
 
 function createLazyBrowserTool(
   opts?: BrowserToolOptions,
-  config?: AurotronePluginToolContext["runtimeConfig"],
+  config?: MaxPluginToolContext["runtimeConfig"],
 ): AnyAgentTool {
   const { binding, capabilities, metadata } = createBrowserToolDefinition(opts, () => config);
   return {
@@ -95,7 +95,7 @@ function createLazyBrowserTool(
   };
 }
 
-function createBrowserToolOptions(ctx: AurotronePluginToolContext): BrowserToolOptions {
+function createBrowserToolOptions(ctx: MaxPluginToolContext): BrowserToolOptions {
   const mediaChannel = ctx.deliveryContext?.channel ?? ctx.messageChannel;
   const mediaChatType = deriveChatTypeFromSessionKey(ctx.sessionKey);
   return {
@@ -154,7 +154,7 @@ export const browserPluginReload = {
   ],
 };
 
-function createBrowserProxyNodeHostCommand(command: string): AurotronePluginNodeHostCommand {
+function createBrowserProxyNodeHostCommand(command: string): MaxPluginNodeHostCommand {
   return {
     command,
     cap: "browser",
@@ -183,12 +183,12 @@ function createBrowserProxyNodeHostCommand(command: string): AurotronePluginNode
   };
 }
 
-export const browserPluginNodeHostCommands: AurotronePluginNodeHostCommand[] = [
+export const browserPluginNodeHostCommands: MaxPluginNodeHostCommand[] = [
   createBrowserProxyNodeHostCommand(BROWSER_PROXY_COMMAND),
   createBrowserProxyNodeHostCommand(BROWSER_PROXY_UPLOAD_COMMAND),
 ];
 
-export const browserSecurityAuditCollectors: AurotronePluginSecurityAuditCollector[] = [
+export const browserSecurityAuditCollectors: MaxPluginSecurityAuditCollector[] = [
   async (ctx) => {
     const { collectBrowserSecurityAuditFindings } = await loadBrowserRegistrationRuntimeModule();
     return collectBrowserSecurityAuditFindings(ctx);
@@ -196,7 +196,7 @@ export const browserSecurityAuditCollectors: AurotronePluginSecurityAuditCollect
 ];
 
 function bindBrowserDashboardEvents(
-  events: AurotronePluginGatewayEvents,
+  events: MaxPluginGatewayEvents,
   onWarn: (message: string) => void,
 ): () => Promise<void> {
   const runtime = getBrowserStateRuntime();
@@ -300,7 +300,7 @@ function bindBrowserDashboardEvents(
 
 function createLazyBrowserPluginService(
   runtime: ReturnType<typeof initializeBrowserSessionTabStore>,
-): AurotronePluginService {
+): MaxPluginService {
   let handle: LazyPluginServiceHandle | null = null;
   let stopDashboardEvents: (() => Promise<void>) | undefined;
   let stopTabCleanup: (() => Promise<void>) | undefined;
@@ -323,8 +323,8 @@ function createLazyBrowserPluginService(
       if (isTruthyEnvValue(process.env[EAGER_BROWSER_CONTROL_SERVICE_ENV]) && !handle) {
         await loadBrowserRegistrationRuntimeModule();
         handle = await startLazyPluginServiceModule({
-          skipEnvVar: "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-          overrideEnvVar: "AUROTRONE_BROWSER_CONTROL_MODULE",
+          skipEnvVar: "MAX_SKIP_BROWSER_CONTROL_SERVER",
+          overrideEnvVar: "MAX_BROWSER_CONTROL_MODULE",
           validateOverrideSpecifier: (specifier) => {
             const trimmed = specifier.trim();
             if (UNSAFE_BROWSER_CONTROL_OVERRIDE_SPECIFIER.test(trimmed)) {
@@ -379,7 +379,7 @@ function createLazyBrowserPluginService(
   };
 }
 
-export function registerBrowserPlugin(api: AurotronePluginApi) {
+export function registerBrowserPlugin(api: MaxPluginApi) {
   const runtime = initializeBrowserSessionTabStore(api.runtime);
   api.session.controls.registerControlUiDescriptor({
     id: "dashboard",
@@ -402,7 +402,7 @@ export function registerBrowserPlugin(api: AurotronePluginApi) {
           type: "string",
           maxLength: 128,
           description:
-            "Administrator-only local managed profile (default aurotrone). Session browser uses the configured default profile; omit this property.",
+            "Administrator-only local managed profile (default max). Session browser uses the configured default profile; omit this property.",
         },
       },
     },
@@ -439,7 +439,7 @@ export function registerBrowserPlugin(api: AurotronePluginApi) {
   );
   api.lifecycle.onDispose?.(releaseImportStateStore);
   api.registerTool(
-    (ctx: AurotronePluginToolContext) => {
+    (ctx: MaxPluginToolContext) => {
       const config = ctx.getRuntimeConfig?.() ?? ctx.runtimeConfig ?? ctx.config;
       return createLazyBrowserTool(
         { ...createBrowserToolOptions(ctx), decisions: api.runtime.decisions },
@@ -477,7 +477,7 @@ export function registerBrowserPlugin(api: AurotronePluginApi) {
   for (const { path, client, loadUpgrade } of [
     {
       path: "/browser/extension",
-      client: "the Aurotrone Chrome extension",
+      client: "the Max Chrome extension",
       loadUpgrade: async () =>
         (await getGatewayExtensionRelayModule()).handleGatewayExtensionUpgrade,
     },

@@ -2,7 +2,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 type ControllerContextExit = <T>(run: () => T) => T;
 const cleanupContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionControllerCleanupContext"),
+  Symbol.for("max.sessionControllerCleanupContext"),
   (): { exit?: ControllerContextExit } => ({}),
 );
 

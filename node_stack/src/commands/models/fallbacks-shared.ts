@@ -4,7 +4,7 @@ import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { resolveAgentModelFallbackValues, toAgentModelListLike } from "../../config/model-input.js";
 import type { AgentModelEntryConfig } from "../../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { type RuntimeEnv, writeRuntimeJson, writeRuntimeStdout } from "../../runtime.js";
 import {
   ensureFlagCompatibility,
@@ -23,18 +23,18 @@ function listCommandForFallbackKey(key: DefaultsFallbackKey): string {
   return key === "imageModel" ? "models image-fallbacks list" : "models fallbacks list";
 }
 
-function getFallbacks(cfg: AurotroneConfig, key: DefaultsFallbackKey): string[] {
+function getFallbacks(cfg: MaxConfig, key: DefaultsFallbackKey): string[] {
   return resolveAgentModelFallbackValues(cfg.agents?.defaults?.[key]);
 }
 
 function patchDefaultsFallbacks(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     key: DefaultsFallbackKey;
     fallbacks: string[];
     models?: Record<string, AgentModelEntryConfig>;
   },
-): AurotroneConfig {
+): MaxConfig {
   const existing = toAgentModelListLike(cfg.agents?.defaults?.[params.key]);
   return {
     ...cfg,
@@ -116,7 +116,7 @@ export async function changeFallbacksCommand(
           : existing.filter((_, index) => existingKeys[index] !== targetKey);
       if (params.action === "remove" && fallbacks.length === existing.length) {
         throw new Error(
-          `${params.notFoundLabel} not found: ${targetKey}. Run ${formatCliCommand(`aurotrone ${listCommandForFallbackKey(params.key)}`)} to see configured fallbacks.`,
+          `${params.notFoundLabel} not found: ${targetKey}. Run ${formatCliCommand(`max ${listCommandForFallbackKey(params.key)}`)} to see configured fallbacks.`,
         );
       }
 

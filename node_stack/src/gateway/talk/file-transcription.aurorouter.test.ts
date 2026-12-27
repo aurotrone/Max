@@ -1,6 +1,6 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
-import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
+import { withServer, withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import {
   createTalkFileTranscriptionSession,
@@ -30,7 +30,7 @@ describe("Talk AuroRouter file transcription", () => {
             );
           },
           async (baseUrl) => {
-            const cfg: AurotroneConfig = {
+            const cfg: MaxConfig = {
               plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
               models: {
                 providers: {

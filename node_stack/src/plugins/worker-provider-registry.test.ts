@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as bundledDiscovery from "./bundled-discovery-state.js";
 import { createPluginRecord } from "./loader-records.js";
@@ -147,10 +147,10 @@ function createHarness() {
   registry.plugins.push(owner);
   markPluginRegistryActive(registry);
   let currentRegistry = registry;
-  const profiles: NonNullable<NonNullable<AurotroneConfig["cloudWorkers"]>["profiles"]> = {
+  const profiles: NonNullable<NonNullable<MaxConfig["cloudWorkers"]>["profiles"]> = {
     project: { provider: "cloud-a", settings: { location: "one" } },
   };
-  const config: AurotroneConfig = { cloudWorkers: { profiles } };
+  const config: MaxConfig = { cloudWorkers: { profiles } };
   const controller = new AbortController();
   const warn = vi.fn<(message: string) => void>();
   const addProvider = (id: string, maintain: NonNullable<WorkerProvider["maintain"]>) => {

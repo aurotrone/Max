@@ -1,19 +1,19 @@
 import { normalizeConfigMachineStateKey } from "./config-machine-state-row.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db-contract.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-} from "./aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+} from "./max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import { createAuthProfileCredentialWriteAdmission } from "./user-model-account-authority.js";
 
 export async function readConfigMachineStateAsync<T>(
   key: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): Promise<T | undefined> {
   const read = () =>
-    executeExistingAurotroneStateRead(options, { type: "machineState.read", input: { key } });
+    executeExistingMaxStateRead(options, { type: "machineState.read", input: { key } });
   const result = await (behavior.artifactPreservingReadOnly
     ? withArtifactPreservingStateReads(read)
     : read());
@@ -26,9 +26,9 @@ export async function readConfigMachineStateAsync<T>(
 
 export async function readVoiceWakeMachineState(
   key: "voicewake.triggers" | "voicewake.routing",
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<{ value: unknown; updatedAtMs: number } | undefined> {
-  const result = await executeExistingAurotroneStateRead(options, { type: key });
+  const result = await executeExistingMaxStateRead(options, { type: key });
   if (!result) {
     return undefined;
   }
@@ -40,12 +40,12 @@ export async function readVoiceWakeMachineState(
 export async function writeConfigMachineStateAsync(
   key: string,
   value: unknown,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<number> {
-  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
+  const { runMaxStateWorkerOperation } = await import("./max-state-worker-store.js");
   const stateKey = normalizeConfigMachineStateKey(key);
-  const context = captureAurotroneStateWorkerContext(options);
-  return runAurotroneStateWorkerOperation(
+  const context = captureMaxStateWorkerContext(options);
+  return runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "machineState.write", input: { key: stateKey, value } }),
     stateKey === "authProfiles.store"

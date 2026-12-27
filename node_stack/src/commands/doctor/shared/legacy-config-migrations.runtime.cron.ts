@@ -7,7 +7,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_CRON: LegacyConfigMigrationSpec[] 
       {
         path: ["cron", "webhook"],
         message:
-          'cron.webhook was retired after per-job delivery migration. Run "aurotrone doctor --fix".',
+          'cron.webhook was retired after per-job delivery migration. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -25,7 +25,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_CRON: LegacyConfigMigrationSpec[] 
       {
         path: ["cron", "runLog"],
         message:
-          'cron.runLog is retired; run history now has fixed per-job retention. Run "aurotrone doctor --fix".',
+          'cron.runLog is retired; run history now has fixed per-job retention. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {

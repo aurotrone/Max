@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   formatFastModeCommandOptions,
   formatFastModeStatusValue,
@@ -13,14 +13,14 @@ function resolve(options: Partial<Parameters<typeof resolveFastModeState>[0]>) {
 function modelConfig(
   params: Record<string, unknown>,
   key = "openai/gpt-5.5",
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
-): AurotroneConfig {
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]> = {},
+): MaxConfig {
   return { agents: { defaults: { ...defaults, models: { [key]: { params } } } } };
 }
 
 it("reads fast-mode inputs without deriving unrelated agent defaults", () => {
   let unrelatedReads = 0;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         fastModeDefault: true,

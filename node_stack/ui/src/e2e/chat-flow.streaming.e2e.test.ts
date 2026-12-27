@@ -129,7 +129,7 @@ suite.define(() => {
       await group.hover();
     }
     await expect.poll(() => presentation(group)).toEqual({ opacity: "1", pointerEvents: "auto" });
-    expect(await footer(group).locator(".chat-sender-name").textContent()).toBe("Aurotrone");
+    expect(await footer(group).locator(".chat-sender-name").textContent()).toBe("Max");
     expect(
       requireString(
         await footer(group).locator(".chat-group-timestamp").textContent(),
@@ -205,7 +205,7 @@ suite.define(() => {
         ),
       );
       const gatewayErrorText =
-        "Agent failed before reply: Session became active in another runner; wait for it to finish before continuing.\nTo view logs, run `aurotrone logs --follow` in a terminal.";
+        "Agent failed before reply: Session became active in another runner; wait for it to finish before continuing.\nTo view logs, run `max logs --follow` in a terminal.";
       const historyReads = (await gateway.getRequests("chat.history")).length;
       await captureUiProof(suite, page, `chat-early-error-${label}`, "before-feedback.png");
       await gateway.emitGatewayEvent(
@@ -408,7 +408,7 @@ suite.define(() => {
       page,
       ({ runId: expectedRunId }) => {
         const state = document.querySelector<HTMLElement & { state: ChatHost }>(
-          "aurotrone-chat-pane",
+          "max-chat-pane",
         )?.state;
         return state !== undefined && state.chatRunId === expectedRunId && !state.chatSending;
       },
@@ -419,7 +419,7 @@ suite.define(() => {
       page,
       ({ runId: expectedRunId }) => {
         const state = document.querySelector<HTMLElement & { state: ChatHost }>(
-          "aurotrone-chat-pane",
+          "max-chat-pane",
         )?.state;
         return (
           state !== undefined && state.chatRunId === expectedRunId && state.chatQueue.length === 0

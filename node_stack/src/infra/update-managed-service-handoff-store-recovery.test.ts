@@ -7,7 +7,7 @@ import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 
 const fixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: () => fixture.root }));
+vi.mock("./tmp-max-dir.js", () => ({ resolvePreferredMaxTmpDir: () => fixture.root }));
 
 const unix = process.platform === "win32" ? it.skip : it;
 let configPath: string;
@@ -15,7 +15,7 @@ let databasePath: string;
 beforeEach(() => {
   fixture.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "handoff-store-")));
   fs.chmodSync(fixture.root, 0o700);
-  configPath = path.join(fixture.root, "aurotrone.json");
+  configPath = path.join(fixture.root, "max.json");
   databasePath = path.join(fixture.root, "managed-update-handoffs.sqlite");
 });
 afterEach(() => {

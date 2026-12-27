@@ -56,7 +56,7 @@ const SIGNAL_CLI_DROPPED_ENV_HINT_KEYS = new Set([
 ]);
 
 const SIGNAL_MANAGED_DAEMON_ENV_DOCS_URL =
-  "https://docs.aurotrone.ai/channels/signal#managed-daemon-environment";
+  "https://docs.max.ai/channels/signal#managed-daemon-environment";
 
 function isSignalDaemonEnvKeyInherited(name: string): boolean {
   return (
@@ -107,7 +107,7 @@ export function listSignalDaemonDroppedEnvHints(source: NodeJS.ProcessEnv = proc
 
 export function formatSignalDaemonDroppedEnvNotice(names: readonly string[]): string {
   return (
-    `The managed signal-cli daemon does not inherit ${names.join(", ")} from the Aurotrone process environment. ` +
+    `The managed signal-cli daemon does not inherit ${names.join(", ")} from the Max process environment. ` +
     "signal-cli's JVM takes proxy and trust-store settings from Java system properties: pass them in " +
     "JAVA_TOOL_OPTIONS (for example -Dhttps.proxyHost=<host> -Dhttps.proxyPort=<port>, or " +
     "-Djavax.net.ssl.trustStore=<path> for a private CA), set the variables inside a transport.cliPath " +

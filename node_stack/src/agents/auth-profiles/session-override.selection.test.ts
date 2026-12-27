@@ -1,12 +1,12 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import {
   loadSessionEntryReadOnly,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createApiKeyCredential,
   createOAuthRefreshCredential,
@@ -23,7 +23,7 @@ import {
 
 const OAUTH_PROFILE_ID = "openai:subscription";
 
-function withProfiles(run: (state: AurotroneTestState) => Promise<void>) {
+function withProfiles(run: (state: MaxTestState) => Promise<void>) {
   return withAuthState(async (state) => {
     authStoreMocks.state.hasSource = true;
     authStoreMocks.state.store = {
@@ -48,12 +48,12 @@ function automatic(overrides: Partial<SessionEntry> = {}) {
 }
 
 async function select(
-  state: AurotroneTestState,
+  state: MaxTestState,
   params: {
     sessionEntry?: SessionEntry;
     configuredProfileId?: string;
     modelId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
   },
 ) {
   const sessionEntry = params.sessionEntry ?? { sessionId: "s1", updatedAt: 1 };
@@ -109,7 +109,7 @@ it.each(["openai:removed", "amazon-bedrock:default"])(
   (profileId) =>
     withProfiles(async (state) => {
       const missing = profileId === "openai:removed";
-      const cfg: AurotroneConfig = missing
+      const cfg: MaxConfig = missing
         ? {}
         : {
             auth: { profiles: { [profileId]: { provider: "amazon-bedrock", mode: "aws-sdk" } } },

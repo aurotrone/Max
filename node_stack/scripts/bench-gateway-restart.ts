@@ -193,19 +193,19 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "skipChannels",
     name: "gateway restart, skip channels",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: BASE_CONFIG,
   },
   {
     id: "skipChannelsAcpxProbe",
     name: "gateway restart, skip channels, ACPX startup probe on",
-    env: { AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "1", AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_ACPX_RUNTIME_STARTUP_PROBE: "1", MAX_SKIP_CHANNELS: "1" },
     config: BASE_CONFIG,
   },
   {
     id: "skipChannelsNoAcpxProbe",
     name: "gateway restart, skip channels, ACPX startup probe off",
-    env: { AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "0", AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_ACPX_RUNTIME_STARTUP_PROBE: "0", MAX_SKIP_CHANNELS: "1" },
     config: BASE_CONFIG,
   },
   {
@@ -216,7 +216,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "fiftyPlugins",
     name: "gateway restart, 50 manifest plugins",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     pluginActivationOnStartup: true,
     pluginCount: 50,
     config: BASE_CONFIG,
@@ -262,7 +262,7 @@ function parseOptions(argv: string[] = process.argv.slice(2)): CliOptions {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone Gateway restart benchmark
+  console.log(`Max Gateway restart benchmark
 
 Usage:
   pnpm test:restart:gateway -- [options]
@@ -713,7 +713,7 @@ async function runGatewaySample(
     buildGatewayBenchChildArgs(options.entry, port, gatewayBenchCpuProfileArgs(options.cpuProfDir)),
     options,
   );
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-gateway-restart-bench-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-gateway-restart-bench-"));
   const configPath = writeConfig(root, options.benchCase);
   const env = sanitizedEnv(root, configPath, options.benchCase);
   const sampleStartAt = performance.now();

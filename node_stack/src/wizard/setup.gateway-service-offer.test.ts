@@ -24,7 +24,7 @@ vi.mock("../daemon/systemd.js", async (importOriginal) => ({
 describe("canOfferGatewayServiceForOnboarding", () => {
   const argv = process.argv;
   const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
-  const durable = path.join(path.sep, "usr", "lib", "node_modules", "aurotrone", "aurotrone.mjs");
+  const durable = path.join(path.sep, "usr", "lib", "node_modules", "max", "max.mjs");
 
   beforeEach(() => {
     process.argv = ["node", durable];
@@ -42,7 +42,7 @@ describe("canOfferGatewayServiceForOnboarding", () => {
   });
 
   it("offers the service when running from npx", async () => {
-    process.argv = ["node", path.join(path.sep, "home", "test", ".npm", "_npx", "abc", "aurotrone")];
+    process.argv = ["node", path.join(path.sep, "home", "test", ".npm", "_npx", "abc", "max")];
     await expect(canOfferGatewayServiceForOnboarding()).resolves.toBe(true);
   });
 

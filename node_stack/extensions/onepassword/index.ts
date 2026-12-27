@@ -1,11 +1,11 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizePluginsConfig,
   resolveEffectiveEnableState,
   resolveLivePluginConfigObject,
-} from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-config-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import type { AuditRow, PendingAuthorization, StandingGrant } from "./src/broker.js";
 import { OnePasswordBroker } from "./src/broker.js";
 import { MAX_REGISTERED_ITEMS, parseOnePasswordConfig } from "./src/config.js";
@@ -23,7 +23,7 @@ export default definePluginEntry({
   register(api) {
     const startupConfig = parseOnePasswordConfig(api.pluginConfig);
     const resolveCurrentConfig = () => {
-      const liveConfig = api.runtime.config.current() as AurotroneConfig;
+      const liveConfig = api.runtime.config.current() as MaxConfig;
       const livePluginConfig = resolveLivePluginConfigObject(
         () => liveConfig,
         "onepassword",

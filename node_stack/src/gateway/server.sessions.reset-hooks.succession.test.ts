@@ -15,7 +15,7 @@ import {
 } from "./test/server-sessions.test-helpers.js";
 
 const cleanupSessionResources = vi.hoisted(() => vi.fn());
-vi.mock(import("@aurotrone/ai/internal/runtime"), async (importOriginal) => ({
+vi.mock(import("@max/ai/internal/runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   cleanupSessionResources,
 }));

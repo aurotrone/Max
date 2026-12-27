@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatMediaUnderstandingBody } from "../../../packages/media-understanding-common/src/format.js";
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
 import type { CurrentInboundPromptContext } from "../../agents/embedded-agent-runner/run/params.js";
@@ -89,7 +89,7 @@ import { shouldApplyStartupContext, buildSessionStartupContextPrelude } from "./
 import { resolveTypingMode } from "./typing-mode.js";
 import { resolveRunTypingPolicy } from "./typing-policy.js";
 
-const ROOM_EVENT_PROMPT = "[Aurotrone room event]";
+const ROOM_EVENT_PROMPT = "[Max room event]";
 const RESUMABLE_ROOM_CONTEXT_OMITTED_PREFIXES = [
   "Conversation context (chronological, selected for current message):",
   "Chat history since last reply:",
@@ -466,7 +466,7 @@ export async function prepareReplyRunContext(params: RunPreparedReplyParams) {
       await typing.onReplyStart();
     }
     return finishReplyPreparation(typing, () => ({
-      text: "Aurotrone received no text. Send a message with text or add a caption.",
+      text: "Max received no text. Send a message with text or add a caption.",
     }));
   }
 
@@ -624,7 +624,7 @@ export async function prepareReplyRunContext(params: RunPreparedReplyParams) {
     const effectiveBaseBody =
       roomEventBody ?? (hasUserBody ? resetModelBody : MEDIA_ONLY_USER_TEXT);
     const transcriptBody = isBareSessionReset
-      ? softResetTail || `[Aurotrone session ${startupAction}]`
+      ? softResetTail || `[Max session ${startupAction}]`
       : ctx.MediaUnderstandingTranscriptText === undefined
         ? effectiveBaseBody
         : isRoomEvent

@@ -21,7 +21,7 @@ import { readPreparedServerMethodModelCatalogs } from "./server-methods/optional
 import type { GatewayHostLifecycle } from "./server-public.js";
 import type { SessionRowProjection } from "./session-row-projection.js";
 
-const projectionWork = channel("aurotrone.session.projection");
+const projectionWork = channel("max.session.projection");
 
 type GatewayCoreRuntime = Awaited<ReturnType<typeof startGatewayCoreRuntime>>;
 type GatewayLogger = ReturnType<typeof createSubsystemLogger>;

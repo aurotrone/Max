@@ -13,11 +13,11 @@ describe("bundled plugin icons", () => {
   it("packages a local 512px identity PNG and activity SVG for every bundled plugin", () => {
     const manifestPaths = listGitTrackedFiles({
       repoRoot,
-      pathspecs: "extensions/*/aurotrone.plugin.json",
+      pathspecs: "extensions/*/max.plugin.json",
     });
     expect(manifestPaths).not.toBeNull();
     const bundledManifestPaths = (manifestPaths ?? []).filter((manifestPath) =>
-      /^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(manifestPath),
+      /^extensions\/[^/]+\/max\.plugin\.json$/u.test(manifestPath),
     );
     expect(bundledManifestPaths.length).toBeGreaterThan(0);
 

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareConversationCapabilityProfile } from "../agents/conversation-capability-profile.js";
 import { clearGitHubCredentialVerificationCache } from "../agents/github-oauth-client.js";
@@ -20,7 +20,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
@@ -31,10 +31,10 @@ import {
   withPluginRuntimeRegistryScope,
 } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import type { AurotronePluginDefinition } from "../plugins/types.js";
+import type { MaxPluginDefinition } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import { createRequestGatewayMethodRegistry } from "./server-methods.js";
 import { createControlUiRequestOptions } from "./server-methods/control-ui-request.test-support.js";
@@ -47,18 +47,18 @@ import {
 } from "./server-plugin-in-process-dispatch.test-support.js";
 import { resetTestPluginRegistry, setTestPluginRegistry } from "./test-helpers.plugin-registry.js";
 
-const { default: github } = await loadBundledPluginFacade<{ default: AurotronePluginDefinition }>({
+const { default: github } = await loadBundledPluginFacade<{ default: MaxPluginDefinition }>({
   pluginId: "github",
   artifactBasename: "index.ts",
 });
 const profileId = `ghp_${"7".repeat(32)}`;
 const token = "synthetic-github-reader-credential";
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let fixture: Awaited<ReturnType<typeof createFixture>> | undefined;
 const cleanups: Array<() => void> = [];
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     scenario: "minimal",
     env: { GH_TOKEN: undefined, GITHUB_TOKEN: undefined },
   });
@@ -76,7 +76,7 @@ afterEach(async () => {
 });
 
 async function createFixture(allow?: string[], throughSearch = false) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { reader: { workspace: state.workspaceDir, tools: { github: { profileId } } } },
     },

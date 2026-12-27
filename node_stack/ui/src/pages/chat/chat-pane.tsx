@@ -60,7 +60,7 @@ function synchronizeInputs(runtime: ChatPaneRuntime, host: ChatPaneProps) {
 }
 
 export const ChatPaneView = defineSolidBridge<ChatPaneProps, PaneMethods>(
-  "aurotrone-chat-pane",
+  "max-chat-pane",
   (_props, element) => {
     const runtime = new ChatPaneRuntime(element, useApplication());
     runtimes.set(element, runtime);
@@ -146,14 +146,14 @@ export const ChatPaneView = defineSolidBridge<ChatPaneProps, PaneMethods>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-pane": ChatPaneElement;
+    "max-chat-pane": ChatPaneElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-pane": HTMLAttributes<ChatPaneElement> & {
+      "max-chat-pane": HTMLAttributes<ChatPaneElement> & {
         [Key in keyof ChatPaneProps as `prop:${Key}`]?: ChatPaneProps[Key];
       };
     }

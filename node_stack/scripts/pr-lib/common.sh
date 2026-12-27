@@ -19,9 +19,9 @@ require_artifact() {
 validate_pr_temp_storage() {
   local temp_dir="${TMPDIR:-/tmp}"
   local probe=""
-  if ! probe=$(mktemp "${temp_dir%/}/aurotrone-pr.XXXXXX"); then
+  if ! probe=$(mktemp "${temp_dir%/}/max-pr.XXXXXX"); then
     :
-  elif ! printf 'aurotrone-pr-temp-probe\n' >"$probe"; then
+  elif ! printf 'max-pr-temp-probe\n' >"$probe"; then
     rm -f "$probe" 2>/dev/null || true
   elif rm -f "$probe"; then
     return 0
@@ -83,7 +83,7 @@ EOF_NODE
 }
 
 root_changelog_update_allowed_for_pr() {
-  case "${AUROTRONE_ALLOW_ROOT_CHANGELOG_PR:-}" in
+  case "${MAX_ALLOW_ROOT_CHANGELOG_PR:-}" in
     1|true|TRUE|yes|YES|on|ON)
       printf 'override\n'
       return 0
@@ -105,7 +105,7 @@ import { pathToFileURL } from "node:url";
 const [version, base, root] = process.argv.slice(2);
 const { loadReleaseChangelog, checkChangelogLayout, changelogEntryPath, isReleaseChangelogPath } =
   await import(pathToFileURL(`${root}/scripts/lib/release-changelog.mjs`));
-const git = (...args) => execFileSync(process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git", args, { encoding: "utf8", maxBuffer: Infinity });
+const git = (...args) => execFileSync(process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git", args, { encoding: "utf8", maxBuffer: Infinity });
 const read = (ref) => git("show", `${ref}:CHANGELOG.md`);
 const changed = git("diff", "--name-only", "--no-renames", "-z", base, "HEAD", "--", "CHANGELOG.md", "CHANGELOG/").split("\0").filter(Boolean);
 const release = loadReleaseChangelog({ rootDir: process.cwd(), ref: "HEAD", version });
@@ -115,7 +115,7 @@ if (release.layout === "split") {
   checkChangelogLayout({ rootDir: process.cwd(), ref: "HEAD" });
   if (changed.some((file) => !isReleaseChangelogPath(file, { version }))) process.exit(1);
   const entry = changelogEntryPath(version);
-  const indexLine = `- [${version}](${entry}) · [Raw](https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${entry})\n`;
+  const indexLine = `- [${version}](${entry}) · [Raw](https://github.com/max/Max/raw/refs/heads/main/${entry})\n`;
   const outside = (text) => text.replace(indexLine, "");
   if (outside(read(base)) !== outside(read("HEAD"))) process.exit(1);
   process.exit(0);
@@ -230,7 +230,7 @@ read_pr_view_json() {
   local fields="$2"
   local max_attempts=3
   local temp_dir
-  temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-view.XXXXXX") || {
+  temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/max-pr-view.XXXXXX") || {
     echo "Unable to create temporary storage for GitHub PR metadata." >&2
     return 1
   }
@@ -351,7 +351,7 @@ pr_contributor_allows_human_trailers() {
   normalized=$(printf '%s' "$contrib" | tr '[:upper:]' '[:lower:]')
 
   case "$normalized" in
-    ""|"null"|"app/"*|"codex"|"aurotrone"|"aurosweeper"|"aurotrone-aurosweeper"|"aurosweeper[bot]"|"aurotrone-aurosweeper[bot]"|"aurotrone")
+    ""|"null"|"app/"*|"codex"|"max"|"aurosweeper"|"max-aurosweeper"|"aurosweeper[bot]"|"max-aurosweeper[bot]"|"max")
       return 1
       ;;
   esac
@@ -629,7 +629,7 @@ remove_worktree_if_present() {
         pr="${registered_path##*/}"
         pr="${pr#pr-}"
         seed=$(pr_git rev-parse --verify "refs/heads/temp/pr-$pr^{commit}") || exit 1
-        scratch=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-clone.XXXXXX") || exit 1
+        scratch=$(mktemp -d "${TMPDIR:-/tmp}/max-pr-clone.XXXXXX") || exit 1
         trap 'rm -rf -- "$scratch"' EXIT
         export GIT_INDEX_FILE="$scratch/index" GIT_OPTIONAL_LOCKS=0
         pr_git "${proof_git[@]}" read-tree --no-sparse-checkout "$seed" || exit 1

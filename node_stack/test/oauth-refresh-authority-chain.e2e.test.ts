@@ -19,13 +19,13 @@ import {
 import type { AuthProfileStore, OAuthCredential } from "../src/agents/auth-profiles/types.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { createDeferredCore } from "../src/shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../src/state/max-state-db.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const TEST_TIMEOUT_MS = 180_000;
 const REQUEST_TIMEOUT_MS = 60_000;
@@ -86,7 +86,7 @@ type ControlledProvider = {
   tokenRequests: TokenClass[];
 };
 type Scenario = {
-  instance: AurotroneTestInstance;
+  instance: MaxTestInstance;
   pluginRoot: string;
   provider: ControlledProvider;
 };
@@ -105,8 +105,8 @@ afterEach(async () => {
     await scenario.instance.cleanup();
     await scenario.provider.stop();
     await fs.rm(scenario.pluginRoot, { recursive: true, force: true });
-    closeAurotroneAgentDatabasesForTest(scenario.instance.stateDir);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest(scenario.instance.stateDir);
+    closeMaxStateDatabaseForTest();
   }
 });
 
@@ -257,7 +257,7 @@ async function startControlledProvider(): Promise<ControlledProvider> {
 async function writeProviderPlugin(pluginDir: string, tokenUrl: string): Promise<void> {
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify(
       {
         id: PROVIDER_ID,
@@ -319,8 +319,8 @@ function createConfig(pluginDir: string, providerBaseUrl: string) {
         systemAgent: { agentId: "owner" },
         model: { primary: OWNER_MODEL_REF, fallbacks: [] },
         models: {
-          [OWNER_MODEL_REF]: { agentRuntime: { id: "aurotrone" } },
-          [PEER_MODEL_REF]: { agentRuntime: { id: "aurotrone" } },
+          [OWNER_MODEL_REF]: { agentRuntime: { id: "max" } },
+          [PEER_MODEL_REF]: { agentRuntime: { id: "max" } },
         },
         workspace: "~/workspace",
         skills: [],
@@ -360,17 +360,17 @@ function createConfig(pluginDir: string, providerBaseUrl: string) {
 
 async function createScenario(name: string): Promise<Scenario> {
   const provider = await startControlledProvider();
-  const pluginRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-oauth-authority-plugin-"));
+  const pluginRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-oauth-authority-plugin-"));
   const pluginDir = path.join(pluginRoot, "plugin");
   try {
     await writeProviderPlugin(pluginDir, `${provider.baseUrl}/oauth/token`);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name,
       config: createConfig(pluginDir, provider.baseUrl),
       env: {
-        AUROTRONE_ALLOW_PLUGIN_INSTALL_OVERRIDES: "1",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_ALLOW_PLUGIN_INSTALL_OVERRIDES: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     const scenario = { instance, pluginRoot, provider };
@@ -384,7 +384,7 @@ async function createScenario(name: string): Promise<Scenario> {
   }
 }
 
-function writeSharedStore(instance: AurotroneTestInstance, store: AuthProfileStore): void {
+function writeSharedStore(instance: MaxTestInstance, store: AuthProfileStore): void {
   runAuthProfileWriteTransaction(
     undefined,
     (database) => writePersistedAuthProfileStoreRaw(store, undefined, database),
@@ -399,14 +399,14 @@ async function startScenario(name: string, shared?: OAuthCredential | "same-acco
   writeSharedStore(instance, authStore(shared === "same-account" ? expiredA : shared));
   await instance.state.writeAuthProfiles(authStore(expiredA), "owner");
   await instance.state.writeAuthProfiles(authStore(expiredA), "peer");
-  closeAurotroneAgentDatabasesForTest(instance.stateDir);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest(instance.stateDir);
+  closeMaxStateDatabaseForTest();
   await instance.startGateway();
   return { ...scenario, client: await connect(instance) };
 }
 
 function readLocalCredential(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   agentId: "owner" | "peer",
 ): OAuthCredential | undefined {
   const credential = loadPersistedAuthProfileStore(instance.state.agentDir(agentId))?.profiles[
@@ -415,7 +415,7 @@ function readLocalCredential(
   return credential?.type === "oauth" ? credential : undefined;
 }
 
-function readSharedCredential(instance: AurotroneTestInstance): OAuthCredential | undefined {
+function readSharedCredential(instance: MaxTestInstance): OAuthCredential | undefined {
   const credential = loadPersistedSharedAuthProfileStore(instance.env)?.profiles[PROFILE_ID];
   return credential?.type === "oauth" ? credential : undefined;
 }
@@ -444,7 +444,7 @@ function expectAuthError(result: AgentResult, message: string | RegExp): void {
   });
 }
 
-async function connect(instance: AurotroneTestInstance) {
+async function connect(instance: MaxTestInstance) {
   const client = await connectGatewayClient({
     url: instance.url,
     token: instance.gatewayToken,

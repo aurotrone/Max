@@ -5,18 +5,18 @@ it.each([
   [
     "win32",
     { status: "stopped", state: "Disabled" },
-    ["aurotrone --profile work gateway start", "aurotrone --profile work doctor --fix"],
+    ["max --profile work gateway start", "max --profile work doctor --fix"],
   ],
   [
     "darwin",
     { status: "unknown", missingGuiSession: true },
-    ["logged-in macOS GUI session", "aurotrone --profile work gateway restart"],
+    ["logged-in macOS GUI session", "max --profile work gateway restart"],
   ],
 ] as const)("renders %s recovery for the selected profile", async (platform, runtime, expected) => {
   const hints = (
     await buildGatewayRuntimeHints(runtime, {
       platform,
-      env: { AUROTRONE_PROFILE: "work" },
+      env: { MAX_PROFILE: "work" },
     })
   ).join("\n");
   for (const text of expected) {
@@ -28,7 +28,7 @@ it.each([
 it.each(["user", "system"] as const)("inspects the %s systemd cgroup", async (scope) => {
   const systemd = {
     scope,
-    unit: "aurotrone-gateway.service",
+    unit: "max-gateway.service",
     killMode: "process",
     tasksCurrent: 807,
     memoryCurrent: 11_918_534_246,
@@ -37,18 +37,18 @@ it.each(["user", "system"] as const)("inspects the %s systemd cgroup", async (sc
     await buildGatewayRuntimeHints({ status: "running", systemd }, { platform: "linux", env: {} })
   ).join("\n");
   expect(hints).toContain("cgroup hygiene: KillMode=process, tasks=807, memory=11.1GiB");
-  expect(hints).toContain(`systemctl --${scope} show aurotrone-gateway.service`);
+  expect(hints).toContain(`systemctl --${scope} show max-gateway.service`);
   expect(hints).toContain(
-    `systemd-cgls ${scope === "system" ? "--unit" : "--user-unit"} aurotrone-gateway.service`,
+    `systemd-cgls ${scope === "system" ? "--unit" : "--user-unit"} max-gateway.service`,
   );
-  expect(hints).toContain("aurotrone gateway restart");
+  expect(hints).toContain("max gateway restart");
 });
 
 it.each([
   [
-    { status: "stopped", systemd: { scope: "system", unit: "aurotrone.service" } },
+    { status: "stopped", systemd: { scope: "system", unit: "max.service" } },
     {},
-    ["journalctl --system -u aurotrone.service -n 200 --no-pager"],
+    ["journalctl --system -u max.service -n 200 --no-pager"],
     "journalctl --user",
   ],
   [
@@ -60,7 +60,7 @@ it.each([
   [
     {
       status: "unknown",
-      detail: "service runtime inspection failed; retry with aurotrone status --deep",
+      detail: "service runtime inspection failed; retry with max status --deep",
       inspectionFailure: {
         code: "service-runtime-inspection-failed",
         detail: "systemctl --user unavailable: Failed to connect to bus",
@@ -77,7 +77,7 @@ it.each([
       systemd: { result: "exit-code", nRestarts: 5, startLimitBurst: 5 },
     },
     {},
-    ["systemd stopped restarting", "aurotrone gateway restart"],
+    ["systemd stopped restarting", "max gateway restart"],
     "likely exited immediately",
   ],
 ] as const)("renders Linux recovery for %j", async (runtime, env, expected, excluded) => {

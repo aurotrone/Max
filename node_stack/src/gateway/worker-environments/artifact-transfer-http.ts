@@ -2,8 +2,8 @@ import type { FileHandle } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { redactSensitiveText } from "../../logging/redact.js";
 import { AUTH_RATE_LIMIT_SCOPE_WORKER_TRANSFER, type AuthRateLimiter } from "../auth-rate-limit.js";
 import { readJsonBodyOrError, sendJson, watchClientDisconnect } from "../http-common.js";
@@ -66,7 +66,7 @@ export async function handleArtifactTransferHttpRequest(
     : "";
   if (
     (params.req.method !== "GET" &&
-      !(params.req.method === "POST" && params.req.headers["x-aurotrone-artifact"] === "files")) ||
+      !(params.req.method === "POST" && params.req.headers["x-max-artifact"] === "files")) ||
     !SHA256_PATTERN.test(artifactKey) ||
     parsed.search ||
     parsed.hash
@@ -180,7 +180,7 @@ export function createArtifactTransferHttpCallback(
             sendOpaqueNotFound(res);
             return;
           }
-          const representation = req.headers["x-aurotrone-artifact"];
+          const representation = req.headers["x-max-artifact"];
           if (representation === "manifest" || representation === "files") {
             progress.representation = representation;
             let selection: Buffer | undefined;
@@ -199,7 +199,7 @@ export function createArtifactTransferHttpCallback(
               file,
               selection,
               signal,
-              req.headers["x-aurotrone-artifact-compression"] === "zstd" ? "zstd" : "gzip",
+              req.headers["x-max-artifact-compression"] === "zstd" ? "zstd" : "gzip",
             );
             dispose = prepared.dispose;
             await file.handle.close();
@@ -239,7 +239,7 @@ export function createArtifactTransferHttpCallback(
             ...(range === undefined
               ? {}
               : { "content-range": `bytes ${start}-${file.bytes - 1}/${file.bytes}` }),
-            "x-aurotrone-content-sha256": file.sha256,
+            "x-max-content-sha256": file.sha256,
           });
           const stream = file.handle.createReadStream({
             start,

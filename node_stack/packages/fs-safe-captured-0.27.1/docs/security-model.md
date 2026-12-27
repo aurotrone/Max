@@ -402,7 +402,7 @@ public result types and containment labels are unchanged.
 
 ## Reporting issues
 
-Suspected security issues belong in private disclosure first. See [`SECURITY.md`](https://github.com/aurotrone/fs-safe/blob/main/SECURITY.md) in the repo for the current contact path.
+Suspected security issues belong in private disclosure first. See [`SECURITY.md`](https://github.com/max/fs-safe/blob/main/SECURITY.md) in the repo for the current contact path.
 
 ## Exact receipts and legacy numeric metadata
 

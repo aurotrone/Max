@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readAmbientTranscriptWatermarkFromEntry,
   resolveAmbientTranscriptWatermarkKey,
@@ -17,7 +17,7 @@ describe("ambient transcript watermark", () => {
   });
 
   it("stamps and resolves the watermark for the current session id only", async () => {
-    await withAurotroneTestState({ label: "ambient-watermark" }, async (state) => {
+    await withMaxTestState({ label: "ambient-watermark" }, async (state) => {
       const storePath = state.statePath("sessions.json");
       const scope = { sessionKey, storePath };
       const stamp = (messageId: string, timestampMs: number, expectedSessionId?: string) =>

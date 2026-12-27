@@ -30,5 +30,5 @@ export function isSkillAvailable(skill: SkillStatusEntry): boolean {
 }
 
 export function isWorkshopSkill(skill: Pick<SkillStatusEntry, "source">): boolean {
-  return skill.source === "aurotrone-workshop";
+  return skill.source === "max-workshop";
 }

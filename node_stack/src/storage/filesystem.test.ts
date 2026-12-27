@@ -9,7 +9,7 @@ import type { StorageBackend } from "./types.js";
 
 const test = it.extend<{ store: [backend: StorageBackend, dir: string] }>({
   store: async ({ task: _task }, use) =>
-    withTempDir("aurotrone-storage-", async (parent) => {
+    withTempDir("max-storage-", async (parent) => {
       const dir = path.join(parent, "mounted");
       await fs.mkdir(dir);
       const backend = await openBackend(dir);
@@ -47,7 +47,7 @@ test("publishes, lists, probes, and deletes objects", async ({ store: [backend, 
   for (const key of [first, second, "other.bin"]) {
     await backend.putObject(key, bytes("second"), {});
   }
-  await fs.writeFile(path.join(dir, "backups", ".aurotrone-put-incomplete.tmp~"), "partial");
+  await fs.writeFile(path.join(dir, "backups", ".max-put-incomplete.tmp~"), "partial");
   for (const [prefix, expected] of [
     ["backups/day-", [first, second]],
     ["backups/day-1/", [first]],

@@ -1,9 +1,9 @@
-import { isPathInsideWithRealpath } from "@aurotrone/fs-safe/path";
-import type { AurotroneConfig } from "../../config/config.js";
+import { isPathInsideWithRealpath } from "@max/fs-safe/path";
+import type { MaxConfig } from "../../config/config.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { getAgentToolActionDescriptor } from "../agent-tool-metadata.js";
-import type { AurotroneCodingToolsOptions } from "../agent-tools.options.js";
+import type { MaxCodingToolsOptions } from "../agent-tools.options.js";
 import {
   getCodeModeExecBeforeHookMetadataForToolKind,
   isCodeModeControlTool,
@@ -107,11 +107,11 @@ export function prepareHostWorkspaceReadiness(
 export function captureRequiredWorkspaceToolFloor(
   attempt: Partial<EmbeddedRunAttemptParams>,
   pluginId: string,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ):
   | {
       root: string;
-      apply: (options?: AurotroneCodingToolsOptions) => Partial<AurotroneCodingToolsOptions>;
+      apply: (options?: MaxCodingToolsOptions) => Partial<MaxCodingToolsOptions>;
     }
   | undefined {
   if (attempt.requireWorkspaceOnly !== true) {
@@ -135,7 +135,7 @@ export function captureRequiredWorkspaceToolFloor(
     throw new Error("required workspace tool surface has no captured root");
   }
   const root = requiredWorkspace.root;
-  const apply = (options?: AurotroneCodingToolsOptions): Partial<AurotroneCodingToolsOptions> => {
+  const apply = (options?: MaxCodingToolsOptions): Partial<MaxCodingToolsOptions> => {
     const requestedPermissionRoot = options?.sessionPermissionPolicy?.root;
     if (
       requestedPermissionRoot &&
@@ -168,7 +168,7 @@ export function captureRequiredWorkspaceToolFloor(
               ...(options?.toolConstructionPlan ?? {
                 includeBaseCodingTools: options?.includeCoreTools !== false,
                 includeChannelTools: options?.includeCoreTools !== false,
-                includeAurotroneTools: options?.includeCoreTools !== false,
+                includeMaxTools: options?.includeCoreTools !== false,
                 includePluginTools: true,
               }),
               includeShellTools: false,

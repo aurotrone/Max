@@ -45,7 +45,7 @@ export type PackageJson = {
   name?: string;
   version?: string;
   scripts?: Record<string, string>;
-  aurotrone?: { commit?: string };
+  max?: { commit?: string };
 };
 export type LaneState = {
   name: string;
@@ -125,19 +125,19 @@ export type SummaryPayload = {
   };
 };
 
-export const PUBLISHED_INSTALLER_BASE_URL = "https://aurotrone.ai";
+export const PUBLISHED_INSTALLER_BASE_URL = "https://max.ai";
 
 const SUPPORTED_MODES = new Set<CrossOsMode>(["fresh", "upgrade", "both"]);
 
 export const CROSS_OS_AGENT_TURN_TIMEOUT_SECONDS = parsePositiveIntegerEnv(
-  "AUROTRONE_CROSS_OS_AGENT_TURN_TIMEOUT_SECONDS",
+  "MAX_CROSS_OS_AGENT_TURN_TIMEOUT_SECONDS",
   600,
 );
 export const CROSS_OS_COMMAND_CAPTURE_TAIL_BYTES = 16 * 1024 * 1024;
 export const CROSS_OS_AGENT_LOG_FALLBACK_TAIL_BYTES = 2 * 1024 * 1024;
 export const CROSS_OS_NPM_DEBUG_LOG_TAIL_BYTES = 256 * 1024;
 export const CROSS_OS_PROCESS_TREE_KILL_AFTER_MS = parsePositiveIntegerEnv(
-  "AUROTRONE_CROSS_OS_PROCESS_TREE_KILL_AFTER_MS",
+  "MAX_CROSS_OS_PROCESS_TREE_KILL_AFTER_MS",
   15_000,
 );
 
@@ -147,7 +147,7 @@ const providerConfig = {
     secretEnv: "OPENAI_API_KEY",
     authChoice: "openai-api-key",
     model: "openai/gpt-5.6-luna",
-    requiredCompanionPackages: ["@aurotrone/codex"],
+    requiredCompanionPackages: ["@max/codex"],
     baseUrl: "https://api.openai.com/v1",
     timeoutSeconds: CROSS_OS_AGENT_TURN_TIMEOUT_SECONDS,
   },
@@ -172,8 +172,8 @@ export function resolveProviderConfig(provider: string, env = process.env): Prov
     return null;
   }
   const config: ProviderConfig = providerConfig[provider as ProviderId];
-  const providerEnvKey = `AUROTRONE_CROSS_OS_${provider.toUpperCase().replace(/[^A-Z0-9]+/gu, "_")}_MODEL`;
-  const model = env[providerEnvKey]?.trim() || env.AUROTRONE_CROSS_OS_MODEL?.trim() || config.model;
+  const providerEnvKey = `MAX_CROSS_OS_${provider.toUpperCase().replace(/[^A-Z0-9]+/gu, "_")}_MODEL`;
+  const model = env[providerEnvKey]?.trim() || env.MAX_CROSS_OS_MODEL?.trim() || config.model;
   return { ...config, model };
 }
 
@@ -194,7 +194,7 @@ export function* buildReleaseModelConfigCommands(providerMeta: ProviderConfig) {
       `models.providers.${providerMeta.extensionId}`,
       JSON.stringify({
         ...(typeof providerMeta.baseUrl === "string" ? { baseUrl: providerMeta.baseUrl } : {}),
-        ...(providerMeta.extensionId === "openai" ? { agentRuntime: { id: "aurotrone" } } : {}),
+        ...(providerMeta.extensionId === "openai" ? { agentRuntime: { id: "max" } } : {}),
         models: [],
         ...(typeof providerMeta.timeoutSeconds === "number"
           ? { timeoutSeconds: providerMeta.timeoutSeconds }
@@ -221,7 +221,7 @@ export function* buildReleaseModelConfigCommands(providerMeta: ProviderConfig) {
 export const CROSS_OS_DASHBOARD_SMOKE_TIMEOUT_MS = 120_000;
 export const CROSS_OS_DASHBOARD_FETCH_TIMEOUT_MS = 10_000;
 export const CROSS_OS_DISCORD_FETCH_TIMEOUT_MS = parsePositiveIntegerEnv(
-  "AUROTRONE_CROSS_OS_DISCORD_FETCH_TIMEOUT_MS",
+  "MAX_CROSS_OS_DISCORD_FETCH_TIMEOUT_MS",
   10_000,
 );
 export const CROSS_OS_FETCH_BODY_MAX_CHARS = 1024 * 1024;
@@ -235,7 +235,7 @@ export function managedGatewayStartupCommandTimeoutMs(platform = process.platfor
 }
 const CROSS_OS_RELEASE_SMOKE_TOOLS_PROFILE = "minimal";
 export const CROSS_OS_COMMAND_HEARTBEAT_SECONDS = parsePositiveIntegerEnv(
-  "AUROTRONE_CROSS_OS_COMMAND_HEARTBEAT_SECONDS",
+  "MAX_CROSS_OS_COMMAND_HEARTBEAT_SECONDS",
   60,
 );
 
@@ -423,15 +423,15 @@ export function readRunnerOverrideEnv(env = process.env) {
   return {
     varUbuntuRunner: preferNonEmptyEnv(
       env.VAR_UBUNTU_RUNNER,
-      env.AUROTRONE_RELEASE_CHECKS_UBUNTU_RUNNER,
+      env.MAX_RELEASE_CHECKS_UBUNTU_RUNNER,
     ),
     varWindowsRunner: preferNonEmptyEnv(
       env.VAR_WINDOWS_RUNNER,
-      env.AUROTRONE_RELEASE_CHECKS_WINDOWS_RUNNER,
+      env.MAX_RELEASE_CHECKS_WINDOWS_RUNNER,
     ),
     varMacosRunner: preferNonEmptyEnv(
       env.VAR_MACOS_RUNNER,
-      env.AUROTRONE_RELEASE_CHECKS_MACOS_RUNNER,
+      env.MAX_RELEASE_CHECKS_MACOS_RUNNER,
     ),
   };
 }
@@ -478,10 +478,10 @@ export function shouldRunMainChannelDevUpdate(ref: string) {
 export function buildRealUpdateEnv(env: NodeJS.ProcessEnv) {
   const updateEnv: NodeJS.ProcessEnv = {
     ...env,
-    AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1",
+    MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
   };
-  delete updateEnv.AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL;
+  delete updateEnv.MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL;
   delete updateEnv.NODE_COMPILE_CACHE;
   return updateEnv;
 }
@@ -506,9 +506,9 @@ function buildPackagedUpgradeUpdateEnv(
 ) {
   const updateEnv = buildRealUpdateEnv(env);
   if (!usesExtendedStableRegistryRoute(baselineVersion, candidateVersion)) {
-    updateEnv.AUROTRONE_UPDATE_PACKAGE_SPEC = candidateUrl;
+    updateEnv.MAX_UPDATE_PACKAGE_SPEC = candidateUrl;
   } else {
-    updateEnv.AUROTRONE_UPDATE_PACKAGE_SPEC = "aurotrone";
+    updateEnv.MAX_UPDATE_PACKAGE_SPEC = "max";
     updateEnv.NPM_CONFIG_TAG = "extended-stable";
   }
   return updateEnv;
@@ -530,7 +530,7 @@ const PACKAGED_UPGRADE_TIMING_FIELDS = [
   ["global update", "package-install"],
   ["global update (omit optional)", "package-install-omit-optional"],
   ["global install swap", "staged-swap"],
-  ["aurotrone doctor", "doctor"],
+  ["max doctor", "doctor"],
 ] as const;
 const PACKAGED_UPGRADE_TIMING_MAX_MS = 60 * 60 * 1000;
 
@@ -646,7 +646,7 @@ export function isRecoverableWindowsPackagedUpgradeSwapCleanupFailure(
     /\bglobal install swap\b/iu.test(output) &&
     /\bEPERM\b/iu.test(output) &&
     /\bunlink\b/iu.test(output) &&
-    /[/\\]\.aurotrone-\d+-\d+[/\\]/u.test(output) &&
+    /[/\\]\.max-\d+-\d+[/\\]/u.test(output) &&
     /\.node['"]?/iu.test(output)
   );
 }
@@ -661,7 +661,7 @@ export function isRecoverableWindowsPackagedUpgradeTimeoutError(
   const message = (error instanceof Error ? error.message : String(error)).split("\n", 1)[0] ?? "";
   return (
     /\bCommand timed out:/u.test(message) &&
-    /[/\\]aurotrone\.mjs update(?: --tag http:\/\/127\.0\.0\.1:\d+\/aurotrone[^/\s]*\.tgz)? --yes --json(?: --no-restart)? --timeout \d+/u.test(
+    /[/\\]max\.mjs update(?: --tag http:\/\/127\.0\.0\.1:\d+\/max[^/\s]*\.tgz)? --yes --json(?: --no-restart)? --timeout \d+/u.test(
       message,
     )
   );
@@ -708,11 +708,11 @@ export function verifyWindowsPackagedUpgradeFallbackInstall({
 
 export function resolveExplicitBaselineVersion(baselineSpec: string) {
   const trimmed = baselineSpec.trim();
-  if (!trimmed || trimmed === "aurotrone@latest") {
+  if (!trimmed || trimmed === "max@latest") {
     return "";
   }
-  if (trimmed.startsWith("aurotrone@")) {
-    return trimmed.slice("aurotrone@".length);
+  if (trimmed.startsWith("max@")) {
+    return trimmed.slice("max@".length);
   }
   return trimmed;
 }

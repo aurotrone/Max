@@ -2,11 +2,11 @@ import fs from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import {
   consumeOperatorApprovalAllowOnce,
   getOperatorApprovalDetailed,
@@ -23,9 +23,9 @@ import { createOperatorApproval } from "./operator-approval-store.test-support.j
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function databaseOptionsForTest(): AurotroneStateDatabaseOptions {
-  const stateDir = fs.realpathSync(tempDirs.make("aurotrone-approval-id-"));
-  return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+function databaseOptionsForTest(): MaxStateDatabaseOptions {
+  const stateDir = fs.realpathSync(tempDirs.make("max-approval-id-"));
+  return { env: { ...process.env, MAX_STATE_DIR: stateDir } };
 }
 
 function approval(id: string): NewOperatorApproval {
@@ -43,8 +43,8 @@ function approval(id: string): NewOperatorApproval {
 }
 
 async function closeDatabase() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 afterEach(closeDatabase);
 
@@ -70,7 +70,7 @@ function approvalStore() {
 describe("operator approval execution identity", () => {
   it("rolls back the parent when the child insert is forced to fail", () => {
     const options = databaseOptionsForTest();
-    const db = openAurotroneStateDatabase(options).db;
+    const db = openMaxStateDatabase(options).db;
     db.exec(`
       CREATE TABLE operator_approval_execution_identities (
         approval_id TEXT PRIMARY KEY REFERENCES operator_approvals(approval_id) ON DELETE CASCADE,
@@ -104,7 +104,7 @@ describe("operator approval execution identity", () => {
     for (const id of ["missing-child", "corrupt-child", "deleted-audit"]) {
       expect(await store.insert(id)).toMatchObject({ outcome: "inserted" });
     }
-    const db = openAurotroneStateDatabase(options).db;
+    const db = openMaxStateDatabase(options).db;
     db.prepare("DELETE FROM operator_approval_execution_identities WHERE approval_id = ?").run(
       "missing-child",
     );
@@ -138,7 +138,7 @@ describe("operator approval execution identity", () => {
     await store.insert(id);
     const readOlder = () =>
       getOlderOperatorApproval({ id, nowMs: 2_000, databaseOptions: options });
-    const candidate = openAurotroneStateDatabase(options);
+    const candidate = openMaxStateDatabase(options);
     const version = candidate.db.prepare("PRAGMA user_version").get();
     const binding = candidate.db
       .prepare("SELECT * FROM operator_approval_execution_identities")
@@ -156,7 +156,7 @@ describe("operator approval execution identity", () => {
       outcome: "found",
       record: { status: "pending", decision: null },
     });
-    const older = openAurotroneStateDatabase(options);
+    const older = openMaxStateDatabase(options);
     expect(resolveOlderOperatorApproval(store.decision(id, "older-reviewer"))).toMatchObject({
       outcome: "resolved",
       record: { decision: "allow-once" },
@@ -177,7 +177,7 @@ describe("operator approval execution identity", () => {
       outcome: "found",
       record: { consumedBy: "candidate-consumer" },
     });
-    const reopened = openAurotroneStateDatabase(options).db;
+    const reopened = openMaxStateDatabase(options).db;
     expect(reopened.prepare("SELECT * FROM operator_approval_execution_identities").all()).toEqual(
       binding,
     );

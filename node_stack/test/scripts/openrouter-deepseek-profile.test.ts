@@ -1,7 +1,7 @@
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { clampThinkingLevel } from "@aurotrone/ai/internal/runtime";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { clampThinkingLevel } from "@max/ai/internal/runtime";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, expect, it } from "vitest";
 import { applyExtraParamsToAgent } from "../../src/agents/embedded-agent-runner/extra-params.js";
 import {
@@ -20,14 +20,14 @@ import {
   type ThinkLevel,
   type ThinkingCatalogEntry,
 } from "../../src/auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { registerSingleProviderPlugin } from "../../src/plugin-sdk/plugin-test-runtime.js";
 import { attachModelProviderRuntimePluginHandle } from "../../src/plugins/provider-hook-runtime.js";
 import { resolveProviderModelProfilePolicy } from "../../src/plugins/provider-model-profiles.js";
 import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-public-surface.js";
 
 const provider = "openrouter";
-const profileId = "aurotrone/openrouter-deepseek-v4";
+const profileId = "max/openrouter-deepseek-v4";
 const flash = "deepseek/deepseek-v4-flash";
 const pro = "deepseek/deepseek-v4-pro";
 const route = {
@@ -45,7 +45,7 @@ beforeAll(async () => {
   plugin = await registerSingleProviderPlugin(entry.default);
 });
 
-function candidate(modelId: string, wireModelId = modelId, cfg: AurotroneConfig = {}) {
+function candidate(modelId: string, wireModelId = modelId, cfg: MaxConfig = {}) {
   const policy = resolveProviderModelProfilePolicy({
     provider,
     runtimeHandle: { provider, modelId, plugin },
@@ -55,14 +55,14 @@ function candidate(modelId: string, wireModelId = modelId, cfg: AurotroneConfig 
     modelId,
     wireModelId,
     config: cfg,
-    runtime: "aurotrone",
+    runtime: "max",
     policy,
   });
   return {
     cfg,
     provider,
     model: modelId,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     catalog: [{ ...route, id: wireModelId }],
     providerPolicySource: { providers: [{ provider: plugin }] },
     preparedModelProfile,
@@ -179,7 +179,7 @@ async function request(
   expect(JSON.stringify(body)).not.toContain("cache_control");
   expect(body).not.toHaveProperty("thinking");
   expect(body).not.toHaveProperty("reasoning_effort");
-  expect(JSON.stringify(body)).not.toMatch(/aurotrone\/|modelProfile|requestedProfileDefault/u);
+  expect(JSON.stringify(body)).not.toMatch(/max\/|modelProfile|requestedProfileDefault/u);
   return body;
 }
 
@@ -189,14 +189,14 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("class");
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject({
-    profileId: "aurotrone/base",
+    profileId: "max/base",
     inherited: true,
   });
   const legacy = resolveThinkingSelectionForModel({ ...params, preparedModelProfile: undefined });
@@ -208,9 +208,9 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
   expect(body).toMatchObject({ model: modelId, reasoning: { effort: "high" } });
   expect(body).not.toHaveProperty("store");
   const base = candidate(modelId, modelId, {
-    agents: { defaults: { modelProfile: "aurotrone/base" } },
+    agents: { defaults: { modelProfile: "max/base" } },
   });
-  expect(base.preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/base");
+  expect(base.preparedModelProfile.modelProfile.resolved.profileId).toBe("max/base");
   expect(body).toEqual(await request(modelId, legacy.level, route.baseUrl, base));
   expect(body).toEqual(await request(modelId, legacy.level));
   expect(body).toEqual(await request(modelId));
@@ -219,7 +219,7 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
 it("retains the existing GPT-5 prompt class when a V4 suffix overlaps", () => {
   const params = candidate("deepseek/deepseek-v4-flash:gpt-5");
   expect(params.preparedModelProfile.modelProfile.resolved).toMatchObject({
-    profileId: "aurotrone/gpt-5",
+    profileId: "max/gpt-5",
     selection: { source: "class" },
   });
   expect(resolveThinkingSelectionForModel(params)).toEqual({
@@ -449,7 +449,7 @@ it("never attributes the fallback to a stale candidate or a different route", ()
       preparedModelProfile: prepareCandidateModelProfile({
         provider,
         modelId: flash,
-        runtime: "aurotrone",
+        runtime: "max",
         policy: plugin,
       }),
     },
@@ -480,7 +480,7 @@ it("restricts both automatic and explicit selection to OpenRouter V4 embedded ch
   const params = {
     provider,
     modelId: flash,
-    runtime: "aurotrone",
+    runtime: "max",
     policy: plugin,
   };
   for (const input of [
@@ -490,7 +490,7 @@ it("restricts both automatic and explicit selection to OpenRouter V4 embedded ch
     { ...params, modelId: "deepseek/deepseek-v3.2" },
   ]) {
     expect(prepareCandidateModelProfile(input).modelProfile.resolved.profileId).toBe(
-      "aurotrone/base",
+      "max/base",
     );
     expect(() =>
       prepareCandidateModelProfile({

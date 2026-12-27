@@ -1,4 +1,4 @@
-import type { Message } from "@aurotrone/llm-core";
+import type { Message } from "@max/llm-core";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentMessage } from "../../types.js";
 import { convertToLlm } from "../messages.js";

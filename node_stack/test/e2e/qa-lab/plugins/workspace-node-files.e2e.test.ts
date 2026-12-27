@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import fileTransferPlugin from "../../../../extensions/file-transfer/index.js";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
@@ -28,7 +28,7 @@ async function writeAttachmentFixture(root: string): Promise<string> {
   const directory = path.join(root, ATTACHMENT_FIXTURE);
   await fs.mkdir(directory);
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id: ATTACHMENT_FIXTURE,
       activation: { onStartup: true },
@@ -37,8 +37,8 @@ async function writeAttachmentFixture(root: string): Promise<string> {
   );
   const source = `
     import path from "node:path";
-    import { getAgentWorkspaceAccess, prepareAgentWorkspaceAttachments } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-    import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+    import { getAgentWorkspaceAccess, prepareAgentWorkspaceAttachments } from "max/plugin-sdk/agent-workspace-runtime";
+    import { saveMediaBuffer } from "max/plugin-sdk/media-store";
     const saved = new Map();
     export default {
       id: "${ATTACHMENT_FIXTURE}",
@@ -80,19 +80,19 @@ it(
   "node workspace document access preserves reader access and live edits across node restarts without using the Gateway copy",
   { timeout: 180_000 },
   async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "workspace-node-files",
       applyEnv: false,
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_TEST_FAST: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
       },
     });
     const remote = path.join(await fs.realpath(state.root), "harness");
@@ -100,7 +100,7 @@ it(
     await fs.mkdir(state.workspaceDir, { recursive: true });
     const document = path.join(remote, "AGENTS.md");
     const localDocument = path.join(state.workspaceDir, "AGENTS.md");
-    const staged = `${remote}/media/inbound/aurotrone-staged-*`;
+    const staged = `${remote}/media/inbound/max-staged-*`;
     const nodePolicy = {
       ask: "off",
       allowReadPaths: [document, staged, `${staged}/**`, `${remote}/media/outbound/**`],
@@ -128,7 +128,7 @@ it(
         repoRoot: process.cwd(),
         command: {
           executablePath: process.execPath,
-          argsPrefix: [path.resolve("aurotrone.mjs")],
+          argsPrefix: [path.resolve("max.mjs")],
           cwd: process.cwd(),
           usePackagedPlugins: true,
         },
@@ -198,7 +198,7 @@ it(
         node = spawn(
           process.execPath,
           [
-            path.resolve("aurotrone.mjs"),
+            path.resolve("max.mjs"),
             "node",
             "run",
             ...(setupCode ? ["--pair-if-needed", setupCode] : []),
@@ -271,7 +271,7 @@ it(
           fixture<{ note: string; source: string; unchanged: boolean }>({ size });
         const prepared = await prepare();
         const source = await fs.realpath(prepared.source);
-        const directory = `media/inbound/aurotrone-staged-${digest(source)}`;
+        const directory = `media/inbound/max-staged-${digest(source)}`;
         const target = path.join(remote, directory, `input-${path.basename(prepared.source)}`);
         expect(prepared).toMatchObject({ note: `[media attached: ${target}]`, unchanged: true });
         expect(digest(await fs.readFile(target))).toBe(

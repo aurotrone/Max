@@ -20,7 +20,7 @@ const suite = createSessionManagementE2eSuite();
 const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 const headerPanel = (page: Page) =>
-  page.locator("aurotrone-chat-header-session-menu .chat-header-session-menu__panel");
+  page.locator("max-chat-header-session-menu .chat-header-session-menu__panel");
 const expectFocused = (locator: Locator) =>
   expect
     .poll(() =>
@@ -94,7 +94,7 @@ suite.define(() => {
             (element) => element.querySelector(":focus")?.getAttribute("aria-label") ?? null,
           );
         await expect.poll(focused).toBe("No color");
-        if (surface === "compact" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (surface === "compact" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const directory = createControlUiE2eArtifactDir("native-appearance-focus");
           await writeFile(
             path.join(directory, "focused.png"),

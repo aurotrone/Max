@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { applyUnsetPathsForWrite } from "../config/config-path-mutation.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -65,11 +65,11 @@ const config = {
   agents: { defaults: { model: "ollama/deepseek-v4.1-flash:cloud" } },
   gateway: { mode: "local" },
   models: { providers: { ollama: provider, "ollama-cloud": direct } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 it("removes only the individually confirmed Ollama Cloud output cap from saved config", () =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeAurotroneConfig(home, config);
+    const configPath = await writeMaxConfig(home, config);
     const prompts: string[] = [];
     confirm.mockImplementation(({ message, initialValue }) => {
       if (!message.includes("maxTokens")) {
@@ -102,7 +102,7 @@ it("removes only the individually confirmed Ollama Cloud output cap from saved c
 it.each([{ maxTokens: 2048 }, { params: { num_predict: -1 } }])(
   "does not offer materialized caps or routes with a provider override (%o)",
   async (override) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: {
         providers: {
           ollama: { ...provider, models: [flash] },
@@ -132,7 +132,7 @@ it.each([
   ["interactive update", { repair: true }, true],
 ] as const)("never prompts or changes a saved cap during %s", async (mode, options, tty) => {
   if (mode === "interactive update") {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   }
   const { offerOllamaCloudOutputCapRepair } = await import("./doctor-ollama-output-caps.js");
   const result = await offerOllamaCloudOutputCapRepair({

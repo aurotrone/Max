@@ -1,7 +1,7 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const modelFallbackStops = resolveGlobalSingleton(
-  Symbol.for("aurotrone.modelFallbackStops"),
+  Symbol.for("max.modelFallbackStops"),
   () => new WeakSet<Error>(),
 );
 

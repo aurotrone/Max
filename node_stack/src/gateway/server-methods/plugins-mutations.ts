@@ -173,7 +173,7 @@ export const pluginMutationHandlers: GatewayRequestHandlers = {
     (params, lifecycle, client) => {
       if (pluginInstallRequiresLocalHost(params) && !client?.internal?.isLocalClient) {
         throw new ManagedPluginLifecycleError(
-          "Local plugin artifacts require a connection from the Gateway host. Run `aurotrone plugins install` on that host.",
+          "Local plugin artifacts require a connection from the Gateway host. Run `max plugins install` on that host.",
         );
       }
       const cli = client?.connect?.client;

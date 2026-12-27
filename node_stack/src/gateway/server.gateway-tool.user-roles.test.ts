@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { createGatewayTool } from "../agents/tools/gateway-tool.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createCoreGatewayMethodDescriptors,
   createGatewayMethodRegistry,
@@ -31,8 +31,8 @@ it("looks up, assigns and clears a profile role under the original operator", as
         },
       },
     },
-  } satisfies AurotroneConfig;
-  await withAurotroneTestState(
+  } satisfies MaxConfig;
+  await withMaxTestState(
     { label: "gateway-tool-user-roles", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig(config);

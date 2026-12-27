@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 export type MemorySource = "memory" | "sessions";
 
 export type MemoryOriginClass = "owner" | "agent" | "untrusted" | "system";
@@ -203,7 +203,7 @@ export type MemoryIndexIdentityState =
       status: "missing";
       reason: string;
       code: "metadata_missing";
-      owner: "aurotrone";
+      owner: "max";
     }
   | ({ status: "mismatched"; reason: string } & (
       | {
@@ -212,7 +212,7 @@ export type MemoryIndexIdentityState =
             | "chunking_version"
             | "embedding_input_format"
             | "embedding_weights";
-          owner: "aurotrone";
+          owner: "max";
           chunkingVersionOnly?: boolean;
           lexicalCompatible?: boolean;
         }
@@ -254,15 +254,15 @@ export function resolveMemoryIndexIdentityDiagnostic(
   if (
     identity.status === "missing" &&
     identity.code === "metadata_missing" &&
-    identity.owner === "aurotrone"
+    identity.owner === "max"
   ) {
-    return { status: "missing", reason, code: "metadata_missing", owner: "aurotrone" };
+    return { status: "missing", reason, code: "metadata_missing", owner: "max" };
   }
   if (identity.status !== "mismatched") {
     return undefined;
   }
   if (
-    identity.owner === "aurotrone" &&
+    identity.owner === "max" &&
     (identity.code === "provenance_version" ||
       identity.code === "chunking_version" ||
       identity.code === "embedding_input_format" ||
@@ -272,7 +272,7 @@ export function resolveMemoryIndexIdentityDiagnostic(
       status: "mismatched",
       reason,
       code: identity.code,
-      owner: "aurotrone",
+      owner: "max",
       ...(identity.code === "chunking_version" &&
       identity.chunkingVersionOnly === true &&
       identity.versionOrder !== "newer"
@@ -305,7 +305,7 @@ export function formatMemoryIndexRebuildGuidance(
   status: Partial<Pick<MemoryProviderStatus, "provider" | "requestedProvider">>,
   agentId?: string,
 ): string {
-  const command = `aurotrone memory status --index${agentId?.trim() ? ` --agent ${agentId.trim()}` : ""}`;
+  const command = `max memory status --index${agentId?.trim() ? ` --agent ${agentId.trim()}` : ""}`;
   const configuredProvider = status.requestedProvider?.trim() || status.provider?.trim();
   const disclosure =
     configuredProvider === "none"
@@ -321,15 +321,15 @@ export function resolveMemoryIndexSearchDiagnostic(
   >,
   agentId?: string,
 ) {
-  const repairFailure = diagnostic.owner === "aurotrone" && status.lastSyncError?.trim();
+  const repairFailure = diagnostic.owner === "max" && status.lastSyncError?.trim();
   const newerIndex =
-    diagnostic.owner === "aurotrone" &&
+    diagnostic.owner === "max" &&
     diagnostic.status === "mismatched" &&
     asNullableRecord(status.custom?.indexIdentity)?.versionOrder === "newer";
   if (repairFailure && !newerIndex) {
     const guidance = {
       warning: `Memory index repair failed: ${repairFailure}. The existing index was left unchanged.`,
-      action: `Run: aurotrone memory status --deep${agentId?.trim() ? ` --agent ${agentId.trim()}` : ""}. Resolve the reported sync failure before retrying the search.`,
+      action: `Run: max memory status --deep${agentId?.trim() ? ` --agent ${agentId.trim()}` : ""}. Resolve the reported sync failure before retrying the search.`,
     };
     return {
       error: repairFailure,
@@ -344,20 +344,20 @@ export function resolveMemoryIndexSearchDiagnostic(
         ? `the memory index metadata is missing (${diagnostic.reason}); no configuration change is needed`
         : newerIndex
           ? diagnostic.reason
-          : `this Aurotrone version changed the memory index format (${diagnostic.reason}); no configuration change is needed`;
+          : `this Max version changed the memory index format (${diagnostic.reason}); no configuration change is needed`;
   const guidance = formatMemoryIndexRebuildGuidance(status, agentId);
   const priorFailure = repairFailure ? ` Previous memory sync failed: ${repairFailure}.` : "";
   return {
     error: diagnostic.reason,
     warning: `Tell the user: memory search is paused because ${cause}.${priorFailure}`,
     action: newerIndex
-      ? `Tell the user to upgrade Aurotrone or reindex explicitly: ${guidance}`
+      ? `Tell the user to upgrade Max or reindex explicitly: ${guidance}`
       : `Tell the user to run: ${guidance}`,
     staleness: {
       stale: true as const,
       warning: `Memory index is stale: ${diagnostic.reason} (owner: ${diagnostic.owner}, code: ${diagnostic.code}). Search results may be incomplete.${priorFailure}`,
       action: newerIndex
-        ? `Upgrade Aurotrone or reindex explicitly: ${guidance}`
+        ? `Upgrade Max or reindex explicitly: ${guidance}`
         : `Run: ${guidance}`,
     },
   };

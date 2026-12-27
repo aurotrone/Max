@@ -50,8 +50,8 @@ const run = spawnSync(process.execPath, ["scripts/test-projects.mts", fixture, "
   maxBuffer: 16 * 1024 * 1024,
   env: {
     ...process.env,
-    AUROTRONE_VITEST_RUNTIME: "node",
-    AUROTRONE_COLD_ELIGIBILITY_COUNTS: countsPath,
+    MAX_VITEST_RUNTIME: "node",
+    MAX_COLD_ELIGIBILITY_COUNTS: countsPath,
   },
 });
 writeFileSync(path.join(output, "test.log"), (run.stdout ?? "") + (run.stderr ?? ""));

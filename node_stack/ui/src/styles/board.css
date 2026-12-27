@@ -1,12 +1,12 @@
-aurotrone-board-view {
+max-board-view {
   display: block;
   position: relative;
   min-width: 0;
   width: 100%;
 }
 
-.board-document__content > aurotrone-board-view,
-.board-session-surface__board > aurotrone-board-view {
+.board-document__content > max-board-view,
+.board-session-surface__board > max-board-view {
   display: block;
   flex: 1 1 0;
   min-width: 0;
@@ -152,7 +152,7 @@ aurotrone-board-view {
 }
 
 .board-grid[hidden],
-aurotrone-board-widget-cell[hidden] {
+max-board-widget-cell[hidden] {
   display: none;
 }
 
@@ -188,7 +188,7 @@ aurotrone-board-widget-cell[hidden] {
   z-index: 7;
 }
 
-aurotrone-board-widget-cell {
+max-board-widget-cell {
   display: contents;
 }
 
@@ -668,7 +668,7 @@ aurotrone-board-widget-cell {
     .sidebar-region [data-region="main"],
     .board-document__content
   )
-  aurotrone-board-view:has(> .board-view--single-full-width) {
+  max-board-view:has(> .board-view--single-full-width) {
   padding: 0;
 
   > .board-view {
@@ -697,8 +697,8 @@ aurotrone-board-widget-cell {
   }
 }
 
-.board-document__content > aurotrone-board-view:has(> .board-view--page),
-.board-session-surface__board > aurotrone-board-view:has(> .board-view--page) {
+.board-document__content > max-board-view:has(> .board-view--page),
+.board-session-surface__board > max-board-view:has(> .board-view--page) {
   height: 100%;
   overflow: hidden;
 

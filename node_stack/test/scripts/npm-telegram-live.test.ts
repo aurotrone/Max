@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const script = readFileSync(DOCKER_SCRIPT_PATH, "utf8");
 const exactMarker = "telegram-reply-chain-exact-marker";
 
-const mkTempRoot = () => tempDirs.make("aurotrone-npm-telegram-live-");
+const mkTempRoot = () => tempDirs.make("max-npm-telegram-live-");
 
 function frozenSource(files: Record<string, string>) {
   const fixtureRoot = mkTempRoot();
@@ -40,9 +40,9 @@ function frozenSource(files: Record<string, string>) {
     execFileSync(process.execPath, [resolver, root], {
       env: {
         ...process.env,
-        AUROTRONE_SELECTED_SHA: selectedSha,
+        MAX_SELECTED_SHA: selectedSha,
         GITHUB_ENV: output,
-        AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allowOmissions ? "1" : "0",
+        MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allowOmissions ? "1" : "0",
       },
       stdio: "pipe",
     });
@@ -73,11 +73,11 @@ function writeFixture(
 function runHotpathCandidate(consentSupported: boolean, candidateVersion?: string) {
   const root = mkTempRoot();
   const hotpath = script.slice(
-    script.indexOf('if [ "${AUROTRONE_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]'),
-    script.indexOf('\nexport AUROTRONE_NPM_TELEGRAM_SUT_COMMAND="$sut_command"'),
+    script.indexOf('if [ "${MAX_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]'),
+    script.indexOf('\nexport MAX_NPM_TELEGRAM_SUT_COMMAND="$sut_command"'),
   );
   writeFileSync(
-    path.join(root, "aurotrone"),
+    path.join(root, "max"),
     `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$ARGV_LOG"; if [[ "$*" == "plugins install --help" && "$CONSENT_SUPPORTED" == "1" ]]; then printf '  --accept-capabilities  Accept reviewed plugin capabilities\\n'; fi
 `,
@@ -88,11 +88,11 @@ printf '%s\\n' "$*" >> "$ARGV_LOG"; if [[ "$*" == "plugins install --help" && "$
     [
       "-c",
       `set -Eeuo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_run_command() { "$@"; }
+source scripts/lib/max-e2e-instance.sh
+max_e2e_run_command() { "$@"; }
 runtime_home="$FIXTURE_ROOT/runtime"
 mkdir -p "$runtime_home"
-sut_command="$FIXTURE_ROOT/aurotrone"
+sut_command="$FIXTURE_ROOT/max"
 ${hotpath}`,
     ],
     {
@@ -102,8 +102,8 @@ ${hotpath}`,
         ARGV_LOG: path.join(root, "argv.log"),
         CONSENT_SUPPORTED: consentSupported ? "1" : "0",
         FIXTURE_ROOT: root,
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: candidateVersion ? root : "",
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: candidateVersion ?? "",
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: candidateVersion ? root : "",
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: candidateVersion ?? "",
       },
     },
   );
@@ -119,7 +119,7 @@ it("keeps bounded installation and redacted runtime logging", () => {
 
 it("prints redacted hotpath failures outside the failed command's log", () => {
   const root = mkTempRoot();
-  const log = path.join(root, "aurotrone-npm-telegram-codex-install.log");
+  const log = path.join(root, "max-npm-telegram-codex-install.log");
   const redactor = writeFixture(
     root,
     "redactor.mjs",
@@ -130,15 +130,15 @@ it("prints redacted hotpath failures outside the failed command's log", () => {
       script.search(/\ndump_(?:hotpath_logs|debug_logs)\(\) \{/u),
       script.indexOf('\ntest -x "$sut_command"'),
     )
-    .replaceAll("/tmp/aurotrone-npm-telegram-", `${root}/aurotrone-npm-telegram-`);
+    .replaceAll("/tmp/max-npm-telegram-", `${root}/max-npm-telegram-`);
   const result = spawnSync(
     "/bin/bash",
     [
       "-c",
       `set -Eeuo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 ${diagnostics}
-aurotrone_e2e_run_command /bin/sh -c 'echo "actionable failure fixture-secret"; exit 42' >"$FAILURE_LOG" 2>&1`,
+max_e2e_run_command /bin/sh -c 'echo "actionable failure fixture-secret"; exit 42' >"$FAILURE_LOG" 2>&1`,
     ],
     {
       cwd: repoRoot,
@@ -146,8 +146,8 @@ aurotrone_e2e_run_command /bin/sh -c 'echo "actionable failure fixture-secret"; 
       env: {
         ...process.env,
         FAILURE_LOG: log,
-        AUROTRONE_E2E_COMMAND_TIMEOUT: "0",
-        AUROTRONE_E2E_REDACTOR_MODULE: redactor,
+        MAX_E2E_COMMAND_TIMEOUT: "0",
+        MAX_E2E_REDACTOR_MODULE: redactor,
       },
     },
   );
@@ -168,35 +168,35 @@ it("uses unique direct-run output dirs by default", () => {
   expect(secondDir).not.toBe(firstDir);
   expect(
     testing.resolvePackageTelegramOutputDir(
-      { AUROTRONE_NPM_TELEGRAM_OUTPUT_DIR: ".artifacts/custom" },
+      { MAX_NPM_TELEGRAM_OUTPUT_DIR: ".artifacts/custom" },
       root,
     ),
   ).toBe(".artifacts/custom");
 });
 
-it("keeps the installed Aurotrone command as the package SUT", async () => {
+it("keeps the installed Max command as the package SUT", async () => {
   const prefix = mkTempRoot();
-  const command = path.join(prefix, "bin", "aurotrone");
-  const harnessCommand = path.join(mkTempRoot(), "bin", "aurotrone");
+  const command = path.join(prefix, "bin", "max");
+  const harnessCommand = path.join(mkTempRoot(), "bin", "max");
   for (const executable of [command, harnessCommand]) {
     mkdirSync(path.dirname(executable), { recursive: true });
     writeFileSync(executable, "#!/bin/sh\n", { mode: 0o755 });
   }
   const env = { NPM_CONFIG_PREFIX: prefix };
 
-  await expect(testing.resolveTrustedAurotroneCommand(command, env)).resolves.toEqual({
+  await expect(testing.resolveTrustedMaxCommand(command, env)).resolves.toEqual({
     executablePath: command,
     usePackagedPlugins: true,
   });
-  await expect(testing.resolveTrustedAurotroneCommand(harnessCommand, env)).rejects.toThrow(
-    "AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must resolve inside NPM_CONFIG_PREFIX.",
+  await expect(testing.resolveTrustedMaxCommand(harnessCommand, env)).rejects.toThrow(
+    "MAX_NPM_TELEGRAM_SUT_COMMAND must resolve inside NPM_CONFIG_PREFIX.",
   );
 });
 
 it("requires Convex leases instead of static credentials", () => {
   const { result, runs } = captureDocker({
-    AUROTRONE_NPM_TELEGRAM_CREDENTIAL_SOURCE: "env",
-    AUROTRONE_NPM_TELEGRAM_SKIP_CREDENTIAL_PREFLIGHT: "0",
+    MAX_NPM_TELEGRAM_CREDENTIAL_SOURCE: "env",
+    MAX_NPM_TELEGRAM_SKIP_CREDENTIAL_PREFLIGHT: "0",
   });
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("Telegram package QA requires Convex credential mode.");
@@ -207,8 +207,8 @@ it.each([false, true])(
   "runs the onboarding hotpath with candidate consent support=%s",
   (supported) => {
     const calls = runHotpathCandidate(supported);
-    expect(calls.filter((call) => call.startsWith("plugins install @aurotrone/codex"))).toEqual(
-      supported ? ["plugins install @aurotrone/codex --accept-capabilities"] : [],
+    expect(calls.filter((call) => call.startsWith("plugins install @max/codex"))).toEqual(
+      supported ? ["plugins install @max/codex --accept-capabilities"] : [],
     );
     expect(calls.some((call) => call.startsWith("onboard "))).toBe(true);
   },
@@ -218,7 +218,7 @@ it("installs the exact sealed Codex companion for mounted candidates", () => {
   const calls = runHotpathCandidate(true, "2026.11.10");
   expect(
     calls.filter((call) => call.startsWith("plugins install ") && !call.endsWith(" --help")),
-  ).toEqual(["plugins install npm:@aurotrone/codex@2026.11.10 --pin --accept-capabilities"]);
+  ).toEqual(["plugins install npm:@max/codex@2026.11.10 --pin --accept-capabilities"]);
 });
 
 it("adds loadable private SDK exports without replacing existing harness exports", () => {
@@ -229,7 +229,7 @@ it("adds loadable private SDK exports without replacing existing harness exports
     default: "./existing/gateway-runtime.js",
   };
   writeFixture(root, "package.json", {
-    name: "aurotrone",
+    name: "max",
     type: "module",
     exports: {
       "./kept": "./dist/kept.js",
@@ -249,7 +249,7 @@ it("adds loadable private SDK exports without replacing existing harness exports
     root,
     "load-private.mjs",
     `import assert from "node:assert/strict";
-assert.equal((await import("aurotrone/plugin-sdk/qa-lab")).harnessOnly, true);`,
+assert.equal((await import("max/plugin-sdk/qa-lab")).harnessOnly, true);`,
   );
   execFileSync(process.execPath, [loader], { cwd: root });
 });
@@ -260,8 +260,8 @@ it.each([
 ] as const)("lets npm credential %s override shared QA env", (key, selected, shared, resolve) => {
   expect(
     resolve({
-      [`AUROTRONE_NPM_TELEGRAM_CREDENTIAL_${key}`]: selected,
-      [`AUROTRONE_QA_CREDENTIAL_${key}`]: shared,
+      [`MAX_NPM_TELEGRAM_CREDENTIAL_${key}`]: selected,
+      [`MAX_QA_CREDENTIAL_${key}`]: shared,
     }),
   ).toBe(selected);
 });
@@ -276,8 +276,8 @@ it.each([
   ],
 ] as const)("%s", (_name, scenarios, requested, resolved) => {
   const env = {
-    AUROTRONE_NPM_TELEGRAM_RTT_CHECKS: exactMarker,
-    AUROTRONE_NPM_TELEGRAM_SCENARIOS: scenarios,
+    MAX_NPM_TELEGRAM_RTT_CHECKS: exactMarker,
+    MAX_NPM_TELEGRAM_SCENARIOS: scenarios,
   };
   const seenScenarioIds: string[][] = [];
   const selection = testing.resolvePackageTelegramScenarios(env, (scenarioIds) => {
@@ -307,7 +307,7 @@ it("qualifies default scenarios but preserves explicit selection", () => {
   expect(testing.resolvePackageTelegramScenarios(env, resolve).resolvedScenarioIds).toEqual([
     supported,
   ]);
-  for (const key of ["AUROTRONE_NPM_TELEGRAM_SCENARIOS", "AUROTRONE_NPM_TELEGRAM_RTT_CHECKS"]) {
+  for (const key of ["MAX_NPM_TELEGRAM_SCENARIOS", "MAX_NPM_TELEGRAM_RTT_CHECKS"]) {
     expect(
       testing.resolvePackageTelegramScenarios({ ...env, [key]: omitted }, resolve)
         .resolvedScenarioIds,
@@ -342,18 +342,18 @@ it("combines only the unsupported frozen Telegram scenario contracts", () => {
 it("rejects multiple explicit RTT scenario ids", () => {
   expect(() =>
     testing.resolvePackageTelegramScenarioSelection({
-      AUROTRONE_NPM_TELEGRAM_RTT_CHECKS: `channel-canary,${exactMarker}`,
+      MAX_NPM_TELEGRAM_RTT_CHECKS: `channel-canary,${exactMarker}`,
     }),
-  ).toThrow("AUROTRONE_NPM_TELEGRAM_RTT_CHECKS accepts at most one scenario id; got 2");
+  ).toThrow("MAX_NPM_TELEGRAM_RTT_CHECKS accepts at most one scenario id; got 2");
 });
 
 it("continues the selected scenario with the leased primary participant", () => {
   const probe = testing.createRoundTripProbe(
     testing.resolveRttOptions({
-      AUROTRONE_NPM_TELEGRAM_RTT_SAMPLES: "7",
-      AUROTRONE_NPM_TELEGRAM_RTT_TIMEOUT_MS: "45000",
-      AUROTRONE_NPM_TELEGRAM_RTT_MAX_FAILURES: "2",
-      AUROTRONE_NPM_TELEGRAM_RTT_CHECKS: "channel-canary",
+      MAX_NPM_TELEGRAM_RTT_SAMPLES: "7",
+      MAX_NPM_TELEGRAM_RTT_TIMEOUT_MS: "45000",
+      MAX_NPM_TELEGRAM_RTT_MAX_FAILURES: "2",
+      MAX_NPM_TELEGRAM_RTT_CHECKS: "channel-canary",
     }),
   );
 
@@ -363,7 +363,7 @@ it("continues the selected scenario with the leased primary participant", () => 
     timeoutMs: 45_000,
     maxFailures: 2,
     markerPrefix: "QA-TELEGRAM-RTT",
-    textPrefix: "@aurotrone Telegram RTT check. Reply exactly: ",
+    textPrefix: "@max Telegram RTT check. Reply exactly: ",
     chainReplies: true,
     input: { fromScenario: true, senderId: "primary" },
   });
@@ -388,11 +388,11 @@ it.each([
 
 it("projects current config for historical package 2026.7.2-beta.3", () => {
   const mutateConfig = testing.resolvePackageConfigMutation({
-    AUROTRONE_NPM_TELEGRAM_PACKAGE_VERSION: "2026.7.2-beta.3",
+    MAX_NPM_TELEGRAM_PACKAGE_VERSION: "2026.7.2-beta.3",
   });
   const defaults = {
     workspace: "/tmp/qa",
-    models: { "openai/gpt-5.6-luna": { alias: "qa", agentRuntime: { id: "aurotrone" } } },
+    models: { "openai/gpt-5.6-luna": { alias: "qa", agentRuntime: { id: "max" } } },
   };
   const memory = { backend: "builtin", citations: "off", qmd: { command: "qmd" } };
   const config = {
@@ -424,7 +424,7 @@ it.each(["2026.7.2", "main"])(
   (packageVersion) => {
     expect(
       testing.resolvePackageConfigMutation({
-        AUROTRONE_NPM_TELEGRAM_PACKAGE_VERSION: packageVersion,
+        MAX_NPM_TELEGRAM_PACKAGE_VERSION: packageVersion,
       }),
     ).toBeUndefined();
   },
@@ -445,7 +445,7 @@ it.each([
   await expect(
     testing.shouldFailPackageTelegramRun(
       { summaryPath },
-      { AUROTRONE_NPM_TELEGRAM_ALLOW_FAILURES: allowFailures },
+      { MAX_NPM_TELEGRAM_ALLOW_FAILURES: allowFailures },
     ),
   ).resolves.toBe(false);
 });
@@ -471,7 +471,7 @@ function resolveFixture(source: string, selectedSha?: string) {
 }
 
 function captureSuiteMounts(overlay?: string) {
-  const { result, runs } = captureDocker({ AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO: overlay ?? "" });
+  const { result, runs } = captureDocker({ MAX_NPM_TELEGRAM_COMMAND_SCENARIO: overlay ?? "" });
   assert.equal(result.status, 0, result.stderr);
   return runs[1]!;
 }
@@ -480,13 +480,13 @@ it("mounts a source-qualified trusted denial action without changing restored co
   const { sha, env } = resolveFixture(
     trusted.replace(silent, explicit).replace("title:", "# target-only-untrusted-content\ntitle:"),
   );
-  const overlay = env.AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO;
+  const overlay = env.MAX_NPM_TELEGRAM_COMMAND_SCENARIO;
   assert.ok(overlay);
   const actual = read(overlay);
   expect(actual).toContain(`# Frozen package source ${sha}: explicit authorization denial.`);
   expect(actual).not.toContain("target-only-untrusted-content");
   expect(YAML.parse(actual)).toEqual(YAML.parse(trusted.replace(silent, explicit)));
-  expect(env.AUROTRONE_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS).not.toContain(
+  expect(env.MAX_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS).not.toContain(
     "telegram-repeated-command-authorization",
   );
   const mounts = captureSuiteMounts(overlay);
@@ -497,7 +497,7 @@ it("mounts a source-qualified trusted denial action without changing restored co
 
 it("keeps current silent denial on the normal trusted scenario mount", () => {
   const { env } = resolveFixture(trusted);
-  expect(env.AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO).toBeUndefined();
+  expect(env.MAX_NPM_TELEGRAM_COMMAND_SCENARIO).toBeUndefined();
   expect(captureSuiteMounts().filter((arg) => arg.includes(scenarioPath))).toEqual([]);
 });
 
@@ -516,9 +516,9 @@ it("uses a measured context list for frozen help-only targets without enabling o
     [scenarioPath]: trusted.replace(silent, explicit),
   });
   const env = qualify(sha, false);
-  expect(env.AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO).toBeUndefined();
-  expect(env.AUROTRONE_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS).toBeUndefined();
-  const overlay = env.AUROTRONE_NPM_TELEGRAM_CONTEXT_SCENARIO;
+  expect(env.MAX_NPM_TELEGRAM_COMMAND_SCENARIO).toBeUndefined();
+  expect(env.MAX_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS).toBeUndefined();
+  const overlay = env.MAX_NPM_TELEGRAM_CONTEXT_SCENARIO;
   assert.ok(overlay);
   const legacyScenario = read(overlay);
   expect(legacyScenario).toContain(sha);
@@ -535,7 +535,7 @@ it("uses a measured context list for frozen help-only targets without enabling o
   });
   const current = frozenSource({ [reportPath]: currentReport });
   expect(current.qualify(current.sha, false)).toEqual({});
-  const { runs, result } = captureDocker({ AUROTRONE_NPM_TELEGRAM_CONTEXT_SCENARIO: overlay });
+  const { runs, result } = captureDocker({ MAX_NPM_TELEGRAM_CONTEXT_SCENARIO: overlay });
   expect(result.status, result.stderr).toBe(0);
   const base = runs[1]!.indexOf(`${repoRoot}/qa/scenarios:/app/qa/scenarios:ro`);
   expect(base).toBeGreaterThan(0);
@@ -549,10 +549,10 @@ it("refuses unknown source contracts and mismatched selected source identities",
 });
 
 const scenario = "telegram-published-upgrade-bindings";
-const published = "aurotrone@2026.9.6";
+const published = "max@2026.9.6";
 const candidatePath = "/package-under-test/candidate.tgz";
 function upgradeFixture() {
-  const root = tempDirs.make("aurotrone-telegram-upgrade-");
+  const root = tempDirs.make("max-telegram-upgrade-");
   const candidate = path.join(root, "candidate.tgz");
   writeFileSync(candidate, "package fixture");
   const executable = (name: string, source: string) =>
@@ -564,11 +564,11 @@ function upgradeFixture() {
       env: {
         ...process.env,
         PATH: `${root}${path.delimiter}${process.env.PATH}`,
-        AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ: candidate,
-        AUROTRONE_NPM_TELEGRAM_PACKAGE_DIR: "",
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
-        AUROTRONE_NPM_TELEGRAM_PROVIDER_MODE: "mock-openai",
-        AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC: published,
+        MAX_NPM_TELEGRAM_PACKAGE_TGZ: candidate,
+        MAX_NPM_TELEGRAM_PACKAGE_DIR: "",
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
+        MAX_NPM_TELEGRAM_PROVIDER_MODE: "mock-openai",
+        MAX_NPM_TELEGRAM_PACKAGE_SPEC: published,
         ...env,
       },
     });
@@ -578,14 +578,14 @@ function upgradeFixture() {
 it.each([false, true])("uses the published registry only for baseline install=%s", (baseline) => {
   const { executable, run } = upgradeFixture();
   const start = script.indexOf('npm_install_timeout="');
-  const install = script.slice(start, script.indexOf("\ncommand -v aurotrone", start));
+  const install = script.slice(start, script.indexOf("\ncommand -v max", start));
   executable("npm", '#!/bin/bash\nprintf "%s" "$NPM_CONFIG_REGISTRY"\n');
   const result = run(
     {
-      AUROTRONE_E2E_NPM_INSTALL_TIMEOUT: "0",
-      AUROTRONE_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE: baseline ? "1" : "0",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL: "https://candidate.invalid",
-      AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
+      MAX_E2E_NPM_INSTALL_TIMEOUT: "0",
+      MAX_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE: baseline ? "1" : "0",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_URL: "https://candidate.invalid",
+      MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
       NPM_CONFIG_REGISTRY: "https://candidate.invalid",
     },
     [
@@ -600,15 +600,15 @@ it.each([false, true])("uses the published registry only for baseline install=%s
 it.each([
   [`${scenario},channel-canary`, published, "must run alone"],
   [`channel-canary,\n${scenario}`, published, "must run alone"],
-  [scenario, "aurotrone@latest", "exact published baseline"],
+  [scenario, "max@latest", "exact published baseline"],
   [scenario, published, "deterministic mock-openai", "live-frontier"],
 ])(
   "rejects invalid upgrade requests: %s",
   (scenarios, spec, message, providerMode = "mock-openai") => {
     const result = upgradeFixture().run({
-      AUROTRONE_NPM_TELEGRAM_SCENARIOS: scenarios,
-      AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC: spec,
-      AUROTRONE_NPM_TELEGRAM_PROVIDER_MODE: providerMode,
+      MAX_NPM_TELEGRAM_SCENARIOS: scenarios,
+      MAX_NPM_TELEGRAM_PACKAGE_SPEC: spec,
+      MAX_NPM_TELEGRAM_PROVIDER_MODE: providerMode,
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(message);
@@ -638,16 +638,16 @@ if (args.includes('/output')) process.exit(Number(process.env.ARTIFACT_EXIT_CODE
   );
   const result = run({
     DOCKER_CALLS: callsPath,
-    AUROTRONE_SKIP_DOCKER_BUILD: "1",
-    AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO: "",
-    AUROTRONE_NPM_TELEGRAM_CONTEXT_SCENARIO: "",
-    AUROTRONE_NPM_TELEGRAM_SCENARIOS: "",
-    AUROTRONE_NPM_TELEGRAM_OUTPUT_DIR: path.join(root, "output"),
-    AUROTRONE_NPM_TELEGRAM_CREDENTIAL_SOURCE: "convex",
-    AUROTRONE_NPM_TELEGRAM_CREDENTIAL_ROLE: "ci",
-    AUROTRONE_QA_CONVEX_SITE_URL: "https://broker.invalid",
-    AUROTRONE_QA_CONVEX_SECRET_CI: "synthetic-fixture-secret",
-    AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "",
+    MAX_SKIP_DOCKER_BUILD: "1",
+    MAX_NPM_TELEGRAM_COMMAND_SCENARIO: "",
+    MAX_NPM_TELEGRAM_CONTEXT_SCENARIO: "",
+    MAX_NPM_TELEGRAM_SCENARIOS: "",
+    MAX_NPM_TELEGRAM_OUTPUT_DIR: path.join(root, "output"),
+    MAX_NPM_TELEGRAM_CREDENTIAL_SOURCE: "convex",
+    MAX_NPM_TELEGRAM_CREDENTIAL_ROLE: "ci",
+    MAX_QA_CONVEX_SITE_URL: "https://broker.invalid",
+    MAX_QA_CONVEX_SECRET_CI: "synthetic-fixture-secret",
+    MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "",
     ...env,
   });
   const runs = existsSync(callsPath)
@@ -675,7 +675,7 @@ it("hands the artifact directory to the non-root suite before using it", () => {
     `${path.join(root, "output")}:/output`,
   ]);
   expect(setup.slice(-4)).toEqual(["chown", "-h", "appuser:appuser", "/output"]);
-  expect(setup.some((arg) => arg.startsWith("AUROTRONE_QA_CONVEX_SECRET_"))).toBe(false);
+  expect(setup.some((arg) => arg.startsWith("MAX_QA_CONVEX_SECRET_"))).toBe(false);
   expect(allRuns.find((args) => args.includes("--cidfile"))).toContain(
     `${path.join(root, "output")}:/app/.artifacts/qa-e2e/npm-telegram-live-output`,
   );
@@ -696,20 +696,20 @@ it("makes the disposable npm prefix writable to the container user", () => {
 
 it.each([false, true])("isolates install and runtime credentials (upgrade=%s)", (upgrade) => {
   const { root, candidate, result, runs } = captureDocker({
-    AUROTRONE_NPM_TELEGRAM_SCENARIOS: upgrade ? scenario : "",
-    AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: upgrade ? "1" : "",
+    MAX_NPM_TELEGRAM_SCENARIOS: upgrade ? scenario : "",
+    MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: upgrade ? "1" : "",
   });
   expect(result.status, result.stderr).toBe(0);
   expect(runs).toEqual([
     expect.arrayContaining([
-      `AUROTRONE_NPM_TELEGRAM_INSTALL_SOURCE=${upgrade ? published : candidatePath}`,
-      `AUROTRONE_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE=${upgrade ? "1" : "0"}`,
+      `MAX_NPM_TELEGRAM_INSTALL_SOURCE=${upgrade ? published : candidatePath}`,
+      `MAX_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE=${upgrade ? "1" : "0"}`,
     ]),
     expect.arrayContaining([
-      "AUROTRONE_QA_CONVEX_SECRET_CI",
-      `AUROTRONE_NPM_TELEGRAM_UPGRADE_CANDIDATE=${upgrade ? candidatePath : ""}`,
+      "MAX_QA_CONVEX_SECRET_CI",
+      `MAX_NPM_TELEGRAM_UPGRADE_CANDIDATE=${upgrade ? candidatePath : ""}`,
       "TMPDIR=/tmp",
-      "AUROTRONE_NPM_TELEGRAM_OUTPUT_DIR=.artifacts/qa-e2e/npm-telegram-live-output",
+      "MAX_NPM_TELEGRAM_OUTPUT_DIR=.artifacts/qa-e2e/npm-telegram-live-output",
       `${path.join(root, "output")}:/app/.artifacts/qa-e2e/npm-telegram-live-output`,
       `${repoRoot}/node_modules:/trusted-harness/node_modules:ro`,
     ]),
@@ -730,17 +730,17 @@ it.each([false, true])("isolates install and runtime credentials (upgrade=%s)", 
   expect(npmPrefixMount).toBeTruthy();
   expect(runs[2]).toContain(npmPrefixMount);
   expect(existsSync(npmPrefixMount!.slice(0, -":/npm-global".length))).toBe(false);
-  expect(runs[0]?.some((arg) => arg.startsWith("AUROTRONE_QA_CONVEX_SECRET_"))).toBe(false);
-  expect(runs[2]?.some((arg) => arg.startsWith("AUROTRONE_QA_CONVEX_SECRET_"))).toBe(false);
+  expect(runs[0]?.some((arg) => arg.startsWith("MAX_QA_CONVEX_SECRET_"))).toBe(false);
+  expect(runs[2]?.some((arg) => arg.startsWith("MAX_QA_CONVEX_SECRET_"))).toBe(false);
   expect(runs[1]?.includes(`${candidate}:${candidatePath}:ro`)).toBe(upgrade);
-  expect(runs[0]?.includes("AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS")).toBe(false);
-  expect(runs[1]?.includes("AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS")).toBe(upgrade);
+  expect(runs[0]?.includes("MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS")).toBe(false);
+  expect(runs[1]?.includes("MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS")).toBe(upgrade);
   const harness = runs[1]!.find((arg) => arg.endsWith(":/app/package.json:ro"));
   expect(harness).toBeDefined();
   expect(runs[1]).toContain(
     harness!.replace(
       ":/app/package.json:ro",
-      ":/app/extensions/qa-lab/node_modules/aurotrone/package.json:ro",
+      ":/app/extensions/qa-lab/node_modules/max/package.json:ro",
     ),
   );
   expect(runs[1]?.some((arg) => arg.startsWith(`${repoRoot}:/app`))).toBe(false);

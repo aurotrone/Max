@@ -11,16 +11,16 @@ import { getHeapSpaceStatistics } from "node:v8";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 
 const CHANNELS = [
-  "aurotrone.redaction",
-  "aurotrone.session.write",
-  "aurotrone.session.list",
-  "aurotrone.worker.task",
-  "aurotrone.agent-database.reservation",
-  "aurotrone.gateway.request.stages",
-  "aurotrone.git.operation",
-  "aurotrone.gateway.rpc",
-  "aurotrone.benchmark.broadcast",
-  "aurotrone.benchmark.session-projection",
+  "max.redaction",
+  "max.session.write",
+  "max.session.list",
+  "max.worker.task",
+  "max.agent-database.reservation",
+  "max.gateway.request.stages",
+  "max.git.operation",
+  "max.gateway.rpc",
+  "max.benchmark.broadcast",
+  "max.benchmark.session-projection",
 ] as const;
 const sources = CHANNELS.map((name) => [name, channel(name)] as const);
 const METRICS = [
@@ -172,19 +172,19 @@ export function startGatewayBenchDiagnostics() {
           return;
         }
         const operation =
-          name === "aurotrone.worker.task"
+          name === "max.worker.task"
             ? message.worker
-            : name === "aurotrone.agent-database.reservation"
+            : name === "max.agent-database.reservation"
               ? (message.caller ?? message.operation)
               : message.operation;
         if (typeof operation !== "string" || !/^[a-zA-Z0-9_.-]{1,160}$/.test(operation)) {
           return;
         }
         const outcome =
-          name === "aurotrone.gateway.request.stages" ||
-          name === "aurotrone.gateway.rpc" ||
-          name === "aurotrone.benchmark.broadcast" ||
-          name === "aurotrone.benchmark.session-projection"
+          name === "max.gateway.request.stages" ||
+          name === "max.gateway.rpc" ||
+          name === "max.benchmark.broadcast" ||
+          name === "max.benchmark.session-projection"
             ? "observed"
             : message.outcome === "ok" ||
                 message.outcome === "error" ||

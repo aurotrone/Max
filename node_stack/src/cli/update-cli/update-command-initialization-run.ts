@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveConfigPath, resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { formatDiskSpaceBytes } from "../../infra/disk-space.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { findUpdateCaptureSpaceError } from "../../infra/update-capture-space.js";
@@ -13,8 +13,8 @@ import { redactSupportString } from "../../logging/diagnostic-support-redaction.
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { resolveDebugProxySettings } from "../../proxy-capture/env.js";
 import { defaultRuntime } from "../../runtime.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { createUpdateProgress } from "./progress.js";
 import {
   UpdatePreMutationError,
@@ -64,7 +64,7 @@ import { prepareUpdateCommandFailureTriage } from "./update-command-triage.js";
 
 async function resolveFreshUpdateMetadata(target: {
   targetVersion: string | null;
-  packageTargetSchemaVersions?: AurotroneSchemaVersions;
+  packageTargetSchemaVersions?: MaxSchemaVersions;
   refuseUpdate: RefuseUpdate;
 }) {
   if (target.targetVersion && target.packageTargetSchemaVersions) {
@@ -93,7 +93,7 @@ export async function initializeAndRunUpdate(
 ): Promise<void> {
   const operatorEnv = resolveServiceRefreshEnv(process.env, invocationCwd);
   const targetEnv = resolveUpdateTargetEnv({ baseEnv: env, nodeRunner: process.execPath });
-  const runId = env.AUROTRONE_UPDATE_RUN_ID?.trim() || randomUUID();
+  const runId = env.MAX_UPDATE_RUN_ID?.trim() || randomUUID();
   let handleFailure: Awaited<ReturnType<typeof prepareUpdateCommandFailureTriage>> | undefined;
   let disposePresentation: (() => void) | undefined;
   let admissionAttempted = false;
@@ -424,7 +424,7 @@ export async function initializeAndRunUpdate(
                   return;
                 }
                 const { version: targetVersion, schemaVersions: schemas } = metadata;
-                if (schemas.state >= AUROTRONE_STATE_SCHEMA_VERSION && !artifact) {
+                if (schemas.state >= MAX_STATE_SCHEMA_VERSION && !artifact) {
                   return await runAdmitted();
                 }
                 const timeoutMs = prepared.timeoutMs ?? DEFAULT_UPDATE_STEP_TIMEOUT_MS;
@@ -482,7 +482,7 @@ export async function initializeAndRunUpdate(
                   );
                 }
                 target.packageUpdateNodeRunner = runtime.value.nodeRunner;
-                if (schemas.state >= AUROTRONE_STATE_SCHEMA_VERSION) {
+                if (schemas.state >= MAX_STATE_SCHEMA_VERSION) {
                   return await runAdmitted();
                 }
                 await captureOriginal();
@@ -557,7 +557,7 @@ export async function initializeAndRunUpdate(
                   candidateAdmissionEnabled &&
                   stageParams &&
                   target.packageTargetSchemaVersions &&
-                  target.packageTargetSchemaVersions.state < AUROTRONE_STATE_SCHEMA_VERSION
+                  target.packageTargetSchemaVersions.state < MAX_STATE_SCHEMA_VERSION
                 ) {
                   const presentation = createUpdateProgress(!opts.json);
                   try {

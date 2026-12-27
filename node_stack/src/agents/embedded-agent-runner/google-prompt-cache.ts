@@ -1,18 +1,18 @@
-import { stripSystemPromptCacheBoundary } from "@aurotrone/ai/internal/shared";
+import { stripSystemPromptCacheBoundary } from "@max/ai/internal/shared";
 import {
   convertGoogleTools,
   mergeTransportHeaders,
   sanitizeTransportPayloadText,
-} from "@aurotrone/ai/transports";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+} from "@max/ai/transports";
+import { stableStringify } from "@max/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
   parseDateStringTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { omitNullRequestHeaders } from "../../../packages/llm-core/src/utils/request-headers.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
 import { normalizeGoogleApiBaseUrl } from "../../infra/google-api-base-url.js";
@@ -37,7 +37,7 @@ import {
   resolveExplicitCachedContent,
 } from "./prompt-cache-retention.js";
 
-const GOOGLE_PROMPT_CACHE_CUSTOM_TYPE = "aurotrone.google-prompt-cache";
+const GOOGLE_PROMPT_CACHE_CUSTOM_TYPE = "max.google-prompt-cache";
 const GOOGLE_PROMPT_CACHE_RESPONSE_MAX_BYTES = 1024 * 1024;
 const GOOGLE_PROMPT_CACHE_RETRY_BACKOFF_MS = 10 * 60_000;
 const GOOGLE_PROMPT_CACHE_SHORT_REFRESH_WINDOW_MS = 30_000;

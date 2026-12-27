@@ -30,7 +30,7 @@ function update(id: string, source = sourceKey) {
       sourceSessionKey: source,
       sourceSummary: "Receipt " + id + " verified",
     },
-    __aurotrone: { id, runId: "run-" + id, turnBoundary: true },
+    __max: { id, runId: "run-" + id, turnBoundary: true },
   };
 }
 function chain(messages: unknown[], searchActive = false) {
@@ -106,7 +106,7 @@ describe("session activity", () => {
       container.querySelector(".chat-avatar, .chat-group--forwarded, .chat-bubble"),
     ).toBeNull();
     expect(
-      projectTranscriptIndex(projection, expanded, { assistantName: "Aurotrone" }).positionIndex
+      projectTranscriptIndex(projection, expanded, { assistantName: "Max" }).positionIndex
         .markers,
     ).toHaveLength(0);
     expect(latestTranscriptAnnouncement(projection.collapsedItems)?.text).toBe(
@@ -121,7 +121,7 @@ describe("session activity", () => {
     );
     expect(disclosure?.querySelector(".chat-message-disclosure__toggle")).toBeNull();
     expect(
-      projectTranscriptIndex(projection, expanded, { assistantName: "Aurotrone" }).positionIndex
+      projectTranscriptIndex(projection, expanded, { assistantName: "Max" }).positionIndex
         .markers,
     ).toHaveLength(1);
   });
@@ -134,7 +134,7 @@ describe("session activity", () => {
     const last = automation("next");
     last.provenance = { ...last.provenance, ...identity };
     const messages = [first, last].map((message) =>
-      Object.assign({}, message, { __aurotrone: { id: message["__aurotrone"].id } }),
+      Object.assign({}, message, { __max: { id: message["__max"].id } }),
     );
     const projection = chain(messages);
     expect(projection.transcriptItems).toHaveLength(2);
@@ -184,14 +184,14 @@ describe("session activity", () => {
       "Receipt third verified",
     );
     const expansions = new Map<string, boolean>();
-    const index = projectTranscriptIndex(projection, expansions, { assistantName: "Aurotrone" });
+    const index = projectTranscriptIndex(projection, expansions, { assistantName: "Max" });
     expect([...index.messageRowKeysById.values()]).toEqual([group.key, group.key, group.key]);
     expect(index.loadedReplySources.get("second")?.message).toBe(messages[1]);
     expect(index.positionIndex.markers).toHaveLength(0);
     expandReplyTargetWork(projection.transcriptItems, expansions, "second");
     expect(expansions.get("session-activity:" + group.messages[1]!.key)).toBe(true);
     expect(
-      projectTranscriptIndex(projection, expansions, { assistantName: "Aurotrone" }).positionIndex
+      projectTranscriptIndex(projection, expansions, { assistantName: "Max" }).positionIndex
         .markers,
     ).toHaveLength(1);
   });
@@ -226,7 +226,7 @@ describe("session activity", () => {
     if (group?.kind !== "group") {
       throw new Error("expected activity group");
     }
-    drawActivity(group, "Aurotrone");
+    drawActivity(group, "Max");
     const disclosures = container.querySelectorAll(".chat-message-disclosure--description");
     expect(disclosures).toHaveLength(2);
     const first = disclosures[0]!;
@@ -317,7 +317,7 @@ describe("session activity", () => {
     const reply = update("reply");
     const messages = [
       update("first"),
-      { ...reply, __aurotrone: { ...reply["__aurotrone"], replyToId: "older" } },
+      { ...reply, __max: { ...reply["__max"], replyToId: "older" } },
       update("last"),
     ];
     const projection = chain(messages);
@@ -335,7 +335,7 @@ describe("session activity", () => {
             message: {
               role: "user",
               content: "Earlier question",
-              __aurotrone: { id: "older", senderId: "alice", senderName: "Alice" },
+              __max: { id: "older", senderId: "alice", senderName: "Alice" },
             },
             messageId: "older-render",
             senderLabel: "Alice",

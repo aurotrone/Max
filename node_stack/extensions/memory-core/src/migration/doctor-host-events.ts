@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import type { normalizeMemoryHostEventRecordForStorage } from "aurotrone/plugin-sdk/memory-host-events";
+import type { normalizeMemoryHostEventRecordForStorage } from "max/plugin-sdk/memory-host-events";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import {
   collectLegacyMemoryHostEventSources,
   memoryHostWorkspacePrefix,
@@ -95,7 +95,7 @@ async function moveLegacyMemoryHostEventFile(
   source: ReadyLegacyMemoryHostEventSource,
   target: string,
 ) {
-  const { statRegularFileSync } = await import("aurotrone/plugin-sdk/file-access-runtime");
+  const { statRegularFileSync } = await import("max/plugin-sdk/file-access-runtime");
   return source.root.move(source.relativePath, target, {
     assertBeforeMutation: () => {
       if (statRegularFileSync(source.filePath).missing) {
@@ -162,7 +162,7 @@ async function migrateLegacyMemoryHostEventSource(params: {
     return "blocked";
   };
   const { normalizeMemoryHostEventRecordForStorage, resolveMemoryHostEventLogPath } =
-    await import("aurotrone/plugin-sdk/memory-host-events");
+    await import("max/plugin-sdk/memory-host-events");
   const activeRelativePath = path.relative(
     params.source.workspaceDir,
     resolveMemoryHostEventLogPath(params.source.workspaceDir),
@@ -500,7 +500,7 @@ async function migrateLegacyMemoryHostEventSource(params: {
     }
     if (source.storage !== "archive" && (await source.root.exists(activeRelativePath))) {
       params.warnings.push(
-        "An old writer recreated the Memory Core host event source; rerun aurotrone doctor --fix to import the retained rows",
+        "An old writer recreated the Memory Core host event source; rerun max doctor --fix to import the retained rows",
       );
     }
     return "completed";

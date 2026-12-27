@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { hasNodeErrorCode, pathEntryExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { assertNoSymlinkParents } from "aurotrone/plugin-sdk/security-runtime";
+import { hasNodeErrorCode, pathEntryExists } from "max/plugin-sdk/path-existence-runtime";
+import { assertNoSymlinkParents } from "max/plugin-sdk/security-runtime";
 import {
   MantisCommandCleanupError,
   runMantisCommand,

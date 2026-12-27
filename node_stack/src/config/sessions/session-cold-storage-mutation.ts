@@ -1,12 +1,12 @@
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { retainMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
 import {
-  captureAurotroneAgentDatabaseExecutionAsync,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
-import type { AgentBackgroundWriteBudget } from "../../state/aurotrone-agent-write-admission.js";
+  captureMaxAgentDatabaseExecutionAsync,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
+import type { AgentBackgroundWriteBudget } from "../../state/max-agent-write-admission.js";
 import { runSqliteTranscriptArchiveWorkerOperation } from "./session-accessor.sqlite-archive.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
 import { publishCommittedSessionEntryRemoval } from "./session-accessor.sqlite-identity.js";
@@ -47,13 +47,13 @@ export async function runColdMutation(
   return await withSqliteMutationWorkerLifetime(
     plan.databaseOptions,
     async ({ assertCurrent: assertRequestCurrent, commitGate, signal }) => {
-      const execution = supportsAurotroneAgentDatabaseExecution(plan.databaseOptions)
-        ? await captureAurotroneAgentDatabaseExecutionAsync(
+      const execution = supportsMaxAgentDatabaseExecution(plan.databaseOptions)
+        ? await captureMaxAgentDatabaseExecutionAsync(
             plan.databaseOptions,
             toAgentExecutionConstraints(source.readIdentity),
           )
         : undefined;
-      let retained: ReturnType<typeof retainAurotroneAgentDatabaseReadOnly> | undefined;
+      let retained: ReturnType<typeof retainMaxAgentDatabaseReadOnly> | undefined;
       try {
         const assertOpeningCurrent = () => {
           assertRequestCurrent();
@@ -102,7 +102,7 @@ export async function runColdMutation(
             plan.databaseOptions,
             async () => {
               assertOpeningCurrent();
-              return retainAurotroneAgentDatabaseReadOnly(plan.databaseOptions);
+              return retainMaxAgentDatabaseReadOnly(plan.databaseOptions);
             },
             "session.reclamation.retain",
             undefined,
@@ -233,7 +233,7 @@ export async function runColdMutation(
         );
         if (!completed) {
           throw new Error(
-            "Cold transcript worker cleanup is incomplete; restart Aurotrone before another maintenance operation",
+            "Cold transcript worker cleanup is incomplete; restart Max before another maintenance operation",
           );
         }
         publishUnchangedSessionTranscriptReceipts(completed.result.transcriptPublication);

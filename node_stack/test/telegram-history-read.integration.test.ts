@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { expectDefined } from "@max/normalization-core/expect";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createPluginRecord,
   createPluginRegistry,
@@ -9,17 +9,17 @@ import {
   resetPluginRuntimeStateForTest,
   type PluginRecord,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   resolveAmbientTranscriptWatermarkKey,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { telegramPlugin, type TelegramBotMessage as Message } from "../extensions/telegram/api.js";
@@ -38,8 +38,8 @@ const CHAT = -1001;
 const TOPIC = 77;
 const SESSION = "agent:main:telegram:group:-1001:topic:77";
 
-let testState: AurotroneTestState;
-let cfg: AurotroneConfig;
+let testState: MaxTestState;
+let cfg: MaxConfig;
 let afterStoreRead: (() => void) | undefined;
 let sessionCurrent: boolean;
 let pluginRecord: PluginRecord;
@@ -132,7 +132,7 @@ beforeEach(async () => {
   resetTelegramMessageCacheForTest();
   resetPluginStateStoreForTests();
   resetPluginRuntimeStateForTest();
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     label: "telegram-history-read",
     layout: "state-only",
   });

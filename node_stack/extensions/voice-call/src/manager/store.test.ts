@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import type * as Timers from "node:timers/promises";
 import { Command } from "commander";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   importPluginStateEntriesForDoctorForTests,
-  openAurotroneStateDatabase,
+  openMaxStateDatabase,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { registerVoiceCallLogs } from "../cli-call-log.js";
 import {
@@ -39,7 +39,7 @@ const EVENTS = "call-record-events";
 const CHUNKS = "call-record-event-chunks";
 const CHUNK_LIMIT = 48_048;
 const REPLAY_LIMIT = 10_000;
-type StoreDatabase = ReturnType<typeof openAurotroneStateDatabase>["db"];
+type StoreDatabase = ReturnType<typeof openMaxStateDatabase>["db"];
 type Operation = "register" | "entries" | "count";
 const updateJson = (db: StoreDatabase, namespace: string, key: string, json: string) =>
   db
@@ -49,7 +49,7 @@ const updateJson = (db: StoreDatabase, namespace: string, key: string, json: str
     .run(json, namespace, key);
 
 async function closeStore() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 
@@ -100,12 +100,12 @@ async function mutateOfflineCallStore(
   mutate: (db: StoreDatabase) => void,
 ): Promise<void> {
   await closeStore();
-  const databasePath = path.join(storePath, "state", "aurotrone.sqlite");
+  const databasePath = path.join(storePath, "state", "max.sqlite");
   const replacementPath = `${databasePath}.corruption-fixture`;
   fs.copyFileSync(databasePath, replacementPath, fs.constants.COPYFILE_EXCL);
   fs.renameSync(replacementPath, databasePath);
   try {
-    mutate(openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: storePath } }).db);
+    mutate(openMaxStateDatabase({ env: { MAX_STATE_DIR: storePath } }).db);
   } finally {
     await closeStore();
   }
@@ -127,7 +127,7 @@ const openStore = <T>(namespace: string, maxEntries: number) =>
   createPluginStateKeyedStoreForTests<T>("voice-call", {
     namespace,
     maxEntries,
-    env: { ...process.env, AUROTRONE_STATE_DIR: storePath },
+    env: { ...process.env, MAX_STATE_DIR: storePath },
   });
 const corruptRow = (namespace: string, key: string, value: unknown) =>
   mutateOfflineCallStore(storePath, (db) => updateJson(db, namespace, key, JSON.stringify(value)));
@@ -315,7 +315,7 @@ async function seedCallSnapshots(
     value: { chunkCount: number; byteLength: number; persistedAt?: number; sequence?: number };
   }[],
 ) {
-  const env = { AUROTRONE_STATE_DIR: storePath };
+  const env = { MAX_STATE_DIR: storePath };
   importPluginStateEntriesForDoctorForTests(
     "voice-call",
     { namespace: EVENTS, maxEntries: 1_100, env },
@@ -338,7 +338,7 @@ async function seedCallSnapshots(
 }
 
 it("prunes old snapshot chunks while retaining later in-process call updates", async () => {
-  const env = { AUROTRONE_STATE_DIR: storePath };
+  const env = { MAX_STATE_DIR: storePath };
   const seeded = makeCall({ callId: "call-seeded" });
   const bytes = Buffer.from(JSON.stringify(seeded));
   const eventRows = Array.from({ length: 1_000 }, (_, index) => ({
@@ -366,7 +366,7 @@ it("prunes old snapshot chunks while retaining later in-process call updates", a
 });
 
 it("prunes the oldest replayable snapshots, not the terminal update after a clock rollback", async () => {
-  const env = { AUROTRONE_STATE_DIR: storePath };
+  const env = { MAX_STATE_DIR: storePath };
   const beforeStep = Date.now() + 24 * 60 * 60 * 1_000;
   const seeded = makeCall({ callId: "call-seeded", state: "listening" });
   const bytes = Buffer.from(JSON.stringify(seeded));
@@ -569,7 +569,7 @@ it("keeps restore order when the host clock steps backward mid-call", async () =
 
 it("orders new snapshots after stored stamps when the clock is behind them", async () => {
   const FUTURE_STAMP = 1_900_000_000_000;
-  const env = { AUROTRONE_STATE_DIR: storePath };
+  const env = { MAX_STATE_DIR: storePath };
   vi.useFakeTimers({ now: new Date("2027-02-01T10:00:00.000Z") });
   const stored = makeCall({ callId: "call-ahead", state: "listening" });
   const bytes = Buffer.from(JSON.stringify(stored));

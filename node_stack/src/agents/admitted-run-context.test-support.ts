@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { decideTurnGrant } from "../gateway/operator-admission.js";
 import { prepareGatewayContextBindingOwner } from "../plugins/runtime/gateway-context-binding-owner.js";
 import {
@@ -37,7 +37,7 @@ export async function withTestRunAdmission<T>(
     admittedRunContext: AdmittedRunContext;
     runId: string;
     agentId?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
   },
   run: (context: AdmittedRunContext) => Promise<T>,
 ): Promise<T> {

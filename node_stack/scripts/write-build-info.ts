@@ -54,7 +54,7 @@ export function normalizeBuildCommit(raw: string, source = "GIT_COMMIT"): string
   return commit;
 }
 
-export function normalizeBuildTimestamp(raw: string, source = "AUROTRONE_BUILD_TIMESTAMP"): string {
+export function normalizeBuildTimestamp(raw: string, source = "MAX_BUILD_TIMESTAMP"): string {
   const timestamp = raw.trim();
   if (!UTC_ISO_TIMESTAMP_RE.test(timestamp)) {
     throw new Error(`${source} must be an ISO-8601 UTC timestamp ending in Z.`);
@@ -89,7 +89,7 @@ function resolveGitCommit(rootDir: string, execFileSyncImpl: ExecFileSync): stri
   return normalizeBuildCommit(raw, "git rev-parse HEAD");
 }
 
-const MODEL_CATALOG_PATHSPEC = ":(glob)extensions/*/aurotrone.plugin.json";
+const MODEL_CATALOG_PATHSPEC = ":(glob)extensions/*/max.plugin.json";
 
 function resolveModelCatalogUpdatedAt(
   rootDir: string,
@@ -121,7 +121,7 @@ export function resolveBuildInfo(options: ResolveBuildInfoOptions = {}): BuildIn
   const explicitCommit = env.GIT_COMMIT?.trim();
   const explicitSha = env.GIT_SHA?.trim();
   const githubSha = env.GITHUB_SHA?.trim();
-  const explicitTimestamp = env.AUROTRONE_BUILD_TIMESTAMP?.trim();
+  const explicitTimestamp = env.MAX_BUILD_TIMESTAMP?.trim();
   const execFileSyncImpl = options.execFileSync ?? execFileSync;
   const checkedOutCommit =
     explicitCommit || explicitSha ? null : resolveGitCommit(rootDir, execFileSyncImpl);
@@ -133,16 +133,16 @@ export function resolveBuildInfo(options: ResolveBuildInfoOptions = {}): BuildIn
   const builtAt = explicitTimestamp
     ? normalizeBuildTimestamp(explicitTimestamp)
     : (options.now ?? (() => new Date()))().toISOString();
-  const releaseFlag = env.AUROTRONE_CONTROL_UI_RELEASE_BUILD?.trim();
+  const releaseFlag = env.MAX_CONTROL_UI_RELEASE_BUILD?.trim();
   if (releaseFlag && releaseFlag !== "1") {
-    throw new Error("AUROTRONE_CONTROL_UI_RELEASE_BUILD must be 1 when set");
+    throw new Error("MAX_CONTROL_UI_RELEASE_BUILD must be 1 when set");
   }
   const buildId = normalizeControlUiBuildInfo({
     version: readPackageVersion(rootDir),
     commit,
     builtAt,
     release: releaseFlag === "1",
-    buildId: env.AUROTRONE_CONTROL_UI_BUILD_ID,
+    buildId: env.MAX_CONTROL_UI_BUILD_ID,
   }).buildId;
 
   return {

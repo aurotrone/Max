@@ -1,8 +1,8 @@
 import {
   createAgentHarnessAssistantMessage,
   createAgentHarnessToolResultMessage,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import { expect, it } from "vitest";
 import { buildAgentsApiHistoryContext } from "./agentsapi-history.js";
 
@@ -87,11 +87,11 @@ it("bounds escaped serialized history while retaining a summary and the newest r
 it("quotes the scheduler notice before the user's reply and drops other transcript-only rows", () => {
   const mirror = (text: string, marker: Record<string, unknown>) => ({
     ...createAgentHarnessAssistantMessage(
-      { api: "aurotrone-transcript", provider: "aurotrone", modelId: "delivery-mirror" },
+      { api: "max-transcript", provider: "max", modelId: "delivery-mirror" },
       text,
       { aborted: false },
     ),
-    aurotroneDeliveryMirror: marker,
+    maxDeliveryMirror: marker,
   });
   const history = buildAgentsApiHistoryContext(
     [

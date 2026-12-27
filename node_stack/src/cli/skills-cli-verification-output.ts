@@ -14,7 +14,7 @@ export function buildSkillVerificationOutput(
   const verifiedSourceUrl = readVerifiedAuroHubSkillSourceUrl(result.provenance);
   return {
     ...result,
-    aurotrone: {
+    max: {
       resolution: {
         source: target.resolution.source,
         selector: target.resolution.selector,

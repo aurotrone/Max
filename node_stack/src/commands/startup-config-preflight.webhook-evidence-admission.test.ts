@@ -5,10 +5,10 @@ import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 const hook = vi.hoisted(() => ({
@@ -99,10 +99,10 @@ function startForeignStateOwner(params: {
 it.each(["schema-lease", "offline-maintenance"] as const)(
   "handles a foreign %s acquired after the webhook completion read",
   async (holder) => {
-    await withAurotroneTestState({ label: "gateway-after-webhook-read" }, async (state) => {
+    await withMaxTestState({ label: "gateway-after-webhook-read" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-      const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
-      await closeAurotroneStateDatabaseAsync();
+      const databasePath = openMaxStateDatabase({ env: state.env }).path;
+      await closeMaxStateDatabaseAsync();
       const releasePath = path.join(path.dirname(databasePath), "foreign-owner.release");
       const stop = new AbortController();
       let foreignOwner: Promise<unknown> | undefined;
@@ -136,7 +136,7 @@ it.each(["schema-lease", "offline-maintenance"] as const)(
         hook.onPendingAdmission = undefined;
         stop.abort();
         await foreignOwner;
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     });
   },

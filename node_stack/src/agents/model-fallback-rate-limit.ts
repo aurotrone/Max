@@ -1,5 +1,5 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import type { MaxConfig } from "../config/types.max.js";
 import { getProviderRateLimitState } from "../llm/provider-rate-limit.js";
 import { isStoredCredentialCompatibleWithAuthProvider } from "./auth-profiles/order.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -29,7 +29,7 @@ import { prepareAgentRuntimeAuth } from "./runtime-plan/prepare-auth.js";
 type CandidateRateLimit = { eligible: boolean; retryAt?: number };
 type RateLimitSnapshot = ReadonlyMap<ModelFallbackCandidate, CandidateRateLimit>;
 type RateLimitContext = {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   agentId?: string;
   agentDir?: string;
   sessionId?: string;
@@ -147,7 +147,7 @@ function prepareFallbackCandidateAuth(
       agentId: params.agentId,
       sessionKey: params.sessionKey,
     }).runtime;
-  if (allowTransientCooldownProbe && runtime !== "aurotrone" && runtime !== "auto") {
+  if (allowTransientCooldownProbe && runtime !== "max" && runtime !== "auto") {
     return undefined;
   }
   const userProfileId = params.userLockedAuthProfileId;
@@ -177,7 +177,7 @@ function prepareFallbackCandidateAuth(
     sessionAuthProfileId: authProfileId,
     sessionAuthProfileSource: authProfileId ? "user" : undefined,
     allowTransientCooldownProbe,
-    harnessId: allowTransientCooldownProbe ? "aurotrone" : runtime,
+    harnessId: allowTransientCooldownProbe ? "max" : runtime,
   });
 
   return { prepared, model };

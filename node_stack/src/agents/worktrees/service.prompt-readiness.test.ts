@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as commandRunner from "../../process/exec-runner.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { useInProcessWorktreeCapacityTransport } from "./capacity.test-support.js";
 import { detectWorktreeFilesystemBackend } from "./filesystem-backend.js";
 import { createCopyWorktreeBackend } from "./filesystem-backend.test-support.js";
@@ -22,7 +22,7 @@ const roots = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -38,7 +38,7 @@ beforeEach(async () => {
     .mockReset()
     .mockResolvedValue(createCopyWorktreeBackend());
   service = new ManagedWorktreeService({
-    env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+    env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
     getConfig: () => ({}),
   });
 });
@@ -68,7 +68,7 @@ it.each(["ready", "consumer-rejection"])(
       expect(await fs.readFile(path.join(facts.path, "README.md"), "utf8")).toBe("base\n");
       expect(await git(facts.path, "rev-parse", "HEAD")).toBe(facts.commit);
       expect(await git(facts.path, "symbolic-ref", "HEAD")).toBe(
-        "refs/heads/aurotrone/prompt-clone",
+        "refs/heads/max/prompt-clone",
       );
       if (outcome === "consumer-rejection") {
         throw new Error("prompt consumer canceled");
@@ -84,7 +84,7 @@ it.each(["ready", "consumer-rejection"])(
       await expect(creation).rejects.toThrow("prompt consumer canceled");
       expect(promptPath).toBeDefined();
       await expect(fs.access(promptPath!)).rejects.toMatchObject({ code: "ENOENT" });
-      expect(await git(repo, "branch", "--list", "aurotrone/prompt-clone")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/prompt-clone")).toBe("");
     } else {
       const created = await creation;
       expect(created.path).toBe(promptPath);
@@ -118,7 +118,7 @@ it("protects the registration while Git fallback rebuilds the marker", async () 
 
   const created = await service.create({ repoRoot: repo, name: "fallback", baseRef: "HEAD" });
   expect(pruned).toBe(true);
-  expect(await git(created.path, "symbolic-ref", "HEAD")).toBe("refs/heads/aurotrone/fallback");
+  expect(await git(created.path, "symbolic-ref", "HEAD")).toBe("refs/heads/max/fallback");
   expect(await git(created.path, "status", "--porcelain")).toBe("");
   expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("\nlocked");
 });

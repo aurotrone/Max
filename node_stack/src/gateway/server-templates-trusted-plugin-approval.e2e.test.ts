@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import { auroHubSecurityResponse } from "../plugins/aurohub.test-fixtures.js";
 import { createAuroHubArchiveFactory } from "../plugins/aurohub.test-support.js";
@@ -17,7 +17,7 @@ import { bindTemplatePluginInstallConsent } from "../templates/gateway-plugin-co
 import { projectTemplatePluginCapabilityReviews } from "../templates/plugin-capability-review.js";
 import { readTemplateManifestFile } from "../templates/reader.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { APPROVALS_SCOPE, WRITE_SCOPE } from "./method-scopes.js";
 import { createTestGate } from "./server-close.lifecycle.test-support.js";
 import { startGatewayServer } from "./server.js";
@@ -50,23 +50,23 @@ vi.mock("../plugins/official-external-plugin-catalog.js", async (importOriginal)
 }));
 
 const createAuroHubArchive = createAuroHubArchiveFactory(afterEach);
-const packageName = "@aurotrone/lobster";
+const packageName = "@max/lobster";
 const version = "1.0.0";
 
 it("lets the installed plugin request review and gates its effect on Allow once or Deny", async ({
   signal,
 }) => {
   const gate = createTestGate(signal);
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "template-plugin-approval",
     env: {
       ...KERNEL_TEST_ENV,
-      AUROTRONE_AUROHUB_URL: undefined,
+      MAX_AUROHUB_URL: undefined,
       AUROHUB_URL: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: "0",
     },
   });
   let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
@@ -77,7 +77,7 @@ it("lets the installed plugin request review and gates its effect on Allow once 
     const templateDir = path.join(home, "template");
     const markerPath = path.join(home, "approved.log");
     await fs.mkdir(templateDir);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { mode: "local", controlUi: { experimental: { templates: true } } },
       agents: { entries: {} },
     };
@@ -99,9 +99,9 @@ it("lets the installed plugin request review and gates its effect on Allow once 
         version,
         type: "commonjs",
         main: "index.cjs",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       }),
-      "aurotrone.plugin.json": JSON.stringify({
+      "max.plugin.json": JSON.stringify({
         id: "lobster",
         contracts: { tools: ["approval_probe"] },
         configSchema: { type: "object" },
@@ -177,7 +177,7 @@ it("lets the installed plugin request review and gates its effect on Allow once 
     const claim = await acquireGatewayE2ePortBlock();
     const token = "template-plugin-approval-e2e-token";
     const url = `ws://127.0.0.1:${claim.port}`;
-    setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(claim.port));
+    setTestEnvValue("MAX_GATEWAY_PORT", String(claim.port));
     server = await startClaimedGateway(claim, () =>
       startGatewayServer(claim.port, {
         bind: "loopback",

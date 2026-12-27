@@ -51,7 +51,7 @@ function pushResult(overrides: Partial<PushTestResult> = {}): PushTestResult {
     ok: true,
     status: 200,
     tokenSuffix: "1234abcd",
-    topic: "ai.aurotrone.ios",
+    topic: "ai.max.ios",
     environment: "sandbox",
     transport: "direct",
     ...overrides,
@@ -147,12 +147,12 @@ describe("cli program (nodes diagnostics auth)", () => {
       [
         "gateway node.list requires credentials before opening a websocket",
         "Fix: configure gateway.auth token/password, pair this device, or pass --token/--password.",
-        "Config: /tmp/aurotrone.json",
+        "Config: /tmp/max.json",
       ].join("\n"),
       "GatewayCredentialsRequiredError",
       {
         method: "node.list",
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       },
     );
     programGatewayCallMock.mockRejectedValue(error);
@@ -267,7 +267,7 @@ describe("cli program (nodes push)", () => {
   }
 
   async function runPush(extraArgs: string[] = []) {
-    process.argv = ["node", "aurotrone", "nodes", "push", "--node", "ios-node", ...extraArgs];
+    process.argv = ["node", "max", "nodes", "push", "--node", "ios-node", ...extraArgs];
     await program.parseAsync(process.argv);
   }
 
@@ -365,7 +365,7 @@ describe("cli program (nodes push)", () => {
     async ({
       extraArgs,
       environment,
-      title = "Aurotrone",
+      title = "Max",
       body = "Push test for node ios-node",
     }) => {
       const result = pushResult({ apnsId: "apns-id" });

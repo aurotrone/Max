@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { resolveCompactionThreshold } from "@aurotrone/ai/internal/shared";
+import { resolveCompactionThreshold } from "@max/ai/internal/shared";
 import {
   isPromptCachePrewarmRefusal,
   resolvePromptCachePrewarmRefusal,
-} from "@aurotrone/ai/transports";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+} from "@max/ai/transports";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import type { CompactionSettings } from "../../packages/agent-core/src/harness/compaction/compaction.js";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import { filterHeartbeatTranscriptArtifacts } from "../auto-reply/heartbeat-filter.js";
@@ -27,7 +27,7 @@ import {
   sessionModelContextMemoryOwner,
 } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { boundContextEngineAssembly } from "../context-engine/bounded-context.js";
 import { resolveMaxActiveTranscriptBytes } from "../context-engine/transcript-byte-limit.js";
 import { getAgentRunLifecycleGeneration } from "../infra/agent-run-registry.js";
@@ -185,7 +185,7 @@ export function resolvePromptCacheKeepWarmMaxPings(
   return Math.min(MAX_PINGS, Math.max(1, pings));
 }
 
-async function recoverCandidates(cfg: AurotroneConfig, now: number): Promise<void> {
+async function recoverCandidates(cfg: MaxConfig, now: number): Promise<void> {
   const targets = await resolveAllAgentSessionStoreTargetsAsync(cfg);
   for (const target of targets) {
     const keys = await readPromptCacheRecoveryKeysInWorker(target, now - MAX_WARM_TTL_MS);
@@ -226,7 +226,7 @@ export function readStoredPromptCacheKeepWarm(
 }
 
 async function readPlan(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   candidate: Candidate,
   entry: SessionEntry,
   held: PromptCacheIdleCompaction | undefined,
@@ -238,8 +238,8 @@ async function readPlan(
     return "archived or delivering";
   }
   if (
-    (entry.agentHarnessId !== undefined && entry.agentHarnessId !== "aurotrone") ||
-    (entry.agentRuntimeOverride !== undefined && entry.agentRuntimeOverride !== "aurotrone")
+    (entry.agentHarnessId !== undefined && entry.agentHarnessId !== "max") ||
+    (entry.agentRuntimeOverride !== undefined && entry.agentRuntimeOverride !== "max")
   ) {
     return "non-embedded runtime";
   }
@@ -704,7 +704,7 @@ type SlotOutcome =
     };
 
 async function summarizeIdleSession(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   source: NonNullable<Plan["source"]>;
   /** The session's transcript binding, under which the summary request rebuilds its view. */
   target: SessionTranscriptTargetBinding;
@@ -873,7 +873,7 @@ async function summarizeIdleSession(params: {
 }
 
 async function scheduleIdleMemoryFlush(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   candidate: Candidate,
   entry: SessionEntry,
   turn: {
@@ -933,7 +933,7 @@ async function scheduleIdleMemoryFlush(
 }
 
 async function processCandidate(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   candidate: Candidate,
   signal: AbortSignal,
 ): Promise<number | undefined> {

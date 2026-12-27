@@ -1,11 +1,11 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { isChannelConfigMetadataKey } from "../../../channels/config-metadata.js";
 import {
   hasMeaningfulChannelConfig,
   listExplicitlyDisabledChannelIdsForConfig,
   listPotentialConfiguredChannelPresenceSignals,
 } from "../../../channels/config-presence.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isRecord } from "../../../utils.js";
 
 type ConfiguredChannelEntryPolicy = "raw" | "enabled" | "meaningful" | "enabled-or-meaningful";
@@ -43,7 +43,7 @@ export function listDoctorConfiguredChannelIds(
   options: DoctorConfiguredChannelIdOptions,
 ): string[] {
   const root = isRecord(config) ? config : {};
-  const cfg = root as AurotroneConfig;
+  const cfg = root as MaxConfig;
   if (options.skipWhenPluginsDisabled && isRecord(root.plugins) && root.plugins.enabled === false) {
     return [];
   }

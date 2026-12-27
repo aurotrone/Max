@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
 import type { CommandEntry } from "../../../../packages/gateway-protocol/src/index.js";

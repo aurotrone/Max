@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreConfig, NextcloudTalkAccountConfig } from "./types.js";
 
@@ -30,7 +30,7 @@ const runSequence = (cfg: CoreConfig) =>
   nextcloudTalkDoctor.runConfigSequence?.({
     cfg,
     shouldRepair: true,
-    env: { AUROTRONE_GATEWAY_PORT: "19801" },
+    env: { MAX_GATEWAY_PORT: "19801" },
   });
 type NoteCase = [string | undefined, NextcloudTalkAccountConfig["legacyWebhook"], RegExp];
 async function expectSequence(cfg: CoreConfig, pattern: RegExp, warning = false) {
@@ -71,7 +71,7 @@ describe("nextcloud-talk doctor", () => {
     const before = structuredClone(cfg);
     const warnings = await nextcloudTalkDoctor.collectPreviewWarnings?.({
       cfg,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     expect(warnings).toEqual([
       expect.stringContaining("account:nextcloud-talk:<accountId>:users/alice"),
@@ -110,7 +110,7 @@ describe("nextcloud-talk doctor", () => {
     );
 
     const message =
-      'Nextcloud Talk bot "Aurotrone" (1) is missing the response feature; outbound replies will fail.';
+      'Nextcloud Talk bot "Max" (1) is missing the response feature; outbound replies will fail.';
     probe.mockResolvedValueOnce({
       ok: false,
       code: "missing_response_feature",
@@ -118,7 +118,7 @@ describe("nextcloud-talk doctor", () => {
     });
     const warnings = await nextcloudTalkDoctor.collectPreviewWarnings?.({
       cfg: configure(account),
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     expect(warnings).toEqual([`- channels.nextcloud-talk.default: ${message}`]);
     expect(probe).toHaveBeenCalledExactlyOnceWith({
@@ -130,7 +130,7 @@ describe("nextcloud-talk doctor", () => {
   it.each([false, true])(
     "preserves config and refuses retired replay state (present=%s)",
     (hasLegacyFile) =>
-      withTempDir("aurotrone-nextcloud-doctor-", async (stateDir) => {
+      withTempDir("max-nextcloud-doctor-", async (stateDir) => {
         const canonicalStateDir = await fs.realpath(stateDir);
         const legacyDir = path.join(canonicalStateDir, "nextcloud-talk", "replay-dedupe");
         const legacyPath = path.join(legacyDir, "account-a.json");
@@ -151,12 +151,12 @@ describe("nextcloud-talk doctor", () => {
         const repair = async () =>
           nextcloudTalkDoctor.repairConfig?.({
             cfg,
-            doctorFixCommand: "aurotrone --profile home doctor --fix",
-            env: { AUROTRONE_STATE_DIR: canonicalStateDir },
+            doctorFixCommand: "max --profile home doctor --fix",
+            env: { MAX_STATE_DIR: canonicalStateDir },
           });
         if (hasLegacyFile) {
           await expect(repair()).rejects.toThrow(
-            `Retired pre-July Nextcloud Talk replay state at ${legacyPath} was left unchanged. Install Aurotrone 2026.9.5, run "aurotrone --profile home doctor --fix", then upgrade to latest.`,
+            `Retired pre-July Nextcloud Talk replay state at ${legacyPath} was left unchanged. Install Max 2026.9.5, run "max --profile home doctor --fix", then upgrade to latest.`,
           );
           expect(await fs.readFile(legacyPath, "utf8")).toBe(original);
         } else {

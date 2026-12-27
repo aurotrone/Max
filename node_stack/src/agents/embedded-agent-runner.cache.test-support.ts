@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { iterateSseFrames } from "@aurotrone/ai/internal/shared";
-import { supportsClaudeInHistorySystemMessages } from "@aurotrone/llm-core/model-contracts/anthropic";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { iterateSseFrames } from "@max/ai/internal/shared";
+import { supportsClaudeInHistorySystemMessages } from "@max/llm-core/model-contracts/anthropic";
+import { stableStringify } from "@max/normalization-core";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { expect } from "vitest";
 import {
   assertStableProviderPrefix,
@@ -16,7 +16,7 @@ import {
   omitResponsesReplayEnvelopes,
   type ProviderPrefixSnapshot,
 } from "../../scripts/e2e/lib/anthropic-cache/prefix-stability.mjs";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
@@ -111,7 +111,7 @@ export function buildEmbeddedRunnerConfig(
     modelAlias?: string;
     transport?: "sse" | "websocket";
   },
-): AurotroneConfig {
+): MaxConfig {
   const provider = params.model.provider;
   const modelKey = `${provider}/${params.model.id}`;
   const providerConfig = {
@@ -145,7 +145,7 @@ export async function runEmbeddedReleasePrefixScenario(
     sessionId: string;
     agentDir: string;
     workspaceDir: string;
-    probe: (config: AurotroneConfig, suffix: string) => Promise<AssistantMessage["usage"]>;
+    probe: (config: MaxConfig, suffix: string) => Promise<AssistantMessage["usage"]>;
     readTraceEvents: () => Promise<
       Array<{
         stage?: string;
@@ -171,7 +171,7 @@ export async function runEmbeddedReleasePrefixScenario(
   const pluginDir = path.join(workspaceDir, "cache-proof-plugin");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: "cache-proof",
       activation: { onStartup: true },

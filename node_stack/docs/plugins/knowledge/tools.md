@@ -192,7 +192,7 @@ to match a page. It is stored on the claim as `subject_hint`.
 
 ```json
 {
-  "attribution": "user in aurotrone session 8f3a, 2026-10-19",
+  "attribution": "user in max session 8f3a, 2026-10-19",
   "excerpt": "Use option B, it ships sooner.",
   "items": [
     {
@@ -315,9 +315,9 @@ single revision-fenced publication:
   "expectedOntologyFingerprint": "<ontology fingerprint>",
   "source": { "id": "<page ID>", "expectedRevision": 89, "expectedHash": "<hash>" },
   "sectionStart": 41230,
-  "destination": { "title": "Aurotrone release process", "type": "project" },
+  "destination": { "title": "Max release process", "type": "project" },
   "summary": "Releases are cut weekly from main; details moved to their own page.",
-  "reason": "Aurotrone is over its page budget."
+  "reason": "Max is over its page budget."
 }
 ```
 

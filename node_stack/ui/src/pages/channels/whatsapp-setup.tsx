@@ -1,5 +1,5 @@
-import { formatInternationalPhoneNumber } from "@aurotrone/normalization-core/phone-presentation";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatInternationalPhoneNumber } from "@max/normalization-core/phone-presentation";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { ChannelsPairingRequest } from "../../api/types.ts";
 import { Icon } from "../../components/solid/icon.tsx";
@@ -148,7 +148,7 @@ function WhatsAppLink(props: { controls: ChannelsProps }) {
           <WaitingStatus label={t("channels.setup.whatsappPreparingCode")} />
         </Match>
       </Switch>
-      <aurotrone-modal-actions class="channels-wizard__footer">
+      <max-modal-actions class="channels-wizard__footer">
         <button type="button" class="btn" onClick={() => props.controls.wizardHost.close()}>
           {t("common.cancel")}
         </button>
@@ -161,7 +161,7 @@ function WhatsAppLink(props: { controls: ChannelsProps }) {
             {t("channels.setup.whatsappNewCode")}
           </button>
         </Show>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </>
   );
 }
@@ -295,7 +295,7 @@ function WhatsAppFirstMessage(props: { controls: ChannelsProps; accountId: strin
           </span>
         </div>
       </Show>
-      <aurotrone-modal-actions class="channels-wizard__footer">
+      <max-modal-actions class="channels-wizard__footer">
         <button
           type="button"
           class={["btn", { primary: disabled() || (received() && !chat()) }]}
@@ -314,7 +314,7 @@ function WhatsAppFirstMessage(props: { controls: ChannelsProps; accountId: strin
             </button>
           )}
         </Show>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </>
   );
 }

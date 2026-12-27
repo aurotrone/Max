@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRecord } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRecord } from "max/plugin-sdk/plugin-test-runtime";
 import "../test-support/browser-security.mock.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  loadConfig: vi.fn<() => AurotroneConfig>(() => ({})),
-  sourceConfig: null as AurotroneConfig | null,
+  loadConfig: vi.fn<() => MaxConfig>(() => ({})),
+  sourceConfig: null as MaxConfig | null,
   pluginRecord: undefined as
     | Pick<PluginRecord, "id" | "status" | "activationReason" | "error" | "failurePhase">
     | undefined,
@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: mocks.loadConfig,
   getRuntimeConfigSourceSnapshot: () => mocks.sourceConfig,
 }));
@@ -27,7 +27,7 @@ vi.mock("../control-service.js", async (importOriginal) => ({
 vi.mock("./routes/dispatcher.js", () => ({
   createBrowserRouteDispatcher: () => ({ dispatch: mocks.dispatch }),
 }));
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", () => ({
+vi.mock("max/plugin-sdk/plugin-runtime", () => ({
   getPluginRuntimeGatewayRequestScope: () => ({
     pluginRegistry: { plugins: mocks.pluginRecord ? [mocks.pluginRecord] : [] },
   }),
@@ -60,19 +60,19 @@ beforeEach(() => {
 it.each([
   [
     { plugins: { enabled: false } },
-    ["plugins.enabled=false", "plugins.enabled=true", "aurotrone plugins enable browser"],
+    ["plugins.enabled=false", "plugins.enabled=true", "max plugins enable browser"],
   ],
   [
     { plugins: { deny: ["browser"] } },
-    ["plugins.deny", "Remove", "aurotrone plugins enable browser"],
+    ["plugins.deny", "Remove", "max plugins enable browser"],
   ],
   [
     { plugins: { entries: { browser: { enabled: false } } } },
-    ["plugins.entries.browser.enabled=false", "aurotrone plugins enable browser"],
+    ["plugins.entries.browser.enabled=false", "max plugins enable browser"],
   ],
   [{ browser: { enabled: false } }, ["browser.enabled=false", "browser.enabled=true"]],
-  [{}, ["aurotrone doctor"]],
-] satisfies [AurotroneConfig, string[]][])(
+  [{}, ["max doctor"]],
+] satisfies [MaxConfig, string[]][])(
   "explains unavailable config %j at the local dispatch boundary",
   async (config, contains) => {
     mocks.loadConfig.mockReturnValue(config);
@@ -89,7 +89,7 @@ it("explains the source policy that refused startup despite runtime auto-enable"
   await expectThrownBrowserFetchError([
     '"browser" is not in plugins.allow',
     "Add",
-    "aurotrone plugins enable browser",
+    "max plugins enable browser",
   ]);
   expect(mocks.dispatch).not.toHaveBeenCalled();
 });
@@ -104,7 +104,7 @@ it.each([
   await expectThrownBrowserFetchError(
     [
       record.status === "error" ? record.error : record.activationReason,
-      "aurotrone doctor",
+      "max doctor",
       "Do NOT retry the browser tool",
     ],
     ["Restart", "Retry the browser tool once"],
